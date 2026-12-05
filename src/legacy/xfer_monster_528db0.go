@@ -190,7 +190,7 @@ func monsterXferDirectionAndCallbacks528DB0(cf *cryptfile.CryptFile, obj *server
 	var direction [8]byte
 	if !cf.ReadOnly() {
 		var indexed server.IndexedDirectionVector509E20
-		server.IndexedDirection509E20(int32(obj.Direction1), &indexed)
+		server.IndexedDirection509E20(int32(obj.FacingDirection), &indexed)
 		binary.LittleEndian.PutUint32(direction[0:4], uint32(indexed.X))
 		binary.LittleEndian.PutUint32(direction[4:8], uint32(indexed.Y))
 	}
@@ -206,8 +206,8 @@ func monsterXferDirectionAndCallbacks528DB0(cf *cryptfile.CryptFile, obj *server
 			X: int32(binary.LittleEndian.Uint32(direction[0:4])),
 			Y: int32(binary.LittleEndian.Uint32(direction[4:8])),
 		}))
-		obj.Direction1 = angle
-		obj.Direction2 = angle
+		obj.FacingDirection = angle
+		obj.NextFacingDirection = angle
 	}
 	if npc || !cf.ReadOnly() || version >= 11 {
 		if _, err := monsterRWU32(cf, 0); err != nil {

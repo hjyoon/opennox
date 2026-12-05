@@ -391,9 +391,9 @@ func (s *serverObjects) NewObject(t *ObjectType) *Object {
 	}
 	obj.Weight = t.Weight
 	obj.CarryCapacity = uint16(t.CarryCap)
-	obj.SpeedCur = t.Speed
-	obj.SpeedBase = t.SpeedBase
-	obj.SpeedBonus = t.SpeedBonus
+	obj.MovementSpeed = t.InitialMovementSpeed
+	obj.BaseMovementSpeed = t.BaseMovementSpeed
+	obj.MovementSpeedBonus = t.MovementSpeedBonus
 	obj.HealthData = nil
 	obj.PendingSyncMask = math.MaxUint32
 	obj.TypeInd = uint16(t.Ind())
@@ -587,6 +587,7 @@ func (s *serverObjects) PendingByScriptID(sid int) *Object {
 	return nil
 }
 
+// Dir16 stores the full direction word. Vector lookups use its low byte.
 type Dir16 uint16
 
 func (v Dir16) Vec() types.Pointf {
@@ -687,8 +688,8 @@ type Object struct {
 	BounceScaleBits    uint32       // PE32 offset 116. Binary32 multiplier for rebound speed at 0051B9A5.
 	Mass               float32      // 30, 120
 
-	Direction1            Dir16                     // 31, 124
-	Direction2            Dir16                     // 31, 126
+	FacingDirection       Dir16                     `json:"Direction1"` // PE32 +0x7C. Committed by GAME.EXE 0051B47F.
+	NextFacingDirection   Dir16                     `json:"Direction2"` // PE32 +0x7E. Read for commitment at 0051B46E.
 	LifetimeStartFrame    uint32                    // PE32 offset 128. Age origin set at 004DAB2B. Map loading stages remaining decay frames here at 004F496E.
 	SyncAnimFrame         uint32                    // PE32 offset 132. The animation frame reported by 004D81F0, stored at 004E4892.
 	StateFrame            uint32                    // PE32 offset 136. State start or deadline, initialized at 004DAB1B. Map loading stages the inventory count here at 004F47E9.
@@ -739,10 +740,10 @@ type Object struct {
 	DamageFrame             uint32         // PE32 offset 536. Server frame of the hit, written at 004E0FA2.
 	PoisonLevel             byte           // PE32 offset 540. Poison dose updated at 004EEAD0.
 	SlowStacks              byte           // PE32 offset 541. Slow stacks added at 004EA35A and consumed at 0051B516.
-	StatusTimer             uint16         // PE32 offset 542. Poison and slow countdown. ManaDrain stores the low word of its last sound frame at 004E94F7.
-	SpeedCur                float32        // 136, 544
-	SpeedBase               float32        // 137, 548
-	SpeedBonus              float32        // 138, 552
+	StatusTimer             uint16         // PE32 +0x21E. Signed countdown at 0051B4FB. ManaDrain uses the raw word at 004E94F7.
+	MovementSpeed           float32        `json:"SpeedCur"`   // PE32 +0x220. GAME.EXE 0051B4B9 stores the speed for the next tick.
+	BaseMovementSpeed       float32        `json:"SpeedBase"`  // PE32 +0x224. GAME.EXE 0051B492 adds the unit's base speed.
+	MovementSpeedBonus      float32        `json:"SpeedBonus"` // PE32 +0x228. GAME.EXE 0051B48C loads the additive speed modifier.
 	HealthData              *HealthData    // 139, 556
 	RecipientSyncFlags      [32]uint32     // PE32 offset 560. Per-recipient baseline and pending field masks, updated by 004E4500.
 	Init                    unsafe.Pointer // 172, 688
@@ -1068,18 +1069,20 @@ func (obj *Object) IsMovable() bool {
 	return !obj.Class().Has(object.ClassImmobile)
 }
 
+// Dir1 returns the unit's committed facing direction.
 func (obj *Object) Dir1() Dir16 {
 	if obj == nil {
 		return 0
 	}
-	return obj.Direction1
+	return obj.FacingDirection
 }
 
+// Dir2 returns the facing direction staged for the current movement update.
 func (obj *Object) Dir2() Dir16 {
 	if obj == nil {
 		return 0
 	}
-	return obj.Direction2
+	return obj.NextFacingDirection
 }
 
 func (obj *Object) Owner() *Object {
@@ -1251,8 +1254,8 @@ func (obj *Object) PushTo(p types.Pointf) {
 }
 
 func (obj *Object) SetDir(v Dir16) {
-	obj.Direction1 = v
-	obj.Direction2 = v
+	obj.FacingDirection = v
+	obj.NextFacingDirection = v
 }
 
 func (obj *Object) LookAt(p types.Pointf) {
@@ -1299,7 +1302,7 @@ func (obj *Object) Speed() float32 {
 	if obj == nil {
 		return 0
 	}
-	return obj.SpeedCur
+	return obj.MovementSpeed
 }
 
 func (obj *Object) SetHealthRegenToMaxDur(t time.Duration) {
@@ -1342,19 +1345,19 @@ func (obj *Object) CurrentSpeed() float32 {
 	if obj == nil {
 		return 0
 	}
-	return obj.SpeedCur
+	return obj.MovementSpeed
 }
 
 func (obj *Object) BaseSpeed() float32 {
 	if obj == nil {
 		return 0
 	}
-	return obj.SpeedBase
+	return obj.BaseMovementSpeed
 }
 
 func (obj *Object) SetBaseSpeed(v float32) {
 	// TODO: do we need to update any cheksums?
-	obj.SpeedBase = v
+	obj.BaseMovementSpeed = v
 }
 
 func (obj *Object) Strength() int {
@@ -2132,29 +2135,29 @@ func (obj *Object) debugHealth() *debugObjectHealth {
 }
 
 type debugObject struct {
-	Ind          int                 `json:"ind"`
-	ID           string              `json:"id,omitempty"`
-	ScriptID     int                 `json:"script_id,omitempty"`
-	Enabled      bool                `json:"enabled"`
-	Class        object.Class        `json:"class"`
-	Flags        object.Flags        `json:"flags,omitempty"`
-	MonsterClass object.MonsterClass `json:"monster_class,omitempty"`
-	ArmorClass   object.ArmorClass   `json:"armor_class,omitempty"`
-	WeaponClass  object.WeaponClass  `json:"weapon_class,omitempty"`
-	OtherClass   object.OtherClass   `json:"other_class,omitempty"`
-	Type         *debugObjectType    `json:"type"`
-	Dir1         Dir16               `json:"dir1,omitempty"`
-	Dir2         Dir16               `json:"dir2,omitempty"`
-	Pos          types.Pointf        `json:"pos"`
-	Z            float32             `json:"z,omitempty"`
-	Vel          types.Pointf        `json:"vel,omitempty"`
-	Force        types.Pointf        `json:"force,omitempty"`
-	Mass         float32             `json:"mass,omitempty"`
-	Health       *debugObjectHealth  `json:"health,omitempty"`
-	Team         *debugTeamInfo      `json:"team,omitempty"`
-	Inventory    []*debugObject      `json:"inventory,omitempty"`
-	Equipment    []*debugObject      `json:"equipment,omitempty"`
-	OwnedObjects []*debugObject      `json:"field_516,omitempty"` // The legacy JSON key uses the PE32 owned-list offset.
+	Ind                 int                 `json:"ind"`
+	ID                  string              `json:"id,omitempty"`
+	ScriptID            int                 `json:"script_id,omitempty"`
+	Enabled             bool                `json:"enabled"`
+	Class               object.Class        `json:"class"`
+	Flags               object.Flags        `json:"flags,omitempty"`
+	MonsterClass        object.MonsterClass `json:"monster_class,omitempty"`
+	ArmorClass          object.ArmorClass   `json:"armor_class,omitempty"`
+	WeaponClass         object.WeaponClass  `json:"weapon_class,omitempty"`
+	OtherClass          object.OtherClass   `json:"other_class,omitempty"`
+	Type                *debugObjectType    `json:"type"`
+	FacingDirection     Dir16               `json:"dir1,omitempty"`
+	NextFacingDirection Dir16               `json:"dir2,omitempty"`
+	Pos                 types.Pointf        `json:"pos"`
+	Z                   float32             `json:"z,omitempty"`
+	Vel                 types.Pointf        `json:"vel,omitempty"`
+	Force               types.Pointf        `json:"force,omitempty"`
+	Mass                float32             `json:"mass,omitempty"`
+	Health              *debugObjectHealth  `json:"health,omitempty"`
+	Team                *debugTeamInfo      `json:"team,omitempty"`
+	Inventory           []*debugObject      `json:"inventory,omitempty"`
+	Equipment           []*debugObject      `json:"equipment,omitempty"`
+	OwnedObjects        []*debugObject      `json:"field_516,omitempty"` // The legacy JSON key uses the PE32 owned-list offset.
 }
 
 func (obj *Object) dump() *debugObject {
@@ -2174,29 +2177,29 @@ func (obj *Object) dump() *debugObject {
 		ownedObjects = append(ownedObjects, it.dump())
 	}
 	return &debugObject{
-		Ind:          obj.Ind(),
-		ScriptID:     int(obj.ScriptIDVal),
-		ID:           obj.ID(),
-		Enabled:      obj.IsEnabled(),
-		Class:        obj.Class(),
-		Flags:        obj.Flags(),
-		MonsterClass: obj.MonsterClass(),
-		ArmorClass:   obj.ArmorClass(),
-		WeaponClass:  obj.WeaponClass(),
-		OtherClass:   obj.OtherClass(),
-		Type:         obj.ObjectTypeC().dump(),
-		Dir1:         obj.Dir1(),
-		Dir2:         obj.Dir2(),
-		Pos:          obj.Pos(),
-		Z:            obj.Elevation,
-		Vel:          obj.Vel(),
-		Force:        obj.Force(),
-		Mass:         obj.Mass,
-		Health:       obj.debugHealth(),
-		Team:         obj.Team().dump(),
-		Inventory:    inv,
-		Equipment:    euip,
-		OwnedObjects: ownedObjects,
+		Ind:                 obj.Ind(),
+		ScriptID:            int(obj.ScriptIDVal),
+		ID:                  obj.ID(),
+		Enabled:             obj.IsEnabled(),
+		Class:               obj.Class(),
+		Flags:               obj.Flags(),
+		MonsterClass:        obj.MonsterClass(),
+		ArmorClass:          obj.ArmorClass(),
+		WeaponClass:         obj.WeaponClass(),
+		OtherClass:          obj.OtherClass(),
+		Type:                obj.ObjectTypeC().dump(),
+		FacingDirection:     obj.Dir1(),
+		NextFacingDirection: obj.Dir2(),
+		Pos:                 obj.Pos(),
+		Z:                   obj.Elevation,
+		Vel:                 obj.Vel(),
+		Force:               obj.Force(),
+		Mass:                obj.Mass,
+		Health:              obj.debugHealth(),
+		Team:                obj.Team().dump(),
+		Inventory:           inv,
+		Equipment:           euip,
+		OwnedObjects:        ownedObjects,
 	}
 }
 

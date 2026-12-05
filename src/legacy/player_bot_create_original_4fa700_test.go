@@ -183,7 +183,7 @@ func playerBotCreateWorldNew4FA700(t *testing.T, row playerBotCreateRow4FA700, r
 	w.Unit.ObjSubClass = object.SubClass(0x13579bdf)
 	w.Unit.WorldPosition.X = math.Float32frombits(row.Input.X)
 	w.Unit.WorldPosition.Y = math.Float32frombits(row.Input.Y)
-	w.Unit.Direction1 = server.Dir16(row.Input.Direction)
+	w.Unit.FacingDirection = server.Dir16(row.Input.Direction)
 	w.Unit.HealthData = w.Health
 	w.Health.Cur = row.Input.Health
 	w.Unit.Update = playerBotCreateOriginalUpdateFn4FA700()

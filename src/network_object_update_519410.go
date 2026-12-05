@@ -263,10 +263,10 @@ func (s *Server) phantomObjectPacketNative5187E0(obj *server.Object) [11]byte {
 	binary.LittleEndian.PutUint16(packet[3:], obj.TypeInd)
 	binary.LittleEndian.PutUint16(packet[5:], objectCoord519410(obj.WorldPosition.X))
 	binary.LittleEndian.PutUint16(packet[7:], objectCoord519410(obj.WorldPosition.Y))
-	packet[9] = playerObjectDirection518C30(obj.Direction1) << 4
+	packet[9] = playerObjectDirection518C30(obj.FacingDirection) << 4
 	packet[10] = 0xff
 	if obj.Class().Has(object.ClassMissile) && uint32(obj.SubClass())&0x30 != 0 {
-		packet[10] = byte(uint16(obj.Direction1) >> 3)
+		packet[10] = byte(uint16(obj.FacingDirection) >> 3)
 	}
 	return packet
 }

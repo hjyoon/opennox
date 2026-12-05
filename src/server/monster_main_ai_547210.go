@@ -382,7 +382,7 @@ func (s *Server) monsterMainRetreat547210(unit *Object, update *MonsterUpdateDat
 	if unit.Buffs != 0 || update.StatusFlags.Has(object.MonStatusCanCastSpells) ||
 		!s.monsterMainConversationImpossible547210(unit, update) ||
 		update.Aggression >= monsterMainPassiveAggressionLimit547210 ||
-		unit.HealthData == nil || unit.HealthData.Max == 0 || unit.SpeedBase < 0.0099999998 ||
+		unit.HealthData == nil || unit.HealthData.Max == 0 || unit.BaseMovementSpeed < 0.0099999998 ||
 		s.Frame()-update.MoveAttemptFrame < 3*s.TickRate() ||
 		update.HasAction(ai.ACTION_FLEE) || update.HasAction(ai.ACTION_RETREAT) ||
 		update.HasAction(ai.ACTION_RETREAT_TO_MASTER) ||
@@ -534,7 +534,7 @@ func (s *Server) monsterMainActiveStable547210(unit *Object, update *MonsterUpda
 	if health == nil {
 		return false
 	}
-	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
+	if health.Max != 0 && unit.BaseMovementSpeed >= 0.0099999998 &&
 		s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		!update.HasAction(ai.ACTION_FLEE) && !update.HasAction(ai.ACTION_RETREAT) &&
 		!update.HasAction(ai.ACTION_RETREAT_TO_MASTER) &&
@@ -600,7 +600,7 @@ func (s *Server) monsterMainPassiveCasterNoop547210(unit *Object, update *Monste
 	if health == nil || health.Cur < health.Baseline {
 		return false
 	}
-	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
+	if health.Max != 0 && unit.BaseMovementSpeed >= 0.0099999998 &&
 		s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		!update.HasAction(ai.ACTION_FLEE) && !update.HasAction(ai.ACTION_RETREAT) &&
 		!update.HasAction(ai.ACTION_RETREAT_TO_MASTER) &&
@@ -683,7 +683,7 @@ func (s *Server) monsterMainScriptedFaceNoop547210(unit *Object, update *Monster
 	if health == nil || health.Cur < health.Baseline {
 		return false
 	}
-	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
+	if health.Max != 0 && unit.BaseMovementSpeed >= 0.0099999998 &&
 		s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		!update.HasAction(ai.ACTION_FLEE) && !update.HasAction(ai.ACTION_RETREAT) &&
 		!update.HasAction(ai.ACTION_RETREAT_TO_MASTER) &&
@@ -714,13 +714,13 @@ func (s *Server) monsterMainAmbientIdleNoop547210(unit *Object, update *MonsterU
 		return false
 	}
 	moveCooldown := s.Frame()-update.MoveAttemptFrame < 3*s.TickRate()
-	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 && !moveCooldown &&
+	if health.Max != 0 && unit.BaseMovementSpeed >= 0.0099999998 && !moveCooldown &&
 		!update.HasAction(ai.ACTION_FLEE) && !update.HasAction(ai.ACTION_RETREAT) &&
 		!update.HasAction(ai.ACTION_RETREAT_TO_MASTER) &&
 		float64(health.Cur)/float64(health.Max) <= float64(update.RetreatLevel) {
 		return false
 	}
-	if enemy := update.CurrentEnemy; enemy != nil && unit.SpeedBase >= 0.0099999998 && !moveCooldown {
+	if enemy := update.CurrentEnemy; enemy != nil && unit.BaseMovementSpeed >= 0.0099999998 && !moveCooldown {
 		delta := enemy.WorldPosition.Sub(unit.WorldPosition)
 		if float64(delta.X*delta.X+delta.Y*delta.Y) < float64(update.FleeRange)*float64(update.FleeRange) {
 			return false
@@ -744,7 +744,7 @@ func (s *Server) monsterMainLowAggressionRandomWalkNoop547210(unit *Object, upda
 		!unit.ObjFlags.Has(object.FlagEnabled) || unit.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) ||
 		!s.monsterMainConversationImpossible547210(unit, update) ||
 		update.Aggression <= monsterMainPassiveAggressionLimit547210 || update.Aggression >= 0.33000001 ||
-		unit.SpeedBase < 0.0099999998 || update.FleeRange < 0 {
+		unit.BaseMovementSpeed < 0.0099999998 || update.FleeRange < 0 {
 		return false
 	}
 	health := unit.HealthData
@@ -789,7 +789,7 @@ func (s *Server) monsterMainDialogNoop547210(unit *Object, update *MonsterUpdate
 	}
 	health := unit.HealthData
 	return health != nil && health.Cur >= health.Baseline &&
-		(health.Max == 0 || unit.SpeedBase < 0.0099999998 ||
+		(health.Max == 0 || unit.BaseMovementSpeed < 0.0099999998 ||
 			float64(health.Cur)/float64(health.Max) > float64(update.RetreatLevel))
 }
 
@@ -812,7 +812,7 @@ func (s *Server) monsterMainWaitNoop547210(unit *Object, update *MonsterUpdateDa
 	// The retreat branch is suppressed for three seconds after the last move
 	// attempt. This is the state used by newly loaded War01A NPCs whose current
 	// health has not yet been raised from zero to Max.
-	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
+	if health.Max != 0 && unit.BaseMovementSpeed >= 0.0099999998 &&
 		s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		float64(health.Cur)/float64(health.Max) <= float64(update.RetreatLevel) {
 		return false
@@ -840,7 +840,7 @@ func (s *Server) monsterMainRoamTracking547210(unit *Object, update *MonsterUpda
 		!unit.ObjFlags.Has(object.FlagEnabled) || unit.ObjFlags.Has(object.FlagDestroyed) ||
 		!s.monsterMainConversationImpossible547210(unit, update) ||
 		update.Aggression < 0.079999998 || update.Aggression > 0.33000001 ||
-		unit.SpeedBase < 0.0099999998 {
+		unit.BaseMovementSpeed < 0.0099999998 {
 		return false
 	}
 	health := unit.HealthData
@@ -887,7 +887,7 @@ func (s *Server) monsterMainQuiescentNoop547210(unit *Object, update *MonsterUpd
 	if health == nil {
 		return false
 	}
-	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
+	if health.Max != 0 && unit.BaseMovementSpeed >= 0.0099999998 &&
 		s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		float64(health.Cur)/float64(health.Max) <= float64(update.RetreatLevel) {
 		return false
@@ -980,7 +980,7 @@ func (s *Server) monsterMainPassiveNoopCore547210(unit *Object, update *MonsterU
 	if health == nil {
 		return false
 	}
-	if health.Max != 0 && unit.SpeedBase >= 0.0099999998 &&
+	if health.Max != 0 && unit.BaseMovementSpeed >= 0.0099999998 &&
 		s.Frame()-update.MoveAttemptFrame >= 3*s.TickRate() &&
 		!update.HasAction(ai.ACTION_FLEE) && !update.HasAction(ai.ACTION_RETREAT) &&
 		!update.HasAction(ai.ACTION_RETREAT_TO_MASTER) &&

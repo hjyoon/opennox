@@ -215,7 +215,7 @@ func TestChakramRetargetOriginal4EB250(t *testing.T) {
 								alloc.Memset(unsafe.Pointer(&obj.ObjOwner), 0, unsafe.Sizeof(obj.ObjOwner))
 								alloc.Memset(unsafe.Pointer(&obj.UpdateData), 0, unsafe.Sizeof(obj.UpdateData))
 							}
-							obj.SpeedCur, obj.ObjOwner, obj.UpdateData = math.Float32frombits(value.Speed), at(value.Owner), updateAt(value.Update)
+							obj.MovementSpeed, obj.ObjOwner, obj.UpdateData = math.Float32frombits(value.Speed), at(value.Owner), updateAt(value.Update)
 						}
 						for i, value := range in.Updates {
 							if unsafe.Sizeof(uintptr(0)) == 4 {
@@ -233,7 +233,7 @@ func TestChakramRetargetOriginal4EB250(t *testing.T) {
 						observe := func() chakramOriginalState4EB250 {
 							out := chakramOriginalState4EB250{Objects: make([]chakramOriginalObject4EB250, len(objects)), Updates: make([]chakramOriginalUpdate4EB250, len(updates))}
 							for i, obj := range objects {
-								out.Objects[i] = chakramOriginalObject4EB250{Class: uint32(obj.ObjClass), Flags: uint32(obj.ObjFlags), Pos: [2]uint32{math.Float32bits(obj.WorldPosition.X), math.Float32bits(obj.WorldPosition.Y)}, Speed: math.Float32bits(obj.SpeedCur), Vel: [2]uint32{math.Float32bits(obj.HorizontalVelocity.X), math.Float32bits(obj.HorizontalVelocity.Y)}, Owner: role(obj.ObjOwner), Update: updateRole(obj.UpdateData)}
+								out.Objects[i] = chakramOriginalObject4EB250{Class: uint32(obj.ObjClass), Flags: uint32(obj.ObjFlags), Pos: [2]uint32{math.Float32bits(obj.WorldPosition.X), math.Float32bits(obj.WorldPosition.Y)}, Speed: math.Float32bits(obj.MovementSpeed), Vel: [2]uint32{math.Float32bits(obj.HorizontalVelocity.X), math.Float32bits(obj.HorizontalVelocity.Y)}, Owner: role(obj.ObjOwner), Update: updateRole(obj.UpdateData)}
 							}
 							for i, update := range updates {
 								out.Updates[i] = chakramOriginalUpdate4EB250{Last: role(update.LastHit), State: update.ReturnState}
@@ -251,7 +251,7 @@ func TestChakramRetargetOriginal4EB250(t *testing.T) {
 									obj.ObjFlags = object.Flags(*change.Flags)
 								}
 								if change.Speed != nil {
-									obj.SpeedCur = math.Float32frombits(*change.Speed)
+									obj.MovementSpeed = math.Float32frombits(*change.Speed)
 								}
 								if change.Pos != nil {
 									obj.WorldPosition = types.Ptf(math.Float32frombits(change.Pos[0]), math.Float32frombits(change.Pos[1]))

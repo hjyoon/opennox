@@ -41,8 +41,8 @@ func TestMonsterGeneratorInit4F0590NativeLayout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjSubClass", unsafe.Offsetof(Object{}.ObjSubClass), wantSubClass},
-		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection1},
-		{"Object.Direction2", unsafe.Offsetof(Object{}.Direction2), wantDirection2},
+		{"Object.Direction1", unsafe.Offsetof(Object{}.FacingDirection), wantDirection1},
+		{"Object.Direction2", unsafe.Offsetof(Object{}.NextFacingDirection), wantDirection2},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"MonsterGenUpdateData size", unsafe.Sizeof(MonsterGenUpdateData{}), wantUpdateSize},
 		{"MonsterGenUpdateData.ScriptCollision", unsafe.Offsetof(MonsterGenUpdateData{}.ScriptCollision), wantScriptCollision},
@@ -96,10 +96,10 @@ func TestMonsterGeneratorInit4F0590NativeCachesUpdateAndUsesExactFields(t *testi
 	replacement.update.QuestSpawnRate = [3]uint8{3, 3, 3}
 	replacement.update.MaxActive = 0x55
 	unit := &Object{
-		ObjSubClass: object.SubClass(4),
-		Direction1:  0xaaaa,
-		Direction2:  0xbbbb,
-		UpdateData:  unsafe.Pointer(&entry.update),
+		ObjSubClass:         object.SubClass(4),
+		FacingDirection:     0xaaaa,
+		NextFacingDirection: 0xbbbb,
+		UpdateData:          unsafe.Pointer(&entry.update),
 	}
 	groupCalls := 0
 	balanceCalls := 0
@@ -129,8 +129,8 @@ func TestMonsterGeneratorInit4F0590NativeCachesUpdateAndUsesExactFields(t *testi
 	if unit.UpdateData != unsafe.Pointer(&replacement.update) {
 		t.Fatal("current-group mutation of live UpdateData was lost")
 	}
-	if unit.Direction1 != 32 || unit.Direction2 != 32 {
-		t.Fatalf("directions = %d/%d, want 32/32", unit.Direction1, unit.Direction2)
+	if unit.FacingDirection != 32 || unit.NextFacingDirection != 32 {
+		t.Fatalf("directions = %d/%d, want 32/32", unit.FacingDirection, unit.NextFacingDirection)
 	}
 	if entry.update.SpawnRate != [3]uint8{0x11, 0x22, 0x33} || entry.update.QuestSpawnRate != [3]uint8{0, 1, 2} ||
 		entry.update.ActiveCount != 0x44 || entry.update.LastSpawnAttemptFrame != 0x11223344 || entry.guard != 0xa5a5a5a5 ||
@@ -142,7 +142,7 @@ func TestMonsterGeneratorInit4F0590NativeCachesUpdateAndUsesExactFields(t *testi
 func TestMonsterGeneratorInit4F0590NativeInvalidSelectorSkipsBalance(t *testing.T) {
 	update := &MonsterGenUpdateData{QuestSpawnRate: [3]uint8{4, 4, 4}, MaxActive: 0xaa}
 	unit := &Object{
-		ObjSubClass: object.SubClass(8), Direction1: 0xaaaa, Direction2: 0xbbbb,
+		ObjSubClass: object.SubClass(8), FacingDirection: 0xaaaa, NextFacingDirection: 0xbbbb,
 		UpdateData: unsafe.Pointer(update),
 	}
 	got := monsterGeneratorInitNative4F0590(unit, monsterGeneratorInitNativeDeps4F0590{
@@ -152,8 +152,8 @@ func TestMonsterGeneratorInit4F0590NativeInvalidSelectorSkipsBalance(t *testing.
 			return 0
 		},
 	})
-	if got != 96 || update.MaxActive != 0xaa || unit.Direction1 != 96 || unit.Direction2 != 96 {
-		t.Fatalf("return/max/directions = %d/%#x/%d/%d", got, update.MaxActive, unit.Direction1, unit.Direction2)
+	if got != 96 || update.MaxActive != 0xaa || unit.FacingDirection != 96 || unit.NextFacingDirection != 96 {
+		t.Fatalf("return/max/directions = %d/%#x/%d/%d", got, update.MaxActive, unit.FacingDirection, unit.NextFacingDirection)
 	}
 }
 

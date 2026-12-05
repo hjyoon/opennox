@@ -87,7 +87,7 @@ func playerRespawnNative4F7EF0(
 			return binary.LittleEndian.Uint32(settings.PlayerSkeletons[:])
 		},
 		respawnCorpse: func(unit *Object) {
-			deps.respawnCorpse(&unit.WorldPosition, int16(unit.Direction1))
+			deps.respawnCorpse(&unit.WorldPosition, int16(unit.FacingDirection))
 		},
 		loadPositionX: func(unit *Object) float32 {
 			return unit.WorldPosition.X

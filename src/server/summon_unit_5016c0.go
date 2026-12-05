@@ -17,33 +17,33 @@ const (
 // handles; only fields that were fixed-width in the PE32 executable use
 // fixed-width integers here.
 type summonUnitHooks5016C0[Object comparable, Position, MonsterUpdate, PlayerUpdate, Player, Team any] struct {
-	newObject          func(int32) Object
-	loadPositionY      func(Position) float32
-	loadPositionX      func(Position) float32
-	createObjectAt     func(Object, Object, types.Pointf)
-	loadDirection      func(uint8) uint16
-	loadMonsterUpdate  func(Object) MonsterUpdate
-	storeDirection1    func(Object, uint16)
-	storeDirection2    func(Object, uint16)
-	loadMonsterStatus  func(MonsterUpdate) uint32
-	storeMonsterStatus func(MonsterUpdate, uint32)
-	loadClassLow       func(Object) uint8
-	loadPlayerUpdate   func(Object) PlayerUpdate
-	loadPlayer         func(PlayerUpdate) Player
-	loadSummonOrder    func(Player) uint32
-	orderUnit          func(Object, Object, uint32)
-	storeAIAction      func(MonsterUpdate, uint32)
-	loadSubclass       func(Object) uint32
-	storeSubclass      func(Object, uint32)
-	loadPlayerIndex    func(Player) uint8
-	reportAcquire      func(uint8, Object)
-	markMinimap        func(uint8, Object, uint32)
-	sendSimpleObject   func(uint8, Object)
-	loadTeam           func(Object) Team
-	hasTeam            func(Team) bool
-	loadNetCode        func(Object) uint32
-	loadTeamID         func(Object) uint8
-	createTeam         func(uint8, Team, uint32, uint32, uint32)
+	newObject                func(int32) Object
+	loadPositionY            func(Position) float32
+	loadPositionX            func(Position) float32
+	createObjectAt           func(Object, Object, types.Pointf)
+	loadDirection            func(uint8) uint16
+	loadMonsterUpdate        func(Object) MonsterUpdate
+	storeFacingDirection     func(Object, uint16)
+	storeNextFacingDirection func(Object, uint16)
+	loadMonsterStatus        func(MonsterUpdate) uint32
+	storeMonsterStatus       func(MonsterUpdate, uint32)
+	loadClassLow             func(Object) uint8
+	loadPlayerUpdate         func(Object) PlayerUpdate
+	loadPlayer               func(PlayerUpdate) Player
+	loadSummonOrder          func(Player) uint32
+	orderUnit                func(Object, Object, uint32)
+	storeAIAction            func(MonsterUpdate, uint32)
+	loadSubclass             func(Object) uint32
+	storeSubclass            func(Object, uint32)
+	loadPlayerIndex          func(Player) uint8
+	reportAcquire            func(uint8, Object)
+	markMinimap              func(uint8, Object, uint32)
+	sendSimpleObject         func(uint8, Object)
+	loadTeam                 func(Object) Team
+	hasTeam                  func(Team) bool
+	loadNetCode              func(Object) uint32
+	loadTeamID               func(Object) uint8
+	createTeam               func(uint8, Team, uint32, uint32, uint32)
 }
 
 // summonUnitAt5016C0 preserves GAME.EXE 005016C0's allocation and callback
@@ -69,8 +69,8 @@ func summonUnitAt5016C0[Object comparable, Position, MonsterUpdate, PlayerUpdate
 	h.createObjectAt(created, owner, types.Pointf{X: x, Y: y})
 	direction16 := h.loadDirection(direction)
 	monsterUpdate := h.loadMonsterUpdate(created)
-	h.storeDirection2(created, direction16)
-	h.storeDirection1(created, direction16)
+	h.storeNextFacingDirection(created, direction16)
+	h.storeFacingDirection(created, direction16)
 	status := h.loadMonsterStatus(monsterUpdate)
 	h.storeMonsterStatus(monsterUpdate, status|summonUnitStatus5016C0)
 

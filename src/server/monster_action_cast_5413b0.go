@@ -60,7 +60,7 @@ func (s *Server) MonsterActionCast5413B0(unit *Object, mode int, runtime Monster
 	if unit.HasEnchant(ENCHANT_ANTI_MAGIC) {
 		return
 	}
-	unit.Direction2 = DirFromVec(arg.Pos.Sub(unit.WorldPosition))
+	unit.NextFacingDirection = DirFromVec(arg.Pos.Sub(unit.WorldPosition))
 	if runtime.CastSpell != nil {
 		runtime.CastSpell(int32(head.ArgU32(0)), unit, &arg)
 	}

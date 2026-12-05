@@ -17,8 +17,8 @@ func TestSkeletonInit4F0370(t *testing.T) {
 		ObjSubClass:             object.SubClass(0x01234567),
 		ObjFlags:                object.Flags(0x89abcdef),
 		WorldPosition:           types.Pointf{X: 91.75, Y: -43.125},
-		Direction1:              Dir16(0x01f7),
-		SpeedBase:               8.25,
+		FacingDirection:         Dir16(0x01f7),
+		BaseMovementSpeed:       8.25,
 		ReservedAfterUpdateData: 0x5aa5a55a,
 	}
 	before := *unit

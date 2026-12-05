@@ -86,7 +86,7 @@ func TestChakramRetargetNativeOriginalStartup4EB250(t *testing.T) {
 				return &objects[i]
 			}
 			for i, value := range row.Input.Objects {
-				objects[i] = Object{ObjClass: object.Class(value.Class), ObjFlags: object.Flags(value.Flags), ObjOwner: at(value.Owner), UpdateData: unsafe.Pointer(&updates[value.Update]), WorldPosition: types.Ptf(math.Float32frombits(value.Pos[0]), math.Float32frombits(value.Pos[1])), HorizontalVelocity: types.Ptf(math.Float32frombits(value.Vel[0]), math.Float32frombits(value.Vel[1])), SpeedCur: math.Float32frombits(value.Speed)}
+				objects[i] = Object{ObjClass: object.Class(value.Class), ObjFlags: object.Flags(value.Flags), ObjOwner: at(value.Owner), UpdateData: unsafe.Pointer(&updates[value.Update]), WorldPosition: types.Ptf(math.Float32frombits(value.Pos[0]), math.Float32frombits(value.Pos[1])), HorizontalVelocity: types.Ptf(math.Float32frombits(value.Vel[0]), math.Float32frombits(value.Vel[1])), MovementSpeed: math.Float32frombits(value.Speed)}
 			}
 			for i, value := range row.Input.Updates {
 				updates[i].LastHit, updates[i].ReturnState = at(value.Last), value.State

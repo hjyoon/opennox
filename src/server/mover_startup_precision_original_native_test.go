@@ -40,17 +40,17 @@ type moverPrecisionCaseR85 struct {
 		WaypointBits    [2]uint32 `json:"waypoint_bits"`
 		Links           uint8     `json:"links"`
 	} `json:"input"`
-	State          uint8                    `json:"state"`
-	Speed          uint32                   `json:"speed_bits"`
-	SpeedBase      uint32                   `json:"speed_base_bits"`
-	Velocity       [2]uint32                `json:"velocity_bits"`
-	Current        string                   `json:"current_waypoint"`
-	Previous       string                   `json:"previous_waypoint"`
-	Target         string                   `json:"target"`
-	SourcePosition [2]uint32                `json:"source_position_bits"`
-	TargetPosition [2]uint32                `json:"target_position_bits"`
-	Events         []moverPrecisionEventR85 `json:"events"`
-	Preserved      bool                     `json:"all_nonoutput_bytes_preserved"`
+	State             uint8                    `json:"state"`
+	Speed             uint32                   `json:"speed_bits"`
+	BaseMovementSpeed uint32                   `json:"speed_base_bits"`
+	Velocity          [2]uint32                `json:"velocity_bits"`
+	Current           string                   `json:"current_waypoint"`
+	Previous          string                   `json:"previous_waypoint"`
+	Target            string                   `json:"target"`
+	SourcePosition    [2]uint32                `json:"source_position_bits"`
+	TargetPosition    [2]uint32                `json:"target_position_bits"`
+	Events            []moverPrecisionEventR85 `json:"events"`
+	Preserved         bool                     `json:"all_nonoutput_bytes_preserved"`
 }
 
 func moverPrecisionPointR85(bits [2]uint32) types.Pointf {
@@ -93,7 +93,7 @@ func TestMoverStartupPrecisionOriginal54F740Native(t *testing.T) {
 			alternate := playerCloudGreatSwordAllocateR78[Waypoint](t)
 			*source = Object{serverHandle: s.handle, ObjFlags: object.Flags(want.Input.Flags),
 				WorldPosition: moverPrecisionPointR85(want.Input.PositionBits), HorizontalVelocity: moverPrecisionPointR85(want.Input.VelocityBits),
-				SpeedCur: math.Float32frombits(want.Input.SpeedBits), SpeedBase: 1, UpdateData: unsafe.Pointer(update)}
+				MovementSpeed: math.Float32frombits(want.Input.SpeedBits), BaseMovementSpeed: 1, UpdateData: unsafe.Pointer(update)}
 			*target = Object{serverHandle: s.handle, ObjFlags: object.Flags(want.Input.TargetFlags), WorldPosition: types.Pointf{X: 30, Y: 40}}
 			*update = MoverUpdateData{MovementState: want.Input.State, SpeedUnitsBits: math.Float32frombits(uint32(want.Input.SpeedUnits)),
 				StartWaypointIndex: int32(want.Input.WaypointID), TargetExtent: want.Input.Extent}
@@ -138,8 +138,8 @@ func TestMoverStartupPrecisionOriginal54F740Native(t *testing.T) {
 					case 0:
 						copyOutput(unsafe.Offsetof(source.WorldPosition), unsafe.Sizeof(source.WorldPosition))
 						copyOutput(unsafe.Offsetof(source.HorizontalVelocity), unsafe.Sizeof(source.HorizontalVelocity))
-						copyOutput(unsafe.Offsetof(source.SpeedCur), 4)
-						copyOutput(unsafe.Offsetof(source.SpeedBase), 4)
+						copyOutput(unsafe.Offsetof(source.MovementSpeed), 4)
+						copyOutput(unsafe.Offsetof(source.BaseMovementSpeed), 4)
 					case 1:
 						copyOutput(unsafe.Offsetof(target.WorldPosition), unsafe.Sizeof(target.WorldPosition))
 					case 2:
@@ -197,8 +197,8 @@ func TestMoverStartupPrecisionOriginal54F740Native(t *testing.T) {
 			if len(events) != len(want.Events) || len(events) != 0 && !reflect.DeepEqual(events, want.Events) {
 				t.Errorf("services = %+v, want %+v", events, want.Events)
 			}
-			if update.MovementState != want.State || math.Float32bits(source.SpeedCur) != want.Speed || math.Float32bits(source.SpeedBase) != want.SpeedBase || moverPrecisionBitsR85(source.HorizontalVelocity) != want.Velocity {
-				t.Errorf("state/speed/base/velocity = %d/%08x/%08x/%08x, want %d/%08x/%08x/%08x", update.MovementState, math.Float32bits(source.SpeedCur), math.Float32bits(source.SpeedBase), moverPrecisionBitsR85(source.HorizontalVelocity), want.State, want.Speed, want.SpeedBase, want.Velocity)
+			if update.MovementState != want.State || math.Float32bits(source.MovementSpeed) != want.Speed || math.Float32bits(source.BaseMovementSpeed) != want.BaseMovementSpeed || moverPrecisionBitsR85(source.HorizontalVelocity) != want.Velocity {
+				t.Errorf("state/speed/base/velocity = %d/%08x/%08x/%08x, want %d/%08x/%08x/%08x", update.MovementState, math.Float32bits(source.MovementSpeed), math.Float32bits(source.BaseMovementSpeed), moverPrecisionBitsR85(source.HorizontalVelocity), want.State, want.Speed, want.BaseMovementSpeed, want.Velocity)
 			}
 			if moverPrecisionBitsR85(source.WorldPosition) != want.SourcePosition || moverPrecisionBitsR85(target.WorldPosition) != want.TargetPosition {
 				t.Error("original service position outputs differ")

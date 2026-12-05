@@ -61,7 +61,7 @@ func monsterHealthRetreatNativeFixture547807(t *testing.T) (*Server, *Object, *M
 	s.SetFrame(101) // neither the staggered IDLE nor periodic food tick
 	s.Rand.Logic, s.Rand.Other = prand.New(1496), prand.New(3905)
 	unit := s.Objs.NewObject(&ObjectType{})
-	unit.ObjClass, unit.ObjFlags, unit.SpeedBase = object.ClassMonster, object.FlagActive|object.FlagEnabled, 2
+	unit.ObjClass, unit.ObjFlags, unit.BaseMovementSpeed = object.ClassMonster, object.FlagActive|object.FlagEnabled, 2
 	unit.WorldPosition, unit.NextPosition = types.Ptf(300, 300), types.Ptf(300, 300)
 	update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 	t.Cleanup(freeUpdate)

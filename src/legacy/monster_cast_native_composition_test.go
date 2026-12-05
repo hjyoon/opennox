@@ -124,8 +124,8 @@ func TestMonsterCastNativeDefaultComposition(t *testing.T) {
 				// Default services see valid typed records. The original matrix
 				// separately checks arbitrary non-field bytes and ordered mutations.
 				for _, o := range v.objects {
-					position, velocity, dir1, dir2, class, sub, data := o.WorldPosition, o.HorizontalVelocity, o.Direction1, o.Direction2, o.ObjClass, o.ObjSubClass, o.UpdateData
-					*o = server.Object{ObjClass: class, ObjSubClass: sub, WorldPosition: position, HorizontalVelocity: velocity, Direction1: dir1, Direction2: dir2, UpdateData: data, TypeInd: uint16(s.Types.IndByID("ImaginaryCaster") + 1)}
+					position, velocity, dir1, dir2, class, sub, data := o.WorldPosition, o.HorizontalVelocity, o.FacingDirection, o.NextFacingDirection, o.ObjClass, o.ObjSubClass, o.UpdateData
+					*o = server.Object{ObjClass: class, ObjSubClass: sub, WorldPosition: position, HorizontalVelocity: velocity, FacingDirection: dir1, NextFacingDirection: dir2, UpdateData: data, TypeInd: uint16(s.Types.IndByID("ImaginaryCaster") + 1)}
 				}
 				for i, u := range v.updates {
 					flags, accuracy, frame, ready, index, stack := u.StatusFlags, u.SpellAimAccuracy, u.AnimationFrame, u.AnimationFrameTicks, u.AIStackIndex, u.AIStack

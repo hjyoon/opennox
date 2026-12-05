@@ -115,11 +115,11 @@ func (w *glyphDropTestWorld4ED500) hooks() glyphDropHooks4ED500[
 			}
 			return w.directionResult
 		},
-		storeDirection2: func(glyph *glyphDropTestObject4ED500, value uint16) {
+		storeNextFacingDirection: func(glyph *glyphDropTestObject4ED500, value uint16) {
 			w.event("store-direction-2")
 			glyph.direction2 = value
 		},
-		storeDirection1: func(glyph *glyphDropTestObject4ED500, value uint16) {
+		storeFacingDirection: func(glyph *glyphDropTestObject4ED500, value uint16) {
 			w.event("store-direction-1")
 			glyph.direction1 = value
 		},

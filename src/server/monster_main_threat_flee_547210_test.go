@@ -51,9 +51,9 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 			u.Aggression = monsterMainPassiveAggressionLimit547210
 		}, 20, blink},
 		{"unordered-aggression", func(_ *Server, _ *Object, u *MonsterUpdateData) { u.Aggression = float32(math.NaN()) }, 20, reject},
-		{"immobile", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.SpeedBase = 0 }, 20, reject},
-		{"movement-equality", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.SpeedBase = float32(0.0099999998) }, 20, blink},
-		{"unordered-speed", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.SpeedBase = float32(math.NaN()) }, 20, reject},
+		{"immobile", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.BaseMovementSpeed = 0 }, 20, reject},
+		{"movement-equality", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.BaseMovementSpeed = float32(0.0099999998) }, 20, blink},
+		{"unordered-speed", func(_ *Server, o *Object, _ *MonsterUpdateData) { o.BaseMovementSpeed = float32(math.NaN()) }, 20, reject},
 		{"cast-object-head", func(_ *Server, _ *Object, u *MonsterUpdateData) {
 			u.AIStack[0].Action = uint32(ai.ACTION_CAST_SPELL_ON_OBJECT)
 		}, 20, reject},
@@ -185,7 +185,7 @@ func TestMonsterMainThreatFlee547210ReadsAfterPushAndRetainsEntrySoundPointer(t 
 	enemy := &Object{WorldPosition: types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc12345))}
 	aiActions[ai.ACTION_WAIT] = monsterMainFearCancel547210{cancel: func(got *Object) {
 		cancelCalls++
-		unit.Direction1 = 0x8000
+		unit.FacingDirection = 0x8000
 		update.FleeRange, update.CurrentEnemy = 95, enemy
 		update.SoundSet = unsafe.Pointer(&replacementSound[0])
 	}}

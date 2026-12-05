@@ -148,10 +148,10 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 	caster := s.Objs.NewObject(s.Types.ByID("NativeForceActor"))
 	anchor := s.Objs.NewObject(s.Types.ByID("NativeForceActor"))
 	caster.ObjClass, caster.ObjFlags = object.ClassMonster, 0
-	caster.WorldPosition, caster.NextPosition, caster.Direction1 = types.Ptf(123.125, -71.25), types.Ptf(123.125, -71.25), 33
+	caster.WorldPosition, caster.NextPosition, caster.FacingDirection = types.Ptf(123.125, -71.25), types.Ptf(123.125, -71.25), 33
 	caster.Shape.Kind, caster.Shape.Circle.Radius = server.ShapeKindCircle, 3.25
 	anchor.ObjClass, anchor.ObjFlags = object.ClassMonster, 0
-	anchor.WorldPosition, anchor.NextPosition, anchor.Direction1 = types.Ptf(71.125, 93.5), types.Ptf(71.125, 93.5), 192
+	anchor.WorldPosition, anchor.NextPosition, anchor.FacingDirection = types.Ptf(71.125, 93.5), types.Ptf(71.125, 93.5), 192
 	type guarded struct {
 		Before [32]byte
 		Record server.DurSpell
@@ -233,11 +233,11 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 	}
 	want := launch.Result["state"].(map[string]any)
 	wantDir := want["ball_direction"].([]any)
-	if ball == nil || int(ball.TypeInd) != s.Types.IndByID("DeathBall") || ball.ObjOwner != caster || math.Float32bits(ball.SpeedCur) != math.Float32bits(5.125) || audioCalls != 1 || s.spells.duration.forceOfNatureLaunches != 1 {
+	if ball == nil || int(ball.TypeInd) != s.Types.IndByID("DeathBall") || ball.ObjOwner != caster || math.Float32bits(ball.MovementSpeed) != math.Float32bits(5.125) || audioCalls != 1 || s.spells.duration.forceOfNatureLaunches != 1 {
 		t.Fatal("real DeathBall create/owner/speed/audio")
 	}
-	if bits(ball.WorldPosition) != bits(point(want["ball_pos"])) || bits(ball.HorizontalVelocity) != bits(point(want["ball_velocity"])) || uint16(ball.Direction1) != uint16(wantDir[0].(float64)) || uint16(ball.Direction2) != uint16(wantDir[1].(float64)) {
-		t.Fatalf("real ball position/velocity/direction: pos=%#v velocity=%#v dirs=%d/%d original=%v", bits(ball.WorldPosition), bits(ball.HorizontalVelocity), ball.Direction1, ball.Direction2, want)
+	if bits(ball.WorldPosition) != bits(point(want["ball_pos"])) || bits(ball.HorizontalVelocity) != bits(point(want["ball_velocity"])) || uint16(ball.FacingDirection) != uint16(wantDir[0].(float64)) || uint16(ball.NextFacingDirection) != uint16(wantDir[1].(float64)) {
+		t.Fatalf("real ball position/velocity/direction: pos=%#v velocity=%#v dirs=%d/%d original=%v", bits(ball.WorldPosition), bits(ball.HorizontalVelocity), ball.FacingDirection, ball.NextFacingDirection, want)
 	}
 	if !bytes.Equal(raw(f), raw(&expected)) {
 		t.Fatal("launch changed native record/canary")

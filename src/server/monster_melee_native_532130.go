@@ -37,7 +37,7 @@ func MonsterMeleeBlocker532390(candidate, unit *Object, state MonsterMeleeBlocke
 	if denominator >= *state.Distance {
 		return
 	}
-	facing := unit.Direction1.Vec()
+	facing := unit.FacingDirection.Vec()
 	dot := add(mul(div(float64(spillY), float64(denominator)), float64(facing.Y)),
 		mul(div(dx, float64(denominator)), float64(facing.X)))
 	if dot > 0.5 {
@@ -107,7 +107,7 @@ func monsterMeleeStartNative532130(unit *Object, state MonsterMeleeBlockerState5
 			hooks.pop()
 			item := hooks.push(ai.ACTION_FACE_ANGLE)
 			if item != nil {
-				item.Args[0] = uintptr(uint32(int32(int16(unit.Direction1))))
+				item.Args[0] = uintptr(uint32(int32(int16(unit.FacingDirection))))
 			}
 			item = hooks.push(ai.DEPENDENCY_TIME)
 			if item != nil {

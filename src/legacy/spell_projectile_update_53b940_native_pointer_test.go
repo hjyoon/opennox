@@ -19,7 +19,7 @@ func TestSpellFlightNativePointer53B940(t *testing.T) {
 		updateFrame := radialCFrameOriginal(t, unsafe.Sizeof(server.SpellProjectileUpdateData{}))
 		update := (*server.SpellProjectileUpdateData)(unsafe.Pointer(&updateFrame[32]))
 		*update = server.SpellProjectileUpdateData{Target: missile}
-		*missile = server.Object{LifetimeStartFrame: 10, StateFrame: 15, SpeedCur: 10, HorizontalVelocity: types.Ptf(3, 4), UpdateData: unsafe.Pointer(update)}
+		*missile = server.Object{LifetimeStartFrame: 10, StateFrame: 15, MovementSpeed: 10, HorizontalVelocity: types.Ptf(3, 4), UpdateData: unsafe.Pointer(update)}
 		spellProjectileUpdateRuntime53B940 = func() server.SpellProjectileUpdateRuntime53B940 {
 			return server.SpellProjectileUpdateRuntime53B940{
 				Frame: func() uint32 { return 20 }, Lifetime: func(string) float64 { return 100 },

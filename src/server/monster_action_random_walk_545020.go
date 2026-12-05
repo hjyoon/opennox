@@ -16,7 +16,7 @@ type monsterActionRandomWalkHooks545020 struct {
 
 func monsterRandomWalkDirection545090(unit *Object, hooks monsterActionRandomWalkHooks545020) byte {
 	offset := hooks.random(-20, 20)
-	direction := byte(int(int16(unit.Direction1)) + offset)
+	direction := byte(int(int16(unit.FacingDirection)) + offset)
 	if uint32(unit.ObjSubClass)&0x400 == 0 && hooks.tileAt != nil {
 		cosine, sine := SinCosDir(direction)
 		x := monsterRandomWalkMul53_545020(float64(cosine), 30, hooks.Nearest)
@@ -41,16 +41,16 @@ func monsterActionRandomWalkMove545020(unit *Object, hooks monsterActionRandomWa
 	}
 	update := (*MonsterUpdateData)(unit.UpdateData)
 	direction := monsterRandomWalkDirection545090(unit, hooks)
-	unit.Direction1 = Dir16(direction)
-	unit.Direction2 = Dir16(direction)
+	unit.FacingDirection = Dir16(direction)
+	unit.NextFacingDirection = Dir16(direction)
 	var speed float64
 	if update.StatusFlags.Has(object.MonStatusRunning) {
 		if update.MonsterDef == nil {
 			return false
 		}
-		speed = monsterRandomWalkMul53_545020(float64(update.MonsterDef.RunSpeedMultiplier), objectForceMemory32_52DF80(unit.SpeedCur), hooks.Nearest)
+		speed = monsterRandomWalkMul53_545020(float64(update.MonsterDef.RunSpeedMultiplier), objectForceMemory32_52DF80(unit.MovementSpeed), hooks.Nearest)
 	} else {
-		speed = float64(unit.SpeedCur)
+		speed = float64(unit.MovementSpeed)
 	}
 	cosine, sine := SinCosDir(direction)
 	unit.MovementForce.X = monsterRandomWalkSpill545020(monsterRandomWalkMul53_545020(speed, objectForceMemory32_52DF80(cosine), hooks.Nearest), hooks.Nearest)

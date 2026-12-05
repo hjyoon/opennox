@@ -111,7 +111,7 @@ func playerReadValuesNative4EEDC0(
 			return playerReadValuesInfoPtr4EEDC0(player).SpeedStat()
 		},
 		storeSpeedBase: func(obj *Object, value float32) {
-			obj.SpeedBase = value
+			obj.BaseMovementSpeed = value
 		},
 		loadLevel: func(player *Player) uint8 {
 			return player.Level

@@ -84,7 +84,7 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 							HorizontalVelocity: types.Ptf(math.Float32frombits(words[2]), math.Float32frombits(words[3])),
 							MovementForce:      types.Ptf(math.Float32frombits(words[4]), math.Float32frombits(words[5])),
 							LinearDrag:         math.Float32frombits(words[6]), LifetimeStartFrame: words[7], StateFrame: words[8],
-							SpeedCur: math.Float32frombits(words[9]), ObjFlags: object.Flags(words[10]),
+							MovementSpeed: math.Float32frombits(words[9]), ObjFlags: object.Flags(words[10]),
 						}
 					}
 					pointer := func(index int64) *server.Object {
@@ -125,7 +125,7 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 					state := func() spellFlightState53B940 {
 						out := spellFlightState53B940{Frame: frame, FPS: fps, Update: -1}
 						for n, obj := range objects {
-							out.Objects[n] = [11]uint32{math.Float32bits(obj.WorldPosition.X), math.Float32bits(obj.WorldPosition.Y), math.Float32bits(obj.HorizontalVelocity.X), math.Float32bits(obj.HorizontalVelocity.Y), math.Float32bits(obj.MovementForce.X), math.Float32bits(obj.MovementForce.Y), math.Float32bits(obj.LinearDrag), obj.LifetimeStartFrame, obj.StateFrame, math.Float32bits(obj.SpeedCur), uint32(obj.ObjFlags)}
+							out.Objects[n] = [11]uint32{math.Float32bits(obj.WorldPosition.X), math.Float32bits(obj.WorldPosition.Y), math.Float32bits(obj.HorizontalVelocity.X), math.Float32bits(obj.HorizontalVelocity.Y), math.Float32bits(obj.MovementForce.X), math.Float32bits(obj.MovementForce.Y), math.Float32bits(obj.LinearDrag), obj.LifetimeStartFrame, obj.StateFrame, math.Float32bits(obj.MovementSpeed), uint32(obj.ObjFlags)}
 						}
 						for n, update := range updates {
 							out.Updates[n] = [7]int64{index(update.Owner), index(update.Target), index(update.Source), int64(update.SpellID), int64(update.Level), int64(update.ReservedWord20), int64(update.ReservedWord24)}
@@ -158,7 +158,7 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 						case "target-position":
 							objects[3].WorldPosition = types.Ptf(321.25, -200.3)
 						case "speed":
-							missile.SpeedCur = 1.75
+							missile.MovementSpeed = 1.75
 						case "velocity":
 							missile.HorizontalVelocity = types.Ptf(-5.1, 7.3)
 						case "time":
@@ -230,7 +230,7 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 					for n, obj := range objects {
 						want := bytes.Clone(before[n])
 						words := row.Objects[n]
-						offsets := []uintptr{unsafe.Offsetof(obj.WorldPosition), unsafe.Offsetof(obj.WorldPosition) + 4, unsafe.Offsetof(obj.HorizontalVelocity), unsafe.Offsetof(obj.HorizontalVelocity) + 4, unsafe.Offsetof(obj.MovementForce), unsafe.Offsetof(obj.MovementForce) + 4, unsafe.Offsetof(obj.LinearDrag), unsafe.Offsetof(obj.LifetimeStartFrame), unsafe.Offsetof(obj.StateFrame), unsafe.Offsetof(obj.SpeedCur), unsafe.Offsetof(obj.ObjFlags)}
+						offsets := []uintptr{unsafe.Offsetof(obj.WorldPosition), unsafe.Offsetof(obj.WorldPosition) + 4, unsafe.Offsetof(obj.HorizontalVelocity), unsafe.Offsetof(obj.HorizontalVelocity) + 4, unsafe.Offsetof(obj.MovementForce), unsafe.Offsetof(obj.MovementForce) + 4, unsafe.Offsetof(obj.LinearDrag), unsafe.Offsetof(obj.LifetimeStartFrame), unsafe.Offsetof(obj.StateFrame), unsafe.Offsetof(obj.MovementSpeed), unsafe.Offsetof(obj.ObjFlags)}
 						for k, off := range offsets {
 							binary.LittleEndian.PutUint32(want[32+off:], words[k])
 						}

@@ -115,13 +115,13 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 					target.InvFirstItem = item
 					if mode == "ordinary rear" {
 						ud.State, player.ArmorEquip = server.PlayerState16, 0x1000000
-						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), arrow.PreviousPosition)&1 != 0 {
+						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.FacingDirection), arrow.PreviousPosition)&1 != 0 {
 							t.Fatal("ordinary shield fixture is not a rear attack")
 						}
 					} else if mode == "Reflect Shield rear" {
 						target.Buffs = 1 << server.ENCHANT_REFLECTIVE_SHIELD
 						arrow.WorldPosition, arrow.PreviousPosition = types.Ptf(-20, 0), types.Ptf(20, 0)
-						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), arrow.WorldPosition)&1 != 0 {
+						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.FacingDirection), arrow.WorldPosition)&1 != 0 {
 							t.Fatal("Reflect Shield fixture is not a rear attack")
 						}
 					}

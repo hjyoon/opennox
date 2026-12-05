@@ -20,9 +20,9 @@ func randomWalkTestObject545020(t *testing.T) *Object {
 	t.Cleanup(freeUnit)
 	unit.ObjClass = object.ClassMonster
 	unit.UpdateData = unsafe.Pointer(update)
-	unit.SpeedCur = 2.5
-	unit.Direction1 = 250
-	unit.Direction2 = 1
+	unit.MovementSpeed = 2.5
+	unit.FacingDirection = 250
+	unit.NextFacingDirection = 1
 	unit.WorldPosition = types.Ptf(100, 200)
 	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_RANDOM_WALK)
@@ -60,8 +60,8 @@ func TestMonsterActionRandomWalk545020WrapsAndAvoidsLava(t *testing.T) {
 	}
 	// 250 + 20 wraps to 14; lava rotates that direction by another 64.
 	const wantDirection = Dir16(78)
-	if unit.Direction1 != wantDirection || unit.Direction2 != wantDirection {
-		t.Fatalf("directions = %d/%d, want %d", unit.Direction1, unit.Direction2, wantDirection)
+	if unit.FacingDirection != wantDirection || unit.NextFacingDirection != wantDirection {
+		t.Fatalf("directions = %d/%d, want %d", unit.FacingDirection, unit.NextFacingDirection, wantDirection)
 	}
 	probeCosine, probeSine := SinCosDir(14)
 	wantProbe := types.Ptf(100+30*probeCosine, 200+30*probeSine)
@@ -99,10 +99,10 @@ func TestMonsterActionRandomWalk545020RunningAndFlying(t *testing.T) {
 	const wantDirection = byte(230)
 	cosine, sine := SinCosDir(wantDirection)
 	speed := float64(float32(2.5)) * float64(float32(1.75))
-	if unit.Direction1 != Dir16(wantDirection) || unit.Direction2 != Dir16(wantDirection) ||
+	if unit.FacingDirection != Dir16(wantDirection) || unit.NextFacingDirection != Dir16(wantDirection) ||
 		math.Float32bits(unit.MovementForce.X) != math.Float32bits(float32(speed*float64(cosine))) ||
 		math.Float32bits(unit.MovementForce.Y) != math.Float32bits(float32(speed*float64(sine))) {
-		t.Fatalf("running state = dir %d/%d force %v", unit.Direction1, unit.Direction2, unit.MovementForce)
+		t.Fatalf("running state = dir %d/%d force %v", unit.FacingDirection, unit.NextFacingDirection, unit.MovementForce)
 	}
 }
 

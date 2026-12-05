@@ -294,7 +294,7 @@ func monsterPickMeleeTarget549440(unit *Object, allowFriendly bool, hooks monste
 		dy := float64(spill(add(float64(candidate.WorldPosition.Y), -float64(unit.WorldPosition.Y))))
 		square := add(mul(dy, dy), mul(dx, dx))
 		distance := float64(spill(add(monsterMoveForceSqrtChop53_50D50C(square), float64(math.Float32frombits(0x3a83126f)))))
-		facing := unit.Direction1.Vec()
+		facing := unit.FacingDirection.Vec()
 		dot := add(mul(div(dy, distance), float64(facing.Y)), mul(div(dx, distance), float64(facing.X)))
 		if !(dot > 0.5) {
 			return true

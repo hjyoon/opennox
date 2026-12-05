@@ -17,7 +17,7 @@ import (
 func (s *Server) monsterMainThreatFlee547210(unit *Object, update *MonsterUpdateData, soundSet unsafe.Pointer, runtime MonsterMainRuntime547210) bool {
 	if unit == nil || unit.UpdateData == nil || update == nil ||
 		!(unit.UpdateDataMonster().Aggression >= monsterMainPassiveAggressionLimit547210) ||
-		!(unit.SpeedBase >= float32(0.0099999998)) {
+		!(unit.BaseMovementSpeed >= float32(0.0099999998)) {
 		return false
 	}
 	if head := unit.UpdateDataMonster().AIStackHead(); head != nil {
@@ -64,7 +64,7 @@ func (s *Server) monsterMainThreatFlee547210(unit *Object, update *MonsterUpdate
 		return false
 	}
 	if action := unit.MonsterPushAction(ai.ACTION_SET_ANGLE); action != nil {
-		action.Args[0] = uintptr(uint32(int32(int16(unit.Direction1)) + 128))
+		action.Args[0] = uintptr(uint32(int32(int16(unit.FacingDirection)) + 128))
 	}
 	unit.MonsterPushAction(ai.DEPENDENCY_NOT_CORNERED)
 	if action := unit.MonsterPushAction(ai.DEPENDENCY_ENEMY_CLOSER_THAN); action != nil {

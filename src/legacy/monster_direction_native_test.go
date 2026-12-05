@@ -39,7 +39,7 @@ func TestMonsterDirectionNativeLayout(t *testing.T) {
 	sharedSize := unsafe.Offsetof(server.Object{}.ScriptPickup) + unsafe.Sizeof(server.Object{}.ScriptPickup)
 	want := [9]uintptr{sharedSize, unsafe.Offsetof(server.Object{}.WorldPosition), unsafe.Offsetof(server.Object{}.WorldPosition) + 4,
 		unsafe.Offsetof(server.Object{}.HorizontalVelocity), unsafe.Offsetof(server.Object{}.HorizontalVelocity) + 4,
-		unsafe.Offsetof(server.Object{}.Direction1), unsafe.Offsetof(server.Object{}.Direction2), unsafe.Sizeof(types.Pointf{}), unsafe.Offsetof(types.Pointf{}.Y)}
+		unsafe.Offsetof(server.Object{}.FacingDirection), unsafe.Offsetof(server.Object{}.NextFacingDirection), unsafe.Sizeof(types.Pointf{}), unsafe.Offsetof(types.Pointf{}.Y)}
 	if got := monsterDirectionLayoutC(); got != want || got[0] > unsafe.Sizeof(server.Object{}) {
 		t.Fatalf("actual C/native Go owner layout: got %v want %v", got, want)
 	}
@@ -99,7 +99,7 @@ func TestMonsterDirectionNativeOriginal(t *testing.T) {
 						if !bytes.Equal(raw, want) {
 							for i := range raw {
 								if raw[i] != want[i] {
-									t.Fatalf("native arena byte %d: got %02x want %02x; direction %d want %d", i, raw[i], want[i], (*server.Object)(unsafe.Pointer(&raw[objectOffset])).Direction2, c.DirectionAfter)
+									t.Fatalf("native arena byte %d: got %02x want %02x; direction %d want %d", i, raw[i], want[i], (*server.Object)(unsafe.Pointer(&raw[objectOffset])).NextFacingDirection, c.DirectionAfter)
 								}
 							}
 						}

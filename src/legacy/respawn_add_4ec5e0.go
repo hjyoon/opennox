@@ -57,7 +57,7 @@ func Nox_xxx_respawnAdd_4EC5E0(obj *server.Object) {
 			rec.Y = math.Float32frombits(value)
 		},
 		LoadDirection: func(obj *server.Object) uint16 {
-			return uint16(obj.Direction1)
+			return uint16(obj.FacingDirection)
 		},
 		StoreDirection: func(rec *respawnRecord4EC5E0, value uint16) {
 			rec.Direction = value

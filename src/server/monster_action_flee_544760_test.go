@@ -12,7 +12,7 @@ func fleeMonsterTestObject544760(t *testing.T) *Object {
 	t.Helper()
 	unit := passiveMonsterTestObject547210(t)
 	unit.WorldPosition = types.Ptf(100, 200)
-	unit.SpeedBase = 2
+	unit.BaseMovementSpeed = 2
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FLEE)}
@@ -47,7 +47,7 @@ func TestMonsterActionRunState534750(t *testing.T) {
 
 func TestMonsterActionFlee544760StationaryPops(t *testing.T) {
 	unit := fleeMonsterTestObject544760(t)
-	unit.SpeedBase = 0
+	unit.BaseMovementSpeed = 0
 	popped := 0
 	monsterActionFlee544760(unit, monsterActionFleeHooks544760{pop: func() int { popped++; return 0 }})
 	if popped != 1 {

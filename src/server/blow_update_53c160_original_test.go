@@ -112,13 +112,13 @@ func TestBlowOriginal53C160(t *testing.T) {
 			input := row.Input
 			var objs [3]*Object
 			for n, v := range input.Objects {
-				objs[n] = &Object{ObjFlags: object.Flags(v[0]), ObjClass: object.Class(v[1]), WorldPosition: types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3])), MovementForce: types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5])), Mass: math.Float32frombits(v[6]), Direction1: Dir16(input.Directions[n])}
+				objs[n] = &Object{ObjFlags: object.Flags(v[0]), ObjClass: object.Class(v[1]), WorldPosition: types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3])), MovementForce: types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5])), Mass: math.Float32frombits(v[6]), FacingDirection: Dir16(input.Directions[n])}
 			}
 			snapshot := func() blowOriginalState53C160 {
 				var out blowOriginalState53C160
 				for n, o := range objs {
 					out.Objects[n] = [7]uint32{uint32(o.ObjFlags), uint32(o.ObjClass), math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), math.Float32bits(o.MovementForce.X), math.Float32bits(o.MovementForce.Y), math.Float32bits(o.Mass)}
-					out.Directions[n] = uint16(o.Direction1)
+					out.Directions[n] = uint16(o.FacingDirection)
 				}
 				return out
 			}
@@ -155,7 +155,7 @@ func TestBlowOriginal53C160(t *testing.T) {
 					if e != nil {
 						t.Fatal(e)
 					}
-					objs[0].Direction1 = Dir16(d)
+					objs[0].FacingDirection = Dir16(d)
 				}
 			}
 			indexed := func(direction int16) image.Point {

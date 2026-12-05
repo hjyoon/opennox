@@ -39,7 +39,7 @@ func SpellForceOfNatureCreate52EF30(record *DurSpell, runtime SpellForceOfNature
 			record.StateFlags |= DurationSpellCastFromWand
 		}
 	}
-	record.EffectData0 = int32(uint32(record.EffectData0)&0xffff0000 | uint32(source.Direction1))
+	record.EffectData0 = int32(uint32(record.EffectData0)&0xffff0000 | uint32(source.FacingDirection))
 	position := source.WorldPosition
 	if charge := runtime.NewObject("ForceOfNatureCharge"); charge != nil {
 		runtime.CreateAt(charge, nil, position)
@@ -95,7 +95,7 @@ func SpellForceOfNatureUpdate52EFD0(record *DurSpell, runtime SpellForceOfNature
 			} else {
 				caster := record.Caster
 				source = caster.WorldPosition
-				direction = caster.Direction1
+				direction = caster.FacingDirection
 				distance = forceOfNatureLaunchDistance52EFD0(caster)
 			}
 			vector := direction.Vec()
@@ -113,12 +113,12 @@ func SpellForceOfNatureUpdate52EFD0(record *DurSpell, runtime SpellForceOfNature
 				ball.HorizontalVelocity = types.Pointf{}
 			} else {
 				ball.HorizontalVelocity = types.Pointf{
-					X: experienceSpill32TowardZero(objectForceMul53_52DF80(float64(vector.X), objectForceMemory32_52DF80(ball.SpeedCur))),
-					Y: experienceSpill32TowardZero(objectForceMul53_52DF80(float64(vector.Y), objectForceMemory32_52DF80(ball.SpeedCur))),
+					X: experienceSpill32TowardZero(objectForceMul53_52DF80(float64(vector.X), objectForceMemory32_52DF80(ball.MovementSpeed))),
+					Y: experienceSpill32TowardZero(objectForceMul53_52DF80(float64(vector.Y), objectForceMemory32_52DF80(ball.MovementSpeed))),
 				}
 			}
-			ball.Direction1 = direction
-			ball.Direction2 = direction
+			ball.FacingDirection = direction
+			ball.NextFacingDirection = direction
 			runtime.EventObj(record.Caster)
 		}
 		return 1

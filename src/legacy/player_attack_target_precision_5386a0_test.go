@@ -82,7 +82,7 @@ func TestPlayerAttackTarget5386A0IndexedCFrameCycles(t *testing.T) {
 			t.Cleanup(freeWeapon)
 			modifier, freeModifier := alloc.NewHigh(server.Modifier{})
 			t.Cleanup(freeModifier)
-			unit.ObjClass, unit.Direction1 = object.ClassPlayer, server.Dir16(row.Input.Direction)
+			unit.ObjClass, unit.FacingDirection = object.ClassPlayer, server.Dir16(row.Input.Direction)
 			unit.WorldPosition = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
 			unit.NextPosition, unit.Shape.Kind = unit.WorldPosition, server.ShapeKindCircle
 			unit.UpdateData, update.Player, update.EquippedWeapon = unsafe.Pointer(update), player, weapon

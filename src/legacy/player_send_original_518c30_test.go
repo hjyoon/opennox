@@ -281,7 +281,7 @@ func (f *playerSendFixture518C30) change(name string, value any) {
 	case "position_y":
 		f.u.WorldPosition.Y = math.Float32frombits(playerSendNumber518C30(value))
 	case "direction":
-		f.u.Direction1 = server.Dir16(playerSendNumber518C30(value))
+		f.u.FacingDirection = server.Dir16(playerSendNumber518C30(value))
 	case "field131":
 		f.u.DamageType = playerSendNumber518C30(value)
 	case "damage_frame":
@@ -351,7 +351,7 @@ func (f *playerSendFixture518C30) checkState() {
 		for _, field := range []struct {
 			pointer unsafe.Pointer
 			value   any
-		}{{unsafe.Pointer(&o.TypeInd), uint16(playerSendNumber518C30(v["type_index"]))}, {unsafe.Pointer(&o.NetCode), playerSendNumber518C30(v["net_code"])}, {unsafe.Pointer(&o.WorldPosition.X), playerSendNumber518C30(pos[0])}, {unsafe.Pointer(&o.WorldPosition.Y), playerSendNumber518C30(pos[1])}, {unsafe.Pointer(&o.Direction1), uint16(playerSendNumber518C30(v["direction"]))}, {unsafe.Pointer(&o.DamageType), playerSendNumber518C30(v["field131"])}, {unsafe.Pointer(&o.DamageFrame), playerSendNumber518C30(v["damage_frame"])}, {unsafe.Pointer(&o.UpdateData), f.pointer(v["update"])}, {unsafe.Pointer(&o.HealthData), f.pointer(v["health"])}} {
+		}{{unsafe.Pointer(&o.TypeInd), uint16(playerSendNumber518C30(v["type_index"]))}, {unsafe.Pointer(&o.NetCode), playerSendNumber518C30(v["net_code"])}, {unsafe.Pointer(&o.WorldPosition.X), playerSendNumber518C30(pos[0])}, {unsafe.Pointer(&o.WorldPosition.Y), playerSendNumber518C30(pos[1])}, {unsafe.Pointer(&o.FacingDirection), uint16(playerSendNumber518C30(v["direction"]))}, {unsafe.Pointer(&o.DamageType), playerSendNumber518C30(v["field131"])}, {unsafe.Pointer(&o.DamageFrame), playerSendNumber518C30(v["damage_frame"])}, {unsafe.Pointer(&o.UpdateData), f.pointer(v["update"])}, {unsafe.Pointer(&o.HealthData), f.pointer(v["health"])}} {
 			f.expect(field.pointer, field.value)
 		}
 	}

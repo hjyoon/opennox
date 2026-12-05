@@ -38,7 +38,7 @@ func chakramRetargetNative4EB250(source *Object, deps chakramRetargetNativeDeps4
 			return obj.WorldPosition.Y
 		},
 		loadSpeed: func(obj *Object) float32 {
-			return obj.SpeedCur
+			return obj.MovementSpeed
 		},
 		eachInRect: func(rect chakramRetargetRect4EB250, callback func(*Object)) {
 			deps.eachInRect(types.Rectf{

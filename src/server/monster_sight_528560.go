@@ -30,7 +30,7 @@ func MonsterSightFacingDot(monster, target *Object) float64 {
 	storedDeltaY := float64(spill(deltaY))
 	distance := monsterMoveForceSqrtChop53_50D50C(add(mul(deltaY, storedDeltaY), mul(deltaX, deltaX)))
 	distance = float64(spill(add(distance, float64(float32(0.001)))))
-	facing := monster.Direction1.Vec()
+	facing := monster.FacingDirection.Vec()
 	return add(mul(div(deltaX, distance), float64(facing.X)), mul(div(storedDeltaY, distance), float64(facing.Y)))
 }
 

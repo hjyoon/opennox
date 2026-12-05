@@ -126,7 +126,7 @@ func TestPlayerStatPrecisionOriginal4EEDC0Native(t *testing.T) {
 					update.ManaCur = 0x2345
 					update.ManaMax = 0x6789
 					outputs := func() playerStatOutputsOriginal {
-						return playerStatOutputsOriginal{"health_current": uint64(health.Cur), "health_maximum": uint64(health.Max), "mana_current": uint64(update.ManaCur), "mana_maximum": uint64(update.ManaMax), "strength": uint64(player.Info().Strength()), "speed_stat": uint64(player.Info().SpeedStat()), "speed_base_bits32": uint64(math.Float32bits(unit.SpeedBase)), "mass_bits32": uint64(math.Float32bits(unit.Mass)), "capacity": uint64(uint16(player.carryCapacity)), "carry": uint64(unit.CarryCapacity), "overweight": uint64(player.InventoryOverweight), "initialized": uint64(player.StatsReportPending)}
+						return playerStatOutputsOriginal{"health_current": uint64(health.Cur), "health_maximum": uint64(health.Max), "mana_current": uint64(update.ManaCur), "mana_maximum": uint64(update.ManaMax), "strength": uint64(player.Info().Strength()), "speed_stat": uint64(player.Info().SpeedStat()), "speed_base_bits32": uint64(math.Float32bits(unit.BaseMovementSpeed)), "mass_bits32": uint64(math.Float32bits(unit.Mass)), "capacity": uint64(uint16(player.carryCapacity)), "carry": uint64(unit.CarryCapacity), "overweight": uint64(player.InventoryOverweight), "initialized": uint64(player.StatsReportPending)}
 					}
 					addAllowed := func(frame int, offset uintptr, n int) {
 						for i := 0; i < n; i++ {
@@ -134,7 +134,7 @@ func TestPlayerStatPrecisionOriginal4EEDC0Native(t *testing.T) {
 						}
 					}
 					addAllowed(0, unsafe.Offsetof(Object{}.Mass), 4)
-					addAllowed(0, unsafe.Offsetof(Object{}.SpeedBase), 4)
+					addAllowed(0, unsafe.Offsetof(Object{}.BaseMovementSpeed), 4)
 					addAllowed(0, unsafe.Offsetof(Object{}.CarryCapacity), 2)
 					addAllowed(1, 4, 2)
 					addAllowed(1, 8, 2)

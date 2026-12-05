@@ -245,8 +245,8 @@ func (f *e2eTrapProjectileFixture) prepare() {
 	noxServer.ObjectsAddPending()
 	// The normal pending-object drain calls SkullInit, not CreateObjectAt.
 	if f.kind != "Polyp" && f.kind != "chapter8-tower" &&
-		(f.source.Direction1 != f.direction || f.source.UpdateDataSkull().ProjectileType != uint32(noxServer.Types.IndByID(f.projectileID))) {
-		e2eError(fmt.Errorf("stock SkullInit direction/projectile drifted: %s dir=%d", f.kind, f.source.Direction1))
+		(f.source.FacingDirection != f.direction || f.source.UpdateDataSkull().ProjectileType != uint32(noxServer.Types.IndByID(f.projectileID))) {
+		e2eError(fmt.Errorf("stock SkullInit direction/projectile drifted: %s dir=%d", f.kind, f.source.FacingDirection))
 		return
 	}
 	if f.unit.HealthData == nil || f.unit.UpdateData == nil || f.unit.Buffs != 0 || f.unit.PoisonLevel != 0 ||
@@ -371,7 +371,7 @@ func (f *e2eTrapProjectileFixture) observeLaunch() {
 			return
 		}
 	} else {
-		if p.ObjOwner != f.source || p.Direction1 != f.direction || p.HorizontalVelocity == (types.Pointf{}) {
+		if p.ObjOwner != f.source || p.FacingDirection != f.direction || p.HorizontalVelocity == (types.Pointf{}) {
 			e2eError(fmt.Errorf("trap did not retain natural owner/aim/velocity"))
 			return
 		}
@@ -390,7 +390,7 @@ func (f *e2eTrapProjectileFixture) observeLaunch() {
 	if f.kind == "chapter8-tower" {
 		f.place(f.unit, f.contact)
 	}
-	e2eLog.Printf("TRAP NATURAL LAUNCH: kind=%s target=%s object=%p type=%s owner=%p position=%v direction=%d velocity=%v frame=%d age=%d", f.kind, f.victim, p, p.ObjectTypeC().ID(), p.ObjOwner, p.WorldPosition, p.Direction1, p.HorizontalVelocity, noxServer.Frame(), noxServer.Frame()-p.LifetimeStartFrame)
+	e2eLog.Printf("TRAP NATURAL LAUNCH: kind=%s target=%s object=%p type=%s owner=%p position=%v direction=%d velocity=%v frame=%d age=%d", f.kind, f.victim, p, p.ObjectTypeC().ID(), p.ObjOwner, p.WorldPosition, p.FacingDirection, p.HorizontalVelocity, noxServer.Frame(), noxServer.Frame()-p.LifetimeStartFrame)
 }
 
 func (f *e2eTrapProjectileFixture) observe() {

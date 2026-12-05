@@ -67,11 +67,11 @@ func skullInitNative4F0450(unit *Object, deps skullInitNativeDeps4F0450) int32 {
 			return (*SkullUpdateData)(unit.UpdateData)
 		},
 		directionToAngle: directionToAngleNative509E00,
-		storeDirection2: func(unit *Object, angle uint16) {
-			unit.Direction2 = Dir16(angle)
+		storeNextFacingDirection: func(unit *Object, angle uint16) {
+			unit.NextFacingDirection = Dir16(angle)
 		},
-		storeDirection1: func(unit *Object, angle uint16) {
-			unit.Direction1 = Dir16(angle)
+		storeFacingDirection: func(unit *Object, angle uint16) {
+			unit.FacingDirection = Dir16(angle)
 		},
 		resolveProjectileType: func(update *SkullUpdateData) int32 {
 			return deps.lookupType(skullProjectileName4F0450(update))

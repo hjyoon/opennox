@@ -104,7 +104,7 @@ func TestMonsterDeathServicesOriginalNative544CE0(t *testing.T) {
 			objects := [3]*Object{&p.Souls[0], &p.Souls[1], unit}
 			unit.ObjClass, unit.ObjSubClass, unit.ObjFlags = object.ClassMonster, object.SubClass(c.Subclass), 0x12000004
 			unit.WorldPosition = types.Ptf(math.Float32frombits(c.Position[0]), math.Float32frombits(c.Position[1]))
-			unit.Direction1, unit.Direction2 = Dir16(c.Direction), 0xbabe
+			unit.FacingDirection, unit.NextFacingDirection = Dir16(c.Direction), 0xbabe
 			if c.Owner >= 0 {
 				unit.ObjOwner = &p.Owners[c.Owner]
 			}
@@ -113,7 +113,7 @@ func TestMonsterDeathServicesOriginalNative544CE0(t *testing.T) {
 				p.Owners[i].UpdateData = unsafe.Pointer(&p.Updates[i])
 				p.Updates[i].Player = &p.Players[i]
 				p.Players[i].PlayerInd = 9
-				p.Souls[i].Direction1, p.Souls[i].Direction2 = Dir16(0xa500+i), Dir16(0x5a00+i)
+				p.Souls[i].FacingDirection, p.Souls[i].NextFacingDirection = Dir16(0xa500+i), Dir16(0x5a00+i)
 			}
 			p.Owners[0].ObjClass, p.Players[0].PlayerInd, p.Cache = object.Class(c.OwnerClass), c.PlayerIndex, c.Cache
 			if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -143,7 +143,7 @@ func TestMonsterDeathServicesOriginalNative544CE0(t *testing.T) {
 					v.PlayerIndices[i] = p.Players[i].PlayerInd
 				}
 				for i, obj := range []*Object{unit, &p.Souls[0], &p.Souls[1]} {
-					v.Directions[i] = [2]uint16{uint16(obj.Direction1), uint16(obj.Direction2)}
+					v.Directions[i] = [2]uint16{uint16(obj.FacingDirection), uint16(obj.NextFacingDirection)}
 				}
 				return v
 			}
@@ -189,16 +189,16 @@ func TestMonsterDeathServicesOriginalNative544CE0(t *testing.T) {
 						}
 					}
 					if a == "unit-direction" || a == "all" {
-						unit.Direction1 = 0x1234
+						unit.FacingDirection = 0x1234
 						if n != 0 {
-							unit.Direction1 = 0xffff
+							unit.FacingDirection = 0xffff
 						}
 					}
 					if a == "soul-direction" || a == "all" {
 						if obj < 0 {
 							obj = 0
 						}
-						objects[obj].Direction1, objects[obj].Direction2 = 0xa55a, 0x5aa5
+						objects[obj].FacingDirection, objects[obj].NextFacingDirection = 0xa55a, 0x5aa5
 					}
 				}
 				if a == "position" || a == "all" {
@@ -336,7 +336,7 @@ func TestMonsterDeathServicesOriginalNative544CE0(t *testing.T) {
 				expected.Players[i].PlayerInd = v.PlayerIndices[i]
 			}
 			for i, obj := range []*Object{&expected.Unit, &expected.Souls[0], &expected.Souls[1]} {
-				obj.Direction1, obj.Direction2 = Dir16(v.Directions[i][0]), Dir16(v.Directions[i][1])
+				obj.FacingDirection, obj.NextFacingDirection = Dir16(v.Directions[i][0]), Dir16(v.Directions[i][1])
 			}
 			expected.Cache = v.Cache
 			raw := func(ptr unsafe.Pointer) []byte { return unsafe.Slice((*byte)(ptr), int(unsafe.Sizeof(*p))) }

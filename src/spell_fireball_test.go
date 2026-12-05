@@ -15,10 +15,10 @@ func TestCastFireballNative52C790KeepsNativeCasterPointer(t *testing.T) {
 	caster := &server.Object{
 		WorldPosition:      types.Ptf(100, 200),
 		HorizontalVelocity: types.Ptf(2, 3),
-		Direction1:         64,
+		FacingDirection:    64,
 	}
 	caster.Shape.Circle.Radius = 4
-	projectile := &server.Object{SpeedCur: 10}
+	projectile := &server.Object{MovementSpeed: 10}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(caster)) <= uintptr(math.MaxUint32) {
 		t.Fatalf("caster pointer = %p, want native address above 4 GiB", caster)
 	}
@@ -32,7 +32,7 @@ func TestCastFireballNative52C790KeepsNativeCasterPointer(t *testing.T) {
 			return projectile
 		},
 		traceRay: func(from, to types.Pointf) bool {
-			cosine, sine := server.SinCosDir(byte(caster.Direction1))
+			cosine, sine := server.SinCosDir(byte(caster.FacingDirection))
 			want := caster.WorldPosition.Add(caster.HorizontalVelocity).Add(types.Ptf(cosine, sine).Mul(8))
 			if from != caster.WorldPosition || to != want {
 				t.Fatalf("trace = %v -> %v, want %v -> %v", from, to, caster.WorldPosition, want)
@@ -62,14 +62,14 @@ func TestCastFireballNative52C790KeepsNativeCasterPointer(t *testing.T) {
 	if got != 1 || !created || !audio {
 		t.Fatalf("result/create/audio = %d/%t/%t, want 1/true/true", got, created, audio)
 	}
-	cosine, sine := server.SinCosDir(byte(caster.Direction1))
+	cosine, sine := server.SinCosDir(byte(caster.FacingDirection))
 	direction := types.Ptf(cosine, sine)
 	wantPosition := caster.WorldPosition.Add(caster.HorizontalVelocity).Add(direction.Mul(8))
 	wantVelocity := caster.HorizontalVelocity.Add(direction.Mul(15))
-	if projectile.WorldPosition != wantPosition || projectile.SpeedCur != 15 || projectile.HorizontalVelocity != wantVelocity ||
-		projectile.Direction1 != caster.Direction1 || projectile.Direction2 != caster.Direction1 {
+	if projectile.WorldPosition != wantPosition || projectile.MovementSpeed != 15 || projectile.HorizontalVelocity != wantVelocity ||
+		projectile.FacingDirection != caster.FacingDirection || projectile.NextFacingDirection != caster.FacingDirection {
 		t.Fatalf("projectile = pos:%v speed:%g vel:%v dir:%d/%d", projectile.WorldPosition,
-			projectile.SpeedCur, projectile.HorizontalVelocity, projectile.Direction1, projectile.Direction2)
+			projectile.MovementSpeed, projectile.HorizontalVelocity, projectile.FacingDirection, projectile.NextFacingDirection)
 	}
 }
 
@@ -79,7 +79,7 @@ func TestCastFireballNative52C790ProjectileLevels(t *testing.T) {
 		level++
 		t.Run(wantType+string(rune('0'+level)), func(t *testing.T) {
 			caster := &server.Object{}
-			projectile := &server.Object{SpeedCur: 2}
+			projectile := &server.Object{MovementSpeed: 2}
 			var gotType string
 			got := castFireballNative52C790(spell.SPELL_FIREBALL, caster, level, fireballCastHooks52C790{
 				newObject: func(typeID string) *server.Object { gotType = typeID; return projectile },
@@ -97,8 +97,8 @@ func TestCastFireballNative52C790ProjectileLevels(t *testing.T) {
 				},
 				playCastAudio: func(spell.ID, *server.Object) {},
 			})
-			if got != 1 || gotType != wantType || projectile.SpeedCur != float32(2*level) {
-				t.Fatalf("level %d = result:%d type:%q speed:%g", level, got, gotType, projectile.SpeedCur)
+			if got != 1 || gotType != wantType || projectile.MovementSpeed != float32(2*level) {
+				t.Fatalf("level %d = result:%d type:%q speed:%g", level, got, gotType, projectile.MovementSpeed)
 			}
 		})
 	}

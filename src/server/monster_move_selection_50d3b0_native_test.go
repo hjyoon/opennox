@@ -19,7 +19,7 @@ func monsterMoveSelectionFixture50D3B0(t *testing.T) (*Object, *MonsterUpdateDat
 	t.Helper()
 	unit, freeUnit := alloc.NewHigh(Object{})
 	t.Cleanup(freeUnit)
-	*unit = Object{ObjClass: object.ClassMonster, SpeedCur: 2, Direction1: 37, Direction2: 91, MovementForce: types.Ptf(7, -9)}
+	*unit = Object{ObjClass: object.ClassMonster, MovementSpeed: 2, FacingDirection: 37, NextFacingDirection: 91, MovementForce: types.Ptf(7, -9)}
 	update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 	t.Cleanup(freeUpdate)
 	*update = MonsterUpdateData{CurrentPolygonID: 0x12345678, DamageCarryBits: 0x89abcdef, DetailedPathFrame: 333, DetailedPathStatus: 444, MoveAttemptFrame: 555, StatusFlags: object.MonStatusFrustrated}
@@ -134,7 +134,7 @@ func TestMonsterMoveSelection50D3B0NativeOriginalBranches(t *testing.T) {
 				wantDebug = uint32(selected)
 				// Force normalization is intentionally unchanged by this selection
 				// restoration. Its separate rounding discrepancy is not certified here.
-				beforeUnit.Direction1, beforeUnit.Direction2 = unit.Direction1, unit.Direction2
+				beforeUnit.FacingDirection, beforeUnit.NextFacingDirection = unit.FacingDirection, unit.NextFacingDirection
 				beforeUnit.MovementForce = unit.MovementForce
 			} else {
 				beforeUpdate.DetailedPathCount = 0
@@ -193,7 +193,7 @@ func TestMonsterMoveSelection50D3B0NativeTraceReloads(t *testing.T) {
 			if tc.wantSelected >= 0 {
 				beforeUpdate.DetailedPathIndex = uint32(tc.wantSelected)
 				wantDebug = uint32(tc.wantSelected)
-				beforeUnit.Direction1, beforeUnit.Direction2, beforeUnit.MovementForce = unit.Direction1, unit.Direction2, unit.MovementForce
+				beforeUnit.FacingDirection, beforeUnit.NextFacingDirection, beforeUnit.MovementForce = unit.FacingDirection, unit.NextFacingDirection, unit.MovementForce
 			} else {
 				beforeUpdate.DetailedPathCount = 0
 			}
@@ -240,7 +240,7 @@ func TestMonsterMoveSelection50D3B0NativeCachedOriginAndUpdate(t *testing.T) {
 			// slot zero wins. Its live endpoint 200 supplies normalization.
 			distance := float32(110 + monsterMoveDistanceBias50D3B0)
 			beforeUnit.WorldPosition = types.Ptf(90, 0)
-			beforeUnit.Direction1, beforeUnit.Direction2 = 128, 128
+			beforeUnit.FacingDirection, beforeUnit.NextFacingDirection = 128, 128
 			beforeUnit.MovementForce = types.Ptf(float32(float64(2)*110/float64(distance)), 0)
 			if replaceUpdate {
 				beforeUnit.UpdateData = unsafe.Pointer(replacement)
@@ -317,7 +317,7 @@ func TestMonsterMoveSelection50D3B0NativeEntryGuards(t *testing.T) {
 			if tc.wantSelected >= 0 {
 				beforeUpdate.DetailedPathIndex = uint32(tc.wantSelected)
 				wantDebug = uint32(tc.wantSelected)
-				beforeUnit.Direction1, beforeUnit.Direction2, beforeUnit.MovementForce = unit.Direction1, unit.Direction2, unit.MovementForce
+				beforeUnit.FacingDirection, beforeUnit.NextFacingDirection, beforeUnit.MovementForce = unit.FacingDirection, unit.NextFacingDirection, unit.MovementForce
 			} else {
 				beforeUpdate.DetailedPathCount = 0
 			}
@@ -380,7 +380,7 @@ func TestMonsterMoveSelection50D3B0NativeIndependentFiniteMatrix(t *testing.T) {
 				if selected >= 0 {
 					beforeUpdate.DetailedPathIndex = uint32(selected)
 					wantDebug = uint32(selected)
-					beforeUnit.Direction1, beforeUnit.Direction2, beforeUnit.MovementForce = unit.Direction1, unit.Direction2, unit.MovementForce
+					beforeUnit.FacingDirection, beforeUnit.NextFacingDirection, beforeUnit.MovementForce = unit.FacingDirection, unit.NextFacingDirection, unit.MovementForce
 				} else {
 					beforeUpdate.DetailedPathCount = 0
 				}

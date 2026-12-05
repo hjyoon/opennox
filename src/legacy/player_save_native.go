@@ -328,7 +328,7 @@ func playerStatusWriteNative41AA30(cf *cryptfile.CryptFile, unit *server.Object,
 	if err := cf.WriteU32(math.Float32bits(unit.Experience)); err != nil {
 		return err
 	}
-	return cf.WriteU16(uint16(unit.Direction1))
+	return cf.WriteU16(uint16(unit.FacingDirection))
 }
 
 type playerStatusReadHooks41AA30 struct {
@@ -429,8 +429,8 @@ func playerStatusReadNative41AA30(cf *cryptfile.CryptFile, unit *server.Object, 
 		if err != nil {
 			return err
 		}
-		unit.Direction1 = server.Dir16(direction)
-		unit.Direction2 = server.Dir16(direction)
+		unit.FacingDirection = server.Dir16(direction)
+		unit.NextFacingDirection = server.Dir16(direction)
 	}
 	return nil
 }

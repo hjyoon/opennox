@@ -7,6 +7,28 @@ import (
 	"github.com/opennox/libs/types"
 )
 
+// CommitMovementAndRefreshSpeed_51B453 commits the current tick's movement
+// and prepares its speed for the next tick. GAME.EXE PE32 file offset 0x11B453.
+func (obj *Object) CommitMovementAndRefreshSpeed_51B453() {
+	obj.PreviousPosition = obj.WorldPosition
+	obj.WorldPosition = obj.NextPosition
+	obj.MovementForce = types.Pointf{}
+	obj.FacingDirection = obj.NextFacingDirection
+	obj.SlowStacks = min(obj.SlowStacks, 4)
+
+	// FLD quiets a signaling bonus when it loads ST(0). FADD adds the base
+	// from memory at 0051B492.
+	speedWithBonus := objectForceAdd53_52DF80(float64(obj.MovementSpeedBonus), objectForceMemory32_52DF80(obj.BaseMovementSpeed))
+	// 0051B4AB through 0051B4B9 apply (5 - stacks), then the binary32
+	// constant at 0x583CE4. The slow enchantment reloads that first store.
+	slowFactor := 5 - float64(obj.SlowStacks)
+	speed := objectForceMul53_52DF80(speedWithBonus, slowFactor)
+	obj.MovementSpeed = experienceSpill32TowardZero(objectForceMul53_52DF80(speed, float64(float32(0.2))))
+	if obj.HasEnchant(ENCHANT_SLOWED) {
+		obj.MovementSpeed = experienceSpill32TowardZero(float64(obj.MovementSpeed) * 0.5)
+	}
+}
+
 // IntegrateObjectMotion51B810 advances the object and refreshes its collision
 // bounds using the x87 arithmetic at GAME.EXE PE32 file offset 0x11B810.
 func IntegrateObjectMotion51B810(obj *Object) {

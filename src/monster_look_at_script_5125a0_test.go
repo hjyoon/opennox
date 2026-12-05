@@ -93,7 +93,7 @@ func TestMonsterLookAtScript5125A0NativeCallerAndTrigger(t *testing.T) {
 			t.Run(fmt.Sprintf("%d/%d", handle, direction), func(t *testing.T) {
 				for _, unit := range []*server.Object{caller, trigger} {
 					unit.WorldPosition = types.Ptf(8640, -3120)
-					unit.Direction1, unit.Direction2 = 13, 29
+					unit.FacingDirection, unit.NextFacingDirection = 13, 29
 					update := unit.UpdateDataMonster()
 					*update = server.MonsterUpdateData{AIStackIndex: 0}
 					update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{1, 2, 3, 4}}
@@ -119,7 +119,7 @@ func TestMonsterLookAtScript5125A0NativeCallerAndTrigger(t *testing.T) {
 				if update.AIStackIndex != 1 || update.AIStack[0] != before || update.AIStack[1].Type() != ai.ACTION_FACE_LOCATION || update.AIStack[1].Args != want {
 					t.Fatalf("script LookAt stack index=%d head=%+v want %08x", update.AIStackIndex, update.AIStackHead(), want)
 				}
-				if update.MoveProgressFrame != 702 || update.ActionResetFrame != 702 || selected.Direction1 != 13 || selected.Direction2 != 29 {
+				if update.MoveProgressFrame != 702 || update.ActionResetFrame != 702 || selected.FacingDirection != 13 || selected.NextFacingDirection != 29 {
 					t.Fatal("script LookAt skipped reset services or assigned facing immediately")
 				}
 				if other.UpdateDataMonster().AIStackIndex != 0 || other.UpdateDataMonster().AIStack[0] != before {

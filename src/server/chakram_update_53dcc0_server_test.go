@@ -15,7 +15,7 @@ func TestChakramUpdateNative53DCC0UsesNativeObjectAndUpdateFields(t *testing.T) 
 		InvFirstItem:       item,
 		ObjOwner:           owner,
 		WorldPosition:      types.Pointf{X: 10, Y: 20},
-		SpeedCur:           11,
+		MovementSpeed:      11,
 		LifetimeStartFrame: 100,
 		UpdateData:         unsafe.Pointer(update),
 	}

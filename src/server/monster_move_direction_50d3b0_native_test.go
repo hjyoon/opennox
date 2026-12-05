@@ -113,14 +113,14 @@ func TestMonsterMoveDirection50D3B0NativeCapturedOriginal(t *testing.T) {
 				t.Fatal("native monster definition below 4 GiB")
 			}
 			unit.WorldPosition = types.Ptf(math.Float32frombits(tc.pos[0]), math.Float32frombits(tc.pos[1]))
-			unit.SpeedCur = math.Float32frombits(0x4003a384)
+			unit.MovementSpeed = math.Float32frombits(0x4003a384)
 			update.DetailedPathCount, update.DetailedPathIndex = 7, tc.start
 			update.StatusFlags, update.MonsterDef = 0x10000, def
 			for i, bits := range pathBits {
 				update.DetailedPathPoints[i] = types.Ptf(math.Float32frombits(bits[0]), math.Float32frombits(bits[1]))
 			}
 			beforeUnit, beforeUpdate, beforeDef := *unit, *update, *def
-			beforeUnit.Direction1, beforeUnit.Direction2 = tc.wantDirection, tc.wantDirection
+			beforeUnit.FacingDirection, beforeUnit.NextFacingDirection = tc.wantDirection, tc.wantDirection
 			beforeUnit.MovementForce = types.Ptf(math.Float32frombits(tc.wantForce[0]), math.Float32frombits(tc.wantForce[1]))
 			beforeUpdate.DetailedPathIndex = tc.wantCursor
 			calls := 0
@@ -140,7 +140,7 @@ func TestMonsterMoveDirection50D3B0NativeCapturedOriginal(t *testing.T) {
 				!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUpdate), unsafe.Sizeof(beforeUpdate)),
 					monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))) {
 				t.Fatalf("direction=%d/%d want=%d, force=(%08x,%08x) want=(%08x,%08x), cursor=%d want=%d, complete=%t, rays=%d",
-					unit.Direction1, unit.Direction2, tc.wantDirection,
+					unit.FacingDirection, unit.NextFacingDirection, tc.wantDirection,
 					math.Float32bits(unit.MovementForce.X), math.Float32bits(unit.MovementForce.Y),
 					tc.wantForce[0], tc.wantForce[1], update.DetailedPathIndex, tc.wantCursor, complete, calls)
 			}

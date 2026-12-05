@@ -256,9 +256,9 @@ func followMonsterDetailedPath_50D3B0(unit *Object, trace func(types.Pointf, typ
 		// The original modulo-256 suffix also maps integer-indefinite to 0.
 		direction = Dir16(uint8(int32(directionInput)))
 	}
-	unit.Direction1 = direction
-	unit.Direction2 = direction
-	speed := float64(unit.SpeedCur)
+	unit.FacingDirection = direction
+	unit.NextFacingDirection = direction
+	speed := float64(unit.MovementSpeed)
 	if update.StatusFlags.Has(object.MonStatusRunning) && update.MonsterDef != nil {
 		speed = monsterMoveForceMulChop53_50D4FE(float64(update.MonsterDef.RunSpeedMultiplier), speed)
 	}

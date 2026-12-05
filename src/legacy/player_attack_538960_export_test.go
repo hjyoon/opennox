@@ -447,10 +447,10 @@ func TestPlayerAttackExport538960KeepsArmedHitPointersNativeWidth(t *testing.T) 
 	t.Cleanup(func() { playerAnimFrames4F9F90 = oldPlayerAnimFrames })
 
 	unit := &server.Object{
-		ObjClass:      object.ClassPlayer,
-		WorldPosition: types.Ptf(321, 654),
-		NextPosition:  types.Ptf(321, 654),
-		Direction1:    0,
+		ObjClass:        object.ClassPlayer,
+		WorldPosition:   types.Ptf(321, 654),
+		NextPosition:    types.Ptf(321, 654),
+		FacingDirection: 0,
 	}
 	update := &server.PlayerUpdateData{AnimationFrame: 1}
 	player := &server.Player{WeaponEquip: 0x200, UnarmedAttackAnimationWord: 23}
@@ -632,10 +632,10 @@ func TestPlayerAttackExport538960PreservesUnarmedAndRestoresWoodenStaffLifecycle
 			t.Cleanup(func() { playerAnimFrames4F9F90 = oldPlayerAnimFrames })
 
 			unit := &server.Object{
-				ObjClass:      object.ClassPlayer,
-				WorldPosition: types.Ptf(120, 160),
-				NextPosition:  types.Ptf(120, 160),
-				Direction1:    0,
+				ObjClass:        object.ClassPlayer,
+				WorldPosition:   types.Ptf(120, 160),
+				NextPosition:    types.Ptf(120, 160),
+				FacingDirection: 0,
 			}
 			unit.Shape.Kind = server.ShapeKindCircle
 			unit.Shape.Circle.Radius = 5
@@ -925,12 +925,12 @@ func TestPlayerAttackExport538960RestoresBerserkWithNativePointers(t *testing.T)
 	t.Cleanup(func() { GetServer = oldGetServer })
 
 	unit := &server.Object{
-		ObjClass:      object.ClassPlayer,
-		StateFrame:    0,
-		Direction1:    64,
-		MovementForce: types.Ptf(1, -2),
-		SpeedCur:      -1,
-		SpeedBase:     2.5,
+		ObjClass:          object.ClassPlayer,
+		StateFrame:        0,
+		FacingDirection:   64,
+		MovementForce:     types.Ptf(1, -2),
+		MovementSpeed:     -1,
+		BaseMovementSpeed: 2.5,
 	}
 	update := &server.PlayerUpdateData{AnimationFrame: 6}
 	player := &server.Player{UnarmedAttackAnimationWord: 23}
@@ -950,30 +950,30 @@ func TestPlayerAttackExport538960RestoresBerserkWithNativePointers(t *testing.T)
 		t.Fatalf("unit pointer = %#x, want address above the ABI32 range", pointer)
 	}
 
-	cosine, sine := server.SinCosDir(byte(unit.Direction1))
+	cosine, sine := server.SinCosDir(byte(unit.FacingDirection))
 	wantSpeed := float32(15)
 	wantForce := types.Ptf(1+wantSpeed*cosine, -2+wantSpeed*sine)
 	if got := playerAttackNativeEntry538960(unit); got != 0 {
 		t.Fatalf("berserk attack result = %d, want completed zero-count animation", got)
 	}
-	if unit.SpeedCur != wantSpeed || unit.MovementForce != wantForce {
+	if unit.MovementSpeed != wantSpeed || unit.MovementForce != wantForce {
 		t.Fatalf("berserk motion = speed:%g force:%+v, want %g/%+v",
-			unit.SpeedCur, unit.MovementForce, wantSpeed, wantForce)
+			unit.MovementSpeed, unit.MovementForce, wantSpeed, wantForce)
 	}
 	if update.AnimationFrame != math.MaxUint8 || record.Active != 1 {
 		t.Fatalf("berserk state = frame:%d active:%d, want 255/1", update.AnimationFrame, record.Active)
 	}
 
 	unit.Buffs = uint32(1) << server.ENCHANT_HELD
-	unit.SpeedCur = -7
+	unit.MovementSpeed = -7
 	unit.MovementForce = types.Ptf(9, 11)
 	update.AnimationFrame = 8
 	if got := playerAttackNativeEntry538960(unit); got != 0 {
 		t.Fatalf("held berserk attack result = %d, want blocked", got)
 	}
-	if unit.SpeedCur != -7 || unit.MovementForce != types.Ptf(9, 11) || update.AnimationFrame != 8 {
+	if unit.MovementSpeed != -7 || unit.MovementForce != types.Ptf(9, 11) || update.AnimationFrame != 8 {
 		t.Fatalf("held berserk mutated state = speed:%g force:%+v frame:%d",
-			unit.SpeedCur, unit.MovementForce, update.AnimationFrame)
+			unit.MovementSpeed, unit.MovementForce, update.AnimationFrame)
 	}
 	runtime.KeepAlive(unit)
 	runtime.KeepAlive(update)

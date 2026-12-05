@@ -17,7 +17,7 @@ func TestSpellProjectileReflect4E0A70OriginalSpillsAndCopies(t *testing.T) {
 		PreviousPosition:   types.Ptf(math.Float32frombits(0x7fc12345), math.Float32frombits(0x80000000)),
 		NextPosition:       types.Ptf(99, 88),
 		HorizontalVelocity: types.Ptf(6.5, -2.25),
-		Direction1:         200,
+		FacingDirection:    200,
 	}
 	other := &Object{WorldPosition: types.Ptf(-2.75, 4.25)}
 	spellProjectileReflect4E0A70(projectile, other)
@@ -27,8 +27,8 @@ func TestSpellProjectileReflect4E0A70OriginalSpillsAndCopies(t *testing.T) {
 	if got, want := math.Float32bits(projectile.HorizontalVelocity.Y), uint32(0x4092c8b7); got != want {
 		t.Fatalf("velocity Y bits = %#08x, want %#08x", got, want)
 	}
-	if projectile.Direction1 != 72 {
-		t.Fatalf("direction = %d, want 72", projectile.Direction1)
+	if projectile.FacingDirection != 72 {
+		t.Fatalf("direction = %d, want 72", projectile.FacingDirection)
 	}
 	if math.Float32bits(projectile.NextPosition.X) != 0x7fc12345 || math.Float32bits(projectile.NextPosition.Y) != 0x80000000 {
 		t.Fatalf("NewPos bits = (%#08x,%#08x)", math.Float32bits(projectile.NextPosition.X), math.Float32bits(projectile.NextPosition.Y))
@@ -36,16 +36,16 @@ func TestSpellProjectileReflect4E0A70OriginalSpillsAndCopies(t *testing.T) {
 }
 
 func TestSpellProjectileReflect4E0A70SignedDirectionBranch(t *testing.T) {
-	projectile := &Object{Direction1: 0x7f80}
+	projectile := &Object{FacingDirection: 0x7f80}
 	spellProjectileReflect4E0A70(projectile, &Object{})
-	if projectile.Direction1 != 0x8000 {
-		t.Fatalf("signed-negative direction = %#04x, want 0x8000", projectile.Direction1)
+	if projectile.FacingDirection != 0x8000 {
+		t.Fatalf("signed-negative direction = %#04x, want 0x8000", projectile.FacingDirection)
 	}
 
-	projectile = &Object{Direction1: 0xff80}
+	projectile = &Object{FacingDirection: 0xff80}
 	spellProjectileReflect4E0A70(projectile, &Object{})
-	if projectile.Direction1 != 0 {
-		t.Fatalf("wrapped direction = %#04x, want 0", projectile.Direction1)
+	if projectile.FacingDirection != 0 {
+		t.Fatalf("wrapped direction = %#04x, want 0", projectile.FacingDirection)
 	}
 }
 
@@ -96,13 +96,13 @@ func TestSpellProjectileCollideNative4E9500GreatSwordAndAccept(t *testing.T) {
 	source := &Object{}
 	player := &Player{WeaponEquip: 0x400}
 	playerUpdate := &PlayerUpdateData{State: PlayerState13, Player: player}
-	other := &Object{ObjClass: 4, Direction1: 17, UpdateData: unsafe.Pointer(playerUpdate)}
+	other := &Object{ObjClass: 4, FacingDirection: 17, UpdateData: unsafe.Pointer(playerUpdate)}
 	update := &SpellProjectileUpdateData{Owner: owner, Target: other, Source: source, SpellID: 31, Level: 7}
 	projectile := &Object{
 		WorldPosition:      types.Ptf(3, 4),
 		PreviousPosition:   types.Ptf(8, 9),
 		HorizontalVelocity: types.Ptf(1, 2),
-		Direction1:         250,
+		FacingDirection:    250,
 		UpdateData:         unsafe.Pointer(update),
 	}
 	events := make([]string, 0, 16)
@@ -110,7 +110,7 @@ func TestSpellProjectileCollideNative4E9500GreatSwordAndAccept(t *testing.T) {
 		runtime: SpellProjectileCollideRuntime4E9500{
 			CheckDirection: func(first types.Pointf, direction int16, second types.Pointf) int32 {
 				events = append(events, "direction")
-				if first != other.WorldPosition || direction != int16(other.Direction1) || second != projectile.PreviousPosition {
+				if first != other.WorldPosition || direction != int16(other.FacingDirection) || second != projectile.PreviousPosition {
 					t.Fatalf("direction args = (%v,%d,%v)", first, direction, second)
 				}
 				return 1
@@ -168,7 +168,7 @@ func TestSpellProjectileCollideNative4E9500GreatSwordAndAccept(t *testing.T) {
 	if playerUpdate.State != PlayerState18 || playerUpdate.AnimationFrame != 10 {
 		t.Fatalf("state/frame = %d/%d, want 18/10", playerUpdate.State, playerUpdate.AnimationFrame)
 	}
-	if projectile.Direction1 != 122 || projectile.NextPosition != projectile.PreviousPosition {
-		t.Fatalf("projectile direction/NewPos = %d/%v", projectile.Direction1, projectile.NextPosition)
+	if projectile.FacingDirection != 122 || projectile.NextPosition != projectile.PreviousPosition {
+		t.Fatalf("projectile direction/NewPos = %d/%v", projectile.FacingDirection, projectile.NextPosition)
 	}
 }

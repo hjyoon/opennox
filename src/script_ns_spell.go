@@ -36,7 +36,7 @@ func (s noxScriptNS) CastSpellLvl(name nsp.Spell, lvl int, source, target ns4.Po
 		asObjectS(nox_xxx_imagCasterUnit_1569664).SetPos(source.Pos())
 		src = nox_xxx_imagCasterUnit_1569664
 	}
-	src.Direction1 = server.DirFromVec(targPos.Sub(src.Pos()))
+	src.FacingDirection = server.DirFromVec(targPos.Sub(src.Pos()))
 	// TODO: pass spell level
 	s.s.castSpellBy(sp, lvl, src, targH, targPos)
 }

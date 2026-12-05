@@ -71,13 +71,13 @@ func moverUpdateNative54F740(source *Object, deps moverUpdateNativeDeps54F740) {
 			return int32(math.Float32bits(data.SpeedUnitsBits))
 		},
 		storeSpeedBase: func(obj *Object, speed float32) {
-			obj.SpeedBase = speed
+			obj.BaseMovementSpeed = speed
 		},
 		storeSpeedCur: func(obj *Object, speed float32) {
-			obj.SpeedCur = speed
+			obj.MovementSpeed = speed
 		},
 		loadSpeedCur: func(obj *Object) float32 {
-			return obj.SpeedCur
+			return obj.MovementSpeed
 		},
 		loadPosition: func(obj *Object) types.Pointf {
 			return obj.WorldPosition

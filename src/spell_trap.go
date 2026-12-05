@@ -52,7 +52,7 @@ func castGlyph_537FA0(spellID spell.ID, _, owner, castingObject *server.Object, 
 		pos := s.RandomReachablePointAround(50.0, castingObject.Pos())
 		var bomb *server.Object
 		if owner != nil {
-			bomb = nox_xxx_unitDoSummonAt_5016C0(int32(s.Types.BomberID()), &pos, owner, uint8(owner.Direction1))
+			bomb = nox_xxx_unitDoSummonAt_5016C0(int32(s.Types.BomberID()), &pos, owner, uint8(owner.FacingDirection))
 		} else {
 			bomb = nox_xxx_unitDoSummonAt_5016C0(int32(s.Types.BomberID()), &pos, nil, 0)
 		}
@@ -76,8 +76,8 @@ func castGlyph_537FA0(spellID spell.ID, _, owner, castingObject *server.Object, 
 		}
 	}
 	update.PreparedSpellCount = 0
-	glyph.Direction1 = castingObject.Direction1
-	glyph.Direction2 = castingObject.Direction1
+	glyph.FacingDirection = castingObject.FacingDirection
+	glyph.NextFacingDirection = castingObject.FacingDirection
 	if playerInfo.PlayerClass() == player.Wizard {
 		update.ActiveGlyphCount++
 	}
@@ -249,7 +249,7 @@ func findNearestSpellTarget_4E6EA0(source *server.Object, radius float32, filter
 		subClass:        func(unit *server.Object) object.SubClass { return unit.ObjSubClass },
 		flags:           func(unit *server.Object) object.Flags { return unit.ObjFlags },
 		position:        func(unit *server.Object) types.Pointf { return unit.WorldPosition },
-		facingDirection: func(unit *server.Object) int16 { return int16(unit.Direction1) },
+		facingDirection: func(unit *server.Object) int16 { return int16(unit.FacingDirection) },
 		sameTeam:        legacy.UnitsHaveSameTeam_4EC520,
 		playerStatus: func(unit *server.Object) uint32 {
 			return unit.ControllingPlayer().StatusFlags
@@ -284,8 +284,8 @@ func nox_bomberDead_54A150(u *server.Object) int {
 		idata.SpellArg.Pos = u.Pos()
 		it.WorldPosition = u.WorldPosition
 		it.NextPosition = u.NextPosition
-		it.Direction1 = u.Direction1
-		it.Direction2 = u.Direction1
+		it.FacingDirection = u.FacingDirection
+		it.NextFacingDirection = u.FacingDirection
 		triggerGlyph_537C10(it, ud.BombCollideTarget)
 	} else {
 		s.Nox_xxx_mapDamageUnitsAround(u.Pos(), 50.0, 30.0, 10, object.DamageExplosion, u, nil, doDamageWalls)

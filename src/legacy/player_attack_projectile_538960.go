@@ -96,7 +96,7 @@ func playerAttackProjectileFinish538960(current uint8, frames int, stored *uint8
 
 func playerAttackProjectileSpawnPoint538960(unit *server.Object) types.Pointf {
 	distance := unit.Shape.Circle.Radius + 4
-	cosine, sine := server.SinCosDir(byte(unit.Direction1))
+	cosine, sine := server.SinCosDir(byte(unit.FacingDirection))
 	return types.Pointf{
 		X: unit.WorldPosition.X + distance*cosine,
 		Y: unit.WorldPosition.Y + distance*sine,
@@ -104,11 +104,11 @@ func playerAttackProjectileSpawnPoint538960(unit *server.Object) types.Pointf {
 }
 
 func playerAttackProjectileMotion538960(unit, projectile *server.Object) {
-	cosine, sine := server.SinCosDir(byte(unit.Direction1))
-	projectile.HorizontalVelocity.X = cosine * projectile.SpeedCur
-	projectile.HorizontalVelocity.Y = sine * projectile.SpeedCur
-	projectile.Direction1 = unit.Direction1
-	projectile.Direction2 = unit.Direction1
+	cosine, sine := server.SinCosDir(byte(unit.FacingDirection))
+	projectile.HorizontalVelocity.X = cosine * projectile.MovementSpeed
+	projectile.HorizontalVelocity.Y = sine * projectile.MovementSpeed
+	projectile.FacingDirection = unit.FacingDirection
+	projectile.NextFacingDirection = unit.FacingDirection
 }
 
 func playerAttackProjectileApplyEffects539F40(

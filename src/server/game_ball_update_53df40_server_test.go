@@ -72,7 +72,7 @@ func TestGameBallUpdateNative53DF40DeadCarrierThenTimeout(t *testing.T) {
 }
 
 func TestGameBallUpdateNative53DF40FollowsNativeOwner(t *testing.T) {
-	owner := &Object{WorldPosition: types.Pointf{X: 30, Y: -20}, Direction1: 32}
+	owner := &Object{WorldPosition: types.Pointf{X: 30, Y: -20}, FacingDirection: 32}
 	owner.Shape.Circle.Radius = 2
 	update := &GameBallUpdateData4EA800{
 		LastCarrier:           owner,
@@ -157,7 +157,7 @@ func TestGameBallUpdateNative53DF40BlockedOwnerDropsBall(t *testing.T) {
 }
 
 func TestGameBallUpdateNative53DF40ReleasesAfterPossessionWindow(t *testing.T) {
-	owner := &Object{Direction1: Dir16(1)}
+	owner := &Object{FacingDirection: Dir16(1)}
 	marker := &Object{}
 	update := &GameBallUpdateData4EA800{
 		LastCarrier:           owner,

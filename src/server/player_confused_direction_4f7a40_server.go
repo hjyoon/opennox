@@ -2,8 +2,8 @@ package server
 
 func playerConfusedDirectionNative4F7A40(s *Server, unit *Object) uint32 {
 	return playerConfusedDirection4F7A40(unit, playerConfusedDirectionHooks4F7A40[*Object]{
-		loadDirection2: func(obj *Object) uint16 {
-			return uint16(obj.Direction2)
+		loadNextFacingDirection: func(obj *Object) uint16 {
+			return uint16(obj.NextFacingDirection)
 		},
 		loadBuffPower: func(obj *Object, buff uint32) uint8 {
 			return uint8(obj.EnchantPower(EnchantID(buff)))

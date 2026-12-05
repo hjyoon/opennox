@@ -696,7 +696,7 @@ func (obj *Object) Z() float32 {
 }
 
 func (obj *Object) Speed() float32 {
-	return obj.SObj().SpeedCur
+	return obj.SObj().MovementSpeed
 }
 
 func (obj *Object) SetPos(pos types.Pointf) {

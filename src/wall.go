@@ -213,7 +213,7 @@ func (s *Server) DamageWallsInArea_534FC0(gridBounds image.Rectangle, origin typ
 	directionalAttack := false
 	if source != nil {
 		if source.Class().HasAny(object.MaskUnits) {
-			attackDirection = int(source.Direction1)
+			attackDirection = int(source.FacingDirection)
 			directionalAttack = true
 		} else {
 			if !source.Class().HasAny(0x1001000) {
@@ -223,7 +223,7 @@ func (s *Server) DamageWallsInArea_534FC0(gridBounds image.Rectangle, origin typ
 			if holder == nil {
 				goto scanWallCells
 			}
-			attackDirection = int(holder.Direction1)
+			attackDirection = int(holder.FacingDirection)
 			directionalAttack = true
 		}
 		cos, sin = server.SinCosDir(byte(attackDirection))

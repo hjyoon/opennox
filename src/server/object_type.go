@@ -368,10 +368,11 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 		typ.CollisionHeightMax = float32(top)
 	}
 	if thg.Speed != nil {
-		fv := float32(float64(*thg.Speed) / 32)
-		typ.SpeedBonus = 0
-		typ.Speed = fv
-		typ.SpeedBase = fv
+		// GAME.EXE 00535A20 (PE32 file offset 0x135A20) scales SPEED by 1/32 and stores it toward zero.
+		speed := experienceSpill32TowardZero(float64(*thg.Speed) / 32)
+		typ.MovementSpeedBonus = 0
+		typ.InitialMovementSpeed = speed
+		typ.BaseMovementSpeed = speed
 	}
 	for _, c := range thg.Class {
 		v, err := object.ParseClass(string(c))
@@ -478,8 +479,8 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 	}
 	if typ.Class().Has(object.ClassMissile) {
 		typ.DefaultLinearDrag = 1.0
-		typ.Speed *= 2
-		typ.SpeedBase *= 2
+		typ.InitialMovementSpeed *= 2
+		typ.BaseMovementSpeed *= 2
 	} else {
 		typ.DefaultLinearDrag = 0.5
 	}
@@ -830,51 +831,51 @@ func (h *HealthData) C() unsafe.Pointer {
 }
 
 type ObjectType struct {
-	s                   *serverObjTypes
-	ind                 uint16
-	id                  string
-	Icon                int
-	allowed             bool
-	ind2                uint16
-	class               object.Class
-	subclass            object.SubClass
-	flags               object.Flags
-	DefaultXStatusFlags uint32 // PE32 offset 36. Initial status flags compared at 004F4106 for map serialization.
-	material            object.Material
-	Experience          float32
-	Worth               int
-	DefaultLinearDrag   float32 // PE32 +0x34. 004E34DC loads the default for Object.LinearDrag.
-	Mass                float32
-	Shape               Shape
-	CollisionHeightMin  float32 `json:"ZSize1"` // Original type +0x70. PE32 file offset 0x0E34F8 copies it to Object+0xE0.
-	CollisionHeightMax  float32 `json:"ZSize2"` // Original type +0x74. PE32 file offset 0x0E34F8 copies it to Object+0xE4.
-	Weight              byte
-	CarryCap            int
-	Speed               float32
-	SpeedBase           float32
-	SpeedBonus          float32
-	health              *HealthData
-	Collide             unsafe.Pointer
-	CollideData         unsafe.Pointer
-	CollideDataSize     uintptr
-	Damage              unsafe.Pointer
-	DamageSound         unsafe.Pointer
-	Death               unsafe.Pointer
-	DeathData           unsafe.Pointer
-	Drop                DropFuncPtr
-	Init                unsafe.Pointer
-	InitData            unsafe.Pointer
-	InitDataSize        uintptr
-	Pickup              PickupFuncPtr
-	Update              unsafe.Pointer
-	UpdateData          unsafe.Pointer
-	UpdateDataSize      uintptr
-	Use                 UseFuncPtr
-	UseData             UseDataPtr
-	UseDataSize         uintptr
-	Xfer                unsafe.Pointer
-	Create              unsafe.Pointer
-	next                *ObjectType
+	s                    *serverObjTypes
+	ind                  uint16
+	id                   string
+	Icon                 int
+	allowed              bool
+	ind2                 uint16
+	class                object.Class
+	subclass             object.SubClass
+	flags                object.Flags
+	DefaultXStatusFlags  uint32 // PE32 offset 36. Initial status flags compared at 004F4106 for map serialization.
+	material             object.Material
+	Experience           float32
+	Worth                int
+	DefaultLinearDrag    float32 // PE32 +0x34. 004E34DC loads the default for Object.LinearDrag.
+	Mass                 float32
+	Shape                Shape
+	CollisionHeightMin   float32 `json:"ZSize1"` // Original type +0x70. PE32 file offset 0x0E34F8 copies it to Object+0xE0.
+	CollisionHeightMax   float32 `json:"ZSize2"` // Original type +0x74. PE32 file offset 0x0E34F8 copies it to Object+0xE4.
+	Weight               byte
+	CarryCap             int
+	InitialMovementSpeed float32 `json:"Speed"`      // Original type +0x7C. Copied to the object at 004E351C.
+	BaseMovementSpeed    float32 `json:"SpeedBase"`  // Original type +0x80. Copied to the object at 004E3528.
+	MovementSpeedBonus   float32 `json:"SpeedBonus"` // Original type +0x84. Copied to the object at 004E3534.
+	health               *HealthData
+	Collide              unsafe.Pointer
+	CollideData          unsafe.Pointer
+	CollideDataSize      uintptr
+	Damage               unsafe.Pointer
+	DamageSound          unsafe.Pointer
+	Death                unsafe.Pointer
+	DeathData            unsafe.Pointer
+	Drop                 DropFuncPtr
+	Init                 unsafe.Pointer
+	InitData             unsafe.Pointer
+	InitDataSize         uintptr
+	Pickup               PickupFuncPtr
+	Update               unsafe.Pointer
+	UpdateData           unsafe.Pointer
+	UpdateDataSize       uintptr
+	Use                  UseFuncPtr
+	UseData              UseDataPtr
+	UseDataSize          uintptr
+	Xfer                 unsafe.Pointer
+	Create               unsafe.Pointer
+	next                 *ObjectType
 }
 
 func (t *ObjectType) ID() string {

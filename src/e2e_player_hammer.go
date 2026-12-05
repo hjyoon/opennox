@@ -204,12 +204,12 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 		e2eLog.Printf("PLAYER HAMMER WAIT: cycle=%d elapsed=%d health=%v->%v started=%t animation=%t advanced=%t quake=%t sounds=%d state=%d anim-frame=%d deadline=%d",
 			f.cycle, now-f.frame, f.outcome.before, f.outcome.after, f.outcome.started, f.outcome.animation, f.outcome.advanced,
 			f.outcome.quake, f.outcome.sounds, f.unit.UpdateDataPlayer().State, f.unit.UpdateDataPlayer().AnimationFrame, f.unit.UpdateDataPlayer().NextAttackFrame)
-		cosine, sine := server.SinCosDir(byte(f.unit.Direction1))
+		cosine, sine := server.SinCosDir(byte(f.unit.FacingDirection))
 		center := f.unit.WorldPosition.Add(types.Ptf(35*cosine, 35*sine))
 		for _, target := range f.targets {
 			e2eLog.Printf("PLAYER HAMMER GEOMETRY: player=%v direction=%d center=%v target=%s/%v/r=%g bounds=%v/%v facing=%d trace=%t source=%p damage-type=%d damage-frame=%d",
-				f.unit.WorldPosition, f.unit.Direction1, center, target.ObjectTypeC().ID(), target.WorldPosition, target.Shape.Circle.Radius,
-				target.CollisionBoundsMin, target.CollisionBoundsMax, legacy.Nox_server_testTwoPointsAndDirection_4E6E50(f.unit.WorldPosition, int16(f.unit.Direction1), target.WorldPosition),
+				f.unit.WorldPosition, f.unit.FacingDirection, center, target.ObjectTypeC().ID(), target.WorldPosition, target.Shape.Circle.Radius,
+				target.CollisionBoundsMin, target.CollisionBoundsMax, legacy.Nox_server_testTwoPointsAndDirection_4E6E50(f.unit.WorldPosition, int16(f.unit.FacingDirection), target.WorldPosition),
 				noxServer.MapTraceRay(f.unit.WorldPosition, target.WorldPosition, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows), target.DamageSource, target.DamageType, target.DamageFrame)
 		}
 	}

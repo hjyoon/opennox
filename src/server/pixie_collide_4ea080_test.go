@@ -48,19 +48,19 @@ func defaultPixieCollideHooks4EA080() pixieCollideHooks4EA080[
 		targetDamage: func(*pixieCollideTestObject4EA080, *pixieCollideTestObject4EA080, *pixieCollideTestObject4EA080, int32, uint32) int32 {
 			return 0
 		},
-		audio:           func(uint32, *pixieCollideTestObject4EA080) {},
-		delayedDelete:   func(*pixieCollideTestObject4EA080) {},
-		wallReflect:     func(int, *pixieCollideTestObject4EA080) {},
-		vectorDirection: func(*pixieCollideTestObject4EA080) int32 { return 0 },
-		loadVelocityX:   func(obj *pixieCollideTestObject4EA080) float32 { return obj.velocityX },
-		loadVelocityY:   func(obj *pixieCollideTestObject4EA080) float32 { return obj.velocityY },
-		loadNewPosX:     func(obj *pixieCollideTestObject4EA080) float32 { return obj.newX },
-		loadNewPosY:     func(obj *pixieCollideTestObject4EA080) float32 { return obj.newY },
-		storeDirection2: func(obj *pixieCollideTestObject4EA080, value uint16) { obj.direction2 = value },
-		storeNewPosX:    func(obj *pixieCollideTestObject4EA080, value float32) { obj.newX = value },
-		storeNewPosY:    func(obj *pixieCollideTestObject4EA080, value float32) { obj.newY = value },
-		floatToInt:      func(value float32) int32 { return int32(value) },
-		damageMap:       func(int32, int32, int32, uint32, *pixieCollideTestObject4EA080) {},
+		audio:                    func(uint32, *pixieCollideTestObject4EA080) {},
+		delayedDelete:            func(*pixieCollideTestObject4EA080) {},
+		wallReflect:              func(int, *pixieCollideTestObject4EA080) {},
+		vectorDirection:          func(*pixieCollideTestObject4EA080) int32 { return 0 },
+		loadVelocityX:            func(obj *pixieCollideTestObject4EA080) float32 { return obj.velocityX },
+		loadVelocityY:            func(obj *pixieCollideTestObject4EA080) float32 { return obj.velocityY },
+		loadNewPosX:              func(obj *pixieCollideTestObject4EA080) float32 { return obj.newX },
+		loadNewPosY:              func(obj *pixieCollideTestObject4EA080) float32 { return obj.newY },
+		storeNextFacingDirection: func(obj *pixieCollideTestObject4EA080, value uint16) { obj.direction2 = value },
+		storeNewPosX:             func(obj *pixieCollideTestObject4EA080, value float32) { obj.newX = value },
+		storeNewPosY:             func(obj *pixieCollideTestObject4EA080, value float32) { obj.newY = value },
+		floatToInt:               func(value float32) int32 { return int32(value) },
+		damageMap:                func(int32, int32, int32, uint32, *pixieCollideTestObject4EA080) {},
 	}
 }
 
@@ -339,7 +339,7 @@ func TestPixieCollide4EA080WallOrderExtendedYAndLiveX(t *testing.T) {
 		return obj.velocityX
 	}
 	hooks.loadNewPosX = func(obj *pixieCollideTestObject4EA080) float32 { events = append(events, "new-x"); return obj.newX }
-	hooks.storeDirection2 = func(obj *pixieCollideTestObject4EA080, value uint16) {
+	hooks.storeNextFacingDirection = func(obj *pixieCollideTestObject4EA080, value uint16) {
 		events = append(events, "direction2")
 		obj.direction2 = value
 	}

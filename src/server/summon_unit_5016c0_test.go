@@ -111,11 +111,11 @@ func (w *summonUnitTestWorld5016C0) hooks(t *testing.T) summonUnitHooks5016C0[
 			w.observe("monster-update:%x", created)
 			return w.monsterUpdate
 		},
-		storeDirection1: func(created uint64, direction uint16) {
+		storeFacingDirection: func(created uint64, direction uint16) {
 			w.observe("direction1:%x:%04x", created, direction)
 			w.storedDirection[0] = direction
 		},
-		storeDirection2: func(created uint64, direction uint16) {
+		storeNextFacingDirection: func(created uint64, direction uint16) {
 			w.observe("direction2:%x:%04x", created, direction)
 			w.storedDirection[1] = direction
 		},

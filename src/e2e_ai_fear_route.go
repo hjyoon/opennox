@@ -83,7 +83,7 @@ func (f *e2eAIFearFixture) approach() (types.Pointf, bool) {
 		if host.WorldPosition.Sub(target.WorldPosition).Len() <= 48 && noxServer.S().CanInteract(target, host, 0) {
 			// A monster that fled into a wall can face into the wall when
 			// FIGHT ends. Give it a nearby audible footstep from the player.
-			if !tracking && !e2eAIFearInFront(host.WorldPosition, target.WorldPosition, target.Direction1) &&
+			if !tracking && !e2eAIFearInFront(host.WorldPosition, target.WorldPosition, target.FacingDirection) &&
 				!f.playedReturnFootstep && update.AIStackHead().Type() == ai.ACTION_IDLE {
 				f.playedReturnFootstep = true
 				noxServer.Audio.EventObj(sound.SoundRunOnDirt, host, 0, 0)
@@ -102,7 +102,7 @@ func (f *e2eAIFearFixture) approach() (types.Pointf, bool) {
 			return noxServer.MapTraceRayThroughNearbyWindows_5374B0(to, from)
 		}
 		inSight := func(from, to types.Pointf) bool {
-			return (tracking || e2eAIFearInFront(from, to, target.Direction1)) && lineOfSight(from, to)
+			return (tracking || e2eAIFearInFront(from, to, target.FacingDirection)) && lineOfSight(from, to)
 		}
 		var ok bool
 		f.playerRoute, ok = e2eAIFearRoute(host.WorldPosition, target.WorldPosition, clear, inSight)
@@ -111,7 +111,7 @@ func (f *e2eAIFearFixture) approach() (types.Pointf, bool) {
 		}
 		f.playerRouteIndex = 0
 		if !ok {
-			e2eError(fmt.Errorf("no visible player walking route after stock fear: %s %v->%v angle=%d", f.mode, host.WorldPosition, target.WorldPosition, target.Direction1))
+			e2eError(fmt.Errorf("no visible player walking route after stock fear: %s %v->%v angle=%d", f.mode, host.WorldPosition, target.WorldPosition, target.FacingDirection))
 			return types.Pointf{}, false
 		}
 		if len(f.playerRoute) == 0 {

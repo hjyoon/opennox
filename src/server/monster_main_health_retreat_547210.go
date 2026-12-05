@@ -16,7 +16,7 @@ import (
 // belong to the entry-cached update. Sound retains the entry-cached pointer.
 func (s *Server) monsterMainHealthRetreat547210(unit *Object, update *MonsterUpdateData, soundSet unsafe.Pointer, runtime MonsterMainRuntime547210) bool {
 	if unit == nil || unit.UpdateData == nil || update == nil || unit.HealthData == nil ||
-		unit.HealthData.Max == 0 || !(unit.SpeedBase >= float32(0.0099999998)) ||
+		unit.HealthData.Max == 0 || !(unit.BaseMovementSpeed >= float32(0.0099999998)) ||
 		s.MonsterMoveAttemptRecent534810(unit) {
 		return false
 	}

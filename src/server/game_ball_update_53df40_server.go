@@ -88,7 +88,7 @@ func gameBallUpdateNative53DF40(ball *Object, deps gameBallUpdateNativeDeps53DF4
 			return obj.WorldPosition.Y
 		},
 		loadDirection: func(obj *Object) int16 {
-			return int16(obj.Direction1)
+			return int16(obj.FacingDirection)
 		},
 		loadDirectionCos: func(direction uint8) float32 {
 			cosine, _ := SinCosDir(direction)

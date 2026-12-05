@@ -30,7 +30,7 @@ func TestPredictLinear523530PacketAndLiveTraversal(t *testing.T) {
 				t.Fatal("net code lost native pointer")
 			}
 			events = append(events, "code")
-			*obj = Object{TypeInd: 0xcdef, WorldPosition: types.Ptf(65537.75, -1.75), Direction1: 0xfe80, LinearDrag: -1.96875, HorizontalVelocity: types.Ptf(7.96875, -8.0625)}
+			*obj = Object{TypeInd: 0xcdef, WorldPosition: types.Ptf(65537.75, -1.75), FacingDirection: 0xfe80, LinearDrag: -1.96875, HorizontalVelocity: types.Ptf(7.96875, -8.0625)}
 			return 0x12345
 		},
 		first: func() *Object { events = append(events, "first"); return u1 },
@@ -118,7 +118,7 @@ func TestPredictLinear523530NativeMessageQueues(t *testing.T) {
 		}
 	}
 	s.Players.list[2].Active = 0
-	obj := &Object{TypeInd: 0x2345, NetCode: 0x4567, WorldPosition: types.Ptf(12.75, 34.25), Direction1: 64, HorizontalVelocity: types.Ptf(4, -4)}
+	obj := &Object{TypeInd: 0x2345, NetCode: 0x4567, WorldPosition: types.Ptf(12.75, 34.25), FacingDirection: 64, HorizontalVelocity: types.Ptf(4, -4)}
 	if got := s.NetClientPredictLinear523530(obj); got != 0 {
 		t.Fatalf("result=%d", got)
 	}

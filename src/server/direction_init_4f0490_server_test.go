@@ -22,8 +22,8 @@ func TestDirectionInit4F0490NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
-		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection1},
-		{"Object.Direction2", unsafe.Offsetof(Object{}.Direction2), wantDirection2},
+		{"Object.Direction1", unsafe.Offsetof(Object{}.FacingDirection), wantDirection1},
+		{"Object.Direction2", unsafe.Offsetof(Object{}.NextFacingDirection), wantDirection2},
 		{"Object.InitData", unsafe.Offsetof(Object{}.InitData), wantInitData},
 		{"DirectionInitData size", unsafe.Sizeof(DirectionInitData{}), 8},
 		{"DirectionInitData.X", unsafe.Offsetof(DirectionInitData{}.X), 0},
@@ -39,17 +39,17 @@ func TestDirectionInit4F0490NativeLayout(t *testing.T) {
 func TestDirectionInit4F0490NativeUsesExactFields(t *testing.T) {
 	initData := &DirectionInitData{X: 1, Y: -1}
 	unit := &Object{
-		BounceScaleBits:    0x11111111,
-		Direction1:         0xaaaa,
-		Direction2:         0xbbbb,
-		LifetimeStartFrame: 0x22222222,
-		InitData:           unsafe.Pointer(initData),
+		BounceScaleBits:     0x11111111,
+		FacingDirection:     0xaaaa,
+		NextFacingDirection: 0xbbbb,
+		LifetimeStartFrame:  0x22222222,
+		InitData:            unsafe.Pointer(initData),
 	}
 	if got := DirectionInit4F0490(unit); got != 224 {
 		t.Fatalf("result = %d, want 224", got)
 	}
-	if unit.Direction1 != 224 || unit.Direction2 != 224 {
-		t.Fatalf("directions = %d/%d, want 224", unit.Direction1, unit.Direction2)
+	if unit.FacingDirection != 224 || unit.NextFacingDirection != 224 {
+		t.Fatalf("directions = %d/%d, want 224", unit.FacingDirection, unit.NextFacingDirection)
 	}
 	if unit.BounceScaleBits != 0x11111111 || unit.LifetimeStartFrame != 0x22222222 {
 		t.Fatalf("adjacent fields changed to %#x/%#x", unit.BounceScaleBits, unit.LifetimeStartFrame)
@@ -66,13 +66,13 @@ func TestDirectionInit4F0490NativeNilUnitFaultsOnInitDataLoad(t *testing.T) {
 }
 
 func TestDirectionInit4F0490NativeNilInitDataFaultsBeforeStores(t *testing.T) {
-	unit := &Object{Direction1: 0xaaaa, Direction2: 0xbbbb}
+	unit := &Object{FacingDirection: 0xaaaa, NextFacingDirection: 0xbbbb}
 	defer func() {
 		if recover() == nil {
 			t.Fatal("nil DirectionInitData did not fault")
 		}
-		if unit.Direction1 != 0xaaaa || unit.Direction2 != 0xbbbb {
-			t.Fatalf("directions changed to %#x/%#x", unit.Direction1, unit.Direction2)
+		if unit.FacingDirection != 0xaaaa || unit.NextFacingDirection != 0xbbbb {
+			t.Fatalf("directions changed to %#x/%#x", unit.FacingDirection, unit.NextFacingDirection)
 		}
 	}()
 	DirectionInit4F0490(unit)
@@ -81,16 +81,16 @@ func TestDirectionInit4F0490NativeNilInitDataFaultsBeforeStores(t *testing.T) {
 func TestDirectionInit4F0490NativeRejectsUnsealedAdjacentTableDataBeforeStores(t *testing.T) {
 	initData := &DirectionInitData{X: 5, Y: 0}
 	unit := &Object{
-		Direction1: 0xaaaa,
-		Direction2: 0xbbbb,
-		InitData:   unsafe.Pointer(initData),
+		FacingDirection:     0xaaaa,
+		NextFacingDirection: 0xbbbb,
+		InitData:            unsafe.Pointer(initData),
 	}
 	defer func() {
 		if recover() == nil {
 			t.Fatal("out-of-range centered table index did not fault")
 		}
-		if unit.Direction1 != 0xaaaa || unit.Direction2 != 0xbbbb {
-			t.Fatalf("directions changed to %#x/%#x", unit.Direction1, unit.Direction2)
+		if unit.FacingDirection != 0xaaaa || unit.NextFacingDirection != 0xbbbb {
+			t.Fatalf("directions changed to %#x/%#x", unit.FacingDirection, unit.NextFacingDirection)
 		}
 	}()
 	DirectionInit4F0490(unit)

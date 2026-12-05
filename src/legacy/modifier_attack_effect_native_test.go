@@ -17,7 +17,7 @@ func TestModifierAttackEffectsKeepNativePointers(t *testing.T) {
 		AttackPreDamage: server.ModifierEffFnc{FloatArg: 3.25, IntArg: 33},
 	}
 	damage := float32(12.5)
-	projectile := &server.Object{SpeedCur: 8}
+	projectile := &server.Object{MovementSpeed: 8}
 	var pin runtime.Pinner
 	pin.Pin(effect)
 	pin.Pin(&damage)
@@ -45,8 +45,8 @@ func TestModifierAttackEffectsKeepNativePointers(t *testing.T) {
 	if got := modifierProjectileSpeedCallNative4E09B0(effect, projectile); got != projectile {
 		t.Fatalf("projectile speed result = %p, want %p", got, projectile)
 	}
-	if projectile.SpeedCur != 14 {
-		t.Fatalf("projectile speed = %v, want 14", projectile.SpeedCur)
+	if projectile.MovementSpeed != 14 {
+		t.Fatalf("projectile speed = %v, want 14", projectile.MovementSpeed)
 	}
 
 	if got := int32(nox_modifier_effect_getAttackInt(effect.C())); got != 11 {

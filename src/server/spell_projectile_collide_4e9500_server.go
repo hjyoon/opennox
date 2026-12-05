@@ -44,8 +44,8 @@ func spellProjectileReflect4E0A70(projectile, other *Object) {
 	multiply, divide := objectForceMul53_52DF80, objectForceDiv53_52DF80
 	dx := subtract(load(projectile.WorldPosition.X), load(other.WorldPosition.X))
 	dy := subtract(load(projectile.WorldPosition.Y), load(other.WorldPosition.Y))
-	direction := projectile.Direction1 + 128
-	projectile.Direction1 = direction
+	direction := projectile.FacingDirection + 128
+	projectile.FacingDirection = direction
 
 	negativeY := load(store(-dy))
 	squared := add(multiply(dy, dy), multiply(dx, dx))
@@ -62,7 +62,7 @@ func spellProjectileReflect4E0A70(projectile, other *Object) {
 	projectile.HorizontalVelocity.Y = store(subtract(orthogonalY, parallelY))
 
 	if int16(direction) >= 256 {
-		projectile.Direction1 = direction - 256
+		projectile.FacingDirection = direction - 256
 	}
 	projectile.NextPosition = projectile.PreviousPosition
 }
@@ -195,7 +195,7 @@ func spellProjectileCollideNative4E9500(
 			return uint8(update.State)
 		},
 		loadDirection: func(obj *Object) int16 {
-			return int16(obj.Direction1)
+			return int16(obj.FacingDirection)
 		},
 		checkPrevious: func(target *Object, direction int32, projectile *Object) int32 {
 			return deps.runtime.CheckDirection(target.WorldPosition, int16(direction), projectile.PreviousPosition)

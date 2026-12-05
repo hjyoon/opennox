@@ -45,7 +45,7 @@ func TestCrownUpdate53E1D0NativeLayout(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
-		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection},
+		{"Object.Direction1", unsafe.Offsetof(Object{}.FacingDirection), wantDirection},
 		{"Object.Shape", unsafe.Offsetof(Object{}.Shape), wantShape},
 		{"Shape.Circle", unsafe.Offsetof(Shape{}.Circle), 4},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
@@ -99,8 +99,8 @@ func TestCrownUpdateNative53E1D0ClearsNativeFallbackAndOwner(t *testing.T) {
 
 func TestCrownUpdateNative53E1D0TracesAndMovesUsingDirectionTable(t *testing.T) {
 	owner := &Object{
-		WorldPosition: types.Pointf{X: 30, Y: -20},
-		Direction1:    32,
+		WorldPosition:   types.Pointf{X: 30, Y: -20},
+		FacingDirection: 32,
 	}
 	owner.Shape.Circle.Radius = 2
 	crown := &Object{

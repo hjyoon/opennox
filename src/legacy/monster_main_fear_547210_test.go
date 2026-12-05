@@ -30,7 +30,7 @@ func TestMonsterMainFear547210ActualLegacyWrapper(t *testing.T) {
 			srv.SetFrame(200)
 			unit.ObjFlags = object.FlagEnabled
 			unit.Buffs = 1 << server.ENCHANT_AFRAID
-			unit.SpeedBase = 1.95
+			unit.BaseMovementSpeed = 1.95
 			sounds, freeSounds := alloc.NewHigh([13]uint32{})
 			t.Cleanup(freeSounds)
 			*sounds = [13]uint32{12: 600}

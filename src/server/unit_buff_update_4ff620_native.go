@@ -116,10 +116,10 @@ func unitBuffUpdateServerDeps4FF620(
 			return unit.UnitBuffTest4FF350(buff)
 		},
 		loadSpeed: func(unit *Object) float32 {
-			return unit.SpeedCur
+			return unit.MovementSpeed
 		},
 		storeSpeed: func(unit *Object, speed float32) {
-			unit.SpeedCur = speed
+			unit.MovementSpeed = speed
 		},
 	}
 }

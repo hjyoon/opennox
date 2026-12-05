@@ -115,7 +115,7 @@ func applyModifierPoison4E0850(
 	}
 	if target.ObjClass.Has(object.ClassPlayer) && target.UpdateData != nil && owner != nil {
 		update := (*server.PlayerUpdateData)(target.UpdateData)
-		if update.State == server.PlayerStateShieldRaised && facing(&target.WorldPosition, int16(target.Direction1), &owner.WorldPosition)&1 != 0 {
+		if update.State == server.PlayerStateShieldRaised && facing(&target.WorldPosition, int16(target.FacingDirection), &owner.WorldPosition)&1 != 0 {
 			return
 		}
 	}

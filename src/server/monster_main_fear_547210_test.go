@@ -28,7 +28,7 @@ func monsterMainFearFixture547210(t *testing.T) (*Server, *Object, *MonsterUpdat
 	unit.WorldPosition = types.Ptf(8640, -3120)
 	unit.PreviousPosition, unit.HorizontalVelocity = types.Ptf(1, 2), types.Ptf(3, 4)
 	unit.MovementForce, unit.ExternalAccel = types.Ptf(5, 6), types.Ptf(7, 8)
-	unit.Direction1, unit.Direction2 = 13, 29
+	unit.FacingDirection, unit.NextFacingDirection = 13, 29
 	update := unit.UpdateDataMonster()
 	update.StatusFlags = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{1, 2, 3, 4}}
@@ -137,7 +137,7 @@ func TestMonsterMainFear547210MovementBoundary(t *testing.T) {
 	for _, bits := range []uint32{0, 0x80000000, 0x3c23d709, 0x3c23d70a, 0x3c23d70b, 0x7f800000, 0xff800000, 0x7fc12345, 0x7f812345} {
 		t.Run(fmt.Sprintf("speed:%08x", bits), func(t *testing.T) {
 			s, unit, update := monsterMainFearFixture547210(t)
-			unit.SpeedBase = math.Float32frombits(bits)
+			unit.BaseMovementSpeed = math.Float32frombits(bits)
 			before := *update
 			handled := s.MonsterMainNative547210(unit)
 			eligible := bits == 0x3c23d70a || bits == 0x3c23d70b || bits == 0x7f800000
@@ -368,7 +368,7 @@ func TestMonsterMainFear547210ReadsLiveActionStackAfterCursorCallback(t *testing
 func TestMonsterMainFear547210InversionPreemptsFear(t *testing.T) {
 	s, unit, update := monsterInversionNativeFixture5408D0(t)
 	unit.Buffs = 1 << ENCHANT_AFRAID
-	unit.SpeedBase = 1.95
+	unit.BaseMovementSpeed = 1.95
 	sounds := [13]uint32{12: 1200}
 	update.SoundSet = unsafe.Pointer(&sounds[0])
 	calls := 0

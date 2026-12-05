@@ -66,14 +66,14 @@ func TestUnitBuffUpdateExport4FF620CallsNativeBinding(t *testing.T) {
 	unit, freeUnit := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeUnit)
 	unit.Buffs = uint32(1) << 9
-	unit.SpeedCur = 8
+	unit.MovementSpeed = 8
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 {
 		t.Fatalf("unit pointer = %p, want native address above 4 GiB", unit)
 	}
 
 	unitBuffUpdateExportCall4FF620(unit)
-	if unit.SpeedCur != 10 {
-		t.Fatalf("native buff-9 speed = %g, want 10", unit.SpeedCur)
+	if unit.MovementSpeed != 10 {
+		t.Fatalf("native buff-9 speed = %g, want 10", unit.MovementSpeed)
 	}
 	runtime.KeepAlive(unit)
 }

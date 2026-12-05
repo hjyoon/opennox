@@ -28,8 +28,8 @@ func TestSkullRawNativeLayout54F9A0(t *testing.T) {
 	want := [19]uintptr{
 		nativePrefix, unsafe.Offsetof(o.TypeInd), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjFlags),
 		unsafe.Offsetof(o.WorldPosition), unsafe.Offsetof(o.WorldPosition) + 4,
-		unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.Direction2),
-		unsafe.Offsetof(o.Shape) + unsafe.Offsetof(o.Shape.Circle), unsafe.Offsetof(o.SpeedCur),
+		unsafe.Offsetof(o.FacingDirection), unsafe.Offsetof(o.NextFacingDirection),
+		unsafe.Offsetof(o.Shape) + unsafe.Offsetof(o.Shape.Circle), unsafe.Offsetof(o.MovementSpeed),
 		unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.CollideData), unsafe.Sizeof(d),
 		unsafe.Offsetof(d.Enabled), unsafe.Offsetof(d.ProjectileType), unsafe.Offsetof(d.TargetReady),
 		unsafe.Sizeof(c), unsafe.Offsetof(c.CoopDamage), unsafe.Offsetof(d.ProjectileName),
@@ -114,8 +114,8 @@ func skullRawActualFixture54F9A0(t *testing.T) (source, target *server.Object, p
 		}
 	}
 	source.WorldPosition, target.WorldPosition = types.Ptf(300, 300), types.Ptf(320, 300)
-	source.ObjFlags, source.Direction1, source.Direction2 = 0x11223300, 0, 77
-	source.Shape.Kind, source.Shape.Circle.Radius, source.SpeedCur = server.ShapeKindCircle, 14, 1.25
+	source.ObjFlags, source.FacingDirection, source.NextFacingDirection = 0x11223300, 0, 77
+	source.Shape.Kind, source.Shape.Circle.Radius, source.MovementSpeed = server.ShapeKindCircle, 14, 1.25
 	data := (*server.SkullUpdateData)(source.UpdateData)
 	*data = server.SkullUpdateData{ScanDelay: 17, FireDelay: 19, TargetReady: 1, ProjectileType: projectileID, Enabled: 1}
 	copy(data.ProjectileName[:], "MercArcherArrow")
@@ -138,8 +138,8 @@ func skullRawActualControls54F9A0(t *testing.T, s *server.Server, source, target
 		before[i] = bytes.Clone(frames[i])
 	}
 	for _, unit := range []*server.Object{source, projectile} {
-		wantPointers := [7]uintptr{uintptr(unsafe.Pointer(unit)), uintptr(unit.UpdateData), uintptr(unit.CollideData), uintptr(unsafe.Pointer(&unit.WorldPosition.X)), uintptr(unsafe.Pointer(&unit.WorldPosition.Y)), uintptr(unsafe.Pointer(&unit.Shape.Circle.Radius)), uintptr(unsafe.Pointer(&unit.SpeedCur))}
-		wantWords := [16]uint32{uint32(unit.TypeInd), uint32(unit.ObjClass), uint32(unit.ObjFlags), math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y), uint32(unit.Direction1), uint32(unit.Direction2), math.Float32bits(unit.Shape.Circle.Radius), math.Float32bits(unit.SpeedCur)}
+		wantPointers := [7]uintptr{uintptr(unsafe.Pointer(unit)), uintptr(unit.UpdateData), uintptr(unit.CollideData), uintptr(unsafe.Pointer(&unit.WorldPosition.X)), uintptr(unsafe.Pointer(&unit.WorldPosition.Y)), uintptr(unsafe.Pointer(&unit.Shape.Circle.Radius)), uintptr(unsafe.Pointer(&unit.MovementSpeed))}
+		wantWords := [16]uint32{uint32(unit.TypeInd), uint32(unit.ObjClass), uint32(unit.ObjFlags), math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y), uint32(unit.FacingDirection), uint32(unit.NextFacingDirection), math.Float32bits(unit.Shape.Circle.Radius), math.Float32bits(unit.MovementSpeed)}
 		if unit.UpdateData != nil {
 			d := unit.UpdateDataSkull()
 			wantWords[9], wantWords[10], wantWords[11], wantWords[12], wantWords[13] = d.ScanDelay, d.FireDelay, uint32(d.TargetReady), d.ProjectileType, uint32(d.Enabled)

@@ -10,11 +10,11 @@ import (
 )
 
 type targetSearchTestObject struct {
-	ObjClass      object.Class
-	ObjSubClass   object.SubClass
-	ObjFlags      object.Flags
-	WorldPosition types.Pointf
-	Direction1    int16
+	ObjClass        object.Class
+	ObjSubClass     object.SubClass
+	ObjFlags        object.Flags
+	WorldPosition   types.Pointf
+	FacingDirection int16
 }
 
 type targetSearchTestArg = targetSearchArg4E6EA0[*targetSearchTestObject]
@@ -38,7 +38,7 @@ func targetSearchTestHooks4E6EA0(each func(types.Pointf, float32, func(*targetSe
 		subClass:        func(it *targetSearchTestObject) object.SubClass { return it.ObjSubClass },
 		flags:           func(it *targetSearchTestObject) object.Flags { return it.ObjFlags },
 		position:        func(it *targetSearchTestObject) types.Pointf { return it.WorldPosition },
-		facingDirection: func(it *targetSearchTestObject) int16 { return it.Direction1 },
+		facingDirection: func(it *targetSearchTestObject) int16 { return it.FacingDirection },
 		sameTeam:        func(*targetSearchTestObject, *targetSearchTestObject) bool { return false },
 		playerStatus:    func(*targetSearchTestObject) uint32 { return 0 },
 		isEnemy:         func(*targetSearchTestObject, *targetSearchTestObject) bool { return true },
@@ -105,11 +105,11 @@ func TestTargetSearch4E6EA0UnorderedBest(t *testing.T) {
 }
 
 func TestTargetSearch4E6EF0ReloadsSourceAroundCalls(t *testing.T) {
-	sourceA := &targetSearchTestObject{WorldPosition: types.Ptf(1, 1), Direction1: 11}
-	sourceB := &targetSearchTestObject{WorldPosition: types.Ptf(2, 2), Direction1: 22}
-	sourceC := &targetSearchTestObject{WorldPosition: types.Ptf(3, 3), Direction1: 33}
-	sourceD := &targetSearchTestObject{WorldPosition: types.Ptf(4, 4), Direction1: 44}
-	sourceE := &targetSearchTestObject{WorldPosition: types.Ptf(100, 100), Direction1: 55}
+	sourceA := &targetSearchTestObject{WorldPosition: types.Ptf(1, 1), FacingDirection: 11}
+	sourceB := &targetSearchTestObject{WorldPosition: types.Ptf(2, 2), FacingDirection: 22}
+	sourceC := &targetSearchTestObject{WorldPosition: types.Ptf(3, 3), FacingDirection: 33}
+	sourceD := &targetSearchTestObject{WorldPosition: types.Ptf(4, 4), FacingDirection: 44}
+	sourceE := &targetSearchTestObject{WorldPosition: types.Ptf(100, 100), FacingDirection: 55}
 	candidate := targetSearchTestCandidate4E6EA0(100, 100)
 	arg := targetSearchTestArg4E6EA0(nil)
 	arg.EnemiesOnly = 1
@@ -135,7 +135,7 @@ func TestTargetSearch4E6EF0ReloadsSourceAroundCalls(t *testing.T) {
 	}
 	h.direction = func(pos types.Pointf, dir int16, target types.Pointf) uint32 {
 		calls = append(calls, "direction")
-		if pos != sourceC.WorldPosition || dir != sourceC.Direction1 || target != candidate.WorldPosition {
+		if pos != sourceC.WorldPosition || dir != sourceC.FacingDirection || target != candidate.WorldPosition {
 			t.Fatalf("direction got %v/%d/%v", pos, dir, target)
 		}
 		arg.Source = sourceD

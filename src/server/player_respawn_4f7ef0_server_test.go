@@ -19,9 +19,9 @@ func TestPlayerRespawnNative4F7EF0KeepsNativePointers(t *testing.T) {
 	gate := &Object{WorldPosition: types.Pointf{X: 9, Y: 10}}
 	update := &PlayerUpdateData{Player: entryPlayer, SoulGate: gate}
 	unit := &Object{
-		UpdateData:    unsafe.Pointer(update),
-		WorldPosition: types.Pointf{X: 11, Y: 12},
-		Direction1:    Dir16(0xff81),
+		UpdateData:      unsafe.Pointer(update),
+		WorldPosition:   types.Pointf{X: 11, Y: 12},
+		FacingDirection: Dir16(0xff81),
 	}
 	team := &Team{IDVal: 7}
 	crown := &Object{}

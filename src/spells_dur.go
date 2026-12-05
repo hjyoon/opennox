@@ -637,7 +637,7 @@ func (sp *spellsDuration) energyBoltRuntime52E820() server.SpellEnergyBoltRuntim
 		},
 		IsEnemy: world.IsEnemyTo,
 		InFront: func(source, target *server.Object) bool {
-			return legacy.Nox_server_testTwoPointsAndDirection_4E6E50(source.WorldPosition, int16(source.Direction1), target.WorldPosition)&1 != 0
+			return legacy.Nox_server_testTwoPointsAndDirection_4E6E50(source.WorldPosition, int16(source.FacingDirection), target.WorldPosition)&1 != 0
 		},
 		PositionDelta: world.PositionDelta4FEA70,
 		CancelSpell: func(id int32, caster *server.Object) {

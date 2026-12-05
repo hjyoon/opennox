@@ -28,7 +28,7 @@ func MonsterMorphFromPlayer4FAAC0(unit *Object) int8 {
 
 // MonsterCastDirect541300 is the immediate cast service, not MonsterCast's
 // animation/action scheduler. GAME.EXE 00541300 caches the monster record,
-// optionally morphs a bot, calculates Direction2 at 00533CC0, and calls
+// optionally morphs a bot, calculates NextFacingDirection at 00533CC0, and calls
 // 004FDD20. Its second BOT test rereads that cached record after the cast.
 // Cast acceptance is not a success gate: rejected spells still complete this
 // service, and MainAI must still charge its cooldown.
@@ -43,7 +43,7 @@ func MonsterCastDirect541300(id int32, unit *Object, arg *SpellAcceptArg, cast f
 		}
 		MonsterMorphToPlayer4FAAF0(unit)
 	}
-	unit.Direction2 = DirFromVec(arg.Pos.Sub(unit.WorldPosition))
+	unit.NextFacingDirection = DirFromVec(arg.Pos.Sub(unit.WorldPosition))
 	cast(id, unit, arg)
 	if update.StatusFlags.Has(object.MonStatusBot) {
 		MonsterMorphFromPlayer4FAAC0(unit)

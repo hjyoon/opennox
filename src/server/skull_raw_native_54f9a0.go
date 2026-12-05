@@ -17,7 +17,7 @@ func skullRawUpdatePointer54F9A0(o *Object) unsafe.Pointer { return o.UpdateData
 func skullRawRadius54FA80(o *Object) float32 { return o.Shape.Circle.Radius }
 
 //go:noinline
-func skullRawDirection54FA80(o *Object) int16 { return int16(o.Direction1) }
+func skullRawDirection54FA80(o *Object) int16 { return int16(o.FacingDirection) }
 
 //go:noinline
 func skullRawX54FBF0(o *Object) float32 { return o.WorldPosition.X }
@@ -122,12 +122,12 @@ func (source *Object) SkullRawProjectile54FA80(id uint32, state *SkullRawState54
 	}
 	rt.Create(projectile, source, types.Ptf(x, y), 0)
 	dir := Dir16(uint16(skullRawDirection54FA80(source)))
-	projectile.Direction1 = dir
-	projectile.Direction2 = dir
+	projectile.FacingDirection = dir
+	projectile.NextFacingDirection = dir
 	xcoef = rt.DirectionComponent(skullRawDirection54FA80(source), 0)
-	projectile.HorizontalVelocity.X = skullRawSpill54F9A0(skullRawMul54F9A0(float64(xcoef), float64(projectile.SpeedCur), nearest), nearest)
+	projectile.HorizontalVelocity.X = skullRawSpill54F9A0(skullRawMul54F9A0(float64(xcoef), float64(projectile.MovementSpeed), nearest), nearest)
 	ycoef = rt.DirectionComponent(skullRawDirection54FA80(source), 1)
-	projectile.HorizontalVelocity.Y = skullRawSpill54F9A0(skullRawMul54F9A0(float64(ycoef), float64(projectile.SpeedCur), nearest), nearest)
+	projectile.HorizontalVelocity.Y = skullRawSpill54F9A0(skullRawMul54F9A0(float64(ycoef), float64(projectile.MovementSpeed), nearest), nearest)
 	if state.MercArcherArrow == 0 {
 		state.MercArcherArrow = rt.Resolve("MercArcherArrow")
 		state.ProjectileTrap1 = rt.Resolve("ArrowTrap1")

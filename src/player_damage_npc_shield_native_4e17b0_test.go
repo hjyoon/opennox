@@ -160,14 +160,14 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 					decoy.InvHolder, shield.InvHolder, later.InvHolder = target, target, target
 					missile.ObjClass, missile.ObjSubClass = object.ClassMissile, object.SubClass(flags)
 					missile.PreviousPosition, missile.WorldPosition = types.Pointf{X: 20}, types.Pointf{X: -20}
-					missile.Direction1, missile.HorizontalVelocity = 128, types.Pointf{X: -4}
+					missile.FacingDirection, missile.HorizontalVelocity = 128, types.Pointf{X: -4}
 					missile.ObjOwner, missile.OwnedNext, source.OwnedFirst, target.OwnedFirst = source, sibling, missile, firstOwned
 					for _, pointer := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), unsafe.Pointer(missile), unsafe.Pointer(shield), unsafe.Pointer(decoy), unsafe.Pointer(later), unsafe.Pointer(sibling), unsafe.Pointer(firstOwned), target.UpdateData, source.UpdateData, shield.InitData, shield.UpdateData, unsafe.Pointer(npcHP), unsafe.Pointer(shieldHP), unsafe.Pointer(player)} {
 						if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {
 							t.Fatalf("native shield pointer=%p, want address above 4 GiB", pointer)
 						}
 					}
-					if !s.IsEnemyTo(target, source) || legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), missile.PreviousPosition)&1 == 0 {
+					if !s.IsEnemyTo(target, source) || legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.FacingDirection), missile.PreviousPosition)&1 == 0 {
 						t.Fatal("fixture must be hostile and facing the projectile's previous position")
 					}
 					blockAudio := 0
@@ -189,12 +189,12 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 						s.AI.StackChanged = false
 						// Reuse the native projectile for a second incoming flight,
 						// retaining its real owner-list state from the first block.
-						missile.Direction1, missile.HorizontalVelocity, missile.NextPosition = 128, types.Pointf{X: -4}, types.Pointf{}
+						missile.FacingDirection, missile.HorizontalVelocity, missile.NextPosition = 128, types.Pointf{X: -4}, types.Pointf{}
 						if target.CallDamage(source, missile, 8, typ) || npcHP.Cur != 60 || blockAudio != hit || itemUpdate.DurabilityCarryBits != 0 || shield.DamageSource != missile || shield.DamageType != uint32(typ) || shield.DamageFrame != 1400 {
 							t.Fatalf("registered NPC block hit=%d HP=%d item=%d audio=%d attribution=%p", hit, npcHP.Cur, shieldHP.Cur, blockAudio, shield.DamageSource)
 						}
 						if flags&0x70 == 0 {
-							if missile.Direction1 != 0 || missile.NextPosition != missile.PreviousPosition || missile.HorizontalVelocity.X <= 0 || missile.HorizontalVelocity.Y != 0 {
+							if missile.FacingDirection != 0 || missile.NextPosition != missile.PreviousPosition || missile.HorizontalVelocity.X <= 0 || missile.HorizontalVelocity.Y != 0 {
 								t.Fatal("production projectile reflection lost direction/position/velocity")
 							}
 							if flags&2 == 0 {
@@ -204,7 +204,7 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 							} else if missile.ObjOwner != source || source.OwnedFirst != missile || missile.OwnedNext != sibling || target.OwnedFirst != firstOwned {
 								t.Fatal("subclass bit 2 must reflect without transferring owner")
 							}
-						} else if missile.Direction1 != 128 || missile.HorizontalVelocity.X != -4 || missile.NextPosition != (types.Pointf{}) || missile.ObjOwner != source || source.OwnedFirst != missile {
+						} else if missile.FacingDirection != 128 || missile.HorizontalVelocity.X != -4 || missile.NextPosition != (types.Pointf{}) || missile.ObjOwner != source || source.OwnedFirst != missile {
 							t.Fatal("unreflectable missile changed velocity/direction/owner")
 						}
 						if hit == 1 {
@@ -226,7 +226,7 @@ func TestPlayerDamageNPCShieldNative4E17B0DurabilityAndBreak(t *testing.T) {
 					ud.ArmorEquipFlags, ud.AIStackIndex = armor, 1
 					ud.AIStack[1].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 					s.AI.StackChanged = false
-					missile.Direction1, missile.HorizontalVelocity, missile.NextPosition = 128, types.Pointf{X: -4}, types.Pointf{}
+					missile.FacingDirection, missile.HorizontalVelocity, missile.NextPosition = 128, types.Pointf{X: -4}, types.Pointf{}
 					if target.CallDamage(source, missile, 8, typ) || npcHP.Cur != 60 || blockAudio != 3 ||
 						ud.AIStackIndex != 1 || s.AI.StackChanged || s.Objs.DeletedList != shield ||
 						target.InvFirstItem != decoy || decoy.InvNextItem != later || later.InvPrevItem != decoy {

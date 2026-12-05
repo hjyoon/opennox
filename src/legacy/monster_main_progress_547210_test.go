@@ -17,7 +17,7 @@ func TestMonsterMainProgress547210ActualLegacyBinding(t *testing.T) {
 		for _, mode := range []string{"moved", "before-timeout", "stalled-in-fight"} {
 			t.Run(fmt.Sprintf("%s/%s", action, mode), func(t *testing.T) {
 				srv, unit, update, _ := monsterMainBlockLegacyFixture547210(t)
-				unit.SpeedCur = 10
+				unit.MovementSpeed = 10
 				unit.Shape.Circle.Radius = 10 // Original547CA2 reads radius176; speed544 remains the real action input.
 				update.AIStackIndex = 1
 				update.AIStack[1].Action = uint32(action)

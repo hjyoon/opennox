@@ -28,7 +28,7 @@ func PredictLinearNative523530(obj *Object, rt PredictLinearNativeRuntime523530)
 	binary.LittleEndian.PutUint16(packet[5:7], uint16(x87TruncSignedQwordLow566DCC(float64(x))))
 	binary.LittleEndian.PutUint16(packet[7:9], uint16(x87TruncSignedQwordLow566DCC(float64(obj.WorldPosition.Y))))
 	damping := float64(obj.LinearDrag) * 16
-	binary.LittleEndian.PutUint16(packet[9:11], uint16(obj.Direction1))
+	binary.LittleEndian.PutUint16(packet[9:11], uint16(obj.FacingDirection))
 	packet[11] = byte(x87TruncSignedQwordLow566DCC(damping))
 	packet[12] = byte(x87TruncSignedQwordLow566DCC(float64(obj.HorizontalVelocity.X) * 16))
 	packet[13] = byte(x87TruncSignedQwordLow566DCC(float64(obj.HorizontalVelocity.Y) * 16))

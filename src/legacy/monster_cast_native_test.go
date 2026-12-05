@@ -214,7 +214,7 @@ func (v *monsterCastArena) state() monsterCastState {
 		s.OriginalRNGIndex = &value
 	}
 	for i, o := range v.objects {
-		s.Objects[i] = monsterCastObjectState{Class: uint32(o.ObjClass), Subclass: uint32(o.ObjSubClass), Position: [2]uint32{math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y)}, Velocity: [2]uint32{math.Float32bits(o.HorizontalVelocity.X), math.Float32bits(o.HorizontalVelocity.Y)}, Directions: [2]uint16{uint16(o.Direction1), uint16(o.Direction2)}, Update: v.updateIndex(o.UpdateData)}
+		s.Objects[i] = monsterCastObjectState{Class: uint32(o.ObjClass), Subclass: uint32(o.ObjSubClass), Position: [2]uint32{math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y)}, Velocity: [2]uint32{math.Float32bits(o.HorizontalVelocity.X), math.Float32bits(o.HorizontalVelocity.Y)}, Directions: [2]uint16{uint16(o.FacingDirection), uint16(o.NextFacingDirection)}, Update: v.updateIndex(o.UpdateData)}
 	}
 	for i, u := range v.updates {
 		h := &u.AIStack[int(u.AIStackIndex)]
@@ -259,8 +259,8 @@ func (v *monsterCastArena) prepare(c monsterCastCase) {
 		o.ObjSubClass = object.SubClass(s.Subclass)
 		o.WorldPosition = monsterCastPoint(s.Position)
 		o.HorizontalVelocity = monsterCastPoint(s.Velocity)
-		o.Direction1 = server.Dir16(s.Directions[0])
-		o.Direction2 = server.Dir16(s.Directions[1])
+		o.FacingDirection = server.Dir16(s.Directions[0])
+		o.NextFacingDirection = server.Dir16(s.Directions[1])
 		o.UpdateData = v.updatePointer(s.Update)
 	}
 	for i, s := range c.Input.Updates {
@@ -450,7 +450,7 @@ func (v *monsterCastArena) run(t *testing.T, route int, c monsterCastCase) {
 			}
 			v.activeArg = (*server.SpellAcceptArg)(unsafe.Add(unsafe.Pointer(pos), -int(unsafe.Offsetof(server.SpellAcceptArg{}.Pos))))
 			emit("direction", 0, [2]uint32{math.Float32bits(pos.X), math.Float32bits(pos.Y)})
-			unit.Direction2 = server.Dir16(c.Input.Direction)
+			unit.NextFacingDirection = server.Dir16(c.Input.Direction)
 		},
 		Cast: func(id int32, unit *server.Object, arg *server.SpellAcceptArg) int32 {
 			if unit != v.objects[0] {
@@ -523,7 +523,7 @@ func TestMonsterCastNativeLayoutCABI(t *testing.T) {
 	u := server.MonsterUpdateData{}
 	a := server.AIStackItem{}
 	arg := server.SpellAcceptArg{}
-	want := [24]uintptr{v[0], unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.WorldPosition), unsafe.Offsetof(o.HorizontalVelocity), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.Direction2), unsafe.Offsetof(o.UpdateData), unsafe.Sizeof(arg), unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos), unsafe.Sizeof(a), unsafe.Offsetof(a.Args), unsafe.Offsetof(a.Started), unsafe.Offsetof(u.AnimationFrame), unsafe.Offsetof(u.AnimationFrameTicks), unsafe.Offsetof(u.MonsterDef), unsafe.Offsetof(u.SoundSet), unsafe.Offsetof(u.AIStackIndex), unsafe.Offsetof(u.AIStack), unsafe.Offsetof(u.SpellAimAccuracy), unsafe.Offsetof(u.StatusFlags), unsafe.Offsetof(server.PlayerUpdateData{}.BotMonsterUpdate), unsafe.Offsetof(server.MonsterDef{}.MissileAttackFrame)}
+	want := [24]uintptr{v[0], unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.WorldPosition), unsafe.Offsetof(o.HorizontalVelocity), unsafe.Offsetof(o.FacingDirection), unsafe.Offsetof(o.NextFacingDirection), unsafe.Offsetof(o.UpdateData), unsafe.Sizeof(arg), unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos), unsafe.Sizeof(a), unsafe.Offsetof(a.Args), unsafe.Offsetof(a.Started), unsafe.Offsetof(u.AnimationFrame), unsafe.Offsetof(u.AnimationFrameTicks), unsafe.Offsetof(u.MonsterDef), unsafe.Offsetof(u.SoundSet), unsafe.Offsetof(u.AIStackIndex), unsafe.Offsetof(u.AIStack), unsafe.Offsetof(u.SpellAimAccuracy), unsafe.Offsetof(u.StatusFlags), unsafe.Offsetof(server.PlayerUpdateData{}.BotMonsterUpdate), unsafe.Offsetof(server.MonsterDef{}.MissileAttackFrame)}
 	if v != want || v[0] > unsafe.Sizeof(o) {
 		t.Fatal("independent native C/Go layouts differ", v, want)
 	}

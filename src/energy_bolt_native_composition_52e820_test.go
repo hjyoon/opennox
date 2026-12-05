@@ -125,7 +125,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 	source.UpdateData = unsafe.Pointer(update)
 	source.WorldPosition = types.Ptf(100, 200)
 	source.PreviousPosition = types.Ptf(90, 190)
-	source.Direction1 = 0
+	source.FacingDirection = 0
 	target.UpdateData = unsafe.Pointer(monster)
 	target.HealthData = health
 	target.ObjSubClass = 0x10202

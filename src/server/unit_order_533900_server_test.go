@@ -32,14 +32,14 @@ func unitOrderTestMonster533900(s *Server) (*Object, *MonsterUpdateData) {
 	}
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 	unit := &Object{
-		TypeInd:       0x1234,
-		ObjClass:      object.ClassMonster,
-		ObjSubClass:   object.SubClass(object.MonsterNPC),
-		WorldPosition: types.Ptf(41.25, -82.5),
-		Direction1:    Dir16(0x1234),
-		SpeedBase:     unitOrderMovingSpeed5339A0,
-		UpdateData:    unsafe.Pointer(update),
-		serverHandle:  s.handle,
+		TypeInd:           0x1234,
+		ObjClass:          object.ClassMonster,
+		ObjSubClass:       object.SubClass(object.MonsterNPC),
+		WorldPosition:     types.Ptf(41.25, -82.5),
+		FacingDirection:   Dir16(0x1234),
+		BaseMovementSpeed: unitOrderMovingSpeed5339A0,
+		UpdateData:        unsafe.Pointer(update),
+		serverHandle:      s.handle,
 	}
 	return unit, update
 }
@@ -93,8 +93,8 @@ func TestServerOrderUnit533900NativeActionsAndPointers(t *testing.T) {
 				if got := head.ArgPos(0); got != unit.WorldPosition {
 					t.Fatalf("guard position = %v, want %v", got, unit.WorldPosition)
 				}
-				if got := head.ArgU32(2); got != uint32(unit.Direction1) {
-					t.Fatalf("guard direction = %#x, want %#x", got, unit.Direction1)
+				if got := head.ArgU32(2); got != uint32(unit.FacingDirection) {
+					t.Fatalf("guard direction = %#x, want %#x", got, unit.FacingDirection)
 				}
 				if got := math.Float32bits(update.SightRange); got != 0x437a0000 {
 					t.Fatalf("guard sight bits = %#08x, want 0x437a0000", got)
@@ -117,7 +117,7 @@ func TestServerOrderUnit533900ExactMovementThreshold(t *testing.T) {
 	s := unitOrderTestServer533900(t)
 	source := &Object{serverHandle: s.handle}
 	unit, update := unitOrderTestMonster533900(s)
-	unit.SpeedBase = math.Float32frombits(math.Float32bits(unitOrderMovingSpeed5339A0) - 1)
+	unit.BaseMovementSpeed = math.Float32frombits(math.Float32bits(unitOrderMovingSpeed5339A0) - 1)
 	s.OrderUnit533900(source, unit, 3, UnitOrderRuntime533900{
 		MonsterDefByType: func(int) *MonsterDef { return nil },
 	})

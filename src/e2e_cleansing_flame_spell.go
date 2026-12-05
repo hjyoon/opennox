@@ -284,7 +284,7 @@ func (f *e2eCleansingFlameFixture) observeSound(id sound.ID, kind int, source *s
 		if blue != (f.mode == "blue-npc") || obj.ObjOwner != f.caster ||
 			obj.Update != legacy.Get_nox_xxx_updateFlameCleanse_53D510() || obj.IsUpdatable == 0 ||
 			!obj.Class().Has(object.ClassClientPredict) || obj.LinearDrag != 0 ||
-			obj.Direction1 != obj.Direction2 || obj.StateFrame-now < 3*fps || obj.StateFrame-now > 6*fps {
+			obj.FacingDirection != obj.NextFacingDirection || obj.StateFrame-now < 3*fps || obj.StateFrame-now > 6*fps {
 			e2eError(fmt.Errorf("Cleansing Flame lost stock type/owner/update/prediction/lifetime contract"))
 			return
 		}
@@ -294,7 +294,7 @@ func (f *e2eCleansingFlameFixture) observeSound(id sound.ID, kind int, source *s
 		}
 		f.flames = append(f.flames, e2eCleansingFlameRecord{
 			obj: obj, wire: obj.NetCode, script: obj.ScriptIDVal, kind: obj.TypeInd,
-			deadline: obj.StateFrame, last: now, direction: obj.Direction1,
+			deadline: obj.StateFrame, last: now, direction: obj.FacingDirection,
 			position: obj.WorldPosition, velocity: obj.HorizontalVelocity,
 			input: e2eCleansingFlameInput(obj, now),
 		})

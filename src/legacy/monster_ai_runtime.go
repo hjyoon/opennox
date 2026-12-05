@@ -254,7 +254,7 @@ func considerShieldBlockMissile533EB0(defender, missile *server.Object) {
 	if !canCollideExcludedTeam54E6F0(defender, missile) {
 		return
 	}
-	facingIndex := int32(int16(defender.Direction1))
+	facingIndex := int32(int16(defender.FacingDirection))
 	if twoPointsAndDirection4E6E50(defender.WorldPosition, facingIndex, previousMissilePos)&1 == 0 {
 		return
 	}

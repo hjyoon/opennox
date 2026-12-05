@@ -23,15 +23,15 @@ func TestMonsterCastDirect541300NativeRecordsAndCastResult(t *testing.T) {
 					update.StatusFlags = object.MonStatusBot
 				}
 				unit.ObjClass |= object.Class(0x81220000)
-				unit.ObjSubClass, unit.Direction1, unit.Direction2 = 0x12345, 7, 8
+				unit.ObjSubClass, unit.FacingDirection, unit.NextFacingDirection = 0x12345, 7, 8
 				unit.WorldPosition = types.Ptf(10, 20)
 				arg := &SpellAcceptArg{Obj: unit, Pos: types.Ptf(15, 25)}
 				before := *unit
 				calls := 0
 				if !MonsterCastDirect541300(4, unit, arg, func(id int32, got *Object, args *SpellAcceptArg) int32 {
 					calls++
-					if id != 4 || got != unit || args != arg || args.Obj != unit || unit.Direction1 != 7 ||
-						unit.Direction2 != DirFromVec(types.Ptf(5, 5)) {
+					if id != 4 || got != unit || args != arg || args.Obj != unit || unit.FacingDirection != 7 ||
+						unit.NextFacingDirection != DirFromVec(types.Ptf(5, 5)) {
 						t.Fatal("direct cast lost arguments or preceded the original direction update")
 					}
 					wantClass, wantData, wantSub := before.ObjClass, unsafe.Pointer(update), before.ObjSubClass
@@ -51,7 +51,7 @@ func TestMonsterCastDirect541300NativeRecordsAndCastResult(t *testing.T) {
 				}) || calls != 1 {
 					t.Fatal("direct cast used acceptance as a service-success gate")
 				}
-				before.Direction2 = DirFromVec(types.Ptf(5, 5))
+				before.NextFacingDirection = DirFromVec(types.Ptf(5, 5))
 				if bot {
 					before.ObjSubClass = 16
 				}

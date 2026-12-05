@@ -405,7 +405,7 @@ func TestMonsterCreatureSetMovePath50D5A0DirectRefreshAndCompletion(t *testing.T
 func TestMonsterCreatureActuallyMove50D3B0RunningVelocity(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
 	unit.WorldPosition = types.Ptf(0, 0)
-	unit.SpeedCur = 2
+	unit.MovementSpeed = 2
 	update := unit.UpdateDataMonster()
 	update.DetailedPathCount = 2
 	update.DetailedPathIndex = 0

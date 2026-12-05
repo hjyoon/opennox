@@ -84,11 +84,11 @@ func TestMonsterGeneratorInit4F0590ExactBalanceKeysAndLowByteStore(t *testing.T)
 					t.Fatal("zero subclass reached direction helper")
 					return 0
 				},
-				loadDirection1: func(got *monsterGeneratorInitTestObject4F0590) uint16 {
+				loadFacingDirection: func(got *monsterGeneratorInitTestObject4F0590) uint16 {
 					events = append(events, "load-direction-1")
 					return got.direction1
 				},
-				storeDirection2: func(got *monsterGeneratorInitTestObject4F0590, value uint16) {
+				storeNextFacingDirection: func(got *monsterGeneratorInitTestObject4F0590, value uint16) {
 					events = append(events, "store-direction-2")
 					got.direction2 = value
 				},
@@ -141,8 +141,8 @@ func TestMonsterGeneratorInit4F0590InvalidSelectorSkipsBalanceAndReturnsFullSubc
 			t.Fatal("unmatched subclass reached direction helper")
 			return 0
 		},
-		loadDirection1:  func(got *monsterGeneratorInitTestObject4F0590) uint16 { return got.direction1 },
-		storeDirection2: func(got *monsterGeneratorInitTestObject4F0590, value uint16) { got.direction2 = value },
+		loadFacingDirection:      func(got *monsterGeneratorInitTestObject4F0590) uint16 { return got.direction1 },
+		storeNextFacingDirection: func(got *monsterGeneratorInitTestObject4F0590, value uint16) { got.direction2 = value },
 	})
 	if uint32(got) != unit.subClass || update.maxActive != 0xaa {
 		t.Fatalf("return/maxActive = %#x/%#x, want %#x/0xaa", uint32(got), update.maxActive, unit.subClass)
@@ -188,9 +188,9 @@ func TestMonsterGeneratorInit4F0590DirectionBitPriorityAndFullReturn(t *testing.
 					gotIndex = index
 					return wantResult
 				},
-				storeDirection1: func(got *monsterGeneratorInitTestObject4F0590, value uint16) { got.direction1 = value },
-				loadDirection1:  func(got *monsterGeneratorInitTestObject4F0590) uint16 { return got.direction1 },
-				storeDirection2: func(got *monsterGeneratorInitTestObject4F0590, value uint16) { got.direction2 = value },
+				storeFacingDirection:     func(got *monsterGeneratorInitTestObject4F0590, value uint16) { got.direction1 = value },
+				loadFacingDirection:      func(got *monsterGeneratorInitTestObject4F0590) uint16 { return got.direction1 },
+				storeNextFacingDirection: func(got *monsterGeneratorInitTestObject4F0590, value uint16) { got.direction2 = value },
 			})
 			if uint32(got) != wantResult || gotIndex != tc.index {
 				t.Fatalf("return/index = %#x/%d, want %#x/%d", uint32(got), gotIndex, wantResult, tc.index)
@@ -257,15 +257,15 @@ func TestMonsterGeneratorInit4F0590CachesUpdateAndReloadsDirection1(t *testing.T
 			unit.direction1 = 0x1111
 			return 0x12345678
 		},
-		storeDirection1: func(got *monsterGeneratorInitTestObject4F0590, value uint16) {
+		storeFacingDirection: func(got *monsterGeneratorInitTestObject4F0590, value uint16) {
 			events = append(events, "store-direction-1")
 			got.direction1 = value
 		},
-		loadDirection1: func(got *monsterGeneratorInitTestObject4F0590) uint16 {
+		loadFacingDirection: func(got *monsterGeneratorInitTestObject4F0590) uint16 {
 			events = append(events, "load-direction-1")
 			return got.direction1
 		},
-		storeDirection2: func(got *monsterGeneratorInitTestObject4F0590, value uint16) {
+		storeNextFacingDirection: func(got *monsterGeneratorInitTestObject4F0590, value uint16) {
 			events = append(events, "store-direction-2")
 			got.direction2 = value
 		},
@@ -339,15 +339,15 @@ func TestMonsterGeneratorInit4F0590EveryObservableFaultPrefix(t *testing.T) {
 					record("direction-angle")
 					return 0x12345678
 				},
-				storeDirection1: func(got *monsterGeneratorInitTestObject4F0590, value uint16) {
+				storeFacingDirection: func(got *monsterGeneratorInitTestObject4F0590, value uint16) {
 					record("store-direction-1")
 					got.direction1 = value
 				},
-				loadDirection1: func(got *monsterGeneratorInitTestObject4F0590) uint16 {
+				loadFacingDirection: func(got *monsterGeneratorInitTestObject4F0590) uint16 {
 					record("load-direction-1")
 					return got.direction1
 				},
-				storeDirection2: func(got *monsterGeneratorInitTestObject4F0590, value uint16) {
+				storeNextFacingDirection: func(got *monsterGeneratorInitTestObject4F0590, value uint16) {
 					record("store-direction-2")
 					got.direction2 = value
 				},

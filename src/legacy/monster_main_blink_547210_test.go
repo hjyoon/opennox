@@ -27,7 +27,7 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 				srv.Map.Init()
 				srv.SetTickRate(30)
 				srv.SetFrame(200)
-				unit.ObjFlags, unit.SpeedBase = object.FlagEnabled, 2
+				unit.ObjFlags, unit.BaseMovementSpeed = object.FlagEnabled, 2
 				unit.WorldPosition = types.Ptf(300, 300)
 				unit.Shape.Kind, unit.Shape.Circle.Radius = server.ShapeKindCircle, 60
 				enemy, freeEnemy := alloc.NewHigh(server.Object{})
@@ -57,7 +57,7 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 				Nox_xxx_castSpellByUser_4FDD20 = func(id int32, got *server.Object, arg *server.SpellAcceptArg) int32 {
 					calls++
 					if id != 4 || got != unit || arg.Obj != unit || arg.Pos != unit.WorldPosition ||
-						unit.Direction2 != server.DirFromVec(types.Pointf{}) {
+						unit.NextFacingDirection != server.DirFromVec(types.Pointf{}) {
 						t.Fatal("actual legacy binding lost immediate cast arguments/direction")
 					}
 					if bot && (!unit.ObjClass.Has(object.ClassPlayer) || unit.ObjClass.Has(object.ClassMonster) ||
@@ -74,7 +74,7 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 					!unit.ObjClass.Has(object.ClassMonster) || unit.UpdateData != unsafe.Pointer(update) ||
 					(bot && uint32(unit.ObjSubClass) != 16) {
 					t.Fatalf("native MainAI -> 541300 -> 4FDD20 missing: calls=%d deadline=%d class=%x data=%p frame=%d tickRate=%d speed=%g aggression=%g range=%g distance=%g buffs=%x recent=%t RNG=%p",
-						calls, update.RetreatSpellReadyFrame, uint32(unit.ObjClass), unit.UpdateData, srv.Frame(), srv.TickRate(), unit.SpeedBase, update.Aggression,
+						calls, update.RetreatSpellReadyFrame, uint32(unit.ObjClass), unit.UpdateData, srv.Frame(), srv.TickRate(), unit.BaseMovementSpeed, update.Aggression,
 						update.FleeRange, objectDistance_4E6C00(unit, enemy), unit.Buffs, srv.MonsterMoveAttemptRecent534810(unit), srv.Rand.Logic)
 				}
 			})

@@ -21,7 +21,7 @@ func durationRayStartNative4FF130(
 			return record.Caster
 		},
 		LoadDirectionLow: func(object *Object) byte {
-			return byte(object.Direction1)
+			return byte(object.FacingDirection)
 		},
 		LoadTarget: func(record *DurSpell) *Object {
 			return record.Target

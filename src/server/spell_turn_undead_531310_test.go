@@ -69,10 +69,10 @@ func TestSpellTurnUndeadCreate531310NativePointersAndProjectiles(t *testing.T) {
 			for i, obj := range objects {
 				dir := Dir16(i * 6)
 				cos, sin := SinCosDir(byte(dir))
-				if obj.Direction1 != dir || obj.Direction2 != dir ||
+				if obj.FacingDirection != dir || obj.NextFacingDirection != dir ||
 					obj.HorizontalVelocity != (types.Pointf{X: cos * 4, Y: sin * 4}) || obj.LinearDrag != 0 {
 					t.Fatalf("projectile %d = dir %d/%d, velocity %v, damping %g",
-						i, obj.Direction1, obj.Direction2, obj.HorizontalVelocity, obj.LinearDrag)
+						i, obj.FacingDirection, obj.NextFacingDirection, obj.HorizontalVelocity, obj.LinearDrag)
 				}
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(record)) <= uintptr(^uint32(0)) {

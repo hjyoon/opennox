@@ -63,8 +63,8 @@ func TestModifierPoisonOriginalNativeC(t *testing.T) {
 			update.State = server.PlayerState(in.State)
 			target := selfWeaponElectricNativeAlloc(t, server.Object{
 				ObjClass: object.Class(in.Class), UpdateData: unsafe.Pointer(update),
-				WorldPosition: types.Pointf{X: -12.75, Y: math.Float32frombits(0x80000000)},
-				Direction1:    server.Dir16(in.Direction), NetCode: 301,
+				WorldPosition:   types.Pointf{X: -12.75, Y: math.Float32frombits(0x80000000)},
+				FacingDirection: server.Dir16(in.Direction), NetCode: 301,
 			})
 			owner := selfWeaponElectricNativeAlloc(t, server.Object{
 				WorldPosition: types.Pointf{X: 29.5, Y: -4.25}, NetCode: 269,

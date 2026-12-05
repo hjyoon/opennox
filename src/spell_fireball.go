@@ -52,7 +52,7 @@ func castFireballNative52C790(
 		return 1
 	}
 
-	cosine, sine := server.SinCosDir(byte(caster.Direction1))
+	cosine, sine := server.SinCosDir(byte(caster.FacingDirection))
 	radius := float64(caster.Shape.Circle.Radius)
 	radius2 := fireballAddChop53_52C790(radius, radius)
 	from := caster.WorldPosition
@@ -72,8 +72,8 @@ func castFireballNative52C790(
 	hooks.createAt(projectile, caster, spawn)
 
 	coefficient := hooks.speedCoeff(level - 1)
-	speed := fireballMulChop53_52C790(coefficient, float64(projectile.SpeedCur))
-	projectile.SpeedCur = fireballSpill32_52C790(speed)
+	speed := fireballMulChop53_52C790(coefficient, float64(projectile.MovementSpeed))
+	projectile.MovementSpeed = fireballSpill32_52C790(speed)
 	// The non-popping speed/Y stores retain their 53-bit register values;
 	// X alone is reloaded from its binary32 temporary at 0052C884.
 	xProduct := fireballSpill32_52C790(fireballMulChop53_52C790(speed, float64(cosine)))
@@ -82,9 +82,9 @@ func castFireballNative52C790(
 	projectile.HorizontalVelocity.Y = fireballSpill32_52C790(yProduct)
 	projectile.HorizontalVelocity.X = fireballSpill32_52C790(fireballAddChop53_52C790(float64(xProduct), float64(caster.HorizontalVelocity.X)))
 	projectile.HorizontalVelocity.Y = fireballSpill32_52C790(fireballAddChop53_52C790(yProduct, float64(caster.HorizontalVelocity.Y)))
-	direction := caster.Direction1
-	projectile.Direction1 = direction
-	projectile.Direction2 = direction
+	direction := caster.FacingDirection
+	projectile.FacingDirection = direction
+	projectile.NextFacingDirection = direction
 	hooks.playCastAudio(spellID, caster)
 	return 1
 }

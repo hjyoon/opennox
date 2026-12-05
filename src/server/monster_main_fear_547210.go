@@ -17,7 +17,7 @@ import (
 // sound-set pointer was cached before the prefix callbacks, but entry +48
 // is read after both push attempts. Rejected pushes still sound and return.
 func monsterMainFear547210(unit *Object, soundSet unsafe.Pointer, runtime MonsterMainRuntime547210) bool {
-	if !unit.HasEnchant(ENCHANT_AFRAID) || !(unit.SpeedBase >= float32(0.0099999998)) ||
+	if !unit.HasEnchant(ENCHANT_AFRAID) || !(unit.BaseMovementSpeed >= float32(0.0099999998)) ||
 		unit.UpdateDataMonster().HasAction(ai.ACTION_FLEE) {
 		return false
 	}

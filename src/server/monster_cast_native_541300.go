@@ -113,6 +113,6 @@ func MonsterCastDirection533CC0(unit *Object, pos *types.Pointf) {
 		if value >= -2147483648 && value < 2147483648 {
 			direction = Dir16(uint8(int32(value)))
 		}
-		unit.Direction2 = direction
+		unit.NextFacingDirection = direction
 	}
 }

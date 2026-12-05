@@ -40,7 +40,7 @@ func MonsterCanCast534300(unit *Object) bool {
 }
 
 func MonsterIsMoving534320(unit *Object) bool {
-	return unit != nil && unit.SpeedCur >= math.Float32frombits(0x3c23d70a)
+	return unit != nil && unit.MovementSpeed >= math.Float32frombits(0x3c23d70a)
 }
 
 func MonsterHasInterruptibleAction534340(unit *Object) bool {

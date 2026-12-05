@@ -94,7 +94,7 @@ func TestMonsterFacingPublicCNativeComposition545210(t *testing.T) {
 	t.Cleanup(s.Objs.FreeObjects)
 	unit, target := s.Objs.NewObject(&server.ObjectType{}), s.Objs.NewObject(&server.ObjectType{})
 	unit.ObjClass, unit.ObjFlags = object.ClassMonster, 0
-	unit.WorldPosition, unit.Direction1, unit.Direction2 = pt(c["pos"]), server.Dir16(u(c, "direction1")), server.Dir16(u(c, "direction2"))
+	unit.WorldPosition, unit.FacingDirection, unit.NextFacingDirection = pt(c["pos"]), server.Dir16(u(c, "direction1")), server.Dir16(u(c, "direction2"))
 	target.WorldPosition = pt(c["target_pos"])
 	type guarded struct {
 		Before [32]byte
@@ -139,7 +139,7 @@ func TestMonsterFacingPublicCNativeComposition545210(t *testing.T) {
 	}
 	expectedUnit, expectedFrame := *unit, *f
 	state := result["state"].(map[string]any)
-	expectedUnit.Direction1, expectedUnit.Direction2 = server.Dir16(u(state, "direction1")), server.Dir16(u(state, "direction2"))
+	expectedUnit.FacingDirection, expectedUnit.NextFacingDirection = server.Dir16(u(state, "direction1")), server.Dir16(u(state, "direction2"))
 	wantPops := len(result["events"].([]any))
 	if wantPops > 1 {
 		t.Fatal("original pop count")
@@ -160,7 +160,7 @@ func TestMonsterFacingPublicCNativeComposition545210(t *testing.T) {
 	s.AI.StackChanged = false
 	ccall.CallVoidPtr(a.update, unit.CObj())
 	if !bytes.Equal(rawObject(unit), rawObject(&expectedUnit)) || !bytes.Equal(rawFrame(f), rawFrame(&expectedFrame)) || !bytes.Equal(rawObject(target), beforeTarget) || s.AI.StackChanged != (wantPops != 0) {
-		t.Fatalf("C context=%s dirs=%d/%d original=%d/%d stack=%d want=%d changed=%t", name, unit.Direction1, unit.Direction2, expectedUnit.Direction1, expectedUnit.Direction2, f.Update.AIStackIndex, expectedFrame.Update.AIStackIndex, s.AI.StackChanged)
+		t.Fatalf("C context=%s dirs=%d/%d original=%d/%d stack=%d want=%d changed=%t", name, unit.FacingDirection, unit.NextFacingDirection, expectedUnit.FacingDirection, expectedUnit.NextFacingDirection, f.Update.AIStackIndex, expectedFrame.Update.AIStackIndex, s.AI.StackChanged)
 	}
-	t.Logf("C facing context=%s unit=%p target=%p update=%p directions=%d/%d pops=%d; real stack/reset and all object/update/target canaries verified", name, unit, target, unit.UpdateData, unit.Direction1, unit.Direction2, wantPops)
+	t.Logf("C facing context=%s unit=%p target=%p update=%p directions=%d/%d pops=%d; real stack/reset and all object/update/target canaries verified", name, unit, target, unit.UpdateData, unit.FacingDirection, unit.NextFacingDirection, wantPops)
 }

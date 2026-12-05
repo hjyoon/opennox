@@ -74,7 +74,7 @@ func BlowUpdateRaw53C160(source *Object, runtime BlowUpdateRuntime53C160) {
 	if !source.ObjFlags.Has(object.FlagEnabled) {
 		return
 	}
-	indexed := runtime.IndexedDirection(int16(source.Direction1))
+	indexed := runtime.IndexedDirection(int16(source.FacingDirection))
 	rect := types.Rectf{Min: source.WorldPosition, Max: source.WorldPosition}
 	if indexed.X < 0 {
 		rect.Min.X = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(source.WorldPosition.X), 400))
@@ -112,7 +112,7 @@ func BlowCandidateRaw53C240(candidate, source *Object, runtime BlowUpdateRuntime
 	if distanceWide >= 400 {
 		return
 	}
-	indexed := runtime.IndexedDirection(int16(source.Direction1))
+	indexed := runtime.IndexedDirection(int16(source.FacingDirection))
 	if !blowUpdateDirectionAllowed53C240(indexed, types.Ptf(dx, dy)) || !runtime.CanInteract(source, candidate) {
 		return
 	}
@@ -127,10 +127,10 @@ func BlowCandidateRaw53C240(candidate, source *Object, runtime BlowUpdateRuntime
 	if read == nil {
 		read = magicMissileDirectionFloat53BDA0
 	}
-	cosine := objectForceMemory32_52DF80(read(int32(int16(source.Direction1)) * 2))
+	cosine := objectForceMemory32_52DF80(read(int32(int16(source.FacingDirection)) * 2))
 	x := objectForceMul53_52DF80(factor, cosine)
 	candidate.MovementForce.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(candidate.MovementForce.X)))
-	sine := objectForceMemory32_52DF80(read(int32(int16(source.Direction1))*2 + 1))
+	sine := objectForceMemory32_52DF80(read(int32(int16(source.FacingDirection))*2 + 1))
 	y := objectForceMul53_52DF80(factor, sine)
 	candidate.MovementForce.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(candidate.MovementForce.Y)))
 }

@@ -37,7 +37,7 @@ func (unit *Object) MonsterCheckDodgeablesNative547C50(
 	push func(*Object, ai.ActionType) *AIStackItem,
 	frame, fps func() uint32,
 ) int {
-	direction := int32(int16(unit.Direction1)) * 2
+	direction := int32(int16(unit.FacingDirection)) * 2
 	sine := monsterConfusedDirectionFloat545140(direction + 1)
 	cosine := monsterConfusedDirectionFloat545140(direction)
 	ray := [4]float32{unit.WorldPosition.X, unit.WorldPosition.Y}

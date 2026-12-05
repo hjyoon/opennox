@@ -29,7 +29,7 @@ func TestSparkExplosionCollide4E9AC0NativeLayout(t *testing.T) {
 		{"SparkExplosionCollideData size", unsafe.Sizeof(SparkExplosionCollideData{}), 1},
 		{"SparkExplosionCollideData.Power", unsafe.Offsetof(SparkExplosionCollideData{}.Power), 0},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
-		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection},
+		{"Object.Direction1", unsafe.Offsetof(Object{}.FacingDirection), wantDirection},
 		{"Object.CollideData", unsafe.Offsetof(Object{}.CollideData), wantCollideData},
 		{"Object.Damage", unsafe.Offsetof(Object{}.Damage), wantDamage},
 	}
@@ -140,9 +140,9 @@ func TestSparkExplosionCollideNative4E9AC0ReflectPointerOrder(t *testing.T) {
 	data := &SparkExplosionCollideData{Power: 7}
 	source := &Object{WorldPosition: types.Ptf(1.25, 2.5), CollideData: unsafe.Pointer(data)}
 	target := &Object{
-		WorldPosition: types.Ptf(-4.5, 8.75),
-		Direction1:    Dir16(uint16(0xfffa)),
-		Buffs:         uint32(1) << sparkExplosionReflectEnchant4E9AC0,
+		WorldPosition:   types.Ptf(-4.5, 8.75),
+		FacingDirection: Dir16(uint16(0xfffa)),
+		Buffs:           uint32(1) << sparkExplosionReflectEnchant4E9AC0,
 	}
 	var events []string
 	sparkExplosionCollideNative4E9AC0(source, target, nil, sparkExplosionCollideNativeDeps4E9AC0{

@@ -39,7 +39,7 @@ func TestMonsterFleeServer544760SchedulesRealSelfCast(t *testing.T) {
 					spell.SPELL_HASTE: {ID: spell.SPELL_HASTE, Def: things.Spell{Flags: flags}},
 				}
 				unit.ObjFlags = object.FlagEnabled
-				unit.SpeedBase = 2
+				unit.BaseMovementSpeed = 2
 				update.StatusFlags = object.MonStatusCanCastSpells
 				update.Aggression = 0.8
 				update.CurrentEnemy = &Object{WorldPosition: types.Ptf(20, 30)}

@@ -17,8 +17,8 @@ func TestTowerInit4F0440(t *testing.T) {
 		ObjSubClass:             object.SubClass(0x2468ace0),
 		ObjFlags:                object.Flags(0x89abcdef),
 		WorldPosition:           types.Pointf{X: -91.125, Y: 27.75},
-		Direction1:              Dir16(0x4e20),
-		SpeedBase:               23.5,
+		FacingDirection:         Dir16(0x4e20),
+		BaseMovementSpeed:       23.5,
 		ReservedAfterUpdateData: 0x96963c3c,
 	}
 	before := *unit

@@ -66,7 +66,7 @@ func pixieCollideNative4EA080(
 			return 0
 		},
 		loadDirection: func(obj *Object) int16 {
-			return int16(obj.Direction1)
+			return int16(obj.FacingDirection)
 		},
 		checkDirection: func(target *Object, direction int16, source *Object) int32 {
 			return deps.checkDirection(target.WorldPosition, direction, source.WorldPosition)
@@ -88,8 +88,8 @@ func pixieCollideNative4EA080(
 		loadVelocityY: func(obj *Object) float32 { return obj.HorizontalVelocity.Y },
 		loadNewPosX:   func(obj *Object) float32 { return obj.NextPosition.X },
 		loadNewPosY:   func(obj *Object) float32 { return obj.NextPosition.Y },
-		storeDirection2: func(obj *Object, direction uint16) {
-			obj.Direction2 = Dir16(direction)
+		storeNextFacingDirection: func(obj *Object, direction uint16) {
+			obj.NextFacingDirection = Dir16(direction)
 		},
 		storeNewPosX: func(obj *Object, value float32) { obj.NextPosition.X = value },
 		storeNewPosY: func(obj *Object, value float32) { obj.NextPosition.Y = value },

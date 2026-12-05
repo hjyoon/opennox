@@ -20,7 +20,7 @@ func TestPlayerAttackBowShoot2_539D80CachedAmmoLivePlayerAndMotion(t *testing.T)
 			for _, allocate := range []bool{false, true} {
 				for _, infinite := range []uint8{0, 1, 2} {
 					t.Run(fmt.Sprintf("flags-%d/trace-%t/allocate-%t/infinite-%d", flags, trace, allocate, infinite), func(t *testing.T) {
-						owner := &server.Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(100, 200), Direction1: server.Dir16(0xfffd)}
+						owner := &server.Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(100, 200), FacingDirection: server.Dir16(0xfffd)}
 						owner.Shape.Circle.Radius = 6
 						old := &server.PlayerUpdateData{Player: &server.Player{PlayerInd: 5}}
 						live := &server.PlayerUpdateData{Player: &server.Player{PlayerInd: 23}}
@@ -30,7 +30,7 @@ func TestPlayerAttackBowShoot2_539D80CachedAmmoLivePlayerAndMotion(t *testing.T)
 						attrs := &server.ModifierInitData{}
 						quiver := &server.Object{UseData: server.UseDataPtr{Ptr: unsafe.Pointer(ammo)}, InitData: unsafe.Pointer(attrs)}
 						weapon := &server.Object{InitData: unsafe.Pointer(&server.ModifierInitData{})}
-						projectile := &server.Object{SpeedCur: 8, CollideData: unsafe.Pointer(&server.ArrowCollideData{}), InitData: unsafe.Pointer(&server.ModifierInitData{})}
+						projectile := &server.Object{MovementSpeed: 8, CollideData: unsafe.Pointer(&server.ArrowCollideData{}), InitData: unsafe.Pointer(&server.ModifierInitData{})}
 						var events []string
 						directionReads := 0
 						h := playerAttackBowRuntime538960{playerAttackProjectileRuntime538960: playerAttackProjectileRuntime538960{
@@ -60,7 +60,7 @@ func TestPlayerAttackBowShoot2_539D80CachedAmmoLivePlayerAndMotion(t *testing.T)
 								if v != projectile || u != owner || pos != types.Ptf(107.5, 197.5) || (*server.ArrowCollideData)(v.CollideData).Owner != owner {
 									t.Fatal("owner must be written before creation")
 								}
-								owner.Direction1 = 300
+								owner.FacingDirection = 300
 								events = append(events, "create")
 							},
 							ApplyModifierAttrs: func(v *server.Object, got *server.ModifierInitData) {
@@ -97,7 +97,7 @@ func TestPlayerAttackBowShoot2_539D80CachedAmmoLivePlayerAndMotion(t *testing.T)
 								if dir != 300 {
 									t.Fatal("X direction was cached before creation")
 								}
-								owner.Direction1 = 301
+								owner.FacingDirection = 301
 								return types.Ptf(2, 9)
 							case 3:
 								if dir != 301 {
@@ -120,7 +120,7 @@ func TestPlayerAttackBowShoot2_539D80CachedAmmoLivePlayerAndMotion(t *testing.T)
 							want = append(want, "allocate")
 							if allocate {
 								want = append(want, "create", "attributes")
-								if projectile.HorizontalVelocity != types.Ptf(16, 24) || projectile.Direction1 != 301 || projectile.Direction2 != 301 || directionReads != 3 {
+								if projectile.HorizontalVelocity != types.Ptf(16, 24) || projectile.FacingDirection != 301 || projectile.NextFacingDirection != 301 || directionReads != 3 {
 									t.Fatal("live projectile motion")
 								}
 							}
@@ -153,7 +153,7 @@ func TestPlayerAttackBow538960NativeShots(t *testing.T) {
 			quiver := &server.Object{ObjClass: object.ClassWeapon, ObjSubClass: 2, ObjFlags: object.FlagEquipped, UseData: server.UseDataPtr{Ptr: unsafe.Pointer(&server.AmmoUseData{RemainingCharges: 2})}, InitData: unsafe.Pointer(&server.ModifierInitData{})}
 			update := &server.PlayerUpdateData{Player: player, EquippedWeapon: weapon, NextAttackFrame: 100, AnimationPaddingByte: 0x65, AnimationPaddingWord: 0x9876}
 			owner := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), InvFirstItem: quiver}
-			projectile := &server.Object{SpeedCur: 7, CollideData: unsafe.Pointer(&server.ArrowCollideData{}), InitData: unsafe.Pointer(&server.ModifierInitData{})}
+			projectile := &server.Object{MovementSpeed: 7, CollideData: unsafe.Pointer(&server.ArrowCollideData{}), InitData: unsafe.Pointer(&server.ModifierInitData{})}
 			modifier := &server.Modifier{TypeInd: uint32(weapon.TypeInd)}
 			srv.Modif.WeaponDefinitions_611C64 = modifier
 			var pin runtime.Pinner

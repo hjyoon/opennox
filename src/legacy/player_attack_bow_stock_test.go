@@ -102,7 +102,7 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 	player := game4ConsumerValue(t, server.Player{PlayerInd: 197})
 	update := game4ConsumerValue(t, server.PlayerUpdateData{Player: player})
 	owner := game4ConsumerValue(t, server.Object{ObjClass: in.Actor, WorldPosition: types.Ptf(f32(in.Pos[0]), f32(in.Pos[1])),
-		Direction1: server.Dir16(uint16(in.Direction)), UpdateData: unsafe.Pointer(update)})
+		FacingDirection: server.Dir16(uint16(in.Direction)), UpdateData: unsafe.Pointer(update)})
 	owner.Shape.Circle.Radius = f32(in.Radius)
 	weapon := game4ConsumerValue(t, server.Object{UseData: server.UseDataPtr{Ptr: ammo[0].UseDataPtr()}})
 	q1 := game4ConsumerValue(t, server.Object{UseData: server.UseDataPtr{Ptr: ammo[1].UseDataPtr()}})
@@ -115,7 +115,7 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 		}
 	}
 	arrow := game4ConsumerValue(t, server.ArrowCollideData{})
-	projectile := game4ConsumerValue(t, server.Object{SpeedCur: f32(in.InitialSpeed), CollideData: unsafe.Pointer(arrow)})
+	projectile := game4ConsumerValue(t, server.Object{MovementSpeed: f32(in.InitialSpeed), CollideData: unsafe.Pointer(arrow)})
 	rp, sp := RecoilEffectPointer4E0640(), ProjectileSpeedEffectPointer4E09B0()
 	recoil := game4ConsumerValue(t, server.ModifierEff{AttackPreHit: server.ModifierEffFnc{Callback: rp}})
 	speed := game4ConsumerValue(t, server.ModifierEff{Attack: server.ModifierEffFnc{Callback: sp}})
@@ -171,7 +171,7 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 				}
 				events = append(events, []any{"create", bits(position.X), bits(position.Y), objRole(arrow.Owner)})
 				if in.Mutation == "create-changes-facing" {
-					owner.Direction1 = 0xfffe
+					owner.FacingDirection = 0xfffe
 				}
 			},
 			ApplyModifierAttrs: func(o *server.Object, attrs *server.ModifierInitData) {
@@ -185,8 +185,8 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 				if o != projectile {
 					t.Fatal("speed modifier got a different projectile")
 				}
-				events = append(events, []any{"speed", slices.Index(modRefs, effect), bits(o.SpeedCur)})
-				o.SpeedCur = f32(in.EffectSpeed)
+				events = append(events, []any{"speed", slices.Index(modRefs, effect), bits(o.MovementSpeed)})
+				o.MovementSpeed = f32(in.EffectSpeed)
 				if in.Mutation == "speed-replaces-final-slot" {
 					weaponAttrs.Modifiers[3] = recoil
 				}
@@ -271,8 +271,8 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 	}
 	gotArrow := bowStockArrow539BD0{Owner: objRole(arrow.Owner),
 		Velocity:  [2]uint32{bits(projectile.HorizontalVelocity.X), bits(projectile.HorizontalVelocity.Y)},
-		Direction: uint32(projectile.Direction1) | uint32(projectile.Direction2)<<16,
-		Speed:     bits(projectile.SpeedCur), Recoil: slices.Index(modRefs, arrowAttrs.Modifiers[3])}
+		Direction: uint32(projectile.FacingDirection) | uint32(projectile.NextFacingDirection)<<16,
+		Speed:     bits(projectile.MovementSpeed), Recoil: slices.Index(modRefs, arrowAttrs.Modifiers[3])}
 	if gotArrow != want.Arrow {
 		t.Fatalf("arrow %+v; original %+v", gotArrow, want.Arrow)
 	}

@@ -25,12 +25,12 @@ func TestMagicMissileUpdate53BDA0NativeLayoutAndHoming(t *testing.T) {
 	target := &Object{WorldPosition: types.Ptf(10, 20)}
 	update := &MissileUpdateData{Owner: owner, Target: target, SpellID: 50}
 	missile := &Object{
-		WorldPosition:      types.Ptf(10, 10),
-		Direction1:         77,
-		Direction2:         250,
-		LifetimeStartFrame: 100,
-		SpeedCur:           8,
-		UpdateData:         unsafe.Pointer(update),
+		WorldPosition:       types.Ptf(10, 10),
+		FacingDirection:     77,
+		NextFacingDirection: 250,
+		LifetimeStartFrame:  100,
+		MovementSpeed:       8,
+		UpdateData:          unsafe.Pointer(update),
 	}
 	if ptrSize == 8 && (uintptr(unsafe.Pointer(update)) <= 0xffffffff || uintptr(unsafe.Pointer(target)) <= 0xffffffff) {
 		t.Fatal("expected missile and target pointers above 4 GiB")
@@ -48,19 +48,19 @@ func TestMagicMissileUpdate53BDA0NativeLayoutAndHoming(t *testing.T) {
 	if update.Owner != owner || update.Target != target || update.SpellID != 50 {
 		t.Fatalf("update pointers/spell = %p/%p/%d", update.Owner, update.Target, update.SpellID)
 	}
-	if missile.Direction1 != 77 || missile.Direction2 != 36 {
-		t.Fatalf("directions = %d/%d, want 77/36", missile.Direction1, missile.Direction2)
+	if missile.FacingDirection != 77 || missile.NextFacingDirection != 36 {
+		t.Fatalf("directions = %d/%d, want 77/36", missile.FacingDirection, missile.NextFacingDirection)
 	}
-	force := missile.Direction2.Vec().Mul(missile.SpeedCur)
+	force := missile.NextFacingDirection.Vec().Mul(missile.MovementSpeed)
 	if missile.MovementForce != force || math.Float32bits(missile.LinearDrag) != 1061997773 {
 		t.Fatalf("force/drag = %v/%#x, want %v/%#x", missile.MovementForce, math.Float32bits(missile.LinearDrag), force, uint32(1061997773))
 	}
 
-	missile.Direction2 = 10
+	missile.NextFacingDirection = 10
 	target.WorldPosition = types.Ptf(10, 0)
 	MagicMissileUpdate53BDA0(missile, runtime)
-	if missile.Direction2 != 224 {
-		t.Fatalf("clockwise wrap = %d, want 224", missile.Direction2)
+	if missile.NextFacingDirection != 224 {
+		t.Fatalf("clockwise wrap = %d, want 224", missile.NextFacingDirection)
 	}
 }
 
@@ -69,7 +69,7 @@ func TestMagicMissileUpdate53BDA0RetargetAndExpiry(t *testing.T) {
 	oldTarget := &Object{ObjFlags: object.FlagDead}
 	newTarget := &Object{WorldPosition: types.Ptf(20, 0)}
 	update := &MissileUpdateData{Owner: owner, Target: oldTarget}
-	missile := &Object{UpdateData: unsafe.Pointer(update), LifetimeStartFrame: 100, SpeedCur: 5}
+	missile := &Object{UpdateData: unsafe.Pointer(update), LifetimeStartFrame: 100, MovementSpeed: 5}
 	frame, searches, collisions := uint32(103), 0, 0
 	runtime := MagicMissileUpdateRuntime53BDA0{
 		Frame: func() uint32 { return frame },

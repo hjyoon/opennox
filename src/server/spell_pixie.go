@@ -39,8 +39,8 @@ func (s *Server) PixieFindTarget(pixie *Object) *Object {
 }
 
 func TurnPixieToward_53CF90(pixie *Object, targetDelta types.Pointf, turnStep int) {
-	directionVector := pixie.Direction2.Vec()
-	direction := int(pixie.Direction2)
+	directionVector := pixie.NextFacingDirection.Vec()
+	direction := int(pixie.NextFacingDirection)
 	if directionVector.X*targetDelta.Y-directionVector.Y*targetDelta.X >= 0.0 {
 		direction += turnStep
 		for direction >= 256 {
@@ -52,5 +52,5 @@ func TurnPixieToward_53CF90(pixie *Object, targetDelta types.Pointf, turnStep in
 			direction += 256
 		}
 	}
-	pixie.Direction2 = Dir16(direction)
+	pixie.NextFacingDirection = Dir16(direction)
 }

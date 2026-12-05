@@ -142,7 +142,7 @@ func (s *boomCollideTestState4E9770) hooks() boomCollideHooks4E9770[string, stri
 			s.event("vector-direction:" + strconv.FormatFloat(float64(x), 'g', -1, 32) + ":" + strconv.FormatFloat(float64(y), 'g', -1, 32))
 			return directionFromVector509ED0(x, y)
 		},
-		storeDirection2: func(source string, value uint16) {
+		storeNextFacingDirection: func(source string, value uint16) {
 			s.event("store-direction:" + source + ":" + strconv.Itoa(int(value)))
 			s.direction2 = value
 		},
@@ -351,7 +351,7 @@ func TestBoomCollide4E9770WallPathPreservesReloadOrder(t *testing.T) {
 		state.velocityX, state.velocityY = 30, 40
 		return 0x12345
 	}
-	hooks.storeDirection2 = func(source string, value uint16) {
+	hooks.storeNextFacingDirection = func(source string, value uint16) {
 		state.event("store-direction:" + source + ":" + strconv.Itoa(int(value)))
 		state.direction2 = value
 		state.velocityX, state.velocityY = 99, 50

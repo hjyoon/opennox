@@ -95,7 +95,7 @@ func durationRayStartGreaterHeal4FF130[Record, Object comparable](
 // IDs 7, 9, 22, 24, 35, 43, and 59 have cases. Ordinary packets load their
 // value before Target, encode a live Caster code in bytes 3:5 and the
 // earlier Target code in bytes 5:7, then reload both objects around the
-// minimap callbacks. Plasma reads Direction1 from the Caster value loaded
+// minimap callbacks. Plasma reads FacingDirection from the Caster value loaded
 // before Target. GreaterHeal loads Target before Caster, compares their
 // full native identities, reverses the packet's code fields, and delays Level
 // until after both unit-code callbacks.

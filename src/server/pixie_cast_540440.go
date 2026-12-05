@@ -50,7 +50,7 @@ func CastPixiesNative540440(id spell.ID, owner, caster *Object, level int, r Pix
 		}
 		update := pixie.UpdateDataPixie()
 		r.CreateAt(pixie, owner, spawn)
-		pixie.Direction1, pixie.Direction2 = Dir16(direction), Dir16(direction)
+		pixie.FacingDirection, pixie.NextFacingDirection = Dir16(direction), Dir16(direction)
 		pixie.HorizontalVelocity = types.Pointf{}
 		update.Target = r.FindTarget(pixie, owner)
 		update.Owner = owner

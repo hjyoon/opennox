@@ -168,7 +168,7 @@ func (a *playerMeleeAttack538960) hit(damageType uint8, allowOverlapTargets uint
 }
 
 func (a *playerMeleeAttack538960) hammer() {
-	direction := uintptr(194136 + 8*int(int16(a.unit.Direction1)))
+	direction := uintptr(194136 + 8*int(int16(a.unit.FacingDirection)))
 	damage := GetServer().S().CalcBoltDamage4EF1E0(a.strength, a.modifier)
 	cosine := memmap.Float32(0x587000, direction)
 	sine := memmap.Float32(0x587000, direction+4)
@@ -372,9 +372,9 @@ func playerAttackBerserkNative538960(unit *server.Object) {
 	if unit == nil {
 		return
 	}
-	speed := float64(unit.SpeedBase) * 6.0
-	cosine, sine := server.SinCosDir(byte(unit.Direction1))
-	unit.SpeedCur = float32(speed)
+	speed := float64(unit.BaseMovementSpeed) * 6.0
+	cosine, sine := server.SinCosDir(byte(unit.FacingDirection))
+	unit.MovementSpeed = float32(speed)
 	unit.MovementForce.X = float32(speed*float64(cosine) + float64(unit.MovementForce.X))
 	unit.MovementForce.Y = float32(speed*float64(sine) + float64(unit.MovementForce.Y))
 }

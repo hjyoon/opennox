@@ -47,7 +47,7 @@ func spellShieldReduceDamageNative52F710(
 			},
 			FrontBlock: func(target, source *server.Object) bool {
 				return Nox_server_testTwoPointsAndDirection_4E6E50(
-					target.WorldPosition, int16(target.Direction1), source.PreviousPosition,
+					target.WorldPosition, int16(target.FacingDirection), source.PreviousPosition,
 				)&1 != 0
 			},
 			Frame: s.Frame,

@@ -25,11 +25,11 @@ func directionInitTestHooks4F0490(events *[]string) directionInitHooks4F0490[
 			*events = append(*events, "direction-to-angle")
 			return uint32(data.X) ^ uint32(data.Y)
 		},
-		storeDirection2: func(unit *directionInitTestObject4F0490, angle uint16) {
+		storeNextFacingDirection: func(unit *directionInitTestObject4F0490, angle uint16) {
 			*events = append(*events, "store-direction-2")
 			unit.direction2 = angle
 		},
-		storeDirection1: func(unit *directionInitTestObject4F0490, angle uint16) {
+		storeFacingDirection: func(unit *directionInitTestObject4F0490, angle uint16) {
 			*events = append(*events, "store-direction-1")
 			unit.direction1 = angle
 		},
@@ -100,12 +100,12 @@ func TestDirectionInit4F0490FaultPrefixes(t *testing.T) {
 				panicAt("direction-to-angle")
 				return value
 			}
-			hooks.storeDirection2 = func(got *directionInitTestObject4F0490, value uint16) {
+			hooks.storeNextFacingDirection = func(got *directionInitTestObject4F0490, value uint16) {
 				events = append(events, "store-direction-2")
 				panicAt("store-direction-2")
 				got.direction2 = value
 			}
-			hooks.storeDirection1 = func(got *directionInitTestObject4F0490, value uint16) {
+			hooks.storeFacingDirection = func(got *directionInitTestObject4F0490, value uint16) {
 				events = append(events, "store-direction-1")
 				panicAt("store-direction-1")
 				got.direction1 = value

@@ -24,19 +24,19 @@ func directionToAngle509E00[D any](data D, hooks directionToAngleHooks509E00[D])
 }
 
 type skullInitHooks4F0450[O, I, U any] struct {
-	loadInitData          func(O) I
-	loadUpdateData        func(O) U
-	directionToAngle      func(I) uint32
-	storeDirection2       func(O, uint16)
-	storeDirection1       func(O, uint16)
-	resolveProjectileType func(U) int32
-	storeProjectileType   func(U, uint32)
+	loadInitData             func(O) I
+	loadUpdateData           func(O) U
+	directionToAngle         func(I) uint32
+	storeNextFacingDirection func(O, uint16)
+	storeFacingDirection     func(O, uint16)
+	resolveProjectileType    func(U) int32
+	storeProjectileType      func(U, uint32)
 }
 
 // skullInit4F0450 preserves GAME.EXE 004F0450's pointer caching, call order,
 // low-word direction stores, full-width projectile type store, and return
 // value. InitData and UpdateData are each loaded once before the first helper
-// call. Direction2 is written before Direction1. The cached UpdateData is used
+// call. NextFacingDirection is written before FacingDirection. The cached UpdateData is used
 // both to resolve the name at offset 16 and to store the resulting type at
 // offset 12, even if a callback changes the live object pointer fields. The
 // original has no nil guards.
@@ -44,8 +44,8 @@ func skullInit4F0450[O, I, U any](unit O, hooks skullInitHooks4F0450[O, I, U]) i
 	initData := hooks.loadInitData(unit)
 	updateData := hooks.loadUpdateData(unit)
 	angle := hooks.directionToAngle(initData)
-	hooks.storeDirection2(unit, uint16(angle))
-	hooks.storeDirection1(unit, uint16(angle))
+	hooks.storeNextFacingDirection(unit, uint16(angle))
+	hooks.storeFacingDirection(unit, uint16(angle))
 	projectileType := hooks.resolveProjectileType(updateData)
 	hooks.storeProjectileType(updateData, uint32(projectileType))
 	return projectileType

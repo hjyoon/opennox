@@ -9,13 +9,13 @@ const (
 )
 
 type playerConfusedDirectionHooks4F7A40[O any] struct {
-	loadDirection2 func(O) uint16
-	loadBuffPower  func(O, uint32) uint8
-	loadFrame      func() uint32
-	loadNetCode    func(O) uint32
+	loadNextFacingDirection func(O) uint16
+	loadBuffPower           func(O, uint32) uint8
+	loadFrame               func() uint32
+	loadNetCode             func(O) uint32
 }
 
-// playerConfusedDirection4F7A40 preserves GAME.EXE 004F7A40. Direction2 is
+// playerConfusedDirection4F7A40 preserves GAME.EXE 004F7A40. NextFacingDirection is
 // cached as a signed 16-bit value before the buff-power callback. Frame and
 // NetCode are then loaded in that order, so callback-side mutations remain
 // visible. The unsigned frame sum wraps before the 40-frame triangular wave.
@@ -23,7 +23,7 @@ func playerConfusedDirection4F7A40[O any](
 	unit O,
 	hooks playerConfusedDirectionHooks4F7A40[O],
 ) uint32 {
-	direction := int32(int16(hooks.loadDirection2(unit)))
+	direction := int32(int16(hooks.loadNextFacingDirection(unit)))
 	power := int32(hooks.loadBuffPower(unit, playerConfusedBuff4F7A40))
 	frame := hooks.loadFrame()
 	netCode := hooks.loadNetCode(unit)

@@ -121,7 +121,7 @@ func TestMonsterActionMeleeStart532130NPCFriendlyHammerAvoidsBlocker(t *testing.
 	unit := meleeMonsterTestObject532130(t)
 	unit.ObjSubClass = object.SubClass(object.MonsterNPC)
 	unit.WorldPosition = types.Ptf(100, 100)
-	unit.Direction1 = DirFromVec(types.Ptf(1, 0))
+	unit.FacingDirection = DirFromVec(types.Ptf(1, 0))
 	update := unit.UpdateDataMonster()
 	update.Stamina = 20
 	update.WeaponEquipFlags = weaponStaminaSmallMeleeFlag4F7E80
@@ -185,7 +185,7 @@ func TestMonsterActionMeleeStart532130NPCFriendlyHammerAvoidsBlocker(t *testing.
 	if !reflect.DeepEqual(actions, wantActions) {
 		t.Fatalf("actions = %v, want %v", actions, wantActions)
 	}
-	if pushed[0].ArgU32(0) != uint32(unit.Direction1) || pushed[1].ArgU32(0) != 121 ||
+	if pushed[0].ArgU32(0) != uint32(unit.FacingDirection) || pushed[1].ArgU32(0) != 121 ||
 		pushed[2].ArgPos(0) != friend.WorldPosition || pushed[2].ArgU32(2) != 0 {
 		t.Fatalf("avoidance args = %#v", pushed)
 	}
@@ -201,7 +201,7 @@ func TestMonsterActionMeleeStart532130NPCEnemyStillAttacks(t *testing.T) {
 	unit := meleeMonsterTestObject532130(t)
 	unit.ObjSubClass = object.SubClass(object.MonsterNPC)
 	unit.WorldPosition = types.Ptf(10, 20)
-	unit.Direction1 = DirFromVec(types.Ptf(1, 0))
+	unit.FacingDirection = DirFromVec(types.Ptf(1, 0))
 	update := unit.UpdateDataMonster()
 	update.Stamina = 100
 	update.WeaponEquipFlags = weaponStaminaSmallMeleeFlag4F7E80
@@ -340,7 +340,7 @@ func TestMonsterActionMeleeUpdate532440NPCUsesTypedPlayerAttack(t *testing.T) {
 func TestMonsterPickMeleeTarget549440FacingRangeAndNearestEdge(t *testing.T) {
 	unit := meleeMonsterTestObject532130(t)
 	unit.WorldPosition = types.Ptf(100, 100)
-	unit.Direction1 = DirFromVec(types.Ptf(1, 0))
+	unit.FacingDirection = DirFromVec(types.Ptf(1, 0))
 	unit.Shape.Circle.Radius = 4
 	behind := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(90, 100)}
 	friend := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(105, 100)}

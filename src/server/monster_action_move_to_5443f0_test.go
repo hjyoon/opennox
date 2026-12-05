@@ -14,7 +14,7 @@ func moveToMonsterTestObject5443F0(t *testing.T) *Object {
 	t.Helper()
 	unit := passiveMonsterTestObject547210(t)
 	unit.WorldPosition = types.Ptf(100, 200)
-	unit.SpeedBase = 2
+	unit.BaseMovementSpeed = 2
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_MOVE_TO)}
@@ -55,7 +55,7 @@ func moveToHooks5443F0(t *testing.T, events *[]ai.ActionType) monsterActionMoveT
 
 func TestMonsterActionMoveTo5443F0StationaryPops(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
-	unit.SpeedBase = 0
+	unit.BaseMovementSpeed = 0
 	var events []ai.ActionType
 	monsterActionMoveTo5443F0(unit, moveToHooks5443F0(t, &events))
 	if len(events) != 1 || events[0] != ai.ACTION_INVALID {
@@ -74,8 +74,8 @@ func TestMonsterActionMoveTo5443F0ArrivalFacesAndPops(t *testing.T) {
 		return true
 	}
 	monsterActionMoveTo5443F0(unit, hooks)
-	if len(events) != 1 || events[0] != ai.ACTION_INVALID || unit.Direction2 != DirFromVec(types.Ptf(200, 200)) {
-		t.Fatalf("arrival = events %v direction %d", events, unit.Direction2)
+	if len(events) != 1 || events[0] != ai.ACTION_INVALID || unit.NextFacingDirection != DirFromVec(types.Ptf(200, 200)) {
+		t.Fatalf("arrival = events %v direction %d", events, unit.NextFacingDirection)
 	}
 }
 
@@ -198,8 +198,8 @@ func TestMonsterActionMoveToHome544950UsesSharedUpdateBody(t *testing.T) {
 	if pathCalls != 1 || audioCalls != 1 || len(events) != 1 || events[0] != ai.ACTION_INVALID {
 		t.Fatalf("calls/events = path:%d audio:%d events:%v", pathCalls, audioCalls, events)
 	}
-	if unit.Direction2 != DirFromVec(types.Ptf(200, 200)) {
-		t.Fatalf("arrival direction = %d", unit.Direction2)
+	if unit.NextFacingDirection != DirFromVec(types.Ptf(200, 200)) {
+		t.Fatalf("arrival direction = %d", unit.NextFacingDirection)
 	}
 }
 

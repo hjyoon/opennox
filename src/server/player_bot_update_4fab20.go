@@ -51,7 +51,7 @@ func (unit *Object) PlayerBotRespawn4FAC70(rt PlayerBotRuntime4FAB20) uint32 {
 	unit.PlayerBotCreate4FA700(rt.Create)
 	rt.DefaultItems(unit, 1, 0)
 	if rt.NetworkMode() == 0 || binary.LittleEndian.Uint32(settings.PlayerSkeletons[:]) != 0 {
-		rt.RespawnCorpse(&unit.WorldPosition, int16(unit.Direction1))
+		rt.RespawnCorpse(&unit.WorldPosition, int16(unit.FacingDirection))
 	}
 	var position types.Pointf
 	rt.FindStart(&position, unit)

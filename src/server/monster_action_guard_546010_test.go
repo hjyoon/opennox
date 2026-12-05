@@ -22,7 +22,7 @@ func guardTestObject546010(t *testing.T) *Object {
 	unit.NetCode = 15
 	unit.WorldPosition = types.Ptf(3958, 1463)
 	unit.PreviousPosition = unit.WorldPosition
-	unit.Direction1 = 96
+	unit.FacingDirection = 96
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)

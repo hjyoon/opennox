@@ -45,7 +45,7 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 	obj.ObjClass = 0x01001000
 	obj.WorldPosition.X = math.Float32frombits(0x7fa54321)
 	obj.WorldPosition.Y = math.Float32frombits(0x80000000)
-	obj.Direction1 = server.Dir16(0xf123)
+	obj.FacingDirection = server.Dir16(0xf123)
 	obj.InitData = unsafe.Pointer(attrs)
 	obj.UseData.Ptr = unsafe.Pointer(useData)
 
@@ -82,8 +82,8 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 	if got := math.Float32bits(rec.Y); got != 0x80000000 {
 		t.Fatalf("y bits = %#x, want %#x", got, uint32(0x80000000))
 	}
-	if rec.Direction != uint16(obj.Direction1) {
-		t.Fatalf("direction = %#x, want %#x", rec.Direction, obj.Direction1)
+	if rec.Direction != uint16(obj.FacingDirection) {
+		t.Fatalf("direction = %#x, want %#x", rec.Direction, obj.FacingDirection)
 	}
 	if rec.Reserved18 != 0 || rec.RespawnAt != 0 || rec.Pending != 0 || rec.Reserved50 != 0 {
 		t.Fatalf("zero fields = (%#x, %#x, %#x, %#x)", rec.Reserved18, rec.RespawnAt, rec.Pending, rec.Reserved50)

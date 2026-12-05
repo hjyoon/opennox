@@ -109,10 +109,10 @@ func TestBoomCollide4E9770NativeInitializesCacheAndUsesLiveCommonState(t *testin
 func TestBoomCollide4E9770NativePlayerEnchantUsesLiveFields(t *testing.T) {
 	source := &Object{WorldPosition: types.Ptf(1, 2)}
 	target := &Object{
-		ObjClass:      object.ClassPlayer,
-		WorldPosition: types.Ptf(30, 40),
-		Direction1:    Dir16(0xff81),
-		Buffs:         uint32(1) << boomCollideInversionEnchant4E9770,
+		ObjClass:        object.ClassPlayer,
+		WorldPosition:   types.Ptf(30, 40),
+		FacingDirection: Dir16(0xff81),
+		Buffs:           uint32(1) << boomCollideInversionEnchant4E9770,
 	}
 	cache := &boomCollideBalance4E9770{Ready: 1}
 	deps := defaultBoomCollideNativeDeps4E9770(cache)
@@ -220,8 +220,8 @@ func TestBoomCollide4E9770NativeWallReflectDirectionAndMapDamage(t *testing.T) {
 	if source.HorizontalVelocity != (types.Ptf(-4, 3)) {
 		t.Fatalf("velocity = %v, want (-4,3)", source.HorizontalVelocity)
 	}
-	if want := Dir16(directionFromVector509ED0(-8, 6)); source.Direction2 != want {
-		t.Fatalf("Direction2 = %d, want %d", source.Direction2, want)
+	if want := Dir16(directionFromVector509ED0(-8, 6)); source.NextFacingDirection != want {
+		t.Fatalf("Direction2 = %d, want %d", source.NextFacingDirection, want)
 	}
 }
 

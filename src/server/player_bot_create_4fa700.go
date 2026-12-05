@@ -49,7 +49,7 @@ func (unit *Object) PlayerBotCreate4FA700(rt PlayerBotCreateRuntime4FA700) uint3
 	monster.DialogStartFunc = -1
 	monster.DialogEndFunc = -1
 	monster.CurrentPolygonID = 0xdeadface
-	monster.HomeDirection = uint32(int32(int16(unit.Direction1)))
+	monster.HomeDirection = uint32(int32(int16(unit.FacingDirection)))
 	monster.HomePosition = unit.WorldPosition
 	// Read the raw class only after initialization and lookup. The guarded
 	// PlayerClass helpers would conceal the original nil-player fault here.

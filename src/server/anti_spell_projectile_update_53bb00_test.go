@@ -13,7 +13,7 @@ import (
 func TestAntiSpellProjectileUpdate53BB00RetargetsNativePointers(t *testing.T) {
 	owner := new(Object)
 	update := &MissileUpdateData{}
-	missile := &Object{WorldPosition: types.Ptf(10, 10), SpeedCur: 6, LifetimeStartFrame: 1, UpdateData: unsafe.Pointer(update), ObjOwner: owner}
+	missile := &Object{WorldPosition: types.Ptf(10, 10), MovementSpeed: 6, LifetimeStartFrame: 1, UpdateData: unsafe.Pointer(update), ObjOwner: owner}
 	tooFar := &Object{WorldPosition: types.Ptf(100, 10), ObjClass: object.ClassMissile, ObjSubClass: 2}
 	near := &Object{WorldPosition: types.Ptf(30, 10), ObjClass: object.ClassMissile, ObjSubClass: 2}
 	ownerChild := &Object{WorldPosition: types.Ptf(15, 10), ObjOwner: owner}
@@ -62,7 +62,7 @@ func TestAntiSpellProjectileUpdate53BB00RetargetsNativePointers(t *testing.T) {
 func TestAntiSpellProjectileUpdate53BB00HitAndSparkRandomOrder(t *testing.T) {
 	target := &Object{WorldPosition: types.Ptf(3, 4)}
 	update := &MissileUpdateData{Target: target}
-	missile := &Object{SpeedCur: 10, UpdateData: unsafe.Pointer(update)}
+	missile := &Object{MovementSpeed: 10, UpdateData: unsafe.Pointer(update)}
 	var calls []string
 	randomFloats := []float32{-1.5, 0.5, 2, -3}
 	runtime := AntiSpellProjectileRuntime53BB00{
@@ -121,7 +121,7 @@ func TestAntiSpellProjectileUpdate53BB00HitAndSparkRandomOrder(t *testing.T) {
 
 func TestAntiSpellProjectileUpdate53BB00NoTargetAndExpiry(t *testing.T) {
 	update := &MissileUpdateData{Target: &Object{ObjFlags: object.FlagDestroyed}}
-	missile := &Object{HorizontalVelocity: types.Ptf(3, 4), SpeedCur: 10, LifetimeStartFrame: 1, StateFrame: 5, UpdateData: unsafe.Pointer(update)}
+	missile := &Object{HorizontalVelocity: types.Ptf(3, 4), MovementSpeed: 10, LifetimeStartFrame: 1, StateFrame: 5, UpdateData: unsafe.Pointer(update)}
 	frame, searches, deletions, sparks := uint32(10), 0, 0, 0
 	runtime := AntiSpellProjectileRuntime53BB00{
 		Frame: func() uint32 { return frame }, FPS: func() uint32 { return 30 },

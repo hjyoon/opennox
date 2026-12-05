@@ -205,7 +205,7 @@ func TestGame4WaypointFollowCFloatBoundaryAndLiveCursor(t *testing.T) {
 		o.WorldPosition = tc.pos
 		w.WorldPosition = tc.target
 		o.MovementForce = types.Pointf{X: 0.1, Y: -0.2}
-		o.SpeedCur = 1.7
+		o.MovementSpeed = 1.7
 		wantForce := [2]uint32{0x3dcccccd, 0xbe4ccccd}
 		if tc.steer {
 			wantForce = [2]uint32{0x3f219999, 0xbfbccccd}
@@ -214,8 +214,8 @@ func TestGame4WaypointFollowCFloatBoundaryAndLiveCursor(t *testing.T) {
 			t.Fatalf("steer from %+v to %+v = %d, want %t", tc.pos, tc.target, got, tc.steer)
 		}
 		gotForce := [2]uint32{math.Float32bits(o.MovementForce.X), math.Float32bits(o.MovementForce.Y)}
-		if gotForce != wantForce || tc.steer && o.Direction2 != 17 {
-			t.Fatalf("force from %+v to %+v = %08x, want %08x, direction %d", tc.pos, tc.target, gotForce, wantForce, o.Direction2)
+		if gotForce != wantForce || tc.steer && o.NextFacingDirection != 17 {
+			t.Fatalf("force from %+v to %+v = %08x, want %08x, direction %d", tc.pos, tc.target, gotForce, wantForce, o.NextFacingDirection)
 		}
 		if !tc.steer && (u.CustomWaypoints[0] != w || u.CustomWaypoints[1] != nil) {
 			t.Fatal("callback cursor/cache ordering")

@@ -109,7 +109,7 @@ func TestMonsterConfusedOriginalNative545140(t *testing.T) {
 			unit.ObjClass, unit.ObjSubClass, unit.ObjFlags = object.ClassMonster, object.SubClass(c.Subclass), 0x12000004
 			unit.WorldPosition = types.Ptf(math.Float32frombits(c.Position[0]), math.Float32frombits(c.Position[1]))
 			unit.MovementForce = types.Ptf(math.Float32frombits(0x3f400001), math.Float32frombits(0xbf000001))
-			unit.SpeedCur, unit.Direction1, unit.Direction2 = math.Float32frombits(c.Speed), Dir16(c.Direction), 0xbabe
+			unit.MovementSpeed, unit.FacingDirection, unit.NextFacingDirection = math.Float32frombits(c.Speed), Dir16(c.Direction), 0xbabe
 			unit.UpdateData = unsafe.Pointer(&p.Updates[0])
 			p.Updates[0].StatusFlags = object.MonsterStatus(c.Status)
 			p.Updates[1].StatusFlags = object.MonStatusRunning
@@ -133,7 +133,7 @@ func TestMonsterConfusedOriginalNative545140(t *testing.T) {
 			}
 			expected := *p
 			state := func() confusedOriginalState545140 {
-				v := confusedOriginalState545140{Update: -1, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Position: [2]uint32{math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y)}, Directions: [2]uint16{uint16(unit.Direction1), uint16(unit.Direction2)}, Force: [2]uint32{math.Float32bits(unit.MovementForce.X), math.Float32bits(unit.MovementForce.Y)}, Speed: math.Float32bits(unit.SpeedCur)}
+				v := confusedOriginalState545140{Update: -1, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Position: [2]uint32{math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y)}, Directions: [2]uint16{uint16(unit.FacingDirection), uint16(unit.NextFacingDirection)}, Force: [2]uint32{math.Float32bits(unit.MovementForce.X), math.Float32bits(unit.MovementForce.Y)}, Speed: math.Float32bits(unit.MovementSpeed)}
 				for i := range p.Updates {
 					if unit.UpdateData == unsafe.Pointer(&p.Updates[i]) {
 						v.Update = i
@@ -164,11 +164,11 @@ func TestMonsterConfusedOriginalNative545140(t *testing.T) {
 				}
 				a, n := m.Action, m.Value
 				if a == "direction" || a == "all" {
-					unit.Direction1 = 129
+					unit.FacingDirection = 129
 					if n != 0 {
-						unit.Direction1 = 0xffff
+						unit.FacingDirection = 0xffff
 					}
-					unit.Direction2 = 0x1234
+					unit.NextFacingDirection = 0x1234
 				}
 				if a == "subclass" || a == "all" {
 					unit.ObjSubClass = 0x80
@@ -210,9 +210,9 @@ func TestMonsterConfusedOriginalNative545140(t *testing.T) {
 					}
 				}
 				if a == "speed" || a == "all" {
-					unit.SpeedCur = math.Float32frombits(0x40499999)
+					unit.MovementSpeed = math.Float32frombits(0x40499999)
 					if n != 0 {
-						unit.SpeedCur = math.Float32frombits(0xbf900000)
+						unit.MovementSpeed = math.Float32frombits(0xbf900000)
 					}
 				}
 				if a == "position" || a == "all" {
@@ -322,8 +322,8 @@ func TestMonsterConfusedOriginalNative545140(t *testing.T) {
 			expected.Unit.ObjFlags = object.Flags(v.Flags)
 			expected.Unit.WorldPosition = types.Ptf(math.Float32frombits(v.Position[0]), math.Float32frombits(v.Position[1]))
 			expected.Unit.MovementForce = types.Ptf(math.Float32frombits(v.Force[0]), math.Float32frombits(v.Force[1]))
-			expected.Unit.SpeedCur = math.Float32frombits(v.Speed)
-			expected.Unit.Direction1, expected.Unit.Direction2 = Dir16(v.Directions[0]), Dir16(v.Directions[1])
+			expected.Unit.MovementSpeed = math.Float32frombits(v.Speed)
+			expected.Unit.FacingDirection, expected.Unit.NextFacingDirection = Dir16(v.Directions[0]), Dir16(v.Directions[1])
 			for i := range p.Updates {
 				expected.Updates[i].StatusFlags = object.MonsterStatus(v.Statuses[i])
 				expected.Updates[i].MonsterDef = &p.Definitions[v.Definitions[i]]

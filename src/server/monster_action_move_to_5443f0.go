@@ -33,7 +33,7 @@ func monsterActionMoveToForAction5443F0(unit *Object, action ai.ActionType, hook
 	if head == nil || head.Type() != action {
 		return false
 	}
-	if !(unit.SpeedBase >= 0.0099999998) {
+	if !(unit.BaseMovementSpeed >= 0.0099999998) {
 		hooks.pop()
 		return true
 	}
@@ -62,7 +62,7 @@ func monsterActionMoveToForAction5443F0(unit *Object, action ai.ActionType, hook
 			waypointSearchFailed = hooks.consumeWaypointSearchFailure()
 		}
 		if result == DetailedPathComplete && !waypointSearchFailed && head.ArgObj(2) == nil {
-			unit.Direction2 = DirFromVec(head.ArgPos(0).Sub(unit.WorldPosition))
+			unit.NextFacingDirection = DirFromVec(head.ArgPos(0).Sub(unit.WorldPosition))
 			hooks.pop()
 		}
 		if retry {

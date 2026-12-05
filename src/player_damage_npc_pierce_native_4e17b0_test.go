@@ -132,20 +132,20 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 					}
 					arrow.ObjOwner = source
 					arrow.PreviousPosition, arrow.WorldPosition = types.Ptf(-20, 0), types.Ptf(20, 0)
-					arrow.HorizontalVelocity, arrow.Direction1 = types.Ptf(4, 0), 0
+					arrow.HorizontalVelocity, arrow.FacingDirection = types.Ptf(4, 0), 0
 					item.ObjClass, item.ObjSubClass, item.ObjFlags = object.ClassArmor, 2, object.FlagEquipped
 					item.HealthData, item.UpdateData, item.InitData = itemHP, unsafe.Pointer(itemUD), unsafe.Pointer(initData)
 					target.InvFirstItem, item.InvHolder = item, target
 					ud.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 					if defense == "ordinary rear" {
 						ud.ArmorEquipFlags, ud.AIStack[0].Action = 0x1000000, uint32(ai.ACTION_BLOCK_ATTACK)
-						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), arrow.PreviousPosition)&1 != 0 {
+						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.FacingDirection), arrow.PreviousPosition)&1 != 0 {
 							t.Fatal("ordinary shield fixture is not a rear attack")
 						}
 					} else if defense == "Reflect Shield rear" {
 						target.Buffs = 1 << server.ENCHANT_REFLECTIVE_SHIELD
 						arrow.WorldPosition, arrow.PreviousPosition = types.Ptf(-20, 0), types.Ptf(20, 0)
-						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), arrow.WorldPosition)&1 != 0 {
+						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.FacingDirection), arrow.WorldPosition)&1 != 0 {
 							t.Fatal("Reflect Shield fixture is not a rear attack")
 						}
 					}

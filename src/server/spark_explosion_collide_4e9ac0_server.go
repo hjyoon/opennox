@@ -67,7 +67,7 @@ func sparkExplosionCollideNative4E9AC0(
 				return 0
 			},
 			loadDirection: func(obj *Object) int16 {
-				return int16(obj.Direction1)
+				return int16(obj.FacingDirection)
 			},
 			checkDirection: func(target *Object, direction int16, source *Object) int32 {
 				return deps.checkDirection(target.WorldPosition, direction, source.WorldPosition)

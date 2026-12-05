@@ -58,7 +58,7 @@ func init() {
 			source.Update = nil
 			source.ObjFlags |= object.FlagEnabled | object.FlagNoCollide
 			source.Shape.Kind, source.Shape.Circle.Radius = server.ShapeKindCircle, 14
-			source.Direction1, source.Direction2 = 128, 77
+			source.FacingDirection, source.NextFacingDirection = 128, 77
 			id := uint32(noxServer.Types.IndByID("MercArcherArrow"))
 			if id == 0 || noxServer.Audio.SampleReferenceCount_501940(889) <= 0 {
 				fail("original projectile numeric type and audio descriptor required")
@@ -79,7 +79,7 @@ func init() {
 				e2eLog.Printf("SKULL RAW NATIVE C ENTRY: entry=%d source=%p update=%p default-world=true prepared-stock=ArrowTrap1", entry, source, source.UpdateData)
 				return value, true
 			}
-			if !noxServer.IsEnemyTo(source, host) || !noxServer.MapTraceVision(host, source) || legacy.Nox_server_testTwoPointsAndDirection_4E6E50(source.WorldPosition, int16(source.Direction1), host.WorldPosition)&1 == 0 {
+			if !noxServer.IsEnemyTo(source, host) || !noxServer.MapTraceVision(host, source) || legacy.Nox_server_testTwoPointsAndDirection_4E6E50(source.WorldPosition, int16(source.FacingDirection), host.WorldPosition)&1 == 0 {
 				fail("independent real hostility/map/facing controls")
 				return true
 			}
@@ -91,7 +91,7 @@ func init() {
 				fail("actual raw candidate must accept real host")
 				return true
 			}
-			source.Direction1 = 0
+			source.FacingDirection = 0
 			found, ok := call(3, nil)
 			if !ok {
 				return true
@@ -133,7 +133,7 @@ func init() {
 			noxServer.Audio.EventObj(889, control, 0, 0)
 			verifyProjectile := func() bool {
 				p := noxServer.Objs.Pending
-				if p == nil || p.ObjOwner != source || uint32(p.TypeInd) != id || p.CollideData == nil || p.Direction1 != 0 || p.Direction2 != 0 || p.WorldPosition != types.Ptf(source.WorldPosition.X+18, source.WorldPosition.Y) || p.HorizontalVelocity.X != p.SpeedCur || p.HorizontalVelocity.Y != 0 {
+				if p == nil || p.ObjOwner != source || uint32(p.TypeInd) != id || p.CollideData == nil || p.FacingDirection != 0 || p.NextFacingDirection != 0 || p.WorldPosition != types.Ptf(source.WorldPosition.X+18, source.WorldPosition.Y) || p.HorizontalVelocity.X != p.MovementSpeed || p.HorizontalVelocity.Y != 0 {
 					fail("actual C-created stock projectile owner/position/direction/velocity")
 					return false
 				}

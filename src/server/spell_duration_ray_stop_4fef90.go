@@ -86,7 +86,7 @@ func durationRayStopGreaterHeal4FEF90[Record, Object comparable](
 // side-effect order. Record, entry caster, and target are rejected in that
 // order. Spell is a full dword; only IDs 7, 9, 22, 24, 35, 43, and 59 have
 // cases. Ordinary packets always encode the target unit code before a live
-// reload of the caster code. Plasma reads Direction1 from the cached entry
+// reload of the caster code. Plasma reads FacingDirection from the cached entry
 // caster, while GreaterHeal compares that cached caster with a live Target
 // and delays its Level load until after both unit-code callbacks. Send reloads
 // Caster again before the first minimap callback.

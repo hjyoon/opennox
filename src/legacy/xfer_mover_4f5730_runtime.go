@@ -89,10 +89,10 @@ func moverXferNative4F5730(
 				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&value), 4)
 			},
 			rwSpeedBase: func(object *server.Object) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&object.SpeedBase), 4)
+				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&object.BaseMovementSpeed), 4)
 			},
 			rwSpeedCur: func(object *server.Object) {
-				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&object.SpeedCur), 4)
+				moverXferReadWriteNative4F5730(cf, unsafe.Pointer(&object.MovementSpeed), 4)
 			},
 			transferInventory: deps.transferInventory,
 			storeStateFrame: func(object *server.Object, value uint32) {

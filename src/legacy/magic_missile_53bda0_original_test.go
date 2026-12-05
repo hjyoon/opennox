@@ -113,7 +113,7 @@ func TestMagicMissileOriginalNative53BDA0(t *testing.T) {
 					for n, w := range i.Objects {
 						frames[n] = radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 						objects[n] = (*server.Object)(unsafe.Pointer(&frames[n][32]))
-						*objects[n] = server.Object{WorldPosition: types.Ptf(math.Float32frombits(w[0]), math.Float32frombits(w[1])), HorizontalVelocity: types.Ptf(math.Float32frombits(w[2]), math.Float32frombits(w[3])), MovementForce: types.Ptf(math.Float32frombits(w[4]), math.Float32frombits(w[5])), LinearDrag: math.Float32frombits(w[6]), LifetimeStartFrame: w[7], SpeedCur: math.Float32frombits(w[8]), ObjFlags: object.Flags(w[9]), Direction2: server.Dir16(i.Directions[n])}
+						*objects[n] = server.Object{WorldPosition: types.Ptf(math.Float32frombits(w[0]), math.Float32frombits(w[1])), HorizontalVelocity: types.Ptf(math.Float32frombits(w[2]), math.Float32frombits(w[3])), MovementForce: types.Ptf(math.Float32frombits(w[4]), math.Float32frombits(w[5])), LinearDrag: math.Float32frombits(w[6]), LifetimeStartFrame: w[7], MovementSpeed: math.Float32frombits(w[8]), ObjFlags: object.Flags(w[9]), NextFacingDirection: server.Dir16(i.Directions[n])}
 					}
 					pointer := func(n int64) *server.Object {
 						if n < 0 {
@@ -152,8 +152,8 @@ func TestMagicMissileOriginalNative53BDA0(t *testing.T) {
 					state := func() magicMissileState53BDA0 {
 						s := magicMissileState53BDA0{Frame: frame, FPS: fps}
 						for n, o := range objects {
-							s.Objects[n] = [10]uint32{math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), math.Float32bits(o.HorizontalVelocity.X), math.Float32bits(o.HorizontalVelocity.Y), math.Float32bits(o.MovementForce.X), math.Float32bits(o.MovementForce.Y), math.Float32bits(o.LinearDrag), o.LifetimeStartFrame, math.Float32bits(o.SpeedCur), uint32(o.ObjFlags)}
-							s.Directions[n] = uint16(o.Direction2)
+							s.Objects[n] = [10]uint32{math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), math.Float32bits(o.HorizontalVelocity.X), math.Float32bits(o.HorizontalVelocity.Y), math.Float32bits(o.MovementForce.X), math.Float32bits(o.MovementForce.Y), math.Float32bits(o.LinearDrag), o.LifetimeStartFrame, math.Float32bits(o.MovementSpeed), uint32(o.ObjFlags)}
+							s.Directions[n] = uint16(o.NextFacingDirection)
 							s.Owners[n] = index(o.ObjOwner)
 						}
 						for n, u := range updates {
@@ -200,9 +200,9 @@ func TestMagicMissileOriginalNative53BDA0(t *testing.T) {
 							objects[0].ObjOwner = objects[2]
 							updates[0].Owner = objects[3]
 						case "speed":
-							objects[0].SpeedCur = -10.3
+							objects[0].MovementSpeed = -10.3
 						case "direction":
-							objects[0].Direction2 = 250
+							objects[0].NextFacingDirection = 250
 						case "frame":
 							frame, fps = math.MaxUint32, 0
 						case "target-flags":
@@ -232,7 +232,7 @@ func TestMagicMissileOriginalNative53BDA0(t *testing.T) {
 						t.Errorf("events got %+v want %+v", events, row.Events)
 					}
 					var o server.Object
-					ranges := [][2]uintptr{{unsafe.Offsetof(o.WorldPosition), 8}, {unsafe.Offsetof(o.MovementForce), 8}, {unsafe.Offsetof(o.LinearDrag), 4}, {unsafe.Offsetof(o.Direction2), 2}, {unsafe.Offsetof(o.ObjFlags), 4}, {unsafe.Offsetof(o.ObjOwner), unsafe.Sizeof(o.ObjOwner)}, {unsafe.Offsetof(o.SpeedCur), 4}, {unsafe.Offsetof(o.UpdateData), unsafe.Sizeof(o.UpdateData)}}
+					ranges := [][2]uintptr{{unsafe.Offsetof(o.WorldPosition), 8}, {unsafe.Offsetof(o.MovementForce), 8}, {unsafe.Offsetof(o.LinearDrag), 4}, {unsafe.Offsetof(o.NextFacingDirection), 2}, {unsafe.Offsetof(o.ObjFlags), 4}, {unsafe.Offsetof(o.ObjOwner), unsafe.Sizeof(o.ObjOwner)}, {unsafe.Offsetof(o.MovementSpeed), 4}, {unsafe.Offsetof(o.UpdateData), unsafe.Sizeof(o.UpdateData)}}
 					for n, b := range before {
 						for _, p := range ranges {
 							a, z := 32+int(p[0]), int(p[1])

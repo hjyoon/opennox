@@ -15,7 +15,7 @@ func monsterMainDodgeServiceFixture547C50(t *testing.T) (*Server, *Object, *Mons
 	t.Helper()
 	s, unit, update := monsterMainHealthRetreatFixture547210(t)
 	unit.WorldPosition, unit.NextPosition = types.Ptf(100, 200), types.Ptf(100, 200)
-	unit.Direction1, unit.Shape.Circle.Radius = 0, 10
+	unit.FacingDirection, unit.Shape.Circle.Radius = 0, 10
 	unit.HealthData.Cur, unit.HealthData.Max = 100, 100
 	update.RetreatLevel = 0
 	return s, unit, update, MonsterMainRuntime547210{
@@ -52,7 +52,7 @@ func TestMonsterMainDodgeService547C50CachedOriginAcrossRNG(t *testing.T) {
 		t.Run(stage, func(t *testing.T) {
 			s, unit, update, runtime := monsterMainDodgeServiceFixture547C50(t)
 			origin, destination := unit.WorldPosition, types.Ptf(300, 415)
-			move := func() { unit.WorldPosition, unit.Direction1 = types.Ptf(300, 400), 64 }
+			move := func() { unit.WorldPosition, unit.FacingDirection = types.Ptf(300, 400), 64 }
 			if stage == "float" {
 				runtime.RandomFloat = func(_, _ float32) float64 { move(); return 2 }
 			} else {
@@ -82,7 +82,7 @@ func TestMonsterMainDodgeService547C50CachedOriginAcrossFailedProbe(t *testing.T
 		t.Run(stage, func(t *testing.T) {
 			s, unit, update, runtime := monsterMainDodgeServiceFixture547C50(t)
 			origin, attempt := unit.WorldPosition, 0
-			move := func() { unit.WorldPosition, unit.Direction1 = types.Ptf(300, 400), 64 }
+			move := func() { unit.WorldPosition, unit.FacingDirection = types.Ptf(300, 400), 64 }
 			wantTo := func() types.Pointf {
 				if attempt == 1 {
 					return types.Ptf(100, 215)

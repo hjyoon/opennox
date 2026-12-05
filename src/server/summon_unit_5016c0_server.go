@@ -54,11 +54,11 @@ func summonUnitNative5016C0(
 		loadMonsterUpdate: func(obj *Object) *MonsterUpdateData {
 			return (*MonsterUpdateData)(obj.UpdateData)
 		},
-		storeDirection1: func(obj *Object, direction uint16) {
-			obj.Direction1 = Dir16(direction)
+		storeFacingDirection: func(obj *Object, direction uint16) {
+			obj.FacingDirection = Dir16(direction)
 		},
-		storeDirection2: func(obj *Object, direction uint16) {
-			obj.Direction2 = Dir16(direction)
+		storeNextFacingDirection: func(obj *Object, direction uint16) {
+			obj.NextFacingDirection = Dir16(direction)
 		},
 		loadMonsterStatus: func(update *MonsterUpdateData) uint32 {
 			return uint32(update.StatusFlags)
@@ -137,8 +137,8 @@ var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.ObjClass)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.ObjSubClass)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.NetCode)]
-	_ = [1]struct{}{}[2-unsafe.Sizeof(Object{}.Direction1)]
-	_ = [1]struct{}{}[2-unsafe.Sizeof(Object{}.Direction2)]
+	_ = [1]struct{}{}[2-unsafe.Sizeof(Object{}.FacingDirection)]
+	_ = [1]struct{}{}[2-unsafe.Sizeof(Object{}.NextFacingDirection)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.InitialAction)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.StatusFlags)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Player{}.SummonOrderAll)]

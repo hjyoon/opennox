@@ -74,7 +74,7 @@ func glyphXferNative4F5890(
 				glyphXferReadWriteNative4F5890(cf, unsafe.Pointer(&value), 4)
 			},
 			rwDirection1: func(object *server.Object) {
-				glyphXferReadWriteNative4F5890(cf, unsafe.Pointer(&object.Direction1), 1)
+				glyphXferReadWriteNative4F5890(cf, unsafe.Pointer(&object.FacingDirection), 1)
 			},
 			rwTargetX: func(data *server.GlyphInitData) {
 				glyphXferReadWriteNative4F5890(cf, unsafe.Pointer(&data.SpellArg.Pos.X), 4)
@@ -122,7 +122,7 @@ func glyphXferNative4F5890(
 				glyphXferReadWriteBytesNative4F5890(cf, []byte(name)[:int(length)])
 			},
 			copyDirection: func(object *server.Object) {
-				object.Direction2 = object.Direction1
+				object.NextFacingDirection = object.FacingDirection
 			},
 			clearSpellTargetObject: func(data *server.GlyphInitData) {
 				data.SpellArg.Obj = nil

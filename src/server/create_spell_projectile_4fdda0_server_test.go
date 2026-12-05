@@ -16,7 +16,7 @@ func TestCreateSpellProjectileNative4FDDA0PreservesPointersAndFixedWidths(t *tes
 	source := &Object{
 		WorldPosition:      types.Pointf{X: 10, Y: 20},
 		HorizontalVelocity: types.Pointf{X: 1, Y: 2},
-		Direction1:         5,
+		FacingDirection:    5,
 	}
 	source.Shape.Circle.Radius = 6
 	source.Buffs = uint32(1) << createSpellProjectileEnchant4FDDA0
@@ -25,8 +25,8 @@ func TestCreateSpellProjectileNative4FDDA0PreservesPointersAndFixedWidths(t *tes
 	target := new(Object)
 	projectileUpdate := new(SpellProjectileUpdateData)
 	projectile := &Object{
-		SpeedCur:   7,
-		UpdateData: unsafe.Pointer(projectileUpdate),
+		MovementSpeed: 7,
+		UpdateData:    unsafe.Pointer(projectileUpdate),
 	}
 
 	var (
@@ -113,7 +113,7 @@ func TestCreateSpellProjectileNative4FDDA0PreservesPointersAndFixedWidths(t *tes
 				}
 				createdAt = position
 				// Every later source direction/velocity read is live in GAME.EXE.
-				source.Direction1 = 11
+				source.FacingDirection = 11
 				source.HorizontalVelocity = types.Pointf{X: 100, Y: 200}
 			},
 			ApplyEnchant: func(object *Object, enchant EnchantID, duration int16, power uint8) {
@@ -137,8 +137,8 @@ func TestCreateSpellProjectileNative4FDDA0PreservesPointersAndFixedWidths(t *tes
 	if projectileUpdate.Owner != source || projectileUpdate.Target != target || projectileUpdate.Source != source {
 		t.Fatalf("projectile pointers = %p/%p/%p", projectileUpdate.Owner, projectileUpdate.Target, projectileUpdate.Source)
 	}
-	if projectile.Direction1 != 11 || projectile.Direction2 != 11 {
-		t.Fatalf("projectile directions = %d/%d", projectile.Direction1, projectile.Direction2)
+	if projectile.FacingDirection != 11 || projectile.NextFacingDirection != 11 {
+		t.Fatalf("projectile directions = %d/%d", projectile.FacingDirection, projectile.NextFacingDirection)
 	}
 	if projectile.HorizontalVelocity != (types.Pointf{X: 114, Y: 179}) {
 		t.Fatalf("projectile velocity = %v", projectile.HorizontalVelocity)
@@ -172,9 +172,9 @@ func TestCreateSpellProjectileNative4FDDA0LoadsPlayerCursorAsSignedDwords(t *tes
 	player.CursorVec.Y = int(wideCursorY)
 	update := &PlayerUpdateData{Player: player}
 	source := &Object{
-		ObjClass:   4,
-		Direction1: 0,
-		UpdateData: unsafe.Pointer(update),
+		ObjClass:        4,
+		FacingDirection: 0,
+		UpdateData:      unsafe.Pointer(update),
 	}
 	source.Shape.Circle.Radius = 1
 	target := new(Object)

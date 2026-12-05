@@ -62,7 +62,7 @@ func TestMonsterFacingNextPublicCEntriesNative545210(t *testing.T) {
 	t.Cleanup(s.Objs.FreeObjects)
 	unit, target := s.Objs.NewObject(&server.ObjectType{}), s.Objs.NewObject(&server.ObjectType{})
 	unit.ObjClass, unit.ObjFlags = object.ClassMonster, 0
-	unit.WorldPosition, unit.Direction1, unit.Direction2 = types.Ptf(10, 20), 0, 0
+	unit.WorldPosition, unit.FacingDirection, unit.NextFacingDirection = types.Ptf(10, 20), 0, 0
 	target.WorldPosition = types.Ptf(10, 120)
 	type guarded struct {
 		Before [32]byte
@@ -94,7 +94,7 @@ func TestMonsterFacingNextPublicCEntriesNative545210(t *testing.T) {
 	case "object":
 		f.Update.AIStack[1].SetArgs(target)
 	case "angle", "pop":
-		unit.Direction2 = 252
+		unit.NextFacingDirection = 252
 		f.Update.AIStack[1].SetArgs(uint32(64))
 	case "set-angle":
 		f.Update.AIStack[1].SetArgs(int32(-1))
@@ -123,10 +123,10 @@ func TestMonsterFacingNextPublicCEntriesNative545210(t *testing.T) {
 	if mode == "pop" {
 		wantDirection, wantStack = 252, 0
 	}
-	if unit.Direction2 != wantDirection || f.Update.AIStackIndex != wantStack {
-		t.Fatalf("ordinary control direction=%d stack=%d", unit.Direction2, f.Update.AIStackIndex)
+	if unit.NextFacingDirection != wantDirection || f.Update.AIStackIndex != wantStack {
+		t.Fatalf("ordinary control direction=%d stack=%d", unit.NextFacingDirection, f.Update.AIStackIndex)
 	}
-	t.Logf("ordinary native facing mode=%s unit=%p target=%p update=%p direction=%d stack=%d completed", mode, unit, target, unit.UpdateData, unit.Direction2, f.Update.AIStackIndex)
+	t.Logf("ordinary native facing mode=%s unit=%p target=%p update=%p direction=%d stack=%d completed", mode, unit, target, unit.UpdateData, unit.NextFacingDirection, f.Update.AIStackIndex)
 	*unit, *f = beforeUnit, beforeFrame
 	if mode == "pop" {
 		ccall.CallVoidPtr(a.cancel, unit.CObj())

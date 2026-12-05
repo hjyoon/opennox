@@ -149,7 +149,7 @@ func TestMonsterActionDead544D80CreatesReleasedSoulBeforeDeadCallback(t *testing
 	unit.DamageType = 14
 	unit.ObjSubClass |= object.SubClass(object.MonsterHasSoul)
 	unit.WorldPosition = types.Ptf(123, 456)
-	unit.Direction1 = 37
+	unit.FacingDirection = 37
 	soul := new(Object)
 	var events []string
 	runtime := MonsterActionDeadRuntime544D80{
@@ -186,8 +186,8 @@ func TestMonsterActionDead544D80CreatesReleasedSoulBeforeDeadCallback(t *testing
 	if len(events) != 2 || events[0] != "soul" || events[1] != "dead" {
 		t.Fatalf("events = %v, want [soul dead]", events)
 	}
-	if soul.Direction1 != unit.Direction1 || soul.Direction2 != unit.Direction1 {
-		t.Fatalf("soul directions = %d/%d, want %d", soul.Direction1, soul.Direction2, unit.Direction1)
+	if soul.FacingDirection != unit.FacingDirection || soul.NextFacingDirection != unit.FacingDirection {
+		t.Fatalf("soul directions = %d/%d, want %d", soul.FacingDirection, soul.NextFacingDirection, unit.FacingDirection)
 	}
 }
 

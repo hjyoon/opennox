@@ -32,7 +32,7 @@ func TestMonsterMainProgress547210QuestGolemCapturedLogicRNG(t *testing.T) {
 			srv.Rand.Other = prand.New(3905)
 			unit.ObjFlags, unit.NetCode, unit.Buffs = object.Flags(0x1180204), 4765, 0
 			unit.WorldPosition = types.Ptf(5075.333, 4837.6665)
-			unit.NextPosition, unit.PreviousPosition, unit.SpeedCur = unit.WorldPosition, unit.WorldPosition, 10
+			unit.NextPosition, unit.PreviousPosition, unit.MovementSpeed = unit.WorldPosition, unit.WorldPosition, 10
 			*update = server.MonsterUpdateData{
 				Aggression: 0.5, StatusFlags: object.MonsterStatus(0x1), AIStackIndex: 2,
 				MoveProgressFrame: 980, MoveProgressXBits: math.Float32bits(unit.WorldPosition.X), MoveProgressYBits: math.Float32bits(unit.WorldPosition.Y),

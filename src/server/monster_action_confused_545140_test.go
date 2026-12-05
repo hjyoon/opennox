@@ -20,7 +20,7 @@ func confusedTestObject545140(t *testing.T) *Object {
 	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_CONFUSED)
 	update.MonsterDef = &MonsterDef{}
-	unit.Direction1 = 37
+	unit.FacingDirection = 37
 	unit.WorldPosition = types.Ptf(123.456, -78.25)
 	return unit
 }
@@ -144,8 +144,8 @@ func TestMonsterActionConfused545140AttackSelectionOrder(t *testing.T) {
 			}
 
 			if tc.wantAction == ai.ACTION_MISSILE_ATTACK {
-				cosine, _ := SinCosDir(byte(unit.Direction1))
-				_, sine := SinCosDir(byte(unit.Direction1))
+				cosine, _ := SinCosDir(byte(unit.FacingDirection))
+				_, sine := SinCosDir(byte(unit.FacingDirection))
 				wantX := float32(float64(cosine)*10 + float64(unit.WorldPosition.X))
 				wantY := float32(float64(sine)*10 + float64(unit.WorldPosition.Y))
 				want := [4]uintptr{
@@ -187,9 +187,9 @@ func TestMonsterActionConfused545140MissilePushFailure(t *testing.T) {
 
 func TestMonsterActionConfused545140UsesRandomWalkBody(t *testing.T) {
 	unit := confusedTestObject545140(t)
-	unit.SpeedCur = 2.5
-	unit.Direction1 = 250
-	unit.Direction2 = 1
+	unit.MovementSpeed = 2.5
+	unit.FacingDirection = 250
+	unit.NextFacingDirection = 1
 	hooks := confusedHooks545140(t)
 	hooks.random = func(int, int) int { return 15 }
 	hooks.randomWalk = func(got *Object) bool {
@@ -206,8 +206,8 @@ func TestMonsterActionConfused545140UsesRandomWalkBody(t *testing.T) {
 	if !monsterActionConfused545140(unit, hooks) {
 		t.Fatal("confused random walk was not handled")
 	}
-	if unit.Direction1 != 14 || unit.Direction2 != 14 {
-		t.Fatalf("directions = %d/%d, want 14", unit.Direction1, unit.Direction2)
+	if unit.FacingDirection != 14 || unit.NextFacingDirection != 14 {
+		t.Fatalf("directions = %d/%d, want 14", unit.FacingDirection, unit.NextFacingDirection)
 	}
 	cosine, sine := SinCosDir(14)
 	if math.Float32bits(unit.MovementForce.X) != math.Float32bits(float32(2.5*float64(cosine))) ||

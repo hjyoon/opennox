@@ -351,7 +351,7 @@ func (f *e2eWarriorAbilityFixture) effectReady() bool {
 			}
 		}
 		e2eLog.Printf("WARRIOR EFFECT WAIT: ability=%s frame=%d state=%d direction=%d cursor=%v health=%d/%d flags=%#x pos=%v velocity=%v record=%p HUD=%+v targets=%v", f.ability, now,
-			f.unit.UpdateDataPlayer().State, f.unit.Direction1, f.unit.ControllingPlayer().CursorVec, f.unit.HealthData.Cur, f.unit.HealthData.Max, uint32(f.unit.ObjFlags), f.unit.WorldPosition, f.unit.HorizontalVelocity, f.record(), hud, targets)
+			f.unit.UpdateDataPlayer().State, f.unit.FacingDirection, f.unit.ControllingPlayer().CursorVec, f.unit.HealthData.Cur, f.unit.HealthData.Max, uint32(f.unit.ObjFlags), f.unit.WorldPosition, f.unit.HorizontalVelocity, f.record(), hud, targets)
 	}
 	// Stock HarpoonDuration is zero: 004FBB70 allocates no timed record and
 	// the HUD reports cooldown, not an active enchant. Observe its live bolt.

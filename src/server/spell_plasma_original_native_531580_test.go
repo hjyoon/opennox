@@ -163,7 +163,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 				panic("foreign player")
 			}
 			for i := range objs {
-				objs[i] = Object{TypeInd: in.Types[i], ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.ObjectFlags[i]), WorldPosition: plasmaOriginalPoint531580(in.Positions[i]), Direction1: Dir16(in.Directions[i]), UpdateData: unsafe.Pointer(&updates[in.Updates[i]])}
+				objs[i] = Object{TypeInd: in.Types[i], ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.ObjectFlags[i]), WorldPosition: plasmaOriginalPoint531580(in.Positions[i]), FacingDirection: Dir16(in.Directions[i]), UpdateData: unsafe.Pointer(&updates[in.Updates[i]])}
 				objs[i].UseData.Ptr = unsafe.Pointer(&wands[in.UseData[i]])
 				updates[i].EquippedWeapon = obj(in.Equipped[i])
 				updates[i].CursorTarget = obj(in.Cursors[i])
@@ -208,7 +208,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 					s.Subclasses[i] = uint32(o.ObjSubClass)
 					s.ObjectFlags[i] = uint32(o.ObjFlags)
 					s.Positions[i] = plasmaOriginalBits531580(o.WorldPosition)
-					s.Directions[i] = uint16(o.Direction1)
+					s.Directions[i] = uint16(o.FacingDirection)
 					s.Updates[i] = ui(o.UpdateData)
 					s.UseData[i] = wi(o.UseData.Ptr)
 					s.Equipped[i] = idx(d.EquippedWeapon)
@@ -326,7 +326,7 @@ func TestSpellPlasmaOriginalNative531580(t *testing.T) {
 			rt.Facing = func(a, b *Object) int {
 				i, j := idx(a), idx(b)
 				pa, pb := plasmaOriginalBits531580(a.WorldPosition), plasmaOriginalBits531580(b.WorldPosition)
-				direction := int16(a.Direction1)
+				direction := int16(a.FacingDirection)
 				event("facing", i, int32(direction), j, pa[0], pa[1], pb[0], pb[1])
 				return int(in.Facing[i][j])
 			}

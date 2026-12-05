@@ -122,8 +122,8 @@ func creatureSpeedPacket4D9360(unit *server.Object, status byte, speedBits uint3
 }
 
 func applyModifierSpeed(owner *server.Object, player *server.Player, delta float32, audio sound.ID) {
-	owner.SpeedBonus = modifierSpeedAddChop32(owner.SpeedBonus, delta)
-	packet := creatureSpeedPacket4D9360(owner, 0, math.Float32bits(owner.SpeedBonus))
+	owner.MovementSpeedBonus = modifierSpeedAddChop32(owner.MovementSpeedBonus, delta)
+	packet := creatureSpeedPacket4D9360(owner, 0, math.Float32bits(owner.MovementSpeedBonus))
 	Nox_xxx_netSendPacket_4E5030(int(player.PlayerInd), packet[:], nil, 1, 0)
 	GetServer().S().Audio.EventObj(audio, owner, 0, 0)
 }

@@ -194,7 +194,7 @@ func (f *basicSenderFixture5187E0) change(name string, value any) {
 	case "position_y":
 		f.unit.WorldPosition.Y = math.Float32frombits(basicSenderNumber5187E0(value))
 	case "direction":
-		f.unit.Direction1 = server.Dir16(basicSenderNumber5187E0(value))
+		f.unit.FacingDirection = server.Dir16(basicSenderNumber5187E0(value))
 	case "damage_frame":
 		f.unit.DamageFrame = basicSenderNumber5187E0(value)
 	default:
@@ -242,7 +242,7 @@ func (f *basicSenderFixture5187E0) checkState() {
 	pos := unit["position_bits"].([]any)
 	basicSenderExpected5187E0(f, &f.unit.WorldPosition.X, math.Float32frombits(basicSenderNumber5187E0(pos[0])))
 	basicSenderExpected5187E0(f, &f.unit.WorldPosition.Y, math.Float32frombits(basicSenderNumber5187E0(pos[1])))
-	basicSenderExpected5187E0(f, &f.unit.Direction1, server.Dir16(n("direction")))
+	basicSenderExpected5187E0(f, &f.unit.FacingDirection, server.Dir16(n("direction")))
 	basicSenderExpected5187E0(f, &f.unit.DamageFrame, n("damage_frame"))
 	basicSenderExpected5187E0(f, &f.unit.HealthData, (*server.HealthData)(f.pointer(unit["health_link"])))
 	basicSenderExpected5187E0(f, &f.unit.UpdateData, f.pointer(unit["update_link"]))

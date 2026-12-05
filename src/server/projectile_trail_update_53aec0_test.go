@@ -11,8 +11,8 @@ func TestProjectileTrailUpdate53AEC0CreatesEightNativeOwnedSparks(t *testing.T) 
 		WorldPosition:    types.Ptf(18, 22),
 		PreviousPosition: types.Ptf(10.5, 10.5),
 		MovementForce:    types.Ptf(1, -2),
-		Direction1:       0,
-		SpeedCur:         8,
+		FacingDirection:  0,
+		MovementSpeed:    8,
 	}
 	var sparks []types.Pointf
 	var randomRanges []types.Pointf

@@ -18,7 +18,7 @@ func TestPlayerConfusedDirectionNativeLayout4F7A40(t *testing.T) {
 		want uintptr
 	}{
 		{"Object.NetCode", unsafe.Offsetof(Object{}.NetCode), wantNetCode},
-		{"Object.Direction2", unsafe.Offsetof(Object{}.Direction2), wantDirection2},
+		{"Object.Direction2", unsafe.Offsetof(Object{}.NextFacingDirection), wantDirection2},
 		{"Object.BuffsPower element", unsafe.Sizeof(Object{}.BuffsPower[0]), 1},
 	} {
 		if tc.got != tc.want {
@@ -30,7 +30,7 @@ func TestPlayerConfusedDirectionNativeLayout4F7A40(t *testing.T) {
 func TestPlayerConfusedDirectionNative4F7A40(t *testing.T) {
 	s := new(Server)
 	s.SetFrame(^uint32(0))
-	unit := &Object{Direction2: Dir16(0xffff), NetCode: 1}
+	unit := &Object{NextFacingDirection: Dir16(0xffff), NetCode: 1}
 	unit.BuffsPower[ENCHANT_CONFUSED] = 2
 
 	got := s.PlayerConfusedDirection4F7A40(unit)

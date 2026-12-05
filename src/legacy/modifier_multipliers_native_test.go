@@ -95,12 +95,12 @@ func replayModifierMultipliers(
 					Attack: server.ModifierEffFnc{FloatArg: coefficient},
 					Defend: server.ModifierEffFnc{FloatArg: -6},
 				}
-				*projectile = server.Object{SpeedCur: value, SpeedBase: 27.5, NetCode: 0x3011}
+				*projectile = server.Object{MovementSpeed: value, BaseMovementSpeed: 27.5, NetCode: 0x3011}
 				if got := modifierProjectileSpeedCallNative4E09B0(effect, projectile); got != projectile ||
-					row.ReturnPointer != "projectile" || projectile.SpeedBase != 27.5 || projectile.NetCode != 0x3011 {
+					row.ReturnPointer != "projectile" || projectile.BaseMovementSpeed != 27.5 || projectile.NetCode != 0x3011 {
 					t.Fatal("native projectile callback changed identity or unrelated fields")
 				}
-				value = projectile.SpeedCur
+				value = projectile.MovementSpeed
 			} else {
 				call := scalars[row.Function]
 				if call == nil {
@@ -139,10 +139,10 @@ func TestModifierNativeMultipliersKeepUnpinnedStorage(t *testing.T) {
 		Attack: server.ModifierEffFnc{FloatArg: 2},
 		Defend: server.ModifierEffFnc{FloatArg: 0.25},
 	}
-	projectile := server.Object{SpeedCur: 4}
+	projectile := server.Object{MovementSpeed: 4}
 	server.CallModifierAttackEffect(ProjectileSpeedEffectPointer4E09B0(), &effect, nil, nil, nil, unsafe.Pointer(&projectile))
-	if projectile.SpeedCur != 8 {
-		t.Fatalf("projectile speed = %g, want 8", projectile.SpeedCur)
+	if projectile.MovementSpeed != 8 {
+		t.Fatalf("projectile speed = %g, want 8", projectile.MovementSpeed)
 	}
 	damage := float32(7)
 	attack := modifierDamageMultiplierPointer4E04C0()

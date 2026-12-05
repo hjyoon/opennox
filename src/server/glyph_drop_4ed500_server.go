@@ -53,11 +53,11 @@ func glyphDropNative4ED500(
 			return owner.WorldPosition.Y
 		},
 		vectorDirection: directionFromVector509ED0,
-		storeDirection2: func(glyph *Object, direction uint16) {
-			glyph.Direction2 = Dir16(direction)
+		storeNextFacingDirection: func(glyph *Object, direction uint16) {
+			glyph.NextFacingDirection = Dir16(direction)
 		},
-		storeDirection1: func(glyph *Object, direction uint16) {
-			glyph.Direction1 = Dir16(direction)
+		storeFacingDirection: func(glyph *Object, direction uint16) {
+			glyph.FacingDirection = Dir16(direction)
 		},
 		audio: deps.audio,
 	})

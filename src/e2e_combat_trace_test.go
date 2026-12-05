@@ -54,7 +54,7 @@ func TestE2ECombatTraceSnapshotPlayerNativeGraph(t *testing.T) {
 	unit := &server.Object{ObjClass: object.ClassPlayer, TypeInd: 713, UpdateData: unsafe.Pointer(update),
 		HealthData: &server.HealthData{Cur: 14, Max: 20, Baseline: 20}, DamageSource: source, StateFrame: 687, DamageFrame: 700}
 	unit.WorldPosition.X, unit.WorldPosition.Y = math.Float32frombits(0x4589a400), math.Float32frombits(0x45038800)
-	unit.PreviousPosition, unit.HorizontalVelocity, unit.Direction1, unit.Direction2 = unit.WorldPosition, unit.WorldPosition, 7, 8
+	unit.PreviousPosition, unit.HorizontalVelocity, unit.FacingDirection, unit.NextFacingDirection = unit.WorldPosition, unit.WorldPosition, 7, 8
 	beforeUnit, beforeUpdate, beforePlayer, beforeHealth := *unit, *update, *player, *unit.HealthData
 	state, ok := e2eCombatTraceSnapshot(unit)
 	if !ok || state.Player != uintptr(unsafe.Pointer(player)) || state.Weapon != uintptr(unsafe.Pointer(weapon)) ||

@@ -58,7 +58,7 @@ func skullUpdateTargetReachable54FC50(source *Object, deps skullUpdateNativeDeps
 }
 
 func skullCreateArrowTrapProjectile54FA80(source *Object, projectileType uint32, deps skullUpdateNativeDeps54F9A0) {
-	direction := byte(source.Direction1)
+	direction := byte(source.FacingDirection)
 	cosine, sine := SinCosDir(direction)
 	distance := float64(source.Shape.Circle.Radius) + 4.0
 	position := types.Ptf(
@@ -71,10 +71,10 @@ func skullCreateArrowTrapProjectile54FA80(source *Object, projectileType uint32,
 		return
 	}
 	deps.createAt(projectile, source, position)
-	projectile.Direction1 = source.Direction1
-	projectile.Direction2 = source.Direction1
-	projectile.HorizontalVelocity.X = float32(float64(cosine) * float64(projectile.SpeedCur))
-	projectile.HorizontalVelocity.Y = float32(float64(sine) * float64(projectile.SpeedCur))
+	projectile.FacingDirection = source.FacingDirection
+	projectile.NextFacingDirection = source.FacingDirection
+	projectile.HorizontalVelocity.X = float32(float64(cosine) * float64(projectile.MovementSpeed))
+	projectile.HorizontalVelocity.Y = float32(float64(sine) * float64(projectile.MovementSpeed))
 
 	mercArcherArrow := uint32(int32(deps.typeByName("MercArcherArrow")))
 	arrowTrap1 := uint32(int32(deps.typeByName("ArrowTrap1")))

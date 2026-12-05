@@ -51,7 +51,7 @@ func (state *PlayerAttackTraceState538330) Hit(candidate *Object, attack *Player
 		return
 	}
 	owner := attack.Owner
-	if r.Direction(owner.WorldPosition, int32(int16(owner.Direction1)), candidate.WorldPosition)&attack.DirectionMask == 0 {
+	if r.Direction(owner.WorldPosition, int32(int16(owner.FacingDirection)), candidate.WorldPosition)&attack.DirectionMask == 0 {
 		return
 	}
 	flags := candidate.ObjFlags

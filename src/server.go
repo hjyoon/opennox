@@ -158,7 +158,7 @@ func (s *Server) updateUnits() { // nox_xxx_updateUnits_51B100
 	s.updateUnitsBBB()
 	s.updateUnitsCallUpdate()
 	s.updateCollide()
-	s.updateUnitsCCC()
+	s.commitUnitMovementAndTickStatuses_51B43F()
 	legacy.Nox_xxx_updateUnits_51B100_D()
 	legacy.ProcessObjectDecay_511750()
 	legacy.Nox_server_checkVictory_509A60()
@@ -179,32 +179,21 @@ func (s *Server) updateCollide() {
 	legacy.Nox_xxx_collide_548740()
 }
 
-func (s *Server) updateUnitsCCC() {
+// commitUnitMovementAndTickStatuses_51B43F walks the updatable list after
+// collisions. GAME.EXE PE32 file offset 0x11B43F starts this pass.
+func (s *Server) commitUnitMovementAndTickStatuses_51B43F() {
 	for obj := s.Objs.UpdatableList; obj != nil; obj = obj.UpdatableNext {
-		obj.PreviousPosition = obj.WorldPosition
-		obj.WorldPosition = obj.NextPosition
-		obj.MovementForce = types.Pointf{}
-
-		obj.Direction1 = obj.Direction2
-		if obj.SlowStacks > 4 {
-			obj.SlowStacks = 4
-		}
-		obj.SpeedCur = (obj.SpeedBonus + obj.SpeedBase) * (1 - 0.2*float32(obj.SlowStacks))
-		if obj.HasEnchant(server.ENCHANT_SLOWED) {
-			obj.SpeedCur *= 0.5
-		}
-		if obj.SlowStacks != 0 || obj.PoisonLevel != 0 {
-			if obj.StatusTimer > 0 {
-				obj.StatusTimer--
-				if obj.StatusTimer == 0 {
-					if obj.SlowStacks != 0 {
-						obj.SlowStacks--
-					}
-					if obj.PoisonLevel != 0 && !obj.Flags().Has(object.FlagDead) {
-						legacy.UpdatePoison_4EE8F0(obj, 1)
-					}
-					obj.StatusTimer = 1000
+		obj.CommitMovementAndRefreshSpeed_51B453()
+		if (obj.SlowStacks != 0 || obj.PoisonLevel != 0) && int16(obj.StatusTimer) > 0 {
+			obj.StatusTimer--
+			if obj.StatusTimer == 0 {
+				if obj.SlowStacks != 0 {
+					obj.SlowStacks--
 				}
+				if obj.PoisonLevel != 0 && !obj.Flags().Has(object.FlagDead) {
+					legacy.UpdatePoison_4EE8F0(obj, 1)
+				}
+				obj.StatusTimer = 1000
 			}
 		}
 		legacy.UpdateUnitBuffs_4FF620(obj)

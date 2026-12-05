@@ -21,7 +21,7 @@ type monsterActionDodgeHooks544640 struct {
 // monsterActionDodge544640 restores GAME.EXE 00544640 without interpreting
 // native-width Object, MonsterUpdateData, MonsterDef, or AI-stack pointers
 // through their PE32 offsets. The original first gates movement with
-// SpeedBase, but scales and overwrites SpeedCur before writing HorizontalVelocity.
+// BaseMovementSpeed, but scales and overwrites MovementSpeed before writing HorizontalVelocity.
 func monsterActionDodge544640(unit *Object, hooks monsterActionDodgeHooks544640) bool {
 	if unit == nil || unit.UpdateData == nil || !unit.ObjClass.Has(object.ClassMonster) || hooks.pop == nil {
 		return false
@@ -35,10 +35,10 @@ func monsterActionDodge544640(unit *Object, hooks monsterActionDodgeHooks544640)
 		return false
 	}
 
-	// nox_xxx_monsterIsMoveing_534320 compares SpeedBase against the
+	// nox_xxx_monsterIsMoveing_534320 compares BaseMovementSpeed against the
 	// binary32 representation of 0.01. The inverted ordered comparison also
 	// makes NaN take the original pop path.
-	if !(unit.SpeedBase >= float32(0.0099999998)) {
+	if !(unit.BaseMovementSpeed >= float32(0.0099999998)) {
 		hooks.pop()
 		return true
 	}
@@ -65,13 +65,13 @@ func monsterActionDodge544640(unit *Object, hooks monsterActionDodgeHooks544640)
 		return true
 	}
 
-	// The x87 routine stores the product to SpeedCur without popping it.
+	// The x87 routine stores the product to MovementSpeed without popping it.
 	// HorizontalVelocity.X therefore consumes the unrounded product, whereas HorizontalVelocity.Y
-	// reloads the rounded binary32 SpeedCur value.
-	speed := float64(update.MonsterDef.RunSpeedMultiplier) * float64(unit.SpeedCur)
-	unit.SpeedCur = float32(speed)
+	// reloads the rounded binary32 MovementSpeed value.
+	speed := float64(update.MonsterDef.RunSpeedMultiplier) * float64(unit.MovementSpeed)
+	unit.MovementSpeed = float32(speed)
 	unit.HorizontalVelocity.X = float32(speed * dx / float64(denominator))
-	unit.HorizontalVelocity.Y = float32(dy * float64(unit.SpeedCur) / float64(denominator))
+	unit.HorizontalVelocity.Y = float32(dy * float64(unit.MovementSpeed) / float64(denominator))
 	return true
 }
 

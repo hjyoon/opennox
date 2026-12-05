@@ -74,9 +74,9 @@ func TestMoverUpdateNativeState0KeepsTransientPointersOutOfPE32Record54F740(t *t
 		t.Fatalf("remove/move = %v/%d/%p/%+v, want false/1/%p/%+v",
 			removed, moves, movedObject, movedPosition, source, target.WorldPosition)
 	}
-	if data.MovementState != 1 || source.SpeedBase != -1.75 || source.SpeedCur != -1.75 {
+	if data.MovementState != 1 || source.BaseMovementSpeed != -1.75 || source.MovementSpeed != -1.75 {
 		t.Fatalf("state/speed = %d/%g/%g, want 1/-1.75/-1.75",
-			data.MovementState, source.SpeedBase, source.SpeedCur)
+			data.MovementState, source.BaseMovementSpeed, source.MovementSpeed)
 	}
 	if got := source.MoverTargetFor(data); got != target {
 		t.Fatalf("native target = %p, want %p", got, target)
@@ -103,7 +103,7 @@ func TestMoverUpdateNativeState1UsesNativeWaypointGraph54F740(t *testing.T) {
 		ObjFlags:           object.Flags(moverUpdateActiveFlag54F740),
 		WorldPosition:      types.Pointf{X: 10, Y: 20},
 		HorizontalVelocity: types.Pointf{X: 1, Y: 1},
-		SpeedCur:           5,
+		MovementSpeed:      5,
 		UpdateData:         unsafe.Pointer(data),
 		serverHandle:       s.handle,
 	}

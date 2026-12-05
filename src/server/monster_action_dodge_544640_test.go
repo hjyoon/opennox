@@ -14,8 +14,8 @@ import (
 func monsterActionDodgeTestUnit544640(t *testing.T) *Object {
 	t.Helper()
 	unit := monsterActionTestObject50A910(t)
-	unit.SpeedBase = 1
-	unit.SpeedCur = 3
+	unit.BaseMovementSpeed = 1
+	unit.MovementSpeed = 3
 	unit.WorldPosition = types.Ptf(100, 200)
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0
@@ -27,7 +27,7 @@ func monsterActionDodgeTestUnit544640(t *testing.T) *Object {
 
 func TestMonsterActionDodge544640StationaryPopsBeforeEnchant(t *testing.T) {
 	unit := monsterActionDodgeTestUnit544640(t)
-	unit.SpeedBase = math.Float32frombits(0x3c23d709) // immediately below 0.01f
+	unit.BaseMovementSpeed = math.Float32frombits(0x3c23d709) // immediately below 0.01f
 	var events []string
 	if !monsterActionDodge544640(unit, monsterActionDodgeHooks544640{
 		hasEnchant: func(EnchantID) bool {
@@ -104,7 +104,7 @@ func TestMonsterActionDodge544640UpdatesNativeVelocity(t *testing.T) {
 	if pops != 0 {
 		t.Fatalf("pop calls = %d, want 0", pops)
 	}
-	if got := math.Float32bits(unit.SpeedCur); got != 0x40a80000 {
+	if got := math.Float32bits(unit.MovementSpeed); got != 0x40a80000 {
 		t.Fatalf("SpeedCur bits = %#08x, want 0x40a80000", got)
 	}
 	if got := math.Float32bits(unit.HorizontalVelocity.X); got != 0x40499958 {

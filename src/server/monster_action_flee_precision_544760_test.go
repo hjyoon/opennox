@@ -9,7 +9,7 @@ import (
 
 func TestMonsterActionFlee544760RejectsNaNSpeed(t *testing.T) {
 	unit := fleeMonsterTestObject544760(t)
-	unit.SpeedBase = float32(math.NaN())
+	unit.BaseMovementSpeed = float32(math.NaN())
 	pops, moves := 0, 0
 	monsterActionFlee544760(unit, monsterActionFleeHooks544760{
 		frame: func() uint32 { return 1 }, tickRate: func() uint32 { return 30 },

@@ -35,7 +35,7 @@ func (s *fireballCompositionServer) S() *server.Server { return s.native }
 func (s *fireballCompositionServer) CreateObjectAt(obj, owner server.Obj, pos types.Pointf) {
 	s.projectile, s.owner, s.position = server.ToObject(obj), server.ToObject(owner), pos
 	s.placements++
-	if s.projectile == nil || math.Float32bits(s.projectile.SpeedCur) != math.Float32bits(2.25) {
+	if s.projectile == nil || math.Float32bits(s.projectile.MovementSpeed) != math.Float32bits(2.25) {
 		panic("real type constructor did not supply definition speed72/32")
 	}
 }
@@ -156,9 +156,9 @@ func TestFireballNativeDefaultComposition(t *testing.T) {
 				firing.WorldPosition = types.Pointf{X: math.Float32frombits(input.Position[0]), Y: math.Float32frombits(input.Position[1])}
 				firing.HorizontalVelocity = types.Pointf{X: math.Float32frombits(input.Velocity[0]), Y: math.Float32frombits(input.Velocity[1])}
 				firing.Shape.Circle.Radius = math.Float32frombits(input.Radius)
-				firing.SpeedCur = math.Float32frombits(input.Speed)
-				firing.Direction1 = server.Dir16(input.Directions[0])
-				firing.Direction2 = server.Dir16(input.Directions[1])
+				firing.MovementSpeed = math.Float32frombits(input.Speed)
+				firing.FacingDirection = server.Dir16(input.Directions[0])
+				firing.NextFacingDirection = server.Dir16(input.Directions[1])
 				heard = nil
 				s.Audio.Reset()
 				outer.placements = 0

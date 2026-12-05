@@ -46,8 +46,8 @@ func SpellTurnUndeadCreate531310(record *DurSpell, runtime SpellTurnUndeadRuntim
 		}
 		(*UndeadKillerCollideData)(killer.CollideData).Spell = record
 		runtime.CreateAt(killer, record.Caster, position)
-		killer.Direction2 = Dir16(direction)
-		killer.Direction1 = Dir16(direction)
+		killer.NextFacingDirection = Dir16(direction)
+		killer.FacingDirection = Dir16(direction)
 		cos, sin := SinCosDir(byte(direction))
 		killer.HorizontalVelocity.X = cos * 4
 		killer.LinearDrag = 0

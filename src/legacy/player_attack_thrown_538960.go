@@ -95,7 +95,7 @@ func playerAttackThrownNative538960(
 	// coordinate stores. Do not add the earlier float32 spills of the NPC
 	// helper, or recompute this position after creation/inventory callbacks.
 	distance := float64(float64(owner.Shape.Circle.Radius) + 4)
-	direction := deps.Direction(owner.Direction1)
+	direction := deps.Direction(owner.FacingDirection)
 	from := owner.WorldPosition
 	dx := float64(distance * float64(direction.X))
 	dy := float64(distance * float64(direction.Y))
@@ -129,11 +129,11 @@ func playerAttackThrownNative538960(
 		deps.InventoryPut(projectile, weapon, true)
 	}
 	deps.ApplyModifierAttrs(projectile, (*server.ModifierInitData)(weapon.InitData))
-	direction = deps.Direction(owner.Direction1)
-	projectile.HorizontalVelocity.X = direction.X * projectile.SpeedCur
-	projectile.HorizontalVelocity.Y = direction.Y * projectile.SpeedCur
-	projectile.Direction1 = owner.Direction1
-	projectile.Direction2 = owner.Direction1
+	direction = deps.Direction(owner.FacingDirection)
+	projectile.HorizontalVelocity.X = direction.X * projectile.MovementSpeed
+	projectile.HorizontalVelocity.Y = direction.Y * projectile.MovementSpeed
+	projectile.FacingDirection = owner.FacingDirection
+	projectile.NextFacingDirection = owner.FacingDirection
 	if equipment&uint32(object.WeaponChakram) != 0 {
 		chakram.Reflections = 4
 		chakram.OwnerPos = owner.WorldPosition

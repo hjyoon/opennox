@@ -22,7 +22,7 @@ func (s *Server) wandShot53F480(
 	}
 	s.CreateObjectAt(projectile, owner, position)
 	projectile.SetDir(direction)
-	projectile.HorizontalVelocity = owner.HorizontalVelocity.Add(direction.Vec().Mul(projectile.SpeedCur))
+	projectile.HorizontalVelocity = owner.HorizontalVelocity.Add(direction.Vec().Mul(projectile.MovementSpeed))
 	return projectile
 }
 
@@ -58,7 +58,7 @@ func nox_xxx_useLesserFireballStaff_53F290(owner, wand *server.Object) bool {
 		return false
 	}
 
-	direction := owner.Direction1
+	direction := owner.FacingDirection
 	position := owner.WorldPosition.Add(direction.Vec().Mul(owner.Shape.Circle.Radius + 4)).Add(owner.HorizontalVelocity)
 	if !s.MapTraceRayAt(owner.WorldPosition, position, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 		position = owner.WorldPosition
@@ -110,7 +110,7 @@ func nox_xxx_useWandCastSpell_53F4F0(owner, wand *server.Object) bool {
 // carries primitive values; neither object pointer enters the legacy body.
 func nox_xxx_useFireWand_53F670(owner, wand *server.Object) bool {
 	s := noxServer
-	direction := owner.Direction1.Vec()
+	direction := owner.FacingDirection.Vec()
 	position := owner.WorldPosition.Add(direction.Mul(owner.Shape.Circle.Radius * 1.5))
 	speed := float32(s.Rand.Logic.FloatClamp(12, 25))
 	velocity := direction.Mul(speed)

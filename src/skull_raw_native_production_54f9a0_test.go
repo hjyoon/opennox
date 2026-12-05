@@ -116,7 +116,7 @@ func TestSkullRawActualCProduction54F9A0(t *testing.T) {
 	}
 	source.ObjFlags = object.FlagActive | object.FlagEnabled
 	source.WorldPosition = types.Ptf(300, 300)
-	source.Direction1, source.Direction2 = 0, 77
+	source.FacingDirection, source.NextFacingDirection = 0, 77
 	source.Shape.Kind, source.Shape.Circle.Radius = server.ShapeKindCircle, 14
 	target.WorldPosition = types.Ptf(320, 300)
 	id := uint32(s.Types.IndByID("MercArcherArrow"))
@@ -189,7 +189,7 @@ func TestSkullRawActualCProduction54F9A0(t *testing.T) {
 	created := mode == "projectile-cold" || mode == "projectile-warm" || mode == "update-fire"
 	if created {
 		p := s.Objs.Pending
-		if p == nil || p.TypeInd != uint16(id) || p.ObjOwner != source || p.CollideData == nil || p.WorldPosition != types.Ptf(318, 300) || p.Direction1 != 0 || p.Direction2 != 0 || p.HorizontalVelocity.X != p.SpeedCur || p.HorizontalVelocity.Y != 0 {
+		if p == nil || p.TypeInd != uint16(id) || p.ObjOwner != source || p.CollideData == nil || p.WorldPosition != types.Ptf(318, 300) || p.FacingDirection != 0 || p.NextFacingDirection != 0 || p.HorizontalVelocity.X != p.MovementSpeed || p.HorizontalVelocity.Y != 0 {
 			t.Fatal("actual C-created projectile, owner, position and velocity", p)
 		}
 		c := (*server.MonsterArrowCollideData)(p.CollideData)

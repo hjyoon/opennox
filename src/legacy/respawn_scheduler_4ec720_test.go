@@ -214,8 +214,8 @@ func TestRespawnSchedulerNative4EC720DueRecord(t *testing.T) {
 		if rec.Pending != 0 || rec.Object != newObj {
 			t.Fatalf("record pending/object = (%d, %p), want (0, %p)", rec.Pending, rec.Object, newObj)
 		}
-		if newObj.Direction1 != server.Dir16(rec.Direction) || newObj.Direction2 != server.Dir16(rec.Direction) {
-			t.Fatalf("new directions = (%#x, %#x), want %#x", newObj.Direction1, newObj.Direction2, rec.Direction)
+		if newObj.FacingDirection != server.Dir16(rec.Direction) || newObj.NextFacingDirection != server.Dir16(rec.Direction) {
+			t.Fatalf("new directions = (%#x, %#x), want %#x", newObj.FacingDirection, newObj.NextFacingDirection, rec.Direction)
 		}
 		if useData[1] != rec.RemainingAmmoCharges || useData[0] != rec.AmmoCapacityOrReloadCount {
 			t.Fatalf("new charges = (%#x, %#x), want (%#x, %#x)", useData[1], useData[0], rec.RemainingAmmoCharges, rec.AmmoCapacityOrReloadCount)

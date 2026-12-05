@@ -192,7 +192,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 			if pixie.HorizontalVelocity != (types.Pointf{}) {
 				t.Fatal("target search ran before clearing velocity")
 			}
-			angle := uint32(pixie.Direction1) | uint32(pixie.Direction2)<<16
+			angle := uint32(pixie.FacingDirection) | uint32(pixie.NextFacingDirection)<<16
 			events = append(events, []any{"target", objectRole(pixie), objectRole(o), angle, updateRole(pixie.UpdateDataPixie())})
 			if in.Target {
 				return target
@@ -228,7 +228,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 		u := updates[i]
 		got := pixieCastObject540440{
 			Update: updateRole(pixie.UpdateDataPixie()), Owner: objectRole(u.Owner), Target: objectRole(u.Target),
-			Direction: uint32(pixie.Direction1) | uint32(pixie.Direction2)<<16, Spell: uint32(u.SpellID),
+			Direction: uint32(pixie.FacingDirection) | uint32(pixie.NextFacingDirection)<<16, Spell: uint32(u.SpellID),
 			Deadline: u.ExpirationFrame, LastVisible: u.LastOwnerVisibleFrame,
 			Velocity: [2]uint32{bits(pixie.HorizontalVelocity.X), bits(pixie.HorizontalVelocity.Y)},
 			Origin:   [2]uint32{bits(pixie.ReferencePos.X), bits(pixie.ReferencePos.Y)},

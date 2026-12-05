@@ -462,7 +462,7 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 	u.ObjSubClass = object.SubClass(c.number("subclass"))
 	p := c.vector("unit_pos")
 	u.WorldPosition = types.Pointf{X: math.Float32frombits(p[0]), Y: math.Float32frombits(p[1])}
-	u.Direction1 = Dir16(c.number("direction"))
+	u.FacingDirection = Dir16(c.number("direction"))
 	u.StateFrame = 97
 	u.Buffs = c.number("buffs")
 	u.BuffsDur = [32]uint16{}

@@ -71,7 +71,7 @@ func CleansingFlameNative52D5C0(id int32, second, recipient, caster *Object, lev
 		}
 		direction := int16(rt.Random(0, 255))
 		radius := float64(flame.Shape.Circle.Radius)
-		flame.Direction1 = Dir16(direction)
+		flame.FacingDirection = Dir16(direction)
 		fromX := caster.WorldPosition.X
 		distance := monsterMoveToRunAddChop53_544434(radius, float64(caster.Shape.Circle.Radius))
 		distance = monsterMoveToRunAddChop53_544434(distance, 4)
@@ -89,7 +89,7 @@ func CleansingFlameNative52D5C0(id int32, second, recipient, caster *Object, lev
 			continue
 		}
 		rt.CreateAt(flame, caster, position)
-		flame.Direction2 = flame.Direction1
+		flame.NextFacingDirection = flame.FacingDirection
 		flame.HorizontalVelocity.X = float32(monsterMoveToRunSpill544440(float64(vector.X) * 4))
 		flame.HorizontalVelocity.Y = float32(monsterMoveToRunSpill544440(float64(vector.Y) * 4))
 		fps := rt.Fps()

@@ -58,7 +58,7 @@ func TestAIPassiveFoodPipeline547210NativeOriginalCancellation(t *testing.T) {
 				if npc {
 					unit.ObjSubClass = 69778
 				}
-				unit.NetCode, unit.SpeedBase = 499, 2.3
+				unit.NetCode, unit.BaseMovementSpeed = 499, 2.3
 				unit.WorldPosition = types.Ptf(3426.8457, 2309.9163)
 				unit.NextPosition, unit.PreviousPosition = unit.WorldPosition, unit.WorldPosition
 				food.WorldPosition, food.NextPosition = types.Ptf(3428, 2308), types.Ptf(3428, 2308)

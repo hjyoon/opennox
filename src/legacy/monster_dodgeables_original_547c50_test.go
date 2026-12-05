@@ -27,7 +27,7 @@ import (
 type dodgeMutation547C50 struct {
 	Ray       *[4]uint32
 	Position  *[2]uint32
-	Radius176 *uint32 `json:"speed"` // Frozen wire name; original +176 is Shape.Circle.Radius, never SpeedCur (+544).
+	Radius176 *uint32 `json:"speed"` // Frozen wire name; original +176 is Shape.Circle.Radius, never MovementSpeed (+544).
 	Direction *uint16
 	Frame     *uint32
 	FPS       *uint32
@@ -147,10 +147,10 @@ func newDodgeWorld547C50(t *testing.T, row dodgeRow547C50) *dodgeWorld547C50 {
 	w := &dodgeWorld547C50{Unit: (*server.Object)(unsafe.Add(p, 1024)), Data: (*server.MonsterUpdateData)(unsafe.Add(p, 4096)), Pushes: [2]*server.AIStackItem{(*server.AIStackItem)(unsafe.Add(p, 16384)), (*server.AIStackItem)(unsafe.Add(p, 16896))}, Heap: heap, Frame: row.Input.Frame, FPS: row.Input.FPS, RNG: row.Input.Seed, Attempt: -1, Events: make([]any, 0), Writes: make([]dodgeWrite547C50, 0)}
 	w.Unit.ObjClass = object.ClassMonster
 	w.Unit.WorldPosition = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
-	w.Unit.Direction1 = server.Dir16(row.Input.Direction)
+	w.Unit.FacingDirection = server.Dir16(row.Input.Direction)
 	w.Unit.Shape.Circle.Radius = math.Float32frombits(row.Input.Radius176)
-	// A different, guarded value makes an accidental SpeedCur read observable.
-	w.Unit.SpeedCur = math.Float32frombits(0x3f123456)
+	// A different, guarded value makes an accidental MovementSpeed read observable.
+	w.Unit.MovementSpeed = math.Float32frombits(0x3f123456)
 	if unsafe.Sizeof(uintptr(0)) == 4 {
 		// The guarded foreign bank starts with arbitrary bytes, not valid Go
 		// pointers. Clear only the pointer cell about to be initialized before
@@ -187,7 +187,7 @@ func newDodgeWorld547C50(t *testing.T, row dodgeRow547C50) *dodgeWorld547C50 {
 	return w
 }
 func (w *dodgeWorld547C50) snapshot() dodgeState547C50 {
-	x := dodgeState547C50{Position: [2]uint32{math.Float32bits(w.Unit.WorldPosition.X), math.Float32bits(w.Unit.WorldPosition.Y)}, Radius176: math.Float32bits(w.Unit.Shape.Circle.Radius), Direction: uint16(w.Unit.Direction1), Update: -1, Index: w.Data.AIStackIndex, Prefix: w.Data.IdleSoundFrameOrAction, Frame: w.Frame, FPS: w.FPS, RNG: w.RNG}
+	x := dodgeState547C50{Position: [2]uint32{math.Float32bits(w.Unit.WorldPosition.X), math.Float32bits(w.Unit.WorldPosition.Y)}, Radius176: math.Float32bits(w.Unit.Shape.Circle.Radius), Direction: uint16(w.Unit.FacingDirection), Update: -1, Index: w.Data.AIStackIndex, Prefix: w.Data.IdleSoundFrameOrAction, Frame: w.Frame, FPS: w.FPS, RNG: w.RNG}
 	if w.Unit.UpdateData != nil {
 		if w.Unit.UpdateData != unsafe.Pointer(w.Data) {
 			panic("invalid native MUD role")
@@ -241,7 +241,7 @@ func (w *dodgeWorld547C50) mutate(m dodgeMutation547C50) {
 		w.record("unit", 176, 4, *m.Radius176)
 	}
 	if m.Direction != nil {
-		w.Unit.Direction1 = server.Dir16(*m.Direction)
+		w.Unit.FacingDirection = server.Dir16(*m.Direction)
 		w.record("unit", 124, 2, uint32(*m.Direction))
 	}
 	if m.Frame != nil {
@@ -431,7 +431,7 @@ func (w *dodgeWorld547C50) expected(t *testing.T, row dodgeRow547C50) ([]byte, [
 			case 60:
 				ptr = unsafe.Pointer(&w.Unit.WorldPosition.Y)
 			case 124:
-				ptr = unsafe.Pointer(&w.Unit.Direction1)
+				ptr = unsafe.Pointer(&w.Unit.FacingDirection)
 			case 176:
 				ptr = unsafe.Pointer(&w.Unit.Shape.Circle.Radius)
 			case 748:
@@ -482,7 +482,7 @@ func TestMonsterDodgeablesNativeLayout547C50(t *testing.T) {
 	if a.Offset != end || b.Offset != end+unsafe.Sizeof(uintptr(0)) || unsafe.Sizeof(o) != end+2*unsafe.Sizeof(uintptr(0)) {
 		t.Fatal("shared C prefix and Go-only EXT handles")
 	}
-	want := [13]uintptr{end, unsafe.Offsetof(o.WorldPosition) + unsafe.Offsetof(types.Pointf{}.X), unsafe.Offsetof(o.WorldPosition) + unsafe.Offsetof(types.Pointf{}.Y), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.Shape) + unsafe.Offsetof(server.Shape{}.Circle), unsafe.Offsetof(o.SpeedCur), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.IdleSoundFrameOrAction), unsafe.Offsetof(server.MonsterUpdateData{}.AIStackIndex), unsafe.Offsetof(server.MonsterUpdateData{}.AIStack), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Started)}
+	want := [13]uintptr{end, unsafe.Offsetof(o.WorldPosition) + unsafe.Offsetof(types.Pointf{}.X), unsafe.Offsetof(o.WorldPosition) + unsafe.Offsetof(types.Pointf{}.Y), unsafe.Offsetof(o.FacingDirection), unsafe.Offsetof(o.Shape) + unsafe.Offsetof(server.Shape{}.Circle), unsafe.Offsetof(o.MovementSpeed), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.IdleSoundFrameOrAction), unsafe.Offsetof(server.MonsterUpdateData{}.AIStackIndex), unsafe.Offsetof(server.MonsterUpdateData{}.AIStack), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Started)}
 	if got := dodgeOriginalLayout547C50(); got != want {
 		t.Fatal("independent C/Go offsets", got, want)
 	}
@@ -576,7 +576,7 @@ func TestMonsterDodgeablesNativeCBefore547C50(t *testing.T) {
 	if dodgeOriginalABI547C50() != 32 {
 		t.Fatal("unchanged legacy int ABI required")
 	}
-	t.Logf("DODGE_C_BEFORE_VALID_NATIVE_CONTROLS unit=%p update=%p radius=%08x speed=%08x publicABI=legacy32-explicit-narrowing", w.Unit, w.Data, math.Float32bits(w.Unit.Shape.Circle.Radius), math.Float32bits(w.Unit.SpeedCur))
+	t.Logf("DODGE_C_BEFORE_VALID_NATIVE_CONTROLS unit=%p update=%p radius=%08x speed=%08x publicABI=legacy32-explicit-narrowing", w.Unit, w.Data, math.Float32bits(w.Unit.Shape.Circle.Radius), math.Float32bits(w.Unit.MovementSpeed))
 	dodgeOriginalC547C50(w.Unit)
 	t.Fatal("old C unexpectedly returned")
 }

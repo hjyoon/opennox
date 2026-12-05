@@ -146,7 +146,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 						panic("foreign update")
 					}
 					for i := range objs {
-						objs[i] = Object{ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.Flags[i]), WorldPosition: plasmaOriginalPoint531580(in.Positions[i]), Direction1: Dir16(in.Directions[i]), Buffs: in.Buffs[i], DamageFrame: in.DamageFrames[i], UpdateData: unsafe.Pointer(&updates[in.Updates[i]])}
+						objs[i] = Object{ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.Flags[i]), WorldPosition: plasmaOriginalPoint531580(in.Positions[i]), FacingDirection: Dir16(in.Directions[i]), Buffs: in.Buffs[i], DamageFrame: in.DamageFrames[i], UpdateData: unsafe.Pointer(&updates[in.Updates[i]])}
 						if in.Health[i] != 0 {
 							objs[i].HealthData = &health[i]
 						}
@@ -195,7 +195,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 							s.Subclasses[i] = uint32(o.ObjSubClass)
 							s.Flags[i] = uint32(o.ObjFlags)
 							s.Positions[i] = plasmaOriginalBits531580(o.WorldPosition)
-							s.Directions[i] = uint16(o.Direction1)
+							s.Directions[i] = uint16(o.FacingDirection)
 							s.Buffs[i] = o.Buffs
 							if o.HealthData != nil {
 								s.Health[i] = 1
@@ -319,7 +319,7 @@ func TestSpellEnergyBoltOriginalNative52E820(t *testing.T) {
 					rt.InFront = func(a, b *Object) bool {
 						i, j := idx(a), idx(b)
 						pa, pb := plasmaOriginalBits531580(a.WorldPosition), plasmaOriginalBits531580(b.WorldPosition)
-						direction := int16(a.Direction1)
+						direction := int16(a.FacingDirection)
 						event("facing", i, int32(direction), j, pa[0], pa[1], pb[0], pb[1])
 						return in.Facing[i][j]&1 != 0
 					}

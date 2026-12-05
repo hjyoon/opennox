@@ -113,8 +113,8 @@ func TestCastPixiesNative540440CreatesMissingPixies(t *testing.T) {
 		if pixie.ObjOwner != owner || update.Owner != owner || update.Target != target {
 			t.Errorf("pixie %d pointers = object owner:%p update owner:%p target:%p", i, pixie.ObjOwner, update.Owner, update.Target)
 		}
-		if pixie.Direction1 != wantDirections[i] || pixie.Direction2 != wantDirections[i] || pixie.HorizontalVelocity != (types.Pointf{}) {
-			t.Errorf("pixie %d motion = directions %d/%d velocity %v", i, pixie.Direction1, pixie.Direction2, pixie.HorizontalVelocity)
+		if pixie.FacingDirection != wantDirections[i] || pixie.NextFacingDirection != wantDirections[i] || pixie.HorizontalVelocity != (types.Pointf{}) {
+			t.Errorf("pixie %d motion = directions %d/%d velocity %v", i, pixie.FacingDirection, pixie.NextFacingDirection, pixie.HorizontalVelocity)
 		}
 		if pixie.ReferencePos != caster.WorldPosition || update.SpellID != int32(spell.SPELL_PIXIE_SWARM) ||
 			update.ExpirationFrame != wantLifetimes[i] || update.LastOwnerVisibleFrame != 100 {

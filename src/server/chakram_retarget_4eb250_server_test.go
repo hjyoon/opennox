@@ -15,7 +15,7 @@ func TestChakramRetargetNative4EB250UsesNativeUpdateAndMapObjects(t *testing.T) 
 	source := &Object{
 		ObjOwner:      owner,
 		WorldPosition: types.Pointf{X: 10, Y: 20},
-		SpeedCur:      11,
+		MovementSpeed: 11,
 		UpdateData:    unsafe.Pointer(update),
 	}
 	excludedOwner := owner

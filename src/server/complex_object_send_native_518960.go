@@ -37,7 +37,7 @@ func ComplexObjectSendNative518960(player int32, unit *Object, report int32, run
 		packet[10] = uint8(runtime.Random(0, frames))
 	}
 	var direction IndexedDirectionVector509E20
-	runtime.Direction(int32(int16(unit.Direction1)), &direction)
+	runtime.Direction(int32(int16(unit.FacingDirection)), &direction)
 	value := uint8(direction.X) + 3*uint8(direction.Y) + 4
 	if value > 3 {
 		value--

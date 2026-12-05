@@ -99,7 +99,7 @@ func (w *cleansingFlameWorld52D5C0) hooks() cleansingFlameCastDeps52D5C0 {
 		fps: func() uint32 { return 30 }, frame: func() uint32 { return 1000 },
 		addUpdatable: func(flame *Object) {
 			w.adds++
-			if flame.Direction2 != 64 || flame.HorizontalVelocity != types.Ptf(2, -1) || flame.StateFrame != 1123 || flame.ReferencePos != w.owner.WorldPosition {
+			if flame.NextFacingDirection != 64 || flame.HorizontalVelocity != types.Ptf(2, -1) || flame.StateFrame != 1123 || flame.ReferencePos != w.owner.WorldPosition {
 				w.t.Fatalf("incomplete updatable flame=%+v", flame)
 			}
 		},
@@ -269,10 +269,10 @@ func TestCleansingFlameCast52D5C0LiveWritesAndCallOrder(t *testing.T) {
 	}
 	h.createAt = func(flame, owner *Object, point types.Pointf) {
 		events = append(events, "create")
-		if owner != w.owner || point != types.Ptf(17, 16.5) || flame.Direction1 != 0xffff {
+		if owner != w.owner || point != types.Ptf(17, 16.5) || flame.FacingDirection != 0xffff {
 			t.Fatal("create snapshot/owner")
 		}
-		flame.Direction1 = 23
+		flame.FacingDirection = 23
 	}
 	h.fps = func() uint32 { events = append(events, "fps"); return math.MaxUint32 }
 	h.frame = func() uint32 {
@@ -282,7 +282,7 @@ func TestCleansingFlameCast52D5C0LiveWritesAndCallOrder(t *testing.T) {
 	}
 	h.addUpdatable = func(flame *Object) {
 		events = append(events, "add")
-		if flame.Direction2 != 23 || flame.HorizontalVelocity != types.Ptf(2, -1) || flame.StateFrame != 9 || flame.ReferencePos != types.Ptf(70, 80) || flame.Update != callback {
+		if flame.NextFacingDirection != 23 || flame.HorizontalVelocity != types.Ptf(2, -1) || flame.StateFrame != 9 || flame.ReferencePos != types.Ptf(70, 80) || flame.Update != callback {
 			t.Fatalf("post-callback flame=%+v", flame)
 		}
 		flame.ObjClass = object.ClassPlayer

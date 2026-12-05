@@ -80,7 +80,7 @@ func monsterThreatSpillFixture547210(t *testing.T) (*Server, *Object, *MonsterUp
 	t.Cleanup(freeEnemy)
 	t.Cleanup(freeDefinition)
 	unit.WorldPosition, unit.NextPosition = types.Ptf(100, 100), types.Ptf(100, 100)
-	unit.Direction1, unit.Direction2 = 250, 29
+	unit.FacingDirection, unit.NextFacingDirection = 250, 29
 	enemy.WorldPosition = types.Ptf(120, 100)
 	*unit.HealthData = HealthData{Cur: 100, Max: 100}
 	*update = MonsterUpdateData{
@@ -181,7 +181,7 @@ func monsterThreatSpillAssert547210(t *testing.T, s *Server, unit *Object, updat
 					t.Errorf("action %d=%v want=%v", i, update.AIStack[i+1].Type(), action)
 				}
 			}
-			if update.AIStack[1].ArgU32(0) != uint32(int32(int16(unit.Direction1))+128) ||
+			if update.AIStack[1].ArgU32(0) != uint32(int32(int16(unit.FacingDirection))+128) ||
 				update.AIStack[3].ArgU32(0) != monsterThreatRangeReference547704(update.FleeRange) ||
 				update.AIStack[4].Args != [4]uintptr{uintptr(math.Float32bits(enemy.WorldPosition.X)), uintptr(math.Float32bits(enemy.WorldPosition.Y)), 0, 0} {
 				t.Error("native FLEE argument words differ from the original")

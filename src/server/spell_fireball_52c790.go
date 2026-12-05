@@ -23,7 +23,7 @@ func CastFireball52C790(spellID int32, firing *Object, level int32, rt SpellFire
 	}
 	radius := float64(firing.Shape.Circle.Radius)
 	twiceRadius := objectForceAdd53_52DF80(radius, radius)
-	direction := rt.Direction(int16(firing.Direction1))
+	direction := rt.Direction(int16(firing.FacingDirection))
 	ray := types.Rectf{Min: firing.WorldPosition}
 	x := experienceSpill32TowardZero(objectForceAdd53_52DF80(
 		objectForceMul53_52DF80(twiceRadius, objectForceMemory32_52DF80(direction.X)), objectForceMemory32_52DF80(firing.WorldPosition.X)))
@@ -36,9 +36,9 @@ func CastFireball52C790(spellID int32, firing *Object, level int32, rt SpellFire
 	}
 	rt.Place(projectile, firing, ray.Max)
 	coefficient := rt.Balance(level - 1)
-	speed := objectForceMul53_52DF80(coefficient, objectForceMemory32_52DF80(projectile.SpeedCur))
+	speed := objectForceMul53_52DF80(coefficient, objectForceMemory32_52DF80(projectile.MovementSpeed))
 	// FST stores speed without popping the retained PC53 product.
-	projectile.SpeedCur = experienceSpill32TowardZero(speed)
+	projectile.MovementSpeed = experienceSpill32TowardZero(speed)
 	xSpeed := experienceSpill32TowardZero(objectForceMul53_52DF80(speed, objectForceMemory32_52DF80(direction.X)))
 	projectile.HorizontalVelocity.X = xSpeed
 	ySpeed := objectForceMul53_52DF80(speed, objectForceMemory32_52DF80(direction.Y))
@@ -46,8 +46,8 @@ func CastFireball52C790(spellID int32, firing *Object, level int32, rt SpellFire
 	projectile.HorizontalVelocity.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(xSpeed), objectForceMemory32_52DF80(firing.HorizontalVelocity.X)))
 	projectile.HorizontalVelocity.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(ySpeed, objectForceMemory32_52DF80(firing.HorizontalVelocity.Y)))
 	// Direction is reloaded after every world service and stored to both words.
-	finalDirection := firing.Direction1
-	projectile.Direction1, projectile.Direction2 = finalDirection, finalDirection
+	finalDirection := firing.FacingDirection
+	projectile.FacingDirection, projectile.NextFacingDirection = finalDirection, finalDirection
 	sound := rt.Sound(spellID)
 	rt.Audio(sound, firing)
 	return 1

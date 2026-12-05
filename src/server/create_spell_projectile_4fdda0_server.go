@@ -77,7 +77,7 @@ func createSpellProjectileNative4FDDA0(
 			return deps.searchTarget(aim, source, flags, distance, mode, self)
 		},
 		loadDirection: func(object *Object) int16 {
-			return int16(object.Direction1)
+			return int16(object.FacingDirection)
 		},
 		loadPosX:   func(object *Object) float32 { return object.WorldPosition.X },
 		loadPosY:   func(object *Object) float32 { return object.WorldPosition.Y },
@@ -106,11 +106,11 @@ func createSpellProjectileNative4FDDA0(
 		createAt: func(projectile, owner *Object, position types.Pointf, reserved int32) {
 			deps.runtime.CreateAt(projectile, owner, position, reserved)
 		},
-		storeDirection1: func(projectile *Object, direction uint16) {
-			projectile.Direction1 = Dir16(direction)
+		storeFacingDirection: func(projectile *Object, direction uint16) {
+			projectile.FacingDirection = Dir16(direction)
 		},
-		storeDirection2: func(projectile *Object, direction uint16) {
-			projectile.Direction2 = Dir16(direction)
+		storeNextFacingDirection: func(projectile *Object, direction uint16) {
+			projectile.NextFacingDirection = Dir16(direction)
 		},
 		storeOwner: func(update unsafe.Pointer, value *Object) {
 			(*SpellProjectileUpdateData)(update).Owner = value
@@ -125,7 +125,7 @@ func createSpellProjectileNative4FDDA0(
 			(*SpellProjectileUpdateData)(update).SpellID = id
 		},
 		indexedDirection: deps.indexedDirection,
-		loadSpeed:        func(projectile *Object) float32 { return projectile.SpeedCur },
+		loadSpeed:        func(projectile *Object) float32 { return projectile.MovementSpeed },
 		storeVelX:        func(projectile *Object, value float32) { projectile.HorizontalVelocity.X = value },
 		storeVelY:        func(projectile *Object, value float32) { projectile.HorizontalVelocity.Y = value },
 		hasEnchant: func(source *Object, enchant int32) int32 {

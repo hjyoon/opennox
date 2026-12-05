@@ -157,8 +157,8 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 		g.Value.WorldPosition = types.Pointf{}
 		g.Value.HorizontalVelocity = types.Pointf{}
 		g.Value.UpdateData = nil
-		g.Value.Direction1 = 0
-		g.Value.Direction2 = 0
+		g.Value.FacingDirection = 0
+		g.Value.NextFacingDirection = 0
 	}
 	u := f.unit()
 	u.TypeInd = 117
@@ -167,7 +167,7 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 	u.ObjSubClass = object.SubClass(c.number("subclass"))
 	pos := c.vector("unit_pos")
 	u.WorldPosition = types.Pointf{X: math.Float32frombits(pos[0]), Y: math.Float32frombits(pos[1])}
-	u.Direction1 = server.Dir16(c.number("direction"))
+	u.FacingDirection = server.Dir16(c.number("direction"))
 	u.StateFrame = 97
 	u.Shape.Circle.Radius = math.Float32frombits(c.number("radius"))
 	u.Buffs = c.number("buffs")
@@ -260,9 +260,9 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 		o := f.projectile(i)
 		o.WorldPosition = types.Ptf(float32(701+i), float32(801+i))
 		o.HorizontalVelocity = types.Ptf(17, -19)
-		o.Direction1 = 77
-		o.Direction2 = 78
-		o.SpeedCur = math.Float32frombits(c.number("speed"))
+		o.FacingDirection = 77
+		o.NextFacingDirection = 78
+		o.MovementSpeed = math.Float32frombits(c.number("speed"))
 	}
 	f.srv.SetFrame(c.number("frame"))
 	f.srv.SetTickRate(c.number("fps"))
@@ -310,7 +310,7 @@ func (f *missileFixture532540) mutate(effect string, cached *server.MonsterUpdat
 		item.Args[1] = uintptr(math.Float32bits(510))
 		item.Args[2] = 0
 	case "change-direction":
-		u.Direction1 = 96
+		u.FacingDirection = 96
 	case "change-position":
 		u.WorldPosition = types.Ptf(325, 305)
 	default:
@@ -468,7 +468,7 @@ func (f *missileFixture532540) validate(t *testing.T, result uintptr, control, c
 		f.expect32(expected, unsafe.Pointer(&u.StateFrame), w.Field34)
 		f.expect32(expected, unsafe.Pointer(&u.WorldPosition.X), w.UnitPosition[0])
 		f.expect32(expected, unsafe.Pointer(&u.WorldPosition.Y), w.UnitPosition[1])
-		put16(unsafe.Pointer(&u.Direction1), uint16(w.Direction))
+		put16(unsafe.Pointer(&u.FacingDirection), uint16(w.Direction))
 		f.expect32(expected, unsafe.Pointer(&u.Buffs), w.Buffs)
 		for i, e := range []int{0, 23} {
 			put16(unsafe.Pointer(&u.BuffsDur[e]), w.Durations[i])
@@ -514,9 +514,9 @@ func (f *missileFixture532540) validate(t *testing.T, result uintptr, control, c
 			for j, p := range []*float32{&o.HorizontalVelocity.X, &o.HorizontalVelocity.Y} {
 				f.expect32(expected, unsafe.Pointer(p), state.Velocity[j])
 			}
-			put16(unsafe.Pointer(&o.Direction1), uint16(state.Directions[0]))
-			put16(unsafe.Pointer(&o.Direction2), uint16(state.Directions[1]))
-			f.expect32(expected, unsafe.Pointer(&o.SpeedCur), state.Speed)
+			put16(unsafe.Pointer(&o.FacingDirection), uint16(state.Directions[0]))
+			put16(unsafe.Pointer(&o.NextFacingDirection), uint16(state.Directions[1]))
+			f.expect32(expected, unsafe.Pointer(&o.MovementSpeed), state.Speed)
 		}
 		if checkReturn {
 			if f.row.Entry == 0x532610 {

@@ -105,7 +105,7 @@ func (w *guardOriginalWorld546010) canonical(v uintptr) uint32 {
 }
 
 func (w *guardOriginalWorld546010) state() guardOriginalState546010 {
-	s := guardOriginalState546010{Update: -1, Previous: [2]uint32{math.Float32bits(w.objects[0].PreviousPosition.X), math.Float32bits(w.objects[0].PreviousPosition.Y)}, Direction: uint16(w.objects[0].Direction1), Net: uint32(w.objects[0].NetCode), Buffs: w.objects[0].Buffs, FPS: w.fps, Frame: w.frame}
+	s := guardOriginalState546010{Update: -1, Previous: [2]uint32{math.Float32bits(w.objects[0].PreviousPosition.X), math.Float32bits(w.objects[0].PreviousPosition.Y)}, Direction: uint16(w.objects[0].FacingDirection), Net: uint32(w.objects[0].NetCode), Buffs: w.objects[0].Buffs, FPS: w.fps, Frame: w.frame}
 	for i, p := range w.objects {
 		s.Classes[i], s.Flags[i] = uint32(p.ObjClass), uint32(p.ObjFlags)
 		s.Positions[i] = [2]uint32{math.Float32bits(p.WorldPosition.X), math.Float32bits(p.WorldPosition.Y)}
@@ -191,9 +191,9 @@ func (w *guardOriginalWorld546010) mutate(c guardOriginalInput546010, stage stri
 		w.objects[0].PreviousPosition = guardOriginalPoint546010(bits)
 	}
 	if is("direction") {
-		w.objects[0].Direction1 = 129
+		w.objects[0].FacingDirection = 129
 		if v != 0 {
-			w.objects[0].Direction1 = 65535
+			w.objects[0].FacingDirection = 65535
 		}
 	}
 	if is("net") {
@@ -288,11 +288,11 @@ func guardOriginalWorldNew546010(t *testing.T, c guardOriginalInput546010) *guar
 		p.ObjClass, p.ObjFlags = object.Class(c.Classes[i]), object.Flags(c.Flags[i])
 		p.WorldPosition = guardOriginalPoint546010(c.Positions[i])
 		p.MovementForce = types.Ptf(0.75, -0.5)
-		p.Direction2 = 0xbabe
+		p.NextFacingDirection = 0xbabe
 	}
 	w.objects[0].NetCode, w.objects[0].Buffs = c.Net, c.Buffs
 	w.objects[0].PreviousPosition = guardOriginalPoint546010(c.Previous)
-	w.objects[0].Direction1 = Dir16(c.Direction)
+	w.objects[0].FacingDirection = Dir16(c.Direction)
 	for i := range w.updates {
 		var check func()
 		w.updates[i], check = retreatOriginalAlloc545440[MonsterUpdateData](t)
@@ -485,7 +485,7 @@ func TestMonsterGuardOriginalNative546010(t *testing.T) {
 				beforeObjects[i].WorldPosition = guardOriginalPoint546010(want.Positions[i])
 			}
 			beforeObjects[0].PreviousPosition = guardOriginalPoint546010(want.Previous)
-			beforeObjects[0].Direction1 = Dir16(want.Direction)
+			beforeObjects[0].FacingDirection = Dir16(want.Direction)
 			beforeObjects[0].NetCode, beforeObjects[0].Buffs = want.Net, want.Buffs
 			beforeObjects[0].UpdateData = unsafe.Pointer(w.updates[want.Update])
 			for i := range beforeUpdates {

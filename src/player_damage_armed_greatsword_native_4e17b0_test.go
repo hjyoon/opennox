@@ -127,7 +127,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 					item.InitData, item.UpdateData, item.HealthData = unsafe.Pointer(init), unsafe.Pointer(iu), ihp
 					v.InvFirstItem, item.InvHolder = item, v
 					v.TeamVal.ID, a.TeamVal.ID = 2, 1
-					if !s.IsEnemyTo(v, a) || legacy.Nox_server_testTwoPointsAndDirection_4E6E50(v.WorldPosition, int16(v.Direction1), w.PreviousPosition)&1 == 0 {
+					if !s.IsEnemyTo(v, a) || legacy.Nox_server_testTwoPointsAndDirection_4E6E50(v.WorldPosition, int16(v.FacingDirection), w.PreviousPosition)&1 == 0 {
 						t.Fatal("production hostility/facing")
 					}
 					for _, ptr := range []unsafe.Pointer{unsafe.Pointer(v), unsafe.Pointer(a), unsafe.Pointer(w), unsafe.Pointer(item), unsafe.Pointer(sibling), unsafe.Pointer(firstOwned), v.UpdateData, a.UpdateData, item.InitData, item.UpdateData, w.InitData, unsafe.Pointer(info), unsafe.Pointer(ainfo), unsafe.Pointer(hp), unsafe.Pointer(ihp)} {
@@ -162,7 +162,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 					for hit := 1; hit <= 3; hit++ {
 						activeHit = hit
 						w.ObjClass, w.ObjSubClass = object.Class(85458944), 256
-						w.Direction1, w.HorizontalVelocity, w.NextPosition = 128, types.Ptf(-4, 0), types.Pointf{}
+						w.FacingDirection, w.HorizontalVelocity, w.NextPosition = 128, types.Ptf(-4, 0), types.Pointf{}
 						result := v.CallDamage(a, w, 8, object.DamageExplosion)
 						if block {
 							if result || hp.Cur != 2000 || ihp.Cur != uint16(20-2*hit) || observeCalls != hit || audioCalls != hit ||
@@ -170,7 +170,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 								item.DamageSource != w || item.DamageType != 7 || item.DamageFrame != 1400 || v.DamageSource != nil {
 								t.Fatalf("actual block hit=%d result=%t HP=%d durability=%d observer=%d audio=%d state=%d", hit, result, hp.Cur, ihp.Cur, observeCalls, audioCalls, pu.State)
 							}
-							if w.Direction1 != 0 || w.NextPosition != w.PreviousPosition || w.HorizontalVelocity.X <= 0 || w.HorizontalVelocity.Y != 0 {
+							if w.FacingDirection != 0 || w.NextPosition != w.PreviousPosition || w.HorizontalVelocity.X <= 0 || w.HorizontalVelocity.Y != 0 {
 								t.Fatal("actual projectile reflection")
 							}
 							if subclass == 0 {
@@ -182,7 +182,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 							}
 						} else if !result || hp.Cur != uint16(2000-4*hit) || ihp.Cur != 20 || observeCalls != 0 || audioCalls != 0 ||
 							pu.State != server.PlayerState13 || v.DamageSource != w || v.DamageType != 7 || v.DamageFrame != 1400 || item.DamageSource != nil ||
-							w.ObjOwner != a || a.OwnedFirst != w || v.OwnedFirst != firstOwned || w.Direction1 != 128 || w.NextPosition != (types.Pointf{}) {
+							w.ObjOwner != a || a.OwnedFirst != w || v.OwnedFirst != firstOwned || w.FacingDirection != 128 || w.NextPosition != (types.Pointf{}) {
 							t.Fatalf("ordinary type-7 control hit=%d result=%t HP=%d durability=%d state=%d", hit, result, hp.Cur, ihp.Cur, pu.State)
 						}
 						if pu.DamageCarryBits != math.Float32bits(.25) || pu.LastHitKind != 1 || pu.LastHitCode != 1174 || item.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||

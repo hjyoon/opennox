@@ -34,8 +34,8 @@ func TestGlyphXferNativeLayout4F5890(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.Direction1", got: unsafe.Offsetof(server.Object{}.Direction1), pe32: 124, wide: 128},
-		{name: "Object.Direction2", got: unsafe.Offsetof(server.Object{}.Direction2), pe32: 126, wide: 130},
+		{name: "Object.Direction1", got: unsafe.Offsetof(server.Object{}.FacingDirection), pe32: 124, wide: 128},
+		{name: "Object.Direction2", got: unsafe.Offsetof(server.Object{}.NextFacingDirection), pe32: 126, wide: 130},
 		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.InitData", got: unsafe.Offsetof(server.Object{}.InitData), pe32: 692, wide: 760},
 		{name: "GlyphInitData size", got: unsafe.Sizeof(server.GlyphInitData{}), pe32: 36, wide: 40},
@@ -129,8 +129,8 @@ func TestGlyphXferNativeWrite4F5890UsesCachedDataAndExactWire(t *testing.T) {
 	object.XStatusFlags = status
 	object.ScriptPickup = server.ScriptCallback{Flags: handlerFlags, Func: -1}
 	object.StateFrame = objectFrame
-	object.Direction1 = server.Dir16(0xabcd)
-	object.Direction2 = server.Dir16(0x1234)
+	object.FacingDirection = server.Dir16(0xabcd)
+	object.NextFacingDirection = server.Dir16(0x1234)
 	object.InitData = unsafe.Pointer(data)
 
 	path := filepath.Join(t.TempDir(), "glyph-write.bin")
@@ -306,8 +306,8 @@ func TestGlyphXferNativeRead4F5890ClearsNativeTargetAndRestoresCount(t *testing.
 	object.ObjFlags = objectlib.Flags(originalFlags)
 	object.XStatusFlags = originalState
 	object.StateFrame = originalCount
-	object.Direction1 = server.Dir16(0xab00)
-	object.Direction2 = server.Dir16(0x1234)
+	object.FacingDirection = server.Dir16(0xab00)
+	object.NextFacingDirection = server.Dir16(0x1234)
 	object.ScriptPickup.Func = -1
 	object.InitData = unsafe.Pointer(data)
 
@@ -380,8 +380,8 @@ func TestGlyphXferNativeRead4F5890ClearsNativeTargetAndRestoresCount(t *testing.
 		t.Fatalf("target point = %v, want (%v,%v)", data.SpellArg.Pos, targetX, targetY)
 	}
 	wantDirection := server.Dir16(0xab00 | uint16(directionLow))
-	if object.Direction1 != wantDirection || object.Direction2 != wantDirection {
-		t.Fatalf("directions = %#x/%#x, want %#x", object.Direction1, object.Direction2, wantDirection)
+	if object.FacingDirection != wantDirection || object.NextFacingDirection != wantDirection {
+		t.Fatalf("directions = %#x/%#x, want %#x", object.FacingDirection, object.NextFacingDirection, wantDirection)
 	}
 	if object.InitData != unsafe.Pointer(liveData) || object.StateFrame != originalCount {
 		t.Fatalf("live InitData/Field34 = %p/%#x, want %p/%#x",

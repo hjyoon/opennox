@@ -156,7 +156,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 	source.UpdateData = unsafe.Pointer(update)
 	source.WorldPosition = types.Ptf(100, 200)
 	source.PreviousPosition = types.Ptf(90, 190)
-	source.Direction1 = 0
+	source.FacingDirection = 0
 	target.UpdateData = unsafe.Pointer(monster)
 	target.HealthData = health
 	target.ObjSubClass = 0x10202
@@ -225,7 +225,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 		target.WorldPosition = types.Ptf(0, 200)
 		r.EffectData1 = 1
 		rt.StoreRayTarget(r, target)
-		if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(source.WorldPosition, int16(source.Direction1), target.WorldPosition)&2 == 0 {
+		if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(source.WorldPosition, int16(source.FacingDirection), target.WorldPosition)&2 == 0 {
 			t.Fatal("production facing grace prerequisite")
 		}
 	case "no-target":
@@ -283,7 +283,7 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 				first = uint16(previous.NetCode)
 			}
 		}
-		want := []byte{0x9e, wantRayTypes[i], byte(source.Direction1), 0, 0, 0, 0}
+		want := []byte{0x9e, wantRayTypes[i], byte(source.FacingDirection), 0, 0, 0, 0}
 		binary.LittleEndian.PutUint16(want[3:5], first)
 		binary.LittleEndian.PutUint16(want[5:7], second)
 		if !bytes.Equal(p.packet, want) || p.recipient != 255 || p.remove != 1 || p.sequence != 1 || p.result != 1 {

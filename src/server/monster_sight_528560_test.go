@@ -21,7 +21,7 @@ func TestMonsterSightFacingConeMatchesGAMEEXE(t *testing.T) {
 	}
 
 	observer.WorldPosition = types.Ptf(1000, 1000)
-	observer.Direction1 = 58
+	observer.FacingDirection = 58
 	target.WorldPosition = types.Ptf(847.0098, 1121.42236)
 	// GAME.EXE 00533360 accepts this target after storing the denominator.
 	if !s.CanSeeDir(observer, target) {

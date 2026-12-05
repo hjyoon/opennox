@@ -100,7 +100,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 			}
 			if golem {
 				// x87 tests C0|C3: greater rejects, unordered/equal accept.
-				if h.Facing(unit.WorldPosition, int16(unit.Direction1), target.WorldPosition)&1 == 0 ||
+				if h.Facing(unit.WorldPosition, int16(unit.FacingDirection), target.WorldPosition)&1 == 0 ||
 					float64(h.Distance(unit, target)) > float64(cachedUpdate.MonsterDef.MeleeAttackRange) {
 					return true
 				}
@@ -115,7 +115,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 				if edge > float64(cachedUpdate.MonsterDef.MeleeAttackRange) {
 					return true
 				}
-				facing := h.Direction(unit.Direction1)
+				facing := h.Direction(unit.FacingDirection)
 				dot := float64(storedY)/float64(distance)*float64(facing.Y) + dx/float64(distance)*float64(facing.X)
 				if !(dot > float64(float32(0.4))) {
 					return true

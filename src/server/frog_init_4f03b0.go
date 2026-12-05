@@ -24,7 +24,7 @@ type frogInitHooks4F03B0[O, D any] struct {
 
 // frogInit4F03B0 preserves the exact observable order of GAME.EXE 004F03B0.
 // The update-data pointer and unit pointer are entry-cached. The first logic
-// RNG result is narrowed through AL, the second through AX for Direction2,
+// RNG result is narrowed through AL, the second through AX for NextFacingDirection,
 // while the full second RNG result remains the function return. The original
 // has no nil guards.
 func frogInit4F03B0[O, D any](unit O, hooks frogInitHooks4F03B0[O, D]) int32 {

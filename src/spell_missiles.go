@@ -61,7 +61,7 @@ func (sp *spellMissiles) castMissileVolley(spellID spell.ID, owner, caster *serv
 		if index%2 == 1 {
 			directionOffset = -directionOffset
 		}
-		direction := server.RoundDir(int(int16(caster.Direction1) + directionOffset))
+		direction := server.RoundDir(int(int16(caster.FacingDirection) + directionOffset))
 		directionVector := direction.Vec()
 		spawnPosition := casterPosition.Add(casterVelocity).Add(directionVector.Mul(spawnDistance))
 		if !sp.server.MapTraceRay(casterPosition, spawnPosition, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
@@ -71,7 +71,7 @@ func (sp *spellMissiles) castMissileVolley(spellID spell.ID, owner, caster *serv
 		update := missile.UpdateDataMissile()
 		sp.server.CreateObjectAt(missile, owner, spawnPosition)
 		speed := float32(sp.server.Rand.Logic.FloatClamp(options.SpeedRndMin, options.SpeedRndMax) * float64(missile.Speed()))
-		missile.SpeedCur = speed
+		missile.MovementSpeed = speed
 		missile.SetDir(direction)
 		missile.HorizontalVelocity = casterVelocity.Add(directionVector.Mul(speed * options.VelMult))
 		var aimPosition *types.Pointf

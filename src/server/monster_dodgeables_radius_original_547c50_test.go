@@ -14,7 +14,7 @@ import (
 )
 
 // Literal original e3f context direction/0, sealed before engine changes.
-// Actual unit+176 is Shape.Circle.Radius; SpeedCur is the unrelated unit+544.
+// Actual unit+176 is Shape.Circle.Radius; MovementSpeed is the unrelated unit+544.
 // The original outputs are not calculated by a production arithmetic helper.
 func TestMonsterDodgeablesOriginalRadius547C50(t *testing.T) {
 	s := NewHigh(nil, nil, strman.New())
@@ -28,9 +28,9 @@ func TestMonsterDodgeablesOriginalRadius547C50(t *testing.T) {
 	t.Cleanup(free)
 	unit.ObjClass, unit.UpdateData = object.ClassMonster, unsafe.Pointer(update)
 	unit.WorldPosition = types.Ptf(math.Float32frombits(1153884160), math.Float32frombits(1167323136))
-	unit.Direction1 = 0
+	unit.FacingDirection = 0
 	unit.Shape.Circle.Radius = math.Float32frombits(1082130432)
-	unit.SpeedCur = math.Float32frombits(0x3f123456)
+	unit.MovementSpeed = math.Float32frombits(0x3f123456)
 	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	s.SetFrame(0xfffffff0)
@@ -54,7 +54,7 @@ func TestMonsterDodgeablesOriginalRadius547C50(t *testing.T) {
 		TraceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
 			probes++
 			if from != unit.WorldPosition || math.Float32bits(to.X) != 1153884160 || math.Float32bits(to.Y) != 1167299390 || flags != MapTraceIncludeDoors {
-				t.Errorf("original radius176 destination mismatch: got=%08x/%08x want=%08x/%08x radius=%08x unrelatedSpeed=%08x", math.Float32bits(to.X), math.Float32bits(to.Y), uint32(1153884160), uint32(1167299390), math.Float32bits(unit.Shape.Circle.Radius), math.Float32bits(unit.SpeedCur))
+				t.Errorf("original radius176 destination mismatch: got=%08x/%08x want=%08x/%08x radius=%08x unrelatedSpeed=%08x", math.Float32bits(to.X), math.Float32bits(to.Y), uint32(1153884160), uint32(1167299390), math.Float32bits(unit.Shape.Circle.Radius), math.Float32bits(unit.MovementSpeed))
 			}
 			return true
 		},

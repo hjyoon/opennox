@@ -189,14 +189,14 @@ func TestPlayerStatusReadNative41AA30RestoresFixedWidthFields(t *testing.T) {
 	sourcePlayer := &server.Player{}
 	sourceUpdate := &server.PlayerUpdateData{Player: sourcePlayer, ManaCur: 45, ManaMax: 90}
 	sourceUnit := &server.Object{
-		ObjClass:    object.ClassPlayer,
-		UpdateData:  unsafe.Pointer(sourceUpdate),
-		HealthData:  &server.HealthData{Cur: 55, Max: 100},
-		PoisonLevel: 3,
-		SlowStacks:  4,
-		StatusTimer: 0x5566,
-		Experience:  123.5,
-		Direction1:  server.Dir16(0x7788),
+		ObjClass:        object.ClassPlayer,
+		UpdateData:      unsafe.Pointer(sourceUpdate),
+		HealthData:      &server.HealthData{Cur: 55, Max: 100},
+		PoisonLevel:     3,
+		SlowStacks:      4,
+		StatusTimer:     0x5566,
+		Experience:      123.5,
+		FacingDirection: server.Dir16(0x7788),
 	}
 	payload := writePlayerSaveTestPayload(t, func(cf *cryptfile.CryptFile) error {
 		return playerStatusWriteNative41AA30(cf, sourceUnit, &server.PlayerInfo{})
@@ -262,10 +262,10 @@ func TestPlayerStatusReadNative41AA30RestoresFixedWidthFields(t *testing.T) {
 			targetUnit.HealthData.Cur, targetUnit.HealthData.Max, targetUpdate.ManaCur, targetUpdate.ManaMax)
 	}
 	if targetUnit.PoisonLevel != 3 || targetUnit.SlowStacks != 4 || targetUnit.StatusTimer != 0x5566 ||
-		targetUnit.Experience != 123.5 || targetUnit.Direction1 != 0x7788 || targetUnit.Direction2 != 0x7788 {
+		targetUnit.Experience != 123.5 || targetUnit.FacingDirection != 0x7788 || targetUnit.NextFacingDirection != 0x7788 {
 		t.Fatalf("loaded status = poison %d fields %d/%x experience %.1f direction %x/%x",
 			targetUnit.PoisonLevel, targetUnit.SlowStacks, targetUnit.StatusTimer, targetUnit.Experience,
-			targetUnit.Direction1, targetUnit.Direction2)
+			targetUnit.FacingDirection, targetUnit.NextFacingDirection)
 	}
 	wantEvents := []string{
 		"exists:3344", "max-hp:100", "hp:100", "max-mana:90", "refresh-mana",

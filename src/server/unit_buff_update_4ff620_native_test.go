@@ -51,8 +51,8 @@ func TestUnitBuffUpdateNative4FF620ObjectLayouts(t *testing.T) {
 		{"DamageSource width", unsafe.Sizeof(Object{}.DamageSource), unsafe.Sizeof(uintptr(0))},
 		{"Field131 offset", unsafe.Offsetof(Object{}.DamageType), wantDamageType},
 		{"Field131 width", unsafe.Sizeof(Object{}.DamageType), 4},
-		{"SpeedCur offset", unsafe.Offsetof(Object{}.SpeedCur), wantSpeed},
-		{"SpeedCur width", unsafe.Sizeof(Object{}.SpeedCur), 4},
+		{"SpeedCur offset", unsafe.Offsetof(Object{}.MovementSpeed), wantSpeed},
+		{"SpeedCur width", unsafe.Sizeof(Object{}.MovementSpeed), 4},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -75,7 +75,7 @@ func TestUnitBuffUpdateNative4FF620PreservesPointerAndAccessorOrder(t *testing.T
 	unit.DamageSource = marker
 	unit.DamageType = math.MaxUint32
 	unit.ObjClass = object.ClassPlayer | object.Class(0x80000000)
-	unit.SpeedCur = -3.5
+	unit.MovementSpeed = -3.5
 
 	var events []string
 	buffLoads := 0
@@ -175,12 +175,12 @@ func TestUnitBuffUpdateNative4FF620PreservesPointerAndAccessorOrder(t *testing.T
 		loadSpeed: func(got *Object) float32 {
 			events = append(events, "speed")
 			checkUnit("load speed", got)
-			return got.SpeedCur
+			return got.MovementSpeed
 		},
 		storeSpeed: func(got *Object, value float32) {
 			events = append(events, "store-speed")
 			checkUnit("store speed", got)
-			got.SpeedCur = value
+			got.MovementSpeed = value
 		},
 	}
 
@@ -196,8 +196,8 @@ func TestUnitBuffUpdateNative4FF620PreservesPointerAndAccessorOrder(t *testing.T
 	if buffLoads != 33 {
 		t.Fatalf("Buffs loads = %d, want initial gate plus 32 live loop loads", buffLoads)
 	}
-	if unit.DamageSource != nil || unit.DamageType != 13 || unit.BuffsDur[16] != 0 || unit.BuffsPower[16] != 0 || unit.SpeedCur != -4.375 {
-		t.Fatalf("native state = obj130:%p type:%d duration:%d power:%d speed:%g", unit.DamageSource, unit.DamageType, unit.BuffsDur[16], unit.BuffsPower[16], unit.SpeedCur)
+	if unit.DamageSource != nil || unit.DamageType != 13 || unit.BuffsDur[16] != 0 || unit.BuffsPower[16] != 0 || unit.MovementSpeed != -4.375 {
+		t.Fatalf("native state = obj130:%p type:%d duration:%d power:%d speed:%g", unit.DamageSource, unit.DamageType, unit.BuffsDur[16], unit.BuffsPower[16], unit.MovementSpeed)
 	}
 	runtime.KeepAlive(marker)
 	runtime.KeepAlive(unit)
@@ -207,10 +207,10 @@ func TestUnitBuffUpdate4FF620ServerBindingFlagAndSlowPaths(t *testing.T) {
 	var s Server
 	s.SetTickRate(60)
 	unit := &Object{
-		ObjClass: object.ClassClientPersist,
-		ObjFlags: object.Flags(0xa5b6c7ff),
-		Buffs:    uint32(1)<<7 | uint32(1)<<9,
-		SpeedCur: 8,
+		ObjClass:      object.ClassClientPersist,
+		ObjFlags:      object.Flags(0xa5b6c7ff),
+		Buffs:         uint32(1)<<7 | uint32(1)<<9,
+		MovementSpeed: 8,
 	}
 	unit.BuffsDur[7] = 1
 	unit.BuffsPower[7] = 0xee
@@ -236,8 +236,8 @@ func TestUnitBuffUpdate4FF620ServerBindingFlagAndSlowPaths(t *testing.T) {
 	if unit.ObjFlags != object.Flags(0xa5b6c7bf) || unit.BuffsPower[7] != 0 || unit.BuffsDur[7] != 0 {
 		t.Fatalf("flag state = flags:%08x duration:%04x power:%02x", uint32(unit.ObjFlags), unit.BuffsDur[7], unit.BuffsPower[7])
 	}
-	if unit.SpeedCur != 10 {
-		t.Fatalf("buff-9 speed = %g, want 10", unit.SpeedCur)
+	if unit.MovementSpeed != 10 {
+		t.Fatalf("buff-9 speed = %g, want 10", unit.MovementSpeed)
 	}
 }
 

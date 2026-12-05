@@ -29,7 +29,7 @@ func TestPlayerConfusedDirectionExport4F7A40PreservesNativePointer(t *testing.T)
 	var pin runtime.Pinner
 	pin.Pin(unit)
 	defer pin.Unpin()
-	unit.Direction2 = server.Dir16(0xffff)
+	unit.NextFacingDirection = server.Dir16(0xffff)
 	unit.NetCode = 1
 	unit.BuffsPower[server.ENCHANT_CONFUSED] = 2
 

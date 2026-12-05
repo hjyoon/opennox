@@ -15,7 +15,7 @@ func TestSpellProjectileUpdate53B940TracksNativeTarget(t *testing.T) {
 	source := new(Object)
 	target := &Object{WorldPosition: types.Ptf(13, 14)}
 	update := &SpellProjectileUpdateData{Owner: owner, Target: target, Source: source, SpellID: 42}
-	missile := &Object{WorldPosition: types.Ptf(10, 10), HorizontalVelocity: types.Ptf(-1, 0), SpeedCur: 10, LifetimeStartFrame: 10, UpdateData: unsafe.Pointer(update)}
+	missile := &Object{WorldPosition: types.Ptf(10, 10), HorizontalVelocity: types.Ptf(-1, 0), MovementSpeed: 10, LifetimeStartFrame: 10, UpdateData: unsafe.Pointer(update)}
 	lifetimeCalls := 0
 	SpellProjectileUpdate53B940(missile, SpellProjectileUpdateRuntime53B940{
 		Frame:    func() uint32 { return 12 },
@@ -52,7 +52,7 @@ func TestSpellProjectileUpdate53B940ClearsDestroyedPointersAndRetargets(t *testi
 	deadTarget := &Object{ObjFlags: object.FlagDead}
 	newTarget := &Object{WorldPosition: types.Ptf(0, 10)}
 	update := &SpellProjectileUpdateData{Owner: owner, Target: deadTarget, Source: source, SpellID: 31}
-	missile := &Object{HorizontalVelocity: types.Ptf(3, 4), SpeedCur: 10, LifetimeStartFrame: 10, StateFrame: 15, UpdateData: unsafe.Pointer(update)}
+	missile := &Object{HorizontalVelocity: types.Ptf(3, 4), MovementSpeed: 10, LifetimeStartFrame: 10, StateFrame: 15, UpdateData: unsafe.Pointer(update)}
 	frame := uint32(20)
 	searches := 0
 	lifetimeKeys := []string{}

@@ -23,7 +23,7 @@ func TestFrogInit4F03B0NativeLayout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdateData},
-		{"Object.Direction2", unsafe.Offsetof(Object{}.Direction2), wantDirection2},
+		{"Object.Direction2", unsafe.Offsetof(Object{}.NextFacingDirection), wantDirection2},
 		{"FrogInitUpdateData size", unsafe.Sizeof(FrogInitUpdateData{}), 3},
 		{"FrogInitUpdateData.Delay", unsafe.Offsetof(FrogInitUpdateData{}.Delay), 0},
 		{"FrogInitUpdateData.InitSetByte", unsafe.Offsetof(FrogInitUpdateData{}.InitSetByte), 1},
@@ -50,9 +50,9 @@ func TestFrogInit4F03B0NativeUsesCachedPointerAndExactNarrowing(t *testing.T) {
 		guard: 0x5a,
 	}
 	unit := &Object{
-		Direction1: 0x1111,
-		Direction2: 0x2222,
-		UpdateData: unsafe.Pointer(&entry.data),
+		FacingDirection:     0x1111,
+		NextFacingDirection: 0x2222,
+		UpdateData:          unsafe.Pointer(&entry.data),
 	}
 	randomCall := 0
 	got := frogInitNative4F03B0(unit, frogInitNativeDeps4F03B0{
@@ -88,8 +88,8 @@ func TestFrogInit4F03B0NativeUsesCachedPointerAndExactNarrowing(t *testing.T) {
 	if live.data != (FrogInitUpdateData{Delay: 0x44, InitSetByte: 0x55, InitClearByte: 0x66}) || live.guard != 0x5a {
 		t.Fatalf("live record changed = %+v guard=%#x", live.data, live.guard)
 	}
-	if unit.Direction1 != 0x1111 || unit.Direction2 != 0xcdef {
-		t.Fatalf("directions = %#x/%#x", unit.Direction1, unit.Direction2)
+	if unit.FacingDirection != 0x1111 || unit.NextFacingDirection != 0xcdef {
+		t.Fatalf("directions = %#x/%#x", unit.FacingDirection, unit.NextFacingDirection)
 	}
 	if unit.UpdateData != unsafe.Pointer(&live.data) {
 		t.Fatalf("callback UpdateData mutation was lost: %p", unit.UpdateData)
@@ -103,7 +103,7 @@ func TestFrogInit4F03B0NativeUsesExactLogicRNG(t *testing.T) {
 	wantDelay := wantRandom.IntClamp(55, 60)
 	wantDirection := wantRandom.IntClamp(0, 255)
 	update := &FrogInitUpdateData{Delay: 0xaa, InitSetByte: 0xbb, InitClearByte: 0xcc}
-	unit := &Object{Direction1: 0x1357, Direction2: 0x2468, UpdateData: unsafe.Pointer(update)}
+	unit := &Object{FacingDirection: 0x1357, NextFacingDirection: 0x2468, UpdateData: unsafe.Pointer(update)}
 
 	got := s.FrogInit4F03B0(unit)
 	if got != int32(wantDirection) {
@@ -112,8 +112,8 @@ func TestFrogInit4F03B0NativeUsesExactLogicRNG(t *testing.T) {
 	if update.Delay != uint8(wantDelay) || update.InitSetByte != 1 || update.InitClearByte != 0 {
 		t.Fatalf("update = %+v, want delay %d and bytes 1/0", *update, wantDelay)
 	}
-	if unit.Direction1 != 0x1357 || unit.Direction2 != Dir16(uint16(wantDirection)) {
-		t.Fatalf("directions = %#x/%#x, want Direction2 %#x", unit.Direction1, unit.Direction2, wantDirection)
+	if unit.FacingDirection != 0x1357 || unit.NextFacingDirection != Dir16(uint16(wantDirection)) {
+		t.Fatalf("directions = %#x/%#x, want Direction2 %#x", unit.FacingDirection, unit.NextFacingDirection, wantDirection)
 	}
 	if index := s.Rand.Logic.Index(); index != 2 {
 		t.Fatalf("logic RNG index = %d, want 2", index)
@@ -140,7 +140,7 @@ func TestFrogInit4F03B0NativeNilUnitFaultsBeforeRandom(t *testing.T) {
 
 func TestFrogInit4F03B0NativeNilUpdateFaultsAfterFirstRandom(t *testing.T) {
 	randomCalls := 0
-	unit := &Object{Direction1: 0x1111, Direction2: 0x2222}
+	unit := &Object{FacingDirection: 0x1111, NextFacingDirection: 0x2222}
 	defer func() {
 		if recover() == nil {
 			t.Fatal("nil UpdateData did not preserve the original first-byte-store fault")
@@ -148,8 +148,8 @@ func TestFrogInit4F03B0NativeNilUpdateFaultsAfterFirstRandom(t *testing.T) {
 		if randomCalls != 1 {
 			t.Fatalf("RNG calls = %d, want first call only", randomCalls)
 		}
-		if unit.Direction1 != 0x1111 || unit.Direction2 != 0x2222 {
-			t.Fatalf("directions changed to %#x/%#x", unit.Direction1, unit.Direction2)
+		if unit.FacingDirection != 0x1111 || unit.NextFacingDirection != 0x2222 {
+			t.Fatalf("directions changed to %#x/%#x", unit.FacingDirection, unit.NextFacingDirection)
 		}
 	}()
 	frogInitNative4F03B0(unit, frogInitNativeDeps4F03B0{

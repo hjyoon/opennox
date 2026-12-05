@@ -104,9 +104,9 @@ func fxRun(t *testing.T, in fxInput, sourceRef int, want fxState) (fxState, []fx
 	}
 	for n, v := range in.Objects {
 		o := objs[n]
-		*o = Object{WorldPosition: types.Ptf(math.Float32frombits(v[0]), math.Float32frombits(v[1])), PreviousPosition: types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3])), MovementForce: types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5])), LinearDrag: math.Float32frombits(v[6]), SpeedCur: math.Float32frombits(v[7])}
+		*o = Object{WorldPosition: types.Ptf(math.Float32frombits(v[0]), math.Float32frombits(v[1])), PreviousPosition: types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3])), MovementForce: types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5])), LinearDrag: math.Float32frombits(v[6]), MovementSpeed: math.Float32frombits(v[7])}
 	}
-	objs[0].Direction1 = Dir16(in.Direction)
+	objs[0].FacingDirection = Dir16(in.Direction)
 	objs[0].UpdateData = dataref(in.Update)
 	for n := range data {
 		*data[n] = in.Data[n]
@@ -114,9 +114,9 @@ func fxRun(t *testing.T, in fxInput, sourceRef int, want fxState) (fxState, []fx
 
 	randomIndex, created := 0, 0
 	snapshot := func() fxState {
-		s := fxState{Direction: uint16(objs[0].Direction1), Update: dataID(objs[0].UpdateData), RandomIndex: randomIndex, Created: created}
+		s := fxState{Direction: uint16(objs[0].FacingDirection), Update: dataID(objs[0].UpdateData), RandomIndex: randomIndex, Created: created}
 		for n, o := range objs {
-			s.Objects[n] = [8]uint32{math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), math.Float32bits(o.PreviousPosition.X), math.Float32bits(o.PreviousPosition.Y), math.Float32bits(o.MovementForce.X), math.Float32bits(o.MovementForce.Y), math.Float32bits(o.LinearDrag), math.Float32bits(o.SpeedCur)}
+			s.Objects[n] = [8]uint32{math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), math.Float32bits(o.PreviousPosition.X), math.Float32bits(o.PreviousPosition.Y), math.Float32bits(o.MovementForce.X), math.Float32bits(o.MovementForce.Y), math.Float32bits(o.LinearDrag), math.Float32bits(o.MovementSpeed)}
 		}
 		for n, d := range data {
 			s.Data[n] = *d
@@ -143,9 +143,9 @@ func fxRun(t *testing.T, in fxInput, sourceRef int, want fxState) (fxState, []fx
 		case "force":
 			o.MovementForce = types.Ptf(3.1, -7.3)
 		case "speed":
-			o.SpeedCur = 99.1
+			o.MovementSpeed = 99.1
 		case "direction":
-			o.Direction1 = 127
+			o.FacingDirection = 127
 		case "update":
 			o.UpdateData = dataref(1)
 		case "life":

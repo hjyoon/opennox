@@ -271,8 +271,8 @@ func monsterGeneratorSetCreaturePos54ED50(
 			deps.tileAllow(&candidate) == 0 {
 			*destination = candidate
 			direction := DirFromVec(target.WorldPosition.Sub(candidate))
-			template.Direction1 = direction
-			template.Direction2 = direction
+			template.FacingDirection = direction
+			template.NextFacingDirection = direction
 			return true
 		}
 	}
@@ -287,8 +287,8 @@ func monsterGeneratorSetCreaturePos54ED50(
 	}
 	if target != nil {
 		direction := DirFromVec(target.WorldPosition.Sub(generator.WorldPosition))
-		template.Direction1 = direction
-		template.Direction2 = direction
+		template.FacingDirection = direction
+		template.NextFacingDirection = direction
 	}
 	return true
 }
@@ -346,8 +346,8 @@ func monsterGeneratorCopyCreature54F2B0(
 			}
 		}
 	}
-	spawned.Direction1 = template.Direction1
-	spawned.Direction2 = template.Direction1
+	spawned.FacingDirection = template.FacingDirection
+	spawned.NextFacingDirection = template.FacingDirection
 }
 
 func monsterGeneratorSpawn54F070(

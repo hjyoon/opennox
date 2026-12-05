@@ -43,8 +43,8 @@ func TestSummonUnitNativeLayout5016C0(t *testing.T) {
 		got  uintptr
 		want uintptr
 	}{
-		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection1},
-		{"Object.Direction2", unsafe.Offsetof(Object{}.Direction2), wantDirection2},
+		{"Object.Direction1", unsafe.Offsetof(Object{}.FacingDirection), wantDirection1},
+		{"Object.Direction2", unsafe.Offsetof(Object{}.NextFacingDirection), wantDirection2},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.ObjSubClass", unsafe.Offsetof(Object{}.ObjSubClass), wantSubclass},
 		{"Object.NetCode", unsafe.Offsetof(Object{}.NetCode), wantNetCode},
@@ -167,8 +167,8 @@ func TestSummonUnitNative5016C0PreservesCachedUpdatesAndReloadsPlayer(t *testing
 	if want := []string{"new", "create", "order", "acquire", "minimap", "simple", "team"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %q, want %q", events, want)
 	}
-	if created.Direction1 != 0xab || created.Direction2 != 0xab {
-		t.Fatalf("directions = %#x/%#x", created.Direction1, created.Direction2)
+	if created.FacingDirection != 0xab || created.NextFacingDirection != 0xab {
+		t.Fatalf("directions = %#x/%#x", created.FacingDirection, created.NextFacingDirection)
 	}
 	if got := uint32(entryUpdate.StatusFlags); got != 0x12345681 {
 		t.Fatalf("entry status = %#x, want 0x12345681", got)

@@ -24,47 +24,47 @@ const (
 )
 
 type boomCollideHooks4E9770[O, C, P comparable] struct {
-	loadBalanceReady  func() uint32
-	gameDataFloat     func(string) float64
-	floatToInt        func(float32) int32
-	storeDirectDamage func(int32)
-	storeSplashDamage func(int32)
-	storeRange        func(float32)
-	storePushRange    func(float32)
-	storeForce        func(float32)
-	storeBalanceReady func(uint32)
-	gameFlagsCheck    func(uint32) int32
-	findParent        func(O) O
-	classLow          func(O) uint8
-	isEnemy           func(O, O) int32
-	pointFX           func(uint32, O)
-	inversion         func(O, O) int32
-	changeOwner       func(O, O)
-	hasEnchant        func(O, uint32) int32
-	loadDirection     func(O) int16
-	checkDirection    func(O, int16, O) int32
-	audio             func(uint32, O, int32, uint32)
-	loadDirectDamage  func() int32
-	targetDamage      func(O, O, O, int32, uint32) int32
-	scorch            func(O, int32)
-	wallReflect       func(C, O)
-	loadVelocityX     func(O) float32
-	loadVelocityY     func(O) float32
-	vectorDirection   func(float32, float32) int32
-	storeDirection2   func(O, uint16)
-	storeVelocityX    func(O, float32)
-	storeVelocityY    func(O, float32)
-	traceHitPoint     func() P
-	loadPointY        func(P) int32
-	loadPointX        func(P) int32
-	damageMap         func(int32, int32, int32, uint32, O)
-	loadSplashDamage  func() int32
-	loadRange         func() float32
-	mapDamageUnits    func(O, float32, float32, int32, uint32, O, O)
-	loadForce         func() float32
-	loadPushRange     func() float32
-	mapPushUnits      func(O, float32, float32, float32, O, int32, int32)
-	delayedDelete     func(O)
+	loadBalanceReady         func() uint32
+	gameDataFloat            func(string) float64
+	floatToInt               func(float32) int32
+	storeDirectDamage        func(int32)
+	storeSplashDamage        func(int32)
+	storeRange               func(float32)
+	storePushRange           func(float32)
+	storeForce               func(float32)
+	storeBalanceReady        func(uint32)
+	gameFlagsCheck           func(uint32) int32
+	findParent               func(O) O
+	classLow                 func(O) uint8
+	isEnemy                  func(O, O) int32
+	pointFX                  func(uint32, O)
+	inversion                func(O, O) int32
+	changeOwner              func(O, O)
+	hasEnchant               func(O, uint32) int32
+	loadDirection            func(O) int16
+	checkDirection           func(O, int16, O) int32
+	audio                    func(uint32, O, int32, uint32)
+	loadDirectDamage         func() int32
+	targetDamage             func(O, O, O, int32, uint32) int32
+	scorch                   func(O, int32)
+	wallReflect              func(C, O)
+	loadVelocityX            func(O) float32
+	loadVelocityY            func(O) float32
+	vectorDirection          func(float32, float32) int32
+	storeNextFacingDirection func(O, uint16)
+	storeVelocityX           func(O, float32)
+	storeVelocityY           func(O, float32)
+	traceHitPoint            func() P
+	loadPointY               func(P) int32
+	loadPointX               func(P) int32
+	damageMap                func(int32, int32, int32, uint32, O)
+	loadSplashDamage         func() int32
+	loadRange                func() float32
+	mapDamageUnits           func(O, float32, float32, int32, uint32, O, O)
+	loadForce                func() float32
+	loadPushRange            func() float32
+	mapPushUnits             func(O, float32, float32, float32, O, int32, int32)
+	delayedDelete            func(O)
 }
 
 // boomCollide4E9770 preserves GAME.EXE 004E9770. Besides branch results, the
@@ -141,7 +141,7 @@ func boomCollide4E9770[O, C, P comparable](
 
 			scale := math.Float32frombits(boomCollideVelocityScaleBits4E9770)
 			halfX := hooks.loadVelocityX(source) * scale
-			hooks.storeDirection2(source, uint16(direction))
+			hooks.storeNextFacingDirection(source, uint16(direction))
 			hooks.storeVelocityX(source, halfX)
 			halfY := hooks.loadVelocityY(source) * scale
 			hooks.storeVelocityY(source, halfY)

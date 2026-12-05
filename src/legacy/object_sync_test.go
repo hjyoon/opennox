@@ -376,10 +376,10 @@ func TestObjectGetMassCMatchesGAMEEXEContract(t *testing.T) {
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
 			got := &server.Object{
-				BounceScaleBits: 0x13579BDF,
-				Mass:            math.Float32frombits(tc.bits),
-				Direction1:      server.Dir16(0x2468),
-				Direction2:      server.Dir16(0xACE0),
+				BounceScaleBits:     0x13579BDF,
+				Mass:                math.Float32frombits(tc.bits),
+				FacingDirection:     server.Dir16(0x2468),
+				NextFacingDirection: server.Dir16(0xACE0),
 			}
 			beforeMass := math.Float32bits(got.Mass)
 			want := float64(got.Mass)
@@ -393,7 +393,7 @@ func TestObjectGetMassCMatchesGAMEEXEContract(t *testing.T) {
 				t.Fatalf("mass bits: C = %#016x, Go = %#016x", math.Float64bits(result), math.Float64bits(want))
 			}
 			if math.Float32bits(got.Mass) != beforeMass || got.BounceScaleBits != 0x13579BDF ||
-				got.Direction1 != server.Dir16(0x2468) || got.Direction2 != server.Dir16(0xACE0) {
+				got.FacingDirection != server.Dir16(0x2468) || got.NextFacingDirection != server.Dir16(0xACE0) {
 				t.Fatal("mass getter modified the object or an adjacent field")
 			}
 		})

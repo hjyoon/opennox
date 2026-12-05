@@ -95,7 +95,7 @@ func TestMonsterHurtSoundOriginalNative532800(t *testing.T) {
 			unit.ObjClass, unit.UpdateData = object.Class(c.Cls), unsafe.Pointer(updates[c.Update])
 			unit.ObjSubClass, unit.NetCode = 0xdead, 0xc0dec0de
 			unit.WorldPosition, unit.MovementForce = types.Ptf(100, 200), types.Ptf(0.75, -0.5)
-			unit.Direction1, unit.Direction2 = 0xabcd, 0xbabe
+			unit.FacingDirection, unit.NextFacingDirection = 0xabcd, 0xbabe
 			frame, fps := c.Frame, c.FPS
 			state := func() hurtSoundOriginalState532800 {
 				v := hurtSoundOriginalState532800{Cls: uint32(unit.ObjClass), Frame: frame, FPS: fps, Update: -1}

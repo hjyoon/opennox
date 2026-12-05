@@ -147,9 +147,9 @@ func TestMonsterMainHealthRetreat547210OriginalRejections(t *testing.T) {
 			case "no-max":
 				unit.HealthData.Max = 0
 			case "stationary":
-				unit.SpeedBase = math.Nextafter32(float32(0.0099999998), 0)
+				unit.BaseMovementSpeed = math.Nextafter32(float32(0.0099999998), 0)
 			case "NaN-speed":
-				unit.SpeedBase = float32(math.NaN())
+				unit.BaseMovementSpeed = float32(math.NaN())
 			case "recent-move":
 				update.MoveAttemptFrame = s.Frame() - 89
 			case "wrapped-recent-move":

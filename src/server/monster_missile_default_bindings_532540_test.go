@@ -35,7 +35,7 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 			t.Cleanup(s.Map.Free)
 			s.Walls.byPos = make([]*Wall, wallsPerBucket*WallGridSize)
 			monsterType := &ObjectType{s: &s.Types, ind: 1, id: "NativeMissileOwner", class: object.ClassMonster, flags: object.FlagNoCollide}
-			missileType := &ObjectType{s: &s.Types, ind: 2, id: "NativeMissileProjectile", class: object.ClassMissile, flags: object.FlagNoCollide, Speed: 12}
+			missileType := &ObjectType{s: &s.Types, ind: 2, id: "NativeMissileProjectile", class: object.ClassMissile, flags: object.FlagNoCollide, InitialMovementSpeed: 12}
 			s.Types.byID = map[string]*ObjectType{"nativemissileowner": monsterType, "nativemissileprojectile": missileType}
 			s.Types.byInd = []*ObjectType{nil, monsterType, missileType}
 			u := s.NewObjectByTypeID("NativeMissileOwner")
@@ -45,7 +45,7 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 			u.UpdateData = unsafe.Pointer(d)
 			u.WorldPosition = types.Ptf(300, 300)
 			u.Shape.Circle.Radius = 10
-			u.Direction1 = 0
+			u.FacingDirection = 0
 			if mode == "outside-map" {
 				u.WorldPosition.X = -50
 			}
@@ -106,13 +106,13 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 			} else if deleted != nil {
 				t.Fatal("clear ordinary trace deleted a projectile")
 			}
-			if o == nil || o.Server() != s || o.TypeInd != 2 || o.Class() != object.ClassMissile || o.SpeedCur != 12 || s.Objs.Alive != before+1 {
+			if o == nil || o.Server() != s || o.TypeInd != 2 || o.Class() != object.ClassMissile || o.MovementSpeed != 12 || s.Objs.Alive != before+1 {
 				t.Fatal("ordinary registered factory result differs")
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(o)) <= math.MaxUint32 {
 				t.Fatal("ordinary projectile pointer below4GiB")
 			}
-			if mode == "clear-map" && (o.HorizontalVelocity.X <= 0 || o.HorizontalVelocity.Y <= 0 || o.Direction1 != u.Direction1 || o.Direction2 != u.Direction1) {
+			if mode == "clear-map" && (o.HorizontalVelocity.X <= 0 || o.HorizontalVelocity.Y <= 0 || o.FacingDirection != u.FacingDirection || o.NextFacingDirection != u.FacingDirection) {
 				t.Fatal("ordinary created projectile final trajectory/directions")
 			}
 		})

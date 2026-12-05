@@ -35,7 +35,7 @@ func TestDurationRayStopNative4FEF90Layout(t *testing.T) {
 		{"DurSpell.Target48", unsafe.Offsetof(DurSpell{}.Target), wantTarget},
 		{"DurSpell.Sub108", unsafe.Offsetof(DurSpell{}.CurrentRayHead), wantCurrentRayHead},
 		{"DurSpell.Next", unsafe.Offsetof(DurSpell{}.Next), wantNext},
-		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection},
+		{"Object.Direction1", unsafe.Offsetof(Object{}.FacingDirection), wantDirection},
 		{"Caster16 width", unsafe.Sizeof(DurSpell{}.Caster), unsafe.Sizeof(uintptr(0))},
 		{"Target48 width", unsafe.Sizeof(DurSpell{}.Target), unsafe.Sizeof(uintptr(0))},
 		{"Sub108 width", unsafe.Sizeof(DurSpell{}.CurrentRayHead), unsafe.Sizeof(uintptr(0))},
@@ -49,9 +49,9 @@ func TestDurationRayStopNative4FEF90Layout(t *testing.T) {
 }
 
 func TestDurationRayStopNative4FEF90PreservesHighPointersAndLiveReloads(t *testing.T) {
-	caster := &Object{Direction1: 0xcd}
-	caster2 := &Object{Direction1: 0xee}
-	caster3 := &Object{Direction1: 0xff}
+	caster := &Object{FacingDirection: 0xcd}
+	caster2 := &Object{FacingDirection: 0xee}
+	caster3 := &Object{FacingDirection: 0xff}
 	who := &Object{}
 	record := &DurSpell{Spell: 59, Caster: caster}
 

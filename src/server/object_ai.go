@@ -283,7 +283,7 @@ func (s *Server) findVisibleEnemyInCircle_533460(searcher *Object, searchRadius,
 		}
 		targetDelta := candidate.Pos().Sub(searcher.Pos())
 		distance := float32(math.Sqrt(float64(targetDelta.X*targetDelta.X+targetDelta.Y*targetDelta.Y)) + distanceBias_583B28)
-		facing := searcher.Direction1.Vec()
+		facing := searcher.FacingDirection.Vec()
 		if !requireForwardCone || targetDelta.Y/distance*facing.Y+targetDelta.X/distance*facing.X > forwardDotMin_58350C {
 			distanceScore := distance
 			if candidate.HasEnchant(ENCHANT_VILLAIN) {

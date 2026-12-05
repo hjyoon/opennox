@@ -115,8 +115,8 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 	for i, o := range objects {
 		o.TypeInd = in.Types[i]
 		o.WorldPosition = types.Ptf(math.Float32frombits(in.Positions[i][0]), math.Float32frombits(in.Positions[i][1]))
-		o.Direction1 = Dir16(0xa100 + i)
-		o.Direction2 = Dir16(0xb200 + i)
+		o.FacingDirection = Dir16(0xa100 + i)
+		o.NextFacingDirection = Dir16(0xb200 + i)
 		o.HorizontalVelocity = types.Ptf(1.25, -2.5)
 		o.LinearDrag = 7
 		o.ObjNext = obj(in.Links[i])
@@ -141,7 +141,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		s := coreState()
 		rows := make([][]int64, 46)
 		for i, o := range objects {
-			rows[i] = []int64{int64(o.TypeInd), int64(spellIndex(collisions[i].Spell)), int64(o.Direction1), int64(o.Direction2), int64(math.Float32bits(o.HorizontalVelocity.X)), int64(math.Float32bits(o.HorizontalVelocity.Y)), int64(math.Float32bits(o.LinearDrag)), int64(math.Float32bits(o.WorldPosition.X)), int64(math.Float32bits(o.WorldPosition.Y)), int64(index(o.ObjNext)), int64(index(o.ObjOwner))}
+			rows[i] = []int64{int64(o.TypeInd), int64(spellIndex(collisions[i].Spell)), int64(o.FacingDirection), int64(o.NextFacingDirection), int64(math.Float32bits(o.HorizontalVelocity.X)), int64(math.Float32bits(o.HorizontalVelocity.Y)), int64(math.Float32bits(o.LinearDrag)), int64(math.Float32bits(o.WorldPosition.X)), int64(math.Float32bits(o.WorldPosition.Y)), int64(index(o.ObjNext)), int64(index(o.ObjOwner))}
 		}
 		s["head"], s["objects"] = head, rows
 		return s
@@ -153,8 +153,8 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 			ob[i].allow(unsafe.Pointer(&o.TypeInd), unsafe.Sizeof(o.TypeInd))
 			ob[i].allow(unsafe.Pointer(&o.WorldPosition), unsafe.Sizeof(o.WorldPosition))
 			ob[i].allow(unsafe.Pointer(&o.ObjOwner), unsafe.Sizeof(o.ObjOwner))
-			ob[i].allow(unsafe.Pointer(&o.Direction1), unsafe.Sizeof(o.Direction1))
-			ob[i].allow(unsafe.Pointer(&o.Direction2), unsafe.Sizeof(o.Direction2))
+			ob[i].allow(unsafe.Pointer(&o.FacingDirection), unsafe.Sizeof(o.FacingDirection))
+			ob[i].allow(unsafe.Pointer(&o.NextFacingDirection), unsafe.Sizeof(o.NextFacingDirection))
 			ob[i].allow(unsafe.Pointer(&o.HorizontalVelocity), unsafe.Sizeof(o.HorizontalVelocity))
 			ob[i].allow(unsafe.Pointer(&o.LinearDrag), unsafe.Sizeof(o.LinearDrag))
 			cb[i].allow(unsafe.Pointer(&collisions[i].Spell), unsafe.Sizeof(collisions[i].Spell))
@@ -228,8 +228,8 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		case "next-spell":
 			collisions[6].Spell = other
 		case "projectile-fields":
-			objects[current].Direction1 = 0x1234
-			objects[current].Direction2 = 0x5678
+			objects[current].FacingDirection = 0x1234
+			objects[current].NextFacingDirection = 0x5678
 			objects[current].HorizontalVelocity = types.Ptf(1.25, 2.5)
 			objects[current].LinearDrag = 9
 		case "projectile-spell":

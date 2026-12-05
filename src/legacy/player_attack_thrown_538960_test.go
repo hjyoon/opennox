@@ -92,12 +92,12 @@ func newPlayerAttackThrownFixture538960(t *testing.T, flag object.WeaponClass) *
 	srv := installPlayerAttackProjectileServer538960(t)
 	f := &playerAttackThrownFixture538960{
 		owner: &server.Object{
-			ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(100, 200), Direction1: 17,
+			ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(100, 200), FacingDirection: 17,
 		},
 		weapon: &server.Object{
 			TypeInd: 0x3211, ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(flag),
 		},
-		projectile: &server.Object{SpeedCur: 7},
+		projectile: &server.Object{MovementSpeed: 7},
 		update:     &server.PlayerUpdateData{AnimationFrame: 1, AnimationPaddingByte: 0x65, AnimationPaddingWord: 0x9876},
 		player:     &server.Player{WeaponEquip: uint32(flag), PlayerInd: 3},
 		attrs:      &server.ModifierInitData{},
@@ -251,8 +251,8 @@ func TestPlayerAttackThrown538960NativeChakramCachesUpdateAndReadsFreshFields(t 
 	attrs := f.deps.ApplyModifierAttrs
 	f.deps.ApplyModifierAttrs = func(projectile *server.Object, data *server.ModifierInitData) {
 		attrs(projectile, data)
-		f.owner.Direction1 = 0xab34
-		projectile.SpeedCur = 10.5
+		f.owner.FacingDirection = 0xab34
+		projectile.MovementSpeed = 10.5
 	}
 	direction := f.deps.Direction
 	f.deps.Direction = func(dir server.Dir16) types.Pointf {
@@ -271,9 +271,9 @@ func TestPlayerAttackThrown538960NativeChakramCachesUpdateAndReadsFreshFields(t 
 		replacementData.Reflections != 99 || replacementData.ReturnState != 77 {
 		t.Fatalf("cached/fresh chakram data = %+v / %+v", *f.chakram, *replacementData)
 	}
-	if f.projectile.HorizontalVelocity != types.Ptf(2.625, -5.25) || f.projectile.Direction1 != 0xab34 || f.projectile.Direction2 != 0xab34 ||
+	if f.projectile.HorizontalVelocity != types.Ptf(2.625, -5.25) || f.projectile.FacingDirection != 0xab34 || f.projectile.NextFacingDirection != 0xab34 ||
 		f.weapon.InvHolder != f.projectile {
-		t.Fatalf("chakram motion/holder = %v/%#x/%#x/%p", f.projectile.HorizontalVelocity, f.projectile.Direction1, f.projectile.Direction2, f.weapon.InvHolder)
+		t.Fatalf("chakram motion/holder = %v/%#x/%#x/%p", f.projectile.HorizontalVelocity, f.projectile.FacingDirection, f.projectile.NextFacingDirection, f.weapon.InvHolder)
 	}
 	if f.update.NextAttackFrame != 6 || f.update.AnimationFrame != 2 || f.update.AnimationPaddingByte != 0x65 || f.update.AnimationPaddingWord != 0x9876 {
 		t.Fatalf("chakram deadline/frame/neighbors = %d/%d/%#x/%#x", f.update.NextAttackFrame, f.update.AnimationFrame, f.update.AnimationPaddingByte, f.update.AnimationPaddingWord)

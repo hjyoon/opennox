@@ -118,7 +118,7 @@ func TestMonsterLookAtNative5125A0StackBoundaries(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			srv := newMoverStateServer(t)
 			update := new(MonsterUpdateData)
-			unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), serverHandle: srv.handle, WorldPosition: types.Ptf(-7, 7), Direction1: 64, Direction2: 64}
+			unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), serverHandle: srv.handle, WorldPosition: types.Ptf(-7, 7), FacingDirection: 64, NextFacingDirection: 64}
 			update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{9, 8, 7, 6}}
 			switch mode {
 			case "idle":
@@ -150,8 +150,8 @@ func TestMonsterLookAtNative5125A0StackBoundaries(t *testing.T) {
 			// 00512601/00512604 store only the two coordinate arguments.
 			wantArgs := oldStack[wantIndex].Args
 			wantArgs[0], wantArgs[1] = 0x3d918bf0, 0x41612318
-			if head.Type() != ai.ACTION_FACE_LOCATION || head.Args != wantArgs || unit.Direction1 != 64 || unit.Direction2 != 64 {
-				t.Fatalf("face action/direct directions = %+v/%d/%d", head, unit.Direction1, unit.Direction2)
+			if head.Type() != ai.ACTION_FACE_LOCATION || head.Args != wantArgs || unit.FacingDirection != 64 || unit.NextFacingDirection != 64 {
+				t.Fatalf("face action/direct directions = %+v/%d/%d", head, unit.FacingDirection, unit.NextFacingDirection)
 			}
 		})
 	}

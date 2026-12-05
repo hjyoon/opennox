@@ -65,7 +65,7 @@ func TestBasicSenderTypeCoordinatesAndDirectionOrder5187E0(t *testing.T) {
 		unit.WorldPosition.Y = -123.75
 		unit.ObjClass = object.ClassMissile
 		unit.ObjSubClass = 0x30
-		unit.Direction1 = 0x8123
+		unit.FacingDirection = 0x8123
 		return 0x1234
 	}
 	rt.FloatToInt = func(v float32) int32 {
@@ -88,7 +88,7 @@ func TestBasicSenderTypeCoordinatesAndDirectionOrder5187E0(t *testing.T) {
 		if index != -32477 {
 			t.Fatal("direction WORD sign extension/live reload", index)
 		}
-		unit.Direction1 = 0
+		unit.FacingDirection = 0
 		unit.ObjClass = 0
 		return IndexedDirectionVector509E20{X: -1, Y: -1}
 	}

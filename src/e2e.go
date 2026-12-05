@@ -3969,7 +3969,7 @@ func (sc *e2eScenario) ArmEnergyBolt(name string) {
 		update.ManaPrev = update.ManaCur
 		update.CursorTarget = target
 		direction := server.DirFromVec(target.WorldPosition.Sub(player.WorldPosition))
-		player.Direction1, player.Direction2 = direction, direction
+		player.FacingDirection, player.NextFacingDirection = direction, direction
 		rt := noxServer.spells.duration.energyBoltRuntime52E820()
 		e2eLog.Printf("ENERGY BOLT FIXTURE: enemy=%t front=%t interact=%t cursor=%p range=%g player=%v target=%v",
 			rt.IsEnemy(player, target), rt.InFront(player, target), rt.CanInteract(player, target),
@@ -6713,8 +6713,8 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 		update := monster.UpdateDataMonster()
 		update.PreferredEnemy = player
 		direction := server.DirFromVec(player.WorldPosition.Sub(monster.WorldPosition))
-		monster.Direction1 = direction
-		monster.Direction2 = direction
+		monster.FacingDirection = direction
+		monster.NextFacingDirection = direction
 		actions := make([]string, 0, int(update.AIStackIndex)+1)
 		for i := 0; i <= int(update.AIStackIndex) && i < len(update.AIStack); i++ {
 			actions = append(actions, update.AIStack[i].Type().String())
@@ -6772,7 +6772,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 		e2eLog.Printf("MONSTER FIXTURE STATE: frame=%d flags=%#x class=%#x subclass=%#x stack=%d[%s] field137=%d status=%#x def_status=%#x aggression=%g sight=%g flee=%g retreat=%g speed=%g health=%d/%d base=%d melee_range=%g missile_range=%g current=%p preferred=%p seen=%d buffs=%#x weapon=%#x armor=%#x",
 			noxServer.Frame(), uint32(monster.ObjFlags), uint32(monster.ObjClass), uint32(monster.ObjSubClass),
 			update.AIStackIndex, strings.Join(actions, ","), update.ActionResetFrame, uint32(update.StatusFlags), uint32(defStatus),
-			update.Aggression, update.SightRange, update.FleeRange, update.RetreatLevel, monster.SpeedBase,
+			update.Aggression, update.SightRange, update.FleeRange, update.RetreatLevel, monster.BaseMovementSpeed,
 			healthCur, healthMax, healthBase, meleeRange, missileRange, update.CurrentEnemy, update.PreferredEnemy,
 			update.SightTargetCount, monster.Buffs, update.WeaponEquipFlags, update.ArmorEquipFlags)
 		if target := e2e.monsterWorldTarget; target != nil {
@@ -6866,7 +6866,7 @@ func (sc *e2eScenario) SelectPlacedMonster(typeID string, offset image.Point, na
 		e2eLog.Printf("PLACED MONSTER STATE: frame=%d flags=%#x class=%#x subclass=%#x stack=%d[%s] field137=%d status=%#x def_status=%#x aggression=%g sight=%g flee=%g retreat=%g speed=%g health=%d/%d base=%d melee_range=%g missile_range=%g current=%p preferred=%p seen=%d buffs=%#x weapon=%#x armor=%#x",
 			noxServer.Frame(), uint32(monster.ObjFlags), uint32(monster.ObjClass), uint32(monster.ObjSubClass),
 			update.AIStackIndex, strings.Join(actions, ","), update.ActionResetFrame, uint32(update.StatusFlags), uint32(defStatus),
-			update.Aggression, update.SightRange, update.FleeRange, update.RetreatLevel, monster.SpeedBase,
+			update.Aggression, update.SightRange, update.FleeRange, update.RetreatLevel, monster.BaseMovementSpeed,
 			healthCur, healthMax, healthBase, meleeRange, missileRange, update.CurrentEnemy, update.PreferredEnemy,
 			update.SightTargetCount, monster.Buffs, update.WeaponEquipFlags, update.ArmorEquipFlags)
 	})
@@ -6997,7 +6997,7 @@ func (sc *e2eScenario) PrepareUrchinRangedAttack(name string) {
 		}
 		update.CurrentEnemy, update.PreferredEnemy = player, player
 		direction := server.DirFromVec(player.WorldPosition.Sub(monster.WorldPosition))
-		monster.Direction1, monster.Direction2 = direction, direction
+		monster.FacingDirection, monster.NextFacingDirection = direction, direction
 		asObjectS(player).SetHealth(int(player.HealthData.Max))
 		e2e.monsterPlayerHP = player.HealthData.Cur
 		noxServer.S().MonsterSetFightTarget515D30(monster, player)
@@ -7042,7 +7042,7 @@ func (sc *e2eScenario) PrepareUrchinFlee(name string) {
 			update.MoveAttemptFrame = 0
 		}
 		direction := server.DirFromVec(player.WorldPosition.Sub(monster.WorldPosition))
-		monster.Direction1, monster.Direction2 = direction, direction
+		monster.FacingDirection, monster.NextFacingDirection = direction, direction
 		e2e.urchinFleeSeen = false
 		e2e.urchinFleeFrame = 0
 		e2e.urchinFleeOrigin = monster.WorldPosition
@@ -7332,7 +7332,7 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 				}
 			}
 			if clear {
-				player.Direction1, player.Direction2 = direction, direction
+				player.FacingDirection, player.NextFacingDirection = direction, direction
 				selected = true
 				break
 			}
@@ -7358,7 +7358,7 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 		e2eLog.Printf("URCHIN MAGIC MISSILE PREPARED: player=%p monster=%p frame=%d health=%d distance=%.3f mana=%d/%d direction=%d mouse=%v missiles=%d spread=%d spawn_distance=%g",
 			player, monster, noxServer.Frame(), e2e.urchinMagicHealth,
 			math.Hypot(float64(monster.WorldPosition.X-player.WorldPosition.X), float64(monster.WorldPosition.Y-player.WorldPosition.Y)),
-			playerUpdate.ManaCur, playerUpdate.ManaMax, player.Direction1, mouse, missileCount, opts.Spread, spawnDistance)
+			playerUpdate.ManaCur, playerUpdate.ManaMax, player.FacingDirection, mouse, missileCount, opts.Spread, spawnDistance)
 	})
 }
 
@@ -7418,7 +7418,7 @@ func (sc *e2eScenario) AssertMonsterShieldWear(name string) {
 		var playerPos, monsterPos, monsterPrevPos types.Pointf
 		if player != nil {
 			playerPos = player.WorldPosition
-			playerDir = player.Direction1
+			playerDir = player.FacingDirection
 			if player.HealthData != nil {
 				playerHP = player.HealthData.Cur
 			}
@@ -7429,7 +7429,7 @@ func (sc *e2eScenario) AssertMonsterShieldWear(name string) {
 				monsterPos = monster.WorldPosition
 				monsterPrevPos = monster.PreviousPosition
 				front = legacy.Nox_server_testTwoPointsAndDirection_4E6E50(
-					player.WorldPosition, int16(player.Direction1), monster.PreviousPosition,
+					player.WorldPosition, int16(player.FacingDirection), monster.PreviousPosition,
 				)
 			}
 		}

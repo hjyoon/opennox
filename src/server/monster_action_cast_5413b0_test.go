@@ -44,8 +44,8 @@ func TestMonsterActionCast5413B0ObjectRecoilPreservesNativeTarget(t *testing.T) 
 	if gotArg.Pos != (types.Ptf(47.15, 84.65)) {
 		t.Fatalf("recoil position = %v", gotArg.Pos)
 	}
-	if unit.Direction2 != DirFromVec(gotArg.Pos.Sub(unit.WorldPosition)) {
-		t.Fatalf("direction = %d", unit.Direction2)
+	if unit.NextFacingDirection != DirFromVec(gotArg.Pos.Sub(unit.WorldPosition)) {
+		t.Fatalf("direction = %d", unit.NextFacingDirection)
 	}
 }
 

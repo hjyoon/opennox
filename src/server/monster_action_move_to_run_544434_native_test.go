@@ -20,9 +20,9 @@ import (
 // TEST C0 first stops on less or unordered; TEST C0|C3 then starts only
 // on ordered greater. The original run helpers honor AlwaysRun/NeverRun.
 func TestMonsterActionMoveToRun544434NativeOriginalBands(t *testing.T) {
-	unit, freeUnit := alloc.NewHigh(Object{ObjClass: object.ClassMonster, SpeedBase: 2})
+	unit, freeUnit := alloc.NewHigh(Object{ObjClass: object.ClassMonster, BaseMovementSpeed: 2})
 	t.Cleanup(freeUnit)
-	*unit = Object{ObjClass: object.ClassMonster, SpeedBase: 2}
+	*unit = Object{ObjClass: object.ClassMonster, BaseMovementSpeed: 2}
 	update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 	t.Cleanup(freeUpdate)
 	owner, freeOwner := alloc.NewHigh(Object{ObjClass: object.ClassPlayer})

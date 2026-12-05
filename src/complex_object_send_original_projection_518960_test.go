@@ -212,7 +212,7 @@ func TestComplexObjectPacketExistingGoProjection518960(t *testing.T) {
 			if err := srv.Types.ReadObjectType(&things.Thing{Name: fmt.Sprintf("ComplexProjectionFrames%d", index), Draw: draw}); err != nil {
 				t.Fatal(err)
 			}
-			*unit = server.Object{TypeInd: c.Type, ObjClass: object.Class(n.Class), ObjSubClass: object.SubClass(n.Subclass), ObjFlags: object.Flags(0x1000000), UpdateData: unsafe.Pointer(update), NetCode: n.Primary, Extent: n.Secondary, DamageFrame: n.LastFrame, Direction1: server.Dir16(n.Direction)}
+			*unit = server.Object{TypeInd: c.Type, ObjClass: object.Class(n.Class), ObjSubClass: object.SubClass(n.Subclass), ObjFlags: object.Flags(0x1000000), UpdateData: unsafe.Pointer(update), NetCode: n.Primary, Extent: n.Secondary, DamageFrame: n.LastFrame, FacingDirection: server.Dir16(n.Direction)}
 			unit.WorldPosition.X, unit.WorldPosition.Y = math.Float32frombits(n.X), math.Float32frombits(n.Y)
 			*health = server.HealthData{Cur: n.CurrentHP, Max: 65535}
 			unit.HealthData = nil

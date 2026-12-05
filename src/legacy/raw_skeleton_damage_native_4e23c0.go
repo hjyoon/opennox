@@ -68,7 +68,7 @@ func rawSkeletonOffsets4E23C0() [7]uintptr {
 		unsafe.Offsetof(server.Object{}.WorldPosition),
 		unsafe.Offsetof(server.Object{}.PreviousPosition),
 		unsafe.Offsetof(server.Object{}.PreviousPosition) + 4,
-		unsafe.Offsetof(server.Object{}.Direction1),
+		unsafe.Offsetof(server.Object{}.FacingDirection),
 		unsafe.Offsetof(server.Object{}.UpdateData),
 		unsafe.Offsetof(server.MonsterUpdateData{}.AnimationFrameCount),
 		unsafe.Offsetof(server.MonsterUpdateData{}.AnimationFrame),

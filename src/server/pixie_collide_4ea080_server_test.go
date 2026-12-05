@@ -62,8 +62,8 @@ func TestPixieCollide4EA080NativeLayout(t *testing.T) {
 		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
 		{"Object.NewPos", unsafe.Offsetof(Object{}.NextPosition), wantNewPos},
 		{"Object.VelVec", unsafe.Offsetof(Object{}.HorizontalVelocity), wantVelocity},
-		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection1},
-		{"Object.Direction2", unsafe.Offsetof(Object{}.Direction2), wantDirection2},
+		{"Object.Direction1", unsafe.Offsetof(Object{}.FacingDirection), wantDirection1},
+		{"Object.Direction2", unsafe.Offsetof(Object{}.NextFacingDirection), wantDirection2},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
 		{"Object.CollideData", unsafe.Offsetof(Object{}.CollideData), wantCollideData},
 		{"Object.Damage", unsafe.Offsetof(Object{}.Damage), wantDamage},
@@ -222,10 +222,10 @@ func TestPixieCollideNative4EA080DamagesMonsterThroughDefaultDamage(t *testing.T
 func TestPixieCollideNative4EA080ReflectiveShieldUsesNativeFields(t *testing.T) {
 	source := &Object{CollideData: unsafe.Pointer(&ProjectileCollideData{}), WorldPosition: types.Ptf(-4, 9)}
 	target := &Object{
-		ObjClass:      4,
-		Buffs:         1 << 27,
-		WorldPosition: types.Ptf(7, -2),
-		Direction1:    Dir16(0x8001),
+		ObjClass:        4,
+		Buffs:           1 << 27,
+		WorldPosition:   types.Ptf(7, -2),
+		FacingDirection: Dir16(0x8001),
 	}
 	events := make([]string, 0, 4)
 	deps := defaultPixieCollideNativeDeps4EA080()
@@ -294,8 +294,8 @@ func TestPixieCollideNative4EA080WallReflectsAdvancesAndDamagesMap(t *testing.T)
 	if source.HorizontalVelocity != (types.Ptf(3, 2)) || source.NextPosition != (types.Ptf(13, 22)) {
 		t.Fatalf("velocity/new position = %v/%v", source.HorizontalVelocity, source.NextPosition)
 	}
-	if want := Dir16(directionFromVector509ED0(3, 2)); source.Direction2 != want {
-		t.Fatalf("Direction2 = %d, want %d", source.Direction2, want)
+	if want := Dir16(directionFromVector509ED0(3, 2)); source.NextFacingDirection != want {
+		t.Fatalf("Direction2 = %d, want %d", source.NextFacingDirection, want)
 	}
 	gridInverse := float64(math.Float32frombits(pixieGridInverseBits4EA080))
 	wantInputs := []uint32{

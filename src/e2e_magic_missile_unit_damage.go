@@ -204,7 +204,7 @@ func (f *e2eMagicMissileUnitFixture) beginCast() {
 		if i%2 == 1 {
 			doff = -doff
 		}
-		dir := server.RoundDir(int(int16(f.caster.Direction1) + doff))
+		dir := server.RoundDir(int(int16(f.caster.FacingDirection) + doff))
 		spawn := f.caster.WorldPosition.Add(dir.Vec().Mul(f.caster.Shape.Circle.Radius + opts.Offset))
 		if !noxServer.MapTraceRay(f.caster.WorldPosition, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 			e2eError(fmt.Errorf("Magic Missile spread ray %d is blocked", i))

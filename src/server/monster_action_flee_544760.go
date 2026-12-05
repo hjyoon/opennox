@@ -60,7 +60,7 @@ func monsterActionFlee544760(unit *Object, hooks monsterActionFleeHooks544760) {
 	if head == nil || head.Type() != ai.ACTION_FLEE {
 		return
 	}
-	if !(unit.SpeedBase >= 0.0099999998) {
+	if !(unit.BaseMovementSpeed >= 0.0099999998) {
 		hooks.pop()
 		return
 	}

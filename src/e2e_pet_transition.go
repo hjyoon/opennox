@@ -45,7 +45,7 @@ func (sc *e2eScenario) CreateTransitionSummons(name string) {
 				e2eError(fmt.Errorf("pet transition: stock type %q is missing", typeID))
 				return
 			}
-			pet := nox_xxx_unitDoSummonAt_5016C0(int32(typ.Ind()), &pos, host, uint8(host.Direction1))
+			pet := nox_xxx_unitDoSummonAt_5016C0(int32(typ.Ind()), &pos, host, uint8(host.FacingDirection))
 			if pet == nil || pet.ObjOwner != host || pet.HealthData == nil || pet.UpdateData == nil {
 				e2eError(fmt.Errorf("pet transition: summon %s is not initialized/owned: %p", typeID, pet))
 				return

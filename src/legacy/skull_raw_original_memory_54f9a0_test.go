@@ -160,8 +160,8 @@ func newSkullRawMemory54F9A0(t *testing.T, in skullRawInput54F9A0) (*skullRawMem
 	m.objectFields = []skullRawField54F9A0{
 		{4, int(unsafe.Offsetof(o.TypeInd)), 2}, {8, int(unsafe.Offsetof(o.ObjClass)), 4},
 		{16, int(unsafe.Offsetof(o.ObjFlags)), 4}, {56, int(unsafe.Offsetof(o.WorldPosition)), 4}, {60, int(unsafe.Offsetof(o.WorldPosition)) + 4, 4},
-		{124, int(unsafe.Offsetof(o.Direction1)), 2}, {126, int(unsafe.Offsetof(o.Direction2)), 2},
-		{176, int(unsafe.Offsetof(o.Shape)) + int(unsafe.Offsetof(o.Shape.Circle)), 4}, {544, int(unsafe.Offsetof(o.SpeedCur)), 4},
+		{124, int(unsafe.Offsetof(o.FacingDirection)), 2}, {126, int(unsafe.Offsetof(o.NextFacingDirection)), 2},
+		{176, int(unsafe.Offsetof(o.Shape)) + int(unsafe.Offsetof(o.Shape.Circle)), 4}, {544, int(unsafe.Offsetof(o.MovementSpeed)), 4},
 		{80, int(unsafe.Offsetof(o.HorizontalVelocity)), 4}, {84, int(unsafe.Offsetof(o.HorizontalVelocity)) + 4, 4},
 	}
 	m.outputs = append(m.outputs, m.objectFields[5], m.objectFields[6], m.objectFields[9], m.objectFields[10])

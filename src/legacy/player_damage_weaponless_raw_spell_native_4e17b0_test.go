@@ -100,7 +100,7 @@ func TestPlayerDamageWeaponlessRawSpellNativeCallback4E17B0Reflect(t *testing.T)
 						source.WorldPosition.X = -20
 					}
 					source.PreviousPosition = types.Ptf(-source.WorldPosition.X, 7)
-					if got := Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), source.WorldPosition)&1 != 0; got != front {
+					if got := Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.FacingDirection), source.WorldPosition)&1 != 0; got != front {
 						t.Fatal("native reflection facing fixture")
 					}
 					blocked := front && typ == object.DamageZapRay

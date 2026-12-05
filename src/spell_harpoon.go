@@ -54,13 +54,13 @@ func (a *abilityHarpoon) createBolt_538890(owner *server.Object, update *server.
 	}
 	spawnDistance := owner.Shape.Circle.Radius + 1.0
 	(*server.HarpoonCollideData)(bolt.CollideData).Owner = owner
-	directionVector := owner.Direction1.Vec()
+	directionVector := owner.FacingDirection.Vec()
 	spawnPosition := owner.Pos().Add(directionVector.Mul(spawnDistance))
 	a.s.CreateObjectAt(bolt, owner, spawnPosition)
-	bolt.HorizontalVelocity = directionVector.Mul(bolt.SpeedCur)
-	direction := owner.Direction1
-	bolt.Direction1 = direction
-	bolt.Direction2 = direction
+	bolt.HorizontalVelocity = directionVector.Mul(bolt.MovementSpeed)
+	direction := owner.FacingDirection
+	bolt.FacingDirection = direction
+	bolt.NextFacingDirection = direction
 	update.HarpoonBolt = bolt
 	update.HarpoonFirstReportFrame = 0
 }
@@ -149,12 +149,12 @@ func (a *abilityHarpoon) Update(bolt *server.Object) {
 			aim := update.Player.CursorPos()
 			acquiredTarget := a.s.FindSpellProjectileTarget_540610(&aim, bolt, 32, a.maxTetherDistance, 0, owner)
 			flight.HomingTarget = acquiredTarget
-			if acquiredTarget != nil && legacy.Nox_server_testTwoPointsAndDirection_4E6E50(bolt.Pos(), int16(bolt.Direction1), acquiredTarget.Pos())&0x1 == 0 {
+			if acquiredTarget != nil && legacy.Nox_server_testTwoPointsAndDirection_4E6E50(bolt.Pos(), int16(bolt.FacingDirection), acquiredTarget.Pos())&0x1 == 0 {
 				flight.HomingTarget = nil
 			}
 		} else {
 			towardTarget := homingTarget.Pos().Sub(bolt.Pos())
-			bolt.HorizontalVelocity = towardTarget.Normalize().Mul(bolt.SpeedCur)
+			bolt.HorizontalVelocity = towardTarget.Normalize().Mul(bolt.MovementSpeed)
 		}
 	}
 	distance := nox_xxx_calcDistance_4E6C00(bolt, owner)
@@ -197,7 +197,7 @@ func (a *abilityHarpoon) Update(bolt *server.Object) {
 		bolt.PreviousPosition = targetPosition
 		bolt.HorizontalVelocity = types.Pointf{}
 		bolt.MovementForce = types.Pointf{}
-		bolt.Direction1 = target.Direction1
+		bolt.FacingDirection = target.FacingDirection
 		a.s.nox_xxx_moveUpdateSpecial_517970(bolt)
 	} else if distance > a.maxFlightDistance {
 		a.breakForOwner(owner, true)

@@ -56,12 +56,12 @@ func monsterActionConfused545140(unit *Object, hooks monsterActionConfusedHooks5
 
 	// Preserve the signed WORD lookup, reload for Y, and original store order.
 	// Each multiply/add uses PC53, then each coordinate spills to binary32.
-	cosine := monsterConfusedDirectionFloat545140(int32(int16(unit.Direction1)) * 2)
+	cosine := monsterConfusedDirectionFloat545140(int32(int16(unit.FacingDirection)) * 2)
 	xWide := monsterRandomWalkMul53_545020(float64(cosine), float64(monsterConfusedAttackDistance545140), hooks.Nearest)
 	xWide = monsterRandomWalkAdd53_545020(xWide, objectForceMemory32_52DF80(unit.WorldPosition.X), hooks.Nearest)
 	x := monsterRandomWalkSpill545020(xWide, hooks.Nearest)
 	item.Args[0] = uintptr(math.Float32bits(x))
-	sine := monsterConfusedDirectionFloat545140(int32(int16(unit.Direction1))*2 + 1)
+	sine := monsterConfusedDirectionFloat545140(int32(int16(unit.FacingDirection))*2 + 1)
 	yWide := monsterRandomWalkMul53_545020(float64(sine), float64(monsterConfusedAttackDistance545140), hooks.Nearest)
 	yWide = monsterRandomWalkAdd53_545020(yWide, objectForceMemory32_52DF80(unit.WorldPosition.Y), hooks.Nearest)
 	item.Args[2] = 0

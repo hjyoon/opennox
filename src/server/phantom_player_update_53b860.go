@@ -69,11 +69,11 @@ func phantomPlayerUpdateNative53B860(source *Object, delayedDelete func(*Object)
 
 	source.NextPosition.X = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(target.WorldPosition.X), dx))
 	source.NextPosition.Y = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(update.Target.WorldPosition.Y), objectForceMemory32_52DF80(dyStored)))
-	direction := uint16(update.Target.Direction1) + 128
+	direction := uint16(update.Target.FacingDirection) + 128
 	if int16(direction) >= 256 {
 		direction &= 255
 	}
-	source.Direction2 = Dir16(direction)
+	source.NextFacingDirection = Dir16(direction)
 }
 
 // PhantomPlayerUpdate53B860 restores GAME.EXE 0053B860 without truncating the

@@ -144,7 +144,7 @@ func (s *Server) playerObjectPacketNative518C30(unit *server.Object) [playerObje
 	binary.LittleEndian.PutUint16(out[3:], unit.TypeInd)
 	binary.LittleEndian.PutUint16(out[5:], uint16(int32(math.RoundToEven(float64(unit.WorldPosition.X)))))
 	binary.LittleEndian.PutUint16(out[7:], uint16(int32(math.RoundToEven(float64(unit.WorldPosition.Y)))))
-	out[9] = playerObjectDirection518C30(unit.Direction1) << packedAnimationFacingShift
+	out[9] = playerObjectDirection518C30(unit.FacingDirection) << packedAnimationFacingShift
 	out[10] = frameIndex
 	out[11] = animationIndex
 	return out

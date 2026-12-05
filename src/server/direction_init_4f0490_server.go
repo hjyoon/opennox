@@ -6,11 +6,11 @@ func directionInitNative4F0490(unit *Object) int32 {
 			return (*DirectionInitData)(unit.InitData)
 		},
 		directionToAngle: directionToAngleNative509E00,
-		storeDirection2: func(unit *Object, angle uint16) {
-			unit.Direction2 = Dir16(angle)
+		storeNextFacingDirection: func(unit *Object, angle uint16) {
+			unit.NextFacingDirection = Dir16(angle)
 		},
-		storeDirection1: func(unit *Object, angle uint16) {
-			unit.Direction1 = Dir16(angle)
+		storeFacingDirection: func(unit *Object, angle uint16) {
+			unit.FacingDirection = Dir16(angle)
 		},
 	})
 }

@@ -33,7 +33,7 @@ func TestChakramRetargetActualCProduction4EB250(t *testing.T) {
 		target, freeTarget := alloc.NewHigh(server.Object{})
 		t.Cleanup(freeTarget)
 		source.ObjClass, source.ObjOwner, source.UpdateData = object.ClassMissile, owner, unsafe.Pointer(update)
-		source.WorldPosition, source.NextPosition, source.SpeedCur = types.Ptf(10, 20), types.Ptf(10, 20), 11
+		source.WorldPosition, source.NextPosition, source.MovementSpeed = types.Ptf(10, 20), types.Ptf(10, 20), 11
 		source.HorizontalVelocity = types.Ptf(6, 5)
 		update.LastHit, update.ReturnState = last, 0xa5
 		*target = server.Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagActive | object.FlagEnabled, WorldPosition: types.Ptf(19, 32), NextPosition: types.Ptf(19, 32)}

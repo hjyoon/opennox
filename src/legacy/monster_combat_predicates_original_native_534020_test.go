@@ -156,7 +156,7 @@ func TestMonsterCombatPredicatesOriginalActualC534020(t *testing.T) {
 		t.Run(row.Name, func(t *testing.T) {
 			c := row.Input
 			*unit = server.Object{ObjClass: object.Class(c.Class), ObjSubClass: object.SubClass(c.Subclass),
-				UpdateData: unsafe.Pointer(update), SpeedCur: math.Float32frombits(c.SpeedBits), Direction1: server.Dir16(c.Direction)}
+				UpdateData: unsafe.Pointer(update), MovementSpeed: math.Float32frombits(c.SpeedBits), FacingDirection: server.Dir16(c.Direction)}
 			*update = server.MonsterUpdateData{MonsterDef: def, Aggression: math.Float32frombits(c.AggressionBits),
 				StatusFlags: object.MonsterStatus(c.Status), WeaponEquipFlags: c.Weapons, ArmorEquipFlags: c.Armor,
 				AIStackIndex: c.Head, IdleSoundFrameOrAction: c.Prefix528}

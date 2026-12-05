@@ -90,7 +90,7 @@ func PlayerObjectSendNative518C30(recipient, unit *Object, stream, health int32,
 			packet[11], packet[10] = 52, byte(recoilFrame)
 		}
 	}
-	vector := runtime.Direction(int32(int16(unit.Direction1)))
+	vector := runtime.Direction(int32(int16(unit.FacingDirection)))
 	direction := byte(vector.X) + 3*byte(vector.Y) + 4
 	if direction > 3 {
 		direction--

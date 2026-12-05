@@ -286,7 +286,7 @@ func (f *e2eAIFearFixture) tick() {
 		if live {
 			magicPos = f.magic.WorldPosition
 		}
-		e2eLog.Printf("AI FEAR PENDING: mode=%s since-cast=%d buffs=%x pos=%v->%v direction=%d magic=%p/%t/%v sound=%d/%d/%d/%d", f.mode, noxServer.Frame()-f.castFrame, target.Buffs, target.WorldPosition, host.WorldPosition, host.Direction1, f.magic, live, magicPos, f.castCount, f.onCount, f.offCount, f.fleeCount)
+		e2eLog.Printf("AI FEAR PENDING: mode=%s since-cast=%d buffs=%x pos=%v->%v direction=%d magic=%p/%t/%v sound=%d/%d/%d/%d", f.mode, noxServer.Frame()-f.castFrame, target.Buffs, target.WorldPosition, host.WorldPosition, host.FacingDirection, f.magic, live, magicPos, f.castCount, f.onCount, f.offCount, f.fleeCount)
 	}
 	if f.applied && !f.moved && noxServer.Frame()-f.lastLog >= 60 {
 		f.lastLog = noxServer.Frame()

@@ -41,7 +41,7 @@ func monsterLookAtFixture5125A0(t *testing.T) (*server.Server, *server.Object, *
 	unit.ObjClass = object.ClassMonster
 	unit.UpdateData = unsafe.Pointer(update)
 	unit.WorldPosition = types.Ptf(8640, -3120)
-	unit.Direction1, unit.Direction2 = 13, 29
+	unit.FacingDirection, unit.NextFacingDirection = 13, 29
 	*update = server.MonsterUpdateData{
 		DetailedPathCount: 2, DetailedPathIndex: 67, WaypointCount: 74, WaypointIndex: 91,
 		AnimationFrameCount: 7, AnimationFrame: 1, AnimationFrameTicks: 2, AnimationFinished: 3,
@@ -81,8 +81,8 @@ func TestMonsterLookAtRealCWrapper5125A0NativeStack(t *testing.T) {
 			if head.Type() != ai.ACTION_FACE_LOCATION || head.Args != [4]uintptr{uintptr(wantX), uintptr(wantY), 0, 0} || head.Started != 0 {
 				t.Fatalf("face action=%+v want coordinates %08x/%08x", head, wantX, wantY)
 			}
-			if unit.Direction1 != 13 || unit.Direction2 != 29 || !srv.AI.StackChanged {
-				t.Fatalf("direction changed immediately or push missing: %d/%d changed=%t", unit.Direction1, unit.Direction2, srv.AI.StackChanged)
+			if unit.FacingDirection != 13 || unit.NextFacingDirection != 29 || !srv.AI.StackChanged {
+				t.Fatalf("direction changed immediately or push missing: %d/%d changed=%t", unit.FacingDirection, unit.NextFacingDirection, srv.AI.StackChanged)
 			}
 			if update.DetailedPathCount != 0 || update.DetailedPathIndex != 0 || update.WaypointCount != 0 || update.WaypointIndex != 0 || update.AnimationFrameCount != 7 ||
 				update.AnimationFrame != 0 || update.AnimationFrameTicks != 0 || update.AnimationFinished != 0 || update.MoveProgressFrame != 1400 || update.ActionResetFrame != 1400 {
@@ -186,20 +186,20 @@ func TestMonsterLookAtRealCWrapper5125A0FaceActionCompletes(t *testing.T) {
 	for _, direction := range []int{1, 7} {
 		t.Run(fmt.Sprint(direction), func(t *testing.T) {
 			srv, unit, update := monsterLookAtFixture5125A0(t)
-			unit.Direction1, unit.Direction2 = 0, 0
+			unit.FacingDirection, unit.NextFacingDirection = 0, 0
 			Nox_xxx_monsterLookAt_5125A0(unit, direction)
 			for tick := 0; tick < 32 && update.AIStackIndex == 1; tick++ {
-				oldDirection := unit.Direction2
+				oldDirection := unit.NextFacingDirection
 				srv.MonsterActionFaceLocation545210(unit)
 				// The normal unit update commits the pending facing each tick.
-				unit.Direction1 = unit.Direction2
+				unit.FacingDirection = unit.NextFacingDirection
 				if tick == 0 {
 					want := server.RoundDir(int(oldDirection) + 8)
 					if direction == 1 {
 						want = server.RoundDir(int(oldDirection) - 8)
 					}
-					if unit.Direction2 != want {
-						t.Fatalf("first facing step=%d want %d", unit.Direction2, want)
+					if unit.NextFacingDirection != want {
+						t.Fatalf("first facing step=%d want %d", unit.NextFacingDirection, want)
 					}
 				}
 			}

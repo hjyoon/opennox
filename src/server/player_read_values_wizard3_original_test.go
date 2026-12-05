@@ -74,7 +74,7 @@ func TestPlayerReadValuesWizard3Original(t *testing.T) {
 			result := playerReadValuesNative4EEDC0(unit, 0, players, deps)
 			got := map[string]uint32{
 				"health": uint32(hp.Cur), "maximum_health": uint32(hp.Max), "mana": uint32(ud.ManaCur), "maximum_mana": uint32(ud.ManaMax),
-				"strength": pl.Info().Strength(), "speed": pl.Info().SpeedStat(), "speed_base_bits32": math.Float32bits(unit.SpeedBase), "mass_bits32": math.Float32bits(unit.Mass),
+				"strength": pl.Info().Strength(), "speed": pl.Info().SpeedStat(), "speed_base_bits32": math.Float32bits(unit.BaseMovementSpeed), "mass_bits32": math.Float32bits(unit.Mass),
 				"capacity": uint32(uint16(pl.carryCapacity)), "carry": uint32(unit.CarryCapacity), "overweight": pl.InventoryOverweight,
 				"initialized": uint32(*playerReadValuesInitializedPtr4EEDC0(pl)), "return_bits32": uint32(result),
 			}

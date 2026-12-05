@@ -86,7 +86,7 @@ func TestPlayerAttackCircle518040IndexedCFrameCycles(t *testing.T) {
 					t.Fatal("entire attack graph must be C-owned >4 GiB")
 				}
 			}
-			unit.ObjClass, unit.Direction1 = object.ClassPlayer, 0
+			unit.ObjClass, unit.FacingDirection = object.ClassPlayer, 0
 			unit.WorldPosition = types.Ptf(math.Float32frombits(row.Input.Center[0]), math.Float32frombits(row.Input.Center[1]))
 			unit.NextPosition, unit.Shape.Kind = unit.WorldPosition, server.ShapeKindCircle
 			unit.UpdateData, update.Player, update.EquippedWeapon = unsafe.Pointer(update), player, weapon

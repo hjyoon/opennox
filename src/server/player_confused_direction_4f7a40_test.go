@@ -34,7 +34,7 @@ func TestPlayerConfusedDirection4F7A40LoadOrderAndLiveFields(t *testing.T) {
 	var events []string
 	got := playerConfusedDirection4F7A40(obj,
 		playerConfusedDirectionHooks4F7A40[*playerConfusedDirectionTestObject4F7A40]{
-			loadDirection2: func(obj *playerConfusedDirectionTestObject4F7A40) uint16 {
+			loadNextFacingDirection: func(obj *playerConfusedDirectionTestObject4F7A40) uint16 {
 				events = append(events, "direction")
 				return obj.direction
 			},
@@ -78,7 +78,7 @@ func TestPlayerConfusedDirection4F7A40FaultPrefix(t *testing.T) {
 		}
 	}()
 	playerConfusedDirection4F7A40(0, playerConfusedDirectionHooks4F7A40[int]{
-		loadDirection2: func(int) uint16 {
+		loadNextFacingDirection: func(int) uint16 {
 			events = append(events, "direction")
 			panic("fault")
 		},
@@ -122,10 +122,10 @@ func TestPlayerConfusedDirection4F7A40BoundariesAndNormalization(t *testing.T) {
 			}
 			got := playerConfusedDirection4F7A40(&obj,
 				playerConfusedDirectionHooks4F7A40[*playerConfusedDirectionTestObject4F7A40]{
-					loadDirection2: func(obj *playerConfusedDirectionTestObject4F7A40) uint16 { return obj.direction },
-					loadBuffPower:  func(obj *playerConfusedDirectionTestObject4F7A40, _ uint32) uint8 { return obj.power },
-					loadFrame:      func() uint32 { return tc.frame },
-					loadNetCode:    func(obj *playerConfusedDirectionTestObject4F7A40) uint32 { return obj.netCode },
+					loadNextFacingDirection: func(obj *playerConfusedDirectionTestObject4F7A40) uint16 { return obj.direction },
+					loadBuffPower:           func(obj *playerConfusedDirectionTestObject4F7A40, _ uint32) uint8 { return obj.power },
+					loadFrame:               func() uint32 { return tc.frame },
+					loadNetCode:             func(obj *playerConfusedDirectionTestObject4F7A40) uint32 { return obj.netCode },
 				},
 			)
 			want := playerConfusedDirectionReference4F7A40(tc.direction, tc.power, tc.frame, tc.netCode)
@@ -143,10 +143,10 @@ func TestPlayerConfusedDirection4F7A40Differential(t *testing.T) {
 	obj := playerConfusedDirectionTestObject4F7A40{}
 	frame := uint32(0)
 	hooks := playerConfusedDirectionHooks4F7A40[*playerConfusedDirectionTestObject4F7A40]{
-		loadDirection2: func(obj *playerConfusedDirectionTestObject4F7A40) uint16 { return obj.direction },
-		loadBuffPower:  func(obj *playerConfusedDirectionTestObject4F7A40, _ uint32) uint8 { return obj.power },
-		loadFrame:      func() uint32 { return frame },
-		loadNetCode:    func(obj *playerConfusedDirectionTestObject4F7A40) uint32 { return obj.netCode },
+		loadNextFacingDirection: func(obj *playerConfusedDirectionTestObject4F7A40) uint16 { return obj.direction },
+		loadBuffPower:           func(obj *playerConfusedDirectionTestObject4F7A40, _ uint32) uint8 { return obj.power },
+		loadFrame:               func() uint32 { return frame },
+		loadNetCode:             func(obj *playerConfusedDirectionTestObject4F7A40) uint32 { return obj.netCode },
 	}
 	for direction := uint32(0); direction <= 0xffff; direction++ {
 		obj.direction = uint16(direction)

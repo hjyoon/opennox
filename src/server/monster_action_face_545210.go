@@ -10,14 +10,14 @@ import (
 )
 
 func monsterFacingDirection534120(unit *Object, direction types.Pointf) bool {
-	forward := unit.Direction1.Vec()
+	forward := unit.FacingDirection.Vec()
 	y := objectForceMul53_52DF80(objectForceMemory32_52DF80(forward.Y), objectForceMemory32_52DF80(direction.Y))
 	x := objectForceMul53_52DF80(objectForceMemory32_52DF80(forward.X), objectForceMemory32_52DF80(direction.X))
 	return objectForceAdd53_52DF80(y, x) > float64(math.Float32frombits(0x3f666666))
 }
 
 func monsterTurnTowardDirection545240(unit *Object, direction types.Pointf, retainedY float64) {
-	forward := unit.Direction1.Vec()
+	forward := unit.FacingDirection.Vec()
 	y := objectForceMul53_52DF80(retainedY, objectForceMemory32_52DF80(forward.X))
 	x := objectForceMul53_52DF80(objectForceMemory32_52DF80(direction.X), objectForceMemory32_52DF80(forward.Y))
 	cross := objectForceSub53_52DF80(y, x)
@@ -26,12 +26,12 @@ func monsterTurnTowardDirection545240(unit *Object, direction types.Pointf, reta
 	if !(cross >= 0) {
 		delta = -8
 	}
-	unit.Direction2 = RoundDir(int(unit.Direction2) + delta)
+	unit.NextFacingDirection = RoundDir(int(unit.NextFacingDirection) + delta)
 }
 
 // monsterActionFacePoint545240 restores GAME.EXE 00545240. The original
-// routine turns Direction2 by one 8/256 revolution step and completes the
-// current action once Direction1 is within the original 0.89999998 dot-product
+// routine turns NextFacingDirection by one 8/256 revolution step and completes the
+// current action once FacingDirection is within the original 0.89999998 dot-product
 // threshold. Retained PC53/chop values, F32 spills and memory constants are
 // modeled locally without changing host FP state. The Y quotient remains
 // unspilled for the cross product, while the facing predicate reads its spill.
@@ -102,8 +102,8 @@ func monsterActionSetAngle5453E0(unit *Object, pop func() int) int {
 	if head == nil {
 		return 0
 	}
-	unit.Direction2 = RoundDir(int(int32(head.ArgU32(0))))
-	unit.Direction1 = unit.Direction2
+	unit.NextFacingDirection = RoundDir(int(int32(head.ArgU32(0))))
+	unit.FacingDirection = unit.NextFacingDirection
 	return pop()
 }
 

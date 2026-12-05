@@ -87,7 +87,7 @@ func checkPlayerAttackTrace538330(t *testing.T, input attackTraceStockInput53833
 	objects := make([]*Object, 8)
 	for i := 1; i < len(objects); i++ {
 		objects[i] = &Object{WorldPosition: types.Ptf(f32(0x44010000+uint32(i)*0x1800), f32(0x44080000+uint32(i)*0x1000)),
-			Direction1: 0xfffe}
+			FacingDirection: 0xfffe}
 	}
 	for _, target := range objects[1:3] {
 		target.ObjFlags, target.ObjClass, target.Material = input.TargetFlags, input.TargetClass, input.TargetMaterial

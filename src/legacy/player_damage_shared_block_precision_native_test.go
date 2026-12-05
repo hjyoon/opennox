@@ -112,7 +112,7 @@ func TestPlayerDamageSharedBlockNative4E17B0GearHP(t *testing.T) {
 			if unsafe.Sizeof(uintptr(0)) > 4 && (uintptr(target.CObj()) <= math.MaxUint32 || uintptr(item.CObj()) <= math.MaxUint32 || uintptr(unsafe.Pointer(carry)) <= math.MaxUint32) {
 				t.Fatal("expected native C-owned pointers above 4 GiB")
 			}
-			if Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), weapon.PreviousPosition)&1 == 0 {
+			if Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.FacingDirection), weapon.PreviousPosition)&1 == 0 {
 				t.Fatal("native shield facing")
 			}
 			blockedResult := objectDamageDispatchCallNative(target, source, weapon, 9, object.DamageImpale)

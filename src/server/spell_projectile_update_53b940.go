@@ -85,6 +85,6 @@ func spellProjectileUpdate53B940(missile *Object, update *SpellProjectileUpdateD
 	// passed through the actual double-to-float helper before both divisions.
 	distance := experienceSpill32TowardZero(objectForceAdd53_52DF80(monsterMoveForceSqrtChop53_50D50C(square), 0.10000000149011612))
 	missile.LinearDrag = math.Float32frombits(1063675494)
-	missile.MovementForce.X = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(float64(dx), objectForceMemory32_52DF80(missile.SpeedCur)), float64(distance)))
-	missile.MovementForce.Y = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(float64(dy), objectForceMemory32_52DF80(missile.SpeedCur)), float64(distance)))
+	missile.MovementForce.X = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(float64(dx), objectForceMemory32_52DF80(missile.MovementSpeed)), float64(distance)))
+	missile.MovementForce.Y = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(float64(dy), objectForceMemory32_52DF80(missile.MovementSpeed)), float64(distance)))
 }

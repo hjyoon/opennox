@@ -56,7 +56,7 @@ func crownUpdateNative53E1D0(
 				return obj.WorldPosition.Y
 			},
 			loadDirection: func(obj *Object) int16 {
-				return int16(obj.Direction1)
+				return int16(obj.FacingDirection)
 			},
 			loadDirectionCos: func(direction int16) float32 {
 				cosine, _ := SinCosDir(byte(direction))

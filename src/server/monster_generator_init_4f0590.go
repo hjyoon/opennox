@@ -25,17 +25,17 @@ func directionIndexToAngle509E90(index uint32, hooks directionIndexToAngleHooks5
 }
 
 type monsterGeneratorInitHooks4F0590[O, U any] struct {
-	loadUpdateData      func(O) U
-	currentQuestGroup   func() uint32
-	loadQuestSpawnRate  func(U, uint32) uint8
-	loadBalanceFloat    func(string) float64
-	truncQwordLow       func(float64) int32
-	storeMaxActive      func(U, uint8)
-	loadObjSubClass     func(O) uint32
-	directionIndexAngle func(uint32) uint32
-	storeDirection1     func(O, uint16)
-	loadDirection1      func(O) uint16
-	storeDirection2     func(O, uint16)
+	loadUpdateData           func(O) U
+	currentQuestGroup        func() uint32
+	loadQuestSpawnRate       func(U, uint32) uint8
+	loadBalanceFloat         func(string) float64
+	truncQwordLow            func(float64) int32
+	storeMaxActive           func(U, uint8)
+	loadObjSubClass          func(O) uint32
+	directionIndexAngle      func(uint32) uint32
+	storeFacingDirection     func(O, uint16)
+	loadFacingDirection      func(O) uint16
+	storeNextFacingDirection func(O, uint16)
 }
 
 // monsterGeneratorInit4F0590 preserves GAME.EXE 004F0590's observable order.
@@ -46,8 +46,8 @@ type monsterGeneratorInitHooks4F0590[O, U any] struct {
 //
 // The full ObjSubClass dword is loaded afterward. Only its low byte is tested,
 // with bits 1, 2, 4, and 8 taking priority and mapping to direction-table
-// indices 0, 2, 8, and 6. A match stores the helper's low word to Direction1;
-// all paths then reload Direction1 and copy it to Direction2. The returned
+// indices 0, 2, 8, and 6. A match stores the helper's low word to FacingDirection;
+// all paths then reload FacingDirection and copy it to NextFacingDirection. The returned
 // dword is the full direction-table value on a match and full ObjSubClass when
 // no bit matches. The original has no nil or bounds guards.
 func monsterGeneratorInit4F0590[O, U any](unit O, hooks monsterGeneratorInitHooks4F0590[O, U]) int32 {
@@ -78,8 +78,8 @@ func monsterGeneratorInit4F0590[O, U any](unit O, hooks monsterGeneratorInitHook
 	}
 	if matched {
 		result = hooks.directionIndexAngle(index)
-		hooks.storeDirection1(unit, uint16(result))
+		hooks.storeFacingDirection(unit, uint16(result))
 	}
-	hooks.storeDirection2(unit, hooks.loadDirection1(unit))
+	hooks.storeNextFacingDirection(unit, hooks.loadFacingDirection(unit))
 	return int32(result)
 }

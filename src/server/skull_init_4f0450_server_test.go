@@ -24,8 +24,8 @@ func TestSkullInit4F0450NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
-		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection1},
-		{"Object.Direction2", unsafe.Offsetof(Object{}.Direction2), wantDirection2},
+		{"Object.Direction1", unsafe.Offsetof(Object{}.FacingDirection), wantDirection1},
+		{"Object.Direction2", unsafe.Offsetof(Object{}.NextFacingDirection), wantDirection2},
 		{"Object.InitData", unsafe.Offsetof(Object{}.InitData), wantInitData},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdateData},
 		{"DirectionInitData size", unsafe.Sizeof(DirectionInitData{}), 8},
@@ -82,7 +82,7 @@ func TestSkullInitNative4F0450UsesCachedPointersAndExactFields(t *testing.T) {
 	copy(update.ProjectileName[:], "MercArcherArrow")
 	replacementUpdate := &SkullUpdateData{ProjectileType: 0x66666666}
 	unit := &Object{
-		Direction1: 0xaaaa, Direction2: 0xbbbb,
+		FacingDirection: 0xaaaa, NextFacingDirection: 0xbbbb,
 		InitData: unsafe.Pointer(initData), UpdateData: unsafe.Pointer(update),
 	}
 	lookupCalls := 0
@@ -100,8 +100,8 @@ func TestSkullInitNative4F0450UsesCachedPointersAndExactFields(t *testing.T) {
 	if got != int32(-2147483647) || lookupCalls != 1 {
 		t.Fatalf("result/calls = %d/%d", got, lookupCalls)
 	}
-	if unit.Direction1 != 224 || unit.Direction2 != 224 {
-		t.Fatalf("directions = %d/%d, want 224", unit.Direction1, unit.Direction2)
+	if unit.FacingDirection != 224 || unit.NextFacingDirection != 224 {
+		t.Fatalf("directions = %d/%d, want 224", unit.FacingDirection, unit.NextFacingDirection)
 	}
 	if update.ProjectileType != 0x80000001 {
 		t.Fatalf("cached update projectile type = %#x", update.ProjectileType)
@@ -129,8 +129,8 @@ func TestServerSkullInit4F0450ResolvesObjectType(t *testing.T) {
 	if got := s.SkullInit4F0450(unit); got != 321 {
 		t.Fatalf("result = %d, want 321", got)
 	}
-	if update.ProjectileType != 321 || unit.Direction1 != 128 || unit.Direction2 != 128 {
-		t.Fatalf("type/directions = %d/%d/%d", update.ProjectileType, unit.Direction1, unit.Direction2)
+	if update.ProjectileType != 321 || unit.FacingDirection != 128 || unit.NextFacingDirection != 128 {
+		t.Fatalf("type/directions = %d/%d/%d", update.ProjectileType, unit.FacingDirection, unit.NextFacingDirection)
 	}
 }
 
@@ -151,14 +151,14 @@ func TestSkullInitNative4F0450NilUnitFaultsBeforeLookup(t *testing.T) {
 
 func TestSkullInitNative4F0450NilInitDataFaultsBeforeStores(t *testing.T) {
 	update := &SkullUpdateData{}
-	unit := &Object{Direction1: 0xaaaa, Direction2: 0xbbbb, UpdateData: unsafe.Pointer(update)}
+	unit := &Object{FacingDirection: 0xaaaa, NextFacingDirection: 0xbbbb, UpdateData: unsafe.Pointer(update)}
 	called := false
 	defer func() {
 		if recover() == nil {
 			t.Fatal("nil DirectionInitData did not fault")
 		}
-		if called || unit.Direction1 != 0xaaaa || unit.Direction2 != 0xbbbb {
-			t.Fatalf("post-fault state = called:%t directions:%#x/%#x", called, unit.Direction1, unit.Direction2)
+		if called || unit.FacingDirection != 0xaaaa || unit.NextFacingDirection != 0xbbbb {
+			t.Fatalf("post-fault state = called:%t directions:%#x/%#x", called, unit.FacingDirection, unit.NextFacingDirection)
 		}
 	}()
 	skullInitNative4F0450(unit, skullInitNativeDeps4F0450{
@@ -168,7 +168,7 @@ func TestSkullInitNative4F0450NilInitDataFaultsBeforeStores(t *testing.T) {
 
 func TestSkullInitNative4F0450NilUpdateDataFaultsAfterDirections(t *testing.T) {
 	initData := &DirectionInitData{X: 0, Y: 1}
-	unit := &Object{Direction1: 0xaaaa, Direction2: 0xbbbb, InitData: unsafe.Pointer(initData)}
+	unit := &Object{FacingDirection: 0xaaaa, NextFacingDirection: 0xbbbb, InitData: unsafe.Pointer(initData)}
 	called := false
 	defer func() {
 		if recover() == nil {
@@ -177,8 +177,8 @@ func TestSkullInitNative4F0450NilUpdateDataFaultsAfterDirections(t *testing.T) {
 		if called {
 			t.Fatal("type lookup ran with nil SkullUpdateData")
 		}
-		if unit.Direction1 != 64 || unit.Direction2 != 64 {
-			t.Fatalf("directions = %d/%d, want 64", unit.Direction1, unit.Direction2)
+		if unit.FacingDirection != 64 || unit.NextFacingDirection != 64 {
+			t.Fatalf("directions = %d/%d, want 64", unit.FacingDirection, unit.NextFacingDirection)
 		}
 	}()
 	skullInitNative4F0450(unit, skullInitNativeDeps4F0450{

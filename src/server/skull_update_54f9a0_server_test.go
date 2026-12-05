@@ -16,16 +16,16 @@ import (
 func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 	update := &SkullUpdateData{ScanDelay: 91, FireDelay: 92, ProjectileType: 77}
 	source := &Object{
-		TypeInd:       21,
-		ObjFlags:      object.FlagEnabled,
-		WorldPosition: types.Ptf(100, 200),
-		Direction1:    37,
-		UpdateData:    unsafe.Pointer(update),
+		TypeInd:         21,
+		ObjFlags:        object.FlagEnabled,
+		WorldPosition:   types.Ptf(100, 200),
+		FacingDirection: 37,
+		UpdateData:      unsafe.Pointer(update),
 	}
 	source.Shape.Circle.Radius = 6
 	target := &Object{ObjClass: object.ClassPlayer}
 	projectileData := &MonsterArrowCollideData{CoopDamage: -1, NonCoopDamage: -2}
-	projectile := &Object{SpeedCur: 7.25, CollideData: unsafe.Pointer(projectileData)}
+	projectile := &Object{MovementSpeed: 7.25, CollideData: unsafe.Pointer(projectileData)}
 
 	var gotRect types.Rectf
 	var gotType int
@@ -96,7 +96,7 @@ func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 	if gotType != 77 || gotObject != projectile || gotOwner != source {
 		t.Fatalf("create = type:%d object:%p owner:%p", gotType, gotObject, gotOwner)
 	}
-	cosine, sine := SinCosDir(byte(source.Direction1))
+	cosine, sine := SinCosDir(byte(source.FacingDirection))
 	wantPosition := types.Ptf(
 		float32(10*float64(cosine)+100),
 		float32(10*float64(sine)+200),
@@ -108,8 +108,8 @@ func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 		float32(float64(cosine)*7.25),
 		float32(float64(sine)*7.25),
 	)
-	if projectile.HorizontalVelocity != wantVelocity || projectile.Direction1 != 37 || projectile.Direction2 != 37 {
-		t.Fatalf("projectile velocity/directions = %+v/%d/%d", projectile.HorizontalVelocity, projectile.Direction1, projectile.Direction2)
+	if projectile.HorizontalVelocity != wantVelocity || projectile.FacingDirection != 37 || projectile.NextFacingDirection != 37 {
+		t.Fatalf("projectile velocity/directions = %+v/%d/%d", projectile.HorizontalVelocity, projectile.FacingDirection, projectile.NextFacingDirection)
 	}
 	if projectileData.CoopDamage != 14 || projectileData.NonCoopDamage != 14 {
 		t.Fatalf("projectile damage = %+v, want 14/14", projectileData)

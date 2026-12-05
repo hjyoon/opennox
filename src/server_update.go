@@ -83,7 +83,7 @@ func (s *Server) updateUnitsCallUpdate() { // nox_xxx_updateUnits_51B100_callUpd
 			WallNormal:     legacy.ProjectileWallNormal537850,
 		})
 		prev := obj.Pos()
-		obj.Direction1 = obj.Direction2
+		obj.FacingDirection = obj.NextFacingDirection
 		npos := obj.NextPosition
 		obj.PreviousPosition = prev
 		obj.WorldPosition = npos

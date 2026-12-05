@@ -149,9 +149,9 @@ func MonsterCreateReleasedSoul544E60(unit *Object, runtime MonsterReleasedSoulRu
 		return true
 	}
 	runtime.CreateObjectAt(soul, nil, unit.WorldPosition)
-	direction := unit.Direction1
-	soul.Direction2 = direction
-	soul.Direction1 = direction
+	direction := unit.FacingDirection
+	soul.NextFacingDirection = direction
+	soul.FacingDirection = direction
 	return true
 }
 

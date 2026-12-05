@@ -46,6 +46,6 @@ func Nox_xxx_itemCheckReadinessEffect_4E0960(item *server.Object) int32 {
 
 func applyModifierProjectileSpeed4E09B0(effect *server.ModifierEff, projectile *server.Object) {
 	if effect != nil && projectile != nil {
-		projectile.SpeedCur = server.ModifierScalarMultiply32(projectile.SpeedCur, effect.Attack.FloatArg)
+		projectile.MovementSpeed = server.ModifierScalarMultiply32(projectile.MovementSpeed, effect.Attack.FloatArg)
 	}
 }

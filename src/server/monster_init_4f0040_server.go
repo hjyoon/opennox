@@ -103,7 +103,7 @@ func monsterInitNative4F0040(s *Server, unit *Object, runtime MonsterInitRuntime
 			return s.Frame()
 		},
 		loadDirection: func(unit *Object) int16 {
-			return int16(unit.Direction1)
+			return int16(unit.FacingDirection)
 		},
 		storeDirection: func(update *MonsterUpdateData, value uint32) {
 			update.HomeDirection = value
@@ -146,10 +146,10 @@ func monsterInitNative4F0040(s *Server, unit *Object, runtime MonsterInitRuntime
 			return logicRandomFloat416030(s.Rand.Logic, minimum, maximum)
 		},
 		loadSpeedBase: func(unit *Object) float32 {
-			return unit.SpeedBase
+			return unit.BaseMovementSpeed
 		},
 		storeSpeedBase: func(unit *Object, value float32) {
-			unit.SpeedBase = value
+			unit.BaseMovementSpeed = value
 		},
 		canCast: func(unit *Object) bool {
 			return uint32((*MonsterUpdateData)(unit.UpdateData).StatusFlags)&0x20 != 0

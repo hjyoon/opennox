@@ -85,7 +85,7 @@ func TestMonsterPickMeleeTarget549440OriginalNative(t *testing.T) {
 			def.MeleeAttackRange = math.Float32frombits(row.Input.Range)
 			def.MeleeAttackDamage, def.MeleeAttackDamageType = 8, 0
 			unit.WorldPosition = types.Ptf(math.Float32frombits(row.Input.UnitPosition[0]), math.Float32frombits(row.Input.UnitPosition[1]))
-			unit.Direction1, unit.Shape.Circle.Radius = Dir16(row.Input.Direction), math.Float32frombits(row.Input.Radius)
+			unit.FacingDirection, unit.Shape.Circle.Radius = Dir16(row.Input.Direction), math.Float32frombits(row.Input.Radius)
 			var candidates []*Object
 			byObject := make(map[*Object]meleeTargetCandidate549440)
 			for _, input := range row.Input.Candidates {
@@ -252,7 +252,7 @@ func TestMonsterPickMeleeTarget549440AllDirectionsPrecision(t *testing.T) {
 	unit.Shape.Circle.Radius = 4
 	unit.UpdateDataMonster().MonsterDef.MeleeAttackRange = 30
 	for direction := 0; direction < 256; direction++ {
-		unit.Direction1 = Dir16(direction)
+		unit.FacingDirection = Dir16(direction)
 		for _, position := range []types.Pointf{types.Ptf(110, 217.31935), types.Ptf(90, 182.68065), types.Ptf(125.001, 200)} {
 			candidate := &Object{ObjClass: object.ClassPlayer, WorldPosition: position}
 			candidate.Shape.Circle.Radius = 1

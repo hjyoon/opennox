@@ -81,7 +81,7 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 			objects := make([]*Object, 8)
 			for i := range objects {
 				objects[i] = forceOriginalAllocation52EF30[Object](t)
-				*objects[i] = Object{ObjClass: object.ClassMonster, SpeedCur: math.Float32frombits(u(c, "speed"))}
+				*objects[i] = Object{ObjClass: object.ClassMonster, MovementSpeed: math.Float32frombits(u(c, "speed"))}
 			}
 			index := func(p *Object) int {
 				if p == nil {
@@ -110,9 +110,9 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 			objects[0].ObjClass = object.Class(u(c, "class"))
 			objects[2].ObjClass = object.ClassPlayer
 			objects[0].Buffs = u(c, "buffs")
-			objects[0].WorldPosition, objects[0].Direction1 = pt(c["caster_pos"]), Dir16(u(c, "direction"))
-			objects[1].WorldPosition, objects[1].Direction1 = types.Ptf(71.125, 93.5), 192
-			objects[2].WorldPosition, objects[2].Direction1 = types.Ptf(211.25, -41.5), 33
+			objects[0].WorldPosition, objects[0].FacingDirection = pt(c["caster_pos"]), Dir16(u(c, "direction"))
+			objects[1].WorldPosition, objects[1].FacingDirection = types.Ptf(71.125, 93.5), 192
+			objects[2].WorldPosition, objects[2].FacingDirection = types.Ptf(211.25, -41.5), 33
 			objects[0].Shape.Kind = ShapeKind(u(c, "shape"))
 			objects[0].Shape.Circle.Radius = math.Float32frombits(u(c, "radius"))
 			objects[0].Shape.Box.Width = math.Float32frombits(u(c, "width"))
@@ -140,11 +140,11 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 				return map[string]any{
 					"caster": index(r.Caster), "mode": r.GlyphCastMode, "anchor": index(r.GlyphAnchor), "pos": pointBits(r.CastOrigin),
 					"field72": uint32(r.EffectData0), "charge": index(charge), "flags88": r.StateFlags, "frame": frameNumber, "expiry": r.ExpirationFrame,
-					"caster_pos": pointBits(objects[0].WorldPosition), "caster_direction": uint16(objects[0].Direction1),
+					"caster_pos": pointBits(objects[0].WorldPosition), "caster_direction": uint16(objects[0].FacingDirection),
 					"wand_flags": uses[0].Flags, "alternate_wand_flags": uses[1].Flags,
 					"charge_pos": pointBits(objects[4].WorldPosition), "ball_pos": pointBits(objects[5].WorldPosition),
-					"ball_velocity": pointBits(objects[5].HorizontalVelocity), "ball_speed": math.Float32bits(objects[5].SpeedCur),
-					"ball_direction": []uint16{uint16(objects[5].Direction1), uint16(objects[5].Direction2)},
+					"ball_velocity": pointBits(objects[5].HorizontalVelocity), "ball_speed": math.Float32bits(objects[5].MovementSpeed),
+					"ball_direction": []uint16{uint16(objects[5].FacingDirection), uint16(objects[5].NextFacingDirection)},
 				}
 			}
 			events := make([]map[string]any, 0)
@@ -169,7 +169,7 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 				case "caster-position":
 					objects[0].WorldPosition = types.Ptf(8193.125, -4097.25)
 				case "caster-direction":
-					objects[0].Direction1 = 192
+					objects[0].FacingDirection = 192
 				case "record-position":
 					r.CastOrigin = types.Ptf(-73.25, 97.125)
 				case "frame-launch":
@@ -177,7 +177,7 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 				case "expiry-next":
 					r.ExpirationFrame = frameNumber + 1
 				case "ball-speed":
-					objects[5].SpeedCur = 3.125
+					objects[5].MovementSpeed = 3.125
 				case "wand-flags":
 					uses[0].Flags = 0xfffffffd
 				default:

@@ -136,7 +136,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		if !(update.State != server.PlayerStateRun && (dy*dy+dx*dx <= runCursorDist*runCursorDist) || s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityTreadLightly)) {
 			// switch from walking to running
 			runMovement = true
-			unit.SpeedCur *= 2
+			unit.MovementSpeed *= 2
 			frameCount, frameDelay := s.PlayerAnimFrames(6)
 			runAnimationClock := int(unit.NetCode) + int(noxServer.Frame())
 			runFrame := runAnimationClock / (frameDelay + 1) % frameCount
@@ -170,10 +170,10 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		}
 		if legacy.AdvancePlayerTowardWaypoint_4F9AB0(unit) == 0 {
 			if unit.HasEnchant(server.ENCHANT_CONFUSED) {
-				unit.Direction2 = s.PlayerConfusedDirection4F7A40(unit)
+				unit.NextFacingDirection = s.PlayerConfusedDirection4F7A40(unit)
 			}
 			// update force based on direction, speed, etc
-			unit.MovementForce = unit.MovementForce.Add(unit.Direction2.Vec().Mul(unit.SpeedCur))
+			unit.MovementForce = unit.MovementForce.Add(unit.NextFacingDirection.Vec().Mul(unit.MovementSpeed))
 		}
 		if update.State == server.PlayerStateWalk {
 			frameCount, frameDelay := s.PlayerAnimFrames(4)
@@ -300,7 +300,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 			}
 		}
 		if !harpooned {
-			unit.MovementForce = unit.Direction1.Vec().Mul(2 * unit.SpeedCur)
+			unit.MovementForce = unit.FacingDirection.Vec().Mul(2 * unit.MovementSpeed)
 		}
 		if jumpFrame >= frameCount {
 			// stop hovering after a jump?
@@ -489,7 +489,7 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 			if !unit.HasEnchant(server.ENCHANT_FREEZE) &&
 				(!noxflags.HasGame(noxflags.GameModeQuest) || update.TradeSession == nil) &&
 				!s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityBerserk) {
-				unit.Direction2 = server.Dir16(event.Uint16())
+				unit.NextFacingDirection = server.Dir16(event.Uint16())
 			}
 		case player.CCMoveForward, player.CCMoveBackward, player.CCMoveLeft, player.CCMoveRight:
 			if legacy.PlayerCanMove_4F9BC0(unit) != 0 {
@@ -556,7 +556,7 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 				s.NetInformTextMsg(playerData.PlayerIndex(), 13, 3)
 			} else if legacy.SpendPlayerStamina_4F7D30(unit, 90) != 0 {
 				if unit.HasEnchant(server.ENCHANT_CONFUSED) {
-					unit.Direction2 = s.PlayerConfusedDirection4F7A40(unit)
+					unit.NextFacingDirection = s.PlayerConfusedDirection4F7A40(unit)
 				}
 				unit.ObjFlags |= 0x4000
 				nox_xxx_playerSetState_4FA020(unit, server.PlayerStateJump)
@@ -745,7 +745,7 @@ func updatePixie_53CD20(pixie *server.Object) {
 		}
 	}
 	pixie.LinearDrag = 0.9
-	pixie.MovementForce = pixie.Direction2.Vec().Mul(pixie.SpeedCur)
+	pixie.MovementForce = pixie.NextFacingDirection.Vec().Mul(pixie.MovementSpeed)
 	if (s.Frame()&8 == 0) && owner != nil {
 		if s.MapTraceVision(pixie, owner) {
 			update.LastOwnerVisibleFrame = s.Frame()

@@ -32,9 +32,9 @@ func monsterMainBlockLegacyFixture547210(t *testing.T) (*server.Server, *server.
 	t.Cleanup(srv.Walls.Free)
 	srv.SetFrame(1400)
 	srv.SetTickRate(31)
-	unit.ObjFlags, unit.SpeedBase = object.FlagActive|object.FlagEnabled, 2
+	unit.ObjFlags, unit.BaseMovementSpeed = object.FlagActive|object.FlagEnabled, 2
 	unit.WorldPosition, unit.NextPosition = types.Ptf(300, 300), types.Ptf(300, 300)
-	unit.Direction1, unit.Direction2 = 0, 0
+	unit.FacingDirection, unit.NextFacingDirection = 0, 0
 	// The isolated legacy test binary does not load GAME.EXE's data blob.
 	// Initialize only the facing-zero table entry to its original 1/0 vector
 	// and restore it afterwards; no probe result or AI action is injected.

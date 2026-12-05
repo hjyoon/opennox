@@ -69,7 +69,7 @@ func luaCompatGuardNew(t *testing.T) *luaCompatGuardFixture {
 	f.unit.ObjClass, f.unit.ObjFlags = object.ClassMonster, object.FlagEnabled
 	f.unit.ObjOwner, f.unit.OwnedFirst = f.owner, f.other
 	f.unit.TypeInd = 0x1234
-	f.unit.WorldPosition, f.unit.Direction2 = types.Ptf(41.25, -82.5), server.Dir16(0x1357)
+	f.unit.WorldPosition, f.unit.NextFacingDirection = types.Ptf(41.25, -82.5), server.Dir16(0x1357)
 	f.s.Objs.List = f.unit
 	t.Cleanup(func() { f.s.Objs.List = nil })
 	for _, pointer := range []unsafe.Pointer{unsafe.Pointer(f.unit), unsafe.Pointer(f.owner), unsafe.Pointer(f.other), unsafe.Pointer(f.update), unsafe.Pointer(f.definition), unsafe.Pointer(f.sounds), unsafe.Pointer(id)} {
@@ -139,7 +139,7 @@ func TestLuaCompatGuardV2OriginalNativeOrder(t *testing.T) {
 						t.Run(fmt.Sprintf("%s/speed-%08x/blocked-%t/facing-%04x/audio-%t", class.name, speed.bits, blocked, direction.word, audible), func(t *testing.T) {
 							*f.unit = unitInitial
 							f.unit.ObjClass, f.unit.ObjSubClass = class.class, class.subclass
-							f.unit.SpeedBase, f.unit.Direction1 = math.Float32frombits(speed.bits), server.Dir16(direction.word)
+							f.unit.BaseMovementSpeed, f.unit.FacingDirection = math.Float32frombits(speed.bits), server.Dir16(direction.word)
 							if blocked {
 								f.unit.ObjFlags |= object.Flags(0x8000)
 							}
@@ -261,7 +261,7 @@ func TestLuaCompatGuardV2NilAndUnitGroup(t *testing.T) {
 	t.Run("empty-group", func(t *testing.T) { luaCompatGuardNoPanic(t, script.NewUnitGroup("empty").Guard) })
 	t.Run("ordered-members", func(t *testing.T) {
 		f := luaCompatGuardNew(t)
-		f.unit.SpeedBase, f.unit.Direction1 = 1, server.Dir16(0xffff)
+		f.unit.BaseMovementSpeed, f.unit.FacingDirection = 1, server.Dir16(0xffff)
 		*f.update = server.MonsterUpdateData{MonsterDef: f.definition, SoundSet: unsafe.Pointer(f.sounds), AIStackIndex: 0, Aggression: .875, SightRange: 321.5}
 		unit := scrObject{asObjectS(f.unit)}
 		player := scrObject{asObjectS(f.owner)}

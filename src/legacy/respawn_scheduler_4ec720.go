@@ -180,10 +180,10 @@ func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 			runtime.CreateAt(obj, owner, types.Pointf{X: x, Y: y})
 		},
 		StoreDirection1: func(obj *server.Object, value uint16) {
-			obj.Direction1 = server.Dir16(value)
+			obj.FacingDirection = server.Dir16(value)
 		},
 		StoreDirection2: func(obj *server.Object, value uint16) {
-			obj.Direction2 = server.Dir16(value)
+			obj.NextFacingDirection = server.Dir16(value)
 		},
 		CopyModifierAttrs: func(obj *server.Object, rec *respawnRecord4EC5E0) {
 			runtime.CopyModifierAttrs(obj, &rec.Attrs)

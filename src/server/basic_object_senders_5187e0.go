@@ -32,9 +32,9 @@ func PhantomObjectSendNative5187E0(index int32, unit *Object, runtime BasicObjec
 	packet := basicObjectPacketNative5187E0(unit, 48, runtime)
 	packet[10] = 0xff
 	if uint32(unit.ObjClass)&1 != 0 && uint32(unit.ObjSubClass)&0x30 != 0 {
-		packet[10] = byte(uint16(unit.Direction1) >> 3)
+		packet[10] = byte(uint16(unit.FacingDirection) >> 3)
 	}
-	vector := runtime.Direction(int32(int16(unit.Direction1)))
+	vector := runtime.Direction(int32(int16(unit.FacingDirection)))
 	direction := byte(vector.X) + 3*byte(vector.Y) + 4
 	if direction > 3 {
 		direction--

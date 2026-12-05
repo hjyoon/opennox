@@ -32,7 +32,7 @@ func frogInitNative4F03B0(unit *Object, deps frogInitNativeDeps4F03B0) int32 {
 			update.InitClearByte = value
 		},
 		storeDirection: func(unit *Object, value uint16) {
-			unit.Direction2 = Dir16(value)
+			unit.NextFacingDirection = Dir16(value)
 		},
 	})
 }

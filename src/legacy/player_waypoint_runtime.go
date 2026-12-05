@@ -59,16 +59,16 @@ func AdvancePlayerTowardWaypoint_4F9AB0(player *server.Object) int {
 	xSquared := float64(d.X) * float64(d.X)
 	ySquared := mulFloat64TowardZero(dy, float64(d.Y))
 	if addFloat64TowardZero(xSquared, ySquared) >= 100 {
-		player.Direction2 = server.DirFromVec(d)
+		player.NextFacingDirection = server.DirFromVec(d)
 		if hooks.buffed(player) {
-			player.Direction2 = hooks.confused(player)
+			player.NextFacingDirection = hooks.confused(player)
 		}
-		i := 8 * int(int16(player.Direction2))
+		i := 8 * int(int16(player.NextFacingDirection))
 		// Two binary32 inputs have an exact binary64 product. The original
 		// keeps this precision through the addition and stores toward zero.
-		fx := float64(memmap.Float32(0x587000, uintptr(194136+i))) * float64(player.SpeedCur)
+		fx := float64(memmap.Float32(0x587000, uintptr(194136+i))) * float64(player.MovementSpeed)
 		player.MovementForce.X = storeFloat32TowardZero(addFloat64TowardZero(fx, float64(player.MovementForce.X)))
-		fy := float64(memmap.Float32(0x587000, uintptr(194140+i))) * float64(player.SpeedCur)
+		fy := float64(memmap.Float32(0x587000, uintptr(194140+i))) * float64(player.MovementSpeed)
 		player.MovementForce.Y = storeFloat32TowardZero(addFloat64TowardZero(fy, float64(player.MovementForce.Y)))
 		return 1
 	}

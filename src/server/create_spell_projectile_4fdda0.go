@@ -59,21 +59,21 @@ type createSpellProjectileHooks4FDDA0[Object comparable, Update, Player any] str
 	loadVelY      func(Object) float32
 	mapTrace      func(*createSpellProjectileRay4FDDA0, *types.Pointf, *image.Point, int32) int32
 
-	newObject            func(string) Object
-	loadProjectileUpdate func(Object) Update
-	spellPower           func(int32, Object) int32
-	storeLevel           func(Update, uint32)
-	createAt             func(Object, Object, types.Pointf, int32)
-	storeDirection1      func(Object, uint16)
-	storeDirection2      func(Object, uint16)
-	storeOwner           func(Update, Object)
-	storeTarget          func(Update, Object)
-	storeSource          func(Update, Object)
-	storeSpell           func(Update, uint32)
-	indexedDirection     func(int16, *types.Pointf)
-	loadSpeed            func(Object) float32
-	storeVelX            func(Object, float32)
-	storeVelY            func(Object, float32)
+	newObject                func(string) Object
+	loadProjectileUpdate     func(Object) Update
+	spellPower               func(int32, Object) int32
+	storeLevel               func(Update, uint32)
+	createAt                 func(Object, Object, types.Pointf, int32)
+	storeFacingDirection     func(Object, uint16)
+	storeNextFacingDirection func(Object, uint16)
+	storeOwner               func(Update, Object)
+	storeTarget              func(Update, Object)
+	storeSource              func(Update, Object)
+	storeSpell               func(Update, uint32)
+	indexedDirection         func(int16, *types.Pointf)
+	loadSpeed                func(Object) float32
+	storeVelX                func(Object, float32)
+	storeVelY                func(Object, float32)
 
 	hasEnchant   func(Object, int32) int32
 	enchantPower func(Object, int32) int32
@@ -168,8 +168,8 @@ func createSpellProjectile4FDDA0[Object comparable, Update, Player any](
 	hooks.createAt(projectile, source, ray.Destination, 0)
 
 	directionBits := uint16(hooks.loadDirection(source))
-	hooks.storeDirection1(projectile, directionBits)
-	hooks.storeDirection2(projectile, directionBits)
+	hooks.storeFacingDirection(projectile, directionBits)
+	hooks.storeNextFacingDirection(projectile, directionBits)
 	hooks.storeOwner(projectileUpdate, source)
 	hooks.storeTarget(projectileUpdate, target)
 	hooks.storeSource(projectileUpdate, source)

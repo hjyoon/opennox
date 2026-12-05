@@ -101,7 +101,7 @@ func TestMonsterFacingOriginalNative545210(t *testing.T) {
 				g.Before[i], g.After[i] = byte(0x73+i), byte(0xc5-i)
 			}
 			unit := &f.Object
-			*unit = Object{ObjClass: object.ClassMonster, WorldPosition: pt(c["pos"]), Direction1: Dir16(u(c, "direction1")), Direction2: Dir16(u(c, "direction2")), UpdateData: unsafe.Pointer(&g.Update)}
+			*unit = Object{ObjClass: object.ClassMonster, WorldPosition: pt(c["pos"]), FacingDirection: Dir16(u(c, "direction1")), NextFacingDirection: Dir16(u(c, "direction2")), UpdateData: unsafe.Pointer(&g.Update)}
 			target.WorldPosition = pt(c["target_pos"])
 			function := c["function"].(string)
 			actions := map[string]ai.ActionType{"location": ai.ACTION_FACE_LOCATION, "point-helper": ai.ACTION_FACE_LOCATION, "object": ai.ACTION_FACE_OBJECT, "angle": ai.ACTION_FACE_ANGLE, "set-angle": ai.ACTION_SET_ANGLE, "facing-helper": ai.ACTION_FACE_ANGLE}
@@ -139,7 +139,7 @@ func TestMonsterFacingOriginalNative545210(t *testing.T) {
 					}
 				}
 				return map[string]any{"pos": pointBits(unit.WorldPosition), "target_pos": pointBits(target.WorldPosition),
-					"direction1": uint16(unit.Direction1), "direction2": uint16(unit.Direction2), "head_index": i, "head_action": h.Action, "head_arg0": arg0, "head_arg1": h.ArgU32(1)}
+					"direction1": uint16(unit.FacingDirection), "direction2": uint16(unit.NextFacingDirection), "head_index": i, "head_action": h.Action, "head_arg0": arg0, "head_arg1": h.ArgU32(1)}
 			}
 			events := make([]map[string]any, 0)
 			pop := func() int {
@@ -172,7 +172,7 @@ func TestMonsterFacingOriginalNative545210(t *testing.T) {
 				t.Fatalf("native=%s\noriginal=%s", a, w)
 			}
 			allowed := make([]bool, len(beforeObject))
-			for _, field := range []struct{ off, n uintptr }{{unsafe.Offsetof(unit.Direction1), unsafe.Sizeof(unit.Direction1)}, {unsafe.Offsetof(unit.Direction2), unsafe.Sizeof(unit.Direction2)}} {
+			for _, field := range []struct{ off, n uintptr }{{unsafe.Offsetof(unit.FacingDirection), unsafe.Sizeof(unit.FacingDirection)}, {unsafe.Offsetof(unit.NextFacingDirection), unsafe.Sizeof(unit.NextFacingDirection)}} {
 				for i := field.off; i < field.off+field.n; i++ {
 					allowed[i] = true
 				}

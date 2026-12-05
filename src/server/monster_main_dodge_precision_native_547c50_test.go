@@ -71,7 +71,7 @@ func monsterDodgePointEqual547C50(a, b types.Pointf) bool {
 func monsterDodgeAssertNative547C50(t *testing.T, sample float64, speed float32, side int, direction byte, position types.Pointf) {
 	t.Helper()
 	s, unit, update := monsterHealthRetreatNativeFixture547807(t)
-	unit.WorldPosition, unit.NextPosition, unit.Shape.Circle.Radius, unit.Direction1 = position, position, speed, Dir16(direction)
+	unit.WorldPosition, unit.NextPosition, unit.Shape.Circle.Radius, unit.FacingDirection = position, position, speed, Dir16(direction)
 	want := monsterDodgeDestinationReference547C50(sample, speed, side, direction, position)
 	before := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 	healthBefore, base := *unit.HealthData, update.AIStack[0]
@@ -186,7 +186,7 @@ func TestMonsterMainDodgePrecision547C50NativeDefaultRNG(t *testing.T) {
 	const count = 4096
 	for i := 0; i < count; i++ {
 		unit.WorldPosition, unit.NextPosition = types.Ptf(100.00001, -200.00002), types.Ptf(100.00001, -200.00002)
-		unit.Shape.Circle.Radius, unit.Direction1 = math.Float32frombits(0x3fc00001), Dir16(byte(i))
+		unit.Shape.Circle.Radius, unit.FacingDirection = math.Float32frombits(0x3fc00001), Dir16(byte(i))
 		update.AIStackIndex = 0
 		update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FIGHT)}
 		// 00416030 with bounds 2..3 is exact in binary64: original
@@ -195,7 +195,7 @@ func TestMonsterMainDodgePrecision547C50NativeDefaultRNG(t *testing.T) {
 		word := reference.Int(0, 0x7fff)
 		sample := float64(word)*float64(math.Float32frombits(0x38000100)) + 2
 		side := reference.IntClamp(0, 100)
-		want := monsterDodgeDestinationReference547C50(sample, unit.Shape.Circle.Radius, side, byte(unit.Direction1), unit.WorldPosition)
+		want := monsterDodgeDestinationReference547C50(sample, unit.Shape.Circle.Radius, side, byte(unit.FacingDirection), unit.WorldPosition)
 		calls := 0
 		if !s.monsterMainCheckDodgeables547C50(unit, MonsterMainRuntime547210{
 			TraceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
@@ -221,7 +221,7 @@ func TestMonsterMainDodgePrecision547C50NativeProgressBoundary(t *testing.T) {
 	for _, base := range []ai.ActionType{ai.ACTION_FIGHT, ai.ACTION_RETREAT} {
 		t.Run(base.String(), func(t *testing.T) {
 			s, unit, update := monsterHealthRetreatNativeFixture547807(t)
-			unit.WorldPosition, unit.NextPosition, unit.Shape.Circle.Radius, unit.Direction1 = types.Ptf(0, 0), types.Ptf(0, 0), 4, 0
+			unit.WorldPosition, unit.NextPosition, unit.Shape.Circle.Radius, unit.FacingDirection = types.Ptf(0, 0), types.Ptf(0, 0), 4, 0
 			*unit.HealthData = HealthData{Cur: 100, Baseline: 100, Max: 100}
 			update.AIStack[0] = AIStackItem{Action: uint32(base)}
 			update.AIStackIndex = 1

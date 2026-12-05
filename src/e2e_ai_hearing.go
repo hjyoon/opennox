@@ -191,7 +191,7 @@ func (f *e2eAIHearingFixture) tick() {
 	}
 	if !f.requested && noxServer.Frame()-f.armed >= 8 {
 		f.requested = true
-		f.faceAtEmit = f.unit.Direction1
+		f.faceAtEmit = f.unit.FacingDirection
 		noxServer.Audio.EventObj(f.sound, f.host, f.kindCode, f.host.NetCode)
 	}
 	d := f.unit.UpdateDataMonster()
@@ -223,9 +223,9 @@ func (f *e2eAIHearingFixture) tick() {
 		delta := (int(byte(direction)) - int(byte(target)) + 256) % 256
 		return min(delta, 256-delta)
 	}
-	if f.scheduled && !f.reacted && d.CurrentEnemy == nil && f.unit.Direction1 != f.faceAtEmit && errorToTarget(f.unit.Direction1) < errorToTarget(f.faceAtEmit) {
+	if f.scheduled && !f.reacted && d.CurrentEnemy == nil && f.unit.FacingDirection != f.faceAtEmit && errorToTarget(f.unit.FacingDirection) < errorToTarget(f.faceAtEmit) {
 		f.reacted = true
-		e2eLog.Printf("AI HEARING REACTION: body=%s mode=%s physical-turn=true facing=%d->%d target=%d position=%v natural=true current-enemy=%p", f.kind, f.mode, f.faceAtEmit, f.unit.Direction1, target, f.sourcePosition, d.CurrentEnemy)
+		e2eLog.Printf("AI HEARING REACTION: body=%s mode=%s physical-turn=true facing=%d->%d target=%d position=%v natural=true current-enemy=%p", f.kind, f.mode, f.faceAtEmit, f.unit.FacingDirection, target, f.sourcePosition, d.CurrentEnemy)
 	}
 	if (f.mode == "run" || f.mode == "spell") && f.reacted {
 		// Later visual acquisition after turning is a separate natural stage.

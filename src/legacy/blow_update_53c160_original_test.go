@@ -119,14 +119,14 @@ func TestBlowOriginalNativeC53C160(t *testing.T) {
 			for n, v := range input.Objects {
 				frames[n] = radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 				objs[n] = (*server.Object)(unsafe.Pointer(&frames[n][32]))
-				*objs[n] = server.Object{ObjFlags: object.Flags(v[0]), ObjClass: object.Class(v[1]), WorldPosition: types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3])), MovementForce: types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5])), Mass: math.Float32frombits(v[6]), Direction1: server.Dir16(input.Directions[n])}
+				*objs[n] = server.Object{ObjFlags: object.Flags(v[0]), ObjClass: object.Class(v[1]), WorldPosition: types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3])), MovementForce: types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5])), Mass: math.Float32frombits(v[6]), FacingDirection: server.Dir16(input.Directions[n])}
 				beforeFrames[n] = append([]byte(nil), frames[n]...)
 			}
 			snapshot := func() blowOriginalState53C160 {
 				var out blowOriginalState53C160
 				for n, o := range objs {
 					out.Objects[n] = [7]uint32{uint32(o.ObjFlags), uint32(o.ObjClass), math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), math.Float32bits(o.MovementForce.X), math.Float32bits(o.MovementForce.Y), math.Float32bits(o.Mass)}
-					out.Directions[n] = uint16(o.Direction1)
+					out.Directions[n] = uint16(o.FacingDirection)
 				}
 				return out
 			}
@@ -163,7 +163,7 @@ func TestBlowOriginalNativeC53C160(t *testing.T) {
 					if e != nil {
 						t.Fatal(e)
 					}
-					objs[0].Direction1 = server.Dir16(d)
+					objs[0].FacingDirection = server.Dir16(d)
 				}
 			}
 			indexed := func(direction int16) image.Point {
@@ -234,7 +234,7 @@ func TestBlowOriginalNativeC53C160(t *testing.T) {
 				for k, off := range offsets {
 					binary.LittleEndian.PutUint32(want[32+int(off):], row.Output.Objects[n][k])
 				}
-				binary.LittleEndian.PutUint16(want[32+int(unsafe.Offsetof(server.Object{}.Direction1)):], row.Output.Directions[n])
+				binary.LittleEndian.PutUint16(want[32+int(unsafe.Offsetof(server.Object{}.FacingDirection)):], row.Output.Directions[n])
 				if !bytes.Equal(want, frames[n]) {
 					t.Fatalf("native frame/canary %d differs from original outputs", n)
 				}

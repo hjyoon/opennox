@@ -30,7 +30,7 @@ func moveToNativeRetryFixture5443F0(t *testing.T, action ai.ActionType) (*Server
 	t.Cleanup(freeUnit)
 	update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 	t.Cleanup(freeUpdate)
-	*unit = Object{ObjClass: object.ClassMonster, SpeedBase: 2, WorldPosition: types.Ptf(100, 200), serverHandle: s.handle, UpdateData: unsafe.Pointer(update)}
+	*unit = Object{ObjClass: object.ClassMonster, BaseMovementSpeed: 2, WorldPosition: types.Ptf(100, 200), serverHandle: s.handle, UpdateData: unsafe.Pointer(update)}
 	*update = MonsterUpdateData{AIStackIndex: 0, StatusFlags: object.MonStatusCanSeeFriends}
 	update.AIStack[0].Action = uint32(action)
 	update.AIStack[0].SetArgs(types.Ptf(300, 400), uint32(0))
@@ -48,7 +48,7 @@ func moveToRawSnapshot5443F0(p unsafe.Pointer, size uintptr) []byte {
 
 var moveToSharedActions5443F0 = []ai.ActionType{ai.ACTION_MOVE_TO, ai.ACTION_MOVE_TO_HOME, ai.ACTION_FAR_MOVE_TO, ai.ACTION_FIGHT}
 
-// GAME.EXE 00534324..0053433F compares SpeedBase >= the binary32 word
+// GAME.EXE 00534324..0053433F compares BaseMovementSpeed >= the binary32 word
 // 3C23D70A at 00583A9C. The unordered x87 result is false, including sNaNs.
 func TestMonsterActionMoveTo5443F0NativeOrderedSpeed(t *testing.T) {
 	for _, tc := range []struct {
@@ -64,7 +64,7 @@ func TestMonsterActionMoveTo5443F0NativeOrderedSpeed(t *testing.T) {
 		for _, action := range moveToSharedActions5443F0 {
 			t.Run(fmt.Sprintf("%08x/%s", tc.word, action), func(t *testing.T) {
 				s, unit, update := moveToNativeRetryFixture5443F0(t, action)
-				unit.SpeedBase = math.Float32frombits(tc.word)
+				unit.BaseMovementSpeed = math.Float32frombits(tc.word)
 				beforeUnit := moveToRawSnapshot5443F0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 				beforeUpdate := *update
 				var events []string
@@ -82,7 +82,7 @@ func TestMonsterActionMoveTo5443F0NativeOrderedSpeed(t *testing.T) {
 				if !reflect.DeepEqual(events, want) || *update != beforeUpdate ||
 					!bytes.Equal(beforeUnit, moveToRawSnapshot5443F0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) ||
 					s.Rand.Logic.Index() != 1496 || s.Rand.Other.Index() != 3905 {
-					t.Fatalf("ordered speed: events=%v want=%v raw speed=%08x", events, want, math.Float32bits(unit.SpeedBase))
+					t.Fatalf("ordered speed: events=%v want=%v raw speed=%08x", events, want, math.Float32bits(unit.BaseMovementSpeed))
 				}
 			})
 		}
@@ -333,8 +333,8 @@ func TestMonsterActionMoveTo5443F0NativeArrivalLiveCoordinates(t *testing.T) {
 				if tracked {
 					wantPops, wantDir = 0, 0
 				}
-				if pops != wantPops || unit.Direction2 != wantDir {
-					t.Fatalf("arrival pop/direction=%d/%d want=%d/%d", pops, unit.Direction2, wantPops, wantDir)
+				if pops != wantPops || unit.NextFacingDirection != wantDir {
+					t.Fatalf("arrival pop/direction=%d/%d want=%d/%d", pops, unit.NextFacingDirection, wantPops, wantDir)
 				}
 			})
 		}

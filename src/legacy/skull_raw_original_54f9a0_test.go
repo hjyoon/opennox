@@ -471,7 +471,7 @@ func skullRawRunOriginal54F9A0(t *testing.T, in skullRawInput54F9A0, mode string
 				known[source+unsafe.Offsetof(o.UpdateData)] = "update-source-data-pointer"
 			case "54fa80":
 				known[source+unsafe.Offsetof(o.Shape)+unsafe.Offsetof(o.Shape.Circle)] = "projectile-source-radius"
-				known[source+unsafe.Offsetof(o.Direction1)] = "projectile-source-direction"
+				known[source+unsafe.Offsetof(o.FacingDirection)] = "projectile-source-direction"
 			case "54fbb0":
 				known[source+unsafe.Offsetof(o.UpdateData)] = "wrapper-source-data-pointer"
 			case "54fbf0":
@@ -479,7 +479,7 @@ func skullRawRunOriginal54F9A0(t *testing.T, in skullRawInput54F9A0, mode string
 			case "54fc50":
 				known[candidate+unsafe.Offsetof(o.ObjClass)] = "candidate-class"
 				known[candidate+unsafe.Offsetof(o.ObjFlags)] = "candidate-flags"
-				known[source+unsafe.Offsetof(o.Direction1)] = "candidate-source-direction"
+				known[source+unsafe.Offsetof(o.FacingDirection)] = "candidate-source-direction"
 			}
 			if failed.data != nil {
 				if failed.Entry == "54f9a0" {
@@ -492,7 +492,7 @@ func skullRawRunOriginal54F9A0(t *testing.T, in skullRawInput54F9A0, mode string
 				}
 			}
 			if failed.projectile != nil {
-				known[uintptr(failed.projectile)+unsafe.Offsetof(o.Direction1)] = "projectile-direction-store"
+				known[uintptr(failed.projectile)+unsafe.Offsetof(o.FacingDirection)] = "projectile-direction-store"
 			}
 			if failed.damage != nil {
 				known[uintptr(failed.damage)] = "projectile-damage-store"

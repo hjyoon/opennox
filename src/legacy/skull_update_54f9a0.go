@@ -16,7 +16,7 @@ func skullUpdateNative54F9A0(source *server.Object) {
 		InFront: func(source, target *server.Object) bool {
 			return Nox_server_testTwoPointsAndDirection_4E6E50(
 				source.WorldPosition,
-				int16(source.Direction1),
+				int16(source.FacingDirection),
 				target.WorldPosition,
 			)&1 != 0
 		},

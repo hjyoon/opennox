@@ -161,10 +161,10 @@ func TestSpellTurnUndeadPublicCNativeComposition531310(t *testing.T) {
 	var killers [43]*server.Object
 	count := 0
 	for o := s.Objs.Pending; o != nil; o = o.ObjNext {
-		if count >= 43 || o.TypeInd != uint16(typeID) || o.CollideData == nil || (*server.UndeadKillerCollideData)(o.CollideData).Spell != &f.Record || o.ObjOwner != owner || o.WorldPosition != point || o.Direction1 != o.Direction2 || uint16(o.Direction1)%6 != 0 || uint16(o.Direction1) > 252 || o.LinearDrag != 0 || math.Abs(math.Hypot(float64(o.HorizontalVelocity.X), float64(o.HorizontalVelocity.Y))-4) > 1e-5 {
+		if count >= 43 || o.TypeInd != uint16(typeID) || o.CollideData == nil || (*server.UndeadKillerCollideData)(o.CollideData).Spell != &f.Record || o.ObjOwner != owner || o.WorldPosition != point || o.FacingDirection != o.NextFacingDirection || uint16(o.FacingDirection)%6 != 0 || uint16(o.FacingDirection) > 252 || o.LinearDrag != 0 || math.Abs(math.Hypot(float64(o.HorizontalVelocity.X), float64(o.HorizontalVelocity.Y))-4) > 1e-5 {
 			t.Fatal("actual native projectile/collision/owner state")
 		}
-		i := int(o.Direction1) / 6
+		i := int(o.FacingDirection) / 6
 		if killers[i] != nil {
 			t.Fatal("duplicate direction")
 		}

@@ -287,14 +287,14 @@ func (w *createSpellProjectileTestWorld4FDDA0) hooks() createSpellProjectileHook
 				w.t.Fatalf("create args = %d/%d/%v/%d", projectile, owner, position, reserved)
 			}
 		},
-		storeDirection1: func(projectile int, value uint16) {
+		storeFacingDirection: func(projectile int, value uint16) {
 			w.event("store-direction-1")
 			if projectile != createSpellProjectileTestProjectile4FDDA0 || value != 0x8123 {
 				w.t.Fatalf("direction 1 store = %d/%04x", projectile, value)
 			}
 			w.projectileDir = value
 		},
-		storeDirection2: func(projectile int, value uint16) {
+		storeNextFacingDirection: func(projectile int, value uint16) {
 			w.event("store-direction-2")
 			if projectile != createSpellProjectileTestProjectile4FDDA0 || value != 0x8123 {
 				w.t.Fatalf("direction 2 store = %d/%04x", projectile, value)

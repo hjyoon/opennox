@@ -76,7 +76,7 @@ func TestPlayerReadValues4EEDC0NativeLayout(t *testing.T) {
 		{"Object.Mass", unsafe.Offsetof(Object{}.Mass), wantMass},
 		{"Object.CarryCapacity", unsafe.Offsetof(Object{}.CarryCapacity), wantCarry},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), wantFirstItem},
-		{"Object.SpeedBase", unsafe.Offsetof(Object{}.SpeedBase), wantSpeedBase},
+		{"Object.SpeedBase", unsafe.Offsetof(Object{}.BaseMovementSpeed), wantSpeedBase},
 		{"Object.HealthData", unsafe.Offsetof(Object{}.HealthData), wantHealth},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"PlayerUpdateData size", unsafe.Sizeof(PlayerUpdateData{}), wantUpdateSize},
@@ -179,8 +179,8 @@ func TestPlayerReadValuesNative4EEDC0BindsNativeState(t *testing.T) {
 	if player.Info().Strength() != 70 || player.Info().SpeedStat() != 440 {
 		t.Fatalf("strength/speed = %d/%d, want 70/440", player.Info().Strength(), player.Info().SpeedStat())
 	}
-	if math.Float32bits(unit.SpeedBase) != math.Float32bits(playerReadValuesScaleSpeedExtended4EEDC0(440)) || math.Float32bits(unit.Mass) != uint32(0x41bfffff) {
-		t.Fatalf("speed base/mass bits = %#x/%#x", math.Float32bits(unit.SpeedBase), math.Float32bits(unit.Mass))
+	if math.Float32bits(unit.BaseMovementSpeed) != math.Float32bits(playerReadValuesScaleSpeedExtended4EEDC0(440)) || math.Float32bits(unit.Mass) != uint32(0x41bfffff) {
+		t.Fatalf("speed base/mass bits = %#x/%#x", math.Float32bits(unit.BaseMovementSpeed), math.Float32bits(unit.Mass))
 	}
 	if player.carryCapacity != 0xabcd0985 || unit.CarryCapacity != 2437 || player.InventoryOverweight != 0 {
 		t.Fatalf("capacity backing/carry/overweight = %#x/%d/%d", player.carryCapacity, unit.CarryCapacity, player.InventoryOverweight)

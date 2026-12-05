@@ -233,7 +233,7 @@ func (s *Server) SummonStart500DA0(record *DurSpell, runtime SummonRuntime500DA0
 			return s.summonPlacement500F40(record, destination, runtime)
 		},
 		loadDirectionLow: func(obj *Object) byte {
-			return byte(obj.Direction1)
+			return byte(obj.FacingDirection)
 		},
 		guideName: func(guide int32) string {
 			return RewardFieldGuideName4F0D20(int(guide))

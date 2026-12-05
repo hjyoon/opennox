@@ -21,10 +21,10 @@ func TestMonsterGeneratorUpdateNative54E930PreservesPointersAndLifecycle(t *test
 	}
 	templateUpdate.Waypoints[0] = waypoint
 	template := &Object{
-		TypeInd:    77,
-		ObjClass:   object.ClassMonster,
-		Direction1: 23,
-		UpdateData: unsafe.Pointer(templateUpdate),
+		TypeInd:         77,
+		ObjClass:        object.ClassMonster,
+		FacingDirection: 23,
+		UpdateData:      unsafe.Pointer(templateUpdate),
 	}
 
 	generatorUpdate := &MonsterGenUpdateData{
@@ -135,8 +135,8 @@ func TestMonsterGeneratorUpdateNative54E930PreservesPointersAndLifecycle(t *test
 			definition, waypoint, enemy,
 		)
 	}
-	if spawned.Direction1 != template.Direction1 || spawned.Direction2 != template.Direction1 {
-		t.Fatalf("spawned directions = %d/%d, want %d", spawned.Direction1, spawned.Direction2, template.Direction1)
+	if spawned.FacingDirection != template.FacingDirection || spawned.NextFacingDirection != template.FacingDirection {
+		t.Fatalf("spawned directions = %d/%d, want %d", spawned.FacingDirection, spawned.NextFacingDirection, template.FacingDirection)
 	}
 	if spawned.HealthData.Cur != 110 || spawned.HealthData.Max != 110 {
 		t.Fatalf("spawned health = %d/%d, want 110/110", spawned.HealthData.Cur, spawned.HealthData.Max)
@@ -173,11 +173,11 @@ func TestMonsterGeneratorCopyCreature54F2B0ClonesAndEquipsInventory(t *testing.T
 		},
 	}
 	template := &Object{
-		ObjClass:     object.ClassMonster,
-		ObjSubClass:  object.SubClass(0x10),
-		Direction1:   17,
-		InvFirstItem: weapon,
-		UpdateData:   unsafe.Pointer(templateUpdate),
+		ObjClass:        object.ClassMonster,
+		ObjSubClass:     object.SubClass(0x10),
+		FacingDirection: 17,
+		InvFirstItem:    weapon,
+		UpdateData:      unsafe.Pointer(templateUpdate),
 	}
 	spawnedUpdate := new(MonsterUpdateData)
 	spawned := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(spawnedUpdate)}
@@ -245,7 +245,7 @@ func TestMonsterGeneratorCopyCreature54F2B0ClonesAndEquipsInventory(t *testing.T
 	if equippedWeapon != weaponClone || equippedArmor != armorClone {
 		t.Fatalf("equipped clones = %p/%p, want %p/%p", equippedWeapon, equippedArmor, weaponClone, armorClone)
 	}
-	if spawned.Direction1 != template.Direction1 || spawned.Direction2 != template.Direction1 {
-		t.Fatalf("spawned directions = %d/%d, want %d", spawned.Direction1, spawned.Direction2, template.Direction1)
+	if spawned.FacingDirection != template.FacingDirection || spawned.NextFacingDirection != template.FacingDirection {
+		t.Fatalf("spawned directions = %d/%d, want %d", spawned.FacingDirection, spawned.NextFacingDirection, template.FacingDirection)
 	}
 }

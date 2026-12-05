@@ -59,7 +59,7 @@ func MagicMissileUpdateRaw53BDA0(missile *Object, runtime MagicMissileUpdateRunt
 		read = magicMissileDirectionFloat53BDA0
 	}
 	if target := update.Target; target != nil {
-		direction := uint16(missile.Direction2)
+		direction := uint16(missile.NextFacingDirection)
 		index := int32(int16(direction)) * 2
 		cos := objectForceMemory32_52DF80(read(index))
 		sin := objectForceMemory32_52DF80(read(index + 1))
@@ -80,13 +80,13 @@ func MagicMissileUpdateRaw53BDA0(missile *Object, runtime MagicMissileUpdateRunt
 				direction += 256
 			}
 		}
-		missile.Direction2 = Dir16(direction)
+		missile.NextFacingDirection = Dir16(direction)
 	}
-	index := int32(int16(missile.Direction2)) * 2
+	index := int32(int16(missile.NextFacingDirection)) * 2
 	cos := objectForceMemory32_52DF80(read(index))
-	missile.MovementForce.X = experienceSpill32TowardZero(objectForceMul53_52DF80(cos, objectForceMemory32_52DF80(missile.SpeedCur)))
+	missile.MovementForce.X = experienceSpill32TowardZero(objectForceMul53_52DF80(cos, objectForceMemory32_52DF80(missile.MovementSpeed)))
 	sin := objectForceMemory32_52DF80(read(index + 1))
-	y := objectForceMul53_52DF80(sin, objectForceMemory32_52DF80(missile.SpeedCur))
+	y := objectForceMul53_52DF80(sin, objectForceMemory32_52DF80(missile.MovementSpeed))
 	missile.LinearDrag = math.Float32frombits(1061997773)
 	missile.MovementForce.Y = experienceSpill32TowardZero(y)
 	return index * 4

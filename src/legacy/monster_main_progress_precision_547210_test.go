@@ -74,7 +74,7 @@ func TestMonsterMainProgress547210NativeArithmeticBoundaries(t *testing.T) {
 					srv.Rand.Logic, srv.Rand.Other = prand.New(1496), prand.New(3905)
 					unit.ObjSubClass, unit.Buffs = 0, 0
 					unit.WorldPosition = types.Ptf(math.Float32frombits(vector.liveX), math.Float32frombits(vector.liveY))
-					unit.NextPosition, unit.PreviousPosition, unit.SpeedCur = unit.WorldPosition, unit.WorldPosition, 10
+					unit.NextPosition, unit.PreviousPosition, unit.MovementSpeed = unit.WorldPosition, unit.WorldPosition, 10
 					*update = server.MonsterUpdateData{
 						Aggression: 0.5, AIStackIndex: 0,
 						MoveProgressFrame: frame - elapsed, MoveProgressXBits: vector.oldX, MoveProgressYBits: vector.oldY,

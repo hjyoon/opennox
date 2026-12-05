@@ -63,7 +63,7 @@ func chakramUpdateNative53DCC0(source *Object, deps chakramUpdateNativeDeps53DCC
 			update.ReturnTarget = obj
 		},
 		loadSpeed: func(obj *Object) float32 {
-			return obj.SpeedCur
+			return obj.MovementSpeed
 		},
 		storeVelocityX: func(obj *Object, value float32) {
 			obj.HorizontalVelocity.X = value

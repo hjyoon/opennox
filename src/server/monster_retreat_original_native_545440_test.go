@@ -252,7 +252,7 @@ func retreatOriginalWorldNew545440(t *testing.T, c retreatOriginalInput545440) *
 		w.checks = append(w.checks, check)
 		w.objects[i].WorldPosition = types.Ptf(math.Float32frombits(c.Positions[i][0]), math.Float32frombits(c.Positions[i][1]))
 		w.objects[i].MovementForce = types.Ptf(math.Float32frombits(0x3f400001), math.Float32frombits(0xbf000001))
-		w.objects[i].Direction1, w.objects[i].Direction2, w.objects[i].SpeedCur = 0xabcd, 0xbabe, 2.5
+		w.objects[i].FacingDirection, w.objects[i].NextFacingDirection, w.objects[i].MovementSpeed = 0xabcd, 0xbabe, 2.5
 	}
 	w.objects[0].ObjClass, w.objects[0].Buffs = object.ClassMonster, c.Buffs
 	for i := range w.updates {

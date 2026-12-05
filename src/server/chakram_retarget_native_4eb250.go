@@ -89,8 +89,8 @@ func (source *Object) ChakramRetargetNative4EB250(state *ChakramRetargetState4EB
 	dy := f.spill(dyExtended)
 	square := f.add(f.mul(dyExtended, float64(dy)), f.mul(dx, dx))
 	denominator := f.spill(f.add(f.sqrt(square), float64(chakramRetargetEpsilon4EB250)))
-	source.HorizontalVelocity.X = f.spill(f.div(f.mul(dx, float64(source.SpeedCur)), float64(denominator)))
-	source.HorizontalVelocity.Y = f.spill(f.div(f.mul(float64(dy), float64(source.SpeedCur)), float64(denominator)))
+	source.HorizontalVelocity.X = f.spill(f.div(f.mul(dx, float64(source.MovementSpeed)), float64(denominator)))
+	source.HorizontalVelocity.Y = f.spill(f.div(f.mul(float64(dy), float64(source.MovementSpeed)), float64(denominator)))
 	return result
 }
 

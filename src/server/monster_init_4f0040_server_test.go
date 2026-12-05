@@ -86,9 +86,9 @@ func TestMonsterInit4F0040NativeLayout(t *testing.T) {
 		{"Object.ObjSubClass", unsafe.Offsetof(Object{}.ObjSubClass), wantObjectSubclass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantObjectFlags},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantObjectPosition},
-		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantObjectDirection},
+		{"Object.Direction1", unsafe.Offsetof(Object{}.FacingDirection), wantObjectDirection},
 		{"Object.Shape.Circle.Radius", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.Radius), wantObjectRadius},
-		{"Object.SpeedBase", unsafe.Offsetof(Object{}.SpeedBase), wantObjectSpeed},
+		{"Object.SpeedBase", unsafe.Offsetof(Object{}.BaseMovementSpeed), wantObjectSpeed},
 		{"Object.HealthData", unsafe.Offsetof(Object{}.HealthData), wantObjectHealth},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"MonsterUpdateData size", unsafe.Sizeof(MonsterUpdateData{}), wantUpdateSize},
@@ -169,11 +169,11 @@ func TestMonsterInit4F0040NativePlantState(t *testing.T) {
 			X: math.Float32frombits(0x7fc12345),
 			Y: math.Float32frombits(0x80000000),
 		},
-		Direction1:   Dir16(0x8001),
-		HealthData:   health,
-		SpeedBase:    9,
-		UpdateData:   unsafe.Pointer(update),
-		serverHandle: s.handle,
+		FacingDirection:   Dir16(0x8001),
+		HealthData:        health,
+		BaseMovementSpeed: 9,
+		UpdateData:        unsafe.Pointer(update),
+		serverHandle:      s.handle,
 	}
 	unit.Shape.Circle.Radius = 3.25
 
@@ -210,8 +210,8 @@ func TestMonsterInit4F0040NativePlantState(t *testing.T) {
 			math.Float32bits(update.SightRange), update.HomeDirection,
 			math.Float32bits(update.HomePosition.X), math.Float32bits(update.HomePosition.Y))
 	}
-	if math.Float32bits(unit.SpeedBase) != 0x404ccccd || math.Float32bits(update.FleeRange) != 0 {
-		t.Fatalf("speed/flee = %#08x/%#08x", math.Float32bits(unit.SpeedBase), math.Float32bits(update.FleeRange))
+	if math.Float32bits(unit.BaseMovementSpeed) != 0x404ccccd || math.Float32bits(update.FleeRange) != 0 {
+		t.Fatalf("speed/flee = %#08x/%#08x", math.Float32bits(unit.BaseMovementSpeed), math.Float32bits(update.FleeRange))
 	}
 	wantStatus := object.MonStatusCanCastSpells | object.MonStatusHoldYourGround |
 		object.MonStatusAlwaysRun | object.MonStatusRunning
@@ -251,12 +251,12 @@ func TestMonsterInit4F0040NativeUsesExactLogicRandomSpeed(t *testing.T) {
 	update := &MonsterUpdateData{InitialAction: uint32(ai.ACTION_INVALID)}
 	health := &HealthData{Cur: 9, Max: 10}
 	unit := &Object{
-		TypeInd:      99,
-		ObjClass:     object.ClassMonster,
-		SpeedBase:    8,
-		HealthData:   health,
-		UpdateData:   unsafe.Pointer(update),
-		serverHandle: s.handle,
+		TypeInd:           99,
+		ObjClass:          object.ClassMonster,
+		BaseMovementSpeed: 8,
+		HealthData:        health,
+		UpdateData:        unsafe.Pointer(update),
+		serverHandle:      s.handle,
 	}
 	wantRandom := logicRandomFloat416030(
 		prand.New(0),
@@ -271,8 +271,8 @@ func TestMonsterInit4F0040NativeUsesExactLogicRandomSpeed(t *testing.T) {
 	if index := s.Rand.Logic.Index(); index != 1 {
 		t.Fatalf("logic RNG index = %d, want 1", index)
 	}
-	if math.Float32bits(unit.SpeedBase) != math.Float32bits(wantSpeed) {
-		t.Fatalf("speed bits = %#08x, want %#08x", math.Float32bits(unit.SpeedBase), math.Float32bits(wantSpeed))
+	if math.Float32bits(unit.BaseMovementSpeed) != math.Float32bits(wantSpeed) {
+		t.Fatalf("speed bits = %#08x, want %#08x", math.Float32bits(unit.BaseMovementSpeed), math.Float32bits(wantSpeed))
 	}
 }
 

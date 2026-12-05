@@ -31,9 +31,9 @@ func TestBlowUpdate53C160DisabledDoesNotScan(t *testing.T) {
 
 func TestBlowUpdate53C160FiltersAndAppliesForce(t *testing.T) {
 	source := &Object{
-		ObjFlags:      object.FlagEnabled,
-		WorldPosition: types.Ptf(100, 200),
-		Direction1:    0,
+		ObjFlags:        object.FlagEnabled,
+		WorldPosition:   types.Ptf(100, 200),
+		FacingDirection: 0,
 	}
 	valid := &Object{WorldPosition: types.Ptf(110, 202), MovementForce: types.Ptf(3, 4), Mass: 2}
 	destroyed := &Object{WorldPosition: types.Ptf(110, 202), ObjFlags: object.FlagDestroyed, Mass: 2}

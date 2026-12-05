@@ -15,12 +15,12 @@ type glyphDropHooks4ED500[O, D, P comparable] struct {
 	loadPointY   func(P) float32
 	storeGlyphY  func(D, float32)
 
-	loadObjectX     func(O) float32
-	loadObjectY     func(O) float32
-	vectorDirection func(float32, float32) int32
-	storeDirection2 func(O, uint16)
-	storeDirection1 func(O, uint16)
-	audio           func(uint32, O, int32, uint32)
+	loadObjectX              func(O) float32
+	loadObjectY              func(O) float32
+	vectorDirection          func(float32, float32) int32
+	storeNextFacingDirection func(O, uint16)
+	storeFacingDirection     func(O, uint16)
+	audio                    func(uint32, O, int32, uint32)
 }
 
 // glyphDropSubtract4ED500 models an x87 single-precision load/subtract followed
@@ -33,7 +33,7 @@ func glyphDropSubtract4ED500(left, right float32) float32 {
 // glyphDrop4ED500 preserves GAME.EXE 004ED500. TrapDrop owns the entry guards;
 // a zero result returns without touching any object or point field. On success
 // the GlyphInitData point is written before the live position reloads, and the
-// low AX word of the direction result is stored to Direction2 then Direction1.
+// low AX word of the direction result is stored to NextFacingDirection then FacingDirection.
 func glyphDrop4ED500[O, D, P comparable](
 	owner, glyph O,
 	point P,
@@ -52,8 +52,8 @@ func glyphDrop4ED500[O, D, P comparable](
 	vectorX := glyphDropSubtract4ED500(hooks.loadObjectX(owner), hooks.loadPointX(point))
 	vectorY := glyphDropSubtract4ED500(hooks.loadObjectY(owner), hooks.loadPointY(point))
 	direction := uint16(hooks.vectorDirection(vectorX, vectorY))
-	hooks.storeDirection2(glyph, direction)
-	hooks.storeDirection1(glyph, direction)
+	hooks.storeNextFacingDirection(glyph, direction)
+	hooks.storeFacingDirection(glyph, direction)
 	hooks.audio(glyphDropAudio4ED500, glyph, 0, 0)
 	return 1
 }

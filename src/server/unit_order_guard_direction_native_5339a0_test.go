@@ -52,8 +52,8 @@ func TestUnitOrderGuardDirectionNative5339A0(t *testing.T) {
 				*unit = Object{
 					TypeInd: 0x1234, ObjClass: object.ClassMonster,
 					ObjSubClass: subclass, ObjFlags: object.FlagEnabled,
-					WorldPosition: types.Ptf(41.25, -82.5), Direction1: Dir16(direction.input),
-					Direction2: Dir16(0x1357), SpeedBase: math.Float32frombits(0x3c23d70a),
+					WorldPosition: types.Ptf(41.25, -82.5), FacingDirection: Dir16(direction.input),
+					NextFacingDirection: Dir16(0x1357), BaseMovementSpeed: math.Float32frombits(0x3c23d70a),
 					UpdateData: unsafe.Pointer(update), serverHandle: s.handle,
 				}
 				*update = MonsterUpdateData{

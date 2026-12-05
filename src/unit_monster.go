@@ -26,8 +26,8 @@ func initializeMonsterFromDefinition_54C480(monster *server.Object) {
 		health.Baseline = uint16(definition.BaseHealth)
 		health.Max = uint16(definition.BaseHealth)
 		speed := float64(definition.SpeedSetting) / 32
-		monster.SpeedBase = float32(speed)
-		monster.SpeedCur = float32(speed)
+		monster.BaseMovementSpeed = float32(speed)
+		monster.MovementSpeed = float32(speed)
 		update.RetreatLevel = definition.RetreatHealthRatio
 		update.UseDefaultRetreatLevel = 1
 		update.ResumeLevel = definition.ResumeHealthRatio

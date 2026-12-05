@@ -43,8 +43,8 @@ func TestGlyphDrop4ED500NativeLayout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantObjectPos},
-		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection1},
-		{"Object.Direction2", unsafe.Offsetof(Object{}.Direction2), wantDirection2},
+		{"Object.Direction1", unsafe.Offsetof(Object{}.FacingDirection), wantDirection1},
+		{"Object.Direction2", unsafe.Offsetof(Object{}.NextFacingDirection), wantDirection2},
 		{"Object.InitData", unsafe.Offsetof(Object{}.InitData), wantObjectInitData},
 		{"GlyphInitData size", unsafe.Sizeof(GlyphInitData{}), wantGlyphSize},
 		{"GlyphInitData.Spells", unsafe.Offsetof(GlyphInitData{}.Spells), 0},
@@ -85,9 +85,9 @@ func TestGlyphDropNative4ED500UsesPostTrapInitDataAndNativeFields(t *testing.T) 
 	newData := &GlyphInitData{SpellsCnt: 0x22222222}
 	owner := &Object{WorldPosition: types.Ptf(14, -3)}
 	glyph := &Object{
-		InitData:   unsafe.Pointer(oldData),
-		Direction1: Dir16(0xaaaa),
-		Direction2: Dir16(0xbbbb),
+		InitData:            unsafe.Pointer(oldData),
+		FacingDirection:     Dir16(0xaaaa),
+		NextFacingDirection: Dir16(0xbbbb),
 	}
 	point := &types.Pointf{X: 4, Y: 5}
 	events := make([]string, 0, 2)
@@ -119,8 +119,8 @@ func TestGlyphDropNative4ED500UsesPostTrapInitDataAndNativeFields(t *testing.T) 
 		t.Fatalf("new data = %#v", newData)
 	}
 	wantDirection := Dir16(uint16(directionFromVector509ED0(10, -8)))
-	if glyph.Direction2 != wantDirection || glyph.Direction1 != wantDirection {
-		t.Fatalf("directions = %d/%d, want %d", glyph.Direction2, glyph.Direction1, wantDirection)
+	if glyph.NextFacingDirection != wantDirection || glyph.FacingDirection != wantDirection {
+		t.Fatalf("directions = %d/%d, want %d", glyph.NextFacingDirection, glyph.FacingDirection, wantDirection)
 	}
 }
 

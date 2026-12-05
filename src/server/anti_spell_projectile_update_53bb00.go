@@ -135,8 +135,8 @@ func antiSpellDistance53BB00(dx, dy float64) float64 {
 }
 
 func antiSpellForce53BB00(missile *Object, dx, dy, distance float64) {
-	missile.MovementForce.X = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(dx, objectForceMemory32_52DF80(missile.SpeedCur)), distance))
-	missile.MovementForce.Y = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(dy, objectForceMemory32_52DF80(missile.SpeedCur)), distance))
+	missile.MovementForce.X = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(dx, objectForceMemory32_52DF80(missile.MovementSpeed)), distance))
+	missile.MovementForce.Y = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(dy, objectForceMemory32_52DF80(missile.MovementSpeed)), distance))
 }
 
 func (s *Server) AntiSpellTargetState53BD10() *AntiSpellTargetState53BD10 {

@@ -60,7 +60,7 @@ func SkeletonDamage4E23C0(
 		if weapon != nil {
 			attackPos = weapon.PreviousPosition
 		}
-		if runtime.Direction(target.WorldPosition, int16(target.Direction1), attackPos)&1 != 0 &&
+		if runtime.Direction(target.WorldPosition, int16(target.FacingDirection), attackPos)&1 != 0 &&
 			target.Class().Has(object.ClassMonster) {
 			update := target.UpdateDataMonster()
 			if update != nil && update.AIStackHead().Type() == ai.ACTION_BLOCK_ATTACK &&

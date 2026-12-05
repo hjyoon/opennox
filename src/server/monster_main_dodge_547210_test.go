@@ -62,9 +62,9 @@ func TestMonsterMainDodge547210EntryOriginalAdmissions(t *testing.T) {
 			case "recent-move":
 				update.MoveAttemptFrame = s.Frame()
 			case "zero-base-speed":
-				unit.SpeedBase = 0
+				unit.BaseMovementSpeed = 0
 			case "zero-current-speed":
-				unit.SpeedCur = 0
+				unit.MovementSpeed = 0
 				// Original547CA2 reads radius176; all2361 original contexts
 				// stay byte-identical when unrelated speed544 becomes zero.
 			case "full-stack":

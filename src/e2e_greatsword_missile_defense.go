@@ -133,10 +133,10 @@ func (f *e2eGreatSwordMissileFixture) beginCast() {
 		return
 	}
 	facing := legacy.Nox_server_testTwoPointsAndDirection_4E6E50(
-		f.target.WorldPosition, int16(f.target.Direction1), f.caster.WorldPosition,
+		f.target.WorldPosition, int16(f.target.FacingDirection), f.caster.WorldPosition,
 	)&1 != 0
 	if facing != f.front {
-		e2eError(fmt.Errorf("GreatSword ordinary aim did not settle: front=%t direction=%d", f.front, f.target.Direction1))
+		e2eError(fmt.Errorf("GreatSword ordinary aim did not settle: front=%t direction=%d", f.front, f.target.FacingDirection))
 		return
 	}
 	f.swordHP = f.sword.HealthData.Cur

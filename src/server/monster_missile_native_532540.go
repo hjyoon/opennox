@@ -63,7 +63,7 @@ func monsterMissileUpdateNative532610(unit *Object, hooks monsterActionMissileUp
 		if projectile != nil {
 			var targetPos types.Pointf
 			if target := head.ArgObj(2); target != nil {
-				MonsterProjectileLead533080(unit, target, projectile.SpeedCur, &targetPos)
+				MonsterProjectileLead533080(unit, target, projectile.MovementSpeed, &targetPos)
 			} else {
 				targetPos = head.ArgPos(0)
 			}
@@ -72,9 +72,9 @@ func monsterMissileUpdateNative532610(unit *Object, hooks monsterActionMissileUp
 			if hooks.trace(from, traceTo, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 				hooks.createAt(projectile, unit, spawn)
 				projectile.HorizontalVelocity = velocity
-				direction := unit.Direction1
-				projectile.Direction1 = direction
-				projectile.Direction2 = direction
+				direction := unit.FacingDirection
+				projectile.FacingDirection = direction
+				projectile.NextFacingDirection = direction
 			} else {
 				hooks.delayedDelete(projectile)
 			}
@@ -100,9 +100,9 @@ func monsterMissileTrajectoryNative532610(unit, projectile *Object, target types
 	spillY := spill(dy)
 	denominator := spill(add(monsterMissileSqrt533080(add(mul(dy, memory(spillY)), mul(dx, dx))), memory(0.1)))
 	spawnDistance := spill(add(load(unit.Shape.Circle.Radius), 4))
-	velocity.X = spill(div(mul(dx, memory(projectile.SpeedCur)), memory(denominator)))
-	velocity.Y = spill(div(mul(load(spillY), memory(projectile.SpeedCur)), memory(denominator)))
-	direction := unit.Direction1.Vec()
+	velocity.X = spill(div(mul(dx, memory(projectile.MovementSpeed)), memory(denominator)))
+	velocity.Y = spill(div(mul(load(spillY), memory(projectile.MovementSpeed)), memory(denominator)))
+	direction := unit.FacingDirection.Vec()
 	spawn.X = spill(add(mul(load(spawnDistance), memory(direction.X)), memory(unit.WorldPosition.X)))
 	spawn.Y = spill(add(mul(load(spawnDistance), memory(direction.Y)), memory(unit.WorldPosition.Y)))
 	traceTo.X = spill(add(load(velocity.X), memory(spawn.X)))

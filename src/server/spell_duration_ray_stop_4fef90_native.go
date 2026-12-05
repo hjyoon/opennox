@@ -22,7 +22,7 @@ func durationRayStopNative4FEF90(
 			return byte(record.Level)
 		},
 		LoadDirectionLow: func(object *Object) byte {
-			return byte(object.Direction1)
+			return byte(object.FacingDirection)
 		},
 		LoadTarget: func(record *DurSpell) *Object {
 			return record.Target

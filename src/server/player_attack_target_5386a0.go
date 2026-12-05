@@ -47,7 +47,7 @@ func PlayerAttackSelectCandidate5386A0(candidate, attacker *Object, bestRange *f
 	if !(distance > 0) {
 		return
 	}
-	facing := h.Direction(attacker.Direction1)
+	facing := h.Direction(attacker.FacingDirection)
 	dot := add(mul(div(sy, distance), float64(facing.Y)), mul(div(dx, distance), float64(facing.X)))
 	if !(dot > 0.5) {
 		return

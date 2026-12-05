@@ -86,7 +86,7 @@ func TestPlayerAttackTarget5386A0OriginalNative(t *testing.T) {
 			t.Cleanup(free)
 			attacker.ObjClass = object.ClassPlayer
 			attacker.WorldPosition = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
-			attacker.Direction1 = Dir16(row.Input.Direction)
+			attacker.FacingDirection = Dir16(row.Input.Direction)
 			var closest *Object
 			distance := math.Float32frombits(row.Input.Range)
 			var events []playerTargetEvent5386A0
@@ -145,7 +145,7 @@ func TestPlayerAttackTarget5386A0OriginalNative(t *testing.T) {
 					return input.Interact
 				},
 				Direction: func(direction Dir16) types.Pointf {
-					if direction != attacker.Direction1 {
+					if direction != attacker.FacingDirection {
 						t.Fatal("truncated native direction WORD")
 					}
 					i := int(direction) * 2
@@ -215,7 +215,7 @@ func TestPlayerAttackTarget5386A0AllDirectionsPrecision(t *testing.T) {
 	}
 	attacker := &Object{WorldPosition: types.Ptf(100.00001, 200.00002)}
 	for direction := 0; direction < 256; direction++ {
-		attacker.Direction1 = Dir16(direction)
+		attacker.FacingDirection = Dir16(direction)
 		for _, position := range []types.Pointf{types.Ptf(110, 217.31935), types.Ptf(90, 182.68065), types.Ptf(125.001, 200)} {
 			candidate := &Object{ObjClass: object.ClassMonster, WorldPosition: position}
 			candidate.Shape.Kind, candidate.Shape.Circle.Radius = ShapeKindCircle, 1

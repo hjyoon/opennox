@@ -50,14 +50,14 @@ func monsterGeneratorInitNative4F0590(unit *Object, deps monsterGeneratorInitNat
 			return uint32(unit.ObjSubClass)
 		},
 		directionIndexAngle: directionIndexToAngleNative509E90,
-		storeDirection1: func(unit *Object, value uint16) {
-			unit.Direction1 = Dir16(value)
+		storeFacingDirection: func(unit *Object, value uint16) {
+			unit.FacingDirection = Dir16(value)
 		},
-		loadDirection1: func(unit *Object) uint16 {
-			return uint16(unit.Direction1)
+		loadFacingDirection: func(unit *Object) uint16 {
+			return uint16(unit.FacingDirection)
 		},
-		storeDirection2: func(unit *Object, value uint16) {
-			unit.Direction2 = Dir16(value)
+		storeNextFacingDirection: func(unit *Object, value uint16) {
+			unit.NextFacingDirection = Dir16(value)
 		},
 	})
 }

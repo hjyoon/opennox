@@ -43,7 +43,7 @@ func TestMonsterRandomWalkNextPublicCNative545020(t *testing.T) {
 	def, free := alloc.NewHigh(server.MonsterDef{})
 	t.Cleanup(free)
 	*def = server.MonsterDef{RunSpeedMultiplier: 1.75, MoveSoundFrameA: 3, MoveSoundFrameB: 7}
-	unit.ObjSubClass, unit.Direction1, unit.Direction2, unit.SpeedCur = object.SubClass(0x400), 255, 13, 2.5
+	unit.ObjSubClass, unit.FacingDirection, unit.NextFacingDirection, unit.MovementSpeed = object.SubClass(0x400), 255, 13, 2.5
 	update.MonsterDef, update.SoundSet, update.AIStackIndex = def, nil, 0
 	update.AIStack[0].Action = uint32(ai.ACTION_RANDOM_WALK)
 	seed := 0
@@ -73,7 +73,7 @@ func TestMonsterRandomWalkNextPublicCNative545020(t *testing.T) {
 	}
 	a.Update(unit)
 	wantUnit, wantUpdate, wantDef := *unit, *update, *def
-	wantDirection := int(unit.Direction1)
+	wantDirection := int(unit.FacingDirection)
 	t.Logf("RANDOM WALK CONTROL COMPLETED: mode=%s unit=%p update=%p definition=%p direction=%d", mode, unit, update, def, wantDirection)
 	*unit, *update, *def = beforeUnit, beforeUpdate, beforeDef
 	s.Rand.Logic = prand.New(seed)

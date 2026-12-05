@@ -72,10 +72,10 @@ func nox_xxx_deathBallCreateFragments_52BD30(obj *server.Object) {
 		fr := s.NewObjectByTypeID("DeathBallFragment")
 		if fr != nil {
 			s.CreateObjectAt(fr, obj.ObjOwner, obj.WorldPosition)
-			fr.Direction1 = server.Dir16(s.Rand.Logic.IntClamp(0, math.MaxUint8))
-			cos, sin := server.SinCosDir(byte(fr.Direction1))
-			fr.HorizontalVelocity.X = cos * fr.SpeedCur
-			fr.HorizontalVelocity.Y = sin * fr.SpeedCur
+			fr.FacingDirection = server.Dir16(s.Rand.Logic.IntClamp(0, math.MaxUint8))
+			cos, sin := server.SinCosDir(byte(fr.FacingDirection))
+			fr.HorizontalVelocity.X = cos * fr.MovementSpeed
+			fr.HorizontalVelocity.Y = sin * fr.MovementSpeed
 		}
 	}
 }

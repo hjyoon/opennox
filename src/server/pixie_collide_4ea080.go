@@ -15,32 +15,32 @@ const (
 )
 
 type pixieCollideHooks4EA080[O, C comparable, D any] struct {
-	loadCollideData func(O) D
-	isEnemy         func(O, O) int32
-	loadClass       func(O) uint32
-	loadFlags       func(O) uint32
-	loadOwner       func(O) O
-	checkInversion  func(O, O) int32
-	changeOwner     func(O, O)
-	hasEnchant      func(O, uint32) int32
-	loadDirection   func(O) int16
-	checkDirection  func(O, int16, O) int32
-	loadDamage      func(D) int32
-	findParent      func(O) O
-	targetDamage    func(O, O, O, int32, uint32) int32
-	audio           func(uint32, O)
-	delayedDelete   func(O)
-	wallReflect     func(C, O)
-	vectorDirection func(O) int32
-	loadVelocityX   func(O) float32
-	loadVelocityY   func(O) float32
-	loadNewPosX     func(O) float32
-	loadNewPosY     func(O) float32
-	storeDirection2 func(O, uint16)
-	storeNewPosX    func(O, float32)
-	storeNewPosY    func(O, float32)
-	floatToInt      func(float32) int32
-	damageMap       func(int32, int32, int32, uint32, O)
+	loadCollideData          func(O) D
+	isEnemy                  func(O, O) int32
+	loadClass                func(O) uint32
+	loadFlags                func(O) uint32
+	loadOwner                func(O) O
+	checkInversion           func(O, O) int32
+	changeOwner              func(O, O)
+	hasEnchant               func(O, uint32) int32
+	loadDirection            func(O) int16
+	checkDirection           func(O, int16, O) int32
+	loadDamage               func(D) int32
+	findParent               func(O) O
+	targetDamage             func(O, O, O, int32, uint32) int32
+	audio                    func(uint32, O)
+	delayedDelete            func(O)
+	wallReflect              func(C, O)
+	vectorDirection          func(O) int32
+	loadVelocityX            func(O) float32
+	loadVelocityY            func(O) float32
+	loadNewPosX              func(O) float32
+	loadNewPosY              func(O) float32
+	storeNextFacingDirection func(O, uint16)
+	storeNewPosX             func(O, float32)
+	storeNewPosY             func(O, float32)
+	floatToInt               func(float32) int32
+	damageMap                func(int32, int32, int32, uint32, O)
 }
 
 // pixieCollide4EA080 preserves GAME.EXE 004EA080. The eight-byte collide-data
@@ -113,7 +113,7 @@ func pixieCollide4EA080[O, C comparable, D any](
 	oldNewX := hooks.loadNewPosX(source)
 	newXExtended := float64(velocityX) + float64(oldNewX)
 	newX := float32(newXExtended)
-	hooks.storeDirection2(source, uint16(direction))
+	hooks.storeNextFacingDirection(source, uint16(direction))
 	hooks.storeNewPosX(source, newX)
 
 	velocityY := hooks.loadVelocityY(source)

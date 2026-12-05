@@ -24,7 +24,7 @@ type monsterActionGuardHooks546010 struct {
 }
 
 func monsterGuardFacing546010(unit *Object, direction types.Pointf, nearest bool) bool {
-	index := int32(int16(unit.Direction1)) * 2
+	index := int32(int16(unit.FacingDirection)) * 2
 	y := monsterGuardMul546010(float64(monsterConfusedDirectionFloat545140(index+1)), objectForceMemory32_52DF80(direction.Y), nearest)
 	x := monsterGuardMul546010(float64(monsterConfusedDirectionFloat545140(index)), objectForceMemory32_52DF80(direction.X), nearest)
 	return monsterGuardAdd546010(y, x, nearest) > float64(math.Float32frombits(0x3f666666))

@@ -32,11 +32,11 @@ type ProjectileTrailRawRuntime53AEC0 struct {
 // ProjectileTrailUpdateRaw53AEC0 reproduces the original startup PC53/ToZero
 // operations and binary32 spills locally, without changing host FP state.
 func ProjectileTrailUpdateRaw53AEC0(source *Object, h ProjectileTrailRawRuntime53AEC0) *Object {
-	direction := int32(int16(source.Direction1)) * 2
-	x := objectForceMul53_52DF80(float64(h.DirectionFloat(direction)), objectForceMemory32_52DF80(source.SpeedCur))
+	direction := int32(int16(source.FacingDirection)) * 2
+	x := objectForceMul53_52DF80(float64(h.DirectionFloat(direction)), objectForceMemory32_52DF80(source.MovementSpeed))
 	x = objectForceMul53_52DF80(x, 0.25)
 	source.MovementForce.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(source.MovementForce.X)))
-	y := objectForceMul53_52DF80(float64(h.DirectionFloat(direction+1)), objectForceMemory32_52DF80(source.SpeedCur))
+	y := objectForceMul53_52DF80(float64(h.DirectionFloat(direction+1)), objectForceMemory32_52DF80(source.MovementSpeed))
 	y = objectForceMul53_52DF80(y, 0.25)
 	source.MovementForce.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(source.MovementForce.Y)))
 	stepX := experienceSpill32TowardZero(objectForceMul53_52DF80(objectForceSub53_52DF80(float64(source.WorldPosition.X), objectForceMemory32_52DF80(source.PreviousPosition.X)), 0.25))

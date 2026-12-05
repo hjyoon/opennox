@@ -48,7 +48,7 @@ func e2eQuestCombatAttributedTo(source, unit *server.Object) bool {
 }
 
 func e2eQuestApproachPosition(unit, target *server.Object) (types.Pointf, bool) {
-	radius := unit.Shape.Circle.R
+	radius := unit.Shape.Circle.Radius
 	var best types.Pointf
 	fewest := math.MaxInt
 	for _, distance := range []float32{64, 96, 128, 160, 192} {

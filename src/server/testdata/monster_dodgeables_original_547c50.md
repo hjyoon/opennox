@@ -27,7 +27,7 @@ reproduces every v2 result exactly. Earlier producer-preparation failures,
 including the overly strict caller-stack guard, remain private and preserved.
 
 The historical JSON key `speed` denotes raw object+176, which independent
-C/Go layouts identify as **Shape.Circle.R**. Actual SpeedCur is object+544.
+C/Go layouts identify as **Shape.Circle.Radius**. Actual SpeedCur is object+544.
 Neither that wire key nor original input/output values were rewritten after
 this distinction was found. An additional original control sets only +544
 to zero: all 2,361 root and four ancillary results reproduce the exact same

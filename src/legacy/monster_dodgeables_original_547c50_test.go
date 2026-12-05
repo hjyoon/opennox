@@ -27,7 +27,7 @@ import (
 type dodgeMutation547C50 struct {
 	Ray       *[4]uint32
 	Position  *[2]uint32
-	Radius176 *uint32 `json:"speed"` // Frozen wire name; original +176 is Shape.Circle.R, never SpeedCur (+544).
+	Radius176 *uint32 `json:"speed"` // Frozen wire name; original +176 is Shape.Circle.Radius, never SpeedCur (+544).
 	Direction *uint16
 	Frame     *uint32
 	FPS       *uint32
@@ -148,7 +148,7 @@ func newDodgeWorld547C50(t *testing.T, row dodgeRow547C50) *dodgeWorld547C50 {
 	w.Unit.ObjClass = object.ClassMonster
 	w.Unit.PosVec = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
 	w.Unit.Direction1 = server.Dir16(row.Input.Direction)
-	w.Unit.Shape.Circle.R = math.Float32frombits(row.Input.Radius176)
+	w.Unit.Shape.Circle.Radius = math.Float32frombits(row.Input.Radius176)
 	// A different, guarded value makes an accidental SpeedCur read observable.
 	w.Unit.SpeedCur = math.Float32frombits(0x3f123456)
 	if unsafe.Sizeof(uintptr(0)) == 4 {
@@ -187,7 +187,7 @@ func newDodgeWorld547C50(t *testing.T, row dodgeRow547C50) *dodgeWorld547C50 {
 	return w
 }
 func (w *dodgeWorld547C50) snapshot() dodgeState547C50 {
-	x := dodgeState547C50{Position: [2]uint32{math.Float32bits(w.Unit.PosVec.X), math.Float32bits(w.Unit.PosVec.Y)}, Radius176: math.Float32bits(w.Unit.Shape.Circle.R), Direction: uint16(w.Unit.Direction1), Update: -1, Index: w.Data.AIStackIndex, Prefix: w.Data.IdleSoundFrameOrAction, Frame: w.Frame, FPS: w.FPS, RNG: w.RNG}
+	x := dodgeState547C50{Position: [2]uint32{math.Float32bits(w.Unit.PosVec.X), math.Float32bits(w.Unit.PosVec.Y)}, Radius176: math.Float32bits(w.Unit.Shape.Circle.Radius), Direction: uint16(w.Unit.Direction1), Update: -1, Index: w.Data.AIStackIndex, Prefix: w.Data.IdleSoundFrameOrAction, Frame: w.Frame, FPS: w.FPS, RNG: w.RNG}
 	if w.Unit.UpdateData != nil {
 		if w.Unit.UpdateData != unsafe.Pointer(w.Data) {
 			panic("invalid native MUD role")
@@ -237,7 +237,7 @@ func (w *dodgeWorld547C50) mutate(m dodgeMutation547C50) {
 		}
 	}
 	if m.Radius176 != nil {
-		w.Unit.Shape.Circle.R = math.Float32frombits(*m.Radius176)
+		w.Unit.Shape.Circle.Radius = math.Float32frombits(*m.Radius176)
 		w.record("unit", 176, 4, *m.Radius176)
 	}
 	if m.Direction != nil {
@@ -433,7 +433,7 @@ func (w *dodgeWorld547C50) expected(t *testing.T, row dodgeRow547C50) ([]byte, [
 			case 124:
 				ptr = unsafe.Pointer(&w.Unit.Direction1)
 			case 176:
-				ptr = unsafe.Pointer(&w.Unit.Shape.Circle.R)
+				ptr = unsafe.Pointer(&w.Unit.Shape.Circle.Radius)
 			case 748:
 				ptr = unsafe.Pointer(&w.Unit.UpdateData)
 				size = int(unsafe.Sizeof(uintptr(0)))
@@ -576,7 +576,7 @@ func TestMonsterDodgeablesNativeCBefore547C50(t *testing.T) {
 	if dodgeOriginalABI547C50() != 32 {
 		t.Fatal("unchanged legacy int ABI required")
 	}
-	t.Logf("DODGE_C_BEFORE_VALID_NATIVE_CONTROLS unit=%p update=%p radius=%08x speed=%08x publicABI=legacy32-explicit-narrowing", w.Unit, w.Data, math.Float32bits(w.Unit.Shape.Circle.R), math.Float32bits(w.Unit.SpeedCur))
+	t.Logf("DODGE_C_BEFORE_VALID_NATIVE_CONTROLS unit=%p update=%p radius=%08x speed=%08x publicABI=legacy32-explicit-narrowing", w.Unit, w.Data, math.Float32bits(w.Unit.Shape.Circle.Radius), math.Float32bits(w.Unit.SpeedCur))
 	dodgeOriginalC547C50(w.Unit)
 	t.Fatal("old C unexpectedly returned")
 }

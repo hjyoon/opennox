@@ -240,7 +240,7 @@ func (f *schedFixture531B40) reset(row *schedRow531B40) {
 		p := c.vector(key + "_pos")
 		u.PosVec = types.Pointf{X: math.Float32frombits(p[0]), Y: math.Float32frombits(p[1])}
 		u.Shape.Kind = schedShapeKind531B40(c.number(key + "_shape"))
-		u.Shape.Circle.R = math.Float32frombits(c.number(key + "_radius"))
+		u.Shape.Circle.Radius = math.Float32frombits(c.number(key + "_radius"))
 		u.Shape.Box.Width = math.Float32frombits(c.number(key + "_width"))
 		u.Shape.Box.Height = math.Float32frombits(c.number(key + "_height"))
 		d := &f.updates[i].Value

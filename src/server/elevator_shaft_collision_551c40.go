@@ -36,7 +36,7 @@ func elevatorShaftCollision551C40(shaft, candidate *Object, hooks elevatorShaftC
 			return
 		}
 	case ShapeKindCircle:
-		radius := float64(candidate.Shape.Circle.R)
+		radius := float64(candidate.Shape.Circle.Radius)
 		diameter := objectForceAdd53_52DF80(radius, radius)
 		if diameter > float64(shaft.Shape.Box.Width) || diameter > float64(shaft.Shape.Box.Height) {
 			return

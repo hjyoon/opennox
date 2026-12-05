@@ -65,7 +65,7 @@ func (sc *e2eScenario) CheckWarriorFlagBallCharge(name string) {
 			}
 			// The FlagBall team spawn is beside diagonal walls. Select the
 			// open court around the stock ball instead of that spawn lane.
-			origin, direction, err := e2eWarriorAbilityArena(ball.PosVec, target.Shape.Circle.R+4, func(from, to types.Pointf) bool {
+			origin, direction, err := e2eWarriorAbilityArena(ball.PosVec, target.Shape.Circle.Radius+4, func(from, to types.Pointf) bool {
 				return e2eWarriorLaneClear(target, from, to)
 			})
 			if err != nil {

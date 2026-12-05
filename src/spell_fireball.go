@@ -53,7 +53,7 @@ func castFireballNative52C790(
 	}
 
 	cosine, sine := server.SinCosDir(byte(caster.Direction1))
-	radius := float64(caster.Shape.Circle.R)
+	radius := float64(caster.Shape.Circle.Radius)
 	radius2 := fireballAddChop53_52C790(radius, radius)
 	from := caster.PosVec
 	// X is spilled at 0052C7FD before velocity is added. Y remains in the

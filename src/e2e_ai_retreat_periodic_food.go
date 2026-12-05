@@ -48,7 +48,7 @@ func (f *e2eAIRetreatPeriodicFoodFixture) prepare() {
 		e2eError(fmt.Errorf("RETREAT periodic stock body/auto-use food definition missing: %s", f.mode))
 		return
 	}
-	from, to, err := e2eAIFirstAttackArena(f.host, max(f.host.Shape.Circle.R, f.unit.Shape.Circle.R)+12, f.descending)
+	from, to, err := e2eAIFirstAttackArena(f.host, max(f.host.Shape.Circle.Radius, f.unit.Shape.Circle.Radius)+12, f.descending)
 	if err != nil {
 		e2eError(err)
 		return

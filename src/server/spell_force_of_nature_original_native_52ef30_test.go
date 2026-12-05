@@ -114,7 +114,7 @@ func TestSpellForceOfNatureOriginalNative52EF30(t *testing.T) {
 			objects[1].PosVec, objects[1].Direction1 = types.Ptf(71.125, 93.5), 192
 			objects[2].PosVec, objects[2].Direction1 = types.Ptf(211.25, -41.5), 33
 			objects[0].Shape.Kind = ShapeKind(u(c, "shape"))
-			objects[0].Shape.Circle.R = math.Float32frombits(u(c, "radius"))
+			objects[0].Shape.Circle.Radius = math.Float32frombits(u(c, "radius"))
 			objects[0].Shape.Box.Width = math.Float32frombits(u(c, "width"))
 			objects[0].Shape.Box.Height = math.Float32frombits(u(c, "height"))
 			type frame struct {

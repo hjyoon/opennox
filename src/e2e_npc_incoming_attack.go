@@ -56,7 +56,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 			e2eError(fmt.Errorf("stock NPC/enemy missing: %s", kind))
 			return
 		}
-		from, to, err := e2eAIFirstAttackArena(host, max(target.Shape.Circle.R, enemy.Shape.Circle.R)+12, false)
+		from, to, err := e2eAIFirstAttackArena(host, max(target.Shape.Circle.Radius, enemy.Shape.Circle.Radius)+12, false)
 		if err != nil {
 			e2eError(err)
 			return

@@ -440,7 +440,7 @@ func TestEarthquakeCast52DE40NativeMapAndDamageRegistry(t *testing.T) {
 	callback := earthquakeAlloc52DE40(t, byte(1))
 	target := earthquakeAlloc52DE40(t, Object{HealthData: targetHP, PosVec: types.Ptf(450, 400), NewPos: types.Ptf(450, 400), ObjFlags: object.FlagActive, ObjClass: object.ClassMonster, Damage: unsafe.Pointer(callback)})
 	caster.Shape.Kind, target.Shape.Kind = ShapeKindCircle, ShapeKindCircle
-	caster.Shape.Circle.R, target.Shape.Circle.R = 10, 5 // Surface distance=35, not center distance=50.
+	caster.Shape.Circle.Radius, target.Shape.Circle.Radius = 10, 5 // Surface distance=35, not center distance=50.
 	airborne := earthquakeAlloc52DE40(t, Object{HealthData: targetHP, PosVec: types.Ptf(420, 400), NewPos: types.Ptf(420, 400), ObjFlags: object.FlagActive | object.FlagAirborne, ObjClass: object.ClassMonster})
 	dead := earthquakeAlloc52DE40(t, Object{HealthData: earthquakeAlloc52DE40(t, HealthData{}), PosVec: types.Ptf(430, 400), NewPos: types.Ptf(430, 400), ObjFlags: object.FlagActive, ObjClass: object.ClassMonster})
 	outside := earthquakeAlloc52DE40(t, Object{HealthData: targetHP, PosVec: types.Ptf(501, 400), NewPos: types.Ptf(501, 400), ObjFlags: object.FlagActive, ObjClass: object.ClassMonster})

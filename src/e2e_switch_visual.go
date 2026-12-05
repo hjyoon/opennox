@@ -56,7 +56,7 @@ func (sc *e2eScenario) CheckSpikeSwitchVisual(name string) {
 				clear := true
 				for around := 0; around < 256; around += 16 {
 					x, y := server.SinCosDir(byte(around))
-					if !e2eWarriorLaneClear(host, pos, pos.Add(types.Ptf((host.Shape.Circle.R+4)*x, (host.Shape.Circle.R+4)*y))) {
+					if !e2eWarriorLaneClear(host, pos, pos.Add(types.Ptf((host.Shape.Circle.Radius+4)*x, (host.Shape.Circle.Radius+4)*y))) {
 						clear = false
 						break
 					}
@@ -249,7 +249,7 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 			if int(w.Direction) != direction || s == nil || s.State != 1 || s.OpenDelay != 0 || s.Flags&4 != 0 || s.Wall != w {
 				continue
 			}
-			center, start, end, normal, err := e2eSecretWallTouchLane(w.GridPos(), w.Direction, f.unit.Shape.Circle.R,
+			center, start, end, normal, err := e2eSecretWallTouchLane(w.GridPos(), w.Direction, f.unit.Shape.Circle.Radius,
 				func(from, to types.Pointf) bool { return noxServer.MapTraceRay(from, to, server.MapTraceIncludeDoors) },
 				func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.unit, from, to) })
 			if err != nil {

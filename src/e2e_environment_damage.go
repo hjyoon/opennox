@@ -59,7 +59,7 @@ func (f *e2eEnvironmentFixture) prepare() {
 			return
 		}
 		var err error
-		f.contact, f.outside, err = e2eEnvironmentLavaArena(first, f.unit.Shape.Circle.R+4, legacy.Nox_xxx_tileNFromPoint_411160, func(a, b types.Pointf) bool { return e2eWarriorLaneClear(f.host, a, b) })
+		f.contact, f.outside, err = e2eEnvironmentLavaArena(first, f.unit.Shape.Circle.Radius+4, legacy.Nox_xxx_tileNFromPoint_411160, func(a, b types.Pointf) bool { return e2eWarriorLaneClear(f.host, a, b) })
 		if err != nil {
 			e2eError(err)
 			return
@@ -91,11 +91,11 @@ func (f *e2eEnvironmentFixture) prepare() {
 			e2eError(fmt.Errorf("environment stock collider/shape/class changed: %s", f.kind))
 			return
 		}
-		extent := f.hazard.Shape.Circle.R
+		extent := f.hazard.Shape.Circle.Radius
 		if f.hazard.Shape.Kind == server.ShapeKindBox {
 			extent = float32(math.Hypot(float64(f.hazard.Shape.Box.Width), float64(f.hazard.Shape.Box.Height)) / 2)
 		}
-		origin, direction, err := e2ePlayerSpikeArena(f.original, extent+f.unit.Shape.Circle.R+6, func(a, b types.Pointf) bool { return e2eWarriorLaneClear(f.host, a, b) })
+		origin, direction, err := e2ePlayerSpikeArena(f.original, extent+f.unit.Shape.Circle.Radius+6, func(a, b types.Pointf) bool { return e2eWarriorLaneClear(f.host, a, b) })
 		if err != nil {
 			e2eError(err)
 			return
@@ -149,8 +149,8 @@ func (f *e2eEnvironmentFixture) prepare() {
 }
 
 func (f *e2eEnvironmentFixture) spectatorPosition() (types.Pointf, bool) {
-	radius := f.host.Shape.Circle.R + 2
-	separation := radius + f.unit.Shape.Circle.R + 8
+	radius := f.host.Shape.Circle.Radius + 2
+	separation := radius + f.unit.Shape.Circle.Radius + 8
 	distance := f.outside.Sub(f.contact).Len()
 	safe := func(pos types.Pointf) bool {
 		return legacy.Nox_xxx_tileNFromPoint_411160(pos) != 6 && e2eWarriorLaneClear(f.host, f.contact, pos)

@@ -33,7 +33,7 @@ func TestAIObjectDistanceDependency546B13RetainedSurfaceBits(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			unit, target := server.Object{}, server.Object{PosVec: types.Pointf{X: math.Float32frombits(tc.x), Y: math.Float32frombits(tc.y)}}
 			unit.Shape.Kind, target.Shape.Kind = server.ShapeKind(tc.unitKind), server.ShapeKind(tc.targetKind)
-			unit.Shape.Circle.R, target.Shape.Circle.R = math.Float32frombits(tc.unitR), math.Float32frombits(tc.targetR)
+			unit.Shape.Circle.Radius, target.Shape.Circle.Radius = math.Float32frombits(tc.unitR), math.Float32frombits(tc.targetR)
 			unit.Shape.Box.Width, unit.Shape.Box.Height = math.Float32frombits(tc.unitW), math.Float32frombits(tc.unitH)
 			unitWords, targetWords := aiObjectDistanceInputWords546B13(&unit), aiObjectDistanceInputWords546B13(&target)
 			got := monsterCollisionSurfaceDistance_4E6C00(&unit, &target)
@@ -84,7 +84,7 @@ func TestAIObjectDistanceDependency546B13OriginalHeightStore(t *testing.T) {
 // separately cover infinity and unordered inputs.
 func aiObjectDistanceReferenceExtent546B13(shape *server.Shape) float64 {
 	if shape.Kind == server.ShapeKindCircle {
-		return float64(shape.Circle.R)
+		return float64(shape.Circle.Radius)
 	}
 	if shape.Kind != server.ShapeKindBox {
 		return 0
@@ -126,7 +126,7 @@ func TestAIObjectDistanceDependency546B13IndependentSurfaceModel(t *testing.T) {
 				target := server.Object{PosVec: types.Pointf{X: next(), Y: next()}}
 				for index, obj := range []*server.Object{&unit, &target} {
 					obj.Shape.Kind = shapes[index]
-					obj.Shape.Circle.R, obj.Shape.Box.Width, obj.Shape.Box.Height = next(), next(), next()
+					obj.Shape.Circle.Radius, obj.Shape.Box.Width, obj.Shape.Box.Height = next(), next(), next()
 				}
 				dx := aiLocationReferenceChop53_546B63(0).Sub(aiLocationReferenceChop53_546B63(float64(unit.PosVec.X)), aiLocationReferenceChop53_546B63(float64(target.PosVec.X)))
 				dy := aiLocationReferenceChop53_546B63(0).Sub(aiLocationReferenceChop53_546B63(float64(unit.PosVec.Y)), aiLocationReferenceChop53_546B63(float64(target.PosVec.Y)))

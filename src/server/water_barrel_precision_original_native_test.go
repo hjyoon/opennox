@@ -86,7 +86,7 @@ func TestWaterBarrelPrecisionOriginal53CB90Native(t *testing.T) {
 						o := objects[i+1]
 						o.ObjClass = object.Class(input.Class)
 						o.PosVec = types.Ptf(math.Float32frombits(input.Pos[0]), math.Float32frombits(input.Pos[1]))
-						o.Shape.Circle.R = math.Float32frombits(input.Radius)
+						o.Shape.Circle.Radius = math.Float32frombits(input.Radius)
 					}
 					for i := range frames {
 						before[i] = append([]byte(nil), frames[i]...)

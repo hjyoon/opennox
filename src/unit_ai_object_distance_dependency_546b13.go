@@ -22,7 +22,7 @@ func monsterCollisionBoxHalfHeight_4E6C54(boxHeight float32) float64 {
 func subtractMonsterCollisionExtent_4E6C00(distance float64, shape *server.Shape, kind server.ShapeKind) float64 {
 	switch kind {
 	case server.ShapeKindCircle:
-		return aiDependencyAddChop53_546B63(distance, -float64(shape.Circle.R))
+		return aiDependencyAddChop53_546B63(distance, -float64(shape.Circle.Radius))
 	case server.ShapeKindBox:
 		halfWidth := float64(shape.Box.Width) * 0.5
 		halfHeight := monsterCollisionBoxHalfHeight_4E6C54(shape.Box.Height)

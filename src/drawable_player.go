@@ -491,7 +491,7 @@ func (c *Client) drawOtherPlayerHealthBar_4B8EB0(viewport *noxrender.Viewport, d
 		return
 	}
 	barTopLeft := viewport.ToScreenPos(drawable.PosVec).Add(image.Point{
-		X: int(2 * drawable.Shape.Circle.R),
+		X: int(2 * drawable.Shape.Circle.Radius),
 		Y: -int(drawable.Elevation) - otherPlayerHealthBarHeight_4B8EF3,
 	})
 	const barHeight, barWidth = otherPlayerHealthBarHeight_4B8EF3, otherPlayerHealthBarWidth_4B8F26

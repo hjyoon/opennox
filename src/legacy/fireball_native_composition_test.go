@@ -155,7 +155,7 @@ func TestFireballNativeDefaultComposition(t *testing.T) {
 				input := c.Before[0]
 				firing.PosVec = types.Pointf{X: math.Float32frombits(input.Position[0]), Y: math.Float32frombits(input.Position[1])}
 				firing.VelVec = types.Pointf{X: math.Float32frombits(input.Velocity[0]), Y: math.Float32frombits(input.Velocity[1])}
-				firing.Shape.Circle.R = math.Float32frombits(input.Radius)
+				firing.Shape.Circle.Radius = math.Float32frombits(input.Radius)
 				firing.SpeedCur = math.Float32frombits(input.Speed)
 				firing.Direction1 = server.Dir16(input.Directions[0])
 				firing.Direction2 = server.Dir16(input.Directions[1])

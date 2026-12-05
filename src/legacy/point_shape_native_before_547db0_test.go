@@ -36,7 +36,7 @@ func TestPointShapeNativeCBefore547DB0(t *testing.T) {
 	w := newDodgeWorld547C50(t, dodgeOriginalRows547C50(t)[0])
 	w.Unit.NewPos = types.Ptf(3, 4)
 	w.Unit.Shape.Kind = server.ShapeKindCircle
-	w.Unit.Shape.Circle.R2 = 100
+	w.Unit.Shape.Circle.RadiusSquared = 100
 	w.Data.AIStackIndex = 0
 	w.Data.AIStack[0].Action = 0
 	w.Data.SoundSet = unsafe.Pointer(w.Pushes[0])
@@ -53,7 +53,7 @@ func TestPointShapeNativeCBefore547DB0(t *testing.T) {
 	if cfixture.PointShapeOriginalABI547DB0() != 32 {
 		t.Fatal("unchanged legacy int ABI required")
 	}
-	t.Logf("POINT_SHAPE_BEFORE_VALID_NATIVE_CONTROLS unit=%p point=%p kind=%d radius2=%08x publicABI=legacy32-explicit-narrowing", w.Unit, point, w.Unit.Shape.Kind, math.Float32bits(w.Unit.Shape.Circle.R2))
+	t.Logf("POINT_SHAPE_BEFORE_VALID_NATIVE_CONTROLS unit=%p point=%p kind=%d radius2=%08x publicABI=legacy32-explicit-narrowing", w.Unit, point, w.Unit.Shape.Kind, math.Float32bits(w.Unit.Shape.Circle.RadiusSquared))
 	cfixture.PointShapeOriginalC547DB0(w.Unit, point)
 	t.Fatal("old C unexpectedly returned")
 }

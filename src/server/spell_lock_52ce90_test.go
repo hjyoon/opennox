@@ -484,7 +484,7 @@ func TestLockCast52CE90RealIndexedDoorsNativeOwnersAndAudio(t *testing.T) {
 		*data = DoorUpdateData{CurrentDirection: 8, TileX: 14, TileY: 14, LockCode: 6}
 		obj := newObject(Object{ObjClass: object.ClassDoor, ObjFlags: object.FlagActive, PosVec: pos, NewPos: pos, UpdateData: unsafe.Pointer(data)})
 		obj.Shape.Kind = ShapeKindCircle
-		obj.Shape.Circle.R, obj.Shape.Circle.R2 = 4, 16
+		obj.Shape.Circle.Radius, obj.Shape.Circle.RadiusSquared = 4, 16
 		s.Map.AddObjectToIndex(obj)
 		t.Cleanup(func() { s.Map.RemoveObjectFromIndex(obj) })
 		return obj

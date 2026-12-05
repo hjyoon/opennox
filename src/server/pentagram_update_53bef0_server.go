@@ -78,7 +78,7 @@ func pentagramUpdateNativeHooks53BEF0(
 			return obj.PentagramDestinationFor(data)
 		},
 		loadRadius: func(obj *Object) float32 {
-			return obj.Shape.Circle.R
+			return obj.Shape.Circle.Radius
 		},
 		loadPosX: func(obj *Object) float32 {
 			return obj.PosVec.X

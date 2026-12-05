@@ -416,22 +416,22 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 	if thg.Menu != nil {
 		typ.Icon = thg.Menu.Ind
 	}
-	switch v := thg.Extent.(type) {
+	switch extent := thg.Extent.(type) {
 	case nil:
 		typ.Shape.Kind = ShapeKindNone
 	case things.Center:
 		typ.Shape.Kind = ShapeKindCenter
 	case things.Circle:
 		typ.Shape.Kind = ShapeKindCircle
-		typ.Shape.Circle.R = v.R
-		typ.Shape.Circle.R2 = v.R * v.R
+		typ.Shape.Circle.Radius = extent.R
+		typ.Shape.Circle.RadiusSquared = extent.R * extent.R
 	case things.Box:
 		typ.Shape.Kind = ShapeKindBox
-		typ.Shape.Box.Width = v.W
-		typ.Shape.Box.Height = v.H
+		typ.Shape.Box.Width = extent.W
+		typ.Shape.Box.Height = extent.H
 		typ.Shape.Box.Calc()
 	default:
-		return fmt.Errorf("unsupported shape type: %T", v)
+		return fmt.Errorf("unsupported shape type: %T", extent)
 	}
 	if err := typ.parseCreate(thg.OnCreate); err != nil {
 		return err
@@ -671,7 +671,7 @@ func (s *serverObjTypes) checkObjSizes() error {
 		}
 		shape := &typ.Shape
 		if shape.Kind == ShapeKindCircle {
-			if sz := 2 * shape.Circle.R; sz >= maxSize {
+			if sz := 2 * shape.Circle.Radius; sz >= maxSize {
 				return fmt.Errorf("object %q is too large: %v >= %v", typ.ID(), sz, maxSize)
 			}
 		} else if shape.Kind == ShapeKindBox {
@@ -711,6 +711,9 @@ var (
 	_ = ([1]struct{}{})[52-unsafe.Sizeof(Shape{})]
 	_ = ([1]struct{}{})[0-unsafe.Offsetof(Shape{}.Kind)]
 	_ = ([1]struct{}{})[4-unsafe.Offsetof(Shape{}.Circle)]
+	_ = ([1]struct{}{})[8-unsafe.Sizeof(Shape{}.Circle)]
+	_ = ([1]struct{}{})[0-unsafe.Offsetof(Shape{}.Circle.Radius)]
+	_ = ([1]struct{}{})[4-unsafe.Offsetof(Shape{}.Circle.RadiusSquared)]
 	_ = ([1]struct{}{})[12-unsafe.Offsetof(Shape{}.Box)]
 	_ = ([1]struct{}{})[40-unsafe.Sizeof(ShapeBox{})]
 	_ = ([1]struct{}{})[0-unsafe.Offsetof(ShapeBox{}.Width)]
@@ -726,12 +729,12 @@ var (
 )
 
 type Shape struct {
-	Kind   ShapeKind // 0, 0x0, (43, 172)
+	Kind   ShapeKind // PE32 +0x00. GAME.EXE reads the object shape kind at 004E7294.
 	Circle struct {
-		R  float32 // 1, 0x4, (44, 176)
-		R2 float32 // 2, 0x8, (45, 180)
+		Radius        float32 `json:"R"`  // PE32 Shape+0x04. GAME.EXE file offset 0x0E72EB subtracts it from the center.
+		RadiusSquared float32 `json:"R2"` // PE32 Shape+0x08. GAME.EXE file offset 0x10B6A2 compares squared distances.
 	}
-	Box ShapeBox
+	Box ShapeBox // PE32 +0x0C.
 }
 
 // ShapeBox stores dimensions and four center-relative corner offsets.

@@ -225,7 +225,7 @@ func TestPointOnTheLine57C8A0NativeVisionRefresh(t *testing.T) {
 								obstacle.ObjFlags |= object.FlagShadow
 							}
 							obstacle.Shape.Kind = ShapeKindCircle
-							obstacle.Shape.Circle.R, obstacle.Shape.Circle.R2 = radius, radius*radius
+							obstacle.Shape.Circle.Radius, obstacle.Shape.Circle.RadiusSquared = radius, radius*radius
 							for _, record := range []*Object{unit, target, obstacle} {
 								if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(record)) <= math.MaxUint32 {
 									t.Fatalf("native indexed record below 4 GiB: %p", record)

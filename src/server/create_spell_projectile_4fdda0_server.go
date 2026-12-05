@@ -48,7 +48,7 @@ func createSpellProjectileNative4FDDA0(
 		loadTargetArg: func() *Object { return target },
 		loadSpellArg:  func() int32 { return spellID },
 		loadRadius: func(source *Object) float32 {
-			return source.Shape.Circle.R
+			return source.Shape.Circle.Radius
 		},
 		loadClassLow: func(source *Object) uint8 {
 			return uint8(source.ObjClass)

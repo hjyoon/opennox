@@ -86,7 +86,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 	bits := math.Float32bits
 	f32 := math.Float32frombits
 	caster := game4ConsumerValue(t, server.Object{PosVec: types.Ptf(f32(in.Position[0]), f32(in.Position[1]))})
-	caster.Shape.Circle.R = f32(in.Radius)
+	caster.Shape.Circle.Radius = f32(in.Radius)
 	owner, target := game4ConsumerValue(t, server.Object{}), game4ConsumerValue(t, server.Object{})
 	ignored := game4ConsumerValue(t, server.SpellAcceptArg{})
 	guard := server.PixieUpdateData{Reserved08: 0xcafeb109, Reserved10: 0x98310765}
@@ -127,7 +127,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 				events = append(events, []any{"type", "Pixie"})
 				cache = in.Type
 				if in.Mutation == "lookup-caster-radius" {
-					caster.Shape.Circle.R = 99
+					caster.Shape.Circle.Radius = 99
 				}
 			}
 			return int(cache)

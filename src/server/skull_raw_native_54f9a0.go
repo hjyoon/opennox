@@ -14,7 +14,7 @@ func skullRawFlags54F9A0(o *Object) uint32 { return uint32(o.ObjFlags) }
 func skullRawUpdatePointer54F9A0(o *Object) unsafe.Pointer { return o.UpdateData }
 
 //go:noinline
-func skullRawRadius54FA80(o *Object) float32 { return o.Shape.Circle.R }
+func skullRawRadius54FA80(o *Object) float32 { return o.Shape.Circle.Radius }
 
 //go:noinline
 func skullRawDirection54FA80(o *Object) int16 { return int16(o.Direction1) }

@@ -104,8 +104,8 @@ func TestPlayerAttackTarget5386A0IndexedCFrameCycles(t *testing.T) {
 				t.Cleanup(free)
 				candidate.TypeInd, candidate.ObjClass, candidate.ObjFlags = math.MaxUint16, object.Class(input.Class), object.FlagActive
 				candidate.PosVec = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
-				candidate.NewPos, candidate.Shape.Kind, candidate.Shape.Circle.R = candidate.PosVec, server.ShapeKindCircle, math.Float32frombits(input.Radius)
-				candidate.Shape.Circle.R2 = candidate.Shape.Circle.R * candidate.Shape.Circle.R
+				candidate.NewPos, candidate.Shape.Kind, candidate.Shape.Circle.Radius = candidate.PosVec, server.ShapeKindCircle, math.Float32frombits(input.Radius)
+				candidate.Shape.Circle.RadiusSquared = candidate.Shape.Circle.Radius * candidate.Shape.Circle.Radius
 				ud, freeUD := alloc.NewHigh(server.MonsterUpdateData{})
 				t.Cleanup(freeUD)
 				candidate.UpdateData = unsafe.Pointer(ud)

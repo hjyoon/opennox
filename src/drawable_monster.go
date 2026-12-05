@@ -226,7 +226,7 @@ func (c *Client) drawMonsterHealthBar_4BC080(viewport *noxrender.Viewport, drawa
 	if drawable == nil {
 		return
 	}
-	anchor := viewport.ToScreenPos(drawable.PosVec.Add(image.Pt(int(2*drawable.Shape.Circle.R), -int(drawable.Elevation))))
+	anchor := viewport.ToScreenPos(drawable.PosVec.Add(image.Pt(int(2*drawable.Shape.Circle.Radius), -int(drawable.Elevation))))
 	barHeight := max(monsterHealthBarMinHeight_4BC0D6, int(drawable.ZSizeMax-drawable.ZSizeMin))
 	verticalBoundsSum := int(drawable.ZSizeMin + drawable.ZSizeMax)
 	barTop := anchor.Y - verticalBoundsSum/2 - barHeight/2

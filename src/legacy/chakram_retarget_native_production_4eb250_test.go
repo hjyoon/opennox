@@ -60,7 +60,7 @@ func TestChakramRetargetActualCProduction4EB250(t *testing.T) {
 			target.PosVec, target.NewPos = types.Ptf(410, 20), types.Ptf(410, 20)
 			if mode == "boundary400-circle" {
 				target.Shape.Kind = server.ShapeKindCircle
-				target.Shape.Circle.R, target.Shape.Circle.R2 = 1, 1
+				target.Shape.Circle.Radius, target.Shape.Circle.RadiusSquared = 1, 1
 			}
 		case "callback-point-alias":
 			source.VelVec = source.PosVec

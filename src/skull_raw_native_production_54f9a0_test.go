@@ -117,7 +117,7 @@ func TestSkullRawActualCProduction54F9A0(t *testing.T) {
 	source.ObjFlags = object.FlagActive | object.FlagEnabled
 	source.PosVec = types.Ptf(300, 300)
 	source.Direction1, source.Direction2 = 0, 77
-	source.Shape.Kind, source.Shape.Circle.R = server.ShapeKindCircle, 14
+	source.Shape.Kind, source.Shape.Circle.Radius = server.ShapeKindCircle, 14
 	target.PosVec = types.Ptf(320, 300)
 	id := uint32(s.Types.IndByID("MercArcherArrow"))
 	if id == 0 {

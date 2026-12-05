@@ -21,7 +21,7 @@ func newDirectedVisionMap(t *testing.T) *Server {
 func directedVisionUnit(pos types.Pointf) *Object {
 	u := &Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagActive, PosVec: pos, NewPos: pos}
 	u.Shape.Kind = ShapeKindCircle
-	u.Shape.Circle.R, u.Shape.Circle.R2 = 4, 16
+	u.Shape.Circle.Radius, u.Shape.Circle.RadiusSquared = 4, 16
 	return u
 }
 
@@ -50,7 +50,7 @@ func TestMapTraceVisionDirectedIndexedObstacles(t *testing.T) {
 						it.ObjFlags &^= object.FlagShadow
 					case "circle-on-ray", "circle-off-ray":
 						it.Shape.Kind = ShapeKindCircle
-						it.Shape.Circle.R, it.Shape.Circle.R2 = 8, 64
+						it.Shape.Circle.Radius, it.Shape.Circle.RadiusSquared = 8, 64
 						want = kind == "circle-off-ray"
 						if want {
 							it.PosVec.Y = 696 - point.Y
@@ -67,7 +67,7 @@ func TestMapTraceVisionDirectedIndexedObstacles(t *testing.T) {
 						data[3] = uint32(dir)
 						it.UpdateData = unsafe.Pointer(data)
 						it.Shape.Kind = ShapeKindCircle
-						it.Shape.Circle.R, it.Shape.Circle.R2 = 32, 1024
+						it.Shape.Circle.Radius, it.Shape.Circle.RadiusSquared = 32, 1024
 						want = kind != "door-on-ray"
 						if kind == "door-off-ray" {
 							it.PosVec.Y = 696 - point.Y - float32(dims.Y)*0.4375

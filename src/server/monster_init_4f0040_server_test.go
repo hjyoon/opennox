@@ -87,7 +87,7 @@ func TestMonsterInit4F0040NativeLayout(t *testing.T) {
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantObjectFlags},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantObjectPosition},
 		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantObjectDirection},
-		{"Object.Shape.Circle.R", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.R), wantObjectRadius},
+		{"Object.Shape.Circle.Radius", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.Radius), wantObjectRadius},
 		{"Object.SpeedBase", unsafe.Offsetof(Object{}.SpeedBase), wantObjectSpeed},
 		{"Object.HealthData", unsafe.Offsetof(Object{}.HealthData), wantObjectHealth},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
@@ -175,7 +175,7 @@ func TestMonsterInit4F0040NativePlantState(t *testing.T) {
 		UpdateData:   unsafe.Pointer(update),
 		serverHandle: s.handle,
 	}
-	unit.Shape.Circle.R = 3.25
+	unit.Shape.Circle.Radius = 3.25
 
 	var healthCalls int
 	s.MonsterInit4F0040(unit, MonsterInitRuntime4F0040{

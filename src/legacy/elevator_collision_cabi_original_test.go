@@ -94,7 +94,7 @@ func TestElevatorCollisionCEntryOriginal(t *testing.T) {
 			}
 			*b = server.Object{TypeInd: i.Type, NewPos: rigidNativePoint(i.Target), Elevation: math.Float32frombits(i.Z), VerticalSpeed: math.Float32frombits(i.Vertical), ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), KnownPlayerMask: 0x12345678, PendingSyncMask: 0x11223344, BounceScaleBits: 0x87654321}
 			b.Shape.Kind = server.ShapeKindCircle
-			b.Shape.Circle.R = 5
+			b.Shape.Circle.Radius = 5
 			for index := range b.RecipientSyncFlags {
 				b.RecipientSyncFlags[index] = 0xa5a50000 + uint32(257*index)
 			}

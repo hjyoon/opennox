@@ -540,7 +540,7 @@ func (s *Server) MapTraceVision(observer, target *Object) bool {
 			if nearestPoint, ok := PointOnTheLine(start, end, candidate.Pos()); ok {
 				offset := nearestPoint.Sub(candidate.Pos())
 				dx, dy := float64(offset.X), float64(offset.Y)
-				if dy*dy+dx*dx <= float64(candidate.Shape.Circle.R2) {
+				if dy*dy+dx*dx <= float64(candidate.Shape.Circle.RadiusSquared) {
 					clear = false
 					return false
 				}

@@ -21,7 +21,7 @@ func TestPlayerAttackBowShoot2_539D80CachedAmmoLivePlayerAndMotion(t *testing.T)
 				for _, infinite := range []uint8{0, 1, 2} {
 					t.Run(fmt.Sprintf("flags-%d/trace-%t/allocate-%t/infinite-%d", flags, trace, allocate, infinite), func(t *testing.T) {
 						owner := &server.Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(100, 200), Direction1: server.Dir16(0xfffd)}
-						owner.Shape.Circle.R = 6
+						owner.Shape.Circle.Radius = 6
 						old := &server.PlayerUpdateData{Player: &server.Player{PlayerInd: 5}}
 						live := &server.PlayerUpdateData{Player: &server.Player{PlayerInd: 23}}
 						owner.UpdateData = unsafe.Pointer(old)

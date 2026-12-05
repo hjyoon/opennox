@@ -60,7 +60,7 @@ func skullUpdateTargetReachable54FC50(source *Object, deps skullUpdateNativeDeps
 func skullCreateArrowTrapProjectile54FA80(source *Object, projectileType uint32, deps skullUpdateNativeDeps54F9A0) {
 	direction := byte(source.Direction1)
 	cosine, sine := SinCosDir(direction)
-	distance := float64(source.Shape.Circle.R) + 4.0
+	distance := float64(source.Shape.Circle.Radius) + 4.0
 	position := types.Ptf(
 		float32(distance*float64(cosine)+float64(source.PosVec.X)),
 		float32(distance*float64(sine)+float64(source.PosVec.Y)),

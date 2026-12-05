@@ -95,7 +95,7 @@ func playerAttackProjectileFinish538960(current uint8, frames int, stored *uint8
 }
 
 func playerAttackProjectileSpawnPoint538960(unit *server.Object) types.Pointf {
-	distance := unit.Shape.Circle.R + 4
+	distance := unit.Shape.Circle.Radius + 4
 	cosine, sine := server.SinCosDir(byte(unit.Direction1))
 	return types.Pointf{
 		X: unit.PosVec.X + distance*cosine,

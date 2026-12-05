@@ -341,13 +341,13 @@ func TestMonsterPickMeleeTarget549440FacingRangeAndNearestEdge(t *testing.T) {
 	unit := meleeMonsterTestObject532130(t)
 	unit.PosVec = types.Ptf(100, 100)
 	unit.Direction1 = DirFromVec(types.Ptf(1, 0))
-	unit.Shape.Circle.R = 4
+	unit.Shape.Circle.Radius = 4
 	behind := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(90, 100)}
 	friend := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(105, 100)}
 	farCenterLarge := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(112, 100)}
-	farCenterLarge.Shape.Circle.R = 8
+	farCenterLarge.Shape.Circle.Radius = 8
 	nearCenterSmall := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(108, 100)}
-	nearCenterSmall.Shape.Circle.R = 1
+	nearCenterSmall.Shape.Circle.Radius = 1
 	candidates := []*Object{behind, friend, nearCenterSmall, farCenterLarge}
 	var gotRect types.Rectf
 	target := monsterPickMeleeTarget549440(unit, false, monsterPickMeleeTargetHooks549440{

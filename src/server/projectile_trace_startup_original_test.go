@@ -52,8 +52,8 @@ func TestProjectileTrace537850NativeIndexedSmallCollider(t *testing.T) {
 			*source = Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, PosVec: origin, NewPos: endpoint, Collide: unsafe.Pointer(token), BounceScaleBits: 0x13572468}
 			*target = Object{ObjClass: object.ClassObstacle | object.ClassImmobile, ObjFlags: object.FlagActive | object.FlagMissileHit, PosVec: position, NewPos: position, Collide: unsafe.Pointer(token), BounceScaleBits: 0x87654321}
 			target.Shape.Kind = ShapeKindCircle
-			target.Shape.Circle.R = .2
-			target.Shape.Circle.R2 = .04
+			target.Shape.Circle.Radius = .2
+			target.Shape.Circle.RadiusSquared = .04
 			for _, p := range []unsafe.Pointer{unsafe.Pointer(source), unsafe.Pointer(target), unsafe.Pointer(token)} {
 				if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(p) <= math.MaxUint32 {
 					t.Fatal("native indexed collider input below 4 GiB")

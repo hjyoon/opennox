@@ -22,7 +22,7 @@ func (sc *e2eScenario) CheckCharmEffect(name string) {
 	}, func() {
 		host = noxServer.Players.HostUnit()
 		original = host.PosVec
-		origin, direction, err := e2eWarriorAbilityArena(original, host.Shape.Circle.R+4, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(host, from, to) })
+		origin, direction, err := e2eWarriorAbilityArena(original, host.Shape.Circle.Radius+4, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(host, from, to) })
 		if err != nil {
 			e2eError(err)
 			return

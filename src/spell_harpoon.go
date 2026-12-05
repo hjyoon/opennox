@@ -52,7 +52,7 @@ func (a *abilityHarpoon) createBolt_538890(owner *server.Object, update *server.
 	if bolt == nil {
 		return
 	}
-	spawnDistance := owner.Shape.Circle.R + 1.0
+	spawnDistance := owner.Shape.Circle.Radius + 1.0
 	(*server.HarpoonCollideData)(bolt.CollideData).Owner = owner
 	directionVector := owner.Direction1.Vec()
 	spawnPosition := owner.Pos().Add(directionVector.Mul(spawnDistance))

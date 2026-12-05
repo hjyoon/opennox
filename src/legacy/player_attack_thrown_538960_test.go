@@ -106,7 +106,7 @@ func newPlayerAttackThrownFixture538960(t *testing.T, flag object.WeaponClass) *
 		arrow:      &server.ArrowCollideData{},
 		flag:       flag,
 	}
-	f.owner.Shape.Circle.R = 6
+	f.owner.Shape.Circle.Radius = 6
 	f.owner.UpdateData = unsafe.Pointer(f.update)
 	f.player.Info().SetStrength(37)
 	f.update.Player, f.update.EquippedWeapon = f.player, f.weapon
@@ -425,7 +425,7 @@ func TestPlayerAttackThrown538960RetainsFinalCoordinateSpillAndFullDirectionInde
 	f := newPlayerAttackThrownFixture538960(t, object.WeaponShuriken)
 	// This cancellation distinguishes radius/product binary32 spills from
 	// the original x87 expression's final coordinate store.
-	f.owner.Shape.Circle.R = 16777218
+	f.owner.Shape.Circle.Radius = 16777218
 	f.owner.PosVec = types.Ptf(-16777216, -16777216)
 	f.deps.Direction = func(dir server.Dir16) types.Pointf { return types.Ptf(0.99999994, 0.99999994) }
 	f.deps.Trace = func(from, to types.Pointf, flags server.MapTraceFlags) bool {

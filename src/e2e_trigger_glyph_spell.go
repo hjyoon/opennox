@@ -50,7 +50,7 @@ func (f *e2eTriggerGlyphFixture) prepare() {
 	}
 	e2eQueueInput(&seat.MouseMoveEvent{Pos: noxClient.Inp.GetMousePos()})
 	f.original = f.host.PosVec
-	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.R+32,
+	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+32,
 		func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
 		e2eError(err)

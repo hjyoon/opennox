@@ -28,11 +28,11 @@ func TestSentryGlobeUpdate510E60TracesDamagesAndLinksNativePointers(t *testing.T
 	source.PosVec = types.Ptf(100, 200)
 
 	valid := &Object{PosVec: types.Ptf(125, 202), HealthData: new(HealthData)}
-	valid.Shape.Circle.R = 3
+	valid.Shape.Circle.Radius = 3
 	blocked := &Object{PosVec: types.Ptf(125, 202), HealthData: new(HealthData), ObjFlags: object.FlagNoCollide}
-	blocked.Shape.Circle.R = 3
+	blocked.Shape.Circle.Radius = 3
 	shortOutsideQuest := &Object{PosVec: types.Ptf(125, 202), HealthData: new(HealthData), ObjFlags: object.FlagShort, ObjClass: object.ClassMonster}
-	shortOutsideQuest.Shape.Circle.R = 3
+	shortOutsideQuest.Shape.Circle.Radius = 3
 
 	var state sentryGlobeState510E60
 	var gotRect types.Rectf

@@ -53,7 +53,7 @@ func forceOfNatureLaunchDistance52EFD0(caster *Object) float64 {
 	case ShapeKindCenter:
 		return 4
 	case ShapeKindCircle:
-		return objectForceAdd53_52DF80(float64(caster.Shape.Circle.R), 4)
+		return objectForceAdd53_52DF80(float64(caster.Shape.Circle.Radius), 4)
 	case ShapeKindBox:
 		width, height := caster.Shape.Box.Width, caster.Shape.Box.Height
 		// FCOMP's unordered/equal/less branch selects height as well.

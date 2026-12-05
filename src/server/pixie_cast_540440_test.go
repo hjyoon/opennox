@@ -17,7 +17,7 @@ func TestCastPixiesNative540440CreatesMissingPixies(t *testing.T) {
 	owner := &Object{}
 	target := &Object{}
 	caster := &Object{PosVec: types.Ptf(100, 200)}
-	caster.Shape.Circle.R = 6
+	caster.Shape.Circle.Radius = 6
 	pixies := []*Object{newPixieCastTestObject(), newPixieCastTestObject()}
 	created := make([]*Object, 0, len(pixies))
 	positions := make([]types.Pointf, 0, len(pixies))

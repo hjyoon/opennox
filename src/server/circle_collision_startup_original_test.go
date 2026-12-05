@@ -170,7 +170,7 @@ func testCircleCollisionOriginal(t *testing.T, row circleRowOriginal, tables map
 	*a = Object{TypeInd: i.FirstType, ObjClass: object.Class(i.FirstClass), ObjFlags: object.Flags(i.FirstFlags), NewPos: rigidPointOriginal(i.FirstNew), PosVec: rigidPointOriginal(i.FirstPosition), VelVec: rigidPointOriginal(i.FirstVelocity), ExternalAccel: rigidPointOriginal(i.FirstAccumulator), Mass: math.Float32frombits(i.FirstMass), BounceScaleBits: 0x13572468}
 	*b = Object{TypeInd: 102, ObjClass: object.Class(i.SecondClass), ObjFlags: object.Flags(i.SecondFlags), NewPos: rigidPointOriginal(i.SecondNew), PosVec: rigidPointOriginal(i.SecondPosition), VelVec: rigidPointOriginal(i.SecondVelocity), ExternalAccel: rigidPointOriginal(i.SecondAccumulator), Mass: math.Float32frombits(i.SecondMass), BounceScaleBits: 0x87654321}
 	a.Shape.Kind, b.Shape.Kind = ShapeKindCircle, ShapeKindBox
-	a.Shape.Circle.R, b.Shape.Circle.R = math.Float32frombits(i.FirstRadius), math.Float32frombits(i.SecondRadius)
+	a.Shape.Circle.Radius, b.Shape.Circle.Radius = math.Float32frombits(i.FirstRadius), math.Float32frombits(i.SecondRadius)
 	b.Shape.Box.Width, b.Shape.Box.Height = math.Float32frombits(i.BoxSize[0]), math.Float32frombits(i.BoxSize[1])
 	fields := []*float32{&b.Shape.Box.NorthX, &b.Shape.Box.NorthY, &b.Shape.Box.WestX, &b.Shape.Box.WestY, &b.Shape.Box.EastX, &b.Shape.Box.EastY, &b.Shape.Box.SouthX, &b.Shape.Box.SouthY}
 	for index, p := range fields {
@@ -225,7 +225,7 @@ func testCircleCollisionOriginal(t *testing.T, row circleRowOriginal, tables map
 		return ""
 	}
 	state := func(p *Object) circleStateOriginal {
-		return circleStateOriginal{rigidBitsOriginal(p.NewPos), rigidBitsOriginal(p.PosVec), rigidBitsOriginal(p.VelVec), rigidBitsOriginal(p.ExternalAccel), uint32(p.ObjFlags), uint32(p.ObjClass), math.Float32bits(p.Mass), math.Float32bits(p.Shape.Circle.R), p.TypeInd}
+		return circleStateOriginal{rigidBitsOriginal(p.NewPos), rigidBitsOriginal(p.PosVec), rigidBitsOriginal(p.VelVec), rigidBitsOriginal(p.ExternalAccel), uint32(p.ObjFlags), uint32(p.ObjClass), math.Float32bits(p.Mass), math.Float32bits(p.Shape.Circle.Radius), p.TypeInd}
 	}
 	rawObj := func(p *Object) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	writePointer := func(raw []byte, offset uintptr, p unsafe.Pointer) {
@@ -251,7 +251,7 @@ func testCircleCollisionOriginal(t *testing.T, row circleRowOriginal, tables map
 		write(unsafe.Pointer(&p.ObjFlags), w.Flags)
 		write(unsafe.Pointer(&p.ObjClass), w.Class)
 		write(unsafe.Pointer(&p.Mass), w.Mass)
-		write(unsafe.Pointer(&p.Shape.Circle.R), w.Radius)
+		write(unsafe.Pointer(&p.Shape.Circle.Radius), w.Radius)
 		writePointer(raw, unsafe.Offsetof(p.UpdateData), update)
 		return raw
 	}
@@ -296,7 +296,7 @@ func testCircleCollisionOriginal(t *testing.T, row circleRowOriginal, tables map
 			spring = 77.25
 		case i.Mutation == 2 && where == "trace":
 			a.NewPos = types.Ptf(299.75, 302.25)
-			a.Shape.Circle.R = 14
+			a.Shape.Circle.Radius = 14
 			a.ObjFlags = 8
 		case i.Mutation == 3 && where == "wall":
 			a.NewPos = types.Ptf(354.25, 348.5)
@@ -366,7 +366,7 @@ func testCircleCollisionOriginal(t *testing.T, row circleRowOriginal, tables map
 	case "circle-box":
 		CircleBoxCollision54AD50(a, b, i.Move, r)
 	case "box-geometry":
-		result = math.Float64bits(CircleBoxGeometry54A990(a.NewPos, a.Shape.Circle.R, b, &normal, func() types.Pointf { return random(true) }))
+		result = math.Float64bits(CircleBoxGeometry54A990(a.NewPos, a.Shape.Circle.Radius, b, &normal, func() types.Pointf { return random(true) }))
 	case "circle-wall":
 		CircleWallCollision54FEF0(a, w)
 	case "wall-response":

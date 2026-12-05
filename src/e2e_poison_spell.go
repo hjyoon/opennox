@@ -68,7 +68,7 @@ func (f *e2ePoisonFixture) prepare() {
 		return
 	}
 	f.original = f.host.PosVec
-	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.R+16, func(from, to types.Pointf) bool {
+	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})
 	if err != nil {

@@ -91,7 +91,7 @@ func elevatorPassengerUp53B750(candidate, elevator *Object, hooks elevatorUpdate
 	case ShapeKindBox:
 		fit = shaft.Shape.Box.Width >= candidate.Shape.Box.Width && shaft.Shape.Box.Height >= candidate.Shape.Box.Height
 	case ShapeKindCircle:
-		radius := float64(candidate.Shape.Circle.R)
+		radius := float64(candidate.Shape.Circle.Radius)
 		diameter := objectForceAdd53_52DF80(radius, radius)
 		fit = !(diameter > float64(shaft.Shape.Box.Width)) && !(diameter > float64(shaft.Shape.Box.Height))
 	}

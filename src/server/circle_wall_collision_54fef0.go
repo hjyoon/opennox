@@ -72,7 +72,7 @@ func CircleWallResponse550380(circle *Object, contact types.Pointf, runtime Circ
 	if distanceWide == 0 || math.IsNaN(distanceWide) {
 		distance = math.Float32frombits(0x3c23d70a)
 	}
-	if distance >= circle.Shape.Circle.R {
+	if distance >= circle.Shape.Circle.Radius {
 		return false
 	}
 	normalX := spill(div(centerDeltaX, memory(distance)))
@@ -85,7 +85,7 @@ func CircleWallResponse550380(circle *Object, contact types.Pointf, runtime Circ
 		circle.VelVec.X = spill(add(mul(float64(approachSpeed), memory(normalX)), memory(circle.VelVec.X)))
 		circle.VelVec.Y = spill(add(mul(float64(approachSpeed), memory(normalY)), memory(circle.VelVec.Y)))
 	}
-	normalForce := mul(sub(float64(circle.Shape.Circle.R), memory(distance)), memory(runtime.Spring()))
+	normalForce := mul(sub(float64(circle.Shape.Circle.Radius), memory(distance)), memory(runtime.Spring()))
 	circle.ApplyExternalForce_548600(types.Ptf(spill(mul(normalForce, memory(normalX))), spill(mul(normalForce, memory(normalY)))))
 	runtime.AddCollision(circle, normal)
 	return true
@@ -93,7 +93,7 @@ func CircleWallResponse550380(circle *Object, contact types.Pointf, runtime Circ
 
 func CircleWallAt54FFC0(grid image.Point, circle *Object, runtime CircleWallRuntime54FEF0) bool {
 	wallQueryFlags := byte(64)
-	if circle.ObjFlags&0x4000 != 0 && circle.Shape.Kind == ShapeKindCircle && !(circle.Shape.Circle.R > 9) {
+	if circle.ObjFlags&0x4000 != 0 && circle.Shape.Kind == ShapeKindCircle && !(circle.Shape.Circle.Radius > 9) {
 		wallQueryFlags = 0
 	}
 	wallDirection := byte(runtime.WallType(grid, wallQueryFlags))

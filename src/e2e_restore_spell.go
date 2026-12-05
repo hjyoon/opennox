@@ -61,7 +61,7 @@ func (f *e2eRestoreSpellFixture) prepare() {
 	}
 	f.original, f.target = f.host.PosVec, f.host
 	if f.npc {
-		origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.R+24,
+		origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+24,
 			func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 		if err != nil {
 			e2eError(err)

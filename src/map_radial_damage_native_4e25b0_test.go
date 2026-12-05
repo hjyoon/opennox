@@ -94,7 +94,7 @@ func TestMapRadialDamageNative4E25B0RealMapTraceAndCallback(t *testing.T) {
 						target.ObjFlags = object.FlagActive
 						target.Damage = callback
 						target.Shape.Kind = server.ShapeKindCircle
-						target.Shape.Circle.R, target.Shape.Circle.R2 = 1, 1
+						target.Shape.Circle.Radius, target.Shape.Circle.RadiusSquared = 1, 1
 						s.Map.AddObjectToIndex(target)
 						targets = append(targets, target)
 						if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {

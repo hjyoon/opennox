@@ -50,7 +50,7 @@ func TestAIEnemyDistanceDependency546E8EIndependentComparisonModel(t *testing.T)
 				target := server.Object{PosVec: types.Pointf{X: next(), Y: next()}}
 				for index, obj := range []*server.Object{&unit, &target} {
 					obj.Shape.Kind = shapes[index]
-					obj.Shape.Circle.R, obj.Shape.Box.Width, obj.Shape.Box.Height = next(), next(), next()
+					obj.Shape.Circle.Radius, obj.Shape.Box.Width, obj.Shape.Box.Height = next(), next(), next()
 				}
 				reference := aiEnemyDistanceReferenceSurface546E8E(&unit, &target)
 				boundary, _ := reference.Float32()

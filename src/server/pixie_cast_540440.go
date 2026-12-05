@@ -27,7 +27,7 @@ func CastPixiesNative540440(id spell.ID, owner, caster *Object, level int, r Pix
 	add := pointOnLineAddChop53_57C8A0
 	mul := pointOnLineMulChop53_57C8A0
 	spill := pointOnLineSpill57C8A0
-	radius := float64(spill(add(float64(caster.Shape.Circle.R), 4)))
+	radius := float64(spill(add(float64(caster.Shape.Circle.Radius), 4)))
 	current := r.CountOwned(owner, int32(r.PixieType()))
 	index := int(int32(level) - 1)
 	if current >= x87TruncSignedQwordLow566DCC(r.Desired(index)) {

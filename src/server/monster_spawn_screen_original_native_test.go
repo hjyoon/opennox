@@ -350,7 +350,7 @@ func TestMonsterSpawnDistantNativeCollisionSurface(t *testing.T) {
 	s.MonsterSpawnRegister50E030(generator, spawned, MonsterSpawnRegisterRuntime50E030{})
 	player := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{QuestParticipation: 1}})}
 	player.Shape.Kind = ShapeKindCircle
-	player.Shape.Circle.R = 20
+	player.Shape.Circle.Radius = 20
 	deleted := 0
 	rt := MonsterSpawnDeleteRuntime50E210{FirstPlayerUnit: func() *Object { return player }, NextPlayerUnit: func(*Object) *Object { return nil }, DelayedDelete: func(*Object) { deleted++ }}
 	spawned.PosVec = types.Ptf(710, 0)

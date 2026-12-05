@@ -79,7 +79,7 @@ func (f *e2eFistFixture) prepare() {
 		return
 	}
 	f.original = f.unit.PosVec
-	origin, direction, err := e2eWarriorAbilityArena(f.original, f.unit.Shape.Circle.R+16, func(from, to types.Pointf) bool {
+	origin, direction, err := e2eWarriorAbilityArena(f.original, f.unit.Shape.Circle.Radius+16, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.unit, from, to)
 	})
 	if err != nil {

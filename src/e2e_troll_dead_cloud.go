@@ -92,7 +92,7 @@ func init() {
 func (f *e2eTrollCloudFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
 	f.original = f.host.PosVec
-	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.R+40,
+	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+40,
 		func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
 		e2eError(err)

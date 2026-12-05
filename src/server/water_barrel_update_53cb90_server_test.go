@@ -31,7 +31,7 @@ func TestWaterBarrelUpdate53CB90NativeLayout(t *testing.T) {
 		{"class", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"position", unsafe.Offsetof(Object{}.PosVec), wantPosition},
 		{"creation frame", unsafe.Offsetof(Object{}.LifetimeStartFrame), wantCreated},
-		{"circle radius", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.R), wantRadius},
+		{"circle radius", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.Radius), wantRadius},
 	} {
 		if field.got != field.want {
 			t.Errorf("%s offset = %d, want %d", field.name, field.got, field.want)
@@ -85,9 +85,9 @@ func TestWaterBarrelUpdate53CB90FireFilterRectAndAudioOrder(t *testing.T) {
 	source := &Object{LifetimeStartFrame: 100, PosVec: types.Ptf(100, 200)}
 	fire := &Object{ObjClass: object.ClassFire, PosVec: types.Ptf(100, 200)}
 	boundary := &Object{ObjClass: object.ClassFire, PosVec: types.Ptf(145, 200)}
-	boundary.Shape.Circle.R = 5
+	boundary.Shape.Circle.Radius = 5
 	outside := &Object{ObjClass: object.ClassFire, PosVec: types.Ptf(145.25, 200)}
-	outside.Shape.Circle.R = 5
+	outside.Shape.Circle.Radius = 5
 	nonFire := &Object{ObjClass: object.ClassMissile, PosVec: types.Ptf(100, 200)}
 	candidates := []*Object{nonFire, fire, outside, boundary}
 	if unsafe.Sizeof(uintptr(0)) == 8 {

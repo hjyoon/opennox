@@ -184,7 +184,7 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 	}
 	b.Shape.Kind = i.CandidateKind
 	b.Shape.Box.Width, b.Shape.Box.Height = math.Float32frombits(i.CandidateSize[0]), math.Float32frombits(i.CandidateSize[1])
-	b.Shape.Circle.R = math.Float32frombits(i.CandidateRadius)
+	b.Shape.Circle.Radius = math.Float32frombits(i.CandidateRadius)
 	rawU := func(p *ElevatorUpdateData) []byte {
 		return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p)))
 	}

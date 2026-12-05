@@ -55,7 +55,7 @@ func (sp *spellMissiles) castSpellMissiles_540160(spellID spell.ID, _, owner, ca
 func (sp *spellMissiles) castMissileVolley(spellID spell.ID, owner, caster *server.Object, options things.MissilesSpell) {
 	casterPosition := caster.Pos()
 	casterVelocity := caster.Vel()
-	spawnDistance := caster.Shape.Circle.R + options.Offset
+	spawnDistance := caster.Shape.Circle.Radius + options.Offset
 	for index := 0; index < options.Count; index++ {
 		directionOffset := int16(options.Spread * uint16((index+1)/2))
 		if index%2 == 1 {

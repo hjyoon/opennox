@@ -41,7 +41,7 @@ func (f *e2eAIScriptSlotReuseFixture) prepare() {
 		e2eError(fmt.Errorf("script slot reuse requires a stock %s body", f.kind))
 		return
 	}
-	from, to, err := e2eAIFirstAttackArena(f.host, max(f.host.Shape.Circle.R, f.unit.Shape.Circle.R)+12, false)
+	from, to, err := e2eAIFirstAttackArena(f.host, max(f.host.Shape.Circle.Radius, f.unit.Shape.Circle.Radius)+12, false)
 	if err != nil {
 		e2eError(err)
 		return

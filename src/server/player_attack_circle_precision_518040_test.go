@@ -83,7 +83,7 @@ func TestPlayerAttackCircle518040OriginalNative(t *testing.T) {
 				candidate, free := alloc.NewHigh(Object{})
 				t.Cleanup(free)
 				candidate.PosVec = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
-				candidate.Shape.Kind, candidate.Shape.Circle.R = ShapeKind(input.Shape), math.Float32frombits(input.Radius)
+				candidate.Shape.Kind, candidate.Shape.Circle.Radius = ShapeKind(input.Shape), math.Float32frombits(input.Radius)
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(candidate)) <= math.MaxUint32 {
 					t.Fatal("candidate must retain its C-owned >4 GiB pointer")
 				}

@@ -15,13 +15,13 @@ func circleObstacle50B580(class object.Class, flags object.Flags) *Object {
 		PosVec:   types.Ptf(10, 20),
 	}
 	obj.Shape.Kind = ShapeKindCircle
-	obj.Shape.Circle.R2 = 1
+	obj.Shape.Circle.RadiusSquared = 1
 	return obj
 }
 
 func traceOneObstacle50B580(t *testing.T, from, candidate *Object, enemy bool) (clear bool, enemyCalls int, gotRect types.Rectf) {
 	t.Helper()
-	clear = mapTraceObstacles50B580(from, types.Ptf(30, 40), types.Ptf(10, 20), mapTraceObstaclesHooks50B580{
+	clear = mapTraceObstacles_50B580(from, types.Ptf(30, 40), types.Ptf(10, 20), mapTraceObstaclesHooks50B580{
 		eachObject: func(rect types.Rectf, fn func(*Object)) {
 			gotRect = rect
 			fn(candidate)
@@ -85,7 +85,7 @@ func TestMapTraceObstacles50B580KeepsIteratorRunningAfterHit(t *testing.T) {
 	}
 	visited := 0
 	projections := 0
-	clear := mapTraceObstacles50B580(new(Object), types.Pointf{}, types.Ptf(10, 10), mapTraceObstaclesHooks50B580{
+	clear := mapTraceObstacles_50B580(new(Object), types.Pointf{}, types.Ptf(10, 10), mapTraceObstaclesHooks50B580{
 		eachObject: func(_ types.Rectf, fn func(*Object)) {
 			for _, obj := range objects {
 				visited++
@@ -109,8 +109,8 @@ func TestMapTraceObstacles50B580CircleUsesExtendedPrecision(t *testing.T) {
 	obj.PosVec = types.Pointf{}
 	outside := types.Ptf(1, 0.0001)
 	dx, dy := outside.X-obj.PosVec.X, outside.Y-obj.PosVec.Y
-	if got := dx*dx + dy*dy; got != obj.Shape.Circle.R2 {
-		t.Fatalf("binary32 precondition = %g, want premature rounding to %g", got, obj.Shape.Circle.R2)
+	if got := dx*dx + dy*dy; got != obj.Shape.Circle.RadiusSquared {
+		t.Fatalf("binary32 precondition = %g, want premature rounding to %g", got, obj.Shape.Circle.RadiusSquared)
 	}
 
 	projected := outside
@@ -122,11 +122,11 @@ func TestMapTraceObstacles50B580CircleUsesExtendedPrecision(t *testing.T) {
 		},
 		lineTrace: func(types.Rectf, types.Rectf) bool { return false },
 	}
-	if clear := mapTraceObstacles50B580(new(Object), types.Pointf{}, types.Ptf(2, 0), hooks); !clear {
+	if clear := mapTraceObstacles_50B580(new(Object), types.Pointf{}, types.Ptf(2, 0), hooks); !clear {
 		t.Fatal("point just outside radius was blocked after binary32 rounding")
 	}
 	projected = types.Ptf(1, 0)
-	if clear := mapTraceObstacles50B580(new(Object), types.Pointf{}, types.Ptf(2, 0), hooks); clear {
+	if clear := mapTraceObstacles_50B580(new(Object), types.Pointf{}, types.Ptf(2, 0), hooks); clear {
 		t.Fatal("point exactly on radius was not blocked")
 	}
 }
@@ -150,7 +150,7 @@ func TestMapTraceObstacles50B580TestsBoxEdgesInOriginalOrder(t *testing.T) {
 		{Min: types.Ptf(107, 208), Max: types.Ptf(105, 206)},
 	}
 	var gotEdges []types.Rectf
-	clear := mapTraceObstacles50B580(new(Object), types.Ptf(9, 8), types.Ptf(1, 2), mapTraceObstaclesHooks50B580{
+	clear := mapTraceObstacles_50B580(new(Object), types.Ptf(9, 8), types.Ptf(1, 2), mapTraceObstaclesHooks50B580{
 		eachObject: func(_ types.Rectf, fn func(*Object)) { fn(obj) },
 		isEnemy:    func(*Object, *Object) bool { return false },
 		pointOnLine: func(types.Pointf, types.Pointf, types.Pointf) (types.Pointf, bool) {

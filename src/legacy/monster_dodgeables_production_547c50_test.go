@@ -52,7 +52,7 @@ func TestMonsterDodgeablesProduction547C50(t *testing.T) {
 					unit.ObjClass, unit.UpdateData = object.ClassMonster, unsafe.Pointer(update)
 					unit.Direction1 = server.Dir16(row.Input.Direction)
 					unit.PosVec = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
-					unit.Shape.Circle.R = math.Float32frombits(row.Input.Radius176)
+					unit.Shape.Circle.Radius = math.Float32frombits(row.Input.Radius176)
 					unit.SpeedCur = math.Float32frombits(0x3f123456)
 					update.AIStackIndex = 0
 					update.AIStack[0].Action = uint32(ai.ACTION_IDLE)

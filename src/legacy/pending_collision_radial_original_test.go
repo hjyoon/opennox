@@ -92,8 +92,8 @@ func TestPendingCollisionRadialRootNativeMapOriginal(t *testing.T) {
 				o.NewPos = o.PosVec
 				o.PrevPos = o.PosVec
 				o.Shape.Kind = server.ShapeKindCircle
-				o.Shape.Circle.R = 1
-				o.Shape.Circle.R2 = 1
+				o.Shape.Circle.Radius = 1
+				o.Shape.Circle.RadiusSquared = 1
 			}
 			order := []int{0, 1}
 			if reverse {

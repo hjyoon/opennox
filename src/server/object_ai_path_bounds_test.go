@@ -12,8 +12,8 @@ import (
 
 func aiPathBoundsCircleTest(class object.Class, flags object.Flags, x, y int32, radius float32) *Object {
 	obj := aiPathCircleObject50AFA0(class, flags, x, y)
-	obj.Shape.Circle.R = radius
-	obj.Shape.Circle.R2 = radius * radius
+	obj.Shape.Circle.Radius = radius
+	obj.Shape.Circle.RadiusSquared = radius * radius
 	obj.UpdateColliderAtCurrentPosition_4E7290()
 	return obj
 }

@@ -12,36 +12,35 @@ type mapTraceObstaclesHooks50B580 struct {
 	lineTrace   func(types.Rectf, types.Rectf) bool
 }
 
-// mapTraceObstacles50B580 is the pointer-width-independent model of GAME.EXE
-// 0050B580 and its callback at 0050B600. The original rectangle iterator
-// keeps visiting objects after the callback clears its global result; later
-// callbacks become no-ops but still advance the iterator's visitation state.
-func mapTraceObstacles50B580(from *Object, p1, p2 types.Pointf, hooks mapTraceObstaclesHooks50B580) bool {
-	line := types.Rectf{Min: p1, Max: p2}
-	searching := true
+// mapTraceObstacles_50B580 follows GAME.EXE at PE32 file offsets 0x10B580
+// and 0x10B600. The rectangle iterator keeps visiting objects after its
+// callback clears the global result. Later callbacks leave the result alone.
+func mapTraceObstacles_50B580(source *Object, rayStart, rayEnd types.Pointf, hooks mapTraceObstaclesHooks50B580) bool {
+	ray := types.Rectf{Min: rayStart, Max: rayEnd}
+	pathClear := true // Native trace result at 0081AE80, initialized at PE32 file offset 0x10B5E1.
 	// Search bounds are canonical; 0050B580/0050B600 retain the ray and
 	// box edges as directed endpoint pairs for the intersection helper.
-	hooks.eachObject(types.RectFromPointsf(p1, p2), func(it *Object) {
-		if !searching || from == it {
+	hooks.eachObject(types.RectFromPointsf(rayStart, rayEnd), func(candidate *Object) {
+		if !pathClear || source == candidate {
 			return
 		}
-		class := it.Class()
+		class := candidate.Class()
 		if class.HasAny(object.MaskUnits) {
-			if hooks.isEnemy(from, it) {
+			if hooks.isEnemy(source, candidate) {
 				return
 			}
 		} else if !class.HasAny(object.ClassImmobile | object.ClassObstacle) {
 			return
 		}
-		if it.Flags().HasAny(object.FlagNoCollide|object.FlagAllowOverlap) || it.Class().Has(object.ClassDoor) {
+		if candidate.Flags().HasAny(object.FlagNoCollide|object.FlagAllowOverlap) || candidate.Class().Has(object.ClassDoor) {
 			return
 		}
 
-		pos := it.Pos()
-		shape := &it.Shape
+		candidateCenter := candidate.Pos()
+		shape := &candidate.Shape
 		switch shape.Kind {
 		case ShapeKindCircle:
-			projected, ok := hooks.pointOnLine(p1, p2, it.PosVec)
+			nearestRayPoint, ok := hooks.pointOnLine(rayStart, rayEnd, candidate.PosVec)
 			if !ok {
 				return
 			}
@@ -49,46 +48,47 @@ func mapTraceObstacles50B580(from *Object, p1, p2 types.Pointf, hooks mapTraceOb
 			// products and the sum in the x87 register stack. Binary64 exactly
 			// represents those operations for binary32 inputs and avoids the
 			// premature binary32 rounding of the previous implementation.
-			dx := float64(projected.X) - float64(pos.X)
-			dy := float64(projected.Y) - float64(pos.Y)
-			if dy*dy+dx*dx <= float64(shape.Circle.R2) {
-				searching = false
+			deltaX := float64(nearestRayPoint.X) - float64(candidateCenter.X)
+			deltaY := float64(nearestRayPoint.Y) - float64(candidateCenter.Y)
+			distanceSquared := deltaY*deltaY + deltaX*deltaX
+			if distanceSquared <= float64(shape.Circle.RadiusSquared) {
+				pathClear = false
 			}
 		case ShapeKindBox:
 			edges := [...]types.Rectf{
 				{
-					Min: pos.Add(types.Ptf(shape.Box.NorthX, shape.Box.NorthY)),
-					Max: pos.Add(types.Ptf(shape.Box.WestX, shape.Box.WestY)),
+					Min: candidateCenter.Add(types.Ptf(shape.Box.NorthX, shape.Box.NorthY)),
+					Max: candidateCenter.Add(types.Ptf(shape.Box.WestX, shape.Box.WestY)),
 				},
 				{
-					Min: pos.Add(types.Ptf(shape.Box.NorthX, shape.Box.NorthY)),
-					Max: pos.Add(types.Ptf(shape.Box.EastX, shape.Box.EastY)),
+					Min: candidateCenter.Add(types.Ptf(shape.Box.NorthX, shape.Box.NorthY)),
+					Max: candidateCenter.Add(types.Ptf(shape.Box.EastX, shape.Box.EastY)),
 				},
 				{
-					Min: pos.Add(types.Ptf(shape.Box.SouthX, shape.Box.SouthY)),
-					Max: pos.Add(types.Ptf(shape.Box.EastX, shape.Box.EastY)),
+					Min: candidateCenter.Add(types.Ptf(shape.Box.SouthX, shape.Box.SouthY)),
+					Max: candidateCenter.Add(types.Ptf(shape.Box.EastX, shape.Box.EastY)),
 				},
 				{
-					Min: pos.Add(types.Ptf(shape.Box.SouthX, shape.Box.SouthY)),
-					Max: pos.Add(types.Ptf(shape.Box.WestX, shape.Box.WestY)),
+					Min: candidateCenter.Add(types.Ptf(shape.Box.SouthX, shape.Box.SouthY)),
+					Max: candidateCenter.Add(types.Ptf(shape.Box.WestX, shape.Box.WestY)),
 				},
 			}
 			for _, edge := range edges {
-				if hooks.lineTrace(line, edge) {
-					searching = false
+				if hooks.lineTrace(ray, edge) {
+					pathClear = false
 					break
 				}
 			}
 		}
 	})
-	return searching
+	return pathClear
 }
 
-func (s *Server) MapTraceObstacles(from *Object, p1, p2 types.Pointf) bool {
-	return mapTraceObstacles50B580(from, p1, p2, mapTraceObstaclesHooks50B580{
-		eachObject: func(rect types.Rectf, fn func(*Object)) {
-			s.Map.EachObjInRect(rect, func(it *Object) bool {
-				fn(it)
+func (s *Server) MapTraceObstacles(source *Object, rayStart, rayEnd types.Pointf) bool {
+	return mapTraceObstacles_50B580(source, rayStart, rayEnd, mapTraceObstaclesHooks50B580{
+		eachObject: func(bounds types.Rectf, visit func(*Object)) {
+			s.Map.EachObjInRect(bounds, func(candidate *Object) bool {
+				visit(candidate)
 				return true
 			})
 		},

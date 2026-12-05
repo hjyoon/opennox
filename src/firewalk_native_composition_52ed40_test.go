@@ -202,7 +202,7 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 	objects := [2]*server.Object{plasmaNativeAllocation531580[server.Object](t), plasmaNativeAllocation531580[server.Object](t)}
 	for i, o := range objects {
 		*o = server.Object{ObjClass: object.ClassMonster, ObjFlags: object.Flags(in.Flags[i]), PosVec: point(in.Positions[i])}
-		o.Shape.Circle.R = math.Float32frombits(in.Radii[i])
+		o.Shape.Circle.Radius = math.Float32frombits(in.Radii[i])
 	}
 	type guarded struct {
 		Before [32]byte

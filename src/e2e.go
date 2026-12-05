@@ -2838,11 +2838,11 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		e2e.foodPoisonBefore = monster.PoisonLevel
 		e2e.foodFrameBefore = noxServer.Frame()
 		e2eLog.Printf("MONSTER FOOD ARMED: monster=%p type=%s netcode=%d pos=(%.3f,%.3f) radius=%.3f health=%d/%d poison=%d carry=%d frame=%d ai=%d/%d status=%#x aggression=%g enemy=%p food=%p type=%s pos=(%.3f,%.3f) radius=%.3f flags=%#x subclass=%#x material=%#x pickup=%p use=%p nearest=%p",
-			monster, monsterTypeID, monster.NetCode, pos.X, pos.Y, monster.Shape.Circle.R, monster.HealthData.Cur,
+			monster, monsterTypeID, monster.NetCode, pos.X, pos.Y, monster.Shape.Circle.Radius, monster.HealthData.Cur,
 			monster.HealthData.Max, monster.PoisonLevel, monster.CarryCapacity, e2e.foodFrameBefore, update.AIStackIndex,
 			update.AIStackHead().Type(), uint32(update.StatusFlags), update.Aggression, update.CurrentEnemy,
 			food, foodTypeID, foodPos.X, foodPos.Y,
-			food.Shape.Circle.R, uint32(food.Flags()), uint32(food.SubClass()), food.Material, food.Pickup.Ptr, food.Use.Ptr, nearest)
+			food.Shape.Circle.Radius, uint32(food.Flags()), uint32(food.SubClass()), food.Material, food.Pickup.Ptr, food.Use.Ptr, nearest)
 	})
 }
 
@@ -7122,7 +7122,7 @@ func (sc *e2eScenario) PrepareUrchinPixieSwarm(name string) {
 		// place the Urchin on a clear target line so the test is deterministic
 		// across the regular multiplayer maps.
 		original := player.PosVec
-		radius := player.Shape.Circle.R + 4
+		radius := player.Shape.Circle.Radius + 4
 		var playerPos, monsterPos types.Pointf
 		selected := false
 		for y := -92; y <= 92 && !selected; y += 23 {
@@ -7305,7 +7305,7 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 			types.Ptf(72, 72), types.Ptf(-72, 72), types.Ptf(72, -72), types.Ptf(-72, -72),
 		}
 		selected := false
-		spawnDistance := player.Shape.Circle.R + opts.Offset
+		spawnDistance := player.Shape.Circle.Radius + opts.Offset
 		for _, offset := range offsets {
 			if offset == (types.Pointf{}) {
 				continue

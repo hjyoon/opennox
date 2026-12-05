@@ -52,8 +52,8 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 		PosVec: types.Ptf(321, 654), NewPos: types.Ptf(321, 654),
 	}
 	unit.Shape.Kind = server.ShapeKindCircle
-	unit.Shape.Circle.R = 5
-	unit.Shape.Circle.R2 = 25
+	unit.Shape.Circle.Radius = 5
+	unit.Shape.Circle.RadiusSquared = 25
 	update := &server.MonsterUpdateData{
 		NPCStrength: 37, SpellSummonZombieFlags: 0x55667701,
 		WeaponEquipFlags: 0x4000, EquippedWeaponPE32: 0xf6b88ee0, UnarmedAttackAnimationWord: 0x99aabbcc,

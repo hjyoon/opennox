@@ -56,7 +56,7 @@ func TestMapIndexLargeObjectParts(t *testing.T) {
 
 	obj := &Object{ObjFlags: object.FlagActive, NewPos: types.Ptf(170, 170)}
 	obj.Shape.Kind = ShapeKindCircle
-	obj.Shape.Circle.R = 50
+	obj.Shape.Circle.Radius = 50
 	m.AddObjectToIndex(obj)
 
 	state := m.objectIndex[obj]

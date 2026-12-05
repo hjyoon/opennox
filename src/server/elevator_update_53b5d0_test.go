@@ -134,7 +134,7 @@ func TestElevatorCarriesPlayerRoundTrip(t *testing.T) {
 		Elevation: 4,
 	}
 	player.Shape.Kind = ShapeKindCircle
-	player.Shape.Circle.R = 5
+	player.Shape.Circle.Radius = 5
 
 	var frame uint32
 	hooks := elevatorUpdateHooks53B5D0{

@@ -91,7 +91,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 			h.SetGolemMode(mode)
 		}
 		update := unit.UpdateDataMonster()
-		radius := float32(float64(update.MonsterDef.MeleeAttackRange) + float64(unit.Shape.Circle.R) + 30)
+		radius := float32(float64(update.MonsterDef.MeleeAttackRange) + float64(unit.Shape.Circle.Radius) + 30)
 		h.SetAreaResult(golem, 0)
 		h.each(unit.PosVec, radius, func(target *Object) bool {
 			cachedUpdate := unit.UpdateDataMonster()
@@ -109,7 +109,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 				dy := float64(target.PosVec.Y) - float64(unit.PosVec.Y)
 				storedY := float32(dy)
 				distance := float32(math.Sqrt(dy*float64(storedY)+dx*dx) + float64(float32(0.01)))
-				edge := float64(distance) - (float64(target.Shape.Circle.R) + float64(unit.Shape.Circle.R))
+				edge := float64(distance) - (float64(target.Shape.Circle.Radius) + float64(unit.Shape.Circle.Radius))
 				// The PE x87 range branch accepts unordered; the facing branch
 				// then rejects unordered. No allegiance filter exists here.
 				if edge > float64(cachedUpdate.MonsterDef.MeleeAttackRange) {

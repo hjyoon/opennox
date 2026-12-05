@@ -26,7 +26,7 @@ func TestObjectDistanceNative4E6C00ShapeAndUnorderedContract(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			a := Object{PosVec: types.Ptf(10, 0)}
-			a.Shape.Kind, a.Shape.Circle.R = tc.kind, tc.radius
+			a.Shape.Kind, a.Shape.Circle.Radius = tc.kind, tc.radius
 			a.Shape.Box.Width, a.Shape.Box.Height = tc.width, tc.height
 			if got := ObjectDistance4E6C00(&a, &Object{}); math.Float64bits(got) != math.Float64bits(tc.want) {
 				t.Fatalf("collision distance = %.17g, want %.17g", got, tc.want)

@@ -65,7 +65,7 @@ func TestPointOccupancyProduction54EF00(t *testing.T) {
 			unit.ObjClass, unit.ObjFlags, unit.XStatusFlags = tc.class, object.FlagActive, tc.flags
 			unit.PosVec, unit.NewPos = tc.position, tc.position
 			unit.Shape = server.Shape{Kind: tc.kind}
-			unit.Shape.Circle.R, unit.Shape.Circle.R2 = tc.radius, tc.radius2
+			unit.Shape.Circle.Radius, unit.Shape.Circle.RadiusSquared = tc.radius, tc.radius2
 			if tc.kind == server.ShapeKindBox {
 				unit.Shape.Box.NorthX, unit.Shape.Box.NorthY = 0, -10
 				unit.Shape.Box.WestX, unit.Shape.Box.WestY = -10, 0

@@ -49,7 +49,7 @@ func TestChestOpenNative4EDF00ObjectAndRayLayout(t *testing.T) {
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
 		{"Object.Shape", unsafe.Offsetof(Object{}.Shape), wantShape},
-		{"Object.Shape.Circle.R", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.R), wantCircleRadius},
+		{"Object.Shape.Circle.Radius", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.Radius), wantCircleRadius},
 		{"Object.Shape.Box.Width", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Box) + unsafe.Offsetof(ShapeBox{}.Width), wantBoxW},
 		{"Object.Shape.Box.Height", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Box) + unsafe.Offsetof(ShapeBox{}.Height), wantBoxH},
 		{"Object.Weight", unsafe.Offsetof(Object{}.Weight), wantWeight},
@@ -70,7 +70,7 @@ func TestChestOpenNative4EDF00ObjectAndRayLayout(t *testing.T) {
 func TestChestShapeExtentNative4EE2A0UsesNamedLiveShapeFields(t *testing.T) {
 	obj := new(Object)
 	obj.Shape.Kind = ShapeKindCircle
-	obj.Shape.Circle.R = 7.5
+	obj.Shape.Circle.Radius = 7.5
 	if got := chestShapeExtentNative4EE2A0(obj); got != 7.5 {
 		t.Fatalf("circle extent = %v, want 7.5", got)
 	}
@@ -83,7 +83,7 @@ func TestChestShapeExtentNative4EE2A0UsesNamedLiveShapeFields(t *testing.T) {
 	}
 
 	obj.Shape.Kind = ShapeKindCenter
-	obj.Shape.Circle.R = 99
+	obj.Shape.Circle.Radius = 99
 	if got := chestShapeExtentNative4EE2A0(obj); math.Float64bits(got) != 0 {
 		t.Fatalf("other extent bits = %016x, want positive zero", math.Float64bits(got))
 	}

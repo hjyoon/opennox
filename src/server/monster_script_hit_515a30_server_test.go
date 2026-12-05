@@ -45,7 +45,7 @@ func TestMonsterScriptHitMissileNative515B80KeepsHighPointerAndLocationBits(t *t
 
 func TestMonsterScriptHitMeleeNative515A30KeepsOriginalStack(t *testing.T) {
 	s, unit, update := monsterScriptHitFixture515A30(t)
-	unit.Shape.Circle.R = 3.25
+	unit.Shape.Circle.Radius = 3.25
 	s.MonsterScriptHitMelee515A30(unit, types.Ptf(12.5, -7.25))
 	if update.AIStackIndex != 3 || update.AIStack[0].Type() != ai.ACTION_REPORT ||
 		update.AIStack[0].ArgU32(0) != uint32(ai.ACTION_MELEE_ATTACK) ||

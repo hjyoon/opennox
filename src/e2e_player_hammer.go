@@ -95,13 +95,13 @@ func (f *e2ePlayerHammerFixture) prepare() {
 		}
 	}
 	f.original = f.unit.PosVec
-	distances, err := e2ePlayerHammerTargetDistances(f.unit.Shape.Circle.R,
-		[2]float32{f.targets[0].Shape.Circle.R, f.targets[1].Shape.Circle.R}, modifier.Range)
+	distances, err := e2ePlayerHammerTargetDistances(f.unit.Shape.Circle.Radius,
+		[2]float32{f.targets[0].Shape.Circle.Radius, f.targets[1].Shape.Circle.Radius}, modifier.Range)
 	if err != nil {
 		e2eError(err)
 		return
 	}
-	laneRadius := max(f.unit.Shape.Circle.R+4, max(f.targets[0].Shape.Circle.R, f.targets[1].Shape.Circle.R)+4)
+	laneRadius := max(f.unit.Shape.Circle.Radius+4, max(f.targets[0].Shape.Circle.Radius, f.targets[1].Shape.Circle.Radius)+4)
 	origin, direction, err := e2eWarriorAbilityArena(f.original, laneRadius, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.unit, from, to)
 	})
@@ -208,7 +208,7 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 		center := f.unit.PosVec.Add(types.Ptf(35*cosine, 35*sine))
 		for _, target := range f.targets {
 			e2eLog.Printf("PLAYER HAMMER GEOMETRY: player=%v direction=%d center=%v target=%s/%v/r=%g bounds=%v/%v facing=%d trace=%t source=%p damage-type=%d damage-frame=%d",
-				f.unit.PosVec, f.unit.Direction1, center, target.ObjectTypeC().ID(), target.PosVec, target.Shape.Circle.R,
+				f.unit.PosVec, f.unit.Direction1, center, target.ObjectTypeC().ID(), target.PosVec, target.Shape.Circle.Radius,
 				target.CollideP1, target.CollideP2, legacy.Nox_server_testTwoPointsAndDirection_4E6E50(f.unit.PosVec, int16(f.unit.Direction1), target.PosVec),
 				noxServer.MapTraceRay(f.unit.PosVec, target.PosVec, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows), target.DamageSource, target.DamageType, target.DamageFrame)
 		}

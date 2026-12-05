@@ -744,7 +744,7 @@ func (c *Client) drawCreatureFrontEffects_474E60(vp *noxrender.Viewport, dr *cli
 		c.r.Data().SetColorization_434600(0)
 	}
 	if dr.HasEnchant(server.ENCHANT_SLOWED) && !nox_xxx_checkGameFlagPause_413A50() {
-		scatterRadius := int(dr.Shape.Circle.R)
+		scatterRadius := int(dr.Shape.Circle.Radius)
 		maxSpawnHeight := int(dr.GetZSizeMax() * 0.5)
 		if drawYellowBubbleParticle == 0 {
 			drawYellowBubbleParticle = c.Things.IndByID("YellowBubbleParticle")
@@ -784,7 +784,7 @@ func (c *Client) drawCreatureFrontEffects_474E60(vp *noxrender.Viewport, dr *cli
 
 		for sparkIndex := 0; sparkIndex < 10; sparkIndex++ {
 			pointSize := c.srv.Rand.Other.Int(1, 2)
-			scatterRadius := int(dr.Shape.Circle.R)
+			scatterRadius := int(dr.Shape.Circle.Radius)
 			creatureHeight := int(dr.GetZSizeMax())
 			sparkPosition := pos.Add(image.Point{
 				X: c.srv.Rand.Other.Int(-scatterRadius, scatterRadius),

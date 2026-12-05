@@ -33,7 +33,7 @@ func TestDropAllItemsNative4EDA40ObjectLayout(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
 		{"Object.Shape", unsafe.Offsetof(Object{}.Shape), wantShape},
-		{"Object.Shape.Circle.R", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.R), wantRadius},
+		{"Object.Shape.Circle.Radius", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.Radius), wantRadius},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), wantNext},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), wantHead},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
@@ -50,7 +50,7 @@ func TestDropAllItemsNative4EDA40ObjectLayout(t *testing.T) {
 
 func TestDropAllItemsNative4EDA40BindsLiveObjectsAndTraceLocal(t *testing.T) {
 	item := &Object{}
-	item.Shape.Circle.R = 2
+	item.Shape.Circle.Radius = 2
 	owner := &Object{
 		ObjClass:     object.ClassPlayer,
 		PosVec:       types.Pointf{X: 10, Y: 20},

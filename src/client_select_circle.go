@@ -57,7 +57,7 @@ func (c *Client) drawSelectionRing_477470(viewport *noxrender.Viewport, ringColo
 	ringRadius := selectionRingClearance_47748B
 	switch target.Shape.Kind {
 	case server.ShapeKindCircle:
-		ringRadius += int(target.Shape.Circle.R)
+		ringRadius += int(target.Shape.Circle.Radius)
 	case server.ShapeKindBox:
 		ringRadius += int(target.Shape.Box.Height+target.Shape.Box.Width) / 2
 	}

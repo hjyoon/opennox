@@ -102,12 +102,12 @@ func TestCrownUpdateNative53E1D0TracesAndMovesUsingDirectionTable(t *testing.T) 
 		PosVec:     types.Pointf{X: 30, Y: -20},
 		Direction1: 32,
 	}
-	owner.Shape.Circle.R = 2
+	owner.Shape.Circle.Radius = 2
 	crown := &Object{
 		ObjOwner:   owner,
 		UpdateData: unsafe.Pointer(&CrownUpdateData{}),
 	}
-	crown.Shape.Circle.R = 3
+	crown.Shape.Circle.Radius = 3
 	deps := defaultCrownUpdateNativeDeps53E1D0()
 	events := make([]string, 0, 2)
 	var tracedTo, movedTo types.Pointf

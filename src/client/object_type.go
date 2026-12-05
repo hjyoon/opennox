@@ -211,7 +211,7 @@ type ObjectType struct {
 	Weight                uint8           // 3, 0xe, 14
 	LightFlags            uint8           // PE32 +0x0F. LIGHTCOLOR sets lightColorSourceExplicit at 0044B2B7.
 	LightDirectionMode    uint32          // PE32 +0x10. Copied to drawable +0x0A8 by 0044D176.
-	ShapeKind             uint16          // 5, 0x14, 20
+	ShapeKind             uint16          // PE32 +0x14. GAME.EXE 0044D1A6 reads the low byte.
 	SpriteZOffset         uint16          // PE32 +0x16. The thing's Z attribute, read at 0044D110 when creating a drawable.
 	LightDir              uint16          // PE32 +0x18. LIGHTDIRECTION parser 0044B2D0.
 	LightPenumbra         uint16          // PE32 +0x1A. LIGHTPENUMBRA parser 0044B330.
@@ -221,12 +221,12 @@ type ObjectType struct {
 	ObjFlags              object.Flags    // 10, 0x28, 40
 	LightIntensity        float32         // PE32 +0x2C. LIGHTINTENSITY parser 0044B230.
 	LightColor            noxrender.RGB   // PE32 +0x30, +0x34, +0x38. LIGHTCOLOR parser 0044B250 writes the RGB integers.
-	ReservedAfterLightRGB uint32          // PE32 +0x3C. The slot between the LIGHTCOLOR triplet and ShapeR, retained in the 0044C997 allocation.
-	ShapeR                float32         // 16, 0x40, 64
+	ReservedAfterLightRGB uint32          // PE32 +0x3C. The slot between the LIGHTCOLOR triplet and ShapeRadius, retained in the 0044C997 allocation.
+	ShapeRadius           float32         // PE32 +0x40. GAME.EXE 0044D1AE reads the radius to initialize the drawable.
 	ZSizeMin              float32         // 17, 0x44, 68
 	ZSizeMax              float32         // 18, 0x48, 72
-	ShapeW                float32         // 19, 0x4c, 76
-	ShapeH                float32         // 20, 0x50, 80
+	ShapeBoxWidth         float32         // PE32 +0x4C. Copied to drawable +0x38 at 0044D1C1.
+	ShapeBoxHeight        float32         // PE32 +0x50. Copied to drawable +0x3C at 0044D1C7.
 	DefaultXStatusFlags   uint32          // PE32 offset 84. The state animation parser sets bit 1 at 0044BE6A.
 	DrawFunc              unsafe.Pointer  // 22, 0x58, 88, same as nox_drawable->draw_func
 	DrawData              unsafe.Pointer  // 23, 0x5c, 92
@@ -292,27 +292,27 @@ var clientThingParseFuncs = map[string]ThingFieldFunc{
 		return nil
 	},
 	"EXTENT": func(typ *ObjectType, f *binfile.MemFile, str string, buf []byte) error {
-		v, err := things.ParseExtent(str)
+		extent, err := things.ParseExtent(str)
 		if err != nil {
 			return fmt.Errorf("cannot parse %q: %w", str, err)
 		}
-		typ.ShapeR = 0
-		typ.ShapeW = 0
-		typ.ShapeH = 0
-		switch v := v.(type) {
+		typ.ShapeRadius = 0
+		typ.ShapeBoxWidth = 0
+		typ.ShapeBoxHeight = 0
+		switch extent := extent.(type) {
 		case nil:
 			typ.ShapeKind = uint16(server.ShapeKindNone)
 		case things.Center:
 			typ.ShapeKind = uint16(server.ShapeKindCenter)
 		case things.Circle:
 			typ.ShapeKind = uint16(server.ShapeKindCircle)
-			typ.ShapeR = v.R
+			typ.ShapeRadius = extent.R
 		case things.Box:
 			typ.ShapeKind = uint16(server.ShapeKindBox)
-			typ.ShapeW = v.W
-			typ.ShapeH = v.H
+			typ.ShapeBoxWidth = extent.W
+			typ.ShapeBoxHeight = extent.H
 		default:
-			return fmt.Errorf("unsupported shape type: %T", v)
+			return fmt.Errorf("unsupported shape type: %T", extent)
 		}
 		return nil
 	},

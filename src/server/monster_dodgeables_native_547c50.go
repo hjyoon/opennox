@@ -45,7 +45,7 @@ func (unit *Object) MonsterCheckDodgeablesNative547C50(
 		// FMUL547CA2 reads original object+176: the collision radius,
 		// independent of current movement speed at object+544.
 		sample := randomFloat(2, 3)
-		raw := monsterDodgeMul547C50(sample, float64(unit.Shape.Circle.R))
+		raw := monsterDodgeMul547C50(sample, float64(unit.Shape.Circle.Radius))
 		distance := float32(monsterMoveToRunSpill544440(raw))
 		if raw > 15 {
 			distance = 15

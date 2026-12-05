@@ -117,7 +117,7 @@ func chakramCollideNative4EAF00(
 			return obj.PosVec.Y
 		},
 		loadRadius: func(obj *Object) float32 {
-			return obj.Shape.Circle.R
+			return obj.Shape.Circle.Radius
 		},
 		position: func(obj *Object) *types.Pointf {
 			return &obj.PosVec

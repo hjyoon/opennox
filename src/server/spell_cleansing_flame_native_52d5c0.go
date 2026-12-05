@@ -70,10 +70,10 @@ func CleansingFlameNative52D5C0(id int32, second, recipient, caster *Object, lev
 			continue
 		}
 		direction := int16(rt.Random(0, 255))
-		radius := float64(flame.Shape.Circle.R)
+		radius := float64(flame.Shape.Circle.Radius)
 		flame.Direction1 = Dir16(direction)
 		fromX := caster.PosVec.X
-		distance := monsterMoveToRunAddChop53_544434(radius, float64(caster.Shape.Circle.R))
+		distance := monsterMoveToRunAddChop53_544434(radius, float64(caster.Shape.Circle.Radius))
 		distance = monsterMoveToRunAddChop53_544434(distance, 4)
 		vector := rt.DirectionVector(direction)
 		// Keep the original separate FMUL, FADD and binary32 ToZero spill;

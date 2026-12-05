@@ -76,7 +76,7 @@ func doorCircleCollision5488B0(door, circle *Object, moveCircle int32, hooks doo
 	if distanceWide == 0 || math.IsNaN(distanceWide) {
 		distance = math.Float32frombits(0x3dcccccd)
 	}
-	if distance >= circle.Shape.Circle.R {
+	if distance >= circle.Shape.Circle.Radius {
 		return
 	}
 	normal := types.Ptf(spill(div(dx, float64(distance))), spill(div(float64(dy), float64(distance))))
@@ -84,7 +84,7 @@ func doorCircleCollision5488B0(door, circle *Object, moveCircle int32, hooks doo
 	update.LastMoveFrame = hooks.frame()
 	// Exactly one applies linear force; zero selects angular force.
 	if moveCircle == 1 {
-		penetration := spill(sub(float64(circle.Shape.Circle.R), memory(distance)))
+		penetration := spill(sub(float64(circle.Shape.Circle.Radius), memory(distance)))
 		applyDoorCollisionImpulse5489C7(circle, normal, penetration, hooks.spring)
 	}
 	if circle.ObjFlags&0x08000000 != 0 {
@@ -98,7 +98,7 @@ func doorCircleCollision5488B0(door, circle *Object, moveCircle int32, hooks doo
 		if moveCircle == 0 && update.LockCode == 0 && (door.ObjOwner == nil || door.ObjOwner == circle) {
 			// Reload live radius, mass, positions and the cached table addresses
 			// after the wakeup services, while retaining the cached update pointer.
-			penetration := spill(sub(float64(circle.Shape.Circle.R), memory(distance)))
+			penetration := spill(sub(float64(circle.Shape.Circle.Radius), memory(distance)))
 			directionX, directionY = hooks.direction(byte(direction))
 			dx := sub(float64(circle.NewPos.X), memory(door.NewPos.X))
 			dy := sub(float64(circle.NewPos.Y), memory(door.NewPos.Y))

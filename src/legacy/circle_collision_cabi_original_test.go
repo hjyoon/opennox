@@ -113,7 +113,7 @@ func TestCircleCollisionCEntryOriginal(t *testing.T) {
 			*a = server.Object{TypeInd: i.FirstType, ObjClass: object.Class(i.FirstClass), ObjFlags: object.Flags(i.FirstFlags), PosVec: rigidNativePoint(i.FirstPosition), NewPos: rigidNativePoint(i.FirstNew), VelVec: rigidNativePoint(i.FirstVelocity), ExternalAccel: rigidNativePoint(i.FirstAccumulator), Mass: math.Float32frombits(i.FirstMass), BounceScaleBits: 0x13572468}
 			*b = server.Object{TypeInd: 102, ObjClass: object.Class(i.SecondClass), ObjFlags: object.Flags(i.SecondFlags), PosVec: rigidNativePoint(i.SecondPosition), NewPos: rigidNativePoint(i.SecondNew), VelVec: rigidNativePoint(i.SecondVelocity), ExternalAccel: rigidNativePoint(i.SecondAccumulator), Mass: math.Float32frombits(i.SecondMass), BounceScaleBits: 0x87654321}
 			a.Shape.Kind, b.Shape.Kind = server.ShapeKindCircle, server.ShapeKindBox
-			a.Shape.Circle.R, b.Shape.Circle.R = math.Float32frombits(i.FirstRadius), math.Float32frombits(i.SecondRadius)
+			a.Shape.Circle.Radius, b.Shape.Circle.Radius = math.Float32frombits(i.FirstRadius), math.Float32frombits(i.SecondRadius)
 			b.Shape.Box.Width, b.Shape.Box.Height = math.Float32frombits(i.BoxSize[0]), math.Float32frombits(i.BoxSize[1])
 			fields := []*float32{&b.Shape.Box.NorthX, &b.Shape.Box.NorthY, &b.Shape.Box.WestX, &b.Shape.Box.WestY, &b.Shape.Box.EastX, &b.Shape.Box.EastY, &b.Shape.Box.SouthX, &b.Shape.Box.SouthY}
 			for index, p := range fields {

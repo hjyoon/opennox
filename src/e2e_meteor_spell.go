@@ -70,7 +70,7 @@ func (f *e2eMeteorFixture) prepare() {
 		return
 	}
 	f.original = f.host.PosVec
-	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.R+24, func(from, to types.Pointf) bool {
+	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+24, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})
 	if err != nil {

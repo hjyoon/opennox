@@ -73,7 +73,7 @@ func TestGameBallUpdateNative53DF40DeadCarrierThenTimeout(t *testing.T) {
 
 func TestGameBallUpdateNative53DF40FollowsNativeOwner(t *testing.T) {
 	owner := &Object{PosVec: types.Pointf{X: 30, Y: -20}, Direction1: 32}
-	owner.Shape.Circle.R = 2
+	owner.Shape.Circle.Radius = 2
 	update := &GameBallUpdateData4EA800{
 		LastCarrier:           owner,
 		LastActiveMillis:      900,
@@ -85,7 +85,7 @@ func TestGameBallUpdateNative53DF40FollowsNativeOwner(t *testing.T) {
 		ObjOwner:   owner,
 		UpdateData: unsafe.Pointer(update),
 	}
-	ball.Shape.Circle.R = 3
+	ball.Shape.Circle.Radius = 3
 	deps := defaultGameBallUpdateNativeDeps53DF40()
 	ticks := []uint64{1000, 1001}
 	deps.ticks = func() uint64 {

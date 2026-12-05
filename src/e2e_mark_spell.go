@@ -55,7 +55,7 @@ func (f *e2eMarkFixture) prepare() {
 	}
 	f.original = f.host.PosVec
 	var err error
-	f.origin, f.direction, err = e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.R+16, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
+	f.origin, f.direction, err = e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
 		e2eError(err)
 		return
@@ -65,7 +65,7 @@ func (f *e2eMarkFixture) prepare() {
 		e2eError(fmt.Errorf("Mark requires a stock NPC for the original non-player no-op"))
 		return
 	}
-	noxServer.CreateObjectAt(f.npc, nil, e2eMarkNPCPosition(f.origin, f.direction, f.host.Shape.Circle.R, f.npc.Shape.Circle.R))
+	noxServer.CreateObjectAt(f.npc, nil, e2eMarkNPCPosition(f.origin, f.direction, f.host.Shape.Circle.Radius, f.npc.Shape.Circle.Radius))
 	f.npc.UpdateDataMonster().SetAggression(0)
 	f.npc.ClearActionStack()
 	f.npc.MonsterPushAction(ai.ACTION_WAIT, noxServer.Frame()+250000)
@@ -77,13 +77,13 @@ func (f *e2eMarkFixture) prepare() {
 	laneEnd := f.origin.Add(f.direction.Mul(48))
 	laneClear := e2eWarriorLaneClear(f.host, f.origin, laneEnd)
 	oldPoint := f.origin.Sub(f.direction.Mul(24))
-	bound := f.host.Shape.Circle.R + f.npc.Shape.Circle.R + 4
+	bound := f.host.Shape.Circle.Radius + f.npc.Shape.Circle.Radius + 4
 	old24Intersects := !e2eWarriorLaneMissesCircle(f.origin, laneEnd, oldPoint, bound)
 	if !laneClear {
-		e2eError(fmt.Errorf("Mark stock NPC placement still obstructs the verified player input lane: host-radius=%g NPC-radius=%g NPC-position=%v", f.host.Shape.Circle.R, f.npc.Shape.Circle.R, f.npc.PosVec))
+		e2eError(fmt.Errorf("Mark stock NPC placement still obstructs the verified player input lane: host-radius=%g NPC-radius=%g NPC-position=%v", f.host.Shape.Circle.Radius, f.npc.Shape.Circle.Radius, f.npc.PosVec))
 		return
 	}
-	e2eLog.Printf("MARK INPUT LAYOUT: level=%d host-radius=%g npc-radius=%g old24-intersects=%t actual-lane-clear=%t", f.level, f.host.Shape.Circle.R, f.npc.Shape.Circle.R, old24Intersects, laneClear)
+	e2eLog.Printf("MARK INPUT LAYOUT: level=%d host-radius=%g npc-radius=%g old24-intersects=%t actual-lane-clear=%t", f.level, f.host.Shape.Circle.Radius, f.npc.Shape.Circle.Radius, old24Intersects, laneClear)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, ptr := range []unsafe.Pointer{unsafe.Pointer(f.host), f.host.UpdateData, unsafe.Pointer(f.npc), f.npc.UpdateData} {
 			if uintptr(ptr) <= math.MaxUint32 {

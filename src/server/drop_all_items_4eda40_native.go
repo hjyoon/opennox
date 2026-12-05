@@ -28,7 +28,7 @@ func dropAllItemsNative4EDA40(owner *Object, deps dropAllItemsNativeDeps4EDA40) 
 		},
 		dropEligible: dropEligibilityNative4EDCD0,
 		loadItemRadius: func(item *Object) float32 {
-			return item.Shape.Circle.R
+			return item.Shape.Circle.Radius
 		},
 		loadOwnerX: func(owner *Object) float32 {
 			return owner.PosVec.X

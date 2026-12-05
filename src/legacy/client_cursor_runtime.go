@@ -125,7 +125,7 @@ func cursorHitsDrawableProjection_477140(drawable *client.Drawable, cursorWorld 
 	bottomY := toInt(groundY - drawable.ZSizeMin - height)
 	switch drawable.Shape.Kind {
 	case server.ShapeKindCircle:
-		radius := drawable.Shape.Circle.R
+		radius := drawable.Shape.Circle.Radius
 		horizontalRadius := toInt(radius)
 		if cursorY >= topY && cursorY <= bottomY {
 			return cursorX > centerX-horizontalRadius && cursorX < centerX+horizontalRadius

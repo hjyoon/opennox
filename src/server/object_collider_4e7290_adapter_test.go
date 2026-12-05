@@ -22,7 +22,7 @@ func TestObjectUpdateCollider4E7290NativeAdapter(t *testing.T) {
 
 	circle := &Object{PosVec: types.Ptf(12.5, -3.25)}
 	circle.Shape.Kind = ShapeKindCircle
-	circle.Shape.Circle.R = 2.5
+	circle.Shape.Circle.Radius = 2.5
 	circle.UpdateColliderAtCurrentPosition_4E7290()
 	if got, want := [4]float32{
 		circle.CollideP1.X, circle.CollideP1.Y,

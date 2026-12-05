@@ -23,7 +23,7 @@ func (obj *Object) colliderNewPosYBits4E7350() uint32 {
 }
 
 func (obj *Object) colliderRadiusBits4E7290() uint32 {
-	return math.Float32bits(obj.Shape.Circle.R)
+	return math.Float32bits(obj.Shape.Circle.Radius)
 }
 
 func (obj *Object) colliderBoxMinXBits4E7290() uint32 {

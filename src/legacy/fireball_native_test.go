@@ -177,7 +177,7 @@ func (v *fireballArena) index(p *server.Object) int {
 func (v *fireballArena) state() []fireballObjectState {
 	out := make([]fireballObjectState, 3)
 	for i, obj := range v.objects {
-		out[i] = fireballObjectState{Position: [2]uint32{math.Float32bits(obj.PosVec.X), math.Float32bits(obj.PosVec.Y)}, Velocity: [2]uint32{math.Float32bits(obj.VelVec.X), math.Float32bits(obj.VelVec.Y)}, Radius: math.Float32bits(obj.Shape.Circle.R), Speed: math.Float32bits(obj.SpeedCur), Directions: [2]uint16{uint16(obj.Direction1), uint16(obj.Direction2)}}
+		out[i] = fireballObjectState{Position: [2]uint32{math.Float32bits(obj.PosVec.X), math.Float32bits(obj.PosVec.Y)}, Velocity: [2]uint32{math.Float32bits(obj.VelVec.X), math.Float32bits(obj.VelVec.Y)}, Radius: math.Float32bits(obj.Shape.Circle.Radius), Speed: math.Float32bits(obj.SpeedCur), Directions: [2]uint16{uint16(obj.Direction1), uint16(obj.Direction2)}}
 	}
 	return out
 }
@@ -187,7 +187,7 @@ func (v *fireballArena) set(state []fireballObjectState) {
 		obj := v.objects[i]
 		obj.PosVec = types.Pointf{X: math.Float32frombits(s.Position[0]), Y: math.Float32frombits(s.Position[1])}
 		obj.VelVec = types.Pointf{X: math.Float32frombits(s.Velocity[0]), Y: math.Float32frombits(s.Velocity[1])}
-		obj.Shape.Circle.R = math.Float32frombits(s.Radius)
+		obj.Shape.Circle.Radius = math.Float32frombits(s.Radius)
 		obj.SpeedCur = math.Float32frombits(s.Speed)
 		obj.Direction1 = server.Dir16(s.Directions[0])
 		obj.Direction2 = server.Dir16(s.Directions[1])
@@ -261,7 +261,7 @@ func (v *fireballArena) run(t *testing.T, route int, c fireballOriginalCase) {
 			firing := v.object(c.Input.Firing)
 			firing.PosVec = types.Pointf{X: 37.25, Y: -26.75}
 			firing.VelVec = types.Pointf{X: 0.7, Y: -1.1}
-			firing.Shape.Circle.R = 3.1
+			firing.Shape.Circle.Radius = 3.1
 			firing.Direction1 = 255
 		case "projectile-speed":
 			v.objects[1].SpeedCur = 1.3

@@ -178,9 +178,9 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 		}
 	case "surface-boundary":
 		source.Shape.Kind = server.ShapeKindCircle
-		source.Shape.Circle.R = 10
+		source.Shape.Circle.Radius = 10
 		target.Shape.Kind = server.ShapeKindCircle
-		target.Shape.Circle.R = 15
+		target.Shape.Circle.Radius = 15
 		target.PosVec = types.Ptf(510, 200)
 		if distance := server.ObjectDistance4E6C00(source, target); distance >= 400 {
 			t.Fatalf("surface distance %g must retain 410-unit center separation", distance)
@@ -198,7 +198,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 		target.NewPos = target.PosVec
 		target.ObjFlags = object.FlagActive | object.FlagEnabled
 		target.Shape.Kind = server.ShapeKindCircle
-		target.Shape.Circle.R = 1
+		target.Shape.Circle.Radius = 1
 		s.Map.AddObjectToIndex(target)
 		if !target.ObjFlags.Has(object.FlagPartitioned) {
 			t.Fatal("real spatial index insertion")

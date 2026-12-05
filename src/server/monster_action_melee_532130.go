@@ -264,7 +264,7 @@ func monsterPickMeleeTarget549440(unit *Object, allowFriendly bool, hooks monste
 	mul := pointOnLineMulChop53_57C8A0
 	div := pointOnLineDivChop53_57C8A0
 	spill := pointOnLineSpill57C8A0
-	searchRadius := add(add(float64(def.MeleeAttackRange), float64(unit.Shape.Circle.R)), float64(monsterMeleeTargetPadding549440))
+	searchRadius := add(add(float64(def.MeleeAttackRange), float64(unit.Shape.Circle.Radius)), float64(monsterMeleeTargetPadding549440))
 	rect := types.Rectf{
 		Min: types.Ptf(spill(add(float64(unit.PosVec.X), -searchRadius)), spill(add(float64(unit.PosVec.Y), -searchRadius))),
 		Max: types.Ptf(spill(add(searchRadius, float64(unit.PosVec.X))), spill(add(searchRadius, float64(unit.PosVec.Y)))),
@@ -299,7 +299,7 @@ func monsterPickMeleeTarget549440(unit *Object, allowFriendly bool, hooks monste
 		if !(dot > 0.5) {
 			return true
 		}
-		edgeDistance := add(distance, -add(float64(candidate.Shape.Circle.R), float64(unit.Shape.Circle.R)))
+		edgeDistance := add(distance, -add(float64(candidate.Shape.Circle.Radius), float64(unit.Shape.Circle.Radius)))
 		// 00549590 tests C0 alone: an unordered edge comparison is also
 		// accepted. The cone above instead requires ordered strict >.
 		if !(edgeDistance >= float64(bestRange)) {

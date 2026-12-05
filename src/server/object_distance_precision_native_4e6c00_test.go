@@ -46,7 +46,7 @@ func objectDistanceReferenceRetained4E6C00(a, b *Object) float64 {
 		var extent float64
 		switch shape.Kind {
 		case ShapeKindCircle:
-			extent = float64(shape.Circle.R)
+			extent = float64(shape.Circle.Radius)
 		case ShapeKindBox:
 			width := float64(shape.Box.Width) * 0.5
 			height := objectDistanceHeightReference4E6C54(math.Float32bits(shape.Box.Height))
@@ -114,7 +114,7 @@ func TestObjectDistanceNative4E6C00RetainedPrecision(t *testing.T) {
 				a, b := objectDistanceNativePair4E6C00(t)
 				a.PosVec, b.PosVec = tc.a, tc.b
 				a.Shape, b.Shape = Shape{Kind: kind}, Shape{Kind: kind}
-				a.Shape.Circle.R, b.Shape.Circle.R = 0.125, 0.25
+				a.Shape.Circle.Radius, b.Shape.Circle.Radius = 0.125, 0.25
 				a.Shape.Box.Width, a.Shape.Box.Height = 0.25, 0.0625
 				b.Shape.Box.Width, b.Shape.Box.Height = 0.125, 0.5
 				objectDistanceAssertNative4E6C00(t, a, b, objectDistanceReferenceRetained4E6C00(a, b))
@@ -146,7 +146,7 @@ func TestObjectDistanceNative4E6C00RetainedPrecision(t *testing.T) {
 			a.PosVec, b.PosVec = types.Ptf(next(), next()), types.Ptf(next(), next())
 			for _, obj := range []*Object{a, b} {
 				obj.Shape = Shape{Kind: ShapeKind(sample % 4)}
-				obj.Shape.Circle.R = next()
+				obj.Shape.Circle.Radius = next()
 				obj.Shape.Box.Width, obj.Shape.Box.Height = next(), next()
 			}
 			objectDistanceAssertNative4E6C00(t, a, b, objectDistanceReferenceRetained4E6C00(a, b))
@@ -165,7 +165,7 @@ func TestMonsterMainThreatFlee547210NativeDistanceChop(t *testing.T) {
 			update.CurrentEnemy, update.PreferredEnemy = enemy, enemy
 			unit.PosVec, enemy.PosVec = types.Ptf(4, 3), types.Ptf(float32(math.Ldexp(1, -52)), 0)
 			unit.Shape, enemy.Shape = Shape{Kind: kind}, Shape{Kind: kind}
-			unit.Shape.Circle.R, enemy.Shape.Circle.R = 1, 1
+			unit.Shape.Circle.Radius, enemy.Shape.Circle.Radius = 1, 1
 			unit.Shape.Box.Width, unit.Shape.Box.Height = 2, 1
 			enemy.Shape.Box.Width, enemy.Shape.Box.Height = 1, 2
 			update.FleeRange = 5

@@ -22,7 +22,7 @@ func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 		Direction1: 37,
 		UpdateData: unsafe.Pointer(update),
 	}
-	source.Shape.Circle.R = 6
+	source.Shape.Circle.Radius = 6
 	target := &Object{ObjClass: object.ClassPlayer}
 	projectileData := &MonsterArrowCollideData{CoopDamage: -1, NonCoopDamage: -2}
 	projectile := &Object{SpeedCur: 7.25, CollideData: unsafe.Pointer(projectileData)}

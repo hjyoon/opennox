@@ -43,7 +43,7 @@ func TestMapTraceObstaclesDirectedIndexedGeometry(t *testing.T) {
 					}
 					if kind == "circle-on-ray" || kind == "circle-off-ray" {
 						it.Shape.Kind = ShapeKindCircle
-						it.Shape.Circle.R, it.Shape.Circle.R2 = 8, 64
+						it.Shape.Circle.Radius, it.Shape.Circle.RadiusSquared = 8, 64
 					}
 					it.NewPos = it.PosVec
 					s.Map.AddObjectToIndex(it)

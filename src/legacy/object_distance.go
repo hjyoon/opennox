@@ -13,7 +13,7 @@ const objectDistanceMinimum4E6C00 = float32(0.01)
 func objectDistanceShapeExtent_4E6C00(shape *server.Shape) float64 {
 	switch shape.Kind {
 	case server.ShapeKindCircle:
-		return float64(shape.Circle.R)
+		return float64(shape.Circle.Radius)
 	case server.ShapeKindBox:
 		width := float64(shape.Box.Width) * 0.5
 		height := shape.Box.Height * 0.5

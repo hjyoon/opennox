@@ -21,8 +21,8 @@ func aiPathCircleObject50AFA0(class object.Class, flags object.Flags, cellX, cel
 		CollideP2: base,
 	}
 	obj.Shape.Kind = ShapeKindCircle
-	obj.Shape.Circle.R = 1
-	obj.Shape.Circle.R2 = 1
+	obj.Shape.Circle.Radius = 1
+	obj.Shape.Circle.RadiusSquared = 1
 	return obj
 }
 
@@ -169,8 +169,8 @@ func TestAIPathIndexObject50B2C0NativeFlagsAndClasses(t *testing.T) {
 func TestAIPathIndexObject50B2C0RestoresNativeDangerousGeometry(t *testing.T) {
 	paths := &serverAIPaths{obstacleGeneration_81AE88: 91}
 	obj := aiPathCircleObject50AFA0(object.ClassObstacle|object.ClassDangerous, 0, 40, 40)
-	obj.Shape.Circle.R = 2.25
-	obj.Shape.Circle.R2 = 2.25 * 2.25
+	obj.Shape.Circle.Radius = 2.25
+	obj.Shape.Circle.RadiusSquared = 2.25 * 2.25
 	obj.ZSize1 = math.Float32frombits(0x41234567)
 	obj.ZSize2 = math.Float32frombits(0x42345678)
 	obj.UpdateColliderAtCurrentPosition_4E7290()
@@ -197,14 +197,14 @@ func TestAIPathIndexObject50B2C0RestoresNativeDangerousGeometry(t *testing.T) {
 
 func TestAIPathExpandDangerousShape50B2C0MatchesX87CirclePrecision(t *testing.T) {
 	shape := Shape{Kind: ShapeKindCircle}
-	shape.Circle.R = math.Float32frombits(0x3f000006)
+	shape.Circle.Radius = math.Float32frombits(0x3f000006)
 
 	aiPathExpandDangerousShape50B2C0(&shape)
 
-	if got := math.Float32bits(shape.Circle.R); got != 0x41400000 {
+	if got := math.Float32bits(shape.Circle.Radius); got != 0x41400000 {
 		t.Fatalf("expanded radius bits = %#08x, want 0x41400000", got)
 	}
-	if got := math.Float32bits(shape.Circle.R2); got != 0x43100000 {
+	if got := math.Float32bits(shape.Circle.RadiusSquared); got != 0x43100000 {
 		t.Fatalf("expanded radius squared bits = %#08x, want x87 result 0x43100000", got)
 	}
 	// The original toward-zero result above no longer distinguishes a
@@ -212,15 +212,15 @@ func TestAIPathExpandDangerousShape50B2C0MatchesX87CirclePrecision(t *testing.T)
 	// executed original cancellation witness: its squared value differs
 	// from squaring the stored binary32 radius.
 	shape = Shape{Kind: ShapeKindCircle}
-	shape.Circle.R = math.Float32frombits(0x80000001)
+	shape.Circle.Radius = math.Float32frombits(0x80000001)
 	aiPathExpandDangerousShape50B2C0(&shape)
-	if got := math.Float32bits(shape.Circle.R); got != 0x4137ffff {
+	if got := math.Float32bits(shape.Circle.Radius); got != 0x4137ffff {
 		t.Fatalf("expanded cancellation radius = %08x, want original 4137ffff", got)
 	}
-	if got := math.Float32bits(shape.Circle.R2); got != 0x43043fff {
+	if got := math.Float32bits(shape.Circle.RadiusSquared); got != 0x43043fff {
 		t.Fatalf("retained cancellation square = %08x, want original 43043fff", got)
 	}
-	spilled := shapeBoxSpill428270(monsterMoveToRunSquareChop53_544434(float64(shape.Circle.R)))
+	spilled := shapeBoxSpill428270(monsterMoveToRunSquareChop53_544434(float64(shape.Circle.Radius)))
 	if got := math.Float32bits(spilled); got != 0x43043ffe {
 		t.Fatalf("spilled-radius square = %08x, want 43043ffe", got)
 	}

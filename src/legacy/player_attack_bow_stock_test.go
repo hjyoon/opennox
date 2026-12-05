@@ -103,7 +103,7 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 	update := game4ConsumerValue(t, server.PlayerUpdateData{Player: player})
 	owner := game4ConsumerValue(t, server.Object{ObjClass: in.Actor, PosVec: types.Ptf(f32(in.Pos[0]), f32(in.Pos[1])),
 		Direction1: server.Dir16(uint16(in.Direction)), UpdateData: unsafe.Pointer(update)})
-	owner.Shape.Circle.R = f32(in.Radius)
+	owner.Shape.Circle.Radius = f32(in.Radius)
 	weapon := game4ConsumerValue(t, server.Object{UseData: server.UseDataPtr{Ptr: ammo[0].UseDataPtr()}})
 	q1 := game4ConsumerValue(t, server.Object{UseData: server.UseDataPtr{Ptr: ammo[1].UseDataPtr()}})
 	q2 := game4ConsumerValue(t, server.Object{UseData: server.UseDataPtr{Ptr: ammo[2].UseDataPtr()}})

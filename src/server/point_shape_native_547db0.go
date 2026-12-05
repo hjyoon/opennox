@@ -13,7 +13,7 @@ func (obj *Object) PointInShapeNative547DB0(point *types.Pointf) bool {
 		y2 := objectForceMul53_52DF80(y, y)
 		x2 := objectForceMul53_52DF80(x, x)
 		distance2 := objectForceAdd53_52DF80(y2, x2)
-		return !(distance2 > objectForceMemory32_52DF80(obj.Shape.Circle.R2))
+		return !(distance2 > objectForceMemory32_52DF80(obj.Shape.Circle.RadiusSquared))
 	case ShapeKindBox:
 		return MapPointInBox57B850(&obj.NewPos, &obj.Shape, point)
 	default:

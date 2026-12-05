@@ -323,7 +323,7 @@ func (f *e2eSpellUnitMatrixFixture) prepareDeathRay() {
 		return
 	}
 	radius := float32(noxServer.Balance.Float("DeathRayOutRadius"))
-	if p.damage <= 0 || p.damage >= 2000 || radius <= 0 || float64(radius+f.caster.Shape.Circle.R) >= f.caster.PosVec.Sub(f.target.PosVec).Len() {
+	if p.damage <= 0 || p.damage >= 2000 || radius <= 0 || float64(radius+f.caster.Shape.Circle.Radius) >= f.caster.PosVec.Sub(f.target.PosVec).Len() {
 		e2eError(fmt.Errorf("spell matrix Death Ray needs positive stock damage and a caster outside its radius: damage=%d radius=%g", p.damage, radius))
 		return
 	}

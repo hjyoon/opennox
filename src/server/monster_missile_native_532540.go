@@ -99,7 +99,7 @@ func monsterMissileTrajectoryNative532610(unit, projectile *Object, target types
 	dy := sub(load(target.Y), memory(unit.PosVec.Y))
 	spillY := spill(dy)
 	denominator := spill(add(monsterMissileSqrt533080(add(mul(dy, memory(spillY)), mul(dx, dx))), memory(0.1)))
-	spawnDistance := spill(add(load(unit.Shape.Circle.R), 4))
+	spawnDistance := spill(add(load(unit.Shape.Circle.Radius), 4))
 	velocity.X = spill(div(mul(dx, memory(projectile.SpeedCur)), memory(denominator)))
 	velocity.Y = spill(div(mul(load(spillY), memory(projectile.SpeedCur)), memory(denominator)))
 	direction := unit.Direction1.Vec()

@@ -185,8 +185,8 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 		target.NewPos = target.PosVec
 		target.ObjFlags = object.FlagActive | object.FlagEnabled
 		target.Shape.Kind = server.ShapeKindCircle
-		target.Shape.Circle.R = 1
-		target.Shape.Circle.R2 = 1
+		target.Shape.Circle.Radius = 1
+		target.Shape.Circle.RadiusSquared = 1
 		s.Map.AddObjectToIndex(target)
 		if !target.ObjFlags.Has(object.FlagPartitioned) {
 			t.Fatal("real spatial insertion")

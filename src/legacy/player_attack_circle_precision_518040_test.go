@@ -102,8 +102,8 @@ func TestPlayerAttackCircle518040IndexedCFrameCycles(t *testing.T) {
 			input := row.Input.Candidates[0]
 			candidate.TypeInd, candidate.ObjClass, candidate.ObjFlags = math.MaxUint16, object.ClassMonster, object.FlagActive
 			candidate.PosVec = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
-			candidate.NewPos, candidate.Shape.Kind, candidate.Shape.Circle.R = candidate.PosVec, server.ShapeKindCircle, math.Float32frombits(input.Radius)
-			candidate.Shape.Circle.R2, candidate.UpdateData = candidate.Shape.Circle.R*candidate.Shape.Circle.R, unsafe.Pointer(data)
+			candidate.NewPos, candidate.Shape.Kind, candidate.Shape.Circle.Radius = candidate.PosVec, server.ShapeKindCircle, math.Float32frombits(input.Radius)
+			candidate.Shape.Circle.RadiusSquared, candidate.UpdateData = candidate.Shape.Circle.Radius*candidate.Shape.Circle.Radius, unsafe.Pointer(data)
 			hits := 0
 			pointer := objectDamageNativeProbePtr()
 			server.RegisterObjectDamageGo(fmt.Sprintf("PlayerCirclePrecision%d", objectDamageNativeTestSequence.Add(1)), pointer,

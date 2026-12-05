@@ -119,7 +119,7 @@ func (f *e2eSecretWallTouchFixture) prepare() {
 	sort.SliceStable(walls, func(i, j int) bool {
 		return walls[i].Pos().Sub(f.original).Len() < walls[j].Pos().Sub(f.original).Len()
 	})
-	radius := f.unit.Shape.Circle.R
+	radius := f.unit.Shape.Circle.Radius
 	for _, wall := range walls {
 		secret := wall.Secret()
 		if secret == nil || secret.State != 1 || secret.OpenDelay != 0 || secret.Flags&server.SecretWallFlagOpensOnTouch == 0 || secret.Flags&4 != 0 ||
@@ -255,7 +255,7 @@ func (f *e2eSecretWallTouchFixture) observeCrossing(index int, sign float32) boo
 	}
 	drawable := noxClient.ClientPlayerUnit()
 	clientPos := types.Ptf(float32(drawable.PosVec.X), float32(drawable.PosVec.Y))
-	threshold := f.unit.Shape.Circle.R + 16
+	threshold := f.unit.Shape.Circle.Radius + 16
 	f.outcome.crossed[index] = projection(f.unit.PosVec) >= threshold
 	f.outcome.clientCrossed[index] = projection(clientPos) >= threshold
 	if !f.outcome.crossed[index] || !f.outcome.clientCrossed[index] {

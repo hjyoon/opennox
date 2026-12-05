@@ -243,7 +243,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 		target = s.Objs.NewObject(s.Types.ByID("NativeManaBombActor"))
 		target.PosVec, target.NewPos = types.Ptf(101, 200), types.Ptf(101, 200)
 		target.ObjClass, target.ObjFlags = object.ClassSimple, object.FlagActive
-		target.Shape.Kind, target.Shape.Circle.R, target.Shape.Circle.R2 = server.ShapeKindCircle, 1, 1
+		target.Shape.Kind, target.Shape.Circle.Radius, target.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 1, 1
 		target.Damage = radialdamage.RadialDamageCapturePointer4E25B0(false)
 		s.Map.AddObjectToIndex(target)
 		t.Cleanup(func() { s.Map.RemoveObjectFromIndex(target) })

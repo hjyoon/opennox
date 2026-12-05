@@ -14,7 +14,7 @@ func TestSpellFirewalkUpdate52ED40NativeWidthAndMovement(t *testing.T) {
 	s := &Server{}
 	s.Rand.Logic = prand.New(0)
 	target := &Object{PosVec: types.Ptf(30, 40)}
-	target.Shape.Circle.R = 2
+	target.Shape.Circle.Radius = 2
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatal("expected target above 4 GiB")
 	}
@@ -75,7 +75,7 @@ func TestSpellFirewalkUpdate52ED40StopsWithoutTargetOrWithDestroyedTarget(t *tes
 func TestSpellFirewalkUpdate52ED40RadiusThreshold(t *testing.T) {
 	s := &Server{}
 	target := &Object{PosVec: types.Ptf(12, 16)}
-	target.Shape.Circle.R = 5
+	target.Shape.Circle.Radius = 5
 	record := &DurSpell{Target: target, StartFrame: 1, InitializationMarker: 2,
 		EffectData0: int32(math.Float32bits(0)), EffectData1: uintptr(math.Float32bits(0))}
 	if got := s.SpellFirewalkUpdate52ED40(record, SpellFirewalkRuntime52ED40{}); got != 0 {

@@ -353,8 +353,8 @@ func TestPlayerAttackExport538960RestoresNPCStaffHitWithNativePointers(t *testin
 		NewPos:      types.Ptf(321, 654),
 	}
 	unit.Shape.Kind = server.ShapeKindCircle
-	unit.Shape.Circle.R = 5
-	unit.Shape.Circle.R2 = 25
+	unit.Shape.Circle.Radius = 5
+	unit.Shape.Circle.RadiusSquared = 25
 	update := &server.MonsterUpdateData{
 		NPCStrength:                37,
 		SpellSummonZombieFlags:     0x55667701,
@@ -473,11 +473,11 @@ func TestPlayerAttackExport538960KeepsArmedHitPointersNativeWidth(t *testing.T) 
 		Material:   0,
 	}
 	unit.Shape.Kind = server.ShapeKindCircle
-	unit.Shape.Circle.R = 5
-	unit.Shape.Circle.R2 = 25
+	unit.Shape.Circle.Radius = 5
+	unit.Shape.Circle.RadiusSquared = 25
 	target.Shape.Kind = server.ShapeKindCircle
-	target.Shape.Circle.R = 5
-	target.Shape.Circle.R2 = 25
+	target.Shape.Circle.Radius = 5
+	target.Shape.Circle.RadiusSquared = 25
 	unit.UpdateData = unsafe.Pointer(update)
 	update.Player = player
 	update.EquippedWeapon = weapon
@@ -638,8 +638,8 @@ func TestPlayerAttackExport538960PreservesUnarmedAndRestoresWoodenStaffLifecycle
 				Direction1: 0,
 			}
 			unit.Shape.Kind = server.ShapeKindCircle
-			unit.Shape.Circle.R = 5
-			unit.Shape.Circle.R2 = 25
+			unit.Shape.Circle.Radius = 5
+			unit.Shape.Circle.RadiusSquared = 25
 			update := &server.PlayerUpdateData{}
 			player := &server.Player{WeaponEquip: tc.equipment, UnarmedAttackAnimationWord: uint16(tc.action)}
 			unit.UpdateData = unsafe.Pointer(update)
@@ -675,8 +675,8 @@ func TestPlayerAttackExport538960PreservesUnarmedAndRestoresWoodenStaffLifecycle
 				UpdateData: unsafe.Pointer(targetUpdate),
 			}
 			target.Shape.Kind = server.ShapeKindCircle
-			target.Shape.Circle.R = 5
-			target.Shape.Circle.R2 = 25
+			target.Shape.Circle.Radius = 5
+			target.Shape.Circle.RadiusSquared = 25
 
 			damagePointer := objectDamageNativeProbePtr()
 			var damageCalls int

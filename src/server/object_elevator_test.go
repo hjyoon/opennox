@@ -227,7 +227,7 @@ func TestAIPathElevatorLinksStayNativeWidth(t *testing.T) {
 				serverHandle: s.handle,
 			}
 			unit.Shape.Kind = ShapeKindCircle
-			unit.Shape.Circle.R = 1
+			unit.Shape.Circle.Radius = 1
 			target := &Object{PosVec: types.Ptf(230, 460), serverHandle: s.handle}
 			unit.SetElevatorLink(target)
 			if got := pe32Link(); got != 0 {

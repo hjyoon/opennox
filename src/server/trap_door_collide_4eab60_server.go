@@ -68,7 +68,7 @@ func trapDoorCollideNative4EAB60(
 				return obj.Shape.Box.Height
 			},
 			loadCircleRadius: func(obj *Object) float32 {
-				return obj.Shape.Circle.R
+				return obj.Shape.Circle.Radius
 			},
 			mapPointInBox: func(source, target *Object) bool {
 				return deps.mapPointInBox(&source.PosVec, &source.Shape, &target.PosVec)

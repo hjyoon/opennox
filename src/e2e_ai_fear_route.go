@@ -93,7 +93,7 @@ func (f *e2eAIFearFixture) approach() (types.Pointf, bool) {
 		}
 
 		clear := func(from, to types.Pointf) bool {
-			side := types.Ptf(-(to.Y - from.Y), to.X-from.X).Normalize().Mul(host.Shape.Circle.R + 4)
+			side := types.Ptf(-(to.Y - from.Y), to.X-from.X).Normalize().Mul(host.Shape.Circle.Radius + 4)
 			return e2eWarriorLaneClear(host, from, to) &&
 				e2eWarriorLaneClear(host, from.Add(side), to.Add(side)) &&
 				e2eWarriorLaneClear(host, from.Sub(side), to.Sub(side))

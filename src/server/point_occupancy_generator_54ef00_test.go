@@ -44,7 +44,7 @@ func TestPointOccupancyGeneratorDefault54EF00(t *testing.T) {
 			unit := &Object{ObjClass: tc.class, ObjFlags: object.FlagActive | object.FlagEnabled,
 				PosVec: types.Ptf(300, 300), NewPos: types.Ptf(300, 300), serverHandle: s.handle, XStatusFlags: tc.flags}
 			unit.Shape.Kind = ShapeKindCircle
-			unit.Shape.Circle.R, unit.Shape.Circle.R2 = 10, 100
+			unit.Shape.Circle.Radius, unit.Shape.Circle.RadiusSquared = 10, 100
 			s.Map.AddObjectToIndex(unit)
 			before := *unit
 			before.RectVisitGenerations = [2]uint32{}

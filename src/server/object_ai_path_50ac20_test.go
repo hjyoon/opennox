@@ -26,7 +26,7 @@ func addAIPathSelectionObject50AC20(s *Server, class object.Class, pos types.Poi
 		serverHandle: s.handle,
 	}
 	obj.Shape.Kind = ShapeKindCircle
-	obj.Shape.Circle.R = 1
+	obj.Shape.Circle.Radius = 1
 	s.Map.AddObjectToIndex(obj)
 	return obj
 }

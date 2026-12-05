@@ -96,7 +96,7 @@ func TestPlayerAttackExport538960LaunchesNPCRoundChakramWithNativePointers(t *te
 		Direction1:  17,
 	}
 	unit.Shape.Kind = server.ShapeKindCircle
-	unit.Shape.Circle.R = 6
+	unit.Shape.Circle.Radius = 6
 	update := &server.MonsterUpdateData{
 		NPCStrength:                25,
 		SpellSummonZombieFlags:     0xaabbcc01,
@@ -240,7 +240,7 @@ func TestPlayerAttackExport538960LaunchesNPCBowAndCrossbowWithNativePointers(t *
 				Direction1:  43,
 			}
 			unit.Shape.Kind = server.ShapeKindCircle
-			unit.Shape.Circle.R = 5
+			unit.Shape.Circle.Radius = 5
 			update := &server.MonsterUpdateData{
 				NPCStrength:            20,
 				SpellSummonZombieFlags: 0x33445500 | uint32(tc.previous),
@@ -394,7 +394,7 @@ func TestPlayerAttackExport538960LaunchesNPCFanChakramAndEquipsNextWithNativePoi
 		Direction1:  71,
 	}
 	unit.Shape.Kind = server.ShapeKindCircle
-	unit.Shape.Circle.R = 8
+	unit.Shape.Circle.Radius = 8
 	update := &server.MonsterUpdateData{
 		NPCStrength:            30,
 		SpellSummonZombieFlags: 0x77889901,

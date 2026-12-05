@@ -85,7 +85,7 @@ func TestMonsterPickMeleeTarget549440OriginalNative(t *testing.T) {
 			def.MeleeAttackRange = math.Float32frombits(row.Input.Range)
 			def.MeleeAttackDamage, def.MeleeAttackDamageType = 8, 0
 			unit.PosVec = types.Ptf(math.Float32frombits(row.Input.UnitPosition[0]), math.Float32frombits(row.Input.UnitPosition[1]))
-			unit.Direction1, unit.Shape.Circle.R = Dir16(row.Input.Direction), math.Float32frombits(row.Input.Radius)
+			unit.Direction1, unit.Shape.Circle.Radius = Dir16(row.Input.Direction), math.Float32frombits(row.Input.Radius)
 			var candidates []*Object
 			byObject := make(map[*Object]meleeTargetCandidate549440)
 			for _, input := range row.Input.Candidates {
@@ -93,7 +93,7 @@ func TestMonsterPickMeleeTarget549440OriginalNative(t *testing.T) {
 				t.Cleanup(free)
 				candidate.ObjClass, candidate.ObjFlags = object.Class(input.Class), object.Flags(input.Flags)
 				candidate.PosVec = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
-				candidate.Shape.Circle.R = math.Float32frombits(input.Radius)
+				candidate.Shape.Circle.Radius = math.Float32frombits(input.Radius)
 				if input.HPMax != 0 {
 					hp, freeHP := alloc.NewHigh(HealthData{})
 					t.Cleanup(freeHP)
@@ -249,13 +249,13 @@ func TestMonsterPickMeleeTarget549440AllDirectionsPrecision(t *testing.T) {
 	}
 	unit := meleeMonsterTestObject532130(t)
 	unit.PosVec = types.Ptf(100.00001, 200.00002)
-	unit.Shape.Circle.R = 4
+	unit.Shape.Circle.Radius = 4
 	unit.UpdateDataMonster().MonsterDef.MeleeAttackRange = 30
 	for direction := 0; direction < 256; direction++ {
 		unit.Direction1 = Dir16(direction)
 		for _, position := range []types.Pointf{types.Ptf(110, 217.31935), types.Ptf(90, 182.68065), types.Ptf(125.001, 200)} {
 			candidate := &Object{ObjClass: object.ClassPlayer, PosVec: position}
-			candidate.Shape.Circle.R = 1
+			candidate.Shape.Circle.Radius = 1
 			dx := op(float64(position.X), -float64(unit.PosVec.X), '+')
 			dy := spill(op(float64(position.Y), -float64(unit.PosVec.Y), '+'))
 			distance := spill(op(op(op(op(dy, dy, '*'), op(dx, dx, '*'), '+'), 0, 's'), float64(math.Float32frombits(0x3a83126f)), '+'))

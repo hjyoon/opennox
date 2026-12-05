@@ -178,7 +178,7 @@ func (f *e2ePowderBarrelFixture) prepare() {
 		e2eError(fmt.Errorf("powder barrel requires stock NPC, Troll and %s definitions", f.kind))
 		return
 	}
-	radius := max(f.host.Shape.Circle.R, npc.Shape.Circle.R, monster.Shape.Circle.R, f.control.Shape.Circle.R) + 4
+	radius := max(f.host.Shape.Circle.Radius, npc.Shape.Circle.Radius, monster.Shape.Circle.Radius, f.control.Shape.Circle.Radius) + 4
 	origin, direction, err := e2ePowderBarrelArena(f.original, radius, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})

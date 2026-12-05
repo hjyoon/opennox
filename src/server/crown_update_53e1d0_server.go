@@ -47,7 +47,7 @@ func crownUpdateNative53E1D0(
 			},
 			clearOwner: deps.clearOwner,
 			loadRadius: func(obj *Object) float32 {
-				return obj.Shape.Circle.R
+				return obj.Shape.Circle.Radius
 			},
 			loadPosX: func(obj *Object) float32 {
 				return obj.PosVec.X

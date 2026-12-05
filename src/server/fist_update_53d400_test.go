@@ -20,7 +20,7 @@ func TestFistUpdate53D400ImpactEffectsWithNativePointer(t *testing.T) {
 		Elevation:          0,
 		LifetimeStartFrame: 100,
 	}
-	source.Shape.Circle.R = 5
+	source.Shape.Circle.Radius = 5
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= math.MaxUint32 {
 		t.Fatalf("source pointer = %p, want address above the ABI32 range", source)
 	}

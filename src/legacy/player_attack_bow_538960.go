@@ -37,7 +37,7 @@ var playerAttackBowRuntimeFactory538960 = func() playerAttackBowRuntime538960 {
 // GAME.EXE 00539D80 caches the quiver use record before tracing/creation,
 // and consumes a charge even if allocation fails after a successful trace.
 func playerAttackBowShoot2_539D80(owner, quiver, weapon *server.Object, flags uint32, h playerAttackBowRuntime538960) {
-	radius := owner.Shape.Circle.R
+	radius := owner.Shape.Circle.Radius
 	var ammo *server.AmmoUseData
 	if quiver != nil {
 		ammo = (*server.AmmoUseData)(quiver.UseData.Ptr)

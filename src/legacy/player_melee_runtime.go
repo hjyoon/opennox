@@ -148,7 +148,7 @@ func (a *playerMeleeAttack538960) punch(animation uint8) int {
 		}
 		value := GetServer().S().CalcBoltDamageValues4EF1E0(a.strength, damage)
 		if !traceMeleeAttack538960(server.PlayerAttackData538330{
-			Damage: float32(value), DamageType: 10, Radius: a.unit.Shape.Circle.R + 20,
+			Damage: float32(value), DamageType: 10, Radius: a.unit.Shape.Circle.Radius + 20,
 			Owner: a.unit, Position: a.unit.PosVec, DirectionMask: 1,
 		}) {
 			a.sound(879)
@@ -160,7 +160,7 @@ func (a *playerMeleeAttack538960) punch(animation uint8) int {
 func (a *playerMeleeAttack538960) hit(damageType uint8, allowOverlapTargets uint32, miss sound.ID) {
 	damage := GetServer().S().CalcBoltDamage4EF1E0(a.strength, a.modifier)
 	if !traceMeleeAttack538960(server.PlayerAttackData538330{
-		Damage: float32(damage), DamageType: damageType, Radius: a.unit.Shape.Circle.R + a.modifier.Range,
+		Damage: float32(damage), DamageType: damageType, Radius: a.unit.Shape.Circle.Radius + a.modifier.Range,
 		Owner: a.unit, Position: a.unit.PosVec, AllowOverlapTargets: allowOverlapTargets, Weapon: a.weapon, DirectionMask: 1,
 	}) {
 		a.sound(miss)

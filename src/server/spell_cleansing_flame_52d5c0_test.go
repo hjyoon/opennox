@@ -26,7 +26,7 @@ type cleansingFlameWorld52D5C0 struct {
 
 func newCleansingFlameWorld52D5C0(t *testing.T) *cleansingFlameWorld52D5C0 {
 	w := &cleansingFlameWorld52D5C0{t: t, coop: true, owner: &Object{PosVec: types.Ptf(10, 20)}}
-	w.owner.Shape.Circle.R = 7
+	w.owner.Shape.Circle.Radius = 7
 	for i := range w.cache {
 		w.cache[i] = uint32(300 + i)
 	}
@@ -66,7 +66,7 @@ func (w *cleansingFlameWorld52D5C0) hooks() cleansingFlameCastDeps52D5C0 {
 				return nil
 			}
 			flame := &Object{TypeInd: uint16(kind), LinearDrag: 9}
-			flame.Shape.Circle.R = 3
+			flame.Shape.Circle.Radius = 3
 			w.flames = append(w.flames, flame)
 			return flame
 		},
@@ -422,7 +422,7 @@ func TestCleansingFlameCast52D5C0IndependentChopCoordinates(t *testing.T) {
 		}
 		casterRadius, flameRadius, cosine, sine, x, y := word(), word(), word(), word(), word(), word()
 		w := newCleansingFlameWorld52D5C0(t)
-		w.owner.Shape.Circle.R, w.owner.PosVec = casterRadius, types.Ptf(x, y)
+		w.owner.Shape.Circle.Radius, w.owner.PosVec = casterRadius, types.Ptf(x, y)
 		h := w.hooks()
 		rolls := 0
 		h.random = func(_, max int32) int32 {
@@ -434,7 +434,7 @@ func TestCleansingFlameCast52D5C0IndependentChopCoordinates(t *testing.T) {
 			}
 			return 0
 		}
-		h.newObject = func(uint32) *Object { obj := new(Object); obj.Shape.Circle.R = flameRadius; return obj }
+		h.newObject = func(uint32) *Object { obj := new(Object); obj.Shape.Circle.Radius = flameRadius; return obj }
 		h.directionVector = func(int16) types.Pointf { return types.Ptf(cosine, sine) }
 		distance := op(op(float64(flameRadius), float64(casterRadius), false), 4, false)
 		want := types.Ptf(spill(op(op(distance, float64(cosine), true), float64(x), false)), spill(op(op(distance, float64(sine), true), float64(y), false)))

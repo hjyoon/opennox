@@ -97,7 +97,7 @@ func arrowCollideNative4EB490(
 			return obj.PosVec.Y
 		},
 		loadRadius: func(obj *Object) float32 {
-			return obj.Shape.Circle.R
+			return obj.Shape.Circle.Radius
 		},
 		loadFiringOwner: func(data *ArrowCollideData) *Object {
 			return data.FiringOwner

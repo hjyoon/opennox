@@ -170,7 +170,7 @@ func (f *e2eTrapProjectileFixture) prepare() {
 			case server.ShapeKindCenter:
 				launchDistance = 4
 			case server.ShapeKindCircle:
-				launchDistance = tower.Shape.Circle.R + 4
+				launchDistance = tower.Shape.Circle.Radius + 4
 			case server.ShapeKindBox:
 				launchDistance = max(tower.Shape.Box.Width, tower.Shape.Box.Height) + 4
 			}

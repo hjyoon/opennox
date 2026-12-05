@@ -19,7 +19,7 @@ func chestShapeExtentNative4EE2A0(obj *Object) float64 {
 			return uint32(obj.Shape.Kind)
 		},
 		loadCircleR: func(obj *Object) float32 {
-			return obj.Shape.Circle.R
+			return obj.Shape.Circle.Radius
 		},
 		loadBoxExtentW: func(obj *Object) float32 {
 			return obj.Shape.Box.Width

@@ -17,7 +17,7 @@ func TestCastFireballNative52C790KeepsNativeCasterPointer(t *testing.T) {
 		VelVec:     types.Ptf(2, 3),
 		Direction1: 64,
 	}
-	caster.Shape.Circle.R = 4
+	caster.Shape.Circle.Radius = 4
 	projectile := &server.Object{SpeedCur: 10}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(caster)) <= uintptr(math.MaxUint32) {
 		t.Fatalf("caster pointer = %p, want native address above 4 GiB", caster)

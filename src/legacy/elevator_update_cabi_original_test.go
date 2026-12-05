@@ -130,7 +130,7 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 				if n == 1 || n == 2 {
 					p.Shape.Kind = i.CandidateKind
 					p.Shape.Box.Width, p.Shape.Box.Height = math.Float32frombits(i.CandidateSize[0]), math.Float32frombits(i.CandidateSize[1])
-					p.Shape.Circle.R = math.Float32frombits(i.Radius)
+					p.Shape.Circle.Radius = math.Float32frombits(i.Radius)
 					p.ObjClass = object.Class(i.Class)
 					p.ObjFlags = 0x100040
 					p.Elevation = math.Float32frombits(i.Z)

@@ -64,8 +64,8 @@ func TestMonsterRetreatFoodArrival5443F0VisiblePassiveContract(t *testing.T) {
 						// ShapeKindNone has no collision bounds in the real index.
 						// These radii are fixture inputs, not stock type claims.
 						unit.Shape.Kind, food.Shape.Kind = ShapeKindCircle, ShapeKindCircle
-						unit.Shape.Circle.R, unit.Shape.Circle.R2 = 12, 144
-						food.Shape.Circle.R, food.Shape.Circle.R2 = 4, 16
+						unit.Shape.Circle.Radius, unit.Shape.Circle.RadiusSquared = 12, 144
+						food.Shape.Circle.Radius, food.Shape.Circle.RadiusSquared = 4, 16
 						for _, pointer := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(update), unsafe.Pointer(health), unsafe.Pointer(food)} {
 							if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {
 								t.Fatalf("C-owned retreat-food record below 4 GiB: %p", pointer)

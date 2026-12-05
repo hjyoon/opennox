@@ -494,7 +494,7 @@ func TestDefaultDamageWorld4E0B30ZapRaySentryScan(t *testing.T) {
 		} {
 			t.Run(owner+"/"+test.name, func(t *testing.T) {
 				target, source, ray := defaultDamageZapRayFixture4E0B30(t, owner, 0x202)
-				target.PosVec, target.ObjFlags, target.Shape.Circle.R = test.position, test.flags, 3
+				target.PosVec, target.ObjFlags, target.Shape.Circle.Radius = test.position, test.flags, 3
 				data := &SentryUpdateData{}
 				ray.PosVec, ray.ObjFlags, ray.UpdateData = types.Ptf(0, 0), object.FlagEnabled, unsafe.Pointer(data)
 				var events []string

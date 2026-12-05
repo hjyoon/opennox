@@ -94,7 +94,7 @@ func playerAttackThrownNative538960(
 	// x87 retains radius+4 and each product until the trace's binary32
 	// coordinate stores. Do not add the earlier float32 spills of the NPC
 	// helper, or recompute this position after creation/inventory callbacks.
-	distance := float64(float64(owner.Shape.Circle.R) + 4)
+	distance := float64(float64(owner.Shape.Circle.Radius) + 4)
 	direction := deps.Direction(owner.Direction1)
 	from := owner.PosVec
 	dx := float64(distance * float64(direction.X))

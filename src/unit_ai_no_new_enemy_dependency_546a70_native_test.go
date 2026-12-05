@@ -80,7 +80,7 @@ func TestAINoNewEnemyDependency546A70NativeOriginalDistanceAndGroup(t *testing.T
 				for _, obj := range []*server.Object{unit, old, enemy} {
 					// Original centre distance ignores all shapes, flags and HP.
 					obj.Shape = server.Shape{Kind: server.ShapeKind(0x60000003)}
-					obj.Shape.Circle.R = math.Float32frombits(0x7fc12345)
+					obj.Shape.Circle.Radius = math.Float32frombits(0x7fc12345)
 					obj.Shape.Box.Width, obj.Shape.Box.Height = math.Float32frombits(0xff800001), math.Float32frombits(0x7f800000)
 					obj.ObjFlags = object.FlagDead | object.FlagNoUpdate | object.FlagDestroyed
 				}

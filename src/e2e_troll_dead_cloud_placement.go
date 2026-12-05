@@ -27,7 +27,7 @@ func init() {
 				e2eError(fmt.Errorf("Troll cloud placement requires the actual host"))
 				return true
 			}
-			radius := host.Shape.Circle.R + 40
+			radius := host.Shape.Circle.Radius + 40
 			for start := noxServer.Objs.First(); start != nil; start = start.Next() {
 				if start.ObjectTypeC().ID() != "PlayerStart" {
 					continue

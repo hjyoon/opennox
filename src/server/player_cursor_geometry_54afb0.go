@@ -15,7 +15,7 @@ func PlayerCursorGeometry54AFB0(candidate *Object, cursorWorld *types.Pointf, tr
 	projectedY := spill(sub(float64(candidate.PosVec.Y), memory(candidate.Elevation)))
 	switch candidate.Shape.Kind {
 	case ShapeKindCircle:
-		radius := candidate.Shape.Circle.R
+		radius := candidate.Shape.Circle.Radius
 		radiusSquared := truncateRadiusSquared(spill(mul(float64(radius), memory(radius))))
 		if cursorWorld.Y > projectedY || cursorWorld.Y < projectedY {
 			deltaX, deltaY := sub(float64(cursorWorld.X), memory(candidate.PosVec.X)), sub(float64(cursorWorld.Y), memory(projectedY))

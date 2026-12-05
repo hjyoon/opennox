@@ -358,9 +358,9 @@ func aiPathExpandDangerousShape50B2C0(shape *Shape) {
 		// 50B35B stores the radius but retains the unspilled, 53-bit
 		// toward-zero sum for its square. Keep both arithmetic boundaries
 		// and binary32 stores without changing the host rounding mode.
-		radius := monsterMoveToRunAddChop53_544434(float64(shape.Circle.R), float64(aiPathDangerousMargin50B2C0))
-		shape.Circle.R = shapeBoxSpill428270(radius)
-		shape.Circle.R2 = shapeBoxSpill428270(monsterMoveToRunSquareChop53_544434(radius))
+		radius := monsterMoveToRunAddChop53_544434(float64(shape.Circle.Radius), float64(aiPathDangerousMargin50B2C0))
+		shape.Circle.Radius = shapeBoxSpill428270(radius)
+		shape.Circle.RadiusSquared = shapeBoxSpill428270(monsterMoveToRunSquareChop53_544434(radius))
 	case ShapeKindBox:
 		margin := float64(2 * aiPathDangerousMargin50B2C0)
 		shape.Box.Width = shapeBoxSpill428270(monsterMoveToRunAddChop53_544434(float64(shape.Box.Width), margin))

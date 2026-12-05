@@ -24,7 +24,7 @@ func TestObjectColliderAllowed4E7410NativeAdapter(t *testing.T) {
 
 	current := &Object{PosVec: types.Ptf(10, 20), NewPos: types.Ptf(1000, 2000)}
 	current.Shape.Kind = ShapeKindCircle
-	current.Shape.Circle.R = 42
+	current.Shape.Circle.Radius = 42
 	if got := current.ColliderBoundsAllowed_4E7410(); got != 1 {
 		t.Fatalf("radius-42 result = %d, want 1", got)
 	}
@@ -32,7 +32,7 @@ func TestObjectColliderAllowed4E7410NativeAdapter(t *testing.T) {
 		t.Fatalf("bounds = %v..%v, want current-position bounds", current.CollideP1, current.CollideP2)
 	}
 
-	current.Shape.Circle.R = 42.5
+	current.Shape.Circle.Radius = 42.5
 	if got := current.ColliderBoundsAllowed_4E7410(); got != 0 {
 		t.Fatalf("radius-42.5 result = %d, want 0", got)
 	}

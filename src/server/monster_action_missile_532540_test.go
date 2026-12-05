@@ -130,7 +130,7 @@ func TestMonsterActionMissileStart532540CooldownKeepsNativeTarget(t *testing.T) 
 
 func TestMonsterProjectileLeadAndTrajectory532610(t *testing.T) {
 	unit := &Object{PosVec: types.Ptf(100, 80), Direction1: 32}
-	unit.Shape.Circle.R = 6
+	unit.Shape.Circle.Radius = 6
 	target := &Object{PosVec: types.Ptf(148, 104), VelVec: types.Ptf(2, -1)}
 	projectile := &Object{SpeedCur: 12}
 	// Unchanged original532610/533080 execution at the gameplay FPCW0xe3f.
@@ -155,7 +155,7 @@ func TestMonsterActionMissileUpdate532610CreatesPredictedProjectile(t *testing.T
 	unit := missileMonsterTestObject532540(t)
 	unit.PosVec = types.Ptf(100, 80)
 	unit.Direction1 = 32
-	unit.Shape.Circle.R = 6
+	unit.Shape.Circle.Radius = 6
 	target := monsterActionTestObject50A910(t)
 	target.PosVec = types.Ptf(148, 104)
 	target.VelVec = types.Ptf(2, -1)
@@ -215,7 +215,7 @@ func TestMonsterActionMissileUpdate532610BlockedTraceDeletesButStillSounds(t *te
 	unit := missileMonsterTestObject532540(t)
 	unit.PosVec = types.Ptf(40, 50)
 	unit.Direction1 = 0
-	unit.Shape.Circle.R = 3
+	unit.Shape.Circle.Radius = 3
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].SetArgs(types.Ptf(90, 70))
 	update.AnimationFrame = 2

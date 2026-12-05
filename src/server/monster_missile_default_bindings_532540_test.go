@@ -44,7 +44,7 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 			}
 			u.UpdateData = unsafe.Pointer(d)
 			u.PosVec = types.Ptf(300, 300)
-			u.Shape.Circle.R = 10
+			u.Shape.Circle.Radius = 10
 			u.Direction1 = 0
 			if mode == "outside-map" {
 				u.PosVec.X = -50

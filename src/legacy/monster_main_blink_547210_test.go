@@ -29,7 +29,7 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 				srv.SetFrame(200)
 				unit.ObjFlags, unit.SpeedBase = object.FlagEnabled, 2
 				unit.PosVec = types.Ptf(300, 300)
-				unit.Shape.Kind, unit.Shape.Circle.R = server.ShapeKindCircle, 60
+				unit.Shape.Kind, unit.Shape.Circle.Radius = server.ShapeKindCircle, 60
 				enemy, freeEnemy := alloc.NewHigh(server.Object{})
 				t.Cleanup(freeEnemy)
 				enemy.PosVec = types.Ptf(390, 300)

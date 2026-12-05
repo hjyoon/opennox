@@ -101,6 +101,8 @@ func TestForceOfNatureUpdate52EFD0ChargeAndPlayerState(t *testing.T) {
 }
 
 func TestForceOfNatureUpdate52EFD0LaunchNativeDeathBall(t *testing.T) {
+	circleShape := Shape{Kind: ShapeKindCircle}
+	circleShape.Circle.Radius = 9
 	for _, tc := range []struct {
 		name     string
 		shape    Shape
@@ -108,7 +110,7 @@ func TestForceOfNatureUpdate52EFD0LaunchNativeDeathBall(t *testing.T) {
 		trace    bool
 	}{
 		{"center", Shape{Kind: ShapeKindCenter}, 4, true},
-		{"circle", Shape{Kind: ShapeKindCircle, Circle: struct{ R, R2 float32 }{R: 9}}, 13, true},
+		{"circle", circleShape, 13, true},
 		{"box", Shape{Kind: ShapeKindBox, Box: ShapeBox{Width: 6, Height: 10}}, 14, true},
 		{"fallback", Shape{}, 24, false},
 	} {

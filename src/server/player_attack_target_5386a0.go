@@ -54,7 +54,7 @@ func PlayerAttackSelectCandidate5386A0(candidate, attacker *Object, bestRange *f
 	}
 	switch candidate.Shape.Kind {
 	case ShapeKindCircle:
-		distance = add(distance, -float64(candidate.Shape.Circle.R))
+		distance = add(distance, -float64(candidate.Shape.Circle.Radius))
 	case ShapeKindBox:
 		edge, _ := h.Box(attacker.PosVec, *bestRange, candidate)
 		// C0 rejects both negative and unordered box returns. The return

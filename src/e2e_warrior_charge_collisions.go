@@ -31,7 +31,7 @@ func e2eWarriorChargeWallLane(unit *server.Object) (types.Pointf, types.Pointf, 
 	sort.SliceStable(walls, func(i, j int) bool {
 		return walls[i].Pos().Sub(original).Len() < walls[j].Pos().Sub(original).Len()
 	})
-	radius := unit.Shape.Circle.R + 4
+	radius := unit.Shape.Circle.Radius + 4
 	for _, wall := range walls {
 		def := noxServer.Walls.DefByInd(int(wall.TileIndex))
 		if def == nil || def.Flags&5 == 0 || wall.ServerAttachment != nil || wall.Pos().Sub(original).Len() > 512 {
@@ -80,7 +80,7 @@ func (f *e2eWarriorChargeCollision) prepare() {
 			return
 		}
 	} else if f.kind == "npc" {
-		pos0, direction, err := e2eWarriorAbilityArena(unit.PosVec, unit.Shape.Circle.R+4, func(from, to types.Pointf) bool {
+		pos0, direction, err := e2eWarriorAbilityArena(unit.PosVec, unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool {
 			return e2eWarriorLaneClear(unit, from, to)
 		})
 		if err != nil {
@@ -110,7 +110,7 @@ func (f *e2eWarriorChargeCollision) prepare() {
 		e2eLog.Printf("CHARGE NPC FIXTURE: unit=%p update=%p callback=%p class=%#x subclass=%#x HP=%d armor=%g expected=%d pos=%v",
 			target, target.UpdateData, target.Damage, uint32(target.Class()), uint32(target.SubClass()), f.health, armor, f.expectedDamage, aim)
 	} else {
-		pos0, direction, err := e2eWarriorAbilityArena(unit.PosVec, unit.Shape.Circle.R+4, func(from, to types.Pointf) bool {
+		pos0, direction, err := e2eWarriorAbilityArena(unit.PosVec, unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool {
 			return e2eWarriorLaneClear(unit, from, to)
 		})
 		if err != nil {

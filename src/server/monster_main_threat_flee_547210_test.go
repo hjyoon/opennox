@@ -252,7 +252,7 @@ func TestMonsterMainThreatFlee547210UsesCollisionSurfaces(t *testing.T) {
 	for _, shape := range []ShapeKind{ShapeKindCircle, ShapeKindBox} {
 		s, unit, update, enemy := newMonsterMainFleeTest547210(t)
 		enemy.PosVec = types.Ptf(200, 100) // centers exceed range, surfaces do not
-		unit.Shape.Kind, unit.Shape.Circle.R = shape, 40
+		unit.Shape.Kind, unit.Shape.Circle.Radius = shape, 40
 		unit.Shape.Box = ShapeBox{Width: 80, Height: 10}
 		if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{RandomInt: func(int, int) int { return 0 }}) ||
 			update.AIStackIndex != 4 || update.AIStackHead().Type() != ai.ACTION_FLEE {

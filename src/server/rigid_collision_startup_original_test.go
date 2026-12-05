@@ -242,8 +242,8 @@ func testRigidObjectsOriginal(t *testing.T, row rigidRowOriginal, tables map[str
 	a.Shape.Kind, b.Shape.Kind = ShapeKindBox, ShapeKindBox
 	a.Shape.Box.Width, a.Shape.Box.Height = math.Float32frombits(i.FirstSize[0]), math.Float32frombits(i.FirstSize[1])
 	b.Shape.Box.Width, b.Shape.Box.Height = math.Float32frombits(i.SecondSize[0]), math.Float32frombits(i.SecondSize[1])
-	a.Shape.Circle.R = 4
-	b.Shape.Circle.R = math.Float32frombits(i.Radius)
+	a.Shape.Circle.Radius = 4
+	b.Shape.Circle.Radius = math.Float32frombits(i.Radius)
 	if i.Kind == "door-circle" {
 		b.Shape.Kind = ShapeKindCircle
 	}
@@ -314,7 +314,7 @@ func testRigidObjectsOriginal(t *testing.T, row rigidRowOriginal, tables map[str
 		}
 	}
 	state := func(p *Object) rigidObjectOriginal {
-		return rigidObjectOriginal{New: rigidBitsOriginal(p.NewPos), Velocity: rigidBitsOriginal(p.VelVec), Accumulator: rigidBitsOriginal(p.ExternalAccel), Class: uint32(p.ObjClass), Flags: uint32(p.ObjFlags), Mass: math.Float32bits(p.Mass), Radius: math.Float32bits(p.Shape.Circle.R), Size: [2]uint32{math.Float32bits(p.Shape.Box.Width), math.Float32bits(p.Shape.Box.Height)}, Field34: p.StateFrame, Team: byte(p.TeamVal.ID), Owner: label(p.ObjOwner), Update: updateLabel(p.UpdateData)}
+		return rigidObjectOriginal{New: rigidBitsOriginal(p.NewPos), Velocity: rigidBitsOriginal(p.VelVec), Accumulator: rigidBitsOriginal(p.ExternalAccel), Class: uint32(p.ObjClass), Flags: uint32(p.ObjFlags), Mass: math.Float32bits(p.Mass), Radius: math.Float32bits(p.Shape.Circle.Radius), Size: [2]uint32{math.Float32bits(p.Shape.Box.Width), math.Float32bits(p.Shape.Box.Height)}, Field34: p.StateFrame, Team: byte(p.TeamVal.ID), Owner: label(p.ObjOwner), Update: updateLabel(p.UpdateData)}
 	}
 	updateState := func(p *DoorUpdateData) rigidUpdateOriginal {
 		return rigidUpdateOriginal{Lock: p.LockCode, Target: p.TargetDirection, Current: p.CurrentDirection, Queued: p.Queued, Angular: math.Float32bits(p.AngularVelocity), Fractional: p.FractionalDir, LastMove: p.LastMoveFrame}
@@ -344,7 +344,7 @@ func testRigidObjectsOriginal(t *testing.T, row rigidRowOriginal, tables map[str
 		write(unsafe.Pointer(&p.ObjClass), w.Class)
 		write(unsafe.Pointer(&p.ObjFlags), w.Flags)
 		write(unsafe.Pointer(&p.Mass), w.Mass)
-		write(unsafe.Pointer(&p.Shape.Circle.R), w.Radius)
+		write(unsafe.Pointer(&p.Shape.Circle.Radius), w.Radius)
 		write(unsafe.Pointer(&p.Shape.Box.Width), w.Size[0])
 		write(unsafe.Pointer(&p.Shape.Box.Height), w.Size[1])
 		write(unsafe.Pointer(&p.StateFrame), w.Field34)
@@ -398,7 +398,7 @@ func testRigidObjectsOriginal(t *testing.T, row rigidRowOriginal, tables map[str
 			b.Mass = 7.25
 			b.VelVec = types.Ptf(2, -3.5)
 			b.NewPos = types.Ptf(301.25, 298.5)
-			b.Shape.Circle.R = 12
+			b.Shape.Circle.Radius = 12
 			b.Shape.Box.Width = 22
 			b.Shape.Box.Height = 18
 		case 2:
@@ -423,7 +423,7 @@ func testRigidObjectsOriginal(t *testing.T, row rigidRowOriginal, tables map[str
 				b.ObjFlags |= 0x08000000
 			}
 		} else if i.Mutation == 6 && p == a {
-			b.Shape.Circle.R = 14
+			b.Shape.Circle.Radius = 14
 			b.Mass = 6.25
 			b.NewPos = types.Ptf(297.5, 302.25)
 			a.TeamVal.ID = 1

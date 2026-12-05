@@ -34,7 +34,7 @@ func PlayerAttackScanCircle518040(center *types.Pointf, radius float32, eachRect
 			sy := float64(spill(dy))
 			distance := monsterMoveForceSqrtChop53_50D50C(add(mul(dy, sy), mul(dx, dx)))
 			if candidate.Shape.Kind == ShapeKindCircle {
-				distance = add(distance, -float64(candidate.Shape.Circle.R))
+				distance = add(distance, -float64(candidate.Shape.Circle.Radius))
 			}
 			penetration = add(r, -distance)
 		}

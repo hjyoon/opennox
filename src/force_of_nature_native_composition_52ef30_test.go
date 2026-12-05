@@ -149,7 +149,7 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 	anchor := s.Objs.NewObject(s.Types.ByID("NativeForceActor"))
 	caster.ObjClass, caster.ObjFlags = object.ClassMonster, 0
 	caster.PosVec, caster.NewPos, caster.Direction1 = types.Ptf(123.125, -71.25), types.Ptf(123.125, -71.25), 33
-	caster.Shape.Kind, caster.Shape.Circle.R = server.ShapeKindCircle, 3.25
+	caster.Shape.Kind, caster.Shape.Circle.Radius = server.ShapeKindCircle, 3.25
 	anchor.ObjClass, anchor.ObjFlags = object.ClassMonster, 0
 	anchor.PosVec, anchor.NewPos, anchor.Direction1 = types.Ptf(71.125, 93.5), types.Ptf(71.125, 93.5), 192
 	type guarded struct {

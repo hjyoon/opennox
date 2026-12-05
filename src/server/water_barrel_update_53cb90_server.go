@@ -51,7 +51,7 @@ func waterBarrelUpdateNative53CB90(source *Object, deps waterBarrelUpdateNativeD
 			dy := experienceAdd53TowardZero(float64(source.PosVec.Y), -float64(candidate.PosVec.Y))
 			square := experienceAdd53TowardZero(experienceMul53TowardZero(dy, dy), experienceMul53TowardZero(dx, dx))
 			distance := monsterMoveForceSqrtChop53_50D50C(square)
-			gap := experienceAdd53TowardZero(distance, -float64(candidate.Shape.Circle.R))
+			gap := experienceAdd53TowardZero(distance, -float64(candidate.Shape.Circle.Radius))
 			// C0|C3 accepts less, equal and unordered.
 			if !(gap > 40) {
 				deps.delayedDelete(candidate)

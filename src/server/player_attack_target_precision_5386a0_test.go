@@ -97,7 +97,7 @@ func TestPlayerAttackTarget5386A0OriginalNative(t *testing.T) {
 				t.Cleanup(free)
 				candidate.ObjClass, candidate.ObjFlags = object.Class(input.Class), object.Flags(input.Flags)
 				candidate.PosVec = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
-				candidate.Shape.Kind, candidate.Shape.Circle.R = ShapeKind(input.Shape), math.Float32frombits(input.Radius)
+				candidate.Shape.Kind, candidate.Shape.Circle.Radius = ShapeKind(input.Shape), math.Float32frombits(input.Radius)
 				inputs[candidate], candidates = input, append(candidates, candidate)
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(candidate)) <= math.MaxUint32 {
 					t.Fatal("candidate must retain its C-owned >4 GiB pointer")
@@ -115,7 +115,7 @@ func TestPlayerAttackTarget5386A0OriginalNative(t *testing.T) {
 					case "class":
 						candidate.ObjClass = object.Class(raw)
 					case "radius":
-						candidate.Shape.Circle.R = math.Float32frombits(raw)
+						candidate.Shape.Circle.Radius = math.Float32frombits(raw)
 					case "range":
 						distance = math.Float32frombits(raw)
 					case "owner_x":
@@ -218,7 +218,7 @@ func TestPlayerAttackTarget5386A0AllDirectionsPrecision(t *testing.T) {
 		attacker.Direction1 = Dir16(direction)
 		for _, position := range []types.Pointf{types.Ptf(110, 217.31935), types.Ptf(90, 182.68065), types.Ptf(125.001, 200)} {
 			candidate := &Object{ObjClass: object.ClassMonster, PosVec: position}
-			candidate.Shape.Kind, candidate.Shape.Circle.R = ShapeKindCircle, 1
+			candidate.Shape.Kind, candidate.Shape.Circle.Radius = ShapeKindCircle, 1
 			dx := spill(op(float64(position.X), -float64(attacker.PosVec.X), '+'))
 			dy := op(float64(position.Y), -float64(attacker.PosVec.Y), '+')
 			sy := spill(dy)

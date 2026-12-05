@@ -100,7 +100,7 @@ func newPlayerAttackHammerFixture538960(t *testing.T) *playerAttackHammerFixture
 	*x, *y = 1, 0
 	t.Cleanup(func() { *x, *y = oldX, oldY })
 	f.unit = &server.Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(321, 654), StateFrame: 100}
-	f.unit.Shape.Kind, f.unit.Shape.Circle.R, f.unit.Shape.Circle.R2 = server.ShapeKindCircle, 5, 25
+	f.unit.Shape.Kind, f.unit.Shape.Circle.Radius, f.unit.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 5, 25
 	f.update = &server.PlayerUpdateData{AnimationFrame: 0}
 	f.weapon = &server.Object{
 		TypeInd: 0x3214, ObjClass: object.ClassWeapon,
@@ -183,7 +183,7 @@ func TestPlayerAttackExport538960RestoresHammerAOEAndLifecycle(t *testing.T) {
 					data := &server.MonsterUpdateData{}
 					obj := &server.Object{TypeInd: math.MaxUint16, ObjClass: object.ClassMonster, ObjFlags: object.FlagActive,
 						PosVec: types.Ptf(x, 654), NewPos: types.Ptf(x, 654), UpdateData: unsafe.Pointer(data), Damage: damagePtr}
-					obj.Shape.Kind, obj.Shape.Circle.R, obj.Shape.Circle.R2 = server.ShapeKindCircle, 5, 25
+					obj.Shape.Kind, obj.Shape.Circle.Radius, obj.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 5, 25
 					if i == 5 {
 						obj.ObjFlags |= object.FlagDestroyed
 					}

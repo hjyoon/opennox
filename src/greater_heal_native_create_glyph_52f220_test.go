@@ -70,7 +70,7 @@ func TestGreaterHealPublicCCreateGlyphNative52F220(t *testing.T) {
 	target.HealthData, target.UpdateData = health, unsafe.Pointer(update)
 	target.PosVec, target.NewPos = types.Ptf(300, 300), types.Ptf(300, 300)
 	target.Shape.Kind = server.ShapeKindCircle
-	target.Shape.Circle.R, target.Shape.Circle.R2 = 1, 1
+	target.Shape.Circle.Radius, target.Shape.Circle.RadiusSquared = 1, 1
 	s.Map.AddObjectToIndex(target)
 	t.Cleanup(func() { s.Map.RemoveObjectFromIndex(target) })
 	if !target.ObjFlags.Has(object.FlagPartitioned) {

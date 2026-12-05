@@ -38,7 +38,7 @@ func (f *e2eMeteorPlayerFixture) prepare() {
 		return
 	}
 	f.original, f.hostHP, f.hostMax = c.host.PosVec, c.host.HealthData.Cur, c.host.HealthData.Max
-	origin, direction, err := e2eWarriorAbilityArena(f.original, c.host.Shape.Circle.R+24, func(from, to types.Pointf) bool {
+	origin, direction, err := e2eWarriorAbilityArena(f.original, c.host.Shape.Circle.Radius+24, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(c.host, from, to)
 	})
 	if err != nil {

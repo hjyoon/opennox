@@ -57,7 +57,7 @@ func init() {
 			noxServer.CreateObjectAt(source, nil, types.Ptf(host.PosVec.X+32, host.PosVec.Y))
 			source.Update = nil
 			source.ObjFlags |= object.FlagEnabled | object.FlagNoCollide
-			source.Shape.Kind, source.Shape.Circle.R = server.ShapeKindCircle, 14
+			source.Shape.Kind, source.Shape.Circle.Radius = server.ShapeKindCircle, 14
 			source.Direction1, source.Direction2 = 128, 77
 			id := uint32(noxServer.Types.IndByID("MercArcherArrow"))
 			if id == 0 || noxServer.Audio.SampleReferenceCount_501940(889) <= 0 {

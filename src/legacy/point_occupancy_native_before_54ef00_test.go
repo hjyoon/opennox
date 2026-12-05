@@ -49,7 +49,7 @@ func TestPointOccupancyNativeCBefore54EF00(t *testing.T) {
 	t.Cleanup(freeSound)
 	unit.ObjClass, unit.ObjFlags, unit.XStatusFlags = object.ClassMonster, object.FlagActive, 0
 	unit.PosVec, unit.NewPos = *point, *point
-	unit.Shape.Kind, unit.Shape.Circle.R, unit.Shape.Circle.R2 = server.ShapeKindCircle, 10, 100
+	unit.Shape.Kind, unit.Shape.Circle.Radius, unit.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 10, 100
 	update.AIStackIndex, update.AIStack[0].Action = 0, 0
 	update.SoundSet = unsafe.Pointer(sound)
 	if mode == "parent" {

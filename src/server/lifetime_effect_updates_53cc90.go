@@ -81,14 +81,14 @@ func LifetimeEffectUpdateRaw53CC90(kind LifetimeEffectKind53CC90, source *Object
 		if (source.Elevation <= 0 || math.IsNaN(float64(source.Elevation))) && int32(source.ObjFlags) >= 0 {
 			h.Audio(sound.ID(48), source)
 			h.Scorch(&source.PosVec, 2)
-			x := objectForceAdd53_52DF80(objectForceMemory32_52DF80(source.Shape.Circle.R), objectForceMemory32_52DF80(source.PosVec.X))
+			x := objectForceAdd53_52DF80(objectForceMemory32_52DF80(source.Shape.Circle.Radius), objectForceMemory32_52DF80(source.PosVec.X))
 			source.ObjFlags |= object.FlagMarked
 			point := types.Ptf(experienceSpill32TowardZero(x), source.PosVec.Y)
 			h.PointFX(138, &point)
-			x = objectForceSub53_52DF80(float64(source.PosVec.X), objectForceMemory32_52DF80(source.Shape.Circle.R))
+			x = objectForceSub53_52DF80(float64(source.PosVec.X), objectForceMemory32_52DF80(source.Shape.Circle.Radius))
 			point = types.Ptf(experienceSpill32TowardZero(x), source.PosVec.Y)
 			h.PointFX(138, &point)
-			y := objectForceAdd53_52DF80(objectForceMemory32_52DF80(source.Shape.Circle.R), objectForceMemory32_52DF80(source.PosVec.Y))
+			y := objectForceAdd53_52DF80(objectForceMemory32_52DF80(source.Shape.Circle.Radius), objectForceMemory32_52DF80(source.PosVec.Y))
 			point = types.Ptf(source.PosVec.X, experienceSpill32TowardZero(y))
 			h.PointFX(138, &point)
 			h.Earthquake(&source.PosVec, 30)

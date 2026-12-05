@@ -189,7 +189,7 @@ func SentryGlobeHitRaw511020(candidate *Object, context *SentryGlobeRayContext51
 	dx := objectForceSub53_52DF80(float64(candidate.PosVec.X), objectForceMemory32_52DF80(point.X))
 	dy := objectForceSub53_52DF80(float64(candidate.PosVec.Y), objectForceMemory32_52DF80(point.Y))
 	distance := objectForceAdd53_52DF80(objectForceMul53_52DF80(dy, dy), objectForceMul53_52DF80(dx, dx))
-	radius := float64(candidate.Shape.Circle.R)
+	radius := float64(candidate.Shape.Circle.Radius)
 	if !(objectForceMul53_52DF80(radius, radius) > distance) {
 		return
 	}

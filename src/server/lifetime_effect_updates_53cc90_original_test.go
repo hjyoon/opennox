@@ -138,7 +138,7 @@ func TestLifetimeEffectsOriginal53CC90(t *testing.T) {
 				o.LifetimeStartFrame = v[7]
 				o.StateFrame = v[8]
 				o.ReferencePos = types.Ptf(math.Float32frombits(v[9]), math.Float32frombits(v[10]))
-				o.Shape.Circle.R = math.Float32frombits(v[11])
+				o.Shape.Circle.Radius = math.Float32frombits(v[11])
 				o.ObjOwner = ref(input.Owners[n])
 				if k := input.Updates[n]; k >= 0 {
 					o.UpdateData = unsafe.Pointer(updates[k])
@@ -155,7 +155,7 @@ func TestLifetimeEffectsOriginal53CC90(t *testing.T) {
 			snapshot := func() lifetimeOriginalState53CC90 {
 				out := lifetimeOriginalState53CC90{Frame: frame, FPS: fps}
 				for n, o := range objs {
-					out.Objects[n] = [12]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.PrevPos.X), math.Float32bits(o.PrevPos.Y), math.Float32bits(o.Elevation), o.LifetimeStartFrame, o.StateFrame, math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y), math.Float32bits(o.Shape.Circle.R)}
+					out.Objects[n] = [12]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.PrevPos.X), math.Float32bits(o.PrevPos.Y), math.Float32bits(o.Elevation), o.LifetimeStartFrame, o.StateFrame, math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y), math.Float32bits(o.Shape.Circle.Radius)}
 					out.Owners[n] = objID(o.ObjOwner)
 					out.Updates[n] = updID(o.UpdateData)
 				}
@@ -200,7 +200,7 @@ func TestLifetimeEffectsOriginal53CC90(t *testing.T) {
 				case "position":
 					objs[0].PosVec = types.Ptf(500.1, -600.3)
 				case "radius":
-					objs[0].Shape.Circle.R = 53.7
+					objs[0].Shape.Circle.Radius = 53.7
 				case "height":
 					objs[0].Elevation = 201
 				case "unmark":

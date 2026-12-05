@@ -24,7 +24,7 @@ func TestElevatorCollision551AE0PlacesPlayerOnPlatform(t *testing.T) {
 		VerticalSpeed: 9,
 	}
 	player.Shape.Kind = ShapeKindCircle
-	player.Shape.Circle.R = 5
+	player.Shape.Circle.Radius = 5
 
 	elevatorCollision551AE0(elevator, player, true, elevatorCollisionHooks551AE0{
 		typeIndex: func(string) int { return -1 },
@@ -59,7 +59,7 @@ func TestElevatorCarryUp53B750MovesPlayerToShaft(t *testing.T) {
 		Elevation: 40,
 	}
 	player.Shape.Kind = ShapeKindCircle
-	player.Shape.Circle.R = 5
+	player.Shape.Circle.Radius = 5
 
 	elevatorCarryUp53B750(elevator, elevatorUpdateHooks53B5D0{
 		link: func(got *Object, _ unsafe.Pointer) *Object {

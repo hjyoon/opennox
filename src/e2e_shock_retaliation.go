@@ -78,7 +78,7 @@ func (f *e2eShockRetaliationFixture) prepare() {
 		}
 	}
 	direction := npc.PosVec.Sub(host.PosVec).Normalize()
-	distance := host.Shape.Circle.R + npc.Shape.Circle.R + 8
+	distance := host.Shape.Circle.Radius + npc.Shape.Circle.Radius + 8
 	asObjectS(npc).SetPos(host.PosVec.Add(direction.Mul(distance)))
 	npc.LookAt(host.PosVec)
 	f.attacker, f.weapon = host, host.UpdateDataPlayer().EquippedWeapon

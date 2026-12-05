@@ -125,7 +125,7 @@ func TestCastFireballNative52C790OriginalPrecision(t *testing.T) {
 					caster, projectile := fireballPrecisionRecords52C790(t)
 					*caster = server.Object{PosVec: input.from, VelVec: input.velocity,
 						Direction1: server.Dir16(direction), Direction2: 91, BounceScaleBits: 0x12345678}
-					caster.Shape.Circle.R = input.radius
+					caster.Shape.Circle.Radius = input.radius
 					*projectile = server.Object{SpeedCur: input.speed, SpeedBase: 37, PosVec: types.Ptf(9, 17), BounceScaleBits: 0xabcdef01}
 					beforeCaster, beforeProjectile := *caster, *projectile
 					cosine, sine := server.SinCosDir(byte(direction)) // Table input only.
@@ -205,12 +205,12 @@ func TestCastFireballNative52C790OriginalCallbackReads(t *testing.T) {
 				t.Run(fmt.Sprintf("%s/clear-%t/level-%d", stage, clear, level), func(t *testing.T) {
 					caster, projectile := fireballPrecisionRecords52C790(t)
 					*caster = server.Object{PosVec: types.Ptf(107.137, 89.421), VelVec: types.Ptf(-0.7, 1.3), Direction1: 31, BounceScaleBits: 17}
-					caster.Shape.Circle.R = 12.125
+					caster.Shape.Circle.Radius = 12.125
 					*projectile = server.Object{SpeedCur: 13.7, SpeedBase: 71, BounceScaleBits: 29}
 					mutate := func(at string) {
 						if stage == at {
 							caster.PosVec, caster.VelVec = types.Ptf(811.765, 903.431), types.Ptf(0.97, -1.73)
-							caster.Direction1, caster.Shape.Circle.R = 197, 7.714
+							caster.Direction1, caster.Shape.Circle.Radius = 197, 7.714
 							projectile.SpeedCur = 27.3
 						}
 					}
@@ -231,7 +231,7 @@ func TestCastFireballNative52C790OriginalCallbackReads(t *testing.T) {
 							mutate("new")
 							from = caster.PosVec
 							cosine, sine = server.SinCosDir(byte(caster.Direction1))
-							candidate = fireballReferenceSpawn52C790(from, caster.VelVec, caster.Shape.Circle.R, cosine, sine)
+							candidate = fireballReferenceSpawn52C790(from, caster.VelVec, caster.Shape.Circle.Radius, cosine, sine)
 							return projectile
 						},
 						traceRay: func(start, end types.Pointf) bool {

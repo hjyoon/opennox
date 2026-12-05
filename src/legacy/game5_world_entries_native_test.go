@@ -133,7 +133,7 @@ func TestGame5CursorNativeProjectionAndPublicC(t *testing.T) {
 	obj.PosVec = types.Ptf(100, 100)
 	obj.Elevation = 20
 	obj.Shape.Kind = 2
-	obj.Shape.Circle.R = 10
+	obj.Shape.Circle.Radius = 10
 	for _, tc := range []struct {
 		point types.Pointf
 		want  bool

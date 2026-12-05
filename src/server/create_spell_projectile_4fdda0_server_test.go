@@ -18,7 +18,7 @@ func TestCreateSpellProjectileNative4FDDA0PreservesPointersAndFixedWidths(t *tes
 		VelVec:     types.Pointf{X: 1, Y: 2},
 		Direction1: 5,
 	}
-	source.Shape.Circle.R = 6
+	source.Shape.Circle.Radius = 6
 	source.Buffs = uint32(1) << createSpellProjectileEnchant4FDDA0
 	source.BuffsDur[createSpellProjectileEnchant4FDDA0] = math.MaxUint16
 	source.BuffsPower[createSpellProjectileEnchant4FDDA0] = 0xfe
@@ -176,7 +176,7 @@ func TestCreateSpellProjectileNative4FDDA0LoadsPlayerCursorAsSignedDwords(t *tes
 		Direction1: 0,
 		UpdateData: unsafe.Pointer(update),
 	}
-	source.Shape.Circle.R = 1
+	source.Shape.Circle.Radius = 1
 	target := new(Object)
 
 	got := createSpellProjectileNative4FDDA0(source, nil, math.MaxInt32, createSpellProjectileNativeDeps4FDDA0{

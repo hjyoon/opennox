@@ -59,7 +59,7 @@ func nox_xxx_useLesserFireballStaff_53F290(owner, wand *server.Object) bool {
 	}
 
 	direction := owner.Direction1
-	position := owner.PosVec.Add(direction.Vec().Mul(owner.Shape.Circle.R + 4)).Add(owner.VelVec)
+	position := owner.PosVec.Add(direction.Vec().Mul(owner.Shape.Circle.Radius + 4)).Add(owner.VelVec)
 	if !s.MapTraceRayAt(owner.PosVec, position, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 		position = owner.PosVec
 	}
@@ -111,7 +111,7 @@ func nox_xxx_useWandCastSpell_53F4F0(owner, wand *server.Object) bool {
 func nox_xxx_useFireWand_53F670(owner, wand *server.Object) bool {
 	s := noxServer
 	direction := owner.Direction1.Vec()
-	position := owner.PosVec.Add(direction.Mul(owner.Shape.Circle.R * 1.5))
+	position := owner.PosVec.Add(direction.Mul(owner.Shape.Circle.Radius * 1.5))
 	speed := float32(s.Rand.Logic.FloatClamp(12, 25))
 	velocity := direction.Mul(speed)
 	velocity.X += float32(s.Rand.Logic.FloatClamp(-2, 2))

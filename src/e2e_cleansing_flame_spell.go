@@ -147,7 +147,7 @@ func (f *e2eCleansingFlameFixture) prepare() {
 	// Stock large flames have radius 12 and spawn four units beyond the
 	// caster's radius. This clearance covers that ring and the target lane;
 	// a wider Warrior charge arena needlessly rejects the stock spawn room.
-	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.R+24,
+	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+24,
 		func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
 		e2eError(err)

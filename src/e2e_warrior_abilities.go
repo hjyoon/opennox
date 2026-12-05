@@ -130,7 +130,7 @@ func e2eWarriorLaneClear(unit *server.Object, from, to types.Pointf) bool {
 		var radius float32
 		switch obj.Shape.Kind {
 		case server.ShapeKindCircle:
-			radius = obj.Shape.Circle.R
+			radius = obj.Shape.Circle.Radius
 		case server.ShapeKindBox:
 			box := obj.Shape.Box
 			for _, corner := range []types.Pointf{
@@ -142,7 +142,7 @@ func e2eWarriorLaneClear(unit *server.Object, from, to types.Pointf) bool {
 		default:
 			continue
 		}
-		if !e2eWarriorLaneMissesCircle(from, to, obj.PosVec, radius+unit.Shape.Circle.R+4) {
+		if !e2eWarriorLaneMissesCircle(from, to, obj.PosVec, radius+unit.Shape.Circle.Radius+4) {
 			return false
 		}
 	}
@@ -237,7 +237,7 @@ func (f *e2eWarriorAbilityFixture) prepare() {
 	// below uses real keyboard input and MSG_TRY_ABILITY, never abilities.Do.
 	legacy.Nox_xxx_quickBarSetSpell(int(f.ability), int(f.ability)-1)
 	original := unit.PosVec
-	pos, direction, err := e2eWarriorAbilityArena(original, unit.Shape.Circle.R+4, func(from, to types.Pointf) bool {
+	pos, direction, err := e2eWarriorAbilityArena(original, unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(unit, from, to)
 	})
 	if err != nil {

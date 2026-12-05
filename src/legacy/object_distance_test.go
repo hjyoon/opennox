@@ -9,6 +9,8 @@ import (
 )
 
 func TestObjectDistance4E6C00ShapeContracts(t *testing.T) {
+	unrecognized := circleDistanceObject4E6C00(0, 100)
+	unrecognized.Shape.Kind = 99
 	tests := []struct {
 		name string
 		a    server.Object
@@ -23,20 +25,8 @@ func TestObjectDistance4E6C00ShapeContracts(t *testing.T) {
 		},
 		{
 			name: "circle radii",
-			a: server.Object{PosVec: types.Ptf(0, 0), Shape: server.Shape{
-				Kind: server.ShapeKindCircle,
-				Circle: struct {
-					R  float32
-					R2 float32
-				}{R: 2},
-			}},
-			b: server.Object{PosVec: types.Ptf(10, 0), Shape: server.Shape{
-				Kind: server.ShapeKindCircle,
-				Circle: struct {
-					R  float32
-					R2 float32
-				}{R: 3},
-			}},
+			a:    circleDistanceObject4E6C00(0, 2),
+			b:    circleDistanceObject4E6C00(10, 3),
 			want: 5,
 		},
 		{
@@ -47,13 +37,7 @@ func TestObjectDistance4E6C00ShapeContracts(t *testing.T) {
 		},
 		{
 			name: "unrecognized shape ignored",
-			a: server.Object{PosVec: types.Ptf(0, 0), Shape: server.Shape{
-				Kind: 99,
-				Circle: struct {
-					R  float32
-					R2 float32
-				}{R: 100},
-			}},
+			a:    unrecognized,
 			b:    server.Object{PosVec: types.Ptf(6, 8)},
 			want: 10,
 		},
@@ -89,13 +73,7 @@ func TestObjectDistance4E6C00X87UnorderedAndFloor(t *testing.T) {
 		},
 		{
 			name: "circle NaN clamps",
-			a: server.Object{PosVec: types.Ptf(10, 0), Shape: server.Shape{
-				Kind: server.ShapeKindCircle,
-				Circle: struct {
-					R  float32
-					R2 float32
-				}{R: float32(math.NaN())},
-			}},
+			a:    circleDistanceObject4E6C00(10, float32(math.NaN())),
 			b:    server.Object{},
 			want: minimum,
 		},
@@ -158,6 +136,13 @@ func TestObjectDistance4E6C00InfinityAndNil(t *testing.T) {
 			objectDistance_4E6C00(tc.a, tc.b)
 		})
 	}
+}
+
+func circleDistanceObject4E6C00(x, radius float32) server.Object {
+	obj := server.Object{PosVec: types.Ptf(x, 0)}
+	obj.Shape.Kind = server.ShapeKindCircle
+	obj.Shape.Circle.Radius = radius
+	return obj
 }
 
 func boxDistanceObject4E6C00(x, y, width, height float32) server.Object {

@@ -29,7 +29,7 @@ func TestUnitRadiusNativeCABI518040(t *testing.T) {
 	unit := game4ConsumerValue(t, server.Object{
 		ObjFlags: object.FlagActive, PosVec: types.Ptf(1030, 1000), NewPos: types.Ptf(1030, 1000),
 	})
-	unit.Shape.Kind, unit.Shape.Circle.R, unit.Shape.Circle.R2 = server.ShapeKindCircle, 5, 25
+	unit.Shape.Kind, unit.Shape.Circle.Radius, unit.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 5, 25
 	world.Map.AddObjectToIndex(unit)
 	t.Cleanup(func() { world.Map.RemoveObjectFromIndex(unit) })
 
@@ -136,7 +136,7 @@ func TestPlayerAttackTraceNativeCABI538330(t *testing.T) {
 		})
 	candidate.ObjFlags = object.FlagActive
 	candidate.NewPos = candidate.PosVec
-	candidate.Shape.Kind, candidate.Shape.Circle.R, candidate.Shape.Circle.R2 = server.ShapeKindCircle, 5, 25
+	candidate.Shape.Kind, candidate.Shape.Circle.Radius, candidate.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 5, 25
 	candidate.Damage = damageFn
 	s.Map.AddObjectToIndex(candidate)
 	t.Cleanup(func() { s.Map.RemoveObjectFromIndex(candidate) })

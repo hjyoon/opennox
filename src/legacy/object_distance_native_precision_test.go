@@ -53,7 +53,7 @@ func TestObjectDistance4E6C00NativeRetainedEntries(t *testing.T) {
 				a.PosVec = types.Ptf(math.Float32frombits(tc.x), math.Float32frombits(tc.y))
 				b.PosVec = types.Ptf(math.Float32frombits(tc.bx), math.Float32frombits(tc.by))
 				a.Shape, b.Shape = server.Shape{Kind: tc.kind}, server.Shape{Kind: tc.kind}
-				a.Shape.Circle.R, b.Shape.Circle.R = math.Float32frombits(tc.r), math.Float32frombits(tc.br)
+				a.Shape.Circle.Radius, b.Shape.Circle.Radius = math.Float32frombits(tc.r), math.Float32frombits(tc.br)
 				a.Shape.Box.Width, a.Shape.Box.Height = math.Float32frombits(tc.w), math.Float32frombits(tc.h)
 				b.Shape.Box.Width, b.Shape.Box.Height = math.Float32frombits(tc.bw), math.Float32frombits(tc.bh)
 				a.ObjClass, b.ObjClass = object.ClassFood, object.ClassMissile

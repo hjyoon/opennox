@@ -8,7 +8,7 @@ import "math"
 func objectDistanceShapeExtent4E6C00(shape *Shape) float64 {
 	switch shape.Kind {
 	case ShapeKindCircle:
-		return float64(shape.Circle.R)
+		return float64(shape.Circle.Radius)
 	case ShapeKindBox:
 		width := float64(shape.Box.Width) * 0.5
 		// 004E6C54/004E6CA1 spill height/2 under x87 ToZero, including
@@ -40,13 +40,13 @@ func ObjectDistance4E6C00(a, b *Object) float64 {
 	distance := monsterMoveForceSqrtChop53_50D50C(monsterMoveToRunAddChop53_544434(ySquare, xSquare))
 	switch sourceKind {
 	case ShapeKindCircle:
-		distance = monsterMoveToRunAddChop53_544434(distance, -float64(a.Shape.Circle.R))
+		distance = monsterMoveToRunAddChop53_544434(distance, -float64(a.Shape.Circle.Radius))
 	case ShapeKindBox:
 		distance = monsterMoveToRunAddChop53_544434(distance, -objectDistanceShapeExtent4E6C00(&a.Shape))
 	}
 	switch b.Shape.Kind {
 	case ShapeKindCircle:
-		distance = monsterMoveToRunAddChop53_544434(distance, -float64(b.Shape.Circle.R))
+		distance = monsterMoveToRunAddChop53_544434(distance, -float64(b.Shape.Circle.Radius))
 	case ShapeKindBox:
 		distance = monsterMoveToRunAddChop53_544434(distance, -objectDistanceShapeExtent4E6C00(&b.Shape))
 	}

@@ -125,7 +125,7 @@ func (a *cleansingFlameArena) words() (out [876]uint32) {
 			}
 			callback = 1
 		}
-		v := [16]uint32{uint32(o.TypeInd), uint32(o.ObjClass), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.VelVec.X), math.Float32bits(o.VelVec.Y), math.Float32bits(o.LinearDrag), uint32(o.Direction1), uint32(o.Direction2), o.StateFrame, math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y), math.Float32bits(o.Shape.Circle.R), a.owner(o.OwnedNext), a.owner(o.OwnedFirst), callback}
+		v := [16]uint32{uint32(o.TypeInd), uint32(o.ObjClass), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.VelVec.X), math.Float32bits(o.VelVec.Y), math.Float32bits(o.LinearDrag), uint32(o.Direction1), uint32(o.Direction2), o.StateFrame, math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y), math.Float32bits(o.Shape.Circle.Radius), a.owner(o.OwnedNext), a.owner(o.OwnedFirst), callback}
 		copy(out[12+16*i:], v[:])
 	}
 	return
@@ -175,7 +175,7 @@ func (a *cleansingFlameArena) check(t *testing.T) {
 func TestCleansingFlameNativeCLayout52D5C0(t *testing.T) {
 	var o server.Object
 	got := cfixture.CleansingFlameLayoutC()
-	want := [16]uintptr{unsafe.Offsetof(o.TypeInd), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.X), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.Y), unsafe.Offsetof(o.VelVec) + unsafe.Offsetof(o.VelVec.X), unsafe.Offsetof(o.VelVec) + unsafe.Offsetof(o.VelVec.Y), unsafe.Offsetof(o.LinearDrag), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.Direction2), unsafe.Offsetof(o.StateFrame), unsafe.Offsetof(o.ReferencePos) + unsafe.Offsetof(o.ReferencePos.X), unsafe.Offsetof(o.ReferencePos) + unsafe.Offsetof(o.ReferencePos.Y), unsafe.Offsetof(o.Shape) + unsafe.Offsetof(o.Shape.Circle) + unsafe.Offsetof(o.Shape.Circle.R), unsafe.Offsetof(o.OwnedNext), unsafe.Offsetof(o.OwnedFirst), unsafe.Offsetof(o.Update)}
+	want := [16]uintptr{unsafe.Offsetof(o.TypeInd), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.X), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.Y), unsafe.Offsetof(o.VelVec) + unsafe.Offsetof(o.VelVec.X), unsafe.Offsetof(o.VelVec) + unsafe.Offsetof(o.VelVec.Y), unsafe.Offsetof(o.LinearDrag), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.Direction2), unsafe.Offsetof(o.StateFrame), unsafe.Offsetof(o.ReferencePos) + unsafe.Offsetof(o.ReferencePos.X), unsafe.Offsetof(o.ReferencePos) + unsafe.Offsetof(o.ReferencePos.Y), unsafe.Offsetof(o.Shape) + unsafe.Offsetof(o.Shape.Circle) + unsafe.Offsetof(o.Shape.Circle.Radius), unsafe.Offsetof(o.OwnedNext), unsafe.Offsetof(o.OwnedFirst), unsafe.Offsetof(o.Update)}
 	if !reflect.DeepEqual(got[:16], want[:]) || got[33] != unsafe.Sizeof(uintptr(0)) || got[32] > unsafe.Sizeof(o) || unsafe.Sizeof(o) > 1024 {
 		t.Fatalf("native shared prefix: C%v Go%v, bytes C%d Go%d", got, want, got[32], unsafe.Sizeof(o))
 	}

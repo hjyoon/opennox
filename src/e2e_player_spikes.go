@@ -104,7 +104,7 @@ func (f *e2ePlayerSpikeFixture) prepare() {
 	var extent float32
 	switch f.hazard.Shape.Kind {
 	case server.ShapeKindCircle:
-		extent = f.hazard.Shape.Circle.R
+		extent = f.hazard.Shape.Circle.Radius
 	case server.ShapeKindBox:
 		extent = float32(math.Hypot(float64(f.hazard.Shape.Box.Width), float64(f.hazard.Shape.Box.Height)) / 2)
 	default:
@@ -112,7 +112,7 @@ func (f *e2ePlayerSpikeFixture) prepare() {
 		return
 	}
 	var err error
-	f.origin, f.direction, err = e2ePlayerSpikeArena(f.original, extent+f.host.Shape.Circle.R+6, func(from, to types.Pointf) bool {
+	f.origin, f.direction, err = e2ePlayerSpikeArena(f.original, extent+f.host.Shape.Circle.Radius+6, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})
 	if err != nil {

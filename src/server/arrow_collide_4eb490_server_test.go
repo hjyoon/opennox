@@ -51,7 +51,7 @@ func TestArrowCollideNative4EB490UsesNativeDataAndOneAttackRecord(t *testing.T) 
 		CollideData: unsafe.Pointer(data),
 		PosVec:      types.Pointf{X: 12.5, Y: -4.25},
 	}
-	source.Shape.Circle.R = 6.75
+	source.Shape.Circle.Radius = 6.75
 	target := &Object{}
 	modifier := &Modifier{}
 

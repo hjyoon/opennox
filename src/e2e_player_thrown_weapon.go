@@ -68,7 +68,7 @@ func (f *e2ePlayerThrownWeaponFixture) prepare() {
 	}
 	f.charge = f.currentCharge()
 	f.original = f.unit.PosVec
-	origin, direction, err := e2eWarriorAbilityArena(f.original, f.unit.Shape.Circle.R+4, func(from, to types.Pointf) bool {
+	origin, direction, err := e2eWarriorAbilityArena(f.original, f.unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.unit, from, to)
 	})
 	if err != nil {

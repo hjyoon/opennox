@@ -131,7 +131,7 @@ func CircleCircleCollision550D00(moving, candidate *Object, r CircleCollisionRun
 	if distanceWide == 0 || math.IsNaN(distanceWide) {
 		distance = math.Float32frombits(0x3c23d70a)
 	}
-	penetrationWide := sub(add(float64(moving.Shape.Circle.R), memory(candidate.Shape.Circle.R)), memory(distance))
+	penetrationWide := sub(add(float64(moving.Shape.Circle.Radius), memory(candidate.Shape.Circle.Radius)), memory(distance))
 	penetration := spill(penetrationWide)
 	if !(penetrationWide > 0) {
 		return
@@ -163,7 +163,7 @@ func CircleBoxCollision54AD50(circle, box *Object, moveBox int32, r CircleCollis
 	add, sub, mul := objectForceAdd53_52DF80, objectForceSub53_52DF80, objectForceMul53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
 	var normal types.Pointf
-	penetrationWide := CircleBoxGeometry54A990(circle.NewPos, circle.Shape.Circle.R, box, &normal, func() types.Pointf { return r.RandomDirection(true) })
+	penetrationWide := CircleBoxGeometry54A990(circle.NewPos, circle.Shape.Circle.Radius, box, &normal, func() types.Pointf { return r.RandomDirection(true) })
 	penetration := spill(penetrationWide)
 	if penetrationWide < 0 || math.IsNaN(penetrationWide) {
 		return

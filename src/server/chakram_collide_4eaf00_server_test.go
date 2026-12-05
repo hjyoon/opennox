@@ -94,7 +94,7 @@ func TestChakramCollideNative4EAF00AttackKeepsOneNativeRecord(t *testing.T) {
 		PosVec:       types.Pointf{X: 12.5, Y: -4.25},
 		UpdateData:   unsafe.Pointer(update),
 	}
-	source.Shape.Circle.R = 6
+	source.Shape.Circle.Radius = 6
 	target := &Object{}
 
 	var applyRecord, preRecord *ChakramAttackData

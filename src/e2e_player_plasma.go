@@ -98,7 +98,7 @@ func (sc *e2eScenario) CheckPlayerPlasma(name string) {
 			}
 		}
 		original = unit.PosVec
-		origin, direction, err := e2eWarriorAbilityArena(original, unit.Shape.Circle.R+4, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(unit, from, to) })
+		origin, direction, err := e2eWarriorAbilityArena(original, unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(unit, from, to) })
 		if err != nil {
 			e2eError(err)
 			return

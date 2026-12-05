@@ -21,7 +21,7 @@ func CastFireball52C790(spellID int32, firing *Object, level int32, rt SpellFire
 	if projectile == nil {
 		return 1
 	}
-	radius := float64(firing.Shape.Circle.R)
+	radius := float64(firing.Shape.Circle.Radius)
 	twiceRadius := objectForceAdd53_52DF80(radius, radius)
 	direction := rt.Direction(int16(firing.Direction1))
 	ray := types.Rectf{Min: firing.PosVec}

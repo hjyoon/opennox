@@ -166,7 +166,7 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 	u.PosVec = types.Pointf{X: math.Float32frombits(pos[0]), Y: math.Float32frombits(pos[1])}
 	u.Direction1 = Dir16(c.number("direction"))
 	u.StateFrame = 97
-	u.Shape.Circle.R = math.Float32frombits(c.number("radius"))
+	u.Shape.Circle.Radius = math.Float32frombits(c.number("radius"))
 	u.Buffs = c.number("buffs")
 	u.BuffsDur = [32]uint16{}
 	u.BuffsPower = [32]uint8{}

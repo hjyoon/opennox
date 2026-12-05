@@ -92,8 +92,8 @@ func TestAntiSpellOriginalNative53BB00(t *testing.T) {
 						o.NewPos = o.PosVec
 						o.PrevPos = o.PosVec
 						o.Shape.Kind = server.ShapeKindCircle
-						o.Shape.Circle.R = 1
-						o.Shape.Circle.R2 = 1
+						o.Shape.Circle.Radius = 1
+						o.Shape.Circle.RadiusSquared = 1
 					}
 					pointer := func(index int64) *server.Object {
 						if index < 0 {

@@ -140,8 +140,9 @@ func (c *Client) collectDrawableOccluders_497260(viewport *noxrender.Viewport) {
 		if !drawable.Class().Has(object.ClassDoor) {
 			switch drawable.Shape.Kind {
 			case server.ShapeKindCircle:
-				if (worldPosition.X-drawable.Shape.Circle.R) < float32(viewport.World.Min.X+viewport.Size.X) && (worldPosition.X+drawable.Shape.Circle.R) > float32(viewport.World.Min.X) {
-					if (worldPosition.Y-drawable.Shape.Circle.R) < float32(viewport.World.Min.Y+viewport.Size.Y) && (worldPosition.Y+drawable.Shape.Circle.R) > float32(viewport.World.Min.Y) {
+				radius := drawable.Shape.Circle.Radius
+				if (worldPosition.X-radius) < float32(viewport.World.Min.X+viewport.Size.X) && (worldPosition.X+radius) > float32(viewport.World.Min.X) {
+					if (worldPosition.Y-radius) < float32(viewport.World.Min.Y+viewport.Size.Y) && (worldPosition.Y+radius) > float32(viewport.World.Min.Y) {
 						c.Sight.addCircleOccluder_497650(drawable)
 					}
 				}
@@ -636,7 +637,7 @@ func (c *clientSight) DrawableBoundsInSight_4984B0(vp *noxrender.Viewport, dr *D
 	imageWidth, imageHeight := int(uint16(dr.ImageBoundsSize)), int(dr.ImageBoundsSize>>16)
 	var boundsMin, boundsMax image.Point
 	if dr.Shape.Kind == 2 {
-		radius := int(dr.Shape.Circle.R)
+		radius := int(dr.Shape.Circle.Radius)
 		if hasImageBounds {
 			boundsMin.X = pos.X - (imageWidth >> 1) - viewportOrigin.X
 			boundsMin.Y = pos.Y + radius + int(dr.Elevation) - imageHeight - viewportOrigin.Y - int(dr.ZSizeMin)
@@ -1111,7 +1112,7 @@ func (c *clientSight) addCircleOccluder_497650(drawable *Drawable) {
 	deltaXInt := int32(deltaX)
 	deltaYInt := int32(deltaY)
 	centerAngle := c.sightAngleFromOffset_4CA8B0(deltaYInt, deltaXInt)
-	radius := int32(drawable.Shape.Circle.R)
+	radius := int32(drawable.Shape.Circle.Radius)
 	radiusAngle := c.sightAngleFromOffset_4CA8B0(radius, distance)
 	span.StartAngle = (radiusAngle + centerAngle).Normalize()
 	span.EndAngle = (centerAngle - radiusAngle).Normalize()

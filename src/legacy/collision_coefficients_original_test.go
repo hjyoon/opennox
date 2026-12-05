@@ -187,7 +187,7 @@ func TestRigidCollisionNativeProvidersOriginal(t *testing.T) {
 			a.Shape.Kind, b.Shape.Kind = server.ShapeKindBox, server.ShapeKindBox
 			a.Shape.Box.Width, a.Shape.Box.Height = math.Float32frombits(i.FirstSize[0]), math.Float32frombits(i.FirstSize[1])
 			b.Shape.Box.Width, b.Shape.Box.Height = math.Float32frombits(i.SecondSize[0]), math.Float32frombits(i.SecondSize[1])
-			a.Shape.Circle.R, b.Shape.Circle.R = 4, math.Float32frombits(i.Radius)
+			a.Shape.Circle.Radius, b.Shape.Circle.Radius = 4, math.Float32frombits(i.Radius)
 			if i.Kind == "door-circle" {
 				b.Shape.Kind = server.ShapeKindCircle
 			}
@@ -220,7 +220,7 @@ func TestRigidCollisionNativeProvidersOriginal(t *testing.T) {
 				} else if p.UpdateData != nil {
 					t.Fatal("changed update pointer")
 				}
-				return rigidNativeState{New: rigidNativeBits(p.NewPos), Velocity: rigidNativeBits(p.VelVec), Accumulator: rigidNativeBits(p.ExternalAccel), Class: uint32(p.ObjClass), Flags: uint32(p.ObjFlags), Mass: math.Float32bits(p.Mass), Radius: math.Float32bits(p.Shape.Circle.R), Size: [2]uint32{math.Float32bits(p.Shape.Box.Width), math.Float32bits(p.Shape.Box.Height)}, Field34: p.StateFrame, Team: byte(p.TeamVal.ID), Owner: label(p.ObjOwner), Update: update}
+				return rigidNativeState{New: rigidNativeBits(p.NewPos), Velocity: rigidNativeBits(p.VelVec), Accumulator: rigidNativeBits(p.ExternalAccel), Class: uint32(p.ObjClass), Flags: uint32(p.ObjFlags), Mass: math.Float32bits(p.Mass), Radius: math.Float32bits(p.Shape.Circle.Radius), Size: [2]uint32{math.Float32bits(p.Shape.Box.Width), math.Float32bits(p.Shape.Box.Height)}, Field34: p.StateFrame, Team: byte(p.TeamVal.ID), Owner: label(p.ObjOwner), Update: update}
 			}
 			update := func() rigidNativeUpdate {
 				return rigidNativeUpdate{u.LockCode, u.TargetDirection, u.CurrentDirection, u.Queued, math.Float32bits(u.AngularVelocity), u.FractionalDir, u.LastMoveFrame}

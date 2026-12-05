@@ -387,7 +387,7 @@ func quitStartFrame_446040() uint32 {
 
 func (s *Server) finishServerTick_4D2B4D() {
 	if noxflags.HasEngine(noxflags.EngineReplayWrite | noxflags.EngineReplayRead) {
-		legacy.Sub_4E76C0()
+		legacy.RunReplayObjectChecksumPass_4E76C0()
 	}
 	if coopSaveRequested_4DB1B0() {
 		s.runCoopSaveOnTick_4D2580()

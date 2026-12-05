@@ -483,7 +483,7 @@ func (s *Server) sendSettings(u *server.Object) {
 			panic(err)
 		}
 		s.NetStr.ByPlayer(pl).SendReliable(buf)
-		legacy.Sub_4DDE10(pl.Index(), pl)
+		legacy.ReportJoinInventoryAppearances_4DDE10(pl.Index(), pl)
 	}
 }
 

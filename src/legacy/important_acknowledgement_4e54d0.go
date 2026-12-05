@@ -42,7 +42,7 @@ func acknowledgeImportantFrame(playerIndex uint8, frame uint32) int32 {
 	return 0
 }
 
-func cleanupImportantPlayerPackets(playerIndex uint8) int32 {
+func clearImportantPacketRecipient_4E55F0(playerIndex uint8) int32 {
 	mask := uint32(1) << (playerIndex & 31)
 	for packet := importantQueue.first; packet != nil; {
 		next := packet.next

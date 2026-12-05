@@ -63,7 +63,7 @@ var (
 		return memmap.Uint32(0x587000, 4728)
 	}
 	importantPlayerPacketCleanupHook = func(ind uint8) {
-		cleanupImportantPlayerPackets(ind)
+		clearImportantPacketRecipient_4E55F0(ind)
 	}
 	importantGameHostHook = func() bool {
 		return noxflags.HasGame(noxflags.GameHost)

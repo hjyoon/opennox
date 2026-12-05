@@ -57,7 +57,7 @@ func disconnectPlayer4DE7C0(index int32) {
 		world.ResetTeamScores_417D00()
 		resetSuddenDeathNative40A970()
 	}
-	cleanupImportantPlayerPackets(uint8(index))
+	clearImportantPacketRecipient_4E55F0(uint8(index))
 	resetImportantPlayerRate_4E4F40(index)
 	resetImportantPlayerCounter_4E4F30(index)
 	if noxflags.HasGame(noxflags.GameModeQuest) {

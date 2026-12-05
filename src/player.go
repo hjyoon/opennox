@@ -515,7 +515,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, disconnectReason in
 		buf[0] = byte(netmsg.MSG_KICK_NOTIFICATION)
 		s.NetStr.ConnByPlayerInd(pli).SendReliable(buf[:1])
 	}
-	legacy.Sub_4E55F0(pli)
+	legacy.ClearImportantPacketRecipient_4E55F0(pli)
 	if pl != nil {
 		if pl.PlayerUnit != nil {
 			legacy.Nox_xxx_playerRemoveSpawnedStuff_4E5AD0(pl.PlayerUnit)

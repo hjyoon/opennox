@@ -124,8 +124,8 @@ func aliasTable57B920(data unsafe.Pointer) netalias.Table {
 
 func ClearObjectAliasTable_57B920(data unsafe.Pointer) { clear(aliasTable57B920(data)) }
 
-func Sub_4DDE10(recipient int, player *server.Player) {
-	unit := player.PlayerUnit
+func ReportJoinInventoryAppearances_4DDE10(recipient int, inventoryOwner *server.Player) {
+	unit := inventoryOwner.PlayerUnit // PE32 Player +0x808, read at 004DDE15.
 	if unit == nil {
 		return
 	}
@@ -151,7 +151,7 @@ func sendExistingPlayers4DE300(recipient int32) {
 		}
 		player.EncodeNewPlayerPacket(packet[:])
 		Nox_xxx_netSendPacket_4E5030(int(recipient), packet[:129], nil, 0, 1)
-		Sub_4DDE10(int(recipient), player)
+		ReportJoinInventoryAppearances_4DDE10(int(recipient), player)
 	}
 }
 

@@ -79,7 +79,9 @@ func nox_net_importantACK_4E55A0(index C.uint8_t, frame C.uint32_t) C.int {
 }
 
 //export sub_4E55F0
-func sub_4E55F0(index C.uint8_t) C.int { return C.int(cleanupImportantPlayerPackets(uint8(index))) }
+func sub_4E55F0(playerIndex C.uint8_t) C.int {
+	return C.int(clearImportantPacketRecipient_4E55F0(uint8(playerIndex)))
+}
 
 //export sub_4E5630
 func sub_4E5630(index C.uint8_t, threshold, interval, resends *C.uint32_t) C.uint32_t {

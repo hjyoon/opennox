@@ -165,8 +165,8 @@ func nox_xxx_netOnPacketRecvCli_48EA70_switch(player, op C.int, data *C.uchar, s
 }
 
 //export sub_4DDE10
-func sub_4DDE10(recipient C.int, player *nox_playerInfo) {
-	Sub_4DDE10(int(recipient), asPlayerS(player))
+func sub_4DDE10(recipient C.int, inventoryOwner *nox_playerInfo) {
+	ReportJoinInventoryAppearances_4DDE10(int(recipient), asPlayerS(inventoryOwner))
 }
 
 //export nox_xxx_newPlayerSendAllPlayers_4DE300

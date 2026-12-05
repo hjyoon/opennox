@@ -29,8 +29,8 @@ func Nox_net_importantACK_4E55A0(playerIndex ntype.PlayerInd, frame uint32) {
 	acknowledgeImportantFrame(uint8(playerIndex), frame)
 }
 
-func Sub_4E55F0(playerIndex ntype.PlayerInd) {
-	cleanupImportantPlayerPackets(uint8(playerIndex))
+func ClearImportantPacketRecipient_4E55F0(playerIndex ntype.PlayerInd) {
+	clearImportantPacketRecipient_4E55F0(uint8(playerIndex))
 }
 
 func Nox_xxx_playerResetImportantCtr_4E4F40(playerIndex ntype.PlayerInd) int {

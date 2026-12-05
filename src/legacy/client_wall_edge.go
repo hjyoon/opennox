@@ -8,120 +8,130 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 )
 
-func drawWallEdge_480EF0(sprite noxrender.ImageHandle, screenX, screenY int32, startLight, endLight *[3]uint32,
-	bottomLimit, leftLimit, rightLimit, trimBottomRows int32) unsafe.Pointer {
+const (
+	wallSpriteGradientImageType = 3  // GAME.EXE 00480F19 checks the masked image type.
+	wallSpriteHeaderSize        = 17 // GAME.EXE 00480F90 advances past the Y origin and the tag byte.
+	wallSpriteLiteralRun        = 2  // GAME.EXE 004812CE checks for a run of 16-bit source pixels.
+	wallLightFractionBits       = 8  // GAME.EXE 004810C1 builds the RGB coefficients with eight fraction bits.
+)
+
+// drawGradientWallSprite_480EF0 applies the light ramp to a clipped wall image.
+// GAME.EXE PE32 file offset 0x080EF0.
+func drawGradientWallSprite_480EF0(sprite noxrender.ImageHandle, spriteScreenX, spriteScreenY int32, startRGB, endRGB *[3]uint32,
+	bottomClipY, leftClipX, rightClipX, trimBottomRows int32) unsafe.Pointer {
 	if sprite == nil {
 		return nil
 	}
-	imageData := GetClient().R2().GetBag().AsImage(sprite)
-	if imageData.Type()&0x3f != 3 {
+	spriteImage := GetClient().R2().GetBag().AsImage(sprite)
+	if spriteImage.Type()&0x3f != wallSpriteGradientImageType {
 		return unsafe.Pointer(sprite)
 	}
-	pixels := imageData.Pixdata()
-	if len(pixels) == 0 {
+	spriteData := spriteImage.Pixdata()
+	if len(spriteData) == 0 {
 		return nil
 	}
-	result := unsafe.Pointer(&pixels[0])
-	if len(pixels) < 17 {
-		return result
+	spriteDataPointer := unsafe.Pointer(&spriteData[0])
+	if len(spriteData) < wallSpriteHeaderSize {
+		return spriteDataPointer
 	}
-	sourceWidth := int32(binary.LittleEndian.Uint32(pixels[:4]))
-	sourceHeight := int32(binary.LittleEndian.Uint32(pixels[4:8])) - trimBottomRows
-	xPos := int32(binary.LittleEndian.Uint32(pixels[8:12])) + screenX
-	yPos := int32(binary.LittleEndian.Uint32(pixels[12:16])) + screenY
-	clipLeft, clipRight := int32(legacyWords.viewportClipLeft_975D38), int32(legacyWords.viewportClipRight_975D20)
-	clipTop, clipBottom := int32(legacyWords.viewportClipTop_975D34), int32(legacyWords.viewportClipBottom_975D44)
+	sourceWidth := int32(binary.LittleEndian.Uint32(spriteData[:4]))
+	sourceHeight := int32(binary.LittleEndian.Uint32(spriteData[4:8])) - trimBottomRows
+	imageScreenX := int32(binary.LittleEndian.Uint32(spriteData[8:12])) + spriteScreenX
+	imageScreenY := int32(binary.LittleEndian.Uint32(spriteData[12:16])) + spriteScreenY
+	viewportLeft, viewportRight := int32(legacyWords.viewportClipLeft_975D38), int32(legacyWords.viewportClipRight_975D20)
+	viewportTop, viewportBottom := int32(legacyWords.viewportClipTop_975D34), int32(legacyWords.viewportClipBottom_975D44)
 
-	drawX, drawY := max(xPos, clipLeft), max(yPos, clipTop)
-	skipX, skipY := drawX-xPos, drawY-yPos
-	width := min(sourceWidth-skipX, clipRight-drawX)
-	height := min(sourceHeight-skipY, clipBottom-drawY)
-	if width <= 0 || height <= 0 {
-		return result
+	dstScreenX, dstScreenY := max(imageScreenX, viewportLeft), max(imageScreenY, viewportTop)
+	skipColumns, skipRows := dstScreenX-imageScreenX, dstScreenY-imageScreenY
+	drawWidth := min(sourceWidth-skipColumns, viewportRight-dstScreenX)
+	drawHeight := min(sourceHeight-skipRows, viewportBottom-dstScreenY)
+	if drawWidth <= 0 || drawHeight <= 0 {
+		return spriteDataPointer
 	}
-	height = min(height, max(0, bottomLimit-drawY))
-	moveX := max(0, leftLimit-drawX-skipX)
-	skipX += moveX
-	width = min(width-moveX, rightLimit-drawX-skipX)
-	drawX += moveX
+	drawHeight = min(drawHeight, max(0, bottomClipY-dstScreenY))
+	// GAME.EXE 0048105C applies the sight clip after adjusting for viewport clipping.
+	sightSkipColumns := max(0, leftClipX-dstScreenX-skipColumns)
+	skipColumns += sightSkipColumns
+	drawWidth = min(drawWidth-sightSkipColumns, rightClipX-dstScreenX-skipColumns)
+	dstScreenX += sightSkipColumns
 
-	pitch := int(int32(Nox_getBackbufferPitch())) / 2
+	framePitchPixels := int(int32(Nox_getBackbufferPitch())) / 2
 	frameHeight := int(int32(Nox_getBackbufHeight()))
-	if width <= 0 || height <= 0 || drawX < 0 || int(drawX+width) > pitch || drawY < 0 ||
-		int(drawY+height) > frameHeight || videoRows == nil {
-		return result
+	if drawWidth <= 0 || drawHeight <= 0 || dstScreenX < 0 || int(dstScreenX+drawWidth) > framePitchPixels || dstScreenY < 0 ||
+		int(dstScreenY+drawHeight) > frameHeight || videoRows == nil {
+		return spriteDataPointer
 	}
 
-	rows := unsafe.Slice(videoRows, frameHeight)
-	if rows[drawY] == nil {
-		return result
+	frameRows := unsafe.Slice(videoRows, frameHeight)
+	if frameRows[dstScreenY] == nil {
+		return spriteDataPointer
 	}
-	rowStart := unsafe.Add(unsafe.Pointer(rows[drawY]), 2*int(drawX))
-	buffer := unsafe.Slice((*uint16)(rowStart), pitch*(frameHeight-int(drawY))-int(drawX))
-	var base, step [3]uint32
-	light0, light1 := startLight, endLight
-	for i := range base {
-		value := int32(light0[i]) << 8
-		base[i] = uint32(value)
-		step[i] = uint32(((int32(light1[i]) << 8) - value) / sourceWidth)
+	dstStart := unsafe.Add(unsafe.Pointer(frameRows[dstScreenY]), 2*int(dstScreenX))
+	dstPixels := unsafe.Slice((*uint16)(dstStart), framePitchPixels*(frameHeight-int(dstScreenY))-int(dstScreenX))
+	var lightAtColumnZero, lightStepPerColumn [3]uint32
+	for channel := range lightAtColumnZero {
+		startCoefficient := int32(startRGB[channel]) << wallLightFractionBits
+		endCoefficient := int32(endRGB[channel]) << wallLightFractionBits
+		lightAtColumnZero[channel] = uint32(startCoefficient)
+		lightStepPerColumn[channel] = uint32((endCoefficient - startCoefficient) / sourceWidth)
 	}
-	parity := ViewportScreenToWorld_473970(image.Pt(0, int(drawY))).Y
-	highRes := Get_nox_client_highResFrontWalls_80820() != 0
-	pixels = pixels[17:]
-	var previous []uint16
-	repeat := 0
-	for row := -skipY; row < height; row++ {
-		var destination []uint16
-		draw := false
+	firstWorldRow := ViewportScreenToWorld_473970(image.Pt(0, int(dstScreenY))).Y
+	drawEveryRow := Get_nox_client_highResFrontWalls_80820() != 0
+	runData := spriteData[wallSpriteHeaderSize:]
+	var previousDstRow []uint16
+	duplicatePixelCount := 0
+	for row := -skipRows; row < drawHeight; row++ {
+		var dstRow []uint16
+		shadeRow := false
 		if row >= 0 {
-			destination = buffer[int(row)*pitch:]
-			draw = highRes || (parity+int(row))&1 == 0
-			if !draw && repeat != 0 {
-				copied := min(repeat, len(destination))
-				copy(destination[:copied], previous[:copied])
+			dstRow = dstPixels[int(row)*framePitchPixels:]
+			shadeRow = drawEveryRow || (firstWorldRow+int(row))&1 == 0
+			if !shadeRow && duplicatePixelCount != 0 {
+				copyCount := min(duplicatePixelCount, len(dstRow))
+				copy(dstRow[:copyCount], previousDstRow[:copyCount])
 			}
 		}
-		repeat = 0
-		for column := int32(0); column < sourceWidth; {
-			if len(pixels) < 2 {
-				return result
+		duplicatePixelCount = 0
+		for runStartColumn := int32(0); runStartColumn < sourceWidth; {
+			if len(runData) < 2 {
+				return spriteDataPointer
 			}
-			op, size := pixels[0], int32(pixels[1])
-			pixels = pixels[2:]
-			end := column + size
-			if size == 0 || end > sourceWidth {
-				return result
+			runType, runLength := runData[0], int32(runData[1])
+			runData = runData[2:]
+			runEndColumn := runStartColumn + runLength
+			if runLength == 0 || runEndColumn > sourceWidth {
+				return spriteDataPointer
 			}
-			if op == 2 && int(size)*2 > len(pixels) {
-				return result
+			if runType == wallSpriteLiteralRun && int(runLength)*2 > len(runData) {
+				return spriteDataPointer
 			}
-			if draw && column < skipX+width && end > skipX {
-				from := max(column, skipX)
-				to := min(end, skipX+width)
-				if op == 2 {
-					count := int(to - from)
-					source := (*uint16)(unsafe.Pointer(&pixels[2*(from-column)]))
-					light := base
-					for i := range light {
-						light[i] += uint32(from) * step[i]
+			if shadeRow && runStartColumn < skipColumns+drawWidth && runEndColumn > skipColumns {
+				firstColumn := max(runStartColumn, skipColumns)
+				endColumn := min(runEndColumn, skipColumns+drawWidth)
+				if runType == wallSpriteLiteralRun {
+					pixelCount := int(endColumn - firstColumn)
+					srcPixels := (*uint16)(unsafe.Pointer(&runData[2*(firstColumn-runStartColumn)]))
+					light := lightAtColumnZero
+					for channel := range light {
+						light[channel] += uint32(firstColumn) * lightStepPerColumn[channel]
 					}
-					start := int(from - skipX)
-					shadeWallSpan_480700(destination[start:start+count], unsafe.Slice(source, count), light, step)
-					repeat += count
-				} else if column >= skipX {
-					// A transparent run starting in the clip contributes its whole
-					// length to the row duplicated in interlaced mode.
-					repeat += int(size)
+					dstColumn := int(firstColumn - skipColumns)
+					shadeWallSpan_480700(dstRow[dstColumn:dstColumn+pixelCount], unsafe.Slice(srcPixels, pixelCount), light, lightStepPerColumn)
+					duplicatePixelCount += pixelCount
+				} else if runStartColumn >= skipColumns {
+					// GAME.EXE 00481365 counts the full transparent run in the
+					// span duplicated by the interlaced path at 004811A8.
+					duplicatePixelCount += int(runLength)
 				}
 			}
-			if op == 2 {
-				pixels = pixels[2*size:]
+			if runType == wallSpriteLiteralRun {
+				runData = runData[2*runLength:]
 			}
-			column = end
+			runStartColumn = runEndColumn
 		}
-		previous = destination
+		previousDstRow = dstRow
 	}
-	return result
+	return spriteDataPointer
 }
 
 func shadeWallSpan_480700(destination, source []uint16, light, lightStep [3]uint32) {

@@ -6,29 +6,39 @@ import (
 	"github.com/opennox/libs/common"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
-func WallDepthForPlayer_476080(record unsafe.Pointer) int {
-	wall := unsafe.Slice((*byte)(record), 7)
-	tileY := common.GridStep * int32(wall[6]) // PE32 +0x06. Grid row.
-	player := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
-	if player == nil {
-		return int(tileY + common.GridStep/2)
+const (
+	wallDrawDirectionOffset = 0x00 // GAME.EXE 00476096 reads the PE32 direction byte.
+	wallDrawGridXOffset     = 0x05 // GAME.EXE 004760B3 reads the PE32 grid column.
+	wallDrawGridYOffset     = 0x06 // GAME.EXE 004760C0 reads the PE32 grid row.
+	wallDrawHeaderBytes     = wallDrawGridYOffset + 1
+)
+
+// WallDepthForPlayer_476080 chooses the Y used to sort a wall against sprites.
+// GAME.EXE PE32 file offset 0x076080.
+func WallDepthForPlayer_476080(wallRecord unsafe.Pointer) int {
+	wallHeader := unsafe.Slice((*byte)(wallRecord), wallDrawHeaderBytes)
+	cellWorldY := common.GridStep * int32(wallHeader[wallDrawGridYOffset])
+	localPlayer := AsDrawableP(*memmap.PtrPtr(0x852978, localPlayerDrawableOffset_852980))
+	if localPlayer == nil {
+		return int(cellWorldY + common.GridStep/2)
 	}
-	tileX := common.GridStep * int32(wall[5]) // PE32 +0x05. Grid column.
-	dx, dy := int32(player.PosVec.X)-tileX, int32(player.PosVec.Y)-tileY
-	direction := wall[0] // PE32 +0x00. Orientation selects the wall diagonal.
-	var side int32
-	switch direction {
-	case 0, 3, 11:
-		side = common.GridStep * (dx - (common.GridStep - 1) + dy)
-	case 1, 4, 12:
-		side = common.GridStep * (dy - dx)
+	cellWorldX := common.GridStep * int32(wallHeader[wallDrawGridXOffset])
+	playerOffsetX := int32(localPlayer.PosVec.X) - cellWorldX
+	playerOffsetY := int32(localPlayer.PosVec.Y) - cellWorldY
+	var playerSideOfWall int32
+	switch server.WallDir(wallHeader[wallDrawDirectionOffset]) {
+	case server.WallDirUp, server.WallDirTNorthWest, server.WallDirWindowUp:
+		playerSideOfWall = common.GridStep * (playerOffsetX - (common.GridStep - 1) + playerOffsetY)
+	case server.WallDirDown, server.WallDirTNorthEast, server.WallDirWindowDown:
+		playerSideOfWall = common.GridStep * (playerOffsetY - playerOffsetX)
 	default:
-		return int(tileY + common.GridStep/2)
+		return int(cellWorldY + common.GridStep/2)
 	}
-	if side < 0 {
-		tileY += common.GridStep - 1
+	if playerSideOfWall < 0 {
+		cellWorldY += common.GridStep - 1
 	}
-	return int(tileY)
+	return int(cellWorldY)
 }

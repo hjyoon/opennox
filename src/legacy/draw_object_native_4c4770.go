@@ -21,37 +21,38 @@ var spriteDrawHistory struct {
 	elevation_716FBC int32   // GAME.EXE 004C4A66 stores the sign-extended sprite elevation.
 }
 
-func doorSpriteVisibleInSight_4C488E(vp *noxrender.Viewport, drawable *client.Drawable, worldOffsetX int32) bool {
+// doorSpriteVisibleInSight_4C488E clips the door segment after probing both
+// sides of its midpoint. GAME.EXE PE32 file offset 0x0C488E.
+func doorSpriteVisibleInSight_4C488E(viewport *noxrender.Viewport, drawable *client.Drawable, viewportRelativeWorldX int32) bool {
 	if memmap.Uint32(0x587000, WallAndDoorSightClippingOffset_59ABA8) == 0 ||
 		drawable.Flags().HasAny(object.FlagSelected|object.FlagBelow) || !drawable.Class().Has(object.ClassDoor) {
 		return true
 	}
-	cl := GetClient()
-	from := [2]int32{int32(vp.Screen.Min.X) + worldOffsetX,
-		int32(vp.Screen.Min.Y) + int32(drawable.Pos().Y) - int32(vp.World.Min.Y)}
-	direction := drawable.AngleOrIdleState
-	directionVectorOffset := client.DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(direction)
-	to := [2]int32{
-		from[0] + memmap.Int32(0x587000, directionVectorOffset),
-		from[1] + memmap.Int32(0x587000, directionVectorOffset+4),
-	}
-	midX, midY := (from[0]+to[0])>>1, (from[1]+to[1])>>1
-	if direction != 0 && direction < 24 && (direction < 8 || direction > 16) {
-		if cl.SightScanlineIntersects_4C5630(int(midX-5), int(midX-5), int(midY)) != 0 {
-			from[0] -= 2
-			to[0] -= 2
-		} else if cl.SightScanlineIntersects_4C5630(int(midX+5), int(midX+5), int(midY)) != 0 {
-			from[0] += 2
-			to[0] += 2
+	const sightProbeDistance, sightClipBias = 5, 2
+	front := GetClient()
+	hingeX := int32(viewport.Screen.Min.X) + viewportRelativeWorldX
+	hingeY := int32(viewport.Screen.Min.Y) + int32(drawable.Pos().Y) - int32(viewport.World.Min.Y)
+	doorDirection := drawable.AngleOrIdleState
+	directionVectorOffset := client.DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(doorDirection)
+	tipX := hingeX + memmap.Int32(0x587000, directionVectorOffset)
+	tipY := hingeY + memmap.Int32(0x587000, directionVectorOffset+4)
+	midpointX, midpointY := (hingeX+tipX)>>1, (hingeY+tipY)>>1
+	if doorDirection != 0 && doorDirection < 24 && (doorDirection < 8 || doorDirection > 16) {
+		if probeX := int(midpointX - sightProbeDistance); front.SightScanlineIntersects_4C5630(probeX, probeX, int(midpointY)) != 0 {
+			hingeX -= sightClipBias
+			tipX -= sightClipBias
+		} else if probeX := int(midpointX + sightProbeDistance); front.SightScanlineIntersects_4C5630(probeX, probeX, int(midpointY)) != 0 {
+			hingeX += sightClipBias
+			tipX += sightClipBias
 		}
-	} else if cl.SightScanlineIntersects_4C5630(int(midX), int(midX), int(midY-5)) != 0 {
-		from[1] -= 2
-		to[1] -= 2
-	} else if cl.SightScanlineIntersects_4C5630(int(midX), int(midX), int(midY+5)) != 0 {
-		from[1] += 2
-		to[1] += 2
+	} else if front.SightScanlineIntersects_4C5630(int(midpointX), int(midpointX), int(midpointY-sightProbeDistance)) != 0 {
+		hingeY -= sightClipBias
+		tipY -= sightClipBias
+	} else if front.SightScanlineIntersects_4C5630(int(midpointX), int(midpointX), int(midpointY+sightProbeDistance)) != 0 {
+		hingeY += sightClipBias
+		tipY += sightClipBias
 	}
-	_, _, visible := cl.ClipWallSegment(image.Pt(int(from[0]), int(from[1])), image.Pt(int(to[0]), int(to[1])),
+	_, _, visible := front.ClipWallSegment(image.Pt(int(hingeX), int(hingeY)), image.Pt(int(tipX), int(tipY)),
 		0, int(clientDisplayStorageNative.width))
 	return visible
 }

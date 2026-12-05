@@ -391,7 +391,7 @@ func (c *Client) queueWorldWalls_475810(vp *noxrender.Viewport, xmin, ymin int) 
 
 func (c *Client) nox_client_drawBackWalls(vp *noxrender.Viewport) {
 	for _, wall := range c.BackWalls {
-		legacy.Nox_xxx_drawWalls_473C10(vp, wall)
+		legacy.DrawWallSprite_473C10(vp, wall)
 	}
 	c.BackWalls = c.BackWalls[:0]
 }
@@ -399,7 +399,7 @@ func (c *Client) nox_client_drawBackWalls(vp *noxrender.Viewport) {
 func (c *Client) nox_client_maybeDrawFrontWalls(vp *noxrender.Viewport) { // nox_client_maybeDrawFrontWalls_475810_F
 	if drawFrontWalls_59ABAC {
 		for _, wl := range c.FrontWalls {
-			legacy.Nox_xxx_drawWalls_473C10(vp, wl)
+			legacy.DrawWallSprite_473C10(vp, wl)
 		}
 	} else {
 		for _, wl := range c.FrontWalls {
@@ -454,6 +454,7 @@ func (c *Client) drawOverlaySprites_475FE0(vp *noxrender.Viewport) {
 
 // doorDrawableDepth_4761B0 selects an end of the door according to which
 // side the local player occupies. GAME.EXE uses the midpoint with no player.
+// PE32 file offset 0x0761B0.
 func doorDrawableDepth_4761B0(door, localPlayer *client.Drawable) int32 {
 	directionOffset := uintptr(door.AngleOrIdleState) * 8
 	directionX := memmap.Int32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+directionOffset)
@@ -547,7 +548,7 @@ LOOP:
 	for len(objects) > 0 || len(walls) > 0 {
 		if spriteDepthY >= wallDepthY {
 			if len(walls) != 0 {
-				legacy.Nox_xxx_drawWalls_473C10(vp, walls[0])
+				legacy.DrawWallSprite_473C10(vp, walls[0])
 				walls = walls[1:]
 				if len(walls) != 0 {
 					wallDepthY = legacy.WallDepthForPlayer_476080(walls[0].C())

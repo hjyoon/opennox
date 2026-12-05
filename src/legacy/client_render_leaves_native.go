@@ -9,8 +9,8 @@ import "C"
 import "unsafe"
 
 //export sub_476080
-func sub_476080(record *C.uchar) C.int {
-	return C.int(WallDepthForPlayer_476080(unsafe.Pointer(record)))
+func sub_476080(wallRecord *C.uchar) C.int {
+	return C.int(WallDepthForPlayer_476080(unsafe.Pointer(wallRecord)))
 }
 
 //export sub_47D380

@@ -123,53 +123,56 @@ func drawConditionalThing(viewport *noxrender.Viewport, drawable *client.Drawabl
 	return 1
 }
 
+// drawDoor_4BC9E0 draws the direction frame and its lock overlay in Quest.
+// GAME.EXE PE32 file offset 0x0BC9E0.
 func drawDoor_4BC9E0(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
-	frame := drawable.AngleOrIdleState
-	if data := (*randomDrawRecord)(drawable.DrawData); data != nil && data.images != nil && frame < data.count {
-		img := unsafe.Slice(data.images, int(data.count))[frame]
-		drawSpriteWithWorldLight_4C4770(viewport, drawable, img)
+	directionFrame := drawable.AngleOrIdleState
+	if doorFrames := (*randomDrawRecord)(drawable.DrawData); doorFrames != nil && doorFrames.images != nil && directionFrame < doorFrames.count {
+		doorSprite := unsafe.Slice(doorFrames.images, int(doorFrames.count))[directionFrame]
+		drawSpriteWithWorldLight_4C4770(viewport, drawable, doorSprite)
 	}
-	door := drawable.UnionDoor()
-	if !noxflags.HasGame(noxflags.GameModeQuest) || door.LockOverlayState != 1 {
+	lockOverlay := drawable.UnionDoor()
+	if !noxflags.HasGame(noxflags.GameModeQuest) || lockOverlay.LockOverlayState != 1 {
 		return 1
 	}
-	if door.SilverLockSEImage == nil {
-		door.SilverLockSWImage = Nox_xxx_gLoadImg("DoorLockSilverSW").C()
-		door.SilverLockSEImage = Nox_xxx_gLoadImg("DoorLockSilverSE").C()
-		door.GoldLockSWImage = Nox_xxx_gLoadImg("DoorLockGoldSW").C()
-		door.GoldLockSEImage = Nox_xxx_gLoadImg("DoorLockGoldSE").C()
+	if lockOverlay.SilverLockSEImage == nil {
+		lockOverlay.SilverLockSWImage = Nox_xxx_gLoadImg("DoorLockSilverSW").C()
+		lockOverlay.SilverLockSEImage = Nox_xxx_gLoadImg("DoorLockSilverSE").C()
+		lockOverlay.GoldLockSWImage = Nox_xxx_gLoadImg("DoorLockGoldSW").C()
+		lockOverlay.GoldLockSEImage = Nox_xxx_gLoadImg("DoorLockGoldSE").C()
 	}
-	pos := image.Pt(int(int32(drawable.PosVec.X)), int(int32(drawable.PosVec.Y)))
-	screen := viewport.ToScreenPos(pos)
-	x, y := int32(screen.X)-64, int32(screen.Y)-79
-	light := GetClient().SampleWorldLight_469920(pos)
+	doorWorldPosition := image.Pt(int(int32(drawable.PosVec.X)), int(int32(drawable.PosVec.Y)))
+	doorScreenPosition := viewport.ToScreenPos(doorWorldPosition)
+	// GAME.EXE 004BCA95 and 004BCA98 apply the lock image's base anchor.
+	lockScreenX, lockScreenY := int32(doorScreenPosition.X)-64, int32(doorScreenPosition.Y)-79
+	lockLight := GetClient().SampleWorldLight_469920(doorWorldPosition)
 	render := GetClient().R2()
 	render.Data().SetColorMultiplication_4345F0(1)
-	render.SetColorMultAndIntensityRGB(byte(light[0]), byte(light[1]), byte(light[2]))
+	render.SetColorMultAndIntensityRGB(byte(lockLight[0]), byte(lockLight[1]), byte(lockLight[2]))
 
-	// Read the direction and lock type after the object draw and light setup.
-	var west bool
+	// GAME.EXE 004BCAC2 reads the direction after drawing and sampling light.
+	var useSouthwestLockSprite bool
 	switch drawable.AngleOrIdleState {
 	case 0:
-		x, y, west = x-15, y-20, true
+		lockScreenX, lockScreenY, useSouthwestLockSprite = lockScreenX-15, lockScreenY-20, true
 	case 8:
-		x, y = x+15, y-20
+		lockScreenX, lockScreenY = lockScreenX+15, lockScreenY-20
 	case 16:
-		x, y, west = x+8, y+2, true
+		lockScreenX, lockScreenY, useSouthwestLockSprite = lockScreenX+8, lockScreenY+2, true
 	default:
-		x, y = x-8, y+2
+		lockScreenX, lockScreenY = lockScreenX-8, lockScreenY+2
 	}
-	img := door.GoldLockSEImage
-	if west {
-		img = door.GoldLockSWImage
+	lockSprite := lockOverlay.GoldLockSEImage
+	if useSouthwestLockSprite {
+		lockSprite = lockOverlay.GoldLockSWImage
 	}
-	if door.LockKind == 1 {
-		img = door.SilverLockSEImage
-		if west {
-			img = door.SilverLockSWImage
+	if lockOverlay.LockKind == 1 {
+		lockSprite = lockOverlay.SilverLockSEImage
+		if useSouthwestLockSprite {
+			lockSprite = lockOverlay.SilverLockSWImage
 		}
 	}
-	render.DrawImageAt(render.GetBag().AsImage(img), image.Pt(int(x), int(y)))
+	render.DrawImageAt(render.GetBag().AsImage(lockSprite), image.Pt(int(lockScreenX), int(lockScreenY)))
 	return 1
 }
 

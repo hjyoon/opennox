@@ -12,10 +12,10 @@ import (
 )
 
 //export nox_xxx_edgeDraw_480EF0
-func nox_xxx_edgeDraw_480EF0(sprite *nox_video_bag_image_t, x, y C.int, startLight, endLight *C.int,
-	bottom, left, right, trimBottom, unused C.int,
+func nox_xxx_edgeDraw_480EF0(sprite *nox_video_bag_image_t, spriteScreenX, spriteScreenY C.int, startRGB, endRGB *C.int,
+	bottomClipY, leftClipX, rightClipX, trimBottomRows, unused C.int,
 ) *C.int {
-	return (*C.int)(drawWallEdge_480EF0(noxrender.ImageHandle(unsafe.Pointer(sprite)), int32(x), int32(y),
-		(*[3]uint32)(unsafe.Pointer(startLight)), (*[3]uint32)(unsafe.Pointer(endLight)),
-		int32(bottom), int32(left), int32(right), int32(trimBottom)))
+	return (*C.int)(drawGradientWallSprite_480EF0(noxrender.ImageHandle(unsafe.Pointer(sprite)), int32(spriteScreenX), int32(spriteScreenY),
+		(*[3]uint32)(unsafe.Pointer(startRGB)), (*[3]uint32)(unsafe.Pointer(endRGB)),
+		int32(bottomClipY), int32(leftClipX), int32(rightClipX), int32(trimBottomRows)))
 }

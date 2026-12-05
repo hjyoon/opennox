@@ -63,8 +63,8 @@ func TestQuestWallDamage534BC0AndOcclusion534FC0(t *testing.T) {
 	s.Walls.ResetDefs()
 	loadDamageTestWallDefinition(t, s, "StoneWall")
 	loadDamageTestWallDefinition(t, s, "MagicWallSystemUseOnly")
-	s.spells.walls.Init(s)
-	t.Cleanup(s.spells.walls.Free)
+	s.spells.walls.initializeMagicWallPool_4FF730(s)
+	t.Cleanup(s.spells.walls.releaseMagicWallPool_4FF770)
 
 	flags := (noxflags.GameModeQuest | noxflags.GameHost) &^ noxflags.GetGame()
 	noxflags.SetGame(flags)

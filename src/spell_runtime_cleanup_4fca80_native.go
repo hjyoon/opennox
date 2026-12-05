@@ -29,11 +29,9 @@ func spellRuntimeCleanupNative4FCA80(deps spellRuntimeCleanupNativeDeps4FCA80) i
 	)
 }
 
-// nox_xxx_freeSpellRelated_4FCA80 binds the original cleanup to native-width
-// allocator and Object handles. Its sole decoded caller is Go-owned session
-// teardown, so no public C entrypoint is needed.
-func nox_xxx_freeSpellRelated_4FCA80() int32 {
-	s := noxServer
+// releaseSpellRuntime_4FCA80 releases duration and gesture storage and
+// schedules the scripted caster for deletion. GAME.EXE PE32 offset 0xFCA80.
+func (s *Server) releaseSpellRuntime_4FCA80() int32 {
 	return spellRuntimeCleanupNative4FCA80(spellRuntimeCleanupNativeDeps4FCA80{
 		freeDurations: s.Spells.Free,
 		loadMagicClass: func() alloc.ClassT[server.MagicEntityClass] {

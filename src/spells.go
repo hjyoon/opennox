@@ -25,11 +25,9 @@ type serverSpells struct {
 func (sp *serverSpells) Init(s *Server) {
 	sp.duration.Init(s)
 	sp.missiles.Init(s)
-	sp.walls.Init(s)
 }
 
 func (sp *serverSpells) Free() {
-	sp.walls.Free()
 	sp.missiles.Free()
 	sp.duration.Free()
 }

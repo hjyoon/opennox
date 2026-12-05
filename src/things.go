@@ -206,7 +206,9 @@ func readImageResource_42F660(file *binfile.MemFile) error {
 	}
 }
 
-func (s *Server) nox_read_things_alternative_4E2B60() error {
+// loadServerThings_4E2B60 rebuilds the server object types from the thing
+// archive. GAME.EXE PE32 file offset 0xE2B60.
+func (s *Server) loadServerThings_4E2B60() error {
 	s.Server.FreeObjectTypes()
 	buf, bfree := alloc.Make([]byte{}, 256*1024)
 	defer bfree()

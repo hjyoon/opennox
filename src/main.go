@@ -355,11 +355,11 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		noxflags.SetEngine(noxflags.EngineNoSoftLights)
 	}
 	if fname := *fRecord; fname != "" {
-		if err := noxServer.nox_xxx_replayStartSave_4D3370(fname); err != nil {
+		if err := noxServer.startReplayRecording_4D3370(fname); err != nil {
 			return err
 		}
 	} else if fname = *fReplay; fname != "" {
-		if err := noxServer.nox_xxx_replayFileOpen_4D34C0(fname); err != nil {
+		if err := noxServer.openReplayPlayback_4D34C0(fname); err != nil {
 			return err
 		}
 	}

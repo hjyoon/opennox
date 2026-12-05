@@ -18,11 +18,11 @@ import (
 )
 
 type spellWall struct {
-	s         *Server
-	alloc     alloc.ClassT[server.MagicWall] // Original allocator slot 00753968.
-	list      *server.MagicWall              // Original list head 0075396C.
-	lvlLength []int
-	saved     []server.MagicWallSave // Original staging count and buffer at 00753970 and 00753978.
+	s                       *Server
+	magicWallPool_753968    alloc.ClassT[server.MagicWall]
+	activeMagicWalls_75396C *server.MagicWall
+	halfSpanByLevel_5BC2F4  []int                  // GAME.EXE PE32 file offset 0x1BC2F4.
+	savedMagicWalls_753978  []server.MagicWallSave // Original count at 00753970.
 }
 
 func (sp *spellWall) createSavedMagicWallSpell_5002D0(playerUnit *server.Object) {
@@ -34,33 +34,34 @@ func (sp *spellWall) createSavedMagicWallSpell_5002D0(playerUnit *server.Object)
 	sp.s.spells.duration.New(spell.SPELL_WALL, playerUnit, playerUnit, playerUnit, &acceptArgs, 3, nil, nil, nil, 0)
 }
 
-func (sp *spellWall) Init(srv *Server) {
-	sp.s = srv
-	sp.saved = nil
-	sp.lvlLength = []int{
-		7, // def?
-		3, // lvl 1
-		4, // lvl 2
-		5, // lvl 3
-		6, // lvl 4
-		7, // lvl 5
-	}
-	sp.alloc = alloc.NewClassT("MagicWall", server.MagicWall{}, (sp.lvlLength[0]*2+1)*common.MaxPlayers)
+// initializeMagicWallPool_4FF730 allocates the server's magic wall records
+// and clears the save staging count. GAME.EXE PE32 offset 0xFF730.
+func (sp *spellWall) initializeMagicWallPool_4FF730(gameServer *Server) {
+	sp.s = gameServer
+	sp.savedMagicWalls_753978 = nil
+	sp.halfSpanByLevel_5BC2F4 = []int{7, 3, 4, 5, 6, 7}
+	maxWallSpan := sp.halfSpanByLevel_5BC2F4[0]*2 + 1
+	sp.magicWallPool_753968 = alloc.NewClassT("MagicWall", server.MagicWall{}, maxWallSpan*common.MaxPlayers)
 }
 
-func (sp *spellWall) Free() {
-	sp.alloc.Free()
-	sp.list = nil
-	sp.saved = nil
+// releaseMagicWallPool_4FF770 frees the pool at session shutdown. GAME.EXE
+// clears the allocator, active-list head, and save count at PE32 offset 0xFF770.
+func (sp *spellWall) releaseMagicWallPool_4FF770() {
+	sp.magicWallPool_753968.Free()
+	sp.magicWallPool_753968.Class = nil
+	sp.activeMagicWalls_75396C = nil
+	sp.savedMagicWalls_753978 = nil
 }
 
-func (sp *spellWall) Reset() {
-	sp.alloc.FreeAllObjects()
-	sp.list = nil
+// resetMagicWallPoolForMap_4FF790 returns the active records to the pool.
+// GAME.EXE PE32 file offset 0xFF790 leaves the staged save records available.
+func (sp *spellWall) resetMagicWallPoolForMap_4FF790() {
+	sp.magicWallPool_753968.FreeAllObjects()
+	sp.activeMagicWalls_75396C = nil
 }
 
 func (sp *spellWall) allocateMagicWall_4FFE80(spell *server.DurSpell, wallTile *server.Wall, overlaysExistingWall uint32, restoreTileIndex byte, restoreDirection byte, restoreVariation byte) *server.MagicWall {
-	record := sp.alloc.NewObject()
+	record := sp.magicWallPool_753968.NewObject()
 	if record == nil {
 		return nil
 	}
@@ -72,12 +73,12 @@ func (sp *spellWall) allocateMagicWall_4FFE80(spell *server.DurSpell, wallTile *
 	record.RestoreVariation = restoreVariation
 	record.Spell = spell
 	record.ReplicatedPlayers = 0
-	record.Next = sp.list
+	record.Next = sp.activeMagicWalls_75396C
 	record.Previous = nil
-	if sp.list != nil {
-		sp.list.Previous = record
+	if sp.activeMagicWalls_75396C != nil {
+		sp.activeMagicWalls_75396C.Previous = record
 	}
-	sp.list = record
+	sp.activeMagicWalls_75396C = record
 	return record
 }
 
@@ -95,12 +96,12 @@ func (sp *spellWall) removeMagicWall_4FF870(record *server.MagicWall) {
 	if prev := record.Previous; prev != nil {
 		prev.Next = record.Next
 	} else {
-		sp.list = record.Next
+		sp.activeMagicWalls_75396C = record.Next
 	}
 	if next := record.Next; next != nil {
 		next.Previous = record.Previous
 	}
-	sp.alloc.FreeObjectFirst(record)
+	sp.magicWallPool_753968.FreeObjectFirst(record)
 }
 
 func (sp *spellWall) sendMagicWallRestoreOrRemove_4FF900(record *server.MagicWall) {
@@ -129,7 +130,7 @@ func (sp *spellWall) sendMagicWallRestoreOrRemove_4FF900(record *server.MagicWal
 }
 
 func (sp *spellWall) applySavedWallDirections_5004D0() {
-	for it := sp.list; it != nil; it = it.Next {
+	for it := sp.activeMagicWalls_75396C; it != nil; it = it.Next {
 		if it.OverlaysExistingWall == 1 {
 			it.Wall.Direction = it.RestoreDirection
 		}
@@ -137,7 +138,7 @@ func (sp *spellWall) applySavedWallDirections_5004D0() {
 }
 
 func (sp *spellWall) applyMagicWallDirections_5004F0() {
-	for it := sp.list; it != nil; it = it.Next {
+	for it := sp.activeMagicWalls_75396C; it != nil; it = it.Next {
 		if it.OverlaysExistingWall == 1 {
 			it.Wall.Direction = it.OverlayDirection
 		}
@@ -145,13 +146,13 @@ func (sp *spellWall) applyMagicWallDirections_5004F0() {
 }
 
 func (sp *spellWall) clearMagicWallRecipientBits_4FF990(bits uint32) {
-	for it := sp.list; it != nil; it = it.Next {
+	for it := sp.activeMagicWalls_75396C; it != nil; it = it.Next {
 		it.ReplicatedPlayers &^= bits
 	}
 }
 
 func (sp *spellWall) removeMagicWallAt_4FF840(wallTile *server.Wall) {
-	it := sp.list
+	it := sp.activeMagicWalls_75396C
 	if it == nil {
 		return
 	}
@@ -172,7 +173,7 @@ func (sp *spellWall) replicateMagicWallsToPlayer_4FF7B0(player *server.Player) {
 		return
 	}
 	recipientBit := uint32(1) << player.PlayerInd
-	for record := sp.list; record != nil; record = record.Next {
+	for record := sp.activeMagicWalls_75396C; record != nil; record = record.Next {
 		if player.StatusFlags&0x10 != 0 {
 			if record.ReplicatedPlayers&recipientBit == 0 {
 				wallTile := record.Wall
@@ -201,7 +202,7 @@ func (sp *spellWall) transferMagicWallSave_5000B0(file *cryptfile.CryptFile, pla
 			return 1
 		}
 		sp.createSavedMagicWallSpell_5002D0(playerUnit)
-		sp.saved = nil
+		sp.savedMagicWalls_753978 = nil
 		for i := 0; i < int(wallCount); i++ {
 			overlaysExistingWall, _ := file.ReadU32()
 			x, _ := file.ReadU8()
@@ -213,7 +214,7 @@ func (sp *spellWall) transferMagicWallSave_5000B0(file *cryptfile.CryptFile, pla
 			variation, _ := file.ReadU8()
 			direction, _ := file.ReadU8()
 			health, _ := file.ReadU8()
-			sp.saved = append(sp.saved, server.MagicWallSave{
+			sp.savedMagicWalls_753978 = append(sp.savedMagicWalls_753978, server.MagicWallSave{
 				GridX: x, GridY: y,
 				OverlaysExistingWall: overlaysExistingWall,
 				RestoreTileIndex:     restoreTileIndex,
@@ -229,14 +230,14 @@ func (sp *spellWall) transferMagicWallSave_5000B0(file *cryptfile.CryptFile, pla
 	} else {
 		file.WriteU16(1)
 		wallCount := 0
-		for it := sp.list; it != nil; it = it.Next {
+		for it := sp.activeMagicWalls_75396C; it != nil; it = it.Next {
 			wallCount++
 		}
 		if wallCount > 0xff {
 			return 0
 		}
 		file.WriteU8(byte(wallCount))
-		for it := sp.list; it != nil; it = it.Next {
+		for it := sp.activeMagicWalls_75396C; it != nil; it = it.Next {
 			file.WriteU32(it.OverlaysExistingWall)
 			file.WriteU8(it.Wall.GridX)
 			file.WriteU8(it.Wall.GridY)
@@ -255,7 +256,7 @@ func (sp *spellWall) transferMagicWallSave_5000B0(file *cryptfile.CryptFile, pla
 var _ = [1]struct{}{}[16-unsafe.Sizeof(server.MagicWallSave{})]
 
 func (sp *spellWall) associateSavedWalls_5003B0(caster *server.Object) int32 {
-	if len(sp.saved) == 0 {
+	if len(sp.savedMagicWalls_753978) == 0 {
 		return 1
 	}
 	var wallSpell *server.DurSpell
@@ -273,7 +274,7 @@ func (sp *spellWall) associateSavedWalls_5003B0(caster *server.Object) int32 {
 	wallSpell.Destroy = legacy.SpellWallDestroyPointer_500080()
 	wallSpell.Target = nil
 
-	for _, savedWall := range sp.saved {
+	for _, savedWall := range sp.savedMagicWalls_753978 {
 		wallTile := sp.s.Walls.GetWallAtGrid(image.Pt(int(savedWall.GridX), int(savedWall.GridY)))
 		if wallTile != nil {
 			wallTile.Direction = savedWall.Direction
@@ -290,7 +291,7 @@ func (sp *spellWall) associateSavedWalls_5003B0(caster *server.Object) int32 {
 		}
 		sp.allocateMagicWall_4FFE80(wallSpell, wallTile, savedWall.OverlaysExistingWall, savedWall.RestoreTileIndex, savedWall.RestoreDirection, savedWall.RestoreVariation)
 	}
-	sp.saved = nil
+	sp.savedMagicWalls_753978 = nil
 	return 1
 }
 
@@ -321,7 +322,7 @@ func (sp *spellWall) Create(spl *server.DurSpell) int {
 	centerY := y1
 	centerWallDirection := wallDirectionFromAim_4FFA40(aimDirection)
 	if sp.placeMagicWallSegment_4FFD00(spl, x1, y1, centerWallDirection) != 0 {
-		for i := 0; i < sp.lvlLength[spl.Level]; i++ {
+		for i := 0; i < sp.halfSpanByLevel_5BC2F4[spl.Level]; i++ {
 			x1 = stepMagicWallX_4FFEF0(aimDirection, centerX, x1, false)
 			y1 = stepMagicWallY_4FFFB0(aimDirection, centerY, y1, false)
 			wallDirection := magicWallDirectionAt_4FF9B0(aimDirection, centerX, centerY, x1, y1)
@@ -331,7 +332,7 @@ func (sp *spellWall) Create(spl *server.DurSpell) int {
 		}
 		x2 := centerX
 		y2 := centerY
-		for j := 0; j < sp.lvlLength[spl.Level]; j++ {
+		for j := 0; j < sp.halfSpanByLevel_5BC2F4[spl.Level]; j++ {
 			x2 = stepMagicWallX_4FFEF0(aimDirection, centerX, x2, true)
 			y2 = stepMagicWallY_4FFFB0(aimDirection, centerY, y2, true)
 			wallDirection := magicWallDirectionAt_4FF9B0(aimDirection, centerX, centerY, x2, y2)
@@ -505,7 +506,7 @@ func (sp *spellWall) Update(spl *server.DurSpell) int {
 // Destroy corresponds to the original duration spell callback at 00500080.
 func (sp *spellWall) Destroy(spl *server.DurSpell) {
 	var next *server.MagicWall
-	for it := sp.list; it != nil; it = next {
+	for it := sp.activeMagicWalls_75396C; it != nil; it = next {
 		next = it.Next
 		if it.Spell == spl {
 			sp.removeMagicWall_4FF870(it)

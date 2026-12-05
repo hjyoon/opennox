@@ -568,7 +568,7 @@ func (s *Server) MainLoop() error {
 	}
 	s.Rand.Reset()
 	s.SetInitialFrame()
-	if err := s.newSession(); err != nil {
+	if err := s.startServerSession_4D1660(); err != nil {
 		return err
 	}
 	//if err := initGameSession435CC0(); err != nil {
@@ -610,7 +610,7 @@ func mainloopConnectOrHost() (again bool, _ error) {
 		return true, err
 	}
 	if noxflags.HasGame(noxflags.GameHost) {
-		if err := noxServer.newSession(); err != nil {
+		if err := noxServer.startServerSession_4D1660(); err != nil {
 			return false, err
 		}
 	}
@@ -654,7 +654,7 @@ func mainloopReset() error {
 	}
 	mainloopConnectResultOK = false
 	if noxflags.HasGame(noxflags.GameHost) {
-		noxServer.nox_xxx_servEndSession_4D3200()
+		noxServer.closeServerSession_4D3200()
 	}
 	if noxflags.HasGame(noxflags.GameClient) {
 		setupClientSession_437190()
@@ -899,7 +899,7 @@ func CONNECT_RESULT_FAIL(err error) {
 	noxflags.UnsetGame(noxflags.GameMapDownloadPending)
 	mainloopConnectResultOK = false
 	if noxflags.HasGame(noxflags.GameHost) {
-		noxServer.nox_xxx_servEndSession_4D3200()
+		noxServer.closeServerSession_4D3200()
 	}
 	if noxflags.HasGame(noxflags.GameClient) {
 		setupClientSession_437190()

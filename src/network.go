@@ -190,8 +190,10 @@ func (c *Client) clientSendInputMouse(pli ntype.PlayerInd, mp image.Point) bool 
 	return c.srv.NetList.AddToMsgListCli(pli, netlist.Kind0, buf)
 }
 
-func (s *Server) listen(ctx context.Context, port int) error {
-	narg := &netstr.Options{
+// openGameListener_4DEBC0 attaches the host's game stream callbacks and binds
+// its UDP listener. GAME.EXE PE32 file offset 0xDEBC0.
+func (s *Server) openGameListener_4DEBC0(ctx context.Context, port int) error {
+	options := &netstr.Options{
 		Port:       port,
 		Max:        s.getServerMaxPlayers(),
 		BufferSize: 2048,
@@ -205,7 +207,7 @@ func (s *Server) listen(ctx context.Context, port int) error {
 		CheckPass: noxnetCheckPassword,
 	}
 	s.SetUpdateFunc2(s.checkPingLimits)
-	return s.Listen(ctx, narg)
+	return s.Listen(ctx, options)
 }
 
 func nox_xxx_servNetInitialPackets_552A80_discover(src, dst []byte) int {

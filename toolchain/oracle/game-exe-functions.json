@@ -3836,6 +3836,13 @@
       "purpose": "Set the server map file load failure DWORD at 0074E67C."
     },
     {
+      "name": "startServerSession_4D1660",
+      "address": "0x004D1660",
+      "size": 387,
+      "sha256": "a827d328567e1b31fc71991775afc1c07eaffdb362ba43e3db2198ef33b0ba72",
+      "purpose": "Initialize the player and packet state, allocate server resources in order, and open a game listener outside campaign mode."
+    },
+    {
       "name": "original_player_camper_reset_call_4D16D6",
       "address": "0x004D16D6",
       "size": 5,
@@ -4018,6 +4025,13 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
     },
     {
+      "name": "closeServerSession_4D3200",
+      "address": "0x004D3200",
+      "size": 209,
+      "sha256": "9d1e23329061f8797e2efbe104d3fcfbc1865118fd906e2eef16020660041ce3",
+      "purpose": "Release the magic wall pool and replay handlers before map cleanup. Release remaining world state and close the network outside campaign mode."
+    },
+    {
       "name": "nox_xxx_freeSpellRelated_4FCA80_call_4D3254",
       "address": "0x004D3254",
       "size": 5,
@@ -4030,6 +4044,41 @@
       "size": 5,
       "sha256": "b16465f2876bcd37cce12721331e2bc475bf0e24189b447cdd27bcdc38e0b966",
       "purpose": "the sole decoded direct rel32 call from session teardown to trade allocation cleanup at 0050E300"
+    },
+    {
+      "name": "removeTemporaryPlayerSave_4D32E0",
+      "address": "0x004D32E0",
+      "size": 48,
+      "sha256": "5cd95c4cc9c43c18608691f5275da7162cc943597a14b905cc5e78fa69ffc246",
+      "purpose": "Format and delete the session temporary player save after the last network queue reset."
+    },
+    {
+      "name": "startReplayRecording_4D3370",
+      "address": "0x004D3370",
+      "size": 57,
+      "sha256": "ca020882da8e995d5b39d0025c5347d77891824bdbdeb86cba707873c9b54715",
+      "purpose": "Open and store the replay recording handle and set the recording engine flag on success."
+    },
+    {
+      "name": "stopReplayRecording_4D33B0",
+      "address": "0x004D33B0",
+      "size": 45,
+      "sha256": "4c4bae5a2d48402c5c4e66eba0ef3912bf35f21355996454210e889a8f9b5029",
+      "purpose": "Close a valid recording handle, restore its sentinel, and clear the recording engine flag."
+    },
+    {
+      "name": "openReplayPlayback_4D34C0",
+      "address": "0x004D34C0",
+      "size": 105,
+      "sha256": "b5932e52344911d057aff776abaf6108c2adb8b443742f583748c3088d29fffd",
+      "purpose": "Open the playback handle, reset pending frame and opcode state, and enter observer mode on success."
+    },
+    {
+      "name": "stopReplayPlayback_4D3530",
+      "address": "0x004D3530",
+      "size": 79,
+      "sha256": "40cafad578f082ee365095296f88c6b755189ada0faeab8ff57624fdbf1714b3",
+      "purpose": "Close a valid playback handle, clear the two header readiness words and the playback engine flag, and leave the observer."
     },
     {
       "name": "releaseMapgenStaging_4D3C30",
@@ -4569,6 +4618,20 @@
       "size": 752,
       "sha256": "45f4beb28330a5a639f26072d99f53d7fc0afbb6a5724d80e343094fa30eb00b",
       "purpose": "disconnect one player, clear native-width unit and update-data state, reset the ordered protection handles, then clear the remaining players' per-client state"
+    },
+    {
+      "name": "openGameListener_4DEBC0",
+      "address": "0x004DEBC0",
+      "size": 104,
+      "sha256": "86c0317e46c1c6184be45e6e1ef8184a6158af0f00d64afc2ed0e7a055c0b197",
+      "purpose": "Prepare the game stream options, including the 2048-byte buffer and host callbacks, before opening the listener."
+    },
+    {
+      "name": "closeGameListener_4DEC60",
+      "address": "0x004DEC60",
+      "size": 27,
+      "sha256": "040ee7549f2450cf189e6487f42560770320da016daef51728113bb4c0b230aa",
+      "purpose": "Send the server close message, close the game stream, and shut down the transport."
     },
     {
       "name": "original_wall_destroyed_packet_4DF0A0",
@@ -12486,6 +12549,27 @@
       "size": 10,
       "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
       "purpose": "the exact ten NOP bytes separating unit-buff updates from the next physical function at 004FF730"
+    },
+    {
+      "name": "initializeMagicWallPool_4FF730",
+      "address": "0x004FF730",
+      "size": 52,
+      "sha256": "077d7d4d55f95b8f9365b49005ff4c99b112c339c0c615fe42cd596f9860d8b9",
+      "purpose": "Allocate the magic wall records using the level-zero span and clear the staged save count."
+    },
+    {
+      "name": "releaseMagicWallPool_4FF770",
+      "address": "0x004FF770",
+      "size": 32,
+      "sha256": "abb30bd96348bebc4601c380d014efb84947579d9eee539a69dd5284a38b7a9b",
+      "purpose": "Free the magic wall allocator and zero the allocator, active-list head, and staged save count."
+    },
+    {
+      "name": "resetMagicWallPoolForMap_4FF790",
+      "address": "0x004FF790",
+      "size": 25,
+      "sha256": "fedbacaa5f1a0b08fc6453fef88438e493a68bdca9ec616743e7a12342c2a749",
+      "purpose": "Return all active magic wall records to their pool and clear the list head. Keep the staged save records."
     },
     {
       "name": "nox_xxx_spellDurationBased_4FEBA0_call_500318",
@@ -25020,6 +25104,20 @@
       "purpose": "Original map exit script marker, rule filename, objective type and error names, DebugData directive keys, and Quest and autosave literals."
     },
     {
+      "name": "temporaryPlayerSavePathFormat_5B72F4",
+      "address": "0x005B72F4",
+      "size": 19,
+      "sha256": "6bfc015d7389ac86c30cefa69af4d326da7020f4b59a77abf4da114ef9470473",
+      "purpose": "NUL-terminated Windows path format for the temporary player save removed at session teardown."
+    },
+    {
+      "name": "replayFileHandleSentinels_5B7330",
+      "address": "0x005B7330",
+      "size": 8,
+      "sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca",
+      "purpose": "Initial signed 32-bit invalid handles for replay recording and playback."
+    },
+    {
       "name": "quest_report_silver_key_type_name_4D9A3F",
       "address": "0x005B79A0",
       "size": 10,
@@ -25991,6 +26089,13 @@
       "size": 6,
       "sha256": "009325f16df1c34c06ffe940bef2e363e42f94c43bd30f6216756ef804939ee4",
       "purpose": "the exact NUL-terminated Glyph object type key lazily cached by duration-spell creation before its caster-or-Glyph admission gate"
+    },
+    {
+      "name": "magicWallHalfSpanByLevel_5BC2F4",
+      "address": "0x005BC2F4",
+      "size": 24,
+      "sha256": "1e4578a1f45515c93329402f1cd196566b75c82f6383a55cd8f9fc495226f668",
+      "purpose": "Six signed 32-bit half-spans for Magic Wall. The first value sizes the server record pool."
     },
     {
       "name": "quest_journal_qualifier_separator_5009B0",

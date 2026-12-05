@@ -51,11 +51,9 @@ func spellRuntimeInitNative4FC9B0(deps spellRuntimeInitNativeDeps4FC9B0) int32 {
 	)
 }
 
-// nox_xxx_allocSpellRelatedArrays_4FC9B0 binds the original initializer to
-// native-width allocator and Object handles. There is no public C entrypoint:
-// the only decoded GAME.EXE caller is the Go-owned new-session initializer.
-func nox_xxx_allocSpellRelatedArrays_4FC9B0() int32 {
-	s := noxServer
+// initializeSpellRuntime_4FC9B0 creates the duration and gesture pools,
+// the scripted caster, and the type caches. GAME.EXE PE32 offset 0xFC9B0.
+func (s *Server) initializeSpellRuntime_4FC9B0() int32 {
 	return spellRuntimeInitNative4FC9B0(spellRuntimeInitNativeDeps4FC9B0{
 		initDurations: func() int32 {
 			if s.Spells.Init() {

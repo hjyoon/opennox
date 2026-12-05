@@ -646,10 +646,12 @@ func (s *Server) updateObjectForNearbyPlayer_5193B0(worldObject, recipientUnit *
 	}
 }
 
-func (s *Server) newSession() error {
+// startServerSession_4D1660 initializes server resources and the host listener.
+// GAME.EXE PE32 file offset 0xD1660.
+func (s *Server) startServerSession_4D1660() error {
 	gameLog.Println("new server session")
 	legacy.ResetServerSessionLatch_4D15C0()
-	legacy.SetImportantRecipientMask_85B404(0x80000000)
+	legacy.SetImportantRecipientMask_85B404(uint32(1) << server.HostPlayerIndex)
 	s.Players.SetHost(nil, nil)
 	legacy.ClearQuestPlayerState_4D7B40()
 	legacy.SetWOLReconnectExpired_41E4B0(0)
@@ -660,12 +662,12 @@ func (s *Server) newSession() error {
 	legacy.ResetImportantRateControls_4E4EF0()
 	legacy.ResetImportantSendCounters_4E4ED0()
 	s.Audio.Init(s.Server)
-	s.Audio.OnSound(func(id sound.ID, kind int, obj *server.Object, pos types.Pointf) {
+	s.Audio.OnSound(func(id sound.ID, kind int, source *server.Object, position types.Pointf) {
 		if kind != 2 {
-			s.ai.enqueueMonsterSound_50CD40(id, obj, pos)
+			s.ai.enqueueMonsterSound_50CD40(id, source, position)
 		}
 	})
-	if err := s.nox_read_things_alternative_4E2B60(); err != nil {
+	if err := s.loadServerThings_4E2B60(); err != nil {
 		return err
 	}
 	legacy.LoadMOTD_4463E0(serverMOTDSlot)
@@ -675,18 +677,18 @@ func (s *Server) newSession() error {
 	if legacy.LoadMapHazardTypes_518770() == 0 {
 		return errors.New("sub_518770 failed")
 	}
-	noxflags.HasGame(noxflags.GameMapEditor)
-	initObjects := s.Objs.Init
+	const objectPoolCapacity_4D16F9 = 5000
+	allocateObjectPool := s.Objs.Init
 	if e2e.highObjectAddresses {
-		initObjects = s.Objs.InitHigh
+		allocateObjectPool = s.Objs.InitHigh
 	}
-	if !initObjects(5000) {
+	if !allocateObjectPool(objectPoolCapacity_4D16F9) {
 		return errors.New("nox_xxx_allocClassArrayObjects_4E3360 failed")
 	}
 	s.Map.Init()
 	s.AI.Paths.Init(s.Server)
 	s.spells.Init(s)
-	if nox_xxx_allocSpellRelatedArrays_4FC9B0() == 0 {
+	if s.initializeSpellRuntime_4FC9B0() == 0 {
 		return errors.New("nox_xxx_allocSpellRelatedArrays_4FC9B0 failed")
 	}
 	s.MapGroups.Init()
@@ -702,12 +704,13 @@ func (s *Server) newSession() error {
 	if legacy.InitVotePool_5066D0() == 0 {
 		return errors.New("nox_xxx_allocVoteArray_5066D0 failed")
 	}
+	s.spells.walls.initializeMagicWallPool_4FF730(s) // GAME.EXE 004D176F, after the vote pool.
 	if legacy.ResolveMonsterDefinitionTypes_517520() == 0 {
 		return errors.New("nox_xxx_monsterList_517520 failed")
 	}
 	legacy.LoadServerAccessLists_416920()
 	if !noxflags.HasGame(noxflags.GameModeCoop) {
-		if err := s.listen(context.Background(), s.ServerPort()); err != nil {
+		if err := s.openGameListener_4DEBC0(context.Background(), s.ServerPort()); err != nil {
 			return err
 		}
 	}
@@ -722,7 +725,7 @@ func (s *Server) newSession() error {
 	startupMap := legacy.CurrentMapFilename_409B30()
 	return completeServerSessionStartup(func() error {
 		return s.StartServices(isDedicatedServer)
-	}, s.nox_xxx_servEndSession_4D3200, func() {
+	}, s.closeServerSession_4D3200, func() {
 		// Normal session teardown selects the menu/default map and mode. A
 		// startup retry must retain the caller's original selection instead.
 		s.setCurrentMapFilename_409D70(startupMap)
@@ -731,14 +734,17 @@ func (s *Server) newSession() error {
 	})
 }
 
-func (s *Server) nox_xxx_servEndSession_4D3200() {
+// closeServerSession_4D3200 releases the listener and all session-owned world
+// state. GAME.EXE PE32 file offset 0xD3200.
+func (s *Server) closeServerSession_4D3200() {
 	s.maybeStopRegister()
 	s.ai.freeMonsterSoundEvents_50D1E0()
 	resetCoopSaveState_4DB100()
 	legacy.ResetMapPolygons_421B10()
 	legacy.FreePendingOwnership_516F10()
-	s.nox_xxx_replayStopSave_4D33B0()
-	s.nox_xxx_replayStopReadMB_4D3530()
+	s.spells.walls.releaseMagicWallPool_4FF770()
+	s.stopReplayRecording_4D33B0()
+	s.stopReplayPlayback_4D3530()
 	s.Players.ResetAll()
 	legacy.FreeMOTD_446490(serverMOTDSlot)
 	legacy.FreePrivatePlayerRecords_4259F0()
@@ -750,7 +756,7 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	s.springs.Reset()
 	s.abilities.Free()
 	s.spells.Free()
-	nox_xxx_freeSpellRelated_4FCA80()
+	s.releaseSpellRuntime_4FCA80()
 	s.AI.Paths.Free()
 	s.Map.Free()
 	s.Audio.Free()
@@ -763,10 +769,11 @@ func (s *Server) nox_xxx_servEndSession_4D3200() {
 	s.FreeObjectTypes()
 	freeMapObjectTypeTOC_42BF80()
 	if !noxflags.HasGame(noxflags.GameModeCoop) {
-		s.Nox_server_netCloseHandler_4DEC60()
+		s.CloseGameListener_4DEC60()
 	}
 	legacy.ClearPlayerProtectionRecords_56F3B0()
 	s.NetList.ResetAll()
+	// GAME.EXE 004D32E0 deletes the save named by the format at 005B72F4.
 	_ = ifs.Remove(datapath.Save("_temp_.dat"))
 }
 
@@ -1178,7 +1185,7 @@ func (s *Server) resetServerMapState_4D12E0(preservationMode int32) {
 	} else {
 		s.SpellCancellationTraversal4FCEB0(legacy.MapCleanupDiscardPlayerState)
 	}
-	s.spells.walls.Reset()
+	s.spells.walls.resetMagicWallPoolForMap_4FF790()
 	s.resetPlayersForDepartingMap_4D136A()
 	s.drainDepartingMapObjects_4D13DD(preservationMode)
 	s.resetSurvivingMapUnits_4D13FE()

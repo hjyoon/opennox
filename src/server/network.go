@@ -166,13 +166,20 @@ func (s *Server) StartServices(dedicated bool) error {
 	return nil
 }
 
-func (s *Server) Nox_server_netCloseHandler_4DEC60() {
+// CloseGameListener_4DEC60 sends the server-close message before releasing
+// the game listener. GAME.EXE PE32 file offset 0xDEC60.
+func (s *Server) CloseGameListener_4DEC60() {
 	s.lis.SendServerClose()
-	s.lis.Close()
+	_ = s.lis.Close()
 	s.Players.SetHost(nil, nil)
 	s.SetUpdateFunc2(nil)
 	s.stopNAT()
 	s.stopHTTP()
+}
+
+// Deprecated: Use CloseGameListener_4DEC60.
+func (s *Server) Nox_server_netCloseHandler_4DEC60() {
+	s.CloseGameListener_4DEC60()
 }
 
 // SendPlayerServerClose_4DEC50 sends the close message at PE32 file offset 0xDEC50.

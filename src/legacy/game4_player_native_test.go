@@ -302,7 +302,7 @@ func TestGame4RewardCEntryPacketsBoundsAndGuideReload(t *testing.T) {
 		return 4
 	}
 	r.bonus = func() float64 { return 1.25 }
-	r.floatInt = game3MapFloatInt
+	r.floatInt = server.X87TruncateSignedDWORD419A70
 	if got := cfixture.Game4GuideC(o, target, nil); got != 9 {
 		t.Fatalf("cached update/reloaded player=%d", got)
 	}

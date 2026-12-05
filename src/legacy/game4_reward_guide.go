@@ -31,7 +31,7 @@ var game4RewardServices = func() game4RewardRuntime {
 		name:     func(o *server.Object) string { return C.GoString(C.nox_xxx_getUnitName_4E39D0(asObjectC(o))) },
 		guide:    playerGuideByName41B420,
 		bonus:    func() float64 { return float64(nox_xxx_gamedataGetFloat_419D40(internCStr("FieldGuideDamageBonus"))) },
-		floatInt: game3MapFloatInt,
+		floatInt: server.X87TruncateSignedDWORD419A70,
 	}
 }
 

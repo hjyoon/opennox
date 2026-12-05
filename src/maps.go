@@ -320,7 +320,7 @@ func readClientMapSections_4AC432(mapPath string) error {
 		switch {
 		case sectionName == "ObjectData":
 			// GAME.EXE 004AC52C binds the client ObjectData reader for both roles.
-			sectionErr = readMapSectionWithOverride_426F40(sectionName, legacy.Nox_client_mapSpecialRWObjectData_4AC610)
+			sectionErr = readMapSectionWithOverride_426F40(sectionName, legacy.ReadClientMapObjectData_4AC610)
 		case noxflags.HasGame(noxflags.GameHost):
 			// The local server already loaded this section. GAME.EXE 004AC561 skips its payload.
 			mapFile.Seek(int64(sectionPayloadSize), io.SeekCurrent)

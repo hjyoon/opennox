@@ -19,332 +19,371 @@ import (
 
 // Stream fields remain PE32 BYTE/WORD/DWORD, independently of native object
 // and modifier pointer widths. Hooks expose only the real external services.
-type game3MapServices struct {
-	rw         func([]byte)
-	crc        func([]byte)
-	seek       func(int32)
-	sprite     func(int32, image.Point) *client.Drawable
-	failed     func()
-	typeID     func(string) uint32
-	team       func(*client.Drawable)
-	modifier   func(string) unsafe.Pointer
-	readOnly   func() bool
-	class      func(uint16, int) bool
-	toc        func(uint16) uint16
-	floatInt   func(float32) int32
-	attachWall func(*client.Drawable, int32, int32)
+type clientMapObjectServices struct {
+	transferBytes    func([]byte)
+	readAligned      func([]byte)
+	skipBytes        func(int32)
+	loadDrawable     func(int32, image.Point) *client.Drawable
+	markLoadError    func()
+	typeIndexByName  func(string) uint32
+	linkTeam         func(*client.Drawable)
+	findModifier     func(string) unsafe.Pointer
+	readOnly         func() bool
+	typeByIndex      func(uint16) *client.ObjectType
+	typeIndexForCode func(uint16) uint16
+	truncatePosition func(float32) int32
+	attachToWall     func(*client.Drawable, int32, int32)
+	markOnMinimap    func(*client.Drawable)
 }
 
-var game3MapFactory = game3MapRuntime
+var clientMapObjectServicesFactory = clientMapObjectRuntime
 
-func game3MapLoadError() {
-	GetClient().Cli().MarkDrawableLoadError_4356E0()
-}
-func game3MapFloatInt(v float32) int32 { return server.X87TruncateSignedDWORD419A70(v) }
-func game3MapTOC(v uint16) uint16      { return uint16(MapObjectTypeIndexForCode_42C2B0(v)) }
-
-func game3MapThingClass(thing *client.ObjectType, kind int) bool {
-	if thing == nil {
-		return false
-	}
-	class := uint32(thing.ObjClass)
-	switch kind {
-	case 0:
-		return class&0x400000 != 0 && uint32(thing.ObjSubClass)&0x18 != 0
-	case 1:
-		return class&0x400000 != 0
-	default:
-		return class&0x20400000 != 0
-	}
+// GAME.EXE PE32 file offset 0x4D040. Object type class is at +0x20.
+func isImmobileMapObjectType_44D040(objectType *client.ObjectType) bool {
+	return objectType != nil && objectType.ObjClass.Has(object.ClassImmobile)
 }
 
-func game3MapClass(id uint16, kind int) bool {
-	return game3MapThingClass(GetClient().Cli().Things.TypeByInd(int(id)), kind)
+// GAME.EXE PE32 file offset 0x4D060. Object type subclass is at +0x24.
+func isImmobileObeliskType_44D060(objectType *client.ObjectType) bool {
+	return isImmobileMapObjectType_44D040(objectType) &&
+		objectType.ObjSubClass.AsOther().HasAny(object.OtherVisibleObelisk|object.OtherInvisibleObelisk)
 }
 
-func game3AttachWall(d *client.Drawable, x, y int32) {
-	attachDrawableToWall_410390(d.C(), x, y)
+// GAME.EXE PE32 file offset 0x4D090.
+func isClientMapObjectType_44D090(objectType *client.ObjectType) bool {
+	return objectType != nil && objectType.ObjClass.HasAny(object.ClassImmobile|object.ClassClientPersist)
 }
 
+// ReadClientMapObjectData_4AC610 reads the client ObjectData section from the
+// active map stream. GAME.EXE PE32 file offset 0xAC610.
+func ReadClientMapObjectData_4AC610() int32 {
+	return readClientMapObjectData_4AC610(clientMapObjectServicesFactory())
+}
+
+// Deprecated: Use ReadClientMapObjectData_4AC610.
 func Nox_client_mapSpecialRWObjectData_4AC610() int32 {
-	return game3SpecialObjectData(game3MapFactory())
+	return ReadClientMapObjectData_4AC610()
 }
 
-func game3MapRuntime() game3MapServices {
-	return game3MapServices{
-		rw: func(p []byte) { _, _ = cryptfile.Global().ReadWrite(p) }, crc: func(p []byte) { _ = cryptfile.Global().ReadMaybeAlign(p) },
-		seek: func(n int32) { _ = cryptfile.Global().Seek(int64(n), io.SeekCurrent) },
-		sprite: func(id int32, p image.Point) *client.Drawable {
-			return GetClient().LoadAndLinkDrawable_45A360(int(id), p)
+func clientMapObjectRuntime() clientMapObjectServices {
+	return clientMapObjectServices{
+		transferBytes: func(dst []byte) { _, _ = cryptfile.Global().ReadWrite(dst) },
+		readAligned:   func(dst []byte) { _ = cryptfile.Global().ReadMaybeAlign(dst) },
+		skipBytes:     func(size int32) { _ = cryptfile.Global().Seek(int64(size), io.SeekCurrent) },
+		loadDrawable: func(typeIndex int32, position image.Point) *client.Drawable {
+			return GetClient().LoadAndLinkDrawable_45A360(int(typeIndex), position)
 		},
-		failed: game3MapLoadError,
-		typeID: func(name string) uint32 { return uint32(GetClient().Cli().Things.IndByID(name)) },
-		team: func(d *client.Drawable) {
-			Nox_xxx_createAtImpl_4191D0(server.TeamID(d.TeamVal.ID), &d.TeamVal, 0, int(d.NetCode32), 0)
+		markLoadError:   func() { GetClient().Cli().MarkDrawableLoadError_4356E0() },
+		typeIndexByName: func(name string) uint32 { return uint32(GetClient().Cli().Things.IndByID(name)) },
+		linkTeam: func(drawable *client.Drawable) {
+			Nox_xxx_createAtImpl_4191D0(drawable.TeamVal.ID, &drawable.TeamVal, 0, int(drawable.NetCode32), 0)
 		},
-		modifier: func(name string) unsafe.Pointer {
-			id := GetServer().S().Modif.ModifierEffectIndexByName_413290(name)
-			return unsafe.Pointer(GetServer().S().Modif.ModifierEffectByIndex_413330(id))
+		findModifier: func(name string) unsafe.Pointer {
+			index := GetServer().S().Modif.ModifierEffectIndexByName_413290(name)
+			return unsafe.Pointer(GetServer().S().Modif.ModifierEffectByIndex_413330(index))
 		},
-		readOnly: func() bool { return cryptfile.Global().ReadOnly() }, class: game3MapClass, toc: game3MapTOC, floatInt: game3MapFloatInt,
-		attachWall: game3AttachWall,
+		readOnly: func() bool { return cryptfile.Global().ReadOnly() },
+		typeByIndex: func(typeIndex uint16) *client.ObjectType {
+			return GetClient().Cli().Things.TypeByInd(int(typeIndex))
+		},
+		typeIndexForCode: func(typeCode uint16) uint16 {
+			return uint16(MapObjectTypeIndexForCode_42C2B0(typeCode))
+		},
+		truncatePosition: server.X87TruncateSignedDWORD419A70,
+		attachToWall: func(drawable *client.Drawable, wallX, wallY int32) {
+			attachDrawableToWall_410390(drawable.C(), wallX, wallY)
+		},
+		markOnMinimap: func(drawable *client.Drawable) {
+			GetClient().Cli().Objs.AddMinimapMarkerReasons_459DD0(drawable, ntype.MinimapMarkerObject)
+		},
 	}
 }
 
-type game3MapStream struct {
-	h     game3MapServices
-	count *uint32
+type clientMapObjectStream struct {
+	services         clientMapObjectServices
+	payloadBytesRead *uint32
 }
 
-func (s game3MapStream) bytes(p []byte) { s.h.rw(p); *s.count += uint32(len(p)) }
-func (s game3MapStream) u8() byte       { var p [1]byte; s.bytes(p[:]); return p[0] }
-func (s game3MapStream) u16() uint16 {
-	var p [2]byte
-	s.bytes(p[:])
-	return binary.LittleEndian.Uint16(p[:])
+func (stream clientMapObjectStream) transfer(dst []byte) {
+	stream.services.transferBytes(dst)
+	*stream.payloadBytesRead += uint32(len(dst))
 }
-func (s game3MapStream) u32() uint32 {
-	var p [4]byte
-	s.bytes(p[:])
-	return binary.LittleEndian.Uint32(p[:])
+func (stream clientMapObjectStream) byte() byte {
+	var value [1]byte
+	stream.transfer(value[:])
+	return value[0]
 }
-func (s game3MapStream) skip(n int32) { s.h.seek(n); *s.count += uint32(n) }
-func (s game3MapStream) name() string {
-	n := int(s.u8())
-	p := make([]byte, n)
-	s.bytes(p)
-	for i, b := range p {
-		if b == 0 {
-			return string(p[:i])
+func (stream clientMapObjectStream) uint16() uint16 {
+	var value [2]byte
+	stream.transfer(value[:])
+	return binary.LittleEndian.Uint16(value[:])
+}
+func (stream clientMapObjectStream) uint32() uint32 {
+	var value [4]byte
+	stream.transfer(value[:])
+	return binary.LittleEndian.Uint32(value[:])
+}
+func (stream clientMapObjectStream) skip(bytes int32) {
+	stream.services.skipBytes(bytes)
+	*stream.payloadBytesRead += uint32(bytes)
+}
+func (stream clientMapObjectStream) countedName() string {
+	name := make([]byte, stream.byte())
+	stream.transfer(name)
+	for index, char := range name {
+		if char == 0 {
+			return string(name[:index])
 		}
 	}
-	return string(p)
-}
-func game3MapFlags(d *client.Drawable, flags uint32) {
-	d.ObjFlags = object.Flags(flags | (uint32(d.ObjFlags) & 0xEEBF7E9D))
-}
-func game3MapFlags70(d *client.Drawable, flags uint32) {
-	v := d.XStatusFlags
-	v = (v & 0xffffff00) | (v & 0xa1)
-	d.XStatusFlags = flags | v
+	return string(name)
 }
 
-func game3LegacySpriteLoad(id int32, version, mapVersion int16, count *uint32, h game3MapServices) *client.Drawable {
-	s := game3MapStream{h, count}
-	code, flags := s.u32(), s.u32()
-	var pos image.Point
-	if mapVersion < 40 || version < 4 {
-		pos = image.Pt(int(int32(s.u32())), int(int32(s.u32())))
+// The preserved-bit masks are from GAME.EXE 004ABF89 and 004ABFA3.
+func applyMapDrawableFlags(drawable *client.Drawable, mapFlags uint32) {
+	drawable.ObjFlags = object.Flags(mapFlags) | (drawable.ObjFlags & 0xEEBF7E9D)
+}
+func applyMapDrawableXStatus(drawable *client.Drawable, mapXStatus uint32) {
+	drawable.XStatusFlags = mapXStatus | (drawable.XStatusFlags & 0xffffffA1)
+}
+
+// readLegacyMapDrawable_4ABDA0 reads the shared drawable fields before base
+// version 61. GAME.EXE PE32 file offset 0xABDA0.
+func readLegacyMapDrawable_4ABDA0(typeIndex int32, baseVersion, objectVersion int16, stream clientMapObjectStream) *client.Drawable {
+	objectExtent, objectFlags := stream.uint32(), stream.uint32()
+	var position image.Point
+	if objectVersion < 40 || baseVersion < 4 {
+		position = image.Pt(int(int32(stream.uint32())), int(int32(stream.uint32())))
 	} else {
-		x := math.Float32frombits(s.u32())
-		y := math.Float32frombits(s.u32())
-		pos = image.Pt(int(h.floatInt(x)), int(h.floatInt(y)))
+		x := math.Float32frombits(stream.uint32())
+		y := math.Float32frombits(stream.uint32())
+		position = image.Pt(int(stream.services.truncatePosition(x)), int(stream.services.truncatePosition(y)))
 	}
-	if mapVersion >= 10 {
-		_ = s.name()
+	if objectVersion >= 10 {
+		_ = stream.countedName() // Server object ID.
 	}
-	// These locals are undefined in the old C for the older formats. Zero is
-	// the explicit native default; no legacy stack garbage is reproduced.
-	var team byte
-	var flags70 uint32
-	if mapVersion >= 20 {
-		team = s.u8()
+	// Use explicit zero defaults for the versions that omit these fields.
+	var teamID server.TeamID
+	var xStatusFlags uint32
+	if objectVersion >= 20 {
+		teamID = server.TeamID(stream.byte())
 	}
-	if mapVersion >= 30 {
-		_ = s.u8()
+	if objectVersion >= 30 {
+		_ = stream.byte() // Inventory count.
 	}
-	if mapVersion >= 40 {
-		s.skip(4)
-		if version >= 2 {
-			var n uint16
-			if version < 5 {
-				n = uint16(s.u32())
+	if objectVersion >= 40 {
+		stream.skip(4) // Object script ID.
+		if baseVersion >= 2 {
+			var ownedCount uint16
+			if baseVersion < 5 {
+				ownedCount = uint16(stream.uint32())
 			} else {
-				n = s.u16()
+				ownedCount = stream.uint16()
 			}
-			s.skip(int32(uint16(4 * n)))
+			stream.skip(int32(uint16(4 * ownedCount)))
 		}
-		if version >= 3 {
-			flags70 = s.u32()
+		if baseVersion >= 3 {
+			xStatusFlags = stream.uint32()
 		}
 	}
-	d := h.sprite(id, pos)
-	if d == nil {
+	drawable := stream.services.loadDrawable(typeIndex, position)
+	if drawable == nil {
 		return nil
 	}
-	game3MapFlags(d, flags)
-	game3MapFlags70(d, flags70)
-	d.NetCode32 = code
-	d.TeamVal.ID = server.TeamID(team)
-	if !noxflags.HasGame(noxflags.GameFlag(1)) && team != 0 && (uint32(d.ObjClass)&0x10000000 == 0 || !noxflags.HasGame(noxflags.GameFlag(128))) {
-		h.team(d)
+	applyMapDrawableFlags(drawable, objectFlags)
+	applyMapDrawableXStatus(drawable, xStatusFlags)
+	drawable.NetCode32 = objectExtent
+	drawable.TeamVal.ID = teamID
+	if !noxflags.HasGame(noxflags.GameHost) && teamID != 0 && (!drawable.ObjClass.Has(object.ClassFlag) || !noxflags.HasGame(noxflags.GameModeChat)) {
+		stream.services.linkTeam(drawable)
 	}
-	return d
+	return drawable
 }
 
-func game3SpriteLoad(id int32, mapVersion int16, count *uint32, h game3MapServices) *client.Drawable {
-	s := game3MapStream{h, count}
-	version := int16(1)
-	if mapVersion >= 40 {
-		version = int16(s.u16())
+// GAME.EXE caches these types in zero-initialized globals without PE32 file
+// data. The constants are offsets from the legacy memory map base 005D4594.
+const (
+	mapFlagMarkerTypeIndex_7141F0        = 1309788
+	mapColorLightTypeIndex_7141F4        = 1309792
+	mapColorLightMovableTypeIndex_7141F8 = 1309796
+	mapTeamBaseTypeIndex_7141FC          = 1309800
+	mapPressurePlateTypeIndex_714200     = 1309804
+)
+
+// readMapDrawable_4AC020 reads the shared drawable fields, with an optional
+// extension in base versions 61 and later. GAME.EXE PE32 file offset 0xAC020.
+func readMapDrawable_4AC020(typeIndex int32, objectVersion int16, stream clientMapObjectStream) *client.Drawable {
+	baseVersion := int16(1)
+	if objectVersion >= 40 {
+		baseVersion = int16(stream.uint16())
 	}
-	if version < 61 {
-		return game3LegacySpriteLoad(id, version, mapVersion, count, h)
+	if baseVersion < 61 {
+		return readLegacyMapDrawable_4ABDA0(typeIndex, baseVersion, objectVersion, stream)
 	}
-	code := s.u32()
-	_ = s.u32()
-	x := math.Float32frombits(s.u32())
-	y := math.Float32frombits(s.u32())
+	objectExtent := stream.uint32()
+	_ = stream.uint32() // Object script ID.
+	x := math.Float32frombits(stream.uint32())
+	y := math.Float32frombits(stream.uint32())
 	// Preserve the two conversion calls' original Y-before-X order.
-	iy := h.floatInt(y)
-	ix := h.floatInt(x)
-	d := h.sprite(id, image.Pt(int(ix), int(iy)))
-	if d == nil {
+	positionY := stream.services.truncatePosition(y)
+	positionX := stream.services.truncatePosition(x)
+	drawable := stream.services.loadDrawable(typeIndex, image.Pt(int(positionX), int(positionY)))
+	if drawable == nil {
 		return nil
 	}
-	d.NetCode32 = code
-	if s.u8() != 0 {
-		game3MapFlags(d, s.u32())
-		s.skip(int32(s.u8()))
-		d.TeamVal.ID = server.TeamID(s.u8())
-		_ = s.u8()
-		s.skip(int32(4 * uint32(s.u16())))
-		game3MapFlags70(d, s.u32())
-		if version >= 63 {
-			s.skip(2)
-			s.skip(int32(s.u32()))
-			s.skip(4)
+	drawable.NetCode32 = objectExtent
+	if stream.byte() != 0 {
+		applyMapDrawableFlags(drawable, stream.uint32())
+		stream.skip(int32(stream.byte())) // Server object ID.
+		drawable.TeamVal.ID = server.TeamID(stream.byte())
+		_ = stream.byte() // Inventory count.
+		ownedCount := stream.uint16()
+		stream.skip(int32(4 * uint32(ownedCount))) // Owned objects' script IDs.
+		applyMapDrawableXStatus(drawable, stream.uint32())
+		if baseVersion >= 63 {
+			// 004F4530 uses 004F5580 to transfer the pickup script handler.
+			stream.skip(2)
+			stream.skip(int32(stream.uint32()))
+			stream.skip(4) // Script handler flags.
 		}
-		if version >= 64 {
-			s.skip(4)
-		}
-	}
-	if !noxflags.HasGame(noxflags.GameFlag(1)) {
-		p := memmap.PtrUint32(0x5D4594, 1309788)
-		if *p == 0 {
-			*p = h.typeID("FlagMarker")
-		}
-		if d.TeamVal.ID != 0 && d.TypeIDVal != *p {
-			h.team(d)
+		if baseVersion >= 64 {
+			stream.skip(4) // Decay frame delta.
 		}
 	}
-	return d
+	if !noxflags.HasGame(noxflags.GameHost) {
+		flagMarkerType := memmap.PtrUint32(0x5D4594, mapFlagMarkerTypeIndex_7141F0)
+		if *flagMarkerType == 0 {
+			*flagMarkerType = stream.services.typeIndexByName("FlagMarker")
+		}
+		if drawable.TeamVal.ID != 0 && drawable.TypeIDVal != *flagMarkerType {
+			stream.services.linkTeam(drawable)
+		}
+	}
+	return drawable
 }
 
-func game3LoadObject(id int32, kind int, h game3MapServices) int32 {
-	var count uint32 = 2
-	s := game3MapStream{h, &count}
-	version := int16(s.u16())
-	count = 2
-	d := game3SpriteLoad(id, version, &count, h)
-	if d == nil {
-		h.failed()
+type clientMapObjectKind uint8
+
+// Each format has an original entry point and PE32 file offset in GAME.EXE.
+const (
+	clientMapImmobileObject clientMapObjectKind = iota // 004AC7B0, offset 0xAC7B0.
+	clientMapColorLight                                // 004AC980, offset 0xAC980.
+	clientMapTeamBase                                  // 004ACE00, offset 0xACE00.
+	clientMapPressurePlate                             // 004ACEF0, offset 0xACEF0.
+	clientMapObelisk                                   // 004AD040, offset 0xAD040.
+)
+
+func readClientMapObjectPayload(typeIndex int32, kind clientMapObjectKind, services clientMapObjectServices) int32 {
+	var payloadBytesRead uint32
+	stream := clientMapObjectStream{services, &payloadBytesRead}
+	objectVersion := int16(stream.uint16())
+	drawable := readMapDrawable_4AC020(typeIndex, objectVersion, stream)
+	if drawable == nil {
+		services.markLoadError()
 		return 0
 	}
 	switch kind {
-	case 0: // movable/door-shaped object
-		flags := uint32(d.ObjClass)
-		if flags&0x80 == 0 {
-			if flags&0x200 != 0 {
-				w, ht := float32(int32(s.u32())), float32(int32(s.u32()))
-				if w > 60 {
-					w = 60
-				}
-				if ht > 60 {
-					ht = 60
-				}
-				d.Shape.Box.Width = w
-				d.Shape.Box.Height = ht
-				d.Shape.Box.Calc()
+	case clientMapImmobileObject:
+		switch {
+		case drawable.ObjClass.Has(object.ClassDoor):
+			direction := stream.uint32()
+			lockKind := byte(stream.uint32())
+			door := drawable.UnionDoor()
+			door.LockKind = lockKind
+			door.LockOverlayState = 0
+			if lockKind != 0 {
+				door.LockOverlayState = 1
 			}
-		} else {
-			direction := s.u32()
-			active := s.u32()
-			v := (*[2]byte)(unsafe.Pointer(&d.Union))
-			v[0] = 0
-			if byte(active) != 0 {
-				v[0] = 1
+			wallDirection := direction
+			if objectVersion >= 41 {
+				wallDirection = stream.uint32()
 			}
-			v[1] = byte(active)
-			index := direction
-			if version >= 41 {
-				index = s.u32()
-			}
-			d.AngleOrIdleState = byte(direction)
-			x := int32(d.WorldPosition.X) + memmap.Int32(0x587000, uintptr(uint32(client.DoorDirectionVectorsOffset_5B6E58+8*index)))/2
-			y := int32(d.WorldPosition.Y) + memmap.Int32(0x587000, uintptr(uint32(client.DoorDirectionVectorsOffset_5B6E58+4+8*index)))/2
-			h.attachWall(d, int32(x/23), int32(y/23))
+			drawable.AngleOrIdleState = byte(direction)
+			wallVectorOffset := client.DoorDirectionVectorsOffset_5B6E58 + 8*wallDirection
+			wallX := int32(drawable.WorldPosition.X) + memmap.Int32(0x587000, uintptr(wallVectorOffset))/2
+			wallY := int32(drawable.WorldPosition.Y) + memmap.Int32(0x587000, uintptr(wallVectorOffset+4))/2
+			services.attachToWall(drawable, wallX/23, wallY/23)
+		case drawable.ObjClass.Has(object.ClassTrigger):
+			width, height := float32(int32(stream.uint32())), float32(int32(stream.uint32()))
+			drawable.Shape.Box.Width = min(width, 60)
+			drawable.Shape.Box.Height = min(height, 60)
+			drawable.Shape.Box.Calc()
 		}
-	case 1:
-		transferDrawableColorLight_4AC980(d, version, s)
-	case 2: // four modifier addresses use the native pointer-bearing union
-		d.LastNetworkUpdateFrame = 0
-		d.SetActive()
-		data := (*client.DrawableUnionItem)(unsafe.Pointer(&d.Union))
-		slots := []*unsafe.Pointer{&data.EffectivenessModifier, &data.MaterialModifier, &data.FirstEnchantment, &data.SecondEnchantment}
+	case clientMapColorLight:
+		transferDrawableColorLight_4AC980(drawable, objectVersion, stream)
+	case clientMapTeamBase:
+		drawable.LastNetworkUpdateFrame = 0
+		drawable.SetActive()
+		// GAME.EXE 004ACEBD through 004ACED4 write the modifier slots and
+		// charge fields at PE32 drawable +0x1B0 through +0x1C2.
+		modifiers := (*client.DrawableUnionItem)(unsafe.Pointer(&drawable.Union))
+		slots := [4]*unsafe.Pointer{
+			&modifiers.EffectivenessModifier, &modifiers.MaterialModifier,
+			&modifiers.FirstEnchantment, &modifiers.SecondEnchantment,
+		}
 		for _, slot := range slots {
-			*slot = h.modifier(s.name())
-			data.CurrentCharges = -1
-			data.MaxCharges = -1
+			*slot = services.findModifier(stream.countedName())
+			modifiers.CurrentCharges = -1
+			modifiers.MaxCharges = -1
 		}
-		return int32(count)
-	case 3:
-		d.LastNetworkUpdateFrame = 0
-		d.SetActive()
-		d.Shape.Box.Width = float32(int32(s.u32()))
-		d.Shape.Box.Height = float32(int32(s.u32()))
-		d.Shape.Box.Calc()
-		data := (*[6]byte)(unsafe.Pointer(&d.Union))
-		copy(data[:], []byte{90, 90, 90, 10, 10, 10})
-		if version >= 41 {
-			for i := range data {
-				data[i] = s.u8()
+		return int32(payloadBytesRead)
+	case clientMapPressurePlate:
+		drawable.LastNetworkUpdateFrame = 0
+		drawable.SetActive()
+		drawable.Shape.Box.Width = float32(int32(stream.uint32()))
+		drawable.Shape.Box.Height = float32(int32(stream.uint32()))
+		drawable.Shape.Box.Calc()
+		// At PE32 drawable +0x1B0 and +0x1B3, each outline is an RGB triplet.
+		outlineRGB := (*[6]byte)(unsafe.Pointer(drawable.UnionPlateColors()))
+		*outlineRGB = [6]byte{90, 90, 90, 10, 10, 10}
+		if objectVersion >= 41 {
+			for channel := range outlineRGB {
+				outlineRGB[channel] = stream.byte()
 			}
 		}
-		return int32(count)
-	case 4:
-		if version >= 61 {
-			_ = s.u32()
-			if s.u8() == 1 {
-				GetClient().Cli().Objs.AddMinimapMarkerReasons_459DD0(d, ntype.MinimapMarkerObject)
+		return int32(payloadBytesRead)
+	case clientMapObelisk:
+		if objectVersion >= 61 {
+			_ = stream.uint32() // Mana is used by the server's 004F6F60 transfer.
+			if stream.byte() == 1 {
+				services.markOnMinimap(drawable)
 			}
 		}
 	}
-	d.LastNetworkUpdateFrame = 0
-	d.SetActive()
-	return int32(count)
+	drawable.LastNetworkUpdateFrame = 0
+	drawable.SetActive()
+	return int32(payloadBytesRead)
 }
 
 // transferDrawableColorLight_4AC980 implements the light fields following the
 // common sprite record. GAME.EXE 004ACD58 rebuilds the counts at PE32 +0x1B0.
-func transferDrawableColorLight_4AC980(drawable *client.Drawable, version int16, stream game3MapStream) {
+func transferDrawableColorLight_4AC980(drawable *client.Drawable, version int16, stream clientMapObjectStream) {
 	light := drawable.LightXferData()
 	rebuildAnimationState := false
 	for _, field := range drawableLightBaseMapFields {
-		stream.bytes(light[field.offset : field.offset+field.size])
+		stream.transfer(light[field.offset : field.offset+field.size])
 	}
 	if version >= 2 {
 		for _, field := range drawableLightAnimationMapFields {
-			stream.bytes(light[field.offset : field.offset+field.size])
+			stream.transfer(light[field.offset : field.offset+field.size])
 		}
 		if version > 40 {
 			if version >= 42 {
-				stream.bytes(light[lightMapSubtractLightOffset:lightMapAnimationFlagsOffset])
+				stream.transfer(light[lightMapSubtractLightOffset:lightMapAnimationFlagsOffset])
 			} else {
-				binary.LittleEndian.PutUint32(light[lightMapSubtractLightOffset:], uint32(stream.u8()))
+				binary.LittleEndian.PutUint32(light[lightMapSubtractLightOffset:], uint32(stream.byte()))
 			}
 		}
-		rebuildAnimationState = stream.h.readOnly()
+		rebuildAnimationState = stream.services.readOnly()
 	} else {
 		resetLegacyDrawableLightAnimation(&light)
-		if stream.h.readOnly() {
+		if stream.services.readOnly() {
 			intensity := math.Float32frombits(binary.LittleEndian.Uint32(light[lightMapIntensityOffset:]))
 			fixedIntensity := int32(binary.LittleEndian.Uint32(light[lightMapFixedIntensityOffset:]))
 			if intensity <= 63 && float64(fixedIntensity)*(*memmap.PtrFloat64(0x581450, 9752)) <= (*memmap.PtrFloat64(0x581450, 9744)) {
 				rebuildAnimationState = true
 			} else {
 				invLightClampLegacy4F5AA0(&light, func(v float32) uint32 { return uint32(client.LightRadius(v)) })
-				rebuildAnimationState = stream.h.readOnly()
+				rebuildAnimationState = stream.services.readOnly()
 			}
 		}
 	}
@@ -371,58 +410,61 @@ func transferDrawableColorLight_4AC980(drawable *client.Drawable, version int16,
 	drawable.ApplyLightXferData(&light)
 }
 
-func game3ClientLoadSome(id uint16, h game3MapServices) int32 {
-	cells := []uintptr{1309792, 1309796, 1309800, 1309804}
-	names := []string{"ColorLight", "ColorLightMovable", "TeamBase", "PressurePlate"}
-	if memmap.Uint32(0x5D4594, cells[0]) == 0 {
-		for i, off := range cells {
-			*memmap.PtrUint32(0x5D4594, off) = h.typeID(names[i])
-		}
+// readClientMapObject_4AC6E0 matches the named special types before testing
+// obelisk and generic immobile classes. GAME.EXE PE32 file offset 0xAC6E0.
+func readClientMapObject_4AC6E0(typeIndex uint16, services clientMapObjectServices) int32 {
+	const typeCacheBase = 0x5D4594
+	if memmap.Uint32(typeCacheBase, mapColorLightTypeIndex_7141F4) == 0 {
+		*memmap.PtrUint32(typeCacheBase, mapColorLightTypeIndex_7141F4) = services.typeIndexByName("ColorLight")
+		*memmap.PtrUint32(typeCacheBase, mapColorLightMovableTypeIndex_7141F8) = services.typeIndexByName("ColorLightMovable")
+		*memmap.PtrUint32(typeCacheBase, mapTeamBaseTypeIndex_7141FC) = services.typeIndexByName("TeamBase")
+		*memmap.PtrUint32(typeCacheBase, mapPressurePlateTypeIndex_714200) = services.typeIndexByName("PressurePlate")
 	}
-	kind := -1
-	switch uint32(id) {
-	case memmap.Uint32(0x5D4594, cells[0]), memmap.Uint32(0x5D4594, cells[1]):
-		kind = 1
-	case memmap.Uint32(0x5D4594, cells[2]):
-		kind = 2
-	case memmap.Uint32(0x5D4594, cells[3]):
-		kind = 3
+	var kind clientMapObjectKind
+	switch index := uint32(typeIndex); {
+	case index == memmap.Uint32(typeCacheBase, mapColorLightTypeIndex_7141F4),
+		index == memmap.Uint32(typeCacheBase, mapColorLightMovableTypeIndex_7141F8):
+		kind = clientMapColorLight
+	case index == memmap.Uint32(typeCacheBase, mapTeamBaseTypeIndex_7141FC):
+		kind = clientMapTeamBase
+	case index == memmap.Uint32(typeCacheBase, mapPressurePlateTypeIndex_714200):
+		kind = clientMapPressurePlate
+	case isImmobileObeliskType_44D060(services.typeByIndex(typeIndex)):
+		kind = clientMapObelisk
+	case isImmobileMapObjectType_44D040(services.typeByIndex(typeIndex)):
+		kind = clientMapImmobileObject
 	default:
-		if h.class(id, 0) {
-			kind = 4
-		} else if h.class(id, 1) {
-			kind = 0
-		}
-	}
-	if kind < 0 {
 		return 0
 	}
-	return game3LoadObject(int32(id), kind, h)
+	return readClientMapObjectPayload(int32(typeIndex), kind, services)
 }
 
-func game3SpecialObjectData(h game3MapServices) int32 {
-	var count uint32
-	s := game3MapStream{h, &count}
-	version := int16(s.u16())
-	if version > 1 || !h.readOnly() {
+func readClientMapObjectData_4AC610(services clientMapObjectServices) int32 {
+	var word [2]byte
+	services.transferBytes(word[:])
+	sectionVersion := int16(binary.LittleEndian.Uint16(word[:]))
+	if sectionVersion > 1 || !services.readOnly() {
 		return 0
 	}
-	id := s.u16()
-	for id != 0 {
-		var data [4]byte
-		h.crc(data[:])
-		length := int32(binary.LittleEndian.Uint32(data[:]))
-		tt := h.toc(id)
-		if tt == 0 {
+	for {
+		word = [2]byte{}
+		services.transferBytes(word[:])
+		typeCode := binary.LittleEndian.Uint16(word[:])
+		if typeCode == 0 {
+			return 1
+		}
+		var alignedSize [4]byte
+		services.readAligned(alignedSize[:])
+		payloadRemaining := int32(binary.LittleEndian.Uint32(alignedSize[:]))
+		typeIndex := services.typeIndexForCode(typeCode)
+		if typeIndex == 0 {
 			return 0
 		}
-		if h.class(tt, 2) {
-			length -= game3ClientLoadSome(tt, h)
+		if isClientMapObjectType_44D090(services.typeByIndex(typeIndex)) {
+			payloadRemaining -= readClientMapObject_4AC6E0(typeIndex, services)
 		}
-		if length > 0 {
-			h.seek(length)
+		if payloadRemaining > 0 {
+			services.skipBytes(payloadRemaining)
 		}
-		id = s.u16()
 	}
-	return 1
 }

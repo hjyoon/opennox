@@ -30,43 +30,51 @@ import (
 )
 
 //export sub_4ABDA0
-func sub_4ABDA0(id C.int, version, mapVersion C.short, count *C.uint32_t) *C.nox_drawable {
-	return (*C.nox_drawable)(game3LegacySpriteLoad(int32(id), int16(version), int16(mapVersion), (*uint32)(unsafe.Pointer(count)), game3MapFactory()).C())
+func sub_4ABDA0(typeIndex C.int, baseVersion, objectVersion C.short, payloadBytesRead *C.uint32_t) *C.nox_drawable {
+	stream := clientMapObjectStream{clientMapObjectServicesFactory(), (*uint32)(unsafe.Pointer(payloadBytesRead))}
+	return (*C.nox_drawable)(readLegacyMapDrawable_4ABDA0(int32(typeIndex), int16(baseVersion), int16(objectVersion), stream).C())
 }
 
 //export nox_xxx_spriteLoadFromMap_4AC020
-func nox_xxx_spriteLoadFromMap_4AC020(id C.int, version C.short, count *C.uint32_t) *C.nox_drawable {
-	return (*C.nox_drawable)(game3SpriteLoad(int32(id), int16(version), (*uint32)(unsafe.Pointer(count)), game3MapFactory()).C())
+func nox_xxx_spriteLoadFromMap_4AC020(typeIndex C.int, objectVersion C.short, payloadBytesRead *C.uint32_t) *C.nox_drawable {
+	stream := clientMapObjectStream{clientMapObjectServicesFactory(), (*uint32)(unsafe.Pointer(payloadBytesRead))}
+	return (*C.nox_drawable)(readMapDrawable_4AC020(int32(typeIndex), int16(objectVersion), stream).C())
 }
 
 //export nox_client_mapSpecialRWObjectData_4AC610
 func nox_client_mapSpecialRWObjectData_4AC610() C.int {
-	return C.int(Nox_client_mapSpecialRWObjectData_4AC610())
+	return C.int(ReadClientMapObjectData_4AC610())
 }
 
 //export nox_xxx_clientLoadSomeObject_4AC6E0
-func nox_xxx_clientLoadSomeObject_4AC6E0(id C.ushort) C.int {
-	return C.int(game3ClientLoadSome(uint16(id), game3MapFactory()))
+func nox_xxx_clientLoadSomeObject_4AC6E0(typeIndex C.ushort) C.int {
+	return C.int(readClientMapObject_4AC6E0(uint16(typeIndex), clientMapObjectServicesFactory()))
 }
 
 //export sub_4AC7B0
-func sub_4AC7B0(id C.int) C.int { return C.int(game3LoadObject(int32(id), 0, game3MapFactory())) }
+func sub_4AC7B0(typeIndex C.int) C.int {
+	return C.int(readClientMapObjectPayload(int32(typeIndex), clientMapImmobileObject, clientMapObjectServicesFactory()))
+}
 
 //export nox_xxx_colorLightClientLoad_4AC980
-func nox_xxx_colorLightClientLoad_4AC980(id C.int) C.int {
-	return C.int(game3LoadObject(int32(id), 1, game3MapFactory()))
+func nox_xxx_colorLightClientLoad_4AC980(typeIndex C.int) C.int {
+	return C.int(readClientMapObjectPayload(int32(typeIndex), clientMapColorLight, clientMapObjectServicesFactory()))
 }
 
 //export nox_xxx_cliLoadTeamBase_4ACE00
-func nox_xxx_cliLoadTeamBase_4ACE00(id C.int) C.int {
-	return C.int(game3LoadObject(int32(id), 2, game3MapFactory()))
+func nox_xxx_cliLoadTeamBase_4ACE00(typeIndex C.int) C.int {
+	return C.int(readClientMapObjectPayload(int32(typeIndex), clientMapTeamBase, clientMapObjectServicesFactory()))
 }
 
 //export sub_4ACEF0
-func sub_4ACEF0(id C.int) C.int { return C.int(game3LoadObject(int32(id), 3, game3MapFactory())) }
+func sub_4ACEF0(typeIndex C.int) C.int {
+	return C.int(readClientMapObjectPayload(int32(typeIndex), clientMapPressurePlate, clientMapObjectServicesFactory()))
+}
 
 //export sub_4AD040
-func sub_4AD040(id C.int) C.int { return C.int(game3LoadObject(int32(id), 4, game3MapFactory())) }
+func sub_4AD040(typeIndex C.int) C.int {
+	return C.int(readClientMapObjectPayload(int32(typeIndex), clientMapObelisk, clientMapObjectServicesFactory()))
+}
 
 //export sub_4AD570
 func sub_4AD570(win *C.nox_window, draw *C.nox_window_data) C.int {

@@ -40,25 +40,25 @@ func game3TestDrawable(t *testing.T) *client.Drawable {
 func game3TestSnapshot(d *client.Drawable) []byte {
 	return append([]byte(nil), unsafe.Slice((*byte)(d.C()), int(unsafe.Sizeof(*d)))...)
 }
-func game3TestMapIO(t *testing.T, raw []byte, d *client.Drawable, fail bool) (game3MapServices, *int) {
+func mapObjectTestServices(t *testing.T, raw []byte, d *client.Drawable, fail bool) (clientMapObjectServices, *int) {
 	t.Helper()
 	cursor := new(int)
-	h := game3MapServices{
-		rw: func(p []byte) {
+	h := clientMapObjectServices{
+		transferBytes: func(p []byte) {
 			if *cursor+len(p) > len(raw) {
 				panic("bounded input exhausted")
 			}
 			copy(p, raw[*cursor:*cursor+len(p)])
 			*cursor += len(p)
 		},
-		seek: func(n int32) {
+		skipBytes: func(n int32) {
 			next := *cursor + int(n)
 			if next < 0 || next > len(raw) {
 				panic("bounded seek outside literal input")
 			}
 			*cursor = next
 		},
-		sprite: func(id int32, p image.Point) *client.Drawable {
+		loadDrawable: func(id int32, p image.Point) *client.Drawable {
 			if fail {
 				return nil
 			}
@@ -66,15 +66,15 @@ func game3TestMapIO(t *testing.T, raw []byte, d *client.Drawable, fail bool) (ga
 			d.WorldPosition = p
 			return d
 		},
-		typeID: func(string) uint32 { return 999 }, team: func(*client.Drawable) {}, floatInt: game3MapFloatInt,
-		readOnly: func() bool { return false }, failed: func() {},
+		typeIndexByName: func(string) uint32 { return 999 }, linkTeam: func(*client.Drawable) {}, truncatePosition: server.X87TruncateSignedDWORD419A70,
+		readOnly: func() bool { return false }, markLoadError: func() {},
 	}
 	return h, cursor
 }
 
 func TestGame3SpecialObjectDataGoAndCABI(t *testing.T) {
-	oldFactory := game3MapFactory
-	t.Cleanup(func() { game3MapFactory = oldFactory })
+	oldFactory := clientMapObjectServicesFactory
+	t.Cleanup(func() { clientMapObjectServicesFactory = oldFactory })
 	for _, tc := range []struct {
 		name     string
 		raw      []byte
@@ -88,17 +88,17 @@ func TestGame3SpecialObjectDataGoAndCABI(t *testing.T) {
 		{"skip-server-object", []byte{1, 0, 2, 0, 3, 0, 0, 0, 100, 110, 120, 0, 0}, true, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			h, cursor := game3TestMapIO(t, tc.raw, nil, false)
+			h, cursor := mapObjectTestServices(t, tc.raw, nil, false)
 			h.readOnly = func() bool { return tc.readOnly }
-			h.crc = h.rw
-			h.toc = func(id uint16) uint16 {
+			h.readAligned = h.transferBytes
+			h.typeIndexForCode = func(id uint16) uint16 {
 				if id == 2 {
 					return 19
 				}
 				return 0
 			}
-			h.class = func(uint16, int) bool { return false }
-			game3MapFactory = func() game3MapServices { return h }
+			h.typeByIndex = func(uint16) *client.ObjectType { return nil }
+			clientMapObjectServicesFactory = func() clientMapObjectServices { return h }
 
 			got := Nox_client_mapSpecialRWObjectData_4AC610()
 			if got != tc.want || *cursor != len(tc.raw) {
@@ -172,8 +172,8 @@ func TestGame3MapSpriteCABIAndRetainedCurrentC(t *testing.T) {
 	noxflags.ResetGame()
 	noxflags.SetGame(1)
 	defer func() { noxflags.ResetGame(); noxflags.SetGame(oldFlags) }()
-	oldFactory := game3MapFactory
-	defer func() { game3MapFactory = oldFactory }()
+	oldFactory := clientMapObjectServicesFactory
+	defer func() { clientMapObjectServicesFactory = oldFactory }()
 	for _, version := range []uint16{5, 61, 62, 63, 64} {
 		for _, withFlags := range []bool{false, true} {
 			if version == 5 && !withFlags {
@@ -191,8 +191,8 @@ func TestGame3MapSpriteCABIAndRetainedCurrentC(t *testing.T) {
 					raw := game3TestMapRecord(version, withFlags)
 					before := append([]byte(nil), raw...)
 					ref, refCount, refCursor := cfixture.Game3ReferenceMapSprite(raw, reference, 17, 40, fail)
-					hooks, cursor := game3TestMapIO(t, raw, actual, fail)
-					game3MapFactory = func() game3MapServices { return hooks }
+					hooks, cursor := mapObjectTestServices(t, raw, actual, fail)
+					clientMapObjectServicesFactory = func() clientMapObjectServices { return hooks }
 					got, count := cfixture.Game3PublicMapSprite(17, 40)
 					if (got == nil) != (ref == nil) || count != refCount || *cursor != refCursor || !bytes.Equal(game3TestSnapshot(actual), game3TestSnapshot(reference)) {
 						t.Fatalf("native public entry differs from preserved C: count=%d/%d cursor=%d/%d", count, refCount, *cursor, refCursor)
@@ -215,8 +215,8 @@ func TestGame3MapLightAndFullModifierPointers(t *testing.T) {
 	noxflags.ResetGame()
 	noxflags.SetGame(1)
 	defer func() { noxflags.ResetGame(); noxflags.SetGame(oldFlags) }()
-	oldFactory := game3MapFactory
-	defer func() { game3MapFactory = oldFactory }()
+	oldFactory := clientMapObjectServicesFactory
+	defer func() { clientMapObjectServicesFactory = oldFactory }()
 	t.Run("native-four-modifier-slots", func(t *testing.T) {
 		d := game3TestDrawable(t)
 		raw := append([]byte{42, 0}, game3TestMapRecord(61, false)...)
@@ -237,13 +237,13 @@ func TestGame3MapLightAndFullModifierPointers(t *testing.T) {
 			data.SecondEnchantment = nil
 			pins.Unpin()
 		}()
-		h, cursor := game3TestMapIO(t, raw, d, false)
+		h, cursor := mapObjectTestServices(t, raw, d, false)
 		names := []string{}
-		h.modifier = func(name string) unsafe.Pointer {
+		h.findModifier = func(name string) unsafe.Pointer {
 			names = append(names, name)
 			return unsafe.Pointer(owners[len(names)-1])
 		}
-		game3MapFactory = func() game3MapServices { return h }
+		clientMapObjectServicesFactory = func() clientMapObjectServices { return h }
 		got := cfixture.Game3PublicLoad(17, 2)
 		if int(got) != len(raw) || *cursor != len(raw) || !reflect.DeepEqual(names, []string{"one", "two", "three", "four"}) {
 			t.Fatalf("exact stream/C-name boundary %d/%d %v", got, *cursor, names)
@@ -272,8 +272,8 @@ func TestGame3MapLightAndFullModifierPointers(t *testing.T) {
 		for _, s := range spans {
 			raw = append(raw, light[s[0]:s[0]+s[1]]...)
 		}
-		h, cursor := game3TestMapIO(t, raw, d, false)
-		game3MapFactory = func() game3MapServices { return h }
+		h, cursor := mapObjectTestServices(t, raw, d, false)
+		clientMapObjectServicesFactory = func() clientMapObjectServices { return h }
 		n := cfixture.Game3PublicLoad(17, 1)
 		if int(n) != len(raw) || *cursor != len(raw) || d.LightColor.R != -1 || d.LightColor.G != 2147483647 || int64(d.LightColor.B) != -2147483648 {
 			t.Fatalf("fixed-wire light projection/count: %d/%d RGB=%+v", n, len(raw), d.LightColor)

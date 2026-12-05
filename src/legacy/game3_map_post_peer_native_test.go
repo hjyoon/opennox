@@ -21,8 +21,8 @@ func TestGame3DoorByteAndPressurePlateReadOrder(t *testing.T) {
 	noxflags.ResetGame()
 	noxflags.SetGame(1)
 	defer func() { noxflags.ResetGame(); noxflags.SetGame(oldFlags) }()
-	oldFactory := game3MapFactory
-	defer func() { game3MapFactory = oldFactory }()
+	oldFactory := clientMapObjectServicesFactory
+	defer func() { clientMapObjectServicesFactory = oldFactory }()
 	cases := []struct {
 		name   string
 		kind   int
@@ -50,16 +50,16 @@ func TestGame3DoorByteAndPressurePlateReadOrder(t *testing.T) {
 				}
 			}
 			refCount, refCursor, refReads := cfixture.Game3ReferenceLoad(raw, reference, 17, tc.kind)
-			h, cursor := game3TestMapIO(t, raw, actual, false)
-			rw := h.rw
+			h, cursor := mapObjectTestServices(t, raw, actual, false)
+			rw := h.transferBytes
 			observed := [][7]uint32{}
-			h.rw = func(p []byte) {
+			h.transferBytes = func(p []byte) {
 				u := (*[2]byte)(unsafe.Pointer(&actual.Union))
 				observed = append(observed, [7]uint32{uint32(*cursor), uint32(len(p)), actual.LastNetworkUpdateFrame, uint32(actual.ObjFlags), math.Float32bits(actual.Shape.Box.Width), uint32(u[0]), uint32(u[1])})
 				rw(p)
 			}
-			h.attachWall = func(*client.Drawable, int32, int32) {}
-			game3MapFactory = func() game3MapServices { return h }
+			h.attachToWall = func(*client.Drawable, int32, int32) {}
+			clientMapObjectServicesFactory = func() clientMapObjectServices { return h }
 			got := cfixture.Game3PublicLoad(17, tc.kind)
 			if got != refCount || *cursor != refCursor || !bytes.Equal(game3TestSnapshot(actual), game3TestSnapshot(reference)) || !reflect.DeepEqual(observed, refReads) {
 				t.Fatalf("current-C observable read/write order differs kind%d status%#x\nGo%v\nC%v", tc.kind, tc.status, observed, refReads)

@@ -95,18 +95,21 @@ func g2bDelete(p unsafe.Pointer) int32 {
 }
 
 //export sub_44D040
-func sub_44D040(id C.int) C.int {
-	return C.int(bool2int(game3MapThingClass((*client.ObjectType)(unsafe.Pointer(g2bThing(id))), 1)))
+func sub_44D040(typeIndex C.int) C.int {
+	objectType := (*client.ObjectType)(unsafe.Pointer(g2bThing(typeIndex)))
+	return C.int(bool2int(isImmobileMapObjectType_44D040(objectType)))
 }
 
 //export sub_44D060
-func sub_44D060(id C.int) C.int {
-	return C.int(bool2int(game3MapThingClass((*client.ObjectType)(unsafe.Pointer(g2bThing(id))), 0)))
+func sub_44D060(typeIndex C.int) C.int {
+	objectType := (*client.ObjectType)(unsafe.Pointer(g2bThing(typeIndex)))
+	return C.int(bool2int(isImmobileObeliskType_44D060(objectType)))
 }
 
 //export sub_44D090
-func sub_44D090(id C.int) C.int {
-	return C.int(bool2int(game3MapThingClass((*client.ObjectType)(unsafe.Pointer(g2bThing(id))), 2)))
+func sub_44D090(typeIndex C.int) C.int {
+	objectType := (*client.ObjectType)(unsafe.Pointer(g2bThing(typeIndex)))
+	return C.int(bool2int(isClientMapObjectType_44D090(objectType)))
 }
 
 //export sub_44D960

@@ -103,7 +103,7 @@ func TestMapRadialDamageNative4E25B0RealMapTraceAndCallback(t *testing.T) {
 					}
 					indexed := 0
 					s.Map.EachObjInRect(types.Rectf{Min: source.PosVec.Sub(types.Ptf(96, 96)), Max: source.PosVec.Add(types.Ptf(96, 96))}, func(*server.Object) bool { indexed++; return true })
-					if indexed != 2 || !s.MapTraceRay(source.PosVec, scenario.target, server.MapTraceFlag1) {
+					if indexed != 2 || !s.MapTraceRay(source.PosVec, scenario.target, server.MapTraceIncludeDoors) {
 						t.Fatal("real fixture index/trace precondition", indexed)
 					}
 					switch mode {

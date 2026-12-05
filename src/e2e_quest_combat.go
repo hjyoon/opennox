@@ -55,14 +55,14 @@ func e2eQuestApproachPosition(unit, target *server.Object) (types.Pointf, bool) 
 		for direction := 0; direction < 256; direction += 8 {
 			cosine, sine := server.SinCosDir(byte(direction))
 			pos := target.PosVec.Add(types.Ptf(distance*cosine, distance*sine))
-			if !noxServer.MapTraceRay(pos, target.PosVec, server.MapTraceFlags(69)) ||
+			if !noxServer.MapTraceRay(pos, target.PosVec, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows|server.MapTraceSightBlockingWallsOnly) ||
 				!e2eWarriorLaneClear(unit, pos, pos) {
 				continue
 			}
 			clear := true
 			for angle := 0; angle < 256; angle += 32 {
 				x, y := server.SinCosDir(byte(angle))
-				if !noxServer.MapTraceRay(pos, pos.Add(types.Ptf(radius*x, radius*y)), server.MapTraceFlag1) {
+				if !noxServer.MapTraceRay(pos, pos.Add(types.Ptf(radius*x, radius*y)), server.MapTraceIncludeDoors) {
 					clear = false
 					break
 				}
@@ -80,7 +80,7 @@ func e2eQuestApproachPosition(unit, target *server.Object) (types.Pointf, bool) 
 			noxServer.Map.EachObjInRect(types.Rectf{Min: pos.Sub(reach), Max: pos.Add(reach)}, func(other *server.Object) bool {
 				if other != target && other.Class().HasAny(object.ClassMonster|object.ClassMonsterGenerator) &&
 					!other.Flags().HasAny(object.FlagDead|object.FlagDestroyed) &&
-					noxServer.MapTraceRay(other.PosVec, pos, server.MapTraceFlags(69)) {
+					noxServer.MapTraceRay(other.PosVec, pos, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows|server.MapTraceSightBlockingWallsOnly) {
 					nearby++
 				}
 				return true

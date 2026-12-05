@@ -1539,7 +1539,7 @@ func (sc *e2eScenario) RunCon01aBearSetpiece(name string) {
 		bearCode = uint16(wireCode)
 		outside, entryInside, ok := e2ePolygonEntryPoints(polygon, bear.PosVec, func(point [2]int32) bool {
 			return noxServer.MapTraceRayAt(
-				types.Ptf(float32(point[0]), float32(point[1])), bear.PosVec, nil, nil, 69,
+				types.Ptf(float32(point[0]), float32(point[1])), bear.PosVec, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows|server.MapTraceSightBlockingWallsOnly,
 			)
 		})
 		if !ok {
@@ -7128,14 +7128,14 @@ func (sc *e2eScenario) PrepareUrchinPixieSwarm(name string) {
 		for y := -92; y <= 92 && !selected; y += 23 {
 			for x := -92; x <= 92 && !selected; x += 23 {
 				candidate := original.Add(types.Ptf(float32(x), float32(y)))
-				if candidate != original && !noxServer.S().MapTraceRay(original, candidate, server.MapTraceFlag1|server.MapTraceFlag3) {
+				if candidate != original && !noxServer.S().MapTraceRay(original, candidate, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 					continue
 				}
 				clear := true
 				for direction := 0; direction < 256; direction++ {
 					cosine, sine := server.SinCosDir(byte(direction))
 					spawn := candidate.Add(types.Ptf(radius*cosine, radius*sine))
-					if !noxServer.S().MapTraceRay(candidate, spawn, server.MapTraceFlag1|server.MapTraceFlag3) {
+					if !noxServer.S().MapTraceRay(candidate, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 						clear = false
 						break
 					}
@@ -7148,7 +7148,7 @@ func (sc *e2eScenario) PrepareUrchinPixieSwarm(name string) {
 					types.Ptf(80, 80), types.Ptf(-80, 80), types.Ptf(80, -80), types.Ptf(-80, -80),
 				} {
 					target := candidate.Add(offset)
-					if noxServer.S().MapTraceRay(candidate, target, server.MapTraceFlag1|server.MapTraceFlag3) {
+					if noxServer.S().MapTraceRay(candidate, target, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 						playerPos, monsterPos, selected = candidate, target, true
 						break
 					}
@@ -7326,7 +7326,7 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 				}
 				dir := server.RoundDir(int(int16(direction) + doff))
 				spawn := player.PosVec.Add(dir.Vec().Mul(spawnDistance))
-				if !noxServer.S().MapTraceRay(player.PosVec, spawn, server.MapTraceFlag1|server.MapTraceFlag3) {
+				if !noxServer.S().MapTraceRay(player.PosVec, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 					clear = false
 					break
 				}

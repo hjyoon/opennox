@@ -11,7 +11,7 @@ import (
 const (
 	projectileTraceShortDistanceSquared537850 = float64(36)
 	projectileTraceStepScaleBits537850        = uint32(0x3ce38e39)
-	projectileTraceMapFlags537850             = MapTraceFlag1 | MapTraceFlag3
+	projectileTraceMapFlags537850             = MapTraceIncludeDoors | MapTraceIgnoreWindows
 )
 
 type projectileCanCollideHooks54E730[O comparable] struct {

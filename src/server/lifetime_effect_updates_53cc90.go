@@ -105,7 +105,7 @@ func LifetimeEffectUpdateRaw53CC90(kind LifetimeEffectKind53CC90, source *Object
 			return
 		}
 		ray := types.Rectf{Min: source.ReferencePos, Max: source.PosVec}
-		if !h.TraceRay(&ray, MapTraceFlags(65)) {
+		if !h.TraceRay(&ray, MapTraceIncludeDoors|MapTraceSightBlockingWallsOnly) {
 			h.DelayedDelete(source)
 			return
 		}
@@ -145,7 +145,7 @@ func lifetimeTelekinesis53D330(source *Object, h LifetimeEffectRuntime53CC90, gu
 	}
 	point := lifetimeCursorPoint53D270(update)
 	ray := types.Rectf{Min: owner.PosVec, Max: point}
-	if h.TraceRay(&ray, MapTraceFlags(5)) {
+	if h.TraceRay(&ray, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 		h.Move(source, &ray.Max)
 	}
 }

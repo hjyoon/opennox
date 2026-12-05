@@ -53,7 +53,7 @@ func TestMonsterDodgeablesOriginalRadius547C50(t *testing.T) {
 		},
 		TraceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
 			probes++
-			if from != unit.PosVec || math.Float32bits(to.X) != 1153884160 || math.Float32bits(to.Y) != 1167299390 || flags != MapTraceFlag1 {
+			if from != unit.PosVec || math.Float32bits(to.X) != 1153884160 || math.Float32bits(to.Y) != 1167299390 || flags != MapTraceIncludeDoors {
 				t.Errorf("original radius176 destination mismatch: got=%08x/%08x want=%08x/%08x radius=%08x unrelatedSpeed=%08x", math.Float32bits(to.X), math.Float32bits(to.Y), uint32(1153884160), uint32(1167299390), math.Float32bits(unit.Shape.Circle.R), math.Float32bits(unit.SpeedCur))
 			}
 			return true

@@ -301,7 +301,7 @@ func (sp *spellWall) Create(spl *server.DurSpell) int {
 	if caster == nil || caster.ObjFlags&0x8020 != 0 {
 		return 1
 	}
-	if !sp.s.MapTraceRay9(spl.CastOrigin, spl.AimPos) {
+	if !sp.s.MapTraceRayThroughNearbyWindows_5374B0(spl.CastOrigin, spl.AimPos) {
 		if !caster.Class().Has(object.ClassPlayer) {
 			return 1
 		}

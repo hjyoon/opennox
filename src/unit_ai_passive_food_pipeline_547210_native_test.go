@@ -93,7 +93,7 @@ func TestAIPassiveFoodPipeline547210NativeOriginalCancellation(t *testing.T) {
 						t.Fatalf("C-owned pipeline record below 4 GiB: %p", pointer)
 					}
 				}
-				if !s.CanInteract(unit, food, 0) || !s.MapTraceRay(unit.PosVec, food.PosVec, server.MapTraceFlag1) {
+				if !s.CanInteract(unit, food, 0) || !s.MapTraceRay(unit.PosVec, food.PosVec, server.MapTraceIncludeDoors) {
 					t.Fatal("real native visibility/ray differs from the declared original clear input")
 				}
 				foodCalls := 0

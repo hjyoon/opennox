@@ -120,7 +120,7 @@ func e2eWarriorLaneMissesCircle(from, to, center types.Pointf, radius float32) b
 // Fixture lanes also avoid existing solid map props (including the Obelisk at
 // the stock spawn). This conservative bound is not a gameplay collision test.
 func e2eWarriorLaneClear(unit *server.Object, from, to types.Pointf) bool {
-	if !noxServer.MapTraceRay(from, to, server.MapTraceFlag1) {
+	if !noxServer.MapTraceRay(from, to, server.MapTraceIncludeDoors) {
 		return false
 	}
 	for obj := noxServer.Objs.First(); obj != nil; obj = obj.Next() {

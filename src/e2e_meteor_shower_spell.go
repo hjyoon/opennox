@@ -77,7 +77,7 @@ func (f *e2eMeteorShowerFixture) prepare() {
 func (f *e2eMeteorShowerFixture) beginCast() {
 	u := &f.units
 	if !e2eObjectInWorld(u.target) || u.target.Buffs != 0 || u.caster.Buffs != 0 ||
-		!noxServer.MapTraceRay(u.caster.PosVec, u.target.PosVec, server.MapTraceFlag1) ||
+		!noxServer.MapTraceRay(u.caster.PosVec, u.target.PosVec, server.MapTraceIncludeDoors) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(u.target))) == nil {
 		e2eError(fmt.Errorf("MeteorShower target placement/client publication did not settle"))
 		return
@@ -204,7 +204,7 @@ func (f *e2eMeteorShowerFixture) observeSound(id sound.ID, kind int, owner *serv
 		// Independent stock radial calculation with the actual live aim and
 		// ordinary map occlusion. No RNG, aim, HP or damage packet is supplied.
 		effective := e2eMeteorShowerImpactDamage(f.units.damage, pos, f.units.target.PosVec,
-			noxServer.MapTraceRay(pos, f.units.target.PosVec, server.MapTraceFlag1))
+			noxServer.MapTraceRay(pos, f.units.target.PosVec, server.MapTraceIncludeDoors))
 		if effective > 0 {
 			f.expected += effective
 			f.lastDelta = effective

@@ -69,7 +69,7 @@ func monsterMissileUpdateNative532610(unit *Object, hooks monsterActionMissileUp
 			}
 			spawn, velocity, traceTo := monsterMissileTrajectoryNative532610(unit, projectile, targetPos)
 			from := unit.PosVec
-			if hooks.trace(from, traceTo, MapTraceFlags(5)) {
+			if hooks.trace(from, traceTo, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 				hooks.createAt(projectile, unit, spawn)
 				projectile.VelVec = velocity
 				direction := unit.Direction1

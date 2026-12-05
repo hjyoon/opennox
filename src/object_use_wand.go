@@ -60,7 +60,7 @@ func nox_xxx_useLesserFireballStaff_53F290(owner, wand *server.Object) bool {
 
 	direction := owner.Direction1
 	position := owner.PosVec.Add(direction.Vec().Mul(owner.Shape.Circle.R + 4)).Add(owner.VelVec)
-	if !s.MapTraceRayAt(owner.PosVec, position, nil, nil, 5) {
+	if !s.MapTraceRayAt(owner.PosVec, position, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 		position = owner.PosVec
 	}
 	s.wandShot53F480(owner, data.ProjectileType, position, direction)

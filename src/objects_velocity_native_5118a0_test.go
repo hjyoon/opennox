@@ -75,7 +75,7 @@ func TestObjectsVelocityNative5118A0RealQueuePreparationAndMap(t *testing.T) {
 					t.Fatal("native object below4GiB")
 				}
 				s.Map.AddObjectToIndex(o)
-				if !s.MapTraceRay(o.NewPos, point(want.New), server.MapTraceFlag1) {
+				if !s.MapTraceRay(o.NewPos, point(want.New), server.MapTraceIncludeDoors) {
 					t.Fatal("actual empty-map trace precondition")
 				}
 				restore := legacy.ObjectsVelocityQueueFixture5118A0(o)

@@ -184,7 +184,7 @@ func (a *abilityHarpoon) Update(bolt *server.Object) {
 			update.HarpoonSampledTargetX = targetPosition.X
 			update.HarpoonSampledTargetY = targetPosition.Y
 		}
-		if !a.s.MapTraceRayAt(owner.Pos(), targetPosition, nil, nil, 9) {
+		if !a.s.MapTraceRayAt(owner.Pos(), targetPosition, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreNearbyWindows) {
 			a.breakForOwner(owner, true)
 			return
 		}

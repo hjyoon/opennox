@@ -94,7 +94,7 @@ func monsterDodgeAssertNative547C50(t *testing.T, sample float64, speed float32,
 		},
 		TraceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
 			order = append(order, "ray")
-			if !monsterDodgePointEqual547C50(from, position) || !monsterDodgePointEqual547C50(to, want) || flags != MapTraceFlag1 {
+			if !monsterDodgePointEqual547C50(from, position) || !monsterDodgePointEqual547C50(to, want) || flags != MapTraceIncludeDoors {
 				t.Errorf("ray from=%v destination=%08x/%08x flags=%x, original destination=%08x/%08x",
 					from, math.Float32bits(to.X), math.Float32bits(to.Y), flags, math.Float32bits(want.X), math.Float32bits(want.Y))
 			}
@@ -200,7 +200,7 @@ func TestMonsterMainDodgePrecision547C50NativeDefaultRNG(t *testing.T) {
 		if !s.monsterMainCheckDodgeables547C50(unit, MonsterMainRuntime547210{
 			TraceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
 				calls++
-				if from != unit.PosVec || !monsterDodgePointEqual547C50(to, want) || flags != MapTraceFlag1 {
+				if from != unit.PosVec || !monsterDodgePointEqual547C50(to, want) || flags != MapTraceIncludeDoors {
 					t.Errorf("table case=%d side=%d destination=%08x/%08x want=%08x/%08x", i, side,
 						math.Float32bits(to.X), math.Float32bits(to.Y), math.Float32bits(want.X), math.Float32bits(want.Y))
 				}

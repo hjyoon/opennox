@@ -57,7 +57,7 @@ func ToxicCloudAffectTargetRaw53D8C0(target, cloud *Object, small bool, h ToxicC
 		return
 	}
 	ray := types.Rectf{Min: cloud.PosVec, Max: target.PosVec}
-	if h.TraceRay(&ray, MapTraceFlags(5)) == 0 {
+	if h.TraceRay(&ray, MapTraceIncludeDoors|MapTraceIgnoreWindows) == 0 {
 		return
 	}
 	damage := int32(0)

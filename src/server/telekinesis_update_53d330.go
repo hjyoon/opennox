@@ -10,7 +10,7 @@ import (
 const (
 	telekinesisOwnerStopFlags53D330      = uint32(0x8020)
 	telekinesisMaximumLifetimeSecs53D330 = uint32(20)
-	telekinesisTraceFlags53D330          = MapTraceFlags(5)
+	telekinesisTraceFlags53D330          = MapTraceIncludeDoors | MapTraceIgnoreWindows
 )
 
 // TelekinesisUpdateRuntime53D330 supplies the object operations that remain

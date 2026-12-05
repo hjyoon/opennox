@@ -105,7 +105,7 @@ func SpellForceOfNatureUpdate52EFD0(record *DurSpell, runtime SpellForceOfNature
 				X: experienceSpill32TowardZero(objectForceAdd53_52DF80(objectForceMul53_52DF80(float64(vector.X), distance), objectForceMemory32_52DF80(source.X))),
 				Y: experienceSpill32TowardZero(objectForceAdd53_52DF80(objectForceMul53_52DF80(float64(vector.Y), distance), objectForceMemory32_52DF80(source.Y))),
 			}
-			if !runtime.TraceRay(source, position, MapTraceFlag1|MapTraceFlag3) {
+			if !runtime.TraceRay(source, position, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 				position = source
 			}
 			runtime.CreateAt(ball, record.Caster, position)

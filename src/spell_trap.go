@@ -161,7 +161,7 @@ func castDetonateGlyphs_537E60(spellID spell.ID, _, owner, castingObject *server
 			}
 			glyphOwner := castingObject.FindOwnerChainPlayer()
 			if it.HasOwner(glyphOwner) || it.ObjOwner == nil && !glyphOwner.Class().Has(object.ClassPlayer) {
-				if s.MapTraceRayAt(castingObject.Pos(), it.Pos(), nil, nil, 5) {
+				if s.MapTraceRayAt(castingObject.Pos(), it.Pos(), nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 					found = it
 					return false
 				}
@@ -229,7 +229,7 @@ func triggerGlyph_537C10(glyph, explicitTarget *server.Object) {
 	s.Map.EachObjInRect(rect, func(it *server.Object) bool {
 		if it != glyph && !it.Flags().Has(object.FlagDestroyed) {
 			if int(it.TypeInd) == s.Types.GlyphID() {
-				if s.MapTraceRayAt(glyph.Pos(), it.Pos(), nil, nil, 5) {
+				if s.MapTraceRayAt(glyph.Pos(), it.Pos(), nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 					it.Update = legacy.GlyphDetonateUpdatePointer_538280()
 					s.Objs.AddToUpdatable(it)
 				}

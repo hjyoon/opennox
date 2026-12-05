@@ -84,7 +84,7 @@ func CleansingFlameNative52D5C0(id int32, second, recipient, caster *Object, lev
 		y := monsterMoveForceMulChop53_50D4FE(distance, float64(vector.Y))
 		y = monsterMoveToRunAddChop53_544434(y, float64(caster.PosVec.Y))
 		position := types.Ptf(float32(monsterMoveToRunSpill544440(x)), float32(monsterMoveToRunSpill544440(y)))
-		if !rt.TraceRay(types.Ptf(fromX, fromY), position, MapTraceFlags(65)) {
+		if !rt.TraceRay(types.Ptf(fromX, fromY), position, MapTraceIncludeDoors|MapTraceSightBlockingWallsOnly) {
 			rt.DelayedDelete(flame)
 			continue
 		}

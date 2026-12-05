@@ -60,7 +60,7 @@ func blackPowderBarrelUpdateNative53C9A0(source *server.Object) {
 		RandomInt:   world.Rand.Logic.IntClamp,
 		RandomFloat: world.RandomFloat416030,
 		TraceRay: func(from, to types.Pointf) bool {
-			return world.MapTraceRay(from, to, server.MapTraceFlag1)
+			return world.MapTraceRay(from, to, server.MapTraceIncludeDoors)
 		},
 		LoadFlameType:        func(index int) int { return int(int32(memmap.Uint32(0x5D4594, 2488684+uintptr(index)*4))) },
 		StoreFlameType:       func(index, value int) { *memmap.PtrUint32(0x5D4594, 2488684+uintptr(index)*4) = uint32(value) },

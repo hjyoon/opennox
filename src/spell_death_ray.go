@@ -23,7 +23,7 @@ func castDeathRay(spellID spell.ID, _, owner, castingObject *server.Object, targ
 	}
 	rayOrigin := castingObject.Pos()
 	targetPosition := target.Pos
-	if !s.MapTraceRay9(rayOrigin, targetPosition) {
+	if !s.MapTraceRayThroughNearbyWindows_5374B0(rayOrigin, targetPosition) {
 		if castingObject.Class().Has(object.ClassPlayer) && owner.Class().Has(object.ClassPlayer) {
 			s.NetInformTextMsg(asObjectS(owner).ControllingPlayer().PlayerIndex(), 0, 2)
 		}

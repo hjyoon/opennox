@@ -58,7 +58,7 @@ func e2eCleansingFlameInput(obj *server.Object, frame uint32) e2eCleansingFlameU
 	// next original 0053D510 call and DeletedAt are exactly frame+1.
 	return e2eCleansingFlameUpdateInput{
 		frame: frame - 1, created: obj.LifetimeStartFrame, current: obj.PosVec, previous: obj.PrevPos,
-		rayClear: noxServer.MapTraceRay(obj.ReferencePos, obj.PosVec, server.MapTraceFlags(65)),
+		rayClear: noxServer.MapTraceRay(obj.ReferencePos, obj.PosVec, server.MapTraceIncludeDoors|server.MapTraceSightBlockingWallsOnly),
 	}
 }
 

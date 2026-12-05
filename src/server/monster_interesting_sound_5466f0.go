@@ -20,5 +20,7 @@ func (s *Server) MonsterInterestingSound5466F0(unit *Object, tileAt func(types.P
 			return unit.MonsterPushAction(action)
 		},
 	}, func(point *types.Pointf) int { return tileAt(*point) }, pathReachable,
-		func(from, to types.Pointf) bool { return s.MapTraceRayAt(from, to, nil, nil, 9) })
+		func(from, to types.Pointf) bool {
+			return s.MapTraceRayAt(from, to, nil, nil, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows)
+		})
 }

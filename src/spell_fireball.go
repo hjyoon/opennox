@@ -100,7 +100,7 @@ func (s *Server) castFireball52C790(
 	return castFireballNative52C790(spellID, caster, level, fireballCastHooks52C790{
 		newObject: s.NewObjectByTypeID,
 		traceRay: func(from, to types.Pointf) bool {
-			return s.MapTraceRay(from, to, server.MapTraceFlag1|server.MapTraceFlag3)
+			return s.MapTraceRay(from, to, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows)
 		},
 		createAt: func(projectile, owner *server.Object, position types.Pointf) {
 			s.CreateObjectAt(projectile, owner, position)

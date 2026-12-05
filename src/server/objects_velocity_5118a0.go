@@ -3,6 +3,7 @@ package server
 import (
 	"math"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 )
 
@@ -76,15 +77,18 @@ func UpdateObjectsVelocity5118A0(step float32, r ObjectsVelocityRuntime5118A0) i
 			objectForceMul53_52DF80(float64(step), objectForceMemory32_52DF80(obj.VelVec.X)), objectForceMemory32_52DF80(obj.NewPos.X)))
 		ray.Max.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(
 			objectForceMul53_52DF80(float64(step), objectForceMemory32_52DF80(obj.VelVec.Y)), objectForceMemory32_52DF80(obj.NewPos.Y)))
-		flags := byte((uint32(obj.ObjFlags)>>12)&4 | 1)
+		flags := MapTraceIncludeDoors
+		if obj.ObjFlags.Has(object.FlagAirborne) {
+			flags |= MapTraceIgnoreWindows
+		}
 		typ := uint32(obj.TypeInd)
 		for _, cleanse := range r.Cache {
 			if typ == cleanse {
-				flags |= 0x40
+				flags |= MapTraceSightBlockingWallsOnly
 				break
 			}
 		}
-		if r.Trace(&ray, flags) != 0 {
+		if r.Trace(&ray, byte(flags)) != 0 {
 			obj.NewPos.X = ray.Max.X
 			obj.NewPos.Y = ray.Max.Y
 		}

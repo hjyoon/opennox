@@ -152,7 +152,7 @@ func monsterStrikeDefault549380(unit *Object, hooks monsterStrikeDefaultHooks549
 	if hooks.trace(
 		types.Pointf{X: unitX, Y: unitY},
 		types.Pointf{X: targetX, Y: targetY},
-		MapTraceFlags(5),
+		MapTraceIncludeDoors|MapTraceIgnoreWindows,
 	) == 0 {
 		return 0
 	}
@@ -324,7 +324,7 @@ func monsterStrikeSpider549BC0(unit *Object, hooks monsterStrikeSpiderHooks549BC
 		return 0
 	}
 	target := hooks.pickTarget(unit, false)
-	if target == nil || !hooks.trace(unit.PosVec, target.PosVec, MapTraceFlags(5)) {
+	if target == nil || !hooks.trace(unit.PosVec, target.PosVec, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 		return 0
 	}
 	if hooks.damage != nil {

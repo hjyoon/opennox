@@ -122,12 +122,12 @@ func (f *e2eSecretWallTouchFixture) prepare() {
 	radius := f.unit.Shape.Circle.R
 	for _, wall := range walls {
 		secret := wall.Secret()
-		if secret == nil || secret.State != 1 || secret.OpenDelay != 0 || secret.Flags&2 == 0 || secret.Flags&4 != 0 ||
+		if secret == nil || secret.State != 1 || secret.OpenDelay != 0 || secret.Flags&server.SecretWallFlagOpensOnTouch == 0 || secret.Flags&4 != 0 ||
 			secret.Wall != wall || wall.Direction > 1 {
 			continue
 		}
 		center, start, end, normal, err := e2eSecretWallTouchLane(wall.GridPos(), wall.Direction, radius,
-			func(from, to types.Pointf) bool { return noxServer.MapTraceRay(from, to, server.MapTraceFlag1) },
+			func(from, to types.Pointf) bool { return noxServer.MapTraceRay(from, to, server.MapTraceIncludeDoors) },
 			func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.unit, from, to) })
 		if err != nil {
 			continue
@@ -190,7 +190,7 @@ func (f *e2eSecretWallTouchFixture) baseline() bool {
 		return false
 	}
 	f.outcome.beforeState, f.outcome.beforeDelay = f.secret.State, f.secret.OpenDelay
-	if f.secret.State != 1 || f.secret.OpenDelay != 0 || noxServer.MapTraceRay(f.start, f.end, server.MapTraceFlag1) {
+	if f.secret.State != 1 || f.secret.OpenDelay != 0 || noxServer.MapTraceRay(f.start, f.end, server.MapTraceIncludeDoors) {
 		e2eError(fmt.Errorf("secret wall changed or became passable before actual movement"))
 		return true
 	}
@@ -223,7 +223,7 @@ func (f *e2eSecretWallTouchFixture) observeOpening() bool {
 	}
 	f.outcome.opening = f.outcome.opening || f.secret.State == 4
 	f.outcome.passable = f.outcome.passable || f.secret.OpenDelay > 11 &&
-		noxServer.WallDirectionAt_57B500(f.wall.GridPos(), 64) == -1 && noxServer.MapTraceRay(f.start, f.end, server.MapTraceFlag1)
+		noxServer.WallDirectionAt_57B500(f.wall.GridPos(), server.WallDirectionIncludeWindows) == -1 && noxServer.MapTraceRay(f.start, f.end, server.MapTraceIncludeDoors)
 	if f.secret.State == 3 && f.secret.OpenDelay == 23 {
 		f.outcome.full = true
 		if !f.outcome.contact || !f.outcome.opening || !f.outcome.moved || !f.outcome.passable ||
@@ -268,7 +268,7 @@ func (f *e2eSecretWallTouchFixture) observeCrossing(index int, sign float32) boo
 func (f *e2eSecretWallTouchFixture) observeStable() bool {
 	f.outcome.bound = f.binding()
 	f.outcome.stable = f.outcome.bound && f.secret.State == 3 && f.secret.OpenDelay == 23 && f.outcome.sounds == 1 &&
-		noxServer.WallDirectionAt_57B500(f.wall.GridPos(), 64) == -1 && noxServer.MapTraceRay(f.start, f.end, server.MapTraceFlag1)
+		noxServer.WallDirectionAt_57B500(f.wall.GridPos(), server.WallDirectionIncludeWindows) == -1 && noxServer.MapTraceRay(f.start, f.end, server.MapTraceIncludeDoors)
 	if err := f.outcome.validate(); err != nil {
 		e2eError(err)
 		return true

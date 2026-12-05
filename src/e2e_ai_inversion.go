@@ -128,7 +128,7 @@ func (f *e2eAIInversionFixture) begin() {
 	if !e2eObjectInWorld(f.defender) || ud.MonsterDef == nil ||
 		!ud.StatusFlags.Has(object.MonStatusCanCastSpells) || ud.SpellInversionFlags&0x08000000 == 0 ||
 		f.defender.Buffs != 0 || !noxServer.S().IsEnemyTo(f.defender, f.host) ||
-		!noxServer.MapTraceRay(f.host.PosVec, f.defender.PosVec, server.MapTraceFlag1) ||
+		!noxServer.MapTraceRay(f.host.PosVec, f.defender.PosVec, server.MapTraceIncludeDoors) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.defender))) == nil {
 		e2eError(fmt.Errorf("stock AI inversion unavailable: mode=%s status=%x spell38=%x buffs=%x stack=%v", f.mode, ud.StatusFlags, ud.SpellInversionFlags, f.defender.Buffs, ud.GetAIStack()))
 		return

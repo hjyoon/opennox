@@ -3,6 +3,7 @@ package server
 import (
 	"math"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 )
 
@@ -187,7 +188,11 @@ func monsterCreatureSetMovePath50D5A0(unit *Object, target types.Pointf, hooks m
 		return true
 	}
 
-	traceFlags := MapTraceFlags((uint32(unit.ObjFlags) >> 12) & 4)
+	// GAME.EXE 0050D621 maps the airborne object flag to the ray's ignore-windows bit.
+	var traceFlags MapTraceFlags
+	if unit.ObjFlags.Has(object.FlagAirborne) {
+		traceFlags = MapTraceIgnoreWindows
+	}
 	direct := hooks.trace(unit.PosVec, target, traceFlags)
 	pathCount := update.DetailedPathCount
 	frame := hooks.frame()

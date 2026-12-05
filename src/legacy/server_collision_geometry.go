@@ -146,7 +146,7 @@ func touchSecretWall548100(grid image.Point, obj *server.Object) {
 		return
 	}
 	data := (*server.SecretWall)(w.ServerAttachment)
-	if data == nil || data.State != 1 || data.Flags&2 == 0 {
+	if data == nil || data.State != 1 || data.Flags&server.SecretWallFlagOpensOnTouch == 0 {
 		return
 	}
 	data.State = 4

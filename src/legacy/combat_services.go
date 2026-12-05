@@ -100,7 +100,7 @@ var pixieCastRuntime540440 = func(srv Server) server.PixieCastRuntime540440 {
 			return types.Ptf(memmap.Float32(0x587000, 194136+offset), memmap.Float32(0x587000, 194140+offset))
 		},
 		TraceRay: func(from, to types.Pointf) bool {
-			return s.MapTraceRay(from, to, server.MapTraceFlag1|server.MapTraceFlag3)
+			return s.MapTraceRay(from, to, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows)
 		},
 		NewPixie: func() *server.Object {
 			return s.NewObjectByTypeID("Pixie")

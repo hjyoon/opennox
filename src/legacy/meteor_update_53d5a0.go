@@ -18,7 +18,7 @@ func meteorShowerUpdateNative53D5A0(source *server.Object) {
 		RandomFloat: func(minimum, maximum float64) float64 {
 			return world.RandomFloat416030(float32(minimum), float32(maximum))
 		},
-		TraceRay:          world.MapTraceRay9,
+		TraceRay:          world.MapTraceRayThroughNearbyWindows_5374B0,
 		NewObjectByTypeID: world.NewObjectByTypeID,
 		CreateAt: func(object, owner *server.Object, position types.Pointf) {
 			outer.CreateObjectAt(object, owner, position)

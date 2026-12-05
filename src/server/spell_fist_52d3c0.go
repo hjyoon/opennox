@@ -50,7 +50,7 @@ func fistCast52D3C0(id int32, owner, caster *Object, arg *SpellAcceptArg, level 
 		}
 	}
 	from, to := caster.PosVec, arg.Pos
-	flags := MapTraceFlags(73)
+	flags := MapTraceIncludeDoors | MapTraceIgnoreNearbyWindows | MapTraceSightBlockingWallsOnly
 	if h.hasGameFlag(2048) {
 		flags = 9
 	}

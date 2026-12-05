@@ -13,7 +13,7 @@ const (
 	randomReachablePointAttemptLimit4ED970 = 64
 	randomReachablePointSource4ED970       = `C:\NoxPost\src\Server\Object\pickdrop\drop.c`
 	randomReachablePointSourceLine4ED970   = int32(728)
-	randomReachablePointTraceFlag4ED970    = uint8(1)
+	randomReachablePointTraceFlag4ED970    = uint8(MapTraceIncludeDoors)
 )
 
 // randomReachablePointRay4ED970 is the local float4 passed by address to the

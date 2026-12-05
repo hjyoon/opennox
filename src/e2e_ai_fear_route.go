@@ -99,7 +99,7 @@ func (f *e2eAIFearFixture) approach() (types.Pointf, bool) {
 				e2eWarriorLaneClear(host, from.Sub(side), to.Sub(side))
 		}
 		lineOfSight := func(from, to types.Pointf) bool {
-			return noxServer.MapTraceRay9(to, from)
+			return noxServer.MapTraceRayThroughNearbyWindows_5374B0(to, from)
 		}
 		inSight := func(from, to types.Pointf) bool {
 			return (tracking || e2eAIFearInFront(from, to, target.Direction1)) && lineOfSight(from, to)

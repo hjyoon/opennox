@@ -145,7 +145,7 @@ func (f *e2eMeteorFixture) prepare() {
 }
 
 func (f *e2eMeteorFixture) beginCast() {
-	if !e2eObjectInWorld(f.target) || !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, server.MapTraceFlag1) ||
+	if !e2eObjectInWorld(f.target) || !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, server.MapTraceIncludeDoors) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target))) == nil {
 		e2eError(fmt.Errorf("Meteor target placement/client publication did not settle"))
 		return

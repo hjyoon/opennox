@@ -42,7 +42,7 @@ func nox_server_getWallAtGrid_410580(gridX32, gridY32 int32) unsafe.Pointer {
 func nox_xxx_wall_4105E0(gridX32, gridY32 int32) unsafe.Pointer {
 	gridX := int(gridX32)
 	gridY := int(gridY32)
-	return GetServer().S().Walls.GetWallAtGrid2(image.Pt(gridX, gridY)).C()
+	return GetServer().S().Walls.GetWallAtGridIncludingDoors_4105E0(image.Pt(gridX, gridY)).C()
 }
 
 //export nox_xxx_wallCreateAt_410250

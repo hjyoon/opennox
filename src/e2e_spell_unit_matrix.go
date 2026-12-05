@@ -548,7 +548,7 @@ func (f *e2eSpellUnitMatrixFixture) observeMissileDetonation(missile *server.Obj
 	rawSplash, inRange := e2eMagicMissileSplash(p.splash, p.radius, missile.PosVec, p.target.PosVec)
 	armor, carry := p.readArmorCarry()
 	direct, nextCarry := e2eMagicMissileDamage(p.direct, p.armor, p.carry)
-	splashApplied := inRange && noxServer.MapTraceRay(missile.PosVec, p.target.PosVec, server.MapTraceFlag1)
+	splashApplied := inRange && noxServer.MapTraceRay(missile.PosVec, p.target.PosVec, server.MapTraceIncludeDoors)
 	splash := int32(0)
 	if splashApplied {
 		splash, nextCarry = e2eMagicMissileDamage(rawSplash, p.armor, nextCarry)
@@ -682,7 +682,7 @@ func (f *e2eSpellUnitMatrixFixture) prepareStatus() {
 }
 
 func (f *e2eSpellUnitMatrixFixture) beginCast() {
-	if !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, server.MapTraceFlag1) ||
+	if !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, server.MapTraceIncludeDoors) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target))) == nil ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.caster))) == nil {
 		e2eError(fmt.Errorf("spell matrix units are not published/visible"))

@@ -20,7 +20,7 @@ func (s *Server) MapDamageUnitsAroundNative4E25B0(center *types.Pointf, outer, i
 			})
 		},
 		Trace: func(ray *types.Rectf) int32 {
-			if s.MapTraceRay(ray.Min, ray.Max, server.MapTraceFlag1) {
+			if s.MapTraceRay(ray.Min, ray.Max, server.MapTraceIncludeDoors) {
 				return 1
 			}
 			return 0

@@ -25,5 +25,5 @@ func aiDependencyObjectAtVisibleLocation546E0A(
 		slot.Args[0] = uintptr(math.Float32bits(pos.X))
 		slot.Args[1] = uintptr(math.Float32bits(pos.Y))
 	}
-	return !traceRay(unit.PosVec, slot.ArgPos(0), server.MapTraceFlag1) || visible
+	return !traceRay(unit.PosVec, slot.ArgPos(0), server.MapTraceIncludeDoors) || visible
 }

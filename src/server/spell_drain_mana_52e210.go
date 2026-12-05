@@ -161,7 +161,7 @@ func spellDrainManaClosestPoint52E610(point *types.Pointf, caster *Object, rt Sp
 		// FST saves the binary32 score before the unspilled PC53 comparison
 		// and trace. The saved score survives callback scratch mutations.
 		stored := drainManaSpill52E210(score, rt)
-		if !(score >= float64(s.Nearest)) && rt.TraceRay(s.Center, target.PosVec, MapTraceFlags(5)) {
+		if !(score >= float64(s.Nearest)) && rt.TraceRay(s.Center, target.PosVec, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 			s.Target, s.Nearest = target, stored
 		}
 		return true

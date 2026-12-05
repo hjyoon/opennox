@@ -436,7 +436,7 @@ func (s *Server) FindSpellProjectileTarget_540610(aimPos *types.Pointf, source O
 		center = sourceObject.Pos()
 	} else if sourceObject != nil {
 		sourcePos := sourceObject.Pos()
-		if s.MapTraceRay(sourcePos, *aimPos, MapTraceFlag1|MapTraceFlag3) {
+		if s.MapTraceRay(sourcePos, *aimPos, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 			center = *aimPos
 		} else {
 			center = sourcePos

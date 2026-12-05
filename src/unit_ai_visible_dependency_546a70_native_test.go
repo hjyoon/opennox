@@ -123,7 +123,7 @@ func TestAIVisibleLocationDependency546A70NativeStack(t *testing.T) {
 						if selected != nil && s.CanInteract(unit, selected, 0) != visible {
 							t.Fatal("native CanInteract fixture differs from the literal visibility case")
 						}
-						if got := s.MapTraceRay(unit.PosVec, target.PosVec, server.MapTraceFlag1); got != !blocked {
+						if got := s.MapTraceRay(unit.PosVec, target.PosVec, server.MapTraceIncludeDoors); got != !blocked {
 							t.Fatalf("native wall ray clear=%t want=%t", got, !blocked)
 						}
 						update := unit.UpdateDataMonster()

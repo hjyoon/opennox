@@ -128,7 +128,7 @@ func TestForceOfNatureUpdate52EFD0LaunchNativeDeathBall(t *testing.T) {
 					return ball
 				},
 				TraceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
-					if from != caster.PosVec || to != want || flags != MapTraceFlag1|MapTraceFlag3 {
+					if from != caster.PosVec || to != want || flags != MapTraceIncludeDoors|MapTraceIgnoreWindows {
 						t.Fatalf("trace = %v/%v/%#x", from, to, flags)
 					}
 					return tc.trace

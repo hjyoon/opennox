@@ -131,7 +131,7 @@ func chainLightningTrapEffect530020(record *DurSpell, radius float32, rt SpellCh
 	rt.ObjectsInCircle(record.CastOrigin, radius, func(target *Object) bool {
 		if target == owner || uint32(target.ObjClass)&6 == 0 || uint32(target.ObjFlags)&0x8020 != 0 ||
 			uint8(target.ObjClass)&2 != 0 && uint32(target.ObjSubClass)&0x8000 != 0 ||
-			owner != nil && !rt.IsEnemy(owner, target) || !rt.TraceRay(record.CastOrigin, target.PosVec, MapTraceFlags(9)) {
+			owner != nil && !rt.IsEnemy(owner, target) || !rt.TraceRay(record.CastOrigin, target.PosVec, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
 			return true
 		}
 		damage := spellDurationRoundNearestEven(rt.Balance("LightningGlyphDamage"))

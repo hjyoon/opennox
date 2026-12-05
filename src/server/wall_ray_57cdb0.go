@@ -139,7 +139,7 @@ func (s *Server) ProjectileWallNormal(grid image.Point, ray types.Rectf) (types.
 	x, y := int32(grid.X), int32(grid.Y)
 	region := uint8(WallRayRegion57F2A0(ray.Min, x, y))
 	quadrant := bits.TrailingZeros8(WallRayTargetQuadrant57F1D0(ray.Max))
-	dir := uint8(s.WallDirectionAt_57B500(image.Pt(int(x), int(y)), 0x40))
+	dir := uint8(s.WallDirectionAt_57B500(image.Pt(int(x), int(y)), WallDirectionIncludeWindows))
 	if dir >= uint8(len(wallNormalDirections)) {
 		return types.Pointf{}, false
 	}

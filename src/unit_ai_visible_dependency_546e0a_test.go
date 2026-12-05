@@ -62,7 +62,7 @@ func TestAIVisibleLocationDependency546E0ATruthAndCallOrder(t *testing.T) {
 				},
 				func(from, to types.Pointf, flags server.MapTraceFlags) bool {
 					calls = append(calls, "ray")
-					if from != unit.PosVec || to != wantPoint || flags != server.MapTraceFlag1 {
+					if from != unit.PosVec || to != wantPoint || flags != server.MapTraceIncludeDoors {
 						t.Fatalf("ray arguments differ: %v -> %v flags=%v", from, to, flags)
 					}
 					return tc.clearRay
@@ -119,7 +119,7 @@ func TestAIVisibleLocationDependency546E0ACachedSlotLiveTarget(t *testing.T) {
 					},
 					func(from, to types.Pointf, flags server.MapTraceFlags) bool {
 						calls = append(calls, "ray")
-						if from != liveOrigin || to != wantPoint || flags != server.MapTraceFlag1 || slot.ArgPos(0) != wantPoint || slot.Args[2] != uintptr(unsafe.Pointer(replacement)) {
+						if from != liveOrigin || to != wantPoint || flags != server.MapTraceIncludeDoors || slot.ArgPos(0) != wantPoint || slot.Args[2] != uintptr(unsafe.Pointer(replacement)) {
 							t.Fatalf("ray did not use live origin/cached slot target: %v -> %v slot=%+v", from, to, slot)
 						}
 						// A ray callback cannot cause a second target/visibility read.
@@ -166,7 +166,7 @@ func TestAIVisibleLocationDependency546E0ARawFloatWords(t *testing.T) {
 					},
 					func(from, to types.Pointf, flags server.MapTraceFlags) bool {
 						rayCalls++
-						if aiVisibleDependencyPointBits546E0A(from) != bits || aiVisibleDependencyPointBits546E0A(to) != bits || flags != server.MapTraceFlag1 {
+						if aiVisibleDependencyPointBits546E0A(from) != bits || aiVisibleDependencyPointBits546E0A(to) != bits || flags != server.MapTraceIncludeDoors {
 							t.Fatalf("float word bits changed: from=%08x to=%08x", aiVisibleDependencyPointBits546E0A(from), aiVisibleDependencyPointBits546E0A(to))
 						}
 						return true

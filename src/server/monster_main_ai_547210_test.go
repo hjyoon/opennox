@@ -1497,7 +1497,7 @@ func TestMonsterMainCheckDodgeables547C50(t *testing.T) {
 	if !s.monsterMainCheckDodgeables547C50(unit, runtime) {
 		t.Fatal("clear lateral dodge was not scheduled")
 	}
-	if gotRayFrom != unit.PosVec || gotRayTo != wantDestination || gotFlags != MapTraceFlag1 {
+	if gotRayFrom != unit.PosVec || gotRayTo != wantDestination || gotFlags != MapTraceIncludeDoors {
 		t.Fatalf("ray = %v -> %v flags %#x", gotRayFrom, gotRayTo, gotFlags)
 	}
 	if gotObstacleUnit != unit || gotObstacleFrom != unit.PosVec || gotObstacleTo != wantDestination {

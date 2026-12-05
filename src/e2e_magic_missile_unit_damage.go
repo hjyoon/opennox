@@ -184,7 +184,7 @@ func (f *e2eMagicMissileUnitFixture) prepare() {
 }
 
 func (f *e2eMagicMissileUnitFixture) beginCast() {
-	if !e2eObjectInWorld(f.target) || !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, server.MapTraceFlag1) ||
+	if !e2eObjectInWorld(f.target) || !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, server.MapTraceIncludeDoors) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target))) == nil {
 		e2eError(fmt.Errorf("Magic Missile target placement/publication did not settle"))
 		return
@@ -206,7 +206,7 @@ func (f *e2eMagicMissileUnitFixture) beginCast() {
 		}
 		dir := server.RoundDir(int(int16(f.caster.Direction1) + doff))
 		spawn := f.caster.PosVec.Add(dir.Vec().Mul(f.caster.Shape.Circle.R + opts.Offset))
-		if !noxServer.MapTraceRay(f.caster.PosVec, spawn, server.MapTraceFlag1|server.MapTraceFlag3) {
+		if !noxServer.MapTraceRay(f.caster.PosVec, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 			e2eError(fmt.Errorf("Magic Missile spread ray %d is blocked", i))
 			return
 		}
@@ -281,7 +281,7 @@ func (f *e2eMagicMissileUnitFixture) observeDetonation(missile *server.Object, k
 	direct, nextCarry := e2eMagicMissileDamage(f.direct, f.armor, f.carry)
 	// A direct collision can touch the NPC radius outside the 15-unit splash
 	// circle. MapDamageUnits also requires its separate line-of-sight check.
-	splashApplied := inRange && noxServer.MapTraceRay(missile.PosVec, f.target.PosVec, server.MapTraceFlag1)
+	splashApplied := inRange && noxServer.MapTraceRay(missile.PosVec, f.target.PosVec, server.MapTraceIncludeDoors)
 	splash := int32(0)
 	if splashApplied {
 		splash, nextCarry = e2eMagicMissileDamage(rawSplash, f.armor, nextCarry)

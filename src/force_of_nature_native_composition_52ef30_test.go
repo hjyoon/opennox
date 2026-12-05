@@ -204,7 +204,7 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 			lineFrom, lineTo = point(a[0]), point(a[1])
 		}
 	}
-	actualRay := s.MapTraceRay(lineFrom, lineTo, server.MapTraceFlag1|server.MapTraceFlag3)
+	actualRay := s.MapTraceRay(lineFrom, lineTo, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows)
 	if recordMode == 0 && !actualRay {
 		in := launch.Input
 		for _, c := range fixture.Cases {

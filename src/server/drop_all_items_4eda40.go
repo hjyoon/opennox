@@ -13,7 +13,7 @@ const (
 	dropAllItemsSource4EDA40       = `C:\NoxPost\src\Server\Object\pickdrop\drop.c`
 	dropAllItemsSourceLineX4EDA40  = int32(823)
 	dropAllItemsSourceLineY4EDA40  = int32(824)
-	dropAllItemsTraceFlag4EDA40    = uint8(1)
+	dropAllItemsTraceFlag4EDA40    = uint8(MapTraceIncludeDoors)
 )
 
 type dropAllItemsRay4EDA40 struct {

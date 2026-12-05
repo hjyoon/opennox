@@ -18,14 +18,30 @@ func (f MapTraceFlags) Has(f2 MapTraceFlags) bool {
 }
 
 const (
-	MapTraceFlag1 = MapTraceFlags(0x1)
-	MapTraceFlag2 = MapTraceFlags(0x2)
-	MapTraceFlag3 = MapTraceFlags(0x4)
-	MapTraceFlag4 = MapTraceFlags(0x8)
+	MapTraceIncludeDoors                MapTraceFlags = 0x01 // GAME.EXE 0057CA3E enables doors and 0057CA66 selects the door-aware lookup.
+	MapTraceIgnoreWindows               MapTraceFlags = 0x04 // GAME.EXE 0057CA2B clears the window bit in the direction query.
+	MapTraceIgnoreNearbyWindows         MapTraceFlags = 0x08 // GAME.EXE 0057CA24 ignores windows within 60 world pixels of the start.
+	MapTraceSightBlockingWallsOnly      MapTraceFlags = 0x40 // GAME.EXE 0057CAB9 requires the sight-blocking wall definition bit.
+	MapTraceIgnoreTouchActivatedSecrets MapTraceFlags = 0x80 // GAME.EXE 0057CA7D checks whether the secret wall opens on touch.
+)
+
+const (
+	// GAME.EXE 00535250 passes bits 1, 4 and 5 through to 0057C9A0.
+	// The per-cell trace ignores these three bits.
+	MapTraceFlag2 = MapTraceFlags(0x02)
 	MapTraceFlag5 = MapTraceFlags(0x10)
 	MapTraceFlag6 = MapTraceFlags(0x20)
-	MapTraceFlag7 = MapTraceFlags(0x40)
-	MapTraceFlag8 = MapTraceFlags(0x80)
+
+	// Deprecated: Use MapTraceIncludeDoors.
+	MapTraceFlag1 = MapTraceIncludeDoors
+	// Deprecated: Use MapTraceIgnoreWindows.
+	MapTraceFlag3 = MapTraceIgnoreWindows
+	// Deprecated: Use MapTraceIgnoreNearbyWindows.
+	MapTraceFlag4 = MapTraceIgnoreNearbyWindows
+	// Deprecated: Use MapTraceSightBlockingWallsOnly.
+	MapTraceFlag7 = MapTraceSightBlockingWallsOnly
+	// Deprecated: Use MapTraceIgnoreTouchActivatedSecrets.
+	MapTraceFlag8 = MapTraceIgnoreTouchActivatedSecrets
 )
 
 type mapIndexBucket struct {
@@ -565,7 +581,7 @@ func (s *Server) MapTraceVision(observer, target *Object) bool {
 	if !clear {
 		return false
 	}
-	return s.MapTraceRayAt(start, end, nil, nil, 9)
+	return s.MapTraceRayThroughNearbyWindows_5374B0(start, end)
 }
 
 // TraceIntersectsEdge_427980 uses the directed endpoints and separate search bounds of GAME.EXE.

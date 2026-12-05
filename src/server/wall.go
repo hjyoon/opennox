@@ -261,6 +261,7 @@ func wallArrayInd(pos image.Point) (uint16, bool) {
 	return (uint16(pos.Y) + (uint16(pos.X) << 8)) & 0x1FFF, true
 }
 
+// GetWallAtGrid looks up a wall on the even cells, as at GAME.EXE 00410580.
 func (s *serverWalls) GetWallAtGrid(pos image.Point) *Wall {
 	if (byte(pos.X)+byte(pos.Y))&0x1 != 0 {
 		return nil
@@ -277,7 +278,8 @@ func (s *serverWalls) GetWallAtGrid(pos image.Point) *Wall {
 	return nil
 }
 
-func (s *serverWalls) GetWallAtGrid2(pos image.Point) *Wall {
+// GetWallAtGridIncludingDoors_4105E0 looks up intact walls and doors on either cell parity.
+func (s *serverWalls) GetWallAtGridIncludingDoors_4105E0(pos image.Point) *Wall {
 	ind, ok := wallArrayInd(pos)
 	if !ok {
 		return nil
@@ -288,6 +290,11 @@ func (s *serverWalls) GetWallAtGrid2(pos image.Point) *Wall {
 		}
 	}
 	return nil
+}
+
+// Deprecated: Use GetWallAtGridIncludingDoors_4105E0.
+func (s *serverWalls) GetWallAtGrid2(pos image.Point) *Wall {
+	return s.GetWallAtGridIncludingDoors_4105E0(pos)
 }
 
 func (s *serverWalls) GetWallAtGridRaw(pos image.Point) *Wall {
@@ -666,6 +673,13 @@ var wallDirNames = []string{
 	"ARROWRIGHT", "WINDOWUP", "WINDOWDOWN", "RIGHTHALFARROWUP", "LEFTHALFARROWUP",
 }
 
+const (
+	// WallDefBlocksSight selects sight occluders at GAME.EXE 004962BA.
+	WallDefBlocksSight uint32 = 0x01
+	// wallDefSkipRayTrace bypasses wall intersections at GAME.EXE 0057CAB1.
+	wallDefSkipRayTrace uint32 = 0x02
+)
+
 // WallDef uses the GAME.EXE record at 00865C20 with a PE32 stride of 12332 bytes.
 type WallDef struct {
 	NameBytes                  [32]byte                  // PE32 offset 0.
@@ -749,6 +763,9 @@ func (wl *BreakableWall) Next() *BreakableWall {
 	return wl.NextBreakable
 }
 
+// SecretWallFlagOpensOnTouch allows a closed secret wall to open on contact at GAME.EXE 0054813E.
+const SecretWallFlagOpensOnTouch byte = 0x02
+
 // SecretWall has the original 32-byte PE32 layout and uses native-width pointers.
 type SecretWall struct {
 	Next                   *SecretWall // PE32 offset 0x00.
@@ -756,7 +773,7 @@ type SecretWall struct {
 	Y                      int32       // PE32 offset 0x08. Grid Y.
 	Wall                   *Wall       // PE32 offset 0x0C.
 	OpenWait               uint32      // PE32 offset 0x10.
-	Flags                  byte        // PE32 offset 0x14.
+	Flags                  byte        // PE32 +0x14. Includes SecretWallFlagOpensOnTouch.
 	State                  byte        // PE32 offset 0x15.
 	OpenDelay              byte        // PE32 offset 0x16.
 	_                      byte        // PE32 offset 0x17.
@@ -943,22 +960,27 @@ func (s *serverDoors) SetKeyHolder(v *Object) {
 	}
 }
 
+const (
+	wallDirectionIncludeDoors   = 0x10 // GAME.EXE 0057B540 enables door direction checks.
+	WallDirectionIncludeWindows = 0x40 // GAME.EXE 0057B5FA enables directions for windows.
+)
+
 func (s *Server) WallDirectionAt_57B500(pos image.Point, flags byte) int8 {
 	if pos.X < 0 || pos.X >= WallGridSize || pos.Y < 0 || pos.Y >= WallGridSize {
 		return -1
 	}
-	wallTile := s.Walls.GetWallAtGrid2(pos)
+	wallTile := s.Walls.GetWallAtGridIncludingDoors_4105E0(pos)
 	if wallTile == nil {
 		return -1
 	}
 	if !wallTile.WallFlags.Has(wall.FlagDoor) {
 		secret := wallTile.Secret()
-		if flags&0x40 == 0 && wallTile.WallFlags.Has(wall.FlagWindow) || secret != nil && int32(secret.OpenDelay) > 11 {
+		if flags&WallDirectionIncludeWindows == 0 && wallTile.WallFlags.Has(wall.FlagWindow) || secret != nil && int32(secret.OpenDelay) > 11 {
 			return -1
 		}
 		return int8(wallTile.Direction)
 	}
-	if flags&0x10 == 0 {
+	if flags&wallDirectionIncludeDoors == 0 {
 		return -1
 	}
 	obj := asObjectP(wallTile.ServerAttachment)
@@ -995,8 +1017,13 @@ func (s *Server) WallDirectionAt_57B500(pos image.Point, flags byte) int8 {
 	return -1
 }
 
-func (s *Server) MapTraceRay9(p1, p2 types.Pointf) bool { // nox_xxx_traceRay_5374B0
-	return s.MapTraceRay(p1, p2, MapTraceFlag1|MapTraceFlag4)
+func (s *Server) MapTraceRayThroughNearbyWindows_5374B0(start, end types.Pointf) bool {
+	return s.MapTraceRay(start, end, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows)
+}
+
+// Deprecated: Use MapTraceRayThroughNearbyWindows_5374B0.
+func (s *Server) MapTraceRay9(start, end types.Pointf) bool {
+	return s.MapTraceRayThroughNearbyWindows_5374B0(start, end)
 }
 
 func (s *Server) MapTraceRay(p1, p2 types.Pointf, flags MapTraceFlags) bool {
@@ -1021,7 +1048,7 @@ func (s *Server) MapTraceRayAt(start, end types.Pointf, outPos *types.Pointf, ou
 		}
 		for yi := startGridY; yi != endGridY+step; yi += step {
 			cell := image.Pt(startGridX, yi)
-			if intersections := s.mapTraceRayImpl(cell, start, end, flags); len(intersections) != 0 {
+			if intersections := s.traceWallCell_57C9A0(cell, start, end, flags); len(intersections) != 0 {
 				if outPos != nil {
 					*outPos = intersections[0]
 				}
@@ -1043,7 +1070,7 @@ func (s *Server) MapTraceRayAt(start, end types.Pointf, outPos *types.Pointf, ou
 		}
 		for xi := startGridX; xi != endGridX+step; xi += step {
 			cell := image.Pt(xi, startGridY)
-			if intersections := s.mapTraceRayImpl(cell, start, end, flags); len(intersections) != 0 {
+			if intersections := s.traceWallCell_57C9A0(cell, start, end, flags); len(intersections) != 0 {
 				if outPos != nil {
 					*outPos = intersections[0]
 				}
@@ -1095,7 +1122,7 @@ func (s *Server) MapTraceRayAt(start, end types.Pointf, outPos *types.Pointf, ou
 			}
 			for yi := firstGridY; yi != lastGridY+cellStep; yi += cellStep {
 				cell := image.Pt(xi, yi)
-				if intersections := s.mapTraceRayImpl(cell, start, end, flags); len(intersections) != 0 {
+				if intersections := s.traceWallCell_57C9A0(cell, start, end, flags); len(intersections) != 0 {
 					if outPos != nil {
 						*outPos = intersections[0]
 					}
@@ -1145,7 +1172,7 @@ func (s *Server) MapTraceRayAt(start, end types.Pointf, outPos *types.Pointf, ou
 			}
 			for xi := firstGridX; xi != lastGridX+cellStep; xi += cellStep {
 				cell := image.Pt(xi, yi)
-				if out := s.mapTraceRayImpl(cell, start, end, flags); len(out) != 0 {
+				if out := s.traceWallCell_57C9A0(cell, start, end, flags); len(out) != 0 {
 					if outPos != nil {
 						*outPos = out[0]
 					}
@@ -1160,36 +1187,42 @@ func (s *Server) MapTraceRayAt(start, end types.Pointf, outPos *types.Pointf, ou
 	}
 }
 
-func (s *Server) mapTraceRayImpl(cell image.Point, start, end types.Pointf, flags MapTraceFlags) []types.Pointf {
+func (s *Server) traceWallCell_57C9A0(cell image.Point, start, end types.Pointf, flags MapTraceFlags) []types.Pointf {
 	if cell.X < 0 || cell.X >= WallGridSize || cell.Y < 0 || cell.Y >= WallGridSize {
 		return nil
 	}
-	if flags.Has(MapTraceFlag4) {
-		cellCenterDX := float32(cell.X)*common.GridStep + 11.5 - start.X
-		cellCenterDY := float32(cell.Y)*common.GridStep + 11.5 - start.Y
-		if cellCenterDY*cellCenterDY+cellCenterDX*cellCenterDX < 3600.0 {
-			flags |= MapTraceFlag3
+	if flags.Has(MapTraceIgnoreNearbyWindows) {
+		const nearbyWindowDistance = 60 // GAME.EXE 0057CA13 compares the squared distance at 005840F8.
+		cellCenterDX := float32(cell.X)*common.GridStep + common.GridStep/2.0 - start.X
+		cellCenterDY := float32(cell.Y)*common.GridStep + common.GridStep/2.0 - start.Y
+		if cellCenterDY*cellCenterDY+cellCenterDX*cellCenterDX < nearbyWindowDistance*nearbyWindowDistance {
+			flags |= MapTraceIgnoreWindows
 		}
 	}
-	directionFlags := byte(^flags&MapTraceFlag3) << 4
-	if flags.Has(MapTraceFlag1) {
-		directionFlags |= 0x10
+	// The trace's ignore-windows bit is inverted for the 0057B500 direction query.
+	directionFlags := byte(^flags&MapTraceIgnoreWindows) << 4
+	includeDoors := flags.Has(MapTraceIncludeDoors)
+	if includeDoors {
+		directionFlags |= wallDirectionIncludeDoors
 	}
 	direction := s.WallDirectionAt_57B500(cell, directionFlags)
 	if direction == -1 {
 		return nil
 	}
-	var wl *Wall
-	if flags.Has(MapTraceFlag1) {
-		wl = s.Walls.GetWallAtGrid2(cell)
+	var tile *Wall
+	if includeDoors {
+		tile = s.Walls.GetWallAtGridIncludingDoors_4105E0(cell)
 	} else {
-		wl = s.Walls.GetWallAtGrid(cell)
+		tile = s.Walls.GetWallAtGrid(cell)
 	}
-	if wl == nil || flags.Has(MapTraceFlag8) && wl.Secret() != nil && wl.Secret().Flags&0x2 != 0 {
+	if tile == nil {
 		return nil
 	}
-	definitionFlags := s.Walls.DefByInd(int(wl.TileIndex)).Flags
-	if definitionFlags&0x2 != 0 || flags.Has(MapTraceFlag7) && definitionFlags&0x1 == 0 {
+	if secret := tile.Secret(); flags.Has(MapTraceIgnoreTouchActivatedSecrets) && secret != nil && secret.Flags&SecretWallFlagOpensOnTouch != 0 {
+		return nil
+	}
+	definitionFlags := s.Walls.DefByInd(int(tile.TileIndex)).Flags
+	if definitionFlags&wallDefSkipRayTrace != 0 || flags.Has(MapTraceSightBlockingWallsOnly) && definitionFlags&WallDefBlocksSight == 0 {
 		return nil
 	}
 	minX := start.X

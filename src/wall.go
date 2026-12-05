@@ -266,7 +266,7 @@ scanWallCells:
 							wallCenter.X = float32(float64(gridX32)*23.0 + 11.5)
 							wallCenter.Y = float32(float64(gridY32)*23.0 + 11.5)
 							var blockingCell image.Point
-							if (s.MapTraceRayAt(origin, wallCenter, nil, &blockingCell, 1) || blockingCell.X == gridXIndex && blockingCell.Y == gridYIndex) && selectedCount < 32 {
+							if (s.MapTraceRayAt(origin, wallCenter, nil, &blockingCell, server.MapTraceIncludeDoors) || blockingCell.X == gridXIndex && blockingCell.Y == gridYIndex) && selectedCount < 32 {
 								remainingCells[0].X = gridXIndex
 								remainingCells[0].Y = gridYIndex
 								selectedCount++

@@ -138,7 +138,7 @@ func playerAttackShootBowCrossbow2_539D80(
 	runtime playerAttackProjectileRuntime538960,
 ) bool {
 	spawn := playerAttackProjectileSpawnPoint538960(owner)
-	if runtime.Trace == nil || !runtime.Trace(owner.PosVec, spawn, server.MapTraceFlags(5)) {
+	if runtime.Trace == nil || !runtime.Trace(owner.PosVec, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 		return false
 	}
 
@@ -234,7 +234,7 @@ func playerAttackRoundChakram538960(
 	}
 	if current == uint8(frames/2) && current > previous {
 		spawn := playerAttackProjectileSpawnPoint538960(owner)
-		if runtime.Trace == nil || !runtime.Trace(owner.PosVec, spawn, server.MapTraceFlags(5)) {
+		if runtime.Trace == nil || !runtime.Trace(owner.PosVec, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 			if runtime.AudioEvent != nil {
 				runtime.AudioEvent(sound.ID(323), owner)
 			}
@@ -287,7 +287,7 @@ func playerAttackFanChakram538960(
 	}
 	if current == uint8(frames/2) && current > previous {
 		spawn := playerAttackProjectileSpawnPoint538960(owner)
-		if runtime.Trace == nil || !runtime.Trace(owner.PosVec, spawn, server.MapTraceFlags(4)) {
+		if runtime.Trace == nil || !runtime.Trace(owner.PosVec, spawn, server.MapTraceIgnoreWindows) {
 			if runtime.AudioEvent != nil {
 				runtime.AudioEvent(sound.ID(323), owner)
 			}

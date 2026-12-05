@@ -11,7 +11,7 @@ const (
 	createSpellProjectileType4FDDA0        = "Magic"
 	createSpellProjectileRadiusAdd4FDDA0   = float32(4)
 	createSpellProjectileSearchDist4FDDA0  = float32(600)
-	createSpellProjectileTraceFlag4FDDA0   = int32(5)
+	createSpellProjectileTraceFlag4FDDA0   = int32(MapTraceIncludeDoors | MapTraceIgnoreWindows)
 	createSpellProjectileEnchant4FDDA0     = int32(21)
 )
 

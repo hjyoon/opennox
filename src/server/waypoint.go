@@ -360,7 +360,7 @@ func (s *Server) FindNearestVisibleWaypoint_518460(pos types.Pointf, linkMask by
 func (s *Server) scanVisibleWaypoints_518550(rect image.Rectangle, pos types.Pointf, linkMask byte, scanLinks bool) {
 	s.Map.VisitWaypointsInSearchRect_518550(rect, linkMask, scanLinks, &s.WPs.waypointSearchGeneration_81B1A4, func(it *Waypoint) {
 		if dist := pos.Sub(it.Pos()).Len(); dist < float64(s.WPs.nearestWaypointDistance_81B184) {
-			if s.MapTraceRayAt(pos, it.Pos(), nil, nil, MapTraceFlag1) {
+			if s.MapTraceRayAt(pos, it.Pos(), nil, nil, MapTraceIncludeDoors) {
 				s.WPs.nearestWaypoint_81B198 = it
 				s.WPs.nearestWaypointDistance_81B184 = float32(dist)
 			}
@@ -397,7 +397,7 @@ func (s *Server) SelectTeleportWaypoint_579F00(out *types.Pointf, unit *Object) 
 		}
 		if noxflags.HasGame(noxflags.GameModeCTF) && flag != nil && unit != nil {
 			flagPosition := (*types.Pointf)(flag.UpdateData)
-			if s.MapTraceRayAt(*flagPosition, wp.PosVec, nil, nil, 9) {
+			if s.MapTraceRayAt(*flagPosition, wp.PosVec, nil, nil, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
 				continue
 			}
 		}

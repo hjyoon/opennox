@@ -230,7 +230,7 @@ func monsterGeneratorPick54EBA0(
 		viewportRadius := math.Sqrt(float64(player.ViewportHalfHeight)*float64(player.ViewportHalfHeight) +
 			float64(player.ViewportHalfWidth)*float64(player.ViewportHalfWidth))
 		if distance <= float64(float32(viewportRadius)) &&
-			deps.trace(generator.PosVec, unit.PosVec, MapTraceFlags(69)) {
+			deps.trace(generator.PosVec, unit.PosVec, MapTraceIncludeDoors|MapTraceIgnoreWindows|MapTraceSightBlockingWallsOnly) {
 			if count < len(candidates) {
 				candidates[count] = ntype.PlayerInd(player.PlayerInd)
 				count++
@@ -253,9 +253,9 @@ func monsterGeneratorSetCreaturePos54ED50(
 	update *MonsterGenUpdateData,
 	deps monsterGeneratorNativeDeps54E930,
 ) bool {
-	traceFlags := MapTraceFlags(1)
+	traceFlags := MapTraceIncludeDoors
 	if template.Flags().Has(object.FlagAirborne) {
-		traceFlags = MapTraceFlags(5)
+		traceFlags = MapTraceIncludeDoors | MapTraceIgnoreWindows
 	}
 	if update.SpawnTriggerFlags&monsterGeneratorTriggerSight != 0 && target != nil {
 		delta := target.PosVec.Sub(generator.PosVec)
@@ -301,9 +301,9 @@ func monsterGeneratorRandomPosition54EF90(
 	deps monsterGeneratorNativeDeps54E930,
 ) bool {
 	angle := float32(deps.randomFloat(-3.1415927, 3.1415927))
-	traceFlags := MapTraceFlags(1)
+	traceFlags := MapTraceIncludeDoors
 	if template.Flags().Has(object.FlagAirborne) {
-		traceFlags = MapTraceFlags(5)
+		traceFlags = MapTraceIncludeDoors | MapTraceIgnoreWindows
 	}
 	for attempt := 0; attempt < 32; attempt++ {
 		sum := float64(angle) + monsterGeneratorRingStep54EF90

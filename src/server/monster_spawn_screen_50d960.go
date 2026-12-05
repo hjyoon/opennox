@@ -178,7 +178,7 @@ func (s *Server) monsterSpawnVisible50DFB0(obj, player *Object, rt MonsterSpawnD
 	if obj.Flags().Has(object.FlagDead) && rt.IsZombie(obj) == 0 {
 		return
 	}
-	if rt.Trace(player.PosVec, obj.PosVec, 69) == 1 {
+	if rt.Trace(player.PosVec, obj.PosVec, MapTraceIncludeDoors|MapTraceIgnoreWindows|MapTraceSightBlockingWallsOnly) == 1 {
 		s.monsterSpawns50D780.visibleCount++
 	}
 }
@@ -233,7 +233,7 @@ func (s *Server) MonsterSpawnCullVisible50D960(rt MonsterSpawnDeleteRuntime50E21
 		rect := monsterSpawnPlayerRect50DE80(player, unit)
 		for link := s.monsterSpawns50D780.head; link != nil; link = link.Older {
 			spawned := link.Object
-			if spawned == nil || !rt.PointInRect(spawned.PosVec, rect) || rt.Trace(unit.PosVec, spawned.PosVec, 69) == 0 {
+			if spawned == nil || !rt.PointInRect(spawned.PosVec, rect) || rt.Trace(unit.PosVec, spawned.PosVec, MapTraceIncludeDoors|MapTraceIgnoreWindows|MapTraceSightBlockingWallsOnly) == 0 {
 				continue
 			}
 			record := s.MonsterSpawnScratchFind50DE60(spawned)

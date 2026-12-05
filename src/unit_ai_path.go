@@ -118,12 +118,12 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 					exactTarget.Y = targetPosition.Y
 					if s.MapTraceObstacles(creature, currentCellCenter, exactTarget) {
 						if creature.ObjFlags&0x4000 != 0 {
-							if s.MapTraceRayAt(currentCellCenter, exactTarget, nil, nil, 5) {
+							if s.MapTraceRayAt(currentCellCenter, exactTarget, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 								movingObject = creature
 								goto enqueueNeighbor
 							}
 						} else {
-							if s.MapTraceRayAt(currentCellCenter, exactTarget, nil, nil, 1) {
+							if s.MapTraceRayAt(currentCellCenter, exactTarget, nil, nil, server.MapTraceIncludeDoors) {
 								movingObject = creature
 								goto enqueueNeighbor
 							}
@@ -437,7 +437,7 @@ func (s *Server) pathBlockingWallDirection_57B630(creature *server.Object, x, y 
 	if x < 0 || x >= 256 || y < 0 || y >= 256 {
 		return -1
 	}
-	wl := s.Walls.GetWallAtGrid2(image.Pt(x, y))
+	wl := s.Walls.GetWallAtGridIncludingDoors_4105E0(image.Pt(x, y))
 	if wl == nil {
 		return -1
 	}
@@ -505,7 +505,7 @@ func (s *Server) pathBlockingWallDirection_57B630(creature *server.Object, x, y 
 			return int8(wl.Direction)
 		}
 		secret := wl.Secret()
-		if secret != nil && int32(secret.Flags)&2 == 0 && int32(secret.OpenDelay) <= 11 {
+		if secret != nil && secret.Flags&server.SecretWallFlagOpensOnTouch == 0 && int32(secret.OpenDelay) <= 11 {
 			return int8(wl.Direction)
 		}
 	}

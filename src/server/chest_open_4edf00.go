@@ -16,7 +16,7 @@ const (
 	chestOpenShapeMargin4EDF00      = float32(4)
 	chestOpenForwardClearance4EDF00 = float32(15)
 	chestOpenLateralOffset4EDF00    = float32(30)
-	chestOpenTraceFlag4EDF00        = uint8(1)
+	chestOpenTraceFlag4EDF00        = uint8(MapTraceIncludeDoors)
 	chestOpenMonsterClass4EDF00     = uint8(0x02)
 	chestOpenDropFlag4EDF00         = uint32(0x40)
 	chestOpenInvalidWeight4EDF00    = uint8(0xff)

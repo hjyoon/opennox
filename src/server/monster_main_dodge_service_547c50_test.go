@@ -32,7 +32,7 @@ func monsterMainDodgeServiceFixture547C50(t *testing.T) (*Server, *Object, *Mons
 			return 50
 		},
 		TraceRay: func(_, _ types.Pointf, flags MapTraceFlags) bool {
-			if flags != MapTraceFlag1 {
+			if flags != MapTraceIncludeDoors {
 				t.Fatalf("ray flags=%#x", flags)
 			}
 			return true

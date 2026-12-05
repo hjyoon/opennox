@@ -12,7 +12,7 @@ const (
 	gameBallUpdateCarriedFlag53DF40     = uint32(0x40)
 	gameBallUpdateBlockedFlags53DF40    = uint32(0x8020)
 	gameBallUpdateTimeout53DF40         = uint64(20000)
-	gameBallUpdateTraceFlags53DF40      = uint8(5)
+	gameBallUpdateTraceFlags53DF40      = uint8(MapTraceIncludeDoors | MapTraceIgnoreWindows)
 	gameBallUpdateOwnerGap53DF40        = float64(10)
 	gameBallUpdateReleaseOffset53DF40   = float64(20)
 	gameBallUpdateReleaseForce53DF40    = float32(30)

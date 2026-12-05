@@ -247,7 +247,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 		target.Damage = radialdamage.RadialDamageCapturePointer4E25B0(false)
 		s.Map.AddObjectToIndex(target)
 		t.Cleanup(func() { s.Map.RemoveObjectFromIndex(target) })
-		if !s.MapTraceRay(r.CastOrigin, target.PosVec, server.MapTraceFlag1) {
+		if !s.MapTraceRay(r.CastOrigin, target.PosVec, server.MapTraceIncludeDoors) {
 			t.Fatal("real map ray precondition")
 		}
 	}

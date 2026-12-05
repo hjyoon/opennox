@@ -58,7 +58,7 @@ func burnCast52C3E0(id int32, caster *Object, arg *SpellAcceptArg, h burnCastDep
 		position = &caster.PosVec
 	} else {
 		from, to := caster.PosVec, arg.Pos
-		if !h.traceRay(from, to, MapTraceFlags(9)) {
+		if !h.traceRay(from, to, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
 			// The class and Player chain are read after the trace callback.
 			if caster.ObjClass.Has(object.ClassPlayer) {
 				player := (*PlayerUpdateData)(caster.UpdateData).Player

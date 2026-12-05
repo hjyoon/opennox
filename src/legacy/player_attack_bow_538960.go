@@ -45,7 +45,7 @@ func playerAttackBowShoot2_539D80(owner, quiver, weapon *server.Object, flags ui
 	direction := h.Direction(owner.Direction1)
 	from := owner.PosVec
 	spawn := server.PlayerAttackBowSpawn539D80(from, radius, direction)
-	if !h.Trace(from, spawn, server.MapTraceFlags(5)) {
+	if !h.Trace(from, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 		return
 	}
 	name := "WeakArcherArrow"

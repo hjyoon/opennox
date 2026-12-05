@@ -42,7 +42,7 @@ func e2eWarriorChargeWallLane(unit *server.Object) (types.Pointf, types.Pointf, 
 			forward := types.Ptf(x, y)
 			start := wall.Pos().Sub(forward.Mul(112))
 			if !e2eWarriorLaneClear(unit, start, wall.Pos().Sub(forward.Mul(radius+12))) ||
-				noxServer.MapTraceRay(start, wall.Pos().Add(forward.Mul(32)), server.MapTraceFlag1) {
+				noxServer.MapTraceRay(start, wall.Pos().Add(forward.Mul(32)), server.MapTraceIncludeDoors) {
 				continue
 			}
 			clear := true

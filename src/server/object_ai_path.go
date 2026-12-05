@@ -443,7 +443,7 @@ func (s *serverAIPaths) ReconstructPath_50C320(obj *Object, node *AIVisitNode, s
 						ppa.Y = float32(int32(it.CellY)*23 + 11)
 						ppb.X = float32(int32(prev.CellX)*23 + 11)
 						ppb.Y = float32(int32(prev.CellY)*23 + 11)
-						if !s.s.MapTraceRayAt(ppa, ppb, nil, nil, 1) {
+						if !s.s.MapTraceRayAt(ppa, ppb, nil, nil, MapTraceIncludeDoors) {
 							ud.PathTraversalNetCodes[ud.PathTraversalCount] = netCode
 							ud.PathTraversalCount++
 						}

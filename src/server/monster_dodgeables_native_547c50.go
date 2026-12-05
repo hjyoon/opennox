@@ -59,7 +59,7 @@ func (unit *Object) MonsterCheckDodgeablesNative547C50(
 		y := monsterDodgeMul547C50(float64(distance), float64(cosine))
 		y = monsterDodgeAdd547C50(y, float64(unit.PosVec.Y))
 		ray[3] = float32(monsterMoveToRunSpill544440(y))
-		if trace(&ray, 1) == 0 || obstacles(unit, &ray) == 0 || tile((*types.Pointf)(unsafe.Pointer(&ray[2]))) == 6 {
+		if trace(&ray, uint32(MapTraceIncludeDoors)) == 0 || obstacles(unit, &ray) == 0 || tile((*types.Pointf)(unsafe.Pointer(&ray[2]))) == 6 {
 			continue
 		}
 		unit.MonsterPopAttackActionsNative5471B0(pop)

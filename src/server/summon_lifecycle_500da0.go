@@ -14,7 +14,7 @@ const (
 	summonFinishGameFlags500DA0 = uint32(0x200)
 	summonEffectLimit500DA0     = uint16(0xfde8)
 	summonPlacementRange500F40  = float64(50)
-	summonTraceFlags500F40      = MapTraceFlags(9)
+	summonTraceFlags500F40      = MapTraceIncludeDoors | MapTraceIgnoreNearbyWindows
 )
 
 const (

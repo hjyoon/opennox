@@ -256,7 +256,7 @@ func (f *e2ePowderBarrelFixture) ignite() {
 	for i := range f.victims {
 		v := &f.victims[i]
 		if noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(v.unit))) == nil ||
-			!noxServer.MapTraceRay(f.center, v.unit.PosVec, server.MapTraceFlag1) {
+			!noxServer.MapTraceRay(f.center, v.unit.PosVec, server.MapTraceIncludeDoors) {
 			e2eError(fmt.Errorf("powder barrel %s placement/client publication is not ready", v.name))
 			return
 		}

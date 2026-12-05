@@ -50,7 +50,7 @@ func (sc *e2eScenario) CheckSpikeSwitchVisual(name string) {
 			for dir := 0; dir < 256; dir += 16 {
 				x, y := server.SinCosDir(byte(dir))
 				pos := candidate.PosVec.Add(types.Ptf(80*x, 80*y))
-				if !noxServer.MapTraceRay(candidate.PosVec, pos, server.MapTraceFlag1) {
+				if !noxServer.MapTraceRay(candidate.PosVec, pos, server.MapTraceIncludeDoors) {
 					continue
 				}
 				clear := true
@@ -250,7 +250,7 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 				continue
 			}
 			center, start, end, normal, err := e2eSecretWallTouchLane(w.GridPos(), w.Direction, f.unit.Shape.Circle.R,
-				func(from, to types.Pointf) bool { return noxServer.MapTraceRay(from, to, server.MapTraceFlag1) },
+				func(from, to types.Pointf) bool { return noxServer.MapTraceRay(from, to, server.MapTraceIncludeDoors) },
 				func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.unit, from, to) })
 			if err != nil {
 				continue
@@ -286,7 +286,7 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 		sc.addWhen(1, fmt.Sprintf("%s cycle%d opened", name, cycle), 180, func() bool {
 			return f.secret.State == 3 && f.secret.OpenDelay == 23
 		}, func() {
-			if !noxServer.MapTraceRay(f.start, f.end, server.MapTraceFlag1) {
+			if !noxServer.MapTraceRay(f.start, f.end, server.MapTraceIncludeDoors) {
 				e2eError(fmt.Errorf("open secret wall still blocks actual map trace"))
 				return
 			}
@@ -305,7 +305,7 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 		sc.addWhen(1, fmt.Sprintf("%s cycle%d closed", name, cycle), 180, func() bool {
 			return f.secret.State == 1 && f.secret.OpenDelay == 0
 		}, func() {
-			if noxServer.MapTraceRay(f.start, f.end, server.MapTraceFlag1) {
+			if noxServer.MapTraceRay(f.start, f.end, server.MapTraceIncludeDoors) {
 				e2eError(fmt.Errorf("closed secret wall no longer blocks actual map trace"))
 				return
 			}

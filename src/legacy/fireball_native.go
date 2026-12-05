@@ -26,7 +26,7 @@ func fireballDefaultRuntime52C790() server.SpellFireballRuntime52C790 {
 			return types.Pointf{X: *memmap.PtrFloat32(0x587000, offset), Y: *memmap.PtrFloat32(0x587000, offset+4)}
 		},
 		Trace: func(ray *types.Rectf) bool {
-			return GetServer().S().MapTraceRay(ray.Min, ray.Max, server.MapTraceFlags(5))
+			return GetServer().S().MapTraceRay(ray.Min, ray.Max, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows)
 		},
 		Place: func(projectile, owner *server.Object, pos types.Pointf) {
 			GetServer().CreateObjectAt(projectile, owner, pos)

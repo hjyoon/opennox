@@ -121,7 +121,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 					return true
 				}
 			}
-			if !h.trace(unit.PosVec, target.PosVec, MapTraceFlags(5)) {
+			if !h.trace(unit.PosVec, target.PosVec, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 				return true
 			}
 			monsterStrikeSpecialDamage549220(unit, target, cachedUpdate, h)
@@ -148,7 +148,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 		}
 		return 1
 	}
-	if !h.trace(unit.PosVec, target.PosVec, MapTraceFlags(5)) {
+	if !h.trace(unit.PosVec, target.PosVec, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 		return 0
 	}
 	monsterStrikeSpecialDamage549220(unit, target, cachedUpdate, h)

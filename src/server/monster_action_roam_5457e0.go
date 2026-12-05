@@ -189,7 +189,7 @@ func monsterCreatureActuallyMove50D3B0(unit *Object, trace func(types.Pointf, ty
 	// rejected rays. Preserve the native array bound for malformed counts.
 	for i := start; i < len(update.Path) && i < int(int32(update.DetailedPathCount)); i++ {
 		point := update.Path[i]
-		if !trace(origin, point, MapTraceFlags(132)) {
+		if !trace(origin, point, MapTraceIgnoreWindows|MapTraceIgnoreTouchActivatedSecrets) {
 			continue
 		}
 		// 0050D42A..0050D480 retains precision-53 / ToZero differences,

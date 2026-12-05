@@ -102,7 +102,7 @@ func playerAttackThrownNative538960(
 	spawn := types.Ptf(float32(dx+float64(from.X)), float32(dy+float64(from.Y)))
 
 	// Round has priority over Fan when both equipment bits are present.
-	flags := server.MapTraceFlags(5)
+	flags := server.MapTraceIncludeDoors | server.MapTraceIgnoreWindows
 	name := "RoundChakramInMotion"
 	var ammo *server.AmmoUseData
 	if equipment&uint32(object.WeaponChakram) == 0 {

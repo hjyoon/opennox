@@ -732,12 +732,12 @@ func updatePixie_53CD20(pixie *server.Object) {
 		})
 		if owner != nil {
 			pixiePosition, ownerPosition := pixie.Pos(), owner.Pos()
-			if s.MapTraceRay9(pixiePosition, ownerPosition) {
+			if s.MapTraceRayThroughNearbyWindows_5374B0(pixiePosition, ownerPosition) {
 				server.TurnPixieToward_53CF90(pixie, ownerPosition.Sub(pixiePosition), 25)
 			}
 		} else {
 			pixiePosition, spawnPosition := pixie.Pos(), pixie.ReferencePos
-			if s.MapTraceRay9(pixiePosition, spawnPosition) {
+			if s.MapTraceRayThroughNearbyWindows_5374B0(pixiePosition, spawnPosition) {
 				server.TurnPixieToward_53CF90(pixie, spawnPosition.Sub(pixiePosition), 25)
 			}
 		}

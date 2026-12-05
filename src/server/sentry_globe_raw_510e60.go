@@ -155,7 +155,7 @@ func SentryGlobeUpdateRaw510E60(source *Object, h SentryGlobeRawRuntime510E60) {
 	y := objectForceMul53_52DF80(sentryGlobeTrig510E60(math.Float32frombits(data.CurrentAngleBits), false), 600)
 	ray.Max.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(source.PosVec.Y)))
 	var hit types.Pointf
-	if h.TraceRay(&ray, &hit, 5) == 0 {
+	if h.TraceRay(&ray, &hit, uint32(MapTraceIncludeDoors|MapTraceIgnoreWindows)) == 0 {
 		ray.Max = hit
 	}
 	source.ReferencePos = ray.Max

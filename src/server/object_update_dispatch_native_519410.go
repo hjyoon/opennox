@@ -59,7 +59,7 @@ func ObjectDispatchNative519410(recipient, unit *Object, runtime ObjectDispatchN
 		word = runtime.Tracks(index, unit)
 		visible = word != 0
 		if !visible {
-			word = runtime.Ray(ray, 0, 0, 69)
+			word = runtime.Ray(ray, 0, 0, int32(MapTraceIncludeDoors|MapTraceIgnoreWindows|MapTraceSightBlockingWallsOnly))
 			visible = word != 0
 		}
 	}

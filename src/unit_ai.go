@@ -327,7 +327,7 @@ func (a *aiData) scoreMonsterSound_50D000(listener *server.Object, event *Monste
 	if !a.checkSoundThreshold(flags, score) {
 		return -1
 	}
-	if !a.s.MapTraceRayAt(listener.Pos(), event.pos, nil, nil, 5) {
+	if !a.s.MapTraceRayAt(listener.Pos(), event.pos, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 		score = soundOccludedPercentNative50D000(score)
 	}
 	if !a.checkSoundThreshold(flags, score) {

@@ -13,7 +13,7 @@ func wallAttachNativeServiceDefault410390(site uint32, args []wallAttachNativeAr
 	defer func() { runtime.KeepAlive(args) }()
 	switch site {
 	case 0x4103a0:
-		return wallAttachNativeReply410390{Pointer: GetServer().S().Walls.GetWallAtGrid2(image.Pt(int(int32(args[0].Word)), int(int32(args[1].Word)))).C()}
+		return wallAttachNativeReply410390{Pointer: GetServer().S().Walls.GetWallAtGridIncludingDoors_4105E0(image.Pt(int(int32(args[0].Word)), int(int32(args[1].Word)))).C()}
 	case 0x4103b0:
 		return wallAttachNativeReply410390{Pointer: GetServer().S().Walls.CreateAtGrid(image.Pt(int(int32(args[0].Word)), int(int32(args[1].Word)))).C()}
 	case 0x4103e3:

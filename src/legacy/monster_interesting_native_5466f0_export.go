@@ -24,7 +24,7 @@ func monsterInterestingSoundRuntime5466F0() monsterInterestingSoundOriginalRunti
 			return GetServer().PathPositionWalkable_50B810(unit, point)
 		},
 		Trace: func(from, to types.Pointf) bool {
-			return GetServer().S().MapTraceRayAt(from, to, nil, nil, 9)
+			return GetServer().S().MapTraceRayAt(from, to, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreNearbyWindows)
 		},
 	}
 }

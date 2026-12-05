@@ -332,12 +332,12 @@ func (c *clientSight) collectSightWalls_496150(vp *noxrender.Viewport, walls Wal
 			if wl == nil {
 				continue
 			}
-			wallOrientation := checkDoor(image.Pt(gx, gy), 64)
+			wallOrientation := checkDoor(image.Pt(gx, gy), server.WallDirectionIncludeWindows)
 			if wallOrientation == -1 {
 				continue
 			}
 			def := walls.DefByInd(int(wl.TileIndex))
-			if def.Flags&1 == 0 {
+			if def.Flags&server.WallDefBlocksSight == 0 {
 				wl.WallFlags |= wall.Flag1
 				if int(wl.GridY)*common.GridStep <= c.sightViewCenter_6FD938.Y {
 					wl.WallFlags &^= wall.FlagFront

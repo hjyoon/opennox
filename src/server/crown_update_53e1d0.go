@@ -6,7 +6,7 @@ const (
 	crownUpdateBlockedFlags53E1D0  = uint32(0x00008020)
 	crownUpdateDestroyedFlag53E1D0 = uint8(0x20)
 	crownUpdatePickupFlag53E1D0    = int32(1)
-	crownUpdateTraceFlags53E1D0    = uint8(5)
+	crownUpdateTraceFlags53E1D0    = uint8(MapTraceIncludeDoors | MapTraceIgnoreWindows)
 	crownUpdateOwnerGap53E1D0      = float64(10)
 )
 

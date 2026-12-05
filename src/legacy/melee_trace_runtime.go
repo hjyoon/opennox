@@ -24,7 +24,7 @@ func playerAttackTraceRuntime538330() server.PlayerAttackTraceRuntime538330 {
 			return uint8(twoPointsAndDirection4E6E50(from, direction, to))
 		},
 		Trace: func(from, to types.Pointf) bool {
-			return s.MapTraceRay(from, to, server.MapTraceFlag1|server.MapTraceFlag3)
+			return s.MapTraceRay(from, to, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows)
 		},
 		PreHit: func(target, owner, weapon *server.Object, attack *server.PlayerAttackData538330) {
 			if weapon != nil && weapon.InitData != nil {

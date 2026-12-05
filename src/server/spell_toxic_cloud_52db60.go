@@ -55,7 +55,7 @@ func toxicCloudCast52DB60(id int32, owner, caster *Object, arg *SpellAcceptArg, 
 		h.storeCache(h.lookupType("ToxicCloud"))
 	}
 	from, to := caster.PosVec, arg.Pos
-	if !h.traceRay(from, to, MapTraceFlags(9)) {
+	if !h.traceRay(from, to, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
 		if caster.ObjClass.Has(object.ClassPlayer) {
 			player := (*PlayerUpdateData)(caster.UpdateData).Player
 			h.inform(player.PlayerInd, 0, 2)

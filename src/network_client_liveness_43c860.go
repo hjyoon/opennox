@@ -1,0 +1,111 @@
+package opennox
+
+import (
+	"encoding/binary"
+	"time"
+
+	"github.com/opennox/libs/noxnet/netmsg"
+
+	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
+	"github.com/opennox/opennox/v1/server/netlib"
+)
+
+const (
+	serverPingReportSize           = 1 + 4  // GAME.EXE 0043C89F reads the 32-bit report after the opcode.
+	clientPingProbeIntervalMillis  = 2_000  // GAME.EXE 0043CD79.
+	disconnectIndicatorDelayMillis = 2_000  // GAME.EXE 0043CE09.
+	disconnectDialogDelayMillis    = 20_000 // GAME.EXE 0043CE6A and 0043CE95.
+)
+
+var (
+	disconnectIndicatorActive_69B7EC  bool   // GAME.EXE 0043CE1B sets the icon's latch.
+	disconnectDialogActive_69B7F0     bool   // GAME.EXE 0043CF83 sets the dialog's latch.
+	lastServerDatagramTick_69B7F8     uint64 // GAME.EXE 0043C8B3 and 0043C8C0 store the receive tick.
+	lastClientPingProbeTick_69B800    uint64 // GAME.EXE 0043CD85 and 0043CD92 store the last probe timer tick.
+	disconnectDialogDelayStart_69B808 uint64 // GAME.EXE 0043CE32 and 0043CF47 start the dialog delay.
+)
+
+// receiveServerStreamDatagram_43C860 handles the stream's receive callback.
+// GAME.EXE PE32 file offset 0x3C860.
+func receiveServerStreamDatagram_43C860(_ netlib.StreamID, datagram []byte) int {
+	if len(datagram) == 0 {
+		return 0
+	}
+	opcode := netmsg.Op(datagram[0])
+	if opcode == netmsg.MSG_PING && len(datagram) < serverPingReportSize {
+		return 0
+	}
+	noxPerfmon.lastServerDatagramBytes_69B7F4 = len(datagram)
+	switch {
+	case opcode >= netmsg.MSG_TIMESTAMP:
+		noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, datagram)
+		if nox_client_isConnected() {
+			legacy.DispatchClientSequencePackets_48D660()
+		}
+	case opcode == netmsg.MSG_SERVER_CLOSE_ACK:
+		finishShutdown_446380()
+	case opcode == netmsg.MSG_PING:
+		roundTripMillis := binary.LittleEndian.Uint32(datagram[1:])
+		noxPerfmon.clientRoundTripTime_85298C = time.Duration(roundTripMillis) * time.Millisecond
+	}
+	lastServerDatagramTick_69B7F8 = platformTicks()
+	if disconnectIndicatorActive_69B7EC {
+		legacy.ShowDisconnectIndicator_4AB4A0(0)
+		disconnectIndicatorActive_69B7EC = false
+	}
+	if disconnectDialogActive_69B7F0 {
+		dismissClientDisconnectDialog_43CF40()
+	}
+	return 1
+}
+
+// pollClientDisconnectState_43CDD8 advances the warning and dialog timers after
+// network processing. GAME.EXE PE32 file offset 0x3CDD8.
+func pollClientDisconnectState_43CDD8() {
+	if lastServerDatagramTick_69B7F8 == 0 {
+		return
+	}
+	if platformTicks()-lastServerDatagramTick_69B7F8 > disconnectIndicatorDelayMillis && !disconnectIndicatorActive_69B7EC {
+		disconnectIndicatorActive_69B7EC = true
+		legacy.ShowDisconnectIndicator_4AB4A0(1)
+		disconnectDialogDelayStart_69B808 = platformTicks()
+	}
+	if lastServerDatagramTick_69B7F8 == 0 ||
+		platformTicks()-lastServerDatagramTick_69B7F8 <= disconnectDialogDelayMillis ||
+		disconnectDialogActive_69B7F0 {
+		return
+	}
+	if platformTicks()-disconnectDialogDelayStart_69B808 > disconnectDialogDelayMillis {
+		openClientDisconnectDialog_43CF70()
+	}
+}
+
+// clientConnectionResponsive_43C6E0 checks the icon and dialog latches.
+// GAME.EXE PE32 file offset 0x3C6E0.
+func clientConnectionResponsive_43C6E0() int {
+	return bool2int(!disconnectIndicatorActive_69B7EC && !disconnectDialogActive_69B7F0)
+}
+
+// dismissClientDisconnectDialog_43CF40 restarts the delay after Wait or packet
+// receipt. GAME.EXE PE32 file offset 0x3CF40.
+func dismissClientDisconnectDialog_43CF40() {
+	disconnectDialogDelayStart_69B808 = platformTicks()
+	disconnectDialogActive_69B7F0 = false
+	legacy.ShowDisconnectDialog_4AB4D0(0)
+}
+
+// openClientDisconnectDialog_43CF70 opens the dialog and requests a full
+// timestamp for an existing local player. GAME.EXE PE32 file offset 0x3CF70.
+func openClientDisconnectDialog_43CF70() {
+	if disconnectDialogActive_69B7F0 {
+		return
+	}
+	legacy.ShowDisconnectDialog_4AB4D0(1)
+	disconnectDialogActive_69B7F0 = true
+	if localPlayer := getCurPlayer(); localPlayer != nil {
+		legacy.SetPlayerStatus_4174F0(localPlayer, server.PlayerStatusFullTimestampPending)
+		request := [...]byte{byte(netmsg.MSG_NEED_TIMESTAMP)}
+		nox_xxx_netClientSend2_4E53C0(server.HostPlayerIndex, request[:], nil, 1)
+	}
+}

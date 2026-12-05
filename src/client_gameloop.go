@@ -27,9 +27,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// GAME.EXE 0043CD85 and 0043CD92 store the two halves of the ping timestamp.
-var lastClientPingTick_69B800 uint64
-
 func (c *Client) drawAndPresent() {
 	if menuShellActive_69B5B0 != 0 {
 		gui.AnimTick()

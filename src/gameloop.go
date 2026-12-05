@@ -838,12 +838,13 @@ func CONNECT_SERVER(host string, port int, opts *PlayerOpts) error {
 	narg := &netstr.Options{
 		BufferSize: 2048,
 		Port:       port,
-		OnReceive:  handleClientStreamPacket_43C860,
+		OnReceive:  receiveServerStreamDatagram_43C860,
 		OnJoin:     noxnetJoinCheck,
 		CheckPass:  noxnetCheckPassword,
 	}
-	clientWaitingForPackets_69B7EC = false
-	clientTimestampResyncPending_69B7F0 = false
+	// GAME.EXE 0043C7D0 and 0043C7DA clear both display latches at stream setup.
+	disconnectIndicatorActive_69B7EC = false
+	disconnectDialogActive_69B7F0 = false
 	s.SetUpdateFunc2(s.checkPingLimits)
 	conn, err := s.NetStr.NewClient(narg)
 	if err != nil {

@@ -208,24 +208,24 @@ func sub_4AABE0(win *C.nox_window, event C.int, sender *C.nox_window, arg C.uint
 func sub_4AB0C0() C.int { return C.int(shellOptionsKeyboardOut()) }
 
 func init() {
-	disconnectKeysC = C.sub_4AB340
-	disconnectProcC = C.sub_4AB390
-	disconnectDrawC = C.sub_4AB420
+	disconnectDialogKeysC_4AB340 = C.sub_4AB340
+	disconnectDialogMessagesC_4AB390 = C.sub_4AB390
+	disconnectIndicatorDrawC_4AB420 = C.sub_4AB420
 }
 
 //export sub_4AB260
 func sub_4AB260() C.int { return C.int(CreateDisconnectWindows_4AB260()) }
 
 //export sub_4AB340
-func sub_4AB340(win *C.nox_window, event, keyCode, _ C.int) C.int {
-	return C.int(handleDisconnectKey_4AB340(asWindow(win), int32(event), int32(keyCode)))
+func sub_4AB340(dialog *C.nox_window, eventCode, keyCode, _ C.int) C.int {
+	return C.int(handleDisconnectDialogKey_4AB340(asWindow(dialog), int32(eventCode), int32(keyCode)))
 }
 
 // GAME.EXE 004AB390 dispatches the disconnect dialog by event and sender ID.
 //
 //export sub_4AB390
-func sub_4AB390(dialog *C.nox_window, event C.int, sender *C.nox_window, eventData C.int) C.int {
-	return C.int(handleDisconnectDialog_4AB390(int32(event), asWindow(sender)))
+func sub_4AB390(dialog *C.nox_window, eventCode C.int, sender *C.nox_window, eventWord C.int) C.int {
+	return C.int(handleDisconnectDialog_4AB390(int32(eventCode), asWindow(sender)))
 }
 
 //export sub_4AB420
@@ -237,7 +237,7 @@ func sub_4AB420(win *C.nox_window, _ unsafe.Pointer) C.int {
 func sub_4AB470() C.int { DestroyDisconnectWindows_4AB470(); return 0 }
 
 //export sub_4AB4A0
-func sub_4AB4A0(show C.int) C.int { return C.int(setDisconnectIndicatorVisible(show != 0)) }
+func sub_4AB4A0(show C.int) C.int { return C.int(setDisconnectIndicatorVisible_4AB4A0(show != 0)) }
 
 //export sub_4AB4D0
-func sub_4AB4D0(show C.int) C.int { return C.int(setDisconnectDialogVisible(show != 0)) }
+func sub_4AB4D0(show C.int) C.int { return C.int(setDisconnectDialogVisible_4AB4D0(show != 0)) }

@@ -58,7 +58,7 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 
 	format = c.Strings().GetStringInFile("Latency", "client.c")
 	c.r.DrawRectFilledOpaque(x+80, y, 16, 8, color.Black)
-	c.r.DrawString(nil, fmt.Sprintf(format, m.ping.Milliseconds(), m.fps), image.Pt(x, y))
+	c.r.DrawString(nil, fmt.Sprintf(format, m.clientRoundTripTime_85298C.Milliseconds(), m.fps), image.Pt(x, y))
 
 	y = 200
 	for _, pl := range c.Server.Players.List() {
@@ -122,7 +122,7 @@ func (c *Client) drawPing(m *Perfmon) {
 	c.r.DrawBorder(0, wsz.Y-80, wsz.X, perfmonSz+1, nox_color_gray2)
 
 	si := m.pingInd
-	cur := int(perfmonSz * m.ping / (500 * time.Millisecond))
+	cur := int(perfmonSz * m.clientRoundTripTime_85298C / (500 * time.Millisecond))
 	if cur > perfmonSz {
 		cur = perfmonSz
 	}

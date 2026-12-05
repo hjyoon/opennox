@@ -29,11 +29,6 @@ import (
 )
 
 var (
-	lastServerPacketTick_69B7F8         uint64 // GAME.EXE 0043C8B3 records the receive time.
-	clientNetworkWaitSince_69B808       uint64
-	clientWaitingForPackets_69B7EC      bool
-	clientTimestampResyncPending_69B7F0 bool
-
 	noxUseMapFrame = 0
 	noxServerHost  = "localhost"
 )
@@ -407,29 +402,6 @@ func nox_xxx_netClearHighBit_578B30(v uint16) uint16 { return v & 0x7FFF }
 
 func nox_xxx_playerCantTalkMB_57A160(pl *server.Player) bool {
 	return server.PlayerCantTalkNative57A160(pl)
-}
-
-func clientConnectionResponsive_43C6E0() int {
-	return bool2int(!clientWaitingForPackets_69B7EC && !clientTimestampResyncPending_69B7F0)
-}
-
-func finishClientTimestampResync_43CF40() {
-	clientNetworkWaitSince_69B808 = platformTicks()
-	clientTimestampResyncPending_69B7F0 = false
-	legacy.ShowDisconnectDialog_4AB4D0(0)
-}
-
-func requestClientTimestampResync_43CF70() {
-	if !clientTimestampResyncPending_69B7F0 {
-		legacy.ShowDisconnectDialog_4AB4D0(1)
-		clientTimestampResyncPending_69B7F0 = true
-		if localPlayer := getCurPlayer(); localPlayer != nil {
-			legacy.SetPlayerStatus_4174F0(localPlayer, server.PlayerStatusFullTimestampPending) // GAME.EXE 0043CFAA.
-			var buf [1]byte
-			buf[0] = byte(netmsg.MSG_NEED_TIMESTAMP)
-			nox_xxx_netClientSend2_4E53C0(server.HostPlayerIndex, buf[:1], nil, 1)
-		}
-	}
 }
 
 // GAME.EXE 004DDB40 (PE32 file offset 0xDDB40) sends a joining player's initial state.

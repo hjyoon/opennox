@@ -97,14 +97,14 @@ func (c *guiFPS) guiDrawFPS(r *noxrender.NoxRender, win *gui.Window, _ *gui.Wind
 		}
 	}
 	var cl color.Color
-	if mon.ping < 250*time.Millisecond {
+	if mon.clientRoundTripTime_85298C < 250*time.Millisecond {
 		cl = nox_color_green
-	} else if mon.ping < 500*time.Millisecond {
+	} else if mon.clientRoundTripTime_85298C < 500*time.Millisecond {
 		cl = nox_color_yellow_2589772
 	} else {
 		cl = nox_color_red
 	}
-	str = strconv.Itoa(int(mon.ping.Milliseconds()))
+	str = strconv.Itoa(int(mon.clientRoundTripTime_85298C.Milliseconds()))
 	tsz = r.GetStringSizeWrapped(c.font, str, 0)
 	r.Data().SetTextColor(cl)
 	r.DrawString(c.font, str, pos.Add(image.Pt((wsz.X-tsz.X)/2, 22)))

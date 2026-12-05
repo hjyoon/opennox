@@ -68,7 +68,7 @@ func sub_43B6E0() {
 }
 
 //export sub_43B750
-func sub_43B750() { notifyWOLTimeout() }
+func sub_43B750() { notifyWOLTimeout_43B750() }
 
 //export nox_gui_wol_gameModeString_43BCB0
 func nox_gui_wol_gameModeString_43BCB0(mode C.short) *C.wchar2_t {

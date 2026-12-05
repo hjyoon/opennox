@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"image"
-	"time"
 	"unsafe"
 
 	"github.com/opennox/libs/console"
@@ -26,35 +25,10 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
-	"github.com/opennox/opennox/v1/server/netlib"
 )
 
 func nox_xxx_netOnPacketRecvCli_48EA70(ind ntype.PlayerInd, buf *byte, sz int) int {
 	return noxClient.receiveClientDatagram_48EA70(ind, unsafe.Slice(buf, sz))
-}
-
-func handleClientStreamPacket_43C860(_ netlib.StreamID, data []byte) int {
-	op := netmsg.Op(data[0])
-	noxPerfmon.packetSizeCli = len(data)
-	if op == netmsg.MSG_SERVER_CLOSE_ACK {
-		finishShutdown_446380()
-	} else if op == netmsg.MSG_PING {
-		noxPerfmon.ping = time.Duration(binary.LittleEndian.Uint32(data[1:])) * time.Millisecond
-	} else if op >= netmsg.MSG_TIMESTAMP {
-		noxClient.receiveClientDatagram_48EA70(server.HostPlayerIndex, data)
-		if nox_client_isConnected() {
-			legacy.DispatchClientSequencePackets_48D660()
-		}
-	}
-	lastServerPacketTick_69B7F8 = platformTicks()
-	if clientWaitingForPackets_69B7EC {
-		legacy.ShowDisconnectIndicator_4AB4A0(0)
-		clientWaitingForPackets_69B7EC = false
-	}
-	if clientTimestampResyncPending_69B7F0 {
-		finishClientTimestampResync_43CF40()
-	}
-	return 1
 }
 
 // receiveLocalPlayerJoinIdentity_48F664 handles MSG_JOIN_DATA at PE32 file offset 0x8F664.
@@ -80,7 +54,7 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 	legacy.SetMapChangeFrame_6F9838(0)
 	noxPerfmon.serverFrameGapCount_853BA8 = 0
 	*memmap.PtrUint32(0x85B3FC, rejectedServerTimestampCountOffset_85B474) = 0
-	noxPerfmon.ping = 0
+	noxPerfmon.clientRoundTripTime_85298C = 0
 	legacy.SetClientNameChangeNoticePending_6F9854(0)
 	legacy.Nox_xxx_cliSetSettingsAcquired_4169D0(0)
 	return 1 + read

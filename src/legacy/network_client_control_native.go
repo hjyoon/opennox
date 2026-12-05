@@ -60,7 +60,7 @@ func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, b
 		wolDisconnectedNotice("Kicked", &legacyAddressableWords.wolKickedNoticePending_69B58C)
 		return size, true
 	case netmsg.MSG_TIMEOUT_NOTIFICATION:
-		notifyWOLTimeout()
+		notifyWOLTimeout_43B750()
 		return size, true
 	case netmsg.MSG_REPORT_ALL_LATENCY:
 		if player := lookupPlayerByNetCode417040(uint32(binary.LittleEndian.Uint16(data[1:3]))); player != nil {

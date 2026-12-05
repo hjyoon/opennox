@@ -75,7 +75,8 @@ func wolDisconnectedNotice(id string, pending *uint32) {
 	*pending = 0
 }
 
-func notifyWOLTimeout() {
+// GAME.EXE 0043B750 (PE32 file offset 0x3B750) shows or defers the WOL timeout notice.
+func notifyWOLTimeout_43B750() {
 	wolDisconnectedNotice("Timeout", &legacyAddressableWords.wolTimeoutNoticePending_69B590)
 }
 

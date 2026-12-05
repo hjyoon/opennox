@@ -53,6 +53,8 @@ func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 	}
 }
 
+// processClientNetworkFrame_43CCA0 receives server state and flushes client
+// traffic for this frame. GAME.EXE PE32 file offset 0x3CCA0.
 func processClientNetworkFrame_43CCA0() {
 	s := noxServer
 	c := noxClient
@@ -85,8 +87,8 @@ func processClientNetworkFrame_43CCA0() {
 		}
 	}
 
-	if dt := platformTicks() - lastClientPingTick_69B800; dt >= 2000 {
-		lastClientPingTick_69B800 = platformTicks()
+	if platformTicks()-lastClientPingProbeTick_69B800 >= clientPingProbeIntervalMillis {
+		lastClientPingProbeTick_69B800 = platformTicks()
 		c.Conn.SendClientPing_552E70()
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
@@ -94,24 +96,5 @@ func processClientNetworkFrame_43CCA0() {
 	}
 	s.nox_xxx_netSendBySock_40EE10(c.Conn.Conn, server.HostPlayerIndex, netlist.Kind0)
 	s.NetStr.MaybeSendReliable()
-	if lastServerPacketTick_69B7F8 == 0 {
-		return
-	}
-
-	if dt := platformTicks() - lastServerPacketTick_69B7F8; dt > 2000 && !clientWaitingForPackets_69B7EC {
-		clientWaitingForPackets_69B7EC = true
-		legacy.ShowDisconnectIndicator_4AB4A0(1)
-		clientNetworkWaitSince_69B808 = platformTicks()
-	}
-	if lastServerPacketTick_69B7F8 == 0 {
-		return
-	}
-
-	if dt := platformTicks() - lastServerPacketTick_69B7F8; dt <= 20000 || clientTimestampResyncPending_69B7F0 {
-		return
-	}
-
-	if dt := platformTicks() - clientNetworkWaitSince_69B808; dt > 20000 {
-		requestClientTimestampResync_43CF70()
-	}
+	pollClientDisconnectState_43CDD8()
 }

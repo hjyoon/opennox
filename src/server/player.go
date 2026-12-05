@@ -495,7 +495,7 @@ func (s *serverPlayers) MarkMinimapObject_417190(playerIndex ntype.PlayerInd, ob
 		track.Prev = track
 		track.Next = track
 	}
-	obj.SetXStatus(1)
+	obj.SetXStatus(objectXStatusMinimap)
 	return 1
 }
 
@@ -545,9 +545,7 @@ func (s *serverPlayers) UnmarkMinimapObject_417300(playerIndex ntype.PlayerInd, 
 		track.Prev.Next = track.Next
 	}
 	alloc.Free(track)
-	xStatus := int32(obj.XStatusFlags)
-	*(*uint8)(unsafe.Pointer(&xStatus)) = uint8(int8(xStatus & 0xFE))
-	obj.XStatusFlags = uint32(xStatus)
+	obj.XStatusFlags &^= objectXStatusMinimap // GAME.EXE 004173BB clears the bit directly.
 	return 1
 }
 

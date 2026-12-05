@@ -28,8 +28,8 @@ func nox_xxx_unitNeedSync_4E44F0(owner *C.nox_object_t) {
 }
 
 //export sub_4E4500
-func sub_4E4500(owner *C.nox_object_t, value, mask, mode C.int) *C.int {
-	return (*C.int)(updateSyncFlagsNative4E4500(asObjectS((*nox_object_t)(owner)), uint32(value), uint32(mask), mode != 0))
+func sub_4E4500(worldObject *C.nox_object_t, pendingFieldMask, baselineFieldMask, differsFromBaseline C.int) *C.int {
+	return (*C.int)(updateSyncFlagsNative4E4500(asObjectS((*nox_object_t)(worldObject)), uint32(pendingFieldMask), uint32(baselineFieldMask), differsFromBaseline != 0))
 }
 
 //export nox_xxx_unitSetOnOff_4E4670
@@ -79,7 +79,7 @@ func nox_xxx_objectGetBuffs_4E4A80(owner *C.object_field_const_object_t) C.uint 
 //export nox_xxx_setNPCColor_4E4A90
 func nox_xxx_setNPCColor_4E4A90(ptr *nox_object_t, index C.uchar, color *C.object_field_const_color_t) *C.int {
 	obj := asObjectS(ptr)
-	obj.Nox_xxx_setNPCColor_4E4A90(byte(index), (*server.Color3)(unsafe.Pointer(color)))
+	obj.SetNPCColor_4E4A90(byte(index), (*server.Color3)(unsafe.Pointer(color)))
 	return (*C.int)(objectSyncFieldsEnd4E4500(obj))
 }
 

@@ -1,6 +1,6 @@
 package server
 
-const ObjectSpecialMask527E50 = uint32(0x0fff0000)
+const ObjectSpecialMask527E50 = ObjectSyncBaselineMask << ObjectSyncPendingShift
 
 // ObjectSpecialRuntime527E50 names the nine child boundaries of GAME.EXE
 // 00527E50. Report return words are ignored by the original root.
@@ -22,29 +22,29 @@ type ObjectSpecialFlagHooks527E50 struct {
 
 // ConsumeObjectSpecialFlagsNative527E50 tests each live word in original
 // order and clears its bit after the callback, retaining callback mutations.
-func ConsumeObjectSpecialFlagsNative527E50(state *uint32, hooks ObjectSpecialFlagHooks527E50) bool {
-	if state == nil || *state&ObjectSpecialMask527E50 == 0 {
+func ConsumeObjectSpecialFlagsNative527E50(recipientFlags *uint32, hooks ObjectSpecialFlagHooks527E50) bool {
+	if recipientFlags == nil || *recipientFlags&ObjectSpecialMask527E50 == 0 {
 		return false
 	}
 	steps := [...]struct {
-		bit  uint32
-		call func()
+		pendingFieldMask uint32
+		report           func()
 	}{
-		{0x00010000, hooks.Animation},
-		{0x00020000, hooks.Health},
-		{0x00040000, hooks.Hidden},
-		{0x00080000, hooks.XStatus},
-		{0x00400000, hooks.Height},
-		{0x00800000, hooks.Enchant},
-		{0x02000000, hooks.TeamBase},
-		{0x04000000, hooks.NPC},
+		{objectSyncFieldAnimFrame << ObjectSyncPendingShift, hooks.Animation},
+		{objectSyncFieldHealth << ObjectSyncPendingShift, hooks.Health},
+		{objectSyncFieldEnabled << ObjectSyncPendingShift, hooks.Hidden},
+		{objectSyncFieldXStatus << ObjectSyncPendingShift, hooks.XStatus},
+		{objectSyncFieldElevation << ObjectSyncPendingShift, hooks.Height},
+		{objectSyncFieldBuffs << ObjectSyncPendingShift, hooks.Enchant},
+		{objectSyncFieldModifierAttrs << ObjectSyncPendingShift, hooks.TeamBase},
+		{objectSyncFieldNPCAppearance << ObjectSyncPendingShift, hooks.NPC},
 	}
 	for _, step := range steps {
-		if *state&step.bit != 0 {
-			if step.call != nil {
-				step.call()
+		if *recipientFlags&step.pendingFieldMask != 0 {
+			if step.report != nil {
+				step.report()
 			}
-			*state &^= step.bit
+			*recipientFlags &^= step.pendingFieldMask
 		}
 	}
 	return true

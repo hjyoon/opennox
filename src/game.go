@@ -1326,7 +1326,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 					ownerPos := playerUnit.Pos()
 					ownedObject.MonsterPushAction(ai.ACTION_ESCORT, ownerPos.X, ownerPos.Y, playerUnit)
 					if ownedObject.Class().Has(object.ClassMonster) && ownedObject.SubClass().AsMonster().HasAny(object.MonsterNPC|object.MonsterFemaleNPC) {
-						ownedObject.Nox_xxx_setNPCColor_4E4A90(0, &monsterUpdate.Color[0])
+						ownedObject.SetNPCColor_4E4A90(0, &monsterUpdate.Color[0])
 					}
 				} else if playerUnit.Class().Has(1) && legacy.IsCoopPlayerPixie_4E5B80(playerUnit) != 0 {
 					legacy.ClearPixieTarget_4E81D0(playerUnit)

@@ -91,6 +91,6 @@ func Get_nox_client_mapSpecialRWObjectData_4AC610() unsafe.Pointer {
 }
 
 //export sub_4DE410
-func sub_4DE410(index C.int) {
-	MarkWorldObjectsForPlayerSync_4DE410(ntype.PlayerInd(index))
+func sub_4DE410(recipientIndex C.int) {
+	MarkWorldObjectsForPlayerSync_4DE410(ntype.PlayerInd(recipientIndex))
 }

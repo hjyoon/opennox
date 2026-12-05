@@ -71,8 +71,8 @@ func sub_4F40A0(object *nox_object_t) C.int8_t {
 }
 
 //export nox_xxx_objectHasSyncData_4E4C90
-func nox_xxx_objectHasSyncData_4E4C90(cobj *nox_object_t, key C.uint) C.int {
-	if objectHasSyncData(asObjectS(cobj), uint32(key)) {
+func nox_xxx_objectHasSyncData_4E4C90(worldObject *nox_object_t, fieldMask C.uint) C.int {
+	if objectHasSyncData(asObjectS(worldObject), uint32(fieldMask)) {
 		return 1
 	}
 	return 0

@@ -16,9 +16,9 @@ func objectFieldMonsterAction5408A0(owner *server.Object) int32 {
 	return 0
 }
 
-func updateSyncFlagsNative4E4500(obj *server.Object, dirtyMask, baselineMask uint32, present bool) unsafe.Pointer {
-	obj.UpdateSyncFlags_4E4500(dirtyMask, baselineMask, present)
-	return objectSyncFieldsEnd4E4500(obj)
+func updateSyncFlagsNative4E4500(worldObject *server.Object, pendingFieldMask, baselineFieldMask uint32, differsFromBaseline bool) unsafe.Pointer {
+	worldObject.UpdateSyncFlags_4E4500(pendingFieldMask, baselineFieldMask, differsFromBaseline)
+	return objectSyncFieldsEnd4E4500(worldObject)
 }
 
 func objectSyncFieldsEnd4E4500(owner *server.Object) unsafe.Pointer {

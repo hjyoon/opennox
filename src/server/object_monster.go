@@ -520,20 +520,14 @@ func (obj *Object) HasLowAggression_534440() bool {
 	return !(value >= 0.079999998)
 }
 
-// Nox_xxx_setNPCColor_4E4A90 applies the state-changing part of the original
-// function. The legacy C wrapper preserves its pointer past RecipientSyncFlags.
-func (obj *Object) Nox_xxx_setNPCColor_4E4A90(ind byte, cl *Color3) {
-	ud := obj.UpdateDataMonster()
+// SetNPCColor_4E4A90 writes a material color and schedules the NPC appearance
+// report. GAME.EXE at PE32 file offset 0xE4A90 writes the RGB triplet at
+// MonsterUpdateData +0x81C + 3*materialIndex.
+func (obj *Object) SetNPCColor_4E4A90(materialIndex byte, color *Color3) {
+	monsterUpdate := obj.UpdateDataMonster()
 	obj.NeedSync()
-	ud.Color[ind] = *cl
-	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i, v := range obj.RecipientSyncFlags {
-			obj.RecipientSyncFlags[i] = v&0xFFFFF000 | 0x4000000
-		}
-	} else {
-		val := obj.HasSyncData(0x400)
-		obj.UpdateSyncFlags_4E4500(0x4000000, 1024, val)
-	}
+	monsterUpdate.Color[materialIndex] = *color
+	obj.markSyncField(objectSyncFieldNPCAppearance)
 }
 
 // SetNPCItemEquipFlags applies the state-changing part of
@@ -557,12 +551,11 @@ func (obj *Object) SetNPCItemEquipFlags(item *Object, equipped bool, weaponFlags
 			ud.ArmorEquipFlags &^= flags
 		}
 	}
-	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i, v := range obj.RecipientSyncFlags {
-			obj.RecipientSyncFlags[i] = v&0xFFFFF000 | 0x4000000
-		}
+	const pendingAppearance = objectSyncFieldNPCAppearance << ObjectSyncPendingShift
+	if obj.Class().HasAny(objectAllRecipientSyncClasses) {
+		obj.markSyncFieldForAllRecipients(pendingAppearance)
 	} else {
-		obj.UpdateSyncFlags_4E4500(0x4000000, 0x400, true)
+		obj.UpdateSyncFlags_4E4500(pendingAppearance, objectSyncFieldNPCAppearance, true)
 	}
 }
 

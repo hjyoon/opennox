@@ -34,8 +34,8 @@ type objectCreationIdentities struct {
 }
 
 var (
-	objectHasSyncData = func(obj *server.Object, key uint32) bool {
-		return obj.HasSyncData(key)
+	objectHasSyncData = func(worldObject *server.Object, fieldMask uint32) bool {
+		return worldObject.NeedsSyncField_4E4C90(fieldMask)
 	}
 )
 

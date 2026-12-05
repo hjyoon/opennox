@@ -57,7 +57,7 @@ func TestObjectSetNPCColorMatchesGAMEEXEContract(t *testing.T) {
 			wantSlots := before.RecipientSyncFlags
 			applyGAMEEXENPCColorSlots(&before, wantSlots[:], tc.changed)
 
-			got.Nox_xxx_setNPCColor_4E4A90(tc.index, &color)
+			got.SetNPCColor_4E4A90(tc.index, &color)
 
 			if ud.Color != wantColors {
 				t.Errorf("colors: got %#v, want %#v", ud.Color, wantColors)

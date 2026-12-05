@@ -110,20 +110,22 @@ func SetPlayerStatus_4174F0(player *server.Player, statusMask int) {
 	GetServer().S().NeedPlayerStatus4174F0(player, uint32(statusMask))
 }
 
-func MarkWorldObjectsForPlayerSync_4DE410(playerIndex ntype.PlayerInd) {
-	const syncedClasses = object.ClassImmobile | object.ClassClientPersist
-	mask := uint32(1) << playerIndex
+// MarkWorldObjectsForPlayerSync_4DE410 prepares one recipient's world state
+// after a map transfer. GAME.EXE at PE32 file offset 0xDE410 retains baseline
+// flags, then checks all sixteen pending field positions for map objects.
+func MarkWorldObjectsForPlayerSync_4DE410(recipientIndex ntype.PlayerInd) {
+	const fieldProbeLimit = 1 << 16
+	recipientBit := uint32(1) << recipientIndex
 	for worldObject := GetServer().S().Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
-		worldObject.PendingSyncMask |= mask
-		requiresSync := worldObject.Class().HasAny(syncedClasses)
-		if !requiresSync {
-			worldObject.KnownPlayerMask &^= mask
+		worldObject.PendingSyncMask |= recipientBit
+		if !worldObject.Class().HasAny(server.ObjectMapSyncClasses) {
+			worldObject.KnownPlayerMask &^= recipientBit
 		}
-		worldObject.RecipientSyncFlags[playerIndex] &= 0xfff
-		if requiresSync {
-			for key := uint32(1); key < 1<<16; key <<= 1 {
-				if objectHasSyncData(worldObject, key) {
-					worldObject.RecipientSyncFlags[playerIndex] |= key << 16
+		worldObject.RecipientSyncFlags[recipientIndex] &= server.ObjectSyncBaselineMask
+		if worldObject.Class().HasAny(server.ObjectMapSyncClasses) {
+			for fieldMask := uint32(1); fieldMask < fieldProbeLimit; fieldMask <<= 1 {
+				if objectHasSyncData(worldObject, fieldMask) {
+					worldObject.RecipientSyncFlags[recipientIndex] |= fieldMask << server.ObjectSyncPendingShift
 				}
 			}
 		}

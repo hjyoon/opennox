@@ -699,8 +699,8 @@ type Object struct {
 	StateFrame            uint32                    // PE32 offset 136. State start or deadline, initialized at 004DAB1B. Map loading stages the inventory count here at 004F47E9.
 	FriendListDirtyMask   uint32                    // PE32 +0x8C. Recipients awaiting a friend-list update, tested at 0051945E.
 	FriendListPlayerMask  uint32                    // PE32 +0x90. Recipients that should add this object as a friend, tested at 00519466.
-	KnownPlayerMask       uint32                    // PE32 offset 148. Recipients that know this object, tested at 0051952B.
-	PendingSyncMask       uint32                    // PE32 offset 152. Recipients awaiting object updates, tested at 00519491.
+	KnownPlayerMask       uint32                    // PE32 +0x94. Recipients that know this object, tested at 004E4534 and 0051952B.
+	PendingSyncMask       uint32                    // PE32 +0x98. Recipients awaiting object updates, set at 004DE446 and 004DE4F3.
 	ReferencePos          types.Pointf              // PE32 offset 156. Reference point for falls, spell origins, and the sentry beam endpoint.
 	WarpDestXBits         uint32                    // PE32 offset 164. Binary32 relocation X coordinate, stored at 004EAC20.
 	WarpDestYBits         uint32                    // PE32 offset 168. Binary32 relocation Y coordinate, stored at 004EAC29.
@@ -749,7 +749,7 @@ type Object struct {
 	BaseMovementSpeed       float32        `json:"SpeedBase"`  // PE32 +0x224. GAME.EXE 0051B492 adds the unit's base speed.
 	MovementSpeedBonus      float32        `json:"SpeedBonus"` // PE32 +0x228. GAME.EXE 0051B48C loads the additive speed modifier.
 	HealthData              *HealthData    // 139, 556
-	RecipientSyncFlags      [32]uint32     // PE32 offset 560. Per-recipient baseline and pending field masks, updated by 004E4500.
+	RecipientSyncFlags      [32]uint32     // PE32 +0x230. 004E4500 updates baseline bits 0–11 and pending field bits from bit 16.
 	Init                    unsafe.Pointer // PE32 +0x2B0. Initialization callback read at 004DAD2D.
 	InitData                unsafe.Pointer // 173, 692
 	Collide                 unsafe.Pointer // PE32 +0x2B8. func(obj, other *Object, collision unsafe.Pointer)
@@ -1773,12 +1773,16 @@ func (obj *Object) CanSee(obj2 *Object) bool {
 	return obj.Server().CanInteract(obj, obj2, 0)
 }
 
+// MarkObjectsForPlayerResync_4DE4D0 refreshes object visibility after a
+// player moves abruptly. GAME.EXE at PE32 file offset 0xDE4D0 preserves the
+// known bit for map objects, players, monsters, and destroyed objects.
 func (s *Server) MarkObjectsForPlayerResync_4DE4D0(recipientIndex int) {
+	const keepKnownClasses = ObjectMapSyncClasses | object.ClassPlayer | object.ClassMonster
 	recipientBit := uint32(1) << (uint32(recipientIndex) & 31)
-	for obj := s.Objs.First(); obj != nil; obj = obj.Next() {
-		obj.PendingSyncMask |= recipientBit
-		if (obj.ObjFlags&0x20) == 0 && (obj.ObjClass&0x20400006) == 0 {
-			obj.KnownPlayerMask &^= recipientBit
+	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+		worldObject.PendingSyncMask |= recipientBit
+		if !worldObject.ObjFlags.Has(object.FlagDestroyed) && !worldObject.ObjClass.HasAny(keepKnownClasses) {
+			worldObject.KnownPlayerMask &^= recipientBit
 		}
 	}
 }
@@ -1858,34 +1862,55 @@ func (obj *Object) GetOwnerUnit() *Object {
 	return nil
 }
 
-func (obj *Object) HasSyncData(fieldMask uint32) bool { // nox_xxx_objectHasSyncData_4E4C90
-	s := obj.Server()
-	typ := s.Types.ByInd(int(obj.TypeInd))
+const (
+	// ObjectMapSyncClasses keep their known bit and refresh their fields at 004DE410.
+	ObjectMapSyncClasses = object.ClassImmobile | object.ClassClientPersist
+	// ObjectSyncBaselineMask selects the field differences kept by 004DE467 and 00527E13.
+	ObjectSyncBaselineMask = uint32(0x0fff)
+	// ObjectSyncPendingShift maps a field mask to its pending report bit at 004DE480.
+	ObjectSyncPendingShift = 16
+
+	// GAME.EXE 004E4C90 (PE32 0xE4C90) tests these fields individually.
+	objectSyncFieldAnimFrame     = uint32(0x001)
+	objectSyncFieldHealth        = uint32(0x002)
+	objectSyncFieldEnabled       = uint32(0x004)
+	objectSyncFieldXStatus       = uint32(0x008)
+	objectSyncFieldElevation     = uint32(0x040)
+	objectSyncFieldBuffs         = uint32(0x080)
+	objectSyncFieldModifierAttrs = uint32(0x200)
+	objectSyncFieldNPCAppearance = uint32(0x400)
+
+	objectModifierClasses         = object.ClassFlag | object.ClassWeapon | object.ClassArmor | object.ClassWand
+	objectAllRecipientSyncClasses = ObjectMapSyncClasses | object.ClassPlayer // Class mask at 004E469B.
+	objectXStatusMinimap          = uint32(0x1)                               // 00417258 marks this bit for minimap tracking.
+)
+
+// NeedsSyncField_4E4C90 tests whether an object needs the selected field
+// reported when a recipient starts tracking it.
+func (obj *Object) NeedsSyncField_4E4C90(fieldMask uint32) bool {
+	defaultType := obj.Server().Types.ByInd(int(obj.TypeInd))
 	switch fieldMask {
-	case 0x1:
+	case objectSyncFieldAnimFrame:
 		return obj.SyncAnimFrame != 0
-	case 0x2:
+	case objectSyncFieldHealth:
 		health := obj.HealthData
-		if health == nil {
+		if health == nil || defaultType == nil || defaultType.Health() == nil {
 			return false
 		}
-		if typ == nil || typ.Health() == nil {
-			return false
-		}
-		return typ.Health().Cur != health.Cur
-	case 0x4:
-		return ((obj.Flags()^typ.Flags())>>24)&0x1 != 0
-	case 0x8:
-		return typ.DefaultXStatusFlags != obj.XStatusFlags
-	case 0x40:
+		return defaultType.Health().Cur != health.Cur
+	case objectSyncFieldEnabled:
+		return (obj.Flags() ^ defaultType.Flags()).Has(object.FlagEnabled)
+	case objectSyncFieldXStatus:
+		return defaultType.DefaultXStatusFlags != obj.XStatusFlags
+	case objectSyncFieldElevation:
 		// GAME.EXE tests only x87 C3 after comparing with zero, so both
 		// equal and unordered (NaN) values return false.
 		return obj.Elevation < 0.0 || obj.Elevation > 0.0
-	case 0x80:
+	case objectSyncFieldBuffs:
 		return obj.Buffs != 0
-	case 0x200:
-		return obj.Class().HasAny(object.ClassFlag | object.ClassWeapon | object.ClassArmor | object.ClassWand)
-	case 0x400:
+	case objectSyncFieldModifierAttrs:
+		return obj.Class().HasAny(objectModifierClasses)
+	case objectSyncFieldNPCAppearance:
 		return obj.Class().Has(object.ClassMonster) &&
 			obj.SubClass().AsMonster().HasAny(object.MonsterNPC|object.MonsterFemaleNPC)
 	default:
@@ -1894,20 +1919,38 @@ func (obj *Object) HasSyncData(fieldMask uint32) bool { // nox_xxx_objectHasSync
 }
 
 // UpdateSyncFlags_4E4500 records a field's difference from its baseline and
-// marks updates for recipients that already know the object.
-func (obj *Object) UpdateSyncFlags_4E4500(dirtyMask uint32, baselineMask uint32, present bool) {
-	for i := range obj.RecipientSyncFlags {
-		if present {
-			obj.RecipientSyncFlags[i] |= baselineMask
+// marks updates for recipients that already know the object. PE32 0xE4500.
+func (obj *Object) UpdateSyncFlags_4E4500(pendingFieldMask, baselineFieldMask uint32, differsFromBaseline bool) {
+	for recipientIndex := range obj.RecipientSyncFlags {
+		reportFlags := &obj.RecipientSyncFlags[recipientIndex]
+		if differsFromBaseline {
+			*reportFlags |= baselineFieldMask
 		} else {
-			obj.RecipientSyncFlags[i] &^= baselineMask
+			*reportFlags &^= baselineFieldMask
 		}
-		if obj.KnownPlayerMask&uint32(1<<i) != 0 {
-			obj.RecipientSyncFlags[i] |= dirtyMask
-		} else if obj.RecipientSyncFlags[i]&baselineMask == 0 {
-			obj.RecipientSyncFlags[i] &^= dirtyMask
+		if obj.KnownPlayerMask&(uint32(1)<<recipientIndex) != 0 {
+			*reportFlags |= pendingFieldMask
+		} else if *reportFlags&baselineFieldMask == 0 {
+			*reportFlags &^= pendingFieldMask
 		}
 	}
+}
+
+// 004E46B2 clears the whole baseline before queuing the field for each slot.
+func (obj *Object) markSyncFieldForAllRecipients(pendingFieldMask uint32) {
+	for recipientIndex := range obj.RecipientSyncFlags {
+		reportFlags := &obj.RecipientSyncFlags[recipientIndex]
+		*reportFlags = *reportFlags&^ObjectSyncBaselineMask | pendingFieldMask
+	}
+}
+
+func (obj *Object) markSyncField(fieldMask uint32) {
+	pendingFieldMask := fieldMask << ObjectSyncPendingShift
+	if obj.Class().HasAny(objectAllRecipientSyncClasses) {
+		obj.markSyncFieldForAllRecipients(pendingFieldMask)
+		return
+	}
+	obj.UpdateSyncFlags_4E4500(pendingFieldMask, fieldMask, obj.NeedsSyncField_4E4C90(fieldMask))
 }
 
 func (obj *Object) SetOnOff(enabled bool) { // nox_xxx_unitSetOnOff_4E4670
@@ -1917,16 +1960,7 @@ func (obj *Object) SetOnOff(enabled bool) { // nox_xxx_unitSetOnOff_4E4670
 	} else {
 		obj.ObjFlags &^= object.FlagEnabled
 	}
-	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i := range obj.RecipientSyncFlags {
-			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x40000
-		}
-	} else {
-		// GAME.EXE makes one redundant type lookup before HasSyncData.
-		// Its result is overwritten, and HasSyncData repeats the lookup.
-		changed := obj.HasSyncData(4)
-		obj.UpdateSyncFlags_4E4500(0x40000, 4, changed)
-	}
+	obj.markSyncField(objectSyncFieldEnabled)
 }
 
 func (obj *Object) Raise(elevation float32) { // nox_xxx_unitRaise_4E46F0
@@ -1937,84 +1971,46 @@ func (obj *Object) Raise(elevation float32) { // nox_xxx_unitRaise_4E46F0
 	}
 	obj.NeedSync()
 	obj.Elevation = elevation
-	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i := range obj.RecipientSyncFlags {
-			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x400000
-		}
-	} else {
-		changed := obj.HasSyncData(0x40)
-		obj.UpdateSyncFlags_4E4500(0x400000, 0x40, changed)
-	}
+	obj.markSyncField(objectSyncFieldElevation)
 }
 
 func (obj *Object) MarkAnimFrame(frame uint32) { // nox_xxx_servMarkObjAnimFrame_4E4880
 	obj.NeedSync()
 	obj.SyncAnimFrame = frame
-	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i := range obj.RecipientSyncFlags {
-			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x10000
-		}
-	} else {
-		changed := obj.HasSyncData(1)
-		obj.UpdateSyncFlags_4E4500(0x10000, 1, changed)
-	}
+	obj.markSyncField(objectSyncFieldAnimFrame)
 }
 
-func (obj *Object) SetXStatus(mask uint32) { // nox_xxx_unitSetXStatus_4E4800
-	obj.XStatusFlags |= mask
-	if mask == 1 {
+func (obj *Object) SetXStatus(statusMask uint32) { // nox_xxx_unitSetXStatus_4E4800
+	obj.XStatusFlags |= statusMask
+	if statusMask == objectXStatusMinimap {
 		return
 	}
 	obj.NeedSync()
-	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i := 0; i < 32; i++ {
-			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x80000
-		}
-	} else {
-		// GAME.EXE performs one redundant type lookup before HasSyncData.
-		changed := obj.HasSyncData(0x8)
-		obj.UpdateSyncFlags_4E4500(0x80000, 0x8, changed)
-	}
+	obj.markSyncField(objectSyncFieldXStatus)
 }
 
-func (obj *Object) UnsetXStatus(mask uint32) { // nox_xxx_unitUnsetXStatus_4E4780
-	if obj.XStatusFlags&mask == 0 {
+func (obj *Object) UnsetXStatus(statusMask uint32) { // nox_xxx_unitUnsetXStatus_4E4780
+	if obj.XStatusFlags&statusMask == 0 {
 		return
 	}
-	obj.XStatusFlags = obj.XStatusFlags &^ mask
-	if mask == 1 {
+	obj.XStatusFlags &^= statusMask
+	if statusMask == objectXStatusMinimap {
 		return
 	}
 	obj.NeedSync()
-	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i := range obj.RecipientSyncFlags {
-			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x80000
-		}
-	} else {
-		// GAME.EXE performs one redundant type lookup before HasSyncData.
-		changed := obj.HasSyncData(0x8)
-		obj.UpdateSyncFlags_4E4500(0x80000, 0x8, changed)
-	}
+	obj.markSyncField(objectSyncFieldXStatus)
 }
 
 // SetBuffFlags implements nox_xxx_setUnitBuffFlags_4E48F0. The callback keeps
 // the legacy protection table outside server while resolving Player through
 // the native runtime layout instead of the original 32-bit byte offsets.
-func (obj *Object) SetBuffFlags(flags uint32, resetPlayerProtection func(*Player, uint32)) {
+func (obj *Object) SetBuffFlags(buffMask uint32, resetPlayerProtection func(*Player, uint32)) {
 	obj.NeedSync()
-	obj.Buffs = flags
+	obj.Buffs = buffMask
 	if obj.Class().Has(object.ClassPlayer) {
-		resetPlayerProtection(obj.UpdateDataPlayer().Player, flags)
+		resetPlayerProtection(obj.UpdateDataPlayer().Player, buffMask)
 	}
-	if obj.Class().HasAny(object.ClassClientPersist | object.ClassImmobile | object.ClassPlayer) {
-		for i := range obj.RecipientSyncFlags {
-			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x800000
-		}
-	} else {
-		// GAME.EXE performs one redundant type lookup before HasSyncData.
-		changed := obj.HasSyncData(0x80)
-		obj.UpdateSyncFlags_4E4500(0x800000, 0x80, changed)
-	}
+	obj.markSyncField(objectSyncFieldBuffs)
 }
 
 // SetModifierAttrs applies the state-changing part of
@@ -2022,29 +2018,21 @@ func (obj *Object) SetBuffFlags(flags uint32, resetPlayerProtection func(*Player
 // TeamBase cache and mixed pointer/integer return convention; this method owns
 // the pointer-width-independent eligibility, copy, and synchronization rules.
 func (obj *Object) SetModifierAttrs(attrs *ModifierInitData, teamBase uint32) bool {
-	const (
-		allowedClasses = object.ClassWand | object.ClassWeapon | object.ClassArmor | object.ClassFlag
-		specialClasses = object.ClassPlayer | object.ClassImmobile | object.ClassClientPersist
-		forcedSubClass = uint32(0x047F0000)
-	)
-	forced := obj.Class().Has(object.ClassWand) && uint32(obj.SubClass())&forcedSubClass != 0
-	if !forced && !attrs.HasModifiers() {
+	// 004E49A3 tests mask 0x047F0000 before checking the modifier slots.
+	const wandsAllowingEmptyModifiers = object.WeaponStaffSulphorousFlare | object.WeaponStaffSulphorousShower |
+		object.WeaponStaffLightning | object.WeaponStaffFireball | object.WeaponStaffTripleFireball |
+		object.WeaponStaffForceOfNature | object.WeaponStaffDeathRay | object.WeaponStaffOblivionOrb
+	allowEmptyModifiers := obj.Class().Has(object.ClassWand) && obj.SubClass().AsWeapon().HasAny(wandsAllowingEmptyModifiers)
+	if !allowEmptyModifiers && !attrs.HasModifiers() {
 		return false
 	}
-	if !obj.Class().HasAny(allowedClasses) && uint32(obj.TypeInd) != teamBase {
+	if !obj.Class().HasAny(objectModifierClasses) && uint32(obj.TypeInd) != teamBase {
 		return false
 	}
 
 	obj.NeedSync()
 	*obj.InitDataModifier() = *attrs
-	if obj.Class().HasAny(specialClasses) {
-		for i := range obj.RecipientSyncFlags {
-			obj.RecipientSyncFlags[i] = obj.RecipientSyncFlags[i]&0xFFFFF000 | 0x02000000
-		}
-	} else {
-		changed := obj.HasSyncData(0x200)
-		obj.UpdateSyncFlags_4E4500(0x02000000, 0x200, changed)
-	}
+	obj.markSyncField(objectSyncFieldModifierAttrs)
 	return true
 }
 
@@ -2061,7 +2049,7 @@ func (obj *Object) SetColor(ind int, cl color.Color) {
 		ud := obj.UpdateDataMonster()
 		if ind >= 0 && ind < len(ud.Color) {
 			ccl := AsColor3(cl)
-			obj.Nox_xxx_setNPCColor_4E4A90(byte(ind), &ccl)
+			obj.SetNPCColor_4E4A90(byte(ind), &ccl)
 		}
 	} else if obj.Class().Has(object.ClassPlayer) {
 		if obj.UpdateData == nil {
@@ -2121,8 +2109,8 @@ func (obj *Object) OwnedObjects() []*Object {
 
 // ClearPendingSyncFlags_527E00 keeps the low twelve baseline bits for each recipient.
 func (obj *Object) ClearPendingSyncFlags_527E00() {
-	for i := range obj.RecipientSyncFlags {
-		obj.RecipientSyncFlags[i] &= 0xFFF
+	for recipientIndex := range obj.RecipientSyncFlags {
+		obj.RecipientSyncFlags[recipientIndex] &= ObjectSyncBaselineMask
 	}
 }
 

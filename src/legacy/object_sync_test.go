@@ -256,7 +256,7 @@ func TestObjectSetNPCColorCWrapperMatchesGo(t *testing.T) {
 	color, freeColor := alloc.NewHigh(server.Color3{})
 	defer freeColor()
 	*color = server.Color3{R: 0xAB, G: 0xCD, B: 0xEF}
-	want.Nox_xxx_setNPCColor_4E4A90(5, color)
+	want.SetNPCColor_4E4A90(5, color)
 
 	resultOffset := objectSetNPCColorC(got, 5, color)
 	wantOffset := unsafe.Offsetof(server.Object{}.RecipientSyncFlags) + unsafe.Sizeof(server.Object{}.RecipientSyncFlags)

@@ -122,7 +122,7 @@ func npcXferColors52ADE0(cf *cryptfile.CryptFile, obj *server.Object) error {
 		}
 		if cf.ReadOnly() {
 			cl = server.Color3{R: buf[0], G: buf[1], B: buf[2]}
-			obj.Nox_xxx_setNPCColor_4E4A90(byte(i), &cl)
+			obj.SetNPCColor_4E4A90(byte(i), &cl)
 		}
 	}
 	return nil

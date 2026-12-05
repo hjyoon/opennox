@@ -4,6 +4,7 @@ import (
 	"encoding/binary"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
@@ -28,8 +29,8 @@ type creatureAcquireState48EA70 struct {
 
 type interestingIDState48EA70 struct {
 	creatureReference48EA70
-	Action byte
-	Flags  byte
+	MarkerAction  byte // Packet +5, read by GAME.EXE 0049337D.
+	MarkerReasons byte // Packet +6, passed to the drawable list at 004933A0 or 004933B9.
 }
 
 type creatureTrackingHooks48EA70 struct {
@@ -83,8 +84,8 @@ func decodeInterestingIDState48EA70(data []byte) (interestingIDState48EA70, bool
 	}
 	return interestingIDState48EA70{
 		creatureReference48EA70: ref,
-		Action:                  data[5],
-		Flags:                   data[6],
+		MarkerAction:            data[5],
+		MarkerReasons:           data[6],
 	}, true
 }
 
@@ -109,7 +110,7 @@ func handleCreatureAcquireNative48EA70(data []byte, hooks creatureTrackingHooks4
 		dr = hooks.create(state.TypeID, state.Code)
 	}
 	if dr != nil {
-		hooks.minimapAdd(dr, 1)
+		hooks.minimapAdd(dr, ntype.MinimapMarkerObject)
 	}
 	hooks.monitorAdd(state.RawCode)
 	return creatureAcquirePacketSize48EA70
@@ -128,7 +129,7 @@ func handleCreatureLoseNative48EA70(data []byte, hooks creatureTrackingHooks48EA
 	// GAME.EXE clears the high bit in the packet before this lookup, so lose
 	// notifications always address the dynamic drawable namespace.
 	if dr := hooks.byDynamic(state.Code); dr != nil {
-		hooks.minimapRemove(dr, 1)
+		hooks.minimapRemove(dr, ntype.MinimapMarkerObject)
 	}
 	return creatureLosePacketSize48EA70
 }
@@ -146,7 +147,7 @@ func handleCreatureMonitorNative48EA70(data []byte, hooks creatureTrackingHooks4
 		dr = hooks.create(state.TypeID, state.Code)
 	}
 	if dr != nil {
-		hooks.minimapAdd(dr, 1)
+		hooks.minimapAdd(dr, ntype.MinimapMarkerObject)
 	}
 	hooks.monitorAdd(state.Code)
 	return creatureMonitorPacketSize48EA70
@@ -162,7 +163,7 @@ func handleCreatureUnmonitorNative48EA70(data []byte, hooks creatureTrackingHook
 	}
 	hooks.monitorRemove(state.RawCode)
 	if dr := lookupCreatureDrawableNative48EA70(state, hooks); dr != nil {
-		hooks.minimapRemove(dr, 1)
+		hooks.minimapRemove(dr, ntype.MinimapMarkerObject)
 	}
 	return creatureUnmonitorPacketSize48EA70
 }
@@ -176,15 +177,15 @@ func handleInterestingIDNative48EA70(data []byte, hooks creatureTrackingHooks48E
 		return interestingIDPacketSize48EA70
 	}
 	dr := lookupCreatureDrawableNative48EA70(state.creatureReference48EA70, hooks)
-	if state.Action == 1 {
+	if state.MarkerAction == ntype.MinimapMarkerAdd {
 		if dr == nil {
 			dr = hooks.create(state.TypeID, state.Code)
 		}
 		if dr != nil {
-			hooks.minimapAdd(dr, state.Flags)
+			hooks.minimapAdd(dr, state.MarkerReasons)
 		}
 	} else if dr != nil {
-		hooks.minimapRemove(dr, state.Flags)
+		hooks.minimapRemove(dr, state.MarkerReasons)
 	}
 	return interestingIDPacketSize48EA70
 }
@@ -201,8 +202,8 @@ func (c *Client) creatureTrackingHooksNative48EA70() creatureTrackingHooks48EA70
 		create: func(typeID, code uint16) *client.Drawable {
 			return c.CreateNetworkDrawable_48E970(int(typeID), code, 0, 0)
 		},
-		minimapAdd:    c.Objs.AddMinimapReasons_459DD0,
-		minimapRemove: c.Objs.RemoveMinimapReasons_459E30,
+		minimapAdd:    c.Objs.AddMinimapMarkerReasons_459DD0,
+		minimapRemove: c.Objs.RemoveMinimapMarkerReasons_459E30,
 		summonAcquire: func(code, typeID uint16, silent bool) {
 			legacy.Nox_xxx_cliSummonCreat_4C2E50(int(code), int(typeID), silent)
 		},

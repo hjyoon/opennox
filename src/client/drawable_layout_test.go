@@ -30,11 +30,16 @@ func TestDrawableMinimapFieldsNativeLayout(t *testing.T) {
 	wantPosY := uintptr(16)
 	wantDoorFrame := uintptr(299)
 	wantDrawFunc := uintptr(300)
-	if unsafe.Sizeof(uintptr(0)) == 8 {
+	wantMarkerReasons := uintptr(0x11C)
+	wantMinimapNext := uintptr(0x198)
+	pointerSize := unsafe.Sizeof(uintptr(0))
+	if pointerSize == 8 {
 		wantPosX = 16
 		wantPosY = 24
 		wantDoorFrame = 327
 		wantDrawFunc = 328
+		wantMarkerReasons = 0x138
+		wantMinimapNext = 0x200
 	}
 	checks := []struct {
 		name string
@@ -45,6 +50,11 @@ func TestDrawableMinimapFieldsNativeLayout(t *testing.T) {
 		{"PosVec.Y", unsafe.Offsetof(drawable.PosVec) + unsafe.Offsetof(drawable.PosVec.Y), wantPosY},
 		{"AngleOrIdleState", unsafe.Offsetof(drawable.AngleOrIdleState), wantDoorFrame},
 		{"DrawFuncPtr", unsafe.Offsetof(drawable.DrawFuncPtr), wantDrawFunc},
+		{"MinimapMarkerReasons", unsafe.Offsetof(drawable.MinimapMarkerReasons), wantMarkerReasons},
+		{"NextMinimapDrawable", unsafe.Offsetof(drawable.NextMinimapDrawable), wantMinimapNext},
+		{"PreviousMinimapDrawable", unsafe.Offsetof(drawable.PreviousMinimapDrawable), wantMinimapNext + pointerSize},
+		{"NextPlayerDrawable", unsafe.Offsetof(drawable.NextPlayerDrawable), wantMinimapNext + 2*pointerSize},
+		{"PreviousPlayerDrawable", unsafe.Offsetof(drawable.PreviousPlayerDrawable), wantMinimapNext + 3*pointerSize},
 	}
 	for _, check := range checks {
 		if check.got != check.want {
@@ -230,8 +240,8 @@ func TestDrawableNativeLayout(t *testing.T) {
 		{"NextEvictableDrawable", unsafe.Offsetof(dr.NextEvictableDrawable)},
 		{"Field_99", unsafe.Offsetof(dr.SpatialCellHeadSlot)},
 		{"Field_100", unsafe.Offsetof(dr.NextInSpatialCell)},
-		{"Field_102", unsafe.Offsetof(dr.NextMinimapDrawable)},
-		{"Field_104", unsafe.Offsetof(dr.NextPlayer)},
+		{"NextMinimapDrawable", unsafe.Offsetof(dr.NextMinimapDrawable)},
+		{"NextPlayerDrawable", unsafe.Offsetof(dr.NextPlayerDrawable)},
 		{"Field_106", unsafe.Offsetof(dr.NextAudioDrawable)},
 		{"Union", unsafe.Offsetof(dr.Union)},
 		{"InventoryCopyTail", unsafe.Offsetof(dr.InventoryCopyTail)},

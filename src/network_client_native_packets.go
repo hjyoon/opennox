@@ -4,6 +4,7 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
@@ -28,7 +29,7 @@ func (c *Client) handleNativeClientPacket(op netmsg.Op, data []byte) (int, bool)
 			legacy.CancelInventoryAndSpellDrag_478000()
 		}
 		if drawable := c.Objs.ByNetCodeDynamic(int(netCode)); drawable != nil {
-			c.Objs.RemoveMinimapReasons_459E30(drawable, 3)
+			c.Objs.RemoveMinimapMarkerReasons_459E30(drawable, ntype.MinimapMarkerObject|ntype.MinimapMarkerCamping)
 		}
 		if !noxflags.HasGame(noxflags.GameModeQuest) {
 			clearClientPlayerEquipmentOnDeath48EA70(player)

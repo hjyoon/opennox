@@ -109,8 +109,8 @@ type clientDrawables struct {
 	evictableHead_6D3DC8        *Drawable
 	EvictableTail_6D3DCC        *Drawable
 	updateListHead_712984       *Drawable // GAME.EXE 0049BCB4 stores the head, 0049BD40 reads it.
-	playerHead_6D3DDC           *Drawable
-	minimapHead_6D3DD8          *Drawable
+	playerListHead_6D3DDC       *Drawable // GAME.EXE 00459EFA stores the head, 0045A000 reads it.
+	minimapListHead_6D3DD8      *Drawable // GAME.EXE 00459E18 stores the head, 00459EB0 reads it.
 	OffscreenCleanupHead_712944 *Drawable // GAME.EXE 0049BADA stores the head, 0049BB41 reads it.
 	ExpiryHead_712940           *Drawable // GAME.EXE 0049B990 stores the first expiry, 0049BA70 reads it.
 	AudioLoopHead_6D3DC4        *Drawable
@@ -202,11 +202,11 @@ func (c *clientDrawables) FirstAudioLoopDrawable_45A090() *Drawable {
 }
 
 func (c *clientDrawables) FirstMinimapDrawable_459EB0() *Drawable {
-	return c.minimapHead_6D3DD8
+	return c.minimapListHead_6D3DD8
 }
 
 func (c *clientDrawables) FirstPlayerDrawable_45A000() *Drawable {
-	return c.playerHead_6D3DDC
+	return c.playerListHead_6D3DDC
 }
 
 func (c *clientDrawables) LinkEvictableDrawable_45A110(dr *Drawable) {
@@ -309,48 +309,51 @@ func (c *clientDrawables) LinkAudioLoopDrawable_459F40(dr *Drawable) {
 	c.AudioLoopHead_6D3DC4 = dr
 }
 
-func (c *clientDrawables) RemoveMinimapReasons_459E30(dr *Drawable, reasons uint8) {
-	if dr.Flags()&0x80000000 == 0 {
+// RemoveMinimapMarkerReasons_459E30 unlinks the drawable when its last reason
+// is cleared. The GAME.EXE entry is at PE32 file offset 0x059E30.
+func (c *clientDrawables) RemoveMinimapMarkerReasons_459E30(drawable *Drawable, reasons uint8) {
+	if !drawable.Flags().Has(object.FlagMarked) {
 		return
 	}
-	removeFromList := (^reasons & dr.MinimapReasons) == 0
-	dr.MinimapReasons &= ^reasons
-	if !removeFromList {
+	drawable.MinimapMarkerReasons &^= reasons
+	if drawable.MinimapMarkerReasons != 0 {
 		return
 	}
-	if next := dr.NextMinimapDrawable; next != nil {
-		next.PreviousMinimapDrawable = dr.PreviousMinimapDrawable
+	if next := drawable.NextMinimapDrawable; next != nil {
+		next.PreviousMinimapDrawable = drawable.PreviousMinimapDrawable
 	}
-	if previous := dr.PreviousMinimapDrawable; previous != nil {
-		previous.NextMinimapDrawable = dr.NextMinimapDrawable
+	if previous := drawable.PreviousMinimapDrawable; previous != nil {
+		previous.NextMinimapDrawable = drawable.NextMinimapDrawable
 	} else {
-		c.minimapHead_6D3DD8 = dr.NextMinimapDrawable
+		c.minimapListHead_6D3DD8 = drawable.NextMinimapDrawable
 	}
-	dr.ObjFlags &^= 0x80000000
+	drawable.ObjFlags &^= object.FlagMarked
 }
 
-func (c *clientDrawables) AddMinimapReasons_459DD0(dr *Drawable, reasons uint8) {
-	if dr == nil {
+// AddMinimapMarkerReasons_459DD0 combines the reasons and links the first
+// marker for a drawable. The GAME.EXE entry is at PE32 file offset 0x059DD0.
+func (c *clientDrawables) AddMinimapMarkerReasons_459DD0(drawable *Drawable, reasons uint8) {
+	if drawable == nil {
 		return
 	}
-	dr.MinimapReasons |= reasons
-	if dr.Flags()&0x80000000 != 0 {
+	drawable.MinimapMarkerReasons |= reasons
+	if drawable.Flags().Has(object.FlagMarked) {
 		return
 	}
-	for it := c.FirstMinimapDrawable_459EB0(); it != nil; it = it.NextMinimapDrawable_459EC0(it) {
-		// TODO: this happens when hosting a Solo map in Arena game mode and leads to an infinite loop, so we prevent it
-		if dr == it {
+	for existing := c.FirstMinimapDrawable_459EB0(); existing != nil; existing = existing.NextMinimapDrawable_459EC0(existing) {
+		// A drawable may already be linked when hosting a Solo map in Arena mode.
+		if drawable == existing {
 			return
 		}
 	}
-	oldHead := c.minimapHead_6D3DD8
-	dr.PreviousMinimapDrawable = nil
-	dr.NextMinimapDrawable = oldHead
-	if c.minimapHead_6D3DD8 != nil {
-		c.minimapHead_6D3DD8.PreviousMinimapDrawable = dr
+	oldHead := c.minimapListHead_6D3DD8
+	drawable.PreviousMinimapDrawable = nil
+	drawable.NextMinimapDrawable = oldHead
+	if oldHead != nil {
+		oldHead.PreviousMinimapDrawable = drawable
 	}
-	c.minimapHead_6D3DD8 = dr
-	dr.ObjFlags |= 0x80000000
+	c.minimapListHead_6D3DD8 = drawable
+	drawable.ObjFlags |= object.FlagMarked
 }
 
 func (c *clientDrawables) CancelDrawableExpiry_49BA10(drawable *Drawable) {
@@ -442,23 +445,25 @@ func (c *clientDrawables) IsPlayer(dr *Drawable) bool {
 	return false
 }
 
-func (c *clientDrawables) LinkPlayerDrawable_459ED0(dr *Drawable) {
-	dr.NextPlayer = c.playerHead_6D3DDC
-	dr.PreviousPlayer = nil
-	if c.playerHead_6D3DDC != nil {
-		c.playerHead_6D3DDC.PreviousPlayer = dr
+// LinkPlayerDrawable_459ED0 prepends to the renderable player list.
+// The GAME.EXE entry is at PE32 file offset 0x059ED0.
+func (c *clientDrawables) LinkPlayerDrawable_459ED0(drawable *Drawable) {
+	drawable.NextPlayerDrawable = c.playerListHead_6D3DDC
+	drawable.PreviousPlayerDrawable = nil
+	if c.playerListHead_6D3DDC != nil {
+		c.playerListHead_6D3DDC.PreviousPlayerDrawable = drawable
 	}
-	c.playerHead_6D3DDC = dr
+	c.playerListHead_6D3DDC = drawable
 }
 
-func (c *clientDrawables) UnlinkPlayerDrawable_459F00(dr *Drawable) {
-	if next := dr.NextPlayer; next != nil {
-		next.PreviousPlayer = dr.PreviousPlayer
+func (c *clientDrawables) UnlinkPlayerDrawable_459F00(drawable *Drawable) {
+	if next := drawable.NextPlayerDrawable; next != nil {
+		next.PreviousPlayerDrawable = drawable.PreviousPlayerDrawable
 	}
-	if previous := dr.PreviousPlayer; previous != nil {
-		previous.NextPlayer = dr.NextPlayer
+	if previous := drawable.PreviousPlayerDrawable; previous != nil {
+		previous.NextPlayerDrawable = drawable.NextPlayerDrawable
 	} else {
-		c.playerHead_6D3DDC = dr.NextPlayer
+		c.playerListHead_6D3DDC = drawable.NextPlayerDrawable
 	}
 }
 
@@ -720,7 +725,7 @@ type Drawable struct {
 	ColorLightRotationEnd        uint32         // PE32 +0x110. The low WORD is the bounded rotation end angle.
 	AnimationState               uint32         // PE32 +0x114. Selects the animation data.
 	XStatusFlags                 uint32         // PE32 offset 280. Status flags received from opcode 0x65 at 0048FDFC.
-	MinimapReasons               uint8          // PE32 +0x11C. GAME.EXE 00459DE3 and 00459E4B write only this byte.
+	MinimapMarkerReasons         uint8          // PE32 +0x11C. GAME.EXE 00459DE3 combines reasons, 00459E4B clears selected bits.
 	MinimapPaddingByte           uint8          // PE32 +0x11D.
 	MinimapPaddingWord           uint16         // PE32 +0x11E.
 	LastNetworkUpdateFrame       uint32         // PE32 +0x120. Receive frame stamped by 00494B94 and 00494E54.
@@ -757,10 +762,10 @@ type Drawable struct {
 	SpatialCellHeadSlot          **Drawable     // PE32 +0x18C. Address of the cell head slot stored by 0049AA87.
 	NextInSpatialCell            *Drawable      // PE32 +0x190. Prior cell head linked as the next drawable by 0049AA53.
 	PreviousInSpatialCell        *Drawable      // PE32 +0x194. Previous link in the cell, set by 0049AA69.
-	NextMinimapDrawable          *Drawable      // PE32 offset 0x198.
-	PreviousMinimapDrawable      *Drawable      // PE32 offset 0x19C.
-	NextPlayer                   *Drawable      // PE32 offset 0x1A0.
-	PreviousPlayer               *Drawable      // PE32 offset 0x1A4.
+	NextMinimapDrawable          *Drawable      // PE32 +0x198. Traversed by 00459EC0.
+	PreviousMinimapDrawable      *Drawable      // PE32 +0x19C. Read when unlinking at 00459E69.
+	NextPlayerDrawable           *Drawable      // PE32 +0x1A0. Traversed by 0045A010.
+	PreviousPlayerDrawable       *Drawable      // PE32 +0x1A4. Read when unlinking at 00459F1A.
 	NextAudioDrawable            *Drawable      // PE32 offset 0x1A8.
 	PreviousAudioDrawable        *Drawable      // PE32 offset 0x1AC.
 	Union                        DrawableUnion  // 108, 432
@@ -979,8 +984,8 @@ func (s *Drawable) NextSpatialDrawable() *Drawable {
 	return s.NextInSpatialCell
 }
 
-func (s *Drawable) NextPlayerDrawable_45A010() *Drawable { // sub_45A010
-	return s.NextPlayer
+func (s *Drawable) NextPlayerDrawable_45A010() *Drawable {
+	return s.NextPlayerDrawable
 }
 
 func (s *Drawable) TeamPtr() *server.ObjectTeam {

@@ -18,6 +18,7 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -596,7 +597,7 @@ LOOP:
 			dr.LastVisibleDrawFrame = c.srv.Frame()
 		}
 		if legacy.DrawableImmobileMinimapMarker_459DB0(dr) != 0 {
-			c.Objs.AddMinimapReasons_459DD0(dr, 1)
+			c.Objs.AddMinimapMarkerReasons_459DD0(dr, ntype.MinimapMarkerObject)
 		}
 		if dr.Class()&0x20006 != 0 {
 			legacy.DrawHealthChangeIndicators_49A6A0(vp, dr)

@@ -32,7 +32,7 @@ func TestDecodeCreatureTrackingPackets48EA70(t *testing.T) {
 	interesting := []byte{0xd2, 0x34, 0x12, 0x78, 0x56, 2, 3}
 	interestingState, ok := decodeInterestingIDState48EA70(interesting)
 	if !ok || interestingState.RawCode != 0x1234 || interestingState.Code != 0x1234 ||
-		interestingState.TypeID != 0x5678 || interestingState.Action != 2 || interestingState.Flags != 3 {
+		interestingState.TypeID != 0x5678 || interestingState.MarkerAction != 2 || interestingState.MarkerReasons != 3 {
 		t.Fatalf("interesting-ID state = %+v, ok=%t", interestingState, ok)
 	}
 }

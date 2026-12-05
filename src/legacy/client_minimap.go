@@ -4,6 +4,7 @@ import (
 	"image"
 
 	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/client"
@@ -15,6 +16,12 @@ import (
 // MinimapFlagsOffset_6E007C addresses the word whose bit 0 is toggled at GAME.EXE 00473610.
 const MinimapFlagsOffset_6E007C = 1096424
 
+const (
+	minimapCrownTypeIndexOffset_6E0004 = 0x6E0004 - 0x5D4594 // GAME.EXE 00472C0C stores the Crown type index.
+	minimapBallTypeIndexOffset_6E0008  = 0x6E0008 - 0x5D4594 // GAME.EXE 00472C19 stores the GameBall type index.
+	minimapLayerOffset_6E0010          = 0x6E0010 - 0x5D4594 // GAME.EXE 004725E6 stores the sprite's minimap layer.
+)
+
 // GAME.EXE 00473920 requests one white world frame. 00475A43 consumes the request.
 const WorldWhiteFlashPendingOffset_6E00DC = 0x6E00DC - 0x5D4594
 
@@ -24,12 +31,12 @@ func requestWorldWhiteFlash_473920() {
 
 func DrawMinimap4Sprite4725C0(drawable *client.Drawable) {
 	local := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
-	if drawable == nil || local == nil || local.HasEnchant(2) {
+	if drawable == nil || local == nil || local.HasEnchant(server.ENCHANT_BLINDED) {
 		return
 	}
 	ApplyViewportRenderClip_437260()
 	layer := int32(ClientMinimapZone_472540(drawable))
-	*memmap.PtrInt32(0x5D4594, 1096316) = layer
+	*memmap.PtrInt32(0x5D4594, minimapLayerOffset_6E0010) = layer
 	drawClientMinimap(layer)
 	GetClient().R2().SetFullRenderClip_437290()
 }
@@ -322,19 +329,23 @@ func minimapCrownShown() bool {
 		return true
 	}
 	for player := GetClient().Cli().Objs.FirstPlayerDrawable_45A000(); player != nil; player = player.NextPlayerDrawable_45A010() {
-		if player.HasEnchant(30) {
+		if player.HasEnchant(server.ENCHANT_CROWN) {
 			return false
 		}
 	}
 	return true
 }
 
-func (m clientMinimapView) drawTrackedObjects(local *client.Drawable) {
-	crown := memmap.PtrUint32(0x5D4594, 1096304)
-	ball := memmap.PtrUint32(0x5D4594, 1096308)
-	if *crown == 0 {
-		*crown = uint32(GetClient().Cli().Things.IndByID("Crown"))
-		*ball = uint32(GetClient().Cli().Things.IndByID("GameBall"))
+// drawTrackedObjects walks the marker list read at GAME.EXE 00472C4A
+// (PE32 file offset 0x072C4A).
+func (m clientMinimapView) drawTrackedObjects(localPlayer *client.Drawable) {
+	const flagWeaponEquipMask = 0x01 // GAME.EXE 00472E5E tests the carried flag bit.
+
+	crownTypeIndex := memmap.PtrUint32(0x5D4594, minimapCrownTypeIndexOffset_6E0004)
+	ballTypeIndex := memmap.PtrUint32(0x5D4594, minimapBallTypeIndexOffset_6E0008)
+	if *crownTypeIndex == 0 {
+		*crownTypeIndex = uint32(GetClient().Cli().Things.IndByID("Crown"))
+		*ballTypeIndex = uint32(GetClient().Cli().Things.IndByID("GameBall"))
 	}
 	for item := GetClient().Cli().Objs.FirstMinimapDrawable_459EB0(); item != nil; item = item.NextMinimapDrawable_459EC0(item) {
 		position := [2]int32{int32(item.PosVec.X), int32(item.PosVec.Y)}
@@ -347,12 +358,12 @@ func (m clientMinimapView) drawTrackedObjects(local *client.Drawable) {
 		}
 		at := m.project(position[0], position[1])
 		color := minimapMutedColor()
-		if item.ObjClass&0x400000 != 0 && item.ObjSubClass&8 != 0 {
+		if DrawableImmobileMinimapMarker_459DB0(item) != 0 {
 			color = int32(clientRenderColors.blue)
 		}
 		setMinimapColor(color)
 		switch {
-		case item.TypeIDVal == *crown:
+		case item.TypeIDVal == *crownTypeIndex:
 			if minimapCrownShown() {
 				setMinimapColor(int32(worldWordStorage.clientHighlightColor_853BAC))
 				if member := teamObjectByNetCode418C80(item.NetCode32); member != nil {
@@ -360,7 +371,7 @@ func (m clientMinimapView) drawTrackedObjects(local *client.Drawable) {
 				}
 				drawMinimapCrown(&at)
 			}
-		case item.TypeIDVal == *ball:
+		case item.TypeIDVal == *ballTypeIndex:
 			member := teamObjectByNetCode418C80(item.NetCode32)
 			if member.Has() {
 				minimapSetTeamColor(int32(member.ID))
@@ -368,23 +379,23 @@ func (m clientMinimapView) drawTrackedObjects(local *client.Drawable) {
 				setMinimapColor(int32(clientRenderColors.white))
 			}
 			drawMinimapBall(&at)
-		case item.ObjClass&0x10000000 != 0:
-			if item.ObjFlags&0x1000000 != 0 {
+		case item.ObjClass.Has(object.ClassFlag):
+			if item.ObjFlags.Has(object.FlagEnabled) {
 				setMinimapColor(int32(clientRenderColors.white))
 				minimapSetTeamColor(flagDrawableColor(item))
 				drawMinimapFlag(&at)
 			}
-		case item.ObjClass&4 == 0:
+		case !item.ObjClass.Has(object.ClassPlayer):
 			drawMinimapDot(at[0], at[1], 0)
 		case !noxflags.HasGame(noxflags.GameModeCTF):
-			if item == local {
+			if item == localPlayer {
 				drawMinimapDot(at[0], at[1], 2)
 			} else {
 				drawMinimapDot(at[0], at[1], 0)
 			}
 		default:
 			player := lookupPlayerByNetCode417040(item.NetCode32)
-			if player != nil && player.WeaponEquip&1 != 0 {
+			if player != nil && player.WeaponEquip&flagWeaponEquipMask != 0 {
 				setMinimapColor(int32(clientRenderColors.white))
 				if member := teamObjectByNetCode418C80(item.NetCode32); member != nil {
 					opposite := int32(1)
@@ -402,19 +413,19 @@ func (m clientMinimapView) drawTrackedObjects(local *client.Drawable) {
 func (m clientMinimapView) drawPlayers(local *client.Drawable, localTeam *server.ObjectTeam) {
 	playerColor := int32(worldWordStorage.clientHighlightColor_853BAC)
 	for drawable := GetClient().Cli().Objs.FirstPlayerDrawable_45A000(); drawable != nil; drawable = drawable.NextPlayerDrawable_45A010() {
-		crowned := drawable.HasEnchant(30)
+		crowned := drawable.HasEnchant(server.ENCHANT_CROWN)
 		member := teamObjectByNetCode418C80(drawable.NetCode32)
 		player := lookupPlayerByNetCode417040(drawable.NetCode32)
 		sameTeam := localTeam.SameAs(member)
 		if !sameTeam && !crowned && drawable != local {
 			observer := LocalClientPlayer_853BB0()
-			if observer == nil || observer.StatusFlags&1 == 0 {
+			if observer == nil || observer.StatusFlags&server.PlayerStatusObserver == 0 {
 				continue
 			}
 		}
 		position := [2]int32{int32(drawable.PosVec.X), int32(drawable.PosVec.Y)}
 		polygon := findMapPolygonAt(&position, 0, false)
-		if player == nil || player.StatusFlags&1 != 0 || polygon != nil && int32(polygon.AudioZone) != m.layer {
+		if player == nil || player.StatusFlags&server.PlayerStatusObserver != 0 || polygon != nil && int32(polygon.AudioZone) != m.layer {
 			continue
 		}
 		at := m.project(position[0], position[1])

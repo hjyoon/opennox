@@ -12,6 +12,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -305,7 +306,7 @@ func game3LoadObject(id int32, kind int, h game3MapServices) int32 {
 		if version >= 61 {
 			_ = s.u32()
 			if s.u8() == 1 {
-				GetClient().Cli().Objs.AddMinimapReasons_459DD0(d, 1)
+				GetClient().Cli().Objs.AddMinimapMarkerReasons_459DD0(d, ntype.MinimapMarkerObject)
 			}
 		}
 	}

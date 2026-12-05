@@ -32,13 +32,13 @@ type spellTagHooks530160[Record, Object comparable] struct {
 	send               func(int32, [7]byte)
 }
 
-func spellTagPacket530160(code, objectType uint16, action byte) [7]byte {
+func spellTagPacket530160(code, objectType uint16, markerAction byte) [7]byte {
 	var packet [7]byte
 	packet[0] = byte(netmsg.MSG_INTERESTING_ID)
 	binary.LittleEndian.PutUint16(packet[1:3], code)
 	binary.LittleEndian.PutUint16(packet[3:5], objectType)
-	packet[5] = action
-	packet[6] = 1 // Tag marker, distinct from the ordinary interesting-ID marker.
+	packet[5] = markerAction
+	packet[6] = ntype.MinimapMarkerObject
 	return packet
 }
 
@@ -62,7 +62,7 @@ func spellTagCreate530160[Record, Object comparable](record Record, h spellTagHo
 	h.mark(playerIndex(), h.loadTarget(record), 1)
 	code := h.unitCode(h.loadTarget(record))
 	objectType := h.objectType(h.loadTarget(record))
-	h.send(playerIndex(), spellTagPacket530160(code, objectType, 1))
+	h.send(playerIndex(), spellTagPacket530160(code, objectType, ntype.MinimapMarkerAdd))
 	return 0
 }
 
@@ -84,7 +84,7 @@ func spellTagDestroy530270[Record, Object comparable](record Record, h spellTagH
 	}
 	code := h.unitCode(h.loadTarget(record))
 	objectType := h.objectType(h.loadTarget(record))
-	h.send(playerIndex(), spellTagPacket530160(code, objectType, 2))
+	h.send(playerIndex(), spellTagPacket530160(code, objectType, ntype.MinimapMarkerRemove))
 }
 
 func spellTagServerHooks530160(s *Server) spellTagHooks530160[*DurSpell, *Object] {

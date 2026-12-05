@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -28,7 +29,7 @@ func (c *Client) CreateNetworkDrawable_48E970(typeID int, code uint16, x, y int)
 		}
 		dr.NetCode32 = uint32(netcode)
 		if typeID == c.Things.IndByID("Crown") || typeID == c.Things.IndByID("GameBall") || dr.Class().Has(object.ClassFlag) {
-			c.Objs.AddMinimapReasons_459DD0(dr, 1)
+			c.Objs.AddMinimapMarkerReasons_459DD0(dr, ntype.MinimapMarkerObject)
 		}
 	}
 	dr.SetActive()
@@ -247,7 +248,7 @@ func (c *Client) DeleteDrawable_45A4E0(dr *client.Drawable) {
 	c.Objs.UnlinkUpdatingDrawable_49BCD0(dr)
 	c.Objs.UnlinkOffscreenCleanupDrawable_49BAF0(dr)
 	c.Objs.CancelDrawableExpiry_49BA10(dr)
-	c.Objs.RemoveMinimapReasons_459E30(dr, 3)
+	c.Objs.RemoveMinimapMarkerReasons_459E30(dr, ntype.MinimapMarkerObject|ntype.MinimapMarkerCamping)
 	c.unlinkAudioLoopDrawable_459F70(dr)
 	if dr.Class().Has(object.ClassPlayer) {
 		c.Objs.UnlinkPlayerDrawable_459F00(dr)

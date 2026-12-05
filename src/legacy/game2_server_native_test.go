@@ -280,7 +280,7 @@ func TestGame2ServerNativePinnedDrawables(t *testing.T) {
 	defer pins.Unpin()
 	parent.NextDrawable = child
 	parent.NextMinimapDrawable = child
-	parent.NextPlayer = child
+	parent.NextPlayerDrawable = child
 	parent.ObjClass = 2
 	parent.ObjSubClass = 0
 	parent.ObjFlags = 0x80000000

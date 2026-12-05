@@ -75,7 +75,7 @@ func nox_xxx_netSpriteByCodeDynamic_45A6F0(id_cgo int32) *nox_drawable {
 
 //export nox_xxx_cliRemoveHealthbar_459E30
 func nox_xxx_cliRemoveHealthbar_459E30(dr *nox_drawable, reasonMask uint8) {
-	GetClient().Cli().Objs.RemoveMinimapReasons_459E30(asDrawable(dr), reasonMask)
+	GetClient().Cli().Objs.RemoveMinimapMarkerReasons_459E30(asDrawable(dr), reasonMask)
 }
 
 //export sub_45A670
@@ -90,7 +90,7 @@ func nox_xxx_spriteTransparentDecay_49B950(dr *nox_drawable, lifetimeFrames int3
 
 //export sub_459DD0
 func sub_459DD0(dr *nox_drawable, reasonMask uint8) {
-	GetClient().Cli().Objs.AddMinimapReasons_459DD0(asDrawable(dr), reasonMask)
+	GetClient().Cli().Objs.AddMinimapMarkerReasons_459DD0(asDrawable(dr), reasonMask)
 }
 
 //export nox_xxx_spriteToList_49BC80_drawable

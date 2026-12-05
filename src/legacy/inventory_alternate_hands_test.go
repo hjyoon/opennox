@@ -103,13 +103,43 @@ func TestInventoryAlternateHammerRejectionRestoresWeaponAndShield(t *testing.T) 
 	}
 	legacyWords.inventoryClickColumn_6D4A58, legacyWords.inventoryClickRow_6D4A5C = 2, 0
 	legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
+	srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0)
+
+	const requiredStrength = 70
+	player := new(server.Player)
+	hammerObject := &server.Object{NetCode: hammer.NetCode32, TypeInd: uint16(hammer.TypeIDVal), ObjClass: object.ClassWeapon}
+	host := &server.Object{
+		ObjClass:     object.ClassPlayer,
+		UpdateData:   unsafe.Pointer(&server.PlayerUpdateData{Player: player}),
+		InvFirstItem: hammerObject,
+	}
+	srv.Players.SetHost(player, host)
+	srv.Modif.WeaponDefinitions_611C64 = &server.Modifier{TypeInd: hammer.TypeIDVal, RequiredStrength: requiredStrength}
+	player.Info().SetStrength(requiredStrength - 1)
+	if !clientInventoryReleaseOnAlternate(hammer) || inventoryAlternateWeaponDrawable() != weapon.drawable || InventoryAlternateShieldDrawable() != shield.drawable {
+		t.Fatal("dropping the under-strength hammer changed the alternate weapon or shield before the host response")
+	}
+	if got := srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0); len(got) != 0 {
+		t.Fatalf("under-strength hammer queued a replacement: %x", got)
+	}
+	hammerCell := saveInventoryCell(0, 2)
+	if hammerCell.count != 1 || hammerCell.codes[0] != hammer.NetCode32 || hammerCell.alternate != 0 {
+		t.Fatal("rejected hammer must return to its inventory cell")
+	}
+	// Starting the next drag removes the inventory entry until release.
+	*hammerCell = inventoryCell{}
+	player.Info().SetStrength(requiredStrength)
 
 	if !clientInventoryReleaseOnAlternate(hammer) || inventoryAlternateWeaponDrawable() != hammer {
-		t.Fatal("drag did not select the hammer")
+		t.Fatal("drag at the required strength did not select the hammer")
 	}
 	if InventoryAlternateShieldDrawable() != nil {
 		t.Fatal("a two-handed hammer selection should not show a shield")
 	}
+	if got := srv.NetList.CopyPacketsA(server.HostPlayerIndex, netlist.Kind0); !bytes.Equal(got, []byte{byte(netmsg.MSG_REPORT_SECONDARY_WEAPON), 14, 0}) {
+		t.Fatalf("hammer at the required strength queued %x, want a secondary-weapon selection", got)
+	}
+	// A host can still reject a request if strength changes before validation.
 	packet := []byte{byte(netmsg.MSG_REPORT_SECONDARY_WEAPON), 0, 0, 1}
 	if got := clientInventoryReportPacket(netmsg.MSG_REPORT_SECONDARY_WEAPON, packet); got != len(packet) {
 		t.Fatalf("rejection packet consumed %d bytes", got)

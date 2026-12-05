@@ -6,6 +6,7 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/client"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
 const (
@@ -79,8 +80,20 @@ func selectInventoryAlternateWeapon(cell *inventoryCell, index uint32) {
 	if cell != nil && cell == savedAlternateWeaponCell() && cell.codes[0] == cell.codes[index] {
 		return
 	}
+	clearsShield := inventoryAlternateHands.shield != 0 && inventoryAlternateWeaponBlocksShield(cell.drawable)
+	if clearsShield && noxflags.HasGame(noxflags.GameHost) {
+		// Check the live item using GAME.EXE 004F3180 before changing either slot.
+		world := GetServer().S()
+		if owner := world.Players.HostUnit(); owner != nil {
+			item := playerInventoryFindNetCode41AC30(owner, cell.codes[index])
+			if item != nil && world.PlayerCheckStrength4F3180(owner, item) == 0 {
+				printInventoryMessage("Weapon2CantUse")
+				return
+			}
+		}
+	}
 	previous := inventoryAlternateHands.inventoryAlternateSelection
-	if inventoryAlternateHands.shield == 0 || inventoryAlternateWeaponBlocksShield(cell.drawable) {
+	if inventoryAlternateHands.shield == 0 || clearsShield {
 		clearInventoryAlternateShield()
 	}
 	inventoryAlternateHands.emptyWeapon = false

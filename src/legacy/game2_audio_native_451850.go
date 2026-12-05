@@ -11,20 +11,20 @@ import (
 // keep their 200-byte scalar representation; native linkage is separate.
 type game2AudioEvent struct {
 	Next, Prev, RankNext, RankPrev *game2AudioEvent
-	Definition                     unsafe.Pointer
-	Flags                          uint32 // PE32 +0x18. Stop sets bit 0 at 00452400.
-	State                          uint32 // PE32 +0x1C. Stop writes 4 at 004523EA.
-	SavedState                     uint32
+	Definition                     unsafe.Pointer // PE32 +0x24, written at 00452366.
+	LifecycleFlags                 uint32         // PE32 +0x18, updated at 00452400 and 004524C2.
+	PlaybackState                  uint32         // PE32 +0x1C, advanced at 00452526.
+	ResumeState                    uint32         // PE32 +0x20, set at 00452699 and restored at 0045254E.
 	Samples                        [32]unsafe.Pointer
 	SampleCount                    uint32
 	Cursor                         int32
-	Voice                          *game2AudioVoice
-	Group                          timer.TimerGroup
+	Voice                          *game2AudioVoice // PE32 +0xB0, reserved at 004525B8.
+	Group                          timer.TimerGroup // PE32 +0xB8, installed on the voice at 0045264D.
 	AudioSample                    unsafe.Pointer
-	Serial                         uint32 // PE32 +0x118. Stop invalidates the event handle at 004523F1.
-	Delay                          uint32
-	Due                            uint64
-	Buffer                         unsafe.Pointer
+	Serial                         uint32         // PE32 +0x118. Stop invalidates the event handle at 004523F1.
+	RefillDelayMillis              uint32         // PE32 +0x11C, staged at 004527F2 for buffer completion.
+	ResumeAtMillis                 uint64         // PE32 +0x120 and +0x124, written at 004526AD and 004526B3.
+	PendingBuffer                  unsafe.Pointer // PE32 +0x128, handed to the voice at 004524A9.
 	Category                       int32
 	Order                          [32]uint32
 	Remaining, Loops               uint32
@@ -32,13 +32,14 @@ type game2AudioEvent struct {
 	ShuffleRemaining               uint32
 }
 type game2AudioVoice struct {
-	Owner            *game2AudioEvent
+	Owner            *game2AudioEvent // PE32 +0x98, set at 00452604.
 	Group            timer.TimerGroup
 	Mixed            timer.TimerGroup
-	Master           *timer.TimerGroup
-	Priority, Repeat int32
-	Flags            uint32
-	Buffer           unsafe.Pointer
+	Master           *timer.TimerGroup // PE32 +0x74, set at 00452851.
+	Priority         int32             // PE32 +0x78, compared at 00452839.
+	RepeatsRemaining int32             // PE32 +0x80, set at 0045285F and 0045286B.
+	Flags            uint32            // PE32 +0x7C, tested at 0045282E.
+	Buffer           unsafe.Pointer    // PE32 +0x120, attached by 004BDB90.
 }
 type game2AudioHandle struct {
 	Event      *game2AudioEvent
@@ -57,6 +58,17 @@ type game2AudioDefinition struct {
 	BucketCategory, BucketVolume int32
 	BucketLinked                 bool
 }
+
+const (
+	audioEventAwaitingVoice = 0 // GAME.EXE 0045236E writes the initial state.
+	audioEventReadyToPlay   = 1 // GAME.EXE 0045263A writes this after reserving a voice.
+	audioEventWaiting       = 2 // GAME.EXE 004526B9 waits until the playback deadline.
+	audioEventPlaying       = 3 // GAME.EXE 004524B6 enters playback.
+	audioEventFinished      = 4 // GAME.EXE 004526DA marks the end of playback.
+
+	audioEventStopped      = 0x01 // GAME.EXE 00452400 marks the event for release.
+	audioEventVoiceStarted = 0x02 // GAME.EXE 004524C2 marks the voice started by the event.
+)
 
 const (
 	game2AudioDefinitionCount          = 1023 // GAME.EXE 00452281 bounds the definition index.
@@ -295,7 +307,7 @@ func game2AudioClear4521F0() uintptr {
 	result := uintptr(1)
 	for e := game2Audio.First; e != nil; {
 		next := e.Next
-		game2AudioStop4523D0(e)
+		stopAudioEvent_4523D0(e)
 		result = uintptr(game2AudioRelease451FE0(e))
 		e = next
 	}
@@ -310,7 +322,7 @@ func game2AudioPurge452230() unsafe.Pointer {
 	}
 	for e := game2Audio.First; e != nil; {
 		next := e.Next
-		if e.Flags&1 != 0 {
+		if e.LifecycleFlags&audioEventStopped != 0 {
 			game2AudioRelease451FE0(e)
 		}
 		e = next
@@ -395,7 +407,7 @@ func game2AudioSteal452120(e *game2AudioEvent) int32 {
 	for v := game2Audio.First; v != nil; {
 		next := v.Next
 		if v.Definition == victim.Pointer {
-			game2AudioStop4523D0(v)
+			stopAudioEvent_4523D0(v)
 			game2AudioRelease451FE0(v)
 			found = 1
 		}
@@ -424,10 +436,10 @@ func game2AudioRank451BE0(e *game2AudioEvent) int32 {
 			}
 		} else {
 			if d.word(audioDefPlaybackFlagsWord)&sound.EventPreferNewAtSimilarVolume != 0 {
-				if other.State != 0 {
+				if other.PlaybackState != audioEventAwaitingVoice {
 					break
 				}
-			} else if other.State == 0 {
+			} else if other.PlaybackState == audioEventAwaitingVoice {
 				break
 			}
 		}
@@ -441,113 +453,113 @@ func game2AudioRank451BE0(e *game2AudioEvent) int32 {
 	if ret != 0 && int32(d.word(audioDefRankedEventCountWord)) > ret {
 		last := d.Ranked[len(d.Ranked)-1]
 		game2AudioUnrank(d, last)
-		game2AudioStop4523D0(last)
+		stopAudioEvent_4523D0(last)
 		d.set(audioDefRankedEventCountWord, d.word(audioDefRankedEventCountWord)-1)
 		ret = int32(d.word(audioDefRankedEventCountWord))
 	}
 	return ret
 }
-func game2AudioStop4523D0(e *game2AudioEvent) int32 {
-	if e == nil || e.Flags&1 != 0 {
+func stopAudioEvent_4523D0(event *game2AudioEvent) int32 {
+	if event == nil || event.LifecycleFlags&audioEventStopped != 0 {
 		return 0
 	}
-	game2AudioDetach452410(e)
-	game2AudioReleaseSamples451F90(e)
-	e.State = 4
-	e.Serial = 0
-	e.Flags |= 1
-	return int32(e.Flags)
+	detachAudioEventVoice_452410(event)
+	game2AudioReleaseSamples451F90(event)
+	event.PlaybackState = audioEventFinished
+	event.Serial = 0
+	event.LifecycleFlags |= audioEventStopped
+	return int32(event.LifecycleFlags)
 }
-func game2AudioDetach452410(e *game2AudioEvent) unsafe.Pointer {
-	if e == nil {
+func detachAudioEventVoice_452410(event *game2AudioEvent) unsafe.Pointer {
+	if event == nil {
 		return nil
 	}
-	v := e.Voice
-	if v != nil && v.Owner == e {
-		if e.Flags&2 != 0 {
-			game2AudioVoiceStop(v)
+	voice := event.Voice
+	if voice != nil && voice.Owner == event {
+		if event.LifecycleFlags&audioEventVoiceStarted != 0 {
+			game2AudioVoiceStop(voice)
 		}
-		v.Flags &^= 0x10
-		v.Owner = nil
-		v.Buffer = nil
-		v.Master = nil
-		e.Voice = nil
+		voice.Flags &^= audioVoiceReserved
+		voice.Owner = nil
+		voice.Buffer = nil
+		voice.Master = nil
+		event.Voice = nil
 	}
-	return unsafe.Pointer(v)
+	return unsafe.Pointer(voice)
 }
-func game2AudioPlay452490(e *game2AudioEvent) int32 {
-	v := e.Voice
-	if v == nil || v.Owner != e {
+func startAudioEventBuffer_452490(event *game2AudioEvent) int32 {
+	voice := event.Voice
+	if voice == nil || voice.Owner != event {
 		return 0
 	}
-	saved := e.Buffer
-	v.Buffer = e.Buffer
-	e.State = 3
-	e.Flags |= 2
-	e.Buffer = nil
-	if game2AudioVoicePlay(v) == 0 {
+	pendingBuffer := event.PendingBuffer
+	voice.Buffer = pendingBuffer
+	event.PlaybackState = audioEventPlaying
+	event.LifecycleFlags |= audioEventVoiceStarted
+	event.PendingBuffer = nil
+	if game2AudioVoicePlay(voice) == 0 {
 		return 1
 	}
-	e.State = 1
-	e.Buffer = saved
-	e.Flags &^= 2
+	event.PlaybackState = audioEventReadyToPlay
+	event.PendingBuffer = pendingBuffer
+	event.LifecycleFlags &^= audioEventVoiceStarted
 	return 0
 }
-func game2AudioDelay452690(e *game2AudioEvent, delta int64, next int32) int64 {
-	e.SavedState = uint32(next)
-	e.Due = uint64(delta) + PlatformTicks()
-	e.State = 2
-	return int64(e.Due)
+func scheduleAudioEventDelay_452690(event *game2AudioEvent, delayMillis int64, resumeState int32) int64 {
+	event.ResumeState = uint32(resumeState)
+	event.ResumeAtMillis = uint64(delayMillis) + PlatformTicks()
+	event.PlaybackState = audioEventWaiting
+	return int64(event.ResumeAtMillis)
 }
-func game2AudioAdvance452510(e *game2AudioEvent) {
+func advanceAudioEventPlayback_452510(event *game2AudioEvent) {
 	if !game2AudioEnabled() {
-		e.State = 4
+		event.PlaybackState = audioEventFinished
 	}
 	for {
-		switch e.State {
-		case 0:
-			if game2AudioSetup452580(e) == 0 {
-				game2AudioStop4523D0(e)
+		switch event.PlaybackState {
+		case audioEventAwaitingVoice:
+			if prepareAudioEventVoice_452580(event) == 0 {
+				stopAudioEvent_4523D0(event)
 			}
 			return
-		case 2:
-			if PlatformTicks() <= e.Due {
+		case audioEventWaiting:
+			if PlatformTicks() <= event.ResumeAtMillis {
 				return
 			}
-			e.State = e.SavedState
-		case 4:
-			game2AudioStop4523D0(e)
+			event.PlaybackState = event.ResumeState
+		case audioEventFinished:
+			stopAudioEvent_4523D0(event)
 			return
 		default:
 			return
 		}
 	}
 }
-func game2AudioEnd4526D0(v *game2AudioVoice) int32 {
-	if v != nil && v.Owner != nil {
-		v.Owner.State = 4
+func markAudioEventFinished_4526D0(voice *game2AudioVoice) int32 {
+	if voice != nil && voice.Owner != nil {
+		voice.Owner.PlaybackState = audioEventFinished
 	}
 	return 0
 }
-func game2AudioDone4526F0(v *game2AudioVoice) int32 {
-	if v == nil || v.Owner == nil {
+func completeAudioEventBuffer_4526F0(voice *game2AudioVoice) int32 {
+	if voice == nil || voice.Owner == nil {
 		return 0
 	}
-	e := v.Owner
-	e.Flags &^= 2
-	if e.State != 4 {
-		next := int32(4)
-		if e.Buffer != nil || e.ShuffleRemaining != 0 {
-			next = 1
+	event := voice.Owner
+	event.LifecycleFlags &^= audioEventVoiceStarted
+	if event.PlaybackState != audioEventFinished {
+		nextState := int32(audioEventFinished)
+		if event.PendingBuffer != nil || event.ShuffleRemaining != 0 {
+			nextState = audioEventReadyToPlay
 		} else {
-			e.Delay = 0
+			event.RefillDelayMillis = 0
 		}
-		if e.Delay != 0 {
-			game2AudioDelay452690(e, int64(e.Delay), next)
-			e.Delay = 0
+		if event.RefillDelayMillis != 0 {
+			scheduleAudioEventDelay_452690(event, int64(event.RefillDelayMillis), nextState)
+			event.RefillDelayMillis = 0
 			return 0
 		}
-		e.State = uint32(next)
+		event.PlaybackState = uint32(nextState)
 	}
 	return 0
 }
@@ -601,7 +613,7 @@ func game2AudioGetHandle452EB0(h *game2AudioHandle) *game2AudioEvent {
 	// Stop keeps the slot on the owned list until Release, but invalidates its
 	// handle. A zero generation can otherwise collide with Stop's zero serial
 	// before blob initialization or after uint32 wrap; keep allocation order.
-	if e != nil && (!game2Audio.Live[e] || e.Flags&1 != 0 || h.Definition != e.Definition || h.Serial != e.Serial) {
+	if e != nil && (!game2Audio.Live[e] || e.LifecycleFlags&audioEventStopped != 0 || h.Definition != e.Definition || h.Serial != e.Serial) {
 		h.Event = nil
 		return nil
 	}
@@ -615,7 +627,7 @@ func game2AudioPlayAt452DC0(id, volume, pan, category int32) {
 	game2AudioVolume452EE0(e, volume)
 	game2AudioPan452F80(e, pan)
 	e.Category = category
-	game2AudioAdvance452510(e)
+	advanceAudioEventPlayback_452510(e)
 }
 func UpdateAudioEventService_4519C0() {
 	game2AudioMu.Lock()
@@ -643,24 +655,25 @@ func game2AudioFrame4519C0() {
 			d.set(audioDefRankingFrameWord, s.Frame)
 		}
 		e.Group.Update()
-		if e.State != 4 {
+		if e.PlaybackState != audioEventFinished {
 			game2AudioRank451BE0(e)
 		}
 	}
 	for e := s.First; e != nil; e = e.Next {
-		game2AudioAdvance452510(e)
+		advanceAudioEventPlayback_452510(e)
 	}
 	total := int32(0)
 	game2AudioBucketReset452010()
 	for e := s.First; e != nil; {
 		next := e.Next
 		if e.Voice == nil || e.Voice.Owner != e {
-			game2AudioStop4523D0(e)
+			stopAudioEvent_4523D0(e)
 		}
-		if e.Flags&1 != 0 {
+		if e.LifecycleFlags&audioEventStopped != 0 {
 			game2AudioRelease451FE0(e)
 		} else {
-			total += int32(uint32(33) * (game2AudioDef(e.Definition).word(5) >> 16) >> 14)
+			// GAME.EXE 00451ADA reads the gain timer's current value at PE32 definition +0x14.
+			total += int32(uint32(33) * (game2AudioDef(e.Definition).volume().Current >> 16) >> 14)
 			game2AudioBucket452050(e)
 		}
 		e = next
@@ -673,21 +686,21 @@ func game2AudioFrame4519C0() {
 	s.Master.Update()
 	for e := s.First; e != nil; {
 		next := e.Next
-		if e.State == 1 {
+		if e.PlaybackState == audioEventReadyToPlay {
 			game2AudioLoad451DC0(e)
-			e.Buffer = game2AudioStart451CA0(e)
-			for e.Buffer == nil {
+			e.PendingBuffer = game2AudioStart451CA0(e)
+			for e.PendingBuffer == nil {
 				if game2AudioSteal452120(e) == 0 {
 					break
 				}
 				next = e.Next
 				game2AudioLoad451DC0(e)
-				e.Buffer = game2AudioStart451CA0(e)
+				e.PendingBuffer = game2AudioStart451CA0(e)
 			}
 			// Preserve the original third selection, including its cursor advance.
-			e.Buffer = game2AudioStart451CA0(e)
-			if e.Buffer == nil || game2AudioPlay452490(e) == 0 {
-				game2AudioStop4523D0(e)
+			e.PendingBuffer = game2AudioStart451CA0(e)
+			if e.PendingBuffer == nil || startAudioEventBuffer_452490(e) == 0 {
+				stopAudioEvent_4523D0(e)
 				game2AudioRelease451FE0(e)
 			}
 		}

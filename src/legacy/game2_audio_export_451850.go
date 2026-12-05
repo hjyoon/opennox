@@ -146,52 +146,52 @@ func sub_4523D0(event unsafe.Pointer) C.int {
 }
 
 //export sub_452410
-func sub_452410(p unsafe.Pointer) unsafe.Pointer {
+func sub_452410(eventPtr unsafe.Pointer) unsafe.Pointer {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return game2AudioDetach452410((*game2AudioEvent)(p))
+	return detachAudioEventVoice_452410((*game2AudioEvent)(eventPtr))
 }
 
 //export sub_452490
-func sub_452490(p unsafe.Pointer) C.int {
+func sub_452490(eventPtr unsafe.Pointer) C.int {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return C.int(game2AudioPlay452490((*game2AudioEvent)(p)))
+	return C.int(startAudioEventBuffer_452490((*game2AudioEvent)(eventPtr)))
 }
 
 //export sub_452510
-func sub_452510(p unsafe.Pointer) {
+func sub_452510(eventPtr unsafe.Pointer) {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	game2AudioAdvance452510((*game2AudioEvent)(p))
+	advanceAudioEventPlayback_452510((*game2AudioEvent)(eventPtr))
 }
 
 //export sub_452690
-func sub_452690(p unsafe.Pointer, delta C.int64_t, next C.int) C.int64_t {
+func sub_452690(eventPtr unsafe.Pointer, delayMillis C.int64_t, resumeState C.int) C.int64_t {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return C.int64_t(game2AudioDelay452690((*game2AudioEvent)(p), int64(delta), int32(next)))
+	return C.int64_t(scheduleAudioEventDelay_452690((*game2AudioEvent)(eventPtr), int64(delayMillis), int32(resumeState)))
 }
 
 //export sub_4526D0
-func sub_4526D0(p unsafe.Pointer) C.int {
+func sub_4526D0(voicePtr unsafe.Pointer) C.int {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return C.int(game2AudioEnd4526D0((*game2AudioVoice)(p)))
+	return C.int(markAudioEventFinished_4526D0((*game2AudioVoice)(voicePtr)))
 }
 
 //export sub_4526F0
-func sub_4526F0(p unsafe.Pointer) C.int {
+func sub_4526F0(voicePtr unsafe.Pointer) C.int {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return C.int(game2AudioDone4526F0((*game2AudioVoice)(p)))
+	return C.int(completeAudioEventBuffer_4526F0((*game2AudioVoice)(voicePtr)))
 }
 
 //export sub_452810
-func sub_452810(priority C.int, flags C.char) unsafe.Pointer {
+func sub_452810(priority C.int, repeatFlags C.char) unsafe.Pointer {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return unsafe.Pointer(game2AudioAcquire452810(int32(priority), int8(flags)))
+	return unsafe.Pointer(acquireAudioEventVoice_452810(int32(priority), int8(repeatFlags)))
 }
 
 //export nox_thing_read_AVNT_452890
@@ -322,15 +322,15 @@ func sub_451E80(p unsafe.Pointer) C.int {
 }
 
 //export sub_452580
-func sub_452580(p unsafe.Pointer) C.int {
+func sub_452580(eventPtr unsafe.Pointer) C.int {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return C.int(game2AudioSetup452580((*game2AudioEvent)(p)))
+	return C.int(prepareAudioEventVoice_452580((*game2AudioEvent)(eventPtr)))
 }
 
 //export sub_452770
-func sub_452770(p unsafe.Pointer) C.int {
+func sub_452770(voicePtr unsafe.Pointer) C.int {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return C.int(game2AudioNeedBuffer452770((*game2AudioVoice)(p)))
+	return C.int(refillAudioEventVoice_452770((*game2AudioVoice)(voicePtr)))
 }

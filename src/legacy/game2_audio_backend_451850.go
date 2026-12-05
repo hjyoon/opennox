@@ -118,10 +118,11 @@ func game2AudioSoundName(i int) unsafe.Pointer {
 	return unsafe.Pointer(alloc.InternCString(sound.ID(i).String()))
 }
 func game2AudioNextSerial() uint32 {
-	p := memmap.PtrUint32(0x587000, 127000)
-	v := *p
-	*p = v + 1
-	return v
+	const audioEventSerialCounterOffset_5A6018 = 0x5A6018 - 0x587000 // GAME.EXE 004523B5 increments this counter.
+	counter := memmap.PtrUint32(0x587000, audioEventSerialCounterOffset_5A6018)
+	serial := *counter
+	*counter = serial + 1
+	return serial
 }
 func game2AudioReadFile(path string) ([]byte, error) {
 	f, e := ifs.Open(path)
@@ -317,12 +318,12 @@ func game2AudioVoiceStop(v *game2AudioVoice) {
 			h.End()
 		}
 	}
-	game2AudioEnd4526D0(v)
+	markAudioEventFinished_4526D0(v)
 	v.Buffer = nil
-	v.Flags &^= 5
+	v.Flags &^= audioVoiceActiveMask
 }
 func game2AudioVoicePlay(v *game2AudioVoice) int32 {
-	if v.Flags&5 != 0 {
+	if v.Flags&audioVoiceActiveMask != 0 {
 		return -2146500608
 	}
 	s := game2AudioSamples[v.Buffer]
@@ -370,12 +371,12 @@ func game2AudioVoicePlay(v *game2AudioVoice) int32 {
 		return -2147221504
 	}
 	h.LoadBuffer(uint32(ready), unsafe.Slice((*byte)(s.Data), s.Size))
-	v.Flags |= 1
+	v.Flags |= audioVoicePlaying
 	return 0
 }
 func game2AudioVoiceRefresh(v *game2AudioVoice) {
 	b := game2Audio.Bank
-	if b == nil || v.Owner == nil || v.Flags&1 == 0 {
+	if b == nil || v.Owner == nil || v.Flags&audioVoicePlaying == 0 {
 		return
 	}
 	h := b.Handles[v]
@@ -432,7 +433,8 @@ func game2AudioMixedSampleParameters(v *game2AudioVoice, rate uint32) (int, int,
 	// Actual 43F060 consumers read the composed group, not individual inputs.
 	return int(uint32(127) * (v.Mixed.Timers[0].Current >> 16) >> 14), int(uint32(127) * (v.Mixed.Timers[2].Current >> 16) >> 14), int(timer.ScalePercentageNative486640(&v.Mixed, int32(rate)))
 }
-func game2AudioAcquire452810(priority int32, flags int8) *game2AudioVoice {
+func acquireAudioEventVoice_452810(priority int32, repeatFlags int8) *game2AudioVoice {
+	const audioVoiceRequestIndefiniteRepeat_452858 = 0x01
 	b := game2Audio.Bank
 	if b == nil {
 		return nil
@@ -441,18 +443,18 @@ func game2AudioAcquire452810(priority int32, flags int8) *game2AudioVoice {
 	activePriority, pendingPriority := int32(127), int32(127)
 	level := uint32(0xffffffff)
 	for _, v := range b.Voices {
-		if v.Flags&0x15 == 0 {
+		if v.Flags&audioVoiceOccupiedMask == 0 {
 			chosen = v
 			break
 		}
-		if v.Flags&1 != 0 {
+		if v.Flags&audioVoicePlaying != 0 {
 			if v.Priority < activePriority || (v.Priority == activePriority && v.Mixed.Timers[0].Current < level && level-v.Mixed.Timers[0].Current >= 0x666) {
 				chosen = v
 				activePriority = v.Priority
 				level = v.Mixed.Timers[0].Current
 			}
 		}
-		if v.Flags&1 == 0 && v.Priority < pendingPriority {
+		if v.Flags&audioVoicePlaying == 0 && v.Priority < pendingPriority {
 			pending = v
 			pendingPriority = v.Priority
 		}
@@ -460,15 +462,15 @@ func game2AudioAcquire452810(priority int32, flags int8) *game2AudioVoice {
 	if pending != nil && (chosen == nil || pendingPriority <= activePriority) {
 		chosen = pending
 	}
-	if chosen == nil || chosen.Flags&0x15 != 0 && chosen.Priority > priority {
+	if chosen == nil || chosen.Flags&audioVoiceOccupiedMask != 0 && chosen.Priority > priority {
 		return nil
 	}
 	game2AudioVoiceStop(chosen)
 	chosen.Master = game2AudioFXMaster()
 	chosen.Priority = priority
-	chosen.Repeat = 0
-	if flags&1 != 0 {
-		chosen.Repeat = -1
+	chosen.RepeatsRemaining = 0
+	if repeatFlags&audioVoiceRequestIndefiniteRepeat_452858 != 0 {
+		chosen.RepeatsRemaining = -1
 	}
 	chosen.Group.Timers[0].SetRaw(0x4000)
 	return chosen
@@ -510,10 +512,10 @@ func game2AudioDrainCompletions() {
 		if v.Owner == nil {
 			continue
 		}
-		v.Flags &^= 5
-		game2AudioNeedBuffer452770(v)
+		v.Flags &^= audioVoiceActiveMask
+		refillAudioEventVoice_452770(v)
 		if b.Generations[v] == p.generation {
-			game2AudioDone4526F0(v)
+			completeAudioEventBuffer_4526F0(v)
 		}
 	}
 }

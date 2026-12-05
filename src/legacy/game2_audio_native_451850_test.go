@@ -164,7 +164,7 @@ func TestGame2AudioNativeLayoutsAndLifetime451850(t *testing.T) {
 	v := game2AudioVoice{}
 	h := game2AudioHandle{}
 	ctx := game2AudioContext{}
-	want := []uintptr{unsafe.Sizeof(e), unsafe.Sizeof(v), unsafe.Sizeof(h), unsafe.Offsetof(e.Definition), unsafe.Offsetof(e.SampleCount), unsafe.Offsetof(e.Voice), unsafe.Offsetof(e.Group), unsafe.Offsetof(e.AudioSample), unsafe.Offsetof(e.Serial), unsafe.Offsetof(e.Due), unsafe.Offsetof(e.Buffer), unsafe.Offsetof(e.Order), unsafe.Offsetof(e.Remaining), unsafe.Offsetof(e.ShuffleRemaining), unsafe.Sizeof(uintptr(0)), unsafe.Offsetof(h.Definition), unsafe.Sizeof(ctx), unsafe.Offsetof(ctx.Driver), unsafe.Offsetof(ctx.EventMaster), unsafe.Offsetof(ctx.BaseGroup), unsafe.Offsetof(v.Mixed)}
+	want := []uintptr{unsafe.Sizeof(e), unsafe.Sizeof(v), unsafe.Sizeof(h), unsafe.Offsetof(e.Definition), unsafe.Offsetof(e.SampleCount), unsafe.Offsetof(e.Voice), unsafe.Offsetof(e.Group), unsafe.Offsetof(e.AudioSample), unsafe.Offsetof(e.Serial), unsafe.Offsetof(e.ResumeAtMillis), unsafe.Offsetof(e.PendingBuffer), unsafe.Offsetof(e.Order), unsafe.Offsetof(e.Remaining), unsafe.Offsetof(e.ShuffleRemaining), unsafe.Sizeof(uintptr(0)), unsafe.Offsetof(h.Definition), unsafe.Sizeof(ctx), unsafe.Offsetof(ctx.Driver), unsafe.Offsetof(ctx.EventMaster), unsafe.Offsetof(ctx.BaseGroup), unsafe.Offsetof(v.Mixed)}
 	for i := range want {
 		if c[i] != want[i] {
 			t.Fatalf("C/Go native layout %d=%d want%d", i, c[i], want[i])
@@ -188,8 +188,8 @@ func TestGame2AudioNativeLayoutsAndLifetime451850(t *testing.T) {
 	if hp.Event != a || hp.Definition != d.Pointer || a.Next != b || b.Prev != a {
 		t.Fatal("full native pointers after GC")
 	}
-	a.Flags = 0x12345600
-	if cfixture.Game2AudioStop(unsafe.Pointer(a)) != 0x12345601 || a.State != 4 || a.Serial != 0 {
+	a.LifecycleFlags = 0x12345600
+	if cfixture.Game2AudioStop(unsafe.Pointer(a)) != 0x12345601 || a.PlaybackState != 4 || a.Serial != 0 {
 		t.Fatal("stop preserves high flag bytes and invalidates serial")
 	}
 	if (*game2AudioEvent)(cfixture.Game2AudioGetHandle(unsafe.Pointer(hp))) != nil || hp.Event != nil {
@@ -241,17 +241,17 @@ func TestGame2AudioNativeSchedulingAndSelection451850(t *testing.T) {
 	if game2AudioStart451CA0(e) == nil || game2AudioNext451CF0(e) == nil || game2AudioNext451CF0(e) == nil || e.Loops != 1 {
 		t.Fatal("loop counter at list exhaustion")
 	}
-	if cfixture.Game2AudioDelay(unsafe.Pointer(e), 0x100000007, 3) != 0x20000000c || e.Due != 0x20000000c || e.State != 2 || e.SavedState != 3 {
+	if cfixture.Game2AudioDelay(unsafe.Pointer(e), 0x100000007, 3) != 0x20000000c || e.ResumeAtMillis != 0x20000000c || e.PlaybackState != 2 || e.ResumeState != 3 {
 		t.Fatal("full64 clock and delay")
 	}
-	PlatformTicks = func() uint64 { return e.Due }
-	game2AudioAdvance452510(e)
-	if e.State != 2 {
+	PlatformTicks = func() uint64 { return e.ResumeAtMillis }
+	advanceAudioEventPlayback_452510(e)
+	if e.PlaybackState != 2 {
 		t.Fatal("inclusive due boundary")
 	}
-	PlatformTicks = func() uint64 { return e.Due + 1 }
-	game2AudioAdvance452510(e)
-	if e.State != 3 {
+	PlatformTicks = func() uint64 { return e.ResumeAtMillis + 1 }
+	advanceAudioEventPlayback_452510(e)
+	if e.PlaybackState != 3 {
 		t.Fatal("current clock after due")
 	}
 	d.volume().Current = 0xffffffff
@@ -284,7 +284,7 @@ func TestGame2AudioNativeRankingBucketsAndCallbacks451850(t *testing.T) {
 	b.Group.Timers[0].Current = 0x20000000
 	game2AudioRank451BE0(a)
 	game2AudioRank451BE0(b)
-	if a.State != 4 || a.Flags&1 == 0 || len(d.Ranked) != 1 || d.Ranked[0] != b || d.word(13) != 1 {
+	if a.PlaybackState != 4 || a.LifecycleFlags&1 == 0 || len(d.Ranked) != 1 || d.Ranked[0] != b || d.word(13) != 1 {
 		t.Fatal("volume sort, capped tail removal and native pointers")
 	}
 	game2AudioBucketReset452010()
@@ -305,27 +305,27 @@ func TestGame2AudioNativeRankingBucketsAndCallbacks451850(t *testing.T) {
 	v.Group.Init()
 	v.Owner = b
 	b.Voice = v
-	b.State = 3
-	b.Flags = 2
-	b.Buffer = game2Audio.Bank.Samples[0].Token
-	b.Delay = 77
-	game2AudioDone4526F0(v)
-	if b.State != 2 || b.SavedState != 1 || b.Due != 0x100000052 || b.Delay != 0 || b.Flags&2 != 0 {
+	b.PlaybackState = 3
+	b.LifecycleFlags = 2
+	b.PendingBuffer = game2Audio.Bank.Samples[0].Token
+	b.RefillDelayMillis = 77
+	completeAudioEventBuffer_4526F0(v)
+	if b.PlaybackState != 2 || b.ResumeState != 1 || b.ResumeAtMillis != 0x100000052 || b.RefillDelayMillis != 0 || b.LifecycleFlags&2 != 0 {
 		t.Fatal("actual voice owner callback full64 scheduling")
 	}
-	game2AudioEnd4526D0(v)
-	if b.State != 4 {
+	markAudioEventFinished_4526D0(v)
+	if b.PlaybackState != 4 {
 		t.Fatal("end callback actual owner")
 	}
-	b.Flags = 0
-	b.State = 3
+	b.LifecycleFlags = 0
+	b.PlaybackState = 3
 	v.Flags = 0x10
-	if game2AudioDetach452410(b) != vp || b.Voice != nil || v.Owner != nil || v.Master != nil || v.Flags&0x10 != 0 {
+	if detachAudioEventVoice_452410(b) != vp || b.Voice != nil || v.Owner != nil || v.Master != nil || v.Flags&0x10 != 0 {
 		t.Fatal("owner identity and detach clearing")
 	}
 	game2AudioSetFXFlag(0)
-	game2AudioAdvance452510(b)
-	if b.State != 4 || b.Flags&1 == 0 {
+	advanceAudioEventPlayback_452510(b)
+	if b.PlaybackState != 4 || b.LifecycleFlags&1 == 0 {
 		t.Fatal("live FX disable")
 	}
 }
@@ -585,7 +585,7 @@ func TestGame2AudioNativeAudibleGainStealing487810(t *testing.T) {
 	if first.Group.Timers[0].Current != second.Group.Timers[0].Current || first.Mixed.Timers[0].Current <= second.Mixed.Timers[0].Current {
 		t.Fatal("independent raw/effective gain stimulus")
 	}
-	if got := game2AudioAcquire452810(7, 0); got != second {
+	if got := acquireAudioEventVoice_452810(7, 0); got != second {
 		t.Fatal("same-priority stealing must choose quieter composed voice")
 	}
 	for _, delta := range []uint32{0x665, 0x666} {
@@ -601,7 +601,7 @@ func TestGame2AudioNativeAudibleGainStealing487810(t *testing.T) {
 		if delta == 0x666 {
 			want = second
 		}
-		if got := game2AudioAcquire452810(7, 0); got != want {
+		if got := acquireAudioEventVoice_452810(7, 0); got != want {
 			t.Fatal("exact cached mixed-gain0x666 cutoff")
 		}
 	}

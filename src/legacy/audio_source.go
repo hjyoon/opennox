@@ -8,10 +8,11 @@ import (
 )
 
 const (
-	audioVoicePlaying      = 1    // 004BDB86 marks a started voice.
-	audioVoiceActiveMask   = 5    // 004BDA85 accepts playing and paused voices.
-	audioVoiceReserved     = 0x10 // 004525F6 reserves a voice for an effect.
-	audioVoiceOccupiedMask = 0x15 // 00487810 looks for a voice with all three bits clear.
+	audioVoicePlaying      = 1                                         // 004BDB86 marks a started voice.
+	audioVoicePaused       = 4                                         // 004BDAE3 marks a paused voice.
+	audioVoiceReserved     = 0x10                                      // 004525F6 reserves a voice for an effect.
+	audioVoiceActiveMask   = audioVoicePlaying | audioVoicePaused      // 004BDA85 accepts playing and paused voices.
+	audioVoiceOccupiedMask = audioVoiceActiveMask | audioVoiceReserved // 00487810 looks for a voice with all three bits clear.
 )
 
 // Synchronous fixtures can supply their own allocation and release services.

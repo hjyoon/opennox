@@ -96,5 +96,5 @@ func StopAudioEvent_4523D0(event unsafe.Pointer) {
 func stopAudioEventLocked_4523D0(event unsafe.Pointer) int32 {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return game2AudioStop4523D0((*game2AudioEvent)(event))
+	return stopAudioEvent_4523D0((*game2AudioEvent)(event))
 }

@@ -41,6 +41,8 @@ func setInventoryItemCharges_467930(code uint32, current, maximum int32) *client
 
 func reportInventoryAlternate(code uint32, rejected byte) int32 {
 	previous := savedAlternateWeaponCell()
+	previousSelection := inventoryAlternateHands.previousSelection
+	inventoryAlternateHands.previousSelection = inventoryAlternateSelection{}
 	// The host can reject a temporarily unusable weapon as a secondary.
 	// Keep an automatic return selection for retrying the normal equip action.
 	if code == 0 && rejected == 1 && inventoryAlternateHands.returnWeapon != 0 &&
@@ -71,11 +73,25 @@ func reportInventoryAlternate(code uint32, rejected byte) int32 {
 			return 0
 		}
 		printInventoryMessage("Weapon2CantUse")
+		var restoredWeapon uint32
 		if code := clientItemStorageNative.secondaryPrevious; code != 0 {
-			if cell, _ := findInventoryCode(code); cell != nil {
-				setInventoryAlternate(cell)
-				return 0
+			if cell, index := findInventoryCode(code); cell != nil && cell.drawable != nil {
+				setInventoryAlternateItem(cell, index)
+				restoredWeapon = code
 			}
+		}
+		if code == 0 && previousSelection != (inventoryAlternateSelection{}) {
+			if previousSelection.shield != 0 && !inventoryShieldDrawable(findClientInventoryDrawable(previousSelection.shield)) {
+				previousSelection.shield = 0
+				previousSelection.shieldSelected = false
+			}
+			if previousSelection.returnWeapon != restoredWeapon {
+				previousSelection.returnWeapon = 0
+			}
+			inventoryAlternateHands.inventoryAlternateSelection = previousSelection
+		}
+		if restoredWeapon != 0 {
+			return 0
 		}
 	}
 	clientItemStorageNative.secondaryPrevious = 0

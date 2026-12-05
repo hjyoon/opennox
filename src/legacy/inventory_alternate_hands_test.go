@@ -4,10 +4,13 @@ import (
 	"bytes"
 	"testing"
 	"time"
+	"unsafe"
 
+	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/things"
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/netlist"
@@ -33,6 +36,92 @@ type alternatePickupTestServer struct {
 }
 
 func (s alternatePickupTestServer) S() *server.Server { return s.core }
+
+func TestInventoryAlternateHammerRejectionRestoresWeaponAndShield(t *testing.T) {
+	srv := server.New(nil, nil, strman.New())
+	t.Cleanup(srv.Close)
+	srv.NetList.Init()
+	t.Cleanup(srv.NetList.Free)
+	srv.FreeObjectTypes()
+	for _, name := range []string{"WarHammer", "Longsword"} {
+		if err := srv.Types.ReadObjectType(&things.Thing{Name: name}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	oldGrid, oldEquipment, oldHands := *inventoryGrid, inventoryOwner.equipped, inventoryAlternateHands
+	oldStorage := *clientItemStorageNative
+	oldDequip, oldClient, oldServer, oldFlags := weaponAwaitingDequip_6D7BF0, GetClient, GetServer, noxflags.GetGame()
+	oldConsole, oldFrame, oldFPS, oldMessageMemory := GetConsole, gameFrameHook, gameFPSHook, centerMessageMemory
+	oldColumn, oldRow, oldDraggingEquipped := legacyWords.inventoryClickColumn_6D4A58, legacyWords.inventoryClickRow_6D4A5C, legacyWords.inventoryDraggingEquippedItem_6D4A94
+	t.Cleanup(func() {
+		*inventoryGrid, inventoryOwner.equipped, inventoryAlternateHands = oldGrid, oldEquipment, oldHands
+		*clientItemStorageNative = oldStorage
+		weaponAwaitingDequip_6D7BF0, GetClient, GetServer = oldDequip, oldClient, oldServer
+		GetConsole, gameFrameHook, gameFPSHook, centerMessageMemory = oldConsole, oldFrame, oldFPS, oldMessageMemory
+		legacyWords.inventoryClickColumn_6D4A58, legacyWords.inventoryClickRow_6D4A5C, legacyWords.inventoryDraggingEquippedItem_6D4A94 = oldColumn, oldRow, oldDraggingEquipped
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+	})
+	noxflags.SetGame(noxflags.GameHost)
+	srv.InitializeWeaponTypeTable_4157C0()
+	clear(inventoryGrid[:])
+	inventoryOwner.equipped = [9]*client.Drawable{}
+	clientItemStorageNative.secondarySelected = 0
+	weaponAwaitingDequip_6D7BF0, inventoryAlternateHands.pending = nil, nil
+	clearInventoryAlternateShield()
+	GetServer = func() Server { return alternatePickupTestServer{core: srv} }
+	con := console.New(console.NewMultiPrinter())
+	GetConsole = func() *console.Console { return con }
+	gameFrameHook = func() uint32 { return 1 }
+	gameFPSHook = func() uint32 { return 30 }
+	var messages [3 * 644]byte
+	centerMessageMemory = func(_, offset uintptr) unsafe.Pointer {
+		return unsafe.Pointer(&messages[offset-823804])
+	}
+
+	weapon := saveInventoryCell(0, 0)
+	weapon.drawable = &client.Drawable{
+		NetCode32: 12, TypeIDVal: uint32(srv.Types.IndByID("Longsword")), ObjClass: object.ClassWeapon,
+	}
+	weapon.codes[0], weapon.count = 12, 1
+	shield := saveInventoryCell(0, 1)
+	shield.drawable = &client.Drawable{NetCode32: 13, ObjClass: object.ClassArmor, ObjSubClass: object.SubClass(object.ArmorShield)}
+	shield.codes[0], shield.count = 13, 1
+	hammer := &client.Drawable{
+		NetCode32: 14, TypeIDVal: uint32(srv.Types.IndByID("WarHammer")),
+		ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(object.WeaponHammer),
+	}
+	GetClient = func() Client { return alternatePickupTestClient{item: hammer} }
+	if !inventoryAlternateWeaponBlocksShield(hammer) {
+		t.Fatal("fixture must use the two-handed WarHammer")
+	}
+	setInventoryAlternate(weapon)
+	selectInventoryAlternateShield(shield.codes[0])
+	if inventoryAlternateWeaponDrawable() != weapon.drawable || InventoryAlternateShieldDrawable() != shield.drawable {
+		t.Fatal("fixture must start with a one-handed weapon and shield selected together")
+	}
+	legacyWords.inventoryClickColumn_6D4A58, legacyWords.inventoryClickRow_6D4A5C = 2, 0
+	legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
+
+	if !clientInventoryReleaseOnAlternate(hammer) || inventoryAlternateWeaponDrawable() != hammer {
+		t.Fatal("drag did not select the hammer")
+	}
+	if InventoryAlternateShieldDrawable() != nil {
+		t.Fatal("a two-handed hammer selection should not show a shield")
+	}
+	packet := []byte{byte(netmsg.MSG_REPORT_SECONDARY_WEAPON), 0, 0, 1}
+	if got := clientInventoryReportPacket(netmsg.MSG_REPORT_SECONDARY_WEAPON, packet); got != len(packet) {
+		t.Fatalf("rejection packet consumed %d bytes", got)
+	}
+	if inventoryAlternateWeaponDrawable() != weapon.drawable || InventoryAlternateShieldDrawable() != shield.drawable {
+		t.Fatalf("rejected hammer restored weapon=%v shield=%v, want both",
+			inventoryAlternateWeaponDrawable() == weapon.drawable, InventoryAlternateShieldDrawable() == shield.drawable)
+	}
+	if cell := saveInventoryCell(0, 2); cell.count != 1 || cell.codes[0] != 14 || cell.alternate != 0 {
+		t.Fatal("rejected hammer must remain in inventory without the alternate marker")
+	}
+}
 
 func TestInventoryPickupFillsEmptyAlternateHandsAfterSwap(t *testing.T) {
 	hammer, freeHammer := alloc.New(client.Drawable{})

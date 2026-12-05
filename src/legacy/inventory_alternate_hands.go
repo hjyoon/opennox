@@ -24,14 +24,19 @@ type inventoryHandSwap struct {
 	deadline         time.Time
 }
 
-// The server still owns the original secondary weapon entry. The client keeps
-// the alternate shield and applies it with ordinary inventory equip requests.
-var inventoryAlternateHands struct {
+type inventoryAlternateSelection struct {
 	shield         uint32
 	shieldSelected bool // An empty shield hand can be the return side of a swap.
 	emptyWeapon    bool // The return side of a paired swap can also be unarmed.
 	returnWeapon   uint32
-	pending        *inventoryHandSwap
+}
+
+// The server still owns the original secondary weapon entry. The client keeps
+// the alternate shield and applies it with ordinary inventory equip requests.
+var inventoryAlternateHands struct {
+	inventoryAlternateSelection
+	previousSelection inventoryAlternateSelection
+	pending           *inventoryHandSwap
 }
 
 func inventoryAlternateWeaponDrawable() *client.Drawable {
@@ -63,21 +68,26 @@ func inventoryAlternateWeaponBlocksShield(weapon *client.Drawable) bool {
 }
 
 func clearInventoryAlternateShield() {
-	inventoryAlternateHands.shield = 0
-	inventoryAlternateHands.shieldSelected = false
-	inventoryAlternateHands.emptyWeapon = false
-	inventoryAlternateHands.returnWeapon = 0
+	inventoryAlternateHands.inventoryAlternateSelection = inventoryAlternateSelection{}
+	inventoryAlternateHands.previousSelection = inventoryAlternateSelection{}
 }
 
 func selectInventoryAlternateWeapon(cell *inventoryCell, index uint32) {
 	if inventoryAlternateHands.pending != nil || weaponAwaitingDequip_6D7BF0 != nil {
 		return
 	}
+	if cell != nil && cell == savedAlternateWeaponCell() && cell.codes[0] == cell.codes[index] {
+		return
+	}
+	previous := inventoryAlternateHands.inventoryAlternateSelection
 	if inventoryAlternateHands.shield == 0 || inventoryAlternateWeaponBlocksShield(cell.drawable) {
 		clearInventoryAlternateShield()
 	}
 	inventoryAlternateHands.emptyWeapon = false
 	setInventoryAlternateItem(cell, index)
+	// The original server reports only a rejection. Keep the off-hand state
+	// for the same selection as the previous weapon code until it is replaced.
+	inventoryAlternateHands.previousSelection = previous
 }
 
 func selectInventoryAlternateShield(code uint32) {
@@ -87,6 +97,7 @@ func selectInventoryAlternateShield(code uint32) {
 	if inventoryAlternateWeaponBlocksShield(inventoryAlternateWeaponDrawable()) {
 		setInventoryAlternate(nil)
 	}
+	inventoryAlternateHands.previousSelection = inventoryAlternateSelection{}
 	// The same shield may be selected by both loadouts.
 	inventoryAlternateHands.shield = code
 	inventoryAlternateHands.shieldSelected = true
@@ -202,6 +213,7 @@ func UpdateInventoryAlternateHands() {
 		lostReturnWeapon = code != 0 && cell == nil
 	}
 	if swap.changed(inventoryShieldHand, current) {
+		inventoryAlternateHands.previousSelection = inventoryAlternateSelection{}
 		code := swap.previous[inventoryShieldHand]
 		if findClientInventoryDrawable(code) == nil {
 			code = 0

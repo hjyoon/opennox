@@ -35,6 +35,7 @@ func setInventoryAlternate(cell *inventoryCell) int32 {
 
 func setInventoryAlternateItem(cell *inventoryCell, index uint32) int32 {
 	inventoryAlternateHands.returnWeapon = 0
+	inventoryAlternateHands.previousSelection = inventoryAlternateSelection{}
 	clientItemStorageNative.secondaryPrevious = 0
 	if previous := savedAlternateWeaponCell(); previous != nil {
 		clientItemStorageNative.secondaryPrevious = previous.codes[0]

@@ -12,7 +12,14 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type XferFunc func(obj *server.Object, a2 unsafe.Pointer) error
+type XferFunc func(obj *server.Object, context unsafe.Pointer) error
+
+const (
+	shopItemTypeIndexOffset52A840 = 0x00 // Load at GAME.EXE 0052A603.
+	shopItemCountOffset52A840     = 0x04 // Byte transferred at 0052A86D.
+	shopItemRewardIDOffset52A840  = 0x08 // DWORD written at 0052A934.
+	shopItemModifiersOffset52A840 = 0x0C // First PE32 slot, stored at 0052A993.
+)
 
 func saveMapObjectAndInventory_51DF90(cf *cryptfile.CryptFile, obj *server.Object) int {
 	if obj.Flags().Has(object.FlagDestroyed) {
@@ -42,80 +49,80 @@ func nox_xxx_XFerDefault4F49A0(cf *cryptfile.CryptFile, object *server.Object, _
 	return nil
 }
 
-func nox_xxx_XFer_ReadShopItem_52A840(a1 unsafe.Pointer, a2 int) {
+func nox_xxx_XFer_ReadShopItem_52A840(itemRecord unsafe.Pointer, recordVersion int) {
 	s := noxServer
 	cf := cryptfile.Global()
-	if a2 < 50 {
-		// TODO: why it's unused?
+	if recordVersion < 50 {
+		// 0052A85C consumes four bytes into the original stack scratch area.
 		_, _ = cf.ReadU32()
 	}
-	b1, _ := cf.ReadU8()
-	*(*uint8)(unsafe.Add(a1, 4)) = b1
+	itemCount, _ := cf.ReadU8()
+	*(*uint8)(unsafe.Add(itemRecord, shopItemCountOffset52A840)) = itemCount
 
-	tname, _ := cf.ReadString8()
-	var typ *server.ObjectType
-	if tname != "" {
-		typ = s.Types.ByID(tname)
-		*(*int32)(unsafe.Add(a1, 0)) = int32(typ.Ind())
+	typeName, _ := cf.ReadString8()
+	var itemType *server.ObjectType
+	if typeName != "" {
+		itemType = s.Types.ByID(typeName)
+		*(*int32)(unsafe.Add(itemRecord, shopItemTypeIndexOffset52A840)) = int32(itemType.Ind())
 	}
-	if a2 >= 47 {
-		name, _ := cf.ReadString8()
-		if name != "" {
-			var v4 int
-			switch typ.Xfer {
+	if recordVersion >= 47 {
+		rewardName, _ := cf.ReadString8()
+		if rewardName != "" {
+			var rewardID int
+			switch itemType.Xfer {
 			case legacy.Get_nox_xxx_XFerFieldGuide_4F6390():
-				v4 = s.Types.IndByID(name)
+				rewardID = s.Types.IndByID(rewardName)
 			case legacy.Get_nox_xxx_XFerAbilityReward_4F6240():
-				v4 = int(s.abilities.abilityIDByName_424D80(name))
+				rewardID = int(s.abilities.abilityIDByName_424D80(rewardName))
 			default:
-				v4 = int(spell.ParseID(name))
+				rewardID = int(spell.ParseID(rewardName))
 			}
-			*(*uint32)(unsafe.Add(a1, 8)) = uint32(v4)
+			*(*uint32)(unsafe.Add(itemRecord, shopItemRewardIDOffset52A840)) = uint32(rewardID)
 		}
 	}
-	var mods [4]*server.ModifierEff
-	for i := range mods {
-		mname, _ := cf.ReadString8()
-		if mname == "" {
+	var modifiers [4]*server.ModifierEff
+	for slot := range modifiers {
+		modifierName, _ := cf.ReadString8()
+		if modifierName == "" {
 			continue
 		}
-		mod := s.Modif.ModifierEffectIndexByName_413290(mname)
-		if mod >= 0 && mod != 255 {
-			mods[i] = s.Modif.ModifierEffectByIndex_413330(mod)
+		modifierIndex := s.Modif.ModifierEffectIndexByName_413290(modifierName)
+		if modifierIndex >= 0 && modifierIndex != 255 {
+			modifiers[slot] = s.Modif.ModifierEffectByIndex_413330(modifierIndex)
 		}
 	}
 
-	*(*unsafe.Pointer)(unsafe.Add(a1, 12)) = mods[0].C()
-	*(*unsafe.Pointer)(unsafe.Add(a1, 16)) = mods[1].C()
-	*(*unsafe.Pointer)(unsafe.Add(a1, 20)) = mods[2].C()
-	*(*unsafe.Pointer)(unsafe.Add(a1, 24)) = mods[3].C()
+	*(*unsafe.Pointer)(unsafe.Add(itemRecord, shopItemModifiersOffset52A840)) = modifiers[0].C()
+	*(*unsafe.Pointer)(unsafe.Add(itemRecord, shopItemModifiersOffset52A840+4)) = modifiers[1].C()
+	*(*unsafe.Pointer)(unsafe.Add(itemRecord, shopItemModifiersOffset52A840+8)) = modifiers[2].C()
+	*(*unsafe.Pointer)(unsafe.Add(itemRecord, shopItemModifiersOffset52A840+12)) = modifiers[3].C()
 }
 
-func nox_xxx_XFer_WriteShopItem_52A5F0(a1 unsafe.Pointer) {
+func nox_xxx_XFer_WriteShopItem_52A5F0(itemRecord unsafe.Pointer) {
 	cf := cryptfile.Global()
-	cf.WriteU8(*(*uint8)(unsafe.Add(a1, 4)))
-	typ := noxServer.Types.ByInd(int(*(*int32)(unsafe.Add(a1, 0))))
-	cf.WriteString8(typ.ID())
-	pind := int(*(*int32)(unsafe.Add(a1, 8)))
-	var pname string
-	switch typ.Xfer {
+	cf.WriteU8(*(*uint8)(unsafe.Add(itemRecord, shopItemCountOffset52A840)))
+	itemType := noxServer.Types.ByInd(int(*(*int32)(unsafe.Add(itemRecord, shopItemTypeIndexOffset52A840))))
+	cf.WriteString8(itemType.ID())
+	rewardID := int(*(*int32)(unsafe.Add(itemRecord, shopItemRewardIDOffset52A840)))
+	var rewardName string
+	switch itemType.Xfer {
 	case legacy.Get_nox_xxx_XFerFieldGuide_4F6390():
-		pname = noxServer.Types.ByInd(pind).ID()
+		rewardName = noxServer.Types.ByInd(rewardID).ID()
 	case legacy.Get_nox_xxx_XFerAbilityReward_4F6240():
-		pname = server.Ability(pind).String()
+		rewardName = server.Ability(rewardID).String()
 	default:
-		pname = spell.ID(pind).String()
+		rewardName = spell.ID(rewardID).String()
 	}
-	cf.WriteString8(pname)
-	mods := [4]*server.ModifierEff{
-		*(**server.ModifierEff)(unsafe.Add(a1, 12)),
-		*(**server.ModifierEff)(unsafe.Add(a1, 16)),
-		*(**server.ModifierEff)(unsafe.Add(a1, 20)),
-		*(**server.ModifierEff)(unsafe.Add(a1, 24)),
+	cf.WriteString8(rewardName)
+	modifiers := [4]*server.ModifierEff{
+		*(**server.ModifierEff)(unsafe.Add(itemRecord, shopItemModifiersOffset52A840)),
+		*(**server.ModifierEff)(unsafe.Add(itemRecord, shopItemModifiersOffset52A840+4)),
+		*(**server.ModifierEff)(unsafe.Add(itemRecord, shopItemModifiersOffset52A840+8)),
+		*(**server.ModifierEff)(unsafe.Add(itemRecord, shopItemModifiersOffset52A840+12)),
 	}
-	for _, m := range mods {
-		if m != nil {
-			cf.WriteString8(m.Name())
+	for _, modifier := range modifiers {
+		if modifier != nil {
+			cf.WriteString8(modifier.Name())
 		} else {
 			cf.WriteString8("")
 		}

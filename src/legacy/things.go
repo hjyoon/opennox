@@ -21,17 +21,18 @@ import (
 func sub_42BFB0() { ResetMapObjectTypeTOC_42BFB0() }
 
 //export nox_xxx_objectTOCgetTT_42C2B0
-func nox_xxx_objectTOCgetTT_42C2B0(a1 C.ushort) int32 {
-	return int32(MapObjectTypeIndexForCode_42C2B0(uint16(a1)))
+func nox_xxx_objectTOCgetTT_42C2B0(typeCode C.ushort) int32 {
+	return int32(MapObjectTypeIndexForCode_42C2B0(uint16(typeCode)))
 }
 
 //export sub_42C310
-func sub_42C310(a1 C.int, a2 C.ushort) { SetMapObjectTypeCode_42C310(int(a1), uint16(a2)) }
+func sub_42C310(typeIndex C.int, typeCode C.ushort) {
+	SetMapObjectTypeCode_42C310(int(typeIndex), uint16(typeCode))
+}
 
 //export sub_42C2E0
-func sub_42C2E0(a1_cgo int32) C.ushort {
-	a1 := int(a1_cgo)
-	return C.ushort(MapObjectTypeCode_42C2E0(a1))
+func sub_42C2E0(typeIndex int32) C.ushort {
+	return C.ushort(MapObjectTypeCode_42C2E0(int(typeIndex)))
 }
 
 //export sub_42C300

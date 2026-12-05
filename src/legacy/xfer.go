@@ -69,17 +69,16 @@ var objectXferIDs = objectXferIdentities{
 }
 
 //export nox_xxx_xfer_saveObj_51DF90
-func nox_xxx_xfer_saveObj_51DF90(a1 *nox_object_t) int32 {
-	return int32(SaveMapObjectAndInventory_51DF90(cryptfile.Global(), asObjectS(a1)))
+func nox_xxx_xfer_saveObj_51DF90(obj *nox_object_t) int32 {
+	return int32(SaveMapObjectAndInventory_51DF90(cryptfile.Global(), asObjectS(obj)))
 }
 
 //export nox_xxx_XFer_ReadShopItem_52A840
-func nox_xxx_XFer_ReadShopItem_52A840(a1 unsafe.Pointer, a2_cgo int32) {
-	a2 := int(a2_cgo)
-	Nox_xxx_XFer_ReadShopItem_52A840(a1, a2)
+func nox_xxx_XFer_ReadShopItem_52A840(itemRecord unsafe.Pointer, recordVersion int32) {
+	Nox_xxx_XFer_ReadShopItem_52A840(itemRecord, int(recordVersion))
 }
 
 //export nox_xxx_XFer_WriteShopItem_52A5F0
-func nox_xxx_XFer_WriteShopItem_52A5F0(a1 unsafe.Pointer) {
-	Nox_xxx_XFer_WriteShopItem_52A5F0(a1)
+func nox_xxx_XFer_WriteShopItem_52A5F0(itemRecord unsafe.Pointer) {
+	Nox_xxx_XFer_WriteShopItem_52A5F0(itemRecord)
 }

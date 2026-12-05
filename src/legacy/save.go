@@ -61,13 +61,15 @@ func sub_4DCC90() int32 { return int32(CoopSaveBusy_4DCC90()) }
 func sub_4DB1C0() unsafe.Pointer { return CoopSaveExit_4DB1C0() }
 
 //export sub_4DCBF0
-func sub_4DCBF0(a1_cgo int32) { a1 := int(a1_cgo); SetCoopExitMigrationPending_4DCBF0(a1) }
+func sub_4DCBF0(pending int32) { SetCoopExitMigrationPending_4DCBF0(int(pending)) }
 
 //export nox_xxx_serverIsClosing_446180
 func nox_xxx_serverIsClosing_446180() int32 { return int32(ShutdownRequested_446180()) }
 
 //export sub_4DCC10
-func sub_4DCC10(a1p *nox_object_t) int32 { return int32(CanSaveOrUseCoopExit_4DCC10(asObjectS(a1p))) }
+func sub_4DCC10(playerUnit *nox_object_t) int32 {
+	return int32(CanSaveOrUseCoopExit_4DCC10(asObjectS(playerUnit)))
+}
 
 //export nox_xxx_mapLoadOrSaveMB_4DCC70
 func nox_xxx_mapLoadOrSaveMB_4DCC70(value C.int) C.int {
@@ -84,10 +86,14 @@ func nox_xxx_mapLoadRequired_4DCC80() C.int {
 func nox_xxx_game_4DCCB0() C.int { return C.int(CanStartCoopSaveLoad_4DCCB0()) }
 
 //export sub_4DCFB0
-func sub_4DCFB0(a1p *nox_object_t) { SaveAndDisconnectQuestPlayer_4DCFB0(asObjectS(a1p)) }
+func sub_4DCFB0(playerUnit *nox_object_t) {
+	SaveAndDisconnectQuestPlayer_4DCFB0(asObjectS(playerUnit))
+}
 
 //export sub_4DD0B0
-func sub_4DD0B0(a1p *nox_object_t) { FinishQuestPlayerSaveTransfer_4DD0B0(asObjectS(a1p)) }
+func sub_4DD0B0(playerUnit *nox_object_t) {
+	FinishQuestPlayerSaveTransfer_4DD0B0(asObjectS(playerUnit))
+}
 
 //export sub_41A590
 func sub_41A590(unit, info unsafe.Pointer) C.int {

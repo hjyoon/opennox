@@ -22,8 +22,8 @@ var (
 	SetCoopExitMigrationPending_4DCBF0   func(pending int)
 	ShutdownRequested_446180             func() int
 	CanSaveOrUseCoopExit_4DCC10          func(unit *server.Object) int
-	SaveAndDisconnectQuestPlayer_4DCFB0  func(a1p *server.Object)
-	FinishQuestPlayerSaveTransfer_4DD0B0 func(a1p *server.Object)
+	SaveAndDisconnectQuestPlayer_4DCFB0  func(playerUnit *server.Object)
+	FinishQuestPlayerSaveTransfer_4DD0B0 func(playerUnit *server.Object)
 	SetCoopSaveSlotName_4DB130           func(name string)
 )
 

@@ -69,7 +69,7 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 	if noxflags.HasGame(noxflags.GameModeElimination) && checkMatchEntryEligibilityNative_40AA70(player.C()) == 0 {
 		world.NeedPlayerStatus4174F0(player, 256)
 	}
-	GetServer().S().RebuildObjectPlayerMasks4E8110(index)
+	GetServer().S().RebuildPlayerFriendListState_4E8110(index)
 	sendIncomingObjectiveStatus4DDF60(world, index)
 	sendAllStatusNative4175C0(player)
 	if ServerSettingFlagEnabled_409F40(ServerRuleCamperAlarm) != 0 {

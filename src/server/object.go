@@ -692,8 +692,8 @@ type Object struct {
 	LifetimeStartFrame    uint32                    // PE32 offset 128. Age origin set at 004DAB2B. Map loading stages remaining decay frames here at 004F496E.
 	SyncAnimFrame         uint32                    // PE32 offset 132. The animation frame reported by 004D81F0, stored at 004E4892.
 	StateFrame            uint32                    // PE32 offset 136. State start or deadline, initialized at 004DAB1B. Map loading stages the inventory count here at 004F47E9.
-	HostilityDirtyMask    uint32                    // PE32 offset 140. Recipients with pending hostility changes, tested at 0051945E.
-	HostilityMask         uint32                    // PE32 offset 144. Hostile recipients, read at 00519466.
+	FriendListDirtyMask   uint32                    // PE32 +0x8C. Recipients awaiting a friend-list update, tested at 0051945E.
+	FriendListPlayerMask  uint32                    // PE32 +0x90. Recipients that should add this object as a friend, tested at 00519466.
 	KnownPlayerMask       uint32                    // PE32 offset 148. Recipients that know this object, tested at 0051952B.
 	PendingSyncMask       uint32                    // PE32 offset 152. Recipients awaiting object updates, tested at 00519491.
 	ReferencePos          types.Pointf              // PE32 offset 156. Reference point for falls, spell origins, and the sentry beam endpoint.

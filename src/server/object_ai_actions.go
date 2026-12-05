@@ -70,7 +70,7 @@ func (AIActionMorphIntoChest) Update(u *Object) {
 	if ud.AnimationFinished != 0 {
 		u.MonsterPopAction()
 		ud.StatusFlags |= object.MonStatusMorphed
-		u.Nox_xxx_monsterMarkUpdate_4E8020()
+		u.RefreshObjectFriendList_4E8020()
 	}
 }
 
@@ -90,7 +90,7 @@ func (AIActionMorphBackToSelf) Update(obj *Object) {
 	if ud.AnimationFinished != 0 {
 		u.MonsterPopAction()
 		ud.StatusFlags &^= object.MonStatusMorphed
-		u.Nox_xxx_monsterMarkUpdate_4E8020()
+		u.RefreshObjectFriendList_4E8020()
 	}
 }
 

@@ -115,7 +115,7 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 							player.ViewCenterPos.X = -1000 // Tracking must precede the invalid ray origin.
 						}
 					case "friend":
-						unit.HostilityDirtyMask, unit.HostilityMask = 0x80000008, 8
+						unit.FriendListDirtyMask, unit.FriendListPlayerMask = 0x80000008, 8
 						wantTransport = 1
 					case "owner-denied", "owner-allowed", "game-allowed":
 						unit.ObjFlags = object.FlagOwnerVisible
@@ -173,8 +173,8 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 					if name == "complex" && (len(b) != 11 || b[0] != 48 || binary.LittleEndian.Uint16(b[1:]) != 0x9234) {
 						t.Fatalf("native complex sender identity/packet length=%x", b)
 					}
-					if name == "friend" && (!bytes.Equal(transport[0], []byte{byte(netmsg.MSG_OBJECT_FRIEND_ADD), 0x34, 0x92}) || unit.HostilityDirtyMask != 0x80000000) {
-						t.Fatal("native friend publication or pending bit", transport, unit.HostilityDirtyMask)
+					if name == "friend" && (!bytes.Equal(transport[0], []byte{byte(netmsg.MSG_OBJECT_FRIEND_ADD), 0x34, 0x92}) || unit.FriendListDirtyMask != 0x80000000) {
+						t.Fatal("native friend publication or pending bit", transport, unit.FriendListDirtyMask)
 					}
 					if name == "out" && !bytes.Equal(transport[0], []byte{byte(netmsg.MSG_OBJECT_OUT_OF_SIGHT), 0x45, 0x23}) {
 						t.Fatal("native out-of-sight publication", transport)

@@ -77,12 +77,12 @@ func DetachTeamMember_418E40(team *server.Team, member *server.ObjectTeam) {
 		}
 		if player := lookupPlayerByNetCode417040(unit.NetCode); player != nil {
 			Nox_xxx_netSendPacket_4E5030(int(player.PlayerInd), []byte{54}, nil, 1, 1)
-			world.RebuildObjectPlayerMasks4E8110(int32(player.PlayerInd))
+			world.RebuildPlayerFriendListState_4E8110(int32(player.PlayerInd))
 		}
-		world.Nox_xxx_monsterMarkUpdate_4E8020(unit)
+		world.RefreshObjectFriendList_4E8020(unit)
 		for owned := unit.FirstOwned(); owned != nil; owned = owned.NextOwned() {
 			if owned.ObjClass&(object.ClassMonster|object.ClassPlayer) != 0 {
-				world.Nox_xxx_monsterMarkUpdate_4E8020(owned)
+				world.RefreshObjectFriendList_4E8020(owned)
 			}
 		}
 		break

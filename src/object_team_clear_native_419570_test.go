@@ -168,7 +168,7 @@ func teamClearRun419570(t *testing.T, tc teamClearCase419570, route string) team
 		defer func() { player.PlayerUnit = nil }()
 		var previous *server.Object
 		for i, cls := range []object.Class{object.ClassMonster, object.ClassPlayer, object.ClassSimple} {
-			owned := newObject(fmt.Sprintf("owned-%d", i), server.Object{TypeInd: uint16(10 + i), ObjClass: cls, ObjFlags: object.FlagEnabled, ObjOwner: unit, NetCode: uint32(40 + i), HostilityDirtyMask: 0x100})
+			owned := newObject(fmt.Sprintf("owned-%d", i), server.Object{TypeInd: uint16(10 + i), ObjClass: cls, ObjFlags: object.FlagEnabled, ObjOwner: unit, NetCode: uint32(40 + i), FriendListDirtyMask: 0x100})
 			if i == 0 {
 				owned.UpdateData = newMonsterUpdate("update-owned-monster")
 			}

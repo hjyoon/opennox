@@ -648,21 +648,21 @@ func (obj *Object) Nox_xxx_monsterResetEnemy_5346F0() {
 func (obj *Object) SetMonsterStatus(v object.MonsterStatus) {
 	if obj.Class().Has(object.ClassMonster) {
 		obj.UpdateDataMonster().StatusFlags = v
-		obj.Nox_xxx_monsterMarkUpdate_4E8020()
+		obj.RefreshObjectFriendList_4E8020()
 	}
 }
 
 func (obj *Object) MonsterStatusEnable(v object.MonsterStatus) {
 	if obj.Class().Has(object.ClassMonster) {
 		obj.UpdateDataMonster().StatusFlags |= v
-		obj.Nox_xxx_monsterMarkUpdate_4E8020()
+		obj.RefreshObjectFriendList_4E8020()
 	}
 }
 
 func (obj *Object) MonsterStatusDisable(v object.MonsterStatus) {
 	if obj.Class().Has(object.ClassMonster) {
 		obj.UpdateDataMonster().StatusFlags &^= v
-		obj.Nox_xxx_monsterMarkUpdate_4E8020()
+		obj.RefreshObjectFriendList_4E8020()
 	}
 }
 

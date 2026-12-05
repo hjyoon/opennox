@@ -6,38 +6,38 @@ import (
 	"testing"
 )
 
-type objectPlayerMasksClearObject4E80C0 struct {
-	name                              string
-	hostilityDirtyMask, hostilityMask uint32
-	next                              *objectPlayerMasksClearObject4E80C0
+type clearPlayerFriendListStateObject4E80C0 struct {
+	name                                      string
+	friendListDirtyMask, friendListPlayerMask uint32
+	next                                      *clearPlayerFriendListStateObject4E80C0
 }
 
-func objectPlayerMasksClearTestHooks4E80C0(
+func clearPlayerFriendListStateTestHooks4E80C0(
 	events *[]string,
-	first **objectPlayerMasksClearObject4E80C0,
-) objectPlayerMasksClearHooks4E80C0[*objectPlayerMasksClearObject4E80C0] {
-	return objectPlayerMasksClearHooks4E80C0[*objectPlayerMasksClearObject4E80C0]{
-		firstObject: func() *objectPlayerMasksClearObject4E80C0 {
+	first **clearPlayerFriendListStateObject4E80C0,
+) clearPlayerFriendListStateHooks4E80C0[*clearPlayerFriendListStateObject4E80C0] {
+	return clearPlayerFriendListStateHooks4E80C0[*clearPlayerFriendListStateObject4E80C0]{
+		firstObject: func() *clearPlayerFriendListStateObject4E80C0 {
 			*events = append(*events, "first")
 			return *first
 		},
-		loadHostilityMask: func(obj *objectPlayerMasksClearObject4E80C0) uint32 {
+		loadFriendListPlayerMask: func(obj *clearPlayerFriendListStateObject4E80C0) uint32 {
 			*events = append(*events, "load36:"+obj.name)
-			return obj.hostilityMask
+			return obj.friendListPlayerMask
 		},
-		loadHostilityDirtyMask: func(obj *objectPlayerMasksClearObject4E80C0) uint32 {
+		loadFriendListDirtyMask: func(obj *clearPlayerFriendListStateObject4E80C0) uint32 {
 			*events = append(*events, "load35:"+obj.name)
-			return obj.hostilityDirtyMask
+			return obj.friendListDirtyMask
 		},
-		storeHostilityMask: func(obj *objectPlayerMasksClearObject4E80C0, value uint32) {
+		storeFriendListPlayerMask: func(obj *clearPlayerFriendListStateObject4E80C0, value uint32) {
 			*events = append(*events, fmt.Sprintf("store36:%s:%#x", obj.name, value))
-			obj.hostilityMask = value
+			obj.friendListPlayerMask = value
 		},
-		storeHostilityDirtyMask: func(obj *objectPlayerMasksClearObject4E80C0, value uint32) {
+		storeFriendListDirtyMask: func(obj *clearPlayerFriendListStateObject4E80C0, value uint32) {
 			*events = append(*events, fmt.Sprintf("store35:%s:%#x", obj.name, value))
-			obj.hostilityDirtyMask = value
+			obj.friendListDirtyMask = value
 		},
-		nextObject: func(obj *objectPlayerMasksClearObject4E80C0) *objectPlayerMasksClearObject4E80C0 {
+		nextObject: func(obj *clearPlayerFriendListStateObject4E80C0) *clearPlayerFriendListStateObject4E80C0 {
 			*events = append(*events, "next:"+obj.name)
 			return obj.next
 		},
@@ -45,9 +45,9 @@ func objectPlayerMasksClearTestHooks4E80C0(
 }
 
 func TestObjectPlayerMasksClear4E80C0EmptyListStopsAfterHead(t *testing.T) {
-	var first *objectPlayerMasksClearObject4E80C0
+	var first *clearPlayerFriendListStateObject4E80C0
 	var events []string
-	got := objectPlayerMasksClear4E80C0(7, objectPlayerMasksClearTestHooks4E80C0(&events, &first))
+	got := clearPlayerFriendListState4E80C0(7, clearPlayerFriendListStateTestHooks4E80C0(&events, &first))
 	if got != nil {
 		t.Fatalf("result = %p, want nil", got)
 	}
@@ -70,48 +70,48 @@ func TestObjectPlayerMasksClear4E80C0MasksShiftCount(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(fmt.Sprintf("index_%08x", tc.playerInd), func(t *testing.T) {
-			obj := &objectPlayerMasksClearObject4E80C0{name: "obj", hostilityDirtyMask: ^uint32(0), hostilityMask: ^uint32(0)}
+			obj := &clearPlayerFriendListStateObject4E80C0{name: "obj", friendListDirtyMask: ^uint32(0), friendListPlayerMask: ^uint32(0)}
 			first := obj
 			var events []string
-			got := objectPlayerMasksClear4E80C0(tc.playerInd, objectPlayerMasksClearTestHooks4E80C0(&events, &first))
+			got := clearPlayerFriendListState4E80C0(tc.playerInd, clearPlayerFriendListStateTestHooks4E80C0(&events, &first))
 			if got != nil {
 				t.Fatalf("result = %p, want nil", got)
 			}
-			if obj.hostilityDirtyMask != tc.want || obj.hostilityMask != tc.want {
-				t.Fatalf("masks = (%#x, %#x), want both %#x", obj.hostilityDirtyMask, obj.hostilityMask, tc.want)
+			if obj.friendListDirtyMask != tc.want || obj.friendListPlayerMask != tc.want {
+				t.Fatalf("masks = (%#x, %#x), want both %#x", obj.friendListDirtyMask, obj.friendListPlayerMask, tc.want)
 			}
 		})
 	}
 }
 
 func TestObjectPlayerMasksClear4E80C0CachesLoadsAndUsesLiveSuccessor(t *testing.T) {
-	stale := &objectPlayerMasksClearObject4E80C0{name: "stale", hostilityDirtyMask: 0xffffffff, hostilityMask: 0xffffffff}
-	replacement := &objectPlayerMasksClearObject4E80C0{name: "replacement", hostilityDirtyMask: 0x16, hostilityMask: 0x1e}
-	obj := &objectPlayerMasksClearObject4E80C0{name: "obj", hostilityDirtyMask: 0x0f, hostilityMask: 0x1f, next: stale}
+	stale := &clearPlayerFriendListStateObject4E80C0{name: "stale", friendListDirtyMask: 0xffffffff, friendListPlayerMask: 0xffffffff}
+	replacement := &clearPlayerFriendListStateObject4E80C0{name: "replacement", friendListDirtyMask: 0x16, friendListPlayerMask: 0x1e}
+	obj := &clearPlayerFriendListStateObject4E80C0{name: "obj", friendListDirtyMask: 0x0f, friendListPlayerMask: 0x1f, next: stale}
 	first := obj
 	var events []string
-	hooks := objectPlayerMasksClearTestHooks4E80C0(&events, &first)
-	baseStore36 := hooks.storeHostilityMask
-	hooks.storeHostilityMask = func(current *objectPlayerMasksClearObject4E80C0, value uint32) {
+	hooks := clearPlayerFriendListStateTestHooks4E80C0(&events, &first)
+	baseStore36 := hooks.storeFriendListPlayerMask
+	hooks.storeFriendListPlayerMask = func(current *clearPlayerFriendListStateObject4E80C0, value uint32) {
 		baseStore36(current, value)
 		if current == obj {
-			current.hostilityDirtyMask = 0xffffffff
+			current.friendListDirtyMask = 0xffffffff
 			current.next = replacement
 		}
 	}
 
-	got := objectPlayerMasksClear4E80C0(3, hooks)
+	got := clearPlayerFriendListState4E80C0(3, hooks)
 	if got != nil {
 		t.Fatalf("result = %p, want nil", got)
 	}
-	if obj.hostilityMask != 0x17 || obj.hostilityDirtyMask != 0x07 {
-		t.Fatalf("first masks = (%#x, %#x), want (0x7, 0x17)", obj.hostilityDirtyMask, obj.hostilityMask)
+	if obj.friendListPlayerMask != 0x17 || obj.friendListDirtyMask != 0x07 {
+		t.Fatalf("first masks = (%#x, %#x), want (0x7, 0x17)", obj.friendListDirtyMask, obj.friendListPlayerMask)
 	}
-	if replacement.hostilityMask != 0x16 || replacement.hostilityDirtyMask != 0x16 {
-		t.Fatalf("replacement masks = (%#x, %#x), want both 0x16", replacement.hostilityDirtyMask, replacement.hostilityMask)
+	if replacement.friendListPlayerMask != 0x16 || replacement.friendListDirtyMask != 0x16 {
+		t.Fatalf("replacement masks = (%#x, %#x), want both 0x16", replacement.friendListDirtyMask, replacement.friendListPlayerMask)
 	}
-	if stale.hostilityMask != 0xffffffff || stale.hostilityDirtyMask != 0xffffffff {
-		t.Fatalf("stale successor was visited: masks = (%#x, %#x)", stale.hostilityDirtyMask, stale.hostilityMask)
+	if stale.friendListPlayerMask != 0xffffffff || stale.friendListDirtyMask != 0xffffffff {
+		t.Fatalf("stale successor was visited: masks = (%#x, %#x)", stale.friendListDirtyMask, stale.friendListPlayerMask)
 	}
 	want := []string{
 		"first",

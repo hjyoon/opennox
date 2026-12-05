@@ -93,8 +93,8 @@ func TestObjectReplayChecksumNative4E7700NamedFieldMapping(t *testing.T) {
 	obj.Material = 0xffff
 	obj.Experience = float32FromBits4E7700(0xffffffff)
 	obj.Worth = 0xffffffff
-	obj.HostilityDirtyMask = 0xffffffff
-	obj.HostilityMask = 0xffffffff
+	obj.FriendListDirtyMask = 0xffffffff
+	obj.FriendListPlayerMask = 0xffffffff
 	obj.RectVisitGenerations[1] ^= 0xffffffff
 	obj.BuffsDur[0] = 0xffff
 	health.PoisonAppliedFrame ^= 0xffffffff

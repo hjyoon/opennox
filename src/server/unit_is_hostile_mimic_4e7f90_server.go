@@ -2,24 +2,24 @@ package server
 
 import noxflags "github.com/opennox/opennox/v1/common/flags"
 
-type unitIsHostileMimicNativeDeps4E7F90 struct {
-	loadMimicCache  func() uint32
-	lookupType      func(string) uint32
-	storeMimicCache func(uint32)
-	isEnemy         func(*Object, *Object) int32
-	isQuest         func() int32
+type friendListRelationNativeDeps4E7F90 struct {
+	loadMimicTypeID  func() uint32
+	lookupType       func(string) uint32
+	storeMimicTypeID func(uint32)
+	isEnemy          func(*Object, *Object) int32
+	isQuest          func() int32
 }
 
-func unitIsHostileMimicNative4E7F90(
-	obj, obj2 *Object,
-	deps unitIsHostileMimicNativeDeps4E7F90,
+func friendListRelationNative4E7F90(
+	observer, target *Object,
+	deps friendListRelationNativeDeps4E7F90,
 ) int32 {
-	return unitIsHostileMimic4E7F90(obj, obj2, unitIsHostileMimicHooks4E7F90[*Object]{
-		loadMimicCache:  deps.loadMimicCache,
-		lookupType:      deps.lookupType,
-		storeMimicCache: deps.storeMimicCache,
-		isEnemy:         deps.isEnemy,
-		isQuest:         deps.isQuest,
+	return friendListRelation4E7F90(observer, target, friendListRelationHooks4E7F90[*Object]{
+		loadMimicTypeID:  deps.loadMimicTypeID,
+		lookupType:       deps.lookupType,
+		storeMimicTypeID: deps.storeMimicTypeID,
+		isEnemy:          deps.isEnemy,
+		isQuest:          deps.isQuest,
 		loadType: func(obj *Object) uint16 {
 			return obj.TypeInd
 		},
@@ -32,19 +32,20 @@ func unitIsHostileMimicNative4E7F90(
 	})
 }
 
-func (s *Server) isHostileMimicResult4E7F90(obj, obj2 *Object) int32 {
-	return unitIsHostileMimicNative4E7F90(obj, obj2, unitIsHostileMimicNativeDeps4E7F90{
-		loadMimicCache: func() uint32 {
+func (s *Server) friendListRelationResult_4E7F90(observer, target *Object) int32 {
+	return friendListRelationNative4E7F90(observer, target, friendListRelationNativeDeps4E7F90{
+		loadMimicTypeID: func() uint32 {
 			return uint32(s.Types.fast.mimic)
 		},
 		lookupType: func(name string) uint32 {
 			return uint32(s.Types.IndByID(name))
 		},
-		storeMimicCache: func(value uint32) {
+		storeMimicTypeID: func(value uint32) {
+			// GAME.EXE 004E7FAB stores this cached type ID at 00753180.
 			s.Types.fast.mimic = int(value)
 		},
-		isEnemy: func(obj, obj2 *Object) int32 {
-			if s.IsEnemyTo(obj, obj2) {
+		isEnemy: func(observer, target *Object) int32 {
+			if s.IsEnemyTo(observer, target) {
 				return 1
 			}
 			return 0
@@ -58,6 +59,12 @@ func (s *Server) isHostileMimicResult4E7F90(obj, obj2 *Object) int32 {
 	})
 }
 
-func (s *Server) IsHostileMimicXxx(obj, obj2 *Object) bool { // nox_xxx_unitIsHostileMimic_4E7F90
-	return s.isHostileMimicResult4E7F90(obj, obj2) == 1
+// IsFriendlyForSync_4E7F90 supplies the directed friend-list relation, including the Quest Mimic rule.
+func (s *Server) IsFriendlyForSync_4E7F90(observer, target *Object) bool {
+	return s.friendListRelationResult_4E7F90(observer, target) == 1
+}
+
+// Deprecated: Use IsFriendlyForSync_4E7F90.
+func (s *Server) IsHostileMimicXxx(observer, target *Object) bool {
+	return s.IsFriendlyForSync_4E7F90(observer, target)
 }

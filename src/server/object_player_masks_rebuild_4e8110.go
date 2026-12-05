@@ -1,25 +1,25 @@
 package server
 
-type objectPlayerMasksRebuildHooks4E8110[O, P comparable] struct {
-	playerByInd             func(int32) P
-	firstObject             func() O
-	loadHostilityMask       func(O) uint32
-	loadHostilityDirtyMask  func(O) uint32
-	loadClassLow            func(O) uint8
-	storeHostilityMask      func(O, uint32)
-	storeHostilityDirtyMask func(O, uint32)
-	loadPlayerUnit          func(P) O
-	isHostile               func(O, O) int32
-	nextObject              func(O) O
+type rebuildPlayerFriendListStateHooks4E8110[O, P comparable] struct {
+	playerByInd               func(int32) P
+	firstObject               func() O
+	loadFriendListPlayerMask  func(O) uint32
+	loadFriendListDirtyMask   func(O) uint32
+	loadClassLow              func(O) uint8
+	storeFriendListPlayerMask func(O, uint32)
+	storeFriendListDirtyMask  func(O, uint32)
+	loadPlayerUnit            func(P) O
+	isFriendlyForSync         func(O, O) int32
+	nextObject                func(O) O
 }
 
-// objectPlayerMasksRebuild4E8110 preserves GAME.EXE 004E8110. The IA-32
+// rebuildPlayerFriendListState4E8110 preserves GAME.EXE 004E8110. The IA-32
 // shift count is masked to five bits before the player lookup. For every
-// object, HostilityMask, HostilityDirtyMask, and the low class byte are cached in that order;
+// object, FriendListPlayerMask, FriendListDirtyMask, and the low class byte are cached in that order;
 // both player bits are cleared before a qualifying unit is tested again.
-func objectPlayerMasksRebuild4E8110[O, P comparable](
+func rebuildPlayerFriendListState4E8110[O, P comparable](
 	playerInd int32,
-	hooks objectPlayerMasksRebuildHooks4E8110[O, P],
+	hooks rebuildPlayerFriendListStateHooks4E8110[O, P],
 ) O {
 	bit := uint32(1) << (uint32(playerInd) & 31)
 	var zeroObject O
@@ -34,28 +34,28 @@ func objectPlayerMasksRebuild4E8110[O, P comparable](
 	}
 	clear := ^bit
 	for obj != zeroObject {
-		hostilityMask := hooks.loadHostilityMask(obj)
-		hostilityDirtyMask := hooks.loadHostilityDirtyMask(obj)
+		friendListPlayerMask := hooks.loadFriendListPlayerMask(obj)
+		friendListDirtyMask := hooks.loadFriendListDirtyMask(obj)
 		classLow := hooks.loadClassLow(obj)
-		hooks.storeHostilityMask(obj, hostilityMask&clear)
-		hooks.storeHostilityDirtyMask(obj, hostilityDirtyMask&clear)
+		hooks.storeFriendListPlayerMask(obj, friendListPlayerMask&clear)
+		hooks.storeFriendListDirtyMask(obj, friendListDirtyMask&clear)
 
 		if classLow&0x6 != 0 {
 			unit := hooks.loadPlayerUnit(player)
 			if unit != zeroObject {
-				hostile := hooks.isHostile(unit, obj)
-				liveHostilityMask := hooks.loadHostilityMask(obj)
-				if hostile == 1 {
-					if liveHostilityMask&bit == 0 {
-						hooks.storeHostilityMask(obj, liveHostilityMask|bit)
-						liveHostilityDirtyMask := hooks.loadHostilityDirtyMask(obj)
-						hooks.storeHostilityDirtyMask(obj, liveHostilityDirtyMask|bit)
+				friendly := hooks.isFriendlyForSync(unit, obj)
+				liveFriendListPlayerMask := hooks.loadFriendListPlayerMask(obj)
+				if friendly == 1 {
+					if liveFriendListPlayerMask&bit == 0 {
+						hooks.storeFriendListPlayerMask(obj, liveFriendListPlayerMask|bit)
+						liveFriendListDirtyMask := hooks.loadFriendListDirtyMask(obj)
+						hooks.storeFriendListDirtyMask(obj, liveFriendListDirtyMask|bit)
 					}
-				} else if liveHostilityMask&bit != 0 {
-					reloadedHostilityMask := hooks.loadHostilityMask(obj)
-					hooks.storeHostilityMask(obj, reloadedHostilityMask&clear)
-					liveHostilityDirtyMask := hooks.loadHostilityDirtyMask(obj)
-					hooks.storeHostilityDirtyMask(obj, liveHostilityDirtyMask|bit)
+				} else if liveFriendListPlayerMask&bit != 0 {
+					reloadedFriendListPlayerMask := hooks.loadFriendListPlayerMask(obj)
+					hooks.storeFriendListPlayerMask(obj, reloadedFriendListPlayerMask&clear)
+					liveFriendListDirtyMask := hooks.loadFriendListDirtyMask(obj)
+					hooks.storeFriendListDirtyMask(obj, liveFriendListDirtyMask|bit)
 				}
 			}
 		}

@@ -1,20 +1,20 @@
 package server
 
-type objectPlayerMasksClearHooks4E80C0[O comparable] struct {
-	firstObject             func() O
-	loadHostilityMask       func(O) uint32
-	loadHostilityDirtyMask  func(O) uint32
-	storeHostilityMask      func(O, uint32)
-	storeHostilityDirtyMask func(O, uint32)
-	nextObject              func(O) O
+type clearPlayerFriendListStateHooks4E80C0[O comparable] struct {
+	firstObject               func() O
+	loadFriendListPlayerMask  func(O) uint32
+	loadFriendListDirtyMask   func(O) uint32
+	storeFriendListPlayerMask func(O, uint32)
+	storeFriendListDirtyMask  func(O, uint32)
+	nextObject                func(O) O
 }
 
-// objectPlayerMasksClear4E80C0 preserves GAME.EXE 004E80C0. IA-32 masks
-// the variable shift count to five bits. Each object caches HostilityMask and
-// HostilityDirtyMask, in that order, before storing both cleared masks in the same order.
-func objectPlayerMasksClear4E80C0[O comparable](
+// clearPlayerFriendListState4E80C0 preserves GAME.EXE 004E80C0. IA-32 masks
+// the variable shift count to five bits. Each object caches FriendListPlayerMask and
+// FriendListDirtyMask, in that order, before storing both cleared masks in the same order.
+func clearPlayerFriendListState4E80C0[O comparable](
 	playerInd uint32,
-	hooks objectPlayerMasksClearHooks4E80C0[O],
+	hooks clearPlayerFriendListStateHooks4E80C0[O],
 ) O {
 	bit := uint32(1) << (playerInd & 31)
 	var zero O
@@ -24,10 +24,10 @@ func objectPlayerMasksClear4E80C0[O comparable](
 	}
 	clear := ^bit
 	for obj != zero {
-		hostilityMask := hooks.loadHostilityMask(obj)
-		hostilityDirtyMask := hooks.loadHostilityDirtyMask(obj)
-		hooks.storeHostilityMask(obj, hostilityMask&clear)
-		hooks.storeHostilityDirtyMask(obj, hostilityDirtyMask&clear)
+		friendListPlayerMask := hooks.loadFriendListPlayerMask(obj)
+		friendListDirtyMask := hooks.loadFriendListDirtyMask(obj)
+		hooks.storeFriendListPlayerMask(obj, friendListPlayerMask&clear)
+		hooks.storeFriendListDirtyMask(obj, friendListDirtyMask&clear)
 		obj = hooks.nextObject(obj)
 	}
 	return obj

@@ -8,24 +8,24 @@ import (
 	"github.com/opennox/libs/object"
 )
 
-type unitIsHostileMimicCache4E7F90 struct {
+type friendListRelationCache4E7F90 struct {
 	value uint32
 }
 
-type unitIsHostileMimicObject4E7F90 struct {
+type friendListRelationObject4E7F90 struct {
 	typeInd  uint16
 	classLow uint8
-	owner    *unitIsHostileMimicObject4E7F90
+	owner    *friendListRelationObject4E7F90
 }
 
-func unitIsHostileMimicTestHooks4E7F90(
+func friendListRelationTestHooks4E7F90(
 	events *[]string,
-	cache *unitIsHostileMimicCache4E7F90,
-	enemy func(*unitIsHostileMimicObject4E7F90, *unitIsHostileMimicObject4E7F90) int32,
+	cache *friendListRelationCache4E7F90,
+	enemy func(*friendListRelationObject4E7F90, *friendListRelationObject4E7F90) int32,
 	quest func() int32,
-) unitIsHostileMimicHooks4E7F90[*unitIsHostileMimicObject4E7F90] {
-	return unitIsHostileMimicHooks4E7F90[*unitIsHostileMimicObject4E7F90]{
-		loadMimicCache: func() uint32 {
+) friendListRelationHooks4E7F90[*friendListRelationObject4E7F90] {
+	return friendListRelationHooks4E7F90[*friendListRelationObject4E7F90]{
+		loadMimicTypeID: func() uint32 {
 			*events = append(*events, "cache")
 			return cache.value
 		},
@@ -33,11 +33,11 @@ func unitIsHostileMimicTestHooks4E7F90(
 			*events = append(*events, "lookup:"+name)
 			return 0x2468
 		},
-		storeMimicCache: func(value uint32) {
+		storeMimicTypeID: func(value uint32) {
 			*events = append(*events, "store")
 			cache.value = value
 		},
-		isEnemy: func(obj, obj2 *unitIsHostileMimicObject4E7F90) int32 {
+		isEnemy: func(obj, obj2 *friendListRelationObject4E7F90) int32 {
 			*events = append(*events, "enemy")
 			return enemy(obj, obj2)
 		},
@@ -45,15 +45,15 @@ func unitIsHostileMimicTestHooks4E7F90(
 			*events = append(*events, "quest")
 			return quest()
 		},
-		loadType: func(obj *unitIsHostileMimicObject4E7F90) uint16 {
+		loadType: func(obj *friendListRelationObject4E7F90) uint16 {
 			*events = append(*events, "type")
 			return obj.typeInd
 		},
-		loadClassLow: func(obj *unitIsHostileMimicObject4E7F90) uint8 {
+		loadClassLow: func(obj *friendListRelationObject4E7F90) uint8 {
 			*events = append(*events, "class")
 			return obj.classLow
 		},
-		loadOwner: func(obj *unitIsHostileMimicObject4E7F90) *unitIsHostileMimicObject4E7F90 {
+		loadOwner: func(obj *friendListRelationObject4E7F90) *friendListRelationObject4E7F90 {
 			*events = append(*events, "owner")
 			return obj.owner
 		},
@@ -61,11 +61,11 @@ func unitIsHostileMimicTestHooks4E7F90(
 }
 
 func TestUnitIsHostileMimic4E7F90CachePrecedesNullChecks(t *testing.T) {
-	obj2 := &unitIsHostileMimicObject4E7F90{}
-	cache := &unitIsHostileMimicCache4E7F90{}
+	obj2 := &friendListRelationObject4E7F90{}
+	cache := &friendListRelationCache4E7F90{}
 	var events []string
-	hooks := unitIsHostileMimicTestHooks4E7F90(&events, cache,
-		func(*unitIsHostileMimicObject4E7F90, *unitIsHostileMimicObject4E7F90) int32 {
+	hooks := friendListRelationTestHooks4E7F90(&events, cache,
+		func(*friendListRelationObject4E7F90, *friendListRelationObject4E7F90) int32 {
 			t.Fatal("nil input reached enemy callback")
 			return 0
 		},
@@ -75,7 +75,7 @@ func TestUnitIsHostileMimic4E7F90CachePrecedesNullChecks(t *testing.T) {
 		},
 	)
 
-	if got := unitIsHostileMimic4E7F90((*unitIsHostileMimicObject4E7F90)(nil), obj2, hooks); got != 0 {
+	if got := friendListRelation4E7F90((*friendListRelationObject4E7F90)(nil), obj2, hooks); got != 0 {
 		t.Fatalf("nil first result = %d, want 0", got)
 	}
 	if want := []string{"cache", "lookup:Mimic", "store"}; !reflect.DeepEqual(events, want) {
@@ -86,7 +86,7 @@ func TestUnitIsHostileMimic4E7F90CachePrecedesNullChecks(t *testing.T) {
 	}
 
 	events = nil
-	if got := unitIsHostileMimic4E7F90(obj2, (*unitIsHostileMimicObject4E7F90)(nil), hooks); got != 0 {
+	if got := friendListRelation4E7F90(obj2, (*friendListRelationObject4E7F90)(nil), hooks); got != 0 {
 		t.Fatalf("nil second result = %d, want 0", got)
 	}
 	if want := []string{"cache"}; !reflect.DeepEqual(events, want) {
@@ -95,19 +95,19 @@ func TestUnitIsHostileMimic4E7F90CachePrecedesNullChecks(t *testing.T) {
 }
 
 func TestUnitIsHostileMimic4E7F90EnemyUsesZeroAndQuestUsesNonzero(t *testing.T) {
-	obj := &unitIsHostileMimicObject4E7F90{}
-	obj2 := &unitIsHostileMimicObject4E7F90{}
+	obj := &friendListRelationObject4E7F90{}
+	obj2 := &friendListRelationObject4E7F90{}
 	for _, enemy := range []int32{-1, 0, 1, 2} {
 		t.Run(fmt.Sprintf("enemy_%d", enemy), func(t *testing.T) {
-			cache := &unitIsHostileMimicCache4E7F90{value: 7}
+			cache := &friendListRelationCache4E7F90{value: 7}
 			var events []string
-			hooks := unitIsHostileMimicTestHooks4E7F90(&events, cache,
-				func(*unitIsHostileMimicObject4E7F90, *unitIsHostileMimicObject4E7F90) int32 { return enemy },
+			hooks := friendListRelationTestHooks4E7F90(&events, cache,
+				func(*friendListRelationObject4E7F90, *friendListRelationObject4E7F90) int32 { return enemy },
 				func() int32 { return -1 },
 			)
 			// The live cache is 7 and the default object type is zero, so a
 			// nonzero Quest result still stops at the type comparison.
-			got := unitIsHostileMimic4E7F90(obj, obj2, hooks)
+			got := friendListRelation4E7F90(obj, obj2, hooks)
 			var wantResult int32
 			if enemy == 0 {
 				wantResult = 1
@@ -124,12 +124,12 @@ func TestUnitIsHostileMimic4E7F90EnemyUsesZeroAndQuestUsesNonzero(t *testing.T) 
 }
 
 func TestUnitIsHostileMimic4E7F90ReloadsLiveStateInOriginalOrder(t *testing.T) {
-	obj := &unitIsHostileMimicObject4E7F90{classLow: uint8(object.ClassPlayer)}
-	obj2 := &unitIsHostileMimicObject4E7F90{typeInd: 1}
-	cache := &unitIsHostileMimicCache4E7F90{value: 7}
+	obj := &friendListRelationObject4E7F90{classLow: uint8(object.ClassPlayer)}
+	obj2 := &friendListRelationObject4E7F90{typeInd: 1}
+	cache := &friendListRelationCache4E7F90{value: 7}
 	var events []string
-	hooks := unitIsHostileMimicTestHooks4E7F90(&events, cache,
-		func(*unitIsHostileMimicObject4E7F90, *unitIsHostileMimicObject4E7F90) int32 {
+	hooks := friendListRelationTestHooks4E7F90(&events, cache,
+		func(*friendListRelationObject4E7F90, *friendListRelationObject4E7F90) int32 {
 			cache.value = 8
 			return 0
 		},
@@ -139,7 +139,7 @@ func TestUnitIsHostileMimic4E7F90ReloadsLiveStateInOriginalOrder(t *testing.T) {
 		},
 	)
 	cacheLoads := 0
-	hooks.loadMimicCache = func() uint32 {
+	hooks.loadMimicTypeID = func() uint32 {
 		events = append(events, "cache")
 		cacheLoads++
 		if cacheLoads == 2 {
@@ -148,7 +148,7 @@ func TestUnitIsHostileMimic4E7F90ReloadsLiveStateInOriginalOrder(t *testing.T) {
 		return cache.value
 	}
 
-	if got := unitIsHostileMimic4E7F90(obj, obj2, hooks); got != 0 {
+	if got := friendListRelation4E7F90(obj, obj2, hooks); got != 0 {
 		t.Fatalf("Quest Mimic exception result = %d, want 0", got)
 	}
 	want := []string{"cache", "enemy", "quest", "cache", "type", "class", "owner"}
@@ -161,14 +161,14 @@ func TestUnitIsHostileMimic4E7F90ReloadsLiveStateInOriginalOrder(t *testing.T) {
 }
 
 func TestUnitIsHostileMimic4E7F90ConditionalFieldReads(t *testing.T) {
-	owner := &unitIsHostileMimicObject4E7F90{}
+	owner := &friendListRelationObject4E7F90{}
 	tests := []struct {
 		name       string
 		quest      int32
 		cache      uint32
 		typeInd    uint16
 		classLow   uint8
-		owner      *unitIsHostileMimicObject4E7F90
+		owner      *friendListRelationObject4E7F90
 		want       int32
 		wantEvents []string
 	}{
@@ -180,15 +180,15 @@ func TestUnitIsHostileMimic4E7F90ConditionalFieldReads(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			obj := &unitIsHostileMimicObject4E7F90{classLow: tc.classLow}
-			obj2 := &unitIsHostileMimicObject4E7F90{typeInd: tc.typeInd, owner: tc.owner}
-			cache := &unitIsHostileMimicCache4E7F90{value: tc.cache}
+			obj := &friendListRelationObject4E7F90{classLow: tc.classLow}
+			obj2 := &friendListRelationObject4E7F90{typeInd: tc.typeInd, owner: tc.owner}
+			cache := &friendListRelationCache4E7F90{value: tc.cache}
 			var events []string
-			hooks := unitIsHostileMimicTestHooks4E7F90(&events, cache,
-				func(*unitIsHostileMimicObject4E7F90, *unitIsHostileMimicObject4E7F90) int32 { return 0 },
+			hooks := friendListRelationTestHooks4E7F90(&events, cache,
+				func(*friendListRelationObject4E7F90, *friendListRelationObject4E7F90) int32 { return 0 },
 				func() int32 { return tc.quest },
 			)
-			if got := unitIsHostileMimic4E7F90(obj, obj2, hooks); got != tc.want {
+			if got := friendListRelation4E7F90(obj, obj2, hooks); got != tc.want {
 				t.Fatalf("result = %d, want %d", got, tc.want)
 			}
 			if !reflect.DeepEqual(events, tc.wantEvents) {
@@ -199,12 +199,12 @@ func TestUnitIsHostileMimic4E7F90ConditionalFieldReads(t *testing.T) {
 }
 
 func TestUnitIsHostileMimic4E7F90ZeroLookupStoresAndRepeats(t *testing.T) {
-	obj := &unitIsHostileMimicObject4E7F90{classLow: uint8(object.ClassPlayer)}
-	obj2 := &unitIsHostileMimicObject4E7F90{}
-	cache := &unitIsHostileMimicCache4E7F90{}
+	obj := &friendListRelationObject4E7F90{classLow: uint8(object.ClassPlayer)}
+	obj2 := &friendListRelationObject4E7F90{}
+	cache := &friendListRelationCache4E7F90{}
 	var events []string
-	hooks := unitIsHostileMimicTestHooks4E7F90(&events, cache,
-		func(*unitIsHostileMimicObject4E7F90, *unitIsHostileMimicObject4E7F90) int32 { return 0 },
+	hooks := friendListRelationTestHooks4E7F90(&events, cache,
+		func(*friendListRelationObject4E7F90, *friendListRelationObject4E7F90) int32 { return 0 },
 		func() int32 { return 1 },
 	)
 	hooks.lookupType = func(name string) uint32 {
@@ -213,7 +213,7 @@ func TestUnitIsHostileMimic4E7F90ZeroLookupStoresAndRepeats(t *testing.T) {
 	}
 
 	for i := 0; i < 2; i++ {
-		if got := unitIsHostileMimic4E7F90(obj, obj2, hooks); got != 0 {
+		if got := friendListRelation4E7F90(obj, obj2, hooks); got != 0 {
 			t.Fatalf("call %d result = %d, want 0", i+1, got)
 		}
 	}

@@ -42,7 +42,7 @@ func (s *Server) unitSetOwner4EC290(owner, obj *Object) {
 			obj.Nox_xxx_monsterResetEnemy_5346F0()
 		},
 		markUnitUpdate: func(obj *Object) {
-			obj.Nox_xxx_monsterMarkUpdate_4E8020()
+			obj.RefreshObjectFriendList_4E8020()
 		},
 	})
 }

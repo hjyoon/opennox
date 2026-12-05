@@ -8,13 +8,13 @@ import (
 )
 
 func TestUnitPostCreateNotifyNative4E7F10(t *testing.T) {
-	created := &server.Object{HostilityDirtyMask: 0xffffffff, HostilityMask: 0xaaaaaaaa, KnownPlayerMask: 0x11223344}
-	nonHostileUnit := &server.Object{TypeInd: 17}
-	hostileUnit := &server.Object{TypeInd: 18}
-	second := &server.Player{PlayerInd: 0x22, PlayerUnit: hostileUnit}
-	first := &server.Player{PlayerInd: 0x21, PlayerUnit: nonHostileUnit}
+	created := &server.Object{FriendListDirtyMask: 0xffffffff, FriendListPlayerMask: 0xaaaaaaaa, KnownPlayerMask: 0x11223344}
+	enemyUnit := &server.Object{TypeInd: 17}
+	friendlyUnit := &server.Object{TypeInd: 18}
+	second := &server.Player{PlayerInd: 0x22, PlayerUnit: friendlyUnit}
+	first := &server.Player{PlayerInd: 0x21, PlayerUnit: enemyUnit}
 	var events []string
-	got := unitPostCreateNotifyNative4E7F10(created, unitPostCreateNotifyNativeDeps4E7F10{
+	got := initObjectFriendListNative4E7F10(created, initObjectFriendListNativeDeps4E7F10{
 		firstPlayer: func() *server.Player {
 			events = append(events, "first")
 			return first
@@ -32,12 +32,12 @@ func TestUnitPostCreateNotifyNative4E7F10(t *testing.T) {
 				return nil
 			}
 		},
-		isHostile: func(unit, obj *server.Object) int32 {
-			events = append(events, "hostile")
+		isFriendlyForSync: func(unit, obj *server.Object) int32 {
+			events = append(events, "friendly")
 			if obj != created {
 				t.Fatalf("created object = %p, want %p", obj, created)
 			}
-			if unit == hostileUnit {
+			if unit == friendlyUnit {
 				return 1
 			}
 			return 0
@@ -46,13 +46,13 @@ func TestUnitPostCreateNotifyNative4E7F10(t *testing.T) {
 	if got != nil {
 		t.Fatalf("return = %p, want nil", got)
 	}
-	if created.HostilityDirtyMask != 4 || created.HostilityMask != 4 {
-		t.Fatalf("masks = (%#x, %#x), want (4, 4)", created.HostilityDirtyMask, created.HostilityMask)
+	if created.FriendListDirtyMask != 4 || created.FriendListPlayerMask != 4 {
+		t.Fatalf("masks = (%#x, %#x), want (4, 4)", created.FriendListDirtyMask, created.FriendListPlayerMask)
 	}
 	if created.KnownPlayerMask != 0x11223344 || first.PlayerInd != 0x21 || second.PlayerInd != 0x22 {
 		t.Fatal("native adapter changed an unrelated field")
 	}
-	wantEvents := []string{"first", "hostile", "next:first", "hostile", "next:second"}
+	wantEvents := []string{"first", "friendly", "next:first", "friendly", "next:second"}
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events = %v, want %v", events, wantEvents)
 	}
@@ -68,7 +68,7 @@ func TestUnitPostCreateNotifyNative4E7F10NilFaultsBeforeFirstPlayer(t *testing.T
 			t.Fatal("player list was read before the first object store fault")
 		}
 	}()
-	unitPostCreateNotifyNative4E7F10(nil, unitPostCreateNotifyNativeDeps4E7F10{
+	initObjectFriendListNative4E7F10(nil, initObjectFriendListNativeDeps4E7F10{
 		firstPlayer: func() *server.Player {
 			firstCalled = true
 			return nil

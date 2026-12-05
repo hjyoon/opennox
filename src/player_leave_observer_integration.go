@@ -25,7 +25,7 @@ func (s *Server) playerLeaveObserver_4E6AA0(pl *server.Player) {
 			unit.Update = legacy.Get_nox_xxx_updatePlayer_4F8100()
 		},
 		markUpdate: func(unit *server.Object) {
-			unit.Nox_xxx_monsterMarkUpdate_4E8020()
+			unit.RefreshObjectFriendList_4E8020()
 		},
 		gameFlag:     noxflags.HasGame,
 		gameplayFlag: noxflags.HasGamePlay,

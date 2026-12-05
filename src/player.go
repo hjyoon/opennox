@@ -464,7 +464,7 @@ func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, disconnectReason in
 	s := noxServer
 	legacy.ClearQuestDisconnectAfterSave_4D79A0(pli)
 	setCharacterSaveTransferPending_419EB0(pli, 0)
-	s.ClearObjectPlayerMasks4E80C0(pli)
+	s.ClearPlayerFriendListState_4E80C0(pli)
 	pl := s.Players.ByInd(pli)
 	if pl != nil {
 		if pl.PlayerUnit != nil {

@@ -74,9 +74,9 @@ func (s *Server) TeamCreateAtImpl4191D0(
 			s.QueueSequencedImportantPacket_4E5390(int(playerIndex), []byte{54}, nil, 1)
 		},
 		rebuildMasks: func(playerIndex uint8) {
-			_ = s.RebuildObjectPlayerMasks4E8110(int32(playerIndex))
+			_ = s.RebuildPlayerFriendListState_4E8110(int32(playerIndex))
 		},
-		markUpdate: s.Nox_xxx_monsterMarkUpdate_4E8020,
+		markUpdate: s.RefreshObjectFriendList_4E8020,
 		firstOwned: func(unit *Object) *Object {
 			return unit.OwnedFirst
 		},

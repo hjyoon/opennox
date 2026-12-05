@@ -31,14 +31,14 @@ func ObjectDispatchNative519410(recipient, unit *Object, runtime ObjectDispatchN
 		return result, false
 	}
 	bit := uint32(1) << (uint32(index) & 31)
-	if unit != recipient && unit.HostilityDirtyMask&bit != 0 {
-		var add uint32
-		if unit.HostilityMask&bit != 0 {
-			add = 1
+	if unit != recipient && unit.FriendListDirtyMask&bit != 0 {
+		var addFriend uint32
+		if unit.FriendListPlayerMask&bit != 0 {
+			addFriend = 1
 		}
-		runtime.Friend(index, unit, add)
+		runtime.Friend(index, unit, addFriend)
 		result = byte(^bit)
-		unit.HostilityDirtyMask &^= bit
+		unit.FriendListDirtyMask &^= bit
 	}
 	if unit.PendingSyncMask&bit == 0 && byte(unit.ObjClass)&1 == 0 {
 		return result, false

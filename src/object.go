@@ -269,7 +269,7 @@ func (s *Server) CreateObjectAt(objectRef server.Obj, owner server.Obj, pos type
 	obj.ReferencePos = pos
 	obj.UpdateColliderAtCurrentPosition_4E7290()
 	if obj.Class().HasAny(object.MaskUnits) {
-		legacy.Nox_xxx_unitPostCreateNotify_4E7F10(obj)
+		legacy.InitObjectFriendList_4E7F10(obj)
 	}
 	if owner != nil {
 		obj.SetOwner(server.ToObject(owner))

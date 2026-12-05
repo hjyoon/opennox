@@ -6,62 +6,62 @@ import (
 	"testing"
 )
 
-type objectPlayerMasksRebuildObject4E8110 struct {
-	name                              string
-	classLow                          uint8
-	hostilityDirtyMask, hostilityMask uint32
-	next                              *objectPlayerMasksRebuildObject4E8110
+type rebuildPlayerFriendListStateObject4E8110 struct {
+	name                                      string
+	classLow                                  uint8
+	friendListDirtyMask, friendListPlayerMask uint32
+	next                                      *rebuildPlayerFriendListStateObject4E8110
 }
 
-type objectPlayerMasksRebuildPlayer4E8110 struct {
+type rebuildPlayerFriendListStatePlayer4E8110 struct {
 	name string
-	unit *objectPlayerMasksRebuildObject4E8110
+	unit *rebuildPlayerFriendListStateObject4E8110
 }
 
-func objectPlayerMasksRebuildTestHooks4E8110(
+func rebuildPlayerFriendListStateTestHooks4E8110(
 	events *[]string,
-	player **objectPlayerMasksRebuildPlayer4E8110,
-	first **objectPlayerMasksRebuildObject4E8110,
-	hostile func(*objectPlayerMasksRebuildObject4E8110, *objectPlayerMasksRebuildObject4E8110) int32,
-) objectPlayerMasksRebuildHooks4E8110[*objectPlayerMasksRebuildObject4E8110, *objectPlayerMasksRebuildPlayer4E8110] {
-	return objectPlayerMasksRebuildHooks4E8110[*objectPlayerMasksRebuildObject4E8110, *objectPlayerMasksRebuildPlayer4E8110]{
-		playerByInd: func(ind int32) *objectPlayerMasksRebuildPlayer4E8110 {
+	player **rebuildPlayerFriendListStatePlayer4E8110,
+	first **rebuildPlayerFriendListStateObject4E8110,
+	friendly func(*rebuildPlayerFriendListStateObject4E8110, *rebuildPlayerFriendListStateObject4E8110) int32,
+) rebuildPlayerFriendListStateHooks4E8110[*rebuildPlayerFriendListStateObject4E8110, *rebuildPlayerFriendListStatePlayer4E8110] {
+	return rebuildPlayerFriendListStateHooks4E8110[*rebuildPlayerFriendListStateObject4E8110, *rebuildPlayerFriendListStatePlayer4E8110]{
+		playerByInd: func(ind int32) *rebuildPlayerFriendListStatePlayer4E8110 {
 			*events = append(*events, fmt.Sprintf("player:%d", ind))
 			return *player
 		},
-		firstObject: func() *objectPlayerMasksRebuildObject4E8110 {
+		firstObject: func() *rebuildPlayerFriendListStateObject4E8110 {
 			*events = append(*events, "first")
 			return *first
 		},
-		loadHostilityMask: func(obj *objectPlayerMasksRebuildObject4E8110) uint32 {
+		loadFriendListPlayerMask: func(obj *rebuildPlayerFriendListStateObject4E8110) uint32 {
 			*events = append(*events, "load36:"+obj.name)
-			return obj.hostilityMask
+			return obj.friendListPlayerMask
 		},
-		loadHostilityDirtyMask: func(obj *objectPlayerMasksRebuildObject4E8110) uint32 {
+		loadFriendListDirtyMask: func(obj *rebuildPlayerFriendListStateObject4E8110) uint32 {
 			*events = append(*events, "load35:"+obj.name)
-			return obj.hostilityDirtyMask
+			return obj.friendListDirtyMask
 		},
-		loadClassLow: func(obj *objectPlayerMasksRebuildObject4E8110) uint8 {
+		loadClassLow: func(obj *rebuildPlayerFriendListStateObject4E8110) uint8 {
 			*events = append(*events, "class:"+obj.name)
 			return obj.classLow
 		},
-		storeHostilityMask: func(obj *objectPlayerMasksRebuildObject4E8110, value uint32) {
+		storeFriendListPlayerMask: func(obj *rebuildPlayerFriendListStateObject4E8110, value uint32) {
 			*events = append(*events, fmt.Sprintf("store36:%s:%#x", obj.name, value))
-			obj.hostilityMask = value
+			obj.friendListPlayerMask = value
 		},
-		storeHostilityDirtyMask: func(obj *objectPlayerMasksRebuildObject4E8110, value uint32) {
+		storeFriendListDirtyMask: func(obj *rebuildPlayerFriendListStateObject4E8110, value uint32) {
 			*events = append(*events, fmt.Sprintf("store35:%s:%#x", obj.name, value))
-			obj.hostilityDirtyMask = value
+			obj.friendListDirtyMask = value
 		},
-		loadPlayerUnit: func(player *objectPlayerMasksRebuildPlayer4E8110) *objectPlayerMasksRebuildObject4E8110 {
+		loadPlayerUnit: func(player *rebuildPlayerFriendListStatePlayer4E8110) *rebuildPlayerFriendListStateObject4E8110 {
 			*events = append(*events, "unit:"+player.name)
 			return player.unit
 		},
-		isHostile: func(unit, obj *objectPlayerMasksRebuildObject4E8110) int32 {
-			*events = append(*events, "hostile:"+unit.name+":"+obj.name)
-			return hostile(unit, obj)
+		isFriendlyForSync: func(unit, obj *rebuildPlayerFriendListStateObject4E8110) int32 {
+			*events = append(*events, "friendly:"+unit.name+":"+obj.name)
+			return friendly(unit, obj)
 		},
-		nextObject: func(obj *objectPlayerMasksRebuildObject4E8110) *objectPlayerMasksRebuildObject4E8110 {
+		nextObject: func(obj *rebuildPlayerFriendListStateObject4E8110) *rebuildPlayerFriendListStateObject4E8110 {
 			*events = append(*events, "next:"+obj.name)
 			return obj.next
 		},
@@ -70,12 +70,12 @@ func objectPlayerMasksRebuildTestHooks4E8110(
 
 func TestObjectPlayerMasksRebuild4E8110LookupAndEmptyListOrder(t *testing.T) {
 	t.Run("missing player", func(t *testing.T) {
-		var player *objectPlayerMasksRebuildPlayer4E8110
-		var first *objectPlayerMasksRebuildObject4E8110
+		var player *rebuildPlayerFriendListStatePlayer4E8110
+		var first *rebuildPlayerFriendListStateObject4E8110
 		var events []string
-		got := objectPlayerMasksRebuild4E8110(-2147483648, objectPlayerMasksRebuildTestHooks4E8110(
-			&events, &player, &first, func(*objectPlayerMasksRebuildObject4E8110, *objectPlayerMasksRebuildObject4E8110) int32 {
-				t.Fatal("missing player reached hostility callback")
+		got := rebuildPlayerFriendListState4E8110(-2147483648, rebuildPlayerFriendListStateTestHooks4E8110(
+			&events, &player, &first, func(*rebuildPlayerFriendListStateObject4E8110, *rebuildPlayerFriendListStateObject4E8110) int32 {
+				t.Fatal("missing player reached friend-list relation callback")
 				return 0
 			},
 		))
@@ -88,13 +88,13 @@ func TestObjectPlayerMasksRebuild4E8110LookupAndEmptyListOrder(t *testing.T) {
 	})
 
 	t.Run("empty object list", func(t *testing.T) {
-		playerValue := &objectPlayerMasksRebuildPlayer4E8110{name: "player"}
+		playerValue := &rebuildPlayerFriendListStatePlayer4E8110{name: "player"}
 		player := playerValue
-		var first *objectPlayerMasksRebuildObject4E8110
+		var first *rebuildPlayerFriendListStateObject4E8110
 		var events []string
-		got := objectPlayerMasksRebuild4E8110(7, objectPlayerMasksRebuildTestHooks4E8110(
-			&events, &player, &first, func(*objectPlayerMasksRebuildObject4E8110, *objectPlayerMasksRebuildObject4E8110) int32 {
-				t.Fatal("empty list reached hostility callback")
+		got := rebuildPlayerFriendListState4E8110(7, rebuildPlayerFriendListStateTestHooks4E8110(
+			&events, &player, &first, func(*rebuildPlayerFriendListStateObject4E8110, *rebuildPlayerFriendListStateObject4E8110) int32 {
+				t.Fatal("empty list reached friend-list relation callback")
 				return 0
 			},
 		))
@@ -122,63 +122,63 @@ func TestObjectPlayerMasksRebuild4E8110MasksShiftCount(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(fmt.Sprintf("index_%d", tc.playerInd), func(t *testing.T) {
-			playerValue := &objectPlayerMasksRebuildPlayer4E8110{name: "player"}
+			playerValue := &rebuildPlayerFriendListStatePlayer4E8110{name: "player"}
 			player := playerValue
-			obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", hostilityDirtyMask: ^uint32(0), hostilityMask: ^uint32(0)}
+			obj := &rebuildPlayerFriendListStateObject4E8110{name: "obj", friendListDirtyMask: ^uint32(0), friendListPlayerMask: ^uint32(0)}
 			first := obj
 			var events []string
-			got := objectPlayerMasksRebuild4E8110(tc.playerInd, objectPlayerMasksRebuildTestHooks4E8110(
-				&events, &player, &first, func(*objectPlayerMasksRebuildObject4E8110, *objectPlayerMasksRebuildObject4E8110) int32 {
-					t.Fatal("non-unit object reached hostility callback")
+			got := rebuildPlayerFriendListState4E8110(tc.playerInd, rebuildPlayerFriendListStateTestHooks4E8110(
+				&events, &player, &first, func(*rebuildPlayerFriendListStateObject4E8110, *rebuildPlayerFriendListStateObject4E8110) int32 {
+					t.Fatal("non-unit object reached friend-list relation callback")
 					return 0
 				},
 			))
 			if got != nil {
 				t.Fatalf("result = %p, want nil", got)
 			}
-			if obj.hostilityDirtyMask != tc.want || obj.hostilityMask != tc.want {
-				t.Fatalf("masks = (%#x, %#x), want both %#x", obj.hostilityDirtyMask, obj.hostilityMask, tc.want)
+			if obj.friendListDirtyMask != tc.want || obj.friendListPlayerMask != tc.want {
+				t.Fatalf("masks = (%#x, %#x), want both %#x", obj.friendListDirtyMask, obj.friendListPlayerMask, tc.want)
 			}
 		})
 	}
 }
 
 func TestObjectPlayerMasksRebuild4E8110CachesInitialReadsAndUsesLiveSuccessor(t *testing.T) {
-	playerValue := &objectPlayerMasksRebuildPlayer4E8110{name: "player"}
+	playerValue := &rebuildPlayerFriendListStatePlayer4E8110{name: "player"}
 	player := playerValue
-	stale := &objectPlayerMasksRebuildObject4E8110{name: "stale", hostilityDirtyMask: 0xffffffff, hostilityMask: 0xffffffff}
-	replacement := &objectPlayerMasksRebuildObject4E8110{name: "replacement", hostilityDirtyMask: 0x16, hostilityMask: 0x1e}
-	obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", hostilityDirtyMask: 0x0f, hostilityMask: 0x1f, next: stale}
+	stale := &rebuildPlayerFriendListStateObject4E8110{name: "stale", friendListDirtyMask: 0xffffffff, friendListPlayerMask: 0xffffffff}
+	replacement := &rebuildPlayerFriendListStateObject4E8110{name: "replacement", friendListDirtyMask: 0x16, friendListPlayerMask: 0x1e}
+	obj := &rebuildPlayerFriendListStateObject4E8110{name: "obj", friendListDirtyMask: 0x0f, friendListPlayerMask: 0x1f, next: stale}
 	first := obj
 	var events []string
-	hooks := objectPlayerMasksRebuildTestHooks4E8110(
-		&events, &player, &first, func(*objectPlayerMasksRebuildObject4E8110, *objectPlayerMasksRebuildObject4E8110) int32 {
-			t.Fatal("cached non-unit class reached hostility callback")
+	hooks := rebuildPlayerFriendListStateTestHooks4E8110(
+		&events, &player, &first, func(*rebuildPlayerFriendListStateObject4E8110, *rebuildPlayerFriendListStateObject4E8110) int32 {
+			t.Fatal("cached non-unit class reached friend-list relation callback")
 			return 0
 		},
 	)
-	baseStore36 := hooks.storeHostilityMask
-	hooks.storeHostilityMask = func(current *objectPlayerMasksRebuildObject4E8110, value uint32) {
+	baseStore36 := hooks.storeFriendListPlayerMask
+	hooks.storeFriendListPlayerMask = func(current *rebuildPlayerFriendListStateObject4E8110, value uint32) {
 		baseStore36(current, value)
 		if current == obj {
-			current.hostilityDirtyMask = 0xffffffff
+			current.friendListDirtyMask = 0xffffffff
 			current.classLow = 0x6
 			current.next = replacement
 		}
 	}
 
-	got := objectPlayerMasksRebuild4E8110(3, hooks)
+	got := rebuildPlayerFriendListState4E8110(3, hooks)
 	if got != nil {
 		t.Fatalf("result = %p, want nil", got)
 	}
-	if obj.hostilityMask != 0x17 || obj.hostilityDirtyMask != 0x07 {
-		t.Fatalf("first masks = (%#x, %#x), want (0x7, 0x17)", obj.hostilityDirtyMask, obj.hostilityMask)
+	if obj.friendListPlayerMask != 0x17 || obj.friendListDirtyMask != 0x07 {
+		t.Fatalf("first masks = (%#x, %#x), want (0x7, 0x17)", obj.friendListDirtyMask, obj.friendListPlayerMask)
 	}
-	if replacement.hostilityMask != 0x16 || replacement.hostilityDirtyMask != 0x16 {
-		t.Fatalf("replacement masks = (%#x, %#x), want both 0x16", replacement.hostilityDirtyMask, replacement.hostilityMask)
+	if replacement.friendListPlayerMask != 0x16 || replacement.friendListDirtyMask != 0x16 {
+		t.Fatalf("replacement masks = (%#x, %#x), want both 0x16", replacement.friendListDirtyMask, replacement.friendListPlayerMask)
 	}
-	if stale.hostilityMask != 0xffffffff || stale.hostilityDirtyMask != 0xffffffff {
-		t.Fatalf("stale successor was visited: masks = (%#x, %#x)", stale.hostilityDirtyMask, stale.hostilityMask)
+	if stale.friendListPlayerMask != 0xffffffff || stale.friendListDirtyMask != 0xffffffff {
+		t.Fatalf("stale successor was visited: masks = (%#x, %#x)", stale.friendListDirtyMask, stale.friendListPlayerMask)
 	}
 	want := []string{
 		"player:3", "first",
@@ -193,44 +193,44 @@ func TestObjectPlayerMasksRebuild4E8110CachesInitialReadsAndUsesLiveSuccessor(t 
 func TestObjectPlayerMasksRebuild4E8110ExactOneAndReloadBranches(t *testing.T) {
 	tests := []struct {
 		name       string
-		hostile    int32
+		friendly   int32
 		callback36 uint32
 		mutate     bool
 		want35     uint32
 		want36     uint32
 		wantSuffix []string
 	}{
-		{name: "exact one absent", hostile: 1, want35: 0x18, want36: 0x18, wantSuffix: []string{"load36:obj", "store36:obj:0x18", "load35:obj", "store35:obj:0x18", "next:obj"}},
-		{name: "exact one callback present", hostile: 1, callback36: 0x18, mutate: true, want35: 0x10, want36: 0x18, wantSuffix: []string{"load36:obj", "next:obj"}},
-		{name: "non-one absent", hostile: 2, want35: 0x10, want36: 0x10, wantSuffix: []string{"load36:obj", "next:obj"}},
-		{name: "negative absent", hostile: -1, want35: 0x10, want36: 0x10, wantSuffix: []string{"load36:obj", "next:obj"}},
+		{name: "exact one absent", friendly: 1, want35: 0x18, want36: 0x18, wantSuffix: []string{"load36:obj", "store36:obj:0x18", "load35:obj", "store35:obj:0x18", "next:obj"}},
+		{name: "exact one callback present", friendly: 1, callback36: 0x18, mutate: true, want35: 0x10, want36: 0x18, wantSuffix: []string{"load36:obj", "next:obj"}},
+		{name: "non-one absent", friendly: 2, want35: 0x10, want36: 0x10, wantSuffix: []string{"load36:obj", "next:obj"}},
+		{name: "negative absent", friendly: -1, want35: 0x10, want36: 0x10, wantSuffix: []string{"load36:obj", "next:obj"}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			unit := &objectPlayerMasksRebuildObject4E8110{name: "unit"}
-			playerValue := &objectPlayerMasksRebuildPlayer4E8110{name: "player", unit: unit}
+			unit := &rebuildPlayerFriendListStateObject4E8110{name: "unit"}
+			playerValue := &rebuildPlayerFriendListStatePlayer4E8110{name: "player", unit: unit}
 			player := playerValue
-			obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", classLow: 0x2, hostilityDirtyMask: 0x18, hostilityMask: 0x18}
+			obj := &rebuildPlayerFriendListStateObject4E8110{name: "obj", classLow: 0x2, friendListDirtyMask: 0x18, friendListPlayerMask: 0x18}
 			first := obj
 			var events []string
-			hooks := objectPlayerMasksRebuildTestHooks4E8110(&events, &player, &first,
-				func(gotUnit, gotObj *objectPlayerMasksRebuildObject4E8110) int32 {
+			hooks := rebuildPlayerFriendListStateTestHooks4E8110(&events, &player, &first,
+				func(gotUnit, gotObj *rebuildPlayerFriendListStateObject4E8110) int32 {
 					if gotUnit != unit || gotObj != obj {
-						t.Fatalf("hostility args = (%p, %p), want (%p, %p)", gotUnit, gotObj, unit, obj)
+						t.Fatalf("friend-list relation args = (%p, %p), want (%p, %p)", gotUnit, gotObj, unit, obj)
 					}
 					if tc.mutate {
-						gotObj.hostilityMask = tc.callback36
+						gotObj.friendListPlayerMask = tc.callback36
 					}
-					return tc.hostile
+					return tc.friendly
 				},
 			)
-			objectPlayerMasksRebuild4E8110(3, hooks)
-			if obj.hostilityDirtyMask != tc.want35 || obj.hostilityMask != tc.want36 {
-				t.Fatalf("masks = (%#x, %#x), want (%#x, %#x)", obj.hostilityDirtyMask, obj.hostilityMask, tc.want35, tc.want36)
+			rebuildPlayerFriendListState4E8110(3, hooks)
+			if obj.friendListDirtyMask != tc.want35 || obj.friendListPlayerMask != tc.want36 {
+				t.Fatalf("masks = (%#x, %#x), want (%#x, %#x)", obj.friendListDirtyMask, obj.friendListPlayerMask, tc.want35, tc.want36)
 			}
 			prefix := []string{
 				"player:3", "first", "load36:obj", "load35:obj", "class:obj",
-				"store36:obj:0x10", "store35:obj:0x10", "unit:player", "hostile:unit:obj",
+				"store36:obj:0x10", "store35:obj:0x10", "unit:player", "friendly:unit:obj",
 			}
 			want := append(prefix, tc.wantSuffix...)
 			if !reflect.DeepEqual(events, want) {
@@ -241,38 +241,38 @@ func TestObjectPlayerMasksRebuild4E8110ExactOneAndReloadBranches(t *testing.T) {
 }
 
 func TestObjectPlayerMasksRebuild4E8110NonOneReloadsField36(t *testing.T) {
-	unit := &objectPlayerMasksRebuildObject4E8110{name: "unit"}
-	playerValue := &objectPlayerMasksRebuildPlayer4E8110{name: "player", unit: unit}
+	unit := &rebuildPlayerFriendListStateObject4E8110{name: "unit"}
+	playerValue := &rebuildPlayerFriendListStatePlayer4E8110{name: "player", unit: unit}
 	player := playerValue
-	obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", classLow: 0x4, hostilityDirtyMask: 0x18, hostilityMask: 0x18}
+	obj := &rebuildPlayerFriendListStateObject4E8110{name: "obj", classLow: 0x4, friendListDirtyMask: 0x18, friendListPlayerMask: 0x18}
 	first := obj
 	var events []string
-	hooks := objectPlayerMasksRebuildTestHooks4E8110(&events, &player, &first,
-		func(*objectPlayerMasksRebuildObject4E8110, *objectPlayerMasksRebuildObject4E8110) int32 {
-			obj.hostilityMask = 0x18
+	hooks := rebuildPlayerFriendListStateTestHooks4E8110(&events, &player, &first,
+		func(*rebuildPlayerFriendListStateObject4E8110, *rebuildPlayerFriendListStateObject4E8110) int32 {
+			obj.friendListPlayerMask = 0x18
 			return 0
 		},
 	)
-	baseLoad36 := hooks.loadHostilityMask
+	baseLoad36 := hooks.loadFriendListPlayerMask
 	loads := 0
-	hooks.loadHostilityMask = func(current *objectPlayerMasksRebuildObject4E8110) uint32 {
+	hooks.loadFriendListPlayerMask = func(current *rebuildPlayerFriendListStateObject4E8110) uint32 {
 		value := baseLoad36(current)
 		loads++
 		if loads == 2 {
-			current.hostilityMask = 0x1f
+			current.friendListPlayerMask = 0x1f
 		}
 		return value
 	}
 
-	objectPlayerMasksRebuild4E8110(3, hooks)
+	rebuildPlayerFriendListState4E8110(3, hooks)
 	if loads != 3 {
 		t.Fatalf("Field36 loads = %d, want 3", loads)
 	}
-	if obj.hostilityMask != 0x17 || obj.hostilityDirtyMask != 0x18 {
-		t.Fatalf("masks = (%#x, %#x), want (0x18, 0x17)", obj.hostilityDirtyMask, obj.hostilityMask)
+	if obj.friendListPlayerMask != 0x17 || obj.friendListDirtyMask != 0x18 {
+		t.Fatalf("masks = (%#x, %#x), want (0x18, 0x17)", obj.friendListDirtyMask, obj.friendListPlayerMask)
 	}
 	wantSuffix := []string{
-		"hostile:unit:obj", "load36:obj", "load36:obj", "store36:obj:0x17",
+		"friendly:unit:obj", "load36:obj", "load36:obj", "store36:obj:0x17",
 		"load35:obj", "store35:obj:0x18", "next:obj",
 	}
 	if len(events) < len(wantSuffix) || !reflect.DeepEqual(events[len(events)-len(wantSuffix):], wantSuffix) {
@@ -281,31 +281,31 @@ func TestObjectPlayerMasksRebuild4E8110NonOneReloadsField36(t *testing.T) {
 }
 
 func TestObjectPlayerMasksRebuild4E8110LoadsLiveUnitAfterInitialStores(t *testing.T) {
-	stale := &objectPlayerMasksRebuildObject4E8110{name: "stale"}
-	replacement := &objectPlayerMasksRebuildObject4E8110{name: "replacement"}
-	playerValue := &objectPlayerMasksRebuildPlayer4E8110{name: "player", unit: stale}
+	stale := &rebuildPlayerFriendListStateObject4E8110{name: "stale"}
+	replacement := &rebuildPlayerFriendListStateObject4E8110{name: "replacement"}
+	playerValue := &rebuildPlayerFriendListStatePlayer4E8110{name: "player", unit: stale}
 	player := playerValue
-	obj := &objectPlayerMasksRebuildObject4E8110{name: "obj", classLow: 0x6}
+	obj := &rebuildPlayerFriendListStateObject4E8110{name: "obj", classLow: 0x6}
 	first := obj
 	var events []string
-	hooks := objectPlayerMasksRebuildTestHooks4E8110(&events, &player, &first,
-		func(unit, _ *objectPlayerMasksRebuildObject4E8110) int32 {
+	hooks := rebuildPlayerFriendListStateTestHooks4E8110(&events, &player, &first,
+		func(unit, _ *rebuildPlayerFriendListStateObject4E8110) int32 {
 			if unit != replacement {
 				t.Fatalf("unit = %p, want live replacement %p", unit, replacement)
 			}
 			return 0
 		},
 	)
-	baseStore35 := hooks.storeHostilityDirtyMask
-	hooks.storeHostilityDirtyMask = func(current *objectPlayerMasksRebuildObject4E8110, value uint32) {
+	baseStore35 := hooks.storeFriendListDirtyMask
+	hooks.storeFriendListDirtyMask = func(current *rebuildPlayerFriendListStateObject4E8110, value uint32) {
 		baseStore35(current, value)
 		playerValue.unit = replacement
 	}
 
-	objectPlayerMasksRebuild4E8110(3, hooks)
+	rebuildPlayerFriendListState4E8110(3, hooks)
 	if !containsObjectPlayerMasksRebuildEvent4E8110(events, "unit:player") ||
-		!containsObjectPlayerMasksRebuildEvent4E8110(events, "hostile:replacement:obj") ||
-		containsObjectPlayerMasksRebuildEvent4E8110(events, "hostile:stale:obj") {
+		!containsObjectPlayerMasksRebuildEvent4E8110(events, "friendly:replacement:obj") ||
+		containsObjectPlayerMasksRebuildEvent4E8110(events, "friendly:stale:obj") {
 		t.Fatalf("events = %v, want live replacement only", events)
 	}
 }

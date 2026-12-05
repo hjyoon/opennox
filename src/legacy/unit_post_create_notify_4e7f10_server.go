@@ -2,22 +2,22 @@ package legacy
 
 import "github.com/opennox/opennox/v1/server"
 
-type unitPostCreateNotifyNativeDeps4E7F10 struct {
-	firstPlayer func() *server.Player
-	nextPlayer  func(*server.Player) *server.Player
-	isHostile   func(*server.Object, *server.Object) int32
+type initObjectFriendListNativeDeps4E7F10 struct {
+	firstPlayer       func() *server.Player
+	nextPlayer        func(*server.Player) *server.Player
+	isFriendlyForSync func(*server.Object, *server.Object) int32
 }
 
-func unitPostCreateNotifyNative4E7F10(
+func initObjectFriendListNative4E7F10(
 	obj *server.Object,
-	deps unitPostCreateNotifyNativeDeps4E7F10,
+	deps initObjectFriendListNativeDeps4E7F10,
 ) *server.Player {
-	return unitPostCreateNotify4E7F10(obj, unitPostCreateNotifyHooks4E7F10[*server.Object, *server.Player]{
-		storeHostilityDirtyMask: func(obj *server.Object, value uint32) {
-			obj.HostilityDirtyMask = value
+	return initObjectFriendList4E7F10(obj, initObjectFriendListHooks4E7F10[*server.Object, *server.Player]{
+		storeFriendListDirtyMask: func(obj *server.Object, value uint32) {
+			obj.FriendListDirtyMask = value
 		},
-		storeHostilityMask: func(obj *server.Object, value uint32) {
-			obj.HostilityMask = value
+		storeFriendListPlayerMask: func(obj *server.Object, value uint32) {
+			obj.FriendListPlayerMask = value
 		},
 		firstPlayer: deps.firstPlayer,
 		loadPlayerInd: func(player *server.Player) uint8 {
@@ -26,12 +26,12 @@ func unitPostCreateNotifyNative4E7F10(
 		loadPlayerUnit: func(player *server.Player) *server.Object {
 			return player.PlayerUnit
 		},
-		isHostile: deps.isHostile,
-		loadHostilityDirtyMask: func(obj *server.Object) uint32 {
-			return obj.HostilityDirtyMask
+		isFriendlyForSync: deps.isFriendlyForSync,
+		loadFriendListDirtyMask: func(obj *server.Object) uint32 {
+			return obj.FriendListDirtyMask
 		},
-		loadHostilityMask: func(obj *server.Object) uint32 {
-			return obj.HostilityMask
+		loadFriendListPlayerMask: func(obj *server.Object) uint32 {
+			return obj.FriendListPlayerMask
 		},
 		nextPlayer: deps.nextPlayer,
 	})

@@ -2,41 +2,44 @@ package server
 
 import "github.com/opennox/opennox/v1/common/ntype"
 
-type objectPlayerMasksClearNativeDeps4E80C0 struct {
+type clearPlayerFriendListStateNativeDeps4E80C0 struct {
 	firstObject func() *Object
 	nextObject  func(*Object) *Object
 }
 
-func objectPlayerMasksClearNative4E80C0(
+func clearPlayerFriendListStateNative4E80C0(
 	playerInd uint32,
-	deps objectPlayerMasksClearNativeDeps4E80C0,
+	deps clearPlayerFriendListStateNativeDeps4E80C0,
 ) *Object {
-	return objectPlayerMasksClear4E80C0(playerInd, objectPlayerMasksClearHooks4E80C0[*Object]{
+	return clearPlayerFriendListState4E80C0(playerInd, clearPlayerFriendListStateHooks4E80C0[*Object]{
 		firstObject: deps.firstObject,
-		loadHostilityMask: func(obj *Object) uint32 {
-			return obj.HostilityMask
+		loadFriendListPlayerMask: func(obj *Object) uint32 {
+			return obj.FriendListPlayerMask
 		},
-		loadHostilityDirtyMask: func(obj *Object) uint32 {
-			return obj.HostilityDirtyMask
+		loadFriendListDirtyMask: func(obj *Object) uint32 {
+			return obj.FriendListDirtyMask
 		},
-		storeHostilityMask: func(obj *Object, value uint32) {
-			obj.HostilityMask = value
+		storeFriendListPlayerMask: func(obj *Object, value uint32) {
+			obj.FriendListPlayerMask = value
 		},
-		storeHostilityDirtyMask: func(obj *Object, value uint32) {
-			obj.HostilityDirtyMask = value
+		storeFriendListDirtyMask: func(obj *Object, value uint32) {
+			obj.FriendListDirtyMask = value
 		},
 		nextObject: deps.nextObject,
 	})
 }
 
-// ClearObjectPlayerMasks4E80C0 clears one player bit from both relationship
-// masks of every active object. Conversion to uint32 retains the original
-// IA-32 stack argument before its low-five-bit shift-count masking.
-func (s *Server) ClearObjectPlayerMasks4E80C0(playerInd ntype.PlayerInd) {
-	objectPlayerMasksClearNative4E80C0(uint32(playerInd), objectPlayerMasksClearNativeDeps4E80C0{
+// ClearPlayerFriendListState_4E80C0 clears a player's friend-list bits from every active object.
+func (s *Server) ClearPlayerFriendListState_4E80C0(playerInd ntype.PlayerInd) {
+	clearPlayerFriendListStateNative4E80C0(uint32(playerInd), clearPlayerFriendListStateNativeDeps4E80C0{
 		firstObject: s.Objs.First,
 		nextObject: func(obj *Object) *Object {
 			return obj.Next()
 		},
 	})
+}
+
+// Deprecated: Use ClearPlayerFriendListState_4E80C0.
+func (s *Server) ClearObjectPlayerMasks4E80C0(playerInd ntype.PlayerInd) {
+	s.ClearPlayerFriendListState_4E80C0(playerInd)
 }

@@ -2,47 +2,46 @@ package server
 
 import "github.com/opennox/opennox/v1/common/ntype"
 
-type objectPlayerMasksRebuildNativeDeps4E8110 struct {
-	playerByInd func(int32) *Player
-	firstObject func() *Object
-	nextObject  func(*Object) *Object
-	isHostile   func(*Object, *Object) int32
+type rebuildPlayerFriendListStateNativeDeps4E8110 struct {
+	playerByInd       func(int32) *Player
+	firstObject       func() *Object
+	nextObject        func(*Object) *Object
+	isFriendlyForSync func(*Object, *Object) int32
 }
 
-func objectPlayerMasksRebuildNative4E8110(
+func rebuildPlayerFriendListStateNative4E8110(
 	playerInd int32,
-	deps objectPlayerMasksRebuildNativeDeps4E8110,
+	deps rebuildPlayerFriendListStateNativeDeps4E8110,
 ) *Object {
-	return objectPlayerMasksRebuild4E8110(playerInd, objectPlayerMasksRebuildHooks4E8110[*Object, *Player]{
+	return rebuildPlayerFriendListState4E8110(playerInd, rebuildPlayerFriendListStateHooks4E8110[*Object, *Player]{
 		playerByInd: deps.playerByInd,
 		firstObject: deps.firstObject,
-		loadHostilityMask: func(obj *Object) uint32 {
-			return obj.HostilityMask
+		loadFriendListPlayerMask: func(obj *Object) uint32 {
+			return obj.FriendListPlayerMask
 		},
-		loadHostilityDirtyMask: func(obj *Object) uint32 {
-			return obj.HostilityDirtyMask
+		loadFriendListDirtyMask: func(obj *Object) uint32 {
+			return obj.FriendListDirtyMask
 		},
 		loadClassLow: func(obj *Object) uint8 {
 			return uint8(obj.ObjClass)
 		},
-		storeHostilityMask: func(obj *Object, value uint32) {
-			obj.HostilityMask = value
+		storeFriendListPlayerMask: func(obj *Object, value uint32) {
+			obj.FriendListPlayerMask = value
 		},
-		storeHostilityDirtyMask: func(obj *Object, value uint32) {
-			obj.HostilityDirtyMask = value
+		storeFriendListDirtyMask: func(obj *Object, value uint32) {
+			obj.FriendListDirtyMask = value
 		},
 		loadPlayerUnit: func(player *Player) *Object {
 			return player.PlayerUnit
 		},
-		isHostile:  deps.isHostile,
-		nextObject: deps.nextObject,
+		isFriendlyForSync: deps.isFriendlyForSync,
+		nextObject:        deps.nextObject,
 	})
 }
 
-// RebuildObjectPlayerMasks4E8110 clears and recomputes one player's relation
-// bit across the active object list, retaining the terminal null EAX artifact.
-func (s *Server) RebuildObjectPlayerMasks4E8110(playerInd int32) *Object {
-	return objectPlayerMasksRebuildNative4E8110(playerInd, objectPlayerMasksRebuildNativeDeps4E8110{
+// RebuildPlayerFriendListState_4E8110 refreshes a player's friend-list bits across the active object list.
+func (s *Server) RebuildPlayerFriendListState_4E8110(playerInd int32) *Object {
+	return rebuildPlayerFriendListStateNative4E8110(playerInd, rebuildPlayerFriendListStateNativeDeps4E8110{
 		playerByInd: func(ind int32) *Player {
 			return s.Players.ByInd(ntype.PlayerInd(ind))
 		},
@@ -50,6 +49,11 @@ func (s *Server) RebuildObjectPlayerMasks4E8110(playerInd int32) *Object {
 		nextObject: func(obj *Object) *Object {
 			return obj.Next()
 		},
-		isHostile: s.isHostileMimicResult4E7F90,
+		isFriendlyForSync: s.friendListRelationResult_4E7F90,
 	})
+}
+
+// Deprecated: Use RebuildPlayerFriendListState_4E8110.
+func (s *Server) RebuildObjectPlayerMasks4E8110(playerInd int32) *Object {
+	return s.RebuildPlayerFriendListState_4E8110(playerInd)
 }

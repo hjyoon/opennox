@@ -201,9 +201,9 @@ func (f *dispatchFixture519410) change(field string, value uint32) {
 	case "field5":
 		u.XStatusFlags = value
 	case "friend_pending":
-		u.HostilityDirtyMask = value
+		u.FriendListDirtyMask = value
 	case "friend_value":
-		u.HostilityMask = value
+		u.FriendListPlayerMask = value
 	case "seen":
 		u.KnownPlayerMask = value
 	case "pending":
@@ -344,9 +344,9 @@ func (f *dispatchFixture519410) expectedWrites(want [][]byte, writes [][3]uint32
 			case 56:
 				target = unsafe.Pointer(&u.PosVec.X)
 			case 140:
-				target = unsafe.Pointer(&u.HostilityDirtyMask)
+				target = unsafe.Pointer(&u.FriendListDirtyMask)
 			case 144:
-				target = unsafe.Pointer(&u.HostilityMask)
+				target = unsafe.Pointer(&u.FriendListPlayerMask)
 			case 148:
 				target = unsafe.Pointer(&u.KnownPlayerMask)
 			case 152:
@@ -399,7 +399,7 @@ func (f *dispatchFixture519410) state() map[string]any {
 			return nil
 		}
 	}
-	return map[string]any{"fields": map[string]uint32{"object_class": uint32(u.ObjClass), "flags": uint32(u.ObjFlags), "field5": u.XStatusFlags, "position_x": math.Float32bits(u.PosVec.X), "friend_pending": u.HostilityDirtyMask, "friend_value": u.HostilityMask, "seen": u.KnownPlayerMask, "pending": u.PendingSyncMask}, "state_words": u.RecipientSyncFlags, "recipient_update": labelUpdate(f.recipient.Value.UpdateData), "cached_update_player": labelPlayer(f.update.Value.Player)}
+	return map[string]any{"fields": map[string]uint32{"object_class": uint32(u.ObjClass), "flags": uint32(u.ObjFlags), "field5": u.XStatusFlags, "position_x": math.Float32bits(u.PosVec.X), "friend_pending": u.FriendListDirtyMask, "friend_value": u.FriendListPlayerMask, "seen": u.KnownPlayerMask, "pending": u.PendingSyncMask}, "state_words": u.RecipientSyncFlags, "recipient_update": labelUpdate(f.recipient.Value.UpdateData), "cached_update_player": labelPlayer(f.update.Value.Player)}
 }
 func (f *dispatchFixture519410) invoke(native bool) (byte, bool) {
 	recipient, unit := &f.recipient.Value, f.unit()

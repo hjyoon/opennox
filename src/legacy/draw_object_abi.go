@@ -18,5 +18,5 @@ import (
 
 //export nox_xxx_drawObject_4C4770_draw
 func nox_xxx_drawObject_4C4770_draw(vp *nox_draw_viewport_t, dr *nox_drawable, img unsafe.Pointer) {
-	drawObject4C4770((*noxrender.Viewport)(unsafe.Pointer(vp)), asDrawable(dr), noxrender.ImageHandle(img))
+	drawSpriteWithWorldLight_4C4770((*noxrender.Viewport)(unsafe.Pointer(vp)), asDrawable(dr), noxrender.ImageHandle(img))
 }

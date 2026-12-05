@@ -10,6 +10,9 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
+// DefaultGrayColorOffset_85B7B8 is the PE32 color initialized at GAME.EXE 004A94DA.
+const DefaultGrayColorOffset_85B7B8 = 0x85B7B8 - 0x85B3FC
+
 func sortPaletteColors(colors [][4]byte) {
 	// Pack the original index into the low byte and sort by the unsigned
 	// little-endian word, matching the order used by the display palette.

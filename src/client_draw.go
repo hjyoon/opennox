@@ -317,7 +317,7 @@ func (c *Client) drawWorldScene_475810(viewport *noxrender.Viewport) {
 func (c *Client) applyMotionDrawQuality_4765F0(vp *noxrender.Viewport) {
 	c.savedHighResFloors_6E008C = legacy.Get_nox_client_highResFloors_154952()
 	c.savedHighResFrontWalls_6E0090 = legacy.Get_nox_client_highResFrontWalls_80820()
-	if dr := c.ClientPlayerUnit(); dr != nil && !nox_client_lockHighResFloors_1193152 {
+	if dr := c.ClientPlayerUnit(); dr != nil && !lockHighResFloors_6F7A54 {
 		animation := dr.AnimationState
 		if (animation == 3 || animation == 6 || animation == 45) && (vp.World.Min.X-c.previousQualityViewX_6E0100 >= 4 || vp.World.Min.Y-c.previousQualityViewY_6E0104 >= 4) {
 			legacy.Set_nox_client_highResFloors_154952(0)
@@ -371,7 +371,7 @@ func (c *Client) queueWorldWalls_475810(vp *noxrender.Viewport, xmin, ymin int) 
 	xend := xmin + vp.Size.X/common.GridStep + 3
 	yend := ymin + vp.Size.Y/common.GridStep + 5
 	c.srv.Walls.EachMapWallInGridRect(image.Rect(xmin, ymin, xend, yend), func(wl *server.Wall) {
-		if c.srv.Walls.DefByInd(int(wl.TileIndex)).Flags&4 != 0 {
+		if c.srv.Walls.DefByInd(int(wl.TileIndex)).Flags&server.WallDefOmitFromRenderQueue != 0 {
 			return
 		}
 		if wl.WallFlags.Has(wall.FlagFront) {
@@ -390,14 +390,14 @@ func (c *Client) nox_client_drawBackWalls(vp *noxrender.Viewport) {
 }
 
 func (c *Client) nox_client_maybeDrawFrontWalls(vp *noxrender.Viewport) { // nox_client_maybeDrawFrontWalls_475810_F
-	if nox_client_drawFrontWalls_80812 {
+	if drawFrontWalls_59ABAC {
 		for _, wl := range c.FrontWalls {
 			legacy.Nox_xxx_drawWalls_473C10(vp, wl)
 		}
 	} else {
 		for _, wl := range c.FrontWalls {
 			wl.SightSegments = 0
-			wl.WallFlags &^= wall.Flag1 | wall.FlagFront
+			wl.WallFlags &^= server.WallFlagDrawThisPass | wall.FlagFront
 		}
 	}
 	c.FrontWalls = c.FrontWalls[:0]
@@ -885,19 +885,19 @@ func (c *Client) accumulateLightCell_4695E0(column, row int, lightColor noxrende
 func (c *Client) drawFloor_481C20(vp *noxrender.Viewport) {
 	legacy.AdvanceFloorStampPass_5ACD44()
 	worldOrigin := vp.ToWorldPos(image.Pt(0, 0))
-	if !nox_client_texturedFloors_154956 && legacy.FloorTexturesRequired_6F7A58() == 1 {
-		nox_client_texturedFloors2_154960 = false
-		nox_client_texturedFloors_154956 = true
+	if !texturedFloors_5ACD4C && legacy.FloorTexturesRequired_6F7A58() == 1 {
+		texturedFloorPreference_5ACD50 = false
+		texturedFloors_5ACD4C = true
 		selectFloorDrawFunctions_481420()
 	}
-	if legacy.FloorTexturesRequired_6F7A58() == 1 && !nox_client_texturedFloors2_154960 && c.srv.Frame()%30 == 0 && legacy.VisibleFloorRequiresTextures_482570(vp) == 0 {
+	if legacy.FloorTexturesRequired_6F7A58() == 1 && !texturedFloorPreference_5ACD50 && c.srv.Frame()%30 == 0 && legacy.VisibleFloorRequiresTextures_482570(vp) == 0 {
 		legacy.SetFloorTexturesRequired_6F7A58(0)
-		nox_client_texturedFloors_154956 = nox_client_texturedFloors2_154960
+		texturedFloors_5ACD4C = texturedFloorPreference_5ACD50
 		selectFloorDrawFunctions_481420()
 	}
 	legacy.BeginFloorFrame(vp)
 	defer legacy.EndFloorFrame()
-	if nox_client_texturedFloors_154956 {
+	if texturedFloors_5ACD4C {
 		c.drawTexturedFloor_481C20(vp, worldOrigin)
 	} else {
 		c.drawSolidFloor_481C20(vp, worldOrigin)

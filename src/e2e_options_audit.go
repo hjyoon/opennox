@@ -186,9 +186,9 @@ func optionsAuditVideoValue(id uint) bool {
 	case 2016:
 		return legacy.Get_nox_client_fadeObjects_80836() != 0
 	case 2017:
-		return nox_client_showTooltips_80840
+		return showTooltips_59ABC8
 	case 2020:
-		return nox_client_drawFrontWalls_80812
+		return drawFrontWalls_59ABAC
 	case 2021:
 		return legacy.Get_nox_client_translucentFrontWalls_805844() != 0
 	case 2022:
@@ -196,9 +196,9 @@ func optionsAuditVideoValue(id uint) bool {
 	case 2031:
 		return legacy.Get_nox_client_highResFloors_154952() != 0
 	case 2032:
-		return nox_client_lockHighResFloors_1193152
+		return lockHighResFloors_6F7A54
 	case 2033:
-		return nox_client_texturedFloors2_154960
+		return texturedFloorPreference_5ACD50
 	case 2052:
 		return noxflags.HasEngine(noxflags.EngineNoSoftLights)
 	case 2040:
@@ -373,7 +373,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 			checked := win != nil && win.DrawData().StateFlags&4 != 0
 			a.check(live != before && checked == live, fmt.Sprintf("video %d toggled", id), fmt.Sprintf("before=%t live=%t checked=%t", before, live, checked))
 			if id == 2033 {
-				a.check(nox_client_texturedFloors_154956 == live, "floor renderer linked", fmt.Sprintf("draw=%t option=%t", nox_client_texturedFloors_154956, live))
+				a.check(texturedFloors_5ACD4C == live, "floor renderer linked", fmt.Sprintf("draw=%t option=%t", texturedFloors_5ACD4C, live))
 			}
 			if id == 2040 {
 				a.check(renderGUIPreference_59ABC0 == live, "GUI renderer linked", fmt.Sprintf("draw=%t option=%t", renderGUIPreference_59ABC0, live))

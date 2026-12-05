@@ -338,7 +338,7 @@ func (c *clientSight) collectSightWalls_496150(vp *noxrender.Viewport, walls Wal
 			}
 			def := walls.DefByInd(int(wl.TileIndex))
 			if def.Flags&server.WallDefBlocksSight == 0 {
-				wl.WallFlags |= wall.Flag1
+				wl.WallFlags |= server.WallFlagDrawThisPass
 				if int(wl.GridY)*common.GridStep <= c.sightViewCenter_6FD938.Y {
 					wl.WallFlags &^= wall.FlagFront
 				} else {
@@ -350,7 +350,7 @@ func (c *clientSight) collectSightWalls_496150(vp *noxrender.Viewport, walls Wal
 			} else {
 				if wl.WallFlags.Has(wall.FlagWindow) {
 					if (int32(c.sightViewCenter_6FD938.X)-wallX-11)*(int32(c.sightViewCenter_6FD938.X)-wallX-11)+(int32(c.sightViewCenter_6FD938.Y)-wallY-11)*(int32(c.sightViewCenter_6FD938.Y)-wallY-11) < 3600 {
-						wl.WallFlags |= wall.Flag1
+						wl.WallFlags |= server.WallFlagDrawThisPass
 						continue
 					}
 				}
@@ -539,7 +539,7 @@ func (c *clientSight) emitSightPolygon_496150(vp *noxrender.Viewport, walls Wall
 			case sightKindWall:
 				wl := walls.GetWallAtGrid(image.Pt(int(ss.WallPos.X), int(ss.WallPos.Y)))
 				wl.Explored = 1
-				wl.WallFlags |= wall.Flag1
+				wl.WallFlags |= server.WallFlagDrawThisPass
 				if endPoint.X < startPoint.X {
 					wl.WallFlags |= wall.FlagFront
 				}

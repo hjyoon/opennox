@@ -45,13 +45,13 @@ func (c *guiAdvOptions) Init(cli *Client) {
 		{ID: 2014, Bool: &guiCon.translucent, TextID: "AdVidOpt.wnd:TranslucentConsole"},
 		{ID: 2015, Bool: &c.cli.r.Part.RenderGlow, TextID: "AdVidOpt.wnd:RenderGlow"},
 		{ID: 2016, CFlag: legacy.Get_nox_client_fadeObjects_80836_ptr(), TextID: "AdVidOpt.wnd:FadeObjects"},
-		{ID: 2017, Bool: &nox_client_showTooltips_80840, TextID: "AdVidOpt.wnd:ShowTooltips"},
-		{ID: 2020, Bool: &nox_client_drawFrontWalls_80812, TextID: "AdVidOpt.wnd:DrawFrontWalls"},
+		{ID: 2017, Bool: &showTooltips_59ABC8, TextID: "AdVidOpt.wnd:ShowTooltips"},
+		{ID: 2020, Bool: &drawFrontWalls_59ABAC, TextID: "AdVidOpt.wnd:DrawFrontWalls"},
 		{ID: 2021, CFlag: legacy.Get_nox_client_translucentFrontWalls_805844_ptr(), TextID: "AdVidOpt.wnd:TranslucentFrontWalls"},
 		{ID: 2022, CFlag: legacy.Get_nox_client_highResFrontWalls_80820_ptr(), TextID: "AdVidOpt.wnd:InterlacedFrontWalls"},
 		{ID: 2031, CFlag: legacy.Get_nox_client_highResFloors_154952_ptr(), TextID: "AdVidOpt.wnd:InterlacedFloors"},
-		{ID: 2032, Bool: &nox_client_lockHighResFloors_1193152, TextID: "AdVidOpt.wnd:LockHiResFloors"},
-		{ID: 2033, Bool: &nox_client_texturedFloors2_154960, TextID: "AdVidOpt.wnd:FlatShadedFloors"},
+		{ID: 2032, Bool: &lockHighResFloors_6F7A54, TextID: "AdVidOpt.wnd:LockHiResFloors"},
+		{ID: 2033, Bool: &texturedFloorPreference_5ACD50, TextID: "AdVidOpt.wnd:FlatShadedFloors"},
 		{ID: 2052, Flag: noxflags.EngineNoSoftLights, Text: "Disable Soft Light", TextKO: "부드러운 조명 끄기", TextID: "AdVidOpt.wnd:NoSoftLights"},
 		{ID: 2040, Bool: &renderGUIEnabled_59ABBC, TextID: "AdVidOpt.wnd:RenderGUI"},
 	}
@@ -110,14 +110,14 @@ func (c *guiAdvOptions) nox_client_advVideoOptsProc_4CB5D0(win *gui.Window, ev g
 			win.DrawData().SetStateFlags(0x4, true)
 			return nil
 		case 2033:
-			v := nox_client_texturedFloors2_154960
-			nox_client_texturedFloors2_154960 = !v
-			nox_client_texturedFloors_154956 = !v
+			enableTextures := !texturedFloorPreference_5ACD50
+			texturedFloorPreference_5ACD50 = enableTextures
+			texturedFloors_5ACD4C = enableTextures
 			selectFloorDrawFunctions_481420()
 			legacy.SetFloorTexturesRequired_6F7A58(0)
 			return nil
 		case 2099:
-			detectBestVideoSettings()
+			applyBestVideoSettings_4445C0()
 			c.nox_client_advVideoOptsLoad()
 			if par := win.Parent(); par != nil {
 				par.DispatchWindowMessage(ev)

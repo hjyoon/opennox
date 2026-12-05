@@ -28,11 +28,11 @@ const (
 )
 
 var (
-	legacyUnlockSurface = false
-	legacyGamma2Set     = false
-	legacyGamma2        = 1.0
-	legacyGamma         = 50
-	legacyProfiled      = 0
+	legacyUnlockSurface          = false
+	legacyGamma2Set              = false
+	legacyGamma2                 = 1.0
+	legacyGamma                  = 50
+	videoHardwareProfiled_699174 = 0 // GAME.EXE 0044481E sets this PE32 zero-initialized flag.
 )
 
 func writeLegacyConfigOrLog(path string) {
@@ -192,7 +192,7 @@ func parseLegacyConfigSettings_431890(sect cfg.Section) error {
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			nox_client_drawFrontWalls_80812 = v != 0
+			drawFrontWalls_59ABAC = v != 0
 		case "TranslucentFrontWalls":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
@@ -216,18 +216,18 @@ func parseLegacyConfigSettings_431890(sect cfg.Section) error {
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			nox_client_lockHighResFloors_1193152 = v != 0
+			lockHighResFloors_6F7A54 = v != 0
 		case "TexturedFloors":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			nox_client_texturedFloors_154956 = v != 0
+			texturedFloors_5ACD4C = v != 0
 			selectFloorDrawFunctions_481420()
 			if v != 0 {
 				legacy.SetFloorTexturesRequired_6F7A58(0)
 			}
-			nox_client_texturedFloors2_154960 = nox_client_texturedFloors_154956
+			texturedFloorPreference_5ACD50 = texturedFloors_5ACD4C
 		case "TranslucentConsole":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
@@ -274,7 +274,7 @@ func parseLegacyConfigSettings_431890(sect cfg.Section) error {
 			if err != nil {
 				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 			}
-			legacyProfiled = v
+			videoHardwareProfiled_699174 = v
 		case "SanctuaryHelp":
 			v, err := strconv.Atoi(kv.Value)
 			if err != nil {
@@ -719,12 +719,12 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	sect.Set("ServerName", encodeLegacyConfigServerName_433890())
 	sect.Set("UnlockSurface", strconv.Itoa(bool2int(legacyUnlockSurface)))
 	sect.Set("SoftShadowEdge", strconv.Itoa(bool2int(noxflags.HasEngine(noxflags.EngineSoftShadowEdge))))
-	sect.Set("DrawFrontWalls", strconv.Itoa(bool2int(nox_client_drawFrontWalls_80812)))
+	sect.Set("DrawFrontWalls", strconv.Itoa(bool2int(drawFrontWalls_59ABAC)))
 	sect.Set("TranslucentFrontWalls", strconv.Itoa(int(legacy.Get_nox_client_translucentFrontWalls_805844())))
 	sect.Set("HighResFrontWalls", strconv.Itoa(int(legacy.Get_nox_client_highResFrontWalls_80820())))
 	sect.Set("HighResFloors", strconv.Itoa(int(legacy.Get_nox_client_highResFloors_154952())))
-	sect.Set("LockHighResFloors", strconv.Itoa(bool2int(nox_client_lockHighResFloors_1193152)))
-	sect.Set("TexturedFloors", strconv.Itoa(bool2int(nox_client_texturedFloors_154956)))
+	sect.Set("LockHighResFloors", strconv.Itoa(bool2int(lockHighResFloors_6F7A54)))
+	sect.Set("TexturedFloors", strconv.Itoa(bool2int(texturedFloors_5ACD4C)))
 	sect.Set("TranslucentConsole", strconv.Itoa(bool2int(guiCon.translucent)))
 	sect.Set("RenderGlow", strconv.Itoa(bool2int(noxClient.r.Part.RenderGlow)))
 	sect.Set("RenderGUI", strconv.Itoa(bool2int(renderGUIEnabled_59ABBC)))
@@ -733,7 +733,7 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 	sect.Set("TrackData", strconv.Itoa(int(getCampaignProgressFlags_578DF0())))
 	sect.Set("SysopPassword", legacy.SysopPassword_40A630())
 	sect.Set("ServerPassword", alloc.GoString16S(settings.JoinPassword[:]))
-	sect.Set("Profiled", strconv.Itoa(bool2int(legacyProfiled != 0)))
+	sect.Set("Profiled", strconv.Itoa(bool2int(videoHardwareProfiled_699174 != 0)))
 	sect.Set("SanctuaryHelp", strconv.Itoa(int(legacy.Get_nox_server_sanctuaryHelp_54276())))
 	sect.Set("MaxPacketLossPct", strconv.Itoa(int(memmap.Uint32(0x587000, legacyConfigMaxPacketLossOffset_59AD80))))
 	sect.Set("SendMessageOfTheDay", strconv.Itoa(int(legacy.Get_nox_server_sendMotd_108752())))

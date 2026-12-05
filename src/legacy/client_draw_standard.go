@@ -27,7 +27,7 @@ func init() {
 func drawStaticThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
 	data := (*staticDrawRecord)(drawable.DrawData)
 	if data != nil && (drawable.ObjClass&0x40000 == 0 || drawable.ObjFlags&0x1000000 != 0) {
-		drawObject4C4770(viewport, drawable, data.image)
+		drawSpriteWithWorldLight_4C4770(viewport, drawable, data.image)
 	}
 	return 1
 }
@@ -36,7 +36,7 @@ func drawStaticRandomThing(viewport *noxrender.Viewport, drawable *client.Drawab
 	data := (*randomDrawRecord)(drawable.DrawData)
 	if data != nil && data.images != nil && drawable.AnimationFrame < uint32(data.count) {
 		image := unsafe.Slice(data.images, int(data.count))[drawable.AnimationFrame]
-		drawObject4C4770(viewport, drawable, image)
+		drawSpriteWithWorldLight_4C4770(viewport, drawable, image)
 	}
 	return 1
 }
@@ -127,7 +127,7 @@ func drawDoor_4BC9E0(viewport *noxrender.Viewport, drawable *client.Drawable) in
 	frame := drawable.AngleOrIdleState
 	if data := (*randomDrawRecord)(drawable.DrawData); data != nil && data.images != nil && frame < data.count {
 		img := unsafe.Slice(data.images, int(data.count))[frame]
-		drawObject4C4770(viewport, drawable, img)
+		drawSpriteWithWorldLight_4C4770(viewport, drawable, img)
 	}
 	door := drawable.UnionDoor()
 	if !noxflags.HasGame(noxflags.GameModeQuest) || door.LockOverlayState != 1 {
@@ -175,7 +175,7 @@ func drawDoor_4BC9E0(viewport *noxrender.Viewport, drawable *client.Drawable) in
 
 func drawLegacyAnimationFrame(viewport *noxrender.Viewport, drawable *client.Drawable, images *noxrender.ImageHandle, count, frame int32) {
 	image := unsafe.Slice(images, int(count))[frame]
-	drawObject4C4770(viewport, drawable, image)
+	drawSpriteWithWorldLight_4C4770(viewport, drawable, image)
 }
 
 func Get_nox_thing_static_draw() unsafe.Pointer {

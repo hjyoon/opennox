@@ -29,13 +29,13 @@ const (
 )
 
 var (
-	nox_video_renderTargetFlags          = 0
-	nox_client_texturedFloors_154956     = true
-	nox_client_texturedFloors2_154960    = true
-	nox_client_lockHighResFloors_1193152 = false
-	nox_client_showTooltips_80840        = true
-	nox_client_drawFrontWalls_80812      = true
-	viewportWorldOffset_6E0080           image.Point // PE32 X at 006E0080 and Y at 006E0084.
+	nox_video_renderTargetFlags    = 0
+	texturedFloors_5ACD4C          = true      // PE32 file offset 0x1ACD4C. GAME.EXE 00444729 enables floor textures.
+	texturedFloorPreference_5ACD50 = true      // PE32 file offset 0x1ACD50. GAME.EXE 004CB722 saves the selected preference.
+	lockHighResFloors_6F7A54       = false     // GAME.EXE 00444723 sets this PE32 zero-initialized flag.
+	showTooltips_59ABC8            = true      // PE32 file offset 0x19ABC8. GAME.EXE 00444652 enables tooltips.
+	drawFrontWalls_59ABAC          = true      // PE32 file offset 0x19ABAC. GAME.EXE 0044470B enables front walls.
+	viewportWorldOffset_6E0080     image.Point // PE32 X at 006E0080 and Y at 006E0084.
 )
 
 type sightScanline struct {
@@ -104,7 +104,7 @@ func viewportWorldToScreen_4739A0(worldPos image.Point) image.Point {
 func viewportWorldToScreenY_4739D0(worldY int) int { return worldY - viewportWorldOffset_6E0080.Y }
 
 func get_nox_client_texturedFloors_154956() bool {
-	return nox_client_texturedFloors_154956
+	return texturedFloors_5ACD4C
 }
 
 func applyViewportRenderClip_437260() {
@@ -126,79 +126,76 @@ func updateCameraCenter_435600(centerX, centerY int) {
 	vp.World.Max.Y = centerY + vp.CameraShakeY
 }
 
-func detectBestVideoSettings() {
-	const cfg = 450
-	cut := 0
-	*memmap.PtrUint32(0x587000, 80808) = 1
-	*memmap.PtrUint32(0x587000, 80816) = 1
-	nox_client_showTooltips_80840 = true
+// applyBestVideoSettings_4445C0 applies the renderer settings of the highest
+// GAME.EXE CPU profile. The original selector starts at PE32 file offset 0x0445C0.
+func applyBestVideoSettings_4445C0() {
+	const processorPresetMHz = 450
+	viewportSizePercent := 0
+	*memmap.PtrUint32(0x587000, legacy.WallAndDoorSightClippingOffset_59ABA8) = 1
+	*memmap.PtrUint32(0x587000, legacy.WallGradientLightingOffset_59ABB0) = 1
+	showTooltips_59ABC8 = true
 	renderGUIEnabled_59ABBC = true
 	renderGUIPreference_59ABC0 = true
-	if cfg == 0 {
-		//v4 = 8
-		cut = 75
-		nox_client_drawFrontWalls_80812 = false
+	if processorPresetMHz == 0 {
+		viewportSizePercent = 75
+		drawFrontWalls_59ABAC = false
 		legacy.Set_nox_client_translucentFrontWalls_805844(0)
 		legacy.Set_nox_client_highResFrontWalls_80820(0)
 		legacy.Set_nox_client_highResFloors_154952(0)
-		nox_client_lockHighResFloors_1193152 = false
-		nox_client_texturedFloors_154956 = true
+		lockHighResFloors_6F7A54 = false
+		texturedFloors_5ACD4C = true
 		guiCon.translucent = false
 		noxClient.r.Part.RenderGlow = false
 		legacy.Set_nox_client_fadeObjects_80836(0)
 		noxflags.UnsetEngine(noxflags.EngineSoftShadowEdge)
 		legacy.Set_nox_client_renderBubbles_80844(0)
-	} else if cfg == 200 {
-		//v4 = 8
-		cut = 85
-		nox_client_drawFrontWalls_80812 = true
+	} else if processorPresetMHz == 200 {
+		viewportSizePercent = 85
+		drawFrontWalls_59ABAC = true
 		legacy.Set_nox_client_translucentFrontWalls_805844(0)
 		legacy.Set_nox_client_highResFrontWalls_80820(0)
 		legacy.Set_nox_client_highResFloors_154952(0)
-		nox_client_lockHighResFloors_1193152 = false
-		nox_client_texturedFloors_154956 = true
+		lockHighResFloors_6F7A54 = false
+		texturedFloors_5ACD4C = true
 		guiCon.translucent = false
 		noxClient.r.Part.RenderGlow = false
 		legacy.Set_nox_client_fadeObjects_80836(0)
 		noxflags.UnsetEngine(noxflags.EngineSoftShadowEdge)
 		legacy.Set_nox_client_renderBubbles_80844(0)
-	} else if cfg == 266 {
-		//v4 = 8
-		cut = 100
-		nox_client_drawFrontWalls_80812 = true
+	} else if processorPresetMHz == 266 {
+		viewportSizePercent = 100
+		drawFrontWalls_59ABAC = true
 		legacy.Set_nox_client_translucentFrontWalls_805844(1)
 		legacy.Set_nox_client_highResFrontWalls_80820(1)
 		legacy.Set_nox_client_highResFloors_154952(1)
-		nox_client_lockHighResFloors_1193152 = false
-		nox_client_texturedFloors_154956 = true
+		lockHighResFloors_6F7A54 = false
+		texturedFloors_5ACD4C = true
 		guiCon.translucent = false
 		noxClient.r.Part.RenderGlow = true
 		legacy.Set_nox_client_fadeObjects_80836(1)
 		noxflags.SetEngine(noxflags.EngineSoftShadowEdge)
 		legacy.Set_nox_client_renderBubbles_80844(1)
-	} else if cfg == 300 {
-		//v4 = 16
-		cut = 100
-		nox_client_drawFrontWalls_80812 = true
+	} else if processorPresetMHz == 300 {
+		viewportSizePercent = 100
+		drawFrontWalls_59ABAC = true
 		legacy.Set_nox_client_translucentFrontWalls_805844(1)
 		legacy.Set_nox_client_highResFrontWalls_80820(1)
 		legacy.Set_nox_client_highResFloors_154952(1)
-		nox_client_lockHighResFloors_1193152 = false
-		nox_client_texturedFloors_154956 = true
+		lockHighResFloors_6F7A54 = false
+		texturedFloors_5ACD4C = true
 		guiCon.translucent = false
 		noxClient.r.Part.RenderGlow = true
 		legacy.Set_nox_client_fadeObjects_80836(1)
 		noxflags.SetEngine(noxflags.EngineSoftShadowEdge)
 		legacy.Set_nox_client_renderBubbles_80844(1)
-	} else if cfg == 450 {
-		//v4 = 16
-		cut = 100
-		nox_client_drawFrontWalls_80812 = true
+	} else if processorPresetMHz == 450 {
+		viewportSizePercent = 100
+		drawFrontWalls_59ABAC = true
 		legacy.Set_nox_client_translucentFrontWalls_805844(1)
 		legacy.Set_nox_client_highResFrontWalls_80820(1)
 		legacy.Set_nox_client_highResFloors_154952(1)
-		nox_client_lockHighResFloors_1193152 = true
-		nox_client_texturedFloors_154956 = true
+		lockHighResFloors_6F7A54 = true
+		texturedFloors_5ACD4C = true
 		guiCon.translucent = true
 		noxClient.r.Part.RenderGlow = true
 		legacy.Set_nox_client_fadeObjects_80836(1)
@@ -212,11 +209,11 @@ func detectBestVideoSettings() {
 			Y: noxDefaultHeight,
 		})
 	}
-	nox_video_setCutSize(cut)
+	nox_video_setCutSize(viewportSizePercent)
 	if noxflags.HasGame(noxflags.GameSessionLoopActive) {
-		noxClient.nox_draw_setCutSize(cut, 0)
+		noxClient.nox_draw_setCutSize(viewportSizePercent, 0)
 	}
-	legacyProfiled = 1
+	videoHardwareProfiled_699174 = 1
 }
 
 const (
@@ -509,7 +506,7 @@ func (c *Client) releaseFloorBuffer_430EC0() {
 }
 
 func selectFloorDrawFunctions_481420() {
-	if nox_client_texturedFloors_154956 {
+	if texturedFloors_5ACD4C {
 		legacy.SetFloorTileDraw_5ACD3C(legacy.TexturedFloorTileDrawAddress_4815E0())
 		legacy.SetFloorEdgeDraw_5ACD40(legacy.TexturedFloorEdgeDrawAddress_481900())
 	} else {

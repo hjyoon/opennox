@@ -369,7 +369,6 @@ func setDisplayTransparencyKeyColor_48BDE0() {
 
 const (
 	defaultDarkGrayColorOffset_85297C   = 0x85297C - 0x852978
-	defaultGrayColorOffset_85B7B8       = 0x85B7B8 - 0x85B3FC
 	defaultLightGrayColorOffset_84EA00  = 0x84EA00 - 0x5D4594
 	defaultRedColorOffset_85B7A8        = 0x85B7A8 - 0x85B3FC
 	defaultDarkGreenColorOffset_85B7D4  = 0x85B7D4 - 0x85B3FC
@@ -401,7 +400,7 @@ const (
 func initializeDefaultRenderColors_4A94A0() {
 	legacy.Set_nox_color_black_2650656(nox_color_black_2650656.Color32())
 	*memmap.PtrUint32(0x852978, defaultDarkGrayColorOffset_85297C) = nox_color_gray1.Color32()
-	*memmap.PtrUint32(0x85B3FC, defaultGrayColorOffset_85B7B8) = nox_color_gray2.Color32()
+	*memmap.PtrUint32(0x85B3FC, legacy.DefaultGrayColorOffset_85B7B8) = nox_color_gray2.Color32()
 	*memmap.PtrUint32(0x5D4594, defaultLightGrayColorOffset_84EA00) = nox_color_gray3.Color32()
 	legacy.Set_nox_color_white_2523948(nox_color_white_2523948.Color32())
 	legacy.Set_nox_color_violet_2598268(nox_color_violet_2598268.Color32())
@@ -419,7 +418,7 @@ func initializeDefaultRenderColors_4A94A0() {
 
 	*memmap.PtrPtr(0x85B3FC, defaultBlackColorRefOffset_85B480) = unsafe.Pointer(legacy.Get_nox_color_black_2650656_ptr())
 	*memmap.PtrPtr(0x85B3FC, defaultDarkGrayColorRefOffset_85B484) = memmap.PtrOff(0x852978, defaultDarkGrayColorOffset_85297C)
-	*memmap.PtrPtr(0x85B3FC, defaultGrayColorRefOffset_85B488) = memmap.PtrOff(0x85B3FC, defaultGrayColorOffset_85B7B8)
+	*memmap.PtrPtr(0x85B3FC, defaultGrayColorRefOffset_85B488) = memmap.PtrOff(0x85B3FC, legacy.DefaultGrayColorOffset_85B7B8)
 	*memmap.PtrPtr(0x85B3FC, defaultLightGrayColorRefOffset_85B48C) = memmap.PtrOff(0x5D4594, defaultLightGrayColorOffset_84EA00)
 	*memmap.PtrPtr(0x85B3FC, defaultWhiteColorRefOffset_85B490) = unsafe.Pointer(legacy.Get_nox_color_white_2523948_ptr())
 	*memmap.PtrPtr(0x85B3FC, defaultDarkRedColorRefOffset_85B494) = unsafe.Pointer(legacy.Get_nox_color_violet_2598268_ptr())
@@ -801,7 +800,7 @@ func (c *Client) nox_client_drawCursorAndTooltips_477830() {
 		}
 	}
 	c.nox_video_cursorDrawImpl_477A30(mpos)
-	if str := alloc.GoString16((*uint16)(memmap.PtrOff(0x5D4594, 1096676))); str != "" && nox_client_showTooltips_80840 {
+	if str := alloc.GoString16((*uint16)(memmap.PtrOff(0x5D4594, 1096676))); str != "" && showTooltips_59ABC8 {
 		sz := c.r.GetStringSizeWrapped(nil, str, 0)
 		px := mpos.X - c.cursorTooltipOffset_6E0388.X
 		py := mpos.Y - c.cursorTooltipOffset_6E0388.Y

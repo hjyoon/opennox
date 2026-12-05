@@ -678,6 +678,8 @@ const (
 	WallDefBlocksSight uint32 = 0x01
 	// wallDefSkipRayTrace bypasses wall intersections at GAME.EXE 0057CAB1.
 	wallDefSkipRayTrace uint32 = 0x02
+	// WallDefOmitFromRenderQueue skips this definition at GAME.EXE 00475B50.
+	WallDefOmitFromRenderQueue uint32 = 0x04
 )
 
 // WallDef uses the GAME.EXE record at 00865C20 with a PE32 stride of 12332 bytes.
@@ -787,6 +789,10 @@ func (w *SecretWall) NextWall() *SecretWall {
 	}
 	return w.Next
 }
+
+// WallFlagDrawThisPass marks walls accepted by the sight pass. GAME.EXE
+// 00473C39 tests this bit at PE32 Wall+0x04.
+const WallFlagDrawThisPass = wall.Flag1
 
 type Wall struct {
 	Direction          byte           // PE32 offset 0.

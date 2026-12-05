@@ -31,16 +31,17 @@ func clientControlPacket(ind ntype.PlayerInd, op netmsg.Op, data []byte) (int, b
 	case netmsg.MSG_SEQ_IMPORTANT:
 		return QueueClientSequencePacket_48D5A0(data, Nox_client_isConnected()), true
 	case netmsg.MSG_VOTE:
-		if len(data) >= 2 {
+		// GAME.EXE 00494268 (PE32 file offset 0x94268) dispatches vote reports.
+		if len(data) >= server.NetworkVoteControlPacketSize51BAD0 {
 			switch data[1] {
-			case 6:
-				if len(data) >= 3 {
-					setClientVoteOverlayMode(int32(data[2]))
-					return 3, true
+			case server.VotePacketSetIndicator:
+				if len(data) >= server.VoteIndicatorPacketSize507190 {
+					applyVoteIndicatorMode_48D4B0(int32(data[2]))
+					return server.VoteIndicatorPacketSize507190, true
 				}
-			case 7:
+			case server.VotePacketClearQuestReset:
 				resetClientQuestVoteChoice_48D4A0()
-				return 2, true
+				return server.NetworkVoteControlPacketSize51BAD0, true
 			}
 		}
 		return -1, true

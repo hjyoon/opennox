@@ -11,9 +11,13 @@ package legacy
 */
 import "C"
 
-import "unsafe"
+import (
+	"unsafe"
 
-func init() { voteWindowProcC = unsafe.Pointer(C.nox_xxx_guiKick_48D0A0) }
+	"github.com/opennox/opennox/v1/server"
+)
+
+func init() { voteWindowEventProcC_48D0A0 = unsafe.Pointer(C.nox_xxx_guiKick_48D0A0) }
 
 //export nox_xxx_showObserverWindow_48CA70
 func nox_xxx_showObserverWindow_48CA70(hidden C.int) C.int {
@@ -39,19 +43,21 @@ func sub_48D120() C.int { return C.int(submitPlayerVoteSelection_48D120()) }
 
 //export nox_xxx_voteSend_48D260
 func nox_xxx_voteSend_48D260(name *wchar2_t) C.int {
-	return C.int(sendPlayerVote((*uint16)(unsafe.Pointer(name)), 2))
+	return C.int(sendPlayerVote((*uint16)(unsafe.Pointer(name)), server.VotePacketWithdrawKick))
 }
 
 //export nox_xxx_netSendRenameMb_48D2D0
 func nox_xxx_netSendRenameMb_48D2D0(name *wchar2_t) C.int {
-	return C.int(sendPlayerVote((*uint16)(unsafe.Pointer(name)), 0))
+	return C.int(sendPlayerVote((*uint16)(unsafe.Pointer(name)), server.VotePacketSubmitKick))
 }
 
 //export sub_48D3B0
-func sub_48D3B0() C.int { return C.int(sendQuestResetVote(4)) }
+func sub_48D3B0() C.int { return C.int(sendQuestResetVote(server.VotePacketSubmitQuestReset)) }
 
 //export nox_xxx_clientVote_48D3E0
-func nox_xxx_clientVote_48D3E0() C.int { return C.int(sendQuestResetVote(5)) }
+func nox_xxx_clientVote_48D3E0() C.int {
+	return C.int(sendQuestResetVote(server.VotePacketWithdrawQuestReset))
+}
 
 //export sub_48D340
 func sub_48D340() C.int { return C.int(submitClientResetVote_48D340()) }
@@ -66,7 +72,7 @@ func sub_48D450() C.int { DestroyVoteWindow_48D450(); return 0 }
 func sub_48D4A0() C.int { resetClientQuestVoteChoice_48D4A0(); return 0 }
 
 //export sub_48D4B0
-func sub_48D4B0(mode C.int) C.int { return C.int(setClientVoteOverlayMode(int32(mode))) }
+func sub_48D4B0(mode C.int) C.int { return C.int(applyVoteIndicatorMode_48D4B0(int32(mode))) }
 
 //export sub_48CB10
 func sub_48CB10(mode C.int) C.uintptr_t { return C.uintptr_t(openClientVoteWindow_48CB10(int32(mode))) }

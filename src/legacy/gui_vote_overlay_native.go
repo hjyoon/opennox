@@ -7,7 +7,7 @@ import "C"
 
 import "unsafe"
 
-func init() { voteOverlayDrawC = unsafe.Pointer(C.sub_4C3410) }
+func init() { voteIndicatorDrawProcC_4C3410 = unsafe.Pointer(C.sub_4C3410) }
 
 //export sub_4C3390
 func sub_4C3390() C.int { return C.int(InitVoteIndicator_4C3390()) }
@@ -18,7 +18,7 @@ func sub_4C3410(win *nox_window, draw unsafe.Pointer) C.int {
 }
 
 //export sub_4C3460
-func sub_4C3460(hidden C.int) C.int { return C.int(setClientVoteOverlayHidden(hidden != 0)) }
+func sub_4C3460(hidden C.int) C.int { return C.int(setVoteIndicatorHidden_4C3460(hidden != 0)) }
 
 //export sub_4C34A0
-func sub_4C34A0() C.int { return C.int(destroyClientVoteOverlay()) }
+func sub_4C34A0() C.int { return C.int(destroyVoteIndicator_4C34A0()) }

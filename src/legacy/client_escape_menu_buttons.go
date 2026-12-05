@@ -4,6 +4,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func EscapeMenuButton(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
@@ -79,9 +80,9 @@ func handleEscapeMenuButton(root *gui.Window, event int, control *gui.Window) in
 	case 9009:
 		ToggleEscapeMenu_445C40()
 		if noxflags.HasGame(noxflags.GameModeQuest) {
-			openClientVoteWindow_48CB10(4)
+			openClientVoteWindow_48CB10(voteTopicSelectionMode_48CB55)
 		} else {
-			openClientVoteWindow_48CB10(0)
+			openClientVoteWindow_48CB10(server.VoteTypeArenaKick)
 		}
 	}
 	if control != nil {

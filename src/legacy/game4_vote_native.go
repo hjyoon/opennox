@@ -34,82 +34,82 @@ func sub_506700() {
 
 //export sub_506720
 func sub_506720() C.int {
-	return C.int(freeVotePool506720())
+	return C.int(freeVotePool_506720())
 }
 
 //export sub_506740
 func sub_506740(unit *C.nox_object_t) C.int {
-	return C.int(removePlayerVotes506740(asObjectS(unit)))
+	return C.int(removePlayerVotes_506740(asObjectS(unit)))
 }
 
 //export sub_5067B0
 func sub_5067B0(vote *C.nox_vote_5066D0) {
-	removeVote5067B0(asGameVote(vote))
+	removeVote_5067B0(asGameVote(vote))
 }
 
 //export sub_506810
 func sub_506810(vote *C.nox_vote_5066D0) *C.nox_vote_5066D0 {
-	return nativeGameVote(unlinkVote506810(asGameVote(vote)))
+	return nativeGameVote(unlinkVote_506810(asGameVote(vote)))
 }
 
 //export nox_xxx_netSendVote_506840
 func nox_xxx_netSendVote_506840(index C.int) C.int {
-	return C.int(sendVoteCleared506840(int32(index)))
+	return C.int(sendQuestResetVoteCleared_506840(int32(index)))
 }
 
 //export sub_506870
 func sub_506870(kind C.int, unit *C.nox_object_t, name *C.wchar2_t) C.char {
-	return C.char(submitVote506870(int32(kind), asObjectS(unit), (*uint16)(unsafe.Pointer(name))))
+	return C.char(submitVote_506870(int32(kind), asObjectS(unit), (*uint16)(unsafe.Pointer(name))))
 }
 
 //export sub_5068E0
 func sub_5068E0(kind C.int, unit *C.nox_object_t, name *C.wchar2_t) C.char {
-	return C.char(submitArenaKickVote5068E0(int32(kind), asObjectS(unit), (*uint16)(unsafe.Pointer(name))))
+	return C.char(submitArenaKickVote_5068E0(int32(kind), asObjectS(unit), (*uint16)(unsafe.Pointer(name))))
 }
 
 //export nox_vote_record_alloc_5066D0
 func nox_vote_record_alloc_5066D0() *C.nox_vote_5066D0 {
-	return nativeGameVote(allocateVoteRecord5066D0())
+	return nativeGameVote(allocateVoteRecord_5066D0())
 }
 
 //export sub_506A20
 func sub_506A20(kind C.int, unit *C.nox_object_t) *C.nox_vote_5066D0 {
-	return nativeGameVote(createVote506A20(int32(kind), asObjectS(unit)))
+	return nativeGameVote(createVote_506A20(int32(kind), asObjectS(unit)))
 }
 
 //export nox_xxx_voteAddMB_506AD0
 func nox_xxx_voteAddMB_506AD0(vote *C.nox_vote_5066D0) *C.nox_vote_5066D0 {
-	return nativeGameVote(linkVote506AD0(asGameVote(vote)))
+	return nativeGameVote(linkVote_506AD0(asGameVote(vote)))
 }
 
 //export sub_506B00
 func sub_506B00(kind C.int, unit *C.nox_object_t) *C.nox_vote_5066D0 {
-	return nativeGameVote(submitQuestResetVote506B00(int32(kind), asObjectS(unit)))
+	return nativeGameVote(submitQuestResetVote_506B00(int32(kind), asObjectS(unit)))
 }
 
 //export sub_506B80
 func sub_506B80(kind C.int, unit *C.nox_object_t, name *C.wchar2_t) *C.nox_vote_5066D0 {
-	return nativeGameVote(submitQuestKickVote506B80(int32(kind), asObjectS(unit), (*uint16)(unsafe.Pointer(name))))
+	return nativeGameVote(submitQuestKickVote_506B80(int32(kind), asObjectS(unit), (*uint16)(unsafe.Pointer(name))))
 }
 
 //export sub_506C90
 func sub_506C90(kind C.int, unit *C.nox_object_t, name *C.wchar2_t) {
-	withdrawVote506C90(int32(kind), asObjectS(unit), (*uint16)(unsafe.Pointer(name)))
+	withdrawVote_506C90(int32(kind), asObjectS(unit), (*uint16)(unsafe.Pointer(name)))
 }
 
 //export sub_506D00
 func sub_506D00(unit *C.nox_object_t, name *C.wchar2_t) {
-	withdrawArenaKickVote506D00(asObjectS(unit), (*uint16)(unsafe.Pointer(name)))
+	withdrawArenaKickVote_506D00(asObjectS(unit), (*uint16)(unsafe.Pointer(name)))
 }
 
 //export sub_506DE0
 func sub_506DE0(unit *C.nox_object_t) {
-	withdrawQuestResetVote506DE0(asObjectS(unit))
+	withdrawQuestResetVote_506DE0(asObjectS(unit))
 }
 
 //export sub_506E50
 func sub_506E50(unit *C.nox_object_t, name *C.wchar2_t) {
-	withdrawQuestKickVote506E50(asObjectS(unit), (*uint16)(unsafe.Pointer(name)))
+	withdrawQuestKickVote_506E50(asObjectS(unit), (*uint16)(unsafe.Pointer(name)))
 }
 
 //export nox_xxx_voteUptate_506F30
@@ -119,32 +119,32 @@ func nox_xxx_voteUptate_506F30() {
 
 //export sub_506F80
 func sub_506F80(vote *C.nox_vote_5066D0) {
-	updateArenaKickVote506F80(asGameVote(vote))
+	updateArenaKickVote_506F80(asGameVote(vote))
 }
 
 //export sub_507000
 func sub_507000(vote *C.nox_vote_5066D0) C.int {
-	return C.int(arenaKickVotePassed507000(asGameVote(vote)))
+	return C.int(arenaKickVotePassed_507000(asGameVote(vote)))
 }
 
 //export sub_507090
 func sub_507090(vote *C.nox_vote_5066D0) {
-	updateQuestResetVote507090(asGameVote(vote))
+	updateQuestResetVote_507090(asGameVote(vote))
 }
 
 //export sub_507100
 func sub_507100(vote *C.nox_vote_5066D0) {
-	updateQuestKickVote507100(asGameVote(vote))
+	updateQuestKickVote_507100(asGameVote(vote))
 }
 
 //export sub_507190
 func sub_507190(recipient C.int, active C.char) C.int {
-	return C.int(sendVoteActive507190(int32(recipient), byte(active)))
+	return C.int(sendVoteIndicator_507190(int32(recipient), byte(active)))
 }
 
 //export sub_5071C0
 func sub_5071C0() C.int {
-	return C.int(hasActiveVote5071C0())
+	return C.int(hasActiveVote_5071C0())
 }
 
 //export nox_vote_state_storage

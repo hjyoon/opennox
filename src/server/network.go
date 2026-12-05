@@ -630,12 +630,9 @@ func (s *Server) SendDestroyedWall_4DF0A0(wall *Wall, recipient int) {
 	}
 }
 
-func (s *Server) SendVoteActive_507190(recipient int, active byte) int {
-	var buf [3]byte
-	buf[0] = byte(netmsg.MSG_VOTE)
-	buf[1] = 6
-	buf[2] = active
-	return s.QueueSequencedImportantPacket_4E5390(recipient, buf[:3], nil, 1)
+func (s *Server) SendVoteActive_507190(recipient int, visibility byte) int {
+	packet := EncodeVoteIndicatorPacket_507190(visibility)
+	return s.QueueSequencedImportantPacket_4E5390(recipient, packet[:], nil, 1)
 }
 
 func (s *Server) SendQuestDoorUnlock_4D6A20(recipient int, door *Object) int {

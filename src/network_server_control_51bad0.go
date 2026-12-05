@@ -87,8 +87,8 @@ func (s *Server) onPacketControlNative51BAD0(
 	return dispatchNetworkControlNative51BAD0(op, data, unit, update, networkControlRuntime51BAD0{
 		questMode:   noxflags.HasGame(noxflags.GameModeQuest),
 		setWaypoint: s.playerSetCustomWaypointNative4F79A0,
-		voteStart: func(kind int, unit *server.Object, name []uint16) {
-			legacy.VoteStart506870(kind, unit, name)
+		voteStart: func(voteType int, voterUnit *server.Object, targetName []uint16) {
+			legacy.VoteStart506870(voteType, voterUnit, targetName)
 		},
 		voteCancel: legacy.VoteCancel506C90,
 		gauntlet:   legacy.NetworkGauntletCall51BAD0,

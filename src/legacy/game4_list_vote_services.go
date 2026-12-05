@@ -34,5 +34,5 @@ func game4_reference_free_go(p unsafe.Pointer) { game4SupportFree(p) }
 
 //export game4_reference_send_packet_go
 func game4_reference_send_packet_go(recipient C.int, packet unsafe.Pointer, size C.int, related unsafe.Pointer, reliable C.int) C.int {
-	return C.int(game4VoteSend(int32(recipient), C.GoBytes(packet, size)))
+	return C.int(queueVotePacket_4E5390(int32(recipient), C.GoBytes(packet, size)))
 }

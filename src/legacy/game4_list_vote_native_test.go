@@ -187,12 +187,12 @@ func game4SupportTargetCacheControl(t *testing.T) {
 	voter.QuestParticipation = 1
 	targetPlayer.QuestParticipation = 1
 	targetPlayer.SetName("cache")
-	oldObserver := game4VotePacketObserver
-	defer func() { game4VotePacketObserver = oldObserver }()
+	oldObserver := votePacketObserver
+	defer func() { votePacketObserver = oldObserver }()
 	for _, reference := range []bool{true, false} {
 		targetPlayer.PlayerUnit = target
 		calls := 0
-		game4VotePacketObserver = func(recipient int32, b []byte) int32 {
+		votePacketObserver = func(recipient int32, b []byte) int32 {
 			if recipient == 255 && bytes.Equal(b, []byte{0xee, 6, 1}) {
 				calls++
 				targetPlayer.PlayerUnit = replacement
@@ -226,12 +226,12 @@ var game4SupportFixture = cfixture.Game4SupportServices{
 		return func() { game4SupportFreeObserver = previous }
 	},
 	ObservePacket: func(next func(int32, []byte) int32) func() {
-		previous := game4VotePacketObserver
-		game4VotePacketObserver = next
-		return func() { game4VotePacketObserver = previous }
+		previous := votePacketObserver
+		votePacketObserver = next
+		return func() { votePacketObserver = previous }
 	},
 	AddVoter: func(p unsafe.Pointer, mask uint32) int8 {
-		return int8(game4VoteAddVoter(game4FixturePointer(p, activeVoteHead_75AE3C), mask))
+		return int8(addVoterToVote(game4FixturePointer(p, activeVoteHead_75AE3C), mask))
 	},
 }
 
@@ -242,7 +242,7 @@ func game4FixturePointer[T any](p unsafe.Pointer, _ *T) *T {
 func game4SupportNameEquality(a, b []uint16) (bool, bool) {
 	first := (*wchar2_t)(unsafe.Pointer(&a[0]))
 	second := (*wchar2_t)(unsafe.Pointer(&b[0]))
-	got := game4VoteNamesEqual((*uint16)(unsafe.Pointer(first)), (*uint16)(unsafe.Pointer(second)))
+	got := equalVoteTargetNames((*uint16)(unsafe.Pointer(first)), (*uint16)(unsafe.Pointer(second)))
 	want := cfixture.Game4VoteNameEqual(a, b)
 	runtime.KeepAlive(a)
 	runtime.KeepAlive(b)

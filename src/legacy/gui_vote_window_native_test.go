@@ -28,8 +28,8 @@ func TestVoteWindowNativeSelectionPackets(t *testing.T) {
 	copy(first.NameFinal[:], utf16.Encode([]rune(firstName)))
 	copy(second.NameFinal[:], utf16.Encode([]rune(secondName)))
 
-	live := voteCurrentNames()
-	before := memmap.PtrT[voteNames](0x5D4594, 1195512)
+	live := selectedVoteTargetNames_6F7C8C()
+	before := memmap.PtrT[voteTargetNameList](0x5D4594, 1195512)
 	oldLive, oldBefore := *live, *before
 	defer func() { *live, *before = oldLive, oldBefore }()
 	oldLoader := Nox_new_window_from_file

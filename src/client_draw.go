@@ -217,9 +217,14 @@ func (c *Client) drawClientScene_436100() {
 }
 
 func (c *Client) updateVisibleLightGrid_468F80(vp *noxrender.Viewport) {
-	// TODO: values here are similar to lightGridW and lightGridH
-	c.tiles.lightGridOriginX_85B7C8 = (2*common.GridStep)*((int(vp.World.Min.X)+11)/(2*common.GridStep)-1) - 11
-	c.tiles.lightGridOriginY_85B7CC = (2*common.GridStep)*((int(vp.World.Min.Y)+11)/(2*common.GridStep)) - 57
+	const (
+		originAlignment = 2 * common.GridStep
+		originBias      = 11  // GAME.EXE 00468F94 and 00468FC1 align the viewport origin with this bias.
+		searchMargin    = 100 // GAME.EXE 00469104 through 0046911D pad the drawable search bounds.
+	)
+	worldOrigin := vp.World.Min
+	c.tiles.lightGridOriginX_85B7C8 = originAlignment*((worldOrigin.X+originBias)/originAlignment-1) - originBias
+	c.tiles.lightGridOriginY_85B7CC = originAlignment*((worldOrigin.Y+originBias)/originAlignment-1) - originBias
 	legacy.SetLightGridOriginX_85B7C8(c.tiles.lightGridOriginX_85B7C8)
 	legacy.SetLightGridOriginY_85B7CC(c.tiles.lightGridOriginY_85B7CC)
 	if noxflags.HasEngine(noxflags.EngineNoSoftLights) {
@@ -231,11 +236,10 @@ func (c *Client) updateVisibleLightGrid_468F80(vp *noxrender.Viewport) {
 		cl = noxrender.RGB{R: 50, G: 50, B: 50}
 	}
 	c.tiles.resetLightGrid(noxrender.RGB{R: cl.R << 16, G: cl.G << 16, B: cl.B << 16})
-	const add = 100
-	padd := image.Pt(add, add)
+	searchPadding := image.Pt(searchMargin, searchMargin)
 	rect := image.Rectangle{
-		Min: vp.World.Min.Sub(padd),
-		Max: vp.World.Min.Add(vp.Size).Add(padd),
+		Min: worldOrigin.Sub(searchPadding),
+		Max: worldOrigin.Add(vp.Size).Add(searchPadding),
 	}
 	c.Objs.ForEachDrawableInRect_49AB00(rect, c.addDrawableLight_469140)
 }

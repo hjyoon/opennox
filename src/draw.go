@@ -19,9 +19,12 @@ import (
 )
 
 const (
-	// TODO: the 4x factor is for high-res; figure out what those values are
-	lightGridW = 57 * 4
-	lightGridH = 45 * 4
+	// GAME.EXE 004692A0 and 004692DD cap the grid at column 56 and row 44.
+	originalLightGridColumns = 57
+	originalLightGridRows    = 45
+	// OpenNox extends the grid to cover its larger render targets.
+	lightGridW = originalLightGridColumns * 4
+	lightGridH = originalLightGridRows * 4
 	lightGrid  = common.GridStep
 )
 

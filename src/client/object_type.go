@@ -159,7 +159,7 @@ func (c *clientObjTypes) ReadType(thg *binfile.MemFile, buf []byte) error {
 	typ.TypeIndex = int32(len(c.byInd))
 	c.byInd = append(c.byInd, typ)
 	typ.ObjFlags |= 0x1000000
-	typ.LightFlags = 0
+	typ.LightFlags = lightColorSourceUnset
 	typ.LightDirectionMode = DrawableLightRadialMode
 	typ.AudioLoop = 0
 	typ.DrawFunc = ThingDrawDefault
@@ -209,7 +209,7 @@ type ObjectType struct {
 	HalfWidth             uint8           // PE32 +0x0C. Half of the SIZE width, used as the drawable X anchor.
 	HalfHeight            uint8           // PE32 +0x0D. Half of the SIZE height, used as the drawable Y anchor.
 	Weight                uint8           // 3, 0xe, 14
-	LightFlags            uint8           // PE32 +0x0F. LIGHTCOLOR sets 2 at 0044B2B7.
+	LightFlags            uint8           // PE32 +0x0F. LIGHTCOLOR sets lightColorSourceExplicit at 0044B2B7.
 	LightDirectionMode    uint32          // PE32 +0x10. Copied to drawable +0x0A8 by 0044D176.
 	ShapeKind             uint16          // 5, 0x14, 20
 	Z                     uint16          // 5, 0x16, 22
@@ -388,7 +388,7 @@ var clientThingParseFuncs = map[string]ThingFieldFunc{
 			channels[i] = int(min(value, 255))
 			str = rest
 		}
-		typ.LightFlags = 2
+		typ.LightFlags = lightColorSourceExplicit
 		typ.LightColor = noxrender.RGB{R: channels[0], G: channels[1], B: channels[2]}
 		return nil
 	},

@@ -686,14 +686,14 @@ type Drawable struct {
 	Buffs                        uint32            // 31, 124
 	NetCode32                    uint32            // 32, 128, npc ID?
 	SightEdgeVisible             uint32            // PE32 offset 0x084.
-	LightFlags                   uint32            // 34, 136, 0
-	LightIntensity               float32           // 35, 140, 1
+	LightFlags                   uint32            // PE32 +0x088. RGB color source copied from type +0x0F by 0044D171.
+	LightIntensity               float32           // PE32 +0x08C. Binary32 intensity stored by 00484D70.
 	LightRadius                  uint32            // PE32 +0x90. Signed world-pixel radius written by 00484CE0.
 	LightIntensityFixed16        uint32            // PE32 +0x94. Signed 16.16 intensity written by 00484D70.
-	LightColor                   noxrender.RGB     // 38-40, 152-160, 4-6
-	LightDir                     uint16            // 41, 164
-	LightPenumbra                uint16            // 41, 166
-	LightDirectionMode           uint32            // PE32 +0x0A8. 00469252 checks DrawableLightRadialMode. Zero allows cone animation.
+	LightColor                   noxrender.RGB     // PE32 +0x098 through +0x0A0. Signed RGB channels accumulated by 004695E0.
+	LightDir                     uint16            // PE32 +0x0A4. Cone axis angle written by 00484C1F.
+	LightPenumbra                uint16            // PE32 +0x0A6. Offset from the cone axis to either edge, written by 00484C4F.
+	LightDirectionMode           uint32            // PE32 +0x0A8. DrawableLightRadialMode at 00469252 and DrawableLightConeMode at 00484C23.
 	SubtractLight                uint32            // PE32 +0x0AC. 004693AD passes this word to the radial light accumulator.
 	ColorLightHeader             uint32            // PE32 +0x0B0. Flags WORD followed by the first red and green bytes.
 	colorLightColors             [5]uint32
@@ -1064,8 +1064,8 @@ func (s *Drawable) LinkType(typeID int, typ *ObjectType) {
 	s.LightIntensity = intensity
 	if intensity != 0.0 {
 		s.SetLightIntensity(intensity)
-		if s.LightFlags == 0 {
-			s.LightFlags = 1
+		if s.LightFlags == lightColorSourceUnset {
+			s.LightFlags = lightColorSourceDefaultWhite
 			s.LightColor = noxrender.RGB{R: 255, G: 255, B: 255}
 		}
 	}

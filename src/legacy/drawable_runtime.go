@@ -26,7 +26,7 @@ func LinkDrawableEffect_495FC0(fx *client.DrawableFX, dr *client.Drawable) {
 	linkDrawableEffect_495FC0(fx, dr)
 }
 
-func Sub_45A9B0(source, listener *client.Drawable) {
+func UpdateDrawableAudioLoop_45A9B0(source, listener *client.Drawable) {
 	if UpdateDrawableAudioLoop45A9B0 != nil {
 		UpdateDrawableAudioLoop45A9B0(source, listener)
 	}

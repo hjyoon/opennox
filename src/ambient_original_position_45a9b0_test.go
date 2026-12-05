@@ -20,7 +20,8 @@ func TestNativeAmbientOriginalPosition45A9B0(t *testing.T) {
 				Radius, Width                int32
 				ScreenX                      int32 `json:"screen_x"`
 				WorldX                       int32 `json:"world_x"`
-				Flags, XStatus               uint32
+				Flags                        uint32
+				XStatus                      uint32 `json:"flags70"`
 				Definition, Viewport, Create bool
 			} `json:"input"`
 			Result struct {

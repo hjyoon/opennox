@@ -95,7 +95,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	source.ObjFlags = object.Flags(0x1000000)
 	source.PosVec, listener.PosVec = image.Pt(320, 200), image.Pt(320, 200)
 	c.Objs.LinkAudioLoopDrawable_459F40(source)
-	legacy.Sub_45A9B0(source, listener)
+	legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
 	until := time.Now().Add(250 * time.Millisecond)
 	for time.Now().Before(until) {
 		ail.Serve()
@@ -121,7 +121,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	initial := driver.PlaybackStats().SampleBuffersQueued
 	initialGain := al.Getf(openal.AlGain)
 	source.PosVec = image.Pt(160, 200)
-	legacy.Sub_45A9B0(source, listener)
+	legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
 	if voice.Status() != 4 || driver.PlaybackStats().SampleBuffersQueued != initial {
 		t.Fatal("moving an emitter restarted its buffer")
 	}
@@ -130,7 +130,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	}
 	until = time.Now().Add(550 * time.Millisecond)
 	for time.Now().Before(until) {
-		legacy.Sub_45A9B0(source, listener)
+		legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
 		ail.Serve()
 		time.Sleep(2 * time.Millisecond)
 	}
@@ -138,12 +138,12 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 		t.Fatal("ambient sample did not repeat after natural completion")
 	}
 	source.PosVec = image.Pt(5000, 5000)
-	legacy.Sub_45A9B0(source, listener)
+	legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
 	if voice.Status() == 4 || al.BuffersQueued() != 0 {
 		t.Fatal("out-of-range emitter retained playback or queued hardware buffers")
 	}
 	source.PosVec = image.Pt(320, 200)
-	legacy.Sub_45A9B0(source, listener)
+	legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
 	ail.Serve()
 
 	c.setClientPlayerUnit(listener)

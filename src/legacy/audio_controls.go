@@ -79,12 +79,22 @@ func EffectsAudioEnabled_453070() int {
 	return int(game2AudioFXFlag())
 }
 
-func Sub_451850(context, bank unsafe.Pointer) {
-	game2AudioInitLocked451850(context, bank)
+func InitAudioEventService_451850(context, bank unsafe.Pointer) {
+	initAudioEventServiceLocked_451850(context, bank)
 }
 
-func game2AudioInitLocked451850(context, bank unsafe.Pointer) int32 {
+func initAudioEventServiceLocked_451850(context, bank unsafe.Pointer) int32 {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return game2AudioInit451850(context, bank)
+	return initAudioEventService_451850(context, bank)
+}
+
+func StopAudioEvent_4523D0(event unsafe.Pointer) {
+	stopAudioEventLocked_4523D0(event)
+}
+
+func stopAudioEventLocked_4523D0(event unsafe.Pointer) int32 {
+	game2AudioMu.Lock()
+	defer game2AudioMu.Unlock()
+	return game2AudioStop4523D0((*game2AudioEvent)(event))
 }

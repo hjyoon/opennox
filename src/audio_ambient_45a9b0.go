@@ -30,8 +30,8 @@ func init() {
 // Original45A9B0 uses DWORD integer coordinates, wrapping IMUL/LEA and the
 // CRT's truncating int64 conversion after FSQRT. A negative wrapped square
 // yields integer-indefinite INT64_MIN, whose observed low DWORD is zero.
-func ambientParameters45A9B0(source, listener image.Point, flags, flags70 uint32, screenX, worldX, width, radius int32) (volume, pan int32) {
-	if flags&0x1000000 == 0 || flags70&12 != 0 {
+func ambientParameters45A9B0(source, listener image.Point, objectFlags, extendedStatus uint32, screenX, worldX, width, radius int32) (volume, pan int32) {
+	if objectFlags&0x1000000 == 0 || extendedStatus&12 != 0 {
 		return
 	}
 	dx, dy := int32(listener.X)-int32(source.X), int32(listener.Y)-int32(source.Y)

@@ -198,7 +198,3 @@ func nox_xxx_spriteCreate_48E970(typeID_cgo int32, code uint16, x_cgo, y_cgo int
 func nox_xxx_spriteLoadError_4356E0() {
 	GetClient().Cli().MarkDrawableLoadError_4356E0()
 }
-
-func Sub_4523D0(p unsafe.Pointer) {
-	C.sub_4523D0(p)
-}

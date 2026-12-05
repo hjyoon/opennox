@@ -15,7 +15,7 @@ import (
 //
 //export sub_451850
 func sub_451850(context, bank unsafe.Pointer) C.int {
-	return C.int(game2AudioInitLocked451850(context, bank))
+	return C.int(initAudioEventServiceLocked_451850(context, bank))
 }
 
 //export sub_451920
@@ -29,7 +29,7 @@ func sub_451920(p unsafe.Pointer) C.int {
 func sub_451970() { ReleaseAudioEventService_451970() }
 
 //export sub_4519C0
-func sub_4519C0() { Sub_4519C0() }
+func sub_4519C0() { UpdateAudioEventService_4519C0() }
 
 //export sub_451BE0
 func sub_451BE0(p unsafe.Pointer) C.int {
@@ -141,10 +141,8 @@ func nox_xxx_draw_452300(p unsafe.Pointer) unsafe.Pointer {
 }
 
 //export sub_4523D0
-func sub_4523D0(p unsafe.Pointer) C.int {
-	game2AudioMu.Lock()
-	defer game2AudioMu.Unlock()
-	return C.int(game2AudioStop4523D0((*game2AudioEvent)(p)))
+func sub_4523D0(event unsafe.Pointer) C.int {
+	return C.int(stopAudioEventLocked_4523D0(event))
 }
 
 //export sub_452410

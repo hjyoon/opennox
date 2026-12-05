@@ -136,3 +136,7 @@ func rawMaterial7Native4133D0(item unsafe.Pointer) int32 {
 	}
 	return 0
 }
+
+func ItemHasMaterial7Modifier_4133D0(item *server.Object) int {
+	return int(rawMaterial7Native4133D0(item.CObj()))
+}

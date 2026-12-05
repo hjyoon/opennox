@@ -18,8 +18,8 @@ var (
 	StartAudioVoiceSample_43ED00    func(voicePtr unsafe.Pointer) int
 	ResumeMusicStream_43D6A0        func()
 	CloseDialogStream_44D640        func()
-	StartDialogStream_44D7E0        func(a1 int) int
-	OpenDialogStream_44D660         func(a1 string) bool
+	StartDialogStream_44D7E0        func(dialogVolume int) int
+	OpenDialogStream_44D660         func(soundPath string) bool
 	ApplyAudioVoiceMix_43F060       func(voicePtr unsafe.Pointer) int
 	AllocateAudioVoiceSample_43EC30 func(voicePtr unsafe.Pointer) int
 	FreeAudioVoiceSample_43ECB0     func(voicePtr unsafe.Pointer) int

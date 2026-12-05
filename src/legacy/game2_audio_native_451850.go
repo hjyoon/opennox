@@ -10,14 +10,17 @@ import (
 type game2AudioEvent struct {
 	Next, Prev, RankNext, RankPrev *game2AudioEvent
 	Definition                     unsafe.Pointer
-	Flags, State, SavedState       uint32
+	Flags                          uint32 // PE32 +0x18. Stop sets bit 0 at 00452400.
+	State                          uint32 // PE32 +0x1C. Stop writes 4 at 004523EA.
+	SavedState                     uint32
 	Samples                        [32]unsafe.Pointer
 	SampleCount                    uint32
 	Cursor                         int32
 	Voice                          *game2AudioVoice
 	Group                          timer.TimerGroup
 	AudioSample                    unsafe.Pointer
-	Serial, Delay                  uint32
+	Serial                         uint32 // PE32 +0x118. Stop invalidates the event handle at 004523F1.
+	Delay                          uint32
 	Due                            uint64
 	Buffer                         unsafe.Pointer
 	Category                       int32
@@ -42,7 +45,7 @@ type game2AudioHandle struct {
 }
 type game2AudioContext struct {
 	BaseGroup   timer.TimerGroup
-	EventMaster *timer.TimerGroup
+	EventMaster *timer.TimerGroup // PE32 context +0xB8. Set at 0045190C.
 	Driver      uintptr
 }
 type game2AudioDefinition struct {
@@ -69,27 +72,29 @@ func (d *game2AudioDefinition) setSample(i int, v int16) {
 }
 
 type game2AudioState struct {
-	Initialized, Busy  bool
-	Definitions        [1023]game2AudioDefinition
-	DefinitionMap      map[unsafe.Pointer]*game2AudioDefinition
-	Pool               []*game2AudioEvent
-	Free               []*game2AudioEvent
-	Live               map[*game2AudioEvent]bool
-	First, Last        *game2AudioEvent
-	Buckets            [6][10][]*game2AudioDefinition
-	Frame, BucketFrame uint32
-	Master             *timer.TimerGroup
-	Bank               *game2AudioBank
-	OwnBank            bool
-	Context            *game2AudioContext
-	OwnContext         bool
+	Initialized   bool // PE32 006D394C. Audio event service is ready.
+	Busy          bool // PE32 006D395C. Audio frame reentrancy guard.
+	Definitions   [1023]game2AudioDefinition
+	DefinitionMap map[unsafe.Pointer]*game2AudioDefinition
+	Pool          []*game2AudioEvent
+	Free          []*game2AudioEvent
+	Live          map[*game2AudioEvent]bool
+	First, Last   *game2AudioEvent
+	Buckets       [6][10][]*game2AudioDefinition
+	Frame         uint32 // PE32 006D3954. Incremented at 00451A07.
+	BucketFrame   uint32
+	Master        *timer.TimerGroup // PE32 006D3880. Audio event mix timers.
+	Bank          *game2AudioBank   // Original bank reference at 006D3940.
+	OwnBank       bool
+	Context       *game2AudioContext // Original context reference at 006D3948.
+	OwnContext    bool
 }
 
 var game2Audio game2AudioState
 
 func game2AudioDef(p unsafe.Pointer) *game2AudioDefinition { return game2Audio.DefinitionMap[p] }
 func game2AudioEnabled() bool                              { return game2AudioFXFlag() != 0 }
-func game2AudioInit451850(context unsafe.Pointer, bank unsafe.Pointer) int32 {
+func initAudioEventService_451850(context unsafe.Pointer, bank unsafe.Pointer) int32 {
 	game2AudioShutdown451970()
 	s := &game2Audio
 	s.DefinitionMap = make(map[unsafe.Pointer]*game2AudioDefinition, 1023)
@@ -578,7 +583,7 @@ func game2AudioPlayAt452DC0(id, volume, pan, category int32) {
 	e.Category = category
 	game2AudioAdvance452510(e)
 }
-func Sub_4519C0() {
+func UpdateAudioEventService_4519C0() {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
 	game2AudioFrame4519C0()

@@ -65,7 +65,7 @@ func TestAudioEventZoneLegacyWrapper501C00UsesGoPath(t *testing.T) {
 		}
 		return 0xa5
 	}
-	if got := Sub_501C00(position, object); got != 0xa5 {
+	if got := AudioEventZoneAt_501C00(position, object); got != 0xa5 {
 		t.Fatalf("wrapper result = %#x, want 0xa5", got)
 	}
 }

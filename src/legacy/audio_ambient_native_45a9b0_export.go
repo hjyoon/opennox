@@ -13,5 +13,5 @@ import (
 
 //export sub_45A9B0
 func sub_45A9B0(source, listener *C.nox_drawable) {
-	Sub_45A9B0((*client.Drawable)(unsafe.Pointer(source)), (*client.Drawable)(unsafe.Pointer(listener)))
+	UpdateDrawableAudioLoop_45A9B0((*client.Drawable)(unsafe.Pointer(source)), (*client.Drawable)(unsafe.Pointer(listener)))
 }

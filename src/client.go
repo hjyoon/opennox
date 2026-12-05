@@ -208,7 +208,7 @@ func (c *Client) Update() bool {
 		timing.clientUpdate = now.Sub(mark)
 		mark = now
 	}
-	legacy.Sub_4519C0()
+	legacy.UpdateAudioEventService_4519C0()
 	c.updateClientAudio_4312C0()
 	if timing != nil {
 		timing.audio = time.Since(mark)

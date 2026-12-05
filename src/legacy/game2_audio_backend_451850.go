@@ -274,7 +274,7 @@ func Game2AudioInitialize(driver ail.Driver, base string) error {
 		game2AudioCloseBank(p)
 		return fmt.Errorf("audio device context allocation")
 	}
-	if game2AudioInit451850(ctx, p) == 0 {
+	if initAudioEventService_451850(ctx, p) == 0 {
 		game2AudioCloseBank(p)
 		game2AudioCloseContext(ctx)
 		return fmt.Errorf("initialize audio event service")

@@ -219,7 +219,7 @@ func drawDebugAI_476270(vp *noxrender.Viewport) {
 		r.DrawBorder(lp.X-1, lp.Y-1, 3, 3, nox_color_yellow_2589772)
 	}
 
-	last := noxServer.ai.lastHeardEvent()
+	last := noxServer.ai.lastHeardMonsterSoundPosition_50CD30()
 	lp := vp.ToScreenPos(last.Point())
 	r.DrawBorder(lp.X-2, lp.Y-2, 5, 5, nox_color_white_2523948)
 

@@ -8,46 +8,45 @@ import (
 	"github.com/opennox/opennox/v1/common/unit/ai"
 )
 
-// MonsterInterestingSoundNative5466F0 keeps the original unguarded raw
-// entry contract. Its terrain services receive the cached MUD coordinate
-// pointer; ordinary AI admission remains in the server wrapper.
-func (unit *Object) MonsterInterestingSoundNative5466F0(
+// MonsterInterestingSoundNative5466F0 investigates the stored sound in GAME.EXE
+// 005466F0 (PE32 file offset 0x1466F0). Terrain services receive the position
+// at PE32 +0x18C/+0x190 in the cached update record.
+func (monster *Object) MonsterInterestingSoundNative5466F0(
 	reactive MonsterReactiveRuntime545DA0,
 	tileAt func(*types.Pointf) int,
 	pathReachable func(*Object, *types.Pointf) bool,
 	trace func(types.Pointf, types.Pointf) bool,
 ) int {
-	update := (*MonsterUpdateData)(unit.UpdateData)
-	if update.HeardSoundID == 0 {
+	cachedUpdate := (*MonsterUpdateData)(monster.UpdateData)
+	if cachedUpdate.HeardSoundID == 0 {
 		return 0
 	}
-	if reactive.Frame()-update.HeardSoundFrame >= 3*reactive.TickRate() {
+	if reactive.Frame()-cachedUpdate.HeardSoundFrame >= 3*reactive.TickRate() {
 		return 0
 	}
-	point := (*types.Pointf)(unsafe.Pointer(&update.HeardSoundX))
-	if unit.ObjSubClass&(1<<10) != 0 || tileAt(point) != 6 {
-		if pathReachable(unit, point) {
-			if trace(unit.PosVec, *point) {
-				// The real child reloads the object's current MUD and clocks.
-				unit.MonsterRecentSound545DA0(reactive)
+	heardPosition := (*types.Pointf)(unsafe.Pointer(&cachedUpdate.HeardSoundX))
+	if monster.ObjSubClass&(1<<10) != 0 || tileAt(heardPosition) != 6 {
+		if pathReachable(monster, heardPosition) {
+			if trace(monster.PosVec, *heardPosition) {
+				// The direct-reaction path reloads the monster's current update and clocks.
+				monster.MonsterRecentSound545DA0(reactive)
 			} else {
-				reactive.Push(unit, ai.DEPENDENCY_NO_INTERESTING_SOUND)
-				reactive.Push(unit, ai.DEPENDENCY_NO_VISIBLE_ENEMY)
-				reactive.Push(unit, ai.DEPENDENCY_NOT_FRUSTRATED)
-				if item := reactive.Push(unit, ai.DEPENDENCY_LOCATION_IS_SAFE); item != nil {
-					item.Args[0] = uintptr(math.Float32bits(update.HeardSoundX))
-					item.Args[1] = uintptr(math.Float32bits(update.HeardSoundY))
+				reactive.Push(monster, ai.DEPENDENCY_NO_INTERESTING_SOUND)
+				reactive.Push(monster, ai.DEPENDENCY_NO_VISIBLE_ENEMY)
+				reactive.Push(monster, ai.DEPENDENCY_NOT_FRUSTRATED)
+				if safeLocationCondition := reactive.Push(monster, ai.DEPENDENCY_LOCATION_IS_SAFE); safeLocationCondition != nil {
+					safeLocationCondition.Args[0] = uintptr(math.Float32bits(cachedUpdate.HeardSoundX))
+					safeLocationCondition.Args[1] = uintptr(math.Float32bits(cachedUpdate.HeardSoundY))
 				}
-				if item := reactive.Push(unit, ai.ACTION_MOVE_TO); item != nil {
-					item.Args[0] = uintptr(math.Float32bits(update.HeardSoundX))
-					item.Args[1] = uintptr(math.Float32bits(update.HeardSoundY))
-					item.Args[2] = 0
+				if moveAction := reactive.Push(monster, ai.ACTION_MOVE_TO); moveAction != nil {
+					moveAction.Args[0] = uintptr(math.Float32bits(cachedUpdate.HeardSoundX))
+					moveAction.Args[1] = uintptr(math.Float32bits(cachedUpdate.HeardSoundY))
+					moveAction.Args[2] = 0
 				}
 			}
 		}
 	}
-	// Even when the child reloaded another MUD or rejected a changed marker,
-	// the admitted outer entry still clears its own cached MUD and succeeds.
-	update.HeardSoundID = 0
+	// Consume the sound in the update cached at entry.
+	cachedUpdate.HeardSoundID = 0
 	return 1
 }

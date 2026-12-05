@@ -486,7 +486,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 				noxflags.SetGame(noxflags.GameModeCoop)
 				noxflags.UnsetGame(noxflags.GameOnline)
 				noxflags.UnsetGame(noxflags.GameNotQuest)
-				noxServer.ai.nox_xxx_gameSetAudioFadeoutMb(0)
+				noxServer.ai.setSoundFadeCutoff_501AC0(0)
 				noxflags.UnsetEngine(noxflags.EngineAdmin | noxflags.EngineGodMode)
 				setSoloQuestSelection_4D6F40(false)
 				setSoloQuestMenuRequest_4D6F90(0)

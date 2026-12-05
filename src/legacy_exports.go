@@ -264,7 +264,7 @@ func init() {
 	legacy.LeaveObserverMode_4E6AA0 = leavePlayerObserverMode_4E6AA0
 	legacy.Nox_xxx_playerObserveClear_4DDEF0 = nox_xxx_playerObserveClear_4DDEF0
 	legacy.Nox_xxx_playerObserveMonster_4DDE80 = nox_xxx_playerObserveMonster_4DDE80
-	legacy.Nox_xxx_gameSetAudioFadeoutMb_501AC0 = nox_xxx_gameSetAudioFadeoutMb_501AC0
+	legacy.Nox_xxx_gameSetAudioFadeoutMb_501AC0 = setSoundFadeCutoff_501AC0
 	legacy.Nox_xxx_unitUpdateMonster_50A5C0 = updateMonster_50A5C0
 	legacy.FinishShutdown_446380 = finishShutdown_446380
 	legacy.UpdateCameraCenter_435600 = updateCameraCenter_435600

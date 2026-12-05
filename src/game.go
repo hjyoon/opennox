@@ -348,7 +348,7 @@ func nox_xxx_serverHost_43B4D0() {
 		legacy.Nox_client_xxx_switchChatMap_43B510()
 		legacy.CloseLobbyBrowser_43A9D0()
 		destroyMenuShell_4A24A0()
-		noxServer.ai.nox_xxx_gameSetAudioFadeoutMb(0)
+		noxServer.ai.setSoundFadeCutoff_501AC0(0)
 	} else {
 		// join
 		legacy.ShowWOLConnectingDialog_43B630()

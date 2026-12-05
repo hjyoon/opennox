@@ -26,11 +26,11 @@ func init() {
 }
 
 type aiData struct {
-	s                  *Server
-	allocListen        alloc.ClassT[MonsterListen]
-	listenHead         *MonsterListen
-	soundMuteThreshold int
-	lastHeard          types.Pointf
+	s                      *Server
+	soundEventPool         alloc.ClassT[MonsterSoundEvent] // GAME.EXE 0081AEA0. Created at 0050CD70.
+	soundEventHead         *MonsterSoundEvent              // GAME.EXE 0081AEA4. Most recently queued sound.
+	soundFadeCutoffPercent int                             // GAME.EXE 0075ABF0. 00501ADA stores the clamped cutoff.
+	lastHeardSoundPosition types.Pointf                    // GAME.EXE 0081AEA8/0081AEAC. Debug marker.
 }
 
 func (a *aiData) Init(s *Server) {
@@ -224,152 +224,165 @@ func (controller *aiData) applyMonsterActionDependencies_546A70(monster *server.
 	}
 }
 
-const monsterListenNativeSize = 24 + 4*(unsafe.Sizeof(uintptr(0))-4)
+const monsterSoundEventNativeSize = 24 + 4*(unsafe.Sizeof(uintptr(0))-4)
 
-var _ = [1]struct{}{}[monsterListenNativeSize-unsafe.Sizeof(MonsterListen{})]
+var _ = [1]struct{}{}[monsterSoundEventNativeSize-unsafe.Sizeof(MonsterSoundEvent{})]
 
-type MonsterListen struct {
-	snd   sound.ID       // 0, 0
-	obj   *server.Object // 1, 4
-	pos   types.Pointf   // 2, 8
-	frame uint32         // 4, 16
-	next  *MonsterListen // 5, 20
+// MonsterSoundEvent corresponds to the 0x18-byte PE32 record initialized by GAME.EXE 0050CD40.
+type MonsterSoundEvent struct {
+	soundID    sound.ID           // PE32 +0x00. 0050CDA0 stores the sound definition ID.
+	source     *server.Object     // PE32 +0x04. 0050CDA2 stores the emitting object.
+	position   types.Pointf       // PE32 +0x08/+0x0C. 0050CDA7 and 0050CDAD store X/Y.
+	eventFrame uint32             // PE32 +0x10. 0050CDB6 stores the submission frame.
+	nextEvent  *MonsterSoundEvent // PE32 +0x14. 0050CDBF links the previous list head.
 }
 
-func (a *aiData) Reset() {
-	a.allocListen.FreeAllObjects()
-	//allocMonsterListen.Class = nil
-	a.listenHead = nil
+// Deprecated: use MonsterSoundEvent.
+type MonsterListen = MonsterSoundEvent
+
+// clearMonsterSoundEvents_50D1C0 empties the pending list corresponding to 0081AEA4.
+func (controller *aiData) clearMonsterSoundEvents_50D1C0() {
+	controller.soundEventPool.FreeAllObjects()
+	controller.soundEventHead = nil
 }
 
-func (a *aiData) Free() {
-	if a.allocListen.Class != nil {
-		a.allocListen.Free()
+// freeMonsterSoundEvents_50D1E0 releases the pool and clears the head as in
+// GAME.EXE 0050D1E0 (PE32 file offset 0x10D1E0).
+func (controller *aiData) freeMonsterSoundEvents_50D1E0() {
+	if controller.soundEventPool.Class != nil {
+		controller.soundEventPool.Free()
 	}
-	a.listenHead = nil
+	controller.soundEventHead = nil
 }
 
-func (a *aiData) NewSound(snd sound.ID, obj *server.Object, pos types.Pointf) {
-	if a.s.Audio.HearingFlags_501900(snd) == 0 {
+// enqueueMonsterSound_50CD40 prepends a sound after checking its hearing flags and owner.
+// GAME.EXE 0050CD40 (PE32 file offset 0x10CD40) initializes the class before checking ownership.
+func (controller *aiData) enqueueMonsterSound_50CD40(soundID sound.ID, source *server.Object, position types.Pointf) {
+	if controller.s.Audio.HearingFlags_501900(soundID) == 0 {
 		return
 	}
-	if a.allocListen.Class == nil {
-		a.allocListen = alloc.NewClassT("MonsterListen", MonsterListen{}, 128)
+	if controller.soundEventPool.Class == nil {
+		controller.soundEventPool = alloc.NewClassT("MonsterListen", MonsterSoundEvent{}, 128)
 	}
-	if obj.GetOwnerUnit() == nil {
-		return
-	}
-
-	p := a.allocListen.NewObject()
-	if p == nil {
-		return
-	}
-	*p = MonsterListen{
-		snd:   snd,
-		obj:   obj,
-		pos:   pos,
-		frame: a.s.Frame(),
-	}
-	p.next = a.listenHead
-	a.listenHead = p
-}
-
-func (a *aiData) listenToSounds_50CDD0(listener *server.Object) {
-	// Not sure about this check. If unit is invulnerable, don't listen for anything?
-	// Is present in vanilla though, so this might be some kind of weird fix for strange behaviour
-	if legacy.Nox_xxx_checkIsKillable_528190(listener) == 0 {
+	if source.GetOwnerUnit() == nil {
 		return
 	}
 
-	// Do not listen to anything if you are a fish, frog or rat
-	if a.s.IsFish(listener) || a.s.IsFrog(listener) || a.s.IsRat(listener) {
+	newEvent := controller.soundEventPool.NewObject()
+	if newEvent == nil {
+		return
+	}
+	*newEvent = MonsterSoundEvent{
+		soundID:    soundID,
+		source:     source,
+		position:   position,
+		eventFrame: controller.s.Frame(),
+	}
+	newEvent.nextEvent = controller.soundEventHead
+	controller.soundEventHead = newEvent
+}
+
+// updateMonsterHearing_50CDD0 remembers the loudest eligible sound and removes
+// expired entries from the shared list. GAME.EXE 0050CDD0 (PE32 file offset 0x10CDD0).
+func (controller *aiData) updateMonsterHearing_50CDD0(listener *server.Object) {
+	// 0050CDEF uses the same health gate as sight.
+	if !legacy.ObjectIsAliveForAI_528190(listener) {
+		return
+	}
+
+	// The fish, frog and rat checks run before any list entry is visited.
+	if controller.s.IsFish(listener) || controller.s.IsFrog(listener) || controller.s.IsRat(listener) {
 		return
 	}
 
 	var (
-		previous     *MonsterListen
-		next         *MonsterListen
-		loudestSound *MonsterListen
-		loudestScore int
+		previousEvent     *MonsterSoundEvent
+		nextEvent         *MonsterSoundEvent
+		loudestEvent      *MonsterSoundEvent
+		loudestAudibility int
 	)
-	ud := listener.UpdateDataMonster()
-	for event := a.listenHead; event != nil; event = next {
-		next = event.next
-		if a.s.Frame() < event.frame || a.s.Frame()-event.frame > 2 {
-			if previous != nil {
-				previous.next = next
+	update := listener.UpdateDataMonster()
+	for event := controller.soundEventHead; event != nil; event = nextEvent {
+		nextEvent = event.nextEvent
+		// At 0050CE4D, a future frame or an age above two frames expires the entry.
+		if controller.s.Frame() < event.eventFrame || controller.s.Frame()-event.eventFrame > 2 {
+			if previousEvent != nil {
+				previousEvent.nextEvent = nextEvent
 			} else {
-				a.listenHead = event.next
+				controller.soundEventHead = event.nextEvent
 			}
-			a.allocListen.FreeObjectFirst(event)
+			controller.soundEventPool.FreeObjectFirst(event)
 		} else {
-			if event.obj != nil && event.obj.Flags().Has(object.FlagDestroyed) {
-				event.obj = nil
+			if event.source != nil && event.source.Flags().Has(object.FlagDestroyed) {
+				event.source = nil
 			}
-			if ud.HeardSoundFrame <= event.frame && a.monsterCanHearSound_50CF10(listener, event) {
-				score := a.scoreMonsterSound_50D000(listener, event)
-				// Retain the loudest positive score, as in 0050CEB6.
-				if score > 0 && score > loudestScore {
-					loudestScore = score
-					loudestSound = event
+			if update.HeardSoundFrame <= event.eventFrame && controller.monsterCanHearSoundSource_50CF10(listener, event) {
+				audibility := controller.monsterSoundAudibility_50D000(listener, event)
+				// 0050CE95 accepts positive scores. 0050CE99 retains the first event on ties.
+				if audibility > 0 && audibility > loudestAudibility {
+					loudestAudibility = audibility
+					loudestEvent = event
 				}
 			}
-			previous = event
+			previousEvent = event
 		}
 	}
-	if loudestSound != nil && monsterListenShouldEmitNative50CDD0(loudestSound.frame, ud.HeardSoundFrame, loudestScore, ud.HeardSoundScore) {
-		a.emitHeardSound_50D110(listener, loudestSound, loudestScore)
+	if loudestEvent != nil && shouldReplaceHeardSound_50CEE3(loudestEvent.eventFrame, update.HeardSoundFrame, loudestAudibility, update.HeardSoundScore) {
+		controller.recordHeardMonsterSound_50D110(listener, loudestEvent, loudestAudibility)
 	}
 }
 
-func monsterListenShouldEmitNative50CDD0(eventFrame, previousFrame uint32, score int, previousScore uint32) bool {
-	// GAME.EXE compares the frames as unsigned dwords, but the two sound
-	// scores with a signed JLE. Keeping that distinction matters on 64-bit
-	// hosts when a stale PE32 score has its high bit set.
-	return eventFrame > previousFrame || int32(score) > int32(previousScore)
+func shouldReplaceHeardSound_50CEE3(eventFrame, rememberedFrame uint32, audibility int, rememberedAudibility uint32) bool {
+	// 0050CEE3 compares unsigned frames. 0050CEF5 compares signed PE32 scores.
+	return eventFrame > rememberedFrame || int32(audibility) > int32(rememberedAudibility)
 }
 
-func (a *aiData) scoreMonsterSound_50D000(listener *server.Object, event *MonsterListen) int {
-	hearingFlags := a.s.Audio.HearingFlags_501900(event.snd)
-	score := a.soundFadePerc(event.snd, event.pos, listener.Pos())
-	if !a.checkSoundThreshold(hearingFlags, score) {
+// monsterSoundAudibility_50D000 applies the hearing threshold before and after
+// the wall trace. GAME.EXE 0050D000 (PE32 file offset 0x10D000) returns -1 when rejected.
+func (controller *aiData) monsterSoundAudibility_50D000(listener *server.Object, event *MonsterSoundEvent) int {
+	hearingFlags := controller.s.Audio.HearingFlags_501900(event.soundID)
+	audibility := controller.soundAudibilityPercent_501AF0(event.soundID, event.position, listener.Pos())
+	if !meetsSoundHearingThreshold_50D0C0(hearingFlags, audibility) {
 		return -1
 	}
-	if !a.s.MapTraceRayAt(listener.Pos(), event.pos, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
-		score = soundOccludedPercentNative50D000(score)
+	if !controller.s.MapTraceRayAt(listener.Pos(), event.position, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
+		audibility = applySoundOcclusion_50D079(audibility)
 	}
-	if !a.checkSoundThreshold(hearingFlags, score) {
+	if !meetsSoundHearingThreshold_50D0C0(hearingFlags, audibility) {
 		return -1
 	}
-	return score
+	return audibility
 }
 
-func nox_xxx_gameSetAudioFadeoutMb_501AC0(v int) {
-	noxServer.ai.nox_xxx_gameSetAudioFadeoutMb(v)
+func setSoundFadeCutoff_501AC0(percentage int) {
+	noxServer.ai.setSoundFadeCutoff_501AC0(percentage)
 }
 
-func (a *aiData) nox_xxx_gameSetAudioFadeoutMb(v int) {
-	v = clamp(v, 0, 100)
-	a.soundMuteThreshold = v
+// GAME.EXE 00501AC0 (PE32 file offset 0x101AC0) clamps the cutoff stored at 0075ABF0.
+func (controller *aiData) setSoundFadeCutoff_501AC0(percentage int) {
+	percentage = clamp(percentage, 0, 100)
+	controller.soundFadeCutoffPercent = percentage
 }
 
-func (a *aiData) soundFadePerc(snd sound.ID, p1, p2 types.Pointf) int {
-	return soundFadePercentNative501AF0(a.s.Audio.MaxDist(snd), a.soundMuteThreshold, p1, p2)
+// soundAudibilityPercent_501AF0 uses the distance limit loaded at 00501B03.
+func (controller *aiData) soundAudibilityPercent_501AF0(soundID sound.ID, sourcePosition, listenerPosition types.Pointf) int {
+	return soundAudibilityFromDistance_501AF0(controller.s.Audio.MaxDist(soundID), controller.soundFadeCutoffPercent, sourcePosition, listenerPosition)
 }
 
 // Keep the Win32 x87 53-bit arithmetic boundaries explicit and prevent a
 // target compiler from contracting the square-plus-add sequence to FMA.
 //
 //go:noinline
-func soundMul64Native501AF0(a, b float64) float64 { return a * b }
+func soundMul64Native501AF0(left, right float64) float64 { return left * right }
 
 //go:noinline
-func soundAdd64Native501AF0(a, b float64) float64 { return a + b }
+func soundAdd64Native501AF0(left, right float64) float64 { return left + right }
 
 //go:noinline
 func soundSqrt64Native501AF0(value float64) float64 { return math.Sqrt(value) }
 
-func soundFadePercentNative501AF0(maxDistance, muteThreshold int, p1, p2 types.Pointf) int {
+// soundAudibilityFromDistance_501AF0 models GAME.EXE 00501AF0 (PE32 file offset 0x101AF0).
+func soundAudibilityFromDistance_501AF0(maxDistance, cutoffPercent int, sourcePosition, listenerPosition types.Pointf) int {
 	maxDistance32 := int32(maxDistance)
 	if maxDistance32 <= 0 {
 		return 0
@@ -377,36 +390,36 @@ func soundFadePercentNative501AF0(maxDistance, muteThreshold int, p1, p2 types.P
 	// Both FSUB results are spilled to m32real before the comparisons and
 	// distance calculation. The original comparison tests C0 only, so an
 	// unordered value follows the same path as a value below maxDistance.
-	dx := p1.X - p2.X
-	dy := p1.Y - p2.Y
-	if float64(dx) >= float64(maxDistance32) || float64(dy) >= float64(maxDistance32) {
+	horizontalDelta := sourcePosition.X - listenerPosition.X
+	verticalDelta := sourcePosition.Y - listenerPosition.Y
+	if float64(horizontalDelta) >= float64(maxDistance32) || float64(verticalDelta) >= float64(maxDistance32) {
 		return 0
 	}
-	// 0x583BB0 is the binary32 value 0x3DCCCCCD. FSQRT is stored as a
-	// binary64 and helper 00419B10 rounds it to a signed qword using the
-	// default x87 round-to-nearest-even mode; this routine consumes EAX.
+	// 00501B5D adds binary32 0.1 from 00583BB0. 00501B65 stores FSQRT as
+	// binary64 before the integer conversion in 00419B10.
 	distanceSquared := soundAdd64Native501AF0(
 		soundAdd64Native501AF0(
-			soundMul64Native501AF0(float64(dy), float64(dy)),
-			soundMul64Native501AF0(float64(dx), float64(dx)),
+			soundMul64Native501AF0(float64(verticalDelta), float64(verticalDelta)),
+			soundMul64Native501AF0(float64(horizontalDelta), float64(horizontalDelta)),
 		),
 		float64(float32(0.1)),
 	)
 	distance := soundSqrt64Native501AF0(distanceSquared)
-	dist := x87RoundQwordLowNative501AF0(distance)
-	if dist >= maxDistance32 {
+	roundedDistance := roundSoundDistanceToDword_419B10(distance)
+	if roundedDistance >= maxDistance32 {
 		return 0
 	}
 	// LEA/SHL and IDIV operate on signed PE32 dwords.
-	v := int32(100) * (maxDistance32 - dist) / maxDistance32
-	v = max(int32(0), min(int32(100), v))
-	if v <= int32(muteThreshold) {
+	percentage := int32(100) * (maxDistance32 - roundedDistance) / maxDistance32
+	percentage = max(int32(0), min(int32(100), percentage))
+	if percentage <= int32(cutoffPercent) {
 		return 0
 	}
-	return int(v)
+	return int(percentage)
 }
 
-func x87RoundQwordLowNative501AF0(value float64) int32 {
+// roundSoundDistanceToDword_419B10 returns the low dword of the signed qword conversion.
+func roundSoundDistanceToDword_419B10(value float64) int32 {
 	value = math.RoundToEven(value)
 	const int64Limit = 9223372036854775808.0
 	if math.IsNaN(value) || value >= int64Limit || value < -int64Limit {
@@ -417,18 +430,16 @@ func x87RoundQwordLowNative501AF0(value float64) int32 {
 	return int32(int64(value))
 }
 
-func soundOccludedPercentNative50D000(percentage int) int {
+func applySoundOcclusion_50D079(percentage int) int {
 	// FILD dword, FMUL 0.5f, FSTP m32real, then 00419A70's FISTP dword.
 	// The explicit binary32 spill is observable for large inputs.
 	scaled := float32(float64(int32(percentage)) * float64(float32(0.5)))
 	return int(polygonFloatToIntNative4217B0(scaled))
 }
 
-func (a *aiData) checkSoundThreshold(hearingFlags, percentage int) bool {
-	return soundPassesThresholdNative50D0C0(hearingFlags, percentage)
-}
-
-func soundPassesThresholdNative50D0C0(hearingFlags, percentage int) bool {
+// meetsSoundHearingThreshold_50D0C0 checks the inclusive limit in GAME.EXE
+// 0050D0C0 (PE32 file offset 0x10D0C0). The high flag takes precedence.
+func meetsSoundHearingThreshold_50D0C0(hearingFlags, percentage int) bool {
 	const (
 		highAudibilityThreshold_5C0494    = 89
 		defaultAudibilityThreshold_5C0498 = 50
@@ -443,19 +454,21 @@ func soundPassesThresholdNative50D0C0(hearingFlags, percentage int) bool {
 	return percentage >= threshold
 }
 
-func (a *aiData) monsterCanHearSound_50CF10(listener *server.Object, event *MonsterListen) bool {
-	ud := listener.UpdateDataMonster()
-	sourcePlayer := event.obj.FindOwnerChainPlayer()
-	hearingFlags := a.s.Audio.HearingFlags_501900(event.snd)
-	if ud.HeardSoundFrame > a.s.Frame() {
+// monsterCanHearSoundSource_50CF10 checks the listener deadline, source
+// allegiance and audio zone in GAME.EXE 0050CF10 (PE32 file offset 0x10CF10).
+func (controller *aiData) monsterCanHearSoundSource_50CF10(listener *server.Object, event *MonsterSoundEvent) bool {
+	update := listener.UpdateDataMonster()
+	sourceController := event.source.FindOwnerChainPlayer()
+	hearingFlags := controller.s.Audio.HearingFlags_501900(event.soundID)
+	if update.HeardSoundFrame > controller.s.Frame() {
 		return false
 	}
-	if sourcePlayer == nil {
+	if sourceController == nil {
 		if hearingFlags == 0 {
 			return false
 		}
 	} else {
-		if a.s.IsEnemyTo(listener, sourcePlayer) {
+		if controller.s.IsEnemyTo(listener, sourceController) {
 			if hearingFlags == 0 {
 				return false
 			}
@@ -463,7 +476,7 @@ func (a *aiData) monsterCanHearSound_50CF10(listener *server.Object, event *Mons
 			return false
 		}
 	}
-	if soundZone := a.s.audioEventZoneNative501C00(event.pos, event.obj); soundZone != 0 {
+	if soundZone := controller.s.audioEventZoneNative501C00(event.position, event.source); soundZone != 0 {
 		// 0050CFA6 calls nox_float2int (00419A70) for each coordinate.
 		// polygonAtPointNative4217B0 preserves its ties-to-even conversion.
 		listenerPolygon := polygonAtPointNative4217B0(listener.Pos(), 0)
@@ -474,25 +487,30 @@ func (a *aiData) monsterCanHearSound_50CF10(listener *server.Object, event *Mons
 	return true
 }
 
-func (a *aiData) emitHeardSound_50D110(listener *server.Object, event *MonsterListen, score int) {
-	ud := listener.UpdateDataMonster()
-	ud.HeardSoundID = uint32(event.snd)
-	ud.HeardSoundFrame = a.s.Frame()
-	ud.HeardSoundScore = uint32(score)
-	if event.obj != nil {
-		ud.HeardSourceNetCode = event.obj.NetCode
+// recordHeardMonsterSound_50D110 saves the selected event and invokes ScriptHearEnemy.
+// GAME.EXE 0050D110 (PE32 file offset 0x10D110) stamps the current frame at 0050D133.
+func (controller *aiData) recordHeardMonsterSound_50D110(listener *server.Object, event *MonsterSoundEvent, audibility int) {
+	update := listener.UpdateDataMonster()
+	update.HeardSoundID = uint32(event.soundID)
+	update.HeardSoundFrame = controller.s.Frame()
+	update.HeardSoundScore = uint32(audibility)
+	if event.source != nil {
+		update.HeardSourceNetCode = event.source.NetCode
 	} else {
-		ud.HeardSourceNetCode = 0
+		update.HeardSourceNetCode = 0
 	}
-	ud.HeardSoundX = event.pos.X
-	ud.HeardSoundY = event.pos.Y
-	a.lastHeard = event.pos
-	sourcePlayer := event.obj.FindOwnerChainPlayer()
-	a.s.noxScript.ScriptCallback(&ud.ScriptHearEnemy, sourcePlayer, listener, server.NoxEventMonsterHearEnemy)
+	update.HeardSoundX = event.position.X
+	update.HeardSoundY = event.position.Y
+	// 0050D190 updates the monster coordinates and the debug marker together.
+	controller.lastHeardSoundPosition = event.position
+	sourceController := event.source.FindOwnerChainPlayer()
+	controller.s.noxScript.ScriptCallback(&update.ScriptHearEnemy, sourceController, listener, server.NoxEventMonsterHearEnemy)
 }
 
-func (a *aiData) lastHeardEvent() types.Pointf {
-	return a.lastHeard
+// lastHeardMonsterSoundPosition_50CD30 reads the debug marker returned by
+// GAME.EXE 0050CD30 (PE32 file offset 0x10CD30).
+func (controller *aiData) lastHeardMonsterSoundPosition_50CD30() types.Pointf {
+	return controller.lastHeardSoundPosition
 }
 
 func (obj *Object) MonsterPopAction() int { // nox_xxx_monsterPopAction_50A160
@@ -560,7 +578,7 @@ func monsterRegenerateHP(u *server.Object) {
 }
 
 // updateMonster_50A5C0 runs the monster tick in GAME.EXE 0050A5C0
-// (PE32 file offset 0x10A5C0). Sight updates at 0050A72F before action selection.
+// (PE32 file offset 0x10A5C0). Hearing updates at 0050A603 and sight at 0050A72F.
 func updateMonster_50A5C0(monster *server.Object) {
 	world := asObjectS(monster).getServer()
 	update := monster.UpdateDataMonster()
@@ -573,7 +591,7 @@ func updateMonster_50A5C0(monster *server.Object) {
 		update.SpawnGenerator = nil
 	}
 	legacy.RefreshMonsterAction_50A910(monster)
-	world.ai.listenToSounds_50CDD0(monster)
+	world.ai.updateMonsterHearing_50CDD0(monster)
 	if !monster.Flags().Has(object.FlagEnabled) {
 		return
 	}

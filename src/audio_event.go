@@ -15,7 +15,7 @@ func (s *Server) remotePlayerAudioRuntimeNative501CA0() server.RemotePlayerAudio
 		PolygonZone:          polygonRuntime.PolygonZone,
 		EventZone:            s.audioEventZonePtrNative501C00,
 		Fade: func(id sound.ID, eventPosition, listenerPosition *types.Pointf) int32 {
-			return int32(s.ai.soundFadePerc(id, *eventPosition, *listenerPosition))
+			return int32(s.ai.soundAudibilityPercent_501AF0(id, *eventPosition, *listenerPosition))
 		},
 		SendDirect: func(listener *server.Object, event *server.AudioEvent, fade int32) {
 			s.netSendAudioEvent(listener, event, fade)

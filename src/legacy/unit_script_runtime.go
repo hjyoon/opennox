@@ -60,15 +60,18 @@ func Nox_xxx_unitSetFollow_5158C0(unit *server.Object, target *server.Object) {
 	unitFollowCall5158C0(unit, target)
 }
 
-func monsterSightKillable528190(obj *server.Object) bool {
-	if obj == nil {
+// ObjectIsAliveForAI_528190 checks the health used by sight and hearing.
+// GAME.EXE 00528190 (PE32 file offset 0x128190) accepts a health record with
+// nonzero current health or a zero maximum.
+func ObjectIsAliveForAI_528190(unit *server.Object) bool {
+	if unit == nil {
 		return false
 	}
-	return server.ObjectKillableNative528190(obj) != 0
+	return server.ObjectKillableNative528190(unit) != 0
 }
 
 func Nox_xxx_checkIsKillable_528190(unit *server.Object) int {
-	return bool2int(monsterSightKillable528190(unit))
+	return bool2int(ObjectIsAliveForAI_528190(unit))
 }
 
 var unitBanishCall5017F0 = func(unit *server.Object) {

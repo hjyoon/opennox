@@ -713,7 +713,7 @@ func (s *Server) newSession() error {
 	s.Audio.Init(s.Server)
 	s.Audio.OnSound(func(id sound.ID, kind int, obj *server.Object, pos types.Pointf) {
 		if kind != 2 {
-			s.ai.NewSound(id, obj, pos)
+			s.ai.enqueueMonsterSound_50CD40(id, obj, pos)
 		}
 	})
 	if err := s.nox_read_things_alternative_4E2B60(); err != nil {
@@ -784,7 +784,7 @@ func (s *Server) newSession() error {
 
 func (s *Server) nox_xxx_servEndSession_4D3200() {
 	s.maybeStopRegister()
-	s.ai.Free()
+	s.ai.freeMonsterSoundEvents_50D1E0()
 	resetCoopSaveState_4DB100()
 	legacy.ResetMapPolygons_421B10()
 	legacy.FreePendingOwnership_516F10()
@@ -1200,7 +1200,7 @@ func (s *Server) nox_xxx_mapSwitchLevel_4D12E0(preservePlayerState bool) {
 			ud.HeardSoundFrame = 0
 		}
 	}
-	s.ai.Reset()
+	s.ai.clearMonsterSoundEvents_50D1C0()
 	for obj := s.Objs.MissileList; obj != nil; obj = obj.Next() {
 		if legacy.IsCoopPlayerPixie_4E5B80(obj) != 0 {
 			legacy.ClearPixieTarget_4E81D0(obj)

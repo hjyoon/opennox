@@ -162,7 +162,7 @@ func continueOnlineCharacterSelection_43B670() {
 		legacy.Nox_client_xxx_switchChatMap_43B510()
 		legacy.CloseLobbyBrowser_43A9D0()
 		destroyMenuShell_4A24A0()
-		noxServer.ai.nox_xxx_gameSetAudioFadeoutMb(int(*(*uint32)(unsafe.Pointer(&sst.AudioThreshold))))
+		noxServer.ai.setSoundFadeCutoff_501AC0(int(*(*uint32)(unsafe.Pointer(&sst.AudioThreshold))))
 	} else {
 		legacy.ShowWOLConnectingDialog_43B630()
 	}

@@ -139,12 +139,12 @@ type MonsterUpdateData struct {
 	WaypointTargetYBits   uint32           // PE32 offset 0x174.
 	HomeDirection         uint32           // PE32 +0x178. The saved facing direction used by 00512A00.
 	HomePosition          types.Pointf     // PE32 +0x17C. The saved destination used by 00512A00.
-	HeardSoundID          uint32           // PE32 +0x184. 00546BEB clears it when the tracked unit fails ALIVE.
-	HeardSourceNetCode    uint32           // PE32 offset 0x188.
-	HeardSoundX           float32          // PE32 offset 0x18C.
-	HeardSoundY           float32          // PE32 offset 0x190.
-	HeardSoundFrame       uint32           // PE32 +0x194. 00546BFE stores the game frame plus one second when ALIVE fails.
-	HeardSoundScore       uint32           // PE32 offset 0x198.
+	HeardSoundID          uint32           // PE32 +0x184. 0050D127 records the selected sound. 00546BEB clears it after ALIVE fails.
+	HeardSourceNetCode    uint32           // PE32 +0x188. 0050D149 stores the emitting object's net code.
+	HeardSoundX           float32          // PE32 +0x18C. 0050D19A stores the sound's X coordinate.
+	HeardSoundY           float32          // PE32 +0x190. 0050D19F stores the sound's Y coordinate.
+	HeardSoundFrame       uint32           // PE32 +0x194. 0050D133 stamps the current frame. 00546BFE defers hearing after ALIVE fails.
+	HeardSoundScore       uint32           // PE32 +0x198. 0050D139 stores the selected audibility score.
 	HealthSamples         [32]uint16       // PE32 +0x19C. Per-player health snapshots initialized by 004F027C.
 	AnimationTable        *[16]MonsterAnim // PE32 offset 476. Monster animation table read at 00533E43.
 	AnimationFrameCount   uint8            // PE32 +0x1E0. 0050A8A1 copies the selected animation's frame count.
@@ -191,7 +191,7 @@ type MonsterUpdateData struct {
 	ScriptRetreat           ScriptCallback  // 314, 1256
 	ScriptDeath             ScriptCallback  // 316, 1264
 	ScriptCollision         ScriptCallback  // 318, 1272
-	ScriptHearEnemy         ScriptCallback  // 320, 1280
+	ScriptHearEnemy         ScriptCallback  // PE32 +0x500. 0050D184 dispatches the hearing callback.
 	ScriptEndOfWaypoint     ScriptCallback  // 322, 1288
 	ScriptLostEnemy         ScriptCallback  // 324, 1296
 	Aggression              float32         // 326, 1304

@@ -110,7 +110,7 @@ func (f *e2eAIHearingFixture) prepare() {
 	d.SightRange = 0
 	f.unit.SetDir(server.DirFromVec(from.Sub(to)))
 	f.unitHP = f.unit.HealthData.Cur
-	if d.CurrentEnemy != nil || d.PreferredEnemy != nil || d.HeardSoundID != 0 || d.HeardSoundFrame != 0 || legacy.Nox_xxx_checkIsKillable_528190(f.unit) == 0 {
+	if d.CurrentEnemy != nil || d.PreferredEnemy != nil || d.HeardSoundID != 0 || d.HeardSoundFrame != 0 || !legacy.ObjectIsAliveForAI_528190(f.unit) {
 		e2eError(fmt.Errorf("stock hearing body not initially clean/killable: %s/%s", f.kind, f.mode))
 		return
 	}
@@ -132,7 +132,7 @@ func (f *e2eAIHearingFixture) prepare() {
 		if noxServer.Audio.SampleReferenceCount_501940(id) <= 0 || flags&sound.HearingFromFriendlySources != 0 || (flags&sound.HearingRequireHighAudibility != 0) != walk || (!walk && flags&sound.HearingAllowLowAudibility == 0) {
 			continue
 		}
-		score := noxServer.ai.soundFadePerc(id, f.host.PosVec, f.unit.PosVec)
+		score := noxServer.ai.soundAudibilityPercent_501AF0(id, f.host.PosVec, f.unit.PosVec)
 		if score < 60 || score >= 89 {
 			continue
 		}
@@ -156,8 +156,8 @@ func (f *e2eAIHearingFixture) observeAudio(id sound.ID, kind int, source *server
 	}
 	f.audioEvents++
 	f.emitted, f.emittedFrame, f.sourcePosition = true, noxServer.Frame(), pos
-	for event := noxServer.ai.listenHead; event != nil; event = event.next {
-		if event.snd == id && event.obj == source && event.pos == pos && event.frame == f.emittedFrame {
+	for event := noxServer.ai.soundEventHead; event != nil; event = event.nextEvent {
+		if event.soundID == id && event.source == source && event.position == pos && event.eventFrame == f.emittedFrame {
 			f.queued = true
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(event)) <= math.MaxUint32 {
 				e2eError(fmt.Errorf("hearing queue record must preserve native pointers"))

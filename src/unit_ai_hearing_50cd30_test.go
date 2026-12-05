@@ -8,13 +8,25 @@ import (
 	"github.com/opennox/libs/types"
 )
 
-func TestMonsterListenNativeLayout50CD40(t *testing.T) {
-	if got := unsafe.Sizeof(MonsterListen{}); got != monsterListenNativeSize {
-		t.Fatalf("MonsterListen size = %d, want %d", got, monsterListenNativeSize)
+func TestMonsterSoundEventNativeLayout50CD40(t *testing.T) {
+	var event MonsterSoundEvent
+	if got := unsafe.Sizeof(event); got != monsterSoundEventNativeSize {
+		t.Fatalf("MonsterSoundEvent size = %d, want %d", got, monsterSoundEventNativeSize)
+	}
+	wantOffsets := [5]uintptr{0, 4, 8, 16, 20}
+	if unsafe.Sizeof(uintptr(0)) == 8 {
+		wantOffsets = [5]uintptr{0, 8, 16, 24, 32}
+	}
+	offsets := [5]uintptr{
+		unsafe.Offsetof(event.soundID), unsafe.Offsetof(event.source), unsafe.Offsetof(event.position),
+		unsafe.Offsetof(event.eventFrame), unsafe.Offsetof(event.nextEvent),
+	}
+	if offsets != wantOffsets {
+		t.Fatalf("MonsterSoundEvent field offsets = %v, want %v", offsets, wantOffsets)
 	}
 }
 
-func TestMonsterListenShouldEmitNative50CDD0(t *testing.T) {
+func TestReplaceHeardSound50CEE3(t *testing.T) {
 	tests := []struct {
 		name                      string
 		eventFrame, previousFrame uint32
@@ -30,7 +42,7 @@ func TestMonsterListenShouldEmitNative50CDD0(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := monsterListenShouldEmitNative50CDD0(tc.eventFrame, tc.previousFrame, tc.score, tc.previousScore); got != tc.want {
+			if got := shouldReplaceHeardSound_50CEE3(tc.eventFrame, tc.previousFrame, tc.score, tc.previousScore); got != tc.want {
 				t.Fatalf("emit = %t, want %t", got, tc.want)
 			}
 		})
@@ -84,7 +96,7 @@ func TestSoundFadePercentNative501AF0(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := soundFadePercentNative501AF0(tc.max, tc.mute, tc.from, tc.to); got != tc.want {
+			if got := soundAudibilityFromDistance_501AF0(tc.max, tc.mute, tc.from, tc.to); got != tc.want {
 				t.Fatalf("fade = %d, want %d", got, tc.want)
 			}
 		})
@@ -103,7 +115,7 @@ func TestX87RoundQwordLowNative501AF0(t *testing.T) {
 		{value: math.Inf(1), want: 0},
 	}
 	for _, tc := range tests {
-		if got := x87RoundQwordLowNative501AF0(tc.value); got != tc.want {
+		if got := roundSoundDistanceToDword_419B10(tc.value); got != tc.want {
 			t.Fatalf("round(%v) = %d, want %d", tc.value, got, tc.want)
 		}
 	}
@@ -121,7 +133,7 @@ func TestSoundOccludedPercentNative50D000(t *testing.T) {
 		{value: -3, want: -2},
 	}
 	for _, tc := range tests {
-		if got := soundOccludedPercentNative50D000(tc.value); got != tc.want {
+		if got := applySoundOcclusion_50D079(tc.value); got != tc.want {
 			t.Fatalf("occluded(%d) = %d, want %d", tc.value, got, tc.want)
 		}
 	}
@@ -142,7 +154,7 @@ func TestSoundPassesThresholdNative50D0C0(t *testing.T) {
 		{flags: 0x60, score: 89, want: true},
 	}
 	for _, tc := range tests {
-		if got := soundPassesThresholdNative50D0C0(tc.flags, tc.score); got != tc.want {
+		if got := meetsSoundHearingThreshold_50D0C0(tc.flags, tc.score); got != tc.want {
 			t.Fatalf("threshold(%#x, %d) = %t, want %t", tc.flags, tc.score, got, tc.want)
 		}
 	}

@@ -13,7 +13,7 @@ import (
 )
 
 var inGameOptionsWindows struct {
-	root        *gui.Window
+	root        *gui.Window // PE32 00714210. Cleared at 004AE3BE.
 	audioChecks [3]*gui.Window
 }
 
@@ -263,7 +263,7 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 	return 0
 }
 
-func destroyInGameOptions() int32 {
+func destroyInGameOptions_4AE3B0() int32 {
 	root := inGameOptionsWindows.root
 	result := int32(-2)
 	if GetClient().Cli().GUI.OwnsWindow(root) {
@@ -275,7 +275,7 @@ func destroyInGameOptions() int32 {
 	return result
 }
 
-func Sub_4AE3B0() { destroyInGameOptions() }
+func DestroyInGameOptions_4AE3B0() { destroyInGameOptions_4AE3B0() }
 
 func ConsoleMenuVideoOptions(_, _ int, _ func(int) *uint16) bool {
 	showInGameOptions()

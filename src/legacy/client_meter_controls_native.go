@@ -42,7 +42,7 @@ func sub_470D90(current, maximum C.int) C.int {
 }
 
 //export sub_470DE0
-func sub_470DE0() C.int { return C.int(playLowHealthHeartbeat()) }
+func sub_470DE0() C.int { return C.int(playLowHealthHeartbeat_470DE0()) }
 
 //export sub_470E90
 func sub_470E90(_ *C.nox_window, event C.int) C.int {

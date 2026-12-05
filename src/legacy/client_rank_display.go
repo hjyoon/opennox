@@ -41,7 +41,7 @@ func clientRankDraw(win *gui.Window, draw *gui.WindowData) int32 {
 		*lastFrame = gameFrame()
 		clientRankHighlightRow = math.MaxUint32
 		clientRankClearRows()
-		clientRankUpdateRows()
+		refreshClientRankRows_46DCC0()
 		clientRankDirty = 0
 		clientRankFillDisplay(int(clientRankViewMode), limit)
 		clientRankUpdateTimer()
@@ -122,7 +122,7 @@ func clientRankFillDisplay(mode int, limit int32) {
 			alloc.StrCopyZero16(label[:], fmt.Sprintf("%s %d / %d", text, uint8(clientRankLocalPosition()), memmap.Uint8(0x5D4594, 1090118)))
 		}
 	}
-	labelWindow := clientRankWindow(clientRankPositionOffset)
+	labelWindow := clientRankWindow(playerRankLabelOffset_6DE7C8)
 	if showRank {
 		if labelWindow != nil && labelWindow.GetFlags().IsHidden() {
 			labelWindow.Show()

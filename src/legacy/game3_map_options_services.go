@@ -111,7 +111,7 @@ func nox_xxx_windowOptionsProc_4ADF30(win *C.nox_window, event C.int, sender *C.
 }
 
 //export sub_4AE3B0
-func sub_4AE3B0() C.int { return C.int(destroyInGameOptions()) }
+func sub_4AE3B0() C.int { return C.int(destroyInGameOptions_4AE3B0()) }
 
 //export sub_4AE3D0
 func sub_4AE3D0() C.int {

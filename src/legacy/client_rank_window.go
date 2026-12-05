@@ -2,29 +2,30 @@ package legacy
 
 import (
 	"fmt"
+	"math"
+	"unsafe"
+
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"math"
-	"unsafe"
 )
 
 const (
-	clientRankFirstWindow    = 1090052
-	clientRankPositionOffset = 1090100
-	clientRankTimerOffset    = 1090108
-	clientRankLimitOffset    = 1090112
-	clientRankLastWindow     = clientRankLimitOffset
-	clientRankTransparent    = 0x80000000
+	clientRankFirstWindow        = 1090052
+	playerRankLabelOffset_6DE7C8 = 1090100
+	clientRankTimerOffset        = 1090108
+	clientRankLimitOffset        = 1090112
+	clientRankLastWindow         = clientRankLimitOffset
+	clientRankTransparent        = 0x80000000
 )
 
 var (
-	clientRankRoot         *gui.Window
-	clientRankViewMode     uint32
-	clientRankDirty        uint32 = 1
-	clientRankPendingMode  uint32 = 6
-	clientRankHighlightRow uint32 = math.MaxUint32
+	clientRankRoot         *gui.Window     // PE32 006DE794. Main rank window.
+	clientRankViewMode     uint32          // PE32 006DE7DC. Read at 0046DCC0.
+	clientRankDirty        uint32      = 1 // PE32 005AA900.
+	clientRankPendingMode  uint32      = 6 // PE32 005AA904.
+	clientRankHighlightRow uint32      = math.MaxUint32
 )
 
 var clientRankWindows [1 + (clientRankLastWindow-clientRankFirstWindow)/4]*gui.Window
@@ -115,7 +116,7 @@ func newClientRankWindow() *gui.Window {
 		id     string
 		line   int32
 	}{
-		{clientRankPositionOffset, height, clientRenderColors.yellow, "yourrank", 1772},
+		{playerRankLabelOffset_6DE7C8, height, clientRenderColors.yellow, "yourrank", 1772},
 		{clientRankLimitOffset, 2 * height, clientRenderColors.white, "WindowDir:Empty", 1782},
 		{clientRankTimerOffset, 3 * height, uint32(memmap.Uint32(0x85B3FC, 940)), "WindowDir:Empty", 1790},
 		{1090104, 0, uint32(worldWordStorage.clientHighlightColor_853BAC), "TeamPlayerRank", 1798},
@@ -227,7 +228,7 @@ func Nox_xxx_guiDrawRank_46E870() unsafe.Pointer {
 func RankWindow_6DE794() *gui.Window             { return clientRankRoot }
 func Get_nox_rank_window(offset int) *gui.Window { return clientRankWindow(offset) }
 func RankViewMode_6DE7DC() int                   { return int(clientRankViewMode) }
-func Get_dword_5d4594_1090100() *gui.Window      { return clientRankWindow(clientRankPositionOffset) }
+func PlayerRankLabel_6DE7C8() *gui.Window        { return clientRankWindow(playerRankLabelOffset_6DE7C8) }
 
 func SetRankWindowDirty_5AA900(v int)     { clientRankDirty = uint32(v) }
 func SetPendingRankViewMode_5AA904(v int) { clientRankPendingMode = uint32(v) }

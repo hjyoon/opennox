@@ -101,9 +101,9 @@ func (c *Client) runClientFrame_435F80() bool {
 		nox_xxx_setContinueMenuOrHost_43DDD0(0)
 		return false
 	}
-	legacy.Sub_437100()
+	legacy.SyncClientHUDVisibility_437100()
 	if legacy.ShopWindowActive_478030() == 0 && inGameHUDHidden_477600() == 0 {
-		legacy.Sub_470DE0()
+		legacy.PlayLowHealthHeartbeat_470DE0()
 	}
 	c.ctrl.processControlBindings_42D220(c.Inp)
 	if c.inDraw1 {
@@ -142,8 +142,8 @@ func (c *Client) runClientFrame_435F80() bool {
 	if memmap.Uint32(0x5D4594, 826068) != 0 {
 		legacy.Nox_xxx_motd_4467F0()
 	}
-	if legacy.Sub_42EBA0() == 1 {
-		legacy.Sub_42EB90(0)
+	if legacy.DeferredEscapeRequest_42EBA0() == 1 {
+		legacy.SetDeferredEscapeRequest_42EB90(0)
 		legacy.Nox_xxx_consoleEsc_49B7A0()
 	}
 	legacy.Sub_49B6E0()

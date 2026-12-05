@@ -22,7 +22,7 @@ func sub_46DC00(win *C.nox_window, color C.uchar, text *C.rank_const_text_t) C.i
 
 //export sub_46DCC0
 func sub_46DCC0() *C.char {
-	return (*C.char)(unsafe.Pointer(clientRankUpdateRows()))
+	return (*C.char)(unsafe.Pointer(refreshClientRankRows_46DCC0()))
 }
 
 //export sub_46E080

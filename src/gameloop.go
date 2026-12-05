@@ -688,7 +688,7 @@ func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
 	if noSkip {
 		*memmap.PtrUint32(0x587000, 85724) = 0
 	}
-	*memmap.PtrUint32(0x5D4594, 811064) = uint32(bool2int(renderGUIEnabled_59ABBC))
+	*memmap.PtrUint32(0x5D4594, legacy.ClientHUDVisibilityAppliedOffset_69A5CC) = uint32(bool2int(renderGUIEnabled_59ABBC))
 	noxServer.NetList.ResetAll()
 	if !noxflags.HasGame(noxflags.GameHost) {
 		noxServer.Players.ResetAll()
@@ -1111,14 +1111,14 @@ func setRankView(mode int) {
 	case 0:
 		noxClient.GUI.Focus(nil)
 		legacy.RankWindow_6DE794().Hide()
-		legacy.Get_dword_5d4594_1090100().Hide()
+		legacy.PlayerRankLabel_6DE7C8().Hide()
 		legacy.Get_nox_rank_window(1090052).SetEnabled(false)
 		legacy.Get_nox_rank_window(1090056).SetEnabled(false)
 	case 1, 2:
 		legacy.RankWindow_6DE794().ShowModal()
-		sub := legacy.Get_dword_5d4594_1090100()
-		sub.ShowModal()
-		sub.Show()
+		rankLabel := legacy.PlayerRankLabel_6DE7C8()
+		rankLabel.ShowModal()
+		rankLabel.Show()
 		legacy.Get_nox_rank_window(1090052).SetEnabled(true)
 		legacy.Get_nox_rank_window(1090056).SetEnabled(true)
 		legacy.SetRankWindowDirty_5AA900(1)

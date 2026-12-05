@@ -9,7 +9,15 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var chatStatusIcon, observerStatusIcon *gui.Window
+const (
+	chatStatusImageOffset_69DF28     = 825748
+	observerStatusImageOffset_6F7C88 = 1193716
+)
+
+var (
+	chatStatusIcon     *gui.Window // PE32 0069DF24. Cleared at 0044577E.
+	observerStatusIcon *gui.Window // PE32 006F7C84. Stored at 0048C9BE.
+)
 
 func init() {
 	gui.RegisterWindowDrawC(chatStatusDrawID, drawChatStatusIcon)
@@ -38,7 +46,7 @@ func clientStatusIcon(slot **gui.Window, name string, imageSlot uintptr, aboveCe
 }
 
 func Nox_xxx_guiChatIconLoad_445650() int {
-	win := clientStatusIcon(&chatStatusIcon, "ChatIcon", 825748, 50, chatStatusDrawID)
+	win := clientStatusIcon(&chatStatusIcon, "ChatIcon", chatStatusImageOffset_69DF28, 50, chatStatusDrawID)
 	if win == nil {
 		return 0
 	}
@@ -65,9 +73,9 @@ func setStatusHidden(win *gui.Window, hidden bool) int32 {
 	return 0
 }
 
-func Sub_445770() { destroyChatStatusIcon() }
+func DestroyChatStatusIcon_445770() { destroyChatStatusIcon_445770() }
 
-func destroyChatStatusIcon() int32 {
+func destroyChatStatusIcon_445770() int32 {
 	win := chatStatusIcon
 	if !GetClient().Cli().GUI.OwnsWindow(win) {
 		chatStatusIcon = nil
@@ -78,8 +86,8 @@ func destroyChatStatusIcon() int32 {
 	return 0
 }
 
-func Sub_48C980() int {
-	return bool2int(clientStatusIcon(&observerStatusIcon, "ObserverIcon", 1193716, 100, observerStatusDrawID) != nil)
+func LoadObserverStatusIcon_48C980() int {
+	return bool2int(clientStatusIcon(&observerStatusIcon, "ObserverIcon", observerStatusImageOffset_6F7C88, 100, observerStatusDrawID) != nil)
 }
 
 func drawStatusImage(win *gui.Window) {

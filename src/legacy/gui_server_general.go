@@ -12,7 +12,7 @@ import (
 
 const serverGeneralStrings = `C:\NoxPost\src\client\Gui\ServOpts\general.c`
 
-var serverGeneralWindow *gui.Window
+var serverGeneralWindow *gui.Window // PE32 00714208. Read by 004AD840.
 
 func serverConnectionLabelWide(offset uintptr) *uint16 {
 	key := (*byte)(*memmap.PtrPtr(0x587000, offset))
@@ -80,7 +80,7 @@ func refreshServerGeneral4AD840() int32 {
 	return 0
 }
 
-func Sub_4AD840() { refreshServerGeneral4AD840() }
+func RefreshServerGeneralOptions_4AD840() { refreshServerGeneral4AD840() }
 
 func openServerGeneral(parent *gui.Window) *gui.Window {
 	language := int32(GetServer().S().Strings().Lang())

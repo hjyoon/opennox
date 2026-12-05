@@ -834,7 +834,7 @@ func beginRoundEndDelay_4D2670() {
 		*memmap.PtrUint64(0x5D4594, roundEndDeadlineOffset_74E718) = platformTicks() + 10000
 		legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
 		netstr.Log.Println("EndGame")
-		legacy.Sub_46DCC0()
+		legacy.RefreshClientRankRows_46DCC0()
 	}
 }
 
@@ -1027,7 +1027,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.CreateClientSpellGestureWindow_476E20() == nil {
 		return errors.New("sub_476E20 failed")
 	}
-	if legacy.Sub_4BFAD0() == 0 {
+	if legacy.LoadPlayerDollTextures_4BFAD0() == 0 {
 		return errors.New("sub_4BFAD0 failed")
 	}
 	if legacy.Nox_xxx_wndCreateInventoryMB_465E00() == nil {
@@ -1108,7 +1108,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.InitVoteIndicator_4C3390() == 0 {
 		return errors.New("sub_4C3390 failed")
 	}
-	if legacy.Sub_48C980() == 0 {
+	if legacy.LoadObserverStatusIcon_48C980() == 0 {
 		return errors.New("sub_48C980 failed")
 	}
 	guiCon.Enable(true)
@@ -1119,8 +1119,8 @@ func nox_game_guiInit_473680() error {
 		legacy.SetQuickbarVisible_460EA0(0)
 		legacy.Nox_window_set_visible_unk5(0)
 		legacy.SetBookListVisible_45D500(0)
-		legacy.Sub_455A00(0)
-		legacy.Sub_455F10(0)
+		legacy.UpdateCTFHUDVisibility_455A00(0)
+		legacy.UpdateFlagBallHUDVisibility_455F10(0)
 	}
 	return nil
 }
@@ -1439,7 +1439,7 @@ func destroyGameplayWindows_473840() {
 	guiCon.Enable(false)
 	legacy.Nox_gui_itemAmount_free_4C03E0()
 	destroyCampaignSaveWindow_46CCB0()
-	legacy.Sub_4AE3B0()
+	legacy.DestroyInGameOptions_4AE3B0()
 	legacy.DestroyVoteWindow_48D450()
 	legacy.DestroyGameInputBindings_4C4220()
 	legacy.Nox_xxx_closeP2PTradeWnd_4C12A0()
@@ -1449,7 +1449,7 @@ func destroyGameplayWindows_473840() {
 	legacy.DestroyNPCDialogWindow_479D10()
 	legacy.DestroyDisconnectWindows_4AB470()
 	legacy.DestroyVoteIndicator_4C34A0()
-	legacy.Sub_445770()
+	legacy.DestroyChatStatusIcon_445770()
 	legacy.DestroyFlagBallHUD_456240()
 	legacy.DestroyCTFHUD_455EE0()
 	destroyQuickbarIfInitialized_460E90()

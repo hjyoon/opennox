@@ -230,6 +230,9 @@ type clientTubeRecord struct {
 }
 
 var clientTubeState, _ = alloc.New(clientTubeStorage{})
+
+// GAME.EXE 00470DF0 and 00470DFF read current and maximum health at
+// 006DF344 and 006DF348 in the first tube record.
 var clientTubeMeters, _ = alloc.New([7]clientTubeRecord{})
 
 func SetFloatingPlayerTubesVisible_470AA0(visible int32) {

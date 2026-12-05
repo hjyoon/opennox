@@ -8,6 +8,8 @@ const (
 	PreviousCameraCenterYOffset_69A6FC = 811368
 )
 
+const deferredEscapeRequestOffset_68C718 = 754052 // GAME.EXE 0042EB94 stores the pending Escape action.
+
 func HighlightedDrawableNetCode_476F40() uint32 {
 	return objectFieldDrawableCode578B00(CursorHighlight_6E0154())
 }
@@ -26,8 +28,8 @@ func Nox_xxx_cliSetMinimapZoom_472520(value int) {
 	SetMinimapZoom(uint32(value))
 }
 
-func Sub_42EB90(value int) {
-	*memmap.PtrInt32(0x5D4594, 754052) = int32(value)
+func SetDeferredEscapeRequest_42EB90(value int) {
+	*memmap.PtrInt32(0x5D4594, deferredEscapeRequestOffset_68C718) = int32(value)
 }
 
 func SetPickupMouseButton_430AA0(mode int) {

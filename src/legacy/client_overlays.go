@@ -14,6 +14,9 @@ import (
 
 const clientOverlayStrings = "C:\\NoxPost\\src\\client\\System\\client.c"
 
+// ClientHUDVisibilityAppliedOffset_69A5CC records the visibility propagated by 0043711C.
+const ClientHUDVisibilityAppliedOffset_69A5CC = 811064
+
 func clientOverlayInProgress() bool {
 	blocked := ServerOptionsOpen_459DA0() != 0 || EscapeMenuVisible_446360() != 0 ||
 		gameSetupWindows.connection != nil || gameSetupWindows.help != nil ||
@@ -27,20 +30,20 @@ func clientOverlayInProgress() bool {
 	return true
 }
 
-func Sub_437100() {
+func SyncClientHUDVisibility_437100() {
 	show := int32(Nox_client_getRenderGUI())
-	state := memmap.PtrInt32(0x5D4594, 811064)
-	if *state == show || noxflags.HasEngine(noxflags.EngineNoRendering) {
+	applied := memmap.PtrInt32(0x5D4594, ClientHUDVisibilityAppliedOffset_69A5CC)
+	if *applied == show || noxflags.HasEngine(noxflags.EngineNoRendering) {
 		return
 	}
-	*state = show
+	*applied = show
 	visible := show != 0
 	setClientMeterVisibility_4721A0(visible)
 	setQuickbarVisible(visible)
 	Nox_window_set_visible_unk5(int(show))
 	updateBookVisibility_45D500(visible)
-	showCTFHUD455A00(visible)
-	showFlagBallHUD455F10(visible)
+	updateCTFHUDVisibility_455A00(visible)
+	updateFlagBallHUDVisibility_455F10(visible)
 	UpdateFPSCounterVisibility_4706C0(int(show))
 	if !visible {
 		CancelInventoryAndSpellDrag_478000()

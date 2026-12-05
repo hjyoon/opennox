@@ -58,4 +58,4 @@ func sub_4BF9F0(mask, thingType, x, y C.int, offset C.uintptr_t, layer, cloak C.
 }
 
 //export sub_4BFAD0
-func sub_4BFAD0() C.int { return C.int(Sub_4BFAD0()) }
+func sub_4BFAD0() C.int { return C.int(LoadPlayerDollTextures_4BFAD0()) }

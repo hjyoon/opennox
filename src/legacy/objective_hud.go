@@ -43,24 +43,24 @@ func showObjectiveHUD(w *gui.Window, show, active bool) int32 {
 	return setObjectiveHUDHidden(w, true)
 }
 
-func showCTFHUD455A00(show bool) int32 {
+func updateCTFHUDVisibility_455A00(show bool) int32 {
 	return showObjectiveHUD(serverWindows.ctfHUD, show, memmap.Uint32(0x5D4594, ctfHUDActiveOffset_6D39FC) != 0)
 }
 
 func hideCTFHUD455C10() int32 {
 	*memmap.PtrUint32(0x5D4594, ctfHUDActiveOffset_6D39FC) = 0
-	return showCTFHUD455A00(false)
+	return updateCTFHUDVisibility_455A00(false)
 }
 
 func HideCTFHUD_455C10() { hideCTFHUD455C10() }
 
-func showFlagBallHUD455F10(show bool) int32 {
+func updateFlagBallHUDVisibility_455F10(show bool) int32 {
 	return showObjectiveHUD(serverWindows.flagballHUD, show, legacyWords.flagBallHUDActive_6D3A1C != 0)
 }
 
 func hideFlagBallHUD456050() int32 {
 	legacyWords.flagBallHUDActive_6D3A1C = 0
-	return showFlagBallHUD455F10(false)
+	return updateFlagBallHUDVisibility_455F10(false)
 }
 
 func HideFlagBallHUD_456050() { hideFlagBallHUD456050() }
@@ -261,7 +261,7 @@ func loadCTFHUD455C30() bool {
 		installObjectiveHUDDraw(child, objectiveHUDDraw.ctf, drawCTFHUD455CD0)
 		setObjectiveHUDTooltip(child, "FlagHomeTT", clientCTFSource)
 	}
-	showCTFHUD455A00(false)
+	updateCTFHUDVisibility_455A00(false)
 	ctfTeamBorder = noxrender.ImageHandle(Nox_xxx_gLoadImg("FlagTeamBorder").C())
 	return true
 }
@@ -277,7 +277,7 @@ func loadFlagBallHUD456070() bool {
 	}
 	w.AnchorToCanvas(gui.CanvasEnd, gui.CanvasEnd)
 	installObjectiveHUDDraw(w, objectiveHUDDraw.flagball, drawFlagBallHUD4560D0)
-	showFlagBallHUD455F10(false)
+	updateFlagBallHUDVisibility_455F10(false)
 	flagballTeamBorder = noxrender.ImageHandle(Nox_xxx_gLoadImg("FlagTeamBorder").C())
 	return true
 }
@@ -335,5 +335,7 @@ func setFlagBallHUDStatus456140(status byte) {
 	setObjectiveHUDTooltip(root, tooltip, clientFlagBallSource)
 }
 
-func Sub_455A00(show int) { showCTFHUD455A00(int32(show) != 0) }
-func Sub_455F10(show int) { showFlagBallHUD455F10(int32(show) != 0) }
+func UpdateCTFHUDVisibility_455A00(show int) { updateCTFHUDVisibility_455A00(int32(show) != 0) }
+func UpdateFlagBallHUDVisibility_455F10(show int) {
+	updateFlagBallHUDVisibility_455F10(int32(show) != 0)
+}

@@ -11,20 +11,20 @@ import "C"
 
 //export sub_42EB90
 func sub_42EB90(value C.int) C.int {
-	Sub_42EB90(int(value))
+	SetDeferredEscapeRequest_42EB90(int(value))
 	return value
 }
 
 //export sub_42EBA0
 func sub_42EBA0() C.int {
-	return C.int(Sub_42EBA0())
+	return C.int(DeferredEscapeRequest_42EBA0())
 }
 
 //export sub_436550
 func sub_436550() C.int { return C.int(bool2int(clientOverlayInProgress())) }
 
 //export sub_437100
-func sub_437100() { Sub_437100() }
+func sub_437100() { SyncClientHUDVisibility_437100() }
 
 //export nox_xxx_playerAnimCheck_4372B0
 func nox_xxx_playerAnimCheck_4372B0() C.int { return C.int(Nox_xxx_playerAnimCheck_4372B0()) }

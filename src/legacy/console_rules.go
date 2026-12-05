@@ -227,7 +227,7 @@ func ConsoleSetCycle(index, count int, token func(int) *uint16) bool {
 	default:
 		return false
 	}
-	Sub_4AD840()
+	RefreshServerGeneralOptions_4AD840()
 	return true
 }
 
@@ -242,7 +242,7 @@ func setConsoleConnectionQuality(rate int32, online bool) {
 	internetGameFlag_85B7B0 = uint32(bool2int(online))
 	setServerUpdateRate_40A6D0(defaultServerUpdateRate_40A710(rate))
 	SetServerConnectionType_5D53A0(int(rate))
-	Sub_4AD840()
+	RefreshServerGeneralOptions_4AD840()
 }
 
 func ConsoleCheatAbility(_, _ int, _ func(int) *uint16) bool {

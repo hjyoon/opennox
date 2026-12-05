@@ -266,7 +266,7 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 			if got := legacy.Nox_xxx_netOnPacketRecvCli_48EA70_switch(0, op, packet[:]); got != len(packet) {
 				t.Fatalf("health packet consumed %d bytes, want %d", got, len(packet))
 			}
-			legacy.Sub_470DE0()
+			legacy.PlayLowHealthHeartbeat_470DE0()
 			if len(beats) != count || count != 0 && beats[count-1] != volume {
 				t.Fatalf("frame %d, health %d: beats=%v, want %d with last volume %d", frame, health, beats, count, volume)
 			}

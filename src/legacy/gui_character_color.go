@@ -127,7 +127,7 @@ func showCharacterColor() int32 {
 	palette.SetMessageProcC(colorSelectionIDs.event)
 	palette.SetInputProcC(colorSelectionIDs.paletteEvent)
 	palette.SetParent(nil)
-	Sub_4BFAD0()
+	LoadPlayerDollTextures_4BFAD0()
 	root.ChildByID(740).SetDrawC(colorSelectionIDs.modelDraw)
 	return 1
 }
@@ -461,7 +461,7 @@ func drawColorSelectionModel(win *gui.Window, _ *gui.WindowData) int {
 	pos := win.GlobalPos()
 	pos = image.Pt(int(int32(pos.X)), int(int32(pos.Y)))
 	drawLayer := func(off uintptr) {
-		handle := noxrender.ImageHandle(*memmap.PtrPtr(0x973A20, off))
+		handle := noxrender.ImageHandle(*memmap.PtrPtr(playerDollImageStorageBase, off))
 		r.DrawImageAt(r.GetBag().AsImage(handle), pos)
 	}
 	body := colorSelectionColor(colorSelectSwatches[0])
@@ -475,9 +475,9 @@ func drawColorSelectionModel(win *gui.Window, _ *gui.WindowData) int {
 		data.SetMaterial(layer.material, color)
 	}
 	variant := uintptr(colorSelectProfile.FemaleFlag())
-	off := 24 + 4*variant
+	off := playerDollBaldImagesOffset_973A38 + 4*variant
 	if colorSelectPreviewControls[0].Flags.IsEnabled() {
-		off = 16 + 4*variant
+		off = playerDollBaseImagesOffset_973A30 + 4*variant
 	}
 	drawLayer(off)
 	for _, layer := range [...]struct {
@@ -506,7 +506,7 @@ func drawColorSelectionModel(win *gui.Window, _ *gui.WindowData) int {
 		if layer.index != 2 {
 			data.SetMaterial(int(accent), colorSelectionColor(colorSelectSwatches[layer.swatch+1]))
 		}
-		drawLayer(32 + 104*variant + 4*layer.index)
+		drawLayer(playerDollArmorImagesOffset_973A40 + 4*playerDollArmorLayers*variant + 4*layer.index)
 	}
 	return 1
 }

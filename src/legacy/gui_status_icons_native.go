@@ -30,10 +30,10 @@ func nox_xxx_guiChatShowHide_445730(hidden C.int) C.int {
 }
 
 //export sub_445770
-func sub_445770() C.int { return C.int(destroyChatStatusIcon()) }
+func sub_445770() C.int { return C.int(destroyChatStatusIcon_445770()) }
 
 //export sub_48C980
-func sub_48C980() C.int { return C.int(Sub_48C980()) }
+func sub_48C980() C.int { return C.int(LoadObserverStatusIcon_48C980()) }
 
 //export sub_48C9F0
 func sub_48C9F0(win *nox_window, _ unsafe.Pointer) C.int {

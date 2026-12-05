@@ -61,7 +61,7 @@ func clientRankAddRow(win *gui.Window, color byte, text *uint16) int32 {
 	return 1
 }
 
-func clientRankUpdateRows() *byte {
+func refreshClientRankRows_46DCC0() *byte {
 	*memmap.PtrUint8(0x5D4594, 1090117) = 0
 	*memmap.PtrUint8(0x5D4594, 1090118) = 0
 	count := clientRankPlayerCount()
@@ -357,6 +357,6 @@ func clientRankDispatchRow(win *gui.Window, event int, text *uint16, color byte)
 	return resp.EventRespC()
 }
 
-func Sub_46DCC0() {
-	clientRankUpdateRows()
+func RefreshClientRankRows_46DCC0() {
+	refreshClientRankRows_46DCC0()
 }

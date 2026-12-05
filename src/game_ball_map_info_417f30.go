@@ -35,7 +35,7 @@ func (s *Server) MapInfoSetCapflag417EA0() int {
 	if !s.MapInfoSetFlags417EC0() {
 		return 0
 	}
-	legacy.Sub_455A50(2)
+	legacy.ActivateCTFHUD_455A50(2)
 	return 1
 }
 

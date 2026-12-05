@@ -43,8 +43,8 @@ func Nox_thing_animate_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 	return int(drawAnimatedThing(vp, dr))
 }
 
-func Sub_470DE0() {
-	playLowHealthHeartbeat()
+func PlayLowHealthHeartbeat_470DE0() {
+	playLowHealthHeartbeat_470DE0()
 }
 
 func SpawnPacketLightningSparks_492103(from, to image.Point) {
@@ -57,8 +57,8 @@ func SpawnPacketPlasmaSparks_4920DD(to image.Point) {
 	spawnEnergyBoltSparks_499710(int32(to.X), int32(to.Y), 10, int32(legacyWords.blueSparkType_6F981C))
 }
 
-func Sub_42EBA0() int {
-	return int(memmap.Int32(0x5D4594, 754052))
+func DeferredEscapeRequest_42EBA0() int {
+	return int(memmap.Int32(0x5D4594, deferredEscapeRequestOffset_68C718))
 }
 
 func Get_nox_thing_glow_orb_draw() unsafe.Pointer {
@@ -69,7 +69,11 @@ func Get_nox_thing_glow_orb_move_draw() unsafe.Pointer {
 	return clientDrawHookIDs.glowOrbMove
 }
 
-func playLowHealthHeartbeat() int32 {
+func playLowHealthHeartbeat_470DE0() int32 {
+	const (
+		heartbeatInputSlot             = 4
+		heartbeatIntervalOffset_6DEF0C = 1091960 // GAME.EXE 00470E53 stores the interval in frames.
+	)
 	netcode := clientPlayerNetCode
 	health := &clientTubeMeters[0]
 	current, maximum := health.current, health.maximum
@@ -82,14 +86,14 @@ func playLowHealthHeartbeat() int32 {
 	}
 	rate := gameFPS()
 	interval := rate/3 + current*((3*rate)>>2)/threshold
-	*memmap.PtrUint32(0x5D4594, 1091960) = interval
-	if !LegacyInputSlotElapsed_4160F0(4, interval-1) {
+	*memmap.PtrUint32(0x5D4594, heartbeatIntervalOffset_6DEF0C) = interval
+	if !LegacyInputSlotElapsed_4160F0(heartbeatInputSlot, interval-1) {
 		return 0
 	}
 	volume := 66*(threshold-current)/threshold + 33
 	Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundHeartBeat, int(volume))
-	MarkLegacyInputSlotFrame_4160D0(4)
-	return 4
+	MarkLegacyInputSlotFrame_4160D0(heartbeatInputSlot)
+	return heartbeatInputSlot
 }
 
 func UpdateCameraPolygonLightingAndAudio_421B80() {

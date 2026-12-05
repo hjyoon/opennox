@@ -7,11 +7,11 @@ import "C"
 
 var objectiveHUDDraw = objectiveHUDDrawIDs{ctf: C.sub_455CD0, flagball: C.sub_4560D0}
 
-func Sub_455A50(count int) int { return int(C.char(startCTFHUD455A50(byte(count)))) }
+func ActivateCTFHUD_455A50(count int) int { return int(C.char(startCTFHUD455A50(byte(count)))) }
 
 //export sub_455A00
 func sub_455A00(show C.int) C.int {
-	return C.int(showCTFHUD455A00(show != 0))
+	return C.int(updateCTFHUDVisibility_455A00(show != 0))
 }
 
 //export sub_455A50
@@ -41,7 +41,7 @@ func sub_455EE0() C.int {
 
 //export sub_455F10
 func sub_455F10(show C.int) C.int {
-	return C.int(showFlagBallHUD455F10(show != 0))
+	return C.int(updateFlagBallHUDVisibility_455F10(show != 0))
 }
 
 //export sub_455F60

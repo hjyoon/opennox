@@ -118,13 +118,13 @@ func noxCmdSetWeapon(ctx context.Context, c *console.Console, tokens []string) b
 			legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleItemRespawn)
 			str := c.Strings().GetStringInFile("weaponsrespawn", "parsecmd.c")
 			c.Printf(console.ColorRed, str, sw)
-			legacy.Sub_4AD840()
+			legacy.RefreshServerGeneralOptions_4AD840()
 			return true
 		case "off":
 			legacy.EnableServerRuleFlags_409E70(legacy.ServerRuleItemRespawn)
 			str := c.Strings().GetStringInFile("weaponsrespawn", "parsecmd.c")
 			c.Printf(console.ColorRed, str, sw)
-			legacy.Sub_4AD840()
+			legacy.RefreshServerGeneralOptions_4AD840()
 			return true
 		}
 		return false

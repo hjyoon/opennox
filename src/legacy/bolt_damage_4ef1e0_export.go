@@ -57,5 +57,5 @@ func nox_xxx_boltDamageModifierMinimum_4EF1E0(modifier *C.nox_modifier_t) C.uint
 
 //export nox_xxx_boltDamageModifierRange_4EF1E0
 func nox_xxx_boltDamageModifierRange_4EF1E0(modifier *C.nox_modifier_t) C.float {
-	return C.float(boltDamageModifier4EF1E0(modifier).Range68)
+	return C.float(boltDamageModifier4EF1E0(modifier).Range)
 }

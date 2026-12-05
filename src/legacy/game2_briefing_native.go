@@ -66,10 +66,16 @@ import (
 var briefingState = (*C.nox_briefing_state_t)(unsafe.Pointer(briefingStorage))
 
 var (
-	_ [C.sizeof_nox_briefing_state_t - unsafe.Sizeof(briefingStateNative{})]struct{}
-	_ [unsafe.Sizeof(briefingStateNative{}) - C.sizeof_nox_briefing_state_t]struct{}
-	_ [unsafe.Offsetof(C.nox_briefing_state_t{}.dialog_enabled) - unsafe.Offsetof(briefingStateNative{}.dialogEnabled_5A4FE0)]struct{}
-	_ [unsafe.Offsetof(briefingStateNative{}.dialogEnabled_5A4FE0) - unsafe.Offsetof(C.nox_briefing_state_t{}.dialog_enabled)]struct{}
+	// The C entry exposes the shared prefix through dialog_enabled.
+	_ [unsafe.Offsetof(briefingStateNative{}.textSlot)]byte             = [C.sizeof_nox_briefing_state_t]byte{}
+	_ [unsafe.Offsetof(briefingStateNative{}.outer)]byte                = [unsafe.Offsetof(C.nox_briefing_state_t{}.outer)]byte{}
+	_ [unsafe.Offsetof(briefingStateNative{}.panel)]byte                = [unsafe.Offsetof(C.nox_briefing_state_t{}.panel)]byte{}
+	_ [unsafe.Offsetof(briefingStateNative{}.previewFont)]byte          = [unsafe.Offsetof(C.nox_briefing_state_t{}.preview_font)]byte{}
+	_ [unsafe.Offsetof(briefingStateNative{}.dialogPath)]byte           = [unsafe.Offsetof(C.nox_briefing_state_t{}.dialog_path)]byte{}
+	_ [unsafe.Offsetof(briefingStateNative{}.mode)]byte                 = [unsafe.Offsetof(C.nox_briefing_state_t{}.mode)]byte{}
+	_ [unsafe.Offsetof(briefingStateNative{}.readyForDialogEnd)]byte    = [unsafe.Offsetof(C.nox_briefing_state_t{}.ready_for_dialog_end)]byte{}
+	_ [unsafe.Offsetof(briefingStateNative{}.active)]byte               = [unsafe.Offsetof(C.nox_briefing_state_t{}.active)]byte{}
+	_ [unsafe.Offsetof(briefingStateNative{}.dialogEnabled_5A4FE0)]byte = [unsafe.Offsetof(C.nox_briefing_state_t{}.dialog_enabled)]byte{}
 )
 
 //export nox_briefing_storage

@@ -14,13 +14,13 @@ import (
 )
 
 //export nox_parse_thing_light_dir
-func nox_parse_thing_light_dir(thing *C.nox_thing, f *C.nox_memfile, attr *C.char) C.bool {
-	return C.bool(parseThingLightDirection((*client.ObjectType)(unsafe.Pointer(thing)), (*binfile.MemFile)(unsafe.Pointer(f)), (*byte)(unsafe.Pointer(attr))))
+func nox_parse_thing_light_dir(thing *C.nox_thing, file *C.nox_memfile, attributeValue *C.char) C.bool {
+	return C.bool(parseThingLightDirection_44B2D0((*client.ObjectType)(unsafe.Pointer(thing)), (*binfile.MemFile)(unsafe.Pointer(file)), (*byte)(unsafe.Pointer(attributeValue))))
 }
 
 //export nox_parse_thing_light_penumbra
-func nox_parse_thing_light_penumbra(thing *C.nox_thing, f *C.nox_memfile, attr *C.char) C.bool {
-	return C.bool(parseThingLightPenumbra((*client.ObjectType)(unsafe.Pointer(thing)), (*binfile.MemFile)(unsafe.Pointer(f)), (*byte)(unsafe.Pointer(attr))))
+func nox_parse_thing_light_penumbra(thing *C.nox_thing, file *C.nox_memfile, attributeValue *C.char) C.bool {
+	return C.bool(parseThingLightPenumbra_44B330((*client.ObjectType)(unsafe.Pointer(thing)), (*binfile.MemFile)(unsafe.Pointer(file)), (*byte)(unsafe.Pointer(attributeValue))))
 }
 
 //export nox_parse_thing_client_update

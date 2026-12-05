@@ -92,9 +92,9 @@ func sub_52A440(_ C.int, record unsafe.Pointer, delta C.int) C.int {
 			item.Args[slot+1] = uintptr(binary.LittleEndian.Uint32(data[4:]))
 		}
 	}
-	var field [4]byte
-	binary.LittleEndian.PutUint32(field[:], item.Field5)
-	result := legacyActionTransferBytes(field[:])
-	item.Field5 = binary.LittleEndian.Uint32(field[:])
+	var startedWord [4]byte // 0052A5AE transfers action record +0x14 as a DWORD.
+	binary.LittleEndian.PutUint32(startedWord[:], item.Started)
+	result := legacyActionTransferBytes(startedWord[:])
+	item.Started = binary.LittleEndian.Uint32(startedWord[:])
 	return result
 }

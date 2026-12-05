@@ -72,7 +72,7 @@ func nox_xxx_script_forcedialog_548CD0(playerRaw, monsterRaw *nox_object_t) {
 		return
 	}
 	data := monster.UpdateDataMonster()
-	if monster.Field5&0x10 != 0 && data.DialogStartFunc != -1 && data.DialogEndFunc != -1 {
+	if monster.XStatusFlags&0x10 != 0 && data.DialogStartFunc != -1 && data.DialogEndFunc != -1 {
 		nox_script_callByIndex_507310(int32(data.DialogStartFunc), unsafe.Pointer(player), unsafe.Pointer(monster))
 	}
 }

@@ -121,11 +121,11 @@ func nox_xxx_wndEditProcPre_488710(native *nox_window, event C.uint, arg1Word, a
 		if arg1Word != 0 {
 			entryFieldIMEWindow = native
 			nox_input_enableTextEdit_5700CA()
-			win.DrawData().Field0 |= 6
+			win.DrawData().SetStateFlags(0x6, true)
 		} else {
 			nox_input_disableTextEdit_5700F6()
 			entryFieldIMEWindow = nil
-			win.DrawData().Field0 &^= 6
+			win.DrawData().SetStateFlags(0x6, false)
 			if data != nil {
 				if list := entryFieldIMEListPE32(data); list != nil {
 					list.Hide()
@@ -241,7 +241,7 @@ func drawEntryFieldPE32(win *gui.Window, native *C.nox_window_data, imageBacked 
 		background, border := draw.BgColorVal, draw.EnColorVal
 		if !flags.IsEnabled() {
 			background = draw.DisColorVal
-		} else if draw.Field0&2 != 0 {
+		} else if draw.StateFlags&0x2 != 0 {
 			border = draw.HlColorVal
 		}
 		if background != transparent {

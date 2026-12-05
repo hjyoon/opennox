@@ -12,7 +12,7 @@ var serverAccessState = (*C.nox_gui_server_access_state)(unsafe.Pointer(serverAc
 
 var (
 	_ [unsafe.Sizeof(serverAccessWindowState{})]byte                             = [C.sizeof_nox_gui_server_access_state]byte{}
-	_ [unsafe.Offsetof(serverAccessWindowState{}.selectedAccessList_6D39F0)]byte = [unsafe.Offsetof(C.nox_gui_server_access_state{}.selectedAccessList_6D39F0)]byte{}
+	_ [unsafe.Offsetof(serverAccessWindowState{}.selectedAccessList_6D39F0)]byte = [unsafe.Offsetof(C.nox_gui_server_access_state{}.active_list)]byte{}
 )
 
 //export nox_gui_server_access_storage

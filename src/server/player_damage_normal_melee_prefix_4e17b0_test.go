@@ -18,7 +18,7 @@ func normalMeleePrefixFixture4E17B0(t *testing.T, playerSource bool, kind posses
 	t.Helper()
 	target, source, weapon, attack = possessionMeleeFixture4E17B0(t, playerSource, kind)
 	ud := target.UpdateDataPlayer()
-	ud.Player.StatusFlags, ud.Player.CameraFollowObj = 0, nil
+	ud.Player.StatusFlags, ud.Player.CameraFollowTarget = 0, nil
 	attack.PreviousPosition, attack.WorldPosition = types.Ptf(20, 0), types.Ptf(-20, 0)
 	return
 }
@@ -103,7 +103,7 @@ func TestPlayerDamageNormalMeleePrefixLive4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, weapon, attack := normalMeleePrefixFixture4E17B0(t, playerSource, kind)
 					cached := target.UpdateDataPlayer()
-					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowTarget: source}, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 					changeRecord := func() {
 						switch change {
 						case "replacement":

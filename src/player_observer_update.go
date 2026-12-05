@@ -19,9 +19,9 @@ func playerObserverPrepare_4E62F0(
 	cameraTarget func() *server.Object,
 	setCameraPos func(types.Pointf),
 ) {
-	for i := 0; i < 4; i++ {
-		if obj := markers[i]; obj != nil && uint8(obj.ObjFlags)&0x20 != 0 {
-			markers[i] = nil
+	for markerIndex, marker := range markers {
+		if marker != nil && marker.ObjFlags.Has(object.FlagDestroyed) {
+			markers[markerIndex] = nil
 		}
 	}
 	needSync()
@@ -37,16 +37,17 @@ func playerObserverCopyCameraPos_4E62F0(cameraTarget func() *server.Object, setC
 	}
 }
 
-// playerObserverClosestOwnedMonster_4E6800 implements the callback passed by
-// 004E62F0 to the rectangle iterator. The x87 comparison tests only C0, so an
-// unordered distance replaces the current candidate just like a smaller one.
+// playerObserverClosestOwnedMonster_4E6800 searches the rectangle at PE32 offset 0xE6800.
+// At 004E643B the search initializes 00752940 (best creature), 0075293C
+// (squared distance), and 00752938 (owner). The x87 C0 test accepts a
+// smaller or unordered distance.
 func playerObserverClosestOwnedMonster_4E6800(
 	owner *server.Object,
 	center *types.Pointf,
 	each func(types.Rectf, func(*server.Object) bool),
 ) *server.Object {
-	var found *server.Object
-	best := float32(1e8)
+	var nearestCreature *server.Object
+	bestDistanceSquared := float32(1e8)
 	rect := types.RectFromPointsf(
 		center.Sub(types.Pointf{X: 100, Y: 100}),
 		center.Add(types.Pointf{X: 100, Y: 100}),
@@ -59,14 +60,14 @@ func playerObserverClosestOwnedMonster_4E6800(
 		// so it reloads the live center for every visited object.
 		dx := float64(candidate.WorldPosition.X) - float64(center.X)
 		dy := float64(candidate.WorldPosition.Y) - float64(center.Y)
-		dist := dx*dx + dy*dy
-		if !(dist >= float64(best)) {
-			found = candidate
-			best = float32(dist)
+		distanceSquared := dx*dx + dy*dy
+		if !(distanceSquared >= float64(bestDistanceSquared)) {
+			nearestCreature = candidate
+			bestDistanceSquared = float32(distanceSquared)
 		}
 		return true
 	})
-	return found
+	return nearestCreature
 }
 
 // playerObserverPanCamera_4E62F0 reproduces the x87 pan calculation. Cursor

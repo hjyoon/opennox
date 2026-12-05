@@ -291,7 +291,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, weapon, attack, item := normalMeleeBlockFixture4E17B0(t, playerSource, kind, defense)
 					cached, position := target.UpdateDataPlayer(), attack.PreviousPosition
-					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerStateRecoil, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowTarget: source}, State: PlayerStateRecoil, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 					liveItem := &Object{ObjSubClass: item.ObjSubClass, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{})}
 					replace := func() {
 						cached.ArmorAbsorptionBits, cached.State = math.Float32bits(0.8), normalMeleeBlockState4E17B0(defense)

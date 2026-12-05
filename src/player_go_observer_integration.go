@@ -17,15 +17,11 @@ func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt,
 		isMonsterBot: func(unit *server.Object) bool {
 			return unit.Update == legacy.Get_nox_xxx_updatePlayerMonsterBot_4FAB20()
 		},
-		gameFlag: noxflags.HasGame,
-		ensureCrownID: func() {
-			_ = s.Types.CrownID()
-		},
-		ensureGameBallID: func() {
-			_ = s.Types.GameBallID()
-		},
-		crownID:    func() uint32 { return uint32(s.Types.CrownIDCached()) },
-		gameBallID: func() uint32 { return uint32(s.Types.GameBallIDCached()) },
+		gameFlag:         noxflags.HasGame,
+		ensureCrownID:    s.Types.InitObserverCrownType_752948,
+		ensureGameBallID: s.Types.InitObserverGameBallType_752944,
+		crownID:          s.Types.ObserverCrownType_752948,
+		gameBallID:       s.Types.ObserverGameBallType_752944,
 		dropCrown: func(owner, item *server.Object, pos *types.Pointf) {
 			legacy.DropObject_4ED790(owner, item, *pos)
 		},
@@ -38,12 +34,10 @@ func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt,
 		dropFlag: func(owner, item *server.Object, pos *types.Pointf) {
 			asObjectS(owner).forceDropAt(item, *pos)
 		},
-		possessedUnit: nox_xxx_playerGetPossess_4DDF30,
-		clearPossession: func(unit *server.Object) {
-			asObjectS(unit).observeClear()
-		},
+		possessedUnit:   observedCreature_4DDF30,
+		clearPossession: clearCreatureObservation_4DDEF0,
 		markObserverStatus: func(player *server.Player) {
-			legacy.SetPlayerStatus_4174F0(player, 1)
+			legacy.SetPlayerStatus_4174F0(player, server.PlayerStatusObserver)
 		},
 		hasMatchOpponents: legacy.HasMatchOpponents_40A8A0,
 		resetMatchTimer: func() {

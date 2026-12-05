@@ -61,10 +61,10 @@ func TestPlayerObserverFindGoodSlave2Native4EC3E0(t *testing.T) {
 	dormant.OwnedNext = summoned
 	summoned.OwnedNext = ignored
 
-	if got := playerObserverFindGoodSlave2_4EC3E0(owner); got != summoned {
+	if got := firstSummonedCreature_4EC3E0(owner); got != summoned {
 		t.Fatalf("result = %p, want summoned monster %p", got, summoned)
 	}
-	if got := playerObserverFindGoodSlave2_4EC3E0(nil); got != nil {
+	if got := firstSummonedCreature_4EC3E0(nil); got != nil {
 		t.Fatalf("nil owner result = %p", got)
 	}
 }
@@ -76,5 +76,5 @@ func TestPlayerObserverFindGoodSlave2Native4EC3E0NilMonsterDataFaults(t *testing
 			t.Fatal("nil Monster update data returned without fault")
 		}
 	}()
-	playerObserverFindGoodSlave2_4EC3E0(owner)
+	firstSummonedCreature_4EC3E0(owner)
 }

@@ -73,7 +73,7 @@ func TestPlayerDamagePossessionMagicNative4E17B0(t *testing.T) {
 					for _, free := range []func(){freeUD, freePlayer, freeSourceUD, freeSourcePlayerUD, freeSourcePlayer, freeHealth} {
 						t.Cleanup(free)
 					}
-					*player = server.Player{PlayerInd: 7, StatusFlags: 0x22, CameraFollowObj: source}
+					*player = server.Player{PlayerInd: 7, StatusFlags: 0x22, CameraFollowTarget: source}
 					*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 88, LastHitCode: 77}
 					*sourceUD = server.MonsterUpdateData{}
 					*sourcePlayer = server.Player{PlayerInd: 8}
@@ -104,8 +104,8 @@ func TestPlayerDamagePossessionMagicNative4E17B0(t *testing.T) {
 					if splash {
 						attack, weapon, marker, markerType = missile, nil, 2, uint32(typ)
 					}
-					if !target.CallDamage(attack, weapon, 5, typ) || health.Cur != wantHP || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.LastHitKind != marker || ud.LastHitCode != markerType || ud.DamageCarryBits != math.Float32bits(carry) || target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || *source != beforeSource || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer || *missile != beforeMissile {
-						t.Fatalf("native magic possession: HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g", health.Cur, player.StatusFlags, player.CameraFollowObj, target.Update, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits))
+					if !target.CallDamage(attack, weapon, 5, typ) || health.Cur != wantHP || player.StatusFlags != 0x20 || player.CameraFollowTarget != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.LastHitKind != marker || ud.LastHitCode != markerType || ud.DamageCarryBits != math.Float32bits(carry) || target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || *source != beforeSource || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer || *missile != beforeMissile {
+						t.Fatalf("native magic possession: HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g", health.Cur, player.StatusFlags, player.CameraFollowTarget, target.Update, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits))
 					}
 					t.Logf("C->possessed player magic: target=%p update=%p player=%p source=%p missile=%p HP=60->%d status=0x22->0x20 camera cleared, normal player update restored", target, ud, player, source, missile, wantHP)
 				})

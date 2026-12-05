@@ -1,11 +1,13 @@
 package opennox
 
+import "github.com/opennox/libs/object"
+
 const (
-	playerObserverMonsterClassBit4EC3E0 = uint8(0x02)
-	playerObserverSummonedStatus4EC3E0  = uint8(0x80)
+	observerMonsterClassBit = uint8(object.ClassMonster)
+	observerSummonedStatus  = uint8(object.MonStatusSummoned)
 )
 
-type playerObserverFindGoodSlave2Hooks4EC3E0[O comparable, D any] struct {
+type firstSummonedCreatureHooks[O comparable, D any] struct {
 	loadFirstOwned func(O) O
 	loadClassByte  func(O) uint8
 	loadUpdateData func(O) D
@@ -13,13 +15,13 @@ type playerObserverFindGoodSlave2Hooks4EC3E0[O comparable, D any] struct {
 	loadNextOwned  func(O) O
 }
 
-// playerObserverFindGoodSlave2Contract4EC3E0 preserves GAME.EXE 004EC3E0.
+// firstSummonedCreature preserves GAME.EXE 004EC3E0.
 // Only Monster candidates load update data. A rejected candidate's next-owned
 // link is read after its class and optional status, while an accepted candidate
 // returns without reading that link.
-func playerObserverFindGoodSlave2Contract4EC3E0[O comparable, D any](
+func firstSummonedCreature[O comparable, D any](
 	owner O,
-	hooks playerObserverFindGoodSlave2Hooks4EC3E0[O, D],
+	hooks firstSummonedCreatureHooks[O, D],
 ) O {
 	var zero O
 	if owner == zero {
@@ -27,9 +29,9 @@ func playerObserverFindGoodSlave2Contract4EC3E0[O comparable, D any](
 	}
 	candidate := hooks.loadFirstOwned(owner)
 	for candidate != zero {
-		if hooks.loadClassByte(candidate)&playerObserverMonsterClassBit4EC3E0 != 0 {
+		if hooks.loadClassByte(candidate)&observerMonsterClassBit != 0 {
 			data := hooks.loadUpdateData(candidate)
-			if hooks.loadStatusByte(data)&playerObserverSummonedStatus4EC3E0 != 0 {
+			if hooks.loadStatusByte(data)&observerSummonedStatus != 0 {
 				return candidate
 			}
 		}

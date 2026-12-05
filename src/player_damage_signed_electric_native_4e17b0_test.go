@@ -84,7 +84,7 @@ func TestPlayerDamageSignedElectricNative4E17B0(t *testing.T) {
 							}
 							*player = server.Player{PlayerInd: 7, StatusFlags: 0x20}
 							if observed {
-								player.StatusFlags, player.CameraFollowObj = 0x22, source
+								player.StatusFlags, player.CameraFollowTarget = 0x22, source
 							}
 							*ud = server.PlayerUpdateData{Player: player, State: server.PlayerState13, DamageCarryBits: math.Float32bits(0.5), LastHitKind: 99, LastHitCode: 77, ElectricZapFrames: 0x1122, ElectricZapPadding: 0xabcd}
 							*sourcePlayer = server.Player{PlayerInd: 8}
@@ -114,8 +114,8 @@ func TestPlayerDamageSignedElectricNative4E17B0(t *testing.T) {
 								wantUpdate = legacy.Get_nox_xxx_updatePlayer_4F8100()
 							}
 							wantHP, wantCarry := tc.hp, tc.residual
-							if !target.CallDamage(source, weapon, int(tc.raw), typ) || health.Cur != wantHP || health.Max != 60 || health.Baseline != 60 || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || ud.DamageCarryBits != math.Float32bits(wantCarry) || ud.ElectricZapFrames != 2 || ud.ElectricZapPadding != 0xabcd || target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer {
-								t.Fatalf("native signed electric: raw=%d HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g attribution=%p", tc.raw, health.Cur, player.StatusFlags, player.CameraFollowObj, target.Update, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits), target.DamageSource)
+							if !target.CallDamage(source, weapon, int(tc.raw), typ) || health.Cur != wantHP || health.Max != 60 || health.Baseline != 60 || player.StatusFlags != 0x20 || player.CameraFollowTarget != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || ud.DamageCarryBits != math.Float32bits(wantCarry) || ud.ElectricZapFrames != 2 || ud.ElectricZapPadding != 0xabcd || target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer {
+								t.Fatalf("native signed electric: raw=%d HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g attribution=%p", tc.raw, health.Cur, player.StatusFlags, player.CameraFollowTarget, target.Update, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits), target.DamageSource)
 							}
 							t.Logf("C signed electric: target=%p source=%p raw=%d HP=60->%d carry=%g observed=%t", target, source, tc.raw, health.Cur, math.Float32frombits(ud.DamageCarryBits), observed)
 						})

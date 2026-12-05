@@ -44,7 +44,7 @@ func normalMissilePrefixFixture4E17B0(t *testing.T, playerSource bool, kind stri
 		r = playerDamageRuntime4E17B0(t, nil, new([]int32))
 	}
 	cached = target.UpdateDataPlayer()
-	cached.Player.StatusFlags, cached.Player.CameraFollowObj = 0, nil
+	cached.Player.StatusFlags, cached.Player.CameraFollowTarget = 0, nil
 	cached.Player.ArmorEquip, cached.Player.WeaponEquip = 0, 0
 	cached.State = PlayerState13
 	cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.5)
@@ -246,7 +246,7 @@ func TestPlayerDamageNormalMissilePrefixLive4E17B0(t *testing.T) {
 					cached.DamageCarryBits = math.Float32bits(0.125)
 					live := &PlayerUpdateData{State: PlayerState16, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 					if marker != 99 {
-						live.Player = &Player{StatusFlags: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x400}
+						live.Player = &Player{StatusFlags: 3, CameraFollowTarget: source, ArmorEquip: 0x1000000, WeaponEquip: 0x400}
 					}
 					var events []string
 					previous := missile.PreviousPosition

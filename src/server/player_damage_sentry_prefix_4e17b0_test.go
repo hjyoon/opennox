@@ -360,7 +360,7 @@ func TestPlayerDamageSentryPrefixMissingServices4E17B0(t *testing.T) {
 					}
 					if observe && missing != "observe" {
 						beforePlayer.StatusFlags &^= 2
-						beforePlayer.CameraFollowObj = nil
+						beforePlayer.CameraFollowTarget = nil
 					}
 					if h || result || hp != 0 || reason != wantReason || *target != before || *cached != beforeCached || *cached.Player != beforePlayer {
 						t.Fatalf("missing prefix=%t/%t reason=%s HP calls=%d", h, result, reason, hp)

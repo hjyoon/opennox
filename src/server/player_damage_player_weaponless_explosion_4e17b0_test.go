@@ -153,7 +153,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionCachedLiveOrder(t *tes
 			armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.4)
 			cached := target.UpdateDataPlayer()
 			cached.LastHitKind, cached.LastHitCode = 99, 77
-			cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
+			cached.Player.StatusFlags, cached.Player.CameraFollowTarget = 2, source
 			live := &PlayerUpdateData{Player: &Player{}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.25), LastHitKind: 33, LastHitCode: 44}
 			pos := source.PreviousPosition
 			r := damageMeleeRuntimeFixture4E17B0(t)
@@ -473,7 +473,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionLiveRecordGuard(t *tes
 			armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.4)
 			cached := target.UpdateDataPlayer()
 			cached.LastHitKind, cached.LastHitCode = 99, 77
-			cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
+			cached.Player.StatusFlags, cached.Player.CameraFollowTarget = 2, source
 			live := &MonsterUpdateData{LastHitKind: 33, LastHitCode: 44}
 			change := func() { target.ObjClass = object.ClassMonster; target.UpdateData = unsafe.Pointer(live) }
 			r := damageMeleeRuntimeFixture4E17B0(t)
@@ -522,7 +522,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionMissingServices(t *tes
 			case "player":
 				ud.Player = nil
 			case "observe":
-				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, source
+				ud.Player.StatusFlags, ud.Player.CameraFollowTarget = 2, source
 				r.ObserveClear = nil
 			case "exclude":
 				r.BlockSourceOnlyExcluded = nil

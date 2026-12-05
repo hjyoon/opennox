@@ -18,7 +18,7 @@ func possessionElectricFixture4E17B0(t *testing.T, playerSource, selfWeapon bool
 	}
 	source.WorldPosition = types.Ptf(20, 10)
 	ud := target.UpdateDataPlayer()
-	ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, source
+	ud.Player.StatusFlags, ud.Player.CameraFollowTarget = 2, source
 	ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits = 99, 77, math.Float32bits(0.125)
 	return
 }
@@ -36,7 +36,7 @@ func TestPlayerDamagePossessionElectric4E17B0(t *testing.T) {
 				if defense == "Reflect removed" {
 					target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 				}
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x8000}, State: PlayerState21, DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowTarget: source, ArmorEquip: 0x1000000, WeaponEquip: 0x8000}, State: PlayerState21, DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 				var events []string
 				var damages []int32
 				r := playerDamageRuntime4E17B0(t, nil, &damages)

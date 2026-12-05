@@ -54,7 +54,7 @@ func TestRemotePlayerAudioNativeLayout501CA0(t *testing.T) {
 	}{
 		{"PlayerUpdateData.BookCastInProgress", unsafe.Offsetof(PlayerUpdateData{}.BookCastInProgress), wantPhonemeState},
 		{"PlayerUpdateData.Player", unsafe.Offsetof(PlayerUpdateData{}.Player), wantUpdatePlayer},
-		{"Player.CameraFollowObj", unsafe.Offsetof(Player{}.CameraFollowObj), wantCameraTarget},
+		{"Player.CameraFollowTarget", unsafe.Offsetof(Player{}.CameraFollowTarget), wantCameraTarget},
 		{"Player.Pos3632Vec", unsafe.Offsetof(Player{}.ViewCenterPos), wantPlayerPosition},
 		{"Player.field3664", unsafe.Offsetof(Player{}.currentPolygonID), wantCurrentPolygon},
 		{"Player.field3668", unsafe.Offsetof(Player{}.audioZoneWord), wantPlayerZone},

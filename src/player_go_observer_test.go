@@ -140,9 +140,9 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 	flag := &server.Object{TypeInd: 33, ObjClass: object.ClassFlag}
 	ownedUnit.OwnedFirst = crown
 	pl := &server.Player{
-		PlayerUnit:      unit,
-		PlayerInd:       0xe1,
-		CameraFollowObj: &server.Object{},
+		PlayerUnit:         unit,
+		PlayerInd:          0xe1,
+		CameraFollowTarget: &server.Object{},
 	}
 
 	var calls []string
@@ -266,7 +266,7 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 		if got != unit || unit.ObjFlags != object.Flags(0x80000040) || pl.ViewCenterPos != unit.WorldPosition {
 			t.Fatalf("unlock state: unit=%p flags=%#x player=%#v unit-pos=%#v", got, unit.ObjFlags, pl.ViewCenterPos, unit.WorldPosition)
 		}
-		pl.CameraFollowObj = nil
+		pl.CameraFollowTarget = nil
 	}
 	h.leaveMonsterObserver = func(got *server.Player) {
 		add("leave")
@@ -315,7 +315,7 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 func TestPlayerGoObserver4E6860CoopAndShortCircuits(t *testing.T) {
 	ud := &server.PlayerUpdateData{ActiveGlyphCount: 0x11223301}
 	unit := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(ud)}
-	pl := &server.Player{PlayerUnit: unit, CameraFollowObj: &server.Object{}}
+	pl := &server.Player{PlayerUnit: unit, CameraFollowTarget: &server.Object{}}
 	h := noopPlayerGoObserverHooks4E6860()
 	var flags []noxflags.GameFlag
 	h.gameFlag = func(flag noxflags.GameFlag) bool {
@@ -348,7 +348,7 @@ func TestPlayerGoObserver4E6860CoopAndShortCircuits(t *testing.T) {
 	if fmt.Sprint(flags) != fmt.Sprint(wantFlags) {
 		t.Fatalf("flags = %v, want %v", flags, wantFlags)
 	}
-	if pl.ObserverFreeCamera != 1 || pl.CameraFollowObj != nil || ud.ActiveGlyphCount != 0x11223300 {
-		t.Fatalf("Coop final state = field3672:%d camera:%p traps:%d", pl.ObserverFreeCamera, pl.CameraFollowObj, ud.ActiveGlyphCount)
+	if pl.ObserverFreeCamera != 1 || pl.CameraFollowTarget != nil || ud.ActiveGlyphCount != 0x11223300 {
+		t.Fatalf("Coop final state = field3672:%d camera:%p traps:%d", pl.ObserverFreeCamera, pl.CameraFollowTarget, ud.ActiveGlyphCount)
 	}
 }

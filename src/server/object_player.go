@@ -172,7 +172,7 @@ type PlayerUpdateData struct {
 	LastTrackedObjectRefreshFrame uint32 // PE32 offset 0x10C. Set after an offscreen tracked object update at 0051980A.
 	DrawableResetFrame            uint32 // PE32 offset 0x110. Set at 004E7107 before MSG_FORGET_DRAWABLES.
 
-	Player                *Player            // 69, 276
+	Player                *Player            // PE32 +0x114. 004DDEA4 reloads the player after leaving observer mode.
 	TradeSession          *TradeSession      // PE32 offset 280. Current shop or player trade, read by 0050E870.
 	DialogWith            *Object            // 71, 284
 	CursorTarget          *Object            // PE32 offset 288. Target read by 004F9DC0.

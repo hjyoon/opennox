@@ -149,7 +149,7 @@ func TestPlayerDamageImpactPrefixLiveRecord4E17B0(t *testing.T) {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, missile, cached, r := impactPrefixFixture4E17B0(t, observe)
 					cached.Player.ArmorEquip = 0x1000000
-					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
+					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowTarget: source}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 					oldShield, shield := &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(new(ModifierInitData))}, &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(new(ModifierInitData))}
 					target.InvFirstItem = oldShield
 					mutate := func() {
@@ -205,7 +205,7 @@ func TestPlayerDamageImpactPrefixLiveRecord4E17B0(t *testing.T) {
 							t.Fatalf("live guard=%t/%t reason=%q events=%v", h, result, reason, events)
 						}
 					}
-					if cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(0.125) || live.LastHitKind != 31 || live.LastHitCode != 33 || live.Player.StatusFlags != 3 || live.Player.CameraFollowObj != source || target.HealthData.Cur != 200 {
+					if cached.LastHitKind != marker || cached.LastHitCode != markerType || cached.DamageCarryBits != math.Float32bits(0.125) || live.LastHitKind != 31 || live.LastHitCode != 33 || live.Player.StatusFlags != 3 || live.Player.CameraFollowTarget != source || target.HealthData.Cur != 200 {
 						t.Fatal("cached marker/live carry or single ObserveClear lost")
 					}
 				})

@@ -89,7 +89,7 @@ func cloudReflectOriginalR79(t *testing.T, partial bool) {
 			*entry = PlayerUpdateData{Player: info, State: PlayerState13, LastHitKind: 99, LastHitCode: 77}
 			*live = PlayerUpdateData{Player: info, LastHitKind: 31, LastHitCode: 33}
 			info.StatusFlags = 2
-			info.CameraFollowObj = source
+			info.CameraFollowTarget = source
 			type frame struct {
 				p       unsafe.Pointer
 				before  []byte
@@ -165,9 +165,9 @@ func cloudReflectOriginalR79(t *testing.T, partial bool) {
 					}
 					add(cloudReflectServiceR79{Service: "observe-clear"})
 					permit(unsafe.Pointer(&info.StatusFlags), 4)
-					permit(unsafe.Pointer(&info.CameraFollowObj), unsafe.Sizeof(info.CameraFollowObj))
+					permit(unsafe.Pointer(&info.CameraFollowTarget), unsafe.Sizeof(info.CameraFollowTarget))
 					info.StatusFlags = 0
-					info.CameraFollowObj = nil
+					info.CameraFollowTarget = nil
 					if mode != "observe-nonmissile" {
 						setClass(cloud.ObjClass | object.ClassMissile)
 					}
@@ -307,7 +307,7 @@ func cloudReflectOriginalR79(t *testing.T, partial bool) {
 			}
 			got.Buffs = uint32(target.Buffs)
 			got.InfoFlags = info.StatusFlags
-			got.ObserverCleared = info.CameraFollowObj == nil
+			got.ObserverCleared = info.CameraFollowTarget == nil
 			got.TargetLiveUpdate = target.UpdateData == unsafe.Pointer(live)
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("original Reflect output got=%+v want=%+v", got, want)

@@ -16,7 +16,7 @@ func TestPlayerDamagePossessionPierce4E17B0(t *testing.T) {
 			t.Run(defense, func(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 				cached := target.UpdateDataPlayer()
-				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
+				cached.Player.StatusFlags, cached.Player.CameraFollowTarget = 2, source
 				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.125)
 				cached.LastHitKind, cached.LastHitCode = 88, 77
 				cached.State = PlayerState13
@@ -26,7 +26,7 @@ func TestPlayerDamagePossessionPierce4E17B0(t *testing.T) {
 				if defense == "GreatSword" {
 					cached.Player.WeaponEquip = 0x400
 				}
-				livePlayer := &Player{StatusFlags: 2, CameraFollowObj: arrow}
+				livePlayer := &Player{StatusFlags: 2, CameraFollowTarget: arrow}
 				live := &PlayerUpdateData{Player: livePlayer, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 				previousPosition := arrow.PreviousPosition
 				reflectShield := defense == "Reflect Shield" || defense == "rear Reflect Shield"
@@ -185,7 +185,7 @@ func TestPlayerDamagePossessionPierceAdmission4E17B0(t *testing.T) {
 		t.Run(service, func(t *testing.T) {
 			target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, false)
 			ud := target.UpdateDataPlayer()
-			ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, source
+			ud.Player.StatusFlags, ud.Player.CameraFollowTarget = 2, source
 			ud.LastHitKind, ud.LastHitCode = 88, 77
 			r.ObserveClear = func(*Object) { t.Fatal("missing-service admission reached ObserveClear") }
 			if service == "observe" {
@@ -220,7 +220,7 @@ func TestPlayerDamagePossessionPierceEarlyGates4E17B0(t *testing.T) {
 			t.Run(gate, func(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 				ud := target.UpdateDataPlayer()
-				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, arrow
+				ud.Player.StatusFlags, ud.Player.CameraFollowTarget = 2, arrow
 				ud.LastHitKind, ud.LastHitCode = 88, 77
 				switch gate {
 				case "no update":
@@ -271,10 +271,10 @@ func TestPlayerDamagePossessionPierceSignedDamage4E17B0(t *testing.T) {
 			t.Run(tc.name, func(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 				cached := target.UpdateDataPlayer()
-				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
+				cached.Player.StatusFlags, cached.Player.CameraFollowTarget = 2, source
 				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(tc.armor), math.Float32bits(0.125)
 				cached.LastHitKind, cached.LastHitCode = 88, 77
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: arrow}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(tc.carry), LastHitKind: 31, LastHitCode: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowTarget: arrow}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(tc.carry), LastHitKind: 31, LastHitCode: 33}
 				var events []string
 				r.ObserveClear = func(v *Object) {
 					if v != target || cached.LastHitKind != 0 || cached.LastHitCode != 77 || len(events) != 0 {

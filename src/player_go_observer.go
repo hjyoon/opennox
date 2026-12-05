@@ -110,7 +110,7 @@ func enterObserverMode_4E6860(
 	hooks.unlockCamera(unit)
 	if hooks.gameFlag(noxflags.GameModeCoop) {
 		player.ObserverFreeCamera = 1
-		player.CameraFollowObj = nil
+		player.CameraFollowTarget = nil
 	} else if hooks.gameFlag(noxflags.GameModeFlagBall) && forceEntry == 0 {
 		hooks.leaveMonsterObserver(player)
 	}

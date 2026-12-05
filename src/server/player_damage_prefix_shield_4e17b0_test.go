@@ -16,8 +16,8 @@ func TestPlayerDamagePiercePrefixShield4E17B0(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 				cached := target.UpdateDataPlayer()
 				cached.State, cached.LastHitKind, cached.LastHitCode = PlayerState16, 1, uint32(arrow.TypeInd)
-				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: arrow}, LastHitKind: 31, LastHitCode: 33, State: PlayerState13}
+				cached.Player.StatusFlags, cached.Player.CameraFollowTarget = 2, source
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowTarget: arrow}, LastHitKind: 31, LastHitCode: 33, State: PlayerState13}
 				prefix := &playerDamagePrefix4E17B0{update: cached}
 				if cachedShield {
 					prefix.armorFlags = 0x1000000

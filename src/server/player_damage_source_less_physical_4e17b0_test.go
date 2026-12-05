@@ -191,7 +191,7 @@ func TestPlayerDamageSourceLessPhysical4E17B0CachedArmorAndLiveCarry(t *testing.
 	v := damageMeleeUnitFixture4E17B0(t, true)
 	armor := damageMeleeArmorFixture4E17B0(v, .5, .125)
 	cached := v.UpdateDataPlayer()
-	cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, v
+	cached.Player.StatusFlags, cached.Player.CameraFollowTarget = 2, v
 	cached.LastHitKind, cached.LastHitCode = 99, 77
 	live := &PlayerUpdateData{Player: &Player{}, ArmorAbsorptionBits: math.Float32bits(.9), DamageCarryBits: math.Float32bits(.25), LastHitKind: 71, LastHitCode: 73}
 	r := damageMeleeRuntimeFixture4E17B0(t)

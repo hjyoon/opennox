@@ -39,7 +39,7 @@ func TestPlayerDamagePossessionPierceNativeCallback4E17B0(t *testing.T) {
 				if pure {
 					arrow.ObjClass = object.ClassMissile
 				}
-				targetPlayer.CameraFollowObj, newPlayer.CameraFollowObj = source, arrow
+				targetPlayer.CameraFollowTarget, newPlayer.CameraFollowTarget = source, arrow
 				for _, pointer := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), unsafe.Pointer(arrow), unsafe.Pointer(cached), unsafe.Pointer(live), source.UpdateData, unsafe.Pointer(targetPlayer), unsafe.Pointer(newPlayer), unsafe.Pointer(sourcePlayer), unsafe.Pointer(sourcePlayerUD), unsafe.Pointer(target.HealthData), arrow.InitData} {
 					pin.Pin(pointer)
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {

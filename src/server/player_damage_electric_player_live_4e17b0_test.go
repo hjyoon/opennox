@@ -44,7 +44,7 @@ func TestPlayerDamageElectricPlayerLiveCarry4E17B0(t *testing.T) {
 					r.playerPrefix = &playerDamagePrefix4E17B0{update: cached}
 					target.UpdateData = unsafe.Pointer(live)
 					// This is live observer data, not an unconsumed entry gate.
-					live.Player.StatusFlags, live.Player.CameraFollowObj = 3, source
+					live.Player.StatusFlags, live.Player.CameraFollowTarget = 3, source
 				}
 				r.ObserveClear = func(*Object) { t.Fatal("consumed prefix ran ObserveClear twice") }
 				r.ElectricArmorScale = func(v *Object) float32 {

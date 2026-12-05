@@ -271,9 +271,9 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 			legacy.SetPlayerStatus_4174F0(playerData, 32)
 			s.PlayerGoObserver(playerData, false, false)
 			playerData.CameraUnlock()
-			s.nox_xxx_playerLeaveObsByObserved_4E60A0(unit)
+			s.retargetObserversWatchingObject_4E60A0(unit)
 			if s.PlayerFollowLastTarget4F9E10(unit, server.PlayerFollowLastTargetRuntime4F9E10{
-				CameraFollow: playerCameraFollow_4E6060,
+				CameraFollow: togglePlayerCameraTarget_4E6060,
 			}) == 0 {
 				for _, candidateUnit := range s.Players.ListUnits() {
 					candidatePlayer := s.Players.ByID(int(candidateUnit.NetCode))
@@ -769,6 +769,7 @@ func (s *Server) teleportOwnedPixies_4FD090(owner *server.Object) {
 	)
 }
 
+// updatePlayerObserver_4E62F0 processes spectator input at PE32 offset 0xE62F0.
 func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 	s := noxServer
 	unit := asObjectS(playerUnit)
@@ -778,7 +779,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 		&update.TeleportMarkers,
 		unit.NeedSync,
 		noxflags.HasEngine(noxflags.EngineReplayRead),
-		func() *server.Object { return observer.CameraFollowObj },
+		func() *server.Object { return observer.CameraFollowTarget },
 		observer.SetViewCenter,
 	)
 	controls := s.Players.Control.Player(observer.Index())
@@ -810,10 +811,10 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 			if control.Code != player.CCJump {
 				continue
 			}
-			if nox_xxx_playerGetPossess_4DDF30(unit.SObj()) == nil && !noxflags.HasGame(noxflags.GameModeQuest) {
+			if observedCreature_4DDF30(playerUnit) == nil && !noxflags.HasGame(noxflags.GameModeQuest) {
 				found := playerObserverClosestOwnedMonster_4E6800(unit.SObj(), &observer.ViewCenterPos, s.Map.EachObjInRect)
-				if found != nil && found != observer.CameraFollowObj {
-					playerCameraFollow_4E6060(observer.PlayerUnit, found)
+				if found != nil && found != observer.CameraFollowTarget {
+					togglePlayerCameraTarget_4E6060(observer.PlayerUnit, found)
 					observer.ObserverFreeCamera = 0
 				} else {
 					playerCameraUnlock_4E6040(observer.PlayerUnit)
@@ -872,7 +873,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 			control.Active = false
 			continue
 		}
-		if nox_xxx_playerGetPossess_4DDF30(unit.SObj()) == nil {
+		if observedCreature_4DDF30(playerUnit) == nil {
 			legacy.AssignPlayerTeam_4DF3C0(observer)
 			legacy.LeaveObserverMode_4E6AA0(observer)
 			playerCameraUnlock_4E6040(unit.SObj())
@@ -883,7 +884,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 			control.Active = false
 			continue
 		}
-		nox_xxx_playerObserveClear_4DDEF0(unit.SObj())
+		clearCreatureObservation_4DDEF0(playerUnit)
 		control.Active = false
 	}
 	observer.ObserverMoveWasPressed = observer.ObserverMovePressed

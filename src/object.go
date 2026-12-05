@@ -134,7 +134,7 @@ func (s *Server) ObjectDeleteLast(worldObject *server.Object) {
 		return
 	}
 	worldObject.ObjFlags &^= object.FlagActive
-	s.nox_xxx_playerLeaveObsByObserved_4E60A0(worldObject)
+	s.retargetObserversWatchingObject_4E60A0(worldObject)
 	if !noxflags.HasGame(noxflags.GameMapCleanup) {
 		legacy.Nox_xxx_netReportDestroyObject_5289D0(worldObject)
 	}
@@ -730,7 +730,7 @@ func (obj *Object) SetPos(pos types.Pointf) {
 	}
 	if obj.Class().Has(object.ClassPlayer) {
 		pl := obj.UpdateDataPlayer().Player
-		if pl.CameraFollowObj == nil && pl.StatusFlags&0x3 == 0 {
+		if pl.CameraFollowTarget == nil && pl.StatusFlags&0x3 == 0 {
 			pl.ViewCenterPos = obj.WorldPosition
 		}
 	}

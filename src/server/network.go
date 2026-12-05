@@ -654,8 +654,8 @@ func (s *Server) QueuePointFXForVisiblePlayers_523030(effectPosition types.Point
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.Players.NextUnit(unit) {
 		player := unit.UpdateDataPlayer().Player
 		var viewportCenter types.Pointf
-		if player.StatusFlags&0x3 != 0 && player.CameraFollowObj != nil {
-			viewportCenter = player.CameraFollowObj.WorldPosition
+		if player.StatusFlags&0x3 != 0 && player.CameraFollowTarget != nil {
+			viewportCenter = player.CameraFollowTarget.WorldPosition
 		} else {
 			viewportCenter = unit.WorldPosition
 		}
@@ -757,8 +757,8 @@ func (s *Server) QueueRayFXForVisiblePlayers_523340(from, to image.Point, packet
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.Players.NextUnit(unit) {
 		player := unit.UpdateDataPlayer().Player
 		var viewportCenter types.Pointf
-		if player.StatusFlags&3 != 0 && player.CameraFollowObj != nil {
-			viewportCenter = player.CameraFollowObj.WorldPosition
+		if player.StatusFlags&3 != 0 && player.CameraFollowTarget != nil {
+			viewportCenter = player.CameraFollowTarget.WorldPosition
 		} else {
 			viewportCenter = unit.WorldPosition
 		}

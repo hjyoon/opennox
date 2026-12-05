@@ -21,16 +21,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func nox_xxx_playerCameraUnlock_4E6040(cplayer *server.Object) {
-	playerCameraUnlock_4E6040(cplayer)
-}
-
-func nox_xxx_playerCameraFollow_4E6060(cplayer, cunit *server.Object) {
-	playerCameraFollow_4E6060(cplayer, cunit)
-}
-
-func nox_xxx_playerGetPossess_4DDF30(cplayer *server.Object) *server.Object {
-	return cplayer.ControllingPlayer().ObserveTarget()
+// observedCreature_4DDF30 reads the active creature camera at PE32 offset 0xDDF30.
+func observedCreature_4DDF30(playerUnit *server.Object) *server.Object {
+	observer := (*server.PlayerUpdateData)(playerUnit.UpdateData).Player
+	if observer.StatusFlags&server.PlayerStatusObservingCreature == 0 {
+		return nil
+	}
+	return observer.CameraFollowTarget
 }
 
 func enterPlayerObserverMode_4E6860(player *server.Player, showJumpPrompt, forceEntry int) int {
@@ -39,10 +36,6 @@ func enterPlayerObserverMode_4E6860(player *server.Player, showJumpPrompt, force
 
 func leavePlayerObserverMode_4E6AA0(pl *server.Player) {
 	noxServer.playerLeaveObserver_4E6AA0(pl)
-}
-
-func nox_xxx_playerObserveClear_4DDEF0(cplayer *server.Object) {
-	asObjectS(cplayer).observeClear()
 }
 
 func clientPlayer() *server.Player {
@@ -112,30 +105,31 @@ func (s *Server) PlayerGoObserver(player *server.Player, showJumpPrompt, forceEn
 	return s.enterObserverMode_4E6860(player, bool2int(showJumpPrompt), bool2int(forceEntry)) != 0
 }
 
-func (s *Server) PlayerLeaveMonsterObserver(p *Player) {
-	playerLeaveMonsterObserver_4E60E0(
-		p,
-		nox_xxx_playerGetPossess_4DDF30,
-		s.playerObserverFindGoodSlave0_4E6280,
-		func(obj *server.Object) { asObjectS(obj).observeClear() },
+// PlayerLeaveMonsterObserver selects the next target at GAME.EXE 004E60E0.
+func (s *Server) PlayerLeaveMonsterObserver(observer *Player) {
+	retargetObserverCamera_4E60E0(
+		observer,
+		observedCreature_4DDF30,
+		s.nextObserverCreature_4E6280,
+		clearCreatureObservation_4DDEF0,
 		s.playerObserverFallback_4E6150,
 		playerCameraUnlock_4E6040,
-		playerCameraFollow_4E6060,
+		togglePlayerCameraTarget_4E6060,
 	)
 }
 
-func (s *Server) playerObserverFindGoodSlave0_4E6280(pl *server.Player) *server.Object {
-	return playerObserverFindGoodSlave0_4E6280(
-		pl,
-		playerObserverFindGoodSlave2_4EC3E0,
-		playerObserverFindGoodSlave_4EC420,
+func (s *Server) nextObserverCreature_4E6280(observer *server.Player) *server.Object {
+	return nextObserverCreature_4E6280(
+		observer,
+		firstSummonedCreature_4EC3E0,
+		nextSummonedCreature_4EC420,
 	)
 }
 
-func (s *Server) playerObserverFallback_4E6150(pl *server.Player) *server.Object {
+func (s *Server) playerObserverFallback_4E6150(observer *server.Player) *server.Object {
 	return playerObserverFallback_4E6150(
-		pl,
-		func() { _ = s.Types.GameBallID() },
+		observer,
+		s.Types.InitObserverGameBallType_752944,
 		func() bool { return noxflags.HasGame(noxflags.GameModeFlagBall) },
 		s.playerObserverFindGameBall_4E6230,
 		s.Players.FirstUnit,
@@ -146,20 +140,20 @@ func (s *Server) playerObserverFallback_4E6150(pl *server.Player) *server.Object
 
 func (s *Server) playerObserverFindGameBall_4E6230() *server.Object {
 	return playerObserverFindGameBall_4E6230(
-		func() { _ = s.Types.GameBallID() },
-		func() uint32 { return uint32(s.Types.GameBallIDCached()) },
+		s.Types.InitObserverGameBallType_752944,
+		s.Types.ObserverGameBallType_752944,
 		s.Objs.First,
-		func(obj *server.Object) *server.Object { return obj.Next() },
+		(*server.Object).Next,
 	)
 }
 
-func (obj *Object) observeClear() {
-	pl := obj.ControllingPlayer()
-	if pl.StatusFlags&2 != 0 {
-		legacy.Nox_xxx_playerUnsetStatus_417530(pl, 2)
-		pl.CameraUnlock()
-		_ = updatePlayer_4F8100
-		obj.Update = legacy.Get_nox_xxx_updatePlayer_4F8100()
+// clearCreatureObservation_4DDEF0 restores player control at PE32 offset 0xDDEF0.
+func clearCreatureObservation_4DDEF0(playerUnit *server.Object) {
+	observer := (*server.PlayerUpdateData)(playerUnit.UpdateData).Player
+	if observer.StatusFlags&server.PlayerStatusObservingCreature != 0 {
+		legacy.Nox_xxx_playerUnsetStatus_417530(observer, server.PlayerStatusObservingCreature)
+		playerCameraUnlock_4E6040(playerUnit)
+		playerUnit.Update = legacy.Get_nox_xxx_updatePlayer_4F8100()
 	}
 }
 
@@ -436,28 +430,24 @@ func resetPlayerStatMultipliers_4D6A60() {
 	}
 }
 
-func nox_xxx_playerObserveMonster_4DDE80(cplayer, cunit *server.Object) {
-	pu := asObjectS(cplayer)
-	ud := pu.UpdateDataPlayer()
-	pl := ud.Player
-
-	targ := cunit
-
-	if pl.StatusFlags&0x1 != 0 {
-		legacy.LeaveObserverMode_4E6AA0(pl)
+// startCreatureObservation_4DDE80 switches to a creature camera at PE32 offset 0xDDE80.
+func startCreatureObservation_4DDE80(playerUnit, creature *server.Object) {
+	entryUpdate := (*server.PlayerUpdateData)(playerUnit.UpdateData)
+	if observer := entryUpdate.Player; observer.StatusFlags&server.PlayerStatusObserver != 0 {
+		legacy.LeaveObserverMode_4E6AA0(observer)
 	}
-	if pl.StatusFlags&0x2 != 0 {
-		pu.observeClear()
+	// 004DDEA4 and 004DDEBC reload the record from the entry update data.
+	if entryUpdate.Player.StatusFlags&server.PlayerStatusObservingCreature != 0 {
+		clearCreatureObservation_4DDEF0(playerUnit)
 	}
-	legacy.SetPlayerStatus_4174F0(pl, 2)
-	pl.CameraFollow(targ)
-	_ = updatePlayerObserver_4E62F0
-	pu.Update = legacy.Get_nox_xxx_updatePlayerObserver_4E62F0()
+	legacy.SetPlayerStatus_4174F0(entryUpdate.Player, server.PlayerStatusObservingCreature)
+	playerCameraUnlock_4E6040(playerUnit)
+	togglePlayerCameraTarget_4E6060(playerUnit, creature)
+	playerUnit.Update = legacy.Get_nox_xxx_updatePlayerObserver_4E62F0()
 }
 
-func (s *Server) nox_xxx_playerLeaveObsByObserved_4E60A0(obj server.Obj) {
-	cobj := server.ToObject(obj)
-	playerLeaveObsByObserved_4E60A0(cobj, s.Players.First, s.Players.Next, s.PlayerLeaveMonsterObserver)
+func (s *Server) retargetObserversWatchingObject_4E60A0(departingTarget *server.Object) {
+	retargetObserversWatchingObject_4E60A0(departingTarget, s.Players.First, s.Players.Next, s.PlayerLeaveMonsterObserver)
 }
 
 func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, disconnectReason int8) {

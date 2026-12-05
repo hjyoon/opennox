@@ -240,6 +240,7 @@ func (s *serverPlayers) Next(it *Player) *Player {
 	return nil
 }
 
+// FirstUnit finds the first active player's unit at GAME.EXE 004DA7C0 (PE32 offset 0xDA7C0).
 func (s *serverPlayers) FirstUnit() *Object {
 	for pl := s.First(); pl != nil; pl = s.Next(pl) {
 		if pl.PlayerUnit != nil {
@@ -249,17 +250,18 @@ func (s *serverPlayers) FirstUnit() *Object {
 	return nil
 }
 
-func (s *serverPlayers) NextUnit(it *Object) *Object {
-	if it == nil || !it.Class().Has(object.ClassPlayer) {
+// NextUnit advances to another active player unit at GAME.EXE 004DA7F0 (PE32 offset 0xDA7F0).
+func (s *serverPlayers) NextUnit(currentUnit *Object) *Object {
+	if currentUnit == nil || !currentUnit.Class().Has(object.ClassPlayer) {
 		return nil
 	}
-	ud := it.UpdateDataPlayer()
-	if ud == nil {
+	playerUpdate := currentUnit.UpdateDataPlayer()
+	if playerUpdate == nil {
 		return nil
 	}
-	for pl := s.Next(ud.Player); pl != nil; pl = s.Next(pl) {
-		if pl.PlayerUnit != nil {
-			return pl.PlayerUnit
+	for nextPlayer := s.Next(playerUpdate.Player); nextPlayer != nil; nextPlayer = s.Next(nextPlayer) {
+		if nextPlayer.PlayerUnit != nil {
+			return nextPlayer.PlayerUnit
 		}
 	}
 	return nil
@@ -665,8 +667,9 @@ const (
 )
 
 const (
-	PlayerStatusObserver = 0x01 // GAME.EXE 00533257 excludes observers from enemy targeting.
-	PlayerStatusMapReady = 0x10 // GAME.EXE 004DD180 sets this after the client loads the map.
+	PlayerStatusObserver          = 0x01 // GAME.EXE 00533257 excludes observers from enemy targeting.
+	PlayerStatusObservingCreature = 0x02 // GAME.EXE 004DDEC5 enables the creature camera. 004DDF0D clears it.
+	PlayerStatusMapReady          = 0x10 // GAME.EXE 004DD180 sets this after the client loads the map.
 )
 
 type Player struct {
@@ -706,7 +709,7 @@ type Player struct {
 	StatsReportPending         byte
 	info                       [97]byte         // PE32 +0x889. GAME.EXE 004DDB1F selects the packed player info for MSG_NEW_PLAYER.
 	TeamHealthReportWord       uint16           // PE32 offset 0x8EA. 004932E7 stores the reported team health percentage in the low byte.
-	CursorVec                  image.Point      // 2284
+	CursorVec                  image.Point      // PE32 +0x8EC. 004E66CE and 004E66DA read signed cursor coordinates for camera panning.
 	Colors                     PlayerUnitColors // 573, 2292
 	ReservedAfterColorsWord1   uint32           // PE32 +0x90C. After the last 0046150D material color store.
 	ReservedAfterColorsWord2   uint32           // PE32 +0x910. Last word before the weapon appearance record.
@@ -720,7 +723,7 @@ type Player struct {
 	reservedBeforeCameraWord2  uint32           // PE32 +0xE20.
 	reservedBeforeCameraWord3  uint32           // PE32 +0xE24.
 	reservedBeforeCameraWord4  uint32           // PE32 +0xE28. Before the 004E608A camera target store.
-	CameraFollowObj            *Object          // PE32 offset 3628. Follow target assigned at 004E608A.
+	CameraFollowTarget         *Object          // PE32 +0xE2C. 004E608A stores the target and 004E6050 clears it.
 	ViewCenterPos              types.Pointf     // PE32 offset 3632. Camera center copied at 004E6367 and read for visibility at 005194DC.
 	SpellTarget                *Object          // PE32 offset 3640.
 	Journal                    *PlayerJournal   // 911, 3644, pointer to journal
@@ -1022,21 +1025,21 @@ func (p *Player) CameraUnlock() { // nox_xxx_playerCameraUnlock_4E6040
 	if p == nil {
 		return
 	}
-	p.CameraFollowObj = nil
+	p.CameraFollowTarget = nil
 }
 
 func (p *Player) CameraFollow(obj Obj) {
 	if p == nil {
 		return
 	}
-	p.CameraFollowObj = ToObject(obj)
+	p.CameraFollowTarget = ToObject(obj)
 }
 
 func (p *Player) CameraToggle(obj Obj) { // nox_xxx_playerCameraFollow_4E6060
 	if p == nil {
 		return
 	}
-	if p.CameraFollowObj == ToObject(obj) {
+	if p.CameraFollowTarget == ToObject(obj) {
 		p.CameraUnlock()
 	} else {
 		p.CameraFollow(obj)
@@ -1047,17 +1050,17 @@ func (p *Player) CameraTarget() *Object {
 	if p == nil {
 		return nil
 	}
-	return p.CameraFollowObj
+	return p.CameraFollowTarget
 }
 
 func (p *Player) ObserveTarget() *Object { // nox_xxx_playerGetPossess_4DDF30
 	if p == nil {
 		return nil
 	}
-	if p.StatusFlags&2 == 0 {
+	if p.StatusFlags&PlayerStatusObservingCreature == 0 {
 		return nil
 	}
-	return p.CameraFollowObj
+	return p.CameraFollowTarget
 }
 
 // ResetPolygonTracking_422140 sets both polygon IDs to the sentinel stored at 0042214D and 00422153.

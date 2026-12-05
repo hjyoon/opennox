@@ -88,7 +88,7 @@ func TestPlayerDamageSpellMissileImpactEarly4E17B0(t *testing.T) {
 				v, a, w := spellMissileImpactFixture4E17B0(t, owner)
 				ud := v.UpdateDataPlayer()
 				ud.LastHitKind, ud.LastHitCode = 88, 77
-				ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, w
+				ud.Player.StatusFlags, ud.Player.CameraFollowTarget = 2, w
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				switch gate {
 				case "no-update":
@@ -140,7 +140,7 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 			t.Run(owner+"/"+defense, func(t *testing.T) {
 				v, a, w := spellMissileImpactFixture4E17B0(t, owner)
 				cached := v.UpdateDataPlayer()
-				cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, w
+				cached.Player.StatusFlags, cached.Player.CameraFollowTarget = 2, w
 				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(.25), math.Float32bits(.125)
 				cached.LastHitKind, cached.LastHitCode = 88, 77
 				if defense == "shield" || defense == "excluded" {
@@ -149,7 +149,7 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 				if defense == "GreatSword" {
 					cached.Player.WeaponEquip = 0x400
 				}
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: a}, State: PlayerState13,
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowTarget: a}, State: PlayerState13,
 					ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.5), LastHitKind: 31, LastHitCode: 33}
 				item := &Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped, HealthData: &HealthData{Cur: 30}}
 				if defense == "GreatSword" {
@@ -396,7 +396,7 @@ func TestPlayerDamageSpellMissileImpactUseBoundaries4E17B0(t *testing.T) {
 				marker = 88
 			case "observe":
 				ud.Player.StatusFlags = 2
-				ud.Player.CameraFollowObj = w
+				ud.Player.CameraFollowTarget = w
 				r.ObserveClear = nil
 			case "exclude":
 				r.BlockSourceExcluded = nil

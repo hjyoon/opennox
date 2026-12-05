@@ -53,6 +53,8 @@ type serverObjTypes struct {
 		mimic                          int
 		ball                           int
 		crown                          int
+		observerGameBallType_752944    uint32 // 004E6166, 004E6246 and 004E68F8 initialize this shared observer cache.
+		observerCrownType_752948       uint32 // 004E68DD initializes the crown cache for entering observer mode.
 		npc                            int
 		bomber                         int
 		glyph                          int
@@ -215,6 +217,30 @@ func (s *serverObjTypes) CrownID() int {
 // CrownIDCached returns the current cache value without populating it.
 func (s *serverObjTypes) CrownIDCached() int {
 	return s.fast.crown
+}
+
+// InitObserverGameBallType_752944 resolves the GameBall type used by observers.
+func (s *serverObjTypes) InitObserverGameBallType_752944() {
+	if s.fast.observerGameBallType_752944 == 0 {
+		s.fast.observerGameBallType_752944 = uint32(s.IndByID("GameBall"))
+	}
+}
+
+// ObserverGameBallType_752944 reads the observer's cached GameBall index.
+func (s *serverObjTypes) ObserverGameBallType_752944() uint32 {
+	return s.fast.observerGameBallType_752944
+}
+
+// InitObserverCrownType_752948 resolves the crown type dropped on observer entry.
+func (s *serverObjTypes) InitObserverCrownType_752948() {
+	if s.fast.observerCrownType_752948 == 0 {
+		s.fast.observerCrownType_752948 = uint32(s.IndByID("Crown"))
+	}
+}
+
+// ObserverCrownType_752948 reads the observer's cached crown index.
+func (s *serverObjTypes) ObserverCrownType_752948() uint32 {
+	return s.fast.observerCrownType_752948
 }
 
 func (s *serverObjTypes) BomberID() int {

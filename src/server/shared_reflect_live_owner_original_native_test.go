@@ -97,7 +97,7 @@ func sharedReflectOriginalR82(t *testing.T, partial bool) {
 			*entry = PlayerUpdateData{Player: info, State: PlayerState13, LastHitKind: 99, LastHitCode: 77}
 			*live = PlayerUpdateData{Player: info, LastHitKind: 31, LastHitCode: 33}
 			info.StatusFlags = 0
-			info.CameraFollowObj = nil
+			info.CameraFollowTarget = nil
 			type frame struct {
 				p       unsafe.Pointer
 				before  []byte
@@ -297,7 +297,7 @@ func sharedReflectOriginalR82(t *testing.T, partial bool) {
 			}
 			got.Buffs = uint32(target.Buffs)
 			got.InfoFlags = info.StatusFlags
-			got.ObserverCleared = info.CameraFollowObj == nil
+			got.ObserverCleared = info.CameraFollowTarget == nil
 			got.TargetLiveUpdate = target.UpdateData == unsafe.Pointer(live)
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("original Reflect output got=%+v want=%+v", got, want)

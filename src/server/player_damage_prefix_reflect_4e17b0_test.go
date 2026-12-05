@@ -17,8 +17,8 @@ func TestPlayerDamagePiercePrefixReflect4E17B0(t *testing.T) {
 				cached := target.UpdateDataPlayer()
 				cached.LastHitKind, cached.LastHitCode = 37, 41
 				cached.Player.StatusFlags = 2
-				cached.Player.CameraFollowObj = source
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: arrow}, LastHitKind: 51, LastHitCode: 53}
+				cached.Player.CameraFollowTarget = source
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowTarget: arrow}, LastHitKind: 51, LastHitCode: 53}
 				target.UpdateData = unsafe.Pointer(live)
 				target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 				beforeCached, beforeLive := *cached, *live

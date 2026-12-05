@@ -13,9 +13,9 @@ import (
 func TestPlayerObserverFindGoodSlave4E6280StartsAfterCamera(t *testing.T) {
 	camera := &server.Object{}
 	good := &server.Object{}
-	pl := &server.Player{CameraFollowObj: camera, PlayerUnit: &server.Object{}}
+	pl := &server.Player{CameraFollowTarget: camera, PlayerUnit: &server.Object{}}
 	var calls []string
-	got := playerObserverFindGoodSlave0_4E6280(
+	got := nextObserverCreature_4E6280(
 		pl,
 		func(*server.Object) *server.Object {
 			t.Fatal("read first slave while camera was set")
@@ -41,7 +41,7 @@ func TestPlayerObserverFindGoodSlave4E6280StartsAtPlayerUnit(t *testing.T) {
 	unit := &server.Object{}
 	good := &server.Object{}
 	pl := &server.Player{PlayerUnit: unit}
-	got := playerObserverFindGoodSlave0_4E6280(
+	got := nextObserverCreature_4E6280(
 		pl,
 		func(obj *server.Object) *server.Object {
 			if obj != unit {
@@ -66,7 +66,7 @@ func TestPlayerObserverFindGoodSlave4E6280SkipsRejectedFlags(t *testing.T) {
 	good := &server.Object{ObjFlags: object.Flags(0x4000)}
 	next := map[*server.Object]*server.Object{dead: flagged, flagged: good}
 	var calls []*server.Object
-	got := playerObserverFindGoodSlave0_4E6280(
+	got := nextObserverCreature_4E6280(
 		&server.Player{PlayerUnit: unit},
 		func(*server.Object) *server.Object { return dead },
 		func(obj *server.Object) *server.Object {
@@ -89,7 +89,7 @@ func TestPlayerObserverFindGoodSlave4E6280ReloadsPlayerUnitForFallback(t *testin
 	good := &server.Object{}
 	pl := &server.Player{PlayerUnit: oldUnit}
 	var calls []string
-	got := playerObserverFindGoodSlave0_4E6280(
+	got := nextObserverCreature_4E6280(
 		pl,
 		func(unit *server.Object) *server.Object {
 			switch unit {
@@ -125,7 +125,7 @@ func TestPlayerObserverFindGoodSlave4E6280RetriesEmptyFirstPass(t *testing.T) {
 	unit := &server.Object{}
 	good := &server.Object{}
 	calls := 0
-	got := playerObserverFindGoodSlave0_4E6280(
+	got := nextObserverCreature_4E6280(
 		&server.Player{PlayerUnit: unit},
 		func(obj *server.Object) *server.Object {
 			if obj != unit {
@@ -160,7 +160,7 @@ func TestPlayerObserverFindGoodSlave4E6280NilPlayerPanicsBeforeCallbacks(t *test
 			t.Fatal("callback ran before nil player panic")
 		}
 	}()
-	playerObserverFindGoodSlave0_4E6280(
+	nextObserverCreature_4E6280(
 		nil,
 		func(*server.Object) *server.Object { called = true; return nil },
 		func(*server.Object) *server.Object { called = true; return nil },
@@ -182,20 +182,20 @@ func TestPlayerObserverGoodSlaveTraversalDependencies(t *testing.T) {
 	nonMonster.OwnedNext = notSummoned
 	notSummoned.OwnedNext = summoned
 
-	if got := playerObserverFindGoodSlave2_4EC3E0(owner); got != summoned {
+	if got := firstSummonedCreature_4EC3E0(owner); got != summoned {
 		t.Fatalf("first good slave = %p, want summoned monster %p", got, summoned)
 	}
-	if got := playerObserverFindGoodSlave_4EC420(notSummoned); got != nil {
+	if got := nextSummonedCreature_4EC420(notSummoned); got != nil {
 		t.Fatalf("next with missing owner = %p, want nil", got)
 	}
 	notSummoned.ObjOwner = owner
-	if got := playerObserverFindGoodSlave_4EC420(notSummoned); got != summoned {
+	if got := nextSummonedCreature_4EC420(notSummoned); got != summoned {
 		t.Fatalf("next good slave = %p, want summoned monster %p", got, summoned)
 	}
-	if got := playerObserverFindGoodSlave2_4EC3E0(nil); got != nil {
+	if got := firstSummonedCreature_4EC3E0(nil); got != nil {
 		t.Fatalf("first good slave for nil owner = %p, want nil", got)
 	}
-	if got := playerObserverFindGoodSlave_4EC420(nil); got != nil {
+	if got := nextSummonedCreature_4EC420(nil); got != nil {
 		t.Fatalf("next good slave for nil current = %p, want nil", got)
 	}
 }

@@ -78,16 +78,16 @@ func TestPlayerObserverFallback4E6150SeedsBeforePlayerRead(t *testing.T) {
 
 func TestPlayerObserverFallback4E6150StartsAfterCameraPlayer(t *testing.T) {
 	camera := &server.Object{ObjClass: object.ClassPlayer}
-	dead := &server.Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagDead, NetCode: 1}
+	removed := &server.Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagDestroyed, NetCode: 1}
 	observing := &server.Object{ObjClass: object.ClassPlayer, NetCode: 2}
 	good := &server.Object{ObjClass: object.ClassPlayer, NetCode: 3}
-	pl := &server.Player{CameraFollowObj: camera}
+	pl := &server.Player{CameraFollowTarget: camera}
 	players := map[uint32]*server.Player{
-		2: {StatusFlags: 1},
+		2: {StatusFlags: server.PlayerStatusObserver},
 		3: {},
 	}
-	next := map[*server.Object]*server.Object{camera: dead, dead: observing, observing: good}
-	name := map[*server.Object]string{camera: "camera", dead: "dead", observing: "observing", good: "good"}
+	next := map[*server.Object]*server.Object{camera: removed, removed: observing, observing: good}
+	name := map[*server.Object]string{camera: "camera", removed: "removed", observing: "observing", good: "good"}
 	var calls []string
 	h := failPlayerObserverFallbackHooks(t)
 	h.ensureGameBallID = func() { calls = append(calls, "seed") }
@@ -96,14 +96,14 @@ func TestPlayerObserverFallback4E6150StartsAfterCameraPlayer(t *testing.T) {
 		return next[unit]
 	}
 	h.playerByNetCode = func(code uint32) *server.Player {
-		calls = append(calls, "player "+name[map[uint32]*server.Object{1: dead, 2: observing, 3: good}[code]])
+		calls = append(calls, "player "+name[map[uint32]*server.Object{1: removed, 2: observing, 3: good}[code]])
 		return players[code]
 	}
 
 	if got := runPlayerObserverFallback4E6150(pl, h); got != good {
 		t.Fatalf("result = %p, want %p", got, good)
 	}
-	want := []string{"seed", "next camera", "player dead", "next dead", "player observing", "next observing", "player good"}
+	want := []string{"seed", "next camera", "player removed", "next removed", "player observing", "next observing", "player good"}
 	if !reflect.DeepEqual(calls, want) {
 		t.Fatalf("calls = %v, want %v", calls, want)
 	}
@@ -149,7 +149,7 @@ func TestPlayerObserverFallback4E6150NonPlayerCameraStartsAtFirst(t *testing.T) 
 		return &server.Player{}
 	}
 
-	if got := runPlayerObserverFallback4E6150(&server.Player{CameraFollowObj: camera}, h); got != good {
+	if got := runPlayerObserverFallback4E6150(&server.Player{CameraFollowTarget: camera}, h); got != good {
 		t.Fatalf("result = %p, want %p", got, good)
 	}
 	if want := []string{"seed", "first", "player"}; !reflect.DeepEqual(calls, want) {
@@ -159,7 +159,7 @@ func TestPlayerObserverFallback4E6150NonPlayerCameraStartsAtFirst(t *testing.T) 
 
 func TestPlayerObserverFallback4E6150ExhaustionWrapsThroughBall(t *testing.T) {
 	camera := &server.Object{ObjClass: object.ClassPlayer}
-	dead := &server.Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagDead, NetCode: 1}
+	removed := &server.Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagDestroyed, NetCode: 1}
 	good := &server.Object{ObjClass: object.ClassPlayer, NetCode: 2}
 	var calls []string
 	h := failPlayerObserverFallbackHooks(t)
@@ -168,9 +168,9 @@ func TestPlayerObserverFallback4E6150ExhaustionWrapsThroughBall(t *testing.T) {
 		switch unit {
 		case camera:
 			calls = append(calls, "next camera")
-			return dead
-		case dead:
-			calls = append(calls, "next dead")
+			return removed
+		case removed:
+			calls = append(calls, "next removed")
 			return nil
 		default:
 			t.Fatalf("unexpected next unit %p", unit)
@@ -180,7 +180,7 @@ func TestPlayerObserverFallback4E6150ExhaustionWrapsThroughBall(t *testing.T) {
 	h.playerByNetCode = func(code uint32) *server.Player {
 		calls = append(calls, "player")
 		if code == 1 {
-			return nil // The dead flag is read after this lookup and avoids a dereference.
+			return nil // The removed flag is read after this lookup and avoids a dereference.
 		}
 		return &server.Player{}
 	}
@@ -193,18 +193,18 @@ func TestPlayerObserverFallback4E6150ExhaustionWrapsThroughBall(t *testing.T) {
 		return good
 	}
 
-	if got := runPlayerObserverFallback4E6150(&server.Player{CameraFollowObj: camera}, h); got != good {
+	if got := runPlayerObserverFallback4E6150(&server.Player{CameraFollowTarget: camera}, h); got != good {
 		t.Fatalf("result = %p, want %p", got, good)
 	}
-	want := []string{"seed", "next camera", "player", "next dead", "ball", "first", "player"}
+	want := []string{"seed", "next camera", "player", "next removed", "ball", "first", "player"}
 	if !reflect.DeepEqual(calls, want) {
 		t.Fatalf("calls = %v, want %v", calls, want)
 	}
 }
 
 func TestPlayerObserverFallback4E6150FinalBallIsReturnedDirectly(t *testing.T) {
-	dead := &server.Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagDead, NetCode: 1}
-	ball := &server.Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagDead, NetCode: 2}
+	removed := &server.Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagDestroyed, NetCode: 1}
+	ball := &server.Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagDestroyed, NetCode: 2}
 	var calls []string
 	h := failPlayerObserverFallbackHooks(t)
 	h.ensureGameBallID = func() { calls = append(calls, "seed") }
@@ -214,7 +214,7 @@ func TestPlayerObserverFallback4E6150FinalBallIsReturnedDirectly(t *testing.T) {
 	}
 	h.firstPlayerUnit = func() *server.Object {
 		calls = append(calls, "first")
-		return dead
+		return removed
 	}
 	h.playerByNetCode = func(uint32) *server.Player {
 		calls = append(calls, "player")
@@ -239,7 +239,7 @@ func TestPlayerObserverFallback4E6150FinalBallIsReturnedDirectly(t *testing.T) {
 }
 
 func TestPlayerObserverFallback4E6150RescansFromFirstAfterMissingBall(t *testing.T) {
-	stale := &server.Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagDead, NetCode: 1}
+	stale := &server.Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagDestroyed, NetCode: 1}
 	fresh := &server.Object{ObjClass: object.ClassPlayer, NetCode: 2}
 	firstCalls := 0
 	var calls []string

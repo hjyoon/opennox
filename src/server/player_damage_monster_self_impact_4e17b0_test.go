@@ -83,7 +83,7 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 				cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.125)
 				cached.LastHitKind, cached.LastHitCode = 99, 77
 				if observe {
-					cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, a
+					cached.Player.StatusFlags, cached.Player.CameraFollowTarget = 2, a
 				}
 				live := cached
 				armor := damageMeleeArmorFixture4E17B0(v, 0.25, 0.125)
@@ -94,7 +94,7 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 					if !observe || cached.LastHitKind != 0 {
 						t.Fatal("observe before cleared marker")
 					}
-					cached.Player.CameraFollowObj = nil
+					cached.Player.CameraFollowTarget = nil
 					events = append(events, "observe")
 				}
 				pos := a.PreviousPosition

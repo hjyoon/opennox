@@ -66,7 +66,7 @@ var (
 	_ = [1]struct{}{}[4900-unsafe.Offsetof(Player{}.reservedBeforeCameraWord2)]
 	_ = [1]struct{}{}[4904-unsafe.Offsetof(Player{}.reservedBeforeCameraWord3)]
 	_ = [1]struct{}{}[4908-unsafe.Offsetof(Player{}.reservedBeforeCameraWord4)]
-	_ = [1]struct{}{}[4912-unsafe.Offsetof(Player{}.CameraFollowObj)]
+	_ = [1]struct{}{}[4912-unsafe.Offsetof(Player{}.CameraFollowTarget)]
 	_ = [1]struct{}{}[4920-unsafe.Offsetof(Player{}.ViewCenterPos)]
 	_ = [1]struct{}{}[4936-unsafe.Offsetof(Player{}.Journal)]
 	_ = [1]struct{}{}[4968-unsafe.Offsetof(Player{}.ObserverFreeCamera)]

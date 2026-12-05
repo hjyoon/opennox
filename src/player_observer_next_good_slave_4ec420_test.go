@@ -18,11 +18,11 @@ type playerObserverGoodSlaveTestObject4EC420 struct {
 	data      *playerObserverGoodSlaveTestData4EC420
 }
 
-func defaultPlayerObserverGoodSlaveHooks4EC420() playerObserverFindGoodSlaveHooks4EC420[
+func defaultPlayerObserverGoodSlaveHooks4EC420() nextSummonedCreatureHooks[
 	*playerObserverGoodSlaveTestObject4EC420,
 	*playerObserverGoodSlaveTestData4EC420,
 ] {
-	return playerObserverFindGoodSlaveHooks4EC420[
+	return nextSummonedCreatureHooks[
 		*playerObserverGoodSlaveTestObject4EC420,
 		*playerObserverGoodSlaveTestData4EC420,
 	]{
@@ -60,7 +60,7 @@ func TestPlayerObserverFindGoodSlaveContract4EC420GuardLoadOrder(t *testing.T) {
 		return 0
 	}
 
-	if got := playerObserverFindGoodSlaveContract4EC420(nil, hooks); got != nil {
+	if got := nextSummonedCreature(nil, hooks); got != nil {
 		t.Fatalf("nil current result = %p", got)
 	}
 	if len(events) != 0 {
@@ -68,7 +68,7 @@ func TestPlayerObserverFindGoodSlaveContract4EC420GuardLoadOrder(t *testing.T) {
 	}
 
 	current := &playerObserverGoodSlaveTestObject4EC420{name: "current"}
-	if got := playerObserverFindGoodSlaveContract4EC420(current, hooks); got != nil {
+	if got := nextSummonedCreature(current, hooks); got != nil {
 		t.Fatalf("ownerless current result = %p", got)
 	}
 	if want := []string{"owner:current"}; !reflect.DeepEqual(events, want) {
@@ -77,7 +77,7 @@ func TestPlayerObserverFindGoodSlaveContract4EC420GuardLoadOrder(t *testing.T) {
 
 	events = events[:0]
 	current.owner = &playerObserverGoodSlaveTestObject4EC420{name: "opaque-owner"}
-	if got := playerObserverFindGoodSlaveContract4EC420(current, hooks); got != nil {
+	if got := nextSummonedCreature(current, hooks); got != nil {
 		t.Fatalf("terminal current result = %p", got)
 	}
 	if want := []string{"owner:current", "next:current"}; !reflect.DeepEqual(events, want) {
@@ -121,7 +121,7 @@ func TestPlayerObserverFindGoodSlaveContract4EC420TraversalOrder(t *testing.T) {
 		return data.status
 	}
 
-	if got := playerObserverFindGoodSlaveContract4EC420(current, hooks); got != summoned {
+	if got := nextSummonedCreature(current, hooks); got != summoned {
 		t.Fatalf("result = %p, want %p", got, summoned)
 	}
 	want := []string{
@@ -151,7 +151,7 @@ func TestPlayerObserverFindGoodSlaveContract4EC420UsesLiveNext(t *testing.T) {
 		}
 		return obj.class
 	}
-	if got := playerObserverFindGoodSlaveContract4EC420(current, hooks); got != live {
+	if got := nextSummonedCreature(current, hooks); got != live {
 		t.Fatalf("result = %p, want live successor %p", got, live)
 	}
 }
@@ -192,5 +192,5 @@ func TestPlayerObserverFindGoodSlaveContract4EC420NilMonsterDataFaultsBeforeNext
 			t.Fatalf("events = %v, want %v", events, want)
 		}
 	}()
-	playerObserverFindGoodSlaveContract4EC420(current, hooks)
+	nextSummonedCreature(current, hooks)
 }

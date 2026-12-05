@@ -47,7 +47,7 @@ func possessionMeleeFixture4E17B0(t *testing.T, playerSource bool, kind possessi
 		attack = source
 	}
 	ud := target.UpdateDataPlayer()
-	ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, source
+	ud.Player.StatusFlags, ud.Player.CameraFollowTarget = 2, source
 	ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.125)
 	ud.LastHitKind, ud.LastHitCode = 88, 77
 	return
@@ -70,7 +70,7 @@ func TestPlayerDamagePossessionMelee4E17B0(t *testing.T) {
 				} else if defense == "staff" {
 					cached.Player.WeaponEquip = 0x8000
 				}
-				live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: attack}, State: PlayerStateRecoil, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
+				live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowTarget: attack}, State: PlayerStateRecoil, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 				var events []string
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				r.ObserveClear = func(v *Object) {

@@ -86,7 +86,7 @@ func TestPlayerDamagePlayerZapRayNative4E17B0HPAndHurt(t *testing.T) {
 							source, ray.ObjOwner = unit, unit
 						}
 						if observe {
-							player.StatusFlags, player.CameraFollowObj = 0x22, source
+							player.StatusFlags, player.CameraFollowTarget = 0x22, source
 						}
 						for _, pointer := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(unit), unsafe.Pointer(ray), unsafe.Pointer(ud), unsafe.Pointer(player), unsafe.Pointer(sourceUD), unsafe.Pointer(sourcePlayer), unsafe.Pointer(npcUD), unsafe.Pointer(health)} {
 							if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {

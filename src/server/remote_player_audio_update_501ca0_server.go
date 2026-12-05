@@ -42,7 +42,7 @@ func (s *Server) UpdateRemotePlayerAudio501CA0(unit *Object, runtime RemotePlaye
 			return uint8(player.StatusFlags)
 		},
 		loadCameraTarget: func(player *Player) *Object {
-			return player.CameraFollowObj
+			return player.CameraFollowTarget
 		},
 		loadClassLow: func(object *Object) uint8 {
 			return uint8(object.ObjClass)

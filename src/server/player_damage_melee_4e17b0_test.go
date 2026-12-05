@@ -448,7 +448,7 @@ func TestPlayerDamageMeleeNative4E17B0EarlyGatesAndReflect(t *testing.T) {
 		{"possession missing services", func(o, _ *Object, _ *PlayerDamageRuntime4E17B0) {
 			p := o.UpdateDataPlayer().Player
 			p.StatusFlags |= 2
-			p.CameraFollowObj = &Object{}
+			p.CameraFollowTarget = &Object{}
 		}, false, false, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

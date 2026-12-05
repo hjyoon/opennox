@@ -17,7 +17,7 @@ type playerLeaveMonsterObserverHooks struct {
 }
 
 func runPlayerLeaveMonsterObserver4E60E0(pl *server.Player, h playerLeaveMonsterObserverHooks) {
-	playerLeaveMonsterObserver_4E60E0(
+	retargetObserverCamera_4E60E0(
 		pl,
 		h.getPossess,
 		h.findGood,

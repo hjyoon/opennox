@@ -106,7 +106,7 @@ func TestPlayerDamageArmedExplosion4E17B0OriginalTranscript(t *testing.T) {
 		}
 		if mode == 14 || mode == 23 || mode == 25 {
 			(*PlayerUpdateData)(entry).Player.StatusFlags = 2
-			(*PlayerUpdateData)(entry).Player.CameraFollowObj = a
+			(*PlayerUpdateData)(entry).Player.CameraFollowTarget = a
 		}
 		var events []uint64
 		resultDamage, calls, wearBits, selected, remaining := uint32(0xfeedface), uint32(0), uint32(0), uint32(0), uint32(0)

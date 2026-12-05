@@ -284,7 +284,7 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellCachedAndLive(t *testing.T) {
 				var events []string
 				if to == "player" {
 					old := target.UpdateDataPlayer()
-					old.Player.StatusFlags, old.Player.CameraFollowObj = 2, source
+					old.Player.StatusFlags, old.Player.CameraFollowTarget = 2, source
 					r.ObserveClear = func(*Object) {
 						if old.LastHitKind != 0 {
 							t.Fatal("observer preceded marker clear")

@@ -147,7 +147,7 @@ func TestPlayerDamageArmedGreatSwordNative4E17B0RegisteredDurabilityAndHP(t *tes
 						w.ObjSubClass = object.SubClass(subclass)
 					}
 					if block {
-						info.StatusFlags, info.CameraFollowObj = 2, a
+						info.StatusFlags, info.CameraFollowTarget = 2, a
 					}
 					s.Audio.OnSound(func(id sound.ID, _ int, owner *server.Object, _ types.Pointf) {
 						if id != sound.ID(890) || owner != v {

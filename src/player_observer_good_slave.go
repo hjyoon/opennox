@@ -6,45 +6,41 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const playerObserverRejectedSlaveFlags_4E6280 = object.Flags(0x8020)
+const observerCreatureUnavailableFlags_4E6280 = object.FlagDestroyed | object.FlagDead
 
-// playerObserverFindGoodSlave0_4E6280 preserves the original two-pass search.
-// The camera is read once, while PlayerUnit is reloaded before the fallback
-// pass so mutations made by the first-pass callbacks remain observable.
-func playerObserverFindGoodSlave0_4E6280(
-	pl *server.Player,
-	firstGoodSlave func(*server.Object) *server.Object,
-	nextGoodSlave func(*server.Object) *server.Object,
+// nextObserverCreature_4E6280 searches summoned creatures at PE32 offset 0xE6280.
+// The fallback pass reloads PlayerUnit before restarting the search.
+func nextObserverCreature_4E6280(
+	observer *server.Player,
+	firstSummon func(*server.Object) *server.Object,
+	nextSummon func(*server.Object) *server.Object,
 ) *server.Object {
-	camera := pl.CameraFollowObj
+	currentTarget := observer.CameraFollowTarget
 	var candidate *server.Object
-	if camera != nil {
-		candidate = nextGoodSlave(camera)
+	if currentTarget != nil {
+		candidate = nextSummon(currentTarget)
 	} else {
-		candidate = firstGoodSlave(pl.PlayerUnit)
+		candidate = firstSummon(observer.PlayerUnit)
 	}
-	if candidate = playerObserverUsableSlave_4E6280(candidate, nextGoodSlave); candidate != nil {
+	if candidate = firstAvailableObserverCreature_4E6280(candidate, nextSummon); candidate != nil {
 		return candidate
 	}
-	return playerObserverUsableSlave_4E6280(firstGoodSlave(pl.PlayerUnit), nextGoodSlave)
+	return firstAvailableObserverCreature_4E6280(firstSummon(observer.PlayerUnit), nextSummon)
 }
 
-func playerObserverUsableSlave_4E6280(
+func firstAvailableObserverCreature_4E6280(
 	candidate *server.Object,
-	nextGoodSlave func(*server.Object) *server.Object,
+	nextSummon func(*server.Object) *server.Object,
 ) *server.Object {
-	for candidate != nil && candidate.ObjFlags&playerObserverRejectedSlaveFlags_4E6280 != 0 {
-		candidate = nextGoodSlave(candidate)
+	for candidate != nil && candidate.ObjFlags&observerCreatureUnavailableFlags_4E6280 != 0 {
+		candidate = nextSummon(candidate)
 	}
 	return candidate
 }
 
-// playerObserverFindGoodSlave2_4EC3E0 and
-// playerObserverFindGoodSlave_4EC420 are the two original traversal
-// dependencies of 004E6280. They use native object links so 004E6280 does not
-// reintroduce an object-pointer-to-int CGo boundary.
-func playerObserverFindGoodSlave2_4EC3E0(owner *server.Object) *server.Object {
-	return playerObserverFindGoodSlave2Contract4EC3E0(owner, playerObserverFindGoodSlave2Hooks4EC3E0[
+// firstSummonedCreature_4EC3E0 follows the owner's list at PE32 offset 0xEC3E0.
+func firstSummonedCreature_4EC3E0(owner *server.Object) *server.Object {
+	return firstSummonedCreature(owner, firstSummonedCreatureHooks[
 		*server.Object,
 		*server.MonsterUpdateData,
 	]{
@@ -66,8 +62,9 @@ func playerObserverFindGoodSlave2_4EC3E0(owner *server.Object) *server.Object {
 	})
 }
 
-func playerObserverFindGoodSlave_4EC420(current *server.Object) *server.Object {
-	return playerObserverFindGoodSlaveContract4EC420(current, playerObserverFindGoodSlaveHooks4EC420[
+// nextSummonedCreature_4EC420 advances in that list at PE32 offset 0xEC420.
+func nextSummonedCreature_4EC420(current *server.Object) *server.Object {
+	return nextSummonedCreature(current, nextSummonedCreatureHooks[
 		*server.Object,
 		*server.MonsterUpdateData,
 	]{

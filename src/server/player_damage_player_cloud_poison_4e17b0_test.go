@@ -88,7 +88,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0CachedObserve(t *testing.T) {
 	v, a, w := worldFlameFixture4E17B0(t, "NPC", "player")
 	w.ObjClass, w.TypeInd = 0x190008, 1221
 	old := v.UpdateDataPlayer()
-	old.Player.StatusFlags, old.Player.CameraFollowObj = 2, a
+	old.Player.StatusFlags, old.Player.CameraFollowTarget = 2, a
 	live, free := alloc.NewHigh(PlayerUpdateData{})
 	t.Cleanup(free)
 	*live = PlayerUpdateData{Player: old.Player, State: PlayerState16, LastHitKind: 67, LastHitCode: 68, DamageCarryBits: math.Float32bits(-0.5)}

@@ -2,48 +2,46 @@ package opennox
 
 import "github.com/opennox/opennox/v1/server"
 
-// playerLeaveObsByObserved_4E60A0 walks the player list in its original order.
-// It reads each camera target on arrival and asks for the successor only after
-// the matching player's leave callback has completed.
-func playerLeaveObsByObserved_4E60A0(
-	target *server.Object,
-	first func() *server.Player,
-	next func(*server.Player) *server.Player,
-	leave func(*server.Player),
+// retargetObserversWatchingObject_4E60A0 walks the player list at PE32 offset 0xE60A0.
+// The successor is read after a matching observer has switched targets.
+func retargetObserversWatchingObject_4E60A0(
+	departingTarget *server.Object,
+	firstPlayer func() *server.Player,
+	nextPlayer func(*server.Player) *server.Player,
+	retarget func(*server.Player),
 ) {
-	for pl := first(); pl != nil; pl = next(pl) {
-		if pl.CameraFollowObj == target {
-			leave(pl)
+	for observer := firstPlayer(); observer != nil; observer = nextPlayer(observer) {
+		if observer.CameraFollowTarget == departingTarget {
+			retarget(observer)
 		}
 	}
 }
 
-// playerLeaveMonsterObserver_4E60E0 keeps the original reload points for the
-// player's unit. Selection callbacks may change PlayerUnit, and the unlock and
-// follow calls must receive the value current at their respective call sites.
-func playerLeaveMonsterObserver_4E60E0(
-	pl *server.Player,
-	getPossess func(*server.Object) *server.Object,
-	findGoodSlave func(*server.Player) *server.Object,
-	clearObserve func(*server.Object),
+// retargetObserverCamera_4E60E0 selects the next target at PE32 offset 0xE60E0.
+// The original reloads PlayerUnit before clearing, unlocking and following.
+func retargetObserverCamera_4E60E0(
+	observer *server.Player,
+	getObservedCreature func(*server.Object) *server.Object,
+	findNextCreature func(*server.Player) *server.Object,
+	clearCreatureObservation func(*server.Object),
 	findFallback func(*server.Player) *server.Object,
-	unlock func(*server.Object),
-	follow func(*server.Object, *server.Object),
+	unlockCamera func(*server.Object),
+	followTarget func(*server.Object, *server.Object),
 ) {
-	unit := pl.PlayerUnit
-	if unit == nil {
+	playerUnit := observer.PlayerUnit
+	if playerUnit == nil {
 		return
 	}
-	var target *server.Object
-	if getPossess(unit) != nil {
-		target = findGoodSlave(pl)
-		if target == nil {
-			clearObserve(pl.PlayerUnit)
+	var nextTarget *server.Object
+	if getObservedCreature(playerUnit) != nil {
+		nextTarget = findNextCreature(observer)
+		if nextTarget == nil {
+			clearCreatureObservation(observer.PlayerUnit)
 			return
 		}
 	} else {
-		target = findFallback(pl)
+		nextTarget = findFallback(observer)
 	}
-	unlock(pl.PlayerUnit)
-	follow(pl.PlayerUnit, target)
+	unlockCamera(observer.PlayerUnit)
+	followTarget(observer.PlayerUnit, nextTarget)
 }

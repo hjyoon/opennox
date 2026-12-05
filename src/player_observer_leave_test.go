@@ -9,7 +9,7 @@ import (
 
 func TestPlayerLeaveObsByObserved4E60A0Empty(t *testing.T) {
 	var calls []string
-	playerLeaveObsByObserved_4E60A0(
+	retargetObserversWatchingObject_4E60A0(
 		&server.Object{},
 		func() *server.Player {
 			calls = append(calls, "first")
@@ -29,14 +29,14 @@ func TestPlayerLeaveObsByObserved4E60A0Empty(t *testing.T) {
 func TestPlayerLeaveObsByObserved4E60A0OrderAndMutationTiming(t *testing.T) {
 	target := &server.Object{}
 	other := &server.Object{}
-	p1 := &server.Player{CameraFollowObj: target}
-	p2 := &server.Player{CameraFollowObj: other}
-	p3 := &server.Player{CameraFollowObj: target}
+	p1 := &server.Player{CameraFollowTarget: target}
+	p2 := &server.Player{CameraFollowTarget: other}
+	p3 := &server.Player{CameraFollowTarget: target}
 	nextByPlayer := map[*server.Player]*server.Player{p1: p2, p2: p3}
 	name := map[*server.Player]string{p1: "p1", p2: "p2", p3: "p3"}
 	var calls []string
 
-	playerLeaveObsByObserved_4E60A0(
+	retargetObserversWatchingObject_4E60A0(
 		target,
 		func() *server.Player {
 			calls = append(calls, "first")
@@ -50,7 +50,7 @@ func TestPlayerLeaveObsByObserved4E60A0OrderAndMutationTiming(t *testing.T) {
 			calls = append(calls, "leave "+name[pl])
 			if pl == p1 {
 				// The next player's target is read only after arriving there.
-				p2.CameraFollowObj = target
+				p2.CameraFollowTarget = target
 			}
 		},
 	)
@@ -68,13 +68,13 @@ func TestPlayerLeaveObsByObserved4E60A0OrderAndMutationTiming(t *testing.T) {
 
 func TestPlayerLeaveObsByObserved4E60A0ReadsNextAfterLeave(t *testing.T) {
 	target := &server.Object{}
-	p1 := &server.Player{CameraFollowObj: target}
-	p2 := &server.Player{CameraFollowObj: target}
-	p3 := &server.Player{CameraFollowObj: target}
+	p1 := &server.Player{CameraFollowTarget: target}
+	p2 := &server.Player{CameraFollowTarget: target}
+	p3 := &server.Player{CameraFollowTarget: target}
 	nextByPlayer := map[*server.Player]*server.Player{p1: p2, p2: p3}
 	var left []*server.Player
 
-	playerLeaveObsByObserved_4E60A0(
+	retargetObserversWatchingObject_4E60A0(
 		target,
 		func() *server.Player { return p1 },
 		func(pl *server.Player) *server.Player { return nextByPlayer[pl] },
@@ -94,9 +94,9 @@ func TestPlayerLeaveObsByObserved4E60A0ReadsNextAfterLeave(t *testing.T) {
 
 func TestPlayerLeaveObsByObserved4E60A0MatchesNilTarget(t *testing.T) {
 	p1 := &server.Player{}
-	p2 := &server.Player{CameraFollowObj: &server.Object{}}
+	p2 := &server.Player{CameraFollowTarget: &server.Object{}}
 	var left []*server.Player
-	playerLeaveObsByObserved_4E60A0(
+	retargetObserversWatchingObject_4E60A0(
 		nil,
 		func() *server.Player { return p1 },
 		func(pl *server.Player) *server.Player {

@@ -618,16 +618,13 @@ func (s *Server) Nox_xxx_netObjectInShadows_528A90(ind int, obj *Object) int {
 	return s.QueueUnsequencedImportantPacket_4E5420(ind, buf[:], nil, 1)
 }
 
-func (s *Server) SendDestroyedWall_4DF0A0(wall *Wall, recipient int) {
-	m := &noxnet.MsgWallDestroy{ID: wall.ReplicationID}
-	if recipient != 32 {
-		s.QueueUnsequencedImportantMessage(recipient, m, nil, 1)
-		return
-	}
-	for it := s.Players.FirstUnit(); it != nil; it = s.Players.NextUnit(it) {
-		pl := it.UpdateDataPlayer().Player
-		s.QueueUnsequencedImportantMessage(pl.Index(), m, nil, 1)
-	}
+// SendDestroyedWall_4DF0A0 queues the original wall packet at PE32 offset 0x0DF0A0.
+func (s *Server) SendDestroyedWall_4DF0A0(wallTile *Wall, recipient int) {
+	wallTile.WallSendDestroyedNative4DF0A0(int32(recipient), SecretWallPacketRuntime4DF120{
+		FirstUnit: s.Players.FirstUnit,
+		NextUnit:  s.NextPlayerUnit4DA7F0,
+		Send:      s.QueueUnsequencedImportantPacket_4E5420,
+	})
 }
 
 func (s *Server) SendVoteActive_507190(recipient int, visibility byte) int {

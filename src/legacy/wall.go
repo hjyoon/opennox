@@ -270,9 +270,15 @@ func sub_5000B0(playerUnit *nox_object_t) int32 {
 
 //export nox_xxx_mapDamageToWalls_534FC0
 func nox_xxx_mapDamageToWalls_534FC0(gridBounds *C.int4, center unsafe.Pointer, radius C.float, damage32, damageType32 int32, source unsafe.Pointer) C.bool {
+	if gridBounds == nil || center == nil {
+		return false
+	}
 	damage := int(damage32)
 	damageType := int(damageType32)
-	bounds := image.Rect(int(gridBounds.field_0), int(gridBounds.field_4), int(gridBounds.field_8), int(gridBounds.field_C))
+	bounds := image.Rectangle{
+		Min: image.Pt(int(gridBounds.field_0), int(gridBounds.field_4)),
+		Max: image.Pt(int(gridBounds.field_8), int(gridBounds.field_C)),
+	}
 	return C.bool(GetServer().DamageWallsInArea_534FC0(bounds, *(*types.Pointf)(center), float32(radius), damage, object.DamageType(damageType), AsObjectP(source)))
 }
 

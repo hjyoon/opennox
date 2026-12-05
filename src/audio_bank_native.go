@@ -8,10 +8,17 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/ifs"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
+
+// Keep the bank lookup's 32-byte name comparison span for records without
+// a terminator in the 16-byte name slot. GAME.EXE 00486A28 compares C strings.
+func audioBankLookupName(entry *audioBankIndexEntry) string {
+	return alloc.GoStringS(unsafe.Slice(&entry.SampleName[0], sound.BankIndexEntrySize1))
+}
 
 func audioBankIndexEntry_4866D0(bankPtr unsafe.Pointer, index int32) unsafe.Pointer {
 	bank := (*audioBank)(bankPtr)
@@ -26,9 +33,9 @@ func lookupAudioBankEntry_486A10(bankPtr unsafe.Pointer, name string) uint32 {
 	entries := unsafe.Slice(bank.indexEntries, bank.entryCount)
 	key := strings.ToLower(name)
 	i := sort.Search(len(entries), func(i int) bool {
-		return strings.ToLower(alloc.GoStringS(entries[i].recordBytes[:])) >= key
+		return strings.ToLower(audioBankLookupName(&entries[i])) >= key
 	})
-	if i < len(entries) && strings.EqualFold(alloc.GoStringS(entries[i].recordBytes[:]), name) {
+	if i < len(entries) && strings.EqualFold(audioBankLookupName(&entries[i]), name) {
 		return uint32(i)
 	}
 	return 0xffffffff
@@ -66,20 +73,20 @@ func readAudioBankEntry_486DB0(bankPtr unsafe.Pointer, data *byte, size int32) i
 
 func selectAudioBankEntry_486B60(bankPtr unsafe.Pointer, index int32) int32 {
 	bank := (*audioBank)(bankPtr)
-	record := (*[9]uint32)(audioBankIndexEntry_4866D0(bankPtr, index))
+	record := (*audioBankIndexEntry)(audioBankIndexEntry_4866D0(bankPtr, index))
 	if record == nil {
 		return 0
 	}
 	closeAudioBankRead_486E00(bankPtr)
-	bank.selectedFile, bank.remainingBytes = bank.bagFile, record[5]
+	bank.selectedFile, bank.remainingBytes = bank.bagFile, record.PayloadSize
 	result := int32(1)
-	if _, err := legacy.AudioBankFileNative(bank.bagFile).Seek(int64(record[4]), io.SeekStart); err != nil || record[5] == 0 {
+	if _, err := legacy.AudioBankFileNative(bank.bagFile).Seek(int64(record.BagOffset), io.SeekStart); err != nil || record.PayloadSize == 0 {
 		result = 0
 	}
 	if bank.useWaveOverrides == 0 {
 		return result
 	}
-	name := alloc.GoString((*byte)(unsafe.Pointer(record)))
+	name := alloc.GoString(&record.SampleName[0])
 	f, err := ifs.Open(alloc.GoStringS(bank.overrideDirectory[:]) + name + ".wav")
 	if err != nil {
 		return result
@@ -131,14 +138,15 @@ func selectAudioBankEntry_486B60(bankPtr unsafe.Pointer, index int32) int32 {
 		bank.overrideFile = nil
 		return result
 	}
-	record[7] = 2
+	const waveOverrideFormatBit_486D14 = 0x02
+	record.FormatFlags = waveOverrideFormatBit_486D14
 	if binary.LittleEndian.Uint16(format[12:])/channels == 2 {
-		record[7] = 6
+		record.FormatFlags |= sound.BankFormatPCM16
 	}
 	if channels == 2 {
-		record[7] |= 1
+		record.FormatFlags |= sound.BankFormatStereo
 	}
-	record[6] = binary.LittleEndian.Uint32(format[4:])
+	record.SampleRate = binary.LittleEndian.Uint32(format[4:])
 	bank.remainingBytes, bank.selectedFile = length, bank.overrideFile
 	return 1
 }

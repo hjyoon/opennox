@@ -82,7 +82,7 @@ func TestNativeAudioEffectsLiveVolumeChild(t *testing.T) {
 	if voice == 0 || voice.GetSource() == nil {
 		t.Fatal("native FX sample has no real OpenAL source")
 	}
-	entry := &nativeAudioBankEntry{name: "silence", rate: 22050, flags: 8, blockSize: 256, data: make([]byte, 256)}
+	entry := &nativeAudioBankEntry{name: "silence", sampleRate: 22050, formatFlags: 8, adpcmBlockSize: 256, data: make([]byte, 256)}
 	state := nativeAudioEffectsState{
 		bank:   &nativeAudioBank{entries: map[string]*nativeAudioBankEntry{"silence": entry}},
 		voices: []ail.Sample{voice},
@@ -122,7 +122,7 @@ func TestNativeAudioEffectsLiveVolumeChild(t *testing.T) {
 	}
 	count := 0
 	for _, flags := range []uint32{8, 9} {
-		entry.flags = flags
+		entry.formatFlags = flags
 		for _, startup := range []int{VolumeMax, VolumeMax / 3, 1, 0} {
 			configSetVolume(startup, VolumeFX)
 			for _, live := range []int{0, 1, 100, 4850, 8126, 8192, 12000, VolumeMax} {
@@ -162,8 +162,8 @@ func TestNativeAudioEffectsLiveVolumeChild(t *testing.T) {
 	saved := voice.UserData()
 	for _, sample := range []string{"missing", "empty", "pcm", "no-block"} {
 		state.bank.entries["empty"] = &nativeAudioBankEntry{}
-		state.bank.entries["pcm"] = &nativeAudioBankEntry{data: []byte{0}, blockSize: 256}
-		state.bank.entries["no-block"] = &nativeAudioBankEntry{data: []byte{0}, flags: 8}
+		state.bank.entries["pcm"] = &nativeAudioBankEntry{data: []byte{0}, adpcmBlockSize: 256}
+		state.bank.entries["no-block"] = &nativeAudioBankEntry{data: []byte{0}, formatFlags: 8}
 		if state.playSampleLocked(sound.SoundShellClick, &def, sample, 33) || voice.UserData() != saved {
 			t.Fatalf("invalid %q entry admitted a sample or replaced its saved event volume", sample)
 		}

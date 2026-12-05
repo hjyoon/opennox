@@ -3,24 +3,27 @@ package legacy
 import (
 	"encoding/binary"
 	"fmt"
+	"io"
+	"strings"
+	"sync"
+	"unsafe"
+
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/timer"
-	"io"
-	"strings"
-	"sync"
-	"unsafe"
 )
 
 type game2AudioSample struct {
-	Token, Data            unsafe.Pointer
-	Size                   int
-	Name                   string
-	Rate, Flags, BlockSize uint32
-	References             uint32
+	Token, Data    unsafe.Pointer
+	Size           int
+	Name           string
+	SampleRate     uint32
+	FormatFlags    uint32
+	ADPCMBlockSize uint32
+	References     uint32
 }
 type game2AudioBank struct {
 	Token       unsafe.Pointer
@@ -152,20 +155,21 @@ func game2AudioOpenBankData(driver ail.Driver, idx, data []byte) (unsafe.Pointer
 	if driver == 0 {
 		return nil, fmt.Errorf("audio driver is zero")
 	}
-	if len(idx) < 12 || string(idx[:4]) != "GABA" {
+	if len(idx) < sound.BankIndexHeaderSize || string(idx[:sound.BankIndexVersionOffset]) != sound.BankIndexSignature {
 		return nil, fmt.Errorf("invalid audio index header")
 	}
-	v := binary.LittleEndian.Uint32(idx[4:])
+	version := binary.LittleEndian.Uint32(idx[sound.BankIndexVersionOffset:])
 	stride := uint64(0)
-	if v == 1 {
-		stride = 32
-	} else if v == 2 {
-		stride = 36
-	} else {
-		return nil, fmt.Errorf("unsupported audio index version %d", v)
+	switch version {
+	case sound.BankIndexVersion1:
+		stride = sound.BankIndexEntrySize1
+	case sound.BankIndexVersion2:
+		stride = sound.BankIndexEntrySize2
+	default:
+		return nil, fmt.Errorf("unsupported audio index version %d", version)
 	}
-	count := uint64(binary.LittleEndian.Uint32(idx[8:]))
-	if count > 32768 || 12+count*stride > uint64(len(idx)) {
+	count := uint64(binary.LittleEndian.Uint32(idx[sound.BankIndexCountOffset:]))
+	if count > 32768 || sound.BankIndexHeaderSize+count*stride > uint64(len(idx)) {
 		return nil, fmt.Errorf("truncated or oversized audio index")
 	}
 	b := &game2AudioBank{Driver: uintptr(driver), Names: make(map[string]int16), Handles: make(map[*game2AudioVoice]ail.Sample), Generations: make(map[*game2AudioVoice]uint64)}
@@ -176,23 +180,18 @@ func game2AudioOpenBankData(driver ail.Driver, idx, data []byte) (unsafe.Pointer
 	game2AudioBanks[b.Token] = b
 	fail := func(e error) (unsafe.Pointer, error) { game2AudioCloseBank(b.Token); return nil, e }
 	for i := uint64(0); i < count; i++ {
-		r := idx[12+i*stride : 12+(i+1)*stride]
-		name := r[:16]
-		for j, c := range name {
-			if c == 0 {
-				name = name[:j]
-				break
-			}
-		}
-		off, n := uint64(binary.LittleEndian.Uint32(r[16:])), uint64(binary.LittleEndian.Uint32(r[20:]))
+		recordOffset := sound.BankIndexHeaderSize + i*stride
+		record := sound.DecodeBankIndexEntry(idx[recordOffset : recordOffset+stride])
+		name := record.Name()
+		off, n := uint64(record.BagOffset), uint64(record.PayloadSize)
 		if len(name) == 0 || off+n > uint64(len(data)) {
 			return fail(fmt.Errorf("audio index sample %d range", i))
 		}
-		s := &game2AudioSample{Name: string(name), Size: int(n), Rate: binary.LittleEndian.Uint32(r[24:]), Flags: binary.LittleEndian.Uint32(r[28:])}
-		if stride == 36 {
-			s.BlockSize = binary.LittleEndian.Uint32(r[32:])
+		s := &game2AudioSample{
+			Name: name, Size: int(n), SampleRate: record.SampleRate,
+			FormatFlags: record.FormatFlags, ADPCMBlockSize: record.ADPCMBlockSize,
 		}
-		if s.Flags&8 != 0 && (s.BlockSize == 0 || n%uint64(s.BlockSize) != 0) {
+		if s.FormatFlags&sound.BankFormatADPCM != 0 && (s.ADPCMBlockSize == 0 || n%uint64(s.ADPCMBlockSize) != 0) {
 			return fail(fmt.Errorf("invalid ADPCM sample %d", i))
 		}
 		s.Token = game2AudioAlloc(1)
@@ -343,26 +342,26 @@ func game2AudioVoicePlay(v *game2AudioVoice) int32 {
 		game2AudioPendingMu.Unlock()
 	})
 	h.Init()
-	typ := int32(0)
-	if s.Flags&1 != 0 {
-		typ |= 2
+	sampleFormat := int32(0)
+	if s.FormatFlags&sound.BankFormatStereo != 0 {
+		sampleFormat |= ail.SampleFormatStereo
 	}
-	if s.Flags&4 != 0 {
-		typ |= 1
+	if s.FormatFlags&sound.BankFormatPCM16 != 0 {
+		sampleFormat |= ail.SampleFormat16Bit
 	}
-	if s.Flags&8 != 0 {
-		typ = 5
-		if s.Flags&1 != 0 {
-			typ = 7
+	if s.FormatFlags&sound.BankFormatADPCM != 0 {
+		sampleFormat = ail.SampleFormatMonoADPCM
+		if s.FormatFlags&sound.BankFormatStereo != 0 {
+			sampleFormat = ail.SampleFormatStereoADPCM
 		}
 	}
-	h.SetType(typ, 0)
-	if s.Flags&8 != 0 {
-		h.SetADPCMBlockSize(s.BlockSize)
+	h.SetType(sampleFormat, 0)
+	if s.FormatFlags&sound.BankFormatADPCM != 0 {
+		h.SetADPCMBlockSize(s.ADPCMBlockSize)
 	}
 	game2AudioUpdateMixSources(v)
 	game2AudioMixVoice4BD840(v)
-	gain, pan, rate := game2AudioMixedSampleParameters(v, s.Rate)
+	gain, pan, rate := game2AudioMixedSampleParameters(v, s.SampleRate)
 	h.SetVolume(gain)
 	h.SetPan(pan)
 	h.SetPlaybackRate(rate)
@@ -386,7 +385,7 @@ func game2AudioVoiceRefresh(v *game2AudioVoice) {
 	game2AudioUpdateMixSources(v)
 	game2AudioMixVoice4BD840(v)
 	if s := game2AudioSamples[v.Buffer]; s != nil {
-		gain, pan, rate := game2AudioMixedSampleParameters(v, s.Rate)
+		gain, pan, rate := game2AudioMixedSampleParameters(v, s.SampleRate)
 		h.SetVolume(gain)
 		h.SetPan(pan)
 		h.SetPlaybackRate(rate)

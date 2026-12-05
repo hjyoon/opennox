@@ -4,6 +4,7 @@ package opennox
 
 import (
 	"fmt"
+	"github.com/opennox/opennox/v1/common/sound"
 	"image"
 	"os"
 	"strings"
@@ -82,7 +83,7 @@ func (sc *e2eScenario) CheckAmbientAudio(mode int, name string) {
 				}
 				for _, sample := range def.sampleIDs {
 					entry := nativeAudioFX.bank.entries[strings.ToLower(sample)]
-					if entry == nil || len(entry.data) == 0 || entry.flags&8 == 0 || entry.blockSize == 0 || entry.rate == 0 {
+					if entry == nil || len(entry.data) == 0 || entry.formatFlags&sound.BankFormatADPCM == 0 || entry.adpcmBlockSize == 0 || entry.sampleRate == 0 {
 						invalid = append(invalid, typ.ID()+"/"+sample)
 					}
 				}

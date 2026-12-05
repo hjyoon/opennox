@@ -1,7 +1,6 @@
 package opennox
 
 import (
-	"bytes"
 	"encoding/binary"
 	"fmt"
 	"io"
@@ -31,11 +30,11 @@ var (
 )
 
 type nativeAudioBankEntry struct {
-	name      string
-	rate      uint32
-	flags     uint32
-	blockSize uint32
-	data      []byte
+	name           string
+	sampleRate     uint32
+	formatFlags    uint32
+	adpcmBlockSize uint32
+	data           []byte
 }
 
 type nativeAudioBank struct {
@@ -72,24 +71,25 @@ func readNativeAudioFile(path string) ([]byte, error) {
 }
 
 func parseNativeAudioBank(idx, bag []byte) (*nativeAudioBank, error) {
-	if len(idx) < 12 {
+	if len(idx) < sound.BankIndexHeaderSize {
 		return nil, fmt.Errorf("audio index header is truncated")
 	}
-	if string(idx[:4]) != "GABA" {
-		return nil, fmt.Errorf("unexpected audio index signature %q", idx[:4])
+	signature := idx[:sound.BankIndexVersionOffset]
+	if string(signature) != sound.BankIndexSignature {
+		return nil, fmt.Errorf("unexpected audio index signature %q", signature)
 	}
-	version := binary.LittleEndian.Uint32(idx[4:8])
+	version := binary.LittleEndian.Uint32(idx[sound.BankIndexVersionOffset:])
 	recordSize := uint64(0)
 	switch version {
-	case 1:
-		recordSize = 32
-	case 2:
-		recordSize = 36
+	case sound.BankIndexVersion1:
+		recordSize = sound.BankIndexEntrySize1
+	case sound.BankIndexVersion2:
+		recordSize = sound.BankIndexEntrySize2
 	default:
 		return nil, fmt.Errorf("unsupported audio index version %d", version)
 	}
-	count := uint64(binary.LittleEndian.Uint32(idx[8:12]))
-	want := uint64(12) + count*recordSize
+	count := uint64(binary.LittleEndian.Uint32(idx[sound.BankIndexCountOffset:]))
+	want := sound.BankIndexHeaderSize + count*recordSize
 	if want > uint64(len(idx)) {
 		return nil, fmt.Errorf("audio index records are truncated: need %d bytes, have %d", want, len(idx))
 	}
@@ -99,34 +99,28 @@ func parseNativeAudioBank(idx, bag []byte) (*nativeAudioBank, error) {
 		data:    bag,
 	}
 	for i := uint64(0); i < count; i++ {
-		off := uint64(12) + i*recordSize
-		rec := idx[off : off+recordSize]
-		nameBytes := rec[:16]
-		if end := bytes.IndexByte(nameBytes, 0); end >= 0 {
-			nameBytes = nameBytes[:end]
-		}
-		name := string(nameBytes)
+		recordOffset := sound.BankIndexHeaderSize + i*recordSize
+		record := sound.DecodeBankIndexEntry(idx[recordOffset : recordOffset+recordSize])
+		name := record.Name()
 		if name == "" {
 			return nil, fmt.Errorf("audio index record %d has an empty name", i)
 		}
-		dataOff := uint64(binary.LittleEndian.Uint32(rec[16:20]))
-		dataSize := uint64(binary.LittleEndian.Uint32(rec[20:24]))
+		dataOff := uint64(record.BagOffset)
+		dataSize := uint64(record.PayloadSize)
 		dataEnd := dataOff + dataSize
 		if dataEnd < dataOff || dataEnd > uint64(len(bag)) {
 			return nil, fmt.Errorf("audio sample %q points outside the bag", name)
 		}
 		entry := &nativeAudioBankEntry{
-			name:  name,
-			rate:  binary.LittleEndian.Uint32(rec[24:28]),
-			flags: binary.LittleEndian.Uint32(rec[28:32]),
-			data:  bag[dataOff:dataEnd],
+			name:           name,
+			sampleRate:     record.SampleRate,
+			formatFlags:    record.FormatFlags,
+			adpcmBlockSize: record.ADPCMBlockSize,
+			data:           bag[dataOff:dataEnd],
 		}
-		if version >= 2 {
-			entry.blockSize = binary.LittleEndian.Uint32(rec[32:36])
-		}
-		if entry.flags&8 != 0 {
-			if entry.blockSize == 0 || dataSize%uint64(entry.blockSize) != 0 {
-				return nil, fmt.Errorf("audio sample %q has invalid ADPCM block size %d", name, entry.blockSize)
+		if entry.formatFlags&sound.BankFormatADPCM != 0 {
+			if entry.adpcmBlockSize == 0 || dataSize%uint64(entry.adpcmBlockSize) != 0 {
+				return nil, fmt.Errorf("audio sample %q has invalid ADPCM block size %d", name, entry.adpcmBlockSize)
 			}
 		}
 		bank.entries[strings.ToLower(name)] = entry

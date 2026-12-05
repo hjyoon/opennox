@@ -12,7 +12,7 @@ func TestNativeAudioDefinitionsAudit(t *testing.T) {
 	if _, err := auditNativeAudioDefinitions(&state); err == nil {
 		t.Fatal("unloaded bank passed the read-only audit")
 	}
-	entry := &nativeAudioBankEntry{name: "step", rate: 22050, flags: 8, blockSize: 256, data: make([]byte, 256)}
+	entry := &nativeAudioBankEntry{name: "step", sampleRate: 22050, formatFlags: 8, adpcmBlockSize: 256, data: make([]byte, 256)}
 	state.bank = &nativeAudioBank{entries: map[string]*nativeAudioBankEntry{"step": entry}}
 	state.defs[sound.SoundWalkOnStone] = nativeSoundDef{enabled: true, sampleIDs: []string{"STEP", "step"}, volume: 123}
 	state.defs[sound.SoundRunOnStone] = nativeSoundDef{enabled: true}
@@ -29,7 +29,7 @@ func TestNativeAudioDefinitionsAudit(t *testing.T) {
 		t.Fatalf("unresolved enabled reference was not reported: %v", err)
 	}
 	state.defs[sound.SoundRunOnStone].sampleIDs = nil
-	entry.flags = 0
+	entry.formatFlags = 0
 	if _, err := auditNativeAudioDefinitions(&state); err == nil || !strings.Contains(err.Error(), "unplayable") {
 		t.Fatalf("unsupported bank entry was not reported: %v", err)
 	}

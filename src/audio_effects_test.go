@@ -30,8 +30,8 @@ func TestParseNativeAudioBank(t *testing.T) {
 	if entry == nil {
 		t.Fatal("sample was not indexed")
 	}
-	if entry.rate != 22050 || entry.flags != 12 || entry.blockSize != 4 {
-		t.Fatalf("metadata = rate %d, flags %#x, block %d", entry.rate, entry.flags, entry.blockSize)
+	if entry.sampleRate != 22050 || entry.formatFlags != 12 || entry.adpcmBlockSize != 4 {
+		t.Fatalf("metadata = rate %d, flags %#x, block %d", entry.sampleRate, entry.formatFlags, entry.adpcmBlockSize)
 	}
 	if got := entry.data; len(got) != 8 || got[0] != 2 || got[7] != 9 {
 		t.Fatalf("sample data = %v", got)

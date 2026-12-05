@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/libs/ifs"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -175,13 +176,16 @@ type pcmWaveFormat struct {
 }
 
 func buildPCMWaveFormat_43EA90(playbackFormat unsafe.Pointer) *pcmWaveFormat {
+	format := (*[6]uint32)(playbackFormat)
+	channels := uint16(format[legacy.AudioFormatChannelsWord])
+	bytesPerSample := uint16(format[legacy.AudioFormatBytesPerSampleWord])
 	return &pcmWaveFormat{
 		formatTag:        1,
-		channels:         *(*uint16)(unsafe.Add(playbackFormat, 12)),
-		samplesPerSecond: *(*uint32)(unsafe.Add(playbackFormat, 8)),
-		bytesPerSecond:   *(*uint32)(unsafe.Add(playbackFormat, 20)),
-		blockAlign:       *(*uint16)(unsafe.Add(playbackFormat, 16)) * *(*uint16)(unsafe.Add(playbackFormat, 12)),
-		bitsPerSample:    8 * *(*uint16)(unsafe.Add(playbackFormat, 16)),
+		channels:         channels,
+		samplesPerSecond: format[legacy.AudioFormatSampleRateWord],
+		bytesPerSecond:   format[legacy.AudioFormatBytesPerSecondWord],
+		blockAlign:       channels * bytesPerSample,
+		bitsPerSample:    8 * bytesPerSample,
 	}
 }
 
@@ -216,8 +220,8 @@ func startAudioVoiceSample_43ED00(voicePtr unsafe.Pointer) int {
 	}
 	formatFlags := int32(legacy.AILSampleFormatFlags_43F0E0(sample.Format))
 	handle.SetType(formatFlags, 0)
-	if *(*uint32)(unsafe.Add(sample.Format, 4)) == 2 {
-		handle.SetADPCMBlockSize(*(*uint32)(unsafe.Add(sample.Format, 24)))
+	if *(*uint32)(unsafe.Add(sample.Format, 4*legacy.AudioFormatEncodingWord)) == legacy.AudioEncodingADPCM {
+		handle.SetADPCMBlockSize(*(*uint32)(unsafe.Add(sample.Format, 4*legacy.AudioFormatADPCMBlockSizeWord)))
 	}
 	applyAudioVoiceMix_43F060(voicePtr)
 	sample.EndNotified = 0
@@ -240,7 +244,8 @@ func applyAudioVoiceMix_43F060(voicePtr unsafe.Pointer) int {
 	handle.SetVolume(int((127 * (voice.Mixed.Timers[0].Current >> 16)) >> 14))
 	handle.SetPan(int((127 * (voice.Mixed.Timers[2].Current >> 16)) >> 14))
 	format := sample.Format
-	playbackRate := legacy.ScaleAudioSampleRate_486640(unsafe.Pointer(&voice.Mixed), int(*(*uint32)(unsafe.Add(format, 8))))
+	sampleRate := *(*uint32)(unsafe.Add(format, 4*legacy.AudioFormatSampleRateWord))
+	playbackRate := legacy.ScaleAudioSampleRate_486640(unsafe.Pointer(&voice.Mixed), int(sampleRate))
 	handle.SetPlaybackRate(playbackRate)
 	return 0
 }
@@ -370,18 +375,7 @@ func (bank *audioBank) Free() {
 	alloc.Free(bank)
 }
 
-var _ = [1]struct{}{}[36-unsafe.Sizeof(audioBankIndexEntry{})]
-
-type audioBankIndexEntry struct {
-	// The 16-byte name at +0x00 precedes the bag offset (+0x10), payload
-	// size (+0x14), sample rate (+0x18), and format flags (+0x1C).
-	recordBytes    [32]byte
-	adpcmBlockSize uint32 // +0x20 in the 36-byte index entry.
-}
-
-func (entry *audioBankIndexEntry) C() unsafe.Pointer {
-	return unsafe.Pointer(entry)
-}
+type audioBankIndexEntry = sound.BankIndexEntry
 
 func openAudioBank_4866F0(bankPath string, overridePath string) *audioBank {
 	indexPath := bankPath
@@ -413,41 +407,32 @@ func openAudioBank_4866F0(bankPath string, overridePath string) *audioBank {
 		bank.Free()
 		return nil
 	}
-	var indexHeader [12]byte
-	if _, err := indexFile.Read(indexHeader[:12]); err != nil {
+	var indexHeader [sound.BankIndexHeaderSize]byte
+	if _, err := indexFile.Read(indexHeader[:]); err != nil {
 		bank.Free()
 		return nil
 	}
-	_ = binary.LittleEndian.Uint32(indexHeader[0:])
-	indexVersion := binary.LittleEndian.Uint32(indexHeader[4:])
-	bank.entryCount = uint(binary.LittleEndian.Uint32(indexHeader[8:]))
+	indexVersion := binary.LittleEndian.Uint32(indexHeader[sound.BankIndexVersionOffset:])
+	bank.entryCount = uint(binary.LittleEndian.Uint32(indexHeader[sound.BankIndexCountOffset:]))
 	var entries []audioBankIndexEntry
 	if bank.entryCount > 0 {
 		entries, _ = alloc.Make([]audioBankIndexEntry{}, bank.entryCount)
 		bank.indexEntries = &entries[0]
-		var encodedEntry [36]byte
-		if indexVersion != 1 {
-			for i := uint(0); i < bank.entryCount; i++ {
-				if _, err := indexFile.Read(encodedEntry[:36]); err != nil {
-					bank.Free()
-					return nil
-				}
-				copy(entries[i].recordBytes[:], encodedEntry[:32])
-				entries[i].adpcmBlockSize = binary.LittleEndian.Uint32(encodedEntry[32:])
+		var entryBuffer [sound.BankIndexEntrySize2]byte
+		encodedEntry := entryBuffer[:]
+		if indexVersion == sound.BankIndexVersion1 {
+			encodedEntry = encodedEntry[:sound.BankIndexEntrySize1]
+		}
+		for i := range entries {
+			if _, err := indexFile.Read(encodedEntry); err != nil {
+				bank.Free()
+				return nil
 			}
-		} else {
-			for i := uint(0); i < bank.entryCount; i++ {
-				if _, err := indexFile.Read(encodedEntry[:32]); err != nil {
-					bank.Free()
-					return nil
-				}
-				copy(entries[i].recordBytes[:], encodedEntry[:32])
-				entries[i].adpcmBlockSize = 0
-			}
+			entries[i] = sound.DecodeBankIndexEntry(encodedEntry)
 		}
 	}
 	sort.Slice(entries, func(i, j int) bool {
-		leftName, rightName := alloc.GoStringS(entries[i].recordBytes[:]), alloc.GoStringS(entries[j].recordBytes[:])
+		leftName, rightName := audioBankLookupName(&entries[i]), audioBankLookupName(&entries[j])
 		leftName, rightName = strings.ToLower(leftName), strings.ToLower(rightName)
 		return leftName < rightName
 	})

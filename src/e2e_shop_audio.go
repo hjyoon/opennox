@@ -83,11 +83,11 @@ func e2eObserveShopAudioPacket(op netmsg.Op, id sound.ID, volume, pan int, submi
 		return
 	}
 	entry := nativeAudioFX.bank.entries[strings.ToLower(def.sampleIDs[0])]
-	if entry == nil || entry.blockSize == 0 || len(entry.data) == 0 || len(entry.data)%int(entry.blockSize) != 0 {
+	if entry == nil || entry.adpcmBlockSize == 0 || len(entry.data) == 0 || len(entry.data)%int(entry.adpcmBlockSize) != 0 {
 		probe.failure = "invalid stock InventoryPickup ADPCM metadata"
 		return
 	}
-	blocks := len(entry.data) / int(entry.blockSize)
+	blocks := len(entry.data) / int(entry.adpcmBlockSize)
 	// The stock click fits in the four hardware buffers. No buffer has to
 	// be recycled before its complete, independently readable drain.
 	if blocks != 4 || entry.name != "otrapclk" {
@@ -116,7 +116,7 @@ func e2eObserveShopAudioPacket(op netmsg.Op, id sound.ID, volume, pan int, submi
 	}
 	record := &e2eShopAudioRecord{voice: voice, source: source, gain: gain, blocks: blocks}
 	probe.records = append(probe.records, record)
-	e2eLog.Printf("SHOP AUDIO SUBMITTED: event=%d opcode=%s sample=%s bytes=%d block=%d expected=%d voice=%#x source=%d gain=%g wire-volume=%d pan=%d", len(probe.records), op, entry.name, len(entry.data), entry.blockSize, blocks, voice, source, gain, volume, pan)
+	e2eLog.Printf("SHOP AUDIO SUBMITTED: event=%d opcode=%s sample=%s bytes=%d block=%d expected=%d voice=%#x source=%d gain=%g wire-volume=%d pan=%d", len(probe.records), op, entry.name, len(entry.data), entry.adpcmBlockSize, blocks, voice, source, gain, volume, pan)
 }
 
 func e2eObserveShopAudioRecord(record *e2eShopAudioRecord) {

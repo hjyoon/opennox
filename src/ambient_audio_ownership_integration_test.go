@@ -53,7 +53,7 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	}
 	defer driver.Close()
 	defer nativeAudioFX.close()
-	entry := &nativeAudioBankEntry{name: "owned", rate: 1000, flags: 8, blockSize: 256, data: make([]byte, 256*256)}
+	entry := &nativeAudioBankEntry{name: "owned", sampleRate: 1000, formatFlags: 8, adpcmBlockSize: 256, data: make([]byte, 256*256)}
 	nativeAudioFX.bank = &nativeAudioBank{entries: map[string]*nativeAudioBankEntry{"owned": entry}}
 	for i := 0; i < 2; i++ {
 		voice := driver.AllocateSample()

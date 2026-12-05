@@ -222,26 +222,44 @@ func AllocateAudioContextVoices_487790(context unsafe.Pointer, count int) int {
 	return int(allocateAudioContextVoices_487790(context, int32(count)))
 }
 
+// The context and cached sample share this seven-DWORD PE32 playback format.
+const (
+	audioFormatBankMarkerWord     = 0 // PE32 +0x00, written by GAME.EXE 00486AB6.
+	AudioFormatEncodingWord       = 1 // PE32 +0x04, selects the decoder at 0043F0EA.
+	AudioFormatSampleRateWord     = 2 // PE32 +0x08, copied to WAVEFORMAT at 0043EAA5.
+	AudioFormatChannelsWord       = 3 // PE32 +0x0C, copied to WAVEFORMAT at 0043EA9D.
+	AudioFormatBytesPerSampleWord = 4 // PE32 +0x10, converted to bits at 0043EABE.
+	AudioFormatBytesPerSecondWord = 5 // PE32 +0x14, calculated at 00487D15.
+	AudioFormatADPCMBlockSizeWord = 6 // PE32 +0x18, set from the bank entry at 00486AD5.
+)
+
+const (
+	audioFormatBankMarker_486AB6    = 4
+	AudioEncodingPCM                = 0 // GAME.EXE 0043F0ED uses PCM width and channels.
+	audioEncodingQuarterRate_487D12 = 1 // GAME.EXE 00487D1A shifts the computed byte rate.
+	AudioEncodingADPCM              = 2 // GAME.EXE 0043F114 selects the ADPCM AIL formats.
+)
+
 func audioFormatFlags43F0E0(raw *uint32) int32 {
 	if raw == nil {
 		return 0
 	}
 	fields := unsafe.Slice(raw, 5)
-	if fields[1] == 2 {
-		if fields[3] == 2 {
-			return 7
+	if fields[AudioFormatEncodingWord] == AudioEncodingADPCM {
+		if fields[AudioFormatChannelsWord] == 2 {
+			return ail.SampleFormatStereoADPCM
 		}
-		return 5
+		return ail.SampleFormatMonoADPCM
 	}
-	if fields[1] != 0 {
+	if fields[AudioFormatEncodingWord] != AudioEncodingPCM {
 		return 0
 	}
 	result := int32(0)
-	if fields[4] == 2 {
-		result++
+	if fields[AudioFormatBytesPerSampleWord] == 2 {
+		result |= ail.SampleFormat16Bit
 	}
-	if fields[3] == 2 {
-		result += 2
+	if fields[AudioFormatChannelsWord] == 2 {
+		result |= ail.SampleFormatStereo
 	}
 	return result
 }

@@ -80,7 +80,7 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 	}
 	fixture := func(t *testing.T, limit uint8, behavior uint8, multi bool) *nativeAudioEffectsState {
 		t.Helper()
-		entry := &nativeAudioBankEntry{name: "long", rate: 1000, flags: 8, blockSize: 256, data: make([]byte, 256)}
+		entry := &nativeAudioBankEntry{name: "long", sampleRate: 1000, formatFlags: 8, adpcmBlockSize: 256, data: make([]byte, 256)}
 		s := &nativeAudioEffectsState{bank: &nativeAudioBank{entries: map[string]*nativeAudioBankEntry{"long": entry}}}
 		for i := 0; i < 4; i++ {
 			voice := driver.AllocateSample()

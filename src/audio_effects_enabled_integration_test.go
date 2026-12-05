@@ -81,7 +81,7 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 	if voice == 0 || voice.GetSource() == nil {
 		t.Fatal("native FX sample has no real OpenAL source")
 	}
-	entry := &nativeAudioBankEntry{name: "silence", rate: 22050, flags: 8, blockSize: 256, data: make([]byte, 256)}
+	entry := &nativeAudioBankEntry{name: "silence", sampleRate: 22050, formatFlags: 8, adpcmBlockSize: 256, data: make([]byte, 256)}
 	nativeAudioFX.bank = &nativeAudioBank{entries: map[string]*nativeAudioBankEntry{"silence": entry}}
 	nativeAudioFX.voices = []ail.Sample{voice}
 	def := defaultNativeSoundDef()

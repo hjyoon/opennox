@@ -111,7 +111,7 @@ func (s *nativeAudioEffectsState) nextAmbientSampleLocked(loop *nativeAmbientLoo
 		name := loop.remaining[pick]
 		loop.remaining = append(loop.remaining[:pick], loop.remaining[pick+1:]...)
 		entry := s.bank.entries[strings.ToLower(name)]
-		if entry != nil && len(entry.data) != 0 && entry.flags&8 != 0 && entry.blockSize != 0 {
+		if entry != nil && len(entry.data) != 0 && entry.formatFlags&sound.BankFormatADPCM != 0 && entry.adpcmBlockSize != 0 {
 			return entry
 		}
 	}
@@ -245,7 +245,7 @@ func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLo
 					if ready := voice.BufferReady(); ready >= 0 && ready < 2 {
 						entry := s.nextAmbientSampleLocked(loop, def)
 						if entry != nil {
-							if entry.rate == loop.format.rate && entry.flags&1 == loop.format.flags&1 && entry.blockSize == loop.format.blockSize {
+							if entry.sampleRate == loop.format.sampleRate && entry.formatFlags&sound.BankFormatStereo == loop.format.formatFlags&sound.BankFormatStereo && entry.adpcmBlockSize == loop.format.adpcmBlockSize {
 								voice.LoadBuffer(uint32(ready), entry.data)
 							} else {
 								loop.remaining = append([]string{entry.name}, loop.remaining...)

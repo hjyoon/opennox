@@ -87,7 +87,7 @@ func TestNativeNetworkAudioPlaybackChild(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(driver) <= math.MaxUint32 || uintptr(voice) <= math.MaxUint32) {
 		t.Fatal("native audio handles did not exceed 4 GiB")
 	}
-	entry := &nativeAudioBankEntry{name: "silence", rate: 22050, flags: 8, blockSize: 256, data: make([]byte, 256)}
+	entry := &nativeAudioBankEntry{name: "silence", sampleRate: 22050, formatFlags: 8, adpcmBlockSize: 256, data: make([]byte, 256)}
 	nativeAudioFX.bank = &nativeAudioBank{entries: map[string]*nativeAudioBankEntry{"silence": entry}}
 	nativeAudioFX.voices = []ail.Sample{voice}
 	def := defaultNativeSoundDef()
@@ -163,7 +163,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 	count := 0
 	for _, op := range []netmsg.Op{netmsg.MSG_AUDIO_EVENT, netmsg.MSG_AUDIO_PLAYER_EVENT} {
 		for _, flags := range []uint32{8, 9} {
-			entry.flags = flags
+			entry.formatFlags = flags
 			for pan := -128; pan <= 127; pan++ {
 				requested := []int{2, 32, 80, 100, 126}[(pan+128)%5]
 				live := []int{0, 1, 4850, 8126, VolumeMax}[(pan+129)%5]

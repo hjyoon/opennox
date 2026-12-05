@@ -19,7 +19,7 @@ type nativeAudioEffectEvent struct {
 func (s *nativeAudioEffectsState) hasPlayableEventSamplesLocked(samples []string) bool {
 	for _, name := range samples {
 		entry := s.bank.entries[strings.ToLower(name)]
-		if entry != nil && len(entry.data) != 0 && entry.flags&8 != 0 && entry.blockSize != 0 {
+		if entry != nil && len(entry.data) != 0 && entry.formatFlags&sound.BankFormatADPCM != 0 && entry.adpcmBlockSize != 0 {
 			return true
 		}
 	}

@@ -229,15 +229,7 @@ func sub_486A10(p, name unsafe.Pointer) C.uint {
 
 //export sub_486AA0
 func sub_486AA0(p unsafe.Pointer, id C.int, out *C.uint32_t) C.int {
-	record := (*[9]uint32)(sub_4866D0(p, id))
-	v := (*[7]uint32)(unsafe.Pointer(out))
-	v[0], v[2], v[3], v[6] = 4, record[6], (record[7]&1)+1, record[8]
-	if record[7]&8 != 0 {
-		v[1], v[4] = 2, 2
-	} else {
-		v[1], v[4] = 0, ((record[7]>>2)&1)+1
-	}
-	return C.int(v[4])
+	return C.int(readAudioBankPlaybackFormat_486AA0(p, int32(id), (*uint32)(unsafe.Pointer(out))))
 }
 
 //export sub_486B60

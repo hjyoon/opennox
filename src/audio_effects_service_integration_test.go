@@ -78,9 +78,9 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 			t.Errorf("close native FX service driver: %v", err)
 		}
 	})
-	entry := &nativeAudioBankEntry{name: "silence", rate: 1000, flags: 8, blockSize: 256, data: make([]byte, 256*256)}
+	entry := &nativeAudioBankEntry{name: "silence", sampleRate: 1000, formatFlags: 8, adpcmBlockSize: 256, data: make([]byte, 256*256)}
 	stereo := *entry
-	stereo.name, stereo.flags = "stereo", 9
+	stereo.name, stereo.formatFlags = "stereo", 9
 	nativeAudioFX.bank = &nativeAudioBank{entries: map[string]*nativeAudioBankEntry{"silence": entry, "stereo": &stereo}}
 	for i := 0; i < 4; i++ {
 		voice := driver.AllocateSample()
@@ -119,8 +119,8 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 	foreign := driver.AllocateSample()
 	foreign.Init()
 	foreign.SetType(5, 0)
-	foreign.SetADPCMBlockSize(entry.blockSize)
-	foreign.SetPlaybackRate(int(entry.rate))
+	foreign.SetADPCMBlockSize(entry.adpcmBlockSize)
+	foreign.SetPlaybackRate(int(entry.sampleRate))
 	foreign.SetVolume(23)
 	foreign.SetUserData(uint32(12345))
 	ready := foreign.BufferReady()

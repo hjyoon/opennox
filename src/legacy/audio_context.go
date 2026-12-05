@@ -471,11 +471,11 @@ func firstAudioBufferChunk_487C80(buffer unsafe.Pointer) unsafe.Pointer {
 
 func computeAudioFormatRate_487D00(formatPtr *uint32) int32 {
 	format := (*[6]uint32)(unsafe.Pointer(formatPtr))
-	byteRate := format[2] * format[3] * format[4]
-	if format[1] == 1 {
+	byteRate := format[AudioFormatSampleRateWord] * format[AudioFormatChannelsWord] * format[AudioFormatBytesPerSampleWord]
+	if format[AudioFormatEncodingWord] == audioEncodingQuarterRate_487D12 {
 		byteRate >>= 2
 	}
-	format[5] = byteRate
+	format[AudioFormatBytesPerSecondWord] = byteRate
 	return int32(byteRate)
 }
 

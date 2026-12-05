@@ -749,8 +749,8 @@ func (h Sample) SetType(format int32, flags uint32) {
 	if flags != 0 {
 		panic("abort")
 	}
-	s.stereo = format&2 != 0
-	s.adpcm = format&4 != 0
+	s.stereo = format&SampleFormatStereo != 0
+	s.adpcm = format&SampleFormatADPCM != 0
 }
 
 func (h Sample) SetUserData(value any) {

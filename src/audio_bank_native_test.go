@@ -41,7 +41,7 @@ func TestAudioBankNativePublicCFileAndIndex(t *testing.T) {
 		legacy.Nox_fs_close(bank.bagFile)
 	}()
 	for i, name := range []string{"Alpha", "Zulu"} {
-		copy(entries[i].recordBytes[:], name)
+		copy(entries[i].SampleName[:], name)
 		record := (*[9]uint32)(unsafe.Pointer(&entries[i]))
 		record[4], record[5], record[6], record[7], record[8] = uint32(i*6), 6, uint32(22050-i*11025), uint32(i*5), uint32(i*2)
 	}

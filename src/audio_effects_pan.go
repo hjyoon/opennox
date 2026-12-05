@@ -5,6 +5,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
@@ -28,7 +29,7 @@ func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativ
 		}
 		return false
 	}
-	if entry.flags&8 == 0 || entry.blockSize == 0 {
+	if entry.formatFlags&sound.BankFormatADPCM == 0 || entry.adpcmBlockSize == 0 {
 		if audioEffectsDebug {
 			audioEffectsLog.Printf("sound %s sample %q is not supported ADPCM", id, sample)
 		}
@@ -40,13 +41,13 @@ func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativ
 		return false
 	}
 	voice.Init()
-	format := int32(5)
-	if entry.flags&1 != 0 {
-		format = 7
+	format := int32(ail.SampleFormatMonoADPCM)
+	if entry.formatFlags&sound.BankFormatStereo != 0 {
+		format = ail.SampleFormatStereoADPCM
 	}
 	voice.SetType(format, 0)
-	voice.SetADPCMBlockSize(entry.blockSize)
-	rate := int(max(1, uint64(entry.rate)*uint64(pitch)/100))
+	voice.SetADPCMBlockSize(entry.adpcmBlockSize)
+	rate := int(max(1, uint64(entry.sampleRate)*uint64(pitch)/100))
 	voice.SetPlaybackRate(rate)
 	voice.SetPan(nativeAudioSamplePan(pan))
 

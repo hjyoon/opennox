@@ -71,7 +71,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	defer driver.Close()
 	defer nativeAudioFX.close()
 	nativeAudioFX.resetDefs()
-	entry := &nativeAudioBankEntry{name: "ambient", rate: 22050, flags: 8, blockSize: 256, data: make([]byte, 256*8)}
+	entry := &nativeAudioBankEntry{name: "ambient", sampleRate: 22050, formatFlags: 8, adpcmBlockSize: 256, data: make([]byte, 256*8)}
 	// A nonzero predictor proves an audible PCM signal was submitted.
 	for i := 0; i < len(entry.data); i += 256 {
 		entry.data[i], entry.data[i+1] = 0xe8, 3

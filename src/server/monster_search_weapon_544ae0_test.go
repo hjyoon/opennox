@@ -15,35 +15,35 @@ func TestMonsterSearchWeapon544AE0OriginalSelection(t *testing.T) {
 	for _, mode := range []string{"nearest", "tie", "binary32-best-spill", "NaN-last", "NaN-middle", "distance-limit", "infinite"} {
 		t.Run(mode, func(t *testing.T) {
 			unit := &Object{}
-			first := &Object{ObjClass: object.ClassWeapon, PosVec: types.Ptf(30, 40)}
-			second := &Object{ObjClass: object.ClassWeapon, PosVec: types.Ptf(10, 20)}
+			first := &Object{ObjClass: object.ClassWeapon, WorldPosition: types.Ptf(30, 40)}
+			second := &Object{ObjClass: object.ClassWeapon, WorldPosition: types.Ptf(10, 20)}
 			items, want := []*Object{first, second}, second
 			switch mode {
 			case "tie":
-				second.PosVec = types.Ptf(40, 30)
+				second.WorldPosition = types.Ptf(40, 30)
 				want = first
 			case "binary32-best-spill":
-				first.PosVec = types.Ptf(1, 0.0003)
-				second.PosVec = types.Ptf(1, 0.00034)
+				first.WorldPosition = types.Ptf(1, 0.0003)
+				second.WorldPosition = types.Ptf(1, 0.00034)
 				// The stock x87 control word spills the first distance to exactly 1.
 				want = first
 			case "NaN-last":
-				second.PosVec.X = float32(math.NaN())
+				second.WorldPosition.X = float32(math.NaN())
 			case "NaN-middle":
-				first.PosVec.X = float32(math.NaN())
+				first.WorldPosition.X = float32(math.NaN())
 			case "distance-limit":
-				first.PosVec = types.Ptf(1000, 3000)
-				second.PosVec = types.Ptf(3000, 1000)
+				first.WorldPosition = types.Ptf(1000, 3000)
+				second.WorldPosition = types.Ptf(3000, 1000)
 				want = nil
 			case "infinite":
-				first.PosVec.X = float32(math.Inf(1))
-				second.PosVec.X = float32(math.Inf(-1))
+				first.WorldPosition.X = float32(math.Inf(1))
+				second.WorldPosition.X = float32(math.Inf(-1))
 				want = nil
 			}
 			calls := []string{}
 			got := monsterSearchWeapon544AE0(unit, 75, monsterSearchWeaponHooks544AE0{
 				eachInCircle: func(pos types.Pointf, radius float32, each func(*Object) bool) {
-					if pos != unit.PosVec || radius != 75 {
+					if pos != unit.WorldPosition || radius != 75 {
 						t.Fatal("enumeration arguments")
 					}
 					for _, item := range items {
@@ -75,11 +75,11 @@ func TestMonsterSearchWeapon544AE0OriginalSelection(t *testing.T) {
 }
 
 func TestMonsterSearchWeapon544AE0FiltersAndLivePositions(t *testing.T) {
-	unit := &Object{PosVec: types.Ptf(100, 200)}
+	unit := &Object{WorldPosition: types.Ptf(100, 200)}
 	wrongClass := &Object{ObjClass: object.ClassWand}
 	wrongWarrior := &Object{ObjClass: object.ClassWeapon}
 	blocked := &Object{ObjClass: object.ClassWeapon}
-	winner := &Object{ObjClass: object.ClassWeapon, PosVec: types.Ptf(10000, 10000)}
+	winner := &Object{ObjClass: object.ClassWeapon, WorldPosition: types.Ptf(10000, 10000)}
 	classes, interactions := []*Object{}, []*Object{}
 	got := monsterSearchWeapon544AE0(unit, 75, monsterSearchWeaponHooks544AE0{
 		eachInCircle: func(_ types.Pointf, _ float32, each func(*Object) bool) {
@@ -95,7 +95,7 @@ func TestMonsterSearchWeapon544AE0FiltersAndLivePositions(t *testing.T) {
 			}
 			// Class is not rechecked, and distance is read after this callback.
 			winner.ObjClass = 0
-			winner.PosVec, unit.PosVec = types.Ptf(301, 400), types.Ptf(300, 400)
+			winner.WorldPosition, unit.WorldPosition = types.Ptf(301, 400), types.Ptf(300, 400)
 			return true
 		},
 	})

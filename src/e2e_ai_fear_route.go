@@ -74,20 +74,20 @@ func (f *e2eAIFearFixture) approach() (types.Pointf, bool) {
 		return types.Pointf{}, false
 	}
 	host, target := f.combat.host, f.combat.enemy
-	for f.playerRouteIndex < len(f.playerRoute) && host.PosVec.Sub(f.playerRoute[f.playerRouteIndex]).Len() <= 6 {
+	for f.playerRouteIndex < len(f.playerRoute) && host.WorldPosition.Sub(f.playerRoute[f.playerRouteIndex]).Len() <= 6 {
 		f.playerRouteIndex++
 	}
 	if f.playerRouteIndex >= len(f.playerRoute) {
 		update := target.UpdateDataMonster()
 		tracking := update.CurrentEnemy == host && update.StatusFlags.Has(object.MonStatusAlert)
-		if host.PosVec.Sub(target.PosVec).Len() <= 48 && noxServer.S().CanInteract(target, host, 0) {
+		if host.WorldPosition.Sub(target.WorldPosition).Len() <= 48 && noxServer.S().CanInteract(target, host, 0) {
 			// A monster that fled into a wall can face into the wall when
 			// FIGHT ends. Give it a nearby audible footstep from the player.
-			if !tracking && !e2eAIFearInFront(host.PosVec, target.PosVec, target.Direction1) &&
+			if !tracking && !e2eAIFearInFront(host.WorldPosition, target.WorldPosition, target.Direction1) &&
 				!f.playedReturnFootstep && update.AIStackHead().Type() == ai.ACTION_IDLE {
 				f.playedReturnFootstep = true
 				noxServer.Audio.EventObj(sound.SoundRunOnDirt, host, 0, 0)
-				e2eLog.Printf("AI FEAR PLAYER FOOTSTEP: mode=%s frame=%d position=%v", f.mode, noxServer.Frame(), host.PosVec)
+				e2eLog.Printf("AI FEAR PLAYER FOOTSTEP: mode=%s frame=%d position=%v", f.mode, noxServer.Frame(), host.WorldPosition)
 			}
 			return types.Pointf{}, false
 		}
@@ -105,13 +105,13 @@ func (f *e2eAIFearFixture) approach() (types.Pointf, bool) {
 			return (tracking || e2eAIFearInFront(from, to, target.Direction1)) && lineOfSight(from, to)
 		}
 		var ok bool
-		f.playerRoute, ok = e2eAIFearRoute(host.PosVec, target.PosVec, clear, inSight)
+		f.playerRoute, ok = e2eAIFearRoute(host.WorldPosition, target.WorldPosition, clear, inSight)
 		if !ok {
-			f.playerRoute, ok = e2eAIFearRoute(host.PosVec, target.PosVec, clear, lineOfSight)
+			f.playerRoute, ok = e2eAIFearRoute(host.WorldPosition, target.WorldPosition, clear, lineOfSight)
 		}
 		f.playerRouteIndex = 0
 		if !ok {
-			e2eError(fmt.Errorf("no visible player walking route after stock fear: %s %v->%v angle=%d", f.mode, host.PosVec, target.PosVec, target.Direction1))
+			e2eError(fmt.Errorf("no visible player walking route after stock fear: %s %v->%v angle=%d", f.mode, host.WorldPosition, target.WorldPosition, target.Direction1))
 			return types.Pointf{}, false
 		}
 		if len(f.playerRoute) == 0 {

@@ -150,13 +150,13 @@ func monsterDeadMechGolem549E90(unit *Object, runtime MonsterDeadCallbackRuntime
 		return false
 	}
 	runtime.Audio(sound.SoundMechGolemDie, unit)
-	runtime.PointFX(netmsg.MSG_FX_SMOKE_BLAST, unit.PosVec)
+	runtime.PointFX(netmsg.MSG_FX_SMOKE_BLAST, unit.WorldPosition)
 	for _, typeID := range monsterDeadMechParts549E90 {
 		part := runtime.NewObjectByTypeID(typeID)
 		if part == nil {
 			break
 		}
-		position := runtime.RandomReachablePoint(30, unit.PosVec)
+		position := runtime.RandomReachablePoint(30, unit.WorldPosition)
 		runtime.CreateObjectAt(part, nil, position)
 		runtime.Raise(part, runtime.RandomFloat(10, 70))
 		part.VerticalSpeed = runtime.RandomFloat(-2, 0)
@@ -174,7 +174,7 @@ func monsterDeadGolem549FA0(unit *Object, runtime MonsterDeadCallbackRuntime549D
 		return false
 	}
 	runtime.Audio(sound.SoundGolemDie, unit)
-	runtime.PointFX(netmsg.MSG_FX_SMOKE_BLAST, unit.PosVec)
+	runtime.PointFX(netmsg.MSG_FX_SMOKE_BLAST, unit.WorldPosition)
 	count := 6
 	if runtime.CoopMode() {
 		count = runtime.RandomInt(20, 30)
@@ -186,13 +186,13 @@ func monsterDeadGolem549FA0(unit *Object, runtime MonsterDeadCallbackRuntime549D
 		if part == nil {
 			break
 		}
-		position := runtime.RandomReachablePoint(30, unit.PosVec)
+		position := runtime.RandomReachablePoint(30, unit.WorldPosition)
 		runtime.CreateObjectAt(part, nil, position)
 		runtime.Raise(part, runtime.RandomFloat(10, 70))
 		part.VerticalSpeed = runtime.RandomFloat(-2, 0)
 		part.ObjFlags |= object.FlagBouncy
 		part.BounceScaleBits = math.Float32bits(spec.height)
-		runtime.ApplyForce(part, unit.PosVec, float64(runtime.RandomFloat(5, 20)))
+		runtime.ApplyForce(part, unit.WorldPosition, float64(runtime.RandomFloat(5, 20)))
 		var seconds int
 		if runtime.CoopMode() {
 			seconds = runtime.RandomInt(10, 20)
@@ -216,7 +216,7 @@ func monsterDeadTroll54A270(unit *Object, runtime MonsterDeadCallbackRuntime549D
 		return true
 	}
 	data := (*ToxicCloudUpdateData)(cloud.UpdateData)
-	runtime.CreateObjectAt(cloud, unit, unit.PosVec)
+	runtime.CreateObjectAt(cloud, unit, unit.WorldPosition)
 	runtime.Audio(sound.SoundTrollFlatus, unit)
 	lifetime := float32(runtime.BalanceFloat("SmallToxicCloudLifetime"))
 	duration := poisonGasTrapRound4EB910(poisonGasTrapMultiply4EB910(lifetime, runtime.TickRate()))
@@ -259,18 +259,18 @@ func monsterDeadSkeleton54A310(
 
 func monsterDeadSkeletonDebris54A4C0(unit *Object, runtime MonsterDeadCallbackRuntime549D80) {
 	runtime.Audio(sound.SoundSkeletonDie, unit)
-	runtime.PointFX(netmsg.MSG_FX_SMOKE_BLAST, unit.PosVec)
+	runtime.PointFX(netmsg.MSG_FX_SMOKE_BLAST, unit.WorldPosition)
 	skull := runtime.NewObjectByTypeID("Skull")
 	if skull == nil {
 		return
 	}
-	position := runtime.RandomReachablePoint(20, unit.PosVec)
+	position := runtime.RandomReachablePoint(20, unit.WorldPosition)
 	runtime.CreateObjectAt(skull, nil, position)
 	runtime.Raise(skull, 40)
 	skull.VerticalSpeed = runtime.RandomFloat(-2, 0)
 	skull.BounceScaleBits = math.Float32bits(4)
 	skull.ObjFlags |= object.FlagBouncy
-	runtime.ApplyForce(skull, unit.PosVec, float64(runtime.RandomFloat(5, 25)))
+	runtime.ApplyForce(skull, unit.WorldPosition, float64(runtime.RandomFloat(5, 25)))
 
 	var skullSeconds, partCount int
 	if runtime.CoopMode() {
@@ -288,13 +288,13 @@ func monsterDeadSkeletonDebris54A4C0(unit *Object, runtime MonsterDeadCallbackRu
 		if part == nil {
 			break
 		}
-		position = runtime.RandomReachablePoint(20, unit.PosVec)
+		position = runtime.RandomReachablePoint(20, unit.WorldPosition)
 		runtime.CreateObjectAt(part, nil, position)
 		runtime.Raise(part, runtime.RandomFloat(10, 35))
 		part.VerticalSpeed = runtime.RandomFloat(-2, 0)
 		part.BounceScaleBits = math.Float32bits(4)
 		part.ObjFlags |= object.FlagBouncy
-		runtime.ApplyForce(part, unit.PosVec, float64(runtime.RandomFloat(5, 25)))
+		runtime.ApplyForce(part, unit.WorldPosition, float64(runtime.RandomFloat(5, 25)))
 		var seconds int
 		if runtime.CoopMode() {
 			seconds = runtime.RandomInt(10, 20)

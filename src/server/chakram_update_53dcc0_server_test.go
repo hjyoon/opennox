@@ -9,12 +9,12 @@ import (
 
 func TestChakramUpdateNative53DCC0UsesNativeObjectAndUpdateFields(t *testing.T) {
 	item := &Object{}
-	owner := &Object{PosVec: types.Pointf{X: 13, Y: 24}}
+	owner := &Object{WorldPosition: types.Pointf{X: 13, Y: 24}}
 	update := &ChakramUpdateData{}
 	source := &Object{
 		InvFirstItem:       item,
 		ObjOwner:           owner,
-		PosVec:             types.Pointf{X: 10, Y: 20},
+		WorldPosition:      types.Pointf{X: 10, Y: 20},
 		SpeedCur:           11,
 		LifetimeStartFrame: 100,
 		UpdateData:         unsafe.Pointer(update),
@@ -32,11 +32,11 @@ func TestChakramUpdateNative53DCC0UsesNativeObjectAndUpdateFields(t *testing.T) 
 	if mapSource != source || mapOwner != owner {
 		t.Fatalf("map args = (%p, %p), want (%p, %p)", mapSource, mapOwner, source, owner)
 	}
-	if update.OwnerPos != owner.PosVec || update.ReturnTarget != nil || update.ReturnState != 0 {
+	if update.OwnerPos != owner.WorldPosition || update.ReturnTarget != nil || update.ReturnState != 0 {
 		t.Fatalf("update = %+v, want owner snapshot and nil target", update)
 	}
-	if source.VelVec.X == 0 || source.VelVec.Y == 0 {
-		t.Fatalf("velocity = %+v, want both components", source.VelVec)
+	if source.HorizontalVelocity.X == 0 || source.HorizontalVelocity.Y == 0 {
+		t.Fatalf("velocity = %+v, want both components", source.HorizontalVelocity)
 	}
 }
 

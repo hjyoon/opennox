@@ -187,7 +187,7 @@ func (controller *aiData) applyMonsterActionDependencies_546A70(monster *server.
 			}
 		case ai.DEPENDENCY_NOT_MOVED: // 00546FA2. Compare the current and previous coordinates.
 			// Go equality treats a NaN coordinate as unequal. The original tests x87 C3.
-			conditionSatisfied = monster.Pos() == monster.PrevPos
+			conditionSatisfied = monster.Pos() == monster.PreviousPosition
 		}
 		if !inAlternativeGroup {
 			if conditionSatisfied {
@@ -707,12 +707,12 @@ func (AIActionIdle) Update(u *server.Object) {
 			if u.MonsterLookAtDamager() {
 				return
 			}
-			if s.Frame()-ud.ActionResetFrame <= s.TickRate()/2 || u.PosVec == u.PrevPos {
+			if s.Frame()-ud.ActionResetFrame <= s.TickRate()/2 || u.WorldPosition == u.PreviousPosition {
 				if !u.HasEnchant(server.ENCHANT_ANTI_MAGIC) {
 					legacy.Nox_xxx_mobHealSomeone_5411A0(u)
 				}
 			} else {
-				u.MonsterPushAction(ai.ACTION_FACE_LOCATION, u.PrevPos)
+				u.MonsterPushAction(ai.ACTION_FACE_LOCATION, u.PreviousPosition)
 			}
 		}
 	}

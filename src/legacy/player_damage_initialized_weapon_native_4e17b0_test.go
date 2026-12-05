@@ -92,8 +92,8 @@ func TestPlayerDamageInitializedWeaponNativeDamage4E17B0(t *testing.T) {
 									callback = "DefaultDamage"
 								}
 								target.Buffs = 0
-								attacker.PrevPos = types.Ptf(-25, 4)
-								weapon.PrevPos = types.Ptf(32.5, -18.25)
+								attacker.PreviousPosition = types.Ptf(-25, 4)
+								weapon.PreviousPosition = types.Ptf(32.5, -18.25)
 								attacker.TeamVal.ID, target.TeamVal.ID, weapon.TeamVal.ID = 1, 2, 1
 								if sourceKind == "terminal" {
 									attacker = weapon
@@ -172,7 +172,7 @@ func TestPlayerDamageInitializedWeaponNativeDamage4E17B0(t *testing.T) {
 									if target.PendingSyncMask != 0 || target.DamageFrame != 77 || target.DamageSource != nil || target.DamageOrigin != types.Ptf(29, 31) {
 										t.Fatal("GodMode crossed HP/attribution boundary")
 									}
-								} else if target.PendingSyncMask != wantSync || target.DamageFrame != 1400 || target.DamageSource != weapon || target.DamageOrigin != attacker.PrevPos || target.DamageType != uint32(typ) {
+								} else if target.PendingSyncMask != wantSync || target.DamageFrame != 1400 || target.DamageSource != weapon || target.DamageOrigin != attacker.PreviousPosition || target.DamageType != uint32(typ) {
 									t.Fatal("native player-source attribution/HP sync")
 								}
 								runtime.KeepAlive(target)
@@ -272,8 +272,8 @@ func TestPlayerDamageInitializedWeaponImmunityNative4E17B0(t *testing.T) {
 				if row.SourceKind == "monster" {
 					player.UpdateDataMonster().PendingHitFrame = 0
 				}
-				player.PrevPos = types.Ptf(-33, -44)
-				weapon.PrevPos = types.Ptf(32.5, -18.25)
+				player.PreviousPosition = types.Ptf(-33, -44)
+				weapon.PreviousPosition = types.Ptf(32.5, -18.25)
 				target.TeamVal.ID, player.TeamVal.ID = 2, 1
 				if row.SourceKind == "terminal" {
 					player = weapon
@@ -365,7 +365,7 @@ func TestDefaultDamageInitializedWeaponPoisonShockNativeHP4E0B30(t *testing.T) {
 						obj := srv.Objs.NewObject(&server.ObjectType{})
 						obj.TypeInd, obj.ObjClass, obj.ObjSubClass, obj.ObjFlags = template.TypeInd, template.ObjClass, template.ObjSubClass, template.ObjFlags
 						obj.UpdateData, obj.HealthData = template.UpdateData, template.HealthData
-						obj.PosVec, obj.PrevPos = template.PosVec, template.PrevPos
+						obj.WorldPosition, obj.PreviousPosition = template.WorldPosition, template.PreviousPosition
 						return obj
 					}
 					target, actor, hero = bind(target), bind(actor), bind(hero)

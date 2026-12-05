@@ -54,6 +54,6 @@ func CreateSpark54FD80(
 	runtime.Raise(spark, 28)
 	spark.VerticalSpeed = z
 	spark.BounceScaleBits = math.Float32bits(float29)
-	spark.VelVec = velocity
+	spark.HorizontalVelocity = velocity
 	return spark
 }

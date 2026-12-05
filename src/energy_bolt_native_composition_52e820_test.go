@@ -123,15 +123,15 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 	*health = server.HealthData{Cur: 200, Max: 200, Baseline: 200}
 	*sourceHealth = server.HealthData{Cur: 200, Max: 200, Baseline: 200}
 	source.UpdateData = unsafe.Pointer(update)
-	source.PosVec = types.Ptf(100, 200)
-	source.PrevPos = types.Ptf(90, 190)
+	source.WorldPosition = types.Ptf(100, 200)
+	source.PreviousPosition = types.Ptf(90, 190)
 	source.Direction1 = 0
 	target.UpdateData = unsafe.Pointer(monster)
 	target.HealthData = health
 	target.ObjSubClass = 0x10202
-	target.PosVec = types.Ptf(200, 200)
-	previous.PosVec = types.Ptf(220, 200)
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_LIGHTNING), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Target: target, CastOrigin: source.PosVec, StartFrame: 140, ExpirationFrame: 0x87654321, EffectData0: int32(math.Float32bits(.25)), StateFlags: 0x77556601}
+	target.WorldPosition = types.Ptf(200, 200)
+	previous.WorldPosition = types.Ptf(220, 200)
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_LIGHTNING), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Target: target, CastOrigin: source.WorldPosition, StartFrame: 140, ExpirationFrame: 0x87654321, EffectData0: int32(math.Float32bits(.25)), StateFlags: 0x77556601}
 	if mode == "glyph-nil-caster" {
 		r.Caster = nil
 		r.GlyphCastMode = 1
@@ -181,7 +181,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 		source.Shape.Circle.Radius = 10
 		target.Shape.Kind = server.ShapeKindCircle
 		target.Shape.Circle.Radius = 15
-		target.PosVec = types.Ptf(510, 200)
+		target.WorldPosition = types.Ptf(510, 200)
 		if distance := server.ObjectDistance4E6C00(source, target); distance >= 400 {
 			t.Fatalf("surface distance %g must retain 410-unit center separation", distance)
 		}
@@ -195,7 +195,7 @@ func TestSpellEnergyBoltPublicCNativeComposition52E820(t *testing.T) {
 	case "monster-moved":
 		r.CastOrigin.X -= 10
 	case "glyph-nil-caster":
-		target.NewPos = target.PosVec
+		target.NextPosition = target.WorldPosition
 		target.ObjFlags = object.FlagActive | object.FlagEnabled
 		target.Shape.Kind = server.ShapeKindCircle
 		target.Shape.Circle.Radius = 1

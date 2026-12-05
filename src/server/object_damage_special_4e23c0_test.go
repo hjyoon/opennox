@@ -49,18 +49,18 @@ func TestSkeletonDamage4E23C0BlockUsesWeaponPreviousPosition(t *testing.T) {
 	update := &MonsterUpdateData{AIStackIndex: 0, AnimationFrameCount: 100, AnimationFrame: 51}
 	update.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 	target := &Object{
-		ObjClass:   object.ClassMonster,
-		PosVec:     types.Ptf(11, 12),
-		Direction1: 73,
-		UpdateData: unsafe.Pointer(update),
+		ObjClass:      object.ClassMonster,
+		WorldPosition: types.Ptf(11, 12),
+		Direction1:    73,
+		UpdateData:    unsafe.Pointer(update),
 	}
-	source := &Object{PrevPos: types.Ptf(21, 22)}
-	weapon := &Object{PrevPos: types.Ptf(31, 32)}
+	source := &Object{PreviousPosition: types.Ptf(21, 22)}
+	weapon := &Object{PreviousPosition: types.Ptf(31, 32)}
 	var sounds []int
 	defaultCalled := false
 	got := SkeletonDamage4E23C0(target, source, weapon, -19, object.DamageElectric, SkeletonDamageRuntime4E23C0{
 		Direction: func(pos types.Pointf, direction int16, attackPos types.Pointf) int32 {
-			if pos != target.PosVec || direction != int16(target.Direction1) || attackPos != weapon.PrevPos {
+			if pos != target.WorldPosition || direction != int16(target.Direction1) || attackPos != weapon.PreviousPosition {
 				t.Fatalf("direction args = %+v/%d/%+v", pos, direction, attackPos)
 			}
 			return 1

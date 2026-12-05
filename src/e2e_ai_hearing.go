@@ -85,7 +85,7 @@ func (f *e2eAIHearingFixture) prepare() {
 		e2eError(fmt.Errorf("hearing diagnostic needs a living unenchanted host"))
 		return
 	}
-	f.original, f.hostHP = f.host.PosVec, f.host.HealthData.Cur
+	f.original, f.hostHP = f.host.WorldPosition, f.host.HealthData.Cur
 	f.unit = noxServer.NewObjectByTypeID(f.kind)
 	if f.unit == nil || f.unit.UpdateData == nil || f.unit.HealthData == nil {
 		e2eError(fmt.Errorf("missing stock hearing body %s", f.kind))
@@ -97,7 +97,7 @@ func (f *e2eAIHearingFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(to)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	var owner server.Obj
 	if f.mode == "friendly-run" {
 		owner = f.host
@@ -132,7 +132,7 @@ func (f *e2eAIHearingFixture) prepare() {
 		if noxServer.Audio.SampleReferenceCount_501940(id) <= 0 || flags&sound.HearingFromFriendlySources != 0 || (flags&sound.HearingRequireHighAudibility != 0) != walk || (!walk && flags&sound.HearingAllowLowAudibility == 0) {
 			continue
 		}
-		score := noxServer.ai.soundAudibilityPercent_501AF0(id, f.host.PosVec, f.unit.PosVec)
+		score := noxServer.ai.soundAudibilityPercent_501AF0(id, f.host.WorldPosition, f.unit.WorldPosition)
 		if score < 60 || score >= 89 {
 			continue
 		}
@@ -218,7 +218,7 @@ func (f *e2eAIHearingFixture) tick() {
 			}
 		}
 	}
-	target := server.DirFromVec(f.sourcePosition.Sub(f.unit.PosVec))
+	target := server.DirFromVec(f.sourcePosition.Sub(f.unit.WorldPosition))
 	errorToTarget := func(direction server.Dir16) int {
 		delta := (int(byte(direction)) - int(byte(target)) + 256) % 256
 		return min(delta, 256-delta)

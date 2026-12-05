@@ -46,7 +46,7 @@ func monsterInversionNativeFixture5408D0(t *testing.T) (*Server, *Object, *Monst
 		spell.SPELL_INVERSION: {ID: spell.SPELL_INVERSION, Def: things.Spell{Flags: things.SpellMobsCanCast}},
 	}
 	unit.ObjFlags = object.FlagEnabled
-	unit.PosVec = types.Ptf(100, 100)
+	unit.WorldPosition = types.Ptf(100, 100)
 	unit.HealthData = &HealthData{Cur: 100, Baseline: 100, Max: 100}
 	update.StatusFlags = object.MonStatusCanCastSpells
 	update.InversionCooldownMin, update.InversionCooldownMax = 7, 7
@@ -55,7 +55,7 @@ func monsterInversionNativeFixture5408D0(t *testing.T) (*Server, *Object, *Monst
 	monsterFightSetSpellFlag540B90(update, spell.SPELL_INVERSION, 0x08000000)
 	missile := &Object{
 		ObjClass: object.ClassMissile, ObjSubClass: object.SubClass(object.MissileMagic),
-		ObjFlags: object.FlagActive, PosVec: types.Ptf(130, 140), NewPos: types.Ptf(130, 140),
+		ObjFlags: object.FlagActive, WorldPosition: types.Ptf(130, 140), NextPosition: types.Ptf(130, 140),
 		UpdateData: unsafe.Pointer(&MissileUpdateData{Target: unit}),
 	}
 	s.Map.AddObjectToIndex(missile)

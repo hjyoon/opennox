@@ -114,10 +114,10 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 	}
 	for i, o := range objects {
 		o.TypeInd = in.Types[i]
-		o.PosVec = types.Ptf(math.Float32frombits(in.Positions[i][0]), math.Float32frombits(in.Positions[i][1]))
+		o.WorldPosition = types.Ptf(math.Float32frombits(in.Positions[i][0]), math.Float32frombits(in.Positions[i][1]))
 		o.Direction1 = Dir16(0xa100 + i)
 		o.Direction2 = Dir16(0xb200 + i)
-		o.VelVec = types.Ptf(1.25, -2.5)
+		o.HorizontalVelocity = types.Ptf(1.25, -2.5)
 		o.LinearDrag = 7
 		o.ObjNext = obj(in.Links[i])
 		o.CollideData = unsafe.Pointer(collisions[i])
@@ -133,7 +133,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 	coreState := func() map[string]any {
 		var positions [3][2]uint32
 		for i := range positions {
-			positions[i] = [2]uint32{math.Float32bits(objects[i].PosVec.X), math.Float32bits(objects[i].PosVec.Y)}
+			positions[i] = [2]uint32{math.Float32bits(objects[i].WorldPosition.X), math.Float32bits(objects[i].WorldPosition.Y)}
 		}
 		return map[string]any{"level": record.Level, "caster": index(record.Caster), "anchor": index(record.GlyphAnchor), "flag": record.GlyphCastMode, "budget": uint32(record.EffectData0), "caches": *caches, "source_positions": positions, "lookups": lookups, "attempts": attempts}
 	}
@@ -141,7 +141,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		s := coreState()
 		rows := make([][]int64, 46)
 		for i, o := range objects {
-			rows[i] = []int64{int64(o.TypeInd), int64(spellIndex(collisions[i].Spell)), int64(o.Direction1), int64(o.Direction2), int64(math.Float32bits(o.VelVec.X)), int64(math.Float32bits(o.VelVec.Y)), int64(math.Float32bits(o.LinearDrag)), int64(math.Float32bits(o.PosVec.X)), int64(math.Float32bits(o.PosVec.Y)), int64(index(o.ObjNext)), int64(index(o.ObjOwner))}
+			rows[i] = []int64{int64(o.TypeInd), int64(spellIndex(collisions[i].Spell)), int64(o.Direction1), int64(o.Direction2), int64(math.Float32bits(o.HorizontalVelocity.X)), int64(math.Float32bits(o.HorizontalVelocity.Y)), int64(math.Float32bits(o.LinearDrag)), int64(math.Float32bits(o.WorldPosition.X)), int64(math.Float32bits(o.WorldPosition.Y)), int64(index(o.ObjNext)), int64(index(o.ObjOwner))}
 		}
 		s["head"], s["objects"] = head, rows
 		return s
@@ -151,11 +151,11 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		for i := 3; i < 46; i++ {
 			o := objects[i]
 			ob[i].allow(unsafe.Pointer(&o.TypeInd), unsafe.Sizeof(o.TypeInd))
-			ob[i].allow(unsafe.Pointer(&o.PosVec), unsafe.Sizeof(o.PosVec))
+			ob[i].allow(unsafe.Pointer(&o.WorldPosition), unsafe.Sizeof(o.WorldPosition))
 			ob[i].allow(unsafe.Pointer(&o.ObjOwner), unsafe.Sizeof(o.ObjOwner))
 			ob[i].allow(unsafe.Pointer(&o.Direction1), unsafe.Sizeof(o.Direction1))
 			ob[i].allow(unsafe.Pointer(&o.Direction2), unsafe.Sizeof(o.Direction2))
-			ob[i].allow(unsafe.Pointer(&o.VelVec), unsafe.Sizeof(o.VelVec))
+			ob[i].allow(unsafe.Pointer(&o.HorizontalVelocity), unsafe.Sizeof(o.HorizontalVelocity))
 			ob[i].allow(unsafe.Pointer(&o.LinearDrag), unsafe.Sizeof(o.LinearDrag))
 			cb[i].allow(unsafe.Pointer(&collisions[i].Spell), unsafe.Sizeof(collisions[i].Spell))
 		}
@@ -168,7 +168,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 	case "flag":
 		rb.allow(unsafe.Pointer(&record.GlyphCastMode), unsafe.Sizeof(record.GlyphCastMode))
 	case "source-pos":
-		ob[0].allow(unsafe.Pointer(&objects[0].PosVec), unsafe.Sizeof(objects[0].PosVec))
+		ob[0].allow(unsafe.Pointer(&objects[0].WorldPosition), unsafe.Sizeof(objects[0].WorldPosition))
 	case "budget":
 		rb.allow(unsafe.Pointer(&record.EffectData0), unsafe.Sizeof(record.EffectData0))
 	case "level":
@@ -208,7 +208,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		case "flag":
 			record.GlyphCastMode ^= 1
 		case "source-pos":
-			objects[0].PosVec = types.Ptf(777.25, -888.5)
+			objects[0].WorldPosition = types.Ptf(777.25, -888.5)
 		case "budget":
 			record.EffectData0 = 0x13579bdf
 		case "level":
@@ -230,7 +230,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		case "projectile-fields":
 			objects[current].Direction1 = 0x1234
 			objects[current].Direction2 = 0x5678
-			objects[current].VelVec = types.Ptf(1.25, 2.5)
+			objects[current].HorizontalVelocity = types.Ptf(1.25, 2.5)
 			objects[current].LinearDrag = 9
 		case "projectile-spell":
 			collisions[current].Spell = other
@@ -282,7 +282,7 @@ func turnUndeadOriginalRun531310(t *testing.T, in turnUndeadOriginalInput531310)
 		CreateAt: func(o, owner *Object, p types.Pointf) {
 			current = index(o)
 			event("create", []any{current, index(owner), math.Float32bits(p.X), math.Float32bits(p.Y), spellIndex((*UndeadKillerCollideData)(o.CollideData).Spell)})
-			o.PosVec = p
+			o.WorldPosition = p
 			o.ObjOwner = owner
 		},
 		SendPointFX: func(effect netmsg.Op, p types.Pointf) {

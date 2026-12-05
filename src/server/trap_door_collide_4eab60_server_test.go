@@ -53,7 +53,7 @@ func TestTrapDoorCollide4EAB60NativeLayout(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantObjClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantObjFlags},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosVec},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosVec},
 		{"Object.Pos39", unsafe.Offsetof(Object{}.ReferencePos), wantPos39},
 		{"Object.Field41", unsafe.Offsetof(Object{}.WarpDestXBits), wantField41},
 		{"Object.Field42", unsafe.Offsetof(Object{}.WarpDestYBits), wantField42},
@@ -70,9 +70,9 @@ func TestTrapDoorCollide4EAB60NativeLayout(t *testing.T) {
 func TestTrapDoorCollideNative4EAB60EnabledUsesExactMapAndFloatBits(t *testing.T) {
 	data := &TrapDoorCollideData{FallDestinationX: 1<<24 + 1, FallDestinationY: -31}
 	source := &Object{
-		ObjFlags:    object.FlagEnabled,
-		PosVec:      types.Ptf(30, -10),
-		CollideData: unsafe.Pointer(data),
+		ObjFlags:      object.FlagEnabled,
+		WorldPosition: types.Ptf(30, -10),
+		CollideData:   unsafe.Pointer(data),
 	}
 	source.Shape.Kind = ShapeKindBox
 	source.Shape.Box.Width = 20
@@ -80,7 +80,7 @@ func TestTrapDoorCollideNative4EAB60EnabledUsesExactMapAndFloatBits(t *testing.T
 	source.Shape.Box.Calc()
 	target := &Object{
 		ObjFlags:      object.Flags(0x20),
-		PosVec:        source.PosVec,
+		WorldPosition: source.WorldPosition,
 		ReferencePos:  types.Ptf(101, 102),
 		WarpDestXBits: 0x11223344,
 		WarpDestYBits: 0x55667788,
@@ -111,8 +111,8 @@ func TestTrapDoorCollideNative4EAB60EnabledUsesExactMapAndFloatBits(t *testing.T
 		target.WarpDestYBits != math.Float32bits(float32(data.FallDestinationY)) {
 		t.Fatalf("velocity bits = %#08x/%#08x", target.WarpDestXBits, target.WarpDestYBits)
 	}
-	if target.ReferencePos != source.PosVec {
-		t.Fatalf("fall position = %+v, want %+v", target.ReferencePos, source.PosVec)
+	if target.ReferencePos != source.WorldPosition {
+		t.Fatalf("fall position = %+v, want %+v", target.ReferencePos, source.WorldPosition)
 	}
 	if collision != (types.Ptf(7, -9)) {
 		t.Fatalf("collision changed to %+v", collision)
@@ -127,7 +127,7 @@ func TestTrapDoorCollideNative4EAB60MapReceivesTypedFields(t *testing.T) {
 	trapDoorCollideNative4EAB60(source, target, nil, trapDoorCollideNativeDeps4EAB60{
 		mapPointInBox: func(sourcePos *types.Pointf, shape *Shape, targetPos *types.Pointf) bool {
 			calls++
-			if sourcePos != &source.PosVec || shape != &source.Shape || targetPos != &target.PosVec {
+			if sourcePos != &source.WorldPosition || shape != &source.Shape || targetPos != &target.WorldPosition {
 				t.Fatalf("map pointers = %p/%p/%p", sourcePos, shape, targetPos)
 			}
 			return false

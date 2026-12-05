@@ -54,8 +54,8 @@ func GlyphDrawStateFor(dr, local *client.Drawable, gameClient bool, backbufferDe
 		}
 		return state
 	}
-	dx := int64(dr.PosVec.X) - int64(local.PosVec.X)
-	dy := int64(dr.PosVec.Y) - int64(local.PosVec.Y)
+	dx := int64(dr.WorldPosition.X) - int64(local.WorldPosition.X)
+	dy := int64(dr.WorldPosition.Y) - int64(local.WorldPosition.Y)
 	dist2 := dx*dx + dy*dy
 	if dist2 >= 22500 {
 		state.Visible = false
@@ -105,10 +105,10 @@ func drawHarpoonRopeThing(viewport *noxrender.Viewport, drawable *client.Drawabl
 			return 1
 		}
 		offset := 8 * uintptr(from.AnimationDirection)
-		source.x = x + int32(from.PosVec.X) + memmap.Int32(0x587000, 175864+offset)
-		source.y = y + int32(from.PosVec.Y) + memmap.Int32(0x587000, 175868+offset)
-		target.x = x + int32(to.PosVec.X)
-		target.y = y + int32(to.PosVec.Y) - int32(int16(to.SpriteZOffset)) - int32(int16(to.Elevation)) - 8
+		source.x = x + int32(from.WorldPosition.X) + memmap.Int32(0x587000, 175864+offset)
+		source.y = y + int32(from.WorldPosition.Y) + memmap.Int32(0x587000, 175868+offset)
+		target.x = x + int32(to.WorldPosition.X)
+		target.y = y + int32(to.WorldPosition.Y) - int32(int16(to.SpriteZOffset)) - int32(int16(to.Elevation)) - 8
 	}
 	*memmap.PtrUint32(0x5D4594, 1312492) = game3EffectColor(144, 104, 64)
 	*memmap.PtrUint32(0x5D4594, 1312496) = game3EffectColor(24, 16, 0)

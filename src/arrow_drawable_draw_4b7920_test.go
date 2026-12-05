@@ -40,7 +40,7 @@ func TestDrawArrow4B7920HighAddress(t *testing.T) {
 	drawCallback := legacy.Get_nox_thing_arrow_draw()
 	updateCallback := legacy.Get_nox_xxx_updDrawMagicMissile_4CD9E0()
 	dr := &client.Drawable{
-		PosVec:              image.Pt(140, 260),
+		WorldPosition:       image.Pt(140, 260),
 		EffectReferenceX:    uint32(100),
 		EffectReferenceY:    uint32(200),
 		DrawFuncPtr:         drawCallback,
@@ -108,7 +108,7 @@ func TestDrawArrow4B7920HighAddress(t *testing.T) {
 
 func TestDrawArrow4B7920ShortMoveAndSpawnFailure(t *testing.T) {
 	t.Run("short move", func(t *testing.T) {
-		dr := &client.Drawable{PosVec: image.Pt(105, 205), EffectReferenceX: 100, EffectReferenceY: 200}
+		dr := &client.Drawable{WorldPosition: image.Pt(105, 205), EffectReferenceX: 100, EffectReferenceY: 200}
 		spawned := false
 		got := drawArrow4B7920(dr, &noxrender.Viewport{}, "ArrowTailLink", arrowDrawHooks4B7920{
 			typeID: func(string) int { return 1 },
@@ -124,7 +124,7 @@ func TestDrawArrow4B7920ShortMoveAndSpawnFailure(t *testing.T) {
 	})
 
 	t.Run("spawn failure", func(t *testing.T) {
-		dr := &client.Drawable{PosVec: image.Pt(140, 260), EffectReferenceX: 100, EffectReferenceY: 200}
+		dr := &client.Drawable{WorldPosition: image.Pt(140, 260), EffectReferenceX: 100, EffectReferenceY: 200}
 		activated, decayed := false, false
 		got := drawArrow4B7920(dr, &noxrender.Viewport{}, "WeakArrowTailLink", arrowDrawHooks4B7920{
 			typeID: func(name string) int {

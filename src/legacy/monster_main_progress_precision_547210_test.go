@@ -73,8 +73,8 @@ func TestMonsterMainProgress547210NativeArithmeticBoundaries(t *testing.T) {
 					srv.SetFrame(frame)
 					srv.Rand.Logic, srv.Rand.Other = prand.New(1496), prand.New(3905)
 					unit.ObjSubClass, unit.Buffs = 0, 0
-					unit.PosVec = types.Ptf(math.Float32frombits(vector.liveX), math.Float32frombits(vector.liveY))
-					unit.NewPos, unit.PrevPos, unit.SpeedCur = unit.PosVec, unit.PosVec, 10
+					unit.WorldPosition = types.Ptf(math.Float32frombits(vector.liveX), math.Float32frombits(vector.liveY))
+					unit.NextPosition, unit.PreviousPosition, unit.SpeedCur = unit.WorldPosition, unit.WorldPosition, 10
 					*update = server.MonsterUpdateData{
 						Aggression: 0.5, AIStackIndex: 0,
 						MoveProgressFrame: frame - elapsed, MoveProgressXBits: vector.oldX, MoveProgressYBits: vector.oldY,
@@ -83,7 +83,7 @@ func TestMonsterMainProgress547210NativeArithmeticBoundaries(t *testing.T) {
 					update.AIStack[0].Action = uint32(action)
 					old := types.Ptf(math.Float32frombits(vector.oldX), math.Float32frombits(vector.oldY))
 					if !vector.unordered {
-						reference := monsterProgressReference547210(old, unit.PosVec)
+						reference := monsterProgressReference547210(old, unit.WorldPosition)
 						if (reference > 225) != vector.moved {
 							t.Fatalf("independent original arithmetic = %.17g, moved=%t", reference, vector.moved)
 						}
@@ -91,7 +91,7 @@ func TestMonsterMainProgress547210NativeArithmeticBoundaries(t *testing.T) {
 							t.Fatalf("independent original chop bits=%016x want=%016x", math.Float64bits(reference), vector.chopWord)
 						}
 						if vector.fusedOnly {
-							dx, dy := float64(old.X)-float64(unit.PosVec.X), float64(old.Y)-float64(unit.PosVec.Y)
+							dx, dy := float64(old.X)-float64(unit.WorldPosition.X), float64(old.Y)-float64(unit.WorldPosition.Y)
 							if math.Float64bits(math.FMA(dy, dy, dx*dx)) != 0x406c200000000001 {
 								t.Fatal("fixture no longer distinguishes the original sum from ARM64 FMA")
 							}

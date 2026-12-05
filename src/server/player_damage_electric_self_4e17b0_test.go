@@ -125,7 +125,7 @@ func TestPlayerDamageNative4E17B0SelfWeaponElectricArmorAndDefault(t *testing.T)
 						want = append(want, "report")
 					}
 					want = append(want, "quest", "default", "protection")
-					if !slices.Equal(events, want) || !slices.Equal(damages, []int32{1}) || target.HealthData.Cur != 59 || *carry != 0.75 || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) {
+					if !slices.Equal(events, want) || !slices.Equal(damages, []int32{1}) || target.HealthData.Cur != 59 || *carry != 0.75 || target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != uint32(typ) {
 						t.Fatalf("events=%v damage=%v HP=%d armor-carry=%g source=%p", events, damages, target.HealthData.Cur, *carry, target.DamageSource)
 					}
 					if playerTarget {
@@ -205,7 +205,7 @@ func TestPlayerDamageNative4E17B0SelfWeaponElectricReflectPlayer(t *testing.T) {
 				t.Run(fmt.Sprintf("player-source-%t/%s/front-%t", playerSource, typ, front), func(t *testing.T) {
 					target, source := defaultDamageElectricSelfFixture4E0B30(t, true, playerSource)
 					target.Buffs = 1 << playerDamageReflectEnchant4E17B0
-					source.PosVec.X = 37
+					source.WorldPosition.X = 37
 					var damages []int32
 					r := playerDamageRuntime4E17B0(t, nil, &damages)
 					r.ElectricArmorScale = func(*Object) float32 { return 1 }
@@ -215,11 +215,11 @@ func TestPlayerDamageNative4E17B0SelfWeaponElectricReflectPlayer(t *testing.T) {
 						if got != target || target.UpdateDataPlayer().LastHitKind != 0 {
 							t.Fatal("self-weapon facing preceded the electric marker reset")
 						}
-						if position == source.PrevPos {
+						if position == source.PreviousPosition {
 							prefixFacing++
 							return false
 						}
-						if typ != object.DamageAirborneElectric || position != source.PosVec {
+						if typ != object.DamageAirborneElectric || position != source.WorldPosition {
 							t.Fatal("self-weapon Reflect facing predicate")
 						}
 						reflectFacing++

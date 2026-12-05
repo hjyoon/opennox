@@ -130,13 +130,13 @@ func radialFixtureOriginal(t *testing.T, row radialRowOriginal, run func(radialO
 		obj := (*Object)(unsafe.Pointer(&p[32]))
 		objs[n] = obj
 		d := i.Objects[n]
-		*obj = Object{PosVec: rigidPointOriginal([2]uint32{d[0], d[1]}), ForceVec: rigidPointOriginal([2]uint32{d[2], d[3]}), Mass: math.Float32frombits(d[4]), ObjClass: object.Class(d[5]), ObjFlags: object.Flags(d[6]), KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
+		*obj = Object{WorldPosition: rigidPointOriginal([2]uint32{d[0], d[1]}), MovementForce: rigidPointOriginal([2]uint32{d[2], d[3]}), Mass: math.Float32frombits(d[4]), ObjClass: object.Class(d[5]), ObjFlags: object.Flags(d[6]), KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
 	}
 	litFrame, altFrame := frame(unsafe.Sizeof(types.Pointf{})), frame(unsafe.Sizeof(types.Pointf{}))
 	literal, alternate := (*types.Pointf)(unsafe.Pointer(&litFrame[32])), (*types.Pointf)(unsafe.Pointer(&altFrame[32]))
 	*literal = types.Pointf{}
 	*alternate = types.Ptf(299.9, 299.8)
-	refs := []*types.Pointf{literal, &objs[0].PosVec, &objs[0].ForceVec, &objs[1].PosVec, alternate}
+	refs := []*types.Pointf{literal, &objs[0].WorldPosition, &objs[0].MovementForce, &objs[1].WorldPosition, alternate}
 	origin := refs[i.OriginMode]
 	*origin = rigidPointOriginal(i.Origin)
 	radius, inner, scaled := math.Float32frombits(i.Outer), math.Float32frombits(i.Inner), math.Float32frombits(i.Force)
@@ -148,14 +148,14 @@ func radialFixtureOriginal(t *testing.T, row radialRowOriginal, run func(radialO
 		for _, v := range []struct {
 			offset uintptr
 			value  uint32
-		}{{unsafe.Offsetof(obj.PosVec), d[0]}, {unsafe.Offsetof(obj.PosVec) + 4, d[1]}, {unsafe.Offsetof(obj.ForceVec), d[2]}, {unsafe.Offsetof(obj.ForceVec) + 4, d[3]}, {unsafe.Offsetof(obj.Mass), d[4]}, {unsafe.Offsetof(obj.ObjClass), d[5]}, {unsafe.Offsetof(obj.ObjFlags), d[6]}} {
+		}{{unsafe.Offsetof(obj.WorldPosition), d[0]}, {unsafe.Offsetof(obj.WorldPosition) + 4, d[1]}, {unsafe.Offsetof(obj.MovementForce), d[2]}, {unsafe.Offsetof(obj.MovementForce) + 4, d[3]}, {unsafe.Offsetof(obj.Mass), d[4]}, {unsafe.Offsetof(obj.ObjClass), d[5]}, {unsafe.Offsetof(obj.ObjFlags), d[6]}} {
 			binary.LittleEndian.PutUint32(expected[n][32+v.offset:], v.value)
 		}
 	}
 	state := func() radialStateOriginal {
 		s := radialStateOriginal{Objects: make([][7]uint32, 5), Origin: [2]uint32{math.Float32bits(origin.X), math.Float32bits(origin.Y)}, Context: make([]uint32, 0)}
 		for n, p := range objs {
-			s.Objects[n] = [7]uint32{math.Float32bits(p.PosVec.X), math.Float32bits(p.PosVec.Y), math.Float32bits(p.ForceVec.X), math.Float32bits(p.ForceVec.Y), math.Float32bits(p.Mass), uint32(p.ObjClass), uint32(p.ObjFlags)}
+			s.Objects[n] = [7]uint32{math.Float32bits(p.WorldPosition.X), math.Float32bits(p.WorldPosition.Y), math.Float32bits(p.MovementForce.X), math.Float32bits(p.MovementForce.Y), math.Float32bits(p.Mass), uint32(p.ObjClass), uint32(p.ObjFlags)}
 		}
 		if i.Kind == "candidate" {
 			index := -1
@@ -198,11 +198,11 @@ func radialFixtureOriginal(t *testing.T, row radialRowOriginal, run func(radialO
 		p := objs[current]
 		switch i.MutationAction {
 		case "position":
-			p.PosVec = types.Ptf(600.1, -300.2)
+			p.WorldPosition = types.Ptf(600.1, -300.2)
 		case "origin":
 			*origin = types.Ptf(302.25, 299.75)
 		case "force":
-			p.ForceVec = types.Ptf(5.3, -8.9)
+			p.MovementForce = types.Ptf(5.3, -8.9)
 		case "mass":
 			p.Mass = 5.5
 		case "class":
@@ -261,7 +261,7 @@ func radialFixtureOriginal(t *testing.T, row radialRowOriginal, run func(radialO
 				}
 			}
 		},
-		movable: (*Object).IsMovable, position: (*Object).Pos, mass: func(p *Object) float32 { return p.Mass }, missile: func(p *Object) bool { return p.ObjClass.Has(object.ClassMissile) }, loadForce: func(p *Object) types.Pointf { return p.ForceVec }, storeForce: func(p *Object, _ types.Pointf, v types.Pointf) { p.ForceVec = v }, trace: traceRay, before: before, wake: wake, first: objs[0]})
+		movable: (*Object).IsMovable, position: (*Object).Pos, mass: func(p *Object) float32 { return p.Mass }, missile: func(p *Object) bool { return p.ObjClass.Has(object.ClassMissile) }, loadForce: func(p *Object) types.Pointf { return p.MovementForce }, storeForce: func(p *Object, _ types.Pointf, v types.Pointf) { p.MovementForce = v }, trace: traceRay, before: before, wake: wake, first: objs[0]})
 	if !row.Preserved || mutated != row.Mutated || !reflect.DeepEqual(state(), row.radialStateOriginal) || !reflect.DeepEqual(events, row.Events) {
 		t.Fatalf("mutated=%t/%t state=%+v original=%+v events=%+v original=%+v", mutated, row.Mutated, state(), row.radialStateOriginal, events, row.Events)
 	}

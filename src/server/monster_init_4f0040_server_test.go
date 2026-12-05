@@ -85,7 +85,7 @@ func TestMonsterInit4F0040NativeLayout(t *testing.T) {
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantObjectType},
 		{"Object.ObjSubClass", unsafe.Offsetof(Object{}.ObjSubClass), wantObjectSubclass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantObjectFlags},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantObjectPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantObjectPosition},
 		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantObjectDirection},
 		{"Object.Shape.Circle.Radius", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.Radius), wantObjectRadius},
 		{"Object.SpeedBase", unsafe.Offsetof(Object{}.SpeedBase), wantObjectSpeed},
@@ -165,7 +165,7 @@ func TestMonsterInit4F0040NativePlantState(t *testing.T) {
 		TypeInd:     7,
 		ObjClass:    object.ClassMonster,
 		ObjSubClass: object.SubClass(object.MonsterNPC),
-		PosVec: types.Pointf{
+		WorldPosition: types.Pointf{
 			X: math.Float32frombits(0x7fc12345),
 			Y: math.Float32frombits(0x80000000),
 		},

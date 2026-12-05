@@ -113,10 +113,10 @@ func specialDeathParentClass54E460(unit *Object) byte {
 }
 
 //go:noinline
-func specialDeathSourceY54E460(unit *Object) float32 { return unit.PosVec.Y }
+func specialDeathSourceY54E460(unit *Object) float32 { return unit.WorldPosition.Y }
 
 //go:noinline
-func specialDeathSourceX54E460(unit *Object) float32 { return unit.PosVec.X }
+func specialDeathSourceX54E460(unit *Object) float32 { return unit.WorldPosition.X }
 
 //go:noinline
 func specialDeathPartVertical54E460(unit *Object, value float32) { unit.VerticalSpeed = value }

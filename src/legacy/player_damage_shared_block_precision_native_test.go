@@ -103,7 +103,7 @@ func TestPlayerDamageSharedBlockNative4E17B0GearHP(t *testing.T) {
 			target, source := makeUnit(row.Input.Player, 8), makeUnit(row.Input.PlayerSource, 9)
 			target.TeamVal.ID, source.TeamVal.ID = 2, 1
 			target.Damage = srv.Types.ByID("NativeSharedBlockPlayerDamage").Damage
-			weapon := selfWeaponElectricNativeAlloc(t, server.Object{TypeInd: 73, ObjClass: object.ClassMissile, ObjSubClass: 0x10, ObjOwner: source, PosVec: types.Ptf(19, 11), PrevPos: types.Ptf(17, 9)})
+			weapon := selfWeaponElectricNativeAlloc(t, server.Object{TypeInd: 73, ObjClass: object.ClassMissile, ObjSubClass: 0x10, ObjOwner: source, WorldPosition: types.Ptf(19, 11), PreviousPosition: types.Ptf(17, 9)})
 			carry := selfWeaponElectricNativeAlloc(t, server.WeaponArmorUpdateData{DurabilityCarryBits: math.Float32bits(.3)})
 			hp := selfWeaponElectricNativeAlloc(t, server.HealthData{Cur: 100, Max: 100, Baseline: 100})
 			init := selfWeaponElectricNativeAlloc(t, server.ModifierInitData{})
@@ -112,7 +112,7 @@ func TestPlayerDamageSharedBlockNative4E17B0GearHP(t *testing.T) {
 			if unsafe.Sizeof(uintptr(0)) > 4 && (uintptr(target.CObj()) <= math.MaxUint32 || uintptr(item.CObj()) <= math.MaxUint32 || uintptr(unsafe.Pointer(carry)) <= math.MaxUint32) {
 				t.Fatal("expected native C-owned pointers above 4 GiB")
 			}
-			if Nox_server_testTwoPointsAndDirection_4E6E50(target.PosVec, int16(target.Direction1), weapon.PrevPos)&1 == 0 {
+			if Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), weapon.PreviousPosition)&1 == 0 {
 				t.Fatal("native shield facing")
 			}
 			blockedResult := objectDamageDispatchCallNative(target, source, weapon, 9, object.DamageImpale)

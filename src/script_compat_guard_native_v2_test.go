@@ -69,7 +69,7 @@ func luaCompatGuardNew(t *testing.T) *luaCompatGuardFixture {
 	f.unit.ObjClass, f.unit.ObjFlags = object.ClassMonster, object.FlagEnabled
 	f.unit.ObjOwner, f.unit.OwnedFirst = f.owner, f.other
 	f.unit.TypeInd = 0x1234
-	f.unit.PosVec, f.unit.Direction2 = types.Ptf(41.25, -82.5), server.Dir16(0x1357)
+	f.unit.WorldPosition, f.unit.Direction2 = types.Ptf(41.25, -82.5), server.Dir16(0x1357)
 	f.s.Objs.List = f.unit
 	t.Cleanup(func() { f.s.Objs.List = nil })
 	for _, pointer := range []unsafe.Pointer{unsafe.Pointer(f.unit), unsafe.Pointer(f.owner), unsafe.Pointer(f.other), unsafe.Pointer(f.update), unsafe.Pointer(f.definition), unsafe.Pointer(f.sounds), unsafe.Pointer(id)} {

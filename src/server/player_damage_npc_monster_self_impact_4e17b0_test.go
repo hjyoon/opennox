@@ -79,7 +79,7 @@ func TestPlayerDamageNPCMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 			armor := damageMeleeArmorFixture4E17B0(v, 0.25, 0.125)
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.875)
-			pos := a.PrevPos
+			pos := a.PreviousPosition
 			exclusions, directions, wear := 0, 0, 0
 			r.BlockSourceExcluded = func(*Object) bool {
 				if cached.LastHitKind != 0 || cached.LastHitCode != 77 {
@@ -90,7 +90,7 @@ func TestPlayerDamageNPCMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 					v.UpdateData = unsafe.Pointer(live)
 				}
 				live.ArmorAbsorptionBits, live.DamageCarryBits = math.Float32bits(0.875), math.Float32bits(0.5)
-				a.PrevPos = types.Ptf(-100, 99)
+				a.PreviousPosition = types.Ptf(-100, 99)
 				exclusions++
 				return false
 			}

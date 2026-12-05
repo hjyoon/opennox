@@ -276,7 +276,7 @@ func r282RunRegisteredPlayerDrawChild(t *testing.T, tc r282PlayerDrawCase) {
 	// lookup precedes its empty-name return even though no text is rendered.
 	dr.ObjClass, dr.ObjFlags = object.ClassPlayer, 0x01000004
 	dr.TypeIDVal, dr.NetCode32 = 0x7ffffffe, 10
-	dr.PosVec = image.Pt(20, 20)
+	dr.WorldPosition = image.Pt(20, 20)
 	dr.PreviousPositionX, dr.PreviousPositionY, dr.PositionUpdateFrame = 20, 20, 1
 	dr.DrawData, dr.DrawFuncPtr = unsafe.Pointer(dd), legacy.Get_nox_thing_player_draw()
 	dr.AnimationState, dr.AnimationDirection, dr.AnimationFrame = 1, tc.dir, 1

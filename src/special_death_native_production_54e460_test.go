@@ -113,7 +113,7 @@ func TestSpecialDeathActualCProduction54E460(t *testing.T) {
 	if unit == nil || parent == nil || parent.UpdateData == nil || (entry == 2 && unit.UpdateData == nil) {
 		t.Fatal("actual typed C constructor and complete update allocations")
 	}
-	unit.ObjFlags, unit.PosVec = object.FlagActive|object.FlagEnabled, types.Ptf(300, 300)
+	unit.ObjFlags, unit.WorldPosition = object.FlagActive|object.FlagEnabled, types.Ptf(300, 300)
 	unit.ObjClass = 0
 	parent.ObjClass, parent.ObjFlags = object.ClassPlayer, object.FlagActive|object.FlagEnabled
 	player, freePlayer := alloc.NewHigh(server.Player{})
@@ -150,7 +150,7 @@ func TestSpecialDeathActualCProduction54E460(t *testing.T) {
 		if entry == 2 {
 			want = 1000
 		}
-		if entry == 0 || id != want || kind != 0 || source != unit || position != unit.PosVec {
+		if entry == 0 || id != want || kind != 0 || source != unit || position != unit.WorldPosition {
 			t.Fatal("actual sound source/ID/position", id, kind, source, position)
 		}
 		sounds++
@@ -196,8 +196,8 @@ func TestSpecialDeathActualCProduction54E460(t *testing.T) {
 			if name != want || !o.Flags().Has(object.FlagBouncy) || o.Field29 != math.Float32bits(mass) || o.Field27 < -2 || o.Field27 > 0 || o.Elevation < 10 || o.Elevation > 70 {
 				t.Fatal("actual packed name/mass sequence and native motion", i, name, want)
 			}
-		} else if entry != 2 || name != "DestroyedGenerator" || o.PosVec != unit.PosVec {
-			t.Fatal("actual destroyed generator type/live source position", name, o.PosVec)
+		} else if entry != 2 || name != "DestroyedGenerator" || o.WorldPosition != unit.WorldPosition {
+			t.Fatal("actual destroyed generator type/live source position", name, o.WorldPosition)
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(o)) <= math.MaxUint32 {
 			t.Fatal("actual constructed pointer must exceed4GiB")

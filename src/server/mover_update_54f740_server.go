@@ -80,34 +80,34 @@ func moverUpdateNative54F740(source *Object, deps moverUpdateNativeDeps54F740) {
 			return obj.SpeedCur
 		},
 		loadPosition: func(obj *Object) types.Pointf {
-			return obj.PosVec
+			return obj.WorldPosition
 		},
 		loadPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		loadVelocityX: func(obj *Object) float32 {
-			return obj.VelVec.X
+			return obj.HorizontalVelocity.X
 		},
 		loadVelocityY: func(obj *Object) float32 {
-			return obj.VelVec.Y
+			return obj.HorizontalVelocity.Y
 		},
 		storeVelocityX: func(obj *Object, value float32) {
-			obj.VelVec.X = value
+			obj.HorizontalVelocity.X = value
 		},
 		storeVelocityY: func(obj *Object, value float32) {
-			obj.VelVec.Y = value
+			obj.HorizontalVelocity.Y = value
 		},
 		loadWaypointPos: func(waypoint *Waypoint) types.Pointf {
-			return waypoint.PosVec
+			return waypoint.WorldPosition
 		},
 		loadWaypointX: func(waypoint *Waypoint) float32 {
-			return waypoint.PosVec.X
+			return waypoint.WorldPosition.X
 		},
 		loadWaypointY: func(waypoint *Waypoint) float32 {
-			return waypoint.PosVec.Y
+			return waypoint.WorldPosition.Y
 		},
 		waypointPointCnt: func(waypoint *Waypoint) uint8 {
 			return waypoint.LinkCount

@@ -64,10 +64,10 @@ func spellGestureCancelNative4FE680(
 		loadTeam:     spellGestureCancelObjectTeam4FE680,
 		compareTeams: deps.compareTeams,
 		loadPosX: func(object *Object) float32 {
-			return object.PosVec.X
+			return object.WorldPosition.X
 		},
 		loadPosY: func(object *Object) float32 {
-			return object.PosVec.Y
+			return object.WorldPosition.Y
 		},
 		loadRadiusArg: func() float32 {
 			return radius
@@ -157,7 +157,7 @@ func (s *Server) SpellGestureCancel4FE680(
 
 var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.ObjClass)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.PosVec.X)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.WorldPosition.X)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(PlayerUpdateData{}.SpellCastStartFrame)]
 	_ = [1]struct{}{}[1-unsafe.Sizeof(PlayerUpdateData{}.BookCastInProgress)]
 	_ = [1]struct{}{}[1-unsafe.Sizeof(Player{}.PlayerInd)]

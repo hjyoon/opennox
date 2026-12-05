@@ -25,8 +25,8 @@ func SetMonsterSightScanOverrideFrame_833B18(frame uint32) {
 func MonsterSightFacingDot(monster, target *Object) float64 {
 	add, mul, div := pointOnLineAddChop53_57C8A0, pointOnLineMulChop53_57C8A0, pointOnLineDivChop53_57C8A0
 	spill := pointOnLineSpill57C8A0
-	deltaX := add(float64(target.PosVec.X), -float64(monster.PosVec.X))
-	deltaY := add(float64(target.PosVec.Y), -float64(monster.PosVec.Y))
+	deltaX := add(float64(target.WorldPosition.X), -float64(monster.WorldPosition.X))
+	deltaY := add(float64(target.WorldPosition.Y), -float64(monster.WorldPosition.Y))
 	storedDeltaY := float64(spill(deltaY))
 	distance := monsterMoveForceSqrtChop53_50D50C(add(mul(deltaY, storedDeltaY), mul(deltaX, deltaX)))
 	distance = float64(spill(add(distance, float64(float32(0.001)))))
@@ -52,7 +52,7 @@ func (world *Server) MonsterSelectEnemy528610(monster *Object) {
 		if !world.IsEnemyTo(monster, target) || ObjectKillableNative528190(target) == 0 {
 			continue
 		}
-		distanceSquared := pointDistanceSquared53(target.PosVec, monster.PosVec)
+		distanceSquared := pointDistanceSquared53(target.WorldPosition, monster.WorldPosition)
 		if !(distanceSquared >= float64(bestDistanceSquared)) {
 			bestDistanceSquared = pointOnLineSpill57C8A0(distanceSquared)
 			update.CurrentEnemy = target
@@ -69,7 +69,7 @@ func (update *MonsterUpdateData) SightTargetReplacementIndex_5287B0(origin, cand
 		if retainedTarget == nil {
 			continue
 		}
-		distanceSquared := pointDistanceSquared53(retainedTarget.PosVec, origin)
+		distanceSquared := pointDistanceSquared53(retainedTarget.WorldPosition, origin)
 		if distanceSquared > float64(farthestDistanceSquared) {
 			farthestDistanceSquared = pointOnLineSpill57C8A0(distanceSquared)
 			replacementIndex = targetIndex
@@ -84,8 +84,8 @@ func (update *MonsterUpdateData) SightTargetReplacementIndex_5287B0(origin, cand
 func (unit *Object) MonsterSightKeepsPosition5281F0(target *Object, sightRange float32) bool {
 	retentionDistance := pointOnLineAddChop53_57C8A0(float64(sightRange), 30)
 	retentionDistanceSquared := float64(pointOnLineSpill57C8A0(pointOnLineMulChop53_57C8A0(retentionDistance, retentionDistance)))
-	return !(pointDistanceSquared53(unit.PosVec, target.PosVec) > retentionDistanceSquared ||
-		pointDistanceSquared53(unit.PosVec, unit.PrevPos) > 1000)
+	return !(pointDistanceSquared53(unit.WorldPosition, target.WorldPosition) > retentionDistanceSquared ||
+		pointDistanceSquared53(unit.WorldPosition, unit.PreviousPosition) > 1000)
 }
 
 // SightTargetCount_528560 bounds the count read by GAME.EXE 005285D1.

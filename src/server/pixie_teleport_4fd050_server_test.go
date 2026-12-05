@@ -11,12 +11,12 @@ import (
 
 func pixieTeleportBits4FD050(object *Object) [6]uint32 {
 	return [6]uint32{
-		math.Float32bits(object.NewPos.X),
-		math.Float32bits(object.NewPos.Y),
-		math.Float32bits(object.PosVec.X),
-		math.Float32bits(object.PosVec.Y),
-		math.Float32bits(object.PrevPos.X),
-		math.Float32bits(object.PrevPos.Y),
+		math.Float32bits(object.NextPosition.X),
+		math.Float32bits(object.NextPosition.Y),
+		math.Float32bits(object.WorldPosition.X),
+		math.Float32bits(object.WorldPosition.Y),
+		math.Float32bits(object.PreviousPosition.X),
+		math.Float32bits(object.PreviousPosition.Y),
 	}
 }
 
@@ -25,7 +25,7 @@ func TestPixieTeleportNative4FD050PreservesNativePointersAndRawBits(t *testing.T
 		xBits = uint32(0x7fa12345)
 		yBits = uint32(0x80000000)
 	)
-	owner := &Object{PosVec: types.Pointf{
+	owner := &Object{WorldPosition: types.Pointf{
 		X: math.Float32frombits(xBits),
 		Y: math.Float32frombits(yBits),
 	}}
@@ -63,9 +63,9 @@ func TestPixieTeleportNative4FD050PreservesNativePointersAndRawBits(t *testing.T
 
 func TestPixieTeleportNative4FD050NilOwnerFaultsBeforeStores(t *testing.T) {
 	pixie := &Object{
-		NewPos:  types.Pointf{X: 1, Y: 2},
-		PosVec:  types.Pointf{X: 3, Y: 4},
-		PrevPos: types.Pointf{X: 5, Y: 6},
+		NextPosition:     types.Pointf{X: 1, Y: 2},
+		WorldPosition:    types.Pointf{X: 3, Y: 4},
+		PreviousPosition: types.Pointf{X: 5, Y: 6},
 	}
 	want := pixieTeleportBits4FD050(pixie)
 	moveCalls := 0
@@ -86,7 +86,7 @@ func TestPixieTeleportNative4FD050NilOwnerFaultsBeforeStores(t *testing.T) {
 }
 
 func TestPixieTeleportNative4FD050NilPixieFaultsBeforeMove(t *testing.T) {
-	owner := &Object{PosVec: types.Pointf{X: 7, Y: 8}}
+	owner := &Object{WorldPosition: types.Pointf{X: 7, Y: 8}}
 	moveCalls := 0
 	defer func() {
 		if recover() == nil {
@@ -102,7 +102,7 @@ func TestPixieTeleportNative4FD050NilPixieFaultsBeforeMove(t *testing.T) {
 }
 
 func TestPixieTeleport4FD050ServerMethodUsesNativeAdapter(t *testing.T) {
-	owner := &Object{PosVec: types.Pointf{
+	owner := &Object{WorldPosition: types.Pointf{
 		X: math.Float32frombits(0x80000000),
 		Y: math.Float32frombits(0x7fcabcde),
 	}}
@@ -118,9 +118,9 @@ func TestPixieTeleport4FD050ServerMethodUsesNativeAdapter(t *testing.T) {
 		t.Fatal("server method did not invoke move update")
 	}
 	want := [6]uint32{
-		math.Float32bits(owner.PosVec.X), math.Float32bits(owner.PosVec.Y),
-		math.Float32bits(owner.PosVec.X), math.Float32bits(owner.PosVec.Y),
-		math.Float32bits(owner.PosVec.X), math.Float32bits(owner.PosVec.Y),
+		math.Float32bits(owner.WorldPosition.X), math.Float32bits(owner.WorldPosition.Y),
+		math.Float32bits(owner.WorldPosition.X), math.Float32bits(owner.WorldPosition.Y),
+		math.Float32bits(owner.WorldPosition.X), math.Float32bits(owner.WorldPosition.Y),
 	}
 	if got := pixieTeleportBits4FD050(pixie); got != want {
 		t.Fatalf("coordinates = %#v, want %#v", got, want)
@@ -144,9 +144,9 @@ func TestPixieTeleport4FD050NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantSize},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
-		{"Object.NewPos", unsafe.Offsetof(Object{}.NewPos), wantNew},
-		{"Object.PrevPos", unsafe.Offsetof(Object{}.PrevPos), wantPrev},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
+		{"Object.NewPos", unsafe.Offsetof(Object{}.NextPosition), wantNew},
+		{"Object.PrevPos", unsafe.Offsetof(Object{}.PreviousPosition), wantPrev},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
 		{"Pointf.X", unsafe.Offsetof(types.Pointf{}.X), 0},
 		{"Pointf.Y", unsafe.Offsetof(types.Pointf{}.Y), 4},

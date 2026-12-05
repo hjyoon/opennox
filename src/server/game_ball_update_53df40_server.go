@@ -82,10 +82,10 @@ func gameBallUpdateNative53DF40(ball *Object, deps gameBallUpdateNativeDeps53DF4
 			return obj.Shape.Circle.Radius
 		},
 		loadPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		loadDirection: func(obj *Object) int16 {
 			return int16(obj.Direction1)
@@ -109,10 +109,10 @@ func gameBallUpdateNative53DF40(ball *Object, deps gameBallUpdateNativeDeps53DF4
 		applyForce: deps.applyForce,
 		audio:      deps.audio,
 		loadVelocityX: func(obj *Object) float32 {
-			return obj.VelVec.X
+			return obj.HorizontalVelocity.X
 		},
 		loadVelocityY: func(obj *Object) float32 {
-			return obj.VelVec.Y
+			return obj.HorizontalVelocity.Y
 		},
 		loadCarrierClearSpeed: func(update *GameBallUpdateData4EA800) float32 {
 			return update.CarrierClearSpeed

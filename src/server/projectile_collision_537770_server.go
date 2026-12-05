@@ -70,10 +70,10 @@ func (s *Server) projectileSampleObjectNative54E810(
 			return update.CurrentDirection
 		},
 		loadPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		doorSize:  DoorSize,
 		lineTrace: TraceIntersectsEdge_427980,
@@ -92,28 +92,28 @@ func (s *Server) projectileTraceHitNative537850(
 ) (*Object, types.Pointf, bool) {
 	return projectileTraceHit537850(source, projectileTraceHitHooks537850[*Object]{
 		loadPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		loadNewPosX: func(obj *Object) float32 {
-			return obj.NewPos.X
+			return obj.NextPosition.X
 		},
 		loadNewPosY: func(obj *Object) float32 {
-			return obj.NewPos.Y
+			return obj.NextPosition.Y
 		},
 		storeNewPosX: func(obj *Object, value float32) {
-			obj.NewPos.X = value
+			obj.NextPosition.X = value
 		},
 		storeNewPosY: func(obj *Object, value float32) {
-			obj.NewPos.Y = value
+			obj.NextPosition.Y = value
 		},
 		loadObjectPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadObjectPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		sampleObject: s.projectileSampleObjectNative54E810,
 		mapTrace: func(from, to types.Pointf, flags MapTraceFlags) projectileMapTraceResult537850 {

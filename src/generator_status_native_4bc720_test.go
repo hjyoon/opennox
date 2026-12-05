@@ -250,7 +250,7 @@ func TestGeneratorStatusNative4BC720Headless(t *testing.T) {
 		dr.XStatusFlags = p.Old
 		*dr.GeneratorTransitionFramesWord() = 777
 		dr.DrawData, dr.DrawFuncPtr = typ.DrawData, typ.DrawFunc
-		dr.PosVec = image.Pt(24, 24)
+		dr.WorldPosition = image.Pt(24, 24)
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(dr.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
 			t.Fatal("real native drawable/viewport must be high-address")
 		}

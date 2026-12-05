@@ -107,8 +107,8 @@ func handleDurationRayNative48EA70(data []byte, slots *[96]clientDurationRay48EA
 		return 7
 	}
 	pos := image.Pt(
-		from.PosVec.X+(to.PosVec.X-from.PosVec.X)/2,
-		from.PosVec.Y+(to.PosVec.Y-from.PosVec.Y)/2,
+		from.WorldPosition.X+(to.WorldPosition.X-from.WorldPosition.X)/2,
+		from.WorldPosition.Y+(to.WorldPosition.Y-from.WorldPosition.Y)/2,
 	)
 	index := int(kind - 1)
 	dr := hooks.spawn(hooks.typeID(index, clientDurationRayNames48EA70[index]), pos)

@@ -67,7 +67,7 @@ func (f *e2ePlayerThrownWeaponFixture) prepare() {
 		return
 	}
 	f.charge = f.currentCharge()
-	f.original = f.unit.PosVec
+	f.original = f.unit.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.unit, from, to)
 	})
@@ -76,7 +76,7 @@ func (f *e2ePlayerThrownWeaponFixture) prepare() {
 		return
 	}
 	asObjectS(f.unit).SetPos(origin)
-	f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.unit.HorizontalVelocity, f.unit.MovementForce, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.target = noxServer.NewObjectByTypeID("Troll")
 	if f.target == nil {
 		e2eError(fmt.Errorf("player thrown weapon has no stock Troll target"))
@@ -123,7 +123,7 @@ func (f *e2ePlayerThrownWeaponFixture) observeLaunch() bool {
 				e2eError(fmt.Errorf("chakram launch did not transfer the weapon to its projectile: holder=%p projectile=%p", f.weapon.InvHolder, obj))
 			}
 			e2eLog.Printf("PLAYER THROW LAUNCHED: item=%s projectile=%p owner=%p pos=%v velocity=%v elapsed=%d", f.item,
-				obj, obj.ObjOwner, obj.PosVec, obj.VelVec, now-f.frame)
+				obj, obj.ObjOwner, obj.WorldPosition, obj.HorizontalVelocity, now-f.frame)
 			return true
 		}
 	}
@@ -204,9 +204,9 @@ func (sc *e2eScenario) CheckPlayerThrownWeapon(item, name string) {
 	sc.Wait(12, name+" publish target and player placement")
 	sc.add(0, name+" actual attack button", func() {
 		f.frame, f.attackFrame = noxServer.Frame(), f.unit.StateFrame
-		mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(f.target.PosVec.X), int(f.target.PosVec.Y)))
+		mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(f.target.WorldPosition.X), int(f.target.WorldPosition.Y)))
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse}, &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
-		e2eLog.Printf("PLAYER THROW INPUT: item=%s frame=%d target=%v mouse=%v", f.item, f.frame, f.target.PosVec, mouse)
+		e2eLog.Printf("PLAYER THROW INPUT: item=%s frame=%d target=%v mouse=%v", f.item, f.frame, f.target.WorldPosition, mouse)
 	})
 	sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: false})
 	sc.addWhen(1, name+" actual projectile launch", 90, f.observeLaunch, func() {})

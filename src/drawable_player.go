@@ -284,7 +284,7 @@ func (c *Client) DrawObjectName(vp *noxrender.Viewport, dr *client.Drawable, tm 
 		return
 	}
 	sz := c.r.GetStringSizeWrapped(nil, name, 0)
-	pos := dr.PosVec
+	pos := dr.WorldPosition
 	pos = pos.Add(image.Point{X: -sz.X / 2, Y: -64})
 	pos = vp.ToScreenPos(pos)
 	c.r.Data().SetTextColor(nox_color_gray1)
@@ -490,7 +490,7 @@ func (c *Client) drawOtherPlayerHealthBar_4B8EB0(viewport *noxrender.Viewport, d
 	if drawable == nil {
 		return
 	}
-	barTopLeft := viewport.ToScreenPos(drawable.PosVec).Add(image.Point{
+	barTopLeft := viewport.ToScreenPos(drawable.WorldPosition).Add(image.Point{
 		X: int(2 * drawable.Shape.Circle.Radius),
 		Y: -int(drawable.Elevation) - otherPlayerHealthBarHeight_4B8EF3,
 	})

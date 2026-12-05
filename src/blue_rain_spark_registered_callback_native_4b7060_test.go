@@ -213,14 +213,14 @@ func testRegisteredBlueRainSparkChild4B7060(t *testing.T, name string) {
 		}
 		if replacement {
 			spark := cl.Objs.DrawableHead_6D3DC0
-			if spark == nil || int(spark.TypeIDVal) != c.Things.IndByID("WhiteSpark") || spark.DrawFuncPtr != legacy.Get_nox_thing_white_spark_draw() || cl.Objs.EvictableTail_6D3DCC != spark || spark.ObjFlags&0x400000 == 0 || spark.PosVec != pos.Add(image.Pt(1, 0)) {
+			if spark == nil || int(spark.TypeIDVal) != c.Things.IndByID("WhiteSpark") || spark.DrawFuncPtr != legacy.Get_nox_thing_white_spark_draw() || cl.Objs.EvictableTail_6D3DCC != spark || spark.ObjFlags&0x400000 == 0 || spark.WorldPosition != pos.Add(image.Pt(1, 0)) {
 				t.Fatal("replacement type/callback/activation/native movement differs")
 			}
 			data := spark.UnionSpark()
-			if data.PositionXFixed12 != uint32(spark.PosVec.X)<<12 || data.PositionYFixed12 != uint32(spark.PosVec.Y)<<12 || data.StartFrame != frame || int32(data.ExpireFrame-frame) < 10 || int32(data.ExpireFrame-frame) > 96 || data.Speed < 1 || data.Speed > 1611 || spark.Elevation < 5 || spark.Elevation > 15 || spark.SpriteZOffset != 0 || spark.VerticalSpeed < 0 || spark.VerticalSpeed > 8 {
+			if data.PositionXFixed12 != uint32(spark.WorldPosition.X)<<12 || data.PositionYFixed12 != uint32(spark.WorldPosition.Y)<<12 || data.StartFrame != frame || int32(data.ExpireFrame-frame) < 10 || int32(data.ExpireFrame-frame) > 96 || data.Speed < 1 || data.Speed > 1611 || spark.Elevation < 5 || spark.Elevation > 15 || spark.SpriteZOffset != 0 || spark.VerticalSpeed < 0 || spark.VerticalSpeed > 8 {
 				t.Fatal("real replacement native union/altitude initialization differs")
 			}
-		} else if wantCount != 0 && (cl.Objs.DrawableHead_6D3DC0 != source || source.PosVec != pos.Add(image.Pt(1, 0)) || cl.Objs.EvictableTail_6D3DCC != nil) {
+		} else if wantCount != 0 && (cl.Objs.DrawableHead_6D3DC0 != source || source.WorldPosition != pos.Add(image.Pt(1, 0)) || cl.Objs.EvictableTail_6D3DCC != nil) {
 			t.Fatal("unconverted source movement/list changed")
 		}
 		got := observation{Result: result, Count: cl.Objs.Count, Initial: registeredRainGraph4B7310(t, c)}

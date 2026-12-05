@@ -121,7 +121,7 @@ func TestSpellTeleportTargetPublicCNativeComposition530A30(t *testing.T) {
 	wake := s.Objs.Pending
 	kind := uint32(s.Types.IndByID("TeleportWake"))
 	if kind == 0 || *cache != kind || wake == nil || wake == previousPending || wake.CollideData == nil ||
-		uint32(wake.TypeInd) != kind || wake.ObjOwner != target || wake.PosVec != origin ||
+		uint32(wake.TypeInd) != kind || wake.ObjOwner != target || wake.WorldPosition != origin ||
 		(*server.TeleportWakeCollideData)(wake.CollideData).Destination != destination || wake.StateFrame != 172 {
 		t.Fatalf("public update did not create its native wake: cache=%d wake=%p", *cache, wake)
 	}
@@ -130,10 +130,10 @@ func TestSpellTeleportTargetPublicCNativeComposition530A30(t *testing.T) {
 			t.Fatalf("native wake pointer must be above4GiB: %p", p)
 		}
 	}
-	if target.PosVec != destination || target.NewPos != destination || target.PrevPos != destination ||
-		!target.Flags().Has(object.FlagPartitioned) || target.Flags().Has(object.FlagDestroyed) || caster.PosVec != types.Ptf(110, 210) {
-		t.Fatalf("real C teleport coordinates/index: target=%v/%v/%v flags=%v caster=%v", target.PosVec, target.NewPos, target.PrevPos, target.Flags(), caster.PosVec)
+	if target.WorldPosition != destination || target.NextPosition != destination || target.PreviousPosition != destination ||
+		!target.Flags().Has(object.FlagPartitioned) || target.Flags().Has(object.FlagDestroyed) || caster.WorldPosition != types.Ptf(110, 210) {
+		t.Fatalf("real C teleport coordinates/index: target=%v/%v/%v flags=%v caster=%v", target.WorldPosition, target.NextPosition, target.PreviousPosition, target.Flags(), caster.WorldPosition)
 	}
 	t.Logf("public C create/update record=%p target=%p %v->%v wake=%p collision=%p cache=%d native-canaries=intact",
-		&f.Record, target, origin, target.PosVec, wake, wake.CollideData, *cache)
+		&f.Record, target, origin, target.WorldPosition, wake, wake.CollideData, *cache)
 }

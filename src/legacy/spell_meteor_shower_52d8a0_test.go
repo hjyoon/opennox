@@ -27,7 +27,7 @@ func TestMeteorShowerCastNativeServiceReadsPackedDWORD52D8A0(t *testing.T) {
 	defer freeCaster()
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 	defer freeArg()
-	*caster = server.Object{PosVec: types.Ptf(-100, -200)} // Ordinary MapTraceRay rejects an out-of-grid origin.
+	*caster = server.Object{WorldPosition: types.Ptf(-100, -200)} // Ordinary MapTraceRay rejects an out-of-grid origin.
 	*arg = server.SpellAcceptArg{Obj: owner, Pos: types.Ptf(30, 40)}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, p := range []unsafe.Pointer{unsafe.Pointer(owner), unsafe.Pointer(caster), unsafe.Pointer(arg)} {

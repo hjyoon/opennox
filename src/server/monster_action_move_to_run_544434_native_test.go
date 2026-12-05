@@ -100,7 +100,7 @@ func TestMonsterActionMoveToRun544434NativeOriginalBands(t *testing.T) {
 						head.Action, head.Started = uint32(action), 0x12345678
 						target := types.Pointf{X: math.Float32frombits(tc.x), Y: math.Float32frombits(tc.y)}
 						head.SetArgs(target, owner, uint32(0xfedcba98))
-						unit.PosVec = types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}
+						unit.WorldPosition = types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}
 						beforeUnit := snapshot(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 						beforeUpdate := *update
 						want := status

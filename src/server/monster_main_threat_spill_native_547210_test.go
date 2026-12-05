@@ -79,9 +79,9 @@ func monsterThreatSpillFixture547210(t *testing.T) (*Server, *Object, *MonsterUp
 	definition, freeDefinition := alloc.NewHigh(MonsterDef{})
 	t.Cleanup(freeEnemy)
 	t.Cleanup(freeDefinition)
-	unit.PosVec, unit.NewPos = types.Ptf(100, 100), types.Ptf(100, 100)
+	unit.WorldPosition, unit.NextPosition = types.Ptf(100, 100), types.Ptf(100, 100)
 	unit.Direction1, unit.Direction2 = 250, 29
-	enemy.PosVec = types.Ptf(120, 100)
+	enemy.WorldPosition = types.Ptf(120, 100)
 	*unit.HealthData = HealthData{Cur: 100, Max: 100}
 	*update = MonsterUpdateData{
 		AIStackIndex: 0, Aggression: 0.5, FleeRange: 65,
@@ -125,7 +125,7 @@ func monsterThreatSpillAssert547210(t *testing.T, s *Server, unit *Object, updat
 	services := MonsterMainRuntime547210{
 		CastSpell: func(id int32, got *Object, arg *SpellAcceptArg) {
 			casts++
-			if want != blink || id != 4 || got != unit || arg.Obj != unit || arg.Pos != unit.PosVec || update.AIStackIndex != 0 {
+			if want != blink || id != 4 || got != unit || arg.Obj != unit || arg.Pos != unit.WorldPosition || update.AIStackIndex != 0 {
 				t.Fatal("immediate Blink lost native arguments or pre-stack order")
 			}
 		},
@@ -183,7 +183,7 @@ func monsterThreatSpillAssert547210(t *testing.T, s *Server, unit *Object, updat
 			}
 			if update.AIStack[1].ArgU32(0) != uint32(int32(int16(unit.Direction1))+128) ||
 				update.AIStack[3].ArgU32(0) != monsterThreatRangeReference547704(update.FleeRange) ||
-				update.AIStack[4].Args != [4]uintptr{uintptr(math.Float32bits(enemy.PosVec.X)), uintptr(math.Float32bits(enemy.PosVec.Y)), 0, 0} {
+				update.AIStack[4].Args != [4]uintptr{uintptr(math.Float32bits(enemy.WorldPosition.X)), uintptr(math.Float32bits(enemy.WorldPosition.Y)), 0, 0} {
 				t.Error("native FLEE argument words differ from the original")
 			}
 		}
@@ -263,10 +263,10 @@ func TestMonsterMainThreatSpill547210NativeDefaultDistance(t *testing.T) {
 			for _, public := range []bool{false, true} {
 				t.Run(fmt.Sprintf("kind-%d/offset-%08x/public-%t", kind, math.Float32bits(offset), public), func(t *testing.T) {
 					s, unit, update, enemy := monsterThreatSpillFixture547210(t)
-					unit.PosVec, enemy.PosVec = types.Ptf(32.5, 0), types.Ptf(offset, 0)
+					unit.WorldPosition, enemy.WorldPosition = types.Ptf(32.5, 0), types.Ptf(offset, 0)
 					unit.Shape, enemy.Shape = Shape{Kind: kind}, Shape{Kind: kind}
 					if kind != ShapeKindCenter {
-						unit.PosVec.X = 34.5
+						unit.WorldPosition.X = 34.5
 						unit.Shape.Circle.Radius, enemy.Shape.Circle.Radius = 1, 1
 						unit.Shape.Box, enemy.Shape.Box = ShapeBox{Width: 2, Height: 1}, ShapeBox{Width: 1, Height: 2}
 					}

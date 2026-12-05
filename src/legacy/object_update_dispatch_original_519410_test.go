@@ -211,7 +211,7 @@ func (f *dispatchFixture519410) change(field string, value uint32) {
 	case "state":
 		u.RecipientSyncFlags[f.input.Index] = value
 	case "position_x":
-		u.PosVec.X = math.Float32frombits(value)
+		u.WorldPosition.X = math.Float32frombits(value)
 	case "cached_update_player":
 		f.update.Value.Player = &f.player.Value
 		if value != 0 {
@@ -283,7 +283,7 @@ func (f *dispatchFixture519410) reset(input dispatchInput519410) {
 	for field, value := range map[string]uint32{"object_class": input.Class, "flags": input.Flags, "field5": input.Field5, "friend_pending": input.FriendPending, "friend_value": input.FriendValue, "seen": input.Seen, "pending": input.Pending, "state": input.State} {
 		f.change(field, value)
 	}
-	f.unit().PosVec = types.Pointf{X: math.Float32frombits(input.Position[0]), Y: math.Float32frombits(input.Position[1])}
+	f.unit().WorldPosition = types.Pointf{X: math.Float32frombits(input.Position[0]), Y: math.Float32frombits(input.Position[1])}
 }
 func (f *dispatchFixture519410) snapshot() [][]byte {
 	var copies [][]byte
@@ -342,7 +342,7 @@ func (f *dispatchFixture519410) expectedWrites(want [][]byte, writes [][3]uint32
 			case 20:
 				target = unsafe.Pointer(&u.XStatusFlags)
 			case 56:
-				target = unsafe.Pointer(&u.PosVec.X)
+				target = unsafe.Pointer(&u.WorldPosition.X)
 			case 140:
 				target = unsafe.Pointer(&u.FriendListDirtyMask)
 			case 144:
@@ -399,7 +399,7 @@ func (f *dispatchFixture519410) state() map[string]any {
 			return nil
 		}
 	}
-	return map[string]any{"fields": map[string]uint32{"object_class": uint32(u.ObjClass), "flags": uint32(u.ObjFlags), "field5": u.XStatusFlags, "position_x": math.Float32bits(u.PosVec.X), "friend_pending": u.FriendListDirtyMask, "friend_value": u.FriendListPlayerMask, "seen": u.KnownPlayerMask, "pending": u.PendingSyncMask}, "state_words": u.RecipientSyncFlags, "recipient_update": labelUpdate(f.recipient.Value.UpdateData), "cached_update_player": labelPlayer(f.update.Value.Player)}
+	return map[string]any{"fields": map[string]uint32{"object_class": uint32(u.ObjClass), "flags": uint32(u.ObjFlags), "field5": u.XStatusFlags, "position_x": math.Float32bits(u.WorldPosition.X), "friend_pending": u.FriendListDirtyMask, "friend_value": u.FriendListPlayerMask, "seen": u.KnownPlayerMask, "pending": u.PendingSyncMask}, "state_words": u.RecipientSyncFlags, "recipient_update": labelUpdate(f.recipient.Value.UpdateData), "cached_update_player": labelPlayer(f.update.Value.Player)}
 }
 func (f *dispatchFixture519410) invoke(native bool) (byte, bool) {
 	recipient, unit := &f.recipient.Value, f.unit()

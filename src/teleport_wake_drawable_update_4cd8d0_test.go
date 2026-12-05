@@ -9,8 +9,8 @@ import (
 )
 
 func TestUpdateTeleportWakeDrawable4CD8D0(t *testing.T) {
-	wake := &client.Drawable{PosVec: image.Pt(100, 200)}
-	spark := &client.Drawable{PosVec: image.Pt(95, 195), Elevation: 20, VerticalSpeed: 9}
+	wake := &client.Drawable{WorldPosition: image.Pt(100, 200)}
+	spark := &client.Drawable{WorldPosition: image.Pt(95, 195), Elevation: 20, VerticalSpeed: 9}
 	var bounds [][2]int
 	activated := false
 	got := updateTeleportWakeDrawable4CD8D0(wake, teleportWakeDrawableHooks4CD8D0{
@@ -21,7 +21,7 @@ func TestUpdateTeleportWakeDrawable4CD8D0(t *testing.T) {
 		},
 		frame: func() uint32 { return 100 },
 		spawn: func(typ int, pos image.Point) *client.Drawable {
-			if typ != 17 || pos != spark.PosVec {
+			if typ != 17 || pos != spark.WorldPosition {
 				t.Fatalf("spawn = %d/%v", typ, pos)
 			}
 			return spark
@@ -35,7 +35,7 @@ func TestUpdateTeleportWakeDrawable4CD8D0(t *testing.T) {
 		t.Fatalf("result/activated/bounds = %d/%t/%v", got, activated, bounds)
 	}
 	effect := spark.UnionSpark()
-	if effect.PositionXFixed12 != uint32(spark.PosVec.X)<<12 || effect.PositionYFixed12 != uint32(spark.PosVec.Y)<<12 ||
+	if effect.PositionXFixed12 != uint32(spark.WorldPosition.X)<<12 || effect.PositionYFixed12 != uint32(spark.WorldPosition.Y)<<12 ||
 		effect.Speed != 1 || effect.StartFrame != 100 || effect.ExpireFrame != 110 ||
 		spark.AngleOrIdleState != 0 || spark.Elevation != 0 || spark.VerticalSpeed != 3 {
 		t.Fatalf("spark = %+v, effect = %+v", spark, effect)

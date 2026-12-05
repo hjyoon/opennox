@@ -52,14 +52,14 @@ func TestPlayerDamageNormalElectricPrefix4E17B0(t *testing.T) {
 						target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 					}
 					blocked := defense == "Reflect front" && typ == object.DamageAirborneElectric
-					previous := source.PrevPos
+					previous := source.PreviousPosition
 					exclusion := func(v *Object, hasWeapon bool) bool {
 						if v != source || hasWeapon != selfWeapon || blocked || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 							t.Fatal("normal electric exclusion skipped the clear marker or used the wrong 4/6 set")
 						}
 						events = append(events, "exclude")
 						// 004E1A49/004E1ABE already saved this previous position.
-						source.PrevPos, source.TypeInd = types.Ptf(99, 77), 777
+						source.PreviousPosition, source.TypeInd = types.Ptf(99, 77), 777
 						return defense == "excluded"
 					}
 					r.BlockSourceExcluded = func(v *Object) bool { return exclusion(v, true) }
@@ -68,7 +68,7 @@ func TestPlayerDamageNormalElectricPrefix4E17B0(t *testing.T) {
 						if v != target || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 							t.Fatal("normal electric direction preceded the cached marker reset")
 						}
-						if pos == source.PosVec {
+						if pos == source.WorldPosition {
 							if typ != object.DamageAirborneElectric || (defense != "Reflect front" && defense != "Reflect rear") || len(events) != 0 {
 								t.Fatal("normal electric Reflect must use current position before exclusions")
 							}
@@ -145,7 +145,7 @@ func TestPlayerDamageNormalElectricPrefixLive4E17B0(t *testing.T) {
 						// A replacement observer must not restart an already consumed prefix.
 						live.Player = &Player{StatusFlags: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x400}
 					}
-					previous := source.PrevPos
+					previous := source.PreviousPosition
 					swap := func() {
 						target.UpdateData = unsafe.Pointer(live)
 						cached.LastHitKind, cached.LastHitCode = marker, 777
@@ -155,7 +155,7 @@ func TestPlayerDamageNormalElectricPrefixLive4E17B0(t *testing.T) {
 							t.Fatal("normal live exclusion did not consume the entry reset")
 						}
 						events = append(events, "exclude")
-						source.PrevPos = types.Ptf(99, 77)
+						source.PreviousPosition = types.Ptf(99, 77)
 						if stage == "exclude" {
 							swap()
 						}

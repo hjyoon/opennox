@@ -73,9 +73,9 @@ func TestPlayerDamageNPCMonsterSimpleMissileImpactNative4E17B0CRecords(t *testin
 				v.TypeInd, v.ObjClass, v.ObjSubClass, v.Material = 71, object.ClassMonster|object.ClassComplex, 0x11012, 0x4000
 				v.UpdateData, v.HealthData, v.DamageFrame = unsafe.Pointer(u), hp, 77
 				a.TypeInd, a.ObjClass, a.ObjSubClass, a.UpdateData = 1339, object.ClassMonster|object.ClassComplex, 0x70001, unsafe.Pointer(au)
-				a.PrevPos = types.Ptf(101, 103)
+				a.PreviousPosition = types.Ptf(101, 103)
 				w.TypeInd, w.ObjClass, w.ObjSubClass, w.ObjOwner = 525, object.ClassSimple|object.ClassMissile, 0, a
-				w.PrevPos = types.Ptf(17, 19)
+				w.PreviousPosition = types.Ptf(17, 19)
 				for _, p := range []unsafe.Pointer{unsafe.Pointer(v), unsafe.Pointer(a), unsafe.Pointer(w), unsafe.Pointer(u), unsafe.Pointer(au), unsafe.Pointer(hp)} {
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(p) <= math.MaxUint32 {
 						t.Fatalf("native record=%p, want >4GiB", p)
@@ -99,7 +99,7 @@ func TestPlayerDamageNPCMonsterSimpleMissileImpactNative4E17B0CRecords(t *testin
 				}
 				if !objectDamageDispatchCallNative(v, a, w, raw, object.DamageImpact) || hp.Cur != uint16(2000-effective) || hp.Baseline != 2000 || hp.Max != 2000 ||
 					u.DamageCarryBits != carry || u.ArmorAbsorptionBits != math.Float32bits(absorption) || u.LastHitKind != 1 || u.LastHitCode != 525 || u.ElectricHitTicks != 88 ||
-					!u.StatusFlags.Has(object.MonStatusInjured) || v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageType != 11 || v.DamageFrame != 1400 ||
+					!u.StatusFlags.Has(object.MonStatusInjured) || v.DamageSource != w || v.DamageOrigin != w.PreviousPosition || v.DamageType != 11 || v.DamageFrame != 1400 ||
 					*a != beforeA || *au != beforeAU || *w != beforeW {
 					t.Fatalf("C->NPC stone raw=%d armor=%g HP=%d effective=%d carry=%g marker=%d/%d source/projectile unchanged=%t/%t/%t", raw, absorption, hp.Cur, effective, math.Float32frombits(u.DamageCarryBits), u.LastHitKind, u.LastHitCode, *a == beforeA, *au == beforeAU, *w == beforeW)
 				}

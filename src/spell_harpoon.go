@@ -57,7 +57,7 @@ func (a *abilityHarpoon) createBolt_538890(owner *server.Object, update *server.
 	directionVector := owner.Direction1.Vec()
 	spawnPosition := owner.Pos().Add(directionVector.Mul(spawnDistance))
 	a.s.CreateObjectAt(bolt, owner, spawnPosition)
-	bolt.VelVec = directionVector.Mul(bolt.SpeedCur)
+	bolt.HorizontalVelocity = directionVector.Mul(bolt.SpeedCur)
 	direction := owner.Direction1
 	bolt.Direction1 = direction
 	bolt.Direction2 = direction
@@ -85,7 +85,7 @@ func (a *abilityHarpoon) updatePlayer4F8100(owner *server.Object, update *server
 			recordPlayerAttribution_4E7540(owner, target)
 		},
 		applyForce: func(target *server.Object, force float64) {
-			asObjectS(target).applyForce(owner.PosVec, force)
+			asObjectS(target).applyForce(owner.WorldPosition, force)
 		},
 	})
 }
@@ -154,7 +154,7 @@ func (a *abilityHarpoon) Update(bolt *server.Object) {
 			}
 		} else {
 			towardTarget := homingTarget.Pos().Sub(bolt.Pos())
-			bolt.VelVec = towardTarget.Normalize().Mul(bolt.SpeedCur)
+			bolt.HorizontalVelocity = towardTarget.Normalize().Mul(bolt.SpeedCur)
 		}
 	}
 	distance := nox_xxx_calcDistance_4E6C00(bolt, owner)
@@ -192,11 +192,11 @@ func (a *abilityHarpoon) Update(bolt *server.Object) {
 			a.breakForOwner(owner, true)
 			return
 		}
-		bolt.NewPos = targetPosition
-		bolt.PosVec = targetPosition
-		bolt.PrevPos = targetPosition
-		bolt.VelVec = types.Pointf{}
-		bolt.ForceVec = types.Pointf{}
+		bolt.NextPosition = targetPosition
+		bolt.WorldPosition = targetPosition
+		bolt.PreviousPosition = targetPosition
+		bolt.HorizontalVelocity = types.Pointf{}
+		bolt.MovementForce = types.Pointf{}
 		bolt.Direction1 = target.Direction1
 		a.s.nox_xxx_moveUpdateSpecial_517970(bolt)
 	} else if distance > a.maxFlightDistance {

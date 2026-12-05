@@ -18,7 +18,7 @@ func TestArachnaphobiaUpdate53DA60SpawnsWithNativeOwner(t *testing.T) {
 		LifetimeStartFrame: 95,
 		StateFrame:         99,
 		ObjOwner:           owner,
-		PosVec:             types.Pointf{X: 12.5, Y: -7.25},
+		WorldPosition:      types.Pointf{X: 12.5, Y: -7.25},
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= math.MaxUint32 {
 		t.Fatalf("source pointer = %p, want address above the ABI32 range", source)
@@ -44,8 +44,8 @@ func TestArachnaphobiaUpdate53DA60SpawnsWithNativeOwner(t *testing.T) {
 		},
 		DelayedDelete: func(*Object) { t.Fatal("young source was deleted") },
 	})
-	if gotObject != spider || gotOwner != owner || gotPosition != source.PosVec {
-		t.Fatalf("create = %p/%p/%+v, want %p/%p/%+v", gotObject, gotOwner, gotPosition, spider, owner, source.PosVec)
+	if gotObject != spider || gotOwner != owner || gotPosition != source.WorldPosition {
+		t.Fatalf("create = %p/%p/%+v, want %p/%p/%+v", gotObject, gotOwner, gotPosition, spider, owner, source.WorldPosition)
 	}
 	if source.StateFrame != 104 {
 		t.Fatalf("next spawn frame = %d, want 104", source.StateFrame)

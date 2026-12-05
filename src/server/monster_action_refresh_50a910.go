@@ -36,8 +36,8 @@ func monsterActionArgObject50A910(item *AIStackItem, param int) *Object {
 }
 
 func monsterActionSetPos50A910(item *AIStackItem, target *Object) {
-	item.Args[0] = uintptr(math.Float32bits(target.PosVec.X))
-	item.Args[1] = uintptr(math.Float32bits(target.PosVec.Y))
+	item.Args[0] = uintptr(math.Float32bits(target.WorldPosition.X))
+	item.Args[1] = uintptr(math.Float32bits(target.WorldPosition.Y))
 }
 
 func monsterActionRefresh50A910(unit *Object, canInteract func(*Object, *Object, int) bool) int {

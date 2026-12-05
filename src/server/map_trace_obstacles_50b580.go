@@ -40,7 +40,7 @@ func mapTraceObstacles_50B580(source *Object, rayStart, rayEnd types.Pointf, hoo
 		shape := &candidate.Shape
 		switch shape.Kind {
 		case ShapeKindCircle:
-			nearestRayPoint, ok := hooks.pointOnLine(rayStart, rayEnd, candidate.PosVec)
+			nearestRayPoint, ok := hooks.pointOnLine(rayStart, rayEnd, candidate.WorldPosition)
 			if !ok {
 				return
 			}

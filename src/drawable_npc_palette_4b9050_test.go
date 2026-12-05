@@ -134,7 +134,7 @@ func TestDrawNPCPaletteMatchesUnchangedGAMEEXE(t *testing.T) {
 	dd.Anim[0].Base.Kind = client.AnimSlave
 	host.DrawData = unsafe.Pointer(dd)
 	dr.NetCode32 = 0x1234
-	dr.PosVec = image.Pt(63, 123)
+	dr.WorldPosition = image.Pt(63, 123)
 	skull.DrawFuncPtr, crown.DrawFuncPtr = npcdrawprobe.Callback(), npcdrawprobe.Callback()
 	c.info.skull, c.info.crown = skull, crown
 	playerSlot := memmap.PtrPtr(0x852978, 8)
@@ -230,7 +230,7 @@ func TestDrawNPCPaletteMatchesUnchangedGAMEEXE(t *testing.T) {
 				} else if name != "skull" {
 					t.Fatalf("unexpected original effect %q", name)
 				}
-				if recorder.Drawable(i) != uintptr(effect.C()) || effect.PosVec != image.Pt(57, 61) {
+				if recorder.Drawable(i) != uintptr(effect.C()) || effect.WorldPosition != image.Pt(57, 61) {
 					t.Fatal("top-effect order, native drawable address or position differs")
 				}
 				checkPalette(t, name+"-boundary", (*noxrender.RenderData)(recorder.Snapshot(i)), tc.EffectPalettes[i])

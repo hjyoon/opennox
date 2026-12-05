@@ -162,7 +162,7 @@ func TestMonsterDeathServicesNativeComposition544CE0(t *testing.T) {
 	t.Cleanup(func() { GetServer = oldServer })
 	unit := s.Objs.NewObject(&server.ObjectType{})
 	unit.ObjClass, unit.ObjSubClass, unit.ObjFlags = object.ClassMonster, 0x12340080, 0x12000004
-	unit.PosVec = types.Ptf(math.Float32frombits(0x43a08000), math.Float32frombits(0x44238000))
+	unit.WorldPosition = types.Ptf(math.Float32frombits(0x43a08000), math.Float32frombits(0x44238000))
 	unit.Direction1, unit.Direction2 = 13, 0xbabe
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unit.CObj()) <= 0xffffffff {
 		t.Fatal("actual native unit must exceed4GiB")
@@ -232,7 +232,7 @@ func TestMonsterDeathServicesNativeComposition544CE0(t *testing.T) {
 		wantUnit, wantExtra := *unit, *p
 		wantPlayers := [2]server.Player{*players[0], *players[1]}
 		playerPath := mode != "burn-no-owner" && mode != "burn-monster-owner"
-		if len(outer.deleted) != 1 || outer.deleted[0] != unit || len(positions) != 1 || positions[0] != unit.PosVec {
+		if len(outer.deleted) != 1 || outer.deleted[0] != unit || len(positions) != 1 || positions[0] != unit.WorldPosition {
 			t.Fatal("ordinary reward/scorch/delete boundary")
 		}
 		if playerPath {
@@ -299,7 +299,7 @@ func TestMonsterDeathServicesNativeComposition544CE0(t *testing.T) {
 	cache := memmap.PtrUint32(0x5D4594, 2489456)
 	oldCache := *cache
 	t.Cleanup(func() { *cache = oldCache })
-	unit.PosVec = types.Ptf(math.Float32frombits(c.Position[0]), math.Float32frombits(c.Position[1]))
+	unit.WorldPosition = types.Ptf(math.Float32frombits(c.Position[0]), math.Float32frombits(c.Position[1]))
 	unit.Direction1 = server.Dir16(c.Direction)
 	initialUnit := *unit
 	for _, actualC := range []bool{false, true} {
@@ -348,7 +348,7 @@ func TestMonsterDeathServicesNativeComposition544CE0(t *testing.T) {
 					}
 				}
 				if m.Action == "position" || m.Action == "all" {
-					unit.PosVec = types.Ptf(-37.5, 19.25)
+					unit.WorldPosition = types.Ptf(-37.5, 19.25)
 				}
 				if m.Action == "soul-direction" || m.Action == "all" {
 					obj.Direction1, obj.Direction2 = 0xa55a, 0x5aa5
@@ -372,7 +372,7 @@ func TestMonsterDeathServicesNativeComposition544CE0(t *testing.T) {
 				monsterActionDeadRuntime544D80().CreateReleasedSoul(unit)
 			}
 			want := row.Result.Snapshots[currentIteration]
-			if *cache != want.Cache || [2]uint32{math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)} != want.Position || [2]uint16{uint16(unit.Direction1), uint16(unit.Direction2)} != want.Directions[0] {
+			if *cache != want.Cache || [2]uint32{math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y)} != want.Position || [2]uint16{uint16(unit.Direction1), uint16(unit.Direction2)} != want.Directions[0] {
 				t.Errorf("original native unit/cache snapshot actualC=%t iteration=%d cache=%x want=%x", actualC, currentIteration, *cache, want.Cache)
 			}
 		}
@@ -392,7 +392,7 @@ func TestMonsterDeathServicesNativeComposition544CE0(t *testing.T) {
 		}
 		wantUnit := initialUnit
 		final := row.Result.Snapshots[len(row.Result.Snapshots)-1]
-		wantUnit.PosVec = types.Ptf(math.Float32frombits(final.Position[0]), math.Float32frombits(final.Position[1]))
+		wantUnit.WorldPosition = types.Ptf(math.Float32frombits(final.Position[0]), math.Float32frombits(final.Position[1]))
 		wantUnit.Direction1, wantUnit.Direction2 = server.Dir16(final.Directions[0][0]), server.Dir16(final.Directions[0][1])
 		if !bytes.Equal(raw(unit.CObj(), unsafe.Sizeof(*unit)), raw(unsafe.Pointer(&wantUnit), unsafe.Sizeof(wantUnit))) {
 			t.Error("whole native unit differs beyond original callback mutations")

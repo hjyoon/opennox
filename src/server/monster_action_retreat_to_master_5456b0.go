@@ -66,8 +66,8 @@ func monsterRetreatToMasterCore5456D0(unit *Object, push func(ai.ActionType) *AI
 	// and Y-square/X-square/sum retain precision 53 / ToZero until
 	// FCOMPP, with no binary32 spill or contracted distance sum.
 	owner = unit.ObjOwner
-	dx := monsterMoveToRunAddChop53_544434(float64(unit.PosVec.X), -float64(owner.PosVec.X))
-	dy := monsterMoveToRunAddChop53_544434(float64(unit.PosVec.Y), -float64(owner.PosVec.Y))
+	dx := monsterMoveToRunAddChop53_544434(float64(unit.WorldPosition.X), -float64(owner.WorldPosition.X))
+	dy := monsterMoveToRunAddChop53_544434(float64(unit.WorldPosition.Y), -float64(owner.WorldPosition.Y))
 	radius := monsterMoveToRunAddChop53_544434(float64(update.FollowRange), 30)
 	ySquared := monsterMoveToRunSquareChop53_544434(dy)
 	xSquared := monsterMoveToRunSquareChop53_544434(dx)
@@ -84,8 +84,8 @@ func monsterRetreatToMasterCore5456D0(unit *Object, push func(ai.ActionType) *AI
 			// 00545766..0054577F loads raw X/Y after successful push,
 			// then reloads the native owner identity for the final store.
 			moveOwner := unit.ObjOwner
-			move.Args[0] = uintptr(math.Float32bits(moveOwner.PosVec.X))
-			move.Args[1] = uintptr(math.Float32bits(moveOwner.PosVec.Y))
+			move.Args[0] = uintptr(math.Float32bits(moveOwner.WorldPosition.X))
+			move.Args[1] = uintptr(math.Float32bits(moveOwner.WorldPosition.Y))
 			move.Args[2] = uintptr(unit.ObjOwner.CObj())
 		}
 	}

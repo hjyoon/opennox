@@ -9,7 +9,7 @@ import (
 )
 
 func moveWaypoint50D2A0(pos types.Pointf) *Waypoint {
-	return &Waypoint{PosVec: pos, Flags: 1, LinkFlags: 0x80}
+	return &Waypoint{WorldPosition: pos, Flags: 1, LinkFlags: 0x80}
 }
 
 func connectMoveWaypoints50D2A0(from *Waypoint, to ...*Waypoint) {
@@ -89,10 +89,10 @@ func TestMonsterBuildWaypointPath547F70RejectsInvalidAndDisconnected(t *testing.
 
 func TestMonsterBuildMoveWaypointPath50D2A0StoresRawTargetAndPointers(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
-	unit.PosVec = types.Ptf(12, 34)
+	unit.WorldPosition = types.Ptf(12, 34)
 	update := unit.UpdateDataMonster()
 	update.WaypointIndex = 9
-	start := moveWaypoint50D2A0(unit.PosVec)
+	start := moveWaypoint50D2A0(unit.WorldPosition)
 	end := moveWaypoint50D2A0(types.Ptf(100, 200))
 	connectMoveWaypoints50D2A0(start, end)
 	target := types.Pointf{
@@ -114,7 +114,7 @@ func TestMonsterBuildMoveWaypointPath50D2A0StoresRawTargetAndPointers(t *testing
 	if count != 2 || status != monsterWaypointPathOK547F70 || !statusSet {
 		t.Fatalf("waypoint result = %d/%d/%t, want 2/success/set", count, status, statusSet)
 	}
-	if len(calls) != 2 || calls[0] != unit.PosVec || math.Float32bits(calls[1].X) != math.Float32bits(target.X) || math.Float32bits(calls[1].Y) != math.Float32bits(target.Y) {
+	if len(calls) != 2 || calls[0] != unit.WorldPosition || math.Float32bits(calls[1].X) != math.Float32bits(target.X) || math.Float32bits(calls[1].Y) != math.Float32bits(target.Y) {
 		t.Fatalf("find calls = %#v", calls)
 	}
 	if update.WaypointTargetXBits != math.Float32bits(target.X) || update.WaypointTargetYBits != math.Float32bits(target.Y) {
@@ -137,7 +137,7 @@ func TestMonsterBuildMoveWaypointPath50D2A0PreservesStatusWithoutSearch(t *testi
 
 func TestMonsterAdvanceWaypointPath50D2E0(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
-	unit.PosVec = types.Ptf(0, 0)
+	unit.WorldPosition = types.Ptf(0, 0)
 	update := unit.UpdateDataMonster()
 	first := moveWaypoint50D2A0(types.Ptf(1, 1))
 	second := moveWaypoint50D2A0(types.Ptf(40, 50))
@@ -148,8 +148,8 @@ func TestMonsterAdvanceWaypointPath50D2E0(t *testing.T) {
 	hooks := monsterMovementHooks50D5A0{
 		setDetailedPath: func(got *Object, pos *types.Pointf) {
 			setCalls++
-			if got != unit || pos != &second.PosVec {
-				t.Fatalf("detailed target = %p/%p, want %p/%p", got, pos, unit, &second.PosVec)
+			if got != unit || pos != &second.WorldPosition {
+				t.Fatalf("detailed target = %p/%p, want %p/%p", got, pos, unit, &second.WorldPosition)
 			}
 			update.DetailedPathCount = 1
 			update.DetailedPathStatus = 0
@@ -162,11 +162,11 @@ func TestMonsterAdvanceWaypointPath50D2E0(t *testing.T) {
 	if advanceMonsterWaypointRoute_50D2E0(unit, hooks) {
 		t.Fatal("unfinished route reported completion")
 	}
-	if update.WaypointIndex != 1 || setCalls != 1 || moveCalls != 1 || update.DetailedPathPoints[1] != second.PosVec {
+	if update.WaypointIndex != 1 || setCalls != 1 || moveCalls != 1 || update.DetailedPathPoints[1] != second.WorldPosition {
 		t.Fatalf("advance state = index:%d set:%d move:%d append:%v", update.WaypointIndex, setCalls, moveCalls, update.DetailedPathPoints[1])
 	}
 
-	unit.PosVec = second.PosVec
+	unit.WorldPosition = second.WorldPosition
 	update.DetailedPathCount = 0
 	if !advanceMonsterWaypointRoute_50D2E0(unit, hooks) {
 		t.Fatal("last waypoint did not complete route")
@@ -190,7 +190,7 @@ func TestMonsterAdvanceWaypointPath50D2E0RejectsDamagedNativeState(t *testing.T)
 
 func TestMonsterAdvanceWaypointPath50D2E0PreservesUnorderedBranch(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
-	unit.PosVec = types.Ptf(float32(math.NaN()), 0)
+	unit.WorldPosition = types.Ptf(float32(math.NaN()), 0)
 	update := unit.UpdateDataMonster()
 	first := moveWaypoint50D2A0(types.Ptf(10, 0))
 	second := moveWaypoint50D2A0(types.Ptf(20, 0))
@@ -203,25 +203,25 @@ func TestMonsterAdvanceWaypointPath50D2E0PreservesUnorderedBranch(t *testing.T) 
 			detailedTarget = target
 		},
 	})
-	if update.WaypointIndex != 1 || detailedTarget != &second.PosVec {
-		t.Fatalf("unordered branch = index:%d target:%p, want 1/%p", update.WaypointIndex, detailedTarget, &second.PosVec)
+	if update.WaypointIndex != 1 || detailedTarget != &second.WorldPosition {
+		t.Fatalf("unordered branch = index:%d target:%p, want 1/%p", update.WaypointIndex, detailedTarget, &second.WorldPosition)
 	}
 }
 
 func TestMonsterCreatureSetMovePath50D5A0UsesBlockedWaypointRoute(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
-	unit.PosVec = types.Ptf(10, 20)
+	unit.WorldPosition = types.Ptf(10, 20)
 	unit.ObjFlags |= 0x4000
 	update := unit.UpdateDataMonster()
-	start := moveWaypoint50D2A0(unit.PosVec)
+	start := moveWaypoint50D2A0(unit.WorldPosition)
 	end := moveWaypoint50D2A0(types.Ptf(300, 400))
 	connectMoveWaypoints50D2A0(start, end)
-	target := end.PosVec
+	target := end.WorldPosition
 	findCalls, detailedCalls, moveCalls := 0, 0, 0
 	hooks := monsterMovementHooks50D5A0{
 		frame: func() uint32 { return 100 },
 		trace: func(from, to types.Pointf, flags MapTraceFlags) bool {
-			if from != unit.PosVec || to != target || flags != 4 {
+			if from != unit.WorldPosition || to != target || flags != 4 {
 				t.Fatalf("trace = %v -> %v flags %d", from, to, flags)
 			}
 			return false
@@ -238,8 +238,8 @@ func TestMonsterCreatureSetMovePath50D5A0UsesBlockedWaypointRoute(t *testing.T) 
 		},
 		setDetailedPath: func(got *Object, pos *types.Pointf) {
 			detailedCalls++
-			if got != unit || pos != &end.PosVec {
-				t.Fatalf("detailed target = %p/%p, want %p/%p", got, pos, unit, &end.PosVec)
+			if got != unit || pos != &end.WorldPosition {
+				t.Fatalf("detailed target = %p/%p, want %p/%p", got, pos, unit, &end.WorldPosition)
 			}
 			update.DetailedPathCount = 1
 		},
@@ -255,7 +255,7 @@ func TestMonsterCreatureSetMovePath50D5A0UsesBlockedWaypointRoute(t *testing.T) 
 		t.Fatalf("blocked route = find:%d detailed:%d move:%d count:%d index:%d", findCalls, detailedCalls, moveCalls, update.WaypointCount, update.WaypointIndex)
 	}
 
-	unit.PosVec = end.PosVec
+	unit.WorldPosition = end.WorldPosition
 	update.DetailedPathCount = 0
 	if !moveMonsterTowardTarget_50D5A0(unit, target, hooks) {
 		t.Fatal("target arrival did not complete")
@@ -269,7 +269,7 @@ func TestMonsterCreatureSetMovePath50D5A0UsesBlockedWaypointRoute(t *testing.T) 
 
 func TestMonsterCreatureSetMovePath50D5A0WaypointFailureFallsBack(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
-	unit.PosVec = types.Ptf(0, 0)
+	unit.WorldPosition = types.Ptf(0, 0)
 	target := types.Ptf(200, 0)
 	update := unit.UpdateDataMonster()
 	detailedCalls := 0
@@ -298,9 +298,9 @@ func TestMonsterCreatureSetMovePath50D5A0WaypointFailureFallsBack(t *testing.T) 
 
 func TestMonsterCreatureSetMovePath50D5A0ReportsWaypointFailure(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
-	unit.PosVec = types.Ptf(0, 0)
+	unit.WorldPosition = types.Ptf(0, 0)
 	target := types.Ptf(200, 0)
-	start := moveWaypoint50D2A0(unit.PosVec)
+	start := moveWaypoint50D2A0(unit.WorldPosition)
 	end := moveWaypoint50D2A0(target)
 	findCalls := 0
 	statusCalls := 0
@@ -331,7 +331,7 @@ func TestMonsterCreatureSetMovePath50D5A0ReportsWaypointFailure(t *testing.T) {
 
 func TestMonsterCreatureSetMovePath50D5A0UsesOriginalDistanceBias(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
-	unit.PosVec = types.Ptf(0, 0)
+	unit.WorldPosition = types.Ptf(0, 0)
 	target := types.Ptf(7.995, 0)
 	detailedCalls := 0
 	hooks := monsterMovementHooks50D5A0{
@@ -351,7 +351,7 @@ func TestMonsterCreatureSetMovePath50D5A0UsesOriginalDistanceBias(t *testing.T) 
 
 func TestMonsterCreatureSetMovePath50D5A0PreservesUnorderedArrival(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
-	unit.PosVec = types.Ptf(float32(math.NaN()), 0)
+	unit.WorldPosition = types.Ptf(float32(math.NaN()), 0)
 	traceCalls := 0
 	hooks := monsterMovementHooks50D5A0{
 		frame: func() uint32 { return 1 },
@@ -370,7 +370,7 @@ func TestMonsterCreatureSetMovePath50D5A0PreservesUnorderedArrival(t *testing.T)
 
 func TestMonsterCreatureSetMovePath50D5A0DirectRefreshAndCompletion(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
-	unit.PosVec = types.Ptf(0, 0)
+	unit.WorldPosition = types.Ptf(0, 0)
 	target := types.Ptf(100, 0)
 	update := unit.UpdateDataMonster()
 	update.DetailedPathCount = 1
@@ -380,7 +380,7 @@ func TestMonsterCreatureSetMovePath50D5A0DirectRefreshAndCompletion(t *testing.T
 	hooks := monsterMovementHooks50D5A0{
 		frame: func() uint32 { return 6 },
 		trace: func(from, to types.Pointf, flags MapTraceFlags) bool {
-			if from != unit.PosVec || to != target || flags != 0 {
+			if from != unit.WorldPosition || to != target || flags != 0 {
 				t.Fatalf("trace = %v -> %v flags %d", from, to, flags)
 			}
 			return true
@@ -404,7 +404,7 @@ func TestMonsterCreatureSetMovePath50D5A0DirectRefreshAndCompletion(t *testing.T
 
 func TestMonsterCreatureActuallyMove50D3B0RunningVelocity(t *testing.T) {
 	unit := moveToMonsterTestObject5443F0(t)
-	unit.PosVec = types.Ptf(0, 0)
+	unit.WorldPosition = types.Ptf(0, 0)
 	unit.SpeedCur = 2
 	update := unit.UpdateDataMonster()
 	update.DetailedPathCount = 2
@@ -416,7 +416,7 @@ func TestMonsterCreatureActuallyMove50D3B0RunningVelocity(t *testing.T) {
 	traceCalls := 0
 	if followMonsterDetailedPath_50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
 		traceCalls++
-		if from != unit.PosVec || flags != 132 {
+		if from != unit.WorldPosition || flags != 132 {
 			t.Fatalf("trace = %v -> %v flags %d", from, to, flags)
 		}
 		return true
@@ -428,7 +428,7 @@ func TestMonsterCreatureActuallyMove50D3B0RunningVelocity(t *testing.T) {
 	// one binary32 ULP. Keep an exact expectation, not a wider tolerance.
 	wantX := math.Float32frombits(0x3fe65a9b)
 	wantY := math.Float32frombits(0x401991bd)
-	if traceCalls != 2 || update.DetailedPathIndex != 1 || unit.ForceVec.X != wantX || unit.ForceVec.Y != wantY {
-		t.Fatalf("movement = traces:%d index:%d force:%v, want force {%g %g}", traceCalls, update.DetailedPathIndex, unit.ForceVec, wantX, wantY)
+	if traceCalls != 2 || update.DetailedPathIndex != 1 || unit.MovementForce.X != wantX || unit.MovementForce.Y != wantY {
+		t.Fatalf("movement = traces:%d index:%d force:%v, want force {%g %g}", traceCalls, update.DetailedPathIndex, unit.MovementForce, wantX, wantY)
 	}
 }

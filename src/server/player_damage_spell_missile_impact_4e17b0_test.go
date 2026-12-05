@@ -45,7 +45,7 @@ func TestPlayerDamageSpellMissileImpact4E17B0(t *testing.T) {
 						return false
 					}
 					r.BlockDirection = func(target *Object, pos types.Pointf) bool {
-						if target != v || pos != w.PrevPos || ud.LastHitKind != map[bool]uint32{false: 1, true: 0}[a == w] {
+						if target != v || pos != w.PreviousPosition || ud.LastHitKind != map[bool]uint32{false: 1, true: 0}[a == w] {
 							t.Fatal("facing identity/position/marker")
 						}
 						events = append(events, "direction")
@@ -160,7 +160,7 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 				}
 				r := damageMeleeRuntimeFixture4E17B0(t)
 				var events []string
-				previousPosition := w.PrevPos
+				previousPosition := w.PreviousPosition
 				r.ObserveClear = func(target *Object) {
 					if target != v || cached.LastHitKind != 0 || cached.LastHitCode != 77 || len(events) != 0 {
 						t.Fatal("ObserveClear/marker ordering")
@@ -178,7 +178,7 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 						t.Fatal("exclusion preceded prefix or attribution")
 					}
 					events = append(events, "exclude")
-					w.TypeInd, w.PrevPos = 530, types.Ptf(-72, 87)
+					w.TypeInd, w.PreviousPosition = 530, types.Ptf(-72, 87)
 					return defense == "excluded"
 				}
 				r.BlockDirection = func(target *Object, pos types.Pointf) bool {
@@ -186,7 +186,7 @@ func TestPlayerDamageSpellMissileImpactPossession4E17B0(t *testing.T) {
 						t.Fatal("direction identity/live update")
 					}
 					if len(events) == 1 && (defense == "Reflect" || defense == "rear-Reflect") {
-						if pos != w.PosVec || cached.LastHitKind != 0 {
+						if pos != w.WorldPosition || cached.LastHitKind != 0 {
 							t.Fatal("Reflect uses current position before exclusion")
 						}
 					} else if pos != previousPosition || cached.LastHitKind != map[bool]uint32{false: 1, true: 0}[a == w] {
@@ -459,7 +459,7 @@ func TestPlayerDamageSpellMissileImpactReflectLive4E17B0(t *testing.T) {
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			var events []string
 			r.BlockDirection = func(target *Object, pos types.Pointf) bool {
-				if target != v || pos != w.PosVec || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
+				if target != v || pos != w.WorldPosition || ud.LastHitKind != 0 || ud.LastHitCode != 77 {
 					t.Fatal("Reflect prefix")
 				}
 				events = append(events, "direction")

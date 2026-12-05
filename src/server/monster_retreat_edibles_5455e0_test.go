@@ -22,9 +22,9 @@ func TestMonsterRetreatCheckEdibles5455E0FoodPushOrder(t *testing.T) {
 			t.Run(fmt.Sprintf("quest=%t/accepted=%02x", quest, accepted), func(t *testing.T) {
 				unit := monsterActionTestObject50A910(t)
 				food := monsterActionTestObject50A910(t)
-				food.PosVec = types.Ptf(11, 22)
+				food.WorldPosition = types.Ptf(11, 22)
 				searchedFood := food
-				other := &Object{PosVec: types.Ptf(900, 1000)}
+				other := &Object{WorldPosition: types.Ptf(900, 1000)}
 				wantActions := []ai.ActionType{
 					ai.DEPENDENCY_NOT_HEALTHY, ai.DEPENDENCY_NO_VISIBLE_ENEMY,
 					ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION, ai.ACTION_PICKUP_OBJECT, ai.ACTION_MOVE_TO,
@@ -60,7 +60,7 @@ func TestMonsterRetreatCheckEdibles5455E0FoodPushOrder(t *testing.T) {
 						}
 						// The search result is a cached native identity, not reselected.
 						searchedFood = other
-						food.PosVec = positions[index]
+						food.WorldPosition = positions[index]
 						if accepted&(1<<index) == 0 {
 							return nil
 						}
@@ -173,10 +173,10 @@ func TestMonsterRetreatCheckEdibles5455E0RealStackCapacityAndCancel(t *testing.T
 			t.Run(fmt.Sprintf("food=%t/slots=%d", hasFood, slots), func(t *testing.T) {
 				s, unit, update := monsterRetreatSpellFixture545440(t, false)
 				update.StatusFlags, update.CurrentEnemy = 0, nil
-				unit.PosVec = types.Ptf(100, 200)
+				unit.WorldPosition = types.Ptf(100, 200)
 				food := monsterActionTestObject50A910(t)
 				food.ObjClass = object.ClassFood
-				food.PosVec = types.Ptf(123, 245)
+				food.WorldPosition = types.Ptf(123, 245)
 				update.AIStackIndex = int8(len(update.AIStack) - 1 - slots)
 				initialIndex := update.AIStackIndex
 				update.AIStackHead().Action = uint32(ai.ACTION_RETREAT)
@@ -189,7 +189,7 @@ func TestMonsterRetreatCheckEdibles5455E0RealStackCapacityAndCancel(t *testing.T
 						t.Fatal("Cancel lost native unit identity")
 					}
 					cancelCalls++
-					food.PosVec = types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc54321))
+					food.WorldPosition = types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc54321))
 				}}
 				t.Cleanup(func() {
 					if existed {

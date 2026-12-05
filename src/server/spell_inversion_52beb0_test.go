@@ -22,18 +22,18 @@ func TestInversionCast52BEB0NativePointersLiveOriginAndOrder(t *testing.T) {
 	t.Cleanup(freeOwner)
 	caster, freeCaster := alloc.NewHigh(Object{})
 	t.Cleanup(freeCaster)
-	*owner, *caster = Object{PosVec: types.Ptf(7, 8)}, Object{PosVec: types.Ptf(9, 10)}
+	*owner, *caster = Object{WorldPosition: types.Ptf(7, 8)}, Object{WorldPosition: types.Ptf(9, 10)}
 	first, second := new(Object), new(Object)
 	var events []string
 	got := inversionCast52BEB0(38, owner, caster, inversionCastDeps52BEB0{
 		balance: func(key string) float64 {
 			events = append(events, "balance:"+key)
-			caster.PosVec = types.Ptf(123.5, 456.25)
+			caster.WorldPosition = types.Ptf(123.5, 456.25)
 			return 100.000004
 		},
 		eachMissile: func(origin types.Pointf, radius float32, visit func(*Object) bool) {
 			events = append(events, "query")
-			if origin != caster.PosVec || math.Float32bits(radius) != inversionOriginalRangeBits52BEB0(t, 100.000004) {
+			if origin != caster.WorldPosition || math.Float32bits(radius) != inversionOriginalRangeBits52BEB0(t, 100.000004) {
 				t.Fatal("query did not use live native caster position and final binary32 range")
 			}
 			if !visit(first) || !visit(second) {
@@ -51,11 +51,11 @@ func TestInversionCast52BEB0NativePointersLiveOriginAndOrder(t *testing.T) {
 			} else {
 				t.Fatal("wrong native missile")
 			}
-			caster.PosVec = types.Ptf(11, 12)
+			caster.WorldPosition = types.Ptf(11, 12)
 		},
 		castAudio: func(id int32, unit *Object) {
 			events = append(events, "audio")
-			if id != 38 || unit != caster || unit.PosVec != types.Ptf(11, 12) {
+			if id != 38 || unit != caster || unit.WorldPosition != types.Ptf(11, 12) {
 				t.Fatal("cast audio did not retain live caster")
 			}
 		},
@@ -106,18 +106,18 @@ func TestInversionCast52BEB0ServerRangeMapBoundaryAndCasterAudio(t *testing.T) {
 			s.Map.Init()
 			s.Balance.file = &balance.File{Global: balance.Config{"inversionrange": balance.Float(50)}, Tags: map[balance.Tag]balance.Config{balance.TagSolo: {"inversionrange": balance.Float(100)}}}
 			s.Spells.byID = map[spell.ID]*SpellDef{spell.SPELL_INVERSION: {CastSound: sound.SoundInversionCast, OnSound: sound.SoundPullCast}}
-			owner, caster, second := new(Object), &Object{PosVec: types.Ptf(200, 200)}, new(Object)
+			owner, caster, second := new(Object), &Object{WorldPosition: types.Ptf(200, 200)}, new(Object)
 			radius := float32(50)
 			if solo {
 				radius = 100
 			}
 			missiles := []*Object{
-				{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, PosVec: types.Ptf(200+radius, 200)},
-				{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, PosVec: types.Ptf(200+radius+1, 200)},
-				{ObjClass: object.ClassMonster, ObjFlags: object.FlagActive, PosVec: caster.PosVec},
+				{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, WorldPosition: types.Ptf(200+radius, 200)},
+				{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, WorldPosition: types.Ptf(200+radius+1, 200)},
+				{ObjClass: object.ClassMonster, ObjFlags: object.FlagActive, WorldPosition: caster.WorldPosition},
 			}
 			for _, missile := range missiles {
-				missile.NewPos = missile.PosVec
+				missile.NextPosition = missile.WorldPosition
 				s.Map.AddObjectToIndex(missile)
 			}
 			arg := &SpellAcceptArg{Obj: second, Pos: types.Ptf(-1000, -2000)}

@@ -51,16 +51,16 @@ func updateManaBombCharge4CCAC0(dr *client.Drawable, hooks manaBombDrawableHooks
 		angle := uint8(hooks.random(0, 255))
 		dir := sincosTable16[angle]
 		pos := image.Pt(
-			int(int32(dr.PosVec.X)+distance*int32(dir.X)/16),
-			int(int32(dr.PosVec.Y)+distance*int32(dir.Y)/16),
+			int(int32(dr.WorldPosition.X)+distance*int32(dir.X)/16),
+			int(int32(dr.WorldPosition.Y)+distance*int32(dir.Y)/16),
 		)
 		spark := hooks.spawn(sparkType, pos)
 		if spark == nil {
 			continue
 		}
 		effect := spark.UnionSpark()
-		effect.PositionXFixed12 = uint32(spark.PosVec.X) << 12
-		effect.PositionYFixed12 = uint32(spark.PosVec.Y) << 12
+		effect.PositionXFixed12 = uint32(spark.WorldPosition.X) << 12
+		effect.PositionYFixed12 = uint32(spark.WorldPosition.Y) << 12
 		spark.AngleOrIdleState = 0
 		effect.Speed = 0
 		lifetime := hooks.random(10, 30)
@@ -74,7 +74,7 @@ func updateManaBombCharge4CCAC0(dr *client.Drawable, hooks manaBombDrawableHooks
 	frame := hooks.frame()
 	if frame&1 != 0 && frame-dr.LastActivationFrame < 10 {
 		orbType := hooks.typeID("ManaBombOrb")
-		start := image.Pt(int(uint16(dr.PosVec.X)), int(uint16(dr.PosVec.Y)))
+		start := image.Pt(int(uint16(dr.WorldPosition.X)), int(uint16(dr.WorldPosition.Y)))
 		for angle := int(frame % 51); angle < 256; angle += 51 {
 			dir := sincosTable16[angle]
 			end := image.Pt(
@@ -118,7 +118,7 @@ func manaBombOrbStep4CA720(dr *client.Drawable, frame uint32) (image.Point, bool
 	age := int32(frame - dr.AnimationStartFrame)
 	startX, startY := int32(uint16(effect.CenterXY)), int32(uint16(effect.CenterXY>>16))
 	// PE32 abs, multiplication, shifts and additions all retain DWORD wrap.
-	dx, dy := int32(dr.PosVec.X)-startX, int32(dr.PosVec.Y)-startY
+	dx, dy := int32(dr.WorldPosition.X)-startX, int32(dr.WorldPosition.Y)-startY
 	if dx < 0 {
 		dx = -dx
 	}

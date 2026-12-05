@@ -34,7 +34,7 @@ func TestPlayerDamageNative4E17B0NPCMissileExplosionArmor(t *testing.T) {
 						wantMarker, wantKind = 2, 7
 					}
 					if target.HealthData.Cur != wantHP || armor.HealthData.Cur != 20 || marker != wantMarker || kind != wantKind ||
-						math.Float32bits(carry) != 0x3f666660 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
+						math.Float32bits(carry) != 0x3f666660 || target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition || target.DamageType != 7 || target.DamageFrame != 1400 {
 						t.Fatalf("HP=%d armor=%d marker=%d/%d carry=%g source=%p", target.HealthData.Cur, armor.HealthData.Cur, marker, kind, carry, target.DamageSource)
 					}
 					if !target.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured | object.MonStatusOnFire) {
@@ -75,12 +75,12 @@ func damageExplosionCachedLiveOrder4E17B0(t *testing.T, toPlayer bool) {
 			t.Fatal("wrong defense target")
 		}
 		if len(events) == 0 {
-			if pos != missile.PosVec || (toPlayer && *cachedMarker != 0) {
+			if pos != missile.WorldPosition || (toPlayer && *cachedMarker != 0) {
 				t.Fatal("Reflect must use current position after player entry reset")
 			}
 			events = append(events, "defense")
 		} else {
-			if !toPlayer || len(events) != 1 || pos != missile.PrevPos || *cachedMarker != 1 || *cachedType != uint32(missile.TypeInd) {
+			if !toPlayer || len(events) != 1 || pos != missile.PreviousPosition || *cachedMarker != 1 || *cachedType != uint32(missile.TypeInd) {
 				t.Fatal("normal player common facing must follow attribution once")
 			}
 			events = append(events, "facing")

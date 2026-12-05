@@ -133,10 +133,10 @@ func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 			return obj.LifetimeStartFrame
 		},
 		LoadObjectX: func(obj *server.Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		LoadObjectY: func(obj *server.Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		LoadUseData: func(obj *server.Object) unsafe.Pointer {
 			return obj.UseData.Ptr
@@ -156,13 +156,13 @@ func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 		LoadFPS:            runtime.FPS,
 		LoadFrame:          runtime.Frame,
 		PointFXAtObject: func(code uint32, obj *server.Object) {
-			runtime.PointFX(code, obj.PosVec)
+			runtime.PointFX(code, obj.WorldPosition)
 		},
 		PointFXAtRecord: func(code uint32, rec *respawnRecord4EC5E0) {
 			runtime.PointFX(code, types.Pointf{X: rec.X, Y: rec.Y})
 		},
 		AudioAtObjectPosition: func(code uint32, obj *server.Object) {
-			runtime.AudioAtPosition(code, obj.PosVec)
+			runtime.AudioAtPosition(code, obj.WorldPosition)
 		},
 		AudioAtRecordPosition: func(code uint32, rec *respawnRecord4EC5E0) {
 			runtime.AudioAtPosition(code, types.Pointf{X: rec.X, Y: rec.Y})

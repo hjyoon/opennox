@@ -52,8 +52,8 @@ func TestPlayerDamageNPCCasterImpactNative4E17B0CRecords(t *testing.T) {
 					*health = server.HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 					v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags, v.Material = 71, object.ClassMonster, 0x11012, 0, 0x4000
 					v.UpdateData, v.HealthData, v.DamageFrame, v.DamageOrigin = unsafe.Pointer(ud), health, 77, types.Ptf(31, 47)
-					a.TypeInd, a.PrevPos = 713, types.Ptf(101, 103)
-					w.TypeInd, w.PrevPos = 1399, types.Ptf(17, 19)
+					a.TypeInd, a.PreviousPosition = 713, types.Ptf(101, 103)
+					w.TypeInd, w.PreviousPosition = 1399, types.Ptf(17, 19)
 					switch owner {
 					case "player-self":
 						a.ObjClass, a.UpdateData, w = object.ClassPlayer, unsafe.Pointer(playerUD), a
@@ -88,7 +88,7 @@ func TestPlayerDamageNPCCasterImpactNative4E17B0CRecords(t *testing.T) {
 					if !objectDamageDispatchCallNative(v, a, w, raw, object.DamageImpact) {
 						t.Fatal("native NPC caster IMPACT result")
 					}
-					position := w.PrevPos
+					position := w.PreviousPosition
 					if a == nil {
 						position = types.Pointf{}
 					}

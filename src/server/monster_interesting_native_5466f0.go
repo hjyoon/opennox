@@ -27,7 +27,7 @@ func (monster *Object) MonsterInterestingSoundNative5466F0(
 	heardPosition := (*types.Pointf)(unsafe.Pointer(&cachedUpdate.HeardSoundX))
 	if monster.ObjSubClass&(1<<10) != 0 || tileAt(heardPosition) != 6 {
 		if pathReachable(monster, heardPosition) {
-			if trace(monster.PosVec, *heardPosition) {
+			if trace(monster.WorldPosition, *heardPosition) {
 				// The direct-reaction path reloads the monster's current update and clocks.
 				monster.MonsterRecentSound545DA0(reactive)
 			} else {

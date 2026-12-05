@@ -73,7 +73,7 @@ func TestMonsterSpawnOriginalGlyphInventoryNative50E210(t *testing.T) {
 func TestMonsterSpawnOriginalGlyphLookupBeforeClassFilter(t *testing.T) {
 	s := new(Server)
 	defer s.MonsterSpawnFree50D820()
-	obj := &Object{UpdateData: unsafe.Pointer(new(MonsterUpdateData)), PosVec: types.Ptf(1, 2)}
+	obj := &Object{UpdateData: unsafe.Pointer(new(MonsterUpdateData)), WorldPosition: types.Ptf(1, 2)}
 	lookups := 0
 	rt := MonsterSpawnDeleteRuntime50E210{GlyphID: func() int { lookups++; return 77 }}
 	s.MonsterSpawnDelete50E210(obj, rt)

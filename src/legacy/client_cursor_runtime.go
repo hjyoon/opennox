@@ -94,7 +94,7 @@ func considerCursorDrawable_477050(candidate *client.Drawable, cursorWorld *imag
 		return
 	}
 
-	candidateDepth := server.X87TruncateSignedDWORD419A70(float32(int16(candidate.Elevation)) + float32(candidate.PosVec.Y) + candidate.ZSizeMin)
+	candidateDepth := server.X87TruncateSignedDWORD419A70(float32(int16(candidate.Elevation)) + float32(candidate.WorldPosition.Y) + candidate.ZSizeMin)
 	if highlightDepth := memmap.PtrUint32(0x5D4594, cursorHighlightDepthOffset_6E0148); candidateDepth > int32(*highlightDepth) {
 		*highlightDepth = uint32(candidateDepth)
 		SetCursorHighlight_6E0154(candidate)
@@ -119,7 +119,7 @@ func considerCursorDrawable_477050(candidate *client.Drawable, cursorWorld *imag
 func cursorHitsDrawableProjection_477140(drawable *client.Drawable, cursorWorld image.Point) bool {
 	toInt := server.X87TruncateSignedDWORD419A70
 	height := float32(int16(drawable.Elevation))
-	centerX, groundY := int32(drawable.PosVec.X), float32(drawable.PosVec.Y)
+	centerX, groundY := int32(drawable.WorldPosition.X), float32(drawable.WorldPosition.Y)
 	cursorX, cursorY := int32(cursorWorld.X), int32(cursorWorld.Y)
 	topY := toInt(groundY - drawable.ZSizeMax - height)
 	bottomY := toInt(groundY - drawable.ZSizeMin - height)
@@ -134,7 +134,7 @@ func cursorHitsDrawableProjection_477140(drawable *client.Drawable, cursorWorld 
 		return deltaX*deltaX+deltaY*deltaY < toInt(radius*radius)
 	case server.ShapeKindBox:
 		cursor := types.Pointf{X: float32(cursorX), Y: float32(cursorY)}
-		shapeOrigin := types.Pointf{X: float32(drawable.PosVec.X), Y: float32(bottomY)}
+		shapeOrigin := types.Pointf{X: float32(drawable.WorldPosition.X), Y: float32(bottomY)}
 		if server.MapPointInBox57B850(&shapeOrigin, &drawable.Shape, &cursor) {
 			return true
 		}

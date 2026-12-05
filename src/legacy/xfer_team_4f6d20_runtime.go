@@ -127,13 +127,13 @@ func teamXferNative4F6D20(
 				return (*server.FlagUpdateData4EA490)(object.UpdateData)
 			},
 			loadPositionX: func(object *server.Object) float32 {
-				return object.PosVec.X
+				return object.WorldPosition.X
 			},
 			storeUpdatePositionX: func(update *server.FlagUpdateData4EA490, value float32) {
 				update.Home.X = value
 			},
 			loadPositionY: func(object *server.Object) float32 {
-				return object.PosVec.Y
+				return object.WorldPosition.Y
 			},
 			storeUpdatePositionY: func(update *server.FlagUpdateData4EA490, value float32) {
 				update.Home.Y = value

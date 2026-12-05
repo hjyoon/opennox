@@ -67,7 +67,7 @@ func playerCollideNative4E8460(
 		mass:           func(obj *Object) float32 { return obj.Mass },
 		doorState:      func(obj *Object) uint8 { return obj.UpdateDataDoor().LockCode },
 		setState:       func(obj *Object, state uint32) { deps.setState(obj, PlayerState(state)) },
-		earthquake:     func(obj *Object, jiggle int32) { deps.earthquake(obj.PosVec, int(jiggle)) },
+		earthquake:     func(obj *Object, jiggle int32) { deps.earthquake(obj.WorldPosition, int(jiggle)) },
 		disableAbility: func(obj *Object, ability uint32) { deps.disableAbility(obj, Ability(ability)) },
 		balanceFloat:   deps.balanceFloat,
 		floatToInt:     deps.floatToInt,
@@ -83,13 +83,13 @@ func playerCollideNative4E8460(
 		wallTile:      func(wall *Wall) uint8 { return wall.TileIndex },
 		wallFlags:     deps.wallFlags,
 		audio:         deps.audio,
-		newPosY:       func(obj *Object) float32 { return obj.NewPos.Y },
-		newPosX:       func(obj *Object) float32 { return obj.NewPos.X },
+		newPosY:       func(obj *Object) float32 { return obj.NextPosition.Y },
+		newPosX:       func(obj *Object) float32 { return obj.NextPosition.X },
 		damageMap: func(x, y, damage int32, damageType uint32, source *Object) {
 			deps.damageMap(x, y, damage, object.DamageType(damageType), source)
 		},
 		damageClear: deps.damageClear,
-		move:        func(obj *Object) { deps.move(obj, obj.PrevPos) },
+		move:        func(obj *Object) { deps.move(obj, obj.PreviousPosition) },
 		hasEnchant: func(obj *Object, enchant uint32) int32 {
 			if obj.HasEnchant(EnchantID(enchant)) {
 				return 1
@@ -112,15 +112,15 @@ func playerBerserkBounceNative4E86E0(player, other *Object) {
 		mass: func(obj *Object) float32 { return obj.Mass },
 		velocity: func(obj *Object, axis int) float32 {
 			if axis == 0 {
-				return obj.VelVec.X
+				return obj.HorizontalVelocity.X
 			}
-			return obj.VelVec.Y
+			return obj.HorizontalVelocity.Y
 		},
 		store: func(obj *Object, axis int, value float32) {
 			if axis == 0 {
-				obj.VelVec.X = value
+				obj.HorizontalVelocity.X = value
 			} else {
-				obj.VelVec.Y = value
+				obj.HorizontalVelocity.Y = value
 			}
 		},
 	})

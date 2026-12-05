@@ -76,10 +76,10 @@ func objectReadOldNative4F4170(
 				objectSetOffRuntime4E7600(object)
 			},
 			rwPositionX: func(object *server.Object) {
-				object.PosVec.X = objectReadOldRWF32Native4F4170(cf, object.PosVec.X)
+				object.WorldPosition.X = objectReadOldRWF32Native4F4170(cf, object.WorldPosition.X)
 			},
 			rwPositionY: func(object *server.Object) {
-				object.PosVec.Y = objectReadOldRWF32Native4F4170(cf, object.PosVec.Y)
+				object.WorldPosition.Y = objectReadOldRWF32Native4F4170(cf, object.WorldPosition.Y)
 			},
 			rwOldPosition: func(x, y int32) (int32, int32) {
 				var buf [8]byte
@@ -89,22 +89,22 @@ func objectReadOldNative4F4170(
 				return int32(binary.LittleEndian.Uint32(buf[0:4])), int32(binary.LittleEndian.Uint32(buf[4:8]))
 			},
 			storePositionX: func(object *server.Object, value float32) {
-				object.PosVec.X = value
+				object.WorldPosition.X = value
 			},
 			storePositionY: func(object *server.Object, value float32) {
-				object.PosVec.Y = value
+				object.WorldPosition.Y = value
 			},
 			loadPositionX: func(object *server.Object) float32 {
-				return object.PosVec.X
+				return object.WorldPosition.X
 			},
 			loadPositionY: func(object *server.Object) float32 {
-				return object.PosVec.Y
+				return object.WorldPosition.Y
 			},
 			storeNewPositionX: func(object *server.Object, value float32) {
-				object.NewPos.X = value
+				object.NextPosition.X = value
 			},
 			storeNewPositionY: func(object *server.Object, value float32) {
-				object.NewPos.Y = value
+				object.NextPosition.Y = value
 			},
 			loadIDPointer: func(object *server.Object) unsafe.Pointer {
 				return object.IDPtr

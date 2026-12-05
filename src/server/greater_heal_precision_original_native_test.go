@@ -117,9 +117,9 @@ func TestGreaterHealPrecisionOriginal52F2E0Native(t *testing.T) {
 					caster.ObjClass = object.Class(c.CasterClass)
 					caster.ObjSubClass = 0
 					caster.ObjFlags = 0
-					caster.PosVec = types.Ptf(300, 300)
-					caster.NewPos = caster.PosVec
-					caster.VelVec = types.Ptf(0, 0)
+					caster.WorldPosition = types.Ptf(300, 300)
+					caster.NextPosition = caster.WorldPosition
+					caster.HorizontalVelocity = types.Ptf(0, 0)
 					caster.Buffs = c.Buffs
 					caster.HealthData = ch
 					caster.DamageFrame = 0
@@ -131,9 +131,9 @@ func TestGreaterHealPrecisionOriginal52F2E0Native(t *testing.T) {
 					target.ObjClass = object.ClassPlayer
 					target.ObjSubClass = 0
 					target.ObjFlags = object.Flags(c.TargetFlags)
-					target.PosVec = types.Ptf(310, 310)
-					target.NewPos = target.PosVec
-					target.VelVec = types.Ptf(0, 0)
+					target.WorldPosition = types.Ptf(310, 310)
+					target.NextPosition = target.WorldPosition
+					target.HorizontalVelocity = types.Ptf(0, 0)
 					target.Buffs = 0
 					target.HealthData = th
 					target.ObjOwner = nil

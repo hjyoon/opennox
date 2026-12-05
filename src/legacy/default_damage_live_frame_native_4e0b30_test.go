@@ -46,7 +46,7 @@ func TestDefaultDamageLiveFrameNative4E0B30CRecords(t *testing.T) {
 			target.UpdateData, target.HealthData = unsafe.Pointer(update), health
 			target.DamageType, target.DamageFrame = 99, 77
 			source.TypeInd, source.ObjClass, source.ObjFlags = 72, object.ClassPlayer, 0
-			source.UpdateData, source.PrevPos = unsafe.Pointer(playerUpdate), types.Ptf(-3, 7)
+			source.UpdateData, source.PreviousPosition = unsafe.Pointer(playerUpdate), types.Ptf(-3, 7)
 			weapon.TypeInd, weapon.ObjClass, weapon.ObjFlags, weapon.ObjSubClass = 777, object.ClassWand, 0, 0
 			weapon.InitData = unsafe.Pointer(initData)
 			for _, ptr := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), unsafe.Pointer(weapon), unsafe.Pointer(update), unsafe.Pointer(playerUpdate), unsafe.Pointer(player), unsafe.Pointer(health), unsafe.Pointer(initData)} {
@@ -58,7 +58,7 @@ func TestDefaultDamageLiveFrameNative4E0B30CRecords(t *testing.T) {
 			buffOff, calls := r.BuffOff, 0
 			r.BuffOff = func(owner *server.Object, id server.EnchantID) {
 				if owner != target || id != server.ENCHANT_INVISIBLE || update.LastHitKind != 1 || update.LastHitCode != 777 ||
-					target.DamageOrigin != source.PrevPos || target.DamageType != 99 || target.DamageFrame != 77 || srv.Frame() != 1400 {
+					target.DamageOrigin != source.PreviousPosition || target.DamageType != 99 || target.DamageFrame != 77 || srv.Frame() != 1400 {
 					t.Fatal("frame advancement ran outside the original hit prefix")
 				}
 				buffOff(owner, id)

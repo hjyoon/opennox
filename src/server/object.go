@@ -96,7 +96,7 @@ func (s *Server) CanSee(observer, target *Object, visibilityFlags int) bool {
 			goto checkBomberStealth
 		}
 		if int(observer.TypeInd) != s.Types.PixieID() || observer.ObjOwner == nil || !observer.ObjOwner.HasEnchant(ENCHANT_INFRAVISION) {
-			if math.Abs(float64(target.VelVec.X)) <= invisibleTargetMaxSpeed_5CA8FC && math.Abs(float64(target.VelVec.Y)) <= invisibleTargetMaxSpeed_5CA8FC {
+			if math.Abs(float64(target.HorizontalVelocity.X)) <= invisibleTargetMaxSpeed_5CA8FC && math.Abs(float64(target.HorizontalVelocity.Y)) <= invisibleTargetMaxSpeed_5CA8FC {
 				return false
 			}
 		}
@@ -370,20 +370,20 @@ func (s *serverObjects) FreeObject(obj *Object) int {
 func (s *serverObjects) NewObject(t *ObjectType) *Object {
 	obj := s.alloc.NewObject()
 	*obj = Object{
-		NetCode:      obj.NetCode,      // it is persisted by the allocator; so we basically reuse ID of the older object
-		TypeInd:      uint16(t.Ind2()), // TODO: why is it setting it and then overwriting again?
-		ObjClass:     t.Class(),
-		ObjSubClass:  t.SubClass(),
-		ObjFlags:     t.Flags(),
-		XStatusFlags: t.DefaultXStatusFlags,
-		Material:     uint16(t.Material()),
-		Experience:   t.Experience,
-		Worth:        uint32(t.Worth),
-		LinearDrag:   t.DefaultLinearDrag,
-		Mass:         t.Mass,
-		ZSize1:       t.ZSize1,
-		ZSize2:       t.ZSize2,
-		serverHandle: s.handle,
+		NetCode:            obj.NetCode,      // it is persisted by the allocator; so we basically reuse ID of the older object
+		TypeInd:            uint16(t.Ind2()), // TODO: why is it setting it and then overwriting again?
+		ObjClass:           t.Class(),
+		ObjSubClass:        t.SubClass(),
+		ObjFlags:           t.Flags(),
+		XStatusFlags:       t.DefaultXStatusFlags,
+		Material:           uint16(t.Material()),
+		Experience:         t.Experience,
+		Worth:              uint32(t.Worth),
+		LinearDrag:         t.DefaultLinearDrag,
+		Mass:               t.Mass,
+		CollisionHeightMin: t.CollisionHeightMin,
+		CollisionHeightMax: t.CollisionHeightMax,
+		serverHandle:       s.handle,
 	}
 	obj.Shape = t.Shape
 	if !obj.Flags().Has(object.FlagNoCollide) {
@@ -675,17 +675,17 @@ type Object struct {
 	ScriptIDVal      int32           // 11, 44; C int is fixed-width
 	TeamVal          ObjectTeam      // 12, 48
 
-	PosVec          types.Pointf // 14, 56
-	NewPos          types.Pointf // 16, 64
-	PrevPos         types.Pointf // 18, 72
-	VelVec          types.Pointf // 20, 80
-	ForceVec        types.Pointf // 22, 88
-	ExternalAccel   types.Pointf // PE32 offset 96. Force divided by mass accumulates here at 00548600.
-	Elevation       float32      // PE32 +0x68. Binary32 height written by the raise operation at 004E4710.
-	VerticalSpeed   float32      // PE32 offset 108. Added to height at 0051B977.
-	LinearDrag      float32      // PE32 offset 112. Horizontal drag used at 005119F8 and 0051B827.
-	BounceScaleBits uint32       // PE32 offset 116. Binary32 multiplier for rebound speed at 0051B9A5.
-	Mass            float32      // 30, 120
+	WorldPosition      types.Pointf `json:"PosVec"`   // PE32 +0x38. GAME.EXE 0051B821 and 0051B824 store the current world position.
+	NextPosition       types.Pointf `json:"NewPos"`   // PE32 +0x40. GAME.EXE 0051B840 and 0051B84A store the proposed position.
+	PreviousPosition   types.Pointf `json:"PrevPos"`  // PE32 +0x48. GAME.EXE 0051B45C and 0051B46B save the position before committing the move.
+	HorizontalVelocity types.Pointf `json:"VelVec"`   // PE32 +0x50. GAME.EXE 0051B82A and 0051B83A store the drag-scaled XY velocity.
+	MovementForce      types.Pointf `json:"ForceVec"` // PE32 +0x58. GAME.EXE 0051B815 and 0051B82D read the force added to horizontal velocity.
+	ExternalAccel      types.Pointf // PE32 offset 96. Force divided by mass accumulates here at 00548600.
+	Elevation          float32      // PE32 +0x68. Binary32 height written by the raise operation at 004E4710.
+	VerticalSpeed      float32      // PE32 offset 108. Added to height at 0051B977.
+	LinearDrag         float32      // PE32 offset 112. Horizontal drag used at 005119F8 and 0051B827.
+	BounceScaleBits    uint32       // PE32 offset 116. Binary32 multiplier for rebound speed at 0051B9A5.
+	Mass               float32      // 30, 120
 
 	Direction1            Dir16                     // 31, 124
 	Direction2            Dir16                     // 31, 126
@@ -700,10 +700,10 @@ type Object struct {
 	WarpDestXBits         uint32                    // PE32 offset 164. Binary32 relocation X coordinate, stored at 004EAC20.
 	WarpDestYBits         uint32                    // PE32 offset 168. Binary32 relocation Y coordinate, stored at 004EAC29.
 	Shape                 Shape                     // PE32 +0xAC. Shape read by the GAME.EXE collider update at 004E7290.
-	ZSize1                float32                   // 56, 224
-	ZSize2                float32                   // 57, 228
-	CollideP1             types.Pointf              // 58, 232
-	CollideP2             types.Pointf              // 60, 240
+	CollisionHeightMin    float32                   `json:"ZSize1"`    // PE32 +0xE0. The lower ZSIZE bound copied at 004E34F8.
+	CollisionHeightMax    float32                   `json:"ZSize2"`    // PE32 +0xE4. The upper ZSIZE bound copied at 004E34F8.
+	CollisionBoundsMin    types.Pointf              `json:"CollideP1"` // PE32 +0xE8. Minimum world X and Y read by the rectangle query at 00517D22 and 00517D41.
+	CollisionBoundsMax    types.Pointf              `json:"CollideP2"` // PE32 +0xF0. Maximum world X and Y read by the rectangle query at 00517D32 and 00517D51.
 	RectVisitGenerations  [maxRectQueryDepth]uint32 // PE32 +0xF8. GAME.EXE 00517D1D marks this object visited at the active query depth.
 	legacyMapIndex        [21]uint32                // 64, 256; original ABI32 slots, runtime state is owned by serverMap
 	Buffs                 uint32                    // 85, 340
@@ -971,7 +971,7 @@ func (obj *Object) Pos() types.Pointf {
 	if obj == nil {
 		return types.Pointf{}
 	}
-	return obj.PosVec
+	return obj.WorldPosition
 }
 
 func (obj *Object) Z() float32 {
@@ -982,14 +982,14 @@ func (obj *Object) Vel() types.Pointf {
 	if obj == nil {
 		return types.Pointf{}
 	}
-	return obj.VelVec
+	return obj.HorizontalVelocity
 }
 
 func (obj *Object) Force() types.Pointf {
 	if obj == nil {
 		return types.Pointf{}
 	}
-	return obj.ForceVec
+	return obj.MovementForce
 }
 
 func (obj *Object) Class() object.Class {
@@ -1241,9 +1241,9 @@ func (obj *Object) Push(p types.Pointf, force float32) {
 	obj.ApplyForce(vec.Mul(force))
 }
 
-// ApplyForce adds a new force vector to the object. If another force in effect, it will adds up.
-func (obj *Object) ApplyForce(p types.Pointf) {
-	obj.ForceVec = obj.ForceVec.Add(p)
+// ApplyForce accumulates the force used by the horizontal velocity update.
+func (obj *Object) ApplyForce(force types.Pointf) {
+	obj.MovementForce = obj.MovementForce.Add(force)
 }
 
 func (obj *Object) PushTo(p types.Pointf) {

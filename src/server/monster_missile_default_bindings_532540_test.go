@@ -43,18 +43,18 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 				t.Fatal("ordinary owner factory")
 			}
 			u.UpdateData = unsafe.Pointer(d)
-			u.PosVec = types.Ptf(300, 300)
+			u.WorldPosition = types.Ptf(300, 300)
 			u.Shape.Circle.Radius = 10
 			u.Direction1 = 0
 			if mode == "outside-map" {
-				u.PosVec.X = -50
+				u.WorldPosition.X = -50
 			}
 			d.MonsterDef = definition
 			d.SoundSet = unsafe.Pointer(&sounds[0])
 			d.AnimationFrame = 2
 			d.AIStackIndex = 0
 			d.AIStack[0].Action = uint32(ai.ACTION_MISSILE_ATTACK)
-			d.AIStack[0].SetArgs(types.Ptf(u.PosVec.X+30, 340))
+			d.AIStack[0].SetArgs(types.Ptf(u.WorldPosition.X+30, 340))
 			copy(definition.MissileThingName[:], "NativeMissileProjectile")
 			if mode == "missing-type" {
 				clear(definition.MissileThingName[:])
@@ -62,7 +62,7 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 			}
 			// Confirm the real map's clear/blocked outcomes independently, before
 			// observing what the native action chooses to create or delete.
-			if got := s.MapTraceRay(u.PosVec, types.Ptf(u.PosVec.X+20, 304), 5); got != (mode != "outside-map") {
+			if got := s.MapTraceRay(u.WorldPosition, types.Ptf(u.WorldPosition.X+20, 304), 5); got != (mode != "outside-map") {
 				t.Fatal("empty-map trace control")
 			}
 			before := s.Objs.Alive
@@ -76,7 +76,7 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 					audio++
 				},
 				CreateObjectAt: func(o, owner *Object, pos types.Pointf) {
-					if created != nil || owner != u || pos != types.Ptf(u.PosVec.X+14, 300) {
+					if created != nil || owner != u || pos != types.Ptf(u.WorldPosition.X+14, 300) {
 						t.Fatal("ordinary creation binding")
 					}
 					created = o
@@ -112,7 +112,7 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(o)) <= math.MaxUint32 {
 				t.Fatal("ordinary projectile pointer below4GiB")
 			}
-			if mode == "clear-map" && (o.VelVec.X <= 0 || o.VelVec.Y <= 0 || o.Direction1 != u.Direction1 || o.Direction2 != u.Direction1) {
+			if mode == "clear-map" && (o.HorizontalVelocity.X <= 0 || o.HorizontalVelocity.Y <= 0 || o.Direction1 != u.Direction1 || o.Direction2 != u.Direction1) {
 				t.Fatal("ordinary created projectile final trajectory/directions")
 			}
 		})

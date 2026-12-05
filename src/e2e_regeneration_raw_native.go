@@ -129,7 +129,7 @@ func (f *e2eRawRegenerationFixture) prepare() error {
 	if f.robeOwner == nil || f.robeOwner.HealthData == nil || f.robeOwner.UpdateData == nil || f.robeOwner.CarryCapacity == 0 {
 		return fmt.Errorf("actual stock NPC constructor required for class-admitted robe inventory")
 	}
-	noxServer.CreateObjectAt(f.robeOwner, f.host, f.host.PosVec.Add(types.Ptf(32, 0)))
+	noxServer.CreateObjectAt(f.robeOwner, f.host, f.host.WorldPosition.Add(types.Ptf(32, 0)))
 	noxServer.ObjectsAddPending()
 	f.robeHealth = f.robeOwner.HealthData
 	f.robeMaximum, f.robeSavedHP = f.robeHealth.Max, f.robeHealth.Cur

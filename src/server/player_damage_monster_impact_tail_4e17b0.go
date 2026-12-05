@@ -14,7 +14,7 @@ func playerDamageMonsterImpactBlock4E17B0(
 	target, source, weapon *Object, cached playerDamageGreatSwordContext4E17B0,
 	damage int32, typ object.DamageType, r PlayerDamageRuntime4E17B0,
 ) (applicable, handled, result bool) {
-	if !r.BlockDirection(target, weapon.PrevPos) {
+	if !r.BlockDirection(target, weapon.PreviousPosition) {
 		return false, false, false
 	}
 	reject := func(reason string) (bool, bool, bool) {

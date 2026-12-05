@@ -72,7 +72,7 @@ func TestBasicSenderOrdinaryBindings5187E0(t *testing.T) {
 			for path := 0; path < 3; path++ {
 				t.Run(fmt.Sprintf("path%d", path), func(t *testing.T) {
 					s.NetList.ResetAll()
-					*unit = server.Object{ObjClass: tc.class, ObjSubClass: tc.sub, TypeInd: 73, NetCode: 0x2345, Extent: 0x1234, PosVec: types.Ptf(256.75, -123.75), DamageFrame: 100}
+					*unit = server.Object{ObjClass: tc.class, ObjSubClass: tc.sub, TypeInd: 73, NetCode: 0x2345, Extent: 0x1234, WorldPosition: types.Ptf(256.75, -123.75), DamageFrame: 100}
 					*update = server.MonsterGenUpdateData{}
 					update.HealthSamples[3] = 211
 					*hp = server.HealthData{Cur: 199}

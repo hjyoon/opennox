@@ -248,7 +248,7 @@ func (sc *e2eScenario) AssertObjectiveGameMode(mode, name string) {
 				}
 			}
 			e2eLog.Printf("OBJECTIVE OBJECT: mode=%s obj=%p update=%p team=%d minimap=%t pos=(%.3f,%.3f)",
-				flag, obj, obj.UpdateData, obj.TeamVal.ID, player.MinimapTracks(obj), obj.PosVec.X, obj.PosVec.Y)
+				flag, obj, obj.UpdateData, obj.TeamVal.ID, player.MinimapTracks(obj), obj.WorldPosition.X, obj.WorldPosition.Y)
 		}
 		if count == 0 || (flag == noxflags.GameModeCTF && count < 2) || (flag == noxflags.GameModeFlagBall && count != 1) {
 			e2eError(fmt.Errorf("objective mode %s has unexpected objective count %d", flag, count))
@@ -301,8 +301,8 @@ func (sc *e2eScenario) ApproachFlagball(name string) {
 			return
 		}
 		sc.objective.ball = ball
-		asObjectS(player).SetPos(ball.PosVec)
-		e2eLog.Printf("FLAGBALL APPROACH: ball=%p player=%p team=%d pos=%v frame=%d", ball, player, player.TeamVal.ID, ball.PosVec, noxServer.Frame())
+		asObjectS(player).SetPos(ball.WorldPosition)
+		e2eLog.Printf("FLAGBALL APPROACH: ball=%p player=%p team=%d pos=%v frame=%d", ball, player, player.TeamVal.ID, ball.WorldPosition, noxServer.Frame())
 	})
 }
 
@@ -361,8 +361,8 @@ func (sc *e2eScenario) ApproachFlagballGoal(name string) {
 		sc.objective.team = team
 		sc.objective.playerScore = player.Score
 		sc.objective.teamScore = team.Score
-		asObjectS(player.PlayerUnit).SetPos(goal.PosVec)
-		e2eLog.Printf("FLAGBALL GOAL APPROACH: goal=%p goal_team=%d carrier_team=%d player_score=%d team_score=%d pos=%v frame=%d", goal, goal.TeamVal.ID, team.ID(), player.Score, team.Score, goal.PosVec, noxServer.Frame())
+		asObjectS(player.PlayerUnit).SetPos(goal.WorldPosition)
+		e2eLog.Printf("FLAGBALL GOAL APPROACH: goal=%p goal_team=%d carrier_team=%d player_score=%d team_score=%d pos=%v frame=%d", goal, goal.TeamVal.ID, team.ID(), player.Score, team.Score, goal.WorldPosition, noxServer.Frame())
 	})
 }
 
@@ -377,18 +377,18 @@ func (sc *e2eScenario) AssertFlagballScored(name string) {
 		atStart := false
 		startType := uint16(noxServer.Types.IndByID("GameBallStart"))
 		for obj := noxServer.Objs.First(); obj != nil; obj = obj.Next() {
-			if obj.TypeInd == startType && obj.PosVec == ball.PosVec {
+			if obj.TypeInd == startType && obj.WorldPosition == ball.WorldPosition {
 				atStart = true
 				break
 			}
 		}
 		if ball.ObjOwner != nil || update.LastCarrier != nil || !atStart ||
 			ball.Flags().HasAny(object.FlagDead|object.FlagDestroyed|object.FlagNoCollide) ||
-			ball.HealthData == nil || ball.HealthData.Cur != ball.HealthData.Max || ball.VelVec != (types.Pointf{}) {
-			e2eError(fmt.Errorf("scored FlagBall did not respawn: ball=%p owner=%p carrier=%p start=%t flags=%v pos=%v velocity=%v", ball, ball.ObjOwner, update.LastCarrier, atStart, ball.Flags(), ball.PosVec, ball.VelVec))
+			ball.HealthData == nil || ball.HealthData.Cur != ball.HealthData.Max || ball.HorizontalVelocity != (types.Pointf{}) {
+			e2eError(fmt.Errorf("scored FlagBall did not respawn: ball=%p owner=%p carrier=%p start=%t flags=%v pos=%v velocity=%v", ball, ball.ObjOwner, update.LastCarrier, atStart, ball.Flags(), ball.WorldPosition, ball.HorizontalVelocity))
 			return
 		}
-		e2eLog.Printf("FLAGBALL SCORED: ball=%p goal=%p player_score=%d team_score=%d owner=%p carrier=%p pos=%v frame=%d", ball, sc.objective.goal, noxServer.Players.Host().Score, sc.objective.team.Score, ball.ObjOwner, update.LastCarrier, ball.PosVec, noxServer.Frame())
+		e2eLog.Printf("FLAGBALL SCORED: ball=%p goal=%p player_score=%d team_score=%d owner=%p carrier=%p pos=%v frame=%d", ball, sc.objective.goal, noxServer.Players.Host().Score, sc.objective.team.Score, ball.ObjOwner, update.LastCarrier, ball.WorldPosition, noxServer.Frame())
 	})
 }
 
@@ -429,8 +429,8 @@ func (sc *e2eScenario) ApproachStockCrown(name string) {
 		e2e.groundItemWireCode = uint16(noxServer.GetUnitNetCode(crown))
 		e2e.groundItemDropped = nil
 		e2e.groundItemDropChecks = 0
-		asObjectS(player).SetPos(crown.PosVec)
-		e2eLog.Printf("CROWN APPROACH: crown=%p update=%p player=%p pickup=%p drop=%p pos=%v frame=%d", crown, crown.UpdateData, player, crown.Pickup.Ptr, crown.Drop.Ptr, crown.PosVec, noxServer.Frame())
+		asObjectS(player).SetPos(crown.WorldPosition)
+		e2eLog.Printf("CROWN APPROACH: crown=%p update=%p player=%p pickup=%p drop=%p pos=%v frame=%d", crown, crown.UpdateData, player, crown.Pickup.Ptr, crown.Drop.Ptr, crown.WorldPosition, noxServer.Frame())
 	})
 }
 

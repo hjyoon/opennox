@@ -33,7 +33,7 @@ func playerObserverPrepare_4E62F0(
 
 func playerObserverCopyCameraPos_4E62F0(cameraTarget func() *server.Object, setCameraPos func(types.Pointf)) {
 	if target := cameraTarget(); target != nil {
-		setCameraPos(target.PosVec)
+		setCameraPos(target.WorldPosition)
 	}
 }
 
@@ -57,8 +57,8 @@ func playerObserverClosestOwnedMonster_4E6800(
 		}
 		// The callback receives a pointer to Player.ViewCenterPos in GAME.EXE,
 		// so it reloads the live center for every visited object.
-		dx := float64(candidate.PosVec.X) - float64(center.X)
-		dy := float64(candidate.PosVec.Y) - float64(center.Y)
+		dx := float64(candidate.WorldPosition.X) - float64(center.X)
+		dy := float64(candidate.WorldPosition.Y) - float64(center.Y)
 		dist := dx*dx + dy*dy
 		if !(dist >= float64(best)) {
 			found = candidate

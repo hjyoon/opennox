@@ -30,7 +30,7 @@ func moveToNativeRetryFixture5443F0(t *testing.T, action ai.ActionType) (*Server
 	t.Cleanup(freeUnit)
 	update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 	t.Cleanup(freeUpdate)
-	*unit = Object{ObjClass: object.ClassMonster, SpeedBase: 2, PosVec: types.Ptf(100, 200), serverHandle: s.handle, UpdateData: unsafe.Pointer(update)}
+	*unit = Object{ObjClass: object.ClassMonster, SpeedBase: 2, WorldPosition: types.Ptf(100, 200), serverHandle: s.handle, UpdateData: unsafe.Pointer(update)}
 	*update = MonsterUpdateData{AIStackIndex: 0, StatusFlags: object.MonStatusCanSeeFriends}
 	update.AIStack[0].Action = uint32(action)
 	update.AIStack[0].SetArgs(types.Ptf(300, 400), uint32(0))

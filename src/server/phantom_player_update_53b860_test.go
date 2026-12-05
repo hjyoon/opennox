@@ -30,17 +30,17 @@ func TestPhantomPlayerUpdateDataNativeLayout53B860(t *testing.T) {
 
 func TestPhantomPlayerUpdateNative53B860TracksTarget(t *testing.T) {
 	target := &Object{
-		PosVec:     types.Ptf(120, 250),
-		Direction1: 200,
+		WorldPosition: types.Ptf(120, 250),
+		Direction1:    200,
 	}
 	update := &PhantomPlayerUpdateData{
 		Target:   target,
 		Position: types.Ptf(100, 200),
 	}
 	source := &Object{
-		NewPos:     types.Ptf(-1, -2),
-		Direction2: 17,
-		UpdateData: unsafe.Pointer(update),
+		NextPosition: types.Ptf(-1, -2),
+		Direction2:   17,
+		UpdateData:   unsafe.Pointer(update),
 	}
 	deleted := false
 
@@ -49,8 +49,8 @@ func TestPhantomPlayerUpdateNative53B860TracksTarget(t *testing.T) {
 	if deleted {
 		t.Fatal("phantom was deleted inside the 400-unit radius")
 	}
-	if source.NewPos != update.Position {
-		t.Fatalf("NewPos = %v, want %v", source.NewPos, update.Position)
+	if source.NextPosition != update.Position {
+		t.Fatalf("NewPos = %v, want %v", source.NextPosition, update.Position)
 	}
 	if source.Direction2 != 72 {
 		t.Fatalf("Direction2 = %d, want 72", source.Direction2)
@@ -60,15 +60,15 @@ func TestPhantomPlayerUpdateNative53B860TracksTarget(t *testing.T) {
 }
 
 func TestPhantomPlayerUpdateNative53B860KeepsExactBoundary(t *testing.T) {
-	target := &Object{PosVec: types.Ptf(500, 200), Direction1: 255}
+	target := &Object{WorldPosition: types.Ptf(500, 200), Direction1: 255}
 	update := &PhantomPlayerUpdateData{Target: target, Position: types.Ptf(100, 200)}
 	source := &Object{UpdateData: unsafe.Pointer(update)}
 	deleted := false
 
 	phantomPlayerUpdateNative53B860(source, func(*Object) { deleted = true })
 
-	if deleted || source.NewPos != update.Position || source.Direction2 != 127 {
-		t.Fatalf("deleted/NewPos/Direction2 = %t/%v/%d, want false/%v/127", deleted, source.NewPos, source.Direction2, update.Position)
+	if deleted || source.NextPosition != update.Position || source.Direction2 != 127 {
+		t.Fatalf("deleted/NewPos/Direction2 = %t/%v/%d, want false/%v/127", deleted, source.NextPosition, source.Direction2, update.Position)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(update.Target)) <= math.MaxUint32 {
 		t.Fatalf("target pointer = %p, want address above the PE32 range", update.Target)
@@ -78,12 +78,12 @@ func TestPhantomPlayerUpdateNative53B860KeepsExactBoundary(t *testing.T) {
 }
 
 func TestPhantomPlayerUpdateNative53B860DeletesOutsideRadius(t *testing.T) {
-	target := &Object{PosVec: types.Ptf(501, 200), Direction1: 90}
+	target := &Object{WorldPosition: types.Ptf(501, 200), Direction1: 90}
 	update := &PhantomPlayerUpdateData{Target: target, Position: types.Ptf(100, 200)}
 	source := &Object{
-		NewPos:     types.Ptf(7, 8),
-		Direction2: 33,
-		UpdateData: unsafe.Pointer(update),
+		NextPosition: types.Ptf(7, 8),
+		Direction2:   33,
+		UpdateData:   unsafe.Pointer(update),
 	}
 	var deleted *Object
 
@@ -92,8 +92,8 @@ func TestPhantomPlayerUpdateNative53B860DeletesOutsideRadius(t *testing.T) {
 	if deleted != source {
 		t.Fatalf("deleted = %p, want %p", deleted, source)
 	}
-	if source.NewPos != (types.Ptf(7, 8)) || source.Direction2 != 33 {
-		t.Fatalf("state changed to NewPos=%v Direction2=%d", source.NewPos, source.Direction2)
+	if source.NextPosition != (types.Ptf(7, 8)) || source.Direction2 != 33 {
+		t.Fatalf("state changed to NewPos=%v Direction2=%d", source.NextPosition, source.Direction2)
 	}
 	runtime.KeepAlive(target)
 	runtime.KeepAlive(update)
@@ -102,12 +102,12 @@ func TestPhantomPlayerUpdateNative53B860DeletesOutsideRadius(t *testing.T) {
 func TestPhantomPlayerUpdateNative53B860DeletesNaNDistance(t *testing.T) {
 	// Historical test identity retained. Complete original 0053B860 keeps
 	// the unordered distance and writes 7fc00000/43480000 with direction 0080.
-	target := &Object{PosVec: types.Ptf(float32(math.NaN()), 200)}
+	target := &Object{WorldPosition: types.Ptf(float32(math.NaN()), 200)}
 	update := &PhantomPlayerUpdateData{Target: target, Position: types.Ptf(100, 200)}
 	source := &Object{
-		NewPos:     types.Ptf(7, 8),
-		Direction2: 33,
-		UpdateData: unsafe.Pointer(update),
+		NextPosition: types.Ptf(7, 8),
+		Direction2:   33,
+		UpdateData:   unsafe.Pointer(update),
 	}
 	var deleted *Object
 
@@ -116,8 +116,8 @@ func TestPhantomPlayerUpdateNative53B860DeletesNaNDistance(t *testing.T) {
 	if deleted != nil {
 		t.Fatalf("deleted = %p, want nil for the original unordered gate", deleted)
 	}
-	if math.Float32bits(source.NewPos.X) != 0x7fc00000 || math.Float32bits(source.NewPos.Y) != 0x43480000 || source.Direction2 != 128 {
-		t.Fatalf("original unordered state differs: NewPos=%v Direction2=%d", source.NewPos, source.Direction2)
+	if math.Float32bits(source.NextPosition.X) != 0x7fc00000 || math.Float32bits(source.NextPosition.Y) != 0x43480000 || source.Direction2 != 128 {
+		t.Fatalf("original unordered state differs: NewPos=%v Direction2=%d", source.NextPosition, source.Direction2)
 	}
 	runtime.KeepAlive(target)
 	runtime.KeepAlive(update)

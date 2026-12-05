@@ -129,17 +129,17 @@ func testBlackPowderOriginal(t *testing.T, row blackPowderRowOriginal) {
 		if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(objs[n])) <= math.MaxUint32 {
 			t.Fatal("native object frame below 4 GiB")
 		}
-		*objs[n] = Object{PosVec: types.Ptf(float32(900+n), float32(950+n)), PendingSyncMask: 0x11223344, ObjFlags: 0x40}
+		*objs[n] = Object{WorldPosition: types.Ptf(float32(900+n), float32(950+n)), PendingSyncMask: 0x11223344, ObjFlags: 0x40}
 	}
 	source := objs[0]
-	source.PosVec = rigidPointOriginal(i.Position)
+	source.WorldPosition = rigidPointOriginal(i.Position)
 	source.LifetimeStartFrame = i.Creation
 	source.StateFrame = i.Fuse
 	for n, p := range frames {
 		want[n] = bytes.Clone(p)
 		o := objs[n]
-		binary.LittleEndian.PutUint32(want[n][32+unsafe.Offsetof(o.PosVec):], row.Objects[n][0])
-		binary.LittleEndian.PutUint32(want[n][36+unsafe.Offsetof(o.PosVec):], row.Objects[n][1])
+		binary.LittleEndian.PutUint32(want[n][32+unsafe.Offsetof(o.WorldPosition):], row.Objects[n][0])
+		binary.LittleEndian.PutUint32(want[n][36+unsafe.Offsetof(o.WorldPosition):], row.Objects[n][1])
 		binary.LittleEndian.PutUint32(want[n][32+unsafe.Offsetof(o.StateFrame):], row.Objects[n][3])
 	}
 	frame, fps, cache := i.Frame, i.FPS, i.Cache
@@ -147,7 +147,7 @@ func testBlackPowderOriginal(t *testing.T, row blackPowderRowOriginal) {
 	state := func() blackPowderStateOriginal {
 		s := blackPowderStateOriginal{Objects: make([][6]uint32, 5), Cache: cache, Frame: frame, FPS: fps, RNG: random.Index()}
 		for n, o := range objs {
-			s.Objects[n] = [6]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), o.LifetimeStartFrame, o.StateFrame, o.PendingSyncMask, uint32(o.ObjFlags)}
+			s.Objects[n] = [6]uint32{math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), o.LifetimeStartFrame, o.StateFrame, o.PendingSyncMask, uint32(o.ObjFlags)}
 		}
 		return s
 	}
@@ -163,7 +163,7 @@ func testBlackPowderOriginal(t *testing.T, row blackPowderRowOriginal) {
 		mutated = true
 		switch i.MutationAction {
 		case "position":
-			source.PosVec = types.Ptf(600.1, -300.2)
+			source.WorldPosition = types.Ptf(600.1, -300.2)
 		case "frame":
 			frame = 200
 		case "fps":
@@ -261,7 +261,7 @@ func testBlackPowderOriginal(t *testing.T, row blackPowderRowOriginal) {
 			stage := fmt.Sprintf("create:%d", round)
 			observe(stage, objIndex(o), objIndex(owner), math.Float32bits(p.X), math.Float32bits(p.Y), 0)
 			mutate(stage)
-			o.PosVec = p
+			o.WorldPosition = p
 		},
 		setDecayTime: func(o *Object, delay uint32) {
 			stage := fmt.Sprintf("decay:%d", round)

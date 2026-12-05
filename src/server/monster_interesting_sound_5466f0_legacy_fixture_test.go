@@ -31,7 +31,7 @@ func monsterInterestingSound5466F0(unit *Object, hooks monsterInterestingSoundHo
 	pos := types.Pointf{X: update.HeardSoundX, Y: update.HeardSoundY}
 	if unit.ObjSubClass.AsMonster().Has(object.MonsterImmuneFire) || hooks.tileAt(pos) != 6 {
 		if hooks.pathReachable(unit, &pos) {
-			if hooks.trace(unit.PosVec, pos) {
+			if hooks.trace(unit.WorldPosition, pos) {
 				hooks.push(ai.DEPENDENCY_NO_INTERESTING_SOUND)
 				hooks.push(ai.DEPENDENCY_NO_VISIBLE_ENEMY)
 				hooks.push(ai.ACTION_WAIT, frame+uint32(hooks.random(int(hooks.tickRate()), 2*int(hooks.tickRate()))))

@@ -24,8 +24,8 @@ func boxBoxCollision550F80(first, second *Object, hooks boxBoxCollisionHooks550F
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
 	k := float64(boxBoxSqrtHalf550F80)
 	bounds := func(obj *Object) (x, y, minX, minY, maxX, maxY float32) {
-		x = spill(mul(add(float64(obj.NewPos.X), memory(obj.NewPos.Y)), k))
-		y = spill(mul(sub(float64(obj.NewPos.Y), memory(obj.NewPos.X)), k))
+		x = spill(mul(add(float64(obj.NextPosition.X), memory(obj.NextPosition.Y)), k))
+		y = spill(mul(sub(float64(obj.NextPosition.Y), memory(obj.NextPosition.X)), k))
 		halfW := mul(float64(obj.Shape.Box.Width), .5)
 		halfH := spill(mul(float64(obj.Shape.Box.Height), .5))
 		return x, y, spill(sub(float64(x), halfW)), spill(sub(float64(y), memory(halfH))),
@@ -37,8 +37,8 @@ func boxBoxCollision550F80(first, second *Object, hooks boxBoxCollisionHooks550F
 		return
 	}
 	hooks.addCollision(second, first, types.Ptf(
-		spill(sub(float64(second.NewPos.X), memory(first.NewPos.X))),
-		spill(sub(float64(second.NewPos.Y), memory(first.NewPos.Y))),
+		spill(sub(float64(second.NextPosition.X), memory(first.NextPosition.X))),
+		spill(sub(float64(second.NextPosition.Y), memory(first.NextPosition.Y))),
 	))
 	canPush := first.ObjFlags&8 == 0 && second.ObjFlags&8 == 0
 	if (uint8(first.ObjClass)&6 == 0 || second.ObjFlags&0x2000 == 0) && canPush {

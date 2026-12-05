@@ -72,8 +72,8 @@ func wallAttachNativeOffsets410390() [5]uintptr {
 	var drawable client.Drawable
 	var wall server.Wall
 	return [5]uintptr{
-		unsafe.Offsetof(drawable.PosVec) + unsafe.Offsetof(drawable.PosVec.X),
-		unsafe.Offsetof(drawable.PosVec) + unsafe.Offsetof(drawable.PosVec.Y),
+		unsafe.Offsetof(drawable.WorldPosition) + unsafe.Offsetof(drawable.WorldPosition.X),
+		unsafe.Offsetof(drawable.WorldPosition) + unsafe.Offsetof(drawable.WorldPosition.Y),
 		unsafe.Offsetof(wall.WallFlags),
 		unsafe.Offsetof(wall.ClientDoorDrawable),
 		unsafe.Offsetof(wall.AudioZoneWord),

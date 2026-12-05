@@ -27,8 +27,8 @@ func TestMonsterActionDeadStart544D80ZombieDurationNearestControl(t *testing.T) 
 	deadFunc := unsafe.Pointer(new(byte))
 	update.MonsterDef = &MonsterDef{DeadCallback: deadFunc}
 	unit.ObjFlags = object.FlagDead
-	unit.VelVec = types.Ptf(1, 2)
-	unit.ForceVec = types.Ptf(3, 4)
+	unit.HorizontalVelocity = types.Ptf(1, 2)
+	unit.MovementForce = types.Ptf(3, 4)
 	unit.ExternalAccel = types.Ptf(5, 6)
 	var events []string
 	runtime := MonsterActionDeadRuntime544D80{
@@ -37,9 +37,9 @@ func TestMonsterActionDeadStart544D80ZombieDurationNearestControl(t *testing.T) 
 		IsZombie:        func(got *Object) bool { return got == unit },
 		CanDeadFunc:     func(got unsafe.Pointer) bool { return got == deadFunc },
 		DeadFunc: func(got unsafe.Pointer, obj *Object) {
-			if got != deadFunc || obj != unit || unit.VelVec != (types.Pointf{}) ||
-				unit.ForceVec != (types.Pointf{}) || unit.ExternalAccel != (types.Pointf{}) {
-				t.Fatalf("dead callback state = %p/%p/%v/%v/%v", got, obj, unit.VelVec, unit.ForceVec, unit.ExternalAccel)
+			if got != deadFunc || obj != unit || unit.HorizontalVelocity != (types.Pointf{}) ||
+				unit.MovementForce != (types.Pointf{}) || unit.ExternalAccel != (types.Pointf{}) {
+				t.Fatalf("dead callback state = %p/%p/%v/%v/%v", got, obj, unit.HorizontalVelocity, unit.MovementForce, unit.ExternalAccel)
 			}
 			events = append(events, "dead")
 		},
@@ -78,7 +78,7 @@ func TestMonsterActionDeadStart544D80ZombieDurationNearestControl(t *testing.T) 
 func TestMonsterActionDeadStart544D80ZombiePreflightsDuration(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	unit.UpdateDataMonster().MonsterDef = &MonsterDef{}
-	unit.VelVec = types.Ptf(1, 2)
+	unit.HorizontalVelocity = types.Ptf(1, 2)
 	before := *unit
 	var reason string
 	if new(Server).MonsterActionDeadStart544D80(unit, MonsterActionDeadRuntime544D80{
@@ -98,7 +98,7 @@ func TestMonsterActionDeadUpdate544EC0BurningZombiePriority(t *testing.T) {
 	s := new(Server)
 	s.SetFrame(100)
 	unit := monsterActionTestObject50A910(t)
-	unit.PosVec = types.Ptf(321, 654)
+	unit.WorldPosition = types.Ptf(321, 654)
 	update := unit.UpdateDataMonster()
 	update.ActionResetFrame = 1
 	update.ZombieReviveDelay = 2
@@ -108,7 +108,7 @@ func TestMonsterActionDeadUpdate544EC0BurningZombiePriority(t *testing.T) {
 	if !s.MonsterActionDeadUpdate544EC0(unit, MonsterActionDeadRuntime544D80{
 		IsZombie: func(*Object) bool { return true },
 		SparkExplosion: func(position types.Pointf, strength byte) {
-			if position != unit.PosVec || strength != 100 {
+			if position != unit.WorldPosition || strength != 100 {
 				t.Fatalf("spark explosion = %v/%d", position, strength)
 			}
 			events = append(events, "spark")
@@ -293,7 +293,7 @@ func TestScriptRaiseZombie516D00NonDeadIsNoOp(t *testing.T) {
 func TestZombieBurnDelete544CE0PlayerOwnerReloadsIndex(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	unit.ObjSubClass = 0x1ff
-	unit.PosVec = types.Ptf(10, 20)
+	unit.WorldPosition = types.Ptf(10, 20)
 	firstPlayer := &Player{PlayerInd: 4}
 	secondPlayer := &Player{PlayerInd: 9}
 	ownerUpdate := &PlayerUpdateData{Player: firstPlayer}
@@ -319,7 +319,7 @@ func TestZombieBurnDelete544CE0PlayerOwnerReloadsIndex(t *testing.T) {
 				t.Fatalf("reward unit = %p, want %p", got, unit)
 			}
 			events = append(events, "reward")
-			unit.PosVec = types.Ptf(30, 40)
+			unit.WorldPosition = types.Ptf(30, 40)
 		},
 		MakeScorch: func(position types.Pointf, kind int) {
 			if position != (types.Ptf(30, 40)) || kind != 1 {

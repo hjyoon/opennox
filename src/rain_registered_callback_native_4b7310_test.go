@@ -231,7 +231,7 @@ func testRegisteredRainChild4B7310(t *testing.T, name string) {
 			case "negative":
 				source.Elevation = 0xfffe
 			case "outside":
-				source.PosVec.X = 400
+				source.WorldPosition.X = 400
 			case "tiny":
 				source.Elevation = 1
 			}

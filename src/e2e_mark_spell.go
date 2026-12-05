@@ -53,7 +53,7 @@ func (f *e2eMarkFixture) prepare() {
 			return
 		}
 	}
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	var err error
 	f.origin, f.direction, err = e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
@@ -80,7 +80,7 @@ func (f *e2eMarkFixture) prepare() {
 	bound := f.host.Shape.Circle.Radius + f.npc.Shape.Circle.Radius + 4
 	old24Intersects := !e2eWarriorLaneMissesCircle(f.origin, laneEnd, oldPoint, bound)
 	if !laneClear {
-		e2eError(fmt.Errorf("Mark stock NPC placement still obstructs the verified player input lane: host-radius=%g NPC-radius=%g NPC-position=%v", f.host.Shape.Circle.Radius, f.npc.Shape.Circle.Radius, f.npc.PosVec))
+		e2eError(fmt.Errorf("Mark stock NPC placement still obstructs the verified player input lane: host-radius=%g NPC-radius=%g NPC-position=%v", f.host.Shape.Circle.Radius, f.npc.Shape.Circle.Radius, f.npc.WorldPosition))
 		return
 	}
 	e2eLog.Printf("MARK INPUT LAYOUT: level=%d host-radius=%g npc-radius=%g old24-intersects=%t actual-lane-clear=%t", f.level, f.host.Shape.Circle.Radius, f.npc.Shape.Circle.Radius, old24Intersects, laneClear)
@@ -138,14 +138,14 @@ func (f *e2eMarkFixture) cast(ordinal int) {
 	// Position and WAIT are input setup only. No marker, charge, timestamp,
 	// owner, health, mana, packet, sound, or pixel output is supplied.
 	asObjectS(f.host).SetPos(point)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	data := f.host.UpdateDataPlayer()
 	before, charges, frame := data.TeleportMarkers, data.TeleportMarkerCharges, noxServer.Frame()
 	api := noxServer.noxScriptP()
 	api.CastSpellLvl(nsp.Spell("SPELL_MARK"), f.level, api.toObj(f.host), api.toObj(f.host))
 	marker := data.TeleportMarkers[index]
 	if marker == nil || marker.ObjectTypeC() == nil || marker.ObjectTypeC().ID() != fmt.Sprintf("TeleportGlyph%d", index+1) ||
-		marker.ObjOwner != f.host || marker.PosVec != point || marker.StateFrame != frame ||
+		marker.ObjOwner != f.host || marker.WorldPosition != point || marker.StateFrame != frame ||
 		unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(marker)) <= math.MaxUint32 {
 		e2eError(fmt.Errorf("Mark real allocation/placement/timestamp/owner/native-width mismatch: level=%d ordinal=%d marker=%p frame=%d point=%v", f.level, ordinal, marker, frame, point))
 		return
@@ -160,7 +160,7 @@ func (f *e2eMarkFixture) cast(ordinal int) {
 		return
 	}
 	for i := 0; i < 4; i++ {
-		if i != index && (data.TeleportMarkers[i] != before[i] || before[i] != nil && (before[i].PosVec != f.points[i] || before[i].StateFrame != f.stamps[i])) {
+		if i != index && (data.TeleportMarkers[i] != before[i] || before[i] != nil && (before[i].WorldPosition != f.points[i] || before[i].StateFrame != f.stamps[i])) {
 			e2eError(fmt.Errorf("Mark changed an unrelated marker slot %d", i))
 			return
 		}
@@ -175,7 +175,7 @@ func (f *e2eMarkFixture) cast(ordinal int) {
 	f.wires[index], f.scriptIDs[index], f.charges = marker.NetCode, marker.ScriptIDVal, wantCharges
 	f.clientCodes[index] = uint16(noxServer.GetUnitNetCode(marker))
 	f.unchangedUnits()
-	e2eLog.Printf("MARK CAST: level=%d ordinal=%d slot=%d marker=%p type=%s owner=%p position=%v frame=%d charges=%08x reuse=%t", f.level, ordinal, index, marker, marker.ObjectTypeC().ID(), marker.ObjOwner, marker.PosVec, frame, data.TeleportMarkerCharges, ordinal == 4)
+	e2eLog.Printf("MARK CAST: level=%d ordinal=%d slot=%d marker=%p type=%s owner=%p position=%v frame=%d charges=%08x reuse=%t", f.level, ordinal, index, marker, marker.ObjectTypeC().ID(), marker.ObjOwner, marker.WorldPosition, frame, data.TeleportMarkerCharges, ordinal == 4)
 }
 
 func (f *e2eMarkFixture) published(ordinal int) bool {
@@ -192,7 +192,7 @@ func (f *e2eMarkFixture) published(ordinal int) bool {
 		if !e2eFistInWorld(marker, f.wires[index], f.scriptIDs[index]) {
 			return false
 		}
-		if marker.ObjOwner != f.host || marker.PosVec != f.points[index] || marker.StateFrame != f.stamps[index] {
+		if marker.ObjOwner != f.host || marker.WorldPosition != f.points[index] || marker.StateFrame != f.stamps[index] {
 			e2eError(fmt.Errorf("Mark live owner/position/timestamp changed in slot %d", index))
 			return false
 		}
@@ -248,7 +248,7 @@ func (f *e2eMarkFixture) cleanup() {
 	e2eLog.Printf("MARK COMPLETE: level=%d audio=%d oldest-reused=true registered-death-cleared=4 HP=%d mana=%d NPC-HP=%d charges=%08x", f.level, f.audio, f.health, f.mana, f.npcHP, data.TeleportMarkerCharges)
 	noxServer.DelayedDelete(f.npc)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Normal script casts create four stock markers and reuse the oldest one at

@@ -34,7 +34,7 @@ func TestSkeletonDeathOriginReference54A310NilAllocationAfterStackGrowth(t *test
 		PointFX: func(id uint32, origin SkeletonOrigin54A310) uint32 {
 			runtime.GC()
 			_ = skeletonOriginGrowStack54A310(128)
-			if id != 0x8a || origin.Source() != nil || origin.NativePoint() != nil || origin.Address() != unsafe.Offsetof(Object{}.PosVec) {
+			if id != 0x8a || origin.Source() != nil || origin.NativePoint() != nil || origin.Address() != unsafe.Offsetof(Object{}.WorldPosition) {
 				t.Fatal("nil-base address changed before its consuming service")
 			}
 			events = append(events, "pointfx")
@@ -77,15 +77,15 @@ func TestSkeletonDeathOriginReference54A310FaultAtConsumingRead(t *testing.T) {
 }
 
 func TestSkeletonDeathOriginReference54A310LiveSourceSurvivesReentryAndGC(t *testing.T) {
-	first := &Object{PosVec: types.Pointf{X: 3, Y: 4}}
+	first := &Object{WorldPosition: types.Pointf{X: 3, Y: 4}}
 	source := first
 	var saved SkeletonOrigin54A310
 	rt := SkeletonDeathRuntime54A310{
 		Audio: func(uint32, *Object, uint32, uint32) uint32 { return 0 },
 		PointFX: func(_ uint32, origin SkeletonOrigin54A310) uint32 {
 			saved = origin
-			first.PosVec = types.Pointf{X: 17, Y: 19}
-			source = &Object{PosVec: types.Pointf{X: 99, Y: 100}}
+			first.WorldPosition = types.Pointf{X: 17, Y: 19}
+			source = &Object{WorldPosition: types.Pointf{X: 99, Y: 100}}
 			runtime.GC()
 			_ = skeletonOriginGrowStack54A310(128)
 			return 0
@@ -97,7 +97,7 @@ func TestSkeletonDeathOriginReference54A310LiveSourceSurvivesReentryAndGC(t *tes
 	}
 	runtime.GC()
 	_ = skeletonOriginGrowStack54A310(128)
-	if saved.Source() != first || saved.Source() == source || saved.NativePoint() != &first.PosVec || saved.Address() != uintptr(unsafe.Pointer(&first.PosVec)) || saved.Read() != (types.Pointf{X: 17, Y: 19}) {
+	if saved.Source() != first || saved.Source() == source || saved.NativePoint() != &first.WorldPosition || saved.Address() != uintptr(unsafe.Pointer(&first.WorldPosition)) || saved.Read() != (types.Pointf{X: 17, Y: 19}) {
 		t.Fatal("cached native position source or live value changed")
 	}
 }

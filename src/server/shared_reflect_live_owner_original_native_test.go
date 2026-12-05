@@ -93,7 +93,7 @@ func sharedReflectOriginalR82(t *testing.T, partial bool) {
 				*target = Object{ObjClass: object.ClassMonster, ObjSubClass: 16, UpdateData: unsafe.Pointer(npc), Buffs: 1 << 27}
 			}
 			*source = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(su)}
-			*cloud = Object{TypeInd: 1174, ObjClass: object.ClassMissile, ObjSubClass: object.SubClass(want.Input.Subclass), PosVec: types.Ptf(19, 11), PrevPos: types.Ptf(17, 9), ObjOwner: source}
+			*cloud = Object{TypeInd: 1174, ObjClass: object.ClassMissile, ObjSubClass: object.SubClass(want.Input.Subclass), WorldPosition: types.Ptf(19, 11), PreviousPosition: types.Ptf(17, 9), ObjOwner: source}
 			*entry = PlayerUpdateData{Player: info, State: PlayerState13, LastHitKind: 99, LastHitCode: 77}
 			*live = PlayerUpdateData{Player: info, LastHitKind: 31, LastHitCode: 33}
 			info.StatusFlags = 0
@@ -248,7 +248,7 @@ func sharedReflectOriginalR82(t *testing.T, partial bool) {
 					add(sharedReflectServiceR82{Service: "change-owner"})
 				},
 				PointFX: func(sound int, pos types.Pointf) {
-					if sound != 132 || pos != target.PosVec {
+					if sound != 132 || pos != target.WorldPosition {
 						t.Fatal("original Reflect point arguments")
 					}
 					add(sharedReflectServiceR82{Service: "point-fx", Sound: sound})

@@ -82,7 +82,7 @@ func handleFlagBallHomeBaseCollisionNative_4EBB80(
 			observerUpdate: deps.observerUpdate,
 			audio:          deps.audio,
 			pointFX: func(code uint32, obj *Object) uint32 {
-				return deps.pointFX(code, obj.PosVec)
+				return deps.pointFX(code, obj.WorldPosition)
 			},
 			firstObject: deps.firstObject,
 			nextObject:  deps.nextObject,
@@ -91,16 +91,16 @@ func handleFlagBallHomeBaseCollisionNative_4EBB80(
 			},
 			clearOwner: deps.clearOwner,
 			moveToMarker: func(obj, marker *Object) {
-				deps.moveTo(obj, marker.PosVec)
+				deps.moveTo(obj, marker.WorldPosition)
 			},
 			storeVelocityX: func(obj *Object, value float32) {
-				obj.VelVec.X = value
+				obj.HorizontalVelocity.X = value
 			},
 			storeVelocityY: func(obj *Object, value float32) {
-				obj.VelVec.Y = value
+				obj.HorizontalVelocity.Y = value
 			},
 			storeForceX: func(obj *Object, value float32) {
-				obj.ForceVec.X = value
+				obj.MovementForce.X = value
 			},
 			storeExternalAccelY: func(obj *Object, value float32) {
 				obj.ExternalAccel.Y = value

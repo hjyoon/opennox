@@ -56,7 +56,7 @@ func MonsterCastInversionNative5408D0(unit *Object, h MonsterCastInversionRuntim
 	}
 	h.StoreThreat(0)
 	radius := pointOnLineSpill57C8A0(h.Balance("InversionRange") * 0.5)
-	h.EachMissile(unit.PosVec, radius, func(missile *Object) bool {
+	h.EachMissile(unit.WorldPosition, radius, func(missile *Object) bool {
 		monsterUnitIsMagicMissile540B60(missile, unit, h.StoreThreat)
 		return true
 	})

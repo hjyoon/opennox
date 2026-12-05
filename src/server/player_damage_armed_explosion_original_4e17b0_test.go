@@ -43,7 +43,7 @@ func TestPlayerDamageArmedExplosion4E17B0OriginalTranscript(t *testing.T) {
 		if si == 1 {
 			a.ObjClass, a.ObjSubClass, a.TypeInd = object.Class(2621444), 0, 713
 		}
-		w := &Object{TypeInd: 1174, ObjClass: object.Class(85458944), ObjSubClass: 256, ObjFlags: object.Flags(17301776), InitData: unsafe.Pointer(&ModifierInitData{}), PosVec: types.Ptf(19, 11), PrevPos: types.Ptf(17, 9)}
+		w := &Object{TypeInd: 1174, ObjClass: object.Class(85458944), ObjSubClass: 256, ObjFlags: object.Flags(17301776), InitData: unsafe.Pointer(&ModifierInitData{}), WorldPosition: types.Ptf(19, 11), PreviousPosition: types.Ptf(17, 9)}
 		if wi == 1 {
 			w.TypeInd, w.ObjClass, w.ObjSubClass, w.UseData.Ptr = 777, object.ClassWand, 0x10000, unsafe.Pointer(&WandUseData{Flags: 2})
 		}

@@ -135,8 +135,8 @@ func e2eTrapTowerPositions(origin, dir types.Pointf, launchDistance float32, cle
 
 func (f *e2eTrapProjectileFixture) place(unit *server.Object, pos types.Pointf) {
 	asObjectS(unit).SetPos(pos)
-	unit.NewPos, unit.PrevPos = pos, pos
-	unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	unit.NextPosition, unit.PreviousPosition = pos, pos
+	unit.HorizontalVelocity, unit.MovementForce, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	legacy.QueueObjectCollision_537610(unit)
 }
 
@@ -147,7 +147,7 @@ func (f *e2eTrapProjectileFixture) prepare() {
 		e2eError(fmt.Errorf("trap fixture requires a live unshielded, unenchanted host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	f.projectileID, f.direction, _ = e2eTrapProjectileKind(f.kind)
 	clear := func(a, b types.Pointf) bool { return e2eWarriorLaneClear(f.host, a, b) }
 	distance := float32(160)
@@ -163,8 +163,8 @@ func (f *e2eTrapProjectileFixture) prepare() {
 			if tower == nil || wp == nil {
 				continue
 			}
-			e2eLog.Printf("CHAPTER8 ORIGINAL SOURCE: object=%s type=%s class=%x position=%v shape=%+v", tower.ID(), tower.ObjectTypeC().ID(), uint32(tower.Class()), tower.PosVec, tower.Shape)
-			direction := server.DirFromVec(wp.PosVec.Sub(tower.PosVec))
+			e2eLog.Printf("CHAPTER8 ORIGINAL SOURCE: object=%s type=%s class=%x position=%v shape=%+v", tower.ID(), tower.ObjectTypeC().ID(), uint32(tower.Class()), tower.WorldPosition, tower.Shape)
+			direction := server.DirFromVec(wp.WorldPosition.Sub(tower.WorldPosition))
 			launchDistance := float32(24)
 			switch tower.Shape.Kind {
 			case server.ShapeKindCenter:
@@ -177,11 +177,11 @@ func (f *e2eTrapProjectileFixture) prepare() {
 			// Search along the real flight ray without treating its original
 			// source as an obstruction. Other solid props stay intact.
 			towerClear := func(a, b types.Pointf) bool { return e2eWarriorLaneClear(tower, a, b) }
-			contact, spectator, ready := e2eTrapTowerPositions(tower.PosVec, direction.Vec(), launchDistance, towerClear)
+			contact, spectator, ready := e2eTrapTowerPositions(tower.WorldPosition, direction.Vec(), launchDistance, towerClear)
 			if ready {
-				f.source, f.origin, f.direction = tower, tower.PosVec, direction
+				f.source, f.origin, f.direction = tower, tower.WorldPosition, direction
 				f.contact, f.spectator, f.outside = contact, spectator, f.original
-				e2eLog.Printf("CHAPTER8 ORIGINAL TOWER: object=%s type=%s position=%v waypoint=%v direction=%d original-script=FireFONTrap01", tower.ID(), tower.ObjectTypeC().ID(), tower.PosVec, wp.PosVec, direction)
+				e2eLog.Printf("CHAPTER8 ORIGINAL TOWER: object=%s type=%s position=%v waypoint=%v direction=%d original-script=FireFONTrap01", tower.ID(), tower.ObjectTypeC().ID(), tower.WorldPosition, wp.WorldPosition, direction)
 				break
 			}
 		}
@@ -371,7 +371,7 @@ func (f *e2eTrapProjectileFixture) observeLaunch() {
 			return
 		}
 	} else {
-		if p.ObjOwner != f.source || p.Direction1 != f.direction || p.VelVec == (types.Pointf{}) {
+		if p.ObjOwner != f.source || p.Direction1 != f.direction || p.HorizontalVelocity == (types.Pointf{}) {
 			e2eError(fmt.Errorf("trap did not retain natural owner/aim/velocity"))
 			return
 		}
@@ -390,7 +390,7 @@ func (f *e2eTrapProjectileFixture) observeLaunch() {
 	if f.kind == "chapter8-tower" {
 		f.place(f.unit, f.contact)
 	}
-	e2eLog.Printf("TRAP NATURAL LAUNCH: kind=%s target=%s object=%p type=%s owner=%p position=%v direction=%d velocity=%v frame=%d age=%d", f.kind, f.victim, p, p.ObjectTypeC().ID(), p.ObjOwner, p.PosVec, p.Direction1, p.VelVec, noxServer.Frame(), noxServer.Frame()-p.LifetimeStartFrame)
+	e2eLog.Printf("TRAP NATURAL LAUNCH: kind=%s target=%s object=%p type=%s owner=%p position=%v direction=%d velocity=%v frame=%d age=%d", f.kind, f.victim, p, p.ObjectTypeC().ID(), p.ObjOwner, p.WorldPosition, p.Direction1, p.HorizontalVelocity, noxServer.Frame(), noxServer.Frame()-p.LifetimeStartFrame)
 }
 
 func (f *e2eTrapProjectileFixture) observe() {
@@ -455,7 +455,7 @@ func (f *e2eTrapProjectileFixture) observe() {
 		}
 	}
 	if !f.hit && (noxServer.Frame()-f.start)%120 == 0 {
-		e2eLog.Printf("TRAP WAIT: kind=%s target=%s elapsed=%d launched=%t origin=%v unit=%v HP=%d", f.kind, f.victim, noxServer.Frame()-f.start, f.launched, f.origin, f.unit.PosVec, f.unit.HealthData.Cur)
+		e2eLog.Printf("TRAP WAIT: kind=%s target=%s elapsed=%d launched=%t origin=%v unit=%v HP=%d", f.kind, f.victim, noxServer.Frame()-f.start, f.launched, f.origin, f.unit.WorldPosition, f.unit.HealthData.Cur)
 	}
 }
 

@@ -97,7 +97,7 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 					cached.Player.CameraFollowObj = nil
 					events = append(events, "observe")
 				}
-				pos := a.PrevPos
+				pos := a.PreviousPosition
 				r.BlockSourceExcluded = func(*Object) bool {
 					if cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 						t.Fatal("self-weapon was attributed as distinct weapon")
@@ -107,7 +107,7 @@ func TestPlayerDamageMonsterSelfImpactCachedPrefix4E17B0(t *testing.T) {
 						v.UpdateData = unsafe.Pointer(live)
 					}
 					live.ArmorAbsorptionBits, live.DamageCarryBits = math.Float32bits(0.875), math.Float32bits(0.5)
-					a.PrevPos = types.Ptf(-100, 99)
+					a.PreviousPosition = types.Ptf(-100, 99)
 					events = append(events, "exclude")
 					return false
 				}

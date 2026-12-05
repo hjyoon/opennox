@@ -113,8 +113,8 @@ func assignPlayersToNearestChatTeam_4183C0() int32 {
 			if flag == nil {
 				continue
 			}
-			dy := addFloat64TowardZero(float64(flag.PosVec.Y), -float64(unit.PosVec.Y))
-			dx := addFloat64TowardZero(float64(flag.PosVec.X), -float64(unit.PosVec.X))
+			dy := addFloat64TowardZero(float64(flag.WorldPosition.Y), -float64(unit.WorldPosition.Y))
+			dx := addFloat64TowardZero(float64(flag.WorldPosition.X), -float64(unit.WorldPosition.X))
 			distance := addFloat64TowardZero(teamEntriesSquareChop53_4183C0(dy), teamEntriesSquareChop53_4183C0(dx))
 			// Original FCOM C0 admits less OR unordered, not just ordered less.
 			if !(distance >= float64(nearestDistance)) {

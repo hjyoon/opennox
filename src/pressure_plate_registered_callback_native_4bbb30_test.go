@@ -130,7 +130,7 @@ func TestPressurePlateOriginal4BBB30Geometry(t *testing.T) {
 				vp, freeVP := alloc.NewHigh(noxrender.Viewport{})
 				t.Cleanup(freeVP)
 				vp.World, vp.Screen = image.Rect(100, 200, 164, 264), image.Rect(7, 11, 71, 75)
-				dr.PosVec = vp.World.Min.Add(base).Sub(vp.Screen.Min)
+				dr.WorldPosition = vp.World.Min.Add(base).Sub(vp.Screen.Min)
 				applyPressurePlateOriginalRow4BBB30(dr, row)
 				if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(dr.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
 					t.Fatal("geometry requires real high-address C-owned records")

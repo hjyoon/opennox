@@ -108,7 +108,7 @@ func (s *Server) mapPushHooks52E0E0(runtime MapPushUnitsAroundRuntime52E040) map
 		eachInRect: s.Map.EachObjAndMissileInRect, isMovable: (*Object).IsMovable, position: (*Object).Pos,
 		traceRay: func(from, to types.Pointf) bool { return s.MapTraceRay(from, to, 0) },
 		mass:     func(o *Object) float32 { return o.Mass }, isMissile: func(o *Object) bool { return uint32(o.ObjClass)&1 != 0 },
-		loadForce: func(o *Object) types.Pointf { return o.ForceVec }, storeForce: func(o *Object, _ types.Pointf, v types.Pointf) { o.ForceVec = v }, beforeForce: runtime.BeforeForce, wake: runtime.Wake,
+		loadForce: func(o *Object) types.Pointf { return o.MovementForce }, storeForce: func(o *Object, _ types.Pointf, v types.Pointf) { o.MovementForce = v }, beforeForce: runtime.BeforeForce, wake: runtime.Wake,
 	}
 }
 

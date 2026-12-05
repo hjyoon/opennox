@@ -62,7 +62,7 @@ func teamHostAfterAttach(world *server.Server, team *server.Team, active int32, 
 			if flags == 1 && !noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && noxflags.HasGame(noxflags.GameModeChat) {
 				if flag := team.ChatSpawnFlag; flag != nil {
 					var position types.Pointf
-					world.RandomReachablePointAroundInto4ED970(50, &flag.PosVec, &position)
+					world.RandomReachablePointAroundInto4ED970(50, &flag.WorldPosition, &position)
 					unitMovePoint4E7010(unit, &position)
 				}
 			}

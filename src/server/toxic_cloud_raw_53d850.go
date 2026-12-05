@@ -35,7 +35,7 @@ func toxicCloudUpdateRaw53D850(cloud *Object, radius float32, small bool, h Toxi
 	next := cloud.StateFrame
 	data := (*ToxicCloudUpdateData)(cloud.UpdateData)
 	if next < frame {
-		h.EachInCircle(&cloud.PosVec, radius, func(target *Object) {
+		h.EachInCircle(&cloud.WorldPosition, radius, func(target *Object) {
 			ToxicCloudAffectTargetRaw53D8C0(target, cloud, small, h)
 		})
 		delay := uint32(h.RandomInt(toxicCloudDelayMinimum53D850, toxicCloudDelayMaximum53D850))
@@ -56,7 +56,7 @@ func ToxicCloudAffectTargetRaw53D8C0(target, cloud *Object, small bool, h ToxicC
 	if uint8(target.ObjClass)&6 == 0 {
 		return
 	}
-	ray := types.Rectf{Min: cloud.PosVec, Max: target.PosVec}
+	ray := types.Rectf{Min: cloud.WorldPosition, Max: target.WorldPosition}
 	if h.TraceRay(&ray, MapTraceIncludeDoors|MapTraceIgnoreWindows) == 0 {
 		return
 	}

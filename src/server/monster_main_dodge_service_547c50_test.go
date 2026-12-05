@@ -14,7 +14,7 @@ import (
 func monsterMainDodgeServiceFixture547C50(t *testing.T) (*Server, *Object, *MonsterUpdateData, MonsterMainRuntime547210) {
 	t.Helper()
 	s, unit, update := monsterMainHealthRetreatFixture547210(t)
-	unit.PosVec, unit.NewPos = types.Ptf(100, 200), types.Ptf(100, 200)
+	unit.WorldPosition, unit.NextPosition = types.Ptf(100, 200), types.Ptf(100, 200)
 	unit.Direction1, unit.Shape.Circle.Radius = 0, 10
 	unit.HealthData.Cur, unit.HealthData.Max = 100, 100
 	update.RetreatLevel = 0
@@ -51,8 +51,8 @@ func TestMonsterMainDodgeService547C50CachedOriginAcrossRNG(t *testing.T) {
 	for _, stage := range []string{"float", "integer"} {
 		t.Run(stage, func(t *testing.T) {
 			s, unit, update, runtime := monsterMainDodgeServiceFixture547C50(t)
-			origin, destination := unit.PosVec, types.Ptf(300, 415)
-			move := func() { unit.PosVec, unit.Direction1 = types.Ptf(300, 400), 64 }
+			origin, destination := unit.WorldPosition, types.Ptf(300, 415)
+			move := func() { unit.WorldPosition, unit.Direction1 = types.Ptf(300, 400), 64 }
 			if stage == "float" {
 				runtime.RandomFloat = func(_, _ float32) float64 { move(); return 2 }
 			} else {
@@ -81,8 +81,8 @@ func TestMonsterMainDodgeService547C50CachedOriginAcrossFailedProbe(t *testing.T
 	for _, stage := range []string{"ray", "obstacles", "lava"} {
 		t.Run(stage, func(t *testing.T) {
 			s, unit, update, runtime := monsterMainDodgeServiceFixture547C50(t)
-			origin, attempt := unit.PosVec, 0
-			move := func() { unit.PosVec, unit.Direction1 = types.Ptf(300, 400), 64 }
+			origin, attempt := unit.WorldPosition, 0
+			move := func() { unit.WorldPosition, unit.Direction1 = types.Ptf(300, 400), 64 }
 			wantTo := func() types.Pointf {
 				if attempt == 1 {
 					return types.Ptf(100, 215)
@@ -131,8 +131,8 @@ func TestMonsterMainDodgeService547C50CachedOriginAcrossSuccessfulTrace(t *testi
 	for _, stage := range []string{"ray", "obstacles"} {
 		t.Run(stage, func(t *testing.T) {
 			s, unit, update, runtime := monsterMainDodgeServiceFixture547C50(t)
-			origin, destination := unit.PosVec, types.Ptf(100, 215)
-			move := func() { unit.PosVec = types.Ptf(300, 400) }
+			origin, destination := unit.WorldPosition, types.Ptf(100, 215)
+			move := func() { unit.WorldPosition = types.Ptf(300, 400) }
 			runtime.TraceRay = func(from, to types.Pointf, _ MapTraceFlags) bool {
 				if from != origin || to != destination {
 					t.Fatal("ray did not use cached line")
@@ -178,7 +178,7 @@ func TestMonsterMainDodgeService547C50PostPushDeadline(t *testing.T) {
 					s.SetFrame(^uint32(0) - 2)
 					s.SetTickRate(9)
 				}
-				unit.PosVec = types.Ptf(300, 400)
+				unit.WorldPosition = types.Ptf(300, 400)
 			}}
 			t.Cleanup(func() {
 				if old == nil {
@@ -266,7 +266,7 @@ func TestMonsterMainDodgeService547C50FloatSpillCapAndDirection(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			s, unit, update, runtime := monsterMainDodgeServiceFixture547C50(t)
-			unit.PosVec, unit.Shape.Circle.Radius = types.Ptf(0, 0), tt.speed
+			unit.WorldPosition, unit.Shape.Circle.Radius = types.Ptf(0, 0), tt.speed
 			runtime.RandomFloat = func(_, _ float32) float64 { return tt.random }
 			runtime.RandomInt = func(_, _ int) int { return tt.side }
 			if !s.monsterMainCheckDodgeables547C50(unit, runtime) {

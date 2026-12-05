@@ -82,12 +82,12 @@ func TestSpellTeleportPopUpdate530880MarkerSelectionAndCharge(t *testing.T) {
 		{"invisible remaining charge", true, 2, []string{"random", "random", "new wake", "create wake", "teleport", "cast sound", "audio", "attribution"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			marker := &Object{PosVec: types.Ptf(30, 40)}
+			marker := &Object{WorldPosition: types.Ptf(30, 40)}
 			data := &PlayerUpdateData{}
 			data.TeleportMarkers[2] = marker
 			data.TeleportMarkerCharges = uint32(tc.charges) << 16
 			caster := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data)}
-			target := &Object{PosVec: types.Ptf(10, 20)}
+			target := &Object{WorldPosition: types.Ptf(10, 20)}
 			if tc.invisible {
 				target.Buffs = 1 << ENCHANT_INVISIBLE
 			}
@@ -117,7 +117,7 @@ func TestSpellTeleportPopUpdate530880MarkerSelectionAndCharge(t *testing.T) {
 				},
 				CreateAt: func(obj, owner *Object, pos types.Pointf) {
 					events = append(events, "create wake")
-					if obj != wake || owner != target || pos != (types.Ptf(10, 20)) || wakeData.Destination != marker.PosVec {
+					if obj != wake || owner != target || pos != (types.Ptf(10, 20)) || wakeData.Destination != marker.WorldPosition {
 						t.Fatalf("wake = %p %p %v, destination %v", obj, owner, pos, wakeData.Destination)
 					}
 				},
@@ -125,10 +125,10 @@ func TestSpellTeleportPopUpdate530880MarkerSelectionAndCharge(t *testing.T) {
 					pos := *point
 
 					events = append(events, "teleport")
-					if obj != target || pos != marker.PosVec {
+					if obj != target || pos != marker.WorldPosition {
 						t.Fatalf("teleport = %p %v", obj, pos)
 					}
-					obj.PosVec = pos
+					obj.WorldPosition = pos
 				},
 				SendPointFX: func(op netmsg.Op, pos types.Pointf) {
 					switch op {
@@ -136,7 +136,7 @@ func TestSpellTeleportPopUpdate530880MarkerSelectionAndCharge(t *testing.T) {
 						events = append(events, "fx teleport")
 					case netmsg.MSG_FX_BLUE_SPARKS:
 						events = append(events, "fx sparks")
-						if pos != marker.PosVec {
+						if pos != marker.WorldPosition {
 							t.Fatalf("spark point = %v", pos)
 						}
 					default:
@@ -169,10 +169,10 @@ func TestSpellTeleportPopUpdate530880MarkerSelectionAndCharge(t *testing.T) {
 					}
 				},
 			}
-			if got := SpellTeleportPopUpdate530880(record, rt); got != 1 || target.PosVec != marker.PosVec ||
-				wakeData.Destination != marker.PosVec || wake.StateFrame != 130 ||
+			if got := SpellTeleportPopUpdate530880(record, rt); got != 1 || target.WorldPosition != marker.WorldPosition ||
+				wakeData.Destination != marker.WorldPosition || wake.StateFrame != 130 ||
 				byte(data.TeleportMarkerCharges>>16) != tc.charges-1 || math.Float32bits(record.CastOrigin.X) != 0x3fdccccc {
-				t.Fatalf("result = %d, target = %v, charge = %#x", got, target.PosVec, data.TeleportMarkerCharges)
+				t.Fatalf("result = %d, target = %v, charge = %#x", got, target.WorldPosition, data.TeleportMarkerCharges)
 			}
 			if tc.charges == 1 && data.TeleportMarkers[2] != nil || tc.charges > 1 && data.TeleportMarkers[2] != marker {
 				t.Fatalf("marker after use = %p", data.TeleportMarkers[2])

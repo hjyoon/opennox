@@ -18,7 +18,7 @@ func TestMimicCollide4E83D0NativeFieldsArgumentsAndWidths(t *testing.T) {
 	other := &Object{
 		ObjClass: object.ClassPlayer | object.Class(0x80000000),
 		ObjFlags: object.Flags(0x40000000),
-		PosVec: types.Ptf(
+		WorldPosition: types.Ptf(
 			math.Float32frombits(xBits),
 			math.Float32frombits(yBits),
 		),

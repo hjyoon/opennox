@@ -16,7 +16,7 @@ import (
 func TestChakramRetargetNativeLayout4EB250(t *testing.T) {
 	u, d := server.Object{}, server.ChakramUpdateData{}
 	prefix := unsafe.Offsetof(u.ScriptPickup) + unsafe.Sizeof(u.ScriptPickup)
-	want := [11]uintptr{unsafe.Offsetof(u.ObjClass), unsafe.Offsetof(u.ObjFlags), unsafe.Offsetof(u.PosVec), unsafe.Offsetof(u.VelVec), unsafe.Offsetof(u.ObjOwner), unsafe.Offsetof(u.SpeedCur), unsafe.Offsetof(u.UpdateData), prefix, unsafe.Offsetof(d.LastHit), unsafe.Offsetof(d.ReturnState), unsafe.Sizeof(d)}
+	want := [11]uintptr{unsafe.Offsetof(u.ObjClass), unsafe.Offsetof(u.ObjFlags), unsafe.Offsetof(u.WorldPosition), unsafe.Offsetof(u.HorizontalVelocity), unsafe.Offsetof(u.ObjOwner), unsafe.Offsetof(u.SpeedCur), unsafe.Offsetof(u.UpdateData), prefix, unsafe.Offsetof(d.LastHit), unsafe.Offsetof(d.ReturnState), unsafe.Sizeof(d)}
 	if got := chakramRetargetOriginalLayout4EB250(); got != want {
 		t.Fatal("independent complete C/native Object and ChakramUpdateData layouts", got, want)
 	}
@@ -41,7 +41,7 @@ func TestChakramRetargetActualCBefore4EB250(t *testing.T) {
 		source.ObjClass, source.ObjOwner, source.UpdateData = object.ClassMissile, owner, unsafe.Pointer(update)
 		source.SpeedCur = 11
 		update.LastHit = last
-		*target = server.Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagActive | object.FlagEnabled, PosVec: types.Ptf(320, 330), NewPos: types.Ptf(320, 330)}
+		*target = server.Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagActive | object.FlagEnabled, WorldPosition: types.Ptf(320, 330), NextPosition: types.Ptf(320, 330)}
 		target.Shape.Kind = server.ShapeKindCenter
 		s.Map.AddObjectToIndex(target)
 		t.Cleanup(func() { s.Map.RemoveObjectFromIndex(target) })
@@ -86,7 +86,7 @@ func TestChakramRetargetActualCBefore4EB250(t *testing.T) {
 		// from reaching the narrowed point. Record that semantic failure;
 		// it would be false to claim this valid callback input SIGSEGVs.
 		chakramRetargetOriginalSeed4EB250(source)
-		chakramRetargetOriginalC4EB250(1, target, &source.PosVec)
+		chakramRetargetOriginalC4EB250(1, target, &source.WorldPosition)
 		if chakramRetargetOriginalSelected4EB250() != 0 {
 			t.Fatal("unchanged old callback must reproduce lost valid class bits")
 		}

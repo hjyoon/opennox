@@ -40,7 +40,7 @@ func signedElectricFixture4E17B0(t *testing.T, playerSource, selfWeapon, observe
 	}
 	r.BlockSourceExcluded, r.BlockSourceOnlyExcluded = exclusion, exclusion
 	r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-		if v != target || pos != source.PrevPos || cached.LastHitKind != 0 {
+		if v != target || pos != source.PreviousPosition || cached.LastHitKind != 0 {
 			t.Fatal("signed electric direction lost the prefix snapshot")
 		}
 		*events = append(*events, "direction")
@@ -144,7 +144,7 @@ func TestPlayerDamageSignedElectric4E17B0(t *testing.T) {
 						if target.DamageSource != nil || live.ElectricZapFrames != 0x1122 || live.ElectricZapPadding != 0xabcd {
 							t.Fatal("God entered attribution/protection tail")
 						}
-					} else if target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 700 || live.ElectricZapFrames != 2 || live.ElectricZapPadding != 0xabcd {
+					} else if target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != uint32(typ) || target.DamageFrame != 700 || live.ElectricZapFrames != 2 || live.ElectricZapPadding != 0xabcd {
 						t.Fatal("signed electric lost attribution or adjacent protection WORD")
 					}
 					if !tc.god && !playerSource && source.UpdateDataMonster().PendingHitFrame != 700 {
@@ -170,11 +170,11 @@ func TestPlayerDamageSignedElectricPossessionReflect4E17B0(t *testing.T) {
 						if v != target || cached.LastHitKind != 0 || target.UpdateDataPlayer() != live {
 							t.Fatal("signed Reflect ran before ObserveClear")
 						}
-						if pos == source.PosVec {
+						if pos == source.WorldPosition {
 							events = append(events, "Reflect")
 							return front
 						}
-						if blocked || pos != source.PrevPos {
+						if blocked || pos != source.PreviousPosition {
 							t.Fatal("signed Reflect/source-only direction")
 						}
 						events = append(events, "direction")

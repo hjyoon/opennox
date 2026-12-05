@@ -78,8 +78,8 @@ func TestReadableXferNativeWrite4F4AB0PreservesPointersAndWire(t *testing.T) {
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.Extent = extent
 	object.ScriptIDVal = scriptID
-	object.PosVec.X = positionX
-	object.PosVec.Y = positionY
+	object.WorldPosition.X = positionX
+	object.WorldPosition.Y = positionY
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)
@@ -236,7 +236,7 @@ func TestReadableXferNativeRead4F4AB0RestoresEntryState(t *testing.T) {
 	if object.Extent != extent || object.ScriptIDVal != scriptID {
 		t.Errorf("extent/script ID = %#08x/%#08x, want %#08x/%#08x", object.Extent, uint32(object.ScriptIDVal), extent, uint32(scriptID))
 	}
-	if object.PosVec.X != positionX || object.PosVec.Y != positionY || object.NewPos != object.PosVec {
-		t.Errorf("position/new position = %v/%v, want (%v,%v) mirrored", object.PosVec, object.NewPos, positionX, positionY)
+	if object.WorldPosition.X != positionX || object.WorldPosition.Y != positionY || object.NextPosition != object.WorldPosition {
+		t.Errorf("position/new position = %v/%v, want (%v,%v) mirrored", object.WorldPosition, object.NextPosition, positionX, positionY)
 	}
 }

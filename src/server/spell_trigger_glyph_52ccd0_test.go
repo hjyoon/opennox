@@ -64,7 +64,7 @@ func TestTriggerGlyph52CCD0SelectionAndOriginalBoundaries(t *testing.T) {
 			var first, prior *Object
 			objects := make([]*Object, len(tc.positions))
 			for i, position := range tc.positions {
-				objects[i] = triggerGlyphAlloc52CCD0(t, Object{ObjOwner: caster, PosVec: position,
+				objects[i] = triggerGlyphAlloc52CCD0(t, Object{ObjOwner: caster, WorldPosition: position,
 					ObjFlags: object.FlagDead | object.FlagDestroyed | object.FlagNoUpdate, ObjClass: 0})
 				if prior == nil {
 					first = objects[i]
@@ -120,8 +120,8 @@ func TestTriggerGlyph52CCD0TypeNames(t *testing.T) {
 func TestTriggerGlyph52CCD0LiveOrderAndCachedWinner(t *testing.T) {
 	caster := triggerGlyphAlloc52CCD0(t, Object{})
 	bridge := triggerGlyphAlloc52CCD0(t, Object{ObjOwner: caster})
-	last := triggerGlyphAlloc52CCD0(t, Object{ObjOwner: bridge, PosVec: types.Ptf(3, 4)})
-	first := triggerGlyphAlloc52CCD0(t, Object{ObjOwner: caster, PosVec: types.Ptf(1, 0)})
+	last := triggerGlyphAlloc52CCD0(t, Object{ObjOwner: bridge, WorldPosition: types.Ptf(3, 4)})
+	first := triggerGlyphAlloc52CCD0(t, Object{ObjOwner: caster, WorldPosition: types.Ptf(1, 0)})
 	unrelated := triggerGlyphAlloc52CCD0(t, Object{ObjNext: first})
 	var events []string
 	names := map[*Object]string{unrelated: "unrelated", first: "first", last: "last"}
@@ -148,7 +148,7 @@ func TestTriggerGlyph52CCD0LiveOrderAndCachedWinner(t *testing.T) {
 			// Later traversal follows the link modified by the name service,
 			// and distances use this live caster position, not an entry copy.
 			first.ObjNext = last
-			caster.PosVec = types.Ptf(3, 4)
+			caster.WorldPosition = types.Ptf(3, 4)
 		}
 		return "Glyph"
 	}
@@ -158,7 +158,7 @@ func TestTriggerGlyph52CCD0LiveOrderAndCachedWinner(t *testing.T) {
 		if id != math.MinInt32 {
 			t.Fatalf("signed ID=%d", id)
 		}
-		last.PosVec, last.ObjOwner = types.Ptf(10000, 10000), nil
+		last.WorldPosition, last.ObjOwner = types.Ptf(10000, 10000), nil
 		return 456
 	}
 	h.audio = func(id sound.ID, unit *Object, kind int, code uint32) {
@@ -273,8 +273,8 @@ func TestTriggerGlyphDistance52CCD0IndependentChop53Reference(t *testing.T) {
 func TestTriggerGlyphServer52CCD0UsesNativeWorldTypeAudioAndDeath(t *testing.T) {
 	caster := triggerGlyphAlloc52CCD0(t, Object{TypeInd: 2})
 	owned := triggerGlyphAlloc52CCD0(t, Object{ObjOwner: caster})
-	further := triggerGlyphAlloc52CCD0(t, Object{ObjOwner: caster, TypeInd: 1, PosVec: types.Ptf(100, 0)})
-	nearer := triggerGlyphAlloc52CCD0(t, Object{ObjOwner: owned, TypeInd: 1, PosVec: types.Ptf(3, 4), ObjNext: further,
+	further := triggerGlyphAlloc52CCD0(t, Object{ObjOwner: caster, TypeInd: 1, WorldPosition: types.Ptf(100, 0)})
+	nearer := triggerGlyphAlloc52CCD0(t, Object{ObjOwner: owned, TypeInd: 1, WorldPosition: types.Ptf(3, 4), ObjNext: further,
 		ObjFlags: object.FlagDestroyed | object.FlagDead})
 	other := triggerGlyphAlloc52CCD0(t, Object{TypeInd: 1, ObjNext: nearer})
 	s := new(Server)
@@ -288,7 +288,7 @@ func TestTriggerGlyphServer52CCD0UsesNativeWorldTypeAudioAndDeath(t *testing.T) 
 	var events []string
 	s.Audio.OnSound(func(id sound.ID, kind int, obj *Object, pos types.Pointf) {
 		events = append(events, "audio")
-		if id != 321 || kind != 0 || obj != caster || pos != caster.PosVec {
+		if id != 321 || kind != 0 || obj != caster || pos != caster.WorldPosition {
 			t.Fatal("wrong actual audio event")
 		}
 	})

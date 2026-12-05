@@ -55,7 +55,7 @@ func playerDamagePlayerCloudPoison4E17B0(target, source, cloud *Object, damage i
 		if r.BlockDirection == nil {
 			return reject("missing player cloud POISON Reflect direction")
 		}
-		if r.BlockDirection(target, cloud.PosVec) {
+		if r.BlockDirection(target, cloud.WorldPosition) {
 			if r.ProjectileReflect == nil {
 				return reject("missing player cloud POISON Reflect service")
 			}
@@ -87,7 +87,7 @@ func playerDamagePlayerCloudPoison4E17B0(target, source, cloud *Object, damage i
 		}
 	}
 	if source != nil {
-		pos := cloud.PrevPos // 004E1A49 precedes exclusion callbacks.
+		pos := cloud.PreviousPosition // 004E1A49 precedes exclusion callbacks.
 		if r.BlockSourceExcluded == nil {
 			return reject("missing player cloud POISON exclusion")
 		}

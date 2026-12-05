@@ -8,11 +8,11 @@ import (
 
 func TestProjectileTrailUpdate53AEC0CreatesEightNativeOwnedSparks(t *testing.T) {
 	projectile := &Object{
-		PosVec:     types.Ptf(18, 22),
-		PrevPos:    types.Ptf(10.5, 10.5),
-		ForceVec:   types.Ptf(1, -2),
-		Direction1: 0,
-		SpeedCur:   8,
+		WorldPosition:    types.Ptf(18, 22),
+		PreviousPosition: types.Ptf(10.5, 10.5),
+		MovementForce:    types.Ptf(1, -2),
+		Direction1:       0,
+		SpeedCur:         8,
 	}
 	var sparks []types.Pointf
 	var randomRanges []types.Pointf
@@ -29,7 +29,7 @@ func TestProjectileTrailUpdate53AEC0CreatesEightNativeOwnedSparks(t *testing.T) 
 		},
 	}
 	ProjectileTrailUpdate53AEC0(projectile, runtime)
-	if got, want := projectile.ForceVec, (types.Ptf(3, -2)); got != want {
+	if got, want := projectile.MovementForce, (types.Ptf(3, -2)); got != want {
 		t.Fatalf("force = %v, want %v", got, want)
 	}
 	if len(sparks) != 8 || len(randomRanges) != 32 {

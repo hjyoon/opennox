@@ -111,9 +111,9 @@ func (c *Client) LoadAndLinkDrawable_45A360(typeID int, pos image.Point) *client
 	if dr.AmbientLoopSoundID != 0 {
 		c.Objs.LinkAmbientLoopDrawable_459F40(dr)
 	}
-	dr.PosVec.X = pos.X
+	dr.WorldPosition.X = pos.X
 	dr.PreviousPositionX = uint32(pos.X)
-	dr.PosVec.Y = pos.Y
+	dr.WorldPosition.Y = pos.Y
 	dr.PreviousPositionY = uint32(pos.Y)
 	dr.LastActivationFrame = c.srv.Frame()
 	dr.NextDrawable = c.Objs.DrawableHead_6D3DC0

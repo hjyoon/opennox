@@ -53,7 +53,7 @@ func SpellTeleportToTargetCreate530A30(record *DurSpell, rt SpellTeleportToTarge
 	}
 	// ExecDur.c caches the original player's update data before the tile
 	// service, but reloads the target, destination, and caster for the ray.
-	if record.Caster != nil && !rt.TraceRay9(record.Target.PosVec, record.AimPos) {
+	if record.Caster != nil && !rt.TraceRay9(record.Target.WorldPosition, record.AimPos) {
 		if playerData != nil {
 			rt.InformNoLOS(playerData)
 		}
@@ -86,7 +86,7 @@ func SpellTeleportToTargetUpdate530B70(record *DurSpell, rt SpellTeleportToTarge
 		rt.Audio(sound.ID(231), target, 0, 0)
 		return 1
 	}
-	rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.PosVec)
+	rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.WorldPosition)
 	// Each original sound lookup receives the current spell. Its audio
 	// target and network arguments are already fixed on the caller's stack.
 	play := func(unit *Object, kind int, code uint32) {
@@ -96,16 +96,16 @@ func SpellTeleportToTargetUpdate530B70(record *DurSpell, rt SpellTeleportToTarge
 	play(record.Target, 0, 0)
 	target = record.Target
 	if rt.Wake != nil {
-		rt.Wake(target, &target.PosVec, &record.AimPos)
+		rt.Wake(target, &target.WorldPosition, &record.AimPos)
 	} else {
-		SpellTeleportCreateWake530560(target, &target.PosVec, &record.AimPos, SpellBlinkRuntime530310{
+		SpellTeleportCreateWake530560(target, &target.WorldPosition, &record.AimPos, SpellBlinkRuntime530310{
 			NewObject: rt.NewObject, CreateAt: rt.CreateAt, Frame: rt.Frame, TickRate: rt.TickRate,
 		})
 	}
 	rt.Teleport(record.Target, record.AimPos)
 	target = record.Target
 	if !target.HasEnchant(ENCHANT_INVISIBLE) {
-		rt.SendPointFX(netmsg.MSG_FX_TELEPORT, target.PosVec)
+		rt.SendPointFX(netmsg.MSG_FX_TELEPORT, target.WorldPosition)
 		play(record.Target, 0, 0)
 	} else if target.ObjClass.Has(object.ClassPlayer) {
 		play(target, 2, target.NetCode)

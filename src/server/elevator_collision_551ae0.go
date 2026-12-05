@@ -42,7 +42,7 @@ func elevatorCollision551AE0(elevator, candidate *Object, candidateMoves bool, h
 		}
 		return
 	}
-	if !MapPointInBox57B850(&elevator.NewPos, &elevator.Shape, &candidate.NewPos) {
+	if !MapPointInBox57B850(&elevator.NextPosition, &elevator.Shape, &candidate.NextPosition) {
 		return
 	}
 	candidate.ObjFlags = candidate.ObjFlags&^object.FlagInHole | object.FlagOnObject

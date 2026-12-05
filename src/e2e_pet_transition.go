@@ -39,7 +39,7 @@ func (sc *e2eScenario) CreateTransitionSummons(name string) {
 		e2eTransitionPets.pets = nil
 		e2eTransitionPets.pixies = nil
 		for i, typeID := range []string{"Wolf", "Wolf", "Urchin"} {
-			pos := types.Pointf{X: host.PosVec.X + float32(20+12*i), Y: host.PosVec.Y}
+			pos := types.Pointf{X: host.WorldPosition.X + float32(20+12*i), Y: host.WorldPosition.Y}
 			typ := noxServer.Types.ByID(typeID)
 			if typ == nil {
 				e2eError(fmt.Errorf("pet transition: stock type %q is missing", typeID))
@@ -105,7 +105,7 @@ func (sc *e2eScenario) CreateTransitionSpellPets(name string) {
 			for obj := noxServer.Objs.First(); obj != nil; obj = obj.Next() {
 				before[obj] = true
 			}
-			pos := host.PosVec.Add(types.Ptf(float32(20+12*i), 0))
+			pos := host.WorldPosition.Add(types.Ptf(float32(20+12*i), 0))
 			if cast.id == spell.SPELL_CHARM {
 				charmed = noxServer.NewObjectByTypeID(cast.typeID)
 				if charmed == nil {
@@ -174,7 +174,7 @@ func (sc *e2eScenario) waitTransitionSummonsReady(name string) {
 					pet.typeID, pet.health, pet.object.ObjOwner, uint32(pet.object.ObjSubClass)))
 				return
 			}
-			e2eLog.Printf("PET READY: type=%s object=%p wire=%#x health=%d pos=%v", pet.typeID, pet.object, pet.wire, pet.health, pet.object.PosVec)
+			e2eLog.Printf("PET READY: type=%s object=%p wire=%#x health=%d pos=%v", pet.typeID, pet.object, pet.wire, pet.health, pet.object.WorldPosition)
 		}
 	})
 }
@@ -182,7 +182,7 @@ func (sc *e2eScenario) waitTransitionSummonsReady(name string) {
 func (sc *e2eScenario) CreateTransitionPixies(name string) {
 	sc.add(0, name, func() {
 		host := noxServer.Players.HostUnit()
-		if host == nil || !noxServer.castSpellBy(spell.SPELL_PIXIE_SWARM, 1, host, host, host.PosVec) {
+		if host == nil || !noxServer.castSpellBy(spell.SPELL_PIXIE_SWARM, 1, host, host, host.WorldPosition) {
 			e2eError(fmt.Errorf("pet transition: Pixie Swarm cast was rejected"))
 			return
 		}
@@ -208,7 +208,7 @@ func (sc *e2eScenario) CreateTransitionPixies(name string) {
 		return true
 	}, func() {
 		for _, pet := range e2eTransitionPets.pixies {
-			e2eLog.Printf("PET PIXIE READY: object=%p wire=%#x pos=%v deadline=%d frame=%d", pet.object, pet.wire, pet.object.PosVec, pet.object.UpdateDataPixie().ExpirationFrame, noxServer.Frame())
+			e2eLog.Printf("PET PIXIE READY: object=%p wire=%#x pos=%v deadline=%d frame=%d", pet.object, pet.wire, pet.object.WorldPosition, pet.object.UpdateDataPixie().ExpirationFrame, noxServer.Frame())
 		}
 	})
 }
@@ -266,10 +266,10 @@ func (sc *e2eScenario) enterPetTransitionExit(mapID, name string, contact bool, 
 			return
 		}
 		if contact {
-			pos := exit.PosVec
+			pos := exit.WorldPosition
 			asObjectS(host).SetPos(pos)
-			host.NewPos, host.PrevPos = pos, pos
-			host.VelVec, host.ForceVec, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+			host.NextPosition, host.PreviousPosition = pos, pos
+			host.HorizontalVelocity, host.MovementForce, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 			legacy.QueueObjectCollision_537610(host)
 			e2eLog.Printf("PET TRANSITION CONTACT ARMED: %s -> %s exit=%p player=%p pos=%v frame=%d",
 				e2eTransitionPets.from, e2eTransitionPets.to, exit, host, pos, noxServer.Frame())
@@ -322,7 +322,7 @@ func (sc *e2eScenario) assertTransitionSummons(name string, expectedPets int) {
 				e2eError(fmt.Errorf("pet transition: %s lost health data after %s -> %s", pet.typeID, e2eTransitionPets.from, e2eTransitionPets.to))
 				return
 			}
-			dx, dy := float64(unit.PosVec.X-host.PosVec.X), float64(unit.PosVec.Y-host.PosVec.Y)
+			dx, dy := float64(unit.WorldPosition.X-host.WorldPosition.X), float64(unit.WorldPosition.Y-host.WorldPosition.Y)
 			distance := math.Hypot(dx, dy)
 			drawable := noxClient.Objs.ByNetCode(pet.wire)
 			if unit.ObjOwner != host || unit.HealthData.Cur != pet.health ||
@@ -331,13 +331,13 @@ func (sc *e2eScenario) assertTransitionSummons(name string, expectedPets int) {
 					pet.typeID, unit.ObjOwner, host, unit.HealthData.Cur, pet.health, distance, drawable, uint32(unit.ObjFlags)))
 				return
 			}
-			clientDistance := math.Hypot(float64(drawable.PosVec.X)-float64(unit.PosVec.X), float64(drawable.PosVec.Y)-float64(unit.PosVec.Y))
+			clientDistance := math.Hypot(float64(drawable.WorldPosition.X)-float64(unit.WorldPosition.X), float64(drawable.WorldPosition.Y)-float64(unit.WorldPosition.Y))
 			if clientDistance > 10 || !drawable.ObjFlags.Has(object.FlagEnabled) || drawable.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) {
 				e2eError(fmt.Errorf("pet transition: %s client disappeared/stale after %s -> %s: server=%v client=%v delta=%.3f flags=%#x",
-					pet.typeID, e2eTransitionPets.from, e2eTransitionPets.to, unit.PosVec, drawable.PosVec, clientDistance, uint32(drawable.ObjFlags)))
+					pet.typeID, e2eTransitionPets.from, e2eTransitionPets.to, unit.WorldPosition, drawable.WorldPosition, clientDistance, uint32(drawable.ObjFlags)))
 				return
 			}
-			e2eLog.Printf("PET TRANSITION PRESERVED: type=%s object=%p owner=%p health=%d wire=%#x distance=%.3f drawable=%p server-pos=%v client-pos=%v client-delta=%.3f client-flags=%#x", pet.typeID, unit, unit.ObjOwner, unit.HealthData.Cur, pet.wire, distance, drawable, unit.PosVec, drawable.PosVec, clientDistance, uint32(drawable.ObjFlags))
+			e2eLog.Printf("PET TRANSITION PRESERVED: type=%s object=%p owner=%p health=%d wire=%#x distance=%.3f drawable=%p server-pos=%v client-pos=%v client-delta=%.3f client-flags=%#x", pet.typeID, unit, unit.ObjOwner, unit.HealthData.Cur, pet.wire, distance, drawable, unit.WorldPosition, drawable.WorldPosition, clientDistance, uint32(drawable.ObjFlags))
 		}
 		missiles := make(map[*server.Object]bool)
 		for obj := noxServer.Objs.MissileList; obj != nil; obj = obj.Next() {
@@ -353,20 +353,20 @@ func (sc *e2eScenario) assertTransitionSummons(name string, expectedPets int) {
 				e2eError(fmt.Errorf("pet transition: Pixie lost update data after %s -> %s", e2eTransitionPets.from, e2eTransitionPets.to))
 				return
 			}
-			distance := math.Hypot(float64(obj.PosVec.X-host.PosVec.X), float64(obj.PosVec.Y-host.PosVec.Y))
+			distance := math.Hypot(float64(obj.WorldPosition.X-host.WorldPosition.X), float64(obj.WorldPosition.Y-host.WorldPosition.Y))
 			drawable := noxClient.Objs.ByNetCode(pet.wire)
 			if obj.ObjOwner != host || obj.UpdateDataPixie().Owner != host || distance > 150 || drawable == nil ||
 				obj.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
-				e2eError(fmt.Errorf("pet transition: Pixie did not restore beside player: object=%p owner=%p/%p pos=%v player=%v distance=%.3f drawable=%p deadline=%d frame=%d", obj, obj.ObjOwner, obj.UpdateDataPixie().Owner, obj.PosVec, host.PosVec, distance, drawable, obj.UpdateDataPixie().ExpirationFrame, noxServer.Frame()))
+				e2eError(fmt.Errorf("pet transition: Pixie did not restore beside player: object=%p owner=%p/%p pos=%v player=%v distance=%.3f drawable=%p deadline=%d frame=%d", obj, obj.ObjOwner, obj.UpdateDataPixie().Owner, obj.WorldPosition, host.WorldPosition, distance, drawable, obj.UpdateDataPixie().ExpirationFrame, noxServer.Frame()))
 				return
 			}
-			clientDistance := math.Hypot(float64(drawable.PosVec.X)-float64(obj.PosVec.X), float64(drawable.PosVec.Y)-float64(obj.PosVec.Y))
+			clientDistance := math.Hypot(float64(drawable.WorldPosition.X)-float64(obj.WorldPosition.X), float64(drawable.WorldPosition.Y)-float64(obj.WorldPosition.Y))
 			if clientDistance > 10 || !drawable.ObjFlags.Has(object.FlagEnabled) || drawable.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) {
 				e2eError(fmt.Errorf("pet transition: Pixie client disappeared/stale after %s -> %s: server=%v client=%v delta=%.3f flags=%#x",
-					e2eTransitionPets.from, e2eTransitionPets.to, obj.PosVec, drawable.PosVec, clientDistance, uint32(drawable.ObjFlags)))
+					e2eTransitionPets.from, e2eTransitionPets.to, obj.WorldPosition, drawable.WorldPosition, clientDistance, uint32(drawable.ObjFlags)))
 				return
 			}
-			e2eLog.Printf("PET PIXIE PRESERVED: object=%p owner=%p wire=%#x distance=%.3f server-pos=%v client-pos=%v client-delta=%.3f client-flags=%#x deadline=%d frame=%d", obj, obj.ObjOwner, pet.wire, distance, obj.PosVec, drawable.PosVec, clientDistance, uint32(drawable.ObjFlags), obj.UpdateDataPixie().ExpirationFrame, noxServer.Frame())
+			e2eLog.Printf("PET PIXIE PRESERVED: object=%p owner=%p wire=%#x distance=%.3f server-pos=%v client-pos=%v client-delta=%.3f client-flags=%#x deadline=%d frame=%d", obj, obj.ObjOwner, pet.wire, distance, obj.WorldPosition, drawable.WorldPosition, clientDistance, uint32(drawable.ObjFlags), obj.UpdateDataPixie().ExpirationFrame, noxServer.Frame())
 		}
 	})
 }

@@ -50,8 +50,8 @@ func TestObjectDistance4E6C00NativeRetainedEntries(t *testing.T) {
 				if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(a)) <= math.MaxUint32 || uintptr(unsafe.Pointer(b)) <= math.MaxUint32) {
 					t.Fatalf("native distance objects below 4 GiB: %p %p", a, b)
 				}
-				a.PosVec = types.Ptf(math.Float32frombits(tc.x), math.Float32frombits(tc.y))
-				b.PosVec = types.Ptf(math.Float32frombits(tc.bx), math.Float32frombits(tc.by))
+				a.WorldPosition = types.Ptf(math.Float32frombits(tc.x), math.Float32frombits(tc.y))
+				b.WorldPosition = types.Ptf(math.Float32frombits(tc.bx), math.Float32frombits(tc.by))
 				a.Shape, b.Shape = server.Shape{Kind: tc.kind}, server.Shape{Kind: tc.kind}
 				a.Shape.Circle.Radius, b.Shape.Circle.Radius = math.Float32frombits(tc.r), math.Float32frombits(tc.br)
 				a.Shape.Box.Width, a.Shape.Box.Height = math.Float32frombits(tc.w), math.Float32frombits(tc.h)

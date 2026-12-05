@@ -84,7 +84,7 @@ func game3SparkDraw(vp *noxrender.Viewport, d *client.Drawable, bright, dim uint
 		h.deleteSelf(d)
 		return 0
 	}
-	pos := vp.ToScreenPos(d.PosVec)
+	pos := vp.ToScreenPos(d.WorldPosition)
 	pos.Y -= int(int16(d.SpriteZOffset)) + int(int16(d.Elevation))
 	if pos.X-10 >= vp.Screen.Min.X && pos.Y-10 >= vp.Screen.Min.Y && pos.X+10 < vp.Screen.Max.X && pos.Y+10 < vp.Screen.Max.Y {
 		r := 4 * remain / duration
@@ -145,17 +145,17 @@ func game3GlowDraw(vp *noxrender.Viewport, d *client.Drawable, moving bool, h ga
 	dim, bright := game3GlowColors(d.TypeIDVal, h)
 	data := (*[20]byte)(unsafe.Pointer(&d.Union))
 	if moving {
-		dx := int32(binary.LittleEndian.Uint16(data[0:2])) - int32(d.PosVec.X)
-		dy := int32(binary.LittleEndian.Uint16(data[2:4])) - int32(d.PosVec.Y)
+		dx := int32(binary.LittleEndian.Uint16(data[0:2])) - int32(d.WorldPosition.X)
+		dy := int32(binary.LittleEndian.Uint16(data[2:4])) - int32(d.WorldPosition.Y)
 		distance := h.distance(dx, dy) + 1
 		if distance <= 10 {
 			h.deleteSelf(d)
 			return 0
 		}
 		speed := int32(data[11])
-		h.update(d, image.Pt(int(int32(d.PosVec.X)+dx*speed/int32(distance)), int(int32(d.PosVec.Y)+dy*speed/int32(distance))))
+		h.update(d, image.Pt(int(int32(d.WorldPosition.X)+dx*speed/int32(distance)), int(int32(d.WorldPosition.Y)+dy*speed/int32(distance))))
 	}
-	pos := vp.ToScreenPos(d.PosVec)
+	pos := vp.ToScreenPos(d.WorldPosition)
 	pos.Y -= 22
 	r := int(data[12])
 	if pos.X-r < vp.Screen.Min.X || pos.Y-r < vp.Screen.Min.Y || pos.X+r >= vp.Screen.Max.X || pos.Y+r >= vp.Screen.Max.Y {
@@ -166,7 +166,7 @@ func game3GlowDraw(vp *noxrender.Viewport, d *client.Drawable, moving bool, h ga
 	h.render.DrawPoint(pos, r>>1, noxcolor.RGBA5551(bright))
 	h.render.Data().SetColor2(noxcolor.RGBA5551(bright))
 	h.render.AddPoint(pos)
-	h.render.AddPointRel(image.Pt(int(int32(d.PreviousPositionX)-int32(d.PosVec.X)), int(int32(d.PreviousPositionY)-int32(d.PosVec.Y))))
+	h.render.AddPointRel(image.Pt(int(int32(d.PreviousPositionX)-int32(d.WorldPosition.X)), int(int32(d.PreviousPositionY)-int32(d.WorldPosition.Y))))
 	h.render.DrawLineFromPoints(noxcolor.RGBA5551(bright))
 	if data[13] != 0 {
 		data[14]--

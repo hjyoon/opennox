@@ -167,10 +167,10 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 			p.RecipientSyncFlags[index] = 0xa5a50000 + uint32(257*index)
 		}
 	}
-	a.NewPos = rigidPointOriginal(i.Source)
-	b.NewPos = rigidPointOriginal(i.Target)
-	c.NewPos = types.Ptf(900, 901)
-	d.NewPos = types.Ptf(1200, 1201)
+	a.NextPosition = rigidPointOriginal(i.Source)
+	b.NextPosition = rigidPointOriginal(i.Target)
+	c.NextPosition = types.Ptf(900, 901)
+	d.NextPosition = types.Ptf(1200, 1201)
 	b.TypeInd = i.Type
 	b.ObjClass = object.Class(i.Class)
 	b.ObjFlags = object.Flags(i.Flags)
@@ -239,7 +239,7 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 		return ""
 	}
 	state := func(p *Object) elevatorStateOriginal {
-		return elevatorStateOriginal{rigidBitsOriginal(p.NewPos), math.Float32bits(p.Elevation), math.Float32bits(p.VerticalSpeed), uint32(p.ObjFlags), uint32(p.ObjClass), p.TypeInd, p.PendingSyncMask, rigidBitsOriginal(p.ReferencePos), p.WarpDestXBits, p.WarpDestYBits, p.RecipientSyncFlags, updateLabel(p.UpdateData)}
+		return elevatorStateOriginal{rigidBitsOriginal(p.NextPosition), math.Float32bits(p.Elevation), math.Float32bits(p.VerticalSpeed), uint32(p.ObjFlags), uint32(p.ObjClass), p.TypeInd, p.PendingSyncMask, rigidBitsOriginal(p.ReferencePos), p.WarpDestXBits, p.WarpDestYBits, p.RecipientSyncFlags, updateLabel(p.UpdateData)}
 	}
 	rawObj := func(p *Object) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(p)), int(unsafe.Sizeof(*p))) }
 	wantObj := func(p *Object, w elevatorStateOriginal) []byte {
@@ -248,8 +248,8 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 		write := func(field unsafe.Pointer, value uint32) {
 			binary.LittleEndian.PutUint32(raw[uintptr(field)-base:], value)
 		}
-		write(unsafe.Pointer(&p.NewPos.X), w.New[0])
-		write(unsafe.Pointer(&p.NewPos.Y), w.New[1])
+		write(unsafe.Pointer(&p.NextPosition.X), w.New[0])
+		write(unsafe.Pointer(&p.NextPosition.Y), w.New[1])
 		write(unsafe.Pointer(&p.Elevation), w.Z)
 		write(unsafe.Pointer(&p.VerticalSpeed), w.Vertical)
 		write(unsafe.Pointer(&p.ObjFlags), w.Flags)
@@ -336,7 +336,7 @@ func testElevatorShaftOriginal(t *testing.T, row elevatorRowOriginal, nativeLink
 	ret := 0
 	switch i.Kind {
 	case "point":
-		if MapPointInBox57B850(&a.NewPos, &a.Shape, &b.NewPos) {
+		if MapPointInBox57B850(&a.NextPosition, &a.Shape, &b.NextPosition) {
 			ret = 1
 		}
 	case "elevator":

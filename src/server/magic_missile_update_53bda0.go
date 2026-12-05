@@ -63,9 +63,9 @@ func MagicMissileUpdateRaw53BDA0(missile *Object, runtime MagicMissileUpdateRunt
 		index := int32(int16(direction)) * 2
 		cos := objectForceMemory32_52DF80(read(index))
 		sin := objectForceMemory32_52DF80(read(index + 1))
-		dy := objectForceSub53_52DF80(float64(target.PosVec.Y), objectForceMemory32_52DF80(missile.PosVec.Y))
+		dy := objectForceSub53_52DF80(float64(target.WorldPosition.Y), objectForceMemory32_52DF80(missile.WorldPosition.Y))
 		y := objectForceMul53_52DF80(dy, cos)
-		dx := objectForceSub53_52DF80(float64(target.PosVec.X), objectForceMemory32_52DF80(missile.PosVec.X))
+		dx := objectForceSub53_52DF80(float64(target.WorldPosition.X), objectForceMemory32_52DF80(missile.WorldPosition.X))
 		x := objectForceMul53_52DF80(dx, sin)
 		if objectForceSub53_52DF80(y, x) >= 0 {
 			direction += 42
@@ -84,11 +84,11 @@ func MagicMissileUpdateRaw53BDA0(missile *Object, runtime MagicMissileUpdateRunt
 	}
 	index := int32(int16(missile.Direction2)) * 2
 	cos := objectForceMemory32_52DF80(read(index))
-	missile.ForceVec.X = experienceSpill32TowardZero(objectForceMul53_52DF80(cos, objectForceMemory32_52DF80(missile.SpeedCur)))
+	missile.MovementForce.X = experienceSpill32TowardZero(objectForceMul53_52DF80(cos, objectForceMemory32_52DF80(missile.SpeedCur)))
 	sin := objectForceMemory32_52DF80(read(index + 1))
 	y := objectForceMul53_52DF80(sin, objectForceMemory32_52DF80(missile.SpeedCur))
 	missile.LinearDrag = math.Float32frombits(1061997773)
-	missile.ForceVec.Y = experienceSpill32TowardZero(y)
+	missile.MovementForce.Y = experienceSpill32TowardZero(y)
 	return index * 4
 }
 

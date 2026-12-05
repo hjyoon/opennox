@@ -112,7 +112,7 @@ func TestMonsterMoveDirection50D3B0NativeCapturedOriginal(t *testing.T) {
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(def)) <= math.MaxUint32 {
 				t.Fatal("native monster definition below 4 GiB")
 			}
-			unit.PosVec = types.Ptf(math.Float32frombits(tc.pos[0]), math.Float32frombits(tc.pos[1]))
+			unit.WorldPosition = types.Ptf(math.Float32frombits(tc.pos[0]), math.Float32frombits(tc.pos[1]))
 			unit.SpeedCur = math.Float32frombits(0x4003a384)
 			update.DetailedPathCount, update.DetailedPathIndex = 7, tc.start
 			update.StatusFlags, update.MonsterDef = 0x10000, def
@@ -121,13 +121,13 @@ func TestMonsterMoveDirection50D3B0NativeCapturedOriginal(t *testing.T) {
 			}
 			beforeUnit, beforeUpdate, beforeDef := *unit, *update, *def
 			beforeUnit.Direction1, beforeUnit.Direction2 = tc.wantDirection, tc.wantDirection
-			beforeUnit.ForceVec = types.Ptf(math.Float32frombits(tc.wantForce[0]), math.Float32frombits(tc.wantForce[1]))
+			beforeUnit.MovementForce = types.Ptf(math.Float32frombits(tc.wantForce[0]), math.Float32frombits(tc.wantForce[1]))
 			beforeUpdate.DetailedPathIndex = tc.wantCursor
 			calls := 0
 			complete := followMonsterDetailedPath_50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
 				i := int(tc.start) + calls
 				calls++
-				if i >= len(pathBits) || from != unit.PosVec || to != update.DetailedPathPoints[i] || flags != 132 ||
+				if i >= len(pathBits) || from != unit.WorldPosition || to != update.DetailedPathPoints[i] || flags != 132 ||
 					memmap.Uint32(0x5D4594, 2386204) != 0xfedcba98 {
 					t.Fatal("captured ray arguments, order, or debug-store prefix changed")
 				}
@@ -141,7 +141,7 @@ func TestMonsterMoveDirection50D3B0NativeCapturedOriginal(t *testing.T) {
 					monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))) {
 				t.Fatalf("direction=%d/%d want=%d, force=(%08x,%08x) want=(%08x,%08x), cursor=%d want=%d, complete=%t, rays=%d",
 					unit.Direction1, unit.Direction2, tc.wantDirection,
-					math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y),
+					math.Float32bits(unit.MovementForce.X), math.Float32bits(unit.MovementForce.Y),
 					tc.wantForce[0], tc.wantForce[1], update.DetailedPathIndex, tc.wantCursor, complete, calls)
 			}
 		})

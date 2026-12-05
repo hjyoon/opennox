@@ -37,11 +37,11 @@ func turnUndeadDamageTranscript4E0B30(t *testing.T) []byte {
 						if si == 1 {
 							source.ObjClass, source.ObjSubClass = object.Class(2097154), 69778
 						}
-						source.PrevPos = types.Ptf(32.5, -18.25)
+						source.PreviousPosition = types.Ptf(32.5, -18.25)
 					}
 					// Stock UndeadKiller is LIGHT|CLIENT_PREDICT, NOT MISSILE.
 					// Type 777 is a declared synthetic attribution ID, not stock.
-					weapon := &Object{TypeInd: 777, ObjClass: object.Class(0x40080000), PrevPos: types.Ptf(44, 7)}
+					weapon := &Object{TypeInd: 777, ObjClass: object.Class(0x40080000), PreviousPosition: types.Ptf(44, 7)}
 					target.Buffs = 1<<defaultDamageShockEnchant4E0B30 | 1<<defaultDamageInvisibleEnchant4E0B30
 					switch mode {
 					case 3:
@@ -166,7 +166,7 @@ func TestDefaultDamageTurnUndeadAdmissionServices4E0B30(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			v, a := damageMeleeUnitFixture4E17B0(t, false), damageMeleeUnitFixture4E17B0(t, true)
 			v.ObjSubClass = 70210
-			w := &Object{TypeInd: 777, ObjClass: object.Class(0x40080000), PrevPos: types.Ptf(44, 7)}
+			w := &Object{TypeInd: 777, ObjClass: object.Class(0x40080000), PreviousPosition: types.Ptf(44, 7)}
 			calls, enemyCalls, reason := 0, 0, ""
 			wantCalls, wantEnemy, wantReason := 1, 1, ""
 			r := damageMeleeWorldRuntime4E0B30(t)
@@ -235,7 +235,7 @@ func TestDefaultDamageTurnUndeadAdmissionServices4E0B30(t *testing.T) {
 				t.Fatalf("tail calls=%d/%d enemy=%d/%d reason=%q/%q", calls, wantCalls, enemyCalls, wantEnemy, reason, wantReason)
 			}
 			if name == "missile-weapon" {
-				if v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageFrame != 1400 || v.DamageType != 6 || v.UpdateDataMonster().LastHitKind != 1 || v.UpdateDataMonster().LastHitCode != 777 {
+				if v.DamageSource != w || v.DamageOrigin != w.PreviousPosition || v.DamageFrame != 1400 || v.DamageType != 6 || v.UpdateDataMonster().LastHitKind != 1 || v.UpdateDataMonster().LastHitCode != 777 {
 					t.Fatal("original-confirmed type6 missile attribution")
 				}
 			}

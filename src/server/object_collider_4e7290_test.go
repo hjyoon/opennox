@@ -21,19 +21,19 @@ func (p *colliderProbe4E7290) colliderKind4E7290() uint32 {
 	p.event("kind")
 	return p.kind
 }
-func (p *colliderProbe4E7290) colliderPosXBits4E7290() uint32 {
+func (p *colliderProbe4E7290) colliderCurrentXBits_4E7290() uint32 {
 	p.event("pos-x")
 	return p.posX
 }
-func (p *colliderProbe4E7290) colliderPosYBits4E7290() uint32 {
+func (p *colliderProbe4E7290) colliderCurrentYBits_4E7290() uint32 {
 	p.event("pos-y")
 	return p.posY
 }
-func (p *colliderProbe4E7290) colliderNewPosXBits4E7350() uint32 {
+func (p *colliderProbe4E7290) colliderNextXBits_4E7350() uint32 {
 	p.event("new-pos-x")
 	return p.newPosX
 }
-func (p *colliderProbe4E7290) colliderNewPosYBits4E7350() uint32 {
+func (p *colliderProbe4E7290) colliderNextYBits_4E7350() uint32 {
 	p.event("new-pos-y")
 	return p.newPosY
 }
@@ -82,7 +82,7 @@ func TestObjectUpdateCollider4E7290CenterBitCopiesAndOrder(t *testing.T) {
 		posX: 0x7fa12345,
 		posY: 0x80000000,
 	}
-	if got := objectUpdateCollider4E7290(p); got != p {
+	if got := updateColliderAtCurrentPosition_4E7290(p); got != p {
 		t.Fatalf("return = %p, want input %p", got, p)
 	}
 	if got, want := [4]uint32{p.minX, p.minY, p.maxX, p.maxY}, [4]uint32{p.posX, p.posY, p.posX, p.posY}; got != want {
@@ -101,7 +101,7 @@ func TestObjectUpdateCollider4E7290CircleArithmeticAndOrder(t *testing.T) {
 		posY:   float32Bits4E7290(-3.25),
 		radius: float32Bits4E7290(2.5),
 	}
-	objectUpdateCollider4E7290(p)
+	updateColliderAtCurrentPosition_4E7290(p)
 	want := [4]uint32{
 		float32Bits4E7290(10), float32Bits4E7290(-5.75),
 		float32Bits4E7290(15), float32Bits4E7290(-0.75),
@@ -131,7 +131,7 @@ func TestObjectUpdateCollider4E7290BoxFieldMappingAndOrder(t *testing.T) {
 		boxMaxX: float32Bits4E7290(6),
 		boxMaxY: float32Bits4E7290(9),
 	}
-	objectUpdateCollider4E7290(p)
+	updateColliderAtCurrentPosition_4E7290(p)
 	want := [4]uint32{
 		float32Bits4E7290(6), float32Bits4E7290(13),
 		float32Bits4E7290(16), float32Bits4E7290(29),
@@ -157,7 +157,7 @@ func TestObjectUpdateCollider4E7290UnknownShapeDoesNotWrite(t *testing.T) {
 			kind: kind,
 			minX: 1, minY: 2, maxX: 3, maxY: 4,
 		}
-		if got := objectUpdateCollider4E7290(p); got != p {
+		if got := updateColliderAtCurrentPosition_4E7290(p); got != p {
 			t.Fatalf("kind %d return = %p, want %p", kind, got, p)
 		}
 		if got, want := [4]uint32{p.minX, p.minY, p.maxX, p.maxY}, [4]uint32{1, 2, 3, 4}; got != want {
@@ -176,5 +176,5 @@ func TestObjectUpdateCollider4E7290NilFaultsOnKind(t *testing.T) {
 		}
 	}()
 	var p *colliderProbe4E7290
-	objectUpdateCollider4E7290(p)
+	updateColliderAtCurrentPosition_4E7290(p)
 }

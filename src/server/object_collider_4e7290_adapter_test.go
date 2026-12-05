@@ -8,30 +8,30 @@ import (
 )
 
 func TestObjectUpdateCollider4E7290NativeAdapter(t *testing.T) {
-	center := &Object{PosVec: types.Ptf(math.Float32frombits(0x7fa12345), math.Float32frombits(0x80000000))}
+	center := &Object{WorldPosition: types.Ptf(math.Float32frombits(0x7fa12345), math.Float32frombits(0x80000000))}
 	center.Shape.Kind = ShapeKindCenter
 	if got := center.UpdateColliderAtCurrentPosition_4E7290(); got != center {
 		t.Fatalf("return = %p, want %p", got, center)
 	}
 	if got, want := [4]uint32{
-		math.Float32bits(center.CollideP1.X), math.Float32bits(center.CollideP1.Y),
-		math.Float32bits(center.CollideP2.X), math.Float32bits(center.CollideP2.Y),
+		math.Float32bits(center.CollisionBoundsMin.X), math.Float32bits(center.CollisionBoundsMin.Y),
+		math.Float32bits(center.CollisionBoundsMax.X), math.Float32bits(center.CollisionBoundsMax.Y),
 	}, [4]uint32{0x7fa12345, 0x80000000, 0x7fa12345, 0x80000000}; got != want {
 		t.Fatalf("center bounds = %#v, want %#v", got, want)
 	}
 
-	circle := &Object{PosVec: types.Ptf(12.5, -3.25)}
+	circle := &Object{WorldPosition: types.Ptf(12.5, -3.25)}
 	circle.Shape.Kind = ShapeKindCircle
 	circle.Shape.Circle.Radius = 2.5
 	circle.UpdateColliderAtCurrentPosition_4E7290()
 	if got, want := [4]float32{
-		circle.CollideP1.X, circle.CollideP1.Y,
-		circle.CollideP2.X, circle.CollideP2.Y,
+		circle.CollisionBoundsMin.X, circle.CollisionBoundsMin.Y,
+		circle.CollisionBoundsMax.X, circle.CollisionBoundsMax.Y,
 	}, [4]float32{10, -5.75, 15, -0.75}; got != want {
 		t.Fatalf("circle bounds = %v, want %v", got, want)
 	}
 
-	box := &Object{PosVec: types.Ptf(10, 20)}
+	box := &Object{WorldPosition: types.Ptf(10, 20)}
 	box.Shape.Kind = ShapeKindBox
 	box.Shape.Box.WestX = -4
 	box.Shape.Box.NorthY = -7
@@ -39,17 +39,17 @@ func TestObjectUpdateCollider4E7290NativeAdapter(t *testing.T) {
 	box.Shape.Box.SouthY = 9
 	box.UpdateColliderAtCurrentPosition_4E7290()
 	if got, want := [4]float32{
-		box.CollideP1.X, box.CollideP1.Y,
-		box.CollideP2.X, box.CollideP2.Y,
+		box.CollisionBoundsMin.X, box.CollisionBoundsMin.Y,
+		box.CollisionBoundsMax.X, box.CollisionBoundsMax.Y,
 	}, [4]float32{6, 13, 16, 29}; got != want {
 		t.Fatalf("box bounds = %v, want %v", got, want)
 	}
 
-	unknown := &Object{CollideP1: types.Ptf(1, 2), CollideP2: types.Ptf(3, 4)}
+	unknown := &Object{CollisionBoundsMin: types.Ptf(1, 2), CollisionBoundsMax: types.Ptf(3, 4)}
 	unknown.Shape.Kind = 99
 	unknown.UpdateColliderAtCurrentPosition_4E7290()
-	if unknown.CollideP1 != types.Ptf(1, 2) || unknown.CollideP2 != types.Ptf(3, 4) {
-		t.Fatalf("unknown shape changed bounds to %v..%v", unknown.CollideP1, unknown.CollideP2)
+	if unknown.CollisionBoundsMin != types.Ptf(1, 2) || unknown.CollisionBoundsMax != types.Ptf(3, 4) {
+		t.Fatalf("unknown shape changed bounds to %v..%v", unknown.CollisionBoundsMin, unknown.CollisionBoundsMax)
 	}
 }
 

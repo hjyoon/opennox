@@ -117,7 +117,7 @@ func TestAILocationDependency546A70NativeOriginalDistanceAndGroup(t *testing.T) 
 			}
 			for _, shape := range aiLocationDependencyShapes546A70 {
 				t.Run(tc.name+"/"+typ.String()+"/"+shape, func(t *testing.T) {
-					unit.PosVec = types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}
+					unit.WorldPosition = types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}
 					// Neither distance condition reads flags or health.
 					unit.ObjFlags = object.FlagDead | object.FlagNoUpdate | object.FlagDestroyed
 					update := aiLocationDependencyStack546A70(unit, typ, shape, tc.radius, tc.x, tc.y)
@@ -135,7 +135,7 @@ func TestAILocationDependency546A70NativeOriginalDistanceAndGroup(t *testing.T) 
 					if *update != want || s.AI.StackChanged != wantPopped {
 						t.Fatalf("original location condition/pop differs: index=%d/%d heard=%d/%d deadline=%d/%d reset=%d,%d/%d,%d changed=%t/%t", update.AIStackIndex, want.AIStackIndex, update.HeardSoundID, want.HeardSoundID, update.HeardSoundFrame, want.HeardSoundFrame, update.MoveProgressFrame, update.ActionResetFrame, want.MoveProgressFrame, want.ActionResetFrame, s.AI.StackChanged, wantPopped)
 					}
-					if math.Float32bits(unit.PosVec.X) != tc.unitX || math.Float32bits(unit.PosVec.Y) != tc.unitY {
+					if math.Float32bits(unit.WorldPosition.X) != tc.unitX || math.Float32bits(unit.WorldPosition.Y) != tc.unitY {
 						t.Fatal("location dependency changed native unit position words")
 					}
 				})

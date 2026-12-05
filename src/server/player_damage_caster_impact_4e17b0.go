@@ -88,7 +88,7 @@ func playerDamageCasterImpact4E17B0(
 		if r.BlockDirection == nil {
 			return reject("missing caster IMPACT Reflect direction")
 		}
-		if r.BlockDirection(target, weapon.PosVec) {
+		if r.BlockDirection(target, weapon.WorldPosition) {
 			if r.ProjectileReflect == nil {
 				return reject("missing caster IMPACT Reflect service")
 			}
@@ -114,7 +114,7 @@ func playerDamageCasterImpact4E17B0(
 		}
 	}
 	if source != nil {
-		pos := weapon.PrevPos
+		pos := weapon.PreviousPosition
 		if r.BlockSourceExcluded == nil {
 			return reject("missing caster IMPACT exclusion")
 		}

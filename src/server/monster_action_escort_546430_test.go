@@ -32,7 +32,7 @@ func monsterEscortNoopHooks546430() monsterActionEscortHooks546430 {
 
 func monsterEscortTestTarget546430(t *testing.T, x, y float32) *Object {
 	t.Helper()
-	target := &Object{PosVec: types.Ptf(x, y)}
+	target := &Object{WorldPosition: types.Ptf(x, y)}
 	// AI arguments carry pointer bits as uintptr. Keep the test target heap-owned
 	// and live through the test, just like an object owned by the server.
 	t.Cleanup(func() { runtime.KeepAlive(target) })
@@ -42,7 +42,7 @@ func monsterEscortTestTarget546430(t *testing.T, x, y float32) *Object {
 func monsterEscortTestUnit546430(t *testing.T, target *Object) *Object {
 	t.Helper()
 	unit := monsterActionTestObject50A910(t)
-	unit.PosVec = types.Ptf(0, 0)
+	unit.WorldPosition = types.Ptf(0, 0)
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_ESCORT)
@@ -167,7 +167,7 @@ func TestMonsterActionEscort546430ResolvesTargetOrPops(t *testing.T) {
 			t.Fatal("valid escort action was rejected")
 		}
 		head := unit.UpdateDataMonster().AIStackHead()
-		if head.ArgObj(2) != target || head.ArgPos(0) != target.PosVec {
+		if head.ArgObj(2) != target || head.ArgPos(0) != target.WorldPosition {
 			t.Fatalf("resolved head = target %p position %v", head.ArgObj(2), head.ArgPos(0))
 		}
 		if unsafe.Sizeof(uintptr(0)) > 4 && head.Args[2] <= uintptr(^uint32(0)) {
@@ -206,8 +206,8 @@ func TestMonsterActionEscort546430AggressiveEnemyReloadsAfterPush(t *testing.T) 
 		return fight
 	}
 	monsterActionEscort546430(unit, hooks)
-	if fight == nil || fight.ArgPos(0) != enemyAfter.PosVec || fight.ArgU32(2) != 0x89abcdef {
-		t.Fatalf("fight args = position %v frame %#x, want %v/0x89abcdef", fight.ArgPos(0), fight.ArgU32(2), enemyAfter.PosVec)
+	if fight == nil || fight.ArgPos(0) != enemyAfter.WorldPosition || fight.ArgU32(2) != 0x89abcdef {
+		t.Fatalf("fight args = position %v frame %#x, want %v/0x89abcdef", fight.ArgPos(0), fight.ArgU32(2), enemyAfter.WorldPosition)
 	}
 }
 
@@ -301,7 +301,7 @@ func TestMonsterActionEscort546430FarPushOrderAndLiveReloads(t *testing.T) {
 		t.Fatalf("farther args = radius %v target %p", farther.ArgF32(0), farther.ArgObj(2))
 	}
 	move := items[ai.ACTION_MOVE_TO]
-	if move.ArgPos(0) != targetForMove.PosVec || move.ArgObj(2) != targetForMove {
+	if move.ArgPos(0) != targetForMove.WorldPosition || move.ArgObj(2) != targetForMove {
 		t.Fatalf("move args = position %v target %p", move.ArgPos(0), move.ArgObj(2))
 	}
 	if unsafe.Sizeof(uintptr(0)) > 4 && move.Args[2] <= uintptr(^uint32(0)) {

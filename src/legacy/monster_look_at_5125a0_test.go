@@ -40,7 +40,7 @@ func monsterLookAtFixture5125A0(t *testing.T) (*server.Server, *server.Object, *
 	t.Cleanup(freeUpdate)
 	unit.ObjClass = object.ClassMonster
 	unit.UpdateData = unsafe.Pointer(update)
-	unit.PosVec = types.Ptf(8640, -3120)
+	unit.WorldPosition = types.Ptf(8640, -3120)
 	unit.Direction1, unit.Direction2 = 13, 29
 	*update = server.MonsterUpdateData{
 		DetailedPathCount: 2, DetailedPathIndex: 67, WaypointCount: 74, WaypointIndex: 91,
@@ -70,8 +70,8 @@ func TestMonsterLookAtRealCWrapper5125A0NativeStack(t *testing.T) {
 			srv, unit, update := monsterLookAtFixture5125A0(t)
 			previous := update.AIStack[0]
 			cosine, sine := server.SinCosDir(angle)
-			wantX := math.Float32bits(float32(float64(cosine)*10 + float64(unit.PosVec.X)))
-			wantY := math.Float32bits(float32(float64(sine)*10 + float64(unit.PosVec.Y)))
+			wantX := math.Float32bits(float32(float64(cosine)*10 + float64(unit.WorldPosition.X)))
+			wantY := math.Float32bits(float32(float64(sine)*10 + float64(unit.WorldPosition.Y)))
 			t.Logf("actual LookAt C wrapper: unit=%p update=%p direction=%d", unit, update, direction)
 			Nox_xxx_monsterLookAt_5125A0(unit, direction)
 			if update.AIStackIndex != 1 || update.AIStack[0] != previous {

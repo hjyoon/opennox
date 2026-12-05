@@ -94,7 +94,7 @@ func (f *e2ePlayerHammerFixture) prepare() {
 			return
 		}
 	}
-	f.original = f.unit.PosVec
+	f.original = f.unit.WorldPosition
 	distances, err := e2ePlayerHammerTargetDistances(f.unit.Shape.Circle.Radius,
 		[2]float32{f.targets[0].Shape.Circle.Radius, f.targets[1].Shape.Circle.Radius}, modifier.Range)
 	if err != nil {
@@ -110,7 +110,7 @@ func (f *e2ePlayerHammerFixture) prepare() {
 		return
 	}
 	asObjectS(f.unit).SetPos(origin)
-	f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.unit.HorizontalVelocity, f.unit.MovementForce, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.aim = origin.Add(direction.Mul(60))
 	for i, target := range f.targets {
 		pos := origin.Add(direction.Mul(distances[i]))
@@ -137,7 +137,7 @@ func (f *e2ePlayerHammerFixture) prepare() {
 			}
 		}
 		e2eLog.Printf("PLAYER HAMMER TARGET: type=%s pos=%v health=%d flags=%#x subclass=%#x", target.ObjectTypeC().ID(),
-			target.PosVec, target.HealthData.Cur, uint32(target.ObjFlags), uint32(target.ObjSubClass))
+			target.WorldPosition, target.HealthData.Cur, uint32(target.ObjFlags), uint32(target.ObjSubClass))
 	}
 	noxServer.Audio.OnSound(func(id sound.ID, kind int, unit *server.Object, _ types.Pointf) {
 		if f.active && id == sound.SoundHammerMissing && kind == 0 && unit == f.unit {
@@ -205,12 +205,12 @@ func (f *e2ePlayerHammerFixture) observeHit() bool {
 			f.cycle, now-f.frame, f.outcome.before, f.outcome.after, f.outcome.started, f.outcome.animation, f.outcome.advanced,
 			f.outcome.quake, f.outcome.sounds, f.unit.UpdateDataPlayer().State, f.unit.UpdateDataPlayer().AnimationFrame, f.unit.UpdateDataPlayer().NextAttackFrame)
 		cosine, sine := server.SinCosDir(byte(f.unit.Direction1))
-		center := f.unit.PosVec.Add(types.Ptf(35*cosine, 35*sine))
+		center := f.unit.WorldPosition.Add(types.Ptf(35*cosine, 35*sine))
 		for _, target := range f.targets {
 			e2eLog.Printf("PLAYER HAMMER GEOMETRY: player=%v direction=%d center=%v target=%s/%v/r=%g bounds=%v/%v facing=%d trace=%t source=%p damage-type=%d damage-frame=%d",
-				f.unit.PosVec, f.unit.Direction1, center, target.ObjectTypeC().ID(), target.PosVec, target.Shape.Circle.Radius,
-				target.CollideP1, target.CollideP2, legacy.Nox_server_testTwoPointsAndDirection_4E6E50(f.unit.PosVec, int16(f.unit.Direction1), target.PosVec),
-				noxServer.MapTraceRay(f.unit.PosVec, target.PosVec, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows), target.DamageSource, target.DamageType, target.DamageFrame)
+				f.unit.WorldPosition, f.unit.Direction1, center, target.ObjectTypeC().ID(), target.WorldPosition, target.Shape.Circle.Radius,
+				target.CollisionBoundsMin, target.CollisionBoundsMax, legacy.Nox_server_testTwoPointsAndDirection_4E6E50(f.unit.WorldPosition, int16(f.unit.Direction1), target.WorldPosition),
+				noxServer.MapTraceRay(f.unit.WorldPosition, target.WorldPosition, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows), target.DamageSource, target.DamageType, target.DamageFrame)
 		}
 	}
 	return false

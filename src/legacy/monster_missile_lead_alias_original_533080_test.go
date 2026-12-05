@@ -71,24 +71,24 @@ func TestMissileLeadAliasesOriginal533080(t *testing.T) {
 				*u = missileLeadOriginalObjectGuard533080{Before: guard, After: guard}
 				*v = missileLeadOriginalObjectGuard533080{Before: guard, After: guard}
 				*o = missileLeadOriginalOutputGuard533080{Before: guard, After: guard}
-				u.Value.PosVec = types.Ptf(math.Float32frombits(row.Position[0]), math.Float32frombits(row.Position[1]))
-				v.Value.PosVec = types.Ptf(math.Float32frombits(row.Position[2]), math.Float32frombits(row.Position[3]))
-				v.Value.VelVec = types.Ptf(math.Float32frombits(row.Velocity[0]), math.Float32frombits(row.Velocity[1]))
+				u.Value.WorldPosition = types.Ptf(math.Float32frombits(row.Position[0]), math.Float32frombits(row.Position[1]))
+				v.Value.WorldPosition = types.Ptf(math.Float32frombits(row.Position[2]), math.Float32frombits(row.Position[3]))
+				v.Value.HorizontalVelocity = types.Ptf(math.Float32frombits(row.Velocity[0]), math.Float32frombits(row.Velocity[1]))
 				out := &o.Value
 				switch row.Alias {
 				case "separate":
 				case "unit-position":
-					out = &u.Value.PosVec
+					out = &u.Value.WorldPosition
 				case "unit-position-y":
-					out = (*types.Pointf)(unsafe.Pointer(&u.Value.PosVec.Y))
+					out = (*types.Pointf)(unsafe.Pointer(&u.Value.WorldPosition.Y))
 				case "target-position":
-					out = &v.Value.PosVec
+					out = &v.Value.WorldPosition
 				case "target-position-y":
-					out = (*types.Pointf)(unsafe.Pointer(&v.Value.PosVec.Y))
+					out = (*types.Pointf)(unsafe.Pointer(&v.Value.WorldPosition.Y))
 				case "target-velocity":
-					out = &v.Value.VelVec
+					out = &v.Value.HorizontalVelocity
 				case "target-velocity-y":
-					out = (*types.Pointf)(unsafe.Pointer(&v.Value.VelVec.Y))
+					out = (*types.Pointf)(unsafe.Pointer(&v.Value.HorizontalVelocity.Y))
 				default:
 					t.Fatal("unknown original alias")
 				}
@@ -121,7 +121,7 @@ func TestMissileLeadAliasesOriginal533080(t *testing.T) {
 				if returned != uintptr(unsafe.Pointer(&v.Value)) || bits(*out) != row.Output {
 					t.Errorf("original alias result differs: pointer=%#x output=%08x expected=%08x", returned, bits(*out), row.Output)
 				}
-				if bits(u.Value.PosVec) != row.UnitAfter || bits(v.Value.PosVec) != row.TargetAfter || bits(v.Value.VelVec) != row.VelocityAfter {
+				if bits(u.Value.WorldPosition) != row.UnitAfter || bits(v.Value.WorldPosition) != row.TargetAfter || bits(v.Value.HorizontalVelocity) != row.VelocityAfter {
 					t.Error("original sequential alias input mutation differs")
 				}
 				for j, p := range pointers {

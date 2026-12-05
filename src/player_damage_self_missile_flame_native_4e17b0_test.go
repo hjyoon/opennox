@@ -73,7 +73,7 @@ func TestPlayerDamageSelfMissileFlameNative4E17B0(t *testing.T) {
 				v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags = 713, 2621444, 0, 16777732
 				v.UpdateData, v.HealthData, v.Material = unsafe.Pointer(u), h, 0x4000
 				w.TypeInd, w.ObjClass, w.ObjSubClass, w.ObjFlags = 694, 2621441, 1, 553665028
-				w.PosVec, w.PrevPos = types.Ptf(-20, 0), types.Ptf(-24, 7)
+				w.WorldPosition, w.PreviousPosition = types.Ptf(-20, 0), types.Ptf(-24, 7)
 				for _, ptr := range []unsafe.Pointer{unsafe.Pointer(v), unsafe.Pointer(w), unsafe.Pointer(u), unsafe.Pointer(p), unsafe.Pointer(h)} {
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= math.MaxUint32 {
 						t.Fatalf("native C record %p is not above 4 GiB", ptr)
@@ -92,7 +92,7 @@ func TestPlayerDamageSelfMissileFlameNative4E17B0(t *testing.T) {
 					u.DamageCarryBits != math.Float32bits(.4) || u.State != wantState || *w != before {
 					t.Fatalf("native self-FLAME: HP=%d/%d marker=%d/%d carry=%g state=%d", h.Cur, wantHP, u.LastHitKind, u.LastHitCode, math.Float32frombits(u.DamageCarryBits), u.State)
 				}
-				if !god && (v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageType != 1 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32) {
+				if !god && (v.DamageSource != w || v.DamageOrigin != w.PreviousPosition || v.DamageType != 1 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32) {
 					t.Fatal("native self-FLAME attribution/HP synchronization")
 				}
 				t.Logf("C-owned >4 GiB PlayerDamage -> DefaultDamage -> UnitSetHP: player=%p StrongFireball source=weapon=%p raw=%d HP=400->%d GodMode=%t", v, w, raw, h.Cur, god)

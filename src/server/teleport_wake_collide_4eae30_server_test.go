@@ -46,7 +46,7 @@ func TestTeleportWakeCollide4EAE30NativeLayout(t *testing.T) {
 	got := objectLayout{
 		size:        unsafe.Sizeof(Object{}),
 		class:       unsafe.Offsetof(Object{}.ObjClass),
-		position:    unsafe.Offsetof(Object{}.PosVec),
+		position:    unsafe.Offsetof(Object{}.WorldPosition),
 		buffs:       unsafe.Offsetof(Object{}.Buffs),
 		owner:       unsafe.Offsetof(Object{}.ObjOwner),
 		collideData: unsafe.Offsetof(Object{}.CollideData),
@@ -62,10 +62,10 @@ func TestTeleportWakeCollideNative4EAE30CachedDestinationAndLivePosition(t *test
 	oldOwner := &Object{ObjClass: object.ClassMonster}
 	playerOwner := &Object{ObjClass: object.ClassPlayer | object.Class(0x91020000)}
 	source := &Object{CollideData: unsafe.Pointer(data), ObjOwner: oldOwner}
-	target := &Object{PosVec: types.Ptf(1.5, -2.5)}
+	target := &Object{WorldPosition: types.Ptf(1.5, -2.5)}
 	collision := &types.Pointf{X: 123, Y: -456}
 	wantCollision := *collision
-	entryPosition := target.PosVec
+	entryPosition := target.WorldPosition
 	postPosition := types.Ptf(-123.5, 456.25)
 	destinationPointer := (*types.Pointf)(unsafe.Pointer(data))
 
@@ -100,8 +100,8 @@ func TestTeleportWakeCollideNative4EAE30CachedDestinationAndLivePosition(t *test
 		},
 		pointFX: func(id uint32, pos *types.Pointf) {
 			events = append(events, "fx")
-			if pos != &target.PosVec {
-				t.Fatalf("position pointer = %p, want live field %p", pos, &target.PosVec)
+			if pos != &target.WorldPosition {
+				t.Fatalf("position pointer = %p, want live field %p", pos, &target.WorldPosition)
 			}
 			switch id {
 			case teleportWakePreFX4EAE30:
@@ -137,7 +137,7 @@ func TestTeleportWakeCollideNative4EAE30CachedDestinationAndLivePosition(t *test
 			if *destination != postPosition {
 				t.Fatalf("live destination = %+v, want %+v", *destination, postPosition)
 			}
-			obj.PosVec = *destination
+			obj.WorldPosition = *destination
 			invisible = false
 		},
 	})

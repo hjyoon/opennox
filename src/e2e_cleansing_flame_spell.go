@@ -57,8 +57,8 @@ func e2eCleansingFlameInput(obj *server.Object, frame uint32) e2eCleansingFlameU
 	// these post-physics values with the completed update frame, so the
 	// next original 0053D510 call and DeletedAt are exactly frame+1.
 	return e2eCleansingFlameUpdateInput{
-		frame: frame - 1, created: obj.LifetimeStartFrame, current: obj.PosVec, previous: obj.PrevPos,
-		rayClear: noxServer.MapTraceRay(obj.ReferencePos, obj.PosVec, server.MapTraceIncludeDoors|server.MapTraceSightBlockingWallsOnly),
+		frame: frame - 1, created: obj.LifetimeStartFrame, current: obj.WorldPosition, previous: obj.PreviousPosition,
+		rayClear: noxServer.MapTraceRay(obj.ReferencePos, obj.WorldPosition, server.MapTraceIncludeDoors|server.MapTraceSightBlockingWallsOnly),
 	}
 }
 
@@ -142,7 +142,7 @@ func (f *e2eCleansingFlameFixture) prepare() {
 		return
 	}
 	e2eQueueInput(&seat.MouseMoveEvent{Pos: noxClient.Inp.GetMousePos()})
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	f.hostMana = f.host.UpdateDataPlayer().ManaCur
 	// Stock large flames have radius 12 and spawn four units beyond the
 	// caster's radius. This clearance covers that ring and the target lane;
@@ -154,7 +154,7 @@ func (f *e2eCleansingFlameFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.id = spell.SPELL_CLEANSING_FLAME
 	f.caster = f.host
 	if f.mode != "red-player" {
@@ -219,7 +219,7 @@ func (f *e2eCleansingFlameFixture) beginCast() {
 		f.previousMana = f.mana
 	}
 	if f.mode != "red-player" {
-		f.caster.SetDir(server.DirFromVec(f.target.PosVec.Sub(f.caster.PosVec)))
+		f.caster.SetDir(server.DirFromVec(f.target.WorldPosition.Sub(f.caster.WorldPosition)))
 		f.caster.MonsterPushAction(ai.ACTION_CAST_SPELL_ON_OBJECT, uint32(f.id), 0, f.target)
 		return
 	}
@@ -295,7 +295,7 @@ func (f *e2eCleansingFlameFixture) observeSound(id sound.ID, kind int, source *s
 		f.flames = append(f.flames, e2eCleansingFlameRecord{
 			obj: obj, wire: obj.NetCode, script: obj.ScriptIDVal, kind: obj.TypeInd,
 			deadline: obj.StateFrame, last: now, direction: obj.Direction1,
-			position: obj.PosVec, velocity: obj.VelVec,
+			position: obj.WorldPosition, velocity: obj.HorizontalVelocity,
 			input: e2eCleansingFlameInput(obj, now),
 		})
 	}
@@ -327,7 +327,7 @@ func (f *e2eCleansingFlameFixture) observeTick() {
 				continue
 			}
 			p.last = now
-			p.moved = p.moved || p.obj.PosVec != p.position
+			p.moved = p.moved || p.obj.WorldPosition != p.position
 			if p.obj.StateFrame != p.deadline || p.obj.ObjOwner != f.caster {
 				e2eError(fmt.Errorf("Cleansing Flame update altered deadline/owner"))
 				return
@@ -337,10 +337,10 @@ func (f *e2eCleansingFlameFixture) observeTick() {
 				// Read-only witnesses distinguish an absent real packet from
 				// a replaced secondary callback or a stalled client update.
 				e2eLog.Printf("CLEANSING FLAME PREDICTION STATE: mode=%s age=%d flame=%p wire=%d published=%d class=%x server=%v initial=%v velocity=%v drawable=%p",
-					f.mode, now-f.frame, p.obj, p.wire, noxServer.GetUnitNetCode(p.obj), uint32(p.obj.Class()), p.obj.PosVec, p.position, p.velocity, dr)
+					f.mode, now-f.frame, p.obj, p.wire, noxServer.GetUnitNetCode(p.obj), uint32(p.obj.Class()), p.obj.WorldPosition, p.position, p.velocity, dr)
 				if dr != nil {
 					e2eLog.Printf("CLEANSING FLAME DRAWABLE STATE: wire=%d class=%x secondary=%p expected=%p listed=%d client=%v initial=%d,%d velocity=%x,%x damping=%x frame=%d start=%d",
-						p.wire, uint32(dr.Class()), dr.SecondaryClientUpdateFuncPtr, legacy.Get_nox_xxx_sprite_4CA540(), dr.InClientUpdateList, dr.PosVec,
+						p.wire, uint32(dr.Class()), dr.SecondaryClientUpdateFuncPtr, legacy.Get_nox_xxx_sprite_4CA540(), dr.InClientUpdateList, dr.WorldPosition,
 						dr.EffectReferenceX, dr.EffectReferenceY, dr.PredictionVelocityXBits, dr.PredictionVelocityYBits, dr.PredictionDampingBits, now, dr.AnimationStartFrame)
 				}
 			}
@@ -354,13 +354,13 @@ func (f *e2eCleansingFlameFixture) observeTick() {
 					return
 				}
 				if !p.predicted {
-					p.clientPosition, p.predicted = dr.PosVec, true
-				} else if !p.clientMoved && dr.PosVec != p.clientPosition && p.moved {
+					p.clientPosition, p.predicted = dr.WorldPosition, true
+				} else if !p.clientMoved && dr.WorldPosition != p.clientPosition && p.moved {
 					// Both server movement and a real client prediction update
 					// must be observed; a synthesized packet cannot satisfy this.
 					e2eLog.Printf("CLEANSING FLAME PREDICTED: mode=%s flame=%p wire=%d client=%v->%v",
-						f.mode, p.obj, p.wire, p.clientPosition, dr.PosVec)
-					p.clientPosition = dr.PosVec
+						f.mode, p.obj, p.wire, p.clientPosition, dr.WorldPosition)
+					p.clientPosition = dr.WorldPosition
 					p.clientMoved = true
 				}
 			}
@@ -476,7 +476,7 @@ func (f *e2eCleansingFlameFixture) cleanup() {
 		noxServer.DelayedDelete(f.target)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	if f.mode == "red-npc" {
 		asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 		asObjectS(f.host).SetHealth(int(f.hostHP))

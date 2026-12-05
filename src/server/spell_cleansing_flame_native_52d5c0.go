@@ -72,17 +72,17 @@ func CleansingFlameNative52D5C0(id int32, second, recipient, caster *Object, lev
 		direction := int16(rt.Random(0, 255))
 		radius := float64(flame.Shape.Circle.Radius)
 		flame.Direction1 = Dir16(direction)
-		fromX := caster.PosVec.X
+		fromX := caster.WorldPosition.X
 		distance := monsterMoveToRunAddChop53_544434(radius, float64(caster.Shape.Circle.Radius))
 		distance = monsterMoveToRunAddChop53_544434(distance, 4)
 		vector := rt.DirectionVector(direction)
 		// Keep the original separate FMUL, FADD and binary32 ToZero spill;
 		// ARM64 must not contract this sequence into a fused multiply-add.
 		x := monsterMoveForceMulChop53_50D4FE(distance, float64(vector.X))
-		fromY := caster.PosVec.Y
-		x = monsterMoveToRunAddChop53_544434(x, float64(caster.PosVec.X))
+		fromY := caster.WorldPosition.Y
+		x = monsterMoveToRunAddChop53_544434(x, float64(caster.WorldPosition.X))
 		y := monsterMoveForceMulChop53_50D4FE(distance, float64(vector.Y))
-		y = monsterMoveToRunAddChop53_544434(y, float64(caster.PosVec.Y))
+		y = monsterMoveToRunAddChop53_544434(y, float64(caster.WorldPosition.Y))
 		position := types.Ptf(float32(monsterMoveToRunSpill544440(x)), float32(monsterMoveToRunSpill544440(y)))
 		if !rt.TraceRay(types.Ptf(fromX, fromY), position, MapTraceIncludeDoors|MapTraceSightBlockingWallsOnly) {
 			rt.DelayedDelete(flame)
@@ -90,12 +90,12 @@ func CleansingFlameNative52D5C0(id int32, second, recipient, caster *Object, lev
 		}
 		rt.CreateAt(flame, caster, position)
 		flame.Direction2 = flame.Direction1
-		flame.VelVec.X = float32(monsterMoveToRunSpill544440(float64(vector.X) * 4))
-		flame.VelVec.Y = float32(monsterMoveToRunSpill544440(float64(vector.Y) * 4))
+		flame.HorizontalVelocity.X = float32(monsterMoveToRunSpill544440(float64(vector.X) * 4))
+		flame.HorizontalVelocity.Y = float32(monsterMoveToRunSpill544440(float64(vector.Y) * 4))
 		fps := rt.Fps()
 		duration := rt.Random(int32(3*fps), int32(6*fps))
 		flame.StateFrame = rt.Frame() + uint32(duration)
-		flame.ReferencePos = caster.PosVec
+		flame.ReferencePos = caster.WorldPosition
 		flame.Update = rt.UpdateCallback
 		rt.AddUpdatable(flame)
 		class := flame.ObjClass | object.ClassClientPredict

@@ -117,8 +117,8 @@ func monsterMoveForceAssertNative50D3B0(t *testing.T, unit *Object, update *Mons
 	if update.MonsterDef != nil {
 		multiplier = update.MonsterDef.RunSpeedMultiplier
 	}
-	wantForce, segment := monsterMoveForceReference50D3B0(unit.PosVec, update.DetailedPathPoints[selected], from, to, unit.SpeedCur, multiplier, update.StatusFlags.Has(object.MonStatusRunning))
-	beforeUnit.ForceVec = wantForce
+	wantForce, segment := monsterMoveForceReference50D3B0(unit.WorldPosition, update.DetailedPathPoints[selected], from, to, unit.SpeedCur, multiplier, update.StatusFlags.Has(object.MonStatusRunning))
+	beforeUnit.MovementForce = wantForce
 	beforeUnit.Direction1, beforeUnit.Direction2 = monsterMoveDirectionReference50D3B0(segment), monsterMoveDirectionReference50D3B0(segment)
 	beforeUpdate.DetailedPathIndex = uint32(selected)
 	*memmap.PtrUint32(0x5D4594, 2386204) = 0xfedcba98
@@ -126,7 +126,7 @@ func monsterMoveForceAssertNative50D3B0(t *testing.T, unit *Object, update *Mons
 	complete := followMonsterDetailedPath_50D3B0(unit, func(origin, endpoint types.Pointf, flags MapTraceFlags) bool {
 		index := calls
 		calls++
-		if origin != beforeUnit.PosVec || endpoint != update.DetailedPathPoints[index] || flags != 132 || memmap.Uint32(0x5D4594, 2386204) != 0xfedcba98 {
+		if origin != beforeUnit.WorldPosition || endpoint != update.DetailedPathPoints[index] || flags != 132 || memmap.Uint32(0x5D4594, 2386204) != 0xfedcba98 {
 			t.Fatal("force suffix changed trace arguments or prefix writes")
 		}
 		return index == selected
@@ -135,7 +135,7 @@ func monsterMoveForceAssertNative50D3B0(t *testing.T, unit *Object, update *Mons
 		!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUnit), unsafe.Sizeof(beforeUnit)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) ||
 		!bytes.Equal(monsterMoveSelectionBytes50D3B0(unsafe.Pointer(&beforeUpdate), unsafe.Sizeof(beforeUpdate)), monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))) {
 		t.Fatalf("force raw bits=(%08x,%08x) want=(%08x,%08x), direction=%d/%d want=%d, index=%d, complete=%t calls=%d pos=%v target=%v speed=%g multiplier=%g",
-			math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y), math.Float32bits(wantForce.X), math.Float32bits(wantForce.Y), unit.Direction1, unit.Direction2, beforeUnit.Direction1, update.DetailedPathIndex, complete, calls, beforeUnit.PosVec, beforeUpdate.DetailedPathPoints[selected], beforeUnit.SpeedCur, multiplier)
+			math.Float32bits(unit.MovementForce.X), math.Float32bits(unit.MovementForce.Y), math.Float32bits(wantForce.X), math.Float32bits(wantForce.Y), unit.Direction1, unit.Direction2, beforeUnit.Direction1, update.DetailedPathIndex, complete, calls, beforeUnit.WorldPosition, beforeUpdate.DetailedPathPoints[selected], beforeUnit.SpeedCur, multiplier)
 	}
 }
 
@@ -172,7 +172,7 @@ func TestMonsterMoveForce50D3B0NativeOriginalArithmetic(t *testing.T) {
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(def)) <= math.MaxUint32 {
 						t.Fatal("native monster definition below 4 GiB")
 					}
-					unit.PosVec, unit.SpeedCur = tc.pos, tc.speed
+					unit.WorldPosition, unit.SpeedCur = tc.pos, tc.speed
 					update.DetailedPathCount, update.MonsterDef = 2, def
 					if running {
 						update.StatusFlags |= object.MonStatusRunning
@@ -224,7 +224,7 @@ func TestMonsterMoveForce50D3B0NativeIndependentFiniteMatrix(t *testing.T) {
 				return math.Float32frombits(bits)
 			}
 			for sample := 0; sample < 1024; sample++ {
-				unit.PosVec = types.Ptf(next(domain != "finite-binary32"), next(domain != "finite-binary32"))
+				unit.WorldPosition = types.Ptf(next(domain != "finite-binary32"), next(domain != "finite-binary32"))
 				unit.SpeedCur = next(domain == "map-coordinates")
 				if domain == "small-force" {
 					unit.SpeedCur = math.Float32frombits(word & 0x80ffffff)

@@ -66,9 +66,9 @@ func ApplyObjectForce52DF80(unit *Object, origin types.Pointf, force float32) bo
 	if !unit.IsMovable() {
 		return false
 	}
-	dxWide := objectForceSub53_52DF80(float64(unit.PosVec.X), objectForceMemory32_52DF80(origin.X))
+	dxWide := objectForceSub53_52DF80(float64(unit.WorldPosition.X), objectForceMemory32_52DF80(origin.X))
 	dx := experienceSpill32TowardZero(dxWide)
-	dyWide := objectForceSub53_52DF80(float64(unit.PosVec.Y), objectForceMemory32_52DF80(origin.Y))
+	dyWide := objectForceSub53_52DF80(float64(unit.WorldPosition.Y), objectForceMemory32_52DF80(origin.Y))
 	dy := experienceSpill32TowardZero(dyWide)
 	// FST at 0052DFA7 spills Y without popping the unrounded difference.
 	squareY := objectForceMul53_52DF80(dyWide, float64(dy))
@@ -79,8 +79,8 @@ func ApplyObjectForce52DF80(unit *Object, origin types.Pointf, force float32) bo
 	scaled := experienceSpill32TowardZero(objectForceMul53_52DF80(float64(force), 10))
 	factor := objectForceDiv53_52DF80(float64(scaled), float64(unit.Mass))
 	x := objectForceDiv53_52DF80(objectForceMul53_52DF80(float64(dx), factor), float64(distance))
-	unit.ForceVec.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(unit.ForceVec.X)))
+	unit.MovementForce.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(unit.MovementForce.X)))
 	y := objectForceDiv53_52DF80(objectForceMul53_52DF80(float64(dy), factor), float64(distance))
-	unit.ForceVec.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(unit.ForceVec.Y)))
+	unit.MovementForce.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(unit.MovementForce.Y)))
 	return true
 }

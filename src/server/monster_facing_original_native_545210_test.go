@@ -101,8 +101,8 @@ func TestMonsterFacingOriginalNative545210(t *testing.T) {
 				g.Before[i], g.After[i] = byte(0x73+i), byte(0xc5-i)
 			}
 			unit := &f.Object
-			*unit = Object{ObjClass: object.ClassMonster, PosVec: pt(c["pos"]), Direction1: Dir16(u(c, "direction1")), Direction2: Dir16(u(c, "direction2")), UpdateData: unsafe.Pointer(&g.Update)}
-			target.PosVec = pt(c["target_pos"])
+			*unit = Object{ObjClass: object.ClassMonster, WorldPosition: pt(c["pos"]), Direction1: Dir16(u(c, "direction1")), Direction2: Dir16(u(c, "direction2")), UpdateData: unsafe.Pointer(&g.Update)}
+			target.WorldPosition = pt(c["target_pos"])
 			function := c["function"].(string)
 			actions := map[string]ai.ActionType{"location": ai.ACTION_FACE_LOCATION, "point-helper": ai.ACTION_FACE_LOCATION, "object": ai.ACTION_FACE_OBJECT, "angle": ai.ACTION_FACE_ANGLE, "set-angle": ai.ACTION_SET_ANGLE, "facing-helper": ai.ACTION_FACE_ANGLE}
 			index := int(u(c, "head_index"))
@@ -138,7 +138,7 @@ func TestMonsterFacingOriginalNative545210(t *testing.T) {
 						t.Fatal("target outside sealed native identity set")
 					}
 				}
-				return map[string]any{"pos": pointBits(unit.PosVec), "target_pos": pointBits(target.PosVec),
+				return map[string]any{"pos": pointBits(unit.WorldPosition), "target_pos": pointBits(target.WorldPosition),
 					"direction1": uint16(unit.Direction1), "direction2": uint16(unit.Direction2), "head_index": i, "head_action": h.Action, "head_arg0": arg0, "head_arg1": h.ArgU32(1)}
 			}
 			events := make([]map[string]any, 0)

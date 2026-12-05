@@ -47,10 +47,10 @@ func glyphDropNative4ED500(
 			data.SpellArg.Pos.Y = value
 		},
 		loadObjectX: func(owner *Object) float32 {
-			return owner.PosVec.X
+			return owner.WorldPosition.X
 		},
 		loadObjectY: func(owner *Object) float32 {
-			return owner.PosVec.Y
+			return owner.WorldPosition.Y
 		},
 		vectorDirection: directionFromVector509ED0,
 		storeDirection2: func(glyph *Object, direction uint16) {

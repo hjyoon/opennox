@@ -132,12 +132,12 @@ func TestManaBombOriginal499520(t *testing.T) {
 					t.Fatal("unexpected update pointer")
 				}
 				e := d.UnionEffect()
-				return manaBombOriginalState499520{Pos: [2]int{d.PosVec.X, d.PosVec.Y}, Effect: [5]uint32{e.WordAt1B0, e.WordAt1B4, e.WordAt1B8, e.WordAt1BC, e.WordAt1C0}, Z: int16(d.Elevation), VerticalSpeed: d.VerticalSpeed, Aux: d.AngleOrIdleState, Field127: d.EffectDirectionWord, Update: update, Field8: d.PreviousPositionX, Field9: d.PreviousPositionY}
+				return manaBombOriginalState499520{Pos: [2]int{d.WorldPosition.X, d.WorldPosition.Y}, Effect: [5]uint32{e.WordAt1B0, e.WordAt1B4, e.WordAt1B8, e.WordAt1BC, e.WordAt1C0}, Z: int16(d.Elevation), VerticalSpeed: d.VerticalSpeed, Aux: d.AngleOrIdleState, Field127: d.EffectDirectionWord, Update: update, Field8: d.PreviousPositionX, Field9: d.PreviousPositionY}
 			}
 			source := makeDr()
-			source.PosVec = image.Pt(100, 200)
+			source.WorldPosition = image.Pt(100, 200)
 			if len(in.Pos) == 2 {
-				source.PosVec = image.Pt(in.Pos[0], in.Pos[1])
+				source.WorldPosition = image.Pt(in.Pos[0], in.Pos[1])
 			}
 			source.AnimationStartFrame = 500
 			if in.Start != nil {
@@ -213,7 +213,7 @@ func TestManaBombOriginal499520(t *testing.T) {
 						return nil
 					}
 					d := makeDr()
-					d.PosVec = pos
+					d.WorldPosition = pos
 					d.TypeIDVal = uint32(typ)
 					ids[d] = spawnIndex
 					return d

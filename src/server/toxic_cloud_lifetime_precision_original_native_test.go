@@ -70,7 +70,7 @@ func TestPoisonGasTrapPrecisionOriginal4EB910Native(t *testing.T) {
 			cloud := playerCloudGreatSwordAllocateR78[Object](t)
 			data0 := playerCloudGreatSwordAllocateR78[ToxicCloudUpdateData](t)
 			data1 := playerCloudGreatSwordAllocateR78[ToxicCloudUpdateData](t)
-			*source = Object{PosVec: types.Pointf{X: 12.5, Y: -4.25}, ObjOwner: owner}
+			*source = Object{WorldPosition: types.Pointf{X: 12.5, Y: -4.25}, ObjOwner: owner}
 			*cloud = Object{UpdateData: unsafe.Pointer(data0)}
 			*data0 = ToxicCloudUpdateData{Duration: 0x13572468}
 			*data1 = ToxicCloudUpdateData{Duration: 0x13572468}
@@ -127,7 +127,7 @@ func TestPoisonGasTrapPrecisionOriginal4EB910Native(t *testing.T) {
 					return cloud
 				},
 				createAt: func(c, o *Object, pos types.Pointf, reserved uint32) {
-					if c != cloud || o != owner || pos != source.PosVec || reserved != 0 {
+					if c != cloud || o != owner || pos != source.WorldPosition || reserved != 0 {
 						t.Fatal("CreateAt native argument/frame identity")
 					}
 					events = append(events, "create")

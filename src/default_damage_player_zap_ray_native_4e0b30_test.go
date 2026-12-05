@@ -75,7 +75,7 @@ func TestDefaultDamagePlayerZapRayNative4E0B30HPAndHurt(t *testing.T) {
 					*npcUD = server.MonsterUpdateData{ElectricHitTicks: 66, DamageCarryBits: math.Float32bits(0.25)}
 					*health = server.HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 					target.TypeInd, target.ObjClass, target.ObjFlags, target.Material, target.UpdateData, target.HealthData = 71, object.ClassPlayer, 0, 0x4000, unsafe.Pointer(ud), health
-					ray.TypeInd, ray.ObjClass, ray.ObjFlags, ray.PrevPos = 801, object.ClassLight|object.ClassSimple|object.ClassImmobile|object.ClassVisibleEnable, object.FlagAirborne, types.Ptf(44, 7)
+					ray.TypeInd, ray.ObjClass, ray.ObjFlags, ray.PreviousPosition = 801, object.ClassLight|object.ClassSimple|object.ClassImmobile|object.ClassVisibleEnable, object.FlagAirborne, types.Ptf(44, 7)
 					source := ray
 					switch owner {
 					case "Player":
@@ -101,7 +101,7 @@ func TestDefaultDamagePlayerZapRayNative4E0B30HPAndHurt(t *testing.T) {
 					if state == server.PlayerState13 && raw >= 20 {
 						wantState = server.PlayerStateRecoil
 					}
-					if health.Cur != wantHP || health.Max != 2000 || health.Baseline != 2000 || target.PendingSyncMask != math.MaxUint32 || target.DamageSource != ray || target.DamageOrigin != ray.PrevPos || target.DamageType != 16 || target.DamageFrame != 1400 || ud.State != wantState || ud.LastHitCode != 77 || ud.LastHitKind != 88 || ud.ElectricZapFrames != 0x1122 || ud.ElectricZapPadding != 0xabcd || ud.ArmorAbsorptionBits != math.Float32bits(0.75) || ud.DamageCarryBits != math.Float32bits(0.125) || *player != beforePlayer || *unit != beforeUnit || *ray != beforeRay || *sourceUD != beforeSourceUD || *sourcePlayer != beforeSourcePlayer || npcUD.ElectricHitTicks != 66 || npcUD.DamageCarryBits != math.Float32bits(0.25) {
+					if health.Cur != wantHP || health.Max != 2000 || health.Baseline != 2000 || target.PendingSyncMask != math.MaxUint32 || target.DamageSource != ray || target.DamageOrigin != ray.PreviousPosition || target.DamageType != 16 || target.DamageFrame != 1400 || ud.State != wantState || ud.LastHitCode != 77 || ud.LastHitKind != 88 || ud.ElectricZapFrames != 0x1122 || ud.ElectricZapPadding != 0xabcd || ud.ArmorAbsorptionBits != math.Float32bits(0.75) || ud.DamageCarryBits != math.Float32bits(0.125) || *player != beforePlayer || *unit != beforeUnit || *ray != beforeRay || *sourceUD != beforeSourceUD || *sourcePlayer != beforeSourcePlayer || npcUD.ElectricHitTicks != 66 || npcUD.DamageCarryBits != math.Float32bits(0.25) {
 						t.Fatalf("native default Player ray HP=%d want=%d state=%d want=%d marker=%d/%d armor/carry=%g/%g", health.Cur, wantHP, ud.State, wantState, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits))
 					}
 					if wantState == server.PlayerStateRecoil && (ud.PreviousState != state || ud.RecoilStartFrame != 1400 || target.StateFrame != 1400) {

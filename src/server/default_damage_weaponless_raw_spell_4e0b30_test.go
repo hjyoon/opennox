@@ -32,7 +32,7 @@ func TestDefaultDamageWorld4E0B30WeaponlessRawSpellPairs(t *testing.T) {
 					r.FireProtection = func(*Object) float64 { t.Fatal("raw spell used fire protection"); return 1 }
 					r.ElectricProtection = func(*Object) float64 { t.Fatal("raw spell used electric protection"); return 1 }
 					if !DefaultDamageWorld4E0B30(target, source, nil, 25, typ, r) || target.HealthData.Cur != 175 || source.HealthData.Cur != 200 ||
-						target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 {
+						target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != uint32(typ) || target.DamageFrame != 1400 {
 						t.Fatalf("raw spell HP/source/type/frame=%d/%p/%d/%d", target.HealthData.Cur, target.DamageSource, target.DamageType, target.DamageFrame)
 					}
 					if to != "player" {
@@ -56,7 +56,7 @@ func TestDefaultDamageWorld4E0B30WeaponlessRawSpellNilAndSigned(t *testing.T) {
 						target := damageRawSpellUnit4E17B0(t, to)
 						var source *Object
 						if sourceKind == "imaginary" {
-							source = &Object{PrevPos: types.Ptf(14, -9)}
+							source = &Object{PreviousPosition: types.Ptf(14, -9)}
 						}
 						r := damageMeleeWorldRuntime4E0B30(t)
 						gotDamage, calls := int32(999), 0

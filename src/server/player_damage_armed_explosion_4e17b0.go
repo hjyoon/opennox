@@ -84,7 +84,7 @@ func playerDamageArmedExplosion4E17B0(
 		if r.BlockDirection == nil {
 			return reject("missing armed EXPLOSION Reflect direction")
 		}
-		if r.BlockDirection(target, weapon.PosVec) {
+		if r.BlockDirection(target, weapon.WorldPosition) {
 			if r.ProjectileReflect == nil {
 				return reject("missing armed EXPLOSION Reflect service")
 			}
@@ -112,9 +112,9 @@ func playerDamageArmedExplosion4E17B0(
 	sameLayout := func() bool {
 		return target.Class().Has(object.ClassPlayer) == player && (player || target.Class().Has(object.ClassMonster))
 	}
-	// 004E1A49 snapshots PrevPos before six-type exclusions. Attribution
+	// 004E1A49 snapshots PreviousPosition before six-type exclusions. Attribution
 	// instead reads the live weapon type afterwards, even for an excluded hit.
-	pos := weapon.PrevPos
+	pos := weapon.PreviousPosition
 	if r.BlockSourceExcluded == nil {
 		return reject("missing armed EXPLOSION weapon exclusion")
 	}

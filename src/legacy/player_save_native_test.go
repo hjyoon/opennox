@@ -447,8 +447,8 @@ func TestPlayerInventoryReadNative41AC30RestoresNativeObjectLinks(t *testing.T) 
 			},
 			questItemAllowed: func(*server.Object) bool { return true },
 			placeWorld: func(item, owner *server.Object) {
-				if item != created || owner != unit || item.PosVec.X != 2944 || item.PosVec.Y != 2944 {
-					t.Fatalf("world placement = %p/%p/%v", item, owner, item.PosVec)
+				if item != created || owner != unit || item.WorldPosition.X != 2944 || item.WorldPosition.Y != 2944 {
+					t.Fatalf("world placement = %p/%p/%v", item, owner, item.WorldPosition)
 				}
 				events = append(events, "world")
 			},
@@ -555,8 +555,8 @@ func TestPlayerInventoryReadNative41AC30RejectsQuestItemBeforePlacement(t *testi
 			return nil
 		},
 		questItemAllowed: func(item *server.Object) bool {
-			if item != created || item.PosVec != (types.Pointf{X: 2944, Y: 2944}) {
-				t.Fatalf("eligibility item/position = %p/%v, want %p/(2944,2944)", item, item.PosVec, created)
+			if item != created || item.WorldPosition != (types.Pointf{X: 2944, Y: 2944}) {
+				t.Fatalf("eligibility item/position = %p/%v, want %p/(2944,2944)", item, item.WorldPosition, created)
 			}
 			events = append(events, "eligible")
 			return false

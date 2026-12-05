@@ -14,7 +14,7 @@ import (
 )
 
 func TestMonsterDeadCallback549D80ExplosionAndSimpleCallbacks(t *testing.T) {
-	unit := &Object{PosVec: types.Ptf(12, 34)}
+	unit := &Object{WorldPosition: types.Ptf(12, 34)}
 	var events []string
 	runtime := MonsterDeadCallbackRuntime549D80{
 		CoopMode: func() bool {
@@ -114,12 +114,12 @@ func monsterDeadDebrisTestRuntime549D80(
 			if owner != nil {
 				t.Fatalf("debris owner = %p, want nil", owner)
 			}
-			obj.PosVec = position
+			obj.WorldPosition = position
 		},
 		Raise: func(obj *Object, height float32) { obj.Elevation = height },
 		ApplyForce: func(obj *Object, origin types.Pointf, force float64) {
-			if origin != unit.PosVec {
-				t.Fatalf("force origin = %v, want %v", origin, unit.PosVec)
+			if origin != unit.WorldPosition {
+				t.Fatalf("force origin = %v, want %v", origin, unit.WorldPosition)
 			}
 			obj.Mass = float32(force)
 		},
@@ -129,7 +129,7 @@ func monsterDeadDebrisTestRuntime549D80(
 }
 
 func TestMonsterDeadCallbackMechGolem549E90Debris(t *testing.T) {
-	unit := &Object{PosVec: types.Ptf(50, 60)}
+	unit := &Object{WorldPosition: types.Ptf(50, 60)}
 	var names []string
 	var objects []*Object
 	runtime := monsterDeadDebrisTestRuntime549D80(t, unit, &names, &objects)
@@ -142,7 +142,7 @@ func TestMonsterDeadCallbackMechGolem549E90Debris(t *testing.T) {
 		gotSound = id
 	}
 	runtime.PointFX = func(effect netmsg.Op, pos types.Pointf) {
-		if pos != unit.PosVec {
+		if pos != unit.WorldPosition {
 			t.Fatalf("FX position = %v", pos)
 		}
 		gotFX = effect
@@ -158,7 +158,7 @@ func TestMonsterDeadCallbackMechGolem549E90Debris(t *testing.T) {
 		t.Fatalf("sound/FX = %d/%d", gotSound, gotFX)
 	}
 	for i, obj := range objects {
-		if obj.PosVec != (types.Ptf(80, 30)) || obj.Elevation != 10 || obj.VerticalSpeed != -2 ||
+		if obj.WorldPosition != (types.Ptf(80, 30)) || obj.Elevation != 10 || obj.VerticalSpeed != -2 ||
 			obj.BounceScaleBits != math.Float32bits(2) || !obj.ObjFlags.Has(object.FlagBouncy) || obj.LifetimeStartFrame != 300 {
 			t.Fatalf("part %d = %#v", i, obj)
 		}
@@ -166,7 +166,7 @@ func TestMonsterDeadCallbackMechGolem549E90Debris(t *testing.T) {
 }
 
 func TestMonsterDeadCallbackGolem549FA0CyclesParts(t *testing.T) {
-	unit := &Object{PosVec: types.Ptf(10, 20)}
+	unit := &Object{WorldPosition: types.Ptf(10, 20)}
 	var names []string
 	var objects []*Object
 	runtime := monsterDeadDebrisTestRuntime549D80(t, unit, &names, &objects)
@@ -198,7 +198,7 @@ func TestMonsterDeadCallbackGolem549FA0CyclesParts(t *testing.T) {
 }
 
 func TestMonsterDeadCallbackSkeleton54A310DebrisAndDrops(t *testing.T) {
-	unit := &Object{PosVec: types.Ptf(2, 3)}
+	unit := &Object{WorldPosition: types.Ptf(2, 3)}
 	var names []string
 	var objects []*Object
 	runtime := monsterDeadDebrisTestRuntime549D80(t, unit, &names, &objects)
@@ -281,7 +281,7 @@ func TestMonsterDeadCallbackSkeleton54A310DebrisAndDrops(t *testing.T) {
 }
 
 func TestMonsterDeadCallbackTroll54A270Cloud(t *testing.T) {
-	unit := &Object{PosVec: types.Ptf(7, 8)}
+	unit := &Object{WorldPosition: types.Ptf(7, 8)}
 	data := new(ToxicCloudUpdateData)
 	cloud := &Object{UpdateData: unsafe.Pointer(data)}
 	var createdOwner *Object
@@ -317,7 +317,7 @@ func TestMonsterDeadCallbackTroll54A270Cloud(t *testing.T) {
 	if !MonsterDeadCallbackNative549D80(unit, MonsterDeadCallbackTroll54A270, runtime) {
 		t.Fatal("Troll callback was not handled")
 	}
-	if createdOwner != unit || createdPosition != unit.PosVec || gotAudio != sound.SoundTrollFlatus || data.Duration != 37 {
+	if createdOwner != unit || createdPosition != unit.WorldPosition || gotAudio != sound.SoundTrollFlatus || data.Duration != 37 {
 		t.Fatalf("cloud = owner:%p pos:%v audio:%d duration:%d", createdOwner, createdPosition, gotAudio, data.Duration)
 	}
 }

@@ -52,10 +52,10 @@ func mimicCollideNative4E83D0(
 			action.Args[index] = uintptr(value)
 		},
 		posXBits: func(obj *Object) uint32 {
-			return math.Float32bits(obj.PosVec.X)
+			return math.Float32bits(obj.WorldPosition.X)
 		},
 		posYBits: func(obj *Object) uint32 {
-			return math.Float32bits(obj.PosVec.Y)
+			return math.Float32bits(obj.WorldPosition.Y)
 		},
 		monsterCollide: deps.monsterCollide,
 	})

@@ -9,10 +9,10 @@ import (
 
 func TestChakramRandomReflectNative4EB3E0RotationAndMoveOrder(t *testing.T) {
 	obj := &Object{
-		PosVec:  types.Pointf{X: 100, Y: 200},
-		NewPos:  types.Pointf{X: 300, Y: 400},
-		PrevPos: types.Pointf{X: -12.5, Y: 33.25},
-		VelVec:  types.Pointf{X: 3, Y: 4},
+		WorldPosition:      types.Pointf{X: 100, Y: 200},
+		NextPosition:       types.Pointf{X: 300, Y: 400},
+		PreviousPosition:   types.Pointf{X: -12.5, Y: 33.25},
+		HorizontalVelocity: types.Pointf{X: 3, Y: 4},
 	}
 	var moveCalls int
 	chakramRandomReflectNative4EB3E0(obj, chakramRandomReflectNativeDeps4EB3E0{
@@ -27,8 +27,8 @@ func TestChakramRandomReflectNative4EB3E0RotationAndMoveOrder(t *testing.T) {
 			if got != obj {
 				t.Fatalf("move object = %p, want %p", got, obj)
 			}
-			if got.PosVec != got.PrevPos || got.NewPos != got.PrevPos {
-				t.Fatalf("move observed positions = (%+v, %+v), want previous %+v", got.PosVec, got.NewPos, got.PrevPos)
+			if got.WorldPosition != got.PreviousPosition || got.NextPosition != got.PreviousPosition {
+				t.Fatalf("move observed positions = (%+v, %+v), want previous %+v", got.WorldPosition, got.NextPosition, got.PreviousPosition)
 			}
 		},
 	})
@@ -37,8 +37,8 @@ func TestChakramRandomReflectNative4EB3E0RotationAndMoveOrder(t *testing.T) {
 		X: math.Float32frombits(0xc03e9fb0),
 		Y: math.Float32frombits(0xc0808361),
 	}
-	if obj.VelVec != wantVelocity || moveCalls != 1 {
-		t.Fatalf("result = (velocity %+v, moves %d), want (%+v, 1)", obj.VelVec, moveCalls, wantVelocity)
+	if obj.HorizontalVelocity != wantVelocity || moveCalls != 1 {
+		t.Fatalf("result = (velocity %+v, moves %d), want (%+v, 1)", obj.HorizontalVelocity, moveCalls, wantVelocity)
 	}
 }
 
@@ -53,7 +53,7 @@ func TestChakramRandomReflectNative4EB3E0WrapsDirectionModulo256(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			obj := &Object{VelVec: tc.vel}
+			obj := &Object{HorizontalVelocity: tc.vel}
 			chakramRandomReflectNative4EB3E0(obj, chakramRandomReflectNativeDeps4EB3E0{
 				randomInt:  func(int32, int32) int32 { return tc.random },
 				moveUpdate: func(*Object) {},
@@ -65,8 +65,8 @@ func TestChakramRandomReflectNative4EB3E0WrapsDirectionModulo256(t *testing.T) {
 				X: float32(float64(speed) * float64(cosine)),
 				Y: float32(float64(speed) * float64(sine)),
 			}
-			if obj.VelVec != want {
-				t.Fatalf("velocity = %+v, want %+v for direction %d", obj.VelVec, want, direction)
+			if obj.HorizontalVelocity != want {
+				t.Fatalf("velocity = %+v, want %+v for direction %d", obj.HorizontalVelocity, want, direction)
 			}
 		})
 	}
@@ -77,12 +77,12 @@ func TestChakramRandomReflectNative4EB3E0PreservesPreviousPositionBits(t *testin
 		X: math.Float32frombits(0x7fc01234),
 		Y: math.Float32frombits(0x80000000),
 	}
-	obj := &Object{PrevPos: previous}
+	obj := &Object{PreviousPosition: previous}
 	chakramRandomReflectNative4EB3E0(obj, chakramRandomReflectNativeDeps4EB3E0{
 		randomInt:  func(int32, int32) int32 { return 0 },
 		moveUpdate: func(*Object) {},
 	})
-	for _, got := range []types.Pointf{obj.PosVec, obj.NewPos} {
+	for _, got := range []types.Pointf{obj.WorldPosition, obj.NextPosition} {
 		if math.Float32bits(got.X) != math.Float32bits(previous.X) ||
 			math.Float32bits(got.Y) != math.Float32bits(previous.Y) {
 			t.Fatalf("position bits = (%08x, %08x), want (%08x, %08x)",

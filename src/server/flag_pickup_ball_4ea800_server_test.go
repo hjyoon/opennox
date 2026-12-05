@@ -112,9 +112,9 @@ func TestFlagPickupBall4EA800NativeLayout(t *testing.T) {
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
 		{"Object.NetCode", unsafe.Offsetof(Object{}.NetCode), wantNet},
 		{"Object.TeamVal", unsafe.Offsetof(Object{}.TeamVal), wantTeam},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
-		{"Object.VelVec", unsafe.Offsetof(Object{}.VelVec), wantVelocity},
-		{"Object.ForceVec", unsafe.Offsetof(Object{}.ForceVec), wantForce},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
+		{"Object.VelVec", unsafe.Offsetof(Object{}.HorizontalVelocity), wantVelocity},
+		{"Object.ForceVec", unsafe.Offsetof(Object{}.MovementForce), wantForce},
 		{"Object.Pos24", unsafe.Offsetof(Object{}.ExternalAccel), wantPos24},
 		{"Object.ObjNext", unsafe.Offsetof(Object{}.ObjNext), wantNextObject},
 		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
@@ -196,18 +196,18 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 		LastActiveMillis:  7,
 	}
 	ball := &Object{
-		NetCode:       0x22222222,
-		TeamVal:       ObjectTeam{ID: 8},
-		PosVec:        types.Pointf{X: 10, Y: 20},
-		VelVec:        types.Pointf{X: 1, Y: 2},
-		ForceVec:      types.Pointf{X: 3, Y: 4},
-		ExternalAccel: types.Pointf{X: 5, Y: 6},
-		UpdateData:    unsafe.Pointer(ballUpdate),
+		NetCode:            0x22222222,
+		TeamVal:            ObjectTeam{ID: 8},
+		WorldPosition:      types.Pointf{X: 10, Y: 20},
+		HorizontalVelocity: types.Pointf{X: 1, Y: 2},
+		MovementForce:      types.Pointf{X: 3, Y: 4},
+		ExternalAccel:      types.Pointf{X: 5, Y: 6},
+		UpdateData:         unsafe.Pointer(ballUpdate),
 	}
 	source := &Object{TeamVal: ObjectTeam{ID: 4}}
 	previousTeam := &Team{}
 	scoringTeam := &Team{Score: 2, IDVal: 5}
-	marker := &Object{TypeInd: 9, PosVec: types.Pointf{X: 30, Y: 40}}
+	marker := &Object{TypeInd: 9, WorldPosition: types.Pointf{X: 30, Y: 40}}
 	firstObjectCalls := 0
 	deps := defaultFlagPickupBallNativeDeps4EA800()
 	deps.loadBallCache = func() uint32 { events = append(events, "ball-cache"); return 7 }
@@ -276,7 +276,7 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 			return
 		}
 		events = append(events, "respawn-fx")
-		if code != 129 || pos != marker.PosVec {
+		if code != 129 || pos != marker.WorldPosition {
 			t.Fatalf("respawn FX = %d/%v", code, pos)
 		}
 	}
@@ -331,10 +331,10 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 	}
 	deps.moveTo = func(got *Object, pos types.Pointf) {
 		events = append(events, "move")
-		if got != ball || pos != marker.PosVec {
+		if got != ball || pos != marker.WorldPosition {
 			t.Fatalf("move = %p/%v", got, pos)
 		}
-		got.PosVec = pos
+		got.WorldPosition = pos
 	}
 	deps.ballStatus = func(state uint8, netCode uint16) int32 {
 		events = append(events, "status")
@@ -361,11 +361,11 @@ func TestFlagPickupBallNative4EA800ScoresRespawnsAndClearsExactFields(t *testing
 	if ballUpdate.LastCarrier != carrier || ballUpdate.LastCarrierTeamID != 0xaabbccdd || ballUpdate.LastActiveMillis != 0x1122334455667788 {
 		t.Fatalf("ball update = %+v", ballUpdate)
 	}
-	if ball.VelVec != (types.Pointf{}) {
-		t.Fatalf("velocity = %v", ball.VelVec)
+	if ball.HorizontalVelocity != (types.Pointf{}) {
+		t.Fatalf("velocity = %v", ball.HorizontalVelocity)
 	}
-	if ball.ForceVec != (types.Pointf{X: 0, Y: 4}) {
-		t.Fatalf("force = %v", ball.ForceVec)
+	if ball.MovementForce != (types.Pointf{X: 0, Y: 4}) {
+		t.Fatalf("force = %v", ball.MovementForce)
 	}
 	if ball.ExternalAccel != (types.Pointf{X: 5, Y: 0}) {
 		t.Fatalf("Pos24 = %v", ball.ExternalAccel)

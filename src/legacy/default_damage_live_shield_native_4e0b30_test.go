@@ -45,7 +45,7 @@ func TestDefaultDamageLiveShieldNative4E0B30CRecords(t *testing.T) {
 			target.TypeInd, target.ObjClass, target.ObjFlags, target.ObjSubClass = 71, object.ClassMonster, 0, 0x10
 			target.UpdateData, target.HealthData = unsafe.Pointer(update), health
 			source.TypeInd, source.ObjClass, source.ObjFlags = 72, object.ClassPlayer, 0
-			source.UpdateData, source.PrevPos = unsafe.Pointer(playerUpdate), types.Ptf(-3, 7)
+			source.UpdateData, source.PreviousPosition = unsafe.Pointer(playerUpdate), types.Ptf(-3, 7)
 			weapon.TypeInd, weapon.ObjClass, weapon.ObjFlags, weapon.ObjSubClass = 777, object.ClassWand, 0, 0
 			weapon.InitData = unsafe.Pointer(initData)
 			*duration = server.DurSpell{Spell: uint32(spell.SPELL_SHIELD), Target: target, Level: 1, EffectData0: 42}
@@ -64,7 +64,7 @@ func TestDefaultDamageLiveShieldNative4E0B30CRecords(t *testing.T) {
 			buffOff, calls := r.BuffOff, 0
 			r.BuffOff = func(owner *server.Object, id server.EnchantID) {
 				if owner != target || id != server.ENCHANT_INVISIBLE || update.LastHitKind != 1 || update.LastHitCode != 777 ||
-					target.DamageOrigin != source.PrevPos || health.Cur != 20 || duration.EffectData0 != 42 {
+					target.DamageOrigin != source.PreviousPosition || health.Cur != 20 || duration.EffectData0 != 42 {
 					t.Fatal("Shield mutation ran outside the original pre-attribution hit prefix")
 				}
 				buffOff(owner, id)

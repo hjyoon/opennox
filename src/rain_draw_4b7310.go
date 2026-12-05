@@ -71,7 +71,7 @@ func spawnBlueRain4B7810(source *client.Drawable, vp *noxrender.Viewport, disabl
 	}
 	typeID := hooks.typeID("BlueRainSpark")
 	for range 2 {
-		pos := source.PosVec.Add(image.Pt(hooks.random(-10, 10), hooks.random(-10, 10)))
+		pos := source.WorldPosition.Add(image.Pt(hooks.random(-10, 10), hooks.random(-10, 10)))
 		spark := hooks.spawn(typeID, pos)
 		if spark == nil {
 			continue
@@ -94,7 +94,7 @@ func spawnBlueRain4B7810(source *client.Drawable, vp *noxrender.Viewport, disabl
 func spawnFallingRainOrbs4B7740(source *client.Drawable, vp *noxrender.Viewport, typeName string, hooks rainSpawnHooks4B7310) int {
 	typeID := hooks.typeID(typeName)
 	for range 2 {
-		pos := source.PosVec.Add(image.Pt(hooks.random(-15, 15), hooks.random(-15, 15)))
+		pos := source.WorldPosition.Add(image.Pt(hooks.random(-15, 15), hooks.random(-15, 15)))
 		z := uint16(pos.Y - vp.World.Min.Y)
 		velocity := int8(-hooks.random(8, 12))
 		orb := hooks.spawn(typeID, pos)
@@ -106,8 +106,8 @@ func spawnFallingRainOrbs4B7740(source *client.Drawable, vp *noxrender.Viewport,
 		orb.VerticalSpeed = velocity
 		effect := orb.UnionRainOrb()
 		effect.LastHeightAndRadius = effect.LastHeightAndRadius&0xff000000 | uint32(z) | uint32(byte(hooks.random(3, 10)))<<16
-		effect.OriginX = uint32(source.PosVec.X)
-		effect.OriginY = uint32(source.PosVec.Y)
+		effect.OriginX = uint32(source.WorldPosition.X)
+		effect.OriginY = uint32(source.WorldPosition.Y)
 		hooks.activate(orb)
 	}
 	return 1
@@ -137,8 +137,8 @@ type rainOrbMoveHooks4B7310 struct {
 func finishRainOrb4B7310(source *client.Drawable, whiteRainOrbType int, hooks rainOrbMoveHooks4B7310) int {
 	effect := source.UnionRainOrb()
 	vector := types.Ptf(
-		float32(source.PosVec.X-int(int32(effect.OriginX))),
-		float32(source.PosVec.Y-int(int32(effect.OriginY))),
+		float32(source.WorldPosition.X-int(int32(effect.OriginX))),
+		float32(source.WorldPosition.Y-int(int32(effect.OriginY))),
 	)
 	direction := hooks.direction(vector)
 	cosine, sine := hooks.sinCos(direction)
@@ -151,7 +151,7 @@ func finishRainOrb4B7310(source *client.Drawable, whiteRainOrbType int, hooks ra
 		moveType = "WhiteMoveOrb"
 	}
 	travelSpeed := byte(hooks.random(6, 8))
-	move := hooks.spawn(hooks.typeID(moveType), image.Pt(int(uint16(source.PosVec.X)), int(uint16(source.PosVec.Y+20))))
+	move := hooks.spawn(hooks.typeID(moveType), image.Pt(int(uint16(source.WorldPosition.X)), int(uint16(source.WorldPosition.Y+20))))
 	if move != nil {
 		moveEffect := move.UnionGlowOrb()
 		moveEffect.DestinationXY = uint32(uint16(destination.X)) | uint32(uint16(destination.Y))<<16
@@ -195,7 +195,7 @@ func (c *Client) drawRainOrb4B7310(dr *client.Drawable, vp *noxrender.Viewport) 
 		return finishRainOrb4B7310(dr, whiteRainOrbType, c.rainOrbMoveHooks4B7310())
 	}
 	z, radius, lineDelta := advanceRainOrbFall4B7310(dr)
-	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(z)))
+	point := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -int(z)))
 	glow := blueSparkDim4B6880
 	if int(dr.TypeIDVal) == whiteRainOrbType {
 		glow = manaBombOrbDim4B6B80

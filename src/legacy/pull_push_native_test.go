@@ -65,7 +65,7 @@ type pullPushNativeArena struct {
 	argument      *server.SpellAcceptArg
 }
 
-var pullPushPositionOffset = unsafe.Offsetof(server.Object{}.PosVec)
+var pullPushPositionOffset = unsafe.Offsetof(server.Object{}.WorldPosition)
 var pullPushArgumentPositionOffset = unsafe.Offsetof(server.SpellAcceptArg{}.Pos)
 
 func pullPushNativeArenaNew(t *testing.T, placement int) *pullPushNativeArena {
@@ -131,7 +131,7 @@ func (a *pullPushNativeArena) initialize(in pullPushNativeInput) {
 }
 func (a *pullPushNativeArena) words() (out [11]uint32) {
 	for i, o := range a.objects {
-		out[2*i], out[2*i+1] = math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y)
+		out[2*i], out[2*i+1] = math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y)
 	}
 	off := a.offset(unsafe.Pointer(a.argument)) + int(pullPushArgumentPositionOffset)
 	out[8], out[9], out[10] = a.role(a.argument.Obj), binary.LittleEndian.Uint32(a.raw[off:]), binary.LittleEndian.Uint32(a.raw[off+4:])
@@ -313,7 +313,7 @@ func TestPullPushNativeDefaultBindings(t *testing.T) {
 							off := a.offset(unsafe.Pointer(o))
 							clear(a.raw[off : off+int(unsafe.Sizeof(*o))])
 						}
-						a.objects[0].PosVec = types.Ptf(123.5, -456.25)
+						a.objects[0].WorldPosition = types.Ptf(123.5, -456.25)
 						a.expected = bytes.Clone(a.raw)
 						calls := 0
 						mapPushUnitsAroundCall52E040 = func(ref *types.Pointf, outer, inner, force float32, source *server.Object, callback, callbackArg int) {
@@ -323,7 +323,7 @@ func TestPullPushNativeDefaultBindings(t *testing.T) {
 							if cast == 0 {
 								want |= 0x80000000
 							}
-							if ref != &a.objects[0].PosVec || *ref != types.Ptf(123.5, -456.25) || outer != 600 || inner != 10 || math.Float32bits(force) != want || source != nil || callback != 0 || callbackArg != 0 {
+							if ref != &a.objects[0].WorldPosition || *ref != types.Ptf(123.5, -456.25) || outer != 600 || inner != 10 || math.Float32bits(force) != want || source != nil || callback != 0 || callbackArg != 0 {
 								t.Fatal("actual balance/native position/radial binding differs")
 							}
 							m := pullPushNativeMutation{Action: "object", Slot: 1, Field: 1, Value: int64(math.Float32bits(-999))}

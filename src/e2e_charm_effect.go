@@ -21,14 +21,14 @@ func (sc *e2eScenario) CheckCharmEffect(name string) {
 		return nox_client_isConnected() && noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil
 	}, func() {
 		host = noxServer.Players.HostUnit()
-		original = host.PosVec
+		original = host.WorldPosition
 		origin, direction, err := e2eWarriorAbilityArena(original, host.Shape.Circle.Radius+4, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(host, from, to) })
 		if err != nil {
 			e2eError(err)
 			return
 		}
 		asObjectS(host).SetPos(origin)
-		host.VelVec, host.ForceVec, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		host.HorizontalVelocity, host.MovementForce, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		target = noxServer.NewObjectByTypeID("Urchin")
 		if target == nil {
 			e2eError(fmt.Errorf("stock Urchin missing"))
@@ -48,7 +48,7 @@ func (sc *e2eScenario) CheckCharmEffect(name string) {
 	sc.Wait(12, name+" publish endpoints")
 	sc.add(0, name+" normal spell cast", func() {
 		frame = noxServer.Frame()
-		if !noxServer.castSpellBy(spell.SPELL_CHARM, 1, host, target, target.PosVec) {
+		if !noxServer.castSpellBy(spell.SPELL_CHARM, 1, host, target, target.WorldPosition) {
 			e2eError(fmt.Errorf("Charm selector rejected cast"))
 			return
 		}
@@ -69,14 +69,14 @@ func (sc *e2eScenario) CheckCharmEffect(name string) {
 		for dr := noxClient.Objs.FirstSightOccluder_45A030(); dr != nil; dr = dr.Next() {
 			if dr.TypeIDVal == orbType {
 				observed = true
-				e2eLog.Printf("CHARM VISIBLE: ray-kind=2 CharmRay=true CharmOrb=%p position=%v elapsed=%d", dr, dr.PosVec, noxServer.Frame()-frame)
+				e2eLog.Printf("CHARM VISIBLE: ray-kind=2 CharmRay=true CharmOrb=%p position=%v elapsed=%d", dr, dr.WorldPosition, noxServer.Frame()-frame)
 				return true
 			}
 		}
 		for _, dr := range noxClient.Objs.AllDrawables() {
 			if dr.TypeIDVal == orbType {
 				observed = true
-				e2eLog.Printf("CHARM VISIBLE: ray-kind=2 CharmRay=true CharmOrb=%p position=%v elapsed=%d", dr, dr.PosVec, noxServer.Frame()-frame)
+				e2eLog.Printf("CHARM VISIBLE: ray-kind=2 CharmRay=true CharmOrb=%p position=%v elapsed=%d", dr, dr.WorldPosition, noxServer.Frame()-frame)
 				return true
 			}
 		}

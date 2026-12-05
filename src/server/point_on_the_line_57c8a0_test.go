@@ -218,9 +218,9 @@ func TestPointOnTheLine57C8A0NativeVisionRefresh(t *testing.T) {
 								from, to = to, from
 							}
 							center := types.Ptf(from.X+(to.X-from.X)*fraction, from.Y+(to.Y-from.Y)*fraction)
-							unit.PosVec, unit.NewPos, unit.ObjFlags = from, from, object.FlagActive
-							*target = Object{ObjClass: object.ClassFood, ObjFlags: object.FlagActive | object.FlagNoCollide, PosVec: to, NewPos: to}
-							*obstacle = Object{ObjClass: object.ClassObstacle, ObjFlags: object.FlagActive, PosVec: center, NewPos: center}
+							unit.WorldPosition, unit.NextPosition, unit.ObjFlags = from, from, object.FlagActive
+							*target = Object{ObjClass: object.ClassFood, ObjFlags: object.FlagActive | object.FlagNoCollide, WorldPosition: to, NextPosition: to}
+							*obstacle = Object{ObjClass: object.ClassObstacle, ObjFlags: object.FlagActive, WorldPosition: center, NextPosition: center}
 							if shadow {
 								obstacle.ObjFlags |= object.FlagShadow
 							}

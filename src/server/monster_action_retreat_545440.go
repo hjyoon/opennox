@@ -30,7 +30,7 @@ func monsterSearchEdible544A00(unit *Object, radius float32, hooks monsterSearch
 		return nil
 	}
 	state := MonsterEdibleSearchState544A00{BestDistance: monsterSearchEdibleMaxDistance544A00}
-	hooks.eachInCircle(unit.PosVec, radius, func(candidate *Object) bool {
+	hooks.eachInCircle(unit.WorldPosition, radius, func(candidate *Object) bool {
 		if candidate != nil {
 			monsterSearchEdibleCandidate544A40(candidate, unit, &state, hooks.canInteract, func() bool { return hooks.online })
 		}
@@ -58,8 +58,8 @@ func monsterSearchEdibleCandidate544A40(candidate, unit *Object, state *MonsterE
 	}
 	// Original PC53 ToZero retains intermediates through FCOM and spills only
 	// the winning distance. C0 alone also replaces on an unordered comparison.
-	dx := monsterEdibleSubtract544A40(float64(candidate.PosVec.X), float64(unit.PosVec.X))
-	dy := monsterEdibleSubtract544A40(float64(candidate.PosVec.Y), float64(unit.PosVec.Y))
+	dx := monsterEdibleSubtract544A40(float64(candidate.WorldPosition.X), float64(unit.WorldPosition.X))
+	dy := monsterEdibleSubtract544A40(float64(candidate.WorldPosition.Y), float64(unit.WorldPosition.Y))
 	ySquared := monsterMoveToRunSquareChop53_544434(dy)
 	xSquared := monsterMoveToRunSquareChop53_544434(dx)
 	distance := monsterMoveToRunAddChop53_544434(ySquared, xSquared)
@@ -118,8 +118,8 @@ func monsterRetreatCheckEdibles5455E0(unit *Object, hooks monsterActionRetreatHo
 		if visible := hooks.push(ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION); visible != nil {
 			// Push may invoke Cancel. Read each live coordinate only after
 			// acceptance, then store the cached native food identity.
-			visible.Args[0] = uintptr(math.Float32bits(food.PosVec.X))
-			visible.Args[1] = uintptr(math.Float32bits(food.PosVec.Y))
+			visible.Args[0] = uintptr(math.Float32bits(food.WorldPosition.X))
+			visible.Args[1] = uintptr(math.Float32bits(food.WorldPosition.Y))
 			visible.Args[2] = uintptr(food.CObj())
 		}
 		if pickup := hooks.push(ai.ACTION_PICKUP_OBJECT); pickup != nil {
@@ -127,8 +127,8 @@ func monsterRetreatCheckEdibles5455E0(unit *Object, hooks monsterActionRetreatHo
 		}
 		move := hooks.push(ai.ACTION_MOVE_TO)
 		if move != nil {
-			move.Args[0] = uintptr(math.Float32bits(food.PosVec.X))
-			y := uintptr(math.Float32bits(food.PosVec.Y))
+			move.Args[0] = uintptr(math.Float32bits(food.WorldPosition.X))
+			y := uintptr(math.Float32bits(food.WorldPosition.Y))
 			move.Args[2] = uintptr(food.CObj())
 			move.Args[1] = y // 0054566A stores the pointer before the saved Y.
 		}
@@ -182,7 +182,7 @@ func monsterActionRetreat545440(unit *Object, hooks monsterActionRetreatHooks545
 					// relying on Windows to translate a hardware access violation.
 					panic("00545440: nil enemy at accepted FLEE payload")
 				}
-				flee.SetArgs(enemy.PosVec, uint32(0))
+				flee.SetArgs(enemy.WorldPosition, uint32(0))
 			}
 		}
 		return

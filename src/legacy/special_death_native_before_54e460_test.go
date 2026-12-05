@@ -37,7 +37,7 @@ func TestSpecialDeathRawNativeLayout54E460(t *testing.T) {
 	}
 	want := [29]uintptr{
 		prefix, unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjFlags),
-		unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4,
+		unsafe.Offsetof(o.WorldPosition), unsafe.Offsetof(o.WorldPosition) + 4,
 		unsafe.Offsetof(o.VerticalSpeed), unsafe.Offsetof(o.BounceScaleBits),
 		unsafe.Offsetof(o.ObjOwner), unsafe.Offsetof(o.DamageSource), unsafe.Offsetof(o.UpdateData),
 		unsafe.Sizeof(d), unsafe.Offsetof(d.TeleportMarkers), unsafe.Offsetof(d.Player),
@@ -118,7 +118,7 @@ func specialDeathActualFixture54E460(t *testing.T) (out [4]*server.Object) {
 			t.Fatal("actual C constructor", name)
 		}
 		t.Cleanup(func() { s.Objs.FreeObject(u) })
-		u.ObjFlags, u.ObjClass, u.PosVec = 0x11223300, object.ClassMonster, types.Ptf(300+float32(i), 320+float32(i))
+		u.ObjFlags, u.ObjClass, u.WorldPosition = 0x11223300, object.ClassMonster, types.Ptf(300+float32(i), 320+float32(i))
 		u.Field27, u.Field29 = -1.25, 0x3fa00000+uint32(i)
 		units = append(units, u)
 		if i < 4 {
@@ -155,8 +155,8 @@ func specialDeathActualFixture54E460(t *testing.T) (out [4]*server.Object) {
 	}
 	for _, u := range units {
 		pointers, words := specialDeathOriginalObject54E460(u)
-		wantPointers := [8]uintptr{uintptr(unsafe.Pointer(u)), uintptr(u.UpdateData), uintptr(unsafe.Pointer(u.ObjOwner)), uintptr(unsafe.Pointer(u.DamageSource)), uintptr(unsafe.Pointer(&u.PosVec.X)), uintptr(unsafe.Pointer(&u.PosVec.Y)), uintptr(unsafe.Pointer(&u.VerticalSpeed)), uintptr(unsafe.Pointer(&u.BounceScaleBits))}
-		wantWords := [7]uint32{uint32(u.TypeInd), uint32(u.ObjClass), uint32(u.ObjFlags), math.Float32bits(u.PosVec.X), math.Float32bits(u.PosVec.Y), math.Float32bits(u.VerticalSpeed), u.BounceScaleBits}
+		wantPointers := [8]uintptr{uintptr(unsafe.Pointer(u)), uintptr(u.UpdateData), uintptr(unsafe.Pointer(u.ObjOwner)), uintptr(unsafe.Pointer(u.DamageSource)), uintptr(unsafe.Pointer(&u.WorldPosition.X)), uintptr(unsafe.Pointer(&u.WorldPosition.Y)), uintptr(unsafe.Pointer(&u.VerticalSpeed)), uintptr(unsafe.Pointer(&u.BounceScaleBits))}
+		wantWords := [7]uint32{uint32(u.TypeInd), uint32(u.ObjClass), uint32(u.ObjFlags), math.Float32bits(u.WorldPosition.X), math.Float32bits(u.WorldPosition.Y), math.Float32bits(u.VerticalSpeed), u.BounceScaleBits}
 		if pointers != wantPointers || words != wantWords {
 			t.Fatal("actual C constructor/typed C object reader", pointers, words)
 		}
@@ -197,7 +197,7 @@ func specialDeathActualFixture54E460(t *testing.T) (out [4]*server.Object) {
 		count := 0
 		s.Audio.EachEvent(func(event *server.AudioEvent) {
 			count++
-			if event.Sound != id || event.Obj != u || event.Pos != u.PosVec || event.Kind != 0 || event.Code != 0 {
+			if event.Sound != id || event.Obj != u || event.Pos != u.WorldPosition || event.Kind != 0 || event.Code != 0 {
 				t.Fatal("real typed C audio object/event identity", event)
 			}
 		})

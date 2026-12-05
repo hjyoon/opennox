@@ -21,7 +21,7 @@ func TestPlayerDamageNative4E17B0MissileFlameShieldMarker(t *testing.T) {
 			target.InvFirstItem = shield
 			r := damageFlameRuntime4E17B0(t, 0)
 			damageMeleeArmorRuntime4E17B0(&r, shield, 0.25)
-			r.BlockDirection = func(got *Object, p types.Pointf) bool { return got == target && p == missile.PrevPos }
+			r.BlockDirection = func(got *Object, p types.Pointf) bool { return got == target && p == missile.PreviousPosition }
 			r.BlockSourceExcluded = func(*Object) bool { return false }
 			r.ProjectileReflect = func(got, owner *Object) {
 				if got != missile || owner != target {

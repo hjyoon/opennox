@@ -37,7 +37,7 @@ func TestDefaultDamageWorld4E0B30PlayerWeaponlessExplosionMatrix(t *testing.T) {
 				}
 				pos := types.Pointf{}
 				if source != nil {
-					pos = source.PrevPos
+					pos = source.PreviousPosition
 				}
 				if amount != tc.want || target.DamageSource != source || target.DamageOrigin != pos || target.DamageType != 7 || target.DamageFrame != 1400 {
 					t.Fatalf("damage=%d want=%d source=%p/%p pos=%v/%v type/frame=%d/%d", amount, tc.want, target.DamageSource, source, target.DamageOrigin, pos, target.DamageType, target.DamageFrame)
@@ -119,7 +119,7 @@ func TestDefaultDamageWorld4E0B30PlayerWeaponlessExplosionOrder(t *testing.T) {
 				events = append(events, "fire-sound")
 			}
 			r.BuffOff = func(v *Object, e EnchantID) {
-				if v != target || e != defaultDamageInvisibleEnchant4E0B30 || target.DamageOrigin != source.PrevPos {
+				if v != target || e != defaultDamageInvisibleEnchant4E0B30 || target.DamageOrigin != source.PreviousPosition {
 					t.Fatal("BuffOff precedes position")
 				}
 				events = append(events, "buff")

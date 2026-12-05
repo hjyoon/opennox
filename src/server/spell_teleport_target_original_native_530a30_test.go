@@ -97,14 +97,14 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 	}
 	for i := range objects {
 		*objects[i] = Object{ObjClass: object.Class(input.Classes[i]), ObjFlags: object.Flags(input.Flags[i]), Buffs: input.Buffs[i], NetCode: input.Netcodes[i],
-			PosVec: types.Ptf(math.Float32frombits(input.Positions[i][0]), math.Float32frombits(input.Positions[i][1]))}
+			WorldPosition: types.Ptf(math.Float32frombits(input.Positions[i][0]), math.Float32frombits(input.Positions[i][1]))}
 		if input.ObjectUpdates[i] >= 0 {
 			objects[i].UpdateData = unsafe.Pointer(updates[input.ObjectUpdates[i]])
 		}
 		updates[i].Player = players[input.UpdatePlayers[i]]
 		players[i].PlayerInd = input.PlayerIndices[i]
 		if input.Kind == "update" {
-			ob[i].allow(unsafe.Pointer(&objects[i].PosVec), unsafe.Sizeof(objects[i].PosVec))
+			ob[i].allow(unsafe.Pointer(&objects[i].WorldPosition), unsafe.Sizeof(objects[i].WorldPosition))
 		}
 	}
 	*record = DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TELEPORT_TO_TARGET), Level: input.Level, Source: obj(input.Source), Caster: obj(input.Caster), Target: obj(input.Target),
@@ -123,7 +123,7 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 	case "destination":
 		rb.allow(unsafe.Pointer(&record.AimPos), unsafe.Sizeof(record.AimPos))
 	case "position-target":
-		ob[2].allow(unsafe.Pointer(&objects[2].PosVec), unsafe.Sizeof(objects[2].PosVec))
+		ob[2].allow(unsafe.Pointer(&objects[2].WorldPosition), unsafe.Sizeof(objects[2].WorldPosition))
 	case "invisible-target", "visible-target":
 		ob[2].allow(unsafe.Pointer(&objects[2].Buffs), unsafe.Sizeof(objects[2].Buffs))
 	case "netcode-target":
@@ -177,7 +177,7 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 		var objectUpdates, updatePlayers [4]int
 		var indices [4]uint8
 		for i, o := range objects {
-			positions[i], classes[i], flags[i], buffs[i], netcodes[i] = words(o.PosVec), uint32(o.ObjClass), uint32(o.ObjFlags), o.Buffs, o.NetCode
+			positions[i], classes[i], flags[i], buffs[i], netcodes[i] = words(o.WorldPosition), uint32(o.ObjClass), uint32(o.ObjFlags), o.Buffs, o.NetCode
 			objectUpdates[i], updatePlayers[i], indices[i] = updateIndex(o.UpdateData), playerIndex(updates[i].Player), players[i].PlayerInd
 		}
 		return map[string]any{"source": index(record.Source), "caster": index(record.Caster), "target": index(record.Target), "spell": record.Spell, "level": record.Level, "flag": record.GlyphCastMode, "flags88": record.StateFlags,
@@ -205,7 +205,7 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 		case "destination":
 			record.AimPos = types.Ptf(-37.5, 43.25)
 		case "position-target":
-			objects[2].PosVec = types.Ptf(-17.5, 23.25)
+			objects[2].WorldPosition = types.Ptf(-17.5, 23.25)
 		case "invisible-target":
 			objects[2].Buffs |= 1
 		case "visible-target":
@@ -253,7 +253,7 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 		Teleport: func(target *Object, p types.Pointf) {
 			w := words(p)
 			event("teleport", []any{index(target), w[0], w[1]})
-			target.PosVec = p
+			target.WorldPosition = p
 		},
 		Attribution: func(caster, target *Object) { event("attribution", []any{index(caster), index(target)}) },
 	}
@@ -293,7 +293,7 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 	wake := value.FieldByName("Wake")
 	if wake.IsValid() {
 		wake.Set(reflect.ValueOf(func(target *Object, from, to *types.Pointf) {
-			if from != &target.PosVec || to != &record.AimPos {
+			if from != &target.WorldPosition || to != &record.AimPos {
 				t.Fatal("actual live wake pointers")
 			}
 			f, d := words(*from), words(*to)
@@ -305,7 +305,7 @@ func teleportTargetOriginalRun530A30(t *testing.T, input teleportTargetOriginalI
 	// no-output wake service without inventing a different target/origin.
 	cachedTarget, cachedOrigin := obj(input.Target), types.Pointf{}
 	if cachedTarget != nil {
-		cachedOrigin = cachedTarget.PosVec
+		cachedOrigin = cachedTarget.WorldPosition
 	}
 	rt.NewObject = func(name string) *Object {
 		if name != "TeleportWake" {

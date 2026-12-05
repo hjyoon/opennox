@@ -98,8 +98,8 @@ func TestMonsterRandomWalkOriginalNative545020(t *testing.T) {
 			}
 			unit := &p.Unit
 			unit.ObjClass, unit.ObjSubClass, unit.ObjFlags = object.ClassMonster, object.SubClass(c.Subclass), 0x12000004
-			unit.PosVec = types.Ptf(math.Float32frombits(c.Position[0]), math.Float32frombits(c.Position[1]))
-			unit.ForceVec = types.Ptf(math.Float32frombits(0x3f400001), math.Float32frombits(0xbf000001))
+			unit.WorldPosition = types.Ptf(math.Float32frombits(c.Position[0]), math.Float32frombits(c.Position[1]))
+			unit.MovementForce = types.Ptf(math.Float32frombits(0x3f400001), math.Float32frombits(0xbf000001))
 			unit.SpeedCur, unit.Direction1, unit.Direction2 = math.Float32frombits(c.Speed), Dir16(c.Direction), 0xbabe
 			unit.UpdateData = unsafe.Pointer(&p.Updates[0])
 			p.Updates[0].StatusFlags = object.MonsterStatus(c.Status)
@@ -117,7 +117,7 @@ func TestMonsterRandomWalkOriginalNative545020(t *testing.T) {
 			}
 			expected := *p
 			state := func() randomWalkOriginalState545020 {
-				v := randomWalkOriginalState545020{Update: -1, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Position: [2]uint32{math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)}, Directions: [2]uint16{uint16(unit.Direction1), uint16(unit.Direction2)}, Force: [2]uint32{math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y)}, Speed: math.Float32bits(unit.SpeedCur)}
+				v := randomWalkOriginalState545020{Update: -1, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Position: [2]uint32{math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y)}, Directions: [2]uint16{uint16(unit.Direction1), uint16(unit.Direction2)}, Force: [2]uint32{math.Float32bits(unit.MovementForce.X), math.Float32bits(unit.MovementForce.Y)}, Speed: math.Float32bits(unit.SpeedCur)}
 				for i := range p.Updates {
 					if unit.UpdateData == unsafe.Pointer(&p.Updates[i]) {
 						v.Update = i
@@ -194,7 +194,7 @@ func TestMonsterRandomWalkOriginalNative545020(t *testing.T) {
 					}
 				}
 				if a == "position" || a == "all" {
-					unit.PosVec = types.Ptf(-37.5, 19.25)
+					unit.WorldPosition = types.Ptf(-37.5, 19.25)
 				}
 			}
 			events := make([]randomWalkOriginalEvent545020, 0)
@@ -250,8 +250,8 @@ func TestMonsterRandomWalkOriginalNative545020(t *testing.T) {
 			expected.Unit.ObjClass = object.Class(v.Class)
 			expected.Unit.ObjSubClass = object.SubClass(v.Subclass)
 			expected.Unit.ObjFlags = object.Flags(v.Flags)
-			expected.Unit.PosVec = types.Ptf(math.Float32frombits(v.Position[0]), math.Float32frombits(v.Position[1]))
-			expected.Unit.ForceVec = types.Ptf(math.Float32frombits(v.Force[0]), math.Float32frombits(v.Force[1]))
+			expected.Unit.WorldPosition = types.Ptf(math.Float32frombits(v.Position[0]), math.Float32frombits(v.Position[1]))
+			expected.Unit.MovementForce = types.Ptf(math.Float32frombits(v.Force[0]), math.Float32frombits(v.Force[1]))
 			expected.Unit.SpeedCur = math.Float32frombits(v.Speed)
 			expected.Unit.Direction1, expected.Unit.Direction2 = Dir16(v.Directions[0]), Dir16(v.Directions[1])
 			for i := range p.Updates {

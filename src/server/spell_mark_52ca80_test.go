@@ -53,12 +53,12 @@ func newMarkCastTestWorld52CA80(t *testing.T) *markCastTestWorld52CA80 {
 		data: newData(), replacementData: newData(), cache: 42, lookup: 42, frame: 100,
 		createdStamp: 0x12345678,
 	}
-	*w.caster = Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(300, 500), UpdateData: unsafe.Pointer(w.data)}
-	*w.aim = Object{TypeInd: 42, PosVec: types.Ptf(330, 520)}
+	*w.caster = Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(300, 500), UpdateData: unsafe.Pointer(w.data)}
+	*w.aim = Object{TypeInd: 42, WorldPosition: types.Ptf(330, 520)}
 	for i := range w.markers {
 		w.markers[i] = newObject()
 		w.markers[i].StateFrame = []uint32{91, 81, 81, math.MaxUint32}[i]
-		w.markers[i].PosVec = types.Ptf(float32(i+1), float32(i+11))
+		w.markers[i].WorldPosition = types.Ptf(float32(i+1), float32(i+11))
 	}
 	return w
 }
@@ -87,7 +87,7 @@ func (w *markCastTestWorld52CA80) hooks(t *testing.T) markCastHooks52CA80 {
 		move: func(marker *Object, point *types.Pointf) {
 			w.moved, w.movePosition = marker, point
 			if marker != nil && marker.ObjClass&object.ClassImmobile == 0 {
-				marker.PosVec = *point
+				marker.WorldPosition = *point
 			}
 			w.record("move")
 		},
@@ -99,7 +99,7 @@ func (w *markCastTestWorld52CA80) hooks(t *testing.T) markCastHooks52CA80 {
 		},
 		createAt: func(marker, owner *Object, point types.Pointf) {
 			w.created, w.owner, w.createPosition = marker, owner, point
-			marker.PosVec, marker.ObjOwner, marker.StateFrame = point, owner, w.createdStamp
+			marker.WorldPosition, marker.ObjOwner, marker.StateFrame = point, owner, w.createdStamp
 			w.record("create")
 		},
 		castSound: func(id int32) sound.ID {
@@ -133,14 +133,14 @@ func TestMarkCast52CA80FirstEmptyAndUnsignedOldestSlots(t *testing.T) {
 					}
 				}
 				aim := w.aim
-				point := &w.caster.PosVec
+				point := &w.caster.WorldPosition
 				switch position {
 				case "caster-nil-aim":
 					aim = nil
 				case "caster-other-type":
 					aim.TypeInd = 41
 				case "aim-glyph":
-					point = &w.aim.PosVec
+					point = &w.aim.WorldPosition
 				case "caster-wide-cache":
 					w.cache = 0x1002a // compare zero-extended WORD to the full DWORD
 				}
@@ -152,7 +152,7 @@ func TestMarkCast52CA80FirstEmptyAndUnsignedOldestSlots(t *testing.T) {
 				wantEvents := []string{"cache", "new", "create", "sound", "audio"}
 				if mask == 15 {
 					wantEvents = []string{"cache", "frame", "move", "frame", "sound", "audio"}
-					if w.moved != w.markers[index] || w.movePosition != point || w.moved.PosVec != *point || w.moved.StateFrame != 100 || w.created != nil {
+					if w.moved != w.markers[index] || w.movePosition != point || w.moved.WorldPosition != *point || w.moved.StateFrame != 100 || w.created != nil {
 						t.Fatal("oldest marker relocation/frame/position changed")
 					}
 				} else {
@@ -244,7 +244,7 @@ func TestMarkCast52CA80NewMarkerKeepsCachedDataAndLivePoint(t *testing.T) {
 					case "new":
 						w.caster.UpdateData = unsafe.Pointer(w.replacementData)
 						w.data.TeleportMarkers[index] = w.replacement
-						point.PosVec = types.Ptf(901, 902)
+						point.WorldPosition = types.Ptf(901, 902)
 						w.aim.TypeInd = 41 // position selection must not be recomputed
 					case "create":
 						if w.data.TeleportMarkers[index] != w.allocated {
@@ -273,7 +273,7 @@ func TestMarkCast52CA80MoveReloadsSlotBeforeFrame(t *testing.T) {
 			if immobile {
 				w.markers[1].ObjClass = object.ClassImmobile
 			}
-			beforePosition := w.markers[1].PosVec
+			beforePosition := w.markers[1].WorldPosition
 			frames := 0
 			w.after = func(stage string) {
 				switch stage {
@@ -293,11 +293,11 @@ func TestMarkCast52CA80MoveReloadsSlotBeforeFrame(t *testing.T) {
 				w.data.TeleportMarkers[1] != w.allocated || w.data.TeleportMarkerCharges != 0x10200340 || w.replacementData.TeleportMarkerCharges != 0xa1b2c3d4 || frames != 2 {
 				t.Fatalf("move reload/frame/charge result=%d frames=%d data=%+v", got, frames, *w.data)
 			}
-			wantPosition := w.aim.PosVec
+			wantPosition := w.aim.WorldPosition
 			if immobile {
 				wantPosition = beforePosition
 			}
-			if w.markers[1].PosVec != wantPosition || !reflect.DeepEqual(w.events, []string{"cache", "frame", "move", "frame", "sound", "audio"}) {
+			if w.markers[1].WorldPosition != wantPosition || !reflect.DeepEqual(w.events, []string{"cache", "frame", "move", "frame", "sound", "audio"}) {
 				t.Fatal("move early return or service order changed")
 			}
 		})
@@ -363,9 +363,9 @@ func TestMarkCast52CA80LookupReturnSnapshotAndLiveClass(t *testing.T) {
 				want := []string{"cache", "lookup", "store"}
 				if turnPlayer {
 					want = append(want, "new", "create", "sound", "audio")
-					point := w.caster.PosVec
+					point := w.caster.WorldPosition
 					if lookup == 0 || lookup == 42 {
-						point = w.aim.PosVec
+						point = w.aim.WorldPosition
 					}
 					if w.createPosition != point {
 						t.Fatal("local Glyph cache comparison or zero-result behavior changed")

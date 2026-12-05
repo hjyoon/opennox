@@ -217,7 +217,7 @@ func monsterGeneratorPick54EBA0(
 		if player == nil || byte(player.StatusFlags)&1 != 0 {
 			continue
 		}
-		distance := generator.PosVec.Sub(unit.PosVec).Len()
+		distance := generator.WorldPosition.Sub(unit.WorldPosition).Len()
 		if update.SpawnTriggerFlags&monsterGeneratorTriggerProximity != 0 {
 			if distance <= monsterGeneratorNearRadius54EBA0 {
 				return monsterGeneratorSetCreaturePos54ED50(generator, template, nil, destination, update, deps)
@@ -230,7 +230,7 @@ func monsterGeneratorPick54EBA0(
 		viewportRadius := math.Sqrt(float64(player.ViewportHalfHeight)*float64(player.ViewportHalfHeight) +
 			float64(player.ViewportHalfWidth)*float64(player.ViewportHalfWidth))
 		if distance <= float64(float32(viewportRadius)) &&
-			deps.trace(generator.PosVec, unit.PosVec, MapTraceIncludeDoors|MapTraceIgnoreWindows|MapTraceSightBlockingWallsOnly) {
+			deps.trace(generator.WorldPosition, unit.WorldPosition, MapTraceIncludeDoors|MapTraceIgnoreWindows|MapTraceSightBlockingWallsOnly) {
 			if count < len(candidates) {
 				candidates[count] = ntype.PlayerInd(player.PlayerInd)
 				count++
@@ -258,19 +258,19 @@ func monsterGeneratorSetCreaturePos54ED50(
 		traceFlags = MapTraceIncludeDoors | MapTraceIgnoreWindows
 	}
 	if update.SpawnTriggerFlags&monsterGeneratorTriggerSight != 0 && target != nil {
-		delta := target.PosVec.Sub(generator.PosVec)
+		delta := target.WorldPosition.Sub(generator.WorldPosition)
 		if delta.X == 0 {
 			delta.X++
 		}
 		if delta.Y == 0 {
 			delta.Y++
 		}
-		candidate := generator.PosVec.Add(delta.Normalize().Mul(monsterGeneratorSpawnRadius54ED50))
+		candidate := generator.WorldPosition.Add(delta.Normalize().Mul(monsterGeneratorSpawnRadius54ED50))
 		if !deps.occupied(candidate) &&
-			deps.trace(generator.PosVec, candidate, traceFlags) &&
+			deps.trace(generator.WorldPosition, candidate, traceFlags) &&
 			deps.tileAllow(&candidate) == 0 {
 			*destination = candidate
-			direction := DirFromVec(target.PosVec.Sub(candidate))
+			direction := DirFromVec(target.WorldPosition.Sub(candidate))
 			template.Direction1 = direction
 			template.Direction2 = direction
 			return true
@@ -278,7 +278,7 @@ func monsterGeneratorSetCreaturePos54ED50(
 	}
 	if !monsterGeneratorRandomPosition54EF90(
 		monsterGeneratorSpawnRadius54ED50,
-		generator.PosVec,
+		generator.WorldPosition,
 		template,
 		destination,
 		deps,
@@ -286,7 +286,7 @@ func monsterGeneratorSetCreaturePos54ED50(
 		return false
 	}
 	if target != nil {
-		direction := DirFromVec(target.PosVec.Sub(generator.PosVec))
+		direction := DirFromVec(target.WorldPosition.Sub(generator.WorldPosition))
 		template.Direction1 = direction
 		template.Direction2 = direction
 	}
@@ -403,10 +403,10 @@ func monsterGeneratorSpawn54F070(
 	callback := (*ScriptCallback)(unsafe.Pointer(&update.ScriptSpawnFlags))
 	deps.scriptCallback(callback, spawned, generator, NoxEventGeneratorSpawn)
 
-	delta := destination.Sub(generator.PosVec).Normalize()
+	delta := destination.Sub(generator.WorldPosition).Normalize()
 	fx := [4]int32{
-		deps.floatToInt(generator.PosVec.X),
-		deps.floatToInt(generator.PosVec.Y) - 50,
+		deps.floatToInt(generator.WorldPosition.X),
+		deps.floatToInt(generator.WorldPosition.Y) - 50,
 		deps.floatToInt(delta.X*30 + destination.X),
 		deps.floatToInt(delta.Y*30 + destination.Y),
 	}

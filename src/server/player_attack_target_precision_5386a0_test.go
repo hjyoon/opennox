@@ -85,7 +85,7 @@ func TestPlayerAttackTarget5386A0OriginalNative(t *testing.T) {
 			attacker, free := alloc.NewHigh(Object{})
 			t.Cleanup(free)
 			attacker.ObjClass = object.ClassPlayer
-			attacker.PosVec = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
+			attacker.WorldPosition = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
 			attacker.Direction1 = Dir16(row.Input.Direction)
 			var closest *Object
 			distance := math.Float32frombits(row.Input.Range)
@@ -96,7 +96,7 @@ func TestPlayerAttackTarget5386A0OriginalNative(t *testing.T) {
 				candidate, free := alloc.NewHigh(Object{})
 				t.Cleanup(free)
 				candidate.ObjClass, candidate.ObjFlags = object.Class(input.Class), object.Flags(input.Flags)
-				candidate.PosVec = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
+				candidate.WorldPosition = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
 				candidate.Shape.Kind, candidate.Shape.Circle.Radius = ShapeKind(input.Shape), math.Float32frombits(input.Radius)
 				inputs[candidate], candidates = input, append(candidates, candidate)
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(candidate)) <= math.MaxUint32 {
@@ -107,9 +107,9 @@ func TestPlayerAttackTarget5386A0OriginalNative(t *testing.T) {
 				for field, raw := range changes {
 					switch field {
 					case "x":
-						candidate.PosVec.X = math.Float32frombits(raw)
+						candidate.WorldPosition.X = math.Float32frombits(raw)
 					case "y":
-						candidate.PosVec.Y = math.Float32frombits(raw)
+						candidate.WorldPosition.Y = math.Float32frombits(raw)
 					case "flags":
 						candidate.ObjFlags = object.Flags(raw)
 					case "class":
@@ -119,7 +119,7 @@ func TestPlayerAttackTarget5386A0OriginalNative(t *testing.T) {
 					case "range":
 						distance = math.Float32frombits(raw)
 					case "owner_x":
-						attacker.PosVec.X = math.Float32frombits(raw)
+						attacker.WorldPosition.X = math.Float32frombits(raw)
 					default:
 						t.Fatal("unknown oracle mutation", field)
 					}
@@ -213,14 +213,14 @@ func TestPlayerAttackTarget5386A0AllDirectionsPrecision(t *testing.T) {
 		f, _ := x.Float32()
 		return float64(f)
 	}
-	attacker := &Object{PosVec: types.Ptf(100.00001, 200.00002)}
+	attacker := &Object{WorldPosition: types.Ptf(100.00001, 200.00002)}
 	for direction := 0; direction < 256; direction++ {
 		attacker.Direction1 = Dir16(direction)
 		for _, position := range []types.Pointf{types.Ptf(110, 217.31935), types.Ptf(90, 182.68065), types.Ptf(125.001, 200)} {
-			candidate := &Object{ObjClass: object.ClassMonster, PosVec: position}
+			candidate := &Object{ObjClass: object.ClassMonster, WorldPosition: position}
 			candidate.Shape.Kind, candidate.Shape.Circle.Radius = ShapeKindCircle, 1
-			dx := spill(op(float64(position.X), -float64(attacker.PosVec.X), '+'))
-			dy := op(float64(position.Y), -float64(attacker.PosVec.Y), '+')
+			dx := spill(op(float64(position.X), -float64(attacker.WorldPosition.X), '+'))
+			dy := op(float64(position.Y), -float64(attacker.WorldPosition.Y), '+')
 			sy := spill(dy)
 			length := op(op(op(dy, sy, '*'), op(dx, dx, '*'), '+'), 0, 's')
 			x, y := SinCosDir(byte(direction))

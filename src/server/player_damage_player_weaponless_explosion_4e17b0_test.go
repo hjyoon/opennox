@@ -32,7 +32,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionArmor(t *testing.T) {
 				}
 				pos := types.Pointf{}
 				if source != nil {
-					pos = source.PrevPos
+					pos = source.PreviousPosition
 				}
 				if target.HealthData.Cur != wantHP || armor.HealthData.Cur != wantArmor ||
 					ud.LastHitKind != 2 || ud.LastHitCode != 7 || math.Abs(float64(math.Float32frombits(ud.DamageCarryBits))-wantCarry) > 1e-6 ||
@@ -155,7 +155,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionCachedLiveOrder(t *tes
 			cached.LastHitKind, cached.LastHitCode = 99, 77
 			cached.Player.StatusFlags, cached.Player.CameraFollowObj = 2, source
 			live := &PlayerUpdateData{Player: &Player{}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.25), DamageCarryBits: math.Float32bits(0.25), LastHitKind: 33, LastHitCode: 44}
-			pos := source.PrevPos
+			pos := source.PreviousPosition
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.25)
 			var events []string
@@ -172,7 +172,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionCachedLiveOrder(t *tes
 					t.Fatal("source-only explosion was marked as a weapon")
 				}
 				events = append(events, "exclude")
-				source.PrevPos = types.Ptf(999, 999)
+				source.PreviousPosition = types.Ptf(999, 999)
 				return false
 			}
 			r.BlockDirection = func(v *Object, p types.Pointf) bool {
@@ -229,7 +229,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionShield(t *testing.T) {
 					if stance == "berserker" {
 						cached.State = PlayerState1
 					}
-					target.Buffs |= 1 << playerDamageReflectEnchant4E17B0 // A unit Explosion must not use Reflect's PosVec test.
+					target.Buffs |= 1 << playerDamageReflectEnchant4E17B0 // A unit Explosion must not use Reflect's WorldPosition test.
 					shield := &Object{ObjClass: object.ClassArmor, ObjSubClass: 2, ObjFlags: object.FlagEquipped}
 					live := &PlayerUpdateData{Player: &Player{}, State: PlayerState13, LastHitKind: 33, LastHitCode: 44}
 					var events []string
@@ -245,7 +245,7 @@ func TestPlayerDamageNative4E17B0PlayerWeaponlessExplosionShield(t *testing.T) {
 						return false
 					}
 					r.BlockDirection = func(v *Object, p types.Pointf) bool {
-						if v != target || p != source.PrevPos {
+						if v != target || p != source.PreviousPosition {
 							t.Fatal("unit Explosion incorrectly entered Reflect direction")
 						}
 						events = append(events, "facing")

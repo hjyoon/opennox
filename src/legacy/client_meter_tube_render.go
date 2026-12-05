@@ -76,7 +76,7 @@ func drawClientBottle(win *gui.Window, _ *gui.WindowData) int {
 	if memmap.Uint16(0x5D4594, itemTypeOffset+quickPotionCountAfterType) != 0 {
 		drawable := &quickPotionDrawables[bottleIndex]
 		if drawable.DrawFuncPtr != nil {
-			drawable.PosVec = pos.Add(image.Pt(14, 15))
+			drawable.WorldPosition = pos.Add(image.Pt(14, 15))
 			viewport := legacyViewportFromWords32(memmap.PtrT[[13]uint32](0x5D4594, 1091908))
 			drawable.CallDrawUnchecked(&viewport)
 		}

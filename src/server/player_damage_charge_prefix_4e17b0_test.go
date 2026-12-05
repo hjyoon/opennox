@@ -60,18 +60,18 @@ func TestPlayerDamageChargePrefixOrder4E17B0(t *testing.T) {
 							cached.Player.ArmorEquip, target.InvFirstItem = 0x1000000, shield
 						}
 						var events []string
-						wantPos := source.PrevPos
+						wantPos := source.PreviousPosition
 						if observe {
 							wantPos = types.Ptf(30, 7)
 						}
 						clear := r.ObserveClear
-						r.ObserveClear = func(obj *Object) { clear(obj); events = append(events, "observe"); source.PrevPos = wantPos }
+						r.ObserveClear = func(obj *Object) { clear(obj); events = append(events, "observe"); source.PreviousPosition = wantPos }
 						r.BlockSourceExcluded = func(obj *Object) bool {
 							if obj != source || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 								t.Fatal("self-weapon charge prefix must precede exclusion")
 							}
 							events = append(events, "excluded")
-							source.PrevPos, source.TypeInd = types.Ptf(-100, 99), 888
+							source.PreviousPosition, source.TypeInd = types.Ptf(-100, 99), 888
 							cached.ArmorAbsorptionBits, cached.DamageCarryBits, cached.Player.ArmorEquip = math.Float32bits(0.875), math.Float32bits(0.5), 0
 							return facing == "excluded"
 						}
@@ -447,7 +447,7 @@ func TestPlayerDamageChargePrefixReflectDoesNotBlockPlayer4E17B0(t *testing.T) {
 			return false
 		}
 		r.BlockDirection = func(obj *Object, pos types.Pointf) bool {
-			if obj != target || pos != source.PrevPos {
+			if obj != target || pos != source.PreviousPosition {
 				t.Fatal("Reflect used current position for a non-missile charge")
 			}
 			events = append(events, "direction")

@@ -270,7 +270,7 @@ func TestSparkleLifetime4B6770HighAddress(t *testing.T) {
 
 func TestPixieDrawState4B6E80HighAddress(t *testing.T) {
 	dr := &client.Drawable{
-		PosVec:            image.Pt(130, 250),
+		WorldPosition:     image.Pt(130, 250),
 		PreviousPositionX: 90,
 		PreviousPositionY: 245,
 		Elevation:         10,
@@ -308,7 +308,7 @@ func TestPixieDrawState4B6E80HighAddress(t *testing.T) {
 }
 
 func TestFinishBlueRainSparkDraw4B7060HighAddress(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(321, 654), VerticalSpeed: 5}
+	source := &client.Drawable{WorldPosition: image.Pt(321, 654), VerticalSpeed: 5}
 	spark := &client.Drawable{}
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
 		(uintptr(unsafe.Pointer(source)) <= uintptr(^uint32(0)) ||
@@ -325,7 +325,7 @@ func TestFinishBlueRainSparkDraw4B7060HighAddress(t *testing.T) {
 		},
 		spawn: func(typ int, pos image.Point) *client.Drawable {
 			spawned++
-			if typ != 73 || pos != source.PosVec {
+			if typ != 73 || pos != source.WorldPosition {
 				t.Fatalf("spawn = type %d at %v", typ, pos)
 			}
 			return spark
@@ -370,8 +370,8 @@ func TestFinishBlueRainSparkDraw4B7060HighAddress(t *testing.T) {
 	}
 	effect := spark.UnionSpark()
 	if spawned != 1 || activated != 1 || deleted != 1 || frames != 2 ||
-		effect.PositionXFixed12 != uint32(source.PosVec.X)<<12 ||
-		effect.PositionYFixed12 != uint32(source.PosVec.Y)<<12 || effect.Speed != 1200 ||
+		effect.PositionXFixed12 != uint32(source.WorldPosition.X)<<12 ||
+		effect.PositionYFixed12 != uint32(source.WorldPosition.Y)<<12 || effect.Speed != 1200 ||
 		effect.StartFrame != 701 || effect.ExpireFrame != 730 || spark.AngleOrIdleState != 41 ||
 		spark.Elevation != 12 || spark.SpriteZOffset != 0 || spark.VerticalSpeed != 7 {
 		t.Fatalf("replacement not initialized: spawned=%d activated=%d deleted=%d frames=%d spark=%+v effect=%+v",
@@ -404,7 +404,7 @@ func TestCharmOrbFields4B6B80NativeUnion(t *testing.T) {
 }
 
 func TestMovingGlowOrbStep4B6B80HighAddress(t *testing.T) {
-	dr := &client.Drawable{PosVec: image.Pt(100, 200)}
+	dr := &client.Drawable{WorldPosition: image.Pt(100, 200)}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
@@ -415,15 +415,15 @@ func TestMovingGlowOrbStep4B6B80HighAddress(t *testing.T) {
 	if done || pos != image.Pt(105, 207) {
 		t.Fatalf("moving glow orb step = %v, done=%v", pos, done)
 	}
-	dr.PosVec = image.Pt(126, 236)
+	dr.WorldPosition = image.Pt(126, 236)
 	pos, done = movingGlowOrbStep4B6B80(dr)
-	if !done || pos != dr.PosVec {
+	if !done || pos != dr.WorldPosition {
 		t.Fatalf("near glow orb step = %v, done=%v", pos, done)
 	}
 }
 
 func TestAdvanceDeathBallSpark4B6970HighAddress(t *testing.T) {
-	dr := &client.Drawable{PosVec: image.Pt(100, 200), Elevation: 22, VerticalSpeed: 3}
+	dr := &client.Drawable{WorldPosition: image.Pt(100, 200), Elevation: 22, VerticalSpeed: 3}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}

@@ -111,7 +111,7 @@ func cloudOriginalRun53D850(t *testing.T, input cloudOriginalInput53D850, source
 		o := objs[n]
 		o.ObjClass = object.Class(v[0])
 		o.ObjFlags = object.Flags(v[1])
-		o.PosVec = types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3]))
+		o.WorldPosition = types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3]))
 		o.StateFrame = v[4]
 		o.ObjOwner = ref(input.Owners[n])
 		if k := input.Updates[n]; k >= 0 {
@@ -124,7 +124,7 @@ func cloudOriginalRun53D850(t *testing.T, input cloudOriginalInput53D850, source
 	snapshot := func() cloudOriginalState53D850 {
 		out := cloudOriginalState53D850{Frame: input.Frame}
 		for n, o := range objs {
-			out.Objects[n] = [5]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), o.StateFrame}
+			out.Objects[n] = [5]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), o.StateFrame}
 			out.Owners[n] = objID(o.ObjOwner)
 			out.Updates[n] = dataID(o.UpdateData)
 			out.Callbacks[n] = fnID(o.Damage)
@@ -150,9 +150,9 @@ func cloudOriginalRun53D850(t *testing.T, input cloudOriginalInput53D850, source
 		applied = true
 		switch action := input.Mutation[len(prefix):]; action {
 		case "position":
-			objs[0].PosVec = types.Ptf(500.1, -600.3)
+			objs[0].WorldPosition = types.Ptf(500.1, -600.3)
 		case "target-position":
-			objs[1].PosVec = types.Ptf(611.3, -817.7)
+			objs[1].WorldPosition = types.Ptf(611.3, -817.7)
 		case "owner":
 			objs[0].ObjOwner = objs[6]
 		case "owner-nil":

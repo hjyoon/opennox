@@ -29,8 +29,8 @@ func TestDefaultDamagePlayerPierceNativeCallback4E0B30(t *testing.T) {
 			playerUD := &server.PlayerUpdateData{Player: player, State: server.PlayerState13}
 			target := &server.Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(ud),
 				HealthData: &server.HealthData{Cur: 60, Max: 60}, Material: 0x4000, Damage: srv.Types.ByID("NativePlayerPierceDefault").Damage}
-			source := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(playerUD), PrevPos: types.Ptf(44, 7)}
-			arrow := &server.Object{TypeInd: 529, ObjClass: object.Class(0x05200001), ObjSubClass: 0x10, PrevPos: types.Ptf(20, 0), ObjOwner: source, InitData: unsafe.Pointer(&server.ModifierInitData{})}
+			source := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(playerUD), PreviousPosition: types.Ptf(44, 7)}
+			arrow := &server.Object{TypeInd: 529, ObjClass: object.Class(0x05200001), ObjSubClass: 0x10, PreviousPosition: types.Ptf(20, 0), ObjOwner: source, InitData: unsafe.Pointer(&server.ModifierInitData{})}
 			if pure {
 				arrow.ObjClass = object.ClassMissile
 			}
@@ -40,9 +40,9 @@ func TestDefaultDamagePlayerPierceNativeCallback4E0B30(t *testing.T) {
 					t.Fatalf("pointer=%p, want above 4 GiB", pointer)
 				}
 			}
-			wantPos := source.PrevPos
+			wantPos := source.PreviousPosition
 			if pure {
-				wantPos = arrow.PrevPos
+				wantPos = arrow.PreviousPosition
 			}
 			for hit, wantHP := range []uint16{57, 54, 51} {
 				// The real C damage dispatcher enters the registered production

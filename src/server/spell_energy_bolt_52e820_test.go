@@ -37,9 +37,9 @@ func TestSpellEnergyBoltCreate52E820NativePointers(t *testing.T) {
 }
 
 func TestSpellEnergyBoltUpdate52E850RayTransitions(t *testing.T) {
-	caster := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(0, 0)}
-	a := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(3, 0)}
-	b := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(4, 0)}
+	caster := &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(0, 0)}
+	a := &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(3, 0)}
+	b := &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(4, 0)}
 	record := &DurSpell{Caster: caster, Level: 2, StartFrame: 1}
 	var previous *Object
 	var found *Object
@@ -113,8 +113,8 @@ func TestSpellEnergyBoltUpdate52E850RayTransitions(t *testing.T) {
 }
 
 func TestSpellEnergyBoltUpdate52E850Glyph(t *testing.T) {
-	near := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(1, 0)}
-	far := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(4, 0)}
+	near := &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(1, 0)}
+	far := &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(4, 0)}
 	record := &DurSpell{GlyphCastMode: 1, CastOrigin: types.Ptf(0, 0)}
 	var gotTarget *Object
 	var gotDamage int32
@@ -144,13 +144,13 @@ func TestSpellEnergyBoltUpdate52E850Glyph(t *testing.T) {
 }
 
 func TestSpellEnergyBoltUpdate52E850LevelChangesDamageNotTargetCount(t *testing.T) {
-	caster := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(0, 0)}
+	caster := &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(0, 0)}
 	targets := []*Object{
-		{ObjClass: object.ClassMonster, PosVec: types.Ptf(9, 0)},
-		{ObjClass: object.ClassMonster, PosVec: types.Ptf(3, 0)},
-		{ObjClass: object.ClassMonster, PosVec: types.Ptf(6, 0)},
+		{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(9, 0)},
+		{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(3, 0)},
+		{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(6, 0)},
 	}
-	record := &DurSpell{Caster: caster, Spell: 24, Level: 5, CastOrigin: caster.PosVec, StartFrame: 10}
+	record := &DurSpell{Caster: caster, Spell: 24, Level: 5, CastOrigin: caster.WorldPosition, StartFrame: 10}
 	var damaged []*Object
 	rt := SpellEnergyBoltRuntime52E820{
 		Frame:    func() uint32 { return 10 },

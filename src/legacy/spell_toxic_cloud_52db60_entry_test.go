@@ -46,7 +46,7 @@ func TestToxicCloudCastNativeEntry52DB60(t *testing.T) {
 	defer freeCaster()
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 	defer freeArg()
-	*caster = server.Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(-23, -23)}
+	*caster = server.Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(-23, -23)}
 	*arg = server.SpellAcceptArg{Obj: second, Pos: types.Ptf(300, 300)}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, pointer := range []unsafe.Pointer{unsafe.Pointer(second), unsafe.Pointer(owner), unsafe.Pointer(caster), unsafe.Pointer(arg)} {

@@ -83,7 +83,7 @@ func TestPlayerWaypointCircleOriginal4B9790Geometry(t *testing.T) {
 				t.Cleanup(freeDR)
 				vp, freeVP := alloc.NewHigh(noxrender.Viewport{})
 				t.Cleanup(freeVP)
-				dr.PosVec = image.Pt(100, 200).Add(center)
+				dr.WorldPosition = image.Pt(100, 200).Add(center)
 				vp.World = image.Rect(100, 200, 740, 680)
 				vp.Screen = image.Rect(17, 29, 657, 509)
 				if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(dr.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
@@ -158,7 +158,7 @@ func TestPlayerWaypointCircleOriginal4B9790NativeHeadless(t *testing.T) {
 						c := &Client{Client: &client.Client{Server: s}, srv: &Server{Server: s}, r: NewNoxRender(r)}
 						dr, freeDR := alloc.NewHigh(client.Drawable{})
 						t.Cleanup(freeDR)
-						dr.PosVec = image.Pt(116, 216)
+						dr.WorldPosition = image.Pt(116, 216)
 						dr.DrawFuncPtr = legacy.Get_nox_thing_player_waypoint_draw()
 						vp, freeVP := alloc.NewHigh(noxrender.Viewport{})
 						t.Cleanup(freeVP)

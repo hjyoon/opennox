@@ -48,11 +48,11 @@ func (s *Server) UpdateRemotePlayerAudio501CA0(unit *Object, runtime RemotePlaye
 			return uint8(object.ObjClass)
 		},
 		loadObjectPositionX: func(object *Object) float32 {
-			return object.PosVec.X
+			return object.WorldPosition.X
 		},
 		floatToInt: audioEventZoneFloatToInt501C00,
 		loadObjectPositionY: func(object *Object) float32 {
-			return object.PosVec.Y
+			return object.WorldPosition.Y
 		},
 		polygonAtPoint:  runtime.PolygonAtPoint,
 		loadPolygonZone: runtime.PolygonZone,

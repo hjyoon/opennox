@@ -57,7 +57,7 @@ func TestPlayerDamageSimpleCrushNativeCallback4E17B0BidirectionalHP(t *testing.T
 					target.Damage = playerDamageMeleeCallbackNative4E17B0()
 					fistUpdate := &server.FistUpdateData{Damage: 10}
 					fist := &server.Object{TypeInd: uint16(777 + i), ObjClass: object.ClassSimple, ObjOwner: source,
-						UpdateData: unsafe.Pointer(fistUpdate), PrevPos: types.Pointf{X: 33.5, Y: 44.25}}
+						UpdateData: unsafe.Pointer(fistUpdate), PreviousPosition: types.Pointf{X: 33.5, Y: 44.25}}
 					var pin runtime.Pinner
 					defer pin.Unpin()
 					for _, pointer := range []unsafe.Pointer{unsafe.Pointer(playerUnit), unsafe.Pointer(npc), unsafe.Pointer(player), unsafe.Pointer(playerUpdate), unsafe.Pointer(npcUpdate), unsafe.Pointer(playerUnit.HealthData), unsafe.Pointer(npc.HealthData), unsafe.Pointer(fist), unsafe.Pointer(fistUpdate)} {
@@ -79,7 +79,7 @@ func TestPlayerDamageSimpleCrushNativeCallback4E17B0BidirectionalHP(t *testing.T
 						srv.FistCollide4EADF0(fist, target, nil)
 					}
 					if target.HealthData.Cur != 190 || target.PendingSyncMask != math.MaxUint32 || target.DamageSource != fist ||
-						target.DamageType != uint32(object.DamageCrush) || target.DamageOrigin != fist.PrevPos {
+						target.DamageType != uint32(object.DamageCrush) || target.DamageOrigin != fist.PreviousPosition {
 						t.Fatalf("native %s HP=200->%d sync=%x attribution=%p position=%v", path, target.HealthData.Cur, target.PendingSyncMask, target.DamageSource, target.DamageOrigin)
 					}
 					if toPlayer {

@@ -12,7 +12,7 @@ import (
 
 func worldMagicMissileFixture4E17B0(owner string) (source, missile *Object) {
 	missile = &Object{TypeInd: 697, ObjClass: object.ClassMissile | object.ClassSimple | object.ClassLight,
-		PrevPos: types.Ptf(23, 9), PosVec: types.Ptf(25, 11)}
+		PreviousPosition: types.Ptf(23, 9), WorldPosition: types.Ptf(25, 11)}
 	switch owner {
 	case "terminal":
 		return missile, missile
@@ -156,7 +156,7 @@ func TestPlayerDamageWorldMagicMissile4E17B0ArmorAndHP(t *testing.T) {
 						wantMarker, wantKind = 2, 7
 					}
 					if marker != wantMarker || kind != wantKind || carry != []float32{-.25, .25, -.25}[hit] ||
-						v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageType != 7 || *w != before {
+						v.DamageSource != w || v.DamageOrigin != w.PreviousPosition || v.DamageType != 7 || *w != before {
 						t.Fatalf("attribution=%p marker=%d/%d carry=%g", v.DamageSource, marker, kind, carry)
 					}
 				}

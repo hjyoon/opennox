@@ -49,7 +49,7 @@ func (f *e2eTriggerGlyphFixture) prepare() {
 		return
 	}
 	e2eQueueInput(&seat.MouseMoveEvent{Pos: noxClient.Inp.GetMousePos()})
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+32,
 		func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
@@ -57,7 +57,7 @@ func (f *e2eTriggerGlyphFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.caster = f.host
 	if f.mode == "npc-animated" {
 		f.caster = noxServer.NewObjectByTypeID("NPC")
@@ -100,8 +100,8 @@ func (f *e2eTriggerGlyphFixture) prepare() {
 		e2eError(fmt.Errorf("TriggerGlyph setup ownership mismatch"))
 		return
 	}
-	f.wire, f.scriptID, f.selectedPos = f.selected.NetCode, f.selected.ScriptIDVal, f.selected.PosVec
-	f.foreignWire, f.foreignScriptID, f.foreignPos = f.foreign.NetCode, f.foreign.ScriptIDVal, f.foreign.PosVec
+	f.wire, f.scriptID, f.selectedPos = f.selected.NetCode, f.selected.ScriptIDVal, f.selected.WorldPosition
+	f.foreignWire, f.foreignScriptID, f.foreignPos = f.foreign.NetCode, f.foreign.ScriptIDVal, f.foreign.WorldPosition
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, ptr := range []unsafe.Pointer{unsafe.Pointer(f.caster), unsafe.Pointer(f.selected), unsafe.Pointer(f.foreign), f.selected.InitData, f.foreign.InitData} {
 			if uintptr(ptr) <= math.MaxUint32 {
@@ -117,13 +117,13 @@ func (f *e2eTriggerGlyphFixture) prepare() {
 
 func (f *e2eTriggerGlyphFixture) foreignUnchanged() bool {
 	return e2eFistInWorld(f.foreign, f.foreignWire, f.foreignScriptID) &&
-		f.foreign.ObjOwner == nil && !f.foreign.Flags().Has(object.FlagDestroyed) && f.foreign.PosVec == f.foreignPos &&
+		f.foreign.ObjOwner == nil && !f.foreign.Flags().Has(object.FlagDestroyed) && f.foreign.WorldPosition == f.foreignPos &&
 		noxClient.Objs.ByNetCode(uint16(f.foreignWire)) != nil
 }
 
 func (f *e2eTriggerGlyphFixture) beginCast() {
 	if !e2eFistInWorld(f.selected, f.wire, f.scriptID) || f.selected.Flags().Has(object.FlagDestroyed) ||
-		f.selected.PosVec != f.selectedPos || noxClient.Objs.ByNetCode(uint16(f.wire)) == nil || !f.foreignUnchanged() {
+		f.selected.WorldPosition != f.selectedPos || noxClient.Objs.ByNetCode(uint16(f.wire)) == nil || !f.foreignUnchanged() {
 		e2eError(fmt.Errorf("TriggerGlyph stock objects were not published intact"))
 		return
 	}
@@ -146,7 +146,7 @@ func (f *e2eTriggerGlyphFixture) observeSound(id sound.ID, kind int, obj *server
 		// The fixture's script cast precedes Audio.Reset, so its queued
 		// callback observes the real death. NPC casts run inside the audio
 		// loop, where this callback runs before the real death instead.
-		if f.castAudio != 1 || f.detonateAudio != 0 || obj != f.caster || kind != 0 || pos != f.caster.PosVec ||
+		if f.castAudio != 1 || f.detonateAudio != 0 || obj != f.caster || kind != 0 || pos != f.caster.WorldPosition ||
 			!e2eFistInWorld(f.selected, f.wire, f.scriptID) || !e2eTriggerGlyphCastAudioState(f.mode, f.selected.Flags().Has(object.FlagDestroyed)) {
 			e2eError(fmt.Errorf("TriggerGlyph cast audio observed outside its queued/immediate death phase"))
 			return
@@ -214,7 +214,7 @@ func (f *e2eTriggerGlyphFixture) cleanup() {
 		noxServer.DelayedDelete(f.caster)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Test selection, real glyph death/point effect and natural removal through

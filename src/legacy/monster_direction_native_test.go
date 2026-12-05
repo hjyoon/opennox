@@ -37,8 +37,8 @@ type monsterDirectionCase struct {
 func TestMonsterDirectionNativeLayout(t *testing.T) {
 	// C ends after ScriptPickup; Go appends two private native handles.
 	sharedSize := unsafe.Offsetof(server.Object{}.ScriptPickup) + unsafe.Sizeof(server.Object{}.ScriptPickup)
-	want := [9]uintptr{sharedSize, unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.PosVec) + 4,
-		unsafe.Offsetof(server.Object{}.VelVec), unsafe.Offsetof(server.Object{}.VelVec) + 4,
+	want := [9]uintptr{sharedSize, unsafe.Offsetof(server.Object{}.WorldPosition), unsafe.Offsetof(server.Object{}.WorldPosition) + 4,
+		unsafe.Offsetof(server.Object{}.HorizontalVelocity), unsafe.Offsetof(server.Object{}.HorizontalVelocity) + 4,
 		unsafe.Offsetof(server.Object{}.Direction1), unsafe.Offsetof(server.Object{}.Direction2), unsafe.Sizeof(types.Pointf{}), unsafe.Offsetof(types.Pointf{}.Y)}
 	if got := monsterDirectionLayoutC(); got != want || got[0] > unsafe.Sizeof(server.Object{}) {
 		t.Fatalf("actual C/native Go owner layout: got %v want %v", got, want)

@@ -44,7 +44,7 @@ func handleSummonFXNative48EA70(data []byte, hooks summonFXHooks48EA70) int {
 	if child == nil {
 		return 12
 	}
-	child.PosVec = readPosition()
+	child.WorldPosition = readPosition()
 	child.AnimationDirection = hooks.direction(direction)
 	child.AnimationState = 8
 	state := parent.UnionSummon()
@@ -73,7 +73,7 @@ func handleSummonCancelFXNative48EA70(data []byte, hooks summonFXHooks48EA70) in
 	if found == nil {
 		return 3
 	}
-	hooks.pointSpark(found.PosVec)
+	hooks.pointSpark(found.WorldPosition)
 	state := found.UnionSummon()
 	if state.Child != nil {
 		hooks.deleteChild(state.Child)

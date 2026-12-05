@@ -34,7 +34,7 @@ type e2eAIScriptSlotReuseFixture struct {
 
 func (f *e2eAIScriptSlotReuseFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
-	f.original, f.hostHP = f.host.PosVec, f.host.HealthData.Cur
+	f.original, f.hostHP = f.host.WorldPosition, f.host.HealthData.Cur
 	f.unit = noxServer.NewObjectByTypeID(f.kind)
 	if f.unit == nil || f.unit.UpdateData == nil || f.unit.HealthData == nil ||
 		(f.kind == "NPC") != f.unit.MonsterClass().Has(object.MonsterNPC) {
@@ -51,7 +51,7 @@ func (f *e2eAIScriptSlotReuseFixture) prepare() {
 	// Keep the player beyond the destination so it cannot block the scripted move.
 	noxServer.CreateObjectAt(f.unit, f.host, from)
 	noxServer.ObjectsAddPending()
-	f.from, f.unitHP = f.unit.PosVec, f.unit.HealthData.Cur
+	f.from, f.unitHP = f.unit.WorldPosition, f.unit.HealthData.Cur
 	f.waypoint = noxServer.S().NewWaypoint(from.Add(to.Sub(from).Mul(0.65)))
 	if f.linked {
 		next := noxServer.S().NewWaypoint(from.Add(to.Sub(from).Mul(0.35)))
@@ -74,7 +74,7 @@ func (f *e2eAIScriptSlotReuseFixture) prepare() {
 		f.unit.MonsterPushAction(ai.ACTION_WAIT)
 		moveIndex = 2
 	}
-	old := f.unit.MonsterPushAction(ai.ACTION_MOVE_TO, f.host.PosVec, f.host)
+	old := f.unit.MonsterPushAction(ai.ACTION_MOVE_TO, f.host.WorldPosition, f.host)
 	if old != &f.unit.UpdateDataMonster().AIStack[moveIndex] || old.ArgObj(2) != f.host {
 		e2eError(fmt.Errorf("script slot reuse failed to prepare the native old target"))
 		return
@@ -95,12 +95,12 @@ func (f *e2eAIScriptSlotReuseFixture) observeMove() bool {
 		return false
 	}
 	if !e2eObjectInWorld(f.unit) || f.unit.Flags().Has(object.FlagDead|object.FlagDestroyed) || f.unit.HealthData.Cur != f.unitHP ||
-		f.host.HealthData.Cur != f.hostHP || f.unit.PosVec.Sub(f.from).Len() < 32 || noxClient.Objs.ByNetCode(uint16(f.unit.NetCode)) == nil {
-		e2eError(fmt.Errorf("script Move did not naturally update/render: mode=%s elapsed=%d position=%v->%v HP=%d/%d", f.mode, noxServer.Frame()-f.moveFrame, f.from, f.unit.PosVec, f.unit.HealthData.Cur, f.unitHP))
+		f.host.HealthData.Cur != f.hostHP || f.unit.WorldPosition.Sub(f.from).Len() < 32 || noxClient.Objs.ByNetCode(uint16(f.unit.NetCode)) == nil {
+		e2eError(fmt.Errorf("script Move did not naturally update/render: mode=%s elapsed=%d position=%v->%v HP=%d/%d", f.mode, noxServer.Frame()-f.moveFrame, f.from, f.unit.WorldPosition, f.unit.HealthData.Cur, f.unitHP))
 		return true
 	}
 	f.movePassed = true
-	e2eLog.Printf("AI SCRIPT REUSE MOVE PASS: mode=%s elapsed=%d movement=%g native-refresh=ordinary-game-loop drawable=present HP=unchanged", f.mode, noxServer.Frame()-f.moveFrame, f.unit.PosVec.Sub(f.from).Len())
+	e2eLog.Printf("AI SCRIPT REUSE MOVE PASS: mode=%s elapsed=%d movement=%g native-refresh=ordinary-game-loop drawable=present HP=unchanged", f.mode, noxServer.Frame()-f.moveFrame, f.unit.WorldPosition.Sub(f.from).Len())
 	return true
 }
 

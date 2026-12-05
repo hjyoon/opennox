@@ -100,13 +100,13 @@ func TestPointEffectOriginal5143F0Native(t *testing.T) {
 				selected++
 				t.Run(row.Name, func(t *testing.T) {
 					position := types.Ptf(fromBits(row.X), fromBits(row.Y))
-					unit.PosVec = position
+					unit.WorldPosition = position
 					nl.ResetByInd(index, netlist.Kind1)
 					reads := 0
 					first := &pointEffectObservedPosition5143F0{position, &reads}
 					s.NoxScriptNS().Effect(effect.Effect(name), first, nil)
-					if reads != 1 || !reflect.DeepEqual(pointBits(unit.PosVec), pointBits(position)) || pointBits(first.value) != pointBits(position) {
-						t.Fatalf("source reads=%d position=%v", reads, unit.PosVec)
+					if reads != 1 || !reflect.DeepEqual(pointBits(unit.WorldPosition), pointBits(position)) || pointBits(first.value) != pointBits(position) {
+						t.Fatalf("source reads=%d position=%v", reads, unit.WorldPosition)
 					}
 					want, err := hex.DecodeString(row.Send.Packet)
 					if err != nil || len(want) != 5 || want[0] != row.Opcode {

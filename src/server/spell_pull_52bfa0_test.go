@@ -21,7 +21,7 @@ func TestPullCastNativePointersLiveOriginAndOrder52BFA0(t *testing.T) {
 	defer freeOwner()
 	caster, freeCaster := alloc.NewHigh(Object{})
 	defer freeCaster()
-	*owner, *caster = Object{PosVec: types.Ptf(7, 8)}, Object{PosVec: types.Ptf(9, 10)}
+	*owner, *caster = Object{WorldPosition: types.Ptf(7, 8)}, Object{WorldPosition: types.Ptf(9, 10)}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, pointer := range []unsafe.Pointer{unsafe.Pointer(owner), unsafe.Pointer(caster)} {
 			if uintptr(pointer) <= math.MaxUint32 {
@@ -36,7 +36,7 @@ func TestPullCastNativePointersLiveOriginAndOrder52BFA0(t *testing.T) {
 			if key != "PullPowerCoeff" {
 				t.Fatalf("balance key=%q", key)
 			}
-			caster.PosVec = types.Ptf(123.5, -456.25)
+			caster.WorldPosition = types.Ptf(123.5, -456.25)
 			return 1.00000004
 		},
 		pushUnits: func(origin types.Pointf, outer, inner, force float32, source *Object, callback, callbackArg int) {
@@ -45,11 +45,11 @@ func TestPullCastNativePointersLiveOriginAndOrder52BFA0(t *testing.T) {
 				source != nil || callback != 0 || callbackArg != 0 {
 				t.Fatalf("pull=%v/%g/%g/%#x/%p/%d/%d", origin, outer, inner, math.Float32bits(force), source, callback, callbackArg)
 			}
-			owner.PosVec = types.Ptf(11, 12)
+			owner.WorldPosition = types.Ptf(11, 12)
 		},
 		castAudio: func(id int32, unit *Object) {
 			events = append(events, "audio")
-			if id != int32(spell.SPELL_PULL) || unit != owner || unit.PosVec != types.Ptf(11, 12) {
+			if id != int32(spell.SPELL_PULL) || unit != owner || unit.WorldPosition != types.Ptf(11, 12) {
 				t.Fatalf("audio=%d/%p", id, unit)
 			}
 		},
@@ -107,14 +107,14 @@ func TestPullCastServerBalanceAndOwnerAudio52BFA0(t *testing.T) {
 				Tags:   map[balance.Tag]balance.Config{balance.TagSolo: {"pullpowercoeff": balance.Float(4.50000001)}},
 			}
 			s.Spells.byID = map[spell.ID]*SpellDef{spell.SPELL_PULL: {CastSound: sound.SoundPullCast, OnSound: sound.SoundPushCast}}
-			owner, caster, second := &Object{PosVec: types.Ptf(1, 2)}, &Object{PosVec: types.Ptf(100, 200)}, &Object{}
+			owner, caster, second := &Object{WorldPosition: types.Ptf(1, 2)}, &Object{WorldPosition: types.Ptf(100, 200)}, &Object{}
 			arg := &SpellAcceptArg{Obj: second, Pos: types.Ptf(-1000, -2000)}
 			before := *arg
 			pulls := 0
 			got := s.CastPull52BFA0(int32(spell.SPELL_PULL), second, owner, caster, arg, 3, PullCastRuntime52BFA0{
 				PushUnits: func(origin types.Pointf, outer, inner, force float32, source *Object, callback, callbackArg int) {
 					pulls++
-					if len(s.Audio.delayedObj) != 0 || origin != caster.PosVec || outer != 600 || inner != 10 ||
+					if len(s.Audio.delayedObj) != 0 || origin != caster.WorldPosition || outer != 600 || inner != 10 ||
 						force != float32(-(wantCoefficient*3)) || source != nil || callback != 0 || callbackArg != 0 {
 						t.Fatal("wrong server Pull binding or audio order")
 					}
@@ -163,7 +163,7 @@ func TestPullCastNativePositionLayout52BFA0(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		want = 60
 	}
-	if got := unsafe.Offsetof(Object{}.PosVec); got != want {
+	if got := unsafe.Offsetof(Object{}.WorldPosition); got != want {
 		t.Fatalf("native position offset=%d, want %d", got, want)
 	}
 }

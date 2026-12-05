@@ -28,8 +28,8 @@ func MonsterMeleeBlocker532390(candidate, unit *Object, state MonsterMeleeBlocke
 	mul := pointOnLineMulChop53_57C8A0
 	div := pointOnLineDivChop53_57C8A0
 	spill := pointOnLineSpill57C8A0
-	dx := add(float64(candidate.PosVec.X), -float64(unit.PosVec.X))
-	dy := add(float64(candidate.PosVec.Y), -float64(unit.PosVec.Y))
+	dx := add(float64(candidate.WorldPosition.X), -float64(unit.WorldPosition.X))
+	dy := add(float64(candidate.WorldPosition.Y), -float64(unit.WorldPosition.Y))
 	spillY := spill(dy)
 	square := add(mul(dy, float64(spillY)), mul(dx, dx))
 	denominator := spill(add(monsterMoveForceSqrtChop53_50D50C(square), float64(math.Float32frombits(0x38d1b717))))
@@ -50,8 +50,8 @@ func monsterMeleeSearchRect532130(unit *Object) types.Rectf {
 	add, spill := pointOnLineAddChop53_57C8A0, pointOnLineSpill57C8A0
 	radius := float64(monsterMeleeFriendlyRadius532390)
 	return types.Rectf{
-		Min: types.Ptf(spill(add(float64(unit.PosVec.X), -radius)), spill(add(float64(unit.PosVec.Y), -radius))),
-		Max: types.Ptf(spill(add(radius, float64(unit.PosVec.X))), spill(add(radius, float64(unit.PosVec.Y)))),
+		Min: types.Ptf(spill(add(float64(unit.WorldPosition.X), -radius)), spill(add(float64(unit.WorldPosition.Y), -radius))),
+		Max: types.Ptf(spill(add(radius, float64(unit.WorldPosition.X))), spill(add(radius, float64(unit.WorldPosition.Y)))),
 	}
 }
 
@@ -118,7 +118,7 @@ func monsterMeleeStartNative532130(unit *Object, state MonsterMeleeBlockerState5
 			item = hooks.push(ai.ACTION_FLEE)
 			if item != nil {
 				// A push/cancel callback may replace the shared selected object.
-				position := (*Object)(*state.Selected).PosVec
+				position := (*Object)(*state.Selected).WorldPosition
 				item.Args[0] = uintptr(math.Float32bits(position.X))
 				item.Args[1] = uintptr(math.Float32bits(position.Y))
 				item.Args[2] = 0

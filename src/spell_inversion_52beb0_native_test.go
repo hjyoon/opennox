@@ -32,8 +32,8 @@ func TestInversionSpell52BEB0RealSelectorAndOwnershipService(t *testing.T) {
 			noxflags.ResetGame()
 			t.Cleanup(func() { noxServer = oldServer; noxflags.ResetGame(); noxflags.SetGame(oldGame) })
 			owner, caster, missile := s.Objs.NewObject(&server.ObjectType{}), s.Objs.NewObject(&server.ObjectType{}), s.Objs.NewObject(&server.ObjectType{})
-			caster.PosVec = types.Ptf(300, 300)
-			missile.PosVec, missile.NewPos = caster.PosVec, caster.PosVec
+			caster.WorldPosition = types.Ptf(300, 300)
+			missile.WorldPosition, missile.NextPosition = caster.WorldPosition, caster.WorldPosition
 			missile.ObjClass, missile.ObjSubClass, missile.ObjFlags = object.ClassMissile, object.SubClass(object.MissileMagic), object.FlagActive
 			missile.LifetimeStartFrame = 123
 			data, freeData := alloc.NewHigh(server.MissileUpdateData{})

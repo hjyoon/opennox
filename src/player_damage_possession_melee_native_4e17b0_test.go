@@ -95,8 +95,8 @@ func TestPlayerDamagePossessionMeleeNative4E17B0(t *testing.T) {
 				if playerSource {
 					source.ObjClass, source.UpdateData = object.ClassPlayer, unsafe.Pointer(sourcePlayerUD)
 				}
-				source.PrevPos = types.Ptf(44, 7)
-				item.ObjClass, item.ObjSubClass, item.InitData, item.PrevPos = kind.class, kind.subclass, unsafe.Pointer(init), types.Ptf(20, 0)
+				source.PreviousPosition = types.Ptf(44, 7)
+				item.ObjClass, item.ObjSubClass, item.InitData, item.PreviousPosition = kind.class, kind.subclass, unsafe.Pointer(init), types.Ptf(20, 0)
 				weapon, attack := item, item
 				if kind.class == 0 {
 					weapon, attack = nil, source
@@ -114,9 +114,9 @@ func TestPlayerDamagePossessionMeleeNative4E17B0(t *testing.T) {
 				if kind.typ == object.DamageCrush {
 					wantHP, carry = 56, 0.875
 				}
-				wantPos := source.PrevPos
+				wantPos := source.PreviousPosition
 				if kind.class == object.ClassSimple {
-					wantPos = item.PrevPos // 004E0EA7: SIMPLE records its own position.
+					wantPos = item.PreviousPosition // 004E0EA7: SIMPLE records its own position.
 				}
 				if !target.CallDamage(source, weapon, 5, kind.typ) || health.Cur != wantHP || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.LastHitKind != 1 || ud.LastHitCode != uint32(attack.TypeInd) || ud.DamageCarryBits != math.Float32bits(carry) || target.DamageSource != attack || target.DamageOrigin != wantPos || target.DamageType != uint32(kind.typ) || target.DamageFrame != 1400 || *source != beforeSource || *item != beforeItem || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer {
 					t.Fatalf("native melee possession: HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g attribution=%p position=%v want=%v", health.Cur, player.StatusFlags, player.CameraFollowObj, target.Update, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits), target.DamageSource, target.DamageOrigin, wantPos)

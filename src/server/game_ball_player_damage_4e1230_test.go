@@ -197,7 +197,7 @@ func TestGameBallPlayerDamageNative4E1230OwnershipAndCarrierRecord(t *testing.T)
 	s.SetFrame(0x89abcdef)
 	update := &GameBallUpdateData4EA800{LastActiveMillis: 0x123456789abcdef, PossessionLimitFrames: 900, CarrierClearSpeed: 55, Reserved: 7}
 	source := &Object{TeamVal: ObjectTeam{ID: 0xab}}
-	target := &Object{ObjClass: object.ClassPlayer, TeamVal: ObjectTeam{ID: 2}, PosVec: types.Ptf(34, 56)}
+	target := &Object{ObjClass: object.ClassPlayer, TeamVal: ObjectTeam{ID: 2}, WorldPosition: types.Ptf(34, 56)}
 	ball := &Object{TypeInd: 0x2468, ObjFlags: object.FlagNoCollide, ObjOwner: target, DamageSource: source, NetCode: 0x9876, UpdateData: unsafe.Pointer(update), serverHandle: s.handle}
 	wrong := &Object{OwnedNext: ball}
 	target.OwnedFirst = wrong
@@ -206,7 +206,7 @@ func TestGameBallPlayerDamageNative4E1230OwnershipAndCarrierRecord(t *testing.T)
 	s.GameBallOnPlayerDamage4E1230(source, target, 30, GameBallPlayerDamageRuntime4E1230{
 		LoadTypeCache: func() uint32 { return cache }, StoreTypeCache: func(uint32) { t.Fatal("unexpected cache store") },
 		ApplyForce: func(got *Object, pos types.Pointf, force float64) {
-			if got != ball || pos != target.PosVec || force != 30 || ball.ObjOwner != target || ball.ObjFlags.Has(object.FlagNoCollide) {
+			if got != ball || pos != target.WorldPosition || force != 30 || ball.ObjOwner != target || ball.ObjFlags.Has(object.FlagNoCollide) {
 				t.Fatal("force ordering")
 			}
 		},

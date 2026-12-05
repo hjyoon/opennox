@@ -16,7 +16,7 @@ import (
 func TestE2EPlayerStatusSpellInitializesNativeArgument(t *testing.T) {
 	unit, freeUnit := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeUnit)
-	*unit = server.Object{PosVec: types.Pointf{X: -33.5, Y: 12.25}}
+	*unit = server.Object{WorldPosition: types.Pointf{X: -33.5, Y: 12.25}}
 	arg, freeArg := e2ePlayerStatusSpellArg(unit)
 	t.Cleanup(freeArg)
 	if arg.Obj != unit || arg.Pos != unit.Pos() {
@@ -29,7 +29,7 @@ func TestE2EPlayerStatusSpellInitializesNativeArgument(t *testing.T) {
 			}
 		}
 	}
-	unit.PosVec = types.Pointf{X: 1, Y: 2}
+	unit.WorldPosition = types.Pointf{X: 1, Y: 2}
 	if arg.Obj != unit || arg.Pos != (types.Pointf{X: -33.5, Y: 12.25}) {
 		t.Fatal("argument did not retain the target identity and cast-time position")
 	}

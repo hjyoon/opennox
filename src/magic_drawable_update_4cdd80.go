@@ -23,8 +23,8 @@ type magicDrawableHooks4CDD80 struct {
 // BlueSpark returned by spriteLoadAdd in a 32-bit integer before using it.
 func updateMagicDrawable4CDD80(magic *client.Drawable, hooks magicDrawableHooks4CDD80) int {
 	effect := magic.UnionTrail()
-	dx := uint32(magic.PosVec.X) - effect.AnchorX
-	dy := uint32(magic.PosVec.Y) - effect.AnchorY
+	dx := uint32(magic.WorldPosition.X) - effect.AnchorX
+	dy := uint32(magic.WorldPosition.Y) - effect.AnchorY
 	if dx*dx+dy*dy > 200 {
 		tailType := hooks.typeID("MagicTailLink")
 		tail := hooks.spawn(tailType, image.Pt(
@@ -33,17 +33,17 @@ func updateMagicDrawable4CDD80(magic *client.Drawable, hooks magicDrawableHooks4
 		))
 		if tail != nil {
 			tailEffect := tail.UnionTrail()
-			tailEffect.AnchorX = uint32(magic.PosVec.X)
-			tailEffect.AnchorY = uint32(magic.PosVec.Y)
+			tailEffect.AnchorX = uint32(magic.WorldPosition.X)
+			tailEffect.AnchorY = uint32(magic.WorldPosition.Y)
 			hooks.activate(tail)
-			effect.AnchorX = uint32(magic.PosVec.X)
-			effect.AnchorY = uint32(magic.PosVec.Y)
+			effect.AnchorX = uint32(magic.WorldPosition.X)
+			effect.AnchorY = uint32(magic.WorldPosition.Y)
 			hooks.decay(tail, int(hooks.fps()))
 		}
 	}
 
 	prev := image.Pt(int(int32(magic.PreviousPositionX)), int(int32(magic.PreviousPositionY)))
-	delta := magic.PosVec.Sub(prev)
+	delta := magic.WorldPosition.Sub(prev)
 	sparkType := hooks.typeID("BlueSpark")
 	offset := image.Point{}
 	for range 4 {
@@ -56,8 +56,8 @@ func updateMagicDrawable4CDD80(magic *client.Drawable, hooks magicDrawableHooks4
 			spark.DrawFuncPtr = hooks.drawFunc
 			spark.SetLightColor(128, 128, 255)
 			sparkEffect := spark.UnionSpark()
-			sparkEffect.PositionXFixed12 = uint32(magic.PosVec.X) << 12
-			sparkEffect.PositionYFixed12 = uint32(magic.PosVec.Y) << 12
+			sparkEffect.PositionXFixed12 = uint32(magic.WorldPosition.X) << 12
+			sparkEffect.PositionYFixed12 = uint32(magic.WorldPosition.Y) << 12
 			spark.AngleOrIdleState = 0
 			sparkEffect.Speed = 0
 			sparkEffect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 20))

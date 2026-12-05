@@ -38,7 +38,7 @@ func TestDoorXferNativeLayout4F4CB0(t *testing.T) {
 	}
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
-		{name: "Object.PosVec", got: unsafe.Offsetof(server.Object{}.PosVec), pe32: 56, wide: 60},
+		{name: "Object.PosVec", got: unsafe.Offsetof(server.Object{}.WorldPosition), pe32: 56, wide: 60},
 		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
 	}
@@ -107,8 +107,8 @@ func TestDoorXferNativeWrite4F4CB0PreservesPointersAndWire(t *testing.T) {
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.Extent = extent
 	object.ScriptIDVal = scriptID
-	object.PosVec.X = positionX
-	object.PosVec.Y = positionY
+	object.WorldPosition.X = positionX
+	object.WorldPosition.Y = positionY
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)
@@ -329,8 +329,8 @@ func TestDoorXferNativeRead4F4CB0PreservesNativePointersAndEntryCaches(t *testin
 		t.Errorf("extent/script ID = %#08x/%#08x, want %#08x/%#08x",
 			object.Extent, uint32(object.ScriptIDVal), extent, uint32(scriptID))
 	}
-	if object.PosVec.X != positionX || object.PosVec.Y != positionY || object.NewPos != object.PosVec {
+	if object.WorldPosition.X != positionX || object.WorldPosition.Y != positionY || object.NextPosition != object.WorldPosition {
 		t.Errorf("position/new position = %v/%v, want (%v,%v) mirrored",
-			object.PosVec, object.NewPos, positionX, positionY)
+			object.WorldPosition, object.NextPosition, positionX, positionY)
 	}
 }

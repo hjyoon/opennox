@@ -50,7 +50,7 @@ func TestAINotHealthyDependency546A70NativeOriginalFractionAndGroup(t *testing.T
 	unit.HealthData, target.HealthData = health, nil
 	unit.ObjClass = object.ClassMonster | object.ClassFood
 	unit.ObjFlags = object.FlagDead | object.FlagNoUpdate | object.FlagDestroyed
-	unit.PosVec = types.Pointf{X: math.Float32frombits(0x7fc12345), Y: math.Float32frombits(0xff800001)}
+	unit.WorldPosition = types.Pointf{X: math.Float32frombits(0x7fc12345), Y: math.Float32frombits(0xff800001)}
 	// Literal GAME.EXE 00546EC4..00546F0B: max unsigned WORD first;
 	// nonzero max uses unsigned current WORD / max with no binary32 spill.
 	// Zero max uses 00583068 (3f800000) without reading current HP.

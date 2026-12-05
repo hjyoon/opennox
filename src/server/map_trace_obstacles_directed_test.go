@@ -19,14 +19,14 @@ func TestMapTraceObstaclesDirectedIndexedGeometry(t *testing.T) {
 						from.Y, to.Y = to.Y, from.Y
 					}
 					point := from.Add(to.Sub(from).Mul(0.25))
-					it := &Object{ObjClass: object.ClassObstacle | object.ClassImmobile, ObjFlags: object.FlagActive, PosVec: point, NewPos: point}
+					it := &Object{ObjClass: object.ClassObstacle | object.ClassImmobile, ObjFlags: object.FlagActive, WorldPosition: point, NextPosition: point}
 					it.Shape.Kind = ShapeKindBox
 					it.Shape.Box.Width, it.Shape.Box.Height = 16, 16
 					it.Shape.Box.Calc()
 					want := false
 					switch kind {
 					case "box-off-ray", "circle-off-ray":
-						it.PosVec.Y = 696 - point.Y
+						it.WorldPosition.Y = 696 - point.Y
 						want = true
 					case "no-collide":
 						it.ObjFlags |= object.FlagNoCollide
@@ -45,13 +45,13 @@ func TestMapTraceObstaclesDirectedIndexedGeometry(t *testing.T) {
 						it.Shape.Kind = ShapeKindCircle
 						it.Shape.Circle.Radius, it.Shape.Circle.RadiusSquared = 8, 64
 					}
-					it.NewPos = it.PosVec
+					it.NextPosition = it.WorldPosition
 					s.Map.AddObjectToIndex(it)
 					if reverse {
 						from, to = to, from
 					}
 					if got := s.MapTraceObstacles(directedVisionUnit(from), from, to); got != want {
-						t.Fatalf("ranged path clear=%t want=%t from=%v to=%v obstacle=%v", got, want, from, to, it.PosVec)
+						t.Fatalf("ranged path clear=%t want=%t from=%v to=%v obstacle=%v", got, want, from, to, it.WorldPosition)
 					}
 				})
 			}

@@ -47,22 +47,22 @@ func deathBallCollideNative4E9E90(
 		},
 		loadDoorUpdate: (*Object).UpdateDataDoor,
 		loadPrevX: func(obj *Object) float32 {
-			return obj.PrevPos.X
+			return obj.PreviousPosition.X
 		},
 		loadPrevY: func(obj *Object) float32 {
-			return obj.PrevPos.Y
+			return obj.PreviousPosition.Y
 		},
 		storeNewX: func(obj *Object, value float32) {
-			obj.NewPos.X = value
+			obj.NextPosition.X = value
 		},
 		storeNewY: func(obj *Object, value float32) {
-			obj.NewPos.Y = value
+			obj.NextPosition.Y = value
 		},
 		loadPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		loadDoorDirection: func(update *DoorUpdateData) int32 {
 			return update.CurrentDirection
@@ -119,13 +119,13 @@ func deathBallNativeDeps4E9E90(
 				normalX,
 				normalY,
 				deathBallDoorReflectHooks57B770[*Object]{
-					loadVelocityX: func(obj *Object) float32 { return obj.VelVec.X },
-					loadVelocityY: func(obj *Object) float32 { return obj.VelVec.Y },
+					loadVelocityX: func(obj *Object) float32 { return obj.HorizontalVelocity.X },
+					loadVelocityY: func(obj *Object) float32 { return obj.HorizontalVelocity.Y },
 					storeVelocityX: func(obj *Object, value float32) {
-						obj.VelVec.X = value
+						obj.HorizontalVelocity.X = value
 					},
 					storeVelocityY: func(obj *Object, value float32) {
-						obj.VelVec.Y = value
+						obj.HorizontalVelocity.Y = value
 					},
 				},
 			)

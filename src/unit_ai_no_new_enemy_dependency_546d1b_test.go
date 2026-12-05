@@ -61,22 +61,22 @@ func TestAINoNewEnemyDependency546D1BIndependentChopModel(t *testing.T) {
 				return math.Float32frombits(bits)
 			}
 			for i := 0; i < 8192; i++ {
-				unit.PosVec = types.Pointf{X: next(), Y: next()}
-				old.PosVec = types.Pointf{X: next(), Y: next()}
-				enemy.PosVec = types.Pointf{X: next(), Y: next()}
+				unit.WorldPosition = types.Pointf{X: next(), Y: next()}
+				old.WorldPosition = types.Pointf{X: next(), Y: next()}
+				enemy.WorldPosition = types.Pointf{X: next(), Y: next()}
 				if domain == "adjacent-targets" {
-					enemy.PosVec = old.PosVec
+					enemy.WorldPosition = old.WorldPosition
 					// Adjacent finite raw words probe comparisons where early
 					// narrowing can make unequal centre distances appear equal.
-					bits := math.Float32bits(enemy.PosVec.Y) ^ 1
-					enemy.PosVec.Y = math.Float32frombits(bits)
+					bits := math.Float32bits(enemy.WorldPosition.Y) ^ 1
+					enemy.WorldPosition.Y = math.Float32frombits(bits)
 				}
-				wantOld := aiNoNewEnemyReferenceSquare546D34(unit.PosVec, old.PosVec)
-				wantNew := aiNoNewEnemyReferenceSquare546D34(unit.PosVec, enemy.PosVec)
+				wantOld := aiNoNewEnemyReferenceSquare546D34(unit.WorldPosition, old.WorldPosition)
+				wantNew := aiNoNewEnemyReferenceSquare546D34(unit.WorldPosition, enemy.WorldPosition)
 				gotOld := monsterDependencyCenterDistanceSquared_546D34(unit, old)
 				gotNew := monsterDependencyCenterDistanceSquared_546D34(unit, enemy)
 				if math.Float64bits(gotOld) != math.Float64bits(wantOld) || math.Float64bits(gotNew) != math.Float64bits(wantNew) {
-					t.Fatalf("directed squared distances at %d differ: old=%016x/%016x new=%016x/%016x inputs=%v,%v,%v", i, math.Float64bits(gotOld), math.Float64bits(wantOld), math.Float64bits(gotNew), math.Float64bits(wantNew), unit.PosVec, old.PosVec, enemy.PosVec)
+					t.Fatalf("directed squared distances at %d differ: old=%016x/%016x new=%016x/%016x inputs=%v,%v,%v", i, math.Float64bits(gotOld), math.Float64bits(wantOld), math.Float64bits(gotNew), math.Float64bits(wantNew), unit.WorldPosition, old.WorldPosition, enemy.WorldPosition)
 				}
 				beforeSlot, beforeUpdate := slot, *update
 				if got := monsterDependencyHasNoCloserEnemy_546D1B(unit, update, &slot); got != (wantNew >= wantOld) {
@@ -107,8 +107,8 @@ func TestAINoNewEnemyDependency546D1BRetainedSquareBits(t *testing.T) {
 		{"subnormal-diagonal-squared", 0, 0, 1, 1, 0x2d60000000000000},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			unit := server.Object{PosVec: types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}}
-			target := server.Object{PosVec: types.Pointf{X: math.Float32frombits(tc.x), Y: math.Float32frombits(tc.y)}}
+			unit := server.Object{WorldPosition: types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}}
+			target := server.Object{WorldPosition: types.Pointf{X: math.Float32frombits(tc.x), Y: math.Float32frombits(tc.y)}}
 			if got := math.Float64bits(monsterDependencyCenterDistanceSquared_546D34(&unit, &target)); got != tc.want {
 				t.Fatalf("original unspilled squared-distance bits=%016x want=%016x", got, tc.want)
 			}
@@ -196,7 +196,7 @@ func TestAINoNewEnemyDependency546D1BCachedUpdateAndLivePositions(t *testing.T) 
 		{"live-enemy-position", 4, 8, 10, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			unit.PosVec, old.PosVec, enemy.PosVec = types.Pointf{X: tc.unitX}, types.Pointf{X: tc.oldX}, types.Pointf{X: tc.enemyX}
+			unit.WorldPosition, old.WorldPosition, enemy.WorldPosition = types.Pointf{X: tc.unitX}, types.Pointf{X: tc.oldX}, types.Pointf{X: tc.enemyX}
 			beforeSlot, beforeCached, beforeOther := slot, *cached, *other
 			if got := monsterDependencyHasNoCloserEnemy_546D1B(unit, cached, &slot); got != tc.valid {
 				t.Fatalf("cached enemy/live positions result=%t want=%t", got, tc.valid)

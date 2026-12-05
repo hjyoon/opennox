@@ -103,12 +103,12 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 	}
 	for i, o := range objects {
 		*o = Object{ObjClass: object.Class(input.Classes[i]), ObjFlags: object.Flags(input.Flags[i]), Buffs: input.Buffs[i], NetCode: input.Netcodes[i], StateFrame: input.Field34[i],
-			PosVec: types.Ptf(math.Float32frombits(input.Positions[i][0]), math.Float32frombits(input.Positions[i][1]))}
+			WorldPosition: types.Ptf(math.Float32frombits(input.Positions[i][0]), math.Float32frombits(input.Positions[i][1]))}
 		if input.ObjectUpdates[i] >= 0 {
 			o.UpdateData = unsafe.Pointer(updates[input.ObjectUpdates[i]])
 		}
 		if strings.HasSuffix(input.Kind, "update") {
-			ob[i].allow(unsafe.Pointer(&o.PosVec), unsafe.Sizeof(o.PosVec))
+			ob[i].allow(unsafe.Pointer(&o.WorldPosition), unsafe.Sizeof(o.WorldPosition))
 		}
 		if input.Kind == "mark-update" {
 			ob[i].allow(unsafe.Pointer(&o.StateFrame), unsafe.Sizeof(o.StateFrame))
@@ -141,9 +141,9 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 	case "spell":
 		rb.allow(unsafe.Pointer(&record.Spell), unsafe.Sizeof(record.Spell))
 	case "position-target":
-		ob[2].allow(unsafe.Pointer(&objects[2].PosVec), unsafe.Sizeof(objects[2].PosVec))
+		ob[2].allow(unsafe.Pointer(&objects[2].WorldPosition), unsafe.Sizeof(objects[2].WorldPosition))
 	case "position-marker":
-		ob[4].allow(unsafe.Pointer(&objects[4].PosVec), unsafe.Sizeof(objects[4].PosVec))
+		ob[4].allow(unsafe.Pointer(&objects[4].WorldPosition), unsafe.Sizeof(objects[4].WorldPosition))
 	case "invisible-target", "visible-target":
 		ob[2].allow(unsafe.Pointer(&objects[2].Buffs), unsafe.Sizeof(objects[2].Buffs))
 	case "netcode-target":
@@ -175,7 +175,7 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 		var markers [4][4]int
 		var charges [4]uint32
 		for i, o := range objects {
-			positions[i], classes[i], flags[i], buffs[i], netcodes[i], field34[i] = words(o.PosVec), uint32(o.ObjClass), uint32(o.ObjFlags), o.Buffs, o.NetCode, o.StateFrame
+			positions[i], classes[i], flags[i], buffs[i], netcodes[i], field34[i] = words(o.WorldPosition), uint32(o.ObjClass), uint32(o.ObjFlags), o.Buffs, o.NetCode, o.StateFrame
 			objectUpdates[i] = -1
 			for j, d := range updates {
 				if unsafe.Pointer(d) == o.UpdateData {
@@ -222,9 +222,9 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 		case "spell":
 			record.Spell = 43
 		case "position-target":
-			objects[2].PosVec = types.Ptf(-17.5, 23.25)
+			objects[2].WorldPosition = types.Ptf(-17.5, 23.25)
 		case "position-marker":
-			objects[4].PosVec = types.Ptf(-37.5, 43.25)
+			objects[4].WorldPosition = types.Ptf(-37.5, 43.25)
 		case "invisible-target":
 			objects[2].Buffs |= 1
 		case "visible-target":
@@ -286,7 +286,7 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 	set("Attribution", func(caster, target *Object) { event("attribution", []any{index(caster), index(target)}) })
 	pointIndex := func(p *types.Pointf) int {
 		for i, o := range objects {
-			if p == &o.PosVec {
+			if p == &o.WorldPosition {
 				return i
 			}
 		}
@@ -305,7 +305,7 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 			// Before's value-only API has no point identity. These controlled
 			// marker positions are unique, so record their unambiguous source.
 			for i := 4; i < len(objects); i++ {
-				if objects[i].PosVec == p {
+				if objects[i].WorldPosition == p {
 					if marker != -1 {
 						t.Fatal("ambiguous old value point")
 					}
@@ -318,12 +318,12 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 		}
 		w := words(p)
 		event("teleport", []any{index(target), marker, w[0], w[1]})
-		target.PosVec = p
+		target.WorldPosition = p
 		return nil
 	}))
 	if wake := v.FieldByName("Wake"); wake.IsValid() {
 		set("Wake", func(target *Object, from, to *types.Pointf) {
-			if from != &target.PosVec {
+			if from != &target.WorldPosition {
 				t.Fatal("wake origin pointer")
 			}
 			f, d := words(*from), words(*to)
@@ -339,7 +339,7 @@ func teleportMarkersRun5305D0(t *testing.T, input teleportMarkersInput5305D0) js
 		}
 		target := obj(input.Target)
 		marker := ownerData().TeleportMarkers[selected()]
-		f, d := words(target.PosVec), words(marker.PosVec)
+		f, d := words(target.WorldPosition), words(marker.WorldPosition)
 		event("wake", []any{index(target), index(marker), f[0], f[1], d[0], d[1]})
 		return nil
 	})

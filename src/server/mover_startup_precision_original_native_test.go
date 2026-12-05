@@ -92,14 +92,14 @@ func TestMoverStartupPrecisionOriginal54F740Native(t *testing.T) {
 			next := playerCloudGreatSwordAllocateR78[Waypoint](t)
 			alternate := playerCloudGreatSwordAllocateR78[Waypoint](t)
 			*source = Object{serverHandle: s.handle, ObjFlags: object.Flags(want.Input.Flags),
-				PosVec: moverPrecisionPointR85(want.Input.PositionBits), VelVec: moverPrecisionPointR85(want.Input.VelocityBits),
+				WorldPosition: moverPrecisionPointR85(want.Input.PositionBits), HorizontalVelocity: moverPrecisionPointR85(want.Input.VelocityBits),
 				SpeedCur: math.Float32frombits(want.Input.SpeedBits), SpeedBase: 1, UpdateData: unsafe.Pointer(update)}
-			*target = Object{serverHandle: s.handle, ObjFlags: object.Flags(want.Input.TargetFlags), PosVec: types.Pointf{X: 30, Y: 40}}
+			*target = Object{serverHandle: s.handle, ObjFlags: object.Flags(want.Input.TargetFlags), WorldPosition: types.Pointf{X: 30, Y: 40}}
 			*update = MoverUpdateData{MovementState: want.Input.State, SpeedUnitsBits: math.Float32frombits(uint32(want.Input.SpeedUnits)),
 				StartWaypointIndex: int32(want.Input.WaypointID), TargetExtent: want.Input.Extent}
-			*current = Waypoint{Index: 7, PosVec: moverPrecisionPointR85(want.Input.WaypointBits), LinkCount: want.Input.Links}
-			*next = Waypoint{Index: 8, PosVec: types.Pointf{X: 13, Y: 24}}
-			*alternate = Waypoint{Index: 9, PosVec: types.Pointf{X: -7, Y: 9}}
+			*current = Waypoint{Index: 7, WorldPosition: moverPrecisionPointR85(want.Input.WaypointBits), LinkCount: want.Input.Links}
+			*next = Waypoint{Index: 8, WorldPosition: types.Pointf{X: 13, Y: 24}}
+			*alternate = Waypoint{Index: 9, WorldPosition: types.Pointf{X: -7, Y: 9}}
 			current.Links[0].Waypoint, current.Links[1].Waypoint = next, alternate
 			// Allocate the native extension before freezing the object frame.
 			// This primes only its handle; target/waypoint resolution stays live.
@@ -136,12 +136,12 @@ func TestMoverStartupPrecisionOriginal54F740Native(t *testing.T) {
 					copyOutput := func(offset, size uintptr) { copy(expected[offset:offset+size], actual[offset:offset+size]) }
 					switch i {
 					case 0:
-						copyOutput(unsafe.Offsetof(source.PosVec), unsafe.Sizeof(source.PosVec))
-						copyOutput(unsafe.Offsetof(source.VelVec), unsafe.Sizeof(source.VelVec))
+						copyOutput(unsafe.Offsetof(source.WorldPosition), unsafe.Sizeof(source.WorldPosition))
+						copyOutput(unsafe.Offsetof(source.HorizontalVelocity), unsafe.Sizeof(source.HorizontalVelocity))
 						copyOutput(unsafe.Offsetof(source.SpeedCur), 4)
 						copyOutput(unsafe.Offsetof(source.SpeedBase), 4)
 					case 1:
-						copyOutput(unsafe.Offsetof(target.PosVec), unsafe.Sizeof(target.PosVec))
+						copyOutput(unsafe.Offsetof(target.WorldPosition), unsafe.Sizeof(target.WorldPosition))
 					case 2:
 						copyOutput(unsafe.Offsetof(update.MovementState), 1)
 					}
@@ -185,7 +185,7 @@ func TestMoverStartupPrecisionOriginal54F740Native(t *testing.T) {
 						t.Fatal("move native pointer identity")
 					}
 					events = append(events, moverPrecisionEventR85{Service: "move", Object: name, PositionBits: moverPrecisionBitsR85(position)})
-					unit.PosVec = position
+					unit.WorldPosition = position
 				},
 				removeUpdatable: func(unit *Object) {
 					if unit != source {
@@ -197,10 +197,10 @@ func TestMoverStartupPrecisionOriginal54F740Native(t *testing.T) {
 			if len(events) != len(want.Events) || len(events) != 0 && !reflect.DeepEqual(events, want.Events) {
 				t.Errorf("services = %+v, want %+v", events, want.Events)
 			}
-			if update.MovementState != want.State || math.Float32bits(source.SpeedCur) != want.Speed || math.Float32bits(source.SpeedBase) != want.SpeedBase || moverPrecisionBitsR85(source.VelVec) != want.Velocity {
-				t.Errorf("state/speed/base/velocity = %d/%08x/%08x/%08x, want %d/%08x/%08x/%08x", update.MovementState, math.Float32bits(source.SpeedCur), math.Float32bits(source.SpeedBase), moverPrecisionBitsR85(source.VelVec), want.State, want.Speed, want.SpeedBase, want.Velocity)
+			if update.MovementState != want.State || math.Float32bits(source.SpeedCur) != want.Speed || math.Float32bits(source.SpeedBase) != want.SpeedBase || moverPrecisionBitsR85(source.HorizontalVelocity) != want.Velocity {
+				t.Errorf("state/speed/base/velocity = %d/%08x/%08x/%08x, want %d/%08x/%08x/%08x", update.MovementState, math.Float32bits(source.SpeedCur), math.Float32bits(source.SpeedBase), moverPrecisionBitsR85(source.HorizontalVelocity), want.State, want.Speed, want.SpeedBase, want.Velocity)
 			}
-			if moverPrecisionBitsR85(source.PosVec) != want.SourcePosition || moverPrecisionBitsR85(target.PosVec) != want.TargetPosition {
+			if moverPrecisionBitsR85(source.WorldPosition) != want.SourcePosition || moverPrecisionBitsR85(target.WorldPosition) != want.TargetPosition {
 				t.Error("original service position outputs differ")
 			}
 			waypointName := map[*Waypoint]string{nil: "nil", current: "current", next: "next", alternate: "alternate"}

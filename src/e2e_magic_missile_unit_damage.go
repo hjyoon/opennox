@@ -72,7 +72,7 @@ func (f *e2eMagicMissileUnitFixture) prepare() {
 		e2eError(fmt.Errorf("Magic Missile requires a live host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+24, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})
@@ -86,7 +86,7 @@ func (f *e2eMagicMissileUnitFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.npc, nil, origin.Add(direction.Mul(96)))
 	noxServer.ObjectsAddPending()
 	if !e2eObjectInWorld(f.npc) || f.npc.UpdateData == nil || f.npc.HealthData == nil ||
@@ -184,7 +184,7 @@ func (f *e2eMagicMissileUnitFixture) prepare() {
 }
 
 func (f *e2eMagicMissileUnitFixture) beginCast() {
-	if !e2eObjectInWorld(f.target) || !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, server.MapTraceIncludeDoors) ||
+	if !e2eObjectInWorld(f.target) || !noxServer.MapTraceRay(f.caster.WorldPosition, f.target.WorldPosition, server.MapTraceIncludeDoors) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target))) == nil {
 		e2eError(fmt.Errorf("Magic Missile target placement/publication did not settle"))
 		return
@@ -197,7 +197,7 @@ func (f *e2eMagicMissileUnitFixture) beginCast() {
 		return
 	}
 	f.reportHP = *sample
-	f.caster.SetDir(server.DirFromVec(f.target.PosVec.Sub(f.caster.PosVec)))
+	f.caster.SetDir(server.DirFromVec(f.target.WorldPosition.Sub(f.caster.WorldPosition)))
 	opts := noxServer.Spells.DefByInd(spell.SPELL_MAGIC_MISSILE).Def.Missiles.Level(f.actualLevel)
 	for i := 0; i < f.count; i++ {
 		doff := int16(opts.Spread * uint16((i+1)/2))
@@ -205,8 +205,8 @@ func (f *e2eMagicMissileUnitFixture) beginCast() {
 			doff = -doff
 		}
 		dir := server.RoundDir(int(int16(f.caster.Direction1) + doff))
-		spawn := f.caster.PosVec.Add(dir.Vec().Mul(f.caster.Shape.Circle.Radius + opts.Offset))
-		if !noxServer.MapTraceRay(f.caster.PosVec, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
+		spawn := f.caster.WorldPosition.Add(dir.Vec().Mul(f.caster.Shape.Circle.Radius + opts.Offset))
+		if !noxServer.MapTraceRay(f.caster.WorldPosition, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 			e2eError(fmt.Errorf("Magic Missile spread ray %d is blocked", i))
 			return
 		}
@@ -215,8 +215,8 @@ func (f *e2eMagicMissileUnitFixture) beginCast() {
 		// Ordinary cursor/aim setup, not a MissileUpdateData.Target override.
 		ud := f.host.UpdateDataPlayer()
 		ud.CursorTarget, ud.Player.SpellTarget = f.target, f.target
-		ud.SpellTargetX, ud.SpellTargetY = int(f.target.PosVec.X), int(f.target.PosVec.Y)
-		ud.Player.CursorVec = image.Pt(int(f.target.PosVec.X), int(f.target.PosVec.Y))
+		ud.SpellTargetX, ud.SpellTargetY = int(f.target.WorldPosition.X), int(f.target.WorldPosition.Y)
+		ud.Player.CursorVec = image.Pt(int(f.target.WorldPosition.X), int(f.target.WorldPosition.Y))
 		mouse := noxClient.Viewport().ToScreenPos(ud.Player.CursorVec)
 		noxClient.ChangeMousePos(mouse, true)
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse, Relative: false})
@@ -276,12 +276,12 @@ func (f *e2eMagicMissileUnitFixture) observeProjectiles() {
 
 func (f *e2eMagicMissileUnitFixture) observeDetonation(missile *server.Object, kind int) {
 	id := f.projectiles[missile]
-	rawSplash, inRange := e2eMagicMissileSplash(f.splash, f.radius, missile.PosVec, f.target.PosVec)
+	rawSplash, inRange := e2eMagicMissileSplash(f.splash, f.radius, missile.WorldPosition, f.target.WorldPosition)
 	armor, carry := f.readArmorCarry()
 	direct, nextCarry := e2eMagicMissileDamage(f.direct, f.armor, f.carry)
 	// A direct collision can touch the NPC radius outside the 15-unit splash
 	// circle. MapDamageUnits also requires its separate line-of-sight check.
-	splashApplied := inRange && noxServer.MapTraceRay(missile.PosVec, f.target.PosVec, server.MapTraceIncludeDoors)
+	splashApplied := inRange && noxServer.MapTraceRay(missile.WorldPosition, f.target.WorldPosition, server.MapTraceIncludeDoors)
 	splash := int32(0)
 	if splashApplied {
 		splash, nextCarry = e2eMagicMissileDamage(rawSplash, f.armor, nextCarry)
@@ -375,7 +375,7 @@ func (f *e2eMagicMissileUnitFixture) cleanup() {
 	f.active = false
 	noxServer.DelayedDelete(f.npc)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	if f.fromNPC {
 		asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 		asObjectS(f.host).SetHealth(int(f.hostHP))

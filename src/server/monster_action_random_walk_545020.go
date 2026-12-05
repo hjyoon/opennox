@@ -20,9 +20,9 @@ func monsterRandomWalkDirection545090(unit *Object, hooks monsterActionRandomWal
 	if uint32(unit.ObjSubClass)&0x400 == 0 && hooks.tileAt != nil {
 		cosine, sine := SinCosDir(direction)
 		x := monsterRandomWalkMul53_545020(float64(cosine), 30, hooks.Nearest)
-		x = monsterRandomWalkAdd53_545020(x, objectForceMemory32_52DF80(unit.PosVec.X), hooks.Nearest)
+		x = monsterRandomWalkAdd53_545020(x, objectForceMemory32_52DF80(unit.WorldPosition.X), hooks.Nearest)
 		y := monsterRandomWalkMul53_545020(float64(sine), 30, hooks.Nearest)
-		y = monsterRandomWalkAdd53_545020(y, objectForceMemory32_52DF80(unit.PosVec.Y), hooks.Nearest)
+		y = monsterRandomWalkAdd53_545020(y, objectForceMemory32_52DF80(unit.WorldPosition.Y), hooks.Nearest)
 		probe := types.Ptf(monsterRandomWalkSpill545020(x, hooks.Nearest), monsterRandomWalkSpill545020(y, hooks.Nearest))
 		if hooks.tileAt(probe) == 6 {
 			direction += 64
@@ -53,8 +53,8 @@ func monsterActionRandomWalkMove545020(unit *Object, hooks monsterActionRandomWa
 		speed = float64(unit.SpeedCur)
 	}
 	cosine, sine := SinCosDir(direction)
-	unit.ForceVec.X = monsterRandomWalkSpill545020(monsterRandomWalkMul53_545020(speed, objectForceMemory32_52DF80(cosine), hooks.Nearest), hooks.Nearest)
-	unit.ForceVec.Y = monsterRandomWalkSpill545020(monsterRandomWalkMul53_545020(speed, objectForceMemory32_52DF80(sine), hooks.Nearest), hooks.Nearest)
+	unit.MovementForce.X = monsterRandomWalkSpill545020(monsterRandomWalkMul53_545020(speed, objectForceMemory32_52DF80(cosine), hooks.Nearest), hooks.Nearest)
+	unit.MovementForce.Y = monsterRandomWalkSpill545020(monsterRandomWalkMul53_545020(speed, objectForceMemory32_52DF80(sine), hooks.Nearest), hooks.Nearest)
 	if hooks.moveAudio != nil {
 		hooks.moveAudio(unit)
 	}

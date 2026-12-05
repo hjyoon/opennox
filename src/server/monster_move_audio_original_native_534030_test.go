@@ -118,7 +118,7 @@ func TestMonsterMoveAudioOriginalNative534030(t *testing.T) {
 			defs[c.Definition].MoveSoundFrameA, defs[c.Definition].MoveSoundFrameB = c.Steps[0], c.Steps[1]
 			unit.ObjClass, unit.ObjSubClass, unit.NetCode = object.Class(c.Cls), object.SubClass(c.Subclass), c.Net
 			unit.UpdateData = unsafe.Pointer(updates[c.Update])
-			unit.PosVec, unit.ForceVec = types.Ptf(100, 200), types.Ptf(0.75, -0.5)
+			unit.WorldPosition, unit.MovementForce = types.Ptf(100, 200), types.Ptf(0.75, -0.5)
 			unit.Direction1, unit.Direction2 = 0xabcd, 0xbabe
 			s.SetFrame(c.Frame)
 			s.Types.playerAnimFrames[4] = [2]int{int(c.Frames), int(c.Delay)}

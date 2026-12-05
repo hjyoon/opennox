@@ -86,12 +86,12 @@ func TestPlayerDamageMonsterSelfStrikeCachedPrefix4E17B0(t *testing.T) {
 			cached.LastHitKind, cached.LastHitCode = 99, 77
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.25)
-			pos := a.PrevPos
+			pos := a.PreviousPosition
 			r.BlockSourceExcluded = func(*Object) bool {
 				if cached.LastHitKind != 0 {
 					t.Fatal("entry marker not cleared")
 				}
-				v.UpdateData, a.PrevPos = unsafe.Pointer(live), types.Ptf(-100, 99)
+				v.UpdateData, a.PreviousPosition = unsafe.Pointer(live), types.Ptf(-100, 99)
 				return false
 			}
 			r.BlockDirection = func(_ *Object, p types.Pointf) bool {

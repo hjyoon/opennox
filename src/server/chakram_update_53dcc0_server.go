@@ -32,10 +32,10 @@ func chakramUpdateNative53DCC0(source *Object, deps chakramUpdateNativeDeps53DCC
 			return obj.ObjOwner
 		},
 		loadPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		storeOwnerPosX: func(update *ChakramUpdateData, value float32) {
 			update.OwnerPos.X = value
@@ -66,10 +66,10 @@ func chakramUpdateNative53DCC0(source *Object, deps chakramUpdateNativeDeps53DCC
 			return obj.SpeedCur
 		},
 		storeVelocityX: func(obj *Object, value float32) {
-			obj.VelVec.X = value
+			obj.HorizontalVelocity.X = value
 		},
 		storeVelocityY: func(obj *Object, value float32) {
-			obj.VelVec.Y = value
+			obj.HorizontalVelocity.Y = value
 		},
 		frame: deps.frame,
 		loadCreateFrame: func(obj *Object) uint32 {

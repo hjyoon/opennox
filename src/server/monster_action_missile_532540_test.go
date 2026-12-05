@@ -129,9 +129,9 @@ func TestMonsterActionMissileStart532540CooldownKeepsNativeTarget(t *testing.T) 
 }
 
 func TestMonsterProjectileLeadAndTrajectory532610(t *testing.T) {
-	unit := &Object{PosVec: types.Ptf(100, 80), Direction1: 32}
+	unit := &Object{WorldPosition: types.Ptf(100, 80), Direction1: 32}
 	unit.Shape.Circle.Radius = 6
-	target := &Object{PosVec: types.Ptf(148, 104), VelVec: types.Ptf(2, -1)}
+	target := &Object{WorldPosition: types.Ptf(148, 104), HorizontalVelocity: types.Ptf(2, -1)}
 	projectile := &Object{SpeedCur: 12}
 	// Unchanged original532610/533080 execution at the gameplay FPCW0xe3f.
 	// The former approximate values used nearest rounding instead of ToZero.
@@ -153,12 +153,12 @@ func TestMonsterProjectileLeadAndTrajectory532610(t *testing.T) {
 
 func TestMonsterActionMissileUpdate532610CreatesPredictedProjectile(t *testing.T) {
 	unit := missileMonsterTestObject532540(t)
-	unit.PosVec = types.Ptf(100, 80)
+	unit.WorldPosition = types.Ptf(100, 80)
 	unit.Direction1 = 32
 	unit.Shape.Circle.Radius = 6
 	target := monsterActionTestObject50A910(t)
-	target.PosVec = types.Ptf(148, 104)
-	target.VelVec = types.Ptf(2, -1)
+	target.WorldPosition = types.Ptf(148, 104)
+	target.HorizontalVelocity = types.Ptf(2, -1)
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].SetArgs(types.Ptf(-1, -2), target)
 	update.AnimationFrame = 2
@@ -180,8 +180,8 @@ func TestMonsterActionMissileUpdate532610CreatesPredictedProjectile(t *testing.T
 			return projectile
 		},
 		trace: func(from, to types.Pointf, flags MapTraceFlags) bool {
-			if from != unit.PosVec || to != wantTraceTo || flags != MapTraceFlags(5) {
-				t.Fatalf("trace = %v -> %v flags %#x, want %v -> %v flags 5", from, to, flags, unit.PosVec, wantTraceTo)
+			if from != unit.WorldPosition || to != wantTraceTo || flags != MapTraceFlags(5) {
+				t.Fatalf("trace = %v -> %v flags %#x, want %v -> %v flags 5", from, to, flags, unit.WorldPosition, wantTraceTo)
 			}
 			events = append(events, "trace")
 			return true
@@ -190,16 +190,16 @@ func TestMonsterActionMissileUpdate532610CreatesPredictedProjectile(t *testing.T
 			if got != projectile || owner != unit || pos != wantSpawn {
 				t.Fatalf("create = %p/%p/%v", got, owner, pos)
 			}
-			if projectile.VelVec != (types.Pointf{}) || projectile.Direction1 != 17 || projectile.Direction2 != 18 {
-				t.Fatalf("projectile mutated before create = %v/%d/%d", projectile.VelVec, projectile.Direction1, projectile.Direction2)
+			if projectile.HorizontalVelocity != (types.Pointf{}) || projectile.Direction1 != 17 || projectile.Direction2 != 18 {
+				t.Fatalf("projectile mutated before create = %v/%d/%d", projectile.HorizontalVelocity, projectile.Direction1, projectile.Direction2)
 			}
 			events = append(events, "create")
 		},
 		delayedDelete: func(*Object) { t.Fatal("clear trace deleted projectile") },
 		audio: func(id uint32, got *Object) {
-			if id != 1111 || got != unit || projectile.VelVec != wantVelocity ||
+			if id != 1111 || got != unit || projectile.HorizontalVelocity != wantVelocity ||
 				projectile.Direction1 != unit.Direction1 || projectile.Direction2 != unit.Direction1 {
-				t.Fatalf("audio/final state = %d/%p/%v/%d/%d", id, got, projectile.VelVec, projectile.Direction1, projectile.Direction2)
+				t.Fatalf("audio/final state = %d/%p/%v/%d/%d", id, got, projectile.HorizontalVelocity, projectile.Direction1, projectile.Direction2)
 			}
 			events = append(events, "audio")
 		},
@@ -213,7 +213,7 @@ func TestMonsterActionMissileUpdate532610CreatesPredictedProjectile(t *testing.T
 
 func TestMonsterActionMissileUpdate532610BlockedTraceDeletesButStillSounds(t *testing.T) {
 	unit := missileMonsterTestObject532540(t)
-	unit.PosVec = types.Ptf(40, 50)
+	unit.WorldPosition = types.Ptf(40, 50)
 	unit.Direction1 = 0
 	unit.Shape.Circle.Radius = 3
 	update := unit.UpdateDataMonster()
@@ -222,13 +222,13 @@ func TestMonsterActionMissileUpdate532610BlockedTraceDeletesButStillSounds(t *te
 	var sounds [17]uint32
 	sounds[11] = 1111
 	update.SoundSet = unsafe.Pointer(&sounds[0])
-	projectile := &Object{SpeedCur: 8, VelVec: types.Ptf(7, 9)}
+	projectile := &Object{SpeedCur: 8, HorizontalVelocity: types.Ptf(7, 9)}
 	_, _, wantTraceTo := monsterMissileTrajectory532610(unit, projectile, types.Ptf(90, 70))
 	var events []string
 	handled := monsterActionMissileUpdate532610(unit, monsterActionMissileUpdateHooks532610{
 		newObject: func(string) *Object { events = append(events, "new"); return projectile },
 		trace: func(from, to types.Pointf, flags MapTraceFlags) bool {
-			if from != unit.PosVec || to != wantTraceTo || flags != 5 {
+			if from != unit.WorldPosition || to != wantTraceTo || flags != 5 {
 				t.Fatalf("trace = %v -> %v flags %#x", from, to, flags)
 			}
 			events = append(events, "trace")
@@ -249,8 +249,8 @@ func TestMonsterActionMissileUpdate532610BlockedTraceDeletesButStillSounds(t *te
 		},
 		pop: func() int { t.Fatal("unfinished animation popped"); return 0 },
 	})
-	if !handled || projectile.VelVec != types.Ptf(7, 9) {
-		t.Fatalf("handled/velocity = %v/%v", handled, projectile.VelVec)
+	if !handled || projectile.HorizontalVelocity != types.Ptf(7, 9) {
+		t.Fatalf("handled/velocity = %v/%v", handled, projectile.HorizontalVelocity)
 	}
 	assertMissileEvents532540(t, events, []string{"new", "trace", "delete", "audio"})
 }

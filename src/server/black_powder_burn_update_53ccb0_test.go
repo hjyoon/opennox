@@ -33,7 +33,7 @@ func TestBlackPowderBurnUpdateNative53CCB0InitializesFuseOnNativeObject(t *testi
 }
 
 func TestBlackPowderBurnUpdateNative53CCB0DamagePrecedesExpiry(t *testing.T) {
-	source := &Object{LifetimeStartFrame: 10, StateFrame: 100, PosVec: types.Ptf(12, 34)}
+	source := &Object{LifetimeStartFrame: 10, StateFrame: 100, WorldPosition: types.Ptf(12, 34)}
 	damageCalls := 0
 	deleteCalls := 0
 	blackPowderBurnUpdateNative53CCB0(source, blackPowderBurnUpdateDeps53CCB0{
@@ -44,7 +44,7 @@ func TestBlackPowderBurnUpdateNative53CCB0DamagePrecedesExpiry(t *testing.T) {
 		},
 		damageUnitsAround: func(pos types.Pointf, outer, inner float32, damage int, damageType object.DamageType, got *Object, excluded Obj) {
 			damageCalls++
-			if pos != source.PosVec || outer != 15 || inner != 15 || damage != 1 ||
+			if pos != source.WorldPosition || outer != 15 || inner != 15 || damage != 1 ||
 				damageType != object.DamageFlame || got != source || excluded != nil {
 				t.Fatalf("damage args = %v/%v/%v/%d/%v/%p/%v", pos, outer, inner, damage, damageType, got, excluded)
 			}

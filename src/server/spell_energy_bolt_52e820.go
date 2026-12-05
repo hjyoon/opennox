@@ -127,8 +127,8 @@ func energyBoltEnumerate52EC60(caster *Object, point types.Pointf, radius float3
 				return true
 			}
 		}
-		dx := energyBoltAdd52E850(float64(target.PosVec.X), -float64(s.Center.X), rt)
-		dy := energyBoltAdd52E850(float64(target.PosVec.Y), -float64(s.Center.Y), rt)
+		dx := energyBoltAdd52E850(float64(target.WorldPosition.X), -float64(s.Center.X), rt)
+		dy := energyBoltAdd52E850(float64(target.WorldPosition.Y), -float64(s.Center.Y), rt)
 		square := energyBoltAdd52E850(energyBoltSquare52EC60(dy, rt), energyBoltSquare52EC60(dx, rt), rt)
 		// FCOM's C0 test admits less and unordered before the binary32 spill.
 		if !(square >= float64(s.Nearest)) {
@@ -167,7 +167,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 			target := s.Target
 			id := rt.CastSound()
 			rt.Audio(id, target)
-			rt.PointFX(130, s.Target.PosVec)
+			rt.PointFX(130, s.Target.WorldPosition)
 		}
 		return 1
 	}
@@ -196,8 +196,8 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 		}
 		if record.Target == nil {
 			caster = record.Caster
-			s.Mode, s.Target, s.Center, s.Nearest = 0, nil, caster.PosVec, energyBoltSpill52E850(float64(radius)*float64(radius), rt)
-			energyBoltEnumerate52EC60(caster, caster.PosVec, radius, rt)
+			s.Mode, s.Target, s.Center, s.Nearest = 0, nil, caster.WorldPosition, energyBoltSpill52E850(float64(radius)*float64(radius), rt)
+			energyBoltEnumerate52EC60(caster, caster.WorldPosition, radius, rt)
 			record.Target = s.Target
 		}
 	}
@@ -223,7 +223,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	}
 	rt.Damage(record.Target, record.Caster, energyBoltConvert52E850(value, rt))
 	if uint32(record.Target.ObjFlags)&0x8020 != 0 {
-		rt.PointFX(130, record.Target.PosVec)
+		rt.PointFX(130, record.Target.WorldPosition)
 	}
 	rt.StoreRayTarget(record, record.Target)
 	if caster = record.Caster; uint8(caster.ObjClass)&4 != 0 {

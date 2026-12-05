@@ -78,7 +78,7 @@ func TestMonsterDeadTroll54A270OriginalNativeMatrix(t *testing.T) {
 			if !row.Guarded {
 				t.Fatal("original guard bytes differ")
 			}
-			unit := trollCloudAlloc54A270(t, Object{PosVec: types.Ptf(7, 8), BounceScaleBits: 0x12345678})
+			unit := trollCloudAlloc54A270(t, Object{WorldPosition: types.Ptf(7, 8), BounceScaleBits: 0x12345678})
 			guard := func(value int32) trollCloudGuard54A270 {
 				g := trollCloudGuard54A270{Data: ToxicCloudUpdateData{Duration: value}}
 				for i := range g.Before {
@@ -96,8 +96,8 @@ func TestMonsterDeadTroll54A270OriginalNativeMatrix(t *testing.T) {
 			replacementBytes := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(replacement)), unsafe.Sizeof(*replacement)))
 			t.Cleanup(func() {
 				// Check all nonoutput bytes even when a numeric assertion fails.
-				copy(unitBytes[unsafe.Offsetof(unit.PosVec):], unsafe.Slice((*byte)(unsafe.Pointer(&expectedUnit.PosVec)), unsafe.Sizeof(unit.PosVec)))
-				copy(cloudBytes[unsafe.Offsetof(cloud.PosVec):], unsafe.Slice((*byte)(unsafe.Pointer(&expectedCloud.PosVec)), unsafe.Sizeof(cloud.PosVec)))
+				copy(unitBytes[unsafe.Offsetof(unit.WorldPosition):], unsafe.Slice((*byte)(unsafe.Pointer(&expectedUnit.WorldPosition)), unsafe.Sizeof(unit.WorldPosition)))
+				copy(cloudBytes[unsafe.Offsetof(cloud.WorldPosition):], unsafe.Slice((*byte)(unsafe.Pointer(&expectedCloud.WorldPosition)), unsafe.Sizeof(cloud.WorldPosition)))
 				copy(cloudBytes[unsafe.Offsetof(cloud.ObjOwner):], unsafe.Slice((*byte)(unsafe.Pointer(&expectedCloud.ObjOwner)), unsafe.Sizeof(cloud.ObjOwner)))
 				copy(cloudBytes[unsafe.Offsetof(cloud.UpdateData):], unsafe.Slice((*byte)(unsafe.Pointer(&expectedCloud.UpdateData)), unsafe.Sizeof(cloud.UpdateData)))
 				if !row.AllocFailed {
@@ -123,8 +123,8 @@ func TestMonsterDeadTroll54A270OriginalNativeMatrix(t *testing.T) {
 					expectedCloud.UpdateData = nil
 				}
 				if row.Mutation == "create-position" && stage == "create" {
-					unit.PosVec = types.Ptf(99, 101)
-					expectedUnit.PosVec = unit.PosVec
+					unit.WorldPosition = types.Ptf(99, 101)
+					expectedUnit.WorldPosition = unit.WorldPosition
 				}
 				if row.Mutation == "balance-fps" && stage == "balance" {
 					fps = 31
@@ -146,8 +146,8 @@ func TestMonsterDeadTroll54A270OriginalNativeMatrix(t *testing.T) {
 					if got != cloud || owner != unit || pos != types.Ptf(7, 8) {
 						t.Fatal("constructor/owner/position read order differs")
 					}
-					cloud.ObjOwner, cloud.PosVec = owner, pos
-					expectedCloud.ObjOwner, expectedCloud.PosVec = owner, pos
+					cloud.ObjOwner, cloud.WorldPosition = owner, pos
+					expectedCloud.ObjOwner, expectedCloud.WorldPosition = owner, pos
 					mutate("create")
 				},
 				Audio: func(id sound.ID, got *Object) {
@@ -187,7 +187,7 @@ func TestMonsterDeadTroll54A270OriginalNativeMatrix(t *testing.T) {
 			if update != row.Update || *unit != expectedUnit || *cloud != expectedCloud {
 				t.Fatal("callback changed object fields outside its cached duration store")
 			}
-			if !row.AllocFailed && (len(row.Placed) != 2 || math.Float32bits(cloud.PosVec.X) != row.Placed[0] || math.Float32bits(cloud.PosVec.Y) != row.Placed[1]) {
+			if !row.AllocFailed && (len(row.Placed) != 2 || math.Float32bits(cloud.WorldPosition.X) != row.Placed[0] || math.Float32bits(cloud.WorldPosition.Y) != row.Placed[1]) {
 				t.Fatal("original placement bits differ")
 			}
 		})

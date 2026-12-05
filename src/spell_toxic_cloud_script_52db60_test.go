@@ -123,7 +123,7 @@ func TestToxicCloudScriptNativeEntry52DB60(t *testing.T) {
 				t.Cleanup(s.Walls.Free)
 				caster := s.Objs.NewObject(&server.ObjectType{})
 				caster.TypeInd = 17
-				caster.PosVec = types.Ptf(250, 250)
+				caster.WorldPosition = types.Ptf(250, 250)
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(caster)) <= math.MaxUint32 {
 					t.Fatalf("script caster=%p, want actual allocation above 4 GiB", caster)
 				}
@@ -162,7 +162,7 @@ func TestToxicCloudScriptNativeEntry52DB60(t *testing.T) {
 					}
 					s.SetFrame(704)
 					vm.ActRun()
-					if caster.PosVec != types.Ptf(250, 250) || vm.PopU32() != 0 {
+					if caster.WorldPosition != types.Ptf(250, 250) || vm.PopU32() != 0 {
 						t.Fatal("script timer fired before its deadline")
 					}
 					s.SetFrame(705)
@@ -174,7 +174,7 @@ func TestToxicCloudScriptNativeEntry52DB60(t *testing.T) {
 				if got := vm.PopU32(); got != toxicCloudScriptReturn52DB60 {
 					t.Fatalf("map-script builtin did not complete: return=%08x", got)
 				}
-				if caster.PosVec != position.source || caster.NewPos != position.source || caster.PrevPos != position.source ||
+				if caster.WorldPosition != position.source || caster.NextPosition != position.source || caster.PreviousPosition != position.source ||
 					caster.Direction1 != server.DirFromVec(position.target.Sub(position.source)) ||
 					*cache != math.MaxUint32 || *powerCache != 17 || nox_xxx_imagCasterUnit_1569664 != caster ||
 					caster.FirstOwned() != nil || s.Objs.Pending != nil || vm.Caller() != nil || vm.Trigger() != nil {

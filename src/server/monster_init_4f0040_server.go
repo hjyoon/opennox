@@ -94,10 +94,10 @@ func monsterInitNative4F0040(s *Server, unit *Object, runtime MonsterInitRuntime
 			return (*MonsterUpdateData)(unit.UpdateData).Aggression > 0.66000003
 		},
 		loadPositionXBits: func(unit *Object) uint32 {
-			return math.Float32bits(unit.PosVec.X)
+			return math.Float32bits(unit.WorldPosition.X)
 		},
 		loadPositionYBits: func(unit *Object) uint32 {
-			return math.Float32bits(unit.PosVec.Y)
+			return math.Float32bits(unit.WorldPosition.Y)
 		},
 		loadFrame: func() uint32 {
 			return s.Frame()

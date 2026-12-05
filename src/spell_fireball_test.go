@@ -13,9 +13,9 @@ import (
 
 func TestCastFireballNative52C790KeepsNativeCasterPointer(t *testing.T) {
 	caster := &server.Object{
-		PosVec:     types.Ptf(100, 200),
-		VelVec:     types.Ptf(2, 3),
-		Direction1: 64,
+		WorldPosition:      types.Ptf(100, 200),
+		HorizontalVelocity: types.Ptf(2, 3),
+		Direction1:         64,
 	}
 	caster.Shape.Circle.Radius = 4
 	projectile := &server.Object{SpeedCur: 10}
@@ -33,9 +33,9 @@ func TestCastFireballNative52C790KeepsNativeCasterPointer(t *testing.T) {
 		},
 		traceRay: func(from, to types.Pointf) bool {
 			cosine, sine := server.SinCosDir(byte(caster.Direction1))
-			want := caster.PosVec.Add(caster.VelVec).Add(types.Ptf(cosine, sine).Mul(8))
-			if from != caster.PosVec || to != want {
-				t.Fatalf("trace = %v -> %v, want %v -> %v", from, to, caster.PosVec, want)
+			want := caster.WorldPosition.Add(caster.HorizontalVelocity).Add(types.Ptf(cosine, sine).Mul(8))
+			if from != caster.WorldPosition || to != want {
+				t.Fatalf("trace = %v -> %v, want %v -> %v", from, to, caster.WorldPosition, want)
 			}
 			return true
 		},
@@ -44,7 +44,7 @@ func TestCastFireballNative52C790KeepsNativeCasterPointer(t *testing.T) {
 			if gotProjectile != projectile || owner != caster {
 				t.Fatalf("create pointers = %p/%p, want %p/%p", gotProjectile, owner, projectile, caster)
 			}
-			projectile.PosVec = position
+			projectile.WorldPosition = position
 		},
 		speedCoeff: func(levelIndex int) float64 {
 			if levelIndex != 0 {
@@ -64,12 +64,12 @@ func TestCastFireballNative52C790KeepsNativeCasterPointer(t *testing.T) {
 	}
 	cosine, sine := server.SinCosDir(byte(caster.Direction1))
 	direction := types.Ptf(cosine, sine)
-	wantPosition := caster.PosVec.Add(caster.VelVec).Add(direction.Mul(8))
-	wantVelocity := caster.VelVec.Add(direction.Mul(15))
-	if projectile.PosVec != wantPosition || projectile.SpeedCur != 15 || projectile.VelVec != wantVelocity ||
+	wantPosition := caster.WorldPosition.Add(caster.HorizontalVelocity).Add(direction.Mul(8))
+	wantVelocity := caster.HorizontalVelocity.Add(direction.Mul(15))
+	if projectile.WorldPosition != wantPosition || projectile.SpeedCur != 15 || projectile.HorizontalVelocity != wantVelocity ||
 		projectile.Direction1 != caster.Direction1 || projectile.Direction2 != caster.Direction1 {
-		t.Fatalf("projectile = pos:%v speed:%g vel:%v dir:%d/%d", projectile.PosVec,
-			projectile.SpeedCur, projectile.VelVec, projectile.Direction1, projectile.Direction2)
+		t.Fatalf("projectile = pos:%v speed:%g vel:%v dir:%d/%d", projectile.WorldPosition,
+			projectile.SpeedCur, projectile.HorizontalVelocity, projectile.Direction1, projectile.Direction2)
 	}
 }
 
@@ -85,7 +85,7 @@ func TestCastFireballNative52C790ProjectileLevels(t *testing.T) {
 				newObject: func(typeID string) *server.Object { gotType = typeID; return projectile },
 				traceRay:  func(types.Pointf, types.Pointf) bool { return false },
 				createAt: func(_ *server.Object, owner *server.Object, position types.Pointf) {
-					if owner != caster || position != caster.PosVec {
+					if owner != caster || position != caster.WorldPosition {
 						t.Fatalf("blocked spawn = %p/%v", owner, position)
 					}
 				},

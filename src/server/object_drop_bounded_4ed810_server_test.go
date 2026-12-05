@@ -41,7 +41,7 @@ func TestObjectDropBounded4ED810NativeLayout(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantTypeInd},
 		{"Object.NetCode", unsafe.Offsetof(Object{}.NetCode), wantNetCode},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
 		{"Pointf.X", unsafe.Offsetof(types.Pointf{}.X), 0},
 		{"Pointf.Y", unsafe.Offsetof(types.Pointf{}.Y), 4},
@@ -54,7 +54,7 @@ func TestObjectDropBounded4ED810NativeLayout(t *testing.T) {
 }
 
 func TestObjectDropBoundedNative4ED810AllowedUsesNativeObjectsAndLocalPoint(t *testing.T) {
-	owner := &Object{PosVec: types.Pointf{X: 10, Y: -20}}
+	owner := &Object{WorldPosition: types.Pointf{X: 10, Y: -20}}
 	item := &Object{TypeInd: 0x1234}
 	point := &types.Pointf{X: 110, Y: -20}
 	originalPoint := *point
@@ -63,10 +63,10 @@ func TestObjectDropBoundedNative4ED810AllowedUsesNativeObjectsAndLocalPoint(t *t
 	var tracedTarget *types.Pointf
 	deps.mapTrace = func(origin, target *types.Pointf) int32 {
 		events = append(events, "trace")
-		if *origin != owner.PosVec || *target != (types.Pointf{X: 85, Y: -20}) {
+		if *origin != owner.WorldPosition || *target != (types.Pointf{X: 85, Y: -20}) {
 			t.Fatalf("trace segment = %+v -> %+v", *origin, *target)
 		}
-		if origin == &owner.PosVec || target == point {
+		if origin == &owner.WorldPosition || target == point {
 			t.Fatal("trace received caller-owned storage")
 		}
 		tracedTarget = target
@@ -103,7 +103,7 @@ func TestObjectDropBoundedNative4ED810AllowedUsesNativeObjectsAndLocalPoint(t *t
 }
 
 func TestObjectDropBoundedNative4ED810RejectUsesPostMessageNetCode(t *testing.T) {
-	owner := &Object{PosVec: types.Pointf{X: 1, Y: 2}, NetCode: 0x11111111}
+	owner := &Object{WorldPosition: types.Pointf{X: 1, Y: 2}, NetCode: 0x11111111}
 	events := make([]string, 0, 3)
 	deps := defaultObjectDropBoundedNativeDeps4ED810()
 	deps.mapTrace = func(*types.Pointf, *types.Pointf) int32 {

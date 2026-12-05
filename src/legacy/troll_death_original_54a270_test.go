@@ -200,7 +200,7 @@ func trollDeathRunOriginal54A270(t *testing.T, in trollDeathInput54A270, mode st
 		}
 	}
 	for i, o := range objects {
-		o.PosVec = types.Ptf(math.Float32frombits(in.Positions[i][0]), math.Float32frombits(in.Positions[i][1]))
+		o.WorldPosition = types.Ptf(math.Float32frombits(in.Positions[i][0]), math.Float32frombits(in.Positions[i][1]))
 		storeUpdate(i, ptr(in.Updates[i]))
 		binary.LittleEndian.PutUint32(canonical[offsets[i]+56:], in.Positions[i][0])
 		binary.LittleEndian.PutUint32(canonical[offsets[i]+60:], in.Positions[i][1])
@@ -242,8 +242,8 @@ func trollDeathRunOriginal54A270(t *testing.T, in trollDeathInput54A270, mode st
 		plan := in.Script[planKey]
 		if len(plan.Position) != 0 {
 			i := int(plan.Position[0])
-			objects[i].PosVec = types.Ptf(math.Float32frombits(plan.Position[1]), math.Float32frombits(plan.Position[2]))
-			at := offsets[i] + int(unsafe.Offsetof(server.Object{}.PosVec))
+			objects[i].WorldPosition = types.Ptf(math.Float32frombits(plan.Position[1]), math.Float32frombits(plan.Position[2]))
+			at := offsets[i] + int(unsafe.Offsetof(server.Object{}.WorldPosition))
 			copy(expected[at:at+8], buf[at:at+8])
 		}
 		if len(plan.Update) != 0 {
@@ -395,7 +395,7 @@ func trollDeathRunOriginal54A270(t *testing.T, in trollDeathInput54A270, mode st
 	}
 	out.Cache, out.FPS = state.TypeIndex, fps
 	for i, o := range objects {
-		out.Positions[i] = [2]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y)}
+		out.Positions[i] = [2]uint32{math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y)}
 		out.Updates[i] = role(o.UpdateData)
 		binary.LittleEndian.PutUint32(canonical[offsets[i]+56:], out.Positions[i][0])
 		binary.LittleEndian.PutUint32(canonical[offsets[i]+60:], out.Positions[i][1])

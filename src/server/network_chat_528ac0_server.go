@@ -45,8 +45,8 @@ func (s *Server) chatPacket528AC0(obj *Object, message string, duration uint16) 
 	packet[0] = byte(netmsg.MSG_TEXT_MESSAGE)
 	binary.LittleEndian.PutUint16(packet[1:3], uint16(s.GetUnitNetCode(obj)))
 	packet[3] = flags
-	binary.LittleEndian.PutUint16(packet[4:6], uint16(int64(obj.PosVec.X)))
-	binary.LittleEndian.PutUint16(packet[6:8], uint16(int64(obj.PosVec.Y)))
+	binary.LittleEndian.PutUint16(packet[4:6], uint16(int64(obj.WorldPosition.X)))
+	binary.LittleEndian.PutUint16(packet[6:8], uint16(int64(obj.WorldPosition.Y)))
 	packet[8] = byte(len(units) + 1)
 	binary.LittleEndian.PutUint16(packet[9:11], duration)
 	for i, ch := range units {

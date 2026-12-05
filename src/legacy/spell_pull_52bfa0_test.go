@@ -31,8 +31,8 @@ func TestPullCastGoEntryPreservesNativePosition52BFA0(t *testing.T) {
 	defer freeCaster()
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 	defer freeArg()
-	*caster = server.Object{PosVec: types.Ptf(123.5, -456.25)}
-	*owner = server.Object{PosVec: types.Ptf(7, 8)}
+	*caster = server.Object{WorldPosition: types.Ptf(123.5, -456.25)}
+	*owner = server.Object{WorldPosition: types.Ptf(7, 8)}
 	*arg = server.SpellAcceptArg{Obj: second, Pos: types.Ptf(-1000, 2000)}
 	before := *arg
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -47,12 +47,12 @@ func TestPullCastGoEntryPreservesNativePosition52BFA0(t *testing.T) {
 	GetServer = func() Server { return &pullCastLegacyServer52BFA0{srv: new(server.Server)} }
 	calls := 0
 	mapPushUnitsAroundCall52E040 = func(originRef *types.Pointf, outer, inner, force float32, source *server.Object, callback, callbackArg int) {
-		if originRef != &caster.PosVec {
+		if originRef != &caster.WorldPosition {
 			t.Fatal("caster point reference changed")
 		}
 		origin := *originRef
 		calls++
-		if origin != caster.PosVec || outer != 600 || inner != 10 || math.Float32bits(force) != 0x80000000 || source != nil || callback != 0 || callbackArg != 0 {
+		if origin != caster.WorldPosition || outer != 600 || inner != 10 || math.Float32bits(force) != 0x80000000 || source != nil || callback != 0 || callbackArg != 0 {
 			t.Fatalf("Pull radial arguments=%v/%g/%g/%#x/%p/%d/%d", origin, outer, inner, math.Float32bits(force), source, callback, callbackArg)
 		}
 	}

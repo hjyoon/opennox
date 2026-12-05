@@ -56,9 +56,9 @@ func TestMonsterAdvanceWaypoint50D2E0NativeOriginalPrecision(t *testing.T) {
 				t.Run(fmt.Sprintf("%s/last-%t/status-%d/move-%t", geometry.name, last, outcome.status, outcome.move), func(t *testing.T) {
 					unit, update := monsterMoveSelectionFixture50D3B0(t)
 					first, second := monsterSetMovePathWaypoint50D5A0(t), monsterSetMovePathWaypoint50D5A0(t)
-					unit.PosVec = types.Ptf(math.Float32frombits(geometry.pos[0]), math.Float32frombits(geometry.pos[1]))
-					first.PosVec = types.Ptf(math.Float32frombits(geometry.target[0]), math.Float32frombits(geometry.target[1]))
-					second.PosVec = types.Ptf(40, 50)
+					unit.WorldPosition = types.Ptf(math.Float32frombits(geometry.pos[0]), math.Float32frombits(geometry.pos[1]))
+					first.WorldPosition = types.Ptf(math.Float32frombits(geometry.target[0]), math.Float32frombits(geometry.target[1]))
+					second.WorldPosition = types.Ptf(40, 50)
 					update.DetailedPathCount, update.WaypointCount, update.WaypointIndex = 0, 2, 0
 					if last {
 						update.WaypointCount = 1
@@ -72,7 +72,7 @@ func TestMonsterAdvanceWaypoint50D2E0NativeOriginalPrecision(t *testing.T) {
 					beforeFirst := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(first), unsafe.Sizeof(*first))
 					beforeSecond := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(second), unsafe.Sizeof(*second))
 					wantUpdate := *update
-					arrived := monsterAdvanceWaypointRefArrival50D2E0(unit.PosVec, first.PosVec)
+					arrived := monsterAdvanceWaypointRefArrival50D2E0(unit.WorldPosition, first.WorldPosition)
 					wantComplete := arrived && last
 					wantPoint := first
 					wantCalls := "detail,move"
@@ -86,7 +86,7 @@ func TestMonsterAdvanceWaypoint50D2E0NativeOriginalPrecision(t *testing.T) {
 						}
 						wantUpdate.DetailedPathCount = 1
 						if outcome.status == 0 {
-							wantUpdate.DetailedPathPoints[1] = wantPoint.PosVec
+							wantUpdate.DetailedPathPoints[1] = wantPoint.WorldPosition
 						}
 						wantComplete = outcome.move && outcome.status == 2
 					}
@@ -94,8 +94,8 @@ func TestMonsterAdvanceWaypoint50D2E0NativeOriginalPrecision(t *testing.T) {
 					complete := advanceMonsterWaypointRoute_50D2E0(unit, monsterMovementHooks50D5A0{
 						setDetailedPath: func(got *Object, pos *types.Pointf) {
 							calls = append(calls, "detail")
-							if got != unit || pos != &wantPoint.PosVec || update.WaypointIndex != wantUpdate.WaypointIndex {
-								t.Fatalf("detailed path lost full pointer or arrival cursor: unit=%p point=%p cursor=%d want=%p/%p/%d", got, pos, update.WaypointIndex, unit, &wantPoint.PosVec, wantUpdate.WaypointIndex)
+							if got != unit || pos != &wantPoint.WorldPosition || update.WaypointIndex != wantUpdate.WaypointIndex {
+								t.Fatalf("detailed path lost full pointer or arrival cursor: unit=%p point=%p cursor=%d want=%p/%p/%d", got, pos, update.WaypointIndex, unit, &wantPoint.WorldPosition, wantUpdate.WaypointIndex)
 							}
 							update.DetailedPathCount = 1
 						},

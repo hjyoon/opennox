@@ -140,10 +140,10 @@ func mapLoadPlaceObjectNative4F3F50(
 			return wall[1]
 		},
 		loadX: func(object *server.Object) float32 {
-			return object.PosVec.X
+			return object.WorldPosition.X
 		},
 		loadY: func(object *server.Object) float32 {
-			return object.PosVec.Y
+			return object.WorldPosition.Y
 		},
 		loadTranslationX: func() int32 {
 			return translation.X
@@ -152,10 +152,10 @@ func mapLoadPlaceObjectNative4F3F50(
 			return translation.Y
 		},
 		storeX: func(object *server.Object, value float32) {
-			object.PosVec.X = value
+			object.WorldPosition.X = value
 		},
 		storeY: func(object *server.Object, value float32) {
-			object.PosVec.Y = value
+			object.WorldPosition.Y = value
 		},
 		stageObject: func(object *server.Object) {
 			mapObjectListAdd5048A0(object)

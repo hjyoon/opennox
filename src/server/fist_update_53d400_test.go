@@ -16,7 +16,7 @@ func TestFistUpdate53D400ImpactEffectsWithNativePointer(t *testing.T) {
 	s.SetTickRate(30)
 	source := &Object{
 		ObjFlags:           object.FlagEnabled,
-		PosVec:             types.Ptf(10, 20),
+		WorldPosition:      types.Ptf(10, 20),
 		Elevation:          0,
 		LifetimeStartFrame: 100,
 	}
@@ -64,7 +64,7 @@ func TestFistUpdate53D400MarkedFistDoesNotImpactTwice(t *testing.T) {
 	s.SetTickRate(30)
 	source := &Object{
 		ObjFlags:           object.FlagMarked,
-		PosVec:             types.Ptf(10, 20),
+		WorldPosition:      types.Ptf(10, 20),
 		Elevation:          0,
 		LifetimeStartFrame: 100,
 	}

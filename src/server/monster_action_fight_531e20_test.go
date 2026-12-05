@@ -117,7 +117,7 @@ func fightHooks531EC0(frame uint32, events *[]ai.ActionType, pushed *[]*AIStackI
 
 func TestMonsterActionFight531EC0MeleeSchedule(t *testing.T) {
 	unit := fightMonsterTestObject531E20(t)
-	target := &Object{PosVec: types.Ptf(321, 432), HealthData: &HealthData{Cur: 10, Max: 10}}
+	target := &Object{WorldPosition: types.Ptf(321, 432), HealthData: &HealthData{Cur: 10, Max: 10}}
 	unit.UpdateDataMonster().CurrentEnemy = target
 	var events []ai.ActionType
 	var pushed []*AIStackItem
@@ -146,7 +146,7 @@ func TestMonsterActionFight531EC0MeleeSchedule(t *testing.T) {
 		pushed[0].Args[0] != targetArg || pushed[1].Args[0] != targetArg ||
 		pushed[2].Args[0] != targetArg || pushed[4].Args[0] != targetArg ||
 		pushed[5].ArgF32(0) != 15 || pushed[5].Args[2] != targetArg ||
-		pushed[6].ArgPos(0) != target.PosVec || pushed[6].Args[2] != targetArg {
+		pushed[6].ArgPos(0) != target.WorldPosition || pushed[6].Args[2] != targetArg {
 		t.Fatalf("scheduled args = %#v", pushed)
 	}
 }
@@ -260,7 +260,7 @@ func TestMonsterActionFight531EC0AntiMagicSkipsAllSpellSelectors(t *testing.T) {
 func TestMonsterActionFight531EC0MissileSchedule(t *testing.T) {
 	unit := fightMonsterTestObject531E20(t)
 	update := unit.UpdateDataMonster()
-	target := &Object{PosVec: types.Ptf(321, 432), HealthData: &HealthData{Cur: 10, Max: 10}}
+	target := &Object{WorldPosition: types.Ptf(321, 432), HealthData: &HealthData{Cur: 10, Max: 10}}
 	update.CurrentEnemy = target
 	update.MonsterDef = &MonsterDef{MissileAttackRange: 100}
 	update.MonsterDef.MissileThingName[0] = 'x'
@@ -291,10 +291,10 @@ func TestMonsterActionFight531EC0MissileSchedule(t *testing.T) {
 	}
 	targetArg := uintptr(unsafe.Pointer(target))
 	if pushed[0].Args[0] != targetArg || pushed[1].Args[0] != targetArg ||
-		pushed[2].ArgPos(0) != target.PosVec || pushed[2].Args[2] != targetArg ||
+		pushed[2].ArgPos(0) != target.WorldPosition || pushed[2].Args[2] != targetArg ||
 		pushed[3].Args[0] != targetArg || pushed[4].Args[0] != targetArg ||
 		pushed[5].ArgF32(0) != 100 || pushed[5].Args[2] != targetArg ||
-		pushed[7].ArgPos(0) != target.PosVec || pushed[7].Args[2] != targetArg {
+		pushed[7].ArgPos(0) != target.WorldPosition || pushed[7].Args[2] != targetArg {
 		t.Fatalf("scheduled args = %#v", pushed)
 	}
 }
@@ -442,7 +442,7 @@ func TestMonsterActionFightStockRetainsDistanceWords(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			unit := fightMonsterTestObject531E20(t)
-			unit.PosVec = tc.actor
+			unit.WorldPosition = tc.actor
 			head := unit.UpdateDataMonster().AIStackHead()
 			head.SetArgs(tc.remembered, uint32(350))
 			var events []ai.ActionType

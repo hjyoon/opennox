@@ -47,7 +47,7 @@ func TestDefaultDamageLiveMetadataNative4E0B30CRecords(t *testing.T) {
 			target.UpdateData, target.HealthData = unsafe.Pointer(old), health
 			target.DamageType, target.DamageFrame = 99, 77
 			source.TypeInd, source.ObjClass, source.ObjFlags = 72, object.ClassPlayer, 0
-			source.UpdateData, source.PrevPos = unsafe.Pointer(playerUpdate), types.Ptf(-3, 7)
+			source.UpdateData, source.PreviousPosition = unsafe.Pointer(playerUpdate), types.Ptf(-3, 7)
 			weapon.TypeInd, weapon.ObjClass, weapon.ObjFlags, weapon.ObjSubClass = 777, object.ClassWand, 0, 0
 			weapon.InitData = unsafe.Pointer(initData)
 			for _, ptr := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), unsafe.Pointer(weapon), unsafe.Pointer(old), unsafe.Pointer(live), unsafe.Pointer(playerUpdate), unsafe.Pointer(player), unsafe.Pointer(health), unsafe.Pointer(initData)} {
@@ -59,7 +59,7 @@ func TestDefaultDamageLiveMetadataNative4E0B30CRecords(t *testing.T) {
 			buffOff, calls := r.BuffOff, 0
 			r.BuffOff = func(owner *server.Object, id server.EnchantID) {
 				if owner != target || id != server.ENCHANT_INVISIBLE || old.LastHitKind != 1 || old.LastHitCode != 777 ||
-					target.DamageOrigin != source.PrevPos || target.DamageType != 99 || target.DamageFrame != 77 {
+					target.DamageOrigin != source.PreviousPosition || target.DamageType != 99 || target.DamageFrame != 77 {
 					t.Fatal("live update replacement ran outside the original metadata prefix")
 				}
 				buffOff(owner, id)

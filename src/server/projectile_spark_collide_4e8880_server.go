@@ -46,8 +46,8 @@ func projectileSparkCollideNative4E8880(
 				object.DamageType(damageType),
 			))
 		},
-		loadNewPosY: func(obj *Object) float32 { return obj.NewPos.Y },
-		loadNewPosX: func(obj *Object) float32 { return obj.NewPos.X },
+		loadNewPosY: func(obj *Object) float32 { return obj.NextPosition.Y },
+		loadNewPosX: func(obj *Object) float32 { return obj.NextPosition.X },
 		floatToInt:  deps.floatToInt,
 		damageMap: func(x, y, damage int32, damageType uint32, projectile *Object) {
 			deps.damageMap(x, y, damage, object.DamageType(damageType), projectile)

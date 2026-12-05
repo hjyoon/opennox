@@ -64,9 +64,9 @@ func TestDefaultDamageNPCSwordExplosionNative4E0B30(t *testing.T) {
 					if playerSource {
 						a.TypeInd, a.ObjClass, a.ObjSubClass, a.UpdateData = 713, object.Class(2621444), 0, unsafe.Pointer(pu)
 					}
-					a.PrevPos = types.Ptf(32.5, -18.25)
+					a.PreviousPosition = types.Ptf(32.5, -18.25)
 					w.TypeInd, w.ObjClass, w.ObjSubClass, w.ObjFlags, w.InitData = 1174, object.Class(85458944), 256, object.Flags(17301776), unsafe.Pointer(init)
-					w.PrevPos = types.Ptf(44, 7)
+					w.PreviousPosition = types.Ptf(44, 7)
 					// Team-less MONSTER owners are allies in the real enemy
 					// service. Declare opposing native team IDs for this hostile
 					// fixture; keep all reported class/subclass/flags unchanged.
@@ -100,7 +100,7 @@ func TestDefaultDamageNPCSwordExplosionNative4E0B30(t *testing.T) {
 							t.Fatalf("actual C EXPLOSION hit=%d HP=%d/%d marker=%d/%d", hit, hp.Cur, want, u.LastHitKind, marker)
 						}
 						if defense != "invulnerable" {
-							if v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.LastHitCode != 1174 || u.ElectricHitTicks != 88 || !u.StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) || (!playerSource && au.PendingHitFrame != 1400) {
+							if v.DamageSource != w || v.DamageOrigin != a.PreviousPosition || v.DamageType != 7 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.LastHitCode != 1174 || u.ElectricHitTicks != 88 || !u.StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) || (!playerSource && au.PendingHitFrame != 1400) {
 								t.Fatal("actual C weapon attribution/position/state lost")
 							}
 						} else if v.DamageSource != nil || v.DamageFrame != 0 || u.LastHitCode != 77 || u.ElectricHitTicks != 88 || u.StatusFlags != 0 || au.PendingHitFrame != 0 {

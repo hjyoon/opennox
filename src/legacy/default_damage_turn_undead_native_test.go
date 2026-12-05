@@ -71,10 +71,10 @@ func TestDefaultDamageTurnUndeadNativeCollisionHP4E0B30(t *testing.T) {
 				if owner == "player" {
 					a.TypeInd, a.ObjClass, a.ObjSubClass, a.UpdateData = 713, object.Class(2621444), 0, unsafe.Pointer(pu)
 				}
-				a.PrevPos = types.Ptf(32.5, -18.25)
+				a.PreviousPosition = types.Ptf(32.5, -18.25)
 				// Original LIGHT|CLIENT_PREDICT metadata, no InitData or
 				// missile flags. Synthetic ID 777 is attribution only.
-				killer.TypeInd, killer.ObjClass, killer.PrevPos, killer.CollideData = 777, object.Class(0x40080000), types.Ptf(44, 7), unsafe.Pointer(data)
+				killer.TypeInd, killer.ObjClass, killer.PreviousPosition, killer.CollideData = 777, object.Class(0x40080000), types.Ptf(44, 7), unsafe.Pointer(data)
 				data.Spell = spell
 				if owner != "unowned" {
 					killer.ObjOwner = a
@@ -125,7 +125,7 @@ func TestDefaultDamageTurnUndeadNativeCollisionHP4E0B30(t *testing.T) {
 						if owner == "unowned" {
 							marker, kind = 2, 6
 						}
-						if v.DamageSource != killer || v.DamageOrigin != killer.PrevPos || v.DamageType != 6 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.LastHitKind != marker || u.LastHitCode != kind || u.ElectricHitTicks != 88 || !u.StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) || (owner == "NPC" && au.PendingHitFrame != 1400) {
+						if v.DamageSource != killer || v.DamageOrigin != killer.PreviousPosition || v.DamageType != 6 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.LastHitKind != marker || u.LastHitCode != kind || u.ElectricHitTicks != 88 || !u.StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) || (owner == "NPC" && au.PendingHitFrame != 1400) {
 							t.Fatal("native Turn Undead injury/attribution state")
 						}
 					} else if v.DamageSource != nil || v.DamageFrame != 0 || u.LastHitCode != 77 || au.PendingHitFrame != 0 {

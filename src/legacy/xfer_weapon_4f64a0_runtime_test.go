@@ -121,8 +121,8 @@ func TestWeaponXferNativeWrite4F64A0PreservesPointersAndExactWire(t *testing.T) 
 	object.ObjClass = objectlib.ClassWeapon | objectlib.ClassClientPersist
 	object.Extent = extent
 	object.ScriptIDVal = scriptID
-	object.PosVec.X = positionX
-	object.PosVec.Y = positionY
+	object.WorldPosition.X = positionX
+	object.WorldPosition.Y = positionY
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)

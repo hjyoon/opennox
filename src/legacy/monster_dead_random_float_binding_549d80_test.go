@@ -107,7 +107,7 @@ func TestMonsterDeadRandomFloat549D80ActualRuntimeBinding(t *testing.T) {
 			health, freeHealth := alloc.NewHigh(server.HealthData{Cur: 19, Max: 80, Baseline: 80})
 			t.Cleanup(freeUpdate)
 			t.Cleanup(freeHealth)
-			unit.ObjClass, unit.PosVec = object.ClassMonster, types.Ptf(300, 300)
+			unit.ObjClass, unit.WorldPosition = object.ClassMonster, types.Ptf(300, 300)
 			unit.UpdateData, unit.HealthData = unsafe.Pointer(update), health
 			for _, pointer := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(update), unsafe.Pointer(health)} {
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {

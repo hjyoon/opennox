@@ -22,7 +22,7 @@ func (s *Server) wandShot53F480(
 	}
 	s.CreateObjectAt(projectile, owner, position)
 	projectile.SetDir(direction)
-	projectile.VelVec = owner.VelVec.Add(direction.Vec().Mul(projectile.SpeedCur))
+	projectile.HorizontalVelocity = owner.HorizontalVelocity.Add(direction.Vec().Mul(projectile.SpeedCur))
 	return projectile
 }
 
@@ -59,9 +59,9 @@ func nox_xxx_useLesserFireballStaff_53F290(owner, wand *server.Object) bool {
 	}
 
 	direction := owner.Direction1
-	position := owner.PosVec.Add(direction.Vec().Mul(owner.Shape.Circle.Radius + 4)).Add(owner.VelVec)
-	if !s.MapTraceRayAt(owner.PosVec, position, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
-		position = owner.PosVec
+	position := owner.WorldPosition.Add(direction.Vec().Mul(owner.Shape.Circle.Radius + 4)).Add(owner.HorizontalVelocity)
+	if !s.MapTraceRayAt(owner.WorldPosition, position, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
+		position = owner.WorldPosition
 	}
 	s.wandShot53F480(owner, data.ProjectileType, position, direction)
 	if data.Flags&1 != 0 {
@@ -88,7 +88,7 @@ func nox_xxx_useWandCastSpell_53F4F0(owner, wand *server.Object) bool {
 		return false
 	}
 
-	arg := server.SpellAcceptArg{Obj: owner, Pos: owner.PosVec}
+	arg := server.SpellAcceptArg{Obj: owner, Pos: owner.WorldPosition}
 	if owner.Class().Has(object.ClassPlayer) {
 		update := owner.UpdateDataPlayer()
 		arg.Pos = types.Point2f(update.Player.CursorVec)
@@ -111,7 +111,7 @@ func nox_xxx_useWandCastSpell_53F4F0(owner, wand *server.Object) bool {
 func nox_xxx_useFireWand_53F670(owner, wand *server.Object) bool {
 	s := noxServer
 	direction := owner.Direction1.Vec()
-	position := owner.PosVec.Add(direction.Mul(owner.Shape.Circle.Radius * 1.5))
+	position := owner.WorldPosition.Add(direction.Mul(owner.Shape.Circle.Radius * 1.5))
 	speed := float32(s.Rand.Logic.FloatClamp(12, 25))
 	velocity := direction.Mul(speed)
 	velocity.X += float32(s.Rand.Logic.FloatClamp(-2, 2))

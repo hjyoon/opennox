@@ -40,7 +40,7 @@ func possessionMeleeFixture4E17B0(t *testing.T, playerSource bool, kind possessi
 	target, source = damageMeleeUnitFixture4E17B0(t, true), damageMeleeUnitFixture4E17B0(t, playerSource)
 	source.TypeInd = 88
 	if kind.class != 0 {
-		weapon = &Object{TypeInd: 777, ObjClass: kind.class, ObjSubClass: kind.subclass, InitData: unsafe.Pointer(&ModifierInitData{}), PrevPos: types.Ptf(20, 0)}
+		weapon = &Object{TypeInd: 777, ObjClass: kind.class, ObjSubClass: kind.subclass, InitData: unsafe.Pointer(&ModifierInitData{}), PreviousPosition: types.Ptf(20, 0)}
 	}
 	attack = weapon
 	if attack == nil {
@@ -85,14 +85,14 @@ func TestPlayerDamagePossessionMelee4E17B0(t *testing.T) {
 						target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 					}
 				}
-				position := attack.PrevPos
+				position := attack.PreviousPosition
 				exclude := func(w *Object) bool {
 					if w != attack || !slices.Equal(events, []string{"observe"}) || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 						t.Fatal("exclusion must precede attribution and execute once")
 					}
 					events = append(events, "exclude")
 					attack.TypeInd++
-					attack.PrevPos = types.Ptf(-72, 87)
+					attack.PreviousPosition = types.Ptf(-72, 87)
 					return defense == "excluded shield"
 				}
 				wrong := func(*Object) bool { t.Fatal("wrong four/six exclusion set"); return false }

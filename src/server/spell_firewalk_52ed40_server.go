@@ -35,7 +35,7 @@ func (s *Server) SpellFirewalkUpdate52ED40(record *DurSpell, runtime SpellFirewa
 		storeInitializationMarker: func(record *DurSpell, frame uint32) {
 			record.InitializationMarker = frame
 		},
-		loadPosition: func(target *Object) types.Pointf { return target.PosVec },
+		loadPosition: func(target *Object) types.Pointf { return target.WorldPosition },
 		loadRadius:   func(target *Object) float32 { return target.Shape.Circle.Radius },
 		loadPrevious: func(record *DurSpell) types.Pointf {
 			return types.Pointf{

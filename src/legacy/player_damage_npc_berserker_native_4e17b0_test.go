@@ -21,7 +21,7 @@ func TestPlayerDamageNPCBerserkerNativeCallback4E17B0(t *testing.T) {
 		HealthData: &server.HealthData{Cur: 60, Max: 60}, Material: 0x4000, Damage: playerDamageMeleeCallbackNative4E17B0()}
 	player := &server.Player{PlayerInd: 7}
 	playerUD := &server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.125)}
-	source := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(playerUD), PrevPos: types.Ptf(20, 7)}
+	source := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(playerUD), PreviousPosition: types.Ptf(20, 7)}
 	for _, pointer := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), target.UpdateData, source.UpdateData, unsafe.Pointer(player), unsafe.Pointer(target.HealthData)} {
 		pin.Pin(pointer)
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {

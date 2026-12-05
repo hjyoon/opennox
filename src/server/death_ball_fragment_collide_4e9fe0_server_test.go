@@ -18,10 +18,10 @@ func TestDeathBallFragmentCollide4E9FE0NativeLayout(t *testing.T) {
 		wantVel = 84
 		wantDamage = 808
 	}
-	if got := unsafe.Offsetof(Object{}.NewPos); got != wantNewPos {
+	if got := unsafe.Offsetof(Object{}.NextPosition); got != wantNewPos {
 		t.Fatalf("Object.NewPos offset = %d, want %d", got, wantNewPos)
 	}
-	if got := unsafe.Offsetof(Object{}.VelVec); got != wantVel {
+	if got := unsafe.Offsetof(Object{}.HorizontalVelocity); got != wantVel {
 		t.Fatalf("Object.VelVec offset = %d, want %d", got, wantVel)
 	}
 	if got := unsafe.Offsetof(Object{}.Damage); got != wantDamage {
@@ -88,7 +88,7 @@ func TestDeathBallFragmentCollideNative4E9FE0TargetUsesLiveDamageThenDeletes(t *
 }
 
 func TestDeathBallFragmentCollideNative4E9FE0WallUsesLiveYThenX(t *testing.T) {
-	source := &Object{NewPos: types.Ptf(1, 2)}
+	source := &Object{NextPosition: types.Ptf(1, 2)}
 	collision := &types.Pointf{X: 3, Y: 4}
 	events := make([]string, 0, 5)
 	results := []int32{-9, 12}
@@ -105,7 +105,7 @@ func TestDeathBallFragmentCollideNative4E9FE0WallUsesLiveYThenX(t *testing.T) {
 				if gotCollision != collision || gotSource != source {
 					t.Fatalf("reflect = %p/%p", gotCollision, gotSource)
 				}
-				source.NewPos.Y = 69
+				source.NextPosition.Y = 69
 			},
 			audio: func(id uint32, gotSource *Object) {
 				events = append(events, "audio")
@@ -116,7 +116,7 @@ func TestDeathBallFragmentCollideNative4E9FE0WallUsesLiveYThenX(t *testing.T) {
 			floatToInt: func(float32) int32 {
 				events = append(events, "float")
 				if len(results) == 2 {
-					source.NewPos.X = 92
+					source.NextPosition.X = 92
 				}
 				result := results[0]
 				results = results[1:]

@@ -67,14 +67,14 @@ func elevatorSound53B490(unit *Object, upward bool) sound.ID {
 }
 
 func elevatorCarryUp53B750(elevator *Object, hooks elevatorUpdateHooks53B5D0) {
-	hooks.eachInCircle(elevator.PosVec, 64, func(candidate *Object) bool {
+	hooks.eachInCircle(elevator.WorldPosition, 64, func(candidate *Object) bool {
 		elevatorPassengerUp53B750(candidate, elevator, hooks)
 		return true
 	})
 }
 
 func elevatorPassengerUp53B750(candidate, elevator *Object, hooks elevatorUpdateHooks53B5D0) {
-	if candidate == nil || !hooks.pointInBox(&elevator.PosVec, &elevator.Shape, &candidate.PosVec) {
+	if candidate == nil || !hooks.pointInBox(&elevator.WorldPosition, &elevator.Shape, &candidate.WorldPosition) {
 		return
 	}
 	data := elevator.UpdateDataElevator()
@@ -101,7 +101,7 @@ func elevatorPassengerUp53B750(candidate, elevator *Object, hooks elevatorUpdate
 		return
 	}
 	// Destination and height are live loads through the callback's cached data.
-	hooks.move(candidate, hooks.link(elevator, unsafe.Pointer(data)).PosVec)
+	hooks.move(candidate, hooks.link(elevator, unsafe.Pointer(data)).WorldPosition)
 	hooks.raise(candidate, experienceSpill32TowardZero(float64(int32(data.PlatformHeight-64))))
 }
 
@@ -167,14 +167,14 @@ func elevatorUpdate53B5D0(unit *Object, hooks elevatorUpdateHooks53B5D0) {
 }
 
 func elevatorShaftCarryDown53B410(shaft *Object, hooks elevatorUpdateHooks53B5D0) {
-	hooks.eachInCircle(shaft.PosVec, 64, func(candidate *Object) bool {
+	hooks.eachInCircle(shaft.WorldPosition, 64, func(candidate *Object) bool {
 		elevatorPassengerDown53B410(candidate, shaft, hooks)
 		return true
 	})
 }
 
 func elevatorPassengerDown53B410(candidate, shaft *Object, hooks elevatorUpdateHooks53B5D0) {
-	if candidate == nil || !hooks.pointInBox(&shaft.PosVec, &shaft.Shape, &candidate.PosVec) {
+	if candidate == nil || !hooks.pointInBox(&shaft.WorldPosition, &shaft.Shape, &candidate.WorldPosition) {
 		return
 	}
 	data := shaft.UpdateData
@@ -185,7 +185,7 @@ func elevatorPassengerDown53B410(candidate, shaft *Object, hooks elevatorUpdateH
 	if math.Abs(float64(difference)) >= 10 {
 		return
 	}
-	hooks.move(candidate, hooks.link(shaft, data).PosVec)
+	hooks.move(candidate, hooks.link(shaft, data).WorldPosition)
 	hooks.raise(candidate, experienceSpill32TowardZero(float64(int32(update.PlatformHeight))))
 }
 

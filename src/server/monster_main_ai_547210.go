@@ -192,15 +192,15 @@ func (s *Server) monsterMainConversation547210(unit *Object, update *MonsterUpda
 	if player == nil {
 		return false
 	}
-	dx := float64(player.CursorVec.X) - float64(unit.PosVec.X)
-	dy := float64(player.CursorVec.Y) - float64(unit.PosVec.Y)
+	dx := float64(player.CursorVec.X) - float64(unit.WorldPosition.X)
+	dy := float64(player.CursorVec.Y) - float64(unit.WorldPosition.Y)
 	if dx*dx+dy*dy >= 100 || runtime.FindObjectAtCursor == nil || runtime.FindObjectAtCursor(host) != unit {
 		return false
 	}
 
-	unit.PrevPos = unit.PosVec
-	unit.VelVec = types.Pointf{}
-	unit.ForceVec = types.Pointf{}
+	unit.PreviousPosition = unit.WorldPosition
+	unit.HorizontalVelocity = types.Pointf{}
+	unit.MovementForce = types.Pointf{}
 	unit.ExternalAccel = types.Pointf{}
 	unit.MonsterPushAction(ai.DEPENDENCY_NOT_MOVED)
 	unit.MonsterPushAction(ai.ACTION_WAIT_RELATIVE, s.TickRate())
@@ -271,12 +271,12 @@ func (s *Server) monsterMainPassiveRetreatRoamTrackingRuntime547210(unit *Object
 	if health == nil || health.Cur < health.Baseline {
 		return false
 	}
-	dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.PosVec.X)
-	dy := float64(math.Float32frombits(update.MoveProgressYBits)) - float64(unit.PosVec.Y)
+	dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.WorldPosition.X)
+	dy := float64(math.Float32frombits(update.MoveProgressYBits)) - float64(unit.WorldPosition.Y)
 	if dx*dx+dy*dy > 225.0 {
 		update.MoveProgressFrame = s.Frame()
-		update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
-		update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
+		update.MoveProgressXBits = math.Float32bits(unit.WorldPosition.X)
+		update.MoveProgressYBits = math.Float32bits(unit.WorldPosition.Y)
 		return true
 	}
 	if s.Frame()-update.MoveProgressFrame <= s.TickRate()/2 {
@@ -319,8 +319,8 @@ func (s *Server) monsterMainFrustrated547210(unit *Object, update *MonsterUpdate
 		}
 	}
 	update.MoveProgressFrame = s.Frame()
-	update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
-	update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
+	update.MoveProgressXBits = math.Float32bits(unit.WorldPosition.X)
+	update.MoveProgressYBits = math.Float32bits(unit.WorldPosition.Y)
 	return true
 }
 
@@ -449,12 +449,12 @@ func (s *Server) monsterMainActiveCombatStable547210(unit *Object, update *Monst
 	s.monsterMainGuardEnemyStimulus547210(unit, update, runtime, head)
 	switch head {
 	case ai.ACTION_MOVE_TO, ai.ACTION_FAR_MOVE_TO, ai.ACTION_MOVE_TO_HOME, ai.ACTION_ROAM, ai.ACTION_FLEE:
-		dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.PosVec.X)
-		dy := float64(math.Float32frombits(update.MoveProgressYBits)) - float64(unit.PosVec.Y)
+		dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.WorldPosition.X)
+		dy := float64(math.Float32frombits(update.MoveProgressYBits)) - float64(unit.WorldPosition.Y)
 		if dx*dx+dy*dy > 225.0 {
 			update.MoveProgressFrame = s.Frame()
-			update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
-			update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
+			update.MoveProgressXBits = math.Float32bits(unit.WorldPosition.X)
+			update.MoveProgressYBits = math.Float32bits(unit.WorldPosition.Y)
 			return true
 		}
 		if s.Frame()-update.MoveProgressFrame <= s.TickRate()/2 {
@@ -558,12 +558,12 @@ func (s *Server) monsterMainActiveStable547210(unit *Object, update *MonsterUpda
 
 	switch head {
 	case ai.ACTION_MOVE_TO, ai.ACTION_FAR_MOVE_TO, ai.ACTION_MOVE_TO_HOME, ai.ACTION_ROAM, ai.ACTION_FLEE:
-		dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.PosVec.X)
-		dy := float64(math.Float32frombits(update.MoveProgressYBits)) - float64(unit.PosVec.Y)
+		dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.WorldPosition.X)
+		dy := float64(math.Float32frombits(update.MoveProgressYBits)) - float64(unit.WorldPosition.Y)
 		if dx*dx+dy*dy > 225.0 {
 			update.MoveProgressFrame = s.Frame()
-			update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
-			update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
+			update.MoveProgressXBits = math.Float32bits(unit.WorldPosition.X)
+			update.MoveProgressYBits = math.Float32bits(unit.WorldPosition.Y)
 			return true
 		}
 		return s.Frame()-update.MoveProgressFrame <= s.TickRate()/2
@@ -634,7 +634,7 @@ func (s *Server) monsterMainInversionCanAct547210(unit *Object, update *MonsterU
 
 func (s *Server) monsterMainInversionThreat547210(unit *Object, radius float32) bool {
 	found := false
-	s.Map.EachMissileInCircle(unit.PosVec, radius, func(missile *Object) bool {
+	s.Map.EachMissileInCircle(unit.WorldPosition, radius, func(missile *Object) bool {
 		if missile.UpdateData != nil && missile.ObjSubClass.AsMissile().Has(object.MissileMagic) &&
 			missile.UpdateDataMissile().Target == unit {
 			found = true
@@ -647,7 +647,7 @@ func (s *Server) monsterMainInversionThreat547210(unit *Object, radius float32) 
 
 func (s *Server) monsterMainHasNearbyMissile547210(unit *Object, radius float32) bool {
 	found := false
-	s.Map.EachMissileInCircle(unit.PosVec, radius, func(*Object) bool {
+	s.Map.EachMissileInCircle(unit.WorldPosition, radius, func(*Object) bool {
 		found = true
 		return false
 	})
@@ -721,7 +721,7 @@ func (s *Server) monsterMainAmbientIdleNoop547210(unit *Object, update *MonsterU
 		return false
 	}
 	if enemy := update.CurrentEnemy; enemy != nil && unit.SpeedBase >= 0.0099999998 && !moveCooldown {
-		delta := enemy.PosVec.Sub(unit.PosVec)
+		delta := enemy.WorldPosition.Sub(unit.WorldPosition)
 		if float64(delta.X*delta.X+delta.Y*delta.Y) < float64(update.FleeRange)*float64(update.FleeRange) {
 			return false
 		}
@@ -758,7 +758,7 @@ func (s *Server) monsterMainLowAggressionRandomWalkNoop547210(unit *Object, upda
 		return false
 	}
 	if enemy := update.CurrentEnemy; enemy != nil {
-		delta := enemy.PosVec.Sub(unit.PosVec)
+		delta := enemy.WorldPosition.Sub(unit.WorldPosition)
 		if float64(delta.X*delta.X+delta.Y*delta.Y) < float64(update.FleeRange)*float64(update.FleeRange) {
 			return false
 		}
@@ -818,7 +818,7 @@ func (s *Server) monsterMainWaitNoop547210(unit *Object, update *MonsterUpdateDa
 		return false
 	}
 	if enemy := update.CurrentEnemy; enemy != nil {
-		delta := enemy.PosVec.Sub(unit.PosVec)
+		delta := enemy.WorldPosition.Sub(unit.WorldPosition)
 		if float64(delta.X*delta.X+delta.Y*delta.Y) < float64(update.FleeRange)*float64(update.FleeRange) {
 			return false
 		}
@@ -853,17 +853,17 @@ func (s *Server) monsterMainRoamTracking547210(unit *Object, update *MonsterUpda
 	// distance range conservatively so the native path never hides a flee
 	// transition; farther enemies leave the bookkeeping path unchanged.
 	if enemy := update.CurrentEnemy; enemy != nil {
-		delta := enemy.PosVec.Sub(unit.PosVec)
+		delta := enemy.WorldPosition.Sub(unit.WorldPosition)
 		if float64(delta.X*delta.X+delta.Y*delta.Y) < float64(update.FleeRange)*float64(update.FleeRange) {
 			return false
 		}
 	}
-	dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.PosVec.X)
-	dy := float64(math.Float32frombits(update.MoveProgressYBits)) - float64(unit.PosVec.Y)
+	dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.WorldPosition.X)
+	dy := float64(math.Float32frombits(update.MoveProgressYBits)) - float64(unit.WorldPosition.Y)
 	if dx*dx+dy*dy > 225.0 {
 		update.MoveProgressFrame = s.Frame()
-		update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
-		update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
+		update.MoveProgressXBits = math.Float32bits(unit.WorldPosition.X)
+		update.MoveProgressYBits = math.Float32bits(unit.WorldPosition.Y)
 		return true
 	}
 	return s.Frame()-update.MoveProgressFrame <= s.TickRate()/2
@@ -910,8 +910,8 @@ func (s *Server) monsterMainConversationImpossible547210(unit *Object, update *M
 	if player == nil {
 		return false
 	}
-	dx := float64(player.CursorVec.X) - float64(unit.PosVec.X)
-	dy := float64(player.CursorVec.Y) - float64(unit.PosVec.Y)
+	dx := float64(player.CursorVec.X) - float64(unit.WorldPosition.X)
+	dy := float64(player.CursorVec.Y) - float64(unit.WorldPosition.Y)
 	return dx*dx+dy*dy >= 100.0
 }
 

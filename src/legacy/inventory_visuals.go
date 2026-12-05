@@ -59,7 +59,7 @@ func drawInventoryCurrentWeapon(win *gui.Window) int {
 	at := win.Parent().GlobalPos()
 	x, y := int32(at.X), int32(at.Y)
 	if item := inventoryEquippedWeaponDrawable(); item != nil {
-		item.PosVec = image.Pt(int(x+51), int(y+81))
+		item.WorldPosition = image.Pt(int(x+51), int(y+81))
 		if item.DrawFuncPtr != nil {
 			item.CallDrawUnchecked(inventoryViewportNative())
 		}
@@ -89,7 +89,7 @@ func drawInventoryAlternateWeapon(win *gui.Window) int {
 			item = shield
 		}
 		if item != nil {
-			item.PosVec = image.Pt(int(x+w/2), int(y+h/2))
+			item.WorldPosition = image.Pt(int(x+w/2), int(y+h/2))
 			if item.DrawFuncPtr != nil {
 				item.CallDrawUnchecked(inventoryViewportNative())
 			}
@@ -162,7 +162,7 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 		}
 	}
 	data.SetAlphaEnabled(false)
-	drawable.PosVec = image.Pt(int(x+25), int(y+25))
+	drawable.WorldPosition = image.Pt(int(x+25), int(y+25))
 	if drawable.DrawFuncPtr != nil {
 		drawable.CallDrawUnchecked(inventoryViewportNative())
 	}

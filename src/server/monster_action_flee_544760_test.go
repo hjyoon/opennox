@@ -11,7 +11,7 @@ import (
 func fleeMonsterTestObject544760(t *testing.T) *Object {
 	t.Helper()
 	unit := passiveMonsterTestObject547210(t)
-	unit.PosVec = types.Ptf(100, 200)
+	unit.WorldPosition = types.Ptf(100, 200)
 	unit.SpeedBase = 2
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0
@@ -69,7 +69,7 @@ func TestMonsterActionFlee544760GeneratesAndMoves(t *testing.T) {
 				t.Fatalf("path args = %d/%p", len(path), got)
 			}
 			generatedTarget = *target
-			path[0], path[1] = unit.PosVec, types.Ptf(120, 220)
+			path[0], path[1] = unit.WorldPosition, types.Ptf(120, 220)
 			return 2
 		},
 		followDetailedPath: func(*Object) bool { moves++; return false },
@@ -84,7 +84,7 @@ func TestMonsterActionFlee544760GeneratesAndMoves(t *testing.T) {
 func TestMonsterActionFlee544760EnemyRefreshesTarget(t *testing.T) {
 	unit := fleeMonsterTestObject544760(t)
 	update := unit.UpdateDataMonster()
-	enemy := &Object{PosVec: types.Ptf(110, 200)}
+	enemy := &Object{WorldPosition: types.Ptf(110, 200)}
 	update.CurrentEnemy = enemy
 	update.FleeRange = 50
 	update.DetailedPathCount = 3
@@ -96,7 +96,7 @@ func TestMonsterActionFlee544760EnemyRefreshesTarget(t *testing.T) {
 		moveAudio:          func(*Object) {},
 		pop:                func() int { return 0 },
 	})
-	if update.AIStackHead().ArgPos(0) != enemy.PosVec || update.DetailedPathCount != 0 {
+	if update.AIStackHead().ArgPos(0) != enemy.WorldPosition || update.DetailedPathCount != 0 {
 		t.Fatalf("enemy target/path = %v/%d", update.AIStackHead().ArgPos(0), update.DetailedPathCount)
 	}
 }

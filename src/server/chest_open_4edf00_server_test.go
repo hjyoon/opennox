@@ -47,7 +47,7 @@ func TestChestOpenNative4EDF00ObjectAndRayLayout(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.ObjSubClass", unsafe.Offsetof(Object{}.ObjSubClass), wantSubClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
 		{"Object.Shape", unsafe.Offsetof(Object{}.Shape), wantShape},
 		{"Object.Shape.Circle.Radius", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.Radius), wantCircleRadius},
 		{"Object.Shape.Box.Width", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Box) + unsafe.Offsetof(ShapeBox{}.Width), wantBoxW},
@@ -96,13 +96,13 @@ func TestChestOpenNative4EDF00BindsPointersLiveFieldsAndServices(t *testing.T) {
 		ObjFlags: object.Flags(0x80000001),
 	}
 	chest := &Object{
-		PosVec:       types.Pointf{X: 10, Y: 20},
-		InvFirstItem: item,
+		WorldPosition: types.Pointf{X: 10, Y: 20},
+		InvFirstItem:  item,
 	}
 	chest.Shape.Kind = ShapeKindBox
 	chest.Shape.Box.Width = 4
 	chest.Shape.Box.Height = 8
-	unit := &Object{PosVec: types.Pointf{X: 100, Y: 20}}
+	unit := &Object{WorldPosition: types.Pointf{X: 100, Y: 20}}
 
 	var traceRay *chestOpenRay4EDF00
 	var traceInputs []chestOpenRay4EDF00
@@ -147,8 +147,8 @@ func TestChestOpenNative4EDF00BindsPointersLiveFieldsAndServices(t *testing.T) {
 	if droppedPoint == nil || *droppedPoint != (types.Pointf{X: 33, Y: 50}) {
 		t.Fatalf("dropped point = %p %+v, want local (33,50)", droppedPoint, droppedPoint)
 	}
-	if droppedPoint == &chest.PosVec || droppedPoint == &unit.PosVec || uint32(item.ObjFlags) != 0x80000041 {
-		t.Fatalf("drop point aliases object or flags wrong: point=%p chest=%p unit=%p flags=%08x", droppedPoint, &chest.PosVec, &unit.PosVec, uint32(item.ObjFlags))
+	if droppedPoint == &chest.WorldPosition || droppedPoint == &unit.WorldPosition || uint32(item.ObjFlags) != 0x80000041 {
+		t.Fatalf("drop point aliases object or flags wrong: point=%p chest=%p unit=%p flags=%08x", droppedPoint, &chest.WorldPosition, &unit.WorldPosition, uint32(item.ObjFlags))
 	}
 	if want := []string{"trace", "trace", "trace", "refresh", "drop"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
@@ -159,11 +159,11 @@ func TestChestOpenNative4EDF00TraceFailureUsesLiveUnitAndCachesInventorySuccesso
 	second := &Object{Weight: 1}
 	first := &Object{Weight: 1, InvNextItem: second}
 	chest := &Object{
-		ObjSubClass:  0x100,
-		PosVec:       types.Pointf{X: 1, Y: 2},
-		InvFirstItem: first,
+		ObjSubClass:   0x100,
+		WorldPosition: types.Pointf{X: 1, Y: 2},
+		InvFirstItem:  first,
 	}
-	unit := &Object{PosVec: types.Pointf{X: 3, Y: 4}}
+	unit := &Object{WorldPosition: types.Pointf{X: 3, Y: 4}}
 	traceCalls := 0
 	var drops []struct {
 		item  *Object
@@ -173,7 +173,7 @@ func TestChestOpenNative4EDF00TraceFailureUsesLiveUnitAndCachesInventorySuccesso
 		mapTrace: func(*chestOpenRay4EDF00, *types.Pointf, *image.Point, uint8) int32 {
 			traceCalls++
 			if traceCalls == 3 {
-				unit.PosVec = types.Pointf{X: 30, Y: 40}
+				unit.WorldPosition = types.Pointf{X: 30, Y: 40}
 				return 0
 			}
 			return 1

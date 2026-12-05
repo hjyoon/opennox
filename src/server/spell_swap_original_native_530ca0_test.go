@@ -84,11 +84,11 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 		objects[i], ob[i] = tagOriginalAllocate530160[Object](t, &blocks)
 		updates[i], ub[i] = tagOriginalAllocate530160[PlayerUpdateData](t, &blocks)
 		players[i], pb[i] = tagOriginalAllocate530160[Player](t, &blocks)
-		*objects[i] = Object{ObjClass: object.Class(input.Classes[i]), ObjSubClass: object.SubClass(input.Subclasses[i]), ObjFlags: object.Flags(input.Flags[i]), Buffs: input.Buffs[i], PosVec: types.Ptf(math.Float32frombits(input.Positions[i][0]), math.Float32frombits(input.Positions[i][1])), UpdateData: unsafe.Pointer(updates[i])}
+		*objects[i] = Object{ObjClass: object.Class(input.Classes[i]), ObjSubClass: object.SubClass(input.Subclasses[i]), ObjFlags: object.Flags(input.Flags[i]), Buffs: input.Buffs[i], WorldPosition: types.Ptf(math.Float32frombits(input.Positions[i][0]), math.Float32frombits(input.Positions[i][1])), UpdateData: unsafe.Pointer(updates[i])}
 		updates[i].Player = players[i]
 		players[i].ViewportHalfWidth, players[i].ViewportHalfHeight = input.Dimensions[i][0], input.Dimensions[i][1]
 		if input.Kind == "update" {
-			ob[i].allow(unsafe.Pointer(&objects[i].PosVec), unsafe.Sizeof(objects[i].PosVec))
+			ob[i].allow(unsafe.Pointer(&objects[i].WorldPosition), unsafe.Sizeof(objects[i].WorldPosition))
 		}
 	}
 	obj := func(i int) *Object {
@@ -161,7 +161,7 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 		var objectUpdates, updatePlayers [4]int
 		var dimensions [4][2]uint16
 		for i, o := range objects {
-			positions[i], classes[i], subclasses[i], flags[i], buffs[i] = words(o.PosVec), uint32(o.ObjClass), uint32(o.ObjSubClass), uint32(o.ObjFlags), o.Buffs
+			positions[i], classes[i], subclasses[i], flags[i], buffs[i] = words(o.WorldPosition), uint32(o.ObjClass), uint32(o.ObjSubClass), uint32(o.ObjFlags), o.Buffs
 			objectUpdates[i], updatePlayers[i] = updateIndex(o.UpdateData), playerIndex(updates[i].Player)
 			dimensions[i] = [2]uint16{players[i].ViewportHalfWidth, players[i].ViewportHalfHeight}
 		}
@@ -185,9 +185,9 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 		case "spell":
 			record.Spell = 43
 		case "position-target":
-			objects[2].PosVec = types.Ptf(-17.5, 23.25)
+			objects[2].WorldPosition = types.Ptf(-17.5, 23.25)
 		case "position-caster":
-			objects[1].PosVec = types.Ptf(-77.5, 83.25)
+			objects[1].WorldPosition = types.Ptf(-77.5, 83.25)
 		case "invisible-target":
 			objects[2].Buffs |= 1
 		case "invisible-caster":
@@ -221,7 +221,7 @@ func swapOriginalRun530CA0(t *testing.T, input swapOriginalInput530CA0) json.Raw
 		Teleport: func(target *Object, at types.Pointf) {
 			p := words(at)
 			event("teleport", []any{index(target), p[0], p[1]})
-			target.PosVec = at
+			target.WorldPosition = at
 		},
 		SendPointFX: func(code netmsg.Op, at types.Pointf) { p := words(at); event("fx", []any{uint32(code), p[0], p[1]}) },
 		CastSound: func(id spell.ID) sound.ID {

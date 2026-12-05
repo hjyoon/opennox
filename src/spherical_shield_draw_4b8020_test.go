@@ -12,8 +12,8 @@ import (
 )
 
 func TestDrawSphericalShield4B8020HighAddress(t *testing.T) {
-	shield := &client.Drawable{PosVec: image.Pt(1, 2)}
-	target := &client.Drawable{PosVec: image.Pt(300, 400)}
+	shield := &client.Drawable{WorldPosition: image.Pt(1, 2)}
+	target := &client.Drawable{WorldPosition: image.Pt(300, 400)}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(shield)) <= uintptr(^uint32(0)) || uintptr(unsafe.Pointer(target)) <= uintptr(^uint32(0))) {
 		t.Skipf("allocator returned a low drawable address: shield=%p target=%p", shield, target)
 	}
@@ -31,7 +31,7 @@ func TestDrawSphericalShield4B8020HighAddress(t *testing.T) {
 			if dr != shield || x != 300 || y != 403 {
 				t.Fatalf("move = %p (%d,%d)", dr, x, y)
 			}
-			dr.PosVec = image.Pt(x, y)
+			dr.WorldPosition = image.Pt(x, y)
 		},
 		animate: func(dr *client.Drawable) int {
 			animated++
@@ -42,8 +42,8 @@ func TestDrawSphericalShield4B8020HighAddress(t *testing.T) {
 		},
 		delete: func(*client.Drawable) { deleted++ },
 	})
-	if got != 7 || moved != 1 || animated != 1 || deleted != 0 || shield.PosVec != image.Pt(300, 403) {
-		t.Fatalf("result=%d moved=%d animated=%d deleted=%d pos=%v", got, moved, animated, deleted, shield.PosVec)
+	if got != 7 || moved != 1 || animated != 1 || deleted != 0 || shield.WorldPosition != image.Pt(300, 403) {
+		t.Fatalf("result=%d moved=%d animated=%d deleted=%d pos=%v", got, moved, animated, deleted, shield.WorldPosition)
 	}
 }
 

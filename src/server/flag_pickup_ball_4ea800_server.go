@@ -149,7 +149,7 @@ func handleFlagBallGoalCollisionNative_4EA800(
 			},
 			informScore: deps.informScore,
 			pointFX: func(code uint32, obj *Object) {
-				deps.pointFX(code, obj.PosVec)
+				deps.pointFX(code, obj.WorldPosition)
 			},
 			setGameFlags:    deps.setGameFlags,
 			flagBallWinner:  deps.flagBallWinner,
@@ -169,15 +169,15 @@ func handleFlagBallGoalCollisionNative_4EA800(
 				(*GameBallUpdateData4EA800)(update).LastActiveMillis = ticks
 			},
 			moveToMarker: func(ball, marker *Object) {
-				deps.moveTo(ball, marker.PosVec)
+				deps.moveTo(ball, marker.WorldPosition)
 			},
 			ballStatus: func(state, netCode uint32) {
 				deps.ballStatus(uint8(state), uint16(netCode))
 			},
 			clearMotion: func(obj *Object) {
-				obj.VelVec.X = 0
-				obj.VelVec.Y = 0
-				obj.ForceVec.X = 0
+				obj.HorizontalVelocity.X = 0
+				obj.HorizontalVelocity.Y = 0
+				obj.MovementForce.X = 0
 				obj.ExternalAccel.Y = 0
 			},
 		},

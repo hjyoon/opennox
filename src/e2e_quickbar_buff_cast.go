@@ -72,7 +72,7 @@ func (f *e2eQuickbarBuffCast) prepare(key string) {
 		e2eError(fmt.Errorf("quickbar buff stock setup invalid: id=%s row=%d slot=%d duration=%d cost=%d", f.id, f.row, f.slot, f.duration, f.cost))
 		return
 	}
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16,
 		func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
@@ -112,7 +112,7 @@ func (f *e2eQuickbarBuffCast) prepare(key string) {
 }
 
 func (f *e2eQuickbarBuffCast) aim() {
-	pos := noxClient.Viewport().ToScreenPos(image.Pt(int(f.npc.PosVec.X), int(f.npc.PosVec.Y)))
+	pos := noxClient.Viewport().ToScreenPos(image.Pt(int(f.npc.WorldPosition.X), int(f.npc.WorldPosition.Y)))
 	e2eQueueInput(&seat.MouseMoveEvent{Pos: pos, Relative: false})
 }
 

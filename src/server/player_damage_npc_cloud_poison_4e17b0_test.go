@@ -117,7 +117,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0CachedLiveAndPosition(t *testing.T) {
 				live, freeLive := alloc.NewHigh(MonsterUpdateData{})
 				t.Cleanup(freeLive)
 				*live = MonsterUpdateData{LastHitKind: 31, LastHitCode: 33, DamageCarryBits: math.Float32bits(-0.5), ElectricHitTicks: 88}
-				liveBefore, oldPos := *live, cloud.PrevPos
+				liveBefore, oldPos := *live, cloud.PreviousPosition
 				mutate := func(at string) {
 					if stage == at {
 						target.UpdateData = unsafe.Pointer(live)
@@ -130,7 +130,7 @@ func TestPlayerDamageNPCCloudPoison4E17B0CachedLiveAndPosition(t *testing.T) {
 							t.Fatal("exclusion prefix")
 						}
 						mutate("excluded")
-						cloud.PrevPos = types.Ptf(200, 300)
+						cloud.PreviousPosition = types.Ptf(200, 300)
 						return excluded
 					},
 					BlockDirection: func(got *Object, pos types.Pointf) bool {

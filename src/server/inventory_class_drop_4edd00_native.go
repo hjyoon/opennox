@@ -38,7 +38,7 @@ func respawnInventoryClassNative4EDD00(
 		},
 		detachInventory: deps.detachInventory,
 		ownerPosition: func(owner *Object) *types.Pointf {
-			return &owner.PosVec
+			return &owner.WorldPosition
 		},
 		randomReachable: deps.randomReachable,
 		loadPointY: func(point *types.Pointf) float32 {
@@ -82,7 +82,7 @@ func dropCarriedFlagsNative4EDD70(
 			return item.InvNextItem
 		},
 		playerPosition: func(player *Object) *types.Pointf {
-			return &player.PosVec
+			return &player.WorldPosition
 		},
 		randomReachable: deps.randomReachable,
 		drop:            deps.drop,

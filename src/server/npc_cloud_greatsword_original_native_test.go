@@ -109,7 +109,7 @@ func cloudGreatSwordOriginalR77(t *testing.T, partial bool) {
 			hp1, hp2 := cloudGreatSwordAllocateR77[HealthData](t), cloudGreatSwordAllocateR77[HealthData](t)
 			*target = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(entry), InvFirstItem: item}
 			*source = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(sourceUpdate)}
-			*cloud = Object{TypeInd: 1174, ObjClass: object.Class(0x110000), PrevPos: types.Ptf(17, 9), ObjOwner: source}
+			*cloud = Object{TypeInd: 1174, ObjClass: object.Class(0x110000), PreviousPosition: types.Ptf(17, 9), ObjOwner: source}
 			*entry = MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(.5), DamageCarryBits: math.Float32bits(.25), LastHitKind: 99, LastHitCode: 77, WeaponEquipFlags: 0x400}
 			entry.AIStack[0].Action = want.Input.Action
 			*live = MonsterUpdateData{LastHitKind: 31, LastHitCode: 33}

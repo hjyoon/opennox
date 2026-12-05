@@ -43,7 +43,7 @@ func MonsterCastDirect541300(id int32, unit *Object, arg *SpellAcceptArg, cast f
 		}
 		MonsterMorphToPlayer4FAAF0(unit)
 	}
-	unit.Direction2 = DirFromVec(arg.Pos.Sub(unit.PosVec))
+	unit.Direction2 = DirFromVec(arg.Pos.Sub(unit.WorldPosition))
 	cast(id, unit, arg)
 	if update.StatusFlags.Has(object.MonStatusBot) {
 		MonsterMorphFromPlayer4FAAC0(unit)

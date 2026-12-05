@@ -158,7 +158,7 @@ func TestPlayerDamageNPCEnvironmentPrecisionOriginal4E17B0Native(t *testing.T) {
 					return false
 				},
 				BlockDirection: func(got *Object, pos types.Pointf) bool {
-					if got != v || w == nil || pos != w.PrevPos {
+					if got != v || w == nil || pos != w.PreviousPosition {
 						t.Fatal("changed original facing inputs")
 					}
 					faces++

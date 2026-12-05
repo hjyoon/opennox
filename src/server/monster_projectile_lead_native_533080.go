@@ -9,11 +9,11 @@ func MonsterProjectileLead533080(unit, target *Object, speed float32, output *ty
 	add, sub := monsterMissileAdd533080, monsterMissileSub533080
 	mul, div, spill := monsterMissileMul533080, monsterMissileDiv533080, monsterMissileSpill533080
 	load, memory := monsterMissileLoadF32_533080, monsterMissileMemoryF32_533080
-	dx := sub(load(target.PosVec.X), memory(unit.PosVec.X))
-	dy := sub(load(target.PosVec.Y), memory(unit.PosVec.Y))
+	dx := sub(load(target.WorldPosition.X), memory(unit.WorldPosition.X))
+	dy := sub(load(target.WorldPosition.Y), memory(unit.WorldPosition.Y))
 	travel := div(monsterMissileSqrt533080(add(mul(dy, dy), mul(dx, dx))), memory(speed))
-	output.X = spill(add(mul(travel, memory(target.VelVec.X)), memory(target.PosVec.X)))
-	output.Y = spill(add(mul(travel, memory(target.VelVec.Y)), memory(target.PosVec.Y)))
+	output.X = spill(add(mul(travel, memory(target.HorizontalVelocity.X)), memory(target.WorldPosition.X)))
+	output.Y = spill(add(mul(travel, memory(target.HorizontalVelocity.Y)), memory(target.WorldPosition.Y)))
 	return target
 }
 

@@ -19,8 +19,8 @@ func TestObjectDistance4E6C00ShapeContracts(t *testing.T) {
 	}{
 		{
 			name: "center distance",
-			a:    server.Object{PosVec: types.Ptf(0, 0)},
-			b:    server.Object{PosVec: types.Ptf(3, 4)},
+			a:    server.Object{WorldPosition: types.Ptf(0, 0)},
+			b:    server.Object{WorldPosition: types.Ptf(3, 4)},
 			want: 5,
 		},
 		{
@@ -38,7 +38,7 @@ func TestObjectDistance4E6C00ShapeContracts(t *testing.T) {
 		{
 			name: "unrecognized shape ignored",
 			a:    unrecognized,
-			b:    server.Object{PosVec: types.Ptf(6, 8)},
+			b:    server.Object{WorldPosition: types.Ptf(6, 8)},
 			want: 10,
 		},
 	}
@@ -62,12 +62,12 @@ func TestObjectDistance4E6C00X87UnorderedAndFloor(t *testing.T) {
 		{
 			name: "overlap clamps",
 			a:    boxDistanceObject4E6C00(0, 0, 20, 20),
-			b:    server.Object{PosVec: types.Ptf(1, 0)},
+			b:    server.Object{WorldPosition: types.Ptf(1, 0)},
 			want: minimum,
 		},
 		{
 			name: "position NaN clamps",
-			a:    server.Object{PosVec: types.Ptf(float32(math.NaN()), 0)},
+			a:    server.Object{WorldPosition: types.Ptf(float32(math.NaN()), 0)},
 			b:    server.Object{},
 			want: minimum,
 		},
@@ -115,7 +115,7 @@ func TestObjectDistanceShapeExtent4E6C00RoundsOnlyHeight(t *testing.T) {
 }
 
 func TestObjectDistance4E6C00InfinityAndNil(t *testing.T) {
-	a := server.Object{PosVec: types.Ptf(float32(math.Inf(1)), 0)}
+	a := server.Object{WorldPosition: types.Ptf(float32(math.Inf(1)), 0)}
 	if got := objectDistance_4E6C00(&a, &server.Object{}); !math.IsInf(got, 1) {
 		t.Fatalf("positive infinity = %v, want +Inf", got)
 	}
@@ -139,14 +139,14 @@ func TestObjectDistance4E6C00InfinityAndNil(t *testing.T) {
 }
 
 func circleDistanceObject4E6C00(x, radius float32) server.Object {
-	obj := server.Object{PosVec: types.Ptf(x, 0)}
+	obj := server.Object{WorldPosition: types.Ptf(x, 0)}
 	obj.Shape.Kind = server.ShapeKindCircle
 	obj.Shape.Circle.Radius = radius
 	return obj
 }
 
 func boxDistanceObject4E6C00(x, y, width, height float32) server.Object {
-	obj := server.Object{PosVec: types.Ptf(x, y)}
+	obj := server.Object{WorldPosition: types.Ptf(x, y)}
 	obj.Shape.Kind = server.ShapeKindBox
 	obj.Shape.Box.Width = width
 	obj.Shape.Box.Height = height

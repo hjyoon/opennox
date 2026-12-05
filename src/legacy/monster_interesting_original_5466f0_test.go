@@ -150,7 +150,7 @@ func interestingWorldNew5466F0(t *testing.T, row interestingRow5466F0) *interest
 	w.Unit.ObjClass = object.Class(row.Input.Cls)
 	w.Unit.ObjSubClass = object.SubClass(row.Input.Subclass)
 	w.Unit.UpdateData = unsafe.Pointer(w.data(row.Input.Update))
-	w.Unit.PosVec = interestingPoint5466F0(row.Input.Position)
+	w.Unit.WorldPosition = interestingPoint5466F0(row.Input.Position)
 	for i, d := range w.Data {
 		d.HeardSoundID = row.Input.Marker[i]
 		d.HeardSoundFrame = row.Input.Stamp[i]
@@ -276,9 +276,9 @@ func (w *interestingWorld5466F0) mutate(t *testing.T, row interestingRow5466F0, 
 			}
 		case "position":
 			if m.Value != 0 {
-				w.Unit.PosVec = interestingPoint5466F0([2]uint32{0x7f812345, 0xff800000})
+				w.Unit.WorldPosition = interestingPoint5466F0([2]uint32{0x7f812345, 0xff800000})
 			} else {
-				w.Unit.PosVec = interestingPoint5466F0([2]uint32{0x80000000, 1})
+				w.Unit.WorldPosition = interestingPoint5466F0([2]uint32{0x80000000, 1})
 			}
 		case "frame":
 			if m.Value != 0 {
@@ -304,7 +304,7 @@ func (w *interestingWorld5466F0) mutate(t *testing.T, row interestingRow5466F0, 
 	}
 }
 func (w *interestingWorld5466F0) state() interestingState5466F0 {
-	s := interestingState5466F0{Update: -1, Cls: uint32(w.Unit.ObjClass), Subclass: uint32(w.Unit.ObjSubClass), Position: [2]uint32{math.Float32bits(w.Unit.PosVec.X), math.Float32bits(w.Unit.PosVec.Y)}, Frame: w.Frame, FPS: w.FPS, RNG: w.RNG}
+	s := interestingState5466F0{Update: -1, Cls: uint32(w.Unit.ObjClass), Subclass: uint32(w.Unit.ObjSubClass), Position: [2]uint32{math.Float32bits(w.Unit.WorldPosition.X), math.Float32bits(w.Unit.WorldPosition.Y)}, Frame: w.Frame, FPS: w.FPS, RNG: w.RNG}
 	for i, d := range w.Data {
 		if w.Unit.UpdateData == unsafe.Pointer(d) {
 			s.Update = i
@@ -364,9 +364,9 @@ func (w *interestingWorld5466F0) check(t *testing.T, row interestingRow5466F0) {
 				}
 				write(unsafe.Pointer(&w.Unit.UpdateData), uintptr(unsafe.Pointer(ptr)), unsafe.Sizeof(uintptr(0)))
 			case "x":
-				write(unsafe.Pointer(&w.Unit.PosVec.X), uintptr(v), 4)
+				write(unsafe.Pointer(&w.Unit.WorldPosition.X), uintptr(v), 4)
 			case "y":
-				write(unsafe.Pointer(&w.Unit.PosVec.Y), uintptr(v), 4)
+				write(unsafe.Pointer(&w.Unit.WorldPosition.Y), uintptr(v), 4)
 			case "subclass":
 				write(unsafe.Pointer(&w.Unit.ObjSubClass), uintptr(v), 4)
 			case "class":
@@ -443,7 +443,7 @@ func TestMonsterInterestingOriginal5466F0(t *testing.T) {
 func interestingLayoutCheck5466F0(t *testing.T) {
 	t.Helper()
 	got := monsterInterestingOriginalLayout5466F0()
-	want := [10]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.ObjSubClass), unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundID), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundX), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundFrame), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Started)}
+	want := [10]uintptr{unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.ObjSubClass), unsafe.Offsetof(server.Object{}.WorldPosition), unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundID), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundX), unsafe.Offsetof(server.MonsterUpdateData{}.HeardSoundFrame), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Started)}
 	if got != want {
 		t.Fatal("independent C/Go native layouts", got, want)
 	}

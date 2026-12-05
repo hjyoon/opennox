@@ -34,8 +34,8 @@ func TestAIGuardLocation546010NativeDependencyPipeline(t *testing.T) {
 			s.SetFrame(702) // Past the original ten-second UNDER_ATTACK window.
 			unit.ObjFlags, unit.ObjClass = object.FlagActive|object.FlagEnabled, object.ClassMonster
 			unit.TypeInd = 1 // Avoid the unloaded registry's zero-valued Plant/Mimic IDs.
-			unit.PosVec, unit.PrevPos, unit.NetCode = tc.pos, tc.pos, 0
-			enemy.PosVec = types.Ptf(1278, 2147)
+			unit.WorldPosition, unit.PreviousPosition, unit.NetCode = tc.pos, tc.pos, 0
+			enemy.WorldPosition = types.Ptf(1278, 2147)
 			update := unit.UpdateDataMonster()
 			*update = server.MonsterUpdateData{Aggression: 0.5, SightRange: 500, CurrentEnemy: enemy}
 			update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_GUARD), Started: 1}

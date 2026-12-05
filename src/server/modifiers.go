@@ -747,7 +747,7 @@ func (s *Server) ApplyFireModifier_4E0550(effect unsafe.Pointer, weapon, owner, 
 		// Both original __ftol calls truncate to signed qword and expose its
 		// low dword. Native int conversions differ for out-of-range values.
 		target.CallDamage(owner, weapon, int(x87TruncSignedQwordLow566DCC(float64(coefficient))), object.DamageExplosion)
-		s.SendSparkExplosionFX_5231B0(target.PosVec, byte(x87TruncSignedQwordLow566DCC(float64(coefficient)*10.0)))
+		s.SendSparkExplosionFX_5231B0(target.WorldPosition, byte(x87TruncSignedQwordLow566DCC(float64(coefficient)*10.0)))
 		s.Audio.EventObj(sound.SoundWeaponEffectFire, target, 0, 0)
 	}
 }

@@ -21,7 +21,7 @@ func TestMonsterSearchEdibleNativeLayout544A00(t *testing.T) {
 	TestMonsterDodgeablesNativeLayout547C50(t)
 	unit, update, item := server.Object{}, server.MonsterUpdateData{}, server.AIStackItem{}
 	prefix := unsafe.Offsetof(unit.ScriptPickup) + unsafe.Sizeof(unit.ScriptPickup)
-	want := [11]uintptr{unsafe.Offsetof(unit.ObjClass), unsafe.Offsetof(unit.ObjSubClass), unsafe.Offsetof(unit.PosVec), unsafe.Offsetof(unit.PoisonLevel), unsafe.Offsetof(unit.UpdateData), prefix, unsafe.Offsetof(update.AIStackIndex), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(item), unsafe.Offsetof(item.Args), unsafe.Offsetof(item.Started)}
+	want := [11]uintptr{unsafe.Offsetof(unit.ObjClass), unsafe.Offsetof(unit.ObjSubClass), unsafe.Offsetof(unit.WorldPosition), unsafe.Offsetof(unit.PoisonLevel), unsafe.Offsetof(unit.UpdateData), prefix, unsafe.Offsetof(update.AIStackIndex), unsafe.Offsetof(update.AIStack), unsafe.Sizeof(item), unsafe.Offsetof(item.Args), unsafe.Offsetof(item.Started)}
 	if got := edibleOriginalLayout544A00(); got != want {
 		t.Fatal("independent native object/MUD/stack layouts", got, want)
 	}
@@ -40,7 +40,7 @@ func TestMonsterSearchEdibleActualCBefore544A00(t *testing.T) {
 		s, unit, update, owner := monsterMainBlockLegacyFixture547210(t)
 		food, freeFood := alloc.NewHigh(server.Object{})
 		t.Cleanup(freeFood)
-		*food = server.Object{ObjClass: object.ClassFood, ObjFlags: object.FlagActive | object.FlagEnabled, PosVec: types.Ptf(320, 300), NewPos: types.Ptf(320, 300)}
+		*food = server.Object{ObjClass: object.ClassFood, ObjFlags: object.FlagActive | object.FlagEnabled, WorldPosition: types.Ptf(320, 300), NextPosition: types.Ptf(320, 300)}
 		food.Shape.Kind = server.ShapeKindCenter
 		s.Map.AddObjectToIndex(food)
 		t.Cleanup(func() { s.Map.RemoveObjectFromIndex(food) })

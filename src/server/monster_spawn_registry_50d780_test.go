@@ -79,7 +79,7 @@ func TestMonsterSpawnRegister50E030BuildsBomberGlyph(t *testing.T) {
 	s.MonsterSpawnInit50D780()
 	generator, _ := monsterSpawnTestGenerator50D780(0)
 	spawned, update := monsterSpawnTestMonster50D780(object.SubClass(object.MonsterBomber))
-	spawned.PosVec = types.Ptf(123.5, 456.25)
+	spawned.WorldPosition = types.Ptf(123.5, 456.25)
 	update.BomberGlyphSpell1 = 7
 	update.BomberGlyphSpell2 = 0
 	update.BomberGlyphSpell3 = 11
@@ -99,7 +99,7 @@ func TestMonsterSpawnRegister50E030BuildsBomberGlyph(t *testing.T) {
 	if glyphData.Spells[:3][0] != 7 || glyphData.Spells[:3][1] != 0 || glyphData.Spells[:3][2] != 11 {
 		t.Fatalf("glyph spells = %v", glyphData.Spells[:3])
 	}
-	if glyphData.SpellsCnt != 2 || glyphData.SpellArg.Obj != nil || glyphData.SpellArg.Pos != spawned.PosVec {
+	if glyphData.SpellsCnt != 2 || glyphData.SpellArg.Obj != nil || glyphData.SpellArg.Pos != spawned.WorldPosition {
 		t.Fatalf("glyph count/arg = %d/%#v", glyphData.SpellsCnt, glyphData.SpellArg)
 	}
 	if inventoryOwner != spawned || inventoryItem != glyph || report != 1 {

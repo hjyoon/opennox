@@ -46,19 +46,19 @@ func monsterDeathOrdinaryExplosionRuntime549D80(runtime MonsterDeadCallbackRunti
 			return 0
 		},
 		Push: func(pointOwner *Object, outer, inner, force float32, source *Object, _, _ uintptr) uint32 {
-			runtime.PushUnits(pointOwner.PosVec, outer, inner, force, source)
+			runtime.PushUnits(pointOwner.WorldPosition, outer, inner, force, source)
 			return 0
 		},
 		Damage: func(pointOwner *Object, outer, inner float32, damage, typ uint32, source, _ *Object) uint32 {
-			runtime.DamageUnits(pointOwner.PosVec, outer, inner, int(int32(damage)), object.DamageType(typ), source)
+			runtime.DamageUnits(pointOwner.WorldPosition, outer, inner, int(int32(damage)), object.DamageType(typ), source)
 			return 0
 		},
 		Spark: func(pointOwner *Object, code uint32) uint32 {
-			runtime.SparkExplosion(pointOwner.PosVec, byte(code))
+			runtime.SparkExplosion(pointOwner.WorldPosition, byte(code))
 			return 0
 		},
 		Point: func(code uint32, pointOwner *Object) uint32 {
-			runtime.PointFX(netmsg.Op(code), pointOwner.PosVec)
+			runtime.PointFX(netmsg.Op(code), pointOwner.WorldPosition)
 			return 0
 		},
 		Audio: func(id uint32, unit *Object, _, _ uint32) uint32 {

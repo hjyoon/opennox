@@ -48,10 +48,10 @@ func rewardAnkhReplaceNative4F2110(deps rewardAnkhReplaceNativeDeps4F2110) {
 		randomInt: deps.randomInt,
 		newObject: deps.newObject,
 		loadPosX: func(object *Object) float32 {
-			return object.PosVec.X
+			return object.WorldPosition.X
 		},
 		loadPosY: func(object *Object) float32 {
-			return object.PosVec.Y
+			return object.WorldPosition.Y
 		},
 		createAt:      deps.runtime.CreateAt,
 		delayedDelete: deps.runtime.DelayedDelete,

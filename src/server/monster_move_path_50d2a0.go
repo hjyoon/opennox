@@ -97,7 +97,7 @@ func buildMonsterWaypointRoute_50D2A0(unit *Object, target types.Pointf, findWay
 	status := monsterWaypointPathOK547F70
 	searchedWaypointGraph := false
 	if findWaypoint != nil {
-		start := findWaypoint(unit, &unit.PosVec)
+		start := findWaypoint(unit, &unit.WorldPosition)
 		end := findWaypoint(unit, &target)
 		if start != nil && end != nil && start != end {
 			count, status = buildWaypointRoute_547F70(start, end, update.Waypoints[:], 0x80)
@@ -139,8 +139,8 @@ func advanceMonsterWaypointRoute_50D2E0(unit *Object, hooks monsterMovementHooks
 		}
 		// 0050D305..0050D325 retain both differences and squares at
 		// x87 precision 53 with chop rounding; there is no binary32 spill.
-		dx := monsterMoveToRunAddChop53_544434(float64(waypoint.PosVec.X), -float64(unit.PosVec.X))
-		dy := monsterMoveToRunAddChop53_544434(float64(waypoint.PosVec.Y), -float64(unit.PosVec.Y))
+		dx := monsterMoveToRunAddChop53_544434(float64(waypoint.WorldPosition.X), -float64(unit.WorldPosition.X))
+		dy := monsterMoveToRunAddChop53_544434(float64(waypoint.WorldPosition.Y), -float64(unit.WorldPosition.Y))
 		ySquare := monsterMoveToRunSquareChop53_544434(dy)
 		xSquare := monsterMoveToRunSquareChop53_544434(dx)
 		distance2 := monsterMoveToRunAddChop53_544434(ySquare, xSquare)
@@ -160,14 +160,14 @@ func advanceMonsterWaypointRoute_50D2E0(unit *Object, hooks monsterMovementHooks
 			}
 		}
 		if hooks.setDetailedPath != nil {
-			hooks.setDetailedPath(unit, &waypoint.PosVec)
+			hooks.setDetailedPath(unit, &waypoint.WorldPosition)
 		}
 		if update.DetailedPathResult() == DetailedPathComplete {
 			// OpenNox writes the exact waypoint into the spare slot.
 			// GAME.EXE 0050D37E and 0050D385 write to the last occupied slot.
 			sparePointIndex := int(update.DetailedPathCount)
 			if sparePointIndex >= 0 && sparePointIndex < len(update.DetailedPathPoints) {
-				update.DetailedPathPoints[sparePointIndex] = waypoint.PosVec
+				update.DetailedPathPoints[sparePointIndex] = waypoint.WorldPosition
 			}
 		}
 	}
@@ -184,8 +184,8 @@ func moveMonsterTowardTarget_50D5A0(unit *Object, target types.Pointf, hooks mon
 	// 0050D5BA..0050D5EB retain the differences and both squares at
 	// precision 53 with chop rounding; unlike 0050D3B0, there is no
 	// binary32 spill. Preserve Y-square, X-square, sum and square-root order.
-	dx := monsterMoveToRunAddChop53_544434(float64(target.X), -float64(unit.PosVec.X))
-	dy := monsterMoveToRunAddChop53_544434(float64(target.Y), -float64(unit.PosVec.Y))
+	dx := monsterMoveToRunAddChop53_544434(float64(target.X), -float64(unit.WorldPosition.X))
+	dy := monsterMoveToRunAddChop53_544434(float64(target.Y), -float64(unit.WorldPosition.Y))
 	ySquare := monsterMoveToRunSquareChop53_544434(dy)
 	xSquare := monsterMoveToRunSquareChop53_544434(dx)
 	square := monsterMoveToRunAddChop53_544434(ySquare, xSquare)
@@ -202,7 +202,7 @@ func moveMonsterTowardTarget_50D5A0(unit *Object, target types.Pointf, hooks mon
 	if unit.ObjFlags.Has(object.FlagAirborne) {
 		traceFlags = MapTraceIgnoreWindows
 	}
-	directPathClear := hooks.trace(unit.PosVec, target, traceFlags)
+	directPathClear := hooks.trace(unit.WorldPosition, target, traceFlags)
 	pathCount := update.DetailedPathCount
 	frame := hooks.frame()
 	if !directPathClear {

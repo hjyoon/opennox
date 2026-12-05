@@ -114,7 +114,7 @@ func (f *e2eSecretWallTouchFixture) prepare() {
 		e2eError(fmt.Errorf("secret-wall touch requires a real connected G_Crypts player"))
 		return
 	}
-	f.original = f.unit.PosVec
+	f.original = f.unit.WorldPosition
 	walls := noxServer.Walls.All()
 	sort.SliceStable(walls, func(i, j int) bool {
 		return walls[i].Pos().Sub(f.original).Len() < walls[j].Pos().Sub(f.original).Len()
@@ -185,8 +185,8 @@ func (f *e2eSecretWallTouchFixture) binding() bool {
 }
 
 func (f *e2eSecretWallTouchFixture) baseline() bool {
-	if !f.binding() || f.unit.PosVec.Sub(f.start).Len() > 2 ||
-		types.Ptf(float32(noxClient.ClientPlayerUnit().PosVec.X), float32(noxClient.ClientPlayerUnit().PosVec.Y)).Sub(f.start).Len() > 3 {
+	if !f.binding() || f.unit.WorldPosition.Sub(f.start).Len() > 2 ||
+		types.Ptf(float32(noxClient.ClientPlayerUnit().WorldPosition.X), float32(noxClient.ClientPlayerUnit().WorldPosition.Y)).Sub(f.start).Len() > 3 {
 		return false
 	}
 	f.outcome.beforeState, f.outcome.beforeDelay = f.secret.State, f.secret.OpenDelay
@@ -208,7 +208,7 @@ func (f *e2eSecretWallTouchFixture) input(sign float32) {
 	aim := f.center.Add(f.normal.Mul(112 * sign))
 	mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(aim.X), int(aim.Y)))
 	e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse}, &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
-	e2eLog.Printf("SECRET WALL INPUT: sign=%g frame=%d mouse=%v player=%v", sign, f.frame, mouse, f.unit.PosVec)
+	e2eLog.Printf("SECRET WALL INPUT: sign=%g frame=%d mouse=%v player=%v", sign, f.frame, mouse, f.unit.WorldPosition)
 }
 
 func (f *e2eSecretWallTouchFixture) observeOpening() bool {
@@ -216,7 +216,7 @@ func (f *e2eSecretWallTouchFixture) observeOpening() bool {
 		e2eError(fmt.Errorf("secret-wall binding, delay, or duplicate sound failed during contact"))
 		return true
 	}
-	f.outcome.moved = f.outcome.moved || f.unit.PosVec.Sub(f.start).Len() > 5
+	f.outcome.moved = f.outcome.moved || f.unit.WorldPosition.Sub(f.start).Len() > 5
 	f.outcome.contact = f.outcome.contact || f.unit.UpdateDataPlayer().CollisionWall == f.wall
 	if f.secret.State == 4 || f.secret.State == 3 {
 		f.outcome.progress |= uint32(1) << f.secret.OpenDelay
@@ -239,7 +239,7 @@ func (f *e2eSecretWallTouchFixture) observeOpening() bool {
 		f.lastLog = noxServer.Frame()
 		e2eLog.Printf("SECRET WALL WAIT: state=%d delay=%d contact=%t progress=%#x sounds=%d collision=%p player=%v elapsed=%d",
 			f.secret.State, f.secret.OpenDelay, f.outcome.contact, f.outcome.progress, f.outcome.sounds,
-			f.unit.UpdateDataPlayer().CollisionWall, f.unit.PosVec, noxServer.Frame()-f.frame)
+			f.unit.UpdateDataPlayer().CollisionWall, f.unit.WorldPosition, noxServer.Frame()-f.frame)
 	}
 	return false
 }
@@ -254,14 +254,14 @@ func (f *e2eSecretWallTouchFixture) observeCrossing(index int, sign float32) boo
 		return sign * (delta.X*f.normal.X + delta.Y*f.normal.Y)
 	}
 	drawable := noxClient.ClientPlayerUnit()
-	clientPos := types.Ptf(float32(drawable.PosVec.X), float32(drawable.PosVec.Y))
+	clientPos := types.Ptf(float32(drawable.WorldPosition.X), float32(drawable.WorldPosition.Y))
 	threshold := f.unit.Shape.Circle.Radius + 16
-	f.outcome.crossed[index] = projection(f.unit.PosVec) >= threshold
+	f.outcome.crossed[index] = projection(f.unit.WorldPosition) >= threshold
 	f.outcome.clientCrossed[index] = projection(clientPos) >= threshold
 	if !f.outcome.crossed[index] || !f.outcome.clientCrossed[index] {
 		return false
 	}
-	e2eLog.Printf("SECRET WALL CROSS PASS: sign=%g server=%v client=%v state=3 delay=23 sounds=%d", sign, f.unit.PosVec, clientPos, f.outcome.sounds)
+	e2eLog.Printf("SECRET WALL CROSS PASS: sign=%g server=%v client=%v state=3 delay=23 sounds=%d", sign, f.unit.WorldPosition, clientPos, f.outcome.sounds)
 	return true
 }
 

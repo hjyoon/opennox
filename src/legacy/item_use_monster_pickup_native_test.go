@@ -140,14 +140,14 @@ func TestNativeMonsterPickupCABI544B90(t *testing.T) {
 				data := game4ConsumerValue(t, server.MonsterUpdateData{})
 				actor.ObjClass = object.ClassMonster
 				actor.UpdateData = unsafe.Pointer(data)
-				actor.PosVec = types.Ptf(math.Float32frombits(in.Origin[0]), math.Float32frombits(in.Origin[1]))
+				actor.WorldPosition = types.Ptf(math.Float32frombits(in.Origin[0]), math.Float32frombits(in.Origin[1]))
 				data.AIStackIndex = int8(in.StackSlot)
 				head := data.AIStackHead()
 				head.Action = uint32(ai.ACTION_PICKUP_OBJECT)
 				if in.Item != nil {
 					item := game4ConsumerValue(t, server.Object{
 						ObjClass: object.ClassFood, ObjSubClass: 0x10,
-						PosVec: types.Ptf(math.Float32frombits(in.TargetPos[0]), math.Float32frombits(in.TargetPos[1])),
+						WorldPosition: types.Ptf(math.Float32frombits(in.TargetPos[0]), math.Float32frombits(in.TargetPos[1])),
 					})
 					head.SetArgs(item)
 				}

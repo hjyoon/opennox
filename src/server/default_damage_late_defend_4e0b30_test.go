@@ -49,7 +49,7 @@ func TestDefaultDamageWorld4E0B30LateDefendAfterEarlierCallbacks(t *testing.T) {
 				r.CanApplyLateDefend = func(*ModifierEff) bool { return true }
 				r.ApplyLateDefend = func(m *ModifierEff, item, owner, weapon, attacker *Object, d int32, typ object.DamageType) int32 {
 					if m != liveEffect || item != live || owner != target || weapon != nil || attacker != source || d != 4 || typ != object.DamageAirborneElectric ||
-						target.DamageOrigin != source.PrevPos || target.DamageSource != stale || target.DamageType != 99 || target.DamageFrame != 77 {
+						target.DamageOrigin != source.PreviousPosition || target.DamageSource != stale || target.DamageType != 99 || target.DamageFrame != 77 {
 						t.Fatal("late Defend used stale records or ran outside the original hit prefix")
 					}
 					events = append(events, "live defend")
@@ -258,7 +258,7 @@ func TestDefaultDamageWorld4E0B30LateDefendNilInitFaultAtUse(t *testing.T) {
 				}
 			}()
 			if npc {
-				if caught == nil || !slices.Equal(events, []string{"buff"}) || target.DamageType != 99 || target.DamageFrame != 77 || target.DamageOrigin != source.PrevPos {
+				if caught == nil || !slices.Equal(events, []string{"buff"}) || target.DamageType != 99 || target.DamageFrame != 77 || target.DamageOrigin != source.PreviousPosition {
 					t.Fatalf("original fault prefix: caught=%v events=%v", caught, events)
 				}
 			} else if caught != nil || !slices.Equal(events, []string{"buff", "HP"}) {

@@ -31,11 +31,11 @@ func TestPlayerDamagePossessionPierceNativeCallback4E17B0(t *testing.T) {
 				live := &server.PlayerUpdateData{Player: newPlayer, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 				sourceUD, sourcePlayerUD := &server.MonsterUpdateData{}, &server.PlayerUpdateData{Player: sourcePlayer, State: server.PlayerState13}
 				target := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(cached), HealthData: &server.HealthData{Cur: 60, Max: 60}, Material: 0x4000, Damage: playerDamageMeleeCallbackNative4E17B0()}
-				source := &server.Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(sourceUD), PrevPos: types.Ptf(44, 7)}
+				source := &server.Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(sourceUD), PreviousPosition: types.Ptf(44, 7)}
 				if playerSource {
 					source.ObjClass, source.UpdateData = object.ClassPlayer, unsafe.Pointer(sourcePlayerUD)
 				}
-				arrow := &server.Object{TypeInd: 529, ObjClass: object.Class(0x05200001), ObjSubClass: 0x10, PrevPos: types.Ptf(20, 0), ObjOwner: source, InitData: unsafe.Pointer(&server.ModifierInitData{})}
+				arrow := &server.Object{TypeInd: 529, ObjClass: object.Class(0x05200001), ObjSubClass: 0x10, PreviousPosition: types.Ptf(20, 0), ObjOwner: source, InitData: unsafe.Pointer(&server.ModifierInitData{})}
 				if pure {
 					arrow.ObjClass = object.ClassMissile
 				}

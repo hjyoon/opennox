@@ -29,7 +29,7 @@ func TestWaterBarrelUpdate53CB90NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"class", unsafe.Offsetof(Object{}.ObjClass), wantClass},
-		{"position", unsafe.Offsetof(Object{}.PosVec), wantPosition},
+		{"position", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
 		{"creation frame", unsafe.Offsetof(Object{}.LifetimeStartFrame), wantCreated},
 		{"circle radius", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.Radius), wantRadius},
 	} {
@@ -82,13 +82,13 @@ func TestWaterBarrelUpdate53CB90AgeAndWrap(t *testing.T) {
 }
 
 func TestWaterBarrelUpdate53CB90FireFilterRectAndAudioOrder(t *testing.T) {
-	source := &Object{LifetimeStartFrame: 100, PosVec: types.Ptf(100, 200)}
-	fire := &Object{ObjClass: object.ClassFire, PosVec: types.Ptf(100, 200)}
-	boundary := &Object{ObjClass: object.ClassFire, PosVec: types.Ptf(145, 200)}
+	source := &Object{LifetimeStartFrame: 100, WorldPosition: types.Ptf(100, 200)}
+	fire := &Object{ObjClass: object.ClassFire, WorldPosition: types.Ptf(100, 200)}
+	boundary := &Object{ObjClass: object.ClassFire, WorldPosition: types.Ptf(145, 200)}
 	boundary.Shape.Circle.Radius = 5
-	outside := &Object{ObjClass: object.ClassFire, PosVec: types.Ptf(145.25, 200)}
+	outside := &Object{ObjClass: object.ClassFire, WorldPosition: types.Ptf(145.25, 200)}
 	outside.Shape.Circle.Radius = 5
-	nonFire := &Object{ObjClass: object.ClassMissile, PosVec: types.Ptf(100, 200)}
+	nonFire := &Object{ObjClass: object.ClassMissile, WorldPosition: types.Ptf(100, 200)}
 	candidates := []*Object{nonFire, fire, outside, boundary}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, obj := range append(candidates, source) {
@@ -138,9 +138,9 @@ func TestWaterBarrelUpdate53CB90FireFilterRectAndAudioOrder(t *testing.T) {
 }
 
 func TestWaterBarrelUpdate53CB90LoadsLiveSourcePositionDuringEnumeration(t *testing.T) {
-	source := &Object{LifetimeStartFrame: 100, PosVec: types.Ptf(0, 0)}
-	first := &Object{ObjClass: object.ClassFire, PosVec: types.Ptf(0, 0)}
-	second := &Object{ObjClass: object.ClassFire, PosVec: types.Ptf(1, 0)}
+	source := &Object{LifetimeStartFrame: 100, WorldPosition: types.Ptf(0, 0)}
+	first := &Object{ObjClass: object.ClassFire, WorldPosition: types.Ptf(0, 0)}
+	second := &Object{ObjClass: object.ClassFire, WorldPosition: types.Ptf(1, 0)}
 	var deleted []*Object
 	waterBarrelUpdateNative53CB90(source, waterBarrelUpdateNativeDeps53CB90{
 		frame: func() uint32 { return 108 },
@@ -150,7 +150,7 @@ func TestWaterBarrelUpdate53CB90LoadsLiveSourcePositionDuringEnumeration(t *test
 		},
 		delayedDelete: func(got *Object) {
 			deleted = append(deleted, got)
-			source.PosVec = types.Ptf(100, 100)
+			source.WorldPosition = types.Ptf(100, 100)
 		},
 		audio: func(sound.ID, *Object) {},
 	})

@@ -33,7 +33,7 @@ func monsterMainBlockLegacyFixture547210(t *testing.T) (*server.Server, *server.
 	srv.SetFrame(1400)
 	srv.SetTickRate(31)
 	unit.ObjFlags, unit.SpeedBase = object.FlagActive|object.FlagEnabled, 2
-	unit.PosVec, unit.NewPos = types.Ptf(300, 300), types.Ptf(300, 300)
+	unit.WorldPosition, unit.NextPosition = types.Ptf(300, 300), types.Ptf(300, 300)
 	unit.Direction1, unit.Direction2 = 0, 0
 	// The isolated legacy test binary does not load GAME.EXE's data blob.
 	// Initialize only the facing-zero table entry to its original 1/0 vector
@@ -53,8 +53,8 @@ func monsterMainBlockLegacyFixture547210(t *testing.T) (*server.Server, *server.
 	t.Cleanup(freeMissile)
 	*missile = server.Object{
 		ObjClass: object.ClassMissile, ObjFlags: object.FlagActive,
-		PosVec: types.Ptf(340, 300), NewPos: types.Ptf(340, 300),
-		PrevPos: types.Ptf(344, 300), VelVec: types.Ptf(-4, 0),
+		WorldPosition: types.Ptf(340, 300), NextPosition: types.Ptf(340, 300),
+		PreviousPosition: types.Ptf(344, 300), HorizontalVelocity: types.Ptf(-4, 0),
 	}
 	callback, _, ok := server.ObjectCollideHandler("DefaultCollide")
 	if !ok || callback == nil {
@@ -87,18 +87,18 @@ func TestMonsterMainBlock547210ActualMissileProbe(t *testing.T) {
 			case "incoming":
 				want = 1
 			case "outgoing":
-				missile.VelVec.X = 4
+				missile.HorizontalVelocity.X = 4
 			case "behind":
-				missile.PosVec.X, missile.PrevPos.X, missile.VelVec.X = 260, 256, 4
+				missile.WorldPosition.X, missile.PreviousPosition.X, missile.HorizontalVelocity.X = 260, 256, 4
 			case "perpendicular-boundary":
-				missile.PosVec.Y, missile.PrevPos.Y = 320, 320
+				missile.WorldPosition.Y, missile.PreviousPosition.Y = 320, 320
 			case "range-boundary":
 				// 00533E8D initializes the best distance to 1e9, not 100.
 				// The circle enumerator admits an exact radius-100 missile.
-				missile.PosVec.X, missile.PrevPos.X = 400, 404
+				missile.WorldPosition.X, missile.PreviousPosition.X = 400, 404
 				want = 1
 			case "outside-range":
-				missile.PosVec.X, missile.PrevPos.X = 400.25, 404.25
+				missile.WorldPosition.X, missile.PreviousPosition.X = 400.25, 404.25
 			case "owner":
 				missile.ObjOwner = unit
 			case "no-collision":
@@ -106,7 +106,7 @@ func TestMonsterMainBlock547210ActualMissileProbe(t *testing.T) {
 			case "blind":
 				unit.Buffs = 1 << server.ENCHANT_BLINDED
 			}
-			missile.NewPos = missile.PosVec
+			missile.NextPosition = missile.WorldPosition
 			if mode != "not-indexed" {
 				srv.Map.AddObjectToIndex(missile)
 			}

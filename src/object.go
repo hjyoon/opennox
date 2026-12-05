@@ -263,9 +263,9 @@ func (s *Server) CreateObjectAt(objectRef server.Obj, owner server.Obj, pos type
 		return
 	}
 	obj.ObjFlags &= 0x35E9FEDB
-	obj.PrevPos = pos
-	obj.PosVec = pos
-	obj.NewPos = pos
+	obj.PreviousPosition = pos
+	obj.WorldPosition = pos
+	obj.NextPosition = pos
 	obj.ReferencePos = pos
 	obj.UpdateColliderAtCurrentPosition_4E7290()
 	if obj.Class().HasAny(object.MaskUnits) {
@@ -274,8 +274,8 @@ func (s *Server) CreateObjectAt(objectRef server.Obj, owner server.Obj, pos type
 	if owner != nil {
 		obj.SetOwner(server.ToObject(owner))
 	}
-	obj.VelVec = types.Pointf{}
-	obj.ForceVec = types.Pointf{}
+	obj.HorizontalVelocity = types.Pointf{}
+	obj.MovementForce = types.Pointf{}
 	obj.ObjFlags |= object.FlagActive
 	obj.LifetimeStartFrame = s.Frame()
 	obj.StateFrame = s.Frame()
@@ -708,12 +708,12 @@ func (obj *Object) SetPos(pos types.Pointf) {
 	}
 	s := obj.Server()
 	ss := obj.getServer()
-	if !unitMoveSameIntegerPosition4E7010(obj.PosVec, pos) {
+	if !unitMoveSameIntegerPosition4E7010(obj.WorldPosition, pos) {
 		obj.NeedSync()
 	}
-	obj.NewPos = pos
-	obj.PosVec = pos
-	obj.PrevPos = pos
+	obj.NextPosition = pos
+	obj.WorldPosition = pos
+	obj.PreviousPosition = pos
 	ss.nox_xxx_moveUpdateSpecial_517970(obj.SObj())
 	if obj.Collide != nil {
 		legacy.QueueObjectCollision_537610(obj.SObj())
@@ -735,7 +735,7 @@ func (obj *Object) SetPos(pos types.Pointf) {
 	if obj.Class().Has(object.ClassPlayer) {
 		pl := obj.UpdateDataPlayer().Player
 		if pl.CameraFollowObj == nil && pl.StatusFlags&0x3 == 0 {
-			pl.ViewCenterPos = obj.PosVec
+			pl.ViewCenterPos = obj.WorldPosition
 		}
 	}
 }
@@ -1119,7 +1119,7 @@ func (obj *Object) CreateMover(wp ns4.WaypointObj, speed float32) *server.Object
 		return nil
 	}
 	s.CreateObjectAt(mv, nil, obj.Pos())
-	mv.VelVec = types.Pointf{}
+	mv.HorizontalVelocity = types.Pointf{}
 
 	ud := mv.UpdateDataMover()
 	mv.SetMoverTarget(obj.SObj())

@@ -129,7 +129,7 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 		}
 		cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0 = 1, dr
 		dr.ObjFlags = 0x1000000
-		dr.PosVec = image.Pt(164, 280)
+		dr.WorldPosition = image.Pt(164, 280)
 		dr.Elevation, dr.SpriteZOffset = 8, 3
 		dr.ExpiryFrame = frame + 30
 		dr.LightFlags, dr.LightColor = 0x80, noxrender.RGB{R: 11, G: 22, B: 33}
@@ -147,13 +147,13 @@ func testRegisteredMagicChild4B98A0(t *testing.T, name string) {
 		}
 		switch style {
 		case "boundary":
-			dr.PosVec.X = 110
+			dr.WorldPosition.X = 110
 			dr.ExpiryFrame = frame + 1
 		case "negative-z":
 			dr.Elevation, dr.SpriteZOffset = 0xfffe, 0xfffd
 			dr.ExpiryFrame = frame + 200
 		case "outside":
-			dr.PosVec.X = 400
+			dr.WorldPosition.X = 400
 		case "expired":
 			dr.ExpiryFrame = frame - 1
 		case "wrap":

@@ -35,17 +35,17 @@ func ProjectileTrailUpdateRaw53AEC0(source *Object, h ProjectileTrailRawRuntime5
 	direction := int32(int16(source.Direction1)) * 2
 	x := objectForceMul53_52DF80(float64(h.DirectionFloat(direction)), objectForceMemory32_52DF80(source.SpeedCur))
 	x = objectForceMul53_52DF80(x, 0.25)
-	source.ForceVec.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(source.ForceVec.X)))
+	source.MovementForce.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(source.MovementForce.X)))
 	y := objectForceMul53_52DF80(float64(h.DirectionFloat(direction+1)), objectForceMemory32_52DF80(source.SpeedCur))
 	y = objectForceMul53_52DF80(y, 0.25)
-	source.ForceVec.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(source.ForceVec.Y)))
-	stepX := experienceSpill32TowardZero(objectForceMul53_52DF80(objectForceSub53_52DF80(float64(source.PosVec.X), objectForceMemory32_52DF80(source.PrevPos.X)), 0.25))
-	stepY := experienceSpill32TowardZero(objectForceMul53_52DF80(objectForceSub53_52DF80(float64(source.PosVec.Y), objectForceMemory32_52DF80(source.PrevPos.Y)), 0.25))
+	source.MovementForce.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(source.MovementForce.Y)))
+	stepX := experienceSpill32TowardZero(objectForceMul53_52DF80(objectForceSub53_52DF80(float64(source.WorldPosition.X), objectForceMemory32_52DF80(source.PreviousPosition.X)), 0.25))
+	stepY := experienceSpill32TowardZero(objectForceMul53_52DF80(objectForceSub53_52DF80(float64(source.WorldPosition.Y), objectForceMemory32_52DF80(source.PreviousPosition.Y)), 0.25))
 	var result *Object
 	for i := 0; i < 4; i++ {
-		// Steps remain cached, but the original reloads PrevPos for each pair.
-		px := experienceSpill32TowardZero(objectForceAdd53_52DF80(objectForceMul53_52DF80(float64(i), objectForceMemory32_52DF80(stepX)), objectForceMemory32_52DF80(source.PrevPos.X)))
-		py := experienceSpill32TowardZero(objectForceAdd53_52DF80(objectForceMul53_52DF80(float64(i), objectForceMemory32_52DF80(stepY)), objectForceMemory32_52DF80(source.PrevPos.Y)))
+		// Steps remain cached, but the original reloads PreviousPosition for each pair.
+		px := experienceSpill32TowardZero(objectForceAdd53_52DF80(objectForceMul53_52DF80(float64(i), objectForceMemory32_52DF80(stepX)), objectForceMemory32_52DF80(source.PreviousPosition.X)))
+		py := experienceSpill32TowardZero(objectForceAdd53_52DF80(objectForceMul53_52DF80(float64(i), objectForceMemory32_52DF80(stepY)), objectForceMemory32_52DF80(source.PreviousPosition.Y)))
 		baseX := experienceSpill32TowardZero(float64(netFXTruncateSignedDWORD419A70(px)))
 		baseY := experienceSpill32TowardZero(float64(netFXTruncateSignedDWORD419A70(py)))
 		for j := 0; j < 2; j++ {
@@ -65,5 +65,5 @@ func PushUpdateRaw53B030(source *Object, push func(*types.Pointf, float32, float
 	data := (*PushUpdateData53B030)(source.UpdateData)
 	force := data.Force
 	radius := data.Radius
-	push(&source.PosVec, radius, 0, force)
+	push(&source.WorldPosition, radius, 0, force)
 }

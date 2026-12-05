@@ -95,7 +95,7 @@ func cloudPoisonQuestOriginalR81(t *testing.T, partial bool) {
 				marker, kind, carry = &playerData.LastHitKind, &playerData.LastHitCode, &playerData.DamageCarryBits
 			}
 			*source = Object{TypeInd: 0x6701, ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(sourceData)}
-			*cloud = Object{TypeInd: 1174, ObjClass: object.Class(0x110000), PosVec: types.Ptf(100, 0), PrevPos: types.Ptf(100, 0)}
+			*cloud = Object{TypeInd: 1174, ObjClass: object.Class(0x110000), WorldPosition: types.Ptf(100, 0), PreviousPosition: types.Ptf(100, 0)}
 			type frame struct {
 				p       unsafe.Pointer
 				before  []byte

@@ -63,7 +63,7 @@ func TestObeliskUpdate53C580NormalRechargeSequence(t *testing.T) {
 		EquippedWeapon: weapon,
 		Player:         pl,
 	}
-	unit := &Object{PosVec: types.Ptf(1, 1), UpdateData: unsafe.Pointer(update)}
+	unit := &Object{WorldPosition: types.Ptf(1, 1), UpdateData: unsafe.Pointer(update)}
 	data := &ObeliskUpdateData{Mana: 2}
 	obelisk := &Object{StateFrame: 1, UpdateData: unsafe.Pointer(data)}
 

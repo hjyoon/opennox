@@ -45,7 +45,7 @@ func TestMonsterIdleSoundProduction5469B0(t *testing.T) {
 							update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 							t.Cleanup(freeUpdate)
 							unit.ObjClass, unit.UpdateData = object.ClassMonster, unsafe.Pointer(update)
-							unit.PosVec = types.Ptf(12.5, -6.25)
+							unit.WorldPosition = types.Ptf(12.5, -6.25)
 							update.Aggression = 0.5
 							update.NearestEnemyDistanceBits = math.Float32bits(300)
 							update.AIStackIndex = int8(index)
@@ -75,7 +75,7 @@ func TestMonsterIdleSoundProduction5469B0(t *testing.T) {
 							observed := 0
 							s.Audio.OnSound(func(id sound.ID, kind int, obj *Object, pos types.Pointf) {
 								observed++
-								if uint32(id) != wantID || kind != 0 || obj != unit || pos != unit.PosVec {
+								if uint32(id) != wantID || kind != 0 || obj != unit || pos != unit.WorldPosition {
 									t.Fatal("production audio observer identity/arguments")
 								}
 							})
@@ -94,7 +94,7 @@ func TestMonsterIdleSoundProduction5469B0(t *testing.T) {
 							events := 0
 							s.Audio.EachEvent(func(event *AudioEvent) {
 								events++
-								if uint32(event.Sound) != wantID || event.Obj != unit || event.Pos != unit.PosVec || event.Kind != 0 || event.Code != 0 {
+								if uint32(event.Sound) != wantID || event.Obj != unit || event.Pos != unit.WorldPosition || event.Kind != 0 || event.Code != 0 {
 									t.Fatal("production allocated audio event")
 								}
 							})

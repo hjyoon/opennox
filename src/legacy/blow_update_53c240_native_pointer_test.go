@@ -19,8 +19,8 @@ func TestBlowCandidateCNativePointer53C240(t *testing.T) {
 		cframe := radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 		source := (*server.Object)(unsafe.Pointer(&sframe[32]))
 		candidate := (*server.Object)(unsafe.Pointer(&cframe[32]))
-		*source = server.Object{PosVec: types.Ptf(100, 200)}
-		*candidate = server.Object{PosVec: types.Ptf(110, 202), Mass: 2}
+		*source = server.Object{WorldPosition: types.Ptf(100, 200)}
+		*candidate = server.Object{WorldPosition: types.Ptf(110, 202), Mass: 2}
 		checked := false
 		blowUpdateRuntime53C160 = func() server.BlowUpdateRuntime53C160 {
 			return server.BlowUpdateRuntime53C160{

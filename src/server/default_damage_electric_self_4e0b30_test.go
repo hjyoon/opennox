@@ -27,7 +27,7 @@ func defaultDamageElectricSelfFixture4E0B30(t *testing.T, playerTarget, playerSo
 	if playerSource {
 		source = &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{}})}
 	}
-	source.TypeInd, source.PrevPos = 713, types.Pointf{X: 12.5, Y: -40.25}
+	source.TypeInd, source.PreviousPosition = 713, types.Pointf{X: 12.5, Y: -40.25}
 	return target, source
 }
 
@@ -116,7 +116,7 @@ func TestDefaultDamageWorld4E0B30SelfWeaponElectricDefense(t *testing.T) {
 						want = append(want, "hit-sound")
 					}
 					want = append(want, "sound", "shield", "damage")
-					if !slices.Equal(events, want) || target.HealthData.Cur != 55 || target.DamageOrigin != source.PrevPos {
+					if !slices.Equal(events, want) || target.HealthData.Cur != 55 || target.DamageOrigin != source.PreviousPosition {
 						t.Fatalf("events=%v HP=%d position=%v", events, target.HealthData.Cur, target.DamageOrigin)
 					}
 					if !playerTarget {

@@ -84,7 +84,7 @@ func TestMonsterPickMeleeTarget549440OriginalNative(t *testing.T) {
 			update.MonsterDef = def
 			def.MeleeAttackRange = math.Float32frombits(row.Input.Range)
 			def.MeleeAttackDamage, def.MeleeAttackDamageType = 8, 0
-			unit.PosVec = types.Ptf(math.Float32frombits(row.Input.UnitPosition[0]), math.Float32frombits(row.Input.UnitPosition[1]))
+			unit.WorldPosition = types.Ptf(math.Float32frombits(row.Input.UnitPosition[0]), math.Float32frombits(row.Input.UnitPosition[1]))
 			unit.Direction1, unit.Shape.Circle.Radius = Dir16(row.Input.Direction), math.Float32frombits(row.Input.Radius)
 			var candidates []*Object
 			byObject := make(map[*Object]meleeTargetCandidate549440)
@@ -92,7 +92,7 @@ func TestMonsterPickMeleeTarget549440OriginalNative(t *testing.T) {
 				candidate, free := alloc.NewHigh(Object{})
 				t.Cleanup(free)
 				candidate.ObjClass, candidate.ObjFlags = object.Class(input.Class), object.Flags(input.Flags)
-				candidate.PosVec = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
+				candidate.WorldPosition = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
 				candidate.Shape.Circle.Radius = math.Float32frombits(input.Radius)
 				if input.HPMax != 0 {
 					hp, freeHP := alloc.NewHigh(HealthData{})
@@ -112,7 +112,7 @@ func TestMonsterPickMeleeTarget549440OriginalNative(t *testing.T) {
 				for i := len(candidates) - 1; i >= 0; i-- {
 					candidate := candidates[i]
 					candidate.ObjFlags |= object.FlagActive
-					candidate.NewPos = candidate.PosVec
+					candidate.NextPosition = candidate.WorldPosition
 					candidate.Shape.Kind = ShapeKindCircle
 					s.Map.AddObjectToIndex(candidate)
 				}
@@ -151,7 +151,7 @@ func TestMonsterPickMeleeTarget549440OriginalNative(t *testing.T) {
 							if field != "56" {
 								t.Fatal("unexpected oracle mutation")
 							}
-							candidate.PosVec.X = math.Float32frombits(value)
+							candidate.WorldPosition.X = math.Float32frombits(value)
 						}
 						return input.Enemy
 					},
@@ -161,8 +161,8 @@ func TestMonsterPickMeleeTarget549440OriginalNative(t *testing.T) {
 			if row.Input.Strike {
 				result := monsterStrikeDefault549380(unit, monsterStrikeDefaultHooks549380{
 					loadUpdate: func(*Object) *MonsterUpdateData { return update }, pickTarget: pick,
-					loadUnitY: func(o *Object) float32 { return o.PosVec.Y }, loadUnitX: func(o *Object) float32 { return o.PosVec.X },
-					loadTargetX: func(o *Object) float32 { return o.PosVec.X }, loadTargetY: func(o *Object) float32 { return o.PosVec.Y },
+					loadUnitY: func(o *Object) float32 { return o.WorldPosition.Y }, loadUnitX: func(o *Object) float32 { return o.WorldPosition.X },
+					loadTargetX: func(o *Object) float32 { return o.WorldPosition.X }, loadTargetY: func(o *Object) float32 { return o.WorldPosition.Y },
 					trace: func(from, to types.Pointf, flags MapTraceFlags) int32 {
 						events = append(events, meleeTargetEvent549440{Kind: "trace", Flags: uint32(flags), Bits: []uint32{
 							math.Float32bits(from.X), math.Float32bits(from.Y), math.Float32bits(to.X), math.Float32bits(to.Y)}})
@@ -248,16 +248,16 @@ func TestMonsterPickMeleeTarget549440AllDirectionsPrecision(t *testing.T) {
 		return float64(f)
 	}
 	unit := meleeMonsterTestObject532130(t)
-	unit.PosVec = types.Ptf(100.00001, 200.00002)
+	unit.WorldPosition = types.Ptf(100.00001, 200.00002)
 	unit.Shape.Circle.Radius = 4
 	unit.UpdateDataMonster().MonsterDef.MeleeAttackRange = 30
 	for direction := 0; direction < 256; direction++ {
 		unit.Direction1 = Dir16(direction)
 		for _, position := range []types.Pointf{types.Ptf(110, 217.31935), types.Ptf(90, 182.68065), types.Ptf(125.001, 200)} {
-			candidate := &Object{ObjClass: object.ClassPlayer, PosVec: position}
+			candidate := &Object{ObjClass: object.ClassPlayer, WorldPosition: position}
 			candidate.Shape.Circle.Radius = 1
-			dx := op(float64(position.X), -float64(unit.PosVec.X), '+')
-			dy := spill(op(float64(position.Y), -float64(unit.PosVec.Y), '+'))
+			dx := op(float64(position.X), -float64(unit.WorldPosition.X), '+')
+			dy := spill(op(float64(position.Y), -float64(unit.WorldPosition.Y), '+'))
 			distance := spill(op(op(op(op(dy, dy, '*'), op(dx, dx, '*'), '+'), 0, 's'), float64(math.Float32frombits(0x3a83126f)), '+'))
 			x, y := SinCosDir(byte(direction))
 			dot := op(op(op(dy, distance, '/'), float64(y), '*'), op(op(dx, distance, '/'), float64(x), '*'), '+')

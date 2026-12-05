@@ -82,7 +82,7 @@ func TestPlayerDamagePossessionElectricNative4E17B0(t *testing.T) {
 					if playerSource {
 						source.ObjClass, source.UpdateData = object.ClassPlayer, unsafe.Pointer(sourcePlayerUD)
 					}
-					source.PrevPos = types.Ptf(44, 7)
+					source.PreviousPosition = types.Ptf(44, 7)
 					var weapon *server.Object
 					if selfWeapon {
 						weapon = source
@@ -103,7 +103,7 @@ func TestPlayerDamagePossessionElectricNative4E17B0(t *testing.T) {
 					}
 					// Startup truncation: 1*5 + live carry .5 gives 5/.5.
 					wantHP, wantCarry := uint16(55), float32(0.5)
-					if !target.CallDamage(source, weapon, 5, typ) || health.Cur != wantHP || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || ud.DamageCarryBits != math.Float32bits(wantCarry) || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer {
+					if !target.CallDamage(source, weapon, 5, typ) || health.Cur != wantHP || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || ud.DamageCarryBits != math.Float32bits(wantCarry) || target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer {
 						t.Fatalf("native electric possession: HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g attribution=%p position=%v", health.Cur, player.StatusFlags, player.CameraFollowObj, target.Update, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits), target.DamageSource, target.DamageOrigin)
 					}
 					t.Logf("C->possessed electric: target=%p update=%p player=%p source=%p HP=60->%d status=0x22->0x20 camera cleared, normal update restored", target, ud, player, source, wantHP)

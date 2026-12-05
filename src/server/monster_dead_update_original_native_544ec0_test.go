@@ -124,7 +124,7 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 			}
 			unit := &p.Unit
 			unit.ObjClass, unit.ObjSubClass, unit.ObjFlags = object.ClassMonster, 0xa5, 0x12008014
-			unit.PosVec = types.Ptf(321, 654)
+			unit.WorldPosition = types.Ptf(321, 654)
 			unit.Update, unit.UpdateData = unsafe.Pointer(&p.Before[0]), unsafe.Pointer(&p.Updates[row.Input.Update])
 			waypointIDs, enemyIDs := map[*Waypoint]uint32{}, map[*Object]uint32{}
 			waypoints, enemies := map[uint32]*Waypoint{}, map[uint32]*Object{}
@@ -192,7 +192,7 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 				if index < 0 {
 					t.Fatal("unexpected current update identity")
 				}
-				return deadUpdateOriginalState544EC0{Update: index, UpdateNil: unit.Update == nil, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Position: [2]float32{unit.PosVec.X, unit.PosVec.Y}, Frame: s.Frame(), Updates: [2]deadUpdateOriginalView544EC0{view(&p.Updates[0]), view(&p.Updates[1])}, Definitions: [2]object.MonsterStatus{p.Definitions[0].DefaultStatusFlags, p.Definitions[1].DefaultStatusFlags}}
+				return deadUpdateOriginalState544EC0{Update: index, UpdateNil: unit.Update == nil, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Position: [2]float32{unit.WorldPosition.X, unit.WorldPosition.Y}, Frame: s.Frame(), Updates: [2]deadUpdateOriginalView544EC0{view(&p.Updates[0]), view(&p.Updates[1])}, Definitions: [2]object.MonsterStatus{p.Definitions[0].DefaultStatusFlags, p.Definitions[1].DefaultStatusFlags}}
 			}
 			mutate := func(stage string) {
 				m := row.Input.Mutation
@@ -238,7 +238,7 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 					unit.ObjClass = 0x400000
 					unit.ObjSubClass = 0xfedcba98
 					unit.ObjFlags = 0x87654321
-					unit.PosVec = types.Ptf(-37.5, 19.25)
+					unit.WorldPosition = types.Ptf(-37.5, 19.25)
 				}
 			}
 			events := make([]deadUpdateOriginalEvent544EC0, 0)
@@ -253,7 +253,7 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 				IsZombie:        func(got *Object) bool { emit("zombie", got); return row.Input.Zombie != 0 },
 				RemoveUpdatable: func(got *Object) { emit("remove", got) },
 				SparkExplosion: func(pos types.Pointf, strength byte) {
-					if pos != unit.PosVec || strength != 100 {
+					if pos != unit.WorldPosition || strength != 100 {
 						t.Fatal("native spark arguments")
 					}
 					emit("spark", unit)
@@ -279,7 +279,7 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 			}
 			want := row.Result.State
 			expected.Unit.ObjClass, expected.Unit.ObjSubClass, expected.Unit.ObjFlags = object.Class(want.Class), object.SubClass(want.Subclass), object.Flags(want.Flags)
-			expected.Unit.PosVec = types.Ptf(want.Position[0], want.Position[1])
+			expected.Unit.WorldPosition = types.Ptf(want.Position[0], want.Position[1])
 			expected.Unit.UpdateData = unsafe.Pointer(&p.Updates[want.Update])
 			if want.UpdateNil {
 				expected.Unit.Update = nil

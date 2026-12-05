@@ -91,7 +91,7 @@ func compareMonsterInversion5408D0(t *testing.T, in monsterInversionInput5408D0,
 	for _, id := range in.Spells {
 		flags[id] = 0x08000000
 	}
-	unit := game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(12.5, -3.75),
+	unit := game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(12.5, -3.75),
 		UpdateData: unsafe.Pointer(update)})
 	if in.Enabled {
 		unit.ObjFlags = object.FlagEnabled

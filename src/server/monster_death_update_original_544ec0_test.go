@@ -89,7 +89,7 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 			a, b := &MonsterDef{DefaultStatusFlags: row.Input.Delete}, &MonsterDef{DefaultStatusFlags: 1}
 			entry.MonsterDef, replacement.MonsterDef = a, b
 			unit.ObjFlags = 0x12008014
-			unit.PosVec = types.Ptf(321, 654)
+			unit.WorldPosition = types.Ptf(321, 654)
 			unit.Update = unsafe.Pointer(unit)
 			waypointIDs, enemyIDs := map[*Waypoint]uint32{}, map[*Object]uint32{}
 			current := &Object{}
@@ -205,7 +205,7 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 						},
 						DelayedDelete: func(got *Object) { identity(got); events = append(events, "delete"); capture("delete") },
 						SparkExplosion: func(p types.Pointf, strength byte) {
-							if p != unit.PosVec || strength != 100 {
+							if p != unit.WorldPosition || strength != 100 {
 								t.Fatal("spark arguments")
 							}
 							events = append(events, "spark")

@@ -37,8 +37,8 @@ func (s *serverMap) EachMissileInCirclePtr518170(origin *types.Pointf, radius fl
 				}
 				// Bounds are cached, but the original reloads the borrowed origin and
 				// the live node link after every callback. No binary32 delta spills occur.
-				dx := objectForceSub53_52DF80(float64(origin.X), objectForceMemory32_52DF80(obj.PosVec.X))
-				dy := objectForceSub53_52DF80(float64(origin.Y), objectForceMemory32_52DF80(obj.PosVec.Y))
+				dx := objectForceSub53_52DF80(float64(origin.X), objectForceMemory32_52DF80(obj.WorldPosition.X))
+				dy := objectForceSub53_52DF80(float64(origin.Y), objectForceMemory32_52DF80(obj.WorldPosition.Y))
 				d2 := objectForceAdd53_52DF80(objectForceMul53_52DF80(dy, dy), objectForceMul53_52DF80(dx, dx))
 				if !(d2 > float64(r2)) && !fnc(obj) {
 					return

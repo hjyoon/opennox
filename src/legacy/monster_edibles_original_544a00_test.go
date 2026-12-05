@@ -293,7 +293,7 @@ func edibleCompareOriginal544A00(t *testing.T, mode string, row edibleRow544A00)
 	state := func() edibleState544A00 {
 		v := edibleState544A00{Flags: uint32(noxflags.GetGame()), Best: math.Float32bits(edibleNativeScratch544A00.BestDistance), Chosen: objectRole(edibleNativeScratch544A00.BestObject)}
 		for _, p := range objects {
-			v.Objects = append(v.Objects, edibleObject544A00{Class: uint32(p.ObjClass), Sub: uint32(p.ObjSubClass), Poison: p.PoisonLevel, Pos: [2]uint32{math.Float32bits(p.PosVec.X), math.Float32bits(p.PosVec.Y)}})
+			v.Objects = append(v.Objects, edibleObject544A00{Class: uint32(p.ObjClass), Sub: uint32(p.ObjSubClass), Poison: p.PoisonLevel, Pos: [2]uint32{math.Float32bits(p.WorldPosition.X), math.Float32bits(p.WorldPosition.Y)}})
 		}
 		for i := range items {
 			for f := 0; f < 6; f++ {

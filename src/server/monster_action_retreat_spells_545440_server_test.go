@@ -32,7 +32,7 @@ func monsterRetreatSpellFixture545440(t *testing.T, duration bool) (*Server, *Ob
 	unit.HealthData = &HealthData{Cur: 10, Max: 100}
 	update.ResumeLevel = 0.5
 	update.StatusFlags = object.MonStatusCanCastSpells
-	update.CurrentEnemy = &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(-100, 200)}
+	update.CurrentEnemy = &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(-100, 200)}
 	update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 9, 9
 	update.RetreatSpellReadyFrame = 100 // Equality is ready in the original unsigned frame gate.
 	update.SelfBuffReadyFrame, update.OffensiveSpellReadyFrame, update.RelatedSpellReadyFrame = 17, 19, 23
@@ -128,7 +128,7 @@ func TestMonsterRetreatServer545440OriginalSpellGatesStillFlee(t *testing.T) {
 			if update.AIStackIndex != 2 || update.AIStack[0] != originalHead ||
 				update.AIStack[1].Type() != ai.DEPENDENCY_TIME ||
 				update.AIStack[1].ArgU32(0) < 220 || update.AIStack[1].ArgU32(0) > 280 ||
-				update.AIStack[2].Type() != ai.ACTION_FLEE || update.AIStack[2].ArgPos(0) != update.CurrentEnemy.PosVec ||
+				update.AIStack[2].Type() != ai.ACTION_FLEE || update.AIStack[2].ArgPos(0) != update.CurrentEnemy.WorldPosition ||
 				update.AIStack[2].ArgU32(2) != 0 || update.RetreatSpellReadyFrame != before || !s.AI.StackChanged {
 				t.Fatalf("ineligible related spell changed original retreat fallback: %+v cooldown %d/%d", update.GetAIStack(), before, update.RetreatSpellReadyFrame)
 			}

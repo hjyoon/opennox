@@ -65,7 +65,7 @@ func TestHandleUpdateStreamNative494A60PreservesHighAddressPlayer(t *testing.T) 
 		if x != wantX || y != wantY {
 			t.Fatalf("create %d position = (%d,%d), want (%d,%d)", creates, x, y, wantX, wantY)
 		}
-		dr.PosVec.X, dr.PosVec.Y = x, y
+		dr.WorldPosition.X, dr.WorldPosition.Y = x, y
 		return dr
 	}
 	var cameraX, cameraY int
@@ -107,10 +107,10 @@ func TestHandleUpdateStreamNative494A60PreservesHighAddressPlayer(t *testing.T) 
 	if entries[0x34] != sent[0].entry {
 		t.Fatalf("stored alias = %+v, want %+v", entries[0x34], sent[0].entry)
 	}
-	if dr.PosVec.X != 1005 || dr.PosVec.Y != 1197 || dr.LastNetworkUpdateFrame != frame ||
+	if dr.WorldPosition.X != 1005 || dr.WorldPosition.Y != 1197 || dr.LastNetworkUpdateFrame != frame ||
 		dr.AnimationDirection != 2 || dr.AnimationFrame != 11 || dr.AnimationState != 4 || dr.AnimationStartFrame != frame {
 		t.Fatalf("final player drawable = pos %v, tick %d, dir %d, frame %d, anim %d, start %d",
-			dr.PosVec, dr.LastNetworkUpdateFrame, dr.AnimationDirection, dr.AnimationFrame, dr.AnimationState, dr.AnimationStartFrame)
+			dr.WorldPosition, dr.LastNetworkUpdateFrame, dr.AnimationDirection, dr.AnimationFrame, dr.AnimationState, dr.AnimationStartFrame)
 	}
 }
 
@@ -125,7 +125,7 @@ func TestHandleUpdateStreamNative494A60FullComplexRecordWithoutFrame(t *testing.
 		if typeID != 0x3456 || code != 0x2345 || x != 300 || y != 400 {
 			t.Fatalf("create = type %#x, code %#x, pos (%d,%d)", typeID, code, x, y)
 		}
-		dr.PosVec.X, dr.PosVec.Y = x, y
+		dr.WorldPosition.X, dr.WorldPosition.Y = x, y
 		return dr
 	}
 
@@ -138,10 +138,10 @@ func TestHandleUpdateStreamNative494A60FullComplexRecordWithoutFrame(t *testing.
 	if got := handleUpdateStreamNative494A60(packet, hooks); got != len(packet) {
 		t.Fatalf("consumed bytes = %d, want %d", got, len(packet))
 	}
-	if dr.PosVec.X != 300 || dr.PosVec.Y != 400 || dr.LastNetworkUpdateFrame != 91 ||
+	if dr.WorldPosition.X != 300 || dr.WorldPosition.Y != 400 || dr.LastNetworkUpdateFrame != 91 ||
 		dr.AnimationDirection != 7 || dr.AnimationFrame != 99 || dr.AnimationState != 5 || dr.AnimationStartFrame != 91 {
 		t.Fatalf("complex drawable = pos %v, tick %d, dir %d, frame %d, anim %d, start %d",
-			dr.PosVec, dr.LastNetworkUpdateFrame, dr.AnimationDirection, dr.AnimationFrame, dr.AnimationState, dr.AnimationStartFrame)
+			dr.WorldPosition, dr.LastNetworkUpdateFrame, dr.AnimationDirection, dr.AnimationFrame, dr.AnimationState, dr.AnimationStartFrame)
 	}
 }
 
@@ -155,7 +155,7 @@ func TestHandleUpdateStreamNative494A60SimpleDeltaRecord(t *testing.T) {
 		if typeID != 0x4567 || code != 0x3456 || x != 105 || y != 194 {
 			t.Fatalf("create = type %#x, code %#x, pos (%d,%d)", typeID, code, x, y)
 		}
-		dr.PosVec.X, dr.PosVec.Y = x, y
+		dr.WorldPosition.X, dr.WorldPosition.Y = x, y
 		return dr
 	}
 	var indexed *client.Drawable
@@ -189,7 +189,7 @@ func TestHandleUpdateStreamNative494A60RejectsTruncatedPackets(t *testing.T) {
 		hooks := updateStreamTestHooks494A60(entries, 77)
 		dr := &client.Drawable{ObjClass: object.ClassComplex | object.ClassPlayer}
 		hooks.placeDrawable = func(_ int, _ uint16, x, y int) *client.Drawable {
-			dr.PosVec.X, dr.PosVec.Y = x, y
+			dr.WorldPosition.X, dr.WorldPosition.Y = x, y
 			return dr
 		}
 		if got := handleUpdateStreamNative494A60(packet[:n], hooks); got != 0 {

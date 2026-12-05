@@ -21,9 +21,9 @@ func basicObjectPacketNative5187E0(unit *Object, opcode byte, runtime BasicObjec
 	// before its conversion. The original helpers may expose live record changes.
 	binary.LittleEndian.PutUint16(packet[3:], unit.TypeInd)
 	binary.LittleEndian.PutUint16(packet[1:], uint16(runtime.UnitCode(unit)))
-	x := unit.PosVec.X
+	x := unit.WorldPosition.X
 	binary.LittleEndian.PutUint16(packet[5:], uint16(runtime.FloatToInt(x)))
-	y := unit.PosVec.Y
+	y := unit.WorldPosition.Y
 	binary.LittleEndian.PutUint16(packet[7:], uint16(runtime.FloatToInt(y)))
 	return packet
 }

@@ -119,7 +119,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 			unit.ObjClass, unit.ObjSubClass, unit.ObjFlags = object.ClassMonster, object.SubClass(row.Input.Subclass), object.Flags(row.Input.Flags)
 			unit.DamageType = row.Input.Field131
 			unit.UpdateData = unsafe.Pointer(&p.Primary)
-			unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
+			unit.HorizontalVelocity, unit.MovementForce, unit.ExternalAccel = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
 			p.Primary.MonsterDef, p.Alternate.MonsterDef = &p.Defs[row.Input.Definition], &p.Defs[2]
 			p.Primary.ZombieReviveDelay, p.Alternate.ZombieReviveDelay = 0xcccc1111, 0xdddd2222
 			for i := range p.Defs {
@@ -138,7 +138,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 				} else if unit.UpdateData != unsafe.Pointer(&p.Primary) {
 					t.Fatal("unknown current native update identity")
 				}
-				return deadStartOriginalState544D80{Update: index, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Field131: unit.DamageType, Motion: [6]uint32{math.Float32bits(unit.VelVec.X), math.Float32bits(unit.VelVec.Y), math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y), math.Float32bits(unit.ExternalAccel.X), math.Float32bits(unit.ExternalAccel.Y)}, Definitions: [2]int{defIndex(p.Primary.MonsterDef), defIndex(p.Alternate.MonsterDef)}, Callbacks: [3]int{fnIndex(p.Defs[0].DeadCallback), fnIndex(p.Defs[1].DeadCallback), fnIndex(p.Defs[2].DeadCallback)}, Durations: [2]uint32{p.Primary.ZombieReviveDelay, p.Alternate.ZombieReviveDelay}, Balance: balance}
+				return deadStartOriginalState544D80{Update: index, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Field131: unit.DamageType, Motion: [6]uint32{math.Float32bits(unit.HorizontalVelocity.X), math.Float32bits(unit.HorizontalVelocity.Y), math.Float32bits(unit.MovementForce.X), math.Float32bits(unit.MovementForce.Y), math.Float32bits(unit.ExternalAccel.X), math.Float32bits(unit.ExternalAccel.Y)}, Definitions: [2]int{defIndex(p.Primary.MonsterDef), defIndex(p.Alternate.MonsterDef)}, Callbacks: [3]int{fnIndex(p.Defs[0].DeadCallback), fnIndex(p.Defs[1].DeadCallback), fnIndex(p.Defs[2].DeadCallback)}, Durations: [2]uint32{p.Primary.ZombieReviveDelay, p.Alternate.ZombieReviveDelay}, Balance: balance}
 			}
 			mutate := func(stage string) {
 				m := row.Input.Mutation
@@ -163,8 +163,8 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 					unit.ObjFlags = object.Flags(0x530000a5)
 				}
 				if m.Action == "motion" || m.Action == "all" {
-					unit.VelVec = types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc00001))
-					unit.ForceVec = types.Ptf(5, -5)
+					unit.HorizontalVelocity = types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc00001))
+					unit.MovementForce = types.Ptf(5, -5)
 					unit.ExternalAccel = types.Ptf(0.5, -0.5)
 				}
 				if m.Action == "primary_duration" || m.Action == "all" {
@@ -240,8 +240,8 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 			if want.Update == 1 {
 				expected.Unit.UpdateData = unsafe.Pointer(&p.Alternate)
 			}
-			expected.Unit.VelVec = types.Ptf(math.Float32frombits(want.Motion[0]), math.Float32frombits(want.Motion[1]))
-			expected.Unit.ForceVec = types.Ptf(math.Float32frombits(want.Motion[2]), math.Float32frombits(want.Motion[3]))
+			expected.Unit.HorizontalVelocity = types.Ptf(math.Float32frombits(want.Motion[0]), math.Float32frombits(want.Motion[1]))
+			expected.Unit.MovementForce = types.Ptf(math.Float32frombits(want.Motion[2]), math.Float32frombits(want.Motion[3]))
 			expected.Unit.ExternalAccel = types.Ptf(math.Float32frombits(want.Motion[4]), math.Float32frombits(want.Motion[5]))
 			expected.Primary.MonsterDef, expected.Alternate.MonsterDef = &p.Defs[want.Definitions[0]], &p.Defs[want.Definitions[1]]
 			expected.Primary.ZombieReviveDelay, expected.Alternate.ZombieReviveDelay = want.Durations[0], want.Durations[1]

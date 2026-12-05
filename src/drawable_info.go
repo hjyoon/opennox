@@ -49,8 +49,8 @@ func (c *Client) DrawSpinningSkull(vp *noxrender.Viewport, dr *client.Drawable) 
 	if obj == nil {
 		return
 	}
-	obj.PosVec.X = dr.PosVec.X + vp.Screen.Min.X - vp.World.Min.X
-	obj.PosVec.Y = dr.PosVec.Y + vp.Screen.Min.Y - vp.World.Min.Y - 50
+	obj.WorldPosition.X = dr.WorldPosition.X + vp.Screen.Min.X - vp.World.Min.X
+	obj.WorldPosition.Y = dr.WorldPosition.Y + vp.Screen.Min.Y - vp.World.Min.Y - 50
 	obj.CallDraw(&vp2)
 }
 
@@ -67,8 +67,8 @@ func (c *Client) DrawSpinningCrown(vp *noxrender.Viewport, dr *client.Drawable) 
 	if obj == nil {
 		return
 	}
-	obj.PosVec.X = dr.PosVec.X - vp.World.Min.X + vp.Screen.Min.X
-	obj.PosVec.Y = dr.PosVec.Y - vp.World.Min.Y + vp.Screen.Min.Y - 50
+	obj.WorldPosition.X = dr.WorldPosition.X - vp.World.Min.X + vp.Screen.Min.X
+	obj.WorldPosition.Y = dr.WorldPosition.Y - vp.World.Min.Y + vp.Screen.Min.Y - 50
 	obj.CallDraw(&vp2)
 }
 
@@ -93,8 +93,8 @@ func (c *Client) DrawFlagOn(vp *noxrender.Viewport, dr *client.Drawable, weapons
 			}
 		}
 	}
-	obj.PosVec.X = dr.PosVec.X - vp.World.Min.X + vp.Screen.Min.X + 15
-	obj.PosVec.Y = dr.PosVec.Y - vp.World.Min.Y + vp.Screen.Min.Y - 25
+	obj.WorldPosition.X = dr.WorldPosition.X - vp.World.Min.X + vp.Screen.Min.X + 15
+	obj.WorldPosition.Y = dr.WorldPosition.Y - vp.World.Min.Y + vp.Screen.Min.Y - 25
 	obj.CallDraw(&vp2)
 }
 

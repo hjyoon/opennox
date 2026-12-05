@@ -45,11 +45,11 @@ func mapgenMoveObject(obj *server.Object, position *mapgenWorldPoint, extent *ui
 
 	obj.Extent = *extent
 	*extent++
-	obj.PosVec = types.Pointf{X: fixed.x, Y: fixed.y}
+	obj.WorldPosition = types.Pointf{X: fixed.x, Y: fixed.y}
 	obj.ObjFlags |= object.FlagEnabled
 	if access.usesDoorXfer(obj) {
-		obj.PosVec.X = mapgenSnapDoorCoordinate(fixed.x)
-		obj.PosVec.Y = mapgenSnapDoorCoordinate(fixed.y)
+		obj.WorldPosition.X = mapgenSnapDoorCoordinate(fixed.x)
+		obj.WorldPosition.Y = mapgenSnapDoorCoordinate(fixed.y)
 	}
 	access.create(obj)
 	access.clearPending()
@@ -75,7 +75,7 @@ func mapgenObjectPlacementProductionAccess() mapgenObjectPlacementAccess {
 			return definition != nil && definition.Xfer == Get_nox_xxx_XFerDoor_4F4CB0()
 		},
 		create: func(obj *server.Object) {
-			GetServer().CreateObjectAt(obj, nil, obj.PosVec)
+			GetServer().CreateObjectAt(obj, nil, obj.WorldPosition)
 		},
 		clearPending: func() { GetServer().S().Objs.ObjectsClearPending() },
 	}

@@ -86,7 +86,7 @@ func (f *e2eAIRetreatFoodFixture) prepare() {
 		e2eError(fmt.Errorf("RETREAT food needs an unenchanted regular-game host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	f.unit, f.food = noxServer.NewObjectByTypeID(f.kind), noxServer.NewObjectByTypeID(f.item)
 	handler, hasPickup := server.ObjectPickupHandler("FoodPickup")
 	if f.unit == nil || f.unit.UpdateData == nil || f.unit.HealthData == nil || f.food == nil ||
@@ -101,7 +101,7 @@ func (f *e2eAIRetreatFoodFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(to)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	// Ordinary ownership prevents the host from becoming a sight enemy. Low
 	// aggression alone only excludes periodic nearby-food consumption.
 	noxServer.CreateObjectAt(f.unit, f.host, from)
@@ -113,7 +113,7 @@ func (f *e2eAIRetreatFoodFixture) prepare() {
 		e2eError(fmt.Errorf("RETREAT stock food unexpectedly collides: %s", f.mode))
 		return
 	}
-	f.origin, f.foodPos = f.unit.PosVec, f.food.PosVec
+	f.origin, f.foodPos = f.unit.WorldPosition, f.food.WorldPosition
 	f.unitWire = uint16(noxServer.GetUnitNetCode(f.unit))
 	f.foodWire = uint16(noxServer.GetUnitNetCode(f.food))
 	for _, ptr := range []unsafe.Pointer{unsafe.Pointer(f.unit), f.unit.UpdateData, unsafe.Pointer(f.food)} {
@@ -174,11 +174,11 @@ func (f *e2eAIRetreatFoodFixture) tick() {
 	if e2eAIRetreatFoodMoveStack(update, f.food, f.foodPos) {
 		if f.moveFrame == 0 {
 			f.moveFrame = frame
-			e2eLog.Printf("AI RETREAT FOOD MOVE: mode=%s frame=%d target=%p pos=%v stack=%v", f.mode, f.moveFrame, f.food, f.unit.PosVec, update.GetAIStack())
+			e2eLog.Printf("AI RETREAT FOOD MOVE: mode=%s frame=%d target=%p pos=%v stack=%v", f.mode, f.moveFrame, f.food, f.unit.WorldPosition, update.GetAIStack())
 		}
 		// GAME.EXE 00544500 keeps MOVE_TO above PICKUP while its tracked
 		// field still identifies live food, even after movement arrives.
-		if delta := f.unit.PosVec.Sub(f.foodPos); delta.Len() < 8 && update.DetailedPathResult() == server.DetailedPathComplete {
+		if delta := f.unit.WorldPosition.Sub(f.foodPos); delta.Len() < 8 && update.DetailedPathResult() == server.DetailedPathComplete {
 			if f.arrivalFrame == 0 {
 				f.arrivalFrame, f.arrivalHP = frame, f.unit.HealthData.Cur
 			}
@@ -202,7 +202,7 @@ func (f *e2eAIRetreatFoodFixture) tick() {
 	}
 	if frame-f.lastLog >= 30 {
 		f.lastLog = frame
-		e2eLog.Printf("AI RETREAT FOOD TICK: mode=%s elapsed=%d pos=%v HP=%d move=%d arrival=%d retained=%t stack=%v", f.mode, frame-f.start, f.unit.PosVec, f.unit.HealthData.Cur, f.moveFrame, f.arrivalFrame, f.arrived, update.GetAIStack())
+		e2eLog.Printf("AI RETREAT FOOD TICK: mode=%s elapsed=%d pos=%v HP=%d move=%d arrival=%d retained=%t stack=%v", f.mode, frame-f.start, f.unit.WorldPosition, f.unit.HealthData.Cur, f.moveFrame, f.arrivalFrame, f.arrived, update.GetAIStack())
 	}
 	// TickHook runs after IncFrame. Record the just-executed tick, including
 	// named actions, without another visibility probe or gameplay callback.
@@ -221,7 +221,7 @@ func (f *e2eAIRetreatFoodFixture) observeSound(id sound.ID, _ int, owner *server
 
 func (f *e2eAIRetreatFoodFixture) observe() bool {
 	if !f.active || !f.arrived || f.unit.HealthData.Cur <= f.arrivalHP ||
-		f.unit.PosVec.Sub(f.origin).Len() < 16 || !e2eObjectInWorld(f.food) ||
+		f.unit.WorldPosition.Sub(f.origin).Len() < 16 || !e2eObjectInWorld(f.food) ||
 		noxClient.Objs.ByNetCode(f.unitWire) == nil || noxClient.Objs.ByNetCode(f.foodWire) == nil {
 		return false
 	}
@@ -231,7 +231,7 @@ func (f *e2eAIRetreatFoodFixture) observe() bool {
 		return true
 	}
 	f.complete, f.active = true, false
-	e2eLog.Printf("AI RETREAT FOOD PASS: mode=%s elapsed=%d move/arrival=%d/%d HP=%d->%d->%d travel=%g food=server/client-live pickup=pending-at-arrival path=%s", f.mode, noxServer.Frame()-f.start, f.moveFrame, f.arrivalFrame, f.initialHP, f.injuredHP, f.unit.HealthData.Cur, f.unit.PosVec.Sub(f.origin).Len(), path)
+	e2eLog.Printf("AI RETREAT FOOD PASS: mode=%s elapsed=%d move/arrival=%d/%d HP=%d->%d->%d travel=%g food=server/client-live pickup=pending-at-arrival path=%s", f.mode, noxServer.Frame()-f.start, f.moveFrame, f.arrivalFrame, f.initialHP, f.injuredHP, f.unit.HealthData.Cur, f.unit.WorldPosition.Sub(f.origin).Len(), path)
 	return true
 }
 
@@ -243,7 +243,7 @@ func (f *e2eAIRetreatFoodFixture) cleanup() {
 	noxServer.DelayedDelete(f.unit)
 	noxServer.DelayedDelete(f.food)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 func (sc *e2eScenario) CheckAIRetreatFood(mode, name string) {

@@ -78,11 +78,11 @@ func TestDefaultDamageInitializedWeaponOriginalOrdering4E0B30(t *testing.T) {
 					a.ObjClass = 0
 				}
 			}
-			a.PrevPos = types.Ptf(-33, -44)
+			a.PreviousPosition = types.Ptf(-33, -44)
 			mods, free := alloc.NewHigh(ModifierInitData{})
 			*mods = ModifierInitData{}
 			t.Cleanup(free)
-			w := &Object{ObjClass: object.ClassWeapon, ObjSubClass: row.WeaponSubclass, TypeInd: 73, InitData: unsafe.Pointer(mods), ObjOwner: a, PrevPos: types.Ptf(32.5, -18.25)}
+			w := &Object{ObjClass: object.ClassWeapon, ObjSubClass: row.WeaponSubclass, TypeInd: 73, InitData: unsafe.Pointer(mods), ObjOwner: a, PreviousPosition: types.Ptf(32.5, -18.25)}
 			if row.Source == "terminal" {
 				a = w
 				w.ObjOwner = nil

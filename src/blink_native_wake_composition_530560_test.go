@@ -60,7 +60,7 @@ func TestSpellBlinkPublicCNativeWakeComposition530560(t *testing.T) {
 	}
 	t.Cleanup(s.Objs.FreeObjects)
 	owner := s.Objs.NewObject(&server.ObjectType{})
-	owner.ObjClass, owner.PosVec = object.ClassSimple, types.Ptf(2, 3)
+	owner.ObjClass, owner.WorldPosition = object.ClassSimple, types.Ptf(2, 3)
 	cache := memmap.PtrUint32(0x5D4594, 2487916)
 	previousType := *cache
 	*cache = 0
@@ -100,12 +100,12 @@ func TestSpellBlinkPublicCNativeWakeComposition530560(t *testing.T) {
 				t.Fatalf("native C-owned wake link must be above4GiB: %p", p)
 			}
 		}
-		if *cache != kind || uint32(wake.TypeInd) != kind || wake.ObjOwner != owner || wake.PosVec != *from ||
+		if *cache != kind || uint32(wake.TypeInd) != kind || wake.ObjOwner != owner || wake.WorldPosition != *from ||
 			(*server.TeleportWakeCollideData)(wake.CollideData).Destination != destination.Point || wake.StateFrame != 14 ||
 			wake.Flags()&(object.FlagActive|object.FlagPending) != object.FlagActive|object.FlagPending || wake.ObjNext != previousPending ||
-			*origin != beforeOrigin || *destination != beforeDestination || owner.PosVec != types.Ptf(2, 3) {
+			*origin != beforeOrigin || *destination != beforeDestination || owner.WorldPosition != types.Ptf(2, 3) {
 			t.Fatalf("public C helper/cache/CreateObjectAt: alias=%t cache=%d wake=%+v", alias, *cache, wake)
 		}
-		t.Logf("public C helper alias=%t cache=%d owner=%p wake=%p collision=%p origin=%v destination=%v expiry=%d", alias, *cache, owner, wake, wake.CollideData, wake.PosVec, destination.Point, wake.StateFrame)
+		t.Logf("public C helper alias=%t cache=%d owner=%p wake=%p collision=%p origin=%v destination=%v expiry=%d", alias, *cache, owner, wake, wake.CollideData, wake.WorldPosition, destination.Point, wake.StateFrame)
 	}
 }

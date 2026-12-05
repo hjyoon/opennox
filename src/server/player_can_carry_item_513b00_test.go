@@ -24,7 +24,7 @@ func TestPlayerCanCarryItem513B00KeepsNativePointersAndCheapestTie(t *testing.T)
 	glyph.InvNextItem = listed
 	listed.InvNextItem = first
 	first.InvNextItem = second
-	owner := &Object{InvFirstItem: filteredClass, PosVec: types.Pointf{X: 12, Y: 34}}
+	owner := &Object{InvFirstItem: filteredClass, WorldPosition: types.Pointf{X: 12, Y: 34}}
 	if unsafe.Sizeof(uintptr(0)) > 4 && (uintptr(unsafe.Pointer(item)) <= uintptr(^uint32(0)) || uintptr(unsafe.Pointer(first)) <= uintptr(^uint32(0))) {
 		t.Skip("allocator did not place test objects above the PE32 address range")
 	}
@@ -48,7 +48,7 @@ func TestPlayerCanCarryItem513B00KeepsNativePointersAndCheapestTie(t *testing.T)
 		},
 		RandomPoint: func(radius float32, center, output *types.Pointf) {
 			pointCalls++
-			if radius != 50 || center != &owner.PosVec {
+			if radius != 50 || center != &owner.WorldPosition {
 				t.Fatalf("point args = %v/%p", radius, center)
 			}
 			*output = types.Pointf{X: 20, Y: 40}

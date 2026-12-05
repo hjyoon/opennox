@@ -88,13 +88,13 @@ func (c *Client) deathBallDrawableHooks4CDF80() deathBallDrawableHooks4CDF80 {
 func updateDeathBallSparks4CDF80(dr *client.Drawable, count int, hooks deathBallDrawableHooks4CDF80) int {
 	typ := hooks.typeID("DeathBallSpark")
 	for range count {
-		spark := hooks.spawn(typ, dr.PosVec)
+		spark := hooks.spawn(typ, dr.WorldPosition)
 		if spark == nil {
 			continue
 		}
 		effect := spark.UnionSpark()
-		effect.PositionXFixed12 = uint32(dr.PosVec.X) << 12
-		effect.PositionYFixed12 = uint32(dr.PosVec.Y) << 12
+		effect.PositionXFixed12 = uint32(dr.WorldPosition.X) << 12
+		effect.PositionYFixed12 = uint32(dr.WorldPosition.Y) << 12
 		spark.AngleOrIdleState = byte(hooks.random(0, 255))
 		effect.Speed = uint32(hooks.random(1000, 3000))
 		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 40))
@@ -110,7 +110,7 @@ func updateDeathBallSparks4CDF80(dr *client.Drawable, count int, hooks deathBall
 // DeathBall. All source and spawned drawables remain native-width Go pointers.
 func updateDeathBallCharge4CE0C0(dr *client.Drawable, hooks deathBallDrawableHooks4CDF80) int {
 	typ := hooks.typeID("CharmOrb")
-	originX, originY := uint16(dr.PosVec.X), uint16(dr.PosVec.Y)
+	originX, originY := uint16(dr.WorldPosition.X), uint16(dr.WorldPosition.Y)
 	for range 10 {
 		angle := uint8(hooks.random(0, 255))
 		radius := hooks.random(2, 8)

@@ -62,10 +62,10 @@ func wallReflectCollideNative4E9D80(
 		delayedDelete: deps.delayedDelete,
 		wallReflect:   deps.wallReflect,
 		loadNewPosY: func(obj *Object) float32 {
-			return obj.NewPos.Y
+			return obj.NextPosition.Y
 		},
 		loadNewPosX: func(obj *Object) float32 {
-			return obj.NewPos.X
+			return obj.NextPosition.X
 		},
 		floatToInt: deps.floatToInt,
 		damageMap: func(x, y, damage int32, damageType uint32, source *Object) {
@@ -91,7 +91,7 @@ func yellowStarShotCollideNative4E9E50(
 	]{
 		gameFlagsCheck: deps.gameFlagsCheck,
 		pointFX: func(id uint32, obj *Object) {
-			deps.pointFX(id, obj.PosVec)
+			deps.pointFX(id, obj.WorldPosition)
 		},
 		wallCollide: deps.wallCollide,
 	})

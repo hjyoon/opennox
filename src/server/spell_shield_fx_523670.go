@@ -24,6 +24,6 @@ func (s *Server) SendShieldFX523670(target *Object, source *types.Pointf) {
 		return
 	}
 	code := uint16(s.GetUnitNetCode(target))
-	packet := shieldFXPacket523670(code, target.PosVec, int16(target.Direction1), source)
-	s.QueuePointFXForVisiblePlayers_523030(target.PosVec, packet[:])
+	packet := shieldFXPacket523670(code, target.WorldPosition, int16(target.Direction1), source)
+	s.QueuePointFXForVisiblePlayers_523030(target.WorldPosition, packet[:])
 }

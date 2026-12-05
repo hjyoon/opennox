@@ -71,7 +71,7 @@ func TestMonsterHealNativeCABI5411A0(t *testing.T) {
 			health := game4ConsumerValue(t, server.HealthData{Cur: 4, Max: 11})
 			caster.ObjClass, ally.ObjClass = object.ClassMonster, object.ClassMonster
 			caster.ObjFlags |= object.FlagEnabled
-			caster.PosVec, ally.PosVec = types.Ptf(1450, 1720), types.Ptf(1455, 1725)
+			caster.WorldPosition, ally.WorldPosition = types.Ptf(1450, 1720), types.Ptf(1455, 1725)
 			caster.UpdateData, ally.UpdateData = unsafe.Pointer(data), unsafe.Pointer(allyState)
 			caster.HealthData, ally.HealthData = health, health
 			data.AIStack[0].Action = uint32(ai.ACTION_HUNT)

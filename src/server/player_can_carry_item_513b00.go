@@ -39,7 +39,7 @@ func (s *Server) PlayerCanCarryItem513B00(owner, incoming *Object, glyphType uin
 		return
 	}
 	var point types.Pointf
-	rt.RandomPoint(50, &owner.PosVec, &point)
+	rt.RandomPoint(50, &owner.WorldPosition, &point)
 	rt.Drop(owner, chosen, &point)
 	if !rt.AlreadyWarned() {
 		rt.Warn(owner)

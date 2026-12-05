@@ -26,8 +26,8 @@ func WallDepthForPlayer_476080(wallRecord unsafe.Pointer) int {
 		return int(cellWorldY + common.GridStep/2)
 	}
 	cellWorldX := common.GridStep * int32(wallHeader[wallDrawGridXOffset])
-	playerOffsetX := int32(localPlayer.PosVec.X) - cellWorldX
-	playerOffsetY := int32(localPlayer.PosVec.Y) - cellWorldY
+	playerOffsetX := int32(localPlayer.WorldPosition.X) - cellWorldX
+	playerOffsetY := int32(localPlayer.WorldPosition.Y) - cellWorldY
 	var playerSideOfWall int32
 	switch server.WallDir(wallHeader[wallDrawDirectionOffset]) {
 	case server.WallDirUp, server.WallDirTNorthWest, server.WallDirWindowUp:

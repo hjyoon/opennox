@@ -40,7 +40,7 @@ func (unit *Object) MonsterCheckDodgeablesNative547C50(
 	direction := int32(int16(unit.Direction1)) * 2
 	sine := monsterConfusedDirectionFloat545140(direction + 1)
 	cosine := monsterConfusedDirectionFloat545140(direction)
-	ray := [4]float32{unit.PosVec.X, unit.PosVec.Y}
+	ray := [4]float32{unit.WorldPosition.X, unit.WorldPosition.Y}
 	for attempt := 0; attempt < 5; attempt++ {
 		// FMUL547CA2 reads original object+176: the collision radius,
 		// independent of current movement speed at object+544.
@@ -54,10 +54,10 @@ func (unit *Object) MonsterCheckDodgeablesNative547C50(
 			distance = -distance
 		}
 		x := monsterDodgeMul547C50(float64(distance), float64(-sine))
-		x = monsterDodgeAdd547C50(x, float64(unit.PosVec.X))
+		x = monsterDodgeAdd547C50(x, float64(unit.WorldPosition.X))
 		ray[2] = float32(monsterMoveToRunSpill544440(x))
 		y := monsterDodgeMul547C50(float64(distance), float64(cosine))
-		y = monsterDodgeAdd547C50(y, float64(unit.PosVec.Y))
+		y = monsterDodgeAdd547C50(y, float64(unit.WorldPosition.Y))
 		ray[3] = float32(monsterMoveToRunSpill544440(y))
 		if trace(&ray, uint32(MapTraceIncludeDoors)) == 0 || obstacles(unit, &ray) == 0 || tile((*types.Pointf)(unsafe.Pointer(&ray[2]))) == 6 {
 			continue

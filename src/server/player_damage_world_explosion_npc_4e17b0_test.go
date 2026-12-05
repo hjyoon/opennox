@@ -42,7 +42,7 @@ func TestPlayerDamageWorldExplosionNPC4E17B0ArmorProtectionAndImmunity(t *testin
 					marker, typ, carry := damageMeleeMarker4E17B0(target)
 					mask := object.MonStatusInjured | object.MonStatusOnFire
 					if target.HealthData.Cur != uint16(200-damage) || armor.HealthData.Cur != 10 || marker != 2 || typ != 7 || carry != .25 || ud.StatusFlags&mask != mask ||
-						target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
+						target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != 7 || target.DamageFrame != 1400 {
 						t.Fatalf("HP=%d/%d armor=%d marker=%d/%d carry=%g status=%x", target.HealthData.Cur, 200-damage, armor.HealthData.Cur, marker, typ, carry, ud.StatusFlags)
 					}
 				})
@@ -60,7 +60,7 @@ func TestPlayerDamageWorldExplosionNPC4E17B0Shield(t *testing.T) {
 			ud.AIStackIndex, ud.AIStack[0].Action = 0, uint32(ai.ACTION_BLOCK_ATTACK)
 			r := damageFlameRuntime4E17B0(t, 0)
 			r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-				if v != target || pos != source.PrevPos {
+				if v != target || pos != source.PreviousPosition {
 					t.Fatal("NPC barrel shield used wrong position")
 				}
 				return front

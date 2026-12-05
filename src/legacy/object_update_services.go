@@ -51,7 +51,7 @@ func blackPowderBarrelUpdateNative53C9A0(source *server.Object) {
 			)
 		},
 		PushUnitsAround: func(position types.Pointf, outerRadius, innerRadius, force float32) {
-			world.MapPushUnitsAroundPtr52E040(&source.PosVec, outerRadius, innerRadius, force, server.MapPushUnitsAroundRuntime52E040{
+			world.MapPushUnitsAroundPtr52E040(&source.WorldPosition, outerRadius, innerRadius, force, server.MapPushUnitsAroundRuntime52E040{
 				Wake: QueueObjectCollision_537610,
 			})
 		},

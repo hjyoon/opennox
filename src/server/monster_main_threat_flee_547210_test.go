@@ -100,7 +100,7 @@ func TestMonsterMainThreatFlee547210OriginalGatesAndBlinkFallbacks(t *testing.T)
 				},
 				CastSpell: func(id int32, got *Object, arg *SpellAcceptArg) {
 					casts++
-					if id != 4 || got != unit || arg.Obj != unit || arg.Pos != unit.PosVec {
+					if id != 4 || got != unit || arg.Obj != unit || arg.Pos != unit.WorldPosition {
 						t.Fatal("Blink arguments changed")
 					}
 				},
@@ -182,7 +182,7 @@ func TestMonsterMainThreatFlee547210ReadsAfterPushAndRetainsEntrySoundPointer(t 
 		}
 	})
 	cancelCalls := 0
-	enemy := &Object{PosVec: types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc12345))}
+	enemy := &Object{WorldPosition: types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc12345))}
 	aiActions[ai.ACTION_WAIT] = monsterMainFearCancel547210{cancel: func(got *Object) {
 		cancelCalls++
 		unit.Direction1 = 0x8000
@@ -251,7 +251,7 @@ func TestMonsterMainThreatFlee547210PartialAndRejectedPushesStillRandomize(t *te
 func TestMonsterMainThreatFlee547210UsesCollisionSurfaces(t *testing.T) {
 	for _, shape := range []ShapeKind{ShapeKindCircle, ShapeKindBox} {
 		s, unit, update, enemy := newMonsterMainFleeTest547210(t)
-		enemy.PosVec = types.Ptf(200, 100) // centers exceed range, surfaces do not
+		enemy.WorldPosition = types.Ptf(200, 100) // centers exceed range, surfaces do not
 		unit.Shape.Kind, unit.Shape.Circle.Radius = shape, 40
 		unit.Shape.Box = ShapeBox{Width: 80, Height: 10}
 		if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{RandomInt: func(int, int) int { return 0 }}) ||

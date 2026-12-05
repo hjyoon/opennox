@@ -51,11 +51,11 @@ func TestChakramCollideNative4EAF00WallUsesNativePointPointers(t *testing.T) {
 	item := &Object{}
 	update := &ChakramUpdateData{Reflections: 1}
 	source := &Object{
-		InvFirstItem: item,
-		ObjOwner:     owner,
-		PosVec:       types.Pointf{X: 10, Y: 20},
-		VelVec:       types.Pointf{X: 3, Y: 4},
-		UpdateData:   unsafe.Pointer(update),
+		InvFirstItem:       item,
+		ObjOwner:           owner,
+		WorldPosition:      types.Pointf{X: 10, Y: 20},
+		HorizontalVelocity: types.Pointf{X: 3, Y: 4},
+		UpdateData:         unsafe.Pointer(update),
 	}
 	collision := &types.Pointf{X: -1, Y: 2}
 	var fxPos, reflectedVelocity *types.Pointf
@@ -74,8 +74,8 @@ func TestChakramCollideNative4EAF00WallUsesNativePointPointers(t *testing.T) {
 		},
 		tracePoint: func() (int32, int32, bool) { return 0, 0, false },
 	})
-	if fxPos != &source.PosVec || reflectedVelocity != &source.VelVec {
-		t.Fatalf("native points = (%p, %p), want (%p, %p)", fxPos, reflectedVelocity, &source.PosVec, &source.VelVec)
+	if fxPos != &source.WorldPosition || reflectedVelocity != &source.HorizontalVelocity {
+		t.Fatalf("native points = (%p, %p), want (%p, %p)", fxPos, reflectedVelocity, &source.WorldPosition, &source.HorizontalVelocity)
 	}
 	if update.Reflections != 0 || update.ReturnTarget != owner || update.ReturnState != 0 {
 		t.Fatalf("update = %+v, want exhausted reflections returning to owner", update)
@@ -88,11 +88,11 @@ func TestChakramCollideNative4EAF00AttackKeepsOneNativeRecord(t *testing.T) {
 	modifier := &Modifier{}
 	update := &ChakramUpdateData{Reflections: 1}
 	source := &Object{
-		TypeInd:      73,
-		InvFirstItem: item,
-		ObjOwner:     owner,
-		PosVec:       types.Pointf{X: 12.5, Y: -4.25},
-		UpdateData:   unsafe.Pointer(update),
+		TypeInd:       73,
+		InvFirstItem:  item,
+		ObjOwner:      owner,
+		WorldPosition: types.Pointf{X: 12.5, Y: -4.25},
+		UpdateData:    unsafe.Pointer(update),
 	}
 	source.Shape.Circle.Radius = 6
 	target := &Object{}

@@ -18,7 +18,7 @@ func TestPlayerDamageArmedExplosion4E17B0ServiceUseBoundaries(t *testing.T) {
 		for _, boundary := range []string{"exclusion", "direction", "armor", "Quest", "default", "nil-shield", "live-class", "live-update", "invulnerable-frame", "invulnerable-audio", "invulnerable-quiet", "dead-before-update", "no-update-before-update", "excluded-before-direction"} {
 			t.Run(fmt.Sprintf("player-%t/%s", player, boundary), func(t *testing.T) {
 				v, a := damageMeleeUnitFixture4E17B0(t, player), damageMeleeUnitFixture4E17B0(t, !player)
-				w := &Object{TypeInd: 1174, ObjClass: object.Class(85458944), ObjSubClass: 256, InitData: unsafe.Pointer(&ModifierInitData{}), PrevPos: types.Ptf(17, 9)}
+				w := &Object{TypeInd: 1174, ObjClass: object.Class(85458944), ObjSubClass: 256, InitData: unsafe.Pointer(&ModifierInitData{}), PreviousPosition: types.Ptf(17, 9)}
 				entry := v.UpdateData
 				if player {
 					u := v.UpdateDataPlayer()

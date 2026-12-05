@@ -30,7 +30,7 @@ func (sc *e2eScenario) CheckShopMovement(dialog, frozen bool, name string) {
 		return host.UpdateDataPlayer().TradeSession != nil
 	}, func() {
 		unit = noxServer.Players.HostUnit()
-		original, start = unit.PosVec, unit.PosVec
+		original, start = unit.WorldPosition, unit.WorldPosition
 		clientStart = noxClient.ClientPlayerUnit().Pos()
 		if unit.Flags().Has(object.FlagNoUpdate) != frozen {
 			e2eError(fmt.Errorf("conversation freeze = %t, want %t", unit.Flags().Has(object.FlagNoUpdate), frozen))
@@ -57,16 +57,16 @@ func (sc *e2eScenario) CheckShopMovement(dialog, frozen bool, name string) {
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse}, &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
 	})
 	sc.add(30, name+" movement remains blocked", func() {
-		distance := unit.PosVec.Sub(start).Len()
+		distance := unit.WorldPosition.Sub(start).Len()
 		if frozen && distance > 0.5 || !frozen && distance < 6 {
-			e2eError(fmt.Errorf("conversation movement policy failed: frozen=%t %v -> %v distance=%g velocity=%v", frozen, start, unit.PosVec, distance, unit.VelVec))
+			e2eError(fmt.Errorf("conversation movement policy failed: frozen=%t %v -> %v distance=%g velocity=%v", frozen, start, unit.WorldPosition, distance, unit.HorizontalVelocity))
 			return
 		}
 		if position := noxClient.ClientPlayerUnit().Pos(); frozen && position != clientStart || !frozen && position == clientStart {
-			e2eError(fmt.Errorf("client conversation movement policy failed: frozen=%t %v -> %v server=%v", frozen, clientStart, position, unit.PosVec))
+			e2eError(fmt.Errorf("client conversation movement policy failed: frozen=%t %v -> %v server=%v", frozen, clientStart, position, unit.WorldPosition))
 			return
 		}
-		e2eLog.Printf("CONVERSATION MOVEMENT PASS: dialog=%t frozen=%t held-input=30 frames pos=%v velocity=%v", dialog, frozen, unit.PosVec, unit.VelVec)
+		e2eLog.Printf("CONVERSATION MOVEMENT PASS: dialog=%t frozen=%t held-input=30 frames pos=%v velocity=%v", dialog, frozen, unit.WorldPosition, unit.HorizontalVelocity)
 	})
 	sc.Input(1, name+" release", &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: false})
 	if dialog {
@@ -79,7 +79,7 @@ func (sc *e2eScenario) CheckShopMovement(dialog, frozen bool, name string) {
 	}, func() {})
 	sc.Wait(10, name+" settle closed UI")
 	sc.add(0, name+" same movement input after conversation", func() {
-		start = unit.PosVec
+		start = unit.WorldPosition
 		// Non-Coop shops legitimately allow movement while open. The old
 		// destination may already have been reached; observe another clear
 		// lane from the current position without relocating the player.
@@ -99,11 +99,11 @@ func (sc *e2eScenario) CheckShopMovement(dialog, frozen bool, name string) {
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse}, &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
 	})
 	sc.add(12, name+" verify movement restored", func() {
-		if distance := unit.PosVec.Sub(start).Len(); distance < 6 {
-			e2eError(fmt.Errorf("same movement input ineffective after conversation: %v -> %v", start, unit.PosVec))
+		if distance := unit.WorldPosition.Sub(start).Len(); distance < 6 {
+			e2eError(fmt.Errorf("same movement input ineffective after conversation: %v -> %v", start, unit.WorldPosition))
 			return
 		}
-		e2eLog.Printf("CONVERSATION UNLOCK PASS: dialog=%t pos=%v->%v input-effective=true", dialog, start, unit.PosVec)
+		e2eLog.Printf("CONVERSATION UNLOCK PASS: dialog=%t pos=%v->%v input-effective=true", dialog, start, unit.WorldPosition)
 	})
 	sc.Input(1, name+" release restored movement", &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: false})
 	sc.Wait(12, name+" settle movement")

@@ -302,39 +302,41 @@ func (s *serverMap) ValidIndexPos(p types.Pointf) bool {
 	return pi.X >= 0 && pi.X < s.indexSize && pi.Y >= 0 && pi.Y < s.indexSize
 }
 
+// AddObjectToIndex refreshes proposed-position bounds before adding the
+// object to the map index. GAME.EXE PE32 file offset 0x117640.
 func (s *serverMap) AddObjectToIndex(obj *Object) {
 	if f := obj.Flags(); f.Has(object.FlagDestroyed) || f.Has(object.FlagPartitioned) || !f.Has(object.FlagActive) {
 		return
 	}
 	if !obj.Class().Has(object.ClassMissile) {
 		obj.UpdateColliderAtNextPosition_4E7350()
-		sp := RoundPos(obj.CollideP1)
-		ep := RoundPos(obj.CollideP2)
-		if sp.X < 0 {
-			sp.X = 0
+		minCell := RoundPos(obj.CollisionBoundsMin)
+		maxCell := RoundPos(obj.CollisionBoundsMax)
+		if minCell.X < 0 {
+			minCell.X = 0
 		}
-		if sp.Y < 0 {
-			sp.Y = 0
+		if minCell.Y < 0 {
+			minCell.Y = 0
 		}
-		if ep.X >= s.indexSize {
-			ep.X = s.indexSize - 1
+		if maxCell.X >= s.indexSize {
+			maxCell.X = s.indexSize - 1
 		}
-		if ep.Y >= s.indexSize {
-			ep.Y = s.indexSize - 1
+		if maxCell.Y >= s.indexSize {
+			maxCell.Y = s.indexSize - 1
 		}
 		s.indexState(obj).Cur = 0
-		for y := sp.Y; y <= ep.Y; y++ {
-			for x := sp.X; x <= ep.X; x++ {
+		for y := minCell.Y; y <= maxCell.Y; y++ {
+			for x := minCell.X; x <= maxCell.X; x++ {
 				s.addObjToMap(true, image.Pt(x, y), obj)
 			}
 		}
 	}
-	pi := RoundPos(obj.NewPos)
-	s.addObjToMap(false, pi, obj)
+	centerCell := RoundPos(obj.NextPosition)
+	s.addObjToMap(false, centerCell, obj)
 	obj.ObjFlags |= object.FlagPartitioned
 }
 
-// EachObjInRect visits intersecting objects once per query, as in GAME.EXE 00517C10.
+// EachObjInRect visits intersecting objects once per query. GAME.EXE PE32 file offset 0x117C10.
 func (s *serverMap) EachObjInRect(rect types.Rectf, visit func(obj *Object) bool) {
 	if s.rectQueryDepthIndex >= 1 {
 		return
@@ -374,8 +376,8 @@ func (s *serverMap) EachObjInRect(rect types.Rectf, visit func(obj *Object) bool
 					continue
 				}
 				*objectGeneration = queryGeneration
-				if obj.CollideP1.X < rect.Max.X && obj.CollideP2.X > rect.Min.X &&
-					obj.CollideP1.Y < rect.Max.Y && obj.CollideP2.Y > rect.Min.Y {
+				if obj.CollisionBoundsMin.X < rect.Max.X && obj.CollisionBoundsMax.X > rect.Min.X &&
+					obj.CollisionBoundsMin.Y < rect.Max.Y && obj.CollisionBoundsMax.Y > rect.Min.Y {
 					if !visit(obj) {
 						return
 					}

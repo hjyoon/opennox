@@ -26,8 +26,8 @@ func updateMagicMissileDrawable4CD9E0(missile *client.Drawable, hooks magicMissi
 	tailType := hooks.typeID("MagicMissileTailLink")
 
 	prev := image.Pt(int(int32(missile.PreviousPositionX)), int(int32(missile.PreviousPositionY)))
-	dx := int(int32(uint32(missile.PosVec.X) - missile.PreviousPositionX))
-	dy := int(int32(uint32(missile.PosVec.Y) - missile.PreviousPositionY))
+	dx := int(int32(uint32(missile.WorldPosition.X) - missile.PreviousPositionX))
+	dy := int(int32(uint32(missile.WorldPosition.Y) - missile.PreviousPositionY))
 	count := hooks.sparkCount()
 	if uint32(count) != 0 {
 		for i := int32(0); ; {
@@ -56,8 +56,8 @@ func updateMagicMissileDrawable4CD9E0(missile *client.Drawable, hooks magicMissi
 	}
 
 	effect := missile.UnionTrail()
-	tailDX := uint32(missile.PosVec.X) - effect.AnchorX
-	tailDY := uint32(missile.PosVec.Y) - effect.AnchorY
+	tailDX := uint32(missile.WorldPosition.X) - effect.AnchorX
+	tailDY := uint32(missile.WorldPosition.Y) - effect.AnchorY
 	if tailDX*tailDX+tailDY*tailDY <= 200 {
 		return 1
 	}
@@ -69,11 +69,11 @@ func updateMagicMissileDrawable4CD9E0(missile *client.Drawable, hooks magicMissi
 		return 1
 	}
 	tailEffect := tail.UnionTrail()
-	tailEffect.AnchorX = uint32(missile.PosVec.X)
-	tailEffect.AnchorY = uint32(missile.PosVec.Y)
+	tailEffect.AnchorX = uint32(missile.WorldPosition.X)
+	tailEffect.AnchorY = uint32(missile.WorldPosition.Y)
 	hooks.activate(tail)
-	effect.AnchorX = uint32(missile.PosVec.X)
-	effect.AnchorY = uint32(missile.PosVec.Y)
+	effect.AnchorX = uint32(missile.WorldPosition.X)
+	effect.AnchorY = uint32(missile.WorldPosition.Y)
 	hooks.decay(tail, int(hooks.fps()/3))
 	return 1
 }

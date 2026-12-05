@@ -39,7 +39,7 @@ func monsterSetMovePathAssertRefresh50D5A0(t *testing.T, unit *Object, update *M
 	t.Helper()
 	*update = MonsterUpdateData{CurrentPolygonID: 0x12345678, DamageCarryBits: 0x89abcdef,
 		DetailedPathIndex: 7, DetailedPathFrame: previous, DetailedPathStatus: 0x12340000, MoveAttemptFrame: 0x76543210}
-	unit.PosVec = types.Ptf(1000, 1000)
+	unit.WorldPosition = types.Ptf(1000, 1000)
 	threshold := int64(2500)
 	if direct {
 		update.DetailedPathCount, update.DetailedPathTarget = 1, last
@@ -59,7 +59,7 @@ func monsterSetMovePathAssertRefresh50D5A0(t *testing.T, unit *Object, update *M
 		} else {
 			// The unchanged 0050D2E0 appends its detailed-path target when
 			// the low status byte is zero, even if its hook leaves count zero.
-			wantUpdate.DetailedPathPoints[0] = waypoint.PosVec
+			wantUpdate.DetailedPathPoints[0] = waypoint.WorldPosition
 		}
 	}
 	traces, finds, detailed, moves, statusCalls := 0, 0, 0, 0, 0
@@ -67,14 +67,14 @@ func monsterSetMovePathAssertRefresh50D5A0(t *testing.T, unit *Object, update *M
 		frame: func() uint32 { return frame },
 		trace: func(from, to types.Pointf, flags MapTraceFlags) bool {
 			traces++
-			if from != unit.PosVec || to != target || flags != 0 {
+			if from != unit.WorldPosition || to != target || flags != 0 {
 				t.Fatalf("trace changed: %v -> %v flags=%d", from, to, flags)
 			}
 			return direct
 		},
 		findWaypoint: func(got *Object, pos *types.Pointf) *Waypoint {
 			finds++
-			want := unit.PosVec
+			want := unit.WorldPosition
 			if finds == 2 {
 				want = target
 			}
@@ -88,8 +88,8 @@ func monsterSetMovePathAssertRefresh50D5A0(t *testing.T, unit *Object, update *M
 			detailed++
 			want := target
 			if !direct && !wantRefresh {
-				want = waypoint.PosVec
-				if pos != &waypoint.PosVec {
+				want = waypoint.WorldPosition
+				if pos != &waypoint.WorldPosition {
 					t.Fatal("existing waypoint target pointer replaced")
 				}
 			}
@@ -125,7 +125,7 @@ func monsterSetMovePathWaypoint50D5A0(t *testing.T) *Waypoint {
 	t.Helper()
 	waypoint, free := alloc.NewHigh(Waypoint{})
 	t.Cleanup(free)
-	*waypoint = Waypoint{PosVec: types.Ptf(400, 600), Flags: 1, LinkFlags: 0x80}
+	*waypoint = Waypoint{WorldPosition: types.Ptf(400, 600), Flags: 1, LinkFlags: 0x80}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(waypoint)) <= math.MaxUint32 {
 		t.Fatalf("native waypoint below 4 GiB: %p", waypoint)
 	}
@@ -184,7 +184,7 @@ func TestMonsterSetMovePath50D5A0NativeArrivalArithmetic(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
-			unit.PosVec = tc.pos
+			unit.WorldPosition = tc.pos
 			update.DetailedPathCount, update.WaypointCount = 1, 0
 			beforeUnit := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 			beforeUpdate := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))
@@ -219,7 +219,7 @@ func TestMonsterSetMovePath50D5A0NativeUnorderedArrival(t *testing.T) {
 	for _, bits := range []uint32{0x7fc12345, 0xffc12345, 0x7f812345, 0xff812345} {
 		t.Run(fmt.Sprintf("%08x", bits), func(t *testing.T) {
 			unit, update := monsterMoveSelectionFixture50D3B0(t)
-			unit.PosVec = types.Ptf(math.Float32frombits(bits), 0)
+			unit.WorldPosition = types.Ptf(math.Float32frombits(bits), 0)
 			beforeUnit := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 			beforeUpdate := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(update), unsafe.Sizeof(*update))
 			if !moveMonsterTowardTarget_50D5A0(unit, types.Ptf(100, 0), monsterMovementHooks50D5A0{

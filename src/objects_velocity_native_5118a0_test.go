@@ -68,14 +68,14 @@ func TestObjectsVelocityNative5118A0RealQueuePreparationAndMap(t *testing.T) {
 				i, want := row.Input.Objects[0], row.Result.State.Objects[0]
 				o := s.Objs.NewObject(&server.ObjectType{})
 				o.TypeInd, o.ObjClass, o.ObjFlags = uint16(i.Typ), object.Class(i.Cls), object.Flags(i.Flags)
-				o.PosVec, o.NewPos, o.VelVec = point(i.Pos), point(i.New), point(i.Vel)
-				o.ForceVec, o.ExternalAccel, o.LinearDrag = point(i.Force), point(i.Acc), math.Float32frombits(i.Drag)
+				o.WorldPosition, o.NextPosition, o.HorizontalVelocity = point(i.Pos), point(i.New), point(i.Vel)
+				o.MovementForce, o.ExternalAccel, o.LinearDrag = point(i.Force), point(i.Acc), math.Float32frombits(i.Drag)
 				o.Shape.Kind, o.Mass, o.PendingSyncMask, o.Update = server.ShapeKindCenter, 1, 0, legacy.ObjectsVelocityUpdatePointer5118A0()
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(o)) <= 0xffffffff {
 					t.Fatal("native object below4GiB")
 				}
 				s.Map.AddObjectToIndex(o)
-				if !s.MapTraceRay(o.NewPos, point(want.New), server.MapTraceIncludeDoors) {
+				if !s.MapTraceRay(o.NextPosition, point(want.New), server.MapTraceIncludeDoors) {
 					t.Fatal("actual empty-map trace precondition")
 				}
 				restore := legacy.ObjectsVelocityQueueFixture5118A0(o)
@@ -87,18 +87,18 @@ func TestObjectsVelocityNative5118A0RealQueuePreparationAndMap(t *testing.T) {
 				} else {
 					legacy.Nox_xxx_updateObjectsVelocity_5118A0(math.Float32frombits(row.Input.Step))
 				}
-				if words(o.NewPos) != want.New || words(o.VelVec) != want.Vel || words(o.ExternalAccel) != want.Acc || words(o.PosVec) != want.Pos || words(o.ForceVec) != want.Force {
-					t.Fatalf("real services: new=%08x vel=%08x acc=%08x; original new=%08x vel=%08x acc=%08x", words(o.NewPos), words(o.VelVec), words(o.ExternalAccel), want.New, want.Vel, want.Acc)
+				if words(o.NextPosition) != want.New || words(o.HorizontalVelocity) != want.Vel || words(o.ExternalAccel) != want.Acc || words(o.WorldPosition) != want.Pos || words(o.MovementForce) != want.Force {
+					t.Fatalf("real services: new=%08x vel=%08x acc=%08x; original new=%08x vel=%08x acc=%08x", words(o.NextPosition), words(o.HorizontalVelocity), words(o.ExternalAccel), want.New, want.Vel, want.Acc)
 				}
 				wantSync := uint32(0)
 				if strings.HasSuffix(row.Input.Name, "/moving") {
 					wantSync = math.MaxUint32
 				}
-				if o.PendingSyncMask != wantSync || !o.ObjFlags.Has(object.FlagPartitioned) || o.CollideP1 != o.NewPos || o.CollideP2 != o.NewPos {
-					t.Fatal("real sync/collider/map index", o.PendingSyncMask, uint32(o.ObjFlags), o.CollideP1, o.CollideP2, o.NewPos)
+				if o.PendingSyncMask != wantSync || !o.ObjFlags.Has(object.FlagPartitioned) || o.CollisionBoundsMin != o.NextPosition || o.CollisionBoundsMax != o.NextPosition {
+					t.Fatal("real sync/collider/map index", o.PendingSyncMask, uint32(o.ObjFlags), o.CollisionBoundsMin, o.CollisionBoundsMax, o.NextPosition)
 				}
 				found := 0
-				s.Map.EachObjInRect(types.Rectf{Min: o.NewPos.Sub(types.Ptf(1, 1)), Max: o.NewPos.Add(types.Ptf(1, 1))}, func(it *server.Object) bool {
+				s.Map.EachObjInRect(types.Rectf{Min: o.NextPosition.Sub(types.Ptf(1, 1)), Max: o.NextPosition.Add(types.Ptf(1, 1))}, func(it *server.Object) bool {
 					if it == o {
 						found++
 					}

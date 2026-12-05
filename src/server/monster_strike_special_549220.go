@@ -73,7 +73,7 @@ func monsterStrikeSpecialDamage549220(unit, target *Object, update *MonsterUpdat
 func monsterStrikeSpecialForce549220(unit, target *Object, update *MonsterUpdateData, h monsterStrikeSpecialHooks549220, unconditional bool) {
 	impact := update.MonsterDef.MeleeAttackImpact
 	if unconditional || impact > 0 {
-		h.ApplyForce(target, unit.PosVec, float64(impact))
+		h.ApplyForce(target, unit.WorldPosition, float64(impact))
 	}
 }
 
@@ -93,20 +93,20 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 		update := unit.UpdateDataMonster()
 		radius := float32(float64(update.MonsterDef.MeleeAttackRange) + float64(unit.Shape.Circle.Radius) + 30)
 		h.SetAreaResult(golem, 0)
-		h.each(unit.PosVec, radius, func(target *Object) bool {
+		h.each(unit.WorldPosition, radius, func(target *Object) bool {
 			cachedUpdate := unit.UpdateDataMonster()
 			if target == unit {
 				return true
 			}
 			if golem {
 				// x87 tests C0|C3: greater rejects, unordered/equal accept.
-				if h.Facing(unit.PosVec, int16(unit.Direction1), target.PosVec)&1 == 0 ||
+				if h.Facing(unit.WorldPosition, int16(unit.Direction1), target.WorldPosition)&1 == 0 ||
 					float64(h.Distance(unit, target)) > float64(cachedUpdate.MonsterDef.MeleeAttackRange) {
 					return true
 				}
 			} else {
-				dx := float64(target.PosVec.X) - float64(unit.PosVec.X)
-				dy := float64(target.PosVec.Y) - float64(unit.PosVec.Y)
+				dx := float64(target.WorldPosition.X) - float64(unit.WorldPosition.X)
+				dy := float64(target.WorldPosition.Y) - float64(unit.WorldPosition.Y)
 				storedY := float32(dy)
 				distance := float32(math.Sqrt(dy*float64(storedY)+dx*dx) + float64(float32(0.01)))
 				edge := float64(distance) - (float64(target.Shape.Circle.Radius) + float64(unit.Shape.Circle.Radius))
@@ -121,7 +121,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 					return true
 				}
 			}
-			if !h.trace(unit.PosVec, target.PosVec, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
+			if !h.trace(unit.WorldPosition, target.WorldPosition, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 				return true
 			}
 			monsterStrikeSpecialDamage549220(unit, target, cachedUpdate, h)
@@ -135,7 +135,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 			return true
 		})
 		if golem {
-			h.quake(unit.PosVec, 30)
+			h.quake(unit.WorldPosition, 30)
 		}
 		return int(h.AreaResult(golem))
 	}
@@ -148,7 +148,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 		}
 		return 1
 	}
-	if !h.trace(unit.PosVec, target.PosVec, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
+	if !h.trace(unit.WorldPosition, target.WorldPosition, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 		return 0
 	}
 	monsterStrikeSpecialDamage549220(unit, target, cachedUpdate, h)
@@ -164,7 +164,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 	case MonsterStrikeGhost549220:
 		h.BuffApply(target, EnchantID(5), int(2*h.tickRate()), 3)
 		if action := unit.MonsterPushAction(ai.ACTION_FACE_LOCATION); action != nil {
-			action.SetArgs(target.PosVec)
+			action.SetArgs(target.WorldPosition)
 		}
 		if action := unit.MonsterPushAction(ai.DEPENDENCY_TIME); action != nil {
 			fps := h.tickRate()
@@ -172,7 +172,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 			action.SetArgs(h.frame() + uint32(roll))
 		}
 		if action := unit.MonsterPushAction(ai.ACTION_FLEE); action != nil {
-			action.SetArgs(target.PosVec, uint32(0))
+			action.SetArgs(target.WorldPosition, uint32(0))
 		}
 	}
 	return 1

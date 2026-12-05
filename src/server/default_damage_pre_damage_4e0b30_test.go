@@ -57,7 +57,7 @@ func TestDefaultDamageWorld4E0B30PreDamageAfterEarlierCallbacks(t *testing.T) {
 			r.CanApplyPreDamage = func(*ModifierEff) bool { return true }
 			r.ApplyPreDamage = func(m *ModifierEff, w, attacker, owner *Object, d *int32) {
 				if m != live || w != weapon || attacker != source || owner != target || *d != wantPreDamage ||
-					target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.DamageOrigin != source.PrevPos {
+					target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.DamageOrigin != source.PreviousPosition {
 					t.Fatal("pre-Damage used an eager effect plan or ran before attribution")
 				}
 				if stage == "late defend" {

@@ -55,10 +55,10 @@ func monsterGeneratorDamageNative4E27D0(
 				return object.DamageFrame
 			},
 			loadPosX: func(object *Object) float32 {
-				return object.PosVec.X
+				return object.WorldPosition.X
 			},
 			loadPosY: func(object *Object) float32 {
-				return object.PosVec.Y
+				return object.WorldPosition.Y
 			},
 			normalize: chestOpenNormalizeVector509F20,
 			pointFX:   runtime.PointFX,

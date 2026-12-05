@@ -37,7 +37,7 @@ func (f *e2eMeteorPlayerFixture) prepare() {
 		e2eError(fmt.Errorf("Meteor player damage requires a live unenchanted host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = c.host.PosVec, c.host.HealthData.Cur, c.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = c.host.WorldPosition, c.host.HealthData.Cur, c.host.HealthData.Max
 	origin, direction, err := e2eWarriorAbilityArena(f.original, c.host.Shape.Circle.Radius+24, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(c.host, from, to)
 	})
@@ -51,7 +51,7 @@ func (f *e2eMeteorPlayerFixture) prepare() {
 		return
 	}
 	asObjectS(c.host).SetPos(origin)
-	c.host.VelVec, c.host.ForceVec, c.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	c.host.HorizontalVelocity, c.host.MovementForce, c.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	// An unowned stock NPC is an enemy of the player. Host ownership would
 	// turn this into a friendly/self cast, so use the normal neutral creation.
 	noxServer.CreateObjectAt(c.caster, nil, origin.Add(direction.Mul(112)))
@@ -174,7 +174,7 @@ func (f *e2eMeteorPlayerFixture) cleanup() {
 	f.cast.active = false
 	noxServer.DelayedDelete(f.cast.caster)
 	asObjectS(f.cast.host).SetPos(f.original)
-	f.cast.host.VelVec, f.cast.host.ForceVec, f.cast.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.cast.host.HorizontalVelocity, f.cast.host.MovementForce, f.cast.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	// Restoration is strictly after successful natural damage and HUD proof.
 	asObjectS(f.cast.host).SetMaxHealth(int(f.hostMax))
 	asObjectS(f.cast.host).SetHealth(int(f.hostHP))

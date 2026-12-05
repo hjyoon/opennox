@@ -87,7 +87,7 @@ func plasmaClosest531920(caster *Object, rt SpellPlasmaRuntime531580) *Object {
 		rt.Selection = new(SpellPlasmaSelection531920)
 	}
 	rt.Selection.Nearest = 160000 // Original 481C4000 DWORD, 400 squared.
-	rt.ObjectsInCircle(caster.PosVec, 400, func(target *Object) bool {
+	rt.ObjectsInCircle(caster.WorldPosition, 400, func(target *Object) bool {
 		class := uint32(target.ObjClass)
 		if class&0x20006 == 0 || uint32(target.ObjFlags)&0x8020 != 0 || target == caster ||
 			class&2 != 0 && uint32(target.ObjSubClass)&0x8000 != 0 || !rt.IsEnemy(caster, target) {
@@ -99,8 +99,8 @@ func plasmaClosest531920(caster *Object, rt SpellPlasmaRuntime531580) *Object {
 		if !rt.CanInteract(caster, target) {
 			return true
 		}
-		dx := monsterMoveToRunAddChop53_544434(float64(target.PosVec.X), -float64(caster.PosVec.X))
-		dy := monsterMoveToRunAddChop53_544434(float64(target.PosVec.Y), -float64(caster.PosVec.Y))
+		dx := monsterMoveToRunAddChop53_544434(float64(target.WorldPosition.X), -float64(caster.WorldPosition.X))
+		dy := monsterMoveToRunAddChop53_544434(float64(target.WorldPosition.Y), -float64(caster.WorldPosition.Y))
 		square := monsterMoveToRunAddChop53_544434(monsterMoveToRunSquareChop53_544434(dy), monsterMoveToRunSquareChop53_544434(dx))
 		// FCOM tests C0 only: less or unordered selects. Compare the live
 		// binary64 register with the previous binary32 spill, before spilling.
@@ -194,7 +194,7 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 	damage := plasmaBalanceRuntime531600(key, rt)
 	rt.Damage(record.Target, record.Caster, damage)
 	if uint32(record.Target.ObjFlags)&0x8020 != 0 {
-		rt.PointFX(131, record.Target.PosVec)
+		rt.PointFX(131, record.Target.WorldPosition)
 	}
 	rt.StoreRayTarget(record, record.Target)
 	rt.SetPlayerState(record.Caster, PlayerStateChannelWeaponSpell)

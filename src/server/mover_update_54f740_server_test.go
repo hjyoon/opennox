@@ -34,9 +34,9 @@ func TestMoverUpdateNativeState0KeepsTransientPointersOutOfPE32Record54F740(t *t
 		serverHandle: s.handle,
 	}
 	target := &Object{
-		ObjFlags:     object.Flags(moverUpdateTargetRequiredFlag54F740),
-		PosVec:       types.Pointf{X: 31.5, Y: -47.25},
-		serverHandle: s.handle,
+		ObjFlags:      object.Flags(moverUpdateTargetRequiredFlag54F740),
+		WorldPosition: types.Pointf{X: 31.5, Y: -47.25},
+		serverHandle:  s.handle,
 	}
 	start := &Waypoint{Index: 0x101}
 	preloaded3 := &Waypoint{Index: 0x102}
@@ -70,9 +70,9 @@ func TestMoverUpdateNativeState0KeepsTransientPointersOutOfPE32Record54F740(t *t
 		removeUpdatable: func(*Object) { removed = true },
 	})
 
-	if removed || moves != 1 || movedObject != source || movedPosition != target.PosVec {
+	if removed || moves != 1 || movedObject != source || movedPosition != target.WorldPosition {
 		t.Fatalf("remove/move = %v/%d/%p/%+v, want false/1/%p/%+v",
-			removed, moves, movedObject, movedPosition, source, target.PosVec)
+			removed, moves, movedObject, movedPosition, source, target.WorldPosition)
 	}
 	if data.MovementState != 1 || source.SpeedBase != -1.75 || source.SpeedCur != -1.75 {
 		t.Fatalf("state/speed = %d/%g/%g, want 1/-1.75/-1.75",
@@ -100,20 +100,20 @@ func TestMoverUpdateNativeState1UsesNativeWaypointGraph54F740(t *testing.T) {
 	s := newMoverStateServer(t)
 	data := &MoverUpdateData{MovementState: 1, TargetExtent: 44}
 	source := &Object{
-		ObjFlags:     object.Flags(moverUpdateActiveFlag54F740),
-		PosVec:       types.Pointf{X: 10, Y: 20},
-		VelVec:       types.Pointf{X: 1, Y: 1},
-		SpeedCur:     5,
-		UpdateData:   unsafe.Pointer(data),
-		serverHandle: s.handle,
+		ObjFlags:           object.Flags(moverUpdateActiveFlag54F740),
+		WorldPosition:      types.Pointf{X: 10, Y: 20},
+		HorizontalVelocity: types.Pointf{X: 1, Y: 1},
+		SpeedCur:           5,
+		UpdateData:         unsafe.Pointer(data),
+		serverHandle:       s.handle,
 	}
 	target := &Object{ObjFlags: object.Flags(moverUpdateTargetRequiredFlag54F740), serverHandle: s.handle}
 	previous := &Waypoint{Index: 1}
-	next := &Waypoint{Index: 2, PosVec: types.Pointf{X: 13, Y: 24}}
+	next := &Waypoint{Index: 2, WorldPosition: types.Pointf{X: 13, Y: 24}}
 	current := &Waypoint{
-		Index:     3,
-		PosVec:    types.Pointf{X: 9, Y: 19},
-		LinkCount: 2,
+		Index:         3,
+		WorldPosition: types.Pointf{X: 9, Y: 19},
+		LinkCount:     2,
 	}
 	current.Links[0].Waypoint = previous
 	current.Links[1].Waypoint = next
@@ -150,11 +150,11 @@ func TestMoverUpdateNativeState1UsesNativeWaypointGraph54F740(t *testing.T) {
 	if got := source.MoverWaypointFor(data, 5); got != current {
 		t.Fatalf("previous native waypoint = %p, want %p", got, current)
 	}
-	if movedObject != target || movedPosition != source.PosVec {
-		t.Fatalf("target move = %p/%+v, want %p/%+v", movedObject, movedPosition, target, source.PosVec)
+	if movedObject != target || movedPosition != source.WorldPosition {
+		t.Fatalf("target move = %p/%+v, want %p/%+v", movedObject, movedPosition, target, source.WorldPosition)
 	}
-	if source.VelVec.X == 0 || source.VelVec.Y == 0 {
-		t.Fatalf("steering velocity = %+v, want both components", source.VelVec)
+	if source.HorizontalVelocity.X == 0 || source.HorizontalVelocity.Y == 0 {
+		t.Fatalf("steering velocity = %+v, want both components", source.HorizontalVelocity)
 	}
 	if data.DestinationWaypointPointerPE32 != 0 || data.PreviousWaypointPointerPE32 != 0 || data.TargetObjectPointerPE32 != 0 {
 		t.Fatalf("PE32 pointer slots = %#x/%#x/%#x, want zero",

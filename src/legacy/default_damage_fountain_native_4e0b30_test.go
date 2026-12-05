@@ -69,7 +69,7 @@ func TestDefaultDamageFountainNative4E0B30CRecords(t *testing.T) {
 					v.Damage = playerDamageMeleeCallbackNative4E17B0()
 				}
 				w.TypeInd, w.ObjClass, w.ObjSubClass, w.ObjFlags = 1202, 4259840, 0, 16777748
-				w.PrevPos, w.ObjOwner = types.Ptf(17, 19), nil
+				w.PreviousPosition, w.ObjOwner = types.Ptf(17, 19), nil
 				var carry, marker, markerType *uint32
 				var ud *server.MonsterUpdateData
 				if v.Class().Has(object.ClassPlayer) {
@@ -113,7 +113,7 @@ func TestDefaultDamageFountainNative4E0B30CRecords(t *testing.T) {
 						if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || v.DamageOrigin != types.Ptf(31, 47) || v.PendingSyncMask != beforeSync {
 							t.Fatal("immune fountain hit entered HP attribution/synchronization")
 						}
-					} else if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 1 || v.DamageOrigin != w.PrevPos || v.PendingSyncMask != math.MaxUint32 {
+					} else if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 1 || v.DamageOrigin != w.PreviousPosition || v.PendingSyncMask != math.MaxUint32 {
 						t.Fatal("native fountain lost HP attribution/synchronization")
 					}
 					if ud != nil && (!ud.StatusFlags.Has(object.MonStatusOnFire) || ud.StatusFlags.Has(object.MonStatusInjured) == immune ||

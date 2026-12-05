@@ -13,7 +13,7 @@ func TestForceOfNatureCreate52EF30KeepsNativeChargeAndLowDirectionWord(t *testin
 	wand := &Object{ObjSubClass: object.SubClass(0x200000), UseData: UseDataPtr{Ptr: unsafe.Pointer(data)}}
 	update := &PlayerUpdateData{EquippedWeapon: wand}
 	caster := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update),
-		PosVec: types.Pointf{X: 123, Y: 456}, Direction1: 0x12a5}
+		WorldPosition: types.Pointf{X: 123, Y: 456}, Direction1: 0x12a5}
 	charge := &Object{}
 	record := &DurSpell{Caster: caster, EffectData0: int32(0x5a5a00ff), EffectData1: uintptr(0x3fdccccc)}
 	var stored *Object
@@ -27,7 +27,7 @@ func TestForceOfNatureCreate52EF30KeepsNativeChargeAndLowDirectionWord(t *testin
 		},
 		CreateAt: func(got, owner *Object, pos types.Pointf) {
 			created = true
-			if got != charge || owner != nil || pos != caster.PosVec {
+			if got != charge || owner != nil || pos != caster.WorldPosition {
 				t.Fatalf("create = %p/%p/%v", got, owner, pos)
 			}
 		},
@@ -51,7 +51,7 @@ func TestForceOfNatureCreate52EF30KeepsNativeChargeAndLowDirectionWord(t *testin
 }
 
 func TestForceOfNatureCreate52EF30AnchoredModeAndMissingCharge(t *testing.T) {
-	anchor := &Object{PosVec: types.Pointf{X: 30, Y: 40}, Direction1: 0x01b4}
+	anchor := &Object{WorldPosition: types.Pointf{X: 30, Y: 40}, Direction1: 0x01b4}
 	record := &DurSpell{GlyphCastMode: 1, GlyphAnchor: anchor, EffectData0: int32(0x42420000)}
 	runtime := SpellForceOfNatureRuntime52EF30{
 		NewObject:   func(id string) *Object { return nil },
@@ -115,11 +115,11 @@ func TestForceOfNatureUpdate52EFD0LaunchNativeDeathBall(t *testing.T) {
 		{"fallback", Shape{}, 24, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			caster := &Object{PosVec: types.Pointf{X: 100, Y: 200}, Direction1: 64, Shape: tc.shape}
+			caster := &Object{WorldPosition: types.Pointf{X: 100, Y: 200}, Direction1: 64, Shape: tc.shape}
 			ball := &Object{SpeedCur: 3}
 			record := &DurSpell{Caster: caster, ExpirationFrame: 20, EffectData0: int32(0x3fdccccc)}
 			vector := caster.Direction1.Vec()
-			want := types.Pointf{X: caster.PosVec.X + vector.X*tc.distance, Y: caster.PosVec.Y + vector.Y*tc.distance}
+			want := types.Pointf{X: caster.WorldPosition.X + vector.X*tc.distance, Y: caster.WorldPosition.Y + vector.Y*tc.distance}
 			events := 0
 			runtime := SpellForceOfNatureRuntime52EF30{
 				CurrentFrame: func() uint32 { return 19 },
@@ -130,14 +130,14 @@ func TestForceOfNatureUpdate52EFD0LaunchNativeDeathBall(t *testing.T) {
 					return ball
 				},
 				TraceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
-					if from != caster.PosVec || to != want || flags != MapTraceIncludeDoors|MapTraceIgnoreWindows {
+					if from != caster.WorldPosition || to != want || flags != MapTraceIncludeDoors|MapTraceIgnoreWindows {
 						t.Fatalf("trace = %v/%v/%#x", from, to, flags)
 					}
 					return tc.trace
 				},
 				CreateAt: func(got, owner *Object, point types.Pointf) {
 					if !tc.trace {
-						want = caster.PosVec
+						want = caster.WorldPosition
 					}
 					if got != ball || owner != caster || point != want {
 						t.Fatalf("create = %p/%p/%v, want %v", got, owner, point, want)
@@ -153,16 +153,16 @@ func TestForceOfNatureUpdate52EFD0LaunchNativeDeathBall(t *testing.T) {
 			if got := SpellForceOfNatureUpdate52EFD0(record, runtime); got != 1 {
 				t.Fatalf("update = %d", got)
 			}
-			if ball.VelVec != (types.Pointf{X: vector.X * 3, Y: vector.Y * 3}) ||
+			if ball.HorizontalVelocity != (types.Pointf{X: vector.X * 3, Y: vector.Y * 3}) ||
 				ball.Direction1 != caster.Direction1 || ball.Direction2 != caster.Direction1 || events != 1 {
-				t.Fatalf("projectile = %v/%d/%d, events=%d", ball.VelVec, ball.Direction1, ball.Direction2, events)
+				t.Fatalf("projectile = %v/%d/%d, events=%d", ball.HorizontalVelocity, ball.Direction1, ball.Direction2, events)
 			}
 		})
 	}
 }
 
 func TestForceOfNatureUpdate52EFD0AnchoredModeAndBuffCancel(t *testing.T) {
-	ball := &Object{VelVec: types.Pointf{X: 50, Y: 50}, SpeedCur: 9}
+	ball := &Object{HorizontalVelocity: types.Pointf{X: 50, Y: 50}, SpeedCur: 9}
 	record := &DurSpell{GlyphCastMode: 1, ExpirationFrame: 10, CastOrigin: types.Pointf{X: 300, Y: 400}, EffectData0: 0x1c}
 	var created bool
 	runtime := SpellForceOfNatureRuntime52EF30{
@@ -186,8 +186,8 @@ func TestForceOfNatureUpdate52EFD0AnchoredModeAndBuffCancel(t *testing.T) {
 			}
 		},
 	}
-	if got := SpellForceOfNatureUpdate52EFD0(record, runtime); got != 1 || !created || ball.VelVec != (types.Pointf{}) || ball.Direction1 != 0x1c || ball.Direction2 != 0x1c {
-		t.Fatalf("anchored launch = %d/%v/%v/%d/%d", got, created, ball.VelVec, ball.Direction1, ball.Direction2)
+	if got := SpellForceOfNatureUpdate52EFD0(record, runtime); got != 1 || !created || ball.HorizontalVelocity != (types.Pointf{}) || ball.Direction1 != 0x1c || ball.Direction2 != 0x1c {
+		t.Fatalf("anchored launch = %d/%v/%v/%d/%d", got, created, ball.HorizontalVelocity, ball.Direction1, ball.Direction2)
 	}
 	// Buff 8 stops the callback before frame and charge access.
 	caster := &Object{Buffs: 1 << 8}

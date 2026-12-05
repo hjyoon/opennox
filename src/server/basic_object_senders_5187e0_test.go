@@ -61,8 +61,8 @@ func TestBasicSenderTypeCoordinatesAndDirectionOrder5187E0(t *testing.T) {
 			t.Fatal("code object")
 		}
 		unit.TypeInd = 91
-		unit.PosVec.X = 256.75
-		unit.PosVec.Y = -123.75
+		unit.WorldPosition.X = 256.75
+		unit.WorldPosition.Y = -123.75
 		unit.ObjClass = object.ClassMissile
 		unit.ObjSubClass = 0x30
 		unit.Direction1 = 0x8123
@@ -74,7 +74,7 @@ func TestBasicSenderTypeCoordinatesAndDirectionOrder5187E0(t *testing.T) {
 			if v != 256.75 {
 				t.Fatal("X before code callback")
 			}
-			unit.PosVec.Y = 7.75
+			unit.WorldPosition.Y = 7.75
 		} else if converts == 2 {
 			if v != 7.75 {
 				t.Fatal("Y cached before X converter")

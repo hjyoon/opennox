@@ -17,14 +17,14 @@ type teleportWakeDrawableHooks4CD8D0 struct {
 // updateTeleportWakeDrawable4CD8D0 replaces the PE32 client update, whose
 // int return from spriteLoadAdd truncates newly allocated drawable pointers.
 func updateTeleportWakeDrawable4CD8D0(wake *client.Drawable, hooks teleportWakeDrawableHooks4CD8D0) int {
-	pos := wake.PosVec.Add(image.Pt(hooks.random(-5, 5), hooks.random(-5, 5)))
+	pos := wake.WorldPosition.Add(image.Pt(hooks.random(-5, 5), hooks.random(-5, 5)))
 	spark := hooks.spawn(hooks.typeID(), pos)
 	if spark == nil {
 		return 1
 	}
 	effect := spark.UnionSpark()
-	effect.PositionXFixed12 = uint32(spark.PosVec.X) << 12
-	effect.PositionYFixed12 = uint32(spark.PosVec.Y) << 12
+	effect.PositionXFixed12 = uint32(spark.WorldPosition.X) << 12
+	effect.PositionYFixed12 = uint32(spark.WorldPosition.Y) << 12
 	spark.AngleOrIdleState = byte(hooks.random(0, 255))
 	effect.Speed = uint32(hooks.random(1, 100))
 	effect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 32))

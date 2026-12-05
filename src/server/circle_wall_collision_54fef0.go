@@ -64,8 +64,8 @@ func CircleWallNearest550280(negativeSlope bool, tileOrigin types.Pointf, minOff
 func CircleWallResponse550380(circle *Object, contact types.Pointf, runtime CircleWallRuntime54FEF0) bool {
 	add, sub, mul, div := objectForceAdd53_52DF80, objectForceSub53_52DF80, objectForceMul53_52DF80, objectForceDiv53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
-	centerDeltaX := sub(float64(circle.NewPos.X), memory(contact.X))
-	centerDeltaYWide := sub(float64(circle.NewPos.Y), memory(contact.Y))
+	centerDeltaX := sub(float64(circle.NextPosition.X), memory(contact.X))
+	centerDeltaYWide := sub(float64(circle.NextPosition.Y), memory(contact.Y))
 	centerDeltaY := spill(centerDeltaYWide)
 	distanceWide := collisionSqrt53_5488B0(add(mul(centerDeltaYWide, memory(centerDeltaY)), mul(centerDeltaX, centerDeltaX)))
 	distance := spill(distanceWide)
@@ -79,11 +79,11 @@ func CircleWallResponse550380(circle *Object, contact types.Pointf, runtime Circ
 	normalYWide := div(float64(centerDeltaY), memory(distance))
 	normalY := spill(normalYWide)
 	normal := types.Ptf(normalX, normalY)
-	approachSpeedWide := add(-mul(normalYWide, memory(circle.VelVec.Y)), -mul(float64(normalX), memory(circle.VelVec.X)))
+	approachSpeedWide := add(-mul(normalYWide, memory(circle.HorizontalVelocity.Y)), -mul(float64(normalX), memory(circle.HorizontalVelocity.X)))
 	approachSpeed := spill(approachSpeedWide)
 	if approachSpeedWide > 0 && !runtime.IsGameBall(circle) {
-		circle.VelVec.X = spill(add(mul(float64(approachSpeed), memory(normalX)), memory(circle.VelVec.X)))
-		circle.VelVec.Y = spill(add(mul(float64(approachSpeed), memory(normalY)), memory(circle.VelVec.Y)))
+		circle.HorizontalVelocity.X = spill(add(mul(float64(approachSpeed), memory(normalX)), memory(circle.HorizontalVelocity.X)))
+		circle.HorizontalVelocity.Y = spill(add(mul(float64(approachSpeed), memory(normalY)), memory(circle.HorizontalVelocity.Y)))
 	}
 	normalForce := mul(sub(float64(circle.Shape.Circle.Radius), memory(distance)), memory(runtime.Spring()))
 	circle.ApplyExternalForce_548600(types.Ptf(spill(mul(normalForce, memory(normalX))), spill(mul(normalForce, memory(normalY)))))
@@ -127,7 +127,7 @@ func CircleWallAt54FFC0(grid image.Point, circle *Object, runtime CircleWallRunt
 		definition := runtime.Definition(wallDirection)
 		var nearestPoint types.Pointf
 		if CircleWallNearest550280(false, tileOrigin, definition.PositiveSlopeMinOffset,
-			definition.PositiveSlopeMaxOffset, clampMin, clampMax, circle.NewPos, &nearestPoint) {
+			definition.PositiveSlopeMaxOffset, clampMin, clampMax, circle.NextPosition, &nearestPoint) {
 			rememberWall()
 			if CircleWallResponse550380(circle, nearestPoint, runtime) {
 				collided = true
@@ -151,7 +151,7 @@ func CircleWallAt54FFC0(grid image.Point, circle *Object, runtime CircleWallRunt
 		definition := runtime.Definition(wallDirection)
 		var nearestPoint types.Pointf
 		if CircleWallNearest550280(true, tileOrigin, definition.NegativeSlopeMinOffset,
-			definition.NegativeSlopeMaxOffset, clampMin, clampMax, circle.NewPos, &nearestPoint) {
+			definition.NegativeSlopeMaxOffset, clampMin, clampMax, circle.NextPosition, &nearestPoint) {
 			rememberWall()
 			if CircleWallResponse550380(circle, nearestPoint, runtime) {
 				collided = true
@@ -165,8 +165,8 @@ func CircleWallCollision54FEF0(circle *Object, runtime CircleWallRuntime54FEF0) 
 	if circle.ObjClass&0x400000 != 0 {
 		return
 	}
-	minX, minY := boxWallGrid5504B0(circle.CollideP1.X), boxWallGrid5504B0(circle.CollideP1.Y)
-	maxX, maxY := boxWallGrid5504B0(circle.CollideP2.X), boxWallGrid5504B0(circle.CollideP2.Y)
+	minX, minY := boxWallGrid5504B0(circle.CollisionBoundsMin.X), boxWallGrid5504B0(circle.CollisionBoundsMin.Y)
+	maxX, maxY := boxWallGrid5504B0(circle.CollisionBoundsMax.X), boxWallGrid5504B0(circle.CollisionBoundsMax.Y)
 	for y := int64(minY); y <= int64(maxY); y++ {
 		for x := int64(minX); x <= int64(maxX); x++ {
 			grid := image.Pt(int(x), int(y))

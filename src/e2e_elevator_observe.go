@@ -13,17 +13,17 @@ import (
 // Observations copy values only. No world object or update-data pointer is
 // retained after a game-loop observation, including in the linked-shaft row.
 type e2eElevatorActorObservation struct {
-	Extent    uint32       `json:"extent"`
-	ScriptID  int32        `json:"script_id"`
-	Class     object.Class `json:"class"`
-	Flags     object.Flags `json:"flags"`
-	Pos       types.Pointf `json:"pos"`
-	NewPos    types.Pointf `json:"new_pos"`
-	Velocity  types.Pointf `json:"velocity"`
-	Force     types.Pointf `json:"force"`
-	Z         float32      `json:"z"`
-	ZVelocity float32      `json:"z_velocity"`
-	Shape     server.Shape `json:"shape"`
+	Extent       uint32       `json:"extent"`
+	ScriptID     int32        `json:"script_id"`
+	Class        object.Class `json:"class"`
+	Flags        object.Flags `json:"flags"`
+	Pos          types.Pointf `json:"pos"`
+	NextPosition types.Pointf `json:"new_pos"`
+	Velocity     types.Pointf `json:"velocity"`
+	Force        types.Pointf `json:"force"`
+	Z            float32      `json:"z"`
+	ZVelocity    float32      `json:"z_velocity"`
+	Shape        server.Shape `json:"shape"`
 }
 
 type e2eElevatorBoardingObservation struct {
@@ -47,7 +47,7 @@ type e2eElevatorBoardingObservation struct {
 func e2eReadElevatorActor(obj *server.Object) e2eElevatorActorObservation {
 	return e2eElevatorActorObservation{
 		Extent: obj.Extent, ScriptID: obj.ScriptIDVal, Class: obj.Class(), Flags: obj.Flags(),
-		Pos: obj.PosVec, NewPos: obj.NewPos, Velocity: obj.VelVec, Force: obj.ForceVec,
+		Pos: obj.WorldPosition, NextPosition: obj.NextPosition, Velocity: obj.HorizontalVelocity, Force: obj.MovementForce,
 		Z: obj.Elevation, ZVelocity: obj.VerticalSpeed, Shape: obj.Shape,
 	}
 }
@@ -63,8 +63,8 @@ func e2eReadElevatorBoarding(frame uint32, player, elevator *server.Object) (e2e
 	out := e2eElevatorBoardingObservation{
 		Frame: frame, Player: e2eReadElevatorActor(player), Elevator: e2eReadElevatorActor(elevator),
 		State: data.MovementState, Height: data.PlatformHeight, ShaftExtent: data.ShaftExtent,
-		PlayerInBox:       server.MapPointInBox57B850(&elevator.PosVec, &elevator.Shape, &player.PosVec),
-		PlayerNewPosInBox: server.MapPointInBox57B850(&elevator.NewPos, &elevator.Shape, &player.NewPos),
+		PlayerInBox:       server.MapPointInBox57B850(&elevator.WorldPosition, &elevator.Shape, &player.WorldPosition),
+		PlayerNewPosInBox: server.MapPointInBox57B850(&elevator.NextPosition, &elevator.Shape, &player.NextPosition),
 		HeightDifference:  math.Abs(float64(player.Elevation) - float64(int32(data.PlatformHeight))),
 	}
 	if player.HealthData != nil {

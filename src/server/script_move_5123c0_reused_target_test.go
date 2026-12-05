@@ -40,8 +40,8 @@ func TestScriptMoveNative5123C0ReusedObjectTargetFullWidth(t *testing.T) {
 					unit.UpdateData = unsafe.Pointer(update)
 					unit.serverHandle = s.handle
 					target.ObjClass = object.ClassPlayer
-					target.PosVec = types.Pointf{X: 17.5, Y: -9.25}
-					waypoint.PosVec = types.Pointf{X: 103.5, Y: -27.25}
+					target.WorldPosition = types.Pointf{X: 17.5, Y: -9.25}
+					waypoint.WorldPosition = types.Pointf{X: 103.5, Y: -27.25}
 					moveIndex := 1
 					if linked {
 						waypoint.LinkCount = 1
@@ -83,8 +83,8 @@ func TestScriptMoveNative5123C0ReusedObjectTargetFullWidth(t *testing.T) {
 							want[1].Args[2] = want[1].Args[2]&^uintptr(0xff) | 0xa5
 						}
 						want[moveIndex].Action = uint32(ai.ACTION_FAR_MOVE_TO)
-						want[moveIndex].Args[0] = want[moveIndex].Args[0]&^uintptr(0xffffffff) | uintptr(math.Float32bits(waypoint.PosVec.X))
-						want[moveIndex].Args[1] = want[moveIndex].Args[1]&^uintptr(0xffffffff) | uintptr(math.Float32bits(waypoint.PosVec.Y))
+						want[moveIndex].Args[0] = want[moveIndex].Args[0]&^uintptr(0xffffffff) | uintptr(math.Float32bits(waypoint.WorldPosition.X))
+						want[moveIndex].Args[1] = want[moveIndex].Args[1]&^uintptr(0xffffffff) | uintptr(math.Float32bits(waypoint.WorldPosition.Y))
 						want[moveIndex].Args[2] = 0
 
 						s.ScriptMoveTo5123C0(unit, waypoint, ScriptMoveRuntime5123C0{})

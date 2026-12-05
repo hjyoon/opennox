@@ -40,10 +40,10 @@ func (s *Server) moverGoToNative5124C0(unit *Object, waypoint *Waypoint, runtime
 		},
 		setOn: runtime.SetOn,
 		storeVelocityXBits: func(unit *Object, bits uint32) {
-			unit.VelVec.X = math.Float32frombits(bits)
+			unit.HorizontalVelocity.X = math.Float32frombits(bits)
 		},
 		storeVelocityYBits: func(unit *Object, bits uint32) {
-			unit.VelVec.Y = math.Float32frombits(bits)
+			unit.HorizontalVelocity.Y = math.Float32frombits(bits)
 		},
 		storeStateLow: func(update *MoverUpdateData, value uint8) {
 			update.MovementState = value
@@ -95,10 +95,10 @@ func (s *Server) ScriptMoveTo5123C0(unit *Object, waypoint *Waypoint, runtime Sc
 		},
 		storeActionArgLow: scriptMoveStoreArgLow5123C0,
 		loadWaypointXBits: func(waypoint *Waypoint) uint32 {
-			return math.Float32bits(waypoint.PosVec.X)
+			return math.Float32bits(waypoint.WorldPosition.X)
 		},
 		loadWaypointYBits: func(waypoint *Waypoint) uint32 {
-			return math.Float32bits(waypoint.PosVec.Y)
+			return math.Float32bits(waypoint.WorldPosition.Y)
 		},
 		loadMoverType: runtime.MoverTypeID,
 		loadTypeInd: func(unit *Object) uint16 {
@@ -128,9 +128,9 @@ var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.ObjFlags)]
 	_ = [1]struct{}{}[2-unsafe.Sizeof(Object{}.TypeInd)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.Extent)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.VelVec.X)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.HorizontalVelocity.X)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Waypoint{}.Index)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Waypoint{}.PosVec.X)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Waypoint{}.WorldPosition.X)]
 	_ = [1]struct{}{}[1-unsafe.Sizeof(Waypoint{}.LinkCount)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterUpdateData{}.RoamFlags)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(MoverUpdateData{}.StartWaypointIndex)]

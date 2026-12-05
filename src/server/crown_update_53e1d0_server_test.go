@@ -44,7 +44,7 @@ func TestCrownUpdate53E1D0NativeLayout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
 		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection},
 		{"Object.Shape", unsafe.Offsetof(Object{}.Shape), wantShape},
 		{"Shape.Circle", unsafe.Offsetof(Shape{}.Circle), 4},
@@ -99,8 +99,8 @@ func TestCrownUpdateNative53E1D0ClearsNativeFallbackAndOwner(t *testing.T) {
 
 func TestCrownUpdateNative53E1D0TracesAndMovesUsingDirectionTable(t *testing.T) {
 	owner := &Object{
-		PosVec:     types.Pointf{X: 30, Y: -20},
-		Direction1: 32,
+		WorldPosition: types.Pointf{X: 30, Y: -20},
+		Direction1:    32,
 	}
 	owner.Shape.Circle.Radius = 2
 	crown := &Object{
@@ -112,7 +112,7 @@ func TestCrownUpdateNative53E1D0TracesAndMovesUsingDirectionTable(t *testing.T) 
 	events := make([]string, 0, 2)
 	var tracedTo, movedTo types.Pointf
 	deps.trace = func(from, to types.Pointf, flags MapTraceFlags) bool {
-		if from != owner.PosVec || flags != MapTraceFlags(5) {
+		if from != owner.WorldPosition || flags != MapTraceFlags(5) {
 			t.Fatalf("trace from/flags = (%+v,%d)", from, flags)
 		}
 		events = append(events, "trace")

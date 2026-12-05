@@ -31,7 +31,7 @@ func spawnCharmRayOrb4CD150(vp *noxrender.Viewport, dr *client.Drawable, typ int
 		if from == nil || to == nil {
 			return
 		}
-		source, target = from.PosVec, to.PosVec
+		source, target = from.WorldPosition, to.WorldPosition
 	} else {
 		source = image.Pt(int(binary.LittleEndian.Uint16(ray[5:])), int(binary.LittleEndian.Uint16(ray[7:])))
 		target = image.Pt(int(binary.LittleEndian.Uint16(ray[9:])), int(binary.LittleEndian.Uint16(ray[11:])))

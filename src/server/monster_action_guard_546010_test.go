@@ -20,13 +20,13 @@ func guardTestObject546010(t *testing.T) *Object {
 	unit := monsterActionTestObject50A910(t)
 	unit.ObjFlags = object.FlagActive | object.FlagEnabled
 	unit.NetCode = 15
-	unit.PosVec = types.Ptf(3958, 1463)
-	unit.PrevPos = unit.PosVec
+	unit.WorldPosition = types.Ptf(3958, 1463)
+	unit.PreviousPosition = unit.WorldPosition
 	unit.Direction1 = 96
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
-	update.AIStack[0].SetArgs(unit.PosVec, uint32(96))
+	update.AIStack[0].SetArgs(unit.WorldPosition, uint32(96))
 	update.Aggression = 0.5
 	update.ActionResetFrame = 1
 	return unit
@@ -124,7 +124,7 @@ func TestMonsterActionGuard546010RecentSoundOrder(t *testing.T) {
 func TestMonsterActionGuard546010AggressiveEnemyReturnsAfterFight(t *testing.T) {
 	unit := guardTestObject546010(t)
 	unit.UpdateDataMonster().Aggression = 0.8
-	enemy := &Object{PosVec: types.Ptf(100, 200)}
+	enemy := &Object{WorldPosition: types.Ptf(100, 200)}
 	unit.UpdateDataMonster().CurrentEnemy = enemy
 	var records []guardActionRecord546010
 	hooks, recordArgs := guardTestHooks546010(44, &records)
@@ -140,7 +140,7 @@ func TestMonsterActionGuard546010AggressiveEnemyReturnsAfterFight(t *testing.T) 
 func TestMonsterActionGuard546010ReturnsToGuardPoint(t *testing.T) {
 	unit := guardTestObject546010(t)
 	unit.NetCode = 0
-	unit.PosVec = types.Ptf(3900, 1400)
+	unit.WorldPosition = types.Ptf(3900, 1400)
 	var records []guardActionRecord546010
 	hooks, recordArgs := guardTestHooks546010(16, &records)
 	monsterActionGuard546010(unit, hooks)

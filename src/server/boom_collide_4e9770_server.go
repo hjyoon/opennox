@@ -100,7 +100,7 @@ func boomCollideNative4E9770(
 		},
 		isEnemy: deps.isEnemy,
 		pointFX: func(id uint32, obj *Object) {
-			deps.pointFX(id, obj.PosVec)
+			deps.pointFX(id, obj.WorldPosition)
 		},
 		inversion:   deps.inversion,
 		changeOwner: deps.changeOwner,
@@ -114,7 +114,7 @@ func boomCollideNative4E9770(
 			return int16(obj.Direction1)
 		},
 		checkDirection: func(target *Object, direction int16, source *Object) int32 {
-			return deps.checkDirection(target.PosVec, direction, source.PosVec)
+			return deps.checkDirection(target.WorldPosition, direction, source.WorldPosition)
 		},
 		audio: deps.audio,
 		loadDirectDamage: func() int32 {
@@ -124,24 +124,24 @@ func boomCollideNative4E9770(
 			return deps.targetDamage(target, parent, source, damage, object.DamageType(damageType))
 		},
 		scorch: func(target *Object, kind int32) {
-			deps.scorch(target.PosVec, kind)
+			deps.scorch(target.WorldPosition, kind)
 		},
 		wallReflect: deps.wallReflect,
 		loadVelocityX: func(obj *Object) float32 {
-			return obj.VelVec.X
+			return obj.HorizontalVelocity.X
 		},
 		loadVelocityY: func(obj *Object) float32 {
-			return obj.VelVec.Y
+			return obj.HorizontalVelocity.Y
 		},
 		vectorDirection: directionFromVector509ED0,
 		storeDirection2: func(obj *Object, direction uint16) {
 			obj.Direction2 = Dir16(direction)
 		},
 		storeVelocityX: func(obj *Object, value float32) {
-			obj.VelVec.X = value
+			obj.HorizontalVelocity.X = value
 		},
 		storeVelocityY: func(obj *Object, value float32) {
-			obj.VelVec.Y = value
+			obj.HorizontalVelocity.Y = value
 		},
 		traceHitPoint: deps.traceHitPoint,
 		loadPointY: func(point *ntype.Point32) int32 {
@@ -160,7 +160,7 @@ func boomCollideNative4E9770(
 			return deps.balance.Range
 		},
 		mapDamageUnits: func(pos *Object, radius, inner float32, damage int32, damageType uint32, source, excluded *Object) {
-			deps.mapDamageUnits(pos.PosVec, radius, inner, damage, object.DamageType(damageType), source, excluded)
+			deps.mapDamageUnits(pos.WorldPosition, radius, inner, damage, object.DamageType(damageType), source, excluded)
 		},
 		loadForce: func() float32 {
 			return deps.balance.Force
@@ -169,7 +169,7 @@ func boomCollideNative4E9770(
 			return deps.balance.PushRange
 		},
 		mapPushUnits: func(pos *Object, first, second, force float32, source *Object, arg6, arg7 int32) {
-			deps.mapPushUnits(&pos.PosVec, first, second, force, source, arg6, arg7)
+			deps.mapPushUnits(&pos.WorldPosition, first, second, force, source, arg6, arg7)
 		},
 		delayedDelete: deps.delayedDelete,
 	})

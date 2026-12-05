@@ -183,16 +183,16 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 		t.Fatal("actual native glyph creation failed")
 	}
 	local, freeLocal := alloc.NewHigh(client.Drawable{})
-	local.PosVec = dr.PosVec
+	local.WorldPosition = dr.WorldPosition
 	t.Cleanup(freeLocal)
 	dr.NetCode32, dr.AnimationStartFrame = 1, 96
 	switch style {
 	case "middle":
-		local.PosVec.X -= 75
+		local.WorldPosition.X -= 75
 	case "edge":
-		local.PosVec.X -= 149
+		local.WorldPosition.X -= 149
 	case "far", "forced", "forced-infravision":
-		local.PosVec.X -= 150
+		local.WorldPosition.X -= 150
 	}
 	if style == "forced" || style == "forced-infravision" {
 		dr.ObjFlags |= 0x40000000
@@ -204,10 +204,10 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 		dr.Elevation, dr.SpriteZOffset = uint16(0xfffd), 2
 	}
 	if style == "clip" {
-		dr.PosVec, local.PosVec = image.Pt(99, 201), image.Pt(99, 201)
+		dr.WorldPosition, local.WorldPosition = image.Pt(99, 201), image.Pt(99, 201)
 	}
 	if style == "outside" {
-		dr.PosVec, local.PosVec = image.Pt(1000, 1000), image.Pt(1000, 1000)
+		dr.WorldPosition, local.WorldPosition = image.Pt(1000, 1000), image.Pt(1000, 1000)
 	}
 	if style == "frame-wrap" {
 		dr.AnimationStartFrame = 0xfffffffc
@@ -234,7 +234,7 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 	primer, freePrimer := alloc.NewHigh(client.Drawable{})
 	t.Cleanup(freePrimer)
 	*primer = *dr
-	primer.PosVec = image.Pt(400, 280)
+	primer.WorldPosition = image.Pt(400, 280)
 	primer.Elevation, primer.SpriteZOffset = 0, 0
 	primer.DrawData = typ.DrawData
 	sc := headless.New(pix.Size())
@@ -292,7 +292,7 @@ func testRegisteredGlyphChild4B9C70(t *testing.T, style string) {
 				t.Fatal("out-of-range glyph altered incoming alpha state")
 			}
 		} else if d.IsAlphaEnabled() {
-			t.Fatalf("visible glyph did not retire alpha after AnimateDraw: direct=%t alpha=%d glyph=%v local=%v slot=%p game=%x flags=%x", direct, d.Alpha(), dr.PosVec, local.PosVec, c.ClientPlayerUnit(), noxflags.GetGame(), dr.ObjFlags)
+			t.Fatalf("visible glyph did not retire alpha after AnimateDraw: direct=%t alpha=%d glyph=%v local=%v slot=%p game=%x flags=%x", direct, d.Alpha(), dr.WorldPosition, local.WorldPosition, c.ClientPlayerUnit(), noxflags.GetGame(), dr.ObjFlags)
 		}
 		output.CopyBuffer(pix)
 		if shown, _ := sc.Snapshot(); shown == nil || !slices.Equal(shown.Pix, pix.Pix) {

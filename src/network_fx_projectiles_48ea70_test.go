@@ -93,7 +93,7 @@ func TestHandleSentryRayFXNative48EA70HighAddress(t *testing.T) {
 			if typ != 77 || pos != image.Pt(128, 237) {
 				t.Fatalf("spawn = type %d at %v, want type 77 at (128,237)", typ, pos)
 			}
-			dr.PosVec = pos
+			dr.WorldPosition = pos
 			return dr
 		},
 		frame: func() uint32 {
@@ -184,7 +184,7 @@ func TestHandleRicochetFXNative48EA70HighAddress(t *testing.T) {
 	pos := image.Pt(-32768, 32767)
 	drawables := make([]*client.Drawable, 5)
 	for i := range drawables {
-		drawables[i] = &client.Drawable{PosVec: pos}
+		drawables[i] = &client.Drawable{WorldPosition: pos}
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(drawables[i])) <= uintptr(^uint32(0)) {
 			t.Skipf("allocator returned a low address: %p", drawables[i])
 		}

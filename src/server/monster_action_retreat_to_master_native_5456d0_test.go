@@ -49,7 +49,7 @@ func monsterRetreatMasterNativeFixture5456D0(t *testing.T) (*Server, *Object, *M
 	for i := range owners {
 		owner, free := alloc.NewHigh(Object{})
 		t.Cleanup(free)
-		owner.PosVec = types.Ptf(100+float32(i)*10, 200+float32(i)*10)
+		owner.WorldPosition = types.Ptf(100+float32(i)*10, 200+float32(i)*10)
 		owners[i] = owner
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(owner)) <= math.MaxUint32 {
 			t.Fatalf("C-owned owner below 4 GiB: %p", owner)
@@ -61,7 +61,7 @@ func monsterRetreatMasterNativeFixture5456D0(t *testing.T) (*Server, *Object, *M
 
 func monsterRetreatMasterAssertNative5456D0(t *testing.T, s *Server, unit *Object, update *MonsterUpdateData, public bool) {
 	t.Helper()
-	wantMove := monsterRetreatMasterReference545727(unit.PosVec, unit.ObjOwner.PosVec, update.FollowRange)
+	wantMove := monsterRetreatMasterReference545727(unit.WorldPosition, unit.ObjOwner.WorldPosition, update.FollowRange)
 	unitBefore := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 	ownerBefore := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit.ObjOwner), unsafe.Sizeof(*unit.ObjOwner))
 	before := *update
@@ -96,7 +96,7 @@ func monsterRetreatMasterAssertNative5456D0(t *testing.T, s *Server, unit *Objec
 		want = []ai.ActionType{ai.DEPENDENCY_OBJECT_FARTHER_THAN, ai.ACTION_MOVE_TO}
 	}
 	if !reflect.DeepEqual(events, want) {
-		t.Errorf("original owner-distance branch: events=%v want=%v unit=%v owner=%v follow=%g", events, want, unit.PosVec, unit.ObjOwner.PosVec, update.FollowRange)
+		t.Errorf("original owner-distance branch: events=%v want=%v unit=%v owner=%v follow=%g", events, want, unit.WorldPosition, unit.ObjOwner.WorldPosition, update.FollowRange)
 	}
 	for _, item := range items {
 		if item.ArgObj(2) != unit.ObjOwner {
@@ -106,7 +106,7 @@ func monsterRetreatMasterAssertNative5456D0(t *testing.T, s *Server, unit *Objec
 			if item.ArgU32(0) != math.Float32bits(update.FollowRange) || item.Args[1] != 0 {
 				t.Errorf("original dependency args=%#v", item.Args)
 			}
-		} else if item.ArgU32(0) != math.Float32bits(unit.ObjOwner.PosVec.X) || item.ArgU32(1) != math.Float32bits(unit.ObjOwner.PosVec.Y) {
+		} else if item.ArgU32(0) != math.Float32bits(unit.ObjOwner.WorldPosition.X) || item.ArgU32(1) != math.Float32bits(unit.ObjOwner.WorldPosition.Y) {
 			t.Errorf("raw owner position not preserved: %#v", item.Args)
 		}
 	}
@@ -182,7 +182,7 @@ func TestMonsterRetreatToMaster5456D0NativeOriginalDistance(t *testing.T) {
 		for _, public := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/public=%v", tc.name, public), func(t *testing.T) {
 				s, unit, update, owners := monsterRetreatMasterNativeFixture5456D0(t)
-				unit.PosVec, owners[0].PosVec, update.FollowRange = tc.unit, tc.owner, tc.follow
+				unit.WorldPosition, owners[0].WorldPosition, update.FollowRange = tc.unit, tc.owner, tc.follow
 				monsterRetreatMasterAssertNative5456D0(t, s, unit, update, public)
 			})
 		}
@@ -195,13 +195,13 @@ func TestMonsterRetreatToMaster5456D0NativeIndependentFiniteMatrix(t *testing.T)
 	for i := 0; i < 2048; i++ {
 		*update = MonsterUpdateData{AIStackIndex: 0, ResumeLevel: 0.5}
 		update.AIStack[0].Action = uint32(ai.ACTION_RETREAT_TO_MASTER)
-		unit.PosVec = types.Ptf(float32(rng.Intn(10000)-5000), float32(rng.Intn(10000)-5000))
-		owners[0].PosVec = types.Ptf(float32(rng.Intn(10000)-5000), float32(rng.Intn(10000)-5000))
+		unit.WorldPosition = types.Ptf(float32(rng.Intn(10000)-5000), float32(rng.Intn(10000)-5000))
+		owners[0].WorldPosition = types.Ptf(float32(rng.Intn(10000)-5000), float32(rng.Intn(10000)-5000))
 		update.FollowRange = float32(rng.Intn(9000))
 		if i%4 == 0 {
-			unit.PosVec, owners[0].PosVec, update.FollowRange = types.Ptf(50, float32(rng.Float64()*1e-6)), types.Pointf{}, 20
+			unit.WorldPosition, owners[0].WorldPosition, update.FollowRange = types.Ptf(50, float32(rng.Float64()*1e-6)), types.Pointf{}, 20
 		} else if i%4 == 1 {
-			unit.PosVec, owners[0].PosVec, update.FollowRange = types.Ptf(50, 0), types.Ptf(float32(-rng.Float64()*1e-6), 0), 20
+			unit.WorldPosition, owners[0].WorldPosition, update.FollowRange = types.Ptf(50, 0), types.Ptf(float32(-rng.Float64()*1e-6), 0), 20
 		}
 		monsterRetreatMasterAssertNative5456D0(t, s, unit, update, i%2 == 0)
 	}
@@ -211,7 +211,7 @@ func TestMonsterRetreatToMaster5456D0NativePushReloads(t *testing.T) {
 	for _, refused := range []int{-1, 0, 1, 2} { // both, first, second, neither
 		t.Run(fmt.Sprint(refused), func(t *testing.T) {
 			s, unit, cached, owners := monsterRetreatMasterNativeFixture5456D0(t)
-			unit.PosVec = types.Pointf{}
+			unit.WorldPosition = types.Pointf{}
 			live, free := alloc.NewHigh(MonsterUpdateData{})
 			t.Cleanup(free)
 			*live = MonsterUpdateData{FollowRange: 777, ResumeLevel: 0.5}
@@ -234,7 +234,7 @@ func TestMonsterRetreatToMaster5456D0NativePushReloads(t *testing.T) {
 						cached.FollowRange = math.Float32frombits(0x7fc12345)
 						unit.UpdateData, unit.ObjOwner = unsafe.Pointer(live), owners[1]
 					} else {
-						owners[2].PosVec = types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc54321))
+						owners[2].WorldPosition = types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc54321))
 						unit.ObjOwner = owners[2]
 					}
 					if refused == -1 || refused == i {

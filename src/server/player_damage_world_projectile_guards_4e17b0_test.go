@@ -85,7 +85,7 @@ func TestPlayerDamageWorldProjectile4E17B0CachedMarkerLiveCarry(t *testing.T) {
 			}
 			*marker, *kind = 77, 88
 			r := damageMeleeRuntimeFixture4E17B0(t)
-			pos := m.PrevPos
+			pos := m.PreviousPosition
 			queries := 0
 			r.BlockSourceExcluded = func(*Object) bool {
 				if *marker != 0 {
@@ -96,7 +96,7 @@ func TestPlayerDamageWorldProjectile4E17B0CachedMarkerLiveCarry(t *testing.T) {
 				} else {
 					v.UpdateData = unsafe.Pointer(&MonsterUpdateData{DamageCarryBits: math.Float32bits(0.75), LastHitKind: 66})
 				}
-				m.PrevPos = types.Ptf(999, 888)
+				m.PreviousPosition = types.Ptf(999, 888)
 				m.TypeInd = 222
 				return false
 			}

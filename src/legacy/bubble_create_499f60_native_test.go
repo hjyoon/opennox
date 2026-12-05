@@ -75,7 +75,7 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 			dr, free := alloc.NewHigh(client.Drawable{})
 			t.Cleanup(free)
 			t.Logf("actual C drawable=%p next sprite=%p", dr, sentinel)
-			dr.PosVec = image.Pt(-321, 654)
+			dr.WorldPosition = image.Pt(-321, 654)
 			dr.ObjClass = object.ClassMonster
 			dr.Elevation, dr.SpriteZOffset = 17, 0xCAFE
 			dr.LightColor = noxrender.RGB{R: 0x1AB, G: -2, B: 0x345}
@@ -89,13 +89,13 @@ func TestBubbleCreate499F60NativePayloadAndLists(t *testing.T) {
 
 			// Exercise the actual C entry and its real Go list callbacks, not a
 			// surrogate payload setter. Scalar arguments retain the PE32 ABI.
-			SpawnBubbleParticle_499F60(tc.typ, dr.PosVec, -123, -2, 0x180, -5, 0x1AB, -1, 7)
+			SpawnBubbleParticle_499F60(tc.typ, dr.WorldPosition, -123, -2, 0x180, -5, 0x1AB, -1, 7)
 
 			// Check the vulnerable native links before following the list.
 			if dr.NextDrawable != sentinel || dr.NextUpdatingDrawable != sentinel {
 				t.Fatalf("particle initialization corrupted native links: next=%p field94=%p; want %p", dr.NextDrawable, dr.NextUpdatingDrawable, sentinel)
 			}
-			if c.calls != 1 || c.typ != tc.typ || c.pos != dr.PosVec {
+			if c.calls != 1 || c.typ != tc.typ || c.pos != dr.WorldPosition {
 				t.Fatalf("allocation calls=%d type=%d position=%v", c.calls, c.typ, c.pos)
 			}
 			if dr.Elevation != uint16(0xFF85) || dr.SpriteZOffset != 0xCAFE || dr.ObjClass != object.ClassMonster {

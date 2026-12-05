@@ -106,7 +106,7 @@ func monsterFightSchedulePursuit531C10(target *Object, hooks monsterActionFightH
 	monsterFightPush531C10(hooks, ai.DEPENDENCY_ALIVE, target)
 	item := hooks.push(ai.ACTION_MOVE_TO)
 	if item != nil {
-		item.SetArgs(target.PosVec, target)
+		item.SetArgs(target.WorldPosition, target)
 	}
 	return uintptr(unsafe.Pointer(item))
 }
@@ -141,7 +141,7 @@ func monsterFightScheduleMelee531C60(unit, target *Object, hooks monsterActionFi
 	}
 	item = hooks.push(ai.ACTION_MOVE_TO)
 	if item != nil {
-		item.SetArgs(target.PosVec, target)
+		item.SetArgs(target.WorldPosition, target)
 	}
 	return uintptr(unsafe.Pointer(item))
 }
@@ -156,7 +156,7 @@ func monsterFightScheduleMissile531D50(unit, target *Object, hooks monsterAction
 	monsterFightPush531C10(hooks, ai.DEPENDENCY_CAN_SEE, target)
 	item := hooks.push(ai.ACTION_MISSILE_ATTACK)
 	if item != nil {
-		item.SetArgs(target.PosVec, target)
+		item.SetArgs(target.WorldPosition, target)
 	}
 	monsterFightPush531C10(hooks, ai.ACTION_FACE_OBJECT, target)
 	if monsterFightHoldPosition534710(unit) {
@@ -171,7 +171,7 @@ func monsterFightScheduleMissile531D50(unit, target *Object, hooks monsterAction
 	hooks.push(ai.DEPENDENCY_OR)
 	item = hooks.push(ai.ACTION_MOVE_TO)
 	if item != nil {
-		item.SetArgs(target.PosVec, target)
+		item.SetArgs(target.WorldPosition, target)
 	}
 	return uintptr(unsafe.Pointer(item))
 }
@@ -256,8 +256,8 @@ func monsterActionFightResult531EC0(unit *Object, hooks monsterActionFightHooks5
 	// The original keeps both deltas and squares in the x87 registers.
 	// Its FCOMP checks C0, so less and unordered both end the action.
 	remembered := head.ArgPos(0)
-	dx := monsterMoveToRunAddChop53_544434(float64(remembered.X), -float64(unit.PosVec.X))
-	dy := monsterMoveToRunAddChop53_544434(float64(remembered.Y), -float64(unit.PosVec.Y))
+	dx := monsterMoveToRunAddChop53_544434(float64(remembered.X), -float64(unit.WorldPosition.X))
+	dy := monsterMoveToRunAddChop53_544434(float64(remembered.Y), -float64(unit.WorldPosition.Y))
 	square := monsterMoveToRunAddChop53_544434(monsterMoveToRunSquareChop53_544434(dy), monsterMoveToRunSquareChop53_544434(dx))
 	if !(square >= 64) {
 		return byte(hooks.pop()), true

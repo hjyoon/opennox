@@ -67,8 +67,8 @@ func MonsterCommandSendRaw528BD0(unit, source *Object, command string, duration 
 	packet[0] = byte(netmsg.MSG_TEXT_MESSAGE)
 	binary.LittleEndian.PutUint16(packet[1:3], code)
 	packet[3] = 8
-	binary.LittleEndian.PutUint16(packet[4:6], uint16(x87TruncSignedQwordLow566DCC(float64(unit.PosVec.X))))
-	binary.LittleEndian.PutUint16(packet[6:8], uint16(x87TruncSignedQwordLow566DCC(float64(unit.PosVec.Y))))
+	binary.LittleEndian.PutUint16(packet[4:6], uint16(x87TruncSignedQwordLow566DCC(float64(unit.WorldPosition.X))))
+	binary.LittleEndian.PutUint16(packet[6:8], uint16(x87TruncSignedQwordLow566DCC(float64(unit.WorldPosition.Y))))
 	packet[8] = count
 	binary.LittleEndian.PutUint16(packet[9:11], uint16(duration))
 	copy(packet[11:], command)

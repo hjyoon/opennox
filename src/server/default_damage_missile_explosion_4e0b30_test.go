@@ -24,7 +24,7 @@ func TestDefaultDamageWorld4E0B30MissileExplosionMatrix(t *testing.T) {
 					r := damageMeleeWorldRuntime4E0B30(t)
 					r.FireProtection = func(*Object) float64 { return 0.5 }
 					if !DefaultDamageWorld4E0B30(target, source, weapon, 9, object.DamageExplosion, r) ||
-						target.HealthData.Cur != 196 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos ||
+						target.HealthData.Cur != 196 || target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition ||
 						target.DamageType != 7 || target.DamageFrame != 1400 {
 						t.Fatalf("EXPLOSION HP=%d attribution=%p position=%v type/frame=%d/%d", target.HealthData.Cur, target.DamageSource, target.DamageOrigin, target.DamageType, target.DamageFrame)
 					}

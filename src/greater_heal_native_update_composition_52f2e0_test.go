@@ -147,10 +147,10 @@ func TestGreaterHealPublicCUpdateNativeComposition52F2E0(t *testing.T) {
 	info.Info().SetPlayerClass(playerlib.Class(c.PlayerClass))
 	*update = server.PlayerUpdateData{Player: info, ManaCur: c.Mana, ManaPrev: c.Mana, ManaMax: 1000}
 	caster.ObjClass, caster.ObjFlags = object.Class(c.CasterClass), 0
-	caster.PosVec, caster.NewPos, caster.VelVec = types.Ptf(300, 300), types.Ptf(300, 300), types.Pointf{}
+	caster.WorldPosition, caster.NextPosition, caster.HorizontalVelocity = types.Ptf(300, 300), types.Ptf(300, 300), types.Pointf{}
 	caster.HealthData, caster.UpdateData, caster.Buffs = ch, unsafe.Pointer(update), c.Buffs
 	target.ObjClass, target.ObjFlags = object.ClassMonster, object.Flags(c.TargetFlags)
-	target.PosVec, target.NewPos, target.VelVec = types.Ptf(310, 310), types.Ptf(310, 310), types.Pointf{}
+	target.WorldPosition, target.NextPosition, target.HorizontalVelocity = types.Ptf(310, 310), types.Ptf(310, 310), types.Pointf{}
 	target.HealthData, target.UpdateData = th, unsafe.Pointer(targetUpdate)
 	if c.Damaged {
 		caster.DamageFrame = 150

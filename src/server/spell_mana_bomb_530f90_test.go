@@ -14,9 +14,9 @@ import (
 
 func TestSpellManaBombCreate530F90PlayerStateAndNativeCharge(t *testing.T) {
 	caster := &Object{
-		ObjClass: object.ClassPlayer,
-		Mass:     17.5,
-		VelVec:   types.Ptf(1, 2), ForceVec: types.Ptf(3, 4), ExternalAccel: types.Ptf(5, 6),
+		ObjClass:           object.ClassPlayer,
+		Mass:               17.5,
+		HorizontalVelocity: types.Ptf(1, 2), MovementForce: types.Ptf(3, 4), ExternalAccel: types.Ptf(5, 6),
 	}
 	charge := &Object{}
 	record := &DurSpell{Caster: caster, Level: 3, CastOrigin: types.Ptf(100, 200), EffectData1: ^uintptr(0), EffectData3: 9}
@@ -59,8 +59,8 @@ func TestSpellManaBombCreate530F90PlayerStateAndNativeCharge(t *testing.T) {
 	}
 	if gotCharge != charge || !reflect.DeepEqual(buffs, []EnchantID{5, 14, 29}) ||
 		record.EffectData0 != 10 || record.EffectData1 != 0 || record.EffectData2 != math.Float32bits(17.5) || record.EffectData3 != 0 ||
-		math.Float32bits(caster.Mass) != 1203982323 || caster.VelVec != (types.Pointf{}) ||
-		caster.ForceVec != (types.Pointf{}) || caster.ExternalAccel != (types.Pointf{}) {
+		math.Float32bits(caster.Mass) != 1203982323 || caster.HorizontalVelocity != (types.Pointf{}) ||
+		caster.MovementForce != (types.Pointf{}) || caster.ExternalAccel != (types.Pointf{}) {
 		t.Fatalf("create state = charge %p, buffs %v, record %+v, caster %+v", gotCharge, buffs, record, caster)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(charge)) <= uintptr(^uint32(0)) {
@@ -89,7 +89,7 @@ func TestSpellManaBombCreate530F90GlyphDeadline(t *testing.T) {
 
 func TestSpellManaBombUpdate5310C0PlayerChargeAndExplosion(t *testing.T) {
 	update := &PlayerUpdateData{ManaCur: 20}
-	caster := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), PosVec: types.Ptf(21, 34)}
+	caster := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), WorldPosition: types.Ptf(21, 34)}
 	charge := &Object{}
 	record := &DurSpell{Caster: caster, Level: 2, ExpirationFrame: 100, EffectData0: 10, CastOrigin: types.Ptf(99, 88)}
 	frame := uint32(10)
@@ -136,19 +136,19 @@ func TestSpellManaBombUpdate5310C0PlayerChargeAndExplosion(t *testing.T) {
 			}
 		},
 		DamageAround: func(pos types.Pointf, outer, inner float32, damage int, got *Object) {
-			if pos != caster.PosVec || outer != 60 || inner != 20 || damage != 16 || got != caster {
+			if pos != caster.WorldPosition || outer != 60 || inner != 20 || damage != 16 || got != caster {
 				t.Fatalf("damage = %v/%v/%v/%d/%p", pos, outer, inner, damage, got)
 			}
 			events = append(events, "damage")
 		},
 		Earthquake: func(pos types.Pointf, magnitude int) {
-			if pos != caster.PosVec || magnitude != 4 {
+			if pos != caster.WorldPosition || magnitude != 4 {
 				t.Fatalf("earthquake = %v/%d", pos, magnitude)
 			}
 			events = append(events, "earthquake")
 		},
 		PointFX: func(effect netmsg.Op, pos types.Pointf) {
-			if pos != caster.PosVec {
+			if pos != caster.WorldPosition {
 				t.Fatalf("FX pos = %v", pos)
 			}
 			switch effect {

@@ -184,7 +184,7 @@ func (s *nativeAudioEffectsState) updateDrawableLoopLocked(source, listener *cli
 	}
 	def := &s.defs[id]
 	volume, pan := ambientParameters45A9B0(
-		source.PosVec, listener.PosVec,
+		source.WorldPosition, listener.WorldPosition,
 		uint32(source.ObjFlags), source.XStatusFlags,
 		int32(viewportScreenLeft), int32(viewportWorldLeft), int32(displayWidth), int32(def.audibleRadius),
 	)

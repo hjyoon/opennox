@@ -13,25 +13,25 @@ import (
 func TestSpellProjectileReflect4E0A70OriginalSpillsAndCopies(t *testing.T) {
 	// GAME.EXE uses 0x0e3f during gameplay.
 	projectile := &Object{
-		PosVec:     types.Ptf(10.25, -3.5),
-		PrevPos:    types.Ptf(math.Float32frombits(0x7fc12345), math.Float32frombits(0x80000000)),
-		NewPos:     types.Ptf(99, 88),
-		VelVec:     types.Ptf(6.5, -2.25),
-		Direction1: 200,
+		WorldPosition:      types.Ptf(10.25, -3.5),
+		PreviousPosition:   types.Ptf(math.Float32frombits(0x7fc12345), math.Float32frombits(0x80000000)),
+		NextPosition:       types.Ptf(99, 88),
+		HorizontalVelocity: types.Ptf(6.5, -2.25),
+		Direction1:         200,
 	}
-	other := &Object{PosVec: types.Ptf(-2.75, 4.25)}
+	other := &Object{WorldPosition: types.Ptf(-2.75, 4.25)}
 	spellProjectileReflect4E0A70(projectile, other)
-	if got, want := math.Float32bits(projectile.VelVec.X), uint32(0xc0a02249); got != want {
+	if got, want := math.Float32bits(projectile.HorizontalVelocity.X), uint32(0xc0a02249); got != want {
 		t.Fatalf("velocity X bits = %#08x, want %#08x", got, want)
 	}
-	if got, want := math.Float32bits(projectile.VelVec.Y), uint32(0x4092c8b7); got != want {
+	if got, want := math.Float32bits(projectile.HorizontalVelocity.Y), uint32(0x4092c8b7); got != want {
 		t.Fatalf("velocity Y bits = %#08x, want %#08x", got, want)
 	}
 	if projectile.Direction1 != 72 {
 		t.Fatalf("direction = %d, want 72", projectile.Direction1)
 	}
-	if math.Float32bits(projectile.NewPos.X) != 0x7fc12345 || math.Float32bits(projectile.NewPos.Y) != 0x80000000 {
-		t.Fatalf("NewPos bits = (%#08x,%#08x)", math.Float32bits(projectile.NewPos.X), math.Float32bits(projectile.NewPos.Y))
+	if math.Float32bits(projectile.NextPosition.X) != 0x7fc12345 || math.Float32bits(projectile.NextPosition.Y) != 0x80000000 {
+		t.Fatalf("NewPos bits = (%#08x,%#08x)", math.Float32bits(projectile.NextPosition.X), math.Float32bits(projectile.NextPosition.Y))
 	}
 }
 
@@ -51,22 +51,22 @@ func TestSpellProjectileReflect4E0A70SignedDirectionBranch(t *testing.T) {
 
 func TestSpellProjectileWallReflect57B810NoBinary32ProductSpill(t *testing.T) {
 	tiny := math.Float32frombits(1)
-	projectile := &Object{VelVec: types.Ptf(2, -3)}
+	projectile := &Object{HorizontalVelocity: types.Ptf(2, -3)}
 	spellProjectileWallReflect57B810(&types.Pointf{X: tiny, Y: tiny}, projectile)
-	if projectile.VelVec != (types.Pointf{X: 3, Y: -2}) {
-		t.Fatalf("positive tiny normal reflection = %v, want {3 -2}", projectile.VelVec)
+	if projectile.HorizontalVelocity != (types.Pointf{X: 3, Y: -2}) {
+		t.Fatalf("positive tiny normal reflection = %v, want {3 -2}", projectile.HorizontalVelocity)
 	}
 
-	projectile.VelVec = types.Ptf(math.Float32frombits(0x7fc12345), math.Float32frombits(0x80000000))
+	projectile.HorizontalVelocity = types.Ptf(math.Float32frombits(0x7fc12345), math.Float32frombits(0x80000000))
 	spellProjectileWallReflect57B810(&types.Pointf{X: 1, Y: -1}, projectile)
-	if math.Float32bits(projectile.VelVec.X) != 0x80000000 || math.Float32bits(projectile.VelVec.Y) != 0x7fc12345 {
-		t.Fatalf("swap bits = (%#08x,%#08x)", math.Float32bits(projectile.VelVec.X), math.Float32bits(projectile.VelVec.Y))
+	if math.Float32bits(projectile.HorizontalVelocity.X) != 0x80000000 || math.Float32bits(projectile.HorizontalVelocity.Y) != 0x7fc12345 {
+		t.Fatalf("swap bits = (%#08x,%#08x)", math.Float32bits(projectile.HorizontalVelocity.X), math.Float32bits(projectile.HorizontalVelocity.Y))
 	}
 
-	projectile.VelVec = types.Ptf(7, -11)
+	projectile.HorizontalVelocity = types.Ptf(7, -11)
 	spellProjectileWallReflect57B810(&types.Pointf{X: math.Float32frombits(0x7fc00001), Y: 1}, projectile)
-	if projectile.VelVec != (types.Pointf{X: -11, Y: 7}) {
-		t.Fatalf("unordered normal reflection = %v, want {-11 7}", projectile.VelVec)
+	if projectile.HorizontalVelocity != (types.Pointf{X: -11, Y: 7}) {
+		t.Fatalf("unordered normal reflection = %v, want {-11 7}", projectile.HorizontalVelocity)
 	}
 }
 
@@ -99,18 +99,18 @@ func TestSpellProjectileCollideNative4E9500GreatSwordAndAccept(t *testing.T) {
 	other := &Object{ObjClass: 4, Direction1: 17, UpdateData: unsafe.Pointer(playerUpdate)}
 	update := &SpellProjectileUpdateData{Owner: owner, Target: other, Source: source, SpellID: 31, Level: 7}
 	projectile := &Object{
-		PosVec:     types.Ptf(3, 4),
-		PrevPos:    types.Ptf(8, 9),
-		VelVec:     types.Ptf(1, 2),
-		Direction1: 250,
-		UpdateData: unsafe.Pointer(update),
+		WorldPosition:      types.Ptf(3, 4),
+		PreviousPosition:   types.Ptf(8, 9),
+		HorizontalVelocity: types.Ptf(1, 2),
+		Direction1:         250,
+		UpdateData:         unsafe.Pointer(update),
 	}
 	events := make([]string, 0, 16)
 	spellProjectileCollideNative4E9500(projectile, other, nil, spellProjectileNativeDeps4E9500{
 		runtime: SpellProjectileCollideRuntime4E9500{
 			CheckDirection: func(first types.Pointf, direction int16, second types.Pointf) int32 {
 				events = append(events, "direction")
-				if first != other.PosVec || direction != int16(other.Direction1) || second != projectile.PrevPos {
+				if first != other.WorldPosition || direction != int16(other.Direction1) || second != projectile.PreviousPosition {
 					t.Fatalf("direction args = (%v,%d,%v)", first, direction, second)
 				}
 				return 1
@@ -168,7 +168,7 @@ func TestSpellProjectileCollideNative4E9500GreatSwordAndAccept(t *testing.T) {
 	if playerUpdate.State != PlayerState18 || playerUpdate.AnimationFrame != 10 {
 		t.Fatalf("state/frame = %d/%d, want 18/10", playerUpdate.State, playerUpdate.AnimationFrame)
 	}
-	if projectile.Direction1 != 122 || projectile.NewPos != projectile.PrevPos {
-		t.Fatalf("projectile direction/NewPos = %d/%v", projectile.Direction1, projectile.NewPos)
+	if projectile.Direction1 != 122 || projectile.NextPosition != projectile.PreviousPosition {
+		t.Fatalf("projectile direction/NewPos = %d/%v", projectile.Direction1, projectile.NextPosition)
 	}
 }

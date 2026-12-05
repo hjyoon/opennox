@@ -18,7 +18,7 @@ import (
 
 func lockTestDoor52CE90(pos types.Pointf, dir, tileX, tileY int32) *Object {
 	data := &DoorUpdateData{CurrentDirection: dir, TileX: tileX, TileY: tileY, LockCode: 6}
-	return &Object{ObjClass: object.ClassDoor, PosVec: pos, UpdateData: unsafe.Pointer(data)}
+	return &Object{ObjClass: object.ClassDoor, WorldPosition: pos, UpdateData: unsafe.Pointer(data)}
 }
 
 type lockTestWorld52CE90 struct {
@@ -90,8 +90,8 @@ func (w *lockTestWorld52CE90) hooks(t *testing.T) lockCastHooks52CE90 {
 }
 
 func TestLockCast52CE90ThirdCasterFourthAimAndGroupOrder(t *testing.T) {
-	caster := &Object{PosVec: types.Ptf(300, 500)}
-	aim := &Object{PosVec: types.Ptf(330, 520)}
+	caster := &Object{WorldPosition: types.Ptf(300, 500)}
+	aim := &Object{WorldPosition: types.Ptf(330, 520)}
 	far := lockTestDoor52CE90(types.Ptf(350, 520), 8, 15, 23)
 	door := lockTestDoor52CE90(types.Ptf(340, 520), 8, 15, 23)
 	tie := lockTestDoor52CE90(types.Ptf(320, 520), 8, 15, 23)
@@ -113,7 +113,7 @@ func TestLockCast52CE90ThirdCasterFourthAimAndGroupOrder(t *testing.T) {
 	}
 	wantRects := []types.Rectf{{Min: types.Ptf(150, 350), Max: types.Ptf(450, 650)}, {Min: types.Ptf(311, 495), Max: types.Ptf(379, 563)}}
 	wantEvents := []string{"rect-0", "trace", "trace", "fps", "frame", "rect-1", "fps", "frame", "fps", "frame", "sound", "audio"}
-	if !reflect.DeepEqual(w.rects, wantRects) || !reflect.DeepEqual(w.events, wantEvents) || w.from != aim.PosVec || w.to != types.Ptf(351.5, 508.5) {
+	if !reflect.DeepEqual(w.rects, wantRects) || !reflect.DeepEqual(w.events, wantEvents) || w.from != aim.WorldPosition || w.to != types.Ptf(351.5, 508.5) {
 		t.Fatalf("geometry/events=%v/%v trace=%v..%v", w.rects, w.events, w.from, w.to)
 	}
 	if *caster != beforeCaster || *aim != beforeAim || *other != beforeOther || *far != beforeFar || *tie != beforeTie || *neighbor.UpdateDataDoor() != beforeUpdate {
@@ -125,7 +125,7 @@ func TestLockCast52CE90OwnerGateDoesNotExpireOrFilterFlags(t *testing.T) {
 	for _, owner := range []string{"nil", "self", "other-expired", "other-live"} {
 		for _, flags := range []object.Flags{0, object.FlagDestroyed, object.FlagActive | object.FlagDead} {
 			t.Run(fmt.Sprintf("%s/%d", owner, flags), func(t *testing.T) {
-				caster := &Object{PosVec: types.Ptf(300, 300), ObjClass: object.ClassMonster}
+				caster := &Object{WorldPosition: types.Ptf(300, 300), ObjClass: object.ClassMonster}
 				door := lockTestDoor52CE90(types.Ptf(305, 300), 4, 13, 13)
 				door.ObjFlags = flags
 				if owner == "self" {
@@ -172,14 +172,14 @@ func TestLockCandidate52CF90SpillCutoffStrictTiesAndUnordered(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			door := lockTestDoor52CE90(types.Ptf(0, 0), 0, 0, 0)
-			aim := &Object{PosVec: tc.pos}
+			aim := &Object{WorldPosition: tc.pos}
 			w := &lockTestWorld52CE90{state: LockCastState52CE90{Nearest: tc.nearest}, trace: true}
 			lockCastCandidate52CF90(door, aim, w.hooks(t))
 			if (w.state.Selected == door) != tc.accept || len(w.events) != map[bool]int{true: 1, false: 0}[tc.accept] {
 				t.Fatalf("selection/events=%p/%v", w.state.Selected, w.events)
 			}
 			if tc.accept {
-				want := lockRefDistance52CF90(tc.pos, door.PosVec)
+				want := lockRefDistance52CF90(tc.pos, door.WorldPosition)
 				if !lockSameFloat52CE90(w.state.Nearest, want) {
 					t.Fatalf("spilled nearest=%x want=%x", math.Float32bits(w.state.Nearest), math.Float32bits(want))
 				}
@@ -193,11 +193,11 @@ func TestLockCandidate52CF90OriginalDirectionTable(t *testing.T) {
 	for dir, offset := range table {
 		t.Run(fmt.Sprint(dir), func(t *testing.T) {
 			door := lockTestDoor52CE90(types.Ptf(300, 500), int32(dir), 0, 0)
-			aim := &Object{PosVec: types.Ptf(310, 505)}
+			aim := &Object{WorldPosition: types.Ptf(310, 505)}
 			w := &lockTestWorld52CE90{state: LockCastState52CE90{Nearest: 1e8}, trace: true}
 			lockCastCandidate52CF90(door, aim, w.hooks(t))
 			want := types.Ptf(300+float32(offset[0])*.5, 500+float32(offset[1])*.5)
-			if w.state.Selected != door || w.from != aim.PosVec || w.to != want {
+			if w.state.Selected != door || w.from != aim.WorldPosition || w.to != want {
 				t.Fatalf("trace=%v..%v want endpoint=%v", w.from, w.to, want)
 			}
 		})
@@ -257,7 +257,7 @@ func TestLockCast52CE90Precision53ChopIndependentReference(t *testing.T) {
 		}
 		t.Run(fmt.Sprintf("rect-%d", ai), func(t *testing.T) {
 			w := &lockTestWorld52CE90{}
-			if got := lockCast52CE90(math.MinInt32, &Object{PosVec: a}, nil, w.hooks(t)); got != 0 {
+			if got := lockCast52CE90(math.MinInt32, &Object{WorldPosition: a}, nil, w.hooks(t)); got != 0 {
 				t.Fatalf("empty rect result=%d", got)
 			}
 			want := types.Rectf{Min: types.Ptf(lockRefSpill52CE90(lockRefOp52CE90(float64(a.X), -150, false)), lockRefSpill52CE90(lockRefOp52CE90(float64(a.Y), -150, false))), Max: types.Ptf(lockRefSpill52CE90(lockRefOp52CE90(float64(a.X), 150, false)), lockRefSpill52CE90(lockRefOp52CE90(float64(a.Y), 150, false)))}
@@ -327,7 +327,7 @@ func TestLockCast52CE90ReentrantTraceUsesLiveSharedSelection(t *testing.T) {
 			w.after = func(event string) {
 				if event == "trace" {
 					w.state.Selected, w.state.Nearest = reentrant, 49
-					candidate.PosVec = types.Ptf(1000, 1000)
+					candidate.WorldPosition = types.Ptf(1000, 1000)
 				}
 			}
 			lockCastCandidate52CF90(candidate, new(Object), w.hooks(t))
@@ -475,14 +475,14 @@ func TestLockCast52CE90RealIndexedDoorsNativeOwnersAndAudio(t *testing.T) {
 		}
 		return obj
 	}
-	caster := newObject(Object{PosVec: types.Ptf(300, 300)})
-	aim := newObject(Object{PosVec: types.Ptf(310, 310)})
-	otherOwner := newObject(Object{PosVec: types.Ptf(300, 300)})
+	caster := newObject(Object{WorldPosition: types.Ptf(300, 300)})
+	aim := newObject(Object{WorldPosition: types.Ptf(310, 310)})
+	otherOwner := newObject(Object{WorldPosition: types.Ptf(300, 300)})
 	makeDoor := func(pos types.Pointf) *Object {
 		data, free := alloc.NewHigh(DoorUpdateData{CurrentDirection: 8, TileX: 14, TileY: 14, LockCode: 6})
 		t.Cleanup(free)
 		*data = DoorUpdateData{CurrentDirection: 8, TileX: 14, TileY: 14, LockCode: 6}
-		obj := newObject(Object{ObjClass: object.ClassDoor, ObjFlags: object.FlagActive, PosVec: pos, NewPos: pos, UpdateData: unsafe.Pointer(data)})
+		obj := newObject(Object{ObjClass: object.ClassDoor, ObjFlags: object.FlagActive, WorldPosition: pos, NextPosition: pos, UpdateData: unsafe.Pointer(data)})
 		obj.Shape.Kind = ShapeKindCircle
 		obj.Shape.Circle.Radius, obj.Shape.Circle.RadiusSquared = 4, 16
 		s.Map.AddObjectToIndex(obj)

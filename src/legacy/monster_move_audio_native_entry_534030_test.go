@@ -102,7 +102,7 @@ func TestMonsterMoveAudioNextPublicCNative534030(t *testing.T) {
 		t.Helper()
 		queued := 0
 		s.Audio.EachEvent(func(event *server.AudioEvent) {
-			if event.Sound != sound.SoundHammerMissing || event.Obj != unit || event.Kind != 0 || event.Code != 0 || event.Pos != unit.PosVec {
+			if event.Sound != sound.SoundHammerMissing || event.Obj != unit || event.Kind != 0 || event.Code != 0 || event.Pos != unit.WorldPosition {
 				t.Fatal("real movement audio queue payload")
 			}
 			queued++

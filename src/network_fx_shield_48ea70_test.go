@@ -11,7 +11,7 @@ import (
 )
 
 func TestHandleShieldFXNative48EA70HighAddress(t *testing.T) {
-	target := &client.Drawable{PosVec: image.Pt(100, 200)}
+	target := &client.Drawable{WorldPosition: image.Pt(100, 200)}
 	shield := &client.Drawable{}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(target)) <= uintptr(^uint32(0)) || uintptr(unsafe.Pointer(shield)) <= uintptr(^uint32(0))) {
 		t.Skipf("allocator returned a low drawable address: target=%p shield=%p", target, shield)
@@ -43,7 +43,7 @@ func TestHandleShieldFXNative48EA70HighAddress(t *testing.T) {
 				t.Fatalf("spawn = type %d at %v", typ, pos)
 			}
 			shield.TypeIDVal = uint32(typ)
-			shield.PosVec = pos
+			shield.WorldPosition = pos
 			return shield
 		},
 	}
@@ -89,7 +89,7 @@ func TestHandleShieldFXNative48EA70Guards(t *testing.T) {
 }
 
 func TestHandleShieldFXNative48EA70CenterDirectionSkips(t *testing.T) {
-	target := &client.Drawable{PosVec: image.Pt(10, 20)}
+	target := &client.Drawable{WorldPosition: image.Pt(10, 20)}
 	spawned := 0
 	packet := []byte{byte(netmsg.MSG_FX_SHIELD), 1, 0, 4}
 	got := handleShieldFXNative48EA70(packet, shieldFXHooks48EA70{

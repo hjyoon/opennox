@@ -88,7 +88,7 @@ func (f *e2eSentryFixture) prepare() {
 		e2eError(fmt.Errorf("Sentry fixture requires a live unenchanted host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})
@@ -102,7 +102,7 @@ func (f *e2eSentryFixture) prepare() {
 	f.direction = types.Ptf(float32(math.Cos(float64(f.angle))), float32(math.Sin(float64(f.angle))))
 	side := types.Ptf(-direction.Y, direction.X)
 	asObjectS(f.host).SetPos(origin.Add(side.Mul(48)))
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.target = f.host
 	if f.targetKind != "player" {
 		f.target = noxServer.NewObjectByTypeID(f.targetKind)
@@ -217,14 +217,14 @@ func (f *e2eSentryFixture) prepare() {
 
 func (f *e2eSentryFixture) pixels(endpoint types.Pointf) (int, bool) {
 	vp := noxClient.Viewport()
-	from := image.Pt(int(math.RoundToEven(float64(f.globe.PosVec.X))), int(math.RoundToEven(float64(f.globe.PosVec.Y))))
+	from := image.Pt(int(math.RoundToEven(float64(f.globe.WorldPosition.X))), int(math.RoundToEven(float64(f.globe.WorldPosition.Y))))
 	to := image.Pt(int(math.RoundToEven(float64(endpoint.X))), int(math.RoundToEven(float64(endpoint.Y))))
 	return e2eSentryBeamPixels(noxClient.r.PixBuffer(), vp.ToScreenPos(from), vp.ToScreenPos(to), f.color)
 }
 
 func (f *e2eSentryFixture) start() {
 	f.color = uint16(memmap.Uint32(0x5D4594, 1321536))
-	count, ok := f.pixels(f.globe.PosVec.Add(f.direction.Mul(128)))
+	count, ok := f.pixels(f.globe.WorldPosition.Add(f.direction.Mul(128)))
 	if !ok || f.target.HealthData.Cur != f.health || f.hits != 0 || f.globe.IsEnabled() {
 		e2eError(fmt.Errorf("Sentry disabled baseline invalid: mode=%s pixels=%d ok=%t color=%x HP=%d", f.mode, count, ok, f.color, f.target.HealthData.Cur))
 		return

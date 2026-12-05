@@ -54,8 +54,8 @@ func drawMaidenThing(viewport *noxrender.Viewport, drawable *client.Drawable) in
 }
 
 func drawTriggerThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
-	screenCenterX := int32(viewport.Screen.Min.X) - int32(viewport.World.Min.X) + int32(drawable.PosVec.X)
-	screenCenterY := int32(viewport.Screen.Min.Y) - int32(viewport.World.Min.Y) + int32(drawable.PosVec.Y)
+	screenCenterX := int32(viewport.Screen.Min.X) - int32(viewport.World.Min.X) + int32(drawable.WorldPosition.X)
+	screenCenterY := int32(viewport.Screen.Min.Y) - int32(viewport.World.Min.Y) + int32(drawable.WorldPosition.Y)
 	box := &drawable.Shape.Box
 	north := image.Pt(int(triggerDrawCoordinate(screenCenterX, box.NorthX)), int(triggerDrawCoordinate(screenCenterY, box.NorthY)))
 	south := image.Pt(int(triggerDrawCoordinate(screenCenterX, box.SouthX)), int(triggerDrawCoordinate(screenCenterY, box.SouthY)))

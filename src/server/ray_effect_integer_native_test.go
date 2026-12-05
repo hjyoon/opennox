@@ -109,8 +109,8 @@ func TestRayEffectOriginal51431ANative(t *testing.T) {
 					first := &rayEffectObservedPosition51431A{position1, "first", &reads}
 					second := &rayEffectObservedPosition51431A{position2, "second", &reads}
 					s.NoxScriptNS().Effect(effect.Effect(name), first, second)
-					if !reflect.DeepEqual(reads, []string{"first", "second"}) || pointBits(unit.PosVec) != [2]uint32{} || pointBits(first.value) != pointBits(position1) || pointBits(second.value) != pointBits(position2) {
-						t.Fatalf("source reads=%v player position=%v", reads, unit.PosVec)
+					if !reflect.DeepEqual(reads, []string{"first", "second"}) || pointBits(unit.WorldPosition) != [2]uint32{} || pointBits(first.value) != pointBits(position1) || pointBits(second.value) != pointBits(position2) {
+						t.Fatalf("source reads=%v player position=%v", reads, unit.WorldPosition)
 					}
 					want, err := hex.DecodeString(row.Send.Packet)
 					if err != nil || len(want) != 9 || want[0] != row.Opcode {

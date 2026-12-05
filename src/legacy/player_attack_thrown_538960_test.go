@@ -92,7 +92,7 @@ func newPlayerAttackThrownFixture538960(t *testing.T, flag object.WeaponClass) *
 	srv := installPlayerAttackProjectileServer538960(t)
 	f := &playerAttackThrownFixture538960{
 		owner: &server.Object{
-			ObjClass: object.ClassPlayer, PosVec: types.Ptf(100, 200), Direction1: 17,
+			ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(100, 200), Direction1: 17,
 		},
 		weapon: &server.Object{
 			TypeInd: 0x3211, ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(flag),
@@ -169,7 +169,7 @@ func newPlayerAttackThrownFixture538960(t *testing.T, flag object.WeaponClass) *
 			if flag == object.WeaponShuriken && f.arrow.Owner != owner {
 				t.Fatal("shuriken collision owner was not stored before creation")
 			}
-			projectile.ObjOwner, projectile.PosVec = owner, pos
+			projectile.ObjOwner, projectile.WorldPosition = owner, pos
 		},
 		ApplyModifierAttrs: func(projectile *server.Object, attrs *server.ModifierInitData) {
 			f.order = append(f.order, "attrs")
@@ -240,7 +240,7 @@ func TestPlayerAttackThrown538960NativeChakramCachesUpdateAndReadsFreshFields(t 
 	f.deps.DetachInventory = func(owner, weapon *server.Object) {
 		detach(owner, weapon)
 		f.projectile.UpdateData = unsafe.Pointer(replacementData)
-		f.owner.PosVec = types.Ptf(300, 400)
+		f.owner.WorldPosition = types.Ptf(300, 400)
 	}
 	put := f.deps.InventoryPut
 	f.deps.InventoryPut = func(projectile, weapon *server.Object, report bool) {
@@ -271,9 +271,9 @@ func TestPlayerAttackThrown538960NativeChakramCachesUpdateAndReadsFreshFields(t 
 		replacementData.Reflections != 99 || replacementData.ReturnState != 77 {
 		t.Fatalf("cached/fresh chakram data = %+v / %+v", *f.chakram, *replacementData)
 	}
-	if f.projectile.VelVec != types.Ptf(2.625, -5.25) || f.projectile.Direction1 != 0xab34 || f.projectile.Direction2 != 0xab34 ||
+	if f.projectile.HorizontalVelocity != types.Ptf(2.625, -5.25) || f.projectile.Direction1 != 0xab34 || f.projectile.Direction2 != 0xab34 ||
 		f.weapon.InvHolder != f.projectile {
-		t.Fatalf("chakram motion/holder = %v/%#x/%#x/%p", f.projectile.VelVec, f.projectile.Direction1, f.projectile.Direction2, f.weapon.InvHolder)
+		t.Fatalf("chakram motion/holder = %v/%#x/%#x/%p", f.projectile.HorizontalVelocity, f.projectile.Direction1, f.projectile.Direction2, f.weapon.InvHolder)
 	}
 	if f.update.NextAttackFrame != 6 || f.update.AnimationFrame != 2 || f.update.AnimationPaddingByte != 0x65 || f.update.AnimationPaddingWord != 0x9876 {
 		t.Fatalf("chakram deadline/frame/neighbors = %d/%d/%#x/%#x", f.update.NextAttackFrame, f.update.AnimationFrame, f.update.AnimationPaddingByte, f.update.AnimationPaddingWord)
@@ -426,7 +426,7 @@ func TestPlayerAttackThrown538960RetainsFinalCoordinateSpillAndFullDirectionInde
 	// This cancellation distinguishes radius/product binary32 spills from
 	// the original x87 expression's final coordinate store.
 	f.owner.Shape.Circle.Radius = 16777218
-	f.owner.PosVec = types.Ptf(-16777216, -16777216)
+	f.owner.WorldPosition = types.Ptf(-16777216, -16777216)
 	f.deps.Direction = func(dir server.Dir16) types.Pointf { return types.Ptf(0.99999994, 0.99999994) }
 	f.deps.Trace = func(from, to types.Pointf, flags server.MapTraceFlags) bool {
 		if math.Float32bits(to.X) != 0x409fffff || math.Float32bits(to.Y) != 0x409fffff {

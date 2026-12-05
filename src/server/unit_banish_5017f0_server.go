@@ -36,7 +36,7 @@ func unitBanishNative5017F0(unit *Object, deps unitBanishNativeDeps5017F0) {
 		},
 		delayedDelete: deps.delayedDelete,
 		sendPointFX: func(code uint8, unit *Object) {
-			deps.sendPointFX(code, &unit.PosVec)
+			deps.sendPointFX(code, &unit.WorldPosition)
 		},
 	})
 }

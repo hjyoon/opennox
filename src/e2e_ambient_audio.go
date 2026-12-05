@@ -43,7 +43,7 @@ func (sc *e2eScenario) CheckAmbientAudio(mode int, name string) {
 			return len(e2eAmbientFixture.sources) == 2 && len(e2eAmbientFixture.seen) == 2 && stats.SampleBuffersQueued > e2eAmbientFixture.queued && stats.SampleBuffersProcessed > e2eAmbientFixture.processed
 		}, func() {
 			for _, dr := range e2eAmbientFixture.sources {
-				dr.PosVec = image.Pt(5800, 5800)
+				dr.WorldPosition = image.Pt(5800, 5800)
 			}
 			e2eLog.Printf("AMBIENT STOCK PLAYBACK VERIFIED: emitters=2 continuous+random-delay native=%+v; moving controlled emitters outside range", digitalAudioDriver_69BAC4.PlaybackStats())
 		})
@@ -98,14 +98,14 @@ func (sc *e2eScenario) CheckAmbientAudio(mode int, name string) {
 			e2eAmbientFixture.queued, e2eAmbientFixture.processed = stats.SampleBuffersQueued, stats.SampleBuffersProcessed
 			listener := noxClient.ClientPlayerUnit()
 			for _, id := range []string{"AmbBrook1", "AmbBird1"} {
-				dr := noxClient.LoadAndLinkDrawable_45A360(noxClient.Things.IndByID(id), listener.PosVec)
+				dr := noxClient.LoadAndLinkDrawable_45A360(noxClient.Things.IndByID(id), listener.WorldPosition)
 				if dr == nil {
 					e2eError(fmt.Errorf("create stock ambient %s", id))
 					return
 				}
 				dr.ObjFlags |= object.Flags(0x1000000)
 				e2eAmbientFixture.sources = append(e2eAmbientFixture.sources, dr)
-				e2eLog.Printf("AMBIENT STOCK ARMED: type=%s drawable=%p sound=%d pos=%v", id, dr, dr.AmbientLoopSoundID, dr.PosVec)
+				e2eLog.Printf("AMBIENT STOCK ARMED: type=%s drawable=%p sound=%d pos=%v", id, dr, dr.AmbientLoopSoundID, dr.WorldPosition)
 			}
 			e2eLog.Printf("AMBIENT STOCK CATALOG VERIFIED: types=%d ordinary AVNT/bank/dispatch, original delays unchanged", count)
 		case 2:

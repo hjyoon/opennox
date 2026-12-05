@@ -32,9 +32,9 @@ func armedExplosionTranscript4E0B30(t *testing.T) []byte {
 		if si == 1 {
 			source.ObjClass, source.ObjSubClass = object.Class(2097154), 69778
 		}
-		source.PrevPos = types.Ptf(32.5, -18.25)
+		source.PreviousPosition = types.Ptf(32.5, -18.25)
 		weapon := &Object{TypeInd: 777, ObjClass: object.Class([]uint32{85458944, 0x1000000, 0x1000, 0x1000, 0x1000000}[wi]),
-			ObjSubClass: object.SubClass([]uint32{0x100, 0x10, 0x10000, 0x10000, 0x4000}[wi]), ObjFlags: object.Flags(17301776), PrevPos: types.Ptf(44, 7), InitData: unsafe.Pointer(&ModifierInitData{})}
+			ObjSubClass: object.SubClass([]uint32{0x100, 0x10, 0x10000, 0x10000, 0x4000}[wi]), ObjFlags: object.Flags(17301776), PreviousPosition: types.Ptf(44, 7), InitData: unsafe.Pointer(&ModifierInitData{})}
 		if wi == 0 {
 			weapon.TypeInd = 1174
 		}
@@ -315,7 +315,7 @@ func TestDefaultDamageArmedExplosion4E0B30AdmissionAndServices(t *testing.T) {
 			if shape == "world-weapon" || shape == "non-unit-source" || shape == "ranged-weapon" || shape == "ranged-wand" {
 				// Independent original replays forward raw3 for each exact historical input.
 				u := v.UpdateDataMonster()
-				if !ok || reason != "" || v.HealthData.Cur != 197 || v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || (shape != "world-weapon" && v.DamageOrigin != a.PrevPos) || u.LastHitKind != 1 || u.LastHitCode != uint32(w.TypeInd) {
+				if !ok || reason != "" || v.HealthData.Cur != 197 || v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || (shape != "world-weapon" && v.DamageOrigin != a.PreviousPosition) || u.LastHitKind != 1 || u.LastHitCode != uint32(w.TypeInd) {
 					t.Fatal("world explosion control")
 				}
 				return
@@ -408,7 +408,7 @@ func TestDefaultDamageArmedExplosion4E0B30LiveFireAndRepeatedHP(t *testing.T) {
 				if installImmunity {
 					perHit = 1
 				}
-				if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamageExplosion, r) || int(v.HealthData.Cur) != 200-perHit*(hit+1) || v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || v.DamageFrame != 1400 || v.UpdateDataMonster().LastHitKind != 1 || v.UpdateDataMonster().LastHitCode != 1174 || a.UpdateDataMonster().PendingHitFrame != 1400 {
+				if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamageExplosion, r) || int(v.HealthData.Cur) != 200-perHit*(hit+1) || v.DamageSource != w || v.DamageOrigin != a.PreviousPosition || v.DamageType != 7 || v.DamageFrame != 1400 || v.UpdateDataMonster().LastHitKind != 1 || v.UpdateDataMonster().LastHitCode != 1174 || a.UpdateDataMonster().PendingHitFrame != 1400 {
 					t.Fatalf("repeated EXPLOSION hit=%d HP=%d", hit, v.HealthData.Cur)
 				}
 			}

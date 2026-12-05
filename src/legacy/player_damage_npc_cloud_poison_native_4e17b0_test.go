@@ -65,7 +65,7 @@ func TestPlayerDamageNPCCloudPoisonNative4E17B0CRecords(t *testing.T) {
 						armor.ObjClass, armor.ObjFlags, armor.HealthData = object.ClassArmor, object.FlagEquipped, armorHealth
 						armor.InitData = unsafe.Pointer(armorInit)
 						v.InvFirstItem = armor
-						w.TypeInd, w.ObjClass, w.PrevPos = uint16(srv.Types.IndByID(name)), 0x190008, types.Ptf(44, 7)
+						w.TypeInd, w.ObjClass, w.PreviousPosition = uint16(srv.Types.IndByID(name)), 0x190008, types.Ptf(44, 7)
 						a.TypeInd = 1399
 						source := a
 						switch owner {
@@ -112,7 +112,7 @@ func TestPlayerDamageNPCCloudPoisonNative4E17B0CRecords(t *testing.T) {
 							}
 						} else {
 							marker, markerType := uint32(1), uint32(w.TypeInd)
-							wantPos := w.PrevPos
+							wantPos := w.PreviousPosition
 							if source == nil {
 								// 004E0E93 -> 004E0F3D zeroes the hit position
 								// for nil source, even with a non-nil weapon.

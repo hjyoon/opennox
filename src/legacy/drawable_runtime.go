@@ -104,7 +104,7 @@ func drawableTrailLength(dr *client.Drawable, fx *client.DrawableFX) (int, bool)
 			return count, true
 		}
 	}
-	if int32(dr.PosVec.X) != int32(dr.PreviousPositionX) || int32(dr.PosVec.Y) != int32(dr.PreviousPositionY) {
+	if int32(dr.WorldPosition.X) != int32(dr.PreviousPositionX) || int32(dr.WorldPosition.Y) != int32(dr.PreviousPositionY) {
 		return count, true
 	}
 	fx.TrailPointCount = 0
@@ -153,7 +153,7 @@ func drawLineTrail_495D00(dr *client.Drawable, fx *client.DrawableFX, vp *noxren
 	dx := int32(vp.Screen.Min.X-vp.World.Min.X) + server.X87TruncateSignedDWORD419A70(-12*velocity[0])
 	dy := int32(vp.Screen.Min.Y-vp.World.Min.Y) - int32(int16(dr.Elevation)) - int32(int16(dr.SpriteZOffset)) - 10 +
 		server.X87TruncateSignedDWORD419A70(-12*velocity[1])
-	previous := image.Pt(int(int32(dr.PosVec.X)+dx), int(int32(dr.PosVec.Y)+dy))
+	previous := image.Pt(int(int32(dr.WorldPosition.X)+dx), int(int32(dr.WorldPosition.Y)+dy))
 	r := GetClient().R2()
 	data := r.Data()
 	color := noxcolor.RGB5551Color(200, 200, 200)

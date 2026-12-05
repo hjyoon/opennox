@@ -247,7 +247,7 @@ func TestPlayerDamageMeleeNative4E17B0BlockDurabilityAndStates(t *testing.T) {
 				t.Run(fmt.Sprintf("player-%t/%s/destroyed-%t", player, kind, destroyed), func(t *testing.T) {
 					target := damageMeleeUnitFixture4E17B0(t, player)
 					source := damageMeleeUnitFixture4E17B0(t, !player)
-					weapon := &Object{TypeInd: 999, ObjClass: object.ClassWeapon, PrevPos: types.Pointf{X: 33, Y: 44}}
+					weapon := &Object{TypeInd: 999, ObjClass: object.ClassWeapon, PreviousPosition: types.Pointf{X: 33, Y: 44}}
 					mask, armorMask, sound := uint32(2), uint32(0x1000000), 878
 					if kind == "greatsword" {
 						mask, armorMask, sound = 0x400, 0, 890
@@ -281,7 +281,7 @@ func TestPlayerDamageMeleeNative4E17B0BlockDurabilityAndStates(t *testing.T) {
 					r := damageMeleeRuntimeFixture4E17B0(t)
 					r.BlockSourceExcluded = func(got *Object) bool { return false }
 					r.BlockDirection = func(got *Object, pos types.Pointf) bool {
-						if got != target || pos != weapon.PrevPos {
+						if got != target || pos != weapon.PreviousPosition {
 							t.Fatal("block did not use attack PrevPos")
 						}
 						return true

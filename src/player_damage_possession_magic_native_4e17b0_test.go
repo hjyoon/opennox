@@ -84,9 +84,9 @@ func TestPlayerDamagePossessionMagicNative4E17B0(t *testing.T) {
 					if playerSource {
 						source.ObjClass, source.UpdateData = object.ClassPlayer, unsafe.Pointer(sourcePlayerUD)
 					}
-					source.PrevPos = types.Ptf(44, 7)
+					source.PreviousPosition = types.Ptf(44, 7)
 					missile.ObjClass, missile.ObjOwner = object.ClassMissile, source
-					missile.PrevPos, missile.PosVec = types.Ptf(20, 0), types.Ptf(35, 0)
+					missile.PreviousPosition, missile.WorldPosition = types.Ptf(20, 0), types.Ptf(35, 0)
 					if player.ObserveTarget() != source || target.Update != nil || legacy.Nox_xxx_playerObserveClear_4DDEF0 == nil {
 						t.Fatal("native possession fixture/binding")
 					}
@@ -104,7 +104,7 @@ func TestPlayerDamagePossessionMagicNative4E17B0(t *testing.T) {
 					if splash {
 						attack, weapon, marker, markerType = missile, nil, 2, uint32(typ)
 					}
-					if !target.CallDamage(attack, weapon, 5, typ) || health.Cur != wantHP || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.LastHitKind != marker || ud.LastHitCode != markerType || ud.DamageCarryBits != math.Float32bits(carry) || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || *source != beforeSource || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer || *missile != beforeMissile {
+					if !target.CallDamage(attack, weapon, 5, typ) || health.Cur != wantHP || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != legacy.Get_nox_xxx_updatePlayer_4F8100() || ud.LastHitKind != marker || ud.LastHitCode != markerType || ud.DamageCarryBits != math.Float32bits(carry) || target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || *source != beforeSource || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer || *missile != beforeMissile {
 						t.Fatalf("native magic possession: HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g", health.Cur, player.StatusFlags, player.CameraFollowObj, target.Update, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits))
 					}
 					t.Logf("C->possessed player magic: target=%p update=%p player=%p source=%p missile=%p HP=60->%d status=0x22->0x20 camera cleared, normal player update restored", target, ud, player, source, missile, wantHP)

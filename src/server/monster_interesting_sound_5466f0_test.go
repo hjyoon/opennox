@@ -37,7 +37,7 @@ func interestingSoundTestObject5466F0(t *testing.T) *Object {
 	update.HeardSoundFrame = 90
 	update.HeardSoundX = 12.5
 	update.HeardSoundY = -4.25
-	unit.PosVec = types.Pointf{X: 1, Y: 2}
+	unit.WorldPosition = types.Pointf{X: 1, Y: 2}
 	return unit
 }
 

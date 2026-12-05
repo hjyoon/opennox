@@ -50,10 +50,10 @@ func TestPlayerDamageWeaponlessRawSpellNativeCallback4E17B0Pairs(t *testing.T) {
 						source.ObjSubClass = 0x202
 					}
 					target.Buffs, source.Buffs = 0, 0
-					source.PosVec, source.PrevPos = types.Ptf(20, 0), types.Ptf(-20, 7)
+					source.WorldPosition, source.PreviousPosition = types.Ptf(20, 0), types.Ptf(-20, 7)
 					for hit, want := range []uint16{191, 182, 173} {
 						if !objectDamageDispatchCallNative(target, source, nil, 9, typ) || target.HealthData.Cur != want || source.HealthData.Cur != 200 || target.PendingSyncMask != math.MaxUint32 ||
-							target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 {
+							target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != uint32(typ) || target.DamageFrame != 1400 {
 							t.Fatalf("hit=%d HP=%d/%d source/type=%p/%d", hit, target.HealthData.Cur, want, target.DamageSource, target.DamageType)
 						}
 						if to == "player" {
@@ -95,12 +95,12 @@ func TestPlayerDamageWeaponlessRawSpellNativeCallback4E17B0Reflect(t *testing.T)
 					}
 					target.Buffs = 1 << server.ENCHANT_REFLECTIVE_SHIELD
 					target.Damage = playerDamageMeleeCallbackNative4E17B0()
-					source.PosVec = types.Ptf(20, 0)
+					source.WorldPosition = types.Ptf(20, 0)
 					if !front {
-						source.PosVec.X = -20
+						source.WorldPosition.X = -20
 					}
-					source.PrevPos = types.Ptf(-source.PosVec.X, 7)
-					if got := Nox_server_testTwoPointsAndDirection_4E6E50(target.PosVec, int16(target.Direction1), source.PosVec)&1 != 0; got != front {
+					source.PreviousPosition = types.Ptf(-source.WorldPosition.X, 7)
+					if got := Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), source.WorldPosition)&1 != 0; got != front {
 						t.Fatal("native reflection facing fixture")
 					}
 					blocked := front && typ == object.DamageZapRay

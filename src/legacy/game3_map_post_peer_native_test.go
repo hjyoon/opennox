@@ -87,12 +87,12 @@ func TestGame3MovingSparkMixedSignedCoordinates(t *testing.T) {
 	old := game3EffectsFactory
 	defer func() { game3EffectsFactory = old }()
 	calls := 0
-	h := game3EffectServices{frame: func() uint32 { return 1 }, update: func(d *client.Drawable, p image.Point) { calls++; d.PosVec = p }, deleteSelf: func(*client.Drawable) {}}
+	h := game3EffectServices{frame: func() uint32 { return 1 }, update: func(d *client.Drawable, p image.Point) { calls++; d.WorldPosition = p }, deleteSelf: func(*client.Drawable) {}}
 	game3EffectsFactory = func() game3EffectServices { return h }
 	want := cfixture.Game3ReferenceMotion(reference)
 	got := cfixture.Game3PublicMotion(actual)
-	if got != want || calls != 1 || actual.PosVec != image.Pt(1048575, -1) || !bytes.Equal(game3TestSnapshot(actual), game3TestSnapshot(reference)) {
-		t.Fatalf("DWORD X logical / signed temporary Y arithmetic: %+v ref%+v returns%d/%d", actual.PosVec, reference.PosVec, got, want)
+	if got != want || calls != 1 || actual.WorldPosition != image.Pt(1048575, -1) || !bytes.Equal(game3TestSnapshot(actual), game3TestSnapshot(reference)) {
+		t.Fatalf("DWORD X logical / signed temporary Y arithmetic: %+v ref%+v returns%d/%d", actual.WorldPosition, reference.WorldPosition, got, want)
 	}
 }
 

@@ -118,7 +118,7 @@ func TestMonsterLookAtNative5125A0StackBoundaries(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			srv := newMoverStateServer(t)
 			update := new(MonsterUpdateData)
-			unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), serverHandle: srv.handle, PosVec: types.Ptf(-7, 7), Direction1: 64, Direction2: 64}
+			unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), serverHandle: srv.handle, WorldPosition: types.Ptf(-7, 7), Direction1: 64, Direction2: 64}
 			update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{9, 8, 7, 6}}
 			switch mode {
 			case "idle":

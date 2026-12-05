@@ -23,8 +23,8 @@ func monsterMainFear547210(unit *Object, soundSet unsafe.Pointer, runtime Monste
 	}
 	unit.MonsterPushAction(ai.DEPENDENCY_IS_ENCHANTED, uint32(ENCHANT_AFRAID))
 	if action := unit.MonsterPushAction(ai.ACTION_FLEE); action != nil {
-		action.Args[0] = uintptr(math.Float32bits(unit.PosVec.X))
-		action.Args[1] = uintptr(math.Float32bits(unit.PosVec.Y))
+		action.Args[0] = uintptr(math.Float32bits(unit.WorldPosition.X))
+		action.Args[1] = uintptr(math.Float32bits(unit.WorldPosition.Y))
 		action.Args[2] = 0
 	}
 	if soundSet != nil && runtime.AudioEvent != nil {

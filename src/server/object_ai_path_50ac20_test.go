@@ -19,11 +19,11 @@ func newAIPathSelectionServer50AC20(t *testing.T) (*Server, *serverAIPaths) {
 
 func addAIPathSelectionObject50AC20(s *Server, class object.Class, pos types.Pointf) *Object {
 	obj := &Object{
-		ObjClass:     class,
-		ObjFlags:     object.FlagActive | object.FlagEnabled,
-		PosVec:       pos,
-		NewPos:       pos,
-		serverHandle: s.handle,
+		ObjClass:      class,
+		ObjFlags:      object.FlagActive | object.FlagEnabled,
+		WorldPosition: pos,
+		NextPosition:  pos,
+		serverHandle:  s.handle,
 	}
 	obj.Shape.Kind = ShapeKindCircle
 	obj.Shape.Circle.Radius = 1
@@ -112,8 +112,8 @@ func TestAIPathDestination50AC20AllObjectClasses(t *testing.T) {
 			const x, y = 4, 5
 			source := addAIPathSelectionObject50AC20(s, test.class, types.Ptf(x*23, y*23))
 			target := &Object{
-				PosVec:       types.Ptf(34.5, 80.5),
-				serverHandle: s.handle,
+				WorldPosition: types.Ptf(34.5, 80.5),
+				serverHandle:  s.handle,
 			}
 			test.link(source, target)
 			paths.MapIndex(x, y).Flags = test.flag
@@ -144,7 +144,7 @@ func TestAIPathHoleDestination50AC20UsesSignedDivisionAndFlagPriority(t *testing
 	pos := types.Ptf(x*23, y*23)
 	transporter := addAIPathSelectionObject50AC20(s, object.ClassTransporter, pos)
 	transporter.UpdateData = unsafe.Pointer(&TransporterUpdateData{})
-	transporter.SetTransporterTarget(&Object{PosVec: types.Ptf(230, 460), serverHandle: s.handle})
+	transporter.SetTransporterTarget(&Object{WorldPosition: types.Ptf(230, 460), serverHandle: s.handle})
 	paths.MapIndex(x, y).Flags = AIIndexHole | AIIndexTransporter
 
 	out := [2]uint16{0xaaaa, 0xbbbb}
@@ -177,13 +177,13 @@ func TestAIPathFlagPriority50AC20(t *testing.T) {
 	hole.CollideData = unsafe.Pointer(&HoleCollideData{DestinationX: 23, DestinationY: 46})
 	transporter := addAIPathSelectionObject50AC20(s, object.ClassTransporter, pos)
 	transporter.UpdateData = unsafe.Pointer(&TransporterUpdateData{})
-	transporter.SetTransporterTarget(&Object{PosVec: types.Ptf(69, 92), serverHandle: s.handle})
+	transporter.SetTransporterTarget(&Object{WorldPosition: types.Ptf(69, 92), serverHandle: s.handle})
 	elevator := addAIPathSelectionObject50AC20(s, object.ClassElevator, pos)
 	elevator.UpdateData = unsafe.Pointer(&ElevatorUpdateData{})
-	elevator.SetElevatorLink(&Object{PosVec: types.Ptf(115, 138), serverHandle: s.handle})
+	elevator.SetElevatorLink(&Object{WorldPosition: types.Ptf(115, 138), serverHandle: s.handle})
 	shaft := addAIPathSelectionObject50AC20(s, object.ClassElevatorShaft, pos)
 	shaft.UpdateData = unsafe.Pointer(&ElevatorShaftUpdateData{})
-	shaft.SetElevatorLink(&Object{PosVec: types.Ptf(161, 184), serverHandle: s.handle})
+	shaft.SetElevatorLink(&Object{WorldPosition: types.Ptf(161, 184), serverHandle: s.handle})
 
 	tests := []struct {
 		name  string
@@ -227,9 +227,9 @@ func TestAIPathObjectPosition50AEA0KeepsCallbackSelectionAndOutputs(t *testing.T
 	}
 	// Map insertion prepends, while 0050AE80 overwrites the retained object for
 	// every match. The earlier inserted object is therefore the final result.
-	if outPos != first.PosVec || netCode != first.NetCode {
+	if outPos != first.WorldPosition || netCode != first.NetCode {
 		t.Fatalf("selected position/netcode = %v/%#x, want %v/%#x",
-			outPos, netCode, first.PosVec, first.NetCode)
+			outPos, netCode, first.WorldPosition, first.NetCode)
 	}
 
 	first.ObjFlags &^= object.FlagEnabled

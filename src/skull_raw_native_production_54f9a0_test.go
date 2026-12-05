@@ -115,10 +115,10 @@ func TestSkullRawActualCProduction54F9A0(t *testing.T) {
 		t.Fatal("actual native constructors and52-byte update")
 	}
 	source.ObjFlags = object.FlagActive | object.FlagEnabled
-	source.PosVec = types.Ptf(300, 300)
+	source.WorldPosition = types.Ptf(300, 300)
 	source.Direction1, source.Direction2 = 0, 77
 	source.Shape.Kind, source.Shape.Circle.Radius = server.ShapeKindCircle, 14
-	target.PosVec = types.Ptf(320, 300)
+	target.WorldPosition = types.Ptf(320, 300)
 	id := uint32(s.Types.IndByID("MercArcherArrow"))
 	if id == 0 {
 		t.Fatal("actual numeric type lookup")
@@ -153,9 +153,9 @@ func TestSkullRawActualCProduction54F9A0(t *testing.T) {
 		if target == nil || target.UpdateData == nil || !target.ObjClass.Has(object.ClassMonster) {
 			t.Fatal("real native monster constructor/update")
 		}
-		target.PosVec = types.Ptf(320, 300)
+		target.WorldPosition = types.Ptf(320, 300)
 		if mode == "candidate-behind" {
-			target.PosVec = types.Ptf(280, 300)
+			target.WorldPosition = types.Ptf(280, 300)
 		}
 		if !s.IsEnemyTo(source, target) || !s.MapTraceVision(target, source) {
 			t.Fatal("independent actual hostility and map controls")
@@ -177,7 +177,7 @@ func TestSkullRawActualCProduction54F9A0(t *testing.T) {
 	beforeSource := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(source)), int(unsafe.Sizeof(*source))))
 	sounds := 0
 	s.Audio.OnSound(func(id sound.ID, kind int, unit *server.Object, position types.Pointf) {
-		if id != 889 || kind != 0 || unit != source || position != source.PosVec {
+		if id != 889 || kind != 0 || unit != source || position != source.WorldPosition {
 			t.Fatal("real C audio identity", id, kind, unit)
 		}
 		sounds++
@@ -189,7 +189,7 @@ func TestSkullRawActualCProduction54F9A0(t *testing.T) {
 	created := mode == "projectile-cold" || mode == "projectile-warm" || mode == "update-fire"
 	if created {
 		p := s.Objs.Pending
-		if p == nil || p.TypeInd != uint16(id) || p.ObjOwner != source || p.CollideData == nil || p.PosVec != types.Ptf(318, 300) || p.Direction1 != 0 || p.Direction2 != 0 || p.VelVec.X != p.SpeedCur || p.VelVec.Y != 0 {
+		if p == nil || p.TypeInd != uint16(id) || p.ObjOwner != source || p.CollideData == nil || p.WorldPosition != types.Ptf(318, 300) || p.Direction1 != 0 || p.Direction2 != 0 || p.HorizontalVelocity.X != p.SpeedCur || p.HorizontalVelocity.Y != 0 {
 			t.Fatal("actual C-created projectile, owner, position and velocity", p)
 		}
 		c := (*server.MonsterArrowCollideData)(p.CollideData)

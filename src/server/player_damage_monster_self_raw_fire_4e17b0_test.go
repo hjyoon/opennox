@@ -129,7 +129,7 @@ func TestPlayerDamageMonsterSelfRawFireFrontReflectMatchesGAMEEXE4E17B0(t *testi
 		t.Run(fmt.Sprintf("player-%t/type-%d/%s", row.Player, row.Type, row.Mode), func(t *testing.T) {
 			v := damageMeleeUnitFixture4E17B0(t, row.Player)
 			a := damageMeleeUnitFixture4E17B0(t, false)
-			a.PosVec, a.PrevPos = types.Ptf(20, 0), types.Ptf(-20, 7)
+			a.WorldPosition, a.PreviousPosition = types.Ptf(20, 0), types.Ptf(-20, 7)
 			if row.Player {
 				u := v.UpdateDataPlayer()
 				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
@@ -157,9 +157,9 @@ func TestPlayerDamageMonsterSelfRawFireFrontReflectMatchesGAMEEXE4E17B0(t *testi
 			}
 			directions, exclusions := 0, 0
 			r.BlockDirection = func(target *Object, pos types.Pointf) bool {
-				want := a.PrevPos
+				want := a.PreviousPosition
 				if reflect && row.Type == object.DamageZapRay && directions == 0 {
-					want = a.PosVec
+					want = a.WorldPosition
 				}
 				if target != v || pos != want {
 					t.Fatal("raw Reflect/ordinary direction snapshot")
@@ -177,7 +177,7 @@ func TestPlayerDamageMonsterSelfRawFireFrontReflectMatchesGAMEEXE4E17B0(t *testi
 			}
 			r.BlockSourceOnlyExcluded = func(*Object) bool { t.Fatal("nonnull actor weapon used source-only exclusions"); return false }
 			r.PointFX = func(id int, pos types.Pointf) {
-				if pos != v.PosVec {
+				if pos != v.WorldPosition {
 					t.Fatal("raw Reflect FX position")
 				}
 				trace = append(trace, fmt.Sprintf("fx:%d", id))

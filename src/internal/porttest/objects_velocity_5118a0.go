@@ -85,10 +85,10 @@ func (s *VelocityScene5118A0) assign(p *server.Object, v VelocityObject5118A0) {
 	p.TypeInd = uint16(v.Typ)
 	p.ObjClass = object.Class(v.Cls)
 	p.ObjFlags = object.Flags(v.Flags)
-	p.PosVec = velocityPoint5118A0(v.Pos)
-	p.NewPos = velocityPoint5118A0(v.New)
-	p.VelVec = velocityPoint5118A0(v.Vel)
-	p.ForceVec = velocityPoint5118A0(v.Force)
+	p.WorldPosition = velocityPoint5118A0(v.Pos)
+	p.NextPosition = velocityPoint5118A0(v.New)
+	p.HorizontalVelocity = velocityPoint5118A0(v.Vel)
+	p.MovementForce = velocityPoint5118A0(v.Force)
 	p.ExternalAccel = velocityPoint5118A0(v.Acc)
 	p.LinearDrag = math.Float32frombits(v.Drag)
 	p.HealthData = nil
@@ -99,7 +99,7 @@ func (s *VelocityScene5118A0) assign(p *server.Object, v VelocityObject5118A0) {
 func (s *VelocityScene5118A0) Snapshot() VelocityState5118A0 {
 	v := VelocityState5118A0{Cache: *s.Cache, Objects: make([]VelocityObject5118A0, 0, len(s.Objects))}
 	for _, p := range s.Objects {
-		v.Objects = append(v.Objects, VelocityObject5118A0{Typ: uint32(p.TypeInd), Cls: uint32(p.ObjClass), Flags: uint32(p.ObjFlags), Pos: velocityWords5118A0(p.PosVec), New: velocityWords5118A0(p.NewPos), Vel: velocityWords5118A0(p.VelVec), Force: velocityWords5118A0(p.ForceVec), Acc: velocityWords5118A0(p.ExternalAccel), Drag: math.Float32bits(p.LinearDrag), Health: p.HealthData != nil})
+		v.Objects = append(v.Objects, VelocityObject5118A0{Typ: uint32(p.TypeInd), Cls: uint32(p.ObjClass), Flags: uint32(p.ObjFlags), Pos: velocityWords5118A0(p.WorldPosition), New: velocityWords5118A0(p.NextPosition), Vel: velocityWords5118A0(p.HorizontalVelocity), Force: velocityWords5118A0(p.MovementForce), Acc: velocityWords5118A0(p.ExternalAccel), Drag: math.Float32bits(p.LinearDrag), Health: p.HealthData != nil})
 	}
 	return v
 }
@@ -134,7 +134,7 @@ func (s *VelocityScene5118A0) mutate(stage string, point *types.Pointf, ray *typ
 	case "clear-acc":
 		p.ExternalAccel = types.Pointf{}
 	case "motion":
-		p.ForceVec = types.Ptf(-1.1, .29)
+		p.MovementForce = types.Ptf(-1.1, .29)
 		p.ExternalAccel = types.Ptf(.4, -.6)
 		p.LinearDrag = .125
 	case "frozen":
@@ -145,11 +145,11 @@ func (s *VelocityScene5118A0) mutate(stage string, point *types.Pointf, ray *typ
 	case "health-on":
 		p.HealthData = s.Health
 	case "new":
-		p.NewPos = types.Ptf(7.25, 9.5)
+		p.NextPosition = types.Ptf(7.25, 9.5)
 	case "reset-new":
-		p.NewPos = p.PosVec
+		p.NextPosition = p.WorldPosition
 	case "point":
-		if point != &p.NewPos {
+		if point != &p.NextPosition {
 			s.Errors = append(s.Errors, "tile did not receive native NewPos pointer")
 		}
 		if point != nil {
@@ -253,7 +253,7 @@ func (s *VelocityScene5118A0) Trace(ray *types.Rectf, flags byte) int32 {
 	return s.Input.Traces[s.Node]
 }
 func (s *VelocityScene5118A0) Tile(point *types.Pointf) int32 {
-	if point != &s.Objects[s.Node].NewPos {
+	if point != &s.Objects[s.Node].NextPosition {
 		s.Errors = append(s.Errors, "tile input copied from native object")
 	}
 	s.event("tile", int64(s.Node), int64(math.Float32bits(point.X)), int64(math.Float32bits(point.Y)))

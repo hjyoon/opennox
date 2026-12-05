@@ -44,8 +44,8 @@ func addLegacyDurationRay49C160(packet [7]byte, slots *[96]clientDurationRay48EA
 	default:
 		return nil
 	}
-	x, y := int32(from.PosVec.X), int32(from.PosVec.Y)
-	pos := image.Pt(int(x+(int32(to.PosVec.X)-x)/2), int(y+(int32(to.PosVec.Y)-y)/2))
+	x, y := int32(from.WorldPosition.X), int32(from.WorldPosition.Y)
+	pos := image.Pt(int(x+(int32(to.WorldPosition.X)-x)/2), int(y+(int32(to.WorldPosition.Y)-y)/2))
 	dr := spawn(cache[index], pos)
 	if dr == nil {
 		return nil

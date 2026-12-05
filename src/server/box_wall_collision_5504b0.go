@@ -89,13 +89,13 @@ func boxWallResponse550760(obj *Object, velocity, penetration, spring, overlap f
 	if !(penetration >= 0) {
 		normal.X, normal.Y = -normal.X, -normal.Y
 	}
-	vn := add(mul(float64(normal.X), float64(obj.VelVec.X)), mul(float64(normal.Y), float64(obj.VelVec.Y)))
+	vn := add(mul(float64(normal.X), float64(obj.HorizontalVelocity.X)), mul(float64(normal.Y), float64(obj.HorizontalVelocity.Y)))
 	if !(vn >= 0) {
-		obj.VelVec.X = spill(sub(float64(obj.VelVec.X), mul(vn, float64(normal.X))))
-		obj.VelVec.Y = spill(sub(float64(obj.VelVec.Y), mul(vn, float64(normal.Y))))
+		obj.HorizontalVelocity.X = spill(sub(float64(obj.HorizontalVelocity.X), mul(vn, float64(normal.X))))
+		obj.HorizontalVelocity.Y = spill(sub(float64(obj.HorizontalVelocity.Y), mul(vn, float64(normal.Y))))
 	}
 	tangent := types.Ptf(-normal.Y, normal.X)
-	vt := spill(add(mul(float64(tangent.X), float64(obj.VelVec.X)), mul(float64(tangent.Y), float64(obj.VelVec.Y))))
+	vt := spill(add(mul(float64(tangent.X), float64(obj.HorizontalVelocity.X)), mul(float64(tangent.Y), float64(obj.HorizontalVelocity.Y))))
 	frictionX := mul(mul(mul(float64(obj.Mass), float64(vt)), float64(tangent.X)), float64(float32(.7)))
 	impulse.X = spill(sub(float64(impulse.X), frictionX))
 	frictionY := mul(mul(mul(float64(obj.Mass), float64(vt)), float64(tangent.Y)), float64(float32(.7)))
@@ -129,8 +129,8 @@ func boxWallCollisionSecond550760(obj *Object, current, previous *types.Pointf, 
 		} else {
 			current.Y = spill(sub(float64(line.Y), 2))
 		}
-		obj.NewPos.X = spill(mul(sub(float64(current.X), memory(current.Y)), float64(boxWallSqrtHalf5504B0)))
-		obj.NewPos.Y = spill(mul(add(float64(current.X), memory(current.Y)), float64(boxWallSqrtHalf5504B0)))
+		obj.NextPosition.X = spill(mul(sub(float64(current.X), memory(current.Y)), float64(boxWallSqrtHalf5504B0)))
+		obj.NextPosition.Y = spill(mul(add(float64(current.X), memory(current.Y)), float64(boxWallSqrtHalf5504B0)))
 		bounds.minY = spill(sub(float64(current.Y), mul(float64(obj.Shape.Box.Height), .5)))
 		bounds.maxY = spill(add(mul(float64(obj.Shape.Box.Height), .5), memory(current.Y)))
 		delta = sub(float64(current.Y), memory(line.Y))
@@ -140,7 +140,7 @@ func boxWallCollisionSecond550760(obj *Object, current, previous *types.Pointf, 
 	}
 
 	overlap := spill(div(sub(float64(high), memory(low)), sub(float64(bounds.maxX), memory(bounds.minX))))
-	velocity := spill(mul(sub(float64(obj.VelVec.Y), memory(obj.VelVec.X)), float64(boxWallSqrtHalf5504B0)))
+	velocity := spill(mul(sub(float64(obj.HorizontalVelocity.Y), memory(obj.HorizontalVelocity.X)), float64(boxWallSqrtHalf5504B0)))
 	var penetration float32
 	if delta >= 0 {
 		penetration = spill(sub(float64(line.Y), memory(bounds.minY)))
@@ -180,8 +180,8 @@ func boxWallCollisionFirst550A10(obj *Object, current, previous *types.Pointf, b
 		} else {
 			current.X = spill(sub(float64(line.X), 2))
 		}
-		obj.NewPos.X = spill(mul(sub(float64(current.X), memory(current.Y)), float64(boxWallSqrtHalf5504B0)))
-		obj.NewPos.Y = spill(mul(add(float64(current.Y), memory(current.X)), float64(boxWallSqrtHalf5504B0)))
+		obj.NextPosition.X = spill(mul(sub(float64(current.X), memory(current.Y)), float64(boxWallSqrtHalf5504B0)))
+		obj.NextPosition.Y = spill(mul(add(float64(current.Y), memory(current.X)), float64(boxWallSqrtHalf5504B0)))
 		bounds.minX = spill(sub(float64(current.X), mul(float64(obj.Shape.Box.Width), .5)))
 		bounds.maxX = spill(add(mul(float64(obj.Shape.Box.Width), .5), memory(current.X)))
 		delta = sub(float64(current.X), memory(line.X))
@@ -191,7 +191,7 @@ func boxWallCollisionFirst550A10(obj *Object, current, previous *types.Pointf, b
 	}
 
 	overlap := spill(div(sub(float64(high), memory(low)), sub(float64(bounds.maxY), memory(bounds.minY))))
-	velocity := spill(mul(add(float64(obj.VelVec.X), memory(obj.VelVec.Y)), float64(boxWallSqrtHalf5504B0)))
+	velocity := spill(mul(add(float64(obj.HorizontalVelocity.X), memory(obj.HorizontalVelocity.Y)), float64(boxWallSqrtHalf5504B0)))
 	var penetration float32
 	if delta >= 0 {
 		penetration = spill(sub(float64(line.X), memory(bounds.minX)))
@@ -218,12 +218,12 @@ func boxWallCollisionAt550580(grid image.Point, obj *Object, hooks boxWallCollis
 	wallX := float64(int32(grid.X) * int32(boxWallGridStep5504B0))
 	wallY := float64(int32(grid.Y) * int32(boxWallGridStep5504B0))
 	current := types.Ptf(
-		spill(mul(add(float64(obj.NewPos.Y), memory(obj.NewPos.X)), k)),
-		spill(mul(sub(float64(obj.NewPos.Y), memory(obj.NewPos.X)), k)),
+		spill(mul(add(float64(obj.NextPosition.Y), memory(obj.NextPosition.X)), k)),
+		spill(mul(sub(float64(obj.NextPosition.Y), memory(obj.NextPosition.X)), k)),
 	)
 	previous := types.Ptf(
-		spill(mul(add(float64(obj.PrevPos.Y), memory(obj.PrevPos.X)), k)),
-		spill(mul(sub(float64(obj.PrevPos.Y), memory(obj.PrevPos.X)), k)),
+		spill(mul(add(float64(obj.PreviousPosition.Y), memory(obj.PreviousPosition.X)), k)),
+		spill(mul(sub(float64(obj.PreviousPosition.Y), memory(obj.PreviousPosition.X)), k)),
 	)
 	halfW := mul(float64(obj.Shape.Box.Width), .5)
 	halfH := spill(mul(float64(obj.Shape.Box.Height), .5))
@@ -263,10 +263,10 @@ func boxWallCollision5504B0(obj *Object, hooks boxWallCollisionHooks5504B0) {
 	if obj == nil || obj.ObjClass&0x00400000 != 0 {
 		return
 	}
-	minX := boxWallGrid5504B0(obj.CollideP1.X)
-	minY := boxWallGrid5504B0(obj.CollideP1.Y)
-	maxX := boxWallGrid5504B0(obj.CollideP2.X)
-	maxY := boxWallGrid5504B0(obj.CollideP2.Y)
+	minX := boxWallGrid5504B0(obj.CollisionBoundsMin.X)
+	minY := boxWallGrid5504B0(obj.CollisionBoundsMin.Y)
+	maxX := boxWallGrid5504B0(obj.CollisionBoundsMax.X)
+	maxY := boxWallGrid5504B0(obj.CollisionBoundsMax.Y)
 	for y := minY; y <= maxY; y++ {
 		for x := minX; x <= maxX; x++ {
 			grid := image.Pt(int(x), int(y))

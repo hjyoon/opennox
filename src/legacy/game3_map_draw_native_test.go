@@ -63,7 +63,7 @@ func game3TestMapIO(t *testing.T, raw []byte, d *client.Drawable, fail bool) (ga
 				return nil
 			}
 			d.TypeIDVal = uint32(id)
-			d.PosVec = p
+			d.WorldPosition = p
 			return d
 		},
 		typeID: func(string) uint32 { return 999 }, team: func(*client.Drawable) {}, floatInt: game3MapFloatInt,
@@ -200,8 +200,8 @@ func TestGame3MapSpriteCABIAndRetainedCurrentC(t *testing.T) {
 					if !bytes.Equal(raw, before) {
 						t.Fatal("wire input changed")
 					}
-					if !fail && (got != actual || got.NetCode32 != 0xe1234567 || got.PosVec != image.Pt(-4, 22)) {
-						t.Fatalf("full pointer/WORD-DWORD coordinates: %p %+v", got, actual.PosVec)
+					if !fail && (got != actual || got.NetCode32 != 0xe1234567 || got.WorldPosition != image.Pt(-4, 22)) {
+						t.Fatalf("full pointer/WORD-DWORD coordinates: %p %+v", got, actual.WorldPosition)
 					}
 				})
 			}
@@ -323,7 +323,7 @@ func TestGame3SummonFullChildPointerAndFreeOrder(t *testing.T) {
 		if id != 17 || p != image.Pt(65535, 32768) {
 			t.Error("literal packet coordinates/thing")
 		}
-		parent.PosVec = p
+		parent.WorldPosition = p
 		parent.TypeIDVal = id
 		return parent
 	}, newChild: func(id uint16) *client.Drawable {
@@ -339,8 +339,8 @@ func TestGame3SummonFullChildPointerAndFreeOrder(t *testing.T) {
 	if got != 0xfedcba98 || parent.AnimationStartFrame != got || clock != 0xfedcba99 || cfixture.Game3SummonChild(parent) != child.C() || parent.UnionSummon().ID != uint16(0xff85) || parent.UnionSummon().Lifetime != 65532 || child.AnimationDirection != 127 || child.AnimationState != 8 {
 		t.Fatalf("native summon child/token fields: %#x child=%p", got, cfixture.Game3SummonChild(parent))
 	}
-	if child.PosVec != image.Pt(2222, 4444) || parent.PosVec != image.Pt(65535, 32768) {
-		t.Fatalf("parent position = %v, child position = %v", parent.PosVec, child.PosVec)
+	if child.WorldPosition != image.Pt(2222, 4444) || parent.WorldPosition != image.Pt(65535, 32768) {
+		t.Fatalf("parent position = %v, child position = %v", parent.WorldPosition, child.WorldPosition)
 	}
 	p := memmap.PtrUint32(0x5D4594, 1313744)
 	save := *p
@@ -383,7 +383,7 @@ func TestGame3ShieldTypedPointerAndOpaqueSentinel(t *testing.T) {
 		}
 	}()
 	owner, existing, created := game3TestDrawable(t), game3TestDrawable(t), game3TestDrawable(t)
-	owner.PosVec = image.Pt(50, 70)
+	owner.WorldPosition = image.Pt(50, 70)
 	existing.TypeIDVal = 1001
 	*existing.ShieldTargetNetCodeWord() = 0x80001234
 	old := game3EffectsFactory
@@ -412,7 +412,7 @@ func TestGame3ShieldTypedPointerAndOpaqueSentinel(t *testing.T) {
 		t.Fatalf("opaque found sentinel %#x loads=%d", got, loadCalls)
 	}
 	h.each = func(image.Rectangle, func(*client.Drawable)) {
-		owner.PosVec = image.Pt(80, 90)
+		owner.WorldPosition = image.Pt(80, 90)
 	}
 	game3EffectsFactory = func() game3EffectServices { return h }
 	if got := cfixture.Game3PublicShield(0x80001234, 1); got != uintptr(created.C()) || *created.ShieldTargetNetCodeWord() != 0x80001234 {

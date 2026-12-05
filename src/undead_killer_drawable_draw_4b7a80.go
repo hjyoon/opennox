@@ -43,8 +43,8 @@ func undeadKillerAlive4B7A80(frame, started uint32) bool {
 }
 
 func spawnUndeadKillerOrb4B7A80(source *client.Drawable, whiteOrbType int, hooks undeadKillerDrawHooks4B7A80) {
-	x := uint16(int32(uint16(source.PosVec.X)) + int32(hooks.random(-5, 5)))
-	y := uint16(int32(uint16(source.PosVec.Y)) + int32(hooks.random(-5, 5)))
+	x := uint16(int32(uint16(source.WorldPosition.X)) + int32(hooks.random(-5, 5)))
+	y := uint16(int32(uint16(source.WorldPosition.Y)) + int32(hooks.random(-5, 5)))
 	size := byte(hooks.random(6, 10))
 	yOffset := hooks.random(-5, 5)
 
@@ -68,8 +68,8 @@ func drawUndeadKiller4B7A80(source *client.Drawable, vp *noxrender.Viewport, whi
 		spawnUndeadKillerOrb4B7A80(source, whiteOrbType, hooks)
 	}
 
-	point := vp.ToScreenPos(source.PosVec).Add(image.Pt(0, -int(int16(source.SpriteZOffset))-int(int16(source.Elevation))))
-	radius := 8 - int(undeadKillerDistance4B7A80(source.PosVec, source.EffectReferenceX, source.EffectReferenceY))/40
+	point := vp.ToScreenPos(source.WorldPosition).Add(image.Pt(0, -int(int16(source.SpriteZOffset))-int(int16(source.Elevation))))
+	radius := 8 - int(undeadKillerDistance4B7A80(source.WorldPosition, source.EffectReferenceX, source.EffectReferenceY))/40
 	if radius < 0 {
 		radius = 1
 	}

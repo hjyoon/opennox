@@ -85,7 +85,7 @@ func observeWorldFlameQuestOriginalNative(t *testing.T, c worldFlameQuestOrigina
 		source.UpdateData = unsafe.Pointer(sourceMU)
 		source.ObjSubClass = 0x11012
 	}
-	*flame = Object{TypeInd: c.FlameType, ObjClass: c.FlameClass, PosVec: types.Ptf(100, 0), PrevPos: types.Ptf(100, 0)}
+	*flame = Object{TypeInd: c.FlameType, ObjClass: c.FlameClass, WorldPosition: types.Ptf(100, 0), PreviousPosition: types.Ptf(100, 0)}
 	attacker := source
 	switch c.SourceProfile {
 	case "nil":
@@ -124,7 +124,7 @@ func observeWorldFlameQuestOriginalNative(t *testing.T, c worldFlameQuestOrigina
 		},
 		BlockSourceOnlyExcluded: func(v *Object) bool { t.Fatal("world flame used nil-weapon exclusion"); return false },
 		BlockDirection: func(v *Object, pos types.Pointf) bool {
-			if v != target || pos != flame.PrevPos {
+			if v != target || pos != flame.PreviousPosition {
 				t.Fatal("changed original direction input")
 			}
 			return false

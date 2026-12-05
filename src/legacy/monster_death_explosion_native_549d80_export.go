@@ -37,7 +37,7 @@ func monsterDeathExplosionRuntime549D80() server.MonsterDeathExplosionRuntime549
 		},
 		Push: func(owner *server.Object, a, b, force float32, source *server.Object, callback, arg uintptr) uint32 {
 			if owner != nil {
-				Nox_xxx_mapPushUnitsAroundPtr52E040(&owner.PosVec, a, b, force, source, int(callback), int(arg))
+				Nox_xxx_mapPushUnitsAroundPtr52E040(&owner.WorldPosition, a, b, force, source, int(callback), int(arg))
 			} else {
 				C.nox_legacy_push_at_address(monsterDeathNilPosition549D80, C.float(a), C.float(b), C.float(force), asObjectC(source), C.uintptr_t(callback), C.uintptr_t(arg))
 			}
@@ -45,7 +45,7 @@ func monsterDeathExplosionRuntime549D80() server.MonsterDeathExplosionRuntime549
 		},
 		Damage: func(owner *server.Object, a, b float32, damage, typ uint32, source, excluded *server.Object) uint32 {
 			if owner != nil {
-				mapDamageUnitsAround4E25B0(&owner.PosVec, a, b, int32(damage), object.DamageType(int32(typ)), source, excluded)
+				mapDamageUnitsAround4E25B0(&owner.WorldPosition, a, b, int32(damage), object.DamageType(int32(typ)), source, excluded)
 			} else {
 				C.nox_legacy_damage_at_address(monsterDeathNilPosition549D80, C.float(a), C.float(b), C.int(int32(damage)), C.int(int32(typ)), asObjectC(source), asObjectC(excluded))
 			}
@@ -53,15 +53,15 @@ func monsterDeathExplosionRuntime549D80() server.MonsterDeathExplosionRuntime549
 		},
 		Spark: func(owner *server.Object, code uint32) uint32 {
 			if owner != nil {
-				return uint32(server.NetSparkExplosionFXNative5231B0(&owner.PosVec, byte(code), pointFXRuntimeForCall522FF0()))
+				return uint32(server.NetSparkExplosionFXNative5231B0(&owner.WorldPosition, byte(code), pointFXRuntimeForCall522FF0()))
 			}
 			return uint32(C.nox_legacy_spark_at_address(monsterDeathNilPosition549D80, C.char(code)))
 		},
 		Point: func(code uint32, owner *server.Object) uint32 {
 			if owner != nil {
-				return uint32(server.NetSendPointFXNative522FF0(byte(code), &owner.PosVec, pointFXRuntimeForCall522FF0()))
+				return uint32(server.NetSendPointFXNative522FF0(byte(code), &owner.WorldPosition, pointFXRuntimeForCall522FF0()))
 			}
-			return debrisPointFXAtAddress(code, unsafe.Offsetof(server.Object{}.PosVec))
+			return debrisPointFXAtAddress(code, unsafe.Offsetof(server.Object{}.WorldPosition))
 		},
 		Audio: func(id uint32, unit *server.Object, kind, arg uint32) uint32 {
 			nox_xxx_aud_501960(int32(id), asObjectC(unit), int32(kind), int32(arg))

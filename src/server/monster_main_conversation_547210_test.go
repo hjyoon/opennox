@@ -32,7 +32,7 @@ func monsterConversationFixture547210(t *testing.T) (*Server, *Object, MonsterMa
 	unit := passiveMonsterTestObject547210(t)
 	unit.serverHandle = s.handle
 	unit.XStatusFlags = 0x10
-	unit.PosVec = types.Ptf(300, 300)
+	unit.WorldPosition = types.Ptf(300, 300)
 	update := unit.UpdateDataMonster()
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 	sounds := &[2]uint32{0, 1234}

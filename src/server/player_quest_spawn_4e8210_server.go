@@ -46,7 +46,7 @@ func playerQuestSpawnNative4E8210(
 			playerUpdateDataRaw4E8210(unit).SoulGate = gate
 		},
 		loadSoulGatePos: func(gate *Object) types.Pointf {
-			return gate.PosVec
+			return gate.WorldPosition
 		},
 		randomReachablePos: deps.randomReachablePos,
 	})

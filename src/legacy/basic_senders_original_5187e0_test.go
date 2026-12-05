@@ -152,8 +152,8 @@ func newBasicSenderFixture5187E0(t *testing.T, s *server.Server, input map[strin
 		f.change(field, input[field])
 	}
 	pos := input["position_bits"].([]any)
-	f.unit.PosVec.X = math.Float32frombits(basicSenderNumber5187E0(pos[0]))
-	f.unit.PosVec.Y = math.Float32frombits(basicSenderNumber5187E0(pos[1]))
+	f.unit.WorldPosition.X = math.Float32frombits(basicSenderNumber5187E0(pos[0]))
+	f.unit.WorldPosition.Y = math.Float32frombits(basicSenderNumber5187E0(pos[1]))
 	index := basicSenderNumber5187E0(input["player"])
 	for k, u := range f.updates {
 		for i := range u.HealthSamples {
@@ -190,9 +190,9 @@ func (f *basicSenderFixture5187E0) change(name string, value any) {
 	case "net_code":
 		f.unit.NetCode = basicSenderNumber5187E0(value)
 	case "position_x":
-		f.unit.PosVec.X = math.Float32frombits(basicSenderNumber5187E0(value))
+		f.unit.WorldPosition.X = math.Float32frombits(basicSenderNumber5187E0(value))
 	case "position_y":
-		f.unit.PosVec.Y = math.Float32frombits(basicSenderNumber5187E0(value))
+		f.unit.WorldPosition.Y = math.Float32frombits(basicSenderNumber5187E0(value))
 	case "direction":
 		f.unit.Direction1 = server.Dir16(basicSenderNumber5187E0(value))
 	case "damage_frame":
@@ -240,8 +240,8 @@ func (f *basicSenderFixture5187E0) checkState() {
 	basicSenderExpected5187E0(f, &f.unit.ObjSubClass, object.SubClass(n("subclass")))
 	basicSenderExpected5187E0(f, &f.unit.NetCode, n("net_code"))
 	pos := unit["position_bits"].([]any)
-	basicSenderExpected5187E0(f, &f.unit.PosVec.X, math.Float32frombits(basicSenderNumber5187E0(pos[0])))
-	basicSenderExpected5187E0(f, &f.unit.PosVec.Y, math.Float32frombits(basicSenderNumber5187E0(pos[1])))
+	basicSenderExpected5187E0(f, &f.unit.WorldPosition.X, math.Float32frombits(basicSenderNumber5187E0(pos[0])))
+	basicSenderExpected5187E0(f, &f.unit.WorldPosition.Y, math.Float32frombits(basicSenderNumber5187E0(pos[1])))
 	basicSenderExpected5187E0(f, &f.unit.Direction1, server.Dir16(n("direction")))
 	basicSenderExpected5187E0(f, &f.unit.DamageFrame, n("damage_frame"))
 	basicSenderExpected5187E0(f, &f.unit.HealthData, (*server.HealthData)(f.pointer(unit["health_link"])))

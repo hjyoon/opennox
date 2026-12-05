@@ -67,9 +67,9 @@ func doorCircleCollision5488B0(door, circle *Object, moveCircle int32, hooks doo
 		direction -= 256
 	}
 	directionX, directionY := hooks.direction(byte(direction))
-	closest := doorClosestPoint5488B0(door.NewPos, directionX, directionY, circle.NewPos)
-	dx := sub(float64(circle.NewPos.X), memory(closest.X))
-	dyWide := sub(float64(circle.NewPos.Y), memory(closest.Y))
+	closest := doorClosestPoint5488B0(door.NextPosition, directionX, directionY, circle.NextPosition)
+	dx := sub(float64(circle.NextPosition.X), memory(closest.X))
+	dyWide := sub(float64(circle.NextPosition.Y), memory(closest.Y))
 	dy := spill(dyWide)
 	distanceWide := monsterMoveForceSqrtChop53_50D50C(add(mul(dyWide, float64(dy)), mul(dx, dx)))
 	distance := spill(distanceWide)
@@ -100,8 +100,8 @@ func doorCircleCollision5488B0(door, circle *Object, moveCircle int32, hooks doo
 			// after the wakeup services, while retaining the cached update pointer.
 			penetration := spill(sub(float64(circle.Shape.Circle.Radius), memory(distance)))
 			directionX, directionY = hooks.direction(byte(direction))
-			dx := sub(float64(circle.NewPos.X), memory(door.NewPos.X))
-			dy := sub(float64(circle.NewPos.Y), memory(door.NewPos.Y))
+			dx := sub(float64(circle.NextPosition.X), memory(door.NextPosition.X))
+			dy := sub(float64(circle.NextPosition.Y), memory(door.NextPosition.Y))
 			dot := sub(mul(float64(directionX), dy), mul(float64(directionY), dx))
 			force := mul(float64(penetration), memory(circle.Mass))
 			if !(dot > 0) {

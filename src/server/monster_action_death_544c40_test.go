@@ -89,8 +89,8 @@ func TestMonsterActionDead544D80OrdinaryMonsterLifecycle(t *testing.T) {
 	update.SightTargets[1] = &Object{}
 	update.CurrentEnemy = &Object{}
 	update.ElectricHitTicks = 3
-	unit.VelVec = types.Ptf(1, 2)
-	unit.ForceVec = types.Ptf(3, 4)
+	unit.HorizontalVelocity = types.Ptf(1, 2)
+	unit.MovementForce = types.Ptf(3, 4)
 	unit.ExternalAccel = types.Ptf(5, 6)
 	unit.Update = unsafe.Pointer(unit)
 	var events []string
@@ -98,9 +98,9 @@ func TestMonsterActionDead544D80OrdinaryMonsterLifecycle(t *testing.T) {
 		IsZombie:    func(*Object) bool { return false },
 		CanDeadFunc: func(got unsafe.Pointer) bool { return got == deadFunc },
 		DeadFunc: func(got unsafe.Pointer, obj *Object) {
-			if got != deadFunc || obj != unit || unit.VelVec != (types.Pointf{}) ||
-				unit.ForceVec != (types.Pointf{}) || unit.ExternalAccel != (types.Pointf{}) {
-				t.Fatalf("dead callback state = %p/%p/%v/%v/%v", got, obj, unit.VelVec, unit.ForceVec, unit.ExternalAccel)
+			if got != deadFunc || obj != unit || unit.HorizontalVelocity != (types.Pointf{}) ||
+				unit.MovementForce != (types.Pointf{}) || unit.ExternalAccel != (types.Pointf{}) {
+				t.Fatalf("dead callback state = %p/%p/%v/%v/%v", got, obj, unit.HorizontalVelocity, unit.MovementForce, unit.ExternalAccel)
 			}
 			events = append(events, "dead")
 		},
@@ -148,7 +148,7 @@ func TestMonsterActionDead544D80CreatesReleasedSoulBeforeDeadCallback(t *testing
 	update.MonsterDef = &MonsterDef{DeadCallback: deadFunc}
 	unit.DamageType = 14
 	unit.ObjSubClass |= object.SubClass(object.MonsterHasSoul)
-	unit.PosVec = types.Ptf(123, 456)
+	unit.WorldPosition = types.Ptf(123, 456)
 	unit.Direction1 = 37
 	soul := new(Object)
 	var events []string
@@ -163,7 +163,7 @@ func TestMonsterActionDead544D80CreatesReleasedSoulBeforeDeadCallback(t *testing
 					return soul
 				},
 				CreateObjectAt: func(obj, owner *Object, position types.Pointf) {
-					if obj != soul || owner != nil || position != unit.PosVec {
+					if obj != soul || owner != nil || position != unit.WorldPosition {
 						t.Fatalf("soul creation = %p/%p/%v", obj, owner, position)
 					}
 				},
@@ -195,7 +195,7 @@ func TestMonsterActionDeadStart544D80PreflightsUnsupportedCallback(t *testing.T)
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
 	update.MonsterDef = &MonsterDef{DeadCallback: unsafe.Pointer(new(byte))}
-	unit.VelVec = types.Ptf(1, 2)
+	unit.HorizontalVelocity = types.Ptf(1, 2)
 	before := *unit
 	var reason string
 	if new(Server).MonsterActionDeadStart544D80(unit, MonsterActionDeadRuntime544D80{

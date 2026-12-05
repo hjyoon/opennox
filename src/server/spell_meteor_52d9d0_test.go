@@ -52,8 +52,8 @@ func meteorCastTestDeps52D9D0(t *testing.T, meteor *Object, cache *uint32) meteo
 func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 	last := meteorCastAlloc52D9D0(t, Object{TypeInd: 102})
 	first := meteorCastAlloc52D9D0(t, Object{TypeInd: 101, OwnedNext: last})
-	owner := meteorCastAlloc52D9D0(t, Object{OwnedFirst: first, PosVec: types.Ptf(-1, -2)})
-	caster := meteorCastAlloc52D9D0(t, Object{PosVec: types.Ptf(10, 20)})
+	owner := meteorCastAlloc52D9D0(t, Object{OwnedFirst: first, WorldPosition: types.Ptf(-1, -2)})
+	caster := meteorCastAlloc52D9D0(t, Object{WorldPosition: types.Ptf(10, 20)})
 	arg := meteorCastAlloc52D9D0(t, SpellAcceptArg{Obj: last, Pos: types.Ptf(30, 40)})
 	data := meteorCastAlloc52D9D0(t, MeteorUpdateData{Damage: -123})
 	replacement := meteorCastAlloc52D9D0(t, MeteorUpdateData{Damage: -456})
@@ -74,7 +74,7 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 			t.Fatalf("mode flag=%#x", flag)
 		}
 		cache = 77
-		caster.PosVec, arg.Pos = types.Ptf(50, 60), types.Ptf(70, 80)
+		caster.WorldPosition, arg.Pos = types.Ptf(50, 60), types.Ptf(70, 80)
 		return true
 	}
 	h.traceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
@@ -159,7 +159,7 @@ func TestMeteorCastLevelsCacheAndAllocationFailure52D9D0(t *testing.T) {
 				h := meteorCastTestDeps52D9D0(t, meteor, &cache)
 				h.lookupType = func(string) uint32 { t.Fatal("initialized cache was looked up again"); return 0 }
 				h.traceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
-					if from != caster.PosVec || to != arg.Pos || flags != 73 {
+					if from != caster.WorldPosition || to != arg.Pos || flags != 73 {
 						t.Fatalf("trace=%v/%v/%d", from, to, flags)
 					}
 					return true
@@ -280,7 +280,7 @@ func TestMeteorCastBlockedTraceLivePlayer52D9D0(t *testing.T) {
 					player := meteorCastAlloc52D9D0(t, Player{PlayerInd: 31})
 					replacement := meteorCastAlloc52D9D0(t, Player{PlayerInd: 255})
 					update := meteorCastAlloc52D9D0(t, PlayerUpdateData{Player: player})
-					caster := meteorCastAlloc52D9D0(t, Object{PosVec: types.Ptf(10, 20), UpdateData: unsafe.Pointer(update)})
+					caster := meteorCastAlloc52D9D0(t, Object{WorldPosition: types.Ptf(10, 20), UpdateData: unsafe.Pointer(update)})
 					if beforePlayer {
 						caster.ObjClass = object.ClassPlayer
 					}
@@ -294,7 +294,7 @@ func TestMeteorCastBlockedTraceLivePlayer52D9D0(t *testing.T) {
 						if coop {
 							wantFlags = 9
 						}
-						if from != caster.PosVec || to != arg.Pos || flags != wantFlags {
+						if from != caster.WorldPosition || to != arg.Pos || flags != wantFlags {
 							t.Fatalf("trace=%v/%v/%d", from, to, flags)
 						}
 						caster.ObjClass = 0
@@ -387,7 +387,7 @@ func TestMeteorCastNativeLayout52D9D0(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		want = []uintptr{8, 24, 60, 108, 112, 560, 568, 872, 336, 2068, 8, 16}
 	}
-	got := []uintptr{unsafe.Offsetof(Object{}.TypeInd), unsafe.Offsetof(Object{}.XStatusFlags), unsafe.Offsetof(Object{}.PosVec),
+	got := []uintptr{unsafe.Offsetof(Object{}.TypeInd), unsafe.Offsetof(Object{}.XStatusFlags), unsafe.Offsetof(Object{}.WorldPosition),
 		unsafe.Offsetof(Object{}.Elevation), unsafe.Offsetof(Object{}.VerticalSpeed), unsafe.Offsetof(Object{}.OwnedNext),
 		unsafe.Offsetof(Object{}.OwnedFirst), unsafe.Offsetof(Object{}.UpdateData), unsafe.Offsetof(PlayerUpdateData{}.Player),
 		unsafe.Offsetof(Player{}.PlayerInd), unsafe.Offsetof(SpellAcceptArg{}.Pos), unsafe.Sizeof(SpellAcceptArg{})}

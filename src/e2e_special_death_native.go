@@ -59,7 +59,7 @@ func init() {
 				if !active || !ok || (id != 757 && id != 1000) {
 					return
 				}
-				if kind != 0 || pos != source.PosVec || (name == "generator" && id != 1000) || (name != "generator" && id != 757) {
+				if kind != 0 || pos != source.WorldPosition || (name == "generator" && id != 1000) || (name != "generator" && id != 757) {
 					fail("actual sound ID/source/position")
 					return
 				}
@@ -205,7 +205,7 @@ func init() {
 				return true
 			}
 			for u := noxServer.Objs.Pending; u != before; u = u.ObjNext {
-				if u == nil || u.ObjectTypeC().ID() != "DestroyedGenerator" || u.PosVec != gen.PosVec || u.ObjOwner != nil {
+				if u == nil || u.ObjectTypeC().ID() != "DestroyedGenerator" || u.WorldPosition != gen.WorldPosition || u.ObjOwner != nil {
 					fail("actual stock generator remnant constructor/live position/create")
 					return true
 				}

@@ -14,10 +14,10 @@ import (
 func defaultDamagePierceFixture4E0B30(t *testing.T) (*Object, *Object, *Object, DefaultDamageWorldRuntime4E0B30) {
 	t.Helper()
 	target, source, sound := playerDamageFixture4E17B0(t)
-	source.PrevPos = types.Ptf(56, 78)
+	source.PreviousPosition = types.Ptf(56, 78)
 	// Observed from the immutable stock definition during actual stage-5 AI:
 	// MISSILE|WEAPON|COMPLEX|NOT_STACKABLE, not a synthetic pure missile.
-	arrow := &Object{ObjClass: object.Class(0x05200001), ObjSubClass: 16, TypeInd: 529, PrevPos: types.Ptf(12, 34), InitData: unsafe.Pointer(&ModifierInitData{})}
+	arrow := &Object{ObjClass: object.Class(0x05200001), ObjSubClass: 16, TypeInd: 529, PreviousPosition: types.Ptf(12, 34), InitData: unsafe.Pointer(&ModifierInitData{})}
 	r := DefaultDamageWorldRuntime4E0B30{
 		Frame: func() uint32 { return 700 }, GameplayFlag1: func() bool { return true },
 		IsEnemy: func(*Object, *Object) bool { return true }, BuffOff: func(*Object, EnchantID) {},
@@ -55,7 +55,7 @@ func TestDefaultDamageWorld4E0B30MonsterMissilePierce(t *testing.T) {
 			r.FireProtection = func(*Object) float64 { t.Fatal("PIERCE used fire protection"); return 0 }
 			r.ElectricProtection = func(*Object) float64 { t.Fatal("PIERCE used electric protection"); return 0 }
 			r.BuffOff = func(v *Object, enchant EnchantID) {
-				if v != target || enchant != 0 || v.DamageOrigin != source.PrevPos {
+				if v != target || enchant != 0 || v.DamageOrigin != source.PreviousPosition {
 					t.Fatal("hit position/invisibility order")
 				}
 				events = append(events, "buff-off")
@@ -103,7 +103,7 @@ func TestDefaultDamageWorld4E0B30PiercePureMissileStillAdmitted(t *testing.T) {
 	target, source, arrow, r := defaultDamagePierceFixture4E0B30(t)
 	arrow.ObjClass = object.ClassMissile
 	if !DefaultDamageWorld4E0B30(target, source, arrow, 3, object.DamageImpale, r) ||
-		target.HealthData.Cur != 17 || target.DamageOrigin != arrow.PrevPos || target.DamageSource != arrow {
+		target.HealthData.Cur != 17 || target.DamageOrigin != arrow.PreviousPosition || target.DamageSource != arrow {
 		t.Fatal("pure-missile PIERCE or its previous-position contract regressed")
 	}
 }
@@ -318,7 +318,7 @@ func TestDefaultDamageWorld4E0B30PierceAdmissionBoundary(t *testing.T) {
 				if a.Class().Has(object.ClassMonster) {
 					wantLatch = 700
 				}
-				if reason != "" || calls != 1 || v.HealthData.Cur != 17 || v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageFrame != 700 || v.DamageType != uint32(tc.typ) || u.LastHitCode != beforeKind || u.LastHitKind != beforeMarker || sourceUpdate.PendingHitFrame != wantLatch {
+				if reason != "" || calls != 1 || v.HealthData.Cur != 17 || v.DamageSource != w || v.DamageOrigin != a.PreviousPosition || v.DamageFrame != 700 || v.DamageType != uint32(tc.typ) || u.LastHitCode != beforeKind || u.LastHitKind != beforeMarker || sourceUpdate.PendingHitFrame != wantLatch {
 					t.Fatal("original mixed-missile positive control changed")
 				}
 				return

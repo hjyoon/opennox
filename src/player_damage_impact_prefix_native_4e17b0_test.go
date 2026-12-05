@@ -73,7 +73,7 @@ func TestPlayerDamageImpactPrefixNative4E17B0(t *testing.T) {
 				*health = server.HealthData{Cur: 200, Baseline: 200, Max: 200}
 				target.ObjClass, target.ObjFlags, target.UpdateData, target.HealthData, target.Material, target.TypeInd = object.ClassPlayer, 0, unsafe.Pointer(ud), health, 0x4000, 71
 				source.ObjClass, source.ObjFlags, source.ObjSubClass, source.UpdateData, source.TypeInd = object.ClassMonster, 0, 0x11012, unsafe.Pointer(sourceUD), 777
-				missile.ObjClass, missile.TypeInd, missile.PrevPos, missile.PosVec = object.ClassMissile, 801, types.Ptf(44, 7), types.Ptf(-20, 0)
+				missile.ObjClass, missile.TypeInd, missile.PreviousPosition, missile.WorldPosition = object.ClassMissile, 801, types.Ptf(44, 7), types.Ptf(-20, 0)
 				for _, pointer := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), unsafe.Pointer(missile), unsafe.Pointer(ud), unsafe.Pointer(player), unsafe.Pointer(sourceUD), unsafe.Pointer(health)} {
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {
 						t.Fatalf("pointer=%p, want above 4 GiB", pointer)
@@ -89,7 +89,7 @@ func TestPlayerDamageImpactPrefixNative4E17B0(t *testing.T) {
 				if observe {
 					wantStatus, wantUpdate = 0x20, legacy.Get_nox_xxx_updatePlayer_4F8100()
 				}
-				if health.Cur != wantHP || health.Baseline != 200 || health.Max != 200 || ud.DamageCarryBits != math.Float32bits(0.25) || ud.LastHitKind != 1 || ud.LastHitCode != 801 || player.StatusFlags != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *missile != beforeMissile {
+				if health.Cur != wantHP || health.Baseline != 200 || health.Max != 200 || ud.DamageCarryBits != math.Float32bits(0.25) || ud.LastHitKind != 1 || ud.LastHitCode != 801 || player.StatusFlags != wantStatus || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition || target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *missile != beforeMissile {
 					t.Fatalf("native IMPACT: HP=%d want=%d status=%x camera=%p update=%p marker=%d/%d carry=%g source-hit=%d", health.Cur, wantHP, player.StatusFlags, player.CameraFollowObj, target.Update, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits), sourceUD.PendingHitFrame)
 				}
 				t.Logf("real C->IMPACT: target=%p update=%p player=%p source=%p missile=%p raw=%d HP=200->%d observe=%t carry=0.25 marker=1/801 status=%x", target, ud, player, source, missile, raw, wantHP, observe, player.StatusFlags)

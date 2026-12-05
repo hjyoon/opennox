@@ -53,7 +53,7 @@ func TestMonsterDeadStartNextPublicCNative544D80(t *testing.T) {
 	unit.DamageType = 0
 	unit.ObjSubClass = 0
 	unit.ObjFlags = object.Flags(0x12000000 | uint32(low))
-	unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
+	unit.HorizontalVelocity, unit.MovementForce, unit.ExternalAccel = types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unit.CObj()) <= 0xffffffff || uintptr(unit.UpdateData) <= 0xffffffff || uintptr(unsafe.Pointer(def)) <= 0xffffffff) {
 		t.Fatal("native object/update/definition links must exceed4GiB")
 	}
@@ -63,7 +63,7 @@ func TestMonsterDeadStartNextPublicCNative544D80(t *testing.T) {
 	}
 	beforeUnit, beforeUpdate := *unit, *update
 	a.Start(unit)
-	if unit.VelVec != (types.Pointf{}) || unit.ForceVec != (types.Pointf{}) || unit.ExternalAccel != (types.Pointf{}) || unit.ObjFlags != beforeUnit.ObjFlags|object.FlagShort|object.FlagAllowOverlap {
+	if unit.HorizontalVelocity != (types.Pointf{}) || unit.MovementForce != (types.Pointf{}) || unit.ExternalAccel != (types.Pointf{}) || unit.ObjFlags != beforeUnit.ObjFlags|object.FlagShort|object.FlagAllowOverlap {
 		t.Fatal("ordinary nonzombie start motion/flags")
 	}
 	expectedUnit, expectedUpdate, expectedDef := *unit, *update, *def

@@ -43,8 +43,8 @@ func TestDefaultDamagePlayerWeaponlessExplosionNativeCallback4E0B30(t *testing.T
 			}
 			wantPos := types.Pointf{}
 			if source != nil {
-				source.PrevPos = types.Ptf(23, 9)
-				wantPos = source.PrevPos
+				source.PreviousPosition = types.Ptf(23, 9)
+				wantPos = source.PreviousPosition
 			}
 			for hit, wantHP := range []uint16{191, 182, 173} {
 				if !objectDamageDispatchCallNative(target, source, nil, 9, object.DamageExplosion) || target.HealthData.Cur != wantHP ||

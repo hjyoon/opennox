@@ -71,7 +71,7 @@ func trapDoorCollideNative4EAB60(
 				return obj.Shape.Circle.Radius
 			},
 			mapPointInBox: func(source, target *Object) bool {
-				return deps.mapPointInBox(&source.PosVec, &source.Shape, &target.PosVec)
+				return deps.mapPointInBox(&source.WorldPosition, &source.Shape, &target.WorldPosition)
 			},
 			orFlags: func(obj *Object, flags uint32) {
 				obj.ObjFlags |= object.Flags(flags)
@@ -89,13 +89,13 @@ func trapDoorCollideNative4EAB60(
 				obj.WarpDestYBits = math.Float32bits(value)
 			},
 			loadPosX: func(obj *Object) float32 {
-				return obj.PosVec.X
+				return obj.WorldPosition.X
 			},
 			storeFallPosX: func(obj *Object, value float32) {
 				obj.ReferencePos.X = value
 			},
 			loadPosY: func(obj *Object) float32 {
-				return obj.PosVec.Y
+				return obj.WorldPosition.Y
 			},
 			storeFallPosY: func(obj *Object, value float32) {
 				obj.ReferencePos.Y = value

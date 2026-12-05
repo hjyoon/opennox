@@ -105,10 +105,10 @@ func (s *Server) questCheckSecretAreaNative421C70(unit *server.Object) {
 			polygon = polygonByIDNative4214A0(id)
 		}
 	} else {
-		if current != playerPolygonUninitialized421C70 && unit.PosVec == unit.PrevPos {
+		if current != playerPolygonUninitialized421C70 && unit.WorldPosition == unit.PreviousPosition {
 			return
 		}
-		polygon = polygonAtPointNative4217B0(unit.PosVec, current)
+		polygon = polygonAtPointNative4217B0(unit.WorldPosition, current)
 		if polygon == nil && current != 0 && current != playerPolygonUninitialized421C70 {
 			polygon = polygonByIDNative4214A0(current)
 		}

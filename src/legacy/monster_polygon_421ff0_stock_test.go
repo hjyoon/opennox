@@ -108,7 +108,7 @@ func compareMonsterPolygon421FF0(t *testing.T, in monsterPolygonInput421FF0, wan
 	alternate := game4ConsumerValue(t, server.MonsterUpdateData{CurrentPolygonID: 0x137fff0})
 	unit := game4ConsumerValue(t, server.Object{
 		ObjClass: object.Class(in.Clazz), UpdateData: unsafe.Pointer(update),
-		PosVec: types.Ptf(f32(in.Position[0]), f32(in.Position[1])), PrevPos: types.Ptf(f32(in.Previous[0]), f32(in.Previous[1])),
+		WorldPosition: types.Ptf(f32(in.Position[0]), f32(in.Position[1])), PreviousPosition: types.Ptf(f32(in.Previous[0]), f32(in.Previous[1])),
 	})
 	var records [5]*Nox_player_polygon_check_data
 	recordID := make(map[*Nox_player_polygon_check_data]uint32, 3)

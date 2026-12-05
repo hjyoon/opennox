@@ -25,46 +25,46 @@ func TestMonsterSearchEdible544A00Arithmetic(t *testing.T) {
 	} {
 		t.Run(mode, func(t *testing.T) {
 			unit := &Object{}
-			first := &Object{ObjClass: object.ClassFood, PosVec: types.Ptf(30, 40)}
-			second := &Object{ObjClass: object.ClassFood, PosVec: types.Ptf(10, 20)}
+			first := &Object{ObjClass: object.ClassFood, WorldPosition: types.Ptf(30, 40)}
+			second := &Object{ObjClass: object.ClassFood, WorldPosition: types.Ptf(10, 20)}
 			items, want := []*Object{first, second}, second
 			switch mode {
 			case "exact-tie":
-				second.PosVec, want = types.Ptf(40, 30), first
+				second.WorldPosition, want = types.Ptf(40, 30), first
 			case "best-chops-cache":
-				first.PosVec, second.PosVec, want = types.Ptf(1, 0.0003), types.Ptf(1, 0.00034), first
+				first.WorldPosition, second.WorldPosition, want = types.Ptf(1, 0.0003), types.Ptf(1, 0.00034), first
 			case "rounded-tie-keeps-first":
-				first.PosVec, second.PosVec, want = types.Ptf(1, 0.0003), types.Ptf(1, 0.0003), first
+				first.WorldPosition, second.WorldPosition, want = types.Ptf(1, 0.0003), types.Ptf(1, 0.0003), first
 			case "best-rounds-down":
-				first.PosVec, second.PosVec, want = types.Ptf(1, 0.0002), types.Ptf(1, 0.0001), first
+				first.WorldPosition, second.WorldPosition, want = types.Ptf(1, 0.0002), types.Ptf(1, 0.0001), first
 			case "unspilled-subtraction":
-				unit.PosVec.X = 0x1p-15
-				first.PosVec, items, want = types.Ptf(1000, 3000), []*Object{first}, first
+				unit.WorldPosition.X = 0x1p-15
+				first.WorldPosition, items, want = types.Ptf(1000, 3000), []*Object{first}, first
 			case "exact-limit":
-				first.PosVec, second.PosVec, want = types.Ptf(1000, 3000), types.Ptf(3000, 1000), nil
+				first.WorldPosition, second.WorldPosition, want = types.Ptf(1000, 3000), types.Ptf(3000, 1000), nil
 			case "beyond-limit":
-				first.PosVec, second.PosVec, want = types.Ptf(1001, 3000), types.Ptf(3001, 1000), nil
+				first.WorldPosition, second.WorldPosition, want = types.Ptf(1001, 3000), types.Ptf(3001, 1000), nil
 			case "NaN-last":
-				second.PosVec.X = math.Float32frombits(0x7fc54321)
+				second.WorldPosition.X = math.Float32frombits(0x7fc54321)
 			case "NaN-middle":
-				first.PosVec.X = math.Float32frombits(0x7fc54321)
+				first.WorldPosition.X = math.Float32frombits(0x7fc54321)
 			case "NaN-then-infinity":
-				first.PosVec.X, second.PosVec.X = float32(math.NaN()), float32(math.Inf(1))
+				first.WorldPosition.X, second.WorldPosition.X = float32(math.NaN()), float32(math.Inf(1))
 			case "infinite":
-				first.PosVec.X, second.PosVec.X, want = float32(math.Inf(1)), float32(math.Inf(-1)), nil
+				first.WorldPosition.X, second.WorldPosition.X, want = float32(math.Inf(1)), float32(math.Inf(-1)), nil
 			case "infinity-minus-infinity":
-				unit.PosVec.X, first.PosVec.X = float32(math.Inf(1)), float32(math.Inf(1))
+				unit.WorldPosition.X, first.WorldPosition.X = float32(math.Inf(1)), float32(math.Inf(1))
 				items, want = []*Object{first}, first
 			case "signed-zero":
-				first.PosVec, second.PosVec, want = types.Ptf(math.Float32frombits(0x80000000), 0), types.Ptf(0, 0), first
+				first.WorldPosition, second.WorldPosition, want = types.Ptf(math.Float32frombits(0x80000000), 0), types.Ptf(0, 0), first
 			case "subnormal":
-				first.PosVec, second.PosVec, want = types.Ptf(0, math.SmallestNonzeroFloat32), types.Ptf(0, 2*math.SmallestNonzeroFloat32), first
+				first.WorldPosition, second.WorldPosition, want = types.Ptf(0, math.SmallestNonzeroFloat32), types.Ptf(0, 2*math.SmallestNonzeroFloat32), first
 			}
 			interactions := 0
 			got := monsterSearchEdible544A00(unit, 5000, monsterSearchEdibleHooks544A00{
 				eachInCircle: func(pos types.Pointf, radius float32, each func(*Object) bool) {
-					if math.Float32bits(pos.X) != math.Float32bits(unit.PosVec.X) ||
-						math.Float32bits(pos.Y) != math.Float32bits(unit.PosVec.Y) || radius != 5000 {
+					if math.Float32bits(pos.X) != math.Float32bits(unit.WorldPosition.X) ||
+						math.Float32bits(pos.Y) != math.Float32bits(unit.WorldPosition.Y) || radius != 5000 {
 						t.Fatal("enumeration arguments changed")
 					}
 					for _, item := range items {
@@ -101,7 +101,7 @@ func TestMonsterSearchEdible544A00FoodByteFilters(t *testing.T) {
 						unit.ObjSubClass = 0x10
 					}
 					for bits := uint32(0); bits < 256; bits++ {
-						candidate := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(bits), PosVec: types.Ptf(1, 2)}
+						candidate := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(bits), WorldPosition: types.Ptf(1, 2)}
 						calls := 0
 						got := monsterSearchEdible544A00(unit, 75, monsterSearchEdibleHooks544A00{
 							eachInCircle: func(_ types.Pointf, _ float32, each func(*Object) bool) { each(candidate) },
@@ -129,10 +129,10 @@ func TestMonsterSearchEdible544A00FoodByteFilters(t *testing.T) {
 func TestMonsterSearchEdible544A00LivePositionsAfterInteraction(t *testing.T) {
 	for _, allow := range []bool{false, true} {
 		t.Run(fmt.Sprintf("allow=%t", allow), func(t *testing.T) {
-			unit := &Object{PosVec: types.Ptf(100, 200)}
+			unit := &Object{WorldPosition: types.Ptf(100, 200)}
 			notFood := &Object{ObjClass: object.ClassWeapon}
-			first := &Object{ObjClass: object.ClassFood, PosVec: types.Ptf(130, 200)}
-			second := &Object{ObjClass: object.ClassFood, PosVec: types.Ptf(50000, 50000)}
+			first := &Object{ObjClass: object.ClassFood, WorldPosition: types.Ptf(130, 200)}
+			second := &Object{ObjClass: object.ClassFood, WorldPosition: types.Ptf(50000, 50000)}
 			var calls []*Object
 			got := monsterSearchEdible544A00(unit, 250, monsterSearchEdibleHooks544A00{
 				eachInCircle: func(pos types.Pointf, radius float32, each func(*Object) bool) {
@@ -153,7 +153,7 @@ func TestMonsterSearchEdible544A00LivePositionsAfterInteraction(t *testing.T) {
 					if item == second {
 						// Eligibility is cached before this call; positions are not.
 						second.ObjClass, second.ObjSubClass = 0, object.SubClass(object.FoodJug)
-						unit.PosVec, second.PosVec = types.Ptf(300, 400), types.Ptf(301, 402)
+						unit.WorldPosition, second.WorldPosition = types.Ptf(300, 400), types.Ptf(301, 402)
 						return allow
 					}
 					return true
@@ -174,7 +174,7 @@ func TestMonsterSearchEdible544A00NativeIdentityAndSearchReset(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	food := monsterActionTestObject50A910(t)
 	food.ObjClass = object.ClassFood
-	food.PosVec = types.Ptf(1, 2)
+	food.WorldPosition = types.Ptf(1, 2)
 	var candidates []*Object
 	hooks := monsterSearchEdibleHooks544A00{
 		eachInCircle: func(_ types.Pointf, _ float32, each func(*Object) bool) {

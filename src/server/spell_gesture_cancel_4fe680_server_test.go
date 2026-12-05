@@ -48,7 +48,7 @@ func TestSpellGestureCancelNative4FE680Layouts(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantObjectClass},
 		{"Object.TeamVal", unsafe.Offsetof(Object{}.TeamVal), wantObjectTeam},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantObjectPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantObjectPosition},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData.BookCastInProgress", unsafe.Offsetof(PlayerUpdateData{}.BookCastInProgress), wantCasting},
 		{"PlayerUpdateData.SpellCastStartFrame", unsafe.Offsetof(PlayerUpdateData{}.SpellCastStartFrame), wantCastStart},
@@ -80,14 +80,14 @@ func TestSpellGestureCancelNative4FE680PreservesPointersAndFields(t *testing.T) 
 		Player:              player,
 	}
 	source := &Object{
-		TeamVal: ObjectTeam{ID: 3},
-		PosVec:  types.Ptf(0, 0),
+		TeamVal:       ObjectTeam{ID: 3},
+		WorldPosition: types.Ptf(0, 0),
 	}
 	target := &Object{
-		ObjClass:   object.ClassPlayer | 0x80000000,
-		TeamVal:    ObjectTeam{ID: 7},
-		PosVec:     types.Ptf(3, 4),
-		UpdateData: unsafe.Pointer(update),
+		ObjClass:      object.ClassPlayer | 0x80000000,
+		TeamVal:       ObjectTeam{ID: 7},
+		WorldPosition: types.Ptf(3, 4),
+		UpdateData:    unsafe.Pointer(update),
 	}
 	entity := &MagicEntityClass{Caster: target}
 	head := entity
@@ -183,7 +183,7 @@ func TestSpellGestureCancelNative4FE680ReloadsLiveObjectPointers(t *testing.T) {
 	update := &PlayerUpdateData{Player: player}
 	source := &Object{TeamVal: ObjectTeam{ID: 1}}
 	initial := &Object{ObjClass: object.ClassPlayer, TeamVal: ObjectTeam{ID: 2}}
-	distance := &Object{PosVec: types.Ptf(3, 4)}
+	distance := &Object{WorldPosition: types.Ptf(3, 4)}
 	effect := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
 	audioTarget := new(Object)
 	stateTarget := new(Object)

@@ -45,7 +45,7 @@ func triggerGlyphCast52CCD0(id int32, caster *Object, h triggerGlyphCastHooks52C
 		if !h.hasParent(obj, caster) || !triggerGlyphTypeName52CCD0(h.typeName(obj)) {
 			continue
 		}
-		distance := triggerGlyphDistance52CCD0(caster.PosVec, obj.PosVec)
+		distance := triggerGlyphDistance52CCD0(caster.WorldPosition, obj.WorldPosition)
 		// FCOM tests C0 only. Less and unordered both replace the winner;
 		// an ordered tie retains the earlier world object.
 		if !(distance >= float64(nearest)) {

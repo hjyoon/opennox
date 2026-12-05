@@ -41,8 +41,8 @@ func saveClientObjectsNative51DED0(h saveClientObjectsHooks51DED0) error {
 			return fmt.Errorf("cannot allocate temporary %q object", typeName)
 		}
 		savedNetCode := obj.NetCode
-		obj.PosVec.X = float32(dr.PosVec.X) + 0.5
-		obj.PosVec.Y = float32(dr.PosVec.Y) + 0.5
+		obj.WorldPosition.X = float32(dr.WorldPosition.X) + 0.5
+		obj.WorldPosition.Y = float32(dr.WorldPosition.Y) + 0.5
 		obj.Extent = dr.NetCode32
 		obj.ScriptIDVal = int32(dr.NetCode32)
 		obj.NetCode = dr.NetCode32

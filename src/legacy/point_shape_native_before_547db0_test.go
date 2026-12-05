@@ -29,19 +29,19 @@ func TestPointShapeNativeCBefore547DB0(t *testing.T) {
 	}
 	TestMonsterDodgeablesNativeLayout547C50(t)
 	o := server.Object{}
-	want := [5]uintptr{unsafe.Offsetof(o.NewPos), unsafe.Offsetof(o.NewPos) + 4, unsafe.Offsetof(o.Shape), unsafe.Offsetof(o.Shape) + unsafe.Offsetof(server.Shape{}.Circle) + 4, unsafe.Sizeof(types.Pointf{})}
+	want := [5]uintptr{unsafe.Offsetof(o.NextPosition), unsafe.Offsetof(o.NextPosition) + 4, unsafe.Offsetof(o.Shape), unsafe.Offsetof(o.Shape) + unsafe.Offsetof(server.Shape{}.Circle) + 4, unsafe.Sizeof(types.Pointf{})}
 	if got := cfixture.PointShapeOriginalLayout547DB0(); got != want {
 		t.Fatal("independent point/shape C/Go layout", got, want)
 	}
 	w := newDodgeWorld547C50(t, dodgeOriginalRows547C50(t)[0])
-	w.Unit.NewPos = types.Ptf(3, 4)
+	w.Unit.NextPosition = types.Ptf(3, 4)
 	w.Unit.Shape.Kind = server.ShapeKindCircle
 	w.Unit.Shape.Circle.RadiusSquared = 100
 	w.Data.AIStackIndex = 0
 	w.Data.AIStack[0].Action = 0
 	w.Data.SoundSet = unsafe.Pointer(w.Pushes[0])
 	point := (*types.Pointf)(unsafe.Pointer(&w.Heap[24000]))
-	*point = w.Unit.NewPos
+	*point = w.Unit.NextPosition
 	if uintptr(unsafe.Pointer(point)) <= math.MaxUint32 {
 		t.Fatal("point must exceed4GiB")
 	}

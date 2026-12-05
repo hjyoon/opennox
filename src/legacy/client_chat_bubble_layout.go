@@ -37,7 +37,7 @@ func setChatBubblePosition(bubble *chatBubble, vp *noxrender.Viewport, render Re
 		bubble.drawable = objects.ByNetCodeDynamic(code)
 	}
 	if dr := bubble.drawable; dr != nil {
-		bubble.drawableX, bubble.drawableY = uint16(dr.PosVec.X), uint16(dr.PosVec.Y)
+		bubble.drawableX, bubble.drawableY = uint16(dr.WorldPosition.X), uint16(dr.WorldPosition.Y)
 	}
 	x := int32(vp.Screen.Min.X + int(bubble.drawableX) - vp.World.Min.X)
 	y := int32(vp.Screen.Min.Y + int(bubble.drawableY) - vp.World.Min.Y)

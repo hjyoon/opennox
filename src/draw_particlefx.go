@@ -457,8 +457,8 @@ func drawParticleDrawable_4AFE80(_ *noxrender.Viewport, dr *client.Drawable) int
 	if p == nil {
 		return 1
 	}
-	dr.PosVec.X = p.x16 >> 16
-	dr.PosVec.Y = p.y16 >> 16
+	dr.WorldPosition.X = p.x16 >> 16
+	dr.WorldPosition.Y = p.y16 >> 16
 	if p.drawFunc != nil {
 		p.drawFunc(p)
 	}

@@ -146,7 +146,7 @@ func TestHandleSparkExplosionFXNative48EA70HighAddress(t *testing.T) {
 				t.Fatalf("spawn %d = type %d at %v, want type %d at %v", spawnIndex, typ, at, wantType, pos)
 			}
 			dr := drawables[spawnIndex]
-			dr.PosVec = at
+			dr.WorldPosition = at
 			spawnIndex++
 			return dr
 		},

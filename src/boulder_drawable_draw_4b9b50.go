@@ -20,12 +20,12 @@ func init() {
 func boulderDrawFrame4B9B50(dr *client.Drawable) int {
 	effect := dr.UnionBoulder()
 	if effect.LastRollX == 0 && effect.LastRollY == 0 {
-		effect.LastRollX = uint32(dr.PosVec.X)
-		effect.LastRollY = uint32(dr.PosVec.Y)
+		effect.LastRollX = uint32(dr.WorldPosition.X)
+		effect.LastRollY = uint32(dr.WorldPosition.Y)
 	}
 
-	dx := int32(uint32(dr.PosVec.X) - effect.LastRollX)
-	dy := int32(uint32(dr.PosVec.Y) - effect.LastRollY)
+	dx := int32(uint32(dr.WorldPosition.X) - effect.LastRollX)
+	dy := int32(uint32(dr.WorldPosition.Y) - effect.LastRollY)
 	if int64(dx)*int64(dx)+int64(dy)*int64(dy) < 100 {
 		return int(effect.RollFrame + effect.OrientationFrameBase)
 	}
@@ -46,8 +46,8 @@ func boulderDrawFrame4B9B50(dr *client.Drawable) int {
 		retreatBoulderFrame4B9B50(effect)
 	}
 
-	effect.LastRollX = uint32(dr.PosVec.X)
-	effect.LastRollY = uint32(dr.PosVec.Y)
+	effect.LastRollX = uint32(dr.WorldPosition.X)
+	effect.LastRollY = uint32(dr.WorldPosition.Y)
 	return int(effect.RollFrame + effect.OrientationFrameBase)
 }
 

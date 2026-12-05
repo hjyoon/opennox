@@ -140,10 +140,10 @@ func TestPlayerAttackExport538960RestoresNPCWandUseWithNativePointers(t *testing
 	t.Cleanup(func() { playerAnimFrames4F9F90 = oldPlayerAnimFrames })
 
 	unit := &server.Object{
-		ObjClass:    object.ClassMonster,
-		ObjSubClass: object.SubClass(object.MonsterNPC),
-		PosVec:      types.Ptf(512, 768),
-		NewPos:      types.Ptf(512, 768),
+		ObjClass:      object.ClassMonster,
+		ObjSubClass:   object.SubClass(object.MonsterNPC),
+		WorldPosition: types.Ptf(512, 768),
+		NextPosition:  types.Ptf(512, 768),
 	}
 	update := &server.MonsterUpdateData{
 		NPCStrength:                37,
@@ -205,9 +205,9 @@ func TestPlayerAttackExport538960RestoresNPCWandUseWithNativePointers(t *testing
 	if update.AnimationFrame != 1 || update.SpellSummonZombieFlags != 0xaabbcc00 || update.UnarmedAttackAnimationWord != 0x11223344 {
 		t.Fatalf("NPC wand state = frame:%d unrelated:%#x animation:%#x", update.AnimationFrame, update.SpellSummonZombieFlags, update.UnarmedAttackAnimationWord)
 	}
-	if weapon.PosVec != unit.PosVec || weapon.PrevPos != unit.PosVec {
+	if weapon.WorldPosition != unit.WorldPosition || weapon.PreviousPosition != unit.WorldPosition {
 		t.Fatalf("NPC wand position = current:%+v previous:%+v, want %+v",
-			weapon.PosVec, weapon.PrevPos, unit.PosVec)
+			weapon.WorldPosition, weapon.PreviousPosition, unit.WorldPosition)
 	}
 	if !weapon.Flags().Has(object.FlagEquipped) {
 		t.Fatal("charged NPC wand was unexpectedly dequipped")
@@ -245,10 +245,10 @@ func TestPlayerAttackExport538960RestoresNPCExhaustedWandDequipWithNativePointer
 	t.Cleanup(func() { objectNPCWeaponEquipFlags = oldWeaponEquipFlags })
 
 	unit := &server.Object{
-		ObjClass:    object.ClassMonster,
-		ObjSubClass: object.SubClass(object.MonsterNPC),
-		PosVec:      types.Ptf(640, 480),
-		NewPos:      types.Ptf(640, 480),
+		ObjClass:      object.ClassMonster,
+		ObjSubClass:   object.SubClass(object.MonsterNPC),
+		WorldPosition: types.Ptf(640, 480),
+		NextPosition:  types.Ptf(640, 480),
 	}
 	update := &server.MonsterUpdateData{
 		NPCStrength:                37,
@@ -347,10 +347,10 @@ func TestPlayerAttackExport538960RestoresNPCStaffHitWithNativePointers(t *testin
 	t.Cleanup(func() { playerAnimFrames4F9F90 = oldPlayerAnimFrames })
 
 	unit := &server.Object{
-		ObjClass:    object.ClassMonster,
-		ObjSubClass: object.SubClass(object.MonsterNPC),
-		PosVec:      types.Ptf(321, 654),
-		NewPos:      types.Ptf(321, 654),
+		ObjClass:      object.ClassMonster,
+		ObjSubClass:   object.SubClass(object.MonsterNPC),
+		WorldPosition: types.Ptf(321, 654),
+		NextPosition:  types.Ptf(321, 654),
 	}
 	unit.Shape.Kind = server.ShapeKindCircle
 	unit.Shape.Circle.Radius = 5
@@ -402,9 +402,9 @@ func TestPlayerAttackExport538960RestoresNPCStaffHitWithNativePointers(t *testin
 		t.Fatalf("NPC staff wall damage = calls:%d attacker:%p, want 1/%p",
 			bridge.wallDamageCalls, bridge.wallDamageAttacker, weapon)
 	}
-	if weapon.PosVec != unit.PosVec || weapon.PrevPos != unit.PosVec {
+	if weapon.WorldPosition != unit.WorldPosition || weapon.PreviousPosition != unit.WorldPosition {
 		t.Fatalf("NPC staff position = current:%+v previous:%+v, want %+v",
-			weapon.PosVec, weapon.PrevPos, unit.PosVec)
+			weapon.WorldPosition, weapon.PreviousPosition, unit.WorldPosition)
 	}
 	runtime.KeepAlive(unit)
 	runtime.KeepAlive(update)
@@ -447,10 +447,10 @@ func TestPlayerAttackExport538960KeepsArmedHitPointersNativeWidth(t *testing.T) 
 	t.Cleanup(func() { playerAnimFrames4F9F90 = oldPlayerAnimFrames })
 
 	unit := &server.Object{
-		ObjClass:   object.ClassPlayer,
-		PosVec:     types.Ptf(321, 654),
-		NewPos:     types.Ptf(321, 654),
-		Direction1: 0,
+		ObjClass:      object.ClassPlayer,
+		WorldPosition: types.Ptf(321, 654),
+		NextPosition:  types.Ptf(321, 654),
+		Direction1:    0,
 	}
 	update := &server.PlayerUpdateData{AnimationFrame: 1}
 	player := &server.Player{WeaponEquip: 0x200, UnarmedAttackAnimationWord: 23}
@@ -464,13 +464,13 @@ func TestPlayerAttackExport538960KeepsArmedHitPointersNativeWidth(t *testing.T) 
 	}
 	targetUpdate := &server.MonsterUpdateData{}
 	target := &server.Object{
-		TypeInd:    math.MaxUint16,
-		ObjClass:   object.ClassMonster,
-		ObjFlags:   object.FlagActive,
-		PosVec:     types.Ptf(346, 654),
-		NewPos:     types.Ptf(346, 654),
-		UpdateData: unsafe.Pointer(targetUpdate),
-		Material:   0,
+		TypeInd:       math.MaxUint16,
+		ObjClass:      object.ClassMonster,
+		ObjFlags:      object.FlagActive,
+		WorldPosition: types.Ptf(346, 654),
+		NextPosition:  types.Ptf(346, 654),
+		UpdateData:    unsafe.Pointer(targetUpdate),
+		Material:      0,
 	}
 	unit.Shape.Kind = server.ShapeKindCircle
 	unit.Shape.Circle.Radius = 5
@@ -505,8 +505,8 @@ func TestPlayerAttackExport538960KeepsArmedHitPointersNativeWidth(t *testing.T) 
 	srv.Map.AddObjectToIndex(target)
 	foundTarget := false
 	srv.Map.EachObjInRect(types.Rectf{
-		Min: types.Ptf(unit.PosVec.X-45, unit.PosVec.Y-45),
-		Max: types.Ptf(unit.PosVec.X+45, unit.PosVec.Y+45),
+		Min: types.Ptf(unit.WorldPosition.X-45, unit.WorldPosition.Y-45),
+		Max: types.Ptf(unit.WorldPosition.X+45, unit.WorldPosition.Y+45),
 	}, func(candidate *server.Object) bool {
 		foundTarget = foundTarget || candidate == target
 		return true
@@ -540,9 +540,9 @@ func TestPlayerAttackExport538960KeepsArmedHitPointersNativeWidth(t *testing.T) 
 	if got := playerAttackNativeEntry538960(unit); got != 1 {
 		t.Fatalf("armed attack result = %d, want active middle frame", got)
 	}
-	if weapon.PosVec != unit.PosVec || weapon.PrevPos != unit.PosVec {
+	if weapon.WorldPosition != unit.WorldPosition || weapon.PreviousPosition != unit.WorldPosition {
 		t.Fatalf("weapon position = current:%+v previous:%+v, want %+v",
-			weapon.PosVec, weapon.PrevPos, unit.PosVec)
+			weapon.WorldPosition, weapon.PreviousPosition, unit.WorldPosition)
 	}
 	if update.AnimationFrame != 2 || player.Info().Strength() != 37 {
 		t.Fatalf("armed state = frame:%d strength:%d, want 2/37",
@@ -632,10 +632,10 @@ func TestPlayerAttackExport538960PreservesUnarmedAndRestoresWoodenStaffLifecycle
 			t.Cleanup(func() { playerAnimFrames4F9F90 = oldPlayerAnimFrames })
 
 			unit := &server.Object{
-				ObjClass:   object.ClassPlayer,
-				PosVec:     types.Ptf(120, 160),
-				NewPos:     types.Ptf(120, 160),
-				Direction1: 0,
+				ObjClass:      object.ClassPlayer,
+				WorldPosition: types.Ptf(120, 160),
+				NextPosition:  types.Ptf(120, 160),
+				Direction1:    0,
 			}
 			unit.Shape.Kind = server.ShapeKindCircle
 			unit.Shape.Circle.Radius = 5
@@ -667,12 +667,12 @@ func TestPlayerAttackExport538960PreservesUnarmedAndRestoresWoodenStaffLifecycle
 
 			targetUpdate := &server.MonsterUpdateData{}
 			target := &server.Object{
-				TypeInd:    math.MaxUint16,
-				ObjClass:   object.ClassMonster,
-				ObjFlags:   object.FlagActive,
-				PosVec:     types.Ptf(145, 160),
-				NewPos:     types.Ptf(145, 160),
-				UpdateData: unsafe.Pointer(targetUpdate),
+				TypeInd:       math.MaxUint16,
+				ObjClass:      object.ClassMonster,
+				ObjFlags:      object.FlagActive,
+				WorldPosition: types.Ptf(145, 160),
+				NextPosition:  types.Ptf(145, 160),
+				UpdateData:    unsafe.Pointer(targetUpdate),
 			}
 			target.Shape.Kind = server.ShapeKindCircle
 			target.Shape.Circle.Radius = 5
@@ -790,9 +790,9 @@ func TestPlayerAttackExport538960KeepsUnarmedTracePointersNativeWidth(t *testing
 	t.Cleanup(func() { GetServer = oldGetServer })
 
 	unit := &server.Object{
-		ObjClass: object.ClassPlayer,
-		PosVec:   types.Ptf(120, 160),
-		NewPos:   types.Ptf(120, 160),
+		ObjClass:      object.ClassPlayer,
+		WorldPosition: types.Ptf(120, 160),
+		NextPosition:  types.Ptf(120, 160),
 	}
 	update := &server.PlayerUpdateData{}
 	player := &server.Player{UnarmedAttackAnimationWord: 23}
@@ -847,10 +847,10 @@ func TestPlayerAttackExport538960RestoresWarcryWithNativePointers(t *testing.T) 
 	t.Cleanup(func() { GetServer = oldGetServer })
 
 	unit := &server.Object{
-		ObjClass:   object.ClassPlayer,
-		PosVec:     types.Ptf(400, 500),
-		NewPos:     types.Ptf(400, 500),
-		StateFrame: 0,
+		ObjClass:      object.ClassPlayer,
+		WorldPosition: types.Ptf(400, 500),
+		NextPosition:  types.Ptf(400, 500),
+		StateFrame:    0,
 	}
 	update := &server.PlayerUpdateData{AnimationFrame: 2}
 	player := &server.Player{UnarmedAttackAnimationWord: 23}
@@ -925,12 +925,12 @@ func TestPlayerAttackExport538960RestoresBerserkWithNativePointers(t *testing.T)
 	t.Cleanup(func() { GetServer = oldGetServer })
 
 	unit := &server.Object{
-		ObjClass:   object.ClassPlayer,
-		StateFrame: 0,
-		Direction1: 64,
-		ForceVec:   types.Ptf(1, -2),
-		SpeedCur:   -1,
-		SpeedBase:  2.5,
+		ObjClass:      object.ClassPlayer,
+		StateFrame:    0,
+		Direction1:    64,
+		MovementForce: types.Ptf(1, -2),
+		SpeedCur:      -1,
+		SpeedBase:     2.5,
 	}
 	update := &server.PlayerUpdateData{AnimationFrame: 6}
 	player := &server.Player{UnarmedAttackAnimationWord: 23}
@@ -956,9 +956,9 @@ func TestPlayerAttackExport538960RestoresBerserkWithNativePointers(t *testing.T)
 	if got := playerAttackNativeEntry538960(unit); got != 0 {
 		t.Fatalf("berserk attack result = %d, want completed zero-count animation", got)
 	}
-	if unit.SpeedCur != wantSpeed || unit.ForceVec != wantForce {
+	if unit.SpeedCur != wantSpeed || unit.MovementForce != wantForce {
 		t.Fatalf("berserk motion = speed:%g force:%+v, want %g/%+v",
-			unit.SpeedCur, unit.ForceVec, wantSpeed, wantForce)
+			unit.SpeedCur, unit.MovementForce, wantSpeed, wantForce)
 	}
 	if update.AnimationFrame != math.MaxUint8 || record.Active != 1 {
 		t.Fatalf("berserk state = frame:%d active:%d, want 255/1", update.AnimationFrame, record.Active)
@@ -966,14 +966,14 @@ func TestPlayerAttackExport538960RestoresBerserkWithNativePointers(t *testing.T)
 
 	unit.Buffs = uint32(1) << server.ENCHANT_HELD
 	unit.SpeedCur = -7
-	unit.ForceVec = types.Ptf(9, 11)
+	unit.MovementForce = types.Ptf(9, 11)
 	update.AnimationFrame = 8
 	if got := playerAttackNativeEntry538960(unit); got != 0 {
 		t.Fatalf("held berserk attack result = %d, want blocked", got)
 	}
-	if unit.SpeedCur != -7 || unit.ForceVec != types.Ptf(9, 11) || update.AnimationFrame != 8 {
+	if unit.SpeedCur != -7 || unit.MovementForce != types.Ptf(9, 11) || update.AnimationFrame != 8 {
 		t.Fatalf("held berserk mutated state = speed:%g force:%+v frame:%d",
-			unit.SpeedCur, unit.ForceVec, update.AnimationFrame)
+			unit.SpeedCur, unit.MovementForce, update.AnimationFrame)
 	}
 	runtime.KeepAlive(unit)
 	runtime.KeepAlive(update)

@@ -190,7 +190,7 @@ func TestMonsterScriptFleeFromNative515F70(t *testing.T) {
 	s, unit, update := monsterScriptHitFixture515A30(t)
 	s.SetFrame(0xfffffff0)
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
-	target := &Object{PosVec: types.Ptf(math.Float32frombits(0x7fa12345), math.Float32frombits(0x80000000))}
+	target := &Object{WorldPosition: types.Ptf(math.Float32frombits(0x7fa12345), math.Float32frombits(0x80000000))}
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
 		(uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 || uintptr(unsafe.Pointer(target)) <= math.MaxUint32) {
 		t.Fatalf("object pointers are not both above 4 GiB: %p %p", unit, target)
@@ -221,7 +221,7 @@ func TestMonsterScriptFleeFromNative515F70(t *testing.T) {
 func TestMonsterScriptFleeFromPreservesExistingStack515F70(t *testing.T) {
 	s, unit, update := monsterScriptHitFixture515A30(t)
 	s.SetFrame(3)
-	target := &Object{PosVec: types.Ptf(10, -20)}
+	target := &Object{WorldPosition: types.Ptf(10, -20)}
 	s.MonsterScriptFleeFrom515F70(unit, target, -5)
 	if update.AIStackIndex != 3 || update.AIStack[0].Type() != ai.ACTION_WAIT ||
 		update.AIStack[1].Type() != ai.ACTION_REPORT || update.AIStack[1].ArgU32(0) != uint32(ai.ACTION_FLEE) ||

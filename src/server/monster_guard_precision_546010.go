@@ -55,9 +55,9 @@ func monsterGuardDirection546010(direction uint32) types.Pointf {
 }
 
 func monsterGuardTargetDirection546010(unit, target *Object, nearest bool) types.Pointf {
-	xWide := monsterGuardSub546010(float64(target.PosVec.X), objectForceMemory32_52DF80(unit.PosVec.X), nearest)
+	xWide := monsterGuardSub546010(float64(target.WorldPosition.X), objectForceMemory32_52DF80(unit.WorldPosition.X), nearest)
 	x := monsterGuardSpill546010(xWide, nearest)
-	y := monsterGuardSub546010(float64(target.PosVec.Y), objectForceMemory32_52DF80(unit.PosVec.Y), nearest)
+	y := monsterGuardSub546010(float64(target.WorldPosition.Y), objectForceMemory32_52DF80(unit.WorldPosition.Y), nearest)
 	square := monsterGuardSquare546010(float64(x), y, nearest)
 	root := math.Sqrt(square)
 	if !nearest {

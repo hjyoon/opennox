@@ -42,8 +42,8 @@ func TestTriggerGlyphNativeEntry52CCD0(t *testing.T) {
 	defer freeCaster()
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 	defer freeArg()
-	*worldObject = server.Object{PosVec: types.Ptf(11, 13)}
-	*caster = server.Object{PosVec: types.Ptf(100, 200)}
+	*worldObject = server.Object{WorldPosition: types.Ptf(11, 13)}
+	*caster = server.Object{WorldPosition: types.Ptf(100, 200)}
 	*arg = server.SpellAcceptArg{Obj: worldObject, Pos: types.Ptf(300, 400)}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, ptr := range []unsafe.Pointer{unsafe.Pointer(worldObject), unsafe.Pointer(caster), unsafe.Pointer(arg)} {

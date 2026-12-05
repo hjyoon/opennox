@@ -21,8 +21,8 @@ type pixieTeleportHooks4FD050[Object any] struct {
 // uint32 bits so signed zero and NaN payloads cross the copy unchanged.
 //
 // There are deliberately no nil guards. The original first faults while
-// loading owner X, or while storing NewPos.X when only the Pixie is nil. The
-// move-update callback runs only after NewPos, PosVec, and PrevPos have each
+// loading owner X, or while storing NextPosition.X when only the Pixie is nil. The
+// move-update callback runs only after NextPosition, WorldPosition, and PreviousPosition have each
 // received X followed by Y.
 func pixieTeleport4FD050[Object any](hooks pixieTeleportHooks4FD050[Object]) {
 	owner := hooks.loadOwnerArg()

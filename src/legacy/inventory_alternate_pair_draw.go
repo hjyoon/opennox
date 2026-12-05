@@ -33,11 +33,11 @@ func drawInventoryAlternateMiniature(r *noxrender.NoxRender, item *client.Drawab
 	source := inventoryAlternateIconBuffer
 	clear(source.Pix)
 	live, data := r.PixBuffer(), r.Data()
-	previous, previousPos := *data, item.PosVec
+	previous, previousPos := *data, item.WorldPosition
 	defer func() {
 		r.SetPixBuffer(live)
 		*data = previous
-		item.PosVec = previousPos
+		item.WorldPosition = previousPos
 	}()
 	r.SetPixBuffer(source)
 	data.SetRenderBounds(source.Rect)
@@ -45,7 +45,7 @@ func drawInventoryAlternateMiniature(r *noxrender.NoxRender, item *client.Drawab
 	data.SetImageClipBounds(source.Rect)
 	data.SetPrimitiveClipBounds(image.Rectangle{Max: source.Rect.Max.Sub(image.Pt(1, 1))})
 	data.SetAlphaEnabled(false)
-	item.PosVec = source.Rect.Size().Div(2)
+	item.WorldPosition = source.Rect.Size().Div(2)
 	view := noxrender.Viewport{Screen: source.Rect, World: source.Rect, Size: source.Rect.Size()}
 	item.CallDrawUnchecked(&view)
 

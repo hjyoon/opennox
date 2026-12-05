@@ -97,14 +97,14 @@ func TestSparkExplosionEffectOriginal514426Native(t *testing.T) {
 				selected++
 				t.Run(row.Name, func(t *testing.T) {
 					position := types.Ptf(fromBits(row.X), fromBits(row.Y))
-					unit.PosVec = position
+					unit.WorldPosition = position
 					nl.ResetByInd(index, netlist.Kind1)
 					var reads []string
 					first := &sparkEffectObservedPosition514426{position, "first", &reads}
 					second := &sparkEffectObservedPosition514426{types.Ptf(fromBits(row.Count), -7), "second", &reads}
 					s.NoxScriptNS().Effect(effect.Effect("SPARK_EXPLOSION"), first, second)
-					if !reflect.DeepEqual(reads, []string{"first", "second"}) || unit.PosVec != position {
-						t.Fatalf("source reads=%v position=%v", reads, unit.PosVec)
+					if !reflect.DeepEqual(reads, []string{"first", "second"}) || unit.WorldPosition != position {
+						t.Fatalf("source reads=%v position=%v", reads, unit.WorldPosition)
 					}
 					want, err := hex.DecodeString(row.Send.Packet)
 					if err != nil || len(want) != 6 || want[0] != 0x93 {

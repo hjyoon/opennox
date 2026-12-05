@@ -45,13 +45,13 @@ func Nox_xxx_respawnAdd_4EC5E0(obj *server.Object) {
 			rec.TypeInd = value
 		},
 		LoadPositionXBits: func(obj *server.Object) uint32 {
-			return math.Float32bits(obj.PosVec.X)
+			return math.Float32bits(obj.WorldPosition.X)
 		},
 		StorePositionXBits: func(rec *respawnRecord4EC5E0, value uint32) {
 			rec.X = math.Float32frombits(value)
 		},
 		LoadPositionYBits: func(obj *server.Object) uint32 {
-			return math.Float32bits(obj.PosVec.Y)
+			return math.Float32bits(obj.WorldPosition.Y)
 		},
 		StorePositionYBits: func(rec *respawnRecord4EC5E0, value uint32) {
 			rec.Y = math.Float32frombits(value)

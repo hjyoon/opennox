@@ -29,7 +29,7 @@ func monsterActionFarMoveTo5445C0(unit *Object, hooks monsterActionMoveToHooks54
 			// The PE32 body reloads CurrentEnemy after the push. A callback may
 			// clear it; discard the incomplete action instead of dereferencing nil.
 			if enemy := update.CurrentEnemy; enemy != nil {
-				fight.SetArgs(enemy.PosVec, hooks.frame())
+				fight.SetArgs(enemy.WorldPosition, hooks.frame())
 			} else {
 				hooks.pop()
 			}

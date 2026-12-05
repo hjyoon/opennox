@@ -40,8 +40,8 @@ func PlayerAttackSelectCandidate5386A0(candidate, attacker *Object, bestRange *f
 	spill := pointOnLineSpill57C8A0
 	// X is FSTP binary32; Y is FST binary32 but remains retained for
 	// multiplication by the spilled Y. FSQRT and the cone dot stay retained.
-	dx := float64(spill(add(float64(candidate.PosVec.X), -float64(attacker.PosVec.X))))
-	dy := add(float64(candidate.PosVec.Y), -float64(attacker.PosVec.Y))
+	dx := float64(spill(add(float64(candidate.WorldPosition.X), -float64(attacker.WorldPosition.X))))
+	dy := add(float64(candidate.WorldPosition.Y), -float64(attacker.WorldPosition.Y))
 	sy := float64(spill(dy))
 	distance := monsterMoveForceSqrtChop53_50D50C(add(mul(dy, sy), mul(dx, dx)))
 	if !(distance > 0) {
@@ -56,7 +56,7 @@ func PlayerAttackSelectCandidate5386A0(candidate, attacker *Object, bestRange *f
 	case ShapeKindCircle:
 		distance = add(distance, -float64(candidate.Shape.Circle.Radius))
 	case ShapeKindBox:
-		edge, _ := h.Box(attacker.PosVec, *bestRange, candidate)
+		edge, _ := h.Box(attacker.WorldPosition, *bestRange, candidate)
 		// C0 rejects both negative and unordered box returns. The return
 		// stays binary64 until the original final FSTP, not a float32 cast.
 		if !(edge >= 0) {

@@ -37,7 +37,7 @@ func TestDefaultDamageMonsterSelfImpact4E0B30(t *testing.T) {
 						v.UpdateDataMonster().LastHitKind = 99
 					}
 					r.BuffOff = func(target *Object, enchant EnchantID) {
-						if target != v || enchant != 0 || v.DamageOrigin != a.PrevPos {
+						if target != v || enchant != 0 || v.DamageOrigin != a.PreviousPosition {
 							t.Fatal("position/visibility order")
 						}
 						events = append(events, "buff")

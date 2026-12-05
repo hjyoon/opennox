@@ -27,9 +27,9 @@ func playerDamageMonsterCloudPoison4E17B0(
 	// Nonmissile case 5 does not enter Reflect, even when buff 27 is present.
 	update.LastHitKind = 0
 	if source != nil {
-		// 004E1A49 snapshots PrevPos before exclusion/type callbacks. Marker
+		// 004E1A49 snapshots PreviousPosition before exclusion/type callbacks. Marker
 		// attribution reads the live cloud type after that callback instead.
-		attackPos := cloud.PrevPos
+		attackPos := cloud.PreviousPosition
 		if runtime.BlockSourceExcluded == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing NPC cloud POISON exclusion", target, source, cloud, damage, typ)
 		}

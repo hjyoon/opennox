@@ -27,8 +27,8 @@ func TestPoisonGasTrapCollide4EB910NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
-		{"Object.PosVec.Y", unsafe.Offsetof(Object{}.PosVec) + unsafe.Offsetof(types.Pointf{}.Y), wantPos + 4},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
+		{"Object.PosVec.Y", unsafe.Offsetof(Object{}.WorldPosition) + unsafe.Offsetof(types.Pointf{}.Y), wantPos + 4},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdateData},
 		{"ToxicCloudUpdateData size", unsafe.Sizeof(ToxicCloudUpdateData{}), 4},
@@ -43,7 +43,7 @@ func TestPoisonGasTrapCollide4EB910NativeLayout(t *testing.T) {
 
 func TestPoisonGasTrapCollideNative4EB910UsesLiveNativeFieldsAndEffects(t *testing.T) {
 	owner := &Object{}
-	source := &Object{PosVec: types.Pointf{X: 12.5, Y: -4.25}, ObjOwner: owner}
+	source := &Object{WorldPosition: types.Pointf{X: 12.5, Y: -4.25}, ObjOwner: owner}
 	target := &Object{}
 	entryData := &ToxicCloudUpdateData{Duration: -1}
 	liveData := &ToxicCloudUpdateData{Duration: -2}
@@ -66,8 +66,8 @@ func TestPoisonGasTrapCollideNative4EB910UsesLiveNativeFieldsAndEffects(t *testi
 			return cloud
 		},
 		createAt: func(gotCloud, gotOwner *Object, pos types.Pointf, reserved uint32) {
-			if gotCloud != cloud || gotOwner != owner || pos != source.PosVec || reserved != 0 {
-				t.Fatalf("create = (%p,%p,%+v,%d), want (%p,%p,%+v,0)", gotCloud, gotOwner, pos, reserved, cloud, owner, source.PosVec)
+			if gotCloud != cloud || gotOwner != owner || pos != source.WorldPosition || reserved != 0 {
+				t.Fatalf("create = (%p,%p,%+v,%d), want (%p,%p,%+v,0)", gotCloud, gotOwner, pos, reserved, cloud, owner, source.WorldPosition)
 			}
 			events = append(events, "create")
 			cloud.UpdateData = unsafe.Pointer(liveData)

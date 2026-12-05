@@ -69,7 +69,7 @@ func (f *e2eMeteorFixture) prepare() {
 		e2eError(fmt.Errorf("Meteor requires a live unenchanted host"))
 		return
 	}
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+24, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})
@@ -97,7 +97,7 @@ func (f *e2eMeteorFixture) prepare() {
 	} else {
 		asObjectS(f.host).SetPos(origin)
 	}
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.target, nil, origin.Add(direction.Mul(112)))
 	noxServer.ObjectsAddPending()
 	if !noxServer.S().IsEnemyTo(f.target, f.caster.FindOwnerChainPlayer()) {
@@ -145,13 +145,13 @@ func (f *e2eMeteorFixture) prepare() {
 }
 
 func (f *e2eMeteorFixture) beginCast() {
-	if !e2eObjectInWorld(f.target) || !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, server.MapTraceIncludeDoors) ||
+	if !e2eObjectInWorld(f.target) || !noxServer.MapTraceRay(f.caster.WorldPosition, f.target.WorldPosition, server.MapTraceIncludeDoors) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target))) == nil {
 		e2eError(fmt.Errorf("Meteor target placement/client publication did not settle"))
 		return
 	}
 	f.health, f.frame, f.active = f.target.HealthData.Cur, noxServer.Frame(), true
-	f.caster.SetDir(server.DirFromVec(f.target.PosVec.Sub(f.caster.PosVec)))
+	f.caster.SetDir(server.DirFromVec(f.target.WorldPosition.Sub(f.caster.WorldPosition)))
 	if f.level == 0 {
 		// Reserve a normal CAST_ON_OBJECT action. Animation and its original
 		// cast-frame gate must execute it; no direct cast or frame is supplied.
@@ -159,11 +159,11 @@ func (f *e2eMeteorFixture) beginCast() {
 		return
 	}
 	api := noxServer.noxScriptP()
-	api.CastSpellLvl(nsp.Spell("SPELL_METEOR"), f.level, api.toObj(f.caster), e2eFistPosition{f.target.PosVec})
+	api.CastSpellLvl(nsp.Spell("SPELL_METEOR"), f.level, api.toObj(f.caster), e2eFistPosition{f.target.WorldPosition})
 	noxServer.ObjectsAddPending()
 	f.observeCreation()
 	// A second normal script request must be refused before physics advances.
-	api.CastSpellLvl(nsp.Spell("SPELL_METEOR"), f.level, api.toObj(f.caster), e2eFistPosition{f.target.PosVec})
+	api.CastSpellLvl(nsp.Spell("SPELL_METEOR"), f.level, api.toObj(f.caster), e2eFistPosition{f.target.WorldPosition})
 	if owned := f.ownedMeteors(); len(owned) != 1 || owned[0] != f.meteor {
 		e2eError(fmt.Errorf("Meteor duplicate script cast changed ownership"))
 	}
@@ -176,7 +176,7 @@ func (f *e2eMeteorFixture) observeCreation() {
 		return
 	}
 	f.meteor = owned[0]
-	f.wire, f.scriptID, f.aim = f.meteor.NetCode, f.meteor.ScriptIDVal, f.meteor.PosVec
+	f.wire, f.scriptID, f.aim = f.meteor.NetCode, f.meteor.ScriptIDVal, f.meteor.WorldPosition
 	data := f.meteor.UpdateDataMeteor()
 	if data == nil || data.Damage != f.damage || f.meteor.ObjOwner != f.caster || f.meteor.Elevation != 255 ||
 		f.meteor.VerticalSpeed != float32(-noxServer.Balance.Float("MeteorSpeed")) || f.meteor.XStatusFlags&0x20 == 0 {
@@ -224,9 +224,9 @@ func (f *e2eMeteorFixture) observeSound(id sound.ID, kind int, owner *server.Obj
 			return
 		}
 		var inside bool
-		f.effective, inside = e2eMeteorRadialDamage(f.damage, pos, f.target.PosVec)
+		f.effective, inside = e2eMeteorRadialDamage(f.damage, pos, f.target.WorldPosition)
 		if !inside || f.effective <= 0 {
-			e2eError(fmt.Errorf("Meteor stock NPC aim missed the damage fixture: %v/%v", pos, f.target.PosVec))
+			e2eError(fmt.Errorf("Meteor stock NPC aim missed the damage fixture: %v/%v", pos, f.target.WorldPosition))
 		}
 	}
 }
@@ -277,7 +277,7 @@ func (f *e2eMeteorFixture) cleanup() {
 		noxServer.DelayedDelete(f.caster)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Five real script-to-position casts and an animated NPC CAST_ON_OBJECT pass

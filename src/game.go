@@ -1197,7 +1197,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 		if noxflags.HasGame(noxflags.GameModeChat) && s.Teams.Count() != 0 &&
 			!noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && !noxflags.HasGame(noxflags.GameClanLadder) {
 			if team := playerUnit.Team(); team != nil && team.ChatSpawnFlag != nil {
-				s.RandomReachablePointAroundInto4ED970(50, &team.ChatSpawnFlag.PosVec, &spawn)
+				s.RandomReachablePointAroundInto4ED970(50, &team.ChatSpawnFlag.WorldPosition, &spawn)
 			}
 		}
 		asObjectS(playerUnit).SetPos(spawn)

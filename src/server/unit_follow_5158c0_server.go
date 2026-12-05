@@ -22,13 +22,13 @@ func unitFollowNative5158C0(unit, target *Object) {
 			return unit.MonsterPushAction(ai.ActionType(action))
 		},
 		loadPosXBits: func(target *Object) uint32 {
-			return math.Float32bits(target.PosVec.X)
+			return math.Float32bits(target.WorldPosition.X)
 		},
 		storeArgBits: func(action *AIStackItem, index int, bits uint32) {
 			action.Args[index] = uintptr(bits)
 		},
 		loadPosYBits: func(target *Object) uint32 {
-			return math.Float32bits(target.PosVec.Y)
+			return math.Float32bits(target.WorldPosition.Y)
 		},
 		storeTarget: func(action *AIStackItem, index int, target *Object) {
 			action.Args[index] = uintptr(unsafe.Pointer(target))
@@ -46,7 +46,7 @@ func (*Server) UnitSetFollow5158C0(unit, target *Object) {
 var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.ObjClass)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.ObjFlags)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.PosVec.X)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.PosVec.Y)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.WorldPosition.X)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.WorldPosition.Y)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(AIStackItem{}.Action)]
 )

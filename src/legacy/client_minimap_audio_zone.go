@@ -12,7 +12,7 @@ func ClientMinimapZone_472540(drawable *client.Drawable) int {
 		pos := GetClient().Viewport().World.Max
 		position = [2]int32{int32(pos.X), int32(pos.Y)}
 	case drawable != nil:
-		position = [2]int32{int32(drawable.PosVec.X), int32(drawable.PosVec.Y)}
+		position = [2]int32{int32(drawable.WorldPosition.X), int32(drawable.WorldPosition.Y)}
 	}
 	const minimapPolygonIndexOffset_6E000C = 1096312
 	polygonIndex := memmap.PtrInt32(0x5D4594, minimapPolygonIndexOffset_6E000C)

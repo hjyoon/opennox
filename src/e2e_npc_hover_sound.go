@@ -49,7 +49,7 @@ func (sc *e2eScenario) CheckNPCHoverSound(id, name string) {
 			e2eError(fmt.Errorf("stock hover NPC %q has invalid wire code: %d", id, code))
 			return
 		}
-		wire, original = uint16(code), host.PosVec
+		wire, original = uint16(code), host.WorldPosition
 		noxServer.Audio.OnSound(func(snd sound.ID, _ int, source *server.Object, _ types.Pointf) {
 			if !done && source == npc && snd == greeting {
 				sounds++
@@ -72,7 +72,7 @@ func (sc *e2eScenario) CheckNPCHoverSound(id, name string) {
 				heldFrames++
 			}
 		})
-		asObjectS(host).SetPos(npc.PosVec.Sub(types.Ptf(48, 0)))
+		asObjectS(host).SetPos(npc.WorldPosition.Sub(types.Ptf(48, 0)))
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: image.Pt(10, 10)})
 		e2eLog.Printf("NPC HOVER STOCK SETUP: id=%s npc=%p host=%p wire=%#x sound=%s/%d stack=%v", id, npc, host, wire, greeting, greeting, npc.UpdateDataMonster().GetAIStack())
 	})

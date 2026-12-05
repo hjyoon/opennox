@@ -22,11 +22,11 @@ func TestDefaultDamageWorld4E0B30MonsterSword(t *testing.T) {
 				sourceUpdate := &MonsterUpdateData{}
 				source := &Object{
 					ObjClass: object.ClassMonster, ObjSubClass: 0x11012,
-					UpdateData: unsafe.Pointer(sourceUpdate), PrevPos: types.Pointf{X: 12.5, Y: -40.25},
+					UpdateData: unsafe.Pointer(sourceUpdate), PreviousPosition: types.Pointf{X: 12.5, Y: -40.25},
 				}
 				weapon := &Object{
 					TypeInd: 1174, ObjClass: object.ClassWeapon, ObjSubClass: 0x100,
-					PrevPos: types.Pointf{X: -200, Y: 15},
+					PreviousPosition: types.Pointf{X: -200, Y: 15},
 				}
 				modifier := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 				init := &ModifierInitData{}
@@ -86,7 +86,7 @@ func TestDefaultDamageWorld4E0B30MonsterSword(t *testing.T) {
 				if !DefaultDamageWorld4E0B30(target, source, weapon, 22, object.DamageBlade, runtime) {
 					t.Fatal("monster Sword damage returned false")
 				}
-				if target.HealthData.Cur != 61 || target.DamageOrigin != source.PrevPos || target.DamageSource != weapon ||
+				if target.HealthData.Cur != 61 || target.DamageOrigin != source.PreviousPosition || target.DamageSource != weapon ||
 					target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != 1401 ||
 					update.LastHitKind != 1 || update.LastHitCode != uint32(weapon.TypeInd) {
 					t.Fatalf("hit state: health=%d pos=%v source=%p type=%d frame=%d latch=%d/%d",

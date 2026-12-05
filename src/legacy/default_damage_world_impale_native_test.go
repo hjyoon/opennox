@@ -26,7 +26,7 @@ func TestDefaultDamagePlayerWorldImpaleCRecords4E0B30(t *testing.T) {
 			v.Damage = srv.Types.ByID("NativeWorldImpaleDefault").Damage
 			for _, hp := range []uint16{57, 54, 51} {
 				if !objectDamageDispatchCallNative(v, a, w, 3, object.DamageImpale) || v.HealthData.Cur != hp ||
-					v.DamageSource != w || v.DamageType != 3 || v.DamageOrigin != w.PrevPos || v.DamageFrame != 1400 {
+					v.DamageSource != w || v.DamageType != 3 || v.DamageOrigin != w.PreviousPosition || v.DamageFrame != 1400 {
 					t.Fatalf("world IMPALE HP=%d want=%d source=%p hazard=%p", v.HealthData.Cur, hp, a, w)
 				}
 			}

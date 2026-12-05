@@ -115,7 +115,7 @@ func newOccupancyWorld54EF00(t *testing.T, row occupancyRow54EF00) *occupancyWor
 			ptr = (*server.Object)(unsafe.Pointer(&w.Heap[4096+4096*i]))
 		}
 		ptr.ObjClass, ptr.XStatusFlags = object.Class(input.Class), input.Flags
-		ptr.NewPos = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
+		ptr.NextPosition = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
 		ptr.Shape.Kind = server.ShapeKind(input.Kind)
 		ptr.Shape.Circle.RadiusSquared = math.Float32frombits(input.Radius2)
 		fields := []*float32{&ptr.Shape.Box.NorthX, &ptr.Shape.Box.NorthY, &ptr.Shape.Box.WestX, &ptr.Shape.Box.WestY, &ptr.Shape.Box.EastX, &ptr.Shape.Box.EastY}
@@ -128,7 +128,7 @@ func newOccupancyWorld54EF00(t *testing.T, row occupancyRow54EF00) *occupancyWor
 	case "heap":
 		w.Point = (*types.Pointf)(unsafe.Pointer(&w.Heap[24000]))
 	case "unit-newpos":
-		w.Point = &w.Units[0].NewPos
+		w.Point = &w.Units[0].NextPosition
 	case "scratch":
 		w.Point = (*types.Pointf)(unsafe.Pointer(w.Scratch))
 	default:

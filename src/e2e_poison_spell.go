@@ -67,7 +67,7 @@ func (f *e2ePoisonFixture) prepare() {
 		e2eError(fmt.Errorf("Poison requires a live, unpoisoned host"))
 		return
 	}
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})
@@ -87,7 +87,7 @@ func (f *e2ePoisonFixture) prepare() {
 		f.caster, f.target = f.npc, f.host
 	}
 	asObjectS(f.host).SetPos(hostPos)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.npc, nil, npcPos)
 	noxServer.ObjectsAddPending()
 	if !e2eObjectInWorld(f.npc) || f.npc.UpdateData == nil || f.npc.HealthData == nil ||
@@ -143,7 +143,7 @@ func (f *e2ePoisonFixture) prepare() {
 
 func (f *e2ePoisonFixture) beginCast() {
 	if !e2eObjectInWorld(f.target) || !e2eObjectInWorld(f.caster) || f.target.PoisonLevel != 0 ||
-		f.target.HasEnchant(server.ENCHANT_INVULNERABLE) || !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, 0) ||
+		f.target.HasEnchant(server.ENCHANT_INVULNERABLE) || !noxServer.MapTraceRay(f.caster.WorldPosition, f.target.WorldPosition, 0) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target))) == nil {
 		e2eError(fmt.Errorf("Poison target placement/protection/client publication did not settle"))
 		return
@@ -305,7 +305,7 @@ func (sc *e2eScenario) CheckPoisonSpell(level int, direction, name string) {
 		}
 		noxServer.DelayedDelete(f.npc)
 		asObjectS(f.host).SetPos(f.original)
-		f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	})
 	sc.addWhen(3, name+" cure replay", 120, func() bool {
 		if !f.fromNPC {

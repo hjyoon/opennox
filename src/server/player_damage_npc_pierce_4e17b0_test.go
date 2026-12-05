@@ -92,9 +92,9 @@ func TestPlayerDamageNPCPierce4E17B0FractionalCarry(t *testing.T) {
 					if playerSource && (*source != beforeSource || *source.UpdateDataPlayer() != beforePlayer) {
 						t.Fatal("player source or update was mutated/read as a monster")
 					}
-					wantPos := source.PrevPos
+					wantPos := source.PreviousPosition
 					if pure {
-						wantPos = arrow.PrevPos
+						wantPos = arrow.PreviousPosition
 					}
 					if !reflect.DeepEqual(*damages, []int32{2, 2, 2}) || target.HealthData.Cur != 14 ||
 						update.ElectricHitTicks != 0x34 || !update.StatusFlags.Has(object.MonStatusInjured) ||
@@ -181,7 +181,7 @@ func TestPlayerDamageNPCPierce4E17B0CachedArmorAndLiveCarry(t *testing.T) {
 			old.AIStack[0].Action = uint32(ai.ACTION_BLOCK_ATTACK)
 			live := &MonsterUpdateData{ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.25)}
 			r.BlockDirection = func(v *Object, p types.Pointf) bool {
-				if v != target || p != arrow.PrevPos {
+				if v != target || p != arrow.PreviousPosition {
 					t.Fatal("ordinary shield must face previous position")
 				}
 				old.ArmorAbsorptionBits = math.Float32bits(0.75)

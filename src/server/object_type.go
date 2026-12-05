@@ -331,12 +331,12 @@ func (s *serverObjTypes) FlagID() int {
 
 func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 	typ := &ObjectType{
-		s:        s,
-		id:       thg.Name,
-		Icon:     -1,
-		material: object.MaterialNone,
-		Mass:     1,
-		ZSize1:   0, ZSize2: 30,
+		s:                  s,
+		id:                 thg.Name,
+		Icon:               -1,
+		material:           object.MaterialNone,
+		Mass:               1,
+		CollisionHeightMin: 0, CollisionHeightMax: 30,
 		Damage:      DefaultDamage,
 		DamageSound: DefaultDamageSound,
 		Xfer:        DefaultXfer,
@@ -364,8 +364,8 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 		if top < bottom {
 			top = bottom
 		}
-		typ.ZSize1 = float32(bottom)
-		typ.ZSize2 = float32(top)
+		typ.CollisionHeightMin = float32(bottom)
+		typ.CollisionHeightMax = float32(top)
 	}
 	if thg.Speed != nil {
 		fv := float32(float64(*thg.Speed) / 32)
@@ -839,8 +839,8 @@ type ObjectType struct {
 	DefaultLinearDrag   float32 // PE32 +0x34. 004E34DC loads the default for Object.LinearDrag.
 	Mass                float32
 	Shape               Shape
-	ZSize1              float32
-	ZSize2              float32
+	CollisionHeightMin  float32 `json:"ZSize1"` // Original type +0x70. PE32 file offset 0x0E34F8 copies it to Object+0xE0.
+	CollisionHeightMax  float32 `json:"ZSize2"` // Original type +0x74. PE32 file offset 0x0E34F8 copies it to Object+0xE4.
 	Weight              byte
 	CarryCap            int
 	Speed               float32

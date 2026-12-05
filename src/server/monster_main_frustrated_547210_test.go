@@ -31,7 +31,7 @@ func TestMonsterMainFrustrated547210PostPushClock(t *testing.T) {
 				events = append(events, "cancel")
 				s.SetFrame(201)
 				s.SetTickRate(fps)
-				unit.PosVec = types.Ptf(300, 400)
+				unit.WorldPosition = types.Ptf(300, 400)
 			}}
 			t.Cleanup(func() {
 				if old == nil {
@@ -56,8 +56,8 @@ func TestMonsterMainFrustrated547210PostPushClock(t *testing.T) {
 				events = append(events, "duration")
 				s.SetFrame(frame)
 				s.SetTickRate(7)
-				unit.PosVec = types.Ptf(-0.0, -123)
-				unit.PosVec.X = math.Float32frombits(0x80000000)
+				unit.WorldPosition = types.Ptf(-0.0, -123)
+				unit.WorldPosition.X = math.Float32frombits(0x80000000)
 				return duration
 			}
 			if !s.monsterMainFrustrated547210(unit, update, runtime) ||
@@ -97,7 +97,7 @@ func TestMonsterMainFrustrated547210RejectedPushSkipsDurationRNG(t *testing.T) {
 				return 33
 			}
 			if !s.monsterMainFrustrated547210(unit, update, runtime) || calls != 1 || update.AIStack != stack ||
-				update.MoveProgressFrame != s.Frame() || update.MoveProgressXBits != math.Float32bits(unit.PosVec.X) {
+				update.MoveProgressFrame != s.Frame() || update.MoveProgressXBits != math.Float32bits(unit.WorldPosition.X) {
 				t.Fatal("original failed-push return/bookkeeping changed")
 			}
 		})

@@ -107,11 +107,11 @@ func TestSkeletonDeathActualCProduction54A310(t *testing.T) {
 		t.Fatal("native source")
 	}
 	unit.ObjFlags = object.FlagActive | object.FlagEnabled
-	unit.PosVec = types.Ptf(300, 300)
+	unit.WorldPosition = types.Ptf(300, 300)
 	sourceFrame := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit))))
 	sounds := 0
 	s.Audio.OnSound(func(id sound.ID, kind int, owner *server.Object, pos types.Pointf) {
-		if id != 356 || kind != 0 || owner != unit || pos != unit.PosVec {
+		if id != 356 || kind != 0 || owner != unit || pos != unit.WorldPosition {
 			t.Fatal("real source audio", id, kind, owner, pos)
 		}
 		sounds++

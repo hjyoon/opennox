@@ -63,11 +63,11 @@ func TestModifierPoisonOriginalNativeC(t *testing.T) {
 			update.State = server.PlayerState(in.State)
 			target := selfWeaponElectricNativeAlloc(t, server.Object{
 				ObjClass: object.Class(in.Class), UpdateData: unsafe.Pointer(update),
-				PosVec:     types.Pointf{X: -12.75, Y: math.Float32frombits(0x80000000)},
-				Direction1: server.Dir16(in.Direction), NetCode: 301,
+				WorldPosition: types.Pointf{X: -12.75, Y: math.Float32frombits(0x80000000)},
+				Direction1:    server.Dir16(in.Direction), NetCode: 301,
 			})
 			owner := selfWeaponElectricNativeAlloc(t, server.Object{
-				PosVec: types.Pointf{X: 29.5, Y: -4.25}, NetCode: 269,
+				WorldPosition: types.Pointf{X: 29.5, Y: -4.25}, NetCode: 269,
 			})
 			effect := selfWeaponElectricNativeAlloc(t, server.ModifierEff{AttackPreDamage: server.ModifierEffFnc{IntArg: in.Power}})
 			mutate := func(activation bool, mutation int) {
@@ -83,12 +83,12 @@ func TestModifierPoisonOriginalNativeC(t *testing.T) {
 					target.UpdateData = unsafe.Pointer(liveUpdate)
 				case 4:
 					effect.AttackPreDamage.IntArg = -129
-					target.PosVec.X, owner.PosVec.Y = 77.5, 88.25
+					target.WorldPosition.X, owner.WorldPosition.Y = 77.5, 88.25
 				}
 			}
 			got := make([]event, 0, len(row.Events))
 			facing := func(pos *types.Pointf, dir int16, from *types.Pointf) int {
-				if pos != &target.PosVec || from != &owner.PosVec {
+				if pos != &target.WorldPosition || from != &owner.WorldPosition {
 					t.Fatal("poison facing lost live position pointers")
 				}
 				got = append(got, event{

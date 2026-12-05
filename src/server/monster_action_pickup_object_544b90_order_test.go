@@ -43,9 +43,9 @@ func TestMonsterActionPickupObject544B90RetainedArithmetic(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			target := monsterActionTestObject50A910(t)
-			target.PosVec = types.Ptf(math.Float32frombits(tc.x), math.Float32frombits(tc.y))
+			target.WorldPosition = types.Ptf(math.Float32frombits(tc.x), math.Float32frombits(tc.y))
 			unit, _ := pickupObjectMonster544B90(target)
-			unit.PosVec = types.Ptf(math.Float32frombits(tc.unitX), math.Float32frombits(tc.unitY))
+			unit.WorldPosition = types.Ptf(math.Float32frombits(tc.unitX), math.Float32frombits(tc.unitY))
 			var events []string
 			got := monsterActionPickupObject544B90(unit, monsterActionPickupObjectHooks544B90{
 				canInteract: func(owner, item *Object, flags int) bool {
@@ -83,8 +83,8 @@ func TestMonsterActionPickupObject544B90CallbackReloadOrder(t *testing.T) {
 	for _, mode := range []string{"new-target", "nil-target-to-placement", "new-update", "new-head-index"} {
 		t.Run(mode, func(t *testing.T) {
 			original, placed, used := monsterActionTestObject50A910(t), monsterActionTestObject50A910(t), monsterActionTestObject50A910(t)
-			original.PosVec = types.Ptf(20, 20)
-			placed.PosVec = types.Ptf(10000, 20000) // No second range/visibility check exists.
+			original.WorldPosition = types.Ptf(20, 20)
+			placed.WorldPosition = types.Ptf(10000, 20000) // No second range/visibility check exists.
 			used.ObjSubClass = 0x10010
 			unit, cachedHead := pickupObjectMonster544B90(original)
 			update := unit.UpdateDataMonster()
@@ -108,7 +108,7 @@ func TestMonsterActionPickupObject544B90CallbackReloadOrder(t *testing.T) {
 						update.AIStack[1].Action = uint32(ai.ACTION_PICKUP_OBJECT)
 						update.AIStack[1].SetArgs(original)
 					}
-					unit.PosVec = types.Ptf(-10000, -20000)
+					unit.WorldPosition = types.Ptf(-10000, -20000)
 					return true
 				},
 				placeInventory: func(owner, item *Object, a, b int) bool {
@@ -153,7 +153,7 @@ func TestMonsterActionPickupObject544B90PostPlacementSubclassByte(t *testing.T) 
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			target := monsterActionTestObject50A910(t)
-			target.ObjClass, target.ObjSubClass, target.PosVec = 0, 0x10, types.Ptf(20, 20)
+			target.ObjClass, target.ObjSubClass, target.WorldPosition = 0, 0x10, types.Ptf(20, 20)
 			unit, _ := pickupObjectMonster544B90(target)
 			var events []string
 			monsterActionPickupObject544B90(unit, monsterActionPickupObjectHooks544B90{
@@ -190,7 +190,7 @@ func TestMonsterActionPickupObject544B90CallbackFaultPrefix(t *testing.T) {
 	for _, mode := range []string{"nil-after-visibility", "nil-after-placement", "nil-visibility-service", "nil-placement-service", "nil-use-service"} {
 		t.Run(mode, func(t *testing.T) {
 			target := monsterActionTestObject50A910(t)
-			target.PosVec, target.ObjSubClass = types.Ptf(20, 20), 0x10
+			target.WorldPosition, target.ObjSubClass = types.Ptf(20, 20), 0x10
 			unit, head := pickupObjectMonster544B90(target)
 			var events []string
 			hooks := monsterActionPickupObjectHooks544B90{

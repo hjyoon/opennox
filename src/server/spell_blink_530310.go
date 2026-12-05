@@ -69,7 +69,7 @@ func SpellBlinkUpdate530380(record *DurSpell, runtime SpellBlinkRuntime530310) i
 	if runtime.QuestMode() && uint8(record.Target.ObjClass)&4 != 0 {
 		target = record.Target
 		if gate := target.UpdateDataPlayer().SoulGate; gate != nil {
-			destination = runtime.RandomReachable(60, gate.PosVec)
+			destination = runtime.RandomReachable(60, gate.WorldPosition)
 		} else {
 			destination = runtime.PlayerStart(record.Target)
 		}
@@ -78,9 +78,9 @@ func SpellBlinkUpdate530380(record *DurSpell, runtime SpellBlinkRuntime530310) i
 	}
 
 	target = record.Target
-	SpellTeleportCreateWake530560(target, &target.PosVec, &destination, runtime)
+	SpellTeleportCreateWake530560(target, &target.WorldPosition, &destination, runtime)
 
-	runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.PosVec)
+	runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.WorldPosition)
 	// The target is already on the original call stack before sound lookup.
 	play := func(unit *Object, kind int, code uint32) {
 		castSound := runtime.CastSound(spell.ID(record.Spell))
@@ -88,14 +88,14 @@ func SpellBlinkUpdate530380(record *DurSpell, runtime SpellBlinkRuntime530310) i
 	}
 	play(record.Target, 0, 0)
 	if !record.Target.HasEnchant(ENCHANT_INVISIBLE) {
-		runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.PosVec)
+		runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.WorldPosition)
 		runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, destination)
 	}
 	runtime.Teleport(record.Target, destination)
 	invisible := record.Target.HasEnchant(ENCHANT_INVISIBLE)
 	target = record.Target
 	if !invisible {
-		runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, target.PosVec)
+		runtime.SendPointFX(netmsg.MSG_FX_TELEPORT, target.WorldPosition)
 		play(record.Target, 0, 0)
 	} else if uint8(target.ObjClass)&4 != 0 {
 		play(target, 2, target.NetCode)

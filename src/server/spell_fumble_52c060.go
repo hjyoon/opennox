@@ -58,14 +58,14 @@ func fumbleCast52C060(id int32, caster *Object, arg *SpellAcceptArg, h fumbleCas
 			if uint32(ball.TypeInd) != kind {
 				continue
 			}
-			h.applyForce(ball, ownedTarget.PosVec, 100)
+			h.applyForce(ball, ownedTarget.WorldPosition, 100)
 			h.clearOwner(ball)
 			h.ballAudio(arg.Obj)
 			break
 		}
 	} else if class&2 == 0 || uint32(target.ObjSubClass)&0x2000 == 0 {
 		h.dropAll(target)
-		h.applyForce(arg.Obj, caster.PosVec, 50)
+		h.applyForce(arg.Obj, caster.WorldPosition, 50)
 	}
 	h.effectAudio(id, arg.Obj)
 	return 1

@@ -14,7 +14,7 @@ func npcPixieSelfSourceFixture4E17B0(t *testing.T) (*Object, *Object, PlayerDama
 	t.Helper()
 	target := damageMeleeUnitFixture4E17B0(t, false)
 	target.TypeInd, target.ObjClass, target.ObjSubClass, target.ObjFlags = 1343, object.Class(2097154), object.SubClass(69778), object.Flags(16777732)
-	pixie := &Object{TypeInd: 672, ObjClass: object.Class(1572865), ObjSubClass: 3, ObjFlags: object.Flags(16794116), PrevPos: types.Ptf(31, -17)}
+	pixie := &Object{TypeInd: 672, ObjClass: object.Class(1572865), ObjSubClass: 3, ObjFlags: object.Flags(16794116), PreviousPosition: types.Ptf(31, -17)}
 	r := damageMeleeRuntimeFixture4E17B0(t)
 	r.CoopMode = func() bool { return false }
 	r.GodMode = func() bool { t.Fatal("NPC self-sourced missile queried player GodMode"); return false }
@@ -193,7 +193,7 @@ func TestPlayerDamageNPCPixieSelfSourceImpact4E17B0ActualHPAttribution(t *testin
 			r.DefaultDamage = func(got, a, w *Object, d int32, typ object.DamageType) bool {
 				return DefaultDamageWorld4E0B30(got, a, w, d, typ, world)
 			}
-			if h, ok := PlayerDamageNative4E17B0(v, p, p, 8, object.DamageImpact, r); !h || !ok || damaged != 1 || enemy != 1 || v.HealthData.Cur != 200-uint16(amount) || v.DamageSource != p || v.DamageOrigin != p.PrevPos || v.DamageType != 11 || v.DamageFrame != 1400 || v.UpdateDataMonster().LastHitKind != 2 || v.UpdateDataMonster().LastHitCode != 11 || !v.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured) || *p != before {
+			if h, ok := PlayerDamageNative4E17B0(v, p, p, 8, object.DamageImpact, r); !h || !ok || damaged != 1 || enemy != 1 || v.HealthData.Cur != 200-uint16(amount) || v.DamageSource != p || v.DamageOrigin != p.PreviousPosition || v.DamageType != 11 || v.DamageFrame != 1400 || v.UpdateDataMonster().LastHitKind != 2 || v.UpdateDataMonster().LastHitCode != 11 || !v.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured) || *p != before {
 				t.Fatal("actual default HP/attribution or source immutability")
 			}
 		})

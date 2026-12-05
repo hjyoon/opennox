@@ -104,10 +104,10 @@ func TestMeleeBlockerOriginalActualC532390(t *testing.T) {
 					guard.Before[j], guard.After[j] = byte(0xa1+i), byte(0x51+i)
 				}
 			}
-			unit.PosVec = types.Pointf{X: math.Float32frombits(row.Input.UnitX), Y: math.Float32frombits(row.Input.UnitY)}
+			unit.WorldPosition = types.Pointf{X: math.Float32frombits(row.Input.UnitX), Y: math.Float32frombits(row.Input.UnitY)}
 			unit.Direction1 = server.Dir16(uint16(row.Input.Direction))
 			candidate.ObjClass, candidate.ObjFlags = object.Class(row.Input.Class), object.Flags(row.Input.Flags)
-			candidate.PosVec = types.Pointf{X: math.Float32frombits(row.Input.CandidateX), Y: math.Float32frombits(row.Input.CandidateY)}
+			candidate.WorldPosition = types.Pointf{X: math.Float32frombits(row.Input.CandidateX), Y: math.Float32frombits(row.Input.CandidateY)}
 			for i := range global {
 				global[i] = 0x6b
 			}

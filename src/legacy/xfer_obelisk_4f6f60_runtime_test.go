@@ -95,7 +95,7 @@ func TestObeliskXferNativeWrite4F6F60PreservesPointersAndExactWire(t *testing.T)
 	object.ObjSubClass = objectlib.SubClass(objectlib.OtherVisibleObelisk)
 	object.Extent = extent
 	object.ScriptIDVal = scriptID
-	object.PosVec = types.Pointf{X: positionX, Y: positionY}
+	object.WorldPosition = types.Pointf{X: positionX, Y: positionY}
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)
@@ -307,9 +307,9 @@ func TestObeliskXferNativeRead4F6F60UsesNativeDrawablesAndRestoresCount(t *testi
 		t.Fatalf("native object-owned pointers changed")
 	}
 	if object.Extent != extent || object.ScriptIDVal != scriptID ||
-		object.PosVec != (types.Pointf{X: positionX, Y: positionY}) {
+		object.WorldPosition != (types.Pointf{X: positionX, Y: positionY}) {
 		t.Fatalf("common fields = extent %#x script %#x position %+v",
-			object.Extent, uint32(object.ScriptIDVal), object.PosVec)
+			object.Extent, uint32(object.ScriptIDVal), object.WorldPosition)
 	}
 	if got := objectReadOldRWU8Native4F4170(cf, 0); got != streamSentinel {
 		t.Fatalf("byte after minimap payload = %#x, want sentinel %#x", got, streamSentinel)

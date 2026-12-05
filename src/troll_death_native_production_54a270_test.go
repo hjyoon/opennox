@@ -173,7 +173,7 @@ func TestTrollDeathActualCProduction54A270(t *testing.T) {
 		t.Fatal("native source")
 	}
 	unit.ObjFlags = object.FlagActive | object.FlagEnabled
-	unit.PosVec = types.Ptf(300, 300)
+	unit.WorldPosition = types.Ptf(300, 300)
 	unitFrame := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit))))
 	replacement, freeReplacement := alloc.NewHigh(server.ToxicCloudUpdateData{Duration: -456})
 	t.Cleanup(freeReplacement)
@@ -185,7 +185,7 @@ func TestTrollDeathActualCProduction54A270(t *testing.T) {
 	s.Audio.OnSound(func(id sound.ID, kind int, source *server.Object, pos types.Pointf) {
 		audioCalls++
 		cloud = s.Objs.Pending
-		if id != sound.SoundTrollFlatus || kind != 0 || source != unit || pos != unit.PosVec || cloud == nil || cloud.ObjOwner != unit || cloud.PosVec != unit.PosVec || !cloud.Flags().Has(object.FlagActive|object.FlagPending) || cloud.UpdateData == nil {
+		if id != sound.SoundTrollFlatus || kind != 0 || source != unit || pos != unit.WorldPosition || cloud == nil || cloud.ObjOwner != unit || cloud.WorldPosition != unit.WorldPosition || !cloud.Flags().Has(object.FlagActive|object.FlagPending) || cloud.UpdateData == nil {
 			t.Fatal("actual create-before-audio/owner/native position", id, kind, source, cloud)
 		}
 		originalData = (*server.ToxicCloudUpdateData)(cloud.UpdateData)
@@ -223,7 +223,7 @@ func TestTrollDeathActualCProduction54A270(t *testing.T) {
 	}
 	var audio []*server.AudioEvent
 	s.Audio.EachEvent(func(ev *server.AudioEvent) { audio = append(audio, ev) })
-	if len(audio) != 1 || audio[0].Sound != sound.SoundTrollFlatus || audio[0].Obj != unit || audio[0].Pos != unit.PosVec || audio[0].Kind != 0 || audio[0].Code != 0 {
+	if len(audio) != 1 || audio[0].Sound != sound.SoundTrollFlatus || audio[0].Obj != unit || audio[0].Pos != unit.WorldPosition || audio[0].Kind != 0 || audio[0].Code != 0 {
 		t.Fatal("real allocated Troll AudioEvent")
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {

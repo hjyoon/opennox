@@ -93,7 +93,7 @@ func TestGoldXferNativeWrite4F6EC0PreservesPointerAndExactWire(t *testing.T) {
 	object.ObjClass = objectlib.ClassFood | objectlib.ClassPickup | objectlib.ClassClientPersist
 	object.Extent = extent
 	object.ScriptIDVal = scriptID
-	object.PosVec = types.Pointf{X: positionX, Y: positionY}
+	object.WorldPosition = types.Pointf{X: positionX, Y: positionY}
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)
@@ -261,9 +261,9 @@ func TestGoldXferNativeRead4F6EC0TransfersAmountAndRestoresCount(t *testing.T) {
 		t.Fatalf("native object-owned pointers changed")
 	}
 	if object.Extent != extent || object.ScriptIDVal != scriptID ||
-		object.PosVec != (types.Pointf{X: positionX, Y: positionY}) {
+		object.WorldPosition != (types.Pointf{X: positionX, Y: positionY}) {
 		t.Fatalf("common fields = extent %#x script %#x position %+v",
-			object.Extent, uint32(object.ScriptIDVal), object.PosVec)
+			object.Extent, uint32(object.ScriptIDVal), object.WorldPosition)
 	}
 }
 

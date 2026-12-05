@@ -32,8 +32,8 @@ func monsterActionPickupObject544B90(unit *Object, hooks monsterActionPickupObje
 	if target != nil {
 		// 00544BB4..00544BD9 retains each operation at x87 precision 53
 		// under gameplay ToZero, with no binary32 spill or FMA contraction.
-		dx := monsterMoveToRunAddChop53_544434(float64(target.PosVec.X), -float64(unit.PosVec.X))
-		dy := monsterMoveToRunAddChop53_544434(float64(target.PosVec.Y), -float64(unit.PosVec.Y))
+		dx := monsterMoveToRunAddChop53_544434(float64(target.WorldPosition.X), -float64(unit.WorldPosition.X))
+		dy := monsterMoveToRunAddChop53_544434(float64(target.WorldPosition.Y), -float64(unit.WorldPosition.Y))
 		ySquared := monsterMoveToRunSquareChop53_544434(dy)
 		xSquared := monsterMoveToRunSquareChop53_544434(dx)
 		distance := monsterMoveToRunAddChop53_544434(ySquared, xSquared)

@@ -12,8 +12,8 @@ import (
 )
 
 func TestPlayerObserverPrepare4E62F0(t *testing.T) {
-	a := &server.Object{ObjFlags: object.FlagDestroyed, PosVec: types.Pointf{X: 1, Y: 2}}
-	b := &server.Object{ObjFlags: object.FlagEnabled, PosVec: types.Pointf{X: 3, Y: 4}}
+	a := &server.Object{ObjFlags: object.FlagDestroyed, WorldPosition: types.Pointf{X: 1, Y: 2}}
+	b := &server.Object{ObjFlags: object.FlagEnabled, WorldPosition: types.Pointf{X: 3, Y: 4}}
 	c := &server.Object{ObjFlags: object.FlagDestroyed | object.FlagEnabled}
 	markers := [4]*server.Object{a, b, nil, c}
 	targets := []*server.Object{a, b}
@@ -42,7 +42,7 @@ func TestPlayerObserverPrepare4E62F0(t *testing.T) {
 	if want := []string{"sync", "camera", "set", "camera", "set"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("calls = %v, want %v", calls, want)
 	}
-	if want := []types.Pointf{a.PosVec, b.PosVec}; !reflect.DeepEqual(positions, want) {
+	if want := []types.Pointf{a.WorldPosition, b.WorldPosition}; !reflect.DeepEqual(positions, want) {
 		t.Fatalf("positions = %v, want %v", positions, want)
 	}
 }
@@ -62,12 +62,12 @@ func TestPlayerObserverPrepare4E62F0NonReplayReadsCameraOnce(t *testing.T) {
 func TestPlayerObserverClosestOwnedMonster4E6800(t *testing.T) {
 	owner := &server.Object{}
 	otherOwner := &server.Object{}
-	nonMonster := &server.Object{ObjOwner: owner, PosVec: types.Pointf{X: 1}}
-	noOwner := &server.Object{ObjClass: object.ClassMonster, PosVec: types.Pointf{X: 1}}
-	other := &server.Object{ObjClass: object.ClassMonster, ObjOwner: otherOwner, PosVec: types.Pointf{X: 1}}
-	far := &server.Object{ObjClass: object.ClassMonster, ObjOwner: owner, PosVec: types.Pointf{X: 8}}
-	tie := &server.Object{ObjClass: object.ClassMonster, ObjOwner: owner, PosVec: types.Pointf{X: -8}}
-	near := &server.Object{ObjClass: object.ClassMonster, ObjOwner: owner, PosVec: types.Pointf{X: 2}}
+	nonMonster := &server.Object{ObjOwner: owner, WorldPosition: types.Pointf{X: 1}}
+	noOwner := &server.Object{ObjClass: object.ClassMonster, WorldPosition: types.Pointf{X: 1}}
+	other := &server.Object{ObjClass: object.ClassMonster, ObjOwner: otherOwner, WorldPosition: types.Pointf{X: 1}}
+	far := &server.Object{ObjClass: object.ClassMonster, ObjOwner: owner, WorldPosition: types.Pointf{X: 8}}
+	tie := &server.Object{ObjClass: object.ClassMonster, ObjOwner: owner, WorldPosition: types.Pointf{X: -8}}
+	near := &server.Object{ObjClass: object.ClassMonster, ObjOwner: owner, WorldPosition: types.Pointf{X: 2}}
 	objects := []*server.Object{nonMonster, noOwner, other, far, tie, near}
 	center := types.Pointf{X: 0, Y: 0}
 	got := playerObserverClosestOwnedMonster_4E6800(owner, &center, func(rect types.Rectf, fn func(*server.Object) bool) {
@@ -97,9 +97,9 @@ func TestPlayerObserverClosestOwnedMonster4E6800(t *testing.T) {
 func TestPlayerObserverClosestOwnedMonster4E6800Unordered(t *testing.T) {
 	owner := &server.Object{}
 	unordered := &server.Object{
-		ObjClass: object.ClassMonster,
-		ObjOwner: owner,
-		PosVec:   types.Pointf{X: float32(math.NaN())},
+		ObjClass:      object.ClassMonster,
+		ObjOwner:      owner,
+		WorldPosition: types.Pointf{X: float32(math.NaN())},
 	}
 	center := types.Pointf{}
 	got := playerObserverClosestOwnedMonster_4E6800(owner, &center, func(_ types.Rectf, fn func(*server.Object) bool) {
@@ -112,8 +112,8 @@ func TestPlayerObserverClosestOwnedMonster4E6800Unordered(t *testing.T) {
 
 func TestPlayerObserverClosestOwnedMonster4E6800ReloadsCenter(t *testing.T) {
 	owner := &server.Object{}
-	first := &server.Object{ObjClass: object.ClassMonster, ObjOwner: owner, PosVec: types.Pointf{X: 10}}
-	second := &server.Object{ObjClass: object.ClassMonster, ObjOwner: owner, PosVec: types.Pointf{X: 21}}
+	first := &server.Object{ObjClass: object.ClassMonster, ObjOwner: owner, WorldPosition: types.Pointf{X: 10}}
+	second := &server.Object{ObjClass: object.ClassMonster, ObjOwner: owner, WorldPosition: types.Pointf{X: 21}}
 	center := types.Pointf{}
 	got := playerObserverClosestOwnedMonster_4E6800(owner, &center, func(_ types.Rectf, fn func(*server.Object) bool) {
 		fn(first)

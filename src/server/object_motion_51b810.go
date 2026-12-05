@@ -7,8 +7,8 @@ import (
 	"github.com/opennox/libs/types"
 )
 
-// IntegrateObjectMotion51B810 advances the object using GAME.EXE's
-// precision-53, round-toward-zero arithmetic and refreshes its live bounds.
+// IntegrateObjectMotion51B810 advances the object and refreshes its collision
+// bounds using the x87 arithmetic at GAME.EXE PE32 file offset 0x11B810.
 func IntegrateObjectMotion51B810(obj *Object) {
 	if obj == nil {
 		return
@@ -17,15 +17,15 @@ func IntegrateObjectMotion51B810(obj *Object) {
 	mul := pointOnLineMulChop53_57C8A0
 	spill := pointOnLineSpill57C8A0
 
-	obj.PosVec = obj.NewPos
+	obj.WorldPosition = obj.NextPosition
 	drag := float64(obj.LinearDrag)
-	vx := mul(add(float64(obj.ForceVec.X), float64(obj.VelVec.X)), drag)
-	vy := mul(add(float64(obj.ForceVec.Y), float64(obj.VelVec.Y)), drag)
-	obj.VelVec = types.Ptf(spill(vx), spill(vy))
+	velocityX := mul(add(float64(obj.MovementForce.X), float64(obj.HorizontalVelocity.X)), drag)
+	velocityY := mul(add(float64(obj.MovementForce.Y), float64(obj.HorizontalVelocity.Y)), drag)
+	obj.HorizontalVelocity = types.Ptf(spill(velocityX), spill(velocityY))
 	// 0051B83D still has the full X velocity in the FPU. Y reloads
 	// the binary32 velocity stored on the stack by 0051B836.
-	obj.NewPos.X = spill(add(vx, float64(obj.NewPos.X)))
-	obj.NewPos.Y = spill(add(float64(obj.VelVec.Y), float64(obj.NewPos.Y)))
+	obj.NextPosition.X = spill(add(velocityX, float64(obj.NextPosition.X)))
+	obj.NextPosition.Y = spill(add(float64(obj.HorizontalVelocity.Y), float64(obj.NextPosition.Y)))
 	obj.UpdateColliderAtCurrentPosition_4E7290()
 }
 
@@ -52,18 +52,18 @@ func UpdateObjectFall51B870(obj *Object, rt ObjectFallRuntime51B870) {
 	if flags.Has(object.FlagInHole) {
 		rt.Raise(obj, spill(add(float64(z), float64(obj.VerticalSpeed))))
 		vel := spill(add(float64(obj.VerticalSpeed), -1))
-		obj.ForceVec = types.Pointf{}
-		obj.VelVec = types.Pointf{}
+		obj.MovementForce = types.Pointf{}
+		obj.HorizontalVelocity = types.Pointf{}
 		obj.VerticalSpeed = vel
 
-		dx := add(float64(obj.PosVec.X), -float64(obj.ReferencePos.X))
-		dy := add(float64(obj.PosVec.Y), -float64(obj.ReferencePos.Y))
+		dx := add(float64(obj.WorldPosition.X), -float64(obj.ReferencePos.X))
+		dy := add(float64(obj.WorldPosition.Y), -float64(obj.ReferencePos.Y))
 		storedY := float64(spill(dy))
 		dist := monsterMoveForceSqrtChop53_50D50C(add(mul(dy, storedY), mul(dx, dx)))
 		if dist > 0 {
 			storedDist := float64(spill(dist))
-			obj.ForceVec.X = spill(div(mul(dx, -3), storedDist))
-			obj.ForceVec.Y = spill(div(mul(storedY, -3), storedDist))
+			obj.MovementForce.X = spill(div(mul(dx, -3), storedDist))
+			obj.MovementForce.Y = spill(div(mul(storedY, -3), storedDist))
 		}
 		// Tests of x87 C0 alone include unordered values.
 		if !(obj.Elevation >= -50) {

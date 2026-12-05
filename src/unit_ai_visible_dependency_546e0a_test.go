@@ -14,8 +14,8 @@ import (
 
 func aiVisibleDependencyPure546E0A() (*server.Object, *server.Object, *server.MonsterUpdateData, *server.AIStackItem) {
 	update := new(server.MonsterUpdateData)
-	unit := &server.Object{PosVec: types.Ptf(11, 23), UpdateData: unsafe.Pointer(update)}
-	target := &server.Object{PosVec: types.Ptf(-43, 17)}
+	unit := &server.Object{WorldPosition: types.Ptf(11, 23), UpdateData: unsafe.Pointer(update)}
+	target := &server.Object{WorldPosition: types.Ptf(-43, 17)}
 	slot := &update.AIStack[1]
 	*slot = server.AIStackItem{Action: 48, Started: 0x12345678}
 	slot.SetArgs(types.Ptf(121, 231), unsafe.Pointer(target), uint32(0xfedcba98))
@@ -49,7 +49,7 @@ func TestAIVisibleLocationDependency546E0ATruthAndCallOrder(t *testing.T) {
 			before := *slot
 			wantPoint := slot.ArgPos(0)
 			if tc.interacts {
-				wantPoint = target.PosVec
+				wantPoint = target.WorldPosition
 			}
 			var calls []string
 			got := monsterDependencyObjectAtVisibleLocation_546E0A(unit, slot,
@@ -62,7 +62,7 @@ func TestAIVisibleLocationDependency546E0ATruthAndCallOrder(t *testing.T) {
 				},
 				func(from, to types.Pointf, flags server.MapTraceFlags) bool {
 					calls = append(calls, "ray")
-					if from != unit.PosVec || to != wantPoint || flags != server.MapTraceIncludeDoors {
+					if from != unit.WorldPosition || to != wantPoint || flags != server.MapTraceIncludeDoors {
 						t.Fatalf("ray arguments differ: %v -> %v flags=%v", from, to, flags)
 					}
 					return tc.clearRay
@@ -93,7 +93,7 @@ func TestAIVisibleLocationDependency546E0ACachedSlotLiveTarget(t *testing.T) {
 		for _, replaceUpdate := range []bool{false, true} {
 			t.Run(fmt.Sprintf("interact-%t/replace-update-%t", interacts, replaceUpdate), func(t *testing.T) {
 				unit, target, update, slot := aiVisibleDependencyPure546E0A()
-				replacement := &server.Object{PosVec: types.Ptf(-89, 71)}
+				replacement := &server.Object{WorldPosition: types.Ptf(-89, 71)}
 				liveUpdate := new(server.MonsterUpdateData)
 				liveUpdate.AIStack[1] = server.AIStackItem{Action: 48, Args: [4]uintptr{9, 8, 0, 7}, Started: 6}
 				otherBefore := liveUpdate.AIStack[1]
@@ -101,7 +101,7 @@ func TestAIVisibleLocationDependency546E0ACachedSlotLiveTarget(t *testing.T) {
 				liveOrigin, savedPoint := types.Ptf(51, -61), types.Ptf(81, 91)
 				wantPoint := savedPoint
 				if interacts {
-					wantPoint = replacement.PosVec
+					wantPoint = replacement.WorldPosition
 				}
 				var calls []string
 				got := monsterDependencyObjectAtVisibleLocation_546E0A(unit, slot,
@@ -110,7 +110,7 @@ func TestAIVisibleLocationDependency546E0ACachedSlotLiveTarget(t *testing.T) {
 						if from != unit || selected != target || flags != 0 {
 							t.Fatal("callback did not receive entry target")
 						}
-						unit.PosVec = liveOrigin
+						unit.WorldPosition = liveOrigin
 						slot.SetArgs(savedPoint, unsafe.Pointer(replacement), uint32(0xfedcba98))
 						if replaceUpdate {
 							unit.UpdateData = unsafe.Pointer(liveUpdate)
@@ -124,7 +124,7 @@ func TestAIVisibleLocationDependency546E0ACachedSlotLiveTarget(t *testing.T) {
 						}
 						// A ray callback cannot cause a second target/visibility read.
 						slot.Args[0], slot.Args[2] = 0x80000000, 0
-						unit.PosVec = types.Ptf(-201, -202)
+						unit.WorldPosition = types.Ptf(-201, -202)
 						return true
 					})
 				if got != interacts || !slices.Equal(calls, []string{"interact", "ray"}) || slot.Args[0] != 0x80000000 || slot.Args[2] != 0 || slot.Args[3] != before.Args[3] || slot.Started != before.Started || slot.Action != before.Action || liveUpdate.AIStack[1] != otherBefore {
@@ -150,8 +150,8 @@ func TestAIVisibleLocationDependency546E0ARawFloatWords(t *testing.T) {
 		for _, interacts := range []bool{false, true} {
 			t.Run(fmt.Sprintf("words-%d/interact-%t", index, interacts), func(t *testing.T) {
 				unit, target, update, slot := aiVisibleDependencyPure546E0A()
-				target.PosVec = types.Ptf(math.Float32frombits(bits[0]), math.Float32frombits(bits[1]))
-				unit.PosVec = target.PosVec
+				target.WorldPosition = types.Ptf(math.Float32frombits(bits[0]), math.Float32frombits(bits[1]))
+				unit.WorldPosition = target.WorldPosition
 				high := uintptr(0x12345678)
 				high <<= 32
 				slot.Args[0], slot.Args[1] = high|uintptr(bits[0]), high|uintptr(bits[1])
@@ -231,7 +231,7 @@ func TestAIVisibleLocationDependency546E0AFaultPrefix(t *testing.T) {
 			case "live-target-cleared":
 				wantSlot.Args[2] = 0
 			case "nil-ray-after-copy":
-				wantSlot.Args[0], wantSlot.Args[1] = uintptr(math.Float32bits(target.PosVec.X)), uintptr(math.Float32bits(target.PosVec.Y))
+				wantSlot.Args[0], wantSlot.Args[1] = uintptr(math.Float32bits(target.WorldPosition.X)), uintptr(math.Float32bits(target.WorldPosition.Y))
 			}
 			panicked, returned := false, false
 			func() {

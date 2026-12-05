@@ -171,7 +171,7 @@ func (f *e2ePowderBarrelFixture) prepare() {
 		e2eError(fmt.Errorf("powder barrel requires an unenchanted, live regular-game host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	npc, monster := noxServer.NewObjectByTypeID("NPC"), noxServer.NewObjectByTypeID("Troll")
 	f.control, f.barrel = noxServer.NewObjectByTypeID("Troll"), noxServer.NewObjectByTypeID(f.kind)
 	if npc == nil || monster == nil || f.control == nil || f.barrel == nil {
@@ -189,7 +189,7 @@ func (f *e2ePowderBarrelFixture) prepare() {
 	f.center = origin
 	side := types.Ptf(-direction.Y, direction.X)
 	asObjectS(f.host).SetPos(origin.Add(direction.Mul(64)))
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(monster, nil, origin.Sub(direction.Mul(64)))
 	noxServer.CreateObjectAt(npc, nil, origin.Add(side.Mul(64)))
 	noxServer.CreateObjectAt(f.control, nil, origin.Add(direction.Mul(128)))
@@ -256,12 +256,12 @@ func (f *e2ePowderBarrelFixture) ignite() {
 	for i := range f.victims {
 		v := &f.victims[i]
 		if noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(v.unit))) == nil ||
-			!noxServer.MapTraceRay(f.center, v.unit.PosVec, server.MapTraceIncludeDoors) {
+			!noxServer.MapTraceRay(f.center, v.unit.WorldPosition, server.MapTraceIncludeDoors) {
 			e2eError(fmt.Errorf("powder barrel %s placement/client publication is not ready", v.name))
 			return
 		}
 		v.health = v.unit.HealthData.Cur
-		delta := v.unit.PosVec.Sub(f.center)
+		delta := v.unit.WorldPosition.Sub(f.center)
 		distance := float32(math.Sqrt(float64(delta.X*delta.X + delta.Y*delta.Y)))
 		raw := e2ePowderBarrelRadialDamage(distance)
 		armor, carry := float32(0), float32(0)
@@ -292,7 +292,7 @@ func (f *e2ePowderBarrelFixture) ignite() {
 	}
 	noxServer.ObjectsAddPending()
 	for unit := noxServer.Objs.First(); unit != nil; unit = unit.Next() {
-		if !f.newObject(unit) || unit.ObjectTypeC().ID() != f.breakingType || unit.PosVec != f.center {
+		if !f.newObject(unit) || unit.ObjectTypeC().ID() != f.breakingType || unit.WorldPosition != f.center {
 			continue
 		}
 		if f.source != nil || unit.UpdateData != nil || unit.ObjOwner != nil ||
@@ -332,7 +332,7 @@ func (f *e2ePowderBarrelFixture) observeHit() {
 			continue
 		}
 		if v.unit.HealthData.Cur != v.health-uint16(v.damage) || v.unit.DamageSource != f.source ||
-			v.unit.DamageType != uint32(object.DamageExplosion) || v.unit.DamageOrigin != f.source.PrevPos || v.unit.DamageFrame != f.fuse {
+			v.unit.DamageType != uint32(object.DamageExplosion) || v.unit.DamageOrigin != f.source.PreviousPosition || v.unit.DamageFrame != f.fuse {
 			e2eError(fmt.Errorf("powder barrel %s hit mismatch: HP=%d->%d want=%d source=%p/%p type=%d frame=%d fuse=%d",
 				v.name, v.health, v.unit.HealthData.Cur, v.health-uint16(v.damage), v.unit.DamageSource, f.source, v.unit.DamageType, v.unit.DamageFrame, f.fuse))
 			return
@@ -391,7 +391,7 @@ func (f *e2ePowderBarrelFixture) complete() bool {
 			continue
 		}
 		id := unit.ObjectTypeC().ID()
-		if (id == "SmallFlame" || id == "MediumFlame") && unit.PosVec.Sub(f.center).Len() <= 26 {
+		if (id == "SmallFlame" || id == "MediumFlame") && unit.WorldPosition.Sub(f.center).Len() <= 26 {
 			f.flames = append(f.flames, unit)
 		}
 	}
@@ -427,7 +427,7 @@ func (f *e2ePowderBarrelFixture) cleanup() {
 		noxServer.DelayedDelete(flame)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 	asObjectS(f.host).SetHealth(int(f.hostHP))
 }

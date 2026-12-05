@@ -112,7 +112,7 @@ func TestMonsterDyingStartOriginalNative544C40(t *testing.T) {
 			unit := &p.Unit
 			entry, alternate := &p.Updates[row.Input.Update], &p.Updates[1-row.Input.Update]
 			unit.ObjClass, unit.ObjSubClass, unit.ObjFlags = object.Class(row.Input.Class), 0xa5, 0x12000004
-			unit.PosVec = types.Ptf(321, 654)
+			unit.WorldPosition = types.Ptf(321, 654)
 			unit.UpdateData = unsafe.Pointer(entry)
 			functions := [6]unsafe.Pointer{}
 			functionIDs := map[unsafe.Pointer]int{nil: 0}
@@ -154,7 +154,7 @@ func TestMonsterDyingStartOriginalNative544C40(t *testing.T) {
 			}
 			expected := *p
 			state := func() dyingStartOriginalState544C40 {
-				v := dyingStartOriginalState544C40{Update: -1, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Position: [2]float32{unit.PosVec.X, unit.PosVec.Y}, Sounds: p.Sounds}
+				v := dyingStartOriginalState544C40{Update: -1, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Position: [2]float32{unit.WorldPosition.X, unit.WorldPosition.Y}, Sounds: p.Sounds}
 				for n := range p.Updates {
 					ud := &p.Updates[n]
 					if unit.UpdateData == unsafe.Pointer(ud) {
@@ -240,7 +240,7 @@ func TestMonsterDyingStartOriginalNative544C40(t *testing.T) {
 					unit.ObjFlags = 0x87654321
 				}
 				if a == "position" || a == "all" {
-					unit.PosVec = types.Ptf(-37.5, 19.25)
+					unit.WorldPosition = types.Ptf(-37.5, 19.25)
 				}
 			}
 			events := make([]dyingStartOriginalEvent544C40, 0)
@@ -276,7 +276,7 @@ func TestMonsterDyingStartOriginalNative544C40(t *testing.T) {
 			}
 			want := row.Result.State
 			expected.Unit.ObjClass, expected.Unit.ObjSubClass, expected.Unit.ObjFlags = object.Class(want.Class), object.SubClass(want.Subclass), object.Flags(want.Flags)
-			expected.Unit.PosVec = types.Ptf(want.Position[0], want.Position[1])
+			expected.Unit.WorldPosition = types.Ptf(want.Position[0], want.Position[1])
 			expected.Unit.UpdateData = unsafe.Pointer(&p.Updates[want.Update])
 			for n, v := range want.Updates {
 				ud := &expected.Updates[n]

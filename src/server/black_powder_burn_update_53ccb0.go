@@ -35,7 +35,7 @@ func blackPowderBurnUpdateNative53CCB0(source *Object, deps blackPowderBurnUpdat
 	}
 	if fuseFrame == deps.frame() {
 		deps.damageUnitsAround(
-			source.PosVec,
+			source.WorldPosition,
 			blackPowderBurnRadius53CCB0,
 			blackPowderBurnRadius53CCB0,
 			blackPowderBurnDamage53CCB0,

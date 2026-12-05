@@ -32,9 +32,9 @@ func armedElectricTranscript4E0B30(t *testing.T) []byte {
 		if si == 1 {
 			source.ObjClass, source.ObjSubClass = object.Class(2097154), 0x11012
 		}
-		source.PrevPos = types.Ptf(32.5, -18.25)
+		source.PreviousPosition = types.Ptf(32.5, -18.25)
 		weapon := &Object{TypeInd: 777, ObjClass: object.Class([]uint32{85458944, 0x1000000, 0x1000, 0x1000, 0x1000000}[wi]),
-			ObjSubClass: object.SubClass([]uint32{0x1000000, 0x10, 0x10000, 0x10000, 0}[wi]), ObjFlags: object.Flags(16777488), PrevPos: types.Ptf(44, 7), InitData: unsafe.Pointer(&ModifierInitData{})}
+			ObjSubClass: object.SubClass([]uint32{0x1000000, 0x10, 0x10000, 0x10000, 0}[wi]), ObjFlags: object.Flags(16777488), PreviousPosition: types.Ptf(44, 7), InitData: unsafe.Pointer(&ModifierInitData{})}
 		if wi == 0 {
 			weapon.TypeInd = 223
 		}
@@ -307,7 +307,7 @@ func TestDefaultDamageArmedElectric4E0B30AdmissionAndServices(t *testing.T) {
 				// Preserve these historical inputs and identities as independently
 				// replayed original positive controls for initialized weapons.
 				u := v.UpdateDataMonster()
-				if !ok || rejected || v.HealthData.Cur != 188 || v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || (shape != "world-weapon" && v.DamageOrigin != a.PrevPos) || u.LastHitKind != 1 || u.LastHitCode != uint32(w.TypeInd) {
+				if !ok || rejected || v.HealthData.Cur != 188 || v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || (shape != "world-weapon" && v.DamageOrigin != a.PreviousPosition) || u.LastHitKind != 1 || u.LastHitCode != uint32(w.TypeInd) {
 					t.Fatal("world electric control")
 				}
 				return

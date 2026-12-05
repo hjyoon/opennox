@@ -21,8 +21,8 @@ func TestMapgenWaypointLifetime316TransferredCAllocation(t *testing.T) {
 		t.Fatal("native generated-waypoint allocator returned nil")
 	}
 	first.Index, second.Index = 101, 102
-	first.PosVec = types.Ptf(1079, 1000)
-	second.PosVec = types.Ptf(1109, 1000)
+	first.WorldPosition = types.Ptf(1079, 1000)
+	second.WorldPosition = types.Ptf(1109, 1000)
 	first.LinkCount, second.LinkCount = 1, 1
 	first.PendingLinkIndices[0], second.PendingLinkIndices[0] = 102, 101
 	first.Links[0].Ind, second.Links[0].Ind = 2, 2
@@ -36,7 +36,7 @@ func TestMapgenWaypointLifetime316TransferredCAllocation(t *testing.T) {
 	if s.WPs.Pending != nil || s.WPs.ByInd(int(first.Index)) != first || s.WPs.ByInd(int(second.Index)) != second {
 		t.Fatal("generated waypoint publication changed identities")
 	}
-	if first.PosVec != types.Ptf(1079, 1000) || second.PosVec != types.Ptf(1109, 1000) {
+	if first.WorldPosition != types.Ptf(1079, 1000) || second.WorldPosition != types.Ptf(1109, 1000) {
 		t.Fatal("generated waypoint publication changed positions")
 	}
 	s.Nox_xxx_waypointDeleteAll_579DD0()

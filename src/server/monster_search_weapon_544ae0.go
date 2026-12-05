@@ -31,7 +31,7 @@ func (state *MonsterWeaponSearchState544AE0) search544AE0(unit *Object, radius f
 		return nil
 	}
 	*state = MonsterWeaponSearchState544AE0{BestDistance: 10000000}
-	hooks.eachInCircle(unit.PosVec, radius, func(candidate *Object) bool {
+	hooks.eachInCircle(unit.WorldPosition, radius, func(candidate *Object) bool {
 		state.consider544B20(candidate, unit, hooks.classCanUse, hooks.canInteract)
 		return true
 	})
@@ -44,8 +44,8 @@ func (state *MonsterWeaponSearchState544AE0) consider544B20(candidate, unit *Obj
 		!classCanUse(candidate, player.Warrior) || !canInteract(unit, candidate, 0) {
 		return
 	}
-	dx := monsterEdibleSubtract544A40(float64(candidate.PosVec.X), float64(unit.PosVec.X))
-	dy := monsterEdibleSubtract544A40(float64(candidate.PosVec.Y), float64(unit.PosVec.Y))
+	dx := monsterEdibleSubtract544A40(float64(candidate.WorldPosition.X), float64(unit.WorldPosition.X))
+	dy := monsterEdibleSubtract544A40(float64(candidate.WorldPosition.Y), float64(unit.WorldPosition.Y))
 	distance := monsterMoveToRunAddChop53_544434(monsterMoveToRunSquareChop53_544434(dy), monsterMoveToRunSquareChop53_544434(dx))
 	if !(distance >= float64(state.BestDistance)) {
 		state.BestDistance = float32(monsterMoveToRunSpill544440(distance))

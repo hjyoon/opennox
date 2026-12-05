@@ -48,7 +48,7 @@ func dropOwnedCrownsNative4ED050(
 			return (*CrownUpdateData)(obj.UpdateData)
 		},
 		ownerPosition: func(obj *Object) *types.Pointf {
-			return &obj.PosVec
+			return &obj.WorldPosition
 		},
 		dropCrown: deps.dropCrown,
 		storePickupTarget: func(update *CrownUpdateData, target *Object) {

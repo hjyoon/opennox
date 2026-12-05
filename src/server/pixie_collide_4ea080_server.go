@@ -69,7 +69,7 @@ func pixieCollideNative4EA080(
 			return int16(obj.Direction1)
 		},
 		checkDirection: func(target *Object, direction int16, source *Object) int32 {
-			return deps.checkDirection(target.PosVec, direction, source.PosVec)
+			return deps.checkDirection(target.WorldPosition, direction, source.WorldPosition)
 		},
 		loadDamage: func(data *ProjectileCollideData) int32 {
 			return data.Damage
@@ -82,17 +82,17 @@ func pixieCollideNative4EA080(
 		delayedDelete: deps.delayedDelete,
 		wallReflect:   deps.wallReflect,
 		vectorDirection: func(obj *Object) int32 {
-			return directionFromVector509ED0(obj.VelVec.X, obj.VelVec.Y)
+			return directionFromVector509ED0(obj.HorizontalVelocity.X, obj.HorizontalVelocity.Y)
 		},
-		loadVelocityX: func(obj *Object) float32 { return obj.VelVec.X },
-		loadVelocityY: func(obj *Object) float32 { return obj.VelVec.Y },
-		loadNewPosX:   func(obj *Object) float32 { return obj.NewPos.X },
-		loadNewPosY:   func(obj *Object) float32 { return obj.NewPos.Y },
+		loadVelocityX: func(obj *Object) float32 { return obj.HorizontalVelocity.X },
+		loadVelocityY: func(obj *Object) float32 { return obj.HorizontalVelocity.Y },
+		loadNewPosX:   func(obj *Object) float32 { return obj.NextPosition.X },
+		loadNewPosY:   func(obj *Object) float32 { return obj.NextPosition.Y },
 		storeDirection2: func(obj *Object, direction uint16) {
 			obj.Direction2 = Dir16(direction)
 		},
-		storeNewPosX: func(obj *Object, value float32) { obj.NewPos.X = value },
-		storeNewPosY: func(obj *Object, value float32) { obj.NewPos.Y = value },
+		storeNewPosX: func(obj *Object, value float32) { obj.NextPosition.X = value },
+		storeNewPosY: func(obj *Object, value float32) { obj.NextPosition.Y = value },
 		floatToInt:   deps.floatToInt,
 		damageMap: func(x, y, damage int32, damageType uint32, source *Object) {
 			deps.damageMap(x, y, damage, object.DamageType(damageType), source)

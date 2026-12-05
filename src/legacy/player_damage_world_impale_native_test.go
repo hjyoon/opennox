@@ -60,7 +60,7 @@ func TestPlayerDamageSpikesCollisionCRecords4E17B0(t *testing.T) {
 				}
 				before := *w
 				ccall.CallVoidPtr3(callback, unsafe.Pointer(w), unsafe.Pointer(v), nil)
-				if v.HealthData.Cur != hazard.hp || v.DamageSource != w || v.DamageType != 3 || v.DamageOrigin != w.PrevPos ||
+				if v.HealthData.Cur != hazard.hp || v.DamageSource != w || v.DamageType != 3 || v.DamageOrigin != w.PreviousPosition ||
 					v.DamageFrame != 1400 || *w != before || data.Damage != hazard.damage || data.Reserved != [3]uint8{4, 5, 6} {
 					t.Fatalf("actual C collision: player=%p parent=%p hazard=%p HP=%d want=%d raw-byte=%d", v, a, w, v.HealthData.Cur, hazard.hp, hazard.damage)
 				}

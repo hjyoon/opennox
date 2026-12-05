@@ -53,8 +53,8 @@ func TestRawSkeletonPinnedGoHeap4E23C0(t *testing.T) {
 			target.UpdateData = unsafe.Pointer(update)
 			target.Direction1 = 0xffff
 			update.AnimationFrameCount, update.AnimationFrame = 100, 80
-			*(*uint32)(unsafe.Pointer(&source.PrevPos.X)) = 0x7fa12345
-			*(*uint32)(unsafe.Pointer(&source.PrevPos.Y)) = 0x80000000
+			*(*uint32)(unsafe.Pointer(&source.PreviousPosition.X)) = 0x7fa12345
+			*(*uint32)(unsafe.Pointer(&source.PreviousPosition.Y)) = 0x80000000
 			var pin runtime.Pinner
 			for _, value := range []any{target, source, update, alternate} {
 				pin.Pin(value)
@@ -74,7 +74,7 @@ func TestRawSkeletonPinnedGoHeap4E23C0(t *testing.T) {
 					}
 					return 0, true
 				case 0x4e243f:
-					if len(a) != 3 || a[0].Pointer != unsafe.Pointer(&target.PosVec) || a[1].Word != 0xffffffff || *(*[2]uint32)(a[2].Pointer) != [2]uint32{0x7fa12345, 0x80000000} {
+					if len(a) != 3 || a[0].Pointer != unsafe.Pointer(&target.WorldPosition) || a[1].Word != 0xffffffff || *(*[2]uint32)(a[2].Pointer) != [2]uint32{0x7fa12345, 0x80000000} {
 						t.Fatal("actual point pointers, signed direction and raw coordinate bits")
 					}
 					return 0x80000101, true

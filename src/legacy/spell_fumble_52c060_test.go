@@ -32,7 +32,7 @@ func TestFumbleCastGoEntryPreservesTarget52C060(t *testing.T) {
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 	defer freeArg()
 	*target = server.Object{ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(0x2000)}
-	*caster = server.Object{PosVec: types.Ptf(123.5, -456.25)}
+	*caster = server.Object{WorldPosition: types.Ptf(123.5, -456.25)}
 	*arg = server.SpellAcceptArg{Obj: target, Pos: types.Ptf(-1000, 2000)}
 	before := *arg
 	if unsafe.Sizeof(uintptr(0)) == 8 {

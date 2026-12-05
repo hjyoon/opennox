@@ -8,10 +8,10 @@ type chakramRandomReflectNativeDeps4EB3E0 struct {
 // chakramRandomReflectNative4EB3E0 preserves GAME.EXE 004EB3E0 with native
 // Object pointers and the original PC53/toward-zero arithmetic. The velocity
 // length and both final components are spilled to binary32. Both positions
-// are reset from the live PrevPos before the movement update callback runs.
+// are reset from the live PreviousPosition before the movement update callback runs.
 func chakramRandomReflectNative4EB3E0(obj *Object, deps chakramRandomReflectNativeDeps4EB3E0) {
-	velocityX := obj.VelVec.X
-	velocityY := obj.VelVec.Y
+	velocityX := obj.HorizontalVelocity.X
+	velocityY := obj.HorizontalVelocity.Y
 	x := float64(velocityX)
 	y := float64(velocityY)
 	mul, add := objectForceMul53_52DF80, objectForceAdd53_52DF80
@@ -21,10 +21,10 @@ func chakramRandomReflectNative4EB3E0(obj *Object, deps chakramRandomReflectNati
 	direction := directionFromVector509ED0(velocityX, velocityY)
 	randomized := uint8(deps.randomInt(-64, 64) + direction + 128)
 	cosine, sine := SinCosDir(randomized)
-	obj.VelVec.X = spill(mul(speed, objectForceMemory32_52DF80(cosine)))
-	obj.VelVec.Y = spill(mul(speed, objectForceMemory32_52DF80(sine)))
-	obj.NewPos = obj.PrevPos
-	obj.PosVec = obj.PrevPos
+	obj.HorizontalVelocity.X = spill(mul(speed, objectForceMemory32_52DF80(cosine)))
+	obj.HorizontalVelocity.Y = spill(mul(speed, objectForceMemory32_52DF80(sine)))
+	obj.NextPosition = obj.PreviousPosition
+	obj.WorldPosition = obj.PreviousPosition
 	deps.moveUpdate(obj)
 }
 

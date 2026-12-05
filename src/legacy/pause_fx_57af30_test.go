@@ -35,7 +35,7 @@ func pauseFXTestRuntime57AF30() pauseFXRuntime57AF30 {
 }
 
 func TestPauseFXStart57AF30LevelUpPreservesNativeObjectsAndOrder(t *testing.T) {
-	unit := &server.Object{PosVec: types.Pointf{X: 12.5, Y: 34.5}, NetCode: 0xfedcba98}
+	unit := &server.Object{WorldPosition: types.Pointf{X: 12.5, Y: 34.5}, NetCode: 0xfedcba98}
 	effect := new(server.Object)
 	state := pauseFXState57AF30{}
 	runtime := pauseFXTestRuntime57AF30()
@@ -119,7 +119,7 @@ func TestPauseFXStart57AF30LevelUpPreservesNativeObjectsAndOrder(t *testing.T) {
 
 func TestPauseFXStart57AF30ModesAndMissingUnit(t *testing.T) {
 	t.Run("oblivion", func(t *testing.T) {
-		unit := &server.Object{PosVec: types.Pointf{X: 1, Y: 2}}
+		unit := &server.Object{WorldPosition: types.Pointf{X: 1, Y: 2}}
 		effect := new(server.Object)
 		state := pauseFXState57AF30{}
 		runtime := pauseFXTestRuntime57AF30()
@@ -146,7 +146,7 @@ func TestPauseFXStart57AF30ModesAndMissingUnit(t *testing.T) {
 	})
 
 	t.Run("reuse", func(t *testing.T) {
-		unit := &server.Object{PosVec: types.Pointf{X: 7, Y: 8}}
+		unit := &server.Object{WorldPosition: types.Pointf{X: 7, Y: 8}}
 		effect := new(server.Object)
 		state := pauseFXState57AF30{unit: unit, effect: effect}
 		runtime := pauseFXTestRuntime57AF30()
@@ -222,7 +222,7 @@ func TestPauseFXStart57AF30HonorsActiveAndGlobalPauseGuards(t *testing.T) {
 }
 
 func TestPauseFXFinish57B0A0RestoresPlayerAndPause(t *testing.T) {
-	unit := &server.Object{PosVec: types.Pointf{X: 45, Y: 67}}
+	unit := &server.Object{WorldPosition: types.Pointf{X: 45, Y: 67}}
 	effect := new(server.Object)
 	state := pauseFXState57AF30{active: true, timed: true, mode: 0, started: 99, unit: unit, effect: effect}
 	runtime := pauseFXTestRuntime57AF30()

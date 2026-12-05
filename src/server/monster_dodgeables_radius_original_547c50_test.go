@@ -27,7 +27,7 @@ func TestMonsterDodgeablesOriginalRadius547C50(t *testing.T) {
 	update, free := alloc.NewHigh(MonsterUpdateData{})
 	t.Cleanup(free)
 	unit.ObjClass, unit.UpdateData = object.ClassMonster, unsafe.Pointer(update)
-	unit.PosVec = types.Ptf(math.Float32frombits(1153884160), math.Float32frombits(1167323136))
+	unit.WorldPosition = types.Ptf(math.Float32frombits(1153884160), math.Float32frombits(1167323136))
 	unit.Direction1 = 0
 	unit.Shape.Circle.Radius = math.Float32frombits(1082130432)
 	unit.SpeedCur = math.Float32frombits(0x3f123456)
@@ -53,13 +53,13 @@ func TestMonsterDodgeablesOriginalRadius547C50(t *testing.T) {
 		},
 		TraceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
 			probes++
-			if from != unit.PosVec || math.Float32bits(to.X) != 1153884160 || math.Float32bits(to.Y) != 1167299390 || flags != MapTraceIncludeDoors {
+			if from != unit.WorldPosition || math.Float32bits(to.X) != 1153884160 || math.Float32bits(to.Y) != 1167299390 || flags != MapTraceIncludeDoors {
 				t.Errorf("original radius176 destination mismatch: got=%08x/%08x want=%08x/%08x radius=%08x unrelatedSpeed=%08x", math.Float32bits(to.X), math.Float32bits(to.Y), uint32(1153884160), uint32(1167299390), math.Float32bits(unit.Shape.Circle.Radius), math.Float32bits(unit.SpeedCur))
 			}
 			return true
 		},
 		TraceObstacles: func(got *Object, from, to types.Pointf) bool {
-			if got != unit || from != unit.PosVec || to != want {
+			if got != unit || from != unit.WorldPosition || to != want {
 				t.Error("original obstacle destination")
 			}
 			return true

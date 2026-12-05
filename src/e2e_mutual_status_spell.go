@@ -93,7 +93,7 @@ func (f *e2eMutualStatusFixture) prepare() {
 		e2eError(fmt.Errorf("status spell needs a live unenchanted host"))
 		return
 	}
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	origin, dir, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
 		e2eError(err)
@@ -105,7 +105,7 @@ func (f *e2eMutualStatusFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	// Stay in the open half of the verified lane so a wall's visibility mask
 	// cannot hide the NPC's front-effect sprite from the pixel observer.
 	noxServer.CreateObjectAt(f.npc, nil, origin.Add(dir.Mul(64)))
@@ -195,7 +195,7 @@ func (f *e2eMutualStatusFixture) prepare() {
 
 func (f *e2eMutualStatusFixture) beginCast() {
 	dr := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target)))
-	if dr == nil || dr.Buffs != 0 || f.target.Buffs != 0 || f.caster.Buffs != 0 || !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, 0) {
+	if dr == nil || dr.Buffs != 0 || f.target.Buffs != 0 || f.caster.Buffs != 0 || !noxServer.MapTraceRay(f.caster.WorldPosition, f.target.WorldPosition, 0) {
 		e2eError(fmt.Errorf("status target was not published/clear"))
 		return
 	}
@@ -306,7 +306,7 @@ func (f *e2eMutualStatusFixture) complete() bool {
 		e2eQueueInput(&seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: false})
 		f.keepPressed = false
 	} else if noxServer.Frame()-f.keepFrame >= 300 {
-		pos := noxClient.Viewport().ToScreenPos(image.Pt(int(f.host.PosVec.X)+16, int(f.host.PosVec.Y)))
+		pos := noxClient.Viewport().ToScreenPos(image.Pt(int(f.host.WorldPosition.X)+16, int(f.host.WorldPosition.Y)))
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: pos}, &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
 		f.keepFrame, f.keepPressed = noxServer.Frame(), true
 	}
@@ -397,7 +397,7 @@ func (f *e2eMutualStatusFixture) cleanup() {
 	f.active = false
 	noxServer.DelayedDelete(f.npc)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Only placement and waiting AI are setup. The regular spell selector, owned

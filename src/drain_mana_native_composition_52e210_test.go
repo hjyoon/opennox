@@ -138,9 +138,9 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 	*targetUpdate = server.PlayerUpdateData{Player: targetInfo, ManaCur: 5, ManaPrev: 5, ManaMax: 10, State: server.PlayerState13}
 	*obelisk = server.ObeliskUpdateData{Mana: 20}
 	s.Players.ClassStatsMult(playerlib.Warrior).Mana = 1.5
-	source.UpdateData, source.PosVec, source.PrevPos = unsafe.Pointer(update), types.Ptf(100, 200), types.Ptf(90, 190)
-	target.UpdateData, target.ObjSubClass, target.PosVec = unsafe.Pointer(obelisk), object.SubClass(8), types.Ptf(200, 200)
-	previous.PosVec = types.Ptf(220, 200)
+	source.UpdateData, source.WorldPosition, source.PreviousPosition = unsafe.Pointer(update), types.Ptf(100, 200), types.Ptf(90, 190)
+	target.UpdateData, target.ObjSubClass, target.WorldPosition = unsafe.Pointer(obelisk), object.SubClass(8), types.Ptf(200, 200)
+	previous.WorldPosition = types.Ptf(220, 200)
 	if mode == "player-exhaustion" || mode == "glyph-nil-player" {
 		target.ObjClass = object.ClassPlayer
 		target.ObjSubClass = 0
@@ -165,7 +165,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 	if mode == "full-dword" {
 		obelisk.Mana = 100000
 	}
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_DRAIN_MANA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Target: previous, CastOrigin: source.PosVec, StartFrame: 150, ExpirationFrame: 0x87654321, EffectData0: int32(math.Float32bits(.25)), StateFlags: 0x77556601}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_DRAIN_MANA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, Target: previous, CastOrigin: source.WorldPosition, StartFrame: 150, ExpirationFrame: 0x87654321, EffectData0: int32(math.Float32bits(.25)), StateFlags: 0x77556601}
 	if mode == "full-dword" || mode == "precision-balance" {
 		r.EffectData0 = 0
 	}
@@ -182,7 +182,7 @@ func TestSpellDrainManaPublicCNativeComposition52E210(t *testing.T) {
 		r.GlyphCastMode = 1
 	}
 	if mode != "no-target-stop" && mode != "recent-guard" && mode != "moved-monster" {
-		target.NewPos = target.PosVec
+		target.NextPosition = target.WorldPosition
 		target.ObjFlags = object.FlagActive | object.FlagEnabled
 		target.Shape.Kind = server.ShapeKindCircle
 		target.Shape.Circle.Radius = 1

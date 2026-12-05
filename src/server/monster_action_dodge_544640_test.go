@@ -16,7 +16,7 @@ func monsterActionDodgeTestUnit544640(t *testing.T) *Object {
 	unit := monsterActionTestObject50A910(t)
 	unit.SpeedBase = 1
 	unit.SpeedCur = 3
-	unit.PosVec = types.Ptf(100, 200)
+	unit.WorldPosition = types.Ptf(100, 200)
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_DODGE)
@@ -107,10 +107,10 @@ func TestMonsterActionDodge544640UpdatesNativeVelocity(t *testing.T) {
 	if got := math.Float32bits(unit.SpeedCur); got != 0x40a80000 {
 		t.Fatalf("SpeedCur bits = %#08x, want 0x40a80000", got)
 	}
-	if got := math.Float32bits(unit.VelVec.X); got != 0x40499958 {
+	if got := math.Float32bits(unit.HorizontalVelocity.X); got != 0x40499958 {
 		t.Fatalf("VelVec.X bits = %#08x, want 0x40499958", got)
 	}
-	if got := math.Float32bits(unit.VelVec.Y); got != 0x4086663b {
+	if got := math.Float32bits(unit.HorizontalVelocity.Y); got != 0x4086663b {
 		t.Fatalf("VelVec.Y bits = %#08x, want 0x4086663b", got)
 	}
 	if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unit.UpdateData) <= uintptr(^uint32(0)) {

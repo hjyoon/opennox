@@ -79,8 +79,8 @@ func TestPointShapeOriginal547DB0(t *testing.T) {
 			for _, row := range pointShapeOriginalRows547DB0(t) {
 				t.Run(row.Input.Name, func(t *testing.T) {
 					w := newDodgeWorld547C50(t, dodgeRow547C50{})
-					w.Unit.PosVec = types.Ptf(-73, 129) // Guard unrelated current position; original reads NewPos.
-					w.Unit.NewPos = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
+					w.Unit.WorldPosition = types.Ptf(-73, 129) // Guard unrelated current position; original reads NextPosition.
+					w.Unit.NextPosition = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
 					w.Unit.Shape.Kind = server.ShapeKind(row.Input.Kind)
 					w.Unit.Shape.Circle.RadiusSquared = math.Float32frombits(row.Input.Radius2)
 					fields := []*float32{&w.Unit.Shape.Box.NorthX, &w.Unit.Shape.Box.NorthY, &w.Unit.Shape.Box.WestX, &w.Unit.Shape.Box.WestY, &w.Unit.Shape.Box.EastX, &w.Unit.Shape.Box.EastY}

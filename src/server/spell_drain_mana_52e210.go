@@ -153,15 +153,15 @@ func spellDrainManaClosestPoint52E610(point *types.Pointf, caster *Object, rt Sp
 			}
 			weight = .5
 		}
-		dx := drainManaSubtract52E210(float64(s.Center.X), float64(target.PosVec.X), rt)
-		dy := drainManaSubtract52E210(float64(s.Center.Y), float64(target.PosVec.Y), rt)
+		dx := drainManaSubtract52E210(float64(s.Center.X), float64(target.WorldPosition.X), rt)
+		dy := drainManaSubtract52E210(float64(s.Center.Y), float64(target.WorldPosition.Y), rt)
 		ySquare := drainManaMultiply52E450(dy, dy, rt)
 		xSquare := drainManaMultiply52E450(dx, dx, rt)
 		score := drainManaMultiply52E450(drainManaAdd52E210(ySquare, xSquare, rt), weight, rt)
 		// FST saves the binary32 score before the unspilled PC53 comparison
 		// and trace. The saved score survives callback scratch mutations.
 		stored := drainManaSpill52E210(score, rt)
-		if !(score >= float64(s.Nearest)) && rt.TraceRay(s.Center, target.PosVec, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
+		if !(score >= float64(s.Nearest)) && rt.TraceRay(s.Center, target.WorldPosition, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 			s.Target, s.Nearest = target, stored
 		}
 		return true
@@ -248,7 +248,7 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 	if record.GlyphCastMode != 0 {
 		point := record.CastOrigin
 		if caster != nil {
-			point = caster.PosVec
+			point = caster.WorldPosition
 		}
 		if target := spellDrainManaClosestPoint52E610(&point, caster, rt); target != nil {
 			rt.SubMana(target, 50)
@@ -263,12 +263,12 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 		return 1
 	}
 	caster = record.Caster
-	dx := drainManaSubtract52E210(float64(record.CastOrigin.X), float64(caster.PosVec.X), rt)
+	dx := drainManaSubtract52E210(float64(record.CastOrigin.X), float64(caster.WorldPosition.X), rt)
 	if !(dx >= 0) {
 		dx = -dx
 	}
 	x := drainManaSpill52E210(dx, rt)
-	dy := drainManaSubtract52E210(float64(record.CastOrigin.Y), float64(caster.PosVec.Y), rt)
+	dy := drainManaSubtract52E210(float64(record.CastOrigin.Y), float64(caster.WorldPosition.Y), rt)
 	if !(dy >= 0) {
 		dy = -dy
 	}
@@ -277,7 +277,7 @@ func SpellDrainManaUpdate52E210(record *DurSpell, rt SpellDrainManaRuntime52E210
 		return 1
 	}
 	caster = record.Caster
-	record.Target = spellDrainManaClosestPoint52E610(&caster.PosVec, caster, rt)
+	record.Target = spellDrainManaClosestPoint52E610(&caster.WorldPosition, caster, rt)
 	if record.Target == nil {
 		if previous := rt.LoadRayTarget(record); previous != nil {
 			rt.StopRay(record, previous)

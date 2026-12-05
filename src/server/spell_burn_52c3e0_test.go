@@ -30,7 +30,7 @@ func TestBurnCastNativePointersLiveOrder52C3E0(t *testing.T) {
 		t.Run(fmt.Sprintf("glyph-%t", isGlyph), func(t *testing.T) {
 			second := burnCastAlloc52C3E0(t, Object{BounceScaleBits: 123})
 			owner := burnCastAlloc52C3E0(t, Object{OwnedFirst: second})
-			caster := burnCastAlloc52C3E0(t, Object{TypeInd: 12, PosVec: types.Ptf(10, 20)})
+			caster := burnCastAlloc52C3E0(t, Object{TypeInd: 12, WorldPosition: types.Ptf(10, 20)})
 			if isGlyph {
 				caster.TypeInd = 11
 			}
@@ -63,10 +63,10 @@ func TestBurnCastNativePointersLiveOrder52C3E0(t *testing.T) {
 					events = append(events, "lookup:"+key)
 					switch key {
 					case "Glyph":
-						caster.PosVec, arg.Pos = types.Ptf(50, 60), types.Ptf(70, 80)
+						caster.WorldPosition, arg.Pos = types.Ptf(50, 60), types.Ptf(70, 80)
 						return 11
 					case "MediumFlame":
-						caster.PosVec, arg.Pos = types.Ptf(90, 100), types.Ptf(110, 120)
+						caster.WorldPosition, arg.Pos = types.Ptf(90, 100), types.Ptf(110, 120)
 						return 23
 					default:
 						t.Fatal(key)
@@ -86,7 +86,7 @@ func TestBurnCastNativePointersLiveOrder52C3E0(t *testing.T) {
 					if kind != 23 {
 						t.Fatalf("local allocation DWORD=%08x", kind)
 					}
-					caster.PosVec, arg.Pos = types.Ptf(150, 160), types.Ptf(170, 180)
+					caster.WorldPosition, arg.Pos = types.Ptf(150, 160), types.Ptf(170, 180)
 					return flame
 				},
 				createAt: func(got, by *Object, pos types.Pointf) {
@@ -98,11 +98,11 @@ func TestBurnCastNativePointersLiveOrder52C3E0(t *testing.T) {
 					if got != flame || by != caster || by == owner || pos != want || arg.Obj != second {
 						t.Fatalf("placement=%p/%p/%v want=%v", got, by, pos, want)
 					}
-					flame.PosVec = types.Ptf(200, 220)
+					flame.WorldPosition = types.Ptf(200, 220)
 				},
 				balance: func(key string) float64 {
 					events = append(events, "balance:"+key)
-					if key != "BurnDuration" || flame.PosVec != types.Ptf(200, 220) {
+					if key != "BurnDuration" || flame.WorldPosition != types.Ptf(200, 220) {
 						t.Fatal("balance before placement")
 					}
 					return 2.50000001 // Binary32 chop spills 2.5; integer chop keeps 2.
@@ -112,7 +112,7 @@ func TestBurnCastNativePointersLiveOrder52C3E0(t *testing.T) {
 					if got != flame || delay != 2 {
 						t.Fatalf("decay=%p/%08x", got, delay)
 					}
-					flame.PosVec = types.Ptf(250, 260)
+					flame.WorldPosition = types.Ptf(250, 260)
 				},
 				spark: func(pos types.Pointf, count byte) {
 					events = append(events, "spark")
@@ -142,7 +142,7 @@ func TestBurnCastNativePointersLiveOrder52C3E0(t *testing.T) {
 				want = append(want, "trace")
 			}
 			want = append(want, "flame.load", "lookup:MediumFlame", "flame.store", "new", "create", "balance:BurnDuration", "decay", "spark", "cast-sound", "audio")
-			wantCaster.PosVec, wantFlame.PosVec, wantArg.Pos = types.Ptf(150, 160), types.Ptf(250, 260), types.Ptf(270, 280)
+			wantCaster.WorldPosition, wantFlame.WorldPosition, wantArg.Pos = types.Ptf(150, 160), types.Ptf(250, 260), types.Ptf(270, 280)
 			if got != 1 || !reflect.DeepEqual(events, want) || *second != beforeSecond || *owner != beforeOwner ||
 				*caster != wantCaster || *flame != wantFlame || *arg != wantArg || *glyphCache != 0x1000b || *flameCache != 0x80000017 {
 				t.Fatalf("result/order/raw records=%d/%v want=%v", got, events, want)
@@ -156,7 +156,7 @@ func TestBurnCastCacheAndAllocation52C3E0(t *testing.T) {
 		for _, allocated := range []bool{false, true} {
 			t.Run(fmt.Sprintf("cache-%08x/allocated-%t", word, allocated), func(t *testing.T) {
 				glyph, flameKind := word, word
-				flame, caster := &Object{}, &Object{TypeInd: uint16(word), PosVec: types.Ptf(10, 20)}
+				flame, caster := &Object{}, &Object{TypeInd: uint16(word), WorldPosition: types.Ptf(10, 20)}
 				arg := &SpellAcceptArg{Obj: flame, Pos: types.Ptf(30, 40)}
 				beforeFlame, beforeCaster, beforeArg := *flame, *caster, *arg
 				glyphLoads, flameLoads, lookups, stores, traces, allocations, placements, balances, decays, sparks, sounds, audios := 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
@@ -179,7 +179,7 @@ func TestBurnCastCacheAndAllocation52C3E0(t *testing.T) {
 					},
 					traceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
 						traces++
-						if from != caster.PosVec || to != arg.Pos || flags != 9 {
+						if from != caster.WorldPosition || to != arg.Pos || flags != 9 {
 							t.Fatal("wrong trace")
 						}
 						return true
@@ -198,7 +198,7 @@ func TestBurnCastCacheAndAllocation52C3E0(t *testing.T) {
 						placements++
 						want := arg.Pos
 						if uint32(caster.TypeInd) == glyph {
-							want = caster.PosVec
+							want = caster.WorldPosition
 						}
 						if got != flame || by != caster || pos != want {
 							t.Fatal("wrong placement")
@@ -219,7 +219,7 @@ func TestBurnCastCacheAndAllocation52C3E0(t *testing.T) {
 					},
 					spark: func(pos types.Pointf, count byte) {
 						sparks++
-						if pos != flame.PosVec || count != 64 {
+						if pos != flame.WorldPosition || count != 64 {
 							t.Fatal("wrong spark")
 						}
 					},

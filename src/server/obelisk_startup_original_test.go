@@ -173,7 +173,7 @@ func testObeliskOriginal(t *testing.T, row obeliskRowOriginal) {
 	obelisk := objs[0]
 	positions := [5][2]uint32{i.Source, i.Position, i.Position2, {0, 0}, {0, 0}}
 	for n, p := range objs {
-		p.PosVec = rigidPointOriginal(positions[n])
+		p.WorldPosition = rigidPointOriginal(positions[n])
 		p.ObjClass = object.Class([5]uint32{0, 4, 4, i.ItemClass, 0x1000}[n])
 		if !i.ZeroObjects {
 			p.PendingSyncMask = 0x11223344

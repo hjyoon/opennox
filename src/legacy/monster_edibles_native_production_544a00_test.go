@@ -69,7 +69,7 @@ func TestMonsterSearchEdibleNativeProduction544A00(t *testing.T) {
 	s, unit, update, owner := monsterMainBlockLegacyFixture547210(t)
 	food, freeFood := alloc.NewHigh(server.Object{})
 	defer freeFood()
-	*food = server.Object{ObjClass: object.ClassFood, ObjFlags: object.FlagActive | object.FlagEnabled, PosVec: types.Ptf(320, 300), NewPos: types.Ptf(320, 300)}
+	*food = server.Object{ObjClass: object.ClassFood, ObjFlags: object.FlagActive | object.FlagEnabled, WorldPosition: types.Ptf(320, 300), NextPosition: types.Ptf(320, 300)}
 	food.Shape.Kind = server.ShapeKindCenter
 	flags := noxflags.GameFlag(0)
 	found := true

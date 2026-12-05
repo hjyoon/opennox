@@ -102,7 +102,7 @@ func TestObeliskCEntryOriginal(t *testing.T) {
 			wand, wandFrame := obeliskCFrameOriginal[server.WandUseData](t)
 			attrs, attrsFrame := obeliskCFrameOriginal[server.ModifierInitData](t)
 			effect, effectFrame := obeliskCFrameOriginal[server.ModifierEff](t)
-			owner.PosVec = rigidNativePoint(i.Source)
+			owner.WorldPosition = rigidNativePoint(i.Source)
 			owner.UpdateData = unsafe.Pointer(mana)
 			owner.StateFrame = i.LastFrame
 			item.ObjClass, item.ObjSubClass = object.Class(i.ItemClass), object.SubClass(i.ItemSubclass)

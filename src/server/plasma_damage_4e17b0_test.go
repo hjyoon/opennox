@@ -43,7 +43,7 @@ func TestPlasmaDamageNative4E17B0UnitPairs(t *testing.T) {
 					} else if handled, result := PlayerDamageNative4E17B0(target, source, nil, 9, object.DamagePlasma, prefix); !handled || !result {
 						t.Fatal("player/NPC Plasma prefix rejected")
 					}
-					if target.HealthData.Cur != want || source.HealthData.Cur != 200 || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 14 || target.DamageFrame != 1400 {
+					if target.HealthData.Cur != want || source.HealthData.Cur != 200 || target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != 14 || target.DamageFrame != 1400 {
 						t.Fatalf("hit=%d HP=%d source=%p type=%d frame=%d", hit, target.HealthData.Cur, target.DamageSource, target.DamageType, target.DamageFrame)
 					}
 					if to != "player" {
@@ -101,7 +101,7 @@ func TestPlasmaDamageNative4E17B0ReflectAndPhysicalShield(t *testing.T) {
 						return false
 					}
 					r.BlockDirection = func(got *Object, pos types.Pointf) bool {
-						if got != target || pos != source.PrevPos {
+						if got != target || pos != source.PreviousPosition {
 							t.Fatal("Plasma used Reflect facing instead of shield facing")
 						}
 						events = append(events, "front")

@@ -10,7 +10,7 @@ import (
 func castPushNative52C000(id spell.ID, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int) int {
 	return int(GetServer().S().CastPush52C000(int32(id), second, owner, caster, arg, int32(level), server.PushCastRuntime52C000{
 		PushUnits: func(_ types.Pointf, outer, inner, force float32, source *server.Object, callback, arg int) {
-			Nox_xxx_mapPushUnitsAroundPtr52E040(&caster.PosVec, outer, inner, force, source, callback, arg)
+			Nox_xxx_mapPushUnitsAroundPtr52E040(&caster.WorldPosition, outer, inner, force, source, callback, arg)
 		},
 	}))
 }

@@ -54,7 +54,7 @@ func e2eManualSaveSnapshotNow(slot int) (e2eManualSaveSnapshot, error) {
 	pl := ud.Player
 	snap := e2eManualSaveSnapshot{
 		Version: 1, Slot: slot, Stage: int(campaignStageForSave_450750()), Class: int(pl.PlayerClass()), Strength: unit.Strength(),
-		Map: e2eMapBaseName(legacy.CurrentMapName_409B40()), Name: pl.Name(), Position: unit.PosVec,
+		Map: e2eMapBaseName(legacy.CurrentMapName_409B40()), Name: pl.Name(), Position: unit.WorldPosition,
 		Health: unit.HealthData.Cur, MaxHealth: unit.HealthData.Max, Mana: ud.ManaCur, MaxMana: ud.ManaMax,
 		Gold: pl.GoldVal, Experience: math.Float32bits(unit.Experience), Level: pl.Level,
 	}

@@ -26,14 +26,14 @@ func TestPlayerIncomingNative4DDF60KeepsPreInitPosition(t *testing.T) {
 		}
 		position := types.Pointf{X: 123.5, Y: -45.25}
 		oldPosition := types.Pointf{X: 1, Y: 2}
-		unit := &server.Object{PosVec: position}
+		unit := &server.Object{WorldPosition: position}
 		player := &server.Player{PlayerUnit: unit, JoinPhase: 2, DefaultItemsInitialized: 19, ViewCenterPos: oldPosition}
 		initializeIncomingPlayer4DDF60(player, position, func() {
 			if player.DefaultItemsInitialized != 0 || player.JoinPhase != 2 {
 				t.Fatalf("fields at initialization = %d/%d", player.DefaultItemsInitialized, player.JoinPhase)
 			}
 			player.DefaultItemsInitialized = 1
-			unit.PosVec = types.Pointf{X: 300, Y: 400}
+			unit.WorldPosition = types.Pointf{X: 300, Y: 400}
 		})
 		want := position
 		if coop {

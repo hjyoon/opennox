@@ -145,7 +145,7 @@ func TestPlayerDamageWeaponlessNonItemFrontReflectMatchesGAMEEXE4E17B0(t *testin
 			var w *Object
 			a.TypeInd = 71
 			a.UpdateDataPlayer().Player.PlayerUnit = a
-			a.PosVec, a.PrevPos = types.Ptf(40, 50), types.Ptf(-33, -44)
+			a.WorldPosition, a.PreviousPosition = types.Ptf(40, 50), types.Ptf(-33, -44)
 			if row.Player {
 				u := v.UpdateDataPlayer()
 				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
@@ -174,9 +174,9 @@ func TestPlayerDamageWeaponlessNonItemFrontReflectMatchesGAMEEXE4E17B0(t *testin
 			}
 			directions, exclusions := 0, 0
 			r.BlockDirection = func(target *Object, pos types.Pointf) bool {
-				want := a.PrevPos
+				want := a.PreviousPosition
 				if reflect && (row.Type == object.DamageZapRay || row.Type == object.DamageAirborneElectric) && directions == 0 {
-					want = a.PosVec
+					want = a.WorldPosition
 				}
 				if target != v || pos != want {
 					t.Fatal("raw Reflect/ordinary direction snapshot")
@@ -194,7 +194,7 @@ func TestPlayerDamageWeaponlessNonItemFrontReflectMatchesGAMEEXE4E17B0(t *testin
 			}
 			r.BlockSourceExcluded = func(*Object) bool { t.Fatal("nil weapon used weapon exclusions"); return false }
 			r.PointFX = func(id int, pos types.Pointf) {
-				if pos != v.PosVec {
+				if pos != v.WorldPosition {
 					t.Fatal("raw Reflect FX position")
 				}
 				trace = append(trace, fmt.Sprintf("fx:%d", id))
@@ -261,7 +261,7 @@ func TestPlayerDamageWeaponlessNonItemBlocksMatchesGAMEEXE4E17B0(t *testing.T) {
 			owner := damageMeleeUnitFixture4E17B0(t, true)
 			var w *Object
 			owner.UpdateDataPlayer().Player.PlayerUnit = owner
-			owner.PosVec, owner.PrevPos = types.Ptf(40, 50), types.Ptf(-33, -44)
+			owner.WorldPosition, owner.PreviousPosition = types.Ptf(40, 50), types.Ptf(-33, -44)
 			owner.TypeInd = 71
 			mask, weaponFlags, armorFlags := uint32(2), uint32(0), uint32(0x1000000)
 			state := PlayerState16
@@ -315,7 +315,7 @@ func TestPlayerDamageWeaponlessNonItemBlocksMatchesGAMEEXE4E17B0(t *testing.T) {
 				if row.Type == object.DamageCrush || row.Type == object.DamageClaw {
 					wantMarker, wantKind = 1, 71
 				}
-				if target != v || pos != owner.PrevPos || marker != wantMarker || kind != wantKind {
+				if target != v || pos != owner.PreviousPosition || marker != wantMarker || kind != wantKind {
 					t.Fatal("weapon facing/attribution order")
 				}
 				trace = append(trace, "facing")

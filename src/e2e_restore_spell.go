@@ -59,7 +59,7 @@ func (f *e2eRestoreSpellFixture) prepare() {
 		e2eError(fmt.Errorf("restore fixture requires a live unenchanted host"))
 		return
 	}
-	f.original, f.target = f.host.PosVec, f.host
+	f.original, f.target = f.host.WorldPosition, f.host
 	if f.npc {
 		origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+24,
 			func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
@@ -68,7 +68,7 @@ func (f *e2eRestoreSpellFixture) prepare() {
 			return
 		}
 		asObjectS(f.host).SetPos(origin)
-		f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		f.target = noxServer.NewObjectByTypeID("NPC")
 		if f.target == nil {
 			e2eError(fmt.Errorf("restore fixture requires stock NPC"))
@@ -217,7 +217,7 @@ func (f *e2eRestoreSpellFixture) cleanup() {
 	if f.npc {
 		noxServer.DelayedDelete(f.target)
 		asObjectS(f.host).SetPos(f.original)
-		f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	}
 }
 

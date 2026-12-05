@@ -72,7 +72,7 @@ func TestGameBallUpdateNative53DF40DeadCarrierThenTimeout(t *testing.T) {
 }
 
 func TestGameBallUpdateNative53DF40FollowsNativeOwner(t *testing.T) {
-	owner := &Object{PosVec: types.Pointf{X: 30, Y: -20}, Direction1: 32}
+	owner := &Object{WorldPosition: types.Pointf{X: 30, Y: -20}, Direction1: 32}
 	owner.Shape.Circle.Radius = 2
 	update := &GameBallUpdateData4EA800{
 		LastCarrier:           owner,
@@ -115,9 +115,9 @@ func TestGameBallUpdateNative53DF40FollowsNativeOwner(t *testing.T) {
 		X: float32(float64(15)*float64(cosine) + 30),
 		Y: float32(float64(15)*float64(sine) - 20),
 	}
-	if tracedFrom != owner.PosVec || tracedTo != wantTo || movedTo != wantTo {
+	if tracedFrom != owner.WorldPosition || tracedTo != wantTo || movedTo != wantTo {
 		t.Fatalf("trace/move = (%+v,%+v,%+v), want (%+v,%+v,%+v)",
-			tracedFrom, tracedTo, movedTo, owner.PosVec, wantTo, wantTo)
+			tracedFrom, tracedTo, movedTo, owner.WorldPosition, wantTo, wantTo)
 	}
 	if update.LastActiveMillis != 1001 || ball.ObjFlags != object.Flags(0x140) {
 		t.Fatalf("ticks/flags = %d/%#x, want 1001/0x140", update.LastActiveMillis, ball.ObjFlags)
@@ -166,11 +166,11 @@ func TestGameBallUpdateNative53DF40ReleasesAfterPossessionWindow(t *testing.T) {
 		PossessionLimitFrames: 20,
 	}
 	ball := &Object{
-		ObjFlags:     object.Flags(0x140),
-		PosVec:       types.Pointf{X: 50, Y: 75},
-		ObjOwner:     owner,
-		DamageSource: marker,
-		UpdateData:   unsafe.Pointer(update),
+		ObjFlags:      object.Flags(0x140),
+		WorldPosition: types.Pointf{X: 50, Y: 75},
+		ObjOwner:      owner,
+		DamageSource:  marker,
+		UpdateData:    unsafe.Pointer(update),
 	}
 	deps := defaultGameBallUpdateNativeDeps53DF40()
 	deps.frame = func() uint32 { return 31 }
@@ -226,9 +226,9 @@ func TestGameBallUpdateNative53DF40FreeBallClearsCarrierBelowThreshold(t *testin
 		CarrierClearSpeed: 5,
 	}
 	ball := &Object{
-		ObjFlags:   object.Flags(0x140),
-		VelVec:     types.Pointf{X: 3, Y: 4},
-		UpdateData: unsafe.Pointer(update),
+		ObjFlags:           object.Flags(0x140),
+		HorizontalVelocity: types.Pointf{X: 3, Y: 4},
+		UpdateData:         unsafe.Pointer(update),
 	}
 	deps := defaultGameBallUpdateNativeDeps53DF40()
 

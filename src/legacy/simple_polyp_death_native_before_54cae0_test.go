@@ -24,7 +24,7 @@ import (
 
 func TestSimplePolypDeathNativeLayout54CAE0(t *testing.T) {
 	o := server.Object{}
-	want := [5]uintptr{unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup)}
+	want := [5]uintptr{unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.WorldPosition), unsafe.Offsetof(o.WorldPosition) + 4, unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup)}
 	if got := simplePolypOriginalLayout54CAE0(); got != want {
 		t.Fatal("independent complete native C/Go layout", got, want)
 	}
@@ -81,13 +81,13 @@ func simplePolypActualFixture54CAE0(t *testing.T) (*server.Server, *server.Objec
 		t.Fatal("actual C constructor and registered native update record")
 	}
 	t.Cleanup(func() { s.Objs.FreeObject(cloud) })
-	cloud.PosVec, cloud.ObjFlags = types.Ptf(7, 8), 0x10203040
+	cloud.WorldPosition, cloud.ObjFlags = types.Ptf(7, 8), 0x10203040
 	data := (*server.ToxicCloudUpdateData)(cloud.UpdateData)
 	data.Duration = -123
 	frame := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(cloud)), int(unsafe.Sizeof(*cloud))))
 	update := bytes.Clone(unsafe.Slice((*byte)(cloud.UpdateData), int(unsafe.Sizeof(*data))))
 	p, w := simplePolypOriginalControl54CAE0(cloud)
-	if p != [4]uintptr{uintptr(unsafe.Pointer(cloud)), uintptr(cloud.UpdateData), uintptr(unsafe.Pointer(&cloud.PosVec.X)), uintptr(unsafe.Pointer(&cloud.PosVec.Y))} || w != [4]uint32{0x10203040, math.Float32bits(7), math.Float32bits(8), uint32(0xffffff85)} {
+	if p != [4]uintptr{uintptr(unsafe.Pointer(cloud)), uintptr(cloud.UpdateData), uintptr(unsafe.Pointer(&cloud.WorldPosition.X)), uintptr(unsafe.Pointer(&cloud.WorldPosition.Y))} || w != [4]uint32{0x10203040, math.Float32bits(7), math.Float32bits(8), uint32(0xffffff85)} {
 		t.Fatal("actual C constructor/control native pointers and scalars", p, w)
 	}
 	if !bytes.Equal(frame, unsafe.Slice((*byte)(unsafe.Pointer(cloud)), int(unsafe.Sizeof(*cloud)))) || !bytes.Equal(update, unsafe.Slice((*byte)(cloud.UpdateData), int(unsafe.Sizeof(*data)))) {
@@ -95,7 +95,7 @@ func simplePolypActualFixture54CAE0(t *testing.T) (*server.Server, *server.Objec
 	}
 	unit, free := alloc.NewHigh(server.Object{})
 	t.Cleanup(free)
-	unit.PosVec, unit.ObjFlags = types.Ptf(300, 300), 0x11223300
+	unit.WorldPosition, unit.ObjFlags = types.Ptf(300, 300), 0x11223300
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, p := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(cloud), cloud.UpdateData} {
 			if uintptr(p) <= math.MaxUint32 {
@@ -125,7 +125,7 @@ func simplePolypActualFixture54CAE0(t *testing.T) (*server.Server, *server.Objec
 		count := 0
 		s.Audio.EachEvent(func(event *server.AudioEvent) {
 			count++
-			if event.Obj != unit || event.Pos != unit.PosVec || event.Kind != 0 || event.Code != 0 {
+			if event.Obj != unit || event.Pos != unit.WorldPosition || event.Kind != 0 || event.Code != 0 {
 				t.Fatal("actual typed C audio/native event pointer and values", event)
 			}
 		})

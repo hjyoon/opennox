@@ -50,7 +50,7 @@ func TestMonsterPolygonEnterNative421FF0Initial(t *testing.T) {
 
 func TestMonsterPolygonEnterNative421FF0Transition(t *testing.T) {
 	unit := monsterPolygonTestUnit421FF0(2)
-	unit.PosVec.X = 2
+	unit.WorldPosition.X = 2
 	old := &Nox_player_polygon_check_data{}
 	old.Words[MapPolygonExitFunctionWord] = 1
 	next := &Nox_player_polygon_check_data{}
@@ -88,7 +88,7 @@ func TestMonsterPolygonEnterNative421FF0Transition(t *testing.T) {
 
 func TestMonsterPolygonEnterNative421FF0Exit(t *testing.T) {
 	unit := monsterPolygonTestUnit421FF0(4)
-	unit.PosVec.Y = 1
+	unit.WorldPosition.Y = 1
 	old := &Nox_player_polygon_check_data{}
 	old.Words[MapPolygonActiveWord] = 1
 	old.Words[MapPolygonExitFunctionWord] = 1

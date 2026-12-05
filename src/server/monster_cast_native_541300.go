@@ -81,12 +81,12 @@ func MonsterCastRandomRecoilNative541490(unit, target *Object, out *types.Pointf
 	update := (*MonsterUpdateData)(unit.UpdateData)
 	variance := experienceSpill32TowardZero(objectForceSub53_52DF80(1, objectForceMemory32_52DF80(update.SpellAimAccuracy)))
 	maximum := experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(variance), 1))
-	out.X = target.PosVec.X
-	out.Y = target.PosVec.Y
+	out.X = target.WorldPosition.X
+	out.Y = target.WorldPosition.Y
 	recoil := rt.RandomFloat(variance, maximum)
-	x := objectForceMul53_52DF80(objectForceMul53_52DF80(recoil, objectForceMemory32_52DF80(target.VelVec.X)), 6)
+	x := objectForceMul53_52DF80(objectForceMul53_52DF80(recoil, objectForceMemory32_52DF80(target.HorizontalVelocity.X)), 6)
 	out.X = experienceSpill32TowardZero(objectForceSub53_52DF80(objectForceMemory32_52DF80(out.X), x))
-	y := objectForceMul53_52DF80(objectForceMul53_52DF80(recoil, objectForceMemory32_52DF80(target.VelVec.Y)), 6)
+	y := objectForceMul53_52DF80(objectForceMul53_52DF80(recoil, objectForceMemory32_52DF80(target.HorizontalVelocity.Y)), 6)
 	out.Y = experienceSpill32TowardZero(objectForceSub53_52DF80(objectForceMemory32_52DF80(out.Y), y))
 	spread := experienceSpill32TowardZero(objectForceAdd53_52DF80(
 		objectForceMul53_52DF80(float64(variance), objectForceMemory32_52DF80(float32(0.8))), objectForceMemory32_52DF80(float32(0.2))))
@@ -100,8 +100,8 @@ func MonsterCastRandomRecoilNative541490(unit, target *Object, out *types.Pointf
 // native Object and point links. A nil unit leaves the point unread.
 func MonsterCastDirection533CC0(unit *Object, pos *types.Pointf) {
 	if unit != nil {
-		x := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(pos.X), objectForceMemory32_52DF80(unit.PosVec.X)))
-		y := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(pos.Y), objectForceMemory32_52DF80(unit.PosVec.Y)))
+		x := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(pos.X), objectForceMemory32_52DF80(unit.WorldPosition.X)))
+		y := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(pos.Y), objectForceMemory32_52DF80(unit.WorldPosition.Y)))
 		// The shared DirFromVec models default nearest-even. This caller
 		// reaches 509ED0/419A70 under gameplay ToZero, including the FISTP.
 		angle := math.Atan2(float64(y), float64(x))

@@ -33,7 +33,7 @@ func newChainLightningTestWorld52F820() *chainLightningTestWorld52F820 {
 }
 
 func (w *chainLightningTestWorld52F820) object(name string, class object.Class, x, y float32) *Object {
-	obj := &Object{ObjClass: class, PosVec: types.Ptf(x, y)}
+	obj := &Object{ObjClass: class, WorldPosition: types.Ptf(x, y)}
 	w.names[obj] = name
 	w.objects = append(w.objects, obj)
 	return obj
@@ -54,7 +54,7 @@ func (w *chainLightningTestWorld52F820) runtime() SpellChainLightningRuntime52F8
 		},
 		ObjectsInCircle: func(center types.Pointf, radius float32, visit func(*Object) bool) {
 			for _, obj := range w.objects {
-				dx, dy := obj.PosVec.X-center.X, obj.PosVec.Y-center.Y
+				dx, dy := obj.WorldPosition.X-center.X, obj.WorldPosition.Y-center.Y
 				if dx*dx+dy*dy <= radius*radius && !visit(obj) {
 					return
 				}
@@ -127,7 +127,7 @@ func TestSpellChainLightningUpdate52F8A0BounceAndRayReuse(t *testing.T) {
 	w.object("first", object.ClassMonster, 100, 0)
 	w.object("second", object.ClassMonster, 130, 0)
 	w.object("third", object.ClassMonster, 160, 0)
-	record := &DurSpell{Caster: caster, Spell: 43, Level: 3, CastOrigin: caster.PosVec, StartFrame: 1000}
+	record := &DurSpell{Caster: caster, Spell: 43, Level: 3, CastOrigin: caster.WorldPosition, StartFrame: 1000}
 	if got := SpellChainLightningUpdate52F8A0(record, w.runtime()); got != 0 {
 		t.Fatalf("first update = %d", got)
 	}
@@ -176,7 +176,7 @@ func TestSpellChainLightningUpdate52F8A0LimitsTargetsByRecordLevel(t *testing.T)
 				Caster:     caster,
 				Spell:      43,
 				Level:      level,
-				CastOrigin: caster.PosVec,
+				CastOrigin: caster.WorldPosition,
 				StartFrame: w.frame,
 			}
 			if got := SpellChainLightningUpdate52F8A0(record, w.runtime()); got != 0 {

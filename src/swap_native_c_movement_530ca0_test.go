@@ -94,11 +94,11 @@ func TestSpellSwapPublicCRealMovement530CA0(t *testing.T) {
 	if got := ccall.CallIntPtr(legacy.SpellSwapUpdatePointer_530D30(), f.Record.C()); got != 1 || !bytes.Equal(raw(f), raw(&want)) {
 		t.Fatalf("public update return=%d or immutable native record/canary changed", got)
 	}
-	if caster.PosVec != destination || caster.NewPos != destination || caster.PrevPos != destination ||
-		target.PosVec != origin || target.NewPos != origin || target.PrevPos != origin ||
+	if caster.WorldPosition != destination || caster.NextPosition != destination || caster.PreviousPosition != destination ||
+		target.WorldPosition != origin || target.NextPosition != origin || target.PreviousPosition != origin ||
 		!caster.Flags().Has(object.FlagPartitioned) || !target.Flags().Has(object.FlagPartitioned) ||
 		caster.Flags().Has(object.FlagDestroyed) || target.Flags().Has(object.FlagDestroyed) {
-		t.Fatalf("real C Swap coordinates/index: caster=%v/%v/%v flags=%v target=%v/%v/%v flags=%v", caster.PosVec, caster.NewPos, caster.PrevPos, caster.Flags(), target.PosVec, target.NewPos, target.PrevPos, target.Flags())
+		t.Fatalf("real C Swap coordinates/index: caster=%v/%v/%v flags=%v target=%v/%v/%v flags=%v", caster.WorldPosition, caster.NextPosition, caster.PreviousPosition, caster.Flags(), target.WorldPosition, target.NextPosition, target.PreviousPosition, target.Flags())
 	}
-	t.Logf("public C Swap record=%p caster=%p %v->%v target=%p %v->%v spatial-index=true native-canaries=intact", &f.Record, caster, origin, caster.PosVec, target, destination, target.PosVec)
+	t.Logf("public C Swap record=%p caster=%p %v->%v target=%p %v->%v spatial-index=true native-canaries=intact", &f.Record, caster, origin, caster.WorldPosition, target, destination, target.WorldPosition)
 }

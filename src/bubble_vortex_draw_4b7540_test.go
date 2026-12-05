@@ -37,7 +37,7 @@ func TestBubbleVortexDrawKindFor4B7540(t *testing.T) {
 }
 
 func TestBubbleDrawNativeState4B7540HighAddress(t *testing.T) {
-	dr := &client.Drawable{PosVec: image.Pt(150, 260), Elevation: 12, ExpiryFrame: 100}
+	dr := &client.Drawable{WorldPosition: image.Pt(150, 260), Elevation: 12, ExpiryFrame: 100}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
@@ -111,7 +111,7 @@ func TestAdvanceBubbleDraw4B7540StateMachine(t *testing.T) {
 }
 
 func TestVortexDrawStateFor4B9F50HighAddress(t *testing.T) {
-	dr := &client.Drawable{PosVec: image.Pt(100, 200), Elevation: 8}
+	dr := &client.Drawable{WorldPosition: image.Pt(100, 200), Elevation: 8}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}

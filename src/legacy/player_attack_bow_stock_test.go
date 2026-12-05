@@ -101,7 +101,7 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 	})
 	player := game4ConsumerValue(t, server.Player{PlayerInd: 197})
 	update := game4ConsumerValue(t, server.PlayerUpdateData{Player: player})
-	owner := game4ConsumerValue(t, server.Object{ObjClass: in.Actor, PosVec: types.Ptf(f32(in.Pos[0]), f32(in.Pos[1])),
+	owner := game4ConsumerValue(t, server.Object{ObjClass: in.Actor, WorldPosition: types.Ptf(f32(in.Pos[0]), f32(in.Pos[1])),
 		Direction1: server.Dir16(uint16(in.Direction)), UpdateData: unsafe.Pointer(update)})
 	owner.Shape.Circle.Radius = f32(in.Radius)
 	weapon := game4ConsumerValue(t, server.Object{UseData: server.UseDataPtr{Ptr: ammo[0].UseDataPtr()}})
@@ -270,7 +270,7 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 		t.Fatalf("events %s; original %s", gotTrace, want.Events)
 	}
 	gotArrow := bowStockArrow539BD0{Owner: objRole(arrow.Owner),
-		Velocity:  [2]uint32{bits(projectile.VelVec.X), bits(projectile.VelVec.Y)},
+		Velocity:  [2]uint32{bits(projectile.HorizontalVelocity.X), bits(projectile.HorizontalVelocity.Y)},
 		Direction: uint32(projectile.Direction1) | uint32(projectile.Direction2)<<16,
 		Speed:     bits(projectile.SpeedCur), Recoil: slices.Index(modRefs, arrowAttrs.Modifiers[3])}
 	if gotArrow != want.Arrow {

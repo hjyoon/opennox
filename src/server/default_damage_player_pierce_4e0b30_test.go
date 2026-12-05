@@ -16,7 +16,7 @@ func defaultDamagePlayerPierceFixture4E0B30(t *testing.T) (*Object, *Object, *Ob
 	t.Helper()
 	v, _, w, r := defaultDamagePierceFixture4E0B30(t)
 	a, _, _ := playerDamageFixture4E17B0(t)
-	a.PrevPos = types.Ptf(56, 78)
+	a.PreviousPosition = types.Ptf(56, 78)
 	a.DamageSound = r.PlayerDamageSoundC
 	// 004E1008 queries a hit-sound set only for a MONSTER source. A
 	// player-fired missile must not depend on that unrelated service.
@@ -43,9 +43,9 @@ func TestDefaultDamageWorld4E0B30PlayerMissilePierce(t *testing.T) {
 				w.ObjOwner = a
 				v.Buffs = 1 << defaultDamageShockEnchant4E0B30
 				beforeSource, beforeWeapon, beforeSourceUD := *a, *w, *a.UpdateDataPlayer()
-				wantPos := a.PrevPos
+				wantPos := a.PreviousPosition
 				if pure {
-					wantPos = w.PrevPos
+					wantPos = w.PreviousPosition
 				}
 				for _, obj := range []*Object{v, a, w} {
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 {

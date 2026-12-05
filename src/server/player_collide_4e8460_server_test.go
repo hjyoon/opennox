@@ -64,10 +64,10 @@ func TestPlayerCollide4E8460NativeWallFieldAndPreviousPosition(t *testing.T) {
 	wall := &Wall{TileIndex: 9}
 	update := &PlayerUpdateData{CollisionWall: wall}
 	player := &Object{
-		ObjClass:   object.ClassPlayer,
-		PosVec:     types.Ptf(10, 20),
-		PrevPos:    types.Ptf(-3, 7),
-		UpdateData: unsafe.Pointer(update),
+		ObjClass:         object.ClassPlayer,
+		WorldPosition:    types.Ptf(10, 20),
+		PreviousPosition: types.Ptf(-3, 7),
+		UpdateData:       unsafe.Pointer(update),
 	}
 	var events []string
 	playerCollideNative4E8460(player, nil, nil, playerCollideNativeDeps4E8460{
@@ -85,8 +85,8 @@ func TestPlayerCollide4E8460NativeWallFieldAndPreviousPosition(t *testing.T) {
 			events = append(events, "state")
 		},
 		earthquake: func(pos types.Pointf, amount int) {
-			if pos != player.PosVec || amount != 10 {
-				t.Fatalf("earthquake = (%v, %d), want (%v, 10)", pos, amount, player.PosVec)
+			if pos != player.WorldPosition || amount != 10 {
+				t.Fatalf("earthquake = (%v, %d), want (%v, 10)", pos, amount, player.WorldPosition)
 			}
 			events = append(events, "earthquake")
 		},
@@ -104,8 +104,8 @@ func TestPlayerCollide4E8460NativeWallFieldAndPreviousPosition(t *testing.T) {
 			return 0
 		},
 		move: func(got *Object, pos types.Pointf) {
-			if got != player || pos != player.PrevPos {
-				t.Fatalf("move = (%p, %v), want (%p, %v)", got, pos, player, player.PrevPos)
+			if got != player || pos != player.PreviousPosition {
+				t.Fatalf("move = (%p, %v), want (%p, %v)", got, pos, player, player.PreviousPosition)
 			}
 			events = append(events, "move")
 		},
@@ -116,17 +116,17 @@ func TestPlayerCollide4E8460NativeWallFieldAndPreviousPosition(t *testing.T) {
 }
 
 func TestPlayerBerserkBounce4E86E0NativeObjectFields(t *testing.T) {
-	player := &Object{Mass: 2, VelVec: types.Ptf(2, 4)}
-	other := &Object{Mass: 3, VelVec: types.Ptf(6, 8)}
+	player := &Object{Mass: 2, HorizontalVelocity: types.Ptf(2, 4)}
+	other := &Object{Mass: 3, HorizontalVelocity: types.Ptf(6, 8)}
 	playerBerserkBounceNative4E86E0(player, other)
 	for name, tc := range map[string]struct {
 		got      float32
 		wantBits uint32
 	}{
-		"player X": {player.VelVec.X, 0x40d9999a},
-		"player Y": {player.VelVec.Y, 0x410ccccd},
-		"other X":  {other.VelVec.X, 0x40333333},
-		"other Y":  {other.VelVec.Y, 0x4099999a},
+		"player X": {player.HorizontalVelocity.X, 0x40d9999a},
+		"player Y": {player.HorizontalVelocity.Y, 0x410ccccd},
+		"other X":  {other.HorizontalVelocity.X, 0x40333333},
+		"other Y":  {other.HorizontalVelocity.Y, 0x4099999a},
 	} {
 		if got := math.Float32bits(tc.got); got != tc.wantBits {
 			t.Errorf("%s bits = %08x, want %08x", name, got, tc.wantBits)
@@ -145,10 +145,10 @@ func TestPlayerCollide4E8460NativeLayoutFields(t *testing.T) {
 	fields := []field{
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), 8, 12},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), 16, 20},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), 56, 60},
-		{"Object.NewPos", unsafe.Offsetof(Object{}.NewPos), 64, 68},
-		{"Object.PrevPos", unsafe.Offsetof(Object{}.PrevPos), 72, 76},
-		{"Object.VelVec", unsafe.Offsetof(Object{}.VelVec), 80, 84},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), 56, 60},
+		{"Object.NewPos", unsafe.Offsetof(Object{}.NextPosition), 64, 68},
+		{"Object.PrevPos", unsafe.Offsetof(Object{}.PreviousPosition), 72, 76},
+		{"Object.VelVec", unsafe.Offsetof(Object{}.HorizontalVelocity), 80, 84},
 		{"Object.Mass", unsafe.Offsetof(Object{}.Mass), 120, 124},
 		{"Object.Buffs", unsafe.Offsetof(Object{}.Buffs), 340, 344},
 		{"Object.BuffsDur", unsafe.Offsetof(Object{}.BuffsDur), 344, 348},

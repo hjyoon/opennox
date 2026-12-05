@@ -28,7 +28,7 @@ func spellMissileImpactCRecords4E17B0(t *testing.T, srv *server.Server, owner st
 	target.ObjClass, target.ObjFlags, target.Material = object.ClassPlayer, 0, 0x4000
 	target.UpdateData, target.HealthData = unsafe.Pointer(update), health
 	missile.TypeInd, missile.ObjClass, missile.ObjSubClass, missile.ObjFlags = 991, object.Class(0x180001), 3, 0
-	missile.PrevPos, missile.PosVec = types.Ptf(17, 9), types.Ptf(19, 11)
+	missile.PreviousPosition, missile.WorldPosition = types.Ptf(17, 9), types.Ptf(19, 11)
 	source = missile
 	pointers := []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(missile), unsafe.Pointer(update), unsafe.Pointer(player), unsafe.Pointer(health)}
 	for _, free := range []func(){freeUpdate, freePlayer, freeHealth} {
@@ -81,7 +81,7 @@ func TestDefaultDamagePlayerSpellMissileImpactCRecords4E0B30(t *testing.T) {
 			beforeMissile := *w
 			for hit, hp := range []uint16{52, 44, 36} {
 				if !objectDamageDispatchCallNative(v, a, w, 8, object.DamageImpact) || v.HealthData.Cur != hp ||
-					v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != srv.Frame() || v.DamageOrigin != w.PrevPos ||
+					v.DamageSource != w || v.DamageType != 11 || v.DamageFrame != srv.Frame() || v.DamageOrigin != w.PreviousPosition ||
 					v.PendingSyncMask != math.MaxUint32 || v.UpdateDataPlayer().State != server.PlayerState13 || *w != beforeMissile {
 					t.Fatalf("C entry hit=%d HP=%d want=%d source=%p weapon=%p", hit, v.HealthData.Cur, hp, a, w)
 				}

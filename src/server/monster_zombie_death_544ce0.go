@@ -58,7 +58,7 @@ func (s *Server) ZombieBurnDelete544CE0(unit *Object, runtime ZombieBurnDeleteRu
 		runtime.UnmarkMinimap(playerIndex, unit, 1)
 	}
 	runtime.SoloMonsterKillReward(unit)
-	runtime.MakeScorch(unit.PosVec, 1)
+	runtime.MakeScorch(unit.WorldPosition, 1)
 	runtime.DelayedDelete(unit)
 	return true
 }

@@ -19,7 +19,7 @@ func normalMeleePrefixFixture4E17B0(t *testing.T, playerSource bool, kind posses
 	target, source, weapon, attack = possessionMeleeFixture4E17B0(t, playerSource, kind)
 	ud := target.UpdateDataPlayer()
 	ud.Player.StatusFlags, ud.Player.CameraFollowObj = 0, nil
-	attack.PrevPos, attack.PosVec = types.Ptf(20, 0), types.Ptf(-20, 0)
+	attack.PreviousPosition, attack.WorldPosition = types.Ptf(20, 0), types.Ptf(-20, 0)
 	return
 }
 
@@ -29,7 +29,7 @@ func TestPlayerDamageNormalMeleePrefix4E17B0(t *testing.T) {
 			for _, defense := range []string{"front", "rear", "excluded", "Reflect Shield"} {
 				t.Run(fmt.Sprintf("damage-%d/%s", damage, defense), func(t *testing.T) {
 					target, source, weapon, attack := normalMeleePrefixFixture4E17B0(t, playerSource, kind)
-					ud, position := target.UpdateDataPlayer(), attack.PrevPos
+					ud, position := target.UpdateDataPlayer(), attack.PreviousPosition
 					if defense == "Reflect Shield" {
 						target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 					}
@@ -42,7 +42,7 @@ func TestPlayerDamageNormalMeleePrefix4E17B0(t *testing.T) {
 						}
 						events = append(events, "exclude")
 						attack.TypeInd++
-						attack.PrevPos = types.Ptf(-72, 87)
+						attack.PreviousPosition = types.Ptf(-72, 87)
 						return defense == "excluded"
 					}
 					wrong := func(*Object) bool { t.Fatal("wrong four/six exclusion set"); return false }

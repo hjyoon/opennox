@@ -12,7 +12,7 @@ import (
 )
 
 func TestBoulderDrawNativeState4B9B50HighAddress(t *testing.T) {
-	dr := &client.Drawable{PosVec: image.Pt(100, 200)}
+	dr := &client.Drawable{WorldPosition: image.Pt(100, 200)}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
@@ -24,7 +24,7 @@ func TestBoulderDrawNativeState4B9B50HighAddress(t *testing.T) {
 		t.Fatalf("initial previous position = (%d, %d), want (100, 200)", effect.LastRollX, effect.LastRollY)
 	}
 
-	dr.PosVec = image.Pt(103, 204)
+	dr.WorldPosition = image.Pt(103, 204)
 	effect.RollFrame = 7
 	effect.OrientationFrameBase = 16
 	if got := boulderDrawFrame4B9B50(dr); got != 23 {
@@ -51,7 +51,7 @@ func TestBoulderDrawRollingQuadrants4B9B50(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			dr := &client.Drawable{PosVec: tc.pos}
+			dr := &client.Drawable{WorldPosition: tc.pos}
 			effect := dr.UnionBoulder()
 			effect.LastRollX = 100
 			effect.LastRollY = 100
@@ -74,7 +74,7 @@ func TestBoulderDrawDispatch4B9B50(t *testing.T) {
 	if fn == nil {
 		t.Fatal("boulder callback pointer is nil")
 	}
-	dr := &client.Drawable{DrawFuncPtr: fn, PosVec: image.Pt(12, 34)}
+	dr := &client.Drawable{DrawFuncPtr: fn, WorldPosition: image.Pt(12, 34)}
 	if got, ok := (*Client)(nil).callBoulderDraw4B9B50(dr, nil); !ok || got != 1 {
 		t.Fatalf("boulder dispatch = (%d, %t), want (1, true)", got, ok)
 	}

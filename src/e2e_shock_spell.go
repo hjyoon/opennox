@@ -85,7 +85,7 @@ func (f *e2eShockFixture) prepare() {
 		e2eError(fmt.Errorf("Shock requires a live unenchanted host"))
 		return
 	}
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})
@@ -99,7 +99,7 @@ func (f *e2eShockFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.npc, nil, origin.Add(direction.Mul(112)))
 	noxServer.ObjectsAddPending()
 	if !e2eObjectInWorld(f.npc) || f.npc.UpdateData == nil || f.npc.HealthData == nil ||
@@ -204,7 +204,7 @@ func (f *e2eShockFixture) begin() {
 	}
 	// Normal NewTrap creation and the normal owner service. The actual world
 	// collision must trigger it: neither TriggerTrap nor Damage is called here.
-	position := f.host.PosVec.Add(f.npc.PosVec).Mul(0.5)
+	position := f.host.WorldPosition.Add(f.npc.WorldPosition).Mul(0.5)
 	trap := api.NewTrap(position, []ns4.TrapSpell{{Spell: nsp.Spell("SPELL_SHOCK")}})
 	if trap == nil {
 		e2eError(fmt.Errorf("Shock NewTrap failed"))
@@ -213,7 +213,7 @@ func (f *e2eShockFixture) begin() {
 	f.glyph = server.ToObject(trap.(server.Obj))
 	noxServer.ObjSetOwner(f.caster, f.glyph)
 	noxServer.ObjectsAddPending()
-	f.glyphWire, f.glyphScript, f.glyphPos = f.glyph.NetCode, f.glyph.ScriptIDVal, f.glyph.PosVec
+	f.glyphWire, f.glyphScript, f.glyphPos = f.glyph.NetCode, f.glyph.ScriptIDVal, f.glyph.WorldPosition
 	f.glyphType = f.glyph.TypeInd
 	idata := f.glyph.InitDataGlyph()
 	if idata == nil || idata.SpellsCnt != 1 || idata.Spells[0] != uint32(spell.SPELL_SHOCK) || idata.SpellArg.Obj != nil ||
@@ -225,7 +225,7 @@ func (f *e2eShockFixture) begin() {
 		e2eError(fmt.Errorf("Shock Glyph is not eligible for its actual target"))
 		return
 	}
-	f.walkFrom = f.target.PosVec
+	f.walkFrom = f.target.WorldPosition
 	if f.mode == "glyph-to-npc" {
 		api.toObj(f.target).WalkTo(position)
 	} else {
@@ -282,7 +282,7 @@ func (f *e2eShockFixture) observe() {
 			return
 		}
 	}
-	if f.target.PosVec.Sub(f.walkFrom).Len() < 8 || f.target.HealthData.Cur != f.health-f.damage || f.target.Buffs != 0 ||
+	if f.target.WorldPosition.Sub(f.walkFrom).Len() < 8 || f.target.HealthData.Cur != f.health-f.damage || f.target.Buffs != 0 ||
 		f.target.DamageSource != f.caster || f.target.DamageType != uint32(object.DamageElectric) ||
 		marker != 2 || typ != uint32(object.DamageElectric) || *legacy.GlyphSpellTypeCache_833B34() != uint32(f.glyphType) {
 		e2eError(fmt.Errorf("Shock Glyph damage mismatch mode=%s HP=%d->%d expected=%d marker=%d/%d source=%p expected=%p cache=%d", f.mode, f.health, f.target.HealthData.Cur, f.damage, marker, typ, f.target.DamageSource, f.caster, *legacy.GlyphSpellTypeCache_833B34()))
@@ -300,7 +300,7 @@ func (f *e2eShockFixture) particles() (alive, pixels int, newest uint32) {
 	vp, pix := noxClient.Viewport(), noxClient.r.PixBuffer()
 	frame := noxServer.Frame()
 	for _, dr := range noxClient.Objs.AllDrawables() {
-		if int(dr.TypeIDVal) != typeID || math.Abs(float64(dr.PosVec.X)-float64(f.target.PosVec.X)) > 40 || math.Abs(float64(dr.PosVec.Y)-float64(f.target.PosVec.Y)) > 40 {
+		if int(dr.TypeIDVal) != typeID || math.Abs(float64(dr.WorldPosition.X)-float64(f.target.WorldPosition.X)) > 40 || math.Abs(float64(dr.WorldPosition.Y)-float64(f.target.WorldPosition.Y)) > 40 {
 			continue
 		}
 		effect := dr.UnionSpark()
@@ -311,7 +311,7 @@ func (f *e2eShockFixture) particles() (alive, pixels int, newest uint32) {
 		if effect.StartFrame > newest {
 			newest = effect.StartFrame
 		}
-		point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
+		point := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
 		if e2eShockWhitePixel(pix, point, vp.Screen) {
 			pixels++
 		}
@@ -350,7 +350,7 @@ func (f *e2eShockFixture) complete() bool {
 		e2eQueueInput(&seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: false})
 		f.keepalivePressed = false
 	} else if noxServer.Frame()-f.keepaliveFrame >= 300 {
-		pos := noxClient.Viewport().ToScreenPos(image.Pt(int(f.host.PosVec.X)+16, int(f.host.PosVec.Y)))
+		pos := noxClient.Viewport().ToScreenPos(image.Pt(int(f.host.WorldPosition.X)+16, int(f.host.WorldPosition.Y)))
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: pos}, &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
 		f.keepaliveFrame, f.keepalivePressed = noxServer.Frame(), true
 	}
@@ -425,6 +425,6 @@ func (sc *e2eScenario) CheckShockSpell(level int, mode, name string) {
 		f.active = false
 		noxServer.DelayedDelete(f.npc)
 		asObjectS(f.host).SetPos(f.original)
-		f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	})
 }

@@ -27,7 +27,7 @@ func arachnaphobiaCastAlloc52DC80[T comparable](t *testing.T, value T) *T {
 func TestArachnaphobiaCastNativePointersLiveOrder52DC80(t *testing.T) {
 	second := arachnaphobiaCastAlloc52DC80(t, Object{BounceScaleBits: 123})
 	owner := arachnaphobiaCastAlloc52DC80(t, Object{OwnedFirst: second})
-	caster := arachnaphobiaCastAlloc52DC80(t, Object{PosVec: types.Ptf(10, 20)})
+	caster := arachnaphobiaCastAlloc52DC80(t, Object{WorldPosition: types.Ptf(10, 20)})
 	arg := arachnaphobiaCastAlloc52DC80(t, SpellAcceptArg{Obj: second, Pos: types.Ptf(30, 40)})
 	focus := arachnaphobiaCastAlloc52DC80(t, Object{XStatusFlags: 0x1234, ObjFlags: 0x100, BounceScaleBits: 0x12345678})
 	cache := arachnaphobiaCastAlloc52DC80(t, uint32(0))
@@ -37,7 +37,7 @@ func TestArachnaphobiaCastNativePointersLiveOrder52DC80(t *testing.T) {
 		loadCache: func() uint32 { events = append(events, "load"); return *cache },
 		lookupType: func(key string) uint32 {
 			events = append(events, "type:"+key)
-			caster.PosVec, arg.Pos = types.Ptf(50, 60), types.Ptf(70, 80)
+			caster.WorldPosition, arg.Pos = types.Ptf(50, 60), types.Ptf(70, 80)
 			return 11
 		},
 		storeCache: func(kind uint32) { events = append(events, "store"); *cache = kind },
@@ -69,7 +69,7 @@ func TestArachnaphobiaCastNativePointersLiveOrder52DC80(t *testing.T) {
 	got := arachnaphobiaCast52DC80(owner, caster, arg, h)
 	want := []string{"load", "type:ArachnaphobiaFocus", "store", "trace", "load", "new", "create"}
 	if got != 1 || !reflect.DeepEqual(events, want) || *second != beforeSecond || *owner != beforeOwner ||
-		*focus != beforeFocus || *caster != (Object{PosVec: types.Ptf(50, 60)}) ||
+		*focus != beforeFocus || *caster != (Object{WorldPosition: types.Ptf(50, 60)}) ||
 		*arg != (SpellAcceptArg{Obj: second, Pos: types.Ptf(110, 120)}) {
 		t.Fatalf("result/order/raw records=%d/%v", got, events)
 	}
@@ -96,7 +96,7 @@ func TestArachnaphobiaCastCacheAndAllocation52DC80(t *testing.T) {
 					storeCache: func(kind uint32) { stores++; cache = kind },
 					traceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
 						traces++
-						if from != caster.PosVec || to != arg.Pos || flags != 9 {
+						if from != caster.WorldPosition || to != arg.Pos || flags != 9 {
 							t.Fatal("wrong trace")
 						}
 						return true

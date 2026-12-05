@@ -85,7 +85,7 @@ func zapReflectOriginalR80(t *testing.T, partial bool) {
 			su := playerCloudGreatSwordAllocateR78[MonsterUpdateData](t)
 			*target = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(entry), Buffs: 1 << 27}
 			*source = Object{ObjClass: object.ClassMonster, ObjSubClass: 0x10, UpdateData: unsafe.Pointer(su)}
-			*cloud = Object{TypeInd: 1174, ObjClass: object.Class(0x500000), PosVec: types.Ptf(19, 11), PrevPos: types.Ptf(17, 9), ObjOwner: source}
+			*cloud = Object{TypeInd: 1174, ObjClass: object.Class(0x500000), WorldPosition: types.Ptf(19, 11), PreviousPosition: types.Ptf(17, 9), ObjOwner: source}
 			*entry = PlayerUpdateData{Player: info, State: PlayerState13, LastHitKind: 99, LastHitCode: 77}
 			*live = PlayerUpdateData{Player: info, LastHitKind: 31, LastHitCode: 33}
 			info.StatusFlags = 2
@@ -267,7 +267,7 @@ func zapReflectOriginalR80(t *testing.T, partial bool) {
 					add(zapReflectServiceR80{Service: "change-owner"})
 				},
 				PointFX: func(kind int, pos types.Pointf) {
-					if kind != 132 || pos != target.PosVec {
+					if kind != 132 || pos != target.WorldPosition {
 						t.Fatal("ZAP Reflect point-FX arguments")
 					}
 					add(zapReflectServiceR80{Service: "point-fx", Sound: kind})

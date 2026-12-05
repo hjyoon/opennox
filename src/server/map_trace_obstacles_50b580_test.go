@@ -10,9 +10,9 @@ import (
 
 func circleObstacle50B580(class object.Class, flags object.Flags) *Object {
 	obj := &Object{
-		ObjClass: class,
-		ObjFlags: flags,
-		PosVec:   types.Ptf(10, 20),
+		ObjClass:      class,
+		ObjFlags:      flags,
+		WorldPosition: types.Ptf(10, 20),
 	}
 	obj.Shape.Kind = ShapeKindCircle
 	obj.Shape.Circle.RadiusSquared = 1
@@ -106,9 +106,9 @@ func TestMapTraceObstacles50B580KeepsIteratorRunningAfterHit(t *testing.T) {
 
 func TestMapTraceObstacles50B580CircleUsesExtendedPrecision(t *testing.T) {
 	obj := circleObstacle50B580(object.ClassImmobile, 0)
-	obj.PosVec = types.Pointf{}
+	obj.WorldPosition = types.Pointf{}
 	outside := types.Ptf(1, 0.0001)
-	dx, dy := outside.X-obj.PosVec.X, outside.Y-obj.PosVec.Y
+	dx, dy := outside.X-obj.WorldPosition.X, outside.Y-obj.WorldPosition.Y
 	if got := dx*dx + dy*dy; got != obj.Shape.Circle.RadiusSquared {
 		t.Fatalf("binary32 precondition = %g, want premature rounding to %g", got, obj.Shape.Circle.RadiusSquared)
 	}
@@ -132,7 +132,7 @@ func TestMapTraceObstacles50B580CircleUsesExtendedPrecision(t *testing.T) {
 }
 
 func TestMapTraceObstacles50B580TestsBoxEdgesInOriginalOrder(t *testing.T) {
-	obj := &Object{ObjClass: object.ClassObstacle, PosVec: types.Ptf(100, 200)}
+	obj := &Object{ObjClass: object.ClassObstacle, WorldPosition: types.Ptf(100, 200)}
 	obj.Shape.Kind = ShapeKindBox
 	obj.Shape.Box.NorthX = 1
 	obj.Shape.Box.NorthY = 2

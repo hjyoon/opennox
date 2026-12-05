@@ -33,7 +33,7 @@ func TestMonsterMainInversion547210ActualLegacyWrapper(t *testing.T) {
 				srv.SetFrame(200)
 				srv.SetTickRate(30)
 				unit.ObjFlags = object.FlagEnabled
-				unit.PosVec = types.Ptf(300, 300)
+				unit.WorldPosition = types.Ptf(300, 300)
 				if confused {
 					unit.Buffs = 1 << server.ENCHANT_CONFUSED
 				}
@@ -53,7 +53,7 @@ func TestMonsterMainInversion547210ActualLegacyWrapper(t *testing.T) {
 				data, freeData := alloc.NewHigh(server.MissileUpdateData{})
 				t.Cleanup(freeData)
 				*data = server.MissileUpdateData{Target: unit}
-				*missile = server.Object{ObjClass: object.ClassMissile, ObjSubClass: object.SubClass(object.MissileMagic), ObjFlags: object.FlagActive, PosVec: unit.PosVec, NewPos: unit.PosVec, UpdateData: unsafe.Pointer(data)}
+				*missile = server.Object{ObjClass: object.ClassMissile, ObjSubClass: object.SubClass(object.MissileMagic), ObjFlags: object.FlagActive, WorldPosition: unit.WorldPosition, NextPosition: unit.WorldPosition, UpdateData: unsafe.Pointer(data)}
 				srv.Map.AddObjectToIndex(missile)
 				flag := memmap.PtrUint32(0x5D4594, 2489156)
 				previousFlag := *flag

@@ -289,7 +289,7 @@ func (c *Client) drawSparkle4B6770(dr *client.Drawable, vp *noxrender.Viewport, 
 		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
-	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
+	point := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
 	if point.X-10 >= vp.Screen.Min.X && point.Y-10 >= vp.Screen.Min.Y &&
 		point.X+10 < vp.Screen.Max.X && point.Y+10 < vp.Screen.Max.Y {
 		radius := int(int64(remaining) * int64(c.srv.Rand.Other.Int(0, 4)) / int64(duration))
@@ -316,7 +316,7 @@ func advancePixieZ4B6E80(dr *client.Drawable, roll int) {
 
 func pixieDrawPoints4B6E80(dr *client.Drawable, vp *noxrender.Viewport) (point, tail image.Point) {
 	z := int(int16(dr.Elevation))
-	point = vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-z))
+	point = vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-z))
 	previous := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
 	tail = vp.ToScreenPos(previous).Add(image.Pt(0, -z))
 	dx, dy := point.X-tail.X, point.Y-tail.Y
@@ -356,11 +356,11 @@ func finishBlueRainSparkDraw4B7060(source *client.Drawable, result int, hooks bl
 		return result
 	}
 	typ := hooks.typeID("WhiteSpark")
-	spark := hooks.spawn(typ, source.PosVec)
+	spark := hooks.spawn(typ, source.WorldPosition)
 	if spark != nil {
 		effect := spark.UnionSpark()
-		effect.PositionXFixed12 = uint32(source.PosVec.X) << 12
-		effect.PositionYFixed12 = uint32(source.PosVec.Y) << 12
+		effect.PositionXFixed12 = uint32(source.WorldPosition.X) << 12
+		effect.PositionYFixed12 = uint32(source.WorldPosition.Y) << 12
 		spark.AngleOrIdleState = byte(hooks.random(0, 255))
 		effect.Speed = uint32(hooks.random(1, 1611))
 		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(10, 96))
@@ -413,13 +413,13 @@ func sparkDrawColors4B6970(fn unsafe.Pointer) (bright, dim noxcolor.RGBA5551, ok
 func movingGlowOrbStep4B6B80(dr *client.Drawable) (image.Point, bool) {
 	effect := dr.UnionGlowOrb()
 	dest := image.Pt(int(uint16(effect.DestinationXY)), int(uint16(effect.DestinationXY>>16)))
-	dx, dy := dest.X-dr.PosVec.X, dest.Y-dr.PosVec.Y
+	dx, dy := dest.X-dr.WorldPosition.X, dest.Y-dr.WorldPosition.Y
 	distance := int(math.Sqrt(float64(int64(dx)*int64(dx) + int64(dy)*int64(dy))))
 	if distance+1 <= 10 {
-		return dr.PosVec, true
+		return dr.WorldPosition, true
 	}
 	speed := int(byte(effect.TravelSpeedWord >> 24))
-	return image.Pt(dr.PosVec.X+dx*speed/(distance+1), dr.PosVec.Y+dy*speed/(distance+1)), false
+	return image.Pt(dr.WorldPosition.X+dx*speed/(distance+1), dr.WorldPosition.Y+dy*speed/(distance+1)), false
 }
 
 // All glow orbs share this drawer with type-specific colors. The moving
@@ -434,7 +434,7 @@ func (c *Client) drawDrainHealOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewp
 		c.SetDrawablePosition_49AA90(dr, next.X, next.Y)
 	}
 	radius, tick, countdown := charmOrbFields4B6B80(dr)
-	pos := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -22))
+	pos := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -22))
 	r := int(radius)
 	if pos.X-r < vp.Screen.Min.X || pos.Y-r < vp.Screen.Min.Y ||
 		pos.X+r >= vp.Screen.Max.X || pos.Y+r >= vp.Screen.Max.Y {
@@ -444,7 +444,7 @@ func (c *Client) drawDrainHealOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewp
 	c.r.Data().SetColor2(bright)
 	c.r.DrawPoint(pos, r>>1, bright)
 	old := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
-	c.r.DrawLine(pos, pos.Add(old.Sub(dr.PosVec)), bright)
+	c.r.DrawLine(pos, pos.Add(old.Sub(dr.WorldPosition)), bright)
 	if tick == 0 {
 		return 1
 	}
@@ -468,7 +468,7 @@ func (c *Client) drawDrainHealOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewp
 func (c *Client) drawManaBombOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport) int {
 	effect := dr.UnionManaBombOrb()
 	radius := byte(effect.RadiusAndFade)
-	pos := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -22))
+	pos := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -22))
 	r := int(radius)
 	if pos.X-r >= vp.Screen.Min.X && pos.Y-r >= vp.Screen.Min.Y &&
 		pos.X+r < vp.Screen.Max.X && pos.Y+r < vp.Screen.Max.Y {
@@ -476,7 +476,7 @@ func (c *Client) drawManaBombOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewpo
 		c.r.Data().SetColor2(manaBombOrbBright4B6B80)
 		c.r.DrawPoint(pos, r>>1, manaBombOrbBright4B6B80)
 		old := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
-		c.r.DrawLine(pos, pos.Add(old.Sub(dr.PosVec)), manaBombOrbBright4B6B80)
+		c.r.DrawLine(pos, pos.Add(old.Sub(dr.WorldPosition)), manaBombOrbBright4B6B80)
 	}
 	// sub_499520 creates these orbs with zero fade rate; sub_4CA720 owns
 	// their lifetime and removes them when the orbit completes.
@@ -495,7 +495,7 @@ func setCharmOrbRadiusAndCountdown4B6B80(dr *client.Drawable, radius, countdown 
 
 func (c *Client) drawCharmOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport) int {
 	radius, tick, countdown := charmOrbFields4B6B80(dr)
-	pos := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -22))
+	pos := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -22))
 	r := int(radius)
 	if pos.X-r >= vp.Screen.Min.X && pos.Y-r >= vp.Screen.Min.Y &&
 		pos.X+r < vp.Screen.Max.X && pos.Y+r < vp.Screen.Max.Y {
@@ -503,7 +503,7 @@ func (c *Client) drawCharmOrb4B6B80(dr *client.Drawable, vp *noxrender.Viewport)
 		c.r.Data().SetColor2(charmOrbBright4B6B80)
 		c.r.DrawPoint(pos, r>>1, charmOrbBright4B6B80)
 		old := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
-		c.r.DrawLine(pos, pos.Add(old.Sub(dr.PosVec)), charmOrbBright4B6B80)
+		c.r.DrawLine(pos, pos.Add(old.Sub(dr.WorldPosition)), charmOrbBright4B6B80)
 	}
 	if tick == 0 {
 		return 1
@@ -565,7 +565,7 @@ func (c *Client) drawSpark4B6970(dr *client.Drawable, vp *noxrender.Viewport, br
 		c.DeleteDrawable_45A4E0(dr)
 		return 0
 	}
-	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
+	point := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
 	if point.X-10 >= vp.Screen.Min.X && point.Y-10 >= vp.Screen.Min.Y &&
 		point.X+10 < vp.Screen.Max.X && point.Y+10 < vp.Screen.Max.Y {
 		rad := int(4 * remaining / duration)

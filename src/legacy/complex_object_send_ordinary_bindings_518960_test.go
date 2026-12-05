@@ -164,7 +164,7 @@ func TestComplexObjectSendOrdinaryBindings518960(t *testing.T) {
 					*enemy = animationGuard533790[server.Object]{}
 					u, d, h := &unit.Value, &update.Value, &health.Value
 					*u = server.Object{TypeInd: s.Type, ObjClass: object.Class(n.Class), ObjSubClass: object.SubClass(n.Subclass), ObjFlags: object.Flags(0x1000000), UpdateData: unsafe.Pointer(d), NetCode: n.Primary, Extent: n.Secondary, DamageFrame: n.LastFrame, Direction1: server.Dir16(n.Direction)}
-					u.PosVec.X, u.PosVec.Y = math.Float32frombits(n.X), math.Float32frombits(n.Y)
+					u.WorldPosition.X, u.WorldPosition.Y = math.Float32frombits(n.X), math.Float32frombits(n.Y)
 					*h = server.HealthData{Cur: n.CurrentHP, Max: 65535}
 					if n.HP {
 						u.HealthData = h

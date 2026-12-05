@@ -52,7 +52,7 @@ func spawnCloudParticles4CE200(source *client.Drawable, count, radius int, hooks
 		angle := uint8(hooks.random(0, 255))
 		distance := hooks.random(0, radius)
 		direction := sincosTable16[angle]
-		pos := source.PosVec.Add(image.Pt(distance*direction.X/16, distance*direction.Y/16))
+		pos := source.WorldPosition.Add(image.Pt(distance*direction.X/16, distance*direction.Y/16))
 		typ := greenPuff
 		if hooks.random(0, 10) < 3 {
 			typ = greenSmoke

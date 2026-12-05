@@ -32,14 +32,14 @@ func init() {
 				if start.ObjectTypeC().ID() != "PlayerStart" {
 					continue
 				}
-				origin, direction, err := e2eWarriorAbilityArena(start.PosVec, radius,
+				origin, direction, err := e2eWarriorAbilityArena(start.WorldPosition, radius,
 					func(from, to types.Pointf) bool { return e2eWarriorLaneClear(host, from, to) })
 				if err != nil {
 					continue
 				}
 				asObjectS(host).SetPos(origin)
-				host.VelVec, host.ForceVec, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
-				e2eLog.Printf("TROLL CLOUD EXPLICIT PLACEMENT: stock-start=%p start=%v origin=%v direction=%v validated-radius=%g only-position=true", start, start.PosVec, origin, direction, radius)
+				host.HorizontalVelocity, host.MovementForce, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+				e2eLog.Printf("TROLL CLOUD EXPLICIT PLACEMENT: stock-start=%p start=%v origin=%v direction=%v validated-radius=%g only-position=true", start, start.WorldPosition, origin, direction, radius)
 				return true
 			}
 			e2eError(fmt.Errorf("Troll cloud has no stock PlayerStart neighborhood with the unchanged radius=%g", radius))

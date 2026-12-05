@@ -146,7 +146,7 @@ func TestRemainingDrawableUpdateEntriesNative228(t *testing.T) {
 					t.Fatalf("native fixture below 4GiB: %p", p)
 				}
 			}
-			dr.PosVec = image.Pt(123, -456)
+			dr.WorldPosition = image.Pt(123, -456)
 			// Seed the cache entries still owned by the blob. The callback probe
 			// observes the opaque records through a recording hook.
 			for off := uintptr(1522944); off <= 1523020; off += 4 {

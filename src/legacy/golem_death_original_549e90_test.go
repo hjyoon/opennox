@@ -141,7 +141,7 @@ func golemRunOriginal549E90(t *testing.T, in golemInput549E90, mode string, near
 		t.Fatalf("undeclared pointer %p", p)
 		return -99
 	}
-	nativeOff := [4]int{int(unsafe.Offsetof(server.Object{}.ObjFlags)), int(unsafe.Offsetof(server.Object{}.PosVec)), int(unsafe.Offsetof(server.Object{}.VerticalSpeed)), int(unsafe.Offsetof(server.Object{}.BounceScaleBits))}
+	nativeOff := [4]int{int(unsafe.Offsetof(server.Object{}.ObjFlags)), int(unsafe.Offsetof(server.Object{}.WorldPosition)), int(unsafe.Offsetof(server.Object{}.VerticalSpeed)), int(unsafe.Offsetof(server.Object{}.BounceScaleBits))}
 	originalOff := [4]int{16, 56, 108, 116}
 	store := func(at int, v uint32) { binary.LittleEndian.PutUint32(buf[at:], v) }
 	for n := range 6 {

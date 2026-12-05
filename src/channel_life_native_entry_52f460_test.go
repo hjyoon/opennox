@@ -63,7 +63,7 @@ func TestChannelLifeNextPublicEntryNativeRecordProbe52F460(t *testing.T) {
 	*f = frame{}
 	source, freeSource := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeSource)
-	*source = server.Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(11.5, -22.25)}
+	*source = server.Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(11.5, -22.25)}
 	for i := range f.Before {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xe7-i)
 	}

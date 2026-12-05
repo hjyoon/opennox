@@ -18,7 +18,7 @@ func selfArrowFixture4E17B0(t *testing.T, player bool) (*Object, *Object) {
 		v.ObjClass = object.Class(2621444)
 	}
 	w := &Object{TypeInd: 529, ObjClass: object.Class(85983233), ObjSubClass: 16, ObjFlags: object.Flags(16794116),
-		PrevPos: types.Ptf(17, 9), PosVec: types.Ptf(19, 11), InitData: unsafe.Pointer(&ModifierInitData{})}
+		PreviousPosition: types.Ptf(17, 9), WorldPosition: types.Ptf(19, 11), InitData: unsafe.Pointer(&ModifierInitData{})}
 	return v, w
 }
 
@@ -47,7 +47,7 @@ func TestPlayerDamageSelfArrow4E17B0ArmorAndDefaultHP(t *testing.T) {
 					}
 					marker, kind, carry := damageMeleeMarker4E17B0(v)
 					if marker != 2 || kind != 3 || carry != []float32{0.25, 0.5, -0.25}[hit] ||
-						v.DamageSource != w || v.DamageOrigin != w.PrevPos || v.DamageType != 3 || *w != before {
+						v.DamageSource != w || v.DamageOrigin != w.PreviousPosition || v.DamageType != 3 || *w != before {
 						t.Fatalf("self-arrow marker=%d/%d carry=%g", marker, kind, carry)
 					}
 				}

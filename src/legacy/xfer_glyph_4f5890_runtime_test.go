@@ -122,7 +122,7 @@ func TestGlyphXferNativeWrite4F5890UsesCachedDataAndExactWire(t *testing.T) {
 	object.ObjClass = objectlib.ClassPlayer | objectlib.ClassMissile
 	object.Extent = extent
 	object.ScriptIDVal = scriptID
-	object.PosVec = types.Pointf{X: positionX, Y: positionY}
+	object.WorldPosition = types.Pointf{X: positionX, Y: positionY}
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)

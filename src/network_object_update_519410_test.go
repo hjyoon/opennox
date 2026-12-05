@@ -44,11 +44,11 @@ func TestConsumeObjectSpecialFlags527E50OrderAndClears(t *testing.T) {
 
 func TestObjectPacketsNative519410UseNamedFields(t *testing.T) {
 	obj := &server.Object{
-		TypeInd:    0x1234,
-		ObjClass:   object.ClassSimple,
-		NetCode:    0x2345,
-		PosVec:     types.Ptf(10.5, 11.5),
-		Direction1: 0,
+		TypeInd:       0x1234,
+		ObjClass:      object.ClassSimple,
+		NetCode:       0x2345,
+		WorldPosition: types.Ptf(10.5, 11.5),
+		Direction1:    0,
 	}
 	s := &Server{Server: &server.Server{}}
 	if got, want := s.simpleObjectPacketNative5188A0(obj), [9]byte{47, 0x45, 0x23, 0x34, 0x12, 10, 0, 12, 0}; got != want {

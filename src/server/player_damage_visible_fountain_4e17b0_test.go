@@ -138,7 +138,7 @@ func TestVisibleFountainPlayerPrefixMatchesGAMEEXE4E17B0(t *testing.T) {
 			v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags = row.Type, object.Class(row.ClassBits), object.SubClass(row.SubClass), object.Flags(row.Flags)
 			v.Buffs = row.Buffs
 			w.TypeInd, w.ObjClass, w.ObjSubClass, w.ObjFlags = fixture.Source.Type, object.Class(fixture.Source.ClassBits), 0, object.Flags(fixture.Source.Flags)
-			w.PrevPos = types.Ptf(17, 19)
+			w.PreviousPosition = types.Ptf(17, 19)
 			var marker, kind, carry, armor *uint32
 			shieldGate := row.Gate == "shield-front" || row.Gate == "shield-back"
 			if player {
@@ -195,7 +195,7 @@ func TestVisibleFountainPlayerPrefixMatchesGAMEEXE4E17B0(t *testing.T) {
 					return false
 				},
 				BlockDirection: func(target *Object, pos types.Pointf) bool {
-					if target != v || pos != w.PrevPos {
+					if target != v || pos != w.PreviousPosition {
 						t.Fatal("original facing identity")
 					}
 					got.Events = append(got.Events, "face")

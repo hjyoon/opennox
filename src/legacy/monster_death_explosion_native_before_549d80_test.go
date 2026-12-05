@@ -21,7 +21,7 @@ import (
 func TestMonsterDeathExplosionNativeLayout549D80(t *testing.T) {
 	obj := server.Object{}
 	prefix := unsafe.Offsetof(obj.ScriptPickup) + unsafe.Sizeof(obj.ScriptPickup)
-	want := [4]uintptr{unsafe.Offsetof(obj.PosVec) + unsafe.Offsetof(obj.PosVec.X), unsafe.Offsetof(obj.PosVec) + unsafe.Offsetof(obj.PosVec.Y), prefix, prefix}
+	want := [4]uintptr{unsafe.Offsetof(obj.WorldPosition) + unsafe.Offsetof(obj.WorldPosition.X), unsafe.Offsetof(obj.WorldPosition) + unsafe.Offsetof(obj.WorldPosition.Y), prefix, prefix}
 	if got := monsterDeathOriginalLayout549D80(); got != want {
 		t.Fatal("complete native C prefix and independently declared Go point layout", got, want)
 	}
@@ -41,9 +41,9 @@ func monsterDeathNativeBeforeFixture549D80(t *testing.T) (*server.Server, *serve
 	pu.Player = pl
 	receiver, freeReceiver := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeReceiver)
-	*receiver = server.Object{ObjClass: object.ClassPlayer, PosVec: unit.PosVec, UpdateData: unsafe.Pointer(pu)}
+	*receiver = server.Object{ObjClass: object.ClassPlayer, WorldPosition: unit.WorldPosition, UpdateData: unsafe.Pointer(pu)}
 	pl.PlayerUnit, pl.ViewportHalfWidth, pl.ViewportHalfHeight = receiver, 100, 100
-	if got := monsterDeathOriginalControls549D80(unit); got != [3]uintptr{uintptr(unsafe.Pointer(unit)), uintptr(unsafe.Pointer(&unit.PosVec.X)), uintptr(unsafe.Pointer(&unit.PosVec.Y))} {
+	if got := monsterDeathOriginalControls549D80(unit); got != [3]uintptr{uintptr(unsafe.Pointer(unit)), uintptr(unsafe.Pointer(&unit.WorldPosition.X)), uintptr(unsafe.Pointer(&unit.WorldPosition.Y))} {
 		t.Fatal("typed C full native unit/point identity", got)
 	}
 	records := []struct {
@@ -78,7 +78,7 @@ func monsterDeathNativeBeforeFixture549D80(t *testing.T) (*server.Server, *serve
 			t.Fatal("whole valid native record changed during empty-map typed C controls", i)
 		}
 	}
-	if unit.PosVec != types.Ptf(300, 300) {
+	if unit.WorldPosition != types.Ptf(300, 300) {
 		t.Fatal("independent source position")
 	}
 	return s, unit, pl, pointPacket

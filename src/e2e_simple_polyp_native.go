@@ -74,7 +74,7 @@ func init() {
 				}
 				e2eLog.Printf("SIMPLE POLYP NATIVE C AUDIO: entry=%d source=%p queued-after-entry=true destroyed=%v", record.entry, unit, deleted)
 			})
-			position := types.Ptf(host.PosVec.X+220, host.PosVec.Y+48)
+			position := types.Ptf(host.WorldPosition.X+220, host.WorldPosition.Y+48)
 			control = noxServer.NewObjectByTypeID("RedPotion")
 			if control == nil || noxServer.Audio.SampleReferenceCount_501940(764) <= 0 || noxServer.Audio.SampleReferenceCount_501940(284) <= 0 || noxServer.Audio.SampleReferenceCount_501940(753) <= 0 {
 				e2eError(fmt.Errorf("stock source and original audio descriptors required"))
@@ -120,7 +120,7 @@ func init() {
 					egg = source
 				case 1:
 					cloud = noxServer.Objs.Pending
-					if cloud == nil || cloud == before || cloud.ObjNext != before || cloud.ObjectTypeC() == nil || cloud.ObjectTypeC().ID() != "ToxicCloud" || cloud.ObjOwner != nil || cloud.PosVec != position || cloud.UpdateData == nil || (*server.ToxicCloudUpdateData)(cloud.UpdateData).Duration != 450 {
+					if cloud == nil || cloud == before || cloud.ObjNext != before || cloud.ObjectTypeC() == nil || cloud.ObjectTypeC().ID() != "ToxicCloud" || cloud.ObjOwner != nil || cloud.WorldPosition != position || cloud.UpdateData == nil || (*server.ToxicCloudUpdateData)(cloud.UpdateData).Duration != 450 {
 						e2eError(fmt.Errorf("actual Polyp C original stock cloud/placement/duration450"))
 						return true
 					}

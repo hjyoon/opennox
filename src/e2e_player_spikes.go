@@ -95,7 +95,7 @@ func (f *e2ePlayerSpikeFixture) prepare() {
 		e2eError(fmt.Errorf("spike fixture requires a live unenchanted host"))
 		return
 	}
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	f.hazard = noxServer.NewObjectByTypeID(f.typeID)
 	if f.hazard == nil || f.hazard.CollideData == nil {
 		e2eError(fmt.Errorf("spike fixture has no stock %s collide data", f.typeID))

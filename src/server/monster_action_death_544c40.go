@@ -148,7 +148,7 @@ func MonsterCreateReleasedSoul544E60(unit *Object, runtime MonsterReleasedSoulRu
 	if soul == nil {
 		return true
 	}
-	runtime.CreateObjectAt(soul, nil, unit.PosVec)
+	runtime.CreateObjectAt(soul, nil, unit.WorldPosition)
 	direction := unit.Direction1
 	soul.Direction2 = direction
 	soul.Direction1 = direction
@@ -189,8 +189,8 @@ func (s *Server) MonsterActionDeadStart544D80(unit *Object, runtime MonsterActio
 	if needsReleasedSoul {
 		runtime.CreateReleasedSoul(unit)
 	}
-	unit.VelVec = types.Pointf{}
-	unit.ForceVec = types.Pointf{}
+	unit.HorizontalVelocity = types.Pointf{}
+	unit.MovementForce = types.Pointf{}
 	unit.ExternalAccel = types.Pointf{}
 	// ReleasedSoul may change the definition or callback in the entry update.
 	// The original reads it after zeroing motion, even if current UpdateData changed.
@@ -242,7 +242,7 @@ func (s *Server) MonsterActionDeadUpdate544EC0(unit *Object, runtime MonsterActi
 			if runtime.SparkExplosion == nil || runtime.ZombieBurnDelete == nil {
 				return monsterActionDeadUnsupported544D80(runtime, "burning zombie deletion", unit)
 			}
-			runtime.SparkExplosion(unit.PosVec, 100)
+			runtime.SparkExplosion(unit.WorldPosition, 100)
 			runtime.ZombieBurnDelete(unit)
 			return true
 		}

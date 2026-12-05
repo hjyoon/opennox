@@ -31,7 +31,7 @@ func bitePrefixFixture4E17B0(t *testing.T, observe bool) (*Object, *Object, *Pla
 		update.Player.StatusFlags, update.Player.CameraFollowObj = 0x22, source
 	}
 	target.HealthData.Cur, target.HealthData.Baseline, target.HealthData.Max = 200, 200, 200
-	source.TypeInd, source.PrevPos, source.PosVec = 777, types.Ptf(20, 0), types.Ptf(-20, 0)
+	source.TypeInd, source.PreviousPosition, source.WorldPosition = 777, types.Ptf(20, 0), types.Ptf(-20, 0)
 	r := playerDamageRuntime4E17B0(t, sound, new([]int32))
 	r.DamageClear = func(*Object, int32) { t.Fatal("unexpected HP callback") }
 	r.ObserveClear = func(*Object) {
@@ -86,7 +86,7 @@ func TestPlayerDamageBitePrefixOrder4E17B0(t *testing.T) {
 							target.InvFirstItem = shield
 						}
 						var events []string
-						wantPos := source.PrevPos
+						wantPos := source.PreviousPosition
 						if observe {
 							wantPos = types.Ptf(30, 7)
 						}
@@ -97,14 +97,14 @@ func TestPlayerDamageBitePrefixOrder4E17B0(t *testing.T) {
 							events = append(events, "observe")
 							cached.Player.StatusFlags &^= 2
 							cached.Player.CameraFollowObj = nil
-							source.PrevPos = wantPos
+							source.PreviousPosition = wantPos
 						}
 						r.BlockSourceExcluded = func(obj *Object) bool {
 							if obj != source || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 								t.Fatal("self-weapon prefix/exclusion ordering")
 							}
 							events = append(events, "excluded")
-							source.PrevPos, source.TypeInd = types.Ptf(-100, 99), 888
+							source.PreviousPosition, source.TypeInd = types.Ptf(-100, 99), 888
 							cached.ArmorAbsorptionBits, cached.DamageCarryBits, cached.Player.ArmorEquip = math.Float32bits(0.875), math.Float32bits(0.5), 0
 							return facing == "excluded"
 						}

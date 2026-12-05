@@ -38,7 +38,7 @@ func TestPlayerDamageNative4E17B0PlayerMissileFlameArmorAndGod(t *testing.T) {
 					if target.HealthData.Cur != wantHP || armor.HealthData.Cur != 16 || marker != wantMarker || kind != wantKind || carry != 0.4 {
 						t.Fatalf("HP=%d armor=%d marker=%d/%d carry=%g", target.HealthData.Cur, armor.HealthData.Cur, marker, kind, carry)
 					}
-					if !god && (target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 1 || target.DamageFrame != 1400) {
+					if !god && (target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition || target.DamageType != 1 || target.DamageFrame != 1400) {
 						t.Fatal("player FLAME attribution changed")
 					}
 				})

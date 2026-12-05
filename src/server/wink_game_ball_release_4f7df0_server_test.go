@@ -33,7 +33,7 @@ func TestReleaseHeldGameBallNative4F7DF0Layout(t *testing.T) {
 	}{
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantTypeInd},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
 		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
 		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantFirstOwned},
 		{"Object.DamageSource", unsafe.Offsetof(Object{}.DamageSource), wantObj130},
@@ -53,7 +53,7 @@ func TestReleaseHeldGameBallNative4F7DF0PreservesPointersAndFieldOrder(t *testin
 		DamageSource: marker,
 	}
 	wrong := &Object{TypeInd: 7, OwnedNext: ball}
-	player := &Object{PosVec: types.Pointf{X: -12.5, Y: 33.25}, OwnedFirst: wrong}
+	player := &Object{WorldPosition: types.Pointf{X: -12.5, Y: 33.25}, OwnedFirst: wrong}
 	ball.ObjOwner = player
 
 	var pin runtime.Pinner
@@ -91,8 +91,8 @@ func TestReleaseHeldGameBallNative4F7DF0PreservesPointersAndFieldOrder(t *testin
 		},
 		applyForce: func(gotPlayer, gotBall *Object, force float32) {
 			events = append(events, "force")
-			if gotPlayer != player || gotBall != ball || force != 100 || gotPlayer.PosVec != player.PosVec {
-				t.Fatalf("force = player:%p ball:%p value:%g pos:%v", gotPlayer, gotBall, force, gotPlayer.PosVec)
+			if gotPlayer != player || gotBall != ball || force != 100 || gotPlayer.WorldPosition != player.WorldPosition {
+				t.Fatalf("force = player:%p ball:%p value:%g pos:%v", gotPlayer, gotBall, force, gotPlayer.WorldPosition)
 			}
 			if gotBall.ObjFlags != object.Flags(0xa5b6c7bf) || gotBall.DamageSource != marker {
 				t.Fatalf("force-time ball = flags:%#x obj130:%p", gotBall.ObjFlags, gotBall.DamageSource)
@@ -147,14 +147,14 @@ func TestReleaseHeldGameBallServer4F7DF0BindsServicesAndDedicatedCache(t *testin
 
 	ball := &Object{TypeInd: 0x2468, ObjFlags: object.Flags(0xffffffff)}
 	wrong := &Object{TypeInd: 9, OwnedNext: ball}
-	player := &Object{PosVec: types.Pointf{X: 5, Y: 7}, OwnedFirst: wrong}
+	player := &Object{WorldPosition: types.Pointf{X: 5, Y: 7}, OwnedFirst: wrong}
 	ball.ObjOwner = player
 	forces := 0
 	statuses := 0
 	got := s.ReleaseHeldGameBall4F7DF0(player, ReleaseHeldGameBallRuntime4F7DF0{
 		ApplyForce: func(gotBall *Object, pos types.Pointf, force float64) {
 			forces++
-			if gotBall != ball || pos != player.PosVec || force != 100 {
+			if gotBall != ball || pos != player.WorldPosition || force != 100 {
 				t.Fatalf("force = ball:%p pos:%v value:%g", gotBall, pos, force)
 			}
 		},

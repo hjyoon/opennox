@@ -12,7 +12,7 @@ import (
 
 func TestNetSendSimpleObject4DF360PacketAndCallbackOrder(t *testing.T) {
 	s := new(Server)
-	obj := &Object{TypeInd: 0xabcd, NetCode: 0x1234, PosVec: types.Pointf{X: 12.5, Y: 33}}
+	obj := &Object{TypeInd: 0xabcd, NetCode: 0x1234, WorldPosition: types.Pointf{X: 12.5, Y: 33}}
 	var rounded []float32
 	round := func(value float32) int32 {
 		rounded = append(rounded, value)
@@ -20,7 +20,7 @@ func TestNetSendSimpleObject4DF360PacketAndCallbackOrder(t *testing.T) {
 			// Type/code/X are already read; Y is read after this callback.
 			obj.TypeInd = 2
 			obj.NetCode = 3
-			obj.PosVec = types.Pointf{X: 100, Y: -7.5}
+			obj.WorldPosition = types.Pointf{X: 100, Y: -7.5}
 			return 0x12345
 		}
 		return -9
@@ -46,7 +46,7 @@ func TestNetSendSimpleObject4DF360PacketAndCallbackOrder(t *testing.T) {
 func TestNetSendSimpleObject4DF360StaticWireCode(t *testing.T) {
 	for _, class := range []object.Class{object.ClassClientPersist, object.ClassImmobile} {
 		s := new(Server)
-		obj := &Object{ObjClass: class, TypeInd: 9, NetCode: 4, Extent: 0x1234, PosVec: types.Pointf{X: 2.5, Y: -3.5}}
+		obj := &Object{ObjClass: class, TypeInd: 9, NetCode: 4, Extent: 0x1234, WorldPosition: types.Pointf{X: 2.5, Y: -3.5}}
 		s.NetSendPacketXxx = func(recipient int, packet []byte, related *Object, remove, sequence int) int {
 			want := []byte{0x2f, 0x34, 0x92, 9, 0, 2, 0, 0xfc, 0xff}
 			if recipient != 31 || !bytes.Equal(packet, want) || related != nil || remove != 1 || sequence != 1 {

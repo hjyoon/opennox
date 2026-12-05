@@ -24,7 +24,7 @@ func TestMeteorShowerUpdateNative53D5A0SpawnsMeteor(t *testing.T) {
 	sourceData := &MeteorUpdateData{Damage: 41}
 	meteorData := new(MeteorUpdateData)
 	source := &Object{
-		PosVec:             types.Ptf(100, 200),
+		WorldPosition:      types.Ptf(100, 200),
 		LifetimeStartFrame: 10,
 		StateFrame:         20,
 		UpdateData:         unsafe.Pointer(sourceData),
@@ -37,8 +37,8 @@ func TestMeteorShowerUpdateNative53D5A0SpawnsMeteor(t *testing.T) {
 
 	cosine, sine := SinCosDir(64)
 	wantPosition := types.Ptf(
-		float32(float64(source.PosVec.X)+25*float64(cosine)),
-		float32(float64(source.PosVec.Y)+25*float64(sine)),
+		float32(float64(source.WorldPosition.X)+25*float64(cosine)),
+		float32(float64(source.WorldPosition.Y)+25*float64(sine)),
 	)
 	var events []string
 	randomCalls := 0
@@ -71,8 +71,8 @@ func TestMeteorShowerUpdateNative53D5A0SpawnsMeteor(t *testing.T) {
 		},
 		traceRay: func(from, to types.Pointf) bool {
 			events = append(events, "trace")
-			if from != source.PosVec || to != wantPosition {
-				t.Fatalf("trace = %v -> %v, want %v -> %v", from, to, source.PosVec, wantPosition)
+			if from != source.WorldPosition || to != wantPosition {
+				t.Fatalf("trace = %v -> %v, want %v -> %v", from, to, source.WorldPosition, wantPosition)
 			}
 			return true
 		},
@@ -166,10 +166,10 @@ func TestMeteorUpdateNative53D6E0Impact(t *testing.T) {
 	update := &MeteorUpdateData{Damage: 37}
 	player := &Object{ObjClass: object.ClassPlayer}
 	source := &Object{
-		PosVec:     types.Ptf(100, 200),
-		Elevation:  0,
-		ObjOwner:   player,
-		UpdateData: unsafe.Pointer(update),
+		WorldPosition: types.Ptf(100, 200),
+		Elevation:     0,
+		ObjOwner:      player,
+		UpdateData:    unsafe.Pointer(update),
 	}
 	explosion := new(Object)
 	var events []string
@@ -182,14 +182,14 @@ func TestMeteorUpdateNative53D6E0Impact(t *testing.T) {
 		},
 		makeScorch: func(position types.Pointf, kind int) {
 			events = append(events, "scorch")
-			if position != source.PosVec || kind != 2 {
-				t.Fatalf("scorch = %v/%d, want %v/2", position, kind, source.PosVec)
+			if position != source.WorldPosition || kind != 2 {
+				t.Fatalf("scorch = %v/%d, want %v/2", position, kind, source.WorldPosition)
 			}
 		},
 		earthquake: func(position types.Pointf, magnitude int) {
 			events = append(events, "quake")
-			if position != source.PosVec || magnitude != 10 {
-				t.Fatalf("earthquake = %v/%d, want %v/10", position, magnitude, source.PosVec)
+			if position != source.WorldPosition || magnitude != 10 {
+				t.Fatalf("earthquake = %v/%d, want %v/10", position, magnitude, source.WorldPosition)
 			}
 		},
 		newObjectByTypeID: func(typeID string) *Object {
@@ -201,8 +201,8 @@ func TestMeteorUpdateNative53D6E0Impact(t *testing.T) {
 		},
 		createAt: func(got, owner *Object, position types.Pointf) {
 			events = append(events, "create")
-			if got != explosion || owner != nil || position != source.PosVec {
-				t.Fatalf("create = %p/%p/%v, want %p/nil/%v", got, owner, position, explosion, source.PosVec)
+			if got != explosion || owner != nil || position != source.WorldPosition {
+				t.Fatalf("create = %p/%p/%v, want %p/nil/%v", got, owner, position, explosion, source.WorldPosition)
 			}
 		},
 		findParentChainPlayer: func(got *Object) *Object {
@@ -214,7 +214,7 @@ func TestMeteorUpdateNative53D6E0Impact(t *testing.T) {
 		},
 		damageUnitsAround: func(position types.Pointf, outerRadius, innerRadius float32, damage int, damageType object.DamageType, gotPlayer *Object, excluded Obj, damageSource bool) {
 			events = append(events, "units")
-			if position != source.PosVec || outerRadius != 80 || innerRadius != 30 || damage != 37 ||
+			if position != source.WorldPosition || outerRadius != 80 || innerRadius != 30 || damage != 37 ||
 				damageType != object.DamageExplosion || gotPlayer != player || excluded != nil || !damageSource {
 				t.Fatalf("unit damage = %v/%v/%v/%d/%v/%p/%v/%t",
 					position, outerRadius, innerRadius, damage, damageType, gotPlayer, excluded, damageSource)
@@ -222,7 +222,7 @@ func TestMeteorUpdateNative53D6E0Impact(t *testing.T) {
 		},
 		damageWalls: func(rect image.Rectangle, position types.Pointf, radius float32, damage int, damageType object.DamageType, got *Object) {
 			events = append(events, "walls")
-			if rect != image.Rect(0, 5, 7, 12) || position != source.PosVec || radius != 80 || damage != 37 ||
+			if rect != image.Rect(0, 5, 7, 12) || position != source.WorldPosition || radius != 80 || damage != 37 ||
 				damageType != object.DamageExplosion || got != source {
 				t.Fatalf("wall damage = %v/%v/%v/%d/%v/%p", rect, position, radius, damage, damageType, got)
 			}

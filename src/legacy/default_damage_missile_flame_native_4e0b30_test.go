@@ -38,7 +38,7 @@ func TestDefaultDamageMissileFlameNativeCallback4E0B30(t *testing.T) {
 					target, source = source, target
 				}
 				target.Damage = srv.Types.ByID("NativeMissileFlameDefault").Damage
-				missile := &server.Object{TypeInd: 695, ObjClass: object.ClassMissile, ObjOwner: source, PrevPos: types.Ptf(23, 9)}
+				missile := &server.Object{TypeInd: 695, ObjClass: object.ClassMissile, ObjOwner: source, PreviousPosition: types.Ptf(23, 9)}
 				pin.Pin(missile)
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(missile)) <= math.MaxUint32 {
 					t.Fatal("missile below 4 GiB")
@@ -49,7 +49,7 @@ func TestDefaultDamageMissileFlameNativeCallback4E0B30(t *testing.T) {
 				}
 				if !objectDamageDispatchCallNative(target, source, weapon, 9, object.DamageFlame) ||
 					target.HealthData.Cur != 191 || target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile ||
-					target.DamageOrigin != missile.PrevPos || target.DamageFrame != 1400 || target.DamageType != 1 {
+					target.DamageOrigin != missile.PreviousPosition || target.DamageFrame != 1400 || target.DamageType != 1 {
 					t.Fatalf("C->DefaultDamage FLAME HP=%d sync=%x attribution=%p", target.HealthData.Cur, target.PendingSyncMask, target.DamageSource)
 				}
 				if !toPlayer && !target.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured|object.MonStatusOnFire) {

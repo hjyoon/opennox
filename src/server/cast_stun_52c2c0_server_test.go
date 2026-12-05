@@ -30,7 +30,7 @@ func TestCastStunNative52C2C0PlayerLinksAndMass(t *testing.T) {
 			source, target, reloaded := new(Object), new(Object), new(Object)
 			p, update := new(Player), new(PlayerUpdateData)
 			p.Info().playerClass, update.Player = tc.playerClass, p
-			*target = Object{ObjClass: tc.class, Mass: tc.mass, ZSize2: 1000}
+			*target = Object{ObjClass: tc.class, Mass: tc.mass, CollisionHeightMax: 1000}
 			if tc.class&object.ClassPlayer != 0 {
 				target.UpdateData = unsafe.Pointer(update)
 			}

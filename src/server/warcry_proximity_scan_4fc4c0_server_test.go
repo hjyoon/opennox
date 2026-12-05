@@ -37,8 +37,8 @@ func TestWarcryProximityScanNative4FC4C0Layout(t *testing.T) {
 	got := layout{
 		playerUnit:  unsafe.Offsetof(Player{}.PlayerUnit),
 		playerClass: unsafe.Offsetof(Player{}.info) + unsafe.Offsetof(PlayerInfo{}.playerClass),
-		objectX:     unsafe.Offsetof(Object{}.PosVec) + unsafe.Offsetof(types.Pointf{}.X),
-		objectY:     unsafe.Offsetof(Object{}.PosVec) + unsafe.Offsetof(types.Pointf{}.Y),
+		objectX:     unsafe.Offsetof(Object{}.WorldPosition) + unsafe.Offsetof(types.Pointf{}.X),
+		objectY:     unsafe.Offsetof(Object{}.WorldPosition) + unsafe.Offsetof(types.Pointf{}.Y),
 		pointSize:   unsafe.Sizeof(types.Pointf{}),
 		abilitySize: unsafe.Sizeof(Ability(0)),
 	}
@@ -48,9 +48,9 @@ func TestWarcryProximityScanNative4FC4C0Layout(t *testing.T) {
 }
 
 func TestWarcryProximityScanNative4FC4C0PreservesPointersAndReloadsUnit(t *testing.T) {
-	target := &Object{PosVec: types.Ptf(10, 20)}
-	original := &Object{PosVec: types.Ptf(1000, 1000)}
-	replacement := &Object{PosVec: types.Ptf(13, 24)}
+	target := &Object{WorldPosition: types.Ptf(10, 20)}
+	original := &Object{WorldPosition: types.Ptf(1000, 1000)}
+	replacement := &Object{WorldPosition: types.Ptf(13, 24)}
 	player := &Player{PlayerUnit: original}
 	player.Info().SetPlayerClass(playerlib.Warrior)
 
@@ -143,8 +143,8 @@ func TestWarcryProximityScanNative4FC4C0ClassGateAndNilFault(t *testing.T) {
 }
 
 func TestWarcryProximityScan4FC4C0BindsPlayersAndAbilityList(t *testing.T) {
-	unit := &Object{ObjClass: 4, PosVec: types.Ptf(300, 0)}
-	target := &Object{PosVec: types.Ptf(0, 0)}
+	unit := &Object{ObjClass: 4, WorldPosition: types.Ptf(300, 0)}
+	target := &Object{WorldPosition: types.Ptf(0, 0)}
 	s := new(Server)
 	s.Players.list = []Player{{Active: 1, PlayerInd: 0, PlayerUnit: unit}}
 	s.Players.list[0].Info().SetPlayerClass(playerlib.Warrior)

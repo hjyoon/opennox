@@ -52,7 +52,7 @@ func TestUnitOrderGuardDirectionNative5339A0(t *testing.T) {
 				*unit = Object{
 					TypeInd: 0x1234, ObjClass: object.ClassMonster,
 					ObjSubClass: subclass, ObjFlags: object.FlagEnabled,
-					PosVec: types.Ptf(41.25, -82.5), Direction1: Dir16(direction.input),
+					WorldPosition: types.Ptf(41.25, -82.5), Direction1: Dir16(direction.input),
 					Direction2: Dir16(0x1357), SpeedBase: math.Float32frombits(0x3c23d70a),
 					UpdateData: unsafe.Pointer(update), serverHandle: s.handle,
 				}
@@ -74,7 +74,7 @@ func TestUnitOrderGuardDirectionNative5339A0(t *testing.T) {
 				if got := head.ArgU32(2); got != direction.word {
 					t.Errorf("native facing word=%08x, want original signed DWORD %08x", got, direction.word)
 				}
-				if head.ArgPos(0) != unit.PosVec || head.Args[3] != 0x76543210 ||
+				if head.ArgPos(0) != unit.WorldPosition || head.Args[3] != 0x76543210 ||
 					math.Float32bits(update.Aggression) != 0x3f000000 ||
 					math.Float32bits(update.SightRange) != 0x437a0000 ||
 					update.ConfiguredAggression != 9.25 || uint32(update.StatusFlags) != 0x80000085 {

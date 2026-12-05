@@ -105,7 +105,7 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 			for _, tc := range cases {
 				t.Run(fmt.Sprintf("damage-%d/%s", damage, tc.name), func(t *testing.T) {
 					target, source, weapon, attack, item := normalMeleeBlockFixture4E17B0(t, playerSource, kind, defense)
-					cached, position := target.UpdateDataPlayer(), attack.PrevPos
+					cached, position := target.UpdateDataPlayer(), attack.PreviousPosition
 					var events []string
 					r := normalMeleeBlockRuntime4E17B0(t, item)
 					r.ObserveClear = func(*Object) { t.Fatal("normal block cleared possession") }
@@ -115,7 +115,7 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 						}
 						events = append(events, "exclude")
 						attack.TypeInd++
-						attack.PrevPos = types.Ptf(-72, 87)
+						attack.PreviousPosition = types.Ptf(-72, 87)
 						return tc.excluded
 					}
 					wrong := func(*Object) bool { t.Fatal("wrong four/six exclusion set"); return false }
@@ -290,7 +290,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 			for _, change := range []string{"replacement front", "replacement rear", "class", "nil update"} {
 				t.Run(stage+"/"+change, func(t *testing.T) {
 					target, source, weapon, attack, item := normalMeleeBlockFixture4E17B0(t, playerSource, kind, defense)
-					cached, position := target.UpdateDataPlayer(), attack.PrevPos
+					cached, position := target.UpdateDataPlayer(), attack.PreviousPosition
 					live := &PlayerUpdateData{Player: &Player{StatusFlags: 3, CameraFollowObj: source}, State: PlayerStateRecoil, ArmorAbsorptionBits: math.Float32bits(0.9), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
 					liveItem := &Object{ObjSubClass: item.ObjSubClass, ObjFlags: object.FlagEquipped, InitData: unsafe.Pointer(&ModifierInitData{})}
 					replace := func() {
@@ -396,7 +396,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixTail4E17B0(t *testing.T) {
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				target, source, weapon, attack, item := normalMeleeBlockFixture4E17B0(t, playerSource, kind, defense)
-				ud, position := target.UpdateDataPlayer(), attack.PrevPos
+				ud, position := target.UpdateDataPlayer(), attack.PreviousPosition
 				armor := damageMeleeArmorFixture4E17B0(target, 0.5, 0.125)
 				armor.InvNextItem = item
 				modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}

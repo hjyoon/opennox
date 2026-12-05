@@ -102,11 +102,11 @@ func (f *e2ePlayerRegenerationFixture) observeHealing() bool {
 		if elapsed/300&1 != 0 {
 			offset = -offset
 		}
-		mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(f.unit.PosVec.X)+offset, int(f.unit.PosVec.Y)))
+		mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(f.unit.WorldPosition.X)+offset, int(f.unit.WorldPosition.Y)))
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse}, &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
 		f.keepaliveFrame, f.keepalivePressed = now, true
 		e2eLog.Printf("PLAYER REGEN ACTIVE INPUT: elapsed=%d health=%d/%d status=%#x pos=%v mouse=%v", elapsed,
-			f.unit.HealthData.Cur, f.unit.HealthData.Max, f.unit.ControllingPlayer().StatusFlags, f.unit.PosVec, mouse)
+			f.unit.HealthData.Cur, f.unit.HealthData.Max, f.unit.ControllingPlayer().StatusFlags, f.unit.WorldPosition, mouse)
 	}
 	if elapsed < f.window {
 		return false

@@ -61,7 +61,7 @@ func TestPolypCloudPrecisionOriginal54CB10Native(t *testing.T) {
 			if !want.Preserved {
 				t.Fatal("uncertified original frame")
 			}
-			source := trollCloudAlloc54A270(t, Object{PosVec: types.Pointf{X: math.Float32frombits(want.Input.PositionBits[0]), Y: math.Float32frombits(want.Input.PositionBits[1])}, BounceScaleBits: 0x12345678})
+			source := trollCloudAlloc54A270(t, Object{WorldPosition: types.Pointf{X: math.Float32frombits(want.Input.PositionBits[0]), Y: math.Float32frombits(want.Input.PositionBits[1])}, BounceScaleBits: 0x12345678})
 			guard := func(v int32) trollCloudGuard54A270 {
 				g := trollCloudGuard54A270{Data: ToxicCloudUpdateData{Duration: v}}
 				for i := range g.Before {
@@ -78,7 +78,7 @@ func TestPolypCloudPrecisionOriginal54CB10Native(t *testing.T) {
 			oldBytes := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(old)), unsafe.Sizeof(*old)))
 			replacementBytes := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(replacement)), unsafe.Sizeof(*replacement)))
 			t.Cleanup(func() {
-				copy(cloudBytes[unsafe.Offsetof(cloud.PosVec):], unsafe.Slice((*byte)(unsafe.Pointer(&expectedCloud.PosVec)), unsafe.Sizeof(cloud.PosVec)))
+				copy(cloudBytes[unsafe.Offsetof(cloud.WorldPosition):], unsafe.Slice((*byte)(unsafe.Pointer(&expectedCloud.WorldPosition)), unsafe.Sizeof(cloud.WorldPosition)))
 				copy(cloudBytes[unsafe.Offsetof(cloud.ObjOwner):], unsafe.Slice((*byte)(unsafe.Pointer(&expectedCloud.ObjOwner)), unsafe.Sizeof(cloud.ObjOwner)))
 				copy(cloudBytes[unsafe.Offsetof(cloud.UpdateData):], unsafe.Slice((*byte)(unsafe.Pointer(&expectedCloud.UpdateData)), unsafe.Sizeof(cloud.UpdateData)))
 				if !want.Input.AllocFailed {
@@ -106,12 +106,12 @@ func TestPolypCloudPrecisionOriginal54CB10Native(t *testing.T) {
 					return cloud
 				},
 				CreateObjectAt: func(c, owner *Object, pos types.Pointf) {
-					if c != cloud || owner != nil || pos != source.PosVec {
+					if c != cloud || owner != nil || pos != source.WorldPosition {
 						t.Fatal("CreateAt native identity/position")
 					}
 					events = append(events, "create")
-					cloud.PosVec, cloud.ObjOwner = pos, owner
-					expectedCloud.PosVec, expectedCloud.ObjOwner = pos, owner
+					cloud.WorldPosition, cloud.ObjOwner = pos, owner
+					expectedCloud.WorldPosition, expectedCloud.ObjOwner = pos, owner
 					switch want.Input.Mutation {
 					case "create-replace":
 						cloud.UpdateData = unsafe.Pointer(&replacement.Data)

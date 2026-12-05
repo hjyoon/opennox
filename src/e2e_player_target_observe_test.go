@@ -22,12 +22,12 @@ func TestPlayerTargetObservationCopiesLiveRecordsWithoutMutation(t *testing.T) {
 	monsterHP := server.HealthData{Cur: 16, Max: 20}
 	monster := server.Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagEnabled,
 		Extent: 2132, ScriptIDVal: 1000173065, TypeInd: 1355, NetCode: 0x9123,
-		PosVec: types.Ptf(927, 1149), HealthData: &monsterHP}
+		WorldPosition: types.Ptf(927, 1149), HealthData: &monsterHP}
 	weapon := server.Object{ObjClass: object.ClassWand, ObjFlags: object.FlagEquipped, TypeInd: 221, ScriptIDVal: 1000003083}
 	ud := server.PlayerUpdateData{Player: &pl, State: server.PlayerState13, ManaCur: 71, ManaMax: 78,
 		Stamina: 45, CursorTarget: &monster, EquippedWeapon: &weapon}
 	player := server.Object{ObjClass: object.ClassPlayer, ScriptIDVal: 1000000001,
-		PosVec: types.Ptf(902, 1065), HealthData: &hp, PoisonLevel: 3, UpdateData: unsafe.Pointer(&ud)}
+		WorldPosition: types.Ptf(902, 1065), HealthData: &hp, PoisonLevel: 3, UpdateData: unsafe.Pointer(&ud)}
 	sd := server.DurSpell{ID: 7, Spell: uint32(spell.SPELL_CHARM), Level: 2, Caster: &player,
 		Target: &monster, GlyphCastMode: 5, CastOrigin: types.Ptf(930, 1150), AimPos: types.Ptf(928, 1148),
 		StartFrame: 100, InitializationMarker: 105, ExpirationFrame: 190}
@@ -49,7 +49,7 @@ func TestPlayerTargetObservationCopiesLiveRecordsWithoutMutation(t *testing.T) {
 		got.CharmOutputTruncated || got.DurationScanTruncated {
 		t.Fatalf("missing actual native targeting values: %+v", got)
 	}
-	monster.PosVec.X, monsterHP.Cur, hp.Cur, pl.BeastScrollLvl[9], ud.ManaCur, sd.ExpirationFrame = 0, 0, 0, 0, 0, 0
+	monster.WorldPosition.X, monsterHP.Cur, hp.Cur, pl.BeastScrollLvl[9], ud.ManaCur, sd.ExpirationFrame = 0, 0, 0, 0, 0, 0
 	if got.CursorTarget.Position.X != 927 || got.OwnedCharms[0].Target.Health != 16 ||
 		got.Player.Health != 15 || got.ServerGuideLevels[9] != 1 || got.Mana != 71 || got.OwnedCharms[0].ExpirationFrame != 190 {
 		t.Fatal("later original updates must not alter a copied observation")

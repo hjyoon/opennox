@@ -34,7 +34,7 @@ func TestTeamXferNativeLayout4F6D20(t *testing.T) {
 	fields := []field{
 		{name: "Object size", got: unsafe.Sizeof(server.Object{}), pe32: 780, wide: 928},
 		{name: "Object.ObjClass", got: unsafe.Offsetof(server.Object{}.ObjClass), pe32: 8, wide: 12},
-		{name: "Object.PosVec", got: unsafe.Offsetof(server.Object{}.PosVec), pe32: 56, wide: 60},
+		{name: "Object.PosVec", got: unsafe.Offsetof(server.Object{}.WorldPosition), pe32: 56, wide: 60},
 		{name: "Object.Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "Object.InitData", got: unsafe.Offsetof(server.Object{}.InitData), pe32: 692, wide: 760},
 		{name: "Object.UpdateData", got: unsafe.Offsetof(server.Object{}.UpdateData), pe32: 748, wide: 872},
@@ -105,8 +105,8 @@ func TestTeamXferNativeWrite4F6D20PreservesPointersAndExactWire(t *testing.T) {
 	object.ObjClass = objectlib.ClassFlag | objectlib.ClassClientPersist
 	object.Extent = extent
 	object.ScriptIDVal = scriptID
-	object.PosVec.X = positionX
-	object.PosVec.Y = positionY
+	object.WorldPosition.X = positionX
+	object.WorldPosition.Y = positionY
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)
@@ -313,9 +313,9 @@ func TestTeamXferNativeRead4F6D20ResetsFlagHomeAndRestoresCount(t *testing.T) {
 		t.Fatalf("native object-owned pointers changed")
 	}
 	if object.Extent != extent || object.ScriptIDVal != scriptID ||
-		object.PosVec != (types.Pointf{X: positionX, Y: positionY}) {
+		object.WorldPosition != (types.Pointf{X: positionX, Y: positionY}) {
 		t.Fatalf("common object fields = extent %#x script %#x position %+v",
-			object.Extent, uint32(object.ScriptIDVal), object.PosVec)
+			object.Extent, uint32(object.ScriptIDVal), object.WorldPosition)
 	}
 }
 

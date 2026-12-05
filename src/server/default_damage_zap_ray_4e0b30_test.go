@@ -22,7 +22,7 @@ func defaultDamageZapRayFixture4E0B30(t *testing.T, owner string, subclass uint3
 	target.HealthData = &HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 	*target.UpdateDataMonster() = MonsterUpdateData{LastHitKind: 99, LastHitCode: 77, ElectricHitTicks: 88, DamageCarryBits: math.Float32bits(0.125)}
 	ray = &Object{TypeInd: 801, ObjClass: object.ClassLight | object.ClassSimple | object.ClassImmobile | object.ClassVisibleEnable,
-		PrevPos: types.Ptf(44, 7), PosVec: types.Ptf(10, 20)}
+		PreviousPosition: types.Ptf(44, 7), WorldPosition: types.Ptf(10, 20)}
 	switch owner {
 	case "world":
 		source = ray
@@ -121,7 +121,7 @@ func TestDefaultDamageWorld4E0B30ZapRaySignedTail(t *testing.T) {
 					if owner == "world" {
 						wantMarker, wantType = 2, uint32(object.DamageZapRay)
 					}
-					if target.DamageSource != ray || target.DamageOrigin != ray.PrevPos || target.DamageType != 16 || target.DamageFrame != 1400 || ud.LastHitKind != wantMarker || ud.LastHitCode != wantType || ud.DamageCarryBits != math.Float32bits(0.125) || ud.ElectricHitTicks != 88 || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || !target.HasEnchant(defaultDamageShockEnchant4E0B30) || target.HealthData.Cur != 2000 {
+					if target.DamageSource != ray || target.DamageOrigin != ray.PreviousPosition || target.DamageType != 16 || target.DamageFrame != 1400 || ud.LastHitKind != wantMarker || ud.LastHitCode != wantType || ud.DamageCarryBits != math.Float32bits(0.125) || ud.ElectricHitTicks != 88 || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || !target.HasEnchant(defaultDamageShockEnchant4E0B30) || target.HealthData.Cur != 2000 {
 						t.Fatalf("ray metadata marker=%d/%d carry=%g state=%d status=%x HP=%d", ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits), ud.ElectricHitTicks, ud.StatusFlags, target.HealthData.Cur)
 					}
 				})
@@ -208,7 +208,7 @@ func TestDefaultDamageWorld4E0B30ZapRayShieldAndVampirism(t *testing.T) {
 					events = append(events, "heal")
 				}
 				r.VampirismFX = func(id int, from, to image.Point, amount uint16) {
-					if id != 162 || from != damageVampirismPoint4E0B30(source.PosVec) || to != damageVampirismPoint4E0B30(target.PosVec) || amount != 10 {
+					if id != 162 || from != damageVampirismPoint4E0B30(source.WorldPosition) || to != damageVampirismPoint4E0B30(target.WorldPosition) || amount != 10 {
 						t.Fatal("ray Vampirism FX")
 					}
 					events = append(events, "fx")
@@ -343,7 +343,7 @@ func TestDefaultDamageWorld4E0B30ZapRayKeepsShapeBoundary(t *testing.T) {
 				if attributed == nil {
 					attributed = source
 				}
-				wantPos := attributed.PrevPos
+				wantPos := attributed.PreviousPosition
 				if source == nil {
 					wantPos = types.Pointf{}
 				}
@@ -494,9 +494,9 @@ func TestDefaultDamageWorld4E0B30ZapRaySentryScan(t *testing.T) {
 		} {
 			t.Run(owner+"/"+test.name, func(t *testing.T) {
 				target, source, ray := defaultDamageZapRayFixture4E0B30(t, owner, 0x202)
-				target.PosVec, target.ObjFlags, target.Shape.Circle.Radius = test.position, test.flags, 3
+				target.WorldPosition, target.ObjFlags, target.Shape.Circle.Radius = test.position, test.flags, 3
 				data := &SentryUpdateData{}
-				ray.PosVec, ray.ObjFlags, ray.UpdateData = types.Ptf(0, 0), object.FlagEnabled, unsafe.Pointer(data)
+				ray.WorldPosition, ray.ObjFlags, ray.UpdateData = types.Ptf(0, 0), object.FlagEnabled, unsafe.Pointer(data)
 				var events []string
 				r := damageMeleeWorldRuntime4E0B30(t)
 				r.DamageClear = func(got *Object, d int32) {
@@ -508,7 +508,7 @@ func TestDefaultDamageWorld4E0B30ZapRaySentryScan(t *testing.T) {
 				var state sentryGlobeState510E60
 				state.update(ray, sentryGlobeUpdateDeps510E60{
 					traceRay: func(start, end types.Pointf) (types.Pointf, bool) {
-						if start != ray.PosVec || end != types.Ptf(600, 0) {
+						if start != ray.WorldPosition || end != types.Ptf(600, 0) {
 							t.Fatal("ray trace endpoints")
 						}
 						return types.Ptf(10, 0), false

@@ -74,7 +74,7 @@ type bubbleDrawVisual4B7540 struct {
 func bubbleDrawVisualFor4B7540(dr *client.Drawable, vp *noxrender.Viewport) bubbleDrawVisual4B7540 {
 	effect := dr.UnionBubble()
 	return bubbleDrawVisual4B7540{
-		point:       vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.Elevation)))),
+		point:       vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -int(int16(dr.Elevation)))),
 		baseRadius:  packedEffectByte4B7540(effect.RadiusAnimation, 0),
 		glowColor:   effect.GlowColor,
 		centerColor: effect.CenterColor,

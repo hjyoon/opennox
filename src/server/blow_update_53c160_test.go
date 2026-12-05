@@ -31,16 +31,16 @@ func TestBlowUpdate53C160DisabledDoesNotScan(t *testing.T) {
 
 func TestBlowUpdate53C160FiltersAndAppliesForce(t *testing.T) {
 	source := &Object{
-		ObjFlags:   object.FlagEnabled,
-		PosVec:     types.Ptf(100, 200),
-		Direction1: 0,
+		ObjFlags:      object.FlagEnabled,
+		WorldPosition: types.Ptf(100, 200),
+		Direction1:    0,
 	}
-	valid := &Object{PosVec: types.Ptf(110, 202), ForceVec: types.Ptf(3, 4), Mass: 2}
-	destroyed := &Object{PosVec: types.Ptf(110, 202), ObjFlags: object.FlagDestroyed, Mass: 2}
-	immobile := &Object{PosVec: types.Ptf(110, 202), ObjClass: object.ClassImmobile, Mass: 2}
-	blocked := &Object{PosVec: types.Ptf(110, 202), Mass: 2}
-	offAxis := &Object{PosVec: types.Ptf(110, 203), Mass: 2}
-	outside := &Object{PosVec: types.Ptf(500, 200), Mass: 2}
+	valid := &Object{WorldPosition: types.Ptf(110, 202), MovementForce: types.Ptf(3, 4), Mass: 2}
+	destroyed := &Object{WorldPosition: types.Ptf(110, 202), ObjFlags: object.FlagDestroyed, Mass: 2}
+	immobile := &Object{WorldPosition: types.Ptf(110, 202), ObjClass: object.ClassImmobile, Mass: 2}
+	blocked := &Object{WorldPosition: types.Ptf(110, 202), Mass: 2}
+	offAxis := &Object{WorldPosition: types.Ptf(110, 203), Mass: 2}
+	outside := &Object{WorldPosition: types.Ptf(500, 200), Mass: 2}
 	candidates := []*Object{valid, destroyed, immobile, blocked, offAxis, outside}
 
 	var gotRect types.Rectf
@@ -86,8 +86,8 @@ func TestBlowUpdate53C160FiltersAndAppliesForce(t *testing.T) {
 	difference := float64(blowRadius53C160 - distance)
 	force := float32(difference * difference * difference * float64(blowForceScale53C240))
 	wantX := float32(float64(force)/2 + 3)
-	if valid.ForceVec.X != wantX || valid.ForceVec.Y != 4 {
-		t.Fatalf("valid force = %+v, want {%v 4}", valid.ForceVec, wantX)
+	if valid.MovementForce.X != wantX || valid.MovementForce.Y != 4 {
+		t.Fatalf("valid force = %+v, want {%v 4}", valid.MovementForce, wantX)
 	}
 	for name, candidate := range map[string]*Object{
 		"destroyed": destroyed,
@@ -96,8 +96,8 @@ func TestBlowUpdate53C160FiltersAndAppliesForce(t *testing.T) {
 		"off-axis":  offAxis,
 		"outside":   outside,
 	} {
-		if candidate.ForceVec != (types.Pointf{}) {
-			t.Fatalf("%s force = %+v, want zero", name, candidate.ForceVec)
+		if candidate.MovementForce != (types.Pointf{}) {
+			t.Fatalf("%s force = %+v, want zero", name, candidate.MovementForce)
 		}
 	}
 }

@@ -103,7 +103,7 @@ func TestMonsterDeathServicesOriginalNative544CE0(t *testing.T) {
 			unit := &p.Unit
 			objects := [3]*Object{&p.Souls[0], &p.Souls[1], unit}
 			unit.ObjClass, unit.ObjSubClass, unit.ObjFlags = object.ClassMonster, object.SubClass(c.Subclass), 0x12000004
-			unit.PosVec = types.Ptf(math.Float32frombits(c.Position[0]), math.Float32frombits(c.Position[1]))
+			unit.WorldPosition = types.Ptf(math.Float32frombits(c.Position[0]), math.Float32frombits(c.Position[1]))
 			unit.Direction1, unit.Direction2 = Dir16(c.Direction), 0xbabe
 			if c.Owner >= 0 {
 				unit.ObjOwner = &p.Owners[c.Owner]
@@ -125,7 +125,7 @@ func TestMonsterDeathServicesOriginalNative544CE0(t *testing.T) {
 			}
 			expected := *p
 			state := func() deathServicesState544CE0 {
-				v := deathServicesState544CE0{Owner: -1, Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Position: [2]uint32{math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)}, Cache: p.Cache}
+				v := deathServicesState544CE0{Owner: -1, Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Position: [2]uint32{math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y)}, Cache: p.Cache}
 				for i := range p.Owners {
 					if unit.ObjOwner == &p.Owners[i] {
 						v.Owner = i
@@ -202,7 +202,7 @@ func TestMonsterDeathServicesOriginalNative544CE0(t *testing.T) {
 					}
 				}
 				if a == "position" || a == "all" {
-					unit.PosVec = types.Ptf(-37.5, 19.25)
+					unit.WorldPosition = types.Ptf(-37.5, 19.25)
 				}
 			}
 			events := make([]deathServicesEvent544CE0, 0)
@@ -328,7 +328,7 @@ func TestMonsterDeathServicesOriginalNative544CE0(t *testing.T) {
 				expected.Unit.ObjOwner = &p.Owners[v.Owner]
 			}
 			expected.Unit.ObjSubClass, expected.Unit.ObjFlags = object.SubClass(v.Subclass), object.Flags(v.Flags)
-			expected.Unit.PosVec = types.Ptf(math.Float32frombits(v.Position[0]), math.Float32frombits(v.Position[1]))
+			expected.Unit.WorldPosition = types.Ptf(math.Float32frombits(v.Position[0]), math.Float32frombits(v.Position[1]))
 			for i := range p.Owners {
 				expected.Owners[i].ObjClass = object.Class(v.OwnerClasses[i])
 				expected.Owners[i].UpdateData = unsafe.Pointer(&p.Updates[v.OwnerUpdates[i]])

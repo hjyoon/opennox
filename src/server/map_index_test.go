@@ -14,8 +14,8 @@ func TestMapIndexNativeSidecar(t *testing.T) {
 	t.Cleanup(m.Free)
 
 	pos := types.Ptf(170, 255)
-	a := &Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, NewPos: pos}
-	b := &Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, NewPos: pos}
+	a := &Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, NextPosition: pos}
+	b := &Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, NextPosition: pos}
 	m.AddObjectToIndex(a)
 	m.AddObjectToIndex(b)
 
@@ -54,7 +54,7 @@ func TestMapIndexLargeObjectParts(t *testing.T) {
 	m.Init()
 	t.Cleanup(m.Free)
 
-	obj := &Object{ObjFlags: object.FlagActive, NewPos: types.Ptf(170, 170)}
+	obj := &Object{ObjFlags: object.FlagActive, NextPosition: types.Ptf(170, 170)}
 	obj.Shape.Kind = ShapeKindCircle
 	obj.Shape.Circle.Radius = 50
 	m.AddObjectToIndex(obj)

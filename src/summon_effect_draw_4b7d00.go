@@ -46,13 +46,13 @@ func drawSummonEffect4B7D00(dr *client.Drawable, hooks summonEffectDrawHooks4B7D
 		return 0
 	}
 	if elapsed >= lifetime-1 {
-		hooks.pointSpark(dr.PosVec)
+		hooks.pointSpark(dr.WorldPosition)
 	}
 
 	_ = hooks.animate(dr)
 	anim := (*summonAnimateDrawData4B7D00)(dr.DrawData)
 	if anim != nil && anim.frameCount != 0 {
-		originalPos := dr.PosVec
+		originalPos := dr.WorldPosition
 		originalFrame := dr.AnimationFrame
 		phase := uint32(0)
 		for i := 0; i < 26; i++ {
@@ -63,13 +63,13 @@ func drawSummonEffect4B7D00(dr *client.Drawable, hooks summonEffectDrawHooks4B7D
 			dr.AnimationFrame = frame % uint32(anim.frameCount)
 			anim.animationKind = 5
 			off := hooks.trig(i)
-			dr.PosVec = originalPos.Add(image.Pt(2*off.X, 2*off.Y))
-			if dr.PosVec.X >= 0 && dr.PosVec.X < 5888 && dr.PosVec.Y >= 0 && dr.PosVec.Y < 5888 {
+			dr.WorldPosition = originalPos.Add(image.Pt(2*off.X, 2*off.Y))
+			if dr.WorldPosition.X >= 0 && dr.WorldPosition.X < 5888 && dr.WorldPosition.Y >= 0 && dr.WorldPosition.Y < 5888 {
 				_ = hooks.animate(dr)
 			}
 			phase++
 		}
-		dr.PosVec = originalPos
+		dr.WorldPosition = originalPos
 		dr.AnimationFrame = originalFrame
 		anim.animationKind = 2
 	}

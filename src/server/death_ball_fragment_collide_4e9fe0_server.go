@@ -42,10 +42,10 @@ func deathBallFragmentCollideNative4E9FE0(
 			wallReflect: deps.wallReflect,
 			audio:       deps.audio,
 			loadNewPosY: func(obj *Object) float32 {
-				return obj.NewPos.Y
+				return obj.NextPosition.Y
 			},
 			loadNewPosX: func(obj *Object) float32 {
-				return obj.NewPos.X
+				return obj.NextPosition.X
 			},
 			floatToInt: deps.floatToInt,
 			damageMap: func(x, y, damage int32, damageType uint32, source *Object) {

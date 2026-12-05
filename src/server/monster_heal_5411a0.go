@@ -65,7 +65,7 @@ func (state *MonsterHealSelection5411A0) healSomeone5411A0(unit *Object, hooks m
 		radius = 640
 	}
 	state.Target = nil
-	hooks.eachInRect(monsterHealSearchRect5411A0(unit.PosVec, radius), func(candidate *Object) bool {
+	hooks.eachInRect(monsterHealSearchRect5411A0(unit.WorldPosition, radius), func(candidate *Object) bool {
 		state.considerHealCandidate5412A0(candidate, unit, hooks.isEnemy, hooks.canInteract)
 		return true
 	})

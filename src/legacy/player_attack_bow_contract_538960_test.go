@@ -20,7 +20,7 @@ func TestPlayerAttackBowShoot2_539D80CachedAmmoLivePlayerAndMotion(t *testing.T)
 			for _, allocate := range []bool{false, true} {
 				for _, infinite := range []uint8{0, 1, 2} {
 					t.Run(fmt.Sprintf("flags-%d/trace-%t/allocate-%t/infinite-%d", flags, trace, allocate, infinite), func(t *testing.T) {
-						owner := &server.Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(100, 200), Direction1: server.Dir16(0xfffd)}
+						owner := &server.Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(100, 200), Direction1: server.Dir16(0xfffd)}
 						owner.Shape.Circle.Radius = 6
 						old := &server.PlayerUpdateData{Player: &server.Player{PlayerInd: 5}}
 						live := &server.PlayerUpdateData{Player: &server.Player{PlayerInd: 23}}
@@ -120,7 +120,7 @@ func TestPlayerAttackBowShoot2_539D80CachedAmmoLivePlayerAndMotion(t *testing.T)
 							want = append(want, "allocate")
 							if allocate {
 								want = append(want, "create", "attributes")
-								if projectile.VelVec != types.Ptf(16, 24) || projectile.Direction1 != 301 || projectile.Direction2 != 301 || directionReads != 3 {
+								if projectile.HorizontalVelocity != types.Ptf(16, 24) || projectile.Direction1 != 301 || projectile.Direction2 != 301 || directionReads != 3 {
 									t.Fatal("live projectile motion")
 								}
 							}
@@ -179,7 +179,7 @@ func TestPlayerAttackBow538960NativeShots(t *testing.T) {
 			if flag == object.WeaponCrossbow {
 				wantResult, wantFrame = 1, 1
 			}
-			if result := playerAttackNativeEntry538960(owner); result != wantResult || update.AnimationFrame != wantFrame || update.AnimationPaddingByte != 0x65 || update.AnimationPaddingWord != 0x9876 || !created || !reported || projectile.VelVec != types.Ptf(7, 0) {
+			if result := playerAttackNativeEntry538960(owner); result != wantResult || update.AnimationFrame != wantFrame || update.AnimationPaddingByte != 0x65 || update.AnimationPaddingWord != 0x9876 || !created || !reported || projectile.HorizontalVelocity != types.Ptf(7, 0) {
 				t.Fatalf("native shot=%d created=%t reported=%t frame=%d", result, created, reported, update.AnimationFrame)
 			}
 		})

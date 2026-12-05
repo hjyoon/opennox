@@ -38,7 +38,7 @@ func CastPixiesNative540440(id spell.ID, owner, caster *Object, level int, r Pix
 	for attempts := x87TruncSignedQwordLow566DCC(r.Desired(index)) - current; attempts > 0; attempts-- {
 		direction := r.RandomInt(0, 255)
 		vec := r.Direction(uint8(direction))
-		from := caster.PosVec
+		from := caster.WorldPosition
 		spawn := types.Ptf(spill(add(mul(radius, float64(vec.X)), float64(from.X))),
 			spill(add(mul(radius, float64(vec.Y)), float64(from.Y))))
 		if !r.TraceRay(from, spawn) {
@@ -51,11 +51,11 @@ func CastPixiesNative540440(id spell.ID, owner, caster *Object, level int, r Pix
 		update := pixie.UpdateDataPixie()
 		r.CreateAt(pixie, owner, spawn)
 		pixie.Direction1, pixie.Direction2 = Dir16(direction), Dir16(direction)
-		pixie.VelVec = types.Pointf{}
+		pixie.HorizontalVelocity = types.Pointf{}
 		update.Target = r.FindTarget(pixie, owner)
 		update.Owner = owner
 		update.SpellID = int32(id)
-		pixie.ReferencePos = caster.PosVec
+		pixie.ReferencePos = caster.WorldPosition
 		lifetime := uint32(r.RandomInt(30, 90))
 		update.ExpirationFrame = lifetime*r.TickRate() + r.Frame()
 		update.LastOwnerVisibleFrame = r.Frame()

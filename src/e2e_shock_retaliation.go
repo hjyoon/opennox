@@ -77,10 +77,10 @@ func (f *e2eShockRetaliationFixture) prepare() {
 			f.armor = append(f.armor, item)
 		}
 	}
-	direction := npc.PosVec.Sub(host.PosVec).Normalize()
+	direction := npc.WorldPosition.Sub(host.WorldPosition).Normalize()
 	distance := host.Shape.Circle.Radius + npc.Shape.Circle.Radius + 8
-	asObjectS(npc).SetPos(host.PosVec.Add(direction.Mul(distance)))
-	npc.LookAt(host.PosVec)
+	asObjectS(npc).SetPos(host.WorldPosition.Add(direction.Mul(distance)))
+	npc.LookAt(host.WorldPosition)
 	f.attacker, f.weapon = host, host.UpdateDataPlayer().EquippedWeapon
 	if f.mode == "to-npc" {
 		f.attacker = npc
@@ -89,7 +89,7 @@ func (f *e2eShockRetaliationFixture) prepare() {
 			e2eError(fmt.Errorf("Shock fixture has no stock Longsword"))
 			return
 		}
-		noxServer.CreateObjectAt(f.weapon, nil, npc.PosVec)
+		noxServer.CreateObjectAt(f.weapon, nil, npc.WorldPosition)
 		noxServer.ObjectsAddPending()
 		if !asObjectS(npc).Equip(f.weapon) || npc.NPCEquippedWeapon538960() != f.weapon {
 			e2eError(fmt.Errorf("Shock fixture could not normally equip NPC sword"))
@@ -143,7 +143,7 @@ func (f *e2eShockRetaliationFixture) attack() {
 		f.attacker.UpdateDataMonster().CurrentEnemy = f.spell.target
 		f.attacker.MonsterPushAction(ai.ACTION_MELEE_ATTACK)
 	} else {
-		pos := noxClient.Viewport().ToScreenPos(image.Pt(int(f.spell.target.PosVec.X), int(f.spell.target.PosVec.Y)))
+		pos := noxClient.Viewport().ToScreenPos(image.Pt(int(f.spell.target.WorldPosition.X), int(f.spell.target.WorldPosition.Y)))
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: pos}, &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
 		f.held = true
 	}
@@ -242,7 +242,7 @@ func (f *e2eShockRetaliationFixture) cleanup() {
 		}
 	}
 	asObjectS(f.spell.host).SetPos(f.spell.original)
-	f.spell.host.VelVec, f.spell.host.ForceVec, f.spell.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.spell.host.HorizontalVelocity, f.spell.host.MovementForce, f.spell.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Normal stock creation/equipment, pose, waiting/melee AI and real mouse input

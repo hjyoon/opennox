@@ -29,9 +29,9 @@ func TestFlameCleanseUpdate53D510LifetimeTraceAndAge(t *testing.T) {
 		{"wrapped age four", 1, 3, 100, 0xffffffff, true, true, true, []string{"frame", "trace", "frame", "delete"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			obj := &Object{StateFrame: tc.deadline, LifetimeStartFrame: tc.created, ReferencePos: types.Ptf(11, 22), PosVec: types.Ptf(33, 44), PrevPos: types.Ptf(33, 44)}
+			obj := &Object{StateFrame: tc.deadline, LifetimeStartFrame: tc.created, ReferencePos: types.Ptf(11, 22), WorldPosition: types.Ptf(33, 44), PreviousPosition: types.Ptf(33, 44)}
 			if !tc.stationary {
-				obj.PrevPos.X = 32
+				obj.PreviousPosition.X = 32
 			}
 			before := *obj
 			var events []string
@@ -47,7 +47,7 @@ func TestFlameCleanseUpdate53D510LifetimeTraceAndAge(t *testing.T) {
 				},
 				traceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
 					events = append(events, "trace")
-					if from != obj.ReferencePos || to != obj.PosVec || flags != 65 {
+					if from != obj.ReferencePos || to != obj.WorldPosition || flags != 65 {
 						t.Fatalf("trace=%v,%v,%d", from, to, flags)
 					}
 					return tc.clear
@@ -68,7 +68,7 @@ func TestFlameCleanseUpdate53D510LifetimeTraceAndAge(t *testing.T) {
 }
 
 func TestFlameCleanseUpdate53D510ReloadsAfterTrace(t *testing.T) {
-	obj := &Object{StateFrame: 200, LifetimeStartFrame: 100, ReferencePos: types.Ptf(11, 22), PosVec: types.Ptf(33, 44), PrevPos: types.Ptf(0, 0)}
+	obj := &Object{StateFrame: 200, LifetimeStartFrame: 100, ReferencePos: types.Ptf(11, 22), WorldPosition: types.Ptf(33, 44), PreviousPosition: types.Ptf(0, 0)}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 {
 		t.Fatalf("object=%p, want actual pointer above 4 GiB", obj)
 	}
@@ -79,7 +79,7 @@ func TestFlameCleanseUpdate53D510ReloadsAfterTrace(t *testing.T) {
 			frame = 104
 			obj.LifetimeStartFrame = 99
 			obj.StateFrame = 0 // The deadline is not tested again after this callback.
-			obj.PosVec, obj.PrevPos = types.Ptf(88, 99), types.Ptf(88, 99)
+			obj.WorldPosition, obj.PreviousPosition = types.Ptf(88, 99), types.Ptf(88, 99)
 			if from != types.Ptf(11, 22) || to != types.Ptf(33, 44) || flags != 65 {
 				t.Fatal("trace did not snapshot coordinates")
 			}
@@ -104,11 +104,11 @@ func TestFlameCleanseUpdate53D510X87C3(t *testing.T) {
 			want := a == b || math.IsNaN(float64(a)) || math.IsNaN(float64(b))
 			for _, axis := range []string{"X", "Y"} {
 				t.Run(fmt.Sprintf("%s/%08x/%08x", axis, math.Float32bits(a), math.Float32bits(b)), func(t *testing.T) {
-					obj := &Object{StateFrame: 1000, PosVec: types.Ptf(7, 9), PrevPos: types.Ptf(7, 9)}
+					obj := &Object{StateFrame: 1000, WorldPosition: types.Ptf(7, 9), PreviousPosition: types.Ptf(7, 9)}
 					if axis == "X" {
-						obj.PrevPos.X, obj.PosVec.X = a, b
+						obj.PreviousPosition.X, obj.WorldPosition.X = a, b
 					} else {
-						obj.PrevPos.Y, obj.PosVec.Y = a, b
+						obj.PreviousPosition.Y, obj.WorldPosition.Y = a, b
 					}
 					deleted := false
 					flameCleanseUpdate53D510(obj, flameCleanseUpdateDeps53D510{frame: func() uint32 { return 4 }, traceRay: func(types.Pointf, types.Pointf, MapTraceFlags) bool { return true }, delayedDelete: func(*Object) { deleted = true }})

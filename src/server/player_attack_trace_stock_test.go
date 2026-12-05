@@ -86,7 +86,7 @@ func checkPlayerAttackTrace538330(t *testing.T, input attackTraceStockInput53833
 	point := func(p types.Pointf) [2]uint32 { return [2]uint32{bits(p.X), bits(p.Y)} }
 	objects := make([]*Object, 8)
 	for i := 1; i < len(objects); i++ {
-		objects[i] = &Object{PosVec: types.Ptf(f32(0x44010000+uint32(i)*0x1800), f32(0x44080000+uint32(i)*0x1000)),
+		objects[i] = &Object{WorldPosition: types.Ptf(f32(0x44010000+uint32(i)*0x1800), f32(0x44080000+uint32(i)*0x1000)),
 			Direction1: 0xfffe}
 	}
 	for _, target := range objects[1:3] {
@@ -136,7 +136,7 @@ func checkPlayerAttackTrace538330(t *testing.T, input attackTraceStockInput53833
 				}
 				return
 			}
-			if center != &attacker.PosVec || state.Closest != nil || bits(state.Distance) != bits(radius) {
+			if center != &attacker.WorldPosition || state.Closest != nil || bits(state.Distance) != bits(radius) {
 				t.Fatal("selection must initialize native scratch and scan around the live attacker")
 			}
 			events = append(events, []any{"scan-select", point(*center), bits(radius), input.Winner})
@@ -171,7 +171,7 @@ func checkPlayerAttackTrace538330(t *testing.T, input attackTraceStockInput53833
 		Damage: func(target, owner, weapon *Object, damage int32, typ uint8) {
 			events = append(events, []any{"damage", role(target), role(owner), role(weapon), damage, typ})
 			if input.Mutation == "damage-position" {
-				target.PosVec = types.Ptf(f32(0x44800000), f32(0x44900000))
+				target.WorldPosition = types.Ptf(f32(0x44800000), f32(0x44900000))
 			}
 		},
 		ReportPlayerFX: func() bool {

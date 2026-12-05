@@ -11,10 +11,10 @@ import (
 // invalid cloud must not be read before either source coordinate.
 //
 //go:noinline
-func polypRawY54CB10(source *Object) float32 { return source.PosVec.Y }
+func polypRawY54CB10(source *Object) float32 { return source.WorldPosition.Y }
 
 //go:noinline
-func polypRawX54CB10(source *Object) float32 { return source.PosVec.X }
+func polypRawX54CB10(source *Object) float32 { return source.WorldPosition.X }
 
 // PolypDeathNative54CB10 preserves the original unguarded raw C contract.
 // Dispatcher admission remains separate; failed allocation still reaches

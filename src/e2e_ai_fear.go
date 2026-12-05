@@ -174,7 +174,7 @@ func (f *e2eAIFearFixture) cast() {
 	// heal, select an enemy, schedule FLEE or change the enchant duration.
 	noxServer.RemovePoison4EE9D0(host)
 	pos := dr.Pos()
-	f.startPos, f.away, f.clientStart = target.PosVec, target.PosVec.Sub(host.PosVec), types.Ptf(float32(pos.X), float32(pos.Y))
+	f.startPos, f.away, f.clientStart = target.WorldPosition, target.WorldPosition.Sub(host.WorldPosition), types.Ptf(float32(pos.X), float32(pos.Y))
 	playerPos := noxClient.ClientPlayerUnit().Pos()
 	f.clientAway = f.clientStart.Sub(types.Ptf(float32(playerPos.X), float32(playerPos.Y)))
 	f.targetHP = target.HealthData.Cur
@@ -284,14 +284,14 @@ func (f *e2eAIFearFixture) tick() {
 		live := f.magic != nil && e2eFistInWorld(f.magic, f.magicWire, f.magicScript)
 		var magicPos types.Pointf
 		if live {
-			magicPos = f.magic.PosVec
+			magicPos = f.magic.WorldPosition
 		}
-		e2eLog.Printf("AI FEAR PENDING: mode=%s since-cast=%d buffs=%x pos=%v->%v direction=%d magic=%p/%t/%v sound=%d/%d/%d/%d", f.mode, noxServer.Frame()-f.castFrame, target.Buffs, target.PosVec, host.PosVec, host.Direction1, f.magic, live, magicPos, f.castCount, f.onCount, f.offCount, f.fleeCount)
+		e2eLog.Printf("AI FEAR PENDING: mode=%s since-cast=%d buffs=%x pos=%v->%v direction=%d magic=%p/%t/%v sound=%d/%d/%d/%d", f.mode, noxServer.Frame()-f.castFrame, target.Buffs, target.WorldPosition, host.WorldPosition, host.Direction1, f.magic, live, magicPos, f.castCount, f.onCount, f.offCount, f.fleeCount)
 	}
 	if f.applied && !f.moved && noxServer.Frame()-f.lastLog >= 60 {
 		f.lastLog = noxServer.Frame()
 		dr := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(target)))
-		e2eLog.Printf("AI FEAR MOVE TICK: mode=%s since-cast=%d scheduled=%t pos=%v->%v actual-away=%t client=%p target-HP=%d", f.mode, noxServer.Frame()-f.castFrame, e2eAIFearScheduled(target), f.startPos, target.PosVec, e2eAIFearAway(f.startPos, target.PosVec, f.away), dr, target.HealthData.Cur)
+		e2eLog.Printf("AI FEAR MOVE TICK: mode=%s since-cast=%d scheduled=%t pos=%v->%v actual-away=%t client=%p target-HP=%d", f.mode, noxServer.Frame()-f.castFrame, e2eAIFearScheduled(target), f.startPos, target.WorldPosition, e2eAIFearAway(f.startPos, target.WorldPosition, f.away), dr, target.HealthData.Cur)
 	}
 	if f.applied && !f.expired && !target.HasEnchant(server.ENCHANT_AFRAID) {
 		elapsed := noxServer.Frame() - f.appliedFrame
@@ -330,7 +330,7 @@ func (f *e2eAIFearFixture) moving() bool {
 	}
 	pos := dr.Pos()
 	client := types.Ptf(float32(pos.X), float32(pos.Y))
-	return e2eAIFearAway(f.startPos, target.PosVec, f.away) &&
+	return e2eAIFearAway(f.startPos, target.WorldPosition, f.away) &&
 		e2eAIFearAway(f.clientStart, client, f.clientAway)
 }
 
@@ -382,7 +382,7 @@ func (f *e2eAIFearFixture) captureMoving() {
 		return
 	}
 	f.moved = true
-	e2eLog.Printf("AI FEAR MOVED: mode=%s stack=natural-FEAR/FLEE server=%v->%v client=AFRAID away=true path=%s", f.mode, f.startPos, f.combat.enemy.PosVec, path)
+	e2eLog.Printf("AI FEAR MOVED: mode=%s stack=natural-FEAR/FLEE server=%v->%v client=AFRAID away=true path=%s", f.mode, f.startPos, f.combat.enemy.WorldPosition, path)
 }
 
 func e2eAIFearFreshHit(host *server.Object, checkpoint uint16, after uint32) bool {
@@ -406,7 +406,7 @@ func (f *e2eAIFearFixture) complete() bool {
 		e2eQueueInput(&seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: false})
 		f.keepPressed = false
 	} else if noxServer.Frame()-f.keepFrame >= 300 {
-		pos := noxClient.Viewport().ToScreenPos(image.Pt(int(host.PosVec.X)+16, int(host.PosVec.Y)))
+		pos := noxClient.Viewport().ToScreenPos(image.Pt(int(host.WorldPosition.X)+16, int(host.WorldPosition.Y)))
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: pos}, &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
 		f.keepFrame, f.keepPressed = noxServer.Frame(), true
 	}
@@ -414,7 +414,7 @@ func (f *e2eAIFearFixture) complete() bool {
 		f.lastLog = noxServer.Frame()
 		data := target.UpdateDataMonster()
 		delta, ready := legacy.HealthChangeForDrawable(uint32(noxServer.GetUnitNetCode(host)))
-		e2eLog.Printf("AI FEAR TICK: mode=%s since-cast=%d expired=%t resumed=%t action=%v pos=%v->%v current=%p sight=%t HP=%d checkpoint=%d fresh=%t source=%p accepted=%t client=%t/%d cleared=%t sound=%d/%d/%d/%d", f.mode, noxServer.Frame()-f.castFrame, f.expired, f.resumed, data.AIStackHead().Type(), target.PosVec, host.PosVec, data.CurrentEnemy, noxServer.S().CanSee(target, host, 0), host.HealthData.Cur, f.expiredHP, e2eAIFearFreshHit(host, f.expiredHP, f.expiredFrame), host.DamageSource, f.combat.acceptsDamageSource(host.DamageSource), ready, delta, f.clientDamageCleared, f.castCount, f.onCount, f.offCount, f.fleeCount)
+		e2eLog.Printf("AI FEAR TICK: mode=%s since-cast=%d expired=%t resumed=%t action=%v pos=%v->%v current=%p sight=%t HP=%d checkpoint=%d fresh=%t source=%p accepted=%t client=%t/%d cleared=%t sound=%d/%d/%d/%d", f.mode, noxServer.Frame()-f.castFrame, f.expired, f.resumed, data.AIStackHead().Type(), target.WorldPosition, host.WorldPosition, data.CurrentEnemy, noxServer.S().CanSee(target, host, 0), host.HealthData.Cur, f.expiredHP, e2eAIFearFreshHit(host, f.expiredHP, f.expiredFrame), host.DamageSource, f.combat.acceptsDamageSource(host.DamageSource), ready, delta, f.clientDamageCleared, f.castCount, f.onCount, f.offCount, f.fleeCount)
 	}
 	if !f.moved || !f.expired || !f.resumed || target.HasEnchant(server.ENCHANT_AFRAID) ||
 		target.UpdateDataMonster().HasAction(ai.ACTION_FLEE) || !e2eAIFearFreshHit(host, f.expiredHP, f.expiredFrame) {

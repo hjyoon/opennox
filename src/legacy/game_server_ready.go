@@ -37,7 +37,7 @@ func gameServerReady4DD180(index int32) int {
 		}
 	}
 	if player.StatusFlags&1 != 0 && player.PlayerUnit != nil {
-		player.SetViewCenter(player.PlayerUnit.PosVec)
+		player.SetViewCenter(player.PlayerUnit.WorldPosition)
 		if noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			LeaveObserverMode_4E6AA0(player)
 		}

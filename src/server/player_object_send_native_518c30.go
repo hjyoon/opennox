@@ -57,9 +57,9 @@ func PlayerObjectSendNative518C30(recipient, unit *Object, stream, health int32,
 	packet[0] = 0xc3
 	binary.LittleEndian.PutUint16(packet[3:], unit.TypeInd)
 	binary.LittleEndian.PutUint16(packet[1:], uint16(runtime.UnitCode(unit)))
-	x := unit.PosVec.X
+	x := unit.WorldPosition.X
 	binary.LittleEndian.PutUint16(packet[5:], uint16(runtime.FloatToInt(x)))
-	y := unit.PosVec.Y
+	y := unit.WorldPosition.Y
 	binary.LittleEndian.PutUint16(packet[7:], uint16(runtime.FloatToInt(y)))
 	packet[11] = byte(runtime.Action(unit))
 	packet[10] = 0xff

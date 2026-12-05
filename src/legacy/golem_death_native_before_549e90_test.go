@@ -16,7 +16,7 @@ import (
 
 func TestGolemDeathNativeLayout549E90(t *testing.T) {
 	o := server.Object{}
-	want := [8]uintptr{unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.VerticalSpeed), unsafe.Offsetof(o.BounceScaleBits), unsafe.Offsetof(o.UseData), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup)}
+	want := [8]uintptr{unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.WorldPosition), unsafe.Offsetof(o.WorldPosition) + 4, unsafe.Offsetof(o.VerticalSpeed), unsafe.Offsetof(o.BounceScaleBits), unsafe.Offsetof(o.UseData), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup)}
 	if got := golemOriginalLayout549E90(); got != want {
 		t.Fatal("independent complete C/Go layout", got, want)
 	}
@@ -41,7 +41,7 @@ func golemActualConstructorFixture549E90(t *testing.T) (*server.Server, *server.
 		if obj == nil {
 			t.Fatal("actual C constructor", index)
 		}
-		obj.PosVec = types.Ptf(7, 8)
+		obj.WorldPosition = types.Ptf(7, 8)
 		obj.ObjFlags = 0x10203040
 		obj.Field27 = -1.25
 		obj.Field29 = math.Float32bits(3)
@@ -49,7 +49,7 @@ func golemActualConstructorFixture549E90(t *testing.T) (*server.Server, *server.
 		obj.UseData.SetPtr(data)
 		before := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(obj)), int(unsafe.Sizeof(*obj))))
 		pointers, words := golemOriginalControl549E90(obj)
-		if pointers != [4]uintptr{uintptr(unsafe.Pointer(obj)), uintptr(data), uintptr(obj.UpdateData), uintptr(unsafe.Pointer(&obj.PosVec))} || words != [5]uint32{math.Float32bits(7), math.Float32bits(8), 0x10203040, math.Float32bits(-1.25), math.Float32bits(3)} {
+		if pointers != [4]uintptr{uintptr(unsafe.Pointer(obj)), uintptr(data), uintptr(obj.UpdateData), uintptr(unsafe.Pointer(&obj.WorldPosition))} || words != [5]uint32{math.Float32bits(7), math.Float32bits(8), 0x10203040, math.Float32bits(-1.25), math.Float32bits(3)} {
 			t.Fatal("actual C constructor/control pointers and scalars", pointers, words)
 		}
 		if !bytes.Equal(before, unsafe.Slice((*byte)(unsafe.Pointer(obj)), int(unsafe.Sizeof(*obj)))) {
@@ -62,7 +62,7 @@ func golemActualConstructorFixture549E90(t *testing.T) (*server.Server, *server.
 	}
 	unit, free := alloc.NewHigh(server.Object{})
 	t.Cleanup(free)
-	unit.PosVec = types.Ptf(300, 300)
+	unit.WorldPosition = types.Ptf(300, 300)
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 {
 		t.Fatal("source must exceed4GiB")
 	}

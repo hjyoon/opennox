@@ -30,7 +30,7 @@ func TestRewardAnkhNativeLayout4F2110(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantTypeInd},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
 		{"Object.ObjNext", unsafe.Offsetof(Object{}.ObjNext), wantNext},
 		{"Object.InitData", unsafe.Offsetof(Object{}.InitData), wantInitData},
 		{"RewardMarkerInitData size", unsafe.Sizeof(RewardMarkerInitData{}), 220},
@@ -46,9 +46,9 @@ func TestRewardAnkhNativeLayout4F2110(t *testing.T) {
 func TestRewardAnkhNativeKeepsHighPointersAndFirstDataByte4F2110(t *testing.T) {
 	data := &RewardMarkerInitData{CategoryMask: 0x12345680}
 	marker := &Object{
-		TypeInd:  7,
-		InitData: unsafe.Pointer(data),
-		PosVec:   types.Pointf{X: 51, Y: 52},
+		TypeInd:       7,
+		InitData:      unsafe.Pointer(data),
+		WorldPosition: types.Pointf{X: 51, Y: 52},
 	}
 	ankh := new(Object)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -92,7 +92,7 @@ func TestRewardAnkhNativeKeepsHighPointersAndFirstDataByte4F2110(t *testing.T) {
 				if object != ankh || owner != nil {
 					t.Fatalf("create object/owner = %p/%p", object, owner)
 				}
-				object.PosVec = point
+				object.WorldPosition = point
 			},
 			DelayedDelete: func(object *Object) {
 				deleted = append(deleted, object)
@@ -103,8 +103,8 @@ func TestRewardAnkhNativeKeepsHighPointersAndFirstDataByte4F2110(t *testing.T) {
 		!reflect.DeepEqual(deleted, []*Object{marker}) {
 		t.Fatalf("first/random/deleted = %d/%v/%v", firstCalls, randomArgs, deleted)
 	}
-	if ankh.PosVec != marker.PosVec || markerCache != 7 || plusCache != 8 {
-		t.Fatalf("position/caches = %+v/%d/%d, want %+v/7/8", ankh.PosVec, markerCache, plusCache, marker.PosVec)
+	if ankh.WorldPosition != marker.WorldPosition || markerCache != 7 || plusCache != 8 {
+		t.Fatalf("position/caches = %+v/%d/%d, want %+v/7/8", ankh.WorldPosition, markerCache, plusCache, marker.WorldPosition)
 	}
 }
 

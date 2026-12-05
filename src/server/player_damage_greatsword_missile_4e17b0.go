@@ -63,7 +63,7 @@ func playerDamageGreatSwordMissileBlock4E17B0(
 	}
 	// 004E1A42/004E1ABE copy the attack's previous position before testing
 	// exclusions. A callback must not silently replace this facing input.
-	pos := attack.PrevPos
+	pos := attack.PreviousPosition
 	if excluded(attack) || !r.BlockDirection(target, pos) {
 		return false, false, false
 	}

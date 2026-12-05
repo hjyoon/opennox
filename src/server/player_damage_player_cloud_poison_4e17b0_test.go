@@ -92,7 +92,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0CachedObserve(t *testing.T) {
 	live, free := alloc.NewHigh(PlayerUpdateData{})
 	t.Cleanup(free)
 	*live = PlayerUpdateData{Player: old.Player, State: PlayerState16, LastHitKind: 67, LastHitCode: 68, DamageCarryBits: math.Float32bits(-0.5)}
-	before, pos := *live, w.PrevPos
+	before, pos := *live, w.PreviousPosition
 	var events []string
 	r := PlayerDamageRuntime4E17B0{
 		ObserveClear: func(got *Object) {
@@ -103,7 +103,7 @@ func TestPlayerDamagePlayerCloudPoison4E17B0CachedObserve(t *testing.T) {
 			events = append(events, "observe")
 		},
 		BlockSourceExcluded: func(*Object) bool {
-			w.PrevPos = types.Ptf(300, 400)
+			w.PreviousPosition = types.Ptf(300, 400)
 			w.TypeInd = 1222
 			events = append(events, "excluded")
 			return false

@@ -61,7 +61,7 @@ func TestDefaultDamageWorldNoHealthNative4E0B30(t *testing.T) {
 							h.Max = 0
 						}
 						a.TypeInd, a.ObjClass, a.ObjSubClass, a.ObjFlags = 706, 1572865, 1, 553665028
-						a.PrevPos = types.Ptf(17, 19)
+						a.PreviousPosition = types.Ptf(17, 19)
 						w := (*server.Object)(nil)
 						if weapon {
 							w = a
@@ -77,7 +77,7 @@ func TestDefaultDamageWorldNoHealthNative4E0B30(t *testing.T) {
 						for hit := 1; hit <= 2; hit++ {
 							result := objectDamageDispatchCallNative(v, a, w, damage, object.DamageCrush)
 							want := beforeV
-							want.DamageSource, want.DamageType, want.DamageFrame, want.DamageOrigin = a, 2, 1400, a.PrevPos
+							want.DamageSource, want.DamageType, want.DamageFrame, want.DamageOrigin = a, 2, 1400, a.PreviousPosition
 							wantHP := beforeH.Cur
 							if health == "ordinary" {
 								wantHP -= uint16(hit) * uint16(damage)

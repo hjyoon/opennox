@@ -18,8 +18,8 @@ func monsterActionRefreshCallbackFixture50A910(t *testing.T, action ai.ActionTyp
 	unit := monsterActionTestObject50A910(t)
 	oldTarget := monsterActionTestObject50A910(t)
 	newTarget := monsterActionTestObject50A910(t)
-	oldTarget.PosVec = types.Ptf(12.5, -7.25)
-	newTarget.PosVec = types.Ptf(-19.75, 31.5)
+	oldTarget.WorldPosition = types.Ptf(12.5, -7.25)
+	newTarget.WorldPosition = types.Ptf(-19.75, 31.5)
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 1
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
@@ -74,7 +74,7 @@ func TestMonsterActionRefresh50A910CallbackTargetReload(t *testing.T) {
 					wantPosition := before
 					wantTarget := newTarget
 					if refresh {
-						wantPosition = newTarget.PosVec
+						wantPosition = newTarget.WorldPosition
 					} else if action != ai.ACTION_MISSILE_ATTACK {
 						wantTarget = nil
 					}
@@ -118,7 +118,7 @@ func TestMonsterActionRefresh50A910CallbackLiveEscort(t *testing.T) {
 					})
 					wantPosition, wantTarget := before, (*Object)(nil)
 					if liveEscort {
-						wantPosition, wantTarget = newTarget.PosVec, newTarget
+						wantPosition, wantTarget = newTarget.WorldPosition, newTarget
 					}
 					monsterActionRefreshCallbackPosition50A910(t, item, wantPosition)
 					if calls != 1 || item.ArgObj(2) != wantTarget || unit.UpdateDataMonster() != live {
@@ -163,7 +163,7 @@ func TestMonsterActionRefresh50A910CallbackCachedIteration(t *testing.T) {
 					monsterActionSetTarget50A910(item, newTarget)
 					return visible
 				})
-				wantPosition := newTarget.PosVec
+				wantPosition := newTarget.WorldPosition
 				if action == ai.ACTION_MISSILE_ATTACK && !visible {
 					wantPosition = before
 				}
@@ -172,7 +172,7 @@ func TestMonsterActionRefresh50A910CallbackCachedIteration(t *testing.T) {
 					t.Errorf("selected branch/target/calls not retained: %s/%p/%d", item.Type(), item.ArgObj(2), calls)
 				}
 				bottom := &update.AIStack[0]
-				if bottom.ArgPos(0) != newTarget.PosVec || bottom.Args[3] != 4 || bottom.Started != 5 {
+				if bottom.ArgPos(0) != newTarget.WorldPosition || bottom.Args[3] != 4 || bottom.Started != 5 {
 					t.Fatal("entry-cached descending iteration did not refresh the live FIGHT slot")
 				}
 				if update.AIStackIndex != -1 || live.AIStackIndex != 0 || live.AIStack[0].Args != [4]uintptr{} {

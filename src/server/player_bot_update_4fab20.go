@@ -30,8 +30,8 @@ func (unit *Object) PlayerBotUpdate4FAB20(rt PlayerBotRuntime4FAB20) uint32 {
 	info := player.Player
 	player.State = PlayerState(state)
 	player.AnimationFrame = monster.AnimationFrame
-	info.ViewCenterPos.X = unit.PosVec.X
-	y := unit.PosVec.Y
+	info.ViewCenterPos.X = unit.WorldPosition.X
+	y := unit.WorldPosition.Y
 	info.ViewCenterPos.Y = y
 	return math.Float32bits(y)
 }
@@ -51,7 +51,7 @@ func (unit *Object) PlayerBotRespawn4FAC70(rt PlayerBotRuntime4FAB20) uint32 {
 	unit.PlayerBotCreate4FA700(rt.Create)
 	rt.DefaultItems(unit, 1, 0)
 	if rt.NetworkMode() == 0 || binary.LittleEndian.Uint32(settings.PlayerSkeletons[:]) != 0 {
-		rt.RespawnCorpse(&unit.PosVec, int16(unit.Direction1))
+		rt.RespawnCorpse(&unit.WorldPosition, int16(unit.Direction1))
 	}
 	var position types.Pointf
 	rt.FindStart(&position, unit)

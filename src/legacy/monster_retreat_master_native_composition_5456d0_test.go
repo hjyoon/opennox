@@ -48,7 +48,7 @@ func TestMonsterRetreatMasterNativeProduction5456D0(t *testing.T) {
 		t.Fatal("production path must use real Push/Pop bindings")
 	}
 	s, unit, update, owner := monsterMainBlockLegacyFixture547210(t)
-	unit.PosVec, owner.PosVec = types.Ptf(0, 0), types.Ptf(200, 0)
+	unit.WorldPosition, owner.WorldPosition = types.Ptf(0, 0), types.Ptf(200, 0)
 	unit.ObjOwner = owner
 	unit.HealthData.Cur, unit.HealthData.Max = 10, 100
 	unit.Buffs = 0
@@ -70,13 +70,13 @@ func TestMonsterRetreatMasterNativeProduction5456D0(t *testing.T) {
 	switch parts[0] {
 	case "far":
 	case "near":
-		owner.PosVec, wantMove = types.Ptf(10, 0), false
+		owner.WorldPosition, wantMove = types.Ptf(10, 0), false
 	case "edge":
-		owner.PosVec, wantMove = types.Ptf(50, 0), false
+		owner.WorldPosition, wantMove = types.Ptf(50, 0), false
 	case "unspilled-edge":
-		owner.PosVec, wantMove = types.Ptf(50, 6e-7), false
+		owner.WorldPosition, wantMove = types.Ptf(50, 6e-7), false
 	case "beyond":
-		owner.PosVec = types.Ptf(50, 1e-6)
+		owner.WorldPosition = types.Ptf(50, 1e-6)
 	case "no-owner":
 		unit.ObjOwner, wantMove, wantPop = nil, false, true
 	case "healthy":

@@ -15,9 +15,9 @@ const equipmentDeathSource = `C:\NoxPost\src\Server\Object\die\Die.c`
 
 func equipmentDeathPosition(item *server.Object) *types.Pointf {
 	if item.InvHolder != nil {
-		return &item.InvHolder.PosVec
+		return &item.InvHolder.WorldPosition
 	}
-	return &item.PosVec
+	return &item.WorldPosition
 }
 
 func equipmentDeathMessage(holder *server.Object, format, name *uint16) {

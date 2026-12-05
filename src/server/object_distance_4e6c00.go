@@ -32,8 +32,8 @@ func objectDistanceShapeExtent4E6C00(shape *Shape) float64 {
 func ObjectDistance4E6C00(a, b *Object) float64 {
 	// 004E6C08..004E6C27 retains every arithmetic result at precision
 	// 53/ToZero; neither differences nor the result are spilled to float32.
-	dx := monsterMoveToRunAddChop53_544434(float64(a.PosVec.X), -float64(b.PosVec.X))
-	dy := monsterMoveToRunAddChop53_544434(float64(a.PosVec.Y), -float64(b.PosVec.Y))
+	dx := monsterMoveToRunAddChop53_544434(float64(a.WorldPosition.X), -float64(b.WorldPosition.X))
+	dy := monsterMoveToRunAddChop53_544434(float64(a.WorldPosition.Y), -float64(b.WorldPosition.Y))
 	sourceKind := a.Shape.Kind // original reads this before Y-square
 	ySquare := monsterMoveToRunSquareChop53_544434(dy)
 	xSquare := monsterMoveToRunSquareChop53_544434(dx)

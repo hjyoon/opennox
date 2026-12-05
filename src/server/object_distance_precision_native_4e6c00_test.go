@@ -20,8 +20,8 @@ import (
 func objectDistanceReferenceRetained4E6C00(a, b *Object) float64 {
 	chop := func() *big.Float { return new(big.Float).SetPrec(53).SetMode(big.ToZero) }
 	input := func(v float32) *big.Float { return chop().SetFloat64(float64(v)) }
-	dx := chop().Sub(input(a.PosVec.X), input(b.PosVec.X))
-	dy := chop().Sub(input(a.PosVec.Y), input(b.PosVec.Y))
+	dx := chop().Sub(input(a.WorldPosition.X), input(b.WorldPosition.X))
+	dy := chop().Sub(input(a.WorldPosition.Y), input(b.WorldPosition.Y))
 	square := chop().Add(chop().Mul(dy, dy), chop().Mul(dx, dx))
 	distance := chop().Set(square)
 	if square.Sign() != 0 {
@@ -87,7 +87,7 @@ func objectDistanceAssertNative4E6C00(t *testing.T, a, b *Object, want float64) 
 	aBefore := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(a)), int(unsafe.Sizeof(*a))))
 	bBefore := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(b)), int(unsafe.Sizeof(*b))))
 	if got := ObjectDistance4E6C00(a, b); math.Float64bits(got) != math.Float64bits(want) {
-		t.Errorf("original retained distance=%016x want=%016x a=%v b=%v", math.Float64bits(got), math.Float64bits(want), a.PosVec, b.PosVec)
+		t.Errorf("original retained distance=%016x want=%016x a=%v b=%v", math.Float64bits(got), math.Float64bits(want), a.WorldPosition, b.WorldPosition)
 	}
 	if !bytes.Equal(aBefore, unsafe.Slice((*byte)(unsafe.Pointer(a)), len(aBefore))) || !bytes.Equal(bBefore, unsafe.Slice((*byte)(unsafe.Pointer(b)), len(bBefore))) {
 		t.Fatal("distance calculation changed a native object record")
@@ -112,7 +112,7 @@ func TestObjectDistanceNative4E6C00RetainedPrecision(t *testing.T) {
 		for _, kind := range []ShapeKind{ShapeKindCenter, ShapeKindCircle, ShapeKindBox, ShapeKind(0x60000002)} {
 			t.Run(fmt.Sprintf("%s/kind-%08x", tc.name, uint32(kind)), func(t *testing.T) {
 				a, b := objectDistanceNativePair4E6C00(t)
-				a.PosVec, b.PosVec = tc.a, tc.b
+				a.WorldPosition, b.WorldPosition = tc.a, tc.b
 				a.Shape, b.Shape = Shape{Kind: kind}, Shape{Kind: kind}
 				a.Shape.Circle.Radius, b.Shape.Circle.Radius = 0.125, 0.25
 				a.Shape.Box.Width, a.Shape.Box.Height = 0.25, 0.0625
@@ -123,11 +123,11 @@ func TestObjectDistanceNative4E6C00RetainedPrecision(t *testing.T) {
 	}
 	t.Run("reference-calibration", func(t *testing.T) {
 		a, b := objectDistanceNativePair4E6C00(t)
-		a.PosVec = types.Ptf(1, 1)
+		a.WorldPosition = types.Ptf(1, 1)
 		if got := objectDistanceReferenceRetained4E6C00(a, b); math.Float64bits(got) != 0x3ff6a09e667f3bcc {
 			t.Fatalf("independent chopped sqrt(2)=%016x", math.Float64bits(got))
 		}
-		a.PosVec, b.PosVec = types.Ptf(4, 3), types.Ptf(float32(math.Ldexp(1, -52)), 0)
+		a.WorldPosition, b.WorldPosition = types.Ptf(4, 3), types.Ptf(float32(math.Ldexp(1, -52)), 0)
 		if !(objectDistanceReferenceRetained4E6C00(a, b) < 5) {
 			t.Fatal("independent subtraction boundary lost retained register precision")
 		}
@@ -143,7 +143,7 @@ func TestObjectDistanceNative4E6C00RetainedPrecision(t *testing.T) {
 				}
 				return math.Float32frombits(word)
 			}
-			a.PosVec, b.PosVec = types.Ptf(next(), next()), types.Ptf(next(), next())
+			a.WorldPosition, b.WorldPosition = types.Ptf(next(), next()), types.Ptf(next(), next())
 			for _, obj := range []*Object{a, b} {
 				obj.Shape = Shape{Kind: ShapeKind(sample % 4)}
 				obj.Shape.Circle.Radius = next()
@@ -163,7 +163,7 @@ func TestMonsterMainThreatFlee547210NativeDistanceChop(t *testing.T) {
 			s, unit, update, _ := newMonsterMainFleeTest547210(t)
 			_, enemy := objectDistanceNativePair4E6C00(t)
 			update.CurrentEnemy, update.PreferredEnemy = enemy, enemy
-			unit.PosVec, enemy.PosVec = types.Ptf(4, 3), types.Ptf(float32(math.Ldexp(1, -52)), 0)
+			unit.WorldPosition, enemy.WorldPosition = types.Ptf(4, 3), types.Ptf(float32(math.Ldexp(1, -52)), 0)
 			unit.Shape, enemy.Shape = Shape{Kind: kind}, Shape{Kind: kind}
 			unit.Shape.Circle.Radius, enemy.Shape.Circle.Radius = 1, 1
 			unit.Shape.Box.Width, unit.Shape.Box.Height = 2, 1
@@ -192,7 +192,7 @@ func TestMonsterMainThreatFlee547210NativeDistanceChop(t *testing.T) {
 			}) || update.AIStackIndex != 4 || update.AIStackHead().Type() != ai.ACTION_FLEE || rolls != 1 {
 				t.Fatal("default native distance service rejected original FLEE boundary")
 			}
-			if update.AIStack[3].ArgU32(0) != math.Float32bits(update.FleeRange+30) || update.AIStack[4].ArgU32(0) != math.Float32bits(enemy.PosVec.X) || update.AIStack[4].ArgU32(1) != math.Float32bits(enemy.PosVec.Y) {
+			if update.AIStack[3].ArgU32(0) != math.Float32bits(update.FleeRange+30) || update.AIStack[4].ArgU32(0) != math.Float32bits(enemy.WorldPosition.X) || update.AIStack[4].ArgU32(1) != math.Float32bits(enemy.WorldPosition.Y) {
 				t.Fatal("FLEE action arguments changed")
 			}
 			if !bytes.Equal(unitBefore, unsafe.Slice((*byte)(unsafe.Pointer(unit)), len(unitBefore))) || !bytes.Equal(enemyBefore, unsafe.Slice((*byte)(unsafe.Pointer(enemy)), len(enemyBefore))) {

@@ -35,7 +35,7 @@ func TestDropOwnedCrowns4ED050NativeLayout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantType},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
 		{"Object.Field128", unsafe.Offsetof(Object{}.OwnedNext), wantNextOwned},
 		{"Object.Field129", unsafe.Offsetof(Object{}.OwnedFirst), wantFirstOwned},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
@@ -59,7 +59,7 @@ func TestDropOwnedCrownsNative4ED050UsesCachedUpdateAndLiveNext(t *testing.T) {
 	stale := &Object{TypeInd: 7, UpdateData: unsafe.Pointer(&CrownUpdateData{})}
 	first := &Object{TypeInd: 7, OwnedNext: stale, UpdateData: unsafe.Pointer(firstData)}
 	other := &Object{TypeInd: 6, OwnedNext: first}
-	owner := &Object{PosVec: types.Pointf{X: 12.5, Y: -7.25}, OwnedFirst: other}
+	owner := &Object{WorldPosition: types.Pointf{X: 12.5, Y: -7.25}, OwnedFirst: other}
 	drops := 0
 
 	dropOwnedCrownsNative4ED050(owner, target, dropOwnedCrownsNativeDeps4ED050{
@@ -74,8 +74,8 @@ func TestDropOwnedCrownsNative4ED050UsesCachedUpdateAndLiveNext(t *testing.T) {
 		},
 		dropCrown: func(gotOwner, crown *Object, position *types.Pointf) uint32 {
 			drops++
-			if gotOwner != owner || position != &owner.PosVec {
-				t.Fatalf("drop owner/position = (%p,%p), want (%p,%p)", gotOwner, position, owner, &owner.PosVec)
+			if gotOwner != owner || position != &owner.WorldPosition {
+				t.Fatalf("drop owner/position = (%p,%p), want (%p,%p)", gotOwner, position, owner, &owner.WorldPosition)
 			}
 			if crown == first {
 				first.UpdateData = unsafe.Pointer(replacement)
@@ -119,7 +119,7 @@ func TestDropOwnedCrowns4ED050ServerForwardsNativeRuntime(t *testing.T) {
 			cache = value
 		},
 		DropCrown: func(gotOwner, gotCrown *Object, position *types.Pointf) uint32 {
-			if gotOwner != owner || gotCrown != crown || position != &owner.PosVec {
+			if gotOwner != owner || gotCrown != crown || position != &owner.WorldPosition {
 				t.Fatalf("drop args = (%p,%p,%p)", gotOwner, gotCrown, position)
 			}
 			return 0

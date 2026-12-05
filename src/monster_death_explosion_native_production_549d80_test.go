@@ -175,8 +175,8 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 	*hp, *th = server.HealthData{Cur: 1000, Max: 1000}, server.HealthData{Cur: 1000, Max: 1000}
 	unit.ObjClass, unit.ObjFlags, unit.UpdateData, unit.HealthData = object.ClassMonster, object.FlagActive|object.FlagEnabled, unsafe.Pointer(ud), hp
 	target.ObjClass, target.ObjFlags, target.UpdateData, target.HealthData = object.ClassMonster, object.FlagActive|object.FlagEnabled, unsafe.Pointer(td), th
-	unit.PosVec, unit.NewPos, unit.PrevPos = types.Ptf(320, 330), types.Ptf(320, 330), types.Ptf(320, 330)
-	target.PosVec, target.NewPos, target.PrevPos = types.Ptf(340, 330), types.Ptf(340, 330), types.Ptf(340, 330)
+	unit.WorldPosition, unit.NextPosition, unit.PreviousPosition = types.Ptf(320, 330), types.Ptf(320, 330), types.Ptf(320, 330)
+	target.WorldPosition, target.NextPosition, target.PreviousPosition = types.Ptf(340, 330), types.Ptf(340, 330), types.Ptf(340, 330)
 	unit.Mass, target.Mass = 1, 1
 	unit.Shape.Kind, target.Shape.Kind = server.ShapeKindCenter, server.ShapeKindCenter
 	radialDamageCaptureSetup4E25B0()
@@ -192,9 +192,9 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 	t.Cleanup(freePU)
 	t.Cleanup(freeReceiver)
 	pu.Player = pl
-	*receiver = server.Object{ObjClass: object.ClassPlayer, PosVec: unit.PosVec, UpdateData: unsafe.Pointer(pu)}
+	*receiver = server.Object{ObjClass: object.ClassPlayer, WorldPosition: unit.WorldPosition, UpdateData: unsafe.Pointer(pu)}
 	if live {
-		receiver.PosVec = types.Ptf(410, 415)
+		receiver.WorldPosition = types.Ptf(410, 415)
 	}
 	pl.PlayerUnit, pl.ViewportHalfWidth, pl.ViewportHalfHeight = receiver, 100, 100
 	var expectedForce types.Pointf
@@ -203,11 +203,11 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 	if explosion {
 		beforeVisit := target.RectVisitGenerations
 		legacy.MonsterDeathExplosionPushControl549D80(unit, outer, inner, force)
-		expectedForce = target.ForceVec
+		expectedForce = target.MovementForce
 		if expectedForce.X <= 0 || expectedForce.Y != 0 {
 			t.Fatal("independent typed C push must reach the real indexed target", expectedForce)
 		}
-		radialdamage.MapRadialDamageCProbe4E25B0(&unit.PosVec, outer, inner, int32(damage), object.DamageType(typ), unit, nil)
+		radialdamage.MapRadialDamageCProbe4E25B0(&unit.WorldPosition, outer, inner, int32(damage), object.DamageType(typ), unit, nil)
 		count, amount, kind, gotTarget, source, weapon := radialdamage.RadialDamageCaptureResult4E25B0()
 		if count != 1 || amount <= 0 || kind != int32(typ) || gotTarget != target || source != unit || weapon != nil {
 			t.Fatal("typed C real root radial damage positive control", count, amount, kind)
@@ -216,15 +216,15 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 		for i := range visitDelta {
 			visitDelta[i] = target.RectVisitGenerations[i] - beforeVisit[i]
 		}
-		target.ForceVec = types.Pointf{}
+		target.MovementForce = types.Pointf{}
 	}
 	target.Damage = radialdamage.RadialDamageCapturePointer4E25B0(live)
 	doDamageWalls = false
-	newPos := unit.PosVec
+	newPos := unit.WorldPosition
 	if live {
 		newPos = types.Ptf(500, 500)
 	}
-	for _, pos := range []types.Pointf{unit.PosVec, newPos} {
+	for _, pos := range []types.Pointf{unit.WorldPosition, newPos} {
 		control := []byte{0x99, 0x5a}
 		s.QueuePointFXForVisiblePlayers_523030(pos, control)
 		if got := s.NetList.CopyPacketsA(ntype.PlayerInd(pl.PlayerInd), netlist.Kind1); !bytes.Equal(got, control) {
@@ -246,15 +246,15 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 	s.Audio.OnSound(func(id sound.ID, kind int, source *server.Object, pos types.Pointf) {
 		audioIDs = append(audioIDs, id)
 		count, amount, dtype, hit, origin, weapon := radialdamage.RadialDamageCaptureResult4E25B0()
-		audioOrderOK = audioOrderOK && id == 42 && kind == 0 && source == unit && pos == newPos && !unit.ObjFlags.Has(object.FlagDestroyed) && count == 1 && amount == expectedDamage && dtype == int32(typ) && hit == target && origin == unit && weapon == nil && target.ForceVec == expectedForce
+		audioOrderOK = audioOrderOK && id == 42 && kind == 0 && source == unit && pos == newPos && !unit.ObjFlags.Has(object.FlagDestroyed) && count == 1 && amount == expectedDamage && dtype == int32(typ) && hit == target && origin == unit && weapon == nil && target.MovementForce == expectedForce
 		audioPacket = s.NetList.CopyPacketsA(ntype.PlayerInd(pl.PlayerInd), netlist.Kind1)
 	})
 	expectedUnit, expectedTarget := *unit, *target
 	if explosion {
 		expectedUnit.ObjFlags |= object.FlagDestroyed
 		expectedUnit.DeletedAt, expectedUnit.DeletedNext = s.Frame(), s.Objs.DeletedList
-		expectedUnit.PosVec = newPos
-		expectedTarget.ForceVec = expectedForce
+		expectedUnit.WorldPosition = newPos
+		expectedTarget.MovementForce = expectedForce
 		for i := range visitDelta {
 			expectedTarget.RectVisitGenerations[i] += visitDelta[i]
 		}

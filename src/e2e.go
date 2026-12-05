@@ -507,8 +507,8 @@ func (sc *e2eScenario) AssertNativeExitSaveLocation(name string) {
 				if _, existed := before[obj]; existed {
 					continue
 				}
-				if obj.PosVec != want || obj.ScriptIDVal != player.ScriptIDVal {
-					e2eError(fmt.Errorf("exit save location: got pos=%v script=%d, want pos=%v script=%d", obj.PosVec, obj.ScriptIDVal, want, player.ScriptIDVal))
+				if obj.WorldPosition != want || obj.ScriptIDVal != player.ScriptIDVal {
+					e2eError(fmt.Errorf("exit save location: got pos=%v script=%d, want pos=%v script=%d", obj.WorldPosition, obj.ScriptIDVal, want, player.ScriptIDVal))
 					return
 				}
 				e2eLog.Printf("EXIT SAVE LOCATION: map=%q exit=%p collide=%p saved=%p destination=%v pointers=native", legacy.CurrentMapName_409B40(), exit, exit.CollideData, obj, want)
@@ -695,7 +695,7 @@ func (sc *e2eScenario) WaitMap(mapName, name string) {
 		player := noxServer.Players.HostUnit()
 		e2eLog.Printf("MAP READY: map=%q frame=%d player=%p drawable=%p pos=(%.3f,%.3f)",
 			legacy.CurrentMapName_409B40(), noxServer.Frame(), player,
-			noxClient.ClientPlayerUnit(), player.PosVec.X, player.PosVec.Y)
+			noxClient.ClientPlayerUnit(), player.WorldPosition.X, player.WorldPosition.Y)
 	})
 }
 
@@ -837,7 +837,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 			if rank == 4 {
 				continue
 			}
-			distance := distanceSquared(obj.PosVec, host.PosVec)
+			distance := distanceSquared(obj.WorldPosition, host.WorldPosition)
 			if rank < bestRank || rank == bestRank && distance < bestDistance {
 				start, bestRank, bestDistance = obj, rank, distance
 			}
@@ -861,7 +861,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 			}
 		}
 		e2eLog.Printf("CON02A NECROMANCER READY: frame=%d arrival=%v start=%v summon=%v Necromancer=%v start-callback-rank=%d",
-			noxServer.Frame(), arrival.PosVec, start.PosVec, summonTrigger.PosVec, necro.PosVec, bestRank)
+			noxServer.Frame(), arrival.WorldPosition, start.WorldPosition, summonTrigger.WorldPosition, necro.WorldPosition, bestRank)
 		for _, index := range []int{125, 126, 129, 130} {
 			id, _ := noxServer.S().NoxScriptVM.GetGlobal(index)
 			actor := noxServer.S().ObjectByScriptID4ECF10(int32(id))
@@ -884,7 +884,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 			e2eError(fmt.Errorf("Con02A start-trigger client state is unavailable"))
 			return
 		}
-		pos := start.PosVec
+		pos := start.WorldPosition
 		asObjectS(host).SetPos(pos)
 		player.SetViewCenter(pos)
 		drawable.SetPos(image.Pt(int(pos.X), int(pos.Y)))
@@ -899,7 +899,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 		return startFrame != 0 && host != nil && host.Flags().Has(object.FlagNoUpdate)
 	}, func() {
 		e2eLog.Printf("CON02A SETPIECE STARTED: frame=%d elapsed=%d player-flags=%#x Necromancer=%v",
-			noxServer.Frame(), noxServer.Frame()-startFrame, uint32(host.Flags()), necro.PosVec)
+			noxServer.Frame(), noxServer.Frame()-startFrame, uint32(host.Flags()), necro.WorldPosition)
 	})
 
 	sc.addWhen(0, name+" wait for Necromancer arrival", 1200, func() bool {
@@ -908,7 +908,7 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 	}, func() {
 		arrivalFrame = noxServer.Frame()
 		e2eLog.Printf("CON02A NECROMANCER ARRIVED: frame=%d elapsed=%d pos=%v target=%q state=%d flags=%#x",
-			arrivalFrame, arrivalFrame-startFrame, necro.PosVec, arrival.TriggerCollideTarget().ID(),
+			arrivalFrame, arrivalFrame-startFrame, necro.WorldPosition, arrival.TriggerCollideTarget().ID(),
 			arrival.UpdateDataTrigger().State, arrival.UpdateDataTrigger().Flags)
 	})
 
@@ -985,13 +985,13 @@ func (sc *e2eScenario) RunCon02aNecromancerSetpiece(name string) {
 			return
 		}
 		want := types.Ptf(1374, 3207)
-		if distanceSquared(spider.PosVec, want) > 96*96 {
-			e2eError(fmt.Errorf("Con02A spider spawned too far from the scripted location: pos=%v want=%v", spider.PosVec, want))
+		if distanceSquared(spider.WorldPosition, want) > 96*96 {
+			e2eError(fmt.Errorf("Con02A spider spawned too far from the scripted location: pos=%v want=%v", spider.WorldPosition, want))
 			return
 		}
 		e2eLog.Printf("CON02A NECROMANCER SUMMON VERIFIED: frame=%d start=%d elapsed=%d arrivals=%d spider=%p wire=%#x pos=%v health=%d/%d client=%p dialog-closed=true player-frozen=%t",
 			noxServer.Frame(), startFrame, noxServer.Frame()-startFrame, arrivals, spider, spiderCode,
-			spider.PosVec, health, maximum, noxClient.Objs.ByNetCode(spiderCode), host.Flags().Has(object.FlagNoUpdate))
+			spider.WorldPosition, health, maximum, noxClient.Objs.ByNetCode(spiderCode), host.Flags().Has(object.FlagNoUpdate))
 	})
 	// The original Con02a map script keeps the player frozen through the summon and
 	// attack; only SetpieceOver removes the Necromancer and releases control.
@@ -1096,7 +1096,7 @@ func (sc *e2eScenario) RunCon02aCharmWolfSetpiece(name string) {
 			if data.ScriptCollide.Func != int32(startIndex) {
 				continue
 			}
-			distance := distanceSquared(obj.PosVec, henrick.PosVec)
+			distance := distanceSquared(obj.WorldPosition, henrick.WorldPosition)
 			if start == nil || distance < bestDistance {
 				start, bestDistance = obj, distance
 			}
@@ -1139,7 +1139,7 @@ func (sc *e2eScenario) RunCon02aCharmWolfSetpiece(name string) {
 			return
 		}
 		e2eLog.Printf("CON02A CHARM READY: frame=%d trigger=%v Pepper=%v Henrick=%v wire=%#x owner=%p client=%p callbacks=start:%d dormant=%t health=%d/%d",
-			noxServer.Frame(), start.PosVec, pepper.PosVec, henrick.PosVec, pepperWireCode, pepper.ObjOwner,
+			noxServer.Frame(), start.WorldPosition, pepper.WorldPosition, henrick.WorldPosition, pepperWireCode, pepper.ObjOwner,
 			noxClient.Objs.ByNetCode(pepperWireCode), startIndex, pepperDormant, health, maximum)
 	})
 
@@ -1153,7 +1153,7 @@ func (sc *e2eScenario) RunCon02aCharmWolfSetpiece(name string) {
 			e2eError(fmt.Errorf("Con02A Charm client state is unavailable"))
 			return
 		}
-		pos := start.PosVec
+		pos := start.WorldPosition
 		asObjectS(host).SetPos(pos)
 		player.SetViewCenter(pos)
 		drawable.SetPos(image.Pt(int(pos.X), int(pos.Y)))
@@ -1349,7 +1349,7 @@ func (sc *e2eScenario) RunWar01aWizardSetpiece(name string) {
 				return
 			}
 			npcs[i] = npcState{
-				id: id, obj: found, initialPos: found.PosVec, initialFlags: found.Flags(),
+				id: id, obj: found, initialPos: found.WorldPosition, initialFlags: found.Flags(),
 				initialAI: found.UpdateDataMonster().AIStackIndex,
 			}
 		}
@@ -1408,12 +1408,12 @@ func (sc *e2eScenario) RunWar01aWizardSetpiece(name string) {
 			if obj == nil {
 				continue
 			}
-			changed := obj.PosVec != state.initialPos || obj.Flags() != state.initialFlags ||
+			changed := obj.WorldPosition != state.initialPos || obj.Flags() != state.initialFlags ||
 				obj.UpdateDataMonster().AIStackIndex != state.initialAI
 			if changed && !state.changed {
 				state.changed = true
 				e2eLog.Printf("WAR01A SETPIECE NPC ACTED: frame=%d id=%q pos=%v->%v flags=%#x->%#x ai=%d->%d",
-					noxServer.Frame(), state.id, state.initialPos, obj.PosVec,
+					noxServer.Frame(), state.id, state.initialPos, obj.WorldPosition,
 					uint32(state.initialFlags), uint32(obj.Flags()), state.initialAI, obj.UpdateDataMonster().AIStackIndex)
 			}
 		}
@@ -1451,7 +1451,7 @@ func (sc *e2eScenario) RunWar01aWizardSetpiece(name string) {
 		for i := range npcs {
 			state := &npcs[i]
 			e2eLog.Printf("WAR01A SETPIECE NPC FINAL: id=%q pos=%v flags=%#x enabled=%t ai=%d",
-				state.id, state.obj.PosVec, uint32(state.obj.Flags()), state.obj.Flags().Has(object.FlagEnabled),
+				state.id, state.obj.WorldPosition, uint32(state.obj.Flags()), state.obj.Flags().Has(object.FlagEnabled),
 				state.obj.UpdateDataMonster().AIStackIndex)
 		}
 		e2eLog.Printf("WAR01A SETPIECE VERIFIED: start=%d end=%d elapsed=%d polygon=%d latch=%#x three-npcs=true player-released=true",
@@ -1537,13 +1537,13 @@ func (sc *e2eScenario) RunCon01aBearSetpiece(name string) {
 			return
 		}
 		bearCode = uint16(wireCode)
-		outside, entryInside, ok := e2ePolygonEntryPoints(polygon, bear.PosVec, func(point [2]int32) bool {
+		outside, entryInside, ok := e2ePolygonEntryPoints(polygon, bear.WorldPosition, func(point [2]int32) bool {
 			return noxServer.MapTraceRayAt(
-				types.Ptf(float32(point[0]), float32(point[1])), bear.PosVec, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows|server.MapTraceSightBlockingWallsOnly,
+				types.Ptf(float32(point[0]), float32(point[1])), bear.WorldPosition, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows|server.MapTraceSightBlockingWallsOnly,
 			)
 		})
 		if !ok {
-			e2eError(fmt.Errorf("could not find a safe Con01A collapse entry adjacent to the bear at %v", bear.PosVec))
+			e2eError(fmt.Errorf("could not find a safe Con01A collapse entry adjacent to the bear at %v", bear.WorldPosition))
 			return
 		}
 		inside = entryInside
@@ -1566,7 +1566,7 @@ func (sc *e2eScenario) RunCon01aBearSetpiece(name string) {
 		player.SetCurrentPolygonID(0)
 
 		e2eLog.Printf("CON01A BEAR SETPIECE READY: frame=%d polygon=%d outside=%v inside=%v bear=%p bear-pos=%v wire=%#x type=%q health=%d flags=%#x class=%#x sync=%#x/%#x",
-			noxServer.Frame(), polygonID, outside, inside, bear, bear.PosVec, bearCode, bear.ObjectTypeC().ID(), initialHealth,
+			noxServer.Frame(), polygonID, outside, inside, bear, bear.WorldPosition, bearCode, bear.ObjectTypeC().ID(), initialHealth,
 			uint32(bear.Flags()), uint32(bear.Class()), bear.KnownPlayerMask, bear.PendingSyncMask)
 	})
 
@@ -1724,8 +1724,8 @@ func (sc *e2eScenario) EnterWizard1UrchinSetupTrigger(name string) {
 			e2eError(fmt.Errorf("WIZARD1 UrchinSetup collision trigger is missing"))
 			return
 		}
-		asObjectS(player).SetPos(trigger.PosVec)
-		e2eLog.Printf("WIZARD1 PLAYER ENTERED SETUP TRIGGER: frame=%d id=%d pos=%v", noxServer.Frame(), trigger.ScriptID(), player.PosVec)
+		asObjectS(player).SetPos(trigger.WorldPosition)
+		e2eLog.Printf("WIZARD1 PLAYER ENTERED SETUP TRIGGER: frame=%d id=%d pos=%v", noxServer.Frame(), trigger.ScriptID(), player.WorldPosition)
 	})
 }
 
@@ -1794,7 +1794,7 @@ func (sc *e2eScenario) MoveWizard1PlayerNearHorvath(name string) {
 		}
 		asObjectS(player).SetPos(types.Ptf(2365, 3500))
 		sc.wizard1LightningStart = noxServer.Frame()
-		e2eLog.Printf("WIZARD1 PLAYER MOVED: frame=%d pos=%v", noxServer.Frame(), player.PosVec)
+		e2eLog.Printf("WIZARD1 PLAYER MOVED: frame=%d pos=%v", noxServer.Frame(), player.WorldPosition)
 	})
 }
 
@@ -1839,11 +1839,11 @@ func (sc *e2eScenario) AssertDoorXferLoaded(name string) {
 					obj, update.FractionalDir, update.CurrentDirection, got))
 				return
 			}
-			wantTileX := e2eDoorTileCoordinate4F4CB0(server.DoorDirectionX(update.TargetDirection), obj.PosVec.X)
-			wantTileY := e2eDoorTileCoordinate4F4CB0(server.DoorDirectionY(update.TargetDirection), obj.PosVec.Y)
+			wantTileX := e2eDoorTileCoordinate4F4CB0(server.DoorDirectionX(update.TargetDirection), obj.WorldPosition.X)
+			wantTileY := e2eDoorTileCoordinate4F4CB0(server.DoorDirectionY(update.TargetDirection), obj.WorldPosition.Y)
 			if update.TileX != wantTileX || update.TileY != wantTileY {
 				e2eError(fmt.Errorf("DoorXfer tile mismatch: object=%p tile=(%d,%d) want=(%d,%d) pos=(%.3f,%.3f) target=%d",
-					obj, update.TileX, update.TileY, wantTileX, wantTileY, obj.PosVec.X, obj.PosVec.Y, update.TargetDirection))
+					obj, update.TileX, update.TileY, wantTileX, wantTileY, obj.WorldPosition.X, obj.WorldPosition.Y, update.TargetDirection))
 				return
 			}
 			if sample == nil {
@@ -2161,27 +2161,27 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 		}
 		return false
 	}, func() {
-		originalPos = player.PosVec
-		originalNewPos = player.NewPos
-		originalPrev = player.PrevPos
-		originalVel = player.VelVec
-		originalForce = player.ForceVec
+		originalPos = player.WorldPosition
+		originalNewPos = player.NextPosition
+		originalPrev = player.PreviousPosition
+		originalVel = player.HorizontalVelocity
+		originalForce = player.MovementForce
 		originalPos24 = player.ExternalAccel
 		originalZ = player.Elevation
 		originalField27 = player.VerticalSpeed
 		originalSupport = player.ObjFlags & supportFlags
 
-		asObjectS(player).SetPos(elevator.PosVec)
+		asObjectS(player).SetPos(elevator.WorldPosition)
 		player.Raise(float32(int32(elevator.UpdateDataElevator().PlatformHeight)))
 		player.ObjFlags &^= supportFlags
-		player.VelVec = types.Pointf{}
-		player.ForceVec = types.Pointf{}
+		player.HorizontalVelocity = types.Pointf{}
+		player.MovementForce = types.Pointf{}
 		player.ExternalAccel = types.Pointf{}
 		player.VerticalSpeed = 0
 		legacy.QueueObjectCollision_537610(player)
 		e2eLog.Printf("ELEVATOR RIDE ARMED: frame=%d player=%p elevator=%p shaft=%p state=%d height=%d flags=%#x pos=%v z=%g",
 			noxServer.Frame(), player, elevator, shaft, elevator.UpdateDataElevator().MovementState,
-			elevator.UpdateDataElevator().PlatformHeight, uint32(elevator.ObjFlags), player.PosVec, player.Elevation)
+			elevator.UpdateDataElevator().PlatformHeight, uint32(elevator.ObjFlags), player.WorldPosition, player.Elevation)
 	})
 
 	sc.addWhen(0, name+" contact", 1200, func() bool {
@@ -2189,12 +2189,12 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 			return false
 		}
 		height := float32(int32(elevator.UpdateDataElevator().PlatformHeight))
-		return player.PosVec == elevator.PosVec && player.ObjFlags.Has(object.FlagOnObject) &&
+		return player.WorldPosition == elevator.WorldPosition && player.ObjFlags.Has(object.FlagOnObject) &&
 			!player.ObjFlags.Has(object.FlagInHole) && math.Abs(float64(player.Elevation-(height+4))) < 0.01
 	}, func() {
 		e2eLog.Printf("ELEVATOR PLAYER BOARDED: frame=%d state=%d height=%d pos=%v z=%g flags=%#x",
 			noxServer.Frame(), elevator.UpdateDataElevator().MovementState, elevator.UpdateDataElevator().PlatformHeight,
-			player.PosVec, player.Elevation, uint32(player.ObjFlags))
+			player.WorldPosition, player.Elevation, uint32(player.ObjFlags))
 	})
 
 	// War01a's story scripts control this elevator. Let any pending callback
@@ -2212,13 +2212,13 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 			return false
 		}
 		data := elevator.UpdateDataElevator()
-		return data.MovementState == 2 && data.PlatformHeight == 64 && player.PosVec == shaft.PosVec &&
+		return data.MovementState == 2 && data.PlatformHeight == 64 && player.WorldPosition == shaft.WorldPosition &&
 			!elevator.ObjFlags.HasAny(object.FlagShort|object.FlagNoCollide) &&
 			player.ObjFlags.Has(object.FlagOnObject) && !player.ObjFlags.Has(object.FlagInHole) &&
 			math.Abs(float64(player.Elevation-4)) < 0.01
 	}, func() {
 		e2eLog.Printf("ELEVATOR PLAYER AT UPPER STOP: frame=%d pos=%v z=%g player_flags=%#x elevator_flags=%#x",
-			noxServer.Frame(), player.PosVec, player.Elevation, uint32(player.ObjFlags), uint32(elevator.ObjFlags))
+			noxServer.Frame(), player.WorldPosition, player.Elevation, uint32(player.ObjFlags), uint32(elevator.ObjFlags))
 	})
 
 	// The story callback switches the platform off at the upper stop. A second
@@ -2235,20 +2235,20 @@ func (sc *e2eScenario) ExerciseElevatorRoundTrip(name string) {
 			return false
 		}
 		data := elevator.UpdateDataElevator()
-		return data.MovementState == 0 && data.PlatformHeight == 0 && player.PosVec == elevator.PosVec &&
+		return data.MovementState == 0 && data.PlatformHeight == 0 && player.WorldPosition == elevator.WorldPosition &&
 			elevator.ObjFlags.Has(object.FlagShort) && !elevator.ObjFlags.Has(object.FlagNoCollide) &&
 			player.ObjFlags.Has(object.FlagOnObject) && !player.ObjFlags.Has(object.FlagInHole) &&
 			math.Abs(float64(player.Elevation-4)) < 0.01
 	}, func() {
 		e2eLog.Printf("ELEVATOR PLAYER ROUND TRIP: frame=%d pos=%v z=%g flags=%#x",
-			noxServer.Frame(), player.PosVec, player.Elevation, uint32(player.ObjFlags))
+			noxServer.Frame(), player.WorldPosition, player.Elevation, uint32(player.ObjFlags))
 
 		asObjectS(player).SetPos(originalPos)
-		player.NewPos = originalNewPos
-		player.PrevPos = originalPrev
+		player.NextPosition = originalNewPos
+		player.PreviousPosition = originalPrev
 		player.Raise(originalZ)
-		player.VelVec = originalVel
-		player.ForceVec = originalForce
+		player.HorizontalVelocity = originalVel
+		player.MovementForce = originalForce
 		player.ExternalAccel = originalPos24
 		player.VerticalSpeed = originalField27
 		player.ObjFlags = (player.ObjFlags &^ supportFlags) | originalSupport
@@ -2330,8 +2330,8 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 			if armorMask != 0 {
 				kinds++
 			}
-			dx := obj.PosVec.X - player.PosVec.X
-			dy := obj.PosVec.Y - player.PosVec.Y
+			dx := obj.WorldPosition.X - player.WorldPosition.X
+			dy := obj.WorldPosition.Y - player.WorldPosition.Y
 			distance := dx*dx + dy*dy
 			if target != nil && (kinds < bestKinds || kinds == bestKinds && distance >= bestDistance) {
 				continue
@@ -2354,17 +2354,17 @@ func (sc *e2eScenario) AssertNPCEquipmentVisible(name string) {
 				target.ID(), update.WeaponEquipFlags, update.ArmorEquipFlags, expectedWeapon, expectedArmor))
 			return
 		}
-		originalPos := target.PosVec
-		pos := player.PosVec.Add(types.Ptf(72, 0))
+		originalPos := target.WorldPosition
+		pos := player.WorldPosition.Add(types.Ptf(72, 0))
 		asObjectS(target).SetPos(pos)
-		target.NewPos = pos
-		target.PrevPos = pos
-		target.VelVec = types.Pointf{}
-		target.ForceVec = types.Pointf{}
+		target.NextPosition = pos
+		target.PreviousPosition = pos
+		target.HorizontalVelocity = types.Pointf{}
+		target.MovementForce = types.Pointf{}
 		target.ExternalAccel = types.Pointf{}
 		target.ObjFlags |= object.FlagNoUpdate
 		e2eLog.Printf("NPC EQUIPMENT TARGET: object=%p id=%q wire=%#x original_pos=%v pos=%v server_weapon=%#x server_armor=%#x items=[%s]",
-			target, target.ID(), wireCode, originalPos, target.PosVec, expectedWeapon, expectedArmor, strings.Join(items, ","))
+			target, target.ID(), wireCode, originalPos, target.WorldPosition, expectedWeapon, expectedArmor, strings.Join(items, ","))
 	})
 
 	sc.addWhen(0, name+" equipped NPC visible", 1200, func() bool {
@@ -2507,17 +2507,17 @@ func (sc *e2eScenario) PlacePlayerOnLava(name string) {
 			return
 		}
 		e2e.lavaPlayer = player
-		e2e.lavaOriginalPos = player.PosVec
+		e2e.lavaOriginalPos = player.WorldPosition
 		e2e.lavaPos = pos
 		e2e.lavaHealthBefore = player.HealthData.Cur
 		e2e.lavaFrameBefore = noxServer.Frame()
 		flagsBefore := player.ObjFlags
 		queuedBefore := player.CollisionQueueFlags
 		asObjectS(player).SetPos(pos)
-		player.NewPos = pos
-		player.PrevPos = pos
-		player.VelVec = types.Pointf{}
-		player.ForceVec = types.Pointf{}
+		player.NextPosition = pos
+		player.PreviousPosition = pos
+		player.HorizontalVelocity = types.Pointf{}
+		player.MovementForce = types.Pointf{}
 		player.ExternalAccel = types.Pointf{}
 		// The scripted teleport itself has no movement input. Queue the player as
 		// the ordinary movement scheduler does before 005118A0, so this fixture
@@ -2532,7 +2532,7 @@ func (sc *e2eScenario) PlacePlayerOnLava(name string) {
 			legacy.CurrentMapName_409B40(), tileName, pos.X, pos.Y, player, player.Update, player.Collide, player.Damage,
 			player.HealthData.Cur, player.HealthData.Max, e2e.lavaFrameBefore, uint32(flagsBefore), uint32(player.ObjFlags),
 			player.Buffs, player.IsUpdatable, queuedBefore, player.CollisionQueueFlags, legacy.PendingCollisionHeadWord_833EB0(),
-			legacy.Nox_xxx_tileNFromPoint_411160(player.PosVec), legacy.Nox_xxx_tileNFromPoint_411160(player.NewPos))
+			legacy.Nox_xxx_tileNFromPoint_411160(player.WorldPosition), legacy.Nox_xxx_tileNFromPoint_411160(player.NextPosition))
 	})
 }
 
@@ -2545,8 +2545,8 @@ func (sc *e2eScenario) AssertPlayerLavaDamage(name string) {
 		}
 		after := player.HealthData.Cur
 		frame := noxServer.Frame()
-		posBeforeRestore := player.PosVec
-		newPosBeforeRestore := player.NewPos
+		posBeforeRestore := player.WorldPosition
+		newPosBeforeRestore := player.NextPosition
 		flagsBeforeRestore := player.ObjFlags
 		queuedBeforeRestore := player.CollisionQueueFlags
 		pendingBeforeRestore := legacy.PendingCollisionHeadWord_833EB0()
@@ -2561,10 +2561,10 @@ func (sc *e2eScenario) AssertPlayerLavaDamage(name string) {
 			playerStateBeforeRestore = update.Player.StatusFlags
 		}
 		asObjectS(player).SetPos(e2e.lavaOriginalPos)
-		player.NewPos = e2e.lavaOriginalPos
-		player.PrevPos = e2e.lavaOriginalPos
-		player.VelVec = types.Pointf{}
-		player.ForceVec = types.Pointf{}
+		player.NextPosition = e2e.lavaOriginalPos
+		player.PreviousPosition = e2e.lavaOriginalPos
+		player.HorizontalVelocity = types.Pointf{}
+		player.MovementForce = types.Pointf{}
 		player.ExternalAccel = types.Pointf{}
 		if after >= e2e.lavaHealthBefore {
 			e2eError(fmt.Errorf("LAVA did not reduce player health: before=%d after=%d frames=%d->%d pos=%v new=%v tiles=%d/%d flags=%#x active=%d queue=%#x pending=%d marker=%#x/%#x type=%d player-state=%#x",
@@ -2620,7 +2620,7 @@ func (sc *e2eScenario) ArmPlayerFlameDamage(name string) {
 		e2e.flameObject = flame
 		e2e.flameHealthBefore = player.HealthData.Cur
 		e2e.flameFrameBefore = noxServer.Frame()
-		pos := player.PosVec
+		pos := player.WorldPosition
 		noxServer.CreateObjectAt(flame, nil, pos)
 		noxServer.ObjectsAddPending()
 		// Movement normally queues a creature for collision processing. This
@@ -2693,7 +2693,7 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 				e2eError(fmt.Errorf("cannot create food-test monster %q", monsterTypeID))
 				return
 			}
-			pos := player.PosVec.Add(types.Ptf(128, 0))
+			pos := player.WorldPosition.Add(types.Ptf(128, 0))
 			noxServer.CreateObjectAt(monster, nil, pos)
 			noxServer.ObjectsAddPending()
 			e2e.foodMonster = monster
@@ -2714,12 +2714,12 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 			return
 		}
 
-		pos := player.PosVec.Add(types.Ptf(128, 0))
+		pos := player.WorldPosition.Add(types.Ptf(128, 0))
 		asObjectS(monster).SetPos(pos)
-		monster.NewPos = pos
-		monster.PrevPos = pos
-		monster.VelVec = types.Pointf{}
-		monster.ForceVec = types.Pointf{}
+		monster.NextPosition = pos
+		monster.PreviousPosition = pos
+		monster.HorizontalVelocity = types.Pointf{}
+		monster.MovementForce = types.Pointf{}
 		monster.ExternalAccel = types.Pointf{}
 		monster.ObjFlags |= object.FlagEnabled
 		monster.Buffs = 0
@@ -2734,8 +2734,8 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		update.AIStack[0] = server.AIStackItem{
 			Action: uint32(ai.ACTION_FIGHT),
 			Args: [4]uintptr{
-				uintptr(math.Float32bits(player.PosVec.X)),
-				uintptr(math.Float32bits(player.PosVec.Y)),
+				uintptr(math.Float32bits(player.WorldPosition.X)),
+				uintptr(math.Float32bits(player.WorldPosition.Y)),
 				uintptr(noxServer.Frame()),
 			},
 			Started: 1,
@@ -2807,10 +2807,10 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		}
 		placed := false
 		for _, placement := range placements {
-			pos = player.PosVec.Add(placement.monster)
+			pos = player.WorldPosition.Add(placement.monster)
 			asObjectS(monster).SetPos(pos)
-			monster.NewPos = pos
-			monster.PrevPos = pos
+			monster.NextPosition = pos
+			monster.PreviousPosition = pos
 			if !noxServer.S().CanInteract(monster, player, 0) {
 				continue
 			}
@@ -2824,7 +2824,7 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		nearest := noxServer.S().MonsterSearchEdible544A00(monster, 75)
 		if !placed || nearest != food {
 			e2eError(fmt.Errorf("food fixture %q is not discoverable after placement: monster=%p pos=%v food=%p pos=%v nearest=%p can-interact=%t",
-				foodTypeID, monster, monster.PosVec, food, food.PosVec, nearest,
+				foodTypeID, monster, monster.WorldPosition, food, food.WorldPosition, nearest,
 				noxServer.S().CanInteract(monster, food, 0)))
 			return
 		}
@@ -2876,8 +2876,8 @@ func (sc *e2eScenario) AssertMonsterFoodConsumed(name string) {
 			}
 			e2eError(fmt.Errorf("monster did not consume %s: health=%d->%d/%d poison=%d->%d frames=%d->%d item-listed=%t monster-pos=(%.3f,%.3f) food-pos=(%.3f,%.3f) nearest=%p can-interact=%t ai=%d/%d status=%#x aggression=%g enemy=%p movement-frame=%d movement-pos=(%.3f,%.3f)",
 				e2e.foodItemTypeID, e2e.foodHealthBefore, after, monster.HealthData.Max,
-				e2e.foodPoisonBefore, poisonAfter, e2e.foodFrameBefore, noxServer.Frame(), listed, monster.PosVec.X, monster.PosVec.Y,
-				food.PosVec.X, food.PosVec.Y, nearest, canInteract, update.AIStackIndex,
+				e2e.foodPoisonBefore, poisonAfter, e2e.foodFrameBefore, noxServer.Frame(), listed, monster.WorldPosition.X, monster.WorldPosition.Y,
+				food.WorldPosition.X, food.WorldPosition.Y, nearest, canInteract, update.AIStackIndex,
 				update.AIStackHead().Type(), uint32(update.StatusFlags), update.Aggression, update.CurrentEnemy,
 				update.MoveProgressFrame, math.Float32frombits(update.MoveProgressXBits), math.Float32frombits(update.MoveProgressYBits)))
 			return
@@ -2898,7 +2898,7 @@ func (sc *e2eScenario) AssertMonsterFoodConsumed(name string) {
 			nearest := noxServer.S().MonsterSearchEdible544A00(monster, 75)
 			e2eError(fmt.Errorf("monster was affected by %s but the consumed food remains live: health=%d->%d poison=%d->%d frames=%d->%d monster-pos=%v food=%p food-pos=%v flags=%#x holder=%p nearest=%p can-interact=%t ai=%d/%d status=%#x aggression=%g enemy=%p",
 				e2e.foodItemTypeID, e2e.foodHealthBefore, after, e2e.foodPoisonBefore, poisonAfter, e2e.foodFrameBefore, noxServer.Frame(),
-				monster.PosVec, food, food.PosVec, uint32(food.Flags()), holder, nearest,
+				monster.WorldPosition, food, food.WorldPosition, uint32(food.Flags()), holder, nearest,
 				noxServer.S().CanInteract(monster, food, 0), update.AIStackIndex,
 				update.AIStackHead().Type(), uint32(update.StatusFlags), update.Aggression, update.CurrentEnemy))
 			return
@@ -3205,7 +3205,7 @@ func (sc *e2eScenario) CurePlayerPoison(method, name string) {
 		case "mushroom":
 			item = noxServer.NewObjectByTypeID("Mushroom")
 		case "spell":
-			arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
+			arg := &server.SpellAcceptArg{Obj: player, Pos: player.WorldPosition}
 			if !noxServer.Nox_xxx_spellAccept4FD400(spell.SPELL_CURE_POISON, player, player, player, arg, 3) {
 				e2eError(fmt.Errorf("CURE POISON spell dispatch failed: player=%p poison=%d", player, before))
 				return
@@ -3303,7 +3303,7 @@ func (sc *e2eScenario) ArmOvalShield(name string) {
 			e2eError(fmt.Errorf("OVAL SHIELD fixture already has the reflective-shield buff"))
 			return
 		}
-		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
+		arg := &server.SpellAcceptArg{Obj: player, Pos: player.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_OVAL_SHIELD, player, player, player, arg, 1,
 			legacy.SpellOvalShieldCreatePointer_531490(), legacy.SpellOvalShieldUpdatePointer_5314F0(), legacy.SpellOvalShieldDestroyPointer_531560(), 600) {
 			e2eError(fmt.Errorf("OVAL SHIELD duration creation failed for player %p", player))
@@ -3373,7 +3373,7 @@ func (sc *e2eScenario) AssertShieldDamage(name string) {
 			e2eError(fmt.Errorf("SHIELD damage fixture already has the Shield buff"))
 			return
 		}
-		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
+		arg := &server.SpellAcceptArg{Obj: player, Pos: player.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_SHIELD, player, player, player, arg, 1,
 			legacy.SpellShieldCreatePointer_52F5A0(), legacy.SpellShieldUpdatePointer_52F650(), legacy.SpellShieldDestroyPointer_52F670(), 600) {
 			e2eError(fmt.Errorf("SHIELD duration creation failed for player %p", player))
@@ -3432,7 +3432,7 @@ func (sc *e2eScenario) ArmChannelLife(name string) {
 		update := player.UpdateDataPlayer()
 		update.ManaPrev = update.ManaCur
 		update.ManaCur = 0
-		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
+		arg := &server.SpellAcceptArg{Obj: player, Pos: player.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_CHANNEL_LIFE, player, player, player, arg, 1,
 			nil, legacy.SpellChannelLifeUpdatePointer_52F460(), nil, 600) {
 			e2eError(fmt.Errorf("CHANNEL LIFE duration creation failed for player %p", player))
@@ -3492,7 +3492,7 @@ func (sc *e2eScenario) ArmFirewalk(name string) {
 			!player.Flags().HasAny(object.FlagDead|object.FlagDestroyed)
 	}, func() {
 		player := noxServer.Players.HostUnit()
-		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
+		arg := &server.SpellAcceptArg{Obj: player, Pos: player.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_FIREWALK, player, player, player, arg, 4,
 			nil, legacy.SpellFirewalkUpdatePointer_52ED40(), nil, 600) {
 			e2eError(fmt.Errorf("FIREWALK duration creation failed for player %p", player))
@@ -3529,12 +3529,12 @@ func (sc *e2eScenario) AssertFirewalkUpdate(name string) {
 		if !found || record.Target != player || record.InitializationMarker != record.StartFrame+1 ||
 			record.Update != legacy.SpellFirewalkUpdatePointer_52ED40() ||
 			math.Float32bits(record.CastOrigin.X) != 0x3fdccccc ||
-			math.Float32frombits(uint32(record.EffectData0)) != player.PosVec.X ||
-			math.Float32frombits(uint32(record.EffectData1)) != player.PosVec.Y {
+			math.Float32frombits(uint32(record.EffectData0)) != player.WorldPosition.X ||
+			math.Float32frombits(uint32(record.EffectData1)) != player.WorldPosition.Y {
 			e2eError(fmt.Errorf("FIREWALK update state: found=%t record=%p target=%p frame=%d/%d pos-bits=%#x previous=(%g,%g) player=%v",
 				found, record, record.Target, record.StartFrame, record.InitializationMarker,
 				math.Float32bits(record.CastOrigin.X), math.Float32frombits(uint32(record.EffectData0)),
-				math.Float32frombits(uint32(record.EffectData1)), player.PosVec))
+				math.Float32frombits(uint32(record.EffectData1)), player.WorldPosition))
 			return
 		}
 		e2eLog.Printf("FIREWALK UPDATED: record=%p target=%p frames=%d->%d previous=(%g,%g)",
@@ -3557,7 +3557,7 @@ func (sc *e2eScenario) ArmGreaterHeal(name string) {
 		update := player.UpdateDataPlayer()
 		update.ManaCur = update.ManaMax
 		update.ManaPrev = update.ManaCur
-		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
+		arg := &server.SpellAcceptArg{Obj: player, Pos: player.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_GREATER_HEAL, player, player, player, arg, 1,
 			legacy.SpellGreaterHealCreatePointer_52F220(), legacy.SpellGreaterHealUpdatePointer_52F2E0(), nil, 600) {
 			e2eError(fmt.Errorf("GREATER HEAL duration creation failed for player %p", player))
@@ -3618,7 +3618,7 @@ func (sc *e2eScenario) ArmForceOfNature(name string) {
 			!player.Flags().HasAny(object.FlagDead|object.FlagDestroyed)
 	}, func() {
 		player := noxServer.Players.HostUnit()
-		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
+		arg := &server.SpellAcceptArg{Obj: player, Pos: player.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_FORCE_OF_NATURE, player, player, player, arg, 1,
 			legacy.SpellForceOfNatureCreatePointer_52EF30(), legacy.SpellForceOfNatureUpdatePointer_52EFD0(), legacy.SpellForceOfNatureDestroyPointer_52F1D0(), 12) {
 			e2eError(fmt.Errorf("FORCE OF NATURE duration creation failed for player %p", player))
@@ -3782,7 +3782,7 @@ func (sc *e2eScenario) ArmManaBomb(name string) {
 		update.ManaCur = update.ManaMax
 		update.ManaPrev = update.ManaCur
 		mass := math.Float32bits(player.Mass)
-		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
+		arg := &server.SpellAcceptArg{Obj: player, Pos: player.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_MANA_BOMB, player, player, player, arg, 1,
 			legacy.SpellManaBombCreatePointer_530F90(), legacy.SpellManaBombUpdatePointer_5310C0(), legacy.SpellManaBombDestroyPointer_531290(), 24) {
 			e2eError(fmt.Errorf("MANA BOMB duration creation failed for player %p", player))
@@ -3869,7 +3869,7 @@ func (sc *e2eScenario) ArmChainLightning(name string) {
 		update.ManaCur = update.ManaMax
 		update.ManaPrev = update.ManaCur
 		update.CursorTarget = target
-		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
+		arg := &server.SpellAcceptArg{Obj: player, Pos: player.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_CHAIN_LIGHTNING, player, player, player, arg, 1,
 			legacy.SpellChainLightningCreatePointer_52F820(), legacy.SpellChainLightningUpdatePointer_52F8A0(),
 			legacy.SpellChainLightningDestroyPointer_530100(), 30) {
@@ -3958,23 +3958,23 @@ func (sc *e2eScenario) ArmEnergyBolt(name string) {
 			!target.Flags().HasAny(object.FlagDead|object.FlagDestroyed)
 	}, func() {
 		player, target := noxServer.Players.HostUnit(), e2e.monster
-		e2e.energyBoltTargetOrigin = target.PosVec
-		delta := target.PosVec.Sub(player.PosVec)
+		e2e.energyBoltTargetOrigin = target.WorldPosition
+		delta := target.WorldPosition.Sub(player.WorldPosition)
 		distance := float32(math.Hypot(float64(delta.X), float64(delta.Y)))
 		if distance > 0 {
-			asObjectS(target).SetPos(player.PosVec.Add(types.Ptf(delta.X*80/distance, delta.Y*80/distance)))
+			asObjectS(target).SetPos(player.WorldPosition.Add(types.Ptf(delta.X*80/distance, delta.Y*80/distance)))
 		}
 		update := player.UpdateDataPlayer()
 		update.ManaCur = update.ManaMax
 		update.ManaPrev = update.ManaCur
 		update.CursorTarget = target
-		direction := server.DirFromVec(target.PosVec.Sub(player.PosVec))
+		direction := server.DirFromVec(target.WorldPosition.Sub(player.WorldPosition))
 		player.Direction1, player.Direction2 = direction, direction
 		rt := noxServer.spells.duration.energyBoltRuntime52E820()
 		e2eLog.Printf("ENERGY BOLT FIXTURE: enemy=%t front=%t interact=%t cursor=%p range=%g player=%v target=%v",
 			rt.IsEnemy(player, target), rt.InFront(player, target), rt.CanInteract(player, target),
-			update.CursorTarget, rt.Balance("LightningRange"), player.PosVec, target.PosVec)
-		arg := &server.SpellAcceptArg{Obj: target, Pos: target.PosVec}
+			update.CursorTarget, rt.Balance("LightningRange"), player.WorldPosition, target.WorldPosition)
+		arg := &server.SpellAcceptArg{Obj: target, Pos: target.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_LIGHTNING, player, player, player, arg, 1,
 			legacy.SpellLightningCreatePointer_52E820(),
 			legacy.SpellLightningUpdatePointer_52E850(), legacy.SpellLightningDestroyPointer_52ED30(), 30) {
@@ -4020,8 +4020,8 @@ func (sc *e2eScenario) AssertEnergyBoltStem(name string) {
 			e2eError(fmt.Errorf("ENERGY BOLT visual ray endpoints are unavailable"))
 			return
 		}
-		from := noxClient.Viewport().ToScreenPos(source.PosVec).Add(image.Pt(0, -20))
-		to := noxClient.Viewport().ToScreenPos(target.PosVec).Add(image.Pt(0, -20))
+		from := noxClient.Viewport().ToScreenPos(source.WorldPosition).Add(image.Pt(0, -20))
+		to := noxClient.Viewport().ToScreenPos(target.WorldPosition).Add(image.Pt(0, -20))
 		img := noxClient.r.CopyPixBuffer()
 		const (
 			binCount = 7
@@ -4094,7 +4094,7 @@ func (sc *e2eScenario) AssertEnergyBoltUpdateAndCancel(name string) {
 		e2eLog.Printf("ENERGY BOLT CHECK: spell=%d caster=%p flags=%#x expiry=%d cursor=%p enemy=%t front=%t interact=%t target_flags=%#x player=%v target=%v",
 			record.Spell, record.Caster, record.GlyphCastMode, record.ExpirationFrame,
 			player.UpdateDataPlayer().CursorTarget, rt.IsEnemy(player, target), rt.InFront(player, target),
-			rt.CanInteract(player, target), uint32(target.ObjFlags), player.PosVec, target.PosVec)
+			rt.CanInteract(player, target), uint32(target.ObjFlags), player.WorldPosition, target.WorldPosition)
 		if !linked || record.Target != target || noxServer.spells.duration.durationRayTargets[record] != target ||
 			target.HealthData.Cur >= e2e.energyBoltHealth {
 			e2eError(fmt.Errorf("ENERGY BOLT update: linked=%t target=%p ray=%p health=%d before=%d",
@@ -4138,7 +4138,7 @@ func (sc *e2eScenario) ArmDrainMana(name string) {
 		update.ManaCur = update.ManaMax - 10
 		update.ManaPrev = update.ManaCur
 		target.UpdateDataMonster().StatusFlags |= 0x20
-		arg := &server.SpellAcceptArg{Obj: target, Pos: target.PosVec}
+		arg := &server.SpellAcceptArg{Obj: target, Pos: target.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_DRAIN_MANA, player, player, player, arg, 2,
 			nil, legacy.SpellDrainManaUpdatePointer_52E210(), nil, 30) {
 			e2eError(fmt.Errorf("DRAIN MANA duration creation failed for player %p", player))
@@ -4287,7 +4287,7 @@ func (sc *e2eScenario) ArmTurnUndead(name string) {
 			!player.Flags().HasAny(object.FlagDead|object.FlagDestroyed)
 	}, func() {
 		player := noxServer.Players.HostUnit()
-		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
+		arg := &server.SpellAcceptArg{Obj: player, Pos: player.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_TURN_UNDEAD, player, player, player, arg, 1,
 			legacy.SpellTurnUndeadCreatePointer_531310(),
 			legacy.SpellTurnUndeadUpdatePointer_531410(),
@@ -4330,7 +4330,7 @@ func (sc *e2eScenario) ArmBlink(name string) {
 			!player.Flags().HasAny(object.FlagDead|object.FlagDestroyed)
 	}, func() {
 		player := noxServer.Players.HostUnit()
-		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
+		arg := &server.SpellAcceptArg{Obj: player, Pos: player.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_BLINK, player, player, player, arg, 1,
 			legacy.SpellBlinkCreatePointer_530310(), legacy.SpellBlinkUpdatePointer_530380(), nil, 60) {
 			e2eError(fmt.Errorf("BLINK duration creation failed for player %p", player))
@@ -4350,9 +4350,9 @@ func (sc *e2eScenario) ArmBlink(name string) {
 		e2e.blinkPlayer = player
 		e2e.blinkRecord = record
 		e2e.blinkFrame = noxServer.Frame()
-		e2e.blinkOrigin = player.PosVec
+		e2e.blinkOrigin = player.WorldPosition
 		e2eLog.Printf("BLINK ARMED: record=%p target=%p frame=%d trigger=%d origin=%v",
-			record, player, e2e.blinkFrame, record.ExpirationFrame-1, player.PosVec)
+			record, player, e2e.blinkFrame, record.ExpirationFrame-1, player.WorldPosition)
 	})
 }
 
@@ -4380,11 +4380,11 @@ func (sc *e2eScenario) AssertBlinkCompleted(name string) {
 			return
 		}
 		destination := (*server.TeleportWakeCollideData)(wake.CollideData).Destination
-		if destination == e2e.blinkOrigin || wake.PosVec != e2e.blinkOrigin ||
-			e2e.blinkPlayer.PosVec != destination ||
+		if destination == e2e.blinkOrigin || wake.WorldPosition != e2e.blinkOrigin ||
+			e2e.blinkPlayer.WorldPosition != destination ||
 			wake.StateFrame <= noxServer.Frame() {
 			e2eError(fmt.Errorf("BLINK result: wake=%p origin=%v/%v destination=%v player=%v expires=%d frame=%d",
-				wake, wake.PosVec, e2e.blinkOrigin, destination, e2e.blinkPlayer.PosVec,
+				wake, wake.WorldPosition, e2e.blinkOrigin, destination, e2e.blinkPlayer.WorldPosition,
 				wake.StateFrame, noxServer.Frame()))
 			return
 		}
@@ -4401,7 +4401,7 @@ func (sc *e2eScenario) ArmSwap(name string) {
 			!target.Flags().HasAny(object.FlagDead|object.FlagDestroyed)
 	}, func() {
 		caster, target := noxServer.Players.HostUnit(), e2e.monster
-		arg := &server.SpellAcceptArg{Obj: target, Pos: target.PosVec}
+		arg := &server.SpellAcceptArg{Obj: target, Pos: target.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_SWAP, caster, caster, caster, arg, 1,
 			legacy.SpellSwapCreatePointer_530CA0(), legacy.SpellSwapUpdatePointer_530D30(), nil, 60) {
 			e2eError(fmt.Errorf("SWAP duration creation failed for caster %p and target %p", caster, target))
@@ -4423,7 +4423,7 @@ func (sc *e2eScenario) ArmSwap(name string) {
 		record.ExpirationFrame = noxServer.Frame() + 2
 		e2e.swapCaster, e2e.swapTarget = caster, target
 		e2e.swapRecord, e2e.swapFrame = record, noxServer.Frame()
-		e2e.swapCasterOrigin, e2e.swapTargetOrigin = caster.PosVec, target.PosVec
+		e2e.swapCasterOrigin, e2e.swapTargetOrigin = caster.WorldPosition, target.WorldPosition
 		e2eLog.Printf("SWAP ARMED: record=%p caster=%p target=%p frame=%d trigger=%d positions=%v/%v",
 			record, caster, target, e2e.swapFrame, record.ExpirationFrame-1,
 			e2e.swapCasterOrigin, e2e.swapTargetOrigin)
@@ -4441,22 +4441,22 @@ func (sc *e2eScenario) AssertSwapCompleted(name string) {
 			}
 		}
 		caster, target := e2e.swapCaster, e2e.swapTarget
-		casterDelta := caster.PosVec.Sub(e2e.swapTargetOrigin)
-		targetDelta := target.PosVec.Sub(e2e.swapCasterOrigin)
+		casterDelta := caster.WorldPosition.Sub(e2e.swapTargetOrigin)
+		targetDelta := target.WorldPosition.Sub(e2e.swapCasterOrigin)
 		casterDistance := math.Hypot(float64(casterDelta.X), float64(casterDelta.Y))
 		targetDistance := math.Hypot(float64(targetDelta.X), float64(targetDelta.Y))
 		// Spider AI can move between arming and the scheduled tick. The
 		// original positions are 48 units apart; require both to be near
 		// the other's origin and to have reversed their X ordering.
 		if casterDistance >= 40 || targetDistance >= 40 ||
-			e2e.swapCasterOrigin.X >= e2e.swapTargetOrigin.X || caster.PosVec.X <= target.PosVec.X {
+			e2e.swapCasterOrigin.X >= e2e.swapTargetOrigin.X || caster.WorldPosition.X <= target.WorldPosition.X {
 			e2eError(fmt.Errorf("SWAP positions: caster=%v target=%v, origins=%v/%v, distances=%.2f/%.2f",
-				caster.PosVec, target.PosVec, e2e.swapCasterOrigin, e2e.swapTargetOrigin,
+				caster.WorldPosition, target.WorldPosition, e2e.swapCasterOrigin, e2e.swapTargetOrigin,
 				casterDistance, targetDistance))
 			return
 		}
 		e2eLog.Printf("SWAP COMPLETED: record=%p frame=%d caster=%v target=%v distances=%.2f/%.2f",
-			e2e.swapRecord, noxServer.Frame(), caster.PosVec, target.PosVec,
+			e2e.swapRecord, noxServer.Frame(), caster.WorldPosition, target.WorldPosition,
 			casterDistance, targetDistance)
 	})
 }
@@ -4467,7 +4467,7 @@ func (sc *e2eScenario) ArmTeleportToTarget(name string) {
 		return player != nil && !player.Flags().HasAny(object.FlagDead|object.FlagDestroyed)
 	}, func() {
 		player := noxServer.Players.HostUnit()
-		origin := player.PosVec
+		origin := player.WorldPosition
 		destination := types.Ptf(origin.X+12, origin.Y)
 		arg := &server.SpellAcceptArg{Obj: player, Pos: destination}
 		if !noxServer.spells.duration.New(spell.SPELL_TELEPORT_TO_TARGET, player, player, player, arg, 1,
@@ -4513,11 +4513,11 @@ func (sc *e2eScenario) AssertTeleportToTargetCompleted(name string) {
 				break
 			}
 		}
-		if wake == nil || wake.PosVec != e2e.teleportTargetOrigin ||
+		if wake == nil || wake.WorldPosition != e2e.teleportTargetOrigin ||
 			(*server.TeleportWakeCollideData)(wake.CollideData).Destination != e2e.teleportTargetPos ||
-			e2e.teleportTargetPlayer.PosVec != e2e.teleportTargetPos || wake.StateFrame <= noxServer.Frame() {
+			e2e.teleportTargetPlayer.WorldPosition != e2e.teleportTargetPos || wake.StateFrame <= noxServer.Frame() {
 			e2eError(fmt.Errorf("TELEPORT TO TARGET result: wake=%p player=%v origin=%v destination=%v frame=%d",
-				wake, e2e.teleportTargetPlayer.PosVec, e2e.teleportTargetOrigin, e2e.teleportTargetPos, noxServer.Frame()))
+				wake, e2e.teleportTargetPlayer.WorldPosition, e2e.teleportTargetOrigin, e2e.teleportTargetPos, noxServer.Frame()))
 			return
 		}
 		e2eLog.Printf("TELEPORT TO TARGET COMPLETED: record=%p player=%p wake=%p destination=%v frame=%d",
@@ -4536,7 +4536,7 @@ func (sc *e2eScenario) ArmTeleportPop(name string) {
 			e2eError(fmt.Errorf("TELEPORT POP cannot create TeleportGlyph1 fixture"))
 			return
 		}
-		markerPos := player.PosVec.Add(types.Ptf(48, 0))
+		markerPos := player.WorldPosition.Add(types.Ptf(48, 0))
 		noxServer.CreateObjectAt(marker, player, markerPos)
 		noxServer.ObjectsAddPending()
 		data := player.UpdateDataPlayer()
@@ -4546,8 +4546,8 @@ func (sc *e2eScenario) ArmTeleportPop(name string) {
 		}
 		data.TeleportMarkers[0] = marker
 		data.TeleportMarkerCharges = data.TeleportMarkerCharges&^uint32(0xff) | 1
-		origin := player.PosVec
-		arg := &server.SpellAcceptArg{Obj: player, Pos: marker.PosVec}
+		origin := player.WorldPosition
+		arg := &server.SpellAcceptArg{Obj: player, Pos: marker.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_TELEPORT_POP, player, player, player, arg, 1,
 			legacy.SpellTeleportPopCreatePointer_530820(), legacy.SpellTeleportPopUpdatePointer_530880(), nil, 60) {
 			e2eError(fmt.Errorf("TELEPORT POP duration creation failed: player=%p marker=%p", player, marker))
@@ -4564,9 +4564,9 @@ func (sc *e2eScenario) ArmTeleportPop(name string) {
 		record.CastOrigin.X = math.Float32frombits(0x3fdccccc)
 		record.ExpirationFrame = noxServer.Frame() + 2
 		e2e.teleportPopPlayer, e2e.teleportPopRecord, e2e.teleportPopMarker = player, record, marker
-		e2e.teleportPopOrigin, e2e.teleportPopMarkerPos, e2e.teleportPopFrame = origin, marker.PosVec, noxServer.Frame()
+		e2e.teleportPopOrigin, e2e.teleportPopMarkerPos, e2e.teleportPopFrame = origin, marker.WorldPosition, noxServer.Frame()
 		e2eLog.Printf("TELEPORT POP ARMED: record=%p player=%p marker=%p origin=%v marker_pos=%v frame=%d",
-			record, player, marker, origin, marker.PosVec, e2e.teleportPopFrame)
+			record, player, marker, origin, marker.WorldPosition, e2e.teleportPopFrame)
 	})
 }
 
@@ -4590,21 +4590,21 @@ func (sc *e2eScenario) AssertTeleportPopCompleted(name string) {
 		var wake *server.Object
 		for obj := noxServer.Objs.First(); obj != nil; obj = obj.ObjNext {
 			if obj.TypeInd == wakeType && obj.ObjOwner == player && obj.CollideData != nil &&
-				obj.PosVec == e2e.teleportPopOrigin && !obj.Flags().Has(object.FlagDestroyed) {
+				obj.WorldPosition == e2e.teleportPopOrigin && !obj.Flags().Has(object.FlagDestroyed) {
 				wake = obj
 				break
 			}
 		}
-		markerDelta := player.PosVec.Sub(e2e.teleportPopMarkerPos)
+		markerDelta := player.WorldPosition.Sub(e2e.teleportPopMarkerPos)
 		markerDistance := math.Hypot(float64(markerDelta.X), float64(markerDelta.Y))
 		if wake == nil || (*server.TeleportWakeCollideData)(wake.CollideData).Destination != e2e.teleportPopMarkerPos ||
-			player.PosVec.X <= e2e.teleportPopOrigin.X+15 || markerDistance >= 40 || wake.StateFrame <= noxServer.Frame() {
+			player.WorldPosition.X <= e2e.teleportPopOrigin.X+15 || markerDistance >= 40 || wake.StateFrame <= noxServer.Frame() {
 			e2eError(fmt.Errorf("TELEPORT POP result: wake=%p player_pos=%v origin=%v marker_pos=%v distance=%.2f frame=%d",
-				wake, player.PosVec, e2e.teleportPopOrigin, e2e.teleportPopMarkerPos, markerDistance, noxServer.Frame()))
+				wake, player.WorldPosition, e2e.teleportPopOrigin, e2e.teleportPopMarkerPos, markerDistance, noxServer.Frame()))
 			return
 		}
 		e2eLog.Printf("TELEPORT POP COMPLETED: record=%p player=%p marker=%p wake=%p destination=%v frame=%d",
-			e2e.teleportPopRecord, player, e2e.teleportPopMarker, wake, player.PosVec, noxServer.Frame())
+			e2e.teleportPopRecord, player, e2e.teleportPopMarker, wake, player.WorldPosition, noxServer.Frame())
 	})
 }
 
@@ -4619,7 +4619,7 @@ func (sc *e2eScenario) ArmTeleportToMark(name string) {
 			e2eError(fmt.Errorf("TELEPORT TO MARK cannot create TeleportGlyph2 fixture"))
 			return
 		}
-		markerPos := player.PosVec.Add(types.Ptf(48, 0))
+		markerPos := player.WorldPosition.Add(types.Ptf(48, 0))
 		noxServer.CreateObjectAt(marker, player, markerPos)
 		noxServer.ObjectsAddPending()
 		data := player.UpdateDataPlayer()
@@ -4629,8 +4629,8 @@ func (sc *e2eScenario) ArmTeleportToMark(name string) {
 		}
 		data.TeleportMarkers[1] = marker
 		data.TeleportMarkerCharges = data.TeleportMarkerCharges&^(uint32(0xff)<<8) | 1<<8
-		origin := player.PosVec
-		arg := &server.SpellAcceptArg{Obj: player, Pos: marker.PosVec}
+		origin := player.WorldPosition
+		arg := &server.SpellAcceptArg{Obj: player, Pos: marker.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_TELEPORT_TO_MARK_2, player, player, player, arg, 1,
 			legacy.SpellTeleportToMarkCreatePointer_5305D0(), legacy.SpellTeleportToMarkUpdatePointer_530650(), nil, 60) {
 			e2eError(fmt.Errorf("TELEPORT TO MARK duration creation failed: player=%p marker=%p", player, marker))
@@ -4647,9 +4647,9 @@ func (sc *e2eScenario) ArmTeleportToMark(name string) {
 		record.CastOrigin.X = math.Float32frombits(0x3fdccccc)
 		record.ExpirationFrame = noxServer.Frame() + 2
 		e2e.teleportMarkPlayer, e2e.teleportMarkRecord = player, record
-		e2e.teleportMarkOrigin, e2e.teleportMarkPos, e2e.teleportMarkFrame = origin, marker.PosVec, noxServer.Frame()
+		e2e.teleportMarkOrigin, e2e.teleportMarkPos, e2e.teleportMarkFrame = origin, marker.WorldPosition, noxServer.Frame()
 		e2eLog.Printf("TELEPORT TO MARK ARMED: record=%p player=%p origin=%v marker_pos=%v frame=%d",
-			record, player, origin, marker.PosVec, e2e.teleportMarkFrame)
+			record, player, origin, marker.WorldPosition, e2e.teleportMarkFrame)
 	})
 }
 
@@ -4675,8 +4675,8 @@ func (sc *e2eScenario) AssertTeleportToMarkCompleted(name string) {
 		for obj := noxServer.Objs.First(); obj != nil; obj = obj.ObjNext {
 			if obj.TypeInd == wakeType && obj.ObjOwner == player && obj.CollideData != nil &&
 				!obj.Flags().Has(object.FlagDestroyed) {
-				wakePositions = append(wakePositions, obj.PosVec)
-				delta := obj.PosVec.Sub(e2e.teleportMarkOrigin)
+				wakePositions = append(wakePositions, obj.WorldPosition)
+				delta := obj.WorldPosition.Sub(e2e.teleportMarkOrigin)
 				if math.Hypot(float64(delta.X), float64(delta.Y)) < 8 &&
 					(*server.TeleportWakeCollideData)(obj.CollideData).Destination == e2e.teleportMarkPos {
 					wake = obj
@@ -4684,16 +4684,16 @@ func (sc *e2eScenario) AssertTeleportToMarkCompleted(name string) {
 				}
 			}
 		}
-		markerDelta := player.PosVec.Sub(e2e.teleportMarkPos)
+		markerDelta := player.WorldPosition.Sub(e2e.teleportMarkPos)
 		markerDistance := math.Hypot(float64(markerDelta.X), float64(markerDelta.Y))
 		if wake == nil || (*server.TeleportWakeCollideData)(wake.CollideData).Destination != e2e.teleportMarkPos ||
-			player.PosVec.X <= e2e.teleportMarkOrigin.X+15 || markerDistance >= 40 || wake.StateFrame <= noxServer.Frame() {
+			player.WorldPosition.X <= e2e.teleportMarkOrigin.X+15 || markerDistance >= 40 || wake.StateFrame <= noxServer.Frame() {
 			e2eError(fmt.Errorf("TELEPORT TO MARK result: wake=%p wake_positions=%v player_pos=%v origin=%v marker_pos=%v distance=%.2f frame=%d",
-				wake, wakePositions, player.PosVec, e2e.teleportMarkOrigin, e2e.teleportMarkPos, markerDistance, noxServer.Frame()))
+				wake, wakePositions, player.WorldPosition, e2e.teleportMarkOrigin, e2e.teleportMarkPos, markerDistance, noxServer.Frame()))
 			return
 		}
 		e2eLog.Printf("TELEPORT TO MARK COMPLETED: record=%p player=%p wake=%p destination=%v frame=%d",
-			e2e.teleportMarkRecord, player, wake, player.PosVec, noxServer.Frame())
+			e2e.teleportMarkRecord, player, wake, player.WorldPosition, noxServer.Frame())
 	})
 }
 
@@ -4763,7 +4763,7 @@ func (sc *e2eScenario) ArmMoonglow(name string) {
 			e2eError(fmt.Errorf("MOONGLOW fixture already has the buff"))
 			return
 		}
-		arg := &server.SpellAcceptArg{Obj: player, Pos: player.PosVec}
+		arg := &server.SpellAcceptArg{Obj: player, Pos: player.WorldPosition}
 		if !noxServer.spells.duration.New(spell.SPELL_MOONGLOW, player, player, player, arg, 1,
 			legacy.SpellMoonglowCreatePointer_531A00(), nil, legacy.SpellMoonglowDestroyPointer_531AF0(), 600) {
 			e2eError(fmt.Errorf("MOONGLOW duration creation failed for player %p", player))
@@ -5688,20 +5688,20 @@ func (sc *e2eScenario) PlaceGroundItemOnLava(name string) {
 			return
 		}
 		e2e.lavaGroundItem = item
-		e2e.lavaGroundOriginalPos = item.PosVec
+		e2e.lavaGroundOriginalPos = item.WorldPosition
 		e2e.lavaGroundHealth = item.HealthData.Cur
 		e2e.lavaGroundFrame = noxServer.Frame()
 		queuedBefore := item.CollisionQueueFlags
 		asObjectS(item).SetPos(pos)
-		item.NewPos = pos
-		item.PrevPos = pos
-		item.VelVec = types.Pointf{}
-		item.ForceVec = types.Pointf{}
+		item.NextPosition = pos
+		item.PreviousPosition = pos
+		item.HorizontalVelocity = types.Pointf{}
+		item.MovementForce = types.Pointf{}
 		item.ExternalAccel = types.Pointf{}
 		e2eLog.Printf("GROUND ITEM LAVA CONTACT ARMED: item=%s object=%p class=%#x damage=%p health=%d/%d frame=%d pos=(%.3f,%.3f) queue=%#x pending=%d tile=%d",
 			e2e.groundItemTypeID, item, uint32(item.ObjClass), item.Damage, item.HealthData.Cur,
 			item.HealthData.Max, e2e.lavaGroundFrame, pos.X, pos.Y, queuedBefore,
-			legacy.PendingCollisionHeadWord_833EB0(), legacy.Nox_xxx_tileNFromPoint_411160(item.PosVec))
+			legacy.PendingCollisionHeadWord_833EB0(), legacy.Nox_xxx_tileNFromPoint_411160(item.WorldPosition))
 		// Weapons have neither Update nor Collide callbacks, so the movement
 		// scheduler does not admit them to its pending-object queue. Exercise
 		// the exact production hit allocator and 00548740 dispatcher directly;
@@ -5721,16 +5721,16 @@ func (sc *e2eScenario) AssertGroundItemLavaDamage(name string) {
 		}
 		after := item.HealthData.Cur
 		frame := noxServer.Frame()
-		posBeforeRestore := item.PosVec
-		newPosBeforeRestore := item.NewPos
+		posBeforeRestore := item.WorldPosition
+		newPosBeforeRestore := item.NextPosition
 		flagsBeforeRestore := item.ObjFlags
 		queuedBeforeRestore := item.CollisionQueueFlags
 		pendingBeforeRestore := legacy.PendingCollisionHeadWord_833EB0()
 		asObjectS(item).SetPos(e2e.lavaGroundOriginalPos)
-		item.NewPos = e2e.lavaGroundOriginalPos
-		item.PrevPos = e2e.lavaGroundOriginalPos
-		item.VelVec = types.Pointf{}
-		item.ForceVec = types.Pointf{}
+		item.NextPosition = e2e.lavaGroundOriginalPos
+		item.PreviousPosition = e2e.lavaGroundOriginalPos
+		item.HorizontalVelocity = types.Pointf{}
+		item.MovementForce = types.Pointf{}
 		item.ExternalAccel = types.Pointf{}
 		if after >= e2e.lavaGroundHealth {
 			e2eError(fmt.Errorf("LAVA did not reduce ground item health: item=%s before=%d after=%d frames=%d->%d pos=%v new=%v flags=%#x queue=%#x pending=%d",
@@ -5786,13 +5786,13 @@ func e2eAssertSmokeBlastDrawables() error {
 			return fmt.Errorf("smoke-blast drawable is inactive: %p flags=%#x", dr, uint32(dr.Flags()))
 		}
 	}
-	if dr := smokes[0]; dr.PosVec != e2e.smokeBlastPos || dr.Elevation != 20 {
-		return fmt.Errorf("Smoke drawable = pos:%v Z:%d, want pos:%v Z:20", dr.PosVec, dr.Elevation, e2e.smokeBlastPos)
+	if dr := smokes[0]; dr.WorldPosition != e2e.smokeBlastPos || dr.Elevation != 20 {
+		return fmt.Errorf("Smoke drawable = pos:%v Z:%d, want pos:%v Z:20", dr.WorldPosition, dr.Elevation, e2e.smokeBlastPos)
 	}
 	for _, dr := range puffs {
-		delta := dr.PosVec.Sub(e2e.smokeBlastPos)
+		delta := dr.WorldPosition.Sub(e2e.smokeBlastPos)
 		if delta.X < -15 || delta.X > 15 || delta.Y < -15 || delta.Y > 15 || dr.Elevation < 5 || dr.Elevation > 25 {
-			return fmt.Errorf("Puff drawable = pos:%v delta:%v Z:%d, want offsets -15..15 and Z 5..25", dr.PosVec, delta, dr.Elevation)
+			return fmt.Errorf("Puff drawable = pos:%v delta:%v Z:%d, want offsets -15..15 and Z 5..25", dr.WorldPosition, delta, dr.Elevation)
 		}
 	}
 	e2eLog.Printf("SMOKE BLAST DECODED: Smoke=%p Puff=%d pos=%v Z=%d pointers=native", smokes[0], len(puffs), e2e.smokeBlastPos, smokes[0].Elevation)
@@ -5881,11 +5881,11 @@ func (sc *e2eScenario) DamagePoof(name string) {
 			return
 		}
 		wantPos := packetPos.Add(image.Pt(0, 2))
-		if dr.PosVec != wantPos || !dr.Flags().Has(object.FlagActive) {
-			e2eError(fmt.Errorf("DamagePoof drawable = %p pos:%v flags:%#x, want pos:%v active", dr, dr.PosVec, uint32(dr.Flags()), wantPos))
+		if dr.WorldPosition != wantPos || !dr.Flags().Has(object.FlagActive) {
+			e2eError(fmt.Errorf("DamagePoof drawable = %p pos:%v flags:%#x, want pos:%v active", dr, dr.WorldPosition, uint32(dr.Flags()), wantPos))
 			return
 		}
-		e2eLog.Printf("DAMAGE POOF DECODED: drawable=%p pos=%v opcode=%#x pointers=native", dr, dr.PosVec, packet[0])
+		e2eLog.Printf("DAMAGE POOF DECODED: drawable=%p pos=%v opcode=%#x pointers=native", dr, dr.WorldPosition, packet[0])
 	})
 }
 
@@ -5941,13 +5941,13 @@ func (sc *e2eScenario) ManaBombCancel(name string) {
 				e2eError(fmt.Errorf("mana-bomb-cancel spark %d is inactive: %p flags=%#x", i, dr, uint32(dr.Flags())))
 				return
 			}
-			delta := dr.PosVec.Sub(packetPos)
+			delta := dr.WorldPosition.Sub(packetPos)
 			if delta.X < -int(radius) || delta.X > int(radius) || delta.Y < -int(radius) || delta.Y > int(radius) {
-				e2eError(fmt.Errorf("mana-bomb-cancel spark %d position = %v delta:%v radius:%d", i, dr.PosVec, delta, radius))
+				e2eError(fmt.Errorf("mana-bomb-cancel spark %d position = %v delta:%v radius:%d", i, dr.WorldPosition, delta, radius))
 				return
 			}
 			effect := dr.UnionSpark()
-			if effect.PositionXFixed12 != uint32(dr.PosVec.X)<<12 || effect.PositionYFixed12 != uint32(dr.PosVec.Y)<<12 || effect.Speed != 0 {
+			if effect.PositionXFixed12 != uint32(dr.WorldPosition.X)<<12 || effect.PositionYFixed12 != uint32(dr.WorldPosition.Y)<<12 || effect.Speed != 0 {
 				e2eError(fmt.Errorf("mana-bomb-cancel spark %d fixed state = (%#x, %#x, %#x)", i,
 					effect.PositionXFixed12, effect.PositionYFixed12, effect.Speed))
 				return
@@ -6018,9 +6018,9 @@ func (sc *e2eScenario) TurnUndeadFX(name string) {
 					i, math.Float32frombits(dr.PredictionVelocityXBits), math.Float32frombits(dr.PredictionVelocityYBits), dr.PredictionDampingBits, direction))
 				return
 			}
-			if dr.PosVec != packetPos || dr.EffectReferenceX != uint32(packetPos.X) || dr.EffectReferenceY != uint32(packetPos.Y) || dr.AnimationStartFrame != frame {
+			if dr.WorldPosition != packetPos || dr.EffectReferenceX != uint32(packetPos.X) || dr.EffectReferenceY != uint32(packetPos.Y) || dr.AnimationStartFrame != frame {
 				e2eError(fmt.Errorf("turn-undead drawable %d state = pos:%v origin:(%d,%d) frame:%d, want pos:%v frame:%d",
-					i, dr.PosVec, dr.EffectReferenceX, dr.EffectReferenceY, dr.AnimationStartFrame, packetPos, frame))
+					i, dr.WorldPosition, dr.EffectReferenceX, dr.EffectReferenceY, dr.AnimationStartFrame, packetPos, frame))
 				return
 			}
 			if dr.DrawFuncPtr != typ.DrawFunc || dr.ClientUpdateFuncPtr != typ.ClientUpdate || dr.SecondaryClientUpdateFuncPtr != legacy.Get_nox_xxx_sprite_4CA540() {
@@ -6059,7 +6059,7 @@ func (sc *e2eScenario) ProjectileFX(name string) {
 			baseline[dr] = struct{}{}
 		}
 
-		playerPos := noxClient.ClientPlayerUnit().PosVec
+		playerPos := noxClient.ClientPlayerUnit().WorldPosition
 		from := playerPos.Add(image.Pt(16, 16))
 		to := from.Add(image.Pt(40, 30))
 		for _, pos := range []image.Point{from, to} {
@@ -6139,15 +6139,15 @@ func (sc *e2eScenario) ProjectileFX(name string) {
 			return
 		}
 		for i, dr := range blue {
-			if !dr.Flags().Has(object.FlagActive) || dr.PosVec != from || dr.Elevation != 20 {
+			if !dr.Flags().Has(object.FlagActive) || dr.WorldPosition != from || dr.Elevation != 20 {
 				e2eError(fmt.Errorf("ricochet BlueSpark %d = pos:%v Z:%d flags:%#x, want pos:%v Z:20 active",
-					i, dr.PosVec, dr.Elevation, uint32(dr.Flags()), from))
+					i, dr.WorldPosition, dr.Elevation, uint32(dr.Flags()), from))
 				return
 			}
 		}
 		greenBolt = green[0]
-		if want := greenBoltFXMidpoint48EA70(greenBoltFXState48EA70{From: from, To: to}); greenBolt.PosVec != want {
-			e2eError(fmt.Errorf("GreenZap position = %v, want %v", greenBolt.PosVec, want))
+		if want := greenBoltFXMidpoint48EA70(greenBoltFXState48EA70{From: from, To: to}); greenBolt.WorldPosition != want {
+			e2eError(fmt.Errorf("GreenZap position = %v, want %v", greenBolt.WorldPosition, want))
 			return
 		}
 		payload := unsafe.Slice((*byte)(unsafe.Pointer(&greenBolt.Union)), 13)
@@ -6239,7 +6239,7 @@ func (sc *e2eScenario) MiscSpellFX(name string) {
 			baseline[dr] = struct{}{}
 		}
 
-		origin := player.PosVec.Add(image.Pt(24, 16))
+		origin := player.WorldPosition.Add(image.Pt(24, 16))
 		target := origin.Add(image.Pt(40, 24))
 		if origin.X < math.MinInt16 || origin.X > math.MaxInt16 || origin.Y < math.MinInt16 || origin.Y > math.MaxInt16 ||
 			target.X < 0 || target.X > math.MaxUint16 || target.Y < 0 || target.Y > math.MaxUint16 {
@@ -6284,8 +6284,8 @@ func (sc *e2eScenario) MiscSpellFX(name string) {
 				len(first), len(second), len(orbs)))
 			return
 		}
-		if first[0].PosVec != origin.Add(image.Pt(15, 0)) || second[0].PosVec != origin.Add(image.Pt(-3, 0)) {
-			e2eError(fmt.Errorf("Arrow Trap smoke positions = %v/%v, want %v/%v", first[0].PosVec, second[0].PosVec,
+		if first[0].WorldPosition != origin.Add(image.Pt(15, 0)) || second[0].WorldPosition != origin.Add(image.Pt(-3, 0)) {
+			e2eError(fmt.Errorf("Arrow Trap smoke positions = %v/%v, want %v/%v", first[0].WorldPosition, second[0].WorldPosition,
 				origin.Add(image.Pt(15, 0)), origin.Add(image.Pt(-3, 0))))
 			return
 		}
@@ -6306,8 +6306,8 @@ func (sc *e2eScenario) MiscSpellFX(name string) {
 			}
 		}
 		for i, orb := range orbs {
-			if orb.PosVec.X < target.X-20 || orb.PosVec.X > target.X+20 || orb.PosVec.Y < target.Y-20 || orb.PosVec.Y > target.Y+20 {
-				e2eError(fmt.Errorf("Vampirism orb %d position = %v, outside target radius around %v", i, orb.PosVec, target))
+			if orb.WorldPosition.X < target.X-20 || orb.WorldPosition.X > target.X+20 || orb.WorldPosition.Y < target.Y-20 || orb.WorldPosition.Y > target.Y+20 {
+				e2eError(fmt.Errorf("Vampirism orb %d position = %v, outside target radius around %v", i, orb.WorldPosition, target))
 				return
 			}
 			payload := unsafe.Slice((*byte)(unsafe.Pointer(&orb.Union)), 15)
@@ -6701,7 +6701,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 					candidate.HealthData.Cur == 0 || candidate.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
 					continue
 				}
-				delta := candidate.PosVec.Sub(monster.PosVec)
+				delta := candidate.WorldPosition.Sub(monster.WorldPosition)
 				distance := float64(delta.X*delta.X + delta.Y*delta.Y)
 				if distance < bestDistance {
 					bestDistance = distance
@@ -6712,7 +6712,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 		}
 		update := monster.UpdateDataMonster()
 		update.PreferredEnemy = player
-		direction := server.DirFromVec(player.PosVec.Sub(monster.PosVec))
+		direction := server.DirFromVec(player.WorldPosition.Sub(monster.WorldPosition))
 		monster.Direction1 = direction
 		monster.Direction2 = direction
 		actions := make([]string, 0, int(update.AIStackIndex)+1)
@@ -6733,7 +6733,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 			missileRange = update.MonsterDef.MissileAttackRange
 		}
 		e2eLog.Printf("MONSTER FIXTURE: type=%s object=%p netcode=%d player_pos=(%.3f,%.3f) monster_pos=(%.3f,%.3f)",
-			typeID, monster, monster.NetCode, player.PosVec.X, player.PosVec.Y, monster.PosVec.X, monster.PosVec.Y)
+			typeID, monster, monster.NetCode, player.WorldPosition.X, player.WorldPosition.Y, monster.WorldPosition.X, monster.WorldPosition.Y)
 		if player.UpdateData != nil && player.Class().Has(object.ClassPlayer) {
 			playerUpdate := player.UpdateDataPlayer()
 			playerInfo := playerUpdate.Player
@@ -6776,7 +6776,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 			healthCur, healthMax, healthBase, meleeRange, missileRange, update.CurrentEnemy, update.PreferredEnemy,
 			update.SightTargetCount, monster.Buffs, update.WeaponEquipFlags, update.ArmorEquipFlags)
 		if target := e2e.monsterWorldTarget; target != nil {
-			delta := target.PosVec.Sub(monster.PosVec)
+			delta := target.WorldPosition.Sub(monster.WorldPosition)
 			e2eLog.Printf("MONSTER WORLD TARGET: type=AirshipCaptain object=%p health=%d/%d distance=%.3f",
 				target, target.HealthData.Cur, target.HealthData.Max,
 				math.Hypot(float64(delta.X), float64(delta.Y)))
@@ -6818,7 +6818,7 @@ func (sc *e2eScenario) SelectPlacedMonster(typeID string, offset image.Point, na
 				continue
 			}
 			count++
-			delta := candidate.PosVec.Sub(player.PosVec)
+			delta := candidate.WorldPosition.Sub(player.WorldPosition)
 			distance := float64(delta.X*delta.X + delta.Y*delta.Y)
 			if distance < bestDistance {
 				bestDistance = distance
@@ -6833,13 +6833,13 @@ func (sc *e2eScenario) SelectPlacedMonster(typeID string, offset image.Point, na
 		e2e.monster = monster
 		e2e.monsterWorldTarget = nil
 		e2e.monsterWorldTargetHP = 0
-		originalMonsterPos := monster.PosVec
-		pos := player.PosVec.Add(types.Ptf(float32(offset.X), float32(offset.Y)))
+		originalMonsterPos := monster.WorldPosition
+		pos := player.WorldPosition.Add(types.Ptf(float32(offset.X), float32(offset.Y)))
 		asObjectS(monster).SetPos(pos)
-		monster.NewPos = pos
-		monster.PrevPos = pos
-		monster.VelVec = types.Pointf{}
-		monster.ForceVec = types.Pointf{}
+		monster.NextPosition = pos
+		monster.PreviousPosition = pos
+		monster.HorizontalVelocity = types.Pointf{}
+		monster.MovementForce = types.Pointf{}
 		monster.ExternalAccel = types.Pointf{}
 
 		update := monster.UpdateDataMonster()
@@ -6862,7 +6862,7 @@ func (sc *e2eScenario) SelectPlacedMonster(typeID string, offset image.Point, na
 		}
 		e2eLog.Printf("PLACED MONSTER: type=%s count=%d object=%p netcode=%d original_monster_pos=(%.3f,%.3f) player_pos=(%.3f,%.3f) monster_pos=(%.3f,%.3f) original_distance=%.3f can_see=%t",
 			typeID, count, monster, monster.NetCode, originalMonsterPos.X, originalMonsterPos.Y,
-			player.PosVec.X, player.PosVec.Y, monster.PosVec.X, monster.PosVec.Y, math.Sqrt(bestDistance), monster.CanSee(player))
+			player.WorldPosition.X, player.WorldPosition.Y, monster.WorldPosition.X, monster.WorldPosition.Y, math.Sqrt(bestDistance), monster.CanSee(player))
 		e2eLog.Printf("PLACED MONSTER STATE: frame=%d flags=%#x class=%#x subclass=%#x stack=%d[%s] field137=%d status=%#x def_status=%#x aggression=%g sight=%g flee=%g retreat=%g speed=%g health=%d/%d base=%d melee_range=%g missile_range=%g current=%p preferred=%p seen=%d buffs=%#x weapon=%#x armor=%#x",
 			noxServer.Frame(), uint32(monster.ObjFlags), uint32(monster.ObjClass), uint32(monster.ObjSubClass),
 			update.AIStackIndex, strings.Join(actions, ","), update.ActionResetFrame, uint32(update.StatusFlags), uint32(defStatus),
@@ -6970,20 +6970,20 @@ func (sc *e2eScenario) PrepareUrchinRangedAttack(name string) {
 		}
 		visible := false
 		for _, offset := range offsets {
-			pos := player.PosVec.Add(offset)
+			pos := player.WorldPosition.Add(offset)
 			asObjectS(monster).SetPos(pos)
-			monster.NewPos, monster.PrevPos = pos, pos
-			monster.VelVec, monster.ForceVec, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+			monster.NextPosition, monster.PreviousPosition = pos, pos
+			monster.HorizontalVelocity, monster.MovementForce, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 			if noxServer.S().CanSee(monster, player, 0) && noxServer.S().CanInteract(monster, player, 0) {
 				visible = true
 				break
 			}
 		}
 		if !visible {
-			e2eError(fmt.Errorf("cannot find visible ranged position for Urchin around player at %v", player.PosVec))
+			e2eError(fmt.Errorf("cannot find visible ranged position for Urchin around player at %v", player.WorldPosition))
 			return
 		}
-		e2e.urchinRangedOffset = monster.PosVec.Sub(player.PosVec)
+		e2e.urchinRangedOffset = monster.WorldPosition.Sub(player.WorldPosition)
 
 		update := monster.UpdateDataMonster()
 		if update.FleeRange <= 0 || update.MonsterDef == nil || update.MonsterDef.MissileAttackRange <= 0 {
@@ -6996,7 +6996,7 @@ func (sc *e2eScenario) PrepareUrchinRangedAttack(name string) {
 			return
 		}
 		update.CurrentEnemy, update.PreferredEnemy = player, player
-		direction := server.DirFromVec(player.PosVec.Sub(monster.PosVec))
+		direction := server.DirFromVec(player.WorldPosition.Sub(monster.WorldPosition))
 		monster.Direction1, monster.Direction2 = direction, direction
 		asObjectS(player).SetHealth(int(player.HealthData.Max))
 		e2e.monsterPlayerHP = player.HealthData.Cur
@@ -7009,7 +7009,7 @@ func (sc *e2eScenario) PrepareUrchinRangedAttack(name string) {
 			e2eError(fmt.Errorf("Urchin fight action was not scheduled: stack=%d", update.AIStackIndex))
 			return
 		}
-		delta := monster.PosVec.Sub(player.PosVec)
+		delta := monster.WorldPosition.Sub(player.WorldPosition)
 		e2eLog.Printf("URCHIN RANGED ATTACK PREPARED: monster=%p player=%p frame=%d distance=%.3f missile_range=%g flee_range=%g health=%d stack=%d",
 			monster, player, noxServer.Frame(), math.Hypot(float64(delta.X), float64(delta.Y)),
 			update.MonsterDef.MissileAttackRange, update.FleeRange, e2e.monsterPlayerHP, update.AIStackIndex)
@@ -7031,23 +7031,23 @@ func (sc *e2eScenario) PrepareUrchinFlee(name string) {
 		}
 		asObjectS(player).SetHealth(int(player.HealthData.Max))
 		monster.ClearActionStack()
-		pos := player.PosVec.Add(types.Ptf(20, 0))
+		pos := player.WorldPosition.Add(types.Ptf(20, 0))
 		asObjectS(monster).SetPos(pos)
-		monster.NewPos, monster.PrevPos = pos, pos
-		monster.VelVec, monster.ForceVec, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		monster.NextPosition, monster.PreviousPosition = pos, pos
+		monster.HorizontalVelocity, monster.MovementForce, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		update.CurrentEnemy, update.PreferredEnemy = player, player
 		if cooldown := 3 * noxServer.TickRate(); noxServer.Frame() >= cooldown {
 			update.MoveAttemptFrame = noxServer.Frame() - cooldown
 		} else {
 			update.MoveAttemptFrame = 0
 		}
-		direction := server.DirFromVec(player.PosVec.Sub(monster.PosVec))
+		direction := server.DirFromVec(player.WorldPosition.Sub(monster.WorldPosition))
 		monster.Direction1, monster.Direction2 = direction, direction
 		e2e.urchinFleeSeen = false
 		e2e.urchinFleeFrame = 0
-		e2e.urchinFleeOrigin = monster.PosVec
-		e2e.urchinFleeThreat = player.PosVec
-		delta := monster.PosVec.Sub(player.PosVec)
+		e2e.urchinFleeOrigin = monster.WorldPosition
+		e2e.urchinFleeThreat = player.WorldPosition
+		delta := monster.WorldPosition.Sub(player.WorldPosition)
 		e2e.urchinFleeDistance = math.Hypot(float64(delta.X), float64(delta.Y))
 		e2eLog.Printf("URCHIN FLEE PREPARED: monster=%p player=%p frame=%d range=%g distance=%.3f stack=%d",
 			monster, player, noxServer.Frame(), update.FleeRange, e2e.urchinFleeDistance, update.AIStackIndex)
@@ -7067,7 +7067,7 @@ func (sc *e2eScenario) WaitUrchinFlee(name string) {
 				e2e.urchinFleeFrame = noxServer.Frame()
 			}
 		}
-		delta := monster.PosVec.Sub(player.PosVec)
+		delta := monster.WorldPosition.Sub(player.WorldPosition)
 		distance := math.Hypot(float64(delta.X), float64(delta.Y))
 		return e2e.urchinFleeSeen && distance >= e2e.urchinFleeDistance+20
 	}, func() {
@@ -7077,19 +7077,19 @@ func (sc *e2eScenario) WaitUrchinFlee(name string) {
 				player, monster, e2e.urchinFleeSeen))
 			return
 		}
-		delta := monster.PosVec.Sub(player.PosVec)
+		delta := monster.WorldPosition.Sub(player.WorldPosition)
 		distance := math.Hypot(float64(delta.X), float64(delta.Y))
-		away := monster.PosVec.Sub(e2e.urchinFleeOrigin)
+		away := monster.WorldPosition.Sub(e2e.urchinFleeOrigin)
 		threatToOrigin := e2e.urchinFleeOrigin.Sub(e2e.urchinFleeThreat)
 		dot := float64(away.X*threatToOrigin.X + away.Y*threatToOrigin.Y)
 		if distance < e2e.urchinFleeDistance+20 {
 			e2eError(fmt.Errorf("Urchin flee movement invalid: distance=%.3f->%.3f dot=%g origin=%v threat=%v current=%v",
 				e2e.urchinFleeDistance, distance, dot, e2e.urchinFleeOrigin,
-				e2e.urchinFleeThreat, monster.PosVec))
+				e2e.urchinFleeThreat, monster.WorldPosition))
 			return
 		}
 		e2eLog.Printf("URCHIN FLEE: monster=%p action_frame=%d frame=%d distance=%.3f->%.3f dot=%g position=%v",
-			monster, e2e.urchinFleeFrame, noxServer.Frame(), e2e.urchinFleeDistance, distance, dot, monster.PosVec)
+			monster, e2e.urchinFleeFrame, noxServer.Frame(), e2e.urchinFleeDistance, distance, dot, monster.WorldPosition)
 	})
 }
 
@@ -7121,7 +7121,7 @@ func (sc *e2eScenario) PrepareUrchinPixieSwarm(name string) {
 		// open area where all 256 original direction-table rays are clear, then
 		// place the Urchin on a clear target line so the test is deterministic
 		// across the regular multiplayer maps.
-		original := player.PosVec
+		original := player.WorldPosition
 		radius := player.Shape.Circle.Radius + 4
 		var playerPos, monsterPos types.Pointf
 		selected := false
@@ -7161,19 +7161,19 @@ func (sc *e2eScenario) PrepareUrchinPixieSwarm(name string) {
 		}
 
 		asObjectS(player).SetPos(playerPos)
-		player.VelVec, player.ForceVec, player.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		player.HorizontalVelocity, player.MovementForce, player.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		asObjectS(monster).SetPos(monsterPos)
-		monster.VelVec, monster.ForceVec, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		monster.HorizontalVelocity, monster.MovementForce, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		monster.ClearActionStack()
 		monsterUpdate.FleeRange = 0
 		monsterUpdate.CurrentEnemy, monsterUpdate.PreferredEnemy = player, player
 		asObjectS(monster).SetHealth(int(monster.HealthData.Max))
 		playerUpdate.ManaCur, playerUpdate.ManaPrev = playerUpdate.ManaMax, playerUpdate.ManaMax
 		playerUpdate.CursorTarget = monster
-		playerUpdate.SpellTargetX, playerUpdate.SpellTargetY = int(monster.PosVec.X), int(monster.PosVec.Y)
+		playerUpdate.SpellTargetX, playerUpdate.SpellTargetY = int(monster.WorldPosition.X), int(monster.WorldPosition.Y)
 		playerInfo.SpellTarget = monster
-		playerInfo.CursorVec = image.Pt(int(monster.PosVec.X), int(monster.PosVec.Y))
-		mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(monster.PosVec.X), int(monster.PosVec.Y)))
+		playerInfo.CursorVec = image.Pt(int(monster.WorldPosition.X), int(monster.WorldPosition.Y))
+		mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(monster.WorldPosition.X), int(monster.WorldPosition.Y)))
 		noxClient.ChangeMousePos(mouse, true)
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse, Relative: false})
 		// Grant through the gameplay path so the local client receives
@@ -7193,7 +7193,7 @@ func (sc *e2eScenario) PrepareUrchinPixieSwarm(name string) {
 		e2e.urchinPixieHealth = monster.HealthData.Cur
 		e2e.urchinPixieDamage = 0
 		e2eLog.Printf("URCHIN PIXIE SWARM PREPARED: player=%p monster=%p frame=%d health=%d player_pos=%v monster_pos=%v mouse=%v pixie_type=%d count=%d spawn_radius=%g",
-			player, monster, noxServer.Frame(), e2e.urchinPixieHealth, player.PosVec, monster.PosVec,
+			player, monster, noxServer.Frame(), e2e.urchinPixieHealth, player.WorldPosition, monster.WorldPosition,
 			mouse, pixieType, desired, radius)
 	})
 }
@@ -7298,7 +7298,7 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 			e2eError(fmt.Errorf("Magic Missile level 3 count = %d", missileCount))
 			return
 		}
-		player.VelVec, player.ForceVec, player.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		player.HorizontalVelocity, player.MovementForce, player.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		offsets := []types.Pointf{
 			e2e.urchinRangedOffset,
 			types.Ptf(96, 0), types.Ptf(-96, 0), types.Ptf(0, 96), types.Ptf(0, -96),
@@ -7310,10 +7310,10 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 			if offset == (types.Pointf{}) {
 				continue
 			}
-			pos := player.PosVec.Add(offset)
+			pos := player.WorldPosition.Add(offset)
 			asObjectS(monster).SetPos(pos)
-			monster.NewPos, monster.PrevPos = pos, pos
-			monster.VelVec, monster.ForceVec, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+			monster.NextPosition, monster.PreviousPosition = pos, pos
+			monster.HorizontalVelocity, monster.MovementForce, monster.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 			if !noxServer.S().CanSee(player, monster, 0) || !noxServer.S().CanInteract(player, monster, 0) {
 				continue
 			}
@@ -7325,8 +7325,8 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 					doff = -doff
 				}
 				dir := server.RoundDir(int(int16(direction) + doff))
-				spawn := player.PosVec.Add(dir.Vec().Mul(spawnDistance))
-				if !noxServer.S().MapTraceRay(player.PosVec, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
+				spawn := player.WorldPosition.Add(dir.Vec().Mul(spawnDistance))
+				if !noxServer.S().MapTraceRay(player.WorldPosition, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 					clear = false
 					break
 				}
@@ -7339,17 +7339,17 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 		}
 		if !selected {
 			e2eError(fmt.Errorf("cannot find clear Magic Missile spawn line around player at %v (count=%d spread=%d offset=%g)",
-				player.PosVec, missileCount, opts.Spread, opts.Offset))
+				player.WorldPosition, missileCount, opts.Spread, opts.Offset))
 			return
 		}
 		monsterUpdate.CurrentEnemy, monsterUpdate.PreferredEnemy = player, player
 		asObjectS(player).SetHealth(int(player.HealthData.Max))
 		playerUpdate.ManaCur, playerUpdate.ManaPrev = playerUpdate.ManaMax, playerUpdate.ManaMax
 		playerUpdate.CursorTarget = monster
-		playerUpdate.SpellTargetX, playerUpdate.SpellTargetY = int(monster.PosVec.X), int(monster.PosVec.Y)
+		playerUpdate.SpellTargetX, playerUpdate.SpellTargetY = int(monster.WorldPosition.X), int(monster.WorldPosition.Y)
 		playerInfo.SpellTarget = monster
-		playerInfo.CursorVec = image.Pt(int(monster.PosVec.X), int(monster.PosVec.Y))
-		mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(monster.PosVec.X), int(monster.PosVec.Y)))
+		playerInfo.CursorVec = image.Pt(int(monster.WorldPosition.X), int(monster.WorldPosition.Y))
+		mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(monster.WorldPosition.X), int(monster.WorldPosition.Y)))
 		noxClient.ChangeMousePos(mouse, true)
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse, Relative: false})
 		serverSetSpell(playerInfo, spell.SPELL_MAGIC_MISSILE, 3)
@@ -7357,7 +7357,7 @@ func (sc *e2eScenario) PrepareUrchinMagicMissile(name string) {
 		e2e.urchinMagicHealth = monster.HealthData.Cur
 		e2eLog.Printf("URCHIN MAGIC MISSILE PREPARED: player=%p monster=%p frame=%d health=%d distance=%.3f mana=%d/%d direction=%d mouse=%v missiles=%d spread=%d spawn_distance=%g",
 			player, monster, noxServer.Frame(), e2e.urchinMagicHealth,
-			math.Hypot(float64(monster.PosVec.X-player.PosVec.X), float64(monster.PosVec.Y-player.PosVec.Y)),
+			math.Hypot(float64(monster.WorldPosition.X-player.WorldPosition.X), float64(monster.WorldPosition.Y-player.WorldPosition.Y)),
 			playerUpdate.ManaCur, playerUpdate.ManaMax, player.Direction1, mouse, missileCount, opts.Spread, spawnDistance)
 	})
 }
@@ -7417,7 +7417,7 @@ func (sc *e2eScenario) AssertMonsterShieldWear(name string) {
 		var front int
 		var playerPos, monsterPos, monsterPrevPos types.Pointf
 		if player != nil {
-			playerPos = player.PosVec
+			playerPos = player.WorldPosition
 			playerDir = player.Direction1
 			if player.HealthData != nil {
 				playerHP = player.HealthData.Cur
@@ -7426,10 +7426,10 @@ func (sc *e2eScenario) AssertMonsterShieldWear(name string) {
 				playerState = player.UpdateDataPlayer().State
 			}
 			if monster != nil {
-				monsterPos = monster.PosVec
-				monsterPrevPos = monster.PrevPos
+				monsterPos = monster.WorldPosition
+				monsterPrevPos = monster.PreviousPosition
 				front = legacy.Nox_server_testTwoPointsAndDirection_4E6E50(
-					player.PosVec, int16(player.Direction1), monster.PrevPos,
+					player.WorldPosition, int16(player.Direction1), monster.PreviousPosition,
 				)
 			}
 		}
@@ -7602,7 +7602,7 @@ func (sc *e2eScenario) WaitPlayerDead(name string) {
 		e2e.deadPlayer = unit
 		e2eLog.Printf("PLAYER DEAD: object=%p drawable=%p netcode=%d frame=%d state=%d flags=%#x health=%d/%d pos=(%.3f,%.3f)",
 			unit, drawable, wireCode, noxServer.Frame(), update.State, uint32(unit.Flags()),
-			unit.HealthData.Cur, unit.HealthData.Max, unit.PosVec.X, unit.PosVec.Y)
+			unit.HealthData.Cur, unit.HealthData.Max, unit.WorldPosition.X, unit.WorldPosition.Y)
 	})
 }
 
@@ -7745,10 +7745,10 @@ func (sc *e2eScenario) WaitPlayerReloaded(name string) {
 			return
 		}
 		e2e.reloadPlayer = unit
-		e2e.reloadPos = unit.PosVec
+		e2e.reloadPos = unit.WorldPosition
 		e2eLog.Printf("PLAYER RELOADED: previous=%p object=%p drawable=%p netcode=%d frame=%d state=%d flags=%#x health=%d/%d pos=(%.3f,%.3f)",
 			e2e.deadPlayer, unit, drawable, wireCode, noxServer.Frame(), update.State, uint32(unit.Flags()),
-			unit.HealthData.Cur, unit.HealthData.Max, unit.PosVec.X, unit.PosVec.Y)
+			unit.HealthData.Cur, unit.HealthData.Max, unit.WorldPosition.X, unit.WorldPosition.Y)
 	})
 }
 
@@ -7763,14 +7763,14 @@ func (sc *e2eScenario) AssertPlayerMovedAfterReload(name string) {
 			e2eError(fmt.Errorf("reloaded player cannot be controlled: flags=%#x health=%v", uint32(unit.Flags()), unit.HealthData))
 			return
 		}
-		delta := unit.PosVec.Sub(e2e.reloadPos)
+		delta := unit.WorldPosition.Sub(e2e.reloadPos)
 		distance := math.Hypot(float64(delta.X), float64(delta.Y))
 		if distance < 5 {
 			e2eError(fmt.Errorf("reloaded player moved %.3f units, want at least 5", distance))
 			return
 		}
 		e2eLog.Printf("PLAYER RELOAD CONTROL: object=%p state=%d from=(%.3f,%.3f) to=(%.3f,%.3f) distance=%.3f",
-			unit, update.State, e2e.reloadPos.X, e2e.reloadPos.Y, unit.PosVec.X, unit.PosVec.Y, distance)
+			unit, update.State, e2e.reloadPos.X, e2e.reloadPos.Y, unit.WorldPosition.X, unit.WorldPosition.Y, distance)
 	})
 }
 
@@ -8133,7 +8133,7 @@ func (sc *e2eScenario) SpawnGroundItem(typeID, pickupHandler, expectedHandler, d
 		e2e.lavaGroundItem = nil
 		e2e.lavaGroundHealth = 0
 		e2eLog.Printf("GROUND ITEM SPAWNED: item=%s pickup=%s pickup_callback=%p drop=%s drop_callback=%p object=%p owner=%p owned=%t amount=%d netcode=%d wire=%#x before=%d player_pos=(%.3f,%.3f) item_pos=(%.3f,%.3f)",
-			typeID, e2e.groundItemPickupName, item.Pickup.Ptr, e2e.groundItemDropName, item.Drop.Ptr, item, item.ObjOwner, ownedByPlayer, amount, item.NetCode, wireCode, before, player.PosVec.X, player.PosVec.Y, item.PosVec.X, item.PosVec.Y)
+			typeID, e2e.groundItemPickupName, item.Pickup.Ptr, e2e.groundItemDropName, item.Drop.Ptr, item, item.ObjOwner, ownedByPlayer, amount, item.NetCode, wireCode, before, player.WorldPosition.X, player.WorldPosition.Y, item.WorldPosition.X, item.WorldPosition.Y)
 	})
 }
 
@@ -8350,7 +8350,7 @@ func (sc *e2eScenario) AssertGroundItemDropped(name string) {
 		wireCode := noxServer.GetUnitNetCode(item)
 		drawable := noxClient.Objs.ByNetCode(uint16(wireCode))
 		count, _ := e2eInventoryItemCount(e2e.groundItemTypeID)
-		delta := item.PosVec.Sub(player.PosVec)
+		delta := item.WorldPosition.Sub(player.WorldPosition)
 		distance := math.Hypot(float64(delta.X), float64(delta.Y))
 		if distance > 200 {
 			e2eError(fmt.Errorf("dropped ground item %q is %.3f units from player", e2e.groundItemTypeID, distance))
@@ -8358,7 +8358,7 @@ func (sc *e2eScenario) AssertGroundItemDropped(name string) {
 		}
 		e2e.groundItemDropped = item
 		e2eLog.Printf("GROUND ITEM DROPPED: item=%s pickup=%s pickup_callback=%p drop=%s drop_callback=%p object=%p drawable=%p server_type=%d client_type=%d server_class=%v client_class=%v netcode=%d wire=%#x holder=%p owner=%p active=%t server_count=%d distance=%.3f pos=(%.3f,%.3f)",
-			e2e.groundItemTypeID, e2e.groundItemPickupName, item.Pickup.Ptr, e2e.groundItemDropName, item.Drop.Ptr, item, drawable, item.TypeInd, drawable.TypeIDVal, item.Class(), drawable.Class(), item.NetCode, wireCode, item.InvHolder, item.ObjOwner, item.Flags().Has(object.FlagActive), count, distance, item.PosVec.X, item.PosVec.Y)
+			e2e.groundItemTypeID, e2e.groundItemPickupName, item.Pickup.Ptr, e2e.groundItemDropName, item.Drop.Ptr, item, drawable, item.TypeInd, drawable.TypeIDVal, item.Class(), drawable.Class(), item.NetCode, wireCode, item.InvHolder, item.ObjOwner, item.Flags().Has(object.FlagActive), count, distance, item.WorldPosition.X, item.WorldPosition.Y)
 	})
 }
 
@@ -9332,7 +9332,7 @@ func (sc *e2eScenario) Screen(name string) {
 		var dialogActive bool
 		if unit := noxServer.Players.HostUnit(); unit != nil {
 			serverNetCode = unit.NetCode
-			serverPos = unit.PosVec
+			serverPos = unit.WorldPosition
 			if health := unit.HealthData; health != nil {
 				serverHealthCur = health.Cur
 				serverHealthMax = health.Max

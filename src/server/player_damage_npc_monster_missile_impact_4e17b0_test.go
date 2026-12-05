@@ -13,7 +13,7 @@ func npcMonsterStoneFixture4E17B0(t *testing.T) (*Object, *Object, *Object, Play
 	v, _, r := npcChargeFixture4E17B0(t)
 	a := damageMeleeUnitFixture4E17B0(t, false)
 	a.ObjClass, a.ObjSubClass = object.ClassMonster|object.ClassComplex, 0x70001
-	w := &Object{TypeInd: 525, ObjClass: object.ClassSimple | object.ClassMissile, ObjOwner: a, PrevPos: types.Ptf(20, 7)}
+	w := &Object{TypeInd: 525, ObjClass: object.ClassSimple | object.ClassMissile, ObjOwner: a, PreviousPosition: types.Ptf(20, 7)}
 	return v, a, w, r
 }
 
@@ -32,7 +32,7 @@ func TestPlayerDamageNPCMonsterSimpleMissileImpact4E17B0Carry(t *testing.T) {
 			t.Fatalf("hit%d handled/result=%t/%t", i, handled, result)
 		}
 		if v.HealthData.Cur != wantHP || u.DamageCarryBits != original.Carry ||
-			u.LastHitKind != 1 || u.LastHitCode != 525 || v.DamageSource != w || v.DamageOrigin != w.PrevPos ||
+			u.LastHitKind != 1 || u.LastHitCode != 525 || v.DamageSource != w || v.DamageOrigin != w.PreviousPosition ||
 			v.DamageType != uint32(object.DamageImpact) || v.DamageFrame != 1400 {
 			t.Fatalf("hit%d HP=%d carry=%g marker=%d/%d attribution=%p pos=%v", i, v.HealthData.Cur, math.Float32frombits(u.DamageCarryBits), u.LastHitKind, u.LastHitCode, v.DamageSource, v.DamageOrigin)
 		}

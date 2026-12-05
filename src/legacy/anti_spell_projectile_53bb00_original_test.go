@@ -88,9 +88,9 @@ func TestAntiSpellOriginalNative53BB00(t *testing.T) {
 						frames[n] = radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 						objects[n] = (*server.Object)(unsafe.Pointer(&frames[n][32]))
 						o := objects[n]
-						*o = server.Object{PosVec: types.Ptf(math.Float32frombits(w[0]), math.Float32frombits(w[1])), VelVec: types.Ptf(math.Float32frombits(w[2]), math.Float32frombits(w[3])), ForceVec: types.Ptf(math.Float32frombits(w[4]), math.Float32frombits(w[5])), SpeedCur: math.Float32frombits(w[6]), ObjFlags: object.Flags(w[7]), ObjClass: object.Class(w[8]), ObjSubClass: object.SubClass(w[9]), LifetimeStartFrame: w[10], StateFrame: w[11]}
-						o.NewPos = o.PosVec
-						o.PrevPos = o.PosVec
+						*o = server.Object{WorldPosition: types.Ptf(math.Float32frombits(w[0]), math.Float32frombits(w[1])), HorizontalVelocity: types.Ptf(math.Float32frombits(w[2]), math.Float32frombits(w[3])), MovementForce: types.Ptf(math.Float32frombits(w[4]), math.Float32frombits(w[5])), SpeedCur: math.Float32frombits(w[6]), ObjFlags: object.Flags(w[7]), ObjClass: object.Class(w[8]), ObjSubClass: object.SubClass(w[9]), LifetimeStartFrame: w[10], StateFrame: w[11]}
+						o.NextPosition = o.WorldPosition
+						o.PreviousPosition = o.WorldPosition
 						o.Shape.Kind = server.ShapeKindCircle
 						o.Shape.Circle.Radius = 1
 						o.Shape.Circle.RadiusSquared = 1
@@ -172,7 +172,7 @@ func TestAntiSpellOriginalNative53BB00(t *testing.T) {
 					state := func() antiSpellState53BB00 {
 						s := antiSpellState53BB00{Selected: index(selection.Target), Best: math.Float32bits(selection.BestDistance), Frame: frame, FPS: fps, RNG: rng.Index(), UpdateRefs: [2]int{-1, -1}}
 						for n, o := range objects {
-							s.Objects[n] = [12]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.VelVec.X), math.Float32bits(o.VelVec.Y), math.Float32bits(o.ForceVec.X), math.Float32bits(o.ForceVec.Y), math.Float32bits(o.SpeedCur), uint32(o.ObjFlags), uint32(o.ObjClass), uint32(o.ObjSubClass), o.LifetimeStartFrame, o.StateFrame}
+							s.Objects[n] = [12]uint32{math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), math.Float32bits(o.HorizontalVelocity.X), math.Float32bits(o.HorizontalVelocity.Y), math.Float32bits(o.MovementForce.X), math.Float32bits(o.MovementForce.Y), math.Float32bits(o.SpeedCur), uint32(o.ObjFlags), uint32(o.ObjClass), uint32(o.ObjSubClass), o.LifetimeStartFrame, o.StateFrame}
 							s.Owners[n] = index(o.ObjOwner)
 						}
 						for n, u := range updates {
@@ -205,13 +205,13 @@ func TestAntiSpellOriginalNative53BB00(t *testing.T) {
 						m := objects[0]
 						switch i.MutationAction {
 						case "position":
-							m.PosVec = types.Ptf(-20.3, 300.1)
+							m.WorldPosition = types.Ptf(-20.3, 300.1)
 						case "far-position":
-							m.PosVec = types.Ptf(3200.1, -300.2)
+							m.WorldPosition = types.Ptf(3200.1, -300.2)
 						case "target-position":
-							objects[2].PosVec = types.Ptf(321.25, -200.3)
+							objects[2].WorldPosition = types.Ptf(321.25, -200.3)
 						case "velocity":
-							m.VelVec = types.Ptf(5.1, -7.3)
+							m.HorizontalVelocity = types.Ptf(5.1, -7.3)
 						case "speed":
 							m.SpeedCur = 1.75
 						case "target-ref":
@@ -252,7 +252,7 @@ func TestAntiSpellOriginalNative53BB00(t *testing.T) {
 					currentMissile := objects[0]
 					enumerate := func(origin *types.Pointf, radius float32, visit func(*server.Object) bool) {
 						m := currentMissile
-						if origin != &m.PosVec || radius != 600 {
+						if origin != &m.WorldPosition || radius != 600 {
 							t.Fatal("borrowed search origin or radius")
 						}
 						n := index(m)
@@ -277,7 +277,7 @@ func TestAntiSpellOriginalNative53BB00(t *testing.T) {
 					}
 					runtime = server.AntiSpellProjectileRuntime53BB00{TargetState: selection, Frame: func() uint32 { return frame }, FPS: func() uint32 { return fps }, EachMissilePtr: enumerate,
 						EachMissile: func(pos types.Pointf, radius float32, visit func(*server.Object) bool) {
-							if pos != currentMissile.PosVec && !(math.IsNaN(float64(pos.X)) || math.IsNaN(float64(pos.Y))) {
+							if pos != currentMissile.WorldPosition && !(math.IsNaN(float64(pos.X)) || math.IsNaN(float64(pos.Y))) {
 								t.Fatal("search origin value")
 							}
 							if i.NativeGrid {
@@ -285,7 +285,7 @@ func TestAntiSpellOriginalNative53BB00(t *testing.T) {
 								emit("enumerate:"+antiSpellSmallInt53BB00(n), n, int64(math.Float32bits(pos.X)), int64(math.Float32bits(pos.Y)), int64(math.Float32bits(radius)))
 								world.Map.EachMissileInCircle(pos, radius, visit)
 							} else {
-								enumerate(&currentMissile.PosVec, radius, visit)
+								enumerate(&currentMissile.WorldPosition, radius, visit)
 							}
 						},
 						CanInteract: func(m, c *server.Object) bool {
@@ -338,7 +338,7 @@ func TestAntiSpellOriginalNative53BB00(t *testing.T) {
 					}
 					for n, o := range objects {
 						want := bytes.Clone(before[n])
-						offsets := []uintptr{unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.VelVec), unsafe.Offsetof(o.VelVec) + 4, unsafe.Offsetof(o.ForceVec), unsafe.Offsetof(o.ForceVec) + 4, unsafe.Offsetof(o.SpeedCur), unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.LifetimeStartFrame), unsafe.Offsetof(o.StateFrame)}
+						offsets := []uintptr{unsafe.Offsetof(o.WorldPosition), unsafe.Offsetof(o.WorldPosition) + 4, unsafe.Offsetof(o.HorizontalVelocity), unsafe.Offsetof(o.HorizontalVelocity) + 4, unsafe.Offsetof(o.MovementForce), unsafe.Offsetof(o.MovementForce) + 4, unsafe.Offsetof(o.SpeedCur), unsafe.Offsetof(o.ObjFlags), unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.LifetimeStartFrame), unsafe.Offsetof(o.StateFrame)}
 						for k, off := range offsets {
 							binary.LittleEndian.PutUint32(want[32+off:], row.Objects[n][k])
 						}

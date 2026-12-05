@@ -118,9 +118,9 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 				} else if n >= 3 {
 					pos = [2]uint32{math.Float32bits(float32(900 + 300*(n-3))), math.Float32bits(float32(901 + 300*(n-3)))}
 				}
-				p.PosVec = rigidNativePoint(pos)
-				p.NewPos = p.PosVec
-				p.PrevPos = p.PosVec
+				p.WorldPosition = rigidNativePoint(pos)
+				p.NextPosition = p.WorldPosition
+				p.PreviousPosition = p.WorldPosition
 				p.Shape.Kind = server.ShapeKindBox
 				p.Shape.Box.Width, p.Shape.Box.Height = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
 				fields := []*float32{&p.Shape.Box.NorthX, &p.Shape.Box.NorthY, &p.Shape.Box.WestX, &p.Shape.Box.WestY, &p.Shape.Box.EastX, &p.Shape.Box.EastY, &p.Shape.Box.SouthX, &p.Shape.Box.SouthY}
@@ -177,7 +177,7 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 					srv.Objs.FreeObject(p)
 				}
 			})
-			offsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.PosVec), unsafe.Offsetof(owner.PosVec) + 4, unsafe.Offsetof(owner.NewPos), unsafe.Offsetof(owner.NewPos) + 4, unsafe.Offsetof(owner.PrevPos), unsafe.Offsetof(owner.PrevPos) + 4, unsafe.Offsetof(owner.Elevation), unsafe.Offsetof(owner.VerticalSpeed), unsafe.Offsetof(owner.StateFrame), unsafe.Offsetof(owner.KnownPlayerMask), unsafe.Offsetof(owner.PendingSyncMask)}
+			offsets := []uintptr{unsafe.Offsetof(owner.ObjClass), unsafe.Offsetof(owner.ObjSubClass), unsafe.Offsetof(owner.ObjFlags), unsafe.Offsetof(owner.Material), unsafe.Offsetof(owner.WorldPosition), unsafe.Offsetof(owner.WorldPosition) + 4, unsafe.Offsetof(owner.NextPosition), unsafe.Offsetof(owner.NextPosition) + 4, unsafe.Offsetof(owner.PreviousPosition), unsafe.Offsetof(owner.PreviousPosition) + 4, unsafe.Offsetof(owner.Elevation), unsafe.Offsetof(owner.VerticalSpeed), unsafe.Offsetof(owner.StateFrame), unsafe.Offsetof(owner.KnownPlayerMask), unsafe.Offsetof(owner.PendingSyncMask)}
 			for k := 0; k < 32; k++ {
 				offsets = append(offsets, unsafe.Offsetof(owner.RecipientSyncFlags)+uintptr(4*k))
 			}
@@ -218,9 +218,9 @@ func TestElevatorUpdateCEntryOriginal(t *testing.T) {
 					}
 				}
 				gotMoves = append(gotMoves, move{index, [2]uint32{math.Float32bits(pos.X), math.Float32bits(pos.Y)}})
-				p.PosVec = pos
-				p.NewPos = pos
-				p.PrevPos = pos
+				p.WorldPosition = pos
+				p.NextPosition = pos
+				p.PreviousPosition = pos
 			}
 			srv.SetFrame(i.Ticks[0])
 			srv.SetTickRate(i.TickRate)

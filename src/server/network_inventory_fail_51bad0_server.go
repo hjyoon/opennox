@@ -28,7 +28,7 @@ func (s *Server) NetworkInventoryFail51BAD0(
 		},
 		findItem: EquippedItemByCode4F7920,
 		loadPosition: func(unit *Object) *types.Pointf {
-			return &unit.PosVec
+			return &unit.WorldPosition
 		},
 		drop:          runtime.Drop,
 		carryingHeavy: runtime.CarryingTooMuch,

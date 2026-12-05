@@ -204,7 +204,7 @@ func (sc *e2eScenario) AssertCampaignPetsReloaded(name string) {
 		for _, pet := range pets {
 			wire := uint16(noxServer.GetUnitNetCode(pet))
 			drawable := noxClient.Objs.ByNetCode(wire)
-			distance := math.Hypot(float64(pet.PosVec.X-host.PosVec.X), float64(pet.PosVec.Y-host.PosVec.Y))
+			distance := math.Hypot(float64(pet.WorldPosition.X-host.WorldPosition.X), float64(pet.WorldPosition.Y-host.WorldPosition.Y))
 			if !owned[pet] || !pet.SubClass().AsMonster().Has(object.MonsterMigrate) ||
 				pet.Flags().HasAny(object.FlagDead|object.FlagDestroyed) || distance > 80 || drawable == nil ||
 				!drawable.ObjFlags.Has(object.FlagEnabled) || drawable.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) {
@@ -215,7 +215,7 @@ func (sc *e2eScenario) AssertCampaignPetsReloaded(name string) {
 				e2eError(fmt.Errorf("campaign pet reload: missing HUD/minimap pet: wire=%#x type=%d HUD=%v minimap=%t", wire, pet.TypeInd, hud, minimap[drawable.NetCode32]))
 				return
 			}
-			clientDistance := math.Hypot(float64(drawable.PosVec.X)-float64(pet.PosVec.X), float64(drawable.PosVec.Y)-float64(pet.PosVec.Y))
+			clientDistance := math.Hypot(float64(drawable.WorldPosition.X)-float64(pet.WorldPosition.X), float64(drawable.WorldPosition.Y)-float64(pet.WorldPosition.Y))
 			if clientDistance > 10 {
 				e2eError(fmt.Errorf("campaign pet reload: stale client position: object=%p delta=%.3f", pet, clientDistance))
 				return

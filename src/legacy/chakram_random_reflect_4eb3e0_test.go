@@ -27,11 +27,11 @@ func TestChakramRandomReflectPublicC4EB3E0(t *testing.T) {
 	obj, done := alloc.NewHigh(server.Object{})
 	defer done()
 	*obj = server.Object{
-		VelVec:          types.Ptf(3, 4),
-		PosVec:          types.Ptf(100, 200),
-		NewPos:          types.Ptf(300, 400),
-		PrevPos:         types.Ptf(-12.5, 33.25),
-		KnownPlayerMask: 0x12345678,
+		HorizontalVelocity: types.Ptf(3, 4),
+		WorldPosition:      types.Ptf(100, 200),
+		NextPosition:       types.Ptf(300, 400),
+		PreviousPosition:   types.Ptf(-12.5, 33.25),
+		KnownPlayerMask:    0x12345678,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 {
 		t.Fatalf("object address %p is below the native 64-bit test boundary", obj)
@@ -45,8 +45,8 @@ func TestChakramRandomReflectPublicC4EB3E0(t *testing.T) {
 	calls := 0
 	want := *obj
 	// GAME.EXE 004EB3E0 with direction 38 and the first Logic draw (-32).
-	want.VelVec = types.Ptf(math.Float32frombits(0xc09e44ab), math.Float32frombits(0xbf3bd0a3))
-	want.PosVec, want.NewPos = obj.PrevPos, obj.PrevPos
+	want.HorizontalVelocity = types.Ptf(math.Float32frombits(0xc09e44ab), math.Float32frombits(0xbf3bd0a3))
+	want.WorldPosition, want.NextPosition = obj.PreviousPosition, obj.PreviousPosition
 	Nox_xxx_moveUpdateSpecial_517970 = func(receiver *server.Object) {
 		calls++
 		if receiver != obj || *receiver != want || world.Rand.Logic.Index() != 1 {
@@ -56,7 +56,7 @@ func TestChakramRandomReflectPublicC4EB3E0(t *testing.T) {
 
 	chakramRandomReflectCallC4EB3E0(obj)
 	if *obj != want || calls != 1 || world.Rand.Logic.Index() != 1 || world.Rand.Other.Index() != 19 {
-		t.Fatalf("C reflection velocity %v, movement calls %d, RNG indexes %d/%d", obj.VelVec, calls,
+		t.Fatalf("C reflection velocity %v, movement calls %d, RNG indexes %d/%d", obj.HorizontalVelocity, calls,
 			world.Rand.Logic.Index(), world.Rand.Other.Index())
 	}
 }

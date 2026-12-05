@@ -153,8 +153,8 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 		otherSpell.Before[i], otherSpell.After[i] = byte(0x81+i), byte(0x67-i)
 	}
 	update.Data.Player = &info.Player
-	source.Object = server.Object{ObjClass: object.ClassPlayer, TypeInd: 713, UpdateData: unsafe.Pointer(&update.Data), PosVec: types.Ptf(100, 200)}
-	other.Object = server.Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(7, 11)}
+	source.Object = server.Object{ObjClass: object.ClassPlayer, TypeInd: 713, UpdateData: unsafe.Pointer(&update.Data), WorldPosition: types.Ptf(100, 200)}
+	other.Object = server.Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(7, 11)}
 	const shield = server.ENCHANT_REFLECTIVE_SHIELD
 	const unrelated = server.ENCHANT_LIGHT
 	source.Object.Buffs = 1 << unrelated
@@ -165,7 +165,7 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 	if monster {
 		source.Object.ObjClass = object.ClassMonster
 		source.Object.UpdateData = nil
-		f.Record.CastOrigin = source.Object.PosVec
+		f.Record.CastOrigin = source.Object.WorldPosition
 	}
 	if mode == "player-word-byte-wrap" {
 		s.SetTickRate(0xffffffff)
@@ -216,7 +216,7 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 		allow(unsafe.Pointer(&source.Object.ObjFlags), unsafe.Sizeof(source.Object.ObjFlags))
 	}
 	if mode == "monster-moved-update" {
-		allow(unsafe.Pointer(&source.Object.PosVec), unsafe.Sizeof(source.Object.PosVec))
+		allow(unsafe.Pointer(&source.Object.WorldPosition), unsafe.Sizeof(source.Object.WorldPosition))
 	}
 	got := ccall.CallIntPtr(legacy.SpellOvalShieldCreatePointer_531490(), f.Record.C())
 	if monster {
@@ -253,7 +253,7 @@ func TestSpellOvalShieldPublicCNativeComposition531490(t *testing.T) {
 		source.Object.ObjFlags |= object.FlagDestroyed
 		wantUpdate = 1
 	case "monster-moved-update":
-		source.Object.PosVec.X += 5
+		source.Object.WorldPosition.X += 5
 		wantUpdate = 1
 	}
 	if got := ccall.CallIntPtr(legacy.SpellOvalShieldUpdatePointer_5314F0(), f.Record.C()); got != wantUpdate {

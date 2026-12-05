@@ -86,7 +86,7 @@ func TestModifierFireEffectQwordOriginal4E0550(t *testing.T) {
 			effect := selfWeaponElectricAllocOriginal(t, ModifierEff{AttackPreHit: ModifierEffFnc{FloatArg: math.Float32frombits(row.Input.Value), IntArg: 0x12345678}})
 			source := selfWeaponElectricAllocOriginal(t, Object{TypeInd: 713, ObjClass: object.ClassPlayer})
 			weapon := selfWeaponElectricAllocOriginal(t, Object{TypeInd: 500, ObjClass: object.ClassWeapon})
-			target := selfWeaponElectricAllocOriginal(t, Object{TypeInd: 1343, ObjClass: object.ClassMonster, Damage: callback, PosVec: types.Ptf(12.75, 19.25)})
+			target := selfWeaponElectricAllocOriginal(t, Object{TypeInd: 1343, ObjClass: object.ClassMonster, Damage: callback, WorldPosition: types.Ptf(12.75, 19.25)})
 			viewer := selfWeaponElectricAllocOriginal(t, Object{ObjClass: object.ClassPlayer})
 			player := selfWeaponElectricAllocOriginal(t, Player{Active: 1, PlayerInd: 0, ViewportHalfWidth: 1000, ViewportHalfHeight: 1000, PlayerUnit: viewer})
 			update := selfWeaponElectricAllocOriginal(t, PlayerUpdateData{Player: player})
@@ -112,7 +112,7 @@ func TestModifierFireEffectQwordOriginal4E0550(t *testing.T) {
 			if row.Input.Mutate {
 				offset := unsafe.Offsetof(effect.AttackPreHit) + unsafe.Offsetof(effect.AttackPreHit.FloatArg)
 				binary.LittleEndian.PutUint32(wantEffect[offset:], math.Float32bits(1))
-				wantTarget.PosVec = types.Ptf(77.5, 88.25)
+				wantTarget.WorldPosition = types.Ptf(77.5, 88.25)
 			}
 			got := make([]observation, 0)
 			handler = func(gotTarget, gotSource, gotWeapon *Object, damage int32, typ object.DamageType) bool {
@@ -125,12 +125,12 @@ func TestModifierFireEffectQwordOriginal4E0550(t *testing.T) {
 				got = append(got, observation{Service: "damage", Damage: uint32(damage), Type: int(typ)})
 				if row.Input.Mutate {
 					effect.AttackPreHit.FloatArg = 1
-					target.PosVec = types.Ptf(77.5, 88.25)
+					target.WorldPosition = types.Ptf(77.5, 88.25)
 				}
 				return row.Input.Accepted
 			}
 			s.Audio.OnSound(func(id sound.ID, kind int, obj *Object, pos types.Pointf) {
-				if obj != target || pos != target.PosVec || s.Audio.head == nil {
+				if obj != target || pos != target.WorldPosition || s.Audio.head == nil {
 					t.Fatal("object audio identity, live position or emission changed")
 				}
 				packet := s.NetList.ByInd(0, netlist.Kind1).Get()
@@ -151,7 +151,7 @@ func TestModifierFireEffectQwordOriginal4E0550(t *testing.T) {
 			audioCount := 0
 			s.Audio.EachEvent(func(event *AudioEvent) {
 				audioCount++
-				if event.Sound != sound.SoundWeaponEffectFire || event.Obj != target || event.Pos != target.PosVec || event.Kind != 0 || event.Code != 0 {
+				if event.Sound != sound.SoundWeaponEffectFire || event.Obj != target || event.Pos != target.WorldPosition || event.Kind != 0 || event.Code != 0 {
 					t.Fatalf("audio event = %+v", event)
 				}
 			})

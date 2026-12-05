@@ -201,7 +201,7 @@ func TestUpdateClientPredictLinearNative4CA540HighAddress(t *testing.T) {
 			if got != dr || x != 102 || y != 199 {
 				t.Fatalf("move = (%p, %d, %d), want (%p, 102, 199)", got, x, y, dr)
 			}
-			got.PosVec = image.Pt(x, y)
+			got.WorldPosition = image.Pt(x, y)
 		},
 		visible: func(x, y int) int {
 			calls = append(calls, "visible")
@@ -228,7 +228,7 @@ func TestUpdateClientPredictLinearNative4CA540Removal(t *testing.T) {
 	hooks := clientPredictLinearUpdateHooks4CA540{
 		frame: func() uint32 { return 7 },
 		move: func(got *client.Drawable, x, y int) {
-			got.PosVec = image.Pt(x, y)
+			got.WorldPosition = image.Pt(x, y)
 		},
 		visible: func(int, int) int { return 0 },
 		remove: func(got *client.Drawable) {

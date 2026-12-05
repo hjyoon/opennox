@@ -22,7 +22,7 @@ func TestDefaultDamagePlayerCloudPoison4E0B30SignedTail(t *testing.T) {
 					v.Buffs |= 1 << 26
 					updateBefore := *v.UpdateDataPlayer()
 					var events []string
-					position := w.PrevPos
+					position := w.PreviousPosition
 					if a == nil {
 						position = types.Pointf{}
 					}

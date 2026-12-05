@@ -24,7 +24,7 @@ func TestMonsterCastDirect541300NativeRecordsAndCastResult(t *testing.T) {
 				}
 				unit.ObjClass |= object.Class(0x81220000)
 				unit.ObjSubClass, unit.Direction1, unit.Direction2 = 0x12345, 7, 8
-				unit.PosVec = types.Ptf(10, 20)
+				unit.WorldPosition = types.Ptf(10, 20)
 				arg := &SpellAcceptArg{Obj: unit, Pos: types.Ptf(15, 25)}
 				before := *unit
 				calls := 0
@@ -77,7 +77,7 @@ func TestMonsterCastDirect541300CachedBotFlagAndLiveReverseLink(t *testing.T) {
 			if mode == "set cached bot" {
 				cached.StatusFlags = 0
 			}
-			arg := &SpellAcceptArg{Obj: unit, Pos: unit.PosVec}
+			arg := &SpellAcceptArg{Obj: unit, Pos: unit.WorldPosition}
 			if !MonsterCastDirect541300(4, unit, arg, func(int32, *Object, *SpellAcceptArg) int32 {
 				switch mode {
 				case "replace player record":

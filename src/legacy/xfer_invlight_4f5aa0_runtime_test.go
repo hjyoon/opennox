@@ -102,8 +102,8 @@ func TestInvLightXferNativeWrite4F5AA0UsesNativeDrawableAndExactWire(t *testing.
 	object.Extent = extent
 	object.NetCode = netCode
 	object.ScriptIDVal = scriptID
-	object.PosVec.X = positionX
-	object.PosVec.Y = positionY
+	object.WorldPosition.X = positionX
+	object.WorldPosition.Y = positionY
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)

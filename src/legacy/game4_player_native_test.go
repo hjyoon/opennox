@@ -202,9 +202,9 @@ func TestGame4WaypointFollowCFloatBoundaryAndLiveCursor(t *testing.T) {
 		u.CustomWaypointRead = 0
 		u.CustomWaypoints[0] = w
 		u.CustomWaypoints[1] = w
-		o.PosVec = tc.pos
-		w.PosVec = tc.target
-		o.ForceVec = types.Pointf{X: 0.1, Y: -0.2}
+		o.WorldPosition = tc.pos
+		w.WorldPosition = tc.target
+		o.MovementForce = types.Pointf{X: 0.1, Y: -0.2}
 		o.SpeedCur = 1.7
 		wantForce := [2]uint32{0x3dcccccd, 0xbe4ccccd}
 		if tc.steer {
@@ -213,7 +213,7 @@ func TestGame4WaypointFollowCFloatBoundaryAndLiveCursor(t *testing.T) {
 		if got := cfixture.Game4WaypointC(o, 3, 0, 0); got != bool2int(tc.steer) {
 			t.Fatalf("steer from %+v to %+v = %d, want %t", tc.pos, tc.target, got, tc.steer)
 		}
-		gotForce := [2]uint32{math.Float32bits(o.ForceVec.X), math.Float32bits(o.ForceVec.Y)}
+		gotForce := [2]uint32{math.Float32bits(o.MovementForce.X), math.Float32bits(o.MovementForce.Y)}
 		if gotForce != wantForce || tc.steer && o.Direction2 != 17 {
 			t.Fatalf("force from %+v to %+v = %08x, want %08x, direction %d", tc.pos, tc.target, gotForce, wantForce, o.Direction2)
 		}

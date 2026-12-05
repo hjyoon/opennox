@@ -42,14 +42,14 @@ func (s *Server) monsterMainProgressTail547210(unit *Object, update *MonsterUpda
 		// 00547A19..00547A35 retains each operation at precision 53.
 		// Gameplay's 0043E2C1 control word selects round-toward-zero;
 		// preserve those boundaries without contracting the sum into FMA.
-		dx := monsterMoveToRunAddChop53_544434(float64(math.Float32frombits(update.MoveProgressXBits)), -float64(unit.PosVec.X))
-		dy := monsterMoveToRunAddChop53_544434(float64(math.Float32frombits(update.MoveProgressYBits)), -float64(unit.PosVec.Y))
+		dx := monsterMoveToRunAddChop53_544434(float64(math.Float32frombits(update.MoveProgressXBits)), -float64(unit.WorldPosition.X))
+		dy := monsterMoveToRunAddChop53_544434(float64(math.Float32frombits(update.MoveProgressYBits)), -float64(unit.WorldPosition.Y))
 		ySquared := monsterMoveToRunSquareChop53_544434(dy)
 		xSquared := monsterMoveToRunSquareChop53_544434(dx)
 		if monsterMoveToRunAddChop53_544434(ySquared, xSquared) > 225 {
 			update.MoveProgressFrame = s.Frame()
-			update.MoveProgressXBits = math.Float32bits(unit.PosVec.X)
-			update.MoveProgressYBits = math.Float32bits(unit.PosVec.Y)
+			update.MoveProgressXBits = math.Float32bits(unit.WorldPosition.X)
+			update.MoveProgressYBits = math.Float32bits(unit.WorldPosition.Y)
 		} else if s.Frame()-update.MoveProgressFrame > s.TickRate()>>1 {
 			return s.monsterMainFrustrated547210(unit, update, runtime)
 		}

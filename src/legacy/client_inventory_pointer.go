@@ -236,8 +236,8 @@ func clientInventoryCheckWorldTarget(screen *ntype.Point32) {
 		return
 	}
 	center := ViewportScreenToWorld_473970(image.Pt(int(clientDisplayStorageNative.width)/2, int(clientDisplayStorageNative.height)/2))
-	dx := int32(center.X) - int32(target.PosVec.X)
-	dy := int32(center.Y) - int32(target.PosVec.Y)
+	dx := int32(center.X) - int32(target.WorldPosition.X)
+	dy := int32(center.Y) - int32(target.WorldPosition.Y)
 	if dx*dx+dy*dy > 5625 {
 		printCenteredText445490(inventoryLocalizedString("ObjectTooFar"))
 	}

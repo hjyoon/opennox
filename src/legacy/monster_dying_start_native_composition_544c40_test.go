@@ -215,7 +215,7 @@ func TestMonsterDyingStartNativeComposition544C40(t *testing.T) {
 	expectedUnit, expectedUpdate, expectedExtra := beforeUnit, beforeUpdate, beforeExtra
 	want := ref.Result.State
 	expectedUnit.ObjClass, expectedUnit.ObjSubClass, expectedUnit.ObjFlags = object.Class(want.Class), object.SubClass(want.Subclass), object.Flags(want.Flags)
-	expectedUnit.PosVec = types.Ptf(want.Position[0], want.Position[1])
+	expectedUnit.WorldPosition = types.Ptf(want.Position[0], want.Position[1])
 	expectedUnit.UpdateData = unsafe.Pointer(f.updates[want.Update])
 	expectedUpdates := [2]*server.MonsterUpdateData{&expectedUpdate, &expectedExtra.Alternate}
 	for n, v := range want.Updates {

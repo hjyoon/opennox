@@ -65,8 +65,8 @@ func TestDefaultDamageCasterImpactNative4E0B30CRecords(t *testing.T) {
 					case "world":
 						v.ObjClass, v.ObjSubClass = object.ClassObstacle, 0
 					}
-					a.TypeInd, a.PrevPos = 713, types.Ptf(101, 103)
-					w.TypeInd, w.PrevPos = 1399, types.Ptf(17, 19)
+					a.TypeInd, a.PreviousPosition = 713, types.Ptf(101, 103)
+					w.TypeInd, w.PreviousPosition = 1399, types.Ptf(17, 19)
 					switch owner {
 					case "player-self":
 						a.ObjClass, a.UpdateData, w = object.ClassPlayer, unsafe.Pointer(playerUD), a
@@ -98,7 +98,7 @@ func TestDefaultDamageCasterImpactNative4E0B30CRecords(t *testing.T) {
 					if !objectDamageDispatchCallNative(v, a, w, raw, object.DamageImpact) {
 						t.Fatal("native caster IMPACT result")
 					}
-					position := w.PrevPos
+					position := w.PreviousPosition
 					if a == nil {
 						position = types.Pointf{}
 					}

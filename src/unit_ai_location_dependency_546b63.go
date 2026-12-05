@@ -50,10 +50,10 @@ func aiDependencySqrtChop53_546B63(square float64) float64 {
 // monsterDependencyLocationDistance_546B63 preserves conditions 51 and 52 of 00546A70.
 // Read X at PE32 +0x0C before monster X, then Y at +0x10 before monster Y.
 // Read the limit at +0x04 after the retained Y-square, X-square, sum and FSQRT.
-// Direct PosVec reads preserve the original fault when the monster pointer is nil.
+// Direct WorldPosition reads preserve the original fault when the monster pointer is nil.
 func monsterDependencyLocationDistance_546B63(monster *server.Object, condition *server.AIStackItem, closer bool) bool {
-	horizontalDelta := aiDependencyAddChop53_546B63(float64(condition.ArgF32(2)), -float64(monster.PosVec.X))
-	verticalDelta := aiDependencyAddChop53_546B63(float64(condition.ArgF32(3)), -float64(monster.PosVec.Y))
+	horizontalDelta := aiDependencyAddChop53_546B63(float64(condition.ArgF32(2)), -float64(monster.WorldPosition.X))
+	verticalDelta := aiDependencyAddChop53_546B63(float64(condition.ArgF32(3)), -float64(monster.WorldPosition.Y))
 	ySquare := aiDependencySquareChop53_546B63(verticalDelta)
 	xSquare := aiDependencySquareChop53_546B63(horizontalDelta)
 	distance := aiDependencySqrtChop53_546B63(aiDependencyAddChop53_546B63(ySquare, xSquare))

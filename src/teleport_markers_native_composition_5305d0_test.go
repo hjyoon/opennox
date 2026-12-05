@@ -128,7 +128,7 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 		source.Before[i], source.After[i] = byte(0x31+i), byte(0xc7-i)
 		data.Before[i], data.After[i] = byte(0x71+i), byte(0xa7-i)
 	}
-	source.Object = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&data.Data), PosVec: types.Ptf(110, 210)}
+	source.Object = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&data.Data), WorldPosition: types.Ptf(110, 210)}
 	data.Data.TeleportMarkers[slot] = marker
 	shift := uint(slot * 8)
 	data.Data.TeleportMarkerCharges = uint32(0xfedcba98)&^(uint32(255)<<shift) | uint32(charges)<<shift
@@ -177,11 +177,11 @@ func TestSpellTeleportMarkersPublicCNativeComposition5305D0(t *testing.T) {
 	}
 	wake := s.Objs.Pending
 	kind := uint32(s.Types.IndByID("TeleportWake"))
-	if kind == 0 || *cache != kind || wake == nil || wake == previousPending || wake.CollideData == nil || uint32(wake.TypeInd) != kind || wake.ObjOwner != target || wake.PosVec != origin || (*server.TeleportWakeCollideData)(wake.CollideData).Destination != destination || wake.StateFrame != 172 {
+	if kind == 0 || *cache != kind || wake == nil || wake == previousPending || wake.CollideData == nil || uint32(wake.TypeInd) != kind || wake.ObjOwner != target || wake.WorldPosition != origin || (*server.TeleportWakeCollideData)(wake.CollideData).Destination != destination || wake.StateFrame != 172 {
 		t.Fatalf("native wake/cache mismatch: kind=%d cache=%d wake=%p", kind, *cache, wake)
 	}
-	if target.PosVec != destination || target.NewPos != destination || target.PrevPos != destination || !target.Flags().Has(object.FlagPartitioned) || target.Flags().Has(object.FlagDestroyed) {
-		t.Fatalf("native movement/index mismatch: %v/%v/%v flags=%v", target.PosVec, target.NewPos, target.PrevPos, target.Flags())
+	if target.WorldPosition != destination || target.NextPosition != destination || target.PreviousPosition != destination || !target.Flags().Has(object.FlagPartitioned) || target.Flags().Has(object.FlagDestroyed) {
+		t.Fatalf("native movement/index mismatch: %v/%v/%v flags=%v", target.WorldPosition, target.NextPosition, target.PreviousPosition, target.Flags())
 	}
 	if !bytes.Equal(sourceBefore, raw(unsafe.Pointer(source), unsafe.Sizeof(*source))) || !bytes.Equal(expectedData, raw(unsafe.Pointer(data), unsafe.Sizeof(*data))) {
 		t.Fatal("source/marker data/canary mismatch")

@@ -121,7 +121,7 @@ func (w *retreatOriginalWorld545440) expand(v uint32) uintptr {
 func (w *retreatOriginalWorld545440) state() retreatOriginalState545440 {
 	s := retreatOriginalState545440{Update: -1, Health: -1, Cls: uint32(w.objects[0].ObjClass), Buffs: w.objects[0].Buffs, FPS: w.fps, Frame: w.frame, Flags: w.flags}
 	for i, p := range w.objects {
-		s.Positions[i] = [2]uint32{math.Float32bits(p.PosVec.X), math.Float32bits(p.PosVec.Y)}
+		s.Positions[i] = [2]uint32{math.Float32bits(p.WorldPosition.X), math.Float32bits(p.WorldPosition.Y)}
 	}
 	for i := range w.updates {
 		if w.objects[0].UpdateData == unsafe.Pointer(w.updates[i]) {
@@ -210,7 +210,7 @@ func (w *retreatOriginalWorld545440) mutate(c retreatOriginalInput545440, stage 
 			if i&1 != 0 {
 				bits = 0x80000000
 			}
-			p.PosVec = types.Ptf(math.Float32frombits(bits), math.Float32frombits(0x42c80001+uint32(i)))
+			p.WorldPosition = types.Ptf(math.Float32frombits(bits), math.Float32frombits(0x42c80001+uint32(i)))
 		}
 	}
 	if is("fps") {
@@ -250,8 +250,8 @@ func retreatOriginalWorldNew545440(t *testing.T, c retreatOriginalInput545440) *
 		var check func()
 		w.objects[i], check = retreatOriginalAlloc545440[Object](t)
 		w.checks = append(w.checks, check)
-		w.objects[i].PosVec = types.Ptf(math.Float32frombits(c.Positions[i][0]), math.Float32frombits(c.Positions[i][1]))
-		w.objects[i].ForceVec = types.Ptf(math.Float32frombits(0x3f400001), math.Float32frombits(0xbf000001))
+		w.objects[i].WorldPosition = types.Ptf(math.Float32frombits(c.Positions[i][0]), math.Float32frombits(c.Positions[i][1]))
+		w.objects[i].MovementForce = types.Ptf(math.Float32frombits(0x3f400001), math.Float32frombits(0xbf000001))
 		w.objects[i].Direction1, w.objects[i].Direction2, w.objects[i].SpeedCur = 0xabcd, 0xbabe, 2.5
 	}
 	w.objects[0].ObjClass, w.objects[0].Buffs = object.ClassMonster, c.Buffs
@@ -403,7 +403,7 @@ func TestMonsterRetreatOriginalNative545440(t *testing.T) {
 			}
 			want := row.Result.State
 			for i := range beforeObjects {
-				beforeObjects[i].PosVec = types.Ptf(math.Float32frombits(want.Positions[i][0]), math.Float32frombits(want.Positions[i][1]))
+				beforeObjects[i].WorldPosition = types.Ptf(math.Float32frombits(want.Positions[i][0]), math.Float32frombits(want.Positions[i][1]))
 			}
 			beforeObjects[0].ObjClass, beforeObjects[0].Buffs = object.Class(want.Cls), want.Buffs
 			beforeObjects[0].UpdateData, beforeObjects[0].HealthData = unsafe.Pointer(w.updates[want.Update]), w.healths[want.Health]

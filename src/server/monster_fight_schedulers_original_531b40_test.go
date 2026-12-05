@@ -235,7 +235,7 @@ func (f *schedFixture531B40) reset(row *schedRow531B40) {
 			key = "target"
 		}
 		p := c.vector(key + "_pos")
-		u.PosVec = types.Pointf{X: math.Float32frombits(p[0]), Y: math.Float32frombits(p[1])}
+		u.WorldPosition = types.Pointf{X: math.Float32frombits(p[0]), Y: math.Float32frombits(p[1])}
 		u.Shape.Kind = schedShapeKind531B40(c.number(key + "_shape"))
 		u.Shape.Circle.Radius = math.Float32frombits(c.number(key + "_radius"))
 		u.Shape.Box.Width = math.Float32frombits(c.number(key + "_width"))
@@ -347,7 +347,7 @@ func (f *schedFixture531B40) cancelCall(unit *schedObject531B40) {
 		f.updates[cached].Value.AIStackIndex = 22
 	case "move-target":
 		p := c.vector("cancel_target_pos")
-		f.units[1].Value.PosVec = types.Pointf{X: math.Float32frombits(p[0]), Y: math.Float32frombits(p[1])}
+		f.units[1].Value.WorldPosition = types.Pointf{X: math.Float32frombits(p[0]), Y: math.Float32frombits(p[1])}
 	default:
 		panic("unknown original cancel effect")
 	}
@@ -427,7 +427,7 @@ func (f *schedFixture531B40) validate(t *testing.T, outcome schedOutcome531B40, 
 	}
 	(*schedObjectGuard531B40)(unsafe.Pointer(&expected[0][0])).Value.UpdateData = unsafe.Pointer(&f.updates[want.Live].Value)
 	if len(want.TargetAfter) == 2 {
-		(*schedObjectGuard531B40)(unsafe.Pointer(&expected[3][0])).Value.PosVec = types.Pointf{X: math.Float32frombits(want.TargetAfter[0]), Y: math.Float32frombits(want.TargetAfter[1])}
+		(*schedObjectGuard531B40)(unsafe.Pointer(&expected[3][0])).Value.WorldPosition = types.Pointf{X: math.Float32frombits(want.TargetAfter[0]), Y: math.Float32frombits(want.TargetAfter[1])}
 	}
 	if controlOnly {
 		for i, r := range f.regions {

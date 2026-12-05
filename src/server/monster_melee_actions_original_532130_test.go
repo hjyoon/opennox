@@ -461,7 +461,7 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 	u.ObjClass = object.Class(c.number("cls"))
 	u.ObjSubClass = object.SubClass(c.number("subclass"))
 	p := c.vector("unit_pos")
-	u.PosVec = types.Pointf{X: math.Float32frombits(p[0]), Y: math.Float32frombits(p[1])}
+	u.WorldPosition = types.Pointf{X: math.Float32frombits(p[0]), Y: math.Float32frombits(p[1])}
 	u.Direction1 = Dir16(c.number("direction"))
 	u.StateFrame = 97
 	u.Buffs = c.number("buffs")
@@ -544,7 +544,7 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 		f.candidatePlayer[i].Value = PlayerUpdateData{}
 		f.candidateInfo[i].Value = Player{}
 		v := &f.objects[i+1].Value
-		v.PosVec = types.Ptf(float32(330+10*i), 300)
+		v.WorldPosition = types.Ptf(float32(330+10*i), 300)
 		v.UpdateData = unsafe.Pointer(&f.candidateMonster[i].Value)
 		if i == 1 {
 			v.ObjClass = object.ClassPlayer
@@ -557,11 +557,11 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 	case "dead-front":
 		f.objects[1].Value.ObjFlags = object.FlagDead
 	case "behind":
-		f.objects[1].Value.PosVec.X = 310
+		f.objects[1].Value.WorldPosition.X = 310
 	case "zero-vector":
-		f.objects[1].Value.PosVec.X = 320
+		f.objects[1].Value.WorldPosition.X = 320
 	case "angle-boundary":
-		f.objects[1].Value.PosVec = types.Ptf(321, 301.7320508)
+		f.objects[1].Value.WorldPosition = types.Ptf(321, 301.7320508)
 	}
 	if !control && f.nativeAvailable() {
 		setter, ok := any(u).(meleeWeaponSetter532130)

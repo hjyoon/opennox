@@ -658,9 +658,9 @@ func (s *Server) QueuePointFXForVisiblePlayers_523030(effectPosition types.Point
 		player := unit.UpdateDataPlayer().Player
 		var viewportCenter types.Pointf
 		if player.StatusFlags&0x3 != 0 && player.CameraFollowObj != nil {
-			viewportCenter = player.CameraFollowObj.PosVec
+			viewportCenter = player.CameraFollowObj.WorldPosition
 		} else {
-			viewportCenter = unit.PosVec
+			viewportCenter = unit.WorldPosition
 		}
 		// 00583A88 supplies the margin for point and ray effect visibility.
 		halfWidth := float64(player.ViewportHalfWidth)
@@ -761,9 +761,9 @@ func (s *Server) QueueRayFXForVisiblePlayers_523340(from, to image.Point, packet
 		player := unit.UpdateDataPlayer().Player
 		var viewportCenter types.Pointf
 		if player.StatusFlags&3 != 0 && player.CameraFollowObj != nil {
-			viewportCenter = player.CameraFollowObj.PosVec
+			viewportCenter = player.CameraFollowObj.WorldPosition
 		} else {
-			viewportCenter = unit.PosVec
+			viewportCenter = unit.WorldPosition
 		}
 		halfWidth := float64(player.ViewportHalfWidth)
 		fromOutcode := 0

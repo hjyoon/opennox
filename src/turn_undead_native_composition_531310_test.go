@@ -124,13 +124,13 @@ func TestSpellTurnUndeadPublicCNativeComposition531310(t *testing.T) {
 		caster.Before[i], caster.After[i] = byte(0x31+i), byte(0xc7-i)
 		anchor.Before[i], anchor.After[i] = byte(0x71+i), byte(0xa7-i)
 	}
-	caster.Object = server.Object{ObjClass: object.ClassSimple, PosVec: types.Ptf(100, 200)}
-	anchor.Object = server.Object{ObjClass: object.ClassSimple, PosVec: types.Ptf(300, 400)}
+	caster.Object = server.Object{ObjClass: object.ClassSimple, WorldPosition: types.Ptf(100, 200)}
+	anchor.Object = server.Object{ObjClass: object.ClassSimple, WorldPosition: types.Ptf(300, 400)}
 	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_TURN_UNDEAD), Level: 1, Source: &caster.Object, Caster: &caster.Object, GlyphAnchor: &anchor.Object, EffectData0: 0x55aa, CastOrigin: types.Ptf(11.5, -22.25), ExpirationFrame: 0x87654321, StateFlags: 0x77556601}
-	point, owner := caster.Object.PosVec, &caster.Object
+	point, owner := caster.Object.WorldPosition, &caster.Object
 	if family == "anchor" || family == "glyph" {
 		f.Record.GlyphCastMode = 1
-		point = anchor.Object.PosVec
+		point = anchor.Object.WorldPosition
 	}
 	if family == "glyph" {
 		f.Record.Caster = nil
@@ -161,7 +161,7 @@ func TestSpellTurnUndeadPublicCNativeComposition531310(t *testing.T) {
 	var killers [43]*server.Object
 	count := 0
 	for o := s.Objs.Pending; o != nil; o = o.ObjNext {
-		if count >= 43 || o.TypeInd != uint16(typeID) || o.CollideData == nil || (*server.UndeadKillerCollideData)(o.CollideData).Spell != &f.Record || o.ObjOwner != owner || o.PosVec != point || o.Direction1 != o.Direction2 || uint16(o.Direction1)%6 != 0 || uint16(o.Direction1) > 252 || o.LinearDrag != 0 || math.Abs(math.Hypot(float64(o.VelVec.X), float64(o.VelVec.Y))-4) > 1e-5 {
+		if count >= 43 || o.TypeInd != uint16(typeID) || o.CollideData == nil || (*server.UndeadKillerCollideData)(o.CollideData).Spell != &f.Record || o.ObjOwner != owner || o.WorldPosition != point || o.Direction1 != o.Direction2 || uint16(o.Direction1)%6 != 0 || uint16(o.Direction1) > 252 || o.LinearDrag != 0 || math.Abs(math.Hypot(float64(o.HorizontalVelocity.X), float64(o.HorizontalVelocity.Y))-4) > 1e-5 {
 			t.Fatal("actual native projectile/collision/owner state")
 		}
 		i := int(o.Direction1) / 6

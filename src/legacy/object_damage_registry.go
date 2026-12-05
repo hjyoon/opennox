@@ -262,7 +262,7 @@ func playerDamageRuntime4E17B0(s *server.Server) server.PlayerDamageRuntime4E17B
 		},
 		BlockDirection: func(target *server.Object, attackPos types.Pointf) bool {
 			return Nox_server_testTwoPointsAndDirection_4E6E50(
-				target.PosVec, int16(target.Direction1), attackPos,
+				target.WorldPosition, int16(target.Direction1), attackPos,
 			)&1 != 0
 		},
 		BerserkShieldBlock: func(target *server.Object) bool {

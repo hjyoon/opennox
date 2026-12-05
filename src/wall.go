@@ -243,7 +243,7 @@ scanWallCells:
 				if s.Walls.GetWallAtGrid(image.Pt(gridXIndex, gridYIndex)) != nil {
 					damageCenter := func() types.Pointf {
 						if directionalAttack {
-							return source.PosVec
+							return source.WorldPosition
 						}
 						return origin
 					}()

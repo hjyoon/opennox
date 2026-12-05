@@ -31,13 +31,13 @@ func TestMoverUpdateNativeBookcase6AxisAlignedWaypoints54F740(t *testing.T) {
 					target := playerCloudGreatSwordAllocateR78[Object](t)
 					data := playerCloudGreatSwordAllocateR78[MoverUpdateData](t)
 					*source = Object{serverHandle: s.handle, ObjFlags: object.Flags(moverUpdateActiveFlag54F740), UpdateData: unsafe.Pointer(data)}
-					*target = Object{serverHandle: s.handle, ObjFlags: object.Flags(moverUpdateTargetRequiredFlag54F740), PosVec: point(1554, 4746)}
+					*target = Object{serverHandle: s.handle, ObjFlags: object.Flags(moverUpdateTargetRequiredFlag54F740), WorldPosition: point(1554, 4746)}
 					*data = MoverUpdateData{SpeedUnitsBits: math.Float32frombits(20), StartWaypointIndex: 137, TargetExtent: 1974}
 					positions := []types.Pointf{point(1554, 4747), point(1566, 4759), point(1591, 4734)}
 					waypoints := make(map[uint32]*Waypoint)
 					for i, pos := range positions {
 						wp := playerCloudGreatSwordAllocateR78[Waypoint](t)
-						*wp = Waypoint{Index: uint32(137 + i), PosVec: pos}
+						*wp = Waypoint{Index: uint32(137 + i), WorldPosition: pos}
 						waypoints[wp.Index] = wp
 						if i > 0 {
 							prev := waypoints[wp.Index-1]
@@ -58,7 +58,7 @@ func TestMoverUpdateNativeBookcase6AxisAlignedWaypoints54F740(t *testing.T) {
 							return 0
 						},
 						move: func(obj *Object, pos types.Pointf) {
-							obj.PosVec, obj.NewPos, obj.PrevPos = pos, pos, pos
+							obj.WorldPosition, obj.NextPosition, obj.PreviousPosition = pos, pos, pos
 						},
 						removeUpdatable: func(obj *Object) {
 							if obj != source {
@@ -74,17 +74,17 @@ func TestMoverUpdateNativeBookcase6AxisAlignedWaypoints54F740(t *testing.T) {
 							visited = append(visited, wp.Index)
 						}
 						if data.MovementState == 1 {
-							source.PosVec = source.PosVec.Add(source.VelVec)
+							source.WorldPosition = source.WorldPosition.Add(source.HorizontalVelocity)
 						}
 						if data.DestinationWaypointPointerPE32 != 0 || data.PreviousWaypointPointerPE32 != 0 || data.TargetObjectPointerPE32 != 0 || data.TargetExtent != 1974 {
 							t.Fatal("native movement corrupted the fixed PE32 record")
 						}
 					}
-					if data.MovementState != 3 || target.PosVec != positions[2] || !reflect.DeepEqual(visited, []uint32{137, 138, 139}) {
-						t.Fatalf("state/position/path = %d/%v/%v; want stopped at %v through [137 138 139]", data.MovementState, target.PosVec, visited, positions[2])
+					if data.MovementState != 3 || target.WorldPosition != positions[2] || !reflect.DeepEqual(visited, []uint32{137, 138, 139}) {
+						t.Fatalf("state/position/path = %d/%v/%v; want stopped at %v through [137 138 139]", data.MovementState, target.WorldPosition, visited, positions[2])
 					}
 					moverUpdateNative54F740(source, deps)
-					if removed != 1 || target.PosVec != positions[2] {
+					if removed != 1 || target.WorldPosition != positions[2] {
 						t.Fatal("terminal controller did not stop without moving the bookcase")
 					}
 				})

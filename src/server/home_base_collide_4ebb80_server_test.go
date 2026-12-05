@@ -62,9 +62,9 @@ func TestHomeBaseCollide4EBB80NativeLayout(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantType},
 		{"Object.TeamVal", unsafe.Offsetof(Object{}.TeamVal), wantTeam},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
-		{"Object.VelVec", unsafe.Offsetof(Object{}.VelVec), wantVelocity},
-		{"Object.ForceVec", unsafe.Offsetof(Object{}.ForceVec), wantForce},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
+		{"Object.VelVec", unsafe.Offsetof(Object{}.HorizontalVelocity), wantVelocity},
+		{"Object.ForceVec", unsafe.Offsetof(Object{}.MovementForce), wantForce},
 		{"Object.Pos24", unsafe.Offsetof(Object{}.ExternalAccel), wantPos24},
 		{"Object.ObjNext", unsafe.Offsetof(Object{}.ObjNext), wantNext},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
@@ -94,16 +94,16 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 	}
 	ballUpdate := &GameBallUpdateData4EA800{LastCarrier: carrier}
 	ball := &Object{
-		TypeInd:       0x2222,
-		PosVec:        types.Ptf(10, 20),
-		VelVec:        types.Ptf(1, 2),
-		ForceVec:      types.Ptf(3, 4),
-		ExternalAccel: types.Ptf(5, 6),
-		UpdateData:    unsafe.Pointer(ballUpdate),
+		TypeInd:            0x2222,
+		WorldPosition:      types.Ptf(10, 20),
+		HorizontalVelocity: types.Ptf(1, 2),
+		MovementForce:      types.Ptf(3, 4),
+		ExternalAccel:      types.Ptf(5, 6),
+		UpdateData:         unsafe.Pointer(ballUpdate),
 	}
 	homeBase := &Object{TeamVal: ObjectTeam{ID: 7}}
 	plain := &Object{TypeInd: 1}
-	marker := &Object{TypeInd: 0x3333, PosVec: types.Ptf(30, 40)}
+	marker := &Object{TypeInd: 0x3333, WorldPosition: types.Ptf(30, 40)}
 	plain.ObjNext = marker
 	firstCalls := 0
 	collision := &types.Pointf{X: 0x123, Y: -0x456}
@@ -168,7 +168,7 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 			return 0xaaaaaaaa
 		}
 		events = append(events, "respawn-fx")
-		if code != homeBaseRespawnPointFX4EBB80 || pos != marker.PosVec {
+		if code != homeBaseRespawnPointFX4EBB80 || pos != marker.WorldPosition {
 			t.Fatalf("respawn FX = %d/%v", code, pos)
 		}
 		return 0xf1234567
@@ -197,10 +197,10 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 	}
 	deps.moveTo = func(got *Object, pos types.Pointf) {
 		events = append(events, "move")
-		if got != ball || pos != marker.PosVec {
+		if got != ball || pos != marker.WorldPosition {
 			t.Fatalf("move = %p/%v", got, pos)
 		}
-		got.PosVec = pos
+		got.WorldPosition = pos
 	}
 
 	got := handleFlagBallHomeBaseCollisionNative_4EBB80(homeBase, ball, collision, deps)
@@ -213,14 +213,14 @@ func TestHomeBaseCollideNative4EBB80BindsNativeFields(t *testing.T) {
 	if team.Score != math.MinInt32 || player.Score != 42 {
 		t.Fatalf("scores = team %d/player %d", team.Score, player.Score)
 	}
-	if ball.PosVec != marker.PosVec {
-		t.Fatalf("ball position = %v, want %v", ball.PosVec, marker.PosVec)
+	if ball.WorldPosition != marker.WorldPosition {
+		t.Fatalf("ball position = %v, want %v", ball.WorldPosition, marker.WorldPosition)
 	}
-	if ball.VelVec != (types.Pointf{}) || ball.ForceVec.X != 0 || ball.ExternalAccel.Y != 0 {
-		t.Fatalf("cleared motion = vel %v/force %v/pos24 %v", ball.VelVec, ball.ForceVec, ball.ExternalAccel)
+	if ball.HorizontalVelocity != (types.Pointf{}) || ball.MovementForce.X != 0 || ball.ExternalAccel.Y != 0 {
+		t.Fatalf("cleared motion = vel %v/force %v/pos24 %v", ball.HorizontalVelocity, ball.MovementForce, ball.ExternalAccel)
 	}
-	if ball.ForceVec.Y != 4 || ball.ExternalAccel.X != 5 {
-		t.Fatalf("untouched motion = force.y %v/pos24.x %v", ball.ForceVec.Y, ball.ExternalAccel.X)
+	if ball.MovementForce.Y != 4 || ball.ExternalAccel.X != 5 {
+		t.Fatalf("untouched motion = force.y %v/pos24.x %v", ball.MovementForce.Y, ball.ExternalAccel.X)
 	}
 	if *collision != (types.Pointf{X: 0x123, Y: -0x456}) {
 		t.Fatalf("collision was modified: %v", *collision)

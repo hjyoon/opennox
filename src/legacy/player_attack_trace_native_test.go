@@ -27,7 +27,7 @@ func TestUnitRadiusNativeCABI518040(t *testing.T) {
 	center := game4ConsumerValue(t, types.Ptf(1000, 1000))
 	probe := game4ConsumerValue(t, unitRadiusProbe518040{})
 	unit := game4ConsumerValue(t, server.Object{
-		ObjFlags: object.FlagActive, PosVec: types.Ptf(1030, 1000), NewPos: types.Ptf(1030, 1000),
+		ObjFlags: object.FlagActive, WorldPosition: types.Ptf(1030, 1000), NextPosition: types.Ptf(1030, 1000),
 	})
 	unit.Shape.Kind, unit.Shape.Circle.Radius, unit.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 5, 25
 	world.Map.AddObjectToIndex(unit)
@@ -54,7 +54,7 @@ func TestUnitRadiusNativeCABI518040(t *testing.T) {
 	}
 
 	boxPos := types.Ptf(1004, 1001)
-	box := game4ConsumerValue(t, server.Object{PosVec: boxPos, NewPos: boxPos})
+	box := game4ConsumerValue(t, server.Object{WorldPosition: boxPos, NextPosition: boxPos})
 	box.Shape.Kind, box.Shape.Box.Width, box.Shape.Box.Height = server.ShapeKindBox, 8, 6
 	box.Shape.Box.Calc()
 	callUnitRadiusCandidateC5180B0(box, center, 35, probe)
@@ -91,8 +91,8 @@ func TestPlayerAttackTraceNativeCABI538330(t *testing.T) {
 	previous := publicAttackTrace538330
 	t.Cleanup(func() { publicAttackTrace538330 = previous })
 
-	owner := game4ConsumerValue(t, server.Object{PosVec: types.Ptf(1000, 1000)})
-	candidate := game4ConsumerValue(t, server.Object{PosVec: types.Ptf(1030, 1000)})
+	owner := game4ConsumerValue(t, server.Object{WorldPosition: types.Ptf(1000, 1000)})
+	candidate := game4ConsumerValue(t, server.Object{WorldPosition: types.Ptf(1030, 1000)})
 	attack := game4ConsumerValue(t, server.PlayerAttackData538330{Owner: owner, Damage: 12.5, DirectionMask: 1})
 	if unsafe.Sizeof(uintptr(0)) > 4 {
 		for _, p := range []unsafe.Pointer{owner.CObj(), candidate.CObj(), unsafe.Pointer(attack)} {
@@ -135,12 +135,12 @@ func TestPlayerAttackTraceNativeCABI538330(t *testing.T) {
 			return true
 		})
 	candidate.ObjFlags = object.FlagActive
-	candidate.NewPos = candidate.PosVec
+	candidate.NextPosition = candidate.WorldPosition
 	candidate.Shape.Kind, candidate.Shape.Circle.Radius, candidate.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 5, 25
 	candidate.Damage = damageFn
 	s.Map.AddObjectToIndex(candidate)
 	t.Cleanup(func() { s.Map.RemoveObjectFromIndex(candidate) })
-	attack.Position, attack.Radius = owner.PosVec, 35
+	attack.Position, attack.Radius = owner.WorldPosition, 35
 	publicAttackTrace538330 = want
 	if result := callAttackTraceC538330(owner, attack, true); result != 1 || hits != 1 || publicAttackTrace538330 != want {
 		t.Fatalf("live C root returned %d, damage calls=%d, scratch=%+v", result, hits, publicAttackTrace538330)

@@ -18,7 +18,7 @@ func TestUpdateCloudDrawable4CE1D0HighAddress(t *testing.T) {
 		{name: "small cloud", radius: 35},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			source := &client.Drawable{PosVec: image.Pt(1234, 5678)}
+			source := &client.Drawable{WorldPosition: image.Pt(1234, 5678)}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= uintptr(^uint32(0)) {
 				t.Skipf("allocator returned a low address: %p", source)
 			}
@@ -82,7 +82,7 @@ func TestUpdateCloudDrawable4CE1D0HighAddress(t *testing.T) {
 				spawn: func(typ int, pos image.Point) *client.Drawable {
 					calls = append(calls, "spawn")
 					dir := sincosTable16[64]
-					wantPos := source.PosVec.Add(image.Pt(tc.radius*dir.X/16, tc.radius*dir.Y/16))
+					wantPos := source.WorldPosition.Add(image.Pt(tc.radius*dir.X/16, tc.radius*dir.Y/16))
 					if typ != 41 || pos != wantPos {
 						t.Fatalf("spawn = type %d at %v, want type 41 at %v", typ, pos, wantPos)
 					}

@@ -13,7 +13,7 @@ import (
 func moveToMonsterTestObject5443F0(t *testing.T) *Object {
 	t.Helper()
 	unit := passiveMonsterTestObject547210(t)
-	unit.PosVec = types.Ptf(100, 200)
+	unit.WorldPosition = types.Ptf(100, 200)
 	unit.SpeedBase = 2
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0

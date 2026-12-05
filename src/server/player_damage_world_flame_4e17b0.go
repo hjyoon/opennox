@@ -99,7 +99,7 @@ func playerDamageWorldFlame4E17B0(
 	if source != nil {
 		// 004E1A49 precedes exclusions; attribution instead reads the live
 		// source type at 004E1AA8. A nil source skips this entire prefix.
-		pos := flame.PrevPos
+		pos := flame.PreviousPosition
 		if r.BlockSourceExcluded == nil {
 			return reject("missing world FLAME exclusion service")
 		}

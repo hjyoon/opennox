@@ -182,7 +182,7 @@ func TestLuaCompatAudioEffectNativeQueueAndPackets(t *testing.T) {
 						t.Cleanup(freeUnit)
 						*unit = server.Object{
 							ObjClass: object.ClassMonster, ObjFlags: object.FlagEnabled,
-							IDPtr: unsafe.Pointer(id), PosVec: types.Ptf(-640.75, 19.5), Extent: 0xe1234567,
+							IDPtr: unsafe.Pointer(id), WorldPosition: types.Ptf(-640.75, 19.5), Extent: 0xe1234567,
 						}
 						if position == "destroyed-object" {
 							unit.ObjFlags |= object.FlagDestroyed
@@ -218,7 +218,7 @@ func TestLuaCompatAudioEffectNativeQueueAndPackets(t *testing.T) {
 						case "nil":
 							pos, luaPos = nil, "nil"
 						case "object", "destroyed-object":
-							pos, luaPos, point = scrObject{asObjectS(unit)}, "source", unit.PosVec
+							pos, luaPos, point = scrObject{asObjectS(unit)}, "source", unit.WorldPosition
 						case "custom-positioner":
 							pos, point = probe, probe.point
 						}

@@ -86,8 +86,8 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 			for i := range objects {
 				objects[i] = manaBombOriginalAllocation530F90[Object](t)
 				*objects[i] = Object{ObjClass: object.ClassPlayer, Mass: 17.5 + float32(i),
-					VelVec:   types.Ptf(float32(1+i), float32(2+i)),
-					ForceVec: types.Ptf(float32(3+i), float32(4+i)), ExternalAccel: types.Ptf(float32(5+i), float32(6+i))}
+					HorizontalVelocity: types.Ptf(float32(1+i), float32(2+i)),
+					MovementForce:      types.Ptf(float32(3+i), float32(4+i)), ExternalAccel: types.Ptf(float32(5+i), float32(6+i))}
 			}
 			index := func(p *Object) int {
 				if p == nil {
@@ -107,8 +107,8 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 				updates[i].ManaCur = 37
 			}
 			updates[0].ManaCur = uint16(u(c, "mana"))
-			objects[0].ObjClass, objects[0].PosVec = object.Class(u(c, "class")), pt(c["caster_pos"])
-			objects[1].PosVec = types.Ptf(211.25, -41.5)
+			objects[0].ObjClass, objects[0].WorldPosition = object.Class(u(c, "class")), pt(c["caster_pos"])
+			objects[1].WorldPosition = types.Ptf(211.25, -41.5)
 			type frame struct {
 				Before [32]byte
 				Record DurSpell
@@ -135,12 +135,12 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 				actors := make([]any, 2)
 				for i, o := range objects[:2] {
 					actors[i] = map[string]any{"class_bits": uint32(o.ObjClass), "mana": updates[i].ManaCur,
-						"mass": math.Float32bits(o.Mass), "pos": pointBits(o.PosVec), "velocity": pointBits(o.VelVec),
-						"force": pointBits(o.ForceVec), "pos24": pointBits(o.ExternalAccel)}
+						"mass": math.Float32bits(o.Mass), "pos": pointBits(o.WorldPosition), "velocity": pointBits(o.HorizontalVelocity),
+						"force": pointBits(o.MovementForce), "pos24": pointBits(o.ExternalAccel)}
 				}
 				return map[string]any{"level": r.Level, "caster": index(r.Caster), "mode": r.GlyphCastMode, "pos": pointBits(r.CastOrigin),
 					"expiry": r.ExpirationFrame, "power": uint32(r.EffectData0), "charge": index(charge), "saved_mass": r.EffectData2, "exploded": r.EffectData3,
-					"cache": cache, "frame": frameNumber, "fps": fps, "walls": walls, "actors": actors, "charge_pos": pointBits(objects[3].PosVec)}
+					"cache": cache, "frame": frameNumber, "fps": fps, "walls": walls, "actors": actors, "charge_pos": pointBits(objects[3].WorldPosition)}
 			}
 			events := make([]map[string]any, 0)
 			calls := make(map[string]uint32)
@@ -166,7 +166,7 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 				case "record-position":
 					r.CastOrigin = types.Ptf(-73.25, 97.125)
 				case "caster-position":
-					objects[0].PosVec = types.Ptf(8193.125, -4097.25)
+					objects[0].WorldPosition = types.Ptf(8193.125, -4097.25)
 				case "power":
 					r.EffectData0 = 0x76543210
 				case "level":
@@ -221,7 +221,7 @@ func TestSpellManaBombOriginalNative530F90(t *testing.T) {
 				},
 				CreateAt: func(p, owner *Object, pos types.Pointf) {
 					event("create", []any{index(p), index(owner), pointBits(pos), 0})
-					p.PosVec = pos
+					p.WorldPosition = pos
 				},
 				LoadCharge: func(*DurSpell) *Object { return charge }, StoreCharge: func(_ *DurSpell, p *Object) { charge = p },
 				DelayedDelete: func(p *Object) { event("delete", []any{index(p)}) },

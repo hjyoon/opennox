@@ -24,7 +24,7 @@ func MonsterPolygonTransition421FF0(unit *server.Object, r MonsterPolygonRuntime
 	}
 	update := unit.UpdateDataMonster()
 	current := update.CurrentPolygonID
-	pos, previous := unit.PosVec, unit.PrevPos
+	pos, previous := unit.WorldPosition, unit.PreviousPosition
 	if current != monsterPolygonUninitialized421FF0 &&
 		polygonCoordinateEqual421FF0(pos.X, previous.X) && polygonCoordinateEqual421FF0(pos.Y, previous.Y) {
 		return

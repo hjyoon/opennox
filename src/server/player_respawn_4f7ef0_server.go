@@ -87,13 +87,13 @@ func playerRespawnNative4F7EF0(
 			return binary.LittleEndian.Uint32(settings.PlayerSkeletons[:])
 		},
 		respawnCorpse: func(unit *Object) {
-			deps.respawnCorpse(&unit.PosVec, int16(unit.Direction1))
+			deps.respawnCorpse(&unit.WorldPosition, int16(unit.Direction1))
 		},
 		loadPositionX: func(unit *Object) float32 {
-			return unit.PosVec.X
+			return unit.WorldPosition.X
 		},
 		loadPositionY: func(unit *Object) float32 {
-			return unit.PosVec.Y
+			return unit.WorldPosition.Y
 		},
 		loadSoulGate: func(update *PlayerUpdateData) *Object {
 			return update.SoulGate
@@ -198,10 +198,10 @@ func soulGateRespawnPointNative4F80C0(
 ) int32 {
 	return soulGateRespawnPoint4F80C0(gate, output, soulGateRespawnPointHooks4F80C0[*Object]{
 		loadPosition: func(gate *Object) types.Pointf {
-			return gate.PosVec
+			return gate.WorldPosition
 		},
 		randomPoint: func(radius float32, gate *Object, output *types.Pointf) {
-			deps.randomPoint(radius, &gate.PosVec, output)
+			deps.randomPoint(radius, &gate.WorldPosition, output)
 		},
 		allowTeleport: deps.allowTeleport,
 	})

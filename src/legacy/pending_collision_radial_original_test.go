@@ -88,9 +88,9 @@ func TestPendingCollisionRadialRootNativeMapOriginal(t *testing.T) {
 				frames[n] = frame
 				o := (*server.Object)(unsafe.Pointer(&frame[32]))
 				objects[n] = o
-				*o = server.Object{ObjFlags: object.FlagActive, Mass: 1, PosVec: types.Ptf(305.1+float32(n)*5, 300.1), Update: unsafe.Pointer(&identityFrame[32]), CollisionNextPE32: 0xffffffff, KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
-				o.NewPos = o.PosVec
-				o.PrevPos = o.PosVec
+				*o = server.Object{ObjFlags: object.FlagActive, Mass: 1, WorldPosition: types.Ptf(305.1+float32(n)*5, 300.1), Update: unsafe.Pointer(&identityFrame[32]), CollisionNextPE32: 0xffffffff, KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
+				o.NextPosition = o.WorldPosition
+				o.PreviousPosition = o.WorldPosition
 				o.Shape.Kind = server.ShapeKindCircle
 				o.Shape.Circle.Radius = 1
 				o.Shape.Circle.RadiusSquared = 1
@@ -150,8 +150,8 @@ func TestPendingCollisionRadialRootNativeMapOriginal(t *testing.T) {
 				for slot, value := range row.Queue.Visits[n] {
 					binary.LittleEndian.PutUint32(before[n][32+unsafe.Offsetof(o.RectVisitGenerations)+uintptr(slot)*4:], value)
 				}
-				binary.LittleEndian.PutUint32(before[n][32+unsafe.Offsetof(o.ForceVec):], row.Objects[n][2])
-				binary.LittleEndian.PutUint32(before[n][36+unsafe.Offsetof(o.ForceVec):], row.Objects[n][3])
+				binary.LittleEndian.PutUint32(before[n][32+unsafe.Offsetof(o.MovementForce):], row.Objects[n][2])
+				binary.LittleEndian.PutUint32(before[n][36+unsafe.Offsetof(o.MovementForce):], row.Objects[n][3])
 				expected := bytes.Clone(before[n])
 				binary.LittleEndian.PutUint32(expected[32+unsafe.Offsetof(o.CollisionNextPE32):], 0)
 				binary.LittleEndian.PutUint32(expected[32+unsafe.Offsetof(o.CollisionQueueFlags):], row.Queue.Status[n])

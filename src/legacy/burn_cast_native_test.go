@@ -77,7 +77,7 @@ type burnCastNativeArena struct {
 
 var burnCastNativeOffsets = [5]uintptr{
 	unsafe.Offsetof(server.Object{}.TypeInd), unsafe.Offsetof(server.Object{}.ObjClass),
-	unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.PosVec) + 4,
+	unsafe.Offsetof(server.Object{}.WorldPosition), unsafe.Offsetof(server.Object{}.WorldPosition) + 4,
 	unsafe.Offsetof(server.Object{}.UpdateData),
 }
 
@@ -217,7 +217,7 @@ func (a *burnCastNativeArena) words() (out [37]uint32) {
 	copy(out[:2], a.caches[:])
 	at := 2
 	for _, o := range a.objects {
-		values := [5]uint32{uint32(o.TypeInd), uint32(o.ObjClass), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), a.updateRole(o.UpdateData)}
+		values := [5]uint32{uint32(o.TypeInd), uint32(o.ObjClass), math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), a.updateRole(o.UpdateData)}
 		copy(out[at:], values[:])
 		at += 5
 	}
@@ -281,7 +281,7 @@ func TestBurnNativeLayout(t *testing.T) {
 	var arg server.SpellAcceptArg
 	want := [19]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(server.Object{}), unsafe.Sizeof(arg),
 		unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos), unsafe.Offsetof(arg.Pos) + 4,
-		unsafe.Offsetof(server.Object{}.TypeInd), unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.PosVec) + 4,
+		unsafe.Offsetof(server.Object{}.TypeInd), unsafe.Offsetof(server.Object{}.ObjClass), unsafe.Offsetof(server.Object{}.WorldPosition), unsafe.Offsetof(server.Object{}.WorldPosition) + 4,
 		unsafe.Offsetof(server.Object{}.UpdateData), unsafe.Sizeof(server.Object{}.UpdateData),
 		unsafe.Sizeof(server.PlayerUpdateData{}), unsafe.Offsetof(server.PlayerUpdateData{}.Player), unsafe.Sizeof(server.PlayerUpdateData{}.Player),
 		unsafe.Sizeof(server.Player{}), unsafe.Offsetof(server.Player{}.PlayerInd), unsafe.Sizeof(server.Player{}.PlayerInd), unsafe.Sizeof(server.Object{}.TypeInd)}
@@ -386,7 +386,7 @@ func TestBurnNativeOriginal(t *testing.T) {
 							},
 							Spark: func(pos types.Pointf, count byte) {
 								flame := a.object(c.Input.NewSlot)
-								if flame == nil || math.Float32bits(pos.X) != math.Float32bits(flame.PosVec.X) || math.Float32bits(pos.Y) != math.Float32bits(flame.PosVec.Y) {
+								if flame == nil || math.Float32bits(pos.X) != math.Float32bits(flame.WorldPosition.X) || math.Float32bits(pos.Y) != math.Float32bits(flame.WorldPosition.Y) {
 									t.Fatal("spark is not the live allocated flame position")
 								}
 								observe("spark", []any{a.role(flame), math.Float32bits(pos.X), math.Float32bits(pos.Y), uint32(count)}, uint64(c.Input.ServiceResult))

@@ -75,7 +75,7 @@ func (f *e2eGreatSwordMissileFixture) prepare() {
 			e2eError(fmt.Errorf("GreatSword stock item missing"))
 			return
 		}
-		noxServer.CreateObjectAt(f.sword, nil, f.npc.PosVec)
+		noxServer.CreateObjectAt(f.sword, nil, f.npc.WorldPosition)
 		noxServer.ObjectsAddPending()
 		// Ordinary pickup/equip calls are fixture setup, not raw equip flags.
 		if !asObjectS(f.npc).Equip(f.sword) {
@@ -111,13 +111,13 @@ func (f *e2eGreatSwordMissileFixture) held() bool {
 }
 
 func (f *e2eGreatSwordMissileFixture) aim() {
-	vector := f.caster.PosVec.Sub(f.target.PosVec)
+	vector := f.caster.WorldPosition.Sub(f.target.WorldPosition)
 	if !f.front {
 		vector = vector.Mul(-1)
 	}
 	f.target.SetDir(server.DirFromVec(vector))
 	if f.fromNPC {
-		aim := f.target.PosVec.Add(vector.Mul(0.6))
+		aim := f.target.WorldPosition.Add(vector.Mul(0.6))
 		mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(aim.X), int(aim.Y)))
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse, Relative: false})
 	}
@@ -133,7 +133,7 @@ func (f *e2eGreatSwordMissileFixture) beginCast() {
 		return
 	}
 	facing := legacy.Nox_server_testTwoPointsAndDirection_4E6E50(
-		f.target.PosVec, int16(f.target.Direction1), f.caster.PosVec,
+		f.target.WorldPosition, int16(f.target.Direction1), f.caster.WorldPosition,
 	)&1 != 0
 	if facing != f.front {
 		e2eError(fmt.Errorf("GreatSword ordinary aim did not settle: front=%t direction=%d", f.front, f.target.Direction1))
@@ -170,13 +170,13 @@ func (f *e2eGreatSwordMissileFixture) observeAudio(id sound.ID, kind int, owner 
 			f.front, kind, f.blocks, projectile, f.target.HealthData.Cur, f.health))
 		return
 	}
-	towardCaster := f.caster.PosVec.Sub(f.target.PosVec)
-	if projectile.VelVec.X*towardCaster.X+projectile.VelVec.Y*towardCaster.Y <= 0 {
+	towardCaster := f.caster.WorldPosition.Sub(f.target.WorldPosition)
+	if projectile.HorizontalVelocity.X*towardCaster.X+projectile.HorizontalVelocity.Y*towardCaster.Y <= 0 {
 		e2eError(fmt.Errorf("GreatSword did not reverse the real incoming velocity"))
 		return
 	}
 	e2eLog.Printf("GREATSWORD REFLECT: direction=%s level=%d owner=defender velocity=%v HP=%d",
-		f.direction, f.actualLevel, projectile.VelVec, f.health)
+		f.direction, f.actualLevel, projectile.HorizontalVelocity, f.health)
 }
 
 func (f *e2eGreatSwordMissileFixture) observeState() {

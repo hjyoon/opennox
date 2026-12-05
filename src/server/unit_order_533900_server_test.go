@@ -32,21 +32,21 @@ func unitOrderTestMonster533900(s *Server) (*Object, *MonsterUpdateData) {
 	}
 	update.AIStack[0].Action = uint32(ai.ACTION_IDLE)
 	unit := &Object{
-		TypeInd:      0x1234,
-		ObjClass:     object.ClassMonster,
-		ObjSubClass:  object.SubClass(object.MonsterNPC),
-		PosVec:       types.Ptf(41.25, -82.5),
-		Direction1:   Dir16(0x1234),
-		SpeedBase:    unitOrderMovingSpeed5339A0,
-		UpdateData:   unsafe.Pointer(update),
-		serverHandle: s.handle,
+		TypeInd:       0x1234,
+		ObjClass:      object.ClassMonster,
+		ObjSubClass:   object.SubClass(object.MonsterNPC),
+		WorldPosition: types.Ptf(41.25, -82.5),
+		Direction1:    Dir16(0x1234),
+		SpeedBase:     unitOrderMovingSpeed5339A0,
+		UpdateData:    unsafe.Pointer(update),
+		serverHandle:  s.handle,
 	}
 	return unit, update
 }
 
 func TestServerOrderUnit533900NativeActionsAndPointers(t *testing.T) {
 	s := unitOrderTestServer533900(t)
-	source := &Object{PosVec: types.Ptf(301.5, -602.25), serverHandle: s.handle}
+	source := &Object{WorldPosition: types.Ptf(301.5, -602.25), serverHandle: s.handle}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= math.MaxUint32 {
 		t.Fatalf("source pointer = %p, want native address above 4 GiB", source)
 	}
@@ -90,8 +90,8 @@ func TestServerOrderUnit533900NativeActionsAndPointers(t *testing.T) {
 			}
 			switch tc.action {
 			case ai.ACTION_GUARD:
-				if got := head.ArgPos(0); got != unit.PosVec {
-					t.Fatalf("guard position = %v, want %v", got, unit.PosVec)
+				if got := head.ArgPos(0); got != unit.WorldPosition {
+					t.Fatalf("guard position = %v, want %v", got, unit.WorldPosition)
 				}
 				if got := head.ArgU32(2); got != uint32(unit.Direction1) {
 					t.Fatalf("guard direction = %#x, want %#x", got, unit.Direction1)
@@ -100,8 +100,8 @@ func TestServerOrderUnit533900NativeActionsAndPointers(t *testing.T) {
 					t.Fatalf("guard sight bits = %#08x, want 0x437a0000", got)
 				}
 			case ai.ACTION_ESCORT:
-				if got := head.ArgPos(0); got != source.PosVec {
-					t.Fatalf("escort position = %v, want %v", got, source.PosVec)
+				if got := head.ArgPos(0); got != source.WorldPosition {
+					t.Fatalf("escort position = %v, want %v", got, source.WorldPosition)
 				}
 				if got := head.ArgObj(2); got != source {
 					t.Fatalf("escort source = %p, want native pointer %p", got, source)

@@ -49,8 +49,8 @@ func TestProjectileTrace537850NativeIndexedSmallCollider(t *testing.T) {
 			origin := types.Ptf(300, 300)
 			endpoint := origin.Add(delta)
 			position := origin.Add(delta.Mul(1 / steps))
-			*source = Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, PosVec: origin, NewPos: endpoint, Collide: unsafe.Pointer(token), BounceScaleBits: 0x13572468}
-			*target = Object{ObjClass: object.ClassObstacle | object.ClassImmobile, ObjFlags: object.FlagActive | object.FlagMissileHit, PosVec: position, NewPos: position, Collide: unsafe.Pointer(token), BounceScaleBits: 0x87654321}
+			*source = Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, WorldPosition: origin, NextPosition: endpoint, Collide: unsafe.Pointer(token), BounceScaleBits: 0x13572468}
+			*target = Object{ObjClass: object.ClassObstacle | object.ClassImmobile, ObjFlags: object.FlagActive | object.FlagMissileHit, WorldPosition: position, NextPosition: position, Collide: unsafe.Pointer(token), BounceScaleBits: 0x87654321}
 			target.Shape.Kind = ShapeKindCircle
 			target.Shape.Circle.Radius = .2
 			target.Shape.Circle.RadiusSquared = .04
@@ -141,8 +141,8 @@ func TestProjectileTrace537850StartupOriginal(t *testing.T) {
 			target, freeTarget := alloc.NewHigh(Object{})
 			t.Cleanup(freeSource)
 			t.Cleanup(freeTarget)
-			*source = Object{PosVec: point(i.Position), NewPos: point(i.NewPosition), BounceScaleBits: 0x12345678}
-			*target = Object{PosVec: point(i.TargetPosition), BounceScaleBits: 0x87654321}
+			*source = Object{WorldPosition: point(i.Position), NextPosition: point(i.NewPosition), BounceScaleBits: 0x12345678}
+			*target = Object{WorldPosition: point(i.TargetPosition), BounceScaleBits: 0x87654321}
 			for _, p := range []*Object{source, target} {
 				if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(p)) <= math.MaxUint32 {
 					t.Fatal("native trace object below 4 GiB")
@@ -154,16 +154,16 @@ func TestProjectileTrace537850StartupOriginal(t *testing.T) {
 				binary.LittleEndian.PutUint32(buf[int(offset):], words[0])
 				binary.LittleEndian.PutUint32(buf[int(offset)+4:], words[1])
 			}
-			writePoint(expectedSource, unsafe.Offsetof(source.PosVec), row.Position)
-			writePoint(expectedSource, unsafe.Offsetof(source.NewPos), row.NewPosition)
-			writePoint(expectedTarget, unsafe.Offsetof(target.PosVec), row.TargetPosition)
+			writePoint(expectedSource, unsafe.Offsetof(source.WorldPosition), row.Position)
+			writePoint(expectedSource, unsafe.Offsetof(source.NextPosition), row.NewPosition)
+			writePoint(expectedTarget, unsafe.Offsetof(target.WorldPosition), row.TargetPosition)
 			var events []projectileOriginalEvent537850
 			samples := 0
 			grid := image.Pt(12345, -67890)
 			ready := uint32(7)
 			h := projectileTraceHitHooks537850[*Object]{
-				loadPosX: func(o *Object) float32 { return o.PosVec.X }, loadPosY: func(o *Object) float32 { return o.PosVec.Y }, loadNewPosX: func(o *Object) float32 { return o.NewPos.X }, loadNewPosY: func(o *Object) float32 { return o.NewPos.Y },
-				storeNewPosX: func(o *Object, v float32) { o.NewPos.X = v }, storeNewPosY: func(o *Object, v float32) { o.NewPos.Y = v }, loadObjectPosX: func(o *Object) float32 { return o.PosVec.X }, loadObjectPosY: func(o *Object) float32 { return o.PosVec.Y },
+				loadPosX: func(o *Object) float32 { return o.WorldPosition.X }, loadPosY: func(o *Object) float32 { return o.WorldPosition.Y }, loadNewPosX: func(o *Object) float32 { return o.NextPosition.X }, loadNewPosY: func(o *Object) float32 { return o.NextPosition.Y },
+				storeNewPosX: func(o *Object, v float32) { o.NextPosition.X = v }, storeNewPosY: func(o *Object, v float32) { o.NextPosition.Y = v }, loadObjectPosX: func(o *Object) float32 { return o.WorldPosition.X }, loadObjectPosY: func(o *Object) float32 { return o.WorldPosition.Y },
 				sampleObject: func(o *Object, current, previous *types.Pointf) *Object {
 					if o != source {
 						t.Fatal("sample source changed")
@@ -171,9 +171,9 @@ func TestProjectileTrace537850StartupOriginal(t *testing.T) {
 					samples++
 					events = append(events, projectileOriginalEvent537850{Service: "sample", Current: bits(*current), Previous: bits(*previous)})
 					if samples == 1 && i.SampleMutation == 1 {
-						source.PosVec = types.Ptf(17.5, -4.25)
-						source.NewPos = types.Ptf(8.25, 2.5)
-						target.PosVec = types.Ptf(5.5, 5.75)
+						source.WorldPosition = types.Ptf(17.5, -4.25)
+						source.NextPosition = types.Ptf(8.25, 2.5)
+						target.WorldPosition = types.Ptf(5.5, 5.75)
 					}
 					if samples == 1 && i.SampleMutation == 2 {
 						*current = types.Ptf(11.25, 2.75)
@@ -181,8 +181,8 @@ func TestProjectileTrace537850StartupOriginal(t *testing.T) {
 					}
 					hit := i.HitMode == 1 && samples == i.HitIndex
 					if i.HitMode == 2 {
-						dx := float64(current.X) - float64(target.PosVec.X)
-						dy := float64(current.Y) - float64(target.PosVec.Y)
+						dx := float64(current.X) - float64(target.WorldPosition.X)
+						dy := float64(current.Y) - float64(target.WorldPosition.Y)
 						hit = dx*dx+dy*dy <= .2*.2
 					}
 					if hit {
@@ -193,7 +193,7 @@ func TestProjectileTrace537850StartupOriginal(t *testing.T) {
 				mapTrace: func(from, to types.Pointf, flags MapTraceFlags) projectileMapTraceResult537850 {
 					events = append(events, projectileOriginalEvent537850{Service: "map", From: bits(from), To: bits(to), Flags: uint32(flags)})
 					if i.MapMutation != 0 {
-						source.PosVec = types.Ptf(77.5, 88.25)
+						source.WorldPosition = types.Ptf(77.5, 88.25)
 					}
 					return projectileMapTraceResult537850{clear: !i.Blocked, point: point(i.WallPoint), grid: image.Pt(7, -3)}
 				},
@@ -201,8 +201,8 @@ func TestProjectileTrace537850StartupOriginal(t *testing.T) {
 				wallNormal: func(g image.Point, ray types.Rectf) (types.Pointf, bool) {
 					events = append(events, projectileOriginalEvent537850{Service: "wall", Grid: []int32{int32(g.X), int32(g.Y)}, Ray: append(bits(ray.Min), bits(ray.Max)...)})
 					if i.WallMutation != 0 {
-						source.PosVec = types.Ptf(17.75, -2.25)
-						target.PosVec = types.Ptf(16.5, 1.25)
+						source.WorldPosition = types.Ptf(17.75, -2.25)
+						target.WorldPosition = types.Ptf(16.5, 1.25)
 					}
 					return point(i.WallNormal), i.WallValid
 				},

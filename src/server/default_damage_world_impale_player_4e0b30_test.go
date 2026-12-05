@@ -41,7 +41,7 @@ func TestDefaultDamagePlayerWorldImpale4E0B30(t *testing.T) {
 							return false
 						}
 						r.BuffOff = func(target *Object, enchant EnchantID) {
-							if target != v || enchant != 0 || v.DamageOrigin != w.PrevPos || v.DamageSource != nil {
+							if target != v || enchant != 0 || v.DamageOrigin != w.PreviousPosition || v.DamageSource != nil {
 								t.Fatal("visibility/position order")
 							}
 							events = append(events, "buff")

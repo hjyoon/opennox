@@ -143,9 +143,9 @@ func updateClientPredictLinearNative4CA540(vp *noxrender.Viewport, dr *client.Dr
 	pos := clientPredictLinearPosition4CA540(dr, hooks.frame())
 	if pos.X > 0 && pos.Y > 0 && pos.X < client.DrawableWorldLimit && pos.Y < client.DrawableWorldLimit {
 		hooks.move(dr, pos.X, pos.Y)
-		screen := dr.PosVec
+		screen := dr.WorldPosition
 		if vp != nil {
-			screen = vp.ToScreenPos(dr.PosVec)
+			screen = vp.ToScreenPos(dr.WorldPosition)
 		}
 		if hooks.visible(screen.X, screen.Y) != 0 {
 			return 1

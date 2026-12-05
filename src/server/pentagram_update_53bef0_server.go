@@ -33,7 +33,7 @@ func pentagramUpdateNativeHooks53BEF0(
 			return uint32(obj.ObjClass)
 		},
 		cachePosition: func(obj *Object) *types.Pointf {
-			return &obj.PosVec
+			return &obj.WorldPosition
 		},
 		pointFX:  deps.pointFX,
 		audio:    deps.audio,
@@ -81,13 +81,13 @@ func pentagramUpdateNativeHooks53BEF0(
 			return obj.Shape.Circle.Radius
 		},
 		loadPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		cachePosition: func(obj *Object) *types.Pointf {
-			return &obj.PosVec
+			return &obj.WorldPosition
 		},
 		eachInRect: deps.eachInRect,
 		teleportVisible: func(unit *Object, destination *types.Pointf) {
@@ -178,7 +178,7 @@ func (s *Server) PentagramTeleportUnit53C060(
 				return uint32(obj.ObjClass)
 			},
 			cachePosition: func(obj *Object) *types.Pointf {
-				return &obj.PosVec
+				return &obj.WorldPosition
 			},
 			pointFX:  deps.pointFX,
 			audio:    deps.audio,

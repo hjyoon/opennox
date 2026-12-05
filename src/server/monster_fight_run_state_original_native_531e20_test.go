@@ -100,11 +100,11 @@ func TestMonsterFightRunStateOriginalNative531E20(t *testing.T) {
 					updates[i].CurrentEnemy = enemies[ref]
 				}
 				sounds[i][5] = c.SoundIDs[i]
-				enemies[i].NetCode, enemies[i].PosVec = uint32(71+i), types.Ptf(float32(i+1), float32(i+8))
+				enemies[i].NetCode, enemies[i].WorldPosition = uint32(71+i), types.Ptf(float32(i+1), float32(i+8))
 			}
 			unit.ObjClass, unit.UpdateData = object.Class(c.Cls), unsafe.Pointer(updates[c.Update])
 			unit.ObjSubClass, unit.NetCode = 0xdead, 0xc0dec0de
-			unit.PosVec, unit.ForceVec = types.Ptf(100, 200), types.Ptf(0.75, -0.5)
+			unit.WorldPosition, unit.MovementForce = types.Ptf(100, 200), types.Ptf(0.75, -0.5)
 			frame, copiedFrame := c.Frame, c.CopiedFrame
 			state := func() fightRunOriginalState531E20 {
 				v := fightRunOriginalState531E20{Cls: uint32(unit.ObjClass), Update: -1, Frame: frame, CopiedFrame: copiedFrame}

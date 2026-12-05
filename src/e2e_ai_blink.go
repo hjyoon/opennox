@@ -56,7 +56,7 @@ func e2eAIBlinkWake(target *server.Object) *server.Object {
 }
 
 func e2eAIBlinkWakeValid(origin types.Pointf, wake *server.Object, destinations map[types.Pointf]bool, castFrame, tickRate uint32) bool {
-	return wake != nil && wake.CollideData != nil && wake.PosVec == origin &&
+	return wake != nil && wake.CollideData != nil && wake.WorldPosition == origin &&
 		destinations[(*server.TeleportWakeCollideData)(wake.CollideData).Destination] &&
 		wake.StateFrame == castFrame+tickRate
 }
@@ -104,7 +104,7 @@ func (f *e2eAIBlinkFixture) configure() {
 	f.destinations = make(map[types.Pointf]bool)
 	for wp := noxServer.WPs.First(); wp != nil; wp = wp.Next() {
 		if wp.HasAnyLinkFlag_579EE0(0x80) && wp.Flags&1 != 0 {
-			f.destinations[wp.PosVec] = true
+			f.destinations[wp.WorldPosition] = true
 		}
 	}
 	if len(f.destinations) == 0 {
@@ -140,7 +140,7 @@ func (f *e2eAIBlinkFixture) observeSound(id sound.ID, _ int, owner *server.Objec
 			return
 		}
 		if !f.durationSeen {
-			f.durationSeen, f.castFrame, f.origin = true, noxServer.Frame(), owner.PosVec
+			f.durationSeen, f.castFrame, f.origin = true, noxServer.Frame(), owner.WorldPosition
 			e2eLog.Printf("AI MAIN BLINK DURATION: mode=%s record=%p power=%d caster=target trigger-frame=%d origin=%v", f.mode, record, record.Level, f.castFrame, f.origin)
 		}
 	}
@@ -150,7 +150,7 @@ func (f *e2eAIBlinkFixture) observeSound(id sound.ID, _ int, owner *server.Objec
 			f.wakeSoundCount++
 			// Blink's second wake-associated sound follows Teleport. Observe
 			// exact arrival there, before ordinary AI movement in the next tick.
-			if f.wakeSoundCount >= 2 && owner.PosVec == f.destination {
+			if f.wakeSoundCount >= 2 && owner.WorldPosition == f.destination {
 				f.teleported = true
 			}
 		}
@@ -188,7 +188,7 @@ func (f *e2eAIBlinkFixture) observeWake() {
 		}
 		f.wakeSeen, f.destination, f.wakeExpiry = true, (*server.TeleportWakeCollideData)(wake.CollideData).Destination, wake.StateFrame
 		if !f.durationSeen || !e2eAIBlinkWakeValid(f.origin, wake, f.destinations, f.castFrame, noxServer.TickRate()) {
-			e2eError(fmt.Errorf("MainAI Blink wake has wrong origin/destination/lifetime: %s origin=%v/%v destination=%v expires=%d cast=%d", f.mode, f.origin, wake.PosVec, f.destination, f.wakeExpiry, f.castFrame))
+			e2eError(fmt.Errorf("MainAI Blink wake has wrong origin/destination/lifetime: %s origin=%v/%v destination=%v expires=%d cast=%d", f.mode, f.origin, wake.WorldPosition, f.destination, f.wakeExpiry, f.castFrame))
 			return
 		}
 	}
@@ -197,7 +197,7 @@ func (f *e2eAIBlinkFixture) observeWake() {
 func (f *e2eAIBlinkFixture) observe() bool {
 	if noxServer.Frame()-f.lastLog >= 30 {
 		f.lastLog = noxServer.Frame()
-		e2eLog.Printf("AI MAIN BLINK TICK: mode=%s elapsed=%d deadline=%d seen=%t/%t/%t teleport=%t sound=%d current=%p action=%v recent=%t pos=%v", f.mode, noxServer.Frame()-f.armedFrame, f.update.RetreatSpellReadyFrame, f.castSeen, f.durationSeen, f.wakeSeen, f.teleported, f.soundCount, f.update.CurrentEnemy, f.update.AIStackHead().Type(), noxServer.S().MonsterMoveAttemptRecent534810(f.combat.enemy), f.combat.enemy.PosVec)
+		e2eLog.Printf("AI MAIN BLINK TICK: mode=%s elapsed=%d deadline=%d seen=%t/%t/%t teleport=%t sound=%d current=%p action=%v recent=%t pos=%v", f.mode, noxServer.Frame()-f.armedFrame, f.update.RetreatSpellReadyFrame, f.castSeen, f.durationSeen, f.wakeSeen, f.teleported, f.soundCount, f.update.CurrentEnemy, f.update.AIStackHead().Type(), noxServer.S().MonsterMoveAttemptRecent534810(f.combat.enemy), f.combat.enemy.WorldPosition)
 	}
 	if !f.castSeen || !f.durationSeen || !f.wakeSeen || !f.teleported || f.soundCount < 2 || f.wakeSoundCount < 2 {
 		return false
@@ -217,7 +217,7 @@ func (f *e2eAIBlinkFixture) observe() bool {
 		return true
 	}
 	f.completed, f.active = true, false
-	e2eLog.Printf("AI MAIN BLINK PASS: mode=%s first-attack=natural native-object/update/duration/wake=true immediate=true cast-frame=%d deadline=%d origin=%v destination=%v actual=%v sounds=%d duration=removed path=%s wake-sounds=%d distance=%g destination=eligible-waypoint arrival=second-wake-sound", f.mode, f.castFrame, f.deadline, f.origin, f.destination, f.combat.enemy.PosVec, f.soundCount, path, f.wakeSoundCount, f.destination.Sub(f.origin).Len())
+	e2eLog.Printf("AI MAIN BLINK PASS: mode=%s first-attack=natural native-object/update/duration/wake=true immediate=true cast-frame=%d deadline=%d origin=%v destination=%v actual=%v sounds=%d duration=removed path=%s wake-sounds=%d distance=%g destination=eligible-waypoint arrival=second-wake-sound", f.mode, f.castFrame, f.deadline, f.origin, f.destination, f.combat.enemy.WorldPosition, f.soundCount, path, f.wakeSoundCount, f.destination.Sub(f.origin).Len())
 	return true
 }
 

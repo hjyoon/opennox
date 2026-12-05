@@ -124,8 +124,8 @@ func TestPlayerDamageNative4E17B0RegisteredOrderedArmorDamage(t *testing.T) {
 					target.ObjClass, target.UpdateData = object.ClassPlayer, unsafe.Pointer(playerUD)
 					source.ObjClass, source.ObjSubClass, source.UpdateData = object.ClassMonster, 0x11012, unsafe.Pointer(sourceMonsterUD)
 				}
-				target.HealthData, target.Material, source.PrevPos = hp, 0x4000, types.Ptf(44, 7)
-				weapon.ObjClass, weapon.ObjSubClass, weapon.ObjOwner, weapon.PrevPos = object.ClassWeapon, object.SubClass(object.WeaponMace), source, types.Ptf(-20, 0)
+				target.HealthData, target.Material, source.PreviousPosition = hp, 0x4000, types.Ptf(44, 7)
+				weapon.ObjClass, weapon.ObjSubClass, weapon.ObjOwner, weapon.PreviousPosition = object.ClassWeapon, object.SubClass(object.WeaponMace), source, types.Ptf(-20, 0)
 				weapon.InitData = unsafe.Pointer(weaponInit)
 				if tc.typ == object.DamageBlade {
 					weapon.ObjSubClass = object.SubClass(object.WeaponSword)
@@ -172,11 +172,11 @@ func TestPlayerDamageNative4E17B0RegisteredOrderedArmorDamage(t *testing.T) {
 					if target.DamageSource != before.DamageSource || target.DamageType != before.DamageType || target.DamageFrame != before.DamageFrame || target.PendingSyncMask != before.PendingSyncMask {
 						t.Fatal("GodMode entered HP/default tail")
 					}
-				} else if target.DamageSource != weapon || target.DamageType != uint32(tc.typ) || target.DamageFrame != 1400 || target.DamageOrigin != source.PrevPos || target.PendingSyncMask != math.MaxUint32 {
+				} else if target.DamageSource != weapon || target.DamageType != uint32(tc.typ) || target.DamageFrame != 1400 || target.DamageOrigin != source.PreviousPosition || target.PendingSyncMask != math.MaxUint32 {
 					t.Fatal("registered player/NPC HP attribution")
 				}
 				if itemHP.Cur != 25 {
-					if item.DamageSource != weapon || item.DamageType != uint32(tc.typ) || item.DamageFrame != 1400 || item.DamageOrigin != source.PrevPos || item.PendingSyncMask != math.MaxUint32 {
+					if item.DamageSource != weapon || item.DamageType != uint32(tc.typ) || item.DamageFrame != 1400 || item.DamageOrigin != source.PreviousPosition || item.PendingSyncMask != math.MaxUint32 {
 						t.Fatalf("registered ArmorDamage attribution: source=%p type=%d frame=%d pos=%v HP marker=%#x", item.DamageSource, item.DamageType, item.DamageFrame, item.DamageOrigin, item.PendingSyncMask)
 					}
 					if playerTarget {

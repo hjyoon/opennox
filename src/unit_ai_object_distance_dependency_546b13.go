@@ -41,8 +41,8 @@ func subtractMonsterCollisionExtent_4E6C00(distance float64, shape *server.Shape
 // 004E6C00 (PE32 file offset 0x0E6C00) through the FCOMP at 00546B25.
 // The original uses 53-bit precision and rounds toward zero.
 func monsterCollisionSurfaceDistance_4E6C00(monster, target *server.Object) float64 {
-	horizontalDelta := aiDependencyAddChop53_546B63(float64(monster.PosVec.X), -float64(target.PosVec.X))
-	verticalDelta := aiDependencyAddChop53_546B63(float64(monster.PosVec.Y), -float64(target.PosVec.Y))
+	horizontalDelta := aiDependencyAddChop53_546B63(float64(monster.WorldPosition.X), -float64(target.WorldPosition.X))
+	verticalDelta := aiDependencyAddChop53_546B63(float64(monster.WorldPosition.Y), -float64(target.WorldPosition.Y))
 	monsterShapeKind := monster.Shape.Kind // 004E6C14 precedes the retained arithmetic.
 	ySquare := aiDependencySquareChop53_546B63(verticalDelta)
 	xSquare := aiDependencySquareChop53_546B63(horizontalDelta)

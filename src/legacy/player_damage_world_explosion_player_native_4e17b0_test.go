@@ -20,7 +20,7 @@ func TestPlayerDamageWorldExplosionPlayerNativeCallback4E17B0(t *testing.T) {
 			defer pin.Unpin()
 			npc, target := npcReflectLegacyObjects4E17B0(t, &pin)
 			target.Damage = playerDamageMeleeCallbackNative4E17B0()
-			source := &server.Object{TypeInd: uint16(773 + variant), ObjClass: object.ClassSimple | object.ClassLight, ObjFlags: object.FlagNoCollide, PrevPos: types.Ptf(23, -9)}
+			source := &server.Object{TypeInd: uint16(773 + variant), ObjClass: object.ClassSimple | object.ClassLight, ObjFlags: object.FlagNoCollide, PreviousPosition: types.Ptf(23, -9)}
 			pin.Pin(source)
 			if source.UpdateData != nil || (unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= math.MaxUint32) {
 				t.Fatal("world source must retain high address without AI data")
@@ -33,7 +33,7 @@ func TestPlayerDamageWorldExplosionPlayerNativeCallback4E17B0(t *testing.T) {
 					wantCarry = .25
 				}
 				if !objectDamageDispatchCallNative(target, source, nil, 9, object.DamageExplosion) || target.HealthData.Cur != wantHP || target.PendingSyncMask != math.MaxUint32 ||
-					target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 || ud.LastHitKind != 2 || ud.LastHitCode != 7 || ud.DamageCarryBits != math.Float32bits(wantCarry) {
+					target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != 7 || target.DamageFrame != 1400 || ud.LastHitKind != 2 || ud.LastHitCode != 7 || ud.DamageCarryBits != math.Float32bits(wantCarry) {
 					t.Fatalf("C->PlayerDamage barrel hit=%d HP=%d/%d marker=%d/%d carry=%x/%x source=%p/%p sync=%x", hit, target.HealthData.Cur, wantHP, ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits, math.Float32bits(wantCarry), target.DamageSource, source, target.PendingSyncMask)
 				}
 			}

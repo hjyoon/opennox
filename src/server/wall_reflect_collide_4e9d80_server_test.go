@@ -32,9 +32,9 @@ func TestWallReflectCollide4E9D80NativeLayout(t *testing.T) {
 		{"ProjectileCollideData size", unsafe.Sizeof(ProjectileCollideData{}), 8},
 		{"ProjectileCollideData.Damage", unsafe.Offsetof(ProjectileCollideData{}.Damage), 0},
 		{"ProjectileCollideData.Reserved04", unsafe.Offsetof(ProjectileCollideData{}.Reserved04), 4},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
-		{"Object.NewPos", unsafe.Offsetof(Object{}.NewPos), wantNewPos},
-		{"Object.VelVec", unsafe.Offsetof(Object{}.VelVec), wantVelocity},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
+		{"Object.NewPos", unsafe.Offsetof(Object{}.NextPosition), wantNewPos},
+		{"Object.VelVec", unsafe.Offsetof(Object{}.HorizontalVelocity), wantVelocity},
 		{"Object.Collide", unsafe.Offsetof(Object{}.Collide), wantCollide},
 		{"Object.CollideData", unsafe.Offsetof(Object{}.CollideData), wantCollideData},
 		{"Object.Damage", unsafe.Offsetof(Object{}.Damage), wantDamage},
@@ -106,9 +106,9 @@ func TestWallReflectCollideNative4E9D80CachedDataAndCallbackIdentity(t *testing.
 func TestWallReflectCollideNative4E9D80WallFields(t *testing.T) {
 	data := &ProjectileCollideData{Damage: 17, Reserved04: -1}
 	source := &Object{
-		NewPos:      types.Ptf(-69, 46),
-		VelVec:      types.Ptf(2, 3),
-		CollideData: unsafe.Pointer(data),
+		NextPosition:       types.Ptf(-69, 46),
+		HorizontalVelocity: types.Ptf(2, 3),
+		CollideData:        unsafe.Pointer(data),
 	}
 	collision := &types.Pointf{X: 1, Y: 1}
 	var gotMap [4]int32
@@ -124,8 +124,8 @@ func TestWallReflectCollideNative4E9D80WallFields(t *testing.T) {
 		delayedDelete: func(*Object) { t.Fatal("wall branch deleted source") },
 	})
 
-	if source.VelVec != (types.Pointf{X: -3, Y: -2}) {
-		t.Fatalf("velocity = %#v, want {-3 -2}", source.VelVec)
+	if source.HorizontalVelocity != (types.Pointf{X: -3, Y: -2}) {
+		t.Fatalf("velocity = %#v, want {-3 -2}", source.HorizontalVelocity)
 	}
 	if gotMap != [4]int32{-3, 2, 17, int32(object.DamageImpact)} || gotSource != source {
 		t.Fatalf("map = %v/%p", gotMap, gotSource)
@@ -133,7 +133,7 @@ func TestWallReflectCollideNative4E9D80WallFields(t *testing.T) {
 }
 
 func TestYellowStarShotCollideNative4E9E50PositionAndPointers(t *testing.T) {
-	source := &Object{PosVec: types.Ptf(12.5, -7.25)}
+	source := &Object{WorldPosition: types.Ptf(12.5, -7.25)}
 	target := &Object{}
 	collision := &types.Pointf{X: 3, Y: 4}
 	var events []string
@@ -148,7 +148,7 @@ func TestYellowStarShotCollideNative4E9E50PositionAndPointers(t *testing.T) {
 		},
 		pointFX: func(id uint32, pos types.Pointf) {
 			events = append(events, "fx")
-			if id != yellowStarPointFX4E9E50 || pos != source.PosVec {
+			if id != yellowStarPointFX4E9E50 || pos != source.WorldPosition {
 				t.Fatalf("FX = %d/%#v", id, pos)
 			}
 		},

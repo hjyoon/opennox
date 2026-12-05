@@ -62,7 +62,7 @@ func TestColorLightDirectionOriginal4CE960(t *testing.T) {
 	for _, row := range fixture.Rows {
 		t.Run(row.Input.Name, func(t *testing.T) {
 			in := row.Input
-			dr := &client.Drawable{PosVec: image.Pt(150, -250), LightDir: 0x1234, LightPenumbra: 0xabcd, LightDirectionMode: 0x13579bdf, LightFlags: 0x2468, LightIntensity: -3.25}
+			dr := &client.Drawable{WorldPosition: image.Pt(150, -250), LightDir: 0x1234, LightPenumbra: 0xabcd, LightDirectionMode: 0x13579bdf, LightFlags: 0x2468, LightIntensity: -3.25}
 			target := &client.Drawable{}
 			if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(dr)) <= math.MaxUint32 || uintptr(unsafe.Pointer(target)) <= math.MaxUint32) {
 				t.Fatal("native drawable addresses must exceed4GiB")
@@ -77,10 +77,10 @@ func TestColorLightDirectionOriginal4CE960(t *testing.T) {
 				dr.LightPenumbra = *in.InitialSize
 			}
 			if len(in.Pos) == 2 {
-				dr.PosVec = image.Pt(in.Pos[0], in.Pos[1])
+				dr.WorldPosition = image.Pt(in.Pos[0], in.Pos[1])
 			}
 			if len(in.TargetPos) == 2 {
-				target.PosVec = image.Pt(in.TargetPos[0], in.TargetPos[1])
+				target.WorldPosition = image.Pt(in.TargetPos[0], in.TargetPos[1])
 			}
 			data := dr.ColorLightData()
 			decoded, err := hex.DecodeString(row.Data)
@@ -99,7 +99,7 @@ func TestColorLightDirectionOriginal4CE960(t *testing.T) {
 					}
 					lookups = append(lookups, "lookup")
 					if len(in.LookupPos) == 2 {
-						dr.PosVec = image.Pt(in.LookupPos[0], in.LookupPos[1])
+						dr.WorldPosition = image.Pt(in.LookupPos[0], in.LookupPos[1])
 					}
 					if in.Target {
 						return target
@@ -140,14 +140,14 @@ func TestColorLightDirectionOriginal4CE960(t *testing.T) {
 			}
 			after := *dr
 			after.LightDir, after.LightPenumbra, after.LightDirectionMode = before.LightDir, before.LightPenumbra, before.LightDirectionMode
-			wantPos := before.PosVec
+			wantPos := before.WorldPosition
 			if len(in.LookupPos) == 2 && len(lookups) > 0 {
 				wantPos = image.Pt(in.LookupPos[0], in.LookupPos[1])
 			}
-			if dr.PosVec != wantPos {
-				t.Fatalf("position=%v want=%v", dr.PosVec, wantPos)
+			if dr.WorldPosition != wantPos {
+				t.Fatalf("position=%v want=%v", dr.WorldPosition, wantPos)
 			}
-			after.PosVec = before.PosVec
+			after.WorldPosition = before.WorldPosition
 			if !reflect.DeepEqual(after, before) || !reflect.DeepEqual(*target, targetBefore) {
 				t.Fatal("drawable/target canary changed")
 			}

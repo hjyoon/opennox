@@ -12,7 +12,7 @@ import (
 )
 
 func retreatToMasterMonster5456D0() (*Object, *Object) {
-	owner := &Object{PosVec: types.Ptf(100, 0)}
+	owner := &Object{WorldPosition: types.Ptf(100, 0)}
 	update := &MonsterUpdateData{AIStackIndex: 0, FollowRange: 20, ResumeLevel: 0.5}
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_RETREAT_TO_MASTER)}
 	unit := &Object{
@@ -54,8 +54,8 @@ func TestMonsterActionRetreatToMaster5456D0SchedulesMove(t *testing.T) {
 	if len(pushed) != 2 || pushed[0].ArgF32(0) != 20 || pushed[0].ArgU32(1) != 0 || pushed[0].ArgObj(2) != owner {
 		t.Fatalf("distance dependency = %#v", pushed[0].Args)
 	}
-	if pushed[1].ArgPos(0) != owner.PosVec || pushed[1].ArgObj(2) != owner {
-		t.Fatalf("move action = %#v, want owner at %v", pushed[1].Args, owner.PosVec)
+	if pushed[1].ArgPos(0) != owner.WorldPosition || pushed[1].ArgObj(2) != owner {
+		t.Fatalf("move action = %#v, want owner at %v", pushed[1].Args, owner.WorldPosition)
 	}
 }
 
@@ -95,7 +95,7 @@ func TestMonsterActionRetreatToMaster5456D0AntiMagicCasterContinues(t *testing.T
 
 func TestMonsterActionRetreatToMaster5456D0WaitsInsideRadius(t *testing.T) {
 	unit, owner := retreatToMasterMonster5456D0()
-	owner.PosVec = types.Ptf(50, 0) // Field329 + 30 is exactly 50; original comparison is strict.
+	owner.WorldPosition = types.Ptf(50, 0) // Field329 + 30 is exactly 50; original comparison is strict.
 	var events []ai.ActionType
 	var pushed []*AIStackItem
 	monsterActionRetreatToMaster5456D0(unit, retreatToMasterHooks5456D0(&events, &pushed))

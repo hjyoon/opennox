@@ -6,20 +6,20 @@ func (obj *Object) colliderKind4E7290() uint32 {
 	return uint32(obj.Shape.Kind)
 }
 
-func (obj *Object) colliderPosXBits4E7290() uint32 {
-	return math.Float32bits(obj.PosVec.X)
+func (obj *Object) colliderCurrentXBits_4E7290() uint32 {
+	return math.Float32bits(obj.WorldPosition.X)
 }
 
-func (obj *Object) colliderPosYBits4E7290() uint32 {
-	return math.Float32bits(obj.PosVec.Y)
+func (obj *Object) colliderCurrentYBits_4E7290() uint32 {
+	return math.Float32bits(obj.WorldPosition.Y)
 }
 
-func (obj *Object) colliderNewPosXBits4E7350() uint32 {
-	return math.Float32bits(obj.NewPos.X)
+func (obj *Object) colliderNextXBits_4E7350() uint32 {
+	return math.Float32bits(obj.NextPosition.X)
 }
 
-func (obj *Object) colliderNewPosYBits4E7350() uint32 {
-	return math.Float32bits(obj.NewPos.Y)
+func (obj *Object) colliderNextYBits_4E7350() uint32 {
+	return math.Float32bits(obj.NextPosition.Y)
 }
 
 func (obj *Object) colliderRadiusBits4E7290() uint32 {
@@ -43,25 +43,25 @@ func (obj *Object) colliderBoxMaxYBits4E7290() uint32 {
 }
 
 func (obj *Object) colliderStoreMinXBits4E7290(v uint32) {
-	obj.CollideP1.X = math.Float32frombits(v)
+	obj.CollisionBoundsMin.X = math.Float32frombits(v)
 }
 
 func (obj *Object) colliderStoreMinYBits4E7290(v uint32) {
-	obj.CollideP1.Y = math.Float32frombits(v)
+	obj.CollisionBoundsMin.Y = math.Float32frombits(v)
 }
 
 func (obj *Object) colliderStoreMaxXBits4E7290(v uint32) {
-	obj.CollideP2.X = math.Float32frombits(v)
+	obj.CollisionBoundsMax.X = math.Float32frombits(v)
 }
 
 func (obj *Object) colliderStoreMaxYBits4E7290(v uint32) {
-	obj.CollideP2.Y = math.Float32frombits(v)
+	obj.CollisionBoundsMax.Y = math.Float32frombits(v)
 }
 
 func (obj *Object) UpdateColliderAtCurrentPosition_4E7290() *Object {
-	return objectUpdateCollider4E7290(obj)
+	return updateColliderAtCurrentPosition_4E7290(obj)
 }
 
 func (obj *Object) UpdateColliderAtNextPosition_4E7350() *Object {
-	return objectUpdateCollider4E7350(obj)
+	return updateColliderAtNextPosition_4E7350(obj)
 }

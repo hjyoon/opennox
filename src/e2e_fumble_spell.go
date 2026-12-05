@@ -111,7 +111,7 @@ func (f *e2eFumbleFixture) prepare() {
 		e2eError(fmt.Errorf("Fumble requires a live host"))
 		return
 	}
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})
@@ -135,7 +135,7 @@ func (f *e2eFumbleFixture) prepare() {
 		f.caster, f.target = f.npc, f.host
 	}
 	asObjectS(f.host).SetPos(hostPos)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.npc, nil, npcPos)
 	noxServer.ObjectsAddPending()
 	if !e2eObjectInWorld(f.npc) || f.npc.UpdateData == nil || f.npc.HealthData == nil ||
@@ -205,8 +205,8 @@ func (f *e2eFumbleFixture) prepare() {
 }
 
 func (f *e2eFumbleFixture) beginCast() {
-	if !e2eObjectInWorld(f.target) || !e2eObjectInWorld(f.caster) || f.target.ForceVec != (types.Pointf{}) ||
-		f.target.VelVec != (types.Pointf{}) || !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, 0) {
+	if !e2eObjectInWorld(f.target) || !e2eObjectInWorld(f.caster) || f.target.MovementForce != (types.Pointf{}) ||
+		f.target.HorizontalVelocity != (types.Pointf{}) || !noxServer.MapTraceRay(f.caster.WorldPosition, f.target.WorldPosition, 0) {
 		e2eError(fmt.Errorf("Fumble placement did not settle without external force"))
 		return
 	}
@@ -228,7 +228,7 @@ func (f *e2eFumbleFixture) beginCast() {
 		e2eError(fmt.Errorf("Fumble inventory fixture lacks dropped/control items: %d/%d", len(f.dropped), len(f.retained)))
 		return
 	}
-	f.targetOrigin, f.clientOrigin, f.health = f.target.PosVec, drawable.PosVec, f.target.HealthData.Cur
+	f.targetOrigin, f.clientOrigin, f.health = f.target.WorldPosition, drawable.WorldPosition, f.target.HealthData.Cur
 	f.frame, f.active = noxServer.Frame(), true
 	if f.fromNPC {
 		f.npc.MonsterPushAction(ai.ACTION_CAST_SPELL_ON_OBJECT, uint32(spell.SPELL_FUMBLE), 0, f.target)
@@ -294,7 +294,7 @@ func (f *e2eFumbleFixture) verifyEffect() {
 	}
 	want := types.Pointf{}
 	if f.ordinary {
-		f.forceOrigin = f.caster.PosVec
+		f.forceOrigin = f.caster.WorldPosition
 		if f.targeted {
 			if !e2eFistInWorld(f.magic, f.magicWire, f.magicScript) {
 				e2eError(fmt.Errorf("Fumble impact projectile disappeared before its effect callback"))
@@ -303,12 +303,12 @@ func (f *e2eFumbleFixture) verifyEffect() {
 			// The original projectile collision passes the Magic object as the
 			// fourth SpellAccept argument. Fumble uses that object's position,
 			// not the initial spellcaster's position, as its force origin.
-			f.forceOrigin = f.magic.PosVec
+			f.forceOrigin = f.magic.WorldPosition
 		}
-		want = e2eFumbleExpectedForce(f.forceOrigin, f.target.PosVec, f.target.Mass)
+		want = e2eFumbleExpectedForce(f.forceOrigin, f.target.WorldPosition, f.target.Mass)
 	}
-	if f.target.ForceVec != want {
-		e2eError(fmt.Errorf("Fumble force=%v, want=%v (ordinary=%t)", f.target.ForceVec, want, f.ordinary))
+	if f.target.MovementForce != want {
+		e2eError(fmt.Errorf("Fumble force=%v, want=%v (ordinary=%t)", f.target.MovementForce, want, f.ordinary))
 		return
 	}
 	f.effectSeen = true
@@ -338,7 +338,7 @@ func (f *e2eFumbleFixture) complete() bool {
 	visibleDropped, occludedDropped := 0, 0
 	for _, item := range f.dropped {
 		if !e2eObjectInWorld(item) || item.InvHolder != nil {
-			return f.waitFor(fmt.Sprintf("drop %s wire=%#x world=%t holder=%p client=%t pos=%v host=%v target=%v ray=%t flags=%#x", item.ObjectTypeC().ID(), noxServer.GetUnitNetCode(item), e2eObjectInWorld(item), item.InvHolder, noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(item))) != nil, item.PosVec, f.host.PosVec, f.target.PosVec, noxServer.MapTraceRay(f.host.PosVec, item.PosVec, 0), uint32(item.Flags())))
+			return f.waitFor(fmt.Sprintf("drop %s wire=%#x world=%t holder=%p client=%t pos=%v host=%v target=%v ray=%t flags=%#x", item.ObjectTypeC().ID(), noxServer.GetUnitNetCode(item), e2eObjectInWorld(item), item.InvHolder, noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(item))) != nil, item.WorldPosition, f.host.WorldPosition, f.target.WorldPosition, noxServer.MapTraceRay(f.host.WorldPosition, item.WorldPosition, 0), uint32(item.Flags())))
 		}
 		// The stock force-drop helper picks random reachable points around the
 		// target, not around the host. A corner can therefore hide a valid drop.
@@ -383,8 +383,8 @@ func (f *e2eFumbleFixture) complete() bool {
 			return false
 		}
 		direction := f.targetOrigin.Sub(f.forceOrigin).Normalize()
-		delta := f.target.PosVec.Sub(f.targetOrigin)
-		clientDelta := drawable.PosVec.Sub(f.clientOrigin)
+		delta := f.target.WorldPosition.Sub(f.targetOrigin)
+		clientDelta := drawable.WorldPosition.Sub(f.clientOrigin)
 		if delta.X*direction.X+delta.Y*direction.Y <= 1 || float32(clientDelta.X)*direction.X+float32(clientDelta.Y)*direction.Y <= 1 {
 			return false
 		}
@@ -419,7 +419,7 @@ func (sc *e2eScenario) CheckFumbleSpell(level int, direction, name string) {
 		}
 		noxServer.DelayedDelete(f.npc)
 		asObjectS(f.host).SetPos(f.original)
-		f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	})
 	sc.Wait(3, name+" cleanup")
 }

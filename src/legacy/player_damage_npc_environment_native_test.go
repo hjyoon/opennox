@@ -38,7 +38,7 @@ func TestPlayerDamageNPCEnvironmentNativeCallback(t *testing.T) {
 					if hazard == "spike-block" {
 						class = object.ClassDangerous | object.ClassVisibleEnable | object.ClassSimple
 					}
-					weapon = &server.Object{TypeInd: 211, ObjClass: class, PrevPos: types.Ptf(23, -9)}
+					weapon = &server.Object{TypeInd: 211, ObjClass: class, PreviousPosition: types.Ptf(23, -9)}
 					pin.Pin(weapon)
 					source = weapon
 				}

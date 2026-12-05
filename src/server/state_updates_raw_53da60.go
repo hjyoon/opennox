@@ -26,7 +26,7 @@ func ArachnaphobiaUpdateRaw53DA60(source *Object, h ArachnaphobiaRawRuntime53DA6
 		}
 		spider := h.NewObjectByTypeInd(int32(index))
 		if spider != nil {
-			h.CreateAt(spider, source.ObjOwner, source.PosVec)
+			h.CreateAt(spider, source.ObjOwner, source.WorldPosition)
 		}
 		delay := uint32(h.RandomInt(1, 5))
 		source.StateFrame = h.Frame() + delay

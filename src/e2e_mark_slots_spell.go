@@ -55,7 +55,7 @@ func (f *e2eMarkSlotsFixture) cast(ordinal, index int) {
 	// Position is input setup; slots, charges, timestamps, ownership, HP,
 	// mana, sounds, packets and rendered objects remain actual game outputs.
 	asObjectS(b.host).SetPos(point)
-	b.host.VelVec, b.host.ForceVec, b.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	b.host.HorizontalVelocity, b.host.MovementForce, b.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	data := b.host.UpdateDataPlayer()
 	before, charges, frame := data.TeleportMarkers, data.TeleportMarkerCharges, noxServer.Frame()
 	f.expectedSound = noxServer.Spells.DefByInd(spell.ID(46 + index)).GetCastSound()
@@ -63,7 +63,7 @@ func (f *e2eMarkSlotsFixture) cast(ordinal, index int) {
 	api.CastSpellLvl(nsp.Spell(fmt.Sprintf("SPELL_MARK_%d", index+1)), b.level, api.toObj(b.host), api.toObj(b.host))
 	marker := data.TeleportMarkers[index]
 	if marker == nil || marker.ObjectTypeC() == nil || marker.ObjectTypeC().ID() != fmt.Sprintf("TeleportGlyph%d", index+1) ||
-		marker.ObjOwner != b.host || marker.PosVec != point || marker.StateFrame != frame ||
+		marker.ObjOwner != b.host || marker.WorldPosition != point || marker.StateFrame != frame ||
 		unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(marker)) <= math.MaxUint32 {
 		e2eError(fmt.Errorf("Mark named-slot allocation/placement/timestamp/owner/native identity mismatch: level=%d ordinal=%d slot=%d marker=%p", b.level, ordinal, index, marker))
 		return
@@ -78,7 +78,7 @@ func (f *e2eMarkSlotsFixture) cast(ordinal, index int) {
 		return
 	}
 	for i := 0; i < 4; i++ {
-		if i != index && (data.TeleportMarkers[i] != before[i] || before[i] != nil && (before[i].PosVec != b.points[i] || before[i].StateFrame != b.stamps[i])) {
+		if i != index && (data.TeleportMarkers[i] != before[i] || before[i] != nil && (before[i].WorldPosition != b.points[i] || before[i].StateFrame != b.stamps[i])) {
 			e2eError(fmt.Errorf("Mark slots cast changed unrelated slot %d", i))
 			return
 		}
@@ -93,7 +93,7 @@ func (f *e2eMarkSlotsFixture) cast(ordinal, index int) {
 	b.wires[index], b.scriptIDs[index], b.charges = marker.NetCode, marker.ScriptIDVal, wantCharges
 	b.clientCodes[index] = uint16(noxServer.GetUnitNetCode(marker))
 	b.unchangedUnits()
-	e2eLog.Printf("MARK SLOTS CAST: level=%d ordinal=%d slot=%d marker=%p type=%s owner=%p position=%v frame=%d charges=%08x reuse=%t", b.level, ordinal, index, marker, marker.ObjectTypeC().ID(), marker.ObjOwner, marker.PosVec, frame, data.TeleportMarkerCharges, ordinal >= 4)
+	e2eLog.Printf("MARK SLOTS CAST: level=%d ordinal=%d slot=%d marker=%p type=%s owner=%p position=%v frame=%d charges=%08x reuse=%t", b.level, ordinal, index, marker, marker.ObjectTypeC().ID(), marker.ObjOwner, marker.WorldPosition, frame, data.TeleportMarkerCharges, ordinal >= 4)
 }
 
 func (f *e2eMarkSlotsFixture) published(casts int) bool {
@@ -111,7 +111,7 @@ func (f *e2eMarkSlotsFixture) published(casts int) bool {
 		if !e2eFistInWorld(marker, b.wires[index], b.scriptIDs[index]) || noxClient.Objs.ByNetCode(b.clientCodes[index]) == nil {
 			return false
 		}
-		if marker.ObjOwner != b.host || marker.PosVec != b.points[index] || marker.StateFrame != b.stamps[index] {
+		if marker.ObjOwner != b.host || marker.WorldPosition != b.points[index] || marker.StateFrame != b.stamps[index] {
 			e2eError(fmt.Errorf("Mark slot %d owner/position/timestamp changed in the live world", index))
 			return false
 		}
@@ -164,7 +164,7 @@ func (f *e2eMarkSlotsFixture) cleanup() {
 	}
 	noxServer.DelayedDelete(b.npc)
 	asObjectS(b.host).SetPos(b.original)
-	b.host.VelVec, b.host.ForceVec, b.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	b.host.HorizontalVelocity, b.host.MovementForce, b.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	e2eLog.Printf("MARK SLOTS COMPLETE: level=%d allocations=4 named-reuse=4 audio=%d registered-death-cleared=4 HP=%d mana=%d NPC-HP=%d", b.level, f.audio, b.health, b.mana, b.npcHP)
 }
 

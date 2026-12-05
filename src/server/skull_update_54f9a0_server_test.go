@@ -16,11 +16,11 @@ import (
 func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 	update := &SkullUpdateData{ScanDelay: 91, FireDelay: 92, ProjectileType: 77}
 	source := &Object{
-		TypeInd:    21,
-		ObjFlags:   object.FlagEnabled,
-		PosVec:     types.Ptf(100, 200),
-		Direction1: 37,
-		UpdateData: unsafe.Pointer(update),
+		TypeInd:       21,
+		ObjFlags:      object.FlagEnabled,
+		WorldPosition: types.Ptf(100, 200),
+		Direction1:    37,
+		UpdateData:    unsafe.Pointer(update),
 	}
 	source.Shape.Circle.Radius = 6
 	target := &Object{ObjClass: object.ClassPlayer}
@@ -108,13 +108,13 @@ func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 		float32(float64(cosine)*7.25),
 		float32(float64(sine)*7.25),
 	)
-	if projectile.VelVec != wantVelocity || projectile.Direction1 != 37 || projectile.Direction2 != 37 {
-		t.Fatalf("projectile velocity/directions = %+v/%d/%d", projectile.VelVec, projectile.Direction1, projectile.Direction2)
+	if projectile.HorizontalVelocity != wantVelocity || projectile.Direction1 != 37 || projectile.Direction2 != 37 {
+		t.Fatalf("projectile velocity/directions = %+v/%d/%d", projectile.HorizontalVelocity, projectile.Direction1, projectile.Direction2)
 	}
 	if projectileData.CoopDamage != 14 || projectileData.NonCoopDamage != 14 {
 		t.Fatalf("projectile damage = %+v, want 14/14", projectileData)
 	}
-	if gotFXPosition != source.PosVec || gotFXVariant != 1 {
+	if gotFXPosition != source.WorldPosition || gotFXVariant != 1 {
 		t.Fatalf("arrow trap FX = %+v/%d", gotFXPosition, gotFXVariant)
 	}
 	if gotAudio != sound.SoundArrowTrapShoot {
@@ -126,7 +126,7 @@ func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 }
 
 func TestSkullUpdateTargetReachable54FC50FiltersAndKeepsEnumerating(t *testing.T) {
-	source := &Object{PosVec: types.Ptf(7, 9)}
+	source := &Object{WorldPosition: types.Ptf(7, 9)}
 	candidates := []*Object{
 		{ObjClass: object.ClassObstacle},
 		{ObjClass: object.ClassPlayer, ObjFlags: object.FlagDestroyed},

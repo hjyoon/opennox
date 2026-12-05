@@ -63,7 +63,7 @@ func TestMonsterGeneratorDamageNativeDefaultPointFXMatchesC(t *testing.T) {
 		for j, op := range [][2]byte{{0xf0, 26}, {0, 0}, {0xff, 0x80}} {
 			t.Run(fmt.Sprintf("point%d/op%d", i, j), func(t *testing.T) {
 				*point = pos
-				receiver.PlayerUnit.PosVec = pos
+				receiver.PlayerUnit.WorldPosition = pos
 				monsterGeneratorDamageDefaultRuntime4E27D0().PointFX(op[0], op[1], point)
 				actual := s.NetList.CopyPacketsA(ntype.PlayerInd(receiver.PlayerInd), netlist.Kind1)
 				cfixture.GeneratorDamagePointFXExistingC(op[0], op[1], point)
@@ -119,11 +119,11 @@ func TestMonsterGeneratorDamageNativeDefaultComposition(t *testing.T) {
 					if state.Update >= 0 {
 						u = unsafe.Pointer(v.updates[state.Update])
 					}
-					*o = server.Object{ObjClass: object.ClassImmobile, ObjFlags: object.Flags(state.Flags), XStatusFlags: state.Status, PosVec: types.Ptf(math.Float32frombits(state.Position[0]), math.Float32frombits(state.Position[1])), DamageFrame: state.EffectFrame, HealthData: h, UpdateData: u, Buffs: 1 << server.ENCHANT_INVULNERABLE}
+					*o = server.Object{ObjClass: object.ClassImmobile, ObjFlags: object.Flags(state.Flags), XStatusFlags: state.Status, WorldPosition: types.Ptf(math.Float32frombits(state.Position[0]), math.Float32frombits(state.Position[1])), DamageFrame: state.EffectFrame, HealthData: h, UpdateData: u, Buffs: 1 << server.ENCHANT_INVULNERABLE}
 				}
 				cfixture.GeneratorDamageBindC(v.objects[0])
 				s.SetFrame(c.Input.Frame)
-				receiver.PlayerUnit.PosVec = v.objects[0].PosVec
+				receiver.PlayerUnit.WorldPosition = v.objects[0].WorldPosition
 				if got := v.state(); !reflect.DeepEqual(got, c.Before) {
 					t.Fatalf("default native input got%+v want%+v", got, c.Before)
 				}

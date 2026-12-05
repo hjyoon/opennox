@@ -16,7 +16,7 @@ func spellMissileImpactFixture4E17B0(t *testing.T, owner string) (target, source
 	// Stock Pixie class=0x180001/subclass=3. No update is needed to
 	// identify an unowned projectile's terminal-parent/self-weapon pair.
 	missile = &Object{TypeInd: 991, ObjClass: object.ClassMissile | object.ClassSimple | object.ClassLight,
-		ObjSubClass: 3, PrevPos: types.Ptf(17, 9), PosVec: types.Ptf(19, 11)}
+		ObjSubClass: 3, PreviousPosition: types.Ptf(17, 9), WorldPosition: types.Ptf(19, 11)}
 	source = missile
 	if owner != "self" {
 		source = damageMeleeUnitFixture4E17B0(t, owner == "player")
@@ -41,7 +41,7 @@ func TestDefaultDamagePlayerSpellMissileImpact4E0B30(t *testing.T) {
 						return enemy
 					}
 					r.BuffOff = func(target *Object, enchant EnchantID) {
-						if target != v || enchant != 0 || v.DamageOrigin != w.PrevPos || v.DamageSource != nil {
+						if target != v || enchant != 0 || v.DamageOrigin != w.PreviousPosition || v.DamageSource != nil {
 							t.Fatal("position/visibility ordering changed")
 						}
 						events = append(events, "buff")

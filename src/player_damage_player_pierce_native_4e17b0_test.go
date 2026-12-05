@@ -100,7 +100,7 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 					s.Modif.ArmorDefinitions_611C6C = armorDef
 					t.Cleanup(func() { s.Modif.ArmorDefinitions_611C6C = previousDef })
 					target.ObjClass, target.UpdateData, target.HealthData, target.Material = object.ClassPlayer, unsafe.Pointer(ud), hp, 0x4000
-					source.ObjClass, source.UpdateData, source.PrevPos = object.ClassMonster, unsafe.Pointer(sourceUD), types.Ptf(44, 7)
+					source.ObjClass, source.UpdateData, source.PreviousPosition = object.ClassMonster, unsafe.Pointer(sourceUD), types.Ptf(44, 7)
 					if playerSource {
 						source.ObjClass, source.UpdateData = object.ClassPlayer, unsafe.Pointer(sourcePlayerUD)
 					}
@@ -109,19 +109,19 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 					if pure {
 						arrow.ObjClass = object.ClassMissile
 					}
-					arrow.PosVec, arrow.PrevPos, arrow.VelVec = types.Ptf(20, 0), types.Ptf(-20, 0), types.Ptf(4, 0)
+					arrow.WorldPosition, arrow.PreviousPosition, arrow.HorizontalVelocity = types.Ptf(20, 0), types.Ptf(-20, 0), types.Ptf(4, 0)
 					item.ObjClass, item.ObjSubClass, item.ObjFlags = object.ClassArmor, 2, object.FlagEquipped
 					item.UpdateData, item.InitData, item.HealthData, item.InvHolder = unsafe.Pointer(itemUD), unsafe.Pointer(initData), itemHP, target
 					target.InvFirstItem = item
 					if mode == "ordinary rear" {
 						ud.State, player.ArmorEquip = server.PlayerState16, 0x1000000
-						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.PosVec, int16(target.Direction1), arrow.PrevPos)&1 != 0 {
+						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), arrow.PreviousPosition)&1 != 0 {
 							t.Fatal("ordinary shield fixture is not a rear attack")
 						}
 					} else if mode == "Reflect Shield rear" {
 						target.Buffs = 1 << server.ENCHANT_REFLECTIVE_SHIELD
-						arrow.PosVec, arrow.PrevPos = types.Ptf(-20, 0), types.Ptf(20, 0)
-						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.PosVec, int16(target.Direction1), arrow.PosVec)&1 != 0 {
+						arrow.WorldPosition, arrow.PreviousPosition = types.Ptf(-20, 0), types.Ptf(20, 0)
+						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), arrow.WorldPosition)&1 != 0 {
 							t.Fatal("Reflect Shield fixture is not a rear attack")
 						}
 					}
@@ -171,9 +171,9 @@ func TestPlayerDamagePlayerPierceNative4E17B0HPAndDurability(t *testing.T) {
 								t.Fatal("GodMode ran HP/default tail after armor wear")
 							}
 						} else {
-							wantPos := source.PrevPos
+							wantPos := source.PreviousPosition
 							if pure {
-								wantPos = arrow.PrevPos
+								wantPos = arrow.PreviousPosition
 							}
 							if target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 1400 || target.DamageOrigin != wantPos || target.PendingSyncMask != math.MaxUint32 {
 								t.Fatal("native PIERCE attribution/synchronization")

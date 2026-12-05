@@ -16,8 +16,8 @@ import (
 
 func TestSpellTeleportToTargetCreate530A30(t *testing.T) {
 	playerData := &PlayerUpdateData{Player: &Player{PlayerInd: 7}}
-	caster := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(10, 20), UpdateData: unsafe.Pointer(playerData)}
-	target := &Object{PosVec: types.Ptf(30, 40)}
+	caster := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(10, 20), UpdateData: unsafe.Pointer(playerData)}
+	target := &Object{WorldPosition: types.Ptf(30, 40)}
 	for _, tc := range []struct {
 		name      string
 		blocked   bool
@@ -45,7 +45,7 @@ func TestSpellTeleportToTargetCreate530A30(t *testing.T) {
 				},
 				TraceRay9: func(from, to types.Pointf) bool {
 					calls = append(calls, "ray")
-					if from != target.PosVec || to != record.AimPos {
+					if from != target.WorldPosition || to != record.AimPos {
 						t.Fatalf("ray = %v to %v", from, to)
 					}
 					return tc.clear
@@ -90,11 +90,11 @@ func TestSpellTeleportToTargetCreate530A30(t *testing.T) {
 }
 
 func TestSpellTeleportToTargetCreateDefaultsTargetAndKeepsNativePointer(t *testing.T) {
-	caster := &Object{PosVec: types.Ptf(10, 20)}
+	caster := &Object{WorldPosition: types.Ptf(10, 20)}
 	record := &DurSpell{Caster: caster, AimPos: types.Ptf(11, 21), CastOrigin: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
 	rt := SpellTeleportToTargetRuntime530A30{
 		TileBlocksTeleport: func(*types.Pointf) bool { return false },
-		TraceRay9:          func(from, to types.Pointf) bool { return from == caster.PosVec && to == record.AimPos },
+		TraceRay9:          func(from, to types.Pointf) bool { return from == caster.WorldPosition && to == record.AimPos },
 		CoopMode:           func() bool { return false },
 		Frame:              func() uint32 { return 10 },
 	}
@@ -157,7 +157,7 @@ func TestSpellTeleportToTargetUpdate530B70Effects(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			caster := &Object{}
-			target := &Object{PosVec: types.Ptf(10, 20), NetCode: 0x1234}
+			target := &Object{WorldPosition: types.Ptf(10, 20), NetCode: 0x1234}
 			if tc.invisible {
 				target.Buffs = 1 << ENCHANT_INVISIBLE
 			}
@@ -187,7 +187,7 @@ func TestSpellTeleportToTargetUpdate530B70Effects(t *testing.T) {
 				},
 				SendPointFX: func(op netmsg.Op, pos types.Pointf) {
 					calls = append(calls, "fx")
-					if op != netmsg.MSG_FX_TELEPORT || pos != target.PosVec {
+					if op != netmsg.MSG_FX_TELEPORT || pos != target.WorldPosition {
 						t.Fatalf("FX = %d %v", op, pos)
 					}
 				},
@@ -213,7 +213,7 @@ func TestSpellTeleportToTargetUpdate530B70Effects(t *testing.T) {
 					if obj != target || pos != record.AimPos {
 						t.Fatalf("teleport = %p %v", obj, pos)
 					}
-					obj.PosVec = pos
+					obj.WorldPosition = pos
 				},
 				Attribution: func(from, to *Object) {
 					calls = append(calls, "attribution")
@@ -222,9 +222,9 @@ func TestSpellTeleportToTargetUpdate530B70Effects(t *testing.T) {
 					}
 				},
 			}
-			if got := SpellTeleportToTargetUpdate530B70(record, rt); got != 1 || target.PosVec != record.AimPos ||
+			if got := SpellTeleportToTargetUpdate530B70(record, rt); got != 1 || target.WorldPosition != record.AimPos ||
 				wakeData.Destination != record.AimPos || wake.StateFrame != 130 || math.Float32bits(record.CastOrigin.X) != 0x3fdccccc {
-				t.Fatalf("result = %d, target = %v, wake = %v/%d", got, target.PosVec, wakeData.Destination, wake.StateFrame)
+				t.Fatalf("result = %d, target = %v, wake = %v/%d", got, target.WorldPosition, wakeData.Destination, wake.StateFrame)
 			}
 			if !reflect.DeepEqual(calls, tc.wantCalls) {
 				t.Fatalf("calls = %v, want %v", calls, tc.wantCalls)

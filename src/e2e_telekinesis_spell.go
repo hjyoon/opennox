@@ -58,14 +58,14 @@ func (f *e2eTelekinesisFixture) prepare() {
 		e2eError(fmt.Errorf("Telekinesis requires a live unenchanted host"))
 		return
 	}
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
 		e2eError(err)
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.aims = [2]types.Pointf{origin.Add(direction.Mul(64)), origin.Add(direction.Mul(96))}
 	f.caster, f.power = f.host, f.level
 	if f.mode == "npc-animated" {
@@ -107,7 +107,7 @@ func (f *e2eTelekinesisFixture) beginCast() {
 	f.health, f.mana = f.host.HealthData.Cur, f.host.UpdateDataPlayer().ManaCur
 	f.active = true
 	if f.mode == "npc-animated" {
-		f.caster.SetDir(server.DirFromVec(f.host.PosVec.Sub(f.caster.PosVec)))
+		f.caster.SetDir(server.DirFromVec(f.host.WorldPosition.Sub(f.caster.WorldPosition)))
 		f.caster.MonsterPushAction(ai.ACTION_CAST_SPELL_ON_OBJECT, uint32(spell.SPELL_TELEKINESIS), 0, f.host)
 		return
 	}
@@ -131,7 +131,7 @@ func (f *e2eTelekinesisFixture) observeCreation() {
 		return
 	}
 	hand := hands[0]
-	if hand.ObjOwner != f.host || hand.LifetimeStartFrame != noxServer.Frame() || hand.PosVec != f.host.PosVec ||
+	if hand.ObjOwner != f.host || hand.LifetimeStartFrame != noxServer.Frame() || hand.WorldPosition != f.host.WorldPosition ||
 		!f.host.HasEnchant(server.ENCHANT_TELEKINESIS) || f.host.EnchantDur(server.ENCHANT_TELEKINESIS) != int(f.duration) ||
 		f.host.EnchantPower(server.ENCHANT_TELEKINESIS) != f.power || f.host.HealthData.Cur != f.health || f.host.UpdateDataPlayer().ManaCur != f.mana {
 		e2eError(fmt.Errorf("Telekinesis creation owner/position/buff/timer/power/HP/mana mismatch"))
@@ -143,7 +143,7 @@ func (f *e2eTelekinesisFixture) observeCreation() {
 	}
 	f.hand, f.wire, f.scriptID, f.created = hand, hand.NetCode, hand.ScriptIDVal, hand.LifetimeStartFrame
 	f.previousDuration = int(f.duration)
-	e2eLog.Printf("TELEKINESIS CAST: mode=%s level=%d power=%d caster=%p hand=%p owner=%p timer=%d created=%d position=%v", f.mode, f.level, f.power, f.caster, hand, hand.ObjOwner, f.duration, f.created, hand.PosVec)
+	e2eLog.Printf("TELEKINESIS CAST: mode=%s level=%d power=%d caster=%p hand=%p owner=%p timer=%d created=%d position=%v", f.mode, f.level, f.power, f.caster, hand, hand.ObjOwner, f.duration, f.created, hand.WorldPosition)
 }
 
 func (f *e2eTelekinesisFixture) observeSound(id sound.ID, kind int, target *server.Object, _ types.Pointf) {
@@ -264,7 +264,7 @@ func (f *e2eTelekinesisFixture) cursorMoved(index int) bool {
 				drawPos = drawable.Pos()
 			}
 			host := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.host)))
-			e2eLog.Printf("TELEKINESIS CURSOR STATE: age=%d sample=%d aim=%v cursor=%v mouse=%v position=%v drawable=%p drawPos=%v host=%p clientBuff=%t timer=%d power=%d HP=%d mana=%d on/off=%d/%d", age, index+1, f.aims[index], f.host.ControllingPlayer().CursorVec, noxClient.Inp.GetMousePos(), f.hand.PosVec, drawable, drawPos, host, host != nil && host.HasEnchant(server.ENCHANT_TELEKINESIS), f.host.EnchantDur(server.ENCHANT_TELEKINESIS), f.host.EnchantPower(server.ENCHANT_TELEKINESIS), f.host.HealthData.Cur, f.host.UpdateDataPlayer().ManaCur, f.onAudio, f.offAudio)
+			e2eLog.Printf("TELEKINESIS CURSOR STATE: age=%d sample=%d aim=%v cursor=%v mouse=%v position=%v drawable=%p drawPos=%v host=%p clientBuff=%t timer=%d power=%d HP=%d mana=%d on/off=%d/%d", age, index+1, f.aims[index], f.host.ControllingPlayer().CursorVec, noxClient.Inp.GetMousePos(), f.hand.WorldPosition, drawable, drawPos, host, host != nil && host.HasEnchant(server.ENCHANT_TELEKINESIS), f.host.EnchantDur(server.ENCHANT_TELEKINESIS), f.host.EnchantPower(server.ENCHANT_TELEKINESIS), f.host.HealthData.Cur, f.host.UpdateDataPlayer().ManaCur, f.onAudio, f.offAudio)
 		}
 	}
 	if f.hand == nil || f.removed || !e2eFistInWorld(f.hand, f.wire, f.scriptID) || f.onAudio != 2 {
@@ -275,7 +275,7 @@ func (f *e2eTelekinesisFixture) cursorMoved(index int) bool {
 	// Stock TelekinesisHand has CLASS NULL and no draw record. Its position
 	// follows the actual client MSG_MOUSE world point, which can differ from
 	// the queued aim when the normal camera scrolls before consuming input.
-	return e2eTelekinesisCursorMatches(f.cursorInputs[index], noxClient.Inp.GetMousePos(), noxClient.netPrevMouse, f.host.ControllingPlayer().CursorVec, f.hand.PosVec) &&
+	return e2eTelekinesisCursorMatches(f.cursorInputs[index], noxClient.Inp.GetMousePos(), noxClient.netPrevMouse, f.host.ControllingPlayer().CursorVec, f.hand.WorldPosition) &&
 		f.hand.ObjClass == 0 && handDrawable == nil && hostDrawable != nil && hostDrawable.HasEnchant(server.ENCHANT_TELEKINESIS) &&
 		f.host.HasEnchant(server.ENCHANT_TELEKINESIS) && f.host.EnchantPower(server.ENCHANT_TELEKINESIS) == f.power &&
 		f.host.HealthData.Cur == f.health && f.host.UpdateDataPlayer().ManaCur == f.mana
@@ -300,7 +300,7 @@ func (f *e2eTelekinesisFixture) cleanup() {
 		noxServer.DelayedDelete(f.caster)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Setup moves units and supplies an ordinary idle NPC action. The stock cast,
@@ -323,7 +323,7 @@ func (sc *e2eScenario) CheckTelekinesisSpell(level int, mode, name string) {
 		sc.add(1, fmt.Sprintf("%s cursor input %d", name, index+1), func() { f.queueCursor(index) })
 		sc.addWhen(1, fmt.Sprintf("%s real cursor movement %d", name, index+1), 180, func() bool { return f.cursorMoved(index) }, func() {
 			f.moves++
-			e2eLog.Printf("TELEKINESIS CURSOR: mode=%s level=%d sample=%d hand=%p cursor=%v position=%v client=matched", f.mode, f.level, index+1, f.hand, f.host.ControllingPlayer().CursorVec, f.hand.PosVec)
+			e2eLog.Printf("TELEKINESIS CURSOR: mode=%s level=%d sample=%d hand=%p cursor=%v position=%v client=matched", f.mode, f.level, index+1, f.hand, f.host.ControllingPlayer().CursorVec, f.hand.WorldPosition)
 		})
 		sc.CaptureMagicFrame(fmt.Sprintf("%s actual cursor frame %d", name, index+1))
 	}

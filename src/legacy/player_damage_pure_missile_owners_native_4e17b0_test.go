@@ -85,8 +85,8 @@ func TestPlayerDamagePureMissileOwnersNativeDamage4E17B0(t *testing.T) {
 									callback = "DefaultDamage"
 								}
 								target.Buffs = 0
-								attacker.PrevPos = types.Ptf(-25, 4)
-								weapon.PrevPos = types.Ptf(32.5, -18.25)
+								attacker.PreviousPosition = types.Ptf(-25, 4)
+								weapon.PreviousPosition = types.Ptf(32.5, -18.25)
 								attacker.TeamVal.ID, target.TeamVal.ID, weapon.TeamVal.ID = 1, 2, 1
 								if sourceKind == "terminal" {
 									attacker = weapon
@@ -154,7 +154,7 @@ func TestPlayerDamagePureMissileOwnersNativeDamage4E17B0(t *testing.T) {
 									if target.PendingSyncMask != 0 || target.DamageFrame != 77 || target.DamageSource != nil || target.DamageOrigin != types.Ptf(29, 31) {
 										t.Fatal("GodMode crossed HP/attribution boundary")
 									}
-								} else if target.PendingSyncMask != wantSync || target.DamageFrame != 1400 || target.DamageSource != weapon || target.DamageOrigin != weapon.PrevPos || target.DamageType != uint32(typ) {
+								} else if target.PendingSyncMask != wantSync || target.DamageFrame != 1400 || target.DamageSource != weapon || target.DamageOrigin != weapon.PreviousPosition || target.DamageType != uint32(typ) {
 									t.Fatal("native player-source attribution/HP sync")
 								}
 								runtime.KeepAlive(target)
@@ -248,8 +248,8 @@ func TestPlayerDamagePureMissileOwnersImmunityNative4E17B0(t *testing.T) {
 				if row.SourceKind == "monster" {
 					player.UpdateDataMonster().PendingHitFrame = 0
 				}
-				player.PrevPos = types.Ptf(-25, 4)
-				weapon.PrevPos = types.Ptf(32.5, -18.25)
+				player.PreviousPosition = types.Ptf(-25, 4)
+				weapon.PreviousPosition = types.Ptf(32.5, -18.25)
 				target.TeamVal.ID, player.TeamVal.ID = 2, 1
 				if row.SourceKind == "terminal" {
 					player = weapon
@@ -292,7 +292,7 @@ func TestPlayerDamagePureMissileOwnersImmunityNative4E17B0(t *testing.T) {
 					if mode.nilHP {
 						wantSync = 0
 					}
-					if target.PendingSyncMask != wantSync || target.DamageSource != weapon || target.DamageOrigin != weapon.PrevPos || target.DamageFrame != 1400 || target.DamageType != uint32(row.Type) {
+					if target.PendingSyncMask != wantSync || target.DamageSource != weapon || target.DamageOrigin != weapon.PreviousPosition || target.DamageFrame != 1400 || target.DamageType != uint32(row.Type) {
 						t.Fatal("monster-source NPC attribution/HP sync")
 					}
 				}

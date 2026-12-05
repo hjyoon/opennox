@@ -30,7 +30,7 @@ func TestInventoryClassDropNative4EDD00ObjectLayout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), wantNext},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), wantHead},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
@@ -46,8 +46,8 @@ func TestRespawnInventoryClassNative4EDD00UsesNativePointersAndCachedSuccessor(t
 	itemB := &Object{ObjClass: object.ClassKey}
 	itemA := &Object{ObjClass: object.ClassKey, InvNextItem: itemB}
 	owner := &Object{
-		PosVec:       types.Pointf{X: 1, Y: 2},
-		InvFirstItem: itemA,
+		WorldPosition: types.Pointf{X: 1, Y: 2},
+		InvFirstItem:  itemA,
 	}
 	foreignPoint := &types.Pointf{X: 999, Y: 999}
 	randomPoints := []types.Pointf{{X: 10, Y: 20}, {X: 30, Y: 40}}
@@ -67,18 +67,18 @@ func TestRespawnInventoryClassNative4EDD00UsesNativePointersAndCachedSuccessor(t
 			case itemA:
 				events = append(events, "detach-a")
 				itemA.InvNextItem = nil
-				owner.PosVec = types.Pointf{X: 3, Y: 4}
+				owner.WorldPosition = types.Pointf{X: 3, Y: 4}
 			case itemB:
 				events = append(events, "detach-b")
-				owner.PosVec = types.Pointf{X: 5, Y: 6}
+				owner.WorldPosition = types.Pointf{X: 5, Y: 6}
 			default:
 				t.Fatalf("detach item = %p", item)
 			}
 		},
 		randomReachable: func(radius float32, center, output *types.Pointf) *types.Pointf {
 			call := len(outputs)
-			if math.Float32bits(radius) != 0x42700000 || center != &owner.PosVec {
-				t.Fatalf("random radius/center = %#08x/%p, want 0x42700000/%p", math.Float32bits(radius), center, &owner.PosVec)
+			if math.Float32bits(radius) != 0x42700000 || center != &owner.WorldPosition {
+				t.Fatalf("random radius/center = %#08x/%p, want 0x42700000/%p", math.Float32bits(radius), center, &owner.WorldPosition)
 			}
 			wantCenter := types.Pointf{X: 3, Y: 4}
 			if call == 1 {
@@ -122,8 +122,8 @@ func TestDropCarriedFlagsNative4EDD70UsesLivePlayerNextAndLocalPoint(t *testing.
 	itemC := &Object{ObjClass: object.Class(0x10000001)}
 	itemB := &Object{ObjClass: object.ClassKey}
 	itemA := &Object{ObjClass: object.Class(0x10000000), InvNextItem: itemB}
-	playerB := &Object{PosVec: types.Pointf{X: 5, Y: 6}, InvFirstItem: itemC}
-	playerA := &Object{PosVec: types.Pointf{X: 1, Y: 2}, InvFirstItem: itemA}
+	playerB := &Object{WorldPosition: types.Pointf{X: 5, Y: 6}, InvFirstItem: itemC}
+	playerA := &Object{WorldPosition: types.Pointf{X: 1, Y: 2}, InvFirstItem: itemA}
 	foreignPoint := &types.Pointf{X: 999, Y: 999}
 	nextPlayers := map[*Object]*Object{playerA: playerB, playerB: nil}
 	var events []string
@@ -140,9 +140,9 @@ func TestDropCarriedFlagsNative4EDD70UsesLivePlayerNextAndLocalPoint(t *testing.
 		},
 		randomReachable: func(radius float32, center, output *types.Pointf) *types.Pointf {
 			call := len(outputs)
-			wantCenter := &playerA.PosVec
+			wantCenter := &playerA.WorldPosition
 			if call == 1 {
-				wantCenter = &playerB.PosVec
+				wantCenter = &playerB.WorldPosition
 			}
 			if math.Float32bits(radius) != 0x42480000 || center != wantCenter {
 				t.Fatalf("random radius/center = %#08x/%p, want 0x42480000/%p", math.Float32bits(radius), center, wantCenter)

@@ -27,14 +27,14 @@ func TestInversionCastGoEntryNativePositionAndOwner52BEB0(t *testing.T) {
 	t.Cleanup(freeOwner)
 	caster, freeCaster := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeCaster)
-	*caster = server.Object{PosVec: types.Ptf(123.5, 456.25)}
+	*caster = server.Object{WorldPosition: types.Ptf(123.5, 456.25)}
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 	t.Cleanup(freeArg)
 	*arg = server.SpellAcceptArg{Obj: second, Pos: types.Ptf(1000, 2000)}
 	missile, freeMissile := alloc.NewHigh(server.Object{})
 	*missile = server.Object{
 		ObjClass: object.ClassMissile, ObjFlags: object.FlagActive,
-		PosVec: caster.PosVec, NewPos: caster.PosVec,
+		WorldPosition: caster.WorldPosition, NextPosition: caster.WorldPosition,
 	}
 	t.Cleanup(freeMissile)
 	srv.Map.AddObjectToIndex(missile)

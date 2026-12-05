@@ -184,16 +184,16 @@ func (s *Server) MonsterStrikeDefault549380(unit *Object, runtime MonsterStrikeD
 			})
 		},
 		loadUnitY: func(unit *Object) float32 {
-			return unit.PosVec.Y
+			return unit.WorldPosition.Y
 		},
 		loadUnitX: func(unit *Object) float32 {
-			return unit.PosVec.X
+			return unit.WorldPosition.X
 		},
 		loadTargetX: func(target *Object) float32 {
-			return target.PosVec.X
+			return target.WorldPosition.X
 		},
 		loadTargetY: func(target *Object) float32 {
-			return target.PosVec.Y
+			return target.WorldPosition.Y
 		},
 		trace: func(from, to types.Pointf, flags MapTraceFlags) int32 {
 			if s.MapTraceRay(from, to, flags) {
@@ -220,7 +220,7 @@ func (s *Server) MonsterStrikeDefault549380(unit *Object, runtime MonsterStrikeD
 		},
 		applyForce: func(unit, target *Object, impact float32) {
 			if runtime.ApplyForce != nil {
-				runtime.ApplyForce(target, unit.PosVec, float64(impact))
+				runtime.ApplyForce(target, unit.WorldPosition, float64(impact))
 			}
 		},
 	}))
@@ -266,8 +266,8 @@ func monsterPickMeleeTarget549440(unit *Object, allowFriendly bool, hooks monste
 	spill := pointOnLineSpill57C8A0
 	searchRadius := add(add(float64(def.MeleeAttackRange), float64(unit.Shape.Circle.Radius)), float64(monsterMeleeTargetPadding549440))
 	rect := types.Rectf{
-		Min: types.Ptf(spill(add(float64(unit.PosVec.X), -searchRadius)), spill(add(float64(unit.PosVec.Y), -searchRadius))),
-		Max: types.Ptf(spill(add(searchRadius, float64(unit.PosVec.X))), spill(add(searchRadius, float64(unit.PosVec.Y)))),
+		Min: types.Ptf(spill(add(float64(unit.WorldPosition.X), -searchRadius)), spill(add(float64(unit.WorldPosition.Y), -searchRadius))),
+		Max: types.Ptf(spill(add(searchRadius, float64(unit.WorldPosition.X))), spill(add(searchRadius, float64(unit.WorldPosition.Y)))),
 	}
 	bestRange := def.MeleeAttackRange
 	var best *Object
@@ -290,8 +290,8 @@ func monsterPickMeleeTarget549440(unit *Object, allowFriendly bool, hooks monste
 		// X remains in x87; Y and sqrt(square)+the original binary32
 		// epsilon have FSTP stores. Do not round each delta/product/dot
 		// to binary32 or change the calling thread's floating-point mode.
-		dx := add(float64(candidate.PosVec.X), -float64(unit.PosVec.X))
-		dy := float64(spill(add(float64(candidate.PosVec.Y), -float64(unit.PosVec.Y))))
+		dx := add(float64(candidate.WorldPosition.X), -float64(unit.WorldPosition.X))
+		dy := float64(spill(add(float64(candidate.WorldPosition.Y), -float64(unit.WorldPosition.Y))))
 		square := add(mul(dy, dy), mul(dx, dx))
 		distance := float64(spill(add(monsterMoveForceSqrtChop53_50D50C(square), float64(math.Float32frombits(0x3a83126f)))))
 		facing := unit.Direction1.Vec()
@@ -324,14 +324,14 @@ func monsterStrikeSpider549BC0(unit *Object, hooks monsterStrikeSpiderHooks549BC
 		return 0
 	}
 	target := hooks.pickTarget(unit, false)
-	if target == nil || !hooks.trace(unit.PosVec, target.PosVec, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
+	if target == nil || !hooks.trace(unit.WorldPosition, target.WorldPosition, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 		return 0
 	}
 	if hooks.damage != nil {
 		hooks.damage(target, unit, unit, int(def.MeleeAttackDamage), object.DamageType(def.MeleeAttackDamageType))
 	}
 	if def.MeleeAttackImpact > 0 && hooks.applyForce != nil {
-		hooks.applyForce(target, unit.PosVec, float64(def.MeleeAttackImpact))
+		hooks.applyForce(target, unit.WorldPosition, float64(def.MeleeAttackImpact))
 	}
 	if def.MeleeAttackPoisonChance != 0 && hooks.random != nil && hooks.activatePoison != nil &&
 		hooks.random(1, 100) <= int(def.MeleeAttackPoisonChance) &&

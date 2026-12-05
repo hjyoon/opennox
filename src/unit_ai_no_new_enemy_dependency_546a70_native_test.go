@@ -74,9 +74,9 @@ func TestAINoNewEnemyDependency546A70NativeOriginalDistanceAndGroup(t *testing.T
 	} {
 		for _, shape := range aiLocationDependencyShapes546A70 {
 			t.Run(tc.name+"/"+shape, func(t *testing.T) {
-				unit.PosVec = types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}
-				old.PosVec = types.Pointf{X: math.Float32frombits(tc.oldX), Y: math.Float32frombits(tc.oldY)}
-				enemy.PosVec = types.Pointf{X: math.Float32frombits(tc.x), Y: math.Float32frombits(tc.y)}
+				unit.WorldPosition = types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}
+				old.WorldPosition = types.Pointf{X: math.Float32frombits(tc.oldX), Y: math.Float32frombits(tc.oldY)}
+				enemy.WorldPosition = types.Pointf{X: math.Float32frombits(tc.x), Y: math.Float32frombits(tc.y)}
 				for _, obj := range []*server.Object{unit, old, enemy} {
 					// Original centre distance ignores all shapes, flags and HP.
 					obj.Shape = server.Shape{Kind: server.ShapeKind(0x60000003)}

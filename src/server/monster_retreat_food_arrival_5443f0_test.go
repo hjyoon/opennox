@@ -53,13 +53,13 @@ func TestMonsterRetreatFoodArrival5443F0VisiblePassiveContract(t *testing.T) {
 						t.Cleanup(s.Map.Free)
 						s.SetFrame(frame) // Initial fixture input, never advanced below.
 						unit.HealthData = health
-						unit.PosVec, unit.NewPos, unit.ObjFlags = positions.from, positions.from, object.FlagActive
+						unit.WorldPosition, unit.NextPosition, unit.ObjFlags = positions.from, positions.from, object.FlagActive
 						if npc {
 							unit.ObjSubClass = object.SubClass(object.MonsterNPC)
 						}
 						update.Aggression, update.RetreatLevel, update.ResumeLevel = 0.01, 0.98, 1
 						*food = Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(foodKind.kind),
-							ObjFlags: object.FlagActive | object.FlagNoCollide, PosVec: positions.to, NewPos: positions.to}
+							ObjFlags: object.FlagActive | object.FlagNoCollide, WorldPosition: positions.to, NextPosition: positions.to}
 						// Explicit synthetic shapes make both records searchable;
 						// ShapeKindNone has no collision bounds in the real index.
 						// These radii are fixture inputs, not stock type claims.

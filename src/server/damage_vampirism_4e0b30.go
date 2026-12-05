@@ -44,8 +44,8 @@ func damageApplyVampirism4E0B30(
 	adjustHP(source, int32(amount))
 	vampirismFX(
 		damageVampirismFX4E0B30,
-		damageVampirismPoint4E0B30(source.PosVec),
-		damageVampirismPoint4E0B30(target.PosVec),
+		damageVampirismPoint4E0B30(source.WorldPosition),
+		damageVampirismPoint4E0B30(target.WorldPosition),
 		amount,
 	)
 }

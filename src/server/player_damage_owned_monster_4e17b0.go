@@ -110,7 +110,7 @@ func playerDamageNonItem4E17B0(
 		if r.BlockDirection == nil {
 			return reject("missing non-item attack Reflect direction")
 		}
-		if r.BlockDirection(target, attack.PosVec) {
+		if r.BlockDirection(target, attack.WorldPosition) {
 			if missile {
 				if r.ProjectileReflect == nil {
 					return reject("missing non-item attack Reflect service")
@@ -134,7 +134,7 @@ func playerDamageNonItem4E17B0(
 				if r.PointFX == nil {
 					return reject("missing non-item attack Reflect FX")
 				}
-				r.PointFX(132, target.PosVec)
+				r.PointFX(132, target.WorldPosition)
 			}
 
 			if r.Audio == nil {
@@ -145,7 +145,7 @@ func playerDamageNonItem4E17B0(
 		}
 	}
 	if source != nil {
-		pos := attack.PrevPos
+		pos := attack.PreviousPosition
 		exclusion := r.BlockSourceExcluded
 		if weapon == nil {
 			exclusion = r.BlockSourceOnlyExcluded

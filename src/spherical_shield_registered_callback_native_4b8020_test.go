@@ -306,7 +306,7 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 			}
 		} else {
 			shield = cl.Objs.DrawableHead_6D3DC0
-			if shield == nil || shield == target || cl.Objs.Count != 2 || shield.NextDrawable != target || shield.TypeIDVal != uint32(c.Things.IndByID(typeName)) || shield.DrawFuncPtr != legacy.Get_nox_thing_spherical_shield_draw() || shield.DrawData != c.Things.TypeByID(typeName).DrawData || shield.PosVec != pos.Add(image.Pt(0, 3)) || *shield.ShieldTargetNetCodeWord() != uint32(code) {
+			if shield == nil || shield == target || cl.Objs.Count != 2 || shield.NextDrawable != target || shield.TypeIDVal != uint32(c.Things.IndByID(typeName)) || shield.DrawFuncPtr != legacy.Get_nox_thing_spherical_shield_draw() || shield.DrawData != c.Things.TypeByID(typeName).DrawData || shield.WorldPosition != pos.Add(image.Pt(0, 3)) || *shield.ShieldTargetNetCodeWord() != uint32(code) {
 				t.Fatal("actual 8-direction shield packet/type/native endpoint differs")
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(shield.C()) <= 0xffffffff || uintptr(target.C()) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
@@ -349,7 +349,7 @@ func testRegisteredShieldChild4B8020(t *testing.T, name string) {
 				if got.Returned != 0 || cl.Objs.Count != wantCount || cl.Objs.DrawableHead_6D3DC0 != target || cl.Objs.ExpiryHead_712940 != nil {
 					t.Fatalf("actual target/animation-end removal differs: direct=%t", direct)
 				}
-			} else if got.Returned != 1 || cl.Objs.Count != 2 || cl.Objs.DrawableHead_6D3DC0 != shield || shield.PosVec != target.PosVec.Add(image.Pt(0, 3)) || shield.ExpiryFrame != frame+50 || cl.Objs.ExpiryHead_712940 != shield || *shield.ShieldTargetNetCodeWord() != uint32(code) || shield.DrawFuncPtr != legacy.Get_nox_thing_spherical_shield_draw() {
+			} else if got.Returned != 1 || cl.Objs.Count != 2 || cl.Objs.DrawableHead_6D3DC0 != shield || shield.WorldPosition != target.WorldPosition.Add(image.Pt(0, 3)) || shield.ExpiryFrame != frame+50 || cl.Objs.ExpiryHead_712940 != shield || *shield.ShieldTargetNetCodeWord() != uint32(code) || shield.DrawFuncPtr != legacy.Get_nox_thing_spherical_shield_draw() {
 				t.Fatalf("actual native target position/image callback/lifetime differs: direct=%t", direct)
 			}
 		}

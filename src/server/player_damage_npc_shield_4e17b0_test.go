@@ -23,7 +23,7 @@ func npcShieldFixture4E17B0(t *testing.T) (target, source, missile, shield *Obje
 	later := &Object{ObjSubClass: 2, ObjFlags: object.FlagEquipped}
 	shield.InvNextItem = later
 	target.InvFirstItem = &Object{ObjSubClass: 2, InvNextItem: shield}
-	missile = &Object{TypeInd: 555, ObjClass: object.ClassMissile, PrevPos: types.Pointf{X: 20, Y: 3}, PosVec: types.Pointf{X: -20}}
+	missile = &Object{TypeInd: 555, ObjClass: object.ClassMissile, PreviousPosition: types.Pointf{X: 20, Y: 3}, WorldPosition: types.Pointf{X: -20}}
 	return
 }
 
@@ -38,7 +38,7 @@ func npcShieldRuntime4E17B0(t *testing.T, target, source, attack, shield *Object
 			return false
 		},
 		BlockDirection: func(got *Object, pos types.Pointf) bool {
-			if got != target || pos != attack.PrevPos {
+			if got != target || pos != attack.PreviousPosition {
 				t.Fatal("NPC shield must face attack PrevPos, not current Pos")
 			}
 			return true
@@ -269,7 +269,7 @@ func TestPlayerDamageNative4E17B0NPCShieldSourceOnlyMarkerAndExclusion(t *testin
 				target, source, _, shield := npcShieldFixture4E17B0(t)
 				// A cloud-like non-unit source avoids ordinary melee admission.
 				source.ObjClass, source.TypeInd = object.ClassSimple, 777
-				source.PrevPos, source.PosVec = types.Pointf{X: 20}, types.Pointf{X: -20}
+				source.PreviousPosition, source.WorldPosition = types.Pointf{X: 20}, types.Pointf{X: -20}
 				weapon := (*Object)(nil)
 				if self {
 					weapon = source
@@ -332,7 +332,7 @@ func TestPlayerDamageNative4E17B0NPCShieldSourceOnlyMarkerAndExclusion(t *testin
 func TestPlayerDamageNative4E17B0NPCShieldReflectEnchantPrecedesItem(t *testing.T) {
 	target, source, attack, shield := npcShieldFixture4E17B0(t)
 	target.Buffs = 1 << playerDamageReflectEnchant4E17B0
-	attack.PosVec.X = 20
+	attack.WorldPosition.X = 20
 	var events []string
 	r := npcReflectRuntime4E17B0(t, target, attack, &events)
 	r.DamageBlockItem = func(_, _, _, _ *Object, _ float32, _ object.DamageType) bool {

@@ -86,7 +86,7 @@ func TestSpellBlinkUpdate530380EarlyGates(t *testing.T) {
 
 func TestSpellBlinkUpdate530380VisibleAndNativePointers(t *testing.T) {
 	origin, destination := types.Ptf(123.5, -456.25), types.Ptf(789.5, 234.25)
-	target := &Object{ObjClass: object.ClassPlayer, PosVec: origin, NetCode: 0xdeadbeef}
+	target := &Object{ObjClass: object.ClassPlayer, WorldPosition: origin, NetCode: 0xdeadbeef}
 	owner := &Object{ObjClass: object.ClassPlayer}
 	record := &DurSpell{Spell: uint32(spell.SPELL_BLINK), Source: owner, Caster: owner, Target: target, ExpirationFrame: 101}
 	wakeData := &TeleportWakeCollideData{}
@@ -140,7 +140,7 @@ func TestSpellBlinkUpdate530380VisibleAndNativePointers(t *testing.T) {
 			if obj != target || at != destination {
 				t.Fatalf("teleport = %p/%v", obj, at)
 			}
-			obj.PosVec = at
+			obj.WorldPosition = at
 			events = append(events, "teleport")
 		},
 		Attribution: func(source, obj *Object) {
@@ -153,8 +153,8 @@ func TestSpellBlinkUpdate530380VisibleAndNativePointers(t *testing.T) {
 	if got := SpellBlinkUpdate530380(record, runtime); got != 1 {
 		t.Fatalf("update = %d, want 1", got)
 	}
-	if wake.StateFrame != 130 || wakeData.Destination != destination || target.PosVec != destination {
-		t.Fatalf("post-update state: wake frame=%d dest=%v player=%v", wake.StateFrame, wakeData.Destination, target.PosVec)
+	if wake.StateFrame != 130 || wakeData.Destination != destination || target.WorldPosition != destination {
+		t.Fatalf("post-update state: wake frame=%d dest=%v player=%v", wake.StateFrame, wakeData.Destination, target.WorldPosition)
 	}
 	if want := []types.Pointf{origin, origin, destination, destination}; !reflect.DeepEqual(pointFX, want) {
 		t.Fatalf("point FX = %v, want %v", pointFX, want)
@@ -165,9 +165,9 @@ func TestSpellBlinkUpdate530380VisibleAndNativePointers(t *testing.T) {
 }
 
 func TestSpellBlinkUpdate530380QuestSoulGateInvisible(t *testing.T) {
-	gate := &Object{PosVec: types.Ptf(22, 33)}
+	gate := &Object{WorldPosition: types.Ptf(22, 33)}
 	update := &PlayerUpdateData{SoulGate: gate}
-	target := &Object{ObjClass: object.ClassPlayer, Buffs: 1 << ENCHANT_INVISIBLE, UpdateData: unsafe.Pointer(update), PosVec: types.Ptf(1, 2), NetCode: 0x12345678}
+	target := &Object{ObjClass: object.ClassPlayer, Buffs: 1 << ENCHANT_INVISIBLE, UpdateData: unsafe.Pointer(update), WorldPosition: types.Ptf(1, 2), NetCode: 0x12345678}
 	wakeData := &TeleportWakeCollideData{}
 	wake := &Object{CollideData: unsafe.Pointer(wakeData)}
 	var fx, audio int
@@ -175,7 +175,7 @@ func TestSpellBlinkUpdate530380QuestSoulGateInvisible(t *testing.T) {
 		Frame: func() uint32 { return 10 }, TickRate: func() uint32 { return 30 },
 		QuestMode: func() bool { return true },
 		RandomReachable: func(radius float32, center types.Pointf) types.Pointf {
-			if radius != 60 || center != gate.PosVec {
+			if radius != 60 || center != gate.WorldPosition {
 				t.Fatalf("random point = %f/%v", radius, center)
 			}
 			return types.Ptf(44, 55)
@@ -194,13 +194,13 @@ func TestSpellBlinkUpdate530380QuestSoulGateInvisible(t *testing.T) {
 				t.Fatalf("invisible directed audio = %d/%d", kind, code)
 			}
 		},
-		Teleport:    func(obj *Object, point types.Pointf) { obj.PosVec = point },
+		Teleport:    func(obj *Object, point types.Pointf) { obj.WorldPosition = point },
 		Attribution: func(*Object, *Object) {},
 	}
 	if got := SpellBlinkUpdate530380(&DurSpell{Target: target, ExpirationFrame: 11}, runtime); got != 1 {
 		t.Fatalf("update = %d", got)
 	}
-	if fx != 1 || audio != 2 || wakeData.Destination != (types.Ptf(44, 55)) || target.PosVec != (types.Ptf(44, 55)) {
-		t.Fatalf("quest invisible state: fx=%d audio=%d wake=%v target=%v", fx, audio, wakeData.Destination, target.PosVec)
+	if fx != 1 || audio != 2 || wakeData.Destination != (types.Ptf(44, 55)) || target.WorldPosition != (types.Ptf(44, 55)) {
+		t.Fatalf("quest invisible state: fx=%d audio=%d wake=%v target=%v", fx, audio, wakeData.Destination, target.WorldPosition)
 	}
 }

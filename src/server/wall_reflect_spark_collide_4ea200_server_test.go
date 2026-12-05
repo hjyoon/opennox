@@ -39,8 +39,8 @@ func TestWallReflectSparkCollide4EA200NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
-		{"Object.NewPos", unsafe.Offsetof(Object{}.NewPos), wantNewPos},
-		{"Object.VelVec", unsafe.Offsetof(Object{}.VelVec), wantVelocity},
+		{"Object.NewPos", unsafe.Offsetof(Object{}.NextPosition), wantNewPos},
+		{"Object.VelVec", unsafe.Offsetof(Object{}.HorizontalVelocity), wantVelocity},
 		{"Object.CollideData", unsafe.Offsetof(Object{}.CollideData), wantCollideData},
 		{"Object.Damage", unsafe.Offsetof(Object{}.Damage), wantDamage},
 		{"ProjectileCollideData size", unsafe.Sizeof(ProjectileCollideData{}), 8},
@@ -102,9 +102,9 @@ func TestWallReflectSparkCollideNative4EA200WallReflectsAndUsesLiveX(t *testing.
 	data := &ProjectileCollideData{Damage: -47, Reserved04: 91}
 	tiny := math.Float32frombits(1)
 	source := &Object{
-		CollideData: unsafe.Pointer(data),
-		VelVec:      types.Ptf(7, -11),
-		NewPos:      types.Ptf(69, 46),
+		CollideData:        unsafe.Pointer(data),
+		HorizontalVelocity: types.Ptf(7, -11),
+		NextPosition:       types.Ptf(69, 46),
 	}
 	collision := &types.Pointf{X: tiny, Y: tiny}
 	inputs := make([]uint32, 0, 2)
@@ -112,7 +112,7 @@ func TestWallReflectSparkCollideNative4EA200WallReflectsAndUsesLiveX(t *testing.
 	deps.floatToInt = func(value float32) int32 {
 		inputs = append(inputs, math.Float32bits(value))
 		if len(inputs) == 1 {
-			source.NewPos.X = 92
+			source.NextPosition.X = 92
 			return -17
 		}
 		return 29
@@ -124,8 +124,8 @@ func TestWallReflectSparkCollideNative4EA200WallReflectsAndUsesLiveX(t *testing.
 	}
 	deps.delayedDelete = func(*Object) { t.Fatal("wall path deleted source") }
 	wallReflectSparkCollideNative4EA200(source, nil, collision, deps)
-	if source.VelVec != (types.Pointf{X: 11, Y: -7}) {
-		t.Fatalf("velocity = %v, want {11 -7}", source.VelVec)
+	if source.HorizontalVelocity != (types.Pointf{X: 11, Y: -7}) {
+		t.Fatalf("velocity = %v, want {11 -7}", source.HorizontalVelocity)
 	}
 	gridInverse := math.Float32frombits(wallReflectSparkGridInverseBits4EA200)
 	wantInputs := []uint32{

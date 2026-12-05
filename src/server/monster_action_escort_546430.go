@@ -128,8 +128,8 @@ func monsterEscortSetPosition546430(item *AIStackItem, target *Object) {
 	if item == nil || target == nil {
 		return
 	}
-	item.Args[0] = uintptr(math.Float32bits(target.PosVec.X))
-	item.Args[1] = uintptr(math.Float32bits(target.PosVec.Y))
+	item.Args[0] = uintptr(math.Float32bits(target.WorldPosition.X))
+	item.Args[1] = uintptr(math.Float32bits(target.WorldPosition.Y))
 }
 
 func monsterEscortSetTarget546430(item *AIStackItem, target *Object) {
@@ -196,8 +196,8 @@ func monsterActionEscort546430(unit *Object, hooks monsterActionEscortHooks54643
 	if target == nil {
 		return true
 	}
-	dx := float64(unit.PosVec.X) - float64(target.PosVec.X)
-	dy := float64(unit.PosVec.Y) - float64(target.PosVec.Y)
+	dx := float64(unit.WorldPosition.X) - float64(target.WorldPosition.X)
+	dy := float64(unit.WorldPosition.Y) - float64(target.WorldPosition.Y)
 	radius := float64(update.FollowRange) + 30.0
 	if radius*radius >= dx*dx+dy*dy {
 		if !hooks.canAttackAtWill() || hooks.interestingSound() == 0 {

@@ -45,14 +45,14 @@ func TestMarkSlotCast52CBD0SelectsNamedSlotNotEmptyOrOldest(t *testing.T) {
 						// scan oldest timestamps, even with all slots occupied.
 						w.markers[i].StateFrame = math.MaxUint32
 					}
-					point, aim := &w.caster.PosVec, w.aim
+					point, aim := &w.caster.WorldPosition, w.aim
 					switch location {
 					case "nil-aim":
 						aim = nil
 					case "other-type":
 						aim.TypeInd = 41
 					case "glyph":
-						point = &aim.PosVec
+						point = &aim.WorldPosition
 					case "wide-cache":
 						w.cache = 0x1002a
 					}
@@ -70,7 +70,7 @@ func TestMarkSlotCast52CBD0SelectsNamedSlotNotEmptyOrOldest(t *testing.T) {
 						}
 					} else {
 						wantEvents = []string{"cache", "move", "frame", "sound", "audio"}
-						if w.moved != w.markers[index] || w.movePosition != point || w.moved.PosVec != *point || w.moved.StateFrame != 100 || w.created != nil {
+						if w.moved != w.markers[index] || w.movePosition != point || w.moved.WorldPosition != *point || w.moved.StateFrame != 100 || w.created != nil {
 							t.Fatal("named-slot movement changed target or loaded an oldest-selection frame")
 						}
 					}
@@ -116,9 +116,9 @@ func TestMarkSlotCast52CBD0CacheAndLowByteGate(t *testing.T) {
 				wantEvents := []string{"cache", "lookup", "store"}
 				if class&4 != 0 {
 					wantEvents = append(wantEvents, "new", "create", "sound", "audio")
-					point := w.caster.PosVec
+					point := w.caster.WorldPosition
 					if lookup == 0 || lookup == 42 {
-						point = w.aim.PosVec
+						point = w.aim.WorldPosition
 					}
 					if w.createPosition != point {
 						t.Fatal("WORD/full-DWORD comparison or saved lookup result changed")
@@ -155,13 +155,13 @@ func TestMarkSlotCast52CBD0AllocationFailureAndCallbackReloads(t *testing.T) {
 						w.markers[index].ObjClass = object.ClassImmobile
 					}
 				}
-				beforePosition, beforeStamp := w.markers[index].PosVec, w.markers[index].StateFrame
+				beforePosition, beforeStamp := w.markers[index].WorldPosition, w.markers[index].StateFrame
 				w.after = func(stage string) {
 					switch stage {
 					case "new":
 						w.caster.UpdateData = unsafe.Pointer(w.replacementData)
 						w.data.TeleportMarkers[index] = w.replacement
-						point.PosVec = types.Ptf(901, 902)
+						point.WorldPosition = types.Ptf(901, 902)
 						w.aim.TypeInd = 41
 					case "create":
 						if w.data.TeleportMarkers[index] != w.allocated {
@@ -194,11 +194,11 @@ func TestMarkSlotCast52CBD0AllocationFailureAndCallbackReloads(t *testing.T) {
 					t.Fatalf("packed charge=%08x want=%08x", w.data.TeleportMarkerCharges, wantCharges)
 				}
 				if mode == "move" || mode == "immobile" {
-					wantPosition := point.PosVec
+					wantPosition := point.WorldPosition
 					if mode == "immobile" {
 						wantPosition = beforePosition
 					}
-					if w.moved != w.markers[index] || w.moved.PosVec != wantPosition || w.moved.StateFrame != beforeStamp ||
+					if w.moved != w.markers[index] || w.moved.WorldPosition != wantPosition || w.moved.StateFrame != beforeStamp ||
 						w.replacement.StateFrame != 123 || w.allocated.StateFrame != 0 || w.data.TeleportMarkers[index] != w.allocated ||
 						!reflect.DeepEqual(w.events, []string{"cache", "move", "frame", "sound", "audio"}) {
 						t.Fatal("move did not reload the slot before frame or preserve the immobile gate")

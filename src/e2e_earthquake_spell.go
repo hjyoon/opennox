@@ -44,7 +44,7 @@ func (f *e2eEarthquakeFixture) prepare() {
 		return
 	}
 	e2eQueueInput(&seat.MouseMoveEvent{Pos: noxClient.Inp.GetMousePos()})
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+24,
 		func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
@@ -52,7 +52,7 @@ func (f *e2eEarthquakeFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.caster = f.host
 	if f.mode == "npc-animated" {
 		// An unowned stock NPC is hostile to the host. Reserve its ordinary
@@ -105,7 +105,7 @@ func (f *e2eEarthquakeFixture) beginCast() {
 	}
 	f.health, f.casterHP, f.frame, f.active = f.target.HealthData.Cur, f.caster.HealthData.Cur, noxServer.Frame(), true
 	if f.mode == "npc-animated" {
-		f.caster.SetDir(server.DirFromVec(f.target.PosVec.Sub(f.caster.PosVec)))
+		f.caster.SetDir(server.DirFromVec(f.target.WorldPosition.Sub(f.caster.WorldPosition)))
 		f.caster.MonsterPushAction(ai.ACTION_CAST_SPELL_ON_OBJECT, uint32(spell.SPELL_EARTHQUAKE), 0, f.target)
 		return
 	}
@@ -138,7 +138,7 @@ func (f *e2eEarthquakeFixture) observeSound(id sound.ID, kind int, caster *serve
 		e2eLog.Printf("EARTHQUAKE NPC ANIMATION: animation=%d elapsed=%d target=%p", ud.AnimationFrame, noxServer.Frame()-f.frame, head.ArgObj(2))
 	}
 	e2eLog.Printf("EARTHQUAKE CAST: mode=%s level=%d caster=%p target=%p owner=%p source=%v target-position=%v audio=1",
-		f.mode, f.level, f.caster, f.target, f.caster.FindOwnerChainPlayer(), f.caster.PosVec, f.target.PosVec)
+		f.mode, f.level, f.caster, f.target, f.caster.FindOwnerChainPlayer(), f.caster.WorldPosition, f.target.WorldPosition)
 }
 
 func (f *e2eEarthquakeFixture) observeTick() {
@@ -205,7 +205,7 @@ func (f *e2eEarthquakeFixture) cleanup() {
 		noxServer.DelayedDelete(f.target)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Real stock acceptance and NPC animation must produce IMPACT HP damage,

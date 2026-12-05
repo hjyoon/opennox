@@ -77,7 +77,7 @@ func TestPlayerSendOrdinaryBindings518C30(t *testing.T) {
 							base.NetList.ResetAll()
 							base.SetFrame(0x12340064)
 							*recipient = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(ru)}
-							*unit = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(uu), TypeInd: 73, NetCode: 0x2345, PosVec: types.Ptf(256.75, -123.75), DamageType: tc.field131, Direction1: tc.direction}
+							*unit = server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(uu), TypeInd: 73, NetCode: 0x2345, WorldPosition: types.Ptf(256.75, -123.75), DamageType: tc.field131, Direction1: tc.direction}
 							*ru = server.PlayerUpdateData{Player: rp}
 							*uu = server.PlayerUpdateData{Player: up, State: tc.state, AnimationFrame: 0xa5}
 							*rp = server.Player{PlayerInd: 3, PlayerUnit: recipient}

@@ -91,7 +91,7 @@ func TestQuestBriefingDraw44F300NativeCEntryFieldsAndCaches(t *testing.T) {
 		for n := range buf {
 			buf[n] = 0xa5
 		}
-		dr.PosVec = image.Pt(-20, 30)
+		dr.WorldPosition = image.Pt(-20, 30)
 		drs[i], *slots[i], before[i] = dr, dr, bytes.Clone(buf)
 	}
 	texts := make(map[string]*uint16)
@@ -207,10 +207,10 @@ func TestQuestBriefingDraw44F300NativeCEntryFieldsAndCaches(t *testing.T) {
 	for i, dr := range drs {
 		x, y := int32(points[i].X), int32(points[i].Y)
 		want := image.Pt(int(x+int32(vp.World.Min.X)-int32(vp.Screen.Min.X)), int(y+int32(vp.World.Min.Y)-int32(vp.Screen.Min.Y)))
-		if dr.PosVec != want || *slots[i] != dr {
-			t.Fatalf("slot %d=%p pos=%v want=%v", i, *slots[i], dr.PosVec, want)
+		if dr.WorldPosition != want || *slots[i] != dr {
+			t.Fatalf("slot %d=%p pos=%v want=%v", i, *slots[i], dr.WorldPosition, want)
 		}
-		dr.PosVec = image.Pt(-20, 30)
+		dr.WorldPosition = image.Pt(-20, 30)
 		if !bytes.Equal(unsafe.Slice((*byte)(unsafe.Pointer(dr)), int(unsafe.Sizeof(*dr))), before[i]) {
 			t.Fatalf("non-position bytes modified in drawable %d", i)
 		}

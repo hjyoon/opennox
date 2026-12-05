@@ -121,7 +121,7 @@ func (f *e2eQuestGolemPierceFixture) stockGolemReady() bool {
 			obj.HealthData == nil || obj.HealthData.Cur == 0 || obj.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
 			continue
 		}
-		d := math.Hypot(float64(obj.PosVec.X-f.combat.unit.PosVec.X), float64(obj.PosVec.Y-f.combat.unit.PosVec.Y))
+		d := math.Hypot(float64(obj.WorldPosition.X-f.combat.unit.WorldPosition.X), float64(obj.WorldPosition.Y-f.combat.unit.WorldPosition.Y))
 		if d < distance {
 			target, distance = obj, d
 		}
@@ -162,7 +162,7 @@ func (f *e2eQuestGolemPierceFixture) observe() bool {
 			arrow = e2eQuestGolemArrow{typeInd: missile.TypeInd, firstFrame: frame,
 				coopDamage: data.CoopDamage, nonCoopDamage: data.NonCoopDamage}
 			e2eLog.Printf("QUEST GOLEM ARROW LIVE: frame=%d arrow=%p owner=%p type=%d coop-damage=%d other-damage=%d pos=%v",
-				frame, missile, target, missile.TypeInd, arrow.coopDamage, arrow.nonCoopDamage, missile.PosVec)
+				frame, missile, target, missile.TypeInd, arrow.coopDamage, arrow.nonCoopDamage, missile.WorldPosition)
 		}
 		arrow.lastFrame = frame
 		f.arrows[missile] = arrow

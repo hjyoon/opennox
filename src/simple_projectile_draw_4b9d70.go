@@ -53,7 +53,7 @@ func (c *Client) callSimpleProjectileDraw4B9D70(dr *client.Drawable, vp *noxrend
 }
 
 func blackPowderPoint4B9ED0(dr *client.Drawable, vp *noxrender.Viewport) image.Point {
-	return vp.ToScreenPos(dr.PosVec)
+	return vp.ToScreenPos(dr.WorldPosition)
 }
 
 // BlackPowderDraw copied the drawable pointer into a 32-bit int before
@@ -81,7 +81,7 @@ type spiderSpitDrawState4B9D70 struct {
 
 func spiderSpitDrawStateFor4B9D70(dr *client.Drawable, vp *noxrender.Viewport) spiderSpitDrawState4B9D70 {
 	z := -int(int16(dr.Elevation))
-	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, z))
+	point := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, z))
 	tailWorld := image.Pt(int(int32(dr.PreviousPositionX)), int(int32(dr.PreviousPositionY)))
 	tail := vp.ToScreenPos(tailWorld).Add(image.Pt(0, z))
 

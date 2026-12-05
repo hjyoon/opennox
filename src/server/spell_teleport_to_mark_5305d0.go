@@ -89,11 +89,11 @@ func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRun
 			return 1
 		}
 		target = record.Target
-		origin := target.PosVec
+		origin := target.WorldPosition
 		if rt.Wake != nil {
-			rt.Wake(target, &target.PosVec, &marker.PosVec)
+			rt.Wake(target, &target.WorldPosition, &marker.WorldPosition)
 		} else {
-			SpellTeleportCreateWake530560(target, &target.PosVec, &marker.PosVec, SpellBlinkRuntime530310{
+			SpellTeleportCreateWake530560(target, &target.WorldPosition, &marker.WorldPosition, SpellBlinkRuntime530310{
 				NewObject: rt.NewObject, CreateAt: rt.CreateAt, Frame: rt.Frame, TickRate: rt.TickRate,
 			})
 		}
@@ -102,10 +102,10 @@ func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRun
 			rt.Audio(onSound, unit, kind, code)
 		}
 		play(record.Target, 0, 0)
-		rt.Teleport(record.Target, &data.TeleportMarkers[index].PosVec)
+		rt.Teleport(record.Target, &data.TeleportMarkers[index].WorldPosition)
 		if !record.Target.HasEnchant(ENCHANT_INVISIBLE) {
 			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, origin)
-			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.PosVec)
+			rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.WorldPosition)
 			play(record.Target, 0, 0)
 		} else if target = record.Target; target.ObjClass.Has(object.ClassPlayer) {
 			play(target, 2, target.NetCode)
@@ -117,7 +117,7 @@ func SpellTeleportToMarkUpdate530650(record *DurSpell, rt SpellTeleportToMarkRun
 		charge--
 		data.TeleportMarkerCharges = data.TeleportMarkerCharges&^(uint32(0xff)<<shift) | uint32(charge)<<shift
 		if charge == 0 {
-			rt.SendPointFX(netmsg.MSG_FX_BLUE_SPARKS, data.TeleportMarkers[index].PosVec)
+			rt.SendPointFX(netmsg.MSG_FX_BLUE_SPARKS, data.TeleportMarkers[index].WorldPosition)
 			rt.DelayedDelete(data.TeleportMarkers[index])
 			data.TeleportMarkers[index] = nil
 		}

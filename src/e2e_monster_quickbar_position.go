@@ -52,7 +52,7 @@ func e2eReadMonsterQuickbarPosition(typeID string, identity e2eMonsterInputIdent
 		return sample, false
 	}
 	sample.playerScriptID = unit.ScriptIDVal
-	sample.playerPosition = [2]float32{unit.PosVec.X, unit.PosVec.Y}
+	sample.playerPosition = [2]float32{unit.WorldPosition.X, unit.WorldPosition.Y}
 	for npc := noxServer.Objs.First(); npc != nil; npc = npc.Next() {
 		if npc.ScriptIDVal != identity.scriptID || npc.Extent != identity.extent ||
 			!npc.Class().Has(object.ClassMonster) || npc.HealthData == nil || npc.HealthData.Cur == 0 ||
@@ -63,7 +63,7 @@ func e2eReadMonsterQuickbarPosition(typeID string, identity e2eMonsterInputIdent
 		if typ == nil || typ.ID() != typeID {
 			continue
 		}
-		sample.targetPosition, sample.hasPositions = [2]float32{npc.PosVec.X, npc.PosVec.Y}, true
+		sample.targetPosition, sample.hasPositions = [2]float32{npc.WorldPosition.X, npc.WorldPosition.Y}, true
 		return sample, true
 	}
 	return sample, false

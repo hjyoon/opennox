@@ -24,7 +24,7 @@ func markSlotCast52CBD0(id int32, caster, aim *Object, h markCastHooks52CA80) in
 	if uint8(caster.ObjClass)&4 == 0 {
 		return 1
 	}
-	position := &positionObject.PosVec
+	position := &positionObject.WorldPosition
 	data := (*PlayerUpdateData)(caster.UpdateData)
 	index := int(id - int32(spell.SPELL_MARK_1))
 	marker := data.TeleportMarkers[index]

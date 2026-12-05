@@ -146,7 +146,7 @@ func TestFumbleCastLiveOwnedTargetAndBallOrder52C060(t *testing.T) {
 	ball := &Object{TypeInd: 7, ObjFlags: object.Flags(0xffffffff), DamageSource: marker, OwnedNext: secondBall}
 	wrong := &Object{TypeInd: 8, OwnedNext: ball}
 	target := &Object{ObjClass: object.ClassPlayer}
-	ownedTarget := &Object{OwnedFirst: wrong, PosVec: types.Ptf(1, 2)}
+	ownedTarget := &Object{OwnedFirst: wrong, WorldPosition: types.Ptf(1, 2)}
 	audioTarget := &Object{}
 	finalTarget := &Object{}
 	arg := &SpellAcceptArg{Obj: target}
@@ -163,11 +163,11 @@ func TestFumbleCastLiveOwnedTargetAndBallOrder52C060(t *testing.T) {
 		if value != 7 {
 			t.Fatal("wrong type store")
 		}
-		ownedTarget.PosVec = types.Ptf(123.5, -456.25)
+		ownedTarget.WorldPosition = types.Ptf(123.5, -456.25)
 	}
 	h.applyForce = func(obj *Object, pos types.Pointf, force float64) {
 		events = append(events, "force")
-		if obj != ball || pos != ownedTarget.PosVec || force != 100 || obj.DamageSource != marker || obj.ObjFlags != object.Flags(0xffffffff) {
+		if obj != ball || pos != ownedTarget.WorldPosition || force != 100 || obj.DamageSource != marker || obj.ObjFlags != object.Flags(0xffffffff) {
 			t.Fatal("ball force used wrong target/position or changed unrelated fields")
 		}
 		ball.OwnedNext = nil // Match ends the scan; no next-owned dereference.
@@ -257,7 +257,7 @@ func TestFumbleCastWholeTypeCacheAndZeroRetry52C060(t *testing.T) {
 func TestFumbleCastOrdinaryTargetReloadAfterDrop52C060(t *testing.T) {
 	target := &Object{ObjClass: object.ClassMonster}
 	liveTarget, finalTarget := &Object{}, &Object{}
-	caster := &Object{PosVec: types.Ptf(1, 2)}
+	caster := &Object{WorldPosition: types.Ptf(1, 2)}
 	arg := &SpellAcceptArg{Obj: target, Pos: types.Ptf(-1000, -2000)}
 	var events []string
 	h := fumbleTestDeps52C060(&events)
@@ -267,11 +267,11 @@ func TestFumbleCastOrdinaryTargetReloadAfterDrop52C060(t *testing.T) {
 			t.Fatal("drop-all lost entry target")
 		}
 		arg.Obj = liveTarget
-		caster.PosVec = types.Ptf(123.5, -456.25)
+		caster.WorldPosition = types.Ptf(123.5, -456.25)
 	}
 	h.applyForce = func(obj *Object, pos types.Pointf, force float64) {
 		events = append(events, "force")
-		if obj != liveTarget || pos != caster.PosVec || force != 50 {
+		if obj != liveTarget || pos != caster.WorldPosition || force != 50 {
 			t.Fatal("ordinary push used stale/wrong arguments")
 		}
 		arg.Obj = finalTarget
@@ -393,7 +393,7 @@ func TestFumbleCastServerNativeCacheOwnerAndEffectAudio52C060(t *testing.T) {
 		objects[i] = obj
 	}
 	target, wrong, ball, secondBall, marker := objects[0], objects[1], objects[2], objects[3], objects[4]
-	*target = Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(5, 7), OwnedFirst: wrong}
+	*target = Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(5, 7), OwnedFirst: wrong}
 	*wrong = Object{TypeInd: 9, OwnedNext: ball}
 	*ball = Object{TypeInd: 0x2468, ObjOwner: target, OwnedNext: secondBall, ObjFlags: object.Flags(0xffffffff), DamageSource: marker, serverHandle: s.handle}
 	*secondBall = Object{TypeInd: 0x2468, ObjOwner: target}
@@ -407,7 +407,7 @@ func TestFumbleCastServerNativeCacheOwnerAndEffectAudio52C060(t *testing.T) {
 		DropAll:   func(*Object) { t.Fatal("player caused drop-all") },
 		ApplyForce: func(obj *Object, pos types.Pointf, force float64) {
 			forces++
-			if obj != ball || pos != target.PosVec || force != 100 || len(s.Audio.delayedObj) != 0 || ball.ObjOwner != target {
+			if obj != ball || pos != target.WorldPosition || force != 100 || len(s.Audio.delayedObj) != 0 || ball.ObjOwner != target {
 				t.Fatal("wrong force/owner/audio order")
 			}
 		},
@@ -435,7 +435,7 @@ func TestFumbleCastNativeObjectAndArgumentLayouts52C060(t *testing.T) {
 	}
 	got := []uintptr{
 		unsafe.Sizeof(Object{}), unsafe.Offsetof(Object{}.TypeInd), unsafe.Offsetof(Object{}.ObjClass), unsafe.Offsetof(Object{}.ObjSubClass),
-		unsafe.Offsetof(Object{}.ObjFlags), unsafe.Offsetof(Object{}.PosVec), unsafe.Offsetof(Object{}.InvNextItem), unsafe.Offsetof(Object{}.InvFirstItem),
+		unsafe.Offsetof(Object{}.ObjFlags), unsafe.Offsetof(Object{}.WorldPosition), unsafe.Offsetof(Object{}.InvNextItem), unsafe.Offsetof(Object{}.InvFirstItem),
 		unsafe.Offsetof(Object{}.OwnedNext), unsafe.Offsetof(Object{}.OwnedFirst), unsafe.Sizeof(SpellAcceptArg{}), unsafe.Offsetof(SpellAcceptArg{}.Obj), unsafe.Offsetof(SpellAcceptArg{}.Pos),
 	}
 	if !reflect.DeepEqual(got, want) {

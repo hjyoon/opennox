@@ -59,12 +59,12 @@ func spellSwapTargetInPlayerBounds530D30(caster, target *Object) bool {
 	}
 	halfX := float64(data.Player.ViewportHalfWidth)
 	halfY := float64(data.Player.ViewportHalfHeight)
-	x, y := float64(caster.PosVec.X), float64(caster.PosVec.Y)
+	x, y := float64(caster.WorldPosition.X), float64(caster.WorldPosition.Y)
 	minX := shapeBoxSpill428270(shapeBoxAdd53_428270(x, -halfX))
 	minY := shapeBoxSpill428270(shapeBoxAdd53_428270(y, -halfY))
 	maxX := shapeBoxSpill428270(shapeBoxAdd53_428270(x, halfX))
 	maxY := shapeBoxSpill428270(shapeBoxAdd53_428270(y, halfY))
-	pos := target.PosVec
+	pos := target.WorldPosition
 	return pos.X >= minX && pos.X <= maxX && pos.Y >= minY && pos.Y <= maxY
 }
 
@@ -93,12 +93,12 @@ func SpellSwapUpdate530D30(record *DurSpell, rt SpellSwapRuntime530CA0) int32 {
 		return 1
 	}
 	target = record.Target
-	targetPos := target.PosVec
-	rt.Teleport(target, record.Caster.PosVec)
+	targetPos := target.WorldPosition
+	rt.Teleport(target, record.Caster.WorldPosition)
 	rt.Teleport(record.Caster, targetPos)
 	if !record.Target.HasEnchant(ENCHANT_INVISIBLE) && !record.Caster.HasEnchant(ENCHANT_INVISIBLE) {
-		rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Caster.PosVec)
-		rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.PosVec)
+		rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Caster.WorldPosition)
+		rt.SendPointFX(netmsg.MSG_FX_TELEPORT, record.Target.WorldPosition)
 	}
 	// Each audio target is pushed before its corresponding sound lookup.
 	play := func(unit *Object) {

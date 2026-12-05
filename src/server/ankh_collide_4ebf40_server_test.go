@@ -67,7 +67,7 @@ func TestAnkhCollide4EBF40NativeLayout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantObjectClass},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantObjectPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantObjectPosition},
 		{"Object.Field34", unsafe.Offsetof(Object{}.StateFrame), wantObjectFrame},
 		{"Object.InitData", unsafe.Offsetof(Object{}.InitData), wantObjectInitData},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdateData},
@@ -113,8 +113,8 @@ func TestAnkhCollideNative4EBF40BindsCachedAndLiveFields(t *testing.T) {
 	entryData := &AnkhInitData{Next: 3}
 	replacementData := &AnkhInitData{Next: 40}
 	source := &Object{
-		PosVec:   types.Pointf{X: 12.5, Y: -7.25},
-		InitData: unsafe.Pointer(entryData),
+		WorldPosition: types.Pointf{X: 12.5, Y: -7.25},
+		InitData:      unsafe.Pointer(entryData),
 	}
 	entryPlayer := &Player{}
 	entryPlayer.Info().SetName("entry")
@@ -186,8 +186,8 @@ func TestAnkhCollideNative4EBF40BindsCachedAndLiveFields(t *testing.T) {
 	}
 	deps.pointFX = func(id uint32, position *types.Pointf) uint32 {
 		events = append(events, "fx")
-		if id != ankhAwardPointFX4EBF40 || position != &source.PosVec {
-			t.Fatalf("point FX = %d/%p, want %d/%p", id, position, ankhAwardPointFX4EBF40, &source.PosVec)
+		if id != ankhAwardPointFX4EBF40 || position != &source.WorldPosition {
+			t.Fatalf("point FX = %d/%p, want %d/%p", id, position, ankhAwardPointFX4EBF40, &source.WorldPosition)
 		}
 		position.Y = 44
 		return 0xf1234567
@@ -213,9 +213,9 @@ func TestAnkhCollideNative4EBF40BindsCachedAndLiveFields(t *testing.T) {
 	}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("events = %#v, want %#v", got, want)
 	}
-	if source.StateFrame != 111 || source.PosVec.Y != 44 ||
+	if source.StateFrame != 111 || source.WorldPosition.Y != 44 ||
 		math.Float32bits(collision.X) != wantCollisionX || math.Float32bits(collision.Y) != wantCollisionY {
-		t.Fatalf("source/collision = frame %d, pos %v, collision bits %#x/%#x", source.StateFrame, source.PosVec, math.Float32bits(collision.X), math.Float32bits(collision.Y))
+		t.Fatalf("source/collision = frame %d, pos %v, collision bits %#x/%#x", source.StateFrame, source.WorldPosition, math.Float32bits(collision.X), math.Float32bits(collision.Y))
 	}
 	if livePlayer.QuestAnkhs[0] != source {
 		t.Fatalf("live Quest slot = %p, want source %p", livePlayer.QuestAnkhs[0], source)

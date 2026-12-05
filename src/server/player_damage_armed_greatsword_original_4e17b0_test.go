@@ -37,7 +37,7 @@ func armedGreatSwordFixtureR84(t *testing.T, p [6]int) (
 		a.ObjClass, a.ObjSubClass, a.TypeInd = object.Class(2621444), 0, 713
 	}
 	w = &Object{TypeInd: 1174, ObjClass: object.Class(85458944), ObjSubClass: 256, ObjFlags: object.Flags(17301776),
-		InitData: unsafe.Pointer(&ModifierInitData{}), PosVec: types.Ptf(19, 11), PrevPos: types.Ptf(17, 9), ObjOwner: a}
+		InitData: unsafe.Pointer(&ModifierInitData{}), WorldPosition: types.Ptf(19, 11), PreviousPosition: types.Ptf(17, 9), ObjOwner: a}
 	entry, live := v.UpdateData, damageMeleeUnitFixture4E17B0(t, player).UpdateData
 	setup := func(ptr unsafe.Pointer, armor, carry float32, marker, kind uint32) {
 		if player {

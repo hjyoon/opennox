@@ -11,8 +11,8 @@ import (
 )
 
 func TestCharmRayUpdateNativeWidth4CD400(t *testing.T) {
-	from := &client.Drawable{PosVec: image.Pt(1000, 2000)}
-	to := &client.Drawable{PosVec: image.Pt(1100, 2100)}
+	from := &client.Drawable{WorldPosition: image.Pt(1000, 2000)}
+	to := &client.Drawable{WorldPosition: image.Pt(1100, 2100)}
 	ray := &client.Drawable{Elevation: 10}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(ray)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", ray)

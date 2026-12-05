@@ -10,17 +10,17 @@ import (
 )
 
 func TestSpellTurnUndeadCreate531310NativePointersAndProjectiles(t *testing.T) {
-	caster := &Object{PosVec: types.Pointf{X: 100, Y: 200}}
-	anchor := &Object{PosVec: types.Pointf{X: 300, Y: 400}}
+	caster := &Object{WorldPosition: types.Pointf{X: 100, Y: 200}}
+	anchor := &Object{WorldPosition: types.Pointf{X: 300, Y: 400}}
 	for _, tc := range []struct {
 		name     string
 		flag     uint32
 		caster   *Object
 		position types.Pointf
 	}{
-		{"caster", 0, caster, caster.PosVec},
-		{"anchor", 1, caster, anchor.PosVec},
-		{"glyph anchor without caster", 1, nil, anchor.PosVec},
+		{"caster", 0, caster, caster.WorldPosition},
+		{"anchor", 1, caster, anchor.WorldPosition},
+		{"glyph anchor without caster", 1, nil, anchor.WorldPosition},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var createType uint32
@@ -70,9 +70,9 @@ func TestSpellTurnUndeadCreate531310NativePointersAndProjectiles(t *testing.T) {
 				dir := Dir16(i * 6)
 				cos, sin := SinCosDir(byte(dir))
 				if obj.Direction1 != dir || obj.Direction2 != dir ||
-					obj.VelVec != (types.Pointf{X: cos * 4, Y: sin * 4}) || obj.LinearDrag != 0 {
+					obj.HorizontalVelocity != (types.Pointf{X: cos * 4, Y: sin * 4}) || obj.LinearDrag != 0 {
 					t.Fatalf("projectile %d = dir %d/%d, velocity %v, damping %g",
-						i, obj.Direction1, obj.Direction2, obj.VelVec, obj.LinearDrag)
+						i, obj.Direction1, obj.Direction2, obj.HorizontalVelocity, obj.LinearDrag)
 				}
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(record)) <= uintptr(^uint32(0)) {
@@ -90,7 +90,7 @@ func TestSpellTurnUndeadCreate531310MissingObjectsAndSource(t *testing.T) {
 		want   int32
 	}{
 		{"missing source", 1, nil, 1},
-		{"missing projectile type", 0, &Object{PosVec: types.Pointf{X: 5}}, 0},
+		{"missing projectile type", 0, &Object{WorldPosition: types.Pointf{X: 5}}, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var createType uint32

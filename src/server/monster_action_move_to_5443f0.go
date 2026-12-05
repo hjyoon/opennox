@@ -39,7 +39,7 @@ func monsterActionMoveToForAction5443F0(unit *Object, action ai.ActionType, hook
 	}
 	target := head.ArgPos(0)
 	if monsterActionPrevious5443F0(update) == ai.ACTION_ESCORT {
-		switch monsterMoveToRunBand544434(unit.PosVec, target, update.FollowRange) {
+		switch monsterMoveToRunBand544434(unit.WorldPosition, target, update.FollowRange) {
 		case -1:
 			if !update.StatusFlags.Has(object.MonStatusAlwaysRun) {
 				update.StatusFlags &^= object.MonStatusRunning
@@ -62,7 +62,7 @@ func monsterActionMoveToForAction5443F0(unit *Object, action ai.ActionType, hook
 			waypointSearchFailed = hooks.consumeWaypointSearchFailure()
 		}
 		if result == DetailedPathComplete && !waypointSearchFailed && head.ArgObj(2) == nil {
-			unit.Direction2 = DirFromVec(head.ArgPos(0).Sub(unit.PosVec))
+			unit.Direction2 = DirFromVec(head.ArgPos(0).Sub(unit.WorldPosition))
 			hooks.pop()
 		}
 		if retry {

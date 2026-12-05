@@ -100,7 +100,7 @@ func monsterEdibleNativeFoods544A00(t *testing.T, count int) []*Object {
 
 func monsterEdibleAssertNativeWinner544A00(t *testing.T, unit *Object, foods []*Object, positions []types.Pointf) {
 	t.Helper()
-	wantIndex := monsterEdibleReferenceWinner544A00(unit.PosVec, positions)
+	wantIndex := monsterEdibleReferenceWinner544A00(unit.WorldPosition, positions)
 	var want *Object
 	if wantIndex >= 0 {
 		want = foods[wantIndex]
@@ -109,13 +109,13 @@ func monsterEdibleAssertNativeWinner544A00(t *testing.T, unit *Object, foods []*
 	updateBefore := monsterMoveSelectionBytes50D3B0(unit.UpdateData, unsafe.Sizeof(MonsterUpdateData{}))
 	foodBefore := make([][]byte, len(positions))
 	for i, pos := range positions {
-		foods[i].PosVec = pos
+		foods[i].WorldPosition = pos
 		foodBefore[i] = monsterMoveSelectionBytes50D3B0(unsafe.Pointer(foods[i]), unsafe.Sizeof(*foods[i]))
 	}
 	visits, calls := 0, 0
 	got := monsterSearchEdible544A00(unit, 250, monsterSearchEdibleHooks544A00{
 		eachInCircle: func(pos types.Pointf, radius float32, each func(*Object) bool) {
-			if pos != unit.PosVec || radius != 250 {
+			if pos != unit.WorldPosition || radius != 250 {
 				t.Fatal("search changed the enumeration center or radius")
 			}
 			for i := range positions {
@@ -136,7 +136,7 @@ func monsterEdibleAssertNativeWinner544A00(t *testing.T, unit *Object, foods []*
 	})
 	if got != want || calls != len(positions) || visits != len(positions) {
 		t.Errorf("food winner=%p want=%p (original index %d) unit=%v foods=%v visits/calls=%d/%d",
-			got, want, wantIndex, unit.PosVec, positions, visits, calls)
+			got, want, wantIndex, unit.WorldPosition, positions, visits, calls)
 	}
 	if !bytes.Equal(unitBefore, monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))) ||
 		!bytes.Equal(updateBefore, monsterMoveSelectionBytes50D3B0(unit.UpdateData, unsafe.Sizeof(MonsterUpdateData{}))) {
@@ -170,7 +170,7 @@ func TestMonsterSearchEdible544A00NativeChopWinner(t *testing.T) {
 		for _, npc := range []bool{false, true} {
 			t.Run(fmt.Sprintf("%s/NPC-%t", tc.name, npc), func(t *testing.T) {
 				s, unit, _ := monsterHealthRetreatNativeFixture547807(t)
-				unit.PosVec = tc.unit
+				unit.WorldPosition = tc.unit
 				if npc {
 					unit.ObjSubClass = object.SubClass(object.MonsterNPC)
 				}
@@ -189,14 +189,14 @@ func TestMonsterSearchEdible544A00NativeFiniteSelectionMatrix(t *testing.T) {
 	// A private deterministic generator, never the game RNG or its seed.
 	rng := rand.New(rand.NewSource(54400))
 	for i := 0; i < 1024; i++ {
-		unit.PosVec = types.Ptf(float32(rng.Intn(5000)), float32(rng.Intn(5000)))
-		first := types.Ptf(unit.PosVec.X+float32(rng.Intn(128)-64), unit.PosVec.Y+float32(rng.Intn(128)-64))
+		unit.WorldPosition = types.Ptf(float32(rng.Intn(5000)), float32(rng.Intn(5000)))
+		first := types.Ptf(unit.WorldPosition.X+float32(rng.Intn(128)-64), unit.WorldPosition.Y+float32(rng.Intn(128)-64))
 		first.Y = math.Nextafter32(first.Y, float32(math.Inf(1)))
 		second := first
 		if i%2 == 0 {
-			second.X = math.Nextafter32(second.X, unit.PosVec.X)
+			second.X = math.Nextafter32(second.X, unit.WorldPosition.X)
 		}
-		positions := []types.Pointf{first, second, first, unit.PosVec.Add(types.Ptf(75, 100))}
+		positions := []types.Pointf{first, second, first, unit.WorldPosition.Add(types.Ptf(75, 100))}
 		monsterEdibleAssertNativeWinner544A00(t, unit, foods, positions)
 		if t.Failed() {
 			t.Fatalf("finite matrix first failing index %d", i)

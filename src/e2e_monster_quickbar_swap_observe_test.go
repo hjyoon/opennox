@@ -31,9 +31,9 @@ func TestMonsterQuickbarSwapTargetCopiesActualNativeRecord(t *testing.T) {
 		f.Before[i], f.After[i] = byte(0x51+i), byte(0xb7-i)
 	}
 	f.Health[0], f.Health[1] = server.HealthData{Cur: 20, Max: 20}, server.HealthData{Cur: 1, Max: 1}
-	f.Caster = server.Object{ObjClass: object.ClassPlayer, ScriptIDVal: 1000000001, HealthData: &f.Health[0], PosVec: types.Ptf(2822, 2758)}
+	f.Caster = server.Object{ObjClass: object.ClassPlayer, ScriptIDVal: 1000000001, HealthData: &f.Health[0], WorldPosition: types.Ptf(2822, 2758)}
 	f.Target = server.Object{ObjClass: object.ClassMonster, ScriptIDVal: 1000138581, NetCode: 13, TypeInd: 1300,
-		HealthData: &f.Health[1], PosVec: types.Ptf(2776, 2510)}
+		HealthData: &f.Health[1], WorldPosition: types.Ptf(2776, 2510)}
 	f.Records[2] = server.DurSpell{ID: 7, Spell: uint32(spell.SPELL_SWAP), Caster: &f.Caster, Target: &f.Target, StartFrame: 599, ExpirationFrame: 628}
 	f.Records[1] = server.DurSpell{Spell: uint32(spell.SPELL_SWAP), Caster: &f.Other, Target: &f.Target, StartFrame: 599, Next: &f.Records[2]}
 	f.Records[0] = server.DurSpell{Spell: uint32(spell.SPELL_BLINK), Caster: &f.Caster, Target: &f.Target, StartFrame: 599, Next: &f.Records[1]}
@@ -53,7 +53,7 @@ func TestMonsterQuickbarSwapTargetCopiesActualNativeRecord(t *testing.T) {
 	if !bytes.Equal(before, raw()) {
 		t.Fatal("native duration/object/health bytes and surrounding canaries must remain unchanged")
 	}
-	f.Target.PosVec, f.Health[1].Cur, f.Records[2].Target = types.Pointf{}, 0, nil
+	f.Target.WorldPosition, f.Health[1].Cur, f.Records[2].Target = types.Pointf{}, 0, nil
 	if got.target.Position != types.Ptf(2776, 2510) || got.target.Health != 1 || got.target.ScriptID != 1000138581 {
 		t.Fatal("subsequent native mutation must not change the copied observation")
 	}

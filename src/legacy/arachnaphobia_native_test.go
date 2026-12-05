@@ -56,7 +56,7 @@ func TestArachnaphobiaNativeLayout(t *testing.T) {
 	var update server.PlayerUpdateData
 	var player server.Player
 	want := [9]uintptr{
-		unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.X), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.Y), unsafe.Offsetof(o.UpdateData),
+		unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.WorldPosition) + unsafe.Offsetof(o.WorldPosition.X), unsafe.Offsetof(o.WorldPosition) + unsafe.Offsetof(o.WorldPosition.Y), unsafe.Offsetof(o.UpdateData),
 		unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos) + unsafe.Offsetof(arg.Pos.X), unsafe.Offsetof(arg.Pos) + unsafe.Offsetof(arg.Pos.Y),
 		unsafe.Offsetof(update.Player), unsafe.Offsetof(player.PlayerInd),
 	}
@@ -107,7 +107,7 @@ func TestArachnaphobiaNativeOriginalMatrix(t *testing.T) {
 						before := a.hash()
 						if kind == "create" {
 							o := a.object(int(args[0]))
-							o.PosVec = types.Ptf(math.Float32frombits(args[2]), math.Float32frombits(args[3]))
+							o.WorldPosition = types.Ptf(math.Float32frombits(args[2]), math.Float32frombits(args[3]))
 							o.ObjOwner = a.object(int(args[1]))
 						}
 						for _, m := range c.Input.Mutations {
@@ -244,7 +244,7 @@ func TestArachnaphobiaNativeDefaultBindings(t *testing.T) {
 					initialize()
 					*cache = kind
 					GetServer = func() Server { return &arachnaphobiaCastLegacyServer52DC80{srv: new(server.Server)} }
-					a.objects[2].PosVec = types.Ptf(-100, -200)
+					a.objects[2].WorldPosition = types.Ptf(-100, -200)
 					a.arguments[0].Pos = types.Ptf(30, 40)
 					before := bytes.Clone(a.raw)
 					got := arachnaphobiaActualCall(route, math.MinInt32, a.objects[5], a.objects[0], a.objects[2], a.arguments[0], math.MaxInt32)
@@ -262,7 +262,7 @@ func TestArachnaphobiaNativeDefaultBindings(t *testing.T) {
 					t.Fatal("cannot initialize actual native wall map")
 				}
 				t.Cleanup(srv.Walls.Free)
-				caster.PosVec = types.Ptf(300, 300)
+				caster.WorldPosition = types.Ptf(300, 300)
 				a.arguments[0].Pos = types.Ptf(330, 300)
 				*cache = math.MaxUint32
 				GetServer = func() Server { return &arachnaphobiaCastLegacyServer52DC80{srv: srv} }

@@ -71,7 +71,7 @@ func TestDefaultDamageCasterImpact4E0B30Tail(t *testing.T) {
 							attacker = a.ObjOwner
 						}
 						blocked := !enemy && victim != "world" && w.Class().Has(object.ClassMonster)
-						position := w.PrevPos
+						position := w.PreviousPosition
 						if a == nil {
 							position = types.Pointf{}
 						}
@@ -388,7 +388,7 @@ func TestDefaultDamageCasterImpact4E0B30LiveDefense(t *testing.T) {
 			r := damageMeleeWorldRuntime4E0B30(t)
 			r.Frame = func() uint32 { events = append(events, "frame"); return frame }
 			r.BuffOff = func(target *Object, enchant EnchantID) {
-				if target != v || enchant != 0 || v.DamageSource != nil || v.DamageOrigin != w.PrevPos {
+				if target != v || enchant != 0 || v.DamageSource != nil || v.DamageOrigin != w.PreviousPosition {
 					t.Fatal("caster defense visibility")
 				}
 				events = append(events, "buff")

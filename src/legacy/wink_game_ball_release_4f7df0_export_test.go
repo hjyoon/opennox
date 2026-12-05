@@ -38,8 +38,8 @@ func TestReleaseHeldGameBallExport4F7DF0PreservesNativePointers(t *testing.T) {
 		DamageSource: marker,
 	}
 	player := &server.Object{
-		PosVec:     types.Pointf{X: -9.5, Y: 12.25},
-		OwnedFirst: ball,
+		WorldPosition: types.Pointf{X: -9.5, Y: 12.25},
+		OwnedFirst:    ball,
 	}
 	ball.ObjOwner = player
 
@@ -48,7 +48,7 @@ func TestReleaseHeldGameBallExport4F7DF0PreservesNativePointers(t *testing.T) {
 	legacyServer := &releaseHeldGameBallLegacyServer4F7DF0{srv: s}
 	legacyServer.apply = func(gotBall *server.Object, pos types.Pointf, force float64) {
 		forces++
-		if gotBall != ball || pos != player.PosVec || force != 100 {
+		if gotBall != ball || pos != player.WorldPosition || force != 100 {
 			t.Fatalf("force = ball:%p pos:%v value:%g", gotBall, pos, force)
 		}
 		if gotBall.ObjFlags != object.Flags(0xffffffbf) || gotBall.DamageSource != marker {

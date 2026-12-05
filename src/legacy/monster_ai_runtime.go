@@ -46,7 +46,7 @@ func addMonsterSightTarget_5287B0(monster, target *server.Object) {
 	}
 	update := monster.UpdateDataMonster()
 	if update.SightTargetCount_528560() == len(update.SightTargets) {
-		targetIndex := update.SightTargetReplacementIndex_5287B0(monster.PosVec, target.PosVec)
+		targetIndex := update.SightTargetReplacementIndex_5287B0(monster.WorldPosition, target.WorldPosition)
 		if targetIndex < 0 {
 			return
 		}
@@ -141,7 +141,7 @@ func UpdateMonsterSight_5281F0(monster *server.Object) {
 	}
 	if (update.CurrentEnemy == nil || frame-update.LastEnemyScanFrame > 2*world.TickRate()) &&
 		(update.NextEnemyScanFrame <= frame || frame == server.MonsterSightScanOverrideFrame_833B18()) {
-		world.Map.EachObjInCirclePtr517F90(&monster.PosVec, sightRange, func(candidate *server.Object) bool {
+		world.Map.EachObjInCirclePtr517F90(&monster.WorldPosition, sightRange, func(candidate *server.Object) bool {
 			considerMonsterSightCandidate_5286D0(candidate, monster)
 			return true
 		})
@@ -242,7 +242,7 @@ func monsterTestBlockShield533E70(defender *server.Object) int {
 	// The radius is 100. GAME.EXE 00533E8D seeds the best distance with
 	// different bits (0x4e6e6b28, or 1e9), admitting the radius boundary.
 	*memmap.PtrUint32(0x5D4594, shieldBlockNearestDistanceOffset_833C48) = 0x4e6e6b28
-	GetServer().S().Map.EachMissileInCirclePtr518170(&defender.PosVec, 100, func(missile *server.Object) bool {
+	GetServer().S().Map.EachMissileInCirclePtr518170(&defender.WorldPosition, 100, func(missile *server.Object) bool {
 		considerShieldBlockMissile533EB0(defender, missile)
 		return true
 	})
@@ -250,16 +250,16 @@ func monsterTestBlockShield533E70(defender *server.Object) int {
 }
 
 func considerShieldBlockMissile533EB0(defender, missile *server.Object) {
-	previousMissilePos := missile.PrevPos
+	previousMissilePos := missile.PreviousPosition
 	if !canCollideExcludedTeam54E6F0(defender, missile) {
 		return
 	}
 	facingIndex := int32(int16(defender.Direction1))
-	if twoPointsAndDirection4E6E50(defender.PosVec, facingIndex, previousMissilePos)&1 == 0 {
+	if twoPointsAndDirection4E6E50(defender.WorldPosition, facingIndex, previousMissilePos)&1 == 0 {
 		return
 	}
 	facing := *(*types.Pointf)(memmap.PtrOff(0x587000, uintptr(194136+8*facingIndex)))
-	distance, incoming := server.ShieldBlockApproach533EB0(defender.PosVec, missile.PosVec, missile.VelVec, facing)
+	distance, incoming := server.ShieldBlockApproach533EB0(defender.WorldPosition, missile.WorldPosition, missile.HorizontalVelocity, facing)
 	if !incoming || !GetServer().S().CanInteract(defender, missile, 0) {
 		return
 	}

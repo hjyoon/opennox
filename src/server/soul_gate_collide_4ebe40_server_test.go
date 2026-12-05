@@ -57,7 +57,7 @@ func TestSoulGateCollide4EBE40NativeLayout(t *testing.T) {
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
 		{"Object.CollideData", unsafe.Offsetof(Object{}.CollideData), wantCollideData},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdateData},
 		{"SoulGateCollideData size", unsafe.Sizeof(SoulGateCollideData{}), 4},
@@ -80,8 +80,8 @@ func TestSoulGateCollideNative4EBE40BindsNativeFieldsAndCachesPointers(t *testin
 	entryData := &SoulGateCollideData{LastUsedFrame: 17}
 	liveData := &SoulGateCollideData{LastUsedFrame: 99}
 	source := &Object{
-		PosVec:      types.Pointf{X: 12.5, Y: -7.25},
-		CollideData: unsafe.Pointer(entryData),
+		WorldPosition: types.Pointf{X: 12.5, Y: -7.25},
+		CollideData:   unsafe.Pointer(entryData),
 	}
 	targetUpdate := &PlayerUpdateData{}
 	replacementUpdate := &PlayerUpdateData{}
@@ -142,8 +142,8 @@ func TestSoulGateCollideNative4EBE40BindsNativeFieldsAndCachesPointers(t *testin
 	}
 	deps.pointFX = func(id uint32, position *types.Pointf) uint32 {
 		events = append(events, "fx")
-		if id != soulGatePointFX4EBE40 || position != &source.PosVec {
-			t.Fatalf("point FX = %d/%p, want %d/%p", id, position, soulGatePointFX4EBE40, &source.PosVec)
+		if id != soulGatePointFX4EBE40 || position != &source.WorldPosition {
+			t.Fatalf("point FX = %d/%p, want %d/%p", id, position, soulGatePointFX4EBE40, &source.WorldPosition)
 		}
 		position.Y = 44
 		return 0xf1234567
@@ -169,8 +169,8 @@ func TestSoulGateCollideNative4EBE40BindsNativeFieldsAndCachesPointers(t *testin
 	if targetUpdate.SoulGate != source || replacementUpdate.SoulGate != nil {
 		t.Fatalf("cached/replacement target gate = %p/%p, want source/nil", targetUpdate.SoulGate, replacementUpdate.SoulGate)
 	}
-	if source.PosVec != (types.Pointf{X: 12.5, Y: 44}) {
-		t.Fatalf("source position = %v, want native PointFX mutation", source.PosVec)
+	if source.WorldPosition != (types.Pointf{X: 12.5, Y: 44}) {
+		t.Fatalf("source position = %v, want native PointFX mutation", source.WorldPosition)
 	}
 	if math.Float32bits(collision.X) != 0x7fc12345 || math.Float32bits(collision.Y) != 0x80000000 {
 		t.Fatalf("collision changed: %#v", *collision)

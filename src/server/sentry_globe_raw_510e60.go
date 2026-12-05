@@ -149,11 +149,11 @@ func SentryGlobeUpdateRaw510E60(source *Object, h SentryGlobeRawRuntime510E60) {
 		data.CurrentAngleBits = data.RestAngleBits
 		return
 	}
-	ray := types.Rectf{Min: source.PosVec}
+	ray := types.Rectf{Min: source.WorldPosition}
 	x := objectForceMul53_52DF80(sentryGlobeTrig510E60(math.Float32frombits(data.CurrentAngleBits), true), 600)
-	ray.Max.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(source.PosVec.X)))
+	ray.Max.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(source.WorldPosition.X)))
 	y := objectForceMul53_52DF80(sentryGlobeTrig510E60(math.Float32frombits(data.CurrentAngleBits), false), 600)
-	ray.Max.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(source.PosVec.Y)))
+	ray.Max.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(source.WorldPosition.Y)))
 	var hit types.Pointf
 	if h.TraceRay(&ray, &hit, uint32(MapTraceIncludeDoors|MapTraceIgnoreWindows)) == 0 {
 		ray.Max = hit
@@ -183,11 +183,11 @@ func SentryGlobeHitRaw511020(candidate *Object, context *SentryGlobeRayContext51
 		return
 	}
 	var point types.Pointf
-	if h.PointOnLine(context.Ray, &candidate.PosVec, &point) == 0 {
+	if h.PointOnLine(context.Ray, &candidate.WorldPosition, &point) == 0 {
 		return
 	}
-	dx := objectForceSub53_52DF80(float64(candidate.PosVec.X), objectForceMemory32_52DF80(point.X))
-	dy := objectForceSub53_52DF80(float64(candidate.PosVec.Y), objectForceMemory32_52DF80(point.Y))
+	dx := objectForceSub53_52DF80(float64(candidate.WorldPosition.X), objectForceMemory32_52DF80(point.X))
+	dy := objectForceSub53_52DF80(float64(candidate.WorldPosition.Y), objectForceMemory32_52DF80(point.Y))
 	distance := objectForceAdd53_52DF80(objectForceMul53_52DF80(dy, dy), objectForceMul53_52DF80(dx, dx))
 	radius := float64(candidate.Shape.Circle.Radius)
 	if !(objectForceMul53_52DF80(radius, radius) > distance) {
@@ -210,8 +210,8 @@ func sentryGlobeRoundRaw419A30(value float32) uint32 {
 func sentryGlobePacketBytes511250(source *Object) [9]byte {
 	var packet [9]byte
 	packet[0] = byte(netmsg.MSG_FX_SENTRY_RAY)
-	binary.LittleEndian.PutUint16(packet[1:3], uint16(sentryGlobeRoundRaw419A30(source.PosVec.X)))
-	binary.LittleEndian.PutUint16(packet[3:5], uint16(sentryGlobeRoundRaw419A30(source.PosVec.Y)))
+	binary.LittleEndian.PutUint16(packet[1:3], uint16(sentryGlobeRoundRaw419A30(source.WorldPosition.X)))
+	binary.LittleEndian.PutUint16(packet[3:5], uint16(sentryGlobeRoundRaw419A30(source.WorldPosition.Y)))
 	binary.LittleEndian.PutUint16(packet[5:7], uint16(sentryGlobeRoundRaw419A30(source.ReferencePos.X)))
 	binary.LittleEndian.PutUint16(packet[7:9], uint16(sentryGlobeRoundRaw419A30(source.ReferencePos.Y)))
 	return packet
@@ -236,7 +236,7 @@ func SentryGlobeSendRaw511100(index int32, h SentryGlobeRawRuntime510E60) {
 			data.CurrentAngleBits = data.RestAngleBits
 			continue
 		}
-		beam := sentryGlobeBounds510E60(types.Rectf{Min: source.PosVec, Max: source.ReferencePos})
+		beam := sentryGlobeBounds510E60(types.Rectf{Min: source.WorldPosition, Max: source.ReferencePos})
 		if !(view.Min.X >= beam.Max.X) && view.Max.X > beam.Min.X && !(view.Min.Y >= beam.Max.Y) && view.Max.Y > beam.Min.Y {
 			SentryGlobePacketRaw511250(index, source, h.Packet)
 		}

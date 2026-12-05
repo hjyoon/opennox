@@ -13,16 +13,16 @@ func TestChakramRetargetNative4EB250UsesNativeUpdateAndMapObjects(t *testing.T) 
 	last := &Object{}
 	update := &ChakramUpdateData{LastHit: last}
 	source := &Object{
-		ObjOwner:   owner,
-		PosVec:     types.Pointf{X: 10, Y: 20},
-		SpeedCur:   11,
-		UpdateData: unsafe.Pointer(update),
+		ObjOwner:      owner,
+		WorldPosition: types.Pointf{X: 10, Y: 20},
+		SpeedCur:      11,
+		UpdateData:    unsafe.Pointer(update),
 	}
 	excludedOwner := owner
 	excludedOwner.ObjClass = object.ClassPlayer
 	excludedLast := last
 	excludedLast.ObjClass = object.ClassMonster
-	target := &Object{ObjClass: object.ClassPlayer, PosVec: types.Pointf{X: 13, Y: 24}}
+	target := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Pointf{X: 13, Y: 24}}
 
 	var gotRect types.Rectf
 	var mapPairs [][2]*Object
@@ -54,7 +54,7 @@ func TestChakramRetargetNative4EB250UsesNativeUpdateAndMapObjects(t *testing.T) 
 	if update.ReturnState != chakramReturnStateSeek4EAF00 {
 		t.Fatalf("state = %d, want seek", update.ReturnState)
 	}
-	if source.VelVec.X == 0 || source.VelVec.Y == 0 {
-		t.Fatalf("velocity = %+v, want both components", source.VelVec)
+	if source.HorizontalVelocity.X == 0 || source.HorizontalVelocity.Y == 0 {
+		t.Fatalf("velocity = %+v, want both components", source.HorizontalVelocity)
 	}
 }

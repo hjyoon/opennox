@@ -117,13 +117,13 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 	oldUD := &server.PlayerUpdateData{ActiveGlyphCount: 0xaabbcc07}
 	newUD := &server.PlayerUpdateData{ActiveGlyphCount: 9}
 	unit := &server.Object{
-		ObjClass:   object.ClassPlayer,
-		ObjFlags:   object.FlagActive,
-		PosVec:     types.Pointf{X: 1, Y: 2},
-		UpdateData: unsafe.Pointer(oldUD),
+		ObjClass:      object.ClassPlayer,
+		ObjFlags:      object.FlagActive,
+		WorldPosition: types.Pointf{X: 1, Y: 2},
+		UpdateData:    unsafe.Pointer(oldUD),
 	}
-	ownedUnit := &server.Object{PosVec: types.Pointf{X: 10, Y: 20}}
-	crownUnit := &server.Object{PosVec: types.Pointf{X: 30, Y: 40}}
+	ownedUnit := &server.Object{WorldPosition: types.Pointf{X: 10, Y: 20}}
+	crownUnit := &server.Object{WorldPosition: types.Pointf{X: 30, Y: 40}}
 	possessUnit := &server.Object{}
 	clearUnit := &server.Object{}
 	stale := &server.Object{TypeInd: 99}
@@ -194,7 +194,7 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 	}
 	h.dropCrown = func(owner, item *server.Object, pos *types.Pointf) {
 		add("drop-crown")
-		if owner != ownedUnit || item != crown || pos != &ownedUnit.PosVec || *pos != ownedUnit.PosVec {
+		if owner != ownedUnit || item != crown || pos != &ownedUnit.WorldPosition || *pos != ownedUnit.WorldPosition {
 			t.Fatalf("crown drop = (%p, %p, %#v)", owner, item, pos)
 		}
 		crown.OwnedNext = ball
@@ -217,7 +217,7 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 	}
 	h.dropFlag = func(owner, item *server.Object, pos *types.Pointf) {
 		add("drop-flag")
-		if owner != crownUnit || item != flag || pos != &crownUnit.PosVec || *pos != crownUnit.PosVec {
+		if owner != crownUnit || item != flag || pos != &crownUnit.WorldPosition || *pos != crownUnit.WorldPosition {
 			t.Fatalf("flag drop = (%p, %p, %#v)", owner, item, pos)
 		}
 		pl.PlayerUnit = possessUnit
@@ -259,12 +259,12 @@ func TestPlayerGoObserver4E6860OrderReloadsAndWidths(t *testing.T) {
 			t.Fatalf("enchant unit = %p, want %p", got, unit)
 		}
 		unit.ObjFlags = object.Flags(0x80000000)
-		unit.PosVec = types.Pointf{X: 123.5, Y: -456.25}
+		unit.WorldPosition = types.Pointf{X: 123.5, Y: -456.25}
 	}
 	h.unlockCamera = func(got *server.Object) {
 		add("unlock")
-		if got != unit || unit.ObjFlags != object.Flags(0x80000040) || pl.ViewCenterPos != unit.PosVec {
-			t.Fatalf("unlock state: unit=%p flags=%#x player=%#v unit-pos=%#v", got, unit.ObjFlags, pl.ViewCenterPos, unit.PosVec)
+		if got != unit || unit.ObjFlags != object.Flags(0x80000040) || pl.ViewCenterPos != unit.WorldPosition {
+			t.Fatalf("unlock state: unit=%p flags=%#x player=%#v unit-pos=%#v", got, unit.ObjFlags, pl.ViewCenterPos, unit.WorldPosition)
 		}
 		pl.CameraFollowObj = nil
 	}

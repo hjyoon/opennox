@@ -163,7 +163,7 @@ func prepareObjectCollision5481C0(obj *server.Object) {
 	if obj.Flags()&0x60 != 0 {
 		return
 	}
-	rect := types.Rectf{Min: obj.CollideP1, Max: obj.CollideP2}
+	rect := types.Rectf{Min: obj.CollisionBoundsMin, Max: obj.CollisionBoundsMax}
 	GetServer().S().Map.EachObjInRect(rect, func(candidate *server.Object) bool {
 		dispatchObjectCollision548220(candidate, obj)
 		return true

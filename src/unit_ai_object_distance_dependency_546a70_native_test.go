@@ -14,7 +14,7 @@ import (
 
 func aiObjectDistanceInputWords546B13(obj *server.Object) [6]uint32 {
 	return [6]uint32{
-		math.Float32bits(obj.PosVec.X), math.Float32bits(obj.PosVec.Y), uint32(obj.Shape.Kind),
+		math.Float32bits(obj.WorldPosition.X), math.Float32bits(obj.WorldPosition.Y), uint32(obj.Shape.Kind),
 		math.Float32bits(obj.Shape.Circle.Radius), math.Float32bits(obj.Shape.Box.Width), math.Float32bits(obj.Shape.Box.Height),
 	}
 }
@@ -73,8 +73,8 @@ func TestAIObjectDistanceDependency546A70NativeOriginalDistanceAndGroup(t *testi
 			}
 			for _, shape := range aiLocationDependencyShapes546A70 {
 				t.Run(tc.name+"/"+typ.String()+"/"+shape, func(t *testing.T) {
-					unit.PosVec = types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}
-					target.PosVec = types.Pointf{X: math.Float32frombits(tc.targetX), Y: math.Float32frombits(tc.targetY)}
+					unit.WorldPosition = types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}
+					target.WorldPosition = types.Pointf{X: math.Float32frombits(tc.targetX), Y: math.Float32frombits(tc.targetY)}
 					unit.Shape = server.Shape{Kind: server.ShapeKind(tc.unitKind)}
 					target.Shape = server.Shape{Kind: server.ShapeKind(tc.targetKind)}
 					unit.Shape.Circle.Radius, target.Shape.Circle.Radius = math.Float32frombits(tc.unitR), math.Float32frombits(tc.targetR)

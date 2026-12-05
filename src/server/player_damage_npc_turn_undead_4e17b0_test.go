@@ -43,7 +43,7 @@ func TestPlayerDamageNPCTurnUndeadMatchesGAMEEXE4E17B0(t *testing.T) {
 			ud := v.UpdateDataMonster()
 			ud.LastHitKind, ud.LastHitCode = 99, 77
 			ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(.5), math.Float32bits(.25)
-			w := &Object{ObjClass: object.Class(0x40080000), TypeInd: 777, PrevPos: types.Ptf(44, 7)}
+			w := &Object{ObjClass: object.Class(0x40080000), TypeInd: 777, PreviousPosition: types.Ptf(44, 7)}
 			var a *Object
 			switch row.Owner {
 			case "player":
@@ -76,7 +76,7 @@ func TestPlayerDamageNPCTurnUndeadMatchesGAMEEXE4E17B0(t *testing.T) {
 			}
 			r.BlockSourceOnlyExcluded = func(*Object) bool { t.Fatal("collider used weapon-less exclusions"); return false }
 			r.BlockDirection = func(it *Object, pos types.Pointf) bool {
-				if a == nil || it != v || pos != w.PrevPos {
+				if a == nil || it != v || pos != w.PreviousPosition {
 					t.Fatal("direction arguments/source-less gate")
 				}
 				directions++

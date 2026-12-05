@@ -93,7 +93,7 @@ func TestToxicCloudXferNativeWrite4F70A0PreservesPointersAndExactWire(t *testing
 	object.ObjClass = objectlib.ClassImmobile
 	object.Extent = extent
 	object.ScriptIDVal = scriptID
-	object.PosVec = types.Pointf{X: positionX, Y: positionY}
+	object.WorldPosition = types.Pointf{X: positionX, Y: positionY}
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)
@@ -263,9 +263,9 @@ func TestToxicCloudXferNativeRead4F70A0TransfersDurationAndRestoresCount(t *test
 		t.Fatalf("native object-owned pointers changed")
 	}
 	if object.Extent != extent || object.ScriptIDVal != scriptID ||
-		object.PosVec != (types.Pointf{X: positionX, Y: positionY}) {
+		object.WorldPosition != (types.Pointf{X: positionX, Y: positionY}) {
 		t.Fatalf("common fields = extent %#x script %#x position %+v",
-			object.Extent, uint32(object.ScriptIDVal), object.PosVec)
+			object.Extent, uint32(object.ScriptIDVal), object.WorldPosition)
 	}
 	if got := objectReadOldRWU8Native4F4170(cf, 0); got != streamSentinel {
 		t.Fatalf("byte after duration payload = %#x, want sentinel %#x", got, streamSentinel)

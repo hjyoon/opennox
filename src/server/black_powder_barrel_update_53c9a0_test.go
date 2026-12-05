@@ -33,7 +33,7 @@ func TestBlackPowderBarrelUpdate53C9A0ExplodesAndCreatesFlames(t *testing.T) {
 	s := new(Server)
 	s.SetFrame(105)
 	s.SetTickRate(30)
-	source := &Object{LifetimeStartFrame: 100, StateFrame: 105, PosVec: types.Ptf(10, 20)}
+	source := &Object{LifetimeStartFrame: 100, StateFrame: 105, WorldPosition: types.Ptf(10, 20)}
 
 	var damaged, pushed bool
 	var typeNames []string
@@ -45,14 +45,14 @@ func TestBlackPowderBarrelUpdate53C9A0ExplodesAndCreatesFlames(t *testing.T) {
 	s.BlackPowderBarrelUpdate53C9A0(source, BlackPowderBarrelUpdateRuntime53C9A0{
 		DamageUnitsAround: func(position types.Pointf, outer, inner float32, damage int, damageType object.DamageType, got *Object, excluded Obj) {
 			damaged = true
-			if position != source.PosVec || outer != 100 || inner != 30 || damage != 30 ||
+			if position != source.WorldPosition || outer != 100 || inner != 30 || damage != 30 ||
 				damageType != object.DamageExplosion || got != source || excluded != nil {
 				t.Fatalf("damage args = %+v/%v/%v/%d/%v/%p/%v", position, outer, inner, damage, damageType, got, excluded)
 			}
 		},
 		PushUnitsAround: func(position types.Pointf, outer, inner, force float32) {
 			pushed = true
-			if position != source.PosVec || outer != 100 || inner != 30 || force != 60 {
+			if position != source.WorldPosition || outer != 100 || inner != 30 || force != 60 {
 				t.Fatalf("push args = %+v/%v/%v/%v", position, outer, inner, force)
 			}
 		},
@@ -76,8 +76,8 @@ func TestBlackPowderBarrelUpdate53C9A0ExplodesAndCreatesFlames(t *testing.T) {
 			return 2
 		},
 		TraceRay: func(from, to types.Pointf) bool {
-			if from != source.PosVec || to != (types.Ptf(22, 20)) {
-				t.Fatalf("trace = %+v -> %+v, want %+v -> {22 20}", from, to, source.PosVec)
+			if from != source.WorldPosition || to != (types.Ptf(22, 20)) {
+				t.Fatalf("trace = %+v -> %+v, want %+v -> {22 20}", from, to, source.WorldPosition)
 			}
 			return true
 		},

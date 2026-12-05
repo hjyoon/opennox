@@ -29,8 +29,8 @@ func PlayerAttackScanCircle518040(center *types.Pointf, radius float32, eachRect
 		} else {
 			// X is FSTP binary32; Y is FST binary32 but remains retained
 			// for multiplication by the stored Y. FSQRT stays retained.
-			dx := float64(spill(add(float64(center.X), -float64(candidate.PosVec.X))))
-			dy := add(float64(center.Y), -float64(candidate.PosVec.Y))
+			dx := float64(spill(add(float64(center.X), -float64(candidate.WorldPosition.X))))
+			dy := add(float64(center.Y), -float64(candidate.WorldPosition.Y))
 			sy := float64(spill(dy))
 			distance := monsterMoveForceSqrtChop53_50D50C(add(mul(dy, sy), mul(dx, dx)))
 			if candidate.Shape.Kind == ShapeKindCircle {

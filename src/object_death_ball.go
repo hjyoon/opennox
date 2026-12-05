@@ -19,7 +19,7 @@ func nox_xxx_updateDeathBall_53D080(obj *server.Object) {
 	if s.Frame()%(s.TickRate()/3) != 0 {
 		found := false
 		r := float32(s.Balance.Float("DeathBallCancelRange"))
-		s.Map.EachMissileInCircle(obj.PosVec, r, func(it *server.Object) bool {
+		s.Map.EachMissileInCircle(obj.WorldPosition, r, func(it *server.Object) bool {
 			if it == obj {
 				return true
 			}
@@ -31,14 +31,14 @@ func nox_xxx_updateDeathBall_53D080(obj *server.Object) {
 			}
 			found = true
 			if !it.Flags().Has(object.FlagDestroyed) {
-				s.SendGreenBoltFX_523790(obj.PosVec.Point(), it.PosVec.Point(), 10)
-				legacy.Nox_xxx_sMakeScorch_537AF0(it.PosVec, 1)
+				s.SendGreenBoltFX_523790(obj.WorldPosition.Point(), it.WorldPosition.Point(), 10)
+				legacy.Nox_xxx_sMakeScorch_537AF0(it.WorldPosition, 1)
 				asObjectS(it).Delete()
 			}
 			return true
 		})
 		if found {
-			legacy.Nox_xxx_sMakeScorch_537AF0(obj.PosVec, 1)
+			legacy.Nox_xxx_sMakeScorch_537AF0(obj.WorldPosition, 1)
 			sobj.Delete()
 		}
 	}
@@ -46,7 +46,7 @@ func nox_xxx_updateDeathBall_53D080(obj *server.Object) {
 		r1 := float32(s.Balance.Float("DeathBallOutRadius"))
 		r2 := float32(s.Balance.Float("DeathBallInRadius"))
 		dmg := int(s.Balance.Float("DeathBallNearbyDamage"))
-		s.Nox_xxx_mapDamageUnitsAround(obj.PosVec, r1, r2, dmg, object.DamageCrush, obj, nil, doDamageWalls)
+		s.Nox_xxx_mapDamageUnitsAround(obj.WorldPosition, r1, r2, dmg, object.DamageCrush, obj, nil, doDamageWalls)
 	}
 	if df > s.SecToFrames(4) {
 		sobj.Delete()
@@ -71,11 +71,11 @@ func nox_xxx_deathBallCreateFragments_52BD30(obj *server.Object) {
 	for i := 0; i < 3; i++ {
 		fr := s.NewObjectByTypeID("DeathBallFragment")
 		if fr != nil {
-			s.CreateObjectAt(fr, obj.ObjOwner, obj.PosVec)
+			s.CreateObjectAt(fr, obj.ObjOwner, obj.WorldPosition)
 			fr.Direction1 = server.Dir16(s.Rand.Logic.IntClamp(0, math.MaxUint8))
 			cos, sin := server.SinCosDir(byte(fr.Direction1))
-			fr.VelVec.X = cos * fr.SpeedCur
-			fr.VelVec.Y = sin * fr.SpeedCur
+			fr.HorizontalVelocity.X = cos * fr.SpeedCur
+			fr.HorizontalVelocity.Y = sin * fr.SpeedCur
 		}
 	}
 }

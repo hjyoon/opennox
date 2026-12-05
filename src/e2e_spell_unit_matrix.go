@@ -84,7 +84,7 @@ func (f *e2eSpellUnitMatrixFixture) prepare() {
 		e2eError(fmt.Errorf("spell matrix requires a live unenchanted host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	if f.to == "player" && f.host.UpdateDataPlayer().Player.ArmorEquip&0x3000000 != 0 {
 		e2eError(fmt.Errorf("spell matrix HP-loss baseline requires an unshielded player"))
 		return
@@ -105,7 +105,7 @@ func (f *e2eSpellUnitMatrixFixture) prepare() {
 		hostPos = e2eSpellUnitMatrixObserver(origin, direction)
 	}
 	asObjectS(f.host).SetPos(hostPos)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.caster = f.makeUnit(f.from, casterPos)
 	f.target = f.makeUnit(f.to, targetPos)
 	noxServer.ObjectsAddPending()
@@ -175,7 +175,7 @@ func (f *e2eSpellUnitMatrixFixture) prepare() {
 		f.prepareStatus()
 	}
 	noxServer.TickHook(f.observeControls)
-	e2eLog.Printf("SPELL MATRIX PREPARED: kind=%s direction=%s->%s caster=%p target=%p owner=%p/%p callbacks=%p/%p hostile=true subclass=%x/%x pos=%v/%v", f.kind, f.from, f.to, f.caster, f.target, f.caster.ObjOwner, f.target.ObjOwner, f.caster.Damage, f.target.Damage, uint32(f.caster.SubClass()), uint32(f.target.SubClass()), f.caster.PosVec, f.target.PosVec)
+	e2eLog.Printf("SPELL MATRIX PREPARED: kind=%s direction=%s->%s caster=%p target=%p owner=%p/%p callbacks=%p/%p hostile=true subclass=%x/%x pos=%v/%v", f.kind, f.from, f.to, f.caster, f.target, f.caster.ObjOwner, f.target.ObjOwner, f.caster.Damage, f.target.Damage, uint32(f.caster.SubClass()), uint32(f.target.SubClass()), f.caster.WorldPosition, f.target.WorldPosition)
 }
 
 // Check the actual three footprints instead of requiring one large empty
@@ -275,7 +275,7 @@ func (f *e2eSpellUnitMatrixFixture) observeControls() {
 		f.host != f.target && (f.host.HealthData.Cur != f.spectatorHP || f.host.Buffs != 0 || f.host.PoisonLevel != 0) {
 		e2eError(fmt.Errorf("spell matrix affected its caster/spectator: %s/%s->%s caster HP=%d/%d buffs=%x poison=%d; host HP=%d/%d buffs=%x poison=%d caster damage=%d source=%p frame=%d pos=%v targetPos=%v", f.kind, f.from, f.to,
 			f.caster.HealthData.Cur, f.casterHP, f.caster.Buffs, f.caster.PoisonLevel, f.host.HealthData.Cur, f.spectatorHP, f.host.Buffs, f.host.PoisonLevel,
-			f.caster.DamageType, f.caster.DamageSource, f.caster.DamageFrame, f.caster.PosVec, f.target.PosVec))
+			f.caster.DamageType, f.caster.DamageSource, f.caster.DamageFrame, f.caster.WorldPosition, f.target.WorldPosition))
 	}
 }
 
@@ -323,7 +323,7 @@ func (f *e2eSpellUnitMatrixFixture) prepareDeathRay() {
 		return
 	}
 	radius := float32(noxServer.Balance.Float("DeathRayOutRadius"))
-	if p.damage <= 0 || p.damage >= 2000 || radius <= 0 || float64(radius+f.caster.Shape.Circle.Radius) >= f.caster.PosVec.Sub(f.target.PosVec).Len() {
+	if p.damage <= 0 || p.damage >= 2000 || radius <= 0 || float64(radius+f.caster.Shape.Circle.Radius) >= f.caster.WorldPosition.Sub(f.target.WorldPosition).Len() {
 		e2eError(fmt.Errorf("spell matrix Death Ray needs positive stock damage and a caster outside its radius: damage=%d radius=%g", p.damage, radius))
 		return
 	}
@@ -399,7 +399,7 @@ func (f *e2eSpellUnitMatrixFixture) completeDeathRay() bool {
 		return false
 	}
 	if !p.clientFX {
-		want := e2eSpellUnitMatrixRayParticles(f.caster.PosVec.Point(), f.target.PosVec.Point())
+		want := e2eSpellUnitMatrixRayParticles(f.caster.WorldPosition.Point(), f.target.WorldPosition.Point())
 		typ := uint32(noxClient.Things.IndByID("VioletSpark"))
 		count := 0
 		if !p.reported {
@@ -545,10 +545,10 @@ func e2eSpellUnitMatrixExplosionMarker(targetKind string, splash bool, missileTy
 func (f *e2eSpellUnitMatrixFixture) observeMissileDetonation(missile *server.Object, kind int) {
 	p := f.missiles
 	identity := p.projectiles[missile]
-	rawSplash, inRange := e2eMagicMissileSplash(p.splash, p.radius, missile.PosVec, p.target.PosVec)
+	rawSplash, inRange := e2eMagicMissileSplash(p.splash, p.radius, missile.WorldPosition, p.target.WorldPosition)
 	armor, carry := p.readArmorCarry()
 	direct, nextCarry := e2eMagicMissileDamage(p.direct, p.armor, p.carry)
-	splashApplied := inRange && noxServer.MapTraceRay(missile.PosVec, p.target.PosVec, server.MapTraceIncludeDoors)
+	splashApplied := inRange && noxServer.MapTraceRay(missile.WorldPosition, p.target.WorldPosition, server.MapTraceIncludeDoors)
 	splash := int32(0)
 	if splashApplied {
 		splash, nextCarry = e2eMagicMissileDamage(rawSplash, p.armor, nextCarry)
@@ -608,7 +608,7 @@ func (f *e2eSpellUnitMatrixFixture) observePoisonHit() {
 		live := p.magic != nil && e2eFistInWorld(p.magic, p.magicWire, p.magicScript)
 		e2eLog.Printf("SPELL MATRIX POISON WAIT: elapsed=%d magic-live=%t dose=%d/%d timer=%d HP=%d effect-audio=%d", noxServer.Frame()-p.frame, live, p.target.PoisonLevel, p.power, p.target.StatusTimer, p.target.HealthData.Cur, p.effectAudio)
 		if live {
-			e2eLog.Printf("SPELL MATRIX POISON PROJECTILE WAIT: pos=%v velocity=%v target=%p flags=%x target-pos=%v target-flags=%x", p.magic.PosVec, p.magic.VelVec, p.magic.UpdateDataSpellProjectile().Target, uint32(p.magic.Flags()), p.target.PosVec, uint32(p.target.Flags()))
+			e2eLog.Printf("SPELL MATRIX POISON PROJECTILE WAIT: pos=%v velocity=%v target=%p flags=%x target-pos=%v target-flags=%x", p.magic.WorldPosition, p.magic.HorizontalVelocity, p.magic.UpdateDataSpellProjectile().Target, uint32(p.magic.Flags()), p.target.WorldPosition, uint32(p.target.Flags()))
 		}
 	}
 	if !p.active || !p.effectSeen || p.hitSeen || p.target.HealthData.Cur == p.health {
@@ -682,7 +682,7 @@ func (f *e2eSpellUnitMatrixFixture) prepareStatus() {
 }
 
 func (f *e2eSpellUnitMatrixFixture) beginCast() {
-	if !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, server.MapTraceIncludeDoors) ||
+	if !noxServer.MapTraceRay(f.caster.WorldPosition, f.target.WorldPosition, server.MapTraceIncludeDoors) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target))) == nil ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.caster))) == nil {
 		e2eError(fmt.Errorf("spell matrix units are not published/visible"))
@@ -701,7 +701,7 @@ func (f *e2eSpellUnitMatrixFixture) beginCast() {
 		}
 		return
 	}
-	f.caster.SetDir(server.DirFromVec(f.target.PosVec.Sub(f.caster.PosVec)))
+	f.caster.SetDir(server.DirFromVec(f.target.WorldPosition.Sub(f.caster.WorldPosition)))
 	if p := f.missiles; p != nil {
 		p.health, p.lastHP, p.frame = f.target.HealthData.Cur, f.target.HealthData.Cur, noxServer.Frame()
 		p.armor, p.carry = p.readArmorCarry()
@@ -715,8 +715,8 @@ func (f *e2eSpellUnitMatrixFixture) beginCast() {
 			// Normal player cursor/aim, not a manufactured missile target.
 			ud := f.host.UpdateDataPlayer()
 			ud.CursorTarget, ud.Player.SpellTarget = f.target, f.target
-			ud.SpellTargetX, ud.SpellTargetY = int(f.target.PosVec.X), int(f.target.PosVec.Y)
-			ud.Player.CursorVec = image.Pt(int(f.target.PosVec.X), int(f.target.PosVec.Y))
+			ud.SpellTargetX, ud.SpellTargetY = int(f.target.WorldPosition.X), int(f.target.WorldPosition.Y)
+			ud.Player.CursorVec = image.Pt(int(f.target.WorldPosition.X), int(f.target.WorldPosition.Y))
 			mouse := noxClient.Viewport().ToScreenPos(ud.Player.CursorVec)
 			noxClient.ChangeMousePos(mouse, true)
 			e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse})
@@ -779,7 +779,7 @@ func (f *e2eSpellUnitMatrixFixture) completeStatus() bool {
 		e2eLog.Printf("SPELL MATRIX STATUS EXPIRY DIAGNOSTIC: kind=%s direction=%s->%s frame=%d applied=%d duration=%d native-buffs=%x/%x client=%p/%p client-buffs=%x/%x audio=%d/%d/%d expected-audio=%d/%d/%d magic=%p server-live=%t client-live=%t targetPos=%v hostPos=%v",
 			f.kind, f.from, f.to, noxServer.Frame(), p.appliedFrame, p.duration, f.target.Buffs, f.caster.Buffs, dr, cr, drawBuffs(dr), drawBuffs(cr),
 			p.castCount, p.onCount, p.offCount, p.castSound, p.onSound, p.offSound, p.magic,
-			p.magic != nil && e2eFistInWorld(p.magic, p.magicWire, p.magicScript), noxClient.Objs.ByNetCode(uint16(p.magicWire)) != nil, f.target.PosVec, f.host.PosVec)
+			p.magic != nil && e2eFistInWorld(p.magic, p.magicWire, p.magicScript), noxClient.Objs.ByNetCode(uint16(p.magicWire)) != nil, f.target.WorldPosition, f.host.WorldPosition)
 	}
 	if dr == nil || cr == nil || f.target.Buffs != 0 || dr.Buffs != 0 || f.caster.Buffs != 0 || cr.Buffs != 0 || f.target.EnchantDur(p.buff) != 0 ||
 		p.targeted && (p.magic == nil || e2eFistInWorld(p.magic, p.magicWire, p.magicScript) || noxClient.Objs.ByNetCode(uint16(p.magicWire)) != nil) {
@@ -884,7 +884,7 @@ func (f *e2eSpellUnitMatrixFixture) cleanup() {
 		noxServer.DelayedDelete(u)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	if f.target == f.host {
 		asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 		asObjectS(f.host).SetHealth(int(f.hostHP))

@@ -70,8 +70,8 @@ func TestPlayerDamageOwnedMonsterNativeDamage4E17B0(t *testing.T) {
 							callback = "DefaultDamage"
 						}
 						target.Buffs = 0
-						attacker.PrevPos = types.Ptf(-25, 4)
-						weapon.PrevPos = types.Ptf(32.5, -18.25)
+						attacker.PreviousPosition = types.Ptf(-25, 4)
+						weapon.PreviousPosition = types.Ptf(32.5, -18.25)
 						attacker.TeamVal.ID, target.TeamVal.ID, weapon.TeamVal.ID = 1, 2, 1
 						target.Damage = srv.Types.ByID("NativeOwnedMonster" + callback).Damage
 						target.PendingSyncMask, target.DamageFrame, target.DamageSource, target.DamageOrigin = 0, 77, nil, types.Ptf(29, 31)
@@ -116,7 +116,7 @@ func TestPlayerDamageOwnedMonsterNativeDamage4E17B0(t *testing.T) {
 							if target.PendingSyncMask != 0 || target.DamageFrame != 77 || target.DamageSource != nil || target.DamageOrigin != types.Ptf(29, 31) {
 								t.Fatal("GodMode crossed HP/attribution boundary")
 							}
-						} else if target.PendingSyncMask != math.MaxUint32 || target.DamageFrame != 1400 || target.DamageSource != weapon || target.DamageOrigin != weapon.PrevPos || target.DamageType != uint32(typ) {
+						} else if target.PendingSyncMask != math.MaxUint32 || target.DamageFrame != 1400 || target.DamageSource != weapon || target.DamageOrigin != weapon.PreviousPosition || target.DamageType != uint32(typ) {
 							t.Fatal("native player-source attribution/HP sync")
 						}
 						runtime.KeepAlive(target)
@@ -190,8 +190,8 @@ func TestPlayerDamageOwnedMonsterImmunityNative4E17B0(t *testing.T) {
 				target.Buffs = 0
 				player.UpdateDataPlayer().Player.PlayerUnit = player
 				weapon.UpdateDataMonster().PendingHitFrame = 0
-				player.PrevPos = types.Ptf(-25, 4)
-				weapon.PrevPos = types.Ptf(32.5, -18.25)
+				player.PreviousPosition = types.Ptf(-25, 4)
+				weapon.PreviousPosition = types.Ptf(32.5, -18.25)
 				target.TeamVal.ID, player.TeamVal.ID = 2, 1
 				target.DamageSource, target.DamageOrigin, target.DamageFrame = player, types.Ptf(29, 31), 77
 				ud := target.UpdateDataMonster()
@@ -227,7 +227,7 @@ func TestPlayerDamageOwnedMonsterImmunityNative4E17B0(t *testing.T) {
 					if mode.nilHP {
 						wantSync = 0
 					}
-					if target.PendingSyncMask != wantSync || target.DamageSource != weapon || target.DamageOrigin != weapon.PrevPos || target.DamageFrame != 1400 || target.DamageType != uint32(row.Type) {
+					if target.PendingSyncMask != wantSync || target.DamageSource != weapon || target.DamageOrigin != weapon.PreviousPosition || target.DamageFrame != 1400 || target.DamageType != uint32(row.Type) {
 						t.Fatal("monster-source NPC attribution/HP sync")
 					}
 				}
@@ -273,7 +273,7 @@ func TestDefaultDamageOwnedMonsterPoisonShockNativeHP4E0B30(t *testing.T) {
 					obj := srv.Objs.NewObject(&server.ObjectType{})
 					obj.TypeInd, obj.ObjClass, obj.ObjSubClass, obj.ObjFlags = template.TypeInd, template.ObjClass, template.ObjSubClass, template.ObjFlags
 					obj.UpdateData, obj.HealthData = template.UpdateData, template.HealthData
-					obj.PosVec, obj.PrevPos = template.PosVec, template.PrevPos
+					obj.WorldPosition, obj.PreviousPosition = template.WorldPosition, template.PreviousPosition
 					return obj
 				}
 				target, actor, hero = bind(target), bind(actor), bind(hero)

@@ -192,7 +192,7 @@ func (s *Server) MonsterSpawnRegister50E030(generator, spawned *Object, runtime 
 					data.SpellsCnt++
 				}
 			}
-			data.SpellArg = SpellAcceptArg{Pos: spawned.PosVec}
+			data.SpellArg = SpellAcceptArg{Pos: spawned.WorldPosition}
 		}
 		if runtime.InventoryPut != nil {
 			runtime.InventoryPut(spawned, glyph, 1)

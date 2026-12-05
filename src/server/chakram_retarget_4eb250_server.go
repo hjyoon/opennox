@@ -32,10 +32,10 @@ func chakramRetargetNative4EB250(source *Object, deps chakramRetargetNativeDeps4
 		},
 		mapCheck: deps.mapCheck,
 		loadPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		loadSpeed: func(obj *Object) float32 {
 			return obj.SpeedCur
@@ -50,10 +50,10 @@ func chakramRetargetNative4EB250(source *Object, deps chakramRetargetNativeDeps4
 			update.ReturnState = state
 		},
 		storeVelocityX: func(obj *Object, value float32) {
-			obj.VelVec.X = value
+			obj.HorizontalVelocity.X = value
 		},
 		storeVelocityY: func(obj *Object, value float32) {
-			obj.VelVec.Y = value
+			obj.HorizontalVelocity.Y = value
 		},
 	})
 }

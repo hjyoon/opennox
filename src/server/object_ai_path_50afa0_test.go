@@ -13,12 +13,12 @@ func aiPathCircleObject50AFA0(class object.Class, flags object.Flags, cellX, cel
 	base := types.Ptf(float32(cellX)*23, float32(cellY)*23)
 	center := types.Ptf(base.X+11.5, base.Y+11.5)
 	obj := &Object{
-		ObjClass:  class,
-		ObjFlags:  flags,
-		PosVec:    center,
-		NewPos:    center,
-		CollideP1: base,
-		CollideP2: base,
+		ObjClass:           class,
+		ObjFlags:           flags,
+		WorldPosition:      center,
+		NextPosition:       center,
+		CollisionBoundsMin: base,
+		CollisionBoundsMax: base,
 	}
 	obj.Shape.Kind = ShapeKindCircle
 	obj.Shape.Circle.Radius = 1
@@ -74,17 +74,17 @@ func TestAIPathRebuild50AFA0SpecialPriorityAndWaypointRounding(t *testing.T) {
 	s := newElevatorStateServer(t)
 	paths := &serverAIPaths{s: s}
 
-	hole := &Object{ObjClass: object.ClassHole | object.ClassTransporter, PosVec: types.Ptf(34.5, 80.5)}
-	transporter := &Object{ObjClass: object.ClassTransporter, PosVec: types.Ptf(103.5, 126.5)}
-	elevator := &Object{ObjClass: object.ClassElevator, PosVec: types.Ptf(149.5, 172.5)}
-	shaft := &Object{ObjClass: object.ClassElevatorShaft, PosVec: types.Ptf(195.5, 218.5)}
-	doorHole := &Object{ObjClass: object.ClassDoor | object.ClassHole, PosVec: types.Ptf(241.5, 241.5)}
+	hole := &Object{ObjClass: object.ClassHole | object.ClassTransporter, WorldPosition: types.Ptf(34.5, 80.5)}
+	transporter := &Object{ObjClass: object.ClassTransporter, WorldPosition: types.Ptf(103.5, 126.5)}
+	elevator := &Object{ObjClass: object.ClassElevator, WorldPosition: types.Ptf(149.5, 172.5)}
+	shaft := &Object{ObjClass: object.ClassElevatorShaft, WorldPosition: types.Ptf(195.5, 218.5)}
+	doorHole := &Object{ObjClass: object.ClassDoor | object.ClassHole, WorldPosition: types.Ptf(241.5, 241.5)}
 	hole.ObjNext = transporter
 	transporter.ObjNext = elevator
 	elevator.ObjNext = shaft
 	shaft.ObjNext = doorHole
 	s.Objs.List = hole
-	s.WPs.List = &Waypoint{PosVec: types.Ptf(264.5, 287.5), LinkFlags: 0x80}
+	s.WPs.List = &Waypoint{WorldPosition: types.Ptf(264.5, 287.5), LinkFlags: 0x80}
 
 	paths.RebuildPathMapIndex_50AFA0()
 
@@ -171,23 +171,23 @@ func TestAIPathIndexObject50B2C0RestoresNativeDangerousGeometry(t *testing.T) {
 	obj := aiPathCircleObject50AFA0(object.ClassObstacle|object.ClassDangerous, 0, 40, 40)
 	obj.Shape.Circle.Radius = 2.25
 	obj.Shape.Circle.RadiusSquared = 2.25 * 2.25
-	obj.ZSize1 = math.Float32frombits(0x41234567)
-	obj.ZSize2 = math.Float32frombits(0x42345678)
+	obj.CollisionHeightMin = math.Float32frombits(0x41234567)
+	obj.CollisionHeightMax = math.Float32frombits(0x42345678)
 	obj.UpdateColliderAtCurrentPosition_4E7290()
 	wantShape := obj.Shape
-	wantZ1, wantZ2 := obj.ZSize1, obj.ZSize2
-	wantP1, wantP2 := obj.CollideP1, obj.CollideP2
+	wantZ1, wantZ2 := obj.CollisionHeightMin, obj.CollisionHeightMax
+	wantP1, wantP2 := obj.CollisionBoundsMin, obj.CollisionBoundsMax
 
 	paths.IndexObject(obj)
 
-	if obj.Shape != wantShape || math.Float32bits(obj.ZSize1) != math.Float32bits(wantZ1) ||
-		math.Float32bits(obj.ZSize2) != math.Float32bits(wantZ2) {
+	if obj.Shape != wantShape || math.Float32bits(obj.CollisionHeightMin) != math.Float32bits(wantZ1) ||
+		math.Float32bits(obj.CollisionHeightMax) != math.Float32bits(wantZ2) {
 		t.Fatalf("dangerous geometry was not restored: shape=%+v z=%#x/%#x",
-			obj.Shape, math.Float32bits(obj.ZSize1), math.Float32bits(obj.ZSize2))
+			obj.Shape, math.Float32bits(obj.CollisionHeightMin), math.Float32bits(obj.CollisionHeightMax))
 	}
-	if obj.CollideP1 != wantP1 || obj.CollideP2 != wantP2 {
+	if obj.CollisionBoundsMin != wantP1 || obj.CollisionBoundsMax != wantP2 {
 		t.Fatalf("restored collider = %v..%v, want %v..%v",
-			obj.CollideP1, obj.CollideP2, wantP1, wantP2)
+			obj.CollisionBoundsMin, obj.CollisionBoundsMax, wantP1, wantP2)
 	}
 	if got := paths.MapIndex(40, 40); got.ObstacleGeneration != 91 || got.Flags&AIIndexObject == 0 {
 		t.Fatalf("dangerous cell generation/flags = %d/%#x, want generation 91 and object bit",

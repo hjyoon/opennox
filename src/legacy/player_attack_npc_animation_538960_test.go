@@ -39,7 +39,7 @@ func TestPlayerAttackNPC538960CompleteFrameCycle(t *testing.T) {
 					return 6, duration
 				}
 				t.Cleanup(func() { GetServer, playerAnimFrames4F9F90 = oldServer, oldFrames })
-				unit := &server.Object{ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(object.MonsterNPC), PosVec: types.Ptf(321, 654)}
+				unit := &server.Object{ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(object.MonsterNPC), WorldPosition: types.Ptf(321, 654)}
 				unit.Shape.Kind, unit.Shape.Circle.Radius = server.ShapeKindCircle, 5
 				update := &server.MonsterUpdateData{NPCStrength: 37, WeaponEquipFlags: uint32(weaponKind.flag), SpellSummonZombieFlags: 0xdeadbeef, UnarmedAttackAnimationWord: 0x99aabbcc}
 				weapon := &server.Object{TypeInd: 0x1234, ObjClass: weaponKind.class, ObjSubClass: object.SubClass(weaponKind.flag), ObjFlags: object.FlagEquipped, InvHolder: unit}

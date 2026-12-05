@@ -104,7 +104,7 @@ func TestDefaultDamageWorld4E0B30UnarmedPlayerElectricDefense(t *testing.T) {
 					want = append(want, "ball", "hurt")
 				}
 				want = append(want, "shield", "damage")
-				if !slices.Equal(events, want) || target.HealthData.Cur != 55 || target.DamageOrigin != source.PrevPos || !target.HasEnchant(defaultDamageShockEnchant4E0B30) {
+				if !slices.Equal(events, want) || target.HealthData.Cur != 55 || target.DamageOrigin != source.PreviousPosition || !target.HasEnchant(defaultDamageShockEnchant4E0B30) {
 					t.Fatalf("events=%v HP=%d position=%v Shock=%t", events, target.HealthData.Cur, target.DamageOrigin, target.HasEnchant(defaultDamageShockEnchant4E0B30))
 				}
 				if !playerTarget {

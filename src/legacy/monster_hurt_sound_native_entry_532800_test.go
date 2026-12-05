@@ -98,7 +98,7 @@ func TestMonsterHurtSoundNextPublicCNative532800(t *testing.T) {
 	}
 	count := 0
 	s.Audio.OnSound(func(id sound.ID, kind int, owner *server.Object, pos types.Pointf) {
-		if id != sound.SoundHammerMissing || kind != 0 || owner != unit || pos != unit.PosVec {
+		if id != sound.SoundHammerMissing || kind != 0 || owner != unit || pos != unit.WorldPosition {
 			t.Fatal("native hurt sound owner/id/kind/position")
 		}
 		count++
@@ -118,7 +118,7 @@ func TestMonsterHurtSoundNextPublicCNative532800(t *testing.T) {
 		t.Helper()
 		queued := 0
 		s.Audio.EachEvent(func(event *server.AudioEvent) {
-			if event.Sound != sound.SoundHammerMissing || event.Obj != unit || event.Kind != 0 || event.Code != 0 || event.Pos != unit.PosVec {
+			if event.Sound != sound.SoundHammerMissing || event.Obj != unit || event.Kind != 0 || event.Code != 0 || event.Pos != unit.WorldPosition {
 				t.Fatal("real hurt audio queue payload")
 			}
 			queued++

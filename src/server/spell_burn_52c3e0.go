@@ -55,9 +55,9 @@ func burnCast52C3E0(id int32, caster *Object, arg *SpellAcceptArg, h burnCastDep
 	}
 	var position *types.Pointf
 	if uint32(caster.TypeInd) == glyph {
-		position = &caster.PosVec
+		position = &caster.WorldPosition
 	} else {
-		from, to := caster.PosVec, arg.Pos
+		from, to := caster.WorldPosition, arg.Pos
 		if !h.traceRay(from, to, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
 			// The class and Player chain are read after the trace callback.
 			if caster.ObjClass.Has(object.ClassPlayer) {
@@ -79,7 +79,7 @@ func burnCast52C3E0(id int32, caster *Object, arg *SpellAcceptArg, h burnCastDep
 		h.createAt(flame, caster, *position)
 		duration := burnCastDuration52C3E0(h.balance("BurnDuration"))
 		h.setDecay(flame, duration)
-		h.spark(flame.PosVec, 64)
+		h.spark(flame.WorldPosition, 64)
 	}
 	// Allocation failure still plays the cast sound and returns success.
 	// Sound position is always the live argument position, including Glyph.

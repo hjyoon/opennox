@@ -67,9 +67,9 @@ func TestBurnCastNativeMissingFlameAndSharedGlyphCache52C3E0(t *testing.T) {
 					t.Fatal("cannot initialize native wall map")
 				}
 				t.Cleanup(srv.Walls.Free)
-				caster.TypeInd, caster.PosVec = 12, types.Ptf(300, 300)
+				caster.TypeInd, caster.WorldPosition = 12, types.Ptf(300, 300)
 				if isGlyph {
-					caster.TypeInd, caster.PosVec = 321, types.Ptf(-23, -23)
+					caster.TypeInd, caster.WorldPosition = 321, types.Ptf(-23, -23)
 				}
 				owner, freeOwner := alloc.NewHigh(server.Object{})
 				t.Cleanup(freeOwner)

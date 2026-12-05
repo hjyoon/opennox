@@ -7,7 +7,7 @@ import "github.com/opennox/opennox/v1/common/unit/ai"
 func (unit *Object) MonsterSearchEdibleNative544A00(radius float32, state *MonsterEdibleSearchState544A00, runtime MonsterEdibleNativeRuntime544A00) *Object {
 	state.BestObject = nil
 	state.BestDistance = monsterSearchEdibleMaxDistance544A00
-	runtime.EachCircle(&unit.PosVec, radius, func(candidate, owner *Object) {
+	runtime.EachCircle(&unit.WorldPosition, radius, func(candidate, owner *Object) {
 		candidate.MonsterSearchEdibleCandidateNative544A40(owner, state, runtime)
 	}, unit)
 	return state.BestObject

@@ -150,7 +150,7 @@ func simplePolypRunOriginal54CAE0(t *testing.T, in simplePolypInput54CAE0, mode 
 		}
 	}
 	o := server.Object{}
-	flagOffset, xOffset, yOffset, updateOffset := int(unsafe.Offsetof(o.ObjFlags)), int(unsafe.Offsetof(o.PosVec)), int(unsafe.Offsetof(o.PosVec))+4, int(unsafe.Offsetof(o.UpdateData))
+	flagOffset, xOffset, yOffset, updateOffset := int(unsafe.Offsetof(o.ObjFlags)), int(unsafe.Offsetof(o.WorldPosition)), int(unsafe.Offsetof(o.WorldPosition))+4, int(unsafe.Offsetof(o.UpdateData))
 	put := func(b []byte, at int, value uint32) { binary.LittleEndian.PutUint32(b[at:], value) }
 	putPointer := func(at int, value unsafe.Pointer) {
 		if unsafe.Sizeof(uintptr(0)) == 4 {

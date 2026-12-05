@@ -16,7 +16,7 @@ import (
 func impactPrefixFixture4E17B0(t *testing.T, observe bool) (*Object, *Object, *Object, *PlayerUpdateData, PlayerDamageRuntime4E17B0) {
 	t.Helper()
 	target, source, cached, r := bitePrefixFixture4E17B0(t, observe)
-	missile := &Object{ObjClass: object.ClassMissile, TypeInd: 801, PrevPos: types.Ptf(20, 0), PosVec: types.Ptf(-20, 0)}
+	missile := &Object{ObjClass: object.ClassMissile, TypeInd: 801, PreviousPosition: types.Ptf(20, 0), WorldPosition: types.Ptf(-20, 0)}
 	return target, source, missile, cached, r
 }
 
@@ -76,18 +76,18 @@ func TestPlayerDamageImpactPrefixOrder4E17B0(t *testing.T) {
 							cached.Player.ArmorEquip, target.InvFirstItem = 0x1000000, shield
 						}
 						var events []string
-						wantPos := missile.PrevPos
+						wantPos := missile.PreviousPosition
 						if observe {
 							wantPos = types.Ptf(30, 7)
 						}
 						clear := r.ObserveClear
-						r.ObserveClear = func(obj *Object) { clear(obj); events = append(events, "observe"); missile.PrevPos = wantPos }
+						r.ObserveClear = func(obj *Object) { clear(obj); events = append(events, "observe"); missile.PreviousPosition = wantPos }
 						r.BlockSourceExcluded = func(obj *Object) bool {
 							if obj != missile || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 								t.Fatal("prefix must precede distinct-missile exclusion")
 							}
 							events = append(events, "excluded")
-							missile.PrevPos, missile.TypeInd = types.Ptf(-100, 99), 888
+							missile.PreviousPosition, missile.TypeInd = types.Ptf(-100, 99), 888
 							cached.ArmorAbsorptionBits, cached.DamageCarryBits, cached.Player.ArmorEquip = math.Float32bits(0.875), math.Float32bits(0.5), 0
 							return facing == "excluded"
 						}
@@ -434,14 +434,14 @@ func TestPlayerDamageImpactPrefixReflect4E17B0(t *testing.T) {
 					if obj != target {
 						t.Fatal("wrong facing target")
 					}
-					if pos == missile.PosVec {
+					if pos == missile.WorldPosition {
 						if cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 							t.Fatal("Reflect facing ran before entry clear")
 						}
 						events = append(events, "reflect-facing")
 						return mode != "rear"
 					}
-					if pos != missile.PrevPos || cached.LastHitKind != 1 || cached.LastHitCode != 801 {
+					if pos != missile.PreviousPosition || cached.LastHitKind != 1 || cached.LastHitCode != 801 {
 						t.Fatal("ordinary facing lost distinct projectile attribution")
 					}
 					events = append(events, "ordinary-facing")

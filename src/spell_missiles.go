@@ -73,7 +73,7 @@ func (sp *spellMissiles) castMissileVolley(spellID spell.ID, owner, caster *serv
 		speed := float32(sp.server.Rand.Logic.FloatClamp(options.SpeedRndMin, options.SpeedRndMax) * float64(missile.Speed()))
 		missile.SpeedCur = speed
 		missile.SetDir(direction)
-		missile.VelVec = casterVelocity.Add(directionVector.Mul(speed * options.VelMult))
+		missile.HorizontalVelocity = casterVelocity.Add(directionVector.Mul(speed * options.VelMult))
 		var aimPosition *types.Pointf
 		if caster.Class().Has(object.ClassPlayer) {
 			player := caster.ControllingPlayer()

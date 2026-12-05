@@ -77,7 +77,7 @@ func TestWaterBarrelPrecisionOriginal53CB90Native(t *testing.T) {
 						}
 					}
 					source := objects[0]
-					source.PosVec = types.Ptf(math.Float32frombits(c.Pos[0]), math.Float32frombits(c.Pos[1]))
+					source.WorldPosition = types.Ptf(math.Float32frombits(c.Pos[0]), math.Float32frombits(c.Pos[1]))
 					source.LifetimeStartFrame = c.Frame - c.Age
 					for i, input := range c.Candidates {
 						if len(input.Pos) != 2 {
@@ -85,7 +85,7 @@ func TestWaterBarrelPrecisionOriginal53CB90Native(t *testing.T) {
 						}
 						o := objects[i+1]
 						o.ObjClass = object.Class(input.Class)
-						o.PosVec = types.Ptf(math.Float32frombits(input.Pos[0]), math.Float32frombits(input.Pos[1]))
+						o.WorldPosition = types.Ptf(math.Float32frombits(input.Pos[0]), math.Float32frombits(input.Pos[1]))
 						o.Shape.Circle.Radius = math.Float32frombits(input.Radius)
 					}
 					for i := range frames {

@@ -10,7 +10,7 @@ import (
 )
 
 func TestPositionDeltaNative4FEA70PreservesNativePointers(t *testing.T) {
-	object := &Object{PosVec: types.Pointf{X: 10, Y: 20}}
+	object := &Object{WorldPosition: types.Pointf{X: 10, Y: 20}}
 	point := &types.Pointf{X: 14, Y: 25}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, pointer := range map[string]uintptr{
@@ -26,15 +26,15 @@ func TestPositionDeltaNative4FEA70PreservesNativePointers(t *testing.T) {
 	if got := positionDeltaNative4FEA70(object, point); got != 1 {
 		t.Fatalf("result = %d, want canonical one from Y threshold", got)
 	}
-	if object.PosVec != (types.Pointf{X: 10, Y: 20}) || *point != (types.Pointf{X: 14, Y: 25}) {
-		t.Fatalf("inputs mutated to object=%+v point=%+v", object.PosVec, *point)
+	if object.WorldPosition != (types.Pointf{X: 10, Y: 20}) || *point != (types.Pointf{X: 14, Y: 25}) {
+		t.Fatalf("inputs mutated to object=%+v point=%+v", object.WorldPosition, *point)
 	}
 	runtime.KeepAlive(object)
 	runtime.KeepAlive(point)
 }
 
 func TestPositionDelta4FEA70ServerMethodUsesNativeAdapter(t *testing.T) {
-	object := &Object{PosVec: types.Pointf{X: -5, Y: 1}}
+	object := &Object{WorldPosition: types.Pointf{X: -5, Y: 1}}
 	point := &types.Pointf{X: 0, Y: 1}
 	if got := (*Server)(nil).PositionDelta4FEA70(object, point); got != 1 {
 		t.Fatalf("server result = %d, want canonical one", got)
@@ -75,7 +75,7 @@ func TestPositionDeltaNativeLayout4FEA70(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
 		{"Pointf.X", unsafe.Offsetof(types.Pointf{}.X), 0},
 		{"Pointf.Y", unsafe.Offsetof(types.Pointf{}.Y), 4},

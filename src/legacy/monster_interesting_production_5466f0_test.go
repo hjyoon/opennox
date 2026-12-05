@@ -60,11 +60,11 @@ func TestMonsterInterestingProduction5466F0(t *testing.T) {
 	s.SetTickRate(30)
 	s.Rand.Logic = prand.New(seed)
 	s.AI.StackChanged = false
-	unit.PosVec = types.Ptf(300, 300)
+	unit.WorldPosition = types.Ptf(300, 300)
 	update.HeardSoundID, update.HeardSoundFrame = 7, 99
 	update.HeardSoundX, update.HeardSoundY = 312.5, 293.75
 	if parts[1] == "blocked" {
-		unit.PosVec = types.Ptf(-46, -46)
+		unit.WorldPosition = types.Ptf(-46, -46)
 	}
 	for i := range update.AIStack {
 		update.AIStack[i] = server.AIStackItem{Action: uint32(ai.ACTION_GUARD)}

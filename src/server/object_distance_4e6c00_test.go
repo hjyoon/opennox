@@ -25,7 +25,7 @@ func TestObjectDistanceNative4E6C00ShapeAndUnorderedContract(t *testing.T) {
 		{"overlap-clamps", ShapeKindCircle, 20, 0, 0, float64(float32(0.01))},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			a := Object{PosVec: types.Ptf(10, 0)}
+			a := Object{WorldPosition: types.Ptf(10, 0)}
 			a.Shape.Kind, a.Shape.Circle.Radius = tc.kind, tc.radius
 			a.Shape.Box.Width, a.Shape.Box.Height = tc.width, tc.height
 			if got := ObjectDistance4E6C00(&a, &Object{}); math.Float64bits(got) != math.Float64bits(tc.want) {
@@ -42,15 +42,15 @@ func TestObjectDistanceNative4E6C00ShapeAndUnorderedContract(t *testing.T) {
 	if got := objectDistanceShapeExtent4E6C00(&shape); got != 0 {
 		t.Fatal("height was not rounded before maximum")
 	}
-	a, b := Object{PosVec: types.Ptf(math.MaxFloat32, 0)}, Object{PosVec: types.Ptf(-math.MaxFloat32, 0)}
+	a, b := Object{WorldPosition: types.Ptf(math.MaxFloat32, 0)}, Object{WorldPosition: types.Ptf(-math.MaxFloat32, 0)}
 	if got, want := ObjectDistance4E6C00(&a, &b), 2*float64(math.MaxFloat32); got != want {
 		t.Fatal("position subtraction narrowed before distance")
 	}
-	a.PosVec.X = float32(math.Inf(1))
+	a.WorldPosition.X = float32(math.Inf(1))
 	if !math.IsInf(ObjectDistance4E6C00(&a, &b), 1) {
 		t.Fatal("ordered infinity was clamped")
 	}
-	a.PosVec.X = float32(math.NaN())
+	a.WorldPosition.X = float32(math.NaN())
 	if ObjectDistance4E6C00(&a, &b) != float64(float32(0.01)) {
 		t.Fatal("unordered position was not clamped")
 	}

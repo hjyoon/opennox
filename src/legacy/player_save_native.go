@@ -716,7 +716,7 @@ func playerInventoryReadNative41AC30(cf *cryptfile.CryptFile, unit *server.Objec
 			if err := h.transferItem(item); err != nil {
 				return fmt.Errorf("inventory[%d] %q: %w", index, name, err)
 			}
-			item.PosVec = types.Pointf{X: 2944, Y: 2944}
+			item.WorldPosition = types.Pointf{X: 2944, Y: 2944}
 			if quest && !h.questItemAllowed(item) {
 				return fmt.Errorf("inventory[%d] %q is not valid in quest mode", index, name)
 			}

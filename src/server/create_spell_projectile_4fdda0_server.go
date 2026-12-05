@@ -79,12 +79,12 @@ func createSpellProjectileNative4FDDA0(
 		loadDirection: func(object *Object) int16 {
 			return int16(object.Direction1)
 		},
-		loadPosX:   func(object *Object) float32 { return object.PosVec.X },
-		loadPosY:   func(object *Object) float32 { return object.PosVec.Y },
+		loadPosX:   func(object *Object) float32 { return object.WorldPosition.X },
+		loadPosY:   func(object *Object) float32 { return object.WorldPosition.Y },
 		directionX: deps.directionX,
 		directionY: deps.directionY,
-		loadVelX:   func(object *Object) float32 { return object.VelVec.X },
-		loadVelY:   func(object *Object) float32 { return object.VelVec.Y },
+		loadVelX:   func(object *Object) float32 { return object.HorizontalVelocity.X },
+		loadVelY:   func(object *Object) float32 { return object.HorizontalVelocity.Y },
 		mapTrace: func(
 			ray *createSpellProjectileRay4FDDA0,
 			outPoint *types.Pointf,
@@ -126,8 +126,8 @@ func createSpellProjectileNative4FDDA0(
 		},
 		indexedDirection: deps.indexedDirection,
 		loadSpeed:        func(projectile *Object) float32 { return projectile.SpeedCur },
-		storeVelX:        func(projectile *Object, value float32) { projectile.VelVec.X = value },
-		storeVelY:        func(projectile *Object, value float32) { projectile.VelVec.Y = value },
+		storeVelX:        func(projectile *Object, value float32) { projectile.HorizontalVelocity.X = value },
+		storeVelY:        func(projectile *Object, value float32) { projectile.HorizontalVelocity.Y = value },
 		hasEnchant: func(source *Object, enchant int32) int32 {
 			if source.HasEnchant(EnchantID(enchant)) {
 				return 1

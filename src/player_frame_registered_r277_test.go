@@ -146,7 +146,7 @@ func TestPlayerFrameRegisteredVectorR277(t *testing.T) {
 				}
 			}()
 			dr.ObjFlags = 0x01000004
-			dr.NetCode32, dr.PosVec = tc.netCode, image.Pt(24, 24)
+			dr.NetCode32, dr.WorldPosition = tc.netCode, image.Pt(24, 24)
 			dr.DrawData = unsafe.Pointer(ani)
 			dr.DrawFuncPtr = legacy.Get_nox_thing_vector_animate_draw()
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(dr.C()) <= 0xffffffff {

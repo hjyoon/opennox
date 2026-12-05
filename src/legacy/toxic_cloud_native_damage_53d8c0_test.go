@@ -64,7 +64,7 @@ func TestToxicCloudNativeDamageDispatch53D8C0(t *testing.T) {
 	h := server.ToxicCloudRawRuntime53D850{
 		Frame: func() uint32 { return now },
 		EachInCircle: func(p *types.Pointf, r float32, visit func(*server.Object)) {
-			if p != &cloud.PosVec || r != 75 {
+			if p != &cloud.WorldPosition || r != 75 {
 				t.Fatal("native circle center/radius")
 			}
 			circles++

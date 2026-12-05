@@ -188,7 +188,7 @@ func monsterActionDeadRuntime544D80() server.MonsterActionDeadRuntime544D80 {
 					return s.MonsterDeadRandomFloat549D80(minimum, maximum)
 				},
 				PushUnits: func(position types.Pointf, outer, inner, force float32, _ *server.Object) {
-					s.MapPushUnitsAroundPtr52E040(&unit.PosVec, outer, inner, force, server.MapPushUnitsAroundRuntime52E040{
+					s.MapPushUnitsAroundPtr52E040(&unit.WorldPosition, outer, inner, force, server.MapPushUnitsAroundRuntime52E040{
 						Wake: QueueObjectCollision_537610,
 					})
 				},

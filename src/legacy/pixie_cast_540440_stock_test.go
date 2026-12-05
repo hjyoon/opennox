@@ -85,7 +85,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 	t.Helper()
 	bits := math.Float32bits
 	f32 := math.Float32frombits
-	caster := game4ConsumerValue(t, server.Object{PosVec: types.Ptf(f32(in.Position[0]), f32(in.Position[1]))})
+	caster := game4ConsumerValue(t, server.Object{WorldPosition: types.Ptf(f32(in.Position[0]), f32(in.Position[1]))})
 	caster.Shape.Circle.Radius = f32(in.Radius)
 	owner, target := game4ConsumerValue(t, server.Object{}), game4ConsumerValue(t, server.Object{})
 	ignored := game4ConsumerValue(t, server.SpellAcceptArg{})
@@ -96,7 +96,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 	for i := range pixies {
 		updates[i] = game4ConsumerValue(t, guard)
 		pixies[i] = game4ConsumerValue(t, server.Object{
-			UpdateData: unsafe.Pointer(updates[i]), VelVec: types.Ptf(1.125, -2.125),
+			UpdateData: unsafe.Pointer(updates[i]), HorizontalVelocity: types.Ptf(1.125, -2.125),
 		})
 	}
 	objects := append([]*server.Object{nil, caster, owner, target}, pixies[:]...)
@@ -169,7 +169,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 		TraceRay: func(from, to types.Pointf) bool {
 			events = append(events, []any{"trace", bits(from.X), bits(from.Y), bits(to.X), bits(to.Y)})
 			if in.Mutation == "trace-moves-caster" {
-				caster.PosVec = types.Ptf(250.1234, 888.0123)
+				caster.WorldPosition = types.Ptf(250.1234, 888.0123)
 			}
 			return enabled(in.Rays[directions-1])
 		},
@@ -189,7 +189,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 			}
 		},
 		FindTarget: func(pixie, o *server.Object) *server.Object {
-			if pixie.VelVec != (types.Pointf{}) {
+			if pixie.HorizontalVelocity != (types.Pointf{}) {
 				t.Fatal("target search ran before clearing velocity")
 			}
 			angle := uint32(pixie.Direction1) | uint32(pixie.Direction2)<<16
@@ -230,7 +230,7 @@ func comparePixieCast540440(t *testing.T, in pixieCastInput540440, want pixieCas
 			Update: updateRole(pixie.UpdateDataPixie()), Owner: objectRole(u.Owner), Target: objectRole(u.Target),
 			Direction: uint32(pixie.Direction1) | uint32(pixie.Direction2)<<16, Spell: uint32(u.SpellID),
 			Deadline: u.ExpirationFrame, LastVisible: u.LastOwnerVisibleFrame,
-			Velocity: [2]uint32{bits(pixie.VelVec.X), bits(pixie.VelVec.Y)},
+			Velocity: [2]uint32{bits(pixie.HorizontalVelocity.X), bits(pixie.HorizontalVelocity.Y)},
 			Origin:   [2]uint32{bits(pixie.ReferencePos.X), bits(pixie.ReferencePos.Y)},
 		}
 		if got != want.Pixies[i] || u.Reserved08 != guard.Reserved08 || u.Reserved10 != guard.Reserved10 {

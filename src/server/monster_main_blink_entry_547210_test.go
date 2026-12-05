@@ -23,7 +23,7 @@ func TestMonsterMainBlink547210EntryCallsImmediateServiceBeforeExistingFlee(t *t
 			handled := s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
 				CastSpell: func(id int32, caster *Object, arg *SpellAcceptArg) {
 					calls++
-					if id != 4 || caster != unit || arg.Obj != unit || arg.Pos != unit.PosVec {
+					if id != 4 || caster != unit || arg.Obj != unit || arg.Pos != unit.WorldPosition {
 						t.Fatal("MainAI did not pass the live native unit and position to Blink")
 					}
 				},

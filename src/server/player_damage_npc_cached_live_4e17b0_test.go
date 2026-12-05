@@ -39,7 +39,7 @@ func TestPlayerDamageNPCCachedLive4E17B0Crush(t *testing.T) {
 				var events []string
 				r.BlockSourceExcluded = func(*Object) bool { return false }
 				r.BlockDirection = func(v *Object, p types.Pointf) bool {
-					if v != target || p != weapon.PrevPos {
+					if v != target || p != weapon.PreviousPosition {
 						t.Fatal("CRUSH defense did not use prior attack position")
 					}
 					events = append(events, "direction")

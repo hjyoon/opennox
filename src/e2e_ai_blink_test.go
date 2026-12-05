@@ -33,7 +33,7 @@ func TestE2EAIBlinkWakeAcceptsRecordedNearbyWaypoint(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			data := &server.TeleportWakeCollideData{Destination: tc.dst}
-			wake := &server.Object{PosVec: tc.origin, StateFrame: tc.expires, CollideData: unsafe.Pointer(data)}
+			wake := &server.Object{WorldPosition: tc.origin, StateFrame: tc.expires, CollideData: unsafe.Pointer(data)}
 			wantOrigin := origin
 			if tc.name == "same-position" {
 				wantOrigin = nearby

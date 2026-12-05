@@ -59,8 +59,8 @@ func (a *playerMeleeAttack538960) prepare() bool {
 	if a.modifier == nil {
 		return false
 	}
-	a.weapon.PosVec = a.unit.PosVec
-	a.weapon.PrevPos = a.unit.PosVec
+	a.weapon.WorldPosition = a.unit.WorldPosition
+	a.weapon.PreviousPosition = a.unit.WorldPosition
 	return true
 }
 
@@ -149,7 +149,7 @@ func (a *playerMeleeAttack538960) punch(animation uint8) int {
 		value := GetServer().S().CalcBoltDamageValues4EF1E0(a.strength, damage)
 		if !traceMeleeAttack538960(server.PlayerAttackData538330{
 			Damage: float32(value), DamageType: 10, Radius: a.unit.Shape.Circle.Radius + 20,
-			Owner: a.unit, Position: a.unit.PosVec, DirectionMask: 1,
+			Owner: a.unit, Position: a.unit.WorldPosition, DirectionMask: 1,
 		}) {
 			a.sound(879)
 		}
@@ -161,7 +161,7 @@ func (a *playerMeleeAttack538960) hit(damageType uint8, allowOverlapTargets uint
 	damage := GetServer().S().CalcBoltDamage4EF1E0(a.strength, a.modifier)
 	if !traceMeleeAttack538960(server.PlayerAttackData538330{
 		Damage: float32(damage), DamageType: damageType, Radius: a.unit.Shape.Circle.Radius + a.modifier.Range,
-		Owner: a.unit, Position: a.unit.PosVec, AllowOverlapTargets: allowOverlapTargets, Weapon: a.weapon, DirectionMask: 1,
+		Owner: a.unit, Position: a.unit.WorldPosition, AllowOverlapTargets: allowOverlapTargets, Weapon: a.weapon, DirectionMask: 1,
 	}) {
 		a.sound(miss)
 	}
@@ -174,11 +174,11 @@ func (a *playerMeleeAttack538960) hammer() {
 	sine := memmap.Float32(0x587000, direction+4)
 	traceMeleeAttack538960(server.PlayerAttackData538330{
 		Damage: float32(damage), DamageType: 2, Radius: a.modifier.Range,
-		Owner: a.unit, Position: types.Ptf(a.unit.PosVec.X+float32(cosine*35), a.unit.PosVec.Y+float32(sine*35)),
+		Owner: a.unit, Position: types.Ptf(a.unit.WorldPosition.X+float32(cosine*35), a.unit.WorldPosition.Y+float32(sine*35)),
 		AllowOverlapTargets: 1, Weapon: a.weapon, DirectionMask: 1,
 	})
 	magnitude := math.RoundToEven(float64(float32(a.strength) * 0.1))
-	GetServer().S().EarthquakeFromNative4D9110(&a.unit.PosVec, int32(magnitude))
+	GetServer().S().EarthquakeFromNative4D9110(&a.unit.WorldPosition, int32(magnitude))
 	a.sound(882)
 }
 
@@ -375,6 +375,6 @@ func playerAttackBerserkNative538960(unit *server.Object) {
 	speed := float64(unit.SpeedBase) * 6.0
 	cosine, sine := server.SinCosDir(byte(unit.Direction1))
 	unit.SpeedCur = float32(speed)
-	unit.ForceVec.X = float32(speed*float64(cosine) + float64(unit.ForceVec.X))
-	unit.ForceVec.Y = float32(speed*float64(sine) + float64(unit.ForceVec.Y))
+	unit.MovementForce.X = float32(speed*float64(cosine) + float64(unit.MovementForce.X))
+	unit.MovementForce.Y = float32(speed*float64(sine) + float64(unit.MovementForce.Y))
 }

@@ -24,9 +24,9 @@ func TestScriptMoveNative5123C0BuildsMonsterStackWithNativeWaypoint(t *testing.T
 		serverHandle: s.handle,
 	}
 	waypoint := &Waypoint{
-		Index:     0x10203040,
-		PosVec:    types.Pointf{X: 1.5, Y: -2.25},
-		LinkCount: 1,
+		Index:         0x10203040,
+		WorldPosition: types.Pointf{X: 1.5, Y: -2.25},
+		LinkCount:     1,
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		if uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 {
@@ -90,7 +90,7 @@ func TestScriptMoveNative5123C0SkipsRoamForSimpleWaypoint(t *testing.T) {
 		UpdateData:   unsafe.Pointer(update),
 		serverHandle: s.handle,
 	}
-	waypoint := &Waypoint{PosVec: types.Pointf{X: 3, Y: 4}}
+	waypoint := &Waypoint{WorldPosition: types.Pointf{X: 3, Y: 4}}
 	s.ScriptMoveTo5123C0(unit, waypoint, ScriptMoveRuntime5123C0{})
 	if update.AIStackIndex != 1 || update.AIStack[0].Type() != ai.ACTION_REPORT || update.AIStack[1].Type() != ai.ACTION_FAR_MOVE_TO {
 		t.Fatalf("stack = %#v, want REPORT then FAR_MOVE_TO", update.GetAIStack())
@@ -126,10 +126,10 @@ func TestScriptMoveNative5123C0DirectMoverUsesCachedUpdate(t *testing.T) {
 	entry := &MoverUpdateData{MovementState: 9, StartWaypointIndex: -1}
 	replacement := &MoverUpdateData{MovementState: 7, StartWaypointIndex: -2}
 	unit := &Object{
-		TypeInd:      0x1234,
-		VelVec:       types.Pointf{X: 12.5, Y: -7.25},
-		UpdateData:   unsafe.Pointer(entry),
-		serverHandle: s.handle,
+		TypeInd:            0x1234,
+		HorizontalVelocity: types.Pointf{X: 12.5, Y: -7.25},
+		UpdateData:         unsafe.Pointer(entry),
+		serverHandle:       s.handle,
 	}
 	waypoint := &Waypoint{Index: 0x10203040}
 	var setOnCalls int
@@ -148,8 +148,8 @@ func TestScriptMoveNative5123C0DirectMoverUsesCachedUpdate(t *testing.T) {
 	if setOnCalls != 1 {
 		t.Fatalf("SetOn calls = %d, want 1", setOnCalls)
 	}
-	if unit.VelVec != (types.Pointf{}) {
-		t.Fatalf("velocity = %+v, want zero", unit.VelVec)
+	if unit.HorizontalVelocity != (types.Pointf{}) {
+		t.Fatalf("velocity = %+v, want zero", unit.HorizontalVelocity)
 	}
 	if entry.MovementState != 0 || uint32(entry.StartWaypointIndex) != 0xa1b2c3d4 {
 		t.Fatalf("entry update = state %d/index %#x", entry.MovementState, uint32(entry.StartWaypointIndex))
@@ -239,10 +239,10 @@ func TestScriptMoveNativeLayout5123C0(t *testing.T) {
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantObjectClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantObjectFlags},
 		{"Object.Extent", unsafe.Offsetof(Object{}.Extent), wantObjectExtent},
-		{"Object.VelVec", unsafe.Offsetof(Object{}.VelVec), wantObjectVelocity},
+		{"Object.VelVec", unsafe.Offsetof(Object{}.HorizontalVelocity), wantObjectVelocity},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"Waypoint.Index", unsafe.Offsetof(Waypoint{}.Index), 0},
-		{"Waypoint.PosVec", unsafe.Offsetof(Waypoint{}.PosVec), 8},
+		{"Waypoint.PosVec", unsafe.Offsetof(Waypoint{}.WorldPosition), 8},
 		{"Waypoint.LinkCount", unsafe.Offsetof(Waypoint{}.LinkCount), wantWaypointPoints},
 		{"MonsterUpdateData.Field333", unsafe.Offsetof(MonsterUpdateData{}.RoamFlags), map[bool]uintptr{false: 1332, true: 2072}[unsafe.Sizeof(uintptr(0)) == 8]},
 		{"MoverUpdateData.MovementState", unsafe.Offsetof(MoverUpdateData{}.MovementState), 0},

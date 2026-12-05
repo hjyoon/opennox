@@ -93,7 +93,7 @@ func TestMonsterMainProgress547210DistanceAndUnsignedTimeout(t *testing.T) {
 				t.Fatal("non-stalled branch scheduled an action")
 			}
 			if tc.moved || tc.stalled {
-				if update.MoveProgressFrame != tc.frame || update.MoveProgressXBits != math.Float32bits(unit.PosVec.X) || update.MoveProgressYBits != math.Float32bits(unit.PosVec.Y) {
+				if update.MoveProgressFrame != tc.frame || update.MoveProgressXBits != math.Float32bits(unit.WorldPosition.X) || update.MoveProgressYBits != math.Float32bits(unit.WorldPosition.Y) {
 					t.Fatal("progress writeback missing")
 				}
 			} else if update.MoveProgressFrame != tc.previous || update.MoveProgressXBits != math.Float32bits(tc.old.X) || update.MoveProgressYBits != math.Float32bits(tc.old.Y) {
@@ -117,7 +117,7 @@ func TestMonsterMainProgress547210EntryCachedHeadAcrossCallback(t *testing.T) {
 			}
 			runtime.GUICursorActive = func() bool {
 				unit.UpdateData = unsafe.Pointer(live)
-				unit.PosVec = types.Ptf(300, 400)
+				unit.WorldPosition = types.Ptf(300, 400)
 				s.SetFrame(160)
 				if mode == "cached-move-becomes-wait" {
 					cached.AIStack[0].Action = uint32(ai.ACTION_WAIT)
@@ -150,7 +150,7 @@ func TestMonsterMainProgress547210FoodAndWeaponTailOrder(t *testing.T) {
 			update.MoveAttemptFrame = 160 // no earlier health retreat this tick
 			update.AIStack[0].Action = uint32(ai.ACTION_FAR_MOVE_TO)
 			if stalled {
-				update.MoveProgressXBits, update.MoveProgressYBits = math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)
+				update.MoveProgressXBits, update.MoveProgressYBits = math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y)
 			}
 			food := &Object{ObjSubClass: object.SubClass(object.FoodApple)}
 			owner := &Player{}

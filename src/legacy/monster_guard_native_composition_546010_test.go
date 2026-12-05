@@ -65,7 +65,7 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 	}
 	unit.TypeInd = uint16(s.Types.IndByID("GuardNativeOrdinary"))
 	unit.NetCode, unit.Buffs = 0, 1<<29
-	unit.PrevPos = unit.PosVec
+	unit.PreviousPosition = unit.WorldPosition
 	s.SetFrame(1408)
 	s.SetTickRate(31)
 	update.Aggression, update.SightRange, update.StatusFlags = 0.5, 500, 0
@@ -84,9 +84,9 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 	update.AIStackIndex = int8(len(update.AIStack) - 1 - slots)
 	head := update.AIStackHead()
 	head.Action = uint32(ai.ACTION_GUARD)
-	head.SetArgs(unit.PosVec, uint32(0))
+	head.SetArgs(unit.WorldPosition, uint32(0))
 	wantActions := []ai.ActionType{}
-	first, freeFirst := alloc.NewHigh(server.Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagEnabled, PosVec: types.Ptf(340, 300)})
+	first, freeFirst := alloc.NewHigh(server.Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagEnabled, WorldPosition: types.Ptf(340, 300)})
 	t.Cleanup(freeFirst)
 	switch parts[0] {
 	case "fight":
@@ -105,17 +105,17 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 		wantActions = []ai.ActionType{ai.DEPENDENCY_NO_VISIBLE_ENEMY, ai.DEPENDENCY_NO_INTERESTING_SOUND, ai.DEPENDENCY_NOT_UNDER_ATTACK, ai.ACTION_MOVE_TO}
 	case "mimic-angle":
 		unit.TypeInd = uint16(s.Types.IndByID("Mimic"))
-		head.SetArgs(unit.PosVec, uint32(128))
+		head.SetArgs(unit.WorldPosition, uint32(128))
 		wantActions = []ai.ActionType{ai.ACTION_FACE_ANGLE}
 	case "seen-player":
-		enemy.ObjClass, enemy.PosVec = object.ClassPlayer, types.Ptf(260, 300)
+		enemy.ObjClass, enemy.WorldPosition = object.ClassPlayer, types.Ptf(260, 300)
 		update.SightTargetCount = 2
 		update.SightTargets[0], update.SightTargets[1] = first, enemy
 		wantActions = []ai.ActionType{ai.ACTION_FACE_OBJECT}
 	case "previous-location":
 		s.SetFrame(1409)
 		update.ActionResetFrame = 0
-		unit.PrevPos = types.Ptf(310, 320)
+		unit.PreviousPosition = types.Ptf(310, 320)
 		wantActions = []ai.ActionType{ai.ACTION_FACE_LOCATION}
 	case "recent-sound":
 		s.SetFrame(0xfffffffd)
@@ -151,7 +151,7 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 			want := beforeUpdate.AIStack[i].Args
 			switch action {
 			case ai.ACTION_FIGHT:
-				want[0], want[1], want[2] = uintptr(math.Float32bits(beforeEnemy.PosVec.X)), uintptr(math.Float32bits(beforeEnemy.PosVec.Y)), uintptr(s.Frame())
+				want[0], want[1], want[2] = uintptr(math.Float32bits(beforeEnemy.WorldPosition.X)), uintptr(math.Float32bits(beforeEnemy.WorldPosition.Y)), uintptr(s.Frame())
 			case ai.DEPENDENCY_ENEMY_CLOSER_THAN:
 				want[0] = uintptr(math.Float32bits(524.9999389648438))
 			case ai.DEPENDENCY_UNDER_ATTACK:
@@ -167,7 +167,7 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 			case ai.ACTION_WAIT:
 				want[0] = uintptr(deadline)
 			case ai.ACTION_FACE_LOCATION:
-				position := beforeUnit.PrevPos
+				position := beforeUnit.PreviousPosition
 				if parts[0] == "recent-sound" {
 					position = types.Ptf(beforeUpdate.HeardSoundX, beforeUpdate.HeardSoundY)
 				}

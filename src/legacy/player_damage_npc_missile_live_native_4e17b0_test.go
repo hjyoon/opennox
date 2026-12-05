@@ -57,9 +57,9 @@ func TestPlayerDamageNPCMissileLiveNative4E17B0CRecords(t *testing.T) {
 				target.TypeInd, target.ObjClass, target.ObjSubClass, target.ObjFlags, target.Material = 71, object.ClassMonster, 0x11012, 0, 0x4000
 				target.UpdateData, target.HealthData, target.InvFirstItem = unsafe.Pointer(update), health, armor
 				source.TypeInd, source.ObjClass, source.ObjFlags = 72, object.ClassPlayer|object.ClassComplex|object.ClassLight, 0
-				source.UpdateData, source.PrevPos = unsafe.Pointer(playerUpdate), types.Ptf(44, 9)
+				source.UpdateData, source.PreviousPosition = unsafe.Pointer(playerUpdate), types.Ptf(44, 9)
 				missile.TypeInd, missile.ObjClass, missile.ObjSubClass, missile.ObjFlags = 66, object.ClassMissile|object.ClassWeapon|object.ClassComplex|object.ClassNotStackable, 0x10, 0
-				missile.InitData, missile.ObjOwner, missile.PrevPos = unsafe.Pointer(missileInit), source, types.Ptf(20, 7)
+				missile.InitData, missile.ObjOwner, missile.PreviousPosition = unsafe.Pointer(missileInit), source, types.Ptf(20, 7)
 				armor.ObjClass, armor.ObjFlags, armor.InvHolder = object.ClassArmor, object.FlagEquipped, target
 				armor.UpdateData, armor.InitData, armor.HealthData = unsafe.Pointer(armorUpdate), unsafe.Pointer(armorInit), armorHealth
 				// Callback identity is a C test probe; only the explicitly
@@ -130,7 +130,7 @@ func TestPlayerDamageNPCMissileLiveNative4E17B0CRecords(t *testing.T) {
 				if h, result := server.PlayerDamageNative4E17B0(target, source, missile, 8, typ, r); !h || !result || health.Cur != wantHP ||
 					armorHealth.Cur != 23 || armorUpdate.DurabilityCarryBits != math.Float32bits(0.25) || update.DamageCarryBits != math.Float32bits(0.25) ||
 					update.LastHitKind != 1 || update.LastHitCode != uint32(missile.TypeInd) || !update.StatusFlags.Has(object.MonStatusInjured) ||
-					target.DamageSource != missile || target.DamageType != uint32(typ) || target.DamageFrame != srv.Frame() || target.DamageOrigin != source.PrevPos ||
+					target.DamageSource != missile || target.DamageType != uint32(typ) || target.DamageFrame != srv.Frame() || target.DamageOrigin != source.PreviousPosition ||
 					*source != beforeSource || *playerUpdate != beforePlayerUpdate || *player != beforePlayer || *missile != beforeMissile ||
 					!slices.Equal(events, wantEvents) {
 					t.Fatalf("native live Quest=%t/%t HP=%d armor=%d carry=%g events=%v, want %v", h, result, health.Cur, armorHealth.Cur, math.Float32frombits(update.DamageCarryBits), events, wantEvents)

@@ -44,8 +44,8 @@ func TestMarkCastNativeEntry52CA80(t *testing.T) {
 	defer freeCaster()
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 	defer freeArg()
-	*second = server.Object{PosVec: types.Ptf(330, 520)}
-	*caster = server.Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(300, 500)}
+	*second = server.Object{WorldPosition: types.Ptf(330, 520)}
+	*caster = server.Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(300, 500)}
 	*arg = server.SpellAcceptArg{Obj: second, Pos: types.Ptf(310, 510)}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, ptr := range []unsafe.Pointer{unsafe.Pointer(second), unsafe.Pointer(caster), unsafe.Pointer(arg)} {

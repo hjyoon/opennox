@@ -146,7 +146,7 @@ func r284LinkedChatChild(t *testing.T, index int) {
 	if dr == nil {
 		t.Fatal("real drawable allocation failed")
 	}
-	dr.NetCode32, dr.PosVec = 10, image.Pt(100, 200)
+	dr.NetCode32, dr.WorldPosition = 10, image.Pt(100, 200)
 	dr.ObjClass = object.ClassMonster
 	if tc.player {
 		dr.ObjClass = object.ClassPlayer

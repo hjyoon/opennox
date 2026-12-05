@@ -134,7 +134,7 @@ func sgRun(t *testing.T, in sgInput, want sgState) (sgState, []sgEvent, int, any
 	}
 	for n, v := range in.Objects {
 		o := objs[n]
-		*o = server.Object{ObjFlags: object.Flags(v.Flags), ObjClass: object.Class(v.Class), PosVec: types.Ptf(math.Float32frombits(v.Pos[0]), math.Float32frombits(v.Pos[1])), ReferencePos: types.Ptf(math.Float32frombits(v.End[0]), math.Float32frombits(v.End[1])), UpdateData: dataref(v.Update), InvNextItem: ref(v.Next), InvPrevItem: ref(v.Prev)}
+		*o = server.Object{ObjFlags: object.Flags(v.Flags), ObjClass: object.Class(v.Class), WorldPosition: types.Ptf(math.Float32frombits(v.Pos[0]), math.Float32frombits(v.Pos[1])), ReferencePos: types.Ptf(math.Float32frombits(v.End[0]), math.Float32frombits(v.End[1])), UpdateData: dataref(v.Update), InvNextItem: ref(v.Next), InvPrevItem: ref(v.Prev)}
 		o.Shape.Circle.Radius = math.Float32frombits(v.Radius)
 		if v.Health {
 			o.HealthData = health
@@ -168,7 +168,7 @@ func sgRun(t *testing.T, in sgInput, want sgState) (sgState, []sgEvent, int, any
 			s.ContextRay = 0
 		}
 		for n, o := range objs {
-			s.Objects[n] = sgObject{Flags: uint32(o.ObjFlags), Class: uint32(o.ObjClass), Pos: [2]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y)}, End: [2]uint32{math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y)}, Radius: math.Float32bits(o.Shape.Circle.Radius), Update: dataID(o.UpdateData), Next: id(o.InvNextItem), Prev: id(o.InvPrevItem), Health: o.HealthData != nil}
+			s.Objects[n] = sgObject{Flags: uint32(o.ObjFlags), Class: uint32(o.ObjClass), Pos: [2]uint32{math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y)}, End: [2]uint32{math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y)}, Radius: math.Float32bits(o.Shape.Circle.Radius), Update: dataID(o.UpdateData), Next: id(o.InvNextItem), Prev: id(o.InvPrevItem), Health: o.HealthData != nil}
 		}
 		for n, d := range data {
 			s.Data[n] = *d
@@ -191,7 +191,7 @@ func sgRun(t *testing.T, in sgInput, want sgState) (sgState, []sgEvent, int, any
 		a := objs[0]
 		switch in.Action {
 		case "position":
-			a.PosVec = types.Ptf(100.1, -200.3)
+			a.WorldPosition = types.Ptf(100.1, -200.3)
 		case "angle":
 			data[0][0] = math.Float32bits(0.7)
 			data[0][2] = math.Float32bits(-0.3)
@@ -200,7 +200,7 @@ func sgRun(t *testing.T, in sgInput, want sgState) (sgState, []sgEvent, int, any
 		case "flags":
 			objs[1].ObjFlags = 0x10000
 		case "candidate-position":
-			objs[1].PosVec = types.Ptf(111.1, 52.7)
+			objs[1].WorldPosition = types.Ptf(111.1, 52.7)
 		case "radius":
 			objs[1].Shape.Circle.Radius = 99.1
 		case "source":
@@ -245,7 +245,7 @@ func sgRun(t *testing.T, in sgInput, want sgState) (sgState, []sgEvent, int, any
 		PointOnLine: func(rp *types.Rectf, pp, out *types.Pointf) int32 {
 			owner := -1
 			for n, o := range objs {
-				if pp == &o.PosVec {
+				if pp == &o.WorldPosition {
 					owner = n
 				}
 			}
@@ -339,8 +339,8 @@ func sgRun(t *testing.T, in sgInput, want sgState) (sgState, []sgEvent, int, any
 		b := expected[n]
 		put32(b, unsafe.Offsetof(o.ObjFlags), v.Flags)
 		put32(b, unsafe.Offsetof(o.ObjClass), v.Class)
-		put32(b, unsafe.Offsetof(o.PosVec), v.Pos[0])
-		put32(b, unsafe.Offsetof(o.PosVec)+4, v.Pos[1])
+		put32(b, unsafe.Offsetof(o.WorldPosition), v.Pos[0])
+		put32(b, unsafe.Offsetof(o.WorldPosition)+4, v.Pos[1])
 		put32(b, unsafe.Offsetof(o.ReferencePos), v.End[0])
 		put32(b, unsafe.Offsetof(o.ReferencePos)+4, v.End[1])
 		put32(b, unsafe.Offsetof(o.Shape)+unsafe.Offsetof(o.Shape.Circle)+unsafe.Offsetof(o.Shape.Circle.Radius), v.Radius)

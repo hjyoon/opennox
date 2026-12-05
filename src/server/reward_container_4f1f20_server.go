@@ -80,14 +80,14 @@ func rewardContainerNative4F1F20(deps rewardContainerNativeDeps4F1F20) {
 		},
 		newObject: deps.newObject,
 		loadPosX: func(object *Object) float32 {
-			return object.PosVec.X
+			return object.WorldPosition.X
 		},
 		loadPosY: func(object *Object) float32 {
-			return object.PosVec.Y
+			return object.WorldPosition.Y
 		},
 		createAt: deps.runtime.CreateAt,
 		randomReachable: func(radius float32, center *Object, output *types.Pointf) {
-			deps.randomReachable(radius, &center.PosVec, output)
+			deps.randomReachable(radius, &center.WorldPosition, output)
 		},
 	})
 }

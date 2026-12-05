@@ -30,7 +30,7 @@ func TestMonsterStrikeSpecial549220GhostNativeStack(t *testing.T) {
 				update.AIStackIndex = int8(len(update.AIStack) - 1 - slots)
 				update.AIStackHead().Action = 16
 				base := int(update.AIStackIndex)
-				target := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(120, 210)}
+				target := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(120, 210)}
 				frame, randomCalls := uint32(1000), 0
 				var events []string
 				h := monsterStrikeSpecialHooks549220{
@@ -44,7 +44,7 @@ func TestMonsterStrikeSpecial549220GhostNativeStack(t *testing.T) {
 								return true
 							},
 							ApplyForce: func(v *Object, pos types.Pointf, force float64) {
-								if v != target || pos != unit.PosVec || force != 2 {
+								if v != target || pos != unit.WorldPosition || force != 2 {
 									t.Fatal("ghost force")
 								}
 								events = append(events, "force")
@@ -54,7 +54,7 @@ func TestMonsterStrikeSpecial549220GhostNativeStack(t *testing.T) {
 							if v != target || enchant != 5 || duration != int(2*fps) || power != 3 {
 								t.Fatal("ghost buff DWORD duration")
 							}
-							target.PosVec = types.Ptf(130, 220)
+							target.WorldPosition = types.Ptf(130, 220)
 							events = append(events, "buff")
 						},
 					},
@@ -176,7 +176,7 @@ func TestMonsterStrikeSpecial549220CachedDamageLivePoisonOrder(t *testing.T) {
 							return true
 						},
 						ApplyForce: func(v *Object, origin types.Pointf, force float64) {
-							if v != target || origin != unit.PosVec || force != 9 {
+							if v != target || origin != unit.WorldPosition || force != 9 {
 								t.Fatal("post-damage force")
 							}
 							events = append(events, "force")
@@ -225,8 +225,8 @@ func TestMonsterStrikeSpecial549220AreaLiveClassForceAndQuake(t *testing.T) {
 		for _, impact := range []float32{-2, 0, 2, float32(math.NaN())} {
 			t.Run(fmt.Sprintf("kind-%d/impact-%g", kind, impact), func(t *testing.T) {
 				unit := meleeMonsterTestObject532130(t)
-				unit.PosVec = types.Ptf(100, 200)
-				target := &Object{PosVec: types.Ptf(110, 200)}
+				unit.WorldPosition = types.Ptf(100, 200)
+				target := &Object{WorldPosition: types.Ptf(110, 200)}
 				update := unit.UpdateDataMonster()
 				var events []string
 				var result uint32
@@ -244,7 +244,7 @@ func TestMonsterStrikeSpecial549220AreaLiveClassForceAndQuake(t *testing.T) {
 								return true
 							},
 							ApplyForce: func(v *Object, origin types.Pointf, force float64) {
-								if v != target || origin != unit.PosVec || math.Float32bits(float32(force)) != math.Float32bits(impact) {
+								if v != target || origin != unit.WorldPosition || math.Float32bits(float32(force)) != math.Float32bits(impact) {
 									t.Fatal("area live impact")
 								}
 								events = append(events, "force")
@@ -278,7 +278,7 @@ func TestMonsterStrikeSpecial549220AreaLiveClassForceAndQuake(t *testing.T) {
 						},
 					},
 					each: func(origin types.Pointf, radius float32, fn func(*Object) bool) {
-						if origin != unit.PosVec || radius != 45 {
+						if origin != unit.WorldPosition || radius != 45 {
 							t.Fatal("area radius")
 						}
 						fn(unit)
@@ -286,7 +286,7 @@ func TestMonsterStrikeSpecial549220AreaLiveClassForceAndQuake(t *testing.T) {
 					},
 					trace: func(types.Pointf, types.Pointf, MapTraceFlags) bool { events = append(events, "trace"); return true },
 					quake: func(origin types.Pointf, strength int) {
-						if origin != unit.PosVec || strength != 30 {
+						if origin != unit.WorldPosition || strength != 30 {
 							t.Fatal("quake")
 						}
 						events = append(events, "quake")

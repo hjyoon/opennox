@@ -85,10 +85,10 @@ func harpoonCollideNative4EB6A0(
 			return uint8(obj.ObjClass)
 		},
 		loadNewPosY: func(obj *Object) float32 {
-			return obj.NewPos.Y
+			return obj.NextPosition.Y
 		},
 		loadNewPosX: func(obj *Object) float32 {
-			return obj.NewPos.X
+			return obj.NextPosition.X
 		},
 		damageMap: func(x, y, damage int32, damageType uint32, source *Object) {
 			deps.damageMap(x, y, damage, object.DamageType(damageType), source)
@@ -105,10 +105,10 @@ func harpoonCollideNative4EB6A0(
 			data.HarpoonBolt = bolt
 		},
 		loadPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		loadFrame: deps.frame,
 		storeSampledTargetX: func(data *PlayerUpdateData, value float32) {

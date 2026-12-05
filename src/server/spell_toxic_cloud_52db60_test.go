@@ -55,8 +55,8 @@ func toxicCloudCastTestDeps52DB60(t *testing.T, cloud *Object, cache *uint32) to
 
 func TestToxicCloudCastNativePointersAndLiveOrder52DB60(t *testing.T) {
 	second := toxicCloudCastAlloc52DB60(t, Object{BounceScaleBits: 123})
-	owner := toxicCloudCastAlloc52DB60(t, Object{OwnedFirst: second, PosVec: types.Ptf(-1, -2)})
-	caster := toxicCloudCastAlloc52DB60(t, Object{PosVec: types.Ptf(10, 20)})
+	owner := toxicCloudCastAlloc52DB60(t, Object{OwnedFirst: second, WorldPosition: types.Ptf(-1, -2)})
+	caster := toxicCloudCastAlloc52DB60(t, Object{WorldPosition: types.Ptf(10, 20)})
 	arg := toxicCloudCastAlloc52DB60(t, SpellAcceptArg{Obj: second, Pos: types.Ptf(30, 40)})
 	data := toxicCloudCastAlloc52DB60(t, ToxicCloudUpdateData{Duration: -123})
 	replacement := toxicCloudCastAlloc52DB60(t, ToxicCloudUpdateData{Duration: -456})
@@ -74,7 +74,7 @@ func TestToxicCloudCastNativePointersAndLiveOrder52DB60(t *testing.T) {
 			t.Fatalf("trace=%v/%v/%d cache=%d", from, to, flags, cache)
 		}
 		cache = 0x8001000b
-		caster.PosVec, arg.Pos = types.Ptf(50, 60), types.Ptf(70, 80)
+		caster.WorldPosition, arg.Pos = types.Ptf(50, 60), types.Ptf(70, 80)
 		return true
 	}
 	h.newObject = func(kind uint32) *Object {

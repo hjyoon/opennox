@@ -25,7 +25,7 @@ func (sp *spellsDuration) plasmaRuntime531580() server.SpellPlasmaRuntime531580 
 		IsEnemy:         world.IsEnemyTo,
 		CanInteract:     func(a, b *server.Object) bool { return world.CanInteract(a, b, 0) },
 		Facing: func(a, b *server.Object) int {
-			return legacy.Nox_server_testTwoPointsAndDirection_4E6E50(a.PosVec, int16(a.Direction1), b.PosVec)
+			return legacy.Nox_server_testTwoPointsAndDirection_4E6E50(a.WorldPosition, int16(a.Direction1), b.WorldPosition)
 		},
 		Distance:      server.ObjectDistance4E6C00,
 		PositionDelta: world.PositionDelta4FEA70,

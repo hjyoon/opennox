@@ -52,7 +52,7 @@ func TestSetDetailedCreaturePath50D220RefreshAndStatusByte(t *testing.T) {
 		PathTraversalCount: 3,
 	}
 	update.DetailedPathPoints[0] = oldTarget
-	creature := &server.Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(199, 201), UpdateData: unsafe.Pointer(update)}
+	creature := &server.Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(199, 201), UpdateData: unsafe.Pointer(update)}
 
 	s.SetFrame(101)
 	s.SetDetailedCreaturePath_50D220(creature, &destination)
@@ -245,7 +245,7 @@ func TestAIPathPreCheckWallStep50C8D0PreservesX87AxisAndSignRules(t *testing.T) 
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			obj := &server.Object{PosVec: test.pos}
+			obj := &server.Object{WorldPosition: test.pos}
 			got := test.cell
 			aiPathPreCheckWallStep50C8D0(obj, &got)
 			if got != test.want {
@@ -263,7 +263,7 @@ func TestAIPathPreCheckWallStep50C8D0PreservesBinary32YSpills(t *testing.T) {
 		t.Fatalf("test fixture needs an upward binary32 center rounding: exact=%v rounded=%v", exactCenter, roundedCenter)
 	}
 
-	obj := &server.Object{PosVec: types.Ptf(11.5, roundedCenter)}
+	obj := &server.Object{WorldPosition: types.Ptf(11.5, roundedCenter)}
 	cell := ntype.Point32{Y: maxCell}
 	aiPathPreCheckWallStep50C8D0(obj, &cell)
 	if want := (ntype.Point32{Y: maxCell - 1}); cell != want {
@@ -271,7 +271,7 @@ func TestAIPathPreCheckWallStep50C8D0PreservesBinary32YSpills(t *testing.T) {
 	}
 
 	if unsafe.Sizeof(uintptr(0)) == 8 {
-		if got, want := unsafe.Offsetof(server.Object{}.PosVec), uintptr(60); got != want {
+		if got, want := unsafe.Offsetof(server.Object{}.WorldPosition), uintptr(60); got != want {
 			t.Fatalf("native Object.PosVec offset = %d, want %d", got, want)
 		}
 	}

@@ -56,7 +56,7 @@ func teleportWakeCollideNative4EAE30(
 				return uint32(obj.ObjClass)
 			},
 			position: func(obj *Object) *types.Pointf {
-				return &obj.PosVec
+				return &obj.WorldPosition
 			},
 			pointFX: deps.pointFX,
 			audio:   deps.audio,

@@ -241,7 +241,7 @@ func TestRespawnSchedulerNative4EC720RestoresMovedWand(t *testing.T) {
 		obj.TypeInd = 8
 		obj.ObjClass = object.ClassWand
 		obj.LifetimeStartFrame = 0
-		obj.PosVec = types.Pointf{}
+		obj.WorldPosition = types.Pointf{}
 		obj.UseData.Ptr = unsafe.Pointer(data)
 		obj.HealthData = health
 		data.MaxCharge = 12
@@ -279,7 +279,7 @@ func TestRespawnSchedulerNative4EC720RestoresMovedWand(t *testing.T) {
 			},
 			MoveTo: func(got *server.Object, pos types.Pointf) {
 				events = append(events, fmt.Sprintf("move:%t:%.0f:%.0f", got == obj, pos.X, pos.Y))
-				got.PosVec = pos
+				got.WorldPosition = pos
 			},
 			WeaponEquipFlags: func(*server.Object) uint32 {
 				t.Fatal("wand recharge path checked weapon flags")

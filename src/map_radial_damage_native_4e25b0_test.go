@@ -83,13 +83,13 @@ func TestMapRadialDamageNative4E25B0RealMapTraceAndCallback(t *testing.T) {
 					doDamageWalls = false
 					t.Cleanup(func() { noxServer = old; legacy.GetServer = oldGet; doDamageWalls = oldFlag })
 					source := s.Objs.NewObject(&server.ObjectType{})
-					source.PosVec = scenario.center
+					source.WorldPosition = scenario.center
 					callback := radialdamage.RadialDamageCapturePointer4E25B0(shift)
 					var targets []*server.Object
 					for range 2 {
 						target := s.Objs.NewObject(&server.ObjectType{})
-						target.PosVec = scenario.target
-						target.NewPos = target.PosVec
+						target.WorldPosition = scenario.target
+						target.NextPosition = target.WorldPosition
 						target.ObjClass = object.ClassSimple
 						target.ObjFlags = object.FlagActive
 						target.Damage = callback
@@ -102,17 +102,17 @@ func TestMapRadialDamageNative4E25B0RealMapTraceAndCallback(t *testing.T) {
 						}
 					}
 					indexed := 0
-					s.Map.EachObjInRect(types.Rectf{Min: source.PosVec.Sub(types.Ptf(96, 96)), Max: source.PosVec.Add(types.Ptf(96, 96))}, func(*server.Object) bool { indexed++; return true })
-					if indexed != 2 || !s.MapTraceRay(source.PosVec, scenario.target, server.MapTraceIncludeDoors) {
+					s.Map.EachObjInRect(types.Rectf{Min: source.WorldPosition.Sub(types.Ptf(96, 96)), Max: source.WorldPosition.Add(types.Ptf(96, 96))}, func(*server.Object) bool { indexed++; return true })
+					if indexed != 2 || !s.MapTraceRay(source.WorldPosition, scenario.target, server.MapTraceIncludeDoors) {
 						t.Fatal("real fixture index/trace precondition", indexed)
 					}
 					switch mode {
 					case "value":
-						s.Nox_xxx_mapDamageUnitsAround(source.PosVec, 96, 10, 96, object.DamageExplosion, source, nil, false)
+						s.Nox_xxx_mapDamageUnitsAround(source.WorldPosition, 96, 10, 96, object.DamageExplosion, source, nil, false)
 					case "native":
-						s.MapDamageUnitsAroundNative4E25B0(&source.PosVec, 96, 10, 96, object.DamageExplosion, source, nil)
+						s.MapDamageUnitsAroundNative4E25B0(&source.WorldPosition, 96, 10, 96, object.DamageExplosion, source, nil)
 					case "C":
-						radialdamage.MapRadialDamageCProbe4E25B0(&source.PosVec, 96, 10, 96, object.DamageExplosion, source, nil)
+						radialdamage.MapRadialDamageCProbe4E25B0(&source.WorldPosition, 96, 10, 96, object.DamageExplosion, source, nil)
 					}
 					count, damage, typ, target, gotSource, weapon := radialdamage.RadialDamageCaptureResult4E25B0()
 					wantCount := int32(2)
@@ -122,7 +122,7 @@ func TestMapRadialDamageNative4E25B0RealMapTraceAndCallback(t *testing.T) {
 					if count != wantCount || damage != want || typ != 7 || gotSource != source || weapon != nil || (target != targets[0] && target != targets[1]) || !doDamageWalls {
 						t.Fatalf("actual map/trace/C callback = count%d damage%d type%d target%p source%p weapon%p flag%t", count, damage, typ, target, gotSource, weapon, doDamageWalls)
 					}
-					if shift && source.PosVec != (types.Ptf(500, 500)) {
+					if shift && source.WorldPosition != (types.Ptf(500, 500)) {
 						t.Fatal("actual C callback did not mutate center")
 					}
 				})

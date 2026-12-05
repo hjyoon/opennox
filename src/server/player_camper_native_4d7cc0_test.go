@@ -34,7 +34,7 @@ func TestPlayerCamperNative4D7CC0QuietSampling(t *testing.T) {
 			s.Players.Camper.StartTime = 10
 			s.Players.Camper.FadeTime = math.MaxUint32
 			s.Players.Camper.RadiusSq = 900
-			unit.PosVec = tc.position
+			unit.WorldPosition = tc.position
 			ud.CampPreviousXBits, ud.CampPreviousYBits = math.Float32bits(tc.previous.X), math.Float32bits(tc.previous.Y)
 			ud.CampStationaryFrame, ud.IsCamping = 7, 1
 			assertQuestPlayerStatePointerAbove32Bits4D79C0(t, "camper unit", unsafe.Pointer(unit))

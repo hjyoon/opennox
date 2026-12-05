@@ -31,7 +31,7 @@ func TestCreateSpawnObjectDeathNativeLayouts54E010(t *testing.T) {
 		{"death data TypeID", unsafe.Offsetof(CreateSpawnObjectDeathData54E010{}.TypeID), 0},
 		{"death data Sound", unsafe.Offsetof(CreateSpawnObjectDeathData54E010{}.Sound), 128},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
 		{"Object.Death", unsafe.Offsetof(Object{}.Death), wantDeath},
 		{"Object.DeathData", unsafe.Offsetof(Object{}.DeathData), wantDeathData},
 		{"Object.Death width", unsafe.Sizeof(Object{}.Death), unsafe.Sizeof(uintptr(0))},
@@ -52,9 +52,9 @@ func TestCreateObjectDieNative54E010PreservesCachedDataAndLiveLoads(t *testing.T
 	replacement.Sound = 999
 	created := new(Object)
 	source := &Object{
-		ObjFlags:  object.FlagActive,
-		PosVec:    types.Pointf{X: 11.5, Y: -7.25},
-		DeathData: unsafe.Pointer(data),
+		ObjFlags:      object.FlagActive,
+		WorldPosition: types.Pointf{X: 11.5, Y: -7.25},
+		DeathData:     unsafe.Pointer(data),
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for index, pointer := range []unsafe.Pointer{
@@ -72,7 +72,7 @@ func TestCreateObjectDieNative54E010PreservesCachedDataAndLiveLoads(t *testing.T
 			events = append(events, "new:"+id)
 			data.Sound = 612
 			source.DeathData = unsafe.Pointer(replacement)
-			source.PosVec = types.Pointf{X: 31.25, Y: 42.5}
+			source.WorldPosition = types.Pointf{X: 31.25, Y: 42.5}
 			return created
 		},
 		CreateAt: func(obj *Object, pos types.Pointf) {

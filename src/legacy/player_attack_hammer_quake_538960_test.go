@@ -49,7 +49,7 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 
 	unit := &server.Object{
 		ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(object.MonsterNPC),
-		PosVec: types.Ptf(321, 654), NewPos: types.Ptf(321, 654),
+		WorldPosition: types.Ptf(321, 654), NextPosition: types.Ptf(321, 654),
 	}
 	unit.Shape.Kind = server.ShapeKindCircle
 	unit.Shape.Circle.Radius = 5
@@ -76,7 +76,7 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 	// The real C quake callee must follow all three native pointers. Cached
 	// camera position, not the unit position, determines the packet recipients.
 	positions := []types.Pointf{
-		unit.PosVec,
+		unit.WorldPosition,
 		types.Ptf(471, 654),
 		types.Ptf(math.Nextafter32(621, float32(math.Inf(-1))), 654),
 		types.Ptf(621, 654),
@@ -93,7 +93,7 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 		playerUnit, freeUnit := alloc.NewHigh(server.Object{})
 		t.Cleanup(freeUnit)
 		*playerUnit = server.Object{
-			ObjClass: object.ClassPlayer, PosVec: types.Ptf(5000, 5000),
+			ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(5000, 5000),
 			UpdateData: unsafe.Pointer(playerUpdate),
 		}
 		playerUpdate.Player = player
@@ -189,7 +189,7 @@ func TestPlayerAttackExport538960WarHammerRoundsAllStrengthBytes(t *testing.T) {
 	t.Cleanup(func() { playerAnimFrames4F9F90 = oldAnimation })
 	unit := &server.Object{
 		ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(object.MonsterNPC),
-		PosVec: types.Ptf(321, 654),
+		WorldPosition: types.Ptf(321, 654),
 	}
 	update := &server.MonsterUpdateData{WeaponEquipFlags: uint32(object.WeaponHammer)}
 	weapon := &server.Object{
@@ -214,7 +214,7 @@ func TestPlayerAttackExport538960WarHammerRoundsAllStrengthBytes(t *testing.T) {
 	t.Cleanup(freeUnit)
 	playerUnit.ObjClass, playerUnit.UpdateData = object.ClassPlayer, unsafe.Pointer(playerUpdate)
 	playerUpdate.Player, player.PlayerUnit = player, playerUnit
-	player.ViewCenterPos = unit.PosVec
+	player.ViewCenterPos = unit.WorldPosition
 	for strength := 0; strength <= math.MaxUint8; strength++ {
 		update.NPCStrength, update.SpellSummonZombieFlags = uint32(strength), 0x55667701
 		update.AnimationFrame = 1

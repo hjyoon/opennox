@@ -48,8 +48,8 @@ func meteorShowerCastTestDeps52D8A0(t *testing.T, shower *Object, cache *uint32)
 
 func TestMeteorShowerCastNativePointersAndLiveOrder52D8A0(t *testing.T) {
 	owned := meteorShowerCastAlloc52D8A0(t, Object{TypeInd: 11})
-	owner := meteorShowerCastAlloc52D8A0(t, Object{OwnedFirst: owned, PosVec: types.Ptf(-1, -2)})
-	caster := meteorShowerCastAlloc52D8A0(t, Object{PosVec: types.Ptf(10, 20)})
+	owner := meteorShowerCastAlloc52D8A0(t, Object{OwnedFirst: owned, WorldPosition: types.Ptf(-1, -2)})
+	caster := meteorShowerCastAlloc52D8A0(t, Object{WorldPosition: types.Ptf(10, 20)})
 	arg := meteorShowerCastAlloc52D8A0(t, SpellAcceptArg{Obj: owned, Pos: types.Ptf(30, 40)})
 	data := meteorShowerCastAlloc52D8A0(t, MeteorUpdateData{Damage: -123})
 	replacement := meteorShowerCastAlloc52D8A0(t, MeteorUpdateData{Damage: -456})
@@ -67,7 +67,7 @@ func TestMeteorShowerCastNativePointersAndLiveOrder52D8A0(t *testing.T) {
 			t.Fatalf("mode flag=%#x", flag)
 		}
 		cache = 0x1234abcd
-		caster.PosVec, arg.Pos = types.Ptf(50, 60), types.Ptf(70, 80)
+		caster.WorldPosition, arg.Pos = types.Ptf(50, 60), types.Ptf(70, 80)
 		return true
 	}
 	h.traceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
@@ -106,12 +106,12 @@ func TestMeteorShowerCastNativePointersAndLiveOrder52D8A0(t *testing.T) {
 			shower.Elevation != 17 || shower.BounceScaleBits != 0x12345678 {
 			t.Fatalf("shower changed falling-Meteor fields or wrong spell=%d", id)
 		}
-		owner.PosVec, arg.Pos = types.Ptf(110, 120), types.Ptf(130, 140)
+		owner.WorldPosition, arg.Pos = types.Ptf(110, 120), types.Ptf(130, 140)
 		return 321
 	}
 	h.audio = func(id sound.ID, by *Object, kind int, code uint32) {
 		events = append(events, "audio")
-		if id != 321 || by != owner || by.PosVec != types.Ptf(110, 120) || kind != 0 || code != 0 {
+		if id != 321 || by != owner || by.WorldPosition != types.Ptf(110, 120) || kind != 0 || code != 0 {
 			t.Fatalf("owner-attached audio=%d/%p/%d/%d", id, by, kind, code)
 		}
 	}
@@ -185,7 +185,7 @@ func TestMeteorShowerCastBlockedTraceLivePlayer52D8A0(t *testing.T) {
 					replacementPlayer := meteorShowerCastAlloc52D8A0(t, Player{PlayerInd: 255})
 					update := meteorShowerCastAlloc52D8A0(t, PlayerUpdateData{Player: player})
 					replacement := meteorShowerCastAlloc52D8A0(t, PlayerUpdateData{Player: replacementPlayer})
-					caster := meteorShowerCastAlloc52D8A0(t, Object{UpdateData: unsafe.Pointer(update), PosVec: types.Ptf(10, 20)})
+					caster := meteorShowerCastAlloc52D8A0(t, Object{UpdateData: unsafe.Pointer(update), WorldPosition: types.Ptf(10, 20)})
 					if beforePlayer {
 						caster.ObjClass = object.ClassPlayer
 					}
@@ -199,7 +199,7 @@ func TestMeteorShowerCastBlockedTraceLivePlayer52D8A0(t *testing.T) {
 						if coop {
 							want = 9
 						}
-						if from != caster.PosVec || to != arg.Pos || flags != want {
+						if from != caster.WorldPosition || to != arg.Pos || flags != want {
 							t.Fatalf("trace=%v/%v/%d", from, to, flags)
 						}
 						caster.ObjClass = 0

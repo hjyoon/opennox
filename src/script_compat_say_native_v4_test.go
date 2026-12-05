@@ -113,7 +113,7 @@ func TestLuaCompatSayNativePackets(t *testing.T) {
 								t.Cleanup(freeID)
 								unit.ObjClass, unit.ObjFlags = class, flags
 								unit.NetCode, unit.Extent, unit.PendingSyncMask = 0x1234, 0x2345, 0x12345678
-								unit.PosVec, unit.IDPtr = types.Ptf(-640.75, 19.5), unsafe.Pointer(id)
+								unit.WorldPosition, unit.IDPtr = types.Ptf(-640.75, 19.5), unsafe.Pointer(id)
 								s.Objs.List = unit
 								t.Cleanup(func() { s.Objs.List, s.Objs.DeletedList = nil, nil })
 								var recipientUnits []*server.Object

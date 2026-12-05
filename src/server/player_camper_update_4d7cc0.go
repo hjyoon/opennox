@@ -39,13 +39,13 @@ func (s *playerCamper) update4D7CC0(r playerCamperRuntime4D7CC0) {
 			}
 			update := it.UpdateDataPlayer()
 			if update.Player.StatusFlags&1 == 0 {
-				distance := playerCamperDistance4D7CC0(it.PosVec.X, it.PosVec.Y, update.CampPreviousXBits, update.CampPreviousYBits)
+				distance := playerCamperDistance4D7CC0(it.WorldPosition.X, it.WorldPosition.Y, update.CampPreviousXBits, update.CampPreviousYBits)
 				// Original FCOMP tests C0 only: unordered also refreshes.
 				if !(distance >= float64(float32(s.RadiusSq))) {
 					update.CampStationaryFrame = r.frame()
 				}
-				update.CampPreviousXBits = math.Float32bits(it.PosVec.X)
-				update.CampPreviousYBits = math.Float32bits(it.PosVec.Y)
+				update.CampPreviousXBits = math.Float32bits(it.WorldPosition.X)
+				update.CampPreviousYBits = math.Float32bits(it.WorldPosition.Y)
 			}
 		}
 		s.LastCheck = r.frame()

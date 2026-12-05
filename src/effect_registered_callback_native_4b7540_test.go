@@ -113,7 +113,7 @@ func testRegisteredEffectChild4B7540(t *testing.T, name string) {
 		cl.Objs.Count = 1
 		cl.Objs.DrawableHead_6D3DC0 = dr
 		dr.ObjFlags = 0x1000000
-		dr.PosVec = image.Pt(164, 264)
+		dr.WorldPosition = image.Pt(164, 264)
 		dr.Elevation = 8
 		effect := dr.UnionEffect()
 		effect.WordAt1B0, effect.WordAt1B4 = 0x03e0, 0x001f

@@ -79,7 +79,7 @@ func e2eReadMonsterInputTarget(npc *server.Object, offset image.Point, followGro
 	if hovered {
 		point = noxClient.Inp.GetMousePos()
 	}
-	wx, wy := unit.PosVec.X-npc.PosVec.X, unit.PosVec.Y-npc.PosVec.Y
+	wx, wy := unit.WorldPosition.X-npc.WorldPosition.X, unit.WorldPosition.Y-npc.WorldPosition.Y
 	return e2eNamedMonsterInputTarget{wire: uint16(code), point: point, movePoint: movePoint,
 		distance: float32(math.Hypot(float64(wx), float64(wy))), hovered: hovered,
 		health: npc.HealthData.Cur, playerHP: unit.HealthData.Cur}, true

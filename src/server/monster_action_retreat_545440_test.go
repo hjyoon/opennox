@@ -12,7 +12,7 @@ import (
 func retreatMonsterTestObject545440(t *testing.T) *Object {
 	t.Helper()
 	unit := passiveMonsterTestObject547210(t)
-	unit.PosVec = types.Ptf(100, 200)
+	unit.WorldPosition = types.Ptf(100, 200)
 	unit.HealthData = &HealthData{Cur: 10, Max: 100}
 	unit.UpdateDataMonster().ResumeLevel = 0.5
 	return unit
@@ -73,7 +73,7 @@ func TestMonsterActionRetreat545440RecoveredPops(t *testing.T) {
 
 func TestMonsterActionRetreat545440EnemyFlees(t *testing.T) {
 	unit := retreatMonsterTestObject545440(t)
-	enemy := &Object{PosVec: types.Ptf(300, 400)}
+	enemy := &Object{WorldPosition: types.Ptf(300, 400)}
 	unit.UpdateDataMonster().CurrentEnemy = enemy
 	var events []ai.ActionType
 	var pushed []*AIStackItem
@@ -89,14 +89,14 @@ func TestMonsterActionRetreat545440EnemyFlees(t *testing.T) {
 	if len(events) != 2 || events[0] != ai.DEPENDENCY_TIME || events[1] != ai.ACTION_FLEE {
 		t.Fatalf("events = %v", events)
 	}
-	if pushed[0].ArgU32(0) != 1151 || pushed[1].ArgPos(0) != enemy.PosVec || pushed[1].ArgU32(2) != 0 {
+	if pushed[0].ArgU32(0) != 1151 || pushed[1].ArgPos(0) != enemy.WorldPosition || pushed[1].ArgU32(2) != 0 {
 		t.Fatalf("flee args = %#v %#v", pushed[0].Args, pushed[1].Args)
 	}
 }
 
 func TestMonsterActionRetreat545440FoodStack(t *testing.T) {
 	unit := retreatMonsterTestObject545440(t)
-	food := &Object{PosVec: types.Ptf(123, 456)}
+	food := &Object{WorldPosition: types.Ptf(123, 456)}
 	var events []ai.ActionType
 	var pushed []*AIStackItem
 	hooks := retreatHooks545440(t, unit, &events)
@@ -124,7 +124,7 @@ func TestMonsterActionRetreat545440FoodStack(t *testing.T) {
 			t.Fatalf("events = %v, want %v", events, want)
 		}
 	}
-	if pushed[2].ArgPos(0) != food.PosVec || pushed[2].ArgObj(2) != food || pushed[3].ArgObj(0) != food || pushed[4].ArgObj(2) != food {
+	if pushed[2].ArgPos(0) != food.WorldPosition || pushed[2].ArgObj(2) != food || pushed[3].ArgObj(0) != food || pushed[4].ArgObj(2) != food {
 		t.Fatal("food pointer or position was not preserved in the action stack")
 	}
 }
@@ -160,17 +160,17 @@ func TestMonsterSearchEdible544A00FiltersAndChoosesNearest(t *testing.T) {
 	unit := retreatMonsterTestObject545440(t)
 	unit.ObjSubClass = object.SubClass(object.MonsterNPC)
 	unit.PoisonLevel = 0
-	blocked := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodSimple), PosVec: types.Ptf(101, 200)}
-	jug := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodJug), PosVec: types.Ptf(102, 200)}
-	mushroom := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodMushroom), PosVec: types.Ptf(103, 200)}
-	ordinaryPotion := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodPotion | object.FoodManaPotion), PosVec: types.Ptf(104, 200)}
-	healthPotion := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodPotion | object.FoodHealthPotion), PosVec: types.Ptf(120, 200)}
-	appleFar := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodApple), PosVec: types.Ptf(140, 200)}
-	appleNear := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodApple), PosVec: types.Ptf(130, 200)}
+	blocked := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodSimple), WorldPosition: types.Ptf(101, 200)}
+	jug := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodJug), WorldPosition: types.Ptf(102, 200)}
+	mushroom := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodMushroom), WorldPosition: types.Ptf(103, 200)}
+	ordinaryPotion := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodPotion | object.FoodManaPotion), WorldPosition: types.Ptf(104, 200)}
+	healthPotion := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodPotion | object.FoodHealthPotion), WorldPosition: types.Ptf(120, 200)}
+	appleFar := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodApple), WorldPosition: types.Ptf(140, 200)}
+	appleNear := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodApple), WorldPosition: types.Ptf(130, 200)}
 	items := []*Object{blocked, jug, mushroom, ordinaryPotion, healthPotion, appleFar, appleNear}
 	hooks := monsterSearchEdibleHooks544A00{
 		eachInCircle: func(pos types.Pointf, radius float32, fn func(*Object) bool) {
-			if pos != unit.PosVec || radius != 640 {
+			if pos != unit.WorldPosition || radius != 640 {
 				t.Fatalf("circle = %v/%g", pos, radius)
 			}
 			for _, item := range items {

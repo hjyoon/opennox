@@ -27,10 +27,10 @@ func warcryProximityScanNative4FC4C0(
 		},
 		isAbilityActive: deps.isAbilityActive,
 		loadPosX: func(object *Object) float32 {
-			return object.PosVec.X
+			return object.WorldPosition.X
 		},
 		loadPosY: func(object *Object) float32 {
-			return object.PosVec.Y
+			return object.WorldPosition.Y
 		},
 		mapCheck:   deps.mapCheck,
 		nextPlayer: deps.nextPlayer,

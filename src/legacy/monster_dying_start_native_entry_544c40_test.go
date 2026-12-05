@@ -98,7 +98,7 @@ func dyingStartNativeFixture544C40(t *testing.T, entry, soundIndex, callback int
 		p.Sounds[n][15] = 715 + uint32(n)
 	}
 	unit.ObjClass, unit.ObjSubClass, unit.ObjFlags = object.ClassMonster, 0xa5, 0x12000004
-	unit.PosVec = types.Ptf(321, 654)
+	unit.WorldPosition = types.Ptf(321, 654)
 	unit.UpdateData = unsafe.Pointer(updates[entry])
 	script := &dyingStartNativeScript544C40{t: t, unit: unit, block: &updates[entry].ScriptDeath}
 	outer := &dyingStartNativeServer544C40{Server: GetServer(), script: script}

@@ -137,12 +137,12 @@ func (f *e2eAIRetreatFixture) fire() {
 	host, target := f.combat.host, f.combat.enemy
 	ud := host.UpdateDataPlayer()
 	ud.CursorTarget, ud.Player.SpellTarget = target, target
-	ud.SpellTargetX, ud.SpellTargetY = int(target.PosVec.X), int(target.PosVec.Y)
-	ud.Player.CursorVec = image.Pt(int(target.PosVec.X), int(target.PosVec.Y))
+	ud.SpellTargetX, ud.SpellTargetY = int(target.WorldPosition.X), int(target.WorldPosition.Y)
+	ud.Player.CursorVec = image.Pt(int(target.WorldPosition.X), int(target.WorldPosition.Y))
 	mouse := noxClient.Viewport().ToScreenPos(ud.Player.CursorVec)
 	noxClient.ChangeMousePos(mouse, true)
 	e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse})
-	host.SetDir(server.DirFromVec(target.PosVec.Sub(host.PosVec)))
+	host.SetDir(server.DirFromVec(target.WorldPosition.Sub(host.WorldPosition)))
 	api := noxServer.noxScriptP()
 	api.CastSpellLvl(nsp.Spell("SPELL_MAGIC_MISSILE"), 1, api.toObj(host), api.toObj(target))
 	noxServer.ObjectsAddPending()

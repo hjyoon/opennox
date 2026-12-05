@@ -25,16 +25,16 @@ func (p SkeletonOrigin54A310) NativePoint() *types.Pointf {
 	if p.unit == nil {
 		return nil
 	}
-	return &p.unit.PosVec
+	return &p.unit.WorldPosition
 }
 
 func (p SkeletonOrigin54A310) Address() uintptr {
-	return uintptr(unsafe.Pointer(p.unit)) + unsafe.Offsetof(Object{}.PosVec)
+	return uintptr(unsafe.Pointer(p.unit)) + unsafe.Offsetof(Object{}.WorldPosition)
 }
 
 // Read delays the original dependent read until the consuming service.
 // A nil source faults here without ever storing nil+offset in a Go pointer.
-func (p SkeletonOrigin54A310) Read() types.Pointf { return p.unit.PosVec }
+func (p SkeletonOrigin54A310) Read() types.Pointf { return p.unit.WorldPosition }
 
 // SkeletonDeathNative54A310 preserves the raw public C callbacks. Ordinary
 // monster admission and its guarded Go adapters remain separate.

@@ -28,10 +28,10 @@ func (sc *e2eScenario) WaitPlayerNearWorld(goal image.Point, name string) {
 		}
 		const radius = 32
 		clientPos := drawable.Pos()
-		return math.Hypot(float64(unit.PosVec.X)-float64(goal.X), float64(unit.PosVec.Y)-float64(goal.Y)) <= radius &&
+		return math.Hypot(float64(unit.WorldPosition.X)-float64(goal.X), float64(unit.WorldPosition.Y)-float64(goal.Y)) <= radius &&
 			math.Hypot(float64(clientPos.X-goal.X), float64(clientPos.Y-goal.Y)) <= radius
 	}, func() {
-		e2eLog.Printf("PLAYER WORLD ARRIVAL: goal=%v server=%v frame=%d", goal, noxServer.Players.HostUnit().PosVec, noxServer.Frame())
+		e2eLog.Printf("PLAYER WORLD ARRIVAL: goal=%v server=%v frame=%d", goal, noxServer.Players.HostUnit().WorldPosition, noxServer.Frame())
 	})
 }
 
@@ -60,8 +60,8 @@ func (sc *e2eScenario) MoveToWorld(goal image.Point, walk bool, name string) {
 		}
 		clientPos := noxClient.ClientPlayerUnit().Pos()
 		target := e2eWorldMoveInputTarget{
-			serverPos:      image.Pt(int(unit.PosVec.X), int(unit.PosVec.Y)),
-			serverDistance: math.Hypot(float64(goal.X)-float64(unit.PosVec.X), float64(goal.Y)-float64(unit.PosVec.Y)),
+			serverPos:      image.Pt(int(unit.WorldPosition.X), int(unit.WorldPosition.Y)),
+			serverDistance: math.Hypot(float64(goal.X)-float64(unit.WorldPosition.X), float64(goal.Y)-float64(unit.WorldPosition.Y)),
 			clientDistance: math.Hypot(float64(goal.X-clientPos.X), float64(goal.Y-clientPos.Y)),
 		}
 		if math.IsNaN(target.serverDistance) || math.IsInf(target.serverDistance, 0) {

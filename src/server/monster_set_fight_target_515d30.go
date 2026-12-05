@@ -86,10 +86,10 @@ func (s *Server) MonsterSetFightTarget515D30(unit, target *Object) {
 			item.Args[index] = uintptr(bits)
 		},
 		loadTargetPosXBits: func(target *Object) uint32 {
-			return math.Float32bits(target.PosVec.X)
+			return math.Float32bits(target.WorldPosition.X)
 		},
 		loadTargetPosYBits: func(target *Object) uint32 {
-			return math.Float32bits(target.PosVec.Y)
+			return math.Float32bits(target.WorldPosition.Y)
 		},
 		loadFrame: s.Frame,
 	})

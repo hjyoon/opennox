@@ -54,7 +54,7 @@ func teleportCollideNative4EACA0(
 				return uint32(obj.ObjClass)
 			},
 			cachePosition: func(obj *Object) *types.Pointf {
-				return &obj.PosVec
+				return &obj.WorldPosition
 			},
 			pointFX: deps.pointFX,
 			audio:   deps.audio,

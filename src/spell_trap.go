@@ -248,7 +248,7 @@ func findNearestSpellTarget_4E6EA0(source *server.Object, radius float32, filter
 		class:           func(unit *server.Object) object.Class { return unit.ObjClass },
 		subClass:        func(unit *server.Object) object.SubClass { return unit.ObjSubClass },
 		flags:           func(unit *server.Object) object.Flags { return unit.ObjFlags },
-		position:        func(unit *server.Object) types.Pointf { return unit.PosVec },
+		position:        func(unit *server.Object) types.Pointf { return unit.WorldPosition },
 		facingDirection: func(unit *server.Object) int16 { return int16(unit.Direction1) },
 		sameTeam:        legacy.UnitsHaveSameTeam_4EC520,
 		playerStatus: func(unit *server.Object) uint32 {
@@ -282,8 +282,8 @@ func nox_bomberDead_54A150(u *server.Object) int {
 		s.ObjSetOwner(owner, it)
 		idata.SpellArg.Obj = nil
 		idata.SpellArg.Pos = u.Pos()
-		it.PosVec = u.PosVec
-		it.NewPos = u.NewPos
+		it.WorldPosition = u.WorldPosition
+		it.NextPosition = u.NextPosition
 		it.Direction1 = u.Direction1
 		it.Direction2 = u.Direction1
 		triggerGlyph_537C10(it, ud.BombCollideTarget)

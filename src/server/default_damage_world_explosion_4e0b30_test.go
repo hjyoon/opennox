@@ -14,8 +14,8 @@ func damageWorldExplosionSource4E17B0(t *testing.T, variant int) *Object {
 	t.Helper()
 	source := &Object{
 		TypeInd: uint16(773 + variant), ObjClass: object.ClassSimple | object.ClassLight,
-		ObjFlags: object.FlagActive | object.FlagEnabled | object.FlagNoCollide,
-		PrevPos:  types.Ptf(23, -9),
+		ObjFlags:         object.FlagActive | object.FlagEnabled | object.FlagNoCollide,
+		PreviousPosition: types.Ptf(23, -9),
 	}
 	if source.UpdateData != nil || (unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= uintptr(^uint32(0))) {
 		t.Fatal("world explosion must have no AI record and retain its native high address")
@@ -84,8 +84,8 @@ func TestDefaultDamageWorldExplosion4E0B30Matrix(t *testing.T) {
 						return false
 					}
 					if !DefaultDamageWorld4E0B30(target, source, nil, tc.damage, object.DamageExplosion, r) ||
-						target.HealthData.Cur != uint16(200-tc.want) || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
-						t.Fatalf("HP=%d/%d source=%p/%p position=%v/%v type/frame=%d/%d", target.HealthData.Cur, 200-tc.want, target.DamageSource, source, target.DamageOrigin, source.PrevPos, target.DamageType, target.DamageFrame)
+						target.HealthData.Cur != uint16(200-tc.want) || target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != 7 || target.DamageFrame != 1400 {
+						t.Fatalf("HP=%d/%d source=%p/%p position=%v/%v type/frame=%d/%d", target.HealthData.Cur, 200-tc.want, target.DamageSource, source, target.DamageOrigin, source.PreviousPosition, target.DamageType, target.DamageFrame)
 					}
 					if kind != "player" {
 						ud := target.UpdateDataMonster()
@@ -151,7 +151,7 @@ func TestDefaultDamageWorldExplosion4E0B30OrderShieldAndNoShock(t *testing.T) {
 				events = append(events, "fire-sound")
 			}
 			r.BuffOff = func(v *Object, e EnchantID) {
-				if v != target || e != defaultDamageInvisibleEnchant4E0B30 || v.DamageOrigin != source.PrevPos {
+				if v != target || e != defaultDamageInvisibleEnchant4E0B30 || v.DamageOrigin != source.PreviousPosition {
 					t.Fatal("BuffOff before original position store")
 				}
 				events = append(events, "buff")

@@ -16,7 +16,7 @@ func possessionElectricFixture4E17B0(t *testing.T, playerSource, selfWeapon bool
 	if selfWeapon {
 		weapon = source
 	}
-	source.PosVec = types.Ptf(20, 10)
+	source.WorldPosition = types.Ptf(20, 10)
 	ud := target.UpdateDataPlayer()
 	ud.Player.StatusFlags, ud.Player.CameraFollowObj = 2, source
 	ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits = 99, 77, math.Float32bits(0.125)
@@ -55,7 +55,7 @@ func TestPlayerDamagePossessionElectric4E17B0(t *testing.T) {
 				}
 				reflectPresent := typ == object.DamageAirborneElectric && (defense == "Reflect front" || defense == "Reflect rear")
 				reflected := reflectPresent && defense == "Reflect front"
-				previous := source.PrevPos
+				previous := source.PreviousPosition
 				exclude := func(w *Object) bool {
 					before := []string{"observe"}
 					if reflectPresent {
@@ -66,7 +66,7 @@ func TestPlayerDamagePossessionElectric4E17B0(t *testing.T) {
 					}
 					events = append(events, "exclude")
 					source.TypeInd++
-					source.PrevPos = types.Ptf(-72, 87)
+					source.PreviousPosition = types.Ptf(-72, 87)
 					return defense == "excluded"
 				}
 				wrong := func(*Object) bool { t.Fatal("wrong four/six electric exclusion set"); return false }
@@ -79,7 +79,7 @@ func TestPlayerDamagePossessionElectric4E17B0(t *testing.T) {
 						t.Fatal("electric facing preceded ObserveClear or changed self-weapon marker")
 					}
 					if reflectPresent && len(events) == 1 {
-						if pos != source.PosVec {
+						if pos != source.WorldPosition {
 							t.Fatal("Reflect did not use current source position")
 						}
 						events = append(events, "Reflect direction")
@@ -135,7 +135,7 @@ func TestPlayerDamagePossessionElectric4E17B0(t *testing.T) {
 				if !h || result == reflected || !slices.Equal(events, want) || target.HealthData.Cur != hp || live.DamageCarryBits != math.Float32bits(carry) || cached.DamageCarryBits != math.Float32bits(0.125) || cached.LastHitKind != marker || cached.LastHitCode != markerType || live.LastHitKind != 31 || live.LastHitCode != 33 {
 					t.Fatalf("electric possession=%t/%t HP=%d marker=%d/%d events=%v want=%v", h, result, target.HealthData.Cur, cached.LastHitKind, cached.LastHitCode, events, want)
 				}
-				if !reflected && (!slices.Equal(damages, []int32{2}) || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ)) {
+				if !reflected && (!slices.Equal(damages, []int32{2}) || target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != uint32(typ)) {
 					t.Fatal("electric default damage/attribution")
 				}
 			})

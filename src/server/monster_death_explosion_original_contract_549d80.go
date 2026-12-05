@@ -2,7 +2,7 @@ package server
 
 // MonsterDeathExplosionRuntime549D80 names the seven external operations used
 // by the original 549D80, 549E00, 549E70 and 54A250 bodies. A point owner names
-// its live PosVec allocation, never a copied point. Native C service adapters
+// its live WorldPosition allocation, never a copied point. Native C service adapters
 // derive that field address using the native C layout at the call boundary.
 // This also leaves original nil/unmapped addresses to the declared world
 // operation instead of adding an earlier Go field dereference.

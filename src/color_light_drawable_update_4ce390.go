@@ -66,8 +66,8 @@ func updateColorLightDrawable4CE390(vp *noxrender.Viewport, dr *client.Drawable,
 		hooks.delete(dr)
 		return 1
 	}
-	if dr.PosVec.X < vp.World.Min.X-100 || dr.PosVec.X > vp.World.Min.X+vp.Size.X+100 ||
-		dr.PosVec.Y < vp.World.Min.Y-100 || dr.PosVec.Y > vp.World.Min.Y+vp.Size.Y+100 {
+	if dr.WorldPosition.X < vp.World.Min.X-100 || dr.WorldPosition.X > vp.World.Min.X+vp.Size.X+100 ||
+		dr.WorldPosition.Y < vp.World.Min.Y-100 || dr.WorldPosition.Y > vp.World.Min.Y+vp.Size.Y+100 {
 		return 1
 	}
 	if hooks.mapEditor() {
@@ -136,8 +136,8 @@ func trackColorLight4CE8C0(dr *client.Drawable, data *[100]byte, byStaticCode fu
 	if target == nil {
 		return
 	}
-	dx := int32(uint32(target.PosVec.X) - uint32(dr.PosVec.X))
-	dy := int32(uint32(target.PosVec.Y) - uint32(dr.PosVec.Y))
+	dx := int32(uint32(target.WorldPosition.X) - uint32(dr.WorldPosition.X))
+	dy := int32(uint32(target.WorldPosition.Y) - uint32(dr.WorldPosition.Y))
 	dr.SetLightDirection(colorLightTrackedAngle4CE8C0(dx, dy))
 }
 

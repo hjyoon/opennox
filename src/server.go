@@ -181,9 +181,9 @@ func (s *Server) updateCollide() {
 
 func (s *Server) updateUnitsCCC() {
 	for obj := s.Objs.UpdatableList; obj != nil; obj = obj.UpdatableNext {
-		obj.PrevPos = obj.PosVec
-		obj.PosVec = obj.NewPos
-		obj.ForceVec = types.Pointf{}
+		obj.PreviousPosition = obj.WorldPosition
+		obj.WorldPosition = obj.NextPosition
+		obj.MovementForce = types.Pointf{}
 
 		obj.Direction1 = obj.Direction2
 		if obj.SlowStacks > 4 {
@@ -588,7 +588,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 		if s.Frame()&8 != 0 {
 			recipientBit := uint32(1 << player.Index())
 			for candidate := s.Objs.First(); candidate != nil; candidate = candidate.Next() {
-				if !candidate.Class().HasAny(object.ClassClientPersist|object.ClassImmobile) && !playerMapTracksObjectNative519410(player, candidate) && (float64(candidate.CollideP1.X) > float64(viewBounds.Max.X) || float64(candidate.CollideP2.X) < float64(viewBounds.Min.X) || float64(candidate.CollideP1.Y) > float64(viewBounds.Max.Y) || float64(candidate.CollideP2.Y) < float64(viewBounds.Min.Y)) {
+				if !candidate.Class().HasAny(object.ClassClientPersist|object.ClassImmobile) && !playerMapTracksObjectNative519410(player, candidate) && (float64(candidate.CollisionBoundsMin.X) > float64(viewBounds.Max.X) || float64(candidate.CollisionBoundsMax.X) < float64(viewBounds.Min.X) || float64(candidate.CollisionBoundsMin.Y) > float64(viewBounds.Max.Y) || float64(candidate.CollisionBoundsMax.Y) < float64(viewBounds.Min.Y)) {
 					if candidate.KnownPlayerMask&recipientBit != 0 {
 						s.Nox_xxx_netObjectOutOfSight_528A60(player.Index(), candidate)
 						candidate.PendingSyncMask |= recipientBit
@@ -597,7 +597,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 				}
 			}
 			for candidate := s.Objs.MissileList; candidate != nil; candidate = candidate.Next() {
-				if !candidate.Class().HasAny(object.ClassClientPersist|object.ClassImmobile) && !playerMapTracksObjectNative519410(player, candidate) && (float64(candidate.CollideP1.X) > float64(viewBounds.Max.X) || float64(candidate.CollideP2.X) < float64(viewBounds.Min.X) || float64(candidate.CollideP1.Y) > float64(viewBounds.Max.Y) || float64(candidate.CollideP2.Y) < float64(viewBounds.Min.Y)) {
+				if !candidate.Class().HasAny(object.ClassClientPersist|object.ClassImmobile) && !playerMapTracksObjectNative519410(player, candidate) && (float64(candidate.CollisionBoundsMin.X) > float64(viewBounds.Max.X) || float64(candidate.CollisionBoundsMax.X) < float64(viewBounds.Min.X) || float64(candidate.CollisionBoundsMin.Y) > float64(viewBounds.Max.Y) || float64(candidate.CollisionBoundsMax.Y) < float64(viewBounds.Min.Y)) {
 					if candidate.KnownPlayerMask&recipientBit != 0 {
 						s.Nox_xxx_netObjectOutOfSight_528A60(player.Index(), candidate)
 						candidate.PendingSyncMask |= recipientBit
@@ -624,7 +624,7 @@ func (s *Server) refreshOffscreenTrackedObject_519760(recipientUnit *server.Obje
 	}
 	if trackedObject.Flags().Has(object.FlagDestroyed) {
 		s.Players.UnmarkMinimapObjectForAll_417430(trackedObject)
-	} else if float64(trackedObject.PosVec.X) < float64(viewBounds.Min.X) || float64(trackedObject.PosVec.X) > float64(viewBounds.Max.X) || float64(trackedObject.PosVec.Y) < float64(viewBounds.Min.Y) || float64(trackedObject.PosVec.Y) > float64(viewBounds.Max.Y) {
+	} else if float64(trackedObject.WorldPosition.X) < float64(viewBounds.Min.X) || float64(trackedObject.WorldPosition.X) > float64(viewBounds.Max.X) || float64(trackedObject.WorldPosition.Y) < float64(viewBounds.Min.Y) || float64(trackedObject.WorldPosition.Y) > float64(viewBounds.Max.Y) {
 		trackedObject.PendingSyncMask |= uint32(1 << recipient)
 		s.netSendObjects2PlayerNative519410(recipientUnit, trackedObject)
 		s.netReportUnitHeightNative4D9020(recipient, trackedObject)
@@ -1099,7 +1099,7 @@ func (s *Server) nox_xxx_mapReadSetFlags_4CF990() {
 
 func (s *Server) nox_xxx_moveUpdateSpecial_517970(u *server.Object) {
 	s.removeObjectFromIndex_517870(u)
-	if s.Map.ValidIndexPos(u.NewPos) {
+	if s.Map.ValidIndexPos(u.NextPosition) {
 		s.Map.AddObjectToIndex(u)
 	} else {
 		if u.Class().Has(object.ClassPlayer) {

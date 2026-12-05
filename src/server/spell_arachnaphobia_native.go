@@ -21,7 +21,7 @@ func ArachnaphobiaNative52DC80(owner, caster *Object, arg *SpellAcceptArg, rt Ar
 	if rt.LoadCache() == 0 {
 		rt.StoreCache(rt.LookupType("ArachnaphobiaFocus"))
 	}
-	from, to := caster.PosVec, arg.Pos
+	from, to := caster.WorldPosition, arg.Pos
 	if !rt.TraceRay(from, to, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
 		// 0052DCD6 reads the live class AFTER trace, then follows the live
 		// player-update/player pointers. There is no sound on either branch.

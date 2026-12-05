@@ -36,7 +36,7 @@ func spellShieldReduceDamageNative52F710(
 			ShieldFX: func(target, source *server.Object) {
 				var sourcePos *types.Pointf
 				if source != nil {
-					sourcePos = &source.PosVec
+					sourcePos = &source.WorldPosition
 				}
 				s.SendShieldFX523670(target, sourcePos)
 			},
@@ -47,7 +47,7 @@ func spellShieldReduceDamageNative52F710(
 			},
 			FrontBlock: func(target, source *server.Object) bool {
 				return Nox_server_testTwoPointsAndDirection_4E6E50(
-					target.PosVec, int16(target.Direction1), source.PrevPos,
+					target.WorldPosition, int16(target.Direction1), source.PreviousPosition,
 				)&1 != 0
 			},
 			Frame: s.Frame,

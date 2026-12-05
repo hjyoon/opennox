@@ -14,7 +14,7 @@ func faceActionTestObject545210(t *testing.T, action ai.ActionType) *Object {
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(action)
-	unit.PosVec = types.Ptf(10, 20)
+	unit.WorldPosition = types.Ptf(10, 20)
 	return unit
 }
 
@@ -65,7 +65,7 @@ func TestMonsterActionFaceObject545300PreservesNativePointer(t *testing.T) {
 	unit.Direction1 = 0
 	unit.Direction2 = 0
 	target := monsterActionTestObject50A910(t)
-	target.PosVec = types.Ptf(10, 120)
+	target.WorldPosition = types.Ptf(10, 120)
 	unit.UpdateDataMonster().AIStack[0].SetArgs(target)
 	pops := 0
 

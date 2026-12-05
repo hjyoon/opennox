@@ -65,9 +65,9 @@ func monsterActionFlee544760(unit *Object, hooks monsterActionFleeHooks544760) {
 		return
 	}
 	if enemy := update.CurrentEnemy; enemy != nil {
-		head.SetArgs(enemy.PosVec)
-		dx := float64(enemy.PosVec.X) - float64(unit.PosVec.X)
-		dy := float64(enemy.PosVec.Y) - float64(unit.PosVec.Y)
+		head.SetArgs(enemy.WorldPosition)
+		dx := float64(enemy.WorldPosition.X) - float64(unit.WorldPosition.X)
+		dy := float64(enemy.WorldPosition.Y) - float64(unit.WorldPosition.Y)
 		radius := float64(update.FleeRange)
 		if radius*radius > dx*dx+dy*dy &&
 			hooks.frame()-update.DetailedPathFrame > hooks.tickRate()/2 {
@@ -92,7 +92,7 @@ func monsterActionFlee544760(unit *Object, hooks monsterActionFleeHooks544760) {
 		update.DetailedPathIndex = 0
 		move = count > 1
 		if !move {
-			head.SetArgs(unit.PosVec)
+			head.SetArgs(unit.WorldPosition)
 		}
 	}
 	if move {

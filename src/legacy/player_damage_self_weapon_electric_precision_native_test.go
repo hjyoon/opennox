@@ -57,7 +57,7 @@ func TestPlayerDamageSelfWeaponElectricNative4E17B0ProductionHP(t *testing.T) {
 					}
 					target, source := makeUnit(playerTarget, 8), makeUnit(playerSource, 9)
 					target.TeamVal.ID, source.TeamVal.ID = 2, 1
-					source.PrevPos = types.Ptf(12.5, -40.25)
+					source.PreviousPosition = types.Ptf(12.5, -40.25)
 					target.Damage = srv.Types.ByID("NativeSelfWeaponElectric").Damage
 					var carry, marker, kind *uint32
 					if playerTarget {
@@ -77,7 +77,7 @@ func TestPlayerDamageSelfWeaponElectricNative4E17B0ProductionHP(t *testing.T) {
 					}
 					for hit := 0; hit < 3; hit++ {
 						ok := objectDamageDispatchCallNative(target, source, source, 8, typ)
-						if !ok || target.HealthData.Cur != uint16(200-8*(hit+1)) || *carry != math.Float32bits(.75) || *marker != 2 || *kind != uint32(typ) || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 {
+						if !ok || target.HealthData.Cur != uint16(200-8*(hit+1)) || *carry != math.Float32bits(.75) || *marker != 2 || *kind != uint32(typ) || target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 {
 							t.Fatalf("real C hit=%d result=%t HP=%d carry=%08x marker=%d/%d", hit, ok, target.HealthData.Cur, *carry, *marker, *kind)
 						}
 					}

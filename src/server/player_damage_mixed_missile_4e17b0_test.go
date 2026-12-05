@@ -167,8 +167,8 @@ func TestPlayerDamageMixedMissileFrontReflectMatchesGAMEEXE4E17B0(t *testing.T) 
 			w.InitData = unsafe.Pointer(modifiers)
 			w.TypeInd, w.ObjOwner = 73, a
 			a.UpdateDataPlayer().Player.PlayerUnit = a
-			w.PosVec, w.PrevPos = types.Ptf(20, 0), types.Ptf(-20, 7)
-			a.PosVec, a.PrevPos = types.Ptf(40, 50), types.Ptf(-33, -44)
+			w.WorldPosition, w.PreviousPosition = types.Ptf(20, 0), types.Ptf(-20, 7)
+			a.WorldPosition, a.PreviousPosition = types.Ptf(40, 50), types.Ptf(-33, -44)
 			if row.Player {
 				u := v.UpdateDataPlayer()
 				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
@@ -217,9 +217,9 @@ func TestPlayerDamageMixedMissileFrontReflectMatchesGAMEEXE4E17B0(t *testing.T) 
 			}
 			directions, exclusions := 0, 0
 			r.BlockDirection = func(target *Object, pos types.Pointf) bool {
-				want := w.PrevPos
+				want := w.PreviousPosition
 				if reflect && directions == 0 {
-					want = w.PosVec
+					want = w.WorldPosition
 				}
 				if target != v || pos != want {
 					t.Fatal("raw Reflect/ordinary direction snapshot")
@@ -237,7 +237,7 @@ func TestPlayerDamageMixedMissileFrontReflectMatchesGAMEEXE4E17B0(t *testing.T) 
 			}
 			r.BlockSourceOnlyExcluded = func(*Object) bool { t.Fatal("nonnull actor weapon used source-only exclusions"); return false }
 			r.PointFX = func(id int, pos types.Pointf) {
-				if pos != v.PosVec {
+				if pos != v.WorldPosition {
 					t.Fatal("raw Reflect FX position")
 				}
 				trace = append(trace, fmt.Sprintf("fx:%d", id))
@@ -304,13 +304,13 @@ func TestPlayerDamageMixedMissileBlocksMatchesGAMEEXE4E17B0(t *testing.T) {
 			owner := damageMeleeUnitFixture4E17B0(t, true)
 			w := damageMeleeUnitFixture4E17B0(t, false)
 			owner.UpdateDataPlayer().Player.PlayerUnit = owner
-			owner.PosVec, owner.PrevPos = types.Ptf(40, 50), types.Ptf(-33, -44)
+			owner.WorldPosition, owner.PreviousPosition = types.Ptf(40, 50), types.Ptf(-33, -44)
 			w.ObjClass, w.ObjSubClass, w.UpdateData, w.HealthData = object.ClassMissile|object.ClassWeapon, 0x10, nil, nil
 			modifiers, free := alloc.NewHigh(ModifierInitData{})
 			*modifiers = ModifierInitData{}
 			t.Cleanup(free)
 			w.InitData = unsafe.Pointer(modifiers)
-			w.TypeInd, w.ObjOwner, w.PosVec, w.PrevPos = 73, owner, types.Ptf(20, 0), types.Ptf(-20, 7)
+			w.TypeInd, w.ObjOwner, w.WorldPosition, w.PreviousPosition = 73, owner, types.Ptf(20, 0), types.Ptf(-20, 7)
 			mask, weaponFlags, armorFlags := uint32(2), uint32(0), uint32(0x1000000)
 			state := PlayerState16
 			if strings.HasSuffix(row.Mode, "sword") {
@@ -379,7 +379,7 @@ func TestPlayerDamageMixedMissileBlocksMatchesGAMEEXE4E17B0(t *testing.T) {
 			r.BlockSourceOnlyExcluded = func(*Object) bool { t.Fatal("nonnull weapon used source-only exclusions"); return false }
 			r.BlockDirection = func(target *Object, pos types.Pointf) bool {
 				marker, kind, _ := damageMeleeMarker4E17B0(v)
-				if target != v || pos != w.PrevPos || marker != 1 || kind != 73 {
+				if target != v || pos != w.PreviousPosition || marker != 1 || kind != 73 {
 					t.Fatal("weapon facing/attribution order")
 				}
 				trace = append(trace, "facing")

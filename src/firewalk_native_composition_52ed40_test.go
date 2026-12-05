@@ -201,7 +201,7 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 	})
 	objects := [2]*server.Object{plasmaNativeAllocation531580[server.Object](t), plasmaNativeAllocation531580[server.Object](t)}
 	for i, o := range objects {
-		*o = server.Object{ObjClass: object.ClassMonster, ObjFlags: object.Flags(in.Flags[i]), PosVec: point(in.Positions[i])}
+		*o = server.Object{ObjClass: object.ClassMonster, ObjFlags: object.Flags(in.Flags[i]), WorldPosition: point(in.Positions[i])}
 		o.Shape.Circle.Radius = math.Float32frombits(in.Radii[i])
 	}
 	type guarded struct {
@@ -284,7 +284,7 @@ func TestSpellFirewalkPublicCNativeComposition52ED40(t *testing.T) {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(flame.CObj()) <= math.MaxUint32 {
 			t.Fatal("allocated native flame below4GiB")
 		}
-		if bits(flame.PosVec) != expectedPositions[i] || bits(flame.PrevPos) != expectedPositions[i] || bits(flame.NewPos) != expectedPositions[i] || flame.ObjOwner != nil {
+		if bits(flame.WorldPosition) != expectedPositions[i] || bits(flame.PreviousPosition) != expectedPositions[i] || bits(flame.NextPosition) != expectedPositions[i] || flame.ObjOwner != nil {
 			t.Fatal("actual CreateObjectAt state")
 		}
 		if int32(in.Level) < 2 && uint32(flame.TypeInd) != typeIDs[0] {

@@ -117,7 +117,7 @@ func mapStageWaypoint(index int32, pos types.Pointf) *mapStagedWaypoint {
 	}
 	mapStaging.waypointHead = node
 	node.waypoint.Index = uint32(index)
-	node.waypoint.PosVec = pos
+	node.waypoint.WorldPosition = pos
 	node.waypoint.WpPrev = nil
 	if node.next != nil {
 		node.waypoint.WpNext = node.next.waypoint

@@ -13,7 +13,7 @@ import (
 func TestSpellFirewalkUpdate52ED40NativeWidthAndMovement(t *testing.T) {
 	s := &Server{}
 	s.Rand.Logic = prand.New(0)
-	target := &Object{PosVec: types.Ptf(30, 40)}
+	target := &Object{WorldPosition: types.Ptf(30, 40)}
 	target.Shape.Circle.Radius = 2
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(target)) <= 0xffffffff {
 		t.Fatal("expected target above 4 GiB")
@@ -37,11 +37,11 @@ func TestSpellFirewalkUpdate52ED40NativeWidthAndMovement(t *testing.T) {
 			record.InitializationMarker, math.Float32frombits(uint32(record.EffectData0)), math.Float32frombits(uint32(record.EffectData1)),
 			math.Float32frombits(record.EffectData2), math.Float32frombits(record.EffectData3), flames)
 	}
-	target.PosVec = types.Ptf(70, 80)
+	target.WorldPosition = types.Ptf(70, 80)
 	if got := s.SpellFirewalkUpdate52ED40(record, runtime); got != 0 {
 		t.Fatalf("second update = %d", got)
 	}
-	target.PosVec = types.Ptf(110, 120)
+	target.WorldPosition = types.Ptf(110, 120)
 	if got := s.SpellFirewalkUpdate52ED40(record, runtime); got != 0 {
 		t.Fatalf("third update = %d", got)
 	}
@@ -74,7 +74,7 @@ func TestSpellFirewalkUpdate52ED40StopsWithoutTargetOrWithDestroyedTarget(t *tes
 
 func TestSpellFirewalkUpdate52ED40RadiusThreshold(t *testing.T) {
 	s := &Server{}
-	target := &Object{PosVec: types.Ptf(12, 16)}
+	target := &Object{WorldPosition: types.Ptf(12, 16)}
 	target.Shape.Circle.Radius = 5
 	record := &DurSpell{Target: target, StartFrame: 1, InitializationMarker: 2,
 		EffectData0: int32(math.Float32bits(0)), EffectData1: uintptr(math.Float32bits(0))}

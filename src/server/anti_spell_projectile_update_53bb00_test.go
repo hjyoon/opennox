@@ -13,18 +13,18 @@ import (
 func TestAntiSpellProjectileUpdate53BB00RetargetsNativePointers(t *testing.T) {
 	owner := new(Object)
 	update := &MissileUpdateData{}
-	missile := &Object{PosVec: types.Ptf(10, 10), SpeedCur: 6, LifetimeStartFrame: 1, UpdateData: unsafe.Pointer(update), ObjOwner: owner}
-	tooFar := &Object{PosVec: types.Ptf(100, 10), ObjClass: object.ClassMissile, ObjSubClass: 2}
-	near := &Object{PosVec: types.Ptf(30, 10), ObjClass: object.ClassMissile, ObjSubClass: 2}
-	ownerChild := &Object{PosVec: types.Ptf(15, 10), ObjOwner: owner}
-	destroyed := &Object{PosVec: types.Ptf(11, 10), ObjFlags: object.FlagDestroyed}
-	wrongSubclass := &Object{PosVec: types.Ptf(12, 10), ObjClass: object.ClassMissile}
-	blocked := &Object{PosVec: types.Ptf(13, 10)}
+	missile := &Object{WorldPosition: types.Ptf(10, 10), SpeedCur: 6, LifetimeStartFrame: 1, UpdateData: unsafe.Pointer(update), ObjOwner: owner}
+	tooFar := &Object{WorldPosition: types.Ptf(100, 10), ObjClass: object.ClassMissile, ObjSubClass: 2}
+	near := &Object{WorldPosition: types.Ptf(30, 10), ObjClass: object.ClassMissile, ObjSubClass: 2}
+	ownerChild := &Object{WorldPosition: types.Ptf(15, 10), ObjOwner: owner}
+	destroyed := &Object{WorldPosition: types.Ptf(11, 10), ObjFlags: object.FlagDestroyed}
+	wrongSubclass := &Object{WorldPosition: types.Ptf(12, 10), ObjClass: object.ClassMissile}
+	blocked := &Object{WorldPosition: types.Ptf(13, 10)}
 	var searches, sparks int
 	runtime := AntiSpellProjectileRuntime53BB00{
 		Frame: func() uint32 { return 10 }, FPS: func() uint32 { return 30 },
 		EachMissile: func(pos types.Pointf, radius float32, visit func(*Object) bool) {
-			if pos != missile.PosVec || radius != 600 {
+			if pos != missile.WorldPosition || radius != 600 {
 				t.Fatalf("search area = %v/%g", pos, radius)
 			}
 			searches++
@@ -40,7 +40,7 @@ func TestAntiSpellProjectileUpdate53BB00RetargetsNativePointers(t *testing.T) {
 		RandomFloat:   func(float32, float32) float32 { return 0 },
 		RandomInt:     func(int, int) int { return 20 },
 		CreateSpark: func(pos types.Pointf, kind, lifetime int, velocity types.Pointf, z float32, gotOwner *Object) {
-			if pos != missile.PosVec || kind != 3 || lifetime != 20 || velocity != (types.Pointf{}) || z != 0 || gotOwner != missile {
+			if pos != missile.WorldPosition || kind != 3 || lifetime != 20 || velocity != (types.Pointf{}) || z != 0 || gotOwner != missile {
 				t.Fatalf("spark = %v/%d/%d/%v/%g/%p", pos, kind, lifetime, velocity, z, gotOwner)
 			}
 			sparks++
@@ -50,8 +50,8 @@ func TestAntiSpellProjectileUpdate53BB00RetargetsNativePointers(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(near)) <= 0xffffffff {
 		t.Fatal("target pointer unexpectedly below 4 GiB")
 	}
-	if update.Target != near || missile.StateFrame != 10 || searches != 1 || sparks != 1 || missile.ForceVec.X < 5.9 || missile.ForceVec.Y != 0 {
-		t.Fatalf("target/frame/searches/sparks/force = %p/%d/%d/%d/%v", update.Target, missile.StateFrame, searches, sparks, missile.ForceVec)
+	if update.Target != near || missile.StateFrame != 10 || searches != 1 || sparks != 1 || missile.MovementForce.X < 5.9 || missile.MovementForce.Y != 0 {
+		t.Fatalf("target/frame/searches/sparks/force = %p/%d/%d/%d/%v", update.Target, missile.StateFrame, searches, sparks, missile.MovementForce)
 	}
 	AntiSpellProjectileUpdate53BB00(missile, runtime)
 	if searches != 1 || sparks != 2 {
@@ -60,7 +60,7 @@ func TestAntiSpellProjectileUpdate53BB00RetargetsNativePointers(t *testing.T) {
 }
 
 func TestAntiSpellProjectileUpdate53BB00HitAndSparkRandomOrder(t *testing.T) {
-	target := &Object{PosVec: types.Ptf(3, 4)}
+	target := &Object{WorldPosition: types.Ptf(3, 4)}
 	update := &MissileUpdateData{Target: target}
 	missile := &Object{SpeedCur: 10, UpdateData: unsafe.Pointer(update)}
 	var calls []string
@@ -111,7 +111,7 @@ func TestAntiSpellProjectileUpdate53BB00HitAndSparkRandomOrder(t *testing.T) {
 		},
 	}
 	AntiSpellProjectileUpdate53BB00(missile, runtime)
-	if got, want := missile.ForceVec, (types.Ptf(3*10/5.1, 4*10/5.1)); math.Abs(float64(got.X-want.X)) > 1e-5 || math.Abs(float64(got.Y-want.Y)) > 1e-5 {
+	if got, want := missile.MovementForce, (types.Ptf(3*10/5.1, 4*10/5.1)); math.Abs(float64(got.X-want.X)) > 1e-5 || math.Abs(float64(got.Y-want.Y)) > 1e-5 {
 		t.Fatalf("homing force = %v, want %v", got, want)
 	}
 	if got := strings.Join(calls, ","); got != "audio,delete missile,delete target,float,float,int,float,float,spark" {
@@ -121,7 +121,7 @@ func TestAntiSpellProjectileUpdate53BB00HitAndSparkRandomOrder(t *testing.T) {
 
 func TestAntiSpellProjectileUpdate53BB00NoTargetAndExpiry(t *testing.T) {
 	update := &MissileUpdateData{Target: &Object{ObjFlags: object.FlagDestroyed}}
-	missile := &Object{VelVec: types.Ptf(3, 4), SpeedCur: 10, LifetimeStartFrame: 1, StateFrame: 5, UpdateData: unsafe.Pointer(update)}
+	missile := &Object{HorizontalVelocity: types.Ptf(3, 4), SpeedCur: 10, LifetimeStartFrame: 1, StateFrame: 5, UpdateData: unsafe.Pointer(update)}
 	frame, searches, deletions, sparks := uint32(10), 0, 0, 0
 	runtime := AntiSpellProjectileRuntime53BB00{
 		Frame: func() uint32 { return frame }, FPS: func() uint32 { return 30 },
@@ -134,8 +134,8 @@ func TestAntiSpellProjectileUpdate53BB00NoTargetAndExpiry(t *testing.T) {
 		CreateSpark:   func(types.Pointf, int, int, types.Pointf, float32, *Object) { sparks++ },
 	}
 	AntiSpellProjectileUpdate53BB00(missile, runtime)
-	if update.Target != nil || searches != 0 || sparks != 1 || math.Abs(float64(missile.ForceVec.X-3*10/5.1)) > 1e-5 {
-		t.Fatalf("idle state target/searches/sparks/force = %p/%d/%d/%v", update.Target, searches, sparks, missile.ForceVec)
+	if update.Target != nil || searches != 0 || sparks != 1 || math.Abs(float64(missile.MovementForce.X-3*10/5.1)) > 1e-5 {
+		t.Fatalf("idle state target/searches/sparks/force = %p/%d/%d/%v", update.Target, searches, sparks, missile.MovementForce)
 	}
 	frame = 13
 	AntiSpellProjectileUpdate53BB00(missile, runtime)

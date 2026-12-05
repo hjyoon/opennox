@@ -29,7 +29,7 @@ func TestPlayerDamagePlayerMissileExplosionNativeCallback4E17B0(t *testing.T) {
 			target.Damage = playerDamageMeleeCallbackNative4E17B0()
 			ud := target.UpdateDataPlayer()
 			ud.ArmorAbsorptionBits, ud.DamageCarryBits = math.Float32bits(0.5), math.Float32bits(0.25)
-			missile := &server.Object{TypeInd: 697, ObjClass: object.ClassMissile, ObjOwner: npc, PrevPos: types.Ptf(23, 9)}
+			missile := &server.Object{TypeInd: 697, ObjClass: object.ClassMissile, ObjOwner: npc, PreviousPosition: types.Ptf(23, 9)}
 			pin.Pin(missile)
 			source, weapon := npc, missile
 			raw, wantHP, wantCarry := int32(8), uint16(196), math.Float32bits(0.25)
@@ -43,7 +43,7 @@ func TestPlayerDamagePlayerMissileExplosionNativeCallback4E17B0(t *testing.T) {
 				wantMarker, wantType = 2, 7
 			}
 			if !objectDamageDispatchCallNative(target, source, weapon, raw, object.DamageExplosion) || target.HealthData.Cur != wantHP ||
-				target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 ||
+				target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition || target.DamageType != 7 || target.DamageFrame != 1400 ||
 				ud.LastHitKind != wantMarker || ud.LastHitCode != wantType || ud.DamageCarryBits != wantCarry {
 				t.Fatalf("C->PlayerDamage->DefaultDamage EXPLOSION HP=%d sync=%x source=%p marker=%d/%d carry=%#x", target.HealthData.Cur, target.PendingSyncMask, target.DamageSource, ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits)
 			}

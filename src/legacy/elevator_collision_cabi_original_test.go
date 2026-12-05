@@ -84,7 +84,7 @@ func TestElevatorCollisionCEntryOriginal(t *testing.T) {
 			for _, ptr := range []unsafe.Pointer{unsafe.Pointer(a), unsafe.Pointer(b), unsafe.Pointer(u)} {
 				rigidNativeAddress(t, ptr)
 			}
-			*a = server.Object{NewPos: rigidNativePoint(i.Source), UpdateData: unsafe.Pointer(u), BounceScaleBits: 0x13572468}
+			*a = server.Object{NextPosition: rigidNativePoint(i.Source), UpdateData: unsafe.Pointer(u), BounceScaleBits: 0x13572468}
 			*u = server.ElevatorUpdateData{PlatformHeight: uint32(i.Height)}
 			a.Shape.Kind = server.ShapeKindBox
 			a.Shape.Box.Width, a.Shape.Box.Height = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
@@ -92,7 +92,7 @@ func TestElevatorCollisionCEntryOriginal(t *testing.T) {
 			for index, p := range fields {
 				*p = math.Float32frombits(i.Corners[index])
 			}
-			*b = server.Object{TypeInd: i.Type, NewPos: rigidNativePoint(i.Target), Elevation: math.Float32frombits(i.Z), VerticalSpeed: math.Float32frombits(i.Vertical), ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), KnownPlayerMask: 0x12345678, PendingSyncMask: 0x11223344, BounceScaleBits: 0x87654321}
+			*b = server.Object{TypeInd: i.Type, NextPosition: rigidNativePoint(i.Target), Elevation: math.Float32frombits(i.Z), VerticalSpeed: math.Float32frombits(i.Vertical), ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), KnownPlayerMask: 0x12345678, PendingSyncMask: 0x11223344, BounceScaleBits: 0x87654321}
 			b.Shape.Kind = server.ShapeKindCircle
 			b.Shape.Circle.Radius = 5
 			for index := range b.RecipientSyncFlags {

@@ -66,7 +66,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataElectric(t *testing.T) {
 				} else if tc.live.Has(object.ClassMonster) && tc.npc {
 					wantM = 2
 				}
-				if oldM.ElectricHitTicks != 0x33 || oldP.ElectricZapFrames != 0x3344 || liveM.ElectricHitTicks != wantM || liveM.ElectricHitPadding != 0xa5 || liveP.ElectricZapFrames != wantP || liveP.ElectricZapPadding != 0xabcd || target.DamageOrigin != source.PrevPos {
+				if oldM.ElectricHitTicks != 0x33 || oldP.ElectricZapFrames != 0x3344 || liveM.ElectricHitTicks != wantM || liveM.ElectricHitPadding != 0xa5 || liveP.ElectricZapFrames != wantP || liveP.ElectricZapPadding != 0xabcd || target.DamageOrigin != source.PreviousPosition {
 					t.Fatal("electric state used an entry class/address or overwrote adjacent bytes")
 				}
 				events = append(events, "buff")
@@ -131,7 +131,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataAttackTypeBeforeBuff(t *testing.T) 
 					if tc.entry.Has(object.ClassMonster) {
 						wantOld = 0
 					}
-					if !changed || live.LastHitKind != wantLatch || live.LastHitCode != wantKind || old.LastHitKind != wantOld || old.LastHitCode != 0xaabbccdd || target.DamageOrigin != source.PrevPos || target.DamageFrame != 0 {
+					if !changed || live.LastHitKind != wantLatch || live.LastHitCode != wantKind || old.LastHitKind != wantOld || old.LastHitCode != 0xaabbccdd || target.DamageOrigin != source.PreviousPosition || target.DamageFrame != 0 {
 						t.Fatal("attack type did not use the live Monster update before BuffOff/attribution")
 					}
 					seen = true
@@ -283,7 +283,7 @@ func TestDefaultDamageWorld4E0B30LiveMetadataNilUpdateFaultPrefixes(t *testing.T
 			if stage == "electric" && target.DamageOrigin != (types.Ptf(9, 10)) {
 				t.Fatal("electric nil fault followed position store")
 			}
-			if stage == "attack type" && (target.DamageOrigin != source.PrevPos || target.DamageFrame != 77 || old.LastHitKind != 0) {
+			if stage == "attack type" && (target.DamageOrigin != source.PreviousPosition || target.DamageFrame != 77 || old.LastHitKind != 0) {
 				t.Fatal("attack marker fault prefix")
 			}
 			if stage == "injured" && (target.DamageSource != weapon || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || old.LastHitKind != 1 || old.LastHitCode != 777) {

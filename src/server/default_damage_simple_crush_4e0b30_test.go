@@ -19,7 +19,7 @@ func TestDefaultDamageWorld4E0B30SimpleCrushMatrix(t *testing.T) {
 					}
 					source := damageMeleeUnitFixture4E17B0(t, fromPlayer)
 					fist := &Object{TypeInd: uint16(777 + i), ObjClass: object.ClassSimple, ObjOwner: source,
-						PrevPos: types.Pointf{X: 45.5, Y: 67.25}}
+						PreviousPosition: types.Pointf{X: 45.5, Y: 67.25}}
 					r := damageMeleeWorldRuntime4E0B30(t)
 					reason := ""
 					r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
@@ -27,7 +27,7 @@ func TestDefaultDamageWorld4E0B30SimpleCrushMatrix(t *testing.T) {
 						target.HealthData.Cur != 175 || reason != "" {
 						t.Fatalf("SIMPLE CRUSH tail HP=200->%d reason=%q", target.HealthData.Cur, reason)
 					}
-					if target.DamageSource != fist || target.DamageOrigin != fist.PrevPos || target.DamageType != 2 || target.DamageFrame != 1400 {
+					if target.DamageSource != fist || target.DamageOrigin != fist.PreviousPosition || target.DamageType != 2 || target.DamageFrame != 1400 {
 						t.Fatal("Fist attribution/position/type/frame did not reach the default tail")
 					}
 					if targetKind == "Player" {

@@ -56,7 +56,7 @@ func TestPlayerDamagePlayerSelfSourceNativeDamage4E17B0(t *testing.T) {
 						}
 						attacker.UpdateDataPlayer().Player.PlayerUnit = attacker
 						attacker.UpdateDataPlayer().Player.PlayerInd = 9
-						attacker.PrevPos = types.Ptf(32.5, -18.25)
+						attacker.PreviousPosition = types.Ptf(32.5, -18.25)
 						attacker.TeamVal.ID, target.TeamVal.ID = 1, 2
 						target.Damage = srv.Types.ByID("NativePlayerSelfSource" + callback).Damage
 						target.PendingSyncMask, target.DamageFrame, target.DamageSource, target.DamageOrigin = 0, 77, nil, types.Ptf(29, 31)
@@ -96,7 +96,7 @@ func TestPlayerDamagePlayerSelfSourceNativeDamage4E17B0(t *testing.T) {
 							if target.PendingSyncMask != 0 || target.DamageFrame != 77 || target.DamageSource != nil || target.DamageOrigin != types.Ptf(29, 31) {
 								t.Fatal("GodMode crossed HP/attribution boundary")
 							}
-						} else if target.PendingSyncMask != math.MaxUint32 || target.DamageFrame != 1400 || target.DamageSource != attacker || target.DamageOrigin != attacker.PrevPos || target.DamageType != uint32(typ) {
+						} else if target.PendingSyncMask != math.MaxUint32 || target.DamageFrame != 1400 || target.DamageSource != attacker || target.DamageOrigin != attacker.PreviousPosition || target.DamageType != uint32(typ) {
 							t.Fatal("native player-source attribution/HP sync")
 						}
 						runtime.KeepAlive(target)

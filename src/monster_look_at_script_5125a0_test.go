@@ -92,7 +92,7 @@ func TestMonsterLookAtScript5125A0NativeCallerAndTrigger(t *testing.T) {
 		for direction, angle := range angles {
 			t.Run(fmt.Sprintf("%d/%d", handle, direction), func(t *testing.T) {
 				for _, unit := range []*server.Object{caller, trigger} {
-					unit.PosVec = types.Ptf(8640, -3120)
+					unit.WorldPosition = types.Ptf(8640, -3120)
 					unit.Direction1, unit.Direction2 = 13, 29
 					update := unit.UpdateDataMonster()
 					*update = server.MonsterUpdateData{AIStackIndex: 0}
@@ -105,8 +105,8 @@ func TestMonsterLookAtScript5125A0NativeCallerAndTrigger(t *testing.T) {
 				before := other.UpdateDataMonster().AIStack[0]
 				cosine, sine := server.SinCosDir(angle)
 				want := [4]uintptr{
-					uintptr(math.Float32bits(float32(float64(cosine)*10 + float64(selected.PosVec.X)))),
-					uintptr(math.Float32bits(float32(float64(sine)*10 + float64(selected.PosVec.Y)))), 0, 0,
+					uintptr(math.Float32bits(float32(float64(cosine)*10 + float64(selected.WorldPosition.X)))),
+					uintptr(math.Float32bits(float32(float64(sine)*10 + float64(selected.WorldPosition.Y)))), 0, 0,
 				}
 				if err := s.Server.NoxScriptVM.ReadScript(bytes.NewReader(monsterLookAtScript5125A0(t, handle, int32(direction)))); err != nil {
 					t.Fatal(err)

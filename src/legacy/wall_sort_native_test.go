@@ -24,7 +24,7 @@ func TestWallSort476080UsesNativePlayerPointerAndPosition(t *testing.T) {
 		t.Fatalf("sort key without player = %d, want 149", got)
 	}
 
-	player := &client.Drawable{PosVec: image.Pt(100, 100)}
+	player := &client.Drawable{WorldPosition: image.Pt(100, 100)}
 	var pin runtime.Pinner
 	pin.Pin(player)
 	defer pin.Unpin()
@@ -37,7 +37,7 @@ func TestWallSort476080UsesNativePlayerPointerAndPosition(t *testing.T) {
 		t.Fatalf("sort key at (100,100) = %d, want 160", got)
 	}
 
-	player.PosVec = image.Pt(200, 200)
+	player.WorldPosition = image.Pt(200, 200)
 	if got := WallDepthForPlayer_476080(unsafe.Pointer(&wall[0])); got != 138 {
 		t.Fatalf("sort key at (200,200) = %d, want 138", got)
 	}

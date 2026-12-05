@@ -46,8 +46,8 @@ func TestDrawableMinimapFieldsNativeLayout(t *testing.T) {
 		got  uintptr
 		want uintptr
 	}{
-		{"PosVec.X", unsafe.Offsetof(drawable.PosVec) + unsafe.Offsetof(drawable.PosVec.X), wantPosX},
-		{"PosVec.Y", unsafe.Offsetof(drawable.PosVec) + unsafe.Offsetof(drawable.PosVec.Y), wantPosY},
+		{"PosVec.X", unsafe.Offsetof(drawable.WorldPosition) + unsafe.Offsetof(drawable.WorldPosition.X), wantPosX},
+		{"PosVec.Y", unsafe.Offsetof(drawable.WorldPosition) + unsafe.Offsetof(drawable.WorldPosition.Y), wantPosY},
 		{"AngleOrIdleState", unsafe.Offsetof(drawable.AngleOrIdleState), wantDoorFrame},
 		{"DrawFuncPtr", unsafe.Offsetof(drawable.DrawFuncPtr), wantDrawFunc},
 		{"MinimapMarkerReasons", unsafe.Offsetof(drawable.MinimapMarkerReasons), wantMarkerReasons},
@@ -292,7 +292,7 @@ func TestDrawableNativeLayout(t *testing.T) {
 	}{
 		{"Field_0", unsafe.Offsetof(dr.ImageAnchorAndBoundsFlag)},
 		{"Field_2", unsafe.Offsetof(dr.LastDrawnImage)},
-		{"PosVec", unsafe.Offsetof(dr.PosVec)},
+		{"PosVec", unsafe.Offsetof(dr.WorldPosition)},
 		{"Field_5", unsafe.Offsetof(dr.PositionUpdateFrame)},
 		{"TeamVal", unsafe.Offsetof(dr.TeamVal)},
 		{"Field_8", unsafe.Offsetof(dr.PreviousPositionX)},

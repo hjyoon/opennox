@@ -17,7 +17,7 @@ import (
 
 func TestTrollDeathNativeLayout54A270(t *testing.T) {
 	o := server.Object{}
-	want := [4]uintptr{unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.X), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(o.PosVec.Y), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup)}
+	want := [4]uintptr{unsafe.Offsetof(o.WorldPosition) + unsafe.Offsetof(o.WorldPosition.X), unsafe.Offsetof(o.WorldPosition) + unsafe.Offsetof(o.WorldPosition.Y), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(o.ScriptPickup) + unsafe.Sizeof(o.ScriptPickup)}
 	if got := trollDeathOriginalLayout54A270(); got != want {
 		t.Fatal("independent complete native C/Go layout", got, want)
 	}
@@ -45,13 +45,13 @@ func trollDeathActualConstructorFixture54A270(t *testing.T) (*server.Server, *se
 		t.Fatal("real C constructor and registered native update data")
 	}
 	t.Cleanup(func() { s.Objs.FreeObject(cloud) })
-	cloud.PosVec = types.Ptf(7, 8)
+	cloud.WorldPosition = types.Ptf(7, 8)
 	data := (*server.ToxicCloudUpdateData)(cloud.UpdateData)
 	data.Duration = -123
 	frame := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(cloud)), int(unsafe.Sizeof(*cloud))))
 	dataFrame := bytes.Clone(unsafe.Slice((*byte)(cloud.UpdateData), int(unsafe.Sizeof(*data))))
 	pointers, bits := trollDeathOriginalControl54A270(cloud)
-	if pointers != [4]uintptr{uintptr(unsafe.Pointer(cloud)), uintptr(cloud.UpdateData), uintptr(unsafe.Pointer(&cloud.PosVec.X)), uintptr(unsafe.Pointer(&cloud.PosVec.Y))} || bits != [2]uint32{math.Float32bits(7), math.Float32bits(8)} {
+	if pointers != [4]uintptr{uintptr(unsafe.Pointer(cloud)), uintptr(cloud.UpdateData), uintptr(unsafe.Pointer(&cloud.WorldPosition.X)), uintptr(unsafe.Pointer(&cloud.WorldPosition.Y))} || bits != [2]uint32{math.Float32bits(7), math.Float32bits(8)} {
 		t.Fatal("actual C native constructor result/position/update identity", pointers, bits)
 	}
 	if !bytes.Equal(frame, unsafe.Slice((*byte)(unsafe.Pointer(cloud)), int(unsafe.Sizeof(*cloud)))) || !bytes.Equal(dataFrame, unsafe.Slice((*byte)(cloud.UpdateData), int(unsafe.Sizeof(*data)))) {
@@ -59,7 +59,7 @@ func trollDeathActualConstructorFixture54A270(t *testing.T) (*server.Server, *se
 	}
 	unit, free := alloc.NewHigh(server.Object{})
 	t.Cleanup(free)
-	unit.PosVec = types.Ptf(300, 300)
+	unit.WorldPosition = types.Ptf(300, 300)
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, p := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(cloud), cloud.UpdateData} {
 			if uintptr(p) <= math.MaxUint32 {

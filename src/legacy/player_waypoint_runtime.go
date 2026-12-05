@@ -53,8 +53,8 @@ func AdvancePlayerTowardWaypoint_4F9AB0(player *server.Object) int {
 	hooks := game4WaypointServices()
 	// GAME.EXE stores both deltas for the direction lookup and retains the
 	// unrounded Y delta on the x87 stack for the first multiplication.
-	dx := addFloat64TowardZero(float64(wp.PosVec.X), -float64(player.PosVec.X))
-	dy := addFloat64TowardZero(float64(wp.PosVec.Y), -float64(player.PosVec.Y))
+	dx := addFloat64TowardZero(float64(wp.WorldPosition.X), -float64(player.WorldPosition.X))
+	dy := addFloat64TowardZero(float64(wp.WorldPosition.Y), -float64(player.WorldPosition.Y))
 	d := types.Pointf{X: storeFloat32TowardZero(dx), Y: storeFloat32TowardZero(dy)}
 	xSquared := float64(d.X) * float64(d.X)
 	ySquared := mulFloat64TowardZero(dy, float64(d.Y))
@@ -67,9 +67,9 @@ func AdvancePlayerTowardWaypoint_4F9AB0(player *server.Object) int {
 		// Two binary32 inputs have an exact binary64 product. The original
 		// keeps this precision through the addition and stores toward zero.
 		fx := float64(memmap.Float32(0x587000, uintptr(194136+i))) * float64(player.SpeedCur)
-		player.ForceVec.X = storeFloat32TowardZero(addFloat64TowardZero(fx, float64(player.ForceVec.X)))
+		player.MovementForce.X = storeFloat32TowardZero(addFloat64TowardZero(fx, float64(player.MovementForce.X)))
 		fy := float64(memmap.Float32(0x587000, uintptr(194140+i))) * float64(player.SpeedCur)
-		player.ForceVec.Y = storeFloat32TowardZero(addFloat64TowardZero(fy, float64(player.ForceVec.Y)))
+		player.MovementForce.Y = storeFloat32TowardZero(addFloat64TowardZero(fy, float64(player.MovementForce.Y)))
 		return 1
 	}
 	hooks.delete(wp)

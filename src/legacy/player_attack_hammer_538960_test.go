@@ -99,7 +99,7 @@ func newPlayerAttackHammerFixture538960(t *testing.T) *playerAttackHammerFixture
 	oldX, oldY := *x, *y
 	*x, *y = 1, 0
 	t.Cleanup(func() { *x, *y = oldX, oldY })
-	f.unit = &server.Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(321, 654), StateFrame: 100}
+	f.unit = &server.Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(321, 654), StateFrame: 100}
 	f.unit.Shape.Kind, f.unit.Shape.Circle.Radius, f.unit.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 5, 25
 	f.update = &server.PlayerUpdateData{AnimationFrame: 0}
 	f.weapon = &server.Object{
@@ -120,7 +120,7 @@ func newPlayerAttackHammerFixture538960(t *testing.T) *playerAttackHammerFixture
 	}
 	f.player.WeaponEquip, f.player.UnarmedAttackAnimationWord = uint32(object.WeaponHammer), 0xaa17
 	f.player.Info().SetStrength(37)
-	f.player.PlayerUnit, f.player.ViewCenterPos = f.unit, f.unit.PosVec
+	f.player.PlayerUnit, f.player.ViewCenterPos = f.unit, f.unit.WorldPosition
 	t.Cleanup(func() { f.player.PlayerUnit = nil })
 	f.unit.UpdateData = unsafe.Pointer(f.update)
 	f.update.Player, f.update.EquippedWeapon = f.player, f.weapon
@@ -129,7 +129,7 @@ func newPlayerAttackHammerFixture538960(t *testing.T) *playerAttackHammerFixture
 	}
 	f.srv.Audio.Reset()
 	f.srv.Audio.OnSound(func(id sound.ID, kind int, unit *server.Object, pos types.Pointf) {
-		if id != sound.SoundHammerMissing || kind != 0 || unit != f.unit || pos != f.unit.PosVec {
+		if id != sound.SoundHammerMissing || kind != 0 || unit != f.unit || pos != f.unit.WorldPosition {
 			t.Fatalf("hammer sound = %d/%d/%p/%v", id, kind, unit, pos)
 		}
 		f.sounds++
@@ -182,7 +182,7 @@ func TestPlayerAttackExport538960RestoresHammerAOEAndLifecycle(t *testing.T) {
 				for i, x := range []float32{346, 390, 401, 402, 320, 350} {
 					data := &server.MonsterUpdateData{}
 					obj := &server.Object{TypeInd: math.MaxUint16, ObjClass: object.ClassMonster, ObjFlags: object.FlagActive,
-						PosVec: types.Ptf(x, 654), NewPos: types.Ptf(x, 654), UpdateData: unsafe.Pointer(data), Damage: damagePtr}
+						WorldPosition: types.Ptf(x, 654), NextPosition: types.Ptf(x, 654), UpdateData: unsafe.Pointer(data), Damage: damagePtr}
 					obj.Shape.Kind, obj.Shape.Circle.Radius, obj.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 5, 25
 					if i == 5 {
 						obj.ObjFlags |= object.FlagDestroyed
@@ -230,8 +230,8 @@ func TestPlayerAttackExport538960RestoresHammerAOEAndLifecycle(t *testing.T) {
 			if tc.targets {
 				wantOrder = []string{"damage", "damage", "wall", "sound"}
 			}
-			if !slices.Equal(f.bridge.order, wantOrder) || f.weapon.PosVec != f.unit.PosVec || f.weapon.PrevPos != f.unit.PosVec {
-				t.Fatalf("hammer order/weapon = %v/%v/%v", f.bridge.order, f.weapon.PosVec, f.weapon.PrevPos)
+			if !slices.Equal(f.bridge.order, wantOrder) || f.weapon.WorldPosition != f.unit.WorldPosition || f.weapon.PreviousPosition != f.unit.WorldPosition {
+				t.Fatalf("hammer order/weapon = %v/%v/%v", f.bridge.order, f.weapon.WorldPosition, f.weapon.PreviousPosition)
 			}
 		})
 	}

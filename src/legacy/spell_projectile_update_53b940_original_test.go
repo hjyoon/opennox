@@ -80,10 +80,10 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 						frames[n] = radialCFrameOriginal(t, unsafe.Sizeof(server.Object{}))
 						objects[n] = (*server.Object)(unsafe.Pointer(&frames[n][32]))
 						*objects[n] = server.Object{
-							PosVec:     types.Ptf(math.Float32frombits(words[0]), math.Float32frombits(words[1])),
-							VelVec:     types.Ptf(math.Float32frombits(words[2]), math.Float32frombits(words[3])),
-							ForceVec:   types.Ptf(math.Float32frombits(words[4]), math.Float32frombits(words[5])),
-							LinearDrag: math.Float32frombits(words[6]), LifetimeStartFrame: words[7], StateFrame: words[8],
+							WorldPosition:      types.Ptf(math.Float32frombits(words[0]), math.Float32frombits(words[1])),
+							HorizontalVelocity: types.Ptf(math.Float32frombits(words[2]), math.Float32frombits(words[3])),
+							MovementForce:      types.Ptf(math.Float32frombits(words[4]), math.Float32frombits(words[5])),
+							LinearDrag:         math.Float32frombits(words[6]), LifetimeStartFrame: words[7], StateFrame: words[8],
 							SpeedCur: math.Float32frombits(words[9]), ObjFlags: object.Flags(words[10]),
 						}
 					}
@@ -125,7 +125,7 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 					state := func() spellFlightState53B940 {
 						out := spellFlightState53B940{Frame: frame, FPS: fps, Update: -1}
 						for n, obj := range objects {
-							out.Objects[n] = [11]uint32{math.Float32bits(obj.PosVec.X), math.Float32bits(obj.PosVec.Y), math.Float32bits(obj.VelVec.X), math.Float32bits(obj.VelVec.Y), math.Float32bits(obj.ForceVec.X), math.Float32bits(obj.ForceVec.Y), math.Float32bits(obj.LinearDrag), obj.LifetimeStartFrame, obj.StateFrame, math.Float32bits(obj.SpeedCur), uint32(obj.ObjFlags)}
+							out.Objects[n] = [11]uint32{math.Float32bits(obj.WorldPosition.X), math.Float32bits(obj.WorldPosition.Y), math.Float32bits(obj.HorizontalVelocity.X), math.Float32bits(obj.HorizontalVelocity.Y), math.Float32bits(obj.MovementForce.X), math.Float32bits(obj.MovementForce.Y), math.Float32bits(obj.LinearDrag), obj.LifetimeStartFrame, obj.StateFrame, math.Float32bits(obj.SpeedCur), uint32(obj.ObjFlags)}
 						}
 						for n, update := range updates {
 							out.Updates[n] = [7]int64{index(update.Owner), index(update.Target), index(update.Source), int64(update.SpellID), int64(update.Level), int64(update.ReservedWord20), int64(update.ReservedWord24)}
@@ -154,13 +154,13 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 						case "spell":
 							updates[0].SpellID = 0xfedcba98
 						case "position":
-							missile.PosVec = types.Ptf(-20.3, 300.1)
+							missile.WorldPosition = types.Ptf(-20.3, 300.1)
 						case "target-position":
-							objects[3].PosVec = types.Ptf(321.25, -200.3)
+							objects[3].WorldPosition = types.Ptf(321.25, -200.3)
 						case "speed":
 							missile.SpeedCur = 1.75
 						case "velocity":
-							missile.VelVec = types.Ptf(-5.1, 7.3)
+							missile.HorizontalVelocity = types.Ptf(-5.1, 7.3)
 						case "time":
 							frame, fps = 32, 0xffffffff
 						case "created":
@@ -230,7 +230,7 @@ func TestSpellFlightOriginalNative53B940(t *testing.T) {
 					for n, obj := range objects {
 						want := bytes.Clone(before[n])
 						words := row.Objects[n]
-						offsets := []uintptr{unsafe.Offsetof(obj.PosVec), unsafe.Offsetof(obj.PosVec) + 4, unsafe.Offsetof(obj.VelVec), unsafe.Offsetof(obj.VelVec) + 4, unsafe.Offsetof(obj.ForceVec), unsafe.Offsetof(obj.ForceVec) + 4, unsafe.Offsetof(obj.LinearDrag), unsafe.Offsetof(obj.LifetimeStartFrame), unsafe.Offsetof(obj.StateFrame), unsafe.Offsetof(obj.SpeedCur), unsafe.Offsetof(obj.ObjFlags)}
+						offsets := []uintptr{unsafe.Offsetof(obj.WorldPosition), unsafe.Offsetof(obj.WorldPosition) + 4, unsafe.Offsetof(obj.HorizontalVelocity), unsafe.Offsetof(obj.HorizontalVelocity) + 4, unsafe.Offsetof(obj.MovementForce), unsafe.Offsetof(obj.MovementForce) + 4, unsafe.Offsetof(obj.LinearDrag), unsafe.Offsetof(obj.LifetimeStartFrame), unsafe.Offsetof(obj.StateFrame), unsafe.Offsetof(obj.SpeedCur), unsafe.Offsetof(obj.ObjFlags)}
 						for k, off := range offsets {
 							binary.LittleEndian.PutUint32(want[32+off:], words[k])
 						}

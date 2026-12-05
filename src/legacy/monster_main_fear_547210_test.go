@@ -91,7 +91,7 @@ func TestMonsterMainFear547210ActualLegacyWrapper(t *testing.T) {
 				}
 				index += 2
 			}
-			wantArgs := [4]uintptr{uintptr(math.Float32bits(unit.PosVec.X)), uintptr(math.Float32bits(unit.PosVec.Y)), 0, 0}
+			wantArgs := [4]uintptr{uintptr(math.Float32bits(unit.WorldPosition.X)), uintptr(math.Float32bits(unit.WorldPosition.Y)), 0, 0}
 			if update.AIStackIndex != int8(index+1) || update.AIStack[index].Type() != ai.DEPENDENCY_IS_ENCHANTED || update.AIStack[index].ArgU32(0) != 11 ||
 				update.AIStackHead().Type() != ai.ACTION_FLEE || update.AIStackHead().Args != wantArgs || !srv.AI.StackChanged {
 				t.Fatalf("real native fear stack=%s", fmt.Sprint(update.GetAIStack()))

@@ -23,8 +23,8 @@ func TestBoulderInit4F0420NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosVec},
-		{"Object.PosVec.Y", unsafe.Offsetof(Object{}.PosVec) + unsafe.Offsetof(types.Pointf{}.Y), wantPosVec + 4},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosVec},
+		{"Object.PosVec.Y", unsafe.Offsetof(Object{}.WorldPosition) + unsafe.Offsetof(types.Pointf{}.Y), wantPosVec + 4},
 		{"Object.Pos39", unsafe.Offsetof(Object{}.ReferencePos), wantPos39},
 		{"Object.Pos39.Y", unsafe.Offsetof(Object{}.ReferencePos) + unsafe.Offsetof(types.Pointf{}.Y), wantPos39 + 4},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
@@ -44,7 +44,7 @@ func TestBoulderInit4F0420NativeCopiesExactBitsAndReturnsUnit(t *testing.T) {
 		yBits = uint32(0x80000000)
 	)
 	unit := &Object{
-		PosVec:          types.Pointf{X: math.Float32frombits(xBits), Y: math.Float32frombits(yBits)},
+		WorldPosition:   types.Pointf{X: math.Float32frombits(xBits), Y: math.Float32frombits(yBits)},
 		PendingSyncMask: 0xa5a5a5a5,
 		ReferencePos:    types.Pointf{X: math.Float32frombits(0x11111111), Y: math.Float32frombits(0x22222222)},
 		WarpDestXBits:   0x5a5a5a5a,
@@ -57,7 +57,7 @@ func TestBoulderInit4F0420NativeCopiesExactBitsAndReturnsUnit(t *testing.T) {
 	if gotX, gotY := math.Float32bits(unit.ReferencePos.X), math.Float32bits(unit.ReferencePos.Y); gotX != xBits || gotY != yBits {
 		t.Fatalf("Pos39 bits = %#x/%#x, want %#x/%#x", gotX, gotY, xBits, yBits)
 	}
-	if gotX, gotY := math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y); gotX != xBits || gotY != yBits {
+	if gotX, gotY := math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y); gotX != xBits || gotY != yBits {
 		t.Fatalf("PosVec changed to %#x/%#x", gotX, gotY)
 	}
 	if unit.PendingSyncMask != 0xa5a5a5a5 || unit.WarpDestXBits != 0x5a5a5a5a {

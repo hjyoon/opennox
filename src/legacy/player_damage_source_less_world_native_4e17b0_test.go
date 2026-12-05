@@ -71,7 +71,7 @@ func TestPlayerDamageSourceLessWorldNativeDamage4E17B0(t *testing.T) {
 								}
 								target.Buffs = 0
 
-								weapon.PrevPos = types.Ptf(32.5, -18.25)
+								weapon.PreviousPosition = types.Ptf(32.5, -18.25)
 								target.TeamVal.ID, weapon.TeamVal.ID = 2, 1
 
 								target.Damage = srv.Types.ByID("NativeSourceLessWorld" + callback).Damage
@@ -226,7 +226,7 @@ func TestPlayerDamageSourceLessWorldImmunityNative4E17B0(t *testing.T) {
 					player.UpdateDataMonster().PendingHitFrame = 0
 				}
 
-				weapon.PrevPos = types.Ptf(32.5, -18.25)
+				weapon.PreviousPosition = types.Ptf(32.5, -18.25)
 				target.TeamVal.ID = 2
 
 				target.DamageSource, target.DamageOrigin, target.DamageFrame = player, types.Ptf(29, 31), 77
@@ -325,7 +325,7 @@ func TestPlayerDamageSourceLessWorldLavaInvisibleNative4E17B0(t *testing.T) {
 					weapon, _ := npcReflectLegacyObjects4E17B0(t, &pin)
 					weapon.ObjClass, weapon.ObjSubClass, weapon.UpdateData, weapon.HealthData = class, 0, nil, nil
 					weapon.TypeInd, weapon.ObjOwner, weapon.Buffs = 73, nil, 0
-					weapon.PrevPos = types.Ptf(32.5, -18.25)
+					weapon.PreviousPosition = types.Ptf(32.5, -18.25)
 					var diagnostics bytes.Buffer
 					srv.Log = slog.New(slog.NewTextHandler(&diagnostics, nil))
 					ok := objectDamageDispatchCallNative(target, nil, weapon, 9, object.DamageLava)

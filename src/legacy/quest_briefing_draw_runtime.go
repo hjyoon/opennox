@@ -51,7 +51,7 @@ func questBriefingDrawNativeHooks44F300(draw *gui.WindowData) questBriefingDrawH
 		position: func(vp *noxrender.Viewport, dr *client.Drawable, x, y int32) {
 			// sub_473A10's coordinate rule, expressed in native fields with
 			// the original dword arithmetic instead of writing at dr+12.
-			dr.PosVec = image.Pt(int(x+int32(vp.World.Min.X)-int32(vp.Screen.Min.X)),
+			dr.WorldPosition = image.Pt(int(x+int32(vp.World.Min.X)-int32(vp.Screen.Min.X)),
 				int(y+int32(vp.World.Min.Y)-int32(vp.Screen.Min.Y)))
 		},
 		drawDrawable: func(vp *noxrender.Viewport, dr *client.Drawable) {

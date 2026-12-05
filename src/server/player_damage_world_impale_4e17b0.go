@@ -71,9 +71,9 @@ func playerDamagePlayerWorldImpale4E17B0(
 	if target.HasEnchant(playerDamageReflectEnchant4E17B0) && weapon.Class().Has(object.ClassMissile) {
 		return reject("unsupported live world IMPALE Reflect projectile")
 	}
-	// 004E1A49 snapshots PrevPos before exclusion; attribution uses the
+	// 004E1A49 snapshots PreviousPosition before exclusion; attribution uses the
 	// cached player update and weapon's live type after the exclusion call.
-	pos := weapon.PrevPos
+	pos := weapon.PreviousPosition
 	if r.BlockSourceExcluded == nil {
 		return reject("missing world IMPALE exclusion")
 	}

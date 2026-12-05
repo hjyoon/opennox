@@ -23,7 +23,7 @@ func (sc *e2eScenario) CheckClothingDeath(player bool, id, name string) {
 		return noxServer.Players.HostUnit() != nil && (player || noxServer.Objs.GetObjectByID(id) != nil)
 	}, func() {
 		host = noxServer.Players.HostUnit()
-		original = host.PosVec
+		original = host.WorldPosition
 		owner = host
 		if !player {
 			owner = noxServer.Objs.GetObjectByID(id)
@@ -65,7 +65,7 @@ func (sc *e2eScenario) CheckClothingDeath(player bool, id, name string) {
 			loot = append(loot, item)
 		}
 		if !player {
-			asObjectS(host).SetPos(owner.PosVec.Sub(types.Ptf(48, 0)))
+			asObjectS(host).SetPos(owner.WorldPosition.Sub(types.Ptf(48, 0)))
 		}
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: image.Pt(10, 10)})
 		e2eLog.Printf("CLOTHING DEATH PREPARED: player=%t owner=%p id=%s subclass=%#x clothing=%d regular-loot=%d map-clothing-not-repaired=%t", player, owner, owner.ID(), uint32(owner.SubClass()), len(clothing), len(loot), !player)
@@ -110,7 +110,7 @@ func (sc *e2eScenario) CheckClothingDeath(player bool, id, name string) {
 				e2eError(fmt.Errorf("ordinary death loot did not drop: %v holder=%p flags=%#x world=%t", item, item.InvHolder, uint32(item.Flags()), inWorld))
 				return
 			}
-			e2eLog.Printf("DEATH REGULAR LOOT DROPPED: player=%t item=%s/%p pos=%v real-world=true", player, item.ObjectTypeC().ID(), item, item.PosVec)
+			e2eLog.Printf("DEATH REGULAR LOOT DROPPED: player=%t item=%s/%p pos=%v real-world=true", player, item.ObjectTypeC().ID(), item, item.WorldPosition)
 		}
 		e2eLog.Printf("CLOTHING DEATH VERIFIED: player=%t retained=%d dropped=%d actual-death-dispatch=true", player, len(clothing), len(loot))
 		if !player {

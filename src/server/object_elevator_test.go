@@ -219,16 +219,16 @@ func TestAIPathElevatorLinksStayNativeWidth(t *testing.T) {
 			pos := types.Ptf(float32(x*23), float32(y*23))
 			data, pe32Link := tc.newData()
 			unit := &Object{
-				ObjClass:     tc.class,
-				ObjFlags:     object.FlagActive | object.FlagEnabled,
-				PosVec:       pos,
-				NewPos:       pos,
-				UpdateData:   data,
-				serverHandle: s.handle,
+				ObjClass:      tc.class,
+				ObjFlags:      object.FlagActive | object.FlagEnabled,
+				WorldPosition: pos,
+				NextPosition:  pos,
+				UpdateData:    data,
+				serverHandle:  s.handle,
 			}
 			unit.Shape.Kind = ShapeKindCircle
 			unit.Shape.Circle.Radius = 1
-			target := &Object{PosVec: types.Ptf(230, 460), serverHandle: s.handle}
+			target := &Object{WorldPosition: types.Ptf(230, 460), serverHandle: s.handle}
 			unit.SetElevatorLink(target)
 			if got := pe32Link(); got != 0 {
 				t.Fatalf("PE32 link slot = %#x, want 0", got)

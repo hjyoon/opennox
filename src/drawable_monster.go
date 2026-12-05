@@ -109,7 +109,7 @@ func (c *Client) DrawMonster(viewport *noxrender.Viewport, drawable *client.Draw
 	if int(drawable.TypeIDVal) == c.Things.IndByID("Ghost") {
 		var offsetFromViewer image.Point
 		if !noxflags.HasGame(noxflags.GameMapEditor) {
-			offsetFromViewer = drawable.PosVec.Sub(c.ClientPlayerUnit().PosVec)
+			offsetFromViewer = drawable.WorldPosition.Sub(c.ClientPlayerUnit().WorldPosition)
 		}
 		if c.ClientPlayerUnit() != nil && c.ClientPlayerUnit().HasEnchant(server.ENCHANT_INFRAVISION) {
 			c.r.Data().SetColorization_434600(1)
@@ -157,7 +157,7 @@ func (c *Client) DrawMonster(viewport *noxrender.Viewport, drawable *client.Draw
 		}
 		if drawAllyMarker {
 			markerColor := c.Server.Teams.GetTeamColor(viewerTeam)
-			markerWorldPos := drawable.PosVec.Add(image.Point{Y: -(int(drawable.Elevation) + int(drawable.ZSizeMax)*2)})
+			markerWorldPos := drawable.WorldPosition.Add(image.Point{Y: -(int(drawable.Elevation) + int(drawable.ZSizeMax)*2)})
 			c.r.DrawPointRad(viewport.ToScreenPos(markerWorldPos), 3, markerColor)
 		}
 	}
@@ -226,7 +226,7 @@ func (c *Client) drawMonsterHealthBar_4BC080(viewport *noxrender.Viewport, drawa
 	if drawable == nil {
 		return
 	}
-	anchor := viewport.ToScreenPos(drawable.PosVec.Add(image.Pt(int(2*drawable.Shape.Circle.Radius), -int(drawable.Elevation))))
+	anchor := viewport.ToScreenPos(drawable.WorldPosition.Add(image.Pt(int(2*drawable.Shape.Circle.Radius), -int(drawable.Elevation))))
 	barHeight := max(monsterHealthBarMinHeight_4BC0D6, int(drawable.ZSizeMax-drawable.ZSizeMin))
 	verticalBoundsSum := int(drawable.ZSizeMin + drawable.ZSizeMax)
 	barTop := anchor.Y - verticalBoundsSum/2 - barHeight/2

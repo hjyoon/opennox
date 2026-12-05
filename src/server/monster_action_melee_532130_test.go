@@ -120,7 +120,7 @@ func TestMonsterActionMeleeStart532130CooldownStack(t *testing.T) {
 func TestMonsterActionMeleeStart532130NPCFriendlyHammerAvoidsBlocker(t *testing.T) {
 	unit := meleeMonsterTestObject532130(t)
 	unit.ObjSubClass = object.SubClass(object.MonsterNPC)
-	unit.PosVec = types.Ptf(100, 100)
+	unit.WorldPosition = types.Ptf(100, 100)
 	unit.Direction1 = DirFromVec(types.Ptf(1, 0))
 	update := unit.UpdateDataMonster()
 	update.Stamina = 20
@@ -131,9 +131,9 @@ func TestMonsterActionMeleeStart532130NPCFriendlyHammerAvoidsBlocker(t *testing.
 		ObjFlags:    object.FlagEquipped,
 	}
 	unit.InvFirstItem = hammer
-	friend := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(120, 100)}
-	dead := &Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagDead, PosVec: types.Ptf(110, 100)}
-	behind := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(90, 100)}
+	friend := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(120, 100)}
+	dead := &Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagDead, WorldPosition: types.Ptf(110, 100)}
+	behind := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(90, 100)}
 
 	frames := []uint32{100, 101}
 	var actions []ai.ActionType
@@ -186,7 +186,7 @@ func TestMonsterActionMeleeStart532130NPCFriendlyHammerAvoidsBlocker(t *testing.
 		t.Fatalf("actions = %v, want %v", actions, wantActions)
 	}
 	if pushed[0].ArgU32(0) != uint32(unit.Direction1) || pushed[1].ArgU32(0) != 121 ||
-		pushed[2].ArgPos(0) != friend.PosVec || pushed[2].ArgU32(2) != 0 {
+		pushed[2].ArgPos(0) != friend.WorldPosition || pushed[2].ArgU32(2) != 0 {
 		t.Fatalf("avoidance args = %#v", pushed)
 	}
 	if update.Stamina != 231 {
@@ -200,7 +200,7 @@ func TestMonsterActionMeleeStart532130NPCFriendlyHammerAvoidsBlocker(t *testing.
 func TestMonsterActionMeleeStart532130NPCEnemyStillAttacks(t *testing.T) {
 	unit := meleeMonsterTestObject532130(t)
 	unit.ObjSubClass = object.SubClass(object.MonsterNPC)
-	unit.PosVec = types.Ptf(10, 20)
+	unit.WorldPosition = types.Ptf(10, 20)
 	unit.Direction1 = DirFromVec(types.Ptf(1, 0))
 	update := unit.UpdateDataMonster()
 	update.Stamina = 100
@@ -210,7 +210,7 @@ func TestMonsterActionMeleeStart532130NPCEnemyStillAttacks(t *testing.T) {
 		ObjSubClass: object.SubClass(object.WeaponHammer),
 		ObjFlags:    object.FlagEquipped,
 	}
-	enemy := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(20, 20)}
+	enemy := &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(20, 20)}
 	var sounds [17]uint32
 	sounds[6] = 606
 	update.SoundSet = unsafe.Pointer(&sounds[0])
@@ -339,14 +339,14 @@ func TestMonsterActionMeleeUpdate532440NPCUsesTypedPlayerAttack(t *testing.T) {
 
 func TestMonsterPickMeleeTarget549440FacingRangeAndNearestEdge(t *testing.T) {
 	unit := meleeMonsterTestObject532130(t)
-	unit.PosVec = types.Ptf(100, 100)
+	unit.WorldPosition = types.Ptf(100, 100)
 	unit.Direction1 = DirFromVec(types.Ptf(1, 0))
 	unit.Shape.Circle.Radius = 4
-	behind := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(90, 100)}
-	friend := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(105, 100)}
-	farCenterLarge := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(112, 100)}
+	behind := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(90, 100)}
+	friend := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(105, 100)}
+	farCenterLarge := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(112, 100)}
 	farCenterLarge.Shape.Circle.Radius = 8
-	nearCenterSmall := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(108, 100)}
+	nearCenterSmall := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(108, 100)}
 	nearCenterSmall.Shape.Circle.Radius = 1
 	candidates := []*Object{behind, friend, nearCenterSmall, farCenterLarge}
 	var gotRect types.Rectf
@@ -440,8 +440,8 @@ func TestMonsterStrikeDefault549380TraceFailureOrder(t *testing.T) {
 }
 
 func TestMonsterStrikeDefault549380LiveReloadAndFieldOrder(t *testing.T) {
-	unit := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(1, 2)}
-	target := &Object{PosVec: types.Ptf(3, 4)}
+	unit := &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(1, 2)}
+	target := &Object{WorldPosition: types.Ptf(3, 4)}
 	firstDef := &MonsterDef{
 		MeleeAttackDamage:     0xfffffffe,
 		MeleeAttackImpact:     1,
@@ -467,25 +467,25 @@ func TestMonsterStrikeDefault549380LiveReloadAndFieldOrder(t *testing.T) {
 				t.Fatalf("pick args = %p/%v", got, allowFriendly)
 			}
 			unit.UpdateData = unsafe.Pointer(replacementUpdate)
-			unit.PosVec = types.Ptf(11, 22)
-			target.PosVec = types.Ptf(33, 44)
+			unit.WorldPosition = types.Ptf(11, 22)
+			target.WorldPosition = types.Ptf(33, 44)
 			return target
 		},
 		loadUnitY: func(got *Object) float32 {
 			events = append(events, "unit-y")
-			return got.PosVec.Y
+			return got.WorldPosition.Y
 		},
 		loadUnitX: func(got *Object) float32 {
 			events = append(events, "unit-x")
-			return got.PosVec.X
+			return got.WorldPosition.X
 		},
 		loadTargetX: func(got *Object) float32 {
 			events = append(events, "target-x")
-			return got.PosVec.X
+			return got.WorldPosition.X
 		},
 		loadTargetY: func(got *Object) float32 {
 			events = append(events, "target-y")
-			return got.PosVec.Y
+			return got.WorldPosition.Y
 		},
 		trace: func(from, to types.Pointf, flags MapTraceFlags) int32 {
 			events = append(events, "trace")
@@ -522,7 +522,7 @@ func TestMonsterStrikeDefault549380LiveReloadAndFieldOrder(t *testing.T) {
 				t.Fatalf("damage args = %p/%p/%p/%#x/%#x", gotTarget, source, attacker, damage, damageType)
 			}
 			cachedUpdate.MonsterDef = secondDef
-			unit.PosVec = types.Ptf(77, 88)
+			unit.WorldPosition = types.Ptf(77, 88)
 		},
 		loadImpact: func(got *MonsterDef) float32 {
 			events = append(events, "impact")
@@ -533,8 +533,8 @@ func TestMonsterStrikeDefault549380LiveReloadAndFieldOrder(t *testing.T) {
 		},
 		applyForce: func(gotUnit, gotTarget *Object, impact float32) {
 			events = append(events, "force")
-			if gotUnit != unit || gotTarget != target || gotUnit.PosVec != (types.Ptf(77, 88)) || impact != 3.5 {
-				t.Fatalf("force args = %p/%p/%v/%g", gotUnit, gotTarget, gotUnit.PosVec, impact)
+			if gotUnit != unit || gotTarget != target || gotUnit.WorldPosition != (types.Ptf(77, 88)) || impact != 3.5 {
+				t.Fatalf("force args = %p/%p/%v/%g", gotUnit, gotTarget, gotUnit.WorldPosition, impact)
 			}
 		},
 	})
@@ -662,8 +662,8 @@ func TestMonsterStrikeDefault549380FaultPrefixes(t *testing.T) {
 
 func TestMonsterStrikeSpider549BC0DamageForcePoisonOrder(t *testing.T) {
 	unit := meleeMonsterTestObject532130(t)
-	unit.PosVec = types.Ptf(10, 20)
-	target := &Object{PosVec: types.Ptf(30, 20)}
+	unit.WorldPosition = types.Ptf(10, 20)
+	target := &Object{WorldPosition: types.Ptf(30, 20)}
 	var events []string
 	got := monsterStrikeSpider549BC0(unit, monsterStrikeSpiderHooks549BC0{
 		pickTarget: func(got *Object, allowFriendly bool) *Object {
@@ -674,7 +674,7 @@ func TestMonsterStrikeSpider549BC0DamageForcePoisonOrder(t *testing.T) {
 			return target
 		},
 		trace: func(from, to types.Pointf, flags MapTraceFlags) bool {
-			if from != unit.PosVec || to != target.PosVec || flags != MapTraceFlags(5) {
+			if from != unit.WorldPosition || to != target.WorldPosition || flags != MapTraceFlags(5) {
 				t.Fatalf("trace = %v/%v/%d", from, to, flags)
 			}
 			events = append(events, "trace")
@@ -688,7 +688,7 @@ func TestMonsterStrikeSpider549BC0DamageForcePoisonOrder(t *testing.T) {
 			return false
 		},
 		applyForce: func(got *Object, origin types.Pointf, force float64) {
-			if got != target || origin != unit.PosVec || force != 4 {
+			if got != target || origin != unit.WorldPosition || force != 4 {
 				t.Fatalf("force args = %p/%v/%g", got, origin, force)
 			}
 			events = append(events, "force")

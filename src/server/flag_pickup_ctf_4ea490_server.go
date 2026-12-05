@@ -94,10 +94,10 @@ func flagPickupCTFNative4EA490(
 				return 0
 			},
 			loadPosX: func(obj *Object) float32 {
-				return obj.PosVec.X
+				return obj.WorldPosition.X
 			},
 			loadPosY: func(obj *Object) float32 {
-				return obj.PosVec.Y
+				return obj.WorldPosition.Y
 			},
 			loadHomeX: func(update unsafe.Pointer) float32 {
 				return (*FlagUpdateData4EA490)(update).Home.X

@@ -49,10 +49,10 @@ func handleShieldFXNative48EA70(data []byte, hooks shieldFXHooks48EA70) int {
 			types[i] = hooks.typeID(i, name)
 		}
 	}
-	rect := image.Rect(target.PosVec.X-10, target.PosVec.Y-10, target.PosVec.X+11, target.PosVec.Y+11)
+	rect := image.Rect(target.WorldPosition.X-10, target.WorldPosition.Y-10, target.WorldPosition.X+11, target.WorldPosition.Y+11)
 	duplicate := false
 	hooks.eachNear(rect, func(dr *client.Drawable) {
-		if duplicate || dr == nil || !dr.PosVec.In(rect) {
+		if duplicate || dr == nil || !dr.WorldPosition.In(rect) {
 			return
 		}
 		for _, typ := range types {
@@ -65,7 +65,7 @@ func handleShieldFXNative48EA70(data []byte, hooks shieldFXHooks48EA70) int {
 	if duplicate || types[direction] == 0 {
 		return 4
 	}
-	dr := hooks.spawn(types[direction], image.Pt(target.PosVec.X, target.PosVec.Y+3))
+	dr := hooks.spawn(types[direction], image.Pt(target.WorldPosition.X, target.WorldPosition.Y+3))
 	if dr != nil {
 		*dr.ShieldTargetNetCodeWord() = uint32(code)
 	}

@@ -73,7 +73,7 @@ func releaseHeldGameBallServerDeps4F7DF0(
 			s.Types.fast.gameBallReleaseType_7535FC = value
 		},
 		applyForce: func(player, ball *Object, force float32) {
-			runtime.ApplyForce(ball, player.PosVec, float64(force))
+			runtime.ApplyForce(ball, player.WorldPosition, float64(force))
 		},
 		clearOwner: s.ObjClearOwner,
 		audio: func(id uint32, obj *Object, kind int32, code uint32) {

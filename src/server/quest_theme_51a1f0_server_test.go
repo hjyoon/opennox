@@ -73,7 +73,7 @@ func TestQuestTheme51A1F0NativeSpawnReceivesLivePositionAddress(t *testing.T) {
 	srv := new(Server)
 	srv.Rand.Logic = prand.New(0)
 	srv.Balance.file = &balance.File{Global: balance.Config{"minionsalwaysstage": balance.Float(10)}, Tags: make(map[balance.Tag]balance.Config)}
-	unit := &Object{TypeInd: 101, PosVec: types.Pointf{X: 23, Y: 37}}
+	unit := &Object{TypeInd: 101, WorldPosition: types.Pointf{X: 23, Y: 37}}
 	srv.Objs.SetObjects(unit)
 	var spawned *types.Pointf
 	srv.QuestTheme51A1F0(0, QuestThemeRuntime51A1F0{
@@ -87,8 +87,8 @@ func TestQuestTheme51A1F0NativeSpawnReceivesLivePositionAddress(t *testing.T) {
 			}
 		},
 	})
-	if spawned != &unit.PosVec || unit.PosVec != (types.Pointf{X: 41, Y: 37}) {
-		t.Fatalf("spawn position=%p, want %p, position=%v", spawned, &unit.PosVec, unit.PosVec)
+	if spawned != &unit.WorldPosition || unit.WorldPosition != (types.Pointf{X: 41, Y: 37}) {
+		t.Fatalf("spawn position=%p, want %p, position=%v", spawned, &unit.WorldPosition, unit.WorldPosition)
 	}
 }
 

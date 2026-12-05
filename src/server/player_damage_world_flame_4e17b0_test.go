@@ -98,7 +98,7 @@ func TestPlayerDamageWorldFlame4E17B0SignedArmorQuest(t *testing.T) {
 								return false
 							},
 							BlockDirection: func(got *Object, pos types.Pointf) bool {
-								if got != v || pos != w.PrevPos {
+								if got != v || pos != w.PreviousPosition {
 									t.Fatal("facing identity")
 								}
 								events = append(events, "face")
@@ -286,7 +286,7 @@ func TestPlayerDamageWorldFlame4E17B0CachedPrefixLiveArmor(t *testing.T) {
 		t.Run(victim, func(t *testing.T) {
 			v, a, w := worldFlameFixture4E17B0(t, "NPC", victim)
 			armor := worldFlameArmorFixture4E17B0(t, v)
-			pos := w.PrevPos
+			pos := w.PreviousPosition
 			var marker, kind, liveMarker, liveArmor *uint32
 			var cachedArmor *uint32
 			var live unsafe.Pointer
@@ -314,7 +314,7 @@ func TestPlayerDamageWorldFlame4E17B0CachedPrefixLiveArmor(t *testing.T) {
 					}
 					events = append(events, "exclude")
 					v.UpdateData, w.TypeInd = live, 222
-					w.PrevPos = types.Pointf{X: 777, Y: 888}
+					w.PreviousPosition = types.Pointf{X: 777, Y: 888}
 					*cachedArmor = 0x3000000 // Entry equipment must not be reloaded.
 					return false
 				},

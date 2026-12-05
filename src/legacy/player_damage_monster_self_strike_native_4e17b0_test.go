@@ -29,7 +29,7 @@ func TestPlayerDamageMonsterSelfStrikeNative4E17B0(t *testing.T) {
 				ud := &server.PlayerUpdateData{Player: player, State: server.PlayerState13, ArmorAbsorptionBits: math.Float32bits(absorption), DamageCarryBits: math.Float32bits(0.125), LastHitKind: 99, LastHitCode: 77}
 				attackerUD := &server.MonsterUpdateData{}
 				v := &server.Object{TypeInd: 71, ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(ud), HealthData: &server.HealthData{Cur: 200, Baseline: 200, Max: 200}, Material: 0x4000, Damage: playerDamageMeleeCallbackNative4E17B0()}
-				a := &server.Object{TypeInd: 713, ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(attackerUD), HealthData: &server.HealthData{Cur: 200, Max: 200}, Material: 0x4000, PrevPos: types.Ptf(-20, 7)}
+				a := &server.Object{TypeInd: 713, ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(attackerUD), HealthData: &server.HealthData{Cur: 200, Max: 200}, Material: 0x4000, PreviousPosition: types.Ptf(-20, 7)}
 				var pin runtime.Pinner
 				defer pin.Unpin()
 				for _, p := range []unsafe.Pointer{unsafe.Pointer(v), unsafe.Pointer(a), unsafe.Pointer(player), unsafe.Pointer(ud), unsafe.Pointer(attackerUD), unsafe.Pointer(v.HealthData), unsafe.Pointer(a.HealthData)} {

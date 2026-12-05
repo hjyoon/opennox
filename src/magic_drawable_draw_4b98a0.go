@@ -82,7 +82,7 @@ func (c *Client) callMagicDrawableDraw4B98A0(dr *client.Drawable, vp *noxrender.
 }
 
 func magicDrawPoint4B98A0(dr *client.Drawable, vp *noxrender.Viewport) image.Point {
-	return vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
+	return vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -int(int16(dr.SpriteZOffset))-int(int16(dr.Elevation))))
 }
 
 // MagicDraw and MagicMissileDraw used PE32 byte offsets after first copying
@@ -121,7 +121,7 @@ func magicTailDrawStateFor4B5E10(dr *client.Drawable, vp *noxrender.Viewport, fr
 	}
 	effect := dr.UnionTrail()
 	z := -int(int16(dr.SpriteZOffset)) - int(int16(dr.Elevation))
-	point := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, z))
+	point := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, z))
 	tailWorld := image.Pt(int(int32(effect.AnchorX)), int(int32(effect.AnchorY)))
 	tail := vp.ToScreenPos(tailWorld).Add(image.Pt(0, z))
 	index := int(int64(remaining) * 64 / int64(span))

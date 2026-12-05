@@ -44,9 +44,9 @@ func e2eCombatTraceSnapshot(unit *server.Object) (e2eCombatTraceUnit, bool) {
 		HealthPointer: uintptr(unsafe.Pointer(unit.HealthData)), DamageSource: uintptr(unsafe.Pointer(unit.DamageSource)),
 		Type: unit.TypeInd, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass),
 		Flags: uint32(unit.ObjFlags), Buffs: unit.Buffs,
-		PositionBits: [2]uint32{math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)},
-		PreviousBits: [2]uint32{math.Float32bits(unit.PrevPos.X), math.Float32bits(unit.PrevPos.Y)},
-		VelocityBits: [2]uint32{math.Float32bits(unit.VelVec.X), math.Float32bits(unit.VelVec.Y)},
+		PositionBits: [2]uint32{math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y)},
+		PreviousBits: [2]uint32{math.Float32bits(unit.PreviousPosition.X), math.Float32bits(unit.PreviousPosition.Y)},
+		VelocityBits: [2]uint32{math.Float32bits(unit.HorizontalVelocity.X), math.Float32bits(unit.HorizontalVelocity.Y)},
 		Direction:    [2]uint16{uint16(unit.Direction1), uint16(unit.Direction2)},
 		AttackStart:  unit.StateFrame, DamageFrame: unit.DamageFrame, StackIndex: -1,
 	}

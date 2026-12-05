@@ -25,14 +25,14 @@ func monsterMainFearFixture547210(t *testing.T) (*Server, *Object, *MonsterUpdat
 	unit := passiveMonsterTestObject547210(t)
 	unit.serverHandle = s.handle
 	unit.Buffs = 1 << ENCHANT_AFRAID
-	unit.PosVec = types.Ptf(8640, -3120)
-	unit.PrevPos, unit.VelVec = types.Ptf(1, 2), types.Ptf(3, 4)
-	unit.ForceVec, unit.ExternalAccel = types.Ptf(5, 6), types.Ptf(7, 8)
+	unit.WorldPosition = types.Ptf(8640, -3120)
+	unit.PreviousPosition, unit.HorizontalVelocity = types.Ptf(1, 2), types.Ptf(3, 4)
+	unit.MovementForce, unit.ExternalAccel = types.Ptf(5, 6), types.Ptf(7, 8)
 	unit.Direction1, unit.Direction2 = 13, 29
 	update := unit.UpdateDataMonster()
 	update.StatusFlags = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{1, 2, 3, 4}}
-	update.CurrentEnemy = &Object{PosVec: types.Ptf(-100, -200)}
+	update.CurrentEnemy = &Object{WorldPosition: types.Ptf(-100, -200)}
 	update.DetailedPathCount, update.DetailedPathIndex, update.WaypointCount, update.WaypointIndex = 2, 67, 74, 91
 	update.AnimationFrameCount, update.AnimationFrame, update.AnimationFrameTicks, update.AnimationFinished = 7, 1, 2, 3
 	update.MoveProgressFrame, update.ActionResetFrame = 124, 137
@@ -119,7 +119,7 @@ func TestMonsterMainFear547210Transition(t *testing.T) {
 			}
 			if update.AIStackIndex != int8(index+1) || dependency.Type() != ai.DEPENDENCY_IS_ENCHANTED ||
 				dependency.Args != dependencyArgs || dependency.Started != 0 ||
-				flee.Type() != ai.ACTION_FLEE || flee.Args != [4]uintptr{uintptr(math.Float32bits(unit.PosVec.X)), uintptr(math.Float32bits(unit.PosVec.Y)), 0, 0} || flee.Started != 0 {
+				flee.Type() != ai.ACTION_FLEE || flee.Args != [4]uintptr{uintptr(math.Float32bits(unit.WorldPosition.X)), uintptr(math.Float32bits(unit.WorldPosition.Y)), 0, 0} || flee.Started != 0 {
 				t.Fatalf("fear stack = %+v", update.GetAIStack())
 			}
 			if *unit != beforeUnit || update.CurrentEnemy != enemy || audioCalls != 1 || !s.AI.StackChanged {
@@ -157,7 +157,7 @@ func TestMonsterMainFear547210RawCoordinatesAndOptionalAudio(t *testing.T) {
 		for _, mode := range []string{"nil sound", "zero sound", "no audio hook"} {
 			t.Run(fmt.Sprintf("%08x:%08x:%s", bits[0], bits[1], mode), func(t *testing.T) {
 				s, unit, update := monsterMainFearFixture547210(t)
-				unit.PosVec = types.Ptf(math.Float32frombits(bits[0]), math.Float32frombits(bits[1]))
+				unit.WorldPosition = types.Ptf(math.Float32frombits(bits[0]), math.Float32frombits(bits[1]))
 				sounds := [13]uint32{}
 				if mode != "nil sound" {
 					update.SoundSet = unsafe.Pointer(&sounds[0])
@@ -198,7 +198,7 @@ func TestMonsterMainFear547210DoesNotDuplicateExistingFlee(t *testing.T) {
 			if index == 5 {
 				// An existing moving FLEE skips fear scheduling, but the common
 				// tail still records this tick's displacement in the original.
-				before.MoveProgressFrame, before.MoveProgressXBits, before.MoveProgressYBits = s.Frame(), math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)
+				before.MoveProgressFrame, before.MoveProgressXBits, before.MoveProgressYBits = s.Frame(), math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y)
 			}
 			calls := 0
 			s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{AudioEvent: func(uint32, *Object) { calls++ }})
@@ -320,7 +320,7 @@ func TestMonsterMainFear547210CachesSoundPointerButReadsLiveEntryAndPostPushPosi
 		if got != unit {
 			t.Fatal("cancel lost the native unit")
 		}
-		unit.PosVec = types.Ptf(-17.25, math.Float32frombits(0x80000000))
+		unit.WorldPosition = types.Ptf(-17.25, math.Float32frombits(0x80000000))
 		originalSound[12] = 300
 	}}
 	cursorCalls, audioCalls := 0, 0
@@ -382,7 +382,7 @@ func TestMonsterMainFear547210ConversationPreemptsFear(t *testing.T) {
 	s, unit, update := monsterMainFearFixture547210(t)
 	noxflags.SetGame(noxflags.GameModeCoop)
 	unit.XStatusFlags = 0x10
-	unit.PosVec = types.Ptf(300, 300)
+	unit.WorldPosition = types.Ptf(300, 300)
 	player := &Player{CursorVec: image.Pt(300, 300)}
 	host := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: player})}
 	s.Players.SetHost(player, host)

@@ -85,7 +85,7 @@ func TestSelfMissileFlamePlayerPrefixMatchesGAMEEXE4E17B0(t *testing.T) {
 			v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags = row.Type, object.Class(row.ClassBits), object.SubClass(row.SubClass), object.Flags(row.Flags)
 			v.Buffs = row.Buffs
 			w.TypeInd, w.ObjClass, w.ObjSubClass, w.ObjFlags = fixture.Source.Type, object.Class(fixture.Source.ClassBits), object.SubClass(fixture.Source.SubClass), object.Flags(fixture.Source.Flags)
-			w.PrevPos, w.PosVec = types.Ptf(17, 19), types.Ptf(23, 29)
+			w.PreviousPosition, w.WorldPosition = types.Ptf(17, 19), types.Ptf(23, 29)
 			var marker, kind, carry, armor *uint32
 			shieldGate := row.Gate == "shield-front" || row.Gate == "shield-back"
 			if player {
@@ -142,9 +142,9 @@ func TestSelfMissileFlamePlayerPrefixMatchesGAMEEXE4E17B0(t *testing.T) {
 					return false
 				},
 				BlockDirection: func(target *Object, pos types.Pointf) bool {
-					wantPos := w.PrevPos
+					wantPos := w.PreviousPosition
 					if row.Gate == "reflect" {
-						wantPos = w.PosVec
+						wantPos = w.WorldPosition
 					}
 					if target != v || pos != wantPos {
 						t.Fatal("original facing identity")

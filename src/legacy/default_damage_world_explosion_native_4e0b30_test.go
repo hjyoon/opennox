@@ -46,7 +46,7 @@ func TestDefaultDamageWorldExplosionNativeCallback4E0B30(t *testing.T) {
 				}
 				target.Buffs = 0
 				target.Damage = srv.Types.ByID(id).Damage
-				source := &server.Object{TypeInd: uint16(773 + variant), ObjClass: object.ClassSimple | object.ClassLight, ObjFlags: object.FlagNoCollide, PrevPos: types.Ptf(23, -9)}
+				source := &server.Object{TypeInd: uint16(773 + variant), ObjClass: object.ClassSimple | object.ClassLight, ObjFlags: object.FlagNoCollide, PreviousPosition: types.Ptf(23, -9)}
 				pin.Pin(source)
 				if source.UpdateData != nil || (unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= math.MaxUint32) {
 					t.Fatal("world source acquired AI data or truncated address")
@@ -57,7 +57,7 @@ func TestDefaultDamageWorldExplosionNativeCallback4E0B30(t *testing.T) {
 				}
 				for hit, want := range []uint16{170, 140, 110} {
 					if !objectDamageDispatchCallNative(target, source, nil, 30, object.DamageExplosion) || target.HealthData.Cur != want || target.PendingSyncMask != math.MaxUint32 ||
-						target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
+						target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != 7 || target.DamageFrame != 1400 {
 						t.Fatalf("hit=%d HP=%d/%d sync=%x source=%p/%p", hit, target.HealthData.Cur, want, target.PendingSyncMask, target.DamageSource, source)
 					}
 					if kind == "player" {

@@ -42,10 +42,10 @@ func objectDropBoundedNative4ED810(
 			return owner
 		},
 		loadOwnerX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadOwnerY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		loadPointArg: func() *types.Pointf {
 			return point

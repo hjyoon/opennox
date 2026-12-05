@@ -16,7 +16,7 @@ import (
 func npcHarpoonFixture4E17B0(t *testing.T) (*Object, *Object, *Object, PlayerDamageRuntime4E17B0) {
 	t.Helper()
 	target, source, r := npcChargeFixture4E17B0(t)
-	bolt := &Object{TypeInd: 66, ObjClass: object.ClassMissile, ObjOwner: source, PrevPos: types.Ptf(20, 7)}
+	bolt := &Object{TypeInd: 66, ObjClass: object.ClassMissile, ObjOwner: source, PreviousPosition: types.Ptf(20, 7)}
 	return target, source, bolt, r
 }
 
@@ -36,7 +36,7 @@ func TestPlayerDamageNPCHarpoon4E17B0FractionalCarry(t *testing.T) {
 		}
 		if target.HealthData.Cur != wantHP || ud.DamageCarryBits != original.Carry ||
 			ud.LastHitKind != 1 || ud.LastHitCode != uint32(bolt.TypeInd) || target.DamageSource != bolt ||
-			target.DamageOrigin != bolt.PrevPos || target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1400 {
+			target.DamageOrigin != bolt.PreviousPosition || target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1400 {
 			t.Fatalf("hit=%d HP=%d carry=%g marker=%d/%d attribution=%p/%d", i,
 				target.HealthData.Cur, math.Float32frombits(ud.DamageCarryBits), ud.LastHitKind, ud.LastHitCode, target.DamageSource, target.DamageType)
 		}
@@ -52,9 +52,9 @@ func TestPlayerDamageNPCHarpoon4E17B0StockRangedClassFlags(t *testing.T) {
 	bolt.ObjClass |= object.ClassWeapon | object.ClassComplex | object.ClassNotStackable
 	bolt.ObjSubClass = 0x10
 	bolt.InitData = unsafe.Pointer(&ModifierInitData{})
-	source.PrevPos = types.Ptf(44, 9)
+	source.PreviousPosition = types.Ptf(44, 9)
 	if h, result := PlayerDamageNative4E17B0(target, source, bolt, 1, object.DamageImpact, r); !h || !result ||
-		target.HealthData.Cur != 199 || target.DamageSource != bolt || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(object.DamageImpact) {
+		target.HealthData.Cur != 199 || target.DamageSource != bolt || target.DamageOrigin != source.PreviousPosition || target.DamageType != uint32(object.DamageImpact) {
 		t.Fatalf("stock HarpoonBolt handled/result=%t/%t HP=%d", h, result, target.HealthData.Cur)
 	}
 }
@@ -178,7 +178,7 @@ func TestPlayerDamageNPCHarpoon4E17B0ShieldFrontRear(t *testing.T) {
 				return false
 			}
 			r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-				if v != target || pos != bolt.PrevPos {
+				if v != target || pos != bolt.PreviousPosition {
 					t.Fatal("shield position")
 				}
 				return front
@@ -317,7 +317,7 @@ func TestPlayerDamageNPCHarpoon4E17B0AdjacentShapes(t *testing.T) {
 				godQueries := 0
 				r.GodMode = func() bool { godQueries++; return true }
 				if h, result := PlayerDamageNative4E17B0(target, source, bolt, 20, tc.typ, r); !h || !result || why != "" ||
-					target.HealthData.Cur != 180 || target.DamageSource != source || target.DamageOrigin != source.PrevPos ||
+					target.HealthData.Cur != 180 || target.DamageSource != source || target.DamageOrigin != source.PreviousPosition ||
 					target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1400 || godQueries != 1 {
 					t.Fatalf("caster IMPACT handled/result=%t/%t reason=%q HP=%d God queries=%d", h, result, why, target.HealthData.Cur, godQueries)
 				}

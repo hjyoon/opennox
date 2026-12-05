@@ -23,7 +23,7 @@ func randomWalkTestObject545020(t *testing.T) *Object {
 	unit.SpeedCur = 2.5
 	unit.Direction1 = 250
 	unit.Direction2 = 1
-	unit.PosVec = types.Ptf(100, 200)
+	unit.WorldPosition = types.Ptf(100, 200)
 	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_RANDOM_WALK)
 	def, freeDef := alloc.NewHigh(MonsterDef{})
@@ -69,9 +69,9 @@ func TestMonsterActionRandomWalk545020WrapsAndAvoidsLava(t *testing.T) {
 		t.Fatalf("tile probe = %v, want %v", probe, wantProbe)
 	}
 	cosine, sine := SinCosDir(byte(wantDirection))
-	if math.Float32bits(unit.ForceVec.X) != math.Float32bits(float32(2.5*float64(cosine))) ||
-		math.Float32bits(unit.ForceVec.Y) != math.Float32bits(float32(2.5*float64(sine))) {
-		t.Fatalf("force = %v", unit.ForceVec)
+	if math.Float32bits(unit.MovementForce.X) != math.Float32bits(float32(2.5*float64(cosine))) ||
+		math.Float32bits(unit.MovementForce.Y) != math.Float32bits(float32(2.5*float64(sine))) {
+		t.Fatalf("force = %v", unit.MovementForce)
 	}
 	if moveAudioCalls != 1 {
 		t.Fatalf("move-audio calls = %d, want 1", moveAudioCalls)
@@ -100,9 +100,9 @@ func TestMonsterActionRandomWalk545020RunningAndFlying(t *testing.T) {
 	cosine, sine := SinCosDir(wantDirection)
 	speed := float64(float32(2.5)) * float64(float32(1.75))
 	if unit.Direction1 != Dir16(wantDirection) || unit.Direction2 != Dir16(wantDirection) ||
-		math.Float32bits(unit.ForceVec.X) != math.Float32bits(float32(speed*float64(cosine))) ||
-		math.Float32bits(unit.ForceVec.Y) != math.Float32bits(float32(speed*float64(sine))) {
-		t.Fatalf("running state = dir %d/%d force %v", unit.Direction1, unit.Direction2, unit.ForceVec)
+		math.Float32bits(unit.MovementForce.X) != math.Float32bits(float32(speed*float64(cosine))) ||
+		math.Float32bits(unit.MovementForce.Y) != math.Float32bits(float32(speed*float64(sine))) {
+		t.Fatalf("running state = dir %d/%d force %v", unit.Direction1, unit.Direction2, unit.MovementForce)
 	}
 }
 

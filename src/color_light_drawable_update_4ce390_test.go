@@ -13,8 +13,8 @@ import (
 
 func TestUpdateColorLightDrawable4CE390NativeWidth(t *testing.T) {
 	vp := &noxrender.Viewport{World: image.Rect(0, 0, 100, 100), Size: image.Pt(200, 200)}
-	dr := &client.Drawable{PosVec: image.Pt(50, 50)}
-	target := &client.Drawable{PosVec: image.Pt(50, 150)}
+	dr := &client.Drawable{WorldPosition: image.Pt(50, 50)}
+	target := &client.Drawable{WorldPosition: image.Pt(50, 150)}
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
 		(uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) || uintptr(unsafe.Pointer(target)) <= uintptr(^uint32(0))) {
 		t.Skip("allocator returned a low address")
@@ -82,7 +82,7 @@ func TestUpdateColorLightDrawable4CE390Guards(t *testing.T) {
 	}
 
 	t.Run("empty animation deletes before culling", func(t *testing.T) {
-		dr := &client.Drawable{PosVec: image.Pt(-1000, -1000)}
+		dr := &client.Drawable{WorldPosition: image.Pt(-1000, -1000)}
 		deleted := false
 		flagCalls := 0
 		got := updateColorLightDrawable4CE390(&noxrender.Viewport{}, dr, colorLightDrawableHooks4CE390{
@@ -100,7 +100,7 @@ func TestUpdateColorLightDrawable4CE390Guards(t *testing.T) {
 	})
 
 	t.Run("offscreen short circuits game flag", func(t *testing.T) {
-		dr := &client.Drawable{PosVec: image.Pt(201, 0)}
+		dr := &client.Drawable{WorldPosition: image.Pt(201, 0)}
 		*dr.ColorLightKeyframeCountsWord() = 2
 		flagCalls := 0
 		got := updateColorLightDrawable4CE390(&noxrender.Viewport{World: image.Rect(0, 0, 50, 50), Size: image.Pt(100, 100)}, dr, colorLightDrawableHooks4CE390{
@@ -115,7 +115,7 @@ func TestUpdateColorLightDrawable4CE390Guards(t *testing.T) {
 	})
 
 	t.Run("editor flag suppresses animation", func(t *testing.T) {
-		dr := &client.Drawable{PosVec: image.Pt(10, 10)}
+		dr := &client.Drawable{WorldPosition: image.Pt(10, 10)}
 		*dr.ColorLightKeyframeCountsWord() = 2
 		frameCalls := 0
 		got := updateColorLightDrawable4CE390(&noxrender.Viewport{World: image.Rect(0, 0, 50, 50), Size: image.Pt(100, 100)}, dr, colorLightDrawableHooks4CE390{
@@ -131,7 +131,7 @@ func TestUpdateColorLightDrawable4CE390Guards(t *testing.T) {
 	})
 
 	t.Run("single key does not read frame", func(t *testing.T) {
-		dr := &client.Drawable{PosVec: image.Pt(10, 10)}
+		dr := &client.Drawable{WorldPosition: image.Pt(10, 10)}
 		*dr.ColorLightKeyframeCountsWord() = 1 | 1<<8 | 1<<16
 		got := updateColorLightDrawable4CE390(&noxrender.Viewport{Size: image.Pt(100, 100)}, dr, colorLightDrawableHooks4CE390{
 			mapEditor: func() bool { return false },

@@ -99,7 +99,7 @@ func waExtraDrawable410390(t *testing.T) *client.Drawable {
 	t.Helper()
 	drawable, free := alloc.NewHigh(client.Drawable{})
 	*drawable = client.Drawable{}
-	drawable.PosVec = image.Pt(31, -44)
+	drawable.WorldPosition = image.Pt(31, -44)
 	drawable.Field_0, drawable.Field_1 = 0x12345678, 0xfedcba98
 	t.Cleanup(free)
 	waExtraWitness410390(t, unsafe.Pointer(drawable))
@@ -323,7 +323,7 @@ func TestWallAttachPinnedGo410390(t *testing.T) {
 		for _, owner := range []string{"Go-wall", "foreign-wall"} {
 			t.Run(backend+"/"+owner, func(t *testing.T) {
 				drawable := new(client.Drawable)
-				drawable.PosVec = image.Pt(int(int64(0x1234567880000001)), int(int64(0x123456787fffffff)))
+				drawable.WorldPosition = image.Pt(int(int64(0x1234567880000001)), int(int64(0x123456787fffffff)))
 				drawable.Field_0, drawable.Field_1 = 0x10203040, 0xfedcba98
 				polygon := new([160]byte)
 				for i := range polygon {

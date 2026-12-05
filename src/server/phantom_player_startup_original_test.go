@@ -98,8 +98,8 @@ func testPhantomOriginal(t *testing.T, row phantomRowOriginal, call func(*Object
 	sourceFrame, targetFrame, updateFrame := frame(unsafe.Sizeof(Object{})), frame(unsafe.Sizeof(Object{})), frame(unsafe.Sizeof(PhantomPlayerUpdateData{}))
 	source, target := (*Object)(unsafe.Pointer(&sourceFrame[32])), (*Object)(unsafe.Pointer(&targetFrame[32]))
 	update := (*PhantomPlayerUpdateData)(unsafe.Pointer(&updateFrame[32]))
-	*source = Object{PosVec: rigidPointOriginal(i.SourcePosition), NewPos: rigidPointOriginal(i.InitialNew), Direction1: Dir16(i.SourceDirection), Direction2: Dir16(i.InitialDirection2), ObjFlags: object.Flags(i.SourceFlags)}
-	*target = Object{PosVec: rigidPointOriginal(i.TargetPosition), Direction1: Dir16(i.TargetDirection)}
+	*source = Object{WorldPosition: rigidPointOriginal(i.SourcePosition), NextPosition: rigidPointOriginal(i.InitialNew), Direction1: Dir16(i.SourceDirection), Direction2: Dir16(i.InitialDirection2), ObjFlags: object.Flags(i.SourceFlags)}
+	*target = Object{WorldPosition: rigidPointOriginal(i.TargetPosition), Direction1: Dir16(i.TargetDirection)}
 	if !i.ZeroObjects {
 		source.BounceScaleBits = 0x13572468
 		target.BounceScaleBits = 0x87654321
@@ -107,23 +107,23 @@ func testPhantomOriginal(t *testing.T, row phantomRowOriginal, call func(*Object
 	actualTarget := target
 	if i.AliasSource {
 		actualTarget = source
-		source.PosVec = target.PosVec
+		source.WorldPosition = target.WorldPosition
 		source.Direction1 = target.Direction1
 	}
 	*update = PhantomPlayerUpdateData{Target: actualTarget, Position: rigidPointOriginal(i.Anchor)}
 	source.UpdateData = unsafe.Pointer(update)
 	wantSource, wantTarget, wantUpdate := bytes.Clone(sourceFrame), bytes.Clone(targetFrame), bytes.Clone(updateFrame)
-	binary.LittleEndian.PutUint32(wantSource[32+unsafe.Offsetof(source.NewPos):], row.SourceNew[0])
-	binary.LittleEndian.PutUint32(wantSource[36+unsafe.Offsetof(source.NewPos):], row.SourceNew[1])
+	binary.LittleEndian.PutUint32(wantSource[32+unsafe.Offsetof(source.NextPosition):], row.SourceNew[0])
+	binary.LittleEndian.PutUint32(wantSource[36+unsafe.Offsetof(source.NextPosition):], row.SourceNew[1])
 	binary.LittleEndian.PutUint16(wantSource[32+unsafe.Offsetof(source.Direction2):], row.SourceDirection2)
 	events := make([]phantomDeleteEventOriginal, 0)
 	call(source, func(p *Object) {
 		if p != source {
 			t.Fatal("delete target changed")
 		}
-		events = append(events, phantomDeleteEventOriginal{Service: "delete", Object: "source", SourceNew: [2]uint32{math.Float32bits(source.NewPos.X), math.Float32bits(source.NewPos.Y)}, SourceDirection2: uint16(source.Direction2)})
+		events = append(events, phantomDeleteEventOriginal{Service: "delete", Object: "source", SourceNew: [2]uint32{math.Float32bits(source.NextPosition.X), math.Float32bits(source.NextPosition.Y)}, SourceDirection2: uint16(source.Direction2)})
 	})
 	if !row.Preserved || !reflect.DeepEqual(events, row.Events) || !bytes.Equal(sourceFrame, wantSource) || !bytes.Equal(targetFrame, wantTarget) || !bytes.Equal(updateFrame, wantUpdate) {
-		t.Fatalf("native new=%08x/%08x direction=%04x events=%+v; original new=%08x/%08x direction=%04x events=%+v; frames=%t/%t/%t", math.Float32bits(source.NewPos.X), math.Float32bits(source.NewPos.Y), uint16(source.Direction2), events, row.SourceNew[0], row.SourceNew[1], row.SourceDirection2, row.Events, bytes.Equal(sourceFrame, wantSource), bytes.Equal(targetFrame, wantTarget), bytes.Equal(updateFrame, wantUpdate))
+		t.Fatalf("native new=%08x/%08x direction=%04x events=%+v; original new=%08x/%08x direction=%04x events=%+v; frames=%t/%t/%t", math.Float32bits(source.NextPosition.X), math.Float32bits(source.NextPosition.Y), uint16(source.Direction2), events, row.SourceNew[0], row.SourceNew[1], row.SourceDirection2, row.Events, bytes.Equal(sourceFrame, wantSource), bytes.Equal(targetFrame, wantTarget), bytes.Equal(updateFrame, wantUpdate))
 	}
 }

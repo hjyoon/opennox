@@ -30,7 +30,7 @@ func createSpawnObjectDeath54E010(source *Object, runtime CreateSpawnObjectDeath
 	data := (*CreateSpawnObjectDeathData54E010)(source.DeathData)
 	created := runtime.NewObjectByTypeID(alloc.GoString(&data.TypeID[0]))
 	if created != nil {
-		runtime.CreateAt(created, source.PosVec)
+		runtime.CreateAt(created, source.WorldPosition)
 	}
 	if data.Sound != 0 {
 		runtime.Audio(data.Sound, source)

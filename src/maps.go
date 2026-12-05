@@ -443,7 +443,7 @@ func writeMapObjectSection_504CF0(cf *cryptfile.CryptFile, region unsafe.Pointer
 		if obj.Class().Has(object.ClassWeapon) && obj.SubClass()&0x40 != 0 {
 			pos := obj.Pos()
 			item := obj.FirstItem()
-			item.PosVec = pos
+			item.WorldPosition = pos
 			saveMapObjectAndInventory_51DF90(cf, item)
 		} else if objectTypeHasIcon_4E3B80(int(obj.TypeInd)) && saveMapObjectAndInventory_51DF90(cf, obj) == 0 {
 			return fmt.Errorf("cannot write upd object %s", obj.String())

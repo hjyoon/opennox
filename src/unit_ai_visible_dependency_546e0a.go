@@ -21,9 +21,9 @@ func monsterDependencyObjectAtVisibleLocation_546E0A(
 	canSeeTarget := false
 	if savedTarget != nil && canInteract(monster, savedTarget, 0) {
 		canSeeTarget = true
-		currentTargetPosition := condition.ArgObj(2).PosVec
+		currentTargetPosition := condition.ArgObj(2).WorldPosition
 		condition.Args[0] = uintptr(math.Float32bits(currentTargetPosition.X))
 		condition.Args[1] = uintptr(math.Float32bits(currentTargetPosition.Y))
 	}
-	return !traceRay(monster.PosVec, condition.ArgPos(0), server.MapTraceIncludeDoors) || canSeeTarget
+	return !traceRay(monster.WorldPosition, condition.ArgPos(0), server.MapTraceIncludeDoors) || canSeeTarget
 }

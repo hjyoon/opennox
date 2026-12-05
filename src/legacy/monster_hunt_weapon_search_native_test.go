@@ -76,8 +76,8 @@ func TestMonsterWeaponSearchNativeCABI544AE0(t *testing.T) {
 	})
 	actor := game4ConsumerValue(t, server.Object{ObjClass: object.ClassMonster})
 	item := game4ConsumerValue(t, server.Object{ObjClass: object.ClassWeapon, ObjFlags: object.FlagActive})
-	actor.PosVec, actor.NewPos = types.Ptf(1615, 2398), types.Ptf(1615, 2398)
-	item.PosVec, item.NewPos = types.Ptf(1613.2247, 2399.6528), types.Ptf(1613.2247, 2399.6528)
+	actor.WorldPosition, actor.NextPosition = types.Ptf(1615, 2398), types.Ptf(1615, 2398)
+	item.WorldPosition, item.NextPosition = types.Ptf(1613.2247, 2399.6528), types.Ptf(1613.2247, 2399.6528)
 	item.Shape.Kind, item.Shape.Circle.Radius, item.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 3, 9
 	actor.Shape.Kind, actor.Shape.Circle.Radius, actor.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 8, 64
 	if !s.CanInteract(actor, item, 0) {

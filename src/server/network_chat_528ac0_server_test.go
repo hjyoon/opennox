@@ -12,8 +12,8 @@ import (
 
 func TestChatPacket528AC0NativePointer(t *testing.T) {
 	obj := &Object{NetCode: 0x1234}
-	obj.PosVec.X = 123.75
-	obj.PosVec.Y = -2.9
+	obj.WorldPosition.X = 123.75
+	obj.WorldPosition.Y = -2.9
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(obj)) <= 0xffffffff {
 		t.Skip("allocator did not provide a high-address object")
 	}

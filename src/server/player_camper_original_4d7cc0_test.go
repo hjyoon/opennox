@@ -99,7 +99,7 @@ func TestPlayerCamperOriginal4D7CC0(t *testing.T) {
 			infos2 := make([]Player, count)
 			indices := map[*Object]int{}
 			for i, c := range row.Input.Units {
-				units[i] = Object{ObjClass: object.ClassPlayer, ObjFlags: c.Flags, PosVec: types.Ptf(math.Float32frombits(c.Position[0]), math.Float32frombits(c.Position[1])), UpdateData: unsafe.Pointer(&entries[i])}
+				units[i] = Object{ObjClass: object.ClassPlayer, ObjFlags: c.Flags, WorldPosition: types.Ptf(math.Float32frombits(c.Position[0]), math.Float32frombits(c.Position[1])), UpdateData: unsafe.Pointer(&entries[i])}
 				infos[i].StatusFlags = c.Role
 				infos[i].WeaponEquip = c.Equip
 				infos2[i].WeaponEquip = 1
@@ -128,7 +128,7 @@ func TestPlayerCamperOriginal4D7CC0(t *testing.T) {
 					if units[i].UpdateData == unsafe.Pointer(&alternates[i]) {
 						current = "alternate"
 					}
-					out.Units[i] = playerCamperUnitView4D7CC0{Position: [2]uint32{math.Float32bits(units[i].PosVec.X), math.Float32bits(units[i].PosVec.Y)}, Flags: units[i].ObjFlags, Current: current, Entry: updateView(&entries[i]), Alternate: updateView(&alternates[i])}
+					out.Units[i] = playerCamperUnitView4D7CC0{Position: [2]uint32{math.Float32bits(units[i].WorldPosition.X), math.Float32bits(units[i].WorldPosition.Y)}, Flags: units[i].ObjFlags, Current: current, Entry: updateView(&entries[i]), Alternate: updateView(&alternates[i])}
 				}
 				return out
 			}
@@ -145,7 +145,7 @@ func TestPlayerCamperOriginal4D7CC0(t *testing.T) {
 					case "entry-marker":
 						entries[0].IsCamping = 0x55
 					case "position":
-						units[0].PosVec = types.Ptf(math.Float32frombits(0x43804000), math.Float32frombits(0xc3802000))
+						units[0].WorldPosition = types.Ptf(math.Float32frombits(0x43804000), math.Float32frombits(0xc3802000))
 					case "last-check":
 						camper.LastCheck = 999
 					case "fade":

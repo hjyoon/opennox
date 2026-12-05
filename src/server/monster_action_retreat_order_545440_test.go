@@ -18,7 +18,7 @@ import (
 // pushes FLEE before reloading the enemy from the entry-cached update record.
 func TestMonsterActionRetreat545440OriginalFallbackOrder(t *testing.T) {
 	unit := retreatMonsterTestObject545440(t)
-	unit.UpdateDataMonster().CurrentEnemy = &Object{PosVec: types.Ptf(300, 400)}
+	unit.UpdateDataMonster().CurrentEnemy = &Object{WorldPosition: types.Ptf(300, 400)}
 	var events []string
 	var time, flee *AIStackItem
 	frame := uint32(1000)
@@ -60,7 +60,7 @@ func TestMonsterActionRetreat545440RejectedPushDoesNotConsumeServices(t *testing
 		for _, acceptFlee := range []bool{false, true} {
 			t.Run(fmt.Sprintf("TIME=%t/FLEE=%t", acceptTime, acceptFlee), func(t *testing.T) {
 				unit := retreatMonsterTestObject545440(t)
-				unit.UpdateDataMonster().CurrentEnemy = &Object{PosVec: types.Ptf(30, 40)}
+				unit.UpdateDataMonster().CurrentEnemy = &Object{WorldPosition: types.Ptf(30, 40)}
 				var actions []ai.ActionType
 				var tickCalls, randomCalls, frameCalls, payloads int
 				time := &AIStackItem{Action: uint32(ai.DEPENDENCY_TIME)}
@@ -90,7 +90,7 @@ func TestMonsterActionRetreat545440RejectedPushDoesNotConsumeServices(t *testing
 				if !reflect.DeepEqual(actions, []ai.ActionType{ai.DEPENDENCY_TIME, ai.ACTION_FLEE}) ||
 					tickCalls != wantCalls || randomCalls != wantCalls || frameCalls != wantCalls || payloads != 0 ||
 					acceptTime && time.ArgU32(0) != 1151 ||
-					acceptFlee && (flee.ArgPos(0) != unit.UpdateDataMonster().CurrentEnemy.PosVec || flee.ArgU32(2) != 0) {
+					acceptFlee && (flee.ArgPos(0) != unit.UpdateDataMonster().CurrentEnemy.WorldPosition || flee.ArgU32(2) != 0) {
 					t.Fatalf("rejected push services: actions=%v tick/RNG/frame=%d/%d/%d payloads=%d TIME=%+v FLEE=%+v", actions, tickCalls, randomCalls, frameCalls, payloads, time, flee)
 				}
 			})
@@ -136,10 +136,10 @@ func TestMonsterActionRetreat545440CachedEnemyReloadAfterCallbacks(t *testing.T)
 			t.Run(fmt.Sprintf("%s/replace-update=%t", stage, replaceUpdate), func(t *testing.T) {
 				unit := retreatMonsterTestObject545440(t)
 				entry := unit.UpdateDataMonster()
-				first := &Object{PosVec: types.Ptf(30, 40)}
-				second := &Object{PosVec: types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc54321))}
+				first := &Object{WorldPosition: types.Ptf(30, 40)}
+				second := &Object{WorldPosition: types.Ptf(math.Float32frombits(0x80000000), math.Float32frombits(0x7fc54321))}
 				entry.CurrentEnemy = first
-				replacement := &MonsterUpdateData{CurrentEnemy: &Object{PosVec: types.Ptf(50, 60)}}
+				replacement := &MonsterUpdateData{CurrentEnemy: &Object{WorldPosition: types.Ptf(50, 60)}}
 				mutate := func(at string) {
 					if at != stage {
 						return
@@ -148,7 +148,7 @@ func TestMonsterActionRetreat545440CachedEnemyReloadAfterCallbacks(t *testing.T)
 					if replaceUpdate {
 						unit.UpdateData = unsafe.Pointer(replacement)
 					}
-					first.PosVec = types.Ptf(70, 80)
+					first.WorldPosition = types.Ptf(70, 80)
 				}
 				var flee *AIStackItem
 				monsterActionRetreat545440(unit, monsterActionRetreatHooks545440{
@@ -187,7 +187,7 @@ func TestMonsterActionRetreat545440CachedEnemyReloadAfterCallbacks(t *testing.T)
 func TestMonsterActionRetreat545440RejectedFleeSkipsEnemyRead(t *testing.T) {
 	unit := retreatMonsterTestObject545440(t)
 	update := unit.UpdateDataMonster()
-	update.CurrentEnemy = &Object{PosVec: types.Ptf(30, 40)}
+	update.CurrentEnemy = &Object{WorldPosition: types.Ptf(30, 40)}
 	var payloads int
 	var time *AIStackItem
 	monsterActionRetreat545440(unit, monsterActionRetreatHooks545440{
@@ -214,7 +214,7 @@ func TestMonsterActionRetreat545440RejectedFleeSkipsEnemyRead(t *testing.T) {
 func TestMonsterActionRetreat545440NilEnemyFaultPreservesCompletedPrefix(t *testing.T) {
 	unit := retreatMonsterTestObject545440(t)
 	update := unit.UpdateDataMonster()
-	update.CurrentEnemy = &Object{PosVec: types.Ptf(30, 40)}
+	update.CurrentEnemy = &Object{WorldPosition: types.Ptf(30, 40)}
 	var actions []ai.ActionType
 	var time, flee *AIStackItem
 	var fault any
@@ -287,7 +287,7 @@ func TestMonsterRetreatServer545440FallbackUsesRealCancelAndStackGates(t *testin
 			update.AIStackIndex = int8(len(update.AIStack) - 1 - slots)
 			update.AIStackHead().Action = uint32(ai.ACTION_RETREAT)
 			update.AIStackHead().Started = 1
-			second := &Object{PosVec: types.Ptf(-70, 80)}
+			second := &Object{WorldPosition: types.Ptf(-70, 80)}
 			var cancelCalls int
 			old, existed := aiActions[ai.ACTION_RETREAT]
 			aiActions[ai.ACTION_RETREAT] = monsterRetreatCancelAction545440{cancel: func(got *Object) {
@@ -325,7 +325,7 @@ func TestMonsterRetreatServer545440FallbackUsesRealCancelAndStackGates(t *testin
 						t.Fatal("one slot lost accepted TIME")
 					}
 				} else {
-					if update.AIStackHead().Type() != ai.ACTION_FLEE || update.AIStackHead().ArgPos(0) != second.PosVec || update.AIStackHead().ArgU32(2) != 0 {
+					if update.AIStackHead().Type() != ai.ACTION_FLEE || update.AIStackHead().ArgPos(0) != second.WorldPosition || update.AIStackHead().ArgU32(2) != 0 {
 						t.Fatalf("real Cancel left stale FLEE target: head=%+v", update.AIStackHead())
 					}
 					index--

@@ -54,8 +54,8 @@ func e2eQuestApproachPosition(unit, target *server.Object) (types.Pointf, bool) 
 	for _, distance := range []float32{64, 96, 128, 160, 192} {
 		for direction := 0; direction < 256; direction += 8 {
 			cosine, sine := server.SinCosDir(byte(direction))
-			pos := target.PosVec.Add(types.Ptf(distance*cosine, distance*sine))
-			if !noxServer.MapTraceRay(pos, target.PosVec, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows|server.MapTraceSightBlockingWallsOnly) ||
+			pos := target.WorldPosition.Add(types.Ptf(distance*cosine, distance*sine))
+			if !noxServer.MapTraceRay(pos, target.WorldPosition, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows|server.MapTraceSightBlockingWallsOnly) ||
 				!e2eWarriorLaneClear(unit, pos, pos) {
 				continue
 			}
@@ -80,7 +80,7 @@ func e2eQuestApproachPosition(unit, target *server.Object) (types.Pointf, bool) 
 			noxServer.Map.EachObjInRect(types.Rectf{Min: pos.Sub(reach), Max: pos.Add(reach)}, func(other *server.Object) bool {
 				if other != target && other.Class().HasAny(object.ClassMonster|object.ClassMonsterGenerator) &&
 					!other.Flags().HasAny(object.FlagDead|object.FlagDestroyed) &&
-					noxServer.MapTraceRay(other.PosVec, pos, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows|server.MapTraceSightBlockingWallsOnly) {
+					noxServer.MapTraceRay(other.WorldPosition, pos, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows|server.MapTraceSightBlockingWallsOnly) {
 					nearby++
 				}
 				return true
@@ -98,8 +98,8 @@ func e2eQuestApproachPosition(unit, target *server.Object) (types.Pointf, bool) 
 
 func e2eQuestPlacePlayer(unit *server.Object, pos types.Pointf) {
 	asObjectS(unit).SetPos(pos)
-	unit.NewPos, unit.PrevPos = pos, pos
-	unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	unit.NextPosition, unit.PreviousPosition = pos, pos
+	unit.HorizontalVelocity, unit.MovementForce, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	legacy.QueueObjectCollision_537610(unit)
 }
 
@@ -126,7 +126,7 @@ func (f *e2eQuestCombatFixture) prepare() error {
 			}
 			continue
 		}
-		e2eLog.Printf("QUEST COMBAT APPROACH BLOCKED: type=%s object=%p pos=%v", f.typeID, obj, obj.PosVec)
+		e2eLog.Printf("QUEST COMBAT APPROACH BLOCKED: type=%s object=%p pos=%v", f.typeID, obj, obj.WorldPosition)
 	}
 	if !found {
 		return fmt.Errorf("Quest combat: no reachable player approach to any stock %s", f.typeID)
@@ -137,7 +137,7 @@ func (f *e2eQuestCombatFixture) prepare() error {
 	e2eQuestPlacePlayer(f.unit, pos)
 	f.playerHP, f.targetHP, f.startFrame = f.unit.HealthData.Cur, f.target.HealthData.Cur, noxServer.Frame()
 	e2eLog.Printf("QUEST COMBAT PREPARED: type=%s stage=%d frame=%d player=%p hp=%d pos=%v target=%p hp=%d pos=%v inventory=%d AI-unchanged=true",
-		f.typeID, state.stage, f.startFrame, f.unit, f.playerHP, pos, f.target, f.targetHP, f.target.PosVec, len(f.items))
+		f.typeID, state.stage, f.startFrame, f.unit, f.playerHP, pos, f.target, f.targetHP, f.target.WorldPosition, len(f.items))
 	f.logState()
 	return nil
 }
@@ -155,7 +155,7 @@ func (f *e2eQuestCombatFixture) logState() {
 	e2eLog.Printf("QUEST COMBAT STATE: type=%s frame=%d player-hp=%d target-hp=%d flags=%#x aggression=%g sight=%g stack=%d action=%s enemy=%p preferred=%p seen=%d can-see=%t distance=%.3f damage-source=%p damage-type=%d damage-frame=%d",
 		f.typeID, noxServer.Frame(), f.unit.HealthData.Cur, f.target.HealthData.Cur, uint32(f.target.Flags()), ud.Aggression, ud.SightRange,
 		ud.AIStackIndex, action, ud.CurrentEnemy, ud.PreferredEnemy, ud.SightTargetCount, f.target.CanSee(f.unit),
-		math.Hypot(float64(f.unit.PosVec.X-f.target.PosVec.X), float64(f.unit.PosVec.Y-f.target.PosVec.Y)), f.target.DamageSource, f.target.DamageType, f.target.DamageFrame)
+		math.Hypot(float64(f.unit.WorldPosition.X-f.target.WorldPosition.X), float64(f.unit.WorldPosition.Y-f.target.WorldPosition.Y)), f.target.DamageSource, f.target.DamageType, f.target.DamageFrame)
 }
 
 func (f *e2eQuestCombatFixture) observe() {
@@ -224,11 +224,11 @@ func (f *e2eQuestCombatFixture) fight() bool {
 		e2eQueueInput(&seat.KeyboardEvent{Key: keybind.KeyA, Pressed: false})
 	}
 	if f.ticks%3 == 0 {
-		delta := f.target.PosVec.Sub(f.unit.PosVec)
+		delta := f.target.WorldPosition.Sub(f.unit.WorldPosition)
 		distance := delta.Len()
-		aim := f.target.PosVec
+		aim := f.target.WorldPosition
 		if distance > 32 && distance < 160 {
-			aim = f.unit.PosVec.Add(delta.Normalize().Mul(160))
+			aim = f.unit.WorldPosition.Add(delta.Normalize().Mul(160))
 		}
 		mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(aim.X), int(aim.Y)))
 		noxClient.ChangeMousePos(mouse, true)
@@ -302,7 +302,7 @@ func (sc *e2eScenario) CheckQuestMinionCombat(typeID, name string) {
 				e2eError(fmt.Errorf("Quest minion reward not released by death: type=%s item=%s holder=%p flags=%#x", f.typeID, item.ObjectTypeC().ID(), item.InvHolder, uint32(item.Flags())))
 				return
 			}
-			e2eLog.Printf("QUEST COMBAT REWARD: minion=%s item=%s object=%p holder=%p pos=%v", f.typeID, item.ObjectTypeC().ID(), item, item.InvHolder, item.PosVec)
+			e2eLog.Printf("QUEST COMBAT REWARD: minion=%s item=%s object=%p holder=%p pos=%v", f.typeID, item.ObjectTypeC().ID(), item, item.InvHolder, item.WorldPosition)
 		}
 	})
 	sc.Screen(name + " defeated and rewards")

@@ -249,7 +249,7 @@ func TestDefaultDamageWorld4E0B30LiveFrameFaultPrefix(t *testing.T) {
 			r.IsZombie = func(*Object) bool { dead = true; return true }
 			r.BuffOff = func(*Object, EnchantID) { buff = true }
 			r.Frame = func() uint32 {
-				if target.DamageSource != source || target.DamageType != uint32(object.DamageClaw) || target.DamageFrame != 77 || (zombie && !dead) || (!zombie && (!buff || target.DamageOrigin != source.PrevPos)) {
+				if target.DamageSource != source || target.DamageType != uint32(object.DamageClaw) || target.DamageFrame != 77 || (zombie && !dead) || (!zombie && (!buff || target.DamageOrigin != source.PreviousPosition)) {
 					t.Error("Frame fault preceded its original attribution prefix")
 				}
 				panic("frame fault")

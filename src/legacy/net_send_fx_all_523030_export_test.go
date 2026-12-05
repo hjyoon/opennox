@@ -53,9 +53,9 @@ func TestNetSendFxAllCliEntry523030KeepsNativePlayerPointers(t *testing.T) {
 		unit, freeUnit := alloc.NewHigh(server.Object{})
 		t.Cleanup(freeUnit)
 		*unit = server.Object{
-			ObjClass:   object.ClassPlayer,
-			PosVec:     unitPos,
-			UpdateData: unsafe.Pointer(update),
+			ObjClass:      object.ClassPlayer,
+			WorldPosition: unitPos,
+			UpdateData:    unsafe.Pointer(update),
 		}
 		pl.PlayerUnit = unit
 		pl.ViewportHalfWidth = 25
@@ -68,7 +68,7 @@ func TestNetSendFxAllCliEntry523030KeepsNativePlayerPointers(t *testing.T) {
 	camera, freeCamera := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeCamera)
 	follow.camera = camera
-	follow.camera.PosVec = types.Ptf(100, 100)
+	follow.camera.WorldPosition = types.Ptf(100, 100)
 	follow.player.StatusFlags = 1
 	follow.player.CameraFollowObj = follow.camera
 	distant := newPlayer(1003, types.Ptf(1000, 1000))

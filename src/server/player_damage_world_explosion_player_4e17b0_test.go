@@ -26,7 +26,7 @@ func TestPlayerDamageWorldExplosionPlayer4E17B0Armor(t *testing.T) {
 					t.Fatal("player barrel explosion rejected")
 				}
 				marker, typ, carry := damageMeleeMarker4E17B0(target)
-				if target.HealthData.Cur != wantHP || armor.HealthData.Cur != 10 || marker != 2 || typ != 7 || carry != .25 || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
+				if target.HealthData.Cur != wantHP || armor.HealthData.Cur != 10 || marker != 2 || typ != 7 || carry != .25 || target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != 7 || target.DamageFrame != 1400 {
 					t.Fatalf("HP=%d/%d armor=%d marker=%d/%d carry=%g source=%p/%p", target.HealthData.Cur, wantHP, armor.HealthData.Cur, marker, typ, carry, target.DamageSource, source)
 				}
 			})
@@ -91,7 +91,7 @@ func TestPlayerDamageWorldExplosionPlayer4E17B0Shield(t *testing.T) {
 			target.Buffs = 1 << playerDamageReflectEnchant4E17B0
 			r := damageFlameRuntime4E17B0(t, 0)
 			r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-				if v != target || pos != source.PrevPos {
+				if v != target || pos != source.PreviousPosition {
 					t.Fatal("barrel shield used missile position")
 				}
 				return front

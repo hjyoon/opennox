@@ -136,7 +136,7 @@ func TestPlayerDamageSourceLessUnitFrontReflectMatchesGAMEEXE4E17B0(t *testing.T
 			w := damageMeleeUnitFixture4E17B0(t, false)
 			w.ObjClass, w.ObjSubClass, w.UpdateData, w.HealthData = row.WeaponClass, 0, nil, nil
 			w.TypeInd, w.ObjOwner = 73, a
-			w.PosVec, w.PrevPos = types.Ptf(20, 0), types.Ptf(-20, 7)
+			w.WorldPosition, w.PreviousPosition = types.Ptf(20, 0), types.Ptf(-20, 7)
 			if row.Player {
 				u := v.UpdateDataPlayer()
 				u.LastHitKind, u.LastHitCode, u.DamageCarryBits, u.ArmorAbsorptionBits = 99, 77, math.Float32bits(.25), math.Float32bits(.5)
@@ -185,9 +185,9 @@ func TestPlayerDamageSourceLessUnitFrontReflectMatchesGAMEEXE4E17B0(t *testing.T
 			}
 			directions, exclusions := 0, 0
 			r.BlockDirection = func(target *Object, pos types.Pointf) bool {
-				want := w.PrevPos
+				want := w.PreviousPosition
 				if reflect && directions == 0 {
-					want = w.PosVec
+					want = w.WorldPosition
 				}
 				if target != v || pos != want {
 					t.Fatal("raw Reflect/ordinary direction snapshot")
@@ -205,7 +205,7 @@ func TestPlayerDamageSourceLessUnitFrontReflectMatchesGAMEEXE4E17B0(t *testing.T
 			}
 			r.BlockSourceOnlyExcluded = func(*Object) bool { t.Fatal("nonnull actor weapon used source-only exclusions"); return false }
 			r.PointFX = func(id int, pos types.Pointf) {
-				if pos != v.PosVec {
+				if pos != v.WorldPosition {
 					t.Fatal("raw Reflect FX position")
 				}
 				trace = append(trace, fmt.Sprintf("fx:%d", id))
@@ -270,7 +270,7 @@ func TestPlayerDamageSourceLessUnitBlocksMatchesGAMEEXE4E17B0(t *testing.T) {
 			var owner *Object
 			w := damageMeleeUnitFixture4E17B0(t, false)
 			w.ObjClass, w.ObjSubClass, w.UpdateData, w.HealthData = row.WeaponClass, 0, nil, nil
-			w.TypeInd, w.ObjOwner, w.PosVec, w.PrevPos = 73, owner, types.Ptf(20, 0), types.Ptf(-20, 7)
+			w.TypeInd, w.ObjOwner, w.WorldPosition, w.PreviousPosition = 73, owner, types.Ptf(20, 0), types.Ptf(-20, 7)
 			mask, weaponFlags, armorFlags := uint32(2), uint32(0), uint32(0x1000000)
 			state := PlayerState16
 			if strings.HasSuffix(row.Mode, "sword") {
@@ -339,7 +339,7 @@ func TestPlayerDamageSourceLessUnitBlocksMatchesGAMEEXE4E17B0(t *testing.T) {
 			r.BlockSourceOnlyExcluded = func(*Object) bool { t.Fatal("nonnull weapon used source-only exclusions"); return false }
 			r.BlockDirection = func(target *Object, pos types.Pointf) bool {
 				marker, kind, _ := damageMeleeMarker4E17B0(v)
-				if target != v || pos != w.PrevPos || marker != 1 || kind != 73 {
+				if target != v || pos != w.PreviousPosition || marker != 1 || kind != 73 {
 					t.Fatal("weapon facing/attribution order")
 				}
 				trace = append(trace, "facing")

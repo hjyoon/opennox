@@ -33,7 +33,7 @@ type skullUpdateNativeDeps54F9A0 struct {
 }
 
 func skullUpdateTargetReachable54FC50(source *Object, deps skullUpdateNativeDeps54F9A0) bool {
-	position := source.PosVec
+	position := source.WorldPosition
 	radius := skullUpdateScanRadius54F9A0
 	rect := types.Rectf{
 		Min: types.Ptf(position.X-radius, position.Y-radius),
@@ -62,8 +62,8 @@ func skullCreateArrowTrapProjectile54FA80(source *Object, projectileType uint32,
 	cosine, sine := SinCosDir(direction)
 	distance := float64(source.Shape.Circle.Radius) + 4.0
 	position := types.Ptf(
-		float32(distance*float64(cosine)+float64(source.PosVec.X)),
-		float32(distance*float64(sine)+float64(source.PosVec.Y)),
+		float32(distance*float64(cosine)+float64(source.WorldPosition.X)),
+		float32(distance*float64(sine)+float64(source.WorldPosition.Y)),
 	)
 
 	projectile := deps.newObject(int(int32(projectileType)))
@@ -73,8 +73,8 @@ func skullCreateArrowTrapProjectile54FA80(source *Object, projectileType uint32,
 	deps.createAt(projectile, source, position)
 	projectile.Direction1 = source.Direction1
 	projectile.Direction2 = source.Direction1
-	projectile.VelVec.X = float32(float64(cosine) * float64(projectile.SpeedCur))
-	projectile.VelVec.Y = float32(float64(sine) * float64(projectile.SpeedCur))
+	projectile.HorizontalVelocity.X = float32(float64(cosine) * float64(projectile.SpeedCur))
+	projectile.HorizontalVelocity.Y = float32(float64(sine) * float64(projectile.SpeedCur))
 
 	mercArcherArrow := uint32(int32(deps.typeByName("MercArcherArrow")))
 	arrowTrap1 := uint32(int32(deps.typeByName("ArrowTrap1")))
@@ -124,9 +124,9 @@ func skullUpdateNative54F9A0(source *Object, deps skullUpdateNativeDeps54F9A0) u
 		skullCreateArrowTrapProjectile54FA80(source, update.ProjectileType, deps)
 		switch uint32(source.TypeInd) {
 		case arrowTrap1:
-			deps.arrowTrapFX(source.PosVec, 1)
+			deps.arrowTrapFX(source.WorldPosition, 1)
 		case arrowTrap2:
-			deps.arrowTrapFX(source.PosVec, 2)
+			deps.arrowTrapFX(source.WorldPosition, 2)
 		}
 		update.FireDelay = 30
 	}

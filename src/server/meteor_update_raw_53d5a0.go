@@ -50,12 +50,12 @@ func MeteorShowerUpdateRaw53D5A0(source *Object, h MeteorShowerRawRuntime53D5A0)
 	direction := int32(h.RandomInt(0, 255))
 	radius := h.RandomFloat(meteorShowerRadiusMinimum53D5A0, meteorShowerRadiusMaximum53D5A0)
 	square := objectForceMul53_52DF80(radius, radius)
-	from := source.PosVec
+	from := source.WorldPosition
 	x := objectForceMul53_52DF80(square, objectForceMemory32_52DF80(h.DirectionFloat(direction*2)))
-	x = objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(source.PosVec.X))
+	x = objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(source.WorldPosition.X))
 	destination := types.Ptf(experienceSpill32TowardZero(x), 0)
 	y := objectForceMul53_52DF80(square, objectForceMemory32_52DF80(h.DirectionFloat(direction*2+1)))
-	y = objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(source.PosVec.Y))
+	y = objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(source.WorldPosition.Y))
 	destination.Y = experienceSpill32TowardZero(y)
 	ray := types.Rectf{Min: from, Max: destination}
 	if uint8(h.TraceRay(&ray, source)) != 0 {
@@ -82,23 +82,23 @@ func MeteorUpdateRaw53D6E0(source *Object, h MeteorRawRuntime53D6E0) {
 	}
 	data := source.UpdateDataMeteor()
 	h.AudioEvent(meteorImpactAudio53D6E0, source)
-	h.MakeScorch(&source.PosVec, meteorImpactScorch53D6E0)
-	h.Earthquake(&source.PosVec, meteorImpactEarthquake53D6E0)
+	h.MakeScorch(&source.WorldPosition, meteorImpactScorch53D6E0)
+	h.Earthquake(&source.WorldPosition, meteorImpactEarthquake53D6E0)
 	if explosion := h.NewObjectByTypeID(meteorImpactExplosionTypeID53D6E0); explosion != nil {
-		h.CreateAt(explosion, nil, source.PosVec)
+		h.CreateAt(explosion, nil, source.WorldPosition)
 	}
 	player := h.FindParentChainPlayer(source)
-	h.DamageUnitsAround(&source.PosVec, meteorImpactOuterRadius53D6E0, meteorImpactInnerRadius53D6E0, int(data.Damage), meteorImpactDamageType53D6E0, player, nil)
+	h.DamageUnitsAround(&source.WorldPosition, meteorImpactOuterRadius53D6E0, meteorImpactInnerRadius53D6E0, int(data.Damage), meteorImpactDamageType53D6E0, player, nil)
 	// All four binary32 spills precede the actual FISTP conversions. Preserve
 	// raw Min/Max order even when conversion overflow reverses the interval.
-	x1 := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(source.PosVec.X), float64(meteorImpactOuterRadius53D6E0)))
-	y1 := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(source.PosVec.Y), float64(meteorImpactOuterRadius53D6E0)))
-	x2 := experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(source.PosVec.X), float64(meteorImpactOuterRadius53D6E0)))
-	y2 := experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(source.PosVec.Y), float64(meteorImpactOuterRadius53D6E0)))
+	x1 := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(source.WorldPosition.X), float64(meteorImpactOuterRadius53D6E0)))
+	y1 := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(source.WorldPosition.Y), float64(meteorImpactOuterRadius53D6E0)))
+	x2 := experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(source.WorldPosition.X), float64(meteorImpactOuterRadius53D6E0)))
+	y2 := experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(source.WorldPosition.Y), float64(meteorImpactOuterRadius53D6E0)))
 	rect := image.Rectangle{
 		Min: image.Pt(int(meteorFloatToInt53D6E0(x1)/meteorImpactWallGridStep53D6E0), int(meteorFloatToInt53D6E0(y1)/meteorImpactWallGridStep53D6E0)),
 		Max: image.Pt(int(meteorFloatToInt53D6E0(x2)/meteorImpactWallGridStep53D6E0), int(meteorFloatToInt53D6E0(y2)/meteorImpactWallGridStep53D6E0)),
 	}
-	h.DamageWalls(rect, &source.PosVec, meteorImpactOuterRadius53D6E0, int(data.Damage), meteorImpactDamageType53D6E0, source)
+	h.DamageWalls(rect, &source.WorldPosition, meteorImpactOuterRadius53D6E0, int(data.Damage), meteorImpactDamageType53D6E0, source)
 	h.DelayedDelete(source)
 }

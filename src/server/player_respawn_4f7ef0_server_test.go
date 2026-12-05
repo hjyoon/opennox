@@ -16,12 +16,12 @@ func TestPlayerRespawnNative4F7EF0KeepsNativePointers(t *testing.T) {
 	playerUnit := &Object{TeamVal: ObjectTeam{ID: 7}}
 	entryPlayer := &Player{PlayerUnit: playerUnit, PlayerInd: 3, DefaultItemsInitialized: 99}
 	livePlayer := &Player{PlayerInd: 5}
-	gate := &Object{PosVec: types.Pointf{X: 9, Y: 10}}
+	gate := &Object{WorldPosition: types.Pointf{X: 9, Y: 10}}
 	update := &PlayerUpdateData{Player: entryPlayer, SoulGate: gate}
 	unit := &Object{
-		UpdateData: unsafe.Pointer(update),
-		PosVec:     types.Pointf{X: 11, Y: 12},
-		Direction1: Dir16(0xff81),
+		UpdateData:    unsafe.Pointer(update),
+		WorldPosition: types.Pointf{X: 11, Y: 12},
+		Direction1:    Dir16(0xff81),
 	}
 	team := &Team{IDVal: 7}
 	crown := &Object{}
@@ -83,7 +83,7 @@ func TestPlayerRespawnNative4F7EF0KeepsNativePointers(t *testing.T) {
 			corpseCenter, corpseDirection = center, direction
 		},
 		soulGatePoint: func(got *Object, output *types.Pointf) {
-			if got != gate || *output != unit.PosVec {
+			if got != gate || *output != unit.WorldPosition {
 				t.Fatalf("soul gate input = %p/%+v", got, *output)
 			}
 			*output = types.Pointf{X: 21, Y: 22}
@@ -133,8 +133,8 @@ func TestPlayerRespawnNative4F7EF0KeepsNativePointers(t *testing.T) {
 	if !madeItems || entryPlayer.DefaultItemsInitialized != 0 || update.RespawnMarkers[livePlayer.PlayerInd] != 0xfa {
 		t.Fatalf("respawn state: items=%v done=%d marker=%02x", madeItems, entryPlayer.DefaultItemsInitialized, update.RespawnMarkers[livePlayer.PlayerInd])
 	}
-	if corpseCenter != &unit.PosVec || corpseDirection != -127 {
-		t.Fatalf("corpse args = %p/%d, want %p/-127", corpseCenter, corpseDirection, &unit.PosVec)
+	if corpseCenter != &unit.WorldPosition || corpseDirection != -127 {
+		t.Fatalf("corpse args = %p/%d, want %p/-127", corpseCenter, corpseDirection, &unit.WorldPosition)
 	}
 	if moved != unit || movedTo != (types.Pointf{X: 21, Y: 22}) {
 		t.Fatalf("move = %p/%+v", moved, movedTo)
@@ -160,7 +160,7 @@ func TestPlayerRespawnResultLow4F7EF0NarrowsOnlyAtABI(t *testing.T) {
 }
 
 func TestSoulGateRespawnPointNative4F80C0UsesLiveNativePosition(t *testing.T) {
-	gate := &Object{PosVec: types.Pointf{X: 1, Y: 2}}
+	gate := &Object{WorldPosition: types.Pointf{X: 1, Y: 2}}
 	output := types.Pointf{X: -1, Y: -1}
 	var centerPointer *types.Pointf
 	result := soulGateRespawnPointNative4F80C0(gate, &output, soulGateRespawnPointNativeDeps4F80C0{
@@ -178,7 +178,7 @@ func TestSoulGateRespawnPointNative4F80C0UsesLiveNativePosition(t *testing.T) {
 			return 0
 		},
 	})
-	if result != 0 || centerPointer != &gate.PosVec || output != (types.Pointf{X: 3, Y: 4}) {
+	if result != 0 || centerPointer != &gate.WorldPosition || output != (types.Pointf{X: 3, Y: 4}) {
 		t.Fatalf("result=%d center=%p output=%+v", result, centerPointer, output)
 	}
 }

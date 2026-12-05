@@ -75,7 +75,7 @@ func TestDefaultDamagePlayerPierceNative4E0B30HPAndOwnerReport(t *testing.T) {
 				}
 				target.UpdateData, target.HealthData = unsafe.Pointer(ud), hp
 				source.TypeInd, source.ObjClass, source.ObjFlags, source.UpdateData = 72, object.ClassPlayer, 0, unsafe.Pointer(playerUD)
-				source.PrevPos = types.Ptf(44, 7)
+				source.PreviousPosition = types.Ptf(44, 7)
 				playerUD.Player, playerUD.State, player.PlayerInd = player, server.PlayerState13, 7
 				// Also prove an owned unit's real HP wire report. GameplayFlag1
 				// admits this ranged self-owned hit, as in the original prefix.
@@ -85,7 +85,7 @@ func TestDefaultDamagePlayerPierceNative4E0B30HPAndOwnerReport(t *testing.T) {
 				if pure {
 					arrow.ObjClass = object.ClassMissile
 				}
-				arrow.ObjOwner, arrow.PrevPos = source, types.Ptf(20, 0)
+				arrow.ObjOwner, arrow.PreviousPosition = source, types.Ptf(20, 0)
 				for _, pointer := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), unsafe.Pointer(arrow), target.UpdateData, source.UpdateData, unsafe.Pointer(player), unsafe.Pointer(hp), arrow.InitData} {
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {
 						t.Fatalf("pointer=%p, want above 4 GiB", pointer)
@@ -102,9 +102,9 @@ func TestDefaultDamagePlayerPierceNative4E0B30HPAndOwnerReport(t *testing.T) {
 					return 1
 				}
 				t.Cleanup(func() { s.NetSendPacketXxx = previousSend })
-				wantPos := source.PrevPos
+				wantPos := source.PreviousPosition
 				if pure {
-					wantPos = arrow.PrevPos
+					wantPos = arrow.PreviousPosition
 				}
 				for hit, wantHP := range []uint16{57, 54, 51} {
 					if !target.CallDamage(source, arrow, 3, object.DamageImpale) || hp.Cur != wantHP || ud.LastHitKind != 1 || ud.LastHitCode != 529 ||

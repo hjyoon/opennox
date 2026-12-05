@@ -305,20 +305,20 @@ func (s *serverAIPaths) IndexObject(obj *Object) {
 	}
 
 	var (
-		shape  Shape
-		zSize1 float32
-		zSize2 float32
+		savedShape     Shape
+		savedHeightMin float32
+		savedHeightMax float32
 	)
 	if dangerous {
 		// GAME.EXE copies exactly Shape plus the two Z-size words (60 bytes).
 		// A raw +172 copy is valid only for PE32 and corrupts the native object
 		// layout once pointers widen, so keep the same fields by type instead.
-		shape, zSize1, zSize2 = obj.Shape, obj.ZSize1, obj.ZSize2
+		savedShape, savedHeightMin, savedHeightMax = obj.Shape, obj.CollisionHeightMin, obj.CollisionHeightMax
 		aiPathExpandDangerousShape50B2C0(&obj.Shape)
 		obj.UpdateColliderAtCurrentPosition_4E7290()
 	}
 
-	minX, minY, maxX, maxY := aiPathGridBounds50AFA0(obj.CollideP1, obj.CollideP2)
+	minX, minY, maxX, maxY := aiPathGridBounds50AFA0(obj.CollisionBoundsMin, obj.CollisionBoundsMax)
 	for y := minY; y <= maxY; y++ {
 		for x := minX; x <= maxX; x++ {
 			cell := s.MapIndex(int(x), int(y))
@@ -347,7 +347,7 @@ func (s *serverAIPaths) IndexObject(obj *Object) {
 	}
 
 	if dangerous {
-		obj.Shape, obj.ZSize1, obj.ZSize2 = shape, zSize1, zSize2
+		obj.Shape, obj.CollisionHeightMin, obj.CollisionHeightMax = savedShape, savedHeightMin, savedHeightMax
 		obj.UpdateColliderAtCurrentPosition_4E7290()
 	}
 }
@@ -393,7 +393,7 @@ func (s *serverAIPaths) traversalObjectAtNode_50AEA0(node *AIVisitNode, outPos *
 	if obj == nil || !obj.Flags().Has(object.FlagEnabled) {
 		return false
 	}
-	*outPos = obj.PosVec
+	*outPos = obj.WorldPosition
 	*outNetCode = obj.NetCode
 	return true
 }
@@ -553,8 +553,8 @@ func (s *serverAIPaths) RebuildPathMapIndex_50AFA0() {
 		if class.Has(object.ClassDoor) {
 			continue
 		}
-		x := aiPathGridCell50AFA0(it.PosVec.X)
-		y := aiPathGridCell50AFA0(it.PosVec.Y)
+		x := aiPathGridCell50AFA0(it.WorldPosition.X)
+		y := aiPathGridCell50AFA0(it.WorldPosition.Y)
 		switch {
 		case class.Has(object.ClassHole):
 			if cell := s.MapIndex(int(x), int(y)); cell != nil {
@@ -577,7 +577,7 @@ func (s *serverAIPaths) RebuildPathMapIndex_50AFA0() {
 			if flags.HasAny(object.FlagBelow | object.FlagAllowOverlap | object.FlagNoCollide) {
 				continue
 			}
-			minX, minY, maxX, maxY := aiPathGridBounds50AFA0(it.CollideP1, it.CollideP2)
+			minX, minY, maxX, maxY := aiPathGridBounds50AFA0(it.CollisionBoundsMin, it.CollisionBoundsMax)
 			for cy := minY; cy <= maxY; cy++ {
 				for cx := minX; cx <= maxX; cx++ {
 					cell := s.MapIndex(int(cx), int(cy))
@@ -601,8 +601,8 @@ func (s *serverAIPaths) RebuildPathMapIndex_50AFA0() {
 	}
 	for wp := s.s.WPs.First(); wp != nil; wp = wp.WpNext {
 		if wp.HasAnyLinkFlag_579EE0(0x80) {
-			x := aiPathGridCell50AFA0(wp.PosVec.X)
-			y := aiPathGridCell50AFA0(wp.PosVec.Y)
+			x := aiPathGridCell50AFA0(wp.WorldPosition.X)
+			y := aiPathGridCell50AFA0(wp.WorldPosition.Y)
 			if cell := s.MapIndex(int(x), int(y)); cell != nil {
 				cell.Flags |= AIIndexWaypoint
 			}
@@ -683,8 +683,8 @@ func (s *serverAIPaths) TraversalTargetCell_50AC20(node *AIVisitNode, out *[2]ui
 		}
 		targ := obj.TransporterTarget()
 		if targ != nil && obj.Flags().Has(object.FlagEnabled) {
-			out[0] = aiPathTargetCell50AC20(targ.PosVec.X)
-			out[1] = aiPathTargetCell50AC20(targ.PosVec.Y)
+			out[0] = aiPathTargetCell50AC20(targ.WorldPosition.X)
+			out[1] = aiPathTargetCell50AC20(targ.WorldPosition.Y)
 			return 1
 		}
 		return 0
@@ -695,8 +695,8 @@ func (s *serverAIPaths) TraversalTargetCell_50AC20(node *AIVisitNode, out *[2]ui
 		}
 		targ := obj.ElevatorLink()
 		if targ != nil && obj.Flags().Has(object.FlagEnabled) {
-			out[0] = aiPathTargetCell50AC20(targ.PosVec.X)
-			out[1] = aiPathTargetCell50AC20(targ.PosVec.Y)
+			out[0] = aiPathTargetCell50AC20(targ.WorldPosition.X)
+			out[1] = aiPathTargetCell50AC20(targ.WorldPosition.Y)
 			return 1
 		}
 		return 0
@@ -707,8 +707,8 @@ func (s *serverAIPaths) TraversalTargetCell_50AC20(node *AIVisitNode, out *[2]ui
 		}
 		targ := obj.ElevatorLink()
 		if targ != nil && obj.Flags().Has(object.FlagEnabled) {
-			out[0] = aiPathTargetCell50AC20(targ.PosVec.X)
-			out[1] = aiPathTargetCell50AC20(targ.PosVec.Y)
+			out[0] = aiPathTargetCell50AC20(targ.WorldPosition.X)
+			out[1] = aiPathTargetCell50AC20(targ.WorldPosition.Y)
 			return 1
 		}
 		return 0

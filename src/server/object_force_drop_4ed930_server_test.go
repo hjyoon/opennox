@@ -32,7 +32,7 @@ func TestObjectForceDrop4ED930NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
 		{"Pointf size", unsafe.Sizeof(types.Pointf{}), 8},
 		{"Pointf.X", unsafe.Offsetof(types.Pointf{}.X), 0},
 		{"Pointf.Y", unsafe.Offsetof(types.Pointf{}.Y), 4},
@@ -45,7 +45,7 @@ func TestObjectForceDrop4ED930NativeLayout(t *testing.T) {
 }
 
 func TestObjectForceDropNative4ED930UsesNativeObjectsAndLocalPoint(t *testing.T) {
-	owner := &Object{PosVec: types.Pointf{X: 10, Y: -20}}
+	owner := &Object{WorldPosition: types.Pointf{X: 10, Y: -20}}
 	item := &Object{TypeInd: 0x1234}
 	events := make([]string, 0, 2)
 	deps := defaultObjectForceDropNativeDeps4ED930()
@@ -56,12 +56,12 @@ func TestObjectForceDropNative4ED930UsesNativeObjectsAndLocalPoint(t *testing.T)
 		if math.Float32bits(radius) != 0x42480000 || gotOwner != owner {
 			t.Fatalf("helper = %08x/%p, want 42480000/%p", math.Float32bits(radius), gotOwner, owner)
 		}
-		if output == &owner.PosVec {
+		if output == &owner.WorldPosition {
 			t.Fatal("helper output aliases owner position")
 		}
 		helperOutput = output
 		*output = types.Pointf{X: 31, Y: 41}
-		owner.PosVec = types.Pointf{X: 99, Y: 100}
+		owner.WorldPosition = types.Pointf{X: 99, Y: 100}
 		return returned
 	}
 	deps.dispatch = func(gotOwner, gotItem *Object, point *types.Pointf) int32 {

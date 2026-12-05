@@ -16,15 +16,15 @@ func TestElevatorBoardingObservationCopiesLiveValuesWithoutMutation(t *testing.T
 	playerData := server.PlayerUpdateData{State: server.PlayerState13}
 	player := &server.Object{
 		ObjClass: object.ClassPlayer, ObjFlags: object.FlagActive | object.FlagOnObject,
-		ScriptIDVal: 1000000001, PosVec: types.Ptf(99, 199), NewPos: types.Ptf(100, 200),
-		ForceVec:  types.Ptf(-3, 4),
-		Elevation: 4, VerticalSpeed: -0.5, HealthData: &health, UpdateData: unsafe.Pointer(&playerData),
+		ScriptIDVal: 1000000001, WorldPosition: types.Ptf(99, 199), NextPosition: types.Ptf(100, 200),
+		MovementForce: types.Ptf(-3, 4),
+		Elevation:     4, VerticalSpeed: -0.5, HealthData: &health, UpdateData: unsafe.Pointer(&playerData),
 	}
 	player.Shape.Kind, player.Shape.Circle.Radius = server.ShapeKindCircle, 10
 	data := server.ElevatorUpdateData{ShaftExtent: 201, MovementState: 3, PlatformHeight: 20}
 	elevator := &server.Object{
 		ObjClass: object.ClassElevator, ObjFlags: object.FlagEnabled, Extent: 200,
-		ScriptIDVal: 1000052653, PosVec: types.Ptf(100, 200), NewPos: types.Ptf(100, 200),
+		ScriptIDVal: 1000052653, WorldPosition: types.Ptf(100, 200), NextPosition: types.Ptf(100, 200),
 		UpdateData: unsafe.Pointer(&data),
 	}
 	elevator.Shape.Kind = server.ShapeKindBox
@@ -46,7 +46,7 @@ func TestElevatorBoardingObservationCopiesLiveValuesWithoutMutation(t *testing.T
 		t.Fatalf("missing original boarding-height observations: %+v", got)
 	}
 	data.PlatformHeight, player.Elevation, health.Cur = 42, 40, 3
-	player.PosVec.X, elevator.Shape.Box.Width = 600, 64
+	player.WorldPosition.X, elevator.Shape.Box.Width = 600, 64
 	if got.Height != 20 || got.Player.Z != 4 || got.PlayerHealth != 17 || got.Player.Pos.X != 99 || got.Elevator.Shape.Box.Width != 32 {
 		t.Fatal("later world updates must not change an earlier observation")
 	}

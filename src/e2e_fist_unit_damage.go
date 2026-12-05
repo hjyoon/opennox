@@ -50,7 +50,7 @@ func (f *e2eFistUnitFixture) prepareUnits() {
 		e2eError(fmt.Errorf("Fist unit fixture requires a live host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})
@@ -64,7 +64,7 @@ func (f *e2eFistUnitFixture) prepareUnits() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.npc, nil, origin.Add(direction.Mul(112)))
 	noxServer.ObjectsAddPending()
 	if !e2eObjectInWorld(f.npc) || f.npc.HealthData == nil || f.npc.UpdateData == nil || f.npc.Damage == nil ||
@@ -141,7 +141,7 @@ func (f *e2eFistUnitFixture) castUnitSpell() {
 	f.wire, f.scriptID, f.frame = f.fist.NetCode, f.fist.ScriptIDVal, noxServer.Frame()
 	data := (*server.FistUpdateData)(f.fist.UpdateData)
 	if !e2eFistInWorld(f.fist, f.wire, f.scriptID) || f.fist.ObjectTypeC().ID() != f.typeID ||
-		f.fist.Class() != object.ClassSimple || f.fist.ObjOwner != f.unit || f.fist.PosVec != f.prop.PosVec ||
+		f.fist.Class() != object.ClassSimple || f.fist.ObjOwner != f.unit || f.fist.WorldPosition != f.prop.WorldPosition ||
 		data == nil || data.Damage != f.damage || f.fist.Elevation != 255 ||
 		f.fist.VerticalSpeed != float32(-noxServer.Balance.Float("FistSpeed")) || f.fist.BounceScaleBits != 0x41100000 {
 		e2eError(fmt.Errorf("Fist unit cast native type/ownership/damage/physics mismatch"))

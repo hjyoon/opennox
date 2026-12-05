@@ -206,8 +206,8 @@ func TestChakramRetargetOriginal4EB250(t *testing.T) {
 						for i, value := range in.Objects {
 							obj := objects[i]
 							obj.ObjClass, obj.ObjFlags = object.Class(value.Class), object.Flags(value.Flags)
-							obj.PosVec = types.Ptf(math.Float32frombits(value.Pos[0]), math.Float32frombits(value.Pos[1]))
-							obj.VelVec = types.Ptf(math.Float32frombits(value.Vel[0]), math.Float32frombits(value.Vel[1]))
+							obj.WorldPosition = types.Ptf(math.Float32frombits(value.Pos[0]), math.Float32frombits(value.Pos[1]))
+							obj.HorizontalVelocity = types.Ptf(math.Float32frombits(value.Vel[0]), math.Float32frombits(value.Vel[1]))
 							if unsafe.Sizeof(uintptr(0)) == 4 {
 								// These initial pointer cells still contain raw canary words,
 								// including 0x300be6c1 at UpdateData. Clear only bytes
@@ -233,7 +233,7 @@ func TestChakramRetargetOriginal4EB250(t *testing.T) {
 						observe := func() chakramOriginalState4EB250 {
 							out := chakramOriginalState4EB250{Objects: make([]chakramOriginalObject4EB250, len(objects)), Updates: make([]chakramOriginalUpdate4EB250, len(updates))}
 							for i, obj := range objects {
-								out.Objects[i] = chakramOriginalObject4EB250{Class: uint32(obj.ObjClass), Flags: uint32(obj.ObjFlags), Pos: [2]uint32{math.Float32bits(obj.PosVec.X), math.Float32bits(obj.PosVec.Y)}, Speed: math.Float32bits(obj.SpeedCur), Vel: [2]uint32{math.Float32bits(obj.VelVec.X), math.Float32bits(obj.VelVec.Y)}, Owner: role(obj.ObjOwner), Update: updateRole(obj.UpdateData)}
+								out.Objects[i] = chakramOriginalObject4EB250{Class: uint32(obj.ObjClass), Flags: uint32(obj.ObjFlags), Pos: [2]uint32{math.Float32bits(obj.WorldPosition.X), math.Float32bits(obj.WorldPosition.Y)}, Speed: math.Float32bits(obj.SpeedCur), Vel: [2]uint32{math.Float32bits(obj.HorizontalVelocity.X), math.Float32bits(obj.HorizontalVelocity.Y)}, Owner: role(obj.ObjOwner), Update: updateRole(obj.UpdateData)}
 							}
 							for i, update := range updates {
 								out.Updates[i] = chakramOriginalUpdate4EB250{Last: role(update.LastHit), State: update.ReturnState}
@@ -254,10 +254,10 @@ func TestChakramRetargetOriginal4EB250(t *testing.T) {
 									obj.SpeedCur = math.Float32frombits(*change.Speed)
 								}
 								if change.Pos != nil {
-									obj.PosVec = types.Ptf(math.Float32frombits(change.Pos[0]), math.Float32frombits(change.Pos[1]))
+									obj.WorldPosition = types.Ptf(math.Float32frombits(change.Pos[0]), math.Float32frombits(change.Pos[1]))
 								}
 								if change.Vel != nil {
-									obj.VelVec = types.Ptf(math.Float32frombits(change.Vel[0]), math.Float32frombits(change.Vel[1]))
+									obj.HorizontalVelocity = types.Ptf(math.Float32frombits(change.Vel[0]), math.Float32frombits(change.Vel[1]))
 								}
 								if change.Owner != nil {
 									obj.ObjOwner = at(*change.Owner)
@@ -349,7 +349,7 @@ func TestChakramRetargetOriginal4EB250(t *testing.T) {
 								}
 								pointObject := -1
 								for i, obj := range objects {
-									if point == &obj.PosVec {
+									if point == &obj.WorldPosition {
 										pointObject = i
 									}
 								}
@@ -428,9 +428,9 @@ func TestChakramRetargetOriginal4EB250(t *testing.T) {
 							} else {
 								switch in.PointOffset {
 								case 56:
-									point = &at(in.Point).PosVec
+									point = &at(in.Point).WorldPosition
 								case 80:
-									point = &at(in.Point).VelVec
+									point = &at(in.Point).HorizontalVelocity
 								default:
 									t.Fatal("unknown original point offset")
 								}

@@ -89,7 +89,7 @@ func moonglowOriginalRun531A00(t *testing.T, input moonglowOriginalInput531A00) 
 	}
 	for i, o := range objects {
 		o.ObjClass, o.ObjFlags = object.Class(input.Classes[i]), object.Flags(input.Flags[i])
-		o.PosVec = types.Ptf(math.Float32frombits(input.Positions[i][0]), math.Float32frombits(input.Positions[i][1]))
+		o.WorldPosition = types.Ptf(math.Float32frombits(input.Positions[i][0]), math.Float32frombits(input.Positions[i][1]))
 		if input.ObjectUpdates[i] >= 0 {
 			o.UpdateData = unsafe.Pointer(updates[input.ObjectUpdates[i]])
 		}
@@ -146,7 +146,7 @@ func moonglowOriginalRun531A00(t *testing.T, input moonglowOriginalInput531A00) 
 		var cursors [3][2]int32
 		for i, o := range objects {
 			classes[i], flags[i] = uint32(o.ObjClass), uint32(o.ObjFlags)
-			positions[i] = [2]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y)}
+			positions[i] = [2]uint32{math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y)}
 			objectUpdates[i] = udIndex(o.UpdateData)
 		}
 		for i, o := range updates {
@@ -157,7 +157,7 @@ func moonglowOriginalRun531A00(t *testing.T, input moonglowOriginalInput531A00) 
 		return map[string]any{"target": index(record.Target), "level": record.Level, "visual": index(stored), "classes": classes, "flags": flags, "positions": positions, "object_updates": objectUpdates, "players": playerRefs, "player_flags": playerFlags, "cursors": cursors}
 	}
 	if input.Kind == "create" && input.Allocated >= 0 {
-		ob[input.Allocated].allow(unsafe.Pointer(&objects[input.Allocated].PosVec), unsafe.Sizeof(objects[input.Allocated].PosVec))
+		ob[input.Allocated].allow(unsafe.Pointer(&objects[input.Allocated].WorldPosition), unsafe.Sizeof(objects[input.Allocated].WorldPosition))
 	}
 	switch input.Mutation.Action {
 	case "target-b", "target-monster", "target-nil":
@@ -234,7 +234,7 @@ func moonglowOriginalRun531A00(t *testing.T, input moonglowOriginalInput531A00) 
 		NewObject: func(name string) *Object { event("new", []any{name}); return obj(input.Allocated) },
 		CreateAt: func(visual, owner *Object, position types.Pointf) {
 			event("create", []any{index(visual), index(owner), math.Float32bits(position.X), math.Float32bits(position.Y)})
-			visual.PosVec = position
+			visual.WorldPosition = position
 		},
 		ApplyBuff: func(target *Object, buff EnchantID, duration int16, power int8) {
 			event("apply", []any{index(target), buff, duration, power})

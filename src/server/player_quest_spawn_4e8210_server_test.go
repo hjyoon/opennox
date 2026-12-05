@@ -16,8 +16,8 @@ func playerQuestSpawnTestPlayerUnit4E8210(gate *Object, field76 uint32, questExi
 func TestPlayerQuestSpawnNative4E8210UsesNamedFields(t *testing.T) {
 	data1 := &SoulGateCollideData{LastUsedFrame: 3}
 	data2 := &SoulGateCollideData{LastUsedFrame: 0x80000000}
-	gate1 := &Object{PosVec: types.Pointf{X: 1, Y: 2}, CollideData: unsafe.Pointer(data1)}
-	gate2 := &Object{PosVec: types.Pointf{
+	gate1 := &Object{WorldPosition: types.Pointf{X: 1, Y: 2}, CollideData: unsafe.Pointer(data1)}
+	gate2 := &Object{WorldPosition: types.Pointf{
 		X: math.Float32frombits(0x80000000),
 		Y: math.Float32frombits(0x7fa12345),
 	}, CollideData: unsafe.Pointer(data2)}
@@ -34,9 +34,9 @@ func TestPlayerQuestSpawnNative4E8210UsesNamedFields(t *testing.T) {
 			if math.Float32bits(radius) != 0x42700000 {
 				t.Fatalf("radius bits = %#x", math.Float32bits(radius))
 			}
-			if math.Float32bits(pos.X) != math.Float32bits(gate2.PosVec.X) || math.Float32bits(pos.Y) != math.Float32bits(gate2.PosVec.Y) {
+			if math.Float32bits(pos.X) != math.Float32bits(gate2.WorldPosition.X) || math.Float32bits(pos.Y) != math.Float32bits(gate2.WorldPosition.Y) {
 				t.Fatalf("source position bits = (%#x, %#x), want (%#x, %#x)",
-					math.Float32bits(pos.X), math.Float32bits(pos.Y), math.Float32bits(gate2.PosVec.X), math.Float32bits(gate2.PosVec.Y))
+					math.Float32bits(pos.X), math.Float32bits(pos.Y), math.Float32bits(gate2.WorldPosition.X), math.Float32bits(gate2.WorldPosition.Y))
 			}
 			return want
 		},
@@ -131,7 +131,7 @@ func TestPlayerQuestSpawnNativeLayout4E8210(t *testing.T) {
 	if got := unsafe.Offsetof(PlayerUpdateData{}.SoulGate); got != wantSoulGate {
 		t.Fatalf("PlayerUpdateData.SoulGate offset = %d, want %d", got, wantSoulGate)
 	}
-	if got := unsafe.Offsetof(Object{}.PosVec); got != wantPos {
+	if got := unsafe.Offsetof(Object{}.WorldPosition); got != wantPos {
 		t.Fatalf("Object.PosVec offset = %d, want %d", got, wantPos)
 	}
 	if got := unsafe.Offsetof(Object{}.CollideData); got != wantCollideData {

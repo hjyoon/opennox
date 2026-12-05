@@ -76,7 +76,7 @@ func enterObserverMode_4E6860(
 			typeID := uint32(owned.TypeInd)
 			if typeID == crownTypeID {
 				owner := player.PlayerUnit
-				hooks.dropCrown(owner, owned, &owner.PosVec)
+				hooks.dropCrown(owner, owned, &owner.WorldPosition)
 			} else if typeID == hooks.gameBallID() {
 				flags := owned.ObjFlags &^ object.FlagNoCollide
 				owned.DamageSource = nil
@@ -85,7 +85,7 @@ func enterObserverMode_4E6860(
 				hooks.gameBallDropped()
 			} else if owned.ObjClass&object.ClassFlag != 0 {
 				owner := player.PlayerUnit
-				hooks.dropFlag(owner, owned, &owner.PosVec)
+				hooks.dropFlag(owner, owned, &owner.WorldPosition)
 			}
 			// Drop and owner callbacks may rewrite the owned list.
 			owned = owned.OwnedNext
@@ -105,8 +105,8 @@ func enterObserverMode_4E6860(
 	hooks.inform(ntype.PlayerInd(player.PlayerInd), 12, uint32(showJumpPrompt))
 	hooks.applyInvisible(unit)
 	unit.ObjFlags |= object.FlagNoCollide
-	player.ViewCenterPos.X = unit.PosVec.X
-	player.ViewCenterPos.Y = unit.PosVec.Y
+	player.ViewCenterPos.X = unit.WorldPosition.X
+	player.ViewCenterPos.Y = unit.WorldPosition.Y
 	hooks.unlockCamera(unit)
 	if hooks.gameFlag(noxflags.GameModeCoop) {
 		player.ObserverFreeCamera = 1

@@ -37,7 +37,7 @@ func (f *e2eLockFixture) prepare() {
 		e2eError(fmt.Errorf("Lock requires a live unenchanted host"))
 		return
 	}
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
 		e2eError(err)
@@ -57,7 +57,7 @@ func (f *e2eLockFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.npc = noxServer.NewObjectByTypeID("NPC")
 	if f.npc == nil || f.npc.UpdateData == nil || f.npc.HealthData == nil {
 		e2eError(fmt.Errorf("Lock requires a stock NPC caster"))
@@ -201,7 +201,7 @@ func (f *e2eLockFixture) cleanup() {
 	}
 	noxServer.DelayedDelete(f.npc)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Five normal script API levels, live stock Doors and a stock idle NPC. No

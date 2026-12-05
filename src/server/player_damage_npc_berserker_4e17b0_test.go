@@ -37,7 +37,7 @@ func TestPlayerDamageNPCBerserker4E17B0FractionalCarry(t *testing.T) {
 		}
 		if target.HealthData.Cur != hit.hp || math.Float32frombits(ud.DamageCarryBits) != hit.carry ||
 			ud.LastHitKind != 2 || ud.LastHitCode != uint32(object.DamageCrush) ||
-			target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 1400 {
+			target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 1400 {
 			t.Fatalf("charge %d HP=%d carry=%g marker=%d/%d", i, target.HealthData.Cur, math.Float32frombits(ud.DamageCarryBits), ud.LastHitKind, ud.LastHitCode)
 		}
 	}
@@ -165,7 +165,7 @@ func TestPlayerDamageNPCBerserker4E17B0ShieldFrontRear(t *testing.T) {
 				return false
 			}
 			r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-				if v != target || pos != source.PrevPos {
+				if v != target || pos != source.PreviousPosition {
 					t.Fatal("shield needs prior attack position")
 				}
 				return front

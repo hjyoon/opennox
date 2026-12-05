@@ -32,7 +32,7 @@ func TestMeteorCastNativeServiceUsesCSharedCache52D9D0(t *testing.T) {
 	defer freeFirst()
 	owner, freeOwner := alloc.NewHigh(server.Object{OwnedFirst: first})
 	defer freeOwner()
-	caster, freeCaster := alloc.NewHigh(server.Object{PosVec: types.Ptf(10, 20)})
+	caster, freeCaster := alloc.NewHigh(server.Object{WorldPosition: types.Ptf(10, 20)})
 	defer freeCaster()
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{Obj: first, Pos: types.Ptf(30, 40)})
 	defer freeArg()
@@ -41,7 +41,7 @@ func TestMeteorCastNativeServiceUsesCSharedCache52D9D0(t *testing.T) {
 	*last = server.Object{TypeInd: 321}
 	*first = server.Object{TypeInd: 99, OwnedNext: last}
 	*owner = server.Object{OwnedFirst: first}
-	*caster = server.Object{PosVec: types.Ptf(10, 20)}
+	*caster = server.Object{WorldPosition: types.Ptf(10, 20)}
 	*arg = server.SpellAcceptArg{Obj: first, Pos: types.Ptf(30, 40)}
 	cache := MeteorTypeCache_833B90()
 	retired := retiredMeteorTypeCache52D9D0()

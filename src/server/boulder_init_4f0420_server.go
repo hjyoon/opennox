@@ -10,10 +10,10 @@ import "math"
 func BoulderInit4F0420(unit *Object) *Object {
 	return boulderInit4F0420(unit, boulderInitHooks4F0420[*Object, uint32]{
 		loadSourceX: func(unit *Object) uint32 {
-			return math.Float32bits(unit.PosVec.X)
+			return math.Float32bits(unit.WorldPosition.X)
 		},
 		loadSourceY: func(unit *Object) uint32 {
-			return math.Float32bits(unit.PosVec.Y)
+			return math.Float32bits(unit.WorldPosition.Y)
 		},
 		storeTargetX: func(unit *Object, value uint32) {
 			unit.ReferencePos.X = math.Float32frombits(value)

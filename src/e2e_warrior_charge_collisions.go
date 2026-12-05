@@ -27,7 +27,7 @@ type e2eWarriorChargeCollision struct {
 // The starting circle and approach are clear; the aiming ray crosses the wall.
 func e2eWarriorChargeWallLane(unit *server.Object) (types.Pointf, types.Pointf, *server.Wall, error) {
 	walls := noxServer.Walls.All()
-	original := unit.PosVec
+	original := unit.WorldPosition
 	sort.SliceStable(walls, func(i, j int) bool {
 		return walls[i].Pos().Sub(original).Len() < walls[j].Pos().Sub(original).Len()
 	})
@@ -80,7 +80,7 @@ func (f *e2eWarriorChargeCollision) prepare() {
 			return
 		}
 	} else if f.kind == "npc" {
-		pos0, direction, err := e2eWarriorAbilityArena(unit.PosVec, unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool {
+		pos0, direction, err := e2eWarriorAbilityArena(unit.WorldPosition, unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool {
 			return e2eWarriorLaneClear(unit, from, to)
 		})
 		if err != nil {
@@ -110,7 +110,7 @@ func (f *e2eWarriorChargeCollision) prepare() {
 		e2eLog.Printf("CHARGE NPC FIXTURE: unit=%p update=%p callback=%p class=%#x subclass=%#x HP=%d armor=%g expected=%d pos=%v",
 			target, target.UpdateData, target.Damage, uint32(target.Class()), uint32(target.SubClass()), f.health, armor, f.expectedDamage, aim)
 	} else {
-		pos0, direction, err := e2eWarriorAbilityArena(unit.PosVec, unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool {
+		pos0, direction, err := e2eWarriorAbilityArena(unit.WorldPosition, unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool {
 			return e2eWarriorLaneClear(unit, from, to)
 		})
 		if err != nil {
@@ -147,7 +147,7 @@ func (f *e2eWarriorChargeCollision) prepare() {
 		}
 		asObjectS(target).SetMaxHealth(2000)
 		asObjectS(target).SetPos(aim)
-		target.VelVec, target.ForceVec, target.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		target.HorizontalVelocity, target.MovementForce, target.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		f.targets, f.health = []*server.Object{target}, target.HealthData.Cur
 		armor := math.Float32frombits(target.UpdateDataPlayer().ArmorAbsorptionBits)
 		carry := math.Float32frombits(target.UpdateDataPlayer().DamageCarryBits)
@@ -156,8 +156,8 @@ func (f *e2eWarriorChargeCollision) prepare() {
 		e2eLog.Printf("CHARGE PLAYER FIXTURE: index=%d unit=%p update=%p player=%p HP=%d armor=%g expected=%d pos=%v", index, target, target.UpdateData, f.targetPlayer, f.health, armor, f.expectedDamage, aim)
 	}
 	asObjectS(unit).SetPos(pos)
-	unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
-	f.origin, f.targetOrigin, f.playerHealth = unit.PosVec, aim, unit.HealthData.Cur
+	unit.HorizontalVelocity, unit.MovementForce, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.origin, f.targetOrigin, f.playerHealth = unit.WorldPosition, aim, unit.HealthData.Cur
 	if f.wall != nil {
 		f.expectedDamage = uint16(max(1, int32(math.RoundToEven(float64(float32(noxServer.Balance.Float("BerserkerPainRatio")*float64(f.playerHealth)))))))
 		e2eLog.Printf("CHARGE WALL FIXTURE: wall=%p grid=%v tile=%d flags=%#x HP=%d expected=%d from=%v aim=%v", f.wall, f.wall.GridPos(), f.wall.TileIndex,
@@ -215,7 +215,7 @@ func (sc *e2eScenario) CheckWarriorChargeCollision(kind, name string) {
 				targetHP = f.targets[0].HealthData.Cur
 			}
 			e2eLog.Printf("CHARGE COLLISION: kind=%s attempt=%d frame=%d player-HP=%d->%d target-HP=%d->%d expected=%d held=%t wall=%p pos=%v->%v", kind, attempt, noxServer.Frame(), f.playerHealth, f.unit.HealthData.Cur,
-				f.health, targetHP, f.expectedDamage, f.unit.HasEnchant(server.ENCHANT_HELD), f.unit.UpdateDataPlayer().CollisionWall, f.origin, f.unit.PosVec)
+				f.health, targetHP, f.expectedDamage, f.unit.HasEnchant(server.ENCHANT_HELD), f.unit.UpdateDataPlayer().CollisionWall, f.origin, f.unit.WorldPosition)
 		})
 		if kind != "npc" {
 			sc.Screen(label + " collision")

@@ -28,7 +28,7 @@ func TestPlayerDamagePossessionPierce4E17B0(t *testing.T) {
 				}
 				livePlayer := &Player{StatusFlags: 2, CameraFollowObj: arrow}
 				live := &PlayerUpdateData{Player: livePlayer, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
-				previousPosition := arrow.PrevPos
+				previousPosition := arrow.PreviousPosition
 				reflectShield := defense == "Reflect Shield" || defense == "rear Reflect Shield"
 				var events []string
 				r.ObserveClear = func(v *Object) {
@@ -56,7 +56,7 @@ func TestPlayerDamagePossessionPierce4E17B0(t *testing.T) {
 					arrow.TypeInd = 530
 					// Original facing consumes the position snapshot taken before
 					// this callback, not the current missile's new position.
-					arrow.PrevPos = types.Ptf(-72, 87)
+					arrow.PreviousPosition = types.Ptf(-72, 87)
 					return defense == "excluded shield"
 				}
 				r.BlockDirection = func(v *Object, pos types.Pointf) bool {
@@ -64,7 +64,7 @@ func TestPlayerDamagePossessionPierce4E17B0(t *testing.T) {
 						t.Fatal("direction preceded live update replacement")
 					}
 					if reflectShield && len(events) == 1 {
-						if !reflect.DeepEqual(events, []string{"observe"}) || pos != arrow.PosVec || cached.LastHitKind != 0 {
+						if !reflect.DeepEqual(events, []string{"observe"}) || pos != arrow.WorldPosition || cached.LastHitKind != 0 {
 							t.Fatal("Reflect facing/prefix order")
 						}
 					} else {

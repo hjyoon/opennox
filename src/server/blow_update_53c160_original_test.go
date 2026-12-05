@@ -112,12 +112,12 @@ func TestBlowOriginal53C160(t *testing.T) {
 			input := row.Input
 			var objs [3]*Object
 			for n, v := range input.Objects {
-				objs[n] = &Object{ObjFlags: object.Flags(v[0]), ObjClass: object.Class(v[1]), PosVec: types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3])), ForceVec: types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5])), Mass: math.Float32frombits(v[6]), Direction1: Dir16(input.Directions[n])}
+				objs[n] = &Object{ObjFlags: object.Flags(v[0]), ObjClass: object.Class(v[1]), WorldPosition: types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3])), MovementForce: types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5])), Mass: math.Float32frombits(v[6]), Direction1: Dir16(input.Directions[n])}
 			}
 			snapshot := func() blowOriginalState53C160 {
 				var out blowOriginalState53C160
 				for n, o := range objs {
-					out.Objects[n] = [7]uint32{uint32(o.ObjFlags), uint32(o.ObjClass), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.ForceVec.X), math.Float32bits(o.ForceVec.Y), math.Float32bits(o.Mass)}
+					out.Objects[n] = [7]uint32{uint32(o.ObjFlags), uint32(o.ObjClass), math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), math.Float32bits(o.MovementForce.X), math.Float32bits(o.MovementForce.Y), math.Float32bits(o.Mass)}
 					out.Directions[n] = uint16(o.Direction1)
 				}
 				return out
@@ -127,15 +127,15 @@ func TestBlowOriginal53C160(t *testing.T) {
 				switch kind {
 				case "":
 				case "source-position":
-					objs[0].PosVec = types.Ptf(-300.1, 987.3)
+					objs[0].WorldPosition = types.Ptf(-300.1, 987.3)
 				case "candidate-position":
-					objs[1].PosVec = types.Ptf(-1e10, 5000.3)
+					objs[1].WorldPosition = types.Ptf(-1e10, 5000.3)
 				case "mass-zero":
 					objs[1].Mass = 0
 				case "mass-negative":
 					objs[1].Mass = -2.3
 				case "force":
-					objs[1].ForceVec = types.Ptf(123.1, -1e6)
+					objs[1].MovementForce = types.Ptf(123.1, -1e6)
 				case "source-disabled":
 					objs[0].ObjFlags = 0
 				case "candidate-destroyed":
@@ -145,7 +145,7 @@ func TestBlowOriginal53C160(t *testing.T) {
 				case "wake-second":
 					objs[2].ObjFlags = 0
 					objs[2].ObjClass = 0
-					objs[2].PosVec = types.Ptf(120.1, 201.3)
+					objs[2].WorldPosition = types.Ptf(120.1, 201.3)
 				default:
 					const prefix = "direction-"
 					if len(kind) < len(prefix) || kind[:len(prefix)] != prefix {

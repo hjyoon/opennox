@@ -52,8 +52,8 @@ func TestObjectApplyForce52DF80ActualRecoil(t *testing.T) {
 				t.Cleanup(freeUnit)
 				t.Cleanup(freeWeapon)
 				t.Cleanup(freeEffect)
-				*unit = server.Object{ObjClass: class, PosVec: row.position, Mass: 20, ForceVec: types.Ptf(.3, -.125)}
-				*weapon = server.Object{PosVec: row.origin}
+				*unit = server.Object{ObjClass: class, WorldPosition: row.position, Mass: 20, MovementForce: types.Ptf(.3, -.125)}
+				*weapon = server.Object{WorldPosition: row.origin}
 				*effect = server.ModifierEff{AttackPreHit: server.ModifierEffFnc{FloatArg: 15}}
 				for _, p := range []unsafe.Pointer{unsafe.Pointer(unit), unsafe.Pointer(weapon), unsafe.Pointer(effect)} {
 					if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(p) <= math.MaxUint32 {
@@ -62,7 +62,7 @@ func TestObjectApplyForce52DF80ActualRecoil(t *testing.T) {
 				}
 				beforeWeapon, beforeEffect := *weapon, *effect
 				ccall.CallVoidPtr5(legacy.RecoilEffectPointer4E0640(), effect.C(), weapon.CObj(), nil, unit.CObj(), nil)
-				got := [2]uint32{math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y)}
+				got := [2]uint32{math.Float32bits(unit.MovementForce.X), math.Float32bits(unit.MovementForce.Y)}
 				if got != row.want || *weapon != beforeWeapon || *effect != beforeEffect {
 					t.Fatalf("actual C Recoil force=%08x,%08x; original=%08x,%08x", got[0], got[1], row.want[0], row.want[1])
 				}
@@ -124,17 +124,17 @@ func objectApplyForceOriginalFixture52DF80(t *testing.T, path string, contexts i
 			i := row.Input
 			unit, free := alloc.NewHigh(server.Object{})
 			t.Cleanup(free)
-			*unit = server.Object{ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), PosVec: point(i.Position), Mass: math.Float32frombits(i.Mass), ForceVec: point(i.Initial), BounceScaleBits: 0xa55a1234}
+			*unit = server.Object{ObjClass: object.Class(i.Class), ObjFlags: object.Flags(i.Flags), WorldPosition: point(i.Position), Mass: math.Float32frombits(i.Mass), MovementForce: point(i.Initial), BounceScaleBits: 0xa55a1234}
 			if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 {
 				t.Fatal("native force object below 4 GiB")
 			}
 			raw := func() []byte { return unsafe.Slice((*byte)(unsafe.Pointer(unit)), int(unsafe.Sizeof(*unit))) }
 			want := bytes.Clone(raw())
-			offset := int(unsafe.Offsetof(unit.ForceVec))
+			offset := int(unsafe.Offsetof(unit.MovementForce))
 			binary.LittleEndian.PutUint32(want[offset:], row.Final[0])
 			binary.LittleEndian.PutUint32(want[offset+4:], row.Final[1])
 			asObjectS(unit).applyForce(point(i.Origin), float64(math.Float32frombits(i.Force)))
-			got := [2]uint32{math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y)}
+			got := [2]uint32{math.Float32bits(unit.MovementForce.X), math.Float32bits(unit.MovementForce.Y)}
 			if !row.Preserved || got != row.Final || !bytes.Equal(raw(), want) {
 				t.Fatalf("actual force=%08x,%08x; original=%08x,%08x; nonoutput bytes unchanged=%t", got[0], got[1], row.Final[0], row.Final[1], bytes.Equal(raw(), want))
 			}

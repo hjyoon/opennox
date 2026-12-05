@@ -228,7 +228,7 @@ func handleUpdateStreamNative494A60(data []byte, hooks updateStreamHooks494A60) 
 		if !drawable.Class().Has(object.ClassComplex) {
 			drawable.LastNetworkUpdateFrame = hooks.frame()
 			hooks.updateSpatialCell(drawable)
-			worldX, worldY = drawable.PosVec.X, drawable.PosVec.Y
+			worldX, worldY = drawable.WorldPosition.X, drawable.WorldPosition.Y
 			continue
 		}
 
@@ -261,7 +261,7 @@ func handleUpdateStreamNative494A60(data []byte, hooks updateStreamHooks494A60) 
 			drawable.AnimationState = uint32(animationIndex)
 			drawable.AnimationStartFrame = hooks.frame()
 		}
-		worldX, worldY = drawable.PosVec.X, drawable.PosVec.Y
+		worldX, worldY = drawable.WorldPosition.X, drawable.WorldPosition.Y
 	}
 }
 

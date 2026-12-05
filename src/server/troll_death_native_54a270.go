@@ -19,8 +19,8 @@ func (unit *Object) TrollDeathNative54A270(state *TrollDeathState54A270, rt Trol
 		return 1
 	}
 	data := (*ToxicCloudUpdateData)(cloud.UpdateData)
-	y := unit.PosVec.Y
-	x := unit.PosVec.X
+	y := unit.WorldPosition.Y
+	x := unit.WorldPosition.X
 	rt.Create(cloud, unit, types.Ptf(x, y), 0)
 	rt.Audio(644, unit, 0, 0)
 	lifetime := rt.Balance()

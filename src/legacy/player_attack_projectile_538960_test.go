@@ -89,11 +89,11 @@ func TestPlayerAttackExport538960LaunchesNPCRoundChakramWithNativePointers(t *te
 	srv := installPlayerAttackProjectileServer538960(t)
 
 	unit := &server.Object{
-		ObjClass:    object.ClassMonster,
-		ObjSubClass: object.SubClass(object.MonsterNPC),
-		PosVec:      types.Ptf(100, 200),
-		NewPos:      types.Ptf(100, 200),
-		Direction1:  17,
+		ObjClass:      object.ClassMonster,
+		ObjSubClass:   object.SubClass(object.MonsterNPC),
+		WorldPosition: types.Ptf(100, 200),
+		NextPosition:  types.Ptf(100, 200),
+		Direction1:    17,
 	}
 	unit.Shape.Kind = server.ShapeKindCircle
 	unit.Shape.Circle.Radius = 6
@@ -138,8 +138,8 @@ func TestPlayerAttackExport538960LaunchesNPCRoundChakramWithNativePointers(t *te
 			return 4, 0
 		},
 		Trace: func(from, to types.Pointf, flags server.MapTraceFlags) bool {
-			if from != unit.PosVec || to != spawn {
-				t.Fatalf("round chakram trace = %+v -> %+v, want %+v -> %+v", from, to, unit.PosVec, spawn)
+			if from != unit.WorldPosition || to != spawn {
+				t.Fatalf("round chakram trace = %+v -> %+v, want %+v -> %+v", from, to, unit.WorldPosition, spawn)
 			}
 			traceFlags = flags
 			return true
@@ -184,12 +184,12 @@ func TestPlayerAttackExport538960LaunchesNPCRoundChakramWithNativePointers(t *te
 			traceFlags, created, detached, inserted, attributes)
 	}
 	cosine, sine := server.SinCosDir(byte(unit.Direction1))
-	if projectile.VelVec != types.Ptf(cosine*projectile.SpeedCur, sine*projectile.SpeedCur) ||
+	if projectile.HorizontalVelocity != types.Ptf(cosine*projectile.SpeedCur, sine*projectile.SpeedCur) ||
 		projectile.Direction1 != unit.Direction1 || projectile.Direction2 != unit.Direction1 {
 		t.Fatalf("round chakram motion = velocity:%+v directions:%d/%d",
-			projectile.VelVec, projectile.Direction1, projectile.Direction2)
+			projectile.HorizontalVelocity, projectile.Direction1, projectile.Direction2)
 	}
-	if projectileData.Reflections != 4 || projectileData.OwnerPos != unit.PosVec || projectileData.ReturnState != 2 {
+	if projectileData.Reflections != 4 || projectileData.OwnerPos != unit.WorldPosition || projectileData.ReturnState != 2 {
 		t.Fatalf("round chakram state = reflections:%d owner:%+v return:%d",
 			projectileData.Reflections, projectileData.OwnerPos, projectileData.ReturnState)
 	}
@@ -233,11 +233,11 @@ func TestPlayerAttackExport538960LaunchesNPCBowAndCrossbowWithNativePointers(t *
 		t.Run(tc.name, func(t *testing.T) {
 			srv := installPlayerAttackProjectileServer538960(t)
 			unit := &server.Object{
-				ObjClass:    object.ClassMonster,
-				ObjSubClass: object.SubClass(object.MonsterNPC),
-				PosVec:      types.Ptf(320, 240),
-				NewPos:      types.Ptf(320, 240),
-				Direction1:  43,
+				ObjClass:      object.ClassMonster,
+				ObjSubClass:   object.SubClass(object.MonsterNPC),
+				WorldPosition: types.Ptf(320, 240),
+				NextPosition:  types.Ptf(320, 240),
+				Direction1:    43,
 			}
 			unit.Shape.Kind = server.ShapeKindCircle
 			unit.Shape.Circle.Radius = 5
@@ -306,8 +306,8 @@ func TestPlayerAttackExport538960LaunchesNPCBowAndCrossbowWithNativePointers(t *
 					return tc.readiness
 				},
 				Trace: func(from, to types.Pointf, flags server.MapTraceFlags) bool {
-					if from != unit.PosVec || to != spawn {
-						t.Fatalf("projectile trace = %+v -> %+v, want %+v -> %+v", from, to, unit.PosVec, spawn)
+					if from != unit.WorldPosition || to != spawn {
+						t.Fatalf("projectile trace = %+v -> %+v, want %+v -> %+v", from, to, unit.WorldPosition, spawn)
 					}
 					traceFlags = flags
 					return true
@@ -367,10 +367,10 @@ func TestPlayerAttackExport538960LaunchesNPCBowAndCrossbowWithNativePointers(t *
 				t.Fatalf("%s stored frame/unrelated = %d/%#x, want %d/unchanged", tc.name, update.AnimationFrame, update.SpellSummonZombieFlags, tc.wantStored)
 			}
 			cosine, sine := server.SinCosDir(byte(unit.Direction1))
-			if projectile.VelVec != types.Ptf(cosine*projectile.SpeedCur, sine*projectile.SpeedCur) ||
+			if projectile.HorizontalVelocity != types.Ptf(cosine*projectile.SpeedCur, sine*projectile.SpeedCur) ||
 				projectile.Direction1 != unit.Direction1 || projectile.Direction2 != unit.Direction1 {
 				t.Fatalf("%s projectile motion = %+v %d/%d",
-					tc.name, projectile.VelVec, projectile.Direction1, projectile.Direction2)
+					tc.name, projectile.HorizontalVelocity, projectile.Direction1, projectile.Direction2)
 			}
 			runtime.KeepAlive(unit)
 			runtime.KeepAlive(update)
@@ -387,11 +387,11 @@ func TestPlayerAttackExport538960LaunchesNPCFanChakramAndEquipsNextWithNativePoi
 	}
 	srv := installPlayerAttackProjectileServer538960(t)
 	unit := &server.Object{
-		ObjClass:    object.ClassMonster,
-		ObjSubClass: object.SubClass(object.MonsterNPC),
-		PosVec:      types.Ptf(700, 900),
-		NewPos:      types.Ptf(700, 900),
-		Direction1:  71,
+		ObjClass:      object.ClassMonster,
+		ObjSubClass:   object.SubClass(object.MonsterNPC),
+		WorldPosition: types.Ptf(700, 900),
+		NextPosition:  types.Ptf(700, 900),
+		Direction1:    71,
 	}
 	unit.Shape.Kind = server.ShapeKindCircle
 	unit.Shape.Circle.Radius = 8

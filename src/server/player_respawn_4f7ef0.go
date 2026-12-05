@@ -167,7 +167,7 @@ type soulGateRespawnPointHooks4F80C0[O comparable] struct {
 
 // soulGateRespawnPoint4F80C0 copies the gate position first and then performs
 // at most 32 random-point/teleport tests. The gate's live position is supplied
-// to every random callback, matching the original pointer into Object.PosVec.
+// to every random callback, matching the original pointer into Object.WorldPosition.
 func soulGateRespawnPoint4F80C0[O comparable](
 	gate O,
 	output *types.Pointf,

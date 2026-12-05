@@ -165,7 +165,7 @@ func TestMonsterSetFightTargetNative515D30PreservesObjectAndPosition(t *testing.
 	}
 	s, unit, update := monsterScriptHitFixture515A30(t)
 	s.SetFrame(0x1234567)
-	target := &Object{PosVec: types.Ptf(math.Float32frombits(0x7fa12345), math.Float32frombits(0x80000000))}
+	target := &Object{WorldPosition: types.Ptf(math.Float32frombits(0x7fa12345), math.Float32frombits(0x80000000))}
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
 		(uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 || uintptr(unsafe.Pointer(target)) <= math.MaxUint32) {
 		t.Fatalf("object pointers are not both above 4 GiB: %p %p", unit, target)

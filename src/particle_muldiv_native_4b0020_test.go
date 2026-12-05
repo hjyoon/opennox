@@ -229,7 +229,7 @@ func TestParticleMulDivOriginal4B0020RealDefaultUpdates(t *testing.T) {
 				p.flags |= 8 // actual hidden-input path; no draw/update result hook
 				dr, free := alloc.NewHigh(client.Drawable{})
 				defer free()
-				dr.PosVec = image.Pt(135, 131)
+				dr.WorldPosition = image.Pt(135, 131)
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= 0xffffffff {
 					t.Fatal("source drawable not native C-owned high-address memory")
 				}

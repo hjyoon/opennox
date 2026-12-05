@@ -19,12 +19,12 @@ import (
 )
 
 type missileLeadOriginalRow533080 struct {
-	Index        int       `json:"index"`
-	Position     [4]uint32 `json:"position_bits"`
-	Velocity     [2]uint32 `json:"velocity_bits"`
-	Speed        uint32    `json:"speed_bits"`
-	Output       [2]uint32 `json:"output_bits"`
-	ReturnRole   string    `json:"return_role"`
+	Index      int       `json:"index"`
+	Position   [4]uint32 `json:"position_bits"`
+	Velocity   [2]uint32 `json:"velocity_bits"`
+	Speed      uint32    `json:"speed_bits"`
+	Output     [2]uint32 `json:"output_bits"`
+	ReturnRole string    `json:"return_role"`
 }
 
 type missileLeadOriginalObjectGuard533080 struct {
@@ -82,9 +82,9 @@ func TestMissileLeadOriginalGo533080(t *testing.T) {
 	t.Cleanup(freeOutput)
 	guard := [4]uint64{0x0123456789abcdef, 0xfedcba9876543210, 0x1122334455667788, 0xaabbccddeeff0099}
 	control := os.Getenv("NOX_MISSILE_LEAD_CONTROL_ONLY") == "1"
-    native, nativeAvailable := any(new(Server)).(interface {
-        MonsterProjectileLeadNative533080(*Object, *Object, float32, *types.Pointf) *Object
-    })
+	native, nativeAvailable := any(new(Server)).(interface {
+		MonsterProjectileLeadNative533080(*Object, *Object, float32, *types.Pointf) *Object
+	})
 	copyBytes := func(p unsafe.Pointer, size uintptr) []byte {
 		return bytes.Clone(unsafe.Slice((*byte)(p), int(size)))
 	}
@@ -95,9 +95,9 @@ func TestMissileLeadOriginalGo533080(t *testing.T) {
 			}
 			*unit, *target = missileLeadOriginalObjectGuard533080{Before: guard, After: guard}, missileLeadOriginalObjectGuard533080{Before: guard, After: guard}
 			*out = missileLeadOriginalOutputGuard533080{Before: guard, After: guard, Value: types.Pointf{X: -9, Y: 11}}
-			unit.Value.PosVec = types.Pointf{X: math.Float32frombits(row.Position[0]), Y: math.Float32frombits(row.Position[1])}
-			target.Value.PosVec = types.Pointf{X: math.Float32frombits(row.Position[2]), Y: math.Float32frombits(row.Position[3])}
-			target.Value.VelVec = types.Pointf{X: math.Float32frombits(row.Velocity[0]), Y: math.Float32frombits(row.Velocity[1])}
+			unit.Value.WorldPosition = types.Pointf{X: math.Float32frombits(row.Position[0]), Y: math.Float32frombits(row.Position[1])}
+			target.Value.WorldPosition = types.Pointf{X: math.Float32frombits(row.Position[2]), Y: math.Float32frombits(row.Position[3])}
+			target.Value.HorizontalVelocity = types.Pointf{X: math.Float32frombits(row.Velocity[0]), Y: math.Float32frombits(row.Velocity[1])}
 			for _, p := range []unsafe.Pointer{unsafe.Pointer(&unit.Value), unsafe.Pointer(&target.Value), unsafe.Pointer(&out.Value)} {
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(p) <= math.MaxUint32 {
 					t.Fatal("C-owned native arguments must exceed4GiB")
@@ -107,12 +107,12 @@ func TestMissileLeadOriginalGo533080(t *testing.T) {
 			beforeTarget := copyBytes(unsafe.Pointer(target), unsafe.Sizeof(*target))
 			if !control {
 				var result uintptr
-                if nativeAvailable {
-                    result = uintptr(unsafe.Pointer(native.MonsterProjectileLeadNative533080(&unit.Value, &target.Value, math.Float32frombits(row.Speed), &out.Value)))
-                } else {
-                    out.Value = monsterProjectileLead533080(&unit.Value, &target.Value, math.Float32frombits(row.Speed))
-                    result = uintptr(unsafe.Pointer(&target.Value))
-                }
+				if nativeAvailable {
+					result = uintptr(unsafe.Pointer(native.MonsterProjectileLeadNative533080(&unit.Value, &target.Value, math.Float32frombits(row.Speed), &out.Value)))
+				} else {
+					out.Value = monsterProjectileLead533080(&unit.Value, &target.Value, math.Float32frombits(row.Speed))
+					result = uintptr(unsafe.Pointer(&target.Value))
+				}
 				if result != uintptr(unsafe.Pointer(&target.Value)) {
 					t.Errorf("native target pointer return = %#x, want %p", result, &target.Value)
 				}

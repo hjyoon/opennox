@@ -52,7 +52,7 @@ func TestPlayerDamageNative4E17B0MissilePierceFractionalCarry(t *testing.T) {
 				t.Fatalf("PIERCE %d carry=%g marker=%#x/%d", i, math.Float32frombits(update.DamageCarryBits), update.LastHitCode, update.LastHitKind)
 			}
 		}
-		if !reflect.DeepEqual(*damages, []int32{2, 2, 3}) || target.HealthData.Cur != 13 || update.ElectricZapFrames != 0x1234 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 || target.DamageOrigin != source.PrevPos {
+		if !reflect.DeepEqual(*damages, []int32{2, 2, 3}) || target.HealthData.Cur != 13 || update.ElectricZapFrames != 0x1234 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 || target.DamageOrigin != source.PreviousPosition {
 			t.Fatalf("PIERCE damage=%v HP=%d source=%p", *damages, target.HealthData.Cur, target.DamageSource)
 		}
 	})
@@ -65,7 +65,7 @@ func TestPlayerDamageNative4E17B0PiercePureMissileStillAdmitted(t *testing.T) {
 		if h, result := PlayerDamageNative4E17B0(target, source, arrow, 3, object.DamageImpale, r); !h || !result {
 			t.Fatalf("pure-missile PIERCE = %t/%t", h, result)
 		}
-		if !reflect.DeepEqual(*damages, []int32{3}) || target.HealthData.Cur != 17 || target.DamageOrigin != arrow.PrevPos {
+		if !reflect.DeepEqual(*damages, []int32{3}) || target.HealthData.Cur != 17 || target.DamageOrigin != arrow.PreviousPosition {
 			t.Fatal("pure-missile PIERCE or its previous-position contract regressed")
 		}
 	})
@@ -121,7 +121,7 @@ func TestPlayerDamageNative4E17B0PierceShieldPreservesMissileMarker(t *testing.T
 			Damage: unsafe.Pointer(new(byte)), InitData: unsafe.Pointer(&ModifierInitData{}), UpdateData: unsafe.Pointer(damageArmorCarryFixture4E17B0(0))}
 		target.InvFirstItem = shield
 		damageMeleeArmorRuntime4E17B0(&r, shield, 0.25)
-		r.BlockDirection = func(v *Object, p types.Pointf) bool { return v == target && p == arrow.PrevPos }
+		r.BlockDirection = func(v *Object, p types.Pointf) bool { return v == target && p == arrow.PreviousPosition }
 		r.BlockDamagePercent = func() float64 { return 0.5 }
 		r.CanDamageBlockItem = func(item *Object) bool { return item == shield }
 		r.PlayerSetState = func(*Object, PlayerState) bool { t.Fatal("intact shield changed state"); return false }
@@ -188,12 +188,12 @@ func TestPlayerDamageNative4E17B0PierceReflectShield(t *testing.T) {
 						t.Fatal("wrong Reflect Shield target")
 					}
 					if directions == 1 {
-						if p != arrow.PosVec || target.UpdateDataPlayer().LastHitKind != 0 {
+						if p != arrow.WorldPosition || target.UpdateDataPlayer().LastHitKind != 0 {
 							t.Fatal("Reflect Shield uses current position after the entry reset")
 						}
 						return front
 					}
-					if front || directions != 2 || p != arrow.PrevPos || target.UpdateDataPlayer().LastHitKind != 1 {
+					if front || directions != 2 || p != arrow.PreviousPosition || target.UpdateDataPlayer().LastHitKind != 1 {
 						t.Fatal("rear Reflect must continue to the attributed previous-position facing once")
 					}
 					return false

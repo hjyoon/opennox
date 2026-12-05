@@ -21,9 +21,9 @@ func playerDamageNPCEnvironment4E17B0(
 	*cached.marker = 0
 	// 004E19CE skips the complete facing/defense prefix for nil sources.
 	// A world spike skips Reflect, sword and staff, but a stance shield can
-	// still block it. Snapshot PrevPos before the six source exclusions.
+	// still block it. Snapshot PreviousPosition before the six source exclusions.
 	if source != nil {
-		position := weapon.PrevPos
+		position := weapon.PreviousPosition
 		if r.BlockSourceExcluded == nil {
 			return reject("missing NPC environment exclusion")
 		}

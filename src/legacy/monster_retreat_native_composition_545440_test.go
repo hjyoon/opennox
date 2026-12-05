@@ -104,7 +104,7 @@ func TestMonsterRetreatPublicCComposition545440(t *testing.T) {
 			case ai.DEPENDENCY_TIME:
 				want[0] = uintptr(deadline)
 			case ai.ACTION_FLEE:
-				want[0], want[1], want[2] = uintptr(math.Float32bits(enemy.PosVec.X)), uintptr(math.Float32bits(enemy.PosVec.Y)), 0
+				want[0], want[1], want[2] = uintptr(math.Float32bits(enemy.WorldPosition.X)), uintptr(math.Float32bits(enemy.WorldPosition.Y)), 0
 			case ai.ACTION_ROAM:
 				want[0] = 0
 				want[2] = want[2]&^uintptr(255) | 128

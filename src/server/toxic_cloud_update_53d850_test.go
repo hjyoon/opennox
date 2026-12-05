@@ -17,14 +17,14 @@ func TestToxicCloudUpdate53D850PreservesCachedDataAndReloadsOwner(t *testing.T) 
 	oldData := &ToxicCloudUpdateData{Duration: 2}
 	newData := &ToxicCloudUpdateData{Duration: 99}
 	cloud := &Object{
-		StateFrame: 99,
-		PosVec:     types.Ptf(10, 20),
-		ObjOwner:   oldOwner,
-		UpdateData: unsafe.Pointer(oldData),
+		StateFrame:    99,
+		WorldPosition: types.Ptf(10, 20),
+		ObjOwner:      oldOwner,
+		UpdateData:    unsafe.Pointer(oldData),
 	}
-	blocked := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(30, 40)}
-	target := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(50, 60)}
-	nonUnit := &Object{ObjClass: object.ClassImmobile, PosVec: types.Ptf(70, 80)}
+	blocked := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(30, 40)}
+	target := &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(50, 60)}
+	nonUnit := &Object{ObjClass: object.ClassImmobile, WorldPosition: types.Ptf(70, 80)}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(cloud)) <= math.MaxUint32 {
 		t.Fatalf("cloud pointer = %p, want address above the ABI32 range", cloud)
 	}
@@ -58,10 +58,10 @@ func TestToxicCloudUpdate53D850PreservesCachedDataAndReloadsOwner(t *testing.T) 
 		},
 		traceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
 			events = append(events, fmt.Sprintf("trace:%v:%v:%d", from, to, flags))
-			if from != cloud.PosVec || flags != MapTraceFlags(5) {
+			if from != cloud.WorldPosition || flags != MapTraceFlags(5) {
 				t.Fatalf("trace = %v -> %v flags %d", from, to, flags)
 			}
-			return to == target.PosVec
+			return to == target.WorldPosition
 		},
 		findOwnerPlayer: func(got *Object) *Object {
 			if got != cloud {
@@ -129,8 +129,8 @@ func TestToxicCloudUpdate53D850PreservesCachedDataAndReloadsOwner(t *testing.T) 
 
 func TestSmallToxicCloudUpdate53D960UsesZeroDamageAndDeletesAtZero(t *testing.T) {
 	data := &ToxicCloudUpdateData{Duration: 1}
-	cloud := &Object{StateFrame: 49, PosVec: types.Ptf(1, 2), UpdateData: unsafe.Pointer(data)}
-	target := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(3, 4)}
+	cloud := &Object{StateFrame: 49, WorldPosition: types.Ptf(1, 2), UpdateData: unsafe.Pointer(data)}
+	target := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(3, 4)}
 	frame := uint32(50)
 	deleted := 0
 	poisoned := 0
@@ -142,7 +142,7 @@ func TestSmallToxicCloudUpdate53D960UsesZeroDamageAndDeletesAtZero(t *testing.T)
 			return value
 		},
 		eachInCircle: func(pos types.Pointf, radius float32, visit func(*Object) bool) {
-			if pos != cloud.PosVec || radius != 35 || !visit(target) {
+			if pos != cloud.WorldPosition || radius != 35 || !visit(target) {
 				t.Fatalf("circle = %v/%.1f", pos, radius)
 			}
 		},
@@ -153,7 +153,7 @@ func TestSmallToxicCloudUpdate53D960UsesZeroDamageAndDeletesAtZero(t *testing.T)
 			return 7
 		},
 		traceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
-			return from == cloud.PosVec && to == target.PosVec && flags == MapTraceFlags(5)
+			return from == cloud.WorldPosition && to == target.WorldPosition && flags == MapTraceFlags(5)
 		},
 		findOwnerPlayer: func(*Object) *Object { return nil },
 		damage: func(gotTarget, source, weapon *Object, damage int32, damageType object.DamageType) {

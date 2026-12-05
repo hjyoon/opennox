@@ -43,8 +43,8 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 	useData[1] = 0x56
 	obj.TypeInd = 0xfedc
 	obj.ObjClass = 0x01001000
-	obj.PosVec.X = math.Float32frombits(0x7fa54321)
-	obj.PosVec.Y = math.Float32frombits(0x80000000)
+	obj.WorldPosition.X = math.Float32frombits(0x7fa54321)
+	obj.WorldPosition.Y = math.Float32frombits(0x80000000)
 	obj.Direction1 = server.Dir16(0xf123)
 	obj.InitData = unsafe.Pointer(attrs)
 	obj.UseData.Ptr = unsafe.Pointer(useData)

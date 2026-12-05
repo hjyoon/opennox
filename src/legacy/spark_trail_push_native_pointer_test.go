@@ -55,7 +55,7 @@ func TestSparkTrailPushCNativePointers(t *testing.T) {
 					},
 				},
 				PushUnits: func(p *types.Pointf, a, b, c float32) {
-					if p != &source.PosVec || a != 5 || b != 0 || c != 6 {
+					if p != &source.WorldPosition || a != 5 || b != 0 || c != 6 {
 						t.Fatal("live push arguments/point")
 					}
 					pushed++

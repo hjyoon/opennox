@@ -89,7 +89,7 @@ func TestDefaultDamageElementalStartupOriginal4E0B30Native(t *testing.T) {
 				v.Buffs |= uint32(1) << enchant
 			}
 			v.BuffsPower[enchant] = ctx.Power
-			*a = Object{TypeInd: 706, ObjClass: 1572865, ObjSubClass: 1, ObjFlags: 553665028, PrevPos: types.Ptf(17, 19)}
+			*a = Object{TypeInd: 706, ObjClass: 1572865, ObjSubClass: 1, ObjFlags: 553665028, PreviousPosition: types.Ptf(17, 19)}
 			if len(ctx.Inventory) > 0 {
 				v.InvFirstItem = &frame.Objects[2]
 			}

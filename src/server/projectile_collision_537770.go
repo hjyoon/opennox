@@ -199,7 +199,7 @@ func projectileObjectNormal537850[O comparable](
 
 // projectileTraceHit537850 preserves GAME.EXE 00537850. Object sampling is
 // performed before the live wall trace. A blocked wall always records the
-// grid, marks the trace ready, and resets NewPos to the live Pos even when the
+// grid, marks the trace ready, and resets NextPosition to the live Pos even when the
 // wall-normal helper fails. Object distance must be strictly less than wall
 // distance; a tie selects the wall, while an unordered x87 comparison selects
 // the object.

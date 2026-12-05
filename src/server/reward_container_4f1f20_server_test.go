@@ -41,7 +41,7 @@ func TestRewardContainerNativeLayout4F1F20(t *testing.T) {
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantTypeInd},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.ObjSubClass", unsafe.Offsetof(Object{}.ObjSubClass), wantSubclass},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
 		{"Object.ObjNext", unsafe.Offsetof(Object{}.ObjNext), wantNext},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), wantInvNext},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), wantInvFirst},
@@ -59,10 +59,10 @@ func TestRewardContainerNativeLayout4F1F20(t *testing.T) {
 
 func TestRewardContainerNativeUsesLiveNativePositionPointer4F1F20(t *testing.T) {
 	data := &RewardMarkerInitData{PlacementFlags: 0x12345680}
-	marker := &Object{TypeInd: 7, InitData: unsafe.Pointer(data), PosVec: types.Pointf{X: 5, Y: 6}}
+	marker := &Object{TypeInd: 7, InitData: unsafe.Pointer(data), WorldPosition: types.Pointf{X: 5, Y: 6}}
 	reward := &Object{
 		ObjClass: object.ClassWeapon, ObjSubClass: object.SubClass(object.WeaponBow),
-		PosVec: types.Pointf{X: -1, Y: -2},
+		WorldPosition: types.Pointf{X: -1, Y: -2},
 	}
 	quiver := new(Object)
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(marker)) <= math.MaxUint32 {
@@ -89,7 +89,7 @@ func TestRewardContainerNativeUsesLiveNativePositionPointer4F1F20(t *testing.T) 
 		},
 		randomReachable: func(radius float32, center, output *types.Pointf) *types.Pointf {
 			randomCalled = true
-			if radius != 30 || center != &reward.PosVec || output == center ||
+			if radius != 30 || center != &reward.WorldPosition || output == center ||
 				*center != (types.Pointf{X: 5, Y: 6}) || *output != *center {
 				t.Fatalf("random args = %g/%p/%p/%+v/%+v", radius, center, output, *center, *output)
 			}
@@ -110,7 +110,7 @@ func TestRewardContainerNativeUsesLiveNativePositionPointer4F1F20(t *testing.T) 
 				if owner != nil {
 					t.Fatalf("CreateAt owner = %p, want nil", owner)
 				}
-				object.PosVec = point
+				object.WorldPosition = point
 			},
 			DelayedDelete: func(got *Object) {
 				if got != marker {
@@ -125,7 +125,7 @@ func TestRewardContainerNativeUsesLiveNativePositionPointer4F1F20(t *testing.T) 
 	if !randomCalled || !deleted || markerCache != 7 || plusCache != 8 {
 		t.Fatalf("random/deleted/caches = %v/%v/%d/%d", randomCalled, deleted, markerCache, plusCache)
 	}
-	if reward.PosVec != (types.Pointf{X: 5, Y: 6}) || quiver.PosVec != (types.Pointf{X: 11, Y: 12}) {
-		t.Fatalf("reward/quiver positions = %+v/%+v", reward.PosVec, quiver.PosVec)
+	if reward.WorldPosition != (types.Pointf{X: 5, Y: 6}) || quiver.WorldPosition != (types.Pointf{X: 11, Y: 12}) {
+		t.Fatalf("reward/quiver positions = %+v/%+v", reward.WorldPosition, quiver.WorldPosition)
 	}
 }

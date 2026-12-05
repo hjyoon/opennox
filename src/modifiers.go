@@ -40,7 +40,7 @@ func applyFireRingModifier_4E05B0(effect unsafe.Pointer, _, owner, _ *server.Obj
 		castArgs, free := alloc.New(server.SpellAcceptArg{})
 		defer free()
 		castArgs.Obj = nil
-		castArgs.Pos = owner.PosVec
+		castArgs.Pos = owner.WorldPosition
 		legacy.CastCleansingFlame_52D5C0(spell.SPELL_CLEANSING_FLAME, owner, owner, owner, castArgs, int((*server.ModifierEff)(effect).Attack.IntArg))
 	}
 }
@@ -50,7 +50,7 @@ func applyBlueFireRingModifier_4E05F0(effect unsafe.Pointer, _, owner, _ *server
 		castArgs, free := alloc.New(server.SpellAcceptArg{})
 		defer free()
 		castArgs.Obj = nil
-		castArgs.Pos = owner.PosVec
+		castArgs.Pos = owner.WorldPosition
 		legacy.CastCleansingFlame_52D5C0(spell.SPELL_CLEANSING_MANA_FLAME, owner, owner, owner, castArgs, int((*server.ModifierEff)(effect).Attack.IntArg))
 	}
 }

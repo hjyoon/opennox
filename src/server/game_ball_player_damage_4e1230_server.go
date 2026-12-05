@@ -25,7 +25,7 @@ func (s *Server) GameBallOnPlayerDamage4E1230(source, target *Object, damage int
 		loadType:       func(obj *Object) uint16 { return obj.TypeInd },
 		loadFlags:      func(obj *Object) uint32 { return uint32(obj.ObjFlags) },
 		storeFlags:     func(obj *Object, flags uint32) { obj.ObjFlags = object.Flags(flags) },
-		applyForce:     func(victim, ball *Object, force float32) { r.ApplyForce(ball, victim.PosVec, float64(force)) },
+		applyForce:     func(victim, ball *Object, force float32) { r.ApplyForce(ball, victim.WorldPosition, float64(force)) },
 		clearOwner:     s.ObjClearOwner,
 		carrierState:   func(ball, victim *Object) { s.RecordGameBallCarrier_4EB9B0(ball, victim) },
 		loadTeam:       (*Object).TeamPtr,

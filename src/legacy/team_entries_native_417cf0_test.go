@@ -62,12 +62,12 @@ func TestRemainingTeamEntries4183C0FrozenOriginal(t *testing.T) {
 							flag = uintptr(unsafe.Pointer(&flags[i]))
 						}
 						*(*uintptr)(unsafe.Pointer(&teams[i].ChatSpawnFlag)) = flag
-						flags[i].PosVec.X = math.Float32frombits(v.X)
-						flags[i].PosVec.Y = math.Float32frombits(v.Y)
+						flags[i].WorldPosition.X = math.Float32frombits(v.X)
+						flags[i].WorldPosition.Y = math.Float32frombits(v.Y)
 					}
 					for i, v := range row.Units {
-						units[i].PosVec.X = math.Float32frombits(v.X)
-						units[i].PosVec.Y = math.Float32frombits(v.Y)
+						units[i].WorldPosition.X = math.Float32frombits(v.X)
+						units[i].WorldPosition.Y = math.Float32frombits(v.Y)
 						units[i].TeamVal.ID = server.TeamID(v.Team)
 						units[i].NetCode = v.Code
 						var update uintptr

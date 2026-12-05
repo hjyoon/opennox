@@ -83,8 +83,8 @@ func TestPlayerAttackTarget5386A0IndexedCFrameCycles(t *testing.T) {
 			modifier, freeModifier := alloc.NewHigh(server.Modifier{})
 			t.Cleanup(freeModifier)
 			unit.ObjClass, unit.Direction1 = object.ClassPlayer, server.Dir16(row.Input.Direction)
-			unit.PosVec = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
-			unit.NewPos, unit.Shape.Kind = unit.PosVec, server.ShapeKindCircle
+			unit.WorldPosition = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
+			unit.NextPosition, unit.Shape.Kind = unit.WorldPosition, server.ShapeKindCircle
 			unit.UpdateData, update.Player, update.EquippedWeapon = unsafe.Pointer(update), player, weapon
 			player.WeaponEquip, player.UnarmedAttackAnimationWord = 0x200, 23
 			player.Info().SetStrength(37)
@@ -103,8 +103,8 @@ func TestPlayerAttackTarget5386A0IndexedCFrameCycles(t *testing.T) {
 				candidate, free := alloc.NewHigh(server.Object{})
 				t.Cleanup(free)
 				candidate.TypeInd, candidate.ObjClass, candidate.ObjFlags = math.MaxUint16, object.Class(input.Class), object.FlagActive
-				candidate.PosVec = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
-				candidate.NewPos, candidate.Shape.Kind, candidate.Shape.Circle.Radius = candidate.PosVec, server.ShapeKindCircle, math.Float32frombits(input.Radius)
+				candidate.WorldPosition = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
+				candidate.NextPosition, candidate.Shape.Kind, candidate.Shape.Circle.Radius = candidate.WorldPosition, server.ShapeKindCircle, math.Float32frombits(input.Radius)
 				candidate.Shape.Circle.RadiusSquared = candidate.Shape.Circle.Radius * candidate.Shape.Circle.Radius
 				ud, freeUD := alloc.NewHigh(server.MonsterUpdateData{})
 				t.Cleanup(freeUD)

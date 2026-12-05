@@ -47,17 +47,17 @@ func lockCastCandidate52CF90(door, aim *Object, h lockCastHooks52CE90) {
 	if uint8(door.ObjClass)&0x80 == 0 {
 		return
 	}
-	distance := lockCastDistance52CF90(aim.PosVec, door.PosVec)
+	distance := lockCastDistance52CF90(aim.WorldPosition, door.WorldPosition)
 	if distance > 22500 || distance >= h.state.Nearest {
 		return
 	}
-	fromX := aim.PosVec.X
+	fromX := aim.WorldPosition.X
 	update := door.UpdateDataDoor()
-	fromY := aim.PosVec.Y
+	fromY := aim.WorldPosition.Y
 	x := float64(DoorDirectionX(update.CurrentDirection)) * 0.5
-	toX := lockCastSpill52CE90(monsterMoveToRunAddChop53_544434(x, float64(door.PosVec.X)))
+	toX := lockCastSpill52CE90(monsterMoveToRunAddChop53_544434(x, float64(door.WorldPosition.X)))
 	y := float64(DoorDirectionY(update.CurrentDirection)) * 0.5
-	toY := lockCastSpill52CE90(monsterMoveToRunAddChop53_544434(y, float64(door.PosVec.Y)))
+	toY := lockCastSpill52CE90(monsterMoveToRunAddChop53_544434(y, float64(door.WorldPosition.Y)))
 	if h.trace(types.Ptf(fromX, fromY), types.Ptf(toX, toY), 0) {
 		// Reload the shared destination after trace, but retain this
 		// candidate and the pre-trace spilled distance.
@@ -100,8 +100,8 @@ func lockCastGroup52D060(door, caster *Object, h lockCastHooks52CE90) {
 // dead, level, existing-expiry, key, or protection gates.
 func lockCast52CE90(id int32, caster, aim *Object, h lockCastHooks52CE90) int32 {
 	rect := types.Rectf{
-		Min: types.Ptf(lockCastSpill52CE90(monsterMoveToRunAddChop53_544434(float64(caster.PosVec.X), -150)), lockCastSpill52CE90(monsterMoveToRunAddChop53_544434(float64(caster.PosVec.Y), -150))),
-		Max: types.Ptf(lockCastSpill52CE90(monsterMoveToRunAddChop53_544434(float64(caster.PosVec.X), 150)), lockCastSpill52CE90(monsterMoveToRunAddChop53_544434(float64(caster.PosVec.Y), 150))),
+		Min: types.Ptf(lockCastSpill52CE90(monsterMoveToRunAddChop53_544434(float64(caster.WorldPosition.X), -150)), lockCastSpill52CE90(monsterMoveToRunAddChop53_544434(float64(caster.WorldPosition.Y), -150))),
+		Max: types.Ptf(lockCastSpill52CE90(monsterMoveToRunAddChop53_544434(float64(caster.WorldPosition.X), 150)), lockCastSpill52CE90(monsterMoveToRunAddChop53_544434(float64(caster.WorldPosition.Y), 150))),
 	}
 	h.state.Selected, h.state.Nearest = nil, 100000000
 	h.rect(rect, func(obj *Object) { lockCastCandidate52CF90(obj, aim, h) })

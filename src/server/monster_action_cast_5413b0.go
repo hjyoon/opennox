@@ -60,7 +60,7 @@ func (s *Server) MonsterActionCast5413B0(unit *Object, mode int, runtime Monster
 	if unit.HasEnchant(ENCHANT_ANTI_MAGIC) {
 		return
 	}
-	unit.Direction2 = DirFromVec(arg.Pos.Sub(unit.PosVec))
+	unit.Direction2 = DirFromVec(arg.Pos.Sub(unit.WorldPosition))
 	if runtime.CastSpell != nil {
 		runtime.CastSpell(int32(head.ArgU32(0)), unit, &arg)
 	}
@@ -68,10 +68,10 @@ func (s *Server) MonsterActionCast5413B0(unit *Object, mode int, runtime Monster
 
 func (s *Server) monsterCastRandomRecoil541490(update *MonsterUpdateData, target *Object, runtime MonsterActionCastRuntime5413B0) types.Pointf {
 	variance := float32(1) - update.SpellAimAccuracy
-	p := target.PosVec
+	p := target.WorldPosition
 	recoil := s.monsterCastRandomFloat541490(runtime, variance, variance+1)
-	p.X = float32(float64(p.X) - recoil*float64(target.VelVec.X)*6)
-	p.Y = float32(float64(p.Y) - recoil*float64(target.VelVec.Y)*6)
+	p.X = float32(float64(p.X) - recoil*float64(target.HorizontalVelocity.X)*6)
+	p.Y = float32(float64(p.Y) - recoil*float64(target.HorizontalVelocity.Y)*6)
 	spread := variance*float32(0.80000001) + 0.2
 	p.X = float32(s.monsterCastRandomFloat541490(runtime, -60, 60)*float64(spread) + float64(p.X))
 	p.Y = float32(s.monsterCastRandomFloat541490(runtime, -60, 60)*float64(spread) + float64(p.Y))

@@ -302,9 +302,9 @@ func (f *senderFixture518960) mutate(field string, raw json.RawMessage) {
 	case "unit_direction":
 		u.Direction1 = server.Dir16(number)
 	case "unit_x":
-		u.PosVec.X = math.Float32frombits(number)
+		u.WorldPosition.X = math.Float32frombits(number)
 	case "unit_y":
-		u.PosVec.Y = math.Float32frombits(number)
+		u.WorldPosition.Y = math.Float32frombits(number)
 	case "primary_code":
 		u.NetCode = number
 	case "secondary_code":
@@ -369,7 +369,7 @@ func (f *senderFixture518960) prepare(row *senderRow518960, phaseB bool) {
 	u.NetCode = n.Primary
 	u.Extent = n.Secondary
 	u.DamageFrame = n.LastFrame
-	u.PosVec.X, u.PosVec.Y = math.Float32frombits(n.X), math.Float32frombits(n.Y)
+	u.WorldPosition.X, u.WorldPosition.Y = math.Float32frombits(n.X), math.Float32frombits(n.Y)
 	u.Direction1 = server.Dir16(n.Direction)
 	f.health.Value = server.HealthData{Cur: n.CurrentHP, Max: 65535}
 	u.HealthData = nil
@@ -451,9 +451,9 @@ func (f *senderFixture518960) patch(field string, raw json.RawMessage) {
 	case "unit_direction":
 		animationPatchValue533790(f.t, f.before, f.b.regions, &u.Direction1, server.Dir16(n))
 	case "unit_x":
-		animationPatchValue533790(f.t, f.before, f.b.regions, &u.PosVec.X, math.Float32frombits(n))
+		animationPatchValue533790(f.t, f.before, f.b.regions, &u.WorldPosition.X, math.Float32frombits(n))
 	case "unit_y":
-		animationPatchValue533790(f.t, f.before, f.b.regions, &u.PosVec.Y, math.Float32frombits(n))
+		animationPatchValue533790(f.t, f.before, f.b.regions, &u.WorldPosition.Y, math.Float32frombits(n))
 	case "primary_code":
 		animationPatchValue533790(f.t, f.before, f.b.regions, &u.NetCode, n)
 	case "secondary_code":

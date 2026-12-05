@@ -50,7 +50,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 		return nox_client_isConnected() && noxClient.ClientPlayerUnit() != nil && u != nil && u.Buffs == 0 && u.PoisonLevel == 0
 	}, func() {
 		host = noxServer.Players.HostUnit()
-		original, hostHP, hostMax = host.PosVec, host.HealthData.Cur, host.HealthData.Max
+		original, hostHP, hostMax = host.WorldPosition, host.HealthData.Cur, host.HealthData.Max
 		target, enemy = noxServer.NewObjectByTypeID("NPC"), noxServer.NewObjectByTypeID(kind)
 		if target == nil || enemy == nil || target.HealthData == nil || enemy.HealthData == nil || target.UpdateData == nil || enemy.UpdateData == nil {
 			e2eError(fmt.Errorf("stock NPC/enemy missing: %s", kind))
@@ -62,7 +62,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 			return
 		}
 		asObjectS(host).SetPos(to)
-		host.VelVec, host.ForceVec, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		host.HorizontalVelocity, host.MovementForce, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		noxServer.CreateObjectAt(target, host, from.Add(to.Sub(from).Mul(0.6)))
 		noxServer.CreateObjectAt(enemy, nil, from)
 		noxServer.ObjectsAddPending()
@@ -70,7 +70,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 		asObjectS(target).SetRetreatLevel(0)
 		asObjectS(target).SetMaxHealth(2000)
 		asObjectS(host).SetMaxHealth(2000)
-		enemy.SetDir(server.DirFromVec(target.PosVec.Sub(enemy.PosVec)))
+		enemy.SetDir(server.DirFromVec(target.WorldPosition.Sub(enemy.WorldPosition)))
 		ud := enemy.UpdateDataMonster()
 		if ud.MonsterDef == nil || object.DamageType(ud.MonsterDef.MeleeAttackDamageType) != wantType {
 			e2eError(fmt.Errorf("stock enemy melee definition mismatch: %s want-type=%d", kind, wantType))
@@ -82,7 +82,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 		}
 		previousHP, enemyHP = target.HealthData.Cur, enemy.HealthData.Cur
 		lastDamageFrame, enemyIncoming, start = target.DamageFrame, enemy.DamageFrame, noxServer.Frame()
-		e2eLog.Printf("NPC INCOMING PREPARED: kind=%s NPC=%p enemy=%p owner=%p type=%d pos=%v/%v/%v armor=%g", kind, target, enemy, host, wantType, enemy.PosVec, target.PosVec, host.PosVec, math.Float32frombits(target.UpdateDataMonster().ArmorAbsorptionBits))
+		e2eLog.Printf("NPC INCOMING PREPARED: kind=%s NPC=%p enemy=%p owner=%p type=%d pos=%v/%v/%v armor=%g", kind, target, enemy, host, wantType, enemy.WorldPosition, target.WorldPosition, host.WorldPosition, math.Float32frombits(target.UpdateDataMonster().ArmorAbsorptionBits))
 	})
 	sc.addWhen(1, name+" three natural enemy hits on NPC", 1200, func() bool {
 		idleInput.observe(noxServer.Frame(), noxClient.Inp.GetMousePos(), e2eQueueInput)
@@ -105,7 +105,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 		previousHP, lastDamageFrame = hp, target.DamageFrame
 		if noxServer.Frame()-lastLog >= 30 {
 			lastLog = noxServer.Frame()
-			e2eLog.Printf("NPC INCOMING TICK: kind=%s elapsed=%d hits=%d HP=%d current=%p acquired=%t fought=%t enemy-stack=%v NPC-stack=%v positions=%v/%v", kind, noxServer.Frame()-start, hits, hp, ud.CurrentEnemy, acquired, fought, ud.GetAIStack(), target.UpdateDataMonster().GetAIStack(), enemy.PosVec, target.PosVec)
+			e2eLog.Printf("NPC INCOMING TICK: kind=%s elapsed=%d hits=%d HP=%d current=%p acquired=%t fought=%t enemy-stack=%v NPC-stack=%v positions=%v/%v", kind, noxServer.Frame()-start, hits, hp, ud.CurrentEnemy, acquired, fought, ud.GetAIStack(), target.UpdateDataMonster().GetAIStack(), enemy.WorldPosition, target.WorldPosition)
 		}
 		if hits < 3 {
 			return false
@@ -126,7 +126,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 		noxServer.DelayedDelete(enemy)
 		noxServer.DelayedDelete(target)
 		asObjectS(host).SetPos(original)
-		host.VelVec, host.ForceVec, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		host.HorizontalVelocity, host.MovementForce, host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		noxServer.Server.RemovePoison4EE9D0(host)
 		asObjectS(host).SetMaxHealth(int(hostMax))
 		asObjectS(host).SetHealth(int(hostHP))

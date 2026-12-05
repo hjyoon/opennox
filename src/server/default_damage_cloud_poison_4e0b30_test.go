@@ -18,7 +18,7 @@ func defaultDamageCloudFixture4E0B30(t *testing.T, kind string, subclass object.
 	cloud, freeCloud := alloc.NewHigh(Object{})
 	t.Cleanup(freeCloud)
 	// Stock ToxicCloud is 0x190008, with neither WEAPON nor WAND bits.
-	*cloud = Object{TypeInd: 1221, ObjClass: 0x190008, PrevPos: types.Ptf(17, 19)}
+	*cloud = Object{TypeInd: 1221, ObjClass: 0x190008, PreviousPosition: types.Ptf(17, 19)}
 	if kind == "nil" {
 		return target, nil, cloud
 	}
@@ -27,7 +27,7 @@ func defaultDamageCloudFixture4E0B30(t *testing.T, kind string, subclass object.
 	}
 	source, freeSource := alloc.NewHigh(Object{})
 	t.Cleanup(freeSource)
-	*source = Object{TypeInd: 1399, PrevPos: types.Ptf(101, 103)}
+	*source = Object{TypeInd: 1399, PreviousPosition: types.Ptf(101, 103)}
 	cloud.ObjOwner = source
 	switch kind {
 	case "imaginary": // The real position-to-position script caster has class 0.
@@ -70,7 +70,7 @@ func TestDefaultDamageCloudPoison4E0B30Tail(t *testing.T) {
 						}
 						marker, markerType := uint32(1), uint32(w.TypeInd)
 						prefixMarker, prefixType := marker, markerType
-						position := w.PrevPos
+						position := w.PreviousPosition
 						if a == nil || a == w {
 							marker, markerType = 2, 5
 							prefixMarker, prefixType = 0, 91
@@ -433,7 +433,7 @@ func TestDefaultDamageCloudPoison4E0B30ShockBeforeLiveImmunity(t *testing.T) {
 					return true
 				},
 				DamageClear: func(target *Object, damage int32) {
-					if change != "remove" || target != v || damage != 3 || v.DamageSource != w || v.DamageType != 5 || v.DamageOrigin != a.PrevPos {
+					if change != "remove" || target != v || damage != 3 || v.DamageSource != w || v.DamageType != 5 || v.DamageOrigin != a.PreviousPosition {
 						t.Fatal("live immunity/weapon HP tail")
 					}
 					hits++

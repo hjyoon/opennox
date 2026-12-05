@@ -162,7 +162,7 @@ func nox_xxx_useCast_53ED90(obj, item *server.Object) bool {
 			ud := obj.UpdateDataPlayer()
 			pos = types.Point2f(ud.Player.CursorVec)
 		} else {
-			pos = obj.PosVec
+			pos = obj.WorldPosition
 		}
 		s.Nox_xxx_spellAccept4FD400(spell.ID(use.Spell), item, item, item, &server.SpellAcceptArg{
 			Obj: obj, Pos: pos,
@@ -244,7 +244,7 @@ func nox_xxx_usePotion_53EF70(obj, potion *server.Object) bool {
 		lvl := int(use.Value)
 		s.Nox_xxx_spellAccept4FD400(spell.SPELL_SHIELD, obj, obj, obj, &server.SpellAcceptArg{
 			Obj: obj,
-			Pos: obj.PosVec,
+			Pos: obj.WorldPosition,
 		}, lvl)
 		consumed = true
 	}

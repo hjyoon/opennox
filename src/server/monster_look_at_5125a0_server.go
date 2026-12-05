@@ -22,8 +22,8 @@ func MonsterLookAt5125A0(unit *Object, direction int32) uintptr {
 			_, sine := SinCosDir(byte(angle))
 			return sine
 		},
-		loadX: func(unit *Object) float32 { return unit.PosVec.X },
-		loadY: func(unit *Object) float32 { return unit.PosVec.Y },
+		loadX: func(unit *Object) float32 { return unit.WorldPosition.X },
+		loadY: func(unit *Object) float32 { return unit.WorldPosition.Y },
 		pushAction: func(unit *Object, action uint32) *AIStackItem {
 			// Do not set variadic arguments before PushAction returns: it may
 			// reject a full/dead stack or cancel an existing action first.

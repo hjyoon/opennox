@@ -97,7 +97,7 @@ func (f *e2ePushFixture) prepare() {
 		e2eError(fmt.Errorf("Push requires a live host"))
 		return
 	}
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})
@@ -117,7 +117,7 @@ func (f *e2ePushFixture) prepare() {
 		f.caster, f.target = f.npc, f.host
 	}
 	asObjectS(f.host).SetPos(hostPos)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.npc, nil, npcPos)
 	noxServer.ObjectsAddPending()
 	if !e2eObjectInWorld(f.npc) || f.npc.UpdateData == nil || f.npc.HealthData == nil ||
@@ -165,8 +165,8 @@ func (f *e2ePushFixture) prepare() {
 }
 
 func (f *e2ePushFixture) beginCast() {
-	if !e2eObjectInWorld(f.target) || !e2eObjectInWorld(f.caster) || f.target.ForceVec != (types.Pointf{}) ||
-		f.target.VelVec != (types.Pointf{}) || !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, 0) {
+	if !e2eObjectInWorld(f.target) || !e2eObjectInWorld(f.caster) || f.target.MovementForce != (types.Pointf{}) ||
+		f.target.HorizontalVelocity != (types.Pointf{}) || !noxServer.MapTraceRay(f.caster.WorldPosition, f.target.WorldPosition, 0) {
 		e2eError(fmt.Errorf("Push placement did not settle without external force"))
 		return
 	}
@@ -175,7 +175,7 @@ func (f *e2ePushFixture) beginCast() {
 		e2eError(fmt.Errorf("Push target drawable has not been published"))
 		return
 	}
-	f.targetOrigin, f.clientOrigin, f.health = f.target.PosVec, drawable.PosVec, f.target.HealthData.Cur
+	f.targetOrigin, f.clientOrigin, f.health = f.target.WorldPosition, drawable.WorldPosition, f.target.HealthData.Cur
 	f.frame, f.active = noxServer.Frame(), true
 	if f.fromNPC {
 		f.level = int(noxServer.Server.SpellPower4FE7B0(spell.SPELL_PUSH, f.caster))
@@ -195,8 +195,8 @@ func (f *e2ePushFixture) beginCast() {
 }
 
 func (f *e2ePushFixture) verifyForce() {
-	want := e2eRadialSpellExpectedForce(f.caster.PosVec, f.target.PosVec, f.target.Mass, noxServer.Balance.Float("PushPowerCoeff"), int32(f.level))
-	got := f.target.ForceVec
+	want := e2eRadialSpellExpectedForce(f.caster.WorldPosition, f.target.WorldPosition, f.target.Mass, noxServer.Balance.Float("PushPowerCoeff"), int32(f.level))
+	got := f.target.MovementForce
 	if got != want || got == (types.Pointf{}) || f.target.HealthData.Cur != f.health || f.castSeen {
 		e2eError(fmt.Errorf("Push force/health/count mismatch: direction=%s level=%d force=%v want=%v HP=%d/%d repeated=%t", f.direction, f.level, got, want, f.target.HealthData.Cur, f.health, f.castSeen))
 		return
@@ -213,14 +213,14 @@ func (f *e2ePushFixture) moved() bool {
 	if !f.castSeen || f.audioCount != 1 {
 		return false
 	}
-	direction := f.targetOrigin.Sub(f.caster.PosVec).Normalize()
-	delta := f.target.PosVec.Sub(f.targetOrigin)
+	direction := f.targetOrigin.Sub(f.caster.WorldPosition).Normalize()
+	delta := f.target.WorldPosition.Sub(f.targetOrigin)
 	serverProgress := delta.X*direction.X + delta.Y*direction.Y
 	drawable := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target)))
 	if drawable == nil {
 		return false
 	}
-	clientDelta := drawable.PosVec.Sub(f.clientOrigin)
+	clientDelta := drawable.WorldPosition.Sub(f.clientOrigin)
 	clientProgress := float32(clientDelta.X)*direction.X + float32(clientDelta.Y)*direction.Y
 	if serverProgress <= 1 || clientProgress <= 1 {
 		return false
@@ -253,7 +253,7 @@ func (sc *e2eScenario) CheckPushSpell(level int, direction, name string) {
 		f.active = false
 		noxServer.DelayedDelete(f.npc)
 		asObjectS(f.host).SetPos(f.original)
-		f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	})
 	sc.Wait(3, name+" cleanup")
 }

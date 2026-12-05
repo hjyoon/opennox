@@ -251,8 +251,8 @@ func (s *Server) simpleObjectPacketNative5188A0(obj *server.Object) [9]byte {
 	packet[0] = byte(netmsg.MSG_SIMPLE_OBJ)
 	binary.LittleEndian.PutUint16(packet[1:], uint16(s.GetUnitNetCode(obj)))
 	binary.LittleEndian.PutUint16(packet[3:], obj.TypeInd)
-	binary.LittleEndian.PutUint16(packet[5:], objectCoord519410(obj.PosVec.X))
-	binary.LittleEndian.PutUint16(packet[7:], objectCoord519410(obj.PosVec.Y))
+	binary.LittleEndian.PutUint16(packet[5:], objectCoord519410(obj.WorldPosition.X))
+	binary.LittleEndian.PutUint16(packet[7:], objectCoord519410(obj.WorldPosition.Y))
 	return packet
 }
 
@@ -261,8 +261,8 @@ func (s *Server) phantomObjectPacketNative5187E0(obj *server.Object) [11]byte {
 	packet[0] = byte(netmsg.MSG_COMPLEX_OBJ)
 	binary.LittleEndian.PutUint16(packet[1:], uint16(s.GetUnitNetCode(obj)))
 	binary.LittleEndian.PutUint16(packet[3:], obj.TypeInd)
-	binary.LittleEndian.PutUint16(packet[5:], objectCoord519410(obj.PosVec.X))
-	binary.LittleEndian.PutUint16(packet[7:], objectCoord519410(obj.PosVec.Y))
+	binary.LittleEndian.PutUint16(packet[5:], objectCoord519410(obj.WorldPosition.X))
+	binary.LittleEndian.PutUint16(packet[7:], objectCoord519410(obj.WorldPosition.Y))
 	packet[9] = playerObjectDirection518C30(obj.Direction1) << 4
 	packet[10] = 0xff
 	if obj.Class().Has(object.ClassMissile) && uint32(obj.SubClass())&0x30 != 0 {

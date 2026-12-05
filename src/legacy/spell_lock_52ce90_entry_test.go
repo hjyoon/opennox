@@ -43,8 +43,8 @@ func TestLockCastNativeEntry52CE90(t *testing.T) {
 	defer freeCaster()
 	aim, freeAim := alloc.NewHigh(server.Object{})
 	defer freeAim()
-	*caster = server.Object{PosVec: types.Ptf(300, 500)}
-	*aim = server.Object{PosVec: types.Ptf(330, 520)}
+	*caster = server.Object{WorldPosition: types.Ptf(300, 500)}
+	*aim = server.Object{WorldPosition: types.Ptf(330, 520)}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, ptr := range []unsafe.Pointer{unsafe.Pointer(second), unsafe.Pointer(caster), unsafe.Pointer(aim)} {
 			if uintptr(ptr) <= math.MaxUint32 {

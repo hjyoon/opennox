@@ -51,7 +51,7 @@ func (state *PlayerAttackTraceState538330) Hit(candidate *Object, attack *Player
 		return
 	}
 	owner := attack.Owner
-	if r.Direction(owner.PosVec, int32(int16(owner.Direction1)), candidate.PosVec)&attack.DirectionMask == 0 {
+	if r.Direction(owner.WorldPosition, int32(int16(owner.Direction1)), candidate.WorldPosition)&attack.DirectionMask == 0 {
 		return
 	}
 	flags := candidate.ObjFlags
@@ -61,7 +61,7 @@ func (state *PlayerAttackTraceState538330) Hit(candidate *Object, attack *Player
 	if candidate.Material != 0x4000 {
 		state.Damaged = 1
 	}
-	if !r.Trace(attack.Owner.PosVec, candidate.PosVec) {
+	if !r.Trace(attack.Owner.WorldPosition, candidate.WorldPosition) {
 		return
 	}
 	r.PreHit(candidate, attack.Owner, attack.Weapon, attack)
@@ -69,10 +69,10 @@ func (state *PlayerAttackTraceState538330) Hit(candidate *Object, attack *Player
 	if r.ReportPlayerFX() && attack.Owner.ObjClass.Has(object.ClassPlayer) &&
 		!candidate.ObjClass.Has(object.ClassMonster) && candidate.HealthData != nil &&
 		candidate.HealthData.Max != 0 && candidate.ObjFlags&0x8020 == 0 {
-		r.PointFX(&candidate.PosVec)
+		r.PointFX(&candidate.WorldPosition)
 	}
 	if attack.Weapon == nil && playerAttackAnimation538510(attack.Owner) == 25 {
-		r.Force(&attack.Owner.PosVec, candidate, 20)
+		r.Force(&attack.Owner.WorldPosition, candidate, 20)
 	}
 }
 
@@ -105,7 +105,7 @@ func (state *PlayerAttackTraceState538330) Trace(attacker *Object, attack *Playe
 		padding = 25
 	} else {
 		state.Distance = attack.Radius
-		r.Scan(&attacker.PosVec, attack.Radius, func(candidate *Object) {
+		r.Scan(&attacker.WorldPosition, attack.Radius, func(candidate *Object) {
 			state.Select(candidate, attacker, r.Selection)
 		})
 		state.Hit(state.Closest, attack, r)

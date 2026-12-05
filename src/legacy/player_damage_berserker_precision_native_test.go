@@ -108,7 +108,7 @@ func testPhysicalDamageNative4E17B0ProductionHP(t *testing.T, troll bool) {
 			target, source := makeUnit(playerTarget, 8), makeUnit(!troll, 9)
 			soundTarget, soundSource = target, source
 			target.TeamVal.ID, source.TeamVal.ID = 2, 1
-			source.PrevPos = types.Ptf(12.5, -40.25)
+			source.PreviousPosition = types.Ptf(12.5, -40.25)
 			target.Damage = srv.Types.ByID("NativeChargePlayerDamage").Damage
 			var carry *uint32
 			if playerTarget {

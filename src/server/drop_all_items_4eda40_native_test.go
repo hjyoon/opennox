@@ -31,7 +31,7 @@ func TestDropAllItemsNative4EDA40ObjectLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
 		{"Object.Shape", unsafe.Offsetof(Object{}.Shape), wantShape},
 		{"Object.Shape.Circle.Radius", unsafe.Offsetof(Object{}.Shape) + unsafe.Offsetof(Shape{}.Circle) + unsafe.Offsetof(Shape{}.Circle.Radius), wantRadius},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), wantNext},
@@ -52,9 +52,9 @@ func TestDropAllItemsNative4EDA40BindsLiveObjectsAndTraceLocal(t *testing.T) {
 	item := &Object{}
 	item.Shape.Circle.Radius = 2
 	owner := &Object{
-		ObjClass:     object.ClassPlayer,
-		PosVec:       types.Pointf{X: 10, Y: 20},
-		InvFirstItem: item,
+		ObjClass:      object.ClassPlayer,
+		WorldPosition: types.Pointf{X: 10, Y: 20},
+		InvFirstItem:  item,
 	}
 	randomLines := make([]int32, 0, 2)
 	var traceRay *dropAllItemsRay4EDA40
@@ -96,14 +96,14 @@ func TestDropAllItemsNative4EDA40BindsLiveObjectsAndTraceLocal(t *testing.T) {
 	if len(randomLines) != 2 || randomLines[0] != 823 || randomLines[1] != 824 {
 		t.Fatalf("random lines = %v, want [823 824]", randomLines)
 	}
-	if traceRay == nil || droppedPoint != &traceRay.Destination || droppedPoint == &owner.PosVec {
-		t.Fatalf("trace/drop/local point identities = %p/%p/%p", traceRay, droppedPoint, &owner.PosVec)
+	if traceRay == nil || droppedPoint != &traceRay.Destination || droppedPoint == &owner.WorldPosition {
+		t.Fatalf("trace/drop/local point identities = %p/%p/%p", traceRay, droppedPoint, &owner.WorldPosition)
 	}
 }
 
 func TestDropAllItemsNative4EDA40FallbackUsesExactLiveOwnerPosition(t *testing.T) {
 	item := new(Object)
-	owner := &Object{PosVec: types.Pointf{X: 5, Y: 6}, InvFirstItem: item}
+	owner := &Object{WorldPosition: types.Pointf{X: 5, Y: 6}, InvFirstItem: item}
 	randomCalls := 0
 	traceCalls := 0
 	dropCalls := 0
@@ -115,13 +115,13 @@ func TestDropAllItemsNative4EDA40FallbackUsesExactLiveOwnerPosition(t *testing.T
 		mapTrace: func(*dropAllItemsRay4EDA40, *types.Pointf, *image.Point, uint8) int32 {
 			traceCalls++
 			if traceCalls == 9 {
-				owner.PosVec = types.Pointf{X: 50, Y: 60}
+				owner.WorldPosition = types.Pointf{X: 50, Y: 60}
 			}
 			return 0
 		},
 		drop: func(gotOwner, gotItem *Object, point *types.Pointf) int32 {
 			dropCalls++
-			if gotOwner != owner || gotItem != item || point != &owner.PosVec || *point != (types.Pointf{X: 50, Y: 60}) {
+			if gotOwner != owner || gotItem != item || point != &owner.WorldPosition || *point != (types.Pointf{X: 50, Y: 60}) {
 				t.Fatalf("fallback = %p/%p/%p %+v", gotOwner, gotItem, point, *point)
 			}
 			return math.MinInt32

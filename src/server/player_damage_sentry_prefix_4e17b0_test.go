@@ -13,12 +13,12 @@ import (
 
 // Independent GAME.EXE service-order contracts for positive player-owned
 // SentryGlobe ZAP_RAY, not synthetic HP writes or stock-map/GUI evidence.
-// 004E18C4/004E18EB precede Reflect, 004E1A49 snapshots PrevPos, 004E1AA2
+// 004E18C4/004E18EB precede Reflect, 004E1A49 snapshots PreviousPosition, 004E1AA2
 // attributes the live distinct weapon, and case 16 bypasses armor/carry.
 func sentryPrefixFixture4E17B0(t *testing.T, observe bool) (*Object, *Object, *Object, *PlayerUpdateData, PlayerDamageRuntime4E17B0) {
 	t.Helper()
 	target, source, cached, r := chargePrefixFixture4E17B0(t, observe)
-	weapon := &Object{ObjClass: object.ClassSimple | object.ClassImmobile, TypeInd: 71, PrevPos: types.Ptf(20, 0), PosVec: types.Ptf(-20, 0)}
+	weapon := &Object{ObjClass: object.ClassSimple | object.ClassImmobile, TypeInd: 71, PreviousPosition: types.Ptf(20, 0), WorldPosition: types.Ptf(-20, 0)}
 	r.SentryGlobeType = weapon.TypeInd
 	r.ItemArmorValue = func(*Object) float32 { t.Fatal("ZAP_RAY entered armor wear"); return 0 }
 	r.ElectricArmorScale = func(*Object) float32 { t.Fatal("ZAP_RAY entered electric armor scale"); return 0 }
@@ -38,18 +38,18 @@ func TestPlayerDamageSentryPrefixOrder4E17B0(t *testing.T) {
 							cached.Player.ArmorEquip, target.InvFirstItem = 0x1000000, shield
 						}
 						var events []string
-						wantPos := weapon.PrevPos
+						wantPos := weapon.PreviousPosition
 						if observe {
 							wantPos = types.Ptf(30, 7)
 						}
 						clear := r.ObserveClear
-						r.ObserveClear = func(obj *Object) { clear(obj); events = append(events, "observe"); weapon.PrevPos = wantPos }
+						r.ObserveClear = func(obj *Object) { clear(obj); events = append(events, "observe"); weapon.PreviousPosition = wantPos }
 						r.BlockSourceExcluded = func(obj *Object) bool {
 							if obj != weapon || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 								t.Fatal("distinct Sentry marker was not cleared before the six exclusions")
 							}
 							events = append(events, "excluded")
-							weapon.PrevPos, weapon.TypeInd = types.Ptf(-100, 99), 888
+							weapon.PreviousPosition, weapon.TypeInd = types.Ptf(-100, 99), 888
 							cached.Player.ArmorEquip, cached.Player.WeaponEquip, cached.State = 0, 0x400, PlayerState16
 							return facing == "excluded"
 						}
@@ -158,7 +158,7 @@ func TestPlayerDamageSentryPrefixReflect4E17B0(t *testing.T) {
 		clear := r.ObserveClear
 		r.ObserveClear = func(obj *Object) { clear(obj); events = append(events, "observe") }
 		r.BlockDirection = func(obj *Object, pos types.Pointf) bool {
-			if obj != target || pos != weapon.PosVec || cached.LastHitKind != 0 || cached.LastHitCode != 77 || cached.Player.ObserveTarget() != nil {
+			if obj != target || pos != weapon.WorldPosition || cached.LastHitKind != 0 || cached.LastHitCode != 77 || cached.Player.ObserveTarget() != nil {
 				t.Fatal("Reflect precedes cleared/returned player prefix")
 			}
 			events = append(events, "reflect-direction")
@@ -166,7 +166,7 @@ func TestPlayerDamageSentryPrefixReflect4E17B0(t *testing.T) {
 		}
 		r.BlockSourceExcluded = func(*Object) bool { t.Fatal("Reflect called exclusions"); return false }
 		r.PointFX = func(id int, pos types.Pointf) {
-			if id != 132 || pos != target.PosVec {
+			if id != 132 || pos != target.WorldPosition {
 				t.Fatal("Reflect point FX")
 			}
 			events = append(events, "fx")

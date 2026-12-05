@@ -61,8 +61,8 @@ func SpellManaBombCreate530F90(record *DurSpell, runtime SpellManaBombRuntime530
 		}
 		record.EffectData2 = math.Float32bits(record.Caster.Mass)
 		record.Caster.Mass = math.Float32frombits(1203982323)
-		record.Caster.VelVec = types.Pointf{}
-		record.Caster.ForceVec = types.Pointf{}
+		record.Caster.HorizontalVelocity = types.Pointf{}
+		record.Caster.MovementForce = types.Pointf{}
 		record.Caster.ExternalAccel = types.Pointf{}
 	}
 	var charge *Object
@@ -111,7 +111,7 @@ func SpellManaBombUpdate5310C0(record *DurSpell, runtime SpellManaBombRuntime530
 			if record.Caster == nil {
 				return 1
 			}
-			position = record.Caster.PosVec
+			position = record.Caster.WorldPosition
 		}
 		if runtime.BeginDamage != nil {
 			runtime.BeginDamage()

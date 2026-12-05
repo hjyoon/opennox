@@ -15,12 +15,12 @@ func TestSaveClientObjectsNative51DED0OrderAndFields(t *testing.T) {
 	third := &client.Drawable{TypeIDVal: 33}
 	second := &client.Drawable{TypeIDVal: 22, NextDrawable: third}
 	first := &client.Drawable{
-		TypeIDVal:    11,
-		PosVec:       image.Pt(-7, 19),
-		NetCode32:    0x81234567,
-		ObjFlags:     object.Flags(0x10203040),
-		XStatusFlags: 0x50607080,
-		NextDrawable: second,
+		TypeIDVal:     11,
+		WorldPosition: image.Pt(-7, 19),
+		NetCode32:     0x81234567,
+		ObjFlags:      object.Flags(0x10203040),
+		XStatusFlags:  0x50607080,
+		NextDrawable:  second,
 	}
 	var events []string
 	temp := &server.Object{NetCode: 0x99}
@@ -47,8 +47,8 @@ func TestSaveClientObjectsNative51DED0OrderAndFields(t *testing.T) {
 			if obj != temp {
 				t.Fatalf("saved object = %p, want %p", obj, temp)
 			}
-			if obj.PosVec.X != -6.5 || obj.PosVec.Y != 19.5 {
-				t.Errorf("position = (%v,%v), want (-6.5,19.5)", obj.PosVec.X, obj.PosVec.Y)
+			if obj.WorldPosition.X != -6.5 || obj.WorldPosition.Y != 19.5 {
+				t.Errorf("position = (%v,%v), want (-6.5,19.5)", obj.WorldPosition.X, obj.WorldPosition.Y)
 			}
 			if obj.NetCode != first.NetCode32 || obj.Extent != first.NetCode32 ||
 				obj.ScriptIDVal != int32(first.NetCode32) {

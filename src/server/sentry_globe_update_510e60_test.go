@@ -25,13 +25,13 @@ func TestSentryGlobeUpdate510E60TracesDamagesAndLinksNativePointers(t *testing.T
 	source := sentryGlobeTestObject510E60(data)
 	source.ObjFlags = object.FlagEnabled
 	source.ObjOwner = owner
-	source.PosVec = types.Ptf(100, 200)
+	source.WorldPosition = types.Ptf(100, 200)
 
-	valid := &Object{PosVec: types.Ptf(125, 202), HealthData: new(HealthData)}
+	valid := &Object{WorldPosition: types.Ptf(125, 202), HealthData: new(HealthData)}
 	valid.Shape.Circle.Radius = 3
-	blocked := &Object{PosVec: types.Ptf(125, 202), HealthData: new(HealthData), ObjFlags: object.FlagNoCollide}
+	blocked := &Object{WorldPosition: types.Ptf(125, 202), HealthData: new(HealthData), ObjFlags: object.FlagNoCollide}
 	blocked.Shape.Circle.Radius = 3
-	shortOutsideQuest := &Object{PosVec: types.Ptf(125, 202), HealthData: new(HealthData), ObjFlags: object.FlagShort, ObjClass: object.ClassMonster}
+	shortOutsideQuest := &Object{WorldPosition: types.Ptf(125, 202), HealthData: new(HealthData), ObjFlags: object.FlagShort, ObjClass: object.ClassMonster}
 	shortOutsideQuest.Shape.Circle.Radius = 3
 
 	var state sentryGlobeState510E60
@@ -39,8 +39,8 @@ func TestSentryGlobeUpdate510E60TracesDamagesAndLinksNativePointers(t *testing.T
 	var damaged, sounded []*Object
 	state.update(source, sentryGlobeUpdateDeps510E60{
 		traceRay: func(start, end types.Pointf) (types.Pointf, bool) {
-			if start != source.PosVec || end != (types.Ptf(700, 200)) {
-				t.Fatalf("trace = %v -> %v, want %v -> {700 200}", start, end, source.PosVec)
+			if start != source.WorldPosition || end != (types.Ptf(700, 200)) {
+				t.Fatalf("trace = %v -> %v, want %v -> {700 200}", start, end, source.WorldPosition)
 			}
 			return types.Ptf(150, 200), false
 		},
@@ -102,7 +102,7 @@ func TestSentryGlobeSendToPlayer511100PacketAndDisabledReset(t *testing.T) {
 	visibleData := new(SentryUpdateData)
 	visible := sentryGlobeTestObject510E60(visibleData)
 	visible.ObjFlags = object.FlagEnabled | object.FlagMarked
-	visible.PosVec = types.Ptf(90.4, 95.6)
+	visible.WorldPosition = types.Ptf(90.4, 95.6)
 	visible.ReferencePos = types.Ptf(110.6, 105.4)
 	disabledData := &SentryUpdateData{CurrentAngleBits: math.Float32bits(1), RestAngleBits: math.Float32bits(3)}
 	disabled := sentryGlobeTestObject510E60(disabledData)

@@ -21,7 +21,7 @@ func CircleBoxGeometry54A990(center types.Pointf, radius float32, box *Object, n
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
 	k := float64(math.Float32frombits(0x3f350481))
 	corner := func(x, y float32) types.Pointf {
-		return types.Ptf(spill(add(float64(x), memory(box.NewPos.X))), spill(add(float64(y), memory(box.NewPos.Y))))
+		return types.Ptf(spill(add(float64(x), memory(box.NextPosition.X))), spill(add(float64(y), memory(box.NextPosition.Y))))
 	}
 	lt := corner(box.Shape.Box.NorthX, box.Shape.Box.NorthY)
 	lb := corner(box.Shape.Box.WestX, box.Shape.Box.WestY)
@@ -47,7 +47,7 @@ func CircleBoxGeometry54A990(center types.Pointf, radius float32, box *Object, n
 	}
 	switch region {
 	case 0:
-		delta := types.Ptf(spill(sub(float64(center.X), memory(box.NewPos.X))), spill(sub(float64(center.Y), memory(box.NewPos.Y))))
+		delta := types.Ptf(spill(sub(float64(center.X), memory(box.NextPosition.X))), spill(sub(float64(center.Y), memory(box.NextPosition.Y))))
 		if (delta.X == 0 || math.IsNaN(float64(delta.X))) && (delta.Y == 0 || math.IsNaN(float64(delta.Y))) {
 			delta = random()
 		}
@@ -122,7 +122,7 @@ func circleCollisionMass550D00(first, second *Object) float64 {
 func CircleCircleCollision550D00(moving, candidate *Object, r CircleCollisionRuntime550D00) {
 	add, sub, mul, div := objectForceAdd53_52DF80, objectForceSub53_52DF80, objectForceMul53_52DF80, objectForceDiv53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
-	normal := types.Ptf(spill(sub(float64(candidate.NewPos.X), memory(moving.NewPos.X))), spill(sub(float64(candidate.NewPos.Y), memory(moving.NewPos.Y))))
+	normal := types.Ptf(spill(sub(float64(candidate.NextPosition.X), memory(moving.NextPosition.X))), spill(sub(float64(candidate.NextPosition.Y), memory(moving.NextPosition.Y))))
 	if (normal.X == 0 || math.IsNaN(float64(normal.X))) && (normal.Y == 0 || math.IsNaN(float64(normal.Y))) {
 		normal = r.RandomDirection(false)
 	}
@@ -136,13 +136,13 @@ func CircleCircleCollision550D00(moving, candidate *Object, r CircleCollisionRun
 	if !(penetrationWide > 0) {
 		return
 	}
-	if moving.ObjClass&0x2204 != 0 && candidate.ObjClass&0x2204 != 0 && !r.Trace(moving.PosVec, candidate.PosVec) {
+	if moving.ObjClass&0x2204 != 0 && candidate.ObjClass&0x2204 != 0 && !r.Trace(moving.WorldPosition, candidate.WorldPosition) {
 		return
 	}
 	r.AddCollision(candidate, moving, normal)
 	if (moving.ObjClass&6 == 0 || candidate.ObjFlags&0x2000 == 0) && moving.ObjFlags&8 == 0 && candidate.ObjFlags&8 == 0 {
 		nx, ny := spill(div(float64(normal.X), memory(distance))), spill(div(float64(normal.Y), memory(distance)))
-		rx, ry := spill(sub(float64(moving.VelVec.X), memory(candidate.VelVec.X))), spill(sub(float64(moving.VelVec.Y), memory(candidate.VelVec.Y)))
+		rx, ry := spill(sub(float64(moving.HorizontalVelocity.X), memory(candidate.HorizontalVelocity.X))), spill(sub(float64(moving.HorizontalVelocity.Y), memory(candidate.HorizontalVelocity.Y)))
 		mass := circleCollisionMass550D00(moving, candidate)
 		push := mul(float64(r.PushScale()), memory(penetration))
 		force := types.Ptf(spill(-mul(push, memory(nx))), spill(-mul(push, memory(ny))))
@@ -163,19 +163,19 @@ func CircleBoxCollision54AD50(circle, box *Object, moveBox int32, r CircleCollis
 	add, sub, mul := objectForceAdd53_52DF80, objectForceSub53_52DF80, objectForceMul53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
 	var normal types.Pointf
-	penetrationWide := CircleBoxGeometry54A990(circle.NewPos, circle.Shape.Circle.Radius, box, &normal, func() types.Pointf { return r.RandomDirection(true) })
+	penetrationWide := CircleBoxGeometry54A990(circle.NextPosition, circle.Shape.Circle.Radius, box, &normal, func() types.Pointf { return r.RandomDirection(true) })
 	penetration := spill(penetrationWide)
 	if penetrationWide < 0 || math.IsNaN(penetrationWide) {
 		return
 	}
-	if circle.ObjClass&0x2204 != 0 && box.ObjClass&0x2204 != 0 && !r.Trace(circle.PosVec, box.PosVec) {
+	if circle.ObjClass&0x2204 != 0 && box.ObjClass&0x2204 != 0 && !r.Trace(circle.WorldPosition, box.WorldPosition) {
 		return
 	}
 	r.AddCollision(circle, box, normal)
 	if (moveBox != 0 || circle.ObjClass&6 == 0 || box.ObjFlags&0x2000 == 0) && circle.ObjFlags&8 == 0 && box.ObjFlags&8 == 0 {
 		push := mul(float64(r.PushScale()), memory(penetration))
 		force := types.Ptf(spill(mul(float64(normal.X), push)), spill(mul(float64(normal.Y), push)))
-		rx, ry := sub(float64(circle.VelVec.X), memory(box.VelVec.X)), sub(float64(circle.VelVec.Y), memory(box.VelVec.Y))
+		rx, ry := sub(float64(circle.HorizontalVelocity.X), memory(box.HorizontalVelocity.X)), sub(float64(circle.HorizontalVelocity.Y), memory(box.HorizontalVelocity.Y))
 		tx, ty := -normal.Y, normal.X
 		dot := spill(add(mul(float64(tx), rx), mul(ry, memory(ty))))
 		tangent := mul(circleCollisionMass550D00(circle, box), memory(dot))

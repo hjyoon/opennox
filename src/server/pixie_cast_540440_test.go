@@ -16,7 +16,7 @@ func newPixieCastTestObject() *Object {
 func TestCastPixiesNative540440CreatesMissingPixies(t *testing.T) {
 	owner := &Object{}
 	target := &Object{}
-	caster := &Object{PosVec: types.Ptf(100, 200)}
+	caster := &Object{WorldPosition: types.Ptf(100, 200)}
 	caster.Shape.Circle.Radius = 6
 	pixies := []*Object{newPixieCastTestObject(), newPixieCastTestObject()}
 	created := make([]*Object, 0, len(pixies))
@@ -61,8 +61,8 @@ func TestCastPixiesNative540440CreatesMissingPixies(t *testing.T) {
 			return types.Ptf(x, y)
 		},
 		TraceRay: func(from, to types.Pointf) bool {
-			if from != caster.PosVec {
-				t.Fatalf("trace origin = %v, want %v", from, caster.PosVec)
+			if from != caster.WorldPosition {
+				t.Fatalf("trace origin = %v, want %v", from, caster.WorldPosition)
 			}
 			traceCalls++
 			return traceCalls != 2
@@ -75,7 +75,7 @@ func TestCastPixiesNative540440CreatesMissingPixies(t *testing.T) {
 				t.Fatalf("create owner = %p, want %p", gotOwner, owner)
 			}
 			pixie.ObjOwner = gotOwner
-			pixie.PosVec = pos
+			pixie.WorldPosition = pos
 			created = append(created, pixie)
 			positions = append(positions, pos)
 		},
@@ -105,7 +105,7 @@ func TestCastPixiesNative540440CreatesMissingPixies(t *testing.T) {
 	wantLifetimes := []uint32{100 + 30*30, 100 + 30*90}
 	for i, pixie := range created {
 		cosine, sine := SinCosDir(byte(wantDirections[i]))
-		wantPos := caster.PosVec.Add(types.Ptf(10*cosine, 10*sine))
+		wantPos := caster.WorldPosition.Add(types.Ptf(10*cosine, 10*sine))
 		if math.Abs(float64(positions[i].X-wantPos.X)) > 0.0001 || math.Abs(float64(positions[i].Y-wantPos.Y)) > 0.0001 {
 			t.Errorf("pixie %d position = %v, want %v", i, positions[i], wantPos)
 		}
@@ -113,10 +113,10 @@ func TestCastPixiesNative540440CreatesMissingPixies(t *testing.T) {
 		if pixie.ObjOwner != owner || update.Owner != owner || update.Target != target {
 			t.Errorf("pixie %d pointers = object owner:%p update owner:%p target:%p", i, pixie.ObjOwner, update.Owner, update.Target)
 		}
-		if pixie.Direction1 != wantDirections[i] || pixie.Direction2 != wantDirections[i] || pixie.VelVec != (types.Pointf{}) {
-			t.Errorf("pixie %d motion = directions %d/%d velocity %v", i, pixie.Direction1, pixie.Direction2, pixie.VelVec)
+		if pixie.Direction1 != wantDirections[i] || pixie.Direction2 != wantDirections[i] || pixie.HorizontalVelocity != (types.Pointf{}) {
+			t.Errorf("pixie %d motion = directions %d/%d velocity %v", i, pixie.Direction1, pixie.Direction2, pixie.HorizontalVelocity)
 		}
-		if pixie.ReferencePos != caster.PosVec || update.SpellID != int32(spell.SPELL_PIXIE_SWARM) ||
+		if pixie.ReferencePos != caster.WorldPosition || update.SpellID != int32(spell.SPELL_PIXIE_SWARM) ||
 			update.ExpirationFrame != wantLifetimes[i] || update.LastOwnerVisibleFrame != 100 {
 			t.Errorf("pixie %d state = pos39:%v spell:%d deadline:%d visible:%d", i,
 				pixie.ReferencePos, update.SpellID, update.ExpirationFrame, update.LastOwnerVisibleFrame)

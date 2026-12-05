@@ -41,7 +41,7 @@ func TestGolemDeathOriginReference549E90NilAllocationAfterStackGrowth(t *testing
 			rt.PointFX = func(id uint32, origin GolemOrigin549E90) uint32 {
 				runtime.GC()
 				_ = skeletonOriginGrowStack54A310(128)
-				if id != 0x8a || origin.Source() != nil || origin.NativePoint() != nil || origin.Address() != unsafe.Offsetof(Object{}.PosVec) {
+				if id != 0x8a || origin.Source() != nil || origin.NativePoint() != nil || origin.Address() != unsafe.Offsetof(Object{}.WorldPosition) {
 					t.Fatal("nil origin identity")
 				}
 				events = append(events, "pointfx")
@@ -88,8 +88,8 @@ func TestGolemDeathOriginReference549E90LiveSourceSurvivesNestedCallAndGC(t *tes
 	for _, mech := range []bool{false, true} {
 		t.Run(map[bool]string{false: "golem", true: "mech"}[mech], func(t *testing.T) {
 			state, rt := golemOriginFixture549E90()
-			first := &Object{PosVec: types.Ptf(3, 4)}
-			replacement := &Object{PosVec: types.Ptf(99, 100)}
+			first := &Object{WorldPosition: types.Ptf(3, 4)}
+			replacement := &Object{WorldPosition: types.Ptf(99, 100)}
 			source := first
 			var saved GolemOrigin549E90
 			nested := false
@@ -107,7 +107,7 @@ func TestGolemDeathOriginReference549E90LiveSourceSurvivesNestedCallAndGC(t *tes
 				}
 				nested = true
 				source = replacement
-				first.PosVec = types.Ptf(17, 19)
+				first.WorldPosition = types.Ptf(17, 19)
 				if replacement.GolemDeathNative549E90(mech, state, rt) != 1 {
 					t.Fatal("nested allocation short circuit")
 				}
@@ -128,7 +128,7 @@ func TestGolemDeathOriginReference549E90LiveSourceSurvivesNestedCallAndGC(t *tes
 			rt.Create = func(*Object, *Object, types.Pointf, uint32) uint32 { return 0 }
 			rt.RandomFloat = func(float32, float32) float64 { return 1 }
 			rt.Raise = func(*Object, float32) uint32 {
-				first.PosVec = types.Ptf(23, 29)
+				first.WorldPosition = types.Ptf(23, 29)
 				runtime.GC()
 				_ = skeletonOriginGrowStack54A310(128)
 				return 0
@@ -148,7 +148,7 @@ func TestGolemDeathOriginReference549E90LiveSourceSurvivesNestedCallAndGC(t *tes
 			}
 			runtime.GC()
 			_ = skeletonOriginGrowStack54A310(128)
-			if saved.Source() != first || saved.Source() == source || saved.NativePoint() != &first.PosVec || saved.Read() != types.Ptf(23, 29) {
+			if saved.Source() != first || saved.Source() == source || saved.NativePoint() != &first.WorldPosition || saved.Read() != types.Ptf(23, 29) {
 				t.Fatal("cached source identity across nested call/GC")
 			}
 		})

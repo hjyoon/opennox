@@ -75,7 +75,7 @@ func soulGateCollideNative4EBE40(
 			loadFPS: deps.loadFPS,
 			audio:   deps.audio,
 			pointFX: func(id uint32, obj *Object) uint32 {
-				return deps.pointFX(id, &obj.PosVec)
+				return deps.pointFX(id, &obj.WorldPosition)
 			},
 			priorityMessage: deps.priorityMessage,
 			storeSoulGate: func(update *PlayerUpdateData, gate *Object) {

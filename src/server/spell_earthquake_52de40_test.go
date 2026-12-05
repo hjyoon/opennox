@@ -49,7 +49,7 @@ func earthquakeTestDeps52DE40(level *int32) earthquakeCastDeps52DE40 {
 func TestEarthquakeCast52DE40NativePointersLiveOrderAndReentrancy(t *testing.T) {
 	owner := earthquakeAlloc52DE40(t, Object{ObjClass: object.ClassPlayer})
 	laterOwner := earthquakeAlloc52DE40(t, Object{ObjClass: object.ClassPlayer})
-	caster := earthquakeAlloc52DE40(t, Object{ObjOwner: owner, PosVec: types.Ptf(10, 20), BounceScaleBits: 29})
+	caster := earthquakeAlloc52DE40(t, Object{ObjOwner: owner, WorldPosition: types.Ptf(10, 20), BounceScaleBits: 29})
 	health := earthquakeAlloc52DE40(t, HealthData{Cur: 0xffff, Max: 0xffff})
 	target := earthquakeAlloc52DE40(t, Object{HealthData: health, BounceScaleBits: 31})
 	var level int32
@@ -67,7 +67,7 @@ func TestEarthquakeCast52DE40NativePointersLiveOrderAndReentrancy(t *testing.T) 
 			if level != 3 {
 				t.Fatal("range lookup preceded DWORD store")
 			}
-			caster.PosVec = types.Ptf(30, 40)
+			caster.WorldPosition = types.Ptf(30, 40)
 		} else {
 			level = 5 // Nested cast changes the live global before its read.
 		}
@@ -75,11 +75,11 @@ func TestEarthquakeCast52DE40NativePointersLiveOrderAndReentrancy(t *testing.T) 
 	}
 	h.circle = func(got *Object, radius float32, callback func(*Object)) {
 		events = append(events, "circle")
-		if got != caster || got.PosVec != types.Ptf(30, 40) || radius != 100 {
+		if got != caster || got.WorldPosition != types.Ptf(30, 40) || radius != 100 {
 			t.Fatal("circle used a stale position or narrowed caster")
 		}
 		callback(target)
-		caster.PosVec = types.Ptf(50, 60)
+		caster.WorldPosition = types.Ptf(50, 60)
 	}
 	h.owner = func(got *Object) *Object {
 		events = append(events, "owner")
@@ -110,7 +110,7 @@ func TestEarthquakeCast52DE40NativePointersLiveOrderAndReentrancy(t *testing.T) 
 		if key != "EarthquakeJiggle" || index != 2 {
 			t.Fatalf("jiggle did not retain entry power: %s/%d", key, index)
 		}
-		caster.PosVec = types.Ptf(90, 100)
+		caster.WorldPosition = types.Ptf(90, 100)
 		return 9.75
 	}
 	h.damage = func(got, by, source *Object, amount int32, typ object.DamageType) {
@@ -124,7 +124,7 @@ func TestEarthquakeCast52DE40NativePointersLiveOrderAndReentrancy(t *testing.T) 
 		if id != int32(spell.SPELL_EARTHQUAKE) {
 			t.Fatal(id)
 		}
-		caster.PosVec = types.Ptf(70, 80)
+		caster.WorldPosition = types.Ptf(70, 80)
 		return 321
 	}
 	h.audio = func(id sound.ID, got *Object, kind int, code uint32) {
@@ -135,8 +135,8 @@ func TestEarthquakeCast52DE40NativePointersLiveOrderAndReentrancy(t *testing.T) 
 	}
 	h.quake = func(got *Object, jiggle int32) {
 		events = append(events, "quake")
-		if got != caster || got.PosVec != types.Ptf(90, 100) || jiggle != 9 {
-			t.Fatalf("quake source/value=%p/%v/%d", got, got.PosVec, jiggle)
+		if got != caster || got.WorldPosition != types.Ptf(90, 100) || jiggle != 9 {
+			t.Fatalf("quake source/value=%p/%v/%d", got, got.WorldPosition, jiggle)
 		}
 	}
 	want := []string{"store", "range", "circle", "owner", "hp", "distance", "range", "load", "EarthquakeDamage", "damage", "sound", "audio", "EarthquakeJiggle", "quake"}
@@ -386,7 +386,7 @@ func TestEarthquakeCast52DE40AllFaultPrefixes(t *testing.T) {
 	h := earthquakeTestDeps52DE40(&level)
 	calls := 0
 	h.balance = func(string) float32 { calls++; return 100 }
-	h.circle = func(caster *Object, _ float32, _ func(*Object)) { _ = caster.PosVec }
+	h.circle = func(caster *Object, _ float32, _ func(*Object)) { _ = caster.WorldPosition }
 	var fault any
 	func() { defer func() { fault = recover() }(); earthquakeCast52DE40(23, nil, 3, h) }()
 	if fault == nil || calls != 1 || level != 3 {
@@ -435,15 +435,15 @@ func TestEarthquakeCast52DE40NativeMapAndDamageRegistry(t *testing.T) {
 	}}
 	level := uint32(0)
 	owner := earthquakeAlloc52DE40(t, Object{ObjClass: object.ClassPlayer})
-	caster := earthquakeAlloc52DE40(t, Object{ObjOwner: owner, PosVec: types.Ptf(400, 400), NewPos: types.Ptf(400, 400), ObjFlags: object.FlagActive, ObjClass: object.ClassMonster})
+	caster := earthquakeAlloc52DE40(t, Object{ObjOwner: owner, WorldPosition: types.Ptf(400, 400), NextPosition: types.Ptf(400, 400), ObjFlags: object.FlagActive, ObjClass: object.ClassMonster})
 	targetHP := earthquakeAlloc52DE40(t, HealthData{Cur: 0xffff, Max: 0xffff})
 	callback := earthquakeAlloc52DE40(t, byte(1))
-	target := earthquakeAlloc52DE40(t, Object{HealthData: targetHP, PosVec: types.Ptf(450, 400), NewPos: types.Ptf(450, 400), ObjFlags: object.FlagActive, ObjClass: object.ClassMonster, Damage: unsafe.Pointer(callback)})
+	target := earthquakeAlloc52DE40(t, Object{HealthData: targetHP, WorldPosition: types.Ptf(450, 400), NextPosition: types.Ptf(450, 400), ObjFlags: object.FlagActive, ObjClass: object.ClassMonster, Damage: unsafe.Pointer(callback)})
 	caster.Shape.Kind, target.Shape.Kind = ShapeKindCircle, ShapeKindCircle
 	caster.Shape.Circle.Radius, target.Shape.Circle.Radius = 10, 5 // Surface distance=35, not center distance=50.
-	airborne := earthquakeAlloc52DE40(t, Object{HealthData: targetHP, PosVec: types.Ptf(420, 400), NewPos: types.Ptf(420, 400), ObjFlags: object.FlagActive | object.FlagAirborne, ObjClass: object.ClassMonster})
-	dead := earthquakeAlloc52DE40(t, Object{HealthData: earthquakeAlloc52DE40(t, HealthData{}), PosVec: types.Ptf(430, 400), NewPos: types.Ptf(430, 400), ObjFlags: object.FlagActive, ObjClass: object.ClassMonster})
-	outside := earthquakeAlloc52DE40(t, Object{HealthData: targetHP, PosVec: types.Ptf(501, 400), NewPos: types.Ptf(501, 400), ObjFlags: object.FlagActive, ObjClass: object.ClassMonster})
+	airborne := earthquakeAlloc52DE40(t, Object{HealthData: targetHP, WorldPosition: types.Ptf(420, 400), NextPosition: types.Ptf(420, 400), ObjFlags: object.FlagActive | object.FlagAirborne, ObjClass: object.ClassMonster})
+	dead := earthquakeAlloc52DE40(t, Object{HealthData: earthquakeAlloc52DE40(t, HealthData{}), WorldPosition: types.Ptf(430, 400), NextPosition: types.Ptf(430, 400), ObjFlags: object.FlagActive, ObjClass: object.ClassMonster})
+	outside := earthquakeAlloc52DE40(t, Object{HealthData: targetHP, WorldPosition: types.Ptf(501, 400), NextPosition: types.Ptf(501, 400), ObjFlags: object.FlagActive, ObjClass: object.ClassMonster})
 	for _, unit := range []*Object{caster, target, airborne, dead, outside} {
 		s.Map.AddObjectToIndex(unit)
 	}

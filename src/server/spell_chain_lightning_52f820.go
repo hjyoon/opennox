@@ -114,8 +114,8 @@ func chainLightningClosest52FF10(center types.Pointf, radius float32, source, ow
 		if !rt.CanInteract(source, target) {
 			return true
 		}
-		dx := target.PosVec.X - source.PosVec.X
-		dy := target.PosVec.Y - source.PosVec.Y
+		dx := target.WorldPosition.X - source.WorldPosition.X
+		dy := target.WorldPosition.Y - source.WorldPosition.Y
 		distance := dx*dx + dy*dy
 		if distance < bestDistance {
 			bestDistance = distance
@@ -131,12 +131,12 @@ func chainLightningTrapEffect530020(record *DurSpell, radius float32, rt SpellCh
 	rt.ObjectsInCircle(record.CastOrigin, radius, func(target *Object) bool {
 		if target == owner || uint32(target.ObjClass)&6 == 0 || uint32(target.ObjFlags)&0x8020 != 0 ||
 			uint8(target.ObjClass)&2 != 0 && uint32(target.ObjSubClass)&0x8000 != 0 ||
-			owner != nil && !rt.IsEnemy(owner, target) || !rt.TraceRay(record.CastOrigin, target.PosVec, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
+			owner != nil && !rt.IsEnemy(owner, target) || !rt.TraceRay(record.CastOrigin, target.WorldPosition, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
 			return true
 		}
 		damage := spellDurationRoundNearestEven(rt.Balance("LightningGlyphDamage"))
 		rt.Damage(target, nil, damage)
-		rt.PointFX(129, target.PosVec)
+		rt.PointFX(129, target.WorldPosition)
 		rt.Audio(rt.CastSound(), target)
 		return true
 	})
@@ -148,8 +148,8 @@ func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLi
 	if uint8(caster.ObjClass)&4 != 0 {
 		if update := caster.UpdateDataPlayer(); update != nil {
 			if cursor := update.CursorTarget; cursor != nil && rt.IsEnemy(caster, cursor) {
-				dx := cursor.PosVec.X - caster.PosVec.X
-				dy := cursor.PosVec.Y - caster.PosVec.Y
+				dx := cursor.WorldPosition.X - caster.WorldPosition.X
+				dy := cursor.WorldPosition.Y - caster.WorldPosition.Y
 				if dx*dx+dy*dy <= radius*radius {
 					targets[0] = cursor
 				}
@@ -167,7 +167,7 @@ func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLi
 		if source == nil || count >= len(targets) {
 			return
 		}
-		if target := chainLightningClosest52FF10(source.PosVec, radius*scale, source, caster, targets[:count], rt); target != nil {
+		if target := chainLightningClosest52FF10(source.WorldPosition, radius*scale, source, caster, targets[:count], rt); target != nil {
 			targets[count] = target
 			count++
 		}
@@ -208,7 +208,7 @@ func chainLightningSyncRays52F8A0(record *DurSpell, rt SpellChainLightningRuntim
 			rt.Damage(ray.Target, record.Caster, damage)
 		}
 		if uint32(ray.Target.ObjFlags)&0x8020 != 0 {
-			rt.PointFX(129, ray.Target.PosVec)
+			rt.PointFX(129, ray.Target.WorldPosition)
 		}
 	}
 	for ; old != nil; old = old.Next {

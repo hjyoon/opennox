@@ -86,7 +86,7 @@ func (sc *e2eScenario) CheckMinimapClipping(name string) {
 		renderPoints = renderPoints[:0]
 		for i, code := range codes {
 			dr := noxClient.Objs.ByNetCode(code)
-			p := image.Pt(100*(dr.PosVec.X-origin.X)/zoom, rect.Min.Y+100*(dr.PosVec.Y-origin.Y)/zoom)
+			p := image.Pt(100*(dr.WorldPosition.X-origin.X)/zoom, rect.Min.Y+100*(dr.WorldPosition.Y-origin.Y)/zoom)
 			// Normal item physics and integer position packets can shift a
 			// marker by one pixel. Require the intended inside/outside side
 			// and a one-pixel tolerance; radius-four edge markers still cross
@@ -151,7 +151,7 @@ func (sc *e2eScenario) CheckMinimapClipping(name string) {
 		color := uint16(memmap.Uint32(0x85B3FC, 940))
 		for i, code := range codes {
 			dr := noxClient.Objs.ByNetCode(code)
-			p := image.Pt(100*(dr.PosVec.X-origin.X)/zoom, rect.Min.Y+100*(dr.PosVec.Y-origin.Y)/zoom)
+			p := image.Pt(100*(dr.WorldPosition.X-origin.X)/zoom, rect.Min.Y+100*(dr.WorldPosition.Y-origin.Y)/zoom)
 			if p != renderPoints[i] || !e2eMinimapContains(dr) {
 				e2eError(fmt.Errorf("minimap fixture moved or was untracked: code=%#x projected=%v want=%v", code, p, renderPoints[i]))
 				return

@@ -91,10 +91,10 @@ func arrowCollideNative4EB490(
 			return uint32(obj.ObjFlags)
 		},
 		loadPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		loadRadius: func(obj *Object) float32 {
 			return obj.Shape.Circle.Radius

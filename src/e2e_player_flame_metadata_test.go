@@ -30,11 +30,11 @@ func TestE2EPlayerFlameMetadata(t *testing.T) {
 		{"non-player layout", func(p *server.Object, _ *server.PlayerUpdateData) { p.ObjClass = object.ClassMonster }, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			flame := &server.Object{ObjClass: object.ClassFire, PrevPos: types.Ptf(1533, 2348)}
+			flame := &server.Object{ObjClass: object.ClassFire, PreviousPosition: types.Ptf(1533, 2348)}
 			update := &server.PlayerUpdateData{LastHitCode: uint32(object.DamageFlame), LastHitKind: 2}
 			player := &server.Object{
 				ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update),
-				DamageSource: flame, DamageType: uint32(object.DamageFlame), DamageOrigin: flame.PrevPos,
+				DamageSource: flame, DamageType: uint32(object.DamageFlame), DamageOrigin: flame.PreviousPosition,
 				HealthData: &server.HealthData{Cur: 147, Max: 150},
 			}
 			tc.mutate(player, update)

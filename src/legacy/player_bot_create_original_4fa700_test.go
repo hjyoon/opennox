@@ -181,8 +181,8 @@ func playerBotCreateWorldNew4FA700(t *testing.T, row playerBotCreateRow4FA700, r
 	put16 := func(name string, off int, v uint16) { binary.LittleEndian.PutUint16(w.Original[name][off:], v) }
 	w.Unit.ObjClass = object.Class(0x81220004)
 	w.Unit.ObjSubClass = object.SubClass(0x13579bdf)
-	w.Unit.PosVec.X = math.Float32frombits(row.Input.X)
-	w.Unit.PosVec.Y = math.Float32frombits(row.Input.Y)
+	w.Unit.WorldPosition.X = math.Float32frombits(row.Input.X)
+	w.Unit.WorldPosition.Y = math.Float32frombits(row.Input.Y)
 	w.Unit.Direction1 = server.Dir16(row.Input.Direction)
 	w.Unit.HealthData = w.Health
 	w.Health.Cur = row.Input.Health

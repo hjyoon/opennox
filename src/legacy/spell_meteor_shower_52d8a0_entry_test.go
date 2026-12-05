@@ -54,7 +54,7 @@ func TestMeteorShowerCastGoEntryReadsNativeArgument52D8A0(t *testing.T) {
 	defer freeCaster()
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 	defer freeArg()
-	*caster = server.Object{PosVec: types.Ptf(-100, -200)}
+	*caster = server.Object{WorldPosition: types.Ptf(-100, -200)}
 	*arg = server.SpellAcceptArg{Pos: types.Ptf(30, 40)}
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
 		(uintptr(unsafe.Pointer(caster)) <= math.MaxUint32 || uintptr(unsafe.Pointer(arg)) <= math.MaxUint32) {

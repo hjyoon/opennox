@@ -120,7 +120,7 @@ func TestFlagPickupCTF4EA490NativeLayout(t *testing.T) {
 		{"FlagUpdateData.State", unsafe.Offsetof(FlagUpdateData4EA490{}.State), 8},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"Object.TeamVal", unsafe.Offsetof(Object{}.TeamVal), wantObjectTeam},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantObjectPos},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantObjectPos},
 		{"Object.NetCode", unsafe.Offsetof(Object{}.NetCode), wantObjectNet},
 		{"Object.InvHolder", unsafe.Offsetof(Object{}.InvHolder), wantObjectHolder},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), wantObjectNext},
@@ -142,9 +142,9 @@ func TestFlagPickupCTFNative4EA490ReturnHomeUsesTypedUpdate(t *testing.T) {
 	update := &FlagUpdateData4EA490{Home: types.Pointf{X: 1, Y: 2}, State: 99}
 	targetUpdate := &PlayerUpdateData{}
 	source := &Object{
-		TeamVal:    ObjectTeam{ID: 5},
-		PosVec:     types.Pointf{X: 7, Y: 2},
-		UpdateData: unsafe.Pointer(update),
+		TeamVal:       ObjectTeam{ID: 5},
+		WorldPosition: types.Pointf{X: 7, Y: 2},
+		UpdateData:    unsafe.Pointer(update),
 	}
 	target := &Object{
 		NetCode:    0x12345678,
@@ -162,7 +162,7 @@ func TestFlagPickupCTFNative4EA490ReturnHomeUsesTypedUpdate(t *testing.T) {
 		if got != source || gotUpdate != update {
 			t.Fatal("move did not receive typed cached update")
 		}
-		got.PosVec = gotUpdate.Home
+		got.WorldPosition = gotUpdate.Home
 		target.TeamVal.ID = 9
 	}
 	deps.informReturn = func(netCode uint32) {
@@ -177,8 +177,8 @@ func TestFlagPickupCTFNative4EA490ReturnHomeUsesTypedUpdate(t *testing.T) {
 		return -1
 	}
 	flagPickupCTFNative4EA490(source, target, nil, deps)
-	if source.PosVec != update.Home || update.State != 0 {
-		t.Fatalf("source/state = %v/%d", source.PosVec, update.State)
+	if source.WorldPosition != update.Home || update.State != 0 {
+		t.Fatalf("source/state = %v/%d", source.WorldPosition, update.State)
 	}
 }
 
@@ -193,9 +193,9 @@ func TestFlagPickupCTFNative4EA490ScoresThroughNamedFields(t *testing.T) {
 		UpdateData: unsafe.Pointer(itemUpdate),
 	}
 	source := &Object{
-		TeamVal:    ObjectTeam{ID: 2},
-		PosVec:     sourceUpdate.Home,
-		UpdateData: unsafe.Pointer(sourceUpdate),
+		TeamVal:       ObjectTeam{ID: 2},
+		WorldPosition: sourceUpdate.Home,
+		UpdateData:    unsafe.Pointer(sourceUpdate),
 	}
 	target := &Object{
 		ObjClass:     object.ClassPlayer,

@@ -107,7 +107,7 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 					if playerSource {
 						source.ObjClass, source.UpdateData = object.ClassPlayer, unsafe.Pointer(sourcePlayerUD)
 					}
-					source.PrevPos = types.Ptf(44, 7)
+					source.PreviousPosition = types.Ptf(44, 7)
 					owner.ObjClass, owner.UpdateData, playerUD.Player = object.ClassPlayer, unsafe.Pointer(playerUD), player
 					// Model a player-owned NPC. GameplayFlag1 admits ranged damage
 					// from either unit source; only a hostile MONSTER source has
@@ -131,21 +131,21 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 						arrow.ObjClass = object.ClassMissile
 					}
 					arrow.ObjOwner = source
-					arrow.PrevPos, arrow.PosVec = types.Ptf(-20, 0), types.Ptf(20, 0)
-					arrow.VelVec, arrow.Direction1 = types.Ptf(4, 0), 0
+					arrow.PreviousPosition, arrow.WorldPosition = types.Ptf(-20, 0), types.Ptf(20, 0)
+					arrow.HorizontalVelocity, arrow.Direction1 = types.Ptf(4, 0), 0
 					item.ObjClass, item.ObjSubClass, item.ObjFlags = object.ClassArmor, 2, object.FlagEquipped
 					item.HealthData, item.UpdateData, item.InitData = itemHP, unsafe.Pointer(itemUD), unsafe.Pointer(initData)
 					target.InvFirstItem, item.InvHolder = item, target
 					ud.AIStack[0].Action = uint32(ai.ACTION_GUARD)
 					if defense == "ordinary rear" {
 						ud.ArmorEquipFlags, ud.AIStack[0].Action = 0x1000000, uint32(ai.ACTION_BLOCK_ATTACK)
-						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.PosVec, int16(target.Direction1), arrow.PrevPos)&1 != 0 {
+						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), arrow.PreviousPosition)&1 != 0 {
 							t.Fatal("ordinary shield fixture is not a rear attack")
 						}
 					} else if defense == "Reflect Shield rear" {
 						target.Buffs = 1 << server.ENCHANT_REFLECTIVE_SHIELD
-						arrow.PosVec, arrow.PrevPos = types.Ptf(-20, 0), types.Ptf(20, 0)
-						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.PosVec, int16(target.Direction1), arrow.PosVec)&1 != 0 {
+						arrow.WorldPosition, arrow.PreviousPosition = types.Ptf(-20, 0), types.Ptf(20, 0)
+						if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), arrow.WorldPosition)&1 != 0 {
 							t.Fatal("Reflect Shield fixture is not a rear attack")
 						}
 					}
@@ -165,9 +165,9 @@ func TestPlayerDamageNPCPierceNative4E17B0HPAndDurability(t *testing.T) {
 							t.Fatalf("registered hit %d rejected", hit)
 						}
 						wantHP, wantArmor := []uint16{58, 56, 54}[hit], []uint16{2, 1, 0}[hit]
-						wantPos := source.PrevPos
+						wantPos := source.PreviousPosition
 						if pure {
-							wantPos = arrow.PrevPos
+							wantPos = arrow.PreviousPosition
 						}
 						wantInventory, wantHolder, wantDeleted := item, target, beforeDeleted
 						if wantArmor == 0 {

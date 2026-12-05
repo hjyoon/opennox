@@ -219,7 +219,7 @@ func (f *e2eQuestDeathFixture) naturallyDead() bool {
 		if f.combat.ticks/300&1 != 0 {
 			offset = -offset
 		}
-		pos := noxClient.Viewport().ToScreenPos(image.Pt(int(unit.PosVec.X)+offset, int(unit.PosVec.Y)))
+		pos := noxClient.Viewport().ToScreenPos(image.Pt(int(unit.WorldPosition.X)+offset, int(unit.WorldPosition.Y)))
 		e2eQueueInput(&seat.MouseMoveEvent{Pos: pos}, &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
 		f.keepaliveFrame, f.keepalivePressed = now, true
 	}
@@ -248,7 +248,7 @@ func (f *e2eQuestDeathFixture) naturallyDead() bool {
 func (f *e2eQuestDeathFixture) respawnMouse() {
 	var pos image.Point
 	if f.before.lives != 0 {
-		pos = noxClient.Viewport().ToScreenPos(image.Pt(int(f.combat.unit.PosVec.X), int(f.combat.unit.PosVec.Y)))
+		pos = noxClient.Viewport().ToScreenPos(image.Pt(int(f.combat.unit.WorldPosition.X), int(f.combat.unit.WorldPosition.Y)))
 	} else {
 		root := noxClient.GUI.ChildByID(10700)
 		if root == nil || root.GetFlags().IsHidden() {

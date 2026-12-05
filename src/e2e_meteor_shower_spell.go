@@ -77,20 +77,20 @@ func (f *e2eMeteorShowerFixture) prepare() {
 func (f *e2eMeteorShowerFixture) beginCast() {
 	u := &f.units
 	if !e2eObjectInWorld(u.target) || u.target.Buffs != 0 || u.caster.Buffs != 0 ||
-		!noxServer.MapTraceRay(u.caster.PosVec, u.target.PosVec, server.MapTraceIncludeDoors) ||
+		!noxServer.MapTraceRay(u.caster.WorldPosition, u.target.WorldPosition, server.MapTraceIncludeDoors) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(u.target))) == nil {
 		e2eError(fmt.Errorf("MeteorShower target placement/client publication did not settle"))
 		return
 	}
 	f.health, f.active = u.target.HealthData.Cur, true
-	u.caster.SetDir(server.DirFromVec(u.target.PosVec.Sub(u.caster.PosVec)))
+	u.caster.SetDir(server.DirFromVec(u.target.WorldPosition.Sub(u.caster.WorldPosition)))
 	if u.level == 0 {
 		// The normal monster action must reach its stock animation cast frame.
 		u.caster.MonsterPushAction(ai.ACTION_CAST_SPELL_ON_OBJECT, uint32(spell.SPELL_METEOR_SHOWER), 0, u.target)
 		return
 	}
 	api := noxServer.noxScriptP()
-	api.CastSpellLvl(nsp.Spell("SPELL_METEOR_SHOWER"), u.level, api.toObj(u.caster), e2eFistPosition{u.target.PosVec})
+	api.CastSpellLvl(nsp.Spell("SPELL_METEOR_SHOWER"), u.level, api.toObj(u.caster), e2eFistPosition{u.target.WorldPosition})
 	noxServer.ObjectsAddPending()
 	f.observeCreation()
 }
@@ -127,7 +127,7 @@ func (f *e2eMeteorShowerFixture) observeCreation() {
 		return
 	}
 	e2eLog.Printf("METEOR SHOWER CAST: mode=%s requested=%d actual=%d caster=%p shower=%p update=%p damage=%d aim=%v birth=%d",
-		f.units.mode, f.units.level, f.units.actualLevel, f.units.caster, f.shower, f.shower.UpdateData, data.Damage, f.shower.PosVec, f.birth)
+		f.units.mode, f.units.level, f.units.actualLevel, f.units.caster, f.shower, f.shower.UpdateData, data.Damage, f.shower.WorldPosition, f.birth)
 }
 
 func (f *e2eMeteorShowerFixture) recordProjectiles() {
@@ -168,7 +168,7 @@ func (f *e2eMeteorShowerFixture) observeSound(id sound.ID, kind int, owner *serv
 	if id == sound.SoundMeteorShowerCast {
 		f.castAudio++
 		f.observeCreation()
-		if f.castAudio != 1 || kind != 0 || owner != f.units.caster || pos != f.units.caster.PosVec {
+		if f.castAudio != 1 || kind != 0 || owner != f.units.caster || pos != f.units.caster.WorldPosition {
 			e2eError(fmt.Errorf("MeteorShower owner-attached cast audio mismatch: count=%d kind=%d owner=%p/%p pos=%v", f.castAudio, kind, owner, f.units.caster, pos))
 			return
 		}
@@ -203,8 +203,8 @@ func (f *e2eMeteorShowerFixture) observeSound(id sound.ID, kind int, owner *serv
 		f.impacts++
 		// Independent stock radial calculation with the actual live aim and
 		// ordinary map occlusion. No RNG, aim, HP or damage packet is supplied.
-		effective := e2eMeteorShowerImpactDamage(f.units.damage, pos, f.units.target.PosVec,
-			noxServer.MapTraceRay(pos, f.units.target.PosVec, server.MapTraceIncludeDoors))
+		effective := e2eMeteorShowerImpactDamage(f.units.damage, pos, f.units.target.WorldPosition,
+			noxServer.MapTraceRay(pos, f.units.target.WorldPosition, server.MapTraceIncludeDoors))
 		if effective > 0 {
 			f.expected += effective
 			f.lastDelta = effective

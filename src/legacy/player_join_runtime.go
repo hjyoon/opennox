@@ -42,7 +42,7 @@ func receiveIncomingPlayer4DDF60(index int32) int32 {
 	ClearObjectAliasTable_57B920(unsafe.Pointer(&player.ObjectAliases[0]))
 	unit := player.PlayerUnit
 	setImportantRecipientMaskC(importantRecipientMaskC() | (uint32(1) << (uint32(index) & 31)))
-	position := unit.PosVec
+	position := unit.WorldPosition
 	sendExistingPlayerRoster_4DE300(index)
 	initializeIncomingPlayer4DDF60(player, position, unit.CallInit)
 

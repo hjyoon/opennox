@@ -71,10 +71,10 @@ func (s *Server) questThemeNativeHooks51A1F0(r QuestThemeRuntime51A1F0) questThe
 		},
 		setMinions: r.SetMinions,
 		spawnHecubah: func(unit *Object) {
-			r.SpawnHecubah(&unit.PosVec)
+			r.SpawnHecubah(&unit.WorldPosition)
 		},
 		spawnNecro: func(unit *Object) {
-			r.SpawnNecro(&unit.PosVec)
+			r.SpawnNecro(&unit.WorldPosition)
 		},
 	}
 }

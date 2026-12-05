@@ -16,7 +16,7 @@ func playerChargeFixture4E17B0(t *testing.T) (*Object, *Object, PlayerDamageRunt
 	target, _, sound := playerDamageFixture4E17B0(t)
 	target.HealthData = &HealthData{Cur: 2000, Baseline: 2000, Max: 2000}
 	source := &Object{
-		ObjClass: object.ClassPlayer, PrevPos: types.Ptf(44, 19),
+		ObjClass: object.ClassPlayer, PreviousPosition: types.Ptf(44, 19),
 		UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: &Player{}, State: PlayerState13}),
 	}
 	damages := new([]int32)
@@ -58,7 +58,7 @@ func TestPlayerDamageNative4E17B0BerserkerChargeDefenseTail(t *testing.T) {
 	original := physicalOriginal4E17B0(t, object.DamageCrush, true, 150, .4, 0, true, .5)
 	source.Buffs = 1 << damageVampirismEnchant4E0B30
 	source.BuffsPower[damageVampirismEnchant4E0B30] = 2
-	source.PosVec, target.PosVec = types.Ptf(30.5, 31.5), types.Ptf(40.5, 41.5)
+	source.WorldPosition, target.WorldPosition = types.Ptf(30.5, 31.5), types.Ptf(40.5, 41.5)
 	target.Buffs = 1<<playerDamageInvisibleEnchant4E17B0 | 1<<playerDamageShieldEnchant4E17B0 | 1<<ENCHANT_SHOCK
 	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
 	carry := damageArmorCarryFixture4E17B0(0.25)
@@ -329,7 +329,7 @@ func TestPlayerDamageNative4E17B0BerserkerCharge(t *testing.T) {
 	// 004E1F42 writes the integer 2 into both player damage-marker DWORDs.
 	if !reflect.DeepEqual(*damages, []int32{original.Damage}) || target.HealthData.Cur != uint16(2000-original.Damage) ||
 		update.LastHitKind != 2 || update.LastHitCode != 2 || update.DamageCarryBits != original.Carry || update.State != PlayerStateRecoil ||
-		target.DamageSource != source || target.DamageOrigin != source.PrevPos ||
+		target.DamageSource != source || target.DamageOrigin != source.PreviousPosition ||
 		target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 700 {
 		t.Fatalf("charge state = damage:%v hp:%d marker:%d/%d carry:%#x state:%d source:%p pos:%v type/frame:%d/%d",
 			*damages, target.HealthData.Cur, update.LastHitKind, update.LastHitCode, update.DamageCarryBits, update.State,

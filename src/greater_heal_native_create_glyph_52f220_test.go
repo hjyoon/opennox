@@ -68,7 +68,7 @@ func TestGreaterHealPublicCCreateGlyphNative52F220(t *testing.T) {
 	*health = server.HealthData{Cur: 6, Max: 100}
 	target.ObjClass, target.ObjFlags = object.ClassMonster, object.FlagActive|object.FlagEnabled
 	target.HealthData, target.UpdateData = health, unsafe.Pointer(update)
-	target.PosVec, target.NewPos = types.Ptf(300, 300), types.Ptf(300, 300)
+	target.WorldPosition, target.NextPosition = types.Ptf(300, 300), types.Ptf(300, 300)
 	target.Shape.Kind = server.ShapeKindCircle
 	target.Shape.Circle.Radius, target.Shape.Circle.RadiusSquared = 1, 1
 	s.Map.AddObjectToIndex(target)
@@ -86,7 +86,7 @@ func TestGreaterHealPublicCCreateGlyphNative52F220(t *testing.T) {
 		f.Before[i] = byte(0x51 + i)
 		f.After[i] = byte(0xe7 - i)
 	}
-	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_GREATER_HEAL), Level: 3, GlyphCastMode: 1, CastOrigin: types.Ptf(100, 200), AimPos: target.PosVec, ExpirationFrame: 0x87654321, EffectData1: 0x55aa, StateFlags: 0x77556601}
+	f.Record = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_GREATER_HEAL), Level: 3, GlyphCastMode: 1, CastOrigin: types.Ptf(100, 200), AimPos: target.WorldPosition, ExpirationFrame: 0x87654321, EffectData1: 0x55aa, StateFlags: 0x77556601}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(f.Record.C()) <= 0xffffffff || uintptr(target.CObj()) <= 0xffffffff) {
 		t.Fatal("native C-owned glyph links must exceed4GiB")
 	}

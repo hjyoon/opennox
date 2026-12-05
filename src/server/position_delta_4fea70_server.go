@@ -12,13 +12,13 @@ func positionDeltaNative4FEA70(object *Object, point *types.Pointf) int32 {
 			return point.X
 		},
 		loadObjectX: func(object *Object) float32 {
-			return object.PosVec.X
+			return object.WorldPosition.X
 		},
 		loadPointY: func(point *types.Pointf) float32 {
 			return point.Y
 		},
 		loadObjectY: func(object *Object) float32 {
-			return object.PosVec.Y
+			return object.WorldPosition.Y
 		},
 	})
 }
@@ -36,6 +36,6 @@ var (
 	_ = [1]struct{}{}[8-unsafe.Sizeof(types.Pointf{})]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(types.Pointf{}.X)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(types.Pointf{}.Y)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.PosVec.X)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.PosVec.Y)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.WorldPosition.X)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.WorldPosition.Y)]
 )

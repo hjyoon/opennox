@@ -38,8 +38,8 @@ func updatePlayer_4F8100(unit *server.Object) {
 		return
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) && update.TradeSession != nil {
-		unit.ForceVec = types.Pointf{}
-		unit.VelVec = types.Pointf{}
+		unit.MovementForce = types.Pointf{}
+		unit.HorizontalVelocity = types.Pointf{}
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) && update.QuestEliminationFrame != 0 && update.Player.Index() != server.HostPlayerIndex && (s.Frame()-update.QuestEliminationFrame > s.SecToFrames(30)) {
 		saveAndDisconnectQuestPlayer_4DCFB0(unit)
@@ -173,7 +173,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 				unit.Direction2 = s.PlayerConfusedDirection4F7A40(unit)
 			}
 			// update force based on direction, speed, etc
-			unit.ForceVec = unit.ForceVec.Add(unit.Direction2.Vec().Mul(unit.SpeedCur))
+			unit.MovementForce = unit.MovementForce.Add(unit.Direction2.Vec().Mul(unit.SpeedCur))
 		}
 		if update.State == server.PlayerStateWalk {
 			frameCount, frameDelay := s.PlayerAnimFrames(4)
@@ -229,8 +229,8 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 			update.MovementFlags &^= 0x20
 			unit.StateFrame = s.Frame()
 			unit.ObjFlags |= object.FlagShort | object.FlagAllowOverlap
-			unit.VelVec = types.Pointf{}
-			unit.ForceVec = types.Pointf{}
+			unit.HorizontalVelocity = types.Pointf{}
+			unit.MovementForce = types.Pointf{}
 			unit.ExternalAccel = types.Pointf{}
 			s.CallOnPlayerDeath(unit.ControllingPlayer(), nil) // TODO: set the killer
 			s.scriptOnEvent(script.EventPlayerDeath)
@@ -300,7 +300,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 			}
 		}
 		if !harpooned {
-			unit.ForceVec = unit.Direction1.Vec().Mul(2 * unit.SpeedCur)
+			unit.MovementForce = unit.Direction1.Vec().Mul(2 * unit.SpeedCur)
 		}
 		if jumpFrame >= frameCount {
 			// stop hovering after a jump?
@@ -720,7 +720,7 @@ func updatePixie_53CD20(pixie *server.Object) {
 	if target := update.Target; target != nil {
 		server.TurnPixieToward_53CF90(pixie, target.Pos().Sub(pixie.Pos()), 32)
 	} else {
-		s.Map.EachMissileInCircle(pixie.PosVec, 200.0, func(neighbor *server.Object) bool {
+		s.Map.EachMissileInCircle(pixie.WorldPosition, 200.0, func(neighbor *server.Object) bool {
 			if cachedPixieTypeID == 0 {
 				cachedPixieTypeID = noxServer.Types.PixieID()
 			}
@@ -745,7 +745,7 @@ func updatePixie_53CD20(pixie *server.Object) {
 		}
 	}
 	pixie.LinearDrag = 0.9
-	pixie.ForceVec = pixie.Direction2.Vec().Mul(pixie.SpeedCur)
+	pixie.MovementForce = pixie.Direction2.Vec().Mul(pixie.SpeedCur)
 	if (s.Frame()&8 == 0) && owner != nil {
 		if s.MapTraceVision(pixie, owner) {
 			update.LastOwnerVisibleFrame = s.Frame()

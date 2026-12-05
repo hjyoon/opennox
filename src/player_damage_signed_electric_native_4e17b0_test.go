@@ -95,7 +95,7 @@ func TestPlayerDamageSignedElectricNative4E17B0(t *testing.T) {
 							if playerSource {
 								source.ObjClass, source.UpdateData = object.ClassPlayer, unsafe.Pointer(sourcePlayerUD)
 							}
-							source.PrevPos = types.Ptf(44, 7)
+							source.PreviousPosition = types.Ptf(44, 7)
 							var weapon *server.Object
 							if selfWeapon {
 								weapon = source
@@ -114,7 +114,7 @@ func TestPlayerDamageSignedElectricNative4E17B0(t *testing.T) {
 								wantUpdate = legacy.Get_nox_xxx_updatePlayer_4F8100()
 							}
 							wantHP, wantCarry := tc.hp, tc.residual
-							if !target.CallDamage(source, weapon, int(tc.raw), typ) || health.Cur != wantHP || health.Max != 60 || health.Baseline != 60 || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || ud.DamageCarryBits != math.Float32bits(wantCarry) || ud.ElectricZapFrames != 2 || ud.ElectricZapPadding != 0xabcd || target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer {
+							if !target.CallDamage(source, weapon, int(tc.raw), typ) || health.Cur != wantHP || health.Max != 60 || health.Baseline != 60 || player.StatusFlags != 0x20 || player.CameraFollowObj != nil || player.ObserveTarget() != nil || target.Update != wantUpdate || ud.LastHitKind != 2 || ud.LastHitCode != uint32(typ) || ud.DamageCarryBits != math.Float32bits(wantCarry) || ud.ElectricZapFrames != 2 || ud.ElectricZapPadding != 0xabcd || target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != uint32(typ) || target.DamageFrame != 1400 || *source != beforeSource || *sourceUD != beforeSourceUD || *sourcePlayerUD != beforePlayerUD || *sourcePlayer != beforePlayer {
 								t.Fatalf("native signed electric: raw=%d HP=%d status=%x camera=%p update=%p marker=%d/%d carry=%g attribution=%p", tc.raw, health.Cur, player.StatusFlags, player.CameraFollowObj, target.Update, ud.LastHitKind, ud.LastHitCode, math.Float32frombits(ud.DamageCarryBits), target.DamageSource)
 							}
 							t.Logf("C signed electric: target=%p source=%p raw=%d HP=60->%d carry=%g observed=%t", target, source, tc.raw, health.Cur, math.Float32frombits(ud.DamageCarryBits), observed)

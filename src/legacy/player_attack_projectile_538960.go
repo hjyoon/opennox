@@ -98,15 +98,15 @@ func playerAttackProjectileSpawnPoint538960(unit *server.Object) types.Pointf {
 	distance := unit.Shape.Circle.Radius + 4
 	cosine, sine := server.SinCosDir(byte(unit.Direction1))
 	return types.Pointf{
-		X: unit.PosVec.X + distance*cosine,
-		Y: unit.PosVec.Y + distance*sine,
+		X: unit.WorldPosition.X + distance*cosine,
+		Y: unit.WorldPosition.Y + distance*sine,
 	}
 }
 
 func playerAttackProjectileMotion538960(unit, projectile *server.Object) {
 	cosine, sine := server.SinCosDir(byte(unit.Direction1))
-	projectile.VelVec.X = cosine * projectile.SpeedCur
-	projectile.VelVec.Y = sine * projectile.SpeedCur
+	projectile.HorizontalVelocity.X = cosine * projectile.SpeedCur
+	projectile.HorizontalVelocity.Y = sine * projectile.SpeedCur
 	projectile.Direction1 = unit.Direction1
 	projectile.Direction2 = unit.Direction1
 }
@@ -138,7 +138,7 @@ func playerAttackShootBowCrossbow2_539D80(
 	runtime playerAttackProjectileRuntime538960,
 ) bool {
 	spawn := playerAttackProjectileSpawnPoint538960(owner)
-	if runtime.Trace == nil || !runtime.Trace(owner.PosVec, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
+	if runtime.Trace == nil || !runtime.Trace(owner.WorldPosition, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 		return false
 	}
 
@@ -234,7 +234,7 @@ func playerAttackRoundChakram538960(
 	}
 	if current == uint8(frames/2) && current > previous {
 		spawn := playerAttackProjectileSpawnPoint538960(owner)
-		if runtime.Trace == nil || !runtime.Trace(owner.PosVec, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
+		if runtime.Trace == nil || !runtime.Trace(owner.WorldPosition, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 			if runtime.AudioEvent != nil {
 				runtime.AudioEvent(sound.ID(323), owner)
 			}
@@ -268,7 +268,7 @@ func playerAttackRoundChakram538960(
 		}
 		playerAttackProjectileMotion538960(owner, projectile)
 		data.Reflections = 4
-		data.OwnerPos = owner.PosVec
+		data.OwnerPos = owner.WorldPosition
 		data.ReturnState = 2
 		if runtime.AudioEvent != nil {
 			runtime.AudioEvent(sound.ID(891), owner)
@@ -287,7 +287,7 @@ func playerAttackFanChakram538960(
 	}
 	if current == uint8(frames/2) && current > previous {
 		spawn := playerAttackProjectileSpawnPoint538960(owner)
-		if runtime.Trace == nil || !runtime.Trace(owner.PosVec, spawn, server.MapTraceIgnoreWindows) {
+		if runtime.Trace == nil || !runtime.Trace(owner.WorldPosition, spawn, server.MapTraceIgnoreWindows) {
 			if runtime.AudioEvent != nil {
 				runtime.AudioEvent(sound.ID(323), owner)
 			}

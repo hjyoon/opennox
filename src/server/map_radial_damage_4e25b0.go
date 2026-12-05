@@ -72,15 +72,15 @@ func MapRadialDamageTargetRaw4E2700(target *Object, c *MapRadialDamageContext4E2
 		return
 	}
 	center := c.Center
-	dx := objectForceSub53_52DF80(float64(target.PosVec.X), objectForceMemory32_52DF80(center.X))
-	dy := objectForceSub53_52DF80(float64(target.PosVec.Y), objectForceMemory32_52DF80(center.Y))
+	dx := objectForceSub53_52DF80(float64(target.WorldPosition.X), objectForceMemory32_52DF80(center.X))
+	dy := objectForceSub53_52DF80(float64(target.WorldPosition.Y), objectForceMemory32_52DF80(center.Y))
 	square := objectForceAdd53_52DF80(objectForceMul53_52DF80(dy, dy), objectForceMul53_52DF80(dx, dx))
 	distance := monsterMoveForceSqrtChop53_50D50C(square)
 	storedDistance := experienceSpill32TowardZero(distance)
 	if distance > float64(c.Outer) {
 		return
 	}
-	ray := types.Rectf{Min: *center, Max: target.PosVec}
+	ray := types.Rectf{Min: *center, Max: target.WorldPosition}
 	if r.Trace(&ray) == 0 {
 		return
 	}

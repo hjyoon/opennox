@@ -149,10 +149,10 @@ func TestChannelLifePublicCNativeComposition52F460(t *testing.T) {
 	*tu = server.PlayerUpdateData{Player: ti, ManaCur: c.Mana, ManaPrev: c.Mana, ManaMax: c.MaxMana}
 	*ch, *th = server.HealthData{Cur: c.HP, Max: 50000}, server.HealthData{Cur: 1000, Max: 50000}
 	caster.ObjClass, caster.ObjFlags = object.Class(c.CasterClass), 0
-	caster.PosVec, caster.NewPos, caster.VelVec = types.Ptf(300, 300), types.Ptf(300, 300), types.Pointf{}
+	caster.WorldPosition, caster.NextPosition, caster.HorizontalVelocity = types.Ptf(300, 300), types.Ptf(300, 300), types.Pointf{}
 	caster.HealthData, caster.UpdateData, caster.Buffs = ch, unsafe.Pointer(cu), c.Buffs
 	target.ObjClass, target.ObjFlags = object.Class(c.TargetClass), object.Flags(c.TargetFlags)
-	target.PosVec, target.NewPos, target.VelVec = types.Ptf(300, 300), types.Ptf(300, 300), types.Pointf{}
+	target.WorldPosition, target.NextPosition, target.HorizontalVelocity = types.Ptf(300, 300), types.Ptf(300, 300), types.Pointf{}
 	target.HealthData, target.UpdateData = th, unsafe.Pointer(tu)
 	// Both Player and Monster paths use valid native-sized backing storage.
 	// Only Player effects access this PlayerUpdateData; Monster getters return

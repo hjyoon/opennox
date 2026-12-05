@@ -47,7 +47,7 @@ func TestTeleportCollide4EACA0NativeLayout(t *testing.T) {
 	got := objectLayout{
 		size:        unsafe.Sizeof(Object{}),
 		class:       unsafe.Offsetof(Object{}.ObjClass),
-		position:    unsafe.Offsetof(Object{}.PosVec),
+		position:    unsafe.Offsetof(Object{}.WorldPosition),
 		field41:     unsafe.Offsetof(Object{}.WarpDestXBits),
 		field42:     unsafe.Offsetof(Object{}.WarpDestYBits),
 		collideData: unsafe.Offsetof(Object{}.CollideData),
@@ -62,14 +62,14 @@ func TestTeleportCollideNative4EACA0UsesCachedPointersAndLiveData(t *testing.T) 
 	replacement := &TeleportCollideData{DestinationX: 7, DestinationY: 8}
 	source := &Object{CollideData: unsafe.Pointer(data)}
 	target := &Object{
-		ObjClass: object.ClassPlayer | object.Class(0x80000000),
-		PosVec:   types.Ptf(10.5, -20.25),
+		ObjClass:      object.ClassPlayer | object.Class(0x80000000),
+		WorldPosition: types.Ptf(10.5, -20.25),
 	}
 	collision := &types.Pointf{X: 99, Y: -99}
-	entryPosition := target.PosVec
+	entryPosition := target.WorldPosition
 	var events []string
 	audioCount := 0
-	positionPointer := &target.PosVec
+	positionPointer := &target.WorldPosition
 	destinationPointer := teleportCollideDestination4EACA0(target)
 
 	teleportCollideNative4EACA0(source, target, collision, teleportCollideNativeDeps4EACA0{
@@ -114,7 +114,7 @@ func TestTeleportCollideNative4EACA0UsesCachedPointersAndLiveData(t *testing.T) 
 			if *destination != want {
 				t.Fatalf("destination = %#v, want %#v", *destination, want)
 			}
-			obj.PosVec = *destination
+			obj.WorldPosition = *destination
 		},
 	})
 

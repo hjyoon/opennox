@@ -34,7 +34,7 @@ func newPlasmaTestWorld531580() *plasmaTestWorld531580 {
 }
 
 func (w *plasmaTestWorld531580) unit(name string, class object.Class, x, y float32) *Object {
-	u := &Object{ObjClass: class, PosVec: types.Ptf(x, y)}
+	u := &Object{ObjClass: class, WorldPosition: types.Ptf(x, y)}
 	w.names[u] = name
 	w.objects = append(w.objects, u)
 	if class.Has(object.ClassPlayer) {
@@ -373,7 +373,7 @@ func TestSpellPlasmaClosest531920StrictBoundaryTieAndUnordered(t *testing.T) {
 	if got := plasmaClosest531920(caster, w.runtime()); got != nil {
 		t.Fatalf("strict 400^2 bound selected %p", got)
 	}
-	boundary.PosVec.X = 20
+	boundary.WorldPosition.X = 20
 	tie := w.unit("tie", object.ClassMonster, -20, 0)
 	if got := plasmaClosest531920(caster, w.runtime()); got != boundary {
 		t.Fatal("equal distance replaced first target", got, tie)

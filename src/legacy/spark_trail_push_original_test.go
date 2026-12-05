@@ -107,7 +107,7 @@ func fxRun(t *testing.T, in fxInput, sourceRef int, want fxState) (fxState, []fx
 	}
 	for n, v := range in.Objects {
 		o := objs[n]
-		*o = server.Object{PosVec: types.Ptf(math.Float32frombits(v[0]), math.Float32frombits(v[1])), PrevPos: types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3])), ForceVec: types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5])), LinearDrag: math.Float32frombits(v[6]), SpeedCur: math.Float32frombits(v[7])}
+		*o = server.Object{WorldPosition: types.Ptf(math.Float32frombits(v[0]), math.Float32frombits(v[1])), PreviousPosition: types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3])), MovementForce: types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5])), LinearDrag: math.Float32frombits(v[6]), SpeedCur: math.Float32frombits(v[7])}
 	}
 	objs[0].Direction1 = server.Dir16(in.Direction)
 	objs[0].UpdateData = dataref(in.Update)
@@ -121,7 +121,7 @@ func fxRun(t *testing.T, in fxInput, sourceRef int, want fxState) (fxState, []fx
 	snapshot := func() fxState {
 		s := fxState{Direction: uint16(objs[0].Direction1), Update: dataID(objs[0].UpdateData), RandomIndex: randomIndex, Created: created}
 		for n, o := range objs {
-			s.Objects[n] = [8]uint32{math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.PrevPos.X), math.Float32bits(o.PrevPos.Y), math.Float32bits(o.ForceVec.X), math.Float32bits(o.ForceVec.Y), math.Float32bits(o.LinearDrag), math.Float32bits(o.SpeedCur)}
+			s.Objects[n] = [8]uint32{math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), math.Float32bits(o.PreviousPosition.X), math.Float32bits(o.PreviousPosition.Y), math.Float32bits(o.MovementForce.X), math.Float32bits(o.MovementForce.Y), math.Float32bits(o.LinearDrag), math.Float32bits(o.SpeedCur)}
 		}
 		for n, d := range data {
 			s.Data[n] = *d
@@ -142,11 +142,11 @@ func fxRun(t *testing.T, in fxInput, sourceRef int, want fxState) (fxState, []fx
 		o := objs[0]
 		switch strings.TrimPrefix(in.Mutation, prefix) {
 		case "position":
-			o.PosVec = types.Ptf(100.1, -200.3)
+			o.WorldPosition = types.Ptf(100.1, -200.3)
 		case "previous":
-			o.PrevPos = types.Ptf(31.7, -19.9)
+			o.PreviousPosition = types.Ptf(31.7, -19.9)
 		case "force":
-			o.ForceVec = types.Ptf(3.1, -7.3)
+			o.MovementForce = types.Ptf(3.1, -7.3)
 		case "speed":
 			o.SpeedCur = 99.1
 		case "direction":
@@ -194,7 +194,7 @@ func fxRun(t *testing.T, in fxInput, sourceRef int, want fxState) (fxState, []fx
 		},
 		Push: func(p *types.Pointf, outer, inner, force float32) {
 			alias := int64(0)
-			if p != &objs[0].PosVec {
+			if p != &objs[0].WorldPosition {
 				alias = -1
 			}
 			event("push", alias, int64(math.Float32bits(p.X)), int64(math.Float32bits(p.Y)), int64(math.Float32bits(outer)), int64(math.Float32bits(inner)), int64(math.Float32bits(force)), 0, 0, 0)
@@ -231,7 +231,7 @@ func fxRun(t *testing.T, in fxInput, sourceRef int, want fxState) (fxState, []fx
 		expected[n] = append([]byte(nil), before[n]...)
 	}
 	for n, o := range objs {
-		offsets := []uintptr{unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.PosVec) + 4, unsafe.Offsetof(o.PrevPos), unsafe.Offsetof(o.PrevPos) + 4, unsafe.Offsetof(o.ForceVec), unsafe.Offsetof(o.ForceVec) + 4, unsafe.Offsetof(o.LinearDrag), unsafe.Offsetof(o.SpeedCur)}
+		offsets := []uintptr{unsafe.Offsetof(o.WorldPosition), unsafe.Offsetof(o.WorldPosition) + 4, unsafe.Offsetof(o.PreviousPosition), unsafe.Offsetof(o.PreviousPosition) + 4, unsafe.Offsetof(o.MovementForce), unsafe.Offsetof(o.MovementForce) + 4, unsafe.Offsetof(o.LinearDrag), unsafe.Offsetof(o.SpeedCur)}
 		for k, off := range offsets {
 			binary.LittleEndian.PutUint32(expected[n][32+off:], want.Objects[n][k])
 		}

@@ -104,7 +104,7 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 	positions := [6]types.Pointf{types.Ptf(7, 11), types.Ptf(13, 17), types.Ptf(123.5, -456.25), types.Ptf(88.25, 99.5), {}, types.Ptf(22, 33)}
 	for i := range objects {
 		objects[i], ob[i] = tagOriginalAllocate530160[Object](t, &blocks)
-		*objects[i] = Object{ObjClass: object.Class(input.Classes[i]), ObjFlags: object.Flags(input.Flags[i]), Buffs: input.Buffs[i], NetCode: 0x12340000 + uint32(i), PosVec: positions[i]}
+		*objects[i] = Object{ObjClass: object.Class(input.Classes[i]), ObjFlags: object.Flags(input.Flags[i]), Buffs: input.Buffs[i], NetCode: 0x12340000 + uint32(i), WorldPosition: positions[i]}
 	}
 	obj := func(i int) *Object {
 		if i < 0 {
@@ -142,7 +142,7 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 		rb.allow(field.p, field.n)
 	}
 	for i, o := range objects {
-		ob[i].allow(unsafe.Pointer(&o.PosVec), unsafe.Sizeof(o.PosVec))
+		ob[i].allow(unsafe.Pointer(&o.WorldPosition), unsafe.Sizeof(o.WorldPosition))
 		ob[i].allow(unsafe.Pointer(&o.Buffs), unsafe.Sizeof(o.Buffs))
 	}
 	ob[4].allow(unsafe.Pointer(&objects[4].StateFrame), unsafe.Sizeof(objects[4].StateFrame))
@@ -175,7 +175,7 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 		var pos [6][2]uint32
 		var cls, flags, buffs [6]uint32
 		for i, o := range objects {
-			pos[i] = words(o.PosVec)
+			pos[i] = words(o.WorldPosition)
 			cls[i], flags[i], buffs[i] = uint32(o.ObjClass), uint32(o.ObjFlags), o.Buffs
 		}
 		dataIndex := -1
@@ -209,9 +209,9 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 		case "spell":
 			record.Spell = 43
 		case "position-a":
-			objects[2].PosVec = types.Ptf(-17.5, 23.25)
+			objects[2].WorldPosition = types.Ptf(-17.5, 23.25)
 		case "position-b":
-			objects[3].PosVec = types.Ptf(-77.5, 83.25)
+			objects[3].WorldPosition = types.Ptf(-77.5, 83.25)
 		case "invisible-a":
 			objects[2].Buffs |= 1
 		case "visible-a":
@@ -265,7 +265,7 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 		CreateAt: func(wake, owner *Object, at types.Pointf) {
 			p := words(at)
 			event("create", []any{index(wake), index(owner), p[0], p[1], 0})
-			wake.PosVec = at
+			wake.WorldPosition = at
 		},
 		SendPointFX: func(code netmsg.Op, at types.Pointf) { p := words(at); event("fx", []any{code, p[0], p[1]}) },
 		CastSound: func(id spell.ID) sound.ID {
@@ -278,7 +278,7 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 		Teleport: func(target *Object, at types.Pointf) {
 			p := words(at)
 			event("teleport", []any{index(target), p[0], p[1]})
-			target.PosVec = at
+			target.WorldPosition = at
 		},
 		Attribution: func(caster, target *Object) { event("attribution", []any{index(caster), index(target)}) },
 	}
@@ -327,9 +327,9 @@ func blinkOriginalRun530310(t *testing.T, input blinkOriginalInput530310, wakeHe
 		}
 		destination := dest
 		if input.Alias {
-			destination = &objects[2].PosVec
+			destination = &objects[2].WorldPosition
 		}
-		wakeHelper(objects[2], &objects[2].PosVec, destination, rt)
+		wakeHelper(objects[2], &objects[2].WorldPosition, destination, rt)
 	default:
 		t.Fatal("unknown root")
 	}

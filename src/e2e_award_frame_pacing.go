@@ -111,7 +111,7 @@ func (sc *e2eScenario) CheckAwardFramePacing(name string) {
 			return noxflags.HasGame(noxflags.GamePause) && legacy.PauseFXActive_57AF20() != 0 && (award.kind != "new-spell" || legacy.BookRewardActive_45D9B0() != 0)
 		}, func() {
 			started, ticks = time.Now(), platform.Ticks()
-			frame, draws, pos = noxServer.Frame(), noxClient.Debug.DrawCnt, unit.PosVec
+			frame, draws, pos = noxServer.Frame(), noxClient.Debug.DrawCnt, unit.WorldPosition
 			setEnableFrameLimit(true)
 		})
 		sc.add(15, label+" measure live render pacing", func() {
@@ -121,7 +121,7 @@ func (sc *e2eScenario) CheckAwardFramePacing(name string) {
 				e2eError(fmt.Errorf("award pause ended before pacing was observed"))
 				return
 			}
-			if err := e2eAwardFramePacingError(elapsed, loops, rendered, frame, noxServer.Frame(), pos, unit.PosVec); err != nil {
+			if err := e2eAwardFramePacingError(elapsed, loops, rendered, frame, noxServer.Frame(), pos, unit.WorldPosition); err != nil {
 				e2eError(err)
 				return
 			}

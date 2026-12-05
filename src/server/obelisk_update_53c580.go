@@ -123,8 +123,8 @@ func obeliskUpdateNative53C580(obelisk *Object, deps obeliskUpdateNativeDeps53C5
 		if obelisk.TeamVal.Has() && !obelisk.TeamVal.SameAs(&unit.TeamVal) {
 			continue
 		}
-		dx := objectForceSub53_52DF80(float64(obelisk.PosVec.X), objectForceMemory32_52DF80(unit.PosVec.X))
-		dy := objectForceSub53_52DF80(float64(obelisk.PosVec.Y), objectForceMemory32_52DF80(unit.PosVec.Y))
+		dx := objectForceSub53_52DF80(float64(obelisk.WorldPosition.X), objectForceMemory32_52DF80(unit.WorldPosition.X))
+		dy := objectForceSub53_52DF80(float64(obelisk.WorldPosition.Y), objectForceMemory32_52DF80(unit.WorldPosition.Y))
 		squareY := objectForceMul53_52DF80(dy, dy)
 		squareX := objectForceMul53_52DF80(dx, dx)
 		distance := objectForceAdd53_52DF80(squareY, squareX)

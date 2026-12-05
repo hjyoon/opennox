@@ -10,7 +10,7 @@ import (
 )
 
 func TestUpdateManaBombCharge4CCAC0HighAddress(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(100, 200), LastActivationFrame: 547}
+	source := &client.Drawable{WorldPosition: image.Pt(100, 200), LastActivationFrame: 547}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", source)
 	}
@@ -48,14 +48,14 @@ func TestUpdateManaBombCharge4CCAC0HighAddress(t *testing.T) {
 		},
 		frame: func() uint32 { return frame },
 		spawn: func(typ int, pos image.Point) *client.Drawable {
-			return &client.Drawable{TypeIDVal: uint32(typ), PosVec: pos, AnimationStartFrame: frame}
+			return &client.Drawable{TypeIDVal: uint32(typ), WorldPosition: pos, AnimationStartFrame: frame}
 		},
 		activate: func(dr *client.Drawable) {
 			switch dr.TypeIDVal {
 			case 1:
 				effect := dr.UnionSpark()
 				sparks++
-				if dr.PosVec != image.Pt(124, 200) || effect.PositionXFixed12 != 124<<12 ||
+				if dr.WorldPosition != image.Pt(124, 200) || effect.PositionXFixed12 != 124<<12 ||
 					effect.PositionYFixed12 != 200<<12 || effect.Speed != 0 ||
 					effect.StartFrame != frame || effect.ExpireFrame != frame+20 ||
 					dr.VerticalSpeed != 4 || dr.Elevation != 0 {
@@ -94,7 +94,7 @@ func TestUpdateManaBombCharge4CCAC0HighAddress(t *testing.T) {
 }
 
 func TestManaBombOrbStep4CA720HighAddress(t *testing.T) {
-	orb := &client.Drawable{PosVec: image.Pt(120, 100), AnimationStartFrame: 500}
+	orb := &client.Drawable{WorldPosition: image.Pt(120, 100), AnimationStartFrame: 500}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(orb)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", orb)
 	}
@@ -110,7 +110,7 @@ func TestManaBombOrbStep4CA720HighAddress(t *testing.T) {
 	if _, done := manaBombOrbStep4CA720(orb, 560); !done {
 		t.Fatal("orb survived past 60 frames")
 	}
-	orb.PosVec = image.Pt(105, 100)
+	orb.WorldPosition = image.Pt(105, 100)
 	if _, done := manaBombOrbStep4CA720(orb, 501); !done {
 		t.Fatal("orb within 10 pixels was not removed")
 	}

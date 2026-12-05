@@ -41,7 +41,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 					cached.Player.WeaponEquip = 0x400
 				}
 				live := &PlayerUpdateData{Player: &Player{StatusFlags: 2, CameraFollowObj: missile}, State: PlayerState13, ArmorAbsorptionBits: math.Float32bits(0.5), DamageCarryBits: math.Float32bits(0.5), LastHitKind: 31, LastHitCode: 33}
-				previousPosition, missileType := missile.PrevPos, uint32(missile.TypeInd)
+				previousPosition, missileType := missile.PreviousPosition, uint32(missile.TypeInd)
 				prefixMarker, prefixType := uint32(1), missileType
 				if splash {
 					prefixMarker, prefixType = 0, 77
@@ -74,7 +74,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 					if !splash {
 						prefixType = uint32(missile.TypeInd)
 					}
-					missile.PrevPos = types.Ptf(-72, 87)
+					missile.PreviousPosition = types.Ptf(-72, 87)
 					return defense == "excluded shield"
 				}
 				wrongExclusion := func(*Object) bool { t.Fatal("wrong source-only/weapon exclusion set"); return false }
@@ -87,7 +87,7 @@ func TestPlayerDamagePossessionMagic4E17B0(t *testing.T) {
 						t.Fatal("facing preceded live update replacement")
 					}
 					if reflectShield && len(events) == 1 {
-						if pos != missile.PosVec || cached.LastHitKind != 0 {
+						if pos != missile.WorldPosition || cached.LastHitKind != 0 {
 							t.Fatal("Reflect must use current position before attribution")
 						}
 					} else {

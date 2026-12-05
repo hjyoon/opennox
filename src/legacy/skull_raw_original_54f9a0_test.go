@@ -282,7 +282,7 @@ func skullRawRunOriginal54F9A0(t *testing.T, in skullRawInput54F9A0, mode string
 		e, p := begin("fx")
 		owner := -99
 		for n := 0; n < 4; n++ {
-			if position == &m.object(n).PosVec {
+			if position == &m.object(n).WorldPosition {
 				owner = n
 				break
 			}
@@ -311,7 +311,7 @@ func skullRawRunOriginal54F9A0(t *testing.T, in skullRawInput54F9A0, mode string
 	rt.Front = func(source *server.Object, direction int32, candidate *server.Object) uint32 {
 		e, p := begin("front")
 		e["source"], e["target"], e["direction"] = m.role(unsafe.Pointer(source)), m.role(unsafe.Pointer(candidate)), uint32(direction)
-		e["source_position"], e["target_position"] = [2]uint32{math.Float32bits(source.PosVec.X), math.Float32bits(source.PosVec.Y)}, [2]uint32{math.Float32bits(candidate.PosVec.X), math.Float32bits(candidate.PosVec.Y)}
+		e["source_position"], e["target_position"] = [2]uint32{math.Float32bits(source.WorldPosition.X), math.Float32bits(source.WorldPosition.Y)}, [2]uint32{math.Float32bits(candidate.WorldPosition.X), math.Float32bits(candidate.WorldPosition.Y)}
 		v := result32(p, in.InFront)
 		finish(e, p, v, nil)
 		return v
@@ -475,7 +475,7 @@ func skullRawRunOriginal54F9A0(t *testing.T, in skullRawInput54F9A0, mode string
 			case "54fbb0":
 				known[source+unsafe.Offsetof(o.UpdateData)] = "wrapper-source-data-pointer"
 			case "54fbf0":
-				known[source+unsafe.Offsetof(o.PosVec)] = "scan-source-x"
+				known[source+unsafe.Offsetof(o.WorldPosition)] = "scan-source-x"
 			case "54fc50":
 				known[candidate+unsafe.Offsetof(o.ObjClass)] = "candidate-class"
 				known[candidate+unsafe.Offsetof(o.ObjFlags)] = "candidate-flags"

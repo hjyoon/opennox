@@ -131,7 +131,7 @@ func TestPlayerDamageSharedBlockStartupOriginal4E17B0(t *testing.T) {
 			if attack == nil {
 				attack = source
 			}
-			attack.PosVec, attack.PrevPos = types.Ptf(19, 11), types.Ptf(17, 9)
+			attack.WorldPosition, attack.PreviousPosition = types.Ptf(19, 11), types.Ptf(17, 9)
 			armorFlags, weaponFlags, subclass := uint32(0), uint32(0x400), object.SubClass(0x400)
 			itemClass := object.ClassWeapon
 			if in.Defense == "shield" {

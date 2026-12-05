@@ -153,8 +153,8 @@ func TestFireballNativeDefaultComposition(t *testing.T) {
 			}
 			t.Run(fmt.Sprintf("route%d/%s", route, c.Input.Name), func(t *testing.T) {
 				input := c.Before[0]
-				firing.PosVec = types.Pointf{X: math.Float32frombits(input.Position[0]), Y: math.Float32frombits(input.Position[1])}
-				firing.VelVec = types.Pointf{X: math.Float32frombits(input.Velocity[0]), Y: math.Float32frombits(input.Velocity[1])}
+				firing.WorldPosition = types.Pointf{X: math.Float32frombits(input.Position[0]), Y: math.Float32frombits(input.Position[1])}
+				firing.HorizontalVelocity = types.Pointf{X: math.Float32frombits(input.Velocity[0]), Y: math.Float32frombits(input.Velocity[1])}
 				firing.Shape.Circle.Radius = math.Float32frombits(input.Radius)
 				firing.SpeedCur = math.Float32frombits(input.Speed)
 				firing.Direction1 = server.Dir16(input.Directions[0])

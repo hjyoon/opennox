@@ -21,7 +21,7 @@ func TestDefaultDamageWorld4E0B30BerserkerCharge(t *testing.T) {
 				UpdateData: unsafe.Pointer(update), HealthData: &HealthData{Cur: 2000, Max: 2000},
 				Buffs: 1<<defaultDamageInvisibleEnchant4E0B30 | 1<<defaultDamageShockEnchant4E0B30 | 1<<defaultDamageShieldEnchant4E0B30,
 			}
-			source := &Object{TypeInd: 713, ObjClass: object.ClassPlayer, PrevPos: types.Ptf(45, 76)}
+			source := &Object{TypeInd: 713, ObjClass: object.ClassPlayer, PreviousPosition: types.Ptf(45, 76)}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source))>>32 == 0 {
 				t.Fatal("charge test must exercise a native-width source pointer")
 			}
@@ -70,7 +70,7 @@ func TestDefaultDamageWorld4E0B30BerserkerCharge(t *testing.T) {
 			if !DefaultDamageWorld4E0B30(target, source, source, 150, object.DamageCrush, runtime) {
 				t.Fatal("charge returned false")
 			}
-			if target.HealthData.Cur != 1880 || target.DamageOrigin != source.PrevPos || target.DamageSource != source ||
+			if target.HealthData.Cur != 1880 || target.DamageOrigin != source.PreviousPosition || target.DamageSource != source ||
 				target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 600 ||
 				update.LastHitKind != 2 || update.LastHitCode != uint32(object.DamageCrush) || !update.StatusFlags.Has(object.MonStatusInjured) {
 				t.Fatalf("charge metadata hp=%d pos=%v source=%p type/frame=%d/%d latch=%d/%d status=%#x",

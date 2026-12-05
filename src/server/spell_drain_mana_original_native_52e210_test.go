@@ -211,7 +211,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						panic("foreign player")
 					}
 					for i := range objs {
-						objs[i] = Object{ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.Flags[i]), PosVec: plasmaOriginalPoint531580(in.Positions[i]), Buffs: in.Buffs[i], DamageFrame: in.DamageFrames[i], UpdateData: updates[in.Updates[i]], PendingSyncMask: in.SyncFlags[i]}
+						objs[i] = Object{ObjClass: object.Class(in.Classes[i]), ObjSubClass: object.SubClass(in.Subclasses[i]), ObjFlags: object.Flags(in.Flags[i]), WorldPosition: plasmaOriginalPoint531580(in.Positions[i]), Buffs: in.Buffs[i], DamageFrame: in.DamageFrames[i], UpdateData: updates[in.Updates[i]], PendingSyncMask: in.SyncFlags[i]}
 						objs[i].TeamVal.ID = TeamID(in.TeamIDs[i])
 						if in.Health[i] != 0 {
 							objs[i].HealthData = &health[i]
@@ -264,7 +264,7 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 							s.Flags[i] = uint32(o.ObjFlags)
 							s.TeamIDs[i] = uint8(o.TeamVal.ID)
 							s.SyncFlags[i] = o.PendingSyncMask
-							s.Positions[i] = plasmaOriginalBits531580(o.PosVec)
+							s.Positions[i] = plasmaOriginalBits531580(o.WorldPosition)
 							s.Buffs[i] = o.Buffs
 							if o.HealthData != nil {
 								s.Health[i] = 1
@@ -322,11 +322,11 @@ func TestSpellDrainManaOriginalNative52E210(t *testing.T) {
 						case "record-position":
 							r.CastOrigin = types.Ptf(99.25, -88.5)
 						case "caster-position":
-							objs[0].PosVec = types.Ptf(103.25, 204.5)
+							objs[0].WorldPosition = types.Ptf(103.25, 204.5)
 						case "target-position":
-							objs[1].PosVec = types.Ptf(111.25, 222.5)
+							objs[1].WorldPosition = types.Ptf(111.25, 222.5)
 						case "candidate-position":
-							objs[2].PosVec = types.Ptf(11.25, -22.5)
+							objs[2].WorldPosition = types.Ptf(11.25, -22.5)
 						case "fps":
 							fps = 60
 						case "frame":

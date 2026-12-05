@@ -32,7 +32,7 @@ type spellProjectileNativeDeps4E9500 struct {
 // used by the nil-other branch. The product is evaluated without a binary32
 // spill, matching the x87 compare in GAME.EXE.
 func spellProjectileWallReflect57B810(collision *types.Pointf, projectile *Object) {
-	ReflectVelocityNative57B810(collision, &projectile.VelVec)
+	ReflectVelocityNative57B810(collision, &projectile.HorizontalVelocity)
 }
 
 // spellProjectileReflect4E0A70 keeps the original separate x87 operations
@@ -42,8 +42,8 @@ func spellProjectileReflect4E0A70(projectile, other *Object) {
 	store := experienceSpill32TowardZero
 	add, subtract := objectForceAdd53_52DF80, objectForceSub53_52DF80
 	multiply, divide := objectForceMul53_52DF80, objectForceDiv53_52DF80
-	dx := subtract(load(projectile.PosVec.X), load(other.PosVec.X))
-	dy := subtract(load(projectile.PosVec.Y), load(other.PosVec.Y))
+	dx := subtract(load(projectile.WorldPosition.X), load(other.WorldPosition.X))
+	dy := subtract(load(projectile.WorldPosition.Y), load(other.WorldPosition.Y))
 	direction := projectile.Direction1 + 128
 	projectile.Direction1 = direction
 
@@ -51,20 +51,20 @@ func spellProjectileReflect4E0A70(projectile, other *Object) {
 	squared := add(multiply(dy, dy), multiply(dx, dx))
 	length := monsterMoveForceSqrtChop53_50D50C(squared)
 	denominator := load(store(add(length, float64(float32(0.1)))))
-	velocityX, velocityY := load(projectile.VelVec.X), load(projectile.VelVec.Y)
+	velocityX, velocityY := load(projectile.HorizontalVelocity.X), load(projectile.HorizontalVelocity.Y)
 	projection := divide(add(multiply(dy, velocityY), multiply(dx, velocityX)), denominator)
 	parallelX := load(store(divide(multiply(projection, dx), denominator)))
 	parallelY := load(store(divide(multiply(projection, dy), denominator)))
 	orthogonal := divide(add(multiply(negativeY, velocityX), multiply(dx, velocityY)), denominator)
 	orthogonalX := load(store(divide(multiply(orthogonal, negativeY), denominator)))
 	orthogonalY := divide(multiply(dx, orthogonal), denominator)
-	projectile.VelVec.X = store(subtract(orthogonalX, parallelX))
-	projectile.VelVec.Y = store(subtract(orthogonalY, parallelY))
+	projectile.HorizontalVelocity.X = store(subtract(orthogonalX, parallelX))
+	projectile.HorizontalVelocity.Y = store(subtract(orthogonalY, parallelY))
 
 	if int16(direction) >= 256 {
 		projectile.Direction1 = direction - 256
 	}
-	projectile.NewPos = projectile.PrevPos
+	projectile.NextPosition = projectile.PreviousPosition
 }
 
 // SpellProjectileReflect4E0A70 exposes the native-pointer projectile
@@ -198,7 +198,7 @@ func spellProjectileCollideNative4E9500(
 			return int16(obj.Direction1)
 		},
 		checkPrevious: func(target *Object, direction int32, projectile *Object) int32 {
-			return deps.runtime.CheckDirection(target.PosVec, int16(direction), projectile.PrevPos)
+			return deps.runtime.CheckDirection(target.WorldPosition, int16(direction), projectile.PreviousPosition)
 		},
 		audio:             deps.audio,
 		projectileReflect: spellProjectileReflect4E0A70,
@@ -228,7 +228,7 @@ func spellProjectileCollideNative4E9500(
 			return 0
 		},
 		checkCurrent: func(target *Object, direction int32, projectile *Object) int32 {
-			return deps.runtime.CheckDirection(target.PosVec, int16(direction), projectile.PosVec)
+			return deps.runtime.CheckDirection(target.WorldPosition, int16(direction), projectile.WorldPosition)
 		},
 		loadTarget: func(update *SpellProjectileUpdateData) *Object {
 			return update.Target

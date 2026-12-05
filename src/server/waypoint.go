@@ -66,8 +66,8 @@ func (s *serverWaypoints) FindWaypointNear_579AD0(pos types.Pointf) *Waypoint {
 	var out *Waypoint
 	min := float32(100.0)
 	for it := s.List; it != nil; it = it.WpNext {
-		dx := float64(it.PosVec.X - pos.X)
-		dy := float64(it.PosVec.Y - pos.Y)
+		dx := float64(it.WorldPosition.X - pos.X)
+		dy := float64(it.WorldPosition.Y - pos.Y)
 		dd := dy*dy + dx*dx
 		if dd < float64(min) {
 			min = float32(dd)
@@ -80,7 +80,7 @@ func (s *serverWaypoints) FindWaypointNear_579AD0(pos types.Pointf) *Waypoint {
 func (s *serverWaypoints) AllocatePendingWaypoint_579970(ind int, pos types.Pointf) *Waypoint {
 	wp, _ := alloc.New(Waypoint{})
 	wp.Index = uint32(ind)
-	wp.PosVec = pos
+	wp.WorldPosition = pos
 	wp.Flags |= 0x1
 	wp.WpNext = s.Pending
 	s.Pending = wp
@@ -174,7 +174,7 @@ type WaypointSub struct {
 type Waypoint struct {
 	Index                uint32          // 0, 0
 	OriginalIndex        uint32          // PE32 +0x004. 00579CAB preserves the source index for link lookup.
-	PosVec               types.Pointf    // 2, 8
+	WorldPosition        types.Pointf    `json:"PosVec"` // PE32 +0x08. The map index reads X and Y at file offsets 0x1179C3 and 0x1179D2.
 	NameBuf              [76]byte        // 4, 16
 	Links                [32]WaypointSub // PE32 +0x05C. Links begin at the base used by 00579CD3.
 	PendingLinkIndices   [32]uint32      // PE32 +0x15C. Source waypoint indexes are read at 00579CDC during link resolution.
@@ -265,11 +265,11 @@ func (w *Waypoint) Pos() types.Pointf {
 	if w == nil {
 		return types.Pointf{}
 	}
-	return w.PosVec
+	return w.WorldPosition
 }
 
 func (w *Waypoint) SetPos(p types.Pointf) {
-	w.PosVec = p
+	w.WorldPosition = p
 }
 
 func (w *Waypoint) HasAnyLinkFlag_579EE0(mask byte) bool { // sub_579EE0
@@ -308,7 +308,7 @@ func (s *Server) NewWaypoint(pos types.Pointf) *Waypoint {
 	index := s.WPs.NextWaypointIndex_5798C0()
 	flags := int32(wp.Flags)
 	wp.Index = index
-	wp.PosVec = pos
+	wp.WorldPosition = pos
 	wp.Flags = uint32(flags | 1)
 	wp.WpNext = s.WPs.List
 	if s.WPs.List != nil {
@@ -397,12 +397,12 @@ func (s *Server) SelectTeleportWaypoint_579F00(out *types.Pointf, unit *Object) 
 		}
 		if noxflags.HasGame(noxflags.GameModeCTF) && flag != nil && unit != nil {
 			flagPosition := (*types.Pointf)(flag.UpdateData)
-			if s.MapTraceRayAt(*flagPosition, wp.PosVec, nil, nil, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
+			if s.MapTraceRayAt(*flagPosition, wp.WorldPosition, nil, nil, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
 				continue
 			}
 		}
 		if selectedIndex == 0 {
-			*out = wp.PosVec
+			*out = wp.WorldPosition
 			return 1
 		}
 		selectedIndex--

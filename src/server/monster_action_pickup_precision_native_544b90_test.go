@@ -57,11 +57,11 @@ func monsterPickupAssertPrecisionNative544B90(t *testing.T, position, targetPosi
 	s, unit, update := monsterHealthRetreatNativeFixture547807(t)
 	food, freeFood := alloc.NewHigh(Object{})
 	t.Cleanup(freeFood)
-	food.ObjClass, food.ObjSubClass, food.PosVec = object.ClassFood, 0x10, targetPosition
+	food.ObjClass, food.ObjSubClass, food.WorldPosition = object.ClassFood, 0x10, targetPosition
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(food)) <= math.MaxUint32 {
 		t.Fatalf("native food address below 4 GiB: %p", food)
 	}
-	unit.PosVec, unit.NewPos = position, position
+	unit.WorldPosition, unit.NextPosition = position, position
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_PICKUP_OBJECT)}
 	update.AIStack[0].SetArgs(food)
 	head := update.AIStackHead()

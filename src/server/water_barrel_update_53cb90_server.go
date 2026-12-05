@@ -28,7 +28,7 @@ func waterBarrelUpdateNative53CB90(source *Object, deps waterBarrelUpdateNativeD
 	// The original subtracts two unsigned 32-bit frames before branching.
 	age := deps.frame() - source.LifetimeStartFrame
 	if age == 8 {
-		pos := source.PosVec
+		pos := source.WorldPosition
 		rect := types.Rectf{
 			Min: types.Ptf(
 				shapeBoxSpill428270(experienceAdd53TowardZero(float64(pos.X), -40)),
@@ -47,8 +47,8 @@ func waterBarrelUpdateNative53CB90(source *Object, deps waterBarrelUpdateNativeD
 			// The C callback receives a pointer to the barrel's live position,
 			// not a copy of the rectangle center.
 			// The original retains both differences in precision53 registers.
-			dx := experienceAdd53TowardZero(float64(source.PosVec.X), -float64(candidate.PosVec.X))
-			dy := experienceAdd53TowardZero(float64(source.PosVec.Y), -float64(candidate.PosVec.Y))
+			dx := experienceAdd53TowardZero(float64(source.WorldPosition.X), -float64(candidate.WorldPosition.X))
+			dy := experienceAdd53TowardZero(float64(source.WorldPosition.Y), -float64(candidate.WorldPosition.Y))
 			square := experienceAdd53TowardZero(experienceMul53TowardZero(dy, dy), experienceMul53TowardZero(dx, dx))
 			distance := monsterMoveForceSqrtChop53_50D50C(square)
 			gap := experienceAdd53TowardZero(distance, -float64(candidate.Shape.Circle.Radius))

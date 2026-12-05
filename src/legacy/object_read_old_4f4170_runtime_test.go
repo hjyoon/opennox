@@ -33,8 +33,8 @@ func TestObjectReadOldNativeLayout4F4170(t *testing.T) {
 		{name: "Extent", got: unsafe.Offsetof(server.Object{}.Extent), pe32: 40, wide: 44},
 		{name: "ScriptIDVal", got: unsafe.Offsetof(server.Object{}.ScriptIDVal), pe32: 44, wide: 48},
 		{name: "TeamVal.ID", got: unsafe.Offsetof(server.Object{}.TeamVal) + unsafe.Offsetof(server.ObjectTeam{}.ID), pe32: 52, wide: 56},
-		{name: "PosVec", got: unsafe.Offsetof(server.Object{}.PosVec), pe32: 56, wide: 60},
-		{name: "NewPos", got: unsafe.Offsetof(server.Object{}.NewPos), pe32: 64, wide: 68},
+		{name: "PosVec", got: unsafe.Offsetof(server.Object{}.WorldPosition), pe32: 56, wide: 60},
+		{name: "NewPos", got: unsafe.Offsetof(server.Object{}.NextPosition), pe32: 64, wide: 68},
 		{name: "Field34", got: unsafe.Offsetof(server.Object{}.StateFrame), pe32: 136, wide: 140},
 		{name: "InvNextItem", got: unsafe.Offsetof(server.Object{}.InvNextItem), pe32: 496, wide: 528},
 		{name: "InvFirstItem", got: unsafe.Offsetof(server.Object{}.InvFirstItem), pe32: 504, wide: 544},
@@ -92,8 +92,8 @@ func TestObjectReadOldNativeWrite4F4170PreservesHighPointersAndWireWidths(t *tes
 	obj.ObjClass = objectlib.ClassPlayer
 	obj.ObjFlags = objectlib.Flags(flags)
 	obj.XStatusFlags = 0xa5
-	obj.PosVec.X = positionX
-	obj.PosVec.Y = positionY
+	obj.WorldPosition.X = positionX
+	obj.WorldPosition.Y = positionY
 	obj.IDPtr = idPtr
 	obj.TeamVal.ID = server.TeamID(7)
 	obj.ScriptIDVal = scriptID
@@ -205,11 +205,11 @@ func TestObjectReadOldNativeRead4F4170RestoresOldPositionAndNativeID(t *testing.
 	if uint32(obj.ObjFlags) != wantFlags {
 		t.Errorf("flags = %#08x, want %#08x", uint32(obj.ObjFlags), wantFlags)
 	}
-	if obj.PosVec.X != float32(positionX) || obj.PosVec.Y != float32(positionY) {
-		t.Errorf("position = (%v, %v), want (%v, %v)", obj.PosVec.X, obj.PosVec.Y, float32(positionX), float32(positionY))
+	if obj.WorldPosition.X != float32(positionX) || obj.WorldPosition.Y != float32(positionY) {
+		t.Errorf("position = (%v, %v), want (%v, %v)", obj.WorldPosition.X, obj.WorldPosition.Y, float32(positionX), float32(positionY))
 	}
-	if obj.NewPos != obj.PosVec {
-		t.Errorf("new position = %v, want %v", obj.NewPos, obj.PosVec)
+	if obj.NextPosition != obj.WorldPosition {
+		t.Errorf("new position = %v, want %v", obj.NextPosition, obj.WorldPosition)
 	}
 	if got := alloc.GoString((*byte)(obj.IDPtr)); got != "old-object" {
 		t.Errorf("ID = %q, want %q", got, "old-object")

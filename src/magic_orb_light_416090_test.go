@@ -55,7 +55,7 @@ func magicOrbFixture416090(t *testing.T, glow bool) (*Client, *client.Drawable, 
 	r.SetPixBuffer(pix)
 	dr, freeDrawable := alloc.NewHigh(client.Drawable{})
 	t.Cleanup(freeDrawable)
-	*dr = client.Drawable{PosVec: image.Pt(132, 241), Elevation: 12, SpriteZOffset: 4}
+	*dr = client.Drawable{WorldPosition: image.Pt(132, 241), Elevation: 12, SpriteZOffset: 4}
 	vp, freeViewport := alloc.NewHigh(noxrender.Viewport{})
 	t.Cleanup(freeViewport)
 	*vp = noxrender.Viewport{Screen: image.Rect(2, 3, 62, 63), World: image.Rect(100, 200, 160, 260), Size: image.Pt(60, 60), ReservedAt28: 7, ReservedAt2C: 9, CameraShakeY: -3}
@@ -66,7 +66,7 @@ func magicOrbFixture416090(t *testing.T, glow bool) (*Client, *client.Drawable, 
 			}
 		}
 	}
-	if got := vp.ToScreenPos(dr.PosVec).Add(image.Pt(0, -16)); got != image.Pt(34, 28) {
+	if got := vp.ToScreenPos(dr.WorldPosition).Add(image.Pt(0, -16)); got != image.Pt(34, 28) {
 		t.Fatalf("fixture failed to initialize real native drawable/viewport: point=%v", got)
 	}
 	world := new(server.Server)
@@ -238,7 +238,7 @@ func TestMagicOrb416090ClipBoundariesNoStep(t *testing.T) {
 			t.Run(fmt.Sprintf("missile=%t/%s", missile, test.name), func(t *testing.T) {
 				c, dr, vp, pix := magicOrbFixture416090(t, true)
 				dr.DrawFuncPtr = magicOrbCallback416090(missile)
-				dr.PosVec = test.point.Sub(image.Pt(2, 3)).Add(image.Pt(100, 216))
+				dr.WorldPosition = test.point.Sub(image.Pt(2, 3)).Add(image.Pt(100, 216))
 				c.srv.Rand.Other.Reset(4095)
 				before, view, data := *dr, *vp, *c.r.Data()
 				pixels := slices.Clone(pix.Pix)

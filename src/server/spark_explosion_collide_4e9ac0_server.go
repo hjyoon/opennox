@@ -70,7 +70,7 @@ func sparkExplosionCollideNative4E9AC0(
 				return int16(obj.Direction1)
 			},
 			checkDirection: func(target *Object, direction int16, source *Object) int32 {
-				return deps.checkDirection(target.PosVec, direction, source.PosVec)
+				return deps.checkDirection(target.WorldPosition, direction, source.WorldPosition)
 			},
 			reflect:        deps.reflect,
 			clearOwner:     deps.clearOwner,
@@ -83,19 +83,19 @@ func sparkExplosionCollideNative4E9AC0(
 			},
 			isEnemy: deps.isEnemy,
 			mapPushUnits: func(pos *Object, first, second, force float32, owner *Object, arg6, arg7 int32) {
-				deps.mapPushUnits(&pos.PosVec, first, second, force, owner, arg6, arg7)
+				deps.mapPushUnits(&pos.WorldPosition, first, second, force, owner, arg6, arg7)
 			},
 			targetDamage: func(target, parent, source *Object, damage int32, damageType uint32) int32 {
 				return deps.targetDamage(target, parent, source, damage, object.DamageType(damageType))
 			},
 			mapDamageUnits: func(pos *Object, radius, inner float32, damage int32, damageType uint32, source, excluded *Object) {
-				deps.mapDamageUnits(pos.PosVec, radius, inner, damage, object.DamageType(damageType), source, excluded)
+				deps.mapDamageUnits(pos.WorldPosition, radius, inner, damage, object.DamageType(damageType), source, excluded)
 			},
 			sparkFX: func(pos *Object, power uint8) {
-				deps.sparkFX(pos.PosVec, power)
+				deps.sparkFX(pos.WorldPosition, power)
 			},
 			scorch: func(pos *Object, kind int32) {
-				deps.scorch(pos.PosVec, kind)
+				deps.scorch(pos.WorldPosition, kind)
 			},
 			delayedDelete: deps.delayedDelete,
 		},

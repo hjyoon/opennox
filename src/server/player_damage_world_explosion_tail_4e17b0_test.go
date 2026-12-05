@@ -25,7 +25,7 @@ func TestPlayerDamageWorldExplosionTail4E17B0ArmorAndProtection(t *testing.T) {
 				handled, result := playerDamagePlayerWeaponlessExplosionTail4E17B0(target, source, target.UpdateDataPlayer(), .5, 30, object.DamageExplosion, r)
 				marker, typ, carry := damageMeleeMarker4E17B0(target)
 				if !handled || !result || target.HealthData.Cur != wantHP || armor.HealthData.Cur != 10 || marker != 2 || typ != 7 || carry != .25 ||
-					target.DamageSource != source || target.DamageOrigin != source.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
+					target.DamageSource != source || target.DamageOrigin != source.PreviousPosition || target.DamageType != 7 || target.DamageFrame != 1400 {
 					t.Fatalf("handled/result=%t/%t HP=%d/%d armor=%d marker=%d/%d carry=%g", handled, result, target.HealthData.Cur, wantHP, armor.HealthData.Cur, marker, typ, carry)
 				}
 			})

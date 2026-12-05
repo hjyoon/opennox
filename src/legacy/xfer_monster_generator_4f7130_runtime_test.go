@@ -138,7 +138,7 @@ func TestMonsterGeneratorXferNativeWrite4F7130PreservesPointersAndExactWire(t *t
 	object.ObjClass = objectlib.ClassMonsterGenerator | objectlib.ClassImmobile
 	object.Extent = extent
 	object.ScriptIDVal = scriptID
-	object.PosVec = types.Pointf{X: positionX, Y: positionY}
+	object.WorldPosition = types.Pointf{X: positionX, Y: positionY}
 	object.ObjFlags = objectlib.Flags(flags)
 	object.IDPtr = unsafe.Pointer(id)
 	object.TeamVal.ID = server.TeamID(7)
@@ -491,8 +491,8 @@ func TestMonsterGeneratorXferNativeRead4F7130StoresNativePointersAndExactWire(t 
 	if object.UpdateData != unsafe.Pointer(data) || object.ExtendedMapData != unsafe.Pointer(scriptData) || object.IDPtr != unsafe.Pointer(oldID) {
 		t.Fatalf("native object pointers changed")
 	}
-	if object.Extent != extent || object.ScriptIDVal != scriptID || object.PosVec != (types.Pointf{X: positionX, Y: positionY}) {
-		t.Fatalf("common fields = extent %#x script %#x position %+v", object.Extent, uint32(object.ScriptIDVal), object.PosVec)
+	if object.Extent != extent || object.ScriptIDVal != scriptID || object.WorldPosition != (types.Pointf{X: positionX, Y: positionY}) {
+		t.Fatalf("common fields = extent %#x script %#x position %+v", object.Extent, uint32(object.ScriptIDVal), object.WorldPosition)
 	}
 	if got := objectReadOldRWU8Native4F4170(cf, 0); got != streamSentinel {
 		t.Fatalf("byte after generator payload = %#x, want %#x", got, streamSentinel)

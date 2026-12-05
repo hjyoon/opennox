@@ -27,7 +27,7 @@ func playerArmedExplosionFixture4E0B30(t *testing.T, playerSource bool) (*Object
 	} else {
 		a.TypeInd, a.ObjClass, a.ObjSubClass = 1343, object.Class(2097154), 69778
 	}
-	w := &Object{TypeInd: 1174, ObjClass: object.Class(85458944), ObjSubClass: 256, ObjFlags: object.Flags(17301776), PrevPos: types.Ptf(44, 7), InitData: unsafe.Pointer(&ModifierInitData{})}
+	w := &Object{TypeInd: 1174, ObjClass: object.Class(85458944), ObjSubClass: 256, ObjFlags: object.Flags(17301776), PreviousPosition: types.Ptf(44, 7), InitData: unsafe.Pointer(&ModifierInitData{})}
 	r := damageMeleeWorldRuntime4E0B30(t)
 	r.FireProtection = func(*Object) float64 { return 0 }
 	return v, a, w, r
@@ -49,7 +49,7 @@ func TestDefaultDamagePlayerArmedExplosion4E0B30RepeatedHP(t *testing.T) {
 				}
 				before := *v.UpdateDataPlayer()
 				for hit := range 3 {
-					if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamageExplosion, r) || v.HealthData.Cur != uint16(1997-3*hit) || *v.UpdateDataPlayer() != before || v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || v.DamageFrame != 1400 {
+					if !DefaultDamageWorld4E0B30(v, a, w, 3, object.DamageExplosion, r) || v.HealthData.Cur != uint16(1997-3*hit) || *v.UpdateDataPlayer() != before || v.DamageSource != w || v.DamageOrigin != a.PreviousPosition || v.DamageType != 7 || v.DamageFrame != 1400 {
 						t.Fatalf("hit=%d HP=%d; EXPLOSION attribution or independent prefix changed", hit, v.HealthData.Cur)
 					}
 				}

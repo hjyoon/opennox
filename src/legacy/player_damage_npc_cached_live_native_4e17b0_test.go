@@ -44,7 +44,7 @@ func TestPlayerDamageNPCCachedLiveNative4E17B0ElectricCRecords(t *testing.T) {
 			target.TypeInd, target.ObjClass, target.ObjSubClass, target.ObjFlags, target.Material = 71, object.ClassMonster, 0x11012, 0, 0x4000
 			target.UpdateData, target.HealthData = unsafe.Pointer(old), health
 			source.TypeInd, source.ObjClass, source.ObjFlags = 72, object.ClassPlayer, 0
-			source.UpdateData, source.PrevPos = unsafe.Pointer(playerUpdate), types.Ptf(-3, 7)
+			source.UpdateData, source.PreviousPosition = unsafe.Pointer(playerUpdate), types.Ptf(-3, 7)
 			for _, ptr := range []unsafe.Pointer{unsafe.Pointer(target), unsafe.Pointer(source), unsafe.Pointer(old), unsafe.Pointer(live), unsafe.Pointer(playerUpdate), unsafe.Pointer(player), unsafe.Pointer(health)} {
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= math.MaxUint32 {
 					t.Fatalf("native pointer=%p, want >4 GiB", ptr)

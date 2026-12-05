@@ -36,7 +36,7 @@ func positionMapgenStagedObject(object *server.Object, out *mapgenWorldPoint) bo
 	}
 	var fixedOrigin, fixedPosition mapgenWorldPoint
 	mapgenInvertWorldCoords(&origin, &fixedOrigin)
-	mapgenInvertWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(&object.PosVec)), &fixedPosition)
+	mapgenInvertWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(&object.WorldPosition)), &fixedPosition)
 	out.x = fixedPosition.x - fixedOrigin.x
 	out.y = fixedPosition.y - fixedOrigin.y
 	return true
@@ -46,11 +46,11 @@ func placeMapgenStagedObjects(deltaX, deltaY int32) int32 {
 	x, y := float32(deltaX), float32(deltaY)
 	for node := mapStaging.objectHead; node != nil; node = node.next {
 		object := node.object
-		object.PosVec.X += x
+		object.WorldPosition.X += x
 		object = node.object
-		object.PosVec.Y += y
+		object.WorldPosition.Y += y
 		object = node.object
-		GetServer().CreateObjectAt(object, nil, object.PosVec)
+		GetServer().CreateObjectAt(object, nil, object.WorldPosition)
 		node.object.ObjFlags |= 0x80000000
 	}
 	return 1

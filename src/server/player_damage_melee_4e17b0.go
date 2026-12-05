@@ -96,7 +96,7 @@ func playerDamageMeleeBlockPlan4E17B0(
 	if attack == nil {
 		attack = source
 	}
-	if r.BlockSourceExcluded(attack) || !r.BlockDirection(target, attack.PrevPos) {
+	if r.BlockSourceExcluded(attack) || !r.BlockDirection(target, attack.PreviousPosition) {
 		return plan, ""
 	}
 	mask := uint32(2)
@@ -291,9 +291,9 @@ func PlayerDamageMeleeNative4E17B0(
 		if attack == nil {
 			attack = source
 		}
-		// 004E1A49/004E1ABE snapshot PrevPos before exclusions;
+		// 004E1A49/004E1ABE snapshot PreviousPosition before exclusions;
 		// 004E1AA2/004E1B02 then read the live type for attribution.
-		pos := attack.PrevPos
+		pos := attack.PreviousPosition
 		excluded := exclusion(attack)
 		*marker, *markerType = 1, uint32(attack.TypeInd)
 		front := !excluded && r.BlockDirection(target, pos)

@@ -36,7 +36,7 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellPairs(t *testing.T) {
 						t.Fatalf("handled/result/HP=%t/%t/%d", h, result, target.HealthData.Cur)
 					}
 					marker, kind, carry := damageMeleeMarker4E17B0(target)
-					if marker != 2 || kind != uint32(typ) || carry != .4 || armor.HealthData.Cur != 25 || target.DamageSource != source || target.DamageOrigin != source.PrevPos {
+					if marker != 2 || kind != uint32(typ) || carry != .4 || armor.HealthData.Cur != 25 || target.DamageSource != source || target.DamageOrigin != source.PreviousPosition {
 						t.Fatalf("raw marker/carry/armor/source=%d/%d/%g/%d/%p", marker, kind, carry, armor.HealthData.Cur, target.DamageSource)
 					}
 				})
@@ -174,7 +174,7 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellCoopSelf(t *testing.T) {
 func rawSpellBlockFixture4E17B0(t *testing.T, kind string) (target, source, shield *Object) {
 	t.Helper()
 	target, source = damageRawSpellUnit4E17B0(t, kind), damageRawSpellUnit4E17B0(t, "monster")
-	source.PosVec, source.PrevPos = types.Ptf(20, 0), types.Ptf(-20, 7)
+	source.WorldPosition, source.PreviousPosition = types.Ptf(20, 0), types.Ptf(-20, 7)
 	if kind == "player" {
 		target.UpdateDataPlayer().State, target.UpdateDataPlayer().Player.ArmorEquip = PlayerState16, 0x1000000
 	} else {
@@ -211,12 +211,12 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellReflectAndShield(t *testing.T
 								t.Fatal("Mana Bomb entered Reflect/direction")
 							}
 							if reflect && len(events) == 0 {
-								if pos != source.PosVec {
+								if pos != source.WorldPosition {
 									t.Fatal("Reflect used PrevPos")
 								}
 								events = append(events, "reflect-front")
 							} else {
-								if pos != source.PrevPos {
+								if pos != source.PreviousPosition {
 									t.Fatal("physical block used PosVec")
 								}
 								events = append(events, "shield-front")
@@ -224,7 +224,7 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellReflectAndShield(t *testing.T
 							return front
 						}
 						r.PointFX = func(id int, pos types.Pointf) {
-							if id != 132 || pos != target.PosVec {
+							if id != 132 || pos != target.WorldPosition {
 								t.Fatal("wrong ray FX")
 							}
 							events = append(events, "fx")
@@ -293,10 +293,10 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellCachedAndLive(t *testing.T) {
 						target.UpdateData = unsafe.Pointer(&PlayerUpdateData{Player: &Player{}, State: PlayerState13, LastHitKind: 99})
 					}
 				}
-				pos := source.PrevPos
+				pos := source.PreviousPosition
 				r.BlockSourceOnlyExcluded = func(*Object) bool {
 					events = append(events, "exclude")
-					source.PrevPos = types.Ptf(77, 99)
+					source.PreviousPosition = types.Ptf(77, 99)
 					if to == "NPC" {
 						target.UpdateData = unsafe.Pointer(&MonsterUpdateData{LastHitKind: 99, AIStack: [24]AIStackItem{{Action: uint32(ai.ACTION_BLOCK_ATTACK)}}})
 					}

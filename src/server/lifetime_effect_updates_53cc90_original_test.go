@@ -132,8 +132,8 @@ func TestLifetimeEffectsOriginal53CC90(t *testing.T) {
 				o := objs[n]
 				o.ObjClass = object.Class(v[0])
 				o.ObjFlags = object.Flags(v[1])
-				o.PosVec = types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3]))
-				o.PrevPos = types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5]))
+				o.WorldPosition = types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3]))
+				o.PreviousPosition = types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5]))
 				o.Elevation = math.Float32frombits(v[6])
 				o.LifetimeStartFrame = v[7]
 				o.StateFrame = v[8]
@@ -155,7 +155,7 @@ func TestLifetimeEffectsOriginal53CC90(t *testing.T) {
 			snapshot := func() lifetimeOriginalState53CC90 {
 				out := lifetimeOriginalState53CC90{Frame: frame, FPS: fps}
 				for n, o := range objs {
-					out.Objects[n] = [12]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.PrevPos.X), math.Float32bits(o.PrevPos.Y), math.Float32bits(o.Elevation), o.LifetimeStartFrame, o.StateFrame, math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y), math.Float32bits(o.Shape.Circle.Radius)}
+					out.Objects[n] = [12]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), math.Float32bits(o.PreviousPosition.X), math.Float32bits(o.PreviousPosition.Y), math.Float32bits(o.Elevation), o.LifetimeStartFrame, o.StateFrame, math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y), math.Float32bits(o.Shape.Circle.Radius)}
 					out.Owners[n] = objID(o.ObjOwner)
 					out.Updates[n] = updID(o.UpdateData)
 				}
@@ -198,7 +198,7 @@ func TestLifetimeEffectsOriginal53CC90(t *testing.T) {
 				case "cursor":
 					players[0].CursorVec = image.Pt(0x7fffffff, -0x7fffffff)
 				case "position":
-					objs[0].PosVec = types.Ptf(500.1, -600.3)
+					objs[0].WorldPosition = types.Ptf(500.1, -600.3)
 				case "radius":
 					objs[0].Shape.Circle.Radius = 53.7
 				case "height":
@@ -217,7 +217,7 @@ func TestLifetimeEffectsOriginal53CC90(t *testing.T) {
 				case "pos-pointer":
 					*p = types.Ptf(611.3, -817.7)
 				case "prev-position":
-					objs[0].PrevPos = types.Ptf(99, 88)
+					objs[0].PreviousPosition = types.Ptf(99, 88)
 				default:
 					t.Fatal("unknown mutation", action)
 				}
@@ -251,7 +251,7 @@ func TestLifetimeEffectsOriginal53CC90(t *testing.T) {
 					}
 					event("move", append([]int64{0}, pointBits(p)...)...)
 					mutate("move", p, nil)
-					o.PosVec = *p
+					o.WorldPosition = *p
 				},
 				SpellSound: func(id spell.ID, kind int) sound.ID {
 					event("sound", int64(id), int64(kind))

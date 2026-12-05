@@ -139,12 +139,12 @@ func e2eReadMonsterQuickbarSample(typeID string, offset image.Point, selection *
 			identity: e2eMonsterInputIdentity{wire: uint16(code), extent: npc.Extent, scriptID: npc.ScriptIDVal},
 			typeID:   typeID, target: target, hostile: noxServer.IsEnemyTo(unit, npc), available: available,
 		})
-		positions[e2eMonsterInputIdentity{wire: uint16(code), extent: npc.Extent, scriptID: npc.ScriptIDVal}] = [2]float32{npc.PosVec.X, npc.PosVec.Y}
+		positions[e2eMonsterInputIdentity{wire: uint16(code), extent: npc.Extent, scriptID: npc.ScriptIDVal}] = [2]float32{npc.WorldPosition.X, npc.WorldPosition.Y}
 	}
 	target, available := selection.observe(typeID, candidates)
 	sample := e2eMonsterQuickbarSample{target: target, frame: noxServer.Frame(), mouse: noxClient.Inp.GetMousePos()}
 	sample.playerScriptID = unit.ScriptIDVal
-	sample.playerPosition = [2]float32{unit.PosVec.X, unit.PosVec.Y}
+	sample.playerPosition = [2]float32{unit.WorldPosition.X, unit.WorldPosition.Y}
 	sample.targetPosition, sample.hasPositions = positions[selection.identity]
 	sample.target.playerHP = unit.HealthData.Cur
 	if !available || target.dead || target.absent {

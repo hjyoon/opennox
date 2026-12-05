@@ -6,8 +6,8 @@ import "github.com/opennox/opennox/v1/server"
 // x87 registers. Gameplay uses 53-bit precision and rounds toward zero.
 // All finite binary32 coordinate differences and squares fit in binary64.
 func monsterDependencyCenterDistanceSquared_546D34(monster, target *server.Object) float64 {
-	horizontalDelta := aiDependencyAddChop53_546B63(float64(target.PosVec.X), -float64(monster.PosVec.X))
-	verticalDelta := aiDependencyAddChop53_546B63(float64(target.PosVec.Y), -float64(monster.PosVec.Y))
+	horizontalDelta := aiDependencyAddChop53_546B63(float64(target.WorldPosition.X), -float64(monster.WorldPosition.X))
+	verticalDelta := aiDependencyAddChop53_546B63(float64(target.WorldPosition.Y), -float64(monster.WorldPosition.Y))
 	ySquare := aiDependencySquareChop53_546B63(verticalDelta)
 	xSquare := aiDependencySquareChop53_546B63(horizontalDelta)
 	return aiDependencyAddChop53_546B63(ySquare, xSquare)

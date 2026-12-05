@@ -80,9 +80,9 @@ func (s *Server) charmSendSimpleObject5013E0(
 	packet[0] = byte(netmsg.MSG_SIMPLE_OBJ)
 	binary.LittleEndian.PutUint16(packet[3:5], obj.TypeInd)
 	binary.LittleEndian.PutUint16(packet[1:3], uint16(s.GetUnitNetCode(obj)))
-	x := obj.PosVec.X
+	x := obj.WorldPosition.X
 	binary.LittleEndian.PutUint16(packet[5:7], uint16(floatToInt(x)))
-	y := obj.PosVec.Y
+	y := obj.WorldPosition.Y
 	binary.LittleEndian.PutUint16(packet[7:9], uint16(floatToInt(y)))
 	return s.QueueSequencedImportantPacket_4E5390(int(playerInd), packet[:], nil, 1)
 }

@@ -60,7 +60,7 @@ func TestGameServerReadyNativeCEntry4DD180(t *testing.T) {
 	objects, free := alloc.Make([]server.Object{}, 4)
 	t.Cleanup(free)
 	initial, live, flag, other := &objects[0], &objects[1], &objects[2], &objects[3]
-	initial.PosVec, live.PosVec = types.Ptf(17, 19), types.Ptf(43, 47)
+	initial.WorldPosition, live.WorldPosition = types.Ptf(17, 19), types.Ptf(43, 47)
 	flag.ObjClass, flag.ObjNext = object.ClassFlag, other
 	other.ObjClass = object.ClassWeapon
 	s.Objs.SetObjects(flag)
@@ -74,7 +74,7 @@ func TestGameServerReadyNativeCEntry4DD180(t *testing.T) {
 	GetServer = func() Server { return fixture }
 	fixture.walls = func(got int) {
 		trace = append(trace, "walls")
-		if got != index || player.StatusFlags != 0x11 || player.ViewCenterPos != live.PosVec ||
+		if got != index || player.StatusFlags != 0x11 || player.ViewCenterPos != live.WorldPosition ||
 			!player.MinimapTracks(flag) || player.MinimapTracks(other) {
 			t.Fatal("wall notification preceded the timestamp, observer position, or flag update")
 		}
@@ -99,7 +99,7 @@ func TestGameServerReadyNativeCEntry4DD180(t *testing.T) {
 	}
 	LeaveObserverMode_4E6AA0 = func(got *server.Player) {
 		trace = append(trace, "leave observer")
-		if got != player || got.ViewCenterPos != live.PosVec {
+		if got != player || got.ViewCenterPos != live.WorldPosition {
 			t.Fatal("observer mode received the wrong player or position")
 		}
 	}

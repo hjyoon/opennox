@@ -86,7 +86,7 @@ func TestChakramRetargetNativeOriginalStartup4EB250(t *testing.T) {
 				return &objects[i]
 			}
 			for i, value := range row.Input.Objects {
-				objects[i] = Object{ObjClass: object.Class(value.Class), ObjFlags: object.Flags(value.Flags), ObjOwner: at(value.Owner), UpdateData: unsafe.Pointer(&updates[value.Update]), PosVec: types.Ptf(math.Float32frombits(value.Pos[0]), math.Float32frombits(value.Pos[1])), VelVec: types.Ptf(math.Float32frombits(value.Vel[0]), math.Float32frombits(value.Vel[1])), SpeedCur: math.Float32frombits(value.Speed)}
+				objects[i] = Object{ObjClass: object.Class(value.Class), ObjFlags: object.Flags(value.Flags), ObjOwner: at(value.Owner), UpdateData: unsafe.Pointer(&updates[value.Update]), WorldPosition: types.Ptf(math.Float32frombits(value.Pos[0]), math.Float32frombits(value.Pos[1])), HorizontalVelocity: types.Ptf(math.Float32frombits(value.Vel[0]), math.Float32frombits(value.Vel[1])), SpeedCur: math.Float32frombits(value.Speed)}
 			}
 			for i, value := range row.Input.Updates {
 				updates[i].LastHit, updates[i].ReturnState = at(value.Last), value.State
@@ -102,7 +102,7 @@ func TestChakramRetargetNativeOriginalStartup4EB250(t *testing.T) {
 			if result != at(row.Output.Result) {
 				t.Fatal("ordinary native target differs from original", result, row.Output.Result)
 			}
-			got := [2]uint32{math.Float32bits(objects[0].VelVec.X), math.Float32bits(objects[0].VelVec.Y)}
+			got := [2]uint32{math.Float32bits(objects[0].HorizontalVelocity.X), math.Float32bits(objects[0].HorizontalVelocity.Y)}
 			if got != row.Output.State.Objects[0].Vel {
 				t.Fatal("ordinary native velocity differs from original startup arithmetic", got, row.Output.State.Objects[0].Vel)
 			}

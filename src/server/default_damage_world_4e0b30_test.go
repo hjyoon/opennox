@@ -113,12 +113,12 @@ func TestDefaultDamageWorld4E0B30NonUnitExplosion(t *testing.T) {
 				HealthData: &HealthData{Cur: 20, Max: 20},
 			}
 			missile := &Object{
-				ObjClass: object.ClassMissile,
-				PrevPos:  types.Pointf{X: 312, Y: 478},
+				ObjClass:         object.ClassMissile,
+				PreviousPosition: types.Pointf{X: 312, Y: 478},
 			}
 			source, weapon := missile, (*Object)(nil)
 			if tc.withCaster {
-				source = &Object{ObjClass: object.ClassPlayer, PrevPos: types.Pointf{X: 8, Y: 9}}
+				source = &Object{ObjClass: object.ClassPlayer, PreviousPosition: types.Pointf{X: 8, Y: 9}}
 				weapon = missile
 			}
 
@@ -169,7 +169,7 @@ func TestDefaultDamageWorld4E0B30NonUnitExplosion(t *testing.T) {
 			if !reflect.DeepEqual(events, wantEvents) {
 				t.Fatalf("events = %v, want %v", events, wantEvents)
 			}
-			if target.HealthData.Cur != 14 || target.DamageOrigin != missile.PrevPos || target.DamageSource != missile ||
+			if target.HealthData.Cur != 14 || target.DamageOrigin != missile.PreviousPosition || target.DamageSource != missile ||
 				target.DamageType != uint32(object.DamageExplosion) || target.DamageFrame != 12 {
 				t.Fatalf("target state = health:%d pos:%+v source:%p type:%d frame:%d",
 					target.HealthData.Cur, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
@@ -184,7 +184,7 @@ func TestDefaultDamageWorld4E0B30MissileImpactDoor(t *testing.T) {
 		HealthData: &HealthData{Cur: 6, Max: 6},
 	}
 	source := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(&MonsterUpdateData{})}
-	missile := &Object{ObjClass: object.ClassMissile, PrevPos: types.Pointf{X: 112, Y: 208}}
+	missile := &Object{ObjClass: object.ClassMissile, PreviousPosition: types.Pointf{X: 112, Y: 208}}
 	var events []string
 	runtime := DefaultDamageWorldRuntime4E0B30{
 		Frame:         func() uint32 { return 642 },
@@ -228,7 +228,7 @@ func TestDefaultDamageWorld4E0B30MissileImpactDoor(t *testing.T) {
 	if !DefaultDamageWorld4E0B30(target, source, missile, 1, object.DamageImpact, runtime) {
 		t.Fatal("door impact returned false")
 	}
-	if target.HealthData.Cur != 5 || target.DamageOrigin != missile.PrevPos || target.DamageSource != missile ||
+	if target.HealthData.Cur != 5 || target.DamageOrigin != missile.PreviousPosition || target.DamageSource != missile ||
 		target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 642 {
 		t.Fatalf("door state = health:%d pos:%+v source:%p type:%d frame:%d",
 			target.HealthData.Cur, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
@@ -247,7 +247,7 @@ func TestDefaultDamageWorld4E0B30ScriptedMonsterCrushTail(t *testing.T) {
 	}
 	source := &Object{
 		ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(&MonsterUpdateData{}),
-		PrevPos: types.Pointf{X: 70, Y: 80},
+		PreviousPosition: types.Pointf{X: 70, Y: 80},
 	}
 	weapon := &Object{TypeInd: 110, ObjClass: object.ClassWeapon, InitData: unsafe.Pointer(&ModifierInitData{})}
 	modifier := &ModifierEff{Defend: ModifierEffFnc{Callback: unsafe.Pointer(new(byte))}}
@@ -302,7 +302,7 @@ func TestDefaultDamageWorld4E0B30ScriptedMonsterCrushTail(t *testing.T) {
 	if !DefaultDamageWorld4E0B30(target, source, weapon, 9, object.DamageCrush, runtime) {
 		t.Fatal("scripted monster CRUSH tail returned false")
 	}
-	if target.HealthData.Cur != 13 || target.DamageOrigin != source.PrevPos || target.DamageSource != weapon ||
+	if target.HealthData.Cur != 13 || target.DamageOrigin != source.PreviousPosition || target.DamageSource != weapon ||
 		target.DamageType != uint32(object.DamageCrush) || target.DamageFrame != 750 ||
 		!update.StatusFlags.Has(object.MonStatusInjured) || update.LastHitKind != 1 || update.LastHitCode != 110 {
 		t.Fatalf("scripted monster state = hp:%d pos:%v source:%p type:%d frame:%d status:%#x hit:%d/%d",
@@ -319,11 +319,11 @@ func TestDefaultDamageWorld4E0B30BladePointerFields(t *testing.T) {
 	defaultSound := unsafe.Pointer(&defaultSoundMarker)
 	attrs := &ModifierInitData{}
 	target := &Object{ObjClass: object.ClassObstacle, DamageSound: defaultSound}
-	source := &Object{ObjClass: object.ClassPlayer, PrevPos: types.Pointf{X: 101.25, Y: -73.5}}
+	source := &Object{ObjClass: object.ClassPlayer, PreviousPosition: types.Pointf{X: 101.25, Y: -73.5}}
 	weapon := &Object{
-		ObjClass: object.ClassWeapon,
-		PrevPos:  types.Pointf{X: -1, Y: -2},
-		InitData: unsafe.Pointer(attrs),
+		ObjClass:         object.ClassWeapon,
+		PreviousPosition: types.Pointf{X: -1, Y: -2},
+		InitData:         unsafe.Pointer(attrs),
 	}
 	var events []string
 	runtime := DefaultDamageWorldRuntime4E0B30{
@@ -357,8 +357,8 @@ func TestDefaultDamageWorld4E0B30BladePointerFields(t *testing.T) {
 	if !DefaultDamageWorld4E0B30(target, source, weapon, 17, object.DamageBlade, runtime) {
 		t.Fatal("DefaultDamageWorld4E0B30 returned false")
 	}
-	if target.DamageOrigin != source.PrevPos {
-		t.Fatalf("hit position = %+v, want source previous position %+v", target.DamageOrigin, source.PrevPos)
+	if target.DamageOrigin != source.PreviousPosition {
+		t.Fatalf("hit position = %+v, want source previous position %+v", target.DamageOrigin, source.PreviousPosition)
 	}
 	if target.DamageSource != weapon {
 		t.Fatalf("attribution pointer = %p, want full weapon pointer %p", target.DamageSource, weapon)
@@ -428,7 +428,7 @@ func TestDefaultDamageWorld4E0B30RejectsModifiedWeaponBeforeMutation(t *testing.
 	modifier := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(&callbackMarker)}}
 	attrs := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, modifier}}
 	target := &Object{ObjClass: object.ClassObstacle}
-	source := &Object{ObjClass: object.ClassPlayer, PrevPos: types.Pointf{X: 7, Y: 8}}
+	source := &Object{ObjClass: object.ClassPlayer, PreviousPosition: types.Pointf{X: 7, Y: 8}}
 	weapon := &Object{ObjClass: object.ClassWeapon, InitData: unsafe.Pointer(attrs)}
 	var reason string
 	runtime := DefaultDamageWorldRuntime4E0B30{
@@ -467,7 +467,7 @@ func TestDefaultDamageWorld4E0B30AppliesWeaponPreDamageInSlotOrder(t *testing.T)
 	second := &ModifierEff{AttackPreDamage: ModifierEffFnc{Callback: unsafe.Pointer(&secondMarker)}}
 	attrs := &ModifierInitData{Modifiers: [4]*ModifierEff{nil, first, nil, second}}
 	target := &Object{ObjClass: object.ClassObstacle}
-	source := &Object{ObjClass: object.ClassPlayer, PrevPos: types.Pointf{X: 7, Y: 8}}
+	source := &Object{ObjClass: object.ClassPlayer, PreviousPosition: types.Pointf{X: 7, Y: 8}}
 	weapon := &Object{ObjClass: object.ClassWeapon, InitData: unsafe.Pointer(attrs)}
 	var events []string
 	availabilityChecks := 0
@@ -479,7 +479,7 @@ func TestDefaultDamageWorld4E0B30AppliesWeaponPreDamageInSlotOrder(t *testing.T)
 				t.Fatalf("preflight observed mutated target: attribution=%p pos=%+v frame=%d",
 					target.DamageSource, target.DamageOrigin, target.DamageFrame)
 			}
-			if availabilityChecks >= 2 && (target.DamageSource != weapon || target.DamageOrigin != source.PrevPos || target.DamageFrame != 123) {
+			if availabilityChecks >= 2 && (target.DamageSource != weapon || target.DamageOrigin != source.PreviousPosition || target.DamageFrame != 123) {
 				t.Fatal("live callback availability checked before attribution")
 			}
 			availabilityChecks++
@@ -498,7 +498,7 @@ func TestDefaultDamageWorld4E0B30AppliesWeaponPreDamageInSlotOrder(t *testing.T)
 				t.Fatalf("pre-damage objects = %p/%p/%p, want %p/%p/%p",
 					gotWeapon, gotSource, gotTarget, weapon, source, target)
 			}
-			if target.DamageSource != weapon || target.DamageOrigin != source.PrevPos ||
+			if target.DamageSource != weapon || target.DamageOrigin != source.PreviousPosition ||
 				target.DamageType != uint32(object.DamageBlade) || target.DamageFrame != 123 {
 				t.Fatalf("callback attribution = %p/%+v/%d/%d",
 					target.DamageSource, target.DamageOrigin, target.DamageType, target.DamageFrame)
@@ -569,7 +569,7 @@ func TestDefaultDamageWorld4E0B30OrdinaryMonsterBlade(t *testing.T) {
 		HealthData:  &HealthData{Cur: 12, Max: 12},
 		UpdateData:  unsafe.Pointer(update),
 	}
-	source := &Object{ObjClass: object.ClassPlayer, PrevPos: types.Pointf{X: 40, Y: 50}}
+	source := &Object{ObjClass: object.ClassPlayer, PreviousPosition: types.Pointf{X: 40, Y: 50}}
 	weapon := &Object{TypeInd: 1174, ObjClass: object.ClassWeapon, InitData: unsafe.Pointer(&ModifierInitData{})}
 	var events []string
 	runtime := DefaultDamageWorldRuntime4E0B30{
@@ -611,7 +611,7 @@ func TestDefaultDamageWorld4E0B30OrdinaryMonsterBlade(t *testing.T) {
 	if !DefaultDamageWorld4E0B30(target, source, weapon, 5, object.DamageBlade, runtime) {
 		t.Fatal("ordinary monster branch returned false")
 	}
-	if target.DamageOrigin != source.PrevPos || target.DamageSource != weapon || target.DamageType != 0 || target.DamageFrame != 700 {
+	if target.DamageOrigin != source.PreviousPosition || target.DamageSource != weapon || target.DamageType != 0 || target.DamageFrame != 700 {
 		t.Fatalf("target metadata = pos:%+v source:%p type:%d frame:%d", target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 	if !update.StatusFlags.Has(object.MonStatusInjured) || update.LastHitCode != uint32(weapon.TypeInd) || update.LastHitKind != 1 {
@@ -695,7 +695,7 @@ func TestDefaultDamageWorld4E0B30PlayerElectricMonster(t *testing.T) {
 				ObjClass: object.ClassMonster, ObjSubClass: 0x202,
 				HealthData: &HealthData{Cur: 12, Max: 12}, UpdateData: unsafe.Pointer(update),
 			}
-			source := &Object{ObjClass: object.ClassPlayer, PrevPos: types.Pointf{X: 40, Y: 50}}
+			source := &Object{ObjClass: object.ClassPlayer, PreviousPosition: types.Pointf{X: 40, Y: 50}}
 			sound, protection, damaged := 0, 0, 0
 			runtime := DefaultDamageWorldRuntime4E0B30{
 				Frame:         func() uint32 { return 700 },
@@ -730,7 +730,7 @@ func TestDefaultDamageWorld4E0B30PlayerElectricMonster(t *testing.T) {
 				t.Fatal("electric branch returned false")
 			}
 			if sound != 1 || protection != 1 || damaged != 1 || target.DamageSource != source ||
-				target.DamageType != uint32(typ) || target.DamageFrame != 700 || target.DamageOrigin != source.PrevPos ||
+				target.DamageType != uint32(typ) || target.DamageFrame != 700 || target.DamageOrigin != source.PreviousPosition ||
 				!update.StatusFlags.Has(object.MonStatusInjured) {
 				t.Fatalf("electric state: sound=%d protection=%d damage=%d source=%p type=%d frame=%d pos=%+v status=%#x",
 					sound, protection, damaged, target.DamageSource, target.DamageType, target.DamageFrame, target.DamageOrigin, update.StatusFlags)
@@ -809,7 +809,7 @@ func TestDefaultDamageWorld4E0B30MonsterElectricMonster(t *testing.T) {
 				HealthData: &HealthData{Cur: 8, Max: 8}, UpdateData: unsafe.Pointer(targetUpdate),
 			}
 			source := &Object{
-				ObjClass: object.ClassMonster, PrevPos: types.Pointf{X: 2365, Y: 3365},
+				ObjClass: object.ClassMonster, PreviousPosition: types.Pointf{X: 2365, Y: 3365},
 				UpdateData: unsafe.Pointer(&MonsterUpdateData{}),
 			}
 			protection, damaged := 0, 0
@@ -841,7 +841,7 @@ func TestDefaultDamageWorld4E0B30MonsterElectricMonster(t *testing.T) {
 			}
 			if protection != 1 || damaged != 1 || target.DamageSource != source ||
 				target.DamageType != uint32(typ) || target.DamageFrame != 1200 ||
-				target.DamageOrigin != source.PrevPos || !targetUpdate.StatusFlags.Has(object.MonStatusInjured) {
+				target.DamageOrigin != source.PreviousPosition || !targetUpdate.StatusFlags.Has(object.MonStatusInjured) {
 				t.Fatalf("monster electricity state: protection=%d damage=%d source=%p type=%d frame=%d pos=%+v status=%#x",
 					protection, damaged, target.DamageSource, target.DamageType, target.DamageFrame, target.DamageOrigin, targetUpdate.StatusFlags)
 			}
@@ -857,7 +857,7 @@ func TestDefaultDamageWorld4E0B30SelfSourcedMissileImpactMonster(t *testing.T) {
 		HealthData:  &HealthData{Cur: 30, Max: 30},
 		UpdateData:  unsafe.Pointer(targetUpdate),
 	}
-	missile := &Object{ObjClass: object.ClassMissile, PrevPos: types.Pointf{X: 352, Y: 788}}
+	missile := &Object{ObjClass: object.ClassMissile, PreviousPosition: types.Pointf{X: 352, Y: 788}}
 	var events []string
 	runtime := DefaultDamageWorldRuntime4E0B30{
 		Frame:         func() uint32 { return 1240 },
@@ -907,7 +907,7 @@ func TestDefaultDamageWorld4E0B30SelfSourcedMissileImpactMonster(t *testing.T) {
 	if !DefaultDamageWorld4E0B30(target, missile, missile, 1, object.DamageImpact, runtime) {
 		t.Fatal("monster missile impact returned false")
 	}
-	if target.HealthData.Cur != 29 || target.DamageOrigin != missile.PrevPos || target.DamageSource != missile ||
+	if target.HealthData.Cur != 29 || target.DamageOrigin != missile.PreviousPosition || target.DamageSource != missile ||
 		target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1240 {
 		t.Fatalf("target state = health:%d pos:%+v source:%p type:%d frame:%d",
 			target.HealthData.Cur, target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
@@ -933,7 +933,7 @@ func TestDefaultDamageWorld4E0B30MonsterFiredMissileImpactMonster(t *testing.T) 
 	}
 	sourceUpdate := &MonsterUpdateData{}
 	source := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(sourceUpdate)}
-	missile := &Object{TypeInd: 333, ObjClass: object.ClassMissile, PrevPos: types.Pointf{X: 419, Y: 795}}
+	missile := &Object{TypeInd: 333, ObjClass: object.ClassMissile, PreviousPosition: types.Pointf{X: 419, Y: 795}}
 	enemyChecks, hitSounds, damaged := 0, 0, 0
 	runtime := DefaultDamageWorldRuntime4E0B30{
 		Frame:         func() uint32 { return 1241 },
@@ -969,7 +969,7 @@ func TestDefaultDamageWorld4E0B30MonsterFiredMissileImpactMonster(t *testing.T) 
 	if !DefaultDamageWorld4E0B30(target, source, missile, 1, object.DamageImpact, runtime) {
 		t.Fatal("monster-fired missile impact returned false")
 	}
-	if target.HealthData.Cur != 29 || target.DamageOrigin != missile.PrevPos || target.DamageSource != missile ||
+	if target.HealthData.Cur != 29 || target.DamageOrigin != missile.PreviousPosition || target.DamageSource != missile ||
 		target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 1241 ||
 		!targetUpdate.StatusFlags.Has(object.MonStatusInjured) || targetUpdate.LastHitCode != uint32(missile.TypeInd) ||
 		targetUpdate.LastHitKind != 1 || sourceUpdate.PendingHitFrame != 1241 ||
@@ -1005,10 +1005,10 @@ func TestDefaultDamageWorld4E0B30RejectsOtherMonsterMissileDamage(t *testing.T) 
 func TestDefaultDamageWorld4E0B30MagicMissileExplosionMonster(t *testing.T) {
 	player := &Object{ObjClass: object.ClassPlayer}
 	missile := &Object{
-		TypeInd:  861,
-		ObjClass: object.ClassMissile,
-		PrevPos:  types.Pointf{X: 731, Y: 449},
-		ObjOwner: player,
+		TypeInd:          861,
+		ObjClass:         object.ClassMissile,
+		PreviousPosition: types.Pointf{X: 731, Y: 449},
+		ObjOwner:         player,
 	}
 	tests := []struct {
 		name       string
@@ -1090,7 +1090,7 @@ func TestDefaultDamageWorld4E0B30MagicMissileExplosionMonster(t *testing.T) {
 			if !DefaultDamageWorld4E0B30(target, tc.source, tc.weapon, tc.damage, object.DamageExplosion, runtime) {
 				t.Fatal("Magic Missile explosion returned false")
 			}
-			if target.HealthData.Cur != uint16(40-tc.damage) || target.DamageOrigin != missile.PrevPos ||
+			if target.HealthData.Cur != uint16(40-tc.damage) || target.DamageOrigin != missile.PreviousPosition ||
 				target.DamageSource != tc.wantSource || target.DamageType != uint32(object.DamageExplosion) ||
 				target.DamageFrame != 1300 {
 				t.Fatalf("target state = health:%d pos:%+v source:%p type:%d frame:%d",
@@ -1160,7 +1160,7 @@ func TestDefaultDamageWorld4E0B30PlayerMeleeShapes(t *testing.T) {
 				HealthData:  &HealthData{Cur: 80, Max: 80},
 				UpdateData:  unsafe.Pointer(update),
 			}
-			source := &Object{TypeInd: 23, ObjClass: object.ClassPlayer, PrevPos: types.Pointf{X: 31, Y: 47}}
+			source := &Object{TypeInd: 23, ObjClass: object.ClassPlayer, PreviousPosition: types.Pointf{X: 31, Y: 47}}
 			soundSource := source
 			if tc.weapon != nil {
 				soundSource = tc.weapon
@@ -1193,7 +1193,7 @@ func TestDefaultDamageWorld4E0B30PlayerMeleeShapes(t *testing.T) {
 			if got := target.HealthData.Cur; got != uint16(80-tc.damage) {
 				t.Fatalf("target health = %d, want %d", got, 80-tc.damage)
 			}
-			if target.DamageOrigin != source.PrevPos || target.DamageSource != soundSource ||
+			if target.DamageOrigin != source.PreviousPosition || target.DamageSource != soundSource ||
 				target.DamageType != uint32(tc.typ) || target.DamageFrame != 911 {
 				t.Fatalf("target metadata = pos:%+v source:%p type:%d frame:%d",
 					target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
@@ -1220,10 +1220,10 @@ func TestDefaultDamageWorld4E0B30SpiderBitesAirshipCaptain(t *testing.T) {
 	}
 	sourceUpdate := &MonsterUpdateData{}
 	source := &Object{
-		ObjClass:    object.ClassMonster,
-		ObjSubClass: 0x202,
-		PrevPos:     types.Pointf{X: 4481.25, Y: 2107.5},
-		UpdateData:  unsafe.Pointer(sourceUpdate),
+		ObjClass:         object.ClassMonster,
+		ObjSubClass:      0x202,
+		PreviousPosition: types.Pointf{X: 4481.25, Y: 2107.5},
+		UpdateData:       unsafe.Pointer(sourceUpdate),
 	}
 	var events []string
 	runtime := DefaultDamageWorldRuntime4E0B30{
@@ -1276,7 +1276,7 @@ func TestDefaultDamageWorld4E0B30SpiderBitesAirshipCaptain(t *testing.T) {
 	if target.HealthData.Cur != 27 {
 		t.Fatalf("target health = %d, want 27", target.HealthData.Cur)
 	}
-	if target.DamageOrigin != source.PrevPos || target.DamageSource != source || target.DamageType != uint32(object.DamageBite) || target.DamageFrame != 863 {
+	if target.DamageOrigin != source.PreviousPosition || target.DamageSource != source || target.DamageType != uint32(object.DamageBite) || target.DamageFrame != 863 {
 		t.Fatalf("target metadata = pos:%+v source:%p type:%d frame:%d", target.DamageOrigin, target.DamageSource, target.DamageType, target.DamageFrame)
 	}
 	if !targetUpdate.StatusFlags.Has(object.MonStatusInjured) || targetUpdate.LastHitCode != uint32(object.DamageBite) || targetUpdate.LastHitKind != 2 {
@@ -1559,15 +1559,15 @@ func TestDefaultDamageWorld4E0B30ShockDoesNotBlockMagicMissile(t *testing.T) {
 
 func TestDefaultDamageWorld4E0B30AppliesVampirismBeforeFieldGuide(t *testing.T) {
 	target := &Object{
-		ObjClass:   object.ClassMonster,
-		HealthData: &HealthData{Cur: 20, Max: 20},
-		UpdateData: unsafe.Pointer(&MonsterUpdateData{}),
-		PosVec:     types.Pointf{X: 20.5, Y: 21.5},
+		ObjClass:      object.ClassMonster,
+		HealthData:    &HealthData{Cur: 20, Max: 20},
+		UpdateData:    unsafe.Pointer(&MonsterUpdateData{}),
+		WorldPosition: types.Pointf{X: 20.5, Y: 21.5},
 	}
 	source := &Object{
-		ObjClass: object.ClassPlayer,
-		Buffs:    uint32(1) << damageVampirismEnchant4E0B30,
-		PosVec:   types.Pointf{X: 10.5, Y: 11.5},
+		ObjClass:      object.ClassPlayer,
+		Buffs:         uint32(1) << damageVampirismEnchant4E0B30,
+		WorldPosition: types.Pointf{X: 10.5, Y: 11.5},
 	}
 	source.BuffsPower[damageVampirismEnchant4E0B30] = 2
 	weapon := &Object{ObjClass: object.ClassWeapon, InitData: unsafe.Pointer(&ModifierInitData{})}

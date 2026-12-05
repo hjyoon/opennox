@@ -16,7 +16,7 @@ import (
 func playerZapRayFixture4E17B0(t *testing.T, owner string, observe bool) (*Object, *Object, *Object, *PlayerUpdateData, PlayerDamageRuntime4E17B0) {
 	t.Helper()
 	target, unit, cached, r := chargePrefixFixture4E17B0(t, observe)
-	ray := &Object{TypeInd: 801, ObjClass: object.ClassLight | object.ClassSimple | object.ClassImmobile | object.ClassVisibleEnable, ObjFlags: object.FlagAirborne, PrevPos: types.Ptf(20, 7), PosVec: types.Ptf(-20, 3)}
+	ray := &Object{TypeInd: 801, ObjClass: object.ClassLight | object.ClassSimple | object.ClassImmobile | object.ClassVisibleEnable, ObjFlags: object.FlagAirborne, PreviousPosition: types.Ptf(20, 7), WorldPosition: types.Ptf(-20, 3)}
 	source := ray
 	switch owner {
 	case "Player":
@@ -73,7 +73,7 @@ func TestPlayerDamagePlayerZapRaySignedQuest4E17B0(t *testing.T) {
 								return false
 							}
 							r.BlockDirection = func(o *Object, pos types.Pointf) bool {
-								if o != target || pos != ray.PrevPos {
+								if o != target || pos != ray.PreviousPosition {
 									t.Fatal("ray facing arguments")
 								}
 								events = append(events, "direction")
@@ -142,10 +142,10 @@ func TestPlayerDamagePlayerZapRayCachedLive4E17B0(t *testing.T) {
 						if stage == "observe" {
 							mutate()
 						}
-						ray.PrevPos = types.Ptf(30, 7)
+						ray.PreviousPosition = types.Ptf(30, 7)
 					}
 					target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
-					pos := ray.PrevPos
+					pos := ray.PreviousPosition
 					if observe {
 						pos = types.Ptf(30, 7)
 					}
@@ -153,7 +153,7 @@ func TestPlayerDamagePlayerZapRayCachedLive4E17B0(t *testing.T) {
 					r.BlockDirection = func(_ *Object, got types.Pointf) bool {
 						directions++
 						if directions == 1 {
-							if got != ray.PosVec || cached.LastHitKind != 0 {
+							if got != ray.WorldPosition || cached.LastHitKind != 0 {
 								t.Fatal("Reflect position/prefix")
 							}
 							if stage == "reflect" {
@@ -173,7 +173,7 @@ func TestPlayerDamagePlayerZapRayCachedLive4E17B0(t *testing.T) {
 						if stage == "excluded" {
 							mutate()
 						}
-						ray.TypeInd, ray.PrevPos = 888, types.Ptf(-100, 99)
+						ray.TypeInd, ray.PreviousPosition = 888, types.Ptf(-100, 99)
 						cached.Player.ArmorEquip, cached.Player.WeaponEquip = 0x3000000, 0x400
 						return false
 					}
@@ -218,7 +218,7 @@ func TestPlayerDamagePlayerZapRayReflectEarly4E17B0(t *testing.T) {
 					target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
 					var events []string
 					r.BlockDirection = func(_ *Object, pos types.Pointf) bool {
-						if pos != ray.PosVec || cached.LastHitKind != 0 {
+						if pos != ray.WorldPosition || cached.LastHitKind != 0 {
 							t.Fatal("Reflect branch snapshot")
 						}
 						ray.ObjClass = object.ClassMissile // Must not retroactively choose the missile branch.
@@ -226,7 +226,7 @@ func TestPlayerDamagePlayerZapRayReflectEarly4E17B0(t *testing.T) {
 						return true
 					}
 					r.PointFX = func(id int, pos types.Pointf) {
-						if id != 132 || pos != target.PosVec {
+						if id != 132 || pos != target.WorldPosition {
 							t.Fatal("Reflect FX")
 						}
 						events = append(events, "fx")

@@ -39,7 +39,7 @@ func (f *e2eAIRetreatPeriodicFoodFixture) prepare() {
 		e2eError(fmt.Errorf("RETREAT periodic food needs an unenchanted regular-game host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	f.unit, f.food = noxServer.NewObjectByTypeID(f.kind), noxServer.NewObjectByTypeID(f.item)
 	handler, hasPickup := server.ObjectPickupHandler("FoodPickup")
 	if f.unit == nil || f.unit.UpdateData == nil || f.unit.HealthData == nil || f.food == nil ||
@@ -54,7 +54,7 @@ func (f *e2eAIRetreatPeriodicFoodFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(to)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	// Ordinary host ownership excludes sight enemies, not food consumption.
 	noxServer.CreateObjectAt(f.unit, f.host, from)
 	noxServer.CreateObjectAt(f.food, nil, to)
@@ -63,7 +63,7 @@ func (f *e2eAIRetreatPeriodicFoodFixture) prepare() {
 		e2eError(fmt.Errorf("RETREAT periodic stock food unexpectedly collides: %s", f.mode))
 		return
 	}
-	f.origin, f.foodPos = f.unit.PosVec, f.food.PosVec
+	f.origin, f.foodPos = f.unit.WorldPosition, f.food.WorldPosition
 	f.unitWire, f.foodWire = uint16(noxServer.GetUnitNetCode(f.unit)), uint16(noxServer.GetUnitNetCode(f.food))
 	for _, ptr := range []unsafe.Pointer{unsafe.Pointer(f.unit), f.unit.UpdateData, unsafe.Pointer(f.food)} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= math.MaxUint32 {
@@ -116,12 +116,12 @@ func (f *e2eAIRetreatPeriodicFoodFixture) tick() {
 		e2eError(fmt.Errorf("RETREAT periodic unrelated combat/effect: %s current=%p preferred=%p buffs=%x aggression=%g host-HP=%d/%d stack=%v", f.mode, update.CurrentEnemy, update.PreferredEnemy, f.unit.Buffs, update.Aggression, f.host.HealthData.Cur, f.host.HealthData.Max, update.GetAIStack()))
 		return
 	}
-	dx, dy := float64(f.unit.PosVec.X)-float64(f.origin.X), float64(f.unit.PosVec.Y)-float64(f.origin.Y)
+	dx, dy := float64(f.unit.WorldPosition.X)-float64(f.origin.X), float64(f.unit.WorldPosition.Y)-float64(f.origin.Y)
 	f.travelSquared = max(f.travelSquared, dx*dx+dy*dy)
 	if e2eAIRetreatFoodMoveStack(update, f.food, f.foodPos) {
 		if !f.moving {
 			f.moveFrame = noxServer.Frame()
-			e2eLog.Printf("AI RETREAT PERIODIC FOOD MOVE: mode=%s frame=%d target=%p pos=%v stack=%v", f.mode, f.moveFrame, f.food, f.unit.PosVec, update.GetAIStack())
+			e2eLog.Printf("AI RETREAT PERIODIC FOOD MOVE: mode=%s frame=%d target=%p pos=%v stack=%v", f.mode, f.moveFrame, f.food, f.unit.WorldPosition, update.GetAIStack())
 		}
 		f.moving = true
 		f.moved = f.moved || f.travelSquared > 16*16
@@ -136,7 +136,7 @@ func (f *e2eAIRetreatPeriodicFoodFixture) tick() {
 	}
 	if noxServer.Frame()-f.lastLog >= 30 {
 		f.lastLog = noxServer.Frame()
-		e2eLog.Printf("AI RETREAT PERIODIC FOOD TICK: mode=%s elapsed=%d pos=%v HP=%d moving=%t moved=%t ate=%t draw=%t/%t stack=%v", f.mode, noxServer.Frame()-f.start, f.unit.PosVec, f.unit.HealthData.Cur, f.moving, f.moved, f.ate, f.unitDrawn, f.foodDrawn, update.GetAIStack())
+		e2eLog.Printf("AI RETREAT PERIODIC FOOD TICK: mode=%s elapsed=%d pos=%v HP=%d moving=%t moved=%t ate=%t draw=%t/%t stack=%v", f.mode, noxServer.Frame()-f.start, f.unit.WorldPosition, f.unit.HealthData.Cur, f.moving, f.moved, f.ate, f.unitDrawn, f.foodDrawn, update.GetAIStack())
 	}
 }
 
@@ -145,7 +145,7 @@ func (f *e2eAIRetreatPeriodicFoodFixture) observeSound(id sound.ID, kind int, ow
 		return
 	}
 	update := owner.UpdateDataMonster()
-	dx, dy := float64(owner.PosVec.X)-float64(f.foodPos.X), float64(owner.PosVec.Y)-float64(f.foodPos.Y)
+	dx, dy := float64(owner.WorldPosition.X)-float64(f.foodPos.X), float64(owner.WorldPosition.Y)-float64(f.foodPos.Y)
 	// The frame is still the production frame here, unlike the deferred tick.
 	// MainAI consumes on its original 16-frame cadence BEFORE MOVE_TO updates.
 	if kind != 0 || byte(noxServer.Frame())&0xf != 0 || !f.moving || !f.moved ||
@@ -160,7 +160,7 @@ func (f *e2eAIRetreatPeriodicFoodFixture) observeSound(id sound.ID, kind int, ow
 		return
 	}
 	f.eatFrame, f.ate = noxServer.Frame(), true
-	e2eLog.Printf("AI RETREAT PERIODIC FOOD CONSUMED: mode=%s frame=%d native-target=%p HP=%d->%d pos=%v distance=%g sound=%d/%d head=MOVE_TO cadence=16", f.mode, f.eatFrame, f.food, f.injuredHP, owner.HealthData.Cur, owner.PosVec, math.Sqrt(dx*dx+dy*dy), id, kind)
+	e2eLog.Printf("AI RETREAT PERIODIC FOOD CONSUMED: mode=%s frame=%d native-target=%p HP=%d->%d pos=%v distance=%g sound=%d/%d head=MOVE_TO cadence=16", f.mode, f.eatFrame, f.food, f.injuredHP, owner.HealthData.Cur, owner.WorldPosition, math.Sqrt(dx*dx+dy*dy), id, kind)
 }
 
 func (f *e2eAIRetreatPeriodicFoodFixture) observe() bool {
@@ -189,7 +189,7 @@ func (f *e2eAIRetreatPeriodicFoodFixture) cleanup() {
 	}
 	noxServer.DelayedDelete(f.unit)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 func (sc *e2eScenario) CheckAIRetreatPeriodicFood(mode, name string) {

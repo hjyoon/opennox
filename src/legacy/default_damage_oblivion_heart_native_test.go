@@ -57,9 +57,9 @@ func TestDefaultDamageOblivionHeartNative4E0B30CRecords(t *testing.T) {
 					v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags, v.Material = tc.typeID, object.Class(2097154), object.SubClass(tc.subclass), object.Flags(tc.flags), 0x4000
 					v.UpdateData, v.HealthData, v.Damage = unsafe.Pointer(u), hp, srv.Types.ByID("NativeOblivionHeartDefault").Damage
 					a.TypeInd, a.ObjClass, a.ObjSubClass, a.ObjFlags, a.UpdateData = 713, object.Class(2621444), 0, object.Flags(16777732), unsafe.Pointer(au)
-					a.PrevPos = types.Ptf(32.5, -18.25)
+					a.PreviousPosition = types.Ptf(32.5, -18.25)
 					w.TypeInd, w.ObjClass, w.ObjSubClass, w.ObjFlags, w.InitData = 223, object.Class(85458944), object.SubClass(16777216), object.Flags(16777488), unsafe.Pointer(init)
-					w.PrevPos = types.Ptf(44, 7)
+					w.PreviousPosition = types.Ptf(44, 7)
 					// Unbuffed reported hits use the real damage/HP callbacks.
 					// Shock's outer player-state boundary is tested independently.
 					if defense == "invulnerable" {
@@ -87,7 +87,7 @@ func TestDefaultDamageOblivionHeartNative4E0B30CRecords(t *testing.T) {
 						if !objectDamageDispatchCallNative(v, a, w, 12, typ) || hp.Cur != want || hp.Max != 2000 || hp.Baseline != 2000 || u.LastHitKind != marker || u.DamageCarryBits != math.Float32bits(0.125) || *a != beforeA || *w != beforeW || *au != beforeAU || v.HasEnchant(server.ENCHANT_SHOCK) {
 							t.Fatalf("actual C electric hit=%d HP=%d/%d marker=%d/%d type=%d", hit, hp.Cur, want, u.LastHitKind, marker, typ)
 						}
-						if defense == "none" && (v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.LastHitCode != 223 || u.ElectricHitTicks != 88 || !u.StatusFlags.Has(object.MonStatusInjured)) {
+						if defense == "none" && (v.DamageSource != w || v.DamageOrigin != a.PreviousPosition || v.DamageType != uint32(typ) || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || u.LastHitCode != 223 || u.ElectricHitTicks != 88 || !u.StatusFlags.Has(object.MonStatusInjured)) {
 							t.Fatal("actual C ranged weapon attribution/position/state lost")
 						}
 						if defense != "none" && (v.DamageSource != nil || v.DamageFrame != 0 || u.LastHitCode != 77 || u.ElectricHitTicks != 88 || u.StatusFlags != 0) {

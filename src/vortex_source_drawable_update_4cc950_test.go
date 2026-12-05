@@ -9,7 +9,7 @@ import (
 )
 
 func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(100, 200), Elevation: 17}
+	source := &client.Drawable{WorldPosition: image.Pt(100, 200), Elevation: 17}
 	orb := &client.Drawable{}
 	if unsafe.Sizeof(uintptr(0)) == 8 &&
 		(uintptr(unsafe.Pointer(source)) <= uintptr(^uint32(0)) ||
@@ -20,7 +20,7 @@ func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
 	randomValues := []int{64, 3, 51}
 	randomIndex := 0
 	activated, sightDestroyed := false, false
-	wantPosition := source.PosVec.Add(image.Pt(
+	wantPosition := source.WorldPosition.Add(image.Pt(
 		50*sincosTable16[64].X/16,
 		50*sincosTable16[64].Y/16,
 	))
@@ -44,7 +44,7 @@ func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
 			if typ != 73 || pos != wantPosition {
 				t.Fatalf("spawn = %d/%v, want 73/%v", typ, pos, wantPosition)
 			}
-			orb.PosVec = pos
+			orb.WorldPosition = pos
 			return orb
 		},
 		dimColor:    0x11223344,
@@ -78,7 +78,7 @@ func TestUpdateVortexSourceDrawable4CC950HighAddress(t *testing.T) {
 }
 
 func TestUpdateVortexSourceDrawable4CC950PositiveSpin(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(-10, -20), Elevation: 9}
+	source := &client.Drawable{WorldPosition: image.Pt(-10, -20), Elevation: 9}
 	orb := &client.Drawable{}
 	values := []int{255, 2, 50}
 	index := 0
@@ -99,7 +99,7 @@ func TestUpdateVortexSourceDrawable4CC950PositiveSpin(t *testing.T) {
 }
 
 func TestUpdateVortexSourceDrawable4CC950SpawnFailure(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(10, 20), Elevation: 7}
+	source := &client.Drawable{WorldPosition: image.Pt(10, 20), Elevation: 7}
 	randomCalls, activated, sightDestroyed := 0, false, false
 	got := updateVortexSourceDrawable4CC950(source, vortexSourceDrawableHooks4CC950{
 		typeID: func(string) int { return 1 },

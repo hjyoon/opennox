@@ -445,12 +445,12 @@ func (c *clientSight) projectSightSpan(viewport *noxrender.Viewport, span *Sight
 		worldEnd.Y = float32(viewCenter.Y + fixedTangent_414C50(span.EndAngle.ConvA())*halfWidth/4096)
 	case sightKindDoor:
 		door := span.Drawable
-		hinge := door.PosVec
+		hinge := door.WorldPosition
 		directionOffset := DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(door.AngleOrIdleState)
 		tip := hinge.Add(image.Pt(int(memmap.Int32(0x587000, directionOffset)), int(memmap.Int32(0x587000, directionOffset+4))))
 		return projectSightSpanOntoSegment(viewCenter, span, types.Rectf{Min: types.Point2f(hinge), Max: types.Point2f(tip)})
 	case sightKindCircle:
-		center := span.Drawable.PosVec
+		center := span.Drawable.WorldPosition
 		viewOffset := center.Sub(viewCenter)
 		// GAME.EXE forms a line through the center perpendicular to the view
 		// offset. Its endpoint construction starts at PE32 file offset 0x096B14.
@@ -495,7 +495,7 @@ func projectSightSpanOntoSegment(viewCenter image.Point, span *SightObject, segm
 // eight box components at drawable +0x40 through +0x5C using the jump table
 // at PE32 file offset 0x097160.
 func boxSightSegment(drawable *Drawable, kind sightObjKind) types.Rectf {
-	origin := types.Point2f(drawable.PosVec)
+	origin := types.Point2f(drawable.WorldPosition)
 	box := &drawable.Shape.Box
 	north := origin.Add(types.Pointf{X: box.NorthX, Y: box.NorthY})
 	west := origin.Add(types.Pointf{X: box.WestX, Y: box.WestY})
@@ -603,13 +603,13 @@ func (c *clientSight) DrawableBoundsInSight_4984B0(vp *noxrender.Viewport, dr *D
 	}
 	var pos image.Point
 	if !dr.Class().Has(object.ClassDoor) {
-		pos = dr.PosVec
+		pos = dr.WorldPosition
 	} else {
 		if (dr.SubClass() & 4) == 0 {
 			return dr.OnVisibleSightBoundary != 0
 		}
 		ind := int32(dr.AngleOrIdleState)
-		pos = dr.PosVec.Add(image.Point{
+		pos = dr.WorldPosition.Add(image.Point{
 			X: int(memmap.Int32(0x587000, 8*uintptr(ind)+DoorDirectionVectorsOffset_5B6E58) / 2),
 			Y: int(memmap.Int32(0x587000, 8*uintptr(ind)+DoorDirectionVectorsOffset_5B6E58+4) / 2),
 		})
@@ -1080,13 +1080,13 @@ func (c *clientSight) addDoorOccluder_4974B0(door *Drawable) {
 	span.Kind = sightKindDoor
 	span.Drawable = door
 	doorDirectionOffset := int32(door.AngleOrIdleState) * 8
-	doorCenterDeltaX := float64(int32(c.sightViewCenter_6FD938.X) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58)/2 - int32(door.PosVec.X))
-	doorCenterDeltaY := int32(c.sightViewCenter_6FD938.Y) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58+4)/2 - int32(door.PosVec.Y)
+	doorCenterDeltaX := float64(int32(c.sightViewCenter_6FD938.X) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58)/2 - int32(door.WorldPosition.X))
+	doorCenterDeltaY := int32(c.sightViewCenter_6FD938.Y) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58+4)/2 - int32(door.WorldPosition.Y)
 	distanceSquared := float32(float64(doorCenterDeltaY)*float64(doorCenterDeltaY) + doorCenterDeltaX*doorCenterDeltaX)
 	span.DistanceSquared = int32(distanceSquared)
-	span.StartAngle = c.sightAngleFromOffset_4CA8B0(int32(door.PosVec.Y-c.sightViewCenter_6FD938.Y), int32(door.PosVec.X-c.sightViewCenter_6FD938.X))
+	span.StartAngle = c.sightAngleFromOffset_4CA8B0(int32(door.WorldPosition.Y-c.sightViewCenter_6FD938.Y), int32(door.WorldPosition.X-c.sightViewCenter_6FD938.X))
 	span.StartAngle = span.StartAngle.Normalize()
-	span.EndAngle = c.sightAngleFromOffset_4CA8B0(int32(door.PosVec.Y+int(memmap.Int32(0x587000, uintptr(int32(door.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58+4))-c.sightViewCenter_6FD938.Y), int32(door.PosVec.X+int(memmap.Int32(0x587000, uintptr(int32(door.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58))-c.sightViewCenter_6FD938.X))
+	span.EndAngle = c.sightAngleFromOffset_4CA8B0(int32(door.WorldPosition.Y+int(memmap.Int32(0x587000, uintptr(int32(door.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58+4))-c.sightViewCenter_6FD938.Y), int32(door.WorldPosition.X+int(memmap.Int32(0x587000, uintptr(int32(door.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58))-c.sightViewCenter_6FD938.X))
 	span.EndAngle = span.EndAngle.Normalize()
 	if span.EndAngle < span.StartAngle {
 		span.StartAngle, span.EndAngle = span.EndAngle, span.StartAngle
@@ -1101,8 +1101,8 @@ func (c *clientSight) addCircleOccluder_497650(drawable *Drawable) {
 	span.SpanVisible = 1
 	span.Kind = sightKindCircle
 	span.Drawable = drawable
-	centerY := int32(drawable.PosVec.Y)
-	deltaX := float32(float64(int32(drawable.PosVec.X - c.sightViewCenter_6FD938.X)))
+	centerY := int32(drawable.WorldPosition.Y)
+	deltaX := float32(float64(int32(drawable.WorldPosition.X - c.sightViewCenter_6FD938.X)))
 	deltaYWide := float64(int32(int(centerY) - c.sightViewCenter_6FD938.Y))
 	deltaY := float32(deltaYWide)
 	distanceSquaredFloat := float32(deltaYWide*float64(deltaY) + float64(deltaX*deltaX))
@@ -1130,9 +1130,9 @@ func (c *clientSight) addBoxOccluder_4977C0(drawable *Drawable) {
 		centerYFloat float32
 	)
 	box := drawable
-	centerX := float64(drawable.PosVec.X)
+	centerX := float64(drawable.WorldPosition.X)
 	corners[0] = float32(centerX + float64(drawable.Shape.Box.NorthX))
-	centerY := float64(drawable.PosVec.Y)
+	centerY := float64(drawable.WorldPosition.Y)
 	centerYFloat = float32(centerY)
 	corners[1] = float32(centerY + float64(box.Shape.Box.NorthY))
 	corners[2] = float32(centerX + float64(box.Shape.Box.WestX))
@@ -1174,13 +1174,13 @@ func (c *clientSight) addBoxOccluder_4977C0(drawable *Drawable) {
 		distanceSquared := int32(distanceSquaredFloat)
 		c.addSightSpan_497F60(northAngle, westAngle, sightKindBoxNorthWest, distanceSquared, box)
 	case 4, 9:
-		boxDeltaX := float64(int32(box.PosVec.X - int(c.sightViewCenter_6FD938.X)))
-		distanceSquaredFloat := float32(float64(int32(box.PosVec.Y-int(c.sightViewCenter_6FD938.Y)))*float64(int32(box.PosVec.Y-c.sightViewCenter_6FD938.Y)) + boxDeltaX*boxDeltaX)
+		boxDeltaX := float64(int32(box.WorldPosition.X - int(c.sightViewCenter_6FD938.X)))
+		distanceSquaredFloat := float32(float64(int32(box.WorldPosition.Y-int(c.sightViewCenter_6FD938.Y)))*float64(int32(box.WorldPosition.Y-c.sightViewCenter_6FD938.Y)) + boxDeltaX*boxDeltaX)
 		distanceSquared := int32(distanceSquaredFloat)
 		c.addSightSpan_497F60(westAngle, eastAngle, sightKindBoxWestEast, distanceSquared, box)
 	case 5, 8:
-		boxDeltaX := float64(int32(box.PosVec.X - int(c.sightViewCenter_6FD938.X)))
-		distanceSquaredFloat := float32(float64(int32(box.PosVec.Y-int(c.sightViewCenter_6FD938.Y)))*float64(int32(box.PosVec.Y-c.sightViewCenter_6FD938.Y)) + boxDeltaX*boxDeltaX)
+		boxDeltaX := float64(int32(box.WorldPosition.X - int(c.sightViewCenter_6FD938.X)))
+		distanceSquaredFloat := float32(float64(int32(box.WorldPosition.Y-int(c.sightViewCenter_6FD938.Y)))*float64(int32(box.WorldPosition.Y-c.sightViewCenter_6FD938.Y)) + boxDeltaX*boxDeltaX)
 		distanceSquared := int32(distanceSquaredFloat)
 		c.addSightSpan_497F60(northAngle, southAngle, sightKindBoxNorthSouth, distanceSquared, box)
 	case 7:

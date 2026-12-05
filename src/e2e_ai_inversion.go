@@ -91,7 +91,7 @@ func (f *e2eAIInversionFixture) prepare() {
 		e2eError(fmt.Errorf("AI inversion needs a live unenchanted host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	f.defender = noxServer.NewObjectByTypeID(f.kind)
 	if f.defender == nil || f.defender.HealthData == nil || f.defender.UpdateData == nil {
 		e2eError(fmt.Errorf("AI inversion stock monster %s unavailable", f.kind))
@@ -103,7 +103,7 @@ func (f *e2eAIInversionFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(to)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.defender, nil, from)
 	noxServer.ObjectsAddPending()
 	f.defender.SetDir(server.DirFromVec(to.Sub(from)))
@@ -128,7 +128,7 @@ func (f *e2eAIInversionFixture) begin() {
 	if !e2eObjectInWorld(f.defender) || ud.MonsterDef == nil ||
 		!ud.StatusFlags.Has(object.MonStatusCanCastSpells) || ud.SpellInversionFlags&0x08000000 == 0 ||
 		f.defender.Buffs != 0 || !noxServer.S().IsEnemyTo(f.defender, f.host) ||
-		!noxServer.MapTraceRay(f.host.PosVec, f.defender.PosVec, server.MapTraceIncludeDoors) ||
+		!noxServer.MapTraceRay(f.host.WorldPosition, f.defender.WorldPosition, server.MapTraceIncludeDoors) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.defender))) == nil {
 		e2eError(fmt.Errorf("stock AI inversion unavailable: mode=%s status=%x spell38=%x buffs=%x stack=%v", f.mode, ud.StatusFlags, ud.SpellInversionFlags, f.defender.Buffs, ud.GetAIStack()))
 		return
@@ -146,12 +146,12 @@ func (f *e2eAIInversionFixture) fire() {
 	// of spell, self-cast action, animation frame or the projectile's result.
 	ud := f.host.UpdateDataPlayer()
 	ud.CursorTarget, ud.Player.SpellTarget = f.defender, f.defender
-	ud.SpellTargetX, ud.SpellTargetY = int(f.defender.PosVec.X), int(f.defender.PosVec.Y)
-	ud.Player.CursorVec = image.Pt(int(f.defender.PosVec.X), int(f.defender.PosVec.Y))
+	ud.SpellTargetX, ud.SpellTargetY = int(f.defender.WorldPosition.X), int(f.defender.WorldPosition.Y)
+	ud.Player.CursorVec = image.Pt(int(f.defender.WorldPosition.X), int(f.defender.WorldPosition.Y))
 	mouse := noxClient.Viewport().ToScreenPos(ud.Player.CursorVec)
 	noxClient.ChangeMousePos(mouse, true)
 	e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse})
-	f.host.SetDir(server.DirFromVec(f.defender.PosVec.Sub(f.host.PosVec)))
+	f.host.SetDir(server.DirFromVec(f.defender.WorldPosition.Sub(f.host.WorldPosition)))
 	api := noxServer.noxScriptP()
 	api.CastSpellLvl(nsp.Spell("SPELL_MAGIC_MISSILE"), 1, api.toObj(f.host), api.toObj(f.defender))
 	noxServer.ObjectsAddPending()
@@ -187,12 +187,12 @@ func (f *e2eAIInversionFixture) observeMissiles() {
 				e2eError(fmt.Errorf("inverted missile was not transferred between ordinary owner lists"))
 				return
 			}
-			record.reflected, record.frame, record.pos = true, noxServer.Frame(), missile.PosVec
+			record.reflected, record.frame, record.pos = true, noxServer.Frame(), missile.WorldPosition
 			f.reflections++
 			e2eLog.Printf("AI INVERSION REFLECTED: mode=%s frame=%d missile=%p update=%p native-owner=%p target=%p lifetime-reset=%d", f.mode, record.frame, missile, missile.UpdateData, data.Owner, data.Target, missile.LifetimeStartFrame)
 		}
 		if record.reflected && noxServer.Frame() > record.frame && !record.returned {
-			movement, toward := missile.PosVec.Sub(record.pos), f.host.PosVec.Sub(record.pos)
+			movement, toward := missile.WorldPosition.Sub(record.pos), f.host.WorldPosition.Sub(record.pos)
 			if data.Owner == f.defender && data.Target == f.host && movement.X*toward.X+movement.Y*toward.Y > 0 && noxClient.Objs.ByNetCode(uint16(record.wire)) != nil {
 				record.returned = true
 				e2eLog.Printf("AI INVERSION RETURNED: mode=%s wire=%d client-drawable=present movement=%v", f.mode, record.wire, movement)
@@ -284,7 +284,7 @@ func (f *e2eAIInversionFixture) cleanup() {
 	noxServer.DelayedDelete(f.defender)
 	noxServer.RemovePoison4EE9D0(f.host)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 	asObjectS(f.host).SetHealth(int(f.hostHP))
 }

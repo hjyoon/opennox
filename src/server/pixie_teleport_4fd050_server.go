@@ -18,28 +18,28 @@ func pixieTeleportNative4FD050(
 			return pixie
 		},
 		loadOwnerXBits: func(owner *Object) uint32 {
-			return math.Float32bits(owner.PosVec.X)
+			return math.Float32bits(owner.WorldPosition.X)
 		},
 		loadOwnerYBits: func(owner *Object) uint32 {
-			return math.Float32bits(owner.PosVec.Y)
+			return math.Float32bits(owner.WorldPosition.Y)
 		},
 		storeNewPosXBits: func(pixie *Object, value uint32) {
-			pixie.NewPos.X = math.Float32frombits(value)
+			pixie.NextPosition.X = math.Float32frombits(value)
 		},
 		storeNewPosYBits: func(pixie *Object, value uint32) {
-			pixie.NewPos.Y = math.Float32frombits(value)
+			pixie.NextPosition.Y = math.Float32frombits(value)
 		},
 		storePosXBits: func(pixie *Object, value uint32) {
-			pixie.PosVec.X = math.Float32frombits(value)
+			pixie.WorldPosition.X = math.Float32frombits(value)
 		},
 		storePosYBits: func(pixie *Object, value uint32) {
-			pixie.PosVec.Y = math.Float32frombits(value)
+			pixie.WorldPosition.Y = math.Float32frombits(value)
 		},
 		storePrevPosXBits: func(pixie *Object, value uint32) {
-			pixie.PrevPos.X = math.Float32frombits(value)
+			pixie.PreviousPosition.X = math.Float32frombits(value)
 		},
 		storePrevPosYBits: func(pixie *Object, value uint32) {
-			pixie.PrevPos.Y = math.Float32frombits(value)
+			pixie.PreviousPosition.Y = math.Float32frombits(value)
 		},
 		moveUpdate: deps.moveUpdate,
 	})

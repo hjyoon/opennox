@@ -154,17 +154,17 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 	*health = server.HealthData{Cur: 200, Max: 200, Baseline: 200}
 	*data = server.WandUseData{Flags: 0x87654324, Charge: 3, MaxCharge: 4, Progress: 75}
 	source.UpdateData = unsafe.Pointer(update)
-	source.PosVec = types.Ptf(100, 200)
-	source.PrevPos = types.Ptf(90, 190)
+	source.WorldPosition = types.Ptf(100, 200)
+	source.PreviousPosition = types.Ptf(90, 190)
 	source.Direction1 = 0
 	target.UpdateData = unsafe.Pointer(monster)
 	target.HealthData = health
 	target.ObjSubClass = 0x10202
-	target.PosVec = types.Ptf(200, 200)
-	previous.PosVec = types.Ptf(220, 200)
+	target.WorldPosition = types.Ptf(200, 200)
+	previous.WorldPosition = types.Ptf(220, 200)
 	wand.ObjSubClass = 0x4000000
 	wand.UseData.Ptr = unsafe.Pointer(data)
-	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_PLASMA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, CastOrigin: source.PosVec, ExpirationFrame: 0x87654321, StateFlags: 0x77556601, EffectData1: 99}
+	*r = server.DurSpell{ID: 0xabcd, Spell: uint32(spell.SPELL_PLASMA), Level: 3, Source: source, Caster: source, GlyphAnchor: previous, CastOrigin: source.WorldPosition, ExpirationFrame: 0x87654321, StateFlags: 0x77556601, EffectData1: 99}
 	type sent struct {
 		packet                              []byte
 		recipient, remove, sequence, result int
@@ -222,10 +222,10 @@ func TestSpellPlasmaPublicCNativeComposition531580(t *testing.T) {
 			t.Fatal("production cursor enemy prerequisite")
 		}
 	case "grace-expiry":
-		target.PosVec = types.Ptf(0, 200)
+		target.WorldPosition = types.Ptf(0, 200)
 		r.EffectData1 = 1
 		rt.StoreRayTarget(r, target)
-		if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(source.PosVec, int16(source.Direction1), target.PosVec)&2 == 0 {
+		if legacy.Nox_server_testTwoPointsAndDirection_4E6E50(source.WorldPosition, int16(source.Direction1), target.WorldPosition)&2 == 0 {
 			t.Fatal("production facing grace prerequisite")
 		}
 	case "no-target":

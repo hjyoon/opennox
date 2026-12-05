@@ -156,7 +156,7 @@ func TestParticleRegistrationOriginal4B01B0HeadlessRealType1(t *testing.T) {
 					owner, pix, win, sc := newParticleRegistrationHeadless4B01B0(t)
 					dr, free := alloc.NewHigh(client.Drawable{})
 					t.Cleanup(free)
-					dr.PosVec = image.Pt(135, 131)
+					dr.WorldPosition = image.Pt(135, 131)
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= 0xffffffff {
 						t.Fatal("real type-1 drawable is not native high-address C-owned memory")
 					}

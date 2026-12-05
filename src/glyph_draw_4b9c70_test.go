@@ -13,16 +13,16 @@ import (
 )
 
 func TestGlyphDrawState4B9C70(t *testing.T) {
-	local := &client.Drawable{PosVec: image.Pt(100, 100)}
-	dr := &client.Drawable{PosVec: image.Pt(100, 100)}
+	local := &client.Drawable{WorldPosition: image.Pt(100, 100)}
+	dr := &client.Drawable{WorldPosition: image.Pt(100, 100)}
 	if got := legacy.GlyphDrawStateFor(dr, local, true, 32); !got.Visible || got.Alpha != 200 || got.Colorize {
 		t.Fatalf("near glyph state = %+v", got)
 	}
-	dr.PosVec = image.Pt(175, 100)
+	dr.WorldPosition = image.Pt(175, 100)
 	if got := legacy.GlyphDrawStateFor(dr, local, true, 32); !got.Visible || got.Alpha != 150 || got.Colorize {
 		t.Fatalf("mid-distance glyph state = %+v", got)
 	}
-	dr.PosVec = image.Pt(250, 100)
+	dr.WorldPosition = image.Pt(250, 100)
 	if got := legacy.GlyphDrawStateFor(dr, local, true, 32); got.Visible {
 		t.Fatalf("far glyph state = %+v", got)
 	}
@@ -34,7 +34,7 @@ func TestGlyphDrawState4B9C70(t *testing.T) {
 
 func TestGlyphDrawStateInfravision4B9C70(t *testing.T) {
 	local := &client.Drawable{Buffs: 1 << server.ENCHANT_INFRAVISION}
-	dr := &client.Drawable{PosVec: image.Pt(500, 500)}
+	dr := &client.Drawable{WorldPosition: image.Pt(500, 500)}
 	if got := legacy.GlyphDrawStateFor(dr, local, true, 32); !got.Visible || got.Alpha != 255 || !got.Colorize {
 		t.Fatalf("high-depth infravision state = %+v", got)
 	}

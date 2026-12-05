@@ -349,7 +349,7 @@ func testRegisteredArrowChild4B7920(t *testing.T, name string) {
 		var tail *client.Drawable
 		if spawned {
 			tail = cl.Objs.DrawableHead_6D3DC0
-			if tail == dr || tail == nil || tail.NextDrawable != dr || cl.Objs.Count != 2 || cl.Objs.EvictableTail_6D3DCC != tail || cl.Objs.ExpiryHead_712940 != tail || tail.ExpiryFrame != frame+20 || tail.PosVec != previous || tail.UnionTrail().AnchorX != uint32(pos.X) || tail.UnionTrail().AnchorY != uint32(pos.Y) {
+			if tail == dr || tail == nil || tail.NextDrawable != dr || cl.Objs.Count != 2 || cl.Objs.EvictableTail_6D3DCC != tail || cl.Objs.ExpiryHead_712940 != tail || tail.ExpiryFrame != frame+20 || tail.WorldPosition != previous || tail.UnionTrail().AnchorX != uint32(pos.X) || tail.UnionTrail().AnchorY != uint32(pos.Y) {
 				t.Fatalf("actual tail spawn/position/activation/decay/native endpoint differs: direct=%t", direct)
 			}
 			tailName := "ArrowTailLink"

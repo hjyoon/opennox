@@ -81,7 +81,7 @@ func TestObjectDispatchOrdinaryBindings519410(t *testing.T) {
 					*elevatorUpdate = server.ElevatorUpdateData{PlatformHeight: 64}
 					*track = server.MinimapItem{Object: unit}
 					track.Next = track
-					*unit = server.Object{ObjClass: object.ClassImmobile | object.ClassElevator, TypeInd: 37, Extent: 0x1234, NetCode: 0x2345, PendingSyncMask: 8, PosVec: types.Ptf(80, 80), UpdateData: unsafe.Pointer(elevatorUpdate)}
+					*unit = server.Object{ObjClass: object.ClassImmobile | object.ClassElevator, TypeInd: 37, Extent: 0x1234, NetCode: 0x2345, PendingSyncMask: 8, WorldPosition: types.Ptf(80, 80), UpdateData: unsafe.Pointer(elevatorUpdate)}
 					wantSent, wantReturn, wantSeen, wantPending := true, byte(8), uint32(8), uint32(0)
 					var wantA, wantB []byte
 					wantTransport := 0

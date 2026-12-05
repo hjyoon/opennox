@@ -54,7 +54,7 @@ func e2eReadQuestPlayer() (e2eQuestPlayerState, error) {
 		briefing:   legacy.BriefingActive_450560() != 0 || noxClient.GUI.Captured() != nil,
 		serverCode: host.NetCode, clientCode: uint32(legacy.ClientPlayerNetCode()), drawCode: drawable.NetCode32,
 		phase: player.JoinPhase, status: player.StatusFlags, flags: host.Flags(),
-		health: host.HealthData.Cur, maxHealth: host.HealthData.Max, position: host.PosVec,
+		health: host.HealthData.Cur, maxHealth: host.HealthData.Max, position: host.WorldPosition,
 	}, nil
 }
 
@@ -151,7 +151,7 @@ func (sc *e2eScenario) AssertQuestMinion(typeID string, minimum int, name string
 			// RewardActivate may legitimately return nil. Log inventory rather
 			// than inventing a guaranteed drop count; unit tests check attempts.
 			e2eLog.Printf("QUEST MINION ALIVE: type=%s object=%p update=%p definition=%p health=%d/%d power=%d aggression=%.6f skill=%.6f inventory=%d pos=%v",
-				typeID, obj, obj.UpdateData, update.MonsterDef, obj.HealthData.Cur, obj.HealthData.Max, update.SpellPower, update.Aggression, update.SpellAimAccuracy, len(inventory), obj.PosVec)
+				typeID, obj, obj.UpdateData, update.MonsterDef, obj.HealthData.Cur, obj.HealthData.Max, update.SpellPower, update.Aggression, update.SpellAimAccuracy, len(inventory), obj.WorldPosition)
 		}
 		if count < minimum {
 			e2eError(fmt.Errorf("Quest minion is missing: type=%s count=%d minimum=%d", typeID, count, minimum))
@@ -253,7 +253,7 @@ func (sc *e2eScenario) EnterQuestExit(name string) {
 				continue
 			}
 			e2eLog.Printf("QUEST EXIT CANDIDATE: object=%p type=%s id=%q pos=%v flags=%#x callback=%p",
-				obj, obj.ObjectTypeC().ID(), obj.ID(), obj.PosVec, uint32(obj.Flags()), obj.Collide)
+				obj, obj.ObjectTypeC().ID(), obj.ID(), obj.WorldPosition, uint32(obj.Flags()), obj.Collide)
 			if exit == nil {
 				exit = obj
 			}
@@ -263,12 +263,12 @@ func (sc *e2eScenario) EnterQuestExit(name string) {
 			return
 		}
 		beforeStage = noxServer.nox_game_getQuestStage_4E3CC0()
-		pos := exit.PosVec
+		pos := exit.WorldPosition
 		asObjectS(host).SetPos(pos)
-		host.NewPos = pos
-		host.PrevPos = pos
-		host.VelVec = types.Pointf{}
-		host.ForceVec = types.Pointf{}
+		host.NextPosition = pos
+		host.PreviousPosition = pos
+		host.HorizontalVelocity = types.Pointf{}
+		host.MovementForce = types.Pointf{}
 		host.ExternalAccel = types.Pointf{}
 		legacy.QueueObjectCollision_537610(host)
 		e2eLog.Printf("QUEST EXIT CONTACT ARMED: map=%q stage=%d frame=%d exit=%p player=%p pos=%v",
@@ -282,6 +282,6 @@ func (sc *e2eScenario) EnterQuestExit(name string) {
 		host := noxServer.Players.HostUnit()
 		e2eLog.Printf("QUEST NEXT STAGE READY: map=%q stage=%d frame=%d player=%p drawable=%p pos=%v health=%d/%d",
 			legacy.CurrentMapName_409B40(), noxServer.nox_game_getQuestStage_4E3CC0(), noxServer.Frame(),
-			host, noxClient.ClientPlayerUnit(), host.PosVec, host.HealthData.Cur, host.HealthData.Max)
+			host, noxClient.ClientPlayerUnit(), host.WorldPosition, host.HealthData.Cur, host.HealthData.Max)
 	})
 }

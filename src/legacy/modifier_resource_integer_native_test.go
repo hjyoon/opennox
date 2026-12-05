@@ -71,8 +71,8 @@ func TestModifierResourceIntegerOriginalNativeC(t *testing.T) {
 			})
 			target := selfWeaponElectricNativeAlloc(t, server.Object{
 				ObjClass: object.Class(in.Class), ObjSubClass: object.SubClass(in.Subclass),
-				PosVec: types.Pointf{X: 12.75, Y: 19.25},
-				Damage: objectDamageNativeProbePtr(), NetCode: 301,
+				WorldPosition: types.Pointf{X: 12.75, Y: 19.25},
+				Damage:        objectDamageNativeProbePtr(), NetCode: 301,
 			})
 			owner := selfWeaponElectricNativeAlloc(t, server.Object{NetCode: 269})
 			weapon := selfWeaponElectricNativeAlloc(t, server.Object{NetCode: 512})
@@ -89,7 +89,7 @@ func TestModifierResourceIntegerOriginalNativeC(t *testing.T) {
 				if in.Mutate {
 					effect.AttackPreHit.FloatArg, effect.AttackPreDamage.FloatArg = 1, 1
 					if in.Which == 0 {
-						target.PosVec = types.Pointf{X: 77.5, Y: 88.25}
+						target.WorldPosition = types.Pointf{X: 77.5, Y: 88.25}
 					}
 				}
 			}
@@ -119,7 +119,7 @@ func TestModifierResourceIntegerOriginalNativeC(t *testing.T) {
 					mutate()
 				},
 				pointFX: func(op netmsg.Op, pos *types.Pointf) {
-					if op != netmsg.MSG_FX_BLUE_SPARKS || pos != &target.PosVec {
+					if op != netmsg.MSG_FX_BLUE_SPARKS || pos != &target.WorldPosition {
 						t.Fatal("lightning effect lost opcode or live position")
 					}
 					got = append(got, event{
@@ -152,7 +152,7 @@ func TestModifierResourceIntegerOriginalNativeC(t *testing.T) {
 			if in.Mutate && len(got) != 0 {
 				wantCoeff = math.Float32bits(1)
 				if in.Which == 0 {
-					wantTarget.PosVec = types.Pointf{X: 77.5, Y: 88.25}
+					wantTarget.WorldPosition = types.Pointf{X: 77.5, Y: 88.25}
 				}
 			}
 			if !reflect.DeepEqual(got, row.Events) || !row.Preserved {

@@ -46,14 +46,14 @@ func (sc *e2eScenario) CheckPlayerBow(item, name string) {
 			e2eError(fmt.Errorf("%s has no equipped stock quiver", item))
 			return
 		}
-		original = unit.PosVec
+		original = unit.WorldPosition
 		origin, direction, err := e2eWarriorAbilityArena(original, unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(unit, from, to) })
 		if err != nil {
 			e2eError(err)
 			return
 		}
 		asObjectS(unit).SetPos(origin)
-		unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		unit.HorizontalVelocity, unit.MovementForce, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		target = noxServer.NewObjectByTypeID("Troll")
 		if target == nil {
 			e2eError(fmt.Errorf("missing stock Troll"))
@@ -73,7 +73,7 @@ func (sc *e2eScenario) CheckPlayerBow(item, name string) {
 		sc.add(0, label+" actual attack input", func() {
 			charge, hp, start = (*server.AmmoUseData)(quiver.UseData.Ptr).RemainingCharges, target.HealthData.Cur, noxServer.Frame()
 			projectile = nil
-			mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(target.PosVec.X), int(target.PosVec.Y)))
+			mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(target.WorldPosition.X), int(target.WorldPosition.Y)))
 			e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse}, &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
 		})
 		sc.Input(1, label+" release", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: false})
@@ -84,7 +84,7 @@ func (sc *e2eScenario) CheckPlayerBow(item, name string) {
 					if (*server.AmmoUseData)(quiver.UseData.Ptr).RemainingCharges != charge-1 {
 						e2eError(fmt.Errorf("bow charge not consumed exactly once"))
 					}
-					e2eLog.Printf("PLAYER BOW LAUNCH: item=%s shot=%d owner=%p projectile=%p charges=%d->%d velocity=%v", item, shot, unit, projectile, charge, charge-1, obj.VelVec)
+					e2eLog.Printf("PLAYER BOW LAUNCH: item=%s shot=%d owner=%p projectile=%p charges=%d->%d velocity=%v", item, shot, unit, projectile, charge, charge-1, obj.HorizontalVelocity)
 					return true
 				}
 			}

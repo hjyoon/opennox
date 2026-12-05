@@ -62,7 +62,7 @@ func TestDoorSoundActualNativeC53AC50(t *testing.T) {
 				}
 				calls := 0
 				s.Audio.OnSound(func(id sound.ID, kind int, owner *server.Object, pos types.Pointf) {
-					if id != want || kind != 0 || owner != door || pos != door.PosVec {
+					if id != want || kind != 0 || owner != door || pos != door.WorldPosition {
 						t.Errorf("actual C door sound=%s kind=%d owner=%p, want=%s/%p", id, kind, owner, want, door)
 					}
 					calls++
@@ -71,7 +71,7 @@ func TestDoorSoundActualNativeC53AC50(t *testing.T) {
 				ccall.CallVoidPtr(doorSoundPublicC53AC50(), door.CObj())
 				queued := 0
 				s.Audio.EachEvent(func(event *server.AudioEvent) {
-					if event.Sound != want || event.Obj != door || event.Kind != 0 || event.Code != 0 || event.Pos != door.PosVec {
+					if event.Sound != want || event.Obj != door || event.Kind != 0 || event.Code != 0 || event.Pos != door.WorldPosition {
 						t.Errorf("native door queue sound=%s owner=%p want=%s/%p", event.Sound, event.Obj, want, door)
 					}
 					queued++

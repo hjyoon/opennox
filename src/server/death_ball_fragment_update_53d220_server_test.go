@@ -10,7 +10,7 @@ import (
 )
 
 func TestDeathBallFragmentUpdateNative53D220UsesNativeObjectAndOriginalOrder(t *testing.T) {
-	source := &Object{LifetimeStartFrame: 100, PosVec: types.Ptf(12, 34)}
+	source := &Object{LifetimeStartFrame: 100, WorldPosition: types.Ptf(12, 34)}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(source)) <= 0xffffffff {
 		t.Fatalf("fragment pointer = %p, want above 4 GiB", source)
 	}
@@ -26,7 +26,7 @@ func TestDeathBallFragmentUpdateNative53D220UsesNativeObjectAndOriginalOrder(t *
 		},
 		damageUnitsAround: func(pos types.Pointf, outerRadius, innerRadius float32, damage int, damageType object.DamageType, got *Object, excluded Obj) {
 			events = append(events, "damage")
-			if pos != source.PosVec || outerRadius != 25 || innerRadius != 0 || damage != 20 ||
+			if pos != source.WorldPosition || outerRadius != 25 || innerRadius != 0 || damage != 20 ||
 				damageType != object.DamageCrush || got != source || excluded != nil {
 				t.Fatalf("damage args = %v/%v/%v/%v/%v/%p/%v", pos, outerRadius, innerRadius, damage, damageType, got, excluded)
 			}

@@ -62,9 +62,9 @@ func TestMonsterWeaponSearchStockStartup544B20(t *testing.T) {
 		}
 		rows++
 		t.Run(in.Name, func(t *testing.T) {
-			candidate := &Object{ObjClass: object.Class(in.ClassWord), PosVec: types.Ptf(
+			candidate := &Object{ObjClass: object.Class(in.ClassWord), WorldPosition: types.Ptf(
 				math.Float32frombits(in.CandidatePos[0]), math.Float32frombits(in.CandidatePos[1]))}
-			actor := &Object{PosVec: types.Ptf(math.Float32frombits(in.ActorPos[0]), math.Float32frombits(in.ActorPos[1]))}
+			actor := &Object{WorldPosition: types.Ptf(math.Float32frombits(in.ActorPos[0]), math.Float32frombits(in.ActorPos[1]))}
 			initial := &Object{}
 			state := MonsterWeaponSearchState544AE0{BestObject: initial, BestDistance: math.Float32frombits(in.StartingDist)}
 			var calls []string

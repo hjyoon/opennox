@@ -74,7 +74,7 @@ func playerDamagePlayerSpellMissileImpact4E17B0(
 		if r.BlockDirection == nil {
 			return reject("missing spell-missile IMPACT Reflect direction")
 		}
-		if r.BlockDirection(target, weapon.PosVec) {
+		if r.BlockDirection(target, weapon.WorldPosition) {
 			if r.ProjectileReflect == nil {
 				return reject("missing spell-missile IMPACT Reflect effect")
 			}
@@ -100,9 +100,9 @@ func playerDamagePlayerSpellMissileImpact4E17B0(
 			return true, false
 		}
 	}
-	// 004E1A49 snapshots PrevPos before exclusion. The distinct marker uses
+	// 004E1A49 snapshots PreviousPosition before exclusion. The distinct marker uses
 	// the cached update and the LIVE weapon type after that callback.
-	pos := weapon.PrevPos
+	pos := weapon.PreviousPosition
 	if r.BlockSourceExcluded == nil {
 		return reject("missing spell-missile IMPACT exclusion")
 	}

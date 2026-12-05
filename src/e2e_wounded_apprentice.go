@@ -50,7 +50,7 @@ func (sc *e2eScenario) CheckWoundedApprentice(name string) {
 		wounded, corpse = ns.asObj(ns.Object("HorvathApprentice")), ns.asObj(ns.Object("Apprentice2"))
 		for _, unit := range []*server.Object{wounded, corpse} {
 			if unit != nil {
-				e2eLog.Printf("WOUNDED APPRENTICE INITIAL: unit=%p type=%s world=%t health=%+v update=%p flags=%#x pos=%v", unit, unit.ObjectTypeC().ID(), e2eObjectInWorld(unit), unit.HealthData, unit.UpdateData, uint32(unit.Flags()), unit.PosVec)
+				e2eLog.Printf("WOUNDED APPRENTICE INITIAL: unit=%p type=%s world=%t health=%+v update=%p flags=%#x pos=%v", unit, unit.ObjectTypeC().ID(), e2eObjectInWorld(unit), unit.HealthData, unit.UpdateData, uint32(unit.Flags()), unit.WorldPosition)
 			}
 			// WoundedApprentice is the original scripted talking prop, with
 			// zero max health. Only the ordinary NPC copy must start alive.
@@ -67,7 +67,7 @@ func (sc *e2eScenario) CheckWoundedApprentice(name string) {
 			e2eError(fmt.Errorf("Wiz01a apprentice identities/type records differ"))
 			return
 		}
-		original, woundedPos, corpsePos = host.PosVec, wounded.PosVec, corpse.PosVec
+		original, woundedPos, corpsePos = host.WorldPosition, wounded.WorldPosition, corpse.WorldPosition
 		woundedHP, corpseHP = wounded.HealthData.Cur, corpse.HealthData.Cur
 		asObjectS(host).SetPos(woundedPos.Add(types.Ptf(0, -40)))
 		// The stock room trigger registers this dialog when either robe
@@ -104,8 +104,8 @@ func (sc *e2eScenario) CheckWoundedApprentice(name string) {
 		root := legacy.NPCDialogWindow_6E6A58()
 		return root != nil && !root.GetFlags().IsHidden() && host.UpdateDataPlayer().DialogWith == wounded
 	}, func() {
-		if corpse.HealthData.Cur != 0 || !corpse.Flags().Has(object.FlagDead) || corpse.PosVec != corpsePos || wounded.HealthData.Cur != woundedHP || wounded.PosVec != woundedPos || !identities() {
-			e2eError(fmt.Errorf("ApprenticeStart did not kill the preplaced copy before dialog close: HP=%d->%d flags=%#x position=%v", corpseHP, corpse.HealthData.Cur, uint32(corpse.Flags()), corpse.PosVec))
+		if corpse.HealthData.Cur != 0 || !corpse.Flags().Has(object.FlagDead) || corpse.WorldPosition != corpsePos || wounded.HealthData.Cur != woundedHP || wounded.WorldPosition != woundedPos || !identities() {
+			e2eError(fmt.Errorf("ApprenticeStart did not kill the preplaced copy before dialog close: HP=%d->%d flags=%#x position=%v", corpseHP, corpse.HealthData.Cur, uint32(corpse.Flags()), corpse.WorldPosition))
 			return
 		}
 		e2eLog.Printf("WOUNDED APPRENTICE DEATH PASS: stock=ApprenticeStart source=nil weapon=nil raw=500 type=BLADE HP=%d->0 flags=%#x frame=%d copy-position=unchanged talking-prop=unchanged", corpseHP, uint32(corpse.Flags()), noxServer.Frame())
@@ -116,14 +116,14 @@ func (sc *e2eScenario) CheckWoundedApprentice(name string) {
 		return host.UpdateDataPlayer().DialogWith == nil && (root == nil || root.GetFlags().IsHidden())
 	}, func() { closed = noxServer.Frame() })
 	sc.addWhen(0, name+" stock corpse replacement", 300, func() bool {
-		return corpse.PosVec.Sub(woundedPos).Len() < .5 && wounded.PosVec.Sub(types.Ptf(4279, 5285)).Len() < .5
+		return corpse.WorldPosition.Sub(woundedPos).Len() < .5 && wounded.WorldPosition.Sub(types.Ptf(4279, 5285)).Len() < .5
 	}, func() {
 		ud := wounded.UpdateDataMonster()
 		if corpse.HealthData.Cur != 0 || !corpse.Flags().Has(object.FlagDead) || wounded.HealthData.Cur != woundedHP || ud.DialogStartFunc != -1 || ud.DialogEndFunc != -1 || !identities() {
 			e2eError(fmt.Errorf("stock KillApprentice did not preserve dead copy/canceled dialog"))
 			return
 		}
-		e2eLog.Printf("WOUNDED APPRENTICE REPLACEMENT PASS: original-timer=5 copy=%p HP=0 dead=true pos=%v wounded=%p hidden-pos=%v dialog=-1/-1 identities=unchanged frame=%d elapsed-open=%d elapsed-close=%d", corpse, corpse.PosVec, wounded, wounded.PosVec, noxServer.Frame(), noxServer.Frame()-opened, noxServer.Frame()-closed)
+		e2eLog.Printf("WOUNDED APPRENTICE REPLACEMENT PASS: original-timer=5 copy=%p HP=0 dead=true pos=%v wounded=%p hidden-pos=%v dialog=-1/-1 identities=unchanged frame=%d elapsed-open=%d elapsed-close=%d", corpse, corpse.WorldPosition, wounded, wounded.WorldPosition, noxServer.Frame(), noxServer.Frame()-opened, noxServer.Frame()-closed)
 	})
 	sc.Wait(60, name+" ordinary death animation")
 	sc.addWhen(0, name+" client corpse", 300, func() bool {

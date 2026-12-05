@@ -59,16 +59,16 @@ func TestAIPassiveFoodPipeline547210NativeOriginalCancellation(t *testing.T) {
 					unit.ObjSubClass = 69778
 				}
 				unit.NetCode, unit.SpeedBase = 499, 2.3
-				unit.PosVec = types.Ptf(3426.8457, 2309.9163)
-				unit.NewPos, unit.PrevPos = unit.PosVec, unit.PosVec
-				food.PosVec, food.NewPos = types.Ptf(3428, 2308), types.Ptf(3428, 2308)
+				unit.WorldPosition = types.Ptf(3426.8457, 2309.9163)
+				unit.NextPosition, unit.PreviousPosition = unit.WorldPosition, unit.WorldPosition
+				food.WorldPosition, food.NextPosition = types.Ptf(3428, 2308), types.Ptf(3428, 2308)
 				food.ObjSubClass = object.SubClass(object.FoodApple)
 				food.ObjFlags |= object.FlagNoCollide
 				*update = server.MonsterUpdateData{
 					AIStackIndex: 6, Aggression: 0.01, RetreatLevel: 0.98, ResumeLevel: 1,
 					StatusFlags: tc.status, MoveProgressFrame: tc.progress, MoveAttemptFrame: tc.corner,
 					DetailedPathCount: tc.path[0], DetailedPathIndex: tc.path[1], WaypointIndex: tc.path[2],
-					MoveProgressXBits: math.Float32bits(unit.PosVec.X), MoveProgressYBits: math.Float32bits(unit.PosVec.Y),
+					MoveProgressXBits: math.Float32bits(unit.WorldPosition.X), MoveProgressYBits: math.Float32bits(unit.WorldPosition.Y),
 				}
 				if tc.progress == 639 {
 					update.MoveProgressXBits, update.MoveProgressYBits = math.Float32bits(3423.5134), math.Float32bits(2311.778)
@@ -79,7 +79,7 @@ func TestAIPassiveFoodPipeline547210NativeOriginalCancellation(t *testing.T) {
 					item := &update.AIStack[index]
 					item.Action = uint32(action)
 					if index == 4 || index == 6 {
-						item.SetArgs(food.PosVec, unsafe.Pointer(food))
+						item.SetArgs(food.WorldPosition, unsafe.Pointer(food))
 					}
 					if index == 5 {
 						item.SetArgs(unsafe.Pointer(food))
@@ -93,7 +93,7 @@ func TestAIPassiveFoodPipeline547210NativeOriginalCancellation(t *testing.T) {
 						t.Fatalf("C-owned pipeline record below 4 GiB: %p", pointer)
 					}
 				}
-				if !s.CanInteract(unit, food, 0) || !s.MapTraceRay(unit.PosVec, food.PosVec, server.MapTraceIncludeDoors) {
+				if !s.CanInteract(unit, food, 0) || !s.MapTraceRay(unit.WorldPosition, food.WorldPosition, server.MapTraceIncludeDoors) {
 					t.Fatal("real native visibility/ray differs from the declared original clear input")
 				}
 				foodCalls := 0

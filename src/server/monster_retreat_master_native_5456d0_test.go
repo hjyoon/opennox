@@ -12,7 +12,7 @@ import (
 // retain both admission contracts, rather than changing one to match the other.
 func TestMonsterRetreatMaster5456D0OrdinaryGuardedHealthAndRawFault(t *testing.T) {
 	_, unit, update, owners := monsterRetreatMasterNativeFixture5456D0(t)
-	unit.PosVec, owners[0].PosVec = types.Ptf(0, 0), types.Ptf(200, 0)
+	unit.WorldPosition, owners[0].WorldPosition = types.Ptf(0, 0), types.Ptf(200, 0)
 	unit.HealthData, update.FollowRange = nil, 20
 	var actions []ai.ActionType
 	pop := func() int { t.Fatal("guarded injured owner path unexpectedly popped"); return 0 }

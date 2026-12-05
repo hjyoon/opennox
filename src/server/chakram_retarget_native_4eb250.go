@@ -72,25 +72,25 @@ func (source *Object) ChakramRetargetNative4EB250(state *ChakramRetargetState4EB
 	state.BestDistance = math.Float32frombits(chakramRetargetBestBits4EB250)
 	f := chakramRetargetArithmetic4EB250{nearest: runtime.RoundToNearest}
 	rect := types.Rectf{
-		Min: types.Ptf(f.spill(f.sub(float64(source.PosVec.X), 400)), f.spill(f.sub(float64(source.PosVec.Y), 400))),
-		Max: types.Ptf(f.spill(f.add(float64(source.PosVec.X), 400)), f.spill(f.add(float64(source.PosVec.Y), 400))),
+		Min: types.Ptf(f.spill(f.sub(float64(source.WorldPosition.X), 400)), f.spill(f.sub(float64(source.WorldPosition.Y), 400))),
+		Max: types.Ptf(f.spill(f.add(float64(source.WorldPosition.X), 400)), f.spill(f.add(float64(source.WorldPosition.Y), 400))),
 	}
 	runtime.EachRect(rect, func(candidate *Object, point *types.Pointf) {
 		candidate.ChakramRetargetCandidateNative4EB340(point, state, runtime)
-	}, &source.PosVec)
+	}, &source.WorldPosition)
 	result := state.Selected
 	if result == nil {
 		return nil
 	}
 	update.ReturnState = chakramReturnStateSeek4EAF00
-	dx := f.sub(float64(result.PosVec.X), float64(source.PosVec.X))
-	dyExtended := f.sub(float64(result.PosVec.Y), float64(source.PosVec.Y))
+	dx := f.sub(float64(result.WorldPosition.X), float64(source.WorldPosition.X))
+	dyExtended := f.sub(float64(result.WorldPosition.Y), float64(source.WorldPosition.Y))
 	// FST keeps the extended Y in x87 while spilling the driver argument.
 	dy := f.spill(dyExtended)
 	square := f.add(f.mul(dyExtended, float64(dy)), f.mul(dx, dx))
 	denominator := f.spill(f.add(f.sqrt(square), float64(chakramRetargetEpsilon4EB250)))
-	source.VelVec.X = f.spill(f.div(f.mul(dx, float64(source.SpeedCur)), float64(denominator)))
-	source.VelVec.Y = f.spill(f.div(f.mul(float64(dy), float64(source.SpeedCur)), float64(denominator)))
+	source.HorizontalVelocity.X = f.spill(f.div(f.mul(dx, float64(source.SpeedCur)), float64(denominator)))
+	source.HorizontalVelocity.Y = f.spill(f.div(f.mul(float64(dy), float64(source.SpeedCur)), float64(denominator)))
 	return result
 }
 
@@ -105,8 +105,8 @@ func (candidate *Object) ChakramRetargetCandidateNative4EB340(point *types.Point
 		return
 	}
 	f := chakramRetargetArithmetic4EB250{nearest: runtime.RoundToNearest}
-	dx := f.sub(float64(point.X), float64(candidate.PosVec.X))
-	dy := f.sub(float64(point.Y), float64(candidate.PosVec.Y))
+	dx := f.sub(float64(point.X), float64(candidate.WorldPosition.X))
+	dy := f.sub(float64(point.Y), float64(candidate.WorldPosition.Y))
 	distance := f.add(f.mul(dy, dy), f.mul(dx, dx))
 	// Original FCOM C0/C6 gates accept unordered values on both comparisons.
 	if distance > 160000 || distance >= float64(state.BestDistance) {

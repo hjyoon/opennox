@@ -37,7 +37,7 @@ func TestPlayerDamageWorldMagicMissileNativeCallback4E17B0(t *testing.T) {
 						target.ObjSubClass |= 0x400
 					}
 					missile := &server.Object{TypeInd: 697, ObjClass: object.ClassMissile | object.ClassSimple | object.ClassLight,
-						PrevPos: types.Ptf(23, 9), PosVec: types.Ptf(25, 11)}
+						PreviousPosition: types.Ptf(23, 9), WorldPosition: types.Ptf(25, 11)}
 					pin.Pin(missile)
 					source := missile
 					if owner != "terminal" {
@@ -77,7 +77,7 @@ func TestPlayerDamageWorldMagicMissileNativeCallback4E17B0(t *testing.T) {
 						}
 						wantCarry := []float32{.75, .25, .75}[hit]
 						if *marker != wantMarker || *kind != wantKind || *carry != math.Float32bits(wantCarry) ||
-							target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 7 || target.DamageFrame != 1400 {
+							target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition || target.DamageType != 7 || target.DamageFrame != 1400 {
 							t.Fatalf("marker=%d/%d carry=%x attribution=%p sync=%x", *marker, *kind, *carry, target.DamageSource, target.PendingSyncMask)
 						}
 					}

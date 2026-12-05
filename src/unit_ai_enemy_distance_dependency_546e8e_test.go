@@ -18,8 +18,8 @@ import (
 // rational sqrt bounds and integer binary32 height spills. It does not
 // use the production distance, TwoSum, FMA or Nextafter corrections.
 func aiEnemyDistanceReferenceSurface546E8E(unit, target *server.Object) *big.Float {
-	dx := aiLocationReferenceChop53_546B63(0).Sub(aiLocationReferenceChop53_546B63(float64(unit.PosVec.X)), aiLocationReferenceChop53_546B63(float64(target.PosVec.X)))
-	dy := aiLocationReferenceChop53_546B63(0).Sub(aiLocationReferenceChop53_546B63(float64(unit.PosVec.Y)), aiLocationReferenceChop53_546B63(float64(target.PosVec.Y)))
+	dx := aiLocationReferenceChop53_546B63(0).Sub(aiLocationReferenceChop53_546B63(float64(unit.WorldPosition.X)), aiLocationReferenceChop53_546B63(float64(target.WorldPosition.X)))
+	dy := aiLocationReferenceChop53_546B63(0).Sub(aiLocationReferenceChop53_546B63(float64(unit.WorldPosition.Y)), aiLocationReferenceChop53_546B63(float64(target.WorldPosition.Y)))
 	ySquare := aiLocationReferenceChop53_546B63(0).Mul(dy, dy)
 	xSquare := aiLocationReferenceChop53_546B63(0).Mul(dx, dx)
 	sum := aiLocationReferenceChop53_546B63(0).Add(ySquare, xSquare)
@@ -46,8 +46,8 @@ func TestAIEnemyDistanceDependency546E8EIndependentComparisonModel(t *testing.T)
 				return math.Float32frombits(bits)
 			}
 			for i := 0; i < 128; i++ {
-				unit := server.Object{PosVec: types.Pointf{X: next(), Y: next()}}
-				target := server.Object{PosVec: types.Pointf{X: next(), Y: next()}}
+				unit := server.Object{WorldPosition: types.Pointf{X: next(), Y: next()}}
+				target := server.Object{WorldPosition: types.Pointf{X: next(), Y: next()}}
 				for index, obj := range []*server.Object{&unit, &target} {
 					obj.Shape.Kind = shapes[index]
 					obj.Shape.Circle.Radius, obj.Shape.Box.Width, obj.Shape.Box.Height = next(), next(), next()
@@ -85,7 +85,7 @@ func TestAIEnemyDistanceDependency546E8EIndependentComparisonModel(t *testing.T)
 
 func TestAIEnemyDistanceDependency546E8EMissingInputFaultPrefix(t *testing.T) {
 	s, unit, target, health := aiAliveDependencyNative546A70(t)
-	unit.PosVec, target.PosVec = types.Pointf{X: 1, Y: 2}, types.Pointf{X: 3, Y: 4}
+	unit.WorldPosition, target.WorldPosition = types.Pointf{X: 1, Y: 2}, types.Pointf{X: 3, Y: 4}
 	update := unit.UpdateDataMonster()
 	for _, closer := range []bool{false, true} {
 		label := "far"
@@ -153,7 +153,7 @@ func TestAIEnemyDistanceDependency546E8EMissingInputFaultPrefix(t *testing.T) {
 
 func TestAIEnemyDistanceDependency546E8ECachedUpdateAndLiveEnemy(t *testing.T) {
 	_, unit, target, _ := aiAliveDependencyNative546A70(t)
-	unit.PosVec, target.PosVec = types.Pointf{}, types.Pointf{X: 3}
+	unit.WorldPosition, target.WorldPosition = types.Pointf{}, types.Pointf{X: 3}
 	cached := unit.UpdateDataMonster()
 	other, freeOther := alloc.NewHigh(server.MonsterUpdateData{CurrentEnemy: unit, HeardSoundID: 91, HeardSoundFrame: 92})
 	t.Cleanup(freeOther)

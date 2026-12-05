@@ -22,10 +22,10 @@ func TestMagicMissileUpdate53BDA0NativeLayoutAndHoming(t *testing.T) {
 	}
 
 	owner := new(Object)
-	target := &Object{PosVec: types.Ptf(10, 20)}
+	target := &Object{WorldPosition: types.Ptf(10, 20)}
 	update := &MissileUpdateData{Owner: owner, Target: target, SpellID: 50}
 	missile := &Object{
-		PosVec:             types.Ptf(10, 10),
+		WorldPosition:      types.Ptf(10, 10),
 		Direction1:         77,
 		Direction2:         250,
 		LifetimeStartFrame: 100,
@@ -52,12 +52,12 @@ func TestMagicMissileUpdate53BDA0NativeLayoutAndHoming(t *testing.T) {
 		t.Fatalf("directions = %d/%d, want 77/36", missile.Direction1, missile.Direction2)
 	}
 	force := missile.Direction2.Vec().Mul(missile.SpeedCur)
-	if missile.ForceVec != force || math.Float32bits(missile.LinearDrag) != 1061997773 {
-		t.Fatalf("force/drag = %v/%#x, want %v/%#x", missile.ForceVec, math.Float32bits(missile.LinearDrag), force, uint32(1061997773))
+	if missile.MovementForce != force || math.Float32bits(missile.LinearDrag) != 1061997773 {
+		t.Fatalf("force/drag = %v/%#x, want %v/%#x", missile.MovementForce, math.Float32bits(missile.LinearDrag), force, uint32(1061997773))
 	}
 
 	missile.Direction2 = 10
-	target.PosVec = types.Ptf(10, 0)
+	target.WorldPosition = types.Ptf(10, 0)
 	MagicMissileUpdate53BDA0(missile, runtime)
 	if missile.Direction2 != 224 {
 		t.Fatalf("clockwise wrap = %d, want 224", missile.Direction2)
@@ -67,7 +67,7 @@ func TestMagicMissileUpdate53BDA0NativeLayoutAndHoming(t *testing.T) {
 func TestMagicMissileUpdate53BDA0RetargetAndExpiry(t *testing.T) {
 	owner := new(Object)
 	oldTarget := &Object{ObjFlags: object.FlagDead}
-	newTarget := &Object{PosVec: types.Ptf(20, 0)}
+	newTarget := &Object{WorldPosition: types.Ptf(20, 0)}
 	update := &MissileUpdateData{Owner: owner, Target: oldTarget}
 	missile := &Object{UpdateData: unsafe.Pointer(update), LifetimeStartFrame: 100, SpeedCur: 5}
 	frame, searches, collisions := uint32(103), 0, 0
@@ -112,10 +112,10 @@ func TestMagicMissileUpdate53BDA0RetargetAndExpiry(t *testing.T) {
 		t.Fatalf("missile collided on its last live frame: %d", collisions)
 	}
 	frame = 191
-	force := missile.ForceVec
+	force := missile.MovementForce
 	MagicMissileUpdate53BDA0(missile, runtime)
-	if collisions != 1 || missile.ForceVec != force {
-		t.Fatalf("expired missile collisions/force = %d/%v, want 1/%v", collisions, missile.ForceVec, force)
+	if collisions != 1 || missile.MovementForce != force {
+		t.Fatalf("expired missile collisions/force = %d/%v, want 1/%v", collisions, missile.MovementForce, force)
 	}
 	frame = 100
 	owner.ObjFlags = object.FlagDestroyed

@@ -21,7 +21,7 @@ type sparkleTrailDrawableHooks4CDBF0 struct {
 // spriteLoadAdd result in an int before initializing each BlueSpark.
 func updateSparkleTrailDrawable4CDBF0(trail *client.Drawable, hooks sparkleTrailDrawableHooks4CDBF0) int {
 	prev := image.Pt(int(int32(trail.PreviousPositionX)), int(int32(trail.PreviousPositionY)))
-	delta := trail.PosVec.Sub(prev)
+	delta := trail.WorldPosition.Sub(prev)
 	typ := hooks.typeID("BlueSpark")
 	offset := image.Point{}
 	for range 5 {

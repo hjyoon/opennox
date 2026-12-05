@@ -56,10 +56,10 @@ func TestColliderBoundsPrecisionOriginalNative(t *testing.T) {
 					}
 					shape := (*[13]uint32)(unsafe.Pointer(&obj.Shape))
 					copy(shape[:], c.Shape)
-					obj.PosVec = types.Ptf(math.Float32frombits(c.Pos[0]), math.Float32frombits(c.Pos[1]))
-					obj.NewPos = types.Ptf(math.Float32frombits(c.Pos[2]), math.Float32frombits(c.Pos[3]))
-					obj.CollideP1 = types.Ptf(math.Float32frombits(fixture.Initial[0]), math.Float32frombits(fixture.Initial[1]))
-					obj.CollideP2 = types.Ptf(math.Float32frombits(fixture.Initial[2]), math.Float32frombits(fixture.Initial[3]))
+					obj.WorldPosition = types.Ptf(math.Float32frombits(c.Pos[0]), math.Float32frombits(c.Pos[1]))
+					obj.NextPosition = types.Ptf(math.Float32frombits(c.Pos[2]), math.Float32frombits(c.Pos[3]))
+					obj.CollisionBoundsMin = types.Ptf(math.Float32frombits(fixture.Initial[0]), math.Float32frombits(fixture.Initial[1]))
+					obj.CollisionBoundsMax = types.Ptf(math.Float32frombits(fixture.Initial[2]), math.Float32frombits(fixture.Initial[3]))
 					before := append([]byte(nil), frame...)
 					want := c.Current
 					var result *Object
@@ -72,8 +72,8 @@ func TestColliderBoundsPrecisionOriginalNative(t *testing.T) {
 					if result != obj {
 						t.Fatal("native returned object identity changed")
 					}
-					got := []uint32{math.Float32bits(obj.CollideP1.X), math.Float32bits(obj.CollideP1.Y), math.Float32bits(obj.CollideP2.X), math.Float32bits(obj.CollideP2.Y)}
-					offsets := []int{int(unsafe.Offsetof(Object{}.CollideP1)), int(unsafe.Offsetof(Object{}.CollideP1)) + 4, int(unsafe.Offsetof(Object{}.CollideP2)), int(unsafe.Offsetof(Object{}.CollideP2)) + 4}
+					got := []uint32{math.Float32bits(obj.CollisionBoundsMin.X), math.Float32bits(obj.CollisionBoundsMin.Y), math.Float32bits(obj.CollisionBoundsMax.X), math.Float32bits(obj.CollisionBoundsMax.Y)}
+					offsets := []int{int(unsafe.Offsetof(Object{}.CollisionBoundsMin)), int(unsafe.Offsetof(Object{}.CollisionBoundsMin)) + 4, int(unsafe.Offsetof(Object{}.CollisionBoundsMax)), int(unsafe.Offsetof(Object{}.CollisionBoundsMax)) + 4}
 					allowed := make(map[int]bool)
 					for _, off := range offsets {
 						for i := 0; i < 4; i++ {

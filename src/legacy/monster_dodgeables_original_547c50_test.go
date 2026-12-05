@@ -146,7 +146,7 @@ func newDodgeWorld547C50(t *testing.T, row dodgeRow547C50) *dodgeWorld547C50 {
 	}
 	w := &dodgeWorld547C50{Unit: (*server.Object)(unsafe.Add(p, 1024)), Data: (*server.MonsterUpdateData)(unsafe.Add(p, 4096)), Pushes: [2]*server.AIStackItem{(*server.AIStackItem)(unsafe.Add(p, 16384)), (*server.AIStackItem)(unsafe.Add(p, 16896))}, Heap: heap, Frame: row.Input.Frame, FPS: row.Input.FPS, RNG: row.Input.Seed, Attempt: -1, Events: make([]any, 0), Writes: make([]dodgeWrite547C50, 0)}
 	w.Unit.ObjClass = object.ClassMonster
-	w.Unit.PosVec = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
+	w.Unit.WorldPosition = types.Ptf(math.Float32frombits(row.Input.Position[0]), math.Float32frombits(row.Input.Position[1]))
 	w.Unit.Direction1 = server.Dir16(row.Input.Direction)
 	w.Unit.Shape.Circle.Radius = math.Float32frombits(row.Input.Radius176)
 	// A different, guarded value makes an accidental SpeedCur read observable.
@@ -187,7 +187,7 @@ func newDodgeWorld547C50(t *testing.T, row dodgeRow547C50) *dodgeWorld547C50 {
 	return w
 }
 func (w *dodgeWorld547C50) snapshot() dodgeState547C50 {
-	x := dodgeState547C50{Position: [2]uint32{math.Float32bits(w.Unit.PosVec.X), math.Float32bits(w.Unit.PosVec.Y)}, Radius176: math.Float32bits(w.Unit.Shape.Circle.Radius), Direction: uint16(w.Unit.Direction1), Update: -1, Index: w.Data.AIStackIndex, Prefix: w.Data.IdleSoundFrameOrAction, Frame: w.Frame, FPS: w.FPS, RNG: w.RNG}
+	x := dodgeState547C50{Position: [2]uint32{math.Float32bits(w.Unit.WorldPosition.X), math.Float32bits(w.Unit.WorldPosition.Y)}, Radius176: math.Float32bits(w.Unit.Shape.Circle.Radius), Direction: uint16(w.Unit.Direction1), Update: -1, Index: w.Data.AIStackIndex, Prefix: w.Data.IdleSoundFrameOrAction, Frame: w.Frame, FPS: w.FPS, RNG: w.RNG}
 	if w.Unit.UpdateData != nil {
 		if w.Unit.UpdateData != unsafe.Pointer(w.Data) {
 			panic("invalid native MUD role")
@@ -231,7 +231,7 @@ func (w *dodgeWorld547C50) mutate(m dodgeMutation547C50) {
 		}
 	}
 	if m.Position != nil {
-		w.Unit.PosVec = types.Ptf(math.Float32frombits(m.Position[0]), math.Float32frombits(m.Position[1]))
+		w.Unit.WorldPosition = types.Ptf(math.Float32frombits(m.Position[0]), math.Float32frombits(m.Position[1]))
 		for i, v := range m.Position {
 			w.record("unit", 56+4*i, 4, v)
 		}
@@ -427,9 +427,9 @@ func (w *dodgeWorld547C50) expected(t *testing.T, row dodgeRow547C50) ([]byte, [
 		case "unit":
 			switch field {
 			case 56:
-				ptr = unsafe.Pointer(&w.Unit.PosVec.X)
+				ptr = unsafe.Pointer(&w.Unit.WorldPosition.X)
 			case 60:
-				ptr = unsafe.Pointer(&w.Unit.PosVec.Y)
+				ptr = unsafe.Pointer(&w.Unit.WorldPosition.Y)
 			case 124:
 				ptr = unsafe.Pointer(&w.Unit.Direction1)
 			case 176:
@@ -482,7 +482,7 @@ func TestMonsterDodgeablesNativeLayout547C50(t *testing.T) {
 	if a.Offset != end || b.Offset != end+unsafe.Sizeof(uintptr(0)) || unsafe.Sizeof(o) != end+2*unsafe.Sizeof(uintptr(0)) {
 		t.Fatal("shared C prefix and Go-only EXT handles")
 	}
-	want := [13]uintptr{end, unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(types.Pointf{}.X), unsafe.Offsetof(o.PosVec) + unsafe.Offsetof(types.Pointf{}.Y), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.Shape) + unsafe.Offsetof(server.Shape{}.Circle), unsafe.Offsetof(o.SpeedCur), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.IdleSoundFrameOrAction), unsafe.Offsetof(server.MonsterUpdateData{}.AIStackIndex), unsafe.Offsetof(server.MonsterUpdateData{}.AIStack), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Started)}
+	want := [13]uintptr{end, unsafe.Offsetof(o.WorldPosition) + unsafe.Offsetof(types.Pointf{}.X), unsafe.Offsetof(o.WorldPosition) + unsafe.Offsetof(types.Pointf{}.Y), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.Shape) + unsafe.Offsetof(server.Shape{}.Circle), unsafe.Offsetof(o.SpeedCur), unsafe.Offsetof(o.UpdateData), unsafe.Offsetof(server.MonsterUpdateData{}.IdleSoundFrameOrAction), unsafe.Offsetof(server.MonsterUpdateData{}.AIStackIndex), unsafe.Offsetof(server.MonsterUpdateData{}.AIStack), unsafe.Sizeof(server.AIStackItem{}), unsafe.Offsetof(server.AIStackItem{}.Args), unsafe.Offsetof(server.AIStackItem{}.Started)}
 	if got := dodgeOriginalLayout547C50(); got != want {
 		t.Fatal("independent C/Go offsets", got, want)
 	}

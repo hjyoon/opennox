@@ -16,8 +16,8 @@ import (
 )
 
 func TestDrawableSortKey4761B0(t *testing.T) {
-	dr := &client.Drawable{PosVec: image.Pt(10, 20)}
-	player := &client.Drawable{PosVec: image.Pt(30, 50)}
+	dr := &client.Drawable{WorldPosition: image.Pt(10, 20)}
+	player := &client.Drawable{WorldPosition: image.Pt(30, 50)}
 	const dir = byte(251)
 	dr.AngleOrIdleState = dir
 	dirOff := uintptr(dir) * 8
@@ -37,7 +37,7 @@ func TestDrawableSortKey4761B0(t *testing.T) {
 	}{
 		{name: "no player truncates negative half toward zero", x: 4, y: -5, want: 18},
 		{name: "nonnegative cross selects descending endpoint", player: player, x: 4, y: -6, want: 14},
-		{name: "negative cross selects ascending endpoint", player: &client.Drawable{PosVec: image.Pt(100, 50)}, x: 4, y: 6, want: 26},
+		{name: "negative cross selects ascending endpoint", player: &client.Drawable{WorldPosition: image.Pt(100, 50)}, x: 4, y: 6, want: 26},
 		{name: "negative direction reverses cross sign", player: player, x: -4, y: 6, want: 20},
 	}
 	for _, test := range tests {
@@ -52,12 +52,12 @@ func TestDrawableSortKey4761B0(t *testing.T) {
 
 func TestDrawableSort476160PreservesNativePointers(t *testing.T) {
 	dr := &client.Drawable{
-		PosVec:           image.Pt(10, 20),
+		WorldPosition:    image.Pt(10, 20),
 		ObjClass:         object.Class(0x80),
 		AngleOrIdleState: 250,
 	}
-	player := &client.Drawable{PosVec: image.Pt(30, 50)}
-	other := &client.Drawable{PosVec: image.Pt(10, 15)}
+	player := &client.Drawable{WorldPosition: image.Pt(30, 50)}
+	other := &client.Drawable{WorldPosition: image.Pt(10, 15)}
 	var pin runtime.Pinner
 	defer pin.Unpin()
 	for _, ptr := range []unsafe.Pointer{unsafe.Pointer(dr), unsafe.Pointer(player), unsafe.Pointer(other)} {
@@ -89,7 +89,7 @@ func TestDrawableSort476160PreservesNativePointers(t *testing.T) {
 		t.Fatal("special key 14 should sort before ordinary key 15")
 	}
 
-	signedZ := &client.Drawable{PosVec: image.Pt(0, 20), Elevation: 0xffff}
+	signedZ := &client.Drawable{WorldPosition: image.Pt(0, 20), Elevation: 0xffff}
 	if got := drawableDepthKey_476160(signedZ, player); got != 19 {
 		t.Fatalf("signed Z sort key = %d, want 19", got)
 	}

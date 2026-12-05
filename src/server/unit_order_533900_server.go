@@ -97,10 +97,10 @@ func (s *Server) enactUnitOrder5339A0(source, unit *Object, order uint32, runtim
 		},
 		setGuardArgs: func(action *AIStackItem, obj *Object) {
 			// 00533B4E sign-extends the facing WORD to the original DWORD.
-			action.SetArgs(obj.PosVec, uint32(int16(obj.Direction1)))
+			action.SetArgs(obj.WorldPosition, uint32(int16(obj.Direction1)))
 		},
 		setEscortArgs: func(action *AIStackItem, obj *Object) {
-			action.SetArgs(obj.PosVec, obj)
+			action.SetArgs(obj.WorldPosition, obj)
 		},
 	})
 }

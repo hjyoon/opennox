@@ -42,7 +42,7 @@ func TestGlyphDrop4ED500NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantObjectPos},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantObjectPos},
 		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection1},
 		{"Object.Direction2", unsafe.Offsetof(Object{}.Direction2), wantDirection2},
 		{"Object.InitData", unsafe.Offsetof(Object{}.InitData), wantObjectInitData},
@@ -83,7 +83,7 @@ func TestGlyphDropNative4ED500TrapRejectsWithoutDereference(t *testing.T) {
 func TestGlyphDropNative4ED500UsesPostTrapInitDataAndNativeFields(t *testing.T) {
 	oldData := &GlyphInitData{SpellsCnt: 0x11111111}
 	newData := &GlyphInitData{SpellsCnt: 0x22222222}
-	owner := &Object{PosVec: types.Ptf(14, -3)}
+	owner := &Object{WorldPosition: types.Ptf(14, -3)}
 	glyph := &Object{
 		InitData:   unsafe.Pointer(oldData),
 		Direction1: Dir16(0xaaaa),

@@ -22,8 +22,8 @@ func TestBearTrapCollide4EB890NativeLayout(t *testing.T) {
 		got  uintptr
 		want uintptr
 	}{
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
-		{"Object.PosVec.Y", unsafe.Offsetof(Object{}.PosVec) + unsafe.Offsetof(types.Pointf{}.Y), wantPos + 4},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
+		{"Object.PosVec.Y", unsafe.Offsetof(Object{}.WorldPosition) + unsafe.Offsetof(types.Pointf{}.Y), wantPos + 4},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
 	}
 	for _, check := range checks {
@@ -35,7 +35,7 @@ func TestBearTrapCollide4EB890NativeLayout(t *testing.T) {
 
 func TestBearTrapCollideNative4EB890UsesNativeFieldsAndEffects(t *testing.T) {
 	owner := &Object{}
-	source := &Object{PosVec: types.Pointf{X: 12.5, Y: -4.25}, ObjOwner: owner}
+	source := &Object{WorldPosition: types.Pointf{X: 12.5, Y: -4.25}, ObjOwner: owner}
 	target := &Object{}
 	closed := &Object{}
 	events := make([]string, 0, 8)
@@ -56,8 +56,8 @@ func TestBearTrapCollideNative4EB890UsesNativeFieldsAndEffects(t *testing.T) {
 			return closed
 		},
 		createAt: func(gotClosed, gotOwner *Object, pos types.Pointf, reserved uint32) {
-			if gotClosed != closed || gotOwner != owner || pos != source.PosVec || reserved != 0 {
-				t.Fatalf("create = (%p,%p,%+v,%d), want (%p,%p,%+v,0)", gotClosed, gotOwner, pos, reserved, closed, owner, source.PosVec)
+			if gotClosed != closed || gotOwner != owner || pos != source.WorldPosition || reserved != 0 {
+				t.Fatalf("create = (%p,%p,%+v,%d), want (%p,%p,%+v,0)", gotClosed, gotOwner, pos, reserved, closed, owner, source.WorldPosition)
 			}
 			events = append(events, "create")
 		},

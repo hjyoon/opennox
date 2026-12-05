@@ -52,7 +52,7 @@ func (s *Server) monsterMainThreatFlee547210(unit *Object, update *MonsterUpdate
 		if runtime.CastSpell == nil || random == nil {
 			return false // do not replace an unavailable immediate cast with FLEE
 		}
-		arg := SpellAcceptArg{Obj: unit, Pos: unit.PosVec}
+		arg := SpellAcceptArg{Obj: unit, Pos: unit.WorldPosition}
 		runtime.CastSpell(4, unit, &arg)
 		// Bounds are unsigned WORDs reread after casting, and gameFrame is read
 		// after the RNG callback. Both remain tied to the entry-cached record.
@@ -75,8 +75,8 @@ func (s *Server) monsterMainThreatFlee547210(unit *Object, update *MonsterUpdate
 	}
 	if action := unit.MonsterPushAction(ai.ACTION_FLEE); action != nil {
 		enemy := update.CurrentEnemy // the push may cancel an action and replace it
-		action.Args[0] = uintptr(math.Float32bits(enemy.PosVec.X))
-		action.Args[1] = uintptr(math.Float32bits(enemy.PosVec.Y))
+		action.Args[0] = uintptr(math.Float32bits(enemy.WorldPosition.X))
+		action.Args[1] = uintptr(math.Float32bits(enemy.WorldPosition.Y))
 		action.Args[2] = 0
 	}
 	playSound := false

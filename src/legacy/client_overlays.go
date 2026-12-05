@@ -152,7 +152,7 @@ func drawClientMapDebugOverlay() int32 {
 	}
 	y += height
 	formatBriefingText(text, alloc.InternCString16("X:%d\tY:%d"),
-		formatValue{number: int32(local.PosVec.X)}, formatValue{number: int32(local.PosVec.Y)})
+		formatValue{number: int32(local.WorldPosition.X)}, formatValue{number: int32(local.WorldPosition.Y)})
 	render.DrawString(nil, alloc.GoString16(text), image.Pt(int(x), int(y)))
 	name := (*byte)(*memmap.PtrPtr(0x587000, 29456+4*uintptr(player.PlayerClass())))
 	class := loadLocalizedString(alloc.GoString(name), clientOverlayStrings)

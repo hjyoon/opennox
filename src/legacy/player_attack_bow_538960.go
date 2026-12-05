@@ -43,7 +43,7 @@ func playerAttackBowShoot2_539D80(owner, quiver, weapon *server.Object, flags ui
 		ammo = (*server.AmmoUseData)(quiver.UseData.Ptr)
 	}
 	direction := h.Direction(owner.Direction1)
-	from := owner.PosVec
+	from := owner.WorldPosition
 	spawn := server.PlayerAttackBowSpawn539D80(from, radius, direction)
 	if !h.Trace(from, spawn, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
 		return
@@ -62,8 +62,8 @@ func playerAttackBowShoot2_539D80(owner, quiver, weapon *server.Object, flags ui
 			h.ApplyModifierAttrs(projectile, (*server.ModifierInitData)(quiver.InitData))
 		}
 		playerAttackProjectileApplyEffects539F40(owner, weapon, projectile, h.playerAttackProjectileRuntime538960)
-		projectile.VelVec.X = server.PlayerAttackBowVelocity539D80(h.Direction(owner.Direction1).X, projectile.SpeedCur)
-		projectile.VelVec.Y = server.PlayerAttackBowVelocity539D80(h.Direction(owner.Direction1).Y, projectile.SpeedCur)
+		projectile.HorizontalVelocity.X = server.PlayerAttackBowVelocity539D80(h.Direction(owner.Direction1).X, projectile.SpeedCur)
+		projectile.HorizontalVelocity.Y = server.PlayerAttackBowVelocity539D80(h.Direction(owner.Direction1).Y, projectile.SpeedCur)
 		projectile.Direction1, projectile.Direction2 = owner.Direction1, owner.Direction1
 	}
 	if quiver != nil && ammo.InfiniteAmmo == 0 && owner.Class().Has(object.ClassPlayer) {

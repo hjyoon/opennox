@@ -47,7 +47,7 @@ func TestHarpoonCollideNative4EB6A0UsesCachedNativePlayerData(t *testing.T) {
 	owner := &Object{UpdateData: unsafe.Pointer(oldData)}
 	liveOwner := &Object{}
 	source := &Object{ObjOwner: owner, ObjFlags: object.FlagShadow}
-	target := &Object{PosVec: types.Pointf{X: 12.5, Y: -4.25}}
+	target := &Object{WorldPosition: types.Pointf{X: 12.5, Y: -4.25}}
 
 	var relationOwner, audioOwner *Object
 	harpoonCollideNative4EB6A0(source, target, nil, harpoonCollideNativeDeps4EB6A0{
@@ -77,7 +77,7 @@ func TestHarpoonCollideNative4EB6A0UsesCachedNativePlayerData(t *testing.T) {
 				t.Fatalf("damage args = (%p,%p,%p,%d,%d)", gotTarget, parent, gotSource, damage, typ)
 			}
 			owner.UpdateData = unsafe.Pointer(replacement)
-			target.PosVec = types.Pointf{X: 19.5, Y: -8.75}
+			target.WorldPosition = types.Pointf{X: 19.5, Y: -8.75}
 			source.ObjFlags = object.FlagDead
 			source.ObjOwner = liveOwner
 			return 0x100

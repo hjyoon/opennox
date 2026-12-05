@@ -14,8 +14,8 @@ func damageMeleeUnitFixture4E17B0(t *testing.T, player bool) *Object {
 	t.Helper()
 	unit := &Object{
 		TypeInd: 71, ObjFlags: object.FlagActive | object.FlagEnabled,
-		HealthData: &HealthData{Cur: 200, Max: 200, Baseline: 200},
-		PrevPos:    types.Pointf{X: 32.5, Y: -18.25},
+		HealthData:       &HealthData{Cur: 200, Max: 200, Baseline: 200},
+		PreviousPosition: types.Pointf{X: 32.5, Y: -18.25},
 	}
 	if player {
 		unit.ObjClass = object.ClassPlayer
@@ -86,7 +86,7 @@ func TestDefaultDamageWorld4E0B30UnitMeleeMatrix(t *testing.T) {
 					if attribution == nil {
 						attribution = source
 					}
-					if target.HealthData.Cur != 175 || target.DamageSource != attribution || target.DamageOrigin != source.PrevPos ||
+					if target.HealthData.Cur != 175 || target.DamageSource != attribution || target.DamageOrigin != source.PreviousPosition ||
 						target.DamageType != uint32(attack.typ) || target.DamageFrame != 1400 {
 						t.Fatalf("melee result: HP=%d object=%p pos=%v type=%d frame=%d", target.HealthData.Cur,
 							target.DamageSource, target.DamageOrigin, target.DamageType, target.DamageFrame)

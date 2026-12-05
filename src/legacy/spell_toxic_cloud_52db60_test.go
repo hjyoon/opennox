@@ -54,7 +54,7 @@ func TestToxicCloudCastNativeOpenTraceMissingType52DB60(t *testing.T) {
 				t.Fatal("cannot initialize empty native wall map")
 			}
 			t.Cleanup(srv.Walls.Free)
-			caster.PosVec = types.Ptf(300, 300)
+			caster.WorldPosition = types.Ptf(300, 300)
 			owner, freeOwner := alloc.NewHigh(server.Object{})
 			t.Cleanup(freeOwner)
 			arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})

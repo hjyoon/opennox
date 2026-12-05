@@ -39,7 +39,7 @@ func TestIndicatorDrawKindFor4B9790(t *testing.T) {
 }
 
 func TestPlayerWaypointDrawState4B9790HighAddress(t *testing.T) {
-	dr := &client.Drawable{PosVec: image.Pt(150, 260)}
+	dr := &client.Drawable{WorldPosition: image.Pt(150, 260)}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}
@@ -69,7 +69,7 @@ func TestPlayerWaypointDrawState4B9790HighAddress(t *testing.T) {
 }
 
 func TestPressurePlateDrawState4BBB30HighAddress(t *testing.T) {
-	dr := &client.Drawable{PosVec: image.Pt(150, 260)}
+	dr := &client.Drawable{WorldPosition: image.Pt(150, 260)}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", dr)
 	}

@@ -14,11 +14,11 @@ func TestMonsterActionGuard546010LocationArgumentSlots(t *testing.T) {
 		t.Run(map[bool]string{false: "reused-slot", true: "failed-push"}[missing], func(t *testing.T) {
 			unit := guardTestObject546010(t)
 			guard := types.Ptf(1406, 1792) // Original War03a:Robber guard point.
-			unit.PosVec, unit.PrevPos = guard, guard
+			unit.WorldPosition, unit.PreviousPosition = guard, guard
 			update := unit.UpdateDataMonster()
 			update.AIStack[0].SetArgs(guard, uint32(96))
 			update.SightRange = 500
-			update.CurrentEnemy = &Object{PosVec: types.Ptf(1278, 2147)}
+			update.CurrentEnemy = &Object{WorldPosition: types.Ptf(1278, 2147)}
 			high := uintptr(0x12345678)
 			high <<= 32
 			condition := AIStackItem{

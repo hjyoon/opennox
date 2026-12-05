@@ -62,7 +62,7 @@ func monsterHealthRetreatNativeFixture547807(t *testing.T) (*Server, *Object, *M
 	s.Rand.Logic, s.Rand.Other = prand.New(1496), prand.New(3905)
 	unit := s.Objs.NewObject(&ObjectType{})
 	unit.ObjClass, unit.ObjFlags, unit.SpeedBase = object.ClassMonster, object.FlagActive|object.FlagEnabled, 2
-	unit.PosVec, unit.NewPos = types.Ptf(300, 300), types.Ptf(300, 300)
+	unit.WorldPosition, unit.NextPosition = types.Ptf(300, 300), types.Ptf(300, 300)
 	update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 	t.Cleanup(freeUpdate)
 	health, freeHealth := alloc.NewHigh(HealthData{})

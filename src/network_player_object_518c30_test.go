@@ -15,12 +15,12 @@ func playerObjectTestUnit518C30(state server.PlayerState) (*server.Object, *serv
 	player := &server.Player{}
 	update := &server.PlayerUpdateData{State: state, Player: player}
 	unit := &server.Object{
-		TypeInd:    0x1234,
-		ObjClass:   object.ClassPlayer,
-		NetCode:    0x2345,
-		PosVec:     types.Ptf(10.5, 11.5),
-		Direction1: 0,
-		UpdateData: unsafe.Pointer(update),
+		TypeInd:       0x1234,
+		ObjClass:      object.ClassPlayer,
+		NetCode:       0x2345,
+		WorldPosition: types.Ptf(10.5, 11.5),
+		Direction1:    0,
+		UpdateData:    unsafe.Pointer(update),
 	}
 	player.PlayerUnit = unit
 	return unit, update

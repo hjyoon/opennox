@@ -58,7 +58,7 @@ func skullRawRuntime54F9A0() server.SkullRawRuntime54F9A0 {
 			return uint32(nox_xxx_mapCheck_537110(asObjectC(candidate), asObjectC(source)))
 		},
 		Front: func(source *server.Object, direction int32, candidate *server.Object) uint32 {
-			return uint32(C.nox_server_testTwoPointsAndDirection_4E6E50((*C.float2)(unsafe.Pointer(&source.PosVec)), C.int(direction), (*C.float2)(unsafe.Pointer(&candidate.PosVec))))
+			return uint32(C.nox_server_testTwoPointsAndDirection_4E6E50((*C.float2)(unsafe.Pointer(&source.WorldPosition)), C.int(direction), (*C.float2)(unsafe.Pointer(&candidate.WorldPosition))))
 		},
 		FPS: gameFPS,
 		DirectionComponent: func(direction int16, component uint32) float32 {

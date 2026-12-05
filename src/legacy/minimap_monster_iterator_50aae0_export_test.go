@@ -12,7 +12,7 @@ import (
 )
 
 func TestMinimapMonsterIterator50AAE0CABIUsesNativePointer(t *testing.T) {
-	unit := &server.Object{PosVec: types.Ptf(12.5, 34.75)}
+	unit := &server.Object{WorldPosition: types.Ptf(12.5, 34.75)}
 	var pin runtime.Pinner
 	pin.Pin(unit)
 	defer pin.Unpin()
@@ -30,13 +30,13 @@ func TestMinimapMonsterIterator50AAE0CABIUsesNativePointer(t *testing.T) {
 	})
 
 	got := minimapMonsterFirstExportCall50AAE0()
-	want := unsafe.Pointer(&unit.PosVec)
+	want := unsafe.Pointer(&unit.WorldPosition)
 	if got != want {
 		t.Fatalf("C First position = %p, want native field %p", got, want)
 	}
 	pos := (*types.Pointf)(got)
-	if *pos != unit.PosVec {
-		t.Fatalf("C First position = %+v, want %+v", *pos, unit.PosVec)
+	if *pos != unit.WorldPosition {
+		t.Fatalf("C First position = %+v, want %+v", *pos, unit.WorldPosition)
 	}
 	if got := minimapMonsterNextExportCall50AB10(); got != nil {
 		t.Fatalf("C Next = %p, want nil", got)

@@ -67,7 +67,7 @@ func (f *e2eFistFixture) ownedFists() []*server.Object {
 
 func (f *e2eFistFixture) cast() {
 	api := noxServer.noxScriptP()
-	api.CastSpellLvl(nsp.Spell("SPELL_FIST"), f.level, api.toObj(f.unit), e2eFistPosition{f.prop.PosVec})
+	api.CastSpellLvl(nsp.Spell("SPELL_FIST"), f.level, api.toObj(f.unit), e2eFistPosition{f.prop.WorldPosition})
 	noxServer.ObjectsAddPending()
 }
 
@@ -78,7 +78,7 @@ func (f *e2eFistFixture) prepare() {
 		e2eError(fmt.Errorf("Fist level %d requires a live host without another owned Fist", f.level))
 		return
 	}
-	f.original = f.unit.PosVec
+	f.original = f.unit.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.unit.Shape.Circle.Radius+16, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.unit, from, to)
 	})
@@ -101,7 +101,7 @@ func (f *e2eFistFixture) prepare() {
 		return
 	}
 	asObjectS(f.unit).SetPos(origin)
-	f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.unit.HorizontalVelocity, f.unit.MovementForce, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.prop, nil, origin.Add(direction.Mul(112)))
 	noxServer.ObjectsAddPending()
 	if f.prop.HealthData == nil || f.prop.Damage == nil || !e2eObjectInWorld(f.prop) {
@@ -126,11 +126,11 @@ func (f *e2eFistFixture) prepare() {
 	f.wire, f.scriptID, f.frame = f.fist.NetCode, f.fist.ScriptIDVal, noxServer.Frame()
 	data := (*server.FistUpdateData)(f.fist.UpdateData)
 	if !e2eFistInWorld(f.fist, f.wire, f.scriptID) || f.fist.ObjectTypeC().ID() != f.typeID ||
-		f.fist.ObjOwner != f.unit || f.fist.PosVec != f.prop.PosVec || data == nil || data.Damage != f.damage ||
+		f.fist.ObjOwner != f.unit || f.fist.WorldPosition != f.prop.WorldPosition || data == nil || data.Damage != f.damage ||
 		f.fist.Elevation != 255 || f.fist.VerticalSpeed != float32(-noxServer.Balance.Float("FistSpeed")) ||
 		f.fist.BounceScaleBits != 0x41100000 || f.fist.XStatusFlags&0x20 == 0 || uint32(f.fist.ObjFlags)&0x800000 == 0 {
 		e2eError(fmt.Errorf("Fist level %d native creation mismatch: type=%s owner=%p pos=%v damage=%v Z=%g velocity=%g flags=%#x field5=%#x field29=%#x",
-			f.level, f.fist.ObjectTypeC().ID(), f.fist.ObjOwner, f.fist.PosVec, data, f.fist.Elevation, f.fist.VerticalSpeed, f.fist.ObjFlags, f.fist.XStatusFlags, f.fist.BounceScaleBits))
+			f.level, f.fist.ObjectTypeC().ID(), f.fist.ObjOwner, f.fist.WorldPosition, data, f.fist.Elevation, f.fist.VerticalSpeed, f.fist.ObjFlags, f.fist.XStatusFlags, f.fist.BounceScaleBits))
 		return
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {

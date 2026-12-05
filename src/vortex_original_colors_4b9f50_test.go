@@ -93,7 +93,7 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 				cl.Objs.Count, cl.Objs.DrawableHead_6D3DC0 = 1, dr
 				dr.ObjFlags, dr.DrawFuncPtr = 0x1000000, legacy.Get_nox_thing_vortex_draw()
 				inp := row.Input
-				dr.PosVec, dr.Elevation = image.Pt(inp.X, inp.Y), uint16(inp.Z)
+				dr.WorldPosition, dr.Elevation = image.Pt(inp.X, inp.Y), uint16(inp.Z)
 				effect := dr.UnionVortex()
 				effect.GlowColor, effect.PointColor = inp.Glow, inp.Center
 				effect.CenterX, effect.CenterY = uint32(inp.X), uint32(inp.Y)

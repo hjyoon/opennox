@@ -39,7 +39,7 @@ func defaultBoomCollideNativeDeps4E9770(balance *boomCollideBalance4E9770) boomC
 }
 
 func TestBoomCollide4E9770NativeInitializesCacheAndUsesLiveCommonState(t *testing.T) {
-	source := &Object{PosVec: types.Ptf(10, 20)}
+	source := &Object{WorldPosition: types.Ptf(10, 20)}
 	cache := &boomCollideBalance4E9770{}
 	deps := defaultBoomCollideNativeDeps4E9770(cache)
 	values := map[string]float64{
@@ -65,12 +65,12 @@ func TestBoomCollide4E9770NativeInitializesCacheAndUsesLiveCommonState(t *testin
 			t.Fatalf("map damage args = (%v,%g,%g,%d,%v,%p,%p)", pos, radius, inner, damage, damageType, gotSource, excluded)
 		}
 		events = append(events, "map-damage")
-		source.PosVec = types.Ptf(-3, 7)
+		source.WorldPosition = types.Ptf(-3, 7)
 		cache.Force = 66.5
 		cache.PushRange = 77.25
 	}
 	deps.mapPushUnits = func(posRef *types.Pointf, first, second, force float32, gotSource *Object, arg6, arg7 int32) {
-		if posRef != &source.PosVec {
+		if posRef != &source.WorldPosition {
 			t.Fatal("explosion point reference changed")
 		}
 		pos := *posRef
@@ -107,12 +107,12 @@ func TestBoomCollide4E9770NativeInitializesCacheAndUsesLiveCommonState(t *testin
 }
 
 func TestBoomCollide4E9770NativePlayerEnchantUsesLiveFields(t *testing.T) {
-	source := &Object{PosVec: types.Ptf(1, 2)}
+	source := &Object{WorldPosition: types.Ptf(1, 2)}
 	target := &Object{
-		ObjClass:   object.ClassPlayer,
-		PosVec:     types.Ptf(30, 40),
-		Direction1: Dir16(0xff81),
-		Buffs:      uint32(1) << boomCollideInversionEnchant4E9770,
+		ObjClass:      object.ClassPlayer,
+		WorldPosition: types.Ptf(30, 40),
+		Direction1:    Dir16(0xff81),
+		Buffs:         uint32(1) << boomCollideInversionEnchant4E9770,
 	}
 	cache := &boomCollideBalance4E9770{Ready: 1}
 	deps := defaultBoomCollideNativeDeps4E9770(cache)
@@ -126,7 +126,7 @@ func TestBoomCollide4E9770NativePlayerEnchantUsesLiveFields(t *testing.T) {
 		return 0
 	}
 	deps.checkDirection = func(first types.Pointf, direction int16, second types.Pointf) int32 {
-		if first != target.PosVec || direction != -127 || second != source.PosVec {
+		if first != target.WorldPosition || direction != -127 || second != source.WorldPosition {
 			t.Fatalf("direction args = (%v,%d,%v)", first, direction, second)
 		}
 		events = append(events, "direction")
@@ -156,9 +156,9 @@ func TestBoomCollide4E9770NativePlayerEnchantUsesLiveFields(t *testing.T) {
 }
 
 func TestBoomCollide4E9770NativeDamageCallbackThenLiveScorchPosition(t *testing.T) {
-	source := &Object{PosVec: types.Ptf(1, 2)}
+	source := &Object{WorldPosition: types.Ptf(1, 2)}
 	owner := &Object{}
-	target := &Object{ObjClass: object.ClassImmobile, PosVec: types.Ptf(3, 4)}
+	target := &Object{ObjClass: object.ClassImmobile, WorldPosition: types.Ptf(3, 4)}
 	cache := &boomCollideBalance4E9770{Ready: 1, DirectDamage: 47, SplashDamage: 5, Range: 6, PushRange: 7, Force: 8}
 	deps := defaultBoomCollideNativeDeps4E9770(cache)
 	var events []string
@@ -174,7 +174,7 @@ func TestBoomCollide4E9770NativeDamageCallbackThenLiveScorchPosition(t *testing.
 			t.Fatal("target damage arguments changed")
 		}
 		events = append(events, "damage")
-		target.PosVec = types.Ptf(9, 10)
+		target.WorldPosition = types.Ptf(9, 10)
 		return -1
 	}
 	deps.scorch = func(pos types.Pointf, kind int32) {
@@ -199,7 +199,7 @@ func TestBoomCollide4E9770NativeDamageCallbackThenLiveScorchPosition(t *testing.
 }
 
 func TestBoomCollide4E9770NativeWallReflectDirectionAndMapDamage(t *testing.T) {
-	source := &Object{PosVec: types.Ptf(5, 6), VelVec: types.Ptf(6, -8)}
+	source := &Object{WorldPosition: types.Ptf(5, 6), HorizontalVelocity: types.Ptf(6, -8)}
 	normal := types.Ptf(1, -1)
 	point := &ntype.Point32{X: 123, Y: -456}
 	cache := &boomCollideBalance4E9770{Ready: 1, DirectDamage: 99}
@@ -217,8 +217,8 @@ func TestBoomCollide4E9770NativeWallReflectDirectionAndMapDamage(t *testing.T) {
 	if calls != 1 {
 		t.Fatalf("map damage calls = %d, want 1", calls)
 	}
-	if source.VelVec != (types.Ptf(-4, 3)) {
-		t.Fatalf("velocity = %v, want (-4,3)", source.VelVec)
+	if source.HorizontalVelocity != (types.Ptf(-4, 3)) {
+		t.Fatalf("velocity = %v, want (-4,3)", source.HorizontalVelocity)
 	}
 	if want := Dir16(directionFromVector509ED0(-8, 6)); source.Direction2 != want {
 		t.Fatalf("Direction2 = %d, want %d", source.Direction2, want)

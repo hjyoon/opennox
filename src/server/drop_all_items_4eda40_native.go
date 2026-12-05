@@ -31,13 +31,13 @@ func dropAllItemsNative4EDA40(owner *Object, deps dropAllItemsNativeDeps4EDA40) 
 			return item.Shape.Circle.Radius
 		},
 		loadOwnerX: func(owner *Object) float32 {
-			return owner.PosVec.X
+			return owner.WorldPosition.X
 		},
 		loadOwnerY: func(owner *Object) float32 {
-			return owner.PosVec.Y
+			return owner.WorldPosition.Y
 		},
 		ownerPosition: func(owner *Object) *types.Pointf {
-			return &owner.PosVec
+			return &owner.WorldPosition
 		},
 		randomFloat: deps.randomFloat,
 		mapTrace:    deps.mapTrace,

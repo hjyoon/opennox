@@ -32,7 +32,7 @@ func drawSphericalShield4B8020(dr *client.Drawable, hooks sphericalShieldDrawHoo
 		hooks.delete(dr)
 		return 0
 	}
-	hooks.move(dr, target.PosVec.X, target.PosVec.Y+3)
+	hooks.move(dr, target.WorldPosition.X, target.WorldPosition.Y+3)
 	return hooks.animate(dr)
 }
 

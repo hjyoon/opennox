@@ -54,7 +54,7 @@ func (f *e2eFireballUnitFixture) prepare() {
 		e2eError(fmt.Errorf("Fireball requires a live host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+16, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(f.host, from, to)
 	})
@@ -68,7 +68,7 @@ func (f *e2eFireballUnitFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.npc, nil, origin.Add(direction.Mul(112)))
 	noxServer.ObjectsAddPending()
 	if !e2eObjectInWorld(f.npc) || f.npc.UpdateData == nil || f.npc.HealthData == nil ||
@@ -155,7 +155,7 @@ func (f *e2eFireballUnitFixture) prepare() {
 }
 
 func (f *e2eFireballUnitFixture) beginCast() {
-	if !e2eObjectInWorld(f.target) || !noxServer.MapTraceRay(f.caster.PosVec, f.target.PosVec, 0) ||
+	if !e2eObjectInWorld(f.target) || !noxServer.MapTraceRay(f.caster.WorldPosition, f.target.WorldPosition, 0) ||
 		noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.target))) == nil {
 		e2eError(fmt.Errorf("Fireball target placement/client publication did not settle"))
 		return
@@ -167,7 +167,7 @@ func (f *e2eFireballUnitFixture) beginCast() {
 		f.carry = f.target.UpdateDataMonster().DamageCarryBits
 	}
 	// Explicit script aim is setup; the projectile/collision remains real.
-	f.caster.SetDir(server.DirFromVec(f.target.PosVec.Sub(f.caster.PosVec)))
+	f.caster.SetDir(server.DirFromVec(f.target.WorldPosition.Sub(f.caster.WorldPosition)))
 	if f.level == 0 {
 		f.npc.MonsterPushAction(ai.ACTION_CAST_SPELL_ON_OBJECT, uint32(spell.SPELL_FIREBALL), 0, f.target)
 		return
@@ -263,7 +263,7 @@ func (f *e2eFireballUnitFixture) cleanup() {
 	f.active = false
 	noxServer.DelayedDelete(f.npc)
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	if f.fromNPC {
 		asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 		asObjectS(f.host).SetHealth(int(f.hostHP))

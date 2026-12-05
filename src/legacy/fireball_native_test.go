@@ -177,7 +177,7 @@ func (v *fireballArena) index(p *server.Object) int {
 func (v *fireballArena) state() []fireballObjectState {
 	out := make([]fireballObjectState, 3)
 	for i, obj := range v.objects {
-		out[i] = fireballObjectState{Position: [2]uint32{math.Float32bits(obj.PosVec.X), math.Float32bits(obj.PosVec.Y)}, Velocity: [2]uint32{math.Float32bits(obj.VelVec.X), math.Float32bits(obj.VelVec.Y)}, Radius: math.Float32bits(obj.Shape.Circle.Radius), Speed: math.Float32bits(obj.SpeedCur), Directions: [2]uint16{uint16(obj.Direction1), uint16(obj.Direction2)}}
+		out[i] = fireballObjectState{Position: [2]uint32{math.Float32bits(obj.WorldPosition.X), math.Float32bits(obj.WorldPosition.Y)}, Velocity: [2]uint32{math.Float32bits(obj.HorizontalVelocity.X), math.Float32bits(obj.HorizontalVelocity.Y)}, Radius: math.Float32bits(obj.Shape.Circle.Radius), Speed: math.Float32bits(obj.SpeedCur), Directions: [2]uint16{uint16(obj.Direction1), uint16(obj.Direction2)}}
 	}
 	return out
 }
@@ -185,8 +185,8 @@ func (v *fireballArena) state() []fireballObjectState {
 func (v *fireballArena) set(state []fireballObjectState) {
 	for i, s := range state {
 		obj := v.objects[i]
-		obj.PosVec = types.Pointf{X: math.Float32frombits(s.Position[0]), Y: math.Float32frombits(s.Position[1])}
-		obj.VelVec = types.Pointf{X: math.Float32frombits(s.Velocity[0]), Y: math.Float32frombits(s.Velocity[1])}
+		obj.WorldPosition = types.Pointf{X: math.Float32frombits(s.Position[0]), Y: math.Float32frombits(s.Position[1])}
+		obj.HorizontalVelocity = types.Pointf{X: math.Float32frombits(s.Velocity[0]), Y: math.Float32frombits(s.Velocity[1])}
 		obj.Shape.Circle.Radius = math.Float32frombits(s.Radius)
 		obj.SpeedCur = math.Float32frombits(s.Speed)
 		obj.Direction1 = server.Dir16(s.Directions[0])
@@ -259,8 +259,8 @@ func (v *fireballArena) run(t *testing.T, route int, c fireballOriginalCase) {
 		switch m.Action {
 		case "firing-state":
 			firing := v.object(c.Input.Firing)
-			firing.PosVec = types.Pointf{X: 37.25, Y: -26.75}
-			firing.VelVec = types.Pointf{X: 0.7, Y: -1.1}
+			firing.WorldPosition = types.Pointf{X: 37.25, Y: -26.75}
+			firing.HorizontalVelocity = types.Pointf{X: 0.7, Y: -1.1}
 			firing.Shape.Circle.Radius = 3.1
 			firing.Direction1 = 255
 		case "projectile-speed":
@@ -325,7 +325,7 @@ func (v *fireballArena) run(t *testing.T, route int, c fireballOriginalCase) {
 
 func TestFireballNativeLayoutCABI(t *testing.T) {
 	layout := cfixture.FireballLayoutC()
-	want := [10]uintptr{layout[0], unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.PosVec) + 4, unsafe.Offsetof(server.Object{}.VelVec), unsafe.Offsetof(server.Object{}.VelVec) + 4, unsafe.Offsetof(server.Object{}.Shape) + unsafe.Offsetof(server.Shape{}.Circle), unsafe.Offsetof(server.Object{}.SpeedCur), unsafe.Offsetof(server.Object{}.Direction1), unsafe.Offsetof(server.Object{}.Direction2), unsafe.Sizeof(uintptr(0))}
+	want := [10]uintptr{layout[0], unsafe.Offsetof(server.Object{}.WorldPosition), unsafe.Offsetof(server.Object{}.WorldPosition) + 4, unsafe.Offsetof(server.Object{}.HorizontalVelocity), unsafe.Offsetof(server.Object{}.HorizontalVelocity) + 4, unsafe.Offsetof(server.Object{}.Shape) + unsafe.Offsetof(server.Shape{}.Circle), unsafe.Offsetof(server.Object{}.SpeedCur), unsafe.Offsetof(server.Object{}.Direction1), unsafe.Offsetof(server.Object{}.Direction2), unsafe.Sizeof(uintptr(0))}
 	if layout != want || layout[0] > unsafe.Sizeof(server.Object{}) {
 		t.Fatal("independent C/Go object field layouts differ", layout, want, unsafe.Sizeof(server.Object{}))
 	}

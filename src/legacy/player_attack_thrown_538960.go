@@ -96,7 +96,7 @@ func playerAttackThrownNative538960(
 	// helper, or recompute this position after creation/inventory callbacks.
 	distance := float64(float64(owner.Shape.Circle.Radius) + 4)
 	direction := deps.Direction(owner.Direction1)
-	from := owner.PosVec
+	from := owner.WorldPosition
 	dx := float64(distance * float64(direction.X))
 	dy := float64(distance * float64(direction.Y))
 	spawn := types.Ptf(float32(dx+float64(from.X)), float32(dy+float64(from.Y)))
@@ -130,13 +130,13 @@ func playerAttackThrownNative538960(
 	}
 	deps.ApplyModifierAttrs(projectile, (*server.ModifierInitData)(weapon.InitData))
 	direction = deps.Direction(owner.Direction1)
-	projectile.VelVec.X = direction.X * projectile.SpeedCur
-	projectile.VelVec.Y = direction.Y * projectile.SpeedCur
+	projectile.HorizontalVelocity.X = direction.X * projectile.SpeedCur
+	projectile.HorizontalVelocity.Y = direction.Y * projectile.SpeedCur
 	projectile.Direction1 = owner.Direction1
 	projectile.Direction2 = owner.Direction1
 	if equipment&uint32(object.WeaponChakram) != 0 {
 		chakram.Reflections = 4
-		chakram.OwnerPos = owner.PosVec
+		chakram.OwnerPos = owner.WorldPosition
 		chakram.ReturnState = 2
 	}
 	deps.AudioEvent(sound.ID(891), owner)

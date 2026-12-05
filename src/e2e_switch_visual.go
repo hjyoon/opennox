@@ -35,7 +35,7 @@ func (sc *e2eScenario) CheckSpikeSwitchVisual(name string) {
 		return noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil
 	}, func() {
 		host = noxServer.Players.HostUnit()
-		original, health = host.PosVec, host.HealthData.Cur
+		original, health = host.WorldPosition, host.HealthData.Cur
 		var candidates []*server.Object
 		for obj := noxServer.Objs.First(); obj != nil; obj = obj.Next() {
 			if obj.ObjectTypeC().ID() == "Spike" && obj.CollideData != nil && obj.Extent != 0 && obj.Shape.Kind == server.ShapeKindCircle {
@@ -43,14 +43,14 @@ func (sc *e2eScenario) CheckSpikeSwitchVisual(name string) {
 			}
 		}
 		sort.SliceStable(candidates, func(i, j int) bool {
-			return candidates[i].PosVec.Sub(original).Len() < candidates[j].PosVec.Sub(original).Len()
+			return candidates[i].WorldPosition.Sub(original).Len() < candidates[j].WorldPosition.Sub(original).Len()
 		})
 		var observer types.Pointf
 		for _, candidate := range candidates {
 			for dir := 0; dir < 256; dir += 16 {
 				x, y := server.SinCosDir(byte(dir))
-				pos := candidate.PosVec.Add(types.Ptf(80*x, 80*y))
-				if !noxServer.MapTraceRay(candidate.PosVec, pos, server.MapTraceIncludeDoors) {
+				pos := candidate.WorldPosition.Add(types.Ptf(80*x, 80*y))
+				if !noxServer.MapTraceRay(candidate.WorldPosition, pos, server.MapTraceIncludeDoors) {
 					continue
 				}
 				clear := true
@@ -78,7 +78,7 @@ func (sc *e2eScenario) CheckSpikeSwitchVisual(name string) {
 		asObjectS(host).SetPos(observer)
 		asObjectS(spike).Enable(false)
 		code, data = uint16(noxServer.GetUnitNetCode(spike)), *(*server.DamageCollideData)(spike.CollideData)
-		e2eLog.Printf("SWITCH SPIKE PREPARED: original-map-object=%p extent=%d wire=%#x world=%v observer=%v HP=%d stock-data=%+v", spike, spike.Extent, code, spike.PosVec, observer, health, data)
+		e2eLog.Printf("SWITCH SPIKE PREPARED: original-map-object=%p extent=%d wire=%#x world=%v observer=%v HP=%d stock-data=%+v", spike, spike.Extent, code, spike.WorldPosition, observer, health, data)
 	})
 	for step, enabled := range []bool{false, true, true, false, true, false} {
 		sc.add(8, fmt.Sprintf("%s step%d input", name, step), func() { asObjectS(spike).Enable(enabled) })
@@ -239,7 +239,7 @@ func (sc *e2eScenario) CheckWallSwitchMinimap(direction int, name string) {
 		return noxServer.Players.HostUnit() != nil && noxClient.ClientPlayerUnit() != nil
 	}, func() {
 		f.unit = noxServer.Players.HostUnit()
-		f.original = f.unit.PosVec
+		f.original = f.unit.WorldPosition
 		walls := noxServer.Walls.All()
 		sort.SliceStable(walls, func(i, j int) bool {
 			return walls[i].Pos().Sub(f.original).Len() < walls[j].Pos().Sub(f.original).Len()

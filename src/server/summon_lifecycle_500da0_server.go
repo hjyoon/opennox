@@ -86,10 +86,10 @@ func (s *Server) summonPlacement500F40(
 			return byte(obj.ObjClass)
 		},
 		loadObjectX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadObjectY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		loadTargetX: func(record *DurSpell) float32 {
 			return record.AimPos.X

@@ -21,7 +21,7 @@ func TestMimicCheckMorph534950NativeFieldsAndHighPointers(t *testing.T) {
 	update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 	t.Cleanup(freeObj)
 	t.Cleanup(freeUpdate)
-	*obj = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), PosVec: types.Pointf{X: -0x1p-22}}
+	*obj = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), WorldPosition: types.Pointf{X: -0x1p-22}}
 	*update = MonsterUpdateData{AIStackIndex: 23, StatusFlags: object.MonsterStatus(0x40000), ActionResetFrame: 0xffffffff}
 	head := &update.AIStack[23]
 	// The scalar argument consumes exactly its low binary32 word; upper
@@ -110,14 +110,14 @@ func TestMimicCheckMorph534950ProductionStackResetAndAudio(t *testing.T) {
 	update, freeUpdate := alloc.NewHigh(MonsterUpdateData{})
 	t.Cleanup(freeObj)
 	t.Cleanup(freeUpdate)
-	*obj = Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), serverHandle: srv.handle, PosVec: types.Pointf{X: 12, Y: -7}}
+	*obj = Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), serverHandle: srv.handle, WorldPosition: types.Pointf{X: 12, Y: -7}}
 	srv.SetFrame(131)
 	srv.SetTickRate(30)
 	var sounds int
 	wantTimer, wantChanged := uint32(131), true
 	srv.Audio.OnSound(func(id sound.ID, kind int, got *Object, pos types.Pointf) {
 		sounds++
-		if id != 460 || kind != 0 || got != obj || pos != obj.PosVec {
+		if id != 460 || kind != 0 || got != obj || pos != obj.WorldPosition {
 			t.Fatalf("production sound=%d/%d/%p/%v", id, kind, got, pos)
 		}
 		if srv.AI.StackChanged != wantChanged || update.ActionResetFrame != wantTimer {
@@ -157,7 +157,7 @@ func TestMimicCheckMorph534950ProductionStackResetAndAudio(t *testing.T) {
 			var events int
 			srv.Audio.EachEvent(func(event *AudioEvent) {
 				events++
-				if event.Sound != 460 || event.Obj != obj || event.Kind != 0 || event.Code != 0 || event.Pos != obj.PosVec {
+				if event.Sound != 460 || event.Obj != obj || event.Kind != 0 || event.Code != 0 || event.Pos != obj.WorldPosition {
 					t.Fatalf("queued event=%+v", event)
 				}
 			})

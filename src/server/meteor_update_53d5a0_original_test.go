@@ -123,7 +123,7 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 				o.ObjClass = object.Class(v[0])
 				o.ObjFlags = object.Flags(v[1])
 				o.XStatusFlags = v[2]
-				o.PosVec = types.Ptf(math.Float32frombits(v[3]), math.Float32frombits(v[4]))
+				o.WorldPosition = types.Ptf(math.Float32frombits(v[3]), math.Float32frombits(v[4]))
 				o.Elevation = math.Float32frombits(v[5])
 				o.VerticalSpeed = math.Float32frombits(v[6])
 				o.LifetimeStartFrame = v[7]
@@ -136,7 +136,7 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 			snapshot := func() meteorOriginalState53D5A0 {
 				out := meteorOriginalState53D5A0{Frame: frame, FPS: fps}
 				for n, o := range objs {
-					out.Objects[n] = [9]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.Elevation), math.Float32bits(o.VerticalSpeed), o.LifetimeStartFrame, o.StateFrame}
+					out.Objects[n] = [9]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), o.XStatusFlags, math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), math.Float32bits(o.Elevation), math.Float32bits(o.VerticalSpeed), o.LifetimeStartFrame, o.StateFrame}
 					out.Owners[n] = objID(o.ObjOwner)
 					out.Updates[n] = dataID(o.UpdateData)
 				}
@@ -159,7 +159,7 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 				}
 				switch action := input.Mutation[len(prefix):]; action {
 				case "position":
-					objs[0].PosVec = types.Ptf(500.1, -600.3)
+					objs[0].WorldPosition = types.Ptf(500.1, -600.3)
 				case "owner":
 					objs[0].ObjOwner = objs[3]
 				case "owner-nil":
@@ -211,7 +211,7 @@ func TestMeteorUpdatesOriginal53D5A0(t *testing.T) {
 				event("create", append([]int64{1, int64(objID(owner))}, append(pointBits(&p), 0)...)...)
 				mutate("create", nil, nil)
 				o.ObjOwner = owner
-				o.PosVec = p
+				o.WorldPosition = p
 			}
 			deleteObject := func(o *Object) {
 				if o != objs[0] {

@@ -19,7 +19,7 @@ func TestSpellFlightNativePointer53B940(t *testing.T) {
 		updateFrame := radialCFrameOriginal(t, unsafe.Sizeof(server.SpellProjectileUpdateData{}))
 		update := (*server.SpellProjectileUpdateData)(unsafe.Pointer(&updateFrame[32]))
 		*update = server.SpellProjectileUpdateData{Target: missile}
-		*missile = server.Object{LifetimeStartFrame: 10, StateFrame: 15, SpeedCur: 10, VelVec: types.Ptf(3, 4), UpdateData: unsafe.Pointer(update)}
+		*missile = server.Object{LifetimeStartFrame: 10, StateFrame: 15, SpeedCur: 10, HorizontalVelocity: types.Ptf(3, 4), UpdateData: unsafe.Pointer(update)}
 		spellProjectileUpdateRuntime53B940 = func() server.SpellProjectileUpdateRuntime53B940 {
 			return server.SpellProjectileUpdateRuntime53B940{
 				Frame: func() uint32 { return 20 }, Lifetime: func(string) float64 { return 100 },
@@ -31,8 +31,8 @@ func TestSpellFlightNativePointer53B940(t *testing.T) {
 		}
 		fmt.Printf("NATIVE_SPELL_FLIGHT_CABI_BEGIN ptr=%#x\n", uintptr(unsafe.Pointer(missile)))
 		spellFlightCProbe53B940(missile)
-		if update.Target != missile || missile.ForceVec != (types.Pointf{}) || missile.LinearDrag == 0 {
-			t.Fatalf("native missile/update state = %p/%v/%v", update.Target, missile.ForceVec, missile.LinearDrag)
+		if update.Target != missile || missile.MovementForce != (types.Pointf{}) || missile.LinearDrag == 0 {
+			t.Fatalf("native missile/update state = %p/%v/%v", update.Target, missile.MovementForce, missile.LinearDrag)
 		}
 		fmt.Println("NATIVE_SPELL_FLIGHT_CABI_OK")
 		return

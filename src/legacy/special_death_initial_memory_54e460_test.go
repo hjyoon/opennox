@@ -249,9 +249,9 @@ func (m *specialDeathMemory54E460) readObject(unit *server.Object, key string) (
 	case "flags_word":
 		v = uint32(unit.ObjFlags)
 	case "x_bits":
-		v = math.Float32bits(unit.PosVec.X)
+		v = math.Float32bits(unit.WorldPosition.X)
 	case "y_bits":
-		v = math.Float32bits(unit.PosVec.Y)
+		v = math.Float32bits(unit.WorldPosition.Y)
 	case "vertical_bits":
 		v = math.Float32bits(unit.VerticalSpeed)
 	case "mass_bits":

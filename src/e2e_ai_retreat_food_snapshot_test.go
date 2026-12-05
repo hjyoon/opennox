@@ -73,8 +73,8 @@ func TestE2EAIRetreatFoodSnapshotImmutableNamedActions(t *testing.T) {
 				}
 				update.AIStack[2].Args[2] = tracked
 				unit := &server.Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update),
-					PosVec: types.Ptf(3426.8457, 2309.9163), HealthData: &server.HealthData{Cur: 76, Max: 80}}
-				food := &server.Object{PosVec: types.Ptf(3428, 2308)}
+					WorldPosition: types.Ptf(3426.8457, 2309.9163), HealthData: &server.HealthData{Cur: 76, Max: 80}}
+				food := &server.Object{WorldPosition: types.Ptf(3428, 2308)}
 				beforeUnit, beforeFood, beforeUpdate, beforeHealth := *unit, *food, *update, *unit.HealthData
 				state, ok := e2eAIRetreatFoodSnapshot(unit, food, frame, 30)
 				wantTracked := uintptr(0)
@@ -82,7 +82,7 @@ func TestE2EAIRetreatFoodSnapshotImmutableNamedActions(t *testing.T) {
 					wantTracked = tracked
 				}
 				if !ok || state.frame != frame || state.fps != 30 || state.progressFrame != 630 || state.cornerFrame != corner ||
-					state.position != unit.PosVec || state.target != food.PosVec || state.currentHP != 76 || state.maximumHP != 80 ||
+					state.position != unit.WorldPosition || state.target != food.WorldPosition || state.currentHP != 76 || state.maximumHP != 80 ||
 					state.pathCount != 3 || state.pathCursor != 2 || state.pathStatus != 0xabcdef00 ||
 					state.status != object.MonStatusFrustrated || state.head != action || state.headTarget != wantTracked ||
 					!reflect.DeepEqual(state.stack, []ai.ActionType{ai.DEPENDENCY_NOT_CORNERED, ai.ACTION_RETREAT, action}) {

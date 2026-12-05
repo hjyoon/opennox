@@ -135,7 +135,7 @@ func testMonsterHealSelectionStock5411A0(t *testing.T, in monsterHealOriginalInp
 	caster.UpdateData = unsafe.Pointer(update)
 	caster.ObjFlags = object.Flags(in.Flags)
 	caster.HealthData = &HealthData{Cur: in.HP, Max: in.MaxHP}
-	caster.PosVec = types.Ptf(math.Float32frombits(in.Position[0]), math.Float32frombits(in.Position[1]))
+	caster.WorldPosition = types.Ptf(math.Float32frombits(in.Position[0]), math.Float32frombits(in.Position[1]))
 	state := MonsterHealSelection5411A0{Target: targets[3]}
 	var rect []uint32
 	calls := [][]any{}

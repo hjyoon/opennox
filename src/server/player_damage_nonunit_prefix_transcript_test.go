@@ -38,11 +38,11 @@ func nonunitDamagePrefixTranscript4E17B0(t *testing.T, shape uint32) []byte {
 		a, w, typ := arrow, arrow, object.DamageImpale
 		if s == 1 {
 			a = &Object{TypeInd: 734, ObjClass: object.Class(4194816), ObjFlags: object.Flags(525)}
-			w = &Object{TypeInd: 1217, ObjClass: object.Class(1048576), ObjFlags: object.Flags(25166348), PrevPos: arrow.PrevPos, PosVec: arrow.PosVec}
+			w = &Object{TypeInd: 1217, ObjClass: object.Class(1048576), ObjFlags: object.Flags(25166348), PreviousPosition: arrow.PreviousPosition, WorldPosition: arrow.WorldPosition}
 			typ = object.DamageCrush
 		} else if s == 2 {
 			a = &Object{TypeInd: 1399, ObjFlags: object.Flags(16777796)}
-			w = &Object{TypeInd: 695, ObjClass: object.Class(2621441), ObjSubClass: 1, ObjFlags: object.Flags(553665028), PrevPos: arrow.PrevPos, PosVec: arrow.PosVec}
+			w = &Object{TypeInd: 695, ObjClass: object.Class(2621441), ObjSubClass: 1, ObjFlags: object.Flags(553665028), PreviousPosition: arrow.PreviousPosition, WorldPosition: arrow.WorldPosition}
 			typ = object.DamageFlame
 		}
 		var marker, kind, carryBits *uint32

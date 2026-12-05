@@ -97,14 +97,14 @@ func (sc *e2eScenario) CheckPlayerPlasma(name string) {
 				return
 			}
 		}
-		original = unit.PosVec
+		original = unit.WorldPosition
 		origin, direction, err := e2eWarriorAbilityArena(original, unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(unit, from, to) })
 		if err != nil {
 			e2eError(err)
 			return
 		}
 		asObjectS(unit).SetPos(origin)
-		unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		unit.HorizontalVelocity, unit.MovementForce, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		target = noxServer.NewObjectByTypeID("Troll")
 		if target == nil {
 			e2eError(fmt.Errorf("missing stock Troll"))
@@ -131,7 +131,7 @@ func (sc *e2eScenario) CheckPlayerPlasma(name string) {
 		sc.add(0, label+" actual held attack", func() {
 			beforeCharge, beforeHP, started = data.Charge, target.HealthData.Cur, noxServer.Frame()
 			record = nil
-			mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(target.PosVec.X), int(target.PosVec.Y)))
+			mouse := noxClient.Viewport().ToScreenPos(image.Pt(int(target.WorldPosition.X), int(target.WorldPosition.Y)))
 			e2eQueueInput(&seat.MouseMoveEvent{Pos: mouse}, &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
 		})
 		sc.addWhen(1, label+" real duration damage charge and client ray", 240, func() bool {

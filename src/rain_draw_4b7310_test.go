@@ -49,7 +49,7 @@ func TestRainDrawKindFor4B7310(t *testing.T) {
 }
 
 func TestSpawnBlueRain4B7810HighAddress(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(300, 400)}
+	source := &client.Drawable{WorldPosition: image.Pt(300, 400)}
 	sparks := []*client.Drawable{{}, {}}
 	requireNativeDrawableAddress4B7310(t, source, sparks[0], sparks[1])
 	vp := &noxrender.Viewport{World: image.Rect(100, 200, 740, 680)}
@@ -120,7 +120,7 @@ func TestSpawnBlueRain4B7810HighAddress(t *testing.T) {
 }
 
 func TestSpawnFallingRainOrbs4B7740HighAddress(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(500, 600)}
+	source := &client.Drawable{WorldPosition: image.Pt(500, 600)}
 	orbs := []*client.Drawable{{}, {}}
 	orbs[0].UnionRainOrb().LastHeightAndRadius = 0xab123456
 	orbs[1].UnionRainOrb().LastHeightAndRadius = 0xcd123456
@@ -184,7 +184,7 @@ func TestAdvanceRainOrbFall4B7310HighAddress(t *testing.T) {
 }
 
 func TestFinishRainOrb4B7310HighAddress(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(300, 400), TypeIDVal: 77}
+	source := &client.Drawable{WorldPosition: image.Pt(300, 400), TypeIDVal: 77}
 	move := &client.Drawable{}
 	move.UnionGlowOrb().TravelSpeedWord = 0x00aabbcc
 	move.UnionGlowOrb().RadiusAndFade = 0xdd112233
@@ -254,7 +254,7 @@ func TestFinishRainOrb4B7310HighAddress(t *testing.T) {
 }
 
 func TestFinishBlueRainOrbDeletesSourceWhenSpawnFails4B7310(t *testing.T) {
-	source := &client.Drawable{PosVec: image.Pt(30, 40), TypeIDVal: 78}
+	source := &client.Drawable{WorldPosition: image.Pt(30, 40), TypeIDVal: 78}
 	source.UnionRainOrb().OriginX = 30
 	source.UnionRainOrb().OriginY = 40
 	requireNativeDrawableAddress4B7310(t, source)

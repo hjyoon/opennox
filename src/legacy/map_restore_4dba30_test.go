@@ -14,7 +14,7 @@ import (
 
 func TestMapRestoreObjects4DBA30NativeBranchesAndCachedSuccessors(t *testing.T) {
 	playerUnit := &server.Object{ScriptIDVal: 1}
-	marker := &server.Object{TypeInd: 9, ScriptIDVal: 77, PosVec: types.Ptf(12, 34)}
+	marker := &server.Object{TypeInd: 9, ScriptIDVal: 77, WorldPosition: types.Ptf(12, 34)}
 	monsterData := new(server.MonsterUpdateData)
 	monster := &server.Object{ScriptIDVal: 2, ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(monsterData)}
 	elevatorData := &server.ElevatorUpdateData{PlatformHeight: 1}

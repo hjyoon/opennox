@@ -148,10 +148,10 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 	caster := s.Objs.NewObject(s.Types.ByID("NativeForceActor"))
 	anchor := s.Objs.NewObject(s.Types.ByID("NativeForceActor"))
 	caster.ObjClass, caster.ObjFlags = object.ClassMonster, 0
-	caster.PosVec, caster.NewPos, caster.Direction1 = types.Ptf(123.125, -71.25), types.Ptf(123.125, -71.25), 33
+	caster.WorldPosition, caster.NextPosition, caster.Direction1 = types.Ptf(123.125, -71.25), types.Ptf(123.125, -71.25), 33
 	caster.Shape.Kind, caster.Shape.Circle.Radius = server.ShapeKindCircle, 3.25
 	anchor.ObjClass, anchor.ObjFlags = object.ClassMonster, 0
-	anchor.PosVec, anchor.NewPos, anchor.Direction1 = types.Ptf(71.125, 93.5), types.Ptf(71.125, 93.5), 192
+	anchor.WorldPosition, anchor.NextPosition, anchor.Direction1 = types.Ptf(71.125, 93.5), types.Ptf(71.125, 93.5), 192
 	type guarded struct {
 		Before [32]byte
 		Record server.DurSpell
@@ -177,7 +177,7 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 	if charge == nil || int(charge.TypeInd) != s.Types.IndByID("ForceOfNatureCharge") || charge.Flags().Has(object.FlagDestroyed) {
 		t.Fatal("real native charge allocation/store")
 	}
-	if bits(charge.PosVec) != bits(point(createCase.Result["state"].(map[string]any)["charge_pos"])) || !bytes.Equal(raw(f), raw(&expected)) {
+	if bits(charge.WorldPosition) != bits(point(createCase.Result["state"].(map[string]any)["charge_pos"])) || !bytes.Equal(raw(f), raw(&expected)) {
 		t.Fatal("original charge position or duration/canary")
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(charge.CObj()) <= math.MaxUint32 {
@@ -221,7 +221,7 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 	var ball *server.Object
 	audioCalls := 0
 	s.Audio.OnSound(func(id sound.ID, kind int, obj *server.Object, pos types.Pointf) {
-		if id != 38 || kind != 0 || obj != caster || bits(pos) != bits(caster.PosVec) {
+		if id != 38 || kind != 0 || obj != caster || bits(pos) != bits(caster.WorldPosition) {
 			t.Fatal("real object audio arguments")
 		}
 		audioCalls++
@@ -236,8 +236,8 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 	if ball == nil || int(ball.TypeInd) != s.Types.IndByID("DeathBall") || ball.ObjOwner != caster || math.Float32bits(ball.SpeedCur) != math.Float32bits(5.125) || audioCalls != 1 || s.spells.duration.forceOfNatureLaunches != 1 {
 		t.Fatal("real DeathBall create/owner/speed/audio")
 	}
-	if bits(ball.PosVec) != bits(point(want["ball_pos"])) || bits(ball.VelVec) != bits(point(want["ball_velocity"])) || uint16(ball.Direction1) != uint16(wantDir[0].(float64)) || uint16(ball.Direction2) != uint16(wantDir[1].(float64)) {
-		t.Fatalf("real ball position/velocity/direction: pos=%#v velocity=%#v dirs=%d/%d original=%v", bits(ball.PosVec), bits(ball.VelVec), ball.Direction1, ball.Direction2, want)
+	if bits(ball.WorldPosition) != bits(point(want["ball_pos"])) || bits(ball.HorizontalVelocity) != bits(point(want["ball_velocity"])) || uint16(ball.Direction1) != uint16(wantDir[0].(float64)) || uint16(ball.Direction2) != uint16(wantDir[1].(float64)) {
+		t.Fatalf("real ball position/velocity/direction: pos=%#v velocity=%#v dirs=%d/%d original=%v", bits(ball.WorldPosition), bits(ball.HorizontalVelocity), ball.Direction1, ball.Direction2, want)
 	}
 	if !bytes.Equal(raw(f), raw(&expected)) {
 		t.Fatal("launch changed native record/canary")
@@ -246,5 +246,5 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 	if s.spells.duration.forceOfNatureCharges[r] != nil || !bytes.Equal(raw(f), raw(&expected)) {
 		t.Fatal("C destroy stale sidecar/record")
 	}
-	t.Logf("C lifecycle mode=%s record=%p charge=%p ball=%p ray=%t pos=%#v velocity=%#v; real factory/creation/deletion/audio/native canaries verified", mode, r, charge, ball, actualRay, bits(ball.PosVec), bits(ball.VelVec))
+	t.Logf("C lifecycle mode=%s record=%p charge=%p ball=%p ray=%t pos=%#v velocity=%#v; real factory/creation/deletion/audio/native canaries verified", mode, r, charge, ball, actualRay, bits(ball.WorldPosition), bits(ball.HorizontalVelocity))
 }

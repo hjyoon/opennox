@@ -134,13 +134,13 @@ func playerBotRemainingWorldNew4FAB20(t *testing.T, row playerBotRemainingRow4FA
 			w.Health.Cur = 20
 		},
 		RespawnCorpse: func(pos *types.Pointf, direction int16) {
-			if pos != &w.Unit.PosVec || direction != int16(row.Base.Input.Direction) {
+			if pos != &w.Unit.WorldPosition || direction != int16(row.Base.Input.Direction) {
 				t.Fatal("original corpse live position and signed direction")
 			}
 			emit("respawn-impl", []any{uint32(0x21001038), uint32(int32(direction))}, 0)
 		},
 		FindStart: func(out *types.Pointf, unit *server.Object) {
-			if out == nil || out == &unit.PosVec || unit != w.Unit {
+			if out == nil || out == &unit.WorldPosition || unit != w.Unit {
 				t.Fatal("original independent local point")
 			}
 			local = out
@@ -154,7 +154,7 @@ func playerBotRemainingWorldNew4FAB20(t *testing.T, row playerBotRemainingRow4FA
 			}
 			event := emit("move", []any{oldPointer(unsafe.Pointer(unit)), "local-position"}, 0)
 			event["position_words"] = []uint32{math.Float32bits(pos.X), math.Float32bits(pos.Y)}
-			unit.PosVec = *pos
+			unit.WorldPosition = *pos
 		},
 		Audio: func(id int32, unit *server.Object, first, second int32) {
 			if id != 148 || unit != w.Unit || first != 0 || second != 0 {
@@ -187,8 +187,8 @@ func playerBotRemainingWorldNew4FAB20(t *testing.T, row playerBotRemainingRow4FA
 				monster.AnimationFrame = 91
 				monster.AIStackIndex = 23
 				monster.AIStack[23].Action = 22
-				unit.PosVec.X = math.Float32frombits(0x7fc54321)
-				unit.PosVec.Y = math.Float32frombits(0x80000000)
+				unit.WorldPosition.X = math.Float32frombits(0x7fc54321)
+				unit.WorldPosition.Y = math.Float32frombits(0x80000000)
 			}
 			if row.Base.Input.World == "monster-replace-record" {
 				unit.UpdateData = unsafe.Pointer(w.MUD2)
@@ -234,7 +234,7 @@ func (w *playerBotRemainingWorld4FAB20) compare(t *testing.T, row playerBotRemai
 		case "unit":
 			scalar(8, unsafe.Offsetof(server.Object{}.ObjClass), 4)
 			scalar(12, unsafe.Offsetof(server.Object{}.ObjSubClass), 4)
-			scalar(56, unsafe.Offsetof(server.Object{}.PosVec), 8)
+			scalar(56, unsafe.Offsetof(server.Object{}.WorldPosition), 8)
 			pointer(744, unsafe.Offsetof(server.Object{}.Update))
 			pointer(748, unsafe.Offsetof(server.Object{}.UpdateData))
 		case "pud", "pud2":

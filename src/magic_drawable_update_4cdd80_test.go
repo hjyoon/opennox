@@ -11,7 +11,7 @@ import (
 
 func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 	magic := &client.Drawable{
-		PosVec:            image.Pt(140, 240),
+		WorldPosition:     image.Pt(140, 240),
 		PreviousPositionX: 100,
 		PreviousPositionY: 200,
 		Elevation:         5,
@@ -82,7 +82,7 @@ func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 			if index == 3 {
 				return nil
 			}
-			spawnedDrawables[index].PosVec = pos
+			spawnedDrawables[index].WorldPosition = pos
 			return &spawnedDrawables[index]
 		},
 		drawFunc: drawFunc,
@@ -130,7 +130,7 @@ func TestUpdateMagicDrawable4CDD80HighAddress(t *testing.T) {
 }
 
 func TestUpdateMagicDrawable4CDD80TailSpawnFailure(t *testing.T) {
-	magic := &client.Drawable{PosVec: image.Pt(30, 40)}
+	magic := &client.Drawable{WorldPosition: image.Pt(30, 40)}
 	effect := magic.UnionTrail()
 	effect.AnchorX = 10
 	effect.AnchorY = 20
@@ -156,7 +156,7 @@ func TestUpdateMagicDrawable4CDD80TailSpawnFailure(t *testing.T) {
 }
 
 func TestUpdateMagicDrawable4CDD80TailThreshold(t *testing.T) {
-	magic := &client.Drawable{PosVec: image.Pt(11, 13)}
+	magic := &client.Drawable{WorldPosition: image.Pt(11, 13)}
 	effect := magic.UnionTrail()
 	effect.AnchorX = 1
 	effect.AnchorY = 3

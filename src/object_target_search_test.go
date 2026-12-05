@@ -10,11 +10,11 @@ import (
 )
 
 type targetSearchTestObject struct {
-	ObjClass    object.Class
-	ObjSubClass object.SubClass
-	ObjFlags    object.Flags
-	PosVec      types.Pointf
-	Direction1  int16
+	ObjClass      object.Class
+	ObjSubClass   object.SubClass
+	ObjFlags      object.Flags
+	WorldPosition types.Pointf
+	Direction1    int16
 }
 
 type targetSearchTestArg = targetSearchArg4E6EA0[*targetSearchTestObject]
@@ -37,7 +37,7 @@ func targetSearchTestHooks4E6EA0(each func(types.Pointf, float32, func(*targetSe
 		class:           func(it *targetSearchTestObject) object.Class { return it.ObjClass },
 		subClass:        func(it *targetSearchTestObject) object.SubClass { return it.ObjSubClass },
 		flags:           func(it *targetSearchTestObject) object.Flags { return it.ObjFlags },
-		position:        func(it *targetSearchTestObject) types.Pointf { return it.PosVec },
+		position:        func(it *targetSearchTestObject) types.Pointf { return it.WorldPosition },
 		facingDirection: func(it *targetSearchTestObject) int16 { return it.Direction1 },
 		sameTeam:        func(*targetSearchTestObject, *targetSearchTestObject) bool { return false },
 		playerStatus:    func(*targetSearchTestObject) uint32 { return 0 },
@@ -49,10 +49,10 @@ func targetSearchTestHooks4E6EA0(each func(types.Pointf, float32, func(*targetSe
 
 func targetSearchTestCandidate4E6EA0(x, y float32) *targetSearchTestObject {
 	return &targetSearchTestObject{
-		ObjClass:    object.ClassMonster,
-		ObjSubClass: object.SubClass(0x10),
-		ObjFlags:    object.FlagActive,
-		PosVec:      types.Ptf(x, y),
+		ObjClass:      object.ClassMonster,
+		ObjSubClass:   object.SubClass(0x10),
+		ObjFlags:      object.FlagActive,
+		WorldPosition: types.Ptf(x, y),
 	}
 }
 
@@ -70,13 +70,13 @@ func TestTargetSearch4E6EA0NilArgument(t *testing.T) {
 }
 
 func TestTargetSearch4E6EA0ClosestAndFloat32Best(t *testing.T) {
-	source := &targetSearchTestObject{PosVec: types.Ptf(10, 20)}
+	source := &targetSearchTestObject{WorldPosition: types.Ptf(10, 20)}
 	first := targetSearchTestCandidate4E6EA0(11, 20+float32(math.Ldexp(1, -13)))
 	tieAfterFloat32Spill := targetSearchTestCandidate4E6EA0(11, 20)
 	arg := targetSearchTestArg4E6EA0(nil)
 	h := targetSearchTestHooks4E6EA0(func(center types.Pointf, radius float32, visit func(*targetSearchTestObject) bool) {
-		if center != source.PosVec || radius != 5 {
-			t.Fatalf("iterator got center/radius %v/%v, want %v/5", center, radius, source.PosVec)
+		if center != source.WorldPosition || radius != 5 {
+			t.Fatalf("iterator got center/radius %v/%v, want %v/5", center, radius, source.WorldPosition)
 		}
 		if arg.Source != source {
 			t.Fatalf("source was not stored before iteration: %p", arg.Source)
@@ -105,11 +105,11 @@ func TestTargetSearch4E6EA0UnorderedBest(t *testing.T) {
 }
 
 func TestTargetSearch4E6EF0ReloadsSourceAroundCalls(t *testing.T) {
-	sourceA := &targetSearchTestObject{PosVec: types.Ptf(1, 1), Direction1: 11}
-	sourceB := &targetSearchTestObject{PosVec: types.Ptf(2, 2), Direction1: 22}
-	sourceC := &targetSearchTestObject{PosVec: types.Ptf(3, 3), Direction1: 33}
-	sourceD := &targetSearchTestObject{PosVec: types.Ptf(4, 4), Direction1: 44}
-	sourceE := &targetSearchTestObject{PosVec: types.Ptf(100, 100), Direction1: 55}
+	sourceA := &targetSearchTestObject{WorldPosition: types.Ptf(1, 1), Direction1: 11}
+	sourceB := &targetSearchTestObject{WorldPosition: types.Ptf(2, 2), Direction1: 22}
+	sourceC := &targetSearchTestObject{WorldPosition: types.Ptf(3, 3), Direction1: 33}
+	sourceD := &targetSearchTestObject{WorldPosition: types.Ptf(4, 4), Direction1: 44}
+	sourceE := &targetSearchTestObject{WorldPosition: types.Ptf(100, 100), Direction1: 55}
 	candidate := targetSearchTestCandidate4E6EA0(100, 100)
 	arg := targetSearchTestArg4E6EA0(nil)
 	arg.EnemiesOnly = 1
@@ -135,7 +135,7 @@ func TestTargetSearch4E6EF0ReloadsSourceAroundCalls(t *testing.T) {
 	}
 	h.direction = func(pos types.Pointf, dir int16, target types.Pointf) uint32 {
 		calls = append(calls, "direction")
-		if pos != sourceC.PosVec || dir != sourceC.Direction1 || target != candidate.PosVec {
+		if pos != sourceC.WorldPosition || dir != sourceC.Direction1 || target != candidate.WorldPosition {
 			t.Fatalf("direction got %v/%d/%v", pos, dir, target)
 		}
 		arg.Source = sourceD
@@ -218,7 +218,7 @@ func TestTargetSearch4E6EF0Filters(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			source := &targetSearchTestObject{PosVec: types.Ptf(10, 0)}
+			source := &targetSearchTestObject{WorldPosition: types.Ptf(10, 0)}
 			candidate := targetSearchTestCandidate4E6EA0(0, 0)
 			arg := targetSearchTestArg4E6EA0(source)
 			b := behavior{enemy: true, direction: 1, interact: true}

@@ -48,8 +48,8 @@ func UpdateObjectsVelocity5118A0(step float32, r ObjectsVelocityRuntime5118A0) i
 		if obj.ObjFlags&2 != 0 || obj.ObjClass&2 != 0 && r.Action(obj, 67) != 0 {
 			obj.ExternalAccel.Y = 0
 			obj.ExternalAccel.X = 0
-			obj.VelVec.Y = 0
-			obj.VelVec.X = 0
+			obj.HorizontalVelocity.Y = 0
+			obj.HorizontalVelocity.X = 0
 			continue
 		}
 		var targetX float64
@@ -58,25 +58,25 @@ func UpdateObjectsVelocity5118A0(step float32, r ObjectsVelocityRuntime5118A0) i
 			targetY = obj.ExternalAccel.Y // MOV preserves the raw word, including signaling NaNs.
 			targetX = float64(obj.ExternalAccel.X)
 		} else {
-			targetX = objectForceAdd53_52DF80(float64(obj.ExternalAccel.X), objectForceMemory32_52DF80(obj.ForceVec.X))
-			targetY = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(obj.ExternalAccel.Y), objectForceMemory32_52DF80(obj.ForceVec.Y)))
+			targetX = objectForceAdd53_52DF80(float64(obj.ExternalAccel.X), objectForceMemory32_52DF80(obj.MovementForce.X))
+			targetY = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(obj.ExternalAccel.Y), objectForceMemory32_52DF80(obj.MovementForce.Y)))
 		}
-		dragX := objectForceMul53_52DF80(float64(obj.LinearDrag), objectForceMemory32_52DF80(obj.VelVec.X))
-		oldNewX := obj.NewPos.X
+		dragX := objectForceMul53_52DF80(float64(obj.LinearDrag), objectForceMemory32_52DF80(obj.HorizontalVelocity.X))
+		oldNewX := obj.NextPosition.X
 		deltaX := objectForceSub53_52DF80(targetX, dragX)
 		// These FLDS/FMUL operands are reversed for Y in the original, which
 		// matters when a signaling and a quiet NaN have different payloads.
-		dragY := objectForceMul53_52DF80(float64(obj.VelVec.Y), objectForceMemory32_52DF80(obj.LinearDrag))
+		dragY := objectForceMul53_52DF80(float64(obj.HorizontalVelocity.Y), objectForceMemory32_52DF80(obj.LinearDrag))
 		deltaY := experienceSpill32TowardZero(objectForceSub53_52DF80(objectForceMemory32_52DF80(targetY), dragY))
-		obj.VelVec.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(
-			objectForceMul53_52DF80(deltaX, objectForceMemory32_52DF80(step)), objectForceMemory32_52DF80(obj.VelVec.X)))
-		obj.VelVec.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(
-			objectForceMul53_52DF80(float64(deltaY), objectForceMemory32_52DF80(step)), objectForceMemory32_52DF80(obj.VelVec.Y)))
-		ray := types.Rectf{Min: types.Ptf(oldNewX, obj.NewPos.Y)}
+		obj.HorizontalVelocity.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(
+			objectForceMul53_52DF80(deltaX, objectForceMemory32_52DF80(step)), objectForceMemory32_52DF80(obj.HorizontalVelocity.X)))
+		obj.HorizontalVelocity.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(
+			objectForceMul53_52DF80(float64(deltaY), objectForceMemory32_52DF80(step)), objectForceMemory32_52DF80(obj.HorizontalVelocity.Y)))
+		ray := types.Rectf{Min: types.Ptf(oldNewX, obj.NextPosition.Y)}
 		ray.Max.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(
-			objectForceMul53_52DF80(float64(step), objectForceMemory32_52DF80(obj.VelVec.X)), objectForceMemory32_52DF80(obj.NewPos.X)))
+			objectForceMul53_52DF80(float64(step), objectForceMemory32_52DF80(obj.HorizontalVelocity.X)), objectForceMemory32_52DF80(obj.NextPosition.X)))
 		ray.Max.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(
-			objectForceMul53_52DF80(float64(step), objectForceMemory32_52DF80(obj.VelVec.Y)), objectForceMemory32_52DF80(obj.NewPos.Y)))
+			objectForceMul53_52DF80(float64(step), objectForceMemory32_52DF80(obj.HorizontalVelocity.Y)), objectForceMemory32_52DF80(obj.NextPosition.Y)))
 		flags := MapTraceIncludeDoors
 		if obj.ObjFlags.Has(object.FlagAirborne) {
 			flags |= MapTraceIgnoreWindows
@@ -89,15 +89,15 @@ func UpdateObjectsVelocity5118A0(step float32, r ObjectsVelocityRuntime5118A0) i
 			}
 		}
 		if r.Trace(&ray, byte(flags)) != 0 {
-			obj.NewPos.X = ray.Max.X
-			obj.NewPos.Y = ray.Max.Y
+			obj.NextPosition.X = ray.Max.X
+			obj.NextPosition.Y = ray.Max.Y
 		}
-		if obj.ObjFlags&0x4000 == 0 && obj.HealthData != nil && r.Tile(&obj.NewPos) == 6 {
+		if obj.ObjFlags&0x4000 == 0 && obj.HealthData != nil && r.Tile(&obj.NextPosition) == 6 {
 			normal := types.Pointf{}
 			r.Collision(obj, 6, &normal)
 		}
-		dx := math.Abs(objectForceSub53_52DF80(float64(obj.NewPos.X), objectForceMemory32_52DF80(obj.PosVec.X)))
-		dy := experienceSpill32TowardZero(math.Abs(objectForceSub53_52DF80(float64(obj.NewPos.Y), objectForceMemory32_52DF80(obj.PosVec.Y))))
+		dx := math.Abs(objectForceSub53_52DF80(float64(obj.NextPosition.X), objectForceMemory32_52DF80(obj.WorldPosition.X)))
+		dy := experienceSpill32TowardZero(math.Abs(objectForceSub53_52DF80(float64(obj.NextPosition.Y), objectForceMemory32_52DF80(obj.WorldPosition.Y))))
 		if dx > float64(float32(0.01)) || dy > float32(0.01) {
 			r.Sync(obj)
 			r.Coords(obj)

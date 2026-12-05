@@ -263,7 +263,7 @@ func (m clientMinimapView) drawDoor(tile *server.Wall) {
 	if drawable == nil || !minimapDoorVisible(int32(tile.GridX), int32(tile.GridY)) {
 		return
 	}
-	at := m.project(int32(drawable.PosVec.X), int32(drawable.PosVec.Y))
+	at := m.project(int32(drawable.WorldPosition.X), int32(drawable.WorldPosition.Y))
 	offset := client.DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(drawable.AngleOrIdleState)
 	dx, dy := memmap.Int32(0x587000, offset), memmap.Int32(0x587000, offset+4)
 	setMinimapColor(minimapMutedColor())
@@ -313,7 +313,7 @@ func (m clientMinimapView) drawAI() {
 	}
 	for unit := minimapMonsterFirstImpl50AAE0(); unit != nil; unit = minimapMonsterNextImpl50AB10() {
 		setMinimapColor(minimapMutedColor())
-		at := m.projectDebug(unit.PosVec.X, unit.PosVec.Y)
+		at := m.projectDebug(unit.WorldPosition.X, unit.WorldPosition.Y)
 		drawMinimapDot(at[0], at[1], 0)
 	}
 }
@@ -348,7 +348,7 @@ func (m clientMinimapView) drawTrackedObjects(localPlayer *client.Drawable) {
 		*ballTypeIndex = uint32(GetClient().Cli().Things.IndByID("GameBall"))
 	}
 	for item := GetClient().Cli().Objs.FirstMinimapDrawable_459EB0(); item != nil; item = item.NextMinimapDrawable_459EC0(item) {
-		position := [2]int32{int32(item.PosVec.X), int32(item.PosVec.Y)}
+		position := [2]int32{int32(item.WorldPosition.X), int32(item.WorldPosition.Y)}
 		layer := int32(1)
 		if polygon := findMapPolygonAt(&position, 0, false); polygon != nil {
 			layer = int32(polygon.AudioZone)
@@ -423,7 +423,7 @@ func (m clientMinimapView) drawPlayers(local *client.Drawable, localTeam *server
 				continue
 			}
 		}
-		position := [2]int32{int32(drawable.PosVec.X), int32(drawable.PosVec.Y)}
+		position := [2]int32{int32(drawable.WorldPosition.X), int32(drawable.WorldPosition.Y)}
 		polygon := findMapPolygonAt(&position, 0, false)
 		if player == nil || player.StatusFlags&server.PlayerStatusObserver != 0 || polygon != nil && int32(polygon.AudioZone) != m.layer {
 			continue

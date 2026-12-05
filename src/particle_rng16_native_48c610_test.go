@@ -141,7 +141,7 @@ func TestParticleRNG16Original48C610InterleavedStreams(t *testing.T) {
 func TestParticleRNG16Original48C610RealType1Consumption(t *testing.T) {
 	dr, free := alloc.NewHigh(client.Drawable{})
 	defer free()
-	dr.PosVec = image.Pt(300, 400)
+	dr.WorldPosition = image.Pt(300, 400)
 	dr.PreviousPositionX, dr.PreviousPositionY = 299, 399
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(dr)) <= math.MaxUint32 {
 		t.Fatal("real type-1 drawable not above 4 GiB")

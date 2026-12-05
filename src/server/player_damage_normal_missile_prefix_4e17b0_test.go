@@ -49,7 +49,7 @@ func normalMissilePrefixFixture4E17B0(t *testing.T, playerSource bool, kind stri
 	cached.State = PlayerState13
 	cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.5)
 	cached.LastHitKind, cached.LastHitCode = 88, 77
-	missile.PosVec, missile.PrevPos = types.Ptf(11, 22), types.Ptf(33, 44)
+	missile.WorldPosition, missile.PreviousPosition = types.Ptf(11, 22), types.Ptf(33, 44)
 	r.ObserveClear = nil // Neither required nor invoked for an ordinary target.
 	r.DefaultDamage = func(*Object, *Object, *Object, int32, object.DamageType) bool { return true }
 	return
@@ -82,13 +82,13 @@ func TestPlayerDamageNormalMissilePrefix4E17B0(t *testing.T) {
 					}
 					target.InvFirstItem = item
 					blocked := defense == "Reflect front" || defense == "shield" || defense == "GreatSword"
-					previous := missile.PrevPos
+					previous := missile.PreviousPosition
 					exclusion := func(v *Object, hasWeapon bool) bool {
 						if v != missile || hasWeapon != (weapon != nil) || defense == "Reflect front" || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 							t.Fatal("normal missile exclusion skipped the reset or selected the wrong 4/6 set")
 						}
 						events = append(events, "exclude")
-						missile.PrevPos, missile.TypeInd = types.Ptf(99, 77), 777
+						missile.PreviousPosition, missile.TypeInd = types.Ptf(99, 77), 777
 						// These values were cached before the external prefix calls.
 						cached.ArmorAbsorptionBits = math.Float32bits(0.9)
 						cached.Player.ArmorEquip, cached.Player.WeaponEquip = 0, 0
@@ -106,7 +106,7 @@ func TestPlayerDamageNormalMissilePrefix4E17B0(t *testing.T) {
 						if v != target {
 							t.Fatal("wrong direction target")
 						}
-						if pos == missile.PosVec {
+						if pos == missile.WorldPosition {
 							if (defense != "Reflect front" && defense != "Reflect rear") || len(events) != 0 || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 								t.Fatal("Reflect direction preceded the clear marker or followed exclusion")
 							}
@@ -249,14 +249,14 @@ func TestPlayerDamageNormalMissilePrefixLive4E17B0(t *testing.T) {
 						live.Player = &Player{StatusFlags: 3, CameraFollowObj: source, ArmorEquip: 0x1000000, WeaponEquip: 0x400}
 					}
 					var events []string
-					previous := missile.PrevPos
+					previous := missile.PreviousPosition
 					swap := func() { target.UpdateData = unsafe.Pointer(live); cached.LastHitKind, cached.LastHitCode = marker, 777 }
 					exclusion := func(v *Object) bool {
 						if v != missile || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 							t.Fatal("live exclusion skipped entry reset")
 						}
 						events = append(events, "exclude")
-						missile.PrevPos, missile.TypeInd = types.Ptf(99, 77), 777
+						missile.PreviousPosition, missile.TypeInd = types.Ptf(99, 77), 777
 						if stage == "exclude" {
 							swap()
 						}

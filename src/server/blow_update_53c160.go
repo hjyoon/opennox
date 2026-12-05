@@ -75,16 +75,16 @@ func BlowUpdateRaw53C160(source *Object, runtime BlowUpdateRuntime53C160) {
 		return
 	}
 	indexed := runtime.IndexedDirection(int16(source.Direction1))
-	rect := types.Rectf{Min: source.PosVec, Max: source.PosVec}
+	rect := types.Rectf{Min: source.WorldPosition, Max: source.WorldPosition}
 	if indexed.X < 0 {
-		rect.Min.X = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(source.PosVec.X), 400))
+		rect.Min.X = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(source.WorldPosition.X), 400))
 	} else {
-		rect.Max.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(source.PosVec.X), 400))
+		rect.Max.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(source.WorldPosition.X), 400))
 	}
 	if indexed.Y < 0 {
-		rect.Min.Y = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(source.PosVec.Y), 400))
+		rect.Min.Y = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(source.WorldPosition.Y), 400))
 	} else {
-		rect.Max.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(source.PosVec.Y), 400))
+		rect.Max.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(source.WorldPosition.Y), 400))
 	}
 	runtime.EachInRect(rect, func(candidate *Object) bool {
 		BlowCandidateRaw53C240(candidate, source, runtime)
@@ -100,8 +100,8 @@ func BlowCandidateRaw53C240(candidate, source *Object, runtime BlowUpdateRuntime
 	if candidate.ObjFlags.Has(object.FlagDestroyed) || candidate.ObjClass.Has(object.ClassImmobile) {
 		return
 	}
-	dx := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(candidate.PosVec.X), objectForceMemory32_52DF80(source.PosVec.X)))
-	dyWide := objectForceSub53_52DF80(float64(candidate.PosVec.Y), objectForceMemory32_52DF80(source.PosVec.Y))
+	dx := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(candidate.WorldPosition.X), objectForceMemory32_52DF80(source.WorldPosition.X)))
+	dyWide := objectForceSub53_52DF80(float64(candidate.WorldPosition.Y), objectForceMemory32_52DF80(source.WorldPosition.Y))
 	dy := experienceSpill32TowardZero(dyWide)
 	squareY := objectForceMul53_52DF80(dyWide, float64(dy))
 	squareX := objectForceMul53_52DF80(float64(dx), float64(dx))
@@ -129,10 +129,10 @@ func BlowCandidateRaw53C240(candidate, source *Object, runtime BlowUpdateRuntime
 	}
 	cosine := objectForceMemory32_52DF80(read(int32(int16(source.Direction1)) * 2))
 	x := objectForceMul53_52DF80(factor, cosine)
-	candidate.ForceVec.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(candidate.ForceVec.X)))
+	candidate.MovementForce.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(x, objectForceMemory32_52DF80(candidate.MovementForce.X)))
 	sine := objectForceMemory32_52DF80(read(int32(int16(source.Direction1))*2 + 1))
 	y := objectForceMul53_52DF80(factor, sine)
-	candidate.ForceVec.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(candidate.ForceVec.Y)))
+	candidate.MovementForce.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(candidate.MovementForce.Y)))
 }
 
 func blowUpdateNative53C160(source *Object, deps blowUpdateDeps53C160) {

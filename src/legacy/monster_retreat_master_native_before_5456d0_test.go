@@ -19,7 +19,7 @@ func TestMonsterRetreatMasterNativeLayout5456D0(t *testing.T) {
 	// Keep the existing independent EXT-layout guard as well as every field.
 	TestMonsterDodgeablesNativeLayout547C50(t)
 	prefix := unsafe.Offsetof(unit.ScriptPickup) + unsafe.Sizeof(unit.ScriptPickup)
-	want := [11]uintptr{unsafe.Offsetof(unit.ObjOwner), unsafe.Offsetof(unit.UpdateData), unsafe.Offsetof(unit.PosVec), unsafe.Offsetof(unit.HealthData), prefix, unsafe.Offsetof(update.FollowRange), unsafe.Offsetof(update.ResumeLevel), unsafe.Offsetof(update.StatusFlags), unsafe.Sizeof(item), unsafe.Offsetof(item.Args), unsafe.Offsetof(item.Started)}
+	want := [11]uintptr{unsafe.Offsetof(unit.ObjOwner), unsafe.Offsetof(unit.UpdateData), unsafe.Offsetof(unit.WorldPosition), unsafe.Offsetof(unit.HealthData), prefix, unsafe.Offsetof(update.FollowRange), unsafe.Offsetof(update.ResumeLevel), unsafe.Offsetof(update.StatusFlags), unsafe.Sizeof(item), unsafe.Offsetof(item.Args), unsafe.Offsetof(item.Started)}
 	if got := retreatMasterOriginalLayout5456D0(); got != want {
 		t.Fatal("independent native C/Go object/MUD/action layout", got, want)
 	}
@@ -42,7 +42,7 @@ func TestMonsterRetreatMasterNativeCBefore5456D0(t *testing.T) {
 	TestMonsterRetreatMasterNativeLayout5456D0(t)
 	TestMonsterRetreatPredicatesNativeLayout545520(t)
 	s, unit, update, owner := monsterMainBlockLegacyFixture547210(t)
-	unit.PosVec, owner.PosVec = types.Ptf(0, 0), types.Ptf(200, 0)
+	unit.WorldPosition, owner.WorldPosition = types.Ptf(0, 0), types.Ptf(200, 0)
 	unit.ObjOwner = owner
 	unit.HealthData.Cur, unit.HealthData.Max = 10, 100
 	unit.Buffs = 0x20000000

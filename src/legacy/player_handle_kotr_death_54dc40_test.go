@@ -172,7 +172,7 @@ func TestPlayerHandleKotrDeath54DC40CgoNativeCrownTeamEntry(t *testing.T) {
 	defer fs()
 	drops := 0
 	server.RegisterObjectDrop("KotR54DC40DeclaredDropBoundary", unsafe.Pointer(slot), func(owner, item *server.Object, point *types.Pointf) int32 {
-		if owner != units[0] || item != crowns[0] || point != &units[0].PosVec {
+		if owner != units[0] || item != crowns[0] || point != &units[0].WorldPosition {
 			t.Fatal("native crown drop identity")
 		}
 		drops++

@@ -57,7 +57,7 @@ func observeWeaponlessPlayerExplosionOriginalNative(t *testing.T, c weaponlessPl
 	*v = Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(u), HealthData: hp}
 	source, f := alloc.NewHigh(Object{})
 	frees = append(frees, f)
-	*source = Object{TypeInd: c.SourceType, ObjClass: c.SourceClass, PosVec: types.Pointf{X: 100}, PrevPos: types.Pointf{X: 100}}
+	*source = Object{TypeInd: c.SourceType, ObjClass: c.SourceClass, WorldPosition: types.Pointf{X: 100}, PreviousPosition: types.Pointf{X: 100}}
 	sourceInfo, f := alloc.NewHigh(Player{})
 	frees = append(frees, f)
 	*sourceInfo = Player{}
@@ -106,7 +106,7 @@ func observeWeaponlessPlayerExplosionOriginalNative(t *testing.T, c weaponlessPl
 			return false
 		},
 		BlockDirection: func(got *Object, point types.Pointf) bool {
-			if got != v || point != source.PrevPos {
+			if got != v || point != source.PreviousPosition {
 				t.Fatal("changed direction service arguments")
 			}
 			directions++

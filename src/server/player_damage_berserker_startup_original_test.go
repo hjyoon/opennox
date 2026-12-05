@@ -81,7 +81,7 @@ func testPhysicalStartupOriginalRows4E17B0(t *testing.T, rows []berserkerStartup
 				source.TypeInd, source.ObjClass, source.ObjSubClass = 1343, object.ClassMonster, 0x11012
 				source.UpdateData = unsafe.Pointer(selfWeaponElectricAllocOriginal(t, MonsterUpdateData{}))
 			}
-			source.PrevPos = types.Ptf(44, 19)
+			source.PreviousPosition = types.Ptf(44, 19)
 			target := makePlayer()
 			var carry, marker, kind *uint32
 			if in.Player {

@@ -24,8 +24,8 @@ func ComplexObjectSendNative518960(player int32, unit *Object, report int32, run
 	packet[0] = 48
 	binary.LittleEndian.PutUint16(packet[3:], unit.TypeInd)
 	binary.LittleEndian.PutUint16(packet[1:], uint16(runtime.UnitCode(unit)))
-	binary.LittleEndian.PutUint16(packet[5:], uint16(runtime.FloatToInt(unit.PosVec.X)))
-	y := runtime.FloatToInt(unit.PosVec.Y)
+	binary.LittleEndian.PutUint16(packet[5:], uint16(runtime.FloatToInt(unit.WorldPosition.X)))
+	y := runtime.FloatToInt(unit.WorldPosition.Y)
 	update := (*MonsterUpdateData)(unit.UpdateData)
 	binary.LittleEndian.PutUint16(packet[7:], uint16(y))
 	packet[9] = uint8(runtime.Animation(unit))

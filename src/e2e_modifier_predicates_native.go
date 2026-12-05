@@ -124,7 +124,7 @@ func init() {
 				fail("actual stock Troll constructor required")
 				return true
 			}
-			noxServer.CreateObjectAt(target, host, host.PosVec.Add(types.Ptf(32, 0)))
+			noxServer.CreateObjectAt(target, host, host.WorldPosition.Add(types.Ptf(32, 0)))
 			noxServer.ObjectsAddPending()
 			hostHP, targetHP = host.HealthData.Cur, target.HealthData.Cur
 			e2eLog.Printf("MODIFIER NATIVE C PREPARED: inv=%s/%d/%d grip=%s/%d/%d constructor-and-placement=actual private-parsed-copies-configured=true original-placeholders-disabled=true original-descriptors=unchanged", inversion.Name(), inversion.Index(), inversion.DefendCollide.IntArg, grip.Name(), grip.Index(), grip.DefendCollide.IntArg)

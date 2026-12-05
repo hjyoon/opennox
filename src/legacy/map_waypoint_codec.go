@@ -26,7 +26,7 @@ func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region unsafe.Poi
 			if region == nil {
 				return true
 			}
-			return mapWallRegionContains(int32(wp.PosVec.X), int32(wp.PosVec.Y), (*[8]int32)(region))
+			return mapWallRegionContains(int32(wp.WorldPosition.X), int32(wp.WorldPosition.Y), (*[8]int32)(region))
 		})
 	}
 	hooks := mapWaypointReadHooks506260{
@@ -157,10 +157,10 @@ func mapWriteWaypoints506260(cf *cryptfile.CryptFile, first *server.Waypoint, ac
 		if err := cf.WriteU32(wp.Index); err != nil {
 			return err
 		}
-		if err := cf.WriteU32(math.Float32bits(wp.PosVec.X)); err != nil {
+		if err := cf.WriteU32(math.Float32bits(wp.WorldPosition.X)); err != nil {
 			return err
 		}
-		if err := cf.WriteU32(math.Float32bits(wp.PosVec.Y)); err != nil {
+		if err := cf.WriteU32(math.Float32bits(wp.WorldPosition.Y)); err != nil {
 			return err
 		}
 		if err := cf.WriteString8(wp.Name()); err != nil {

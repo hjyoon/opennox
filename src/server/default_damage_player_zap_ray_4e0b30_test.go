@@ -52,7 +52,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRaySignedTail(t *testing.T) {
 							return false // A non-melee ray has no second friendly-hit gate.
 						}
 						r.BuffOff = func(victim *Object, id EnchantID) {
-							if victim != target || id != 0 || victim.DamageOrigin != ray.PrevPos || victim.DamageSource != nil || *ud != before {
+							if victim != target || id != 0 || victim.DamageOrigin != ray.PreviousPosition || victim.DamageSource != nil || *ud != before {
 								t.Fatal("default ray BuffOff/marker order")
 							}
 							events = append(events, "buff")
@@ -391,7 +391,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayLiveHurt(t *testing.T) {
 			r.DamageClear = func(*Object, int32) { calls++ }
 			DefaultDamageWorld4E0B30(target, source, ray, 27, object.DamageZapRay, r)
 			fault := mutation == "nil update" || mutation == "missing hurt"
-			if (why != "") != fault || (calls == 0) != fault || calls > 1 || target.DamageSource != ray || target.DamageOrigin != ray.PrevPos || target.DamageFrame != 1400 {
+			if (why != "") != fault || (calls == 0) != fault || calls > 1 || target.DamageSource != ray || target.DamageOrigin != ray.PreviousPosition || target.DamageFrame != 1400 {
 				t.Fatalf("live class/hurt fault=%s reason=%q calls=%d", mutation, why, calls)
 			}
 		})
@@ -541,7 +541,7 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayEarlyGatesAndBoundary(t *testing.T)
 				if attributed == nil {
 					attributed = source
 				}
-				wantPos := attributed.PrevPos
+				wantPos := attributed.PreviousPosition
 				if source == nil {
 					wantPos = types.Pointf{}
 				}

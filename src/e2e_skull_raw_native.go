@@ -54,7 +54,7 @@ func init() {
 				fail("stock native ArrowTrap1 and52-byte update required")
 				return true
 			}
-			noxServer.CreateObjectAt(source, nil, types.Ptf(host.PosVec.X+32, host.PosVec.Y))
+			noxServer.CreateObjectAt(source, nil, types.Ptf(host.WorldPosition.X+32, host.WorldPosition.Y))
 			source.Update = nil
 			source.ObjFlags |= object.FlagEnabled | object.FlagNoCollide
 			source.Shape.Kind, source.Shape.Circle.Radius = server.ShapeKindCircle, 14
@@ -79,7 +79,7 @@ func init() {
 				e2eLog.Printf("SKULL RAW NATIVE C ENTRY: entry=%d source=%p update=%p default-world=true prepared-stock=ArrowTrap1", entry, source, source.UpdateData)
 				return value, true
 			}
-			if !noxServer.IsEnemyTo(source, host) || !noxServer.MapTraceVision(host, source) || legacy.Nox_server_testTwoPointsAndDirection_4E6E50(source.PosVec, int16(source.Direction1), host.PosVec)&1 == 0 {
+			if !noxServer.IsEnemyTo(source, host) || !noxServer.MapTraceVision(host, source) || legacy.Nox_server_testTwoPointsAndDirection_4E6E50(source.WorldPosition, int16(source.Direction1), host.WorldPosition)&1 == 0 {
 				fail("independent real hostility/map/facing controls")
 				return true
 			}
@@ -113,7 +113,7 @@ func init() {
 				if !active || unit != source && unit != control {
 					return
 				}
-				if !returned || id != 889 || kind != 0 || position != unit.PosVec || unit.Flags().Has(object.FlagDestroyed) {
+				if !returned || id != 889 || kind != 0 || position != unit.WorldPosition || unit.Flags().Has(object.FlagDestroyed) {
 					fail("actual queued audio identity and after-entry observation")
 					return
 				}
@@ -129,11 +129,11 @@ func init() {
 				fail("independent audio control source")
 				return true
 			}
-			noxServer.CreateObjectAt(control, nil, types.Ptf(source.PosVec.X, source.PosVec.Y+24))
+			noxServer.CreateObjectAt(control, nil, types.Ptf(source.WorldPosition.X, source.WorldPosition.Y+24))
 			noxServer.Audio.EventObj(889, control, 0, 0)
 			verifyProjectile := func() bool {
 				p := noxServer.Objs.Pending
-				if p == nil || p.ObjOwner != source || uint32(p.TypeInd) != id || p.CollideData == nil || p.Direction1 != 0 || p.Direction2 != 0 || p.PosVec != types.Ptf(source.PosVec.X+18, source.PosVec.Y) || p.VelVec.X != p.SpeedCur || p.VelVec.Y != 0 {
+				if p == nil || p.ObjOwner != source || uint32(p.TypeInd) != id || p.CollideData == nil || p.Direction1 != 0 || p.Direction2 != 0 || p.WorldPosition != types.Ptf(source.WorldPosition.X+18, source.WorldPosition.Y) || p.HorizontalVelocity.X != p.SpeedCur || p.HorizontalVelocity.Y != 0 {
 					fail("actual C-created stock projectile owner/position/direction/velocity")
 					return false
 				}

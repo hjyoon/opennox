@@ -80,7 +80,7 @@ func TestMonsterConfusedPublicCComposition545140(t *testing.T) {
 			t.Cleanup(freeDef)
 			unit.ObjSubClass = object.SubClass(0x80)
 			unit.Direction1, unit.Direction2 = server.Dir16(input.Direction), 0xbabe
-			unit.PosVec = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
+			unit.WorldPosition = types.Ptf(math.Float32frombits(input.Position[0]), math.Float32frombits(input.Position[1]))
 			update.MonsterDef = def
 			update.StatusFlags = 0
 			if input.Melee != 0 {

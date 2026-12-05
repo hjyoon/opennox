@@ -141,7 +141,7 @@ func drawDoor_4BC9E0(viewport *noxrender.Viewport, drawable *client.Drawable) in
 		lockOverlay.GoldLockSWImage = Nox_xxx_gLoadImg("DoorLockGoldSW").C()
 		lockOverlay.GoldLockSEImage = Nox_xxx_gLoadImg("DoorLockGoldSE").C()
 	}
-	doorWorldPosition := image.Pt(int(int32(drawable.PosVec.X)), int(int32(drawable.PosVec.Y)))
+	doorWorldPosition := image.Pt(int(int32(drawable.WorldPosition.X)), int(int32(drawable.WorldPosition.Y)))
 	doorScreenPosition := viewport.ToScreenPos(doorWorldPosition)
 	// GAME.EXE 004BCA95 and 004BCA98 apply the lock image's base anchor.
 	lockScreenX, lockScreenY := int32(doorScreenPosition.X)-64, int32(doorScreenPosition.Y)-79

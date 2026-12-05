@@ -24,13 +24,13 @@ func CastFireball52C790(spellID int32, firing *Object, level int32, rt SpellFire
 	radius := float64(firing.Shape.Circle.Radius)
 	twiceRadius := objectForceAdd53_52DF80(radius, radius)
 	direction := rt.Direction(int16(firing.Direction1))
-	ray := types.Rectf{Min: firing.PosVec}
+	ray := types.Rectf{Min: firing.WorldPosition}
 	x := experienceSpill32TowardZero(objectForceAdd53_52DF80(
-		objectForceMul53_52DF80(twiceRadius, objectForceMemory32_52DF80(direction.X)), objectForceMemory32_52DF80(firing.PosVec.X)))
-	ray.Max.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(x), objectForceMemory32_52DF80(firing.VelVec.X)))
+		objectForceMul53_52DF80(twiceRadius, objectForceMemory32_52DF80(direction.X)), objectForceMemory32_52DF80(firing.WorldPosition.X)))
+	ray.Max.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(x), objectForceMemory32_52DF80(firing.HorizontalVelocity.X)))
 	y := objectForceAdd53_52DF80(
-		objectForceMul53_52DF80(twiceRadius, objectForceMemory32_52DF80(direction.Y)), objectForceMemory32_52DF80(firing.PosVec.Y))
-	ray.Max.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(firing.VelVec.Y)))
+		objectForceMul53_52DF80(twiceRadius, objectForceMemory32_52DF80(direction.Y)), objectForceMemory32_52DF80(firing.WorldPosition.Y))
+	ray.Max.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(y, objectForceMemory32_52DF80(firing.HorizontalVelocity.Y)))
 	if !rt.Trace(&ray) {
 		ray.Max = ray.Min
 	}
@@ -40,11 +40,11 @@ func CastFireball52C790(spellID int32, firing *Object, level int32, rt SpellFire
 	// FST stores speed without popping the retained PC53 product.
 	projectile.SpeedCur = experienceSpill32TowardZero(speed)
 	xSpeed := experienceSpill32TowardZero(objectForceMul53_52DF80(speed, objectForceMemory32_52DF80(direction.X)))
-	projectile.VelVec.X = xSpeed
+	projectile.HorizontalVelocity.X = xSpeed
 	ySpeed := objectForceMul53_52DF80(speed, objectForceMemory32_52DF80(direction.Y))
-	projectile.VelVec.Y = experienceSpill32TowardZero(ySpeed)
-	projectile.VelVec.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(xSpeed), objectForceMemory32_52DF80(firing.VelVec.X)))
-	projectile.VelVec.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(ySpeed, objectForceMemory32_52DF80(firing.VelVec.Y)))
+	projectile.HorizontalVelocity.Y = experienceSpill32TowardZero(ySpeed)
+	projectile.HorizontalVelocity.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(xSpeed), objectForceMemory32_52DF80(firing.HorizontalVelocity.X)))
+	projectile.HorizontalVelocity.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(ySpeed, objectForceMemory32_52DF80(firing.HorizontalVelocity.Y)))
 	// Direction is reloaded after every world service and stored to both words.
 	finalDirection := firing.Direction1
 	projectile.Direction1, projectile.Direction2 = finalDirection, finalDirection

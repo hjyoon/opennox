@@ -19,7 +19,7 @@ func newDirectedVisionMap(t *testing.T) *Server {
 }
 
 func directedVisionUnit(pos types.Pointf) *Object {
-	u := &Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagActive, PosVec: pos, NewPos: pos}
+	u := &Object{ObjClass: object.ClassPlayer, ObjFlags: object.FlagActive, WorldPosition: pos, NextPosition: pos}
 	u.Shape.Kind = ShapeKindCircle
 	u.Shape.Circle.Radius, u.Shape.Circle.RadiusSquared = 4, 16
 	return u
@@ -37,7 +37,7 @@ func TestMapTraceVisionDirectedIndexedObstacles(t *testing.T) {
 					}
 					point := from.Add(to.Sub(from).Mul(0.25))
 					want := true
-					it := &Object{ObjClass: object.ClassObstacle, ObjFlags: object.FlagActive | object.FlagShadow, PosVec: point, NewPos: point}
+					it := &Object{ObjClass: object.ClassObstacle, ObjFlags: object.FlagActive | object.FlagShadow, WorldPosition: point, NextPosition: point}
 					it.Shape.Kind = ShapeKindBox
 					it.Shape.Box.Width, it.Shape.Box.Height = 16, 16
 					it.Shape.Box.Calc()
@@ -45,7 +45,7 @@ func TestMapTraceVisionDirectedIndexedObstacles(t *testing.T) {
 					case "box-on-ray":
 						want = false
 					case "box-off-ray":
-						it.PosVec.Y = 696 - point.Y
+						it.WorldPosition.Y = 696 - point.Y
 					case "box-not-shadow":
 						it.ObjFlags &^= object.FlagShadow
 					case "circle-on-ray", "circle-off-ray":
@@ -53,7 +53,7 @@ func TestMapTraceVisionDirectedIndexedObstacles(t *testing.T) {
 						it.Shape.Circle.Radius, it.Shape.Circle.RadiusSquared = 8, 64
 						want = kind == "circle-off-ray"
 						if want {
-							it.PosVec.Y = 696 - point.Y
+							it.WorldPosition.Y = 696 - point.Y
 						}
 					case "door-on-ray", "door-off-ray", "door-open-subclass":
 						it.ObjClass = object.ClassDoor
@@ -62,7 +62,7 @@ func TestMapTraceVisionDirectedIndexedObstacles(t *testing.T) {
 							dir = 16
 						}
 						dims := DoorSize(dir)
-						it.PosVec = point.Sub(types.Ptf(float32(dims.X)*0.4375, float32(dims.Y)*0.4375))
+						it.WorldPosition = point.Sub(types.Ptf(float32(dims.X)*0.4375, float32(dims.Y)*0.4375))
 						data := new([4]uint32)
 						data[3] = uint32(dir)
 						it.UpdateData = unsafe.Pointer(data)
@@ -70,7 +70,7 @@ func TestMapTraceVisionDirectedIndexedObstacles(t *testing.T) {
 						it.Shape.Circle.Radius, it.Shape.Circle.RadiusSquared = 32, 1024
 						want = kind != "door-on-ray"
 						if kind == "door-off-ray" {
-							it.PosVec.Y = 696 - point.Y - float32(dims.Y)*0.4375
+							it.WorldPosition.Y = 696 - point.Y - float32(dims.Y)*0.4375
 						}
 						if kind == "door-open-subclass" {
 							it.ObjSubClass = 4
@@ -78,7 +78,7 @@ func TestMapTraceVisionDirectedIndexedObstacles(t *testing.T) {
 					case "unsupported-shape":
 						it.Shape.Kind = ShapeKindNone
 					}
-					it.NewPos = it.PosVec
+					it.NextPosition = it.WorldPosition
 					u, target := directedVisionUnit(from), directedVisionUnit(to)
 					if reverse {
 						u, target = target, u
@@ -86,11 +86,11 @@ func TestMapTraceVisionDirectedIndexedObstacles(t *testing.T) {
 					s.Map.AddObjectToIndex(u)
 					s.Map.AddObjectToIndex(target)
 					s.Map.AddObjectToIndex(it)
-					if !s.MapTraceRayAt(u.PosVec, target.PosVec, nil, nil, 9) {
+					if !s.MapTraceRayAt(u.WorldPosition, target.WorldPosition, nil, nil, 9) {
 						t.Fatal("empty wall map fixture is blocked")
 					}
 					if got := s.MapTraceVision(u, target); got != want {
-						t.Fatalf("indexed visibility=%t want=%t source=%v target=%v obstacle=%v shape=%v", got, want, u.PosVec, target.PosVec, it.PosVec, it.Shape.Kind)
+						t.Fatalf("indexed visibility=%t want=%t source=%v target=%v obstacle=%v shape=%v", got, want, u.WorldPosition, target.WorldPosition, it.WorldPosition, it.Shape.Kind)
 					}
 					if got := s.CanInteract(u, target, 0); got != want {
 						t.Fatalf("CanInteract=%t want=%t", got, want)

@@ -122,7 +122,7 @@ func TestSpellMoonglowPublicCNativeComposition531A00(t *testing.T) {
 	}
 	info.Player.CursorVec = image.Pt(123, 456)
 	data.Data.Player = &info.Player
-	source.Object = server.Object{ObjClass: object.ClassPlayer, TypeInd: 713, UpdateData: unsafe.Pointer(&data.Data), PosVec: types.Ptf(100, 200)}
+	source.Object = server.Object{ObjClass: object.ClassPlayer, TypeInd: 713, UpdateData: unsafe.Pointer(&data.Data), WorldPosition: types.Ptf(100, 200)}
 	if mode == "player-cursor" {
 		info.Player.StatusFlags = 0x10
 	}
@@ -202,7 +202,7 @@ func TestSpellMoonglowPublicCNativeComposition531A00(t *testing.T) {
 				if mode == "player-cursor" {
 					point = types.Ptf(123, 456)
 				}
-				if visual == nil || visual.PosVec != point || visual.ObjOwner != &source.Object || source.Object.OwnedFirst != visual || s.Objs.Pending != visual || visual.LifetimeStartFrame != 142 {
+				if visual == nil || visual.WorldPosition != point || visual.ObjOwner != &source.Object || source.Object.OwnedFirst != visual || s.Objs.Pending != visual || visual.LifetimeStartFrame != 142 {
 					t.Fatal("actual allocation/create-at/native ownership")
 				}
 				if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(visual.CObj()) <= 0xffffffff {

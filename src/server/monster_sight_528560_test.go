@@ -20,9 +20,9 @@ func TestMonsterSightFacingConeMatchesGAMEEXE(t *testing.T) {
 		t.Fatal("strict facing test accepted the acquisition boundary")
 	}
 
-	observer.PosVec = types.Ptf(1000, 1000)
+	observer.WorldPosition = types.Ptf(1000, 1000)
 	observer.Direction1 = 58
-	target.PosVec = types.Ptf(847.0098, 1121.42236)
+	target.WorldPosition = types.Ptf(847.0098, 1121.42236)
 	// GAME.EXE 00533360 accepts this target after storing the denominator.
 	if !s.CanSeeDir(observer, target) {
 		t.Fatal("strict facing test missed a target inside the cone")
@@ -33,12 +33,12 @@ func TestMonsterSightSelectEnemyUsesStoredDistance(t *testing.T) {
 	s := new(Server)
 	monster := func(pos types.Pointf, team TeamID) *Object {
 		return &Object{
-			ObjClass:   object.ClassMonster,
-			TypeInd:    1,
-			PosVec:     pos,
-			TeamVal:    ObjectTeam{ID: team},
-			HealthData: &HealthData{Cur: 10, Max: 10},
-			UpdateData: unsafe.Pointer(new(MonsterUpdateData)),
+			ObjClass:      object.ClassMonster,
+			TypeInd:       1,
+			WorldPosition: pos,
+			TeamVal:       ObjectTeam{ID: team},
+			HealthData:    &HealthData{Cur: 10, Max: 10},
+			UpdateData:    unsafe.Pointer(new(MonsterUpdateData)),
 		}
 	}
 	unit := monster(types.Ptf(1000, 1000), 1)
@@ -59,23 +59,23 @@ func TestMonsterSightSelectEnemyUsesStoredDistance(t *testing.T) {
 	}
 	// The replacement scan compares the second target against the same
 	// rounded-down score, so it can replace the later slot.
-	if got := ud.SightTargetReplacementIndex_5287B0(unit.PosVec, types.Ptf(1100, 1100)); got != 1 {
+	if got := ud.SightTargetReplacementIndex_5287B0(unit.WorldPosition, types.Ptf(1100, 1100)); got != 1 {
 		t.Fatalf("replacement index = %d, want 1", got)
 	}
 }
 
 func TestMonsterSightRetentionBoundaries(t *testing.T) {
-	unit := &Object{PosVec: types.Ptf(1000, 1000), PrevPos: types.Ptf(990, 970)}
-	target := &Object{PosVec: types.Ptf(1280, 1000)}
+	unit := &Object{WorldPosition: types.Ptf(1000, 1000), PreviousPosition: types.Ptf(990, 970)}
+	target := &Object{WorldPosition: types.Ptf(1280, 1000)}
 	if !unit.MonsterSightKeepsPosition5281F0(target, 250) {
 		t.Fatal("lost sight at the inclusive retention and movement boundaries")
 	}
-	target.PosVec.X += 0.001
+	target.WorldPosition.X += 0.001
 	if unit.MonsterSightKeepsPosition5281F0(target, 250) {
 		t.Fatal("retained a target past the sight retention range")
 	}
-	target.PosVec.X = 1280
-	unit.PrevPos.Y -= 0.001
+	target.WorldPosition.X = 1280
+	unit.PreviousPosition.Y -= 0.001
 	if unit.MonsterSightKeepsPosition5281F0(target, 250) {
 		t.Fatal("retained a target after the observer moved past the limit")
 	}

@@ -29,7 +29,7 @@ func TestMonsterMainDodge547210ActualLegacyBinding(t *testing.T) {
 			want := mode == "incoming"
 			switch mode {
 			case "outgoing":
-				missile.VelVec.X = 4
+				missile.HorizontalVelocity.X = 4
 			case "own-missile":
 				missile.ObjOwner = unit
 			case "noncoop":
@@ -66,9 +66,9 @@ func TestMonsterMainDodge547210ActualLegacyBinding(t *testing.T) {
 			}
 			// The independently restored live action must consume that stack;
 			// this verifies velocity scheduling, not actual world movement.
-			if !srv.MonsterActionDodge544640(unit) || unit.VelVec.X != 0 ||
-				math.Abs(float64(unit.VelVec.Y)) < 9.9 || float64(unit.VelVec.Y)*float64(destination.Y-300) <= 0 {
-				t.Fatalf("real dodge action did not use native destination: velocity=%v", unit.VelVec)
+			if !srv.MonsterActionDodge544640(unit) || unit.HorizontalVelocity.X != 0 ||
+				math.Abs(float64(unit.HorizontalVelocity.Y)) < 9.9 || float64(unit.HorizontalVelocity.Y)*float64(destination.Y-300) <= 0 {
+				t.Fatalf("real dodge action did not use native destination: velocity=%v", unit.HorizontalVelocity)
 			}
 		})
 	}

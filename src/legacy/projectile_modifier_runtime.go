@@ -24,7 +24,7 @@ func registerProjectileModifiers(readiness, recoil, speed unsafe.Pointer) {
 
 func applyModifierRecoil4E0640(effect *server.ModifierEff, weapon, _, target *server.Object, _ unsafe.Pointer) {
 	if effect != nil && weapon != nil && target != nil {
-		applyForceExport52DF80(target, unsafe.Pointer(&weapon.PosVec), effect.AttackPreHit.FloatArg)
+		applyForceExport52DF80(target, unsafe.Pointer(&weapon.WorldPosition), effect.AttackPreHit.FloatArg)
 	}
 }
 

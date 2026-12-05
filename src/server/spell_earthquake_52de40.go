@@ -85,7 +85,7 @@ func (s *Server) earthquakeCastDeps52DE40(runtime EarthquakeCastRuntime52DE40) e
 		balance:    func(key string) float32 { return float32(s.Balance.Float(key)) },
 		indexed:    func(key string, index int32) float32 { return float32(s.Balance.FloatInd(key, int(index))) },
 		circle: func(caster *Object, radius float32, callback func(*Object)) {
-			s.Map.EachObjInCircle(caster.PosVec, radius, func(target *Object) bool {
+			s.Map.EachObjInCircle(caster.WorldPosition, radius, func(target *Object) bool {
 				callback(target)
 				return true // original iterator ignores the damage callback's return
 			})
@@ -98,7 +98,7 @@ func (s *Server) earthquakeCastDeps52DE40(runtime EarthquakeCastRuntime52DE40) e
 		},
 		castSound: func(id int32) sound.ID { return s.Spells.DefByInd(spell.ID(id)).GetCastSound() },
 		audio:     func(id sound.ID, caster *Object, kind int, code uint32) { s.Audio.EventObj(id, caster, kind, code) },
-		quake:     func(caster *Object, jiggle int32) { s.Nox_xxx_earthquakeSend_4D9110(caster.PosVec, int(jiggle)) },
+		quake:     func(caster *Object, jiggle int32) { s.Nox_xxx_earthquakeSend_4D9110(caster.WorldPosition, int(jiggle)) },
 	}
 }
 

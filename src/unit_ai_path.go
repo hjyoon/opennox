@@ -527,8 +527,8 @@ func (s *Server) adjustPathStartFromWall_50C8D0(obj *server.Object, gpos *ntype.
 func aiPathPreCheckWallStep50C8D0(obj *server.Object, gpos *ntype.Point32) {
 	centerX := float64(gpos.X)*23.0 + 11.5
 	centerY := float32(float64(gpos.Y)*23.0 + 11.5)
-	dx := float64(obj.PosVec.X) - centerX
-	dy := float32(float64(obj.PosVec.Y) - float64(centerY))
+	dx := float64(obj.WorldPosition.X) - centerX
+	dy := float32(float64(obj.WorldPosition.Y) - float64(centerY))
 
 	useX := math.IsNaN(dx) || math.IsNaN(float64(dy)) || math.Abs(float64(dy)) < math.Abs(dx)
 	if useX {
@@ -577,13 +577,13 @@ func aiPathTileProbe50C830(x, y int32, tileAt func(types.Pointf) int) int32 {
 
 func (s *Server) buildPathToPoint_50B9A0(path []types.Pointf, creature *server.Object, destination *types.Pointf) int {
 	creature.UpdateDataMonster().PathTraversalCount = 0
-	s.searchCreaturePath_50BA00(false, creature, &creature.PosVec, destination, nil, 0)
+	s.searchCreaturePath_50BA00(false, creature, &creature.WorldPosition, destination, nil, 0)
 	return s.AI.Paths.CopyDetailedSearchPath(path)
 }
 
 func (s *Server) BuildRetreatPath_50CA00(path []types.Pointf, creature *server.Object, avoidPoint *types.Pointf) int {
 	creature.UpdateDataMonster().PathTraversalCount = 0
-	s.searchCreaturePath_50BA00(true, creature, &creature.PosVec, avoidPoint, s.AI.Paths.HasNoEnemiesAround, 6)
+	s.searchCreaturePath_50BA00(true, creature, &creature.WorldPosition, avoidPoint, s.AI.Paths.HasNoEnemiesAround, 6)
 	return s.AI.Paths.CopyDetailedSearchPath(path)
 }
 

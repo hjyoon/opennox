@@ -5,7 +5,7 @@ import "math"
 const objectColliderLimit4E7410 = 85.0
 
 type objectColliderState4E7410 interface {
-	objectColliderState4E7290
+	colliderAtCurrentPosition
 	colliderFlagsByte4E7410() uint8
 	colliderMinXBits4E7410() uint32
 	colliderMinYBits4E7410() uint32
@@ -23,15 +23,15 @@ func objectColliderExtentBelowLimit4E7410(maxBits, minBits uint32) bool {
 	return !(maxValue-minValue >= objectColliderLimit4E7410)
 }
 
-// objectColliderAllowed4E7410 preserves the control flow at 004E7410. The
+// colliderBoundsAllowed_4E7410 follows PE32 file offset 0x0E7410. The
 // low-byte NoCollide flag accepts the object without refreshing or reading its
 // bounds. Otherwise current-position bounds are refreshed first, width is
 // tested before height, and a failed width test short-circuits the height read.
-func objectColliderAllowed4E7410[T objectColliderState4E7410](obj T) bool {
+func colliderBoundsAllowed_4E7410[T objectColliderState4E7410](obj T) bool {
 	if obj.colliderFlagsByte4E7410()&0x40 != 0 {
 		return true
 	}
-	objectUpdateCollider4E7290(obj)
+	updateColliderAtCurrentPosition_4E7290(obj)
 	if !objectColliderExtentBelowLimit4E7410(
 		obj.colliderMaxXBits4E7410(), obj.colliderMinXBits4E7410(),
 	) {

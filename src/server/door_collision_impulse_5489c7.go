@@ -18,8 +18,8 @@ func collisionSqrt53_5488B0(value float64) float64 {
 func applyDoorCollisionImpulse5489C7(obj *Object, normal types.Pointf, penetration float32, spring func() float32) {
 	mul, add := objectForceMul53_52DF80, objectForceAdd53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
-	y := -mul(float64(normal.Y), memory(obj.VelVec.Y))
-	x := -mul(float64(normal.X), memory(obj.VelVec.X))
+	y := -mul(float64(normal.Y), memory(obj.HorizontalVelocity.Y))
+	x := -mul(float64(normal.X), memory(obj.HorizontalVelocity.X))
 	velocity := spill(add(y, x))
 	damping := collisionSqrt53_5488B0(mul(mul(float64(obj.Mass), memory(spring())), 4))
 	force := mul(mul(damping, float64(velocity)), .25)

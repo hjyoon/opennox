@@ -2,11 +2,10 @@ package server
 
 import "math"
 
-// objectColliderShapeState4E72x0 is the common native-width shape and output
-// contract shared by GAME.EXE's current- and next-position collider updates.
-// Values cross this boundary as raw words so center-shape paths remain literal
-// bit copies, including signed zero and NaN payloads.
-type objectColliderShapeState4E72x0 interface {
+// colliderShapeAndBounds provides the shape fields and bounds stores shared by
+// the two position updates. Raw words preserve signed zero and NaN payloads
+// when the center shape copies its coordinates directly.
+type colliderShapeAndBounds interface {
 	colliderKind4E7290() uint32
 	colliderRadiusBits4E7290() uint32
 	colliderBoxMinXBits4E7290() uint32
@@ -19,82 +18,81 @@ type objectColliderShapeState4E72x0 interface {
 	colliderStoreMaxYBits4E7290(uint32)
 }
 
-type objectColliderState4E7290 interface {
-	objectColliderShapeState4E72x0
-	colliderPosXBits4E7290() uint32
-	colliderPosYBits4E7290() uint32
+type colliderAtCurrentPosition interface {
+	colliderShapeAndBounds
+	colliderCurrentXBits_4E7290() uint32
+	colliderCurrentYBits_4E7290() uint32
 }
 
-type objectColliderState4E7350 interface {
-	objectColliderShapeState4E72x0
-	colliderNewPosXBits4E7350() uint32
-	colliderNewPosYBits4E7350() uint32
+type colliderAtNextPosition interface {
+	colliderShapeAndBounds
+	colliderNextXBits_4E7350() uint32
+	colliderNextYBits_4E7350() uint32
 }
 
-func colliderAddBits4E7290(a, b uint32) uint32 {
+func colliderAddBits4E7290(leftBits, rightBits uint32) uint32 {
 	// Preserve startup 53-bit directed arithmetic and the binary32 store.
 	return math.Float32bits(shapeBoxSpill428270(experienceAdd53TowardZero(
-		float64(math.Float32frombits(a)), float64(math.Float32frombits(b)),
+		float64(math.Float32frombits(leftBits)), float64(math.Float32frombits(rightBits)),
 	)))
 }
 
-func colliderSubBits4E7290(a, b uint32) uint32 {
+func colliderSubBits4E7290(positionBits, radiusBits uint32) uint32 {
 	return math.Float32bits(shapeBoxSpill428270(experienceAdd53TowardZero(
-		float64(math.Float32frombits(a)), -float64(math.Float32frombits(b)),
+		float64(math.Float32frombits(positionBits)), -float64(math.Float32frombits(radiusBits)),
 	)))
 }
 
-func objectUpdateColliderAt4E72x0[T objectColliderShapeState4E72x0](
-	obj T, posX, posY func() uint32,
+func updateColliderAtPosition[T colliderShapeAndBounds](
+	obj T, readXBits, readYBits func() uint32,
 ) T {
 	switch obj.colliderKind4E7290() {
-	case 1: // center
-		x := posX()
-		obj.colliderStoreMinXBits4E7290(x)
-		y := posY()
-		obj.colliderStoreMaxXBits4E7290(x)
-		obj.colliderStoreMinYBits4E7290(y)
-		obj.colliderStoreMaxYBits4E7290(y)
-	case 2: // circle
+	case uint32(ShapeKindCenter):
+		xBits := readXBits()
+		obj.colliderStoreMinXBits4E7290(xBits)
+		yBits := readYBits()
+		obj.colliderStoreMaxXBits4E7290(xBits)
+		obj.colliderStoreMinYBits4E7290(yBits)
+		obj.colliderStoreMaxYBits4E7290(yBits)
+	case uint32(ShapeKindCircle):
 		obj.colliderStoreMinXBits4E7290(colliderSubBits4E7290(
-			posX(), obj.colliderRadiusBits4E7290(),
+			readXBits(), obj.colliderRadiusBits4E7290(),
 		))
 		obj.colliderStoreMinYBits4E7290(colliderSubBits4E7290(
-			posY(), obj.colliderRadiusBits4E7290(),
+			readYBits(), obj.colliderRadiusBits4E7290(),
 		))
 		obj.colliderStoreMaxXBits4E7290(colliderAddBits4E7290(
-			obj.colliderRadiusBits4E7290(), posX(),
+			obj.colliderRadiusBits4E7290(), readXBits(),
 		))
 		obj.colliderStoreMaxYBits4E7290(colliderAddBits4E7290(
-			obj.colliderRadiusBits4E7290(), posY(),
+			obj.colliderRadiusBits4E7290(), readYBits(),
 		))
-	case 3: // box
+	case uint32(ShapeKindBox):
 		obj.colliderStoreMinXBits4E7290(colliderAddBits4E7290(
-			obj.colliderBoxMinXBits4E7290(), posX(),
+			obj.colliderBoxMinXBits4E7290(), readXBits(),
 		))
 		obj.colliderStoreMinYBits4E7290(colliderAddBits4E7290(
-			obj.colliderBoxMinYBits4E7290(), posY(),
+			obj.colliderBoxMinYBits4E7290(), readYBits(),
 		))
 		obj.colliderStoreMaxXBits4E7290(colliderAddBits4E7290(
-			obj.colliderBoxMaxXBits4E7290(), posX(),
+			obj.colliderBoxMaxXBits4E7290(), readXBits(),
 		))
 		obj.colliderStoreMaxYBits4E7290(colliderAddBits4E7290(
-			obj.colliderBoxMaxYBits4E7290(), posY(),
+			obj.colliderBoxMaxYBits4E7290(), readYBits(),
 		))
 	}
 	return obj
 }
 
-// objectUpdateCollider4E7290 preserves the load/store order at 004E7290. The
+// updateColliderAtCurrentPosition_4E7290 follows PE32 file offset 0x0E7290. The
 // original returns the input pointer in EAX on every path, including unknown
 // shape kinds that do not touch the four output words.
-func objectUpdateCollider4E7290[T objectColliderState4E7290](obj T) T {
-	return objectUpdateColliderAt4E72x0(obj, obj.colliderPosXBits4E7290, obj.colliderPosYBits4E7290)
+func updateColliderAtCurrentPosition_4E7290[T colliderAtCurrentPosition](obj T) T {
+	return updateColliderAtPosition(obj, obj.colliderCurrentXBits_4E7290, obj.colliderCurrentYBits_4E7290)
 }
 
-// objectUpdateCollider4E7350 is the byte-for-byte structural twin at 004E7350
-// that reads NewPos instead of PosVec and otherwise preserves the same return,
-// branch, arithmetic, and store contract.
-func objectUpdateCollider4E7350[T objectColliderState4E7350](obj T) T {
-	return objectUpdateColliderAt4E72x0(obj, obj.colliderNewPosXBits4E7350, obj.colliderNewPosYBits4E7350)
+// updateColliderAtNextPosition_4E7350 follows PE32 file offset 0x0E7350 and
+// reads the proposed position at Object+0x40.
+func updateColliderAtNextPosition_4E7350[T colliderAtNextPosition](obj T) T {
+	return updateColliderAtPosition(obj, obj.colliderNextXBits_4E7350, obj.colliderNextYBits_4E7350)
 }

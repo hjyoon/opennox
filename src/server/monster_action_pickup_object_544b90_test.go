@@ -14,9 +14,9 @@ import (
 func pickupObjectMonster544B90(target *Object) (*Object, *AIStackItem) {
 	update := &MonsterUpdateData{AIStackIndex: 0}
 	unit := &Object{
-		ObjClass:   object.ClassMonster,
-		PosVec:     types.Ptf(10, 20),
-		UpdateData: unsafe.Pointer(update),
+		ObjClass:      object.ClassMonster,
+		WorldPosition: types.Ptf(10, 20),
+		UpdateData:    unsafe.Pointer(update),
 	}
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_PICKUP_OBJECT)}
 	update.AIStack[0].SetArgs(target)
@@ -24,7 +24,7 @@ func pickupObjectMonster544B90(target *Object) (*Object, *AIStackItem) {
 }
 
 func TestMonsterActionPickupObject544B90ReloadsAndUsesHealthPotion(t *testing.T) {
-	target := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodSimple), PosVec: types.Ptf(20, 20)}
+	target := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodSimple), WorldPosition: types.Ptf(20, 20)}
 	reloaded := &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodHealthPotion)}
 	unit, head := pickupObjectMonster544B90(target)
 	var events []string
@@ -74,18 +74,18 @@ func TestMonsterActionPickupObject544B90AdmissionAndCompletion(t *testing.T) {
 		{name: "missing target", wantEvents: []string{"pop"}},
 		{
 			name:       "range boundary excluded",
-			target:     &Object{ObjClass: object.ClassFood, PosVec: types.Ptf(85, 20)},
+			target:     &Object{ObjClass: object.ClassFood, WorldPosition: types.Ptf(85, 20)},
 			interacts:  true,
 			wantEvents: []string{"pop"},
 		},
 		{
 			name:       "blocked target",
-			target:     &Object{ObjClass: object.ClassFood, PosVec: types.Ptf(20, 20)},
+			target:     &Object{ObjClass: object.ClassFood, WorldPosition: types.Ptf(20, 20)},
 			wantEvents: []string{"interact", "pop"},
 		},
 		{
 			name:       "ordinary food",
-			target:     &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodSimple), PosVec: types.Ptf(20, 20)},
+			target:     &Object{ObjClass: object.ClassFood, ObjSubClass: object.SubClass(object.FoodSimple), WorldPosition: types.Ptf(20, 20)},
 			interacts:  true,
 			wantEvents: []string{"interact", "place", "pop"},
 		},

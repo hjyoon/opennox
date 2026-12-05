@@ -147,7 +147,7 @@ func TestSimplePolypDeathActualCProduction54CAE0(t *testing.T) {
 		if unit == nil {
 			t.Fatal("actual native source")
 		}
-		unit.ObjFlags, unit.PosVec = object.FlagActive|object.FlagEnabled, types.Ptf(300, 300)
+		unit.ObjFlags, unit.WorldPosition = object.FlagActive|object.FlagEnabled, types.Ptf(300, 300)
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 {
 			t.Fatal("actual source must exceed4GiB")
 		}
@@ -164,7 +164,7 @@ func TestSimplePolypDeathActualCProduction54CAE0(t *testing.T) {
 	}
 	sounds := 0
 	s.Audio.OnSound(func(id sound.ID, kind int, source *server.Object, position types.Pointf) {
-		if source != unit || id != expectedSound || kind != 0 || unit == nil || position != unit.PosVec || unit.Flags().Has(object.FlagDestroyed) {
+		if source != unit || id != expectedSound || kind != 0 || unit == nil || position != unit.WorldPosition || unit.Flags().Has(object.FlagDestroyed) {
 			t.Fatal("actual audio precedes source flags/deletion", id, source, position)
 		}
 		sounds++
@@ -173,7 +173,7 @@ func TestSimplePolypDeathActualCProduction54CAE0(t *testing.T) {
 		}
 		if polyp && !allocationFailure {
 			cloud := s.Objs.Pending
-			if cloud == nil || cloud.UpdateData == nil || cloud.ObjOwner != nil || cloud.PosVec != unit.PosVec || (*server.ToxicCloudUpdateData)(cloud.UpdateData).Duration != expectedDuration {
+			if cloud == nil || cloud.UpdateData == nil || cloud.ObjOwner != nil || cloud.WorldPosition != unit.WorldPosition || (*server.ToxicCloudUpdateData)(cloud.UpdateData).Duration != expectedDuration {
 				t.Fatal("actual cloud duration/placement before audio", cloud)
 			}
 		}

@@ -78,14 +78,14 @@ func TestAIPathDangerousBoundsRestore(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			paths := &serverAIPaths{obstacleGeneration_81AE88: 37}
 			obj := aiPathBoundsCircleTest(object.ClassObstacle|object.ClassDangerous, object.FlagMarked, test.x, test.y, 2.25)
-			obj.ZSize1, obj.ZSize2 = math.Float32frombits(0x41234567), math.Float32frombits(0x42345678)
+			obj.CollisionHeightMin, obj.CollisionHeightMax = math.Float32frombits(0x41234567), math.Float32frombits(0x42345678)
 			obj.ObjNext = new(Object)
-			shape, p1, p2, next := obj.Shape, obj.CollideP1, obj.CollideP2, obj.ObjNext
-			z1, z2 := math.Float32bits(obj.ZSize1), math.Float32bits(obj.ZSize2)
+			shape, p1, p2, next := obj.Shape, obj.CollisionBoundsMin, obj.CollisionBoundsMax, obj.ObjNext
+			z1, z2 := math.Float32bits(obj.CollisionHeightMin), math.Float32bits(obj.CollisionHeightMax)
 			runtime.GC()
 			paths.IndexObject(obj)
-			if obj.Shape != shape || obj.CollideP1 != p1 || obj.CollideP2 != p2 ||
-				math.Float32bits(obj.ZSize1) != z1 || math.Float32bits(obj.ZSize2) != z2 || obj.ObjNext != next {
+			if obj.Shape != shape || obj.CollisionBoundsMin != p1 || obj.CollisionBoundsMax != p2 ||
+				math.Float32bits(obj.CollisionHeightMin) != z1 || math.Float32bits(obj.CollisionHeightMax) != z2 || obj.ObjNext != next {
 				t.Fatal("dangerous geometry or full native object link was not restored")
 			}
 			if test.x < aiMapIndexSize {
@@ -129,7 +129,7 @@ func TestAIPathRebuildTransitionBoundaryObjects(t *testing.T) {
 	}
 	// A second map rebuild must clear old border cells and index the new
 	// position; a previous out-of-grid object must not stop list traversal.
-	immobile.PosVec, immobile.NewPos = types.Ptf(70*23+11.5, 70*23+11.5), types.Ptf(70*23+11.5, 70*23+11.5)
+	immobile.WorldPosition, immobile.NextPosition = types.Ptf(70*23+11.5, 70*23+11.5), types.Ptf(70*23+11.5, 70*23+11.5)
 	immobile.UpdateColliderAtCurrentPosition_4E7290()
 	paths.RebuildPathMapIndex_50AFA0()
 	if paths.MapIndex(0, 25).Flags != 0 || paths.MapIndex(70, 70).Flags != AIIndexOccupied|AIIndexOccupiedTall {
@@ -151,8 +151,8 @@ func TestAIPathRebuildOutsideSpecialMarkers(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			srv := newElevatorStateServer(t)
 			paths := &serverAIPaths{s: srv}
-			invalid := &Object{ObjClass: test.class, PosVec: types.Ptf(-46, 34.5)}
-			valid := &Object{ObjClass: test.class, PosVec: types.Ptf(34.5, 57.5)}
+			invalid := &Object{ObjClass: test.class, WorldPosition: types.Ptf(-46, 34.5)}
+			valid := &Object{ObjClass: test.class, WorldPosition: types.Ptf(34.5, 57.5)}
 			invalid.ObjNext = valid
 			srv.Objs.List = invalid
 			paths.RebuildPathMapIndex_50AFA0()
@@ -169,11 +169,11 @@ func TestAIPathRebuildOutsideSpecialMarkers(t *testing.T) {
 func TestAIPathRebuildOutsideWaypoints(t *testing.T) {
 	srv := newElevatorStateServer(t)
 	paths := &serverAIPaths{s: srv}
-	negative := &Waypoint{PosVec: types.Ptf(-46, 34.5), LinkFlags: 0x80}
-	far := &Waypoint{PosVec: types.Ptf(float32(aiMapIndexSize+4)*23, 34.5), LinkFlags: 0x80}
-	invalid := &Waypoint{PosVec: types.Ptf(float32(math.NaN()), 34.5), LinkFlags: 0x80}
-	valid := &Waypoint{PosVec: types.Ptf(34.5, 57.5), LinkFlags: 0x80}
-	unflagged := &Waypoint{PosVec: types.Ptf(80.5, 103.5)}
+	negative := &Waypoint{WorldPosition: types.Ptf(-46, 34.5), LinkFlags: 0x80}
+	far := &Waypoint{WorldPosition: types.Ptf(float32(aiMapIndexSize+4)*23, 34.5), LinkFlags: 0x80}
+	invalid := &Waypoint{WorldPosition: types.Ptf(float32(math.NaN()), 34.5), LinkFlags: 0x80}
+	valid := &Waypoint{WorldPosition: types.Ptf(34.5, 57.5), LinkFlags: 0x80}
+	unflagged := &Waypoint{WorldPosition: types.Ptf(80.5, 103.5)}
 	negative.WpNext, far.WpNext, invalid.WpNext, valid.WpNext = far, invalid, valid, unflagged
 	srv.WPs.List = negative
 	paths.RebuildPathMapIndex_50AFA0()

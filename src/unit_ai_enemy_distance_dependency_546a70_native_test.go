@@ -72,8 +72,8 @@ func TestAIEnemyDistanceDependency546A70NativeOriginalDistanceAndGroup(t *testin
 			}
 			for _, shape := range aiLocationDependencyShapes546A70 {
 				t.Run(tc.name+"/"+typ.String()+"/"+shape, func(t *testing.T) {
-					unit.PosVec = types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}
-					target.PosVec = types.Pointf{X: math.Float32frombits(tc.targetX), Y: math.Float32frombits(tc.targetY)}
+					unit.WorldPosition = types.Pointf{X: math.Float32frombits(tc.unitX), Y: math.Float32frombits(tc.unitY)}
+					target.WorldPosition = types.Pointf{X: math.Float32frombits(tc.targetX), Y: math.Float32frombits(tc.targetY)}
 					unit.Shape = server.Shape{Kind: server.ShapeKind(tc.unitKind)}
 					target.Shape = server.Shape{Kind: server.ShapeKind(tc.targetKind)}
 					unit.Shape.Circle.Radius, target.Shape.Circle.Radius = math.Float32frombits(tc.unitR), math.Float32frombits(tc.targetR)

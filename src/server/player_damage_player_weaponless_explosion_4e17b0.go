@@ -18,7 +18,7 @@ func playerDamagePlayerWeaponlessExplosionShape4E17B0(source, weapon *Object, ty
 
 // GAME.EXE 004E17B0: cache entry player update/equipment/absorption, clear
 // its marker before ObserveClear, then use four source-only exclusions and
-// a pre-exclusion PrevPos snapshot. Case 7 has no source-type hit marker.
+// a pre-exclusion PreviousPosition snapshot. Case 7 has no source-type hit marker.
 func playerDamagePlayerWeaponlessExplosion4E17B0(
 	target, source, weapon *Object, damage int32, typ object.DamageType, r PlayerDamageRuntime4E17B0,
 ) (handled, result bool) {
@@ -69,7 +69,7 @@ func playerDamagePlayerWeaponlessExplosion4E17B0(
 		return reject("unsupported live weapon-less EXPLOSION Reflect missile")
 	}
 	if source != nil {
-		pos := source.PrevPos
+		pos := source.PreviousPosition
 		if r.BlockSourceOnlyExcluded == nil {
 			return reject("missing weapon-less EXPLOSION source-only exclusion")
 		}

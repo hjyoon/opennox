@@ -25,7 +25,7 @@ func TestPositionDeltaExport4FEA70PreservesNativePointersAndBinary32(t *testing.
 	GetServer = func() Server { return &positionDeltaLegacyServer4FEA70{srv: srv} }
 	t.Cleanup(func() { GetServer = oldGetServer })
 
-	object := &server.Object{PosVec: types.Pointf{
+	object := &server.Object{WorldPosition: types.Pointf{
 		X: math.Float32frombits(0x41200001),
 		Y: math.Float32frombits(0xc1a00001),
 	}}
@@ -52,15 +52,15 @@ func TestPositionDeltaExport4FEA70PreservesNativePointersAndBinary32(t *testing.
 	if got := positionDeltaExportCall4FEA70(object, point); got != 1 {
 		t.Fatalf("first CGo result = %d, want canonical one", got)
 	}
-	if got, want := math.Float32bits(object.PosVec.X), uint32(0x41200001); got != want {
+	if got, want := math.Float32bits(object.WorldPosition.X), uint32(0x41200001); got != want {
 		t.Fatalf("object X bits = %#08x, want %#08x", got, want)
 	}
 	if got, want := math.Float32bits(point.Y), uint32(0xc1700001); got != want {
 		t.Fatalf("point Y bits = %#08x, want %#08x", got, want)
 	}
 
-	point.X = object.PosVec.X
-	point.Y = object.PosVec.Y
+	point.X = object.WorldPosition.X
+	point.Y = object.WorldPosition.Y
 	if got := positionDeltaExportCall4FEA70(object, point); got != 0 {
 		t.Fatalf("live replacement CGo result = %d, want zero", got)
 	}

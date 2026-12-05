@@ -94,7 +94,7 @@ func TestObjectSetHealthZeroNativeDeathEffects(t *testing.T) {
 								unit.ObjClass, unit.ObjFlags = class, flags
 								unit.TypeInd, unit.Extent = 420, 0xe1234567
 								unit.HealthData, unit.UpdateData = health, unsafe.Pointer(update)
-								unit.PosVec = types.Ptf(31.25, -17.5)
+								unit.WorldPosition = types.Ptf(31.25, -17.5)
 								unit.PendingSyncMask, unit.DeletedAt = 0x12345678, 0xabcdef01
 								if handler != "none" {
 									fn, size, ok := server.ObjectDeathHandler(handler)
@@ -181,7 +181,7 @@ func TestObjectSetHealthZeroNativeDeathEffects(t *testing.T) {
 										if initialUnit.ObjFlags.Has(object.FlagDestroyed) {
 											obj = nil
 										}
-										expected = append(expected, luaCompatAudioSnapshot{id, math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y), obj, 0, 0})
+										expected = append(expected, luaCompatAudioSnapshot{id, math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y), obj, 0, 0})
 									}
 									if !fmtAudioSnapshotsEqual(got, expected) {
 										t.Errorf("%s actual death sounds=%+v, want %+v", route, got, expected)

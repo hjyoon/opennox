@@ -94,8 +94,8 @@ func TestMonsterFacingPublicCNativeComposition545210(t *testing.T) {
 	t.Cleanup(s.Objs.FreeObjects)
 	unit, target := s.Objs.NewObject(&server.ObjectType{}), s.Objs.NewObject(&server.ObjectType{})
 	unit.ObjClass, unit.ObjFlags = object.ClassMonster, 0
-	unit.PosVec, unit.Direction1, unit.Direction2 = pt(c["pos"]), server.Dir16(u(c, "direction1")), server.Dir16(u(c, "direction2"))
-	target.PosVec = pt(c["target_pos"])
+	unit.WorldPosition, unit.Direction1, unit.Direction2 = pt(c["pos"]), server.Dir16(u(c, "direction1")), server.Dir16(u(c, "direction2"))
+	target.WorldPosition = pt(c["target_pos"])
 	type guarded struct {
 		Before [32]byte
 		Update server.MonsterUpdateData

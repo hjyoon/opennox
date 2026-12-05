@@ -52,7 +52,7 @@ func TestDefaultDamageCloudPoisonNative4E0B30CRecords(t *testing.T) {
 					v.TypeInd, v.ObjClass, v.ObjSubClass, v.ObjFlags, v.Material = 71, object.ClassMonster, object.SubClass(subclass), 0, 0x4000
 					v.UpdateData, v.HealthData, v.DamageFrame, v.DamageOrigin = unsafe.Pointer(ud), health, 77, types.Ptf(31, 47)
 					v.Buffs = 1<<22 | 1<<26
-					w.TypeInd, w.ObjClass, w.PrevPos = 1221, 0x190008, types.Ptf(44, 7)
+					w.TypeInd, w.ObjClass, w.PreviousPosition = 1221, 0x190008, types.Ptf(44, 7)
 					a.TypeInd = 1399
 					switch owner {
 					case "self":
@@ -87,7 +87,7 @@ func TestDefaultDamageCloudPoisonNative4E0B30CRecords(t *testing.T) {
 						if v.DamageSource != nil || v.DamageFrame != 77 || v.DamageType != 0 || v.DamageOrigin != types.Ptf(31, 47) || v.PendingSyncMask != beforeSync || ud.LastHitKind != 0 || ud.LastHitCode != 77 || ud.StatusFlags != 0 {
 							t.Fatal("native poison immunity prefix")
 						}
-					} else if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 5 || v.DamageOrigin != w.PrevPos || v.PendingSyncMask != math.MaxUint32 || ud.LastHitKind != marker || ud.LastHitCode != markerType ||
+					} else if v.DamageSource != w || v.DamageFrame != 1400 || v.DamageType != 5 || v.DamageOrigin != w.PreviousPosition || v.PendingSyncMask != math.MaxUint32 || ud.LastHitKind != marker || ud.LastHitCode != markerType ||
 						!ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) {
 						t.Fatalf("native poison tail attribution=%p frame=%d latch=%d/%d status=%x", v.DamageSource, v.DamageFrame, ud.LastHitKind, ud.LastHitCode, ud.StatusFlags)
 					}

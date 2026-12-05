@@ -33,7 +33,7 @@ func TestFistCastNativePointersAndLiveOrder52D3C0(t *testing.T) {
 	*owner = Object{OwnedFirst: ownA}
 	*ownA = Object{TypeInd: 101, OwnedNext: ownB}
 	*ownB = Object{TypeInd: 102}
-	*caster = Object{PosVec: types.Ptf(10, 20)}
+	*caster = Object{WorldPosition: types.Ptf(10, 20)}
 	*data = FistUpdateData{Damage: -123}
 	*replacement = FistUpdateData{Damage: -456}
 	*fist = Object{UpdateData: unsafe.Pointer(data), XStatusFlags: 0x1234, ObjFlags: 0x100, VerticalSpeed: 99, BounceScaleBits: 0x12345678}
@@ -70,7 +70,7 @@ func TestFistCastNativePointersAndLiveOrder52D3C0(t *testing.T) {
 			if flag != 2048 {
 				t.Fatalf("mode flag = %#x", flag)
 			}
-			caster.PosVec = types.Ptf(50, 60)
+			caster.WorldPosition = types.Ptf(50, 60)
 			arg.Pos = types.Ptf(70, 80)
 			return true
 		},
@@ -103,7 +103,7 @@ func TestFistCastNativePointersAndLiveOrder52D3C0(t *testing.T) {
 			if got != fist || by != caster || position != types.Ptf(90, 100) || data.Damage != 2 || replacement.Damage != -456 {
 				t.Fatalf("create = %p/%p/%v damage=%d/%d", got, by, position, data.Damage, replacement.Damage)
 			}
-			fist.PosVec = position
+			fist.WorldPosition = position
 			fist.XStatusFlags = 0x80000001
 		},
 		raise: func(got *Object, z float32) {
@@ -256,7 +256,7 @@ func TestFistCastBlockedTracePlayerBinding52D3C0(t *testing.T) {
 	for _, playerClass := range []bool{false, true} {
 		for _, coop := range []bool{false, true} {
 			t.Run(fmt.Sprintf("player-%t/coop-%t", playerClass, coop), func(t *testing.T) {
-				unit := &Object{PosVec: types.Ptf(10, 20)}
+				unit := &Object{WorldPosition: types.Ptf(10, 20)}
 				if playerClass {
 					unit.ObjClass = object.ClassPlayer
 				}
@@ -274,7 +274,7 @@ func TestFistCastBlockedTracePlayerBinding52D3C0(t *testing.T) {
 						if coop {
 							wantFlags = 9
 						}
-						if from != unit.PosVec || to != arg.Pos || flags != wantFlags {
+						if from != unit.WorldPosition || to != arg.Pos || flags != wantFlags {
 							t.Fatalf("trace = %v/%v/%d", from, to, flags)
 						}
 						update.Player = replacement
@@ -330,7 +330,7 @@ func TestFistCastNativeLayout52D3C0(t *testing.T) {
 		want = []uintptr{8, 20, 24, 60, 108, 112, 120, 560, 568, 872, 336, 2068, 8, 16}
 	}
 	got := []uintptr{unsafe.Offsetof(Object{}.TypeInd), unsafe.Offsetof(Object{}.ObjFlags), unsafe.Offsetof(Object{}.XStatusFlags),
-		unsafe.Offsetof(Object{}.PosVec), unsafe.Offsetof(Object{}.Elevation), unsafe.Offsetof(Object{}.VerticalSpeed), unsafe.Offsetof(Object{}.BounceScaleBits),
+		unsafe.Offsetof(Object{}.WorldPosition), unsafe.Offsetof(Object{}.Elevation), unsafe.Offsetof(Object{}.VerticalSpeed), unsafe.Offsetof(Object{}.BounceScaleBits),
 		unsafe.Offsetof(Object{}.OwnedNext), unsafe.Offsetof(Object{}.OwnedFirst), unsafe.Offsetof(Object{}.UpdateData),
 		unsafe.Offsetof(PlayerUpdateData{}.Player), unsafe.Offsetof(Player{}.PlayerInd), unsafe.Offsetof(SpellAcceptArg{}.Pos), unsafe.Sizeof(SpellAcceptArg{})}
 	if !reflect.DeepEqual(got, want) || unsafe.Sizeof(FistUpdateData{}.Damage) != 4 {

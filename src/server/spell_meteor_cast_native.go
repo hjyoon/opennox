@@ -28,7 +28,7 @@ func MeteorShowerNative52D8A0(id int32, owner, caster *Object, arg *SpellAcceptA
 	if rt.LoadCache() == 0 {
 		rt.StoreCache(rt.LookupType("MeteorShower"))
 	}
-	from, to := caster.PosVec, arg.Pos
+	from, to := caster.WorldPosition, arg.Pos
 	flags := MapTraceIncludeDoors | MapTraceIgnoreNearbyWindows | MapTraceSightBlockingWallsOnly
 	if rt.HasGameFlag(2048) {
 		flags = 9
@@ -90,7 +90,7 @@ func MeteorNative52D9D0(id int32, owner, caster *Object, arg *SpellAcceptArg, le
 			return 0
 		}
 	}
-	from, to := caster.PosVec, arg.Pos
+	from, to := caster.WorldPosition, arg.Pos
 	flags := MapTraceIncludeDoors | MapTraceIgnoreNearbyWindows | MapTraceSightBlockingWallsOnly
 	if rt.HasGameFlag(2048) {
 		flags = 9

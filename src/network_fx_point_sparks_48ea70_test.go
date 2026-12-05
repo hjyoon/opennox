@@ -44,7 +44,7 @@ func TestHandlePointSparkFXNative48EA70(t *testing.T) {
 					if typ != 77 || at != pos {
 						t.Fatalf("spawn = %d/%v", typ, at)
 					}
-					return &client.Drawable{PosVec: at, Elevation: 99, VerticalSpeed: 99}
+					return &client.Drawable{WorldPosition: at, Elevation: 99, VerticalSpeed: 99}
 				},
 				activate: func(dr *client.Drawable) { drawables = append(drawables, dr) },
 			})

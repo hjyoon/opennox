@@ -65,12 +65,12 @@ func TestPlayerDamageNPCReflectNativeCallback4E17B0ElectricHP(t *testing.T) {
 					var pin runtime.Pinner
 					defer pin.Unpin()
 					target, source := npcReflectLegacyObjects4E17B0(t, &pin)
-					source.PosVec = types.Pointf{X: 20}
+					source.WorldPosition = types.Pointf{X: 20}
 					if !front {
-						source.PosVec.X = -20
+						source.WorldPosition.X = -20
 					}
-					source.PrevPos = types.Pointf{X: -source.PosVec.X, Y: 7}
-					if facing := Nox_server_testTwoPointsAndDirection_4E6E50(target.PosVec, int16(target.Direction1), source.PosVec)&1 != 0; facing != front || !srv.IsEnemyTo(target, source) {
+					source.PreviousPosition = types.Pointf{X: -source.WorldPosition.X, Y: 7}
+					if facing := Nox_server_testTwoPointsAndDirection_4E6E50(target.WorldPosition, int16(target.Direction1), source.WorldPosition)&1 != 0; facing != front || !srv.IsEnemyTo(target, source) {
 						t.Fatal("native fixture facing/hostility")
 					}
 					weapon := (*server.Object)(nil)
@@ -120,8 +120,8 @@ func TestPlayerDamageNPCReflectNativeCallback4E17B0MissileOwnership(t *testing.T
 				// checking monitoring; retain the allocator's native server handle.
 				missile := srv.Objs.NewObject(&server.ObjectType{})
 				missile.TypeInd, missile.ObjClass, missile.ObjSubClass = 73, object.ClassMissile, object.SubClass(flags)
-				missile.PosVec, missile.PrevPos = types.Pointf{X: 20}, types.Pointf{X: -20, Y: 3}
-				missile.VelVec, missile.Direction1 = types.Pointf{X: -4}, 128
+				missile.WorldPosition, missile.PreviousPosition = types.Pointf{X: 20}, types.Pointf{X: -20, Y: 3}
+				missile.HorizontalVelocity, missile.Direction1 = types.Pointf{X: -4}, 128
 				for _, pointer := range []unsafe.Pointer{unsafe.Pointer(sibling), unsafe.Pointer(firstOwned), unsafe.Pointer(missile)} {
 					pin.Pin(pointer)
 					if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(pointer) <= math.MaxUint32 {
@@ -147,10 +147,10 @@ func TestPlayerDamageNPCReflectNativeCallback4E17B0MissileOwnership(t *testing.T
 					t.Fatal("subclass 0x40 changed owner-list links")
 				}
 				before.LastHitKind = 0
-				if *target.UpdateDataMonster() != before || target.HealthData.Cur != 200 || missile.Direction1 != 0 || missile.NewPos != missile.PrevPos || !(missile.VelVec.X > 0) || missile.VelVec.Y != 0 {
-					t.Fatalf("native reflection state: HP=%d direction=%d velocity=%v position=%v", target.HealthData.Cur, missile.Direction1, missile.VelVec, missile.NewPos)
+				if *target.UpdateDataMonster() != before || target.HealthData.Cur != 200 || missile.Direction1 != 0 || missile.NextPosition != missile.PreviousPosition || !(missile.HorizontalVelocity.X > 0) || missile.HorizontalVelocity.Y != 0 {
+					t.Fatalf("native reflection state: HP=%d direction=%d velocity=%v position=%v", target.HealthData.Cur, missile.Direction1, missile.HorizontalVelocity, missile.NextPosition)
 				}
-				t.Logf("C->PlayerDamage NPC projectile: missile=%p target=%p owner=%p subclass=%#x velocity=%v", missile, target, missile.ObjOwner, flags, missile.VelVec)
+				t.Logf("C->PlayerDamage NPC projectile: missile=%p target=%p owner=%p subclass=%#x velocity=%v", missile, target, missile.ObjOwner, flags, missile.HorizontalVelocity)
 				runtime.KeepAlive(missile)
 				runtime.KeepAlive(source)
 				runtime.KeepAlive(target)

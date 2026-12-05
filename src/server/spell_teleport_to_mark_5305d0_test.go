@@ -70,11 +70,11 @@ func TestSpellTeleportToMarkCreate5305D0(t *testing.T) {
 }
 
 func TestSpellTeleportToMarkUpdate530650Visible(t *testing.T) {
-	marker := &Object{PosVec: types.Ptf(30, 40)}
+	marker := &Object{WorldPosition: types.Ptf(30, 40)}
 	data := &PlayerUpdateData{}
 	data.TeleportMarkers[2] = marker
 	data.TeleportMarkerCharges = uint32(1) << 16
-	player := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data), PosVec: types.Ptf(10, 20)}
+	player := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data), WorldPosition: types.Ptf(10, 20)}
 	record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_TO_MARK_3), Source: player,
 		Caster: player, Target: player, ExpirationFrame: 101,
 		CastOrigin: types.Ptf(math.Float32frombits(0x3fdccccc), 0)}
@@ -93,7 +93,7 @@ func TestSpellTeleportToMarkUpdate530650Visible(t *testing.T) {
 		},
 		CreateAt: func(obj, owner *Object, pos types.Pointf) {
 			events = append(events, "create wake")
-			if obj != wake || owner != player || pos != (types.Ptf(10, 20)) || wakeData.Destination != marker.PosVec {
+			if obj != wake || owner != player || pos != (types.Ptf(10, 20)) || wakeData.Destination != marker.WorldPosition {
 				t.Fatalf("wake = %p/%p/%v, destination %v", obj, owner, pos, wakeData.Destination)
 			}
 		},
@@ -114,10 +114,10 @@ func TestSpellTeleportToMarkUpdate530650Visible(t *testing.T) {
 			pos := *point
 
 			events = append(events, "teleport")
-			if obj != player || pos != marker.PosVec {
+			if obj != player || pos != marker.WorldPosition {
 				t.Fatalf("teleport = %p/%v", obj, pos)
 			}
-			obj.PosVec = pos
+			obj.WorldPosition = pos
 		},
 		SendPointFX: func(op netmsg.Op, pos types.Pointf) {
 			switch op {
@@ -125,7 +125,7 @@ func TestSpellTeleportToMarkUpdate530650Visible(t *testing.T) {
 				events = append(events, "fx teleport")
 			case netmsg.MSG_FX_BLUE_SPARKS:
 				events = append(events, "fx sparks")
-				if pos != marker.PosVec {
+				if pos != marker.WorldPosition {
 					t.Fatalf("sparks at %v", pos)
 				}
 			default:
@@ -145,10 +145,10 @@ func TestSpellTeleportToMarkUpdate530650Visible(t *testing.T) {
 			}
 		},
 	}
-	if got := SpellTeleportToMarkUpdate530650(record, rt); got != 1 || player.PosVec != marker.PosVec ||
+	if got := SpellTeleportToMarkUpdate530650(record, rt); got != 1 || player.WorldPosition != marker.WorldPosition ||
 		data.TeleportMarkers[2] != nil || byte(data.TeleportMarkerCharges>>16) != 0 || marker.StateFrame != 100 ||
-		wakeData.Destination != marker.PosVec || wake.StateFrame != 130 || math.Float32bits(record.CastOrigin.X) != 0x3fdccccc {
-		t.Fatalf("result = %d, pos = %v, charge = %#x, mark = %p", got, player.PosVec, data.TeleportMarkerCharges, data.TeleportMarkers[2])
+		wakeData.Destination != marker.WorldPosition || wake.StateFrame != 130 || math.Float32bits(record.CastOrigin.X) != 0x3fdccccc {
+		t.Fatalf("result = %d, pos = %v, charge = %#x, mark = %p", got, player.WorldPosition, data.TeleportMarkerCharges, data.TeleportMarkers[2])
 	}
 	want := []string{"new wake", "create wake", "on sound", "audio", "teleport", "fx teleport", "fx teleport", "on sound", "audio", "fx sparks", "delete", "attribution"}
 	if !reflect.DeepEqual(events, want) {
@@ -157,12 +157,12 @@ func TestSpellTeleportToMarkUpdate530650Visible(t *testing.T) {
 }
 
 func TestSpellTeleportToMarkUpdate530650OtherInvisible(t *testing.T) {
-	marker := &Object{PosVec: types.Ptf(30, 40)}
+	marker := &Object{WorldPosition: types.Ptf(30, 40)}
 	data := &PlayerUpdateData{}
 	data.TeleportMarkers[1] = marker
 	data.TeleportMarkerCharges = 2 << 8
 	source := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(data)}
-	target := &Object{PosVec: types.Ptf(10, 20), Buffs: 1 << ENCHANT_INVISIBLE}
+	target := &Object{WorldPosition: types.Ptf(10, 20), Buffs: 1 << ENCHANT_INVISIBLE}
 	record := &DurSpell{Spell: uint32(spell.SPELL_TELEPORT_OTHER_TO_MARK_2), Source: source,
 		Caster: source, Target: target, GlyphCastMode: 1, ExpirationFrame: 101}
 	var audioCount, attributionCount int
@@ -184,7 +184,7 @@ func TestSpellTeleportToMarkUpdate530650OtherInvisible(t *testing.T) {
 		},
 		Teleport: func(obj *Object, point *types.Pointf) {
 			pos := *point
-			obj.PosVec = pos
+			obj.WorldPosition = pos
 		},
 		Attribution: func(from, to *Object) {
 			attributionCount++
@@ -193,11 +193,11 @@ func TestSpellTeleportToMarkUpdate530650OtherInvisible(t *testing.T) {
 			}
 		},
 	}
-	if got := SpellTeleportToMarkUpdate530650(record, rt); got != 1 || target.PosVec != marker.PosVec ||
+	if got := SpellTeleportToMarkUpdate530650(record, rt); got != 1 || target.WorldPosition != marker.WorldPosition ||
 		byte(data.TeleportMarkerCharges>>8) != 1 || data.TeleportMarkers[1] != marker || marker.StateFrame != 100 ||
 		audioCount != 1 || attributionCount != 1 {
 		t.Fatalf("result = %d, pos = %v, charge = %#x, audio = %d, attribution = %d",
-			got, target.PosVec, data.TeleportMarkerCharges, audioCount, attributionCount)
+			got, target.WorldPosition, data.TeleportMarkerCharges, audioCount, attributionCount)
 	}
 }
 

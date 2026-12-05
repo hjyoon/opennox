@@ -117,7 +117,7 @@ func (s *RadialScene4E25B0) centerIndex(point *types.Pointf) int {
 func (s *RadialScene4E25B0) state() radialState4E25B0 {
 	v := radialState4E25B0{Flag: s.flag}
 	for _, p := range s.Objects {
-		v.Objects = append(v.Objects, radialObject4E25B0{Pos: radialBits4E25B0(p.PosVec), Flags: uint32(p.ObjFlags), Callback: p.Damage != nil})
+		v.Objects = append(v.Objects, radialObject4E25B0{Pos: radialBits4E25B0(p.WorldPosition), Flags: uint32(p.ObjFlags), Callback: p.Damage != nil})
 	}
 	for n, p := range s.Points {
 		v.Points[n] = radialBits4E25B0(*p)
@@ -140,7 +140,7 @@ func (s *RadialScene4E25B0) mutate(stage string, rect *types.Rectf) {
 	case "center-values":
 		*s.Points[0] = types.Ptf(.3, .7)
 	case "target-position":
-		s.Objects[1].PosVec = types.Ptf(-99.1, 17.3)
+		s.Objects[1].WorldPosition = types.Ptf(-99.1, 17.3)
 	case "switch-center":
 		s.active.Center = s.Points[1]
 	case "nil-center":
@@ -218,7 +218,7 @@ func RunRadialOriginal4E25B0(t *testing.T, path string, rootsOnly bool, invoke f
 			for _, o := range row.Input.Objects {
 				f := frame(unsafe.Sizeof(server.Object{}))
 				p := (*server.Object)(unsafe.Pointer(&f[32]))
-				p.PosVec = radialPoint4E25B0(o.Pos)
+				p.WorldPosition = radialPoint4E25B0(o.Pos)
 				p.ObjFlags = object.Flags(o.Flags)
 				p.Damage = nil
 				if o.Callback {
@@ -303,7 +303,7 @@ func RunRadialOriginal4E25B0(t *testing.T, path string, rootsOnly bool, invoke f
 				}
 			}
 			for n, o := range row.State.Objects {
-				point(ow[n], unsafe.Offsetof(s.Objects[n].PosVec), radialPoint4E25B0(o.Pos))
+				point(ow[n], unsafe.Offsetof(s.Objects[n].WorldPosition), radialPoint4E25B0(o.Pos))
 				binary.LittleEndian.PutUint32(ow[n][32+unsafe.Offsetof(s.Objects[n].ObjFlags):], o.Flags)
 				var p unsafe.Pointer
 				if o.Callback {

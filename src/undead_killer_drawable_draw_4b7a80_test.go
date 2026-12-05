@@ -66,7 +66,7 @@ func TestUndeadKillerLifetime4B7A80(t *testing.T) {
 
 func TestDrawUndeadKiller4B7A80HighAddress(t *testing.T) {
 	source := &client.Drawable{
-		PosVec:              image.Pt(0x10002, 0x1fffc),
+		WorldPosition:       image.Pt(0x10002, 0x1fffc),
 		Elevation:           uint16(int16(7)),
 		SpriteZOffset:       uint16(int16(5)),
 		AnimationStartFrame: math.MaxUint32 - 5,
@@ -111,7 +111,7 @@ func TestDrawUndeadKiller4B7A80HighAddress(t *testing.T) {
 		delete: func(*client.Drawable) { deleteCalls++ },
 		drawGlow: func(pos image.Point, color noxcolor.RGBA5551, inner, outer int) {
 			glowCalls++
-			wantPoint := vp.ToScreenPos(source.PosVec).Add(image.Pt(0, -12))
+			wantPoint := vp.ToScreenPos(source.WorldPosition).Add(image.Pt(0, -12))
 			if pos != wantPoint || color != undeadKillerGlow4B7A80 || inner != 4 || outer != 12 {
 				t.Fatalf("glow = pos:%v color:%#x radii:(%d,%d), want pos:%v color:%#x radii:(4,12)", pos, color, inner, outer, wantPoint, undeadKillerGlow4B7A80)
 			}

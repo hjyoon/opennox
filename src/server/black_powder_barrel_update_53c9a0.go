@@ -65,7 +65,7 @@ func blackPowderBarrelUpdateNative53C9A0(source *Object, deps blackPowderBarrelU
 			}
 		}
 		deps.damageUnitsAround(
-			source.PosVec,
+			source.WorldPosition,
 			blackPowderBarrelDamageOuterRadius53C9A0,
 			blackPowderBarrelDamageInnerRadius53C9A0,
 			blackPowderBarrelDamage53C9A0,
@@ -74,14 +74,14 @@ func blackPowderBarrelUpdateNative53C9A0(source *Object, deps blackPowderBarrelU
 			nil,
 		)
 		deps.pushUnitsAround(
-			source.PosVec,
+			source.WorldPosition,
 			blackPowderBarrelDamageOuterRadius53C9A0,
 			blackPowderBarrelDamageInnerRadius53C9A0,
 			blackPowderBarrelPushForce53C9A0,
 		)
 		// The ray origin is captured after push; each destination reloads the
 		// live source after RNG callbacks, including on later flame iterations.
-		traceOrigin := source.PosVec
+		traceOrigin := source.WorldPosition
 		for range blackPowderBarrelFlameCount53C9A0 {
 			flameType := deps.randomInt(0, 1)
 			// The RNG result remains wide through +10, then FSTP stores binary32.
@@ -89,8 +89,8 @@ func blackPowderBarrelUpdateNative53C9A0(source *Object, deps blackPowderBarrelU
 			direction := byte(deps.randomInt(0, 255))
 			cosine, sine := SinCosDir(direction)
 			position := types.Ptf(
-				experienceSpill32TowardZero(objectForceAdd53_52DF80(objectForceMul53_52DF80(float64(distance), float64(cosine)), objectForceMemory32_52DF80(source.PosVec.X))),
-				experienceSpill32TowardZero(objectForceAdd53_52DF80(objectForceMul53_52DF80(float64(distance), float64(sine)), objectForceMemory32_52DF80(source.PosVec.Y))),
+				experienceSpill32TowardZero(objectForceAdd53_52DF80(objectForceMul53_52DF80(float64(distance), float64(cosine)), objectForceMemory32_52DF80(source.WorldPosition.X))),
+				experienceSpill32TowardZero(objectForceAdd53_52DF80(objectForceMul53_52DF80(float64(distance), float64(sine)), objectForceMemory32_52DF80(source.WorldPosition.Y))),
 			)
 			if !deps.traceRay(traceOrigin, position) {
 				continue

@@ -26,7 +26,7 @@ func TestPlayerDamagePiercePrefixReflect4E17B0(t *testing.T) {
 				r.ObserveClear = func(*Object) { t.Fatal("defense repeated the already-consumed possession prefix") }
 				var events []string
 				r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-					if v != target || pos != arrow.PosVec {
+					if v != target || pos != arrow.WorldPosition {
 						t.Fatal("Reflect Shield facing arguments")
 					}
 					events = append(events, "direction")

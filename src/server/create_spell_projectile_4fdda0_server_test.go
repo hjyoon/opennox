@@ -14,9 +14,9 @@ import (
 func TestCreateSpellProjectileNative4FDDA0PreservesPointersAndFixedWidths(t *testing.T) {
 	const spellID = int32(math.MinInt32)
 	source := &Object{
-		PosVec:     types.Pointf{X: 10, Y: 20},
-		VelVec:     types.Pointf{X: 1, Y: 2},
-		Direction1: 5,
+		WorldPosition:      types.Pointf{X: 10, Y: 20},
+		HorizontalVelocity: types.Pointf{X: 1, Y: 2},
+		Direction1:         5,
 	}
 	source.Shape.Circle.Radius = 6
 	source.Buffs = uint32(1) << createSpellProjectileEnchant4FDDA0
@@ -114,7 +114,7 @@ func TestCreateSpellProjectileNative4FDDA0PreservesPointersAndFixedWidths(t *tes
 				createdAt = position
 				// Every later source direction/velocity read is live in GAME.EXE.
 				source.Direction1 = 11
-				source.VelVec = types.Pointf{X: 100, Y: 200}
+				source.HorizontalVelocity = types.Pointf{X: 100, Y: 200}
 			},
 			ApplyEnchant: func(object *Object, enchant EnchantID, duration int16, power uint8) {
 				applySeen = true
@@ -140,8 +140,8 @@ func TestCreateSpellProjectileNative4FDDA0PreservesPointersAndFixedWidths(t *tes
 	if projectile.Direction1 != 11 || projectile.Direction2 != 11 {
 		t.Fatalf("projectile directions = %d/%d", projectile.Direction1, projectile.Direction2)
 	}
-	if projectile.VelVec != (types.Pointf{X: 114, Y: 179}) {
-		t.Fatalf("projectile velocity = %v", projectile.VelVec)
+	if projectile.HorizontalVelocity != (types.Pointf{X: 114, Y: 179}) {
+		t.Fatalf("projectile velocity = %v", projectile.HorizontalVelocity)
 	}
 	if !applySeen || !audioSeen {
 		t.Fatalf("apply/audio seen = %t/%t", applySeen, audioSeen)

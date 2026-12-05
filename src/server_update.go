@@ -46,20 +46,20 @@ func (s *Server) updateUnitsBBB() { // nox_xxx_updateUnits_51B100_B
 			h.Baseline = h.Cur
 		}
 		obj.ObjFlags &^= object.FlagOnObject
-		dxr := fabs(obj.NewPos.X - obj.PosVec.X)
-		dyr := fabs(obj.NewPos.Y - obj.PosVec.Y)
+		dxr := fabs(obj.NextPosition.X - obj.WorldPosition.X)
+		dyr := fabs(obj.NextPosition.Y - obj.WorldPosition.Y)
 		const dpos = 0.01
-		if obj.ForceVec.X <= -dpos || obj.ForceVec.X >= dpos || obj.ForceVec.Y <= -dpos || obj.ForceVec.Y >= dpos ||
-			obj.VelVec.X <= -dpos || obj.VelVec.X >= dpos || obj.VelVec.Y <= -dpos || obj.VelVec.Y >= dpos ||
+		if obj.MovementForce.X <= -dpos || obj.MovementForce.X >= dpos || obj.MovementForce.Y <= -dpos || obj.MovementForce.Y >= dpos ||
+			obj.HorizontalVelocity.X <= -dpos || obj.HorizontalVelocity.X >= dpos || obj.HorizontalVelocity.Y <= -dpos || obj.HorizontalVelocity.Y >= dpos ||
 			dxr <= -dpos || dxr >= dpos || dyr <= -dpos || dyr >= dpos ||
 			obj.Elevation <= -dpos || obj.Elevation >= dpos || obj.VerticalSpeed <= -dpos || obj.VerticalSpeed >= dpos {
 			legacy.QueueObjectCollision_537610(obj.SObj())
 			obj.ObjFlags &^= object.FlagStill
 		} else {
-			obj.ForceVec = types.Pointf{}
-			obj.VelVec = types.Pointf{}
+			obj.MovementForce = types.Pointf{}
+			obj.HorizontalVelocity = types.Pointf{}
 			obj.SetZ(0.0)
-			obj.NewPos = obj.PosVec
+			obj.NextPosition = obj.WorldPosition
 			obj.VerticalSpeed = 0
 			obj.ObjFlags |= object.FlagStill
 			if obj.Update == nil {
@@ -84,10 +84,10 @@ func (s *Server) updateUnitsCallUpdate() { // nox_xxx_updateUnits_51B100_callUpd
 		})
 		prev := obj.Pos()
 		obj.Direction1 = obj.Direction2
-		npos := obj.NewPos
-		obj.PrevPos = prev
-		obj.PosVec = npos
-		obj.ForceVec = types.Pointf{}
+		npos := obj.NextPosition
+		obj.PreviousPosition = prev
+		obj.WorldPosition = npos
+		obj.MovementForce = types.Pointf{}
 		s.nox_xxx_moveUpdateSpecial_517970(obj)
 	}
 }

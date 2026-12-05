@@ -108,7 +108,7 @@ func testOutboundObjectChatNative(t *testing.T, tc outboundObjectChatCase, route
 	}
 	*frame = outboundObjectChatOwners{}
 	c := tc.Input
-	frame.Unit.PosVec = types.Ptf(math.Float32frombits(c.X), math.Float32frombits(c.Y))
+	frame.Unit.WorldPosition = types.Ptf(math.Float32frombits(c.X), math.Float32frombits(c.Y))
 	frame.Source.ObjClass = object.Class(c.SourceClass)
 	units := map[*server.Object]uint32{nil: 0, &frame.Unit: unitID, &frame.Source: sourceID}
 	var peers []*server.Object
@@ -227,7 +227,7 @@ func TestOutboundObjectChatNativeQueues(t *testing.T) {
 	unit, freeUnit := alloc.NewHigh(server.Object{})
 	defer freeUnit()
 	unit.NetCode = 0x4321
-	unit.PosVec = types.Ptf(-1.8, 2.8)
+	unit.WorldPosition = types.Ptf(-1.8, 2.8)
 	for _, index := range []ntype.PlayerInd{2, 7, 31} {
 		player := s.Players.ByIndRaw(index)
 		player.Active = 1

@@ -151,8 +151,8 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 		g.Value.ObjClass = 0
 		g.Value.ObjSubClass = 0
 		g.Value.ObjFlags = 0
-		g.Value.PosVec = types.Pointf{}
-		g.Value.VelVec = types.Pointf{}
+		g.Value.WorldPosition = types.Pointf{}
+		g.Value.HorizontalVelocity = types.Pointf{}
 		g.Value.UpdateData = nil
 		g.Value.Direction1 = 0
 		g.Value.Direction2 = 0
@@ -163,7 +163,7 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 	u.ObjClass = object.Class(c.number("cls"))
 	u.ObjSubClass = object.SubClass(c.number("subclass"))
 	pos := c.vector("unit_pos")
-	u.PosVec = types.Pointf{X: math.Float32frombits(pos[0]), Y: math.Float32frombits(pos[1])}
+	u.WorldPosition = types.Pointf{X: math.Float32frombits(pos[0]), Y: math.Float32frombits(pos[1])}
 	u.Direction1 = Dir16(c.number("direction"))
 	u.StateFrame = 97
 	u.Shape.Circle.Radius = math.Float32frombits(c.number("radius"))
@@ -177,9 +177,9 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 	u.UpdateData = unsafe.Pointer(&f.updates[0].Value)
 	target := &f.objects[1].Value
 	pos = c.vector("target_pos")
-	target.PosVec = types.Pointf{X: math.Float32frombits(pos[0]), Y: math.Float32frombits(pos[1])}
+	target.WorldPosition = types.Pointf{X: math.Float32frombits(pos[0]), Y: math.Float32frombits(pos[1])}
 	pos = c.vector("target_velocity")
-	target.VelVec = types.Pointf{X: math.Float32frombits(pos[0]), Y: math.Float32frombits(pos[1])}
+	target.HorizontalVelocity = types.Pointf{X: math.Float32frombits(pos[0]), Y: math.Float32frombits(pos[1])}
 	for i, g := range f.updates {
 		d := &g.Value
 		*d = MonsterUpdateData{}
@@ -255,8 +255,8 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 	}
 	for i := 0; i < 2; i++ {
 		o := f.projectile(i)
-		o.PosVec = types.Ptf(float32(701+i), float32(801+i))
-		o.VelVec = types.Ptf(17, -19)
+		o.WorldPosition = types.Ptf(float32(701+i), float32(801+i))
+		o.HorizontalVelocity = types.Ptf(17, -19)
 		o.Direction1 = 77
 		o.Direction2 = 78
 		o.SpeedCur = math.Float32frombits(c.number("speed"))
@@ -309,7 +309,7 @@ func (f *missileFixture532540) mutate(effect string, cached *MonsterUpdateData) 
 	case "change-direction":
 		u.Direction1 = 96
 	case "change-position":
-		u.PosVec = types.Ptf(325, 305)
+		u.WorldPosition = types.Ptf(325, 305)
 	default:
 		panic("unknown original missile callback effect " + effect)
 	}
@@ -415,7 +415,7 @@ func (f *missileFixture532540) runtime() MonsterMissileNativeRuntime532540 {
 				panic("missile create pointers")
 			}
 			f.event(map[string]any{"service": "create", "projectile": f.role(uintptr(unsafe.Pointer(o))), "position_bits": []uint32{math.Float32bits(pos.X), math.Float32bits(pos.Y)}})
-			o.PosVec = pos
+			o.WorldPosition = pos
 			f.mutate(f.row.Input.text("create_effect"), &f.updates[0].Value)
 		},
 		DelayedDelete: func(o *Object) {
@@ -463,8 +463,8 @@ func (f *missileFixture532540) validate(t *testing.T, result uintptr, control, c
 		f.expect32(expected, unsafe.Pointer(&u.ObjSubClass), w.Subclass)
 		f.expectWord(expected, unsafe.Pointer(&u.UpdateData), f.word(w.Live))
 		f.expect32(expected, unsafe.Pointer(&u.StateFrame), w.Field34)
-		f.expect32(expected, unsafe.Pointer(&u.PosVec.X), w.UnitPosition[0])
-		f.expect32(expected, unsafe.Pointer(&u.PosVec.Y), w.UnitPosition[1])
+		f.expect32(expected, unsafe.Pointer(&u.WorldPosition.X), w.UnitPosition[0])
+		f.expect32(expected, unsafe.Pointer(&u.WorldPosition.Y), w.UnitPosition[1])
 		put16(unsafe.Pointer(&u.Direction1), uint16(w.Direction))
 		f.expect32(expected, unsafe.Pointer(&u.Buffs), w.Buffs)
 		for i, e := range []int{0, 23} {
@@ -505,10 +505,10 @@ func (f *missileFixture532540) validate(t *testing.T, result uintptr, control, c
 				t.Fatal("original missile projectile dimensions")
 			}
 			o := f.projectile(i)
-			for j, p := range []*float32{&o.PosVec.X, &o.PosVec.Y} {
+			for j, p := range []*float32{&o.WorldPosition.X, &o.WorldPosition.Y} {
 				f.expect32(expected, unsafe.Pointer(p), state.Position[j])
 			}
-			for j, p := range []*float32{&o.VelVec.X, &o.VelVec.Y} {
+			for j, p := range []*float32{&o.HorizontalVelocity.X, &o.HorizontalVelocity.Y} {
 				f.expect32(expected, unsafe.Pointer(p), state.Velocity[j])
 			}
 			put16(unsafe.Pointer(&o.Direction1), uint16(state.Directions[0]))

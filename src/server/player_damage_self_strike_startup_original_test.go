@@ -57,7 +57,7 @@ func TestPlayerDamageSelfStrikeStartupOriginal4E17B0(t *testing.T) {
 				return u
 			}
 			source, target := makeUnit(row[0] != 0), makeUnit(row[1] != 0)
-			source.PrevPos = types.Ptf(44, 19)
+			source.PreviousPosition = types.Ptf(44, 19)
 			target.HealthData = selfWeaponElectricAllocOriginal(t, HealthData{Cur: 200, Max: 200})
 			var carry, marker, kind *uint32
 			if row[1] != 0 {

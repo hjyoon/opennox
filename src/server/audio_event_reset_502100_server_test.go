@@ -132,7 +132,7 @@ func TestAudioEventObjNative501960ReturnsLiveHead(t *testing.T) {
 
 	audio := &serverAudio{alloc: alloc.NewClassTHigh("AudEvent", AudioEvent{}, 3)}
 	t.Cleanup(audio.alloc.Free)
-	obj := nativeTradeTestValue(t, Object{PosVec: types.Ptf(17, 23)})
+	obj := nativeTradeTestValue(t, Object{WorldPosition: types.Ptf(17, 23)})
 	const id = sound.SoundNoCanDo
 	const code = uint32(0xa5b61234)
 	disabled := int32(-31)
@@ -155,7 +155,7 @@ func TestAudioEventObjNative501960ReturnsLiveHead(t *testing.T) {
 	}
 	var nested *AudioEvent
 	audio.OnSound(func(gotID sound.ID, kind int, unit *Object, pos types.Pointf) {
-		if audio.head != first || gotID != id || kind != 0 || unit != obj || pos != obj.PosVec {
+		if audio.head != first || gotID != id || kind != 0 || unit != obj || pos != obj.WorldPosition {
 			t.Fatalf("sound callback saw head %p, sound %d, kind %d, object %p, position %v", audio.head, gotID, kind, unit, pos)
 		}
 		if got := audio.EventObjNative501960(id, obj, 2, code); got != uintptr(unsafe.Pointer(first)) {
@@ -168,7 +168,7 @@ func TestAudioEventObjNative501960ReturnsLiveHead(t *testing.T) {
 		t.Fatalf("outer sound returned %#x, want %p", got, nested)
 	}
 	head := audio.head
-	if head.nextQueuedEvent != nested || nested.nextQueuedEvent != first || head.Sound != id || head.Obj != nil || head.Pos != obj.PosVec ||
+	if head.nextQueuedEvent != nested || nested.nextQueuedEvent != first || head.Sound != id || head.Obj != nil || head.Pos != obj.WorldPosition ||
 		head.Kind != 0 || head.Code != code || first.Obj != obj || first.Kind != 2 || first.Code != code {
 		t.Fatalf("event list = %#v, nested %#v, first %#v", head, nested, first)
 	}

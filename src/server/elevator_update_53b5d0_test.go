@@ -115,23 +115,23 @@ func TestElevatorShaftUpdate53B380TracksElevator(t *testing.T) {
 func TestElevatorCarriesPlayerRoundTrip(t *testing.T) {
 	elevator := elevatorTestObject53B5D0(t, false)
 	shaft := elevatorTestObject53B5D0(t, true)
-	elevator.PosVec = types.Ptf(20, 30)
-	elevator.NewPos = elevator.PosVec
+	elevator.WorldPosition = types.Ptf(20, 30)
+	elevator.NextPosition = elevator.WorldPosition
 	elevator.Shape = mapPointInBoxTestShape57B850(40, 40)
-	shaft.PosVec = types.Ptf(120, 130)
-	shaft.NewPos = shaft.PosVec
+	shaft.WorldPosition = types.Ptf(120, 130)
+	shaft.NextPosition = shaft.WorldPosition
 	shaft.Shape = mapPointInBoxTestShape57B850(40, 40)
 
 	update := elevator.UpdateDataElevator()
 	update.MovementState = 3
 	links := map[*Object]*Object{elevator: shaft, shaft: elevator}
 	player := &Object{
-		ObjClass:  object.ClassPlayer,
-		ObjFlags:  object.FlagOnObject,
-		PosVec:    elevator.PosVec,
-		NewPos:    elevator.PosVec,
-		PrevPos:   elevator.PosVec,
-		Elevation: 4,
+		ObjClass:         object.ClassPlayer,
+		ObjFlags:         object.FlagOnObject,
+		WorldPosition:    elevator.WorldPosition,
+		NextPosition:     elevator.WorldPosition,
+		PreviousPosition: elevator.WorldPosition,
+		Elevation:        4,
 	}
 	player.Shape.Kind = ShapeKindCircle
 	player.Shape.Circle.Radius = 5
@@ -148,9 +148,9 @@ func TestElevatorCarriesPlayerRoundTrip(t *testing.T) {
 		},
 		pointInBox: MapPointInBox57B850,
 		move: func(unit *Object, pos types.Pointf) {
-			unit.PosVec = pos
-			unit.NewPos = pos
-			unit.PrevPos = pos
+			unit.WorldPosition = pos
+			unit.NextPosition = pos
+			unit.PreviousPosition = pos
 		},
 		raise:          func(unit *Object, z float32) { unit.Raise(z) },
 		queueCollision: func(*Object) {},
@@ -180,9 +180,9 @@ func TestElevatorCarriesPlayerRoundTrip(t *testing.T) {
 	if update.PlatformHeight != 64 || update.MovementState != 2 {
 		t.Fatalf("upper stop = height/state %d/%d, want 64/2", update.PlatformHeight, update.MovementState)
 	}
-	if player.PosVec != shaft.PosVec || player.Elevation != 4 || !player.ObjFlags.Has(object.FlagOnObject) {
+	if player.WorldPosition != shaft.WorldPosition || player.Elevation != 4 || !player.ObjFlags.Has(object.FlagOnObject) {
 		t.Fatalf("upper passenger = pos %v z %g flags %#x, want %v/4/ON_OBJECT",
-			player.PosVec, player.Elevation, player.ObjFlags, shaft.PosVec)
+			player.WorldPosition, player.Elevation, player.ObjFlags, shaft.WorldPosition)
 	}
 
 	update.MovementState = 1
@@ -192,9 +192,9 @@ func TestElevatorCarriesPlayerRoundTrip(t *testing.T) {
 	if update.PlatformHeight != 0 || update.MovementState != 0 {
 		t.Fatalf("lower stop = height/state %d/%d, want 0/0", update.PlatformHeight, update.MovementState)
 	}
-	if player.PosVec != elevator.PosVec || player.Elevation != 4 || !player.ObjFlags.Has(object.FlagOnObject) {
+	if player.WorldPosition != elevator.WorldPosition || player.Elevation != 4 || !player.ObjFlags.Has(object.FlagOnObject) {
 		t.Fatalf("lower passenger = pos %v z %g flags %#x, want %v/4/ON_OBJECT",
-			player.PosVec, player.Elevation, player.ObjFlags, elevator.PosVec)
+			player.WorldPosition, player.Elevation, player.ObjFlags, elevator.WorldPosition)
 	}
 }
 

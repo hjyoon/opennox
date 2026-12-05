@@ -43,7 +43,7 @@ func TestDefaultDamageWorld4E0B30WeaponlessExplosionMatrix(t *testing.T) {
 					}
 					position := types.Pointf{}
 					if source != nil {
-						position = source.PrevPos
+						position = source.PreviousPosition
 					}
 					ud := target.UpdateDataMonster()
 					if target.HealthData.Cur != uint16(200-tc.want) || target.DamageSource != source || target.DamageOrigin != position ||

@@ -143,12 +143,12 @@ func doorBoxCollision551250(door, box *Object, moveBox int32, hooks doorBoxColli
 	k := float64(doorBoxSqrtHalf551250)
 	update := door.UpdateDataDoor()
 	// 005512EF stores X without popping it before the endpoint calculation.
-	startX := mul(add(float64(door.NewPos.Y), memory(door.NewPos.X)), k)
-	startY := spill(mul(sub(float64(door.NewPos.Y), memory(door.NewPos.X)), k))
+	startX := mul(add(float64(door.NextPosition.Y), memory(door.NextPosition.X)), k)
+	startY := spill(mul(sub(float64(door.NextPosition.Y), memory(door.NextPosition.X)), k))
 	doorStart := types.Ptf(spill(startX), startY)
 	boxCenter := types.Ptf(
-		spill(mul(add(float64(box.NewPos.Y), memory(box.NewPos.X)), k)),
-		spill(mul(sub(float64(box.NewPos.Y), memory(box.NewPos.X)), k)),
+		spill(mul(add(float64(box.NextPosition.Y), memory(box.NextPosition.X)), k)),
+		spill(mul(sub(float64(box.NextPosition.Y), memory(box.NextPosition.X)), k)),
 	)
 	halfW := mul(float64(box.Shape.Box.Width), .5)
 	halfH := spill(mul(float64(box.Shape.Box.Height), .5))
@@ -228,8 +228,8 @@ func doorBoxCollision551250(door, box *Object, moveBox int32, hooks doorBoxColli
 				torqueDirection -= 256
 			}
 			dirX, dirY := hooks.directionInt(byte(torqueDirection))
-			dx := sub(float64(box.NewPos.X), memory(door.NewPos.X))
-			dy := sub(float64(box.NewPos.Y), memory(door.NewPos.Y))
+			dx := sub(float64(box.NextPosition.X), memory(door.NextPosition.X))
+			dy := sub(float64(box.NextPosition.Y), memory(door.NextPosition.Y))
 			dot := sub(mul(float64(dirX), dy), mul(float64(dirY), dx))
 			force := mul(float64(penetration), memory(box.Mass))
 			if !(dot > 0) {

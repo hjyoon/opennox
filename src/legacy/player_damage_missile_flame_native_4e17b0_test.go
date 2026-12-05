@@ -21,7 +21,7 @@ func TestPlayerDamageNPCMissileFlameNativeCallback4E17B0(t *testing.T) {
 			defer pin.Unpin()
 			target, source := npcReflectLegacyObjects4E17B0(t, &pin)
 			target.Buffs = 0
-			missile := &server.Object{TypeInd: 695, ObjClass: object.ClassMissile, ObjOwner: source, PrevPos: types.Ptf(23, 9)}
+			missile := &server.Object{TypeInd: 695, ObjClass: object.ClassMissile, ObjOwner: source, PreviousPosition: types.Ptf(23, 9)}
 			pin.Pin(missile)
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(missile)) <= math.MaxUint32 {
 				t.Fatal("missile below 4 GiB")
@@ -31,7 +31,7 @@ func TestPlayerDamageNPCMissileFlameNativeCallback4E17B0(t *testing.T) {
 				source, weapon = missile, nil
 			}
 			if !objectDamageDispatchCallNative(target, source, weapon, 9, object.DamageFlame) || target.HealthData.Cur != 191 ||
-				target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 1 || target.DamageFrame != 1400 {
+				target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition || target.DamageType != 1 || target.DamageFrame != 1400 {
 				t.Fatalf("C->PlayerDamage->DefaultDamage FLAME HP=%d sync=%x source=%p", target.HealthData.Cur, target.PendingSyncMask, target.DamageSource)
 			}
 			t.Logf("C->PlayerDamage->DefaultDamage->UnitSetHP: target=%p missile=%p HP=200->191", target, missile)
@@ -57,14 +57,14 @@ func TestPlayerDamagePlayerMissileFlameNativeCallback4E17B0(t *testing.T) {
 			npc, target := npcReflectLegacyObjects4E17B0(t, &pin)
 			npc.Buffs = 0
 			target.Damage = playerDamageMeleeCallbackNative4E17B0()
-			missile := &server.Object{TypeInd: 695, ObjClass: object.ClassMissile, ObjOwner: npc, PrevPos: types.Ptf(23, 9)}
+			missile := &server.Object{TypeInd: 695, ObjClass: object.ClassMissile, ObjOwner: npc, PreviousPosition: types.Ptf(23, 9)}
 			pin.Pin(missile)
 			source, weapon := npc, missile
 			if splash {
 				source, weapon = missile, nil
 			}
 			if !objectDamageDispatchCallNative(target, source, weapon, 9, object.DamageFlame) || target.HealthData.Cur != 191 ||
-				target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos || target.DamageType != 1 || target.DamageFrame != 1400 ||
+				target.PendingSyncMask != math.MaxUint32 || target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition || target.DamageType != 1 || target.DamageFrame != 1400 ||
 				target.UpdateDataPlayer().LastHitKind != map[bool]uint32{false: 1, true: 2}[splash] {
 				t.Fatalf("C->PlayerDamage->DefaultDamage player FLAME HP=%d sync=%x source=%p", target.HealthData.Cur, target.PendingSyncMask, target.DamageSource)
 			}

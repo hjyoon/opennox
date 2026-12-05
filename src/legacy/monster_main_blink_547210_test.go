@@ -28,11 +28,11 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 				srv.SetTickRate(30)
 				srv.SetFrame(200)
 				unit.ObjFlags, unit.SpeedBase = object.FlagEnabled, 2
-				unit.PosVec = types.Ptf(300, 300)
+				unit.WorldPosition = types.Ptf(300, 300)
 				unit.Shape.Kind, unit.Shape.Circle.Radius = server.ShapeKindCircle, 60
 				enemy, freeEnemy := alloc.NewHigh(server.Object{})
 				t.Cleanup(freeEnemy)
-				enemy.PosVec = types.Ptf(390, 300)
+				enemy.WorldPosition = types.Ptf(390, 300)
 				// Center distance 90 exceeds FleeRange; surface distance 30 is
 				// strictly inside its Blink half-range, exercising real geometry.
 				update.CurrentEnemy, update.Aggression, update.FleeRange = enemy, 0.5, 65
@@ -56,7 +56,7 @@ func TestMonsterMainBlink547210ActualLegacyBinding(t *testing.T) {
 				calls := 0
 				Nox_xxx_castSpellByUser_4FDD20 = func(id int32, got *server.Object, arg *server.SpellAcceptArg) int32 {
 					calls++
-					if id != 4 || got != unit || arg.Obj != unit || arg.Pos != unit.PosVec ||
+					if id != 4 || got != unit || arg.Obj != unit || arg.Pos != unit.WorldPosition ||
 						unit.Direction2 != server.DirFromVec(types.Pointf{}) {
 						t.Fatal("actual legacy binding lost immediate cast arguments/direction")
 					}

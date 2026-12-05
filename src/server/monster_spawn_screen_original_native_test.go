@@ -125,7 +125,7 @@ func TestMonsterSpawnScreenOriginalNative50D960(t *testing.T) {
 			}
 			for i := range objects {
 				objects[i], updates[i] = monsterSpawnTestMonster50D780(0)
-				objects[i].PosVec = types.Ptf(positions[i][0], positions[i][1])
+				objects[i].WorldPosition = types.Ptf(positions[i][0], positions[i][1])
 				if c.Classes != nil {
 					objects[i].ObjClass = object.Class((*c.Classes)[i])
 				}
@@ -160,7 +160,7 @@ func TestMonsterSpawnScreenOriginalNative50D960(t *testing.T) {
 				if p.QuestExit {
 					update.QuestExit = new(Object)
 				}
-				unit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), PosVec: types.Ptf(p.Pos[0], p.Pos[1])}
+				unit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), WorldPosition: types.Ptf(p.Pos[0], p.Pos[1])}
 				players[i] = unit
 				playerIndices[unit] = i
 				addresses[unit] = 0x24004000 + uint32(i)*0x400
@@ -238,7 +238,7 @@ func TestMonsterSpawnScreenOriginalNative50D960(t *testing.T) {
 						role := (addresses[spawn] - 0x24002000) / 0x400
 						return c.Distances[playerIndices[unit]][role]
 					}
-					return math.Hypot(float64(unit.PosVec.X)-float64(spawn.PosVec.X), float64(unit.PosVec.Y)-float64(spawn.PosVec.Y))
+					return math.Hypot(float64(unit.WorldPosition.X)-float64(spawn.WorldPosition.X), float64(unit.WorldPosition.Y)-float64(spawn.WorldPosition.Y))
 				},
 				EachUnitInRect: func(rect types.Rectf, visit func(*Object)) {
 					log("units_in_rect", rectangle(rect), 0x50dfb0, addresses[currentPlayer])
@@ -353,12 +353,12 @@ func TestMonsterSpawnDistantNativeCollisionSurface(t *testing.T) {
 	player.Shape.Circle.Radius = 20
 	deleted := 0
 	rt := MonsterSpawnDeleteRuntime50E210{FirstPlayerUnit: func() *Object { return player }, NextPlayerUnit: func(*Object) *Object { return nil }, DelayedDelete: func(*Object) { deleted++ }}
-	spawned.PosVec = types.Ptf(710, 0)
+	spawned.WorldPosition = types.Ptf(710, 0)
 	s.MonsterSpawnCullDistant50D8D0(rt)
 	if deleted != 0 {
 		t.Fatal("center distance replaced original collision-surface distance")
 	}
-	spawned.PosVec = types.Ptf(721, 0)
+	spawned.WorldPosition = types.Ptf(721, 0)
 	s.MonsterSpawnCullDistant50D8D0(rt)
 	if deleted != 1 {
 		t.Fatal("distant monster was not deleted")

@@ -22,7 +22,7 @@ func updateVortexSourceDrawable4CC950(source *client.Drawable, hooks vortexSourc
 	orbType := hooks.typeID("WhiteVortexOrb")
 	angle := byte(hooks.random(0, 255))
 	direction := sincosTable16[angle]
-	position := source.PosVec.Add(image.Pt(50*direction.X/16, 50*direction.Y/16))
+	position := source.WorldPosition.Add(image.Pt(50*direction.X/16, 50*direction.Y/16))
 	orb := hooks.spawn(orbType, position)
 	if orb == nil {
 		return 1
@@ -35,8 +35,8 @@ func updateVortexSourceDrawable4CC950(source *client.Drawable, hooks vortexSourc
 	effect := orb.UnionVortex()
 	effect.GlowColor = hooks.dimColor
 	effect.PointColor = hooks.brightColor
-	effect.CenterX = uint32(source.PosVec.X)
-	effect.CenterY = uint32(source.PosVec.Y)
+	effect.CenterX = uint32(source.WorldPosition.X)
+	effect.CenterY = uint32(source.WorldPosition.Y)
 	effect.OrbitParameters = uint32(angle) | uint32(spin)<<8 | 50<<16 | 1<<24
 	source.Elevation = 0
 	hooks.activate(orb)

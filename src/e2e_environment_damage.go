@@ -34,7 +34,7 @@ func (f *e2eEnvironmentFixture) prepare() {
 		e2eError(fmt.Errorf("environment fixture requires a live unenchanted host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	if f.victim == "player" && f.host.UpdateDataPlayer().Player.ArmorEquip&0x3000000 != 0 {
 		e2eError(fmt.Errorf("environment HP-loss fixture requires an unshielded player; ordinary shield blocks are valid"))
 		return
@@ -115,7 +115,7 @@ func (f *e2eEnvironmentFixture) prepare() {
 			return
 		}
 		asObjectS(f.host).SetPos(spectator)
-		f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+		f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		noxServer.CreateObjectAt(f.unit, nil, f.outside)
 		asObjectS(f.unit).SetAggression(0)
 		asObjectS(f.unit).SetRetreatLevel(0)
@@ -142,7 +142,7 @@ func (f *e2eEnvironmentFixture) prepare() {
 		pos = f.contact
 	}
 	asObjectS(f.unit).SetPos(pos)
-	f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.unit.HorizontalVelocity, f.unit.MovementForce, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	legacy.QueueObjectCollision_537610(f.unit)
 	f.health, f.baseline = f.unit.HealthData.Cur, f.unit.DamageFrame
 	noxServer.TickHook(f.observe)
@@ -198,8 +198,8 @@ func (f *e2eEnvironmentFixture) startContact() {
 	}
 	f.health, f.start, f.active = f.unit.HealthData.Cur, noxServer.Frame(), true
 	asObjectS(f.unit).SetPos(f.contact)
-	f.unit.NewPos, f.unit.PrevPos = f.contact, f.contact
-	f.unit.VelVec, f.unit.ForceVec, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.unit.NextPosition, f.unit.PreviousPosition = f.contact, f.contact
+	f.unit.HorizontalVelocity, f.unit.MovementForce, f.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	legacy.QueueObjectCollision_537610(f.unit)
 	e2eLog.Printf("ENVIRONMENT CONTACT: kind=%s target=%s unit=%p update=%p collider=%p type=%d stock-byte=%d incoming=%d armor=%g carry=%g expected=%d HP=%d safe/disabled-baseline=passed", f.kind, f.victim, f.unit, f.unit.UpdateData, f.hazard, f.typ, f.data.Damage, f.raw, armor, carry, f.damage, f.health)
 	f.logContactGeometry()
@@ -211,7 +211,7 @@ func (f *e2eEnvironmentFixture) observe() {
 	}
 	if f.unit != f.host && f.host.HealthData.Cur != f.hostHP {
 		e2eError(fmt.Errorf("environment spectator was damaged: %s/%s HP=%d/%d position=%v damage=%d source=%p hazard=%p",
-			f.kind, f.victim, f.host.HealthData.Cur, f.hostHP, f.host.PosVec, f.host.DamageType, f.host.DamageSource, f.hazard))
+			f.kind, f.victim, f.host.HealthData.Cur, f.hostHP, f.host.WorldPosition, f.host.DamageType, f.host.DamageSource, f.hazard))
 		return
 	}
 	if f.unit.HealthData.Cur >= f.health {
@@ -244,8 +244,8 @@ func (f *e2eEnvironmentFixture) observe() {
 	// Stop the fixture only after one complete natural collision has been
 	// observed, before another tick can hide its exact damage/carry result.
 	asObjectS(u).SetPos(f.outside)
-	u.NewPos, u.PrevPos = f.outside, f.outside
-	u.VelVec, u.ForceVec, u.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	u.NextPosition, u.PreviousPosition = f.outside, f.outside
+	u.HorizontalVelocity, u.MovementForce, u.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	if f.hazard != nil {
 		noxServer.DelayedDelete(f.hazard)
 	}
@@ -253,14 +253,14 @@ func (f *e2eEnvironmentFixture) observe() {
 
 func (f *e2eEnvironmentFixture) logContactGeometry() {
 	u := f.unit
-	e2eLog.Printf("ENVIRONMENT GEOMETRY: kind=%s target=%s elapsed=%d position=%v next=%v previous=%v bounds=%v flags=%x HP=%d source=%p type=%d hit-frame=%d", f.kind, f.victim, noxServer.Frame()-f.start, u.PosVec, u.NewPos, u.PrevPos, u.CollideP1, uint32(u.Flags()), u.HealthData.Cur, u.DamageSource, u.DamageType, u.DamageFrame)
+	e2eLog.Printf("ENVIRONMENT GEOMETRY: kind=%s target=%s elapsed=%d position=%v next=%v previous=%v bounds=%v flags=%x HP=%d source=%p type=%d hit-frame=%d", f.kind, f.victim, noxServer.Frame()-f.start, u.WorldPosition, u.NextPosition, u.PreviousPosition, u.CollisionBoundsMin, uint32(u.Flags()), u.HealthData.Cur, u.DamageSource, u.DamageType, u.DamageFrame)
 	if f.victim == "player" {
 		ud := u.UpdateDataPlayer()
 		e2eLog.Printf("ENVIRONMENT PLAYER GEOMETRY: marker=%x/%x carry=%x state=%d flags3680=%x equipment=%x/%x buffs=%x", ud.LastHitKind, ud.LastHitCode, ud.DamageCarryBits, ud.State, ud.Player.StatusFlags, ud.Player.WeaponEquip, ud.Player.ArmorEquip, u.Buffs)
 	}
 	if f.hazard != nil {
 		h := f.hazard
-		e2eLog.Printf("ENVIRONMENT HAZARD GEOMETRY: kind=%s position=%v next=%v previous=%v bounds=%v shape=%+v flags=%x class=%x owner=%p terminal=%p collide=%p data=%+v", f.kind, h.PosVec, h.NewPos, h.PrevPos, h.CollideP1, h.Shape, uint32(h.Flags()), uint32(h.Class()), h.ObjOwner, h.FindOwnerChainPlayer(), h.Collide, *(*server.DamageCollideData)(h.CollideData))
+		e2eLog.Printf("ENVIRONMENT HAZARD GEOMETRY: kind=%s position=%v next=%v previous=%v bounds=%v shape=%+v flags=%x class=%x owner=%p terminal=%p collide=%p data=%+v", f.kind, h.WorldPosition, h.NextPosition, h.PreviousPosition, h.CollisionBoundsMin, h.Shape, uint32(h.Flags()), uint32(h.Class()), h.ObjOwner, h.FindOwnerChainPlayer(), h.Collide, *(*server.DamageCollideData)(h.CollideData))
 	}
 }
 
@@ -298,8 +298,8 @@ func (f *e2eEnvironmentFixture) cleanup() {
 		noxServer.DelayedDelete(f.unit)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.NewPos, f.host.PrevPos = f.original, f.original
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.NextPosition, f.host.PreviousPosition = f.original, f.original
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 	asObjectS(f.host).SetHealth(int(f.hostHP))
 }

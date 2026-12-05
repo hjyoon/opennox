@@ -40,7 +40,7 @@ func TestMagicDrawableDrawKindFor4B98A0(t *testing.T) {
 
 func TestMagicDrawNativeGeometry4B98A0HighAddress(t *testing.T) {
 	dr := &client.Drawable{
-		PosVec:        image.Pt(150, 260),
+		WorldPosition: image.Pt(150, 260),
 		Elevation:     12,
 		SpriteZOffset: 4,
 	}
@@ -58,7 +58,7 @@ func TestMagicDrawNativeGeometry4B98A0HighAddress(t *testing.T) {
 
 func TestMagicTailDrawStateFor4B5E10HighAddress(t *testing.T) {
 	dr := &client.Drawable{
-		PosVec:        image.Pt(150, 260),
+		WorldPosition: image.Pt(150, 260),
 		Elevation:     12,
 		SpriteZOffset: 4,
 		ExpiryFrame:   130,

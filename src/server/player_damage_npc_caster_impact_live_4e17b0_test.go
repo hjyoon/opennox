@@ -25,7 +25,7 @@ func TestPlayerDamageNPCCasterImpact4E17B0CachedLiveAndQuest(t *testing.T) {
 						cached, live := v.UpdateDataMonster(), v.UpdateDataMonster()
 						cached.ArmorAbsorptionBits, cached.DamageCarryBits = math.Float32bits(0.25), math.Float32bits(0.125)
 						cached.LastHitKind, cached.LastHitCode = 99, 77
-						pos := w.PrevPos
+						pos := w.PreviousPosition
 						quest := !entering
 						var events []string
 						r := damageMeleeRuntimeFixture4E17B0(t)
@@ -44,7 +44,7 @@ func TestPlayerDamageNPCCasterImpact4E17B0CachedLiveAndQuest(t *testing.T) {
 								v.UpdateData = unsafe.Pointer(live)
 							}
 							live.ArmorAbsorptionBits, live.DamageCarryBits = math.Float32bits(0.875), math.Float32bits(0.5)
-							w.TypeInd, w.PrevPos = 432, types.Ptf(-100, 99)
+							w.TypeInd, w.PreviousPosition = 432, types.Ptf(-100, 99)
 							return excluded
 						}
 						r.BlockDirection = func(target *Object, p types.Pointf) bool {
@@ -169,7 +169,7 @@ func TestPlayerDamageNPCCasterImpact4E17B0LiveDefense(t *testing.T) {
 						return false
 					}
 					r.BlockDirection = func(target *Object, p types.Pointf) bool {
-						if target != v || p != w.PrevPos || cached.LastHitKind != 1 || cached.LastHitCode != uint32(w.TypeInd) {
+						if target != v || p != w.PreviousPosition || cached.LastHitKind != 1 || cached.LastHitCode != uint32(w.TypeInd) {
 							t.Fatal("defense distinct type/facing")
 						}
 						events = append(events, "front")

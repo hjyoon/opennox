@@ -51,22 +51,22 @@ func wallReflectSparkCollideNative4EA200(
 			return point.X
 		},
 		loadVelocityX: func(obj *Object) float32 {
-			return obj.VelVec.X
+			return obj.HorizontalVelocity.X
 		},
 		loadVelocityY: func(obj *Object) float32 {
-			return obj.VelVec.Y
+			return obj.HorizontalVelocity.Y
 		},
 		storeVelocityX: func(obj *Object, value float32) {
-			obj.VelVec.X = value
+			obj.HorizontalVelocity.X = value
 		},
 		storeVelocityY: func(obj *Object, value float32) {
-			obj.VelVec.Y = value
+			obj.HorizontalVelocity.Y = value
 		},
 		loadNewPosY: func(obj *Object) float32 {
-			return obj.NewPos.Y
+			return obj.NextPosition.Y
 		},
 		loadNewPosX: func(obj *Object) float32 {
-			return obj.NewPos.X
+			return obj.NextPosition.X
 		},
 		floatToInt: deps.floatToInt,
 		damageMap: func(x, y, damage int32, damageType uint32, source *Object) {

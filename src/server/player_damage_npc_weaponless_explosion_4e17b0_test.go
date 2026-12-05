@@ -57,7 +57,7 @@ func TestPlayerDamageNative4E17B0NPCWeaponlessExplosionArmor(t *testing.T) {
 					marker, typ, carry := damageMeleeMarker4E17B0(target)
 					position := types.Pointf{}
 					if source != nil {
-						position = source.PrevPos
+						position = source.PreviousPosition
 					}
 					if target.HealthData.Cur != uint16(200-want) || armor.HealthData.Cur != wantArmor || marker != 2 || typ != 7 ||
 						math.Abs(float64(carry)-float64(wantCarry)) > 1e-6 || target.DamageSource != source || target.DamageOrigin != position ||
@@ -123,14 +123,14 @@ func TestPlayerDamageNative4E17B0NPCWeaponlessExplosionCachedLiveOrder(t *testin
 	r := damageFlameRuntime4E17B0(t, 0)
 	damageMeleeArmorRuntime4E17B0(&r, armor, 0.25)
 	var events []string
-	position := source.PrevPos
+	position := source.PreviousPosition
 	r.BlockSourceExcluded = func(*Object) bool { t.Fatal("a3 == nil used six-type exclusions"); return true }
 	r.BlockSourceOnlyExcluded = func(v *Object) bool {
 		if v != source || cached.LastHitKind != 0 {
 			t.Fatal("exclusion preceded cached marker clear")
 		}
 		events = append(events, "exclude")
-		source.PrevPos = types.Pointf{X: 999}
+		source.PreviousPosition = types.Pointf{X: 999}
 		target.UpdateData = unsafe.Pointer(live)
 		return false
 	}

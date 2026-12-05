@@ -459,13 +459,13 @@ func doorDrawableDepth_4761B0(door, localPlayer *client.Drawable) int32 {
 	directionOffset := uintptr(door.AngleOrIdleState) * 8
 	directionX := memmap.Int32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+directionOffset)
 	directionY := memmap.Int32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+4+directionOffset)
-	doorY := int32(door.PosVec.Y)
+	doorY := int32(door.WorldPosition.Y)
 	if localPlayer == nil {
 		return doorY + directionY/2
 	}
 
-	sideOfDoor := (int32(localPlayer.PosVec.Y)-doorY)*directionX -
-		(int32(localPlayer.PosVec.X)-int32(door.PosVec.X))*directionY
+	sideOfDoor := (int32(localPlayer.WorldPosition.Y)-doorY)*directionX -
+		(int32(localPlayer.WorldPosition.X)-int32(door.WorldPosition.X))*directionY
 	if directionX < 0 {
 		sideOfDoor = -sideOfDoor
 	}
@@ -484,7 +484,7 @@ func doorDrawableDepth_4761B0(door, localPlayer *client.Drawable) int32 {
 // at PE32 file offset 0x076160. It reads the signed elevation at 0047617A.
 func drawableDepthKey_476160(drawable, localPlayer *client.Drawable) int32 {
 	if !drawable.Class().Has(object.ClassDoor) {
-		return int32(drawable.PosVec.Y) + int32(int16(drawable.Elevation))
+		return int32(drawable.WorldPosition.Y) + int32(int16(drawable.Elevation))
 	}
 	return doorDrawableDepth_4761B0(drawable, localPlayer)
 }

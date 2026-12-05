@@ -66,7 +66,7 @@ func TestPlayerDamagePlayerSelfElementalNativeDamage4E17B0(t *testing.T) {
 						}
 						attacker.UpdateDataPlayer().Player.PlayerUnit = attacker
 						attacker.UpdateDataPlayer().Player.PlayerInd = 9
-						attacker.PrevPos = types.Ptf(32.5, -18.25)
+						attacker.PreviousPosition = types.Ptf(32.5, -18.25)
 						attacker.TeamVal.ID, target.TeamVal.ID = 1, 2
 						target.Damage = srv.Types.ByID("NativePlayerSelfElemental" + callback).Damage
 						target.PendingSyncMask, target.DamageFrame, target.DamageSource, target.DamageOrigin = 0, 77, nil, types.Ptf(29, 31)
@@ -109,7 +109,7 @@ func TestPlayerDamagePlayerSelfElementalNativeDamage4E17B0(t *testing.T) {
 							if target.PendingSyncMask != 0 || target.DamageFrame != 77 || target.DamageSource != nil || target.DamageOrigin != types.Ptf(29, 31) {
 								t.Fatal("GodMode crossed HP/attribution boundary")
 							}
-						} else if target.PendingSyncMask != math.MaxUint32 || target.DamageFrame != 1400 || target.DamageSource != attacker || target.DamageOrigin != attacker.PrevPos || target.DamageType != uint32(typ) {
+						} else if target.PendingSyncMask != math.MaxUint32 || target.DamageFrame != 1400 || target.DamageSource != attacker || target.DamageOrigin != attacker.PreviousPosition || target.DamageType != uint32(typ) {
 							t.Fatal("native player-source attribution/HP sync")
 						}
 						runtime.KeepAlive(target)
@@ -176,7 +176,7 @@ func TestPlayerDamagePlayerSelfElementalImmunityNative4E17B0(t *testing.T) {
 				target.Damage = callback
 				target.Buffs = 0
 				player.UpdateDataPlayer().Player.PlayerUnit = player
-				player.PrevPos = types.Ptf(32.5, -18.25)
+				player.PreviousPosition = types.Ptf(32.5, -18.25)
 				target.TeamVal.ID, player.TeamVal.ID = 2, 1
 				target.DamageSource, target.DamageOrigin, target.DamageFrame = player, types.Ptf(29, 31), 77
 				ud := target.UpdateDataMonster()
@@ -209,7 +209,7 @@ func TestPlayerDamagePlayerSelfElementalImmunityNative4E17B0(t *testing.T) {
 					if mode.nilHP {
 						wantSync = 0
 					}
-					if target.PendingSyncMask != wantSync || target.DamageSource != player || target.DamageOrigin != player.PrevPos || target.DamageFrame != 1400 || target.DamageType != uint32(row.Type) {
+					if target.PendingSyncMask != wantSync || target.DamageSource != player || target.DamageOrigin != player.PreviousPosition || target.DamageFrame != 1400 || target.DamageType != uint32(row.Type) {
 						t.Fatal("player-source NPC attribution/HP sync")
 					}
 				}
@@ -271,7 +271,7 @@ func TestPlayerDamagePlayerSelfElementalPlayerNilHealthNative4E17B0(t *testing.T
 				target.Buffs = 0
 				target.UpdateDataPlayer().Player.PlayerUnit = target
 				player.UpdateDataPlayer().Player.PlayerUnit = player
-				player.PrevPos = types.Ptf(32.5, -18.25)
+				player.PreviousPosition = types.Ptf(32.5, -18.25)
 				player.TeamVal.ID, target.TeamVal.ID = 1, 2
 				target.PendingSyncMask, target.DamageFrame, target.DamageSource, target.DamageOrigin = 0, 77, nil, types.Ptf(29, 31)
 				ud := target.UpdateDataPlayer()
@@ -287,7 +287,7 @@ func TestPlayerDamagePlayerSelfElementalPlayerNilHealthNative4E17B0(t *testing.T
 				if result != (row.Return != 0) || strings.Contains(diagnostics.String(), "not ported") || target.HealthData != nil || ud.DamageCarryBits != row.Carry || ud.LastHitKind != row.Marker || ud.LastHitCode != row.Kind {
 					t.Fatalf("nil-health result=%t carry=%x/%x marker=%d/%d kind=%d/%d log=%s", result, ud.DamageCarryBits, row.Carry, ud.LastHitKind, row.Marker, ud.LastHitCode, row.Kind, diagnostics.String())
 				}
-				if target.PendingSyncMask != 0 || target.DamageFrame != 1400 || target.DamageSource != player || target.DamageOrigin != player.PrevPos || target.DamageType != uint32(row.Type) {
+				if target.PendingSyncMask != 0 || target.DamageFrame != 1400 || target.DamageSource != player || target.DamageOrigin != player.PreviousPosition || target.DamageType != uint32(row.Type) {
 					t.Fatal("nil-health attribution/HP sync")
 				}
 				runtime.KeepAlive(target)

@@ -53,8 +53,8 @@ func phantomPlayerUpdateNative53B860(source *Object, delayedDelete func(*Object)
 
 	// Startup PC53/ToZero retains both differences. FST stores Y without
 	// popping it, and the product uses that stored Y as its memory operand.
-	dx := objectForceSub53_52DF80(float64(target.PosVec.X), objectForceMemory32_52DF80(update.Position.X))
-	dy := objectForceSub53_52DF80(float64(target.PosVec.Y), objectForceMemory32_52DF80(update.Position.Y))
+	dx := objectForceSub53_52DF80(float64(target.WorldPosition.X), objectForceMemory32_52DF80(update.Position.X))
+	dy := objectForceSub53_52DF80(float64(target.WorldPosition.Y), objectForceMemory32_52DF80(update.Position.Y))
 	dyStored := experienceSpill32TowardZero(dy)
 	squareY := objectForceMul53_52DF80(dy, objectForceMemory32_52DF80(dyStored))
 	squareX := objectForceMul53_52DF80(dx, dx)
@@ -67,8 +67,8 @@ func phantomPlayerUpdateNative53B860(source *Object, delayedDelete func(*Object)
 		return
 	}
 
-	source.NewPos.X = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(target.PosVec.X), dx))
-	source.NewPos.Y = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(update.Target.PosVec.Y), objectForceMemory32_52DF80(dyStored)))
+	source.NextPosition.X = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(target.WorldPosition.X), dx))
+	source.NextPosition.Y = experienceSpill32TowardZero(objectForceSub53_52DF80(float64(update.Target.WorldPosition.Y), objectForceMemory32_52DF80(dyStored)))
 	direction := uint16(update.Target.Direction1) + 128
 	if int16(direction) >= 256 {
 		direction &= 255

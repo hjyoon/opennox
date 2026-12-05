@@ -51,7 +51,7 @@ func ObjectDispatchNative519410(recipient, unit *Object, runtime ObjectDispatchN
 	player := update.Player
 	ray := [4]uint32{
 		math.Float32bits(player.ViewCenterPos.X), math.Float32bits(player.ViewCenterPos.Y),
-		math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y),
+		math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y),
 	}
 	word := uint32(unit.ObjClass)
 	visible := word&0x20400000 != 0

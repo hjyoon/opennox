@@ -96,7 +96,7 @@ func TestManaBombCancelProductionReceiveStartupContextV1(t *testing.T) {
 				if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(dr)) <= math.MaxUint32 {
 					t.Fatal("native drawable did not exceed4GiB")
 				}
-				positions = append(positions, [2]int{dr.PosVec.X, dr.PosVec.Y})
+				positions = append(positions, [2]int{dr.WorldPosition.X, dr.WorldPosition.Y})
 			}
 			for i, j := 0, len(positions)-1; i < j; i, j = i+1, j-1 {
 				positions[i], positions[j] = positions[j], positions[i]

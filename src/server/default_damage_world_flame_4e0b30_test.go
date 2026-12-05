@@ -54,7 +54,7 @@ func TestDefaultDamageWorldFlame4E0B30SignedTail(t *testing.T) {
 					t.Run(fmt.Sprintf("%s/%s/raw-%d/protection-%g", victim, owner, raw, protection), func(t *testing.T) {
 						v, a, w := worldFlameFixture4E17B0(t, owner, victim)
 						wantDamage := defaultDamageOriginalProtected4E0B30(t, raw, protection)
-						wantPosition := w.PrevPos
+						wantPosition := w.PreviousPosition
 						if a == nil {
 							wantPosition = types.Pointf{}
 						}

@@ -77,7 +77,7 @@ func TestObjectColliderAllowed4E7410NoCollideShortCircuit(t *testing.T) {
 	p.flags = 0x40
 	p.kind = 99
 	p.minX, p.minY, p.maxX, p.maxY = 1, 2, 3, 4
-	if !objectColliderAllowed4E7410(p) {
+	if !colliderBoundsAllowed_4E7410(p) {
 		t.Fatal("NoCollide object was rejected")
 	}
 	if got, want := [4]uint32{p.minX, p.minY, p.maxX, p.maxY}, [4]uint32{1, 2, 3, 4}; got != want {
@@ -97,7 +97,7 @@ func TestObjectColliderAllowed4E7410RefreshesBeforeOrderedBoundsReads(t *testing
 	p.boxMaxX = math.Float32bits(20)
 	p.boxMinY = math.Float32bits(-30)
 	p.boxMaxY = math.Float32bits(30)
-	if !objectColliderAllowed4E7410(p) {
+	if !colliderBoundsAllowed_4E7410(p) {
 		t.Fatal("40x60 bounds were rejected")
 	}
 	wantSuffix := []string{"read-max-x", "read-min-x", "read-max-y", "read-min-y"}
@@ -118,7 +118,7 @@ func TestObjectColliderAllowed4E7410WidthFailureSkipsHeightRead(t *testing.T) {
 	p.boxMaxX = math.Float32bits(42.5)
 	p.boxMinY = math.Float32bits(-1)
 	p.boxMaxY = math.Float32bits(1)
-	if objectColliderAllowed4E7410(p) {
+	if colliderBoundsAllowed_4E7410(p) {
 		t.Fatal("width exactly 85 was accepted")
 	}
 	wantSuffix := []string{"read-max-x", "read-min-x"}
@@ -137,7 +137,7 @@ func TestObjectColliderAllowed4E7410UnorderedWidthContinuesToHeight(t *testing.T
 	p.kind = 1
 	p.posX = 0x7fa12345
 	p.posY = math.Float32bits(0)
-	if !objectColliderAllowed4E7410(p) {
+	if !colliderBoundsAllowed_4E7410(p) {
 		t.Fatal("unordered width with zero height was rejected")
 	}
 	wantSuffix := []string{"read-max-x", "read-min-x", "read-max-y", "read-min-y"}
@@ -153,5 +153,5 @@ func TestObjectColliderAllowed4E7410NilFaultsOnFlagRead(t *testing.T) {
 		}
 	}()
 	var p *colliderLimitProbe4E7410
-	objectColliderAllowed4E7410(p)
+	colliderBoundsAllowed_4E7410(p)
 }

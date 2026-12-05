@@ -58,7 +58,7 @@ func TestModifierStatusCastOriginalNativeC(t *testing.T) {
 			update, liveUpdate := modifierStatusPlayerUpdates(t)
 			target := selfWeaponElectricNativeAlloc(t, server.Object{
 				ObjClass: object.Class(in.Class), UpdateData: unsafe.Pointer(update),
-				PosVec: types.Pointf{X: -12.75, Y: math.Float32frombits(0x80000000)}, NetCode: 301,
+				WorldPosition: types.Pointf{X: -12.75, Y: math.Float32frombits(0x80000000)}, NetCode: 301,
 			})
 			owner := selfWeaponElectricNativeAlloc(t, server.Object{NetCode: 269})
 			if in.NilSource {
@@ -88,7 +88,7 @@ func TestModifierStatusCastOriginalNativeC(t *testing.T) {
 					return 1
 				}
 				effect.AttackPreHit.IntArg = 1
-				target.PosVec = types.Pointf{X: 77.5, Y: 88.25}
+				target.WorldPosition = types.Pointf{X: 77.5, Y: 88.25}
 				arg.Obj = other
 				switch in.Mutation {
 				case 1:
@@ -142,7 +142,7 @@ func TestModifierStatusCastActualPreAttack(t *testing.T) {
 					sourceUpdate := selfWeaponElectricNativeAlloc(t, server.PlayerUpdateData{Player: sourcePlayer})
 					source := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(sourceUpdate)})
 					sourcePlayer.PlayerUnit = source
-					target := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassMonster, Mass: 12, PosVec: types.Ptf(-12.75, -4.5)})
+					target := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassMonster, Mass: 12, WorldPosition: types.Ptf(-12.75, -4.5)})
 					livePlayer := selfWeaponElectricNativeAlloc(t, server.Player{PlayerInd: 130})
 					liveUpdate := selfWeaponElectricNativeAlloc(t, server.PlayerUpdateData{Player: livePlayer})
 					live := selfWeaponElectricNativeAlloc(t, server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(liveUpdate)})
@@ -157,7 +157,7 @@ func TestModifierStatusCastActualPreAttack(t *testing.T) {
 						return func(caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
 							casts++
 							argument = arg
-							if caster != source || arg.Obj != target || arg.Pos != target.PosVec || level != power {
+							if caster != source || arg.Obj != target || arg.Pos != target.WorldPosition || level != power {
 								t.Fatal("callback lost cast identity, full power or cached target position")
 							}
 							if unsafe.Sizeof(uintptr(0)) > 4 {
@@ -206,9 +206,9 @@ func TestModifierStatusCastGoHeapPreAttack(t *testing.T) {
 
 	owner := &server.Object{ObjClass: object.ClassPlayer, HealthData: &server.HealthData{Cur: 19, Max: 20}}
 	target := &server.Object{
-		ObjClass:   object.ClassMonster,
-		HealthData: &server.HealthData{Cur: 17, Max: 20},
-		PosVec:     types.Ptf(-12.75, -4.5),
+		ObjClass:      object.ClassMonster,
+		HealthData:    &server.HealthData{Cur: 17, Max: 20},
+		WorldPosition: types.Ptf(-12.75, -4.5),
 	}
 	const power int32 = -129
 	modifier := &server.ModifierEff{AttackPreHit: server.ModifierEffFnc{
@@ -222,7 +222,7 @@ func TestModifierStatusCastGoHeapPreAttack(t *testing.T) {
 	casts := 0
 	castStunCall52C2C0 = func(caster *server.Object, arg *server.SpellAcceptArg, level int32) int32 {
 		casts++
-		if caster != owner || arg.Obj != target || arg.Pos != target.PosVec || level != power {
+		if caster != owner || arg.Obj != target || arg.Pos != target.WorldPosition || level != power {
 			t.Fatalf("cast=%p/%p pos=%+v level=%d", caster, arg.Obj, arg.Pos, level)
 		}
 		return 1

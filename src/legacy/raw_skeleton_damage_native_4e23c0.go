@@ -65,9 +65,9 @@ func rawSkeletonObserveOperand4E23C0(event rawSkeletonOperand4E23C0) {
 
 func rawSkeletonOffsets4E23C0() [7]uintptr {
 	return [7]uintptr{
-		unsafe.Offsetof(server.Object{}.PosVec),
-		unsafe.Offsetof(server.Object{}.PrevPos),
-		unsafe.Offsetof(server.Object{}.PrevPos) + 4,
+		unsafe.Offsetof(server.Object{}.WorldPosition),
+		unsafe.Offsetof(server.Object{}.PreviousPosition),
+		unsafe.Offsetof(server.Object{}.PreviousPosition) + 4,
 		unsafe.Offsetof(server.Object{}.Direction1),
 		unsafe.Offsetof(server.Object{}.UpdateData),
 		unsafe.Offsetof(server.MonsterUpdateData{}.AnimationFrameCount),

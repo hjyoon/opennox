@@ -36,8 +36,8 @@ func monsterTurnTowardDirection545240(unit *Object, direction types.Pointf, reta
 // modeled locally without changing host FP state. The Y quotient remains
 // unspilled for the cross product, while the facing predicate reads its spill.
 func monsterActionFacePoint545240(unit *Object, target types.Pointf, pop func() int) int {
-	dx := objectForceSub53_52DF80(objectForceMemory32_52DF80(target.X), objectForceMemory32_52DF80(unit.PosVec.X))
-	dy := objectForceSub53_52DF80(objectForceMemory32_52DF80(target.Y), objectForceMemory32_52DF80(unit.PosVec.Y))
+	dx := objectForceSub53_52DF80(objectForceMemory32_52DF80(target.X), objectForceMemory32_52DF80(unit.WorldPosition.X))
+	dy := objectForceSub53_52DF80(objectForceMemory32_52DF80(target.Y), objectForceMemory32_52DF80(unit.WorldPosition.Y))
 	storedY := experienceSpill32TowardZero(dy)
 	squareY := objectForceMul53_52DF80(dy, objectForceMemory32_52DF80(storedY))
 	squareX := objectForceMul53_52DF80(dx, dx)
@@ -81,7 +81,7 @@ func monsterActionFaceObject545300(unit *Object, pop func() int) int {
 	if target == nil {
 		return pop()
 	}
-	return monsterActionFacePoint545240(unit, target.PosVec, pop)
+	return monsterActionFacePoint545240(unit, target.WorldPosition, pop)
 }
 
 func monsterActionFaceAngle545340(unit *Object, pop func() int) int {

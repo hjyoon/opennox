@@ -10,26 +10,26 @@ import (
 
 func TestObjectColliderAllowed4E7410NativeAdapter(t *testing.T) {
 	noCollide := &Object{
-		ObjFlags:  object.FlagNoCollide,
-		CollideP1: types.Ptf(1, 2),
-		CollideP2: types.Ptf(3, 4),
+		ObjFlags:           object.FlagNoCollide,
+		CollisionBoundsMin: types.Ptf(1, 2),
+		CollisionBoundsMax: types.Ptf(3, 4),
 	}
 	noCollide.Shape.Kind = 99
 	if got := noCollide.ColliderBoundsAllowed_4E7410(); got != 1 {
 		t.Fatalf("NoCollide result = %d, want 1", got)
 	}
-	if noCollide.CollideP1 != types.Ptf(1, 2) || noCollide.CollideP2 != types.Ptf(3, 4) {
-		t.Fatalf("NoCollide bounds changed to %v..%v", noCollide.CollideP1, noCollide.CollideP2)
+	if noCollide.CollisionBoundsMin != types.Ptf(1, 2) || noCollide.CollisionBoundsMax != types.Ptf(3, 4) {
+		t.Fatalf("NoCollide bounds changed to %v..%v", noCollide.CollisionBoundsMin, noCollide.CollisionBoundsMax)
 	}
 
-	current := &Object{PosVec: types.Ptf(10, 20), NewPos: types.Ptf(1000, 2000)}
+	current := &Object{WorldPosition: types.Ptf(10, 20), NextPosition: types.Ptf(1000, 2000)}
 	current.Shape.Kind = ShapeKindCircle
 	current.Shape.Circle.Radius = 42
 	if got := current.ColliderBoundsAllowed_4E7410(); got != 1 {
 		t.Fatalf("radius-42 result = %d, want 1", got)
 	}
-	if current.CollideP1 != types.Ptf(-32, -22) || current.CollideP2 != types.Ptf(52, 62) {
-		t.Fatalf("bounds = %v..%v, want current-position bounds", current.CollideP1, current.CollideP2)
+	if current.CollisionBoundsMin != types.Ptf(-32, -22) || current.CollisionBoundsMax != types.Ptf(52, 62) {
+		t.Fatalf("bounds = %v..%v, want current-position bounds", current.CollisionBoundsMin, current.CollisionBoundsMax)
 	}
 
 	current.Shape.Circle.Radius = 42.5
@@ -37,7 +37,7 @@ func TestObjectColliderAllowed4E7410NativeAdapter(t *testing.T) {
 		t.Fatalf("radius-42.5 result = %d, want 0", got)
 	}
 
-	unordered := &Object{PosVec: types.Ptf(math.Float32frombits(0x7fa54321), 0)}
+	unordered := &Object{WorldPosition: types.Ptf(math.Float32frombits(0x7fa54321), 0)}
 	unordered.Shape.Kind = ShapeKindCenter
 	if got := unordered.ColliderBoundsAllowed_4E7410(); got != 1 {
 		t.Fatalf("unordered result = %d, want 1", got)

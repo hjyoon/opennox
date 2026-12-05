@@ -38,7 +38,7 @@ func SpellTurnUndeadCreate531310(record *DurSpell, runtime SpellTurnUndeadRuntim
 		// before creating orphaned projectiles instead.
 		return 1
 	}
-	position := source.PosVec
+	position := source.WorldPosition
 	for direction := 0; direction < 256; direction += 6 {
 		killer := runtime.NewObject(*runtime.CreateType)
 		if killer == nil {
@@ -49,9 +49,9 @@ func SpellTurnUndeadCreate531310(record *DurSpell, runtime SpellTurnUndeadRuntim
 		killer.Direction2 = Dir16(direction)
 		killer.Direction1 = Dir16(direction)
 		cos, sin := SinCosDir(byte(direction))
-		killer.VelVec.X = cos * 4
+		killer.HorizontalVelocity.X = cos * 4
 		killer.LinearDrag = 0
-		killer.VelVec.Y = sin * 4
+		killer.HorizontalVelocity.Y = sin * 4
 	}
 	runtime.SendPointFX(netmsg.MSG_FX_TURN_UNDEAD, position)
 	return 0

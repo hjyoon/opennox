@@ -89,7 +89,7 @@ func sendClientChat_46A4B0(ptr *uint16, team bool) uintptr {
 	drawable := GetClient().Cli().Objs.ByNetCodeDynamic(int(int32(code)))
 	var x, y uint16 = 0xffff, 0xffff
 	if drawable != nil {
-		x, y = uint16(drawable.PosVec.X), uint16(drawable.PosVec.Y)
+		x, y = uint16(drawable.WorldPosition.X), uint16(drawable.WorldPosition.Y)
 	}
 	n := alloc.StrLen(ptr)
 	if n == 0 {

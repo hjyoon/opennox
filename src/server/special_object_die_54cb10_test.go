@@ -15,7 +15,7 @@ import (
 )
 
 func TestPolypDieNative54CB10CachesCloudUpdateAndPreservesOrder(t *testing.T) {
-	source := &Object{PosVec: types.Pointf{X: 17.5, Y: -9.25}}
+	source := &Object{WorldPosition: types.Pointf{X: 17.5, Y: -9.25}}
 	update := new(ToxicCloudUpdateData)
 	replacement := new(ToxicCloudUpdateData)
 	cloud := &Object{UpdateData: unsafe.Pointer(update)}
@@ -31,8 +31,8 @@ func TestPolypDieNative54CB10CachesCloudUpdateAndPreservesOrder(t *testing.T) {
 		},
 		CreateObjectAt: func(got, owner *Object, position types.Pointf) {
 			events = append(events, "create")
-			if got != cloud || owner != nil || position != source.PosVec {
-				t.Fatalf("create = %p/%p/%+v, want %p/nil/%+v", got, owner, position, cloud, source.PosVec)
+			if got != cloud || owner != nil || position != source.WorldPosition {
+				t.Fatalf("create = %p/%p/%+v, want %p/nil/%+v", got, owner, position, cloud, source.WorldPosition)
 			}
 			cloud.UpdateData = unsafe.Pointer(replacement)
 		},
@@ -90,7 +90,7 @@ func TestPolypDieNative54CB10AllocationFailureStillFinishesDeath(t *testing.T) {
 }
 
 func TestMarkerDieNative54E460ClearsOnlyFirstSlotBeforeEffects(t *testing.T) {
-	source := &Object{PosVec: types.Pointf{X: 4, Y: 8}}
+	source := &Object{WorldPosition: types.Pointf{X: 4, Y: 8}}
 	other := new(Object)
 	update := &PlayerUpdateData{TeleportMarkers: [4]*Object{other, source, source, other}}
 	player := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
@@ -106,7 +106,7 @@ func TestMarkerDieNative54E460ClearsOnlyFirstSlotBeforeEffects(t *testing.T) {
 		},
 		PointFX: func(op netmsg.Op, position types.Pointf) {
 			events = append(events, "fx")
-			if op != netmsg.MSG_FX_SMOKE_BLAST || position != source.PosVec {
+			if op != netmsg.MSG_FX_SMOKE_BLAST || position != source.WorldPosition {
 				t.Fatalf("effect = %v/%+v", op, position)
 			}
 			if update.TeleportMarkers != [4]*Object{other, nil, source, other} {
@@ -126,7 +126,7 @@ func TestMarkerDieNative54E460ClearsOnlyFirstSlotBeforeEffects(t *testing.T) {
 }
 
 func TestBoulderDieNative54E4B0CreatesRoundRobinDebris(t *testing.T) {
-	source := &Object{PosVec: types.Pointf{X: 100, Y: 200}}
+	source := &Object{WorldPosition: types.Pointf{X: 100, Y: 200}}
 	parts := []*Object{{}, {}, {}}
 	var createdTypes []string
 	var createdParts []*Object
@@ -169,7 +169,7 @@ func TestBoulderDieNative54E4B0CreatesRoundRobinDebris(t *testing.T) {
 			}
 		},
 		PointFX: func(op netmsg.Op, position types.Pointf) {
-			if op != netmsg.MSG_FX_SMOKE_BLAST || position != source.PosVec {
+			if op != netmsg.MSG_FX_SMOKE_BLAST || position != source.WorldPosition {
 				t.Fatalf("effect = %v/%+v", op, position)
 			}
 		},
@@ -178,13 +178,13 @@ func TestBoulderDieNative54E4B0CreatesRoundRobinDebris(t *testing.T) {
 			return parts[len(createdTypes)-1]
 		},
 		RandomReachablePoint: func(radius float32, center types.Pointf) types.Pointf {
-			if radius != 30 || center != source.PosVec {
+			if radius != 30 || center != source.WorldPosition {
 				t.Fatalf("reachable point = %g/%+v", radius, center)
 			}
 			return types.Pointf{X: center.X + float32(len(createdParts)+1), Y: center.Y}
 		},
 		CreateObjectAt: func(part, owner *Object, position types.Pointf) {
-			if owner != nil || position.Y != source.PosVec.Y {
+			if owner != nil || position.Y != source.WorldPosition.Y {
 				t.Fatalf("debris create = %p/%+v", owner, position)
 			}
 			createdParts = append(createdParts, part)
@@ -193,8 +193,8 @@ func TestBoulderDieNative54E4B0CreatesRoundRobinDebris(t *testing.T) {
 			raised = append(raised, height)
 		},
 		ApplyForce: func(part *Object, origin types.Pointf, force float64) {
-			if origin != source.PosVec {
-				t.Fatalf("force origin = %+v, want %+v", origin, source.PosVec)
+			if origin != source.WorldPosition {
+				t.Fatalf("force origin = %+v, want %+v", origin, source.WorldPosition)
 			}
 			forces = append(forces, force)
 		},
@@ -275,10 +275,10 @@ func TestMonsterGeneratorDieNative54E630PreservesEffectsAndQuestCredit(t *testin
 	update := &MonsterGenUpdateData{ScriptDeathFlags: 0x01020304, ScriptDeathFunc: 0x10203040}
 	attribution := new(Object)
 	source := &Object{
-		ObjClass:     object.ClassMonsterGenerator,
-		PosVec:       types.Pointf{X: 12.5, Y: -3.5},
-		DamageSource: attribution,
-		UpdateData:   unsafe.Pointer(update),
+		ObjClass:      object.ClassMonsterGenerator,
+		WorldPosition: types.Pointf{X: 12.5, Y: -3.5},
+		DamageSource:  attribution,
+		UpdateData:    unsafe.Pointer(update),
 	}
 	player := &Player{questGeneratorsDestroyed: 9, questStatsChanged: 0x20}
 	playerUpdate := &PlayerUpdateData{Player: player}
@@ -320,8 +320,8 @@ func TestMonsterGeneratorDieNative54E630PreservesEffectsAndQuestCredit(t *testin
 		},
 		SendFX: func(position types.Pointf, packet []byte) {
 			events = append(events, "fx")
-			if position != source.PosVec {
-				t.Fatalf("FX position = %+v, want %+v", position, source.PosVec)
+			if position != source.WorldPosition {
+				t.Fatalf("FX position = %+v, want %+v", position, source.WorldPosition)
 			}
 			fx = append([]byte(nil), packet...)
 		},
@@ -345,7 +345,7 @@ func TestMonsterGeneratorDieNative54E630PreservesEffectsAndQuestCredit(t *testin
 		},
 		CreateObjectAt: func(got, owner *Object, position types.Pointf) {
 			events = append(events, "create")
-			if got != destroyed || owner != nil || position != source.PosVec {
+			if got != destroyed || owner != nil || position != source.WorldPosition {
 				t.Fatalf("create = %p/%p/%+v", got, owner, position)
 			}
 		},

@@ -93,7 +93,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	source, listener := plasmaNativeAllocation531580[client.Drawable](t), plasmaNativeAllocation531580[client.Drawable](t)
 	source.AmbientLoopSoundID = uint32(sound.SoundLoopAmbBrook2)
 	source.ObjFlags = object.Flags(0x1000000)
-	source.PosVec, listener.PosVec = image.Pt(320, 200), image.Pt(320, 200)
+	source.WorldPosition, listener.WorldPosition = image.Pt(320, 200), image.Pt(320, 200)
 	c.Objs.LinkAmbientLoopDrawable_459F40(source)
 	legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
 	until := time.Now().Add(250 * time.Millisecond)
@@ -120,7 +120,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	al := openal.Source(*voice.GetSource())
 	initial := driver.PlaybackStats().SampleBuffersQueued
 	initialGain := al.Getf(openal.AlGain)
-	source.PosVec = image.Pt(160, 200)
+	source.WorldPosition = image.Pt(160, 200)
 	legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
 	if voice.Status() != 4 || driver.PlaybackStats().SampleBuffersQueued != initial {
 		t.Fatal("moving an emitter restarted its buffer")
@@ -137,12 +137,12 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	if driver.PlaybackStats().SampleBuffersQueued <= initial+8 {
 		t.Fatal("ambient sample did not repeat after natural completion")
 	}
-	source.PosVec = image.Pt(5000, 5000)
+	source.WorldPosition = image.Pt(5000, 5000)
 	legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
 	if voice.Status() == 4 || al.BuffersQueued() != 0 {
 		t.Fatal("out-of-range emitter retained playback or queued hardware buffers")
 	}
-	source.PosVec = image.Pt(320, 200)
+	source.WorldPosition = image.Pt(320, 200)
 	legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
 	ail.Serve()
 
@@ -150,7 +150,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	defer c.setClientPlayerUnit(nil)
 	second := plasmaNativeAllocation531580[client.Drawable](t)
 	second.AmbientLoopSoundID, second.ObjFlags = source.AmbientLoopSoundID, source.ObjFlags
-	second.PosVec = image.Pt(360, 200)
+	second.WorldPosition = image.Pt(360, 200)
 	c.Objs.LinkAmbientLoopDrawable_459F40(second)
 	c.updateAmbientLoopDrawables_45AB40()
 	firstLoop := nativeAudioFX.ambient[source]
@@ -164,13 +164,13 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	}
 	secondVoice := secondEvent.voices[0]
 	secondGain := secondEvent.volume
-	second.PosVec = image.Pt(500, 200)
+	second.WorldPosition = image.Pt(500, 200)
 	c.updateAmbientLoopDrawables_45AB40()
 	if nativeAudioFX.ambient[source].event != firstEvent || secondLoop.event != secondEvent ||
 		secondVoice.Status() != 4 || secondEvent.volume == 0 || secondEvent.volume >= secondGain {
 		t.Fatal("updating nearby emitters did not attenuate the moved emitter in place")
 	}
-	second.PosVec = image.Pt(5000, 5000)
+	second.WorldPosition = image.Pt(5000, 5000)
 	c.updateAmbientLoopDrawables_45AB40()
 	if nativeAudioFX.ambient[second] != nil || secondVoice.Status() == 4 ||
 		nativeAudioFX.ambient[source].event != firstEvent || firstEvent.voices[0].Status() != 4 {

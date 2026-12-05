@@ -38,7 +38,7 @@ func TestSimpleProjectileDrawKindFor4B9D70(t *testing.T) {
 
 func TestSimpleProjectileDrawGeometryHighAddress(t *testing.T) {
 	dr := &client.Drawable{
-		PosVec:            image.Pt(150, 260),
+		WorldPosition:     image.Pt(150, 260),
 		PreviousPositionX: uint32(120),
 		PreviousPositionY: uint32(240),
 		Elevation:         12,

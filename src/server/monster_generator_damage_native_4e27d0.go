@@ -58,19 +58,19 @@ func MonsterGeneratorDamageNative4E27D0(unit, source, weapon *Object, damage, ty
 	frame := rt.Frame()
 	if frame-unit.DamageFrame > 20 || frame%30 == 0 {
 		if weapon == nil {
-			rt.PointFX(0xf0, 26, &unit.PosVec)
+			rt.PointFX(0xf0, 26, &unit.WorldPosition)
 		} else {
 			epsilon := float64(math.Float32frombits(0x3c23d70a))
 			var point types.Pointf
 			point.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(
-				objectForceSub53_52DF80(float64(weapon.PosVec.X), objectForceMemory32_52DF80(unit.PosVec.X)), epsilon))
+				objectForceSub53_52DF80(float64(weapon.WorldPosition.X), objectForceMemory32_52DF80(unit.WorldPosition.X)), epsilon))
 			point.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(
-				objectForceSub53_52DF80(float64(weapon.PosVec.Y), objectForceMemory32_52DF80(unit.PosVec.Y)), epsilon))
+				objectForceSub53_52DF80(float64(weapon.WorldPosition.Y), objectForceMemory32_52DF80(unit.WorldPosition.Y)), epsilon))
 			monsterGeneratorNativeNormalize509F20(&point)
 			point.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(
-				objectForceMul53_52DF80(float64(point.X), 22), objectForceMemory32_52DF80(unit.PosVec.X)))
+				objectForceMul53_52DF80(float64(point.X), 22), objectForceMemory32_52DF80(unit.WorldPosition.X)))
 			point.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(
-				objectForceMul53_52DF80(float64(point.Y), 22), objectForceMemory32_52DF80(unit.PosVec.Y)))
+				objectForceMul53_52DF80(float64(point.Y), 22), objectForceMemory32_52DF80(unit.WorldPosition.Y)))
 			rt.PointFX(0xf0, 26, &point)
 		}
 		rt.Audio(1001, unit)

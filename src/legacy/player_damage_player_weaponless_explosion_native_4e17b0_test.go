@@ -37,8 +37,8 @@ func TestPlayerDamagePlayerWeaponlessExplosionNativeCallback4E17B0(t *testing.T)
 			}
 			wantPos := types.Pointf{}
 			if source != nil {
-				source.PrevPos = types.Ptf(23, 9)
-				wantPos = source.PrevPos
+				source.PreviousPosition = types.Ptf(23, 9)
+				wantPos = source.PreviousPosition
 			}
 			wantHealth := []uint16{196, 191, 187}
 			for hit, wantHP := range wantHealth {

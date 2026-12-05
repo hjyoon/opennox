@@ -109,7 +109,7 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 	}
 	if unit.Nox_xxx_monsterCanAttackAtWill_534390() {
 		if enemy := update.CurrentEnemy; enemy != nil {
-			hooks.push(ai.ACTION_FIGHT, enemy.PosVec, hooks.frame())
+			hooks.push(ai.ACTION_FIGHT, enemy.WorldPosition, hooks.frame())
 			return
 		}
 		if hooks.interestingSound() != 0 {
@@ -124,9 +124,9 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 		head.Args[0] = 0
 	}
 	if waypoint == nil {
-		waypoint = hooks.nearestWaypoint(unit.PosVec, mask)
+		waypoint = hooks.nearestWaypoint(unit.WorldPosition, mask)
 		if waypoint == nil && int8(mask) == -128 {
-			waypoint = hooks.fallbackWaypoint(unit, &unit.PosVec)
+			waypoint = hooks.fallbackWaypoint(unit, &unit.WorldPosition)
 		}
 		head.Args[0] = uintptr(unsafe.Pointer(waypoint))
 		if waypoint == nil {
@@ -137,7 +137,7 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 		monsterRoamRecordWaypoint545B00(update, waypoint)
 	}
 
-	delta := waypoint.PosVec.Sub(unit.PosVec)
+	delta := waypoint.WorldPosition.Sub(unit.WorldPosition)
 	if float64(delta.X*delta.X+delta.Y*delta.Y) <= 64.0 {
 		if !monsterRoamDeadEnd545BB0(unit, waypoint, mask, hooks.random, hooks.pop) {
 			return
@@ -146,7 +146,7 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 		waypoint = (*Waypoint)(unsafe.Pointer(head.Args[0]))
 	}
 	if update.DetailedPathCount == 0 {
-		hooks.setDetailedPath(unit, &waypoint.PosVec)
+		hooks.setDetailedPath(unit, &waypoint.WorldPosition)
 	}
 	if update.DetailedPathResult() == DetailedPathFallback {
 		previous := monsterRoamPreviousWaypoint545B60(update, mask)
@@ -173,7 +173,7 @@ func followMonsterDetailedPath_50D3B0(unit *Object, trace func(types.Pointf, typ
 	}
 	// 0050D3CC caches the trace origin, but 0050D42A reads the live unit
 	// position after each callback. Retain the entry update-data pointer too.
-	traceOrigin := unit.PosVec
+	traceOrigin := unit.WorldPosition
 	pathCount := int(int32(update.DetailedPathCount))
 	if pathCount > len(update.DetailedPathPoints) {
 		pathCount = len(update.DetailedPathPoints)
@@ -195,8 +195,8 @@ func followMonsterDetailedPath_50D3B0(unit *Object, trace func(types.Pointf, typ
 		}
 		// 0050D42A..0050D480 retains precision-53 / ToZero differences,
 		// Y-square then X-square and the sum; only the best distance spills.
-		dx := monsterMoveToRunAddChop53_544434(float64(point.X), -float64(unit.PosVec.X))
-		dy := monsterMoveToRunAddChop53_544434(float64(point.Y), -float64(unit.PosVec.Y))
+		dx := monsterMoveToRunAddChop53_544434(float64(point.X), -float64(unit.WorldPosition.X))
+		dy := monsterMoveToRunAddChop53_544434(float64(point.Y), -float64(unit.WorldPosition.Y))
 		ySquare := monsterMoveToRunSquareChop53_544434(dy)
 		xSquare := monsterMoveToRunSquareChop53_544434(dx)
 		distanceSquared := monsterMoveToRunAddChop53_544434(ySquare, xSquare)
@@ -226,8 +226,8 @@ func followMonsterDetailedPath_50D3B0(unit *Object, trace func(types.Pointf, typ
 	update.DetailedPathIndex = uint32(selectedPointIndex)
 	// 0050D4EF spills X, but 0050D4FA retains Y after also spilling it.
 	// The length uses retained-Y * spilled-Y, not two spilled squares.
-	dx := monsterMoveToRunSpill544440(monsterMoveToRunAddChop53_544434(float64(update.DetailedPathPoints[selectedPointIndex].X), -float64(unit.PosVec.X)))
-	dyRetained := monsterMoveToRunAddChop53_544434(float64(update.DetailedPathPoints[selectedPointIndex].Y), -float64(unit.PosVec.Y))
+	dx := monsterMoveToRunSpill544440(monsterMoveToRunAddChop53_544434(float64(update.DetailedPathPoints[selectedPointIndex].X), -float64(unit.WorldPosition.X)))
+	dyRetained := monsterMoveToRunAddChop53_544434(float64(update.DetailedPathPoints[selectedPointIndex].Y), -float64(unit.WorldPosition.Y))
 	dy := monsterMoveToRunSpill544440(dyRetained)
 	ySquare := monsterMoveForceMulChop53_50D4FE(dyRetained, dy)
 	xSquare := monsterMoveToRunSquareChop53_544434(dx)
@@ -262,8 +262,8 @@ func followMonsterDetailedPath_50D3B0(unit *Object, trace func(types.Pointf, typ
 	if update.StatusFlags.Has(object.MonStatusRunning) && update.MonsterDef != nil {
 		speed = monsterMoveForceMulChop53_50D4FE(float64(update.MonsterDef.RunSpeedMultiplier), speed)
 	}
-	unit.ForceVec.X = float32(monsterMoveToRunSpill544440(monsterMoveForceDivChop53_50D581(monsterMoveForceMulChop53_50D4FE(speed, dx), distance)))
-	unit.ForceVec.Y = float32(monsterMoveToRunSpill544440(monsterMoveForceDivChop53_50D581(monsterMoveForceMulChop53_50D4FE(speed, dy), distance)))
+	unit.MovementForce.X = float32(monsterMoveToRunSpill544440(monsterMoveForceDivChop53_50D581(monsterMoveForceMulChop53_50D4FE(speed, dx), distance)))
+	unit.MovementForce.Y = float32(monsterMoveToRunSpill544440(monsterMoveForceDivChop53_50D581(monsterMoveForceMulChop53_50D4FE(speed, dy), distance)))
 	return false
 }
 

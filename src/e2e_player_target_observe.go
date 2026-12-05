@@ -90,7 +90,7 @@ func e2eReadTargetObject(obj *server.Object) e2eTargetObjectObservation {
 	}
 	out := e2eTargetObjectObservation{
 		Present: true, Extent: obj.Extent, ScriptID: obj.ScriptIDVal,
-		TypeIndex: obj.TypeInd, NetCode: obj.NetCode, Class: obj.Class(), Flags: obj.Flags(), Position: obj.PosVec,
+		TypeIndex: obj.TypeInd, NetCode: obj.NetCode, Class: obj.Class(), Flags: obj.Flags(), Position: obj.WorldPosition,
 	}
 	if hp := obj.HealthData; hp != nil {
 		out.HealthPresent, out.Health, out.MaximumHealth = true, hp.Cur, hp.Max

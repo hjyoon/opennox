@@ -113,7 +113,7 @@ func TestCircleCollisionNativeWallIndexOriginal(t *testing.T) {
 			obj, free := alloc.NewHigh(server.Object{})
 			t.Cleanup(free)
 			rigidNativeAddress(t, unsafe.Pointer(obj))
-			*obj = server.Object{TypeInd: i.Type, NewPos: rigidNativePoint(i.New), PosVec: rigidNativePoint(i.Position), VelVec: rigidNativePoint(i.Velocity), ExternalAccel: rigidNativePoint(i.Accumulator), Mass: math.Float32frombits(i.Mass), CollideP1: rigidNativePoint([2]uint32{i.Collide[0], i.Collide[1]}), CollideP2: rigidNativePoint([2]uint32{i.Collide[2], i.Collide[3]}), BounceScaleBits: 0x13572468}
+			*obj = server.Object{TypeInd: i.Type, NextPosition: rigidNativePoint(i.New), WorldPosition: rigidNativePoint(i.Position), HorizontalVelocity: rigidNativePoint(i.Velocity), ExternalAccel: rigidNativePoint(i.Accumulator), Mass: math.Float32frombits(i.Mass), CollisionBoundsMin: rigidNativePoint([2]uint32{i.Collide[0], i.Collide[1]}), CollisionBoundsMax: rigidNativePoint([2]uint32{i.Collide[2], i.Collide[3]}), BounceScaleBits: 0x13572468}
 			obj.Shape.Kind = server.ShapeKindCircle
 			obj.Shape.Circle.Radius = math.Float32frombits(i.Radius)
 			want := rigidNativeExpected(obj, row.First.New, row.First.Velocity, row.First.Accumulator)
@@ -127,7 +127,7 @@ func TestCircleCollisionNativeWallIndexOriginal(t *testing.T) {
 			r.WallObject = s.Walls.GetWallAtGrid
 			events := make([]event, 0)
 			observe := func(e event) {
-				e.First = state{rigidNativeBits(obj.NewPos), rigidNativeBits(obj.VelVec), rigidNativeBits(obj.ExternalAccel)}
+				e.First = state{rigidNativeBits(obj.NextPosition), rigidNativeBits(obj.HorizontalVelocity), rigidNativeBits(obj.ExternalAccel)}
 				events = append(events, e)
 			}
 			r.AddCollision = func(got *server.Object, normal types.Pointf) {

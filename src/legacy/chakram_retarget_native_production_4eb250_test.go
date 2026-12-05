@@ -33,10 +33,10 @@ func TestChakramRetargetActualCProduction4EB250(t *testing.T) {
 		target, freeTarget := alloc.NewHigh(server.Object{})
 		t.Cleanup(freeTarget)
 		source.ObjClass, source.ObjOwner, source.UpdateData = object.ClassMissile, owner, unsafe.Pointer(update)
-		source.PosVec, source.NewPos, source.SpeedCur = types.Ptf(10, 20), types.Ptf(10, 20), 11
-		source.VelVec = types.Ptf(6, 5)
+		source.WorldPosition, source.NextPosition, source.SpeedCur = types.Ptf(10, 20), types.Ptf(10, 20), 11
+		source.HorizontalVelocity = types.Ptf(6, 5)
 		update.LastHit, update.ReturnState = last, 0xa5
-		*target = server.Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagActive | object.FlagEnabled, PosVec: types.Ptf(19, 32), NewPos: types.Ptf(19, 32)}
+		*target = server.Object{ObjClass: object.ClassMonster, ObjFlags: object.FlagActive | object.FlagEnabled, WorldPosition: types.Ptf(19, 32), NextPosition: types.Ptf(19, 32)}
 		target.Shape.Kind = server.ShapeKindCenter
 		accepted := true
 		switch mode {
@@ -55,15 +55,15 @@ func TestChakramRetargetActualCProduction4EB250(t *testing.T) {
 		case "invalid-class":
 			target.ObjClass = object.ClassMissile
 		case "far":
-			target.PosVec, target.NewPos = types.Ptf(900, 900), types.Ptf(900, 900)
+			target.WorldPosition, target.NextPosition = types.Ptf(900, 900), types.Ptf(900, 900)
 		case "boundary400", "boundary400-circle":
-			target.PosVec, target.NewPos = types.Ptf(410, 20), types.Ptf(410, 20)
+			target.WorldPosition, target.NextPosition = types.Ptf(410, 20), types.Ptf(410, 20)
 			if mode == "boundary400-circle" {
 				target.Shape.Kind = server.ShapeKindCircle
 				target.Shape.Circle.Radius, target.Shape.Circle.RadiusSquared = 1, 1
 			}
 		case "callback-point-alias":
-			source.VelVec = source.PosVec
+			source.HorizontalVelocity = source.WorldPosition
 		}
 		var tied *server.Object
 		if mode == "tie" {
@@ -130,9 +130,9 @@ func TestChakramRetargetActualCProduction4EB250(t *testing.T) {
 		callback := strings.HasPrefix(mode, "callback")
 		var result *server.Object
 		if callback {
-			point := &source.PosVec
+			point := &source.WorldPosition
 			if mode == "callback-point-alias" {
-				point = &source.VelVec
+				point = &source.HorizontalVelocity
 			}
 			chakramRetargetOriginalC4EB250(1, target, point)
 		} else {
@@ -164,8 +164,8 @@ func TestChakramRetargetActualCProduction4EB250(t *testing.T) {
 			if mode == "boundary400-circle" {
 				velocity = [2]uint32{1093661885, 0}
 			}
-			binary.LittleEndian.PutUint32(want[0][unsafe.Offsetof(source.VelVec):], velocity[0])
-			binary.LittleEndian.PutUint32(want[0][unsafe.Offsetof(source.VelVec)+4:], velocity[1])
+			binary.LittleEndian.PutUint32(want[0][unsafe.Offsetof(source.HorizontalVelocity):], velocity[0])
+			binary.LittleEndian.PutUint32(want[0][unsafe.Offsetof(source.HorizontalVelocity)+4:], velocity[1])
 			want[1][unsafe.Offsetof(update.ReturnState)] = 2
 		}
 		// The unchanged real rectangle/vision services update only their

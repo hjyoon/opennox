@@ -46,10 +46,10 @@ func mapFindPlayerStartNative4F7AB0(
 		nextPlayer:   deps.nextPlayer,
 		isEnemyTo:    deps.isEnemyTo,
 		loadPosX: func(object *Object) float32 {
-			return object.PosVec.X
+			return object.WorldPosition.X
 		},
 		loadPosY: func(object *Object) float32 {
-			return object.PosVec.Y
+			return object.WorldPosition.Y
 		},
 		randomInt: deps.randomInt,
 		storeOutputX: func(value float32) {

@@ -30,7 +30,7 @@ func TestShopTransactionProductionOriginalSound(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			s, unit, _, _ := basicSenderProductionFixture5187E0(t)
-			*unit = server.Object{ObjClass: object.ClassPlayer, NetCode: 0xa5b61234, PosVec: types.Ptf(300, 320)}
+			*unit = server.Object{ObjClass: object.ClassPlayer, NetCode: 0xa5b61234, WorldPosition: types.Ptf(300, 320)}
 			// Both descriptors are enabled so choosing the wrong effect cannot
 			// hide behind an unavailable sound in this binding regression.
 			loadShopTestSounds(t, s, "TreasurePickup", "InventoryPickup")
@@ -51,7 +51,7 @@ func TestShopTransactionProductionOriginalSound(t *testing.T) {
 			// audience kind 2 and the customer's complete netcode.
 			if event := events[0]; event.Sound != sound.ID(307) {
 				t.Fatalf("transaction sound = %d (%s), want original TreasurePickup 307", event.Sound, event.Sound)
-			} else if event.Obj != unit || event.Pos != unit.PosVec || event.Kind != 2 || event.Code != unit.NetCode {
+			} else if event.Obj != unit || event.Pos != unit.WorldPosition || event.Kind != 2 || event.Code != unit.NetCode {
 				t.Fatalf("transaction audience = object %p position %v kind %d code %#x", event.Obj, event.Pos, event.Kind, event.Code)
 			}
 		})
@@ -79,7 +79,7 @@ func TestShopNativeProductionSoundReturnsImmediately(t *testing.T) {
 	noxflags.ResetGame()
 	t.Cleanup(func() { noxflags.ResetGame(); noxflags.SetGame(oldFlags) })
 	s, unit, _, _ := basicSenderProductionFixture5187E0(t)
-	*unit = server.Object{ObjClass: object.ClassPlayer, NetCode: 0xa5b61234, PosVec: types.Ptf(300, 320)}
+	*unit = server.Object{ObjClass: object.ClassPlayer, NetCode: 0xa5b61234, WorldPosition: types.Ptf(300, 320)}
 	loadShopTestSounds(t, s, "TreasurePickup", "InventoryPickup", "ShopRepairItem", "NoCanDo")
 
 	if got := s.Audio.EventObjNative501960(sound.SoundInventoryPickup, unit, 2, unit.NetCode); got != 0 {
@@ -110,7 +110,7 @@ func TestShopNativeProductionSoundReturnsImmediately(t *testing.T) {
 			t.Fatalf("sound %d returned %#x, want live head %p", tc.sound, got, previous)
 		}
 		event := head()
-		if event == previous || event.Sound != tc.sound || event.Obj != unit || event.Pos != unit.PosVec || event.Kind != tc.kind || event.Code != tc.code {
+		if event == previous || event.Sound != tc.sound || event.Obj != unit || event.Pos != unit.WorldPosition || event.Kind != tc.kind || event.Code != tc.code {
 			t.Fatalf("sound %d inserted %#v", tc.sound, event)
 		}
 	}

@@ -74,10 +74,10 @@ func (s *Server) MonsterScriptFleeFrom515F70(unit, target *Object, duration int)
 		},
 		loadFrame: s.Frame,
 		loadTargetPosXBits: func(target *Object) uint32 {
-			return math.Float32bits(target.PosVec.X)
+			return math.Float32bits(target.WorldPosition.X)
 		},
 		loadTargetPosYBits: func(target *Object) uint32 {
-			return math.Float32bits(target.PosVec.Y)
+			return math.Float32bits(target.WorldPosition.Y)
 		},
 		storeArgBits: func(item *AIStackItem, index int, bits uint32) {
 			item.Args[index] = uintptr(bits)

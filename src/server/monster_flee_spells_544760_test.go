@@ -121,7 +121,7 @@ func TestMonsterFleeTrySpell544760WholeStackAndCachedEnemyReloads(t *testing.T) 
 func TestMonsterActionFlee544760SpellStillMovesCachedAction(t *testing.T) {
 	unit := fleeMonsterTestObject544760(t)
 	update := unit.UpdateDataMonster()
-	update.CurrentEnemy = &Object{PosVec: types.Ptf(150, 220)}
+	update.CurrentEnemy = &Object{WorldPosition: types.Ptf(150, 220)}
 	update.DetailedPathFrame = 20
 	update.AIStackHead().SetArgs(types.Ptf(0, 0), uint32(123))
 	replacement := new(MonsterUpdateData)
@@ -130,14 +130,14 @@ func TestMonsterActionFlee544760SpellStillMovesCachedAction(t *testing.T) {
 		frame: func() uint32 { return 100 }, tickRate: func() uint32 { return 30 },
 		pop: func() int { t.Fatal("unexpected pop"); return 0 },
 		trySpell: func(got *Object, cached *MonsterUpdateData) {
-			if got != unit || cached != update || cached.AIStackHead().ArgPos(0) != cached.CurrentEnemy.PosVec {
+			if got != unit || cached != update || cached.AIStackHead().ArgPos(0) != cached.CurrentEnemy.WorldPosition {
 				t.Fatal("spell before target refresh")
 			}
 			calls = append(calls, "spell")
 			unit.UpdateData = unsafe.Pointer(replacement)
 		},
 		generatePath: func(path []types.Pointf, got *Object, target *types.Pointf) int {
-			if &path[0] != &update.DetailedPathPoints[0] || got != unit || *target != update.CurrentEnemy.PosVec {
+			if &path[0] != &update.DetailedPathPoints[0] || got != unit || *target != update.CurrentEnemy.WorldPosition {
 				t.Fatal("path not cached after spell")
 			}
 			calls = append(calls, "path")

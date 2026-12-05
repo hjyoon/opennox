@@ -42,7 +42,7 @@ func TestPlayerDamagePiercePrefixShield4E17B0(t *testing.T) {
 					return false
 				}
 				r.BlockDirection = func(v *Object, pos types.Pointf) bool {
-					if v != target || pos != arrow.PrevPos {
+					if v != target || pos != arrow.PreviousPosition {
 						t.Fatal("shield facing arguments")
 					}
 					events = append(events, "direction")

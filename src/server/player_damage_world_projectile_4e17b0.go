@@ -88,7 +88,7 @@ func playerDamageWorldProjectile4E17B0(
 		if r.BlockDirection == nil {
 			return reject("missing world projectile Reflect direction")
 		}
-		if r.BlockDirection(target, attack.PosVec) {
+		if r.BlockDirection(target, attack.WorldPosition) {
 			if r.ProjectileReflect == nil {
 				return reject("missing world projectile Reflect effect")
 			}
@@ -116,7 +116,7 @@ func playerDamageWorldProjectile4E17B0(
 	// A nil attacker skips ordinary direction/weapon defenses even when
 	// UndeadKiller remains the distinct weapon (004E19CE).
 	if source != nil {
-		pos := attack.PrevPos // Snapshot BEFORE exclusion, as 004E1A49/004E1ABE.
+		pos := attack.PreviousPosition // Snapshot BEFORE exclusion, as 004E1A49/004E1ABE.
 		exclusion := r.BlockSourceExcluded
 		if weapon == nil {
 			exclusion = r.BlockSourceOnlyExcluded

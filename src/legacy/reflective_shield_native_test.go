@@ -13,7 +13,7 @@ func TestReflectiveShieldPreservesSignedDirectionalOffsets(t *testing.T) {
 	loadOriginalRenderTable(t, 161776, 9*8)
 	shield, free := alloc.New(client.Drawable{})
 	defer free()
-	owner := &client.Drawable{PosVec: image.Pt(300, 400), Elevation: 7}
+	owner := &client.Drawable{WorldPosition: image.Pt(300, 400), Elevation: 7}
 	view := &noxrender.Viewport{}
 	// Signed coordinate pairs at GAME.EXE 005AE7F0.
 	offsets := [...]image.Point{

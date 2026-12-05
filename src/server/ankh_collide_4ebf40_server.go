@@ -163,7 +163,7 @@ func ankhCollideNative4EBF40(
 				obj.StateFrame = frame
 			},
 			pointFX: func(id uint32, obj *Object) uint32 {
-				return deps.pointFX(id, &obj.PosVec)
+				return deps.pointFX(id, &obj.WorldPosition)
 			},
 			loadNextIndex: func(data *AnkhInitData) uint8 {
 				return data.Next

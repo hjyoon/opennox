@@ -12,12 +12,12 @@ import (
 
 func drainManaTestPlayer52E210(pos types.Pointf, mana, max uint16) (*Object, *PlayerUpdateData) {
 	update := &PlayerUpdateData{ManaCur: mana, ManaMax: max, Player: &Player{}}
-	return &Object{ObjClass: object.ClassPlayer, PosVec: pos, UpdateData: unsafe.Pointer(update)}, update
+	return &Object{ObjClass: object.ClassPlayer, WorldPosition: pos, UpdateData: unsafe.Pointer(update)}, update
 }
 
 func drainManaTestObelisk52E210(pos types.Pointf, mana int32) (*Object, *ObeliskUpdateData) {
 	update := &ObeliskUpdateData{Mana: mana}
-	return &Object{ObjClass: object.ClassImmobile, ObjSubClass: object.SubClass(object.OtherVisibleObelisk), PosVec: pos, UpdateData: unsafe.Pointer(update)}, update
+	return &Object{ObjClass: object.ClassImmobile, ObjSubClass: object.SubClass(object.OtherVisibleObelisk), WorldPosition: pos, UpdateData: unsafe.Pointer(update)}, update
 }
 
 func TestSpellDrainManaClosest52E610WeightedAndBlocked(t *testing.T) {
@@ -42,14 +42,14 @@ func TestSpellDrainManaClosest52E610WeightedAndBlocked(t *testing.T) {
 			if flags != 5 {
 				t.Fatalf("trace flags %d", flags)
 			}
-			return !blocked || to != player.PosVec
+			return !blocked || to != player.WorldPosition
 		},
 	}
-	if got := spellDrainManaClosest52E610(caster.PosVec, caster, rt); got != player {
+	if got := spellDrainManaClosest52E610(caster.WorldPosition, caster, rt); got != player {
 		t.Fatalf("weighted target = %p, want player %p", got, player)
 	}
 	blocked = true
-	if got := spellDrainManaClosest52E610(caster.PosVec, caster, rt); got != obelisk {
+	if got := spellDrainManaClosest52E610(caster.WorldPosition, caster, rt); got != obelisk {
 		t.Fatalf("blocked target = %p, want obelisk %p", got, obelisk)
 	}
 }
@@ -57,7 +57,7 @@ func TestSpellDrainManaClosest52E610WeightedAndBlocked(t *testing.T) {
 func TestSpellDrainManaUpdate52E210RayAndTransfer(t *testing.T) {
 	caster, mana := drainManaTestPlayer52E210(types.Ptf(2, 3), 3, 10)
 	target, supply := drainManaTestObelisk52E210(types.Ptf(5, 3), 7)
-	record := &DurSpell{Caster: caster, CastOrigin: caster.PosVec, Level: 2}
+	record := &DurSpell{Caster: caster, CastOrigin: caster.WorldPosition, Level: 2}
 	var previous *Object
 	var available = true
 	var events []string

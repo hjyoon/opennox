@@ -68,7 +68,7 @@ func TestNetworkInventoryFailMissingItemConsumesPacket51BAD0(t *testing.T) {
 }
 
 func TestNetworkInventoryFailNativePointers51BAD0(t *testing.T) {
-	unit := &Object{PosVec: types.Pointf{X: 7, Y: 13}}
+	unit := &Object{WorldPosition: types.Pointf{X: 7, Y: 13}}
 	item := &Object{NetCode: 0xfedcba98}
 	unit.InvFirstItem = item
 	packet := &[NetworkInventoryFailPacketSize51BAD0]byte{0: 0xf1}
@@ -80,8 +80,8 @@ func TestNetworkInventoryFailNativePointers51BAD0(t *testing.T) {
 	got := s.NetworkInventoryFail51BAD0(unit, packet, NetworkInventoryFailRuntime51BAD0{
 		Drop: func(gotUnit, gotItem *Object, point *types.Pointf) {
 			drops++
-			if gotUnit != unit || gotItem != item || point != &unit.PosVec {
-				t.Fatalf("drop = (%p, %p, %p), want (%p, %p, %p)", gotUnit, gotItem, point, unit, item, &unit.PosVec)
+			if gotUnit != unit || gotItem != item || point != &unit.WorldPosition {
+				t.Fatalf("drop = (%p, %p, %p), want (%p, %p, %p)", gotUnit, gotItem, point, unit, item, &unit.WorldPosition)
 			}
 		},
 		CarryingTooMuch: func(gotUnit *Object) {
@@ -99,8 +99,8 @@ func TestNetworkInventoryFailNativePointers51BAD0(t *testing.T) {
 	got = s.NetworkInventoryFail51BAD0(unit, packet, NetworkInventoryFailRuntime51BAD0{
 		Drop: func(gotUnit, gotItem *Object, point *types.Pointf) {
 			drops++
-			if gotUnit != unit || gotItem != item || point != &unit.PosVec {
-				t.Fatalf("drop = (%p, %p, %p), want (%p, %p, %p)", gotUnit, gotItem, point, unit, item, &unit.PosVec)
+			if gotUnit != unit || gotItem != item || point != &unit.WorldPosition {
+				t.Fatalf("drop = (%p, %p, %p), want (%p, %p, %p)", gotUnit, gotItem, point, unit, item, &unit.WorldPosition)
 			}
 		},
 		CarryingTooMuch: func(*Object) { messages++ },

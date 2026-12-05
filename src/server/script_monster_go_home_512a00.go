@@ -22,8 +22,8 @@ func (s *Server) ScriptMonsterGoHome512A00(unit *Object) {
 	}
 	if face := unit.MonsterPushAction(ai.ACTION_FACE_LOCATION); face != nil {
 		cos, sin := SinCosDir(byte(update.HomeDirection))
-		face.Args[0] = uintptr(math.Float32bits(float32(float64(cos)*10.0 + float64(unit.PosVec.X))))
-		face.Args[1] = uintptr(math.Float32bits(float32(float64(sin)*10.0 + float64(unit.PosVec.Y))))
+		face.Args[0] = uintptr(math.Float32bits(float32(float64(cos)*10.0 + float64(unit.WorldPosition.X))))
+		face.Args[1] = uintptr(math.Float32bits(float32(float64(sin)*10.0 + float64(unit.WorldPosition.Y))))
 	}
 	if home := unit.MonsterPushAction(ai.ACTION_MOVE_TO_HOME); home != nil {
 		home.Args[0] = uintptr(math.Float32bits(update.HomePosition.X))

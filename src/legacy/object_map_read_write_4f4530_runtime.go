@@ -58,22 +58,22 @@ func objectMapReadWriteNative4F4530(
 				object.ScriptIDVal = value
 			},
 			rwPositionX: func(object *server.Object) {
-				object.PosVec.X = objectReadOldRWF32Native4F4170(cf, object.PosVec.X)
+				object.WorldPosition.X = objectReadOldRWF32Native4F4170(cf, object.WorldPosition.X)
 			},
 			rwPositionY: func(object *server.Object) {
-				object.PosVec.Y = objectReadOldRWF32Native4F4170(cf, object.PosVec.Y)
+				object.WorldPosition.Y = objectReadOldRWF32Native4F4170(cf, object.WorldPosition.Y)
 			},
 			loadPositionX: func(object *server.Object) float32 {
-				return object.PosVec.X
+				return object.WorldPosition.X
 			},
 			loadPositionY: func(object *server.Object) float32 {
-				return object.PosVec.Y
+				return object.WorldPosition.Y
 			},
 			storeNewPositionX: func(object *server.Object, value float32) {
-				object.NewPos.X = value
+				object.NextPosition.X = value
 			},
 			storeNewPositionY: func(object *server.Object, value float32) {
-				object.NewPos.Y = value
+				object.NextPosition.Y = value
 			},
 			extendedAdmission: func(object *server.Object) int8 {
 				return GetServer().S().ObjectNeedsExtendedMapData_4F40A0(object)

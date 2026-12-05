@@ -31,11 +31,11 @@ func TestMonsterMainProgress547210QuestGolemCapturedLogicRNG(t *testing.T) {
 			srv.Rand.Logic = prand.New(1496)
 			srv.Rand.Other = prand.New(3905)
 			unit.ObjFlags, unit.NetCode, unit.Buffs = object.Flags(0x1180204), 4765, 0
-			unit.PosVec = types.Ptf(5075.333, 4837.6665)
-			unit.NewPos, unit.PrevPos, unit.SpeedCur = unit.PosVec, unit.PosVec, 10
+			unit.WorldPosition = types.Ptf(5075.333, 4837.6665)
+			unit.NextPosition, unit.PreviousPosition, unit.SpeedCur = unit.WorldPosition, unit.WorldPosition, 10
 			*update = server.MonsterUpdateData{
 				Aggression: 0.5, StatusFlags: object.MonsterStatus(0x1), AIStackIndex: 2,
-				MoveProgressFrame: 980, MoveProgressXBits: math.Float32bits(unit.PosVec.X), MoveProgressYBits: math.Float32bits(unit.PosVec.Y),
+				MoveProgressFrame: 980, MoveProgressXBits: math.Float32bits(unit.WorldPosition.X), MoveProgressYBits: math.Float32bits(unit.WorldPosition.Y),
 				InversionReadyFrame: frame + 1, // no earlier inversion cast in this isolated tick
 			}
 			for i, action := range []ai.ActionType{ai.ACTION_GUARD, ai.DEPENDENCY_NOT_UNDER_ATTACK, ai.ACTION_MOVE_TO} {

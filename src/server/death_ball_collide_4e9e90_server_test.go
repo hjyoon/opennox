@@ -35,10 +35,10 @@ func TestDeathBallCollide4E9E90NativeLayout(t *testing.T) {
 		want uintptr
 	}{
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
-		{"Object.NewPos", unsafe.Offsetof(Object{}.NewPos), wantNewPos},
-		{"Object.PrevPos", unsafe.Offsetof(Object{}.PrevPos), wantPrevPos},
-		{"Object.VelVec", unsafe.Offsetof(Object{}.VelVec), wantVelocity},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
+		{"Object.NewPos", unsafe.Offsetof(Object{}.NextPosition), wantNewPos},
+		{"Object.PrevPos", unsafe.Offsetof(Object{}.PreviousPosition), wantPrevPos},
+		{"Object.VelVec", unsafe.Offsetof(Object{}.HorizontalVelocity), wantVelocity},
 		{"Object.Damage", unsafe.Offsetof(Object{}.Damage), wantDamage},
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantUpdate},
 		{"DoorUpdateData size", unsafe.Sizeof(DoorUpdateData{}), 52},
@@ -57,13 +57,13 @@ func TestDeathBallCollide4E9E90NativeLayout(t *testing.T) {
 func TestDeathBallCollideNative4E9E90DoorFieldsAndDirection(t *testing.T) {
 	update := &DoorUpdateData{CurrentDirection: 7}
 	source := &Object{
-		PrevPos: types.Ptf(2, 3),
-		VelVec:  types.Ptf(6, -8),
+		PreviousPosition:   types.Ptf(2, 3),
+		HorizontalVelocity: types.Ptf(6, -8),
 	}
 	target := &Object{
-		ObjClass:   object.ClassDoor,
-		PosVec:     types.Ptf(100, 50),
-		UpdateData: unsafe.Pointer(update),
+		ObjClass:      object.ClassDoor,
+		WorldPosition: types.Ptf(100, 50),
+		UpdateData:    unsafe.Pointer(update),
 	}
 	var events []string
 	var normal types.Pointf
@@ -75,7 +75,7 @@ func TestDeathBallCollideNative4E9E90DoorFieldsAndDirection(t *testing.T) {
 				t.Fatalf("reflect source = %p", got)
 			}
 			normal = types.Ptf(x, y)
-			got.VelVec.X, got.VelVec.Y = deathBallDoorReflect57B770(got.VelVec.X, got.VelVec.Y, x, y)
+			got.HorizontalVelocity.X, got.HorizontalVelocity.Y = deathBallDoorReflect57B770(got.HorizontalVelocity.X, got.HorizontalVelocity.Y, x, y)
 		},
 		audio: func(id uint32, got *Object) {
 			events = append(events, "audio")
@@ -85,14 +85,14 @@ func TestDeathBallCollideNative4E9E90DoorFieldsAndDirection(t *testing.T) {
 		},
 	})
 
-	if source.NewPos != source.PrevPos {
-		t.Fatalf("NewPos = %v, want PrevPos %v", source.NewPos, source.PrevPos)
+	if source.NextPosition != source.PreviousPosition {
+		t.Fatalf("NewPos = %v, want PrevPos %v", source.NextPosition, source.PreviousPosition)
 	}
 	if normal != (types.Pointf{X: -27, Y: -18}) {
 		t.Fatalf("normal = %v, want {-27 -18}", normal)
 	}
-	if reflect.DeepEqual(source.VelVec, types.Ptf(6, -8)) {
-		t.Fatalf("velocity was not reflected: %v", source.VelVec)
+	if reflect.DeepEqual(source.HorizontalVelocity, types.Ptf(6, -8)) {
+		t.Fatalf("velocity was not reflected: %v", source.HorizontalVelocity)
 	}
 	if !reflect.DeepEqual(events, []string{"reflect", "audio"}) {
 		t.Fatalf("events = %#v", events)
@@ -135,7 +135,7 @@ func TestDeathBallCollideNative4E9E90NonDoorDamageArguments(t *testing.T) {
 }
 
 func TestDeathBallCollideNative4E9E90WallUsesFixedWidthTrace(t *testing.T) {
-	source := &Object{VelVec: types.Ptf(2, 3)}
+	source := &Object{HorizontalVelocity: types.Ptf(2, 3)}
 	collision := &types.Pointf{X: 1, Y: 1}
 	point := &ntype.Point32{X: math.MinInt32, Y: math.MaxInt32}
 	var got [4]int32
@@ -155,8 +155,8 @@ func TestDeathBallCollideNative4E9E90WallUsesFixedWidthTrace(t *testing.T) {
 		},
 	})
 
-	if source.VelVec != (types.Pointf{X: -3, Y: -2}) {
-		t.Fatalf("velocity = %v, want {-3 -2}", source.VelVec)
+	if source.HorizontalVelocity != (types.Pointf{X: -3, Y: -2}) {
+		t.Fatalf("velocity = %v, want {-3 -2}", source.HorizontalVelocity)
 	}
 	if got != [4]int32{math.MinInt32, math.MaxInt32, 20, int32(object.DamageCrush)} || gotSource != source {
 		t.Fatalf("map = %#v/%p", got, gotSource)

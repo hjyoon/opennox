@@ -86,7 +86,7 @@ func TestPlayerDamageArmedExplosionShieldStartupOriginal4E17B0(t *testing.T) {
 		}
 		t.Run(fmt.Sprintf("source-%d/target-%d/weapon-%d", row[0], row[1], row[2]), func(t *testing.T) {
 			v, a := damageMeleeUnitFixture4E17B0(t, row[1] == 1), damageMeleeUnitFixture4E17B0(t, row[0] == 1)
-			w := &Object{TypeInd: 1174, ObjClass: object.Class(85458944), ObjSubClass: 256, InitData: unsafe.Pointer(&ModifierInitData{}), PrevPos: types.Ptf(17, 9)}
+			w := &Object{TypeInd: 1174, ObjClass: object.Class(85458944), ObjSubClass: 256, InitData: unsafe.Pointer(&ModifierInitData{}), PreviousPosition: types.Ptf(17, 9)}
 			if row[2] == 1 {
 				w.TypeInd, w.ObjClass, w.ObjSubClass, w.UseData.Ptr = 777, object.ClassWand, 0x10000, unsafe.Pointer(&WandUseData{Flags: 2})
 			} else if row[2] == 2 {

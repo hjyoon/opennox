@@ -179,8 +179,8 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 	*update = server.PlayerUpdateData{Player: info, ManaCur: 20, ManaPrev: 20, ManaMax: 100}
 	caster.ObjClass, caster.ObjFlags = object.Class(cls), 0
 	caster.UpdateData = unsafe.Pointer(update)
-	caster.PosVec, caster.NewPos = types.Ptf(123.125, -71.25), types.Ptf(123.125, -71.25)
-	caster.Mass, caster.VelVec, caster.ForceVec, caster.ExternalAccel = 17.5, types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
+	caster.WorldPosition, caster.NextPosition = types.Ptf(123.125, -71.25), types.Ptf(123.125, -71.25)
+	caster.Mass, caster.HorizontalVelocity, caster.MovementForce, caster.ExternalAccel = 17.5, types.Ptf(1, 2), types.Ptf(3, 4), types.Ptf(5, 6)
 	type guarded struct {
 		Before [32]byte
 		Record server.DurSpell
@@ -221,7 +221,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 	if charge == nil || int(charge.TypeInd) != s.Types.IndByID("ManaBombCharge") || *cache != uint32(charge.TypeInd) || charge.ObjOwner != nil || charge.Flags().Has(object.FlagDestroyed) {
 		t.Fatal("real native cache/factory/ownership/sidecar")
 	}
-	if bits(charge.PosVec) != bits(pt(fixture.Cases[createIndex].Result["state"].(map[string]any)["charge_pos"])) || !bytes.Equal(raw(f), raw(&expected)) {
+	if bits(charge.WorldPosition) != bits(pt(fixture.Cases[createIndex].Result["state"].(map[string]any)["charge_pos"])) || !bytes.Equal(raw(f), raw(&expected)) {
 		t.Fatal("original create fields/position or canary")
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(charge.CObj()) <= math.MaxUint32 {
@@ -233,7 +233,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 				t.Fatal("real buff application")
 			}
 		}
-		if math.Float32bits(caster.Mass) != 1203982323 || caster.VelVec != (types.Pointf{}) || caster.ForceVec != (types.Pointf{}) || caster.ExternalAccel != (types.Pointf{}) {
+		if math.Float32bits(caster.Mass) != 1203982323 || caster.HorizontalVelocity != (types.Pointf{}) || caster.MovementForce != (types.Pointf{}) || caster.ExternalAccel != (types.Pointf{}) {
 			t.Fatal("original player mass and vectors")
 		}
 	}
@@ -241,13 +241,13 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 	if mode == "glyph-explode" || mode == "player-glyph-zero-mana" {
 		radialDamageCaptureSetup4E25B0()
 		target = s.Objs.NewObject(s.Types.ByID("NativeManaBombActor"))
-		target.PosVec, target.NewPos = types.Ptf(101, 200), types.Ptf(101, 200)
+		target.WorldPosition, target.NextPosition = types.Ptf(101, 200), types.Ptf(101, 200)
 		target.ObjClass, target.ObjFlags = object.ClassSimple, object.FlagActive
 		target.Shape.Kind, target.Shape.Circle.Radius, target.Shape.Circle.RadiusSquared = server.ShapeKindCircle, 1, 1
 		target.Damage = radialdamage.RadialDamageCapturePointer4E25B0(false)
 		s.Map.AddObjectToIndex(target)
 		t.Cleanup(func() { s.Map.RemoveObjectFromIndex(target) })
-		if !s.MapTraceRay(r.CastOrigin, target.PosVec, server.MapTraceIncludeDoors) {
+		if !s.MapTraceRay(r.CastOrigin, target.WorldPosition, server.MapTraceIncludeDoors) {
 			t.Fatal("real map ray precondition")
 		}
 	}
@@ -256,7 +256,7 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 		if id != 81 {
 			return
 		}
-		if kind != 0 || obj != caster || bits(pos) != bits(caster.PosVec) {
+		if kind != 0 || obj != caster || bits(pos) != bits(caster.WorldPosition) {
 			t.Fatal("real audio arguments")
 		}
 		audioCalls++

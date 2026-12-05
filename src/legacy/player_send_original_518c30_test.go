@@ -210,7 +210,7 @@ func newPlayerSendFixture518C30(t *testing.T, s *server.Server, input map[string
 		f.change(name, input[name])
 	}
 	position := input["position_bits"].([]any)
-	f.u.PosVec.X, f.u.PosVec.Y = math.Float32frombits(playerSendNumber518C30(position[0])), math.Float32frombits(playerSendNumber518C30(position[1]))
+	f.u.WorldPosition.X, f.u.WorldPosition.Y = math.Float32frombits(playerSendNumber518C30(position[0])), math.Float32frombits(playerSendNumber518C30(position[1]))
 	f.s.SetFrame(playerSendNumber518C30(input["frame"]))
 	for i := range f.cu.HealthSamples {
 		f.cu.HealthSamples[i] = 0x2200 + uint16(i)
@@ -277,9 +277,9 @@ func (f *playerSendFixture518C30) change(name string, value any) {
 	case "net_code":
 		f.u.NetCode = playerSendNumber518C30(value)
 	case "position_x":
-		f.u.PosVec.X = math.Float32frombits(playerSendNumber518C30(value))
+		f.u.WorldPosition.X = math.Float32frombits(playerSendNumber518C30(value))
 	case "position_y":
-		f.u.PosVec.Y = math.Float32frombits(playerSendNumber518C30(value))
+		f.u.WorldPosition.Y = math.Float32frombits(playerSendNumber518C30(value))
 	case "direction":
 		f.u.Direction1 = server.Dir16(playerSendNumber518C30(value))
 	case "field131":
@@ -351,7 +351,7 @@ func (f *playerSendFixture518C30) checkState() {
 		for _, field := range []struct {
 			pointer unsafe.Pointer
 			value   any
-		}{{unsafe.Pointer(&o.TypeInd), uint16(playerSendNumber518C30(v["type_index"]))}, {unsafe.Pointer(&o.NetCode), playerSendNumber518C30(v["net_code"])}, {unsafe.Pointer(&o.PosVec.X), playerSendNumber518C30(pos[0])}, {unsafe.Pointer(&o.PosVec.Y), playerSendNumber518C30(pos[1])}, {unsafe.Pointer(&o.Direction1), uint16(playerSendNumber518C30(v["direction"]))}, {unsafe.Pointer(&o.DamageType), playerSendNumber518C30(v["field131"])}, {unsafe.Pointer(&o.DamageFrame), playerSendNumber518C30(v["damage_frame"])}, {unsafe.Pointer(&o.UpdateData), f.pointer(v["update"])}, {unsafe.Pointer(&o.HealthData), f.pointer(v["health"])}} {
+		}{{unsafe.Pointer(&o.TypeInd), uint16(playerSendNumber518C30(v["type_index"]))}, {unsafe.Pointer(&o.NetCode), playerSendNumber518C30(v["net_code"])}, {unsafe.Pointer(&o.WorldPosition.X), playerSendNumber518C30(pos[0])}, {unsafe.Pointer(&o.WorldPosition.Y), playerSendNumber518C30(pos[1])}, {unsafe.Pointer(&o.Direction1), uint16(playerSendNumber518C30(v["direction"]))}, {unsafe.Pointer(&o.DamageType), playerSendNumber518C30(v["field131"])}, {unsafe.Pointer(&o.DamageFrame), playerSendNumber518C30(v["damage_frame"])}, {unsafe.Pointer(&o.UpdateData), f.pointer(v["update"])}, {unsafe.Pointer(&o.HealthData), f.pointer(v["health"])}} {
 			f.expect(field.pointer, field.value)
 		}
 	}

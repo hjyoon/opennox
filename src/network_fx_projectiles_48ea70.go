@@ -128,8 +128,8 @@ func handleRicochetFXNative48EA70(data []byte, hooks ricochetFXHooks48EA70) int 
 			continue
 		}
 		effect := dr.UnionSpark()
-		effect.PositionXFixed12 = uint32(dr.PosVec.X) << 12
-		effect.PositionYFixed12 = uint32(dr.PosVec.Y) << 12
+		effect.PositionXFixed12 = uint32(dr.WorldPosition.X) << 12
+		effect.PositionYFixed12 = uint32(dr.WorldPosition.Y) << 12
 		dr.AngleOrIdleState = byte(hooks.random(0, 255))
 		effect.Speed = uint32(hooks.random(1333, 4000))
 		effect.ExpireFrame = hooks.frame() + uint32(hooks.random(5, 20))
@@ -213,7 +213,7 @@ func (c *Client) handleSentryRayFXPacketNative48EA70(data []byte) int {
 			if player == nil {
 				return image.Point{}, false
 			}
-			return player.PosVec, true
+			return player.WorldPosition, true
 		},
 		playSound: clientPlaySoundSpecial,
 		paused:    nox_xxx_checkGameFlagPause_413A50,

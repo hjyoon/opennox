@@ -60,11 +60,11 @@ func TestSpellOvalShield531490ServerBindingNativePointersAndPosition(t *testing.
 		t.Fatalf("create effects = %d calls, frame %d", applyCalls, record.ExpirationFrame)
 	}
 	target.ObjClass = object.Class(2)
-	target.PosVec = record.CastOrigin
+	target.WorldPosition = record.CastOrigin
 	if got := s.SpellOvalShieldUpdate5314F0(record); got != 0 {
 		t.Fatalf("stationary monster update = %d, want 0", got)
 	}
-	target.PosVec.X += 5
+	target.WorldPosition.X += 5
 	if got := s.SpellOvalShieldUpdate5314F0(record); got != 1 {
 		t.Fatalf("moved monster update = %d, want 1", got)
 	}

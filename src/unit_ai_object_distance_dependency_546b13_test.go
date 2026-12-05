@@ -31,7 +31,7 @@ func TestAIObjectDistanceDependency546B13RetainedSurfaceBits(t *testing.T) {
 		{name: "position-unordered-clamps", x: 0x7fc12345, want: 0x3f847ae140000000},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			unit, target := server.Object{}, server.Object{PosVec: types.Pointf{X: math.Float32frombits(tc.x), Y: math.Float32frombits(tc.y)}}
+			unit, target := server.Object{}, server.Object{WorldPosition: types.Pointf{X: math.Float32frombits(tc.x), Y: math.Float32frombits(tc.y)}}
 			unit.Shape.Kind, target.Shape.Kind = server.ShapeKind(tc.unitKind), server.ShapeKind(tc.targetKind)
 			unit.Shape.Circle.Radius, target.Shape.Circle.Radius = math.Float32frombits(tc.unitR), math.Float32frombits(tc.targetR)
 			unit.Shape.Box.Width, unit.Shape.Box.Height = math.Float32frombits(tc.unitW), math.Float32frombits(tc.unitH)
@@ -122,14 +122,14 @@ func TestAIObjectDistanceDependency546B13IndependentSurfaceModel(t *testing.T) {
 				return math.Float32frombits(bits)
 			}
 			for i := 0; i < 256; i++ {
-				unit := server.Object{PosVec: types.Pointf{X: next(), Y: next()}}
-				target := server.Object{PosVec: types.Pointf{X: next(), Y: next()}}
+				unit := server.Object{WorldPosition: types.Pointf{X: next(), Y: next()}}
+				target := server.Object{WorldPosition: types.Pointf{X: next(), Y: next()}}
 				for index, obj := range []*server.Object{&unit, &target} {
 					obj.Shape.Kind = shapes[index]
 					obj.Shape.Circle.Radius, obj.Shape.Box.Width, obj.Shape.Box.Height = next(), next(), next()
 				}
-				dx := aiLocationReferenceChop53_546B63(0).Sub(aiLocationReferenceChop53_546B63(float64(unit.PosVec.X)), aiLocationReferenceChop53_546B63(float64(target.PosVec.X)))
-				dy := aiLocationReferenceChop53_546B63(0).Sub(aiLocationReferenceChop53_546B63(float64(unit.PosVec.Y)), aiLocationReferenceChop53_546B63(float64(target.PosVec.Y)))
+				dx := aiLocationReferenceChop53_546B63(0).Sub(aiLocationReferenceChop53_546B63(float64(unit.WorldPosition.X)), aiLocationReferenceChop53_546B63(float64(target.WorldPosition.X)))
+				dy := aiLocationReferenceChop53_546B63(0).Sub(aiLocationReferenceChop53_546B63(float64(unit.WorldPosition.Y)), aiLocationReferenceChop53_546B63(float64(target.WorldPosition.Y)))
 				ySquare := aiLocationReferenceChop53_546B63(0).Mul(dy, dy)
 				xSquare := aiLocationReferenceChop53_546B63(0).Mul(dx, dx)
 				sum := aiLocationReferenceChop53_546B63(0).Add(ySquare, xSquare)
@@ -152,7 +152,7 @@ func TestAIObjectDistanceDependency546B13IndependentSurfaceModel(t *testing.T) {
 
 func TestAIObjectDistanceDependency546B13MissingInputFaultPrefix(t *testing.T) {
 	s, unit, target, health := aiAliveDependencyNative546A70(t)
-	unit.PosVec, target.PosVec = types.Pointf{X: 1, Y: 2}, types.Pointf{X: 3, Y: 4}
+	unit.WorldPosition, target.WorldPosition = types.Pointf{X: 1, Y: 2}, types.Pointf{X: 3, Y: 4}
 	for _, closer := range []bool{false, true} {
 		label := "far"
 		if closer {

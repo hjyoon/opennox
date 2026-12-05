@@ -124,11 +124,11 @@ func TestSpellSwapUpdate530D30Anchored(t *testing.T) {
 }
 
 func TestSpellSwapUpdate530D30InteractionAndPlayerBounds(t *testing.T) {
-	caster := &Object{ObjClass: object.ClassPlayer, PosVec: types.Ptf(100.25, -100.5)}
+	caster := &Object{ObjClass: object.ClassPlayer, WorldPosition: types.Ptf(100.25, -100.5)}
 	player := &Player{ViewportHalfWidth: 10, ViewportHalfHeight: 20}
 	data := &PlayerUpdateData{Player: player}
 	caster.UpdateData = unsafe.Pointer(data)
-	target := &Object{PosVec: types.Ptf(110.25, -80.5)} // inclusive upper bounds
+	target := &Object{WorldPosition: types.Ptf(110.25, -80.5)} // inclusive upper bounds
 	for _, tc := range []struct {
 		name      string
 		flag20    uint32
@@ -137,14 +137,14 @@ func TestSpellSwapUpdate530D30InteractionAndPlayerBounds(t *testing.T) {
 		wantInfo  bool
 		wantSwap  bool
 	}{
-		{"blocked interaction", 0, false, target.PosVec, true, false},
+		{"blocked interaction", 0, false, target.WorldPosition, true, false},
 		{"outside player bounds", 0, true, types.Ptf(110.5, -80.5), true, false},
-		{"inside player bounds", 0, true, target.PosVec, false, true},
+		{"inside player bounds", 0, true, target.WorldPosition, false, true},
 		{"glyph skips interaction and bounds", 1, false, types.Ptf(1000, 1000), false, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			caster.PosVec = types.Ptf(100.25, -100.5)
-			target.PosVec = tc.position
+			caster.WorldPosition = types.Ptf(100.25, -100.5)
+			target.WorldPosition = tc.position
 			var informed, teleported bool
 			rt := SpellSwapRuntime530CA0{
 				Frame:       func() uint32 { return 100 },
@@ -155,7 +155,7 @@ func TestSpellSwapUpdate530D30InteractionAndPlayerBounds(t *testing.T) {
 					}
 					informed = true
 				},
-				Teleport:    func(obj *Object, point types.Pointf) { teleported = true; obj.PosVec = point },
+				Teleport:    func(obj *Object, point types.Pointf) { teleported = true; obj.WorldPosition = point },
 				SendPointFX: func(netmsg.Op, types.Pointf) {},
 				CastSound:   func(spell.ID) sound.ID { return sound.SoundBlinkCast },
 				Audio:       func(sound.ID, *Object, int, uint32) {},
@@ -173,8 +173,8 @@ func TestSpellSwapUpdate530D30InteractionAndPlayerBounds(t *testing.T) {
 
 func TestSpellSwapUpdate530D30EffectsAndNativePointers(t *testing.T) {
 	for _, invisible := range []bool{false, true} {
-		caster := &Object{PosVec: types.Ptf(10, 20)}
-		target := &Object{PosVec: types.Ptf(30, 40)}
+		caster := &Object{WorldPosition: types.Ptf(10, 20)}
+		target := &Object{WorldPosition: types.Ptf(30, 40)}
 		if invisible {
 			target.Buffs = 1 << ENCHANT_INVISIBLE
 		}
@@ -191,7 +191,7 @@ func TestSpellSwapUpdate530D30EffectsAndNativePointers(t *testing.T) {
 				} else {
 					t.Fatal("unexpected teleport object")
 				}
-				obj.PosVec = pos
+				obj.WorldPosition = pos
 			},
 			SendPointFX: func(op netmsg.Op, point types.Pointf) {
 				if op != netmsg.MSG_FX_TELEPORT {
@@ -229,8 +229,8 @@ func TestSpellSwapUpdate530D30EffectsAndNativePointers(t *testing.T) {
 		if got := SpellSwapUpdate530D30(record, rt); got != 1 {
 			t.Fatalf("update = %d, want 1", got)
 		}
-		if caster.PosVec != (types.Ptf(30, 40)) || target.PosVec != (types.Ptf(10, 20)) {
-			t.Fatalf("positions = %v/%v, want (30,40)/(10,20)", caster.PosVec, target.PosVec)
+		if caster.WorldPosition != (types.Ptf(30, 40)) || target.WorldPosition != (types.Ptf(10, 20)) {
+			t.Fatalf("positions = %v/%v, want (30,40)/(10,20)", caster.WorldPosition, target.WorldPosition)
 		}
 		wantFX := []types.Pointf(nil)
 		wantEvents := []string{"teleport target", "teleport caster", "cast sound", "audio target", "cast sound", "audio caster", "attribution"}

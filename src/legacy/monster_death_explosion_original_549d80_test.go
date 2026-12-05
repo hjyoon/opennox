@@ -171,13 +171,13 @@ func monsterDeathRunOriginal549D80(t *testing.T, in monsterDeathInput549D80, mod
 	copy(expected, buffer)
 	objects := [2]*server.Object{(*server.Object)(unsafe.Add(base, 0x1000)), (*server.Object)(unsafe.Add(base, 0x3000))}
 	offsets := [2]int{0x1000, 0x3000}
-	positionOffset := int(unsafe.Offsetof(server.Object{}.PosVec))
+	positionOffset := int(unsafe.Offsetof(server.Object{}.WorldPosition))
 	if unsafe.Sizeof(server.Object{}) >= 0x1000 {
 		t.Fatal("fixture must hold each complete native object and separate guards")
 	}
 	setPositions := func(positions [2][2]uint32) {
 		for i, value := range positions {
-			objects[i].PosVec = types.Ptf(math.Float32frombits(value[0]), math.Float32frombits(value[1]))
+			objects[i].WorldPosition = types.Ptf(math.Float32frombits(value[0]), math.Float32frombits(value[1]))
 			for k, bits := range value {
 				binary.LittleEndian.PutUint32(canonical[offsets[i]+56+4*k:], bits)
 				binary.LittleEndian.PutUint32(expected[offsets[i]+positionOffset+4*k:], bits)
@@ -187,7 +187,7 @@ func monsterDeathRunOriginal549D80(t *testing.T, in monsterDeathInput549D80, mod
 	setPositions(in.Positions)
 	positions := func() (values [2][2]uint32) {
 		for i, obj := range objects {
-			values[i] = [2]uint32{math.Float32bits(obj.PosVec.X), math.Float32bits(obj.PosVec.Y)}
+			values[i] = [2]uint32{math.Float32bits(obj.WorldPosition.X), math.Float32bits(obj.WorldPosition.Y)}
 		}
 		return
 	}
@@ -225,7 +225,7 @@ func monsterDeathRunOriginal549D80(t *testing.T, in monsterDeathInput549D80, mod
 		}
 	}
 	for _, obj := range objects {
-		if got := monsterDeathOriginalControls549D80(obj); got != [3]uintptr{uintptr(unsafe.Pointer(obj)), uintptr(unsafe.Pointer(&obj.PosVec.X)), uintptr(unsafe.Pointer(&obj.PosVec.Y))} {
+		if got := monsterDeathOriginalControls549D80(obj); got != [3]uintptr{uintptr(unsafe.Pointer(obj)), uintptr(unsafe.Pointer(&obj.WorldPosition.X)), uintptr(unsafe.Pointer(&obj.WorldPosition.Y))} {
 			t.Fatal("independent C native object/point identities", got)
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 {
@@ -248,7 +248,7 @@ func monsterDeathRunOriginal549D80(t *testing.T, in monsterDeathInput549D80, mod
 				got.Fault = map[string]any{"kind": "declared-world-point-read", "service": kind, "index": number, "point_unit": identity}
 				panic(monsterDeathWorldReadFault549D80{})
 			}
-			value := owner.PosVec
+			value := owner.WorldPosition
 			if supplied != nil {
 				value = *supplied
 			}

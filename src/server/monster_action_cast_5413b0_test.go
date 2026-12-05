@@ -15,8 +15,8 @@ func TestMonsterActionCast5413B0ObjectRecoilPreservesNativeTarget(t *testing.T) 
 		SpellAimAccuracy: 0.5,
 		MonsterDef:       &MonsterDef{MissileAttackFrame: 3},
 	}
-	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), PosVec: types.Ptf(4, 5)}
-	target := &Object{PosVec: types.Ptf(50, 80), VelVec: types.Ptf(2, -3)}
+	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), WorldPosition: types.Ptf(4, 5)}
+	target := &Object{WorldPosition: types.Ptf(50, 80), HorizontalVelocity: types.Ptf(2, -3)}
 	update.AIStack[0].Args[0] = 42
 	update.AIStack[0].Args[2] = uintptr(unsafe.Pointer(target))
 	var randomCalls [][2]float32
@@ -44,7 +44,7 @@ func TestMonsterActionCast5413B0ObjectRecoilPreservesNativeTarget(t *testing.T) 
 	if gotArg.Pos != (types.Ptf(47.15, 84.65)) {
 		t.Fatalf("recoil position = %v", gotArg.Pos)
 	}
-	if unit.Direction2 != DirFromVec(gotArg.Pos.Sub(unit.PosVec)) {
+	if unit.Direction2 != DirFromVec(gotArg.Pos.Sub(unit.WorldPosition)) {
 		t.Fatalf("direction = %d", unit.Direction2)
 	}
 }

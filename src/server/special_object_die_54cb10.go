@@ -30,7 +30,7 @@ func PolypDieNative54CB10(source *Object, runtime PolypDeathRuntime54CB10) {
 	cloud := runtime.NewObjectByTypeID(poisonGasTrapCloudType4EB910)
 	if cloud != nil {
 		update := (*ToxicCloudUpdateData)(cloud.UpdateData)
-		runtime.CreateObjectAt(cloud, nil, source.PosVec)
+		runtime.CreateObjectAt(cloud, nil, source.WorldPosition)
 		lifetime := float32(runtime.BalanceFloat(poisonGasTrapLifetime4EB910))
 		duration := poisonGasTrapRound4EB910(poisonGasTrapMultiply4EB910(lifetime, runtime.TickRate()))
 		update.Duration = duration
@@ -62,7 +62,7 @@ func MarkerDieNative54E460(source *Object, runtime MarkerDeathRuntime54E460) {
 			}
 		}
 	}
-	runtime.PointFX(netmsg.MSG_FX_SMOKE_BLAST, source.PosVec)
+	runtime.PointFX(netmsg.MSG_FX_SMOKE_BLAST, source.WorldPosition)
 	runtime.DelayedDelete(source)
 }
 
@@ -91,7 +91,7 @@ type BoulderDeathRuntime54E4B0 struct {
 // non-positive count) completed and the source was scheduled for deletion.
 func BoulderDieNative54E4B0(source *Object, runtime BoulderDeathRuntime54E4B0) bool {
 	runtime.Audio(sound.SoundWallDestroyedStone, source)
-	runtime.PointFX(netmsg.MSG_FX_SMOKE_BLAST, source.PosVec)
+	runtime.PointFX(netmsg.MSG_FX_SMOKE_BLAST, source.WorldPosition)
 	count := runtime.RandomInt(20, 30)
 	if count <= 0 {
 		runtime.DelayedDelete(source)
@@ -105,13 +105,13 @@ func BoulderDieNative54E4B0(source *Object, runtime BoulderDeathRuntime54E4B0) b
 		if part == nil {
 			return false
 		}
-		position := runtime.RandomReachablePoint(30, source.PosVec)
+		position := runtime.RandomReachablePoint(30, source.WorldPosition)
 		runtime.CreateObjectAt(part, nil, position)
 		runtime.Raise(part, runtime.RandomFloat(10, 70))
 		part.VerticalSpeed = runtime.RandomFloat(-2, 0)
 		part.ObjFlags |= object.FlagBouncy
 		part.BounceScaleBits = math.Float32bits(spec.height)
-		runtime.ApplyForce(part, source.PosVec, float64(runtime.RandomFloat(5, 20)))
+		runtime.ApplyForce(part, source.WorldPosition, float64(runtime.RandomFloat(5, 20)))
 		seconds := runtime.RandomInt(45, 75)
 		runtime.DecaySetTime(part, runtime.TickRate()*uint32(seconds))
 		index = (index + 1) % uint32(len(monsterDeadGolemParts549FA0))
@@ -183,15 +183,15 @@ func MonsterGeneratorDieNative54E630(source *Object, runtime MonsterGeneratorDea
 		NoxEventGeneratorDead,
 	)
 	runtime.Audio(sound.SoundMonsterGeneratorDie, source)
-	packet := monsterGeneratorBreakFXPacket523200(source.PosVec, 200)
-	runtime.SendFX(source.PosVec, packet[:])
+	packet := monsterGeneratorBreakFXPacket523200(source.WorldPosition, 200)
+	runtime.SendFX(source.WorldPosition, packet[:])
 	if runtime.QuestMode() && source.DamageSource != nil {
 		playerUnit := runtime.FindOwnerChainPlayer(source.DamageSource)
 		recordMonsterGeneratorDestroyed4D61B0(playerUnit)
 	}
 	destroyed := runtime.NewObjectByTypeID("DestroyedGenerator")
 	if destroyed != nil {
-		runtime.CreateObjectAt(destroyed, nil, source.PosVec)
+		runtime.CreateObjectAt(destroyed, nil, source.WorldPosition)
 	}
 	runtime.DelayedDelete(source)
 }

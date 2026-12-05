@@ -52,7 +52,7 @@ func e2eAIFirstAttackArena(host *server.Object, radius float32, descending bool)
 				if ring != 0 && x != -ring && x != ring && y != -ring && y != ring {
 					continue
 				}
-				from := host.PosVec.Add(types.Ptf(float32(x), float32(y)))
+				from := host.WorldPosition.Add(types.Ptf(float32(x), float32(y)))
 				to := from.Add(delta)
 				if !e2eWarriorLaneClear(host, from, to) || !e2eWarriorLaneClear(host, from.Add(side), to.Add(side)) || !e2eWarriorLaneClear(host, from.Sub(side), to.Sub(side)) {
 					continue
@@ -76,7 +76,7 @@ func e2eAIFirstAttackArena(host *server.Object, radius float32, descending bool)
 			}
 		}
 	}
-	return types.Pointf{}, types.Pointf{}, fmt.Errorf("no independent diagonal AI lane near %v", host.PosVec)
+	return types.Pointf{}, types.Pointf{}, fmt.Errorf("no independent diagonal AI lane near %v", host.WorldPosition)
 }
 
 type e2eAIFirstAttackFixture struct {
@@ -96,7 +96,7 @@ func (f *e2eAIFirstAttackFixture) prepare() {
 		e2eError(fmt.Errorf("AI fixture requires unenchanted live host"))
 		return
 	}
-	f.original, f.hostHP, f.hostMax = f.host.PosVec, f.host.HealthData.Cur, f.host.HealthData.Max
+	f.original, f.hostHP, f.hostMax = f.host.WorldPosition, f.host.HealthData.Cur, f.host.HealthData.Max
 	f.enemy = noxServer.NewObjectByTypeID(f.kind)
 	if f.enemy == nil || f.enemy.UpdateData == nil || f.enemy.HealthData == nil {
 		e2eError(fmt.Errorf("missing stock AI type %s", f.kind))
@@ -108,7 +108,7 @@ func (f *e2eAIFirstAttackFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(to)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.enemy, nil, from)
 	noxServer.ObjectsAddPending()
 	f.enemy.SetDir(server.DirFromVec(to.Sub(from)))
@@ -242,7 +242,7 @@ func (f *e2eAIFirstAttackFixture) cleanup() {
 		return
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	asObjectS(f.host).SetMaxHealth(int(f.hostMax))
 	asObjectS(f.host).SetHealth(int(f.hostHP))
 }

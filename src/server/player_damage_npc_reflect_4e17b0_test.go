@@ -18,7 +18,7 @@ func TestPlayerDamageNative4E17B0NPCReflectElectricFacing(t *testing.T) {
 					t.Run(fmt.Sprintf("player-source-%t/self-%t/%s/front-%t", playerSource, selfWeapon, typ, front), func(t *testing.T) {
 						target, source := defaultDamageElectricSelfFixture4E0B30(t, false, playerSource)
 						target.Buffs = 1 << playerDamageReflectEnchant4E17B0
-						source.PosVec = types.Pointf{X: 17, Y: -30}
+						source.WorldPosition = types.Pointf{X: 17, Y: -30}
 						weapon := (*Object)(nil)
 						if selfWeapon {
 							weapon = source
@@ -29,7 +29,7 @@ func TestPlayerDamageNative4E17B0NPCReflectElectricFacing(t *testing.T) {
 						var events []string
 						r := PlayerDamageRuntime4E17B0{
 							BlockDirection: func(got *Object, pos types.Pointf) bool {
-								if got != target || pos != source.PosVec || typ != object.DamageAirborneElectric {
+								if got != target || pos != source.WorldPosition || typ != object.DamageAirborneElectric {
 									t.Fatal("NPC Reflect must face the original weapon-or-source current position")
 								}
 								events = append(events, "direction")
@@ -89,7 +89,7 @@ func npcReflectRuntime4E17B0(t *testing.T, target, attack *Object, events *[]str
 	t.Helper()
 	return PlayerDamageRuntime4E17B0{
 		BlockDirection: func(got *Object, pos types.Pointf) bool {
-			if got != target || pos != attack.PosVec {
+			if got != target || pos != attack.WorldPosition {
 				t.Fatal("NPC missile reflection facing")
 			}
 			*events = append(*events, "direction")
@@ -120,7 +120,7 @@ func npcReflectRuntime4E17B0(t *testing.T, target, attack *Object, events *[]str
 			*events = append(*events, "change")
 		},
 		PointFX: func(id int, pos types.Pointf) {
-			if id != 132 || pos != target.PosVec {
+			if id != 132 || pos != target.WorldPosition {
 				t.Fatal("NPC ZapRay point FX")
 			}
 			*events = append(*events, "point")
@@ -147,8 +147,8 @@ func TestPlayerDamageNative4E17B0NPCReflectMissileAndZapRay(t *testing.T) {
 					t.Run(fmt.Sprintf("subclass-%x/%s/damage-%d/source-less-%t", flags, typ, damage, sourceLess), func(t *testing.T) {
 						target, source := defaultDamageElectricSelfFixture4E0B30(t, false, true)
 						target.Buffs = 1 << playerDamageReflectEnchant4E17B0
-						target.PosVec = types.Pointf{X: 10, Y: 20}
-						attack := &Object{ObjClass: object.ClassMissile, ObjSubClass: object.SubClass(flags), PosVec: types.Pointf{X: 37, Y: 14}, PrevPos: types.Pointf{X: -99, Y: -14}}
+						target.WorldPosition = types.Pointf{X: 10, Y: 20}
+						attack := &Object{ObjClass: object.ClassMissile, ObjSubClass: object.SubClass(flags), WorldPosition: types.Pointf{X: 37, Y: 14}, PreviousPosition: types.Pointf{X: -99, Y: -14}}
 						if sourceLess {
 							source = nil
 						}
@@ -183,7 +183,7 @@ func TestPlayerDamageNative4E17B0NPCReflectMissileAndZapRay(t *testing.T) {
 	// source is absent and the original weapon pointer supplies the position.
 	target, _ := defaultDamageElectricSelfFixture4E0B30(t, false, true)
 	target.Buffs = 1 << playerDamageReflectEnchant4E17B0
-	attack := &Object{PosVec: types.Pointf{X: 17, Y: 5}}
+	attack := &Object{WorldPosition: types.Pointf{X: 17, Y: 5}}
 	var events []string
 	r := npcReflectRuntime4E17B0(t, target, attack, &events)
 	if handled, result := PlayerDamageNative4E17B0(target, nil, attack, 0, object.DamageZapRay, r); !handled || result || !slices.Equal(events, []string{"direction", "point", "audio"}) {

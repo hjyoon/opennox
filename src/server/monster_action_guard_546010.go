@@ -59,8 +59,8 @@ func monsterActionGuard546010(unit *Object, hooks monsterActionGuardHooks546010)
 	fight := func() {
 		if item := hooks.push(ai.ACTION_FIGHT); item != nil {
 			enemy := update.CurrentEnemy
-			item.Args[0] = uintptr(math.Float32bits(enemy.PosVec.X))
-			item.Args[1] = uintptr(math.Float32bits(enemy.PosVec.Y))
+			item.Args[0] = uintptr(math.Float32bits(enemy.WorldPosition.X))
+			item.Args[1] = uintptr(math.Float32bits(enemy.WorldPosition.Y))
 			item.Args[2] = uintptr(hooks.frame())
 		}
 	}
@@ -71,8 +71,8 @@ func monsterActionGuard546010(unit *Object, hooks monsterActionGuardHooks546010)
 		}
 		if unit.HasModerateAggression_5343C0() {
 			enemy := update.CurrentEnemy
-			x := monsterGuardSub546010(float64(head.ArgF32(0)), objectForceMemory32_52DF80(enemy.PosVec.X), hooks.Nearest)
-			y := monsterGuardSub546010(float64(head.ArgF32(1)), objectForceMemory32_52DF80(enemy.PosVec.Y), hooks.Nearest)
+			x := monsterGuardSub546010(float64(head.ArgF32(0)), objectForceMemory32_52DF80(enemy.WorldPosition.X), hooks.Nearest)
+			y := monsterGuardSub546010(float64(head.ArgF32(1)), objectForceMemory32_52DF80(enemy.WorldPosition.Y), hooks.Nearest)
 			sight := float64(update.SightRange)
 			if monsterGuardMul546010(sight, sight, hooks.Nearest) > monsterGuardSquare546010(x, y, hooks.Nearest) {
 				if hooks.isPlant() {
@@ -111,8 +111,8 @@ func monsterActionGuard546010(unit *Object, hooks monsterActionGuardHooks546010)
 		return monsterGuardFacing546010(unit, direction, hooks.Nearest)
 	}
 	if (hooks.frame()+unit.NetCode)&15 == 0 {
-		x := monsterGuardSub546010(float64(head.ArgF32(0)), objectForceMemory32_52DF80(unit.PosVec.X), hooks.Nearest)
-		y := monsterGuardSub546010(float64(head.ArgF32(1)), objectForceMemory32_52DF80(unit.PosVec.Y), hooks.Nearest)
+		x := monsterGuardSub546010(float64(head.ArgF32(0)), objectForceMemory32_52DF80(unit.WorldPosition.X), hooks.Nearest)
+		y := monsterGuardSub546010(float64(head.ArgF32(1)), objectForceMemory32_52DF80(unit.WorldPosition.Y), hooks.Nearest)
 		if monsterGuardSquare546010(x, y, hooks.Nearest) > 64 {
 			if unit.Nox_xxx_monsterCanAttackAtWill_534390() {
 				hooks.push(ai.DEPENDENCY_NO_VISIBLE_ENEMY)
@@ -163,13 +163,13 @@ func monsterActionGuard546010(unit *Object, hooks monsterActionGuardHooks546010)
 		}
 	}
 	if hooks.isMimic() || hooks.frame()-update.ActionResetFrame <= hooks.tickRate()/2 ||
-		monsterGuardUnorderedEqual546010(unit.PosVec.X, unit.PrevPos.X) && monsterGuardUnorderedEqual546010(unit.PosVec.Y, unit.PrevPos.Y) {
+		monsterGuardUnorderedEqual546010(unit.WorldPosition.X, unit.PreviousPosition.X) && monsterGuardUnorderedEqual546010(unit.WorldPosition.Y, unit.PreviousPosition.Y) {
 		if !unit.HasEnchant(ENCHANT_ANTI_MAGIC) {
 			hooks.healSomeone()
 		}
 	} else if item := hooks.push(ai.ACTION_FACE_LOCATION); item != nil {
-		item.Args[0] = uintptr(math.Float32bits(unit.PrevPos.X))
-		item.Args[1] = uintptr(math.Float32bits(unit.PrevPos.Y))
+		item.Args[0] = uintptr(math.Float32bits(unit.PreviousPosition.X))
+		item.Args[1] = uintptr(math.Float32bits(unit.PreviousPosition.Y))
 	}
 }
 

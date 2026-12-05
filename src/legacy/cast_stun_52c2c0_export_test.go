@@ -108,7 +108,7 @@ func TestCastStunCEntry52C2C0PreservesNativeMonsterTarget(t *testing.T) {
 	arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 	t.Cleanup(freeTarget)
 	t.Cleanup(freeArg)
-	*target = server.Object{ObjClass: object.ClassMonster, Mass: 15, ZSize2: 1000}
+	*target = server.Object{ObjClass: object.ClassMonster, Mass: 15, CollisionHeightMax: 1000}
 	*arg = server.SpellAcceptArg{Obj: target, Pos: types.Pointf{X: -12.5, Y: 33.25}}
 	wantArg := *arg
 	if unsafe.Sizeof(uintptr(0)) > 4 {

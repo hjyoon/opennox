@@ -68,9 +68,9 @@ func TestPlayerDamageArmedExplosionNative4E17B0CProductionHP(t *testing.T) {
 						if playerSource {
 							a.TypeInd, a.ObjClass, a.ObjSubClass, a.UpdateData = 713, object.Class(2621444), 0, unsafe.Pointer(apu)
 						}
-						a.PrevPos = types.Ptf(32.5, -18.25)
+						a.PreviousPosition = types.Ptf(32.5, -18.25)
 						w.TypeInd, w.ObjClass, w.ObjSubClass, w.ObjFlags, w.InitData = 1174, object.Class(85458944), 256, object.Flags(17301776), unsafe.Pointer(init)
-						w.PrevPos = types.Ptf(20, 9)
+						w.PreviousPosition = types.Ptf(20, 9)
 						if attack == "Wand" {
 							w.TypeInd, w.ObjClass, w.ObjSubClass, w.UseData.Ptr, use.Flags = 777, object.ClassWand, 0x10000, unsafe.Pointer(use), 2
 						}
@@ -110,7 +110,7 @@ func TestPlayerDamageArmedExplosionNative4E17B0CProductionHP(t *testing.T) {
 							if gate == "ordinary" {
 								if !result || hp.Cur != []uint16{1999, 1997, 1996}[hit] || ahp.Cur != []uint16{98, 97, 95}[hit] ||
 									carry != math.Float32bits([]float32{.5, 0, .5}[hit]) || au.DurabilityCarryBits != 0 || marker != 1 || kind != uint32(w.TypeInd) ||
-									v.DamageSource != w || v.DamageOrigin != a.PrevPos || v.DamageType != 7 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || (!playerSource && amu.PendingHitFrame != 1400) {
+									v.DamageSource != w || v.DamageOrigin != a.PreviousPosition || v.DamageType != 7 || v.DamageFrame != 1400 || v.PendingSyncMask != math.MaxUint32 || (!playerSource && amu.PendingHitFrame != 1400) {
 									t.Fatalf("real C hit=%d result=%t HP=%d armor=%d marker=%d/%d carry=%08x item-carry=%08x", hit, result, hp.Cur, ahp.Cur, marker, kind, carry, au.DurabilityCarryBits)
 								}
 							} else if result != (gate == "invulnerable") || hp.Cur != 2000 || ahp.Cur != 100 || carry != 0 || marker != 99 || kind != 77 || v.DamageSource != nil || v.DamageFrame != 0 || amu.PendingHitFrame != 0 {

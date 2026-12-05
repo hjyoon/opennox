@@ -54,17 +54,17 @@ type arrowDrawHooks4B7920 struct {
 // +0x144/+0x148 before storing the start of the next segment.
 func drawArrow4B7920(dr *client.Drawable, vp *noxrender.Viewport, tailType string, hooks arrowDrawHooks4B7920) int {
 	previous := image.Pt(int(int32(dr.EffectReferenceX)), int(int32(dr.EffectReferenceY)))
-	delta := dr.PosVec.Sub(previous)
+	delta := dr.WorldPosition.Sub(previous)
 	distanceSquared := int64(delta.X)*int64(delta.X) + int64(delta.Y)*int64(delta.Y)
 	if distanceSquared > 200 {
 		tail := hooks.spawn(hooks.typeID(tailType), previous)
 		if tail != nil {
 			effect := tail.UnionTrail()
-			effect.AnchorX = uint32(dr.PosVec.X)
-			effect.AnchorY = uint32(dr.PosVec.Y)
+			effect.AnchorX = uint32(dr.WorldPosition.X)
+			effect.AnchorY = uint32(dr.WorldPosition.Y)
 			hooks.activate(tail)
-			dr.EffectReferenceX = uint32(dr.PosVec.X)
-			dr.EffectReferenceY = uint32(dr.PosVec.Y)
+			dr.EffectReferenceX = uint32(dr.WorldPosition.X)
+			dr.EffectReferenceY = uint32(dr.WorldPosition.Y)
 			hooks.decay(tail, hooks.decayTime)
 		}
 	}

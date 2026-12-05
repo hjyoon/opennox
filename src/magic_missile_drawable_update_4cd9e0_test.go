@@ -11,7 +11,7 @@ import (
 
 func TestUpdateMagicMissileDrawable4CD9E0HighAddress(t *testing.T) {
 	missile := &client.Drawable{
-		PosVec:            image.Pt(130, 240),
+		WorldPosition:     image.Pt(130, 240),
 		PreviousPositionX: 100,
 		PreviousPositionY: 200,
 	}
@@ -71,7 +71,7 @@ func TestUpdateMagicMissileDrawable4CD9E0HighAddress(t *testing.T) {
 				if typ != 31 || pos != image.Pt(107, 220) {
 					t.Fatalf("first spark spawn = %d/%v", typ, pos)
 				}
-				spawnedDrawables[index].PosVec = pos
+				spawnedDrawables[index].WorldPosition = pos
 				return &spawnedDrawables[index]
 			case 1:
 				if typ != 31 || pos != image.Pt(122, 208) {
@@ -82,7 +82,7 @@ func TestUpdateMagicMissileDrawable4CD9E0HighAddress(t *testing.T) {
 				if typ != 33 || pos != image.Pt(110, 220) {
 					t.Fatalf("tail spawn = %d/%v", typ, pos)
 				}
-				spawnedDrawables[index].PosVec = pos
+				spawnedDrawables[index].WorldPosition = pos
 				return &spawnedDrawables[index]
 			default:
 				t.Fatalf("unexpected spawn %d/%v", typ, pos)
@@ -128,7 +128,7 @@ func TestUpdateMagicMissileDrawable4CD9E0HighAddress(t *testing.T) {
 }
 
 func TestUpdateMagicMissileDrawable4CD9E0TailSpawnFailure(t *testing.T) {
-	missile := &client.Drawable{PosVec: image.Pt(30, 40)}
+	missile := &client.Drawable{WorldPosition: image.Pt(30, 40)}
 	effect := missile.UnionTrail()
 	effect.AnchorX = 10
 	effect.AnchorY = 20
@@ -151,7 +151,7 @@ func TestUpdateMagicMissileDrawable4CD9E0TailSpawnFailure(t *testing.T) {
 }
 
 func TestUpdateMagicMissileDrawable4CD9E0TailThreshold(t *testing.T) {
-	missile := &client.Drawable{PosVec: image.Pt(11, 13)}
+	missile := &client.Drawable{WorldPosition: image.Pt(11, 13)}
 	effect := missile.UnionTrail()
 	effect.AnchorX = 1
 	effect.AnchorY = 3

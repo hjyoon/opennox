@@ -42,7 +42,7 @@ func TestMonsterFleeServer544760SchedulesRealSelfCast(t *testing.T) {
 				unit.SpeedBase = 2
 				update.StatusFlags = object.MonStatusCanCastSpells
 				update.Aggression = 0.8
-				update.CurrentEnemy = &Object{PosVec: types.Ptf(20, 30)}
+				update.CurrentEnemy = &Object{WorldPosition: types.Ptf(20, 30)}
 				update.DetailedPathFrame = s.Frame()
 				update.SelfBuffCooldownMin, update.SelfBuffCooldownMax = 7, 7
 				update.RetreatSpellCooldownMin, update.RetreatSpellCooldownMax = 9, 9
@@ -76,7 +76,7 @@ func TestMonsterFleeServer544760SchedulesRealSelfCast(t *testing.T) {
 					head.Args[2] != uintptr(unsafe.Pointer(unit)) || !s.AI.StackChanged {
 					t.Fatalf("real cast stack = %#v index %d, changed %t", head, update.AIStackIndex, s.AI.StackChanged)
 				}
-				if flee.ArgPos(0) != update.CurrentEnemy.PosVec || flee.ArgU32(2) != 0x12345678 || pathCalls != 0 {
+				if flee.ArgPos(0) != update.CurrentEnemy.WorldPosition || flee.ArgU32(2) != 0x12345678 || pathCalls != 0 {
 					t.Fatalf("cached FLEE = %#v, path calls %d", flee, pathCalls)
 				}
 				if related {

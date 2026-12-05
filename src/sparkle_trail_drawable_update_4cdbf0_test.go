@@ -10,7 +10,7 @@ import (
 
 func TestUpdateSparkleTrailDrawable4CDBF0HighAddress(t *testing.T) {
 	trail := &client.Drawable{
-		PosVec:            image.Pt(120, 220),
+		WorldPosition:     image.Pt(120, 220),
 		PreviousPositionX: 100,
 		PreviousPositionY: 200,
 		Elevation:         11,
@@ -60,7 +60,7 @@ func TestUpdateSparkleTrailDrawable4CDBF0HighAddress(t *testing.T) {
 			if index == 2 {
 				return nil
 			}
-			spawnedDrawables[index].PosVec = pos
+			spawnedDrawables[index].WorldPosition = pos
 			return &spawnedDrawables[index]
 		},
 		drawFunc: drawFunc,
@@ -69,8 +69,8 @@ func TestUpdateSparkleTrailDrawable4CDBF0HighAddress(t *testing.T) {
 			effect := spark.UnionSpark()
 			if spark.DrawFuncPtr != drawFunc || spark.LightFlags != 2 ||
 				spark.LightColor.R != 255 || spark.LightColor.G != 200 || spark.LightColor.B != 75 ||
-				effect.PositionXFixed12 != uint32(spark.PosVec.X)<<12 ||
-				effect.PositionYFixed12 != uint32(spark.PosVec.Y)<<12 ||
+				effect.PositionXFixed12 != uint32(spark.WorldPosition.X)<<12 ||
+				effect.PositionYFixed12 != uint32(spark.WorldPosition.Y)<<12 ||
 				effect.Speed != 0 || effect.StartFrame != 500 || effect.ExpireFrame != 507 ||
 				spark.AngleOrIdleState != 0 || spark.Elevation != 11 || spark.SpriteZOffset != 12 || spark.VerticalSpeed != 0 {
 				t.Fatalf("spark %d not initialized: %+v, %+v", activated, spark, effect)

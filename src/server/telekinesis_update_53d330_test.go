@@ -18,8 +18,8 @@ func TestTelekinesisUpdateNative53D330MovesToSignedCursorWithNativePointers(t *t
 	player := &Player{CursorVec: image.Pt(-321, 654)}
 	update := &PlayerUpdateData{Player: player}
 	owner := &Object{
-		PosVec:     types.Ptf(12, 34),
-		UpdateData: unsafe.Pointer(update),
+		WorldPosition: types.Ptf(12, 34),
+		UpdateData:    unsafe.Pointer(update),
 	}
 	source := &Object{ObjOwner: owner, LifetimeStartFrame: 100}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
@@ -59,8 +59,8 @@ func TestTelekinesisUpdateNative53D330MovesToSignedCursorWithNativePointers(t *t
 	})
 
 	wantCursor := types.Ptf(-321, 654)
-	if tracedFrom != owner.PosVec || tracedTo != wantCursor || tracedFlags != MapTraceFlags(5) {
-		t.Fatalf("trace = %v -> %v flags=%d, want %v -> %v flags=5", tracedFrom, tracedTo, tracedFlags, owner.PosVec, wantCursor)
+	if tracedFrom != owner.WorldPosition || tracedTo != wantCursor || tracedFlags != MapTraceFlags(5) {
+		t.Fatalf("trace = %v -> %v flags=%d, want %v -> %v flags=5", tracedFrom, tracedTo, tracedFlags, owner.WorldPosition, wantCursor)
 	}
 	if movedObject != source || movedTo != wantCursor {
 		t.Fatalf("move = %p/%v, want %p/%v", movedObject, movedTo, source, wantCursor)

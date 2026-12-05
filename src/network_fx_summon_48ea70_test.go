@@ -37,7 +37,7 @@ func TestHandleSummonFXNative48EA70HighAddress(t *testing.T) {
 				t.Fatalf("parent spawn = %d at %v", typ, pos)
 			}
 			parent.TypeIDVal = uint32(typ)
-			parent.PosVec = pos
+			parent.WorldPosition = pos
 			clear(packet[5:])
 			return parent
 		},
@@ -60,15 +60,15 @@ func TestHandleSummonFXNative48EA70HighAddress(t *testing.T) {
 	if got != 12 || state.Child != child || state.Lifetime != 0x2468 || state.ID != 0xabcd || parent.AnimationStartFrame != 9001 {
 		t.Fatalf("summon result=%d state=%+v animStart=%d", got, state, parent.AnimationStartFrame)
 	}
-	if child.PosVec != image.Pt(0x3344, 0x5566) || child.AnimationDirection != 6 || child.AnimationState != 8 {
-		t.Fatalf("child state = pos:%v dir:%d anim:%d", child.PosVec, child.AnimationDirection, child.AnimationState)
+	if child.WorldPosition != image.Pt(0x3344, 0x5566) || child.AnimationDirection != 6 || child.AnimationState != 8 {
+		t.Fatalf("child state = pos:%v dir:%d anim:%d", child.WorldPosition, child.AnimationDirection, child.AnimationState)
 	}
 }
 
 func TestHandleSummonCancelFXNative48EA70HighAddress(t *testing.T) {
 	decoy := &client.Drawable{TypeIDVal: 77}
 	decoy.UnionSummon().ID = 0x1111
-	parent := &client.Drawable{TypeIDVal: 77, PosVec: image.Pt(44, 55)}
+	parent := &client.Drawable{TypeIDVal: 77, WorldPosition: image.Pt(44, 55)}
 	child := &client.Drawable{}
 	parent.UnionSummon().ID = 0xabcd
 	parent.UnionSummon().Child = child

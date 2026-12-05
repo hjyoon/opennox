@@ -166,7 +166,7 @@ func TestHandleManaBombCancelNative48EA70HighAddress(t *testing.T) {
 				t.Fatalf("spark %d position = %v, want %v", i, pos, want)
 			}
 			dr := drawables[i]
-			dr.PosVec = pos
+			dr.WorldPosition = pos
 			dr.Elevation = 35
 			dr.VerticalSpeed = 2
 			dr.AngleOrIdleState = 0xff
@@ -178,9 +178,9 @@ func TestHandleManaBombCancelNative48EA70HighAddress(t *testing.T) {
 				t.Fatalf("activated spark %d = %p, want native pointer %p", i, dr, drawables[i])
 			}
 			effect := dr.UnionSpark()
-			if effect.PositionXFixed12 != uint32(dr.PosVec.X)<<12 || effect.PositionYFixed12 != uint32(dr.PosVec.Y)<<12 {
+			if effect.PositionXFixed12 != uint32(dr.WorldPosition.X)<<12 || effect.PositionYFixed12 != uint32(dr.WorldPosition.Y)<<12 {
 				t.Fatalf("spark %d fixed position = (%#x, %#x), want (%#x, %#x)", i,
-					effect.PositionXFixed12, effect.PositionYFixed12, uint32(dr.PosVec.X)<<12, uint32(dr.PosVec.Y)<<12)
+					effect.PositionXFixed12, effect.PositionYFixed12, uint32(dr.WorldPosition.X)<<12, uint32(dr.WorldPosition.Y)<<12)
 			}
 			wantExpire := uint32(1000 + 2*i + 35)
 			wantStart := uint32(1001 + 2*i)

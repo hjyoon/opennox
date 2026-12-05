@@ -48,10 +48,10 @@ func poisonGasTrapCollideNative4EB910(
 		allowed:   deps.allowed,
 		newObject: deps.newObject,
 		loadPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		loadPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadOwner: func(obj *Object) *Object {
 			return obj.ObjOwner

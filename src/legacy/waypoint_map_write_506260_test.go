@@ -54,7 +54,7 @@ func TestMapReadWaypoints506260Version4(t *testing.T) {
 			return types.Ptf(pos.X+10, pos.Y-20)
 		},
 		newWaypoint: func(index int, pos types.Pointf) *server.Waypoint {
-			wp := &server.Waypoint{Index: uint32(index), PosVec: pos}
+			wp := &server.Waypoint{Index: uint32(index), WorldPosition: pos}
 			allocated = append(allocated, wp)
 			return wp
 		},
@@ -66,7 +66,7 @@ func TestMapReadWaypoints506260Version4(t *testing.T) {
 		t.Fatalf("allocated %d waypoints, want 1", len(allocated))
 	}
 	wp := allocated[0]
-	if wp.Index != 0x11223344 || wp.PosVec != types.Ptf(11.5, -22.25) || wp.Name() != "start" ||
+	if wp.Index != 0x11223344 || wp.WorldPosition != types.Ptf(11.5, -22.25) || wp.Name() != "start" ||
 		wp.Flags != 3 || wp.LinkCount != 1 || wp.PendingLinkIndices[0] != 22 || wp.Links[0].LinkFlags != 7 {
 		t.Fatalf("decoded waypoint = %+v name=%q field348=%d point=%+v", wp, wp.Name(), wp.PendingLinkIndices[0], wp.Links[0])
 	}
@@ -85,14 +85,14 @@ func TestMapReadWaypoints506260LegacyVersion1(t *testing.T) {
 	var wp *server.Waypoint
 	err := readWaypointFixture506260(t, data, mapWaypointReadHooks506260{
 		newWaypoint: func(index int, pos types.Pointf) *server.Waypoint {
-			wp = &server.Waypoint{Index: uint32(index), PosVec: pos}
+			wp = &server.Waypoint{Index: uint32(index), WorldPosition: pos}
 			return wp
 		},
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if wp == nil || wp.Index != 7 || wp.PosVec != types.Ptf(123, 456) || wp.Name() != "" ||
+	if wp == nil || wp.Index != 7 || wp.WorldPosition != types.Ptf(123, 456) || wp.Name() != "" ||
 		wp.Flags != 1 || wp.LinkCount != 1 || wp.PendingLinkIndices[0] != 99 || wp.Links[0].LinkFlags != 2 {
 		t.Fatalf("decoded legacy waypoint = %+v", wp)
 	}
@@ -109,7 +109,7 @@ func TestMapReadWaypoints506260RejectsOversizedConnections(t *testing.T) {
 	data[23] = 33
 	err := readWaypointFixture506260(t, data, mapWaypointReadHooks506260{
 		newWaypoint: func(index int, pos types.Pointf) *server.Waypoint {
-			return &server.Waypoint{Index: uint32(index), PosVec: pos}
+			return &server.Waypoint{Index: uint32(index), WorldPosition: pos}
 		},
 	})
 	if err == nil {
@@ -118,13 +118,13 @@ func TestMapReadWaypoints506260RejectsOversizedConnections(t *testing.T) {
 }
 
 func TestMapWriteWaypoints506260(t *testing.T) {
-	second := &server.Waypoint{Index: 22, PosVec: types.Ptf(3.25, 4.5)}
+	second := &server.Waypoint{Index: 22, WorldPosition: types.Ptf(3.25, 4.5)}
 	first := &server.Waypoint{
-		Index:     11,
-		PosVec:    types.Ptf(1.5, -2.25),
-		LinkCount: 1,
-		Flags:     3,
-		WpNext:    second,
+		Index:         11,
+		WorldPosition: types.Ptf(1.5, -2.25),
+		LinkCount:     1,
+		Flags:         3,
+		WpNext:        second,
 	}
 	first.SetName("start")
 	first.Links[0] = server.WaypointSub{Waypoint: second, LinkFlags: 7}

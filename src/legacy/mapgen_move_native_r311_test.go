@@ -39,9 +39,9 @@ func testMapgenMoveNativeR311(t *testing.T) {
 				if valid {
 					want.Extent = extent
 					want.ObjFlags |= object.FlagEnabled
-					want.PosVec = types.Pointf{X: vector.fixed.x, Y: vector.fixed.y}
+					want.WorldPosition = types.Pointf{X: vector.fixed.x, Y: vector.fixed.y}
 					if door {
-						want.PosVec = vector.door
+						want.WorldPosition = vector.door
 					}
 					expected = calls{1, 1, 1, 1}
 					expectedExtent++
@@ -65,7 +65,7 @@ func testMapgenMoveNativeR311(t *testing.T) {
 						return door
 					},
 					create: func(unit *server.Object) {
-						if unit != &obj || unit.PosVec != want.PosVec {
+						if unit != &obj || unit.WorldPosition != want.WorldPosition {
 							t.Fatal("creation did not receive the moved object and snapped position")
 						}
 						observed.create++

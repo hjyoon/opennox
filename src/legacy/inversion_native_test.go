@@ -105,7 +105,7 @@ func (a *inversionNativeArena) offset(p unsafe.Pointer) int {
 	return n
 }
 func (a *inversionNativeArena) put(b []byte, m inversionNativeMutation) {
-	off := a.offset(unsafe.Pointer(a.objects[m.Slot])) + int(unsafe.Offsetof(server.Object{}.PosVec)) + 4*m.Field
+	off := a.offset(unsafe.Pointer(a.objects[m.Slot])) + int(unsafe.Offsetof(server.Object{}.WorldPosition)) + 4*m.Field
 	binary.LittleEndian.PutUint32(b[off:], m.Value)
 }
 func (a *inversionNativeArena) initialize(in inversionNativeInput) {
@@ -121,7 +121,7 @@ func (a *inversionNativeArena) initialize(in inversionNativeInput) {
 }
 func (a *inversionNativeArena) words() (out [12]uint32) {
 	for i, o := range a.objects {
-		out[2*i], out[2*i+1] = math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y)
+		out[2*i], out[2*i+1] = math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y)
 	}
 	return
 }
@@ -155,7 +155,7 @@ func inversionNativeRows(t *testing.T) []inversionNativeCase {
 }
 func TestInversionNativeLayout(t *testing.T) {
 	var arg server.SpellAcceptArg
-	want := [8]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(server.Object{}), unsafe.Offsetof(server.Object{}.PosVec), unsafe.Offsetof(server.Object{}.PosVec) + 4, unsafe.Sizeof(arg), unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos), unsafe.Offsetof(arg.Pos) + 4}
+	want := [8]uintptr{unsafe.Sizeof(uintptr(0)), unsafe.Sizeof(server.Object{}), unsafe.Offsetof(server.Object{}.WorldPosition), unsafe.Offsetof(server.Object{}.WorldPosition) + 4, unsafe.Sizeof(arg), unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos), unsafe.Offsetof(arg.Pos) + 4}
 	got := cfixture.InversionNativeLayoutC()
 	if got[1] < got[3]+4 || got[1] > 0x1000 || want[1] > 0x1000 {
 		t.Fatal("native record extent", got, want)
@@ -201,7 +201,7 @@ func TestInversionNativeOriginal(t *testing.T) {
 					originRole := func(pos types.Pointf) uint32 {
 						found := uint32(math.MaxUint32)
 						for i, o := range a.objects {
-							if math.Float32bits(pos.X) == math.Float32bits(o.PosVec.X) && math.Float32bits(pos.Y) == math.Float32bits(o.PosVec.Y) {
+							if math.Float32bits(pos.X) == math.Float32bits(o.WorldPosition.X) && math.Float32bits(pos.Y) == math.Float32bits(o.WorldPosition.Y) {
 								if found != math.MaxUint32 {
 									t.Fatal("ambiguous live origin")
 								}
@@ -319,8 +319,8 @@ func TestInversionNativeDefaultBindings(t *testing.T) {
 					if kind == "nil-owner" {
 						owner = nil
 					}
-					caster.PosVec = types.Ptf(123.5, 456.25)
-					*missile = server.Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, PosVec: caster.PosVec, NewPos: caster.PosVec}
+					caster.WorldPosition = types.Ptf(123.5, 456.25)
+					*missile = server.Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, WorldPosition: caster.WorldPosition, NextPosition: caster.WorldPosition}
 					world := server.NewHigh(nil, nil, strman.New())
 					t.Cleanup(world.Close)
 					world.Map.Init()

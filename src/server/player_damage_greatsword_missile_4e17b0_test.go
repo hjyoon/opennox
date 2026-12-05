@@ -48,7 +48,7 @@ func damageGreatSwordFixture4E17B0(t *testing.T, player, splash bool) (
 	}
 	r.BlockSourceOnlyExcluded = r.BlockSourceExcluded
 	r.BlockDirection = func(got *Object, pos types.Pointf) bool {
-		if got != target || pos != missile.PrevPos {
+		if got != target || pos != missile.PreviousPosition {
 			t.Fatal("wrong GreatSword facing input")
 		}
 		return true

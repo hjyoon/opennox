@@ -25,7 +25,7 @@ type cleansingFlameWorld52D5C0 struct {
 }
 
 func newCleansingFlameWorld52D5C0(t *testing.T) *cleansingFlameWorld52D5C0 {
-	w := &cleansingFlameWorld52D5C0{t: t, coop: true, owner: &Object{PosVec: types.Ptf(10, 20)}}
+	w := &cleansingFlameWorld52D5C0{t: t, coop: true, owner: &Object{WorldPosition: types.Ptf(10, 20)}}
 	w.owner.Shape.Circle.Radius = 7
 	for i := range w.cache {
 		w.cache[i] = uint32(300 + i)
@@ -88,7 +88,7 @@ func (w *cleansingFlameWorld52D5C0) hooks() cleansingFlameCastDeps52D5C0 {
 			if owner != w.owner || point != types.Ptf(17, 16.5) {
 				w.t.Fatal("wrong owner/position")
 			}
-			flame.PosVec = point
+			flame.WorldPosition = point
 		},
 		delayedDelete: func(flame *Object) {
 			w.deletes++
@@ -99,7 +99,7 @@ func (w *cleansingFlameWorld52D5C0) hooks() cleansingFlameCastDeps52D5C0 {
 		fps: func() uint32 { return 30 }, frame: func() uint32 { return 1000 },
 		addUpdatable: func(flame *Object) {
 			w.adds++
-			if flame.Direction2 != 64 || flame.VelVec != types.Ptf(2, -1) || flame.StateFrame != 1123 || flame.ReferencePos != w.owner.PosVec {
+			if flame.Direction2 != 64 || flame.HorizontalVelocity != types.Ptf(2, -1) || flame.StateFrame != 1123 || flame.ReferencePos != w.owner.WorldPosition {
 				w.t.Fatalf("incomplete updatable flame=%+v", flame)
 			}
 		},
@@ -247,7 +247,7 @@ func TestCleansingFlameCast52D5C0LiveWritesAndCallOrder(t *testing.T) {
 		if min != -3 || max != -6 {
 			t.Fatalf("wrapped signed FPS bounds=%d,%d", min, max)
 		}
-		w.owner.PosVec = types.Ptf(50, 60)
+		w.owner.WorldPosition = types.Ptf(50, 60)
 		return 20
 	}
 	originalNew := h.newObject
@@ -264,7 +264,7 @@ func TestCleansingFlameCast52D5C0LiveWritesAndCallOrder(t *testing.T) {
 		if from != types.Ptf(10, 20) || to != types.Ptf(17, 16.5) || flags != 65 {
 			t.Fatal("trace arguments")
 		}
-		w.owner.PosVec = types.Ptf(30, 40)
+		w.owner.WorldPosition = types.Ptf(30, 40)
 		return true
 	}
 	h.createAt = func(flame, owner *Object, point types.Pointf) {
@@ -277,12 +277,12 @@ func TestCleansingFlameCast52D5C0LiveWritesAndCallOrder(t *testing.T) {
 	h.fps = func() uint32 { events = append(events, "fps"); return math.MaxUint32 }
 	h.frame = func() uint32 {
 		events = append(events, "frame")
-		w.owner.PosVec = types.Ptf(70, 80)
+		w.owner.WorldPosition = types.Ptf(70, 80)
 		return math.MaxUint32 - 10
 	}
 	h.addUpdatable = func(flame *Object) {
 		events = append(events, "add")
-		if flame.Direction2 != 23 || flame.VelVec != types.Ptf(2, -1) || flame.StateFrame != 9 || flame.ReferencePos != types.Ptf(70, 80) || flame.Update != callback {
+		if flame.Direction2 != 23 || flame.HorizontalVelocity != types.Ptf(2, -1) || flame.StateFrame != 9 || flame.ReferencePos != types.Ptf(70, 80) || flame.Update != callback {
 			t.Fatalf("post-callback flame=%+v", flame)
 		}
 		flame.ObjClass = object.ClassPlayer
@@ -422,7 +422,7 @@ func TestCleansingFlameCast52D5C0IndependentChopCoordinates(t *testing.T) {
 		}
 		casterRadius, flameRadius, cosine, sine, x, y := word(), word(), word(), word(), word(), word()
 		w := newCleansingFlameWorld52D5C0(t)
-		w.owner.Shape.Circle.Radius, w.owner.PosVec = casterRadius, types.Ptf(x, y)
+		w.owner.Shape.Circle.Radius, w.owner.WorldPosition = casterRadius, types.Ptf(x, y)
 		h := w.hooks()
 		rolls := 0
 		h.random = func(_, max int32) int32 {
@@ -439,7 +439,7 @@ func TestCleansingFlameCast52D5C0IndependentChopCoordinates(t *testing.T) {
 		distance := op(op(float64(flameRadius), float64(casterRadius), false), 4, false)
 		want := types.Ptf(spill(op(op(distance, float64(cosine), true), float64(x), false)), spill(op(op(distance, float64(sine), true), float64(y), false)))
 		h.traceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
-			if from != w.owner.PosVec || math.Float32bits(to.X) != math.Float32bits(want.X) || math.Float32bits(to.Y) != math.Float32bits(want.Y) || flags != 65 {
+			if from != w.owner.WorldPosition || math.Float32bits(to.X) != math.Float32bits(want.X) || math.Float32bits(to.Y) != math.Float32bits(want.Y) || flags != 65 {
 				t.Fatalf("case%d: coordinate bits=%08x,%08x, want %08x,%08x", i, math.Float32bits(to.X), math.Float32bits(to.Y), math.Float32bits(want.X), math.Float32bits(want.Y))
 			}
 			return false

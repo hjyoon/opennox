@@ -120,7 +120,7 @@ func TestAPIWorldSnapshotR316OwnsBytesBeforeHTTPAndPreservesFormat(t *testing.T)
 	noxClient, noxServer = &Client{Client: cl, srv: s}, s
 	t.Cleanup(func() { noxClient, noxServer = oldClient, oldServer })
 	reset := func() {
-		obj.Extent, obj.ObjFlags, obj.PosVec = 17, object.FlagEnabled, types.Ptf(12.5, 31.75)
+		obj.Extent, obj.ObjFlags, obj.WorldPosition = 17, object.FlagEnabled, types.Ptf(12.5, 31.75)
 		player.Active, player.PlayerInd, player.PlayerUnit = 1, 1, obj
 		player.SetName("Active Player")
 		player.Info().SetName("Original Player")
@@ -128,23 +128,23 @@ func TestAPIWorldSnapshotR316OwnsBytesBeforeHTTPAndPreservesFormat(t *testing.T)
 		inactive.SetName("Inactive Slot")
 		w1.WallFlags, w1.ServerAttachment, w1.Health, w1.TileIndex = wall.FlagDoor, unsafe.Pointer(obj), 77, 5
 		w2.Health, w2.TileIndex = 41, 9
-		wp1.Index, wp1.PosVec, wp1.Flags = 11, types.Ptf(100.25, 200.5), 1
-		wp2.Index, wp2.PosVec, wp2.LinkFlags = 12, types.Ptf(310.75, 420.125), 3
+		wp1.Index, wp1.WorldPosition, wp1.Flags = 11, types.Ptf(100.25, 200.5), 1
+		wp2.Index, wp2.WorldPosition, wp2.LinkFlags = 12, types.Ptf(310.75, 420.125), 3
 		wp1.SetName("First Waypoint")
 		wp2.SetName("Second Waypoint")
-		dr1.NetCode32, dr1.ObjClass, dr1.ObjFlags, dr1.PosVec = 77, object.ClassMissile, object.FlagActive, image.Pt(210, 320)
-		dr2.NetCode32, dr2.ObjClass, dr2.ObjFlags, dr2.PosVec = 78, object.ClassImmobile, object.FlagEnabled, image.Pt(430, 540)
+		dr1.NetCode32, dr1.ObjClass, dr1.ObjFlags, dr1.WorldPosition = 77, object.ClassMissile, object.FlagActive, image.Pt(210, 320)
+		dr2.NetCode32, dr2.ObjClass, dr2.ObjFlags, dr2.WorldPosition = 78, object.ClassImmobile, object.FlagEnabled, image.Pt(430, 540)
 	}
 	retire := func() {
-		obj.Extent, obj.ObjFlags, obj.PosVec = 18, 0, types.Pointf{}
+		obj.Extent, obj.ObjFlags, obj.WorldPosition = 18, 0, types.Pointf{}
 		player.SetName("Retired Player")
 		inactive.SetName("Retired Slot")
 		w1.Health, w1.TileIndex, w2.Health, w2.TileIndex = 0, 0, 0, 0
-		wp1.PosVec, wp2.PosVec = types.Pointf{}, types.Pointf{}
+		wp1.WorldPosition, wp2.WorldPosition = types.Pointf{}, types.Pointf{}
 		wp1.SetName("Retired Waypoint")
 		wp2.SetName("Retired Waypoint")
-		dr1.NetCode32, dr1.ObjFlags, dr1.PosVec = 0, 0, image.Point{}
-		dr2.NetCode32, dr2.ObjFlags, dr2.PosVec = 0, 0, image.Point{}
+		dr1.NetCode32, dr1.ObjFlags, dr1.WorldPosition = 0, 0, image.Point{}
+		dr2.NetCode32, dr2.ObjFlags, dr2.WorldPosition = 0, 0, image.Point{}
 	}
 	for _, tt := range []struct {
 		name  string

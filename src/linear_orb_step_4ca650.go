@@ -56,7 +56,7 @@ func linearOrbDistance48C6B0(dx, dy int32) int32 {
 func linearOrbStep4CA650(dr *client.Drawable) (image.Point, bool) {
 	effect := dr.UnionGlowOrb()
 	destX, destY := int32(uint16(effect.DestinationXY)), int32(uint16(effect.DestinationXY>>16))
-	x, y := int32(dr.PosVec.X), int32(dr.PosVec.Y)
+	x, y := int32(dr.WorldPosition.X), int32(dr.WorldPosition.Y)
 	dx, dy := destX-x, destY-y
 	divisor := linearOrbDistance48C6B0(dx, dy) + 1
 	speed := int32(byte(effect.TravelSpeedWord >> 24))

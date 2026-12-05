@@ -103,13 +103,13 @@ func spellDurationCreateNative4FEBA0(
 			record.GlyphAnchor = value
 		},
 		LoadPositionX: func(object *Object) float32 {
-			return object.PosVec.X
+			return object.WorldPosition.X
 		},
 		StoreCastOriginX: func(record *DurSpell, value float32) {
 			record.CastOrigin.X = value
 		},
 		LoadPositionY: func(object *Object) float32 {
-			return object.PosVec.Y
+			return object.WorldPosition.Y
 		},
 		LoadAcceptArg: func() *SpellAcceptArg {
 			return arg

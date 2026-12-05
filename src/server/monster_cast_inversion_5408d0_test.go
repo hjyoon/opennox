@@ -31,7 +31,7 @@ type monsterInversionTestWorld5408D0 struct {
 func newMonsterInversionTestWorld5408D0(t *testing.T) *monsterInversionTestWorld5408D0 {
 	t.Helper()
 	unit, update := monsterFightSpellTestUnit540B90(t)
-	unit.PosVec = types.Ptf(12.5, -3.75)
+	unit.WorldPosition = types.Ptf(12.5, -3.75)
 	update.InversionReadyFrame = 90
 	update.InversionCooldownMin, update.InversionCooldownMax = 11, 13
 	monsterFightSetSpellFlag540B90(update, 1, monsterInversionSpellMask5408D0)
@@ -54,7 +54,7 @@ func (w *monsterInversionTestWorld5408D0) hooks(t *testing.T) MonsterCastInversi
 		},
 		EachMissile: func(pos types.Pointf, radius float32, visit func(*Object) bool) {
 			w.events = append(w.events, "query")
-			if pos != w.unit.PosVec || math.Float32bits(radius) != math.Float32bits(50) {
+			if pos != w.unit.WorldPosition || math.Float32bits(radius) != math.Float32bits(50) {
 				t.Fatal("wrong query position or binary32 range spill")
 			}
 			for _, missile := range w.missiles {

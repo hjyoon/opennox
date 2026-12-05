@@ -78,8 +78,8 @@ func (c *Client) LinkDrawableThing_44D0C0(drawable *Drawable, typeIndex int) int
 // SetDrawablePosition_49AA90 records the previous position and frame before
 // relocating the drawable. GAME.EXE starts at PE32 file offset 0x09AA90.
 func (c *Client) SetDrawablePosition_49AA90(drawable *Drawable, worldX, worldY int) {
-	drawable.PreviousPositionX = uint32(drawable.PosVec.X)
-	drawable.PreviousPositionY = uint32(drawable.PosVec.Y)
+	drawable.PreviousPositionX = uint32(drawable.WorldPosition.X)
+	drawable.PreviousPositionY = uint32(drawable.WorldPosition.Y)
 	if worldX < 0 || worldX >= DrawableWorldLimit || worldY < 0 || worldY >= DrawableWorldLimit {
 		worldX = drawableFallbackCoordinate
 		worldY = drawableFallbackCoordinate
@@ -87,8 +87,8 @@ func (c *Client) SetDrawablePosition_49AA90(drawable *Drawable, worldX, worldY i
 			c.Objs.LinkEvictableDrawable_45A110(drawable)
 		}
 	}
-	drawable.PosVec.X = worldX
-	drawable.PosVec.Y = worldY
+	drawable.WorldPosition.X = worldX
+	drawable.WorldPosition.Y = worldY
 	drawable.PreviousPositionFrame = drawable.PositionUpdateFrame
 	drawable.PositionUpdateFrame = c.Server.Frame()
 	c.Objs.UpdateDrawableSpatialCell_49AA00(drawable)
@@ -691,7 +691,7 @@ type Drawable struct {
 	ImageAnchorAndBoundsFlag     uint32            // PE32 +0x000. X/Y anchors in bytes 0 and 1. 004C4E8E sets the upper WORD when bounds are valid.
 	ImageBoundsSize              uint32            // PE32 +0x004. Width in the low WORD and height in the high WORD, stored by 004C4E9A and 004C4EA5.
 	LastDrawnImage               unsafe.Pointer    // PE32 +0x008. Image handle stored by 004C4EA9 and read by 004AF8C0.
-	PosVec                       image.Point       // PE32 +0x00C. World X/Y read by the 00477050 cursor hit test.
+	WorldPosition                image.Point       `json:"PosVec"` // PE32 +0x00C. GAME.EXE 0049AAE0 and 0049AAE6 store the drawable's world X and Y.
 	PositionUpdateFrame          uint32            // PE32 +0x014. Game frame of the position update stored by 0049AAEF.
 	TeamVal                      server.ObjectTeam // 6, 24
 	PreviousPositionX            uint32            // PE32 +0x020. Old world X saved by 0049AAA2.
@@ -934,11 +934,11 @@ func (s *Drawable) NextMinimapDrawable_459EC0(dr *Drawable) *Drawable {
 }
 
 func (s *Drawable) Pos() image.Point {
-	return s.PosVec
+	return s.WorldPosition
 }
 
 func (s *Drawable) SetPos(p image.Point) {
-	s.PosVec = p
+	s.WorldPosition = p
 }
 
 func (s *Drawable) PreviousPosition() image.Point {

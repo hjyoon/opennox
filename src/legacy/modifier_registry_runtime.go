@@ -47,7 +47,7 @@ func applyModifierStatusCast4E04D0(
 	if !target.ObjClass.HasAny(modifierUnitClasses) {
 		return
 	}
-	arg := server.SpellAcceptArg{Obj: target, Pos: target.PosVec}
+	arg := server.SpellAcceptArg{Obj: target, Pos: target.WorldPosition}
 	var power int32
 	if effect != nil {
 		power = effect.AttackPreHit.IntArg

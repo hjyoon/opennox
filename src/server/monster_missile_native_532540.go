@@ -68,10 +68,10 @@ func monsterMissileUpdateNative532610(unit *Object, hooks monsterActionMissileUp
 				targetPos = head.ArgPos(0)
 			}
 			spawn, velocity, traceTo := monsterMissileTrajectoryNative532610(unit, projectile, targetPos)
-			from := unit.PosVec
+			from := unit.WorldPosition
 			if hooks.trace(from, traceTo, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 				hooks.createAt(projectile, unit, spawn)
-				projectile.VelVec = velocity
+				projectile.HorizontalVelocity = velocity
 				direction := unit.Direction1
 				projectile.Direction1 = direction
 				projectile.Direction2 = direction
@@ -95,16 +95,16 @@ func monsterMissileTrajectoryNative532610(unit, projectile *Object, target types
 	add, sub := monsterMissileAdd533080, monsterMissileSub533080
 	mul, div, spill := monsterMissileMul533080, monsterMissileDiv533080, monsterMissileSpill533080
 	load, memory := monsterMissileLoadF32_533080, monsterMissileMemoryF32_533080
-	dx := sub(load(target.X), memory(unit.PosVec.X))
-	dy := sub(load(target.Y), memory(unit.PosVec.Y))
+	dx := sub(load(target.X), memory(unit.WorldPosition.X))
+	dy := sub(load(target.Y), memory(unit.WorldPosition.Y))
 	spillY := spill(dy)
 	denominator := spill(add(monsterMissileSqrt533080(add(mul(dy, memory(spillY)), mul(dx, dx))), memory(0.1)))
 	spawnDistance := spill(add(load(unit.Shape.Circle.Radius), 4))
 	velocity.X = spill(div(mul(dx, memory(projectile.SpeedCur)), memory(denominator)))
 	velocity.Y = spill(div(mul(load(spillY), memory(projectile.SpeedCur)), memory(denominator)))
 	direction := unit.Direction1.Vec()
-	spawn.X = spill(add(mul(load(spawnDistance), memory(direction.X)), memory(unit.PosVec.X)))
-	spawn.Y = spill(add(mul(load(spawnDistance), memory(direction.Y)), memory(unit.PosVec.Y)))
+	spawn.X = spill(add(mul(load(spawnDistance), memory(direction.X)), memory(unit.WorldPosition.X)))
+	spawn.Y = spill(add(mul(load(spawnDistance), memory(direction.Y)), memory(unit.WorldPosition.Y)))
 	traceTo.X = spill(add(load(velocity.X), memory(spawn.X)))
 	traceTo.Y = spill(add(load(velocity.Y), memory(spawn.Y)))
 	return

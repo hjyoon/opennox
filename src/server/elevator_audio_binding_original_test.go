@@ -24,7 +24,7 @@ func TestElevatorAudioBindingOriginal(t *testing.T) {
 	var owner *Object
 	var got []uint32
 	s.Audio.OnSound(func(id sound.ID, kind int, p *Object, pos types.Pointf) {
-		if p != owner || kind != 0 || pos != owner.PosVec {
+		if p != owner || kind != 0 || pos != owner.WorldPosition {
 			t.Fatal("audio target/kind/position changed")
 		}
 		got = append(got, uint32(id))
@@ -39,7 +39,7 @@ func TestElevatorAudioBindingOriginal(t *testing.T) {
 			p, free := alloc.NewHigh(Object{})
 			t.Cleanup(free)
 			owner = p
-			*p = Object{Material: row.Input.Material, ObjSubClass: object.SubClass(row.Input.Subclass), PosVec: rigidPointOriginal(row.Input.Source)}
+			*p = Object{Material: row.Input.Material, ObjSubClass: object.SubClass(row.Input.Subclass), WorldPosition: rigidPointOriginal(row.Input.Source)}
 			s.Audio.Reset()
 			got = make([]uint32, 0)
 			want := make([]uint32, 0)

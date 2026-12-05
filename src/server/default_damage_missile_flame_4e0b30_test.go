@@ -12,7 +12,7 @@ import (
 func damageFlameFixture4E17B0(t *testing.T, fromPlayer, toPlayer, splash bool) (target, source, weapon, missile *Object) {
 	t.Helper()
 	target, source = damageMeleeUnitFixture4E17B0(t, toPlayer), damageMeleeUnitFixture4E17B0(t, fromPlayer)
-	missile = &Object{TypeInd: 695, ObjClass: object.ClassMissile, ObjOwner: source, PrevPos: source.PrevPos.Mul(2)}
+	missile = &Object{TypeInd: 695, ObjClass: object.ClassMissile, ObjOwner: source, PreviousPosition: source.PreviousPosition.Mul(2)}
 	weapon = missile
 	if splash {
 		source, weapon = missile, nil
@@ -29,7 +29,7 @@ func TestDefaultDamageWorld4E0B30MissileFlameMatrix(t *testing.T) {
 					r := damageMeleeWorldRuntime4E0B30(t)
 					r.FireProtection = func(*Object) float64 { return 0.5 }
 					if !DefaultDamageWorld4E0B30(target, source, weapon, 9, object.DamageFlame, r) ||
-						target.HealthData.Cur != 196 || target.DamageSource != missile || target.DamageOrigin != missile.PrevPos ||
+						target.HealthData.Cur != 196 || target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition ||
 						target.DamageType != 1 || target.DamageFrame != 1400 {
 						t.Fatalf("FLAME HP=%d attribution=%p position=%v type/frame=%d/%d", target.HealthData.Cur,
 							target.DamageSource, target.DamageOrigin, target.DamageType, target.DamageFrame)

@@ -85,11 +85,11 @@ func doorXferNative4F4CB0(
 			},
 			loadDirectionX: deps.loadDirectionX,
 			loadPositionX: func(object *server.Object) float32 {
-				return object.PosVec.X
+				return object.WorldPosition.X
 			},
 			loadDirectionY: deps.loadDirectionY,
 			loadPositionY: func(object *server.Object) float32 {
-				return object.PosVec.Y
+				return object.WorldPosition.Y
 			},
 			truncQwordLow: doorXferTruncSignedQwordLow4F4CB0,
 			attachWall:    deps.attachWall,

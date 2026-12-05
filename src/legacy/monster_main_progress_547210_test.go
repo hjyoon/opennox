@@ -22,7 +22,7 @@ func TestMonsterMainProgress547210ActualLegacyBinding(t *testing.T) {
 				update.AIStackIndex = 1
 				update.AIStack[1].Action = uint32(action)
 				update.MoveProgressFrame = 1385
-				update.MoveProgressXBits, update.MoveProgressYBits = math.Float32bits(unit.PosVec.X), math.Float32bits(unit.PosVec.Y)
+				update.MoveProgressXBits, update.MoveProgressYBits = math.Float32bits(unit.WorldPosition.X), math.Float32bits(unit.WorldPosition.Y)
 				switch mode {
 				case "moved":
 					update.MoveProgressXBits, update.MoveProgressYBits = math.Float32bits(100), math.Float32bits(100)

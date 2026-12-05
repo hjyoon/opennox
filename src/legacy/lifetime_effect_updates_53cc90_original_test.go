@@ -147,8 +147,8 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 				o := objs[n]
 				o.ObjClass = object.Class(v[0])
 				o.ObjFlags = object.Flags(v[1])
-				o.PosVec = types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3]))
-				o.PrevPos = types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5]))
+				o.WorldPosition = types.Ptf(math.Float32frombits(v[2]), math.Float32frombits(v[3]))
+				o.PreviousPosition = types.Ptf(math.Float32frombits(v[4]), math.Float32frombits(v[5]))
 				o.Elevation = math.Float32frombits(v[6])
 				o.LifetimeStartFrame = v[7]
 				o.StateFrame = v[8]
@@ -177,7 +177,7 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 			snapshot := func() lifetimeOriginalState53CC90 {
 				out := lifetimeOriginalState53CC90{Frame: frame, FPS: fps}
 				for n, o := range objs {
-					out.Objects[n] = [12]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), math.Float32bits(o.PosVec.X), math.Float32bits(o.PosVec.Y), math.Float32bits(o.PrevPos.X), math.Float32bits(o.PrevPos.Y), math.Float32bits(o.Elevation), o.LifetimeStartFrame, o.StateFrame, math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y), math.Float32bits(o.Shape.Circle.Radius)}
+					out.Objects[n] = [12]uint32{uint32(o.ObjClass), uint32(o.ObjFlags), math.Float32bits(o.WorldPosition.X), math.Float32bits(o.WorldPosition.Y), math.Float32bits(o.PreviousPosition.X), math.Float32bits(o.PreviousPosition.Y), math.Float32bits(o.Elevation), o.LifetimeStartFrame, o.StateFrame, math.Float32bits(o.ReferencePos.X), math.Float32bits(o.ReferencePos.Y), math.Float32bits(o.Shape.Circle.Radius)}
 					out.Owners[n] = objID(o.ObjOwner)
 					out.Updates[n] = updID(o.UpdateData)
 				}
@@ -220,7 +220,7 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 				case "cursor":
 					players[0].CursorVec = image.Pt(0x7fffffff, -0x7fffffff)
 				case "position":
-					objs[0].PosVec = types.Ptf(500.1, -600.3)
+					objs[0].WorldPosition = types.Ptf(500.1, -600.3)
 				case "radius":
 					objs[0].Shape.Circle.Radius = 53.7
 				case "height":
@@ -239,7 +239,7 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 				case "pos-pointer":
 					*p = types.Ptf(611.3, -817.7)
 				case "prev-position":
-					objs[0].PrevPos = types.Ptf(99, 88)
+					objs[0].PreviousPosition = types.Ptf(99, 88)
 				default:
 					t.Fatal("unknown mutation", action)
 				}
@@ -254,7 +254,7 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 					mutate("delete", nil, nil)
 				},
 				DamageAround: func(p *types.Pointf, a, b float32, d int, typ object.DamageType, o *server.Object, x server.Obj) {
-					if o != objs[0] || x != nil || p != &objs[0].PosVec {
+					if o != objs[0] || x != nil || p != &objs[0].WorldPosition {
 						t.Fatal("damage identities")
 					}
 					args := []int64{int64(math.Float32bits(a)), int64(math.Float32bits(b)), int64(d), int64(typ), 0, -1}
@@ -276,7 +276,7 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 					}
 					event("move", append([]int64{0}, pointBits(p)...)...)
 					mutate("move", p, nil)
-					o.PosVec = *p
+					o.WorldPosition = *p
 				},
 				SpellSound: func(id spell.ID, kind int) sound.ID {
 					event("sound", int64(id), int64(kind))
@@ -294,7 +294,7 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 					return input.Valid
 				},
 				Scorch: func(p *types.Pointf, kind int) {
-					if p != &objs[0].PosVec {
+					if p != &objs[0].WorldPosition {
 						t.Fatal("scorch live position pointer")
 					}
 					event("scorch", append([]int64{int64(kind)}, pointBits(p)...)...)
@@ -305,7 +305,7 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 					mutate("fx", p, nil)
 				},
 				Earthquake: func(p *types.Pointf, n int) {
-					if p != &objs[0].PosVec {
+					if p != &objs[0].WorldPosition {
 						t.Fatal("quake live position pointer")
 					}
 					event("quake", append([]int64{int64(n)}, pointBits(p)...)...)
@@ -334,7 +334,7 @@ func TestLifetimeEffectsOriginalNativeC53CC90(t *testing.T) {
 			}
 			for n, o := range objs {
 				want := append([]byte(nil), beforeObjects[n]...)
-				fields := []unsafe.Pointer{unsafe.Pointer(&o.ObjClass), unsafe.Pointer(&o.ObjFlags), unsafe.Pointer(&o.PosVec.X), unsafe.Pointer(&o.PosVec.Y), unsafe.Pointer(&o.PrevPos.X), unsafe.Pointer(&o.PrevPos.Y), unsafe.Pointer(&o.Elevation), unsafe.Pointer(&o.LifetimeStartFrame), unsafe.Pointer(&o.StateFrame), unsafe.Pointer(&o.ReferencePos.X), unsafe.Pointer(&o.ReferencePos.Y), unsafe.Pointer(&o.Shape.Circle.Radius)}
+				fields := []unsafe.Pointer{unsafe.Pointer(&o.ObjClass), unsafe.Pointer(&o.ObjFlags), unsafe.Pointer(&o.WorldPosition.X), unsafe.Pointer(&o.WorldPosition.Y), unsafe.Pointer(&o.PreviousPosition.X), unsafe.Pointer(&o.PreviousPosition.Y), unsafe.Pointer(&o.Elevation), unsafe.Pointer(&o.LifetimeStartFrame), unsafe.Pointer(&o.StateFrame), unsafe.Pointer(&o.ReferencePos.X), unsafe.Pointer(&o.ReferencePos.Y), unsafe.Pointer(&o.Shape.Circle.Radius)}
 				for k, p := range fields {
 					offset := int(uintptr(p) - uintptr(unsafe.Pointer(o)))
 					binary.LittleEndian.PutUint32(want[32+offset:], row.Output.Objects[n][k])

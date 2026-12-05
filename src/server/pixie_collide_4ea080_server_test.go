@@ -59,9 +59,9 @@ func TestPixieCollide4EA080NativeLayout(t *testing.T) {
 		{"ProjectileCollideData.Reserved04", unsafe.Offsetof(ProjectileCollideData{}.Reserved04), 4},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
-		{"Object.NewPos", unsafe.Offsetof(Object{}.NewPos), wantNewPos},
-		{"Object.VelVec", unsafe.Offsetof(Object{}.VelVec), wantVelocity},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
+		{"Object.NewPos", unsafe.Offsetof(Object{}.NextPosition), wantNewPos},
+		{"Object.VelVec", unsafe.Offsetof(Object{}.HorizontalVelocity), wantVelocity},
 		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection1},
 		{"Object.Direction2", unsafe.Offsetof(Object{}.Direction2), wantDirection2},
 		{"Object.ObjOwner", unsafe.Offsetof(Object{}.ObjOwner), wantOwner},
@@ -136,11 +136,11 @@ func TestPixieCollideNative4EA080TargetUsesCachedDataAndLiveDamage(t *testing.T)
 func TestPixieCollideNative4EA080DamagesMonsterThroughDefaultDamage(t *testing.T) {
 	player := &Object{ObjClass: object.ClassPlayer}
 	pixie := &Object{
-		TypeInd:     0x1234,
-		ObjClass:    object.ClassMissile,
-		ObjOwner:    player,
-		CollideData: unsafe.Pointer(&ProjectileCollideData{Damage: 3}),
-		PrevPos:     types.Ptf(41, 73),
+		TypeInd:          0x1234,
+		ObjClass:         object.ClassMissile,
+		ObjOwner:         player,
+		CollideData:      unsafe.Pointer(&ProjectileCollideData{Damage: 3}),
+		PreviousPosition: types.Ptf(41, 73),
 	}
 	update := &MonsterUpdateData{LastHitKind: 99}
 	urchin := &Object{
@@ -209,7 +209,7 @@ func TestPixieCollideNative4EA080DamagesMonsterThroughDefaultDamage(t *testing.T
 		t.Fatalf("Pixie collision = health:%d damage:%d audio:%d delete:%d, want 17/1/1/1",
 			urchin.HealthData.Cur, damaged, audio, deleted)
 	}
-	if urchin.DamageSource != pixie || urchin.DamageOrigin != pixie.PrevPos ||
+	if urchin.DamageSource != pixie || urchin.DamageOrigin != pixie.PreviousPosition ||
 		urchin.DamageType != uint32(object.DamageImpact) || urchin.DamageFrame != 1400 ||
 		!update.StatusFlags.Has(object.MonStatusInjured) || update.LastHitCode != uint32(pixie.TypeInd) ||
 		update.LastHitKind != 1 {
@@ -220,12 +220,12 @@ func TestPixieCollideNative4EA080DamagesMonsterThroughDefaultDamage(t *testing.T
 }
 
 func TestPixieCollideNative4EA080ReflectiveShieldUsesNativeFields(t *testing.T) {
-	source := &Object{CollideData: unsafe.Pointer(&ProjectileCollideData{}), PosVec: types.Ptf(-4, 9)}
+	source := &Object{CollideData: unsafe.Pointer(&ProjectileCollideData{}), WorldPosition: types.Ptf(-4, 9)}
 	target := &Object{
-		ObjClass:   4,
-		Buffs:      1 << 27,
-		PosVec:     types.Ptf(7, -2),
-		Direction1: Dir16(0x8001),
+		ObjClass:      4,
+		Buffs:         1 << 27,
+		WorldPosition: types.Ptf(7, -2),
+		Direction1:    Dir16(0x8001),
 	}
 	events := make([]string, 0, 4)
 	deps := defaultPixieCollideNativeDeps4EA080()
@@ -238,7 +238,7 @@ func TestPixieCollideNative4EA080ReflectiveShieldUsesNativeFields(t *testing.T) 
 	}
 	deps.checkDirection = func(first types.Pointf, direction int16, second types.Pointf) int32 {
 		events = append(events, "direction")
-		if first != target.PosVec || direction != -32767 || second != source.PosVec {
+		if first != target.WorldPosition || direction != -32767 || second != source.WorldPosition {
 			t.Fatalf("direction = %v/%d/%v", first, direction, second)
 		}
 		return 1
@@ -269,9 +269,9 @@ func TestPixieCollideNative4EA080ReflectiveShieldUsesNativeFields(t *testing.T) 
 func TestPixieCollideNative4EA080WallReflectsAdvancesAndDamagesMap(t *testing.T) {
 	data := &ProjectileCollideData{Damage: 17, Reserved04: -1}
 	source := &Object{
-		CollideData: unsafe.Pointer(data),
-		NewPos:      types.Ptf(10, 20),
-		VelVec:      types.Ptf(2, 3),
+		CollideData:        unsafe.Pointer(data),
+		NextPosition:       types.Ptf(10, 20),
+		HorizontalVelocity: types.Ptf(2, 3),
 	}
 	collision := &types.Pointf{X: 1, Y: -1}
 	deps := defaultPixieCollideNativeDeps4EA080()
@@ -291,8 +291,8 @@ func TestPixieCollideNative4EA080WallReflectsAdvancesAndDamagesMap(t *testing.T)
 	}
 	deps.delayedDelete = func(*Object) { t.Fatal("wall path deleted source") }
 	pixieCollideNative4EA080(source, nil, collision, deps)
-	if source.VelVec != (types.Ptf(3, 2)) || source.NewPos != (types.Ptf(13, 22)) {
-		t.Fatalf("velocity/new position = %v/%v", source.VelVec, source.NewPos)
+	if source.HorizontalVelocity != (types.Ptf(3, 2)) || source.NextPosition != (types.Ptf(13, 22)) {
+		t.Fatalf("velocity/new position = %v/%v", source.HorizontalVelocity, source.NextPosition)
 	}
 	if want := Dir16(directionFromVector509ED0(3, 2)); source.Direction2 != want {
 		t.Fatalf("Direction2 = %d, want %d", source.Direction2, want)

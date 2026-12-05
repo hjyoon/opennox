@@ -13,8 +13,8 @@ import (
 )
 
 func e2eLockLayoutOverlaps(door *server.Object, rect types.Rectf) bool {
-	return door.CollideP1.X < rect.Max.X && door.CollideP2.X > rect.Min.X &&
-		door.CollideP1.Y < rect.Max.Y && door.CollideP2.Y > rect.Min.Y
+	return door.CollisionBoundsMin.X < rect.Max.X && door.CollisionBoundsMax.X > rect.Min.X &&
+		door.CollisionBoundsMin.Y < rect.Max.Y && door.CollisionBoundsMax.Y > rect.Min.Y
 }
 
 func TestE2ELockLayoutSeparatesNativeDoorFootprint(t *testing.T) {
@@ -33,11 +33,11 @@ func TestE2ELockLayoutSeparatesNativeDoorFootprint(t *testing.T) {
 			for index, position := range positions {
 				// This conservative radius includes the stock door footprint;
 				// use the actual production collider, not center-only geometry.
-				door := &server.Object{PosVec: position, Shape: server.Shape{Kind: server.ShapeKindCircle}}
+				door := &server.Object{WorldPosition: position, Shape: server.Shape{Kind: server.ShapeKindCircle}}
 				door.Shape.Circle.Radius = 40
 				door.UpdateColliderAtCurrentPosition_4E7290()
 				if got := e2eLockLayoutOverlaps(door, bounds); got != (index < 2) {
-					t.Fatalf("Door %d footprint %v..%v overlaps=%t bounds=%v", index, door.CollideP1, door.CollideP2, got, bounds)
+					t.Fatalf("Door %d footprint %v..%v overlaps=%t bounds=%v", index, door.CollisionBoundsMin, door.CollisionBoundsMax, got, bounds)
 				}
 			}
 			for _, caster := range []types.Pointf{origin, origin.Sub(direction.Mul(24))} {
@@ -60,7 +60,7 @@ func TestE2ELockFormerDiagonalOutsideDoorActuallyOverlaps(t *testing.T) {
 		TileX: e2eDoorTileCoordinate4F4CB0(server.DoorDirectionX(16), selected.X),
 		TileY: e2eDoorTileCoordinate4F4CB0(server.DoorDirectionY(16), selected.Y),
 	}
-	door := &server.Object{PosVec: selected.Add(direction.Mul(70)), Shape: server.Shape{Kind: server.ShapeKindCircle}}
+	door := &server.Object{WorldPosition: selected.Add(direction.Mul(70)), Shape: server.Shape{Kind: server.ShapeKindCircle}}
 	door.Shape.Circle.Radius = 32
 	door.UpdateColliderAtCurrentPosition_4E7290()
 	if !e2eLockLayoutOverlaps(door, e2eLockGroupBounds(update)) {

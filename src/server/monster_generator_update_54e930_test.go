@@ -35,16 +35,16 @@ func TestMonsterGeneratorUpdateNative54E930PreservesPointersAndLifecycle(t *test
 	}
 	generatorUpdate.SpawnTemplates[0] = template
 	generator := &Object{
-		ObjClass:   object.ClassMonsterGenerator,
-		ObjFlags:   object.FlagEnabled,
-		PosVec:     types.Ptf(100, 200),
-		UpdateData: unsafe.Pointer(generatorUpdate),
+		ObjClass:      object.ClassMonsterGenerator,
+		ObjFlags:      object.FlagEnabled,
+		WorldPosition: types.Ptf(100, 200),
+		UpdateData:    unsafe.Pointer(generatorUpdate),
 	}
 	playerData := &PlayerUpdateData{Player: new(Player)}
 	player := &Object{
-		ObjClass:   object.ClassPlayer,
-		PosVec:     generator.PosVec,
-		UpdateData: unsafe.Pointer(playerData),
+		ObjClass:      object.ClassPlayer,
+		WorldPosition: generator.WorldPosition,
+		UpdateData:    unsafe.Pointer(playerData),
 	}
 	spawnedUpdate := new(MonsterUpdateData)
 	spawned := &Object{
@@ -141,7 +141,7 @@ func TestMonsterGeneratorUpdateNative54E930PreservesPointersAndLifecycle(t *test
 	if spawned.HealthData.Cur != 110 || spawned.HealthData.Max != 110 {
 		t.Fatalf("spawned health = %d/%d, want 110/110", spawned.HealthData.Cur, spawned.HealthData.Max)
 	}
-	if created != spawned || createdOwner != nil || createdAt == generator.PosVec {
+	if created != spawned || createdOwner != nil || createdAt == generator.WorldPosition {
 		t.Fatalf("create = %p/%p/%v, want spawned/nil/non-generator position", created, createdOwner, createdAt)
 	}
 	wantCallback := (*ScriptCallback)(unsafe.Pointer(&generatorUpdate.ScriptSpawnFlags))

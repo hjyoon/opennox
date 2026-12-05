@@ -350,14 +350,14 @@ func TestMapLoadPlaceObject4F3F50NativeLayout(t *testing.T) {
 	checks32 := []check{
 		{"Object.size", unsafe.Sizeof(server.Object{}), 780},
 		{"Object.TypeInd", unsafe.Offsetof(server.Object{}.TypeInd), 4},
-		{"Object.PosVec", unsafe.Offsetof(server.Object{}.PosVec), 56},
+		{"Object.PosVec", unsafe.Offsetof(server.Object{}.WorldPosition), 56},
 		{"Object.InvNextItem", unsafe.Offsetof(server.Object{}.InvNextItem), 496},
 		{"Object.InvFirstItem", unsafe.Offsetof(server.Object{}.InvFirstItem), 504},
 	}
 	checks64 := []check{
 		{"Object.size", unsafe.Sizeof(server.Object{}), 928},
 		{"Object.TypeInd", unsafe.Offsetof(server.Object{}.TypeInd), 8},
-		{"Object.PosVec", unsafe.Offsetof(server.Object{}.PosVec), 60},
+		{"Object.PosVec", unsafe.Offsetof(server.Object{}.WorldPosition), 60},
 		{"Object.InvNextItem", unsafe.Offsetof(server.Object{}.InvNextItem), 528},
 		{"Object.InvFirstItem", unsafe.Offsetof(server.Object{}.InvFirstItem), 544},
 	}

@@ -272,7 +272,7 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 			t.Fatal("real summon parent/child creation failed")
 		}
 		child := parent.UnionSummon().Child
-		if child == nil || child.TypeIDVal != uint32(childType.Index()) || child.PosVec != pos || parent.UnionSummon().Lifetime != lifetime || parent.AnimationStartFrame != start {
+		if child == nil || child.TypeIDVal != uint32(childType.Index()) || child.WorldPosition != pos || parent.UnionSummon().Lifetime != lifetime || parent.AnimationStartFrame != start {
 			t.Fatal("real summon packet lost child/lifetime/start")
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(parent.C()) <= 0xffffffff || uintptr(child.C()) <= 0xffffffff || uintptr(parent.DrawData) <= 0xffffffff || uintptr(vp.C()) <= 0xffffffff) {
@@ -292,7 +292,7 @@ func testRegisteredSummonChild4B7D00(t *testing.T, style string) {
 		got := observation{Returned: result, Count: cl.Objs.Count, ListLength: len(cl.Objs.AllDrawables()), Pixels: slices.Clone(pix.Pix), Alpha: d.Alpha(), Data: registeredEffectBytes4B7540(anim), Draw: registeredEffectBytes4B7540(d), OtherRNG: int(s.Rand.Other.Index())}
 		live := elapsed < uint32(lifetime)
 		if live {
-			if result != 1 || parent.PosVec != pos || parent.AnimationFrame != 17 || anim.animationKind != 2 || parent.UnionSummon().Child != child || d.IsAlphaEnabled() || d.Alpha() != byte(elapsed*255/uint32(lifetime)) {
+			if result != 1 || parent.WorldPosition != pos || parent.AnimationFrame != 17 || anim.animationKind != 2 || parent.UnionSummon().Child != child || d.IsAlphaEnabled() || d.Alpha() != byte(elapsed*255/uint32(lifetime)) {
 				t.Fatal("live summon lost restored fields/child/alpha")
 			}
 			got.Graph = registeredSummonGraph4B7D00(t, c, parent, child)

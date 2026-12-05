@@ -65,7 +65,7 @@ func TestFireplaceLightGridMatchesGAMEEXE(t *testing.T) {
 					var cl Client
 					cl.tiles.resetLightGrid(ambient)
 					dr := &client.Drawable{
-						PosVec:             image.Pt(276, 345).Add(view.offset.Mul(common.GridStep)),
+						WorldPosition:      image.Pt(276, 345).Add(view.offset.Mul(common.GridStep)),
 						ObjClass:           object.ClassLight,
 						ObjFlags:           object.FlagActive | object.FlagEnabled,
 						LightDirectionMode: 0xFFFF,
@@ -134,7 +134,7 @@ func TestDrawableLightGridUsesSignedMapFields(t *testing.T) {
 			var cl Client
 			cl.tiles.resetLightGrid(ambient)
 			dr := &client.Drawable{
-				PosVec:                image.Pt(12*common.GridStep, 15*common.GridStep),
+				WorldPosition:         image.Pt(12*common.GridStep, 15*common.GridStep),
 				ObjClass:              object.ClassLight,
 				ObjFlags:              object.FlagActive | object.FlagEnabled,
 				LightRadius:           tc.radius,

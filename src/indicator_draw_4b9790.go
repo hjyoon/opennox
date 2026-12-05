@@ -53,7 +53,7 @@ type playerWaypointDrawState4B9790 struct {
 func playerWaypointDrawStateFor4B9790(dr *client.Drawable, vp *noxrender.Viewport, frame uint32) playerWaypointDrawState4B9790 {
 	// The original waypoint drawer uses the viewport's world origin directly
 	// and, unlike most sprite drawers, does not add Screen.Min.
-	state := playerWaypointDrawState4B9790{center: dr.PosVec.Sub(vp.World.Min)}
+	state := playerWaypointDrawState4B9790{center: dr.WorldPosition.Sub(vp.World.Min)}
 	for i := range state.circle {
 		angle := uint8(i * 16)
 		next := uint8(((i + 1) % len(state.circle)) * 16)
@@ -142,7 +142,7 @@ func pressurePlateDrawStateFor4BBB30(dr *client.Drawable, vp *noxrender.Viewport
 		return state
 	}
 
-	screenCenter := vp.ToScreenPos(dr.PosVec)
+	screenCenter := vp.ToScreenPos(dr.WorldPosition)
 	box := &dr.Shape.Box
 	north := pressurePlateAddPoint4BBB30(screenCenter, image.Pt(pressurePlateFloatToInt4BBB30(box.NorthX), pressurePlateFloatToInt4BBB30(box.NorthY)))
 	south := pressurePlateAddPoint4BBB30(screenCenter, image.Pt(pressurePlateFloatToInt4BBB30(box.SouthX), pressurePlateFloatToInt4BBB30(box.SouthY)))

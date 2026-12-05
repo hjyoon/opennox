@@ -47,7 +47,7 @@ func TestPlayerDamageNPCCasterImpact4E17B0ArmorAndOwners(t *testing.T) {
 							if a != w {
 								marker, markerType = 1, uint32(w.TypeInd)
 							}
-							if target != v || pos != w.PrevPos || ud.LastHitKind != marker || ud.LastHitCode != markerType {
+							if target != v || pos != w.PreviousPosition || ud.LastHitKind != marker || ud.LastHitCode != markerType {
 								t.Fatal("caster PrevPos/attribution before ordinary facing")
 							}
 							events = append(events, "facing")

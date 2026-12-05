@@ -57,8 +57,8 @@ func TestDurationRayNative48EA70AllWireKinds(t *testing.T) {
 }
 
 func TestDurationRayNative48EA70HighAddressLifecycle(t *testing.T) {
-	from := &client.Drawable{PosVec: image.Pt(10, 20)}
-	to := &client.Drawable{PosVec: image.Pt(51, 61)}
+	from := &client.Drawable{WorldPosition: image.Pt(10, 20)}
+	to := &client.Drawable{WorldPosition: image.Pt(51, 61)}
 	ray := new(client.Drawable)
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(ray)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", ray)

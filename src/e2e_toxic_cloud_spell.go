@@ -76,7 +76,7 @@ func (f *e2eToxicCloudFixture) prepare() {
 	// unchanged online game's idle-observer command. Do not reset input
 	// clocks or force observer flags, and do not click or cast here.
 	e2eQueueInput(&seat.MouseMoveEvent{Pos: noxClient.Inp.GetMousePos()})
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+24, func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
 		e2eError(err)
@@ -117,7 +117,7 @@ func (f *e2eToxicCloudFixture) prepare() {
 	if f.mode != "player-script" {
 		asObjectS(f.host).SetPos(origin.Sub(direction.Mul(80)))
 	}
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	noxServer.CreateObjectAt(f.target, nil, origin.Add(direction.Mul(112)))
 	noxServer.ObjectsAddPending()
 	// Placement, target durability and WAIT are setup. Never write a cloud,
@@ -126,7 +126,7 @@ func (f *e2eToxicCloudFixture) prepare() {
 	f.target.UpdateDataMonster().SetAggression(0)
 	f.target.ClearActionStack()
 	f.target.MonsterPushAction(ai.ACTION_WAIT, noxServer.Frame()+250000)
-	f.aim = f.target.PosVec
+	f.aim = f.target.WorldPosition
 	if f.mode != "script-pos-pos" && !noxServer.S().IsEnemyTo(f.target, f.caster.FindOwnerChainPlayer()) {
 		e2eError(fmt.Errorf("Toxic Cloud fixture has no enemy target"))
 		return
@@ -162,7 +162,7 @@ func (f *e2eToxicCloudFixture) beginCast() {
 	api := noxServer.noxScriptP()
 	switch f.mode {
 	case "npc-animated":
-		f.caster.SetDir(server.DirFromVec(f.target.PosVec.Sub(f.caster.PosVec)))
+		f.caster.SetDir(server.DirFromVec(f.target.WorldPosition.Sub(f.caster.WorldPosition)))
 		// The normal animation and cast-frame gate execute this action.
 		f.caster.MonsterPushAction(ai.ACTION_CAST_SPELL_ON_OBJECT, uint32(spell.SPELL_TOXIC_CLOUD), 0, f.target)
 		return
@@ -199,7 +199,7 @@ func (f *e2eToxicCloudFixture) observeCreation(cloud *server.Object) {
 		return
 	}
 	f.cloud, f.wire, f.scriptID, f.previousDuration = cloud, cloud.NetCode, cloud.ScriptIDVal, data.Duration
-	e2eLog.Printf("TOXIC CLOUD CAST: mode=%s level=%d caster=%p cloud=%p update=%p owner=%p duration=%d position=%v", f.mode, f.level, f.caster, cloud, cloud.UpdateData, cloud.ObjOwner, data.Duration, cloud.PosVec)
+	e2eLog.Printf("TOXIC CLOUD CAST: mode=%s level=%d caster=%p cloud=%p update=%p owner=%p duration=%d position=%v", f.mode, f.level, f.caster, cloud, cloud.UpdateData, cloud.ObjOwner, data.Duration, cloud.WorldPosition)
 }
 
 func (f *e2eToxicCloudFixture) observeSound(id sound.ID, kind int, cloud *server.Object, _ types.Pointf) {
@@ -287,7 +287,7 @@ func (f *e2eToxicCloudFixture) cleanup() {
 		noxServer.DelayedDelete(f.caster)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
 // Real position-to-position/script object casts and an animated NPC action

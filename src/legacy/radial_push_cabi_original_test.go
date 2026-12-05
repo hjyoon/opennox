@@ -84,9 +84,9 @@ func TestRadialPushRootCNativeMapOriginal(t *testing.T) {
 				frames[n] = p
 				o := (*server.Object)(unsafe.Pointer(&p[32]))
 				objects[n] = o
-				*o = server.Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, Mass: 1, PosVec: types.Ptf(305.1+float32(n)*5, 300.1), KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
-				o.NewPos = o.PosVec
-				o.PrevPos = o.PosVec
+				*o = server.Object{ObjClass: object.ClassMissile, ObjFlags: object.FlagActive, Mass: 1, WorldPosition: types.Ptf(305.1+float32(n)*5, 300.1), KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
+				o.NextPosition = o.WorldPosition
+				o.PreviousPosition = o.WorldPosition
 				o.Shape.Kind = server.ShapeKindCircle
 				o.Shape.Circle.Radius = 1
 				o.Shape.Circle.RadiusSquared = 1
@@ -134,8 +134,8 @@ func TestRadialPushRootCNativeMapOriginal(t *testing.T) {
 			}
 			row := f.Rows[rows[last]]
 			for n, o := range objects {
-				binary.LittleEndian.PutUint32(before[n][32+unsafe.Offsetof(o.ForceVec):], row.Objects[n][2])
-				binary.LittleEndian.PutUint32(before[n][36+unsafe.Offsetof(o.ForceVec):], row.Objects[n][3])
+				binary.LittleEndian.PutUint32(before[n][32+unsafe.Offsetof(o.MovementForce):], row.Objects[n][2])
+				binary.LittleEndian.PutUint32(before[n][36+unsafe.Offsetof(o.MovementForce):], row.Objects[n][3])
 				if !bytes.Equal(frames[n], before[n]) {
 					t.Fatalf("native indexed object %d differs from original order %v", n, row.Input.Order)
 				}
@@ -248,13 +248,13 @@ func TestRadialPushCandidateCEntryOriginal(t *testing.T) {
 			data := unsafe.Pointer(&argsFrame[32])
 			probe := unsafe.Pointer(&probeFrame[32])
 			d := i.Objects[0]
-			*obj = server.Object{PosVec: rigidNativePoint([2]uint32{d[0], d[1]}), ForceVec: rigidNativePoint([2]uint32{d[2], d[3]}), Mass: math.Float32frombits(d[4]), ObjClass: object.Class(d[5]), ObjFlags: object.Flags(d[6]), KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
+			*obj = server.Object{WorldPosition: rigidNativePoint([2]uint32{d[0], d[1]}), MovementForce: rigidNativePoint([2]uint32{d[2], d[3]}), Mass: math.Float32frombits(d[4]), ObjClass: object.Class(d[5]), ObjFlags: object.Flags(d[6]), KnownPlayerMask: 0x55667788, PendingSyncMask: 0x11223344}
 			*point = rigidNativePoint(i.Origin)
 			cfixture.RadialPushCProbeInit52E0E0(probe)
 			cfixture.RadialPushCInit52E0E0(data, point, math.Float32frombits(i.Outer), math.Float32frombits(i.Inner), math.Float32frombits(i.Force), nil, callback, uintptr(probe))
 			wantObj, wantPoint, wantArgs, wantProbe := bytes.Clone(objFrame), bytes.Clone(pointFrame), bytes.Clone(argsFrame), bytes.Clone(probeFrame)
-			binary.LittleEndian.PutUint32(wantObj[32+unsafe.Offsetof(obj.ForceVec):], row.Objects[0][2])
-			binary.LittleEndian.PutUint32(wantObj[36+unsafe.Offsetof(obj.ForceVec):], row.Objects[0][3])
+			binary.LittleEndian.PutUint32(wantObj[32+unsafe.Offsetof(obj.MovementForce):], row.Objects[0][2])
+			binary.LittleEndian.PutUint32(wantObj[36+unsafe.Offsetof(obj.MovementForce):], row.Objects[0][3])
 			word := func(p []byte, off uintptr, value uintptr) {
 				if unsafe.Sizeof(uintptr(0)) == 8 {
 					binary.LittleEndian.PutUint64(p[32+off:], uint64(value))

@@ -128,7 +128,7 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 			if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 {
 				t.Fatal("native box below 4 GiB")
 			}
-			*obj = Object{ObjClass: object.Class(i.Class), NewPos: point(i.New), PrevPos: point(i.Previous), VelVec: point(i.Velocity), ExternalAccel: point(i.Accumulator), Mass: math.Float32frombits(i.Mass), CollideP1: point([2]uint32{i.Collide[0], i.Collide[1]}), CollideP2: point([2]uint32{i.Collide[2], i.Collide[3]}), BounceScaleBits: 0x13572468}
+			*obj = Object{ObjClass: object.Class(i.Class), NextPosition: point(i.New), PreviousPosition: point(i.Previous), HorizontalVelocity: point(i.Velocity), ExternalAccel: point(i.Accumulator), Mass: math.Float32frombits(i.Mass), CollisionBoundsMin: point([2]uint32{i.Collide[0], i.Collide[1]}), CollisionBoundsMax: point([2]uint32{i.Collide[2], i.Collide[3]}), BounceScaleBits: 0x13572468}
 			obj.Shape.Kind = ShapeKindBox
 			obj.Shape.Box.Width, obj.Shape.Box.Height = math.Float32frombits(i.Size[0]), math.Float32frombits(i.Size[1])
 			raw := func() []byte { return unsafe.Slice((*byte)(unsafe.Pointer(obj)), int(unsafe.Sizeof(*obj))) }
@@ -141,10 +141,10 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 				write32(unsafe.Pointer(&p.X), w[0])
 				write32(unsafe.Pointer(&p.Y), w[1])
 			}
-			writePoint(&obj.NewPos, row.New)
-			writePoint(&obj.VelVec, row.Velocity)
+			writePoint(&obj.NextPosition, row.New)
+			writePoint(&obj.HorizontalVelocity, row.Velocity)
 			writePoint(&obj.ExternalAccel, row.Accumulator)
-			writePoint(&obj.PrevPos, row.Previous)
+			writePoint(&obj.PreviousPosition, row.Previous)
 			write32(unsafe.Pointer(&obj.ObjClass), row.Class)
 			write32(unsafe.Pointer(&obj.Mass), row.Mass)
 			write32(unsafe.Pointer(&obj.Shape.Box.Width), row.Size[0])
@@ -155,7 +155,7 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 			}
 			events := make([]boxWallOriginalEvent5504B0, 0)
 			state := func(service string) boxWallOriginalEvent5504B0 {
-				return boxWallOriginalEvent5504B0{Service: service, New: bits(obj.NewPos), Velocity: bits(obj.VelVec), Accumulator: bits(obj.ExternalAccel)}
+				return boxWallOriginalEvent5504B0{Service: service, New: bits(obj.NextPosition), Velocity: bits(obj.HorizontalVelocity), Accumulator: bits(obj.ExternalAccel)}
 			}
 			collisions := 0
 			h := boxWallCollisionHooks5504B0{
@@ -163,8 +163,8 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 				wallType: func(grid image.Point, flags byte) int8 {
 					events = append(events, boxWallOriginalEvent5504B0{Service: "wall", Grid: []int32{int32(grid.X), int32(grid.Y)}, Flags: uint32(flags)})
 					if i.Mutation == 3 {
-						obj.NewPos = types.Ptf(354.25, 348.5)
-						obj.PrevPos = types.Ptf(340.5, 329.75)
+						obj.NextPosition = types.Ptf(354.25, 348.5)
+						obj.PreviousPosition = types.Ptf(340.5, 329.75)
 					}
 					if i.AllWalls || grid == image.Pt(i.Grid[0], i.Grid[1]) {
 						return int8(i.WallType)
@@ -186,8 +186,8 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 					events = append(events, e)
 					if collisions == 1 && i.Mutation == 1 {
 						obj.Mass = 5.5
-						obj.VelVec = types.Ptf(2.5, -3.25)
-						obj.NewPos = types.Ptf(371.25, 359.5)
+						obj.HorizontalVelocity = types.Ptf(2.5, -3.25)
+						obj.NextPosition = types.Ptf(371.25, 359.5)
 						obj.Shape.Box.Width = 24
 						obj.Shape.Box.Height = 14
 					}
@@ -227,7 +227,7 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 				if !bytes.Equal(memmap.Slice(0x587000, 292520)[:11*24], defs) {
 					t.Fatal("live stock definition table changed during fixture setup")
 				}
-				t.Logf("real indexed wall=%v type=%d first=%d len=%08x second=%d len=%08x bounds=%v..%v grid=%d..%d", w.GridPos(), w.Direction, memmap.Uint8(0x587000, 292520+uintptr(i.WallType)*24), math.Float32bits(memmap.Float32(0x587000, 292528+uintptr(i.WallType)*24)), memmap.Uint8(0x587000, 292532+uintptr(i.WallType)*24), math.Float32bits(memmap.Float32(0x587000, 292540+uintptr(i.WallType)*24)), obj.CollideP1, obj.CollideP2, boxWallGrid5504B0(obj.CollideP1.X), boxWallGrid5504B0(obj.CollideP2.X))
+				t.Logf("real indexed wall=%v type=%d first=%d len=%08x second=%d len=%08x bounds=%v..%v grid=%d..%d", w.GridPos(), w.Direction, memmap.Uint8(0x587000, 292520+uintptr(i.WallType)*24), math.Float32bits(memmap.Float32(0x587000, 292528+uintptr(i.WallType)*24)), memmap.Uint8(0x587000, 292532+uintptr(i.WallType)*24), math.Float32bits(memmap.Float32(0x587000, 292540+uintptr(i.WallType)*24)), obj.CollisionBoundsMin, obj.CollisionBoundsMax, boxWallGrid5504B0(obj.CollisionBoundsMin.X), boxWallGrid5504B0(obj.CollisionBoundsMax.X))
 				wantEvents = make([]boxWallOriginalEvent5504B0, 0)
 				for _, event := range row.Events {
 					if event.Service != "wall" {
@@ -241,7 +241,7 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 				boxWallCollision5504B0(obj, h)
 			}
 			if !row.Preserved || !bytes.Equal(raw(), expected) || !reflect.DeepEqual(events, wantEvents) || hex.EncodeToString(defs) != row.Definitions {
-				t.Fatalf("native new/velocity/accumulator=%08x/%08x/%08x original=%08x/%08x/%08x; bytes preserved=%t; events=%+v original=%+v; definitions preserved=%t", bits(obj.NewPos), bits(obj.VelVec), bits(obj.ExternalAccel), row.New, row.Velocity, row.Accumulator, bytes.Equal(raw(), expected), events, row.Events, hex.EncodeToString(defs) == row.Definitions)
+				t.Fatalf("native new/velocity/accumulator=%08x/%08x/%08x original=%08x/%08x/%08x; bytes preserved=%t; events=%+v original=%+v; definitions preserved=%t", bits(obj.NextPosition), bits(obj.HorizontalVelocity), bits(obj.ExternalAccel), row.New, row.Velocity, row.Accumulator, bytes.Equal(raw(), expected), events, row.Events, hex.EncodeToString(defs) == row.Definitions)
 			}
 		})
 	}

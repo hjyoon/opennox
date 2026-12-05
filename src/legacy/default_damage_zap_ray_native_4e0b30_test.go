@@ -51,7 +51,7 @@ func TestDefaultDamageZapRayNativeCallback4E0B30CRecords(t *testing.T) {
 					*npcUD = server.MonsterUpdateData{ElectricHitTicks: 66, DamageCarryBits: math.Float32bits(0.25)}
 					target.TypeInd, target.ObjClass, target.ObjSubClass, target.ObjFlags, target.Material = 71, object.ClassMonster, object.SubClass(subclass), 0, 0x4000
 					target.UpdateData, target.HealthData = unsafe.Pointer(ud), health
-					ray.TypeInd, ray.ObjClass, ray.ObjFlags, ray.PrevPos = 801, object.ClassLight|object.ClassSimple|object.ClassImmobile|object.ClassVisibleEnable, object.FlagAirborne, types.Ptf(44, 7)
+					ray.TypeInd, ray.ObjClass, ray.ObjFlags, ray.PreviousPosition = 801, object.ClassLight|object.ClassSimple|object.ClassImmobile|object.ClassVisibleEnable, object.FlagAirborne, types.Ptf(44, 7)
 					source := ray
 					switch owner {
 					case "Player":
@@ -78,7 +78,7 @@ func TestDefaultDamageZapRayNativeCallback4E0B30CRecords(t *testing.T) {
 						wantMarker, wantKind = 2, uint32(object.DamageZapRay)
 					}
 					wantHP := uint16(2000 - raw)
-					if health.Cur != wantHP || health.Baseline != 2000 || health.Max != 2000 || target.DamageSource != ray || target.DamageOrigin != ray.PrevPos || target.DamageType != 16 || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 || ud.LastHitKind != wantMarker || ud.LastHitCode != wantKind || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || ud.DamageCarryBits != math.Float32bits(0.125) || ud.ElectricHitTicks != 88 || *ray != beforeRay || *unit != beforeUnit || *playerUD != beforePlayerUD || *player != beforePlayer || npcUD.DamageCarryBits != math.Float32bits(0.25) || npcUD.ElectricHitTicks != 66 {
+					if health.Cur != wantHP || health.Baseline != 2000 || health.Max != 2000 || target.DamageSource != ray || target.DamageOrigin != ray.PreviousPosition || target.DamageType != 16 || target.DamageFrame != 1400 || target.PendingSyncMask != math.MaxUint32 || ud.LastHitKind != wantMarker || ud.LastHitCode != wantKind || !ud.StatusFlags.Has(object.MonStatusInjured) || ud.StatusFlags.Has(object.MonStatusOnFire) || ud.DamageCarryBits != math.Float32bits(0.125) || ud.ElectricHitTicks != 88 || *ray != beforeRay || *unit != beforeUnit || *playerUD != beforePlayerUD || *player != beforePlayer || npcUD.DamageCarryBits != math.Float32bits(0.25) || npcUD.ElectricHitTicks != 66 {
 						t.Fatalf("native ZAP_RAY HP=%d want=%d marker=%d/%d state=%d carry=%g", health.Cur, wantHP, ud.LastHitKind, ud.LastHitCode, ud.ElectricHitTicks, math.Float32frombits(ud.DamageCarryBits))
 					}
 					if owner == "NPC" && srv.IsEnemyTo(target, source) && npcUD.PendingHitFrame != 1400 {

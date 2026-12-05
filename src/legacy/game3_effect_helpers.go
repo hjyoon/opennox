@@ -57,7 +57,7 @@ func nox_xxx_netHandleSummonPacket_4B7C40(id C.short, xy *C.ushort, thing C.usho
 	if child == nil {
 		return 0
 	}
-	child.PosVec = readPosition()
+	child.WorldPosition = readPosition()
 	child.AnimationDirection = h.direction(byte(direction))
 	child.AnimationState = 8
 	data := d.UnionSummon()
@@ -88,7 +88,7 @@ func sub_4B7EE0(id C.short) {
 	}
 	for d := h.first(); d != nil; d = d.Next() {
 		if d.TypeIDVal == *p && d.UnionSummon().ID == uint16(id) {
-			h.pointFX(uint32(worldWordStorage.summonBlueSparkTypeIndex_715160), d.PosVec)
+			h.pointFX(uint32(worldWordStorage.summonBlueSparkTypeIndex_715160), d.WorldPosition)
 			h.deleteChild(d.UnionSummon().Child)
 			h.deleteSelf(d)
 			return
@@ -136,14 +136,14 @@ func game3Shield(code uint32, direction int32, h game3EffectServices) uintptr {
 	if d == nil {
 		return 0
 	}
-	p := d.PosVec
+	p := d.WorldPosition
 	rect := image.Rect(p.X-10, p.Y-10, p.X+10, p.Y+10)
 	worldWordStorage.sphericalShieldSpriteFound_715190 = 0
 	h.each(rect, func(other *client.Drawable) { game3ShieldScan(other, code) })
 	if worldWordStorage.sphericalShieldSpriteFound_715190 == 1 {
 		return 1
 	}
-	p = d.PosVec
+	p = d.WorldPosition
 	shield := h.load(memmap.Uint32(0x5D4594, uintptr(uint32(sphericalShieldTypeTableOffset_715168+4*direction))), image.Pt(p.X, p.Y+3))
 	if shield == nil {
 		return 0

@@ -38,7 +38,7 @@ func TestArrowTailDrawKindFor4B6050(t *testing.T) {
 
 func TestArrowTailDrawStateFor4B6050HighAddress(t *testing.T) {
 	dr := &client.Drawable{
-		PosVec:        image.Pt(150, 260),
+		WorldPosition: image.Pt(150, 260),
 		Elevation:     12,
 		SpriteZOffset: 4,
 		ExpiryFrame:   130,

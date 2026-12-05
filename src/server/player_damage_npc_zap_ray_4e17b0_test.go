@@ -76,7 +76,7 @@ func TestPlayerDamageNPCZapRaySignedQuest4E17B0(t *testing.T) {
 							if owner == "world" {
 								want = 0
 							}
-							if got != target || pos != ray.PrevPos || cached.LastHitKind != want {
+							if got != target || pos != ray.PreviousPosition || cached.LastHitKind != want {
 								t.Fatal("NPC facing/attribution order")
 							}
 							events = append(events, "direction")
@@ -143,12 +143,12 @@ func TestPlayerDamageNPCZapRayCachedLivePrefix4E17B0(t *testing.T) {
 					}
 					calls++
 					if calls == 1 {
-						if pos != ray.PosVec || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
+						if pos != ray.WorldPosition || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 							t.Fatal("Reflect must observe the cleared entry marker")
 						}
 						events = append(events, "reflect")
 						mutate("reflect")
-						ray.PrevPos = types.Ptf(30, 7)
+						ray.PreviousPosition = types.Ptf(30, 7)
 					} else {
 						want := uint32(1)
 						if owner == "world" {
@@ -168,7 +168,7 @@ func TestPlayerDamageNPCZapRayCachedLivePrefix4E17B0(t *testing.T) {
 					}
 					events = append(events, "excluded")
 					mutate("excluded")
-					ray.PrevPos, ray.TypeInd = types.Ptf(-100, 99), 888
+					ray.PreviousPosition, ray.TypeInd = types.Ptf(-100, 99), 888
 					return false
 				}
 				r.GodMode = func() bool { events = append(events, "god"); return false }
@@ -205,11 +205,11 @@ func TestPlayerDamageNPCZapRayReflectEarlyReturn4E17B0(t *testing.T) {
 				before, liveBefore := *cached, *live
 				var events []string
 				r.BlockDirection = func(got *Object, pos types.Pointf) bool {
-					if got != target || pos != ray.PosVec || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
+					if got != target || pos != ray.WorldPosition || cached.LastHitKind != 0 || cached.LastHitCode != 77 {
 						t.Fatal("NPC Reflect entry/current position")
 					}
 					events = append(events, "direction")
-					target.UpdateData, target.PosVec = unsafe.Pointer(live), types.Ptf(55, 66)
+					target.UpdateData, target.WorldPosition = unsafe.Pointer(live), types.Ptf(55, 66)
 					ray.ObjClass |= object.ClassMissile // The original nonmissile branch was already selected.
 					return true
 				}
@@ -256,7 +256,7 @@ func TestPlayerDamageNPCZapRayShieldCachedFlagsLiveItem4E17B0(t *testing.T) {
 								t.Fatal("shield prefix/exclusion identity")
 							}
 							events = append(events, "excluded")
-							cached.ArmorEquipFlags, ray.TypeInd, ray.PrevPos = 0, 888, types.Ptf(-100, 99)
+							cached.ArmorEquipFlags, ray.TypeInd, ray.PreviousPosition = 0, 888, types.Ptf(-100, 99)
 							return facing == "excluded"
 						}
 						r.BlockDirection = func(got *Object, pos types.Pointf) bool {

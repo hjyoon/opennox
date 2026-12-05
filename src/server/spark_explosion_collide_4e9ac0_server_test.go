@@ -28,7 +28,7 @@ func TestSparkExplosionCollide4E9AC0NativeLayout(t *testing.T) {
 	}{
 		{"SparkExplosionCollideData size", unsafe.Sizeof(SparkExplosionCollideData{}), 1},
 		{"SparkExplosionCollideData.Power", unsafe.Offsetof(SparkExplosionCollideData{}.Power), 0},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPos},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPos},
 		{"Object.Direction1", unsafe.Offsetof(Object{}.Direction1), wantDirection},
 		{"Object.CollideData", unsafe.Offsetof(Object{}.CollideData), wantCollideData},
 		{"Object.Damage", unsafe.Offsetof(Object{}.Damage), wantDamage},
@@ -43,8 +43,8 @@ func TestSparkExplosionCollide4E9AC0NativeLayout(t *testing.T) {
 func TestSparkExplosionCollideNative4E9AC0UsesCachedDataAndPointers(t *testing.T) {
 	oldData := &SparkExplosionCollideData{Power: 9}
 	newData := &SparkExplosionCollideData{Power: 250}
-	source := &Object{PosVec: types.Ptf(10.25, -3.5), CollideData: unsafe.Pointer(oldData)}
-	target := &Object{PosVec: types.Ptf(-7.75, 4.5)}
+	source := &Object{WorldPosition: types.Ptf(10.25, -3.5), CollideData: unsafe.Pointer(oldData)}
+	target := &Object{WorldPosition: types.Ptf(-7.75, 4.5)}
 	parent := &Object{}
 	collision := &types.Pointf{X: 123.5, Y: -77.25}
 	var events []string
@@ -66,12 +66,12 @@ func TestSparkExplosionCollideNative4E9AC0UsesCachedDataAndPointers(t *testing.T
 			return parent
 		},
 		mapPushUnits: func(posRef *types.Pointf, first, second, force float32, owner *Object, arg6, arg7 int32) {
-			if posRef != &source.PosVec {
+			if posRef != &source.WorldPosition {
 				t.Fatal("explosion point reference changed")
 			}
 			pos := *posRef
 			events = append(events, "push")
-			if pos != source.PosVec || first != 6 || second != 0 ||
+			if pos != source.WorldPosition || first != 6 || second != 0 ||
 				force != math.Float32frombits(sparkExplosionPushForceBits4E9AC0) ||
 				owner != source || arg6 != 0 || arg7 != 0 {
 				t.Fatalf("unexpected push arguments: %#v %g %g %g %p %d %d", pos, first, second, force, owner, arg6, arg7)
@@ -89,7 +89,7 @@ func TestSparkExplosionCollideNative4E9AC0UsesCachedDataAndPointers(t *testing.T
 		},
 		mapDamageUnits: func(pos types.Pointf, radius, inner float32, damage int32, damageType object.DamageType, gotSource, excluded *Object) {
 			events = append(events, "area-damage")
-			if pos != source.PosVec || radius != 4 || inner != 0 || damage != 6 ||
+			if pos != source.WorldPosition || radius != 4 || inner != 0 || damage != 6 ||
 				damageType != object.DamageType(sparkExplosionDamageType4E9AC0) || gotSource != source || excluded != target {
 				t.Fatalf("unexpected area damage: %#v %g %g %d %d %p %p", pos, radius, inner, damage, damageType, gotSource, excluded)
 			}
@@ -97,8 +97,8 @@ func TestSparkExplosionCollideNative4E9AC0UsesCachedDataAndPointers(t *testing.T
 		},
 		sparkFX: func(pos types.Pointf, power uint8) {
 			events = append(events, "fx")
-			if pos != source.PosVec || power != 14 {
-				t.Fatalf("spark FX = %#v/%d, want %#v/14", pos, power, source.PosVec)
+			if pos != source.WorldPosition || power != 14 {
+				t.Fatalf("spark FX = %#v/%d, want %#v/14", pos, power, source.WorldPosition)
 			}
 		},
 		audio: func(id uint32, obj *Object, kind int32, code uint32) {
@@ -109,7 +109,7 @@ func TestSparkExplosionCollideNative4E9AC0UsesCachedDataAndPointers(t *testing.T
 		},
 		scorch: func(pos types.Pointf, kind int32) {
 			events = append(events, "scorch")
-			if pos != source.PosVec || kind != sparkExplosionScorchType4E9AC0 {
+			if pos != source.WorldPosition || kind != sparkExplosionScorchType4E9AC0 {
 				t.Fatalf("scorch = %#v/%d", pos, kind)
 			}
 		},
@@ -138,17 +138,17 @@ func TestSparkExplosionCollideNative4E9AC0UsesCachedDataAndPointers(t *testing.T
 
 func TestSparkExplosionCollideNative4E9AC0ReflectPointerOrder(t *testing.T) {
 	data := &SparkExplosionCollideData{Power: 7}
-	source := &Object{PosVec: types.Ptf(1.25, 2.5), CollideData: unsafe.Pointer(data)}
+	source := &Object{WorldPosition: types.Ptf(1.25, 2.5), CollideData: unsafe.Pointer(data)}
 	target := &Object{
-		PosVec:     types.Ptf(-4.5, 8.75),
-		Direction1: Dir16(uint16(0xfffa)),
-		Buffs:      uint32(1) << sparkExplosionReflectEnchant4E9AC0,
+		WorldPosition: types.Ptf(-4.5, 8.75),
+		Direction1:    Dir16(uint16(0xfffa)),
+		Buffs:         uint32(1) << sparkExplosionReflectEnchant4E9AC0,
 	}
 	var events []string
 	sparkExplosionCollideNative4E9AC0(source, target, nil, sparkExplosionCollideNativeDeps4E9AC0{
 		checkDirection: func(first types.Pointf, direction int16, second types.Pointf) int32 {
 			events = append(events, "direction")
-			if first != target.PosVec || direction != -6 || second != source.PosVec {
+			if first != target.WorldPosition || direction != -6 || second != source.WorldPosition {
 				t.Fatalf("direction args = %#v/%d/%#v", first, direction, second)
 			}
 			return -1

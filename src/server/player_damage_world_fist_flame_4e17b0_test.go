@@ -14,7 +14,7 @@ func worldFistFlameFixture4E17B0(t *testing.T, player, flame bool) (*Object, *Ob
 	v, _ := selfArrowFixture4E17B0(t, player)
 	v.HealthData.Cur, v.HealthData.Max, v.HealthData.Baseline = 2000, 2000, 2000
 	a := &Object{TypeInd: 734, ObjClass: object.Class(4194816), ObjFlags: object.Flags(525)}
-	w := &Object{TypeInd: 1217, ObjClass: object.Class(1048576), ObjFlags: object.Flags(25166348), PrevPos: types.Ptf(17, 9), PosVec: types.Ptf(19, 11)}
+	w := &Object{TypeInd: 1217, ObjClass: object.Class(1048576), ObjFlags: object.Flags(25166348), PreviousPosition: types.Ptf(17, 9), WorldPosition: types.Ptf(19, 11)}
 	damage, typ := int32(200), object.DamageCrush
 	if flame {
 		a.TypeInd, a.ObjClass, a.ObjFlags = 1399, 0, object.Flags(16777796)
@@ -75,7 +75,7 @@ func TestPlayerDamageWorldFistFlame4E17B0HPArmorAndProtection(t *testing.T) {
 							for hit := range 3 {
 								h, result := PlayerDamageNative4E17B0(v, a, w, damage, typ, r)
 								marker, kind, carry := damageMeleeMarker4E17B0(v)
-								if !h || !result || v.HealthData.Cur != uint16(2000-int32(hit+1)*effective) || marker != 1 || kind != uint32(w.TypeInd) || carry != 0.25 || v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageOrigin != w.PrevPos || *a != beforeA || *w != beforeW {
+								if !h || !result || v.HealthData.Cur != uint16(2000-int32(hit+1)*effective) || marker != 1 || kind != uint32(w.TypeInd) || carry != 0.25 || v.DamageSource != w || v.DamageType != uint32(typ) || v.DamageOrigin != w.PreviousPosition || *a != beforeA || *w != beforeW {
 									t.Fatalf("world hit=%d handled/result=%t/%t HP=%d marker=%d/%d carry=%g", hit, h, result, v.HealthData.Cur, marker, kind, carry)
 								}
 							}

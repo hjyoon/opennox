@@ -102,7 +102,7 @@ func TestMonsterActionFarMoveTo5445C0FightsCurrentEnemyThenMoves(t *testing.T) {
 	unit := farMoveToMonsterTestObject5445C0(t)
 	update := unit.UpdateDataMonster()
 	update.Aggression = 0.9
-	enemy := &Object{PosVec: types.Ptf(450, 600)}
+	enemy := &Object{WorldPosition: types.Ptf(450, 600)}
 	update.CurrentEnemy = enemy
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(enemy)) <= uintptr(^uint32(0)) {
 		t.Fatalf("enemy pointer %#x did not exercise native width", uintptr(unsafe.Pointer(enemy)))
@@ -120,7 +120,7 @@ func TestMonsterActionFarMoveTo5445C0FightsCurrentEnemyThenMoves(t *testing.T) {
 	pathCalls := 0
 	hooks.moveTowardTarget = func(got *Object, target types.Pointf) bool {
 		pathCalls++
-		if got != unit || target != enemy.PosVec || update.AIStackHead().Type() != ai.ACTION_FIGHT {
+		if got != unit || target != enemy.WorldPosition || update.AIStackHead().Type() != ai.ACTION_FIGHT {
 			t.Fatalf("movement after FIGHT = %p/%v, head %v", got, target, update.AIStackHead().Type())
 		}
 		return false
@@ -129,7 +129,7 @@ func TestMonsterActionFarMoveTo5445C0FightsCurrentEnemyThenMoves(t *testing.T) {
 		t.Fatal("FAR_MOVE_TO was not handled")
 	}
 	if len(events) != 1 || events[0] != ai.ACTION_FIGHT || pathCalls != 1 ||
-		update.AIStack[1].ArgPos(0) != enemy.PosVec || update.AIStack[1].ArgU32(2) != 100 {
+		update.AIStack[1].ArgPos(0) != enemy.WorldPosition || update.AIStack[1].ArgU32(2) != 100 {
 		t.Fatalf("fight transition = events %v path %d args %#v", events, pathCalls, update.AIStack[1].Args)
 	}
 }
@@ -138,7 +138,7 @@ func TestMonsterActionFarMoveTo5445C0EnemyPushFailureMovesFar(t *testing.T) {
 	unit := farMoveToMonsterTestObject5445C0(t)
 	update := unit.UpdateDataMonster()
 	update.Aggression = 0.9
-	update.CurrentEnemy = &Object{PosVec: types.Ptf(450, 600)}
+	update.CurrentEnemy = &Object{WorldPosition: types.Ptf(450, 600)}
 	var events []ai.ActionType
 	hooks := moveToHooks5443F0(t, &events)
 	hooks.push = func(action ai.ActionType, args ...any) *AIStackItem {
@@ -163,7 +163,7 @@ func TestMonsterActionFarMoveTo5445C0EnemyClearedDuringPush(t *testing.T) {
 	unit := farMoveToMonsterTestObject5445C0(t)
 	update := unit.UpdateDataMonster()
 	update.Aggression = 0.9
-	update.CurrentEnemy = &Object{PosVec: types.Ptf(450, 600)}
+	update.CurrentEnemy = &Object{WorldPosition: types.Ptf(450, 600)}
 	var events []ai.ActionType
 	hooks := moveToHooks5443F0(t, &events)
 	hooks.push = func(action ai.ActionType, _ ...any) *AIStackItem {

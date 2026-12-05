@@ -103,7 +103,7 @@ func playerDamageWeaponlessRawSpell4E17B0(
 			if r.BlockDirection == nil {
 				return reject("missing raw spell Reflect direction")
 			}
-			if r.BlockDirection(target, source.PosVec) {
+			if r.BlockDirection(target, source.WorldPosition) {
 				if missile {
 					if r.ProjectileReflect == nil {
 						return reject("missing raw spell Reflect service")
@@ -129,7 +129,7 @@ func playerDamageWeaponlessRawSpell4E17B0(
 					if r.PointFX == nil {
 						return reject("missing raw spell Reflect FX")
 					}
-					r.PointFX(132, target.PosVec)
+					r.PointFX(132, target.WorldPosition)
 				}
 				if r.Audio == nil {
 					return reject("missing raw spell Reflect audio")
@@ -140,7 +140,7 @@ func playerDamageWeaponlessRawSpell4E17B0(
 		}
 	}
 	if source != nil {
-		pos := source.PrevPos
+		pos := source.PreviousPosition
 		exclusion := r.BlockSourceOnlyExcluded
 		if weapon != nil {
 			exclusion = r.BlockSourceExcluded

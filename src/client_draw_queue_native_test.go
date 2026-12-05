@@ -31,14 +31,14 @@ func TestWorldDrawQueueOrder(t *testing.T) {
 	t.Cleanup(func() { *playerSlot = savedPlayer })
 	c := &Client{Client: &client.Client{}}
 	random := rand.New(rand.NewSource(476160))
-	for _, player := range []*client.Drawable{nil, {PosVec: image.Pt(120, 64)}} {
+	for _, player := range []*client.Drawable{nil, {WorldPosition: image.Pt(120, 64)}} {
 		c.setClientPlayerUnit(player)
 		for _, count := range []int{0, 1, 12, 13, 200, 1024, 8} {
 			c.DrawableQueue = make([]*client.Drawable, count)
 			c.DepthSortedWalls = make([]*server.Wall, count)
 			for i := range c.DrawableQueue {
 				dr := &client.Drawable{
-					PosVec:           image.Pt(random.Intn(256), random.Intn(16)),
+					WorldPosition:    image.Pt(random.Intn(256), random.Intn(16)),
 					Elevation:        uint16(int16(random.Intn(9) - 4)),
 					AngleOrIdleState: byte(random.Intn(32)),
 				}

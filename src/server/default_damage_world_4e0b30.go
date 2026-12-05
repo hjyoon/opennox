@@ -889,12 +889,12 @@ func DefaultDamageWorld4E0B30(
 		target.DamageOrigin = types.Pointf{}
 	} else if weapon != nil {
 		if weapon.Class().HasAny(object.ClassWeapon | object.ClassWand) {
-			target.DamageOrigin = source.PrevPos
+			target.DamageOrigin = source.PreviousPosition
 		} else {
-			target.DamageOrigin = weapon.PrevPos
+			target.DamageOrigin = weapon.PreviousPosition
 		}
 	} else {
-		target.DamageOrigin = source.PrevPos
+		target.DamageOrigin = source.PreviousPosition
 	}
 	// 004E0ED4 tests only the MONSTER class, not the scripted-NPC subclass.
 	// A distinct weapon records its type before BuffOff and the injured latch.

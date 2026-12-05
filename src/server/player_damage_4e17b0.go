@@ -99,7 +99,7 @@ func playerDamageReflectShield4E17B0(
 		handled, result = playerDamageUnsupported4E17B0(runtime, "missing Reflect Shield direction service", target, source, weapon, damage, typ)
 		return true, handled, result
 	}
-	if !runtime.BlockDirection(target, attack.PosVec) {
+	if !runtime.BlockDirection(target, attack.WorldPosition) {
 		return false, false, false
 	}
 	transferOwner := missile && uint32(attack.ObjSubClass)&0x40 == 0
@@ -147,7 +147,7 @@ func playerDamageReflectShield4E17B0(
 		}
 	}
 	if pointFX {
-		runtime.PointFX(132, target.PosVec)
+		runtime.PointFX(132, target.WorldPosition)
 	}
 	runtime.Audio(122, target)
 	return true, true, false
@@ -219,7 +219,7 @@ func playerDamageShieldBlock4E17B0(
 		handled, result = playerDamageUnsupported4E17B0(runtime, "missing shield direction service", target, source, weapon, damage, typ)
 		return true, handled, result
 	}
-	if excluded(attack) || !runtime.BlockDirection(target, attack.PrevPos) {
+	if excluded(attack) || !runtime.BlockDirection(target, attack.PreviousPosition) {
 		return false, false, false
 	}
 	reflectProjectile := attack.ObjClass.Has(object.ClassMissile) && uint32(attack.ObjSubClass)&0x70 == 0
@@ -582,7 +582,7 @@ func playerDamageMonster4E17B0(
 			!source.Class().HasAny(object.ClassMissile|object.ClassWeapon|object.ClassWand))) {
 		update.LastHitKind = 0
 		if source != nil {
-			attackPos := source.PrevPos
+			attackPos := source.PreviousPosition
 			if runtime.BlockSourceOnlyExcluded == nil {
 				return playerDamageUnsupported4E17B0(runtime, "missing NPC weapon-less EXPLOSION exclusion", target, source, weapon, damage, typ)
 			}
@@ -670,10 +670,10 @@ func playerDamageMonster4E17B0(
 	}
 	// Native monster strikes supply themselves as both source and weapon.
 	// Nonmissile strikes skip Reflect, but keep the cached marker clear,
-	// PrevPos snapshot and one exclusion/facing check before defenses.
+	// PreviousPosition snapshot and one exclusion/facing check before defenses.
 	if playerDamageMonsterImpactShape4E17B0(source, weapon, typ) || playerDamageNPCMonsterSelfStrikeShape4E17B0(source, weapon, typ) {
 		update.LastHitKind = 0
-		attackPos := weapon.PrevPos
+		attackPos := weapon.PreviousPosition
 		if runtime.BlockSourceExcluded == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing NPC self-weapon IMPACT exclusion service", target, source, weapon, damage, typ)
 		}
@@ -701,7 +701,7 @@ func playerDamageMonster4E17B0(
 	// weapon. Its terminal owner is either a unit or the unowned globe
 	// itself. Restore this bounded NPC prefix before the generic defenses:
 	// 004E18D1 clears the cached marker before Reflect, and 004E1A49
-	// snapshots PrevPos before exclusions/one ordinary facing check.
+	// snapshots PreviousPosition before exclusions/one ordinary facing check.
 	zapRay := typ == object.DamageZapRay && weapon != nil &&
 		weapon.Class().Has(object.ClassSimple) && weapon.Class().Has(object.ClassImmobile) &&
 		!weapon.Class().HasAny(object.MaskUnits|object.ClassWeapon|object.ClassWand|object.ClassMissile) &&
@@ -713,13 +713,13 @@ func playerDamageMonster4E17B0(
 			if runtime.BlockDirection == nil {
 				return playerDamageUnsupported4E17B0(runtime, "missing NPC ZAP_RAY Reflect direction service", target, source, weapon, damage, typ)
 			}
-			if runtime.BlockDirection(target, weapon.PosVec) {
+			if runtime.BlockDirection(target, weapon.WorldPosition) {
 				// The nonmissile branch was selected before the direction
 				// callback; a callback changing class must not reselect it.
 				if runtime.PointFX == nil {
 					return playerDamageUnsupported4E17B0(runtime, "missing NPC ZAP_RAY Reflect FX service", target, source, weapon, damage, typ)
 				}
-				runtime.PointFX(132, target.PosVec)
+				runtime.PointFX(132, target.WorldPosition)
 				if runtime.Audio == nil {
 					return playerDamageUnsupported4E17B0(runtime, "missing NPC ZAP_RAY Reflect audio service", target, source, weapon, damage, typ)
 				}
@@ -727,7 +727,7 @@ func playerDamageMonster4E17B0(
 				return true, false
 			}
 		}
-		attackPos := weapon.PrevPos
+		attackPos := weapon.PreviousPosition
 		if runtime.BlockSourceExcluded == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing NPC ZAP_RAY exclusion service", target, source, weapon, damage, typ)
 		}
@@ -1228,13 +1228,13 @@ func PlayerDamageNative4E17B0(
 			return playerDamageUnsupported4E17B0(runtime, "unsupported live player ZAP_RAY observe record", target, source, weapon, damage, typ)
 		}
 		// Reflect selects the live attack class before the direction callback.
-		// It uses current PosVec, not the later PrevPos snapshot.
+		// It uses current WorldPosition, not the later PreviousPosition snapshot.
 		if target.HasEnchant(playerDamageReflectEnchant4E17B0) {
 			reflectMissile := weapon.Class().Has(object.ClassMissile)
 			if runtime.BlockDirection == nil {
 				return playerDamageUnsupported4E17B0(runtime, "missing player ZAP_RAY Reflect direction service", target, source, weapon, damage, typ)
 			}
-			if runtime.BlockDirection(target, weapon.PosVec) {
+			if runtime.BlockDirection(target, weapon.WorldPosition) {
 				if reflectMissile {
 					if runtime.ProjectileReflect == nil {
 						return playerDamageUnsupported4E17B0(runtime, "missing player ZAP_RAY Reflect missile service", target, source, weapon, damage, typ)
@@ -1262,7 +1262,7 @@ func PlayerDamageNative4E17B0(
 				if runtime.PointFX == nil {
 					return playerDamageUnsupported4E17B0(runtime, "missing player ZAP_RAY Reflect FX service", target, source, weapon, damage, typ)
 				}
-				runtime.PointFX(132, target.PosVec)
+				runtime.PointFX(132, target.WorldPosition)
 				if runtime.Audio == nil {
 					return playerDamageUnsupported4E17B0(runtime, "missing player ZAP_RAY Reflect audio service", target, source, weapon, damage, typ)
 				}
@@ -1270,7 +1270,7 @@ func PlayerDamageNative4E17B0(
 				return true, false
 			}
 		}
-		attackPos := weapon.PrevPos
+		attackPos := weapon.PreviousPosition
 		if runtime.BlockSourceExcluded == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing player ZAP_RAY exclusion service", target, source, weapon, damage, typ)
 		}
@@ -1447,7 +1447,7 @@ func PlayerDamageNative4E17B0(
 		if attack == nil {
 			attack, exclusion = source, runtime.BlockSourceOnlyExcluded
 		}
-		pos := attack.PrevPos
+		pos := attack.PreviousPosition
 		excluded := exclusion(attack)
 		if weapon != nil && source != weapon && target.Class().Has(object.ClassPlayer) {
 			update.LastHitKind, update.LastHitCode = 1, uint32(weapon.TypeInd)
@@ -1722,7 +1722,7 @@ func PlayerDamageNative4E17B0(
 		}
 		target.DamageOrigin = types.Pointf{}
 	} else {
-		target.DamageOrigin = weapon.PrevPos
+		target.DamageOrigin = weapon.PreviousPosition
 	}
 	if !poison && !flame {
 		runtime.BuffOff(target, playerDamageInvisibleEnchant4E17B0)

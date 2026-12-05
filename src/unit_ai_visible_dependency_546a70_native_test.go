@@ -100,9 +100,9 @@ func TestAIVisibleLocationDependency546A70NativeStack(t *testing.T) {
 				for _, withOR := range []bool{false, true} {
 					t.Run(fmt.Sprintf("descending-%t/%s/blocked-%t/or-%t", descending, mode, blocked, withOR), func(t *testing.T) {
 						s.Walls.Reset()
-						unit.PosVec, target.PosVec = types.Ptf(300, 300), types.Ptf(428, 396)
+						unit.WorldPosition, target.WorldPosition = types.Ptf(300, 300), types.Ptf(428, 396)
 						if descending {
-							unit.PosVec.Y, target.PosVec.Y = target.PosVec.Y, unit.PosVec.Y
+							unit.WorldPosition.Y, target.WorldPosition.Y = target.WorldPosition.Y, unit.WorldPosition.Y
 						}
 						unit.Buffs = 0
 						if mode == "blind-unit" {
@@ -123,7 +123,7 @@ func TestAIVisibleLocationDependency546A70NativeStack(t *testing.T) {
 						if selected != nil && s.CanInteract(unit, selected, 0) != visible {
 							t.Fatal("native CanInteract fixture differs from the literal visibility case")
 						}
-						if got := s.MapTraceRay(unit.PosVec, target.PosVec, server.MapTraceIncludeDoors); got != !blocked {
+						if got := s.MapTraceRay(unit.WorldPosition, target.WorldPosition, server.MapTraceIncludeDoors); got != !blocked {
 							t.Fatalf("native wall ray clear=%t want=%t", got, !blocked)
 						}
 						update := unit.UpdateDataMonster()
@@ -137,7 +137,7 @@ func TestAIVisibleLocationDependency546A70NativeStack(t *testing.T) {
 						}
 						condition := &update.AIStack[conditionIndex]
 						*condition = server.AIStackItem{Action: uint32(ai.DEPENDENCY_OBJECT_AT_VISIBLE_LOCATION), Started: 51}
-						condition.SetArgs(target.PosVec, unsafe.Pointer(selected), uint32(0xfedcba98))
+						condition.SetArgs(target.WorldPosition, unsafe.Pointer(selected), uint32(0xfedcba98))
 						headIndex := conditionIndex + 1
 						if withOR {
 							update.AIStack[headIndex] = server.AIStackItem{Action: uint32(ai.DEPENDENCY_OR)}
@@ -173,9 +173,9 @@ func TestAIVisibleLocationDependency546A70NativeLivePosition(t *testing.T) {
 	s, unit, target := aiVisibleDependencyNative546A70(t)
 	for _, descending := range []bool{false, true} {
 		t.Run(fmt.Sprintf("descending-%t", descending), func(t *testing.T) {
-			unit.PosVec, target.PosVec = types.Ptf(300, 300), types.Ptf(428, 396)
+			unit.WorldPosition, target.WorldPosition = types.Ptf(300, 300), types.Ptf(428, 396)
 			if descending {
-				unit.PosVec.Y, target.PosVec.Y = target.PosVec.Y, unit.PosVec.Y
+				unit.WorldPosition.Y, target.WorldPosition.Y = target.WorldPosition.Y, unit.WorldPosition.Y
 			}
 			update := unit.UpdateDataMonster()
 			*update = server.MonsterUpdateData{AIStackIndex: 2}
@@ -189,8 +189,8 @@ func TestAIVisibleLocationDependency546A70NativeLivePosition(t *testing.T) {
 				t.Fatal("ordinary live target not visible")
 			}
 			(&aiData{s: s}).applyMonsterActionDependencies_546A70(unit)
-			if update.AIStackIndex != 2 || condition.ArgPos(0) != target.PosVec || condition.Args[2] != before.Args[2] || condition.Args[3] != before.Args[3] || condition.Started != before.Started {
-				t.Fatalf("live target position/native identity not retained: index=%d condition=%+v target=%p pos=%v", update.AIStackIndex, condition, target, target.PosVec)
+			if update.AIStackIndex != 2 || condition.ArgPos(0) != target.WorldPosition || condition.Args[2] != before.Args[2] || condition.Args[3] != before.Args[3] || condition.Started != before.Started {
+				t.Fatalf("live target position/native identity not retained: index=%d condition=%+v target=%p pos=%v", update.AIStackIndex, condition, target, target.WorldPosition)
 			}
 		})
 	}

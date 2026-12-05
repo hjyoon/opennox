@@ -111,19 +111,19 @@ func chakramCollideNative4EAF00(
 			return obj.TypeInd
 		},
 		loadPosX: func(obj *Object) float32 {
-			return obj.PosVec.X
+			return obj.WorldPosition.X
 		},
 		loadPosY: func(obj *Object) float32 {
-			return obj.PosVec.Y
+			return obj.WorldPosition.Y
 		},
 		loadRadius: func(obj *Object) float32 {
 			return obj.Shape.Circle.Radius
 		},
 		position: func(obj *Object) *types.Pointf {
-			return &obj.PosVec
+			return &obj.WorldPosition
 		},
 		velocity: func(obj *Object) *types.Pointf {
-			return &obj.VelVec
+			return &obj.HorizontalVelocity
 		},
 		loadReflections: func(update *ChakramUpdateData) uint8 {
 			return update.Reflections

@@ -48,8 +48,8 @@ func TestArrowCollideNative4EB490UsesNativeDataAndOneAttackRecord(t *testing.T) 
 	data := &ArrowCollideData{Reserved00: 0x89abcdef, FiringOwner: attackOwner}
 	source := &Object{
 		TypeInd: 7, ObjOwner: strengthOwner,
-		CollideData: unsafe.Pointer(data),
-		PosVec:      types.Pointf{X: 12.5, Y: -4.25},
+		CollideData:   unsafe.Pointer(data),
+		WorldPosition: types.Pointf{X: 12.5, Y: -4.25},
 	}
 	source.Shape.Circle.Radius = 6.75
 	target := &Object{}

@@ -34,7 +34,7 @@ func unitFollowNativeFixture5158C0(t *testing.T) (*Server, *Object, *Object) {
 		Args:    [4]uintptr{1, 2, 3, 4},
 		Started: 5,
 	}
-	target := &Object{PosVec: types.Pointf{
+	target := &Object{WorldPosition: types.Pointf{
 		X: math.Float32frombits(0x7fa12345),
 		Y: math.Float32frombits(0x80000000),
 	}}
@@ -133,8 +133,8 @@ func TestUnitFollowNativeLayout5158C0(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantObjectSize},
 		{"Object.ObjClass", unsafe.Offsetof(Object{}.ObjClass), wantClass},
 		{"Object.ObjFlags", unsafe.Offsetof(Object{}.ObjFlags), wantFlags},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
-		{"Object.PosVec.Y", unsafe.Offsetof(Object{}.PosVec) + unsafe.Offsetof(types.Pointf{}.Y), wantPosition + 4},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
+		{"Object.PosVec.Y", unsafe.Offsetof(Object{}.WorldPosition) + unsafe.Offsetof(types.Pointf{}.Y), wantPosition + 4},
 		{"AIStackItem size", unsafe.Sizeof(AIStackItem{}), wantActionSize},
 		{"AIStackItem.Action", unsafe.Offsetof(AIStackItem{}.Action), 0},
 		{"AIStackItem.Args", unsafe.Offsetof(AIStackItem{}.Args), wantActionArgs},

@@ -39,9 +39,9 @@ func antiSpellFindTarget53BD10(missile *Object, runtime AntiSpellProjectileRunti
 		return true
 	}
 	if runtime.EachMissilePtr != nil {
-		runtime.EachMissilePtr(&missile.PosVec, 600, visit)
+		runtime.EachMissilePtr(&missile.WorldPosition, 600, visit)
 	} else {
-		runtime.EachMissile(missile.PosVec, 600, visit)
+		runtime.EachMissile(missile.WorldPosition, 600, visit)
 	}
 	return state.Target
 }
@@ -57,8 +57,8 @@ func AntiSpellCandidateRaw53BD10(candidate, missile *Object, runtime AntiSpellPr
 	if owner != nil && candidate.HasOwner(owner) || !runtime.CanInteract(missile, candidate) {
 		return
 	}
-	dx := objectForceSub53_52DF80(float64(missile.PosVec.X), objectForceMemory32_52DF80(candidate.PosVec.X))
-	dy := objectForceSub53_52DF80(float64(missile.PosVec.Y), objectForceMemory32_52DF80(candidate.PosVec.Y))
+	dx := objectForceSub53_52DF80(float64(missile.WorldPosition.X), objectForceMemory32_52DF80(candidate.WorldPosition.X))
+	dy := objectForceSub53_52DF80(float64(missile.WorldPosition.Y), objectForceMemory32_52DF80(candidate.WorldPosition.Y))
 	distance := objectForceAdd53_52DF80(objectForceMul53_52DF80(dy, dy), objectForceMul53_52DF80(dx, dx))
 	state := runtime.TargetState
 	// FCOM tests C0 alone: less and unordered both select the candidate.
@@ -101,8 +101,8 @@ func AntiSpellProjectileRaw53BB00(missile *Object, runtime AntiSpellProjectileRu
 		missile.StateFrame = runtime.Frame()
 	}
 	if target := update.Target; target != nil {
-		dx := objectForceSub53_52DF80(float64(target.PosVec.X), objectForceMemory32_52DF80(missile.PosVec.X))
-		dy := objectForceSub53_52DF80(float64(target.PosVec.Y), objectForceMemory32_52DF80(missile.PosVec.Y))
+		dx := objectForceSub53_52DF80(float64(target.WorldPosition.X), objectForceMemory32_52DF80(missile.WorldPosition.X))
+		dy := objectForceSub53_52DF80(float64(target.WorldPosition.Y), objectForceMemory32_52DF80(missile.WorldPosition.Y))
 		distance := antiSpellDistance53BB00(dx, dy)
 		antiSpellForce53BB00(missile, dx, dy, distance)
 		if !(distance >= 10) {
@@ -112,11 +112,11 @@ func AntiSpellProjectileRaw53BB00(missile *Object, runtime AntiSpellProjectileRu
 			runtime.DelayedDelete(update.Target)
 		}
 	} else {
-		velocity := missile.VelVec
+		velocity := missile.HorizontalVelocity
 		dx, dy := float64(velocity.X), float64(velocity.Y)
 		antiSpellForce53BB00(missile, dx, dy, antiSpellDistance53BB00(dx, dy))
 	}
-	position := missile.PosVec
+	position := missile.WorldPosition
 	randomFloat := runtime.RandomFloatWide
 	if randomFloat == nil {
 		randomFloat = func(min, max float32) float64 { return float64(runtime.RandomFloat(min, max)) }
@@ -135,8 +135,8 @@ func antiSpellDistance53BB00(dx, dy float64) float64 {
 }
 
 func antiSpellForce53BB00(missile *Object, dx, dy, distance float64) {
-	missile.ForceVec.X = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(dx, objectForceMemory32_52DF80(missile.SpeedCur)), distance))
-	missile.ForceVec.Y = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(dy, objectForceMemory32_52DF80(missile.SpeedCur)), distance))
+	missile.MovementForce.X = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(dx, objectForceMemory32_52DF80(missile.SpeedCur)), distance))
+	missile.MovementForce.Y = experienceSpill32TowardZero(objectForceDiv53_52DF80(objectForceMul53_52DF80(dy, objectForceMemory32_52DF80(missile.SpeedCur)), distance))
 }
 
 func (s *Server) AntiSpellTargetState53BD10() *AntiSpellTargetState53BD10 {

@@ -13,9 +13,9 @@ import (
 func TestSpellProjectileUpdate53B940TracksNativeTarget(t *testing.T) {
 	owner := new(Object)
 	source := new(Object)
-	target := &Object{PosVec: types.Ptf(13, 14)}
+	target := &Object{WorldPosition: types.Ptf(13, 14)}
 	update := &SpellProjectileUpdateData{Owner: owner, Target: target, Source: source, SpellID: 42}
-	missile := &Object{PosVec: types.Ptf(10, 10), VelVec: types.Ptf(-1, 0), SpeedCur: 10, LifetimeStartFrame: 10, UpdateData: unsafe.Pointer(update)}
+	missile := &Object{WorldPosition: types.Ptf(10, 10), HorizontalVelocity: types.Ptf(-1, 0), SpeedCur: 10, LifetimeStartFrame: 10, UpdateData: unsafe.Pointer(update)}
 	lifetimeCalls := 0
 	SpellProjectileUpdate53B940(missile, SpellProjectileUpdateRuntime53B940{
 		Frame:    func() uint32 { return 12 },
@@ -38,8 +38,8 @@ func TestSpellProjectileUpdate53B940TracksNativeTarget(t *testing.T) {
 		t.Fatalf("native pointers or lifetime changed: calls=%d owner=%p source=%p target=%p", lifetimeCalls, update.Owner, update.Source, update.Target)
 	}
 	want := types.Ptf(3*10/5.1, 4*10/5.1)
-	if math.Abs(float64(missile.ForceVec.X-want.X)) > 1e-5 || math.Abs(float64(missile.ForceVec.Y-want.Y)) > 1e-5 {
-		t.Fatalf("force = %v, want %v", missile.ForceVec, want)
+	if math.Abs(float64(missile.MovementForce.X-want.X)) > 1e-5 || math.Abs(float64(missile.MovementForce.Y-want.Y)) > 1e-5 {
+		t.Fatalf("force = %v, want %v", missile.MovementForce, want)
 	}
 	if got := math.Float32bits(missile.LinearDrag); got != 1063675494 {
 		t.Fatalf("drag bits = %#x", got)
@@ -50,9 +50,9 @@ func TestSpellProjectileUpdate53B940ClearsDestroyedPointersAndRetargets(t *testi
 	owner := &Object{ObjFlags: object.FlagDestroyed}
 	source := &Object{ObjFlags: object.FlagDestroyed}
 	deadTarget := &Object{ObjFlags: object.FlagDead}
-	newTarget := &Object{PosVec: types.Ptf(0, 10)}
+	newTarget := &Object{WorldPosition: types.Ptf(0, 10)}
 	update := &SpellProjectileUpdateData{Owner: owner, Target: deadTarget, Source: source, SpellID: 31}
-	missile := &Object{VelVec: types.Ptf(3, 4), SpeedCur: 10, LifetimeStartFrame: 10, StateFrame: 15, UpdateData: unsafe.Pointer(update)}
+	missile := &Object{HorizontalVelocity: types.Ptf(3, 4), SpeedCur: 10, LifetimeStartFrame: 10, StateFrame: 15, UpdateData: unsafe.Pointer(update)}
 	frame := uint32(20)
 	searches := 0
 	lifetimeKeys := []string{}
@@ -80,22 +80,22 @@ func TestSpellProjectileUpdate53B940ClearsDestroyedPointersAndRetargets(t *testi
 	if len(lifetimeKeys) != 1 || lifetimeKeys[0] != "TargetedSpellLifetime" {
 		t.Fatalf("first lifetime key = %v", lifetimeKeys)
 	}
-	if want := types.Ptf(3*10/5.1, 4*10/5.1); math.Abs(float64(missile.ForceVec.X-want.X)) > 1e-5 || math.Abs(float64(missile.ForceVec.Y-want.Y)) > 1e-5 {
-		t.Fatalf("untargeted force = %v, want %v", missile.ForceVec, want)
+	if want := types.Ptf(3*10/5.1, 4*10/5.1); math.Abs(float64(missile.MovementForce.X-want.X)) > 1e-5 || math.Abs(float64(missile.MovementForce.Y-want.Y)) > 1e-5 {
+		t.Fatalf("untargeted force = %v, want %v", missile.MovementForce, want)
 	}
 	frame = 23
 	SpellProjectileUpdate53B940(missile, runtime)
 	if len(lifetimeKeys) != 2 || lifetimeKeys[1] != "UnTargetedSpellLifetime" {
 		t.Fatalf("second lifetime key = %v", lifetimeKeys)
 	}
-	if searches != 1 || update.Target != newTarget || missile.StateFrame != 23 || missile.ForceVec.Y < 9.8 {
-		t.Fatalf("retarget state = searches=%d target=%p frame=%d force=%v", searches, update.Target, missile.StateFrame, missile.ForceVec)
+	if searches != 1 || update.Target != newTarget || missile.StateFrame != 23 || missile.MovementForce.Y < 9.8 {
+		t.Fatalf("retarget state = searches=%d target=%p frame=%d force=%v", searches, update.Target, missile.StateFrame, missile.MovementForce)
 	}
 }
 
 func TestSpellProjectileUpdate53B940ExpiresAfterRoundedUntargetedLifetime(t *testing.T) {
 	update := &SpellProjectileUpdateData{}
-	missile := &Object{PosVec: types.Ptf(8, 9), LifetimeStartFrame: 10, StateFrame: 12, UpdateData: unsafe.Pointer(update)}
+	missile := &Object{WorldPosition: types.Ptf(8, 9), LifetimeStartFrame: 10, StateFrame: 12, UpdateData: unsafe.Pointer(update)}
 	frame := uint32(12)
 	var calls []string
 	runtime := SpellProjectileUpdateRuntime53B940{
@@ -109,7 +109,7 @@ func TestSpellProjectileUpdate53B940ExpiresAfterRoundedUntargetedLifetime(t *tes
 		},
 		SearchTarget: func(*Object, *Object, uint32) *Object { t.Fatal("unexpected search"); return nil },
 		SendPointFX: func(pos types.Pointf) {
-			if pos != missile.PosVec {
+			if pos != missile.WorldPosition {
 				t.Fatalf("point FX position = %v", pos)
 			}
 			calls = append(calls, "point FX")

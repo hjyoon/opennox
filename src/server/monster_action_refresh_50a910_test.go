@@ -77,7 +77,7 @@ func TestMonsterActionRefresh50A910ClearsDestroyedPointers(t *testing.T) {
 func TestMonsterActionRefresh50A910RefreshesTrackedPositions(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	target := monsterActionTestObject50A910(t)
-	target.PosVec = types.Pointf{X: 12.5, Y: -7.25}
+	target.WorldPosition = types.Pointf{X: 12.5, Y: -7.25}
 	update := unit.UpdateDataMonster()
 	update.CurrentEnemy = target
 	update.AIStackIndex = 3
@@ -98,7 +98,7 @@ func TestMonsterActionRefresh50A910RefreshesTrackedPositions(t *testing.T) {
 	if calls != 2 {
 		t.Fatalf("canInteract calls = %d, want 2", calls)
 	}
-	wantX, wantY := uintptr(math.Float32bits(target.PosVec.X)), uintptr(math.Float32bits(target.PosVec.Y))
+	wantX, wantY := uintptr(math.Float32bits(target.WorldPosition.X)), uintptr(math.Float32bits(target.WorldPosition.Y))
 	for i := range update.AIStack[:4] {
 		if item := &update.AIStack[i]; item.Args[0] != wantX || item.Args[1] != wantY {
 			t.Errorf("stack %d position = %#x/%#x, want %#x/%#x", i, item.Args[0], item.Args[1], wantX, wantY)

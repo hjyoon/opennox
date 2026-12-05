@@ -142,7 +142,7 @@ func e2eWarriorLaneClear(unit *server.Object, from, to types.Pointf) bool {
 		default:
 			continue
 		}
-		if !e2eWarriorLaneMissesCircle(from, to, obj.PosVec, radius+unit.Shape.Circle.Radius+4) {
+		if !e2eWarriorLaneMissesCircle(from, to, obj.WorldPosition, radius+unit.Shape.Circle.Radius+4) {
 			return false
 		}
 	}
@@ -208,7 +208,7 @@ func (f *e2eWarriorAbilityFixture) target(typeID string, pos types.Pointf) *serv
 	obj.MonsterPushAction(ai.ACTION_WAIT, noxServer.Frame()+250000)
 	f.targets = append(f.targets, obj)
 	e2eLog.Printf("WARRIOR TARGET: ability=%s type=%s class=%#x subclass=%#x status=%#x flags=%#x pos=%v", f.ability,
-		typeID, uint32(obj.Class()), uint32(obj.SubClass()), uint32(obj.UpdateDataMonster().StatusFlags), uint32(obj.ObjFlags), obj.PosVec)
+		typeID, uint32(obj.Class()), uint32(obj.SubClass()), uint32(obj.UpdateDataMonster().StatusFlags), uint32(obj.ObjFlags), obj.WorldPosition)
 	return obj
 }
 
@@ -236,7 +236,7 @@ func (f *e2eWarriorAbilityFixture) prepare() {
 	// Assign only the quickbar slot through its existing UI setter. Activation
 	// below uses real keyboard input and MSG_TRY_ABILITY, never abilities.Do.
 	legacy.Nox_xxx_quickBarSetSpell(int(f.ability), int(f.ability)-1)
-	original := unit.PosVec
+	original := unit.WorldPosition
 	pos, direction, err := e2eWarriorAbilityArena(original, unit.Shape.Circle.Radius+4, func(from, to types.Pointf) bool {
 		return e2eWarriorLaneClear(unit, from, to)
 	})
@@ -245,9 +245,9 @@ func (f *e2eWarriorAbilityFixture) prepare() {
 		return
 	}
 	asObjectS(unit).SetPos(pos)
-	unit.VelVec, unit.ForceVec, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
-	f.origin, f.playerHealth = unit.PosVec, unit.HealthData.Cur
-	targetPos := unit.PosVec.Add(direction.Mul(112))
+	unit.HorizontalVelocity, unit.MovementForce, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.origin, f.playerHealth = unit.WorldPosition, unit.HealthData.Cur
+	targetPos := unit.WorldPosition.Add(direction.Mul(112))
 	f.targetOrigin = targetPos
 	switch f.ability {
 	case server.AbilityBerserk, server.AbilityHarpoon:
@@ -265,7 +265,7 @@ func (f *e2eWarriorAbilityFixture) prepare() {
 			}
 			// A durable test target isolates ability damage from the death path.
 			asObjectS(target).SetMaxHealth(2000)
-			f.health, f.targetOrigin = target.HealthData.Cur, target.PosVec
+			f.health, f.targetOrigin = target.HealthData.Cur, target.WorldPosition
 			if f.npcHarpoon {
 				ud := target.UpdateDataMonster()
 				armor, carry := math.Float32frombits(ud.ArmorAbsorptionBits), math.Float32frombits(ud.DamageCarryBits)
@@ -298,8 +298,8 @@ func (f *e2eWarriorAbilityFixture) prepare() {
 			return
 		}
 		caster := f.target("Necromancer", targetPos)
-		stunnable := f.target(stunnableType, unit.PosVec.Add(direction.Mul(70)))
-		f.target("Necromancer", unit.PosVec.Add(direction.Mul(420)))
+		stunnable := f.target(stunnableType, unit.WorldPosition.Add(direction.Mul(70)))
+		f.target("Necromancer", unit.WorldPosition.Add(direction.Mul(420)))
 		if caster != nil && !caster.UpdateDataMonster().StatusFlags.Has(object.MonStatusCanCastSpells) ||
 			stunnable != nil && !stunnable.MonsterClass().Has(object.MonsterWarcryStun) {
 			e2eError(fmt.Errorf("stock Warcry targets lack spellcaster/stunnable status"))
@@ -347,11 +347,11 @@ func (f *e2eWarriorAbilityFixture) effectReady() bool {
 		var targets []string
 		for _, target := range f.targets {
 			if e2eObjectInWorld(target) {
-				targets = append(targets, fmt.Sprintf("%s health=%d/%d flags=%#x buffs=%#x pos=%v", target.ObjectTypeC().ID(), target.HealthData.Cur, target.HealthData.Max, uint32(target.ObjFlags), target.Buffs, target.PosVec))
+				targets = append(targets, fmt.Sprintf("%s health=%d/%d flags=%#x buffs=%#x pos=%v", target.ObjectTypeC().ID(), target.HealthData.Cur, target.HealthData.Max, uint32(target.ObjFlags), target.Buffs, target.WorldPosition))
 			}
 		}
 		e2eLog.Printf("WARRIOR EFFECT WAIT: ability=%s frame=%d state=%d direction=%d cursor=%v health=%d/%d flags=%#x pos=%v velocity=%v record=%p HUD=%+v targets=%v", f.ability, now,
-			f.unit.UpdateDataPlayer().State, f.unit.Direction1, f.unit.ControllingPlayer().CursorVec, f.unit.HealthData.Cur, f.unit.HealthData.Max, uint32(f.unit.ObjFlags), f.unit.PosVec, f.unit.VelVec, f.record(), hud, targets)
+			f.unit.UpdateDataPlayer().State, f.unit.Direction1, f.unit.ControllingPlayer().CursorVec, f.unit.HealthData.Cur, f.unit.HealthData.Max, uint32(f.unit.ObjFlags), f.unit.WorldPosition, f.unit.HorizontalVelocity, f.record(), hud, targets)
 	}
 	// Stock HarpoonDuration is zero: 004FBB70 allocates no timed record and
 	// the HUD reports cooldown, not an active enchant. Observe its live bolt.
@@ -369,7 +369,7 @@ func (f *e2eWarriorAbilityFixture) effectReady() bool {
 		// GAME.EXE 004E8555 jumps over pain/stun for a live unit hit. The
 		// self-damage path is for qualifying wall/solid-prop impacts instead.
 		return len(f.targets) == 1 && f.targets[0].HealthData.Cur < f.health && f.unit.HealthData.Cur == f.playerHealth &&
-			math.Hypot(float64(f.unit.PosVec.X-f.origin.X), float64(f.unit.PosVec.Y-f.origin.Y)) > 10
+			math.Hypot(float64(f.unit.WorldPosition.X-f.origin.X), float64(f.unit.WorldPosition.Y-f.origin.Y)) > 10
 	case server.AbilityWarcry:
 		return len(f.targets) == 3 && f.targets[0].HasEnchant(server.ENCHANT_ANTI_MAGIC) &&
 			f.targets[1].HasEnchant(server.ENCHANT_HELD) && !f.targets[2].HasEnchant(server.ENCHANT_ANTI_MAGIC) && !f.targets[2].HasEnchant(server.ENCHANT_HELD)
@@ -405,7 +405,7 @@ func (f *e2eWarriorAbilityFixture) effectReady() bool {
 				e2eLog.Printf("WARRIOR HARPOON ATTACHED: owner=%p bolt=%p target=%p health=%d->%d frame=%d", f.unit, update.HarpoonBolt, update.HarpoonTarget, f.health, f.targets[0].HealthData.Cur, noxServer.Frame())
 			}
 		}
-		return f.harpoonSeen && math.Hypot(float64(f.targets[0].PosVec.X-f.targetOrigin.X), float64(f.targets[0].PosVec.Y-f.targetOrigin.Y)) > 8
+		return f.harpoonSeen && math.Hypot(float64(f.targets[0].WorldPosition.X-f.targetOrigin.X), float64(f.targets[0].WorldPosition.Y-f.targetOrigin.Y)) > 8
 	case server.AbilityTreadLightly, server.AbilityInfravis:
 		enchant := server.ENCHANT_SNEAK
 		visible := len(f.targets) == 1 && !noxServer.CanSee(f.targets[0], f.unit, 0)
@@ -498,9 +498,9 @@ func (sc *e2eScenario) CheckWarriorAbility(ability server.Ability, name string, 
 		sc.addWhen(0, label+" wait for real gameplay effect", 240, f.effectReady, func() {
 			var targets []string
 			for _, target := range f.targets {
-				targets = append(targets, fmt.Sprintf("%s health=%d/%d buffs=%#x pos=%v", target.ObjectTypeC().ID(), target.HealthData.Cur, target.HealthData.Max, target.Buffs, target.PosVec))
+				targets = append(targets, fmt.Sprintf("%s health=%d/%d buffs=%#x pos=%v", target.ObjectTypeC().ID(), target.HealthData.Cur, target.HealthData.Max, target.Buffs, target.WorldPosition))
 			}
-			e2eLog.Printf("WARRIOR EFFECT: ability=%s attempt=%d frame=%d player-health=%d->%d player-pos=%v->%v targets=%v HUD-active-seen=%t", ability, attempt, noxServer.Frame(), f.playerHealth, f.unit.HealthData.Cur, f.origin, f.unit.PosVec, targets, f.hudActiveSeen)
+			e2eLog.Printf("WARRIOR EFFECT: ability=%s attempt=%d frame=%d player-health=%d->%d player-pos=%v->%v targets=%v HUD-active-seen=%t", ability, attempt, noxServer.Frame(), f.playerHealth, f.unit.HealthData.Cur, f.origin, f.unit.WorldPosition, targets, f.hudActiveSeen)
 		})
 		if !f.npcHarpoon {
 			sc.Screen(label + " effect")
@@ -529,14 +529,14 @@ func (sc *e2eScenario) CheckWarriorAbility(ability server.Ability, name string, 
 			sc.Input(0, label+" walk by real mouse input while sneaking", &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
 			sc.addWhen(0, label+" verify movement preserves sneaking", 120, func() bool {
 				return f.unit.UpdateDataPlayer().State == server.PlayerStateWalk &&
-					math.Hypot(float64(f.unit.PosVec.X-f.origin.X), float64(f.unit.PosVec.Y-f.origin.Y)) > 8
+					math.Hypot(float64(f.unit.WorldPosition.X-f.origin.X), float64(f.unit.WorldPosition.Y-f.origin.Y)) > 8
 			}, func() {
 				client := noxClient.ClientPlayerUnit()
 				if !f.unit.HasEnchant(server.ENCHANT_SNEAK) || client == nil || !client.HasEnchant(server.ENCHANT_SNEAK) ||
 					f.observeHUD().Active&(1<<ability) == 0 || noxServer.CanSee(f.targets[0], f.unit, 0) {
 					e2eError(fmt.Errorf("Tread Lightly lost its effect during an ordinary walk"))
 				}
-				e2eLog.Printf("WARRIOR SNEAK WALK: attempt=%d frame=%d pos=%v->%v state=%d", attempt, noxServer.Frame(), f.origin, f.unit.PosVec, f.unit.UpdateDataPlayer().State)
+				e2eLog.Printf("WARRIOR SNEAK WALK: attempt=%d frame=%d pos=%v->%v state=%d", attempt, noxServer.Frame(), f.origin, f.unit.WorldPosition, f.unit.UpdateDataPlayer().State)
 			})
 			sc.Input(0, label+" attack by real mouse input to end sneaking", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true})
 			sc.Input(1, "", &seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: false}, &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: false})

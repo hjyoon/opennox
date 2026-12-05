@@ -50,10 +50,10 @@ func crownUpdateNative53E1D0(
 				return obj.Shape.Circle.Radius
 			},
 			loadPosX: func(obj *Object) float32 {
-				return obj.PosVec.X
+				return obj.WorldPosition.X
 			},
 			loadPosY: func(obj *Object) float32 {
-				return obj.PosVec.Y
+				return obj.WorldPosition.Y
 			},
 			loadDirection: func(obj *Object) int16 {
 				return int16(obj.Direction1)

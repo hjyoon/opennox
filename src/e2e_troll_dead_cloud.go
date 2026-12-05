@@ -91,7 +91,7 @@ func init() {
 
 func (f *e2eTrollCloudFixture) prepare() {
 	f.host = noxServer.Players.HostUnit()
-	f.original = f.host.PosVec
+	f.original = f.host.WorldPosition
 	origin, direction, err := e2eWarriorAbilityArena(f.original, f.host.Shape.Circle.Radius+40,
 		func(from, to types.Pointf) bool { return e2eWarriorLaneClear(f.host, from, to) })
 	if err != nil {
@@ -145,7 +145,7 @@ func (f *e2eTrollCloudFixture) prepare() {
 		return
 	}
 	asObjectS(f.host).SetPos(origin.Sub(direction.Mul(48)))
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, unit := range append(units, f.host) {
 			if uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 || uintptr(unit.UpdateData) <= math.MaxUint32 ||
@@ -289,7 +289,7 @@ func (f *e2eTrollCloudFixture) discover() {
 		}
 		data := (*server.ToxicCloudUpdateData)(obj.UpdateData)
 		if f.cloud != nil || !e2eObjectInWorld(obj) || obj.ObjOwner != f.source || data == nil ||
-			data.Duration > f.expected || data.Duration < f.expected-1 || obj.PosVec.Sub(f.source.PosVec).Len() > .01 ||
+			data.Duration > f.expected || data.Duration < f.expected-1 || obj.WorldPosition.Sub(f.source.WorldPosition).Len() > .01 ||
 			obj.FindOwnerChainPlayer() != f.source || !f.source.Flags().Has(object.FlagAllowOverlap) {
 			e2eError(fmt.Errorf("natural Troll cloud creation/owner/duration differs: %p", obj))
 			return
@@ -300,12 +300,12 @@ func (f *e2eTrollCloudFixture) discover() {
 		}
 		f.cloud, f.wire, f.scriptID, f.previous = obj, obj.NetCode, obj.ScriptIDVal, data.Duration
 		side := types.Ptf(-f.direction.Y, f.direction.X)
-		positions := []types.Pointf{obj.PosVec.Add(f.direction.Mul(25)), obj.PosVec.Sub(f.direction.Mul(25)), obj.PosVec.Add(side.Mul(25))}
+		positions := []types.Pointf{obj.WorldPosition.Add(f.direction.Mul(25)), obj.WorldPosition.Sub(f.direction.Mul(25)), obj.WorldPosition.Add(side.Mul(25))}
 		for i, victim := range f.victims {
 			asObjectS(victim.unit).SetPos(positions[i])
-			victim.unit.VelVec, victim.unit.ForceVec, victim.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+			victim.unit.HorizontalVelocity, victim.unit.MovementForce, victim.unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 		}
-		asObjectS(f.immune).SetPos(obj.PosVec.Sub(side.Mul(25)))
+		asObjectS(f.immune).SetPos(obj.WorldPosition.Sub(side.Mul(25)))
 		e2eLog.Printf("TROLL CLOUD CREATED: cloud=%p update=%p source=%p owner-chain=%p duration=%d configured=%d radius=35 sound=1 corpse=natural-overlap", obj, obj.UpdateData, f.source, obj.FindOwnerChainPlayer(), data.Duration, f.expected)
 	}
 }
@@ -381,5 +381,5 @@ func (f *e2eTrollCloudFixture) finish() {
 		noxServer.DelayedDelete(unit)
 	}
 	asObjectS(f.host).SetPos(f.original)
-	f.host.VelVec, f.host.ForceVec, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
+	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }

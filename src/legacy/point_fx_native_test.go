@@ -321,7 +321,7 @@ func TestPointFXNativeDefaultNetwork(t *testing.T) {
 		}
 		for route := 0; route < 3; route++ {
 			pointFXWriteBits(raw, 0x1000, c.Input.Position)
-			receiver.PlayerUnit.PosVec = *point
+			receiver.PlayerUnit.WorldPosition = *point
 			if got := pointFXActualCall(route, pointFXRoot(t, c.Input.Root), byte(c.Input.Op), byte(c.Input.Subtype), point); got != 0 {
 				t.Fatalf("canonical network return%d", got)
 			}

@@ -49,7 +49,7 @@ func LifetimeEffectUpdateRaw53CC90(kind LifetimeEffectKind53CC90, source *Object
 	case LifetimeEffectDeathBallFragment53D220:
 		age := int32(h.Frame() - source.LifetimeStartFrame)
 		if age > 10 {
-			h.DamageAround(&source.PosVec, 25, 0, 20, object.DamageCrush, source, nil)
+			h.DamageAround(&source.WorldPosition, 25, 0, 20, object.DamageCrush, source, nil)
 		}
 		// Both original JLE branches compare signed DWORDs, including FPS overflow.
 		if age > int32(2*h.FPS()) {
@@ -80,18 +80,18 @@ func LifetimeEffectUpdateRaw53CC90(kind LifetimeEffectKind53CC90, source *Object
 	case LifetimeEffectFist53D400:
 		if (source.Elevation <= 0 || math.IsNaN(float64(source.Elevation))) && int32(source.ObjFlags) >= 0 {
 			h.Audio(sound.ID(48), source)
-			h.Scorch(&source.PosVec, 2)
-			x := objectForceAdd53_52DF80(objectForceMemory32_52DF80(source.Shape.Circle.Radius), objectForceMemory32_52DF80(source.PosVec.X))
+			h.Scorch(&source.WorldPosition, 2)
+			x := objectForceAdd53_52DF80(objectForceMemory32_52DF80(source.Shape.Circle.Radius), objectForceMemory32_52DF80(source.WorldPosition.X))
 			source.ObjFlags |= object.FlagMarked
-			point := types.Ptf(experienceSpill32TowardZero(x), source.PosVec.Y)
+			point := types.Ptf(experienceSpill32TowardZero(x), source.WorldPosition.Y)
 			h.PointFX(138, &point)
-			x = objectForceSub53_52DF80(float64(source.PosVec.X), objectForceMemory32_52DF80(source.Shape.Circle.Radius))
-			point = types.Ptf(experienceSpill32TowardZero(x), source.PosVec.Y)
+			x = objectForceSub53_52DF80(float64(source.WorldPosition.X), objectForceMemory32_52DF80(source.Shape.Circle.Radius))
+			point = types.Ptf(experienceSpill32TowardZero(x), source.WorldPosition.Y)
 			h.PointFX(138, &point)
-			y := objectForceAdd53_52DF80(objectForceMemory32_52DF80(source.Shape.Circle.Radius), objectForceMemory32_52DF80(source.PosVec.Y))
-			point = types.Ptf(source.PosVec.X, experienceSpill32TowardZero(y))
+			y := objectForceAdd53_52DF80(objectForceMemory32_52DF80(source.Shape.Circle.Radius), objectForceMemory32_52DF80(source.WorldPosition.Y))
+			point = types.Ptf(source.WorldPosition.X, experienceSpill32TowardZero(y))
 			h.PointFX(138, &point)
-			h.Earthquake(&source.PosVec, 30)
+			h.Earthquake(&source.WorldPosition, 30)
 		}
 		if source.Elevation >= 200 && int32(source.ObjFlags) < 0 {
 			h.DelayedDelete(source)
@@ -104,12 +104,12 @@ func LifetimeEffectUpdateRaw53CC90(kind LifetimeEffectKind53CC90, source *Object
 			h.DelayedDelete(source)
 			return
 		}
-		ray := types.Rectf{Min: source.ReferencePos, Max: source.PosVec}
+		ray := types.Rectf{Min: source.ReferencePos, Max: source.WorldPosition}
 		if !h.TraceRay(&ray, MapTraceIncludeDoors|MapTraceSightBlockingWallsOnly) {
 			h.DelayedDelete(source)
 			return
 		}
-		if h.Frame()-source.LifetimeStartFrame > 3 && flameCleanseEqual53D510(source.PrevPos.X, source.PosVec.X) && flameCleanseEqual53D510(source.PrevPos.Y, source.PosVec.Y) {
+		if h.Frame()-source.LifetimeStartFrame > 3 && flameCleanseEqual53D510(source.PreviousPosition.X, source.WorldPosition.X) && flameCleanseEqual53D510(source.PreviousPosition.Y, source.WorldPosition.Y) {
 			h.DelayedDelete(source)
 		}
 	default:
@@ -144,7 +144,7 @@ func lifetimeTelekinesis53D330(source *Object, h LifetimeEffectRuntime53CC90, gu
 		return
 	}
 	point := lifetimeCursorPoint53D270(update)
-	ray := types.Rectf{Min: owner.PosVec, Max: point}
+	ray := types.Rectf{Min: owner.WorldPosition, Max: point}
 	if h.TraceRay(&ray, MapTraceIncludeDoors|MapTraceIgnoreWindows) {
 		h.Move(source, &ray.Max)
 	}

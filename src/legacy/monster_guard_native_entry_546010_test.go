@@ -31,11 +31,11 @@ func TestMonsterGuardNextPublicCNative546010(t *testing.T) {
 	s, unit, update, missile := monsterMainBlockLegacyFixture547210(t)
 	s.SetFrame(1401)
 	unit.NetCode, unit.Buffs = 0, 1<<29
-	unit.PrevPos = unit.PosVec
+	unit.PreviousPosition = unit.WorldPosition
 	update.Aggression, update.CurrentEnemy = 0.5, nil
 	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_GUARD)
-	update.AIStack[0].SetArgs(unit.PosVec, uint32(0))
+	update.AIStack[0].SetArgs(unit.WorldPosition, uint32(0))
 	beforeUnit, beforeUpdate, beforeHealth, beforeMissile := *unit, *update, *unit.HealthData, *missile
 	s.AI.StackChanged = false
 	action, ok := server.GetAIAction(ai.ACTION_GUARD).(cgoAIAction)

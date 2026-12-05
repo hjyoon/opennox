@@ -62,8 +62,8 @@ func TestMonsterFacingNextPublicCEntriesNative545210(t *testing.T) {
 	t.Cleanup(s.Objs.FreeObjects)
 	unit, target := s.Objs.NewObject(&server.ObjectType{}), s.Objs.NewObject(&server.ObjectType{})
 	unit.ObjClass, unit.ObjFlags = object.ClassMonster, 0
-	unit.PosVec, unit.Direction1, unit.Direction2 = types.Ptf(10, 20), 0, 0
-	target.PosVec = types.Ptf(10, 120)
+	unit.WorldPosition, unit.Direction1, unit.Direction2 = types.Ptf(10, 20), 0, 0
+	target.WorldPosition = types.Ptf(10, 120)
 	type guarded struct {
 		Before [32]byte
 		Update server.MonsterUpdateData

@@ -31,7 +31,7 @@ func TestUnitBanishNativeLayout5017F0(t *testing.T) {
 		{"Object size", unsafe.Sizeof(Object{}), wantSize},
 		{"Object.TypeInd", unsafe.Offsetof(Object{}.TypeInd), wantType},
 		{"Object.TypeInd size", unsafe.Sizeof(Object{}.TypeInd), 2},
-		{"Object.PosVec", unsafe.Offsetof(Object{}.PosVec), wantPosition},
+		{"Object.PosVec", unsafe.Offsetof(Object{}.WorldPosition), wantPosition},
 		{"Object.InvNextItem", unsafe.Offsetof(Object{}.InvNextItem), wantNext},
 		{"Object.InvFirstItem", unsafe.Offsetof(Object{}.InvFirstItem), wantFirst},
 	}
@@ -46,13 +46,13 @@ func TestUnitBanishNative5017F0PreservesPointersAndLivePosition(t *testing.T) {
 	replacement := &Object{TypeInd: 8}
 	second := &Object{TypeInd: 8}
 	first := &Object{TypeInd: 7, InvNextItem: second}
-	unit := &Object{InvFirstItem: first, PosVec: types.Ptf(12.5, -7.25)}
+	unit := &Object{InvFirstItem: first, WorldPosition: types.Ptf(12.5, -7.25)}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for name, pointer := range map[string]unsafe.Pointer{
 			"unit":        unsafe.Pointer(unit),
 			"first":       unsafe.Pointer(first),
 			"second":      unsafe.Pointer(second),
-			"position":    unsafe.Pointer(&unit.PosVec),
+			"position":    unsafe.Pointer(&unit.WorldPosition),
 			"replacement": unsafe.Pointer(replacement),
 		} {
 			if uintptr(pointer) <= math.MaxUint32 {
@@ -80,7 +80,7 @@ func TestUnitBanishNative5017F0PreservesPointersAndLivePosition(t *testing.T) {
 				first.InvNextItem = replacement
 				cache = 8
 			case second:
-				unit.PosVec = changedPosition
+				unit.WorldPosition = changedPosition
 			}
 		},
 		sendPointFX: func(code uint8, position *types.Pointf) {
@@ -97,9 +97,9 @@ func TestUnitBanishNative5017F0PreservesPointersAndLivePosition(t *testing.T) {
 			t.Errorf("deleted[%d] = %p, want %p", index, deleted[index], wantDeleted[index])
 		}
 	}
-	if fxCode != unitBanishBlueSparks5017F0 || fxPosition != &unit.PosVec || *fxPosition != changedPosition {
+	if fxCode != unitBanishBlueSparks5017F0 || fxPosition != &unit.WorldPosition || *fxPosition != changedPosition {
 		t.Fatalf("FX = %#x/%p/%v, want %#x/%p/%v",
-			fxCode, fxPosition, *fxPosition, unitBanishBlueSparks5017F0, &unit.PosVec, changedPosition)
+			fxCode, fxPosition, *fxPosition, unitBanishBlueSparks5017F0, &unit.WorldPosition, changedPosition)
 	}
 	if first.InvNextItem != replacement {
 		t.Fatalf("first live successor = %p, want callback replacement %p", first.InvNextItem, replacement)
@@ -131,7 +131,7 @@ func TestUnitBanishServerDeps5017F0UseDedicatedFixedWidthCache(t *testing.T) {
 
 func TestServerBanishUnit5017F0RoutesCallbacksWithoutDeathEvent(t *testing.T) {
 	item := &Object{TypeInd: 7}
-	unit := &Object{TypeInd: 99, InvFirstItem: item, PosVec: types.Ptf(300.5, 400.75)}
+	unit := &Object{TypeInd: 99, InvFirstItem: item, WorldPosition: types.Ptf(300.5, 400.75)}
 	s := new(Server)
 	s.Types.fast.banishGlyph5017F0 = 7
 	var deleted []*Object
@@ -148,7 +148,7 @@ func TestServerBanishUnit5017F0RoutesCallbacksWithoutDeathEvent(t *testing.T) {
 	if len(deleted) != 2 || deleted[0] != item || deleted[1] != unit {
 		t.Fatalf("deleted = %v, want [%p %p]", deleted, item, unit)
 	}
-	if fx != netmsg.MSG_FX_BLUE_SPARKS || position != unit.PosVec {
-		t.Fatalf("FX = %#x/%v, want %#x/%v", fx, position, netmsg.MSG_FX_BLUE_SPARKS, unit.PosVec)
+	if fx != netmsg.MSG_FX_BLUE_SPARKS || position != unit.WorldPosition {
+		t.Fatalf("FX = %#x/%v, want %#x/%v", fx, position, netmsg.MSG_FX_BLUE_SPARKS, unit.WorldPosition)
 	}
 }

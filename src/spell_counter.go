@@ -19,7 +19,7 @@ func dispelMissile_52BC90(missile *server.Object) {
 	if missile.Flags().Has(object.FlagDestroyed) {
 		return
 	}
-	s.SendPointFX_522FF0(netmsg.MSG_FX_COUNTERSPELL_EXPLOSION, missile.PosVec)
+	s.SendPointFX_522FF0(netmsg.MSG_FX_COUNTERSPELL_EXPLOSION, missile.WorldPosition)
 	switch int(missile.TypeInd) {
 	case s.Types.MagicID():
 		obj.Delete()
@@ -39,7 +39,7 @@ func castCounterspell_52BBB0(spellID spell.ID, source, owner, castingObject *ser
 	s := noxServer
 	radius := s.Balance.Float("CounterspellRange")
 	def := s.Spells.DefByInd(spellID)
-	s.Map.EachMissileInCircle(castingObject.PosVec, float32(radius), func(missile *server.Object) bool {
+	s.Map.EachMissileInCircle(castingObject.WorldPosition, float32(radius), func(missile *server.Object) bool {
 		dispelMissile_52BC90(missile)
 		return true
 	})
@@ -47,14 +47,14 @@ func castCounterspell_52BBB0(spellID spell.ID, source, owner, castingObject *ser
 		durationSpell := spell.ID(record.Spell)
 		if s.Spells.HasFlags(durationSpell, things.SpellCanCounter) &&
 			(record.StateFlags&server.DurationSpellCastFromWand == 0 || durationSpell == spell.SPELL_CHAIN_LIGHTNING) {
-			dx := float64(record.CastOrigin.X - castingObject.PosVec.X)
-			dy := float64(record.CastOrigin.Y - castingObject.PosVec.Y)
+			dx := float64(record.CastOrigin.X - castingObject.WorldPosition.X)
+			dy := float64(record.CastOrigin.Y - castingObject.WorldPosition.Y)
 			if dy*dy+dx*dx <= radius*radius {
 				s.Spells.Dur.CancelSpell(record)
 			}
 		}
 	}
-	s.Map.EachObjInCircle(castingObject.PosVec, float32(radius), func(target *server.Object) bool {
+	s.Map.EachObjInCircle(castingObject.WorldPosition, float32(radius), func(target *server.Object) bool {
 		sentDispelEffect := false
 		if target != castingObject && target.ObjFlags&(object.FlagDestroyed|object.FlagDead) == 0 {
 			for enc := server.EnchantID(0); enc < 32; enc++ {
@@ -69,7 +69,7 @@ func castCounterspell_52BBB0(spellID spell.ID, source, owner, castingObject *ser
 					continue
 				}
 				if !sentDispelEffect {
-					s.SendPointFX_522FF0(netmsg.MSG_FX_COUNTERSPELL_EXPLOSION, target.PosVec)
+					s.SendPointFX_522FF0(netmsg.MSG_FX_COUNTERSPELL_EXPLOSION, target.WorldPosition)
 					sentDispelEffect = true
 				}
 				asObjectS(target).DisableEnchant(enc)

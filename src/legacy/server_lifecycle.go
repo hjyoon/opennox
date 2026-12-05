@@ -13,6 +13,7 @@ import (
 )
 
 const (
+	serverSessionLatchOffset_74E670    = 1548508 // GAME.EXE 0x4D1660 clears this word at session initialization.
 	questDefaultItemFlagsOffset_748314 = 1523072 // GAME.EXE 0x4CFDF4 stores the default item flags.
 	ScavengerTreasureGoalOffset_74E684 = 1548528 // GAME.EXE 0x4D1600 reads the configured treasure goal.
 )
@@ -62,7 +63,9 @@ func CopyGameSettingsRecord_4165F0(sourceIndex, destinationIndex int) {
 	copyGameSettingsRecord_4165F0(int32(sourceIndex), int32(destinationIndex))
 }
 func WOLGameListingUpdatePending_416650() int { return int(wolGameListingUpdatePending_416650()) }
-func Sub_4D15C0()                             { *memmap.PtrUint32(0x5d4594, 1548508) = 0 }
+func ResetServerSessionLatch_4D15C0() {
+	*memmap.PtrUint32(0x5d4594, serverSessionLatchOffset_74E670) = 0
+}
 func ResetScavengerTreasureGoal_4D1610() {
 	*memmap.PtrUint32(0x5d4594, ScavengerTreasureGoalOffset_74E684) = 0
 }

@@ -10,7 +10,7 @@ import (
 func TestRemoteConsoleGrantsNativeLifetime4D11A0(t *testing.T) {
 	world := objectStatusTestServer(t, 3)
 	sub_4D11D0()
-	flag := memmap.PtrUint32(0x5D4594, 1548504)
+	flag := memmap.PtrUint32(0x5D4594, remoteConsoleGrantsInitializedOffset_74E66C)
 	old := *flag
 	*flag = 0
 	t.Cleanup(func() {

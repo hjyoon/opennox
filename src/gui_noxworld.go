@@ -891,14 +891,14 @@ func showNoxWorldPlayerSelection(quest bool) error {
 		hasPlayer = legacy.Nox_client_countPlayerFiles04_4DC7D0() != 0
 	}
 	if hasPlayer {
-		legacy.Sub_4A7A70(1)
+		legacy.SetCharacterSelectionExtraPop_4A7A70(1)
 		if showCharacterSelectionLegacy_4A4DB0() == 0 {
 			return errors.New("cannot show character selection")
 		}
 		return nil
 	}
 
-	legacy.Sub_4A7A70(0)
+	legacy.SetCharacterSelectionExtraPop_4A7A70(0)
 	noxClient.GameAddStateCode(client.StateClassSelect)
 	if !noxClient.GameStateSwitch() {
 		return errors.New("cannot show class selection")

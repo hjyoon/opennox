@@ -60,7 +60,7 @@ func init() {
 	gui.RegisterState(client.StateMovies, "Movies", nox_game_rollLogoAndStart_4AB1F0)
 	gui.RegisterState(client.StateMainMenu, "MainMenu", showMainMenu_4A1C00)
 	gui.RegisterState(client.StateCharSelect, "CharSelect", func() bool {
-		legacy.Sub_4A7A70(1)
+		legacy.SetCharacterSelectionExtraPop_4A7A70(1)
 		return showCharacterSelection_4A4DB0()
 	})
 	noxCmdShow.Register(&console.Command{
@@ -1056,7 +1056,7 @@ func nox_game_guiInit_473680() error {
 		// This window is not present in Nox Demo and this must not prevent the game from booting
 		gameLog.Printf("failed to initialize GGOver.wnd")
 	}
-	if legacy.Sub_4BFC90() == 0 {
+	if legacy.LoadServerKeySharingWindow_4BFC90() == 0 {
 		// This window is not present in Nox Demo and this must not prevent the game from booting
 		gameLog.Printf("failed to initialize SKey.wnd")
 	}
@@ -1443,7 +1443,7 @@ func destroyGameplayWindows_473840() {
 	legacy.DestroyVoteWindow_48D450()
 	legacy.DestroyGameInputBindings_4C4220()
 	legacy.Nox_xxx_closeP2PTradeWnd_4C12A0()
-	legacy.Sub_4BFD10()
+	legacy.DestroyServerKeySharingWindow_4BFD10()
 	legacy.DestroyQuestGameOverWindow_49B490()
 	legacy.DestroyShopWindow_478F80()
 	legacy.DestroyNPCDialogWindow_479D10()

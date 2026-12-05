@@ -81,7 +81,7 @@ func sub_4A7A60(v C.int) C.int { SetColorSelectionUseDefaults_4A7A60(int(v)); re
 
 //export sub_4A7A70
 func sub_4A7A70(value C.int) C.int {
-	Sub_4A7A70(int(value))
+	SetCharacterSelectionExtraPop_4A7A70(int(value))
 	return value
 }
 

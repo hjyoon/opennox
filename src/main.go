@@ -394,7 +394,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	legacy.Nox_xxx_loadLook_415D50()
 	legacy.Nox_xxx_loadModifyers_4158C0()
 	initConsole(noxServer.Strings())
-	legacy.Sub_4D11A0()
+	legacy.InitRemoteConsoleGrants_4D11A0()
 	if !isDedicatedServer {
 		videoResizeView(image.Point{})
 		if err := noxClient.gameResetVideoMode(true, true); err != nil {
@@ -534,7 +534,7 @@ func cleanup() {
 	noxClient.ctrl.Reset()
 	Nox_strman_free_410020()
 	noxServer.NetList.Free()
-	legacy.Sub_4D11D0()
+	legacy.ClearRemoteConsoleGrants_4D11D0()
 	legacy.ClearMapCycle_4D0DA0()
 	noxServer.NetXfer.Reset(common.MaxPlayers)
 	legacy.Nox_common_maplist_free_4D0970()

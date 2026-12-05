@@ -8,34 +8,34 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var serverKeyWindow *gui.Window
-var serverKeyMode uint32
-var serverKeyProcC unsafe.Pointer
+var serverKeySharingWindow_716628 *gui.Window
+var serverKeySharingMode_716624 uint32
+var serverKeySharingProcC unsafe.Pointer
 
-func setServerKeyMode(mode int32) {
-	if serverKeyMode == 0 && mode == 1 {
+func setServerKeySharingMode_4BFB70(mode int32) {
+	if serverKeySharingMode_716624 == 0 && mode == 1 {
 		Nox_xxx_clientPlaySoundSpecial_452D80(1022, 100)
 	}
-	serverKeyMode = uint32(mode)
+	serverKeySharingMode_716624 = uint32(mode)
 }
 
-func serverKeyVisibleRequest(request uintptr) {
-	switch serverKeyMode {
+func requestServerKeySharingVisibility_4BFBB0(request uintptr) {
+	switch serverKeySharingMode_716624 {
 	case 0:
 		if request == 1 {
-			showServerKeyWindow()
-			setServerKeyMode(1)
+			showServerKeySharingWindow_4BFBF0()
+			setServerKeySharingMode_4BFB70(1)
 		}
 	case 1:
 		if request == 0 {
-			hideServerKeyWindow()
-			setServerKeyMode(0)
+			hideServerKeySharingWindow_4BFC70()
+			setServerKeySharingMode_4BFB70(0)
 		}
 	}
 }
 
-func showServerKeyWindow() {
-	root := serverKeyWindow
+func showServerKeySharingWindow_4BFBF0() {
+	root := serverKeySharingWindow_716628
 	if root == nil {
 		return
 	}
@@ -46,8 +46,8 @@ func showServerKeyWindow() {
 	GetClient().Cli().GUI.Focus(nil)
 }
 
-func hideServerKeyWindow() {
-	root := serverKeyWindow
+func hideServerKeySharingWindow_4BFC70() {
+	root := serverKeySharingWindow_716628
 	if root == nil {
 		return
 	}
@@ -55,48 +55,48 @@ func hideServerKeyWindow() {
 	GetClient().Cli().GUI.Focus(nil)
 }
 
-func Sub_4BFC90() int {
-	initialize := serverKeyEvent
-	if serverKeyProcC != nil {
-		initialize = gui.WrapFuncC(serverKeyProcC)
+func LoadServerKeySharingWindow_4BFC90() int {
+	initialize := serverKeySharingWindowEvent
+	if serverKeySharingProcC != nil {
+		initialize = gui.WrapFuncC(serverKeySharingProcC)
 	}
 	root := Nox_new_window_from_file("SKey.wnd", initialize)
-	serverKeyWindow = root
+	serverKeySharingWindow_716628 = root
 	if root == nil {
 		return 0
 	}
-	if serverKeyProcC != nil {
-		root.SetMessageProcC(serverKeyProcC)
+	if serverKeySharingProcC != nil {
+		root.SetMessageProcC(serverKeySharingProcC)
 	}
 	root.AddCleanup(func() {
-		if serverKeyWindow == root {
-			serverKeyWindow = nil
-			serverKeyMode = 0
+		if serverKeySharingWindow_716628 == root {
+			serverKeySharingWindow_716628 = nil
+			serverKeySharingMode_716624 = 0
 		}
 	})
-	setServerKeyMode(0)
-	hideServerKeyWindow()
+	setServerKeySharingMode_4BFB70(0)
+	hideServerKeySharingWindow_4BFC70()
 	return 1
 }
 
-func serverKeyEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+func serverKeySharingWindowEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	sender, _ := event.EventArgsC()
-	return gui.RawEventResp(handleServerKeyEvent(event.EventCode(), AsWindowP(alloc.PointerFromNativeWord(sender))))
+	return gui.RawEventResp(handleServerKeySharingEvent_4BFCD0(event.EventCode(), AsWindowP(alloc.PointerFromNativeWord(sender))))
 }
 
-func handleServerKeyEvent(event int, control *gui.Window) int {
+func handleServerKeySharingEvent_4BFCD0(event int, control *gui.Window) int {
 	if event == 16391 {
 		id := control.ID()
 		Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 		if id == 10803 {
-			hideServerKeyWindow()
+			hideServerKeySharingWindow_4BFC70()
 		}
 	}
 	return 0
 }
 
-func Sub_4BFD10() {
-	destroyClientWindow(serverKeyWindow)
-	serverKeyWindow = nil
-	setServerKeyMode(0)
+func DestroyServerKeySharingWindow_4BFD10() {
+	destroyClientWindow(serverKeySharingWindow_716628)
+	serverKeySharingWindow_716628 = nil
+	setServerKeySharingMode_4BFB70(0)
 }

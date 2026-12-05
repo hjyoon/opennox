@@ -116,7 +116,7 @@ func inventoryStatusTooltip(packed uint32) int32 {
 		switch {
 		case inventoryPointInRect(&point, 0x5D4594, 1049812):
 			text = inventoryLocalizedString("thing.db:AnkhGUI")
-		case inventoryPointInRect(&point, 0x5D4594, 1049828) && serverKeyMode == 1:
+		case inventoryPointInRect(&point, 0x5D4594, 1049828) && serverKeySharingMode_716624 == 1:
 			text = inventoryLocalizedString("GeneralPrint:TooltipKeyIcon")
 		}
 	}

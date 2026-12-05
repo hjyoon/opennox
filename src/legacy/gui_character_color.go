@@ -371,7 +371,7 @@ func handleColorSelectionEvent_4A7330(event int, senderWord, packedMousePos uint
 		closeColorSelectionPalette(uint16(id - 761))
 	case id == 799:
 		client := GetClient()
-		if memmap.Uint32(0x5D4594, 1308168) == 1 {
+		if memmap.Uint32(0x5D4594, characterSelectionExtraPopOffset_713B9C) == 1 {
 			client.GamePopState()
 		}
 		client.GamePopState()

@@ -25,7 +25,7 @@ func sub_4CFDF0(value C.int) C.int {
 func sub_4CFE00() C.int { return C.int(questDefaultItemsReady4CFE00()) }
 
 //export sub_4D15C0
-func sub_4D15C0() { Sub_4D15C0() }
+func sub_4D15C0() { ResetServerSessionLatch_4D15C0() }
 
 //export nox_xxx_scavengerTreasureMax_4D1600
 func nox_xxx_scavengerTreasureMax_4D1600() C.int {

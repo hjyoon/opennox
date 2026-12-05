@@ -11,10 +11,13 @@ import (
 )
 
 type remoteConsoleGrant struct {
-	player *server.Player
-	token  *int32
+	player *server.Player // Player pointer at PE32 grant-node offset 0x0C.
+	token  *int32         // Status token corresponding to the original node address.
 }
 
+const remoteConsoleGrantsInitializedOffset_74E66C = 1548504
+
+// GAME.EXE 004D11A9 initializes the list head at 0074E660.
 var remoteConsoleGrants []remoteConsoleGrant
 
 func remoteConsoleGrantIndex(playerIndex int) int {
@@ -26,19 +29,20 @@ func remoteConsoleGrantIndex(playerIndex int) int {
 	return -1
 }
 
-func Sub_4D11A0() {
-	*memmap.PtrUint32(0x5D4594, 1548504) = 1
+func InitRemoteConsoleGrants_4D11A0() {
+	*memmap.PtrUint32(0x5D4594, remoteConsoleGrantsInitializedOffset_74E66C) = 1
 }
 
-func Sub_4D11D0() {
+func ClearRemoteConsoleGrants_4D11D0() {
 	for _, grant := range remoteConsoleGrants {
 		alloc.Free(grant.token)
 	}
 	remoteConsoleGrants = nil
 }
 
-func grantRemoteConsole(playerIndex int32) {
-	if remoteConsoleGrantIndex(int(playerIndex)) >= 0 {
+func GrantRemoteConsoleAccess_4D1210(playerIndex int) {
+	playerIndex = int(int32(playerIndex))
+	if remoteConsoleGrantIndex(playerIndex) >= 0 {
 		return
 	}
 	player := GetServer().S().Players.ByInd(ntype.PlayerInd(playerIndex))
@@ -53,7 +57,7 @@ func grantRemoteConsole(playerIndex int32) {
 	remoteConsoleGrants = append(remoteConsoleGrants, remoteConsoleGrant{player, (*int32)(token)})
 }
 
-func revokeRemoteConsole(playerIndex int32) *int32 {
+func revokeRemoteConsoleAccess_4D1250(playerIndex int32) *int32 {
 	i := remoteConsoleGrantIndex(int(playerIndex))
 	if i < 0 {
 		return nil
@@ -65,8 +69,6 @@ func revokeRemoteConsole(playerIndex int32) *int32 {
 	return token
 }
 
-func Sub_4D1210(playerIndex int) { grantRemoteConsole(int32(playerIndex)) }
-
-func Sub_4D12A0(playerIndex int) int {
+func HasRemoteConsoleAccess_4D12A0(playerIndex int) int {
 	return bool2int(remoteConsoleGrantIndex(int(int32(playerIndex))) >= 0)
 }

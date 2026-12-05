@@ -68,7 +68,7 @@ func consoleBroadcastText(tag byte, text *uint16) {
 }
 
 func consoleRemoteAuthorized(pl *server.Player) bool {
-	return Sub_4D12A0(int(pl.PlayerInd)) != 0 ||
+	return HasRemoteConsoleAccess_4D12A0(int(pl.PlayerInd)) != 0 ||
 		uint32(pl.PlayerInd) == uint32(ClientPlayerNetCode()) || noxflags.HasGame(noxflags.GameModeCoop)
 }
 

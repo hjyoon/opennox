@@ -265,8 +265,8 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			buf[1] = 0
 		} else {
 			buf[1] = 1
-			if legacy.Sub_4D12A0(pl.Index()) == 0 {
-				legacy.Sub_4D1210(pl.Index())
+			if legacy.HasRemoteConsoleAccess_4D12A0(pl.Index()) == 0 {
+				legacy.GrantRemoteConsoleAccess_4D1210(pl.Index())
 				str := s.Strings().GetStringInFile("sysopAccessGranted", "sdecode.c")
 				s.Printf(console.ColorRed, str, pl.Name())
 			}

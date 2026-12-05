@@ -21,7 +21,7 @@ func disconnectPlayer4DE7C0(index int32) {
 	world := outer.S()
 	player := world.Players.ByInd(ntype.PlayerInd(index))
 	outer.Nox_script_event_playerLeave(player)
-	revokeRemoteConsole(index)
+	revokeRemoteConsoleAccess_4D1250(index)
 	if player.PrivateTeamID != 0 {
 		if record := privatePlayerRecords4259C0.find(int32(player.PrivateTeamID)); record != nil {
 			privatePlayerRecords4259C0.removeChild(record, index)

@@ -107,7 +107,7 @@ func clientQuestPacket(data []byte) int {
 			setPlayerQuestKeyReceived(player, byte(subtype), data[2])
 		}
 	case 24:
-		serverKeyVisibleRequest(uintptr(data[2]))
+		requestServerKeySharingVisibility_4BFBB0(uintptr(data[2]))
 	case 26:
 		makePointFX499610(memmap.Int32(0x5D4594, 1200788), 25, 500, 25, int32(int16(word(2))), int32(int16(word(4))))
 	case 28:

@@ -691,7 +691,7 @@ func (s *Server) updateObjectForNearbyPlayer_5193B0(object, recipientUnit *serve
 
 func (s *Server) newSession() error {
 	gameLog.Println("new server session")
-	legacy.Sub_4D15C0()
+	legacy.ResetServerSessionLatch_4D15C0()
 	legacy.SetImportantRecipientMask_85B404(0x80000000)
 	s.Players.SetHost(nil, nil)
 	legacy.ClearQuestPlayerState_4D7B40()

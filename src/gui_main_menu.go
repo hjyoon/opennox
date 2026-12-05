@@ -502,11 +502,11 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 					return nil
 				}
 				if legacy.Nox_client_countSaveFiles_4DC550() != 0 {
-					legacy.Sub_4A7A70(1)
+					legacy.SetCharacterSelectionExtraPop_4A7A70(1)
 					_ = showCharacterSelectionLegacy_4A4DB0
 					mainMenuTopAnimation_713840.AfterSlideOutCallback = unsafe.Pointer(legacy.Get_nox_game_showSelChar_4A4DB0())
 				} else {
-					legacy.Sub_4A7A70(0)
+					legacy.SetCharacterSelectionExtraPop_4A7A70(0)
 					mainMenuTopAnimation_713840.AfterSlideOutCallback = unsafe.Pointer(legacy.Get_nox_game_showSelClass_4A4840())
 				}
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)

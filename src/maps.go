@@ -3,7 +3,6 @@ package opennox
 import (
 	"errors"
 	"fmt"
-	"image"
 	"io"
 	"math"
 	"os"
@@ -62,7 +61,7 @@ var (
 			return noxServer.Nox_server_mapRWScriptData_504F90(cf, region)
 		}},
 		{Name: "ObjectTOC", Transfer: legacy.Nox_server_mapRWObjectTOC_428B30},
-		{Name: "ObjectData", Transfer: readWriteMapObjectSection_504CF0},
+		{Name: "ObjectData", Transfer: transferServerMapObjectData_504CF0},
 	}
 	mapSectionsByName = make(map[string]*mapSection)
 )
@@ -229,7 +228,7 @@ func (s *Server) readServerMap_4CFCE0(cf *cryptfile.CryptFile) error {
 			if err := obj.CallXfer(nil); err != nil {
 				return fmt.Errorf("cannot decode map object: %q: %w", sect, err)
 			}
-			legacy.Nox_xxx_servMapLoadPlaceObj_4F3F50(obj, nil, nil)
+			legacy.PlaceLoadedMapObject_4F3F50(obj, nil, nil)
 		}
 	}
 	if s.WPs.ResolvePendingWaypointLinks_579CA0() == 0 {
@@ -400,126 +399,135 @@ func loadClientMap_4AC2B0(mapFilename string) error {
 	return nil
 }
 
-func readMapObjectSection_504CF0(cf *cryptfile.CryptFile, region unsafe.Pointer, regionBounds unsafe.Pointer) error {
+// GAME.EXE 00504EBB reads the type code, aligned payload length and object
+// record. If supplied, regionBounds is the PE32 rectangle from 00428170.
+// PE32 file offset 0x104EBB.
+func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *[4]int32) error {
 	s := noxServer
-	typeCode, _ := cf.ReadU16()
-	if typeCode == 0 {
-		return nil
-	}
-	for {
-		_, _ = cf.ReadAlignedU32()
+	transferContext := unsafe.Pointer(regionBounds)
+	placementOrigin := (*ntype.Point32)(transferContext)
+	for typeCode, _ := mapFile.ReadU16(); typeCode != 0; typeCode, _ = mapFile.ReadU16() {
+		_, _ = mapFile.ReadAlignedU32()
 		typeIndex := mapObjectTypeIndexForCode_42C2B0(typeCode)
-		typ := s.Types.ByInd(typeIndex)
-		if typ == nil {
-			cf.Close()
+		objectType := s.Types.ByInd(typeIndex)
+		if objectType == nil {
+			mapFile.Close()
 			return fmt.Errorf("cannot find object with type: %d", typeIndex)
 		}
-		obj := s.Objs.NewObject(typ)
-		var transferBounds unsafe.Pointer
-		if region != nil {
-			transferBounds = regionBounds
+		loadedObject := s.Objs.NewObject(objectType)
+		if loadedObject == nil {
+			mapFile.Close()
+			return fmt.Errorf("cannot allocate map object %s", objectType.String())
 		}
-		if err := obj.CallXfer(transferBounds); err != nil {
-			cf.Close()
-			return fmt.Errorf("xfer decode failed for %s: %w", typ.String(), err)
+		if err := loadedObject.CallXfer(transferContext); err != nil {
+			mapFile.Close()
+			return fmt.Errorf("xfer decode failed for %s: %w", objectType.String(), err)
 		}
-		var (
-			restoreDecay bool
-			decayFrames  int
-		)
-		if obj.Flags().Has(object.FlagTransient) {
-			decayFrames = int(obj.LifetimeStartFrame)
-			restoreDecay = true
+		// GAME.EXE 00504F28 captures the decay duration in Object +0x80 before placement.
+		restoreDecay := loadedObject.Flags().Has(object.FlagTransient)
+		var savedDecayFrames uint32
+		if restoreDecay {
+			savedDecayFrames = loadedObject.LifetimeStartFrame
 		}
-		var placementOffset *ntype.Point32
-		if region != nil {
-			placementOffset = (*ntype.Point32)(regionBounds)
-		}
-		if legacy.Nox_xxx_servMapLoadPlaceObj_4F3F50(obj, nil, placementOffset) == 1 && restoreDecay {
-			legacy.Nox_xxx_unitSetDecayTime_511660(obj, decayFrames)
-		}
-		typeCode, _ = cf.ReadU16()
-		if typeCode == 0 {
-			return nil
+		if legacy.PlaceLoadedMapObject_4F3F50(loadedObject, nil, placementOrigin) == 1 && restoreDecay {
+			s.DecaySetTime511660(loadedObject, savedDecayFrames)
 		}
 	}
+	return nil
 }
 
-func writeMapObjectSection_504CF0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
+// GAME.EXE 00504D43 writes world objects, missiles, then eligible client
+// drawables, followed by the zero type code at 00504EA6. PE32 file offset
+// 0x104D43.
+func writeServerMapObjectData_504D43(mapFile *cryptfile.CryptFile, saveRegion *mapObjectSaveRegion_4280E0) error {
 	s := noxServer
-	for it := s.Objs.First(); it != nil; it = it.Next() {
-		pos := it.Pos()
-		if region == nil || mapRegionContainsPoint_4280E0(image.Point{X: int(pos.X), Y: int(pos.Y)}, region) {
-			if objectTypeHasIcon_4E3B80(int(it.TypeInd)) && saveMapObjectAndInventory_51DF90(cf, it) == 0 {
-				return fmt.Errorf("cannot write object %s", it.String())
-			}
+	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+		if !mapSaveRegionContainsObject_504D52(saveRegion, worldObject) {
+			continue
+		}
+		if objectTypeHasIcon_4E3B80(int(worldObject.TypeInd)) && writeMapObjectAndInventory_51DF90(mapFile, worldObject) == 0 {
+			return fmt.Errorf("cannot write object %s", worldObject.String())
 		}
 	}
-	for obj := s.Objs.MissileList; obj != nil; obj = obj.Next() {
-		if region != nil {
-			pos := obj.Pos()
-			if !mapRegionContainsPoint_4280E0(image.Point{X: int(pos.X), Y: int(pos.Y)}, region) {
-				continue
-			}
+	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
+		if !mapSaveRegionContainsObject_504D52(saveRegion, missile) {
+			continue
 		}
-		if obj.Class().Has(object.ClassWeapon) && obj.SubClass()&0x40 != 0 {
-			pos := obj.Pos()
-			item := obj.FirstItem()
-			item.WorldPosition = pos
-			saveMapObjectAndInventory_51DF90(cf, item)
-		} else if objectTypeHasIcon_4E3B80(int(obj.TypeInd)) && saveMapObjectAndInventory_51DF90(cf, obj) == 0 {
-			return fmt.Errorf("cannot write upd object %s", obj.String())
+		if missile.Class().Has(object.ClassWeapon) && missile.SubClass().AsWeapon().Has(object.WeaponChakram) {
+			// GAME.EXE 00504E01 saves the carried chakram at its flight position.
+			chakram := missile.FirstItem()
+			chakram.WorldPosition = missile.WorldPosition
+			writeMapObjectAndInventory_51DF90(mapFile, chakram)
+		} else if objectTypeHasIcon_4E3B80(int(missile.TypeInd)) && writeMapObjectAndInventory_51DF90(mapFile, missile) == 0 {
+			return fmt.Errorf("cannot write missile %s", missile.String())
 		}
 	}
 	if !noxflags.HasGame(noxflags.GameMapEditor) && noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameMapGeneration) {
-		if err := s.saveClientObjects51DED0(cf); err != nil {
+		if err := s.saveClientOnlyMapObjects_51DED0(mapFile); err != nil {
 			return fmt.Errorf("write client-only objects: %w", err)
 		}
 	}
-	if err := cf.WriteU16(0); err != nil {
+	if err := mapFile.WriteU16(0); err != nil {
 		return fmt.Errorf("write object terminator: %w", err)
 	}
 	return nil
 }
 
-func mapRegionContainsPoint_4280E0(pt image.Point, region unsafe.Pointer) bool {
-	corners := unsafe.Slice((*int32)(region), 8)
-	if pt.X < int(corners[2]) || pt.X > int(corners[4]) {
-		return false
-	}
-	if pt.Y < int(corners[1]) || pt.Y > int(corners[7]) {
-		return false
-	}
-	if pt.Y > int(corners[3]) {
-		if pt.X < int(corners[2])+pt.Y-int(corners[3]) {
-			return false
-		}
-	} else if pt.X < int(corners[0])+int(corners[1])-pt.Y {
-		return false
-	}
-	if pt.Y > int(corners[5]) {
-		if pt.X > int(corners[4])+int(corners[5])-pt.Y {
-			return false
-		}
-	} else if pt.X > int(corners[0])+pt.Y-int(corners[1]) {
-		return false
-	}
-	return true
+type mapObjectSaveRegion_4280E0 struct {
+	north ntype.Point32 // PE32 +0x00.
+	west  ntype.Point32 // PE32 +0x08.
+	east  ntype.Point32 // PE32 +0x10.
+	south ntype.Point32 // PE32 +0x18.
 }
 
-func readWriteMapObjectSection_504CF0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
-	if vers, _ := cf.ReadWriteU16(1); vers > 1 {
-		return fmt.Errorf("wrong section version: %d", int(vers))
+func mapSaveRegionContainsObject_504D52(region *mapObjectSaveRegion_4280E0, object *server.Object) bool {
+	if region == nil {
+		return true
 	}
-	regionBounds, free := alloc.Malloc(16)
-	defer free()
+	position := ntype.Point32{
+		X: server.X87TruncateSignedDWORD419A70(object.WorldPosition.X),
+		Y: server.X87TruncateSignedDWORD419A70(object.WorldPosition.Y),
+	}
+	return mapRegionContainsPoint_4280E0(position, region)
+}
+
+// GAME.EXE PE32 file offset 0x280E0. The sloped bounds use signed DWORD
+// arithmetic, including wrapping at the edge of the PE32 coordinate range.
+func mapRegionContainsPoint_4280E0(position ntype.Point32, region *mapObjectSaveRegion_4280E0) bool {
+	if position.X < region.west.X || position.X > region.east.X ||
+		position.Y < region.north.Y || position.Y > region.south.Y {
+		return false
+	}
+	westBound := region.north.X + region.north.Y - position.Y
+	if position.Y > region.west.Y {
+		westBound = region.west.X + position.Y - region.west.Y
+	}
+	if position.X < westBound {
+		return false
+	}
+	eastBound := region.north.X + position.Y - region.north.Y
+	if position.Y > region.east.Y {
+		eastBound = region.east.X + region.east.Y - position.Y
+	}
+	return position.X <= eastBound
+}
+
+// transferServerMapObjectData_504CF0 transfers the versioned ObjectData
+// section. GAME.EXE PE32 file offset 0x104CF0.
+func transferServerMapObjectData_504CF0(mapFile *cryptfile.CryptFile, region unsafe.Pointer) error {
+	versionWord, _ := mapFile.ReadWriteU16(1)
+	if version := int16(versionWord); version > 1 {
+		return fmt.Errorf("wrong ObjectData version: %d", version)
+	}
+	var regionBounds *[4]int32
 	if region != nil {
-		legacy.MapRegionBounds_428170(region, regionBounds)
+		regionBounds = new([4]int32)
+		legacy.MapRegionBounds_428170(region, unsafe.Pointer(regionBounds))
 	}
-	if cf.ReadOnly() {
-		return readMapObjectSection_504CF0(cf, region, regionBounds)
+	if mapFile.ReadOnly() {
+		return readServerMapObjectData_504EBB(mapFile, regionBounds)
 	}
-	return writeMapObjectSection_504CF0(cf, region)
+	return writeServerMapObjectData_504D43(mapFile, (*mapObjectSaveRegion_4280E0)(region))
 }
 
 func (s *Server) ResetMapStaging_5028E0() {

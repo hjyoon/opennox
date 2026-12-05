@@ -291,7 +291,7 @@ var mapgenLoadPlaceObject503830 = func(name string, bounds unsafe.Pointer) bool 
 			s.Objs.FreeObject(obj)
 		},
 		placeObject: func(obj *server.Object, bounds *ntype.Point32) int32 {
-			return Nox_xxx_servMapLoadPlaceObj_4F3F50(obj, nil, bounds)
+			return PlaceLoadedMapObject_4F3F50(obj, nil, bounds)
 		},
 	})
 }

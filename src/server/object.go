@@ -372,79 +372,84 @@ func (s *serverObjects) FreeObject(obj *Object) int {
 	return s.Alive
 }
 
-func (s *serverObjects) NewObject(t *ObjectType) *Object {
+// NewObject creates an object from its registered type. GAME.EXE 004E3470
+// (PE32 file offset 0xE3470) returns null if the object allocator has no slot.
+func (s *serverObjects) NewObject(objectType *ObjectType) *Object {
 	obj := s.alloc.NewObject()
+	if obj == nil {
+		return nil
+	}
 	*obj = Object{
-		NetCode:            obj.NetCode,      // it is persisted by the allocator; so we basically reuse ID of the older object
-		TypeInd:            uint16(t.Ind2()), // TODO: why is it setting it and then overwriting again?
-		ObjClass:           t.Class(),
-		ObjSubClass:        t.SubClass(),
-		ObjFlags:           t.Flags(),
-		XStatusFlags:       t.DefaultXStatusFlags,
-		Material:           uint16(t.Material()),
-		Experience:         t.Experience,
-		Worth:              uint32(t.Worth),
-		LinearDrag:         t.DefaultLinearDrag,
-		Mass:               t.Mass,
-		CollisionHeightMin: t.CollisionHeightMin,
-		CollisionHeightMax: t.CollisionHeightMax,
+		NetCode:            obj.NetCode,               // it is persisted by the allocator; so we basically reuse ID of the older object
+		TypeInd:            uint16(objectType.Ind2()), // 004E34AC. Used until 004E3554 stores the registered type index.
+		ObjClass:           objectType.Class(),
+		ObjSubClass:        objectType.SubClass(),
+		ObjFlags:           objectType.Flags(),
+		XStatusFlags:       objectType.DefaultXStatusFlags,
+		Material:           uint16(objectType.Material()),
+		Experience:         objectType.Experience,
+		Worth:              uint32(objectType.Worth),
+		LinearDrag:         objectType.DefaultLinearDrag,
+		Mass:               objectType.Mass,
+		CollisionHeightMin: objectType.CollisionHeightMin,
+		CollisionHeightMax: objectType.CollisionHeightMax,
 		serverHandle:       s.handle,
 	}
-	obj.Shape = t.Shape
+	obj.Shape = objectType.Shape
 	if !obj.Flags().Has(object.FlagNoCollide) {
 		obj.UpdateColliderAtCurrentPosition_4E7290()
 	}
-	obj.Weight = t.Weight
-	obj.CarryCapacity = uint16(t.CarryCap)
-	obj.MovementSpeed = t.InitialMovementSpeed
-	obj.BaseMovementSpeed = t.BaseMovementSpeed
-	obj.MovementSpeedBonus = t.MovementSpeedBonus
+	obj.Weight = objectType.Weight
+	obj.CarryCapacity = uint16(objectType.CarryCap)
+	obj.MovementSpeed = objectType.InitialMovementSpeed
+	obj.BaseMovementSpeed = objectType.BaseMovementSpeed
+	obj.MovementSpeedBonus = objectType.MovementSpeedBonus
 	obj.HealthData = nil
 	obj.PendingSyncMask = math.MaxUint32
-	obj.TypeInd = uint16(t.Ind())
-	if t.Health() != nil {
+	obj.TypeInd = uint16(objectType.Ind())
+	if objectType.Health() != nil {
 		data := s.newHealthData()
 		obj.HealthData = data
-		*data = *t.Health()
+		*data = *objectType.Health()
 	}
-	obj.Init = t.Init
-	if t.InitDataSize != 0 {
-		data := s.newNativeData(t.InitDataSize)
+	obj.Init = objectType.Init
+	if objectType.InitDataSize != 0 {
+		data := s.newNativeData(objectType.InitDataSize)
 		obj.InitData = unsafe.Pointer(&data[0])
-		copy(data, unsafe.Slice((*byte)(t.InitData), t.InitDataSize))
+		copy(data, unsafe.Slice((*byte)(objectType.InitData), objectType.InitDataSize))
 	}
-	obj.Collide = t.Collide
-	if t.CollideDataSize != 0 {
-		data := s.newNativeData(t.CollideDataSize)
+	obj.Collide = objectType.Collide
+	if objectType.CollideDataSize != 0 {
+		data := s.newNativeData(objectType.CollideDataSize)
 		obj.CollideData = unsafe.Pointer(&data[0])
-		copy(data, unsafe.Slice((*byte)(t.CollideData), t.CollideDataSize))
+		copy(data, unsafe.Slice((*byte)(objectType.CollideData), objectType.CollideDataSize))
 	}
-	obj.Xfer = t.Xfer
-	obj.Use = t.Use
-	if t.UseDataSize != 0 {
-		data := s.newNativeData(t.UseDataSize)
-		copy(data, unsafe.Slice((*byte)(t.UseData.Ptr), t.UseDataSize))
+	obj.Xfer = objectType.Xfer
+	obj.Use = objectType.Use
+	if objectType.UseDataSize != 0 {
+		data := s.newNativeData(objectType.UseDataSize)
+		copy(data, unsafe.Slice((*byte)(objectType.UseData.Ptr), objectType.UseDataSize))
 		obj.UseData.SetPtr(unsafe.Pointer(&data[0]))
 	}
-	obj.Update = t.Update
-	if t.UpdateDataSize != 0 {
-		data := s.newNativeData(t.UpdateDataSize)
+	obj.Update = objectType.Update
+	if objectType.UpdateDataSize != 0 {
+		data := s.newNativeData(objectType.UpdateDataSize)
 		obj.UpdateData = unsafe.Pointer(&data[0])
-		copy(data, unsafe.Slice((*byte)(t.UpdateData), t.UpdateDataSize))
+		copy(data, unsafe.Slice((*byte)(objectType.UpdateData), objectType.UpdateDataSize))
 	}
-	obj.Pickup = t.Pickup
-	obj.Drop = t.Drop
-	obj.Damage = t.Damage
-	obj.DamageSound = t.DamageSound
-	obj.Death = t.Death
+	obj.Pickup = objectType.Pickup
+	obj.Drop = objectType.Drop
+	obj.Damage = objectType.Damage
+	obj.DamageSound = objectType.DamageSound
+	obj.Death = objectType.Death
 	obj.ScriptVars = nil
-	obj.DeathData = t.DeathData
+	obj.DeathData = objectType.DeathData
 	obj.ScriptPickup.Func = -1
 	if noxflags.HasGame(noxflags.GameMapEditor|noxflags.GameMapGeneration) && (obj.Class().HasAny(0x20A02) || obj.Xfer == s.XFerInvLight || obj.Weight != 0xff) {
 		obj.ExtendedMapData = s.newNativeMemory(2572)
 	}
-	if t.Create != nil {
-		CallObjectCreate(t.Create, obj)
+	if objectType.Create != nil {
+		CallObjectCreate(objectType.Create, obj)
 	}
 	if !noxflags.HasGame(noxflags.GameMapEditor) {
 		obj.ScriptIDVal = int32(s.NextObjectScriptID())

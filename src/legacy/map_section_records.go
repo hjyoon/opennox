@@ -79,8 +79,17 @@ func Nox_server_mapRWObjectTOC_428B30(cf *cryptfile.CryptFile, _ unsafe.Pointer)
 	return readWriteMapObjectTypeTOC_428B30(cf)
 }
 
+// MapRegionBounds_428170 stores signed minX, minY, maxX and maxY in four
+// PE32 DWORDs. GAME.EXE file offset 0x28170.
 func MapRegionBounds_428170(region, bounds unsafe.Pointer) {
 	*(*[4]int32)(bounds) = mapWallRegionBounds((*[8]int32)(region))
+}
+
+// CenterDrawableMapCoordinate_51DF2C places a drawable on the half-pixel
+// center used by GAME.EXE when saving client-only map objects.
+// PE32 file offsets 0x11DF2C and 0x11DF38.
+func CenterDrawableMapCoordinate_51DF2C(coordinate int32) float32 {
+	return storeFloat32TowardZero(float64(coordinate) + 0.5)
 }
 
 // SetMapWallOffset publishes the two header words written by GAME.EXE at 00426A80.

@@ -13,12 +13,12 @@ import (
 )
 
 type mapLoadPlaceTestObject4F3F50 struct {
-	name     string
-	typeInd  uint16
-	x        float32
-	y        float32
-	first    *mapLoadPlaceTestObject4F3F50
-	nextItem *mapLoadPlaceTestObject4F3F50
+	name      string
+	typeIndex uint16
+	x         float32
+	y         float32
+	first     *mapLoadPlaceTestObject4F3F50
+	nextItem  *mapLoadPlaceTestObject4F3F50
 }
 
 type mapLoadPlaceTestWall4F3F50 struct {
@@ -37,38 +37,38 @@ func TestMapLoadPlaceObject4F3F50EarlyRejectCleanupDoesNotClearHead(t *testing.T
 	item2 := &mapLoadPlaceTestObject4F3F50{name: "item2"}
 	item1 := &mapLoadPlaceTestObject4F3F50{name: "item1", nextItem: item2}
 	rogue := &mapLoadPlaceTestObject4F3F50{name: "rogue"}
-	object := &mapLoadPlaceTestObject4F3F50{name: "object", typeInd: 7, first: item1}
+	object := &mapLoadPlaceTestObject4F3F50{name: "object", typeIndex: 7, first: item1}
 	var events []string
 
-	result := mapLoadPlaceObject4F3F50(object, (*mapLoadPlaceTestObject4F3F50)(nil), false,
-		mapLoadPlaceDeps4F3F50[*mapLoadPlaceTestObject4F3F50, struct{}]{
-			mapGeneration: func() int32 {
+	result := placeLoadedMapObject_4F3F50(object, (*mapLoadPlaceTestObject4F3F50)(nil), false,
+		loadedMapObjectPlacementDeps_4F3F50[*mapLoadPlaceTestObject4F3F50, struct{}]{
+			checkMapGeneration: func() int32 {
 				events = append(events, "flag23")
 				return 0
 			},
-			loadTypeInd: func(got *mapLoadPlaceTestObject4F3F50) uint16 {
+			loadTypeIndex: func(got *mapLoadPlaceTestObject4F3F50) uint16 {
 				events = append(events, "type:"+got.name)
-				return got.typeInd
+				return got.typeIndex
 			},
-			typeAllowed: func(typeInd uint16) int32 {
-				events = append(events, fmt.Sprintf("allowed:%d", typeInd))
+			typeAllowedOnMap: func(typeIndex uint16) int32 {
+				events = append(events, fmt.Sprintf("allowed:%d", typeIndex))
 				return 0
 			},
-			loadFirstItem: func(got *mapLoadPlaceTestObject4F3F50) *mapLoadPlaceTestObject4F3F50 {
+			loadInventoryHead: func(got *mapLoadPlaceTestObject4F3F50) *mapLoadPlaceTestObject4F3F50 {
 				events = append(events, "first:"+got.name)
 				return got.first
 			},
-			loadNextItem: func(item *mapLoadPlaceTestObject4F3F50) *mapLoadPlaceTestObject4F3F50 {
+			loadInventorySuccessor: func(item *mapLoadPlaceTestObject4F3F50) *mapLoadPlaceTestObject4F3F50 {
 				events = append(events, "next:"+item.name)
 				return item.nextItem
 			},
-			freeObject: func(got *mapLoadPlaceTestObject4F3F50) {
+			releaseObject: func(got *mapLoadPlaceTestObject4F3F50) {
 				events = append(events, "free:"+got.name)
 				if got == item1 {
 					got.nextItem = rogue
 				}
 			},
-			storeFirstItem: func(*mapLoadPlaceTestObject4F3F50, *mapLoadPlaceTestObject4F3F50) {
+			storeInventoryHead: func(*mapLoadPlaceTestObject4F3F50, *mapLoadPlaceTestObject4F3F50) {
 				t.Fatal("early reject cleared the inventory head")
 			},
 		})
@@ -93,9 +93,9 @@ func TestMapLoadPlaceObject4F3F50TranslationWrapAndSecondFlagStages(t *testing.T
 	var events []string
 	flagCalls := 0
 
-	result := mapLoadPlaceObject4F3F50(object, (*mapLoadPlaceTestObject4F3F50)(nil), true,
-		mapLoadPlaceDeps4F3F50[*mapLoadPlaceTestObject4F3F50, *mapLoadPlaceTestWall4F3F50]{
-			mapGeneration: func() int32 {
+	result := placeLoadedMapObject_4F3F50(object, (*mapLoadPlaceTestObject4F3F50)(nil), true,
+		loadedMapObjectPlacementDeps_4F3F50[*mapLoadPlaceTestObject4F3F50, *mapLoadPlaceTestWall4F3F50]{
+			checkMapGeneration: func() int32 {
 				flagCalls++
 				events = append(events, fmt.Sprintf("flag23:%d", flagCalls))
 				if flagCalls == 1 {
@@ -103,44 +103,44 @@ func TestMapLoadPlaceObject4F3F50TranslationWrapAndSecondFlagStages(t *testing.T
 				}
 				return -1
 			},
-			wallSize: func() *mapLoadPlaceTestWall4F3F50 {
+			wallOrigin: func() *mapLoadPlaceTestWall4F3F50 {
 				events = append(events, "wall")
 				return wall
 			},
-			loadWallWidth: func(got *mapLoadPlaceTestWall4F3F50) uint32 {
+			loadWallOriginX: func(got *mapLoadPlaceTestWall4F3F50) uint32 {
 				events = append(events, "width")
 				return got.width
 			},
-			loadWallHeight: func(got *mapLoadPlaceTestWall4F3F50) uint32 {
+			loadWallOriginY: func(got *mapLoadPlaceTestWall4F3F50) uint32 {
 				events = append(events, "height")
 				return got.height
 			},
-			loadX: func(got *mapLoadPlaceTestObject4F3F50) float32 {
+			loadPositionX: func(got *mapLoadPlaceTestObject4F3F50) float32 {
 				events = append(events, "x")
 				return got.x
 			},
-			loadY: func(got *mapLoadPlaceTestObject4F3F50) float32 {
+			loadPositionY: func(got *mapLoadPlaceTestObject4F3F50) float32 {
 				events = append(events, "y")
 				return got.y
 			},
-			loadTranslationX: func() int32 {
+			loadPlacementOriginX: func() int32 {
 				events = append(events, "translation-x")
 				return -7
 			},
-			loadTranslationY: func() int32 {
+			loadPlacementOriginY: func() int32 {
 				events = append(events, "translation-y")
 				return 30
 			},
-			storeX: func(got *mapLoadPlaceTestObject4F3F50, value float32) {
+			storePositionX: func(got *mapLoadPlaceTestObject4F3F50, value float32) {
 				events = append(events, "store-x")
 				got.x = value
 				wall.height = math.MaxUint32
 			},
-			storeY: func(got *mapLoadPlaceTestObject4F3F50, value float32) {
+			storePositionY: func(got *mapLoadPlaceTestObject4F3F50, value float32) {
 				events = append(events, "store-y")
 				got.y = value
 			},
-			stageObject: func(got *mapLoadPlaceTestObject4F3F50) {
+			stageLoadedObject: func(got *mapLoadPlaceTestObject4F3F50) {
 				events = append(events, "stage:"+got.name)
 			},
 		})
@@ -188,44 +188,44 @@ func TestMapLoadPlaceObject4F3F50MapEditorFlagExactOneAndLiveCreateReads(t *test
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			object := &mapLoadPlaceTestObject4F3F50{name: "object", typeInd: 7, x: 12.25, y: -31.5}
+			object := &mapLoadPlaceTestObject4F3F50{name: "object", typeIndex: 7, x: 12.25, y: -31.5}
 			owner := &mapLoadPlaceTestObject4F3F50{name: "owner"}
 			var events []string
 			flag23Calls := 0
-			result := mapLoadPlaceObject4F3F50(object, owner, false,
-				mapLoadPlaceDeps4F3F50[*mapLoadPlaceTestObject4F3F50, struct{}]{
-					mapGeneration: func() int32 {
+			result := placeLoadedMapObject_4F3F50(object, owner, false,
+				loadedMapObjectPlacementDeps_4F3F50[*mapLoadPlaceTestObject4F3F50, struct{}]{
+					checkMapGeneration: func() int32 {
 						flag23Calls++
 						events = append(events, fmt.Sprintf("flag23:%d", flag23Calls))
 						return 0
 					},
-					loadTypeInd: func(got *mapLoadPlaceTestObject4F3F50) uint16 {
-						events = append(events, fmt.Sprintf("type:%d", got.typeInd))
-						return got.typeInd
+					loadTypeIndex: func(got *mapLoadPlaceTestObject4F3F50) uint16 {
+						events = append(events, fmt.Sprintf("type:%d", got.typeIndex))
+						return got.typeIndex
 					},
-					typeAllowed: func(typeInd uint16) int32 {
-						events = append(events, fmt.Sprintf("allowed:%d", typeInd))
-						object.typeInd = 9
+					typeAllowedOnMap: func(typeIndex uint16) int32 {
+						events = append(events, fmt.Sprintf("allowed:%d", typeIndex))
+						object.typeIndex = 9
 						return 1
 					},
-					mapEditor: func() int32 {
+					checkMapEditor: func() int32 {
 						events = append(events, fmt.Sprintf("flag22:%d", test.flag22))
 						return test.flag22
 					},
-					placeAllowed: func(typeInd uint16) int32 {
-						events = append(events, fmt.Sprintf("place:%d", typeInd))
+					typeNeedsServerObject: func(typeIndex uint16) int32 {
+						events = append(events, fmt.Sprintf("place:%d", typeIndex))
 						return 1
 					},
-					loadY: func(got *mapLoadPlaceTestObject4F3F50) float32 {
+					loadPositionY: func(got *mapLoadPlaceTestObject4F3F50) float32 {
 						events = append(events, "y")
 						got.x = 99.75
 						return got.y
 					},
-					loadX: func(got *mapLoadPlaceTestObject4F3F50) float32 {
+					loadPositionX: func(got *mapLoadPlaceTestObject4F3F50) float32 {
 						events = append(events, "x")
 						return got.x
 					},
-					createAt: func(got, gotOwner *mapLoadPlaceTestObject4F3F50, x, y float32, reserved int32) {
+					createAtPosition: func(got, gotOwner *mapLoadPlaceTestObject4F3F50, x, y float32, reserved int32) {
 						events = append(events, fmt.Sprintf("create:%s:%s:%08x", got.name, gotOwner.name, uint32(reserved)))
 						if x != 99.75 || y != -31.5 {
 							t.Fatalf("create coordinates = %v,%v, want 99.75,-31.5", x, y)
@@ -247,44 +247,44 @@ func TestMapLoadPlaceObject4F3F50LateRejectClearsLiveHeadBeforeObjectFree(t *tes
 	item1 := &mapLoadPlaceTestObject4F3F50{name: "item1", nextItem: item2}
 	stale := &mapLoadPlaceTestObject4F3F50{name: "stale"}
 	rogue := &mapLoadPlaceTestObject4F3F50{name: "rogue"}
-	object := &mapLoadPlaceTestObject4F3F50{name: "object", typeInd: 4, first: stale}
+	object := &mapLoadPlaceTestObject4F3F50{name: "object", typeIndex: 4, first: stale}
 	var events []string
 	flag23Calls := 0
 
-	result := mapLoadPlaceObject4F3F50(object, (*mapLoadPlaceTestObject4F3F50)(nil), false,
-		mapLoadPlaceDeps4F3F50[*mapLoadPlaceTestObject4F3F50, struct{}]{
-			mapGeneration: func() int32 {
+	result := placeLoadedMapObject_4F3F50(object, (*mapLoadPlaceTestObject4F3F50)(nil), false,
+		loadedMapObjectPlacementDeps_4F3F50[*mapLoadPlaceTestObject4F3F50, struct{}]{
+			checkMapGeneration: func() int32 {
 				flag23Calls++
 				events = append(events, fmt.Sprintf("flag23:%d", flag23Calls))
 				return 0
 			},
-			loadTypeInd: func(got *mapLoadPlaceTestObject4F3F50) uint16 {
-				events = append(events, fmt.Sprintf("type:%d", got.typeInd))
-				return got.typeInd
+			loadTypeIndex: func(got *mapLoadPlaceTestObject4F3F50) uint16 {
+				events = append(events, fmt.Sprintf("type:%d", got.typeIndex))
+				return got.typeIndex
 			},
-			typeAllowed: func(typeInd uint16) int32 {
-				events = append(events, fmt.Sprintf("allowed:%d", typeInd))
-				object.typeInd = 6
+			typeAllowedOnMap: func(typeIndex uint16) int32 {
+				events = append(events, fmt.Sprintf("allowed:%d", typeIndex))
+				object.typeIndex = 6
 				return 1
 			},
-			mapEditor: func() int32 {
+			checkMapEditor: func() int32 {
 				events = append(events, "flag22:2")
 				return 2
 			},
-			placeAllowed: func(typeInd uint16) int32 {
-				events = append(events, fmt.Sprintf("place:%d", typeInd))
+			typeNeedsServerObject: func(typeIndex uint16) int32 {
+				events = append(events, fmt.Sprintf("place:%d", typeIndex))
 				object.first = item1
 				return 0
 			},
-			loadFirstItem: func(got *mapLoadPlaceTestObject4F3F50) *mapLoadPlaceTestObject4F3F50 {
+			loadInventoryHead: func(got *mapLoadPlaceTestObject4F3F50) *mapLoadPlaceTestObject4F3F50 {
 				events = append(events, "first:"+got.name)
 				return got.first
 			},
-			loadNextItem: func(item *mapLoadPlaceTestObject4F3F50) *mapLoadPlaceTestObject4F3F50 {
+			loadInventorySuccessor: func(item *mapLoadPlaceTestObject4F3F50) *mapLoadPlaceTestObject4F3F50 {
 				events = append(events, "next:"+item.name)
 				return item.nextItem
 			},
-			freeObject: func(got *mapLoadPlaceTestObject4F3F50) {
+			releaseObject: func(got *mapLoadPlaceTestObject4F3F50) {
 				events = append(events, "free:"+got.name)
 				if got == item1 {
 					got.nextItem = rogue
@@ -293,7 +293,7 @@ func TestMapLoadPlaceObject4F3F50LateRejectClearsLiveHeadBeforeObjectFree(t *tes
 					t.Fatalf("object freed with non-nil inventory head %p", object.first)
 				}
 			},
-			storeFirstItem: func(got, first *mapLoadPlaceTestObject4F3F50) {
+			storeInventoryHead: func(got, first *mapLoadPlaceTestObject4F3F50) {
 				events = append(events, "store-first:"+mapLoadPlaceTestName4F3F50(first))
 				got.first = first
 			},
@@ -330,10 +330,12 @@ func TestMapLoadPlaceTranslatedCoordinate4F3F50WrapsProductAsSignedDword(t *test
 		// 0x4e75d64b. GAME.EXE keeps 53-bit x87 intermediates and spills only
 		// the final coordinate, producing the preceding representable value.
 		{name: "single final binary32 spill", position: math.Float32frombits(0x16cd5f84), wallCount: 0x8ccf6513, translation: -468211882, wantBits: 0x4e75d64a},
+		{name: "positive halfway store", position: 16777220, translation: 10, wantBits: 0x4b800001},
+		{name: "negative halfway store", position: -16777220, translation: 12, wantBits: 0xcb800001},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got := mapLoadPlaceTranslatedCoordinate4F3F50(test.position, test.wallCount, test.translation)
+			got := translateMapObjectCoordinate_4F3FC2(test.position, test.wallCount, test.translation)
 			if bits := math.Float32bits(got); bits != test.wantBits {
 				t.Fatalf("result bits = %#08x (%v), want %#08x", bits, got, test.wantBits)
 			}

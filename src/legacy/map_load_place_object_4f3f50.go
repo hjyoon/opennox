@@ -4,6 +4,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/types"
+	"github.com/opennox/libs/wall"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -11,165 +12,165 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type mapLoadPlaceDeps4F3F50[T comparable, W any] struct {
-	mapGeneration    func() int32
-	loadTypeInd      func(T) uint16
-	typeAllowed      func(uint16) int32
-	loadFirstItem    func(T) T
-	loadNextItem     func(T) T
-	freeObject       func(T)
-	wallSize         func() W
-	loadWallWidth    func(W) uint32
-	loadWallHeight   func(W) uint32
-	loadX            func(T) float32
-	loadY            func(T) float32
-	loadTranslationX func() int32
-	loadTranslationY func() int32
-	storeX           func(T, float32)
-	storeY           func(T, float32)
-	stageObject      func(T)
-	mapEditor        func() int32
-	placeAllowed     func(uint16) int32
-	storeFirstItem   func(T, T)
-	createAt         func(T, T, float32, float32, int32)
+type loadedMapObjectPlacementDeps_4F3F50[T comparable, W any] struct {
+	checkMapGeneration     func() int32
+	loadTypeIndex          func(T) uint16
+	typeAllowedOnMap       func(uint16) int32
+	loadInventoryHead      func(T) T
+	loadInventorySuccessor func(T) T
+	releaseObject          func(T)
+	wallOrigin             func() W
+	loadWallOriginX        func(W) uint32
+	loadWallOriginY        func(W) uint32
+	loadPositionX          func(T) float32
+	loadPositionY          func(T) float32
+	loadPlacementOriginX   func() int32
+	loadPlacementOriginY   func() int32
+	storePositionX         func(T, float32)
+	storePositionY         func(T, float32)
+	stageLoadedObject      func(T)
+	checkMapEditor         func() int32
+	typeNeedsServerObject  func(uint16) int32
+	storeInventoryHead     func(T, T)
+	createAtPosition       func(T, T, float32, float32, int32)
 }
 
-func mapLoadPlaceTranslatedCoordinate4F3F50(position float32, wallCount uint32, translation int32) float32 {
-	// LEA/SHL/SUB computes 23*wallCount modulo 2^32, then FILD treats
-	// that word as signed. Binary64 models the configured x87 53-bit
-	// intermediate before GAME.EXE's single binary32 FSTP spill.
-	wallOffset := int32(uint32(23) * wallCount)
-	value := float64(position) - float64(wallOffset)
-	value += float64(translation)
-	value -= 11.0
-	return float32(value)
+// GAME.EXE PE32 file offset 0xF3FC2. The wall origin is scaled in a DWORD
+// before FILD reads it as signed. The original x87 mode is 53-bit precision
+// toward zero, with one binary32 store at 004F3FD1 or 004F3FF3.
+func translateMapObjectCoordinate_4F3FC2(position float32, wallOrigin uint32, placementOrigin int32) float32 {
+	wallOffset := int32(uint32(wall.GridStep) * wallOrigin)
+	translated := addFloat64TowardZero(float64(position), -float64(wallOffset))
+	translated = addFloat64TowardZero(translated, float64(placementOrigin))
+	return storeFloat32TowardZero(addFloat64TowardZero(translated, -11.0))
 }
 
-func mapLoadPlaceFree4F3F50[T comparable, W any](
+// GAME.EXE frees rejected objects at 004F3F7A and 004F403D. The second path
+// clears the inventory head before freeing the object.
+func freeUnplacedMapObject_4F3F7A[T comparable, W any](
 	object T,
-	clearFirst bool,
-	deps mapLoadPlaceDeps4F3F50[T, W],
+	clearInventoryHead bool,
+	deps loadedMapObjectPlacementDeps_4F3F50[T, W],
 ) {
 	var zero T
-	for item := deps.loadFirstItem(object); item != zero; {
-		next := deps.loadNextItem(item)
-		deps.freeObject(item)
-		item = next
+	for item := deps.loadInventoryHead(object); item != zero; {
+		nextItem := deps.loadInventorySuccessor(item)
+		deps.releaseObject(item)
+		item = nextItem
 	}
-	if clearFirst {
-		deps.storeFirstItem(object, zero)
+	if clearInventoryHead {
+		deps.storeInventoryHead(object, zero)
 	}
-	deps.freeObject(object)
+	deps.releaseObject(object)
 }
 
-// mapLoadPlaceObject4F3F50 preserves GAME.EXE's two independent map generation flag
-// reads, the exact-one map editor flag check, live field reloads, translation spill
-// boundaries, and the distinct early/late inventory cleanup paths.
-func mapLoadPlaceObject4F3F50[T comparable, W any](
+// placeLoadedMapObject_4F3F50 checks the object type, translates its position
+// and stages or creates the object. GAME.EXE PE32 file offset 0xF3F50.
+func placeLoadedMapObject_4F3F50[T comparable, W any](
 	object, owner T,
-	hasTranslation bool,
-	deps mapLoadPlaceDeps4F3F50[T, W],
+	hasPlacementOrigin bool,
+	deps loadedMapObjectPlacementDeps_4F3F50[T, W],
 ) int32 {
-	if deps.mapGeneration() == 0 {
-		if deps.typeAllowed(deps.loadTypeInd(object)) == 0 {
-			mapLoadPlaceFree4F3F50(object, false, deps)
+	if deps.checkMapGeneration() == 0 {
+		if deps.typeAllowedOnMap(deps.loadTypeIndex(object)) == 0 {
+			freeUnplacedMapObject_4F3F7A(object, false, deps)
 			return 0
 		}
 	}
 
-	if hasTranslation {
-		wall := deps.wallSize()
-		width := deps.loadWallWidth(wall)
-		x := deps.loadX(object)
-		translationX := deps.loadTranslationX()
-		deps.storeX(object, mapLoadPlaceTranslatedCoordinate4F3F50(x, width, translationX))
+	if hasPlacementOrigin {
+		wallOrigin := deps.wallOrigin()
+		wallOriginX := deps.loadWallOriginX(wallOrigin)
+		positionX := deps.loadPositionX(object)
+		placementOriginX := deps.loadPlacementOriginX()
+		deps.storePositionX(object, translateMapObjectCoordinate_4F3FC2(positionX, wallOriginX, placementOriginX))
 
-		height := deps.loadWallHeight(wall)
-		y := deps.loadY(object)
-		translationY := deps.loadTranslationY()
-		deps.storeY(object, mapLoadPlaceTranslatedCoordinate4F3F50(y, height, translationY))
+		wallOriginY := deps.loadWallOriginY(wallOrigin)
+		positionY := deps.loadPositionY(object)
+		placementOriginY := deps.loadPlacementOriginY()
+		deps.storePositionY(object, translateMapObjectCoordinate_4F3FC2(positionY, wallOriginY, placementOriginY))
 	}
 
-	if deps.mapGeneration() != 0 {
-		deps.stageObject(object)
+	if deps.checkMapGeneration() != 0 {
+		deps.stageLoadedObject(object)
 		return 1
 	}
-	if deps.mapEditor() != 1 {
-		if deps.placeAllowed(deps.loadTypeInd(object)) == 0 {
-			mapLoadPlaceFree4F3F50(object, true, deps)
+	if deps.checkMapEditor() != 1 {
+		if deps.typeNeedsServerObject(deps.loadTypeIndex(object)) == 0 {
+			freeUnplacedMapObject_4F3F7A(object, true, deps)
 			return 0
 		}
 	}
 
-	y := deps.loadY(object)
-	x := deps.loadX(object)
-	deps.createAt(object, owner, x, y, 0)
+	positionY := deps.loadPositionY(object)
+	positionX := deps.loadPositionX(object)
+	deps.createAtPosition(object, owner, positionX, positionY, 0)
 	return 1
 }
 
-func mapLoadPlaceObjectNative4F3F50(
+func placeLoadedMapObjectRuntime_4F3F50(
 	object, owner *server.Object,
-	translation *ntype.Point32,
+	placementOrigin *ntype.Point32,
 ) int32 {
-	return mapLoadPlaceObject4F3F50(object, owner, translation != nil, mapLoadPlaceDeps4F3F50[*server.Object, *[2]uint32]{
-		mapGeneration: func() int32 {
+	return placeLoadedMapObject_4F3F50(object, owner, placementOrigin != nil, loadedMapObjectPlacementDeps_4F3F50[*server.Object, *[2]uint32]{
+		checkMapGeneration: func() int32 {
 			return int32(bool2int(noxflags.HasGame(noxflags.GameMapGeneration)))
 		},
-		loadTypeInd: func(object *server.Object) uint16 {
+		loadTypeIndex: func(object *server.Object) uint16 {
 			return object.TypeInd
 		},
-		typeAllowed: func(typeInd uint16) int32 {
-			return int32(bool2int(GetServer().S().Types.ByInd(int(typeInd)).Allowed()))
+		typeAllowedOnMap: func(typeIndex uint16) int32 {
+			return int32(bool2int(GetServer().S().Types.ByInd(int(typeIndex)).Allowed()))
 		},
-		loadFirstItem: func(object *server.Object) *server.Object {
+		loadInventoryHead: func(object *server.Object) *server.Object {
 			return object.InvFirstItem
 		},
-		loadNextItem: func(item *server.Object) *server.Object {
+		loadInventorySuccessor: func(item *server.Object) *server.Object {
 			return item.InvNextItem
 		},
-		freeObject: func(object *server.Object) {
+		releaseObject: func(object *server.Object) {
 			GetServer().S().Objs.FreeObject(object)
 		},
-		wallSize: func() *[2]uint32 {
-			return (*[2]uint32)(unsafe.Pointer(memmap.PtrUint32(0x5D4594, 739980)))
+		wallOrigin: func() *[2]uint32 {
+			return (*[2]uint32)(unsafe.Pointer(memmap.PtrUint32(0x5D4594, mapWallOffsetX)))
 		},
-		loadWallWidth: func(wall *[2]uint32) uint32 {
-			return wall[0]
+		loadWallOriginX: func(wallOrigin *[2]uint32) uint32 {
+			return wallOrigin[0]
 		},
-		loadWallHeight: func(wall *[2]uint32) uint32 {
-			return wall[1]
+		loadWallOriginY: func(wallOrigin *[2]uint32) uint32 {
+			return wallOrigin[1]
 		},
-		loadX: func(object *server.Object) float32 {
+		loadPositionX: func(object *server.Object) float32 {
 			return object.WorldPosition.X
 		},
-		loadY: func(object *server.Object) float32 {
+		loadPositionY: func(object *server.Object) float32 {
 			return object.WorldPosition.Y
 		},
-		loadTranslationX: func() int32 {
-			return translation.X
+		loadPlacementOriginX: func() int32 {
+			return placementOrigin.X
 		},
-		loadTranslationY: func() int32 {
-			return translation.Y
+		loadPlacementOriginY: func() int32 {
+			return placementOrigin.Y
 		},
-		storeX: func(object *server.Object, value float32) {
+		storePositionX: func(object *server.Object, value float32) {
 			object.WorldPosition.X = value
 		},
-		storeY: func(object *server.Object, value float32) {
+		storePositionY: func(object *server.Object, value float32) {
 			object.WorldPosition.Y = value
 		},
-		stageObject: func(object *server.Object) {
+		stageLoadedObject: func(object *server.Object) {
 			mapObjectListAdd5048A0(object)
 		},
-		mapEditor: func() int32 {
+		checkMapEditor: func() int32 {
 			return int32(bool2int(noxflags.HasGame(noxflags.GameMapEditor)))
 		},
-		placeAllowed: func(typeInd uint16) int32 {
-			return int32(ObjectTypeNeedsServerInstance_4E3AD0(int(typeInd)))
+		typeNeedsServerObject: func(typeIndex uint16) int32 {
+			return int32(ObjectTypeNeedsServerInstance_4E3AD0(int(typeIndex)))
 		},
-		storeFirstItem: func(object, first *server.Object) {
+		storeInventoryHead: func(object, first *server.Object) {
 			object.InvFirstItem = first
 		},
-		createAt: func(object, owner *server.Object, x, y float32, _ int32) {
+		createAtPosition: func(object, owner *server.Object, x, y float32, _ int32) {
 			var ownerObject server.Obj
 			if owner != nil {
 				ownerObject = owner
@@ -179,9 +180,12 @@ func mapLoadPlaceObjectNative4F3F50(
 	})
 }
 
-func Nox_xxx_servMapLoadPlaceObj_4F3F50(
-	object, owner *server.Object,
-	translation *ntype.Point32,
-) int32 {
-	return mapLoadPlaceObjectNative4F3F50(object, owner, translation)
+// PlaceLoadedMapObject_4F3F50 stages or creates an object from a map record.
+func PlaceLoadedMapObject_4F3F50(object, owner *server.Object, placementOrigin *ntype.Point32) int32 {
+	return placeLoadedMapObjectRuntime_4F3F50(object, owner, placementOrigin)
+}
+
+// Deprecated: Use PlaceLoadedMapObject_4F3F50.
+func Nox_xxx_servMapLoadPlaceObj_4F3F50(object, owner *server.Object, placementOrigin *ntype.Point32) int32 {
+	return PlaceLoadedMapObject_4F3F50(object, owner, placementOrigin)
 }

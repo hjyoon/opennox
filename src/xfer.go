@@ -21,23 +21,26 @@ const (
 	shopItemModifiersOffset52A840 = 0x0C // First PE32 slot, stored at 0052A993.
 )
 
-func saveMapObjectAndInventory_51DF90(cf *cryptfile.CryptFile, obj *server.Object) int {
-	if obj.Flags().Has(object.FlagDestroyed) {
+// writeMapObjectAndInventory_51DF90 writes a record before its inventory.
+// GAME.EXE PE32 file offset 0x11DF90.
+func writeMapObjectAndInventory_51DF90(mapFile *cryptfile.CryptFile, savedObject *server.Object) int {
+	if savedObject.Flags().Has(object.FlagDestroyed) {
 		return 1
 	}
-	typeCode := uint16(mapObjectTypeCode_42C2E0(int(obj.TypeInd)))
+	typeCode := mapObjectTypeCode_42C2E0(int(savedObject.TypeInd))
 	if typeCode == 0 {
 		return 0
 	}
-	cf.WriteU16(typeCode)
-	cf.SectionStart()
-	if err := obj.CallXfer(nil); err != nil {
-		mapLog.Println("nox_xxx_xfer_saveObj51DF90:", err)
+	mapFile.WriteU16(typeCode)
+	mapFile.SectionStart()
+	if err := savedObject.CallXfer(nil); err != nil {
+		mapLog.Println("write map object:", err)
 		return 0
 	}
-	cf.SectionEnd()
-	for item := obj.FirstItem(); item != nil; item = item.NextItem() {
-		saveMapObjectAndInventory_51DF90(cf, item)
+	mapFile.SectionEnd()
+	// GAME.EXE 0051DFEA discards the child result and continues the list.
+	for item := savedObject.FirstItem(); item != nil; item = item.NextItem() {
+		writeMapObjectAndInventory_51DF90(mapFile, item)
 	}
 	return 1
 }

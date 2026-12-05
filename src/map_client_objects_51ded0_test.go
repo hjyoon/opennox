@@ -3,11 +3,13 @@ package opennox
 import (
 	"fmt"
 	"image"
+	"math"
 	"testing"
 
 	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -24,13 +26,13 @@ func TestSaveClientObjectsNative51DED0OrderAndFields(t *testing.T) {
 	}
 	var events []string
 	temp := &server.Object{NetCode: 0x99}
-	err := saveClientObjectsNative51DED0(saveClientObjectsHooks51DED0{
-		first: func() *client.Drawable { return first },
-		serverVisible: func(ind int) bool {
+	err := writeClientOnlyMapObjectRecords_51DED0(clientMapObjectSaveServices_51DED0{
+		firstDrawable: func() *client.Drawable { return first },
+		typeNeedsServerObject: func(ind int) bool {
 			events = append(events, fmt.Sprintf("visible:%d", ind))
 			return ind == 22
 		},
-		saveable: func(ind int) bool {
+		typeHasMapIcon: func(ind int) bool {
 			events = append(events, fmt.Sprintf("saveable:%d", ind))
 			return ind != 33
 		},
@@ -75,5 +77,22 @@ func TestSaveClientObjectsNative51DED0OrderAndFields(t *testing.T) {
 	}
 	if fmt.Sprint(events) != fmt.Sprint(want) {
 		t.Fatalf("events = %v, want %v", events, want)
+	}
+}
+
+func TestCenterClientMapDrawableCoordinate51DF2C(t *testing.T) {
+	// GAME.EXE 0051DF2C and 0051DF38 store the centered coordinate toward zero.
+	for _, test := range []struct {
+		coordinate int32
+		wantBits   uint32
+	}{
+		{16777219, 0x4b800001},
+		{-16777219, 0xcb800001},
+		{math.MinInt32, 0xceffffff},
+		{math.MaxInt32, 0x4effffff},
+	} {
+		if bits := math.Float32bits(legacy.CenterDrawableMapCoordinate_51DF2C(test.coordinate)); bits != test.wantBits {
+			t.Errorf("center of %d has bits %#08x, want %#08x", test.coordinate, bits, test.wantBits)
+		}
 	}
 }

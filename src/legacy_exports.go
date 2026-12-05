@@ -191,7 +191,7 @@ func init() {
 	legacy.HasModalDialog_44A4A0 = hasModalDialogLegacy_44A4A0
 	legacy.Nox_script_shouldReadMoreXxx = hasTrailingBuiltinCallbackOperand_542904
 	legacy.Nox_script_shouldReadEvenMoreXxx = hasDialogStartCallbackOperand_54297F
-	legacy.SaveMapObjectAndInventory_51DF90 = saveMapObjectAndInventory_51DF90
+	legacy.SaveMapObjectAndInventory_51DF90 = writeMapObjectAndInventory_51DF90
 	legacy.Nox_xxx_XFer_ReadShopItem_52A840 = nox_xxx_XFer_ReadShopItem_52A840
 	legacy.Nox_xxx_XFer_WriteShopItem_52A5F0 = nox_xxx_XFer_WriteShopItem_52A5F0
 	legacy.QueueCoopAbility_4FC670 = queueCoopAbility_4FC670

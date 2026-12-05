@@ -88,8 +88,8 @@ func (ns *Client) Dial(host string, port int, cport int, opts encoding.BinaryMar
 		cport++
 	}
 	ns.g.Responded = false
-	var v12 [1]byte // TODO: sending zero, is that correct? if so, set explicitly here
-	seq, err := ns.SendReliable(v12[:])
+	connectRequest := [1]byte{byte(netmsg.MSG_SERVER_CONNECT)}
+	seq, err := ns.SendReliable(connectRequest[:])
 	if err != nil {
 		return fmt.Errorf("cannot send data: %w", err)
 	}

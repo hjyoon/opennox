@@ -52,8 +52,8 @@ func swap4(p []byte) {
 }
 
 func find[T comparable](arr []T, v T) int {
-	for i, v2 := range arr {
-		if v == v2 {
+	for i, candidate := range arr {
+		if v == candidate {
 			return i
 		}
 	}

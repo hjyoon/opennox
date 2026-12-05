@@ -22,10 +22,11 @@ func nsAudioEvent(s VM) int {
 	return 0
 }
 
+// GAME.EXE 00516430 pops the volume before the track.
 func nsMusic(s VM) int {
-	a2 := int(s.PopU32())
-	a1 := int(s.PopU32())
-	s.NoxScript().Music(a1, a2)
+	volume := int(s.PopU32())
+	track := int(s.PopU32())
+	s.NoxScript().Music(track, volume)
 	return 0
 }
 

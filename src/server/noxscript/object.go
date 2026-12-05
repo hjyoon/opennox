@@ -811,10 +811,11 @@ func nsStoryPic(vm VM) int {
 	return 0
 }
 
+// GAME.EXE 00514E90 pops the story ID before the audio name.
 func nsTellStory(vm VM) int {
-	v0 := vm.PopString()
-	v1 := vm.PopString()
-	vm.NoxScript().TellStory(audio.Name(v1), ns4.StringID(v0))
+	storyID := vm.PopString()
+	audioName := vm.PopString()
+	vm.NoxScript().TellStory(audio.Name(audioName), ns4.StringID(storyID))
 	return 0
 }
 

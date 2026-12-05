@@ -634,11 +634,11 @@ func (r *Refactorer) visitGoCall(n *ast.CallExpr, fnc *ast.Ident) {
 		}
 	case "asWindowEvent":
 		if len(n.Args) == 3 {
-			switch a1 := n.Args[0].(type) {
+			switch eventCode := n.Args[0].(type) {
 			case *ast.BasicLit:
-				if a1.Kind == token.INT {
-					if v, err := strconv.ParseUint(a1.Value, 10, 64); err == nil {
-						a1.Value = "0x" + strconv.FormatUint(v, 16)
+				if eventCode.Kind == token.INT {
+					if v, err := strconv.ParseUint(eventCode.Value, 10, 64); err == nil {
+						eventCode.Value = "0x" + strconv.FormatUint(v, 16)
 						r.fileChanged = true
 					}
 				}

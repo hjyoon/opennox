@@ -76,8 +76,8 @@ func ReadMemmap() (*Mapping, error) {
 		data = data[end:]
 	}
 	sort.Slice(m.Vars, func(i, j int) bool {
-		v1, v2 := m.Vars[i], m.Vars[j]
-		return v1.Blob+v1.Off < v2.Blob+v2.Off
+		left, right := m.Vars[i], m.Vars[j]
+		return left.Blob+left.Off < right.Blob+right.Off
 	})
 	m.post = append(m.post, data...)
 	return m, nil

@@ -106,8 +106,9 @@ func (sp *SpellsDuration) Unlink(p *DurSpell) {
 	sp.SpellDurationUnlink4FE900(p)
 }
 
-// Sub4FEE50 is retained as a source-compatible bool view of the restored
-// canonical dword predicate. Production callers use the descriptive method.
+// Sub4FEE50 provides the boolean view of the original 004FEE50 predicate.
+//
+// Deprecated: Use SpellDurationDuplicate4FEE50.
 func (sp *SpellsDuration) Sub4FEE50(spellID spell.ID, caster *Object) bool {
 	return sp.SpellDurationDuplicate4FEE50(int32(spellID), caster) != 0
 }

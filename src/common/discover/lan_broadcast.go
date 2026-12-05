@@ -29,12 +29,12 @@ func sendLANDiscovery(ctx context.Context, log *slog.Logger, conn lanDiscoveryWr
 		if err := ctx.Err(); err != nil {
 			return time.Time{}, err
 		}
-		v4 := ip.To4()
-		if v4 == nil || v4.Equal(net.IPv4bcast) || seen[v4.String()] {
+		ipv4 := ip.To4()
+		if ipv4 == nil || ipv4.Equal(net.IPv4bcast) || seen[ipv4.String()] {
 			continue
 		}
-		seen[v4.String()] = true
-		addr := &net.UDPAddr{IP: v4, Port: port}
+		seen[ipv4.String()] = true
+		addr := &net.UDPAddr{IP: ipv4, Port: port}
 		start := time.Now()
 		if _, err := conn.WriteTo(data, addr); err != nil {
 			log.Warn("subnet discovery broadcast failed", "addr", addr, "err", err)

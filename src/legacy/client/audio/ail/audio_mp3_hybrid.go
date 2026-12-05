@@ -151,10 +151,10 @@ func mp3InverseWindow12(coefficients, dst, overlap []float32) {
 }
 
 func mp3InverseDCT3(x0, x1, x2 float32) [3]float32 {
-	a1 := x0 - x2*0.5
+	evenTerm := x0 - x2*0.5
 	if mp3LinuxARM64Contract {
-		return [3]float32{a1 + x1*0.86602540, x0 + x2, a1 - x1*0.86602540}
+		return [3]float32{evenTerm + x1*0.86602540, x0 + x2, evenTerm - x1*0.86602540}
 	}
-	m1 := float32(x1 * 0.86602540)
-	return [3]float32{a1 + m1, x0 + x2, a1 - m1}
+	oddTerm := float32(x1 * 0.86602540)
+	return [3]float32{evenTerm + oddTerm, x0 + x2, evenTerm - oddTerm}
 }

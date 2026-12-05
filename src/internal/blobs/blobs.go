@@ -110,10 +110,10 @@ func (b *Blobs) Get(blob uintptr) *Blob {
 	return nil
 }
 
-func (b *Blobs) update(v Blob, arr []Blob) {
-	for i, v2 := range arr {
-		if v2.Blob == v.Blob {
-			arr[i] = v
+func (b *Blobs) update(replacement Blob, arr []Blob) {
+	for i, existing := range arr {
+		if existing.Blob == replacement.Blob {
+			arr[i] = replacement
 		}
 	}
 }

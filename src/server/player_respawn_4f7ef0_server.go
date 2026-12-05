@@ -78,7 +78,7 @@ func playerRespawnNative4F7EF0(
 			return player.PlayerInd
 		},
 		storeRespawnMarker: func(update *PlayerUpdateData, index, value uint8) {
-			update.RespawnMarkers[index] = value
+			update.ReportedQuestExtraLives[index] = value
 		},
 		priorityMessage: deps.priorityMessage,
 		audio:           deps.audio,

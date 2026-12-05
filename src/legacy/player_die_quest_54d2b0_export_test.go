@@ -44,7 +44,7 @@ func TestPlayerDieQuest54D2B0RealCEntryNativeLivesStatsAndPenalty(t *testing.T) 
 			*playerDieQuestTestWord54D2B0(t, p, "questSecretsFound") = 0xccdd5678
 			*playerDieQuestTestWord54D2B0(t, p, "questMonsterKills") = 0xeeff9abc
 			*playerDieQuestTestWord54D2B0(t, p, "questScoreStage") = 0x1122def0
-			update.RespawnMarkers[31] = 0x77
+			update.ReportedQuestExtraLives[31] = 0x77
 
 			oldFlags, oldAnkh := noxflags.GetGame(), playerDieAnkhType54D2B0
 			noxflags.ResetGame()
@@ -95,13 +95,13 @@ func TestPlayerDieQuest54D2B0RealCEntryNativeLivesStatsAndPenalty(t *testing.T) 
 				t.Fatal("common native death did not finish")
 			}
 			if lives != 0 {
-				if len(packets) != 1 || update.ExtraLives != lives-1 || p.GoldVal != 101 || *playerDieQuestTestWord54D2B0(t, p, "questAnkhsUsed") != 20 || *playerDieQuestTestWord54D2B0(t, p, "questStatsChanged") != 0x83 || update.RespawnMarkers[31] != 0x77 {
+				if len(packets) != 1 || update.ExtraLives != lives-1 || p.GoldVal != 101 || *playerDieQuestTestWord54D2B0(t, p, "questAnkhsUsed") != 20 || *playerDieQuestTestWord54D2B0(t, p, "questStatsChanged") != 0x83 || update.ReportedQuestExtraLives[31] != 0x77 {
 					t.Fatal("native positive-life branch changed non-record state")
 				}
 			} else {
 				// An empty balance file supplies its existing zero default. The
 				// stock starting-life value requires a separate headless play check.
-				if len(packets) != 2 || p.GoldVal != 51 || update.ExtraLives != 0 || update.RespawnMarkers[31] != 0 || *playerDieQuestTestWord54D2B0(t, p, "questAnkhsUsed") != 0 || *playerDieQuestTestWord54D2B0(t, p, "questStatsChanged") != 63 {
+				if len(packets) != 2 || p.GoldVal != 51 || update.ExtraLives != 0 || update.ReportedQuestExtraLives[31] != 0 || *playerDieQuestTestWord54D2B0(t, p, "questAnkhsUsed") != 0 || *playerDieQuestTestWord54D2B0(t, p, "questStatsChanged") != 63 {
 					t.Fatal("native zero-life reset/penalty/balance sequence")
 				}
 			}

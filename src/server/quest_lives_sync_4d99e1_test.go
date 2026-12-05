@@ -159,8 +159,8 @@ func TestQuestLivesSyncNative4D99E1AllSlotsAndDWORDVersusBYTE(t *testing.T) {
 	}
 	for _, lives := range values {
 		update.ExtraLives = lives
-		for i := range update.RespawnMarkers {
-			update.RespawnMarkers[i] = uint8((uint64(lives) + 1) % 256)
+		for i := range update.ReportedQuestExtraLives {
+			update.ReportedQuestExtraLives[i] = uint8((uint64(lives) + 1) % 256)
 		}
 		calls := 0
 		s.NetSendPacketXxx = func(index int, packet []byte, related *Object, remove, sequence int) int {
@@ -172,8 +172,8 @@ func TestQuestLivesSyncNative4D99E1AllSlotsAndDWORDVersusBYTE(t *testing.T) {
 		}
 		s.PlayerQuestLivesReport4D99E1(unit, update)
 		wantUpdate := PlayerUpdateData{ExtraLives: lives}
-		for i := range wantUpdate.RespawnMarkers {
-			wantUpdate.RespawnMarkers[i] = byte(uint64(lives) % 256)
+		for i := range wantUpdate.ReportedQuestExtraLives {
+			wantUpdate.ReportedQuestExtraLives[i] = byte(uint64(lives) % 256)
 		}
 		if calls != 32 || *update != wantUpdate {
 			t.Fatalf("lives=%08x first calls=%d or unexpected field mutation", lives, calls)
@@ -202,7 +202,7 @@ func TestQuestLivesSyncNative4D99E1RetainsEntryUpdateAndUsesFreshSenderAndByte(t
 	s.Players.list[3] = Player{Active: 1, PlayerUnit: unit}
 	s.Players.list[4] = Player{Active: 0, PlayerUnit: unit} // Becomes eligible during the preceding send.
 	s.Players.list[5] = Player{Active: 1}                   // No unit, so retain marker.
-	entry.RespawnMarkers[5] = 0xaa
+	entry.ReportedQuestExtraLives[5] = 0xaa
 	calls := 0
 	s.NetSendPacketXxx = func(index int, packet []byte, related *Object, remove, sequence int) int {
 		calls++
@@ -214,7 +214,7 @@ func TestQuestLivesSyncNative4D99E1RetainsEntryUpdateAndUsesFreshSenderAndByte(t
 		return -1
 	}
 	s.PlayerQuestLivesReport4D99E1(unit, entry)
-	if calls != 2 || entry.ExtraLives != 0x105 || entry.RespawnMarkers[3] != 5 || entry.RespawnMarkers[4] != 5 || entry.RespawnMarkers[5] != 0xaa || *live != (PlayerUpdateData{ExtraLives: 7}) || unit.UpdateData != unsafe.Pointer(live) {
+	if calls != 2 || entry.ExtraLives != 0x105 || entry.ReportedQuestExtraLives[3] != 5 || entry.ReportedQuestExtraLives[4] != 5 || entry.ReportedQuestExtraLives[5] != 0xaa || *live != (PlayerUpdateData{ExtraLives: 7}) || unit.UpdateData != unsafe.Pointer(live) {
 		t.Fatal("lost cached update, post-send life byte, fresh later lookup, or skipped marker")
 	}
 }

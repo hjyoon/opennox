@@ -7,19 +7,26 @@ import (
 	"github.com/opennox/opennox/v1/common/ntype"
 )
 
-// PlayerQuestKeysReport4D9A3F is the native-width binding of the key loops.
+const (
+	questReportSilverKeyTypeOffset_7504F8 = 0x7504F8 - 0x5D4594 // GAME.EXE 004D9A5A stores the SilverKey index.
+	questReportGoldKeyTypeOffset_7504FC   = 0x7504FC - 0x5D4594 // GAME.EXE 004D9ADC stores the GoldKey index.
+)
+
+// PlayerQuestKeysReport4D9A3F binds the key report loops at PE32 offset 0xD9A3F.
 // The caller retains the single Quest admission before the extra-life loop;
 // do not recheck game flags here after a life/key report callback.
 func (s *Server) PlayerQuestKeysReport4D9A3F(unit *Object, update *PlayerUpdateData) {
+	typeCacheOffsets := [...]uintptr{questReportSilverKeyTypeOffset_7504F8, questReportGoldKeyTypeOffset_7504FC}
+	keyTypeNames := [...]string{"SilverKey", "GoldKey"}
 	playerQuestKeysReport4D9A3F(unit, update, playerQuestKeysReportHooks4D9A3F[*Object, *PlayerUpdateData, *Player]{
 		loadCachedType: func(kind int) uint32 {
-			return *memmap.PtrT[uint32](0x5D4594, uintptr(1556324+4*kind))
+			return *memmap.PtrUint32(0x5D4594, typeCacheOffsets[kind])
 		},
 		lookupType: func(kind int) uint32 {
-			return uint32(s.Types.IndByID([2]string{"SilverKey", "GoldKey"}[kind]))
+			return uint32(s.Types.IndByID(keyTypeNames[kind]))
 		},
 		storeCachedType: func(kind int, value uint32) {
-			*memmap.PtrT[uint32](0x5D4594, uintptr(1556324+4*kind)) = value
+			*memmap.PtrUint32(0x5D4594, typeCacheOffsets[kind]) = value
 		},
 		playerByIndex: func(index int32) *Player { return s.Players.ByInd(ntype.PlayerInd(index)) },
 		firstItem:     func(unit *Object) *Object { return unit.InvFirstItem },
@@ -27,15 +34,15 @@ func (s *Server) PlayerQuestKeysReport4D9A3F(unit *Object, update *PlayerUpdateD
 		typeInd:       func(item *Object) uint16 { return uint16(item.TypeInd) },
 		marker: func(update *PlayerUpdateData, kind int, index int32) uint8 {
 			if kind == 0 {
-				return update.QuestPlayerFlagsA[index]
+				return update.ReportedQuestSilverKey[index]
 			}
-			return update.QuestPlayerFlagsB[index]
+			return update.ReportedQuestGoldKey[index]
 		},
 		storeMarker: func(update *PlayerUpdateData, kind int, index int32, value uint8) {
 			if kind == 0 {
-				update.QuestPlayerFlagsA[index] = value
+				update.ReportedQuestSilverKey[index] = value
 			} else {
-				update.QuestPlayerFlagsB[index] = value
+				update.ReportedQuestGoldKey[index] = value
 			}
 		},
 		report: s.QuestKeyReport4D9DF0,

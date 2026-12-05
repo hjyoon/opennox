@@ -42,7 +42,7 @@ func TestPlayerDieNative54D2B0QuestLivesAndZeroLifeSequence(t *testing.T) {
 		unit.NetCode, update.ExtraLives, p.PlayerInd = 0x1234, lives, 31
 		p.questAnkhsUsed, p.questStatsChanged = math.MaxUint32, 0x80000021
 		p.questGeneratorsDestroyed, p.questSecretsFound, p.questMonsterKills, p.questScoreStage = 0xaabb1234, 0xccdd5678, 0xeeff9abc, 0x1122def0
-		update.RespawnMarkers[31] = 0x77
+		update.ReportedQuestExtraLives[31] = 0x77
 		var events []string
 		r := playerDieQuestRuntimeTest54D2B0(t, &events)
 		r.Quest.SendStats = func(index uint8, packet [14]byte) {
@@ -64,13 +64,13 @@ func TestPlayerDieNative54D2B0QuestLivesAndZeroLifeSequence(t *testing.T) {
 		want := []string{"ankh", "audio:" + string(rune(playerDieMaleSound54D2B0)), "state", "shadow", "notify", "mana", "buff", "abilities", "spells", "buff"}
 		if lives != 0 {
 			want = append(want, "record")
-			if update.ExtraLives != lives-1 || p.questAnkhsUsed != 0 || p.questStatsChanged != 0x80000023 || update.QuestEliminationFrame != 0 || update.RespawnMarkers[31] != 0x77 {
+			if update.ExtraLives != lives-1 || p.questAnkhsUsed != 0 || p.questStatsChanged != 0x80000023 || update.QuestEliminationFrame != 0 || update.ReportedQuestExtraLives[31] != 0x77 {
 				t.Fatalf("positive-life state = %d/%d/%#x", update.ExtraLives, p.questAnkhsUsed, p.questStatsChanged)
 			}
 		} else {
 			want = append(want, "stats", "reset", "penalty", "balance")
-			if update.ExtraLives != 3 || update.RespawnMarkers[31] != 3 {
-				t.Fatalf("new life state = %d/%d", update.ExtraLives, update.RespawnMarkers[31])
+			if update.ExtraLives != 3 || update.ReportedQuestExtraLives[31] != 3 {
+				t.Fatalf("new life state = %d/%d", update.ExtraLives, update.ReportedQuestExtraLives[31])
 			}
 		}
 		if !reflect.DeepEqual(events, want) {
@@ -148,7 +148,7 @@ func TestPlayerDieQuestNative54D2B0NativeZeroLifeLinksAndReturn(t *testing.T) {
 	}
 	r.Quest.BalanceFloat = func(string) float32 { return 257.5 }
 	got := playerDieQuestNative54D2B0(unit, entry, r)
-	if got.kind != playerDieQuestPlayerReturn54D2B0 || got.player != final || entry.ExtraLives != 258 || entry.RespawnMarkers[31] != 2 || live.ExtraLives != 77 || live.ManaCur != 55 || packetPlayer.questScoreStage != 0x1122def0 {
+	if got.kind != playerDieQuestPlayerReturn54D2B0 || got.player != final || entry.ExtraLives != 258 || entry.ReportedQuestExtraLives[31] != 2 || live.ExtraLives != 77 || live.ManaCur != 55 || packetPlayer.questScoreStage != 0x1122def0 {
 		t.Fatalf("native result/cached stores = %+v/%+v/%+v", got, entry, live)
 	}
 }

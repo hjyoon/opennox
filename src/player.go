@@ -80,24 +80,27 @@ func (s *Server) PlayerCinema(p *Player, v bool) {
 	s.CinemaPlayers(v)
 }
 
-func (s *Server) PlayerDisconnect(p *server.Player, v int) {
-	if !p.IsActive() {
+// PlayerDisconnect runs the active-slot departure sequence from GAME.EXE 004DEAB0.
+func (s *Server) PlayerDisconnect(player *server.Player, reason int) {
+	if !player.IsActive() {
 		return
 	}
-	nox_xxx_playerDisconnFinish_4DE530(p.PlayerIndex(), int8(v))
-	legacy.Nox_xxx_playerForceDisconnect_4DE7C0(p.PlayerIndex())
-	s.Nox_xxx_netStructReadPackets2_4DEC50(p.PlayerIndex())
+	s.preparePlayerDeparture_4DE530(player.PlayerIndex(), int8(reason))
+	legacy.ReleaseDisconnectedPlayer_4DE7C0(player.PlayerIndex())
+	s.SendPlayerServerClose_4DEC50(player.PlayerIndex())
 }
 
-func (s *Server) PlayerDisconnectByIndCode4(ind ntype.PlayerInd) { // nox_xxx_playerDisconnByPlrID_4DEB00
-	if pl := s.Players.ByInd(ind); pl != nil {
-		s.PlayerDisconnect(pl, 4)
+// PlayerDisconnectByIndCode4 kicks the slot at GAME.EXE 004DEB00, PE32 offset 0xDEB00.
+func (s *Server) PlayerDisconnectByIndCode4(playerIndex ntype.PlayerInd) {
+	if player := s.Players.ByInd(playerIndex); player != nil {
+		s.PlayerDisconnect(player, server.PlayerDisconnectKicked)
 	}
 }
 
-func (s *Server) PlayerDisconnectByInd(ind ntype.PlayerInd, v int8) { // nox_xxx_playerCallDisconnect_4DEAB0
-	if pl := s.Players.ByInd(ind); pl != nil {
-		s.PlayerDisconnect(pl, int(v))
+// PlayerDisconnectByInd disconnects a slot at GAME.EXE 004DEAB0, PE32 offset 0xDEAB0.
+func (s *Server) PlayerDisconnectByInd(playerIndex ntype.PlayerInd, reason int8) {
+	if player := s.Players.ByInd(playerIndex); player != nil {
+		s.PlayerDisconnect(player, int(reason))
 	}
 }
 
@@ -450,84 +453,85 @@ func (s *Server) retargetObserversWatchingObject_4E60A0(departingTarget *server.
 	retargetObserversWatchingObject_4E60A0(departingTarget, s.Players.First, s.Players.Next, s.PlayerLeaveMonsterObserver)
 }
 
-func nox_xxx_playerDisconnFinish_4DE530(pli ntype.PlayerInd, disconnectReason int8) {
-	s := noxServer
-	legacy.ClearQuestDisconnectAfterSave_4D79A0(pli)
-	setCharacterSaveTransferPending_419EB0(pli, 0)
-	s.ClearPlayerFriendListState_4E80C0(pli)
-	pl := s.Players.ByInd(pli)
-	if pl != nil {
-		if pl.PlayerUnit != nil {
-			legacy.RemovePlayerVotes_506740(pl.PlayerUnit)
+// preparePlayerDeparture_4DE530 clears the session state and announces departure
+// at GAME.EXE 004DE530, PE32 file offset 0xDE530.
+func (s *Server) preparePlayerDeparture_4DE530(playerIndex ntype.PlayerInd, disconnectReason int8) {
+	const minimapDisconnectReasons_4DE640 = 3
+	legacy.ClearQuestDisconnectAfterSave_4D79A0(playerIndex)
+	setCharacterSaveTransferPending_419EB0(playerIndex, 0)
+	s.ClearPlayerFriendListState_4E80C0(playerIndex)
+	departingPlayer := s.Players.ByInd(playerIndex)
+	if departingPlayer != nil {
+		if departingPlayer.PlayerUnit != nil {
+			legacy.RemovePlayerVotes_506740(departingPlayer.PlayerUnit)
 		}
-		if pl.QuestParticipation != 0 && pl.PlayerUnit != nil && noxflags.HasGame(noxflags.GameModeQuest) {
-			s.Audio.EventObj(sound.SoundQuestPlayerExitGame, pl.PlayerUnit, 0, 0)
-			pl.QuestParticipation = 0
+		if departingPlayer.QuestParticipation != 0 && departingPlayer.PlayerUnit != nil && noxflags.HasGame(noxflags.GameModeQuest) {
+			s.Audio.EventObj(sound.SoundQuestPlayerExitGame, departingPlayer.PlayerUnit, 0, 0)
+			departingPlayer.QuestParticipation = 0
 			if legacy.CountQuestPlayers_4E3CE0() == 0 {
 				questMap := legacy.SelectQuestMapFile_4D0F60()
 				s.nox_game_setQuestStage_4E3CD0(0)
 				s.SwitchMap(questMap)
 			}
-			s.redistributeQuestKeys_4D7390(pl.PlayerUnit)
-			s.delayedDeleteAllItems(pl.PlayerUnit)
+			s.redistributeQuestKeys_4D7390(departingPlayer.PlayerUnit)
+			s.deletePlayerInventory_4DE790(departingPlayer.PlayerUnit)
 		}
 	}
 	if false && !noxflags.HasGame(noxflags.GameModeChat) {
-		legacy.RecordPlayerStatsDisconnect_425E90(pl, disconnectReason)
+		legacy.RecordPlayerStatsDisconnect_425E90(departingPlayer, disconnectReason)
 	}
-	for it := s.Players.First(); it != nil; it = s.Players.Next(it) {
-		u := it.PlayerUnit
-		if u != nil && it != pl {
-			s.Players.UnmarkMinimapObject_417300(pli, u, 3)
-			s.Players.UnmarkMinimapObject_417300(it.PlayerIndex(), pl.PlayerUnit, 3)
+	if departingPlayer != nil {
+		for peer := s.Players.First(); peer != nil; peer = s.Players.Next(peer) {
+			if peer.PlayerUnit != nil && peer != departingPlayer {
+				s.Players.UnmarkMinimapObject_417300(playerIndex, peer.PlayerUnit, minimapDisconnectReasons_4DE640)
+				s.Players.UnmarkMinimapObject_417300(peer.PlayerIndex(), departingPlayer.PlayerUnit, minimapDisconnectReasons_4DE640)
+			}
 		}
-	}
-	if pl.PlayerUnit != nil {
-		for it := s.Objs.First(); it != nil; it = it.Next() {
-			if it.Class().Has(object.ClassDoor) && it.ObjOwner == pl.PlayerUnit {
-				it.ObjOwner = nil
+		if departingPlayer.PlayerUnit != nil {
+			for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+				if worldObject.Class().Has(object.ClassDoor) && worldObject.ObjOwner == departingPlayer.PlayerUnit {
+					worldObject.ObjOwner = nil
+				}
 			}
 		}
 	}
-	s.NetXfer.CancelAll(server.XferConn{s.NetStr.ConnByPlayerInd(pli)})
-	legacy.MarkWorldObjectsForPlayerSync_4DE410(pli)
-	if pl != nil {
-		var buf [3]byte
-		buf[0] = byte(netmsg.MSG_OUTGOING_CLIENT)
-		// TODO: this can be nil for some reason; should we sent this at all?
-		if pl.PlayerUnit != nil {
-			binary.LittleEndian.PutUint16(buf[1:], uint16(pl.PlayerUnit.NetCode))
+	s.NetXfer.CancelAll(server.XferConn{Conn: s.NetStr.ConnByPlayerInd(playerIndex)})
+	legacy.MarkWorldObjectsForPlayerSync_4DE410(playerIndex)
+	if departingPlayer != nil {
+		packet := [3]byte{byte(netmsg.MSG_OUTGOING_CLIENT)}
+		if departingPlayer.PlayerUnit != nil {
+			binary.LittleEndian.PutUint16(packet[1:], uint16(departingPlayer.PlayerUnit.NetCode))
 		}
-		s.QueueUnsequencedImportantPacket_4E5420(int(pli)|server.ImportantExcludeRecipient, buf[:3], nil, 0)
+		s.QueueUnsequencedImportantPacket_4E5420(int(playerIndex)|server.ImportantExcludeRecipient, packet[:], nil, 0)
 	}
-	if int32(disconnectReason) == 4 {
-		var buf [1]byte
-		buf[0] = byte(netmsg.MSG_KICK_NOTIFICATION)
-		s.NetStr.ConnByPlayerInd(pli).SendReliable(buf[:1])
+	if disconnectReason == server.PlayerDisconnectKicked {
+		packet := [1]byte{byte(netmsg.MSG_KICK_NOTIFICATION)}
+		s.NetStr.ConnByPlayerInd(playerIndex).SendReliable(packet[:])
 	}
-	legacy.ClearImportantPacketRecipient_4E55F0(pli)
-	if pl != nil {
-		if pl.PlayerUnit != nil {
-			legacy.Nox_xxx_playerRemoveSpawnedStuff_4E5AD0(pl.PlayerUnit)
+	legacy.ClearImportantPacketRecipient_4E55F0(playerIndex)
+	if departingPlayer != nil {
+		if departingPlayer.PlayerUnit != nil {
+			legacy.Nox_xxx_playerRemoveSpawnedStuff_4E5AD0(departingPlayer.PlayerUnit)
 			if noxflags.HasGame(noxflags.GameModeQuest) {
-				s.delayedDeleteAllItems(pl.PlayerUnit)
+				s.deletePlayerInventory_4DE790(departingPlayer.PlayerUnit)
 			} else {
-				legacy.DropAllItems_4EDA40(pl.PlayerUnit)
+				legacy.DropAllItems_4EDA40(departingPlayer.PlayerUnit)
 			}
 		}
-		pl.DeathCount = 0
-		pl.Score = 0
-		*legacy.ImportantRecipientMaskPtr_85B404() &^= 1 << pli
-		pl.JoinPhase = server.PlayerJoinPending
-		legacy.Nox_xxx_playerUnsetStatus_417530(pl, 16)
+		departingPlayer.DeathCount = 0
+		departingPlayer.Score = 0
+		*legacy.ImportantRecipientMaskPtr_85B404() &^= 1 << playerIndex
+		departingPlayer.JoinPhase = server.PlayerJoinPending
+		legacy.Nox_xxx_playerUnsetStatus_417530(departingPlayer, server.PlayerStatusMapReady)
 	}
 }
 
-func (s *Server) delayedDeleteAllItems(u *server.Object) {
-	var next *server.Object
-	for it := u.FirstItem(); it != nil; it = next {
-		next = it.NextItem()
-		s.DelayedDelete(it)
+// deletePlayerInventory_4DE790 queues each item for deletion at PE32 offset 0xDE790.
+func (s *Server) deletePlayerInventory_4DE790(owner *server.Object) {
+	for item := owner.FirstItem(); item != nil; {
+		nextItem := item.NextItem()
+		s.DelayedDelete(item)
+		item = nextItem
 	}
 }
 

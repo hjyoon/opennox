@@ -130,8 +130,8 @@ func TestPlayerRespawnNative4F7EF0KeepsNativePointers(t *testing.T) {
 	if result.kind != playerRespawnResultScalar4F7EF0 || result.value != 1 {
 		t.Fatalf("result = %+v", result)
 	}
-	if !madeItems || entryPlayer.DefaultItemsInitialized != 0 || update.RespawnMarkers[livePlayer.PlayerInd] != 0xfa {
-		t.Fatalf("respawn state: items=%v done=%d marker=%02x", madeItems, entryPlayer.DefaultItemsInitialized, update.RespawnMarkers[livePlayer.PlayerInd])
+	if !madeItems || entryPlayer.DefaultItemsInitialized != 0 || update.ReportedQuestExtraLives[livePlayer.PlayerInd] != 0xfa {
+		t.Fatalf("respawn state: items=%v done=%d marker=%02x", madeItems, entryPlayer.DefaultItemsInitialized, update.ReportedQuestExtraLives[livePlayer.PlayerInd])
 	}
 	if corpseCenter != &unit.WorldPosition || corpseDirection != -127 {
 		t.Fatalf("corpse args = %p/%d, want %p/-127", corpseCenter, corpseDirection, &unit.WorldPosition)

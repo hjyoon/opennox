@@ -148,8 +148,6 @@ func importantCapacityC() uint32 { return importantQueue.capacity }
 
 func setImportantCapacityC(capacity uint32) { importantQueue.capacity = capacity }
 
-const importantRateKickStatus = uint32(0x80)
-
 func kickPlayerDueToRate(playerIndex int32) int32 {
 	ind := ntype.PlayerInd(playerIndex)
 	player := importantPlayerByIndHook(ind)
@@ -157,7 +155,7 @@ func kickPlayerDueToRate(playerIndex int32) int32 {
 		return 0
 	}
 	importantPlayerPacketCleanupHook(uint8(playerIndex))
-	player.StatusFlags |= importantRateKickStatus
+	player.StatusFlags |= server.PlayerStatusKickPending
 	// The original calls 0x004174F0 with 0x80. That mask cannot enter its
 	// 0x423 reporting branch, so its exact return is the GameHost check.
 	return int32(bool2int(importantGameHostHook()))

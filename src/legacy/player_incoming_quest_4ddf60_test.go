@@ -28,17 +28,17 @@ func TestIncomingQuest4DDF60CEntryPreservesNativeUpdate(t *testing.T) {
 	update.EquippedWeapon = unit
 	update.ExtraLives = 0x11223344
 	update.QuestEliminationFrame = 0x55667788
-	for i := range update.RespawnMarkers {
-		update.RespawnMarkers[i] = byte(0x80 + i)
-		update.QuestPlayerFlagsA[i] = byte(0x40 + i)
-		update.QuestPlayerFlagsB[i] = byte(0x20 + i)
-		update.QuestPlayerState[i] = 0x12340000 + uint32(i)
+	for i := range update.ReportedQuestExtraLives {
+		update.ReportedQuestExtraLives[i] = byte(0x80 + i)
+		update.ReportedQuestSilverKey[i] = byte(0x40 + i)
+		update.ReportedQuestGoldKey[i] = byte(0x20 + i)
+		update.QuestPeerResetWords[i] = 0x12340000 + uint32(i)
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		if uintptr(unsafe.Pointer(unit)) <= math.MaxUint32 || uintptr(unsafe.Pointer(update)) <= math.MaxUint32 {
 			t.Fatalf("fixture needs native addresses: unit=%p update=%p", unit, update)
 		}
-		if unsafe.Offsetof(update.QuestSavePending) != 648 || unsafe.Offsetof(update.RespawnMarkers)+4 != 552 {
+		if unsafe.Offsetof(update.QuestSavePending) != 648 || unsafe.Offsetof(update.ReportedQuestExtraLives)+4 != 552 {
 			t.Fatal("native layout no longer exposes the original pending-load overwrite")
 		}
 	}

@@ -172,24 +172,24 @@ type PlayerUpdateData struct {
 	LastTrackedObjectRefreshFrame uint32 // PE32 offset 0x10C. Set after an offscreen tracked object update at 0051980A.
 	DrawableResetFrame            uint32 // PE32 offset 0x110. Set at 004E7107 before MSG_FORGET_DRAWABLES.
 
-	Player                *Player            // PE32 +0x114. 004DDEA4 reloads the player after leaving observer mode.
-	TradeSession          *TradeSession      // PE32 offset 280. Current shop or player trade, read by 0050E870.
-	DialogWith            *Object            // 71, 284
-	CursorTarget          *Object            // PE32 offset 288. Target read by 004F9DC0.
-	BotMonsterUpdate      *MonsterUpdateData // PE32 offset 292. Monster update data allocated at 004FA700.
-	CollisionWall         *Wall              // 74, 296; last wall recorded by movement collision
-	LastHitCode           uint32             // PE32 offset 0x12C. Thing type index at 004E1AAC or damage type at 004E1E49.
-	LastHitKind           uint32             // PE32 offset 0x130. 0 is clear, 1 selects a thing type, and 2 selects a damage type. Read at 0054D40A.
-	SoulGate              *QuestSoulGate     // 77, 308
-	QuestExit             *Object            // 78, 312; Quest exit currently occupied by the player
-	QuestWarpGate         *Object            // 79, 316; Quest warp gate currently occupied by the player
-	ExtraLives            uint32             // 80, 320; tradable Ankhs currently held
-	QuestPlayerState      [32]uint32         // 81..112, 324..451; indexed by PlayerInd
-	RespawnMarkers        [32]byte           // 113..120, 452..483; indexed by PlayerInd in Quest respawn
-	QuestPlayerFlagsA     [32]byte           // 121..128, 484..515; indexed by PlayerInd
-	QuestPlayerFlagsB     [32]byte           // 129..136, 516..547; indexed by PlayerInd
-	QuestEliminationFrame uint32             // PE32 offset 548. Elimination frame set at 0054D6D0 and read by 004F7EF0.
-	QuestSavePending      uint32             // PE32 offset 552. Set at 004DDF9D while the incoming character save is pending.
+	Player                  *Player            // PE32 +0x114. 004DDEA4 reloads the player after leaving observer mode.
+	TradeSession            *TradeSession      // PE32 offset 280. Current shop or player trade, read by 0050E870.
+	DialogWith              *Object            // 71, 284
+	CursorTarget            *Object            // PE32 offset 288. Target read by 004F9DC0.
+	BotMonsterUpdate        *MonsterUpdateData // PE32 offset 292. Monster update data allocated at 004FA700.
+	CollisionWall           *Wall              // 74, 296; last wall recorded by movement collision
+	LastHitCode             uint32             // PE32 offset 0x12C. Thing type index at 004E1AAC or damage type at 004E1E49.
+	LastHitKind             uint32             // PE32 offset 0x130. 0 is clear, 1 selects a thing type, and 2 selects a damage type. Read at 0054D40A.
+	SoulGate                *QuestSoulGate     // 77, 308
+	QuestExit               *Object            // 78, 312; Quest exit currently occupied by the player
+	QuestWarpGate           *Object            // 79, 316; Quest warp gate currently occupied by the player
+	ExtraLives              uint32             // 80, 320; tradable Ankhs currently held
+	QuestPeerResetWords     [32]uint32         // PE32 +0x144. 004D7A16 and 004DE97C zero the departing recipient's word.
+	ReportedQuestExtraLives [32]byte           // PE32 +0x1C4. 004D9A17 reads the last reported count. 004F7F74 invalidates it after respawn.
+	ReportedQuestSilverKey  [32]byte           // PE32 +0x1E4. 004D9AB5 saves the reported SilverKey presence for a recipient.
+	ReportedQuestGoldKey    [32]byte           // PE32 +0x204. 004D9B37 saves the reported GoldKey presence for a recipient.
+	QuestEliminationFrame   uint32             // PE32 offset 548. Elimination frame set at 0054D6D0 and read by 004F7EF0.
+	QuestSavePending        uint32             // PE32 offset 552. Set at 004DDF9D while the incoming character save is pending.
 }
 
 func (obj *Object) ChangeScore(val int) {

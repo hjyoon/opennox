@@ -110,7 +110,7 @@ func sendJoiningPlayerObjectiveStatus_4DE15F(world *server.Server, recipient int
 
 // playerIncomingQuest4DDF60 owns the pending-load field at the native update
 // layout. GAME.EXE writes PE32 +552 before the incoming Quest callbacks; that
-// offset is inside RespawnMarkers after native pointers widen the structure.
+// offset is inside ReportedQuestExtraLives after native pointers widen the structure.
 func playerIncomingQuest4DDF60(unit *server.Object) {
 	(*server.PlayerUpdateData)(unit.UpdateData).QuestSavePending = 1
 }

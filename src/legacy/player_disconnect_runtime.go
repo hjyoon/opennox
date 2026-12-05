@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"encoding/binary"
-	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 
@@ -12,40 +11,42 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Nox_xxx_playerForceDisconnect_4DE7C0(index ntype.PlayerInd) {
-	disconnectPlayer4DE7C0(int32(index))
+// ReleaseDisconnectedPlayer_4DE7C0 removes the departing unit and releases
+// the recipient's state at GAME.EXE 004DE7C0, PE32 file offset 0xDE7C0.
+func ReleaseDisconnectedPlayer_4DE7C0(playerIndex ntype.PlayerInd) {
+	releaseDisconnectedPlayer_4DE7C0(int32(playerIndex))
 }
 
-func disconnectPlayer4DE7C0(index int32) {
-	outer := GetServer()
-	world := outer.S()
-	player := world.Players.ByInd(ntype.PlayerInd(index))
-	outer.Nox_script_event_playerLeave(player)
-	revokeRemoteConsoleAccess_4D1250(index)
-	if player.PrivateTeamID != 0 {
-		if record := privatePlayerRecords4259C0.find(int32(player.PrivateTeamID)); record != nil {
-			privatePlayerRecords4259C0.removeChild(record, index)
+func releaseDisconnectedPlayer_4DE7C0(playerIndex int32) {
+	game := GetServer()
+	world := game.S()
+	departingPlayer := world.Players.ByInd(ntype.PlayerInd(playerIndex))
+	game.Nox_script_event_playerLeave(departingPlayer)
+	revokeRemoteConsoleAccess_4D1250(playerIndex)
+	if departingPlayer.PrivateTeamID != 0 {
+		if teamRecord := privatePlayerRecords4259C0.find(int32(departingPlayer.PrivateTeamID)); teamRecord != nil {
+			privatePlayerRecords4259C0.removeChild(teamRecord, playerIndex)
 		}
 	}
 
-	update := player.PlayerUnit.UpdateDataPlayer()
-	if update.TradeSession != nil {
-		Nox_xxx_shopCancelSession_510DC0(update.TradeSession)
+	departingUpdate := departingPlayer.PlayerUnit.UpdateDataPlayer()
+	if departingUpdate.TradeSession != nil {
+		Nox_xxx_shopCancelSession_510DC0(departingUpdate.TradeSession)
 	}
-	update.TradeSession = nil
-	ReleaseCachedQuestShopSession_510E20(int(player.Index()))
-	ClearMagicWallRecipientBits_4FF990(uint32(1) << (player.PlayerInd & 31))
+	departingUpdate.TradeSession = nil
+	ReleaseCachedQuestShopSession_510E20(departingPlayer.Index())
+	ClearMagicWallRecipientBits_4FF990(uint32(1) << (departingPlayer.PlayerInd & 31))
 	if disconnectDedicatedBuild || !noxflags.HasGame(noxflags.GameClient) {
-		clear(unsafe.Slice(&player.Active, 4))
+		departingPlayer.ClearActiveSlot_4DE85E()
 	}
-	clearDisconnectedPlayerProtection4DE7C0(player)
+	clearDisconnectedPlayerProtection4DE7C0(departingPlayer)
 
 	packet := [3]byte{byte(netmsg.MSG_PLAYER_QUIT)}
-	binary.LittleEndian.PutUint16(packet[1:], uint16(world.GetUnitNetCode(player.PlayerUnit)))
-	enqueueImportantPacket_4E5030(index|server.ImportantExcludeRecipient, unsafe.Pointer(&packet[0]), int32(len(packet)), nil, 0, server.ImportantPacketUnsequenced)
-	outer.DelayedDelete(player.PlayerUnit)
-	player.PlayerUnit = nil
-	clearDisconnectedPeerState4DE7C0(world, int(index))
+	binary.LittleEndian.PutUint16(packet[1:], uint16(world.GetUnitNetCode(departingPlayer.PlayerUnit)))
+	QueueImportantPacket_4E5030(int(playerIndex)|server.ImportantExcludeRecipient, packet[:], nil, 0, server.ImportantPacketUnsequenced)
+	game.DelayedDelete(departingPlayer.PlayerUnit)
+	departingPlayer.PlayerUnit = nil
+	world.ClearQuestPeerReports_4DE965(int(playerIndex))
 
 	if hasMatchOpponentsNative40A8A0() != 0 {
 		if noxflags.HasGame(noxflags.GameModeElimination) && int32(ShutdownRequested_446180()) == 0 && countRoundParticipantsNative_40A770() == 1 {
@@ -57,9 +58,9 @@ func disconnectPlayer4DE7C0(index int32) {
 		world.ResetTeamScores_417D00()
 		resetSuddenDeathNative40A970()
 	}
-	clearImportantPacketRecipient_4E55F0(uint8(index))
-	resetImportantPlayerRate_4E4F40(index)
-	resetImportantPlayerCounter_4E4F30(index)
+	clearImportantPacketRecipient_4E55F0(uint8(playerIndex))
+	resetImportantPlayerRate_4E4F40(playerIndex)
+	resetImportantPlayerCounter_4E4F30(playerIndex)
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		resumeQuestAfterDisconnect4DE7C0(world)
 	}
@@ -79,21 +80,11 @@ func clearDisconnectedPlayerProtection4DE7C0(player *server.Player) {
 	}
 }
 
-func clearDisconnectedPeerState4DE7C0(world *server.Server, index int) {
-	for unit := world.Players.FirstUnit(); unit != nil; unit = world.NextPlayerUnit4DA7F0(unit) {
-		data := unit.UpdateDataPlayer()
-		data.RespawnMarkers[index] = 0
-		data.QuestPlayerState[index] = 0
-		data.QuestPlayerFlagsA[index] = 0
-		data.QuestPlayerFlagsB[index] = 0
-	}
-}
-
 func resumeQuestAfterDisconnect4DE7C0(world *server.Server) {
 	switch {
 	case world.QuestAllPlayersExited4E9010() == 1:
 		GetServer().SwitchMap(GoStringP(memmap.PtrOff(0x5D4594, questTransitionMapFilenameOffset_7531F8)))
-	case questMaybeWarp4E8F60(world) != 0:
+	case questMaybeWarp4E8F60(world) == 1:
 		ResetAllQuestStats_4D60B0()
 		SetQuestRestoreQueued_4D76E0(1)
 		stage := questStageNative4E3CC0()

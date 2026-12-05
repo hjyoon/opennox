@@ -175,8 +175,9 @@ func (s *Server) Nox_server_netCloseHandler_4DEC60() {
 	s.stopHTTP()
 }
 
-func (s *Server) Nox_xxx_netStructReadPackets2_4DEC50(ind ntype.PlayerInd) {
-	s.NetStr.ConnByPlayerInd(ind).SendServerClose()
+// SendPlayerServerClose_4DEC50 sends the close message at PE32 file offset 0xDEC50.
+func (s *Server) SendPlayerServerClose_4DEC50(playerIndex ntype.PlayerInd) {
+	s.NetStr.ConnByPlayerInd(playerIndex).SendServerClose()
 }
 
 func (s *Server) Nox_xxx_netSendBySock_4DDDC0(ind ntype.PlayerInd) {

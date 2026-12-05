@@ -5,12 +5,14 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/strman"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
 func TestPlayerDisconnectClearsOnlyDepartedPeerSlots4DE7C0(t *testing.T) {
-	world := objectStatusTestServer(t, 1)
+	world := server.NewHigh(nil, nil, strman.New())
+	t.Cleanup(world.Close)
 	player := world.Players.NewRaw(21)
 	unit, freeUnit := alloc.NewHigh(server.Object{})
 	t.Cleanup(freeUnit)
@@ -20,22 +22,22 @@ func TestPlayerDisconnectClearsOnlyDepartedPeerSlots4DE7C0(t *testing.T) {
 	data.Player, player.PlayerUnit = player, unit
 
 	const departed = 31
-	for i := range data.QuestPlayerState {
-		data.QuestPlayerState[i] = 0x12345678
-		data.RespawnMarkers[i] = 0x33
-		data.QuestPlayerFlagsA[i] = 0x44
-		data.QuestPlayerFlagsB[i] = 0x55
+	for i := range data.QuestPeerResetWords {
+		data.QuestPeerResetWords[i] = 0x12345678
+		data.ReportedQuestExtraLives[i] = 0x33
+		data.ReportedQuestSilverKey[i] = 0x44
+		data.ReportedQuestGoldKey[i] = 0x55
 	}
-	clearDisconnectedPeerState4DE7C0(world, departed)
-	for i := range data.QuestPlayerState {
+	world.ClearQuestPeerReports_4DE965(departed)
+	for i := range data.QuestPeerResetWords {
 		state, marker, a, b := uint32(0x12345678), byte(0x33), byte(0x44), byte(0x55)
 		if i == departed {
 			state, marker, a, b = 0, 0, 0, 0
 		}
-		if data.QuestPlayerState[i] != state || data.RespawnMarkers[i] != marker ||
-			data.QuestPlayerFlagsA[i] != a || data.QuestPlayerFlagsB[i] != b {
-			t.Errorf("disconnected state index %d = %#x/%#x/%#x/%#x", i, data.QuestPlayerState[i],
-				data.RespawnMarkers[i], data.QuestPlayerFlagsA[i], data.QuestPlayerFlagsB[i])
+		if data.QuestPeerResetWords[i] != state || data.ReportedQuestExtraLives[i] != marker ||
+			data.ReportedQuestSilverKey[i] != a || data.ReportedQuestGoldKey[i] != b {
+			t.Errorf("disconnected state index %d = %#x/%#x/%#x/%#x", i, data.QuestPeerResetWords[i],
+				data.ReportedQuestExtraLives[i], data.ReportedQuestSilverKey[i], data.ReportedQuestGoldKey[i])
 		}
 	}
 }

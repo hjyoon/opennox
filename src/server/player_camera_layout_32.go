@@ -12,6 +12,8 @@ var (
 	_ = [1]struct{}{}[16-unsafe.Sizeof(MinimapItem{})]
 	_ = [1]struct{}{}[24-unsafe.Sizeof(EquipmentData{})]
 	_ = [1]struct{}{}[20-unsafe.Offsetof(EquipmentData{}.TrailingWord)]
+	_ = [1]struct{}{}[0x82C-unsafe.Offsetof(Player{}.Active)]
+	_ = [1]struct{}{}[0x82D-unsafe.Offsetof(Player{}.activeWordUpperBytes)]
 
 	_ = [1]struct{}{}[556-unsafe.Sizeof(PlayerUpdateData{})]
 	_ = [1]struct{}{}[90-unsafe.Offsetof(PlayerUpdateData{}.StatePaddingBeforeStamina)]
@@ -34,10 +36,10 @@ var (
 	_ = [1]struct{}{}[308-unsafe.Offsetof(PlayerUpdateData{}.SoulGate)]
 	_ = [1]struct{}{}[312-unsafe.Offsetof(PlayerUpdateData{}.QuestExit)]
 	_ = [1]struct{}{}[316-unsafe.Offsetof(PlayerUpdateData{}.QuestWarpGate)]
-	_ = [1]struct{}{}[324-unsafe.Offsetof(PlayerUpdateData{}.QuestPlayerState)]
-	_ = [1]struct{}{}[452-unsafe.Offsetof(PlayerUpdateData{}.RespawnMarkers)]
-	_ = [1]struct{}{}[484-unsafe.Offsetof(PlayerUpdateData{}.QuestPlayerFlagsA)]
-	_ = [1]struct{}{}[516-unsafe.Offsetof(PlayerUpdateData{}.QuestPlayerFlagsB)]
+	_ = [1]struct{}{}[324-unsafe.Offsetof(PlayerUpdateData{}.QuestPeerResetWords)]
+	_ = [1]struct{}{}[452-unsafe.Offsetof(PlayerUpdateData{}.ReportedQuestExtraLives)]
+	_ = [1]struct{}{}[484-unsafe.Offsetof(PlayerUpdateData{}.ReportedQuestSilverKey)]
+	_ = [1]struct{}{}[516-unsafe.Offsetof(PlayerUpdateData{}.ReportedQuestGoldKey)]
 	_ = [1]struct{}{}[552-unsafe.Offsetof(PlayerUpdateData{}.QuestSavePending)]
 
 	_ = [1]struct{}{}[4828-unsafe.Sizeof(Player{})]

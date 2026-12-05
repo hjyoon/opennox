@@ -47,7 +47,7 @@ func (s *Server) onPacketRaw(pli ntype.PlayerInd, data []byte) bool {
 		}
 		return true
 	case 0x22:
-		legacy.Nox_xxx_playerForceDisconnect_4DE7C0(pli)
+		legacy.ReleaseDisconnectedPlayer_4DE7C0(pli)
 		return true
 	case 0x25:
 		if pl != nil {
@@ -140,7 +140,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		return 1, true
 	case netmsg.MSG_OUTGOING_CLIENT:
 		s.Log.Info("outgoing player", "ind", pl.Index(), "name", pl.Name())
-		nox_xxx_playerDisconnFinish_4DE530(pl.PlayerIndex(), 2)
+		s.preparePlayerDeparture_4DE530(pl.PlayerIndex(), server.PlayerDisconnectNormal)
 		return 1, true
 	case netmsg.MSG_REQUEST_TIMER_STATUS:
 		// GAME.EXE 0051C279 (PE32 file offset 0x11C279) replies to the requesting player.
@@ -304,7 +304,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			return 0, false
 		}
 		if noxflags.HasGame(noxflags.GameModeQuest) && pl.Index() != server.HostPlayerIndex && pl.IsActive() && u != nil && u.UpdateDataPlayer().QuestSavePending == 1 {
-			s.PlayerDisconnect(pl, 2)
+			s.PlayerDisconnect(pl, server.PlayerDisconnectNormal)
 		} else {
 			fname := datapath.Save("_temp_.dat")
 			defer ifs.Remove(fname)

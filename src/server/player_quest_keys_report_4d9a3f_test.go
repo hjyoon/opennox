@@ -260,7 +260,7 @@ func TestPlayerQuestKeysReportNative4D9A3FAllMarkerBytesPresenceAndSlots(t *test
 		}
 		for marker := 0; marker < 256; marker++ {
 			for index := 0; index < 32; index++ {
-				update.QuestPlayerFlagsA[index], update.QuestPlayerFlagsB[index] = byte(marker), byte(marker)
+				update.ReportedQuestSilverKey[index], update.ReportedQuestGoldKey[index] = byte(marker), byte(marker)
 			}
 			calls := 0
 			var seen [2][32]bool
@@ -286,16 +286,16 @@ func TestPlayerQuestKeysReportNative4D9A3FAllMarkerBytesPresenceAndSlots(t *test
 					wantCalls += 32
 				}
 				for index := 0; index < 32; index++ {
-					actual := update.QuestPlayerFlagsA[index]
+					actual := update.ReportedQuestSilverKey[index]
 					if kind == 1 {
-						actual = update.QuestPlayerFlagsB[index]
+						actual = update.ReportedQuestGoldKey[index]
 					}
 					if actual != want || seen[kind][index] != (want != byte(marker)) {
 						t.Fatalf("presence=%d marker=%d kind=%d slot=%d cache=%d sent=%v", presence, marker, kind, index, actual, seen[kind][index])
 					}
 				}
 			}
-			if calls != wantCalls || update.ExtraLives != 0 || update.RespawnMarkers != [32]byte{} || update.Player != nil || unit.UpdateData != unsafe.Pointer(update) {
+			if calls != wantCalls || update.ExtraLives != 0 || update.ReportedQuestExtraLives != [32]byte{} || update.Player != nil || unit.UpdateData != unsafe.Pointer(update) {
 				t.Fatalf("presence=%d marker=%d calls=%d want=%d or unrelated update mutation", presence, marker, calls, wantCalls)
 			}
 			s.PlayerQuestKeysReport4D9A3F(unit, update)
@@ -341,22 +341,22 @@ func TestPlayerQuestKeysReportNative4D9A3FStoresEntryUpdateAcrossCallbackAndIncl
 		s.Players.list[index].Active = 0
 	}
 	s.Players.list[1].Active, s.Players.list[3].Active = 1, 1
-	entry.QuestPlayerFlagsA[3], entry.QuestPlayerFlagsA[4] = 1, 0x77
+	entry.ReportedQuestSilverKey[3], entry.ReportedQuestSilverKey[4] = 1, 0x77
 	unit.InvFirstItem = key
 	var recipients []int
 	s.NetSendPacketXxx = func(index int, packet []byte, _ *Object, _, _ int) int {
 		recipients = append(recipients, index)
 		if index == 1 {
 			unit.UpdateData, unit.InvFirstItem = unsafe.Pointer(live), nil
-			entry.QuestPlayerFlagsA[1] = 0xaa
+			entry.ReportedQuestSilverKey[1] = 0xaa
 			s.Players.list[2].Active = 1
 		}
 		return -1
 	}
 	s.PlayerQuestKeysReport4D9A3F(unit, entry)
-	if !reflect.DeepEqual(recipients, []int{1, 3}) || entry.QuestPlayerFlagsA[1] != 1 || entry.QuestPlayerFlagsA[3] != 0 ||
-		entry.QuestPlayerFlagsA[4] != 0x77 || *live != (PlayerUpdateData{}) || unit.UpdateData != unsafe.Pointer(live) {
-		t.Fatalf("recipients=%v entry=%v live=%v", recipients, entry.QuestPlayerFlagsA, live.QuestPlayerFlagsA)
+	if !reflect.DeepEqual(recipients, []int{1, 3}) || entry.ReportedQuestSilverKey[1] != 1 || entry.ReportedQuestSilverKey[3] != 0 ||
+		entry.ReportedQuestSilverKey[4] != 0x77 || *live != (PlayerUpdateData{}) || unit.UpdateData != unsafe.Pointer(live) {
+		t.Fatalf("recipients=%v entry=%v live=%v", recipients, entry.ReportedQuestSilverKey, live.ReportedQuestSilverKey)
 	}
 }
 

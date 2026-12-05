@@ -68,13 +68,13 @@ func TestPlayerReportQuestKeysNative4D9A3FRestoresBothMissingLoops(t *testing.T)
 		t.Fatalf("missing original Quest key report: recipients=%v packets=%x quest=%t caches=%x/%x inventory=%p", recipients, packets,
 			noxflags.HasGame(noxflags.GameModeQuest), *memmap.PtrT[uint32](0x5D4594, 1556324), *memmap.PtrT[uint32](0x5D4594, 1556328), unit.InvFirstItem)
 	}
-	for index := range update.QuestPlayerFlagsA {
+	for index := range update.ReportedQuestSilverKey {
 		value := byte(0)
 		if index == 0 || index == 3 || index == 31 {
 			value = 1
 		}
-		if update.QuestPlayerFlagsA[index] != value || update.QuestPlayerFlagsB[index] != value {
-			t.Fatalf("recipient %d caches=%d/%d want=%d", index, update.QuestPlayerFlagsA[index], update.QuestPlayerFlagsB[index], value)
+		if update.ReportedQuestSilverKey[index] != value || update.ReportedQuestGoldKey[index] != value {
+			t.Fatalf("recipient %d caches=%d/%d want=%d", index, update.ReportedQuestSilverKey[index], update.ReportedQuestGoldKey[index], value)
 		}
 	}
 	s.playerReportSelfNative4D9900(unit)
@@ -118,16 +118,16 @@ func TestPlayerReportQuestKeysNative4D9A3FCachesQuestAdmissionAndEntryUpdate(t *
 	s.playerReportSelfNative4D9900(unit)
 	if !reflect.DeepEqual(packets, [][]byte{{0xf0, 4, 1, 0x34, 0xf2}, {0xf0, 22, 1, 0x34, 0xf2},
 		{0xf0, 22, 1, 0x34, 0xf2}, {0xf0, 22, 1, 0x34, 0xf2}}) ||
-		entry.QuestPlayerFlagsA[0] != 1 || entry.QuestPlayerFlagsA[3] != 1 || entry.QuestPlayerFlagsA[31] != 1 ||
-		live.QuestPlayerFlagsA != [32]byte{} || unit.UpdateData != unsafe.Pointer(live) {
-		t.Fatalf("lost entry update or single Quest admission: packets=%x entry=%v live=%v", packets, entry.QuestPlayerFlagsA, live.QuestPlayerFlagsA)
+		entry.ReportedQuestSilverKey[0] != 1 || entry.ReportedQuestSilverKey[3] != 1 || entry.ReportedQuestSilverKey[31] != 1 ||
+		live.ReportedQuestSilverKey != [32]byte{} || unit.UpdateData != unsafe.Pointer(live) {
+		t.Fatalf("lost entry update or single Quest admission: packets=%x entry=%v live=%v", packets, entry.ReportedQuestSilverKey, live.ReportedQuestSilverKey)
 	}
 }
 
 func TestPlayerReportQuestKeysNative4D9A3FSkipsOutsideQuest(t *testing.T) {
 	s, unit, update, _ := playerQuestKeyReportFixture4D9A3F(t)
 	noxflags.UnsetGame(noxflags.GameModeQuest)
-	update.QuestPlayerFlagsA[0], update.QuestPlayerFlagsB[31] = 0x77, 0xaa
+	update.ReportedQuestSilverKey[0], update.ReportedQuestGoldKey[31] = 0x77, 0xaa
 	for kind := 0; kind < 2; kind++ {
 		*memmap.PtrT[uint32](0x5D4594, uintptr(1556324+4*kind)) = 0
 	}
@@ -136,7 +136,7 @@ func TestPlayerReportQuestKeysNative4D9A3FSkipsOutsideQuest(t *testing.T) {
 		return 0
 	}
 	s.playerReportSelfNative4D9900(unit)
-	if update.QuestPlayerFlagsA[0] != 0x77 || update.QuestPlayerFlagsB[31] != 0xaa ||
+	if update.ReportedQuestSilverKey[0] != 0x77 || update.ReportedQuestGoldKey[31] != 0xaa ||
 		*memmap.PtrT[uint32](0x5D4594, 1556324) != 0 || *memmap.PtrT[uint32](0x5D4594, 1556328) != 0 {
 		t.Fatal("non-Quest self-report accessed key types or recipient markers")
 	}

@@ -137,7 +137,7 @@ func TestE2EPlayerQuestKeysReportDoesNotSupplyKeyOrPacketResults(t *testing.T) {
 			t.Fatal(err)
 		}
 		forbiddenFields := map[string]bool{
-			"QuestPlayerFlagsA": true, "QuestPlayerFlagsB": true, "tail_padding": true,
+			"ReportedQuestSilverKey": true, "ReportedQuestGoldKey": true, "tail_padding": true,
 			"InvFirstItem": true, "InvNextItem": true, "InvHolder": true, "ObjFlags": true,
 			"UpdateData": true, "Player": true, "PlayerInd": true, "NetCode": true, "NetCodeVal": true,
 		}

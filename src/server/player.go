@@ -671,7 +671,14 @@ const (
 	PlayerStatusObservingCreature    = 0x02  // GAME.EXE 004DDEC5 enables the creature camera. 004DDF0D clears it.
 	PlayerStatusMapReady             = 0x10  // GAME.EXE 004DD180 sets this after the client loads the map.
 	PlayerStatusEliminated           = 0x20  // GAME.EXE 004F90BE marks a player who reached the elimination death limit.
+	PlayerStatusKickPending          = 0x80  // GAME.EXE 004DED19 checks this before disconnecting a player with reason 4.
 	PlayerStatusRoundEntryRestricted = 0x100 // GAME.EXE 004D301E restricts entry for observers after the elimination grace period.
+)
+
+const (
+	PlayerDisconnectNormal   = 2 // GAME.EXE 0051C523 passes this for MSG_OUTGOING_CLIENT.
+	PlayerDisconnectTimedOut = 3 // GAME.EXE 004DED02 passes this after a timeout notification.
+	PlayerDisconnectKicked   = 4 // GAME.EXE 004DE6E9 sends the kick notification for this reason.
 )
 
 type Player struct {
@@ -688,8 +695,8 @@ type Player struct {
 	_                          [3]byte                // 516, 2065
 	PrivateTeamID              uint32                 // PE32 offset 0x814. 004DD517 stores the affiliation ID used to find the private team record.
 	PrivateTeamName            [10]uint16             // PE32 offset 0x818. 004DD4C0 selects the UTF-16 destination for the private team name.
-	Active                     byte                   // 523, 2092
-	_                          [3]byte                // 523, 2093
+	Active                     byte                   // PE32 +0x82C. Low byte of the active slot DWORD read at 004170A7.
+	activeWordUpperBytes       [3]byte                // PE32 +0x82D. 004DE85E clears these with Active.
 	WOLLoginNameBuf            [12]byte               // PE32 +0x830. GAME.EXE 004DDAE5 selects the WOL login name for MSG_NEW_PLAYER.
 	WOLLadderRankWord          uint32                 // PE32 offset 0x83C. 0046E264 and 0046E27A set the observer and unranked markers.
 	SerialBuf                  [22]byte               // PE32 +0x840. 004DD4A1 selects the serial buffer.
@@ -807,6 +814,13 @@ func (p *Player) String() string {
 
 func (p *Player) IsActive() bool {
 	return p != nil && p.Active != 0
+}
+
+// ClearActiveSlot_4DE85E clears the entire active word on server departure.
+// The instruction at PE32 file offset 0xDE85E writes the DWORD at Player +0x82C.
+func (p *Player) ClearActiveSlot_4DE85E() {
+	p.Active = 0
+	p.activeWordUpperBytes = [3]byte{}
 }
 
 func (p *Player) Index() int {

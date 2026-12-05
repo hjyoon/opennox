@@ -365,7 +365,7 @@ func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
 		legacy.UpdateVotes_506F30()
 		s.deletedObjectsUpdate()
 	}
-	if err := s.updateRemotePlayers(); err != nil {
+	if err := s.tickPlayerConnections_4DEC80(); err != nil {
 		gameLog.Println("update remote players:", err)
 		return false
 	}
@@ -460,47 +460,47 @@ func serverSetOpen() { // sub_4169F0
 	getServerSettings().AccessFlags &^= server.ServerClosed
 }
 
-func (s *Server) updateRemotePlayers() error {
-	for _, pl := range s.Players.List() {
-		if pl.PlayerUnit == nil {
+// tickPlayerConnections_4DEC80 handles timeouts and outgoing packets at PE32 offset 0xDEC80.
+func (s *Server) tickPlayerConnections_4DEC80() error {
+	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
+		if player.PlayerUnit == nil {
 			continue
 		}
-		sec := 30
-		if pl.StatusFlags&server.PlayerStatusMapReady != 0 {
-			sec = 90
+		timeoutSeconds := 30
+		if player.StatusFlags&server.PlayerStatusMapReady != 0 {
+			timeoutSeconds = 90
 		}
-		if s.Frame()-uint32(pl.LastPacketFrame) > s.SecToFrames(sec) {
-			m := uint32(pl.NetCodeVal)
-			// TODO: passing Go pointer
-			legacy.BroadcastInformPayload_4DA180(server.InformPlayerTimeout, unsafe.Pointer(&m))
-			var buf [1]byte
-			buf[0] = byte(netmsg.MSG_TIMEOUT_NOTIFICATION)
-			s.NetStr.ByPlayer(pl).SendReliable(buf[:])
-			s.PlayerDisconnect(pl, 3)
+		idleFrames := s.Frame() - player.LastPacketFrame
+		if idleFrames > s.SecToFrames(timeoutSeconds) {
+			inform := server.EncodeInformSingleValue(server.InformPlayerTimeout, player.NetCodeVal)
+			s.BroadcastInformPacket_4DA180(inform[:])
+			timeout := [1]byte{byte(netmsg.MSG_TIMEOUT_NOTIFICATION)}
+			s.NetStr.ByPlayer(player).SendReliable(timeout[:])
+			s.PlayerDisconnect(player, server.PlayerDisconnectTimedOut)
 		}
-		if pl.StatusFlags&0x80 != 0 {
-			s.PlayerDisconnect(pl, 4)
+		if player.StatusFlags&server.PlayerStatusKickPending != 0 {
+			s.PlayerDisconnect(player, server.PlayerDisconnectKicked)
 		}
-		if (pl.JoinPhase != server.PlayerJoinReady) || (pl.StatusFlags&server.PlayerStatusMapReady == 0) {
-			buf, err := netmsg.Append(nil, &noxnet.MsgTimestamp{
+		if player.JoinPhase != server.PlayerJoinReady || player.StatusFlags&server.PlayerStatusMapReady == 0 {
+			timestamp, err := netmsg.Append(nil, &noxnet.MsgTimestamp{
 				T: uint16(s.Frame()),
 			})
 			if err != nil {
 				panic(err)
 			}
-			s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, buf)
+			s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, timestamp)
 		} else {
-			if uint32(pl.PlayerUnit.Ind()) == legacy.DeadWord { // see #401
-				pl.PlayerUnit = nil
+			if uint32(player.PlayerUnit.Ind()) == legacy.DeadWord { // see #401
+				player.PlayerUnit = nil
 				mainloopStop()
-				return fmt.Errorf("player unit deleted (%s)", pl.Name())
+				return fmt.Errorf("player unit deleted (%s)", player.Name())
 			}
-			s.queuePlayerWorldUpdates_518EE0(pl.PlayerUnit)
+			s.queuePlayerWorldUpdates_518EE0(player.PlayerUnit)
 		}
-		if pl.PlayerUnit == s.Players.HostUnit() {
-			legacy.FlushImportantPackets_4E5770(byte(pl.Index()), int(netlist.Kind1))
+		if player.PlayerUnit == s.Players.HostUnit() {
+			legacy.FlushImportantPackets_4E5770(byte(player.Index()), int(netlist.Kind1))
 		} else if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0()) == 0) || noxflags.HasGame(noxflags.GameRoundEnded) {
-			s.NetStr.ByPlayer(pl).FlushAndPoll()
+			s.NetStr.ByPlayer(player).FlushAndPoll()
 		}
 	}
 	return nil

@@ -18,24 +18,34 @@ type QuestPlayerStateRuntime4D79C0 struct {
 	Reset          func(unit *Object)
 }
 
-func clearQuestPlayerStateSlot4D79C0(update *PlayerUpdateData, index int) {
-	update.RespawnMarkers[index] = 0
-	update.QuestPlayerState[index] = 0
-	update.QuestPlayerFlagsA[index] = 0
-	update.QuestPlayerFlagsB[index] = 0
+func (update *PlayerUpdateData) clearQuestPeerReports(recipientIndex int) {
+	update.ReportedQuestExtraLives[recipientIndex] = 0
+	update.QuestPeerResetWords[recipientIndex] = 0
+	update.ReportedQuestSilverKey[recipientIndex] = 0
+	update.ReportedQuestGoldKey[recipientIndex] = 0
 }
 
-// QuestPlayerStateRemove4D79C0 preserves GAME.EXE 004D79C0. The source
-// update-data pointer is cached before notification and reset callbacks, while
-// its Player and PlayerInd are deliberately reloaded afterwards.
+// ClearQuestPeerReports_4DE965 clears a departed recipient's report slots
+// in each remaining player at GAME.EXE PE32 file offset 0xDE965.
+func (s *Server) ClearQuestPeerReports_4DE965(recipientIndex int) {
+	for peerUnit := s.Players.FirstUnit(); peerUnit != nil; peerUnit = s.questNextPlayerUnit4DA7F0(peerUnit) {
+		peerUpdate := (*PlayerUpdateData)(peerUnit.UpdateData)
+		peerUpdate.clearQuestPeerReports(recipientIndex)
+	}
+}
+
+// QuestPlayerStateRemove4D79C0 notifies Quest exit and resets the departing
+// recipient's report slots at PE32 file offset 0xD79C0. 004D79EC reloads
+// the player's slot from the entry update for each remaining peer.
 func (s *Server) QuestPlayerStateRemove4D79C0(unit *Object, runtime QuestPlayerStateRuntime4D79C0) int32 {
-	update := (*PlayerUpdateData)(unit.UpdateData)
+	departingUpdate := (*PlayerUpdateData)(unit.UpdateData)
 	runtime.Notify(255, unit)
 	runtime.Reset(unit)
-	index := int(update.Player.PlayerInd)
 
-	for current := s.Players.FirstUnit(); current != nil; current = s.questNextPlayerUnit4DA7F0(current) {
-		clearQuestPlayerStateSlot4D79C0((*PlayerUpdateData)(current.UpdateData), index)
+	for peerUnit := s.Players.FirstUnit(); peerUnit != nil; peerUnit = s.questNextPlayerUnit4DA7F0(peerUnit) {
+		recipientIndex := int(departingUpdate.Player.PlayerInd)
+		peerUpdate := (*PlayerUpdateData)(peerUnit.UpdateData)
+		peerUpdate.clearQuestPeerReports(recipientIndex)
 	}
 	return 0
 }
@@ -62,9 +72,7 @@ func (s *Server) QuestPlayerStateExpire4D7A80(runtime QuestPlayerStateRuntime4D7
 		if timestamp == 0 || s.Frame()-timestamp <= threshold {
 			continue
 		}
-		for current := s.Players.FirstUnit(); current != nil; current = s.questNextPlayerUnit4DA7F0(current) {
-			clearQuestPlayerStateSlot4D79C0((*PlayerUpdateData)(current.UpdateData), index)
-		}
+		s.ClearQuestPeerReports_4DE965(index)
 		runtime.StoreTimestamp(index, 0)
 	}
 	return questPlayerStateSlots4D79C0

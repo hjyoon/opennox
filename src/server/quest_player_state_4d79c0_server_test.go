@@ -59,14 +59,14 @@ func TestQuestPlayerStateLayout4D79C0(t *testing.T) {
 		got  uintptr
 		want uintptr
 	}{
-		{"QuestPlayerState", unsafe.Offsetof(PlayerUpdateData{}.QuestPlayerState), wantState},
-		{"RespawnMarkers", unsafe.Offsetof(PlayerUpdateData{}.RespawnMarkers), wantMarkers},
-		{"QuestPlayerFlagsA", unsafe.Offsetof(PlayerUpdateData{}.QuestPlayerFlagsA), wantFlagsA},
-		{"QuestPlayerFlagsB", unsafe.Offsetof(PlayerUpdateData{}.QuestPlayerFlagsB), wantFlagsB},
-		{"QuestPlayerState size", unsafe.Sizeof(PlayerUpdateData{}.QuestPlayerState), 128},
-		{"RespawnMarkers size", unsafe.Sizeof(PlayerUpdateData{}.RespawnMarkers), 32},
-		{"QuestPlayerFlagsA size", unsafe.Sizeof(PlayerUpdateData{}.QuestPlayerFlagsA), 32},
-		{"QuestPlayerFlagsB size", unsafe.Sizeof(PlayerUpdateData{}.QuestPlayerFlagsB), 32},
+		{"QuestPeerResetWords", unsafe.Offsetof(PlayerUpdateData{}.QuestPeerResetWords), wantState},
+		{"ReportedQuestExtraLives", unsafe.Offsetof(PlayerUpdateData{}.ReportedQuestExtraLives), wantMarkers},
+		{"ReportedQuestSilverKey", unsafe.Offsetof(PlayerUpdateData{}.ReportedQuestSilverKey), wantFlagsA},
+		{"ReportedQuestGoldKey", unsafe.Offsetof(PlayerUpdateData{}.ReportedQuestGoldKey), wantFlagsB},
+		{"QuestPeerResetWords size", unsafe.Sizeof(PlayerUpdateData{}.QuestPeerResetWords), 128},
+		{"ReportedQuestExtraLives size", unsafe.Sizeof(PlayerUpdateData{}.ReportedQuestExtraLives), 32},
+		{"ReportedQuestSilverKey size", unsafe.Sizeof(PlayerUpdateData{}.ReportedQuestSilverKey), 32},
+		{"ReportedQuestGoldKey size", unsafe.Sizeof(PlayerUpdateData{}.ReportedQuestGoldKey), 32},
 	}
 	for _, test := range tests {
 		if test.got != test.want {
@@ -88,10 +88,10 @@ func TestQuestPlayerStateRemove4D79C0PreservesPointersReloadsIndexAndOrder(t *te
 	assertQuestPlayerStatePointerAbove32Bits4D79C0(t, "reloaded player", unsafe.Pointer(reloadedPlayer))
 
 	for _, update := range []*PlayerUpdateData{replacement, &f.updates[1]} {
-		update.QuestPlayerState[3], update.QuestPlayerState[7], update.QuestPlayerState[8] = 0x33, 0x77, 0x88
-		update.RespawnMarkers[3], update.RespawnMarkers[7], update.RespawnMarkers[8] = 0x33, 0x77, 0x88
-		update.QuestPlayerFlagsA[3], update.QuestPlayerFlagsA[7], update.QuestPlayerFlagsA[8] = 0x33, 0x77, 0x88
-		update.QuestPlayerFlagsB[3], update.QuestPlayerFlagsB[7], update.QuestPlayerFlagsB[8] = 0x33, 0x77, 0x88
+		update.QuestPeerResetWords[3], update.QuestPeerResetWords[7], update.QuestPeerResetWords[8] = 0x33, 0x77, 0x88
+		update.ReportedQuestExtraLives[3], update.ReportedQuestExtraLives[7], update.ReportedQuestExtraLives[8] = 0x33, 0x77, 0x88
+		update.ReportedQuestSilverKey[3], update.ReportedQuestSilverKey[7], update.ReportedQuestSilverKey[8] = 0x33, 0x77, 0x88
+		update.ReportedQuestGoldKey[3], update.ReportedQuestGoldKey[7], update.ReportedQuestGoldKey[8] = 0x33, 0x77, 0x88
 	}
 
 	var events []string
@@ -116,18 +116,38 @@ func TestQuestPlayerStateRemove4D79C0PreservesPointersReloadsIndexAndOrder(t *te
 		t.Fatalf("result/events = %d/%q, want 0/[notify reset]", got, events)
 	}
 	for index, update := range []*PlayerUpdateData{replacement, &f.updates[1]} {
-		if update.QuestPlayerState[7] != 0 || update.RespawnMarkers[7] != 0 ||
-			update.QuestPlayerFlagsA[7] != 0 || update.QuestPlayerFlagsB[7] != 0 {
+		if update.QuestPeerResetWords[7] != 0 || update.ReportedQuestExtraLives[7] != 0 ||
+			update.ReportedQuestSilverKey[7] != 0 || update.ReportedQuestGoldKey[7] != 0 {
 			t.Fatalf("update %d slot 7 was not cleared", index)
 		}
-		if update.QuestPlayerState[3] != 0x33 || update.RespawnMarkers[3] != 0x33 ||
-			update.QuestPlayerFlagsA[3] != 0x33 || update.QuestPlayerFlagsB[3] != 0x33 ||
-			update.QuestPlayerState[8] != 0x88 || update.RespawnMarkers[8] != 0x88 ||
-			update.QuestPlayerFlagsA[8] != 0x88 || update.QuestPlayerFlagsB[8] != 0x88 {
+		if update.QuestPeerResetWords[3] != 0x33 || update.ReportedQuestExtraLives[3] != 0x33 ||
+			update.ReportedQuestSilverKey[3] != 0x33 || update.ReportedQuestGoldKey[3] != 0x33 ||
+			update.QuestPeerResetWords[8] != 0x88 || update.ReportedQuestExtraLives[8] != 0x88 ||
+			update.ReportedQuestSilverKey[8] != 0x88 || update.ReportedQuestGoldKey[8] != 0x88 {
 			t.Fatalf("update %d adjacent slots changed", index)
 		}
 	}
 	runtime.KeepAlive(f)
+}
+
+func TestQuestPlayerStateRemove4D79C0EmptyPeerListAfterReset(t *testing.T) {
+	world := &Server{}
+	update := &PlayerUpdateData{Player: &Player{PlayerInd: 7}}
+	departingUnit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
+	notified, reset := false, false
+	world.QuestPlayerStateRemove4D79C0(departingUnit, QuestPlayerStateRuntime4D79C0{
+		Notify: func(recipient int, unit *Object) int {
+			notified = recipient == 255 && unit == departingUnit
+			return 0
+		},
+		Reset: func(unit *Object) {
+			reset = unit == departingUnit
+			update.Player = nil
+		},
+	})
+	if !notified || !reset {
+		t.Fatalf("Quest exit notify=%v reset=%v", notified, reset)
+	}
 }
 
 func TestQuestPlayerStateExpire4D7A80UsesExactQuestStateStrictDeadlineAndUnsignedWrap(t *testing.T) {
@@ -143,10 +163,10 @@ func TestQuestPlayerStateExpire4D7A80UsesExactQuestStateStrictDeadlineAndUnsigne
 	for updateIndex := range f.updates {
 		update := &f.updates[updateIndex]
 		for _, index := range []int{1, 2} {
-			update.QuestPlayerState[index] = uint32(0x100 + index)
-			update.RespawnMarkers[index] = byte(0x20 + index)
-			update.QuestPlayerFlagsA[index] = byte(0x40 + index)
-			update.QuestPlayerFlagsB[index] = byte(0x60 + index)
+			update.QuestPeerResetWords[index] = uint32(0x100 + index)
+			update.ReportedQuestExtraLives[index] = byte(0x20 + index)
+			update.ReportedQuestSilverKey[index] = byte(0x40 + index)
+			update.ReportedQuestGoldKey[index] = byte(0x60 + index)
 		}
 	}
 
@@ -173,14 +193,14 @@ func TestQuestPlayerStateExpire4D7A80UsesExactQuestStateStrictDeadlineAndUnsigne
 		t.Fatalf("wrapped expired timestamp = %#x, want 0", timestamps[2])
 	}
 	for index, update := range f.updates {
-		if update.QuestPlayerState[1] != 0x101 || update.RespawnMarkers[1] != 0x21 ||
-			update.QuestPlayerFlagsA[1] != 0x41 || update.QuestPlayerFlagsB[1] != 0x61 {
+		if update.QuestPeerResetWords[1] != 0x101 || update.ReportedQuestExtraLives[1] != 0x21 ||
+			update.ReportedQuestSilverKey[1] != 0x41 || update.ReportedQuestGoldKey[1] != 0x61 {
 			t.Fatalf("update %d equal-deadline slot = %#x/%#x/%#x/%#x", index,
-				update.QuestPlayerState[1], update.RespawnMarkers[1],
-				update.QuestPlayerFlagsA[1], update.QuestPlayerFlagsB[1])
+				update.QuestPeerResetWords[1], update.ReportedQuestExtraLives[1],
+				update.ReportedQuestSilverKey[1], update.ReportedQuestGoldKey[1])
 		}
-		if update.QuestPlayerState[2] != 0 || update.RespawnMarkers[2] != 0 ||
-			update.QuestPlayerFlagsA[2] != 0 || update.QuestPlayerFlagsB[2] != 0 {
+		if update.QuestPeerResetWords[2] != 0 || update.ReportedQuestExtraLives[2] != 0 ||
+			update.ReportedQuestSilverKey[2] != 0 || update.ReportedQuestGoldKey[2] != 0 {
 			t.Fatalf("update %d wrapped expired slot was not cleared", index)
 		}
 	}

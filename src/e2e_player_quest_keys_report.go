@@ -80,7 +80,7 @@ func readE2EPlayerQuestKeysReport() (e2ePlayerQuestKeysReportOutcome, error) {
 		}
 	}
 	update := unit.UpdateDataPlayer()
-	out.cached = [2]byte{update.QuestPlayerFlagsA[player.PlayerInd], update.QuestPlayerFlagsB[player.PlayerInd]}
+	out.cached = [2]byte{update.ReportedQuestSilverKey[player.PlayerInd], update.ReportedQuestGoldKey[player.PlayerInd]}
 	out.client = legacy.Nox_client_playerQuestKeysReceived(player)
 	return out, nil
 }

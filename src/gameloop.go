@@ -1206,7 +1206,7 @@ func teardownClientSession_435EB0() {
 	c := noxClient
 	writeLegacyConfig_433290("nox.cfg")
 	if noxflags.HasGame(noxflags.GameHost) {
-		nox_xxx_playerDisconnFinish_4DE530(server.HostPlayerIndex, 2)
+		noxServer.preparePlayerDeparture_4DE530(server.HostPlayerIndex, server.PlayerDisconnectNormal)
 	} else {
 		c.Nox_xxx_cliSendOutgoingClient_43CB50()
 	}

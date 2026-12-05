@@ -1456,7 +1456,7 @@ func TestImportantPacketAllocationRecoveryMatchesGAMEEXEContract(t *testing.T) {
 			t.Fatalf("replacement packet is inconsistent: head %p, tail %p, record %p, frame %d, payload %#x",
 				first, last, oldest, record.CreatedFrame, record.Payload[0])
 		}
-		if player.StatusFlags&importantRateKickStatus == 0 {
+		if player.StatusFlags&server.PlayerStatusKickPending == 0 {
 			t.Fatal("player did not receive the rate-kick status")
 		}
 		if unexpected := pool.NewObject(); unexpected != nil {

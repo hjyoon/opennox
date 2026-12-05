@@ -6,6 +6,14 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+// Resolution controls in filter.wnd.
+const (
+	wolFilterLimitResolutionID = 10015
+	wolFilterBelow800x600ID    = 10016
+	wolFilterBelow1024x768ID   = 10017
 )
 
 var wolFilterWindow, wolFilterOptions *gui.Window
@@ -21,8 +29,8 @@ func wolFilterEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	return gui.RawEventResp(handleWOLFilterEvent(code, control))
 }
 
-func setWOLQuestFiltersEnabled(parent *gui.Window, enabled bool) {
-	for id := int32(10016); id <= 10017; id++ {
+func setWOLResolutionChoicesEnabled(parent *gui.Window, enabled bool) {
+	for id := int32(wolFilterBelow800x600ID); id <= wolFilterBelow1024x768ID; id++ {
 		legacyWindowChildByID(parent, id).SetEnabled(enabled)
 	}
 }
@@ -49,9 +57,10 @@ func HideWOLFilter() int32 {
 		filter.maxLatency = uint32(latency)
 		filter.excludeClosed = wolFilterSelected(child(10029))
 		filter.excludePrivate = wolFilterSelected(child(10030))
-		filter.questLevel = 0
-		if wolFilterSelected(child(10015)) != 0 {
-			filter.questLevel = 0x82 - wolFilterSelected(child(10016))
+		filter.resolutionFilterSelection = 0
+		if wolFilterSelected(child(wolFilterLimitResolutionID)) != 0 {
+			displayMode := 2 - wolFilterSelected(child(wolFilterBelow800x600ID))
+			filter.resolutionFilterSelection = uint32(server.ServerLimitMaxRes) | displayMode
 		}
 		filter.matchRules = wolFilterSelected(child(10014))
 		filter.matchVersion = wolFilterSelected(child(10018))
@@ -94,15 +103,15 @@ func NewWOLFilter(parent *gui.Window) *gui.Window {
 	}{
 		{filter.excludeClosed, 10029},
 		{filter.excludePrivate, 10030},
-		{filter.questLevel, 10015},
+		{filter.resolutionFilterSelection, wolFilterLimitResolutionID},
 	} {
 		if field.value != 0 {
 			child(field.id).DrawData().StateFlags |= 4
 		}
 	}
-	radio := int32(10016)
-	if filter.questLevel&2 != 0 {
-		radio = 10017
+	radio := int32(wolFilterBelow800x600ID)
+	if filter.resolutionFilterSelection&2 != 0 {
+		radio = wolFilterBelow1024x768ID
 	}
 	selected := child(radio)
 	selected.DrawData().StateFlags |= 4
@@ -138,7 +147,7 @@ func showWOLFilterOptions() {
 	options.Show()
 	ping := legacyWindowChildByID(options, 10031)
 	ping.SetEnabled(wolFilterSelected(legacyWindowChildByID(options, 10028)) != 0)
-	setWOLQuestFiltersEnabled(options, wolFilterSelected(legacyWindowChildByID(options, 10015)) != 0)
+	setWOLResolutionChoicesEnabled(options, wolFilterSelected(legacyWindowChildByID(options, wolFilterLimitResolutionID)) != 0)
 }
 
 func handleWOLFilterEvent(event int, control *gui.Window) int {
@@ -152,8 +161,8 @@ func handleWOLFilterEvent(event int, control *gui.Window) int {
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 	root, options := wolFilterWindow, wolFilterOptions
 	switch id {
-	case 10015:
-		setWOLQuestFiltersEnabled(root, wolFilterSelected(control) == 0)
+	case wolFilterLimitResolutionID:
+		setWOLResolutionChoicesEnabled(root, wolFilterSelected(control) == 0)
 	case 10024, 10025:
 		*wolServerFilterMode(0) = uint32(id - 10024)
 		options.Hide()

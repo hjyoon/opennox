@@ -43,7 +43,8 @@ func WOLServerPassesFilter(record *Nox_gui_server_ent_t, rulesKnown bool) bool {
 			filter.excludePrivate != 0 && status.Has(server.ServerPrivate) {
 			return false
 		}
-		if stage := record.ResolutionAndFlags; int8(stage) < 0 && filter.questLevel > uint32(stage&0x7f) {
+		resolution := server.ServerFlags2(record.ResolutionAndFlags)
+		if resolution.Has(server.ServerLimitMaxRes) && filter.resolutionFilterSelection > uint32(resolution.DisplayMode()) {
 			return false
 		}
 		if filter.matchRules != 0 && (!rulesKnown || !wolServerMatchesRules(record)) {

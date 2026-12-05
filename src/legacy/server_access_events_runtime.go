@@ -127,8 +127,8 @@ func pressServerAccessControl(id uint) {
 			removeBannedUserAt_416820(selected)
 		}
 	case 10124:
-		control := (*byte)(unsafe.Add(serverAccessFlagsAddress_416630(), 2))
-		*control ^= 0x80
+		settings := (*server.Settings)(serverSettingsAddress_416640())
+		settings.DisplayModeAndFlags ^= server.ServerLimitMaxRes
 	case 10125, 10127:
 		check, edit, mask := s.minExperienceCheckbox_6D39CC, s.minExperienceEntry_6D39DC, byte(0x0f)
 		if id == 10127 {

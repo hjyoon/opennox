@@ -37,6 +37,7 @@ const (
 )
 
 var _ = [1]struct{}{}[100-unsafe.Offsetof(Nox_gui_server_ent_t{}.AccessFlags)]
+var _ = [1]struct{}{}[0x66-unsafe.Offsetof(Nox_gui_server_ent_t{}.ResolutionAndFlags)]
 var _ = [1]struct{}{}[168-unsafe.Offsetof(Nox_gui_server_ent_t{}.NewGame)]
 var _ = [1]struct{}{}[172-unsafe.Sizeof(Nox_gui_server_ent_t{})] // Includes Go alignment padding.
 
@@ -72,7 +73,7 @@ type Nox_gui_server_ent_t struct {
 	PingMilliseconds   int32    // PE32 +0x60. GAME.EXE 00489A01 checks it against the filter.
 	AccessFlags        byte     // PE32 +0x64. Server access and allowed-class flags.
 	ExperienceLimits   byte     // PE32 +0x65. GAME.EXE 00437699 packs the two discovery experience limits.
-	ResolutionAndFlags byte     // 25, 102 (display mode in bits 0–6, max resolution limit in bit 7)
+	ResolutionAndFlags byte     // PE32 +0x66. GAME.EXE 00489A47 reads the display mode and limit bit.
 	CurrentPlayerCount byte     // PE32 +0x67.
 	MaxPlayerCount     byte     // PE32 +0x68.
 	RestrictedPingMin  [2]byte  // 26, 105 (little-endian)

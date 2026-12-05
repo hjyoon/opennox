@@ -52,7 +52,7 @@ func newServerDiscoveryInfo554040(settings *server.Settings, game *server.Settin
 		PlayersCur: players,
 		PlayersMax: maxPlayers,
 		MapName:    mapName,
-		Status1:    byte(settings.DisplayModeAndFlags) | video,
+		Status1:    byte(settings.DisplayModeAndFlags) | video, // GAME.EXE 0055411B ORs the complete stored byte.
 		Status2:    byte(settings.AccessFlags),
 		Flags:      uint16(flags),
 		Token:      token,

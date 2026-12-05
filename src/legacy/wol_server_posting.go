@@ -55,6 +55,7 @@ func prepareWOLServerPosting_43AA70() *byte {
 	}
 	mode := Sub_43BE50_get_video_mode_id()
 	binary.LittleEndian.PutUint32(record[48:], legacyProtocolVersion)
+	// GAME.EXE 0043AB94 retains the resolution limit bit before inserting the current mode.
 	settings.DisplayModeAndFlags = settings.DisplayModeAndFlags&server.ServerLimitMaxRes | server.ServerFlags2(mode)
 	binary.LittleEndian.PutUint32(record[44:], memmap.Uint32(0x5D4594, lobbyHostMapXOffset_69B4D8))
 	binary.LittleEndian.PutUint16(settings.ListenPort[:], uint16(GetServer().ServerPort()))

@@ -35,6 +35,7 @@ import (
 	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 var (
@@ -336,7 +337,7 @@ func noxWorldServerInfoResolution(srv discover.Server, flags noxflags.GameFlag) 
 		if !flags.Has(noxflags.GameOnline) {
 			return ""
 		}
-		code := info.Resolution & 0x7f
+		code := server.ServerFlags2(info.Resolution).DisplayMode()
 		if srv.Source == "xwis" && srv.ProtocolVersion == nil {
 			if res := xwis.Resolution(code); !res.Unknown() {
 				return res.String()

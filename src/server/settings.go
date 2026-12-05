@@ -59,15 +59,26 @@ func (f ServerFlags2) Has(f2 ServerFlags2) bool {
 	return f&f2 != 0
 }
 
+func (f ServerFlags2) DisplayMode() byte {
+	return byte(f & ServerDisplayModeMask)
+}
+
 const (
-	Server2Flag0      = ServerFlags2(0x1)
-	Server2Flag1      = ServerFlags2(0x2)
-	Server2Flag2      = ServerFlags2(0x4)
-	Server2Flag3      = ServerFlags2(0x8)
-	Server2Flag4      = ServerFlags2(0x10)
-	Server2Flag5      = ServerFlags2(0x20)
-	Server2Flag6      = ServerFlags2(0x40)
+	// GAME.EXE 0043B3F0 (PE32 file offset 0x3B3F0) extracts the display mode ID.
+	ServerDisplayModeMask = ServerFlags2(0x7f)
+	// GAME.EXE 0043B3E7 (PE32 file offset 0x3B3E7) tests the resolution limit bit.
 	ServerLimitMaxRes = ServerFlags2(0x80)
+)
+
+// These compatibility constants refer to individual bits of the packed display mode.
+const (
+	Server2Flag0 = ServerFlags2(0x1)
+	Server2Flag1 = ServerFlags2(0x2)
+	Server2Flag2 = ServerFlags2(0x4)
+	Server2Flag3 = ServerFlags2(0x8)
+	Server2Flag4 = ServerFlags2(0x10)
+	Server2Flag5 = ServerFlags2(0x20)
+	Server2Flag6 = ServerFlags2(0x40)
 )
 
 // Settings retains the published PE32 server record at 0062F0D0 (GAME.EXE 00416640).

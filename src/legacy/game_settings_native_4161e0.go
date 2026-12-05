@@ -28,6 +28,10 @@ const (
 
 const GameSettingsRecordTableOffset_62F048 = uintptr(371380)
 const GameSettingsRecordSizePE32 = uintptr(58)
+
+// GAME.EXE 00416262 (PE32 file offset 0x16262) masks bit 4 for the publication change check.
+const publishedResolutionCompareMask_416262 = 0xEF
+
 const (
 	gameSettingsPlayerCount4161E0 = 1 + iota
 	gameSettingsPlayerLimit4161E0
@@ -174,10 +178,11 @@ func refreshGameSettings_4161E0() int32 {
 		gameSettingsPutByte4161E0(publishedServerPlayerLimitOffset_62F138, byte(limit))
 		gameSettingsMark4161E0()
 	}
-	if int32(gameSettingsByte4161E0(publishedServerResolutionOffset_62F136)&0xEF) != int32(gameSettingsServiceWord4161E0(gameSettingsVideo4161E0, 0)) {
-		video := byte(gameSettingsServiceWord4161E0(gameSettingsVideo4161E0, 0))
+	if int32(gameSettingsByte4161E0(publishedServerResolutionOffset_62F136)&publishedResolutionCompareMask_416262) != int32(gameSettingsServiceWord4161E0(gameSettingsVideo4161E0, 0)) {
+		displayMode := byte(gameSettingsServiceWord4161E0(gameSettingsVideo4161E0, 0))
 		gameSettingsMark4161E0()
-		gameSettingsPutByte4161E0(publishedServerResolutionOffset_62F136, gameSettingsByte4161E0(publishedServerResolutionOffset_62F136)&0x80|video)
+		limitFlag := gameSettingsByte4161E0(publishedServerResolutionOffset_62F136) & byte(server.ServerLimitMaxRes)
+		gameSettingsPutByte4161E0(publishedServerResolutionOffset_62F136, limitFlag|displayMode)
 	}
 	flags := uint16(gameSettingsServiceWord4161E0(gameSettingsFlags4161E0, 0))
 	cached := int16(gameSettingsWord4161E0(activeGameSettingsModeFlagsOffset_62F07C))

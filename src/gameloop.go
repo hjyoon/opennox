@@ -1353,10 +1353,11 @@ func nox_xxx_cliDrawConnectedLoop_43B360() int {
 		clientSetServerHost(serverHost)
 	}
 	writeLegacyConfig_433290("nox.cfg")
-	resolutionAndFlags := *(*int8)(unsafe.Add(legacy.GetSelectedLobbyServer_69B3B4(), 102))
-	if resolutionAndFlags >= 0 {
+	selectedServer := (*legacy.Nox_gui_server_ent_t)(legacy.GetSelectedLobbyServer_69B3B4())
+	resolution := server.ServerFlags2(selectedServer.ResolutionAndFlags)
+	if !resolution.Has(server.ServerLimitMaxRes) {
 		videoSetMaxSize(noxVideoMax)
-	} else if res, ok := videoModeByID(byte(resolutionAndFlags) & 0x7F); ok {
+	} else if res, ok := videoModeByID(resolution.DisplayMode()); ok {
 		videoSetMaxSize(res)
 	} else {
 		videoSetMaxSize(noxVideoMax)

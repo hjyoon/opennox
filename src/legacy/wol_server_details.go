@@ -13,6 +13,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func constrainWOLDetails(pos image.Point) image.Point {
@@ -105,7 +106,7 @@ func populateWOLServerDetails(record *Nox_gui_server_ent_t) {
 	if record == nil {
 		return
 	}
-	resolution := int32(record.ResolutionAndFlags & 0x7f)
+	resolution := int32(server.ServerFlags2(record.ResolutionAndFlags).DisplayMode())
 	buffer, release := alloc.New([512]uint16{})
 	defer release()
 	wolWindowStorage.serverDetails.DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0))

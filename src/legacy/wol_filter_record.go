@@ -13,14 +13,14 @@ const (
 )
 
 type wolServerFilter struct {
-	checkLatency   uint32    // PE32 +0x00.
-	excludeClosed  uint32    // PE32 +0x04.
-	excludePrivate uint32    // PE32 +0x08.
-	questLevel     uint32    // PE32 +0x0C.
-	maxLatency     uint32    // PE32 +0x10.
-	matchRules     uint32    // PE32 +0x14.
-	reserved       [4]uint32 // PE32 +0x18. Retained by the full record copy.
-	matchVersion   uint32    // PE32 +0x28.
+	checkLatency              uint32    // PE32 +0x00.
+	excludeClosed             uint32    // PE32 +0x04.
+	excludePrivate            uint32    // PE32 +0x08.
+	resolutionFilterSelection uint32    // PE32 +0x0C. GAME.EXE 00489945 sets bit 7 and 00489A4E reads the selection.
+	maxLatency                uint32    // PE32 +0x10.
+	matchRules                uint32    // PE32 +0x14.
+	reserved                  [4]uint32 // PE32 +0x18. Retained by the full record copy.
+	matchVersion              uint32    // PE32 +0x28.
 }
 
 func wolServerFilterMode(filterSetIndex int32) *uint32 {

@@ -1,6 +1,8 @@
 package legacy
 
-func Sub_4D2160() {
+// AssignUnheldTeamCrowns_4D2160 gives each unheld team crown to a randomly
+// selected member of its team during a King of the Realm map transition.
+func AssignUnheldTeamCrowns_4D2160() {
 	world := GetServer().S()
 	players, teams := &world.Players, &world.Teams
 	playerCount := int32(players.Count())

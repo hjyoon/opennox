@@ -141,7 +141,7 @@ func TestKOTRMapExit4D2160CGoReadsNativeCrownSideTable(t *testing.T) {
 				rawTeams := unsafe.Slice((*byte)(unsafe.Pointer(&teams[0])), len(teams)*int(unsafe.Sizeof(teams[0])))
 				rawObjects := unsafe.Slice((*byte)(unsafe.Pointer(&objects[0])), len(objects)*int(unsafe.Sizeof(objects[0])))
 				beforeTeams, beforeObjects := bytes.Clone(rawTeams), bytes.Clone(rawObjects)
-				Sub_4D2160()
+				AssignUnheldTeamCrowns_4D2160()
 				if !bytes.Equal(rawTeams, beforeTeams) || !bytes.Equal(rawObjects, beforeObjects) {
 					t.Fatal("held or empty-member branch changed native input")
 				}

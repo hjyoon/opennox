@@ -57,8 +57,9 @@ func TestCrownPickup4F3400NativeLayout(t *testing.T) {
 		{"Object.UpdateData", unsafe.Offsetof(Object{}.UpdateData), wantObjectUpdate},
 		{"PlayerUpdateData.Field66", unsafe.Offsetof(PlayerUpdateData{}.CrownPickupFrame), wantPlayerFrame},
 		{"CrownUpdateData size", unsafe.Sizeof(CrownUpdateData{}), wantCrownUpdateSize},
-		{"CrownUpdateData.Field0", unsafe.Offsetof(CrownUpdateData{}.Field0), 0},
+		{"CrownUpdateData.TrackedObject", unsafe.Offsetof(CrownUpdateData{}.TrackedObject), 0},
 		{"CrownUpdateData.PickupTarget", unsafe.Offsetof(CrownUpdateData{}.PickupTarget), wantCrownPending},
+		{"CrownUpdateData.ReservedAt08", unsafe.Offsetof(CrownUpdateData{}.ReservedAt08), 2 * wantCrownPending},
 	}
 	for _, check := range checks {
 		if check.got != check.want {

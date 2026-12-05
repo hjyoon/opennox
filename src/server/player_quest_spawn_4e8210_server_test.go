@@ -110,9 +110,9 @@ func TestPlayerQuestSpawnNative4E8210DefersJoiningFaultUntilAfterTraversal(t *te
 	})
 }
 
-func TestServerSub4E8210EmptyPlayerListDoesNotInspectJoiningPlayer(t *testing.T) {
+func TestServerChooseQuestJoinSpawn_4E8210EmptyPlayerListDoesNotInspectJoiningPlayer(t *testing.T) {
 	s := &Server{}
-	got, ok := s.Sub4E8210(nil)
+	got, ok := s.ChooseQuestJoinSpawn_4E8210(nil)
 	if ok || got != (types.Pointf{}) {
 		t.Fatalf("result = (%#v, %v), want zero/false", got, ok)
 	}

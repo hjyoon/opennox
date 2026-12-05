@@ -365,7 +365,7 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 	s.ObjectsAddPending()
 	var start types.Pointf
 	if noxflags.HasGame(noxflags.GameModeQuest) {
-		if p, ok := s.Sub4E8210(punit); ok {
+		if p, ok := s.ChooseQuestJoinSpawn_4E8210(punit); ok {
 			start = p
 		} else {
 			start = s.nox_xxx_mapFindPlayerStart_4F7AB0(punit)

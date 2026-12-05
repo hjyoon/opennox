@@ -23,7 +23,7 @@ func sub_4D10F0(name *C.char) {
 }
 
 //export sub_4D2160
-func sub_4D2160() { Sub_4D2160() }
+func sub_4D2160() { AssignUnheldTeamCrowns_4D2160() }
 
 //export sub_4D22B0
 func sub_4D22B0() { ResetPlayersForMapChange_4D22B0() }

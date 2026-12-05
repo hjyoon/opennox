@@ -33,14 +33,14 @@ func crownUpdateNative53E1D0(
 				return uint32(obj.ObjFlags)
 			},
 			pickup: deps.pickup,
-			loadField0: func(update *CrownUpdateData) *Object {
-				return update.Field0
+			loadTrackedObject: func(update *CrownUpdateData) *Object {
+				return update.TrackedObject
 			},
 			loadFlagsLow: func(obj *Object) uint8 {
 				return uint8(obj.ObjFlags)
 			},
-			clearField0: func(update *CrownUpdateData) {
-				update.Field0 = nil
+			clearTrackedObject: func(update *CrownUpdateData) {
+				update.TrackedObject = nil
 			},
 			loadOwner: func(obj *Object) *Object {
 				return obj.ObjOwner

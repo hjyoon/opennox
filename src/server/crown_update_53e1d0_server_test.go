@@ -79,21 +79,21 @@ func TestCrownUpdateNative53E1D0PickupUsesNativePointers(t *testing.T) {
 }
 
 func TestCrownUpdateNative53E1D0ClearsNativeFallbackAndOwner(t *testing.T) {
-	field0 := &Object{ObjFlags: object.Flags(0x20)}
+	trackedObject := &Object{ObjFlags: object.Flags(0x20)}
 	owner := &Object{ObjFlags: object.FlagDead}
-	update := &CrownUpdateData{Field0: field0}
+	update := &CrownUpdateData{TrackedObject: trackedObject}
 	crown := &Object{UpdateData: unsafe.Pointer(update), ObjOwner: owner}
 	deps := defaultCrownUpdateNativeDeps53E1D0()
 	deps.clearOwner = func(obj *Object) {
-		if obj != crown || update.Field0 != nil {
-			t.Fatalf("clear owner obj/field0 = (%p,%p)", obj, update.Field0)
+		if obj != crown || update.TrackedObject != nil {
+			t.Fatalf("clear owner obj/trackedObject = (%p,%p)", obj, update.TrackedObject)
 		}
 		obj.ObjOwner = nil
 	}
 
 	crownUpdateNative53E1D0(crown, deps)
-	if update.Field0 != nil || crown.ObjOwner != nil {
-		t.Fatalf("fallback state = (%p,%p), want nils", update.Field0, crown.ObjOwner)
+	if update.TrackedObject != nil || crown.ObjOwner != nil {
+		t.Fatalf("fallback state = (%p,%p), want nils", update.TrackedObject, crown.ObjOwner)
 	}
 }
 

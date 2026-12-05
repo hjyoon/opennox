@@ -52,7 +52,9 @@ func playerQuestSpawnNative4E8210(
 	})
 }
 
-func (s *Server) Sub4E8210(joining *Object) (types.Pointf, bool) {
+// ChooseQuestJoinSpawn_4E8210 assigns the most recently used Soul Gate to
+// the joining player and selects a reachable position near it.
+func (s *Server) ChooseQuestJoinSpawn_4E8210(joining *Object) (types.Pointf, bool) {
 	return playerQuestSpawnNative4E8210(joining, playerQuestSpawnNativeDeps4E8210{
 		firstUnit:          s.Players.FirstUnit,
 		nextUnit:           s.Players.NextUnit,

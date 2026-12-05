@@ -19,22 +19,22 @@ type crownUpdateTestObject53E1D0 struct {
 }
 
 type crownUpdateTestData53E1D0 struct {
-	name   string
-	field0 *crownUpdateTestObject53E1D0
-	target *crownUpdateTestObject53E1D0
+	name          string
+	trackedObject *crownUpdateTestObject53E1D0
+	target        *crownUpdateTestObject53E1D0
 }
 
 type crownUpdateTestState53E1D0 struct {
-	events           []string
-	traceResult      bool
-	directionLoads   int
-	positionXLoads   int
-	positionYLoads   int
-	afterTargetLoad  func()
-	afterField0Clear func()
-	tracedFrom       types.Pointf
-	tracedTo         types.Pointf
-	movedTo          types.Pointf
+	events                  []string
+	traceResult             bool
+	directionLoads          int
+	positionXLoads          int
+	positionYLoads          int
+	afterTargetLoad         func()
+	afterTrackedObjectClear func()
+	tracedFrom              types.Pointf
+	tracedTo                types.Pointf
+	movedTo                 types.Pointf
 }
 
 func crownUpdateTestObjectName53E1D0(obj *crownUpdateTestObject53E1D0) string {
@@ -77,19 +77,19 @@ func (s *crownUpdateTestState53E1D0) hooks() crownUpdateHooks53E1D0[
 			))
 			return 0xf1234567
 		},
-		loadField0: func(data *crownUpdateTestData53E1D0) *crownUpdateTestObject53E1D0 {
-			s.events = append(s.events, "field0:"+data.name)
-			return data.field0
+		loadTrackedObject: func(data *crownUpdateTestData53E1D0) *crownUpdateTestObject53E1D0 {
+			s.events = append(s.events, "tracked-object:"+data.name)
+			return data.trackedObject
 		},
 		loadFlagsLow: func(obj *crownUpdateTestObject53E1D0) uint8 {
 			s.events = append(s.events, "flags-low:"+crownUpdateTestObjectName53E1D0(obj))
 			return uint8(obj.flags)
 		},
-		clearField0: func(data *crownUpdateTestData53E1D0) {
-			s.events = append(s.events, "clear-field0:"+data.name)
-			data.field0 = nil
-			if s.afterField0Clear != nil {
-				s.afterField0Clear()
+		clearTrackedObject: func(data *crownUpdateTestData53E1D0) {
+			s.events = append(s.events, "clear-tracked-object:"+data.name)
+			data.trackedObject = nil
+			if s.afterTrackedObjectClear != nil {
+				s.afterTrackedObjectClear()
 			}
 		},
 		loadOwner: func(obj *crownUpdateTestObject53E1D0) *crownUpdateTestObject53E1D0 {
@@ -170,23 +170,23 @@ func TestCrownUpdate53E1D0LiveTargetCallsFourArgumentPickupAndReturns(t *testing
 
 func TestCrownUpdate53E1D0BlockedTargetUsesCachedFallbackAndLiveOwner(t *testing.T) {
 	target := &crownUpdateTestObject53E1D0{name: "target", flags: 0x8000}
-	field0 := &crownUpdateTestObject53E1D0{name: "field0", flags: 0x12340020}
-	oldData := &crownUpdateTestData53E1D0{name: "old", target: target, field0: field0}
-	newData := &crownUpdateTestData53E1D0{name: "new", field0: field0}
+	trackedObject := &crownUpdateTestObject53E1D0{name: "tracked-object", flags: 0x12340020}
+	oldData := &crownUpdateTestData53E1D0{name: "old", target: target, trackedObject: trackedObject}
+	newData := &crownUpdateTestData53E1D0{name: "new", trackedObject: trackedObject}
 	newOwner := &crownUpdateTestObject53E1D0{name: "new-owner", flags: 0x20}
 	crown := &crownUpdateTestObject53E1D0{name: "crown", update: oldData}
 	state := &crownUpdateTestState53E1D0{
 		afterTargetLoad: func() {
 			crown.update = newData
 		},
-		afterField0Clear: func() {
+		afterTrackedObjectClear: func() {
 			crown.owner = newOwner
 		},
 	}
 
 	crownUpdate53E1D0(crown, state.hooks())
-	if oldData.field0 != nil || newData.field0 != field0 {
-		t.Fatalf("field0 values = (%p, %p), want (nil, %p)", oldData.field0, newData.field0, field0)
+	if oldData.trackedObject != nil || newData.trackedObject != trackedObject {
+		t.Fatalf("trackedObject values = (%p, %p), want (nil, %p)", oldData.trackedObject, newData.trackedObject, trackedObject)
 	}
 	if crown.owner != nil {
 		t.Fatal("blocked live owner was not cleared")
@@ -195,9 +195,9 @@ func TestCrownUpdate53E1D0BlockedTargetUsesCachedFallbackAndLiveOwner(t *testing
 		"update:crown",
 		"target:old",
 		"flags:target",
-		"field0:old",
-		"flags-low:field0",
-		"clear-field0:old",
+		"tracked-object:old",
+		"flags-low:tracked-object",
+		"clear-tracked-object:old",
 		"owner:crown",
 		"flags:new-owner",
 		"clear-owner:crown",
@@ -236,7 +236,7 @@ func TestCrownUpdate53E1D0OwnerGeometryUsesOriginalReadOrder(t *testing.T) {
 	assertCrownUpdateEvents53E1D0(t, state.events, []string{
 		"update:crown",
 		"target:data",
-		"field0:data",
+		"tracked-object:data",
 		"owner:crown",
 		"flags:owner",
 		"radius:owner",
@@ -254,21 +254,21 @@ func TestCrownUpdate53E1D0OwnerGeometryUsesOriginalReadOrder(t *testing.T) {
 	})
 }
 
-func TestCrownUpdate53E1D0BlockedField0BitUsesLowByteOnly(t *testing.T) {
-	field0 := &crownUpdateTestObject53E1D0{name: "field0", flags: 0x00002000}
-	data := &crownUpdateTestData53E1D0{name: "data", field0: field0}
+func TestCrownUpdate53E1D0TrackedObjectDestroyedBitUsesLowByteOnly(t *testing.T) {
+	trackedObject := &crownUpdateTestObject53E1D0{name: "tracked-object", flags: 0x00002000}
+	data := &crownUpdateTestData53E1D0{name: "data", trackedObject: trackedObject}
 	crown := &crownUpdateTestObject53E1D0{name: "crown", update: data}
 	state := &crownUpdateTestState53E1D0{}
 
 	crownUpdate53E1D0(crown, state.hooks())
-	if data.field0 != field0 {
-		t.Fatal("high-byte 0x20 bit cleared Field0")
+	if data.trackedObject != trackedObject {
+		t.Fatal("high-byte 0x20 bit cleared TrackedObject")
 	}
 	assertCrownUpdateEvents53E1D0(t, state.events, []string{
 		"update:crown",
 		"target:data",
-		"field0:data",
-		"flags-low:field0",
+		"tracked-object:data",
+		"flags-low:tracked-object",
 		"owner:crown",
 	})
 }

@@ -1347,7 +1347,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 		obj.ObjFlags &= 0x7FFFFFFF
 	}
 	if noxflags.HasGame(noxflags.GameModeKOTR) && noxflags.HasGamePlay(noxflags.GameplayFlag4) {
-		legacy.Sub_4D2160()
+		legacy.AssignUnheldTeamCrowns_4D2160()
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		s.nox_server_questMapNextLevel()

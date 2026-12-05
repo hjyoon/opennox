@@ -14,9 +14,9 @@ import (
 // three-word data record. GAME.EXE 004F3400 caches this record and clears
 // PickupTarget last on every Player path.
 type CrownUpdateData struct {
-	Field0       *Object
-	PickupTarget *Object
-	Field2       uint32
+	TrackedObject *Object // PE32 +0x00. GAME.EXE 0053E216 clears the reference when the object is destroyed.
+	PickupTarget  *Object // PE32 +0x04. Read at 0053E1E3 and cleared after pickup at 004F34B7.
+	ReservedAt08  uint32  // PE32 +0x08. Trailing word of the original CrownUpdate record.
 }
 
 // CrownPickupRuntime4F3400 supplies the enchant application still owned by

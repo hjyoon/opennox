@@ -57,8 +57,8 @@ func newMeleeSoundFixture532440(t *testing.T, cOwned bool, oldDone, newDone uint
 	f.old.AnimationFrameCount, f.old.AnimationFrame, f.old.AnimationFinished = 8, 4, oldDone
 	f.fresh.AnimationFrameCount, f.fresh.AnimationFrame, f.fresh.AnimationFinished = 8, 4, newDone
 	f.old.MonsterDef = f.definition
-	f.definition.MeleeAttackFrame108 = 4
-	f.definition.MeleeStrikeFunc236 = unsafe.Pointer(f.definition)
+	f.definition.MeleeAttackFrame = 4
+	f.definition.MeleeStrikeCallback = unsafe.Pointer(f.definition)
 	f.oldSounds[8], f.oldSounds[9] = 1008, 1009
 	f.newSounds[8], f.newSounds[9] = 2008, 2009
 	f.old.SoundSet = unsafe.Pointer(f.oldSounds)

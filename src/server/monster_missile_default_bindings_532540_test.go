@@ -25,7 +25,7 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 			t.Cleanup(freeDef)
 			sounds, freeSounds := alloc.NewHigh([17]uint32{})
 			t.Cleanup(freeSounds)
-			definition.MissileAttackFrame216 = 2
+			definition.MissileAttackFrame = 2
 			sounds[11] = 1111
 			if !s.Objs.InitHigh(3) {
 				t.Fatal("ordinary object allocator initialization")
@@ -55,10 +55,10 @@ func TestMonsterMissileNativeDefaultBindings532540(t *testing.T) {
 			d.AIStackIndex = 0
 			d.AIStack[0].Action = uint32(ai.ACTION_MISSILE_ATTACK)
 			d.AIStack[0].SetArgs(types.Ptf(u.PosVec.X+30, 340))
-			copy(definition.MissileName148[:], "NativeMissileProjectile")
+			copy(definition.MissileThingName[:], "NativeMissileProjectile")
 			if mode == "missing-type" {
-				clear(definition.MissileName148[:])
-				copy(definition.MissileName148[:], "MissingNativeMissile")
+				clear(definition.MissileThingName[:])
+				copy(definition.MissileThingName[:], "MissingNativeMissile")
 			}
 			// Confirm the real map's clear/blocked outcomes independently, before
 			// observing what the native action chooses to create or delete.

@@ -23,7 +23,7 @@ func monsterScriptHitNativeHooks515A30(canAttack func(*Object) bool) monsterScri
 			item.Args[index] = uintptr(bits)
 		},
 		loadMeleeRange: func(unit *Object) float32 {
-			return unit.UpdateDataMonster().MonsterDef.MeleeAttackRange112
+			return unit.UpdateDataMonster().MonsterDef.MeleeAttackRange
 		},
 		loadRadius: func(unit *Object) float32 {
 			return unit.Shape.Circle.R
@@ -58,7 +58,7 @@ func (*Server) MonsterScriptHitMissile515B80(unit *Object, pos types.Pointf) {
 var (
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.ObjClass)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.ObjFlags)]
-	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterDef{}.MeleeAttackRange112)]
+	_ = [1]struct{}{}[4-unsafe.Sizeof(MonsterDef{}.MeleeAttackRange)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(Object{}.Shape.Circle.R)]
 	_ = [1]struct{}{}[4-unsafe.Sizeof(AIStackItem{}.Action)]
 )

@@ -21,7 +21,7 @@ func TestMonsterMainDodge547210ActualLegacyBinding(t *testing.T) {
 			srv, unit, update, missile := monsterMainBlockLegacyFixture547210(t)
 			definition, freeDefinition := alloc.NewHigh(server.MonsterDef{})
 			t.Cleanup(freeDefinition)
-			definition.StatusFlags92, definition.RunMultiplier96 = object.MonStatusCanDodge, 1
+			definition.DefaultStatusFlags, definition.RunSpeedMultiplier = object.MonStatusCanDodge, 1
 			update.MonsterDef = definition
 			unit.SpeedCur = 10
 			unit.Shape.Circle.R = 10 // Original547CA2 reads radius176; speed544 remains the real action input.
@@ -35,7 +35,7 @@ func TestMonsterMainDodge547210ActualLegacyBinding(t *testing.T) {
 			case "noncoop":
 				noxflags.UnsetGame(noxflags.GameModeCoop)
 			case "definition-disabled":
-				definition.StatusFlags92 = 0
+				definition.DefaultStatusFlags = 0
 			}
 			if mode != "not-indexed" {
 				srv.Map.AddObjectToIndex(missile)

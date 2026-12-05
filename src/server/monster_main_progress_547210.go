@@ -23,7 +23,7 @@ func (s *Server) monsterMainDodgeServicesAvailable547210(unit *Object, update *M
 	if !noxflags.HasGame(noxflags.GameModeCoop) ||
 		!(unit.UpdateDataMonster().Aggression >= monsterMainPassiveAggressionLimit547210) ||
 		unit.HasEnchant(ENCHANT_CONFUSED) || update.MonsterDef == nil ||
-		!update.MonsterDef.StatusFlags92.Has(object.MonStatusCanDodge) ||
+		!update.MonsterDef.DefaultStatusFlags.Has(object.MonStatusCanDodge) ||
 		unit.UpdateDataMonster().HasAction(ai.ACTION_DODGE) {
 		return true
 	}

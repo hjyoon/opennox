@@ -39,7 +39,7 @@ func TestQuestHealthScale4E3DD0NativeFieldsAndScalarCache(t *testing.T) {
 	*genHP, *monsterHP = HealthData{Cur: 3, Max: 3, Baseline: 0x1234}, HealthData{Cur: 3, Max: 3, Baseline: 0xabcd}
 	*gen = Object{ObjClass: object.Class(0x20000), TypeInd: uint16(typ.Ind()), HealthData: genHP, ObjNext: monster}
 	*monster = Object{ObjClass: object.ClassMonster, TypeInd: uint16(typ.Ind()), HealthData: monsterHP, UpdateData: unsafe.Pointer(update)}
-	definition.HealthQuest72 = 0x12340003
+	definition.QuestHealth = 0x12340003
 	update.MonsterDef, update.StatusFlags = definition, object.MonsterStatus(0xffffff7f)
 	srv.Objs.SetObjects(gen)
 	t.Cleanup(func() { srv.Objs.SetObjects(nil) })

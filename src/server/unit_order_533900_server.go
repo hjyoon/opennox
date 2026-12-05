@@ -39,7 +39,7 @@ func unitOrderCanShoot534280(unit *Object) bool {
 	if object.SubClass(unit.ObjSubClass).AsMonster().Has(object.MonsterNPC) {
 		return update.WeaponEquipFlags&0x047f00fe != 0
 	}
-	return update.MonsterDef.MissileName148[0] != 0
+	return update.MonsterDef.MissileThingName[0] != 0
 }
 
 func (s *Server) enactUnitOrder5339A0(source, unit *Object, order uint32, runtime UnitOrderRuntime533900) {

@@ -259,7 +259,7 @@ func monsterCreatureActuallyMove50D3B0(unit *Object, trace func(types.Pointf, ty
 	unit.Direction2 = direction
 	speed := float64(unit.SpeedCur)
 	if update.StatusFlags.Has(object.MonStatusRunning) && update.MonsterDef != nil {
-		speed = monsterMoveForceMulChop53_50D4FE(float64(update.MonsterDef.RunMultiplier96), speed)
+		speed = monsterMoveForceMulChop53_50D4FE(float64(update.MonsterDef.RunSpeedMultiplier), speed)
 	}
 	unit.ForceVec.X = float32(monsterMoveToRunSpill544440(monsterMoveForceDivChop53_50D581(monsterMoveForceMulChop53_50D4FE(speed, dx), distance)))
 	unit.ForceVec.Y = float32(monsterMoveToRunSpill544440(monsterMoveForceDivChop53_50D581(monsterMoveForceMulChop53_50D4FE(speed, dy), distance)))

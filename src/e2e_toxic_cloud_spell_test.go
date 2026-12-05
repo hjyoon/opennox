@@ -249,7 +249,7 @@ func TestE2EToxicCloudFixtureUsesNormalScriptAndNPCAcceptance(t *testing.T) {
 					}
 				}
 			}
-			if sel, ok := n.(*ast.SelectorExpr); ok && fn.Name.Name == "observeSound" && sel.Sel.Name == "MissileAttackFrame216" {
+			if sel, ok := n.(*ast.SelectorExpr); ok && fn.Name.Name == "observeSound" && sel.Sel.Name == "MissileAttackFrame" {
 				frameGate = true
 			}
 			call, ok := n.(*ast.CallExpr)

@@ -25,7 +25,7 @@ func TestMonsterStrikeSpecial549220GhostNativeStack(t *testing.T) {
 				// must also have a native lifetime before publishing the pointer.
 				def, freeDef := alloc.NewHigh(MonsterDef{})
 				t.Cleanup(freeDef)
-				*def = MonsterDef{MeleeAttackDamage116: 10, MeleeAttackDamageType124: 4, MeleeAttackImpact120: 2}
+				*def = MonsterDef{MeleeAttackDamage: 10, MeleeAttackDamageType: 4, MeleeAttackImpact: 2}
 				update.MonsterDef = def
 				update.AIStackIndex = int8(len(update.AIStack) - 1 - slots)
 				update.AIStackHead().Action = 16
@@ -160,7 +160,7 @@ func TestMonsterStrikeSpecial549220CachedDamageLivePoisonOrder(t *testing.T) {
 		t.Run(fmt.Sprint(tc.kind), func(t *testing.T) {
 			unit := meleeMonsterTestObject532130(t)
 			cached := unit.UpdateDataMonster()
-			poisonDef := &MonsterDef{MeleeAttackPoisonChange136: 25}
+			poisonDef := &MonsterDef{MeleeAttackPoisonChance: 25}
 			live := &MonsterUpdateData{MonsterDef: poisonDef}
 			target := &Object{ObjClass: object.ClassPlayer}
 			var events []string
@@ -171,7 +171,7 @@ func TestMonsterStrikeSpecial549220CachedDamageLivePoisonOrder(t *testing.T) {
 							if v != target || source != unit || weapon != unit || damage != 6 || typ != 7 {
 								t.Fatal("cached update damage")
 							}
-							cached.MonsterDef.MeleeAttackImpact120 = 9
+							cached.MonsterDef.MeleeAttackImpact = 9
 							events = append(events, "damage")
 							return true
 						},
@@ -202,8 +202,8 @@ func TestMonsterStrikeSpecial549220CachedDamageLivePoisonOrder(t *testing.T) {
 					if lo != 1 || hi != 100 {
 						t.Fatal("poison RNG bounds")
 					}
-					live.MonsterDef = &MonsterDef{MeleeAttackPoisonChange136: 0}
-					poisonDef.MeleeAttackPoisonChange136, poisonDef.MeleeAttackPoisonStrength140, poisonDef.MeleeAttackPoisonMax144 = 100, ^uint32(1), 7
+					live.MonsterDef = &MonsterDef{MeleeAttackPoisonChance: 0}
+					poisonDef.MeleeAttackPoisonChance, poisonDef.MeleeAttackPoisonStrength, poisonDef.MeleeAttackPoisonMax = 100, ^uint32(1), 7
 					events = append(events, "random")
 					return 80
 				},
@@ -239,7 +239,7 @@ func TestMonsterStrikeSpecial549220AreaLiveClassForceAndQuake(t *testing.T) {
 									t.Fatal("area damage identity")
 								}
 								target.ObjClass = object.ClassMonster
-								update.MonsterDef.MeleeAttackImpact120 = impact
+								update.MonsterDef.MeleeAttackImpact = impact
 								events = append(events, "damage")
 								return true
 							},

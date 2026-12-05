@@ -18,8 +18,8 @@ func monsterScriptHitFixture515A30(t *testing.T) (*Server, *Object, *MonsterUpda
 	unit := monsterActionTestObject50A910(t)
 	unit.serverHandle = s.handle
 	update := unit.UpdateDataMonster()
-	update.MonsterDef = &MonsterDef{MeleeAttackRange112: 12.5}
-	update.MonsterDef.MissileName148[0] = 'x'
+	update.MonsterDef = &MonsterDef{MeleeAttackRange: 12.5}
+	update.MonsterDef.MissileThingName[0] = 'x'
 	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT)}
 	return s, unit, update
@@ -69,8 +69,8 @@ func TestMonsterScriptHitNative515A30PreservesEligibility(t *testing.T) {
 	s.MonsterScriptHitMissile515B80(unit, types.Ptf(1, 2))
 	s.MonsterScriptHitMelee515A30(unit, types.Ptf(1, 2))
 	unit.ObjFlags = 0
-	update.MonsterDef.MissileName148[0] = 0
-	update.MonsterDef.MeleeAttackRange112 = 0
+	update.MonsterDef.MissileThingName[0] = 0
+	update.MonsterDef.MeleeAttackRange = 0
 	s.MonsterScriptHitMissile515B80(unit, types.Ptf(1, 2))
 	s.MonsterScriptHitMelee515A30(unit, types.Ptf(1, 2))
 	if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_WAIT || s.AI.StackChanged {

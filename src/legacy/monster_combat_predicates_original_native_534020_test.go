@@ -163,8 +163,8 @@ func TestMonsterCombatPredicatesOriginalActualC534020(t *testing.T) {
 			if c.Head >= 0 {
 				update.AIStack[c.Head].Action = c.Action
 			}
-			*def = server.MonsterDef{MeleeAttackRange112: math.Float32frombits(c.RangeBits)}
-			def.MissileName148[0] = c.MissileFirst
+			*def = server.MonsterDef{MeleeAttackRange: math.Float32frombits(c.RangeBits)}
+			def.MissileThingName[0] = c.MissileFirst
 			*vec = types.Ptf(math.Float32frombits(c.Vector[0]), math.Float32frombits(c.Vector[1]))
 			regions := []struct {
 				ptr  unsafe.Pointer

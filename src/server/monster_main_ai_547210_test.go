@@ -241,7 +241,7 @@ func TestMonsterMainNative547210QuiescentDodgeMonster(t *testing.T) {
 	unit.UpdateDataMonster().Aggression = 0.5
 	unit.UpdateDataMonster().RetreatLevel = 0.25
 	unit.UpdateDataMonster().StatusFlags = object.MonStatusCanDodge
-	unit.UpdateDataMonster().MonsterDef = &MonsterDef{StatusFlags92: object.MonStatusCanDodge}
+	unit.UpdateDataMonster().MonsterDef = &MonsterDef{DefaultStatusFlags: object.MonStatusCanDodge}
 	before := *unit.UpdateDataMonster()
 	if s.MonsterMainNative547210(unit) {
 		t.Fatal("qualified dodge without its missile/runtime services was silently handled")
@@ -649,7 +649,7 @@ func TestMonsterMainNative547210ModerateMeleeCombat(t *testing.T) {
 	update.FleeRange = 0
 	update.RetreatLevel = 0
 	update.StatusFlags = 0
-	update.MonsterDef = &MonsterDef{MeleeAttackRange112: 15}
+	update.MonsterDef = &MonsterDef{MeleeAttackRange: 15}
 	update.MoveAttemptFrame = 662
 	update.ActionResetFrame = 662
 	player := &Object{PosVec: types.Ptf(4404.5, 2104.5)}
@@ -817,7 +817,7 @@ func TestMonsterMainNative547210WizardModerateScriptedFace(t *testing.T) {
 	update.MoveAttemptFrame = 0
 	update.ActionResetFrame = 13
 	update.InversionReadyFrame = 15
-	update.MonsterDef = &MonsterDef{StatusFlags92: object.MonStatusCanDodge | object.MonStatusCanCastSpells}
+	update.MonsterDef = &MonsterDef{DefaultStatusFlags: object.MonStatusCanDodge | object.MonStatusCanCastSpells}
 	beforeUnit := *unit
 	beforeUpdate := *update
 
@@ -1183,7 +1183,7 @@ func TestMonsterMainNative547210ScriptedFaceObject(t *testing.T) {
 	}{
 		{"weapon block", false, func(update *MonsterUpdateData) { update.WeaponEquipFlags |= 0x400 }},
 		{"shield block", false, func(update *MonsterUpdateData) { update.ArmorEquipFlags |= 0x1000000 }},
-		{"definition dodge", true, func(update *MonsterUpdateData) { update.MonsterDef.StatusFlags92 |= object.MonStatusCanDodge }},
+		{"definition dodge", true, func(update *MonsterUpdateData) { update.MonsterDef.DefaultStatusFlags |= object.MonStatusCanDodge }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			copyUpdate := before
@@ -1831,7 +1831,7 @@ func TestMonsterMainPassiveShopkeeper547210RejectsActiveBranches(t *testing.T) {
 		{name: "status", setup: func(_ *Object, update *MonsterUpdateData) { update.StatusFlags = object.MonStatusCanBlock }},
 		{name: "weapon", setup: func(_ *Object, update *MonsterUpdateData) { update.WeaponEquipFlags = 0x400 }},
 		{name: "armor", setup: func(_ *Object, update *MonsterUpdateData) { update.ArmorEquipFlags = 0x1000000 }},
-		{name: "dodge definition", setup: func(_ *Object, update *MonsterUpdateData) { update.MonsterDef.StatusFlags92 = 8 }},
+		{name: "dodge definition", setup: func(_ *Object, update *MonsterUpdateData) { update.MonsterDef.DefaultStatusFlags = 8 }},
 		{name: "missing definition", setup: func(_ *Object, update *MonsterUpdateData) { update.MonsterDef = nil }},
 		{name: "hungry", setup: func(unit *Object, _ *MonsterUpdateData) { unit.HealthData.Baseline = 1 }},
 		{name: "injured", setup: func(unit *Object, _ *MonsterUpdateData) { unit.HealthData = &HealthData{Cur: 4, Max: 5} }},

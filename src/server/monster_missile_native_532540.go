@@ -15,7 +15,7 @@ func monsterMissileStartNative532540(unit *Object, hooks monsterActionMissileSta
 	if frame < update.NextAttackFrame {
 		item := hooks.push(ai.DEPENDENCY_OBJECT_CLOSER_THAN)
 		if item != nil {
-			rangeValue := pointOnLineSpill57C8A0(float64(update.MonsterDef.MissileAttackRange212) * float64(float32(1.2)))
+			rangeValue := pointOnLineSpill57C8A0(float64(update.MonsterDef.MissileAttackRange) * float64(float32(1.2)))
 			item.Args[0] = uintptr(math.Float32bits(rangeValue))
 			item.Args[2] = uintptr(unsafe.Pointer(update.CurrentEnemy))
 		}
@@ -31,7 +31,7 @@ func monsterMissileStartNative532540(unit *Object, hooks monsterActionMissileSta
 	}
 	unit.StateFrame = hooks.frame()
 	definition := update.MonsterDef
-	delay := hooks.random(int(int32(definition.MissileAttackDelayMin220)), int(int32(definition.MissileAttackDelayMax224)))
+	delay := hooks.random(int(int32(definition.MissileAttackMinDelay)), int(int32(definition.MissileAttackMaxDelay)))
 	update.NextAttackFrame = hooks.frame() + uint32(delay)
 	set := monsterMeleeSoundSet424300(unit)
 	if set != nil && hooks.audio != nil {
@@ -58,8 +58,8 @@ func monsterMissileUpdateNative532610(unit *Object, hooks monsterActionMissileUp
 	index := int(update.AIStackIndex)
 	head := (*AIStackItem)(unsafe.Add(unsafe.Pointer(&update.AIStack[0]), index*int(unsafe.Sizeof(AIStackItem{}))))
 	definition := update.MonsterDef
-	if uint32(update.AnimationFrame) == definition.MissileAttackFrame216 && update.AnimationFrameTicks == 0 {
-		projectile := hooks.newObject(alloc.GoStringS(definition.MissileName148[:]))
+	if uint32(update.AnimationFrame) == definition.MissileAttackFrame && update.AnimationFrameTicks == 0 {
+		projectile := hooks.newObject(alloc.GoStringS(definition.MissileThingName[:]))
 		if projectile != nil {
 			var targetPos types.Pointf
 			if target := head.ArgObj(2); target != nil {

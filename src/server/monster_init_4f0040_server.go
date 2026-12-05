@@ -58,7 +58,7 @@ func monsterInitNative4F0040(s *Server, unit *Object, runtime MonsterInitRuntime
 			return update.MonsterDef
 		},
 		loadMeleeRange: func(def *MonsterDef) float32 {
-			return def.MeleeAttackRange112
+			return def.MeleeAttackRange
 		},
 		loadCircleRadius: func(unit *Object) float32 {
 			return unit.Shape.Circle.R

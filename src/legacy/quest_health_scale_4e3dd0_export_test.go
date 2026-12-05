@@ -68,7 +68,7 @@ func TestQuestHealthScale4E3DD0CEntryNativeWorldAndRetainedSetter(t *testing.T) 
 	*genHP, *monsterHP = server.HealthData{Cur: 3, Max: 3}, server.HealthData{Cur: 3, Max: 3}
 	*gen = server.Object{ObjClass: object.Class(0x20000), TypeInd: uint16(typ.Ind()), HealthData: genHP, ObjNext: monster}
 	*monster = server.Object{ObjClass: object.ClassMonster, TypeInd: uint16(typ.Ind()), HealthData: monsterHP, UpdateData: unsafe.Pointer(update)}
-	definition.HealthQuest72, update.MonsterDef = 0x12340003, definition
+	definition.QuestHealth, update.MonsterDef = 0x12340003, definition
 	srv.Objs.SetObjects(gen)
 	t.Cleanup(func() { srv.Objs.SetObjects(nil) })
 	if unsafe.Sizeof(uintptr(0)) > 4 {

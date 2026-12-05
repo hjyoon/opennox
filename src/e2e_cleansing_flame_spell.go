@@ -267,7 +267,7 @@ func (f *e2eCleansingFlameFixture) observeSound(id sound.ID, kind int, source *s
 		ud := f.caster.UpdateDataMonster()
 		head := ud.AIStackHead()
 		if head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target ||
-			head.ArgU32(0) != uint32(f.id) || ud.AnimationFrameTicks != 0 || uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
+			head.ArgU32(0) != uint32(f.id) || ud.AnimationFrameTicks != 0 || uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame {
 			e2eError(fmt.Errorf("Cleansing Flame NPC bypassed natural animation/cast-frame"))
 			return
 		}

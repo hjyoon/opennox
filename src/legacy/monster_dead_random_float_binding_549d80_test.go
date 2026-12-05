@@ -116,10 +116,10 @@ func TestMonsterDeadRandomFloat549D80ActualRuntimeBinding(t *testing.T) {
 			}
 			beforeUpdate, beforeHealth := *update, *health
 			runtime := monsterActionDeadRuntime544D80()
-			if !runtime.CanDeadFunc(monsterDeadFunctions["MECHGOLEMDEAD"]) {
+			if !runtime.CanDeadFunc(monsterDeadCallbacks["MECHGOLEMDEAD"]) {
 				t.Fatal("real monster.bin DEAD_FUNCTION binding was rejected")
 			}
-			runtime.DeadFunc(monsterDeadFunctions["MECHGOLEMDEAD"], unit)
+			runtime.DeadFunc(monsterDeadCallbacks["MECHGOLEMDEAD"], unit)
 			if len(outer.parts) != 8 {
 				t.Fatalf("production callback created %d parts, want 8", len(outer.parts))
 			}

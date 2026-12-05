@@ -266,7 +266,7 @@ func nox_xxx_parseGamedataBinPre_4D1630() int {
 	}
 	s.abilities.reloadGamedata()
 	s.CalcClassStats()
-	return bool2int(legacy.Nox_xxx_loadMonsterBin_517010() != 0)
+	return bool2int(legacy.LoadMonsterDefinitions_517010() != 0)
 }
 
 func startServer() bool {

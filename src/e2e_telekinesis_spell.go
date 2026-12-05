@@ -156,7 +156,7 @@ func (f *e2eTelekinesisFixture) observeSound(id sound.ID, kind int, target *serv
 		ud, head := f.caster.UpdateDataMonster(), f.caster.UpdateDataMonster().AIStackHead()
 		if kind != 0 || f.natural || head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.host ||
 			head.ArgU32(0) != uint32(spell.SPELL_TELEKINESIS) || ud.MonsterDef == nil || ud.AnimationFrameTicks != 0 ||
-			uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
+			uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame {
 			e2eError(fmt.Errorf("Telekinesis NPC bypassed natural animation/cast frame"))
 			return
 		}

@@ -134,7 +134,7 @@ func (f *e2eAIInversionFixture) begin() {
 		return
 	}
 	f.start, f.active = noxServer.Frame(), true
-	e2eLog.Printf("AI INVERSION PREPARED: mode=%s frame=%d unit=%p update=%p stock-mask=%x cooldown=%d bounds=%d..%d cast-frame=%d range=%g stack=%v", f.mode, f.start, f.defender, f.defender.UpdateData, ud.SpellInversionFlags, ud.InversionReadyFrame, ud.InversionCooldownMin, ud.InversionCooldownMax, ud.MonsterDef.MissileAttackFrame216, noxServer.Balance.Float("InversionRange"), ud.GetAIStack())
+	e2eLog.Printf("AI INVERSION PREPARED: mode=%s frame=%d unit=%p update=%p stock-mask=%x cooldown=%d bounds=%d..%d cast-frame=%d range=%g stack=%v", f.mode, f.start, f.defender, f.defender.UpdateData, ud.SpellInversionFlags, ud.InversionReadyFrame, ud.InversionCooldownMin, ud.InversionCooldownMax, ud.MonsterDef.MissileAttackFrame, noxServer.Balance.Float("InversionRange"), ud.GetAIStack())
 	f.fire()
 }
 
@@ -209,7 +209,7 @@ func (f *e2eAIInversionFixture) observeSound(id sound.ID, kind int, owner *serve
 		ud, head := f.defender.UpdateDataMonster(), f.defender.UpdateDataMonster().AIStackHead()
 		if kind != 0 || head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT ||
 			head.ArgU32(0) != uint32(spell.SPELL_INVERSION) || head.ArgObj(2) != f.defender ||
-			ud.AnimationFrameTicks != 0 || uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
+			ud.AnimationFrameTicks != 0 || uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame {
 			e2eError(fmt.Errorf("AI inversion did not use its natural self-cast action and animation frame"))
 			return
 		}

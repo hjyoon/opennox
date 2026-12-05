@@ -46,7 +46,7 @@ func MonsterActionCastNative5413B0(unit *Object, mode int32, rt MonsterCastRunti
 		return ready
 	}
 	frame := update.AnimationFrame
-	if uint32(frame) != update.MonsterDef.MissileAttackFrame216 {
+	if uint32(frame) != update.MonsterDef.MissileAttackFrame {
 		if frame != 1 {
 			return frame
 		}

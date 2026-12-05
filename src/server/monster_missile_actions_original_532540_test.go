@@ -236,18 +236,18 @@ func (f *missileFixture532540) reset(row *missileRow532540) {
 				}
 			}
 		}
-		copy(m.MissileName148[:], []byte("FixtureMissileA"))
+		copy(m.MissileThingName[:], []byte("FixtureMissileA"))
 		if i == 1 {
-			copy(m.MissileName148[:], []byte("FixtureMissileB"))
+			copy(m.MissileThingName[:], []byte("FixtureMissileB"))
 		}
-		m.MissileAttackRange212 = math.Float32frombits(c.number("range"))
-		m.MissileAttackFrame216 = c.number("strike_frame")
-		m.MissileAttackDelayMin220 = c.number("delay_min")
-		m.MissileAttackDelayMax224 = c.number("delay_max")
+		m.MissileAttackRange = math.Float32frombits(c.number("range"))
+		m.MissileAttackFrame = c.number("strike_frame")
+		m.MissileAttackMinDelay = c.number("delay_min")
+		m.MissileAttackMaxDelay = c.number("delay_max")
 		if i == 1 {
-			m.MissileAttackRange212 = 19
-			m.MissileAttackDelayMin220 = 31
-			m.MissileAttackDelayMax224 = 35
+			m.MissileAttackRange = 19
+			m.MissileAttackMinDelay = 31
+			m.MissileAttackMaxDelay = 35
 		}
 		for j := range f.sounds[i].Value {
 			f.sounds[i].Value[j] = uint32(600 + 100*i + j)

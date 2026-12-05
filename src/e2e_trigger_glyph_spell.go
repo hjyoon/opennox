@@ -154,7 +154,7 @@ func (f *e2eTriggerGlyphFixture) observeSound(id sound.ID, kind int, obj *server
 		if f.mode == "npc-animated" {
 			ud, head := f.caster.UpdateDataMonster(), f.caster.UpdateDataMonster().AIStackHead()
 			if head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.caster ||
-				head.ArgU32(0) != uint32(spell.SPELL_TRIGGER_GLYPH) || ud.AnimationFrameTicks != 0 || uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
+				head.ArgU32(0) != uint32(spell.SPELL_TRIGGER_GLYPH) || ud.AnimationFrameTicks != 0 || uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame {
 				e2eError(fmt.Errorf("TriggerGlyph NPC bypassed natural animation/cast-frame"))
 				return
 			}

@@ -110,7 +110,7 @@ func (f *questHealthTest4E3DD0) hooks() questHealthScaleHooks4E3DD0[*questHealth
 		},
 		loadQuestHealth: func(definition *MonsterDef) uint16 {
 			f.record("definition:hp")
-			return uint16(definition.HealthQuest72)
+			return uint16(definition.QuestHealth)
 		},
 		loadStatusByte: func(update *questHealthTestUpdate4E3DD0) uint8 { f.record("status"); return uint8(update.status) },
 		setHP: func(obj *questHealthTestObject4E3DD0, value uint16) int32 {
@@ -299,7 +299,7 @@ func TestQuestHealthScale4E3DD0MonsterCachedDefinitionUpdateAndLiveHistory(t *te
 			f.balance["GeneratorMaxHealth"] = 0 // monster health is never capped
 			obj, update := f.first, f.first.update
 			if useDefinition {
-				update.definition = &MonsterDef{HealthQuest72: 0x12340003}
+				update.definition = &MonsterDef{QuestHealth: 0x12340003}
 			}
 			replacementUpdate := &questHealthTestUpdate4E3DD0{}
 			replacementHP, thirdHP := &HealthData{Cur: 77, Max: 99}, &HealthData{Cur: 23, Max: 25}
@@ -310,7 +310,7 @@ func TestQuestHealthScale4E3DD0MonsterCachedDefinitionUpdateAndLiveHistory(t *te
 					factors++
 					f.types[1].health.Max = 100
 					if update.definition != nil {
-						update.definition.HealthQuest72 = 200
+						update.definition.QuestHealth = 200
 					}
 					if factors == 2 {
 						f.factor = 1.5

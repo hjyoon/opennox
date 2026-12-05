@@ -35,10 +35,10 @@ func (s *Server) monsterMoveAudio534030(unit *Object) {
 		// once, including when NetCode+frame or the previous tick wraps.
 		tick := unit.NetCode + s.Frame()
 		cur, prev := tick/period%count, (tick-1)/period%count
-		play = cur != prev && (cur == def.MoveSndFrameA100 || cur == def.MoveSndFrameB104)
+		play = cur != prev && (cur == def.MoveSoundFrameA || cur == def.MoveSoundFrameB)
 	} else {
 		frame := uint32(update.AnimationFrame)
-		play = (frame == def.MoveSndFrameA100 || frame == def.MoveSndFrameB104) && update.AnimationFrameTicks == 0
+		play = (frame == def.MoveSoundFrameA || frame == def.MoveSoundFrameB) && update.AnimationFrameTicks == 0
 	}
 	if !play || uint8(unit.ObjClass)&uint8(object.ClassMonster) == 0 {
 		return

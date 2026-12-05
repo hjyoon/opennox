@@ -111,7 +111,7 @@ func TestMonsterInit4F0040NativeLayout(t *testing.T) {
 		{"AIStackItem.Args", unsafe.Offsetof(AIStackItem{}.Args), wantActionArgs},
 		{"AIStackItem.Started", unsafe.Offsetof(AIStackItem{}.Started), wantActionField5},
 		{"MonsterDef size", unsafe.Sizeof(MonsterDef{}), wantMonsterDefSize},
-		{"MonsterDef.MeleeAttackRange112", unsafe.Offsetof(MonsterDef{}.MeleeAttackRange112), 112},
+		{"MonsterDef.MeleeAttackRange", unsafe.Offsetof(MonsterDef{}.MeleeAttackRange), 112},
 		{"HealthData size", unsafe.Sizeof(HealthData{}), 20},
 		{"HealthData.Cur", unsafe.Offsetof(HealthData{}.Cur), 0},
 		{"HealthData.Baseline", unsafe.Offsetof(HealthData{}.Baseline), 2},
@@ -150,7 +150,7 @@ func TestMonsterInit4F0040NativePlantState(t *testing.T) {
 		{R: 10, G: 11, B: 12}, {R: 13, G: 14, B: 15}, {R: 16, G: 17, B: 18},
 	}
 	update := &MonsterUpdateData{
-		MonsterDef:         &MonsterDef{MeleeAttackRange112: 12.5},
+		MonsterDef:         &MonsterDef{MeleeAttackRange: 12.5},
 		AIStackIndex:       0,
 		NPCSpeedSetting:    3,
 		InitialHealthScale: 1.5,

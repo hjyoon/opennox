@@ -42,7 +42,7 @@ func TestMonsterRandomWalkNextPublicCNative545020(t *testing.T) {
 	s, unit, update, missile := monsterMainBlockLegacyFixture547210(t)
 	def, free := alloc.NewHigh(server.MonsterDef{})
 	t.Cleanup(free)
-	*def = server.MonsterDef{RunMultiplier96: 1.75, MoveSndFrameA100: 3, MoveSndFrameB104: 7}
+	*def = server.MonsterDef{RunSpeedMultiplier: 1.75, MoveSoundFrameA: 3, MoveSoundFrameB: 7}
 	unit.ObjSubClass, unit.Direction1, unit.Direction2, unit.SpeedCur = object.SubClass(0x400), 255, 13, 2.5
 	update.MonsterDef, update.SoundSet, update.AIStackIndex = def, nil, 0
 	update.AIStack[0].Action = uint32(ai.ACTION_RANDOM_WALK)

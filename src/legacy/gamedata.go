@@ -9,23 +9,23 @@ import "unsafe"
 
 //export nox_xxx_loadMonsterBin_517010
 func nox_xxx_loadMonsterBin_517010() C.int {
-	return C.int(Nox_xxx_loadMonsterBin_517010())
+	return C.int(LoadMonsterDefinitions_517010())
 }
 
 //export nox_xxx_monsterListFree_5174F0
 func nox_xxx_monsterListFree_5174F0() *C.uint32_t {
-	nox_xxx_monsterListFree_5174F0_native()
+	FreeMonsterDefinitions_5174F0()
 	return nil
 }
 
 //export nox_xxx_monsterList_517520
 func nox_xxx_monsterList_517520() C.int {
-	return C.int(nox_xxx_monsterList_517520_native())
+	return C.int(ResolveMonsterDefinitionTypes_517520())
 }
 
 //export nox_xxx_monsterDefByTT_517560
 func nox_xxx_monsterDefByTT_517560(typ C.int) unsafe.Pointer {
-	return unsafe.Pointer(nox_xxx_monsterDefByTT_517560_native(int(typ)))
+	return unsafe.Pointer(MonsterDefinitionByType_517560(int(typ)))
 }
 
 //export nox_xxx_gamedataGetFloat_419D40

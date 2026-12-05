@@ -72,7 +72,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 		asObjectS(host).SetMaxHealth(2000)
 		enemy.SetDir(server.DirFromVec(target.PosVec.Sub(enemy.PosVec)))
 		ud := enemy.UpdateDataMonster()
-		if ud.MonsterDef == nil || object.DamageType(ud.MonsterDef.MeleeAttackDamageType124) != wantType {
+		if ud.MonsterDef == nil || object.DamageType(ud.MonsterDef.MeleeAttackDamageType) != wantType {
 			e2eError(fmt.Errorf("stock enemy melee definition mismatch: %s want-type=%d", kind, wantType))
 			return
 		}

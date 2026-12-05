@@ -80,7 +80,7 @@ func monsterFightCanShoot534280(unit *Object, update *MonsterUpdateData) bool {
 	if unit.SubClass().Has(object.SubClass(object.MonsterNPC)) {
 		return update.WeaponEquipFlags&0x47f00fe != 0
 	}
-	return update.MonsterDef != nil && update.MonsterDef.MissileName148[0] != 0
+	return update.MonsterDef != nil && update.MonsterDef.MissileThingName[0] != 0
 }
 
 func monsterFightCanMelee534220(unit *Object, update *MonsterUpdateData) bool {
@@ -90,7 +90,7 @@ func monsterFightCanMelee534220(unit *Object, update *MonsterUpdateData) bool {
 	if unit.SubClass().Has(object.SubClass(object.MonsterNPC)) {
 		return !monsterFightCanShoot534280(unit, update)
 	}
-	return update.MonsterDef != nil && update.MonsterDef.MeleeAttackRange112 > 0
+	return update.MonsterDef != nil && update.MonsterDef.MeleeAttackRange > 0
 }
 
 func monsterFightPush531C10(hooks monsterActionFightHooks531EC0, action ai.ActionType, args ...any) *AIStackItem {
@@ -122,7 +122,7 @@ func monsterFightScheduleMelee531C60(unit, target *Object, hooks monsterActionFi
 		if item != nil && update.MonsterDef != nil {
 			// FMUL of two binary32 operands is exact at precision 53. The
 			// subsequent FSTPS uses gameplay's round-toward-zero mode.
-			rangeValue := float32(monsterMoveToRunSpill544440(float64(update.MonsterDef.MissileAttackRange212) * float64(float32(0.60000002))))
+			rangeValue := float32(monsterMoveToRunSpill544440(float64(update.MonsterDef.MissileAttackRange) * float64(float32(0.60000002))))
 			item.SetArgs(rangeValue)
 			item.Args[2] = uintptr(unsafe.Pointer(target))
 		}
@@ -132,7 +132,7 @@ func monsterFightScheduleMelee531C60(unit, target *Object, hooks monsterActionFi
 	monsterFightPush531C10(hooks, ai.ACTION_FACE_OBJECT, target)
 	item := hooks.push(ai.DEPENDENCY_OBJECT_FARTHER_THAN)
 	if item != nil && update.MonsterDef != nil {
-		item.SetArgs(update.MonsterDef.MeleeAttackRange112)
+		item.SetArgs(update.MonsterDef.MeleeAttackRange)
 		item.Args[2] = uintptr(unsafe.Pointer(target))
 	}
 	if unit.SubClass().Has(object.SubClass(object.MonsterNPC)) {
@@ -165,7 +165,7 @@ func monsterFightScheduleMissile531D50(unit, target *Object, hooks monsterAction
 	monsterFightPush531C10(hooks, ai.DEPENDENCY_BLOCKED_LINE_OF_FIRE, target)
 	item = hooks.push(ai.DEPENDENCY_OBJECT_FARTHER_THAN)
 	if item != nil && update.MonsterDef != nil {
-		item.SetArgs(update.MonsterDef.MissileAttackRange212)
+		item.SetArgs(update.MonsterDef.MissileAttackRange)
 		item.Args[2] = uintptr(unsafe.Pointer(target))
 	}
 	hooks.push(ai.DEPENDENCY_OR)
@@ -186,7 +186,7 @@ func monsterFightSelectAttack531B40(unit, target *Object, hooks monsterActionFig
 	live := (*MonsterUpdateData)(unit.UpdateData)
 	if monsterFightCanShoot534280(unit, live) {
 		if monsterFightCanMelee534220(unit, live) &&
-			!(hooks.distance(unit, target) >= float64(update.MonsterDef.MissileAttackRange212)*0.5) {
+			!(hooks.distance(unit, target) >= float64(update.MonsterDef.MissileAttackRange)*0.5) {
 			// Original FCOM tests C0, including unordered. The half range
 			// remains in the x87 register without a binary32 spill.
 			return monsterFightScheduleMelee531C60(unit, target, hooks)

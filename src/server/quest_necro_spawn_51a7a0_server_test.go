@@ -11,7 +11,7 @@ import (
 
 func TestQuestNecroSpawn51A7A0NativePointersAndExactAIFields(t *testing.T) {
 	srv := new(Server)
-	definition := &MonsterDef{HealthQuest72: 25}
+	definition := &MonsterDef{QuestHealth: 25}
 	update := &MonsterUpdateData{MonsterDef: definition, SpellDeathRayFlags: 1234, SpellAimAccuracy: 0.75}
 	health := &HealthData{Cur: 7, Max: 9, Baseline: 0x1234}
 	unit := &Object{UpdateData: unsafe.Pointer(update), HealthData: health}
@@ -83,7 +83,7 @@ func TestQuestNecroSpawn51A7A0NativePointersAndExactAIFields(t *testing.T) {
 
 func TestQuestNecroSpawn51A7A0NativeLateNullPosition(t *testing.T) {
 	srv := new(Server)
-	unit := &Object{HealthData: new(HealthData), UpdateData: unsafe.Pointer(&MonsterUpdateData{MonsterDef: &MonsterDef{HealthQuest72: 25}})}
+	unit := &Object{HealthData: new(HealthData), UpdateData: unsafe.Pointer(&MonsterUpdateData{MonsterDef: &MonsterDef{QuestHealth: 25}})}
 	h := srv.questNecroSpawnNativeHooks51A7A0(nil, QuestNecroSpawnRuntime51A7A0{
 		HealthScale: func() float64 { return 1 },
 		SetHP:       func(o *Object, hp uint16) { o.HealthData.Cur = hp },

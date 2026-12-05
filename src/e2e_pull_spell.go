@@ -104,7 +104,7 @@ func (f *e2ePullFixture) prepare() {
 			head := ud.AIStackHead()
 			if head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target ||
 				head.ArgU32(0) != uint32(spell.SPELL_PULL) || ud.AnimationFrameTicks != 0 ||
-				uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
+				uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame {
 				e2eError(fmt.Errorf("Pull did not use the real NPC action/cast-frame gate"))
 				return
 			}
@@ -137,7 +137,7 @@ func (f *e2ePullFixture) beginCast() {
 		// Explicit spell/target selection is a fixture. Let ordinary monster
 		// update, cast animation and AIActionCastOnObj execute it naturally.
 		f.npc.MonsterPushAction(ai.ACTION_CAST_SPELL_ON_OBJECT, uint32(spell.SPELL_PULL), 0, f.target)
-		e2eLog.Printf("PULL NPC QUEUED: level=%d cast-frame=%d", f.level, f.npc.UpdateDataMonster().MonsterDef.MissileAttackFrame216)
+		e2eLog.Printf("PULL NPC QUEUED: level=%d cast-frame=%d", f.level, f.npc.UpdateDataMonster().MonsterDef.MissileAttackFrame)
 		return
 	}
 	api := noxServer.noxScriptP()

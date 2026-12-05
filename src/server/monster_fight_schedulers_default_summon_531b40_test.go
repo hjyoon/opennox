@@ -27,7 +27,7 @@ func TestFightSchedulersDefaultSummonAdmission531B40(t *testing.T) {
 			unit.Buffs = 0
 			update := (*MonsterUpdateData)(unit.UpdateData)
 			update.StatusFlags = object.MonStatusCanCastSpells
-			update.MonsterDef.MissileName148[0] = 0
+			update.MonsterDef.MissileThingName[0] = 0
 			update.AIStackIndex = 0
 			update.AIStack[0].Action = uint32(ai.ACTION_FIGHT)
 			update.AIStack[0].Started = 0

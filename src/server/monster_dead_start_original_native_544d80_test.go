@@ -123,9 +123,9 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 			p.Primary.MonsterDef, p.Alternate.MonsterDef = &p.Defs[row.Input.Definition], &p.Defs[2]
 			p.Primary.ZombieReviveDelay, p.Alternate.ZombieReviveDelay = 0xcccc1111, 0xdddd2222
 			for i := range p.Defs {
-				p.Defs[i].DeadFunc232 = fn[i+1]
+				p.Defs[i].DeadCallback = fn[i+1]
 			}
-			p.Defs[row.Input.Definition].DeadFunc232 = fn[row.Input.Callback]
+			p.Defs[row.Input.Definition].DeadCallback = fn[row.Input.Callback]
 			if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unit.CObj()) <= 0xffffffff || uintptr(unit.UpdateData) <= 0xffffffff || uintptr(unsafe.Pointer(&p.Defs[0])) <= 0xffffffff || uintptr(fn[1]) <= 0xffffffff) {
 				t.Fatal("native original comparison links must exceed4GiB")
 			}
@@ -138,7 +138,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 				} else if unit.UpdateData != unsafe.Pointer(&p.Primary) {
 					t.Fatal("unknown current native update identity")
 				}
-				return deadStartOriginalState544D80{Update: index, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Field131: unit.DamageType, Motion: [6]uint32{math.Float32bits(unit.VelVec.X), math.Float32bits(unit.VelVec.Y), math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y), math.Float32bits(unit.ExternalAccel.X), math.Float32bits(unit.ExternalAccel.Y)}, Definitions: [2]int{defIndex(p.Primary.MonsterDef), defIndex(p.Alternate.MonsterDef)}, Callbacks: [3]int{fnIndex(p.Defs[0].DeadFunc232), fnIndex(p.Defs[1].DeadFunc232), fnIndex(p.Defs[2].DeadFunc232)}, Durations: [2]uint32{p.Primary.ZombieReviveDelay, p.Alternate.ZombieReviveDelay}, Balance: balance}
+				return deadStartOriginalState544D80{Update: index, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Field131: unit.DamageType, Motion: [6]uint32{math.Float32bits(unit.VelVec.X), math.Float32bits(unit.VelVec.Y), math.Float32bits(unit.ForceVec.X), math.Float32bits(unit.ForceVec.Y), math.Float32bits(unit.ExternalAccel.X), math.Float32bits(unit.ExternalAccel.Y)}, Definitions: [2]int{defIndex(p.Primary.MonsterDef), defIndex(p.Alternate.MonsterDef)}, Callbacks: [3]int{fnIndex(p.Defs[0].DeadCallback), fnIndex(p.Defs[1].DeadCallback), fnIndex(p.Defs[2].DeadCallback)}, Durations: [2]uint32{p.Primary.ZombieReviveDelay, p.Alternate.ZombieReviveDelay}, Balance: balance}
 			}
 			mutate := func(stage string) {
 				m := row.Input.Mutation
@@ -157,7 +157,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 					p.Primary.MonsterDef = &p.Defs[1]
 				}
 				if m.Action == "callback" || m.Action == "all" {
-					p.Primary.MonsterDef.DeadFunc232 = fn[2]
+					p.Primary.MonsterDef.DeadCallback = fn[2]
 				}
 				if m.Action == "flags" || m.Action == "all" {
 					unit.ObjFlags = object.Flags(0x530000a5)
@@ -246,7 +246,7 @@ func TestMonsterDeadStartOriginalNative544D80(t *testing.T) {
 			expected.Primary.MonsterDef, expected.Alternate.MonsterDef = &p.Defs[want.Definitions[0]], &p.Defs[want.Definitions[1]]
 			expected.Primary.ZombieReviveDelay, expected.Alternate.ZombieReviveDelay = want.Durations[0], want.Durations[1]
 			for i := range expected.Defs {
-				expected.Defs[i].DeadFunc232 = fn[want.Callbacks[i]]
+				expected.Defs[i].DeadCallback = fn[want.Callbacks[i]]
 			}
 			raw := func(v *guarded) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(v)), int(unsafe.Sizeof(*v))) }
 			if !bytes.Equal(raw(p), raw(&expected)) {

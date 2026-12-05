@@ -23,7 +23,7 @@ func (s *Server) questNecroSpawnNativeHooks51A7A0(position *types.Pointf, r Ques
 		healthScale:     r.HealthScale,
 		loadUpdate:      func(unit *Object) *MonsterUpdateData { return (*MonsterUpdateData)(unit.UpdateData) },
 		loadDefinition:  func(update *MonsterUpdateData) *MonsterDef { return update.MonsterDef },
-		loadQuestHealth: func(definition *MonsterDef) int32 { return int32(definition.HealthQuest72) },
+		loadQuestHealth: func(definition *MonsterDef) int32 { return int32(definition.QuestHealth) },
 		loadType:        func(unit *Object) uint16 { return unit.TypeInd },
 		lookupType:      func(id uint16) *ObjectType { return s.Types.ByInd(int(id)) },
 		loadTypeHealth:  (*ObjectType).Health,

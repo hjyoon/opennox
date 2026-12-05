@@ -28,7 +28,7 @@ func randomWalkTestObject545020(t *testing.T) *Object {
 	update.AIStack[0].Action = uint32(ai.ACTION_RANDOM_WALK)
 	def, freeDef := alloc.NewHigh(MonsterDef{})
 	t.Cleanup(freeDef)
-	def.RunMultiplier96 = 1.75
+	def.RunSpeedMultiplier = 1.75
 	update.MonsterDef = def
 	return unit
 }

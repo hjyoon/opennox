@@ -94,7 +94,7 @@ func TestMonsterMoveAudioOriginalNative534030(t *testing.T) {
 				sounds[i], check = retreatOriginalAlloc545440[[32]uint32](t)
 				checks = append(checks, check)
 				sounds[i][18] = c.SoundIDs[i]
-				defs[i].MoveSndFrameA100, defs[i].MoveSndFrameB104 = 2, 255
+				defs[i].MoveSoundFrameA, defs[i].MoveSoundFrameB = 2, 255
 			}
 			// Allocate every target before wiring either native record.
 			for i := 0; i < 2; i++ {
@@ -115,7 +115,7 @@ func TestMonsterMoveAudioOriginalNative534030(t *testing.T) {
 				}
 				updates[i].ActionResetFrame, updates[i].WaypointCount = 0x12345678, 74
 			}
-			defs[c.Definition].MoveSndFrameA100, defs[c.Definition].MoveSndFrameB104 = c.Steps[0], c.Steps[1]
+			defs[c.Definition].MoveSoundFrameA, defs[c.Definition].MoveSoundFrameB = c.Steps[0], c.Steps[1]
 			unit.ObjClass, unit.ObjSubClass, unit.NetCode = object.Class(c.Cls), object.SubClass(c.Subclass), c.Net
 			unit.UpdateData = unsafe.Pointer(updates[c.Update])
 			unit.PosVec, unit.ForceVec = types.Ptf(100, 200), types.Ptf(0.75, -0.5)
@@ -147,7 +147,7 @@ func TestMonsterMoveAudioOriginalNative534030(t *testing.T) {
 						}
 					}
 					v.Animation[i] = [2]uint8{u.AnimationFrame, u.AnimationFrameTicks}
-					v.Steps[i] = [2]uint32{defs[i].MoveSndFrameA100, defs[i].MoveSndFrameB104}
+					v.Steps[i] = [2]uint32{defs[i].MoveSoundFrameA, defs[i].MoveSoundFrameB}
 					v.SoundIDs[i] = sounds[i][18]
 				}
 				return v

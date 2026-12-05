@@ -14,14 +14,14 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func newTestMonsterBinStore(freed *int) *monsterBinStore {
-	return newMonsterBinStore(func() (*server.MonsterDef, func()) {
+func newTestMonsterBinStore(freed *int) *monsterDefinitionStore {
+	return newMonsterDefinitionStore(func() (*server.MonsterDef, func()) {
 		return &server.MonsterDef{}, func() { *freed++ }
 	})
 }
 
 func monsterDefName(def *server.MonsterDef) string {
-	return GoStringS(def.Name0[:])
+	return GoStringS(def.ThingName[:])
 }
 
 func TestMonsterBinStoreModesAndFields(t *testing.T) {
@@ -77,37 +77,37 @@ END
 			def := store.head
 			require.NotNil(t, def)
 			require.Equal(t, "Goblin", monsterDefName(def))
-			require.Equal(t, uint32(42), def.Experience64)
-			require.Equal(t, tc.wantHealth, def.Health68)
-			require.Equal(t, uint32(175), def.HealthQuest72)
-			require.Equal(t, uint32(32), def.Speed76)
-			require.Equal(t, float32(0.25), def.RetreatRatio80)
-			require.Equal(t, float32(0.75), def.ResumeRatio84)
-			require.Equal(t, float32(90.5), def.FleeRange88)
-			require.Equal(t, object.MonStatusCanBlock|object.MonStatusCanRun, def.StatusFlags92)
-			require.Equal(t, float32(1.5), def.RunMultiplier96)
-			require.Equal(t, uint32(4), def.MoveSndFrameA100)
-			require.Equal(t, uint32(8), def.MoveSndFrameB104)
-			require.Equal(t, uint32(10), def.MeleeAttackFrame108)
-			require.Equal(t, float32(12.5), def.MeleeAttackRange112)
-			require.Equal(t, uint32(14), def.MeleeAttackDamage116)
-			require.Equal(t, float32(2.25), def.MeleeAttackImpact120)
-			require.Equal(t, uint32(object.DamageBlade), def.MeleeAttackDamageType124)
-			require.Equal(t, uint32(20), def.MeleeAttackDelayMin128)
-			require.Equal(t, uint32(30), def.MeleeAttackDelayMax132)
-			require.Equal(t, uint32(40), def.MeleeAttackPoisonChange136)
-			require.Equal(t, uint32(50), def.MeleeAttackPoisonStrength140)
-			require.Equal(t, uint32(60), def.MeleeAttackPoisonMax144)
-			require.Empty(t, GoStringS(def.MissileName148[:]))
-			require.Equal(t, float32(100.5), def.MissileAttackRange212)
-			require.Equal(t, uint32(11), def.MissileAttackFrame216)
-			require.Equal(t, uint32(21), def.MissileAttackDelayMin220)
-			require.Equal(t, uint32(31), def.MissileAttackDelayMax224)
-			require.Nil(t, def.MeleeStrikeFunc236)
-			require.Nil(t, def.DieFunc228)
-			require.Nil(t, def.DeadFunc232)
+			require.Equal(t, uint32(42), def.ExperienceAward)
+			require.Equal(t, tc.wantHealth, def.BaseHealth)
+			require.Equal(t, uint32(175), def.QuestHealth)
+			require.Equal(t, uint32(32), def.SpeedSetting)
+			require.Equal(t, float32(0.25), def.RetreatHealthRatio)
+			require.Equal(t, float32(0.75), def.ResumeHealthRatio)
+			require.Equal(t, float32(90.5), def.FleeRange)
+			require.Equal(t, object.MonStatusCanBlock|object.MonStatusCanRun, def.DefaultStatusFlags)
+			require.Equal(t, float32(1.5), def.RunSpeedMultiplier)
+			require.Equal(t, uint32(4), def.MoveSoundFrameA)
+			require.Equal(t, uint32(8), def.MoveSoundFrameB)
+			require.Equal(t, uint32(10), def.MeleeAttackFrame)
+			require.Equal(t, float32(12.5), def.MeleeAttackRange)
+			require.Equal(t, uint32(14), def.MeleeAttackDamage)
+			require.Equal(t, float32(2.25), def.MeleeAttackImpact)
+			require.Equal(t, uint32(object.DamageBlade), def.MeleeAttackDamageType)
+			require.Equal(t, uint32(20), def.MeleeAttackMinDelay)
+			require.Equal(t, uint32(30), def.MeleeAttackMaxDelay)
+			require.Equal(t, uint32(40), def.MeleeAttackPoisonChance)
+			require.Equal(t, uint32(50), def.MeleeAttackPoisonStrength)
+			require.Equal(t, uint32(60), def.MeleeAttackPoisonMax)
+			require.Empty(t, GoStringS(def.MissileThingName[:]))
+			require.Equal(t, float32(100.5), def.MissileAttackRange)
+			require.Equal(t, uint32(11), def.MissileAttackFrame)
+			require.Equal(t, uint32(21), def.MissileAttackMinDelay)
+			require.Equal(t, uint32(31), def.MissileAttackMaxDelay)
+			require.Nil(t, def.MeleeStrikeCallback)
+			require.Nil(t, def.DieCallback)
+			require.Nil(t, def.DeadCallback)
 
-			def.TypeInd240 = 77
+			def.ThingTypeIndex = 77
 			require.Same(t, def, store.findByType(77))
 			require.Nil(t, store.findByType(78))
 			store.clear()
@@ -136,7 +136,7 @@ func TestMonsterBinStorePreservesNullDefinitionName(t *testing.T) {
 }
 
 func TestMonsterTokenReaderRestartsAfterComment(t *testing.T) {
-	r := &monsterTokenReader{r: bufioNewReaderForMonsterTest("discard// comment\nHEALTH 10")}
+	r := &monsterTokenReader{input: bufioNewReaderForMonsterTest("discard// comment\nHEALTH 10")}
 	tok, err := r.next()
 	require.NoError(t, err)
 	require.Equal(t, "HEALTH", tok)
@@ -146,7 +146,7 @@ func TestMonsterTokenReaderRestartsAfterComment(t *testing.T) {
 }
 
 func TestMonsterTokenReaderStopsAtNULTerminator(t *testing.T) {
-	r := &monsterTokenReader{r: bufioNewReaderForMonsterTest("Goblin END \x00\x00")}
+	r := &monsterTokenReader{input: bufioNewReaderForMonsterTest("Goblin END \x00\x00")}
 	tok, err := r.next()
 	require.NoError(t, err)
 	require.Equal(t, "Goblin", tok)
@@ -175,9 +175,9 @@ func TestMonsterBinOracleFile(t *testing.T) {
 		require.NoError(t, store.load(f, mode))
 		require.NotNil(t, store.head)
 		count := 0
-		for it := store.head; it != nil; it = it.Next244 {
+		for it := store.head; it != nil; it = it.Next {
 			count++
-			require.NotEmptyf(t, monsterDefName(it), "definition %d has raw name %q", count, it.Name0)
+			require.NotEmptyf(t, monsterDefName(it), "definition %d has raw name %q", count, it.ThingName)
 		}
 		require.Greater(t, count, 1)
 		store.clear()

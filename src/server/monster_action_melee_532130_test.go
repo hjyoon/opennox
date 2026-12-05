@@ -20,16 +20,16 @@ func meleeMonsterTestObject532130(t *testing.T) *Object {
 	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_MELEE_ATTACK)
 	update.MonsterDef = &MonsterDef{
-		MeleeAttackFrame108:          2,
-		MeleeAttackRange112:          15,
-		MeleeAttackDamage116:         6,
-		MeleeAttackImpact120:         4,
-		MeleeAttackDamageType124:     7,
-		MeleeAttackDelayMin128:       20,
-		MeleeAttackDelayMax132:       30,
-		MeleeAttackPoisonChange136:   25,
-		MeleeAttackPoisonStrength140: 2,
-		MeleeAttackPoisonMax144:      5,
+		MeleeAttackFrame:          2,
+		MeleeAttackRange:          15,
+		MeleeAttackDamage:         6,
+		MeleeAttackImpact:         4,
+		MeleeAttackDamageType:     7,
+		MeleeAttackMinDelay:       20,
+		MeleeAttackMaxDelay:       30,
+		MeleeAttackPoisonChance:   25,
+		MeleeAttackPoisonStrength: 2,
+		MeleeAttackPoisonMax:      5,
 	}
 	return unit
 }
@@ -249,7 +249,7 @@ func TestMonsterActionMeleeUpdate532440StrikeAndCompletion(t *testing.T) {
 	unit := meleeMonsterTestObject532130(t)
 	update := unit.UpdateDataMonster()
 	marker := unsafe.Pointer(unit)
-	update.MonsterDef.MeleeStrikeFunc236 = marker
+	update.MonsterDef.MeleeStrikeCallback = marker
 	update.AnimationFrame = 2
 	update.AnimationFrameTicks = 0
 	update.AnimationFinished = 1
@@ -291,7 +291,7 @@ func TestMonsterActionMeleeUpdate532440StrikeAndCompletion(t *testing.T) {
 func TestMonsterActionMeleeUpdate532440RejectsUnknownStrike(t *testing.T) {
 	unit := meleeMonsterTestObject532130(t)
 	marker := unsafe.Pointer(unit)
-	unit.UpdateDataMonster().MonsterDef.MeleeStrikeFunc236 = marker
+	unit.UpdateDataMonster().MonsterDef.MeleeStrikeCallback = marker
 	popped := false
 	if monsterActionMeleeUpdate532440(unit, monsterActionMeleeUpdateHooks532440{
 		canStrike: func(unsafe.Pointer) bool { return false },
@@ -443,11 +443,11 @@ func TestMonsterStrikeDefault549380LiveReloadAndFieldOrder(t *testing.T) {
 	unit := &Object{ObjClass: object.ClassMonster, PosVec: types.Ptf(1, 2)}
 	target := &Object{PosVec: types.Ptf(3, 4)}
 	firstDef := &MonsterDef{
-		MeleeAttackDamage116:     0xfffffffe,
-		MeleeAttackImpact120:     1,
-		MeleeAttackDamageType124: 0x80000007,
+		MeleeAttackDamage:     0xfffffffe,
+		MeleeAttackImpact:     1,
+		MeleeAttackDamageType: 0x80000007,
 	}
-	secondDef := &MonsterDef{MeleeAttackImpact120: 3.5}
+	secondDef := &MonsterDef{MeleeAttackImpact: 3.5}
 	cachedUpdate := &MonsterUpdateData{MonsterDef: firstDef}
 	replacementUpdate := &MonsterUpdateData{}
 	unit.UpdateData = unsafe.Pointer(cachedUpdate)
@@ -507,14 +507,14 @@ func TestMonsterStrikeDefault549380LiveReloadAndFieldOrder(t *testing.T) {
 			if got != firstDef {
 				t.Fatalf("damage type def = %p, want %p", got, firstDef)
 			}
-			return got.MeleeAttackDamageType124
+			return got.MeleeAttackDamageType
 		},
 		loadDamage: func(got *MonsterDef) uint32 {
 			events = append(events, "damage-value")
 			if got != firstDef {
 				t.Fatalf("damage def = %p, want %p", got, firstDef)
 			}
-			return got.MeleeAttackDamage116
+			return got.MeleeAttackDamage
 		},
 		damage: func(gotTarget, source, attacker *Object, damage, damageType uint32) {
 			events = append(events, "damage")
@@ -529,7 +529,7 @@ func TestMonsterStrikeDefault549380LiveReloadAndFieldOrder(t *testing.T) {
 			if got != secondDef {
 				t.Fatalf("impact def = %p, want %p", got, secondDef)
 			}
-			return got.MeleeAttackImpact120
+			return got.MeleeAttackImpact
 		},
 		applyForce: func(gotUnit, gotTarget *Object, impact float32) {
 			events = append(events, "force")

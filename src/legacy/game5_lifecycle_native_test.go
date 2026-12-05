@@ -112,7 +112,7 @@ func TestGame5PublicMonsterFunctionEntries(t *testing.T) {
 			if got := game5DefinitionProbe(entry, def, unsafe.Pointer(cName)); got != 1 {
 				t.Fatal("public native function loader", got)
 			}
-			offsets := []uintptr{unsafe.Offsetof(def.MeleeStrikeFunc236), unsafe.Offsetof(def.DieFunc228), unsafe.Offsetof(def.DeadFunc232)}
+			offsets := []uintptr{unsafe.Offsetof(def.MeleeStrikeCallback), unsafe.Offsetof(def.DieCallback), unsafe.Offsetof(def.DeadCallback)}
 			at := offsets[entry]
 			expected := bytes.Clone(before)
 			ptr := game5DefinitionExpected(entry)

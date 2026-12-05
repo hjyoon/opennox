@@ -48,7 +48,7 @@ func monsterActionRandomWalkMove545020(unit *Object, hooks monsterActionRandomWa
 		if update.MonsterDef == nil {
 			return false
 		}
-		speed = monsterRandomWalkMul53_545020(float64(update.MonsterDef.RunMultiplier96), objectForceMemory32_52DF80(unit.SpeedCur), hooks.Nearest)
+		speed = monsterRandomWalkMul53_545020(float64(update.MonsterDef.RunSpeedMultiplier), objectForceMemory32_52DF80(unit.SpeedCur), hooks.Nearest)
 	} else {
 		speed = float64(unit.SpeedCur)
 	}

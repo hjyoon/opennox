@@ -135,7 +135,7 @@ var unitIdleCall515820 = func(unit *server.Object) {
 
 func unitOrderRuntime533900() server.UnitOrderRuntime533900 {
 	return server.UnitOrderRuntime533900{
-		MonsterDefByType: Nox_xxx_monsterDefByTT_517560,
+		MonsterDefByType: MonsterDefinitionByType_517560,
 		Banish:           Nox_xxx_banishUnit_5017F0,
 		Observe:          Nox_xxx_playerObserveMonster_4DDE80,
 	}

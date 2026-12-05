@@ -15,7 +15,7 @@ func TestMonsterActionDyingStart544C40ExactOrder(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
 	marker := unsafe.Pointer(new(byte))
-	update.MonsterDef = &MonsterDef{DieFunc228: marker}
+	update.MonsterDef = &MonsterDef{DieCallback: marker}
 	update.ScriptDeath = ScriptCallback{Flags: 0xa5, Func: 17}
 	var sounds [16]uint32
 	sounds[15] = 715
@@ -79,7 +79,7 @@ func TestMonsterActionDead544D80OrdinaryMonsterLifecycle(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
 	deadFunc := unsafe.Pointer(new(byte))
-	update.MonsterDef = &MonsterDef{DeadFunc232: deadFunc}
+	update.MonsterDef = &MonsterDef{DeadCallback: deadFunc}
 	update.WaypointCount = 2
 	update.Waypoints[0] = &Waypoint{}
 	update.Waypoints[1] = &Waypoint{}
@@ -145,7 +145,7 @@ func TestMonsterActionDead544D80CreatesReleasedSoulBeforeDeadCallback(t *testing
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
 	deadFunc := unsafe.Pointer(new(byte))
-	update.MonsterDef = &MonsterDef{DeadFunc232: deadFunc}
+	update.MonsterDef = &MonsterDef{DeadCallback: deadFunc}
 	unit.DamageType = 14
 	unit.ObjSubClass |= object.SubClass(object.MonsterHasSoul)
 	unit.PosVec = types.Ptf(123, 456)
@@ -194,7 +194,7 @@ func TestMonsterActionDead544D80CreatesReleasedSoulBeforeDeadCallback(t *testing
 func TestMonsterActionDeadStart544D80PreflightsUnsupportedCallback(t *testing.T) {
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
-	update.MonsterDef = &MonsterDef{DeadFunc232: unsafe.Pointer(new(byte))}
+	update.MonsterDef = &MonsterDef{DeadCallback: unsafe.Pointer(new(byte))}
 	unit.VelVec = types.Ptf(1, 2)
 	before := *unit
 	var reason string

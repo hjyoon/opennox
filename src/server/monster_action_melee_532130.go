@@ -205,10 +205,10 @@ func (s *Server) MonsterStrikeDefault549380(unit *Object, runtime MonsterStrikeD
 			return update.MonsterDef
 		},
 		loadDamageType: func(def *MonsterDef) uint32 {
-			return def.MeleeAttackDamageType124
+			return def.MeleeAttackDamageType
 		},
 		loadDamage: func(def *MonsterDef) uint32 {
-			return def.MeleeAttackDamage116
+			return def.MeleeAttackDamage
 		},
 		damage: func(target, source, attacker *Object, damage, damageType uint32) {
 			if runtime.Damage != nil {
@@ -216,7 +216,7 @@ func (s *Server) MonsterStrikeDefault549380(unit *Object, runtime MonsterStrikeD
 			}
 		},
 		loadImpact: func(def *MonsterDef) float32 {
-			return def.MeleeAttackImpact120
+			return def.MeleeAttackImpact
 		},
 		applyForce: func(unit, target *Object, impact float32) {
 			if runtime.ApplyForce != nil {
@@ -264,12 +264,12 @@ func monsterPickMeleeTarget549440(unit *Object, allowFriendly bool, hooks monste
 	mul := pointOnLineMulChop53_57C8A0
 	div := pointOnLineDivChop53_57C8A0
 	spill := pointOnLineSpill57C8A0
-	searchRadius := add(add(float64(def.MeleeAttackRange112), float64(unit.Shape.Circle.R)), float64(monsterMeleeTargetPadding549440))
+	searchRadius := add(add(float64(def.MeleeAttackRange), float64(unit.Shape.Circle.R)), float64(monsterMeleeTargetPadding549440))
 	rect := types.Rectf{
 		Min: types.Ptf(spill(add(float64(unit.PosVec.X), -searchRadius)), spill(add(float64(unit.PosVec.Y), -searchRadius))),
 		Max: types.Ptf(spill(add(searchRadius, float64(unit.PosVec.X))), spill(add(searchRadius, float64(unit.PosVec.Y)))),
 	}
-	bestRange := def.MeleeAttackRange112
+	bestRange := def.MeleeAttackRange
 	var best *Object
 	hooks.eachInRect(rect, func(candidate *Object) bool {
 		if candidate == nil || candidate == unit {
@@ -328,14 +328,14 @@ func monsterStrikeSpider549BC0(unit *Object, hooks monsterStrikeSpiderHooks549BC
 		return 0
 	}
 	if hooks.damage != nil {
-		hooks.damage(target, unit, unit, int(def.MeleeAttackDamage116), object.DamageType(def.MeleeAttackDamageType124))
+		hooks.damage(target, unit, unit, int(def.MeleeAttackDamage), object.DamageType(def.MeleeAttackDamageType))
 	}
-	if def.MeleeAttackImpact120 > 0 && hooks.applyForce != nil {
-		hooks.applyForce(target, unit.PosVec, float64(def.MeleeAttackImpact120))
+	if def.MeleeAttackImpact > 0 && hooks.applyForce != nil {
+		hooks.applyForce(target, unit.PosVec, float64(def.MeleeAttackImpact))
 	}
-	if def.MeleeAttackPoisonChange136 != 0 && hooks.random != nil && hooks.activatePoison != nil &&
-		hooks.random(1, 100) <= int(def.MeleeAttackPoisonChange136) &&
-		hooks.activatePoison(target, int32(def.MeleeAttackPoisonStrength140), int32(def.MeleeAttackPoisonMax144)) != 0 &&
+	if def.MeleeAttackPoisonChance != 0 && hooks.random != nil && hooks.activatePoison != nil &&
+		hooks.random(1, 100) <= int(def.MeleeAttackPoisonChance) &&
+		hooks.activatePoison(target, int32(def.MeleeAttackPoisonStrength), int32(def.MeleeAttackPoisonMax)) != 0 &&
 		hooks.priorityMessage != nil {
 		hooks.priorityMessage(target, strman.ID("aifunc.c:Poisoned"), 0)
 	}

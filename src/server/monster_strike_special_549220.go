@@ -54,24 +54,24 @@ func monsterStrikePoison549690(unit, target *Object, h monsterStrikeSpecialHooks
 	// The definition pointer is cached BEFORE the random callback; its chance,
 	// strength and maximum are loaded live afterward (00549690).
 	def := unit.UpdateDataMonster().MonsterDef
-	if def.MeleeAttackPoisonChange136 == 0 {
+	if def.MeleeAttackPoisonChance == 0 {
 		return
 	}
 	roll := h.random(1, 100)
-	if int32(roll) <= int32(def.MeleeAttackPoisonChange136) &&
-		h.ActivatePoison(target, int32(def.MeleeAttackPoisonStrength140), int32(def.MeleeAttackPoisonMax144)) != 0 {
+	if int32(roll) <= int32(def.MeleeAttackPoisonChance) &&
+		h.ActivatePoison(target, int32(def.MeleeAttackPoisonStrength), int32(def.MeleeAttackPoisonMax)) != 0 {
 		h.PriorityMessage(target, message, 0)
 	}
 }
 
 func monsterStrikeSpecialDamage549220(unit, target *Object, update *MonsterUpdateData, h monsterStrikeSpecialHooks549220) {
 	def := update.MonsterDef
-	typ, damage := def.MeleeAttackDamageType124, def.MeleeAttackDamage116
+	typ, damage := def.MeleeAttackDamageType, def.MeleeAttackDamage
 	h.Damage(target, unit, unit, int(int32(damage)), object.DamageType(typ))
 }
 
 func monsterStrikeSpecialForce549220(unit, target *Object, update *MonsterUpdateData, h monsterStrikeSpecialHooks549220, unconditional bool) {
-	impact := update.MonsterDef.MeleeAttackImpact120
+	impact := update.MonsterDef.MeleeAttackImpact
 	if unconditional || impact > 0 {
 		h.ApplyForce(target, unit.PosVec, float64(impact))
 	}
@@ -91,7 +91,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 			h.SetGolemMode(mode)
 		}
 		update := unit.UpdateDataMonster()
-		radius := float32(float64(update.MonsterDef.MeleeAttackRange112) + float64(unit.Shape.Circle.R) + 30)
+		radius := float32(float64(update.MonsterDef.MeleeAttackRange) + float64(unit.Shape.Circle.R) + 30)
 		h.SetAreaResult(golem, 0)
 		h.each(unit.PosVec, radius, func(target *Object) bool {
 			cachedUpdate := unit.UpdateDataMonster()
@@ -101,7 +101,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 			if golem {
 				// x87 tests C0|C3: greater rejects, unordered/equal accept.
 				if h.Facing(unit.PosVec, int16(unit.Direction1), target.PosVec)&1 == 0 ||
-					float64(h.Distance(unit, target)) > float64(cachedUpdate.MonsterDef.MeleeAttackRange112) {
+					float64(h.Distance(unit, target)) > float64(cachedUpdate.MonsterDef.MeleeAttackRange) {
 					return true
 				}
 			} else {
@@ -112,7 +112,7 @@ func monsterStrikeSpecial549220(unit *Object, kind MonsterStrikeKind549220, h mo
 				edge := float64(distance) - (float64(target.Shape.Circle.R) + float64(unit.Shape.Circle.R))
 				// The PE x87 range branch accepts unordered; the facing branch
 				// then rejects unordered. No allegiance filter exists here.
-				if edge > float64(cachedUpdate.MonsterDef.MeleeAttackRange112) {
+				if edge > float64(cachedUpdate.MonsterDef.MeleeAttackRange) {
 					return true
 				}
 				facing := h.Direction(unit.Direction1)

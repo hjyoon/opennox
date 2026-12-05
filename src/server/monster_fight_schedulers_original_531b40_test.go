@@ -252,9 +252,9 @@ func (f *schedFixture531B40) reset(row *schedRow531B40) {
 		}
 		d.StatusFlags = object.MonsterStatus(c.number(prefix + "status"))
 		d.WeaponEquipFlags = c.number(prefix + "weapons")
-		m.MeleeAttackRange112 = math.Float32frombits(c.number(prefix + "melee_bits"))
-		m.MissileAttackRange212 = math.Float32frombits(c.number(prefix + "missile_bits"))
-		m.MissileName148[0] = byte(c.number(prefix + "missile_first"))
+		m.MeleeAttackRange = math.Float32frombits(c.number(prefix + "melee_bits"))
+		m.MissileAttackRange = math.Float32frombits(c.number(prefix + "missile_bits"))
+		m.MissileThingName[0] = byte(c.number(prefix + "missile_first"))
 		repeated := uint32(0x71717171) + uint32(i)*0x01010101
 		d.DetailedPathCount = repeated
 		d.DetailedPathIndex = repeated
@@ -301,7 +301,7 @@ func (f *schedFixture531B40) relatedCall(unit, target *schedObject531B40) bool {
 		unit.UpdateData = unsafe.Pointer(&f.updates[1].Value)
 	}
 	if mutation == "replace-update-and-old-range" {
-		f.defs[0].Value.MissileAttackRange212 = math.Float32frombits(c.number("old_range_after_related"))
+		f.defs[0].Value.MissileAttackRange = math.Float32frombits(c.number("old_range_after_related"))
 	}
 	returned := c.number("related_return")
 	if returned > 1 {
@@ -340,9 +340,9 @@ func (f *schedFixture531B40) cancelCall(unit *schedObject531B40) {
 		unit.UpdateData = unsafe.Pointer(&f.updates[1-cached].Value)
 	case "swap-update-and-old-range":
 		unit.UpdateData = unsafe.Pointer(&f.updates[1-cached].Value)
-		f.defs[0].Value.MissileAttackRange212 = math.Float32frombits(c.number("cancel_range"))
+		f.defs[0].Value.MissileAttackRange = math.Float32frombits(c.number("cancel_range"))
 	case "cached-range":
-		f.defs[cached].Value.MissileAttackRange212 = math.Float32frombits(c.number("cancel_range"))
+		f.defs[cached].Value.MissileAttackRange = math.Float32frombits(c.number("cancel_range"))
 	case "cap-cached-head":
 		f.updates[cached].Value.AIStackIndex = 22
 	case "move-target":
@@ -419,10 +419,10 @@ func (f *schedFixture531B40) validate(t *testing.T, outcome schedOutcome531B40, 
 		}
 		definition := &(*schedDefGuard531B40)(unsafe.Pointer(&expected[i*3+2][0])).Value
 		if i == 0 {
-			definition.MissileAttackRange212 = math.Float32frombits(want.OldRange)
+			definition.MissileAttackRange = math.Float32frombits(want.OldRange)
 		}
 		if len(want.RangesAfter) == 2 {
-			definition.MissileAttackRange212 = math.Float32frombits(want.RangesAfter[i])
+			definition.MissileAttackRange = math.Float32frombits(want.RangesAfter[i])
 		}
 	}
 	(*schedObjectGuard531B40)(unsafe.Pointer(&expected[0][0])).Value.UpdateData = unsafe.Pointer(&f.updates[want.Live].Value)

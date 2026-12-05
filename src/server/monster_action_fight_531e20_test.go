@@ -18,7 +18,7 @@ func fightMonsterTestObject531E20(t *testing.T) *Object {
 	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_FIGHT)}
 	update.AIStack[0].SetArgs(types.Ptf(300, 400), uint32(100))
-	update.MonsterDef = &MonsterDef{MeleeAttackRange112: 15}
+	update.MonsterDef = &MonsterDef{MeleeAttackRange: 15}
 	return unit
 }
 
@@ -262,8 +262,8 @@ func TestMonsterActionFight531EC0MissileSchedule(t *testing.T) {
 	update := unit.UpdateDataMonster()
 	target := &Object{PosVec: types.Ptf(321, 432), HealthData: &HealthData{Cur: 10, Max: 10}}
 	update.CurrentEnemy = target
-	update.MonsterDef = &MonsterDef{MissileAttackRange212: 100}
-	update.MonsterDef.MissileName148[0] = 'x'
+	update.MonsterDef = &MonsterDef{MissileAttackRange: 100}
+	update.MonsterDef.MissileThingName[0] = 'x'
 	var events []ai.ActionType
 	var pushed []*AIStackItem
 	hooks := fightHooks531EC0(120, &events, &pushed)
@@ -312,8 +312,8 @@ func TestMonsterActionFight531EC0MixedAttackUsesStrictHalfRange(t *testing.T) {
 			unit := fightMonsterTestObject531E20(t)
 			update := unit.UpdateDataMonster()
 			update.CurrentEnemy = &Object{HealthData: &HealthData{Cur: 1, Max: 1}}
-			update.MonsterDef = &MonsterDef{MeleeAttackRange112: 15, MissileAttackRange212: 100}
-			update.MonsterDef.MissileName148[0] = 'x'
+			update.MonsterDef = &MonsterDef{MeleeAttackRange: 15, MissileAttackRange: 100}
+			update.MonsterDef.MissileThingName[0] = 'x'
 			var events []ai.ActionType
 			var pushed []*AIStackItem
 			hooks := fightHooks531EC0(120, &events, &pushed)

@@ -38,7 +38,7 @@ func (s *Server) questHealthScaleNativeHooks4E3DD0(r QuestHealthScaleRuntime4E3D
 		loadTypeHealth:  (*ObjectType).Health,
 		loadUpdate:      func(obj *Object) *MonsterUpdateData { return (*MonsterUpdateData)(obj.UpdateData) },
 		loadDefinition:  func(update *MonsterUpdateData) *MonsterDef { return update.MonsterDef },
-		loadQuestHealth: func(definition *MonsterDef) uint16 { return uint16(definition.HealthQuest72) },
+		loadQuestHealth: func(definition *MonsterDef) uint16 { return uint16(definition.QuestHealth) },
 		loadStatusByte:  func(update *MonsterUpdateData) uint8 { return uint8(update.StatusFlags) },
 		setHP:           r.SetHP,
 		storeMaximum:    func(health *HealthData, value uint16) { health.Max = value },

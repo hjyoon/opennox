@@ -68,7 +68,7 @@ func monsterActionDodge544640(unit *Object, hooks monsterActionDodgeHooks544640)
 	// The x87 routine stores the product to SpeedCur without popping it.
 	// VelVec.X therefore consumes the unrounded product, whereas VelVec.Y
 	// reloads the rounded binary32 SpeedCur value.
-	speed := float64(update.MonsterDef.RunMultiplier96) * float64(unit.SpeedCur)
+	speed := float64(update.MonsterDef.RunSpeedMultiplier) * float64(unit.SpeedCur)
 	unit.SpeedCur = float32(speed)
 	unit.VelVec.X = float32(speed * dx / float64(denominator))
 	unit.VelVec.Y = float32(dy * float64(unit.SpeedCur) / float64(denominator))

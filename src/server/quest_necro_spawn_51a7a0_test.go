@@ -22,7 +22,7 @@ type questNecroTest51A7A0 struct {
 }
 
 func newQuestNecroTest51A7A0() *questNecroTest51A7A0 {
-	u := &MonsterUpdateData{MonsterDef: &MonsterDef{HealthQuest72: 25}}
+	u := &MonsterUpdateData{MonsterDef: &MonsterDef{QuestHealth: 25}}
 	return &questNecroTest51A7A0{
 		fault: -1, update: u, scale: 1.5, stage: 5,
 		position: types.Pointf{X: 17, Y: 23},
@@ -56,7 +56,7 @@ func (f *questNecroTest51A7A0) hooks() questNecroSpawnHooks51A7A0[*Object, *Mons
 		healthScale:     func() float64 { f.record("scale"); return f.scale },
 		loadUpdate:      func(o *Object) *MonsterUpdateData { f.record("update"); return (*MonsterUpdateData)(o.UpdateData) },
 		loadDefinition:  func(u *MonsterUpdateData) *MonsterDef { f.record("definition"); return u.MonsterDef },
-		loadQuestHealth: func(d *MonsterDef) int32 { f.record("quest-health"); return int32(d.HealthQuest72) },
+		loadQuestHealth: func(d *MonsterDef) int32 { f.record("quest-health"); return int32(d.QuestHealth) },
 		loadType:        func(o *Object) uint16 { f.record("type"); return o.TypeInd },
 		lookupType: func(id uint16) *ObjectType {
 			f.record(fmt.Sprint("lookup:", id))
@@ -163,7 +163,7 @@ func TestQuestNecroSpawn51A7A0BranchesAndLiveReloads(t *testing.T) {
 	}
 	t.Run("zero repair and live pointers", func(t *testing.T) {
 		f := newQuestNecroTest51A7A0()
-		f.update.MonsterDef.HealthQuest72 = 0
+		f.update.MonsterDef.QuestHealth = 0
 		original := f.unit.HealthData
 		first, second := new(HealthData), new(HealthData)
 		f.onEvent = func(e string) {

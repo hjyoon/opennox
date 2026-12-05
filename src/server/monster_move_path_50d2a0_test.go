@@ -412,7 +412,7 @@ func TestMonsterCreatureActuallyMove50D3B0RunningVelocity(t *testing.T) {
 	update.Path[0] = types.Ptf(0, 0)
 	update.Path[1] = types.Ptf(30, 40)
 	update.StatusFlags = 0x4000
-	update.MonsterDef = &MonsterDef{RunMultiplier96: 1.5}
+	update.MonsterDef = &MonsterDef{RunSpeedMultiplier: 1.5}
 	traceCalls := 0
 	if monsterCreatureActuallyMove50D3B0(unit, func(from, to types.Pointf, flags MapTraceFlags) bool {
 		traceCalls++

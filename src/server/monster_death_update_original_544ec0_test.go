@@ -86,7 +86,7 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 		t.Run(row.Input.Name, func(t *testing.T) {
 			unit := monsterActionTestObject50A910(t)
 			entry, replacement := unit.UpdateDataMonster(), new(MonsterUpdateData)
-			a, b := &MonsterDef{StatusFlags92: row.Input.Delete}, &MonsterDef{StatusFlags92: 1}
+			a, b := &MonsterDef{DefaultStatusFlags: row.Input.Delete}, &MonsterDef{DefaultStatusFlags: 1}
 			entry.MonsterDef, replacement.MonsterDef = a, b
 			unit.ObjFlags = 0x12008014
 			unit.PosVec = types.Ptf(321, 654)
@@ -134,11 +134,11 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 					case "entry-clear", "swap-update-entry-clear":
 						entry.StatusFlags = 0
 					case "entry-delete", "swap-update-entry-delete":
-						entry.MonsterDef.StatusFlags92 = 1
+						entry.MonsterDef.DefaultStatusFlags = 1
 					case "entry-retain":
-						entry.MonsterDef.StatusFlags92 = 0
+						entry.MonsterDef.DefaultStatusFlags = 0
 					case "swap-update-replacement-delete":
-						b.StatusFlags92 = 0
+						b.DefaultStatusFlags = 0
 					case "definition-B":
 						entry.MonsterDef = b
 					case "nil-definition":
@@ -266,7 +266,7 @@ func TestMonsterDeathUpdateNativeBoundaries544EC0(t *testing.T) {
 			r := MonsterActionDeadRuntime544D80{IsZombie: func(*Object) bool { return false }, RemoveUpdatable: func(*Object) {
 				removed++
 				if name == "live-delete-service" {
-					ud.MonsterDef.StatusFlags92 = 1
+					ud.MonsterDef.DefaultStatusFlags = 1
 				}
 			}, Unsupported: func(s string, got *Object) {
 				if got != unit {

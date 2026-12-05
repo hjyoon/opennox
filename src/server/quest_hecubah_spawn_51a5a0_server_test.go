@@ -13,7 +13,7 @@ import (
 func TestQuestHecubahSpawn51A5A0NativePointersBalanceAndFourRewards(t *testing.T) {
 	srv := new(Server)
 	srv.Balance.file = &balance.File{Global: balance.Config{"hecubahquestskill": balance.Float(123)}}
-	definition := &MonsterDef{HealthQuest72: 25}
+	definition := &MonsterDef{QuestHealth: 25}
 	update := &MonsterUpdateData{MonsterDef: definition, SpellAimAccuracy: 0.75, SpellDetectMagicFlags: 0x11223344}
 	health := &HealthData{Cur: 7, Max: 9, Baseline: 0x1234}
 	unit := &Object{UpdateData: unsafe.Pointer(update), HealthData: health}
@@ -96,7 +96,7 @@ func TestQuestHecubahSpawn51A5A0NativePointersBalanceAndFourRewards(t *testing.T
 func TestQuestHecubahSpawn51A5A0NativeLateNullPosition(t *testing.T) {
 	srv := new(Server)
 	srv.Balance.file = &balance.File{Global: balance.Config{"hecubahquestskill": balance.Float(123)}}
-	update := &MonsterUpdateData{MonsterDef: &MonsterDef{HealthQuest72: 25}}
+	update := &MonsterUpdateData{MonsterDef: &MonsterDef{QuestHealth: 25}}
 	unit := &Object{HealthData: new(HealthData), UpdateData: unsafe.Pointer(update)}
 	h := srv.questHecubahSpawnNativeHooks51A5A0(nil, QuestHecubahSpawnRuntime51A5A0{
 		HealthScale: func() float64 { return 1 },

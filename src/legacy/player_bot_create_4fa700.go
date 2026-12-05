@@ -22,7 +22,7 @@ func playerBotCreateRuntime4FA700() server.PlayerBotCreateRuntime4FA700 {
 			return uint32(GetServer().S().Types.IndByID(name))
 		},
 		Definition: func(id uint32) *server.MonsterDef {
-			return Nox_xxx_monsterDefByTT_517560(int(id))
+			return MonsterDefinitionByType_517560(int(id))
 		},
 		FPS: func() uint32 {
 			return GetServer().S().TickRate()

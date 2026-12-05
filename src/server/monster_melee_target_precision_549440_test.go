@@ -82,8 +82,8 @@ func TestMonsterPickMeleeTarget549440OriginalNative(t *testing.T) {
 			def, freeDef := alloc.NewHigh(MonsterDef{})
 			t.Cleanup(freeDef)
 			update.MonsterDef = def
-			def.MeleeAttackRange112 = math.Float32frombits(row.Input.Range)
-			def.MeleeAttackDamage116, def.MeleeAttackDamageType124 = 8, 0
+			def.MeleeAttackRange = math.Float32frombits(row.Input.Range)
+			def.MeleeAttackDamage, def.MeleeAttackDamageType = 8, 0
 			unit.PosVec = types.Ptf(math.Float32frombits(row.Input.UnitPosition[0]), math.Float32frombits(row.Input.UnitPosition[1]))
 			unit.Direction1, unit.Shape.Circle.R = Dir16(row.Input.Direction), math.Float32frombits(row.Input.Radius)
 			var candidates []*Object
@@ -172,8 +172,8 @@ func TestMonsterPickMeleeTarget549440OriginalNative(t *testing.T) {
 						return 1
 					},
 					loadMonsterDef: func(u *MonsterUpdateData) *MonsterDef { return u.MonsterDef },
-					loadDamageType: func(d *MonsterDef) uint32 { return d.MeleeAttackDamageType124 },
-					loadDamage:     func(d *MonsterDef) uint32 { return d.MeleeAttackDamage116 },
+					loadDamageType: func(d *MonsterDef) uint32 { return d.MeleeAttackDamageType },
+					loadDamage:     func(d *MonsterDef) uint32 { return d.MeleeAttackDamage },
 					damage: func(target, source, weapon *Object, damage, typ uint32) {
 						if source != unit || weapon != unit {
 							t.Fatal("changed native-width source/weapon attribution")
@@ -181,7 +181,7 @@ func TestMonsterPickMeleeTarget549440OriginalNative(t *testing.T) {
 						events = append(events, meleeTargetEvent549440{Kind: "damage", Target: byObject[target].Name,
 							Source: "unit", Weapon: "unit", Damage: damage, Type: typ})
 					},
-					loadImpact: func(d *MonsterDef) float32 { return d.MeleeAttackImpact120 },
+					loadImpact: func(d *MonsterDef) float32 { return d.MeleeAttackImpact },
 					applyForce: func(*Object, *Object, float32) { t.Fatal("zero impact dispatched force") },
 				})
 				if result != row.Result {
@@ -250,7 +250,7 @@ func TestMonsterPickMeleeTarget549440AllDirectionsPrecision(t *testing.T) {
 	unit := meleeMonsterTestObject532130(t)
 	unit.PosVec = types.Ptf(100.00001, 200.00002)
 	unit.Shape.Circle.R = 4
-	unit.UpdateDataMonster().MonsterDef.MeleeAttackRange112 = 30
+	unit.UpdateDataMonster().MonsterDef.MeleeAttackRange = 30
 	for direction := 0; direction < 256; direction++ {
 		unit.Direction1 = Dir16(direction)
 		for _, position := range []types.Pointf{types.Ptf(110, 217.31935), types.Ptf(90, 182.68065), types.Ptf(125.001, 200)} {

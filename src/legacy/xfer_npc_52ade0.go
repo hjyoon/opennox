@@ -42,9 +42,9 @@ func xferNPCNative52ADE0(cf *cryptfile.CryptFile, obj *server.Object) error {
 	}
 
 	if cf.ReadOnly() {
-		ud.MonsterDef = Nox_xxx_monsterDefByTT_517560(int(obj.TypeInd))
+		ud.MonsterDef = MonsterDefinitionByType_517560(int(obj.TypeInd))
 		if ud.MonsterDef != nil {
-			ud.StatusFlags = ud.MonsterDef.StatusFlags92
+			ud.StatusFlags = ud.MonsterDef.DefaultStatusFlags
 		}
 	}
 	if objectMapReadWriteNative4F4530(cf, obj, int32(version)) == 0 {

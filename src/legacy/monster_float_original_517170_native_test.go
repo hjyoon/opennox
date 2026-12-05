@@ -58,7 +58,7 @@ func TestMonsterFloatOriginal517170Native(t *testing.T) {
 		}
 		fmt.Fprintln(&text, "END")
 	}
-	offsets := map[string]uintptr{"RETREAT_RATIO": unsafe.Offsetof(server.MonsterDef{}.RetreatRatio80), "RESUME_RATIO": unsafe.Offsetof(server.MonsterDef{}.ResumeRatio84), "FLEE_RANGE": unsafe.Offsetof(server.MonsterDef{}.FleeRange88), "RUN_MULTIPLIER": unsafe.Offsetof(server.MonsterDef{}.RunMultiplier96), "MELEE_ATTACK_RANGE": unsafe.Offsetof(server.MonsterDef{}.MeleeAttackRange112), "MELEE_ATTACK_IMPACT": unsafe.Offsetof(server.MonsterDef{}.MeleeAttackImpact120), "MISSILE_ATTACK_RANGE": unsafe.Offsetof(server.MonsterDef{}.MissileAttackRange212)}
+	offsets := map[string]uintptr{"RETREAT_RATIO": unsafe.Offsetof(server.MonsterDef{}.RetreatHealthRatio), "RESUME_RATIO": unsafe.Offsetof(server.MonsterDef{}.ResumeHealthRatio), "FLEE_RANGE": unsafe.Offsetof(server.MonsterDef{}.FleeRange), "RUN_MULTIPLIER": unsafe.Offsetof(server.MonsterDef{}.RunSpeedMultiplier), "MELEE_ATTACK_RANGE": unsafe.Offsetof(server.MonsterDef{}.MeleeAttackRange), "MELEE_ATTACK_IMPACT": unsafe.Offsetof(server.MonsterDef{}.MeleeAttackImpact), "MISSILE_ATTACK_RANGE": unsafe.Offsetof(server.MonsterDef{}.MissileAttackRange)}
 	allowed := make([]bool, unsafe.Sizeof(server.MonsterDef{}))
 	for i := 0; i < 64; i++ {
 		allowed[i] = true
@@ -71,8 +71,8 @@ func TestMonsterFloatOriginal517170Native(t *testing.T) {
 			allowed[f.Offset+i] = true
 		}
 	}
-	for i := uintptr(0); i < unsafe.Sizeof(server.MonsterDef{}.Next244); i++ {
-		allowed[unsafe.Offsetof(server.MonsterDef{}.Next244)+i] = true
+	for i := uintptr(0); i < unsafe.Sizeof(server.MonsterDef{}.Next); i++ {
+		allowed[unsafe.Offsetof(server.MonsterDef{}.Next)+i] = true
 	}
 	type frame struct {
 		Before [4]uint64
@@ -86,7 +86,7 @@ func TestMonsterFloatOriginal517170Native(t *testing.T) {
 		flags monsterBinMode
 	}{{"SOLO", monsterBinMode{solo: true}}, {"ARENA", monsterBinMode{arena: true}}} {
 		frames := map[*server.MonsterDef]*frame{}
-		store := newMonsterBinStore(func() (*server.MonsterDef, func()) {
+		store := newMonsterDefinitionStore(func() (*server.MonsterDef, func()) {
 			f, free := alloc.NewHigh(frame{})
 			f.Before = canary
 			f.After = canary
@@ -109,12 +109,12 @@ func TestMonsterFloatOriginal517170Native(t *testing.T) {
 		}
 		byName := map[string]*server.MonsterDef{}
 		order := []string{}
-		for d := store.head; d != nil; d = d.Next244 {
+		for d := store.head; d != nil; d = d.Next {
 			f, ok := frames[d]
 			if !ok || f.Before != canary || f.After != canary {
 				t.Fatal("non-native pointer or frame corruption")
 			}
-			name := string(bytes.TrimRight(d.Name0[:], "\x00"))
+			name := string(bytes.TrimRight(d.ThingName[:], "\x00"))
 			if _, ok := byName[name]; ok {
 				t.Fatal("repeated definition", name)
 			}
@@ -122,7 +122,7 @@ func TestMonsterFloatOriginal517170Native(t *testing.T) {
 			order = append(order, name)
 			var expectedName [64]byte
 			copy(expectedName[:], name)
-			if d.Name0 != expectedName {
+			if d.ThingName != expectedName {
 				t.Fatal("name padding changed")
 			}
 			body := unsafe.Slice((*byte)(unsafe.Pointer(d)), unsafe.Sizeof(*d))
@@ -153,19 +153,19 @@ func TestMonsterFloatOriginal517170Native(t *testing.T) {
 					var got float32
 					switch c.Field {
 					case "RETREAT_RATIO":
-						got = d.RetreatRatio80
+						got = d.RetreatHealthRatio
 					case "RESUME_RATIO":
-						got = d.ResumeRatio84
+						got = d.ResumeHealthRatio
 					case "FLEE_RANGE":
-						got = d.FleeRange88
+						got = d.FleeRange
 					case "RUN_MULTIPLIER":
-						got = d.RunMultiplier96
+						got = d.RunSpeedMultiplier
 					case "MELEE_ATTACK_RANGE":
-						got = d.MeleeAttackRange112
+						got = d.MeleeAttackRange
 					case "MELEE_ATTACK_IMPACT":
-						got = d.MeleeAttackImpact120
+						got = d.MeleeAttackImpact
 					case "MISSILE_ATTACK_RANGE":
-						got = d.MissileAttackRange212
+						got = d.MissileAttackRange
 					default:
 						t.Fatal("unexpected original float field", c.Field)
 					}

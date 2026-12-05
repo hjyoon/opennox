@@ -78,5 +78,5 @@ func MonsterMeleeRange534470(unit *Object) float64 {
 	if unit == nil || unit.UpdateData == nil || unit.UpdateDataMonster().MonsterDef == nil {
 		return 0
 	}
-	return float64(unit.UpdateDataMonster().MonsterDef.MeleeAttackRange112)
+	return float64(unit.UpdateDataMonster().MonsterDef.MeleeAttackRange)
 }

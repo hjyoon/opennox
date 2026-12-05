@@ -154,7 +154,7 @@ func TestMonsterDyingStartNativeComposition544C40(t *testing.T) {
 		case "entry-definition":
 			entry.MonsterDef = &f.extra.Definitions[1]
 		case "entry-function":
-			entry.MonsterDef.DieFunc228 = functions[m.Value]
+			entry.MonsterDef.DieCallback = functions[m.Value]
 		case "class":
 			f.unit.ObjClass = 0x400000
 			f.unit.ObjSubClass = 0xfedcba98
@@ -228,7 +228,7 @@ func TestMonsterDyingStartNativeComposition544C40(t *testing.T) {
 		ud.ScriptDeath = server.ScriptCallback{Flags: v.ScriptFlags, Func: v.ScriptFunc}
 	}
 	for i, id := range want.Callbacks {
-		expectedExtra.Definitions[i].DieFunc228 = functions[id]
+		expectedExtra.Definitions[i].DieCallback = functions[id]
 	}
 	expectedExtra.Sounds = want.Sounds
 	check := func() {

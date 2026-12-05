@@ -135,7 +135,7 @@ func TestQuestHecubahSpawn51A5A0HealthAndCachedUpdate(t *testing.T) {
 	for _, base := range []uint32{0, math.MaxUint32} {
 		f := newQuestNecroTest51A7A0()
 		f.scale = 1
-		f.update.MonsterDef.HealthQuest72 = base
+		f.update.MonsterDef.QuestHealth = base
 		f.onEvent = func(e string) {
 			if e == "balance:HecubahQuestSkill" {
 				f.position = types.Pointf{X: 41, Y: 43}

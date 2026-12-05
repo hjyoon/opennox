@@ -145,7 +145,7 @@ func TestLuaCompatGuardV2OriginalNativeOrder(t *testing.T) {
 							}
 							*f.definition = server.MonsterDef{}
 							if class.missile {
-								f.definition.MissileName148[0] = 'a'
+								f.definition.MissileThingName[0] = 'a'
 							}
 							*f.update = server.MonsterUpdateData{
 								MonsterDef: f.definition, AIStackIndex: 0, WeaponEquipFlags: class.weapon,

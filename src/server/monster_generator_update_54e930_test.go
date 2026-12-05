@@ -12,7 +12,7 @@ import (
 )
 
 func TestMonsterGeneratorUpdateNative54E930PreservesPointersAndLifecycle(t *testing.T) {
-	definition := &MonsterDef{HealthQuest72: 73}
+	definition := &MonsterDef{QuestHealth: 73}
 	waypoint := new(Waypoint)
 	enemy := &Object{TypeInd: 91}
 	templateUpdate := &MonsterUpdateData{

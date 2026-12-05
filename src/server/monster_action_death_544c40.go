@@ -42,7 +42,7 @@ func (s *Server) MonsterActionDyingStart544C40(unit *Object, runtime MonsterActi
 	if runtime.ScriptCallback == nil {
 		return monsterActionDeathUnsupported544C40(runtime, "death script callback", unit)
 	}
-	dieFunc := update.MonsterDef.DieFunc228
+	dieFunc := update.MonsterDef.DieCallback
 	if dieFunc != nil && (runtime.CanDieFunc == nil || !runtime.CanDieFunc(dieFunc) || runtime.DieFunc == nil) {
 		return monsterActionDeathUnsupported544C40(runtime, "monster die function", unit)
 	}
@@ -57,7 +57,7 @@ func (s *Server) MonsterActionDyingStart544C40(unit *Object, runtime MonsterActi
 	if update.MonsterDef == nil {
 		return monsterActionDeathUnsupported544C40(runtime, "live monster definition", unit)
 	}
-	dieFunc = update.MonsterDef.DieFunc228
+	dieFunc = update.MonsterDef.DieCallback
 	if dieFunc != nil {
 		if runtime.CanDieFunc == nil || !runtime.CanDieFunc(dieFunc) || runtime.DieFunc == nil {
 			return monsterActionDeathUnsupported544C40(runtime, "live monster die function", unit)
@@ -181,7 +181,7 @@ func (s *Server) MonsterActionDeadStart544D80(unit *Object, runtime MonsterActio
 	if needsReleasedSoul && runtime.CreateReleasedSoul == nil {
 		return monsterActionDeadUnsupported544D80(runtime, "released soul creation", unit)
 	}
-	deadFunc := update.MonsterDef.DeadFunc232
+	deadFunc := update.MonsterDef.DeadCallback
 	if deadFunc != nil && (runtime.CanDeadFunc == nil || !runtime.CanDeadFunc(deadFunc) || runtime.DeadFunc == nil) {
 		return monsterActionDeadUnsupported544D80(runtime, "monster dead function", unit)
 	}
@@ -197,7 +197,7 @@ func (s *Server) MonsterActionDeadStart544D80(unit *Object, runtime MonsterActio
 	if update.MonsterDef == nil {
 		return monsterActionDeadUnsupported544D80(runtime, "live monster definition", unit)
 	}
-	deadFunc = update.MonsterDef.DeadFunc232
+	deadFunc = update.MonsterDef.DeadCallback
 	if deadFunc != nil {
 		if runtime.CanDeadFunc == nil || !runtime.CanDeadFunc(deadFunc) || runtime.DeadFunc == nil {
 			return monsterActionDeadUnsupported544D80(runtime, "live monster dead function", unit)
@@ -268,7 +268,7 @@ func (s *Server) MonsterActionDeadUpdate544EC0(unit *Object, runtime MonsterActi
 	if update.MonsterDef == nil {
 		return monsterActionDeadUnsupported544D80(runtime, "missing live monster definition", unit)
 	}
-	if uint32(update.MonsterDef.StatusFlags92)&1 != 0 {
+	if uint32(update.MonsterDef.DefaultStatusFlags)&1 != 0 {
 		if runtime.DelayedDelete == nil {
 			return monsterActionDeadUnsupported544D80(runtime, "dead monster deletion", unit)
 		}

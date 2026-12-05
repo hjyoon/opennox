@@ -18,12 +18,12 @@ func missileMonsterTestObject532540(t *testing.T) *Object {
 	update.AIStackIndex = 0
 	update.AIStack[0].Action = uint32(ai.ACTION_MISSILE_ATTACK)
 	update.MonsterDef = &MonsterDef{
-		MissileAttackRange212:    15,
-		MissileAttackFrame216:    2,
-		MissileAttackDelayMin220: 20,
-		MissileAttackDelayMax224: 30,
+		MissileAttackRange:    15,
+		MissileAttackFrame:    2,
+		MissileAttackMinDelay: 20,
+		MissileAttackMaxDelay: 30,
 	}
-	copy(update.MonsterDef.MissileName148[:], "TestMissile")
+	copy(update.MonsterDef.MissileThingName[:], "TestMissile")
 	return unit
 }
 

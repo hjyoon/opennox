@@ -84,10 +84,10 @@ func TestMonsterConfusedPublicCComposition545140(t *testing.T) {
 			update.MonsterDef = def
 			update.StatusFlags = 0
 			if input.Melee != 0 {
-				def.MeleeAttackRange112 = 1
+				def.MeleeAttackRange = 1
 			}
 			if input.Shoot != 0 {
-				def.MissileName148[0] = 'X'
+				def.MissileThingName[0] = 'X'
 			}
 			update.AIStackIndex = 0
 			if input.Push < 0 {

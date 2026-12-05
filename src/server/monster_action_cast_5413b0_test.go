@@ -13,7 +13,7 @@ func TestMonsterActionCast5413B0ObjectRecoilPreservesNativeTarget(t *testing.T) 
 		AIStackIndex:     0,
 		AnimationFrame:   3,
 		SpellAimAccuracy: 0.5,
-		MonsterDef:       &MonsterDef{MissileAttackFrame216: 3},
+		MonsterDef:       &MonsterDef{MissileAttackFrame: 3},
 	}
 	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update), PosVec: types.Ptf(4, 5)}
 	target := &Object{PosVec: types.Ptf(50, 80), VelVec: types.Ptf(2, -3)}
@@ -53,7 +53,7 @@ func TestMonsterActionCast5413B0LocationAndGates(t *testing.T) {
 	update := &MonsterUpdateData{
 		AIStackIndex:   0,
 		AnimationFrame: 2,
-		MonsterDef:     &MonsterDef{MissileAttackFrame216: 2},
+		MonsterDef:     &MonsterDef{MissileAttackFrame: 2},
 	}
 	update.AIStack[0].SetArgs(uint32(18), uint32(0), types.Ptf(20, 30))
 	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update)}
@@ -83,7 +83,7 @@ func TestMonsterActionCast5413B0EarlyFrameSound(t *testing.T) {
 	update := &MonsterUpdateData{
 		AIStackIndex:   0,
 		AnimationFrame: 1,
-		MonsterDef:     &MonsterDef{MissileAttackFrame216: 4},
+		MonsterDef:     &MonsterDef{MissileAttackFrame: 4},
 	}
 	var soundSet [16]uint32
 	soundSet[14] = 913

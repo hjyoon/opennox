@@ -2703,13 +2703,13 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 			return
 		}
 		update := monster.UpdateDataMonster()
-		if update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 {
+		if update.MonsterDef == nil || update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0 {
 			e2eError(fmt.Errorf("food-test monster cannot enter deterministic combat state: object=%p def=%p def-status=%#x",
 				monster, update.MonsterDef, func() uint32 {
 					if update.MonsterDef == nil {
 						return 0
 					}
-					return uint32(update.MonsterDef.StatusFlags92)
+					return uint32(update.MonsterDef.DefaultStatusFlags)
 				}()))
 			return
 		}
@@ -6728,9 +6728,9 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 		var defStatus object.MonsterStatus
 		var meleeRange, missileRange float32
 		if update.MonsterDef != nil {
-			defStatus = update.MonsterDef.StatusFlags92
-			meleeRange = update.MonsterDef.MeleeAttackRange112
-			missileRange = update.MonsterDef.MissileAttackRange212
+			defStatus = update.MonsterDef.DefaultStatusFlags
+			meleeRange = update.MonsterDef.MeleeAttackRange
+			missileRange = update.MonsterDef.MissileAttackRange
 		}
 		e2eLog.Printf("MONSTER FIXTURE: type=%s object=%p netcode=%d player_pos=(%.3f,%.3f) monster_pos=(%.3f,%.3f)",
 			typeID, monster, monster.NetCode, player.PosVec.X, player.PosVec.Y, monster.PosVec.X, monster.PosVec.Y)
@@ -6856,9 +6856,9 @@ func (sc *e2eScenario) SelectPlacedMonster(typeID string, offset image.Point, na
 		var defStatus object.MonsterStatus
 		var meleeRange, missileRange float32
 		if update.MonsterDef != nil {
-			defStatus = update.MonsterDef.StatusFlags92
-			meleeRange = update.MonsterDef.MeleeAttackRange112
-			missileRange = update.MonsterDef.MissileAttackRange212
+			defStatus = update.MonsterDef.DefaultStatusFlags
+			meleeRange = update.MonsterDef.MeleeAttackRange
+			missileRange = update.MonsterDef.MissileAttackRange
 		}
 		e2eLog.Printf("PLACED MONSTER: type=%s count=%d object=%p netcode=%d original_monster_pos=(%.3f,%.3f) player_pos=(%.3f,%.3f) monster_pos=(%.3f,%.3f) original_distance=%.3f can_see=%t",
 			typeID, count, monster, monster.NetCode, originalMonsterPos.X, originalMonsterPos.Y,
@@ -6986,7 +6986,7 @@ func (sc *e2eScenario) PrepareUrchinRangedAttack(name string) {
 		e2e.urchinRangedOffset = monster.PosVec.Sub(player.PosVec)
 
 		update := monster.UpdateDataMonster()
-		if update.FleeRange <= 0 || update.MonsterDef == nil || update.MonsterDef.MissileAttackRange212 <= 0 {
+		if update.FleeRange <= 0 || update.MonsterDef == nil || update.MonsterDef.MissileAttackRange <= 0 {
 			e2eError(fmt.Errorf("Urchin combat definition is invalid: flee=%g def=%p", update.FleeRange, update.MonsterDef))
 			return
 		}
@@ -7012,7 +7012,7 @@ func (sc *e2eScenario) PrepareUrchinRangedAttack(name string) {
 		delta := monster.PosVec.Sub(player.PosVec)
 		e2eLog.Printf("URCHIN RANGED ATTACK PREPARED: monster=%p player=%p frame=%d distance=%.3f missile_range=%g flee_range=%g health=%d stack=%d",
 			monster, player, noxServer.Frame(), math.Hypot(float64(delta.X), float64(delta.Y)),
-			update.MonsterDef.MissileAttackRange212, update.FleeRange, e2e.monsterPlayerHP, update.AIStackIndex)
+			update.MonsterDef.MissileAttackRange, update.FleeRange, e2e.monsterPlayerHP, update.AIStackIndex)
 	})
 }
 

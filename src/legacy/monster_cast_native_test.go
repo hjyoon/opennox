@@ -238,7 +238,7 @@ func (v *monsterCastArena) state() monsterCastState {
 				s.PlayerLinks[i] = j
 			}
 		}
-		s.DefinitionFrames[i] = v.definitions[i].MissileAttackFrame216
+		s.DefinitionFrames[i] = v.definitions[i].MissileAttackFrame
 	}
 	return s
 }
@@ -274,7 +274,7 @@ func (v *monsterCastArena) prepare(c monsterCastCase) {
 		u.SoundSet = v.voice
 		u.BotPlayerUpdate = v.players[i]
 		v.players[i].BotMonsterUpdate = u
-		v.definitions[i].MissileAttackFrame216 = s.DefinitionFrame
+		v.definitions[i].MissileAttackFrame = s.DefinitionFrame
 		for j := range u.AIStack {
 			h := &u.AIStack[j]
 			h.Action = 0x12345678
@@ -523,7 +523,7 @@ func TestMonsterCastNativeLayoutCABI(t *testing.T) {
 	u := server.MonsterUpdateData{}
 	a := server.AIStackItem{}
 	arg := server.SpellAcceptArg{}
-	want := [24]uintptr{v[0], unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.VelVec), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.Direction2), unsafe.Offsetof(o.UpdateData), unsafe.Sizeof(arg), unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos), unsafe.Sizeof(a), unsafe.Offsetof(a.Args), unsafe.Offsetof(a.Started), unsafe.Offsetof(u.AnimationFrame), unsafe.Offsetof(u.AnimationFrameTicks), unsafe.Offsetof(u.MonsterDef), unsafe.Offsetof(u.SoundSet), unsafe.Offsetof(u.AIStackIndex), unsafe.Offsetof(u.AIStack), unsafe.Offsetof(u.SpellAimAccuracy), unsafe.Offsetof(u.StatusFlags), unsafe.Offsetof(server.PlayerUpdateData{}.BotMonsterUpdate), unsafe.Offsetof(server.MonsterDef{}.MissileAttackFrame216)}
+	want := [24]uintptr{v[0], unsafe.Offsetof(o.ObjClass), unsafe.Offsetof(o.ObjSubClass), unsafe.Offsetof(o.PosVec), unsafe.Offsetof(o.VelVec), unsafe.Offsetof(o.Direction1), unsafe.Offsetof(o.Direction2), unsafe.Offsetof(o.UpdateData), unsafe.Sizeof(arg), unsafe.Offsetof(arg.Obj), unsafe.Offsetof(arg.Pos), unsafe.Sizeof(a), unsafe.Offsetof(a.Args), unsafe.Offsetof(a.Started), unsafe.Offsetof(u.AnimationFrame), unsafe.Offsetof(u.AnimationFrameTicks), unsafe.Offsetof(u.MonsterDef), unsafe.Offsetof(u.SoundSet), unsafe.Offsetof(u.AIStackIndex), unsafe.Offsetof(u.AIStack), unsafe.Offsetof(u.SpellAimAccuracy), unsafe.Offsetof(u.StatusFlags), unsafe.Offsetof(server.PlayerUpdateData{}.BotMonsterUpdate), unsafe.Offsetof(server.MonsterDef{}.MissileAttackFrame)}
 	if v != want || v[0] > unsafe.Sizeof(o) {
 		t.Fatal("independent native C/Go layouts differ", v, want)
 	}

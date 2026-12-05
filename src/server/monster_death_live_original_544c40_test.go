@@ -73,9 +73,9 @@ func TestMonsterDeathLiveOriginalNearestControl544C40(t *testing.T) {
 			a, b, c := &MonsterDef{}, &MonsterDef{}, &MonsterDef{}
 			setFn := func(d *MonsterDef, p unsafe.Pointer) {
 				if row.Input.Entry == "dying" {
-					d.DieFunc228 = p
+					d.DieCallback = p
 				} else {
-					d.DeadFunc232 = p
+					d.DeadCallback = p
 				}
 			}
 			setFn(a, fn[row.Input.Initial])
@@ -271,10 +271,10 @@ func TestMonsterDeathLiveUnsupportedCallbacks544C40(t *testing.T) {
 			reason := ""
 			report := func(s string, _ *Object) { reason = s }
 			if strings.HasPrefix(name, "dying") {
-				entry.MonsterDef.DieFunc228 = accepted
+				entry.MonsterDef.DieCallback = accepted
 				missing := strings.HasSuffix(name, "missing-service")
 				if missing {
-					entry.MonsterDef.DieFunc228 = nil
+					entry.MonsterDef.DieCallback = nil
 				}
 				var sound [16]uint32
 				entry.SoundSet = unsafe.Pointer(&sound[0])
@@ -282,16 +282,16 @@ func TestMonsterDeathLiveUnsupportedCallbacks544C40(t *testing.T) {
 				r.AudioEvent = func(uint32, *Object) {
 					events = append(events, "audio")
 					if name == "dying-audio-unknown" {
-						entry.MonsterDef.DieFunc228 = unknown
+						entry.MonsterDef.DieCallback = unknown
 					}
 				}
 				r.ScriptCallback = func(*ScriptCallback, *Object, *Object, ScriptEventType) {
 					events = append(events, "script")
 					if name == "dying-script-unknown" {
-						entry.MonsterDef.DieFunc228 = unknown
+						entry.MonsterDef.DieCallback = unknown
 					}
 					if missing {
-						entry.MonsterDef.DieFunc228 = accepted
+						entry.MonsterDef.DieCallback = accepted
 					}
 				}
 				if missing {
@@ -301,12 +301,12 @@ func TestMonsterDeathLiveUnsupportedCallbacks544C40(t *testing.T) {
 					t.Fatalf("live dying boundary reason=%q events=%v", reason, events)
 				}
 			} else {
-				entry.MonsterDef.DeadFunc232 = accepted
+				entry.MonsterDef.DeadCallback = accepted
 				unit.DamageType = 14
 				unit.ObjSubClass = 0x10000
 				missing := name == "dead-soul-missing-service"
 				if missing {
-					entry.MonsterDef.DeadFunc232 = nil
+					entry.MonsterDef.DeadCallback = nil
 				}
 				late := name == "dead-late-zombie-missing-duration"
 				zombie := false
@@ -320,9 +320,9 @@ func TestMonsterDeathLiveUnsupportedCallbacks544C40(t *testing.T) {
 				r.CreateReleasedSoul = func(*Object) {
 					events = append(events, "soul")
 					if missing {
-						entry.MonsterDef.DeadFunc232 = accepted
+						entry.MonsterDef.DeadCallback = accepted
 					} else if !late {
-						entry.MonsterDef.DeadFunc232 = unknown
+						entry.MonsterDef.DeadCallback = unknown
 					}
 				}
 				if missing {

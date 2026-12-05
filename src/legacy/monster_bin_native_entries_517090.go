@@ -52,7 +52,7 @@ func nox_xxx_servParseMonsterDef_517170(input *C.FILE, name C.nox_monster_bin_na
 		return 0
 	}
 	tokens := monsterBinFileTokens{file: file}
-	if err := loadedMonsterDefs.readDefinition(tokens, GoString((*C.char)(unsafe.Pointer(name))), currentMonsterBinMode()); err != nil {
+	if err := loadedMonsterDefinitions_81B180.readDefinition(tokens, GoString((*C.char)(unsafe.Pointer(name))), currentMonsterBinMode()); err != nil {
 		return 0
 	}
 	return 1

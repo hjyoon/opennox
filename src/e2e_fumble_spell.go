@@ -266,7 +266,7 @@ func (f *e2eFumbleFixture) observeNaturalCast() {
 	head := ud.AIStackHead()
 	if f.naturalCastSeen || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target ||
 		head.ArgU32(0) != uint32(spell.SPELL_FUMBLE) || ud.AnimationFrameTicks != 0 ||
-		uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
+		uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame {
 		e2eError(fmt.Errorf("Fumble did not use the real NPC action/cast-frame gate"))
 		return
 	}

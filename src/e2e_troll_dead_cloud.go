@@ -125,7 +125,7 @@ func (f *e2eTrollCloudFixture) prepare() {
 	noxServer.ObjectsAddPending()
 	f.immuneHP = f.immune.HealthData.Cur
 	if !f.source.SubClass().Has(0x200) || !f.immune.SubClass().Has(0x200) ||
-		f.source.UpdateDataMonster().MonsterDef == nil || f.source.UpdateDataMonster().MonsterDef.DeadFunc232 == nil {
+		f.source.UpdateDataMonster().MonsterDef == nil || f.source.UpdateDataMonster().MonsterDef.DeadCallback == nil {
 		e2eError(fmt.Errorf("stock Troll poison immunity/dead callback is missing"))
 		return
 	}

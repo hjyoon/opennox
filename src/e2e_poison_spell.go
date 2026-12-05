@@ -186,7 +186,7 @@ func (f *e2ePoisonFixture) observeNaturalCast() {
 	head := ud.AIStackHead()
 	if f.naturalSeen || head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target ||
 		head.ArgU32(0) != uint32(spell.SPELL_POISON) || ud.AnimationFrameTicks != 0 ||
-		uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
+		uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame {
 		e2eError(fmt.Errorf("Poison did not use the real NPC animation/cast-frame gate"))
 		return
 	}

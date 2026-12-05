@@ -25,7 +25,7 @@ func TestMonsterActionDeadStart544D80ZombieDurationNearestControl(t *testing.T) 
 	unit := monsterActionTestObject50A910(t)
 	update := unit.UpdateDataMonster()
 	deadFunc := unsafe.Pointer(new(byte))
-	update.MonsterDef = &MonsterDef{DeadFunc232: deadFunc}
+	update.MonsterDef = &MonsterDef{DeadCallback: deadFunc}
 	unit.ObjFlags = object.FlagDead
 	unit.VelVec = types.Ptf(1, 2)
 	unit.ForceVec = types.Ptf(3, 4)

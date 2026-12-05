@@ -466,7 +466,7 @@ func handleMenuEscape_4A18E0(window *gui.Window, ev gui.WindowEvent) gui.WindowE
 
 func freeGameBalanceAndMonsterList_4D1650() {
 	noxServer.Balance.Free()
-	legacy.Nox_xxx_monsterListFree_5174F0()
+	legacy.FreeMonsterDefinitions_5174F0()
 }
 
 func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {

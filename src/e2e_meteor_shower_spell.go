@@ -177,7 +177,7 @@ func (f *e2eMeteorShowerFixture) observeSound(id sound.ID, kind int, owner *serv
 			head := ud.AIStackHead()
 			if head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.units.target ||
 				head.ArgU32(0) != uint32(spell.SPELL_METEOR_SHOWER) || ud.AnimationFrameTicks != 0 ||
-				uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
+				uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame {
 				e2eError(fmt.Errorf("MeteorShower NPC bypassed the natural animation/cast frame"))
 				return
 			}

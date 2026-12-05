@@ -37,7 +37,7 @@ func (s *Server) MonsterActionCast5413B0(unit *Object, mode int, runtime Monster
 	if update.AnimationFrameTicks != 0 || update.MonsterDef == nil {
 		return
 	}
-	if uint32(update.AnimationFrame) != update.MonsterDef.MissileAttackFrame216 {
+	if uint32(update.AnimationFrame) != update.MonsterDef.MissileAttackFrame {
 		if update.AnimationFrame == 1 && update.SoundSet != nil && runtime.AudioEvent != nil {
 			runtime.AudioEvent(*(*uint32)(unsafe.Add(update.SoundSet, 56)), unit)
 		}

@@ -11,6 +11,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/noxcrypt"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/binfile"
@@ -35,134 +36,137 @@ type monsterBinTokens interface {
 	skipLine() error
 }
 
-type monsterBinStore struct {
-	head  *server.MonsterDef
-	free  map[*server.MonsterDef]func()
-	alloc func() (*server.MonsterDef, func())
+type monsterDefinitionStore struct {
+	head                *server.MonsterDef
+	releaseByDefinition map[*server.MonsterDef]func()
+	allocate            func() (*server.MonsterDef, func())
 }
 
-func newMonsterBinStore(allocDef func() (*server.MonsterDef, func())) *monsterBinStore {
-	return &monsterBinStore{
-		free:  make(map[*server.MonsterDef]func()),
-		alloc: allocDef,
+func newMonsterDefinitionStore(allocate func() (*server.MonsterDef, func())) *monsterDefinitionStore {
+	return &monsterDefinitionStore{
+		releaseByDefinition: make(map[*server.MonsterDef]func()),
+		allocate:            allocate,
 	}
 }
 
-var loadedMonsterDefs = newMonsterBinStore(func() (*server.MonsterDef, func()) {
+// GAME.EXE 005174B3 (PE32 file offset 0x1174B3) publishes the head at 0081B180.
+var loadedMonsterDefinitions_81B180 = newMonsterDefinitionStore(func() (*server.MonsterDef, func()) {
 	return alloc.New(server.MonsterDef{})
 })
 
-func (s *monsterBinStore) clear() {
-	for it := s.head; it != nil; {
-		next := it.Next244
-		if free := s.free[it]; free != nil {
-			free()
+func (store *monsterDefinitionStore) clear() {
+	for definition := store.head; definition != nil; {
+		next := definition.Next
+		if release := store.releaseByDefinition[definition]; release != nil {
+			release()
 		}
-		it = next
+		definition = next
 	}
-	s.head = nil
-	clear(s.free)
+	store.head = nil
+	clear(store.releaseByDefinition)
 }
 
-func (s *monsterBinStore) prepend(def *server.MonsterDef, free func()) {
-	def.Next244 = s.head
-	s.head = def
-	s.free[def] = free
+func (store *monsterDefinitionStore) prepend(definition *server.MonsterDef, release func()) {
+	definition.Next = store.head
+	store.head = definition
+	store.releaseByDefinition[definition] = release
 }
 
-func (s *monsterBinStore) findByType(typ uint32) *server.MonsterDef {
-	for it := s.head; it != nil; it = it.Next244 {
-		if it.TypeInd240 == typ {
-			return it
+func (store *monsterDefinitionStore) findByType(thingTypeIndex uint32) *server.MonsterDef {
+	for definition := store.head; definition != nil; definition = definition.Next {
+		if definition.ThingTypeIndex == thingTypeIndex {
+			return definition
 		}
 	}
 	return nil
 }
 
-func (s *monsterBinStore) load(r io.Reader, mode monsterBinMode) error {
-	s.clear()
-	tr := &monsterTokenReader{r: bufio.NewReader(r)}
+func (store *monsterDefinitionStore) load(input io.Reader, mode monsterBinMode) error {
+	store.clear()
+	tokens := &monsterTokenReader{input: bufio.NewReader(input)}
 	for {
-		name, err := tr.next()
+		thingName, err := tokens.next()
 		if errors.Is(err, io.EOF) {
 			return nil
 		} else if err != nil {
-			s.clear()
+			store.clear()
 			return err
 		}
-		if err := s.readDefinition(tr, name, mode); err != nil {
-			s.clear()
+		if err := store.readDefinition(tokens, thingName, mode); err != nil {
+			store.clear()
 			return err
 		}
 	}
 }
 
-func (s *monsterBinStore) readDefinition(tr monsterBinTokens, name string, mode monsterBinMode) (retErr error) {
-	def, free := s.alloc()
-	if def == nil {
+// readDefinition follows GAME.EXE 00517170 (PE32 file offset 0x117170).
+func (store *monsterDefinitionStore) readDefinition(tokens monsterBinTokens, thingName string, mode monsterBinMode) (readErr error) {
+	definition, release := store.allocate()
+	if definition == nil {
 		return errors.New("monster definition allocation failed")
 	}
 	defer func() {
-		if retErr != nil {
-			free()
+		if readErr != nil {
+			release()
 		}
 	}()
-	if err := copyMonsterName(def.Name0[:], name); err != nil {
-		return fmt.Errorf("monster %q: %w", name, err)
+	if err := copyMonsterName(definition.ThingName[:], thingName); err != nil {
+		return fmt.Errorf("monster %q: %w", thingName, err)
 	}
 	for {
-		field, err := tr.next()
-		if errors.Is(err, io.EOF) || strings.EqualFold(field, "END") {
-			s.prepend(def, free)
+		fieldName, err := tokens.next()
+		if errors.Is(err, io.EOF) || strings.EqualFold(fieldName, "END") {
+			store.prepend(definition, release)
 			return nil
 		} else if err != nil {
-			return fmt.Errorf("monster %q: %w", name, err)
+			return fmt.Errorf("monster %q: %w", thingName, err)
 		}
 		if mode.solo {
 			switch {
-			case strings.EqualFold(field, "ARENA"):
-				if err := tr.skipLine(); err != nil && !errors.Is(err, io.EOF) {
-					return fmt.Errorf("monster %q: %w", name, err)
+			case strings.EqualFold(fieldName, "ARENA"):
+				if err := tokens.skipLine(); err != nil && !errors.Is(err, io.EOF) {
+					return fmt.Errorf("monster %q: %w", thingName, err)
 				}
 				continue
-			case strings.EqualFold(field, "SOLO"):
+			case strings.EqualFold(fieldName, "SOLO"):
 				continue
 			}
 		} else if mode.arena {
 			switch {
-			case strings.EqualFold(field, "SOLO"):
-				if err := tr.skipLine(); err != nil && !errors.Is(err, io.EOF) {
-					return fmt.Errorf("monster %q: %w", name, err)
+			case strings.EqualFold(fieldName, "SOLO"):
+				if err := tokens.skipLine(); err != nil && !errors.Is(err, io.EOF) {
+					return fmt.Errorf("monster %q: %w", thingName, err)
 				}
 				continue
-			case strings.EqualFold(field, "ARENA"):
+			case strings.EqualFold(fieldName, "ARENA"):
 				continue
 			}
 		}
-		if fileTokens, ok := tr.(monsterBinFileTokens); ok && strings.EqualFold(field, "MISSILE_NAME") {
-			if err := fileTokens.readMissileName(def.MissileName148[:]); err != nil {
-				return fmt.Errorf("monster %q field %q: %w", name, field, err)
+		if fileTokens, ok := tokens.(monsterBinFileTokens); ok && strings.EqualFold(fieldName, "MISSILE_NAME") {
+			if err := fileTokens.readMissileName(definition.MissileThingName[:]); err != nil {
+				return fmt.Errorf("monster %q field %q: %w", thingName, fieldName, err)
 			}
 			continue
 		}
-		value, err := tr.next()
+		valueToken, err := tokens.next()
 		if err != nil {
-			return fmt.Errorf("monster %q field %q: missing value: %w", name, field, err)
+			return fmt.Errorf("monster %q field %q: missing value: %w", thingName, fieldName, err)
 		}
-		if err := setMonsterDefField(def, field, value); err != nil {
-			return fmt.Errorf("monster %q field %q: %w", name, field, err)
+		if err := applyMonsterDefinitionField(definition, fieldName, valueToken); err != nil {
+			return fmt.Errorf("monster %q field %q: %w", thingName, fieldName, err)
 		}
 	}
 }
 
 type monsterTokenReader struct {
-	r *bufio.Reader
+	input *bufio.Reader
 }
 
-func (r *monsterTokenReader) next() (string, error) {
+// next reads a token consumed by GAME.EXE 00517090 (PE32 file offset 0x117090).
+func (tokens *monsterTokenReader) next() (string, error) {
 	var token []byte
 	for {
-		b, err := r.r.ReadByte()
+		character, err := tokens.input.ReadByte()
 		if err != nil {
 			if errors.Is(err, io.EOF) && len(token) != 0 {
 				return string(token), nil
@@ -172,21 +176,21 @@ func (r *monsterTokenReader) next() (string, error) {
 		// Encrypted Nox text files are block-padded with NUL bytes. GAME.EXE's
 		// 00517090 reader reaches physical EOF without returning that partial
 		// token, so the padding terminates the logical token stream.
-		if b == 0 {
+		if character == 0 {
 			return "", io.EOF
 		}
-		if b == '/' {
-			next, err := r.r.Peek(1)
-			if err == nil && next[0] == '/' {
-				_, _ = r.r.ReadByte()
-				if err := r.skipLine(); err != nil && !errors.Is(err, io.EOF) {
+		if character == '/' {
+			following, err := tokens.input.Peek(1)
+			if err == nil && following[0] == '/' {
+				_, _ = tokens.input.ReadByte()
+				if err := tokens.skipLine(); err != nil && !errors.Is(err, io.EOF) {
 					return "", err
 				}
 				token = token[:0]
 				continue
 			}
 		}
-		if isLegacyTokenSpace(b) {
+		if isLegacyTokenSpace(character) {
 			if len(token) == 0 {
 				continue
 			}
@@ -195,21 +199,22 @@ func (r *monsterTokenReader) next() (string, error) {
 		if len(token) == 255 {
 			return "", errors.New("monster.bin token exceeds 255 bytes")
 		}
-		token = append(token, b)
+		token = append(token, character)
 	}
 }
 
-func (r *monsterTokenReader) skipLine() error {
-	return skipMonsterBinLine(r.r.ReadByte)
+func (tokens *monsterTokenReader) skipLine() error {
+	return skipMonsterBinLine(tokens.input.ReadByte)
 }
 
+// GAME.EXE 00517140 (PE32 file offset 0x117140) consumes through the next LF.
 func skipMonsterBinLine(readByte func() (byte, error)) error {
 	for {
-		b, err := readByte()
+		character, err := readByte()
 		if err != nil {
 			return err
 		}
-		if b == '\n' {
+		if character == '\n' {
 			return nil
 		}
 	}
@@ -231,131 +236,135 @@ func copyMonsterName(dst []byte, value string) error {
 	return nil
 }
 
-func parseMonsterUint32(value string) (uint32, error) {
-	v, err := strconv.ParseInt(value, 10, 32)
+// GAME.EXE 00517306 (PE32 file offset 0x117306) stores the parsed signed integer in 32 bits.
+func parseMonsterIntegerField(valueToken string) (uint32, error) {
+	integer, err := strconv.ParseInt(valueToken, 10, 32)
 	if err != nil {
 		return 0, err
 	}
-	return uint32(int32(v)), nil
+	return uint32(int32(integer)), nil
 }
 
-func parseMonsterFloat32(value string) (float32, error) {
+func parseMonsterFloat32(valueToken string) (float32, error) {
 	// Keep existing syntax and range errors, then reproduce the original
-	// atof/binary32 store at 517322 under startup rounding toward zero.
-	v, err := strconv.ParseFloat(value, 32)
+	// atof/binary32 store at GAME.EXE 00517322 under startup rounding toward zero.
+	parsed, err := strconv.ParseFloat(valueToken, 32)
 	if err != nil {
-		return float32(v), err
+		return float32(parsed), err
 	}
-	wide, _ := strconv.ParseFloat(value, 64)
-	out := float32(wide)
-	if (wide > 0 && float64(out) > wide) || (wide < 0 && float64(out) < wide) {
-		out = math.Nextafter32(out, 0)
+	wideValue, _ := strconv.ParseFloat(valueToken, 64)
+	rounded := float32(wideValue)
+	if (wideValue > 0 && float64(rounded) > wideValue) || (wideValue < 0 && float64(rounded) < wideValue) {
+		rounded = math.Nextafter32(rounded, 0)
 	}
-	return out, nil
+	return rounded, nil
 }
 
-func setMonsterDefField(def *server.MonsterDef, field, value string) error {
-	setUint := func(dst *uint32) error {
-		v, err := parseMonsterUint32(value)
+// applyMonsterDefinitionField uses the keys in the GAME.EXE 005C3980 descriptor table
+// (PE32 file offset 0x1C3980).
+func applyMonsterDefinitionField(definition *server.MonsterDef, fieldName, valueToken string) error {
+	storeInteger := func(destination *uint32) error {
+		parsed, err := parseMonsterIntegerField(valueToken)
 		if err == nil {
-			*dst = v
+			*destination = parsed
 		}
 		return err
 	}
-	setFloat := func(dst *float32) error {
-		v, err := parseMonsterFloat32(value)
+	storeFloat := func(destination *float32) error {
+		parsed, err := parseMonsterFloat32(valueToken)
 		if err == nil {
-			*dst = v
+			*destination = parsed
 		}
 		return err
 	}
-	switch strings.ToUpper(field) {
+	switch strings.ToUpper(fieldName) {
 	case "EXPERIENCE":
-		return setUint(&def.Experience64)
+		return storeInteger(&definition.ExperienceAward)
 	case "HEALTH":
-		return setUint(&def.Health68)
+		return storeInteger(&definition.BaseHealth)
 	case "QUESTHEALTH":
-		return setUint(&def.HealthQuest72)
+		return storeInteger(&definition.QuestHealth)
 	case "SPEED":
-		return setUint(&def.Speed76)
+		return storeInteger(&definition.SpeedSetting)
 	case "RETREAT_RATIO":
-		return setFloat(&def.RetreatRatio80)
+		return storeFloat(&definition.RetreatHealthRatio)
 	case "RESUME_RATIO":
-		return setFloat(&def.ResumeRatio84)
+		return storeFloat(&definition.ResumeHealthRatio)
 	case "FLEE_RANGE":
-		return setFloat(&def.FleeRange88)
+		return storeFloat(&definition.FleeRange)
 	case "STATUS":
-		status, _ := object.ParseMonsterStatusSet(value)
-		def.StatusFlags92 = status
+		status, _ := object.ParseMonsterStatusSet(valueToken)
+		definition.DefaultStatusFlags = status
 		return nil
 	case "RUN_MULTIPLIER":
-		return setFloat(&def.RunMultiplier96)
+		return storeFloat(&definition.RunSpeedMultiplier)
 	case "MOVE_SOUND_FRAME_A":
-		return setUint(&def.MoveSndFrameA100)
+		return storeInteger(&definition.MoveSoundFrameA)
 	case "MOVE_SOUND_FRAME_B":
-		return setUint(&def.MoveSndFrameB104)
+		return storeInteger(&definition.MoveSoundFrameB)
 	case "MELEE_ATTACK_FRAME":
-		return setUint(&def.MeleeAttackFrame108)
+		return storeInteger(&definition.MeleeAttackFrame)
 	case "MELEE_ATTACK_RANGE":
-		return setFloat(&def.MeleeAttackRange112)
+		return storeFloat(&definition.MeleeAttackRange)
 	case "MELEE_ATTACK_DAMAGE":
-		return setUint(&def.MeleeAttackDamage116)
+		return storeInteger(&definition.MeleeAttackDamage)
 	case "MELEE_ATTACK_IMPACT":
-		return setFloat(&def.MeleeAttackImpact120)
+		return storeFloat(&definition.MeleeAttackImpact)
 	case "MELEE_ATTACK_DAMAGE_TYPE":
-		typ, err := object.ParseDamageType(value)
+		damageType, err := object.ParseDamageType(valueToken)
 		if err != nil {
 			return err
 		}
-		def.MeleeAttackDamageType124 = uint32(typ)
+		definition.MeleeAttackDamageType = uint32(damageType)
 		return nil
 	case "MELEE_ATTACK_MIN_DELAY":
-		return setUint(&def.MeleeAttackDelayMin128)
+		return storeInteger(&definition.MeleeAttackMinDelay)
 	case "MELEE_ATTACK_MAX_DELAY":
-		return setUint(&def.MeleeAttackDelayMax132)
+		return storeInteger(&definition.MeleeAttackMaxDelay)
 	case "MELEE_ATTACK_POISON_CHANCE":
-		return setUint(&def.MeleeAttackPoisonChange136)
+		return storeInteger(&definition.MeleeAttackPoisonChance)
 	case "MELEE_ATTACK_POISON_STRENGTH":
-		return setUint(&def.MeleeAttackPoisonStrength140)
+		return storeInteger(&definition.MeleeAttackPoisonStrength)
 	case "MELEE_ATTACK_POISON_MAX":
-		return setUint(&def.MeleeAttackPoisonMax144)
+		return storeInteger(&definition.MeleeAttackPoisonMax)
 	case "MISSILE_NAME":
-		return copyMonsterString(def.MissileName148[:], value)
+		return copyMonsterString(definition.MissileThingName[:], valueToken)
 	case "MISSILE_ATTACK_RANGE":
-		return setFloat(&def.MissileAttackRange212)
+		return storeFloat(&definition.MissileAttackRange)
 	case "MISSILE_ATTACK_FRAME":
-		return setUint(&def.MissileAttackFrame216)
+		return storeInteger(&definition.MissileAttackFrame)
 	case "MISSILE_ATTACK_MIN_DELAY":
-		return setUint(&def.MissileAttackDelayMin220)
+		return storeInteger(&definition.MissileAttackMinDelay)
 	case "MISSILE_ATTACK_MAX_DELAY":
-		return setUint(&def.MissileAttackDelayMax224)
+		return storeInteger(&definition.MissileAttackMaxDelay)
 	case "MELEE_STRIKE_FUNCTION":
-		fn, ok := monsterStrikeFunctions[strings.ToUpper(value)]
+		callback, ok := monsterMeleeStrikeCallbacks[strings.ToUpper(valueToken)]
 		if !ok {
-			return fmt.Errorf("unknown strike function %q", value)
+			return fmt.Errorf("unknown strike function %q", valueToken)
 		}
-		def.MeleeStrikeFunc236 = fn
+		definition.MeleeStrikeCallback = callback
 		return nil
 	case "DIE_FUNCTION":
-		fn, ok := monsterDieFunctions[strings.ToUpper(value)]
+		callback, ok := monsterDieCallbacks[strings.ToUpper(valueToken)]
 		if !ok {
-			return fmt.Errorf("unknown die function %q", value)
+			return fmt.Errorf("unknown die function %q", valueToken)
 		}
-		def.DieFunc228 = fn
+		definition.DieCallback = callback
 		return nil
 	case "DEAD_FUNCTION":
-		fn, ok := monsterDeadFunctions[strings.ToUpper(value)]
+		callback, ok := monsterDeadCallbacks[strings.ToUpper(valueToken)]
 		if !ok {
-			return fmt.Errorf("unknown dead function %q", value)
+			return fmt.Errorf("unknown dead function %q", valueToken)
 		}
-		def.DeadFunc232 = fn
+		definition.DeadCallback = callback
 		return nil
 	default:
 		return fmt.Errorf("unknown field")
 	}
 }
 
-var monsterStrikeFunctions = map[string]unsafe.Pointer{
+// GAME.EXE 00549040 reads the melee strike table at 005CD178.
+var monsterMeleeStrikeCallbacks = map[string]unsafe.Pointer{
 	"NULL":                 nil,
 	"OGRESTRIKE":           monsterCallbackIDs.strikeOgre,
 	"SCORPIONSTRIKE":       monsterCallbackIDs.strikeScorpion,
@@ -370,7 +379,8 @@ var monsterStrikeFunctions = map[string]unsafe.Pointer{
 	"MONSTERSTRIKE":        monsterCallbackIDs.strikeDefault,
 }
 
-var monsterDeadFunctions = map[string]unsafe.Pointer{
+// GAME.EXE 00549180 reads the dead-update table at 005CD1D8.
+var monsterDeadCallbacks = map[string]unsafe.Pointer{
 	"NULL":             nil,
 	"EMBERDEMONDEAD":   monsterCallbackIDs.deadEmberDemon,
 	"DEMONDEAD":        monsterCallbackIDs.deadDemon,
@@ -384,7 +394,8 @@ var monsterDeadFunctions = map[string]unsafe.Pointer{
 	"TROLLDEAD":        monsterCallbackIDs.deadTroll,
 }
 
-var monsterDieFunctions = map[string]unsafe.Pointer{
+// GAME.EXE 005490E0 reads the death table at 005CD230.
+var monsterDieCallbacks = map[string]unsafe.Pointer{
 	"NULL":            nil,
 	"ARCHERDIE":       monsterCallbackIDs.dieArcher,
 	"OGREDIE":         monsterCallbackIDs.dieOgre,
@@ -393,58 +404,75 @@ var monsterDieFunctions = map[string]unsafe.Pointer{
 	"OGREWARLORDDIE":  monsterCallbackIDs.dieOgreWarlord,
 }
 
-func Nox_xxx_loadMonsterBin_517010() int {
-	loadedMonsterDefs.clear()
-	f, err := binfile.BinfileOpen("monster.bin", binfile.ReadOnly)
+// LoadMonsterDefinitions_517010 opens and parses monster.bin, as in GAME.EXE
+// 00517010 (PE32 file offset 0x117010).
+func LoadMonsterDefinitions_517010() int {
+	loadedMonsterDefinitions_81B180.clear()
+	file, err := binfile.BinfileOpen("monster.bin", binfile.ReadOnly)
 	if err != nil {
 		gameLog.Printf("cannot open monster.bin: %v", err)
 		return 0
 	}
-	defer f.Close()
-	if err := f.SetKey(23); err != nil {
+	defer file.Close()
+	if err := file.SetKey(crypt.MonsterBin); err != nil {
 		gameLog.Printf("cannot decrypt monster.bin: %v", err)
 		return 0
 	}
-	if err := loadedMonsterDefs.load(f, currentMonsterBinMode()); err != nil {
+	if err := loadedMonsterDefinitions_81B180.load(file, currentMonsterBinMode()); err != nil {
 		gameLog.Printf("cannot parse monster.bin: %v", err)
 		return 0
 	}
 	return 1
 }
 
-func nox_xxx_monsterListFree_5174F0_native() {
-	loadedMonsterDefs.clear()
+// FreeMonsterDefinitions_5174F0 releases the loaded list in link order, as in
+// GAME.EXE 005174F0 (PE32 file offset 0x1174F0).
+func FreeMonsterDefinitions_5174F0() {
+	loadedMonsterDefinitions_81B180.clear()
 }
 
-func nox_xxx_monsterList_517520_native() int {
-	for it := loadedMonsterDefs.head; it != nil; it = it.Next244 {
-		name := GoStringS(it.Name0[:])
-		it.TypeInd240 = uint32(GetServer().S().Types.IndByID(name))
-		if it.TypeInd240 == 0 {
-			gameLog.Printf("cannot resolve monster object type %q", name)
-			loadedMonsterDefs.clear()
+// ResolveMonsterDefinitionTypes_517520 resolves each ThingName after the object
+// types load. GAME.EXE 00517520 (PE32 file offset 0x117520) frees the list if a
+// name is missing.
+func ResolveMonsterDefinitionTypes_517520() int {
+	for definition := loadedMonsterDefinitions_81B180.head; definition != nil; definition = definition.Next {
+		thingName := GoStringS(definition.ThingName[:])
+		definition.ThingTypeIndex = uint32(GetServer().S().Types.IndByID(thingName))
+		if definition.ThingTypeIndex == 0 {
+			gameLog.Printf("cannot resolve monster object type %q", thingName)
+			loadedMonsterDefinitions_81B180.clear()
 			return 0
 		}
 	}
 	return 1
 }
 
-func nox_xxx_monsterDefByTT_517560_native(typ int) *server.MonsterDef {
-	return loadedMonsterDefs.findByType(uint32(typ))
+// MonsterDefinitionByType_517560 finds the definition for a Thing type index,
+// as in GAME.EXE 00517560 (PE32 file offset 0x117560).
+func MonsterDefinitionByType_517560(thingTypeIndex int) *server.MonsterDef {
+	return loadedMonsterDefinitions_81B180.findByType(uint32(thingTypeIndex))
 }
 
-func Nox_xxx_monsterDefByTT_517560(typ int) *server.MonsterDef {
-	return nox_xxx_monsterDefByTT_517560_native(typ)
+// Deprecated: Use LoadMonsterDefinitions_517010.
+func Nox_xxx_loadMonsterBin_517010() int {
+	return LoadMonsterDefinitions_517010()
 }
 
-func Nox_xxx_monsterAutoSpells_54C0C0(u *server.Object) {
-	GetServer().S().MonsterAutoSpells54C0C0(u)
-}
-
-func Nox_xxx_monsterList_517520() int {
-	return nox_xxx_monsterList_517520_native()
-}
-
+// Deprecated: Use FreeMonsterDefinitions_5174F0.
 func Nox_xxx_monsterListFree_5174F0() {
-	nox_xxx_monsterListFree_5174F0_native()
+	FreeMonsterDefinitions_5174F0()
+}
+
+// Deprecated: Use ResolveMonsterDefinitionTypes_517520.
+func Nox_xxx_monsterList_517520() int {
+	return ResolveMonsterDefinitionTypes_517520()
+}
+
+// Deprecated: Use MonsterDefinitionByType_517560.
+func Nox_xxx_monsterDefByTT_517560(thingTypeIndex int) *server.MonsterDef {
+	return MonsterDefinitionByType_517560(thingTypeIndex)
+}
+
+func Nox_xxx_monsterAutoSpells_54C0C0(monster *server.Object) {
+	GetServer().S().MonsterAutoSpells54C0C0(monster)
 }

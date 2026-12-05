@@ -144,7 +144,7 @@ func TestMonsterDyingStartOriginalNative544C40(t *testing.T) {
 				if n == 0 {
 					id = row.Input.Callback
 				}
-				p.Definitions[n].DieFunc228 = functions[id]
+				p.Definitions[n].DieCallback = functions[id]
 			}
 			for n := range p.Sounds {
 				for i := range p.Sounds[n] {
@@ -181,7 +181,7 @@ func TestMonsterDyingStartOriginalNative544C40(t *testing.T) {
 				}
 				for i := range p.Definitions {
 					var ok bool
-					v.Callbacks[i], ok = functionIDs[p.Definitions[i].DieFunc228]
+					v.Callbacks[i], ok = functionIDs[p.Definitions[i].DieCallback]
 					if !ok {
 						t.Fatal("unknown callback identity")
 					}
@@ -209,16 +209,16 @@ func TestMonsterDyingStartOriginalNative544C40(t *testing.T) {
 					alternate.MonsterDef = &p.Definitions[1]
 				}
 				if a == "entry-function" {
-					entry.MonsterDef.DieFunc228 = functions[value]
+					entry.MonsterDef.DieCallback = functions[value]
 				}
 				if a == "function-A" {
-					p.Definitions[0].DieFunc228 = functions[value]
+					p.Definitions[0].DieCallback = functions[value]
 				}
 				if a == "function-B" || a == "all" {
-					p.Definitions[1].DieFunc228 = functions[value]
+					p.Definitions[1].DieCallback = functions[value]
 				}
 				if a == "function-C" {
-					p.Definitions[2].DieFunc228 = functions[value]
+					p.Definitions[2].DieCallback = functions[value]
 				}
 				if a == "entry-sound" || a == "all" {
 					entry.SoundSet = soundPointers[1]
@@ -288,7 +288,7 @@ func TestMonsterDyingStartOriginalNative544C40(t *testing.T) {
 				ud.ScriptDeath = ScriptCallback{Flags: v.ScriptFlags, Func: v.ScriptFunc}
 			}
 			for i, id := range want.Callbacks {
-				expected.Definitions[i].DieFunc228 = functions[id]
+				expected.Definitions[i].DieCallback = functions[id]
 			}
 			expected.Sounds = want.Sounds
 			raw := func(v *guarded) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(v)), int(unsafe.Sizeof(*v))) }

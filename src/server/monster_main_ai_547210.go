@@ -224,7 +224,7 @@ func (s *Server) monsterMainPassiveRetreatStackNoop547210(unit *Object, update *
 	if update.AIStackIndex < 0 || !update.HasAction(ai.ACTION_RETREAT) ||
 		unit.Buffs != 0 || update.Aggression >= monsterMainPassiveAggressionLimit547210 ||
 		update.StatusFlags.HasAny(object.MonStatusCanCastSpells|object.MonStatusCanBlock|object.MonStatusBot) ||
-		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
+		update.MonsterDef == nil || update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0 ||
 		!s.monsterMainConversationImpossible547210(unit, update) {
 		return false
 	}
@@ -253,7 +253,7 @@ func (s *Server) monsterMainPassiveRetreatRoamTrackingRuntime547210(unit *Object
 	if update.AIStackIndex < 0 || !update.HasAction(ai.ACTION_RETREAT) ||
 		unit.Buffs != 0 || update.Aggression >= monsterMainPassiveAggressionLimit547210 ||
 		update.StatusFlags.HasAny(object.MonStatusCanCastSpells|object.MonStatusCanBlock|object.MonStatusBot) ||
-		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
+		update.MonsterDef == nil || update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0 ||
 		!unit.ObjFlags.Has(object.FlagEnabled) || unit.ObjFlags.Has(object.FlagDestroyed) ||
 		!s.monsterMainConversationImpossible547210(unit, update) {
 		return false
@@ -433,7 +433,7 @@ func (s *Server) monsterMainActiveCombatStable547210(unit *Object, update *Monst
 		unit.Buffs != 0 || update.CurrentEnemy == nil || update.MonsterDef == nil ||
 		update.StatusFlags&^(object.MonStatusAlert|object.MonStatusRunning|object.MonStatusInjured) != 0 ||
 		update.WeaponEquipFlags != 0 || update.ArmorEquipFlags != 0 ||
-		update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
+		update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0 ||
 		!s.monsterMainConversationImpossible547210(unit, update) ||
 		update.Aggression <= monsterMainActiveAggressionLimit547210 ||
 		update.FleeRange != 0 {
@@ -551,7 +551,7 @@ func (s *Server) monsterMainActiveStable547210(unit *Object, update *MonsterUpda
 		return false
 	}
 	if noxflags.HasGame(noxflags.GameModeCoop) &&
-		update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 &&
+		update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0 &&
 		s.monsterMainHasNearbyMissile547210(unit, 100) {
 		return false
 	}
@@ -586,7 +586,7 @@ func (s *Server) monsterMainPassiveCasterNoop547210(unit *Object, update *Monste
 		update.Aggression >= monsterMainPassiveAggressionLimit547210 ||
 		!update.StatusFlags.Has(object.MonStatusCanCastSpells) ||
 		update.StatusFlags.Has(object.MonStatusBot) ||
-		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 {
+		update.MonsterDef == nil || update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0 {
 		return false
 	}
 	if unit.ObjSubClass.AsMonster().Has(object.MonsterNPC) {
@@ -669,7 +669,7 @@ func (s *Server) monsterMainScriptedFaceNoop547210(unit *Object, update *Monster
 		!s.monsterMainConversationImpossible547210(unit, update) ||
 		update.Aggression >= monsterMainPassiveAggressionLimit547210 ||
 		update.StatusFlags.HasAny(object.MonStatusCanCastSpells|object.MonStatusBot) ||
-		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 {
+		update.MonsterDef == nil || update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0 {
 		return false
 	}
 	if unit.ObjSubClass.AsMonster().Has(object.MonsterNPC) {
@@ -703,7 +703,7 @@ func (s *Server) monsterMainAmbientIdleNoop547210(unit *Object, update *MonsterU
 	if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_IDLE ||
 		unit.Buffs != 0 || update.StatusFlags != 0 ||
 		update.WeaponEquipFlags != 0 || update.ArmorEquipFlags != 0 ||
-		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
+		update.MonsterDef == nil || update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0 ||
 		unit.ObjSubClass.AsMonster().Has(object.MonsterNPC) ||
 		!s.monsterMainConversationImpossible547210(unit, update) ||
 		update.Aggression <= monsterMainPassiveAggressionLimit547210 || update.Aggression >= 0.33000001 {
@@ -740,7 +740,7 @@ func (s *Server) monsterMainLowAggressionRandomWalkNoop547210(unit *Object, upda
 	if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_RANDOM_WALK ||
 		unit.Buffs != 0 || update.StatusFlags != 0 ||
 		update.WeaponEquipFlags != 0 || update.ArmorEquipFlags != 0 ||
-		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
+		update.MonsterDef == nil || update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0 ||
 		!unit.ObjFlags.Has(object.FlagEnabled) || unit.ObjFlags.HasAny(object.FlagDead|object.FlagDestroyed) ||
 		!s.monsterMainConversationImpossible547210(unit, update) ||
 		update.Aggression <= monsterMainPassiveAggressionLimit547210 || update.Aggression >= 0.33000001 ||
@@ -778,7 +778,7 @@ func (s *Server) monsterMainDialogNoop547210(unit *Object, update *MonsterUpdate
 		update.StatusFlags&^object.MonStatusCanSeeFriends != 0 ||
 		update.WeaponEquipFlags != 0 || update.ArmorEquipFlags != 0 ||
 		unit.InvFirstItem != nil || update.MonsterDef == nil ||
-		update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
+		update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0 ||
 		update.Aggression >= monsterMainPassiveAggressionLimit547210 {
 		return false
 	}
@@ -801,7 +801,7 @@ func (s *Server) monsterMainWaitNoop547210(unit *Object, update *MonsterUpdateDa
 		unit.Buffs != 0 ||
 		update.StatusFlags != 0 || update.WeaponEquipFlags != 0 || update.ArmorEquipFlags != 0 ||
 		unit.InvFirstItem != nil || update.MonsterDef == nil ||
-		update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
+		update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0 ||
 		!s.monsterMainConversationImpossible547210(unit, update) {
 		return false
 	}
@@ -835,7 +835,7 @@ func (s *Server) monsterMainWaitNoop547210(unit *Object, update *MonsterUpdateDa
 func (s *Server) monsterMainRoamTracking547210(unit *Object, update *MonsterUpdateData) bool {
 	if update.AIStackIndex != 0 || update.AIStack[0].Type() != ai.ACTION_ROAM ||
 		unit.Buffs != 0 || update.StatusFlags != 0 ||
-		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0 ||
+		update.MonsterDef == nil || update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0 ||
 		unit.ObjSubClass.AsMonster().Has(object.MonsterNPC) ||
 		!unit.ObjFlags.Has(object.FlagEnabled) || unit.ObjFlags.Has(object.FlagDestroyed) ||
 		!s.monsterMainConversationImpossible547210(unit, update) ||
@@ -951,7 +951,7 @@ func (s *Server) monsterMainPassiveNoopCore547210(unit *Object, update *MonsterU
 		return false
 	}
 	if unit.Buffs != 0 ||
-		(update.MonsterDef != nil && update.MonsterDef.StatusFlags92&object.MonStatusCanDodge != 0) ||
+		(update.MonsterDef != nil && update.MonsterDef.DefaultStatusFlags&object.MonStatusCanDodge != 0) ||
 		!(update.Aggression < monsterMainPassiveAggressionLimit547210) {
 		return false
 	}
@@ -1013,7 +1013,7 @@ func (s *Server) MonsterMainPassiveShopkeeper547210(unit *Object) bool {
 		(update.AIStack[0].Type() != ai.ACTION_IDLE && update.AIStack[0].Type() != ai.ACTION_GUARD) ||
 		update.CurrentEnemy != nil || update.StatusFlags != 0 ||
 		update.WeaponEquipFlags != 0 || update.ArmorEquipFlags != 0 ||
-		update.MonsterDef == nil || update.MonsterDef.StatusFlags92&8 != 0 {
+		update.MonsterDef == nil || update.MonsterDef.DefaultStatusFlags&8 != 0 {
 		return false
 	}
 	health := unit.HealthData

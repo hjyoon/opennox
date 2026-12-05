@@ -253,7 +253,7 @@ func (s *Server) CharmFinish5013E0(record *DurSpell, runtime CharmRuntime5011F0)
 			return definition == nil
 		},
 		monsterQuestMax: func(definition *MonsterDef) uint16 {
-			return uint16(definition.HealthQuest72)
+			return uint16(definition.QuestHealth)
 		},
 		storeHealthMax: func(obj *Object, maximum uint16) {
 			obj.HealthData.Max = maximum

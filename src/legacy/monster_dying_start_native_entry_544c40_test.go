@@ -89,7 +89,7 @@ func dyingStartNativeFixture544C40(t *testing.T, entry, soundIndex, callback int
 		if n == 0 {
 			id = callback
 		}
-		p.Definitions[n].DieFunc228 = functions[id]
+		p.Definitions[n].DieCallback = functions[id]
 	}
 	for n := range p.Sounds {
 		for i := range p.Sounds[n] {
@@ -116,7 +116,7 @@ func dyingStartNativeFixture544C40(t *testing.T, entry, soundIndex, callback int
 }
 
 func dyingStartStockFunctions544C40() [6]unsafe.Pointer {
-	return [6]unsafe.Pointer{nil, monsterDieFunctions["SWORDSMANDIE"], monsterDieFunctions["URCHINSHAMANDIE"], monsterDieFunctions["ARCHERDIE"], monsterDieFunctions["OGREDIE"], monsterDieFunctions["OGREWARLORDDIE"]}
+	return [6]unsafe.Pointer{nil, monsterDieCallbacks["SWORDSMANDIE"], monsterDieCallbacks["URCHINSHAMANDIE"], monsterDieCallbacks["ARCHERDIE"], monsterDieCallbacks["OGREDIE"], monsterDieCallbacks["OGREWARLORDDIE"]}
 }
 
 func TestMonsterDyingStartNextPublicCNative544C40(t *testing.T) {

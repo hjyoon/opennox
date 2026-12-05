@@ -17,7 +17,7 @@ func monsterMainDodgeFixture547210(t *testing.T) (*Server, *Object, *MonsterUpda
 	s.Rand.init(nil) // this unit fixture starts with a zero-value server
 	noxflags.SetGame(noxflags.GameModeCoop)
 	update.Aggression = 0.5
-	update.MonsterDef.StatusFlags92 = object.MonStatusCanDodge
+	update.MonsterDef.DefaultStatusFlags = object.MonStatusCanDodge
 	runtime.TestShield = func(*Object) int { return 1 }
 	return s, unit, update, runtime
 }
@@ -111,8 +111,8 @@ func TestMonsterMainDodge547210EntryCachedDefinitionAndLiveGates(t *testing.T) {
 			want := mode == "cached-definition"
 			switch mode {
 			case "live-definition-only":
-				cached.MonsterDef.StatusFlags92 = 0
-				live.MonsterDef.StatusFlags92 = object.MonStatusCanDodge
+				cached.MonsterDef.DefaultStatusFlags = 0
+				live.MonsterDef.DefaultStatusFlags = object.MonStatusCanDodge
 			case "live-passive":
 				live.Aggression = math.Nextafter32(monsterMainPassiveAggressionLimit547210, 0)
 			case "live-unordered":
@@ -168,9 +168,9 @@ func TestMonsterMainDodge547210OriginalRejections(t *testing.T) {
 			case "nil-definition":
 				update.MonsterDef = nil
 			case "other-definition-flag":
-				update.MonsterDef.StatusFlags92 = object.MonStatusCanBlock
+				update.MonsterDef.DefaultStatusFlags = object.MonStatusCanBlock
 			case "update-status-only":
-				update.MonsterDef.StatusFlags92 = 0
+				update.MonsterDef.DefaultStatusFlags = 0
 				update.StatusFlags = object.MonStatusCanDodge
 			case "dodge-head", "dodge-below-wait":
 				update.AIStack[0].Action = uint32(ai.ACTION_DODGE)
@@ -264,7 +264,7 @@ func TestMonsterMainDodge547210ProbeMutationDoesNotRecheckAdmission(t *testing.T
 				case "confused":
 					unit.Buffs = 1 << ENCHANT_CONFUSED
 				case "definition":
-					cached.MonsterDef.StatusFlags92 = 0
+					cached.MonsterDef.DefaultStatusFlags = 0
 				case "existing-dodge":
 					cached.AIStack[0].Action = uint32(ai.ACTION_DODGE)
 				case "replacement-update":

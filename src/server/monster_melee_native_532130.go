@@ -70,7 +70,7 @@ func monsterMeleeStartNative532130(unit *Object, state MonsterMeleeBlockerState5
 	if frame < update.NextAttackFrame {
 		item := hooks.push(ai.DEPENDENCY_OBJECT_CLOSER_THAN)
 		if item != nil {
-			rangeValue := pointOnLineSpill57C8A0(float64(update.MonsterDef.MeleeAttackRange112) * float64(float32(1.2)))
+			rangeValue := pointOnLineSpill57C8A0(float64(update.MonsterDef.MeleeAttackRange) * float64(float32(1.2)))
 			item.Args[0] = uintptr(math.Float32bits(rangeValue))
 			item.Args[2] = uintptr(unsafe.Pointer(update.CurrentEnemy))
 		}
@@ -132,7 +132,7 @@ func monsterMeleeStartNative532130(unit *Object, state MonsterMeleeBlockerState5
 	}
 	unit.StateFrame = hooks.frame()
 	definition := update.MonsterDef
-	delay := hooks.random(int(int32(definition.MeleeAttackDelayMin128)), int(int32(definition.MeleeAttackDelayMax132)))
+	delay := hooks.random(int(int32(definition.MeleeAttackMinDelay)), int(int32(definition.MeleeAttackMaxDelay)))
 	update.NextAttackFrame = hooks.frame() + uint32(delay)
 	set := monsterMeleeSoundSet424300(unit)
 	if set != nil && hooks.audio != nil {
@@ -162,14 +162,14 @@ func monsterMeleeUpdateNative532440(unit *Object, hooks monsterActionMeleeUpdate
 		return uintptr(result), true
 	}
 	definition := update.MonsterDef
-	strike := definition.MeleeStrikeFunc236
+	strike := definition.MeleeStrikeCallback
 	if strike == nil {
 		return uintptr(byte(hooks.pop())), true
 	}
 	if hooks.canStrike == nil || !hooks.canStrike(strike) || hooks.strike == nil {
 		return 0, false
 	}
-	if uint32(update.AnimationFrame) == definition.MeleeAttackFrame108 && update.AnimationFrameTicks == 0 {
+	if uint32(update.AnimationFrame) == definition.MeleeAttackFrame && update.AnimationFrameTicks == 0 {
 		hit := hooks.strike(unit, strike)
 		set := monsterMeleeSoundSet424300(unit)
 		if set != nil && hooks.audio != nil {

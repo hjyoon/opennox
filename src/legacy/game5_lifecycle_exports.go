@@ -16,21 +16,21 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// game5MonsterFunction keeps function pointers in the native MonsterDef
-// fields. The old public entries wrote them through fixed PE32 offsets.
-func game5MonsterFunction(def *server.MonsterDef, name string, table map[string]unsafe.Pointer, field *unsafe.Pointer) C.int {
-	if def == nil {
+// setMonsterDefinitionCallback writes the slot used by the GAME.EXE setters
+// at 00549040, 005490E0 and 00549180.
+func setMonsterDefinitionCallback(definition *server.MonsterDef, name string, callbacks map[string]unsafe.Pointer, destination *unsafe.Pointer) C.int {
+	if definition == nil {
 		return 0
 	}
 	if strings.EqualFold(name, "NULL") {
-		*(*uintptr)(unsafe.Pointer(field)) = 0
+		*(*uintptr)(unsafe.Pointer(destination)) = 0
 		return 1
 	}
-	fn, ok := table[name]
+	callback, ok := callbacks[name]
 	if !ok {
 		return 0
 	}
-	*(*uintptr)(unsafe.Pointer(field)) = uintptr(fn)
+	*(*uintptr)(unsafe.Pointer(destination)) = uintptr(callback)
 	return 1
 }
 
@@ -39,8 +39,8 @@ func nox_xxx_monsterLoadStrikeFn_549040(raw unsafe.Pointer, name *C.char) C.int 
 	if raw == nil || name == nil {
 		return 0
 	}
-	def := (*server.MonsterDef)(raw)
-	return game5MonsterFunction(def, GoString(name), monsterStrikeFunctions, &def.MeleeStrikeFunc236)
+	definition := (*server.MonsterDef)(raw)
+	return setMonsterDefinitionCallback(definition, GoString(name), monsterMeleeStrikeCallbacks, &definition.MeleeStrikeCallback)
 }
 
 //export nox_xxx_monsterLoadDieFn_5490E0
@@ -48,8 +48,8 @@ func nox_xxx_monsterLoadDieFn_5490E0(raw unsafe.Pointer, name *C.char) C.int {
 	if raw == nil || name == nil {
 		return 0
 	}
-	def := (*server.MonsterDef)(raw)
-	return game5MonsterFunction(def, GoString(name), monsterDieFunctions, &def.DieFunc228)
+	definition := (*server.MonsterDef)(raw)
+	return setMonsterDefinitionCallback(definition, GoString(name), monsterDieCallbacks, &definition.DieCallback)
 }
 
 //export nox_xxx_monsterLoadDeadFn_549180
@@ -57,8 +57,8 @@ func nox_xxx_monsterLoadDeadFn_549180(raw unsafe.Pointer, name *C.char) C.int {
 	if raw == nil || name == nil {
 		return 0
 	}
-	def := (*server.MonsterDef)(raw)
-	return game5MonsterFunction(def, GoString(name), monsterDeadFunctions, &def.DeadFunc232)
+	definition := (*server.MonsterDef)(raw)
+	return setMonsterDefinitionCallback(definition, GoString(name), monsterDeadCallbacks, &definition.DeadCallback)
 }
 
 //export nox_xxx_monsterMainAIFn_547210

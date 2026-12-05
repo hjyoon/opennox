@@ -151,7 +151,7 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 					t.Fatal("native links must exceed 4 GiB")
 				}
 			}
-			p.Definitions[0].StatusFlags92, p.Definitions[1].StatusFlags92 = row.Input.Delete, row.Input.AlternateDelete
+			p.Definitions[0].DefaultStatusFlags, p.Definitions[1].DefaultStatusFlags = row.Input.Delete, row.Input.AlternateDelete
 			expected := *p
 			s := new(Server)
 			s.SetFrame(row.Input.Frame)
@@ -192,7 +192,7 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 				if index < 0 {
 					t.Fatal("unexpected current update identity")
 				}
-				return deadUpdateOriginalState544EC0{Update: index, UpdateNil: unit.Update == nil, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Position: [2]float32{unit.PosVec.X, unit.PosVec.Y}, Frame: s.Frame(), Updates: [2]deadUpdateOriginalView544EC0{view(&p.Updates[0]), view(&p.Updates[1])}, Definitions: [2]object.MonsterStatus{p.Definitions[0].StatusFlags92, p.Definitions[1].StatusFlags92}}
+				return deadUpdateOriginalState544EC0{Update: index, UpdateNil: unit.Update == nil, Class: uint32(unit.ObjClass), Subclass: uint32(unit.ObjSubClass), Flags: uint32(unit.ObjFlags), Position: [2]float32{unit.PosVec.X, unit.PosVec.Y}, Frame: s.Frame(), Updates: [2]deadUpdateOriginalView544EC0{view(&p.Updates[0]), view(&p.Updates[1])}, Definitions: [2]object.MonsterStatus{p.Definitions[0].DefaultStatusFlags, p.Definitions[1].DefaultStatusFlags}}
 			}
 			mutate := func(stage string) {
 				m := row.Input.Mutation
@@ -218,10 +218,10 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 					p.Updates[0].MonsterDef = &p.Definitions[1]
 				}
 				if a == "primary-delete" || a == "all" {
-					p.Definitions[0].StatusFlags92 = object.MonsterStatus(value)
+					p.Definitions[0].DefaultStatusFlags = object.MonsterStatus(value)
 				}
 				if a == "alternate-delete" || a == "all" {
-					p.Definitions[1].StatusFlags92 = object.MonsterStatus(value)
+					p.Definitions[1].DefaultStatusFlags = object.MonsterStatus(value)
 				}
 				if a == "frame" || a == "all" {
 					s.SetFrame(value)
@@ -299,7 +299,7 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 				}
 			}
 			for i, v := range want.Definitions {
-				expected.Definitions[i].StatusFlags92 = v
+				expected.Definitions[i].DefaultStatusFlags = v
 			}
 			raw := func(v *guarded) []byte { return unsafe.Slice((*byte)(unsafe.Pointer(v)), int(unsafe.Sizeof(*v))) }
 			if !bytes.Equal(raw(p), raw(&expected)) {

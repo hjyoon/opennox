@@ -368,10 +368,10 @@ func monsterGeneratorSpawn54F070(
 	if spawned.HealthData != nil {
 		if monster.MonsterDef != nil {
 			spawned.HealthData.Cur = uint16(deps.floatToInt(float32(
-				deps.healthFactor() * float64(int32(monster.MonsterDef.HealthQuest72)),
+				deps.healthFactor() * float64(int32(monster.MonsterDef.QuestHealth)),
 			)))
 			spawned.HealthData.Max = uint16(deps.floatToInt(float32(
-				deps.healthFactor() * float64(int32(monster.MonsterDef.HealthQuest72)),
+				deps.healthFactor() * float64(int32(monster.MonsterDef.QuestHealth)),
 			)))
 		} else if health := deps.typeHealth(spawned); health != nil {
 			spawned.HealthData.Cur = uint16(deps.floatToInt(float32(

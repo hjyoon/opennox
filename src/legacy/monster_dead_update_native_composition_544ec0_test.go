@@ -118,7 +118,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 	}
 	definition, free := alloc.NewHigh(server.MonsterDef{})
 	defer free()
-	*definition = server.MonsterDef{StatusFlags92: object.MonsterStatus(delete)}
+	*definition = server.MonsterDef{DefaultStatusFlags: object.MonsterStatus(delete)}
 	waypoints, freeWaypoints := alloc.MakeHigh([]server.Waypoint{}, 16)
 	defer freeWaypoints()
 	update.MonsterDef = definition

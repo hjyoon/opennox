@@ -115,7 +115,7 @@ func TestMonsterConfusedOriginalNative545140(t *testing.T) {
 			p.Updates[1].StatusFlags = object.MonStatusRunning
 			p.Updates[0].MonsterDef, p.Updates[1].MonsterDef = &p.Definitions[0], &p.Definitions[2]
 			for i, bits := range []uint32{c.Multiplier, 0x40500000, 0x3f400000} {
-				p.Definitions[i].RunMultiplier96 = math.Float32frombits(bits)
+				p.Definitions[i].RunSpeedMultiplier = math.Float32frombits(bits)
 			}
 			if unsafe.Sizeof(uintptr(0)) == 8 {
 				for _, ptr := range []unsafe.Pointer{unit.CObj(), unsafe.Pointer(&p.Updates[0]), unsafe.Pointer(&p.Updates[1]), unsafe.Pointer(&p.Definitions[0])} {
@@ -147,7 +147,7 @@ func TestMonsterConfusedOriginalNative545140(t *testing.T) {
 					}
 				}
 				for i := range p.Definitions {
-					v.Multipliers[i] = math.Float32bits(p.Definitions[i].RunMultiplier96)
+					v.Multipliers[i] = math.Float32bits(p.Definitions[i].RunSpeedMultiplier)
 				}
 				for i := range p.Items {
 					v.Items[i][0] = p.Items[i].Action
@@ -204,9 +204,9 @@ func TestMonsterConfusedOriginalNative545140(t *testing.T) {
 					p.Updates[1].MonsterDef = &p.Definitions[n]
 				}
 				if a == "run-multiplier" || a == "all" {
-					p.Definitions[0].RunMultiplier96 = math.Float32frombits(0x3fe00000)
+					p.Definitions[0].RunSpeedMultiplier = math.Float32frombits(0x3fe00000)
 					if n != 0 {
-						p.Definitions[0].RunMultiplier96 = math.Float32frombits(0x3f000001)
+						p.Definitions[0].RunSpeedMultiplier = math.Float32frombits(0x3f000001)
 					}
 				}
 				if a == "speed" || a == "all" {
@@ -329,7 +329,7 @@ func TestMonsterConfusedOriginalNative545140(t *testing.T) {
 				expected.Updates[i].MonsterDef = &p.Definitions[v.Definitions[i]]
 			}
 			for i := range p.Definitions {
-				expected.Definitions[i].RunMultiplier96 = math.Float32frombits(v.Multipliers[i])
+				expected.Definitions[i].RunSpeedMultiplier = math.Float32frombits(v.Multipliers[i])
 			}
 			for i := range p.Items {
 				expected.Items[i].Action = v.Items[i][0]

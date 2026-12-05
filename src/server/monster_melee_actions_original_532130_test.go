@@ -524,12 +524,12 @@ func (f *meleeFixture532130) reset(row *meleeRow532130, control bool) {
 				}
 			}
 		}
-		m.MeleeAttackFrame108 = c.number("strike_frame")
-		m.MeleeAttackRange112 = math.Float32frombits(c.number("range"))
-		m.MeleeAttackDelayMin128 = c.number("delay_min")
-		m.MeleeAttackDelayMax132 = c.number("delay_max")
+		m.MeleeAttackFrame = c.number("strike_frame")
+		m.MeleeAttackRange = math.Float32frombits(c.number("range"))
+		m.MeleeAttackMinDelay = c.number("delay_min")
+		m.MeleeAttackMaxDelay = c.number("delay_max")
 		if c.number("strike_present") != 0 {
-			m.MeleeStrikeFunc236 = unsafe.Pointer(&f.strikeToken.Value)
+			m.MeleeStrikeCallback = unsafe.Pointer(&f.strikeToken.Value)
 		}
 		for j := range f.sounds[i].Value {
 			f.sounds[i].Value[j] = uint32(600 + 100*i + j)

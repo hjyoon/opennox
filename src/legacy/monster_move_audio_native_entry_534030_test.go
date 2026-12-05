@@ -56,7 +56,7 @@ func TestMonsterMoveAudioNextPublicCNative534030(t *testing.T) {
 		var free func()
 		defs[i], free = alloc.NewHigh(server.MonsterDef{})
 		t.Cleanup(free)
-		*defs[i] = server.MonsterDef{MoveSndFrameA100: 1, MoveSndFrameB104: 2}
+		*defs[i] = server.MonsterDef{MoveSoundFrameA: 1, MoveSoundFrameB: 2}
 		sounds[i], free = alloc.NewHigh([32]uint32{})
 		t.Cleanup(free)
 		sounds[i][18] = uint32(sound.SoundHammerMissing)

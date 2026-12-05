@@ -352,7 +352,7 @@ func init() {
 	legacy.TransferMagicWallSave_5000B0 = func(playerUnit *server.Object) int {
 		return noxServer.spells.walls.transferMagicWallSave_5000B0(cryptfile.Global(), playerUnit)
 	}
-	legacy.Nox_xxx_monsterCreateFn_54C480 = nox_xxx_monsterCreateFn_54C480
+	legacy.Nox_xxx_monsterCreateFn_54C480 = initializeMonsterFromDefinition_54C480
 	legacy.SetOptionsButtonEnabled_4A1A40 = setOptionsButtonEnabled_4A1A40
 	legacy.Nox_client_getChatMap_49FF40 = nox_client_getChatMap_49FF40
 	legacy.Nox_xxx_soundPlayerDamageSound_5328B0 = Nox_xxx_soundPlayerDamageSound_5328B0

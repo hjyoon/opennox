@@ -242,7 +242,7 @@ func (f *e2eMutualStatusFixture) observeProjectile() {
 func (f *e2eMutualStatusFixture) observeNatural() {
 	ud, head := f.npc.UpdateDataMonster(), f.npc.UpdateDataMonster().AIStackHead()
 	if head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target || head.ArgU32(0) != uint32(f.id) ||
-		ud.AnimationFrameTicks != 0 || uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
+		ud.AnimationFrameTicks != 0 || uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame {
 		e2eError(fmt.Errorf("status NPC bypassed natural animation/cast frame"))
 		return
 	}

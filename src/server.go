@@ -753,7 +753,7 @@ func (s *Server) newSession() error {
 	if legacy.InitVotePool_5066D0() == 0 {
 		return errors.New("nox_xxx_allocVoteArray_5066D0 failed")
 	}
-	if legacy.Nox_xxx_monsterList_517520() == 0 {
+	if legacy.ResolveMonsterDefinitionTypes_517520() == 0 {
 		return errors.New("nox_xxx_monsterList_517520 failed")
 	}
 	legacy.LoadServerAccessLists_416920()

@@ -49,7 +49,7 @@ func TestMonsterDieCallbackKind54A7D0CoversMonsterBinTable(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			fnc := monsterDieFunctions[test.name]
+			fnc := monsterDieCallbacks[test.name]
 			if fnc == nil {
 				t.Fatal("monster.bin DIE_FUNCTION has no C function pointer")
 			}

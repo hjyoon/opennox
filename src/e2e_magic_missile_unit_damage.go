@@ -167,7 +167,7 @@ func (f *e2eMagicMissileUnitFixture) prepare() {
 				ud, head := f.npc.UpdateDataMonster(), f.npc.UpdateDataMonster().AIStackHead()
 				if head == nil || head.Type() != ai.ACTION_CAST_SPELL_ON_OBJECT || head.ArgObj(2) != f.target ||
 					head.ArgU32(0) != uint32(spell.SPELL_MAGIC_MISSILE) || ud.AnimationFrameTicks != 0 ||
-					uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame216 {
+					uint32(ud.AnimationFrame) != ud.MonsterDef.MissileAttackFrame {
 					e2eError(fmt.Errorf("Magic Missile NPC bypassed the natural animation/cast frame"))
 					return
 				}

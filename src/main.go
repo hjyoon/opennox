@@ -51,6 +51,7 @@ func init() {
 
 const (
 	configManualSpellCastDelay = "extensions.spells.manual_cast.timeout"
+	disableMMXOffset_699164    = 0x699164 - 0x5D4594 // Read by GAME.EXE 00430D40.
 )
 
 var (
@@ -320,7 +321,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		noxflags.SetEngine(noxflags.EngineWindowed)
 		nox_enable_audio = 0
 		legacyUnlockSurface = true
-		*memmap.PtrUint32(0x5D4594, 805840) = 1
+		*memmap.PtrUint32(0x5D4594, disableMMXOffset_699164) = 1
 		nox_enable_threads = false
 		mode := image.Point{
 			X: noxDefaultWidth,
@@ -333,7 +334,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		nox_enable_audio = 0
 	}
 	if *fNoMMX {
-		*memmap.PtrUint32(0x5D4594, 805840) = 1
+		*memmap.PtrUint32(0x5D4594, disableMMXOffset_699164) = 1
 	}
 	if *fNoThreads {
 		nox_enable_threads = false

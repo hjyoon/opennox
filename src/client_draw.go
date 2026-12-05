@@ -1280,6 +1280,7 @@ func (c *Client) drawTexturedFloor_481C20(vp *noxrender.Viewport, worldOrigin im
 	worldPixel.Y = worldOrigin.Y + firstRow
 	c.drawPreFloorSprites_4745F0(vp)
 	softLights := !noxflags.HasEngine(noxflags.EngineNoSoftLights)
+	lightMask := floorLightCoefficientMask_430D40()
 	if softLights {
 		for i := range c.tiles.floorLightRamps_84EB20 {
 			c.tiles.floorLightRamps_84EB20[i].row = -1
@@ -1317,7 +1318,7 @@ func (c *Client) drawTexturedFloor_481C20(vp *noxrender.Viewport, worldOrigin im
 						}
 					}
 					ind := pix.PixOffset(spanLeft, screenY)
-					lightCell.X = c.drawTexturedFloorSpan_481C20(worldPixel, lightCell.X, rowInLightCell, spanRight-spanLeft, pix.Pix[ind:])
+					lightCell.X = c.drawTexturedFloorSpan_481C20(worldPixel, lightCell.X, rowInLightCell, spanRight-spanLeft, lightMask, pix.Pix[ind:])
 				}
 			}
 		} else {
@@ -1340,7 +1341,16 @@ func (c *Client) drawTexturedFloor_481C20(vp *noxrender.Viewport, worldOrigin im
 	}
 }
 
-func (c *Client) drawTexturedFloorSpan_481C20(worldPixel image.Point, lightColumn int, rowInLightCell, remainingWidth int, destination []uint16) int {
+func floorLightCoefficientMask_430D40() uint32 {
+	if memmap.Uint32(0x5D4594, disableMMXOffset_699164) != 0 {
+		return ^uint32(0)
+	}
+	// GAME.EXE selects 00480950 on MMX-capable CPUs. Its RGB555 span at
+	// 00480290 takes the high byte of each light coefficient before shading.
+	return 0xff00
+}
+
+func (c *Client) drawTexturedFloorSpan_481C20(worldPixel image.Point, lightColumn, rowInLightCell, remainingWidth int, lightMask uint32, destination []uint16) int {
 	buf := c.tiles.floorPixels
 
 	sourceIndex := (c.tiles.floorBufferByteStride_973CA8/2)*(int(legacy.FloorBufferWrapY_973CCC())+worldPixel.Y-int(legacy.FloorBufferWorldY_973CBC())) + (int(legacy.FloorBufferWrapX_973CC8()) + worldPixel.X - int(legacy.FloorBufferWorldX_973CB8()))
@@ -1389,12 +1399,13 @@ func (c *Client) drawTexturedFloorSpan_481C20(worldPixel image.Point, lightColum
 			out := span[:width]
 			in := buf[sourceIndex : sourceIndex+width]
 			if dr|dg|db == 0 {
+				r, g, b := red&lightMask, green&lightMask, blue&lightMask
 				for i, cl := range in {
-					out[i] = noxrender.ShadeRGB555(cl, red, green, blue)
+					out[i] = noxrender.ShadeRGB555(cl, r, g, b)
 				}
 			} else {
 				for i, cl := range in {
-					out[i] = noxrender.ShadeRGB555(cl, red, green, blue)
+					out[i] = noxrender.ShadeRGB555(cl, red&lightMask, green&lightMask, blue&lightMask)
 					red += dr
 					green += dg
 					blue += db

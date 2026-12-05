@@ -7,6 +7,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
@@ -146,7 +147,7 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 			legacy.SetFloorBufferWorldX_973CB8(firstX - tc.offset)
 			out := make([]uint16, len(tc.pixels)+2)
 			out[0], out[len(out)-1] = sentinel, sentinel
-			cell := c.drawTexturedFloorSpan_481C20(image.Pt(firstX, 0), 0, row, len(tc.pixels), out[1:])
+			cell := c.drawTexturedFloorSpan_481C20(image.Pt(firstX, 0), 0, row, len(tc.pixels), ^uint32(0), out[1:])
 			if cell != tc.cell || !slices.Equal(out[1:len(out)-1], tc.pixels) {
 				t.Fatalf("lit pixels %04x in cell %d, want %04x in cell %d", out[1:len(out)-1], cell, tc.pixels, tc.cell)
 			}
@@ -164,7 +165,7 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 			c.tiles.floorLightRamps_84EB20[i].colors[row] = light
 		}
 		out := make([]uint16, 11)
-		if cell := c.drawTexturedFloorSpan_481C20(image.Pt(firstX, 0), 0, row, len(out), out); cell != 1 {
+		if cell := c.drawTexturedFloorSpan_481C20(image.Pt(firstX, 0), 0, row, len(out), ^uint32(0), out); cell != 1 {
 			t.Fatalf("ended in cell %d, want 1", cell)
 		}
 		for i, got := range out {
@@ -175,4 +176,66 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 			}
 		}
 	})
+}
+
+func TestFloorLightPixelsMatchGAMEEXERenderModes(t *testing.T) {
+	engine := noxflags.GetEngine()
+	disableMMX := memmap.PtrUint32(0x5D4594, disableMMXOffset_699164)
+	savedMMX := *disableMMX
+	sightTables := memmap.Slice(0x973CE0, 0)
+	savedSightTables := slices.Clone(sightTables)
+	x, y := legacy.FloorBufferWorldX_973CB8(), legacy.FloorBufferWorldY_973CBC()
+	dx, dy := legacy.FloorBufferWrapX_973CC8(), legacy.FloorBufferWrapY_973CCC()
+	t.Cleanup(func() {
+		noxflags.ResetEngine()
+		noxflags.SetEngine(engine)
+		*disableMMX = savedMMX
+		copy(sightTables, savedSightTables)
+		legacy.SetFloorBufferWorldX_973CB8(x)
+		legacy.SetFloorBufferWorldY_973CBC(y)
+		legacy.SetFloorBufferWrapX_973CC8(dx)
+		legacy.SetFloorBufferWrapY_973CCC(dy)
+	})
+	noxflags.UnsetEngine(noxflags.EngineNoSoftLights)
+
+	var c Client
+	c.nox_xxx_initSight_485F80()
+	// RGB grid at (1135, 866) in the original arena lighting fixture.
+	pos := image.Pt(1135, 866)
+	c.tiles.lightGridOriginX_85B7C8, c.tiles.lightGridOriginY_85B7CC = 725, 633
+	for i, light := range [...]struct{ top, bottom noxrender.RGB }{
+		{noxrender.RGB{R: 12481792, G: 16224256, B: 14045440}, noxrender.RGB{R: 14515200, G: 15802112, B: 11820800}},
+		{noxrender.RGB{R: 15175936, G: 15222784, B: 14108160}, noxrender.RGB{R: 14352896, G: 14352896, B: 14352896}},
+		{noxrender.RGB{R: 13033472, G: 13828352, B: 10471936}, noxrender.RGB{R: 11972608, G: 11972608, B: 11972608}},
+	} {
+		col := 17 + i
+		c.tiles.lightGrid_853BC0[col][10] = light.top
+		c.tiles.lightGrid_853BC0[col][11] = light.bottom
+		c.updateFloorLightRamp(image.Pt(col, 10))
+	}
+	for i := range 16 {
+		c.tiles.floorPixels = append(c.tiles.floorPixels, uint16((i&31)<<10|((3*i+8)&31)<<5|(17*i+9)&31))
+	}
+	legacy.SetFloorBufferWorldX_973CB8(pos.X)
+	legacy.SetFloorBufferWorldY_973CBC(pos.Y)
+	legacy.SetFloorBufferWrapX_973CC8(0)
+	legacy.SetFloorBufferWrapY_973CCC(0)
+
+	for _, tc := range []struct {
+		name       string
+		disableMMX uint32
+		pixels     [16]uint16
+	}{
+		{"00480950", 0, [16]uint16{0xe7, 0x155, 0x589, 0x9f7, 0xe2a, 0x1298, 0x16ec, 0x1b20, 0x1c0d, 0x1c41, 0x20ae, 0x24e3, 0x2950, 0x2984, 0x2df1, 0x3225}},
+		{"00480BE0", 1, [16]uint16{0xe7, 0x155, 0x589, 0x9f7, 0xe4a, 0x1299, 0x16ec, 0x1b20, 0x1c0d, 0x1c41, 0x20ae, 0x24e3, 0x2950, 0x2d84, 0x2df1, 0x3245}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			*disableMMX = tc.disableMMX
+			var got [16]uint16
+			cell := c.drawTexturedFloorSpan_481C20(pos, 17, 3, len(got), floorLightCoefficientMask_430D40(), got[:])
+			if cell != 18 || got != tc.pixels {
+				t.Fatalf("cell %d, pixels %04x, want cell 18, pixels %04x", cell, got, tc.pixels)
+			}
+		})
+	}
 }

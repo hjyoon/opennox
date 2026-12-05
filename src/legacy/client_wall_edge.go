@@ -106,7 +106,7 @@ func drawWallEdge_480EF0(sprite noxrender.ImageHandle, screenX, screenY int32, s
 						light[i] += uint32(from) * step[i]
 					}
 					start := int(from - skipX)
-					ShadeWallSpan_480860(destination[start:start+count], unsafe.Slice(source, count), count, light[:], step[:])
+					shadeWallSpan_480700(destination[start:start+count], unsafe.Slice(source, count), light, step)
 					repeat += count
 				} else if column >= skipX {
 					// A transparent run starting in the clip contributes its whole
@@ -124,10 +124,20 @@ func drawWallEdge_480EF0(sprite noxrender.ImageHandle, screenX, screenY int32, s
 	return result
 }
 
+func shadeWallSpan_480700(destination, source []uint16, light, lightStep [3]uint32) {
+	// GAME.EXE 00480F2A selects 00480700 on MMX-capable CPUs. Its RGB555
+	// multiplications at 004807C6 and following use the high coefficient byte.
+	shadeWallSpan(destination, source, len(source), light[:], lightStep[:], 0xff00)
+}
+
 // ShadeWallSpan_480860 shades a wall span and advances the caller's light coefficients.
 func ShadeWallSpan_480860(destination, source []uint16, pixelCount int, light, lightStep []uint32) {
+	shadeWallSpan(destination, source, pixelCount, light, lightStep, ^uint32(0))
+}
+
+func shadeWallSpan(destination, source []uint16, pixelCount int, light, lightStep []uint32, lightMask uint32) {
 	for i := 0; i < pixelCount; i++ {
-		destination[i] = noxrender.ShadeRGB555(source[i], light[0], light[1], light[2])
+		destination[i] = noxrender.ShadeRGB555(source[i], light[0]&lightMask, light[1]&lightMask, light[2]&lightMask)
 
 		light[0] += lightStep[0]
 		light[1] += lightStep[1]

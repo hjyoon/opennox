@@ -1300,10 +1300,10 @@ func refreshLobbyServerList_4378B0() {
 		return
 	}
 
-	*memmap.PtrUint64(0x5D4594, legacy.LobbyRefreshStartedAtOffset_69B578) = platformTicks()
+	legacy.SetLobbyRefreshStartedAt_69B578(platformTicks())
 	lobbyDiscoveryComplete_69B568 = 0
 	legacy.ClearLobbyServerListRows_4379C0()
-	legacy.LobbyServerDetailsList_69B530().DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	legacy.LobbyServerDetailsList_69B530().DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
 	legacy.ClearLobbyServerList_49FFA0(1)
 	legacy.SetLobbyServerResultCount_69B584(0)
 
@@ -1312,9 +1312,7 @@ func refreshLobbyServerList_4378B0() {
 	noxServer.NetStr.Responded = false
 	go discoverAndPingServers(ctx, noxClient.Log)
 	legacy.SetLobbyRefreshDeferred_69B594(0)
-	legacy.SetLobbyRefreshDeadline_69B570(
-		// next auto-refresh
-		*memmap.PtrUint64(0x5D4594, legacy.LobbyRefreshStartedAtOffset_69B578) + noxWorldRefreshInterval)
+	legacy.SetLobbyRefreshDeadline_69B570(legacy.LobbyRefreshStartedAt_69B578() + noxWorldRefreshInterval)
 }
 
 func collectLobbyDiscoveryResults_438770() {

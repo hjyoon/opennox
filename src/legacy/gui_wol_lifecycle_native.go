@@ -72,7 +72,7 @@ func sub_439D90(x, y C.uint) C.int {
 }
 
 //export sub_43A920
-func sub_43A920() C.int { resetWOLWindowConnection(); return 0 }
+func sub_43A920() C.int { resetLobbyJoinState_43A920(); return 0 }
 
 //export nox_client_guiXxx_43A9D0
-func nox_client_guiXxx_43A9D0() C.int { Nox_client_guiXxx_43A9D0(); return 1 }
+func nox_client_guiXxx_43A9D0() C.int { CloseLobbyBrowser_43A9D0(); return 1 }

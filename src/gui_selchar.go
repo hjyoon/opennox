@@ -160,7 +160,7 @@ func continueOnlineCharacterSelection_43B670() {
 	if legacy.LobbyHostSelectionActive_69B55C() != 0 {
 		dismissActiveDialog_44A400()
 		legacy.Nox_client_xxx_switchChatMap_43B510()
-		legacy.Nox_client_guiXxx_43A9D0()
+		legacy.CloseLobbyBrowser_43A9D0()
 		destroyMenuShell_4A24A0()
 		noxServer.ai.nox_xxx_gameSetAudioFadeoutMb(int(*(*uint32)(unsafe.Pointer(&sst.AudioThreshold))))
 	} else {

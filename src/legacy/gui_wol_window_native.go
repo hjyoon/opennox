@@ -12,6 +12,8 @@ import "C"
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
@@ -82,9 +84,9 @@ func wolWorldTrigger(event int32, senderID int32) {
 
 func wolShowExistingWorld() {
 	SetLobbyJoinPending_69B558(0)
-	anim := legacyPointers.wolWindowAnimation
-	anim.state = C.NOX_GUI_ANIM_IN
-	anim.fnc_done_out = (*[0]byte)(C.sub_438330)
+	anim := asGUIAnim(legacyPointers.wolWindowAnimation)
+	anim.SetState(gui.AnimIn)
+	anim.SlideOutDoneCallback = C.sub_438330
 	sub_43BE40(3)
 	nox_xxx_clientPlaySoundSpecial_452D80(922, 100)
 	nox_window_set_hidden(wolWindows.root, 0)
@@ -120,7 +122,7 @@ func wolBindWorldControls(root *nox_window) {
 		nox_xxx_wnd_46ABB0_go(host, 0)
 	}
 	join := nox_xxx_wndGetChildByID_46B0C0(root, 10003)
-	join.draw_data.field_0 &^= 4
+	asWindow(join).DrawData().StateFlags &^= 4
 	draw := nox_xxx_wndGetChildByID_46B0C0(root, 10046)
 	nox_xxx_wndSetDrawFn_46B340(draw, C.sub_438C80)
 	nox_xxx_wndSetProc_46B2C0(wolWindows.gameList, C.nox_xxx_windowMultiplayerSub_439E70)
@@ -138,7 +140,7 @@ func wolBindListControls(parent, list *nox_window, sliderID, upID, downID int32)
 	nox_xxx_wnd_46B280(up, list)
 	nox_xxx_wnd_46B280(down, list)
 	data.ScrollSlider, data.ScrollUpButton, data.ScrollDownButton = unsafe.Pointer(slider), unsafe.Pointer(up), unsafe.Pointer(down)
-	return slider.field_100
+	return (*nox_window)(unsafe.Pointer(asWindow(slider).LastChildPtr))
 }
 
 func showGameSelectionStateFallback() bool { return nox_game_showGameSel_4379F0() != 0 }
@@ -151,8 +153,9 @@ func nox_game_showGameSel_4379F0() C.int {
 		SetLobbyHostSelectionActive_69B55C(0)
 		SetLobbySelectedRegion_59C574(-1)
 	}
-	clear(memmap.PtrT[[3]uint32](0x5D4594, LobbyRefreshStartedAtOffset_69B578)[:])
-	nox_game_addStateCode_43BDD0(10000)
+	SetLobbyRefreshStartedAt_69B578(0)
+	*memmap.PtrUint32(0x5D4594, lobbyKeepDialogOnResetOffset_69B580) = 0
+	nox_game_addStateCode_43BDD0(int32(client.StateServerList))
 	sub_4A24C0(1)
 	sub_4A1BE0(0)
 	if LobbySelectedRegion_59C574() != -1 {
@@ -175,9 +178,10 @@ func nox_game_showGameSel_4379F0() C.int {
 	if anim == nil {
 		return 0
 	}
-	anim.field_0 = 10000
-	anim.field_12 = (*[0]byte)(C.sub_438370)
-	anim.fnc_done_out = (*[0]byte)(C.sub_438330)
+	browserSlide := asGUIAnim(anim)
+	browserSlide.StateID = client.StateServerList
+	browserSlide.SlideOutStartCallback = C.sub_438370
+	browserSlide.SlideOutDoneCallback = C.sub_438330
 	wolBindWorldControls(root)
 	SetLobbySelectedRegion_59C574(0)
 	nox_window_set_hidden(wolWindows.regionPanel, 1)

@@ -25,7 +25,7 @@ func init() {
 		return showGameSelectionStateFallback()
 	}
 	gui.RegisterState(client.StateServerList, "ServerList", showServerList)
-	gui.RegisterState(client.StateXxx, "StateXxx", showServerList)
+	gui.RegisterState(client.StateServerListDirect, "StateXxx", showServerList)
 }
 
 func showCurrentMenuState_43C0A0() int32 {

@@ -1363,7 +1363,7 @@ func nox_xxx_cliDrawConnectedLoop_43B360() int {
 		videoSetMaxSize(noxVideoMax)
 	}
 	dismissActiveDialog_44A400()
-	legacy.Nox_client_guiXxx_43A9D0()
+	legacy.CloseLobbyBrowser_43A9D0()
 	destroyMenuShell_4A24A0()
 	return 1
 }

@@ -5,16 +5,16 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func resetWOLWindowConnection() {
+func resetLobbyJoinState_43A920() {
 	GetClient().Cli().GUI.Focus(wolWindowStorage.root)
-	if MenuAnimationState_43BE30() == 0 || memmap.Uint32(0x5D4594, 815084) == 0 {
+	if MenuAnimationState_43BE30() == 0 || memmap.Uint32(0x5D4594, lobbyKeepDialogOnResetOffset_69B580) == 0 {
 		DismissActiveDialog_44A400()
 	}
 	SetClientJoinState_43AF90(LobbyJoinBrowsing)
 	SetLobbyJoinPending_69B558(0)
 }
 
-func Nox_client_guiXxx_43A9D0() {
+func CloseLobbyBrowser_43A9D0() {
 	win := &wolWindowStorage
 	win.mapPanel.Capture(false)
 	DestroyWOLFilter()
@@ -28,11 +28,16 @@ func Nox_client_guiXxx_43A9D0() {
 		destroyClientWindow(win.root)
 	}
 	*win = wolWindowState{}
-	resetWOLWindowConnection()
+	resetLobbyJoinState_43A920()
 	GetClient().Cli().GUI.Focus(nil)
 	SetLobbyServerResultCount_69B584(0)
 	clearWOLServers(false)
 	StopLobbyDiscovery_554D10()
 	GetClient().Nox_client_setCursorType(gui.Cursor(0))
 	GetServer().SetUpdateFunc2(nil)
+}
+
+// Deprecated: Use CloseLobbyBrowser_43A9D0.
+func Nox_client_guiXxx_43A9D0() {
+	CloseLobbyBrowser_43A9D0()
 }

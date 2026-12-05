@@ -13,10 +13,10 @@ import (
 // GAME.EXE 00531E20. Keeping them at the boundary makes the original call
 // order testable while all pointer-bearing state stays in Go.
 type MonsterActionFightStartRuntime531E20 struct {
-	AudioEvent       func(uint32, *Object)
-	ScriptCallback   func(*ScriptCallback, *Object, *Object, ScriptEventType)
-	CopyFrameCounter func()
-	UpdateSight      func(*Object)
+	AudioEvent                 func(uint32, *Object)
+	ScriptCallback             func(*ScriptCallback, *Object, *Object, ScriptEventType)
+	OverrideSightScanThisFrame func()
+	UpdateSight                func(*Object)
 }
 
 func monsterActionFightStart531E20(unit *Object, runtime MonsterActionFightStartRuntime531E20) uint32 {
@@ -33,8 +33,8 @@ func monsterActionFightStart531E20(unit *Object, runtime MonsterActionFightStart
 		runtime.ScriptCallback(&update.ScriptChangeFocus, update.CurrentEnemy, unit, NoxEventMonsterFightStart)
 	}
 	update.StatusFlags |= object.MonStatusAlert
-	if runtime.CopyFrameCounter != nil {
-		runtime.CopyFrameCounter()
+	if runtime.OverrideSightScanThisFrame != nil {
+		runtime.OverrideSightScanThisFrame()
 	}
 	if runtime.UpdateSight != nil {
 		runtime.UpdateSight(unit)

@@ -131,12 +131,12 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 			for n := range p.Updates {
 				ud := &p.Updates[n]
 				ud.MonsterDef = &p.Definitions[n]
-				ud.WaypointCount, ud.SeenEnemyCount, ud.StatusFlags = row.Input.Waypoints, row.Input.Seen, row.Input.Status
+				ud.WaypointCount, ud.SightTargetCount, ud.StatusFlags = row.Input.Waypoints, row.Input.Seen, row.Input.Status
 				if n == 1 {
-					ud.WaypointCount, ud.SeenEnemyCount, ud.StatusFlags = row.Input.AlternateWaypoints, row.Input.AlternateSeen, row.Input.AlternateStatus
+					ud.WaypointCount, ud.SightTargetCount, ud.StatusFlags = row.Input.AlternateWaypoints, row.Input.AlternateSeen, row.Input.AlternateStatus
 				}
 				ud.WaypointIndex, ud.ActionResetFrame, ud.ZombieReviveDelay = 0x12345678+uint32(n), row.Input.DeadFrame, row.Input.Duration
-				ud.Stamina, ud.SeenEnemyCountPadding = 0xa5+uint8(n), 0xa5a5+uint16(n)*0x101
+				ud.Stamina, ud.SightTargetCountPadding = 0xa5+uint8(n), 0xa5a5+uint16(n)*0x101
 				ud.ElectricHitTicks, ud.ElectricHitPadding = 0x34+uint8(n), 0xd5+uint8(n)
 				if row.Input.Enemy {
 					ud.CurrentEnemy = &p.Current
@@ -145,7 +145,7 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 					wp, enemy := &p.Waypoints[n][i], &p.Enemies[n][i]
 					wi, ei := 0x41000000+uint32(n)*0x100+uint32(i)+1, 0x42000000+uint32(n)*0x100+uint32(i)+1
 					waypointIDs[wp], enemyIDs[enemy], waypoints[wi], enemies[ei] = wi, ei, wp, enemy
-					ud.Waypoints[i], ud.SeenEnemies[i] = wp, enemy
+					ud.Waypoints[i], ud.SightTargets[i] = wp, enemy
 				}
 				if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unit.CObj()) <= 0xffffffff || uintptr(unsafe.Pointer(ud)) <= 0xffffffff || uintptr(unsafe.Pointer(ud.MonsterDef)) <= 0xffffffff || uintptr(unsafe.Pointer(&p.Waypoints[n][0])) <= 0xffffffff || uintptr(unsafe.Pointer(&p.Enemies[n][0])) <= 0xffffffff) {
 					t.Fatal("native links must exceed 4 GiB")
@@ -168,15 +168,15 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 				if ud.CurrentEnemy != nil && ud.CurrentEnemy != &p.Current {
 					t.Fatal("unexpected current enemy")
 				}
-				v := deadUpdateOriginalView544EC0{Waypoints: ud.WaypointCount, Seen: ud.SeenEnemyCount, Enemy: ud.CurrentEnemy != nil, Field91: ud.WaypointIndex, Electric: ud.ElectricHitTicks, ElectricCanary: ud.ElectricHitPadding, StaminaCanaries: [3]uint8{ud.Stamina, uint8(ud.SeenEnemyCountPadding), uint8(ud.SeenEnemyCountPadding >> 8)}, Status: ud.StatusFlags, Definition: definition, DeadFrame: ud.ActionResetFrame, Duration: ud.ZombieReviveDelay}
+				v := deadUpdateOriginalView544EC0{Waypoints: ud.WaypointCount, Seen: ud.SightTargetCount, Enemy: ud.CurrentEnemy != nil, Field91: ud.WaypointIndex, Electric: ud.ElectricHitTicks, ElectricCanary: ud.ElectricHitPadding, StaminaCanaries: [3]uint8{ud.Stamina, uint8(ud.SightTargetCountPadding), uint8(ud.SightTargetCountPadding >> 8)}, Status: ud.StatusFlags, Definition: definition, DeadFrame: ud.ActionResetFrame, Duration: ud.ZombieReviveDelay}
 				for i := range ud.Waypoints {
 					var ok bool
 					v.WaypointIDs[i], ok = waypointIDs[ud.Waypoints[i]]
 					if !ok && ud.Waypoints[i] != nil {
 						t.Fatal("unexpected waypoint identity")
 					}
-					v.EnemyIDs[i], ok = enemyIDs[ud.SeenEnemies[i]]
-					if !ok && ud.SeenEnemies[i] != nil {
+					v.EnemyIDs[i], ok = enemyIDs[ud.SightTargets[i]]
+					if !ok && ud.SightTargets[i] != nil {
 						t.Fatal("unexpected seen-enemy identity")
 					}
 				}
@@ -227,8 +227,8 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 					s.SetFrame(value)
 				}
 				if a == "counts" || a == "all" {
-					p.Updates[0].WaypointCount, p.Updates[0].SeenEnemyCount = 1, 1
-					p.Updates[1].WaypointCount, p.Updates[1].SeenEnemyCount = 16, 16
+					p.Updates[0].WaypointCount, p.Updates[0].SightTargetCount = 1, 1
+					p.Updates[1].WaypointCount, p.Updates[1].SightTargetCount = 16, 16
 				}
 				if a == "enemy" || a == "all" {
 					p.Updates[0].CurrentEnemy = nil
@@ -286,16 +286,16 @@ func TestMonsterDeadUpdateOriginalNative544EC0(t *testing.T) {
 			}
 			for n, v := range want.Updates {
 				ud := &expected.Updates[n]
-				ud.WaypointCount, ud.SeenEnemyCount, ud.WaypointIndex = v.Waypoints, v.Seen, v.Field91
+				ud.WaypointCount, ud.SightTargetCount, ud.WaypointIndex = v.Waypoints, v.Seen, v.Field91
 				ud.ElectricHitTicks, ud.ElectricHitPadding = v.Electric, v.ElectricCanary
-				ud.Stamina, ud.SeenEnemyCountPadding = v.StaminaCanaries[0], uint16(v.StaminaCanaries[1])|uint16(v.StaminaCanaries[2])<<8
+				ud.Stamina, ud.SightTargetCountPadding = v.StaminaCanaries[0], uint16(v.StaminaCanaries[1])|uint16(v.StaminaCanaries[2])<<8
 				ud.StatusFlags, ud.MonsterDef, ud.ActionResetFrame, ud.ZombieReviveDelay = v.Status, &p.Definitions[v.Definition], v.DeadFrame, v.Duration
 				ud.CurrentEnemy = nil
 				if v.Enemy {
 					ud.CurrentEnemy = &p.Current
 				}
 				for i := range ud.Waypoints {
-					ud.Waypoints[i], ud.SeenEnemies[i] = waypoints[v.WaypointIDs[i]], enemies[v.EnemyIDs[i]]
+					ud.Waypoints[i], ud.SightTargets[i] = waypoints[v.WaypointIDs[i]], enemies[v.EnemyIDs[i]]
 				}
 			}
 			for i, v := range want.Definitions {

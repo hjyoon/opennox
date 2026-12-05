@@ -123,10 +123,10 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 	defer freeWaypoints()
 	update.MonsterDef = definition
 	update.WaypointCount = wp
-	update.SeenEnemyCount = seen
+	update.SightTargetCount = seen
 	update.WaypointIndex = 0x12345678
 	update.ElectricHitTicks, update.ElectricHitPadding = 0x34, 0xd5
-	update.Stamina, update.SeenEnemyCountPadding = 0xa5, 0xa5a5
+	update.Stamina, update.SightTargetCountPadding = 0xa5, 0xa5a5
 	update.StatusFlags = object.MonsterStatus(status)
 	update.ActionResetFrame, update.ZombieReviveDelay = deadFrame, duration
 	update.CurrentEnemy = nil
@@ -135,7 +135,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 	}
 	for i := range update.Waypoints {
 		update.Waypoints[i] = &waypoints[i]
-		update.SeenEnemies[i] = missile
+		update.SightTargets[i] = missile
 	}
 	unit.Update = unit.CObj()
 	update.AIStackIndex = 0
@@ -270,7 +270,7 @@ func TestMonsterDeadUpdateNativeComposition544EC0(t *testing.T) {
 				t.Fatal("original root final fields")
 			}
 			for i := range update.Waypoints {
-				if (update.Waypoints[i] != nil) != (expectedWP[i] != 0) || (update.SeenEnemies[i] != nil) != (expectedSeen[i] != 0) {
+				if (update.Waypoints[i] != nil) != (expectedWP[i] != 0) || (update.SightTargets[i] != nil) != (expectedSeen[i] != 0) {
 					t.Fatal("original counted prefixes", i)
 				}
 			}

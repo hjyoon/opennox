@@ -45,8 +45,8 @@ func TestMonsterSightSelectEnemyUsesStoredDistance(t *testing.T) {
 	first := monster(types.Ptf(879.2099, 803.9942), 2)
 	second := monster(types.Ptf(953.1476, 1225.4182), 2)
 	ud := unit.UpdateDataMonster()
-	ud.MonsterAppendSeenEnemy5287B0(first)
-	ud.MonsterAppendSeenEnemy5287B0(second)
+	ud.AppendSightTarget_5287B0(first)
+	ud.AppendSightTarget_5287B0(second)
 
 	// In the original 00528610, the second distance is above the
 	// binary32 value stored for the first distance.
@@ -59,7 +59,7 @@ func TestMonsterSightSelectEnemyUsesStoredDistance(t *testing.T) {
 	}
 	// The replacement scan compares the second target against the same
 	// rounded-down score, so it can replace the later slot.
-	if got := ud.MonsterSeenEnemyReplacement5287B0(unit.PosVec, types.Ptf(1100, 1100)); got != 1 {
+	if got := ud.SightTargetReplacementIndex_5287B0(unit.PosVec, types.Ptf(1100, 1100)); got != 1 {
 		t.Fatalf("replacement index = %d, want 1", got)
 	}
 }
@@ -87,39 +87,40 @@ func TestMonsterSightNativeList528560(t *testing.T) {
 	c := &Object{NetCode: 30}
 	ud := &MonsterUpdateData{}
 	for _, obj := range []*Object{a, b, c} {
-		if !ud.MonsterAppendSeenEnemy5287B0(obj) {
+		if !ud.AppendSightTarget_5287B0(obj) {
 			t.Fatalf("append %d failed", obj.NetCode)
 		}
 	}
 	ud.CurrentEnemy = b
 
-	if !ud.MonsterHasSeenEnemy528950(b) || ud.MonsterSeenEnemyIndex528950(b) != 1 {
+	if !ud.HasSightTarget_528950(b) || ud.SightTargetIndex_528950(b) != 1 {
 		t.Fatal("middle target was not found")
 	}
-	removed, ok := ud.MonsterRemoveSeenEnemyAt528560(1)
+	removed, ok := ud.RemoveSightTargetAt_528560(1)
 	if !ok || removed != b {
 		t.Fatalf("removed = (%p, %v), want (%p, true)", removed, ok, b)
 	}
-	if ud.SeenEnemyCount != 2 || ud.SeenEnemies[0] != a || ud.SeenEnemies[1] != c || ud.SeenEnemies[2] != nil {
-		t.Fatalf("compacted list = count %d, %p, %p, %p", ud.SeenEnemyCount, ud.SeenEnemies[0], ud.SeenEnemies[1], ud.SeenEnemies[2])
+	if ud.SightTargetCount != 2 || ud.SightTargets[0] != a || ud.SightTargets[1] != c || ud.SightTargets[2] != nil {
+		t.Fatalf("compacted list = count %d, %p, %p, %p", ud.SightTargetCount, ud.SightTargets[0], ud.SightTargets[1], ud.SightTargets[2])
 	}
 	if ud.CurrentEnemy != nil || ud.PreviousEnemyNetCode != b.NetCode {
 		t.Fatalf("focus bookkeeping = (%p, %d), want (nil, %d)", ud.CurrentEnemy, ud.PreviousEnemyNetCode, b.NetCode)
 	}
 
 	ud.PreferredEnemy = c
-	ud.MonsterClearSeenEnemies528560()
-	if ud.SeenEnemyCount != 0 || ud.CurrentEnemy != nil || ud.SeenEnemies[0] != nil || ud.PreferredEnemy != c {
+	ud.ClearSightTargets_4D1F00()
+	if ud.SightTargetCount != 0 || ud.CurrentEnemy != nil || ud.SightTargets[0] != nil || ud.PreferredEnemy != c {
 		t.Fatal("clear changed fields outside the sight list/current focus")
 	}
 }
 
 func TestMonsterSightNativeListBounds528560(t *testing.T) {
-	ud := &MonsterUpdateData{SeenEnemyCount: 255}
-	if got := ud.MonsterSeenEnemyCount528560(); got != monsterSeenEnemyCapacity528560 {
-		t.Fatalf("bounded count = %d, want %d", got, monsterSeenEnemyCapacity528560)
+	const originalSightTargetCapacity = 16 // GAME.EXE 005287C4 uses this capacity.
+	ud := &MonsterUpdateData{SightTargetCount: 255}
+	if got := ud.SightTargetCount_528560(); got != originalSightTargetCapacity {
+		t.Fatalf("bounded count = %d, want %d", got, originalSightTargetCapacity)
 	}
-	if ud.MonsterAppendSeenEnemy5287B0(&Object{}) {
+	if ud.AppendSightTarget_5287B0(&Object{}) {
 		t.Fatal("append succeeded for a full/corrupt list")
 	}
 }

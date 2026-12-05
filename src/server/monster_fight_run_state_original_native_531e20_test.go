@@ -212,7 +212,7 @@ func TestMonsterFightRunStateOriginalNative531E20(t *testing.T) {
 							observe("script", int64(c.Update), ref, 0)
 							mutate(1)
 						},
-						CopyFrameCounter: func() { observe("copy-frame"); copiedFrame = frame },
+						OverrideSightScanThisFrame: func() { observe("copy-frame"); copiedFrame = frame },
 						UpdateSight: func(owner *Object) {
 							if owner != unit {
 								t.Fatal("sight owner changed")

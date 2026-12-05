@@ -117,8 +117,8 @@ func (w *guardOriginalWorld546010) state() guardOriginalState546010 {
 		s.Indices[i] = uint8(v.AIStackIndex)
 		s.Aggression[i], s.Sight[i] = math.Float32bits(v.Aggression), math.Float32bits(v.SightRange)
 		s.Sound[i] = [4]uint32{v.HeardSoundID, math.Float32bits(v.HeardSoundX), math.Float32bits(v.HeardSoundY), v.HeardSoundFrame}
-		s.LastMove[i], s.Enemies[i], s.SeenCount[i] = v.ActionResetFrame, w.ref(v.CurrentEnemy), v.SeenEnemyCount
-		for j, p := range v.SeenEnemies {
+		s.LastMove[i], s.Enemies[i], s.SeenCount[i] = v.ActionResetFrame, w.ref(v.CurrentEnemy), v.SightTargetCount
+		for j, p := range v.SightTargets {
 			s.Seen[i][j] = w.ref(p)
 		}
 	}
@@ -254,12 +254,12 @@ func (w *guardOriginalWorld546010) mutate(c guardOriginalInput546010, stage stri
 	}
 	if is("seen") {
 		for _, p := range w.updates {
-			p.SeenEnemyCount = 0
+			p.SightTargetCount = 0
 			if v != 0 {
-				p.SeenEnemyCount = 3
+				p.SightTargetCount = 3
 			}
-			for j := range p.SeenEnemies {
-				p.SeenEnemies[j] = w.objects[3-j%3]
+			for j := range p.SightTargets {
+				p.SightTargets[j] = w.objects[3-j%3]
 			}
 		}
 	}
@@ -303,10 +303,10 @@ func guardOriginalWorldNew546010(t *testing.T, c guardOriginalInput546010) *guar
 		p := w.updates[i]
 		p.Aggression, p.SightRange, p.ActionResetFrame = 1, 100, 17
 		p.HeardSoundID, p.HeardSoundX, p.HeardSoundY, p.HeardSoundFrame = 7, 20, -10, 0
-		p.SeenEnemyCount = 2
+		p.SightTargetCount = 2
 		p.CurrentEnemy = w.objects[2]
-		for j := range p.SeenEnemies {
-			p.SeenEnemies[j] = w.objects[1+j%3]
+		for j := range p.SightTargets {
+			p.SightTargets[j] = w.objects[1+j%3]
 		}
 	}
 	w.objects[0].UpdateData = unsafe.Pointer(w.updates[0])
@@ -317,10 +317,10 @@ func guardOriginalWorldNew546010(t *testing.T, c guardOriginalInput546010) *guar
 	if c.Enemy >= 0 {
 		u.CurrentEnemy = w.objects[c.Enemy]
 	}
-	u.SeenEnemyCount = uint8(len(c.Seen))
-	clear(u.SeenEnemies[:])
+	u.SightTargetCount = uint8(len(c.Seen))
+	clear(u.SightTargets[:])
 	for j, idx := range c.Seen {
-		u.SeenEnemies[j] = w.objects[idx]
+		u.SightTargets[j] = w.objects[idx]
 	}
 	for i, p := range w.items {
 		p.Action = 0xa5a50000 + uint32(i)
@@ -497,11 +497,11 @@ func TestMonsterGuardOriginalNative546010(t *testing.T) {
 				if want.Enemies[i] >= 0 {
 					v.CurrentEnemy = w.objects[want.Enemies[i]]
 				}
-				v.SeenEnemyCount = want.SeenCount[i]
+				v.SightTargetCount = want.SeenCount[i]
 				for j, ref := range want.Seen[i] {
-					v.SeenEnemies[j] = nil
+					v.SightTargets[j] = nil
 					if ref >= 0 {
-						v.SeenEnemies[j] = w.objects[ref]
+						v.SightTargets[j] = w.objects[ref]
 					}
 				}
 			}

@@ -154,7 +154,7 @@ func (f *e2eQuestCombatFixture) logState() {
 	}
 	e2eLog.Printf("QUEST COMBAT STATE: type=%s frame=%d player-hp=%d target-hp=%d flags=%#x aggression=%g sight=%g stack=%d action=%s enemy=%p preferred=%p seen=%d can-see=%t distance=%.3f damage-source=%p damage-type=%d damage-frame=%d",
 		f.typeID, noxServer.Frame(), f.unit.HealthData.Cur, f.target.HealthData.Cur, uint32(f.target.Flags()), ud.Aggression, ud.SightRange,
-		ud.AIStackIndex, action, ud.CurrentEnemy, ud.PreferredEnemy, ud.SeenEnemyCount, f.target.CanSee(f.unit),
+		ud.AIStackIndex, action, ud.CurrentEnemy, ud.PreferredEnemy, ud.SightTargetCount, f.target.CanSee(f.unit),
 		math.Hypot(float64(f.unit.PosVec.X-f.target.PosVec.X), float64(f.unit.PosVec.Y-f.target.PosVec.Y)), f.target.DamageSource, f.target.DamageType, f.target.DamageFrame)
 }
 
@@ -203,8 +203,8 @@ func (f *e2eQuestCombatFixture) acquired() bool {
 	if ud.CurrentEnemy == f.unit || ud.PreferredEnemy == f.unit {
 		return true
 	}
-	for i := 0; i < int(ud.SeenEnemyCount) && i < len(ud.SeenEnemies); i++ {
-		if ud.SeenEnemies[i] == f.unit {
+	for i := 0; i < int(ud.SightTargetCount) && i < len(ud.SightTargets); i++ {
+		if ud.SightTargets[i] == f.unit {
 			return true
 		}
 	}

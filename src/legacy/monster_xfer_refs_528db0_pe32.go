@@ -12,8 +12,8 @@ import (
 func resolveLegacyMonsterRefs528DB0(obj *server.Object) {
 	ud := obj.UpdateDataMonster()
 	refs := new(server.MonsterActionRefs)
-	for i := 0; i < int(ud.SeenEnemyCount) && i < len(refs.Seen); i++ {
-		refs.Seen[i] = int32(uintptr(unsafe.Pointer(ud.SeenEnemies[i])))
+	for i := 0; i < int(ud.SightTargetCount) && i < len(refs.Seen); i++ {
+		refs.Seen[i] = int32(uintptr(unsafe.Pointer(ud.SightTargets[i])))
 	}
 	refs.Current = int32(uintptr(unsafe.Pointer(ud.CurrentEnemy)))
 	refs.HeardSourceScriptID = int32(ud.HeardSourceNetCode)

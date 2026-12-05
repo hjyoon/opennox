@@ -551,89 +551,91 @@ func monsterRegenerateHP(u *server.Object) {
 	}
 }
 
-func nox_xxx_unitUpdateMonster_50A5C0(u *server.Object) {
-	s := asObjectS(u).getServer()
-	ud := u.UpdateDataMonster()
+// updateMonster_50A5C0 runs the monster tick in GAME.EXE 0050A5C0
+// (PE32 file offset 0x10A5C0). Sight updates at 0050A72F before action selection.
+func updateMonster_50A5C0(monster *server.Object) {
+	world := asObjectS(monster).getServer()
+	update := monster.UpdateDataMonster()
 
-	if ud.ElectricHitTicks != 0 {
-		ud.ElectricHitTicks--
+	if update.ElectricHitTicks != 0 {
+		update.ElectricHitTicks--
 	}
 
-	if generator := ud.SpawnGenerator; generator != nil && generator.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
-		ud.SpawnGenerator = nil
+	if generator := update.SpawnGenerator; generator != nil && generator.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
+		update.SpawnGenerator = nil
 	}
-	legacy.RefreshMonsterAction_50A910(u)
-	s.ai.listenToSounds_50CDD0(u)
-	if !u.Flags().Has(object.FlagEnabled) {
+	legacy.RefreshMonsterAction_50A910(monster)
+	world.ai.listenToSounds_50CDD0(monster)
+	if !monster.Flags().Has(object.FlagEnabled) {
 		return
 	}
-	s.AI.StackChanged = false
-	if ud.MonsterDef == nil {
+	world.AI.StackChanged = false
+	if update.MonsterDef == nil {
 		return
 	}
-	if !u.Flags().HasAny(object.FlagDead | object.FlagDestroyed) {
-		if ud.StatusFlags.Has(object.MonStatusInjured) {
-			if soundSet := legacy.Nox_xxx_monsterGetSoundSet_424300(u); soundSet != nil {
+	if !monster.Flags().HasAny(object.FlagDead | object.FlagDestroyed) {
+		if update.StatusFlags.Has(object.MonStatusInjured) {
+			if soundSet := legacy.Nox_xxx_monsterGetSoundSet_424300(monster); soundSet != nil {
 				// GAME.EXE 0050A64E reads the injured sound ID at sound set +0x40.
-				s.Audio.EventObj(sound.ID(*(*uint32)(unsafe.Add(soundSet, 0x40))), u, 0, 0)
+				world.Audio.EventObj(sound.ID(*(*uint32)(unsafe.Add(soundSet, 0x40))), monster, 0, 0)
 			}
-			s.noxScript.ScriptCallback(&ud.ScriptIsHit, u.DamageSource, u, server.NoxEventMonsterIsHit)
+			world.noxScript.ScriptCallback(&update.ScriptIsHit, monster.DamageSource, monster, server.NoxEventMonsterIsHit)
 			if noxflags.HasEngine(noxflags.EngineShowAI) {
-				cur, max := u.Health()
-				ai.Log.Printf("%d: HP = %d/%d\n", s.Frame(), cur, max)
+				currentHealth, maximumHealth := monster.Health()
+				ai.Log.Printf("%d: HP = %d/%d\n", world.Frame(), currentHealth, maximumHealth)
 			}
 		}
-		if pendingHit := ud.PendingHitFrame; pendingHit != 0 && int(s.Frame()-pendingHit) >= int(s.SecToFrames(1)) {
-			legacy.Nox_xxx_monsterPlayHurtSound_532800(u)
-			ud.PendingHitFrame = 0
+		if pendingHit := update.PendingHitFrame; pendingHit != 0 && int(world.Frame()-pendingHit) >= int(world.SecToFrames(1)) {
+			legacy.Nox_xxx_monsterPlayHurtSound_532800(monster)
+			update.PendingHitFrame = 0
 		}
-		legacy.PlayMonsterIdleSound_5469B0(u)
+		legacy.PlayMonsterIdleSound_5469B0(monster)
 	}
 
-	monsterRegenerateHP(u)
-	legacy.Nox_xxx_unitUpdateSightMB_5281F0(u)
-	legacy.Nox_xxx_monsterMainAIFn_547210(u)
-	s.ai.evaluateMonsterActionDependencies_546A70(u)
-	legacy.Nox_xxx_updateNPCAnimData_50A850(u)
-	changedPrev := s.AI.StackChanged
-	curAct := ai.ACTION_IDLE
+	monsterRegenerateHP(monster)
+	legacy.UpdateMonsterSight_5281F0(monster)
+	legacy.Nox_xxx_monsterMainAIFn_547210(monster)
+	world.ai.evaluateMonsterActionDependencies_546A70(monster)
+	legacy.Nox_xxx_updateNPCAnimData_50A850(monster)
+	stackChangedBeforeStart := world.AI.StackChanged
+	currentAction := ai.ACTION_IDLE
 	for {
-		cur := ud.AIStackHead()
-		act := cur.Type()
-		curAct = act
-		if cur.Started != 0 {
-			if !s.AI.StackChanged {
-				s.AI.StackChanged = changedPrev
+		actionHead := update.AIStackHead()
+		actionType := actionHead.Type()
+		currentAction = actionType
+		if actionHead.Started != 0 {
+			if !world.AI.StackChanged {
+				world.AI.StackChanged = stackChangedBeforeStart
 			}
 			break
 		}
-		cur.Started = 1
-		s.AI.StackChanged = false
-		if a := server.GetAIAction(act); a != nil {
-			a.Start(u)
+		actionHead.Started = 1
+		world.AI.StackChanged = false
+		if action := server.GetAIAction(actionType); action != nil {
+			action.Start(monster)
 		}
-		if !s.AI.StackChanged {
-			s.AI.StackChanged = changedPrev
+		if !world.AI.StackChanged {
+			world.AI.StackChanged = stackChangedBeforeStart
 			break
 		}
 	}
-	if a := server.GetAIAction(curAct); a != nil {
-		a.Update(u)
+	if action := server.GetAIAction(currentAction); action != nil {
+		action.Update(monster)
 	}
-	if s.AI.StackChanged {
-		u.MaybePrintAIStack("stack changed")
+	if world.AI.StackChanged {
+		monster.MaybePrintAIStack("stack changed")
 	}
-	ud.StatusFlags &^= object.MonStatusInjured
-	legacy.Nox_xxx_monsterPolygonEnter_421FF0(u)
+	update.StatusFlags &^= object.MonStatusInjured
+	legacy.Nox_xxx_monsterPolygonEnter_421FF0(monster)
 
-	if v := ud.Stamina; v < 100 {
-		ud.Stamina = v + uint8(100/s.TickRate())
+	if stamina := update.Stamina; stamina < 100 {
+		update.Stamina = stamina + uint8(100/world.TickRate())
 	}
-	if s.IsMimic(u) {
-		legacy.Nox_xxx_monsterMimicCheckMorph_534950(u)
+	if world.IsMimic(monster) {
+		legacy.Nox_xxx_monsterMimicCheckMorph_534950(monster)
 	}
-	if s.Frame()-u.DamageFrame > s.SecToFrames(3) {
-		ud.StatusFlags &^= object.MonStatusOnFire
+	if world.Frame()-monster.DamageFrame > world.SecToFrames(3) {
+		update.StatusFlags &^= object.MonStatusOnFire
 	}
 }
 

@@ -87,7 +87,7 @@ func SendServerGUISettings_4DD9B0(recordIndex int, settings *server.Settings2, r
 }
 
 func Nox_xxx_frameCounterSetCopyToNextFrame_5281D0() {
-	setMonsterSightFrameCopy(1)
+	setMonsterSightScanOverrideFromGameFrame(1)
 }
 
 func Nox_xxx_countObserverPlayers_425BF0() int {
@@ -117,8 +117,11 @@ func Nox_xxx_getRandomName_4358A0() string {
 	index := commonRandomIntMinMax(0, int32(*count)-1)
 	return names[index]
 }
-func setMonsterSightFrameCopy(increment uint32) int32 {
-	frame := gameFrame() + increment
-	*memmap.PtrUint32(0x5D4594, 2487684) = gameFrame() + increment
+
+// The GAME.EXE entries at 005281D0 and 005281E0 schedule the override for
+// the next frame and the current frame, respectively.
+func setMonsterSightScanOverrideFromGameFrame(frameOffset uint32) int32 {
+	frame := gameFrame() + frameOffset
+	server.SetMonsterSightScanOverrideFrame_833B18(gameFrame() + frameOffset)
 	return int32(frame)
 }

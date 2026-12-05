@@ -109,8 +109,8 @@ func TestMonsterGuardPublicCComposition546010(t *testing.T) {
 		wantActions = []ai.ActionType{ai.ACTION_FACE_ANGLE}
 	case "seen-player":
 		enemy.ObjClass, enemy.PosVec = object.ClassPlayer, types.Ptf(260, 300)
-		update.SeenEnemyCount = 2
-		update.SeenEnemies[0], update.SeenEnemies[1] = first, enemy
+		update.SightTargetCount = 2
+		update.SightTargets[0], update.SightTargets[1] = first, enemy
 		wantActions = []ai.ActionType{ai.ACTION_FACE_OBJECT}
 	case "previous-location":
 		s.SetFrame(1409)

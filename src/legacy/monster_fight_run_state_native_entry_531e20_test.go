@@ -106,7 +106,7 @@ func TestMonsterFightRunStateNextPublicCNative531E20(t *testing.T) {
 		sounds[i][5] = uint32(sound.SoundHammerMissing)
 		updates[i].SoundSet = unsafe.Pointer(sounds[i])
 		updates[i].StatusFlags = object.MonsterStatus(0x80004100 | uint32(policy)*0x18000)
-		updates[i].LastEnemyScanFrame, updates[i].EnemyInteractionFrame = 1399, 1400
+		updates[i].LastEnemyScanFrame, updates[i].LastSightTraceFrame = 1399, 1400
 		updates[i].CurrentEnemy = other
 		updates[i].ScriptChangeFocus = server.ScriptCallback{Flags: 0xa5, Func: 19}
 	}

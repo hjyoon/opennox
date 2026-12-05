@@ -2752,8 +2752,8 @@ func (sc *e2eScenario) ArmMonsterFoodConsumption(monsterTypeID, foodTypeID, name
 		update.StatusFlags = object.MonStatusAlert | object.MonStatusRunning | object.MonStatusInjured
 		update.CurrentEnemy = player
 		update.PreferredEnemy = player
-		update.SeenEnemyCount = 0
-		update.SeenEnemies = [16]*server.Object{}
+		update.SightTargetCount = 0
+		update.SightTargets = [16]*server.Object{}
 		update.WeaponEquipFlags = 0
 		update.ArmorEquipFlags = 0
 
@@ -6774,7 +6774,7 @@ func (sc *e2eScenario) SpawnMonster(typeID string, offset image.Point, name stri
 			update.AIStackIndex, strings.Join(actions, ","), update.ActionResetFrame, uint32(update.StatusFlags), uint32(defStatus),
 			update.Aggression, update.SightRange, update.FleeRange, update.RetreatLevel, monster.SpeedBase,
 			healthCur, healthMax, healthBase, meleeRange, missileRange, update.CurrentEnemy, update.PreferredEnemy,
-			update.SeenEnemyCount, monster.Buffs, update.WeaponEquipFlags, update.ArmorEquipFlags)
+			update.SightTargetCount, monster.Buffs, update.WeaponEquipFlags, update.ArmorEquipFlags)
 		if target := e2e.monsterWorldTarget; target != nil {
 			delta := target.PosVec.Sub(monster.PosVec)
 			e2eLog.Printf("MONSTER WORLD TARGET: type=AirshipCaptain object=%p health=%d/%d distance=%.3f",
@@ -6868,7 +6868,7 @@ func (sc *e2eScenario) SelectPlacedMonster(typeID string, offset image.Point, na
 			update.AIStackIndex, strings.Join(actions, ","), update.ActionResetFrame, uint32(update.StatusFlags), uint32(defStatus),
 			update.Aggression, update.SightRange, update.FleeRange, update.RetreatLevel, monster.SpeedBase,
 			healthCur, healthMax, healthBase, meleeRange, missileRange, update.CurrentEnemy, update.PreferredEnemy,
-			update.SeenEnemyCount, monster.Buffs, update.WeaponEquipFlags, update.ArmorEquipFlags)
+			update.SightTargetCount, monster.Buffs, update.WeaponEquipFlags, update.ArmorEquipFlags)
 	})
 }
 
@@ -6886,11 +6886,11 @@ func (sc *e2eScenario) AssertMonsterEncounter(name string) {
 		}
 		update := monster.UpdateDataMonster()
 		engaged := update.CurrentEnemy == player || update.PreferredEnemy == player
-		for i := 0; !engaged && i < int(update.SeenEnemyCount) && i < len(update.SeenEnemies); i++ {
-			engaged = update.SeenEnemies[i] == player
+		for i := 0; !engaged && i < int(update.SightTargetCount) && i < len(update.SightTargets); i++ {
+			engaged = update.SightTargets[i] == player
 		}
 		if !engaged {
-			e2eError(fmt.Errorf("monster did not acquire player: current=%p preferred=%p seen=%d player=%p", update.CurrentEnemy, update.PreferredEnemy, update.SeenEnemyCount, player))
+			e2eError(fmt.Errorf("monster did not acquire player: current=%p preferred=%p seen=%d player=%p", update.CurrentEnemy, update.PreferredEnemy, update.SightTargetCount, player))
 			return
 		}
 		wireCode := noxServer.GetUnitNetCode(monster)
@@ -6906,7 +6906,7 @@ func (sc *e2eScenario) AssertMonsterEncounter(name string) {
 		delta := monster.Pos().Sub(player.Pos())
 		distance := math.Hypot(float64(delta.X), float64(delta.Y))
 		e2eLog.Printf("MONSTER ENCOUNTER: object=%p drawable=%p netcode=%d current=%p preferred=%p seen=%d distance=%.3f",
-			monster, drawable, wireCode, update.CurrentEnemy, update.PreferredEnemy, update.SeenEnemyCount, distance)
+			monster, drawable, wireCode, update.CurrentEnemy, update.PreferredEnemy, update.SightTargetCount, distance)
 	})
 }
 
@@ -6990,8 +6990,8 @@ func (sc *e2eScenario) PrepareUrchinRangedAttack(name string) {
 			e2eError(fmt.Errorf("Urchin combat definition is invalid: flee=%g def=%p", update.FleeRange, update.MonsterDef))
 			return
 		}
-		update.MonsterClearSeenEnemies528560()
-		if !update.MonsterAppendSeenEnemy5287B0(player) {
+		update.ClearSightTargets_4D1F00()
+		if !update.AppendSightTarget_5287B0(player) {
 			e2eError(fmt.Errorf("cannot add player to Urchin sight list"))
 			return
 		}

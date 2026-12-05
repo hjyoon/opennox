@@ -174,15 +174,15 @@ type MonsterUpdateData struct {
 	ActionResetFrame        uint32          // PE32 +0x224. The action reset records the game frame at 0050A149.
 	AIStack                 [24]AIStackItem // 138, 552
 	Stamina                 uint8           // 282, 1128; current monster stamina
-	SeenEnemyCount          uint8           // PE32 offset 0x469.
-	SeenEnemyCountPadding   uint16          // PE32 +0x46A. Alignment after the byte count written at 005285DB.
-	SeenEnemies             [16]*Object     // 283, 1132; native pointers, PE32 size/layout is unchanged
-	CurrentEnemy            *Object         // 299, 1196
-	PreviousEnemyNetCode    uint32          // PE32 offset 0x4B0.
-	LastEnemyScanFrame      uint32          // PE32 offset 0x4B4.
-	NextEnemyScanFrame      uint32          // PE32 offset 0x4B8.
-	EnemyInteractionFrame   uint32          // PE32 offset 0x4BC.
-	PreferredEnemy          *Object         // 304, 1216; native pointer, PE32 size/layout is unchanged
+	SightTargetCount        uint8           // PE32 +0x469. 00528870 increments the retained target count.
+	SightTargetCountPadding uint16          // PE32 +0x46A. Alignment after the byte count written at 005285DB.
+	SightTargets            [16]*Object     // PE32 +0x46C. Holds hostile units and visible friends. 0052885B appends a pointer.
+	CurrentEnemy            *Object         // PE32 +0x4AC. The target selected at 0052869A or 005286BF.
+	PreviousEnemyNetCode    uint32          // PE32 +0x4B0. Saved on target loss at 005285CB or a change at 0052841D.
+	LastEnemyScanFrame      uint32          // PE32 +0x4B4. 005283D7 stamps the completed circle scan.
+	NextEnemyScanFrame      uint32          // PE32 +0x4B8. 005284C5, 00528503, 0052851A and 00528544 schedule the next scan.
+	LastSightTraceFrame     uint32          // PE32 +0x4BC. Stamped at 00528295 before periodic traces or after a circle scan at 005283E2.
+	PreferredEnemy          *Object         // PE32 +0x4C0. Scripted fight target given priority by 00528648.
 	IdleCallbackDelayFrames uint32          // PE32 +0x4C4. 00546873 reads the signed low word as the idle callback delay.
 	ScriptLookingForEnemy   ScriptCallback  // 306, 1224
 	ScriptEnemySighted      ScriptCallback  // 308, 1232

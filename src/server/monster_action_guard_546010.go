@@ -134,15 +134,15 @@ func monsterActionGuard546010(unit *Object, hooks monsterActionGuardHooks546010)
 					item.Args[0] = uintptr(direction)
 				}
 			}
-		} else if update.SeenEnemyCount != 0 {
+		} else if update.SightTargetCount != 0 {
 			target := update.CurrentEnemy
 			if target == nil {
 				// If no player qualifies, the original retains the first seen
 				// object. ClassPlayer is the BYTE+8 bit, independent of flags.
-				target = update.SeenEnemies[0]
-				for i := 0; i < int(update.SeenEnemyCount) && i < len(update.SeenEnemies); i++ {
-					if update.SeenEnemies[i].ObjClass.Has(object.ClassPlayer) {
-						target = update.SeenEnemies[i]
+				target = update.SightTargets[0]
+				for i := 0; i < int(update.SightTargetCount) && i < len(update.SightTargets); i++ {
+					if update.SightTargets[i].ObjClass.Has(object.ClassPlayer) {
+						target = update.SightTargets[i]
 						break
 					}
 				}

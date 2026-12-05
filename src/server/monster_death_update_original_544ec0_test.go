@@ -98,13 +98,13 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 				if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unsafe.Pointer(ud)) <= uintptr(^uint32(0)) || uintptr(unsafe.Pointer(ud.MonsterDef)) <= uintptr(^uint32(0))) {
 					t.Fatal("test update/definition must use native pointers above 4 GiB")
 				}
-				ud.WaypointCount, ud.SeenEnemyCount = row.Input.Waypoints, row.Input.Seen
+				ud.WaypointCount, ud.SightTargetCount = row.Input.Waypoints, row.Input.Seen
 				if n == 1 {
-					ud.WaypointCount, ud.SeenEnemyCount = 1, 2
+					ud.WaypointCount, ud.SightTargetCount = 1, 2
 				}
 				ud.WaypointIndex = 0x12345678 + uint32(n)
 				ud.ElectricHitTicks, ud.ElectricHitPadding = 0x34+uint8(n), 0xa5+uint8(n)
-				ud.Stamina, ud.SeenEnemyCountPadding = 0xa5+uint8(n), 0xa5a5+uint16(n)*0x101
+				ud.Stamina, ud.SightTargetCountPadding = 0xa5+uint8(n), 0xa5a5+uint16(n)*0x101
 				ud.ActionResetFrame, ud.ZombieReviveDelay = row.Input.DeadFrame, row.Input.Duration
 				if row.Input.Enemy {
 					ud.CurrentEnemy = current
@@ -113,7 +113,7 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 					wp, enemy := &Waypoint{}, &Object{}
 					waypointIDs[wp] = 0x41000000 + uint32(n)*0x100 + uint32(i) + 1
 					enemyIDs[enemy] = 0x42000000 + uint32(n)*0x100 + uint32(i) + 1
-					ud.Waypoints[i], ud.SeenEnemies[i] = wp, enemy
+					ud.Waypoints[i], ud.SightTargets[i] = wp, enemy
 				}
 			}
 			entry.StatusFlags = row.Input.Status
@@ -146,7 +146,7 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 					case "nil-update":
 						unit.UpdateData = nil
 					case "change-counts":
-						entry.WaypointCount, entry.SeenEnemyCount = 1, 1
+						entry.WaypointCount, entry.SightTargetCount = 1, 1
 					case "swap-update":
 					default:
 						t.Fatal("unreviewed mutation", m.Kind)
@@ -154,14 +154,14 @@ func TestMonsterDeathUpdateOriginal544EC0(t *testing.T) {
 				}
 			}
 			view := func(ud *MonsterUpdateData) monsterDeathUpdateView544EC0 {
-				out := monsterDeathUpdateView544EC0{Waypoints: ud.WaypointCount, Seen: ud.SeenEnemyCount, CurrentEnemy: enemyIDs[ud.CurrentEnemy], Field91: ud.WaypointIndex, Electric: ud.ElectricHitTicks, ElectricCanary: ud.ElectricHitPadding, StaminaCanary: [3]uint8{ud.Stamina, uint8(ud.SeenEnemyCountPadding), uint8(ud.SeenEnemyCountPadding >> 8)}, Status: ud.StatusFlags, Definition: "nil"}
+				out := monsterDeathUpdateView544EC0{Waypoints: ud.WaypointCount, Seen: ud.SightTargetCount, CurrentEnemy: enemyIDs[ud.CurrentEnemy], Field91: ud.WaypointIndex, Electric: ud.ElectricHitTicks, ElectricCanary: ud.ElectricHitPadding, StaminaCanary: [3]uint8{ud.Stamina, uint8(ud.SightTargetCountPadding), uint8(ud.SightTargetCountPadding >> 8)}, Status: ud.StatusFlags, Definition: "nil"}
 				if ud.MonsterDef == a {
 					out.Definition = "A"
 				} else if ud.MonsterDef == b {
 					out.Definition = "B"
 				}
 				for i := range ud.Waypoints {
-					out.WaypointIDs[i], out.EnemyIDs[i] = waypointIDs[ud.Waypoints[i]], enemyIDs[ud.SeenEnemies[i]]
+					out.WaypointIDs[i], out.EnemyIDs[i] = waypointIDs[ud.Waypoints[i]], enemyIDs[ud.SightTargets[i]]
 				}
 				return out
 			}
@@ -255,9 +255,9 @@ func TestMonsterDeathUpdateNativeBoundaries544EC0(t *testing.T) {
 			ud.ElectricHitPadding = 0xa5
 			ud.WaypointIndex = 9
 			ud.WaypointCount = 1
-			ud.SeenEnemyCount = 1
+			ud.SightTargetCount = 1
 			ud.Waypoints[0] = &Waypoint{}
-			ud.SeenEnemies[0] = &Object{}
+			ud.SightTargets[0] = &Object{}
 			ud.CurrentEnemy = &Object{}
 			unit.Update = unsafe.Pointer(unit)
 			before := *ud
@@ -278,7 +278,7 @@ func TestMonsterDeathUpdateNativeBoundaries544EC0(t *testing.T) {
 				ud.WaypointCount = 17
 			}
 			if name == "seen-count" {
-				ud.SeenEnemyCount = 17
+				ud.SightTargetCount = 17
 			}
 			if name == "missing-remove" {
 				r.RemoveUpdatable = nil
@@ -298,7 +298,7 @@ func TestMonsterDeathUpdateNativeBoundaries544EC0(t *testing.T) {
 						t.Fatal("waypoint boundary", reason)
 					}
 				case "seen-count":
-					if reason != "monster dead seen-enemy count" || removed != 1 || unit.Update != nil || ud.ElectricHitTicks != 0 || ud.WaypointCount != 0 || ud.WaypointIndex != 0 || ud.Waypoints[0] != nil || ud.SeenEnemyCount != 17 || ud.SeenEnemies != before.SeenEnemies {
+					if reason != "monster dead seen-enemy count" || removed != 1 || unit.Update != nil || ud.ElectricHitTicks != 0 || ud.WaypointCount != 0 || ud.WaypointIndex != 0 || ud.Waypoints[0] != nil || ud.SightTargetCount != 17 || ud.SightTargets != before.SightTargets {
 						t.Fatal("seen boundary", reason)
 					}
 				case "live-delete-service":

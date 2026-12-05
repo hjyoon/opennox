@@ -93,12 +93,12 @@ func nox_xxx_unitUpdateMonster_50A5C0(monster *nox_object_t) {
 
 //export nox_xxx_unitUpdateSightMB_5281F0
 func nox_xxx_unitUpdateSightMB_5281F0(monster *nox_object_t) {
-	monsterUpdateSightNative5281F0(asObjectS(monster))
+	UpdateMonsterSight_5281F0(asObjectS(monster))
 }
 
 //export nox_xxx_aiLostSight_528560
 func nox_xxx_aiLostSight_528560(monster *nox_object_t, index C.int) C.int {
-	return C.int(bool2int(monsterLostSightNative528560(asObjectS(monster), int(index))))
+	return C.int(bool2int(removeMonsterSightTarget_528560(asObjectS(monster), int(index))))
 }
 
 //export sub_528610
@@ -110,17 +110,17 @@ func sub_528610(monster *nox_object_t) {
 
 //export nox_xxx_monsterUpdateSeenEnemies_5286D0
 func nox_xxx_monsterUpdateSeenEnemies_5286D0(candidate, monster *nox_object_t) {
-	monsterUpdateSeenNative5286D0(asObjectS(candidate), asObjectS(monster))
+	considerMonsterSightCandidate_5286D0(asObjectS(candidate), asObjectS(monster))
 }
 
 //export nox_xxx_monsterVisionSeeEnemy_5287B0
 func nox_xxx_monsterVisionSeeEnemy_5287B0(monster, target *nox_object_t) {
-	monsterSeeEnemyNative5287B0(asObjectS(monster), asObjectS(target))
+	addMonsterSightTarget_5287B0(asObjectS(monster), asObjectS(target))
 }
 
 //export sub_528910
 func sub_528910(monster, target *nox_object_t) C.int {
-	return C.int(bool2int(forgetMonsterTarget(asObjectS(monster), asObjectS(target))))
+	return C.int(bool2int(forgetMonsterSightTarget_528910(asObjectS(monster), asObjectS(target))))
 }
 
 //export sub_528990
@@ -135,7 +135,7 @@ func sub_528950(monster, target *nox_object_t) C.int {
 	if obj == nil || target == nil || !obj.Class().Has(object.ClassMonster) {
 		return 0
 	}
-	return C.int(bool2int(obj.UpdateDataMonster().MonsterHasSeenEnemy528950(asObjectS(target))))
+	return C.int(bool2int(obj.UpdateDataMonster().HasSightTarget_528950(asObjectS(target))))
 }
 
 //export nox_xxx_monsterClearActionStack_50A3A0

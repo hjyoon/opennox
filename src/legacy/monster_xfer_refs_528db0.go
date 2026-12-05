@@ -26,10 +26,10 @@ func applyMonsterXferRefs528DB0(obj *server.Object, refs *server.MonsterActionRe
 	}
 	ud := obj.UpdateDataMonster()
 	srv := obj.Server()
-	for i := 0; i < int(ud.SeenEnemyCount); i++ {
-		ud.SeenEnemies[i] = srv.ObjectByScriptID4ECF10(refs.Seen[i])
-		if ud.SeenEnemies[i] == nil {
-			ud.SeenEnemyCount = 0
+	for i := 0; i < int(ud.SightTargetCount); i++ {
+		ud.SightTargets[i] = srv.ObjectByScriptID4ECF10(refs.Seen[i])
+		if ud.SightTargets[i] == nil {
+			ud.SightTargetCount = 0
 		}
 	}
 	ud.CurrentEnemy = srv.ObjectByScriptID4ECF10(refs.Current)

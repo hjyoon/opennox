@@ -236,16 +236,16 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 		}
 	}
 
-	if ud.SeenEnemyCount, err = monsterRWU8(cf, ud.SeenEnemyCount); err != nil {
+	if ud.SightTargetCount, err = monsterRWU8(cf, ud.SightTargetCount); err != nil {
 		return fmt.Errorf("seen-enemy count: %w", err)
 	}
-	if int(ud.SeenEnemyCount) > len(ud.SeenEnemies) {
-		return fmt.Errorf("seen-enemy count %d exceeds %d", ud.SeenEnemyCount, len(ud.SeenEnemies))
+	if int(ud.SightTargetCount) > len(ud.SightTargets) {
+		return fmt.Errorf("seen-enemy count %d exceeds %d", ud.SightTargetCount, len(ud.SightTargets))
 	}
-	for i := 0; i < int(ud.SeenEnemyCount); i++ {
+	for i := 0; i < int(ud.SightTargetCount); i++ {
 		id := int32(0)
-		if !cf.ReadOnly() && ud.SeenEnemies[i] != nil {
-			id = ud.SeenEnemies[i].ScriptIDVal
+		if !cf.ReadOnly() && ud.SightTargets[i] != nil {
+			id = ud.SightTargets[i].ScriptIDVal
 		}
 		id, err = monsterRWI32(cf, id)
 		if err != nil {
@@ -253,7 +253,7 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 		}
 		if cf.ReadOnly() {
 			refs.Seen[i] = id
-			ud.SeenEnemies[i] = nil
+			ud.SightTargets[i] = nil
 		}
 	}
 	current := int32(0)
@@ -501,12 +501,12 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 	if ud.NextEnemyScanFrame, err = monsterRWU32(cf, ud.NextEnemyScanFrame); err != nil {
 		return fmt.Errorf("field302: %w", err)
 	}
-	if ud.EnemyInteractionFrame, err = monsterRWU32(cf, ud.EnemyInteractionFrame); err != nil {
+	if ud.LastSightTraceFrame, err = monsterRWU32(cf, ud.LastSightTraceFrame); err != nil {
 		return fmt.Errorf("field303: %w", err)
 	}
 	if clampDeadlines {
 		ud.NextEnemyScanFrame = monsterShiftFrame528DB0(ud.NextEnemyScanFrame, delta)
-		ud.EnemyInteractionFrame = monsterShiftFrame528DB0(ud.EnemyInteractionFrame, delta)
+		ud.LastSightTraceFrame = monsterShiftFrame528DB0(ud.LastSightTraceFrame, delta)
 	}
 	preferred := int32(0)
 	if !cf.ReadOnly() && ud.PreferredEnemy != nil {

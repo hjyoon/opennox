@@ -14,162 +14,174 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func monsterLostSightNative528560(monster *server.Object, index int) bool {
+const monsterRecognizeSoundOffset_5288B0 = 0x44 // RECOGNIZE_SOUND in the sound-set field table at 00596CC0.
+
+// removeMonsterSightTarget_528560 dispatches the loss before compacting the list
+// as in GAME.EXE 00528560 (PE32 file offset 0x128560).
+func removeMonsterSightTarget_528560(monster *server.Object, targetIndex int) bool {
 	if monster == nil || !monster.Class().Has(object.ClassMonster) {
 		return false
 	}
-	ud := monster.UpdateDataMonster()
-	if index < 0 || index >= ud.MonsterSeenEnemyCount528560() {
+	update := monster.UpdateDataMonster()
+	if targetIndex < 0 || targetIndex >= update.SightTargetCount_528560() {
 		return false
 	}
-	target := ud.SeenEnemies[index]
+	target := update.SightTargets[targetIndex]
 	if target != nil {
 		if noxflags.HasEngine(noxflags.EngineShowAI) {
 			ai.Log.Printf("%d: Lost sight of type %d(#%d)\n", GetServer().S().Frame(), target.TypeInd, target.NetCode)
 		}
-		GetServer().NoxScriptC().ScriptCallback(&ud.ScriptLostEnemy, target, monster, server.NoxEventMonsterLostEnemy)
+		GetServer().NoxScriptC().ScriptCallback(&update.ScriptLostEnemy, target, monster, server.NoxEventMonsterLostEnemy)
 	}
-	_, ok := ud.MonsterRemoveSeenEnemyAt528560(index)
-	return ok
+	_, removed := update.RemoveSightTargetAt_528560(targetIndex)
+	return removed
 }
 
-func monsterSeeEnemyNative5287B0(monster, target *server.Object) {
+// addMonsterSightTarget_5287B0 records a visible unit, evicts the farthest
+// target when needed, and dispatches the sighted callback. GAME.EXE 005287B0
+// has PE32 file offset 0x1287B0.
+func addMonsterSightTarget_5287B0(monster, target *server.Object) {
 	if monster == nil || target == nil || !monster.Class().Has(object.ClassMonster) {
 		return
 	}
-	ud := monster.UpdateDataMonster()
-	if ud.MonsterSeenEnemyCount528560() == len(ud.SeenEnemies) {
-		index := ud.MonsterSeenEnemyReplacement5287B0(monster.PosVec, target.PosVec)
-		if index < 0 {
+	update := monster.UpdateDataMonster()
+	if update.SightTargetCount_528560() == len(update.SightTargets) {
+		targetIndex := update.SightTargetReplacementIndex_5287B0(monster.PosVec, target.PosVec)
+		if targetIndex < 0 {
 			return
 		}
-		monsterLostSightNative528560(monster, index)
+		removeMonsterSightTarget_528560(monster, targetIndex)
 	}
-	if !ud.MonsterAppendSeenEnemy5287B0(target) {
+	if !update.AppendSightTarget_5287B0(target) {
 		return
 	}
 
-	s := GetServer().S()
-	frame := s.Frame()
-	if frame > ud.NextEnemySightSoundFrame && s.IsEnemyTo(monster, target) && (!s.IsZombie(monster) || !monster.Flags().Has(object.FlagDead)) {
-		if soundSet := ud.SoundSet; soundSet != nil {
-			id := *(*uint32)(unsafe.Add(soundSet, 68))
-			if id != 0 {
-				s.Audio.EventObj(sound.ID(int32(id)), monster, 0, 0)
+	world := GetServer().S()
+	frame := world.Frame()
+	if frame > update.NextEnemySightSoundFrame && world.IsEnemyTo(monster, target) && (!world.IsZombie(monster) || !monster.Flags().Has(object.FlagDead)) {
+		if soundSet := update.SoundSet; soundSet != nil {
+			recognizeSound := *(*uint32)(unsafe.Add(soundSet, monsterRecognizeSoundOffset_5288B0))
+			if recognizeSound != 0 {
+				world.Audio.EventObj(sound.ID(int32(recognizeSound)), monster, 0, 0)
 			}
 		}
-		ud.NextEnemySightSoundFrame = frame + uint32(s.Rand.Logic.IntClamp(int(2*s.TickRate()), int(4*s.TickRate())))
+		update.NextEnemySightSoundFrame = frame + uint32(world.Rand.Logic.IntClamp(int(2*world.TickRate()), int(4*world.TickRate())))
 	}
-	GetServer().NoxScriptC().ScriptCallback(&ud.ScriptEnemySighted, target, monster, server.NoxEventMonsterSeeEnemy)
+	GetServer().NoxScriptC().ScriptCallback(&update.ScriptEnemySighted, target, monster, server.NoxEventMonsterSeeEnemy)
 }
 
-func monsterUpdateSeenNative5286D0(candidate, monster *server.Object) {
+// considerMonsterSightCandidate_5286D0 is the circle callback in GAME.EXE
+// 005286D0 (PE32 file offset 0x1286D0).
+func considerMonsterSightCandidate_5286D0(candidate, monster *server.Object) {
 	if candidate == nil || monster == nil || candidate == monster || !monster.Class().Has(object.ClassMonster) {
 		return
 	}
 	if !candidate.Class().HasAny(object.ClassMonster|object.ClassPlayer) || candidate.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
 		return
 	}
-	ud := monster.UpdateDataMonster()
-	s := GetServer().S()
-	if !ud.StatusFlags.Has(object.MonStatusCanSeeFriends) && !s.IsEnemyTo(monster, candidate) {
+	update := monster.UpdateDataMonster()
+	world := GetServer().S()
+	if !update.StatusFlags.Has(object.MonStatusCanSeeFriends) && !world.IsEnemyTo(monster, candidate) {
 		return
 	}
-	if ud.MonsterHasSeenEnemy528950(candidate) {
+	if update.HasSightTarget_528950(candidate) {
 		return
 	}
-	if !ud.StatusFlags.Has(object.MonStatusAlert) && !(server.MonsterSightFacingDot(monster, candidate) >= 0.5) {
+	if !update.StatusFlags.Has(object.MonStatusAlert) && !(server.MonsterSightFacingDot(monster, candidate) >= 0.5) {
 		return
 	}
-	if s.CanInteract(monster, candidate, 0) {
-		monsterSeeEnemyNative5287B0(monster, candidate)
+	if world.CanInteract(monster, candidate, 0) {
+		addMonsterSightTarget_5287B0(monster, candidate)
 	}
 }
 
-func monsterUpdateSightNative5281F0(monster *server.Object) {
+// UpdateMonsterSight_5281F0 checks retained targets, acquires new targets, and
+// schedules the next scan as in GAME.EXE 005281F0 (PE32 file offset 0x1281F0).
+func UpdateMonsterSight_5281F0(monster *server.Object) {
 	if monster == nil || !monster.Class().Has(object.ClassMonster) {
 		return
 	}
-	s := GetServer().S()
-	if monster.Flags().Has(object.FlagDead) && !s.IsZombie(monster) {
+	world := GetServer().S()
+	if monster.Flags().Has(object.FlagDead) && !world.IsZombie(monster) {
 		return
 	}
-	ud := monster.UpdateDataMonster()
+	update := monster.UpdateDataMonster()
 	sightRange := float32(250.0)
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		sightRange = 640.0
 	}
-	if ud.SightRange > sightRange {
-		sightRange = ud.SightRange
+	if update.SightRange > sightRange {
+		sightRange = update.SightRange
 	}
 
-	frame := s.Frame()
-	checkInteraction := frame-ud.EnemyInteractionFrame > 2*s.TickRate()
-	if checkInteraction {
-		ud.EnemyInteractionFrame = frame
+	frame := world.Frame()
+	traceRetainedTargets := frame-update.LastSightTraceFrame > 2*world.TickRate()
+	if traceRetainedTargets {
+		update.LastSightTraceFrame = frame
 	}
-	changed := false
-	for i := 0; i < ud.MonsterSeenEnemyCount528560(); {
-		target := ud.SeenEnemies[i]
-		remove := target == nil
+	reselectEnemy := false
+	for targetIndex := 0; targetIndex < update.SightTargetCount_528560(); {
+		target := update.SightTargets[targetIndex]
+		lostSight := target == nil
 		if target != nil {
-			remove = target.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
-				!s.CanSee(monster, target, 0) ||
+			lostSight = target.Flags().HasAny(object.FlagDead|object.FlagDestroyed) ||
+				!world.CanSee(monster, target, 0) ||
 				!monster.MonsterSightKeepsPosition5281F0(target, sightRange) ||
-				checkInteraction && !s.CanInteract(monster, target, 0)
+				traceRetainedTargets && !world.CanInteract(monster, target, 0)
 		}
-		if remove {
-			monsterLostSightNative528560(monster, i)
-			changed = true
+		if lostSight {
+			removeMonsterSightTarget_528560(monster, targetIndex)
+			reselectEnemy = true
 			continue
 		}
-		i++
+		targetIndex++
 	}
-	if ud.CurrentEnemy != nil && ud.CurrentEnemy.HasEnchant(server.ENCHANT_CHARMING) {
-		changed = true
+	if update.CurrentEnemy != nil && update.CurrentEnemy.HasEnchant(server.ENCHANT_CHARMING) {
+		reselectEnemy = true
 	}
-	if (ud.CurrentEnemy == nil || frame-ud.LastEnemyScanFrame > 2*s.TickRate()) &&
-		(ud.NextEnemyScanFrame <= frame || frame == memmap.Uint32(0x5D4594, 2487684)) {
-		s.Map.EachObjInCirclePtr517F90(&monster.PosVec, sightRange, func(candidate *server.Object) bool {
-			monsterUpdateSeenNative5286D0(candidate, monster)
+	if (update.CurrentEnemy == nil || frame-update.LastEnemyScanFrame > 2*world.TickRate()) &&
+		(update.NextEnemyScanFrame <= frame || frame == server.MonsterSightScanOverrideFrame_833B18()) {
+		world.Map.EachObjInCirclePtr517F90(&monster.PosVec, sightRange, func(candidate *server.Object) bool {
+			considerMonsterSightCandidate_5286D0(candidate, monster)
 			return true
 		})
-		ud.LastEnemyScanFrame = frame
-		ud.EnemyInteractionFrame = frame
-		changed = true
+		update.LastEnemyScanFrame = frame
+		update.LastSightTraceFrame = frame
+		reselectEnemy = true
 	}
-	if changed {
-		oldNetCode := uint32(0)
-		if ud.CurrentEnemy != nil {
-			oldNetCode = ud.CurrentEnemy.NetCode
+	if reselectEnemy {
+		previousEnemyNetCode := uint32(0)
+		if update.CurrentEnemy != nil {
+			previousEnemyNetCode = update.CurrentEnemy.NetCode
 		}
-		s.MonsterSelectEnemy528610(monster)
-		if ud.CurrentEnemy != nil && oldNetCode != 0 && oldNetCode != ud.CurrentEnemy.NetCode {
-			ud.PreviousEnemyNetCode = oldNetCode
+		world.MonsterSelectEnemy528610(monster)
+		if update.CurrentEnemy != nil && previousEnemyNetCode != 0 && previousEnemyNetCode != update.CurrentEnemy.NetCode {
+			update.PreviousEnemyNetCode = previousEnemyNetCode
 		}
 	}
-	if ud.LastEnemyScanFrame != frame {
+	if update.LastEnemyScanFrame != frame {
 		return
 	}
-	if ud.StatusFlags.Has(object.MonStatusCanSeeFriends) || noxflags.HasGame(noxflags.GameOnline) || ud.CurrentEnemy != nil {
-		ud.NextEnemyScanFrame = frame + uint32(s.Rand.Logic.IntClamp(5, 10))
+	if update.StatusFlags.Has(object.MonStatusCanSeeFriends) || noxflags.HasGame(noxflags.GameOnline) || update.CurrentEnemy != nil {
+		update.NextEnemyScanFrame = frame + uint32(world.Rand.Logic.IntClamp(5, 10))
 		return
 	}
-	delayBase := 5 * s.TickRate()
-	distance := s.NearestEnemyDistance_5336D0(monster)
-	ud.NearestEnemyDistanceBits = math.Float32bits(float32(distance))
+	idleScanDelay := 5 * world.TickRate()
+	nearestEnemyDistance := world.NearestEnemyDistance_5336D0(monster)
+	update.NearestEnemyDistanceBits = math.Float32bits(float32(nearestEnemyDistance))
 	switch {
-	case distance < 0:
-		ud.NextEnemyScanFrame = frame + delayBase
-	case distance > float64(sightRange):
-		ud.NextEnemyScanFrame = frame + uint32((distance-float64(sightRange))*float64(delayBase)/(1000.0-float64(sightRange))) + 10
+	case nearestEnemyDistance < 0:
+		update.NextEnemyScanFrame = frame + idleScanDelay
+	case nearestEnemyDistance > float64(sightRange):
+		update.NextEnemyScanFrame = frame + uint32((nearestEnemyDistance-float64(sightRange))*float64(idleScanDelay)/(1000.0-float64(sightRange))) + 10
 	default:
-		ud.NextEnemyScanFrame = frame + uint32(s.Rand.Logic.IntClamp(5, 10))
+		update.NextEnemyScanFrame = frame + uint32(world.Rand.Logic.IntClamp(5, 10))
 	}
 }
 
+// Deprecated: Use UpdateMonsterSight_5281F0.
 func Nox_xxx_unitUpdateSightMB_5281F0(monster *server.Object) {
-	monsterUpdateSightNative5281F0(monster)
+	UpdateMonsterSight_5281F0(monster)
 }
 
 func Nox_xxx_monsterMainAIFn_547210(monster *server.Object) {
@@ -284,22 +296,26 @@ func canCollideExcludedTeam54E6F0(first, second *server.Object) bool {
 		(!server.UnitsHaveSameTeam4EC520(first, second) || noxflags.HasGamePlay(noxflags.GameplayTeamDamage))
 }
 
-func forgetMonsterTarget(monster, target *server.Object) bool {
+// forgetMonsterSightTarget_528910 finds and removes one tracked target as in
+// GAME.EXE 00528910 (PE32 file offset 0x128910).
+func forgetMonsterSightTarget_528910(monster, target *server.Object) bool {
 	if monster == nil || target == nil || !monster.Class().Has(object.ClassMonster) {
 		return false
 	}
-	index := monster.UpdateDataMonster().MonsterSeenEnemyIndex528950(target)
-	return monsterLostSightNative528560(monster, index)
+	targetIndex := monster.UpdateDataMonster().SightTargetIndex_528950(target)
+	return removeMonsterSightTarget_528560(monster, targetIndex)
 }
 
-// ForgetTargetForMonsters_528990 removes the target from visibility lists and reselects each monster's enemy.
+// ForgetTargetForMonsters_528990 removes the target from each monster's sight
+// list and reselects its enemy. GAME.EXE 00528990 (PE32 file offset 0x128990)
+// walks the update list and skips destroyed monsters.
 func ForgetTargetForMonsters_528990(target *server.Object) {
 	s := GetServer().S()
 	for monster := s.Objs.UpdatableList; monster != nil; monster = monster.UpdatableNext {
 		if !monster.Class().Has(object.ClassMonster) || monster.Flags().Has(object.FlagDestroyed) {
 			continue
 		}
-		forgetMonsterTarget(monster, target)
+		forgetMonsterSightTarget_528910(monster, target)
 		s.MonsterSelectEnemy528610(monster)
 	}
 }

@@ -1320,7 +1320,7 @@ func (s *Server) loadNextServerMap_4D1860() error {
 					monsterUpdate.HeardSoundID = 0
 					ownedObject.ClearActionStack()
 					ownedObject.DamageSource = nil
-					monsterUpdate.MonsterClearSeenEnemies528560()
+					monsterUpdate.ClearSightTargets_4D1F00()
 					monsterUpdate.PreferredEnemy = nil
 					monsterUpdate.CurrentPolygonID = 0xDEADFACE
 					ownerPos := playerUnit.Pos()

@@ -76,7 +76,7 @@ func (sc *e2eScenario) CheckNPCIncomingAttack(kind, name string) {
 			e2eError(fmt.Errorf("stock enemy melee definition mismatch: %s want-type=%d", kind, wantType))
 			return
 		}
-		if !e2eObjectInWorld(target) || !e2eObjectInWorld(enemy) || target.ObjOwner != host || !noxServer.S().IsEnemyTo(enemy, target) || ud.CurrentEnemy != nil || ud.PreferredEnemy != nil || ud.SeenEnemyCount != 0 || enemy.DamageSource != nil || ud.StatusFlags.Has(object.MonStatusInjured) || ud.Aggression <= 0.33 {
+		if !e2eObjectInWorld(target) || !e2eObjectInWorld(enemy) || target.ObjOwner != host || !noxServer.S().IsEnemyTo(enemy, target) || ud.CurrentEnemy != nil || ud.PreferredEnemy != nil || ud.SightTargetCount != 0 || enemy.DamageSource != nil || ud.StatusFlags.Has(object.MonStatusInjured) || ud.Aggression <= 0.33 {
 			e2eError(fmt.Errorf("NPC/enemy setup is not naturally hostile: %s owner=%p host=%p enemy=%t", kind, target.ObjOwner, host, noxServer.S().IsEnemyTo(enemy, target)))
 			return
 		}

@@ -297,14 +297,14 @@ func monsterDeadCleanup544F70(unit *Object, runtime MonsterActionDeadRuntime544D
 	}
 	update.WaypointCount = 0
 	update.WaypointIndex = 0
-	seen := int(update.SeenEnemyCount)
-	if seen > len(update.SeenEnemies) {
+	seen := int(update.SightTargetCount)
+	if seen > len(update.SightTargets) {
 		return monsterActionDeadUnsupported544D80(runtime, "monster dead seen-enemy count", unit)
 	}
 	for i := 0; i < seen; i++ {
-		update.SeenEnemies[i] = nil
+		update.SightTargets[i] = nil
 	}
-	update.SeenEnemyCount = 0
+	update.SightTargetCount = 0
 	update.CurrentEnemy = nil
 	return true
 }

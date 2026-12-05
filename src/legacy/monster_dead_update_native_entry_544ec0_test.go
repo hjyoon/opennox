@@ -45,15 +45,15 @@ func TestMonsterDeadUpdateNextPublicCNative544EC0(t *testing.T) {
 	defer freeWaypoints()
 	update.MonsterDef = definition
 	update.WaypointCount = 2
-	update.SeenEnemyCount = 3
+	update.SightTargetCount = 3
 	update.WaypointIndex = 0x12345678
 	update.ElectricHitTicks, update.ElectricHitPadding = 0x34, 0xd5
-	update.Stamina, update.SeenEnemyCountPadding = 0xa5, 0xa5a5
+	update.Stamina, update.SightTargetCountPadding = 0xa5, 0xa5a5
 	update.CurrentEnemy = missile
 	unit.Update = unit.CObj()
 	for i := range update.Waypoints {
 		update.Waypoints[i] = &waypoints[i]
-		update.SeenEnemies[i] = missile
+		update.SightTargets[i] = missile
 	}
 	if unsafe.Sizeof(uintptr(0)) == 8 && (uintptr(unit.CObj()) <= 0xffffffff || uintptr(unit.UpdateData) <= 0xffffffff || uintptr(unsafe.Pointer(definition)) <= 0xffffffff || uintptr(unsafe.Pointer(&waypoints[0])) <= 0xffffffff) {
 		t.Fatal("native links must exceed4GiB")
@@ -65,11 +65,11 @@ func TestMonsterDeadUpdateNextPublicCNative544EC0(t *testing.T) {
 	beforeUnit, beforeUpdate, beforeDefinition, beforeMissile := *unit, *update, *definition, *missile
 	a.Update(unit)
 	expectedUnit, expectedUpdate := *unit, *update
-	if unit.Update != nil || update.WaypointCount != 0 || update.SeenEnemyCount != 0 || update.WaypointIndex != 0 || update.ElectricHitTicks != 0 || update.CurrentEnemy != nil {
+	if unit.Update != nil || update.WaypointCount != 0 || update.SightTargetCount != 0 || update.WaypointIndex != 0 || update.ElectricHitTicks != 0 || update.CurrentEnemy != nil {
 		t.Fatal("ordinary cleanup did not complete")
 	}
 	for i := range update.Waypoints {
-		if (update.Waypoints[i] == nil) != (i < 2) || (update.SeenEnemies[i] == nil) != (i < 3) {
+		if (update.Waypoints[i] == nil) != (i < 2) || (update.SightTargets[i] == nil) != (i < 3) {
 			t.Fatal("ordinary counted prefixes")
 		}
 	}

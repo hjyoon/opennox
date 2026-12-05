@@ -154,8 +154,8 @@ func (f *e2eAIFirstAttackFixture) prepare() {
 	}
 	asObjectS(f.host).SetMaxHealth(2000)
 	f.enemyHP, f.incomingFrame, f.start = f.enemy.HealthData.Cur, f.enemy.DamageFrame, noxServer.Frame()
-	if !e2eObjectInWorld(f.enemy) || ud.CurrentEnemy != nil || ud.PreferredEnemy != nil || ud.SeenEnemyCount != 0 || f.enemy.DamageSource != nil || ud.StatusFlags.Has(object.MonStatusInjured) || !noxServer.S().IsEnemyTo(f.enemy, f.host) || ud.Aggression <= 0.33 {
-		e2eError(fmt.Errorf("AI fixture not unforced hostile: mode=%s HP=%d aggr=%g current=%p preferred=%p seen=%d incoming=%p status=%x", f.mode, f.enemyHP, ud.Aggression, ud.CurrentEnemy, ud.PreferredEnemy, ud.SeenEnemyCount, f.enemy.DamageSource, ud.StatusFlags))
+	if !e2eObjectInWorld(f.enemy) || ud.CurrentEnemy != nil || ud.PreferredEnemy != nil || ud.SightTargetCount != 0 || f.enemy.DamageSource != nil || ud.StatusFlags.Has(object.MonStatusInjured) || !noxServer.S().IsEnemyTo(f.enemy, f.host) || ud.Aggression <= 0.33 {
+		e2eError(fmt.Errorf("AI fixture not unforced hostile: mode=%s HP=%d aggr=%g current=%p preferred=%p seen=%d incoming=%p status=%x", f.mode, f.enemyHP, ud.Aggression, ud.CurrentEnemy, ud.PreferredEnemy, ud.SightTargetCount, f.enemy.DamageSource, ud.StatusFlags))
 		return
 	}
 	e2eLog.Printf("AI FIRST ATTACK PREPARED: mode=%s frame=%d enemy=%p player=%p pos=%v->%v default-aggression=%g aggression=%g stack=%v status=%x sight=%g can-see=%t can-interact=%t prop=%p/%s", f.mode, f.start, f.enemy, f.host, from, to, defaultAggression, ud.Aggression, ud.GetAIStack(), ud.StatusFlags, ud.SightRange, noxServer.S().CanSee(f.enemy, f.host, 0), noxServer.S().CanInteract(f.enemy, f.host, 0), f.prop, f.propKind)
@@ -201,7 +201,7 @@ func (f *e2eAIFirstAttackFixture) observe() bool {
 	}
 	if noxServer.Frame()-f.lastLog >= 30 {
 		f.lastLog = noxServer.Frame()
-		e2eLog.Printf("AI FIRST ATTACK TICK: mode=%s elapsed=%d acquired=%t fought=%t missile=%t seen=%d current=%p scan=%d action=%v HP=%d/%d can-interact=%t", f.mode, noxServer.Frame()-f.start, f.acquired, f.fought, f.missile, ud.SeenEnemyCount, ud.CurrentEnemy, ud.NextEnemyScanFrame, ud.AIStackHead().Type(), f.host.HealthData.Cur, f.enemy.HealthData.Cur, noxServer.S().CanInteract(f.enemy, f.host, 0))
+		e2eLog.Printf("AI FIRST ATTACK TICK: mode=%s elapsed=%d acquired=%t fought=%t missile=%t seen=%d current=%p scan=%d action=%v HP=%d/%d can-interact=%t", f.mode, noxServer.Frame()-f.start, f.acquired, f.fought, f.missile, ud.SightTargetCount, ud.CurrentEnemy, ud.NextEnemyScanFrame, ud.AIStackHead().Type(), f.host.HealthData.Cur, f.enemy.HealthData.Cur, noxServer.S().CanInteract(f.enemy, f.host, 0))
 	}
 	if f.host.HealthData.Cur >= 2000 {
 		return false

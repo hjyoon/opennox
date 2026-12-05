@@ -55,7 +55,7 @@ func (w *monsterFightWorld515D30) hooks() monsterSetFightTargetHooks515D30[uint6
 			w.events = append(w.events, fmt.Sprintf("target:%x:%x", update, target))
 			w.preferred = target
 		},
-		setNextFrame: func() {
+		scheduleSightScanOverride: func() {
 			w.events = append(w.events, "next-frame")
 			w.next = w.frame + 1
 		},

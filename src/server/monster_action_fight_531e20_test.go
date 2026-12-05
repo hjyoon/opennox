@@ -46,7 +46,7 @@ func TestMonsterActionFightStart531E20ExactOrderAndState(t *testing.T) {
 			}
 			events = append(events, "script")
 		},
-		CopyFrameCounter: func() {
+		OverrideSightScanThisFrame: func() {
 			if !update.StatusFlags.Has(object.MonStatusAlert) || update.StatusFlags.Has(object.MonStatusRunning) {
 				t.Fatalf("copy status = %v", update.StatusFlags)
 			}

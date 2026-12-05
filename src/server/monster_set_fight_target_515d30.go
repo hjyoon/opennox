@@ -3,7 +3,6 @@ package server
 import (
 	"math"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 )
 
@@ -16,17 +15,17 @@ const (
 // target, then reads the target position only after both action pushes.
 // Handles remain native-width; position, frame, and action values are dwords.
 type monsterSetFightTargetHooks515D30[O, U, A comparable] struct {
-	loadUpdate         func(O) U
-	loadClassLow       func(O) uint8
-	loadFlags          func(O) uint32
-	clearActionStack   func(O)
-	storeTarget        func(U, O)
-	setNextFrame       func()
-	pushAction         func(O, uint32) A
-	storeArgBits       func(A, int, uint32)
-	loadTargetPosXBits func(O) uint32
-	loadTargetPosYBits func(O) uint32
-	loadFrame          func() uint32
+	loadUpdate                func(O) U
+	loadClassLow              func(O) uint8
+	loadFlags                 func(O) uint32
+	clearActionStack          func(O)
+	storeTarget               func(U, O)
+	scheduleSightScanOverride func()
+	pushAction                func(O, uint32) A
+	storeArgBits              func(A, int, uint32)
+	loadTargetPosXBits        func(O) uint32
+	loadTargetPosYBits        func(O) uint32
+	loadFrame                 func() uint32
 }
 
 // monsterSetFightTarget515D30 restores GAME.EXE 00515D30. An absent update
@@ -47,7 +46,7 @@ func monsterSetFightTarget515D30[O, U, A comparable](unit, target O, h monsterSe
 	}
 	h.clearActionStack(unit)
 	h.storeTarget(update, target)
-	h.setNextFrame()
+	h.scheduleSightScanOverride()
 	var nilAction A
 	if item := h.pushAction(unit, uint32(ai.ACTION_REPORT)); item != nilAction {
 		h.storeArgBits(item, 0, uint32(ai.ACTION_FIGHT))
@@ -77,8 +76,8 @@ func (s *Server) MonsterSetFightTarget515D30(unit, target *Object) {
 		storeTarget: func(update *MonsterUpdateData, target *Object) {
 			update.PreferredEnemy = target
 		},
-		setNextFrame: func() {
-			*memmap.PtrUint32(0x5D4594, 2487684) = s.Frame() + 1
+		scheduleSightScanOverride: func() {
+			SetMonsterSightScanOverrideFrame_833B18(s.Frame() + 1)
 		},
 		pushAction: func(unit *Object, action uint32) *AIStackItem {
 			return unit.MonsterPushAction(ai.ActionType(action))

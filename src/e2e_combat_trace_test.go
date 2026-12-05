@@ -80,7 +80,7 @@ func TestE2ECombatTraceSnapshotMonsterNativeWords(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			update := &server.MonsterUpdateData{AIStackIndex: 2, AnimationFrameCount: 8, AnimationFrame: 5,
 				AnimationFrameTicks: 1, AnimationFinished: 0, NextAttackFrame: 731, StatusFlags: 5, Stamina: 57,
-				WeaponEquipFlags: 0x100, SeenEnemyCount: 1, CurrentEnemy: new(server.Object), PreferredEnemy: new(server.Object)}
+				WeaponEquipFlags: 0x100, SightTargetCount: 1, CurrentEnemy: new(server.Object), PreferredEnemy: new(server.Object)}
 			update.AIStack[0].Action, update.AIStack[1].Action, update.AIStack[2].Action = uint32(ai.ACTION_IDLE), uint32(ai.ACTION_FIGHT), uint32(ai.ACTION_MELEE_ATTACK)
 			// Retain malformed/high action words as evidence, never dereference.
 			high := ^uintptr(0) - 15

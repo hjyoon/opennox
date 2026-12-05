@@ -5,7 +5,6 @@ import (
 
 	"github.com/opennox/libs/types"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/server"
@@ -66,10 +65,10 @@ func monsterFightStartRuntime531E20() server.MonsterActionFightStartRuntime531E2
 		ScriptCallback: func(block *server.ScriptCallback, caller, trigger *server.Object, event server.ScriptEventType) {
 			GetServer().NoxScriptC().ScriptCallback(block, caller, trigger, event)
 		},
-		CopyFrameCounter: func() {
-			*memmap.PtrUint32(0x5D4594, 2487684) = GetServer().S().Frame()
+		OverrideSightScanThisFrame: func() {
+			server.SetMonsterSightScanOverrideFrame_833B18(GetServer().S().Frame())
 		},
-		UpdateSight: Nox_xxx_unitUpdateSightMB_5281F0,
+		UpdateSight: UpdateMonsterSight_5281F0,
 	}
 }
 

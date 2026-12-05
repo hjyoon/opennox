@@ -126,7 +126,7 @@ func SpellForceOfNatureUpdate52EFD0(record *DurSpell, runtime SpellForceOfNature
 	if record.GlyphCastMode == 0 {
 		caster := record.Caster
 		if caster != nil && uint8(caster.ObjClass)&4 != 0 {
-			runtime.SetPlayerState(caster, PlayerState(10))
+			runtime.SetPlayerState(caster, PlayerStateChannelSpell)
 		}
 	}
 	return 0

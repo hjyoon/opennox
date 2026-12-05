@@ -170,7 +170,7 @@ func (f *e2eWarriorChargeCollision) collided() bool {
 		return false
 	}
 	hud := f.observeHUD()
-	if hud.Ready != 0 || !f.hudActiveSeen || f.unit.UpdateDataPlayer().State == server.PlayerState1 {
+	if hud.Ready != 0 || !f.hudActiveSeen || f.unit.UpdateDataPlayer().State == server.PlayerStateAttack {
 		return false
 	}
 	if f.kind == "wall" {

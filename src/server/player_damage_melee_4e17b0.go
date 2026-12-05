@@ -67,9 +67,9 @@ type playerDamageMeleeBlock4E17B0 struct {
 
 func playerDamageGreatSwordReady4E17B0(state PlayerState, melee PlayerDamageMeleeRuntime4E17B0) bool {
 	switch state {
-	case PlayerState13, PlayerState18, PlayerState19, PlayerState20:
+	case PlayerStateIdle, PlayerStateGreatSwordBlockLeft, PlayerStateGreatSwordBlockRight, PlayerStateGreatSwordParry:
 		return true
-	case PlayerState0:
+	case PlayerStateWalk:
 		return melee.GreatSwordWalkingBlock != nil && melee.GreatSwordWalkingBlock()
 	default:
 		return false
@@ -84,8 +84,8 @@ func playerDamageMeleeBlockPlan4E17B0(
 ) (playerDamageMeleeBlock4E17B0, string) {
 	var plan playerDamageMeleeBlock4E17B0
 	shield := armorFlags&0x3000000 != 0 &&
-		((player && state == PlayerState16) || (!player && target.MonsterActionGet50A020() == ai.ACTION_BLOCK_ATTACK))
-	canBerserk := player && state == PlayerState1 && weaponFlags&0x400 == 0 && armorFlags&0x3000000 != 0
+		((player && state == PlayerStateShieldRaised) || (!player && target.MonsterActionGet50A020() == ai.ACTION_BLOCK_ATTACK))
+	canBerserk := player && state == PlayerStateAttack && weaponFlags&0x400 == 0 && armorFlags&0x3000000 != 0
 	if !shield && !canBerserk && (typ != object.DamageBlade || weaponFlags&(0x400|0x7ff8000) == 0) {
 		return plan, ""
 	}
@@ -117,7 +117,7 @@ func playerDamageMeleeBlockPlan4E17B0(
 			shield = r.BerserkShieldBlock(target)
 		}
 		if !shield && weaponFlags&0x7ff8000 != 0 && typ == object.DamageBlade {
-			ready := player && (state == PlayerState13 || state == PlayerState21)
+			ready := player && (state == PlayerStateIdle || state == PlayerStateStaffBlock)
 			if !player {
 				ready = playerDamageMonsterBlockReady534340(target)
 			}
@@ -168,7 +168,7 @@ func playerDamageMeleeApplyBlock4E17B0(
 	r.Audio(plan.sound, target)
 	if plan.weapon {
 		if player {
-			state := PlayerState21
+			state := PlayerStateStaffBlock
 			if plan.sound == 890 {
 				state = PlayerState(r.Melee.RandomInt(18, 20))
 			}
@@ -191,7 +191,7 @@ func playerDamageMeleeApplyBlock4E17B0(
 	}
 	if plan.item.Flags().Has(object.FlagDestroyed) {
 		if player {
-			r.PlayerSetState(target, PlayerState13)
+			r.PlayerSetState(target, PlayerStateIdle)
 		} else {
 			r.Melee.MonsterPopBlockAction(target)
 		}

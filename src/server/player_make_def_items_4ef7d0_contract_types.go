@@ -8,4 +8,4 @@ package server
 // retaining the exact state type and value consumed by the recovered body.
 type PlayerState byte
 
-const PlayerState13 = PlayerState(13)
+const PlayerStateIdle = PlayerState(13)

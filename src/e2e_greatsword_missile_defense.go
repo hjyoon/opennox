@@ -128,7 +128,7 @@ func (f *e2eGreatSwordMissileFixture) beginCast() {
 		e2eError(fmt.Errorf("GreatSword lost before casting"))
 		return
 	}
-	if f.fromNPC && f.target.UpdateDataPlayer().State != server.PlayerState13 {
+	if f.fromNPC && f.target.UpdateDataPlayer().State != server.PlayerStateIdle {
 		e2eError(fmt.Errorf("GreatSword target did not naturally enter idle: %d", f.target.UpdateDataPlayer().State))
 		return
 	}
@@ -185,7 +185,7 @@ func (f *e2eGreatSwordMissileFixture) observeState() {
 	}
 	if f.fromNPC {
 		state := f.target.UpdateDataPlayer().State
-		f.stateObserved = f.stateObserved || state == server.PlayerState18 || state == server.PlayerState19 || state == server.PlayerState20
+		f.stateObserved = f.stateObserved || state == server.PlayerStateGreatSwordBlockLeft || state == server.PlayerStateGreatSwordBlockRight || state == server.PlayerStateGreatSwordParry
 	} else {
 		f.stateObserved = f.stateObserved || e2eGreatSwordNPCBlockState(f.target.UpdateDataMonster())
 	}

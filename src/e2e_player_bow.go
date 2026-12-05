@@ -93,7 +93,7 @@ func (sc *e2eScenario) CheckPlayerBow(item, name string) {
 		sc.addWhen(0, label+" natural hit", 120, func() bool { return target.HealthData.Cur < hp }, func() {
 			e2eLog.Printf("PLAYER BOW HIT: item=%s shot=%d HP=%d->%d source=%p projectile=%p elapsed=%d", item, shot, hp, target.HealthData.Cur, target.DamageSource, projectile, noxServer.Frame()-start)
 		})
-		sc.addWhen(0, label+" animation completion", 120, func() bool { return unit.UpdateDataPlayer().State != server.PlayerState1 }, func() {
+		sc.addWhen(0, label+" animation completion", 120, func() bool { return unit.UpdateDataPlayer().State != server.PlayerStateAttack }, func() {
 			if unit.UpdateDataPlayer().EquippedWeapon != weapon || weapon.InvHolder != unit || quiver.InvHolder != unit || (*server.AmmoUseData)(quiver.UseData.Ptr).RemainingCharges != charge-1 {
 				e2eError(fmt.Errorf("bow completion changed equipment/charges"))
 			}

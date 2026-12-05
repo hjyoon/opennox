@@ -11,7 +11,7 @@ const (
 	playerAbilityRuntimeReadyState4FBEE0   = uint8(1)
 	playerAbilityRuntimeEndingSound4FBEE0  = int32(2)
 	playerAbilityRuntimeInactive4FBEE0     = uint8(0)
-	playerAbilityRuntimeBerserkState4FBEE0 = uint8(13)
+	playerAbilityRuntimeBerserkState4FBEE0 = uint8(server.PlayerStateIdle)
 )
 
 type playerAbilityRuntimeTickHooks4FBEE0[

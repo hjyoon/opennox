@@ -20,7 +20,7 @@ type networkTryDequipHooks51BAD0[O comparable, U, P any] struct {
 }
 
 // networkTryDequip51BAD0 preserves the original three-byte packet branch. The
-// state-one gate protects quest items whose class has 0x01000000 and whose
+// attack-state gate protects quest items whose class has 0x01000000 and whose
 // subclass low byte has bit 0x08. Its class and subclass reads are deliberately
 // short-circuited in the same order as GAME.EXE.
 func networkTryDequip51BAD0[O comparable, U, P any](
@@ -42,7 +42,7 @@ func networkTryDequip51BAD0[O comparable, U, P any](
 	if item == zero {
 		return networkTryDequipPacketSize51BAD0
 	}
-	if hooks.loadState(update) == 1 &&
+	if hooks.loadState(update) == uint8(PlayerStateAttack) &&
 		hooks.loadItemClass(item)&0x01000000 != 0 &&
 		uint8(hooks.loadItemSubclass(item))&0x08 != 0 {
 		return networkTryDequipPacketSize51BAD0

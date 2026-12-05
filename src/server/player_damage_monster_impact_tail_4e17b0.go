@@ -27,7 +27,7 @@ func playerDamageMonsterImpactBlock4E17B0(
 		state = *cached.state
 	}
 	shield := cached.armorFlags&0x3000000 != 0 &&
-		((player && state == PlayerState16) || (!player && target.MonsterActionGet50A020() == ai.ACTION_BLOCK_ATTACK))
+		((player && state == PlayerStateShieldRaised) || (!player && target.MonsterActionGet50A020() == ai.ACTION_BLOCK_ATTACK))
 	mask, sound := uint32(2), 878
 	if !shield && cached.weaponFlags&0x400 != 0 {
 		ready := player && playerDamageGreatSwordReady4E17B0(state, r.Melee)
@@ -39,14 +39,14 @@ func playerDamageMonsterImpactBlock4E17B0(
 		}
 		mask, sound = 0x400, 890
 	} else if !shield {
-		if player && state == PlayerState1 && cached.armorFlags&0x3000000 != 0 {
+		if player && state == PlayerStateAttack && cached.armorFlags&0x3000000 != 0 {
 			if r.BerserkShieldBlock == nil {
 				return reject("missing self-weapon IMPACT berserker shield service")
 			}
 			shield = r.BerserkShieldBlock(target)
 		}
 		if !shield && cached.weaponFlags&0x7ff8000 != 0 {
-			ready := player && (state == PlayerState13 || state == PlayerState18 || state == PlayerState19 || state == PlayerState20)
+			ready := player && (state == PlayerStateIdle || state == PlayerStateGreatSwordBlockLeft || state == PlayerStateGreatSwordBlockRight || state == PlayerStateGreatSwordParry)
 			if !player {
 				ready = playerDamageMonsterBlockReady534340(target)
 			}
@@ -65,7 +65,7 @@ func playerDamageMonsterImpactBlock4E17B0(
 	r.Audio(sound, target)
 	if mask != 2 {
 		if player {
-			state = PlayerState21
+			state = PlayerStateStaffBlock
 			if sound == 890 {
 				state = PlayerState(r.Melee.RandomInt(18, 20))
 			}
@@ -101,7 +101,7 @@ func playerDamageMonsterImpactBlock4E17B0(
 			if r.PlayerSetState == nil {
 				return reject("missing self-weapon IMPACT broken block state")
 			}
-			r.PlayerSetState(target, PlayerState13)
+			r.PlayerSetState(target, PlayerStateIdle)
 		} else {
 			if r.Melee.MonsterPopBlockAction == nil {
 				return reject("missing self-weapon IMPACT broken block action")

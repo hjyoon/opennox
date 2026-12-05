@@ -86,7 +86,7 @@ func (unit *Object) PlayerBotActionToState4FABC0() byte {
 	monster := (*PlayerUpdateData)(unit.UpdateData).BotMonsterUpdate
 	index := monster.AIStackIndex
 	if index == -1 {
-		return 13
+		return byte(PlayerStateIdle)
 	}
 	var action uintptr
 	if index >= 0 && index < 24 {
@@ -103,26 +103,26 @@ func (unit *Object) PlayerBotActionToState4FABC0() byte {
 	switch action {
 	case 7, 8, 10, 13, 29:
 		if monster.StatusFlags&0x4000 != 0 {
-			return 5
+			return byte(PlayerStateRun)
 		}
-		return 0
+		return byte(PlayerStateWalk)
 	case 9:
-		return 0
+		return byte(PlayerStateWalk)
 	case 16, 17:
-		return 1
+		return byte(PlayerStateAttack)
 	case 18, 19, 20:
-		return 2
+		return byte(PlayerStateCastSpell)
 	case 21, 23:
-		return 16
+		return byte(PlayerStateShieldRaised)
 	case 22:
-		return 17
+		return byte(PlayerStateLowerShield)
 	case 24:
-		return 5
+		return byte(PlayerStateRun)
 	case 30:
-		return 3
+		return byte(PlayerStateDying)
 	case 31:
-		return 4
+		return byte(PlayerStateDead)
 	default:
-		return 13
+		return byte(PlayerStateIdle)
 	}
 }

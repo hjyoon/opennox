@@ -4,7 +4,7 @@ const (
 	playerResetObjectFlagMask4EFF10 = uint32(0xffeb3fe7)
 	playerResetReadReward4EFF10     = int32(0)
 	playerResetLevel4EFF10          = uint8(1)
-	playerResetState4EFF10          = PlayerState13
+	playerResetState4EFF10          = PlayerStateIdle
 	playerResetMarker4EFF10         = uint32(0xdeadface)
 	playerResetResult4EFF10         = int32(-559023410)
 )

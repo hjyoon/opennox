@@ -99,12 +99,12 @@ func playerDamagePlayerWorldImpale4E17B0(
 		// Both case 3 and case 11 enter the same ordinary shield branch
 		// 004E1B98. Its audio/live-projectile/balance/live-shield order is
 		// already restored; do not duplicate or change that function body.
-		if armorFlags&0x3000000 != 0 && update.State == PlayerState16 {
+		if armorFlags&0x3000000 != 0 && update.State == PlayerStateShieldRaised {
 			return playerDamageSpellMissileImpactShield4E17B0(target, source, weapon, damage, typ, r)
 		}
 		// The great-sword and staff alternatives cannot block a non-missile
 		// case-3 attack. The original berserker shield exception still can.
-		if weaponFlags&0x400 == 0 && update.State == PlayerState1 && armorFlags&0x3000000 != 0 {
+		if weaponFlags&0x400 == 0 && update.State == PlayerStateAttack && armorFlags&0x3000000 != 0 {
 			if r.BerserkShieldBlock == nil {
 				return reject("missing world IMPALE berserker shield service")
 			}

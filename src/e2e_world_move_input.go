@@ -55,7 +55,7 @@ func (sc *e2eScenario) MoveToWorld(goal image.Point, walk bool, name string) {
 			return e2eWorldMoveInputTarget{}, false
 		}
 		state := unit.UpdateDataPlayer().State
-		if state == server.PlayerState3 || state == server.PlayerState4 {
+		if state == server.PlayerStateDying || state == server.PlayerStateDead {
 			return e2eWorldMoveInputTarget{}, false
 		}
 		clientPos := noxClient.ClientPlayerUnit().Pos()

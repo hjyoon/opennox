@@ -111,7 +111,7 @@ func unitFreezeRuntimeDeps4E79C0() unitFreezeNativeDeps4E79C0 {
 			return byte(netReportPlayerStatusNative4D8270(obj))
 		},
 		setPlayerIdle: func(obj *server.Object) {
-			Nox_xxx_playerSetState_4FA020(obj, server.PlayerState13)
+			Nox_xxx_playerSetState_4FA020(obj, server.PlayerStateIdle)
 		},
 		raiseZero: func(obj *server.Object) {
 			Nox_xxx_unitRaise_4E46F0(obj, 0)

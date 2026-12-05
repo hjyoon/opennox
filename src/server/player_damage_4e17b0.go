@@ -182,8 +182,8 @@ func playerDamageShieldBlock4E17B0(
 		if armorFlags&0x3000000 == 0 {
 			return false, false, false
 		}
-		shieldStance := update.State == PlayerState16
-		if !shieldStance && update.State == PlayerState1 && weaponFlags&0x400 == 0 {
+		shieldStance := update.State == PlayerStateShieldRaised
+		if !shieldStance && update.State == PlayerStateAttack && weaponFlags&0x400 == 0 {
 			if runtime.BerserkShieldBlock == nil {
 				handled, result = playerDamageUnsupported4E17B0(runtime, "missing berserker shield service", target, source, weapon, damage, typ)
 				return true, handled, result
@@ -283,7 +283,7 @@ func playerDamageShieldBlock4E17B0(
 	}
 	if shield != nil && shield.ObjFlags.Has(object.FlagDestroyed) {
 		if playerTarget {
-			runtime.PlayerSetState(target, PlayerState13)
+			runtime.PlayerSetState(target, PlayerStateIdle)
 		} else {
 			runtime.Melee.MonsterPopBlockAction(target)
 		}
@@ -1290,7 +1290,7 @@ func PlayerDamageNative4E17B0(
 				}
 				// 004E1B56 uses cached equipment and post-facing cached
 				// stance. Type 16 skips the later melee berserker block.
-				if update.State == PlayerState16 && armorFlags&0x3000000 != 0 {
+				if update.State == PlayerStateShieldRaised && armorFlags&0x3000000 != 0 {
 					if runtime.Audio == nil {
 						return playerDamageUnsupported4E17B0(runtime, "missing player ZAP_RAY shield audio service", target, source, weapon, damage, typ)
 					}
@@ -1329,7 +1329,7 @@ func PlayerDamageNative4E17B0(
 						if runtime.PlayerSetState == nil || !target.Class().Has(object.ClassPlayer) || target.UpdateData == nil {
 							return playerDamageUnsupported4E17B0(runtime, "unsupported live player ZAP_RAY broken-shield state", target, source, weapon, damage, typ)
 						}
-						runtime.PlayerSetState(target, PlayerState13)
+						runtime.PlayerSetState(target, PlayerStateIdle)
 					}
 					return true, false
 				}
@@ -1803,7 +1803,7 @@ func PlayerDamageNative4E17B0(
 			return playerDamageUnsupported4E17B0(runtime, reason, target, source, weapon, effective, typ)
 		}
 		state := target.UpdateDataPlayer().State
-		if state != PlayerState1 && state != PlayerState15 {
+		if state != PlayerStateAttack && state != PlayerStateRaiseShield {
 			if runtime.PlayerSetState == nil {
 				reason := "missing live player charge hurt-state service"
 				return playerDamageUnsupported4E17B0(runtime, reason, target, source, weapon, effective, typ)

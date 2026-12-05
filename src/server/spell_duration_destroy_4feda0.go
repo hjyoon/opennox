@@ -5,7 +5,7 @@ const (
 	spellDurationDestroyPlayerClass4FEDA0   = byte(4)
 	spellDurationDestroyWarrior4FEDA0       = byte(0)
 	spellDurationDestroyBerserk4FEDA0       = int32(1)
-	spellDurationDestroyPlayerState4FEDA0   = int32(13)
+	spellDurationDestroyPlayerState4FEDA0   = int32(PlayerStateIdle)
 	spellDurationDestroyAudioSelector4FEDA0 = int32(2)
 )
 

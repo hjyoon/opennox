@@ -109,7 +109,7 @@ func playerDamagePlayerCloudPoison4E17B0(target, source, cloud *Object, damage i
 			if front {
 				// This is the shared 004E1B98..004E1BFD ordinary shield tail.
 				// Both stock cloud types are excluded; custom shapes may block.
-				if update.State == PlayerState16 && armorFlags&0x3000000 != 0 {
+				if update.State == PlayerStateShieldRaised && armorFlags&0x3000000 != 0 {
 					return playerDamageWorldFlameShield4E17B0(target, source, cloud, damage, typ, r)
 				}
 				if weaponFlags&0x400 != 0 && cloud.Class().Has(object.ClassMissile) {
@@ -117,7 +117,7 @@ func playerDamagePlayerCloudPoison4E17B0(target, source, cloud *Object, damage i
 						return h, result
 					}
 				}
-				if weaponFlags&0x400 == 0 && update.State == PlayerState1 && armorFlags&0x3000000 != 0 {
+				if weaponFlags&0x400 == 0 && update.State == PlayerStateAttack && armorFlags&0x3000000 != 0 {
 					if r.BerserkShieldBlock == nil {
 						return reject("missing player cloud POISON berserker shield")
 					}
@@ -235,7 +235,7 @@ func playerDamagePlayerCloudGreatSword4E17B0(
 		if r.PlayerSetState == nil {
 			return reject("missing player cloud POISON GreatSword idle state")
 		}
-		r.PlayerSetState(target, PlayerState13)
+		r.PlayerSetState(target, PlayerStateIdle)
 	}
 	return true, true, false
 }

@@ -188,7 +188,7 @@ func playerDamageCasterImpactBlock4E17B0(
 		attack = source
 	}
 	player := target.Class().Has(object.ClassPlayer)
-	shield := (player && (*PlayerUpdateData)(cached).State == PlayerState16) ||
+	shield := (player && (*PlayerUpdateData)(cached).State == PlayerStateShieldRaised) ||
 		(!player && target.MonsterActionGet50A020() == ai.ACTION_BLOCK_ATTACK)
 	shield = shield && armorFlags&0x3000000 != 0
 	mask, sound := uint32(2), 878
@@ -208,7 +208,7 @@ func playerDamageCasterImpactBlock4E17B0(
 			}
 			mask, sound = 0x400, 890
 		} else {
-			if player && (*PlayerUpdateData)(cached).State == PlayerState1 && armorFlags&0x3000000 != 0 {
+			if player && (*PlayerUpdateData)(cached).State == PlayerStateAttack && armorFlags&0x3000000 != 0 {
 				if r.BerserkShieldBlock == nil {
 					return reject("missing caster IMPACT berserker shield service")
 				}
@@ -223,7 +223,7 @@ func playerDamageCasterImpactBlock4E17B0(
 					state := (*PlayerUpdateData)(cached).State
 					// 004E1D35 accepts the staff's idle/repeated-block states,
 					// not GreatSword's randomized states 18/19/20.
-					ready = state == PlayerState13 || state == PlayerState21
+					ready = state == PlayerStateIdle || state == PlayerStateStaffBlock
 				} else {
 					ready = playerDamageMonsterBlockReady534340(target)
 				}
@@ -269,7 +269,7 @@ func playerDamageCasterImpactBlock4E17B0(
 	}
 	if mask != 2 {
 		if target.Class().Has(object.ClassPlayer) {
-			state := PlayerState21
+			state := PlayerStateStaffBlock
 			if mask == 0x400 {
 				if r.Melee.RandomInt == nil {
 					return reject("missing caster IMPACT GreatSword random state")
@@ -319,7 +319,7 @@ func playerDamageCasterImpactBlock4E17B0(
 			if r.PlayerSetState == nil {
 				return reject("missing caster IMPACT broken block player state")
 			}
-			r.PlayerSetState(target, PlayerState13)
+			r.PlayerSetState(target, PlayerStateIdle)
 		} else {
 			if r.Melee.MonsterPopBlockAction == nil {
 				return reject("missing caster IMPACT broken block monster action")

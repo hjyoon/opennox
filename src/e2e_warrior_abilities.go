@@ -436,7 +436,7 @@ func (f *e2eWarriorAbilityFixture) ended() bool {
 		return !f.unit.HasEnchant(server.ENCHANT_INFRAVISION) && client != nil && !client.HasEnchant(server.ENCHANT_INFRAVISION) &&
 			len(f.targets) == 1 && !noxServer.CanSee(f.unit, f.targets[0], 0)
 	}
-	return f.unit.UpdateDataPlayer().State != server.PlayerState1
+	return f.unit.UpdateDataPlayer().State != server.PlayerStateAttack
 }
 
 // CheckWarriorAbility exercises two complete cycles, including an extra real
@@ -528,7 +528,7 @@ func (sc *e2eScenario) CheckWarriorAbility(ability server.Ability, name string, 
 			// attacking straight from the idle shield stance is not that path.
 			sc.Input(0, label+" walk by real mouse input while sneaking", &seat.MouseButtonEvent{Button: seat.MouseButtonRight, Pressed: true})
 			sc.addWhen(0, label+" verify movement preserves sneaking", 120, func() bool {
-				return f.unit.UpdateDataPlayer().State == server.PlayerState0 &&
+				return f.unit.UpdateDataPlayer().State == server.PlayerStateWalk &&
 					math.Hypot(float64(f.unit.PosVec.X-f.origin.X), float64(f.unit.PosVec.Y-f.origin.Y)) > 8
 			}, func() {
 				client := noxClient.ClientPlayerUnit()

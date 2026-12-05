@@ -127,7 +127,7 @@ func playerAttackBowShoot1_539BD0(owner, weapon *server.Object, h playerAttackBo
 	} else if flags == uint32(object.WeaponCrossbow) {
 		h.AudioEvent(888, owner)
 	}
-	h.SetState(owner, server.PlayerState13)
+	h.SetState(owner, server.PlayerStateIdle)
 	return 0
 }
 

@@ -197,7 +197,7 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 		rt.PointFX(131, record.Target.PosVec)
 	}
 	rt.StoreRayTarget(record, record.Target)
-	rt.SetPlayerState(record.Caster, 22)
+	rt.SetPlayerState(record.Caster, PlayerStateChannelWeaponSpell)
 	if rt.Frame()%(rt.TickRate()/3) == 0 {
 		rt.Audio(98, record.Caster)
 		rt.Audio(98, record.Target)
@@ -215,7 +215,7 @@ func SpellPlasmaUpdate531600(record *DurSpell, rt SpellPlasmaRuntime531580) int3
 		data.Progress = 100 * uint32(data.Charge) / uint32(data.MaxCharge)
 		if caster = record.Caster; caster != nil && uint8(caster.ObjClass)&4 != 0 {
 			update := caster.UpdateDataPlayer()
-			rt.SetPlayerState(caster, 22)
+			rt.SetPlayerState(caster, PlayerStateChannelWeaponSpell)
 			rt.ReportCharges(update, rt.LoadWeapon(record), data.Charge, data.MaxCharge)
 		}
 		if data.Charge == 0 {

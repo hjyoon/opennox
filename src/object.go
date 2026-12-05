@@ -1403,7 +1403,7 @@ func nox_xxx_playerSetState_4FA020(unit *server.Object, nextState server.PlayerS
 	s := noxServer
 	accepted := true
 	update := unit.UpdateDataPlayer()
-	if unit.Flags().Has(object.FlagDead) && nextState != server.PlayerState3 && nextState != server.PlayerState4 {
+	if unit.Flags().Has(object.FlagDead) && nextState != server.PlayerStateDying && nextState != server.PlayerStateDead {
 		return false
 	}
 	if !noxflags.HasGame(2048) {
@@ -1414,26 +1414,26 @@ func nox_xxx_playerSetState_4FA020(unit *server.Object, nextState server.PlayerS
 		}
 	}
 	switch nextState {
-	case server.PlayerState24, server.PlayerStateShakeFist, server.PlayerStateLaugh, server.PlayerState27, server.PlayerStatePoint, server.PlayerState29:
+	case server.PlayerStateTalk, server.PlayerStateShakeFist, server.PlayerStateLaugh, server.PlayerStatePointStart, server.PlayerStatePoint, server.PlayerStatePointEnd:
 		if s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityBerserk) {
 			return false
 		}
-		if update.State == server.PlayerState12 {
+		if update.State == server.PlayerStateJump {
 			return false
 		}
 	}
-	if update.State == server.PlayerState1 {
-		if nextState == server.PlayerState1 {
+	if update.State == server.PlayerStateAttack {
+		if nextState == server.PlayerStateAttack {
 			goto checkAttackDeadline
 		}
-		if s.Abils.IsAbilityEffectActive(unit, server.AbilityWarcry) && nextState != server.PlayerState4 && nextState != server.PlayerState3 {
+		if s.Abils.IsAbilityEffectActive(unit, server.AbilityWarcry) && nextState != server.PlayerStateDead && nextState != server.PlayerStateDying {
 			return false
 		}
 	}
-	if nextState != 1 {
+	if nextState != server.PlayerStateAttack {
 		*(*uint8)(unsafe.Pointer(&update.Player.UnarmedAttackAnimationWord)) = 0
 		switch nextState {
-		case server.PlayerState3, server.PlayerState4:
+		case server.PlayerStateDying, server.PlayerStateDead:
 			update.ElectricZapFrames = 0
 			update.RecoilStartFrame = 0
 		case server.PlayerStateShakeFist:

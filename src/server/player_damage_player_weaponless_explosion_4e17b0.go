@@ -86,12 +86,12 @@ func playerDamagePlayerWeaponlessExplosion4E17B0(
 				!playerDamagePlayerWeaponlessExplosionShape4E17B0(source, weapon, typ) {
 				return reject("unsupported live weapon-less EXPLOSION block record")
 			}
-			if armorFlags&0x3000000 != 0 && update.State == PlayerState16 {
+			if armorFlags&0x3000000 != 0 && update.State == PlayerStateShieldRaised {
 				return playerDamagePlayerWeaponlessExplosionShield4E17B0(target, source, damage, typ, r)
 			}
 			// Great-sword/staff alternatives cannot block a unit case-7
 			// attack. The original berserker shield exception still can.
-			if weaponFlags&0x400 == 0 && update.State == PlayerState1 && armorFlags&0x3000000 != 0 {
+			if weaponFlags&0x400 == 0 && update.State == PlayerStateAttack && armorFlags&0x3000000 != 0 {
 				if r.BerserkShieldBlock == nil {
 					return reject("missing weapon-less EXPLOSION berserker shield service")
 				}
@@ -144,7 +144,7 @@ func playerDamagePlayerWeaponlessExplosionShield4E17B0(
 		if r.PlayerSetState == nil || !target.Class().Has(object.ClassPlayer) || target.UpdateData == nil {
 			return reject("unsupported live weapon-less EXPLOSION broken-shield state")
 		}
-		r.PlayerSetState(target, PlayerState13)
+		r.PlayerSetState(target, PlayerStateIdle)
 	}
 	return true, false
 }

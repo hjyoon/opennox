@@ -4,7 +4,7 @@ const (
 	spellGestureCancelPlayerClass4FE680 = uint8(0x04)
 	spellGestureCancelResult4FE680      = int32(15)
 	spellGestureCancelFizzle4FE680      = int32(231)
-	spellGestureCancelState4FE680       = int32(13)
+	spellGestureCancelState4FE680       = int32(PlayerStateIdle)
 	spellGestureCancelEpsilon4FE680     = float32(0.1)
 )
 

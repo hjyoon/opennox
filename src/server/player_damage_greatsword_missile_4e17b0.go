@@ -50,7 +50,7 @@ func playerDamageGreatSwordMissileBlock4E17B0(
 	// A real shield posture takes the shield branch, including its electric
 	// exclusions. It must not fall through into a GreatSword reflection.
 	shieldPosture := (!player && target.MonsterActionGet50A020() == ai.ACTION_BLOCK_ATTACK) ||
-		(player && *cached.state == PlayerState16)
+		(player && *cached.state == PlayerStateShieldRaised)
 	if cached.armorFlags&0x3000000 != 0 && shieldPosture {
 		return false, false, false
 	}
@@ -141,7 +141,7 @@ func playerDamageGreatSwordMissileBlock4E17B0(
 			if r.PlayerSetState == nil {
 				return reject("missing live GreatSword break state service")
 			}
-			r.PlayerSetState(target, PlayerState13)
+			r.PlayerSetState(target, PlayerStateIdle)
 		} else {
 			if r.Melee.MonsterPopBlockAction == nil {
 				return reject("missing live GreatSword break action service")

@@ -154,7 +154,7 @@ func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competi
 	runtime.Audio(sound, unit)
 
 	unit.ObjFlags |= object.FlagDead
-	runtime.SetPlayerState(unit, PlayerState3)
+	runtime.SetPlayerState(unit, PlayerStateDying)
 	update.BookCastInProgress = 0
 	update.SpellCastStartFrame = 0
 	for i := 0; i < playerDieTrapSpellCount54D2B0; i++ {

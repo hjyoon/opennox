@@ -119,7 +119,7 @@ func playerDamageWorldFlame4E17B0(
 				return reject("unsupported live world FLAME block layout")
 			}
 			if front {
-				shield := (player && *cached.state == PlayerState16) ||
+				shield := (player && *cached.state == PlayerStateShieldRaised) ||
 					(!player && target.MonsterActionGet50A020() == ai.ACTION_BLOCK_ATTACK)
 				if shield && cached.armorFlags&0x3000000 != 0 {
 					return playerDamageWorldFlameShield4E17B0(target, source, flame, damage, typ, r)
@@ -129,7 +129,7 @@ func playerDamageWorldFlame4E17B0(
 					return reject("unsupported live world FLAME GreatSword missile")
 				}
 				// Keep the existing optional gameex berserker-shield rule.
-				if player && cached.weaponFlags&0x400 == 0 && *cached.state == PlayerState1 && cached.armorFlags&0x3000000 != 0 {
+				if player && cached.weaponFlags&0x400 == 0 && *cached.state == PlayerStateAttack && cached.armorFlags&0x3000000 != 0 {
 					if r.BerserkShieldBlock == nil {
 						return reject("missing world FLAME berserker shield service")
 					}
@@ -213,7 +213,7 @@ func playerDamageWorldFlameShield4E17B0(
 			if r.PlayerSetState == nil || target.UpdateData == nil {
 				return reject("unsupported live world FLAME broken-shield player")
 			}
-			r.PlayerSetState(target, PlayerState13)
+			r.PlayerSetState(target, PlayerStateIdle)
 		} else if target.Class().Has(object.ClassMonster) {
 			if r.Melee.MonsterPopBlockAction == nil {
 				return reject("missing world FLAME broken-shield NPC action")

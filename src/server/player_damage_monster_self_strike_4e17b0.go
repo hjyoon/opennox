@@ -31,7 +31,7 @@ func playerDamageMonsterSelfBladeBlock4E17B0(target, source, weapon *Object, cac
 		mask, sound = 0x400, 890
 	} else if cached.weaponFlags&0x7ff8000 != 0 {
 		// 004E1D35 accepts exactly standing 13 or staff-block 21.
-		if state != PlayerState13 && state != PlayerState21 {
+		if state != PlayerStateIdle && state != PlayerStateStaffBlock {
 			return false, false, false
 		}
 		mask, sound = 0x7ff8000, 894
@@ -48,7 +48,7 @@ func playerDamageMonsterSelfBladeBlock4E17B0(target, source, weapon *Object, cac
 		return reject("missing self-weapon BLADE block service")
 	}
 	r.Audio(sound, target)
-	state = PlayerState21
+	state = PlayerStateStaffBlock
 	if sound == 890 {
 		state = PlayerState(r.Melee.RandomInt(18, 20))
 	}
@@ -69,7 +69,7 @@ func playerDamageMonsterSelfBladeBlock4E17B0(target, source, weapon *Object, cac
 		r.Unsupported("self-weapon BLADE block durability failed", target, source, weapon, damage, typ)
 	}
 	if item.Flags().Has(object.FlagDestroyed) {
-		r.PlayerSetState(target, PlayerState13)
+		r.PlayerSetState(target, PlayerStateIdle)
 	}
 	return true, true, false
 }

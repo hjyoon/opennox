@@ -107,7 +107,7 @@ func playerDamageArmedExplosionGreatSword4E17B0(
 			if r.PlayerSetState == nil {
 				return reject("missing armed EXPLOSION GreatSword idle state")
 			}
-			r.PlayerSetState(target, PlayerState13)
+			r.PlayerSetState(target, PlayerStateIdle)
 		} else {
 			if r.Melee.MonsterPopBlockAction == nil {
 				return reject("missing armed EXPLOSION GreatSword NPC pop")

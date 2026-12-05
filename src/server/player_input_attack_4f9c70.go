@@ -76,8 +76,8 @@ func playerInputAttack4F9C70[O comparable, U, P, W, D any](
 	player := hooks.loadPlayer(update)
 	equip := hooks.loadWeaponEquip(player)
 	if equip == 0 {
-		if hooks.loadState(update) != PlayerState1 {
-			_ = hooks.setState(unit, PlayerState1)
+		if hooks.loadState(update) != PlayerStateAttack {
+			_ = hooks.setState(unit, PlayerStateAttack)
 		}
 		return
 	}
@@ -90,7 +90,7 @@ func playerInputAttack4F9C70[O comparable, U, P, W, D any](
 			frame := hooks.loadFrame()
 			hooks.storeAttackFrame(unit, frame)
 			hooks.storeAnimFrame(update, 0)
-			_ = hooks.setState(unit, PlayerState1)
+			_ = hooks.setState(unit, PlayerStateAttack)
 			weapon = hooks.loadWeapon(update)
 			_ = hooks.useByNetCode(unit, weapon)
 		} else if hooks.subStamina(unit, playerInputAttackChargedStamina4F9C70) != 0 {
@@ -99,9 +99,9 @@ func playerInputAttack4F9C70[O comparable, U, P, W, D any](
 			frame := hooks.loadFrame()
 			hooks.storeAttackFrame(unit, frame)
 			hooks.storeAnimFrame(update, 0)
-			_ = hooks.setState(unit, PlayerState1)
+			_ = hooks.setState(unit, PlayerStateAttack)
 		}
-	} else if hooks.loadState(update) != PlayerState1 {
+	} else if hooks.loadState(update) != PlayerStateAttack {
 		player = hooks.loadPlayer(update)
 		equip = hooks.loadWeaponEquip(player)
 		stamina := hooks.weaponStamina(equip)
@@ -109,7 +109,7 @@ func playerInputAttack4F9C70[O comparable, U, P, W, D any](
 			frame := hooks.loadFrame()
 			hooks.storeAttackFrame(unit, frame)
 			hooks.storeAnimFrame(update, 0)
-			if !hooks.setState(unit, PlayerState1) {
+			if !hooks.setState(unit, PlayerStateAttack) {
 				hooks.adjustStamina(unit, uint8(-stamina))
 			}
 		}

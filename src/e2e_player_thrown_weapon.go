@@ -173,7 +173,7 @@ func (f *e2ePlayerThrownWeaponFixture) observeCompletion() bool {
 	}
 	update := f.unit.UpdateDataPlayer()
 	if f.weapon.InvHolder != f.unit || update.EquippedWeapon != f.weapon || !f.weapon.Flags().Has(object.FlagEquipped) ||
-		f.unit.ControllingPlayer().WeaponEquip&uint32(f.flag) == 0 || update.State == server.PlayerState1 {
+		f.unit.ControllingPlayer().WeaponEquip&uint32(f.flag) == 0 || update.State == server.PlayerStateAttack {
 		return false
 	}
 	if f.flag == object.WeaponShuriken && f.currentCharge() != f.charge-1 {

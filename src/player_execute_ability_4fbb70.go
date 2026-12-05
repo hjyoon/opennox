@@ -15,7 +15,7 @@ const (
 	playerExecuteAbilityQuest4FBB70  = uint32(0x1000)
 	playerExecuteAbilityOnline4FBB70 = uint32(0x2000)
 
-	playerExecuteAbilityBlockedState4FBB70 = uint8(12)
+	playerExecuteAbilityBlockedState4FBB70 = uint8(server.PlayerStateJump)
 	playerExecuteAbilityReportKind4FBB70   = uint8(2)
 	playerExecuteAbilityFizzleSound4FBB70  = int32(0xe7)
 	playerExecuteAbilityStartSound4FBB70   = int32(0)

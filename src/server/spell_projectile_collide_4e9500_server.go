@@ -120,46 +120,46 @@ func spellProjectileInversionNative4FA4F0(
 func spellProjectilePlayerActionNative4E9500(obj *Object) int32 {
 	update := (*PlayerUpdateData)(obj.UpdateData)
 	switch update.State {
-	case PlayerState0:
+	case PlayerStateWalk:
 		return 4
-	case PlayerState2, PlayerState10:
+	case PlayerStateCastSpell, PlayerStateChannelSpell:
 		return 21
-	case PlayerState3:
+	case PlayerStateDying:
 		return 1
-	case PlayerState4:
+	case PlayerStateDead:
 		return 2
-	case PlayerState5:
+	case PlayerStateRun:
 		return 6
-	case PlayerState12:
+	case PlayerStateJump:
 		return 3
-	case PlayerState13:
+	case PlayerStateIdle:
 		if update.Player.WeaponEquip&spellProjectileGreatSwordMask4E9500 != 0 {
 			return 38
 		}
 		return 0
-	case PlayerState15, PlayerState16, PlayerState17:
+	case PlayerStateRaiseShield, PlayerStateShieldRaised, PlayerStateLowerShield:
 		return 40
-	case PlayerState18:
+	case PlayerStateGreatSwordBlockLeft:
 		return 48
-	case PlayerState19:
+	case PlayerStateGreatSwordBlockRight:
 		return 49
-	case PlayerState20:
+	case PlayerStateGreatSwordParry:
 		return 47
-	case PlayerState21:
+	case PlayerStateStaffBlock:
 		return 30
-	case PlayerState23:
+	case PlayerStateElectricZap:
 		return 50
-	case PlayerState24:
+	case PlayerStateTalk:
 		return 19
 	case PlayerStateShakeFist:
 		return 20
 	case PlayerStateLaugh:
 		return 15
-	case PlayerState27, PlayerStatePoint, PlayerState29:
+	case PlayerStatePointStart, PlayerStatePoint, PlayerStatePointEnd:
 		return 16
 	case PlayerStateRecoil:
 		return 52
-	case PlayerState32:
+	case PlayerStateHarpoonThrow:
 		return 54
 	default:
 		return 0

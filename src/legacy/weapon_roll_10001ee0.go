@@ -8,7 +8,7 @@ import (
 
 const (
 	weaponRollBlockedStatus10001EE0 = uint32(0x03)
-	weaponRollBlockedState10001EE0  = server.PlayerState1
+	weaponRollBlockedState10001EE0  = server.PlayerStateAttack
 	weaponRollQuiverFlag10001EE0    = uint32(0x02)
 )
 

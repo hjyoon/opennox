@@ -160,7 +160,7 @@ func playerDamageWeaponlessRawSpell4E17B0(
 				return reject("unsupported raw spell block layout")
 			}
 			if front {
-				shield := (player && (*PlayerUpdateData)(cached).State == PlayerState16) ||
+				shield := (player && (*PlayerUpdateData)(cached).State == PlayerStateShieldRaised) ||
 					(!player && target.MonsterActionGet50A020() == ai.ACTION_BLOCK_ATTACK)
 				if shield && armorFlags&0x3000000 != 0 {
 					if weapon != nil {
@@ -242,7 +242,7 @@ func playerDamageWeaponlessRawSpellShield4E17B0(
 			if r.PlayerSetState == nil || target.UpdateData == nil {
 				return reject("unsupported live raw spell broken-shield player")
 			}
-			r.PlayerSetState(target, PlayerState13)
+			r.PlayerSetState(target, PlayerStateIdle)
 		} else if target.Class().Has(object.ClassMonster) {
 			if r.Melee.MonsterPopBlockAction == nil {
 				return reject("missing raw spell broken-shield NPC action")

@@ -7,7 +7,7 @@ const (
 	spellBookInsertGlyph4FE340        = int32(34)
 	spellBookInsertConjurer4FE340     = uint8(2)
 
-	spellBookInsertState4FE340 = int32(2)
+	spellBookInsertState4FE340 = int32(PlayerStateCastSpell)
 
 	spellBookInsertCreatureControlFailed4FE340 = int32(4)
 	spellBookInsertTooManyGlyphs4FE340         = int32(5)

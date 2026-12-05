@@ -705,7 +705,7 @@ func DefaultDamageWorld4E0B30(
 		)))
 		_ = runtime.CallDamage(source, target, nil, shockDamage, object.DamageElectric)
 		if source.Class().Has(object.ClassPlayer) {
-			_ = runtime.PlayerSetState(source, PlayerState23)
+			_ = runtime.PlayerSetState(source, PlayerStateElectricZap)
 		}
 	}
 	// Reload the live class/subclass after Shock. Unit self-poison must
@@ -1017,7 +1017,7 @@ func DefaultDamageWorld4E0B30(
 				return defaultDamageUnsupported4E0B30(runtime, "unsupported live player hurt update", target, source, weapon, damage, typ)
 			}
 			state := target.UpdateDataPlayer().State
-			if state != PlayerState1 && state != PlayerState15 {
+			if state != PlayerStateAttack && state != PlayerStateRaiseShield {
 				if runtime.PlayerSetState == nil {
 					return defaultDamageUnsupported4E0B30(runtime, "unsupported live player hurt-state service", target, source, weapon, damage, typ)
 				}

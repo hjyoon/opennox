@@ -102,7 +102,7 @@ func SpellShieldReduceDamage52F710(
 	if target.ObjClass.Has(object.ClassPlayer) && target.UpdateData != nil && source != nil {
 		update := target.UpdateDataPlayer()
 		warriorFrontBlock = update.Player != nil && update.Player.PlayerClass() == player.Warrior &&
-			update.State == PlayerState16 && runtime.FrontBlock != nil && runtime.FrontBlock(target, source)
+			update.State == PlayerStateShieldRaised && runtime.FrontBlock != nil && runtime.FrontBlock(target, source)
 	}
 	if warriorFrontBlock {
 		*damage = 1

@@ -10,7 +10,7 @@ const (
 	exitCollideGameCoop4E9090  = uint32(0x0800)
 	exitCollideGameQuest4E9090 = uint32(0x1000)
 
-	exitCollidePlayerState4E9090 = int32(13)
+	exitCollidePlayerState4E9090 = int32(PlayerStateIdle)
 	exitCollideSound4E9090       = uint32(1003)
 	exitCollideMessageExit4E9090 = uint8(18)
 	exitCollideMessageWarp4E9090 = uint8(19)

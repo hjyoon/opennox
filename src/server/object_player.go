@@ -9,43 +9,101 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
+// PlayerState is the action byte at PE32 PlayerUpdateData +0x58.
+// GAME.EXE 004F8487 dispatches actions and 004FA2CA selects their animations.
 type PlayerState byte
 
 const (
-	PlayerState0         = PlayerState(0)
-	PlayerState1         = PlayerState(1)
-	PlayerState2         = PlayerState(2)
-	PlayerState3         = PlayerState(3)
-	PlayerState4         = PlayerState(4)
-	PlayerState5         = PlayerState(5)
-	PlayerState6         = PlayerState(6)
-	PlayerState7         = PlayerState(7)
-	PlayerState8         = PlayerState(8)
-	PlayerState9         = PlayerState(9)
-	PlayerState10        = PlayerState(10)
-	PlayerState11        = PlayerState(11)
-	PlayerState12        = PlayerState(12)
-	PlayerState13        = PlayerState(13)
-	PlayerState14        = PlayerState(14)
-	PlayerState15        = PlayerState(15)
-	PlayerState16        = PlayerState(16)
-	PlayerState17        = PlayerState(17)
-	PlayerState18        = PlayerState(18)
-	PlayerState19        = PlayerState(19)
-	PlayerState20        = PlayerState(20)
-	PlayerState21        = PlayerState(21)
-	PlayerState22        = PlayerState(22)
-	PlayerState23        = PlayerState(23)
-	PlayerState24        = PlayerState(24)
-	PlayerStateShakeFist = PlayerState(25)
-	PlayerStateLaugh     = PlayerState(26)
-	PlayerState27        = PlayerState(27)
-	PlayerStatePoint     = PlayerState(28)
-	PlayerState29        = PlayerState(29)
-	PlayerStateRecoil    = PlayerState(30)
-	PlayerState31        = PlayerState(31)
-	PlayerState32        = PlayerState(32)
-	PlayerState33        = PlayerState(33)
+	PlayerStateWalk                 = PlayerState(0)  // GAME.EXE 004F8BC6 applies movement and 004FA2E9 selects WALK.
+	PlayerStateAttack               = PlayerState(1)  // GAME.EXE 004F8807 calls the weapon attack update.
+	PlayerStateCastSpell            = PlayerState(2)  // GAME.EXE 004FE550 starts book casting and 004F92E4 advances CAST_SPELL.
+	PlayerStateDying                = PlayerState(3)  // GAME.EXE 0054D527 enters the DIE animation before the corpse state.
+	PlayerStateDead                 = PlayerState(4)  // GAME.EXE 004F8FC1 enters the corpse state, dispatched at 004F904E.
+	PlayerStateRun                  = PlayerState(5)  // GAME.EXE 004FA394 selects RUN for the movement update at 004F8BC6.
+	PlayerStateChannelSpell         = PlayerState(10) // GAME.EXE 0052EB83 and 0052F1BF hold the CAST_SPELL starting pose.
+	PlayerStateJump                 = PlayerState(12) // GAME.EXE 004F923E advances the JUMP animation.
+	PlayerStateIdle                 = PlayerState(13) // GAME.EXE 004F848E updates the idle stance and checks whether to raise a shield.
+	PlayerStateBowRecovery          = PlayerState(14) // GAME.EXE 004F8827 enters the held bow pose after firing.
+	PlayerStateRaiseShield          = PlayerState(15) // GAME.EXE 004F8723 advances the RAISE_SHIELD animation.
+	PlayerStateShieldRaised         = PlayerState(16) // GAME.EXE 004F8780 holds the final shield frame.
+	PlayerStateLowerShield          = PlayerState(17) // GAME.EXE 004F87A5 plays the shield frames backward.
+	PlayerStateGreatSwordBlockLeft  = PlayerState(18) // GAME.EXE 004F8669 advances GREAT_SWORD_BLOCK_LEFT.
+	PlayerStateGreatSwordBlockRight = PlayerState(19) // GAME.EXE 004F86A7 advances GREAT_SWORD_BLOCK_RIGHT.
+	PlayerStateGreatSwordParry      = PlayerState(20) // GAME.EXE 004F86E5 advances GREAT_SWORD_PARRY.
+	PlayerStateStaffBlock           = PlayerState(21) // GAME.EXE 004F8629 advances STAFF_BLOCK.
+	PlayerStateChannelWeaponSpell   = PlayerState(22) // GAME.EXE 0052FDF4 and 0053180C hold the weapon casting pose.
+	PlayerStateElectricZap          = PlayerState(23) // GAME.EXE 004F8859 advances ELECTRIC_ZAP.
+	PlayerStateTalk                 = PlayerState(24) // GAME.EXE 004F8B05 advances TALK.
+	PlayerStateShakeFist            = PlayerState(25) // GAME.EXE 004F8930 advances TAUNT.
+	PlayerStateLaugh                = PlayerState(26) // GAME.EXE 004F88F2 advances LAUGH.
+	PlayerStatePointStart           = PlayerState(27) // GAME.EXE 0051C8AF begins the POINT animation from the social packet.
+	PlayerStatePoint                = PlayerState(28) // GAME.EXE 004F89D6 holds the midpoint of POINT.
+	PlayerStatePointEnd             = PlayerState(29) // GAME.EXE 004F8A2D advances the latter half of POINT.
+	PlayerStateRecoil               = PlayerState(30) // GAME.EXE 004F8897 advances RECOIL.
+	PlayerStateHarpoonThrow         = PlayerState(32) // GAME.EXE 00540079 starts the throw and 004F8A79 holds HARPOONTHROW.
+	PlayerStateHarpoonRecovery      = PlayerState(33) // GAME.EXE 004F8AD0 times recovery after the held throw.
+)
+
+// These slots select the default update at 004F850B and idle animation at
+// 004FA404 in GAME.EXE. Keep their published values for Go callers.
+const (
+	PlayerState6  = PlayerState(6)
+	PlayerState7  = PlayerState(7)
+	PlayerState8  = PlayerState(8)
+	PlayerState9  = PlayerState(9)
+	PlayerState11 = PlayerState(11)
+	PlayerState31 = PlayerState(31)
+)
+
+const (
+	// Deprecated: Use PlayerStateWalk.
+	PlayerState0 = PlayerStateWalk
+	// Deprecated: Use PlayerStateAttack.
+	PlayerState1 = PlayerStateAttack
+	// Deprecated: Use PlayerStateCastSpell.
+	PlayerState2 = PlayerStateCastSpell
+	// Deprecated: Use PlayerStateDying.
+	PlayerState3 = PlayerStateDying
+	// Deprecated: Use PlayerStateDead.
+	PlayerState4 = PlayerStateDead
+	// Deprecated: Use PlayerStateRun.
+	PlayerState5 = PlayerStateRun
+	// Deprecated: Use PlayerStateChannelSpell.
+	PlayerState10 = PlayerStateChannelSpell
+	// Deprecated: Use PlayerStateJump.
+	PlayerState12 = PlayerStateJump
+	// Deprecated: Use PlayerStateIdle.
+	PlayerState13 = PlayerStateIdle
+	// Deprecated: Use PlayerStateBowRecovery.
+	PlayerState14 = PlayerStateBowRecovery
+	// Deprecated: Use PlayerStateRaiseShield.
+	PlayerState15 = PlayerStateRaiseShield
+	// Deprecated: Use PlayerStateShieldRaised.
+	PlayerState16 = PlayerStateShieldRaised
+	// Deprecated: Use PlayerStateLowerShield.
+	PlayerState17 = PlayerStateLowerShield
+	// Deprecated: Use PlayerStateGreatSwordBlockLeft.
+	PlayerState18 = PlayerStateGreatSwordBlockLeft
+	// Deprecated: Use PlayerStateGreatSwordBlockRight.
+	PlayerState19 = PlayerStateGreatSwordBlockRight
+	// Deprecated: Use PlayerStateGreatSwordParry.
+	PlayerState20 = PlayerStateGreatSwordParry
+	// Deprecated: Use PlayerStateStaffBlock.
+	PlayerState21 = PlayerStateStaffBlock
+	// Deprecated: Use PlayerStateChannelWeaponSpell.
+	PlayerState22 = PlayerStateChannelWeaponSpell
+	// Deprecated: Use PlayerStateElectricZap.
+	PlayerState23 = PlayerStateElectricZap
+	// Deprecated: Use PlayerStateTalk.
+	PlayerState24 = PlayerStateTalk
+	// Deprecated: Use PlayerStatePointStart.
+	PlayerState27 = PlayerStatePointStart
+	// Deprecated: Use PlayerStatePointEnd.
+	PlayerState29 = PlayerStatePointEnd
+	// Deprecated: Use PlayerStateHarpoonThrow.
+	PlayerState32 = PlayerStateHarpoonThrow
+	// Deprecated: Use PlayerStateHarpoonRecovery.
+	PlayerState33 = PlayerStateHarpoonRecovery
 )
 
 // QuestSoulGate keeps the domain meaning of PlayerUpdateData.SoulGate while
@@ -64,7 +122,7 @@ type PlayerUpdateData struct {
 	InsufficientManaCost        uint16       // PE32 offset 0x50. Type 1 spell cost stored on insufficient mana at 004FD005.
 	InsufficientManaFrames      uint16       // PE32 offset 0x52. Initialized from the tick rate at 004FD014 and decremented at 004F827D.
 	DamageCarryBits             uint32       // PE32 offset 0x54. Binary32 fractional damage carried across hits at 004E2113 and 004E2157.
-	State                       PlayerState  // 22, 88
+	State                       PlayerState  // PE32 +0x58. The current action written at 004FA215.
 	PreviousState               PlayerState  // PE32 offset 0x59. Saved during a state change at 004FA212.
 	StatePaddingBeforeStamina   uint8        // PE32 +0x5A. Between PreviousState, stored at 004FA212, and Stamina.
 	Stamina                     uint8        // 22, 91; current player stamina

@@ -34,8 +34,8 @@ func playerArmorDequip53E430(owner, item *server.Object, report, broadcast int32
 	reportEquipmentRemoval(update, item, item, report, broadcast)
 	recalculateEquipmentArmor53E300(owner)
 	Nox_xxx_itemApplyDisengageEffect_4F3030(item, owner)
-	if uint32(item.ObjSubClass)&2 != 0 && update.State >= server.PlayerState15 && update.State <= server.PlayerState17 {
-		Nox_xxx_playerSetState_4FA020(owner, server.PlayerState13)
+	if uint32(item.ObjSubClass)&2 != 0 && update.State >= server.PlayerStateRaiseShield && update.State <= server.PlayerStateLowerShield {
+		Nox_xxx_playerSetState_4FA020(owner, server.PlayerStateIdle)
 	}
 	return 1
 }

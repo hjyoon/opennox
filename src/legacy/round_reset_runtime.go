@@ -95,7 +95,7 @@ func ResetPlayersForMapChange_4D22B0() {
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			player.StoreQuestStageSecrets()
 		}
-		if !Nox_xxx_playerSetState_4FA020(player.PlayerUnit, server.PlayerState13) ||
+		if !Nox_xxx_playerSetState_4FA020(player.PlayerUnit, server.PlayerStateIdle) ||
 			!noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			player.DefaultItemsInitialized = 0
 			keepItems := (uint32(questDefaultItemsReady4CFE00()) >> 1) & 1

@@ -125,7 +125,7 @@ func playerDamagePlayerSpellMissileImpact4E17B0(
 			!playerDamageSpellMissileImpactShape4E17B0(source, weapon, typ) {
 			return reject("unsupported live spell-missile IMPACT block record")
 		}
-		if armorFlags&0x3000000 != 0 && update.State == PlayerState16 {
+		if armorFlags&0x3000000 != 0 && update.State == PlayerStateShieldRaised {
 			return playerDamageSpellMissileImpactShield4E17B0(target, source, weapon, damage, typ, r)
 		}
 		cached := playerDamageGreatSwordContext4E17B0{
@@ -138,7 +138,7 @@ func playerDamagePlayerSpellMissileImpact4E17B0(
 		if applicable, h, result := playerDamageGreatSwordMissileBlock4E17B0(target, source, weapon, cached, damage, typ, r); applicable {
 			return h, result
 		}
-		if weaponFlags&0x400 == 0 && update.State == PlayerState1 && armorFlags&0x3000000 != 0 {
+		if weaponFlags&0x400 == 0 && update.State == PlayerStateAttack && armorFlags&0x3000000 != 0 {
 			if r.BerserkShieldBlock == nil {
 				return reject("missing spell-missile IMPACT berserker shield service")
 			}
@@ -191,7 +191,7 @@ func playerDamageSpellMissileImpactShield4E17B0(
 		if r.PlayerSetState == nil || !target.Class().Has(object.ClassPlayer) || target.UpdateData == nil {
 			return reject("unsupported live spell-missile IMPACT broken-shield state")
 		}
-		r.PlayerSetState(target, PlayerState13)
+		r.PlayerSetState(target, PlayerStateIdle)
 	}
 	return true, false
 }

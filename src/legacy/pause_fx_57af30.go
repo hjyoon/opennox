@@ -117,7 +117,7 @@ func pauseFXFinish57B0A0(state *pauseFXState57AF30, runtime pauseFXRuntime57AF30
 	}
 	state.effect = nil
 	if unit != nil {
-		runtime.setPlayerState(unit, server.PlayerState13)
+		runtime.setPlayerState(unit, server.PlayerStateIdle)
 	}
 	state.unit = nil
 	if !runtime.isSpellBookOpen() {

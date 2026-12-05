@@ -20,8 +20,8 @@ func playerDequipWeapon53A140(owner, item *server.Object, report, broadcast int3
 	if update == nil || update.Player == nil {
 		return 0
 	}
-	if update.State == server.PlayerState1 {
-		Nox_xxx_playerSetState_4FA020(owner, server.PlayerState13)
+	if update.State == server.PlayerStateAttack {
+		Nox_xxx_playerSetState_4FA020(owner, server.PlayerStateIdle)
 	}
 	if update.EquippedWeapon == nil || update.EquippedWeapon != item && flags != 2 {
 		return 0
@@ -80,8 +80,8 @@ func playerEquipWeapon53A420(owner, item *server.Object, report int32, playSound
 	if !inventoryHasEquipment(owner, item) {
 		return 0
 	}
-	if update.State == server.PlayerState1 {
-		Nox_xxx_playerSetState_4FA020(owner, server.PlayerState13)
+	if update.State == server.PlayerStateAttack {
+		Nox_xxx_playerSetState_4FA020(owner, server.PlayerStateIdle)
 	}
 	if flags == 2 {
 		if update.Player.WeaponEquip&0xC == 0 && equipFirstInventoryWeapon(owner, func(flags uint32) bool { return flags&0xC != 0 }) == 0 {

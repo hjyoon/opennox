@@ -142,7 +142,7 @@ func playerDamageWorldProjectile4E17B0(
 			return reject("unsupported live world projectile block record")
 		}
 		if front {
-			shield := (player && *cached.state == PlayerState16) || (!player && target.MonsterActionGet50A020() == ai.ACTION_BLOCK_ATTACK)
+			shield := (player && *cached.state == PlayerStateShieldRaised) || (!player && target.MonsterActionGet50A020() == ai.ACTION_BLOCK_ATTACK)
 			if shield && cached.armorFlags&0x3000000 != 0 {
 				return playerDamageWorldProjectileShield4E17B0(target, source, weapon, attack, damage, typ, r)
 			}
@@ -153,7 +153,7 @@ func playerDamageWorldProjectile4E17B0(
 			if applicable, h, result := playerDamageGreatSwordMissileBlock4E17B0(target, source, weapon, cached, damage, typ, r); applicable {
 				return h, result
 			}
-			if player && cached.weaponFlags&0x400 == 0 && *cached.state == PlayerState1 && cached.armorFlags&0x3000000 != 0 {
+			if player && cached.weaponFlags&0x400 == 0 && *cached.state == PlayerStateAttack && cached.armorFlags&0x3000000 != 0 {
 				if r.BerserkShieldBlock == nil {
 					return reject("missing world projectile berserker shield service")
 				}
@@ -261,7 +261,7 @@ func playerDamageWorldProjectileShield4E17B0(target, source, weapon, attack *Obj
 			if r.PlayerSetState == nil || target.UpdateData == nil {
 				return reject("missing live world projectile broken shield state")
 			}
-			r.PlayerSetState(target, PlayerState13)
+			r.PlayerSetState(target, PlayerStateIdle)
 		} else {
 			if r.Melee.MonsterPopBlockAction == nil || !target.Class().Has(object.ClassMonster) || target.UpdateData == nil {
 				return reject("missing live world projectile broken shield action")

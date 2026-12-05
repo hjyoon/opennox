@@ -1,5 +1,7 @@
 package opennox
 
+import "github.com/opennox/opennox/v1/server"
+
 const (
 	playerSpellQuestFlag4FB2A0   = uint32(0x1000)
 	playerSpellOffensive4FB2A0   = uint32(0x20)
@@ -9,8 +11,8 @@ const (
 	playerSpellNoManaSound4FB2A0 = int32(232)
 	playerSpellNoMana4FB2A0      = int32(11)
 	playerSpellCastFailed4FB2A0  = int32(8)
-	playerSpellReadyState4FB2A0  = uint8(2)
-	playerSpellIdleState4FB2A0   = uint8(13)
+	playerSpellReadyState4FB2A0  = uint8(server.PlayerStateCastSpell)
+	playerSpellIdleState4FB2A0   = uint8(server.PlayerStateIdle)
 )
 
 // playerSpellArg4FB2A0 is the layout-independent form of the 12-byte PE32

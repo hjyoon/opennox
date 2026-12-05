@@ -39,10 +39,10 @@ func playerActionState4FA2B0[O, U, P, W, D any](
 	hooks playerActionStateHooks4FA2B0[O, U, P, W, D],
 ) int32 {
 	update := hooks.loadUpdateData(unit)
-	switch hooks.loadState(update) {
-	case 0:
+	switch PlayerState(hooks.loadState(update)) {
+	case PlayerStateWalk:
 		return 4
-	case 1, 14, 22:
+	case PlayerStateAttack, PlayerStateBowRecovery, PlayerStateChannelWeaponSpell:
 		if hooks.isAbilityActive(unit, AbilityWarcry) && hooks.isWarcryActive(unit, AbilityWarcry) {
 			return 46
 		}
@@ -63,45 +63,45 @@ func playerActionState4FA2B0[O, U, P, W, D any](
 			}
 		}
 		return hooks.weaponAnimation(equip)
-	case 2, 10:
+	case PlayerStateCastSpell, PlayerStateChannelSpell:
 		return 21
-	case 3:
+	case PlayerStateDying:
 		return 1
-	case 4:
+	case PlayerStateDead:
 		return 2
-	case 5:
+	case PlayerStateRun:
 		return 6
-	case 12:
+	case PlayerStateJump:
 		return 3
-	case 13:
+	case PlayerStateIdle:
 		player := hooks.loadPlayer(update)
 		if hooks.loadWeaponEquip(player)&0x400 != 0 {
 			return 38
 		}
 		return 0
-	case 15, 16, 17:
+	case PlayerStateRaiseShield, PlayerStateShieldRaised, PlayerStateLowerShield:
 		return 40
-	case 18:
+	case PlayerStateGreatSwordBlockLeft:
 		return 48
-	case 19:
+	case PlayerStateGreatSwordBlockRight:
 		return 49
-	case 20:
+	case PlayerStateGreatSwordParry:
 		return 47
-	case 21:
+	case PlayerStateStaffBlock:
 		return 30
-	case 23:
+	case PlayerStateElectricZap:
 		return 50
-	case 24:
+	case PlayerStateTalk:
 		return 19
-	case 25:
+	case PlayerStateShakeFist:
 		return 20
-	case 26:
+	case PlayerStateLaugh:
 		return 15
-	case 27, 28, 29:
+	case PlayerStatePointStart, PlayerStatePoint, PlayerStatePointEnd:
 		return 16
-	case 30:
+	case PlayerStateRecoil:
 		return 52
-	case 32:
+	case PlayerStateHarpoonThrow:
 		return 54
 	default:
 		return 0

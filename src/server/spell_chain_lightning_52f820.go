@@ -297,13 +297,13 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 			if data.MaxCharge != 0 {
 				data.Progress = 100 * uint32(data.Charge) / uint32(data.MaxCharge)
 			}
-			rt.SetPlayerState(caster, 22)
+			rt.SetPlayerState(caster, PlayerStateChannelWeaponSpell)
 			rt.ReportCharges(caster, wand, data.Charge, data.MaxCharge)
 			if data.Charge == 0 {
 				return 1
 			}
 		} else {
-			rt.SetPlayerState(caster, 10)
+			rt.SetPlayerState(caster, PlayerStateChannelSpell)
 			rt.ManaSub(caster, 1)
 			if UnitCurrentMana_4EEC80(caster) == 0 {
 				return 1

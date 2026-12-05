@@ -7581,7 +7581,7 @@ func (sc *e2eScenario) WaitPlayerDead(name string) {
 		unit, update := e2eHostPlayerUnit()
 		return unit != nil && update != nil && unit.HealthData != nil &&
 			unit.HealthData.Cur == 0 && unit.Flags().Has(object.FlagDead) &&
-			update.State == server.PlayerState4
+			update.State == server.PlayerStateDead
 	}, func() {
 		unit, update := e2eHostPlayerUnit()
 		if unit == nil || update == nil || unit.HealthData == nil {
@@ -7704,7 +7704,7 @@ func (sc *e2eScenario) ClickDialogYes(name string) {
 		unit, update := e2eHostPlayerUnit()
 		return unit != nil && update != nil && unit.HealthData != nil && unit.HealthData.Cur > 0 &&
 			!unit.Flags().HasAny(object.FlagDead|object.FlagDestroyed) &&
-			update.State != server.PlayerState3 && update.State != server.PlayerState4
+			update.State != server.PlayerStateDying && update.State != server.PlayerStateDead
 	}, func() {
 		dialog := activeModalDialog_69F0A4
 		if dialog == nil || dialog.GetFlags().IsHidden() {
@@ -7730,7 +7730,7 @@ func (sc *e2eScenario) WaitPlayerReloaded(name string) {
 		unit, update := e2eHostPlayerUnit()
 		return unit != nil && update != nil && unit.HealthData != nil && unit.HealthData.Cur > 0 &&
 			!unit.Flags().HasAny(object.FlagDead|object.FlagDestroyed) &&
-			update.State != server.PlayerState3 && update.State != server.PlayerState4 &&
+			update.State != server.PlayerStateDying && update.State != server.PlayerStateDead &&
 			noxClient.ClientPlayerUnit() != nil && nox_client_isConnected()
 	}, func() {
 		unit, update := e2eHostPlayerUnit()

@@ -227,7 +227,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	}
 	rt.StoreRayTarget(record, record.Target)
 	if caster = record.Caster; uint8(caster.ObjClass)&4 != 0 {
-		rt.SetPlayerState(caster, 10)
+		rt.SetPlayerState(caster, PlayerStateChannelSpell)
 	}
 	period := rt.TickRate() / 3
 	if rt.Frame()%period == 0 {
@@ -237,7 +237,7 @@ func SpellEnergyBoltUpdate52E850(record *DurSpell, rt SpellEnergyBoltRuntime52E8
 	search := energyBoltConvert52E850(energyBoltSpill52E850(energyBoltBalance52E850("LightningSearchTime", rt), rt), rt)
 	record.ExpirationFrame = rt.Frame() + uint32(search)
 	if caster = record.Caster; uint8(caster.ObjClass)&4 != 0 {
-		rt.SetPlayerState(caster, 10)
+		rt.SetPlayerState(caster, PlayerStateChannelSpell)
 		rt.ManaSub(record.Caster, 1)
 		if UnitCurrentMana_4EEC80(record.Caster) == 0 {
 			return 1

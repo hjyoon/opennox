@@ -358,7 +358,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		case 2:
 			nox_xxx_playerSetState_4FA020(u, server.PlayerStateShakeFist)
 		case 4:
-			nox_xxx_playerSetState_4FA020(u, server.PlayerState27) // TODO: should it be state 28 (point)?
+			nox_xxx_playerSetState_4FA020(u, server.PlayerStatePointStart) // GAME.EXE 0051C8AF starts the gesture.
 		}
 		return 2, true
 	case netmsg.MSG_TRADE:

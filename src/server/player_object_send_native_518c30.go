@@ -63,17 +63,23 @@ func PlayerObjectSendNative518C30(recipient, unit *Object, stream, health int32,
 	binary.LittleEndian.PutUint16(packet[7:], uint16(runtime.FloatToInt(y)))
 	packet[11] = byte(runtime.Action(unit))
 	packet[10] = 0xff
-	switch byte(unitUpdate.State) {
-	case 1, 10, 2, 15, 16, 17, 14, 20, 18, 19, 21, 22, 24, 25, 27, 28, 29, 26, 30, 32:
+	switch unitUpdate.State {
+	case PlayerStateAttack, PlayerStateChannelSpell, PlayerStateCastSpell,
+		PlayerStateRaiseShield, PlayerStateShieldRaised, PlayerStateLowerShield,
+		PlayerStateBowRecovery, PlayerStateGreatSwordParry, PlayerStateGreatSwordBlockLeft,
+		PlayerStateGreatSwordBlockRight, PlayerStateStaffBlock, PlayerStateChannelWeaponSpell,
+		PlayerStateTalk, PlayerStateShakeFist, PlayerStatePointStart,
+		PlayerStatePoint, PlayerStatePointEnd, PlayerStateLaugh,
+		PlayerStateRecoil, PlayerStateHarpoonThrow:
 		packet[10] = unitUpdate.AnimationFrame
 	}
 	if unitUpdate.ElectricZapFrames != 0 && runtime.Random(0, 10) >= 8 {
 		packet[11], packet[10] = 50, 0xff
 	}
-	if (unitUpdate.State == 3 || unitUpdate.State == 4) && unit.DamageType == 16 {
+	if (unitUpdate.State == PlayerStateDying || unitUpdate.State == PlayerStateDead) && unit.DamageType == 16 {
 		packet[11], packet[10] = 51, 0xff
 	}
-	if unitUpdate.State != 30 && unitUpdate.RecoilStartFrame != 0 {
+	if unitUpdate.State != PlayerStateRecoil && unitUpdate.RecoilStartFrame != 0 {
 		frameCount, frameDelay := runtime.Frames(52)
 		frame := runtime.Frame()
 		elapsed := frame - unitUpdate.RecoilStartFrame

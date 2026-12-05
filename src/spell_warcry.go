@@ -20,7 +20,7 @@ func nox_xxx_warriorWarcry_53FF40(u *server.Object) {
 			ud.AnimationFrame = 0
 		}
 	}
-	nox_xxx_playerSetState_4FA020(u, server.PlayerState1)
+	nox_xxx_playerSetState_4FA020(u, server.PlayerStateAttack)
 	cancelSpellGesturesInRange_4FE680(u, dist)
 	s.Map.EachObjInCircle(u.Pos(), dist, func(it *server.Object) bool {
 		if !it.Class().HasAny(object.MaskUnits) {

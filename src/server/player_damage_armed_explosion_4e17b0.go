@@ -133,7 +133,7 @@ func playerDamageArmedExplosion4E17B0(
 			}
 			shield := false
 			if player {
-				shield = *cachedState == PlayerState16
+				shield = *cachedState == PlayerStateShieldRaised
 			} else {
 				if target.UpdateData == nil {
 					return reject("missing live armed EXPLOSION NPC action update")
@@ -152,7 +152,7 @@ func playerDamageArmedExplosion4E17B0(
 			}
 			// Retain OpenNox's optional gameex berserker-shield extension.
 			// Stock GAME.EXE has no such branch; its replay never enables it.
-			if player && weaponFlags&0x400 == 0 && *cachedState == PlayerState1 && armorFlags&0x3000000 != 0 &&
+			if player && weaponFlags&0x400 == 0 && *cachedState == PlayerStateAttack && armorFlags&0x3000000 != 0 &&
 				r.BerserkShieldBlock != nil && r.BerserkShieldBlock(target) {
 				return playerDamageArmedExplosionShield4E17B0(target, source, weapon, damage, typ, r)
 			}
@@ -244,7 +244,7 @@ func playerDamageArmedExplosionShield4E17B0(
 			if r.PlayerSetState == nil || target.UpdateData == nil {
 				return reject("unsupported live armed EXPLOSION broken-shield player")
 			}
-			r.PlayerSetState(target, PlayerState13)
+			r.PlayerSetState(target, PlayerStateIdle)
 		} else if target.Class().Has(object.ClassMonster) {
 			if r.Melee.MonsterPopBlockAction == nil {
 				return reject("missing armed EXPLOSION broken-shield NPC action")

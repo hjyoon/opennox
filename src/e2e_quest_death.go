@@ -67,7 +67,7 @@ func e2eReadQuestDeathState(unit *server.Object) (e2eQuestDeathState, error) {
 }
 
 func e2eQuestDeathTransition(before, after e2eQuestDeathState) error {
-	if after.health != 0 || !after.flags.Has(object.FlagDead) || after.flags.Has(object.FlagDestroyed) || after.state != server.PlayerState4 {
+	if after.health != 0 || !after.flags.Has(object.FlagDead) || after.flags.Has(object.FlagDestroyed) || after.state != server.PlayerStateDead {
 		return fmt.Errorf("Quest death did not reach normal dead state: %+v", after)
 	}
 	if before.lives != 0 {
@@ -226,7 +226,7 @@ func (f *e2eQuestDeathFixture) naturallyDead() bool {
 	if f.combat.ticks%300 == 0 {
 		f.combat.logState()
 	}
-	if state.health != 0 || !state.flags.Has(object.FlagDead) || state.state != server.PlayerState4 {
+	if state.health != 0 || !state.flags.Has(object.FlagDead) || state.state != server.PlayerStateDead {
 		return false
 	}
 	// Prove observed minion damage and a natural death, not exclusive lethal

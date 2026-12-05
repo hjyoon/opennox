@@ -126,7 +126,7 @@ func playerMakeDefItems4EF7D0[O, U, P, I, H, M comparable](
 	}
 	flags := h.loadObjectFlags(unit)
 	h.storeObjectFlags(unit, flags&playerMakeDefItemsObjectFlagMask4EF7D0)
-	h.setPlayerState(unit, PlayerState13)
+	h.setPlayerState(unit, PlayerStateIdle)
 	h.clearBuffs(unit)
 	h.storeUpdateField47(update, 0)
 	h.storeSpellCastStartFrame(update, 0)

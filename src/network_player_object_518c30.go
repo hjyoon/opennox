@@ -101,20 +101,20 @@ func (s *Server) playerObjectPacketNative518C30(unit *server.Object) [12]byte {
 	state := s.playerAnimationStateNative4FA2B0(unit)
 	animFrame := byte(0xff)
 	switch update.State {
-	case server.PlayerState1, server.PlayerState2, server.PlayerState10,
-		server.PlayerState15, server.PlayerState16, server.PlayerState17,
-		server.PlayerState14, server.PlayerState20, server.PlayerState18,
-		server.PlayerState19, server.PlayerState21, server.PlayerState22,
-		server.PlayerState24, server.PlayerStateShakeFist, server.PlayerState27,
-		server.PlayerStatePoint, server.PlayerState29, server.PlayerStateLaugh,
-		server.PlayerStateRecoil, server.PlayerState32:
+	case server.PlayerStateAttack, server.PlayerStateCastSpell, server.PlayerStateChannelSpell,
+		server.PlayerStateRaiseShield, server.PlayerStateShieldRaised, server.PlayerStateLowerShield,
+		server.PlayerStateBowRecovery, server.PlayerStateGreatSwordParry, server.PlayerStateGreatSwordBlockLeft,
+		server.PlayerStateGreatSwordBlockRight, server.PlayerStateStaffBlock, server.PlayerStateChannelWeaponSpell,
+		server.PlayerStateTalk, server.PlayerStateShakeFist, server.PlayerStatePointStart,
+		server.PlayerStatePoint, server.PlayerStatePointEnd, server.PlayerStateLaugh,
+		server.PlayerStateRecoil, server.PlayerStateHarpoonThrow:
 		animFrame = update.AnimationFrame
 	}
 	if update.ElectricZapFrames != 0 && s.Rand.Logic.IntClamp(0, 10) >= 8 {
 		state = 50
 		animFrame = 0xff
 	}
-	if (update.State == server.PlayerState3 || update.State == server.PlayerState4) && unit.DamageType == 16 {
+	if (update.State == server.PlayerStateDying || update.State == server.PlayerStateDead) && unit.DamageType == 16 {
 		state = 51
 		animFrame = 0xff
 	}

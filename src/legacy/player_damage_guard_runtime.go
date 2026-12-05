@@ -55,7 +55,7 @@ func playerBlockWear4E22A0(target, source, weapon *server.Object, mask uint32, a
 		return false
 	}
 	if target.Class().Has(object.ClassPlayer) {
-		runtime.setPlayerState(target, server.PlayerState13)
+		runtime.setPlayerState(target, server.PlayerStateIdle)
 	} else {
 		runtime.popMonsterState(target)
 	}

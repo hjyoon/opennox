@@ -306,15 +306,12 @@ func deactivateSummon(record *summonRecord) *summonRecord {
 
 func hasActiveSummon() bool { return firstSummon() != nil }
 
-func spriteHasState4C3220(a1 *client.Drawable, lookup func(uint32) bool) int {
-	if lookup(a1.NetCode32) {
-		return 1
-	}
-	return 0
+// DrawableHasActiveSummon_4C3220 checks the drawable's network code against the active summon records.
+func DrawableHasActiveSummon_4C3220(drawable *client.Drawable) int {
+	return bool2int(summonRecordByNetCode(drawable.NetCode32) != nil)
 }
 
-func Nox_xxx_sprite_4C3220(a1 *client.Drawable) int {
-	return spriteHasState4C3220(a1, func(netCode uint32) bool {
-		return summonRecordByNetCode(netCode) != nil
-	})
+// Deprecated: use DrawableHasActiveSummon_4C3220.
+func Nox_xxx_sprite_4C3220(drawable *client.Drawable) int {
+	return DrawableHasActiveSummon_4C3220(drawable)
 }

@@ -11,8 +11,8 @@ import (
 )
 
 //export nox_xxx_monsterCast_540A30
-func nox_xxx_monsterCast_540A30(cu *nox_object_t, spellInd C.int, a3p *nox_object_t) {
-	asObjectS(cu).MonsterCast(spell.ID(spellInd), asObjectS(a3p))
+func nox_xxx_monsterCast_540A30(caster *nox_object_t, spellIndex C.int, target *nox_object_t) {
+	asObjectS(caster).MonsterCast(spell.ID(spellIndex), asObjectS(target))
 }
 
 //export nox_xxx_monsterCreateFn_54C480

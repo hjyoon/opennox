@@ -28,7 +28,7 @@ type Server interface {
 	MatchCountdownActive_5D539C() bool
 	SetGameModeTimeLimit_40A040(modeFlags int, minutes int)
 	CreateObjectAt(obj, owner server.Obj, pt types.Pointf)
-	Nox_xxx_mapDamageUnitsAround(pos types.Pointf, r1, r2 float32, dmg int, dtyp object.DamageType, who *server.Object, a7 server.Obj, damageWalls bool)
+	Nox_xxx_mapDamageUnitsAround(center types.Pointf, outerRadius, innerRadius float32, damage int, damageType object.DamageType, source *server.Object, excluded server.Obj, damageWalls bool)
 	ResetMapStaging_5028E0()
 	FreeMapStaging_503F40()
 	ObjectDeleteLast(obj *server.Object)

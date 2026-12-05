@@ -372,9 +372,10 @@ func netInformTextBroadcast4DA180(code int32, data *byte) int32 {
 	return 0
 }
 
-func Nox_xxx_netInformTextMsg2_4DA180(a1 int, a2 unsafe.Pointer) {
-	netInformTextBroadcast4DA180(int32(a1), (*byte)(a2))
+func Nox_xxx_netInformTextMsg2_4DA180(informCode int, messageBuffer unsafe.Pointer) {
+	netInformTextBroadcast4DA180(int32(informCode), (*byte)(messageBuffer))
 }
+
 func scanThingWord(args string) (word, rest string) {
 	const whitespace = " \t\n\r\f\v"
 	args = strings.TrimLeft(args, whitespace)

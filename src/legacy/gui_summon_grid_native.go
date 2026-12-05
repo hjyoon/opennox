@@ -95,7 +95,7 @@ func sub_4C3210(record *summonNativeRecord) *summonNativeRecord {
 
 //export nox_xxx_sprite_4C3220
 func nox_xxx_sprite_4C3220(sprite *nox_drawable) C.int {
-	return C.int(Nox_xxx_sprite_4C3220(asDrawable(sprite)))
+	return C.int(DrawableHasActiveSummon_4C3220(asDrawable(sprite)))
 }
 
 //export sub_4C3260

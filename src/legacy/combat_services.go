@@ -125,8 +125,8 @@ func CastPixies540440(srv Server, id spell.ID, owner, caster *server.Object, lev
 	return server.CastPixiesNative540440(id, owner, caster, level, pixieCastRuntime540440(srv))
 }
 
-func Nox_xxx_plrReadVals_4EEDC0(obj *server.Object, a2 int) {
-	playerReadValuesCall4EEDC0(obj, int32(a2))
+func Nox_xxx_plrReadVals_4EEDC0(playerUnit *server.Object, rewardArg int) {
+	playerReadValuesCall4EEDC0(playerUnit, int32(rewardArg))
 }
 
 func dropCarriedFlagsCall4EDD70() int32 {

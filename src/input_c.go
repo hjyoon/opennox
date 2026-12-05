@@ -345,7 +345,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 		return
 	}
 	var referencePos image.Point
-	if sprite.Class()&0x400006 == 0 || legacy.Nox_xxx_sprite_4C3220(sprite) != 0 || sprite.Class()&2 != 0 && sprite.SubClass()&8 != 0 || sprite.Class()&2 != 0 && sprite.XStatus()&0x10 != 0 {
+	if sprite.Class()&0x400006 == 0 || legacy.DrawableHasActiveSummon_4C3220(sprite) != 0 || sprite.Class()&2 != 0 && sprite.SubClass()&8 != 0 || sprite.Class()&2 != 0 && sprite.XStatus()&0x10 != 0 {
 		inventoryWindow := legacy.InventoryWindow_4676A0()
 		for window := c.GUI.Last(); window != nil; window = window.Prev() {
 			if window.Flags.Has(gui.StatusHidden) {

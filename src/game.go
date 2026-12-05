@@ -1426,13 +1426,13 @@ func nox_xxx_calcDistance_4E6C00(obj1, obj2 server.Obj) float32 {
 
 var doDamageWalls = true
 
-func nox_xxx_gameSetWallsDamage_4E25A0(v int) {
-	doDamageWalls = v != 0
+func nox_xxx_gameSetWallsDamage_4E25A0(enabled int) {
+	doDamageWalls = enabled != 0
 }
 
-func (s *Server) Nox_xxx_mapDamageUnitsAround(pos types.Pointf, r1, r2 float32, dmg int, dtyp object.DamageType, who *server.Object, a7 server.Obj, damageWalls bool) {
+func (s *Server) Nox_xxx_mapDamageUnitsAround(center types.Pointf, outerRadius, innerRadius float32, damage int, damageType object.DamageType, source *server.Object, excluded server.Obj, damageWalls bool) {
 	doDamageWalls = damageWalls
-	s.MapDamageUnitsAroundNative4E25B0(&pos, r1, r2, int32(dmg), dtyp, who, server.ToObject(a7))
+	s.MapDamageUnitsAroundNative4E25B0(&center, outerRadius, innerRadius, int32(damage), damageType, source, server.ToObject(excluded))
 }
 
 func destroyGameplayWindows_473840() {

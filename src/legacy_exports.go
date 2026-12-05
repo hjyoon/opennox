@@ -313,8 +313,8 @@ func init() {
 	legacy.Nox_xxx_collideHarpoon_4EB6A0 = collideHarpoonBolt_4EB6A0
 	legacy.Nox_xxx_updateHarpoon_54F380 = updateHarpoonBolt_54F380
 	legacy.SendXXX_5550D0 = sendServerPassword
-	legacy.Nox_xxx_netStatsMultiplier_4D9C20 = func(a1p *server.Object) int {
-		return noxServer.NetStatsMultiplier(a1p)
+	legacy.Nox_xxx_netStatsMultiplier_4D9C20 = func(playerUnit *server.Object) int {
+		return noxServer.NetStatsMultiplier(playerUnit)
 	}
 	legacy.PlayerLatency_554240 = playerLatency_554240
 	legacy.Nox_xxx_netOnPacketRecvCli_48EA70 = nox_xxx_netOnPacketRecvCli_48EA70

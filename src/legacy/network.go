@@ -186,8 +186,8 @@ func nox_xxx_servMinimapRevealFlag_4DE380(recipient C.int) C.int {
 	return 0
 }
 
-func Nox_xxx_netPlayerObjSend_518C30(a1 *server.Object, a2 *server.Object, a3 int, a4 int) int {
-	return int(C.nox_xxx_netPlayerObjSend_518C30(asObjectC(a1), asObjectC(a2), C.int(a3), C.int(a4)))
+func Nox_xxx_netPlayerObjSend_518C30(recipient, unit *server.Object, useStream, reportHealth int) int {
+	return int(C.nox_xxx_netPlayerObjSend_518C30(asObjectC(recipient), asObjectC(unit), C.int(useStream), C.int(reportHealth)))
 }
 
 //export nox_xxx_gameServerReadyMB_4DD180

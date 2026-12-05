@@ -21,46 +21,48 @@ import (
 // TODO: remove references to memmap
 
 const (
-	sightAngSz       = 75000
-	sightAngMax      = sightAngSz - 1
-	sightAngHalfSize = sightAngSz / 2
+	sightFullTurn    = 75000
+	sightLastAngle   = sightFullTurn - 1
+	sightHalfTurn    = sightFullTurn / 2
+	sightQuarterTurn = sightFullTurn / 4
 
 	sightTrigQuarterTurn      = 6434
 	sightTrigHalfTurn         = 2 * sightTrigQuarterTurn
 	sightTrigThreeQuarterTurn = 3 * sightTrigQuarterTurn
 	sightTrigFullTurn         = 4 * sightTrigQuarterTurn
 
-	sightPointsMax    = 1024
-	sightCrossingsMax = 32 // GAME.EXE 00499135 caps the result buffer.
-	sightAngTableMax  = 100000
+	sightPointsMax       = 1024
+	sightCrossingsMax    = 32 // GAME.EXE 00499135 caps the result buffer.
+	sightSlopeTableSize  = 100000
+	sightSlopeIndexScale = 1000
 )
 
-func sightAngleFromRad(rad float64) sightAngle {
-	return sightAngle(rad*sightAngHalfSize/math.Pi + 0.5)
+func sightAngleFromRad(radians float64) sightAngle {
+	return sightAngle(radians*sightHalfTurn/math.Pi + 0.5)
 }
 
 type sightAngle int32
 
-func (v sightAngle) ConvA() int32 {
-	return int32((v * sightTrigFullTurn) / sightAngSz)
+func (angle sightAngle) ConvA() int32 {
+	return int32((angle * sightTrigFullTurn) / sightFullTurn)
 }
 
-func (v sightAngle) Rad() float64 {
-	return float64(v) * math.Pi / sightAngHalfSize
+func (angle sightAngle) Rad() float64 {
+	return float64(angle) * math.Pi / sightHalfTurn
 }
 
-func (v sightAngle) Angle() float64 {
-	return float64(v) * 180 / sightAngHalfSize
+func (angle sightAngle) Angle() float64 {
+	return float64(angle) * 180 / sightHalfTurn
 }
 
-func (v sightAngle) Normalize() sightAngle {
-	for v < 0 {
-		v += sightAngSz
+func (angle sightAngle) Normalize() sightAngle {
+	for angle < 0 {
+		angle += sightFullTurn
 	}
-	for v >= sightAngSz {
-		v -= sightAngSz
+	for angle >= sightFullTurn {
+		angle -= sightFullTurn
 	}
-	return v
+	return angle
 }
 
 type WallChecker interface {
@@ -216,15 +218,15 @@ func (ss *SightObject) UID() uint32 {
 
 type clientSight struct {
 	sightViewCenter_6FD938       image.Point
-	visibleSightSpans_6FD944     []*SightObject
-	visibleSightSpanCount_6FD948 int
+	visibleSightSpans_6FD944     []*SightObject // PE32 pointer to the span array, read at file offset 0x098237.
+	visibleSightSpanCount_6FD948 int            // PE32 DWORD, incremented at file offset 0x098265.
 
-	allocatedSightObjectCount_748130 uint32
-	freeSightObjects_74812C          *SightObject
-	allocatedSightObjects_748134     *SightObject
-	pendingSightObjects_748138       *SightObject
+	allocatedSightObjectCount_748130 uint32       // PE32 DWORD, incremented at file offset 0x0CAE16.
+	freeSightObjects_74812C          *SightObject // PE32 free-list head, read at file offset 0x0CADD0.
+	allocatedSightObjects_748134     *SightObject // PE32 allocation-list head, read at file offset 0x0CAE60.
+	pendingSightObjects_748138       *SightObject // PE32 pending-list head, read at file offset 0x0CAEB0.
 
-	angleTable [sightAngTableMax]sightAngle
+	sightAngleBySlope_7173EC [sightSlopeTableSize]sightAngle // PE32 signed words, loaded at file offset 0x0CA91E.
 
 	sightPointCount_6FD94C     int                         // PE32 DWORD, read at 004992B3.
 	sightPoints_6FA438         [sightPointsMax]image.Point // PE32 8 bytes per screen-space vertex, read at 004992DE.
@@ -258,14 +260,18 @@ func (c *clientSight) getSightObjs() []*SightObject {
 
 func (c *clientSight) Init(w, h int) {
 	c.visibleSightSpans_6FD944, _ = alloc.Make([]*SightObject{}, uintptr(w*4/common.GridStep*(h/common.GridStep)/2))
-	c.initAngles()
+	c.initSightAnglesBySlope_4CA860()
 }
-func (c *clientSight) initAngles() {
-	const dy = 1.0 / 1000
-	for i := range c.angleTable {
-		c.angleTable[i] = sightAngleFromRad(math.Atan2(float64(i)*dy, 1.0))
+
+// initSightAnglesBySlope_4CA860 maps slopes in thousandths to first-quadrant
+// angles. GAME.EXE PE32 file offset 0x0CA860 writes 100,000 signed words.
+func (c *clientSight) initSightAnglesBySlope_4CA860() {
+	const slopeStep = 1.0 / sightSlopeIndexScale
+	for slopeIndex := range c.sightAngleBySlope_7173EC {
+		c.sightAngleBySlope_7173EC[slopeIndex] = sightAngleFromRad(math.Atan2(float64(slopeIndex)*slopeStep, 1.0))
 	}
 }
+
 func (c *clientSight) Free() {
 	if c.visibleSightSpans_6FD944 != nil {
 		alloc.FreeSlice(c.visibleSightSpans_6FD944)
@@ -273,28 +279,32 @@ func (c *clientSight) Free() {
 	}
 }
 
+// popPendingSightObject_4CAEB0 removes the head at GAME.EXE file offset 0x0CAEB0.
 func (c *clientSight) popPendingSightObject_4CAEB0() *SightObject {
 	span := c.pendingSightObjects_748138
-	if c.pendingSightObjects_748138 != nil {
-		c.pendingSightObjects_748138 = c.pendingSightObjects_748138.NextPending
+	if span != nil {
+		c.pendingSightObjects_748138 = span.NextPending
 	}
 	return span
 }
+
+// pushPendingSightObject_4CAE90 prepends a span at GAME.EXE file offset 0x0CAE90.
 func (c *clientSight) pushPendingSightObject_4CAE90(span *SightObject) {
 	span.NextPending = c.pendingSightObjects_748138
 	c.pendingSightObjects_748138 = span
 }
 
+// resetSightObjectPool_4CAE60 rebuilds the free list in reverse traversal order
+// of the allocation list. GAME.EXE PE32 file offset 0x0CAE60.
 func (c *clientSight) resetSightObjectPool_4CAE60() {
-	var previousFree *SightObject
 	c.freeSightObjects_74812C = nil
 	for span := c.allocatedSightObjects_748134; span != nil; span = span.NextAllocated {
-		span.NextFree = previousFree
-		previousFree = span
-		c.freeSightObjects_74812C = span
+		c.recycleSightObject_4CAE40(span)
 	}
 }
 
+// recycleSightObject_4CAE40 returns a single span to the free list.
+// GAME.EXE PE32 file offset 0x0CAE40.
 func (c *clientSight) recycleSightObject_4CAE40(span *SightObject) {
 	span.NextFree = c.freeSightObjects_74812C
 	c.freeSightObjects_74812C = span
@@ -927,127 +937,126 @@ func (c *clientSight) SightContainsPoint_4992B0(screenX, screenY int) int {
 	return crossingParity
 }
 
-func (c *clientSight) insertSightSpanAt_498220(ss *SightObject, i int) {
-	if i < c.visibleSightSpanCount_6FD948 {
-		copy(c.visibleSightSpans_6FD944[i+1:], c.visibleSightSpans_6FD944[i:c.visibleSightSpanCount_6FD948])
+// insertSightSpanAt_498220 shifts the visible spans to make room for the new one.
+// GAME.EXE PE32 file offset 0x098220.
+func (c *clientSight) insertSightSpanAt_498220(span *SightObject, index int) {
+	if index < c.visibleSightSpanCount_6FD948 {
+		copy(c.visibleSightSpans_6FD944[index+1:], c.visibleSightSpans_6FD944[index:c.visibleSightSpanCount_6FD948])
 	}
-	c.visibleSightSpans_6FD944[i] = ss
+	c.visibleSightSpans_6FD944[index] = span
 	c.visibleSightSpanCount_6FD948++
 }
-func (c *clientSight) removeSightSpanAt_4982E0(i int) {
-	copy(c.visibleSightSpans_6FD944[i:], c.visibleSightSpans_6FD944[i+1:c.visibleSightSpanCount_6FD948])
-	c.visibleSightSpanCount_6FD948--
-}
-func (c *clientSight) findSightSpanIndex_498330(ss *SightObject) int {
-	i := 0
-	j := c.visibleSightSpanCount_6FD948 - 1
+
+// findSightSpanIndex_498330 looks up the starting angle of a span already in
+// the array. GAME.EXE PE32 file offset 0x098330 keeps the first midpoint hit.
+func (c *clientSight) findSightSpanIndex_498330(span *SightObject) int {
+	first, last := 0, c.visibleSightSpanCount_6FD948-1
 	for {
-		ind := (j + i) / 2
-		ss2 := c.visibleSightSpans_6FD944[ind]
-		if ss2.StartAngle == ss.StartAngle {
-			return ind
+		middle := (first + last) / 2
+		switch angle := c.visibleSightSpans_6FD944[middle].StartAngle; {
+		case angle == span.StartAngle:
+			return middle
+		case angle > span.StartAngle:
+			last = middle
+		default:
+			first = middle + 1
 		}
-		if ss2.StartAngle >= ss.StartAngle {
-			j = (j + i) / 2
-		} else {
-			i = ind + 1
-		}
-		if i > j {
+		if first > last {
 			panic(-1)
 		}
 	}
 }
-func (c *clientSight) findSightSpanSearchStart_498290(ss *SightObject) int {
-	i := 0
-	j := c.visibleSightSpanCount_6FD948 - 1
-	if c.visibleSightSpanCount_6FD948-1 < 0 {
-		return 0
-	}
-	for {
-		ind := (j + i) / 2
-		ss2 := c.visibleSightSpans_6FD944[ind]
-		if ss2.EndAngle >= ss.StartAngle {
-			j = ind - 1
+
+// findSightOverlapScanStart_498290 starts the overlap scan at the preceding
+// span when one exists. GAME.EXE PE32 file offset 0x098290.
+func (c *clientSight) findSightOverlapScanStart_498290(incoming *SightObject) int {
+	first, last := 0, c.visibleSightSpanCount_6FD948-1
+	for first <= last {
+		middle := (first + last) / 2
+		if c.visibleSightSpans_6FD944[middle].EndAngle >= incoming.StartAngle {
+			last = middle - 1
 		} else {
-			i = ind + 1
-		}
-		if i > j {
-			if j >= 0 {
-				return j
-			} else {
-				return 0
-			}
+			first = middle + 1
 		}
 	}
-}
-func (c *clientSight) findSightSpanInsertIndex_4981D0(ss *SightObject) int {
-	i := 0
-	j := c.visibleSightSpanCount_6FD948 - 1
-	for i <= j {
-		ind := (j + i) / 2
-		ss2 := c.visibleSightSpans_6FD944[ind]
-		if ss2.StartAngle >= ss.StartAngle {
-			j = ind - 1
-		} else {
-			i = ind + 1
-		}
-	}
-	return i
-}
-func (c *clientSight) sightArrInsert(ss *SightObject) {
-	i := c.findSightSpanInsertIndex_4981D0(ss)
-	c.insertSightSpanAt_498220(ss, i)
-}
-func (c *clientSight) removeSightSpan_4982E0(ss *SightObject) int {
-	i := c.findSightSpanIndex_498330(ss)
-	c.removeSightSpanAt_4982E0(i)
-	return i
+	return max(0, last)
 }
 
+// insertSightSpanByStartAngle_4981D0 inserts before any spans with the same
+// starting angle. GAME.EXE PE32 file offset 0x0981D0.
+func (c *clientSight) insertSightSpanByStartAngle_4981D0(span *SightObject) {
+	first, last := 0, c.visibleSightSpanCount_6FD948-1
+	for first <= last {
+		middle := (first + last) / 2
+		if c.visibleSightSpans_6FD944[middle].StartAngle >= span.StartAngle {
+			last = middle - 1
+		} else {
+			first = middle + 1
+		}
+	}
+	c.insertSightSpanAt_498220(span, first)
+}
+
+// removeSightSpan_4982E0 shifts the visible spans and returns the removed index.
+// GAME.EXE PE32 file offset 0x0982E0.
+func (c *clientSight) removeSightSpan_4982E0(span *SightObject) int {
+	index := c.findSightSpanIndex_498330(span)
+	copy(c.visibleSightSpans_6FD944[index:], c.visibleSightSpans_6FD944[index+1:c.visibleSightSpanCount_6FD948])
+	c.visibleSightSpanCount_6FD948--
+	return index
+}
+
+// resolvePendingSightSpans_498110 drains the pending stack, including spans
+// queued by a split during the scan. GAME.EXE PE32 file offset 0x098110.
 func (c *clientSight) resolvePendingSightSpans_498110() {
-	for it := c.popPendingSightObject_4CAEB0(); it != nil; it = c.popPendingSightObject_4CAEB0() {
-		c.resolveSightSpan_498130(it)
+	for pending := c.popPendingSightObject_4CAEB0(); pending != nil; pending = c.popPendingSightObject_4CAEB0() {
+		c.resolveSightSpan_498130(pending)
 	}
 }
-func (c *clientSight) resolveSightSpan_498130(ss *SightObject) {
-	for i := c.findSightSpanSearchStart_498290(ss); i < c.visibleSightSpanCount_6FD948; i++ {
-		ss2 := c.visibleSightSpans_6FD944[i]
-		if ss2.StartAngle > ss.EndAngle {
+
+// resolveSightSpan_498130 clips overlaps and inserts any surviving span.
+// GAME.EXE PE32 file offset 0x098130.
+func (c *clientSight) resolveSightSpan_498130(incoming *SightObject) {
+	for scanIndex := c.findSightOverlapScanStart_498290(incoming); scanIndex < c.visibleSightSpanCount_6FD948; scanIndex++ {
+		existing := c.visibleSightSpans_6FD944[scanIndex]
+		if existing.StartAngle > incoming.EndAngle {
 			break
 		}
-		c.clipOccludedSightSpans_498380(ss, c.visibleSightSpans_6FD944[i])
-		if ss.SpanVisible == 0 || ss.EndAngle-ss.StartAngle < 0 {
-			c.recycleSightObject_4CAE40(ss)
+		c.clipOccludedSightSpans_498380(incoming, existing)
+		if incoming.SpanVisible == 0 || incoming.EndAngle-incoming.StartAngle < 0 {
+			c.recycleSightObject_4CAE40(incoming)
 			return
 		}
-		if ss2.SpanVisible == 0 || ss2.EndAngle-ss2.StartAngle < 0 {
-			if c.removeSightSpan_4982E0(ss2) <= i {
-				i--
+		if existing.SpanVisible == 0 || existing.EndAngle-existing.StartAngle < 0 {
+			if c.removeSightSpan_4982E0(existing) <= scanIndex {
+				scanIndex--
 			}
-			c.recycleSightObject_4CAE40(ss2)
+			c.recycleSightObject_4CAE40(existing)
 		}
 	}
-	c.sightArrInsert(ss)
+	c.insertSightSpanByStartAngle_4981D0(incoming)
 }
 
+// allocateSightObject_4CADD0 replenishes the pool in batches of ten PE32
+// records. GAME.EXE PE32 file offset 0x0CADD0.
 func (c *clientSight) allocateSightObject_4CADD0() *SightObject {
-	span := c.freeSightObjects_74812C
 	if c.freeSightObjects_74812C == nil {
-		const batch = 10
-		for i := 0; i < batch; i++ {
+		const batchSize = 10
+		for range batchSize {
 			newSpan, _ := alloc.New(SightObject{})
-			newSpan.NextFree = c.freeSightObjects_74812C
-			c.freeSightObjects_74812C = newSpan
+			c.recycleSightObject_4CAE40(newSpan)
 			newSpan.NextAllocated = c.allocatedSightObjects_748134
 			c.allocatedSightObjects_748134 = newSpan
 		}
-		c.allocatedSightObjectCount_748130 += batch
-		span = c.freeSightObjects_74812C
+		c.allocatedSightObjectCount_748130 += batchSize
 	}
+	span := c.freeSightObjects_74812C
 	c.freeSightObjects_74812C = span.NextFree
 	return span
 }
 
+// copySightObject_4CAED0 copies the geometry, visibility and drawable of a span.
+// GAME.EXE PE32 file offset 0x0CAED0.
 func (c *clientSight) copySightObject_4CAED0(source *SightObject) *SightObject {
 	span := c.allocateSightObject_4CADD0()
 	span.WallPos = source.WallPos
@@ -1061,153 +1070,128 @@ func (c *clientSight) copySightObject_4CAED0(source *SightObject) *SightObject {
 	return span
 }
 
-func (c *clientSight) addWallOccluder_497C40(gx, gy int, typ byte) {
-	x := gx * common.GridStep
-	y := gy * common.GridStep
-	cx := x + 11
-	cy := y + 11
-	ss := c.allocateSightObject_4CADD0()
-	ss.WallPos.X = int32(gx)
-	ss.WallPos.Y = int32(gy)
-	ss.WallSegmentMask = typ
-	ss.SpanVisible = 1
-	ss.Kind = sightKindWall
-	var dx, dy, startX, endY, endX int
-	switch typ {
+// addWallOccluder_497C40 projects a wall segment onto the circle of sight
+// angles, using its midpoint sample to order overlaps. GAME.EXE PE32 file
+// offset 0x097C40.
+func (c *clientSight) addWallOccluder_497C40(gridX, gridY int, segmentMask byte) {
+	wallX := gridX * common.GridStep
+	wallY := gridY * common.GridStep
+	centerX := wallX + common.GridStep/2
+	centerY := wallY + common.GridStep/2
+	viewCenter := c.sightViewCenter_6FD938
+	const quarterCell = common.GridStep / 4
+
+	span := c.allocateSightObject_4CADD0()
+	span.WallPos.X = int32(gridX)
+	span.WallPos.Y = int32(gridY)
+	span.WallSegmentMask = segmentMask
+	span.SpanVisible = 1
+	span.Kind = sightKindWall
+
+	var sampleDeltaX, sampleDeltaY, startX, endX, endY int
+	startY := centerY
+	switch segmentMask {
 	case 1:
-		dx = cx - c.sightViewCenter_6FD938.X + 5
-		dy = cy - c.sightViewCenter_6FD938.Y - 5
-		startX = cx
-		endY = gy * common.GridStep
-		endX = x + common.GridStep
+		sampleDeltaX = centerX - viewCenter.X + quarterCell
+		sampleDeltaY = centerY - viewCenter.Y - quarterCell
+		startX = centerX
+		endX = wallX + common.GridStep
+		endY = wallY
 	case 2:
-		dx = cx - c.sightViewCenter_6FD938.X - 5
-		dy = cy - c.sightViewCenter_6FD938.Y - 5
-		startX = cx
-		endY = gy * common.GridStep
-		endX = gx * common.GridStep
+		sampleDeltaX = centerX - viewCenter.X - quarterCell
+		sampleDeltaY = centerY - viewCenter.Y - quarterCell
+		startX = centerX
+		endX = wallX
+		endY = wallY
 	case 4:
-		dx = cx - c.sightViewCenter_6FD938.X + 5
-		startX = cx
-		dy = cy - c.sightViewCenter_6FD938.Y + 5
-		endX = x + common.GridStep
-		endY = y + common.GridStep
+		sampleDeltaX = centerX - viewCenter.X + quarterCell
+		sampleDeltaY = centerY - viewCenter.Y + quarterCell
+		startX = centerX
+		endX = wallX + common.GridStep
+		endY = wallY + common.GridStep
 	case 6:
-		startX = gx * common.GridStep
-		dy = cy - c.sightViewCenter_6FD938.Y
-		cy = gy * common.GridStep
-		dx = cx - c.sightViewCenter_6FD938.X
-		endX = x + common.GridStep
-		endY = y + common.GridStep
+		sampleDeltaX = centerX - viewCenter.X
+		sampleDeltaY = centerY - viewCenter.Y
+		startX = wallX
+		startY = wallY
+		endX = wallX + common.GridStep
+		endY = wallY + common.GridStep
 	case 8:
-		dx = cx - c.sightViewCenter_6FD938.X - 5
-		endX = gx * common.GridStep
-		dy = cy - c.sightViewCenter_6FD938.Y + 5
-		startX = cx
-		endY = y + common.GridStep
+		sampleDeltaX = centerX - viewCenter.X - quarterCell
+		sampleDeltaY = centerY - viewCenter.Y + quarterCell
+		startX = centerX
+		endX = wallX
+		endY = wallY + common.GridStep
 	case 9:
-		dx = cx - c.sightViewCenter_6FD938.X
-		dy = cy - c.sightViewCenter_6FD938.Y
-		cy = gy * common.GridStep
-		startX = x + common.GridStep
-		endX = gx * common.GridStep
-		endY = y + common.GridStep
+		sampleDeltaX = centerX - viewCenter.X
+		sampleDeltaY = centerY - viewCenter.Y
+		startX = wallX + common.GridStep
+		startY = wallY
+		endX = wallX
+		endY = wallY + common.GridStep
 	}
-	ss.DistanceSquared = int32(dx*dx + dy*dy)
-	ss.StartAngle = c.sightAngleFromOffset_4CA8B0(int32(cy)-int32(c.sightViewCenter_6FD938.Y), int32(startX)-int32(c.sightViewCenter_6FD938.X))
-	ss.StartAngle = ss.StartAngle.Normalize()
-	ss.EndAngle = c.sightAngleFromOffset_4CA8B0(int32(endY)-int32(c.sightViewCenter_6FD938.Y), int32(endX)-int32(c.sightViewCenter_6FD938.X))
-	ss.EndAngle = ss.EndAngle.Normalize()
-	endAngle := ss.EndAngle
-	startAngle := ss.StartAngle
-	if endAngle < startAngle {
-		ss.StartAngle = endAngle
-		ss.EndAngle = startAngle
+	span.DistanceSquared = int32(sampleDeltaX*sampleDeltaX + sampleDeltaY*sampleDeltaY)
+	span.StartAngle = c.sightAngleFromOffset_4CA8B0(int32(startY)-int32(viewCenter.Y), int32(startX)-int32(viewCenter.X)).Normalize()
+	span.EndAngle = c.sightAngleFromOffset_4CA8B0(int32(endY)-int32(viewCenter.Y), int32(endX)-int32(viewCenter.X)).Normalize()
+	if span.EndAngle < span.StartAngle {
+		span.StartAngle, span.EndAngle = span.EndAngle, span.StartAngle
 	}
-	if ss.EndAngle-ss.StartAngle < sightAngHalfSize {
-		c.pushPendingSightObject_4CAE90(ss)
-		return
-	}
-	ss2 := c.copySightObject_4CAED0(ss)
-	ss2.StartAngle = 0
-	ss2.EndAngle = ss.StartAngle
-	ss.StartAngle = ss.EndAngle
-	ss.EndAngle = sightAngMax
-	c.pushPendingSightObject_4CAE90(ss2)
-	c.pushPendingSightObject_4CAE90(ss)
+	c.pushPendingSpanWithAngleWrap(span)
 }
-func (c *clientSight) addDoorOccluder_4974B0(dr *Drawable) {
-	if dr.SubClass()&4 != 0 {
+
+// addDoorOccluder_4974B0 projects the hinge and tip of a door.
+// GAME.EXE PE32 file offset 0x0974B0.
+func (c *clientSight) addDoorOccluder_4974B0(door *Drawable) {
+	if door.SubClass()&4 != 0 {
 		return
 	}
-	ss := c.allocateSightObject_4CADD0()
-	ss.SpanVisible = 1
-	ss.Kind = sightKindDrDoor
-	ss.Drawable = dr
-	doorDirectionOffset := int32(dr.AngleOrIdleState) * 8
-	doorCenterDeltaX := float64(int32(c.sightViewCenter_6FD938.X) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58)/2 - int32(dr.PosVec.X))
-	doorCenterDeltaY := int32(c.sightViewCenter_6FD938.Y) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58+4)/2 - int32(dr.PosVec.Y)
+	span := c.allocateSightObject_4CADD0()
+	span.SpanVisible = 1
+	span.Kind = sightKindDrDoor
+	span.Drawable = door
+	doorDirectionOffset := int32(door.AngleOrIdleState) * 8
+	doorCenterDeltaX := float64(int32(c.sightViewCenter_6FD938.X) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58)/2 - int32(door.PosVec.X))
+	doorCenterDeltaY := int32(c.sightViewCenter_6FD938.Y) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58+4)/2 - int32(door.PosVec.Y)
 	distanceSquared := float32(float64(doorCenterDeltaY)*float64(doorCenterDeltaY) + doorCenterDeltaX*doorCenterDeltaX)
-	ss.DistanceSquared = int32(distanceSquared)
-	ss.StartAngle = c.sightAngleFromOffset_4CA8B0(int32(dr.PosVec.Y-c.sightViewCenter_6FD938.Y), int32(dr.PosVec.X-c.sightViewCenter_6FD938.X))
-	ss.StartAngle = ss.StartAngle.Normalize()
-	ss.EndAngle = c.sightAngleFromOffset_4CA8B0(int32(dr.PosVec.Y+int(memmap.Int32(0x587000, uintptr(int32(dr.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58+4))-c.sightViewCenter_6FD938.Y), int32(dr.PosVec.X+int(memmap.Int32(0x587000, uintptr(int32(dr.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58))-c.sightViewCenter_6FD938.X))
-	ss.EndAngle = ss.EndAngle.Normalize()
-	endAngle := ss.EndAngle
-	startAngle := ss.StartAngle
-	if endAngle < startAngle {
-		ss.StartAngle = endAngle
-		ss.EndAngle = startAngle
+	span.DistanceSquared = int32(distanceSquared)
+	span.StartAngle = c.sightAngleFromOffset_4CA8B0(int32(door.PosVec.Y-c.sightViewCenter_6FD938.Y), int32(door.PosVec.X-c.sightViewCenter_6FD938.X))
+	span.StartAngle = span.StartAngle.Normalize()
+	span.EndAngle = c.sightAngleFromOffset_4CA8B0(int32(door.PosVec.Y+int(memmap.Int32(0x587000, uintptr(int32(door.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58+4))-c.sightViewCenter_6FD938.Y), int32(door.PosVec.X+int(memmap.Int32(0x587000, uintptr(int32(door.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58))-c.sightViewCenter_6FD938.X))
+	span.EndAngle = span.EndAngle.Normalize()
+	if span.EndAngle < span.StartAngle {
+		span.StartAngle, span.EndAngle = span.EndAngle, span.StartAngle
 	}
-	if ss.EndAngle-ss.StartAngle >= sightAngHalfSize {
-		ss2 := c.copySightObject_4CAED0(ss)
-		ss2.StartAngle = 0
-		ss2.EndAngle = ss.StartAngle
-		ss.StartAngle = ss.EndAngle
-		ss.EndAngle = sightAngMax
-		c.pushPendingSightObject_4CAE90(ss2)
-	}
-	c.pushPendingSightObject_4CAE90(ss)
+	c.pushPendingSpanWithAngleWrap(span)
 }
-func (c *clientSight) addCircleOccluder_497650(dr *Drawable) {
-	ss := c.allocateSightObject_4CADD0()
-	circle := dr
-	ss.SpanVisible = 1
-	ss.Kind = sightKindDrCircle
-	ss.Drawable = dr
-	centerY := int32(dr.PosVec.Y)
-	deltaX := float32(float64(int32(dr.PosVec.X - c.sightViewCenter_6FD938.X)))
+
+// addCircleOccluder_497650 derives a circular drawable span from its center
+// and radius. GAME.EXE PE32 file offset 0x097650.
+func (c *clientSight) addCircleOccluder_497650(drawable *Drawable) {
+	span := c.allocateSightObject_4CADD0()
+	span.SpanVisible = 1
+	span.Kind = sightKindDrCircle
+	span.Drawable = drawable
+	centerY := int32(drawable.PosVec.Y)
+	deltaX := float32(float64(int32(drawable.PosVec.X - c.sightViewCenter_6FD938.X)))
 	deltaYWide := float64(int32(int(centerY) - c.sightViewCenter_6FD938.Y))
 	deltaY := float32(deltaYWide)
 	distanceSquaredFloat := float32(deltaYWide*float64(deltaY) + float64(deltaX*deltaX))
 	distanceSquared := int32(distanceSquaredFloat)
-	ss.DistanceSquared = distanceSquared
+	span.DistanceSquared = distanceSquared
 	distance := int32(int64(math.Sqrt(float64(distanceSquared))))
 	deltaXInt := int32(deltaX)
 	deltaYInt := int32(deltaY)
 	centerAngle := c.sightAngleFromOffset_4CA8B0(deltaYInt, deltaXInt)
-	radius := int32(circle.Shape.Circle.R)
-	angleSpan := c.sightAngleFromOffset_4CA8B0(radius, distance)
-	ss.StartAngle = (angleSpan + centerAngle).Normalize()
-	ss.EndAngle = (centerAngle - angleSpan).Normalize()
-	endAngle := ss.EndAngle
-	startAngle := ss.StartAngle
-	if endAngle < startAngle {
-		ss.StartAngle = endAngle
-		ss.EndAngle = startAngle
+	radius := int32(drawable.Shape.Circle.R)
+	radiusAngle := c.sightAngleFromOffset_4CA8B0(radius, distance)
+	span.StartAngle = (radiusAngle + centerAngle).Normalize()
+	span.EndAngle = (centerAngle - radiusAngle).Normalize()
+	if span.EndAngle < span.StartAngle {
+		span.StartAngle, span.EndAngle = span.EndAngle, span.StartAngle
 	}
-	if ss.EndAngle-ss.StartAngle < sightAngHalfSize {
-		c.pushPendingSightObject_4CAE90(ss)
-		return
-	}
-	ss2 := c.copySightObject_4CAED0(ss)
-	ss2.StartAngle = 0
-	ss2.EndAngle = ss.StartAngle
-	ss.StartAngle = ss.EndAngle
-	ss.EndAngle = sightAngMax
-	c.pushPendingSightObject_4CAE90(ss2)
-	c.pushPendingSightObject_4CAE90(ss)
+	c.pushPendingSpanWithAngleWrap(span)
 }
+
 func (c *clientSight) addBoxOccluder_4977C0(drawable *Drawable) {
 	var (
 		corners      [8]float32
@@ -1275,6 +1259,9 @@ func (c *clientSight) addBoxOccluder_4977C0(drawable *Drawable) {
 		c.addSightSpan_497F60(cornerDAngle, cornerCAngle, sightKindDrBox4, distanceSquared, box)
 	}
 }
+
+// addViewportSightBounds_498030 seeds the four viewport edges at the back
+// of the distance ordering. GAME.EXE PE32 file offset 0x098030.
 func (c *clientSight) addViewportSightBounds_498030(vp *noxrender.Viewport) {
 	left := int32(vp.World.Min.X)
 	top := int32(vp.World.Min.Y)
@@ -1313,46 +1300,37 @@ func boxSidesFacingPoint_497B80(corners *[8]float32, point image.Point) int8 {
 	return sideMask
 }
 
-func (c *clientSight) sightAngleFromOffset_4CA8B0(dy int32, dx int32) sightAngle {
-	absDX := dx
-	if dx == 0 {
-		if dy <= 0 {
-			return 56250
+// sightAngleFromOffset_4CA8B0 looks up the angle for the absolute slope and
+// folds it into the quadrant of the input. GAME.EXE PE32 file offset 0x0CA8B0.
+func (c *clientSight) sightAngleFromOffset_4CA8B0(deltaY, deltaX int32) sightAngle {
+	if deltaX == 0 {
+		if deltaY <= 0 {
+			return 3 * sightQuarterTurn
 		}
-		return 18750
+		return sightQuarterTurn
 	}
-	absDY := dy
-	var quadrant int
-	if dx >= 0 {
-		if dy >= 0 {
-			quadrant = 1
-		} else {
-			quadrant = 4
-			absDY = -absDY
-		}
-	} else {
-		if dy >= 0 {
-			quadrant = 2
-		} else {
-			absDY = -dy
-			quadrant = 3
-		}
-		absDX = -dx
+	absX, absY := deltaX, deltaY
+	if deltaX < 0 {
+		absX = -deltaX
 	}
-	slopeIndex := int(absDY * 1000 / absDX)
-	if slopeIndex >= len(c.angleTable) {
-		slopeIndex = len(c.angleTable) - 1
+	if deltaY < 0 {
+		absY = -deltaY
 	}
-	firstQuadrantAngle := c.angleTable[slopeIndex]
-	switch quadrant {
-	case 2:
-		return sightAngHalfSize - firstQuadrantAngle
-	case 3:
-		return firstQuadrantAngle + sightAngHalfSize
-	case 4:
-		return sightAngSz - firstQuadrantAngle
+	slopeIndex := int(absY * sightSlopeIndexScale / absX)
+	if slopeIndex >= len(c.sightAngleBySlope_7173EC) {
+		slopeIndex = len(c.sightAngleBySlope_7173EC) - 1
 	}
-	return firstQuadrantAngle
+	firstQuadrantAngle := c.sightAngleBySlope_7173EC[slopeIndex]
+	switch {
+	case deltaX < 0 && deltaY >= 0:
+		return sightHalfTurn - firstQuadrantAngle
+	case deltaX < 0:
+		return sightHalfTurn + firstQuadrantAngle
+	case deltaY < 0:
+		return sightFullTurn - firstQuadrantAngle
+	default:
+		return firstQuadrantAngle
+	}
 }
 func intersectSightRayWithWall_4CA960(gpos ntype.Point32, typ byte, r types.Rectf) types.Pointf {
 	pos := ntype.Point32{
@@ -1493,32 +1471,35 @@ func segmentBoundsContain_499160(screenPoint, segmentStart, segmentEnd image.Poi
 		screenPoint.Y >= min(segmentStart.Y, segmentEnd.Y) && screenPoint.Y <= max(segmentStart.Y, segmentEnd.Y)
 }
 
-func (c *clientSight) addSightSpan_497F60(firstAngle, secondAngle sightAngle, kind sightObjKind, distanceSquared int32, dr *Drawable) {
-	ss := c.allocateSightObject_4CADD0()
-	ss.Kind = kind
-	ss.DistanceSquared = distanceSquared
-	ss.SpanVisible = 1
-	ss.Drawable = dr
-	if secondAngle >= firstAngle {
-		ss.StartAngle = firstAngle
-		ss.EndAngle = secondAngle
-	} else {
-		ss.StartAngle = secondAngle
-		ss.EndAngle = firstAngle
+// addSightSpan_497F60 sorts the input angles before normalizing them.
+// GAME.EXE PE32 file offset 0x097F60.
+func (c *clientSight) addSightSpan_497F60(firstAngle, secondAngle sightAngle, kind sightObjKind, distanceSquared int32, drawable *Drawable) {
+	span := c.allocateSightObject_4CADD0()
+	span.Kind = kind
+	span.DistanceSquared = distanceSquared
+	span.SpanVisible = 1
+	span.Drawable = drawable
+	if secondAngle < firstAngle {
+		firstAngle, secondAngle = secondAngle, firstAngle
 	}
-	ss.StartAngle = ss.StartAngle.Normalize()
-	ss.EndAngle = ss.EndAngle.Normalize()
-	if ss.EndAngle-ss.StartAngle < sightAngHalfSize {
-		c.pushPendingSightObject_4CAE90(ss)
-		return
+	span.StartAngle = firstAngle.Normalize()
+	span.EndAngle = secondAngle.Normalize()
+	c.pushPendingSpanWithAngleWrap(span)
+}
+
+// pushPendingSpanWithAngleWrap queues a low-angle fragment first so the high
+// fragment is processed first by the pending stack. GAME.EXE splits at PE32
+// file offsets 0x097614, 0x097787, 0x097EF5 and 0x097FFB.
+func (c *clientSight) pushPendingSpanWithAngleWrap(span *SightObject) {
+	if span.EndAngle-span.StartAngle >= sightHalfTurn {
+		lowAngles := c.copySightObject_4CAED0(span)
+		lowAngles.StartAngle = 0
+		lowAngles.EndAngle = span.StartAngle
+		span.StartAngle = span.EndAngle
+		span.EndAngle = sightLastAngle
+		c.pushPendingSightObject_4CAE90(lowAngles)
 	}
-	ss2 := c.copySightObject_4CAED0(ss)
-	ss2.StartAngle = 0
-	ss2.EndAngle = ss.StartAngle
-	ss.StartAngle = ss.EndAngle
-	ss.EndAngle = sightAngMax
-	c.pushPendingSightObject_4CAE90(ss2)
-	c.pushPendingSightObject_4CAE90(ss)
+	c.pushPendingSightObject_4CAE90(span)
 }
 
 func intersectPositiveSlopeWall_4CAC30(pos ntype.Point32, rect types.Rectf, dpx, dpy int32) (out types.Pointf) {
@@ -1649,89 +1630,72 @@ func clipLineToRect_57BA30(start, end *image.Point, rect image.Rectangle) int {
 		}
 	}
 }
-func (c *clientSight) clipOccludedSightSpans_498380(incoming *SightObject, existing *SightObject) {
-	incomingStart := incoming.StartAngle
-	existingEnd := existing.EndAngle
-	if existingEnd < incomingStart {
+
+// clipOccludedSightSpans_498380 resolves an inclusive overlap by distance.
+// The existing span has priority at equal distance. GAME.EXE PE32 file
+// offset 0x098380.
+func (c *clientSight) clipOccludedSightSpans_498380(incoming, existing *SightObject) {
+	incomingStart, incomingEnd := incoming.StartAngle, incoming.EndAngle
+	existingStart, existingEnd := existing.StartAngle, existing.EndAngle
+	if existingEnd < incomingStart || existingStart > incomingEnd {
 		return
 	}
-	existingStart := existing.StartAngle
-	incomingEnd := incoming.EndAngle
-	if existingStart > incomingEnd {
-		return
-	}
+
+	incomingCloser := incoming.DistanceSquared < existing.DistanceSquared
+	existingEndsFirst := existingEnd <= incomingEnd
 	if existingStart < incomingStart {
-		if existingEnd <= incomingEnd {
-			if incoming.DistanceSquared >= existing.DistanceSquared {
-				endAngle := incoming.EndAngle
+		if existingEndsFirst {
+			if incomingCloser {
+				existing.EndAngle = incomingStart - 1
+			} else {
 				incoming.StartAngle = existingEnd + 1
-				if existingEnd+1 > endAngle {
+				if incoming.StartAngle > incomingEnd {
 					incoming.SpanVisible = 0
 				}
-			} else {
-				existing.EndAngle = incomingStart - 1
 			}
-			return
+		} else if incomingCloser {
+			c.splitSightSpanAroundOccluder(existing, incoming)
+		} else {
+			incoming.SpanVisible = 0
 		}
-		if incoming.DistanceSquared < existing.DistanceSquared {
-			existingRemainder := c.copySightObject_4CAED0(existing)
-			remainderEnd := existingRemainder.EndAngle
-			remainderStart := incoming.EndAngle + 1
-			existingRemainder.StartAngle = remainderStart
-			if remainderStart > remainderEnd {
-				existingRemainder.SpanVisible = 0
-			}
-			remainingEnd := incoming.StartAngle - 1
-			remainingStart := existing.StartAngle
-			existing.EndAngle = remainingEnd
-			if remainingStart > remainingEnd {
-				existing.SpanVisible = 0
-			}
-			c.pushPendingSightObject_4CAE90(existingRemainder)
-			return
-		}
-		incoming.SpanVisible = 0
 		return
 	}
-	existingEndsFirst := existingEnd <= incomingEnd
-	incomingDistance := incoming.DistanceSquared
+
 	if existingEndsFirst {
-		if incomingDistance >= existing.DistanceSquared {
-			incomingRemainder := c.copySightObject_4CAED0(incoming)
-			remainderEnd := incomingRemainder.EndAngle
-			remainderStart := existing.EndAngle + 1
-			incomingRemainder.StartAngle = remainderStart
-			if remainderStart > remainderEnd {
-				incomingRemainder.SpanVisible = 0
-			}
-			remainingEnd := existing.StartAngle - 1
-			remainingStart := incoming.StartAngle
-			incoming.EndAngle = remainingEnd
-			if remainingStart > remainingEnd {
-				incoming.SpanVisible = 0
-			}
-			c.pushPendingSightObject_4CAE90(incomingRemainder)
+		if incomingCloser {
+			existing.SpanVisible = 0
 		} else {
+			c.splitSightSpanAroundOccluder(incoming, existing)
+		}
+		return
+	}
+	if incomingCloser {
+		existing.StartAngle = incomingEnd + 1
+		if existing.StartAngle > existingEnd {
 			existing.SpanVisible = 0
 		}
 	} else {
-		if incomingDistance >= existing.DistanceSquared {
-			remainingEnd := existingStart - 1
-			remainingStart := incoming.StartAngle
-			incoming.EndAngle = remainingEnd
-			if remainingStart <= remainingEnd {
-				return
-			}
+		incoming.EndAngle = existingStart - 1
+		if incoming.StartAngle > incoming.EndAngle {
 			incoming.SpanVisible = 0
-			return
-		}
-		remainingEnd := existing.EndAngle
-		remainingStart := incomingEnd + 1
-		existing.StartAngle = remainingStart
-		if remainingStart > remainingEnd {
-			existing.SpanVisible = 0
 		}
 	}
+}
+
+// splitSightSpanAroundOccluder leaves the lower angles in place and queues
+// the higher angles. Both fragments retain the original visibility unless
+// their bounds cross. GAME.EXE splits at PE32 file offsets 0x0983E8 and 0x098438.
+func (c *clientSight) splitSightSpanAroundOccluder(occluded, occluder *SightObject) {
+	higherAngles := c.copySightObject_4CAED0(occluded)
+	higherAngles.StartAngle = occluder.EndAngle + 1
+	if higherAngles.StartAngle > higherAngles.EndAngle {
+		higherAngles.SpanVisible = 0
+	}
+	occluded.EndAngle = occluder.StartAngle - 1
+	if occluded.StartAngle > occluded.EndAngle {
+		occluded.SpanVisible = 0
+	}
+	c.pushPendingSightObject_4CAE90(higherAngles)
 }
 
 // sightSegmentsIntersect_427C80 treats each rectangle's Min and Max as

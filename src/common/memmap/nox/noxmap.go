@@ -853,8 +853,8 @@ var noxMemmap = []struct {
 	{0x5D4594, 1203864, 4, "clientFriendHead_6FA42C"},                 // 0x6FA42C
 	{0x5D4594, 1217448, 4, "dword_5d4594_1217448"},                 // 0x6FD93C
 	{0x5D4594, 1217452, 4, "sightCrossingCount_6FD940"},            // 0x6FD940
-	{0x5D4594, 1217456, 4, "dword_5d4594_1217456"},                 // 0x6FD944
-	{0x5D4594, 1217460, 4, "dword_5d4594_1217460"},                 // 0x6FD948
+	{0x5D4594, 1217456, 4, "visibleSightSpans_6FD944"},             // 0x6FD944
+	{0x5D4594, 1217460, 4, "visibleSightSpanCount_6FD948"},         // 0x6FD948
 	{0x5D4594, 1217464, 4, "sightPointCount_6FD94C"},               // 0x6FD94C
 	{0x5D4594, 1301772, 4, "nox_alloc_healthChange_1301772"},       // 0x7122A0
 	{0x5D4594, 1301776, 4, "dword_5d4594_1301776"},                 // 0x7122A4
@@ -1034,7 +1034,7 @@ var noxMemmap = []struct {
 	{0x5D4594, 1321252, 4, "gameInputCaptureColumn_716EB8"},        // 0x716EB8
 	{0x5D4594, 1321520, 4, "dword_5d4594_1321520"},                 // 0x716FC4
 	{0x5D4594, 1321800, 4, "sentryRayCount_7170DC"},                // 0x7170DC
-	{0x5D4594, 1522596, 4, "dword_5d4594_1522596"},                 // 0x748138
+	{0x5D4594, 1522596, 4, "pendingSightObjects_748138"},           // 0x748138
 	{0x5D4594, 1522600, 4, "nox_win_advVideoOpts_1522600"},         // 0x74813C
 	{0x5D4594, 1522604, 4, "shellInputWindow_748140"},              // 0x748140
 	{0x5D4594, 1522608, 4, "shellInputAnimation_748144"},           // 0x748144

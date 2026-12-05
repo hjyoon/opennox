@@ -93,7 +93,7 @@ func (r *playerActionStateTestRuntime4FA2B0) hooks() playerActionStateHooks4FA2B
 			r.calls = append(r.calls, "weapon-flags")
 			return use.flags
 		},
-		loadAnimationVariant: func(player *playerActionStateTestPlayer4FA2B0) uint8 {
+		loadUnarmedAttackAnimation: func(player *playerActionStateTestPlayer4FA2B0) uint8 {
 			r.calls = append(r.calls, "variant")
 			return player.variant
 		},

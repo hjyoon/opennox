@@ -82,7 +82,7 @@ func playerInputAttack4F9C70[O comparable, U, P, W, D any](
 		return
 	}
 
-	if equip&playerRangedWeaponMask4FA2B0 != 0 && hooks.actionState(unit) != 29 {
+	if equip&playerSpellStaffMask_4FA337 != 0 && hooks.actionState(unit) != PlayerAnimStaffStrike {
 		weapon := hooks.loadWeapon(update)
 		useData := hooks.loadWeaponUseData(weapon)
 		charge := hooks.loadCharge(useData)

@@ -232,17 +232,16 @@ func hasChatBubble(dr *client.Drawable) bool {
 
 func (c *Client) selectPlayerBodyFrame_4B8FA0(dr *client.Drawable) (noxrender.ImageHandle, *client.PlayerAnimation, int) {
 	data := (*client.PlayerDrawData)(dr.DrawData)
-	var animationIndex int32
-	if dr.AnimationState != 0 || !hasChatBubble(dr) {
-		if dr.AnimationState != 4 {
-			animationIndex = int32(dr.AnimationState)
-		} else if !dr.HasEnchant(server.ENCHANT_SNEAK) {
-			animationIndex = int32(dr.AnimationState)
-		} else {
-			animationIndex = 53
+	animationIndex := int32(dr.AnimationState)
+	switch animationIndex {
+	case server.PlayerAnimIdle:
+		if hasChatBubble(dr) {
+			animationIndex = server.PlayerAnimTalk
 		}
-	} else {
-		animationIndex = 19
+	case server.PlayerAnimWalk:
+		if dr.HasEnchant(server.ENCHANT_SNEAK) {
+			animationIndex = server.PlayerAnimSneak
+		}
 	}
 	animation := &data.Anim[animationIndex]
 	if animation.Base.FrameCount == 0 {
@@ -304,7 +303,8 @@ func (c *Client) DrawArmorAndWeapon(vp *noxrender.Viewport, dr *client.Drawable,
 	// it must be drawn first, then the body, then the rest of the armor.
 	weapEquip, weapArr := h.WeaponData()
 	armorEquip, armorArr := h.ArmorData()
-	if dr.AnimationDirection != 1 && dr.AnimationDirection != 0 && dr.AnimationDirection != 2 && dr.AnimationDirection != 3 && dr.AnimationDirection != 6 || dr.AnimationState == 37 {
+	if dr.AnimationDirection != 1 && dr.AnimationDirection != 0 && dr.AnimationDirection != 2 && dr.AnimationDirection != 3 && dr.AnimationDirection != 6 ||
+		dr.AnimationState == server.PlayerAnimGreatSwordStrike {
 		c.DrawWeapon(vp, dr, weapEquip&2, weapArr, panim, fi)
 		c.DrawArmor(vp, dr, armorEquip, armorArr, panim, fi)
 		c.DrawWeapon(vp, dr, weapEquip&^2, weapArr, panim, fi)
@@ -324,7 +324,8 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 	drawCloak := false
 	if equip&2 != 0 {
 		if (dr.AnimationDirection == 6 || dr.AnimationDirection == 7 || dr.AnimationDirection == 8) &&
-			dr.AnimationState != 6 && dr.AnimationState != 35 && dr.AnimationState != 39 && dr.AnimationState != 40 {
+			dr.AnimationState != server.PlayerAnimRun && dr.AnimationState != server.PlayerAnimAxeStrike &&
+			dr.AnimationState != server.PlayerAnimHammerStrike && dr.AnimationState != server.PlayerAnimRaiseShield {
 			for i, eanim := range panim.Armor {
 				if ((1 << i) & 2) != 0 {
 					if eanim != nil {

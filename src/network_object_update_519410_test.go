@@ -506,7 +506,7 @@ func TestComplexObjectVisualStateNative519410(t *testing.T) {
 	if !ok {
 		t.Fatal("valid complex-object packet was rejected")
 	}
-	if state.Code != 2 || state.TypeID != 4 || state.X != 10 || state.Y != 20 || state.Direction != 8 || state.Animation != 5 || state.Frame != 9 {
+	if state.Code != 2 || state.TypeID != 4 || state.X != 10 || state.Y != 20 || state.FacingIndex != 8 || state.AnimationIndex != 5 || state.FrameIndex != 9 {
 		t.Fatalf("decoded state = %+v", state)
 	}
 	dr := &client.Drawable{AnimationFrame: 3, AnimationState: 4, AnimationStartFrame: 5}

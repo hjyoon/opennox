@@ -16,9 +16,9 @@ type simpleObjectVisualState519410 struct {
 
 type complexObjectVisualState519410 struct {
 	simpleObjectVisualState519410
-	Direction byte
-	Animation byte
-	Frame     byte
+	FacingIndex    byte
+	AnimationIndex byte
+	FrameIndex     byte
 }
 
 type objectEnchantVisualState48EA70 struct {
@@ -43,26 +43,16 @@ func decodeComplexObjectVisualState519410(data []byte) (complexObjectVisualState
 	if !ok || len(data) < 11 {
 		return complexObjectVisualState519410{}, false
 	}
-	direction := (data[9] >> 4) & 7
-	if direction > 3 {
-		direction++
-	}
 	return complexObjectVisualState519410{
 		simpleObjectVisualState519410: base,
-		Direction:                     direction,
-		Animation:                     data[9] & 0x0f,
-		Frame:                         data[10],
+		FacingIndex:                   decodeDrawableFacing_494B91(data[9]),
+		AnimationIndex:                data[9] & packedAnimationIndexMask,
+		FrameIndex:                    data[10],
 	}, true
 }
 
-func applyComplexObjectVisualState519410(dr *client.Drawable, state complexObjectVisualState519410, frame uint32) {
-	dr.LastNetworkUpdateFrame = frame
-	dr.SetAnimationFrame_45AB80(int(state.Frame))
-	dr.AnimationDirection = state.Direction
-	if dr.AnimationState != uint32(state.Animation) {
-		dr.AnimationState = uint32(state.Animation)
-		dr.AnimationStartFrame = frame
-	}
+func applyComplexObjectVisualState519410(drawable *client.Drawable, state complexObjectVisualState519410, gameFrame uint32) {
+	applyReportedDrawableAnimation_48EEF5(drawable, gameFrame, state.FacingIndex, state.FrameIndex, state.AnimationIndex)
 }
 
 func decodeObjectEnchantVisualState48EA70(data []byte) (objectEnchantVisualState48EA70, bool) {

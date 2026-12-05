@@ -15,9 +15,10 @@ import (
 
 const (
 	updateStreamFramePresent      = 0x80 // GAME.EXE 00494B3C and 00494DF6.
-	updateStreamDirectionShift    = 4    // GAME.EXE 00494B91 and 00494DDF.
-	updateStreamDirectionMask     = 7    // GAME.EXE 00494B9C and 00494DE2.
-	updateStreamAnimationMask     = 0x0F // GAME.EXE 00494E14.
+	packedAnimationFacingShift    = 4    // GAME.EXE 00494B91 and 00494DDF.
+	packedAnimationFacingMask     = 7    // GAME.EXE 00494B9C and 00494DE2.
+	packedAnimationIndexMask      = 0x0F // GAME.EXE 00494E14 and 0048F055.
+	drawableFacingCenterIndex     = 4    // The nine-slot animation vector leaves its center out of the wire encoding.
 	updateStreamAbsolutePosition  = 0    // GAME.EXE 00494C43 tests the position marker.
 	updateStreamCoordinateMaximum = 6000 // GAME.EXE 00494D7B and 00494D92. Inclusive wire range.
 	updateStreamAliasLifetime     = 60   // GAME.EXE 00494CCA adds 60 frames for a later record.
@@ -110,26 +111,27 @@ func readUpdateStreamAlias494A60(
 	return code, typeID, true
 }
 
-func animationDirectionFromStream_494B91(animationControl byte) byte {
-	direction := (animationControl >> updateStreamDirectionShift) & updateStreamDirectionMask
-	if direction > 3 {
-		direction++
+func decodeDrawableFacing_494B91(animationControl byte) byte {
+	facingIndex := (animationControl >> packedAnimationFacingShift) & packedAnimationFacingMask
+	if facingIndex >= drawableFacingCenterIndex {
+		facingIndex++
 	}
-	return direction
+	return facingIndex
 }
 
 func applyCameraDrawableUpdate_494B8B(
 	drawable *client.Drawable,
-	animationControl, animationFrame, animationState byte,
+	animationControl, frameIndex, animationIndex byte,
 	hooks updateStreamHooks494A60,
 ) {
 	drawable.LastNetworkUpdateFrame = hooks.frame()
-	drawable.AnimationDirection = animationDirectionFromStream_494B91(animationControl)
-	if drawable.AnimationState != uint32(animationState) {
-		drawable.AnimationState = uint32(animationState)
+	drawable.AnimationDirection = decodeDrawableFacing_494B91(animationControl)
+	// GAME.EXE 00494BE4 applies the frame after the camera animation changes.
+	if drawable.AnimationState != uint32(animationIndex) {
+		drawable.AnimationState = uint32(animationIndex)
 		drawable.AnimationStartFrame = hooks.frame()
 	}
-	drawable.SetAnimationFrame_45AB80(int(animationFrame))
+	drawable.SetAnimationFrame_45AB80(int(frameIndex))
 }
 
 // GAME.EXE decodes the camera record at 00494A60 and follows it with world
@@ -155,20 +157,20 @@ func handleUpdateStreamNative494A60(data []byte, hooks updateStreamHooks494A60) 
 	if !ok {
 		return 0
 	}
-	var animationFrame byte
+	var cameraFrameIndex byte
 	if animationControl&updateStreamFramePresent != 0 {
-		animationFrame, ok = r.readByte()
+		cameraFrameIndex, ok = r.readByte()
 		if !ok {
 			return 0
 		}
 	}
-	animationState, ok := r.readByte()
+	cameraAnimationIndex, ok := r.readByte()
 	if !ok {
 		return 0
 	}
 	if code != 0 || typeID != 0 {
 		if drawable := hooks.placeDrawable(int(typeID), code, int(cameraX), int(cameraY)); drawable != nil {
-			applyCameraDrawableUpdate_494B8B(drawable, animationControl, animationFrame, animationState, hooks)
+			applyCameraDrawableUpdate_494B8B(drawable, animationControl, cameraFrameIndex, cameraAnimationIndex, hooks)
 		}
 	}
 	hooks.updateCamera(int(cameraX), int(cameraY))
@@ -230,32 +232,33 @@ func handleUpdateStreamNative494A60(data []byte, hooks updateStreamHooks494A60) 
 			continue
 		}
 
-		animationControl, ok = r.readByte()
+		animationControl, ok := r.readByte()
 		if !ok {
 			return 0
 		}
-		var hasAnimationFrame bool
-		if animationControl&updateStreamFramePresent != 0 {
-			animationFrame, ok = r.readByte()
+		var frameIndex byte
+		hasFrameIndex := animationControl&updateStreamFramePresent != 0
+		if hasFrameIndex {
+			frameIndex, ok = r.readByte()
 			if !ok {
 				return 0
 			}
-			hasAnimationFrame = true
 		}
-		animationState = animationControl & updateStreamAnimationMask
+		animationIndex := animationControl & packedAnimationIndexMask
 		if drawable.Class().Has(object.ClassPlayer) {
-			animationState, ok = r.readByte()
+			animationIndex, ok = r.readByte()
 			if !ok {
 				return 0
 			}
 		}
 		drawable.LastNetworkUpdateFrame = hooks.frame()
-		drawable.AnimationDirection = animationDirectionFromStream_494B91(animationControl)
-		if hasAnimationFrame {
-			drawable.SetAnimationFrame_45AB80(int(animationFrame))
+		drawable.AnimationDirection = decodeDrawableFacing_494B91(animationControl)
+		// GAME.EXE 00494E02 applies the frame before updating the world animation index.
+		if hasFrameIndex {
+			drawable.SetAnimationFrame_45AB80(int(frameIndex))
 		}
-		if drawable.AnimationState != uint32(animationState) {
-			drawable.AnimationState = uint32(animationState)
+		if drawable.AnimationState != uint32(animationIndex) {
+			drawable.AnimationState = uint32(animationIndex)
 			drawable.AnimationStartFrame = hooks.frame()
 		}
 		worldX, worldY = drawable.PosVec.X, drawable.PosVec.Y

@@ -51,7 +51,7 @@ func TestPlayerObjectVisualStateNative518C30(t *testing.T) {
 	if !ok {
 		t.Fatal("valid player-object packet was rejected")
 	}
-	if state.X != 10 || state.Y != 20 || state.Direction != 8 || state.Frame != 9 || state.Animation != 40 {
+	if state.X != 10 || state.Y != 20 || state.FacingIndex != 8 || state.FrameIndex != 9 || state.AnimationIndex != 40 {
 		t.Fatalf("decoded state = %+v", state)
 	}
 	dr := &client.Drawable{AnimationFrame: 3, AnimationState: 4, AnimationStartFrame: 5}

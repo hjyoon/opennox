@@ -7,8 +7,8 @@ import (
 )
 
 const (
-	playerWeaponUseFlagsOffset4FA2B0        = uintptr(96)
-	weaponAttackAnimationTableOffset_5BBB10 = 215824
+	playerWeaponUseFlagsOffset4FA2B0        = uintptr(0x60)
+	weaponAttackAnimationTableOffset_5BBB10 = 0x5BBB10 - 0x587000 // PE32 file offset 0x1BBB10.
 )
 
 // PlayerWeaponAnimation selects a weapon attack animation from GAME.EXE 004FA280.
@@ -53,7 +53,7 @@ func playerActionStateNative4FA2B0(
 		loadWeaponFlags: func(useData unsafe.Pointer) uint8 {
 			return *(*uint8)(unsafe.Add(useData, playerWeaponUseFlagsOffset4FA2B0))
 		},
-		loadAnimationVariant: func(player *Player) uint8 {
+		loadUnarmedAttackAnimation: func(player *Player) uint8 {
 			return uint8(player.UnarmedAttackAnimationWord)
 		},
 		weaponAnimation: weaponAnimation,

@@ -6,6 +6,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/things"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -52,7 +53,10 @@ func (c *Client) DrawMonster(vp *noxrender.Viewport, dr *client.Drawable) int {
 	if !noxflags.HasGame(noxflags.GameMapEditor) {
 		d := dr.UnionMonster()
 		if dr.AnimationDirection != d.AcceptedDirection {
-			if dr.AnimationState != 1 && dr.AnimationState != 3 && dr.AnimationState != 5 {
+			animationIndex := dr.AnimationState
+			if animationIndex != uint32(things.MonsterAnimMelee) &&
+				animationIndex != uint32(things.MonsterAnimRanged) &&
+				animationIndex != uint32(things.MonsterAnimDefend) {
 				if (c.Server.Frame() - d.LastDirectionChangeFrame) >= c.Server.TickRate()/4 {
 					d.LastDirectionChangeFrame = c.Server.Frame()
 					d.AcceptedDirection = dr.AnimationDirection

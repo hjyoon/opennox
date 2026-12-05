@@ -1345,62 +1345,122 @@ func (p *Player) MarshalJSON() ([]byte, error) {
 	return json.Marshal(p.dump())
 }
 
+// Player animation indices are used in the draw table and animation packets.
+// GAME.EXE 0044BB2A loads the name table at 005A33E8 (PE32 offset 0x1A33E8).
+const (
+	PlayerAnimIdle                 = 0
+	PlayerAnimDie                  = 1
+	PlayerAnimDead                 = 2
+	PlayerAnimJump                 = 3
+	PlayerAnimWalk                 = 4
+	PlayerAnimWalkAndDrag          = 5
+	PlayerAnimRun                  = 6
+	PlayerAnimRunningJump          = 7
+	PlayerAnimPickup               = 8
+	PlayerAnimDodgeLeft            = 9
+	PlayerAnimDodgeRight           = 10
+	PlayerAnimElectrocuted         = 11
+	PlayerAnimFall                 = 12
+	PlayerAnimTrip                 = 13
+	PlayerAnimGetUp                = 14
+	PlayerAnimLaugh                = 15
+	PlayerAnimPoint                = 16
+	PlayerAnimSit                  = 17
+	PlayerAnimSleep                = 18
+	PlayerAnimTalk                 = 19
+	PlayerAnimTaunt                = 20
+	PlayerAnimCastSpell            = 21
+	PlayerAnimConcentrate          = 22
+	PlayerAnimPunchLeft            = 23
+	PlayerAnimPunchRight           = 24
+	PlayerAnimPunchRightHook       = 25
+	PlayerAnimMaceStrike           = 26
+	PlayerAnimSwordStrike          = 27
+	PlayerAnimLongSwordStrike      = 28
+	PlayerAnimStaffStrike          = 29
+	PlayerAnimStaffBlock           = 30
+	PlayerAnimStaffSpellBlast      = 31
+	PlayerAnimStaffThrust          = 32
+	PlayerAnimShootBow             = 33
+	PlayerAnimShootCrossbow        = 34
+	PlayerAnimAxeStrike            = 35
+	PlayerAnimGreatSwordParry      = 36
+	PlayerAnimGreatSwordStrike     = 37
+	PlayerAnimGreatSwordIdle       = 38
+	PlayerAnimHammerStrike         = 39
+	PlayerAnimRaiseShield          = 40
+	PlayerAnimRecoilForward        = 41
+	PlayerAnimRecoilBackward       = 42
+	PlayerAnimRecoilShield         = 43
+	PlayerAnimChakramStrike        = 44
+	PlayerAnimBerserkerCharge      = 45
+	PlayerAnimWarcry               = 46
+	PlayerAnimGreatSwordBlockLeft  = 47
+	PlayerAnimGreatSwordBlockRight = 48
+	PlayerAnimGreatSwordBlockDown  = 49
+	PlayerAnimElectricZap          = 50
+	PlayerAnimDust                 = 51
+	PlayerAnimRecoil               = 52
+	PlayerAnimSneak                = 53
+	PlayerAnimHarpoonThrow         = 54
+)
+
 var PlayerAnimNames = [PlayerAnimCnt]string{
-	"IDLE",
-	"DIE",
-	"DEAD",
-	"JUMP",
-	"WALK",
-	"WALK_AND_DRAG",
-	"RUN",
-	"RUNNING_JUMP",
-	"PICKUP",
-	"DODGE_LEFT",
-	"DODGE_RIGHT",
-	"ELECTROCUTED",
-	"FALL",
-	"TRIP",
-	"GET_UP",
-	"LAUGH",
-	"POINT",
-	"SIT",
-	"SLEEP",
-	"TALK",
-	"TAUNT",
-	"CAST_SPELL",
-	"CONCENTRATE",
-	"PUNCH_LEFT",
-	"PUNCH_RIGHT",
-	"PUNCH_RIGHT_HOOK",
-	"MACE_STRIKE",
-	"SWORD_STRIKE",
-	"LONG_SWORD_STRIKE",
-	"STAFF_STRIKE",
-	"STAFF_BLOCK",
-	"STAFF_SPELL_BLAST",
-	"STAFF_THRUST",
-	"SHOOT_BOW",
-	"SHOOT_CROSSBOW",
-	"AXE_STRIKE",
-	"GREAT_SWORD_PARRY",
-	"GREAT_SWORD_STRIKE",
-	"GREAT_SWORD_IDLE",
-	"HAMMER_STRIKE",
-	"RAISE_SHIELD",
-	"RECOIL_FORWARD",
-	"RECOIL_BACKWARD",
-	"RECOIL_SHIELD",
-	"CHAKRAM_STRIKE",
-	"BERSERKER_CHARGE",
-	"WARCRY",
-	"GREAT_SWORD_BLOCK_LEFT",
-	"GREAT_SWORD_BLOCK_RIGHT",
-	"GREAT_SWORD_BLOCK_DOWN",
-	"ELECTRIC_ZAP",
-	"DUST",
-	"RECOIL",
-	"SNEAK",
-	"HARPOONTHROW",
+	PlayerAnimIdle:                 "IDLE",
+	PlayerAnimDie:                  "DIE",
+	PlayerAnimDead:                 "DEAD",
+	PlayerAnimJump:                 "JUMP",
+	PlayerAnimWalk:                 "WALK",
+	PlayerAnimWalkAndDrag:          "WALK_AND_DRAG",
+	PlayerAnimRun:                  "RUN",
+	PlayerAnimRunningJump:          "RUNNING_JUMP",
+	PlayerAnimPickup:               "PICKUP",
+	PlayerAnimDodgeLeft:            "DODGE_LEFT",
+	PlayerAnimDodgeRight:           "DODGE_RIGHT",
+	PlayerAnimElectrocuted:         "ELECTROCUTED",
+	PlayerAnimFall:                 "FALL",
+	PlayerAnimTrip:                 "TRIP",
+	PlayerAnimGetUp:                "GET_UP",
+	PlayerAnimLaugh:                "LAUGH",
+	PlayerAnimPoint:                "POINT",
+	PlayerAnimSit:                  "SIT",
+	PlayerAnimSleep:                "SLEEP",
+	PlayerAnimTalk:                 "TALK",
+	PlayerAnimTaunt:                "TAUNT",
+	PlayerAnimCastSpell:            "CAST_SPELL",
+	PlayerAnimConcentrate:          "CONCENTRATE",
+	PlayerAnimPunchLeft:            "PUNCH_LEFT",
+	PlayerAnimPunchRight:           "PUNCH_RIGHT",
+	PlayerAnimPunchRightHook:       "PUNCH_RIGHT_HOOK",
+	PlayerAnimMaceStrike:           "MACE_STRIKE",
+	PlayerAnimSwordStrike:          "SWORD_STRIKE",
+	PlayerAnimLongSwordStrike:      "LONG_SWORD_STRIKE",
+	PlayerAnimStaffStrike:          "STAFF_STRIKE",
+	PlayerAnimStaffBlock:           "STAFF_BLOCK",
+	PlayerAnimStaffSpellBlast:      "STAFF_SPELL_BLAST",
+	PlayerAnimStaffThrust:          "STAFF_THRUST",
+	PlayerAnimShootBow:             "SHOOT_BOW",
+	PlayerAnimShootCrossbow:        "SHOOT_CROSSBOW",
+	PlayerAnimAxeStrike:            "AXE_STRIKE",
+	PlayerAnimGreatSwordParry:      "GREAT_SWORD_PARRY",
+	PlayerAnimGreatSwordStrike:     "GREAT_SWORD_STRIKE",
+	PlayerAnimGreatSwordIdle:       "GREAT_SWORD_IDLE",
+	PlayerAnimHammerStrike:         "HAMMER_STRIKE",
+	PlayerAnimRaiseShield:          "RAISE_SHIELD",
+	PlayerAnimRecoilForward:        "RECOIL_FORWARD",
+	PlayerAnimRecoilBackward:       "RECOIL_BACKWARD",
+	PlayerAnimRecoilShield:         "RECOIL_SHIELD",
+	PlayerAnimChakramStrike:        "CHAKRAM_STRIKE",
+	PlayerAnimBerserkerCharge:      "BERSERKER_CHARGE",
+	PlayerAnimWarcry:               "WARCRY",
+	PlayerAnimGreatSwordBlockLeft:  "GREAT_SWORD_BLOCK_LEFT",
+	PlayerAnimGreatSwordBlockRight: "GREAT_SWORD_BLOCK_RIGHT",
+	PlayerAnimGreatSwordBlockDown:  "GREAT_SWORD_BLOCK_DOWN",
+	PlayerAnimElectricZap:          "ELECTRIC_ZAP",
+	PlayerAnimDust:                 "DUST",
+	PlayerAnimRecoil:               "RECOIL",
+	PlayerAnimSneak:                "SNEAK",
+	PlayerAnimHarpoonThrow:         "HARPOONTHROW",
 }
 
 var PlayerArmorNames = [PlayerArmorCnt]string{

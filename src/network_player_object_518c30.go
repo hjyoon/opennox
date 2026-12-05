@@ -13,41 +13,49 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// playerObjectVisualState518C30 is the nine-byte payload shared by the
-// original MSG_PLAYER_OBJ sender and receiver after the three identifying
-// fields have been decoded.
+const (
+	playerObjectPacketSize              = 12
+	playerObjectDefaultAnimationFrame   = 0xFF // GAME.EXE 00518D2D.
+	playerObjectRecoilOverlayFrameLimit = 4    // GAME.EXE 00518E20.
+)
+
+// playerObjectVisualState518C30 is the visual state in bytes 5 through 11 of
+// MSG_PLAYER_OBJ, sent by GAME.EXE 00518C30 and read by its 0048EA70 decoder.
 type playerObjectVisualState518C30 struct {
-	X, Y      uint16
-	Direction byte
-	Frame     byte
-	Animation byte
+	X, Y           uint16
+	FacingIndex    byte
+	FrameIndex     byte
+	AnimationIndex byte
 }
 
 func decodePlayerObjectVisualState518C30(data []byte) (playerObjectVisualState518C30, bool) {
-	if len(data) < 12 {
+	if len(data) < playerObjectPacketSize {
 		return playerObjectVisualState518C30{}, false
 	}
-	direction := (data[9] >> 4) & 7
-	if direction > 3 {
-		direction++
-	}
 	return playerObjectVisualState518C30{
-		X:         binary.LittleEndian.Uint16(data[5:]),
-		Y:         binary.LittleEndian.Uint16(data[7:]),
-		Direction: direction,
-		Frame:     data[10],
-		Animation: data[11],
+		X:              binary.LittleEndian.Uint16(data[5:]),
+		Y:              binary.LittleEndian.Uint16(data[7:]),
+		FacingIndex:    decodeDrawableFacing_494B91(data[9]),
+		FrameIndex:     data[10],
+		AnimationIndex: data[11],
 	}, true
 }
 
-func applyPlayerObjectVisualState518C30(dr *client.Drawable, state playerObjectVisualState518C30, frame uint32) {
-	dr.LastNetworkUpdateFrame = frame
-	dr.SetAnimationFrame_45AB80(int(state.Frame))
-	dr.AnimationDirection = state.Direction
-	if dr.AnimationState != uint32(state.Animation) {
-		dr.AnimationState = uint32(state.Animation)
-		dr.AnimationStartFrame = frame
+// applyReportedDrawableAnimation_48EEF5 follows the fixed player and complex
+// object reports. The frame setter sees the previous animation state at
+// GAME.EXE 0048EF07 and 0048F030.
+func applyReportedDrawableAnimation_48EEF5(drawable *client.Drawable, gameFrame uint32, facingIndex, frameIndex, animationIndex byte) {
+	drawable.LastNetworkUpdateFrame = gameFrame
+	drawable.SetAnimationFrame_45AB80(int(frameIndex))
+	drawable.AnimationDirection = facingIndex
+	if drawable.AnimationState != uint32(animationIndex) {
+		drawable.AnimationState = uint32(animationIndex)
+		drawable.AnimationStartFrame = gameFrame
 	}
+}
+
+func applyPlayerObjectVisualState518C30(drawable *client.Drawable, state playerObjectVisualState518C30, gameFrame uint32) {
+	applyReportedDrawableAnimation_48EEF5(drawable, gameFrame, state.FacingIndex, state.FrameIndex, state.AnimationIndex)
 }
 
 func (c *Client) handlePlayerObjectPacketNative518C30(data []byte) int {
@@ -65,18 +73,18 @@ func (c *Client) handlePlayerObjectPacketNative518C30(data []byte) int {
 		if nox_xxx_netClearHighBit_578B30(code) == uint16(legacy.ClientPlayerNetCode()) && legacyInputSlotFrameDiffers_416120(8) {
 			updateCameraCenter_435600(int(state.X), int(state.Y))
 		}
-		return 12
+		return playerObjectPacketSize
 	}
 	updateCameraCenter_435600(int(state.X), int(state.Y))
 	markLegacyInputSlotFrame_4160D0(8)
-	return 12
+	return playerObjectPacketSize
 }
 
 func playerObjectDirection518C30(direction server.Dir16) byte {
 	vec := direction.Vec()
 	x := int(math.RoundToEven(float64(vec.X) * 16))
 	y := int(math.RoundToEven(float64(vec.Y) * 16))
-	classify := func(v int) int {
+	axisCell := func(v int) int {
 		if v > 6 {
 			return 1
 		}
@@ -85,21 +93,21 @@ func playerObjectDirection518C30(direction server.Dir16) byte {
 		}
 		return 0
 	}
-	ind := classify(x) + 3*classify(y) + 4
-	if ind > 3 {
-		ind--
+	facingIndex := axisCell(x) + 3*axisCell(y) + drawableFacingCenterIndex
+	if facingIndex >= drawableFacingCenterIndex {
+		facingIndex--
 	}
-	return byte(ind)
+	return byte(facingIndex)
 }
 
 func (s *Server) playerAnimationStateNative4FA2B0(unit *server.Object) byte {
 	return byte(s.Server.PlayerActionState4FA2B0(unit))
 }
 
-func (s *Server) playerObjectPacketNative518C30(unit *server.Object) [12]byte {
+func (s *Server) playerObjectPacketNative518C30(unit *server.Object) [playerObjectPacketSize]byte {
 	update := unit.UpdateDataPlayer()
-	state := s.playerAnimationStateNative4FA2B0(unit)
-	animFrame := byte(0xff)
+	animationIndex := s.playerAnimationStateNative4FA2B0(unit)
+	frameIndex := byte(playerObjectDefaultAnimationFrame)
 	switch update.State {
 	case server.PlayerStateAttack, server.PlayerStateCastSpell, server.PlayerStateChannelSpell,
 		server.PlayerStateRaiseShield, server.PlayerStateShieldRaised, server.PlayerStateLowerShield,
@@ -108,37 +116,37 @@ func (s *Server) playerObjectPacketNative518C30(unit *server.Object) [12]byte {
 		server.PlayerStateTalk, server.PlayerStateShakeFist, server.PlayerStatePointStart,
 		server.PlayerStatePoint, server.PlayerStatePointEnd, server.PlayerStateLaugh,
 		server.PlayerStateRecoil, server.PlayerStateHarpoonThrow:
-		animFrame = update.AnimationFrame
+		frameIndex = update.AnimationFrame
 	}
 	if update.ElectricZapFrames != 0 && s.Rand.Logic.IntClamp(0, 10) >= 8 {
-		state = 50
-		animFrame = 0xff
+		animationIndex = server.PlayerAnimElectricZap
+		frameIndex = playerObjectDefaultAnimationFrame
 	}
-	if (update.State == server.PlayerStateDying || update.State == server.PlayerStateDead) && unit.DamageType == 16 {
-		state = 51
-		animFrame = 0xff
+	if (update.State == server.PlayerStateDying || update.State == server.PlayerStateDead) && unit.DamageType == uint32(object.DamageZapRay) {
+		animationIndex = server.PlayerAnimDust
+		frameIndex = playerObjectDefaultAnimationFrame
 	}
 	if update.State != server.PlayerStateRecoil && update.RecoilStartFrame != 0 {
-		frameCount, frameDelay := s.PlayerAnimFrames(52)
+		frameCount, frameDelay := s.PlayerAnimFrames(server.PlayerAnimRecoil)
 		elapsed := s.Frame() - update.RecoilStartFrame
 		recoilFrame := elapsed / uint32(frameDelay+1)
-		if int(recoilFrame) >= frameCount || elapsed >= 4 {
+		if int(recoilFrame) >= frameCount || elapsed >= playerObjectRecoilOverlayFrameLimit {
 			update.RecoilStartFrame = 0
 		} else {
-			state = 52
-			animFrame = byte(recoilFrame)
+			animationIndex = server.PlayerAnimRecoil
+			frameIndex = byte(recoilFrame)
 		}
 	}
 
-	var out [12]byte
+	var out [playerObjectPacketSize]byte
 	out[0] = byte(netmsg.MSG_PLAYER_OBJ)
 	binary.LittleEndian.PutUint16(out[1:], uint16(s.GetUnitNetCode(unit)))
 	binary.LittleEndian.PutUint16(out[3:], unit.TypeInd)
 	binary.LittleEndian.PutUint16(out[5:], uint16(int32(math.RoundToEven(float64(unit.PosVec.X)))))
 	binary.LittleEndian.PutUint16(out[7:], uint16(int32(math.RoundToEven(float64(unit.PosVec.Y)))))
-	out[9] = playerObjectDirection518C30(unit.Direction1) << 4
-	out[10] = animFrame
-	out[11] = state
+	out[9] = playerObjectDirection518C30(unit.Direction1) << packedAnimationFacingShift
+	out[10] = frameIndex
+	out[11] = animationIndex
 	return out
 }
 

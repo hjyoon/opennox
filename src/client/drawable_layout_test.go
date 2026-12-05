@@ -84,6 +84,30 @@ func TestDrawableColorLightDataNativeLayout(t *testing.T) {
 
 func TestDrawableAnimationNativeLayout(t *testing.T) {
 	pointerSize := unsafe.Sizeof(uintptr(0))
+	var drawable Drawable
+	var nativeFieldShift, nativeFrameShift uintptr
+	if pointerSize == 8 {
+		nativeFieldShift = 28
+		nativeFrameShift = 36
+	}
+	fields := []struct {
+		name string
+		got  uintptr
+		want uintptr
+	}{
+		{"AnimationState", unsafe.Offsetof(drawable.AnimationState), 0x114 + nativeFieldShift},
+		{"LastNetworkUpdateFrame", unsafe.Offsetof(drawable.LastNetworkUpdateFrame), 0x120 + nativeFieldShift},
+		{"AnimationDirection", unsafe.Offsetof(drawable.AnimationDirection), 0x129 + nativeFieldShift},
+		{"AnimationFrame", unsafe.Offsetof(drawable.AnimationFrame), 0x134 + nativeFrameShift},
+		{"PreviousAnimationFrame", unsafe.Offsetof(drawable.PreviousAnimationFrame), 0x138 + nativeFrameShift},
+		{"AnimationStartFrame", unsafe.Offsetof(drawable.AnimationStartFrame), 0x13C + nativeFrameShift},
+	}
+	for _, field := range fields {
+		if field.got != field.want {
+			t.Errorf("Drawable.%s offset = %#x, want %#x", field.name, field.got, field.want)
+		}
+	}
+
 	want := struct {
 		vector, state, monster, equip, player, drawData uintptr
 	}{

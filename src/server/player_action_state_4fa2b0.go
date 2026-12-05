@@ -1,33 +1,38 @@
 package server
 
-const playerRangedWeaponMask4FA2B0 = uint32(0x047f0000)
+const (
+	playerSpellStaffMask_4FA337 = uint32(0x047F0000)
+	staffStrikeUseFlag          = uint8(0x02) // GAME.EXE 004FA34A reads the use data for the staff strike/blast choice.
+	playerCarriedFlagEquipBit   = uint32(1 << 0)
+	playerGreatSwordEquipBit    = uint32(1 << 10)
+)
 
 // playerActionStateHooks4FA2B0 exposes every observable load and call in
 // GAME.EXE 004FA2B0 without assuming the width or layout of an Object pointer.
 type playerActionStateHooks4FA2B0[O, U, P, W, D any] struct {
-	loadUpdateData       func(O) U
-	loadState            func(U) uint8
-	isAbilityActive      func(O, Ability) bool
-	isWarcryActive       func(O, Ability) bool
-	loadPlayer           func(U) P
-	loadWeaponEquip      func(P) uint32
-	loadEquippedWeapon   func(U) W
-	loadWeaponUseData    func(W) D
-	loadWeaponFlags      func(D) uint8
-	loadAnimationVariant func(P) uint8
-	weaponAnimation      func(uint32) int32
+	loadUpdateData             func(O) U
+	loadState                  func(U) uint8
+	isAbilityActive            func(O, Ability) bool
+	isWarcryActive             func(O, Ability) bool
+	loadPlayer                 func(U) P
+	loadWeaponEquip            func(P) uint32
+	loadEquippedWeapon         func(U) W
+	loadWeaponUseData          func(W) D
+	loadWeaponFlags            func(D) uint8
+	loadUnarmedAttackAnimation func(P) uint8
+	weaponAnimation            func(uint32) int32
 }
 
 // playerWeaponAnimation4FA280 preserves GAME.EXE 004FA280: it scans weapon
 // bits 2 through 26 in ascending order and returns the full table entry for
 // the first set bit.
-func playerWeaponAnimation4FA280(equip uint32, loadAnimation func(bit int) uint32) int32 {
+func playerWeaponAnimation4FA280(weaponMask uint32, loadAnimation func(bit int) uint32) int32 {
 	for bit := 2; bit < PlayerWeaponCnt; bit++ {
-		if equip&(uint32(1)<<bit) != 0 {
+		if weaponMask&(uint32(1)<<bit) != 0 {
 			return int32(loadAnimation(bit))
 		}
 	}
-	return 0
+	return PlayerAnimIdle
 }
 
 // playerActionState4FA2B0 preserves GAME.EXE 004FA2B0, including ability
@@ -41,69 +46,72 @@ func playerActionState4FA2B0[O, U, P, W, D any](
 	update := hooks.loadUpdateData(unit)
 	switch PlayerState(hooks.loadState(update)) {
 	case PlayerStateWalk:
-		return 4
+		return PlayerAnimWalk
 	case PlayerStateAttack, PlayerStateBowRecovery, PlayerStateChannelWeaponSpell:
 		if hooks.isAbilityActive(unit, AbilityWarcry) && hooks.isWarcryActive(unit, AbilityWarcry) {
-			return 46
+			return PlayerAnimWarcry
 		}
 		if hooks.isAbilityActive(unit, AbilityBerserk) {
-			return 45
+			return PlayerAnimBerserkerCharge
 		}
 		player := hooks.loadPlayer(update)
-		equip := hooks.loadWeaponEquip(player)
-		if equip&playerRangedWeaponMask4FA2B0 != 0 {
+		weaponMask := hooks.loadWeaponEquip(player)
+		if weaponMask&playerSpellStaffMask_4FA337 != 0 {
 			weapon := hooks.loadEquippedWeapon(update)
 			useData := hooks.loadWeaponUseData(weapon)
 			flags := hooks.loadWeaponFlags(useData)
-			return int32((^flags & 2) | 0x1d)
+			if flags&staffStrikeUseFlag != 0 {
+				return PlayerAnimStaffStrike
+			}
+			return PlayerAnimStaffSpellBlast
 		}
-		if equip == 0 || equip == 1 {
-			if variant := hooks.loadAnimationVariant(player); variant != 0 {
-				return int32(variant)
+		if weaponMask == 0 || weaponMask == playerCarriedFlagEquipBit {
+			if unarmedAnimation := hooks.loadUnarmedAttackAnimation(player); unarmedAnimation != 0 {
+				return int32(unarmedAnimation)
 			}
 		}
-		return hooks.weaponAnimation(equip)
+		return hooks.weaponAnimation(weaponMask)
 	case PlayerStateCastSpell, PlayerStateChannelSpell:
-		return 21
+		return PlayerAnimCastSpell
 	case PlayerStateDying:
-		return 1
+		return PlayerAnimDie
 	case PlayerStateDead:
-		return 2
+		return PlayerAnimDead
 	case PlayerStateRun:
-		return 6
+		return PlayerAnimRun
 	case PlayerStateJump:
-		return 3
+		return PlayerAnimJump
 	case PlayerStateIdle:
 		player := hooks.loadPlayer(update)
-		if hooks.loadWeaponEquip(player)&0x400 != 0 {
-			return 38
+		if hooks.loadWeaponEquip(player)&playerGreatSwordEquipBit != 0 {
+			return PlayerAnimGreatSwordIdle
 		}
-		return 0
+		return PlayerAnimIdle
 	case PlayerStateRaiseShield, PlayerStateShieldRaised, PlayerStateLowerShield:
-		return 40
+		return PlayerAnimRaiseShield
 	case PlayerStateGreatSwordBlockLeft:
-		return 48
+		return PlayerAnimGreatSwordBlockRight
 	case PlayerStateGreatSwordBlockRight:
-		return 49
+		return PlayerAnimGreatSwordBlockDown
 	case PlayerStateGreatSwordParry:
-		return 47
+		return PlayerAnimGreatSwordBlockLeft
 	case PlayerStateStaffBlock:
-		return 30
+		return PlayerAnimStaffBlock
 	case PlayerStateElectricZap:
-		return 50
+		return PlayerAnimElectricZap
 	case PlayerStateTalk:
-		return 19
+		return PlayerAnimTalk
 	case PlayerStateShakeFist:
-		return 20
+		return PlayerAnimTaunt
 	case PlayerStateLaugh:
-		return 15
+		return PlayerAnimLaugh
 	case PlayerStatePointStart, PlayerStatePoint, PlayerStatePointEnd:
-		return 16
+		return PlayerAnimPoint
 	case PlayerStateRecoil:
-		return 52
+		return PlayerAnimRecoil
 	case PlayerStateHarpoonThrow:
-		return 54
+		return PlayerAnimHarpoonThrow
 	default:
-		return 0
+		return PlayerAnimIdle
 	}
 }

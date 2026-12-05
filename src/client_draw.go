@@ -321,8 +321,9 @@ func (c *Client) applyMotionDrawQuality_4765F0(vp *noxrender.Viewport) {
 	c.savedHighResFloors_6E008C = legacy.Get_nox_client_highResFloors_154952()
 	c.savedHighResFrontWalls_6E0090 = legacy.Get_nox_client_highResFrontWalls_80820()
 	if dr := c.ClientPlayerUnit(); dr != nil && !lockHighResFloors_6F7A54 {
-		animation := dr.AnimationState
-		if (animation == 3 || animation == 6 || animation == 45) && (vp.World.Min.X-c.previousQualityViewX_6E0100 >= 4 || vp.World.Min.Y-c.previousQualityViewY_6E0104 >= 4) {
+		animationIndex := dr.AnimationState
+		if (animationIndex == server.PlayerAnimJump || animationIndex == server.PlayerAnimRun || animationIndex == server.PlayerAnimBerserkerCharge) &&
+			(vp.World.Min.X-c.previousQualityViewX_6E0100 >= 4 || vp.World.Min.Y-c.previousQualityViewY_6E0104 >= 4) {
 			legacy.Set_nox_client_highResFloors_154952(0)
 			legacy.Set_nox_client_highResFrontWalls_80820(0)
 		}

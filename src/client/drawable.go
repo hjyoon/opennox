@@ -6,6 +6,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/things"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -725,23 +726,23 @@ type Drawable struct {
 	ColorLightTargetCode         uint32         // PE32 +0x108. Netcode used by 004CE8C0 to aim at a static drawable.
 	ColorLightRotation           uint32         // PE32 +0x10C. Start angle and signed speed used by 004CE960.
 	ColorLightRotationEnd        uint32         // PE32 +0x110. The low WORD is the bounded rotation end angle.
-	AnimationState               uint32         // PE32 +0x114. Selects the animation data.
+	AnimationState               uint32         // PE32 +0x114. Animation table index stored by GAME.EXE 0048EF48 and 00494E3E.
 	XStatusFlags                 uint32         // PE32 offset 280. Status flags received from opcode 0x65 at 0048FDFC.
 	MinimapMarkerReasons         uint8          // PE32 +0x11C. GAME.EXE 00459DE3 combines reasons, 00459E4B clears selected bits.
 	MinimapPaddingByte           uint8          // PE32 +0x11D.
 	MinimapPaddingWord           uint16         // PE32 +0x11E.
-	LastNetworkUpdateFrame       uint32         // PE32 +0x120. Receive frame stamped by 00494B94 and 00494E54.
+	LastNetworkUpdateFrame       uint32         // PE32 +0x120. Receive frame stored by 0048EEFC, 00494B94, 00494DD1, and 00494E54.
 	ItemDurability               uint16         // PE32 +0x124. Updated by 004675E0.
 	ItemMaxDurability            uint16         // PE32 +0x126. Updated by 004675E0.
 	VerticalSpeed                int8           // PE32 +0x128. Signed vertical velocity stored by the ballistic update at 004CCD90.
-	AnimationDirection           byte           // PE32 +0x129. Direction used by animation vectors.
+	AnimationDirection           byte           // PE32 +0x129. Facing index in the nine-slot vector, stored by 0048EF19 and 0048EF23.
 	Weight                       byte           // 74, 298
 	AngleOrIdleState             byte           // PE32 +0x12B. Door and particle angle or monster idle state.
 	DrawFuncPtr                  unsafe.Pointer // 75, 300, (*DrawFuncPtr)(uint32_t*, nox_drawable*) same as CObjectType->draw_func
 	DrawData                     unsafe.Pointer // 76, 304
-	AnimationFrame               uint32         // PE32 +0x134. Frame supplied by the caller or update callback.
-	PreviousAnimationFrame       uint32         // PE32 +0x138. Saved by 0045AB80 before the frame changes.
-	AnimationStartFrame          uint32         // PE32 +0x13C. Used by animation and effect callbacks.
+	AnimationFrame               uint32         // PE32 +0x134. Frame index written by GAME.EXE 0045ABAC.
+	PreviousAnimationFrame       uint32         // PE32 +0x138. Previous index saved by 0045ABA6.
+	AnimationStartFrame          uint32         // PE32 +0x13C. Game frame of a state change at 00494BD2 and 00494E44.
 	LastActivationFrame          uint32         // PE32 +0x140. Set by 0045A3DE, refreshed by 0048E970, and checked at 0045A6C6.
 	EffectReferenceX             uint32         // PE32 +0x144. Prediction origin (004CA540), arrow trail origin (004B7920/004B79D0), or UndeadKiller target (004B7A80).
 	EffectReferenceY             uint32         // PE32 +0x148. Y coordinate of the effect reference point.
@@ -1038,11 +1039,15 @@ func (s *Drawable) HasEffect_496020(kind int) bool {
 	return false
 }
 
-func (s *Drawable) SetAnimationFrame_45AB80(frame int) {
-	if !s.Class().Has(object.ClassMonster) || s.SubClass()&0x40000 == 0 || s.AnimationState != 8 {
-		s.PreviousAnimationFrame = s.AnimationFrame
-		s.AnimationFrame = uint32(frame)
+// SetAnimationFrame_45AB80 saves the previous index before changing frames.
+// GAME.EXE at PE32 file offset 0x05AB80 skips idle monsters that look around.
+func (drawable *Drawable) SetAnimationFrame_45AB80(frameIndex int) {
+	if drawable.Class().Has(object.ClassMonster) && drawable.SubClass().AsMonster().Has(object.MonsterLookAround) &&
+		drawable.AnimationState == uint32(things.MonsterAnimIdle) {
+		return
 	}
+	drawable.PreviousAnimationFrame = drawable.AnimationFrame
+	drawable.AnimationFrame = uint32(frameIndex)
 }
 
 // LinkType copies the thing definition into the drawable as in GAME.EXE

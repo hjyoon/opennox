@@ -89,7 +89,7 @@ func (c *Client) resetRenderer(sz image.Point, init bool) error {
 			return err
 		}
 	}
-	if nox_video_setBackBufSizes_48A3D0(sz) == 0 {
+	if setBackBufferRowLayout_48A3D0(sz) == 0 {
 		return errors.New("nox_video_setBackBufSizes_48A3D0 failed")
 	}
 	return nil
@@ -115,7 +115,7 @@ func (c *Client) gameResetVideoMode(inMenu, force bool) error {
 		if err := recreateBuffersAndTarget(mode); err != nil {
 			return err
 		}
-		c.nox_xxx_loadPal_4A96C0_video_read_palette()
+		c.initializeDefaultRenderPalette_4A96C0()
 		legacy.RefreshPlayerSpriteColors_461520()
 	}
 	if c.Win != nil {
@@ -124,15 +124,15 @@ func (c *Client) gameResetVideoMode(inMenu, force bool) error {
 	return nil
 }
 
-func (c *Client) nox_xxx_loadPal_4A96C0_video_read_palette() {
-	nox_xxx_loadDefColor_4A94A0()
-	for i := 0; i < 6; i++ {
-		c.r.Data().SetMaterial(i, color.White)
+func (c *Client) initializeDefaultRenderPalette_4A96C0() {
+	initializeDefaultRenderColors_4A94A0()
+	for materialIndex := 0; materialIndex < 6; materialIndex++ {
+		c.r.Data().SetMaterial(materialIndex, color.White)
 	}
 }
 
 func (c *Client) initializeClientPresentation_43C060() bool {
-	c.nox_xxx_loadPal_4A96C0_video_read_palette()
+	c.initializeDefaultRenderPalette_4A96C0()
 	c.guiLoadBorderImages()
 	c.loadMainMenuBackground_4A2210()
 	c.Nox_client_setCursorType(gui.CursorSelect)
@@ -142,12 +142,18 @@ func (c *Client) initializeClientPresentation_43C060() bool {
 	return legacy.LoadMapgenCompassImages_4A9C80() != 0
 }
 
-func nox_video_setBackBufSizes_48A3D0(sz image.Point) int {
-	*memmap.PtrUint32(0x973F18, 2368) = 0
+const (
+	backBufferBytePitchOffset_973FA0    = 0x973FA0 - 0x973F18 // GAME.EXE 0048A451 stores the surface descriptor's pitch.
+	backBufferDwordsPerRowOffset_974844 = 0x974844 - 0x973F18 // GAME.EXE 0048A4BD stores width / 2 in 16-bit modes.
+	backBufferCanFlipOffset_974858      = 0x974858 - 0x973F18 // GAME.EXE 0048A45F sets the DDSCAPS_FLIP path.
+)
 
-	*memmap.PtrUint32(0x973F18, 136) = uint32(2 * sz.X)
-	*memmap.PtrUint32(0x973F18, 2368) = 1
+func setBackBufferRowLayout_48A3D0(size image.Point) int {
+	*memmap.PtrUint32(0x973F18, backBufferCanFlipOffset_974858) = 0
 
-	*memmap.PtrUint32(0x973F18, 2348) = uint32(sz.X / 2)
+	*memmap.PtrUint32(0x973F18, backBufferBytePitchOffset_973FA0) = uint32(2 * size.X)
+	*memmap.PtrUint32(0x973F18, backBufferCanFlipOffset_974858) = 1
+
+	*memmap.PtrUint32(0x973F18, backBufferDwordsPerRowOffset_974844) = uint32(size.X / 2)
 	return 1
 }

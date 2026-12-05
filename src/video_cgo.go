@@ -348,7 +348,7 @@ func recreateRenderTarget(sz image.Point) error {
 	legacy.InitRGB565PixelConversion_47FEF0()
 	legacy.SwapRenderClipFlag_49F6D0(1)
 	c.r.SetFullRenderClip_437290()
-	*memmap.PtrUint32(0x973F18, 6060) = uint32(2 * sz.X * sz.Y)
+	*memmap.PtrUint32(0x973F18, backBufferByteSizeOffset_9756C4) = uint32(2 * sz.X * sz.Y)
 	*memmap.PtrUint32(0x973F18, legacy.FloorPixelByteShiftOffset_975D28) = 1
 	legacy.SetViewportClipBounds_430B50(0, 0, noxDefaultWidth-1, noxDefaultHeight-1)
 	return nil
@@ -358,46 +358,82 @@ func nox_getBackbufferPitch() int {
 	return 2 * noxPixBuffer.img.Stride
 }
 
-func nox_xxx_makeFillerColor_48BDE0() {
-	*memmap.PtrUint32(0x5D4594, 1193592) = noxcolor.RGB5551Color(255, 0, 255).Color32()
+const (
+	backBufferByteSizeOffset_9756C4          = 0x9756C4 - 0x973F18 // GAME.EXE 0047FEC0 stores height * pitch.
+	displayTransparencyKeyColorOffset_6F7C0C = 0x6F7C0C - 0x5D4594 // GAME.EXE 0048BDFF stores the packed magenta key.
+)
+
+func setDisplayTransparencyKeyColor_48BDE0() {
+	*memmap.PtrUint32(0x5D4594, displayTransparencyKeyColorOffset_6F7C0C) = noxcolor.RGB5551Color(255, 0, 255).Color32()
 }
 
-func nox_xxx_loadDefColor_4A94A0() {
+const (
+	defaultDarkGrayColorOffset_85297C   = 0x85297C - 0x852978
+	defaultGrayColorOffset_85B7B8       = 0x85B7B8 - 0x85B3FC
+	defaultLightGrayColorOffset_84EA00  = 0x84EA00 - 0x5D4594
+	defaultRedColorOffset_85B7A8        = 0x85B7A8 - 0x85B3FC
+	defaultDarkGreenColorOffset_85B7D4  = 0x85B7D4 - 0x85B3FC
+	defaultDarkBlueColorOffset_85B7AC   = 0x85B7AC - 0x85B3FC
+	defaultPaleYellowColorOffset_852978 = 0
+)
+
+// GAME.EXE 004A9604 through 004A96A4 publish the 17 PE32 color references.
+const (
+	defaultBlackColorRefOffset_85B480      = 0x85B480 - 0x85B3FC
+	defaultDarkGrayColorRefOffset_85B484   = 0x85B484 - 0x85B3FC
+	defaultGrayColorRefOffset_85B488       = 0x85B488 - 0x85B3FC
+	defaultLightGrayColorRefOffset_85B48C  = 0x85B48C - 0x85B3FC
+	defaultWhiteColorRefOffset_85B490      = 0x85B490 - 0x85B3FC
+	defaultDarkRedColorRefOffset_85B494    = 0x85B494 - 0x85B3FC
+	defaultRedColorRefOffset_85B498        = 0x85B498 - 0x85B3FC
+	defaultLightRedColorRefOffset_85B49C   = 0x85B49C - 0x85B3FC
+	defaultDarkGreenColorRefOffset_85B4A0  = 0x85B4A0 - 0x85B3FC
+	defaultGreenColorRefOffset_85B4A4      = 0x85B4A4 - 0x85B3FC
+	defaultLightGreenColorRefOffset_85B4A8 = 0x85B4A8 - 0x85B3FC
+	defaultDarkBlueColorRefOffset_85B4AC   = 0x85B4AC - 0x85B3FC
+	defaultBlueColorRefOffset_85B4B0       = 0x85B4B0 - 0x85B3FC
+	defaultSkyBlueColorRefOffset_85B4B4    = 0x85B4B4 - 0x85B3FC
+	defaultOrangeColorRefOffset_85B4B8     = 0x85B4B8 - 0x85B3FC
+	defaultYellowColorRefOffset_85B4BC     = 0x85B4BC - 0x85B3FC
+	defaultPaleYellowColorRefOffset_85B4C0 = 0x85B4C0 - 0x85B3FC
+)
+
+func initializeDefaultRenderColors_4A94A0() {
 	legacy.Set_nox_color_black_2650656(nox_color_black_2650656.Color32())
-	*memmap.PtrUint32(0x852978, 4) = nox_color_gray1.Color32()
-	*memmap.PtrUint32(0x85B3FC, 956) = nox_color_gray2.Color32()
-	*memmap.PtrUint32(0x5D4594, 2597996) = nox_color_gray3.Color32()
+	*memmap.PtrUint32(0x852978, defaultDarkGrayColorOffset_85297C) = nox_color_gray1.Color32()
+	*memmap.PtrUint32(0x85B3FC, defaultGrayColorOffset_85B7B8) = nox_color_gray2.Color32()
+	*memmap.PtrUint32(0x5D4594, defaultLightGrayColorOffset_84EA00) = nox_color_gray3.Color32()
 	legacy.Set_nox_color_white_2523948(nox_color_white_2523948.Color32())
 	legacy.Set_nox_color_violet_2598268(nox_color_violet_2598268.Color32())
-	*memmap.PtrUint32(0x85B3FC, 940) = nox_color_red.Color32()
+	*memmap.PtrUint32(0x85B3FC, defaultRedColorOffset_85B7A8) = nox_color_red.Color32()
 	legacy.Set_nox_color_red_2589776(nox_color_red_2589776.Color32())
-	*memmap.PtrUint32(0x85B3FC, 984) = nox_color_darkGreen.Color32()
+	*memmap.PtrUint32(0x85B3FC, defaultDarkGreenColorOffset_85B7D4) = nox_color_darkGreen.Color32()
 	legacy.SetClientHighlightColor_853BAC(nox_color_green.Color32())
 	legacy.Set_nox_color_green_2614268(nox_color_green_2614268.Color32())
-	*memmap.PtrUint32(0x85B3FC, 944) = nox_color_darkBlue.Color32()
+	*memmap.PtrUint32(0x85B3FC, defaultDarkBlueColorOffset_85B7AC) = nox_color_darkBlue.Color32()
 	legacy.Set_nox_color_cyan_2649820(nox_color_cyan_2649820.Color32())
 	legacy.Set_nox_color_blue_2650684(nox_color_blue_2650684.Color32())
 	legacy.Set_nox_color_orange_2614256(nox_color_orange_2614256.Color32())
 	legacy.Set_nox_color_yellow_2589772(nox_color_yellow_2589772.Color32())
-	*memmap.PtrUint32(0x852978, 0) = nox_color_darkYellow.Color32()
+	*memmap.PtrUint32(0x852978, defaultPaleYellowColorOffset_852978) = nox_color_darkYellow.Color32()
 
-	*memmap.PtrPtr(0x85B3FC, 132) = unsafe.Pointer(legacy.Get_nox_color_black_2650656_ptr())
-	*memmap.PtrPtr(0x85B3FC, 136) = memmap.PtrOff(0x852978, 4)
-	*memmap.PtrPtr(0x85B3FC, 140) = memmap.PtrOff(0x85B3FC, 956)
-	*memmap.PtrPtr(0x85B3FC, 144) = memmap.PtrOff(0x5D4594, 2597996)
-	*memmap.PtrPtr(0x85B3FC, 148) = unsafe.Pointer(legacy.Get_nox_color_white_2523948_ptr())
-	*memmap.PtrPtr(0x85B3FC, 152) = unsafe.Pointer(legacy.Get_nox_color_violet_2598268_ptr())
-	*memmap.PtrPtr(0x85B3FC, 156) = memmap.PtrOff(0x85B3FC, 940)
-	*memmap.PtrPtr(0x85B3FC, 160) = unsafe.Pointer(legacy.Get_nox_color_red_2589776_ptr())
-	*memmap.PtrPtr(0x85B3FC, 164) = memmap.PtrOff(0x85B3FC, 984)
-	*memmap.PtrPtr(0x85B3FC, 168) = unsafe.Pointer(legacy.ClientHighlightColorPtr_853BAC())
-	*memmap.PtrPtr(0x85B3FC, 172) = unsafe.Pointer(legacy.Get_nox_color_green_2614268_ptr())
-	*memmap.PtrPtr(0x85B3FC, 176) = memmap.PtrOff(0x85B3FC, 944)
-	*memmap.PtrPtr(0x85B3FC, 180) = unsafe.Pointer(legacy.Get_nox_color_cyan_2649820_ptr())
-	*memmap.PtrPtr(0x85B3FC, 184) = unsafe.Pointer(legacy.Get_nox_color_blue_2650684_ptr())
-	*memmap.PtrPtr(0x85B3FC, 188) = unsafe.Pointer(legacy.Get_nox_color_orange_2614256_ptr())
-	*memmap.PtrPtr(0x85B3FC, 192) = unsafe.Pointer(legacy.Get_nox_color_yellow_2589772_ptr())
-	*memmap.PtrPtr(0x85B3FC, 196) = memmap.PtrOff(0x852978, 0)
+	*memmap.PtrPtr(0x85B3FC, defaultBlackColorRefOffset_85B480) = unsafe.Pointer(legacy.Get_nox_color_black_2650656_ptr())
+	*memmap.PtrPtr(0x85B3FC, defaultDarkGrayColorRefOffset_85B484) = memmap.PtrOff(0x852978, defaultDarkGrayColorOffset_85297C)
+	*memmap.PtrPtr(0x85B3FC, defaultGrayColorRefOffset_85B488) = memmap.PtrOff(0x85B3FC, defaultGrayColorOffset_85B7B8)
+	*memmap.PtrPtr(0x85B3FC, defaultLightGrayColorRefOffset_85B48C) = memmap.PtrOff(0x5D4594, defaultLightGrayColorOffset_84EA00)
+	*memmap.PtrPtr(0x85B3FC, defaultWhiteColorRefOffset_85B490) = unsafe.Pointer(legacy.Get_nox_color_white_2523948_ptr())
+	*memmap.PtrPtr(0x85B3FC, defaultDarkRedColorRefOffset_85B494) = unsafe.Pointer(legacy.Get_nox_color_violet_2598268_ptr())
+	*memmap.PtrPtr(0x85B3FC, defaultRedColorRefOffset_85B498) = memmap.PtrOff(0x85B3FC, defaultRedColorOffset_85B7A8)
+	*memmap.PtrPtr(0x85B3FC, defaultLightRedColorRefOffset_85B49C) = unsafe.Pointer(legacy.Get_nox_color_red_2589776_ptr())
+	*memmap.PtrPtr(0x85B3FC, defaultDarkGreenColorRefOffset_85B4A0) = memmap.PtrOff(0x85B3FC, defaultDarkGreenColorOffset_85B7D4)
+	*memmap.PtrPtr(0x85B3FC, defaultGreenColorRefOffset_85B4A4) = unsafe.Pointer(legacy.ClientHighlightColorPtr_853BAC())
+	*memmap.PtrPtr(0x85B3FC, defaultLightGreenColorRefOffset_85B4A8) = unsafe.Pointer(legacy.Get_nox_color_green_2614268_ptr())
+	*memmap.PtrPtr(0x85B3FC, defaultDarkBlueColorRefOffset_85B4AC) = memmap.PtrOff(0x85B3FC, defaultDarkBlueColorOffset_85B7AC)
+	*memmap.PtrPtr(0x85B3FC, defaultBlueColorRefOffset_85B4B0) = unsafe.Pointer(legacy.Get_nox_color_cyan_2649820_ptr())
+	*memmap.PtrPtr(0x85B3FC, defaultSkyBlueColorRefOffset_85B4B4) = unsafe.Pointer(legacy.Get_nox_color_blue_2650684_ptr())
+	*memmap.PtrPtr(0x85B3FC, defaultOrangeColorRefOffset_85B4B8) = unsafe.Pointer(legacy.Get_nox_color_orange_2614256_ptr())
+	*memmap.PtrPtr(0x85B3FC, defaultYellowColorRefOffset_85B4BC) = unsafe.Pointer(legacy.Get_nox_color_yellow_2589772_ptr())
+	*memmap.PtrPtr(0x85B3FC, defaultPaleYellowColorRefOffset_85B4C0) = memmap.PtrOff(0x852978, defaultPaleYellowColorOffset_852978)
 }
 
 func (c *Client) nox_video_initFloorBuffer_430BA0(sz image.Point) error {
@@ -808,7 +844,7 @@ func (c *Client) clearCursorOutsideViewport_477F80() {
 func (c *Client) freeClientRenderResources_444C50() {
 	if legacy.ClientRenderReady_69D774() != 0 {
 		nox_free_pixbuffers_486110()
-		nox_draw_freeColorTables_433C20()
+		clearDisplayPaletteApplied_433C20()
 		c.r.FadeReset()
 		c.r.Part.Free()
 		c.r.partfx.Free()

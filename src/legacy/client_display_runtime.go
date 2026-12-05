@@ -169,40 +169,41 @@ func SetFloorBufferByteStride_973CA8(v int) {
 }
 
 const (
-	RenderPaletteOffset_974E40        = 3880   // GAME.EXE 00434804 loads the expanded RGB entries.
-	sortedRenderPaletteOffset_69A018  = 809604 // GAME.EXE 00435094 stores the sorted RGB entries.
-	sortedRenderPaletteIndices_699B04 = 808304 // GAME.EXE 004350B1 stores each original index.
+	RenderPaletteOffset_974E40              = 0x974E40 - 0x973F18 // GAME.EXE 00434804 loads the expanded RGB entries.
+	sortedRenderPaletteOffset_69A018        = 0x69A018 - 0x5D4594 // GAME.EXE 00435094 stores the sorted RGB entries.
+	sortedRenderPaletteIndicesOffset_699B04 = 0x699B04 - 0x5D4594 // GAME.EXE 004350B1 stores each original index.
+	renderPaletteEntryNoCollapse            = 4                   // PC_NOCOLLAPSE in the original palette entry's fourth byte.
 )
 
 func RebuildSortedRenderPalette_435040() {
-	source := memmap.PtrT[[256][4]byte](0x973F18, RenderPaletteOffset_974E40)
-	var sorted [256][4]byte
-	for i, color := range source {
-		sorted[i] = [4]byte{byte(i), color[0], color[1], color[2]}
+	expandedColors := memmap.PtrT[[256][4]byte](0x973F18, RenderPaletteOffset_974E40)
+	var indexedColors [256][4]byte
+	for index, rgb := range expandedColors {
+		indexedColors[index] = [4]byte{byte(index), rgb[0], rgb[1], rgb[2]}
 	}
-	sortPaletteColors(sorted[:])
-	palette := memmap.PtrT[[256][4]byte](0x5D4594, sortedRenderPaletteOffset_69A018)
-	order := memmap.PtrT[[256]byte](0x5D4594, sortedRenderPaletteIndices_699B04)
-	for i, color := range sorted {
-		palette[i] = [4]byte{color[1], color[2], color[3], 0}
-		order[i] = color[0]
+	sortPaletteColors(indexedColors[:])
+	sortedPalette := memmap.PtrT[[256][4]byte](0x5D4594, sortedRenderPaletteOffset_69A018)
+	originalIndices := memmap.PtrT[[256]byte](0x5D4594, sortedRenderPaletteIndicesOffset_699B04)
+	for index, rgbWithIndex := range indexedColors {
+		sortedPalette[index] = [4]byte{rgbWithIndex[1], rgbWithIndex[2], rgbWithIndex[3], 0}
+		originalIndices[index] = rgbWithIndex[0]
 	}
 }
 
 func ExpandRenderPaletteRGB_435120(expandedRGB, packedRGB unsafe.Pointer) {
-	out, in := (*[256][4]byte)(expandedRGB), (*[256][3]byte)(packedRGB)
-	for i := range out {
-		out[i][0] = in[i][0]
-		out[i][1] = in[i][1]
-		out[i][2], out[i][3] = in[i][2], 4
+	expandedColors, packedColors := (*[256][4]byte)(expandedRGB), (*[256][3]byte)(packedRGB)
+	for index := range expandedColors {
+		expandedColors[index][0] = packedColors[index][0]
+		expandedColors[index][1] = packedColors[index][1]
+		expandedColors[index][2], expandedColors[index][3] = packedColors[index][2], renderPaletteEntryNoCollapse
 	}
 }
 
 func PackRenderPaletteRGB_435150(packedRGB, expandedRGB unsafe.Pointer) {
-	out, in := (*[256][3]byte)(packedRGB), (*[256][4]byte)(expandedRGB)
-	for i := range out {
-		out[i][0] = in[i][0]
-		out[i][1] = in[i][1]
-		out[i][2] = in[i][2]
+	packedColors, expandedColors := (*[256][3]byte)(packedRGB), (*[256][4]byte)(expandedRGB)
+	for index := range packedColors {
+		packedColors[index][0] = expandedColors[index][0]
+		packedColors[index][1] = expandedColors[index][1]
+		packedColors[index][2] = expandedColors[index][2]
 	}
 }

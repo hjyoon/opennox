@@ -219,24 +219,28 @@ func detectBestVideoSettings() {
 	legacyProfiled = 1
 }
 
-func nox_draw_freeColorTables_433C20() {
-	*memmap.PtrUint32(0x973F18, 5232) = 0
-}
+const (
+	displayPaletteAppliedFlagOffset_975388 = 0x975388 - 0x973F18 // GAME.EXE 00434908 marks a successful palette update.
+	gdiPaletteHandleOffset_69A010          = 0x69A010 - 0x5D4594 // GAME.EXE 004354DE stores the CreatePalette handle.
+	defaultRenderPaletteOffset_583524      = 0x583524 - 0x581450 // GAME.EXE 00433A9B loads the default packed palette.
+)
 
-const defaultRenderPaletteOffset_583524 = 8404 // GAME.EXE 00433A9B loads the default packed palette.
+func clearDisplayPaletteApplied_433C20() {
+	*memmap.PtrUint32(0x973F18, displayPaletteAppliedFlagOffset_975388) = 0
+}
 
 func loadRenderPalette_4347F0(packedRGB unsafe.Pointer, entryCount int) {
 	if entryCount <= 256 {
 		legacy.ExpandRenderPaletteRGB_435120(memmap.PtrOff(0x973F18, legacy.RenderPaletteOffset_974E40), packedRGB)
 		legacy.RebuildSortedRenderPalette_435040()
 	}
-	nox_xxx_makeFillerColor_48BDE0()
+	setDisplayTransparencyKeyColor_48BDE0()
 }
 
 func resetRenderStateAndPalette_4338D0() int {
 	renderState := noxClient.r.Data()
 	renderState.Reset()
-	*memmap.PtrUint32(0x5D4594, 809596) = 0
+	*memmap.PtrUint32(0x5D4594, gdiPaletteHandleOffset_69A010) = 0
 	if videoInitDone {
 		packedRGB, freePackedRGB := alloc.Malloc(256 * 3)
 		defer freePackedRGB()
@@ -261,7 +265,7 @@ func resetRenderStateAndPalette_4338D0() int {
 	renderState.SetMaterialRGB(13, 128, 128, 0)
 	renderState.SetMaterialRGB(14, 128, 128, 128)
 	renderState.SetMaterialRGB(15, 0, 0, 0)
-	*memmap.PtrUint32(0x973F18, 5232) = 0
+	*memmap.PtrUint32(0x973F18, displayPaletteAppliedFlagOffset_975388) = 0
 	return 1
 }
 

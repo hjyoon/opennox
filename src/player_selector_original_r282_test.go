@@ -31,16 +31,16 @@ import (
 // to one real native chat bubble: their zero/nonzero meaning, not exact pointer
 // bits, is compared. This is neither full PlayerDraw nor personal opacity proof.
 func TestPlayerSelectorOriginalObservationsR282(t *testing.T) {
-	if legacy.Get_nox_alloc_chat_1197364() != nil {
+	if legacy.ChatBubbleAllocator_6F8AC8() != nil {
 		t.Fatal("chat pool must be uninitialized for the owned fixture")
 	}
 	handles.InitHigh()
 	t.Cleanup(handles.Release)
 	pool := alloc.NewClassHigh("player-selector-original-r282", legacy.ChatBubbleSize(), 1)
-	legacy.Set_nox_alloc_chat_1197364(pool.UPtr())
+	legacy.SetChatBubbleAllocator_6F8AC8(pool.UPtr())
 	t.Cleanup(func() {
 		legacy.ResetChatBubbles()
-		legacy.Set_nox_alloc_chat_1197364(nil)
+		legacy.SetChatBubbleAllocator_6F8AC8(nil)
 		pool.Free()
 	})
 

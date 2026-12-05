@@ -70,7 +70,7 @@ func showClientGameHelp() {
 		setServerOptionsHidden(true)
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 {
-		closeClientGameHelp()
+		closeClientGameHelp_49C7A0()
 	}
 }
 
@@ -93,15 +93,15 @@ func handleGameHelpEvent(event int, control *gui.Window) int {
 	if event == 16391 {
 		Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 		if control.ID() == 4103 {
-			closeClientGameHelp()
+			closeClientGameHelp_49C7A0()
 		}
 	}
 	return 1
 }
 
-func Sub_49C7A0() { closeClientGameHelp() }
+func DismissClientGameHelp_49C7A0() { closeClientGameHelp_49C7A0() }
 
-func closeClientGameHelp() int32 {
+func closeClientGameHelp_49C7A0() int32 {
 	win := gameSetupWindows.help
 	if win == nil {
 		return 0

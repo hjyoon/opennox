@@ -16,16 +16,21 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-const clientChatTeamOffset = 1064872
+const (
+	clientChatTeamOnlyOffset_6D853C = 1064872 // GAME.EXE 0046A430 records the chat recipient mode.
+	clientChatAnchorXOffset_6D8540  = 1064876
+	clientChatAnchorYOffset_6D8544  = 1064880
+)
 
 var (
-	clientChatRoot, clientChatEntry             *gui.Window
-	clientChatActive, _                         = alloc.New(uint32(0))
+	clientChatRoot                              *gui.Window // PE32 006D852C. GuiChat.wnd root stored at 0046A76D.
+	clientChatEntry                             *gui.Window // PE32 006D8530. Entry 9201 stored at 0046A79F.
+	clientChatActive_6D8538, _                  = alloc.New(uint32(0))
 	clientChatWindowProcC, clientChatEntryProcC unsafe.Pointer
 )
 
 // ClientChatActive_6D8538 reads the original chat input visibility flag.
-func ClientChatActive_6D8538() int { return int(*clientChatActive) }
+func ClientChatActive_6D8538() int { return int(*clientChatActive_6D8538) }
 
 func clientChatEntryData() *gui.EntryFieldData {
 	if clientChatEntry == nil {
@@ -35,7 +40,7 @@ func clientChatEntryData() *gui.EntryFieldData {
 }
 
 func Nox_client_chatStart_46A430(team int) {
-	if noxflags.HasGame(noxflags.GameModeCoop) || *clientChatActive != 0 {
+	if noxflags.HasGame(noxflags.GameModeCoop) || *clientChatActive_6D8538 != 0 {
 		return
 	}
 	data := clientChatEntryData()
@@ -48,8 +53,8 @@ func Nox_client_chatStart_46A430(team int) {
 	root.ShowModal()
 	root.StackPush()
 	GetClient().Cli().GUI.Focus(clientChatEntry)
-	*clientChatActive = 1
-	*memmap.PtrInt32(0x5D4594, clientChatTeamOffset) = int32(team)
+	*clientChatActive_6D8538 = 1
+	*memmap.PtrInt32(0x5D4594, clientChatTeamOnlyOffset_6D853C) = int32(team)
 }
 
 func clientChatMessage(text []uint16, narrow, team bool, code, x, y uint16) *noxnet.MsgText {
@@ -79,7 +84,7 @@ func clientChatMessage(text []uint16, narrow, team bool, code, x, y uint16) *nox
 	return &noxnet.MsgText{NetCode: code, Flags: flag, PosX: x, PosY: y, Size: size, Data: data}
 }
 
-func sendClientChat(ptr *uint16, team bool) uintptr {
+func sendClientChat_46A4B0(ptr *uint16, team bool) uintptr {
 	code := clientPlayerNetCode
 	drawable := GetClient().Cli().Objs.ByNetCodeDynamic(int(int32(code)))
 	var x, y uint16 = 0xffff, 0xffff
@@ -102,7 +107,7 @@ func sendClientChat(ptr *uint16, team bool) uintptr {
 	return uintptr(bool2int(GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(31), netlist.Kind(0), packet)))
 }
 
-func layoutClientChatEntry(win *gui.Window) bool {
+func layoutClientChatEntry_46A5D0(win *gui.Window) bool {
 	root, data := clientChatRoot, clientChatEntryData()
 	if root == nil || data == nil {
 		return false
@@ -119,7 +124,7 @@ func layoutClientChatEntry(win *gui.Window) bool {
 	return true
 }
 
-func closeClientChat() bool {
+func closeClientChat_46A6A0() bool {
 	root := clientChatRoot
 	if root == nil || root.GetFlags().IsHidden() {
 		return false
@@ -136,7 +141,7 @@ func closeClientChat() bool {
 		entry.Flags &^= gui.StatusEnabled
 	}
 	g.ViewportMarginsDirty_973F78 = 1
-	*clientChatActive = 0
+	*clientChatActive_6D8538 = 0
 	return true
 }
 
@@ -150,9 +155,9 @@ func handleClientChatEvent(event int) {
 		return
 	}
 	if data := clientChatEntryData(); data != nil && uint16(data.TextLengths) != 0 {
-		sendClientChat(&data.Text[0], memmap.Int32(0x5D4594, clientChatTeamOffset) != 0)
+		sendClientChat_46A4B0(&data.Text[0], memmap.Int32(0x5D4594, clientChatTeamOnlyOffset_6D853C) != 0)
 	}
-	closeClientChat()
+	closeClientChat_46A6A0()
 }
 
 func clientChatTypingProc(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
@@ -165,15 +170,15 @@ func clientChatTypingProc(win *gui.Window, event gui.WindowEvent) gui.WindowEven
 	}
 	if pressed == 2 && memmap.Uint32(0x5D4594, InGameHUDHiddenOffset_6E0174) == 0 && Nox_video_inFadeTransition_44E0D0() == 0 {
 		cancelQuickbarInputDrag()
-		closeClientChat()
+		closeClientChat_46A6A0()
 	}
 	return gui.RawEventResp(1)
 }
 
-func Sub_46A730() unsafe.Pointer {
+func CreateClientChatWindow_46A730() unsafe.Pointer {
 	x, y := clientDisplayStorageNative.width/2, 2*clientDisplayStorageNative.height/3
-	*memmap.PtrInt32(0x5D4594, 1064876) = x
-	*memmap.PtrInt32(0x5D4594, 1064880) = y
+	*memmap.PtrInt32(0x5D4594, clientChatAnchorXOffset_6D8540) = x
+	*memmap.PtrInt32(0x5D4594, clientChatAnchorYOffset_6D8544) = y
 	root := Nox_new_window_from_file("GuiChat.wnd", clientChatRootProc)
 	clientChatRoot = root
 	if root == nil {
@@ -191,8 +196,8 @@ func Sub_46A730() unsafe.Pointer {
 	root.OnCanvasResize(func(previous, size image.Point) {
 		before := image.Pt(previous.X/2, 2*previous.Y/3)
 		pos := image.Pt(size.X/2, 2*size.Y/3)
-		*memmap.PtrInt32(0x5D4594, 1064876) = int32(pos.X)
-		*memmap.PtrInt32(0x5D4594, 1064880) = int32(pos.Y)
+		*memmap.PtrInt32(0x5D4594, clientChatAnchorXOffset_6D8540) = int32(pos.X)
+		*memmap.PtrInt32(0x5D4594, clientChatAnchorYOffset_6D8544) = int32(pos.Y)
 		root.SetPos(root.Offs().Add(pos.Sub(before)))
 	})
 	entry := root.ChildByID(9201)
@@ -210,11 +215,11 @@ func Sub_46A730() unsafe.Pointer {
 
 func resetClientChatWindow() {
 	clientChatRoot, clientChatEntry = nil, nil
-	*clientChatActive = 0
-	*memmap.PtrInt32(0x5D4594, clientChatTeamOffset) = 0
+	*clientChatActive_6D8538 = 0
+	*memmap.PtrInt32(0x5D4594, clientChatTeamOnlyOffset_6D853C) = 0
 }
 
-func destroyClientChatWindow() int32 {
+func destroyClientChatWindow_46A860() int32 {
 	var result int32
 	if root := clientChatRoot; root != nil {
 		if GetClient().Cli().GUI.OwnsWindow(root) {
@@ -227,10 +232,10 @@ func destroyClientChatWindow() int32 {
 	return result
 }
 
-func Sub_46A860() { destroyClientChatWindow() }
+func DestroyClientChatWindow_46A860() { destroyClientChatWindow_46A860() }
 
 func Nox_xxx_cmdSayDo_46A4B0(input string, team int) {
 	text, free := alloc.CString16(input)
 	defer free()
-	sendClientChat(text, int32(team) != 0)
+	sendClientChat_46A4B0(text, int32(team) != 0)
 }

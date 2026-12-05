@@ -30,7 +30,7 @@ func TestClientStatusAnimations473960ResetNativeCache(t *testing.T) {
 		*memmap.PtrPtr(0x5D4594, 1096456) = unsafe.Pointer(refs[0])
 		*memmap.PtrPtr(0x5D4594, 1096460) = unsafe.Pointer(refs[1])
 		for attempt := 0; attempt < 2; attempt++ {
-			Sub_473960() // Actual session cleanup ABI; repeated reset is harmless.
+			ClearClientStatusAnimations_473960() // Exercise repeated session cleanup.
 			if got := *memmap.PtrPtr(0x5D4594, 1096456); got != nil {
 				t.Fatalf("first animation cache survives reset: %p", got)
 			}

@@ -15,9 +15,9 @@ type clientDisplayState struct {
 	floorBufferCellRows_973CB4    uint32
 	edgeCount                     uint32
 	edgeImages                    [64]unsafe.Pointer
-	healthChangeAlloc             unsafe.Pointer
-	healthChangeHead              unsafe.Pointer
-	healthChangeFont              unsafe.Pointer
+	healthChangeAlloc             unsafe.Pointer // PE32 007122A0. Floating health change pool.
+	healthChangeHead              unsafe.Pointer // PE32 007122A4. Newest change inserted at 0049A697.
+	healthChangeFont              unsafe.Pointer // PE32 007122A8. Numbers font.
 }
 
 var clientDisplayStorageNative, _ = alloc.New(clientDisplayState{})

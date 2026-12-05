@@ -42,7 +42,7 @@ func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 		legacy.ResetMapPolygons_421B10()
 	}
 	legacy.ClearTransientRays_49C4B0()
-	legacy.Sub_49A630()
+	legacy.ResetHealthChangeIndicators_49A630()
 	legacy.ClearClientSpellGesture_49BBB0()
 	resetScreenParticles_431510()
 	c.DeleteAllDrawables_45A5E0(preservePlayers)

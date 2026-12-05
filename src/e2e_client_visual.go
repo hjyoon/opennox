@@ -21,7 +21,7 @@ func e2eRunClientPolygonDrawColor() bool {
 }
 
 func e2eClientPolygonMinimapZone(drawable *client.Drawable) (int, bool) {
-	return legacy.Sub_472540(drawable), true
+	return legacy.ClientMinimapZone_472540(drawable), true
 }
 
 func e2eClientDrawMinimap(drawable *client.Drawable) bool {

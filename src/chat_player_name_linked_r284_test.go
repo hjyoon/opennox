@@ -169,10 +169,10 @@ func r284LinkedChatChild(t *testing.T, index int) {
 	beforeFrame := c.Server.Frame()
 	logic, other := c.Server.Rand.Logic.Index(), c.Server.Rand.Other.Index()
 	pool := alloc.NewClassHigh("linked-chat-r284", legacy.ChatBubbleSize(), 2)
-	legacy.Set_nox_alloc_chat_1197364(pool.UPtr())
+	legacy.SetChatBubbleAllocator_6F8AC8(pool.UPtr())
 	t.Cleanup(func() {
 		legacy.ResetChatBubbles()
-		legacy.Set_nox_alloc_chat_1197364(nil)
+		legacy.SetChatBubbleAllocator_6F8AC8(nil)
 		pool.Free()
 	})
 	packet := make([]byte, 11)

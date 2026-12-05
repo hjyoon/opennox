@@ -23,7 +23,7 @@ func chatBubbleHeadC() *C.nox_chat_bubble {
 
 //export sub_48D800
 func sub_48D800() C.int {
-	Sub_48D800()
+	FreeClientChatBubbles_48D800()
 	return 1
 }
 

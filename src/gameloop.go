@@ -700,15 +700,15 @@ func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
 	legacy.Sub_48D740()
 	nox_xxx_gameSetCliConnected(false)
 	legacy.SetWorldDrawSuppressed_85B7C4(0)
-	legacy.Sub_473930()
+	legacy.LoadClientStatusAnimations_473930()
 	legacy.SetVoteIndicatorMode_48D4B0(0)
 	return true
 }
 
 // ----- (0048D7D0) --------------------------------------------------------
 func nox_xxx_chatInit_48D7D0() bool {
-	legacy.Set_nox_alloc_chat_1197364(alloc.NewClass("Chat", legacy.ChatBubbleSize(), 64).UPtr())
-	return legacy.Get_nox_alloc_chat_1197364() != nil
+	legacy.SetChatBubbleAllocator_6F8AC8(alloc.NewClass("Chat", legacy.ChatBubbleSize(), 64).UPtr())
+	return legacy.ChatBubbleAllocator_6F8AC8() != nil
 }
 
 func caller(skip int) string {
@@ -1038,12 +1038,12 @@ func nox_xxx_cliWaitForJoinData_43BFE0() bool {
 
 func setupClientSession_437190() {
 	c := noxClient
-	legacy.Sub_473960()
+	legacy.ClearClientStatusAnimations_473960()
 	noxServer.Players.ResetAll()
 	legacy.DestroyCTFHUD_455EE0()
 	legacy.DestroyFlagBallHUD_456240()
-	legacy.Sub_48D800()
-	legacy.Sub_49A8C0()
+	legacy.FreeClientChatBubbles_48D800()
+	legacy.FreeHealthChangeIndicators_49A8C0()
 	resetRankView_470550()
 	c.GUI.DestroyAll()
 	c.r.FadeDisable()
@@ -1212,7 +1212,7 @@ func teardownClientSession_435EB0() {
 	destroyGameplayWindows_473840()
 	c.Nox_things_free_44C580()
 	c.Objs.Free()
-	legacy.Sub_49AEA0()
+	legacy.FreeClientPixelSpans_49AEA0()
 	c.Server.NPCs.Init()
 	legacy.ResetAllyHealthTracking_4951C0()
 	gameSetPlayState(2)

@@ -202,7 +202,7 @@ func (f *e2eMutualStatusFixture) beginCast() {
 	f.health, f.casterHealth = f.target.HealthData.Cur, f.caster.HealthData.Cur
 	f.frame, f.keepFrame, f.active = noxServer.Frame(), noxServer.Frame(), true
 	if f.buff == server.ENCHANT_CONFUSED || f.buff == server.ENCHANT_HELD {
-		ref := legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, 1096456))
+		ref := legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, legacy.ConfusionStatusAnimationOffset_6E009C))
 		if ref == nil || ref.Kind() != legacy.ImageRefAnimated || len(ref.Animation().Images()) < 2 {
 			e2eError(fmt.Errorf("status birdies native animation cache missing"))
 			return

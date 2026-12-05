@@ -17,7 +17,9 @@ func nox_xxx_cliSetMinimapZoom_472520(zoom C.int) C.int {
 }
 
 //export sub_472540
-func sub_472540(drawable *C.nox_drawable) C.int { return C.int(Sub_472540(asDrawable(drawable))) }
+func sub_472540(drawable *C.nox_drawable) C.int {
+	return C.int(ClientMinimapZone_472540(asDrawable(drawable)))
+}
 
 //export nox_xxx_drawMinimap4Sprite_4725C0
 func nox_xxx_drawMinimap4Sprite_4725C0(drawable *C.nox_drawable) {

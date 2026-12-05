@@ -13,7 +13,9 @@ import (
 )
 
 //export sub_476080
-func sub_476080(record *C.uchar) C.int { return C.int(Sub_476080(unsafe.Pointer(record))) }
+func sub_476080(record *C.uchar) C.int {
+	return C.int(WallDepthForPlayer_476080(unsafe.Pointer(record)))
+}
 
 //export sub_47D380
 func sub_47D380(a, b C.int) C.int {

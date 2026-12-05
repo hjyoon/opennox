@@ -181,7 +181,7 @@ func TestHealthChangeRendersFromNativeGoDrawable(t *testing.T) {
 		ZSizeMax:  4.75,
 		NetCode32: uint32(drawableID),
 	}
-	Sub_49A6A0(vp, dr)
+	DrawHealthChangeIndicators_49A6A0(vp, dr)
 
 	if want := []string{"17", "17", "17", "17", "17"}; !reflect.DeepEqual(cli.render.strings, want) {
 		t.Fatalf("drawn strings = %#v, want %#v", cli.render.strings, want)

@@ -57,7 +57,7 @@ func TestChatBubbleNativeListLifecycle(t *testing.T) {
 	if got, min := ChatBubbleSize(), uintptr(692)+3*unsafe.Sizeof(uintptr(0)); got < min {
 		t.Fatalf("chat bubble size = %d, want at least %d", got, min)
 	}
-	if old := Get_nox_alloc_chat_1197364(); old != nil {
+	if old := ChatBubbleAllocator_6F8AC8(); old != nil {
 		t.Fatalf("chat allocation class is already initialized: %p", old)
 	}
 
@@ -68,10 +68,10 @@ func TestChatBubbleNativeListLifecycle(t *testing.T) {
 	t.Cleanup(handles.Release)
 	pool := alloc.NewClassHigh("chat-bubble-native-list", ChatBubbleSize(), 4)
 	handle := pool.UPtr()
-	Set_nox_alloc_chat_1197364(handle)
+	SetChatBubbleAllocator_6F8AC8(handle)
 	t.Cleanup(func() {
 		ResetChatBubbles()
-		Set_nox_alloc_chat_1197364(nil)
+		SetChatBubbleAllocator_6F8AC8(nil)
 		if alloc.AsClass(handle) != nil {
 			pool.Free()
 		}

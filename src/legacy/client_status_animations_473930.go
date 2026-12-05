@@ -6,4 +6,4 @@ package legacy
 import "C"
 
 //export sub_473930
-func sub_473930() *C.char { return (*C.char)(loadClientStatusAnimations()) }
+func sub_473930() *C.char { return (*C.char)(loadClientStatusAnimations_473930()) }

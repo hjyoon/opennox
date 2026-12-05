@@ -720,12 +720,10 @@ func (c *Client) drawCreatureBackEffects_4746C0(vp *noxrender.Viewport, dr *clie
 }
 
 const (
-	statusPoseXOffset_5AB7B8             = 149432  // GAME.EXE 00474F66 reads the status animation's directional X offset.
-	statusPoseYOffset_5AB7BC             = 149436  // GAME.EXE 00474F6C reads the directional Y offset.
-	shieldPoseXOffset_5AB800             = 149504  // GAME.EXE 00475430 reads the shield animation's directional X offset.
-	shieldPoseYOffset_5AB804             = 149508  // GAME.EXE 0047543C reads the directional Y offset.
-	creatureStatusAnimationOffset_6E009C = 1096456 // GAME.EXE 00474FAB loads the overhead status animation.
-	creatureShieldAnimationOffset_6E00A0 = 1096460 // GAME.EXE 0047545F loads the shield animation.
+	statusPoseXOffset_5AB7B8 = 149432 // GAME.EXE 00474F66 reads the status animation's directional X offset.
+	statusPoseYOffset_5AB7BC = 149436 // GAME.EXE 00474F6C reads the directional Y offset.
+	shieldPoseXOffset_5AB800 = 149504 // GAME.EXE 00475430 reads the shield animation's directional X offset.
+	shieldPoseYOffset_5AB804 = 149508 // GAME.EXE 0047543C reads the directional Y offset.
 )
 
 func (c *Client) drawCreatureFrontEffects_474E60(vp *noxrender.Viewport, dr *client.Drawable) {
@@ -752,7 +750,7 @@ func (c *Client) drawCreatureFrontEffects_474E60(vp *noxrender.Viewport, dr *cli
 			c.r.Data().SetColorization_434600(1)
 			setPackedColorMultiplierAndIntensity_433E40(nox_color_blue_2650684)
 		}
-		c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, creatureStatusAnimationOffset_6E009C)), pos.Add(image.Point{X: -64, Y: -64}))
+		c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, legacy.ConfusionStatusAnimationOffset_6E009C)), pos.Add(image.Point{X: -64, Y: -64}))
 		c.r.Data().SetColorization_434600(0)
 	}
 	if dr.HasEnchant(server.ENCHANT_SLOWED) && !nox_xxx_checkGameFlagPause_413A50() {
@@ -828,7 +826,7 @@ func (c *Client) drawCreatureFrontEffects_474E60(vp *noxrender.Viewport, dr *cli
 		}
 		c.r.Data().SetAlphaEnabled(true)
 		c.r.Data().SetAlpha(0x80)
-		c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, creatureShieldAnimationOffset_6E00A0)), pos)
+		c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, legacy.SphericalShieldAnimationOffset_6E00A0)), pos)
 		c.r.Data().SetAlphaEnabled(false)
 	}
 	if dr.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) {

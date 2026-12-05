@@ -7,7 +7,7 @@ func Nox_xxx_consoleEsc_49B7A0() {
 		return
 	}
 	closed := cancelQuickbarInputDrag()
-	if closeClientChat() || closed {
+	if closeClientChat_46A6A0() || closed {
 		return
 	}
 	if BookRewardActive_45D9B0() == 1 {

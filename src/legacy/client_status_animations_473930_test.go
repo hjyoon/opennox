@@ -34,7 +34,7 @@ func TestClientStatusAnimations473930NativeCache(t *testing.T) {
 			publishedBeforeSecondLoad = *memmap.PtrPtr(0x5D4594, 1096456)
 			return refs[1]
 		}
-		Sub_473930() // Exercise the actual C -> Go startup ABI, not a mock caller.
+		LoadClientStatusAnimations_473930() // Exercise the startup entry used by both runtimes.
 		gotBirds := *memmap.PtrPtr(0x5D4594, 1096456)
 		gotShield := *memmap.PtrPtr(0x5D4594, 1096460)
 		unchanged := bytes.Equal(packed, before)

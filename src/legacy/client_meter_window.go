@@ -174,7 +174,7 @@ func rebuildClientMeters() int32 {
 	}
 	Nox_xxx_guiHealthManaInit_4714E0()
 	refreshQuickPotionItems()
-	return setClientMeterVisibility(Nox_client_getRenderGUI() != 0)
+	return setClientMeterVisibility_4721A0(Nox_client_getRenderGUI() != 0)
 }
 
 type GUIHealthManaState struct {

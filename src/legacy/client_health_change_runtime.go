@@ -14,11 +14,12 @@ import (
 )
 
 type clientHealthChange struct {
-	drawableID uint32
-	delta      int16
+	drawableID uint32 // PE32 +0x00. Drawable network code.
+	delta      int16  // PE32 +0x04. Signed health change.
 	_          uint16
-	frame      uint32
-	next, prev *clientHealthChange
+	inputTick  uint32              // PE32 +0x08. Input tick captured at 0049A679.
+	next       *clientHealthChange // PE32 +0x0C.
+	prev       *clientHealthChange // PE32 +0x10.
 }
 
 func Nox_xxx_allocArrayHealthChanges_49A5F0() int {
@@ -43,7 +44,7 @@ func addHealthChange(code uint32, delta int16) *clientHealthChange {
 		return nil
 	}
 	change.drawableID, change.delta = code, delta
-	change.frame = uint32(GetClient().GetInputSeq())
+	change.inputTick = uint32(GetClient().GetInputSeq())
 	change.next, change.prev = healthChangeHead(), nil
 	if change.next != nil {
 		change.next.prev = change
@@ -57,14 +58,15 @@ func healthChangeHead() *clientHealthChange {
 }
 
 func drawHealthChanges(view *noxrender.Viewport, drawable *client.Drawable) {
-	frame := uint32(GetClient().GetInputSeq())
+	inputTick := uint32(GetClient().GetInputSeq())
 	damageColor := uint32(clientRenderColors.yellow)
 	if drawable.C() == *memmap.PtrPtr(0x852978, 8) {
-		damageColor = memmap.Uint32(0x85B3FC, 940)
+		const localPlayerDamageColorOffset_85B7A8 = 940
+		damageColor = memmap.Uint32(0x85B3FC, localPlayerDamageColorOffset_85B7A8)
 	}
 	for change := healthChangeHead(); change != nil; {
 		next := change.next
-		age := frame - uint32(change.frame)
+		age := inputTick - change.inputTick
 		if age > 30 {
 			releaseHealthChange(change)
 		} else if change.drawableID == drawable.NetCode32 {
@@ -111,7 +113,7 @@ func releaseHealthChange(change *clientHealthChange) {
 	alloc.AsClass(clientDisplayStorageNative.healthChangeAlloc).FreeObjectFirst(unsafe.Pointer(change))
 }
 
-func Sub_49A8C0() {
+func FreeHealthChangeIndicators_49A8C0() {
 	alloc.AsClass(clientDisplayStorageNative.healthChangeAlloc).Free()
 	clientDisplayStorageNative.healthChangeAlloc, clientDisplayStorageNative.healthChangeHead, clientDisplayStorageNative.healthChangeFont = nil, nil, nil
 }
@@ -128,8 +130,8 @@ func HealthChangeForDrawable(drawableID uint32) (int16, bool) {
 	return 0, false
 }
 
-func Sub_49A630() { resetHealthChanges() }
+func ResetHealthChangeIndicators_49A630() { resetHealthChanges() }
 
-func Sub_49A6A0(view *noxrender.Viewport, drawable *client.Drawable) {
+func DrawHealthChangeIndicators_49A6A0(view *noxrender.Viewport, drawable *client.Drawable) {
 	drawHealthChanges(view, drawable)
 }

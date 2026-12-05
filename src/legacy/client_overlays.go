@@ -35,7 +35,7 @@ func Sub_437100() {
 	}
 	*state = show
 	visible := show != 0
-	setClientMeterVisibility(visible)
+	setClientMeterVisibility_4721A0(visible)
 	setQuickbarVisible(visible)
 	Nox_window_set_visible_unk5(int(show))
 	updateBookVisibility_45D500(visible)

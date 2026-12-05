@@ -1075,7 +1075,7 @@ func nox_game_guiInit_473680() error {
 		return errors.New("nox_gui_console_Create_450C70 failed")
 	}
 	*memmap.PtrPtr(0x5D4594, 1096352) = unsafe.Pointer(consoleRoot.C())
-	if legacy.Sub_46A730() == nil {
+	if legacy.CreateClientChatWindow_46A730() == nil {
 		return errors.New("sub_46A730 failed")
 	}
 	if legacy.CreateBriefingWindow_44E560() == nil {
@@ -1115,7 +1115,7 @@ func nox_game_guiInit_473680() error {
 	legacy.ShowDisconnectIndicator_4AB4A0(0)
 	legacy.ShowDisconnectDialog_4AB4D0(0)
 	if !renderGUIEnabled_59ABBC || noxflags.HasEngine(noxflags.EngineNoRendering) {
-		legacy.Sub_4721A0(0)
+		legacy.SetClientMeterVisible_4721A0(0)
 		legacy.SetQuickbarVisible_460EA0(0)
 		legacy.Nox_window_set_visible_unk5(0)
 		legacy.SetBookListVisible_45D500(0)
@@ -1454,8 +1454,8 @@ func destroyGameplayWindows_473840() {
 	legacy.DestroyCTFHUD_455EE0()
 	destroyQuickbarIfInitialized_460E90()
 	legacy.CloseBriefingWindow_4505E0()
-	legacy.Sub_46A860()
-	legacy.Sub_49C7A0()
+	legacy.DestroyClientChatWindow_46A860()
+	legacy.DismissClientGameHelp_49C7A0()
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(1)
 	legacy.ResetClientInventory_467980()
 	noxClient.GUI.DestroyAll()

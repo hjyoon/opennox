@@ -56,7 +56,7 @@ func sub_4674A0() C.int { return C.int(clientUIWords.player_gold) }
 func sub_4675B0() C.int { return C.int(inventoryState.mode) }
 
 //export sub_46A4A0
-func sub_46A4A0() C.int { return C.int(*clientChatActive) }
+func sub_46A4A0() C.int { return C.int(*clientChatActive_6D8538) }
 
 //export nox_xxx_playerGet_470A90
 func nox_xxx_playerGet_470A90() C.int { return C.int(meterState.barsVisible) }

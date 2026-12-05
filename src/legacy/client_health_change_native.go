@@ -41,6 +41,6 @@ func sub_49A880(change *C.nox_health_change) {
 
 //export sub_49A8C0
 func sub_49A8C0() C.int {
-	Sub_49A8C0()
+	FreeHealthChangeIndicators_49A8C0()
 	return 0
 }

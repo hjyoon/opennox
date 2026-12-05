@@ -729,7 +729,7 @@ func (f *e2eSpellUnitMatrixFixture) beginCast() {
 		p.health, p.casterHealth = f.target.HealthData.Cur, f.caster.HealthData.Cur
 		p.frame, p.active = noxServer.Frame(), true
 		if p.buff == server.ENCHANT_CONFUSED || p.buff == server.ENCHANT_HELD {
-			ref := legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, 1096456))
+			ref := legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, legacy.ConfusionStatusAnimationOffset_6E009C))
 			if ref == nil || ref.Kind() != legacy.ImageRefAnimated || len(ref.Animation().Images()) < 2 {
 				e2eError(fmt.Errorf("spell matrix status animation cache missing"))
 				return

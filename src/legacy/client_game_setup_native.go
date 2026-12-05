@@ -19,4 +19,4 @@ func nox_xxx_wnd_49C760(window *nox_window, event C.int, control *nox_window, ar
 }
 
 //export sub_49C7A0
-func sub_49C7A0() C.int { return C.int(closeClientGameHelp()) }
+func sub_49C7A0() C.int { return C.int(closeClientGameHelp_49C7A0()) }

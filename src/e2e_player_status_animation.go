@@ -75,7 +75,7 @@ func (sc *e2eScenario) checkPlayerStatusAnimation(kind, name, screenPrefix strin
 		for _, asset := range []struct {
 			name string
 			off  uintptr
-		}{{"ConfusedBirdies", 1096456}, {"SphericalShieldAnim", 1096460}} {
+		}{{"ConfusedBirdies", legacy.ConfusionStatusAnimationOffset_6E009C}, {"SphericalShieldAnim", legacy.SphericalShieldAnimationOffset_6E00A0}} {
 			want := findImageResource_42FA20(asset.name)
 			got := legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, asset.off))
 			if want == nil || got != want {

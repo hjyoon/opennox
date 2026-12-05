@@ -20,7 +20,7 @@ func TestWallSort476080UsesNativePlayerPointerAndPosition(t *testing.T) {
 
 	wall := [7]byte{0, 0, 0, 0, 0, 5, 6}
 	*playerSlot = nil
-	if got := Sub_476080(unsafe.Pointer(&wall[0])); got != 149 {
+	if got := WallDepthForPlayer_476080(unsafe.Pointer(&wall[0])); got != 149 {
 		t.Fatalf("sort key without player = %d, want 149", got)
 	}
 
@@ -33,12 +33,12 @@ func TestWallSort476080UsesNativePlayerPointerAndPosition(t *testing.T) {
 	}
 
 	*playerSlot = unsafe.Pointer(player)
-	if got := Sub_476080(unsafe.Pointer(&wall[0])); got != 160 {
+	if got := WallDepthForPlayer_476080(unsafe.Pointer(&wall[0])); got != 160 {
 		t.Fatalf("sort key at (100,100) = %d, want 160", got)
 	}
 
 	player.PosVec = image.Pt(200, 200)
-	if got := Sub_476080(unsafe.Pointer(&wall[0])); got != 138 {
+	if got := WallDepthForPlayer_476080(unsafe.Pointer(&wall[0])); got != 138 {
 		t.Fatalf("sort key at (200,200) = %d, want 138", got)
 	}
 	runtime.KeepAlive(player)

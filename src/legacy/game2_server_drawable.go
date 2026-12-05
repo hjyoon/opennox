@@ -10,7 +10,9 @@ import (
 )
 
 //export sub_459DB0
-func sub_459DB0(p *C.nox_drawable) C.int { return C.int(Sub_459DB0(asDrawable(p))) }
+func sub_459DB0(p *C.nox_drawable) C.int {
+	return C.int(DrawableImmobileMinimapMarker_459DB0(asDrawable(p)))
+}
 
 //export nox_xxx_cliNextMinimapObj_459EC0
 func nox_xxx_cliNextMinimapObj_459EC0(p *C.nox_drawable) *C.nox_drawable {

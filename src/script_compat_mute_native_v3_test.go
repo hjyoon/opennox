@@ -46,7 +46,7 @@ func luaCompatMuteSeed(t *testing.T, code uint16, text string) unsafe.Pointer {
 }
 
 func TestLuaCompatMuteNativeLifecycle(t *testing.T) {
-	if old := legacy.Get_nox_alloc_chat_1197364(); old != nil {
+	if old := legacy.ChatBubbleAllocator_6F8AC8(); old != nil {
 		t.Fatalf("native chat allocator already initialized: %p", old)
 	}
 	handles.InitHigh()
@@ -146,10 +146,10 @@ func TestLuaCompatMuteNativeLifecycle(t *testing.T) {
 									}
 									pool := alloc.NewClassHigh("lua-mute-native-chat", legacy.ChatBubbleSize(), 8)
 									handle := pool.UPtr()
-									legacy.Set_nox_alloc_chat_1197364(handle)
+									legacy.SetChatBubbleAllocator_6F8AC8(handle)
 									t.Cleanup(func() {
 										legacy.ResetChatBubbles()
-										legacy.Set_nox_alloc_chat_1197364(nil)
+										legacy.SetChatBubbleAllocator_6F8AC8(nil)
 										pool.Free()
 									})
 									oldConnected := *memmap.PtrUint32(0x5d4594, 815764)

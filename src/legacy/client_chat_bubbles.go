@@ -10,14 +10,16 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+// GAME.EXE 0048D7D2 allocates 0x2B4-byte chat records. The original
+// next and previous links are at +0x2AC and +0x2B0.
 type chatBubble struct {
-	text          [318]uint16
-	durationHint  uint32
-	expireFrame   uint32
-	drawableX     uint16
-	drawableY     uint16
+	text          [318]uint16 // PE32 +0x000. NUL-terminated UTF-16.
+	durationHint  uint32      // PE32 +0x27C. Text packet size byte used for the default duration.
+	expireFrame   uint32      // PE32 +0x280. Server frame after which the bubble expires.
+	drawableX     uint16      // PE32 +0x284. Packet X coordinate.
+	drawableY     uint16      // PE32 +0x286. Packet Y coordinate.
 	x, y          int32
-	netCode       uint32
+	netCode       uint32 // PE32 +0x290. Sender's drawable network code.
 	visible       uint32
 	drawTail      uint32
 	_             uint32
@@ -28,13 +30,13 @@ type chatBubble struct {
 	next, prev    *chatBubble
 }
 
-var chatBubbleAllocator unsafe.Pointer
+var chatBubbleAllocator unsafe.Pointer // PE32 006F8AC8. Pool published at 0048D7EB.
 
 func ChatBubbleSize() uintptr { return unsafe.Sizeof(chatBubble{}) }
 
-func Get_nox_alloc_chat_1197364() unsafe.Pointer { return chatBubbleAllocator }
+func ChatBubbleAllocator_6F8AC8() unsafe.Pointer { return chatBubbleAllocator }
 
-func Set_nox_alloc_chat_1197364(p unsafe.Pointer) { chatBubbleAllocator = p }
+func SetChatBubbleAllocator_6F8AC8(p unsafe.Pointer) { chatBubbleAllocator = p }
 
 func Nox_xxx_netCode2ChatBubble_48D850(code int) int {
 	return int(uintptr(unsafe.Pointer(chatBubbleByCode(uint32(code)))))
@@ -48,7 +50,10 @@ func Nox_xxx_createTextBubble_48D880(packet []byte, text string) {
 	createChatBubble(packet, &wide[0])
 }
 
-var chatBubbleHead, chatBubbleTail *chatBubble
+var (
+	chatBubbleHead *chatBubble // PE32 006F8ACC.
+	chatBubbleTail *chatBubble // PE32 006F8AD0.
+)
 
 func chatBubblePool() *alloc.Class {
 	return alloc.AsClass(chatBubbleAllocator)
@@ -56,14 +61,15 @@ func chatBubblePool() *alloc.Class {
 
 func resetChatBubbleList() {
 	chatBubbleHead, chatBubbleTail = nil, nil
-	*memmap.PtrUint32(0x5D4594, 1197368) = 0
+	const chatBubbleHeadOffset_6F8ACC = 1197368
+	*memmap.PtrUint32(0x5D4594, chatBubbleHeadOffset_6F8ACC) = 0
 }
 
-func Sub_48D800() {
+func FreeClientChatBubbles_48D800() {
 	if pool := chatBubblePool(); pool != nil {
 		pool.Free()
 	}
-	Set_nox_alloc_chat_1197364(nil)
+	SetChatBubbleAllocator_6F8AC8(nil)
 	resetChatBubbleList()
 }
 

@@ -499,7 +499,7 @@ func (c *Client) sortWorldDrawQueues() {
 	}
 	if len(walls) > 1 {
 		for i, wall := range walls {
-			c.drawDepths[i] = int32(legacy.Sub_476080(wall.C()))
+			c.drawDepths[i] = int32(legacy.WallDepthForPlayer_476080(wall.C()))
 		}
 		sort.Sort(drawDepthOrder[*server.Wall]{items: walls, depths: c.drawDepths[:len(walls)]})
 	}
@@ -515,7 +515,7 @@ func (c *Client) drawDepthSortedWorld_475810(vp *noxrender.Viewport) {
 	}
 	wallDepthY := math.MaxInt32
 	if len(walls) > 0 {
-		wallDepthY = legacy.Sub_476080(walls[0].C())
+		wallDepthY = legacy.WallDepthForPlayer_476080(walls[0].C())
 	}
 LOOP:
 	for len(objects) > 0 || len(walls) > 0 {
@@ -524,7 +524,7 @@ LOOP:
 				legacy.Nox_xxx_drawWalls_473C10(vp, walls[0])
 				walls = walls[1:]
 				if len(walls) != 0 {
-					wallDepthY = legacy.Sub_476080(walls[0].C())
+					wallDepthY = legacy.WallDepthForPlayer_476080(walls[0].C())
 					continue
 				}
 			}
@@ -578,11 +578,11 @@ LOOP:
 		if dr.FadingOut == 0 && dr.HiddenByServer == 0 {
 			dr.LastVisibleDrawFrame = c.srv.Frame()
 		}
-		if legacy.Sub_459DB0(dr) != 0 {
+		if legacy.DrawableImmobileMinimapMarker_459DB0(dr) != 0 {
 			c.Objs.AddMinimapReasons_459DD0(dr, 1)
 		}
 		if dr.Class()&0x20006 != 0 {
-			legacy.Sub_49A6A0(vp, dr)
+			legacy.DrawHealthChangeIndicators_49A6A0(vp, dr)
 		}
 	}
 	c.DrawableQueue = c.DrawableQueue[:0]

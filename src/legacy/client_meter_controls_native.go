@@ -73,7 +73,7 @@ func nox_xxx_guiHealthManaTubeProc_472100(_ *C.nox_window, event C.int) C.int {
 }
 
 //export sub_4721A0
-func sub_4721A0(visible C.int) C.int { return C.int(setClientMeterVisibility(visible != 0)) }
+func sub_4721A0(visible C.int) C.int { return C.int(setClientMeterVisibility_4721A0(visible != 0)) }
 
 //export nox_xxx_cliPrepareGameplay2_4721D0
 func nox_xxx_cliPrepareGameplay2_4721D0() C.int {

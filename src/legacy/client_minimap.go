@@ -21,7 +21,7 @@ func DrawMinimap4Sprite4725C0(drawable *client.Drawable) {
 		return
 	}
 	ApplyViewportRenderClip_437260()
-	layer := int32(Sub_472540(drawable))
+	layer := int32(ClientMinimapZone_472540(drawable))
 	*memmap.PtrInt32(0x5D4594, 1096316) = layer
 	drawClientMinimap(layer)
 	GetClient().R2().SetFullRenderClip_437290()

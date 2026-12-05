@@ -7,6 +7,6 @@ import "C"
 
 //export sub_473960
 func sub_473960() C.int {
-	clearClientStatusAnimations()
+	clearClientStatusAnimations_473960()
 	return 0
 }

@@ -76,11 +76,11 @@ static nox_test_mapgen_place_entry_503b30_result nox_test_mapgen_place_entry_503
 import "C"
 
 type mapgenPendingResult503B30 struct {
-	addresses [3]uintptr
-	next      [2]uintptr
-	scriptIDs [3]int32
-	extents   [3]uint32
-	field12   [3]uint32
+	addresses           [3]uintptr
+	next                [2]uintptr
+	scriptIDs           [3]int32
+	extents             [3]uint32
+	nextTeamMembersPE32 [3]uint32 // Object.TeamVal.NextMemberPE32 at PE32 +0x30.
 }
 
 type mapgenPlaceEntryResult503B30 struct {
@@ -92,11 +92,11 @@ type mapgenPlaceEntryResult503B30 struct {
 func mapgenPendingFixture503B30() mapgenPendingResult503B30 {
 	v := C.nox_test_mapgen_pending_503b30()
 	return mapgenPendingResult503B30{
-		addresses: [3]uintptr{uintptr(v.first_address), uintptr(v.second_address), uintptr(v.third_address)},
-		next:      [2]uintptr{uintptr(v.first_next), uintptr(v.second_next)},
-		scriptIDs: [3]int32{int32(v.first_script_id), int32(v.second_script_id), int32(v.third_script_id)},
-		extents:   [3]uint32{uint32(v.first_extent), uint32(v.second_extent), uint32(v.third_extent)},
-		field12:   [3]uint32{uint32(v.first_field_12), uint32(v.second_field_12), uint32(v.third_field_12)},
+		addresses:           [3]uintptr{uintptr(v.first_address), uintptr(v.second_address), uintptr(v.third_address)},
+		next:                [2]uintptr{uintptr(v.first_next), uintptr(v.second_next)},
+		scriptIDs:           [3]int32{int32(v.first_script_id), int32(v.second_script_id), int32(v.third_script_id)},
+		extents:             [3]uint32{uint32(v.first_extent), uint32(v.second_extent), uint32(v.third_extent)},
+		nextTeamMembersPE32: [3]uint32{uint32(v.first_field_12), uint32(v.second_field_12), uint32(v.third_field_12)},
 	}
 }
 

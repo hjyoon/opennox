@@ -262,12 +262,18 @@ func netReportStatusNative417630(player *server.Player) int32 {
 // Native row geometry comes from the actual C owners, never a packed PE
 // pointer field or a Go shadow of the production row table.
 type worldTileCell411160 struct {
-	LayerFlags, Reserved                              byte                      // PE32 offsets 0x00 and 0x01. Low flag bits mark the upper and lower layers.
-	ReservedWord                                      uint16                    // PE32 offset 0x02.
-	UpperTileIndex, UpperVariantIndex, Field3, Field4 int32                     // PE32 offsets 0x04, 0x08, 0x0C and 0x10.
-	UpperEdges                                        *tileListNativeNode411350 // PE32 offset 0x14.
-	LowerTileIndex, LowerVariantIndex, Field8, Field9 int32                     // PE32 offsets 0x18, 0x1C, 0x20 and 0x24.
-	LowerEdges                                        *tileListNativeNode411350 // PE32 offset 0x28.
+	LayerFlags, Reserved byte                      // PE32 offsets 0x00 and 0x01. Low flag bits mark the upper and lower layers.
+	ReservedWord         uint16                    // PE32 offset 0x02.
+	UpperTileIndex       int32                     // PE32 +0x04.
+	UpperVariantIndex    int32                     // PE32 +0x08.
+	UpperEdgeIndex       int32                     // PE32 +0x0C. Third field transferred by 00422A92.
+	UpperEdgeVariant     int32                     // PE32 +0x10. Fourth field transferred by 00422AB2.
+	UpperEdges           *tileListNativeNode411350 // PE32 offset 0x14.
+	LowerTileIndex       int32                     // PE32 +0x18.
+	LowerVariantIndex    int32                     // PE32 +0x1C.
+	LowerEdgeIndex       int32                     // PE32 +0x20. Lower layer uses the same wire fields.
+	LowerEdgeVariant     int32                     // PE32 +0x24.
+	LowerEdges           *tileListNativeNode411350 // PE32 offset 0x28.
 }
 
 func tileAllocNative410F60() int32 {

@@ -17,9 +17,7 @@ import (
 
 //export nox_mapgenClearPendingScriptIDs_503B30
 func nox_mapgenClearPendingScriptIDs_503B30(first *C.nox_object_t) {
-	for obj := asObjectS(first); obj != nil; obj = obj.ObjNext {
-		obj.ScriptIDVal = 0
-	}
+	clearMapgenPendingScriptIDs_503B30(asObjectS(first))
 }
 
 //export sub_4D3C80

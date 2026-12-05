@@ -17,16 +17,16 @@ type mapWaypointReadHooks506260 struct {
 	newWaypoint func(int, types.Pointf) *server.Waypoint
 }
 
-func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, a1 unsafe.Pointer) error {
+func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
 	if cf == nil {
 		return fmt.Errorf("%s: nil crypt file", caller(0))
 	}
 	if !cf.ReadOnly() {
 		return mapWriteWaypoints506260(cf, GetServer().S().WPs.First(), func(wp *server.Waypoint) bool {
-			if a1 == nil {
+			if region == nil {
 				return true
 			}
-			return mapWallRegionContains(int32(wp.PosVec.X), int32(wp.PosVec.Y), (*[8]int32)(a1))
+			return mapWallRegionContains(int32(wp.PosVec.X), int32(wp.PosVec.Y), (*[8]int32)(region))
 		})
 	}
 	hooks := mapWaypointReadHooks506260{
@@ -40,9 +40,9 @@ func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, a1 unsafe.Pointer
 			return GetServer().S().WPs.AllocatePendingWaypoint_579970(ind, pos)
 		},
 	}
-	if a1 != nil {
+	if region != nil {
 		hooks.adjust = func(pos types.Pointf) types.Pointf {
-			return mapAdjustStagedWaypoint((*[8]int32)(a1), pos)
+			return mapAdjustStagedWaypoint((*[8]int32)(region), pos)
 		}
 	}
 	return mapReadWaypoints506260(cf, hooks)

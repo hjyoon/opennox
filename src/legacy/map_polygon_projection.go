@@ -6,14 +6,15 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func mapSegmentAxisOverlaps(a0, a1, b0, b1 int32) bool {
-	if a1-a0 < 0 {
-		a0, a1 = a1, a0
+// GAME.EXE 00427CBD and 00427CBF order the endpoints by signed differences.
+func mapSegmentAxisOverlaps(firstStart, firstEnd, secondStart, secondEnd int32) bool {
+	if firstEnd-firstStart < 0 {
+		firstStart, firstEnd = firstEnd, firstStart
 	}
-	if b0-b1 > 0 {
-		b0, b1 = b1, b0
+	if secondStart-secondEnd > 0 {
+		secondStart, secondEnd = secondEnd, secondStart
 	}
-	return a1 >= b0 && b1 >= a0
+	return firstEnd >= secondStart && secondEnd >= firstStart
 }
 
 func mapSegmentsIntersect(a, b *[4]int32) bool {

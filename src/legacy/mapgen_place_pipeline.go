@@ -7,6 +7,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 type mapgenPlacePoint503B30 struct {
@@ -201,9 +202,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 			}
 		},
 		clearObjectScriptIDs: func() {
-			for obj := GetServer().S().Objs.Pending; obj != nil; obj = obj.ObjNext {
-				obj.ScriptIDVal = 0
-			}
+			clearMapgenPendingScriptIDs_503B30(GetServer().S().Objs.Pending)
 		},
 		finalizeWaypoints: func() {
 			GetServer().S().PublishPendingWaypoints_5799C0()
@@ -228,4 +227,11 @@ var mapgenPlaceEntry503B30 = func(x, y float32) bool {
 	return mapgenPlaceWithDeps503B30(
 		mapgenPlacePoint503B30{x: x, y: y}, mapgenPlaceRuntimeDeps503B30(),
 	)
+}
+
+// GAME.EXE 00503DDF clears ScriptID at PE32 +0x2C along the pending-object list.
+func clearMapgenPendingScriptIDs_503B30(firstPendingObject *server.Object) {
+	for object := firstPendingObject; object != nil; object = object.ObjNext {
+		object.ScriptIDVal = 0
+	}
 }

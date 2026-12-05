@@ -14,8 +14,8 @@ func TestMapgenPendingScriptIDs503B30PreserveNativeObjectFields(t *testing.T) {
 	if got.extents != [3]uint32{0x10203040, 0x50607080, 0x90a0b0c0} {
 		t.Errorf("object extents changed: %x", got.extents)
 	}
-	if got.field12 != [3]uint32{0x11223344, 0x55667788, 0x99aabbcc} {
-		t.Errorf("adjacent fields changed: %x", got.field12)
+	if got.nextTeamMembersPE32 != [3]uint32{0x11223344, 0x55667788, 0x99aabbcc} {
+		t.Errorf("team links changed: %x", got.nextTeamMembersPE32)
 	}
 	if got.next != [2]uintptr{got.addresses[1], got.addresses[2]} {
 		t.Errorf("pending-list links changed: %x, addresses %x", got.next, got.addresses)

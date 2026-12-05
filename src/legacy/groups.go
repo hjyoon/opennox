@@ -28,9 +28,8 @@ func mapGroupNext57C090(group *server.MapGroup) *server.MapGroup {
 }
 
 //export nox_server_scriptGetGroup_57C0A0
-func nox_server_scriptGetGroup_57C0A0(a1_cgo int32) unsafe.Pointer {
-	a1 := int(a1_cgo)
-	return GetServer().S().MapGroups.GroupByIndex_57C0A0(a1).C()
+func nox_server_scriptGetGroup_57C0A0(groupIndex int32) unsafe.Pointer {
+	return GetServer().S().MapGroups.GroupByIndex_57C0A0(int(groupIndex)).C()
 }
 
 //export sub_504600
@@ -73,6 +72,6 @@ func nox_server_mapLoadAddGroup_57C0C0(name *C.char, ind uint32, typ byte) int32
 }
 
 //export sub_504720
-func sub_504720(a1, a2 uint32) int32 {
-	return GetServer().PublishStagedMapGroups_504720(a1, a2)
+func sub_504720(deltaX, deltaY uint32) int32 {
+	return GetServer().PublishStagedMapGroups_504720(deltaX, deltaY)
 }

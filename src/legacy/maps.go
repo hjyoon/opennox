@@ -67,8 +67,8 @@ func Get_nox_xxx_mapWriteSectionsMB_426E20() unsafe.Pointer {
 }
 
 //export nox_xxx_nxzCompressFile_57BDD0
-func nox_xxx_nxzCompressFile_57BDD0(a1, a2 *C.char) int32 {
-	return int32(bool2int(compressGeneratedMap(GoString(a1), GoString(a2))))
+func nox_xxx_nxzCompressFile_57BDD0(sourcePath, destinationPath *C.char) int32 {
+	return int32(bool2int(compressGeneratedMap(GoString(sourcePath), GoString(destinationPath))))
 }
 
 //export nox_xxx_mapReset_5028E0

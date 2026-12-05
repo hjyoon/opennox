@@ -21,11 +21,11 @@ func floorTileFieldsIO(cf *cryptfile.CryptFile, data [4]uint32) ([4]uint32, erro
 	if err != nil {
 		return data, err
 	}
-	style, err := cf.ReadWriteU8(byte(data[3]))
+	edgeVariant, err := cf.ReadWriteU8(byte(data[3]))
 	if err != nil {
 		return data, err
 	}
-	return [4]uint32{uint32(tile), uint32(int32(int16(variation))), uint32(edge), uint32(style)}, nil
+	return [4]uint32{uint32(tile), uint32(int32(int16(variation))), uint32(edge), uint32(edgeVariant)}, nil
 }
 
 func floorTileRawFieldsIO(cf *cryptfile.CryptFile, data [4]uint32) ([4]uint32, error) {

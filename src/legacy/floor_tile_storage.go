@@ -27,12 +27,16 @@ var (
 )
 
 var (
-	_ [unsafe.Sizeof(floorEditStorage{})]byte                 = [C.sizeof_nox_floor_edit_state_t]byte{}
-	_ [unsafe.Sizeof(mapStagedFloorTile{})]byte               = [C.sizeof_nox_tile_coord_entry_t]byte{}
-	_ [unsafe.Sizeof(mapStagedFloorLayer{})]byte              = [C.sizeof_nox_tile_layer_t]byte{}
-	_ [unsafe.Sizeof(tileListNativeNode411350{})]byte         = [C.sizeof_nox_tile_list_node_t]byte{}
-	_ [unsafe.Sizeof(worldTileCell411160{})]byte              = [C.sizeof_obj_5D4594_2650668_t]byte{}
-	_ [unsafe.Offsetof(mapStagedFloorTile{}.next)]byte        = [unsafe.Offsetof(C.nox_tile_coord_entry_t{}.next)]byte{}
-	_ [unsafe.Offsetof(worldTileCell411160{}.UpperEdges)]byte = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_5)]byte{}
-	_ [unsafe.Offsetof(worldTileCell411160{}.LowerEdges)]byte = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_10)]byte{}
+	_ [unsafe.Sizeof(floorEditStorage{})]byte                       = [C.sizeof_nox_floor_edit_state_t]byte{}
+	_ [unsafe.Sizeof(mapStagedFloorTile{})]byte                     = [C.sizeof_nox_tile_coord_entry_t]byte{}
+	_ [unsafe.Sizeof(mapStagedFloorLayer{})]byte                    = [C.sizeof_nox_tile_layer_t]byte{}
+	_ [unsafe.Sizeof(tileListNativeNode411350{})]byte               = [C.sizeof_nox_tile_list_node_t]byte{}
+	_ [unsafe.Sizeof(worldTileCell411160{})]byte                    = [C.sizeof_obj_5D4594_2650668_t]byte{}
+	_ [unsafe.Offsetof(mapStagedFloorTile{}.next)]byte              = [unsafe.Offsetof(C.nox_tile_coord_entry_t{}.next)]byte{}
+	_ [unsafe.Offsetof(worldTileCell411160{}.UpperEdges)]byte       = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_5)]byte{}
+	_ [unsafe.Offsetof(worldTileCell411160{}.LowerEdges)]byte       = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_10)]byte{}
+	_ [unsafe.Offsetof(worldTileCell411160{}.UpperEdgeIndex)]byte   = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_3)]byte{}
+	_ [unsafe.Offsetof(worldTileCell411160{}.UpperEdgeVariant)]byte = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_4)]byte{}
+	_ [unsafe.Offsetof(worldTileCell411160{}.LowerEdgeIndex)]byte   = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_8)]byte{}
+	_ [unsafe.Offsetof(worldTileCell411160{}.LowerEdgeVariant)]byte = [unsafe.Offsetof(C.obj_5D4594_2650668_t{}.field_9)]byte{}
 )

@@ -13,42 +13,52 @@ import (
 	"github.com/opennox/opennox/v1/internal/netlist"
 )
 
+const (
+	updateStreamFramePresent      = 0x80 // GAME.EXE 00494B3C and 00494DF6.
+	updateStreamDirectionShift    = 4    // GAME.EXE 00494B91 and 00494DDF.
+	updateStreamDirectionMask     = 7    // GAME.EXE 00494B9C and 00494DE2.
+	updateStreamAnimationMask     = 0x0F // GAME.EXE 00494E14.
+	updateStreamAbsolutePosition  = 0    // GAME.EXE 00494C43 tests the position marker.
+	updateStreamCoordinateMaximum = 6000 // GAME.EXE 00494D7B and 00494D92. Inclusive wire range.
+	updateStreamAliasLifetime     = 60   // GAME.EXE 00494CCA adds 60 frames for a later record.
+)
+
 type updateStreamHooks494A60 struct {
-	frame        func() uint32
-	lookupAlias  func(byte) netalias.Entry
-	reserveAlias func(code, typeID uint16, now, deadline uint32) (byte, bool)
-	sendAlias    func(alias byte, entry netalias.Entry)
-	create       func(typeID int, code uint16, x, y int) *client.Drawable
-	updateCamera func(x, y int)
-	addToIndex2D func(*client.Drawable)
+	frame             func() uint32
+	lookupAlias       func(byte) netalias.Entry
+	reserveAlias      func(code, typeID uint16, now, deadline uint32) (byte, bool)
+	sendAlias         func(alias byte, entry netalias.Entry)
+	placeDrawable     func(typeID int, netCode uint16, worldX, worldY int) *client.Drawable
+	updateCamera      func(x, y int)
+	updateSpatialCell func(*client.Drawable)
 }
 
 type updateStreamReader494A60 struct {
-	data []byte
-	off  int
+	data   []byte
+	offset int
 }
 
 func (r *updateStreamReader494A60) readByte() (byte, bool) {
-	if r.off >= len(r.data) {
+	if r.offset >= len(r.data) {
 		return 0, false
 	}
-	v := r.data[r.off]
-	r.off++
-	return v, true
+	value := r.data[r.offset]
+	r.offset++
+	return value, true
 }
 
 func (r *updateStreamReader494A60) readUint16() (uint16, bool) {
-	if len(r.data)-r.off < 2 {
+	if len(r.data)-r.offset < 2 {
 		return 0, false
 	}
-	v := binary.LittleEndian.Uint16(r.data[r.off:])
-	r.off += 2
-	return v, true
+	value := binary.LittleEndian.Uint16(r.data[r.offset:])
+	r.offset += 2
+	return value, true
 }
 
 func (r *updateStreamReader494A60) readInt16() (int, bool) {
-	v, ok := r.readUint16()
-	return int(int16(v)), ok
+	word, ok := r.readUint16()
+	return int(int16(word)), ok
 }
 
 func reserveUpdateStreamAlias494A60(
@@ -57,12 +67,12 @@ func reserveUpdateStreamAlias494A60(
 	lookup func(byte) netalias.Entry,
 	store func(byte, netalias.Entry),
 ) (byte, bool) {
-	ind := netalias.FindAvailable(int32(code), int32(typeID), now, lookup)
-	if ind == netalias.NoAlias {
-		return ind, false
+	alias := netalias.FindAvailable(int32(code), int32(typeID), now, lookup)
+	if alias == netalias.NoAlias {
+		return alias, false
 	}
-	store(ind, netalias.Entry{Code: code, TypeID: typeID, Deadline: deadline})
-	return ind, true
+	store(alias, netalias.Entry{Code: code, TypeID: typeID, Deadline: deadline})
+	return alias, true
 }
 
 func readUpdateStreamAlias494A60(
@@ -86,12 +96,12 @@ func readUpdateStreamAlias494A60(
 	if !ok {
 		return 0, 0, false
 	}
-	now := hooks.frame()
-	deadline := now + 60
+	currentFrame := hooks.frame()
+	deadline := currentFrame + updateStreamAliasLifetime
 	if permanent {
 		deadline = ^uint32(0)
 	}
-	alias, ok = hooks.reserveAlias(code, typeID, now, deadline)
+	alias, ok = hooks.reserveAlias(code, typeID, currentFrame, deadline)
 	if ok {
 		hooks.sendAlias(alias, netalias.Entry{
 			Code: code, TypeID: typeID, Deadline: deadline,
@@ -100,157 +110,160 @@ func readUpdateStreamAlias494A60(
 	return code, typeID, true
 }
 
-func updateStreamDirection494A60(control byte) byte {
-	dir := (control >> 4) & 7
-	if dir > 3 {
-		dir++
+func animationDirectionFromStream_494B91(animationControl byte) byte {
+	direction := (animationControl >> updateStreamDirectionShift) & updateStreamDirectionMask
+	if direction > 3 {
+		direction++
 	}
-	return dir
+	return direction
 }
 
-func applyFirstUpdateStreamDrawable494A60(
-	dr *client.Drawable,
-	control, frame, animation byte,
+func applyCameraDrawableUpdate_494B8B(
+	drawable *client.Drawable,
+	animationControl, animationFrame, animationState byte,
 	hooks updateStreamHooks494A60,
 ) {
-	dr.LastNetworkUpdateFrame = hooks.frame()
-	dr.AnimationDirection = updateStreamDirection494A60(control)
-	if dr.AnimationState != uint32(animation) {
-		dr.AnimationState = uint32(animation)
-		dr.AnimationStartFrame = hooks.frame()
+	drawable.LastNetworkUpdateFrame = hooks.frame()
+	drawable.AnimationDirection = animationDirectionFromStream_494B91(animationControl)
+	if drawable.AnimationState != uint32(animationState) {
+		drawable.AnimationState = uint32(animationState)
+		drawable.AnimationStartFrame = hooks.frame()
 	}
-	dr.SetAnimationFrame_45AB80(int(frame))
+	drawable.SetAnimationFrame_45AB80(int(animationFrame))
 }
 
+// GAME.EXE decodes the camera record at 00494A60 and follows it with world
+// records at 00494C30. The PE32 file offsets are 0x094A60 and 0x094C30.
 func handleUpdateStreamNative494A60(data []byte, hooks updateStreamHooks494A60) int {
 	if len(data) < 2 || netmsg.Op(data[0]) != netmsg.MSG_UPDATE_STREAM {
 		return 0
 	}
-	r := updateStreamReader494A60{data: data, off: 1}
+	r := updateStreamReader494A60{data: data, offset: 1}
 	code, typeID, ok := readUpdateStreamAlias494A60(&r, hooks, true)
 	if !ok {
 		return 0
 	}
-	x, ok := r.readUint16()
+	cameraX, ok := r.readUint16()
 	if !ok {
 		return 0
 	}
-	y, ok := r.readUint16()
+	cameraY, ok := r.readUint16()
 	if !ok {
 		return 0
 	}
-	control, ok := r.readByte()
+	animationControl, ok := r.readByte()
 	if !ok {
 		return 0
 	}
-	var drawableFrame byte
-	if control&0x80 != 0 {
-		drawableFrame, ok = r.readByte()
+	var animationFrame byte
+	if animationControl&updateStreamFramePresent != 0 {
+		animationFrame, ok = r.readByte()
 		if !ok {
 			return 0
 		}
 	}
-	animation, ok := r.readByte()
+	animationState, ok := r.readByte()
 	if !ok {
 		return 0
 	}
 	if code != 0 || typeID != 0 {
-		if dr := hooks.create(int(typeID), code, int(x), int(y)); dr != nil {
-			applyFirstUpdateStreamDrawable494A60(dr, control, drawableFrame, animation, hooks)
+		if drawable := hooks.placeDrawable(int(typeID), code, int(cameraX), int(cameraY)); drawable != nil {
+			applyCameraDrawableUpdate_494B8B(drawable, animationControl, animationFrame, animationState, hooks)
 		}
 	}
-	hooks.updateCamera(int(x), int(y))
-	if r.off >= len(data) {
+	hooks.updateCamera(int(cameraX), int(cameraY))
+	if r.offset >= len(data) {
 		return 0
 	}
 
-	curX, curY := int(x), int(y)
+	worldX, worldY := int(cameraX), int(cameraY)
 	for {
-		if len(data)-r.off < 3 {
+		if len(data)-r.offset < 3 {
 			return 0
 		}
-		if data[r.off] == 0 && data[r.off+1] == 0 && data[r.off+2] == 0 {
-			return r.off + 3
+		if data[r.offset] == 0 && data[r.offset+1] == 0 && data[r.offset+2] == 0 {
+			return r.offset + 3
 		}
 
-		fullPosition := data[r.off] == 0
-		if fullPosition {
-			r.off++
+		absolutePosition := data[r.offset] == updateStreamAbsolutePosition
+		if absolutePosition {
+			r.offset++
 		}
 		code, typeID, ok = readUpdateStreamAlias494A60(&r, hooks, false)
 		if !ok {
 			return 0
 		}
-		if fullPosition {
-			curX, ok = r.readInt16()
+		if absolutePosition {
+			worldX, ok = r.readInt16()
 			if !ok {
 				return 0
 			}
-			curY, ok = r.readInt16()
+			worldY, ok = r.readInt16()
 			if !ok {
 				return 0
 			}
 		} else {
-			dx, ok := r.readByte()
+			deltaX, ok := r.readByte()
 			if !ok {
 				return 0
 			}
-			dy, ok := r.readByte()
+			deltaY, ok := r.readByte()
 			if !ok {
 				return 0
 			}
-			curX += int(int8(dx))
-			curY += int(int8(dy))
+			worldX += int(int8(deltaX))
+			worldY += int(int8(deltaY))
 		}
-		if curX < 0 || curX > 6000 || curY < 0 || curY > 6000 {
-			return r.off
+		if worldX < 0 || worldX > updateStreamCoordinateMaximum || worldY < 0 || worldY > updateStreamCoordinateMaximum {
+			return r.offset
 		}
 
-		dr := hooks.create(int(typeID), code, curX, curY)
-		if dr == nil {
-			return r.off
+		drawable := hooks.placeDrawable(int(typeID), code, worldX, worldY)
+		if drawable == nil {
+			return r.offset
 		}
-		if !dr.Class().Has(object.ClassComplex) {
-			dr.LastNetworkUpdateFrame = hooks.frame()
-			hooks.addToIndex2D(dr)
-			curX, curY = dr.PosVec.X, dr.PosVec.Y
+		// GAME.EXE 00494E62 uses the placed position as the next delta base.
+		if !drawable.Class().Has(object.ClassComplex) {
+			drawable.LastNetworkUpdateFrame = hooks.frame()
+			hooks.updateSpatialCell(drawable)
+			worldX, worldY = drawable.PosVec.X, drawable.PosVec.Y
 			continue
 		}
 
-		control, ok = r.readByte()
+		animationControl, ok = r.readByte()
 		if !ok {
 			return 0
 		}
-		var hasFrame bool
-		if control&0x80 != 0 {
-			drawableFrame, ok = r.readByte()
+		var hasAnimationFrame bool
+		if animationControl&updateStreamFramePresent != 0 {
+			animationFrame, ok = r.readByte()
 			if !ok {
 				return 0
 			}
-			hasFrame = true
+			hasAnimationFrame = true
 		}
-		animation = control & 0x0f
-		if dr.Class().Has(object.ClassPlayer) {
-			animation, ok = r.readByte()
+		animationState = animationControl & updateStreamAnimationMask
+		if drawable.Class().Has(object.ClassPlayer) {
+			animationState, ok = r.readByte()
 			if !ok {
 				return 0
 			}
 		}
-		dr.LastNetworkUpdateFrame = hooks.frame()
-		dr.AnimationDirection = updateStreamDirection494A60(control)
-		if hasFrame {
-			dr.SetAnimationFrame_45AB80(int(drawableFrame))
+		drawable.LastNetworkUpdateFrame = hooks.frame()
+		drawable.AnimationDirection = animationDirectionFromStream_494B91(animationControl)
+		if hasAnimationFrame {
+			drawable.SetAnimationFrame_45AB80(int(animationFrame))
 		}
-		if dr.AnimationState != uint32(animation) {
-			dr.AnimationState = uint32(animation)
-			dr.AnimationStartFrame = hooks.frame()
+		if drawable.AnimationState != uint32(animationState) {
+			drawable.AnimationState = uint32(animationState)
+			drawable.AnimationStartFrame = hooks.frame()
 		}
-		curX, curY = dr.PosVec.X, dr.PosVec.Y
+		worldX, worldY = drawable.PosVec.X, drawable.PosVec.Y
 	}
 }
 
-// Client object alias table offset relative to 005D4594.
-const clientObjectAliasTableOffset_6F8D58 = 1198020
+// GAME.EXE 00494B16 and 00494B1D read the code and type from the PE32 alias table.
+const clientObjectAliasTableOffset_6F8D58 = 0x6F8D58 - 0x5D4594
 
 func updateStreamRuntimeAliasTable494A60() netalias.Table {
 	return memmap.Slice(0x5D4594, clientObjectAliasTableOffset_6F8D58)[:netalias.TableSize]
@@ -271,8 +284,8 @@ func (c *Client) handleUpdateStreamPacketNative494A60(ind ntype.PlayerInd, data 
 			entry.PutRecord(packet[2:])
 			c.srv.NetList.AddToMsgListCli(ind, netlist.Kind0, packet[:])
 		},
-		create:       c.CreateNetworkDrawable_48E970,
-		updateCamera: updateCameraCenter_435600,
-		addToIndex2D: c.Objs.UpdateDrawableSpatialCell_49AA00,
+		placeDrawable:     c.CreateNetworkDrawable_48E970,
+		updateCamera:      updateCameraCenter_435600,
+		updateSpatialCell: c.Objs.UpdateDrawableSpatialCell_49AA00,
 	})
 }

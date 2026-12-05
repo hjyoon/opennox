@@ -16,11 +16,15 @@ const (
 	// GAME.EXE 0049A8E0 allocates the grid and 0049AA00 indexes its 128-pixel cells.
 	drawableSpatialGridSide = 47
 	DrawableSpatialCellSize = 128
+	// GAME.EXE 0049AAAB and 0049AABB bound the coordinates passed to the grid.
+	DrawableWorldLimit = 0x1700
+	// GAME.EXE 0049AAC6 uses this coordinate for both axes on an invalid move.
+	drawableFallbackCoordinate = 50
 )
 
 // DoorDirectionVectorsOffset_5B6E58 locates the signed X/Y pairs indexed by the
 // doorway angle at GAME.EXE 004BCD38 and 004984F8.
-const DoorDirectionVectorsOffset_5B6E58 = 196184
+const DoorDirectionVectorsOffset_5B6E58 = 0x5B6E58 - 0x587000 // PE32 file offset 0x1B6E58.
 
 const (
 	nox_drawable_list_1_cap = 8192
@@ -67,21 +71,23 @@ func (c *Client) DrawableLinkThing(dr *Drawable, typeID int) int {
 	return 1
 }
 
-func (c *Client) SetDrawablePosition_49AA90(dr *Drawable, x, y int) {
-	dr.PreviousPositionX = uint32(dr.PosVec.X)
-	dr.PreviousPositionY = uint32(dr.PosVec.Y)
-	if x < 0 || x >= 5888 || y < 0 || y >= 5888 {
-		x = 50
-		y = 50
-		if (dr.ObjFlags & 0x400000) == 0 {
-			c.Objs.LinkEvictableDrawable_45A110(dr)
+// SetDrawablePosition_49AA90 records the previous position and frame before
+// relocating the drawable. GAME.EXE starts at PE32 file offset 0x09AA90.
+func (c *Client) SetDrawablePosition_49AA90(drawable *Drawable, worldX, worldY int) {
+	drawable.PreviousPositionX = uint32(drawable.PosVec.X)
+	drawable.PreviousPositionY = uint32(drawable.PosVec.Y)
+	if worldX < 0 || worldX >= DrawableWorldLimit || worldY < 0 || worldY >= DrawableWorldLimit {
+		worldX = drawableFallbackCoordinate
+		worldY = drawableFallbackCoordinate
+		if !drawable.Flags().Has(object.FlagTransient) {
+			c.Objs.LinkEvictableDrawable_45A110(drawable)
 		}
 	}
-	dr.PosVec.X = x
-	dr.PosVec.Y = y
-	dr.PreviousPositionFrame = dr.PositionUpdateFrame
-	dr.PositionUpdateFrame = c.Server.Frame()
-	c.Objs.UpdateDrawableSpatialCell_49AA00(dr)
+	drawable.PosVec.X = worldX
+	drawable.PosVec.Y = worldY
+	drawable.PreviousPositionFrame = drawable.PositionUpdateFrame
+	drawable.PositionUpdateFrame = c.Server.Frame()
+	c.Objs.UpdateDrawableSpatialCell_49AA00(drawable)
 }
 
 func (c *Client) DeactivateDrawable_45A9A0(dr *Drawable) {
@@ -105,8 +111,8 @@ type clientDrawables struct {
 	OffscreenCleanupHead_712944 *Drawable
 	ExpiryHead_712940           *Drawable
 	AudioLoopHead_6D3DC4        *Drawable
-	Index2D                     [][]*Drawable // GAME.EXE 007122AC.
-	Index2DSize                 int           // GAME.EXE 007122B0.
+	SpatialCells_7122AC         [][]*Drawable // PE32 grid pointer assigned by 0049A8F8. Indexed by column, then row.
+	SpatialGridSide_7122B0      int           // PE32 cells per axis set by 0049A8E6.
 	LoadError                   bool
 }
 
@@ -136,13 +142,13 @@ func (c *clientDrawables) InitHigh(cnt int) {
 }
 
 func (c *clientDrawables) initAllocator() {
-	c.initIndex2D()
+	c.initDrawableSpatialGrid_49A8E0()
 	c.Ext.init(c)
 }
 
 func (c *clientDrawables) Free() {
 	c.Ext.free()
-	c.freeIndex2D()
+	c.freeDrawableSpatialGrid_49A950()
 	c.Alloc.Free()
 	c.DrawableHead_6D3DC0 = nil
 	c.SightOccluderHead_6D3DBC = nil
@@ -155,17 +161,17 @@ func (c *Client) MarkDrawableLoadError_4356E0() {
 	c.Objs.LoadError = true
 }
 
-func (c *clientDrawables) initIndex2D() {
-	c.Index2DSize = drawableSpatialGridSide
-	c.Index2D = make([][]*Drawable, c.Index2DSize)
-	for i := 0; i < c.Index2DSize; i++ {
-		c.Index2D[i] = make([]*Drawable, c.Index2DSize)
+func (c *clientDrawables) initDrawableSpatialGrid_49A8E0() {
+	c.SpatialGridSide_7122B0 = drawableSpatialGridSide
+	c.SpatialCells_7122AC = make([][]*Drawable, c.SpatialGridSide_7122B0)
+	for column := range c.SpatialCells_7122AC {
+		c.SpatialCells_7122AC[column] = make([]*Drawable, c.SpatialGridSide_7122B0)
 	}
 }
 
-func (c *clientDrawables) freeIndex2D() {
-	c.Index2D = nil
-	c.Index2DSize = 0
+func (c *clientDrawables) freeDrawableSpatialGrid_49A950() {
+	c.SpatialCells_7122AC = nil
+	c.SpatialGridSide_7122B0 = 0
 }
 
 func (c *clientDrawables) FirstDrawable_45A060() *Drawable {
@@ -209,11 +215,11 @@ func (c *clientDrawables) LinkEvictableDrawable_45A110(dr *Drawable) {
 		c.EvictableTail_6D3DCC = dr
 	}
 	c.evictableHead_6D3DC8 = dr
-	dr.ObjFlags |= 0x400000
+	dr.ObjFlags |= object.FlagTransient
 }
 
 func (c *clientDrawables) UnlinkEvictableDrawable_45A160(dr *Drawable) {
-	if (dr.Flags() & 0x400000) == 0 {
+	if !dr.Flags().Has(object.FlagTransient) {
 		return
 	}
 	if previous := dr.PreviousEvictableDrawable; previous != nil {
@@ -226,7 +232,7 @@ func (c *clientDrawables) UnlinkEvictableDrawable_45A160(dr *Drawable) {
 	} else {
 		c.EvictableTail_6D3DCC = dr.PreviousEvictableDrawable
 	}
-	dr.ObjFlags &= 0xFFBFFFFF
+	dr.ObjFlags &^= object.FlagTransient
 }
 
 func (c *clientDrawables) LinkUpdatingDrawable_49BC80(dr *Drawable) {
@@ -459,33 +465,33 @@ func (c *clientDrawables) UnlinkDrawableSpatialCell_49A9B0(dr *Drawable, ext *Dr
 	ext.SpatialCellHeadSlot = nil
 }
 
-func (c *clientDrawables) UpdateDrawableSpatialCell_49AA00(dr *Drawable) {
-	pos := dr.Pos()
-	xi := pos.X / DrawableSpatialCellSize
-	yi := pos.Y / DrawableSpatialCellSize
+func (c *clientDrawables) UpdateDrawableSpatialCell_49AA00(drawable *Drawable) {
+	position := drawable.Pos()
+	column := position.X / DrawableSpatialCellSize
+	row := position.Y / DrawableSpatialCellSize
 
-	ext := dr.SetExt()
+	ext := drawable.SetExt()
 	if ext.SpatialCellHeadSlot != nil {
-		c.UnlinkDrawableSpatialCell_49A9B0(dr, ext)
+		c.UnlinkDrawableSpatialCell_49A9B0(drawable, ext)
 	}
 
-	dr.PreviousInSpatialCell = nil
+	drawable.PreviousInSpatialCell = nil
 
-	if xi < 0 || xi >= len(c.Index2D) {
+	if column < 0 || column >= len(c.SpatialCells_7122AC) {
 		return
 	}
-	index := c.Index2D[xi]
-	if yi < 0 || yi >= len(index) {
+	columnCells := c.SpatialCells_7122AC[column]
+	if row < 0 || row >= len(columnCells) {
 		return
 	}
-	oldCellHead := index[yi]
-	dr.NextInSpatialCell = oldCellHead
+	cellHeadSlot := &columnCells[row]
+	oldCellHead := *cellHeadSlot
+	drawable.NextInSpatialCell = oldCellHead
 	if oldCellHead != nil {
-		oldCellHead.PreviousInSpatialCell = dr
+		oldCellHead.PreviousInSpatialCell = drawable
 	}
-	c.Index2D[xi][yi] = dr
-
-	ext.SpatialCellHeadSlot = &c.Index2D[xi][yi]
+	*cellHeadSlot = drawable
+	ext.SpatialCellHeadSlot = cellHeadSlot
 }
 
 // ForEachDrawableInRect_49AB00 visits the spatial cells covered by worldBounds.
@@ -503,17 +509,17 @@ func (c *clientDrawables) ForEachDrawableInRect_49AB00(worldBounds image.Rectang
 		minRow = 0
 	}
 	maxColumn := worldBounds.Max.X / DrawableSpatialCellSize
-	if maxColumn >= c.Index2DSize {
-		maxColumn = c.Index2DSize - 1
+	if maxColumn >= c.SpatialGridSide_7122B0 {
+		maxColumn = c.SpatialGridSide_7122B0 - 1
 	}
 	maxRow := worldBounds.Max.Y / DrawableSpatialCellSize
-	if maxRow >= c.Index2DSize {
-		maxRow = c.Index2DSize - 1
+	if maxRow >= c.SpatialGridSide_7122B0 {
+		maxRow = c.SpatialGridSide_7122B0 - 1
 	}
 	for row := minRow; row <= maxRow; row++ {
 		for column := minColumn; column <= maxColumn; column++ {
-			for dr := c.Index2D[column][row]; dr != nil; dr = dr.NextSpatialDrawable() {
-				visit(dr)
+			for drawable := c.SpatialCells_7122AC[column][row]; drawable != nil; drawable = drawable.NextSpatialDrawable() {
+				visit(drawable)
 			}
 		}
 	}
@@ -669,11 +675,11 @@ type Drawable struct {
 	ImageBoundsSize              uint32            // PE32 +0x004. Width in the low WORD and height in the high WORD, stored by 004C4E9A and 004C4EA5.
 	LastDrawnImage               unsafe.Pointer    // PE32 +0x008. Image handle stored by 004C4EA9 and read by 004AF8C0.
 	PosVec                       image.Point       // PE32 +0x00C. World X/Y read by the 00477050 cursor hit test.
-	PositionUpdateFrame          uint32            // PE32 offset 0x014.
+	PositionUpdateFrame          uint32            // PE32 +0x014. Game frame of the position update stored by 0049AAEF.
 	TeamVal                      server.ObjectTeam // 6, 24
-	PreviousPositionX            uint32            // PE32 offset 0x020.
-	PreviousPositionY            uint32            // PE32 offset 0x024.
-	PreviousPositionFrame        uint32            // PE32 offset 0x028.
+	PreviousPositionX            uint32            // PE32 +0x020. Old world X saved by 0049AAA2.
+	PreviousPositionY            uint32            // PE32 +0x024. Old world Y saved by 0049AAA6.
+	PreviousPositionFrame        uint32            // PE32 +0x028. Old position update frame saved by 0049AAE3.
 	Shape                        server.Shape      // PE32 +0x02C. Projected hit shape kind read at 00477185.
 	ZSizeMin                     float32           // PE32 +0x060. Lower height bound used at 00477162.
 	ZSizeMax                     float32           // PE32 +0x064. Upper height bound used at 00477147.
@@ -708,7 +714,7 @@ type Drawable struct {
 	MinimapReasons               uint8          // PE32 +0x11C. GAME.EXE 00459DE3 and 00459E4B write only this byte.
 	MinimapPaddingByte           uint8          // PE32 +0x11D.
 	MinimapPaddingWord           uint16         // PE32 +0x11E.
-	LastNetworkUpdateFrame       uint32         // PE32 offset 0x120.
+	LastNetworkUpdateFrame       uint32         // PE32 +0x120. Receive frame stamped by 00494B94 and 00494E54.
 	ItemDurability               uint16         // PE32 +0x124. Updated by 004675E0.
 	ItemMaxDurability            uint16         // PE32 +0x126. Updated by 004675E0.
 	VerticalSpeed                int8           // PE32 +0x128. Signed vertical velocity stored by the ballistic update at 004CCD90.
@@ -739,9 +745,9 @@ type Drawable struct {
 	InClientUpdateList           uint32         // 96, 384
 	NextEvictableDrawable        *Drawable      // PE32 +0x184. Linked by 0045A110.
 	PreviousEvictableDrawable    *Drawable      // PE32 +0x188. Linked by 0045A110.
-	SpatialCellHeadSlot          **Drawable     // PE32 offset 0x18C.
-	NextInSpatialCell            *Drawable      // PE32 offset 0x190.
-	PreviousInSpatialCell        *Drawable      // PE32 offset 0x194.
+	SpatialCellHeadSlot          **Drawable     // PE32 +0x18C. Address of the cell head slot stored by 0049AA87.
+	NextInSpatialCell            *Drawable      // PE32 +0x190. Prior cell head linked as the next drawable by 0049AA53.
+	PreviousInSpatialCell        *Drawable      // PE32 +0x194. Previous link in the cell, set by 0049AA69.
 	NextMinimapDrawable          *Drawable      // PE32 offset 0x198.
 	PreviousMinimapDrawable      *Drawable      // PE32 offset 0x19C.
 	NextPlayer                   *Drawable      // PE32 offset 0x1A0.

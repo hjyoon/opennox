@@ -35,10 +35,10 @@ func updateStreamTestHooks494A60(
 				func(ind byte, entry netalias.Entry) { entries[ind] = entry },
 			)
 		},
-		sendAlias:    func(byte, netalias.Entry) {},
-		create:       func(int, uint16, int, int) *client.Drawable { return nil },
-		updateCamera: func(int, int) {},
-		addToIndex2D: func(*client.Drawable) {},
+		sendAlias:         func(byte, netalias.Entry) {},
+		placeDrawable:     func(int, uint16, int, int) *client.Drawable { return nil },
+		updateCamera:      func(int, int) {},
+		updateSpatialCell: func(*client.Drawable) {},
 	}
 }
 
@@ -53,7 +53,7 @@ func TestHandleUpdateStreamNative494A60PreservesHighAddressPlayer(t *testing.T) 
 	dr := highAddressUpdateStreamDrawable494A60(t)
 	dr.ObjClass = object.ClassComplex | object.ClassPlayer
 	var creates int
-	hooks.create = func(gotType int, gotCode uint16, x, y int) *client.Drawable {
+	hooks.placeDrawable = func(gotType int, gotCode uint16, x, y int) *client.Drawable {
 		creates++
 		if gotType != int(typeID) || gotCode != code {
 			t.Fatalf("create %d type/code = %#x/%#x, want %#x/%#x", creates, gotType, gotCode, typeID, code)
@@ -80,7 +80,7 @@ func TestHandleUpdateStreamNative494A60PreservesHighAddressPlayer(t *testing.T) 
 			entry netalias.Entry
 		}{alias: alias, entry: entry})
 	}
-	hooks.addToIndex2D = func(*client.Drawable) { t.Fatal("complex drawable was re-added as simple") }
+	hooks.updateSpatialCell = func(*client.Drawable) { t.Fatal("complex drawable was re-added as simple") }
 
 	packet := []byte{
 		byte(netmsg.MSG_UPDATE_STREAM),
@@ -121,7 +121,7 @@ func TestHandleUpdateStreamNative494A60FullComplexRecordWithoutFrame(t *testing.
 	dr := highAddressUpdateStreamDrawable494A60(t)
 	dr.ObjClass = object.ClassComplex
 	dr.AnimationFrame = 99
-	hooks.create = func(typeID int, code uint16, x, y int) *client.Drawable {
+	hooks.placeDrawable = func(typeID int, code uint16, x, y int) *client.Drawable {
 		if typeID != 0x3456 || code != 0x2345 || x != 300 || y != 400 {
 			t.Fatalf("create = type %#x, code %#x, pos (%d,%d)", typeID, code, x, y)
 		}
@@ -151,7 +151,7 @@ func TestHandleUpdateStreamNative494A60SimpleDeltaRecord(t *testing.T) {
 	hooks := updateStreamTestHooks494A60(entries, 123)
 	dr := highAddressUpdateStreamDrawable494A60(t)
 	dr.ObjClass = object.ClassSimple
-	hooks.create = func(typeID int, code uint16, x, y int) *client.Drawable {
+	hooks.placeDrawable = func(typeID int, code uint16, x, y int) *client.Drawable {
 		if typeID != 0x4567 || code != 0x3456 || x != 105 || y != 194 {
 			t.Fatalf("create = type %#x, code %#x, pos (%d,%d)", typeID, code, x, y)
 		}
@@ -159,7 +159,7 @@ func TestHandleUpdateStreamNative494A60SimpleDeltaRecord(t *testing.T) {
 		return dr
 	}
 	var indexed *client.Drawable
-	hooks.addToIndex2D = func(got *client.Drawable) { indexed = got }
+	hooks.updateSpatialCell = func(got *client.Drawable) { indexed = got }
 
 	packet := []byte{
 		byte(netmsg.MSG_UPDATE_STREAM),
@@ -188,7 +188,7 @@ func TestHandleUpdateStreamNative494A60RejectsTruncatedPackets(t *testing.T) {
 		entries := new([netalias.Count]netalias.Entry)
 		hooks := updateStreamTestHooks494A60(entries, 77)
 		dr := &client.Drawable{ObjClass: object.ClassComplex | object.ClassPlayer}
-		hooks.create = func(_ int, _ uint16, x, y int) *client.Drawable {
+		hooks.placeDrawable = func(_ int, _ uint16, x, y int) *client.Drawable {
 			dr.PosVec.X, dr.PosVec.Y = x, y
 			return dr
 		}
@@ -203,7 +203,7 @@ func TestHandleUpdateStreamNative494A60StopsAtInvalidPosition(t *testing.T) {
 	entries[2] = netalias.Entry{Code: 2, TypeID: 3, Deadline: math.MaxUint32}
 	hooks := updateStreamTestHooks494A60(entries, 10)
 	creates := 0
-	hooks.create = func(int, uint16, int, int) *client.Drawable { creates++; return &client.Drawable{} }
+	hooks.placeDrawable = func(int, uint16, int, int) *client.Drawable { creates++; return &client.Drawable{} }
 	packet := []byte{
 		byte(netmsg.MSG_UPDATE_STREAM),
 		1, 0x70, 0x17, 100, 0, 0x10, 1,

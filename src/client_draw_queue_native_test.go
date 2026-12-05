@@ -55,7 +55,7 @@ func TestWorldDrawQueueOrder(t *testing.T) {
 			objects := slices.Clone(c.DrawableQueue)
 			walls := slices.Clone(c.DepthSortedWalls)
 			sort.Slice(objects, func(i, j int) bool {
-				return drawableSortKey476160(objects[i], player)-drawableSortKey476160(objects[j], player) < 0
+				return drawableDepthKey_476160(objects[i], player)-drawableDepthKey_476160(objects[j], player) < 0
 			})
 			sort.Slice(walls, func(i, j int) bool {
 				return legacy.WallDepthForPlayer_476080(walls[i].C()) < legacy.WallDepthForPlayer_476080(walls[j].C())

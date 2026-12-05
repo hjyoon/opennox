@@ -43,7 +43,7 @@ func TestDrawableSortKey4761B0(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			*dirX, *dirY = test.x, test.y
-			if got := drawableSortKey4761B0(dr, test.player); got != test.want {
+			if got := doorDrawableDepth_4761B0(dr, test.player); got != test.want {
 				t.Fatalf("sort key = %d, want %d", got, test.want)
 			}
 		})
@@ -90,7 +90,7 @@ func TestDrawableSort476160PreservesNativePointers(t *testing.T) {
 	}
 
 	signedZ := &client.Drawable{PosVec: image.Pt(0, 20), Elevation: 0xffff}
-	if got := drawableSortKey476160(signedZ, player); got != 19 {
+	if got := drawableDepthKey_476160(signedZ, player); got != 19 {
 		t.Fatalf("signed Z sort key = %d, want 19", got)
 	}
 	runtime.KeepAlive(dr)

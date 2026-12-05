@@ -29,47 +29,49 @@ const (
 	crownDrawableTypeIndexOffset_6E0094    = 0x6E0094 - 0x5D4594 // GAME.EXE 0047582F caches the Crown type index.
 )
 
-func (c *Client) Nox_drawable_find(pt image.Point, r int) *client.Drawable {
-	xs := (pt.X - r) / client.DrawableSpatialCellSize
-	if xs < 0 {
-		xs = 0
+// Nox_drawable_find searches the cells around the world point for a visible
+// drawable. GAME.EXE 0049ABF0 starts at PE32 file offset 0x09ABF0.
+func (c *Client) Nox_drawable_find(worldPoint image.Point, radius int) *client.Drawable {
+	minColumn := (worldPoint.X - radius) / client.DrawableSpatialCellSize
+	if minColumn < 0 {
+		minColumn = 0
 	}
-	ys := (pt.Y - r) / client.DrawableSpatialCellSize
-	if ys < 0 {
-		ys = 0
+	minRow := (worldPoint.Y - radius) / client.DrawableSpatialCellSize
+	if minRow < 0 {
+		minRow = 0
 	}
-	xe := (pt.X + r) / client.DrawableSpatialCellSize
-	if xe >= c.Objs.Index2DSize {
-		xe = c.Objs.Index2DSize - 1
+	maxColumn := (worldPoint.X + radius) / client.DrawableSpatialCellSize
+	if maxColumn >= c.Objs.SpatialGridSide_7122B0 {
+		maxColumn = c.Objs.SpatialGridSide_7122B0 - 1
 	}
-	ye := (pt.Y + r) / client.DrawableSpatialCellSize
-	if ye >= c.Objs.Index2DSize {
-		ye = c.Objs.Index2DSize - 1
+	maxRow := (worldPoint.Y + radius) / client.DrawableSpatialCellSize
+	if maxRow >= c.Objs.SpatialGridSide_7122B0 {
+		maxRow = c.Objs.SpatialGridSide_7122B0 - 1
 	}
 	var (
-		out *client.Drawable
-		min = -1
-		r2  = r * r
+		nearest                *client.Drawable
+		nearestDistanceSquared = -1
+		radiusSquared          = radius * radius
 	)
-	for y := ys; y <= ye; y++ {
-		for x := xs; x <= xe; x++ {
-			for dr := c.Objs.Index2D[x][y]; dr != nil; dr = dr.NextSpatialDrawable() {
-				if !c.DrawableInSight_4984B0(dr) {
+	for row := minRow; row <= maxRow; row++ {
+		for column := minColumn; column <= maxColumn; column++ {
+			for drawable := c.Objs.SpatialCells_7122AC[column][row]; drawable != nil; drawable = drawable.NextSpatialDrawable() {
+				if !c.DrawableInSight_4984B0(drawable) {
 					continue
 				}
-				dp := pt.Sub(dr.Pos())
-				d2 := dp.X*dp.X + dp.Y*dp.Y
-				if d2 >= r2 {
+				delta := worldPoint.Sub(drawable.Pos())
+				distanceSquared := delta.X*delta.X + delta.Y*delta.Y
+				if distanceSquared >= radiusSquared {
 					continue
 				}
-				if min < 0 || d2 < min {
-					min = d2
-					out = dr
+				if nearestDistanceSquared < 0 || distanceSquared < nearestDistanceSquared {
+					nearestDistanceSquared = distanceSquared
+					nearest = drawable
 				}
 			}
 		}
 	}
-	return out
+	return nearest
 }
 
 func (c *Client) drawPreFloorSprites_4745F0(vp *noxrender.Viewport) {
@@ -445,36 +447,40 @@ func (c *Client) drawOverlaySprites_475FE0(vp *noxrender.Viewport) {
 	c.OverlayDrawables = c.OverlayDrawables[:0]
 }
 
-func drawableSortKey4761B0(dr, player *client.Drawable) int32 {
-	dirOff := uintptr(dr.AngleOrIdleState) * 8
-	dirX := memmap.Int32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+dirOff)
-	dirY := memmap.Int32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+4+dirOff)
-	y := int32(dr.PosVec.Y)
-	if player == nil {
-		return y + dirY/2
+// doorDrawableDepth_4761B0 selects an end of the door according to which
+// side the local player occupies. GAME.EXE uses the midpoint with no player.
+func doorDrawableDepth_4761B0(door, localPlayer *client.Drawable) int32 {
+	directionOffset := uintptr(door.AngleOrIdleState) * 8
+	directionX := memmap.Int32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+directionOffset)
+	directionY := memmap.Int32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+4+directionOffset)
+	doorY := int32(door.PosVec.Y)
+	if localPlayer == nil {
+		return doorY + directionY/2
 	}
 
-	cross := (int32(player.PosVec.Y)-y)*dirX -
-		(int32(player.PosVec.X)-int32(dr.PosVec.X))*dirY
-	if dirX < 0 {
-		cross = -cross
+	sideOfDoor := (int32(localPlayer.PosVec.Y)-doorY)*directionX -
+		(int32(localPlayer.PosVec.X)-int32(door.PosVec.X))*directionY
+	if directionX < 0 {
+		sideOfDoor = -sideOfDoor
 	}
-	endY := y + dirY
-	if cross < 0 {
-		if endY > y {
+	endY := doorY + directionY
+	if sideOfDoor < 0 {
+		if endY > doorY {
 			return endY
 		}
-	} else if endY <= y {
+	} else if endY <= doorY {
 		return endY
 	}
-	return y
+	return doorY
 }
 
-func drawableSortKey476160(dr, player *client.Drawable) int32 {
-	if byte(dr.ObjClass)&0x80 == 0 {
-		return int32(dr.PosVec.Y) + int32(int16(dr.Elevation))
+// drawableDepthKey_476160 computes the key used by the original comparator
+// at PE32 file offset 0x076160. It reads the signed elevation at 0047617A.
+func drawableDepthKey_476160(drawable, localPlayer *client.Drawable) int32 {
+	if !drawable.Class().Has(object.ClassDoor) {
+		return int32(drawable.PosVec.Y) + int32(int16(drawable.Elevation))
 	}
-	return drawableSortKey4761B0(dr, player)
+	return doorDrawableDepth_4761B0(drawable, localPlayer)
 }
 
 type drawDepthOrder[T any] struct {
@@ -504,7 +510,7 @@ func (c *Client) sortWorldDrawQueues() {
 	if len(objects) > 1 {
 		player := c.ClientPlayerUnit()
 		for i, obj := range objects {
-			c.drawDepths[i] = drawableSortKey476160(obj, player)
+			c.drawDepths[i] = drawableDepthKey_476160(obj, player)
 		}
 		sort.Sort(drawDepthOrder[*client.Drawable]{items: objects, depths: c.drawDepths[:len(objects)]})
 	}

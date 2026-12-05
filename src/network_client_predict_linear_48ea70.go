@@ -141,7 +141,7 @@ func clientPredictLinearPosition4CA540(dr *client.Drawable, frame uint32) image.
 
 func updateClientPredictLinearNative4CA540(vp *noxrender.Viewport, dr *client.Drawable, hooks clientPredictLinearUpdateHooks4CA540) int {
 	pos := clientPredictLinearPosition4CA540(dr, hooks.frame())
-	if pos.X > 0 && pos.Y > 0 && pos.X < 5888 && pos.Y < 5888 {
+	if pos.X > 0 && pos.Y > 0 && pos.X < client.DrawableWorldLimit && pos.Y < client.DrawableWorldLimit {
 		hooks.move(dr, pos.X, pos.Y)
 		screen := dr.PosVec
 		if vp != nil {

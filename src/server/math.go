@@ -48,10 +48,10 @@ func pointDistanceSquared53(a, b types.Pointf) float64 {
 	return add(mul(dy, dy), mul(dx, dx))
 }
 
-func PointOnTheLine(p1, p2 types.Pointf, a2 types.Pointf) (out types.Pointf, ok bool) {
-	line := types.Rectf{Min: p1, Max: p2}
-	ok = PointOnTheLineInto(&line, a2, &out)
-	return out, ok
+func PointOnTheLine(start, end, point types.Pointf) (projection types.Pointf, inside bool) {
+	segment := types.Rectf{Min: start, Max: end}
+	inside = PointOnTheLineInto(&segment, point, &projection)
+	return projection, inside
 }
 
 var doorWallTable = []image.Point{

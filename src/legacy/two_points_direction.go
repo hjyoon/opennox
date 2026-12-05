@@ -63,6 +63,6 @@ func Nox_server_testTwoPointsAndDirection_4E6E50(p1 types.Pointf, dir int16, p2 
 	return int(twoPointsAndDirection4E6E50(p1, int32(dir), p2))
 }
 
-func Nox_xxx_math_509EA0(a1 int) int {
-	return int(server.DirectionOctant509EA0(int32(a1)))
+func Nox_xxx_math_509EA0(direction int) int {
+	return int(server.DirectionOctant509EA0(int32(direction)))
 }

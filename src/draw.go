@@ -421,27 +421,6 @@ func (c *Client) updateFloorLightRamp(cell image.Point) {
 	}
 }
 
-func nox_xxx_setupSomeVideo_47FEF0() {
-	*memmap.PtrPtr(0x973F18, 7716) = legacy.Get_sub_480250()
-	*memmap.PtrPtr(0x973F18, 5248) = legacy.Get_sub_480220()
-	*memmap.PtrUint32(0x5D4594, 2598128) = 0
-	*memmap.PtrUint32(0x5D4594, 2598160) = 0
-	*memmap.PtrUint32(0x5D4594, 2598132) = 0
-	*memmap.PtrUint32(0x5D4594, 2598136) = 0
-	*memmap.PtrUint32(0x5D4594, 2598168) = 0
-	*memmap.PtrUint32(0x5D4594, 2598144) = 0
-	*memmap.PtrUint32(0x5D4594, 2598176) = 0
-	*memmap.PtrUint32(0x5D4594, 2598152) = 0
-	*memmap.PtrUint32(0x5D4594, 2598184) = 0
-	*memmap.PtrUint32(0x5D4594, 2598124) = 7
-	*memmap.PtrUint32(0x5D4594, 2598156) = 2
-	*memmap.PtrUint32(0x5D4594, 2598164) = 5
-	*memmap.PtrUint32(0x5D4594, 2598140) = 8
-	*memmap.PtrUint32(0x5D4594, 2598172) = 3
-	*memmap.PtrUint32(0x5D4594, 2598148) = 8
-	*memmap.PtrUint32(0x5D4594, 2598180) = 3
-}
-
 // initFloorRasterTables_485F80 builds the diamond scanlines and the light interpolation table.
 func (c *Client) initFloorRasterTables_485F80() {
 	const tileRows = 2 * common.GridStep

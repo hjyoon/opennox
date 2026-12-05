@@ -32,19 +32,19 @@ func sub_47FCE0(descriptor *C.uint32_t, unused C.int) C.int {
 
 func init() {
 	renderVideoDescriptorIdentity = C.sub_47FCE0
-	renderPixelConvertPack = C.sub_480250
-	renderPixelConvertUnpack = C.sub_480220
+	rgb565PackCallback_480250 = C.sub_480250
+	rgb565UnpackCallback_480220 = C.sub_480220
 }
 
 //export sub_480220
 func sub_480220(rgb *C.uint8_t, packed *C.uint8_t) *C.uint8_t {
-	unpackRenderPixel((*[3]byte)(unsafe.Pointer(rgb)), (*[2]byte)(unsafe.Pointer(packed)))
+	unpackRGB565ToBGR_480220((*[3]byte)(unsafe.Pointer(rgb)), (*[2]byte)(unsafe.Pointer(packed)))
 	return packed
 }
 
 //export sub_480250
 func sub_480250(rgb *C.uint8_t, packed *C.uint16_t) *C.uint16_t {
-	packRenderPixel((*[3]byte)(unsafe.Pointer(rgb)), (*[2]byte)(unsafe.Pointer(packed)))
+	packBGRToRGB565_480250((*[3]byte)(unsafe.Pointer(rgb)), (*[2]byte)(unsafe.Pointer(packed)))
 	return packed
 }
 

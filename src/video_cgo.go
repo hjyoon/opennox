@@ -345,7 +345,7 @@ func recreateRenderTarget(sz image.Point) error {
 	c.Nox_client_setCursorType(previousCursor)
 	setSoftwareCursorVisible_48B3E0(wasCursorVisible)
 	c.r.ClearScreen(c.r.Data().BgColor())
-	nox_xxx_setupSomeVideo_47FEF0()
+	legacy.InitRGB565PixelConversion_47FEF0()
 	legacy.SwapRenderClipFlag_49F6D0(1)
 	c.r.SetFullRenderClip_437290()
 	*memmap.PtrUint32(0x973F18, 6060) = uint32(2 * sz.X * sz.Y)

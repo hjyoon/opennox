@@ -76,28 +76,46 @@ func (c *Client) Nox_drawable_find(worldPoint image.Point, radius int) *client.D
 	return nearest
 }
 
-func (c *Client) drawPreFloorSprites_4745F0(vp *noxrender.Viewport) {
-	for _, dr := range c.PreFloorDrawables {
-		c.drawCreatureBackEffects_4746C0(vp, dr)
-		if !c.DrawableInSight_4984B0(dr) {
+// drawableStatusShinySpot is tested at GAME.EXE 0047464F, 00475D89 and 00475F67.
+const drawableStatusShinySpot = 0x40
+
+// drawPreFloorSprites_4745F0 stamps the visible pre-floor sprites and draws
+// their effects. GAME.EXE PE32 file offset 0x0745F0.
+func (c *Client) drawPreFloorSprites_4745F0(viewport *noxrender.Viewport) {
+	for _, drawable := range c.PreFloorDrawables {
+		c.drawCreatureBackEffects_4746C0(viewport, drawable)
+		if !c.DrawableInSight_4984B0(drawable) {
 			continue
 		}
-		dr.PreviouslyVisible = 1
-		legacy.StampDrawableIntoFloor_476AE0(vp, dr)
-		if dr.XStatus()&0x40 != 0 {
-			legacy.DrawShinySpot_4C4F40(vp, dr)
-		}
-		c.drawCreatureFrontEffects_474E60(vp, dr)
-		legacy.DrawDrawableTrails_495BB0(dr, vp)
-		if noxflags.HasEngine(noxflags.EngineShowExtents) {
-			nox_thing_debug_draw(vp, dr)
-		}
-		dr.OnVisibleSightBoundary = 0
-		if dr.FadingFromSight == 0 && dr.HiddenByServer == 0 {
-			dr.LastVisibleDrawFrame = c.srv.Frame()
-		}
+		drawable.PreviouslyVisible = 1
+		legacy.StampDrawableIntoFloor_476AE0(viewport, drawable)
+		c.drawVisibleSpriteEffects_474646(viewport, drawable)
+		c.finishQueuedSpriteDraw_474681(drawable)
 	}
 	c.PreFloorDrawables = c.PreFloorDrawables[:0]
+}
+
+// drawVisibleSpriteEffects_474646 follows the sprite's stamp or draw call.
+// GAME.EXE PE32 file offsets 0x074646 and 0x075F5E.
+func (c *Client) drawVisibleSpriteEffects_474646(viewport *noxrender.Viewport, drawable *client.Drawable) {
+	if drawable.XStatus()&drawableStatusShinySpot != 0 {
+		legacy.DrawShinySpot_4C4F40(viewport, drawable)
+	}
+	c.drawCreatureFrontEffects_474E60(viewport, drawable)
+	legacy.DrawDrawableTrails_495BB0(drawable, viewport)
+	if noxflags.HasEngine(noxflags.EngineShowExtents) {
+		nox_thing_debug_draw(viewport, drawable)
+	}
+}
+
+// finishQueuedSpriteDraw_474681 clears the sight-boundary marker and records
+// the current scene frame for a visible, non-fading sprite. GAME.EXE PE32
+// file offsets 0x074681, 0x075F99 and 0x076039.
+func (c *Client) finishQueuedSpriteDraw_474681(drawable *client.Drawable) {
+	drawable.OnVisibleSightBoundary = 0
+	if drawable.FadingFromSight == 0 && drawable.HiddenByServer == 0 {
+		drawable.LastVisibleDrawFrame = c.srv.Frame()
+	}
 }
 
 func (c *Client) runClientFrame_435F80() bool {
@@ -417,44 +435,35 @@ func (c *Client) nox_client_maybeDrawFrontWalls(vp *noxrender.Viewport) { // nox
 	c.FrontWalls = c.FrontWalls[:0]
 }
 
-func (c *Client) drawPreWallSprites_475F10(vp *noxrender.Viewport) {
-	for _, dr := range c.PreWallDrawables {
-		c.drawCreatureBackEffects_4746C0(vp, dr)
-		if !c.DrawableInSight_4984B0(dr) {
+// drawPreWallSprites_475F10 draws visible sprites from the pre-wall queue.
+// GAME.EXE PE32 file offset 0x075F10.
+func (c *Client) drawPreWallSprites_475F10(viewport *noxrender.Viewport) {
+	for _, drawable := range c.PreWallDrawables {
+		c.drawCreatureBackEffects_4746C0(viewport, drawable)
+		if !c.DrawableInSight_4984B0(drawable) {
 			continue
 		}
-		dr.PreviouslyVisible = 1
-		c.callDrawableDraw4B6B80(dr, vp)
-		if dr.XStatus()&0x40 != 0 {
-			legacy.DrawShinySpot_4C4F40(vp, dr)
-		}
-		c.drawCreatureFrontEffects_474E60(vp, dr)
-		legacy.DrawDrawableTrails_495BB0(dr, vp)
-		if noxflags.HasEngine(noxflags.EngineShowExtents) {
-			nox_thing_debug_draw(vp, dr)
-		}
-		dr.OnVisibleSightBoundary = 0
-		if dr.FadingFromSight == 0 && dr.HiddenByServer == 0 {
-			dr.LastVisibleDrawFrame = c.srv.Frame()
-		}
+		drawable.PreviouslyVisible = 1
+		c.callDrawableDraw4B6B80(drawable, viewport)
+		c.drawVisibleSpriteEffects_474646(viewport, drawable)
+		c.finishQueuedSpriteDraw_474681(drawable)
 	}
 	c.PreWallDrawables = c.PreWallDrawables[:0]
 }
 
-func (c *Client) drawOverlaySprites_475FE0(vp *noxrender.Viewport) {
-	for _, dr := range c.OverlayDrawables {
-		if !c.DrawableInSight_4984B0(dr) {
+// drawOverlaySprites_475FE0 draws visible overlay sprites after the world
+// pass. GAME.EXE PE32 file offset 0x075FE0.
+func (c *Client) drawOverlaySprites_475FE0(viewport *noxrender.Viewport) {
+	for _, drawable := range c.OverlayDrawables {
+		if !c.DrawableInSight_4984B0(drawable) {
 			continue
 		}
-		dr.PreviouslyVisible = 1
-		c.callDrawableDraw4B6B80(dr, vp)
+		drawable.PreviouslyVisible = 1
+		c.callDrawableDraw4B6B80(drawable, viewport)
 		if noxflags.HasEngine(noxflags.EngineShowExtents) {
-			nox_thing_debug_draw(vp, dr)
+			nox_thing_debug_draw(viewport, drawable)
 		}
-		dr.OnVisibleSightBoundary = 0
-		if dr.FadingFromSight == 0 && dr.HiddenByServer == 0 {
-			dr.LastVisibleDrawFrame = c.srv.Frame()
-		}
+		c.finishQueuedSpriteDraw_474681(drawable)
 	}
 	c.OverlayDrawables = c.OverlayDrawables[:0]
 }
@@ -536,10 +545,7 @@ func (c *Client) sortWorldDrawQueues() {
 }
 
 func (c *Client) drawDepthSortedWorld_475810(vp *noxrender.Viewport) {
-	const (
-		staleCreatureFrames     = 5    // GAME.EXE 00475D21 limits how long to draw remote units without a position update.
-		drawableStatusShinySpot = 0x40 // GAME.EXE 00475D89 enables the shiny spot pass.
-	)
+	const staleCreatureFrames = 5 // GAME.EXE 00475D21 limits remote units without a position update.
 	c.sortWorldDrawQueues()
 	objects := c.DrawableQueue
 	walls := c.DepthSortedWalls

@@ -10,31 +10,39 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
-func DrawShinySpot_4C4F40(vp *noxrender.Viewport, dr *client.Drawable) {
-	drawShinySpot_4C4F40(vp, dr)
+func DrawShinySpot_4C4F40(viewport *noxrender.Viewport, drawable *client.Drawable) {
+	drawShinySpot_4C4F40(viewport, drawable)
 }
 
 func DrawDrawableTrails_495BB0(dr *client.Drawable, vp *noxrender.Viewport) {
 	drawDrawableTrails_495BB0(dr, vp)
 }
 
-func drawShinySpot_4C4F40(vp *noxrender.Viewport, dr *client.Drawable) int16 {
-	animationCache := memmap.PtrPtr(0x5D4594, 1321524) // GAME.EXE 00716FC8.
-	ref := AsImageRefP(*animationCache)
-	if ref == nil {
-		ref = Nox_xxx_gLoadAnim("ShinySpot")
-		*animationCache = ref.C()
+// drawShinySpot_4C4F40 plays a brief shine at the drawable's signed height.
+// GAME.EXE PE32 file offset 0x0C4F40.
+func drawShinySpot_4C4F40(viewport *noxrender.Viewport, drawable *client.Drawable) int16 {
+	const shinySpotAnimationOffset_716FC8 = 0x716FC8 - 0x5D4594
+	const shinySpotCenterOffset = 64
+	animationCache := memmap.PtrPtr(0x5D4594, shinySpotAnimationOffset_716FC8)
+	animationRef := AsImageRefP(*animationCache)
+	if animationRef == nil {
+		animationRef = Nox_xxx_gLoadAnim("ShinySpot")
+		*animationCache = animationRef.C()
 	}
-	anim := ref.Animation()
-	count := uint32(anim.FrameCount)
-	period := 8 * count
-	animationTick := gameFrame() + dr.RawNetCode()
-	frame := (animationTick % period) >> 1
-	if frame < count {
-		screen := vp.ToScreenPos(dr.Pos())
-		pos := image.Pt(int(int32(screen.X)-64), int(int32(screen.Y)-int32(dr.SpriteZOffset)-int32(dr.Z())-64))
+	animation := animationRef.Animation()
+	frameCount := uint32(animation.FrameCount)
+	period := 8 * frameCount
+	animationTick := gameFrame() + drawable.RawNetCode()
+	frameIndex := (animationTick % period) >> 1
+	if frameIndex < frameCount {
+		screen := viewport.ToScreenPos(drawable.Pos())
+		spriteDrawOffset := int32(int16(drawable.SpriteZOffset))
+		drawPosition := image.Pt(
+			int(int32(screen.X)-shinySpotCenterOffset),
+			int(int32(screen.Y)-spriteDrawOffset-int32(drawable.Z())-shinySpotCenterOffset),
+		)
 		render := GetClient().R2()
-		render.DrawImageAt(render.GetBag().AsImage(anim.Images()[frame]), pos)
+		render.DrawImageAt(render.GetBag().AsImage(animation.Images()[frameIndex]), drawPosition)
 	}
 	return int16(animationTick / period)
 }

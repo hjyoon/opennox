@@ -1005,9 +1005,9 @@ func (s *Drawable) HasTeam() bool {
 	return s.TeamVal.Has()
 }
 
-// Z returns the packed elevation word as an unsigned value in an int.
+// Z sign-extends the packed elevation word as GAME.EXE does at PE32 file offset 0x074D6D.
 func (s *Drawable) Z() int {
-	return int(s.Elevation)
+	return int(int16(s.Elevation))
 }
 
 func (s *Drawable) SetActive() { // Nox_xxx_spriteSetActiveMB_45A990_drawable

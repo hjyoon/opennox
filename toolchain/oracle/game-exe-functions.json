@@ -5215,6 +5215,27 @@
       "purpose": "Continues through the visible samples, then uses the first hidden column to tighten the right clipping bound. PE32 file offset 0x0C46F0."
     },
     {
+      "name": "drawShinySpot_4C4F40",
+      "address": "0x004C4F40",
+      "size": 141,
+      "sha256": "d72c8d01ad00d7bb0338b00235578fb161756e1a39115364957790c8a2b7f319",
+      "purpose": "Loads and caches ShinySpot at 00716FC8. Selects its animation frame using the scene frame and drawable network code and draws it with the signed height offsets. PE32 file offset 0x0C4F40."
+    },
+    {
+      "name": "selectShinySpotAnimationFrame_4C4F5B",
+      "address": "0x004C4F5B",
+      "size": 48,
+      "sha256": "716c940934bd9085529d19c25b5de6ba1e4ac707485474a57e7ae84569a4b5d5",
+      "purpose": "Uses the unsigned wrapped frame plus network code modulo eight times the frame count. Divides the remainder by two and draws only while that index is below the frame count. PE32 file offset 0x0C4F5B."
+    },
+    {
+      "name": "shinySpotScreenPosition_4C4F8F",
+      "address": "0x004C4F8F",
+      "size": 42,
+      "sha256": "2ec3065e6ce392b45b0d849cb4dcf9a27ffc03f8bd5c477e6ba799b81fd2e8b7",
+      "purpose": "Subtracts sign-extended PE32 words at drawable +0x6A and +0x68 from the viewport-mapped Y. Centers the image by subtracting 64 on each axis. PE32 file offset 0x0C4F8F."
+    },
+    {
       "name": "enqueueSentryRay_4C5020",
       "address": "0x004C5020",
       "size": 41,
@@ -24906,6 +24927,41 @@
       "purpose": "Complete original class-stat calculation and actual float getter:458contexts x4FPcontrols=1832root+29312getter calls,75executedentries,oneexcluded declared lookup pointer service. Full332Broot/36Bgetter and16keys/zero constant independently rehashed. OriginalFMUL/FSTPS executes; no FP substitutes. Sixstock-derived/432finiteedges/16missingkeys/4signedzero controls. Default multipliers are declared, not ordinary Solo initialization evidence."
     },
     {
+      "name": "drawPreWallSprites_475F10",
+      "address": "0x00475F10",
+      "size": 204,
+      "sha256": "735231c076524e0017c7249cea812b5e59a0342ba61ec091ccf3879ad1d5586a",
+      "purpose": "Walks the pre-wall queue. Draws back effects before the sight check, calls the drawable's draw function and draws visible sprite effects. PE32 file offset 0x075F10."
+    },
+    {
+      "name": "drawPreWallVisibleSpriteEffects_475F5E",
+      "address": "0x00475F5E",
+      "size": 59,
+      "sha256": "e44e328a380c4fb0049cc25fa8c97d6d835a83606d10854aa4747691e2f18882",
+      "purpose": "Draws the shine when the original drawable flag is set, then the front effects, trails and any enabled debug extents. PE32 file offset 0x075F5E."
+    },
+    {
+      "name": "finishPreWallSpriteDraw_475F99",
+      "address": "0x00475F99",
+      "size": 42,
+      "sha256": "8dfbae7b611856e1e8b3755b5eaad4c6977572a2fd3bba08873184af538c0f98",
+      "purpose": "Clears the sight-boundary flag and records the scene frame for a visible drawable with neither fade nor server-hidden state. PE32 file offset 0x075F99."
+    },
+    {
+      "name": "drawOverlaySprites_475FE0",
+      "address": "0x00475FE0",
+      "size": 152,
+      "sha256": "2de40fdd9ab5efc5bb6c8556f3067a43b06a2a36cf22b924eea54198707d0fbc",
+      "purpose": "Tests sight, sets the previously-visible marker and calls each visible overlay's draw function. Draws the optional extents and finalizes visibility. PE32 file offset 0x075FE0."
+    },
+    {
+      "name": "finishOverlaySpriteDraw_476039",
+      "address": "0x00476039",
+      "size": 42,
+      "sha256": "8dfbae7b611856e1e8b3755b5eaad4c6977572a2fd3bba08873184af538c0f98",
+      "purpose": "Clears the sight-boundary flag and conditionally records the scene frame after the visible overlay sprite. PE32 file offset 0x076039."
+    },
+    {
       "name": "stampDrawableIntoFloor_476AE0",
       "address": "0x00476AE0",
       "size": 641,
@@ -26185,6 +26241,97 @@
       "size": 330,
       "sha256": "37e57cafcd10b45888313a563149e8db8a77d0fbb3503a144e2cd41890d17133",
       "purpose": "Complete330-byte raw sprite sender: actual unit code first, ordered preloaded DWORD type caches, exact BYTE state reads, native cached-update shaft link and recipient pointer, important/kind1 publication and special fallback return0; excludes6 alignment NOPs. Three service bodies remain declared boundaries."
+    },
+    {
+      "name": "drawPreFloorSprites_4745F0",
+      "address": "0x004745F0",
+      "size": 208,
+      "sha256": "ca4c14a018c842f75cf63d32e1b6b43b9d782943efcef8f0b4340b10ae7b30d1",
+      "purpose": "Selects the floor stamp by display format and walks the pre-floor queue. Draws the back effects, checks sight, stamps the sprite and draws its front effects before updating visibility. PE32 file offset 0x0745F0."
+    },
+    {
+      "name": "preFloorSpriteSightGate_474605",
+      "address": "0x00474605",
+      "size": 51,
+      "sha256": "154ce2e44a871583d2ffa97473ad9cdd3dc004683c26bec848ebbc73d0b5a244",
+      "purpose": "Walks entries at 006E00B4 using the count at 006E00B8. Draws back effects before testing the current drawable against sight. PE32 file offset 0x074605."
+    },
+    {
+      "name": "stampPreviouslyVisibleSprite_474638",
+      "address": "0x00474638",
+      "size": 14,
+      "sha256": "dc190e1f076581483fa314b25af75eed883122893592361c8e3f3dcb58ac88a7",
+      "purpose": "Sets the drawable's previously-visible flag at PE32 +0x1E4 before calling the selected floor stamp. PE32 file offset 0x074638."
+    },
+    {
+      "name": "drawVisibleSpriteEffects_474646",
+      "address": "0x00474646",
+      "size": 59,
+      "sha256": "620d63d2f163fefee921271f5f54a692e516ba4fded9d8774614d8e8fd4410e3",
+      "purpose": "Checks bit 0x40 at drawable +0x118 for the shine, then draws the front effects, trails and any enabled debug extents. PE32 file offset 0x074646."
+    },
+    {
+      "name": "finishQueuedSpriteDraw_474681",
+      "address": "0x00474681",
+      "size": 41,
+      "sha256": "3700bc2d33287f99f5a581deba1d5b9894b020fb3fbbca55ff5d629452c48851",
+      "purpose": "Clears the sight-boundary marker at +0x84. Copies the current frame to +0x154 if the fading and server-hidden fields at +0x1E0 and +0x1E8 are clear. PE32 file offset 0x074681."
+    },
+    {
+      "name": "drawProtectionOrbit_474BE0",
+      "address": "0x00474BE0",
+      "size": 481,
+      "sha256": "10ee80f8dd2b2adb284e082bce2d0a4ecce0eb84f3153193cfebb5bb39ff89e2",
+      "purpose": "Builds two opposing particles from the frame, drawable network code and phase. Selects the world-space drawing pass before applying the tilt and signed elevation. PE32 file offset 0x074BE0."
+    },
+    {
+      "name": "protectionOrbitPhase_474BF7",
+      "address": "0x00474BF7",
+      "size": 73,
+      "sha256": "a7dd2e3154735e9c9b56452535144ca0e9e99599622981fb8d4244be9f66229a",
+      "purpose": "Advances the phase by ten angle units per frame and network-code unit. Wraps the two particle angles to 256 units per turn. PE32 file offset 0x074BF7."
+    },
+    {
+      "name": "selectProtectionOrbitRadius_474C40",
+      "address": "0x00474C40",
+      "size": 24,
+      "sha256": "40ce3110df50bf1662efdd355c138f6e4f9d87ddca33ea59ad1a73f8bd71513a",
+      "purpose": "Selects binary32 0x3F800000 for a level orbit and 0x3F350481 for either tilted orbit. PE32 file offset 0x074C40."
+    },
+    {
+      "name": "protectionOrbitWorldPoint_474C58",
+      "address": "0x00474C58",
+      "size": 158,
+      "sha256": "338b71a830765b6d42583fe618f75ba7a1629fcc4580d057642681e4ba11e45d",
+      "purpose": "Scales the signed direction pair at 005B5E58, adds the signed world coordinate in x87 and stores it as binary32 before 00419A70. Uses the point six angle units behind the head for its tail. PE32 file offset 0x074C58."
+    },
+    {
+      "name": "protectionOrbitSegment_474D04",
+      "address": "0x00474D04",
+      "size": 163,
+      "sha256": "ca247624308d4709a6fe160b4aef4caf813e4888e03b2711ec1c980e9ebf8422",
+      "purpose": "Puts a particle behind the drawable when its converted world Y is less than the center Y. Applies the incline and height to both endpoints before dispatching the drawing primitive. PE32 file offset 0x074D04."
+    },
+    {
+      "name": "inclineProtectionOrbit_474D28",
+      "address": "0x00474D28",
+      "size": 60,
+      "sha256": "319429ff33fcacc9a19816270ca195296d3c3bef25e31d70469a60af0d23e7fa",
+      "purpose": "Computes the signed horizontal difference times 35 divided by twice the first direction's X. Reverses the difference for the second inclined effect. PE32 file offset 0x074D28."
+    },
+    {
+      "name": "applyProtectionOrbitElevation_474D64",
+      "address": "0x00474D64",
+      "size": 67,
+      "sha256": "e6d3eaa25345e6e889aca693bb68abac10fa3b47cd41844bba3cac975c623035",
+      "purpose": "Subtracts 20 and the sign-extended elevation word from both endpoint Y coordinates before calling 00474DD0. PE32 file offset 0x074D64."
+    },
+    {
+      "name": "drawProtectParticle_474DD0",
+      "address": "0x00474DD0",
+      "size": 140,
+      "sha256": "7e174d706adbb66e3c520f0932f14c02f9c22aa157792eb87223a21ef0f6e8bd",
+      "purpose": "Converts the orbit endpoints through the viewport. Draws a glow with radius 10 and brightness step 12, a point with radius 3 and a line to the tail. PE32 file offset 0x074DD0."
     },
     {
       "name": "nox_xxx_sprite_4756E0_drawable",
@@ -27978,7 +28125,7 @@
       "address": "0x005B5E58",
       "size": 2048,
       "sha256": "69f2eae1505c2e27de6bf104de077085994f00e4eb1d4ab3c68bd13916d7b079",
-      "purpose": "256 signed int32 X/Y direction-vector pairs quantized by nox_xxx_xferIndexedDirection_509E20"
+      "purpose": "256 signed int32 X/Y direction pairs used by indexed direction transfer at 00509E20 and protection orbits at 00474C58. PE32 file offset 0x1B5E58."
     },
     {
       "name": "float_direction_vectors",

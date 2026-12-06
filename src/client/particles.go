@@ -5,18 +5,25 @@ import (
 	"image/color"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
+	"github.com/opennox/opennox/v1/server"
 )
 
-func (c *Client) drawProtectParticle(vp *noxrender.Viewport, part, tail image.Point, partCl, tailCl color.Color) { // nox_client_drawXxxProtectParticle_474DD0
-	part = vp.ToScreenPos(part)
-	tail = vp.ToScreenPos(tail)
+// tiltedProtectionOrbitRadius_474C44 is the original binary32 value 0x3F350481.
+const tiltedProtectionOrbitRadius_474C44 float32 = 0.70709997
 
-	c.r.DrawGlow_4B6720(part, partCl, 10, 12)
-	c.r.DrawPoint(part, 3, tailCl)
-	c.r.DrawLine(part, tail, tailCl)
+// drawProtectParticle_474DD0 draws a protection particle and its tail.
+// GAME.EXE PE32 file offset 0x074DD0.
+func (c *Client) drawProtectParticle_474DD0(viewport *noxrender.Viewport, particleWorld, tailWorld image.Point, glowColor, tailColor color.Color) {
+	particleScreen := viewport.ToScreenPos(particleWorld)
+	tailScreen := viewport.ToScreenPos(tailWorld)
+
+	c.r.DrawGlow_4B6720(particleScreen, glowColor, 10, 12)
+	c.r.DrawPoint(particleScreen, 3, tailColor)
+	c.r.DrawLine(particleScreen, tailScreen, tailColor)
 }
 
-func (c *Client) DrawProtectEffectDefault(vp *noxrender.Viewport, pos image.Point, dr *Drawable, phase, eff int, cl1, cl2 color.Color, back bool) { // nox_client_drawXxxProtect_474BE0
+func (c *Client) DrawProtectEffectDefault(viewport *noxrender.Viewport, center image.Point, drawable *Drawable, phase, effect int, glowColor, tailColor color.Color, back bool) {
 	opts := ProtectEffect{
 		Cnt:       2,
 		Height:    20,
@@ -24,18 +31,18 @@ func (c *Client) DrawProtectEffectDefault(vp *noxrender.Viewport, pos image.Poin
 		Phase:     phase,
 		Radius:    1.0,
 		TailLeng:  6,
-		GlowColor: cl1,
-		TailColor: cl2,
+		GlowColor: glowColor,
+		TailColor: tailColor,
 	}
-	switch eff {
+	switch effect {
 	case 1:
-		opts.Radius = 0.70709997
+		opts.Radius = tiltedProtectionOrbitRadius_474C44
 		opts.Angle = +35
 	case 2:
-		opts.Radius = 0.70709997
+		opts.Radius = tiltedProtectionOrbitRadius_474C44
 		opts.Angle = -35
 	}
-	c.drawProtectEffect(vp, pos, dr, opts, back)
+	c.drawProtectionOrbit_474BE0(viewport, center, drawable, opts, back)
 }
 
 type ProtectEffect struct {
@@ -50,61 +57,50 @@ type ProtectEffect struct {
 	TailColor color.Color
 }
 
-func intAngle(val, min, max int) int {
-	sz := max - min
-	for val < min {
-		val += sz
-	}
-	for val >= max {
-		val -= sz
-	}
-	return val
+// protectionOrbitWorldPoint_474C58 adds the center before the binary32 store
+// and signed X87 truncation. GAME.EXE PE32 file offset 0x074C58.
+func protectionOrbitWorldPoint_474C58(center image.Point, angle uint8, radius float32) image.Point {
+	direction := protectionOrbitDirections_5B5E58[angle]
+	x := legacycrt.Add53TowardZero(float64(int32(center.X)), float64(2*direction.X)*float64(radius))
+	y := legacycrt.Add53TowardZero(float64(int32(center.Y)), float64(2*direction.Y)*float64(radius))
+	return image.Pt(
+		int(server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(x))),
+		int(server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(y))),
+	)
 }
 
-func (c *Client) drawProtectEffect(vp *noxrender.Viewport, pos image.Point, dr *Drawable, opts ProtectEffect, back bool) { // nox_client_drawXxxProtect
-	frame := c.r.Frame()
-	phi := opts.Phase + opts.Speed*int(byte(frame)+byte(dr.RawNetCode()))
-	for i := 0; i < opts.Cnt; i++ {
-		// Calculate positions of two points on a (possibly inclined) orbit.
-		// These two points are used to draw a tiny vector, where the head is the particle, and the line is a tail.
-		ph1 := phi + (256/opts.Cnt)*i
-		ph2 := ph1 - opts.TailLeng
+// protectionOrbitSegment_474D04 selects the pass using the world Y coordinate
+// before applying the inclination and elevation. GAME.EXE PE32 file offset 0x074D04.
+func protectionOrbitSegment_474D04(center image.Point, elevation int, angle uint8, opts ProtectEffect, back bool) (particle, tail image.Point, visible bool) {
+	particle = protectionOrbitWorldPoint_474C58(center, angle, opts.Radius)
+	if (int32(particle.Y) < int32(center.Y)) != back {
+		return image.Point{}, image.Point{}, false
+	}
+	tail = protectionOrbitWorldPoint_474C58(center, angle-uint8(opts.TailLeng), opts.Radius)
+	verticalOffset := int32(opts.Angle) * (int32(center.X) - int32(particle.X)) / int32(2*protectionOrbitDirections_5B5E58[0].X)
+	verticalOffset -= int32(opts.Height + elevation)
+	particle.Y = int(int32(particle.Y) + verticalOffset)
+	tail.Y = int(int32(tail.Y) + verticalOffset)
+	return particle, tail, true
+}
 
-		ph1 = intAngle(ph1, 0, 256)
-		ph2 = intAngle(ph2, 0, 256)
-
-		rad := opts.Radius
-		part := image.Point{
-			X: int(2 * rad * float32(sincosTable16[ph1].X)),
-			Y: int(2 * rad * float32(sincosTable16[ph1].Y)),
+// drawProtectionOrbit_474BE0 advances the protection orbit using the scene
+// frame and the drawable net code. GAME.EXE PE32 file offset 0x074BE0.
+func (c *Client) drawProtectionOrbit_474BE0(viewport *noxrender.Viewport, center image.Point, drawable *Drawable, opts ProtectEffect, back bool) {
+	tick := uint8(c.r.Frame() + drawable.RawNetCode())
+	orbitAngle := uint8(opts.Phase + opts.Speed*int(tick))
+	for particleIndex := 0; particleIndex < opts.Cnt; particleIndex++ {
+		angle := orbitAngle + uint8((256/opts.Cnt)*particleIndex)
+		particle, tail, visible := protectionOrbitSegment_474D04(center, drawable.Z(), angle, opts, back)
+		if visible {
+			c.drawProtectParticle_474DD0(viewport, particle, tail, opts.GlowColor, opts.TailColor)
 		}
-
-		draw := false
-		if back {
-			draw = part.Y < pos.Y
-		} else {
-			draw = part.Y >= pos.Y
-		}
-		if !draw {
-			continue
-		}
-		tail := image.Point{
-			X: int(2 * rad * float32(sincosTable16[ph2].X)),
-			Y: int(2 * rad * float32(sincosTable16[ph2].Y)),
-		}
-		part = part.Add(pos)
-		tail = tail.Add(pos)
-
-		dy := opts.Angle * (pos.X - part.X) / (2 * sincosTable16[0].X)
-		dy -= opts.Height + dr.Z()
-		part.Y += dy
-		tail.Y += dy
-		c.drawProtectParticle(vp, part, tail, opts.GlowColor, opts.TailColor)
 	}
 }
 
-// sincosTable16 assumes circle radius of 16, and expects an angle in range [0,256).
-var sincosTable16 = []image.Point{
+// protectionOrbitDirections_5B5E58 holds the original 256 direction pairs
+// at radius 16. GAME.EXE PE32 file offset 0x1B5E58.
+var protectionOrbitDirections_5B5E58 = [...]image.Point{
 	{16, 0}, {16, 0}, {16, 1}, {16, 1}, {16, 2}, {16, 2}, {16, 2}, {16, 3},
 	{16, 3}, {16, 4}, {16, 4}, {15, 4}, {15, 5}, {15, 5}, {15, 5}, {15, 6},
 	{15, 6}, {15, 6}, {14, 7}, {14, 7}, {14, 8}, {14, 8}, {14, 8}, {14, 9},

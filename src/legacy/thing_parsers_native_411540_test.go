@@ -180,7 +180,7 @@ func TestThingParserMemfileAndPinned411540(t *testing.T) {
 			thingFixtureSeed411540(0, 0)
 			calls := 0
 			badOwner := false
-			pop := pushThingParserServices411540(&thingParserServices411540{Facade: func(p *server.TileDef) int32 {
+			pop := pushThingParserServices411540(&thingParserServices411540{FloorNeedsTexture: func(p *server.TileDef) int32 {
 				calls++
 				runtime.GC()
 				badOwner = p != thingTileOwner411540(0)
@@ -242,7 +242,7 @@ func TestThingParserLimitsAndServices411540(t *testing.T) {
 			scratch, drop := thingFixtureScratch411540()
 			defer drop()
 			calls, afterFirst := 0, 0
-			pop := pushThingParserServices411540(&thingParserServices411540{Audio: func(actual *binfile.MemFile, p unsafe.Pointer) int32 {
+			pop := pushThingParserServices411540(&thingParserServices411540{ReadAudioDefinition: func(actual *binfile.MemFile, p unsafe.Pointer) int32 {
 				calls++
 				if unsafe.Pointer(actual) != unsafe.Pointer(f) || p != unsafe.Pointer(&scratch[0]) {
 					return 0
@@ -302,23 +302,23 @@ func thingFixtureDirect411540(entry uint32, f *nox_memfile, p unsafe.Pointer) in
 	case 0x411540:
 		return readFloorDefinition_411540((*binfile.MemFile)(unsafe.Pointer(f)), p)
 	case 0x411850:
-		return thingReadEdgeNative411850((*binfile.MemFile)(unsafe.Pointer(f)), p)
+		return readFloorEdgeDefinition_411850((*binfile.MemFile)(unsafe.Pointer(f)), p)
 	case 0x414D40:
-		return thingSkipAudioNative414D40((*binfile.MemFile)(unsafe.Pointer(f)))
+		return skipAudioDefinitions_414D40((*binfile.MemFile)(unsafe.Pointer(f)))
 	case 0x414DB0:
-		return thingReadFloorNative414DB0((*binfile.MemFile)(unsafe.Pointer(f)))
+		return skipFloorDefinition_414DB0((*binfile.MemFile)(unsafe.Pointer(f)))
 	case 0x414E70:
-		return thingReadEdgeNative414E70((*binfile.MemFile)(unsafe.Pointer(f)), p)
+		return skipFloorEdgeDefinition_414E70((*binfile.MemFile)(unsafe.Pointer(f)), p)
 	case 0x414F60:
-		return thingReadWallNative414F60((*binfile.MemFile)(unsafe.Pointer(f)), p)
+		return skipWallDefinition_414F60((*binfile.MemFile)(unsafe.Pointer(f)), p)
 	case 0x415100:
-		return thingSkipSpellsNative415100((*binfile.MemFile)(unsafe.Pointer(f)))
+		return skipSpellDefinitions_415100((*binfile.MemFile)(unsafe.Pointer(f)))
 	case 0x415240:
-		return thingReadImageNative415240((*binfile.MemFile)(unsafe.Pointer(f)))
+		return skipImageResources_415240((*binfile.MemFile)(unsafe.Pointer(f)))
 	case 0x415320:
-		return thingReadAbilityNative415320((*binfile.MemFile)(unsafe.Pointer(f)))
+		return skipAbilityDefinitions_415320((*binfile.MemFile)(unsafe.Pointer(f)))
 	case 0x415660:
-		return thingReadAudioNative415660((*binfile.MemFile)(unsafe.Pointer(f)), p)
+		return readAudioDefinitions_415660((*binfile.MemFile)(unsafe.Pointer(f)), p)
 	default:
 		panic("thing fixture unknown entry")
 	}

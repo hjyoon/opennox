@@ -162,7 +162,7 @@ func mergeMapgenSubtileVariation(node *tileListNativeNode411350, edgeVariation i
 }
 
 func mapgenEdgeVariation(edge, variation int32) int32 {
-	size := memmap.Slice(0x85B3FC, uintptr(28696+60*edge))[:2]
+	size := memmap.Slice(0x85B3FC, uintptr(floorEdgeVariantExtentOffset_862414+floorEdgeDefinitionSizePE32*edge))[:2]
 	x, y := int32(size[0]), int32(size[1])
 	if x == 3 && y == 3 || variation == 0 {
 		return variation

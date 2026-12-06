@@ -1,579 +1,550 @@
 package legacy
 
 import (
+	"bytes"
 	"encoding/binary"
 	"runtime"
 	"unsafe"
 
+	"github.com/opennox/libs/color"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/server"
 )
 
-// Wire words remain little-endian DWORD4. Only the memfile owner/cursor and
-// tile/image sidecars are native pointers. Short reads consume available bytes
-// to end, return zero, and retain completed writes; there is no rollback.
+const (
+	thingDefinitionCountSize = 4
+	thingExternalImageIndex  = 0xFFFFFFFF
+	thingSectionEnd          = 0x454E4420 // "END "
+	thingAudioSettingsSize   = 9
+)
+
+// A failed read consumes the remaining input and retains writes made to
+// earlier fields. Legacy memfile offsets are relative to the archive start.
 type thingParserCursor struct {
-	f  *binfile.MemFile
-	ok bool
+	file  *binfile.MemFile
+	valid bool
 }
 
-func newThingParserCursor(f *binfile.MemFile) *thingParserCursor {
-	_, ok := f.CheckedOffset()
-	return &thingParserCursor{f: f, ok: ok}
+func newThingParserCursor(file *binfile.MemFile) *thingParserCursor {
+	_, valid := file.CheckedOffset()
+	return &thingParserCursor{file: file, valid: valid}
 }
 
-func (s *thingParserCursor) take(n int) []byte {
-	if !s.ok {
+func (cursor *thingParserCursor) take(size int) []byte {
+	if !cursor.valid {
 		return nil
 	}
-	data := s.f.Data()
-	if n < 0 || n > len(data) {
-		s.ok = false
-		s.f.Skip(len(data))
+	remaining := cursor.file.Data()
+	if size < 0 || size > len(remaining) {
+		cursor.valid = false
+		cursor.file.Skip(len(remaining))
 		return nil
 	}
-	if n == 0 {
+	if size == 0 {
 		return nil
 	}
-	s.f.Skip(n)
-	return data[:n]
+	cursor.file.Skip(size)
+	return remaining[:size]
 }
-func (s *thingParserCursor) skip(n int) { s.take(n) }
-func (s *thingParserCursor) u8() byte {
-	b := s.take(1)
-	if !s.ok {
+
+func (cursor *thingParserCursor) skip(size int) { cursor.take(size) }
+
+func (cursor *thingParserCursor) u8() byte {
+	field := cursor.take(1)
+	if !cursor.valid {
 		return 0
 	}
-	return b[0]
+	return field[0]
 }
-func (s *thingParserCursor) i16() int16 {
-	b := s.take(2)
-	if !s.ok {
+
+func (cursor *thingParserCursor) i16() int16 {
+	field := cursor.take(2)
+	if !cursor.valid {
 		return 0
 	}
-	return int16(binary.LittleEndian.Uint16(b))
+	return int16(binary.LittleEndian.Uint16(field))
 }
-func (s *thingParserCursor) u32() uint32 {
-	b := s.take(4)
-	if !s.ok {
+
+func (cursor *thingParserCursor) u32() uint32 {
+	field := cursor.take(4)
+	if !cursor.valid {
 		return 0
 	}
-	return binary.LittleEndian.Uint32(b)
+	return binary.LittleEndian.Uint32(field)
 }
-func (s *thingParserCursor) alignedByte() byte {
-	if !s.ok {
+
+func (cursor *thingParserCursor) alignedCount() byte {
+	if !cursor.valid {
 		return 0
 	}
-	off, _ := s.f.CheckedOffset()
-	s.skip((-off) & 7)
-	b := s.take(8)
-	if !s.ok {
+	const wordSize = 8
+	offset, _ := cursor.file.CheckedOffset()
+	cursor.skip((-offset) & (wordSize - 1))
+	countWord := cursor.take(wordSize)
+	if !cursor.valid {
 		return 0
 	}
-	return b[0]
+	return countWord[0]
 }
-func (s *thingParserCursor) stringSkip() {
-	n := s.u8()
-	if s.ok {
-		s.skip(int(n))
+
+func (cursor *thingParserCursor) skipString8() {
+	length := cursor.u8()
+	cursor.skip(int(length))
+}
+
+func (cursor *thingParserCursor) skipImageReference() {
+	imageIndex := cursor.u32()
+	if imageIndex == thingExternalImageIndex {
+		cursor.skip(1) // External image type.
+		cursor.skipString8()
 	}
 }
-func (s *thingParserCursor) imageRef() {
-	v := s.u32()
-	if !s.ok {
-		return
-	}
-	if v == 0xffffffff {
-		s.skip(1)
-		s.stringSkip()
-	}
+
+func (cursor *thingParserCursor) copyString8(scratch unsafe.Pointer, terminate bool) bool {
+	length := cursor.u8()
+	text := cursor.take(int(length))
+	return cursor.valid && copyThingParserScratch(scratch, text, terminate)
 }
-func (s *thingParserCursor) result(v bool) int32 {
-	if s.ok && v {
+
+func (cursor *thingParserCursor) readEndMarker() int32 {
+	if marker := cursor.u32(); cursor.valid && marker == thingSectionEnd {
 		return 1
 	}
 	return 0
 }
 
-// The unchanged public buffer ABI requires at least 256 writable bytes, as its
-// BYTE lengths can request 255+NUL. Existing Go callers supply 256 KiB. No Go
-// pointer is reconstructed from a wire DWORD. Empty nonterminated copies are lazy.
-func thingParserScratch(p unsafe.Pointer, data []byte, nul bool) bool {
-	n := len(data)
-	if nul {
-		n++
+// The exported scratch ABI requires at least 256 bytes for a byte-length
+// string plus its terminator. An empty unterminated copy needs no buffer.
+func copyThingParserScratch(scratch unsafe.Pointer, data []byte, terminate bool) bool {
+	size := len(data)
+	if terminate {
+		size++
 	}
-	if n == 0 {
+	if size == 0 {
 		return true
 	}
-	if p == nil {
+	if scratch == nil {
 		return false
 	}
-	out := unsafe.Slice((*byte)(p), n)
+	out := unsafe.Slice((*byte)(scratch), size)
 	copy(out, data)
-	if nul {
+	if terminate {
 		out[len(data)] = 0
 	}
-	runtime.KeepAlive(p)
+	runtime.KeepAlive(scratch)
 	return true
 }
 
-func readFloorDefinition_411540(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
-	if *thingTileCountCell411540() >= 176 {
+func readFloorDefinition_411540(file *binfile.MemFile, scratch unsafe.Pointer) int32 {
+	definitionIndex := *thingTileCountCell411540()
+	if definitionIndex >= uint32(len(floorTileStorage.definitions)) {
 		return 0
 	}
-	definition := thingTileOwner411540(*thingTileCountCell411540())
-	cursor := newThingParserCursor(f)
-	cursor.skip(4)
+	definition := thingTileOwner411540(definitionIndex)
+	cursor := newThingParserCursor(file)
+	cursor.skip(thingDefinitionCountSize)
 	nameLength := cursor.u8()
-	if !cursor.ok {
-		return 0
-	}
-	// The old stack name is 32 bytes. Long BYTE names are a declared rejected
-	// malformed domain, with the cursor immediately after the length byte.
-	if nameLength >= 32 {
+	if !cursor.valid || int(nameLength) >= len(definition.NameBuf) {
 		return 0
 	}
 	name := cursor.take(int(nameLength))
-	if !cursor.ok {
+	if !cursor.valid {
 		return 0
 	}
-	ended := false
-	for i := 0; i < 31; i++ {
-		if i >= len(name) || name[i] == 0 {
-			ended = true
-		}
-		if ended {
-			definition.NameBuf[i] = 0
-		} else {
-			definition.NameBuf[i] = name[i]
-		}
+	if endOfName := bytes.IndexByte(name, 0); endOfName >= 0 {
+		name = name[:endOfName]
 	}
+	// The original strncpy pads the first 31 bytes and preserves byte 31.
+	nameField := definition.NameBuf[:len(definition.NameBuf)-1]
+	clear(nameField)
+	copy(nameField, name)
+
 	rgb := cursor.take(3)
-	if !cursor.ok {
+	if !cursor.valid {
 		return 0
 	}
 	if rgb[0] == 255 && rgb[1] == 0 && rgb[2] == 255 {
-		definition.SolidColor = 0x80000000
+		definition.SolidColor = noxcolor.Transparent32RGBA5551
 	} else {
-		// The real RGB endpoint narrows each original int argument to a BYTE;
-		// do not read the old uninitialized cbuf high bytes merely to discard them.
-		definition.SolidColor = thingParserColor411540(rgb[0], rgb[1], rgb[2])
+		definition.SolidColor = packFloorSolidColor(rgb[0], rgb[1], rgb[2])
 	}
 	definition.TextureFlags = 0
-	hasNUL := false
-	for _, b := range definition.NameBuf {
-		if b == 0 {
-			hasNUL = true
-			break
-		}
-	}
-	if !hasNUL {
+	if bytes.IndexByte(definition.NameBuf[:], 0) < 0 {
 		return 0
-	} // Do not scan beyond an unterminated native name.
-	if thingParserFacade411540(definition) == 1 {
+	}
+	if checkFloorTextureRequirement(definition) == 1 {
 		definition.TextureFlags |= 1
 	}
-	v := cursor.u32()
-	if !cursor.ok {
+
+	footstepMaterial := cursor.u32()
+	if !cursor.valid {
 		return 0
 	}
-	definition.FootstepMaterial = int32(v)
-	v = cursor.u32()
-	if !cursor.ok {
+	definition.FootstepMaterial = int32(footstepMaterial)
+	surfaceFlags := cursor.u32()
+	if !cursor.valid {
 		return 0
 	}
-	definition.SurfaceFlags = int32(v)
-	b := cursor.u8()
-	if !cursor.ok {
+	definition.SurfaceFlags = int32(surfaceFlags)
+	reservedVariantByte := cursor.u8()
+	if !cursor.valid {
 		return 0
 	}
-	definition.ReservedVariantByte = b
-	b = cursor.u8()
-	if !cursor.ok {
+	definition.ReservedVariantByte = reservedVariantByte
+	variantRows := cursor.u8()
+	if !cursor.valid {
 		return 0
 	}
-	definition.VariantRows = b
-	b = cursor.u8()
-	if !cursor.ok {
+	definition.VariantRows = variantRows
+	variantColumns := cursor.u8()
+	if !cursor.valid {
 		return 0
 	}
-	definition.VariantColumns = b
-	b = cursor.u8()
-	if !cursor.ok {
+	definition.VariantColumns = variantColumns
+	imagesPerVariant := cursor.u8()
+	if !cursor.valid {
 		return 0
 	}
-	definition.ImagesPerVariant = b
+	definition.ImagesPerVariant = imagesPerVariant
 	definition.ImageIndexOffset = 0
-	b = cursor.u8()
-	if !cursor.ok {
+	surfaceTag := cursor.u8()
+	if !cursor.valid {
 		return 0
 	}
-	definition.SurfaceTag, definition.SurfaceTagCopy = b, b
-	definition.VariantCount = uint16(uint32(definition.VariantColumns) * uint32(definition.VariantRows))
-	imageCount := int(definition.VariantColumns) * int(definition.VariantRows) * int(definition.ImagesPerVariant)
+	definition.SurfaceTag, definition.SurfaceTagCopy = surfaceTag, surfaceTag
+	definition.VariantCount = uint16(variantColumns) * uint16(variantRows)
+	imageCount := int(definition.VariantCount) * int(imagesPerVariant)
 	definition.ImageReferences = nil
-	for i := 0; i < imageCount; i++ {
-		imageRef := cursor.u32()
-		if !cursor.ok {
+	for image := 0; image < imageCount; image++ {
+		imageIndex := cursor.u32()
+		if !cursor.valid {
 			return 0
 		}
-		if !thingParserScratch(scratch, []byte{thingFloorScratchByte411540()}, false) {
+		prefix := memmap.Uint8(0x5D4594, floorImageScratchPrefix_611C4C)
+		if !copyThingParserScratch(scratch, []byte{prefix}, false) {
 			return 0
 		}
-		if imageRef == 0xffffffff {
-			cursor.skip(1)
-			size := cursor.u8()
-			data := cursor.take(int(size))
-			if !cursor.ok {
-				return 0
-			}
-			if !thingParserScratch(scratch, data, true) {
+		if imageIndex == thingExternalImageIndex {
+			cursor.skip(1) // External image type.
+			if !cursor.copyString8(scratch, true) {
 				return 0
 			}
 		}
 	}
 	(*thingTileCountCell411540())++
-	runtime.KeepAlive(f)
+	runtime.KeepAlive(file)
 	runtime.KeepAlive(scratch)
 	return 1
 }
 
-func thingReadEdgeNative411850(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
-	i := *thingEdgeCountCell411850()
-	if i >= 64 {
+func readFloorEdgeDefinition_411850(file *binfile.MemFile, scratch unsafe.Pointer) int32 {
+	edgeIndex := *thingEdgeCountCell411850()
+	if edgeIndex >= uint32(len(clientDisplayStorageNative.edgeImages)) {
 		return 0
 	}
-	s := newThingParserCursor(f)
-	s.skip(4)
-	n := s.u8()
-	if !s.ok {
+	cursor := newThingParserCursor(file)
+	cursor.skip(thingDefinitionCountSize)
+	nameLength := cursor.u8()
+	if !cursor.valid || int(nameLength) >= len(floorEdgeDefinitionPE32{}.Name) {
 		return 0
 	}
-	if n >= 32 {
+	name := cursor.take(int(nameLength))
+	if !cursor.valid {
 		return 0
 	}
-	name := s.take(int(n))
-	if !s.ok {
+	definition := floorEdgeDefinitionAt_8623E0(edgeIndex)
+	// The file consumes the length-prefixed name, and strcpy stops at its first NUL.
+	if endOfName := bytes.IndexByte(name, 0); endOfName >= 0 {
+		name = name[:endOfName]
+	}
+	copy(definition.Name[:], name)
+	definition.Name[len(name)] = 0
+
+	surfaceMaterial := cursor.u32()
+	if !cursor.valid {
 		return 0
 	}
-	// strcpy stops at an embedded NUL, while the file cursor consumes all n bytes.
-	end := len(name)
-	for j, b := range name {
-		if b == 0 {
-			end = j
-			break
-		}
-	}
-	copy(thingEdgeBytes411850(i, 28644, end+1), append(append([]byte(nil), name[:end]...), 0))
-	v := s.u32()
-	if !s.ok {
+	binary.LittleEndian.PutUint32(definition.SurfaceMaterial[:], surfaceMaterial)
+	reservedSurfaceWord := cursor.u32()
+	if !cursor.valid {
 		return 0
 	}
-	thingEdgeStore32411850(i, 28680, v)
-	v = s.u32()
-	if !s.ok {
+	binary.LittleEndian.PutUint32(definition.ReservedSurfaceWord[:], reservedSurfaceWord)
+	reservedVariantByte := cursor.u8()
+	if !cursor.valid {
 		return 0
 	}
-	thingEdgeStore32411850(i, 28684, v)
-	a := s.u8()
-	if !s.ok {
+	definition.ReservedVariantByte = reservedVariantByte
+	imagesPerVariant := cursor.u8()
+	if !cursor.valid {
 		return 0
 	}
-	thingEdgeBytes411850(i, 28701, 1)[0] = a
-	b := s.u8()
-	if !s.ok {
+	definition.ImagesPerVariant = imagesPerVariant
+	definition.ImageBaseIndex = [2]byte{}
+	surfaceTag := cursor.u8()
+	if !cursor.valid {
 		return 0
 	}
-	thingEdgeBytes411850(i, 28698, 1)[0] = b
-	thingEdgeStore16411850(i, floorEdgeImageBaseIndexOffset_86240E, 0)
-	c := s.u8()
-	if !s.ok {
+	definition.SurfaceTag, definition.SurfaceTagCopy = surfaceTag, surfaceTag
+	formatFlag := cursor.u8()
+	if !cursor.valid || formatFlag == 1 {
 		return 0
 	}
-	thingEdgeBytes411850(i, 28699, 1)[0], thingEdgeBytes411850(i, 28700, 1)[0] = c, c
-	flag := s.u8()
-	if !s.ok || flag == 1 {
+	variantExtentY := cursor.u8()
+	if !cursor.valid {
 		return 0
 	}
-	d := s.u8()
-	if !s.ok {
+	definition.VariantExtentY = variantExtentY
+	variantExtentX := cursor.u8()
+	if !cursor.valid {
 		return 0
 	}
-	thingEdgeBytes411850(i, 28697, 1)[0] = d
-	e := s.u8()
-	if !s.ok {
-		return 0
-	}
-	thingEdgeBytes411850(i, 28696, 1)[0] = e
-	thingEdgeStore16411850(i, 28688, uint16(2*(uint32(d)+uint32(e))))
-	thingEdgeStore32411850(i, floorEdgeImageRefsOffset_862400, 0)
-	*thingEdgeImageCell411850(i) = nil
-	for j := 0; j < 2*int(b)*(int(d)+int(e)); j++ {
-		ref := s.u32()
-		if !s.ok {
+	definition.VariantExtentX = variantExtentX
+	variantCount := 2 * (uint16(variantExtentX) + uint16(variantExtentY))
+	binary.LittleEndian.PutUint16(definition.VariantCount[:], variantCount)
+	definition.ImageReferences = [4]byte{}
+	*thingEdgeImageCell411850(edgeIndex) = nil
+
+	imageCount := int(variantCount) * int(imagesPerVariant)
+	for image := 0; image < imageCount; image++ {
+		imageIndex := cursor.u32()
+		if !cursor.valid {
 			return 0
 		}
-		if !thingParserScratch(scratch, []byte{thingEdgeScratchByte411850()}, false) {
+		prefix := memmap.Uint8(0x5D4594, edgeImageScratchPrefix_611C50)
+		if !copyThingParserScratch(scratch, []byte{prefix}, false) {
 			return 0
 		}
-		if ref == 0xffffffff {
-			s.skip(1)
-			n := s.u8()
-			data := s.take(int(n))
-			if !s.ok {
-				return 0
-			}
-			if !thingParserScratch(scratch, data, true) {
+		if imageIndex == thingExternalImageIndex {
+			cursor.skip(1) // External image type.
+			if !cursor.copyString8(scratch, true) {
 				return 0
 			}
 		}
 	}
-	if s.u32() != 0x454e4420 || !s.ok {
+	if cursor.readEndMarker() == 0 {
 		return 0
 	}
 	(*thingEdgeCountCell411850())++
-	runtime.KeepAlive(f)
+	runtime.KeepAlive(file)
 	runtime.KeepAlive(scratch)
 	return 1
 }
 
-func thingSkipAudioNative414D40(f *binfile.MemFile) int32 {
-	s := newThingParserCursor(f)
-	count := int32(s.u32())
-	if !s.ok {
-		return 0
-	}
-	if count <= 0 {
-		return 1
-	}
-	for i := int32(0); i < count; i++ {
-		n := s.u8()
-		s.skip(int(n) + 9)
-		for {
-			n = s.u8()
-			if !s.ok {
-				return 0
-			}
-			if n == 0 {
-				break
-			}
-			s.skip(int(n))
+func (cursor *thingParserCursor) skipAudioDefinition() bool {
+	cursor.skipString8() // Sound event name.
+	cursor.skip(thingAudioSettingsSize)
+	for {
+		sampleNameLength := cursor.u8()
+		if !cursor.valid {
+			return false
 		}
+		if sampleNameLength == 0 {
+			return true
+		}
+		cursor.skip(int(sampleNameLength))
 	}
-	return s.result(true)
 }
-func thingReadFloorNative414DB0(f *binfile.MemFile) int32 {
-	s := newThingParserCursor(f)
-	s.skip(4)
-	n := s.u8()
-	s.skip(int(n) + 12)
-	a, b, c := s.u8(), s.u8(), s.u8()
-	s.skip(1)
-	for i := 0; i < int(a)*int(b)*int(c); i++ {
-		s.imageRef()
-		if !s.ok {
+
+func skipAudioDefinitions_414D40(file *binfile.MemFile) int32 {
+	cursor := newThingParserCursor(file)
+	definitionCount := int32(cursor.u32())
+	if !cursor.valid {
+		return 0
+	}
+	for definition := int32(0); definition < definitionCount; definition++ {
+		if !cursor.skipAudioDefinition() {
 			return 0
 		}
 	}
-	return s.result(s.u32() == 0x454e4420)
+	return 1
 }
-func thingReadEdgeNative414E70(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
-	s := newThingParserCursor(f)
-	s.skip(4)
-	n := s.u8()
-	data := s.take(int(n))
-	if !s.ok {
-		return 0
-	}
-	if !thingParserScratch(scratch, data, false) {
-		return 0
-	}
-	s.skip(9)
-	count := s.u8()
-	s.skip(1)
-	flag := s.u8()
-	if !s.ok || flag == 1 {
-		return 0
-	}
-	a, b := s.u8(), s.u8()
-	for i := 0; i < 2*int(count)*(int(a)+int(b)); i++ {
-		s.imageRef()
-		if !s.ok {
+
+func skipFloorDefinition_414DB0(file *binfile.MemFile) int32 {
+	cursor := newThingParserCursor(file)
+	cursor.skip(thingDefinitionCountSize)
+	cursor.skipString8()       // Floor name.
+	cursor.skip(3 + 4 + 4 + 1) // RGB, footstep material, surface flags, reserved variant byte.
+	variantRows, variantColumns, imagesPerVariant := cursor.u8(), cursor.u8(), cursor.u8()
+	cursor.skip(1) // Surface tag.
+	imageCount := int(variantRows) * int(variantColumns) * int(imagesPerVariant)
+	for image := 0; image < imageCount; image++ {
+		cursor.skipImageReference()
+		if !cursor.valid {
 			return 0
 		}
 	}
-	return s.result(s.u32() == 0x454e4420)
+	return cursor.readEndMarker()
 }
-func thingReadWallNative414F60(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
-	s := newThingParserCursor(f)
-	readName := func() bool {
-		n := s.u8()
-		data := s.take(int(n))
-		return s.ok && thingParserScratch(scratch, data, true)
-	}
-	s.skip(4)
-	if !readName() {
+
+func skipFloorEdgeDefinition_414E70(file *binfile.MemFile, scratch unsafe.Pointer) int32 {
+	cursor := newThingParserCursor(file)
+	cursor.skip(thingDefinitionCountSize)
+	if !cursor.copyString8(scratch, false) {
 		return 0
 	}
-	s.skip(14)
-	groups := s.alignedByte()
-	for i := 0; i < int(groups); i++ {
-		if i >= 8 {
-			return 0
-		}
-		if !readName() {
+	cursor.skip(4 + 4 + 1) // Surface material, reserved surface word, reserved variant byte.
+	imagesPerVariant := cursor.u8()
+	cursor.skip(1) // Surface tag.
+	formatFlag := cursor.u8()
+	if !cursor.valid || formatFlag == 1 {
+		return 0
+	}
+	variantExtentY, variantExtentX := cursor.u8(), cursor.u8()
+	imageCount := 2 * int(imagesPerVariant) * (int(variantExtentX) + int(variantExtentY))
+	for image := 0; image < imageCount; image++ {
+		cursor.skipImageReference()
+		if !cursor.valid {
 			return 0
 		}
 	}
-	for i := 0; i < 3; i++ {
-		if !readName() {
+	return cursor.readEndMarker()
+}
+
+func skipWallDefinition_414F60(file *binfile.MemFile, scratch unsafe.Pointer) int32 {
+	cursor := newThingParserCursor(file)
+	cursor.skip(thingDefinitionCountSize)
+	if !cursor.copyString8(scratch, true) {
+		return 0
+	}
+	cursor.skip(3*4 + 2) // Flags, material words, reserved byte, and health.
+	brickCount := cursor.alignedCount()
+	for brick := 0; brick < int(brickCount); brick++ {
+		if brick >= 8 || !cursor.copyString8(scratch, true) {
 			return 0
 		}
 	}
-	s.skip(1)
-	for i := 0; i < 15; i++ {
-		records := s.alignedByte()
-		if !s.ok {
+	for sound := 0; sound < 3; sound++ {
+		// The sound names are serialized in open, close, break order.
+		if !cursor.copyString8(scratch, true) {
 			return 0
 		}
-		for j := 0; j < int(records); j++ {
-			for k := 0; k < 4; k++ {
-				s.skip(8)
-				s.imageRef()
-				if !s.ok {
+	}
+	cursor.skip(1) // Variation period.
+	for direction := server.WallDirUp; direction <= server.WallDirLeftHalfArrowUp; direction++ {
+		variationCount := cursor.alignedCount()
+		if !cursor.valid {
+			return 0
+		}
+		for variation := 0; variation < int(variationCount); variation++ {
+			for sprite := 0; sprite < 4; sprite++ {
+				cursor.skip(2 * 4) // X and Y draw offsets.
+				cursor.skipImageReference()
+				if !cursor.valid {
 					return 0
 				}
 			}
 		}
 	}
-	return s.result(s.u32() == 0x454e4420)
+	return cursor.readEndMarker()
 }
-func thingSkipSpellsNative415100(f *binfile.MemFile) int32 {
-	s := newThingParserCursor(f)
-	count := int32(s.u32())
-	if !s.ok {
+
+func skipSpellDefinitions_415100(file *binfile.MemFile) int32 {
+	cursor := newThingParserCursor(file)
+	definitionCount := int32(cursor.u32())
+	if !cursor.valid {
 		return 0
 	}
-	if count <= 0 {
-		return 1
-	}
-	for i := int32(0); i < count; i++ {
-		n := s.u8()
-		s.skip(int(n) + 3)
-		s.stringSkip()
-		for j := 0; j < 2; j++ {
-			s.imageRef()
+	for definition := int32(0); definition < definitionCount; definition++ {
+		cursor.skipString8() // Spell ID.
+		cursor.skip(1 + 2)   // Mana cost and price.
+		cursor.skipString8() // Length-prefixed phoneme sequence.
+		for icon := 0; icon < 2; icon++ {
+			cursor.skipImageReference()
 		}
-		s.skip(4)
-		s.stringSkip()
-		next := s.i16()
-		s.skip(int(next))
-		for j := 0; j < 3; j++ {
-			s.stringSkip()
+		cursor.skip(4)       // Spell flags.
+		cursor.skipString8() // Title string ID.
+		descriptionLength := cursor.i16()
+		cursor.skip(int(descriptionLength))
+		for sound := 0; sound < 3; sound++ {
+			// The sound names are serialized in cast, on, off order.
+			cursor.skipString8()
 		}
-		if !s.ok {
+		if !cursor.valid {
 			return 0
 		}
 	}
 	return 1
 }
-func thingReadImageNative415240(f *binfile.MemFile) int32 {
-	s := newThingParserCursor(f)
-	count := int32(s.u32())
-	if !s.ok {
+
+func skipImageResources_415240(file *binfile.MemFile) int32 {
+	cursor := newThingParserCursor(file)
+	resourceCount := int32(cursor.u32())
+	if !cursor.valid {
 		return 0
 	}
-	if count <= 0 {
-		return 1
-	}
-	for i := int32(0); i < count; i++ {
-		s.stringSkip()
-		kind := s.u8()
-		refs := byte(1)
-		if kind == 2 {
-			refs = s.u8()
-			s.skip(1)
-			s.stringSkip()
+	for resource := int32(0); resource < resourceCount; resource++ {
+		cursor.skipString8() // Image resource name.
+		resourceKind := cursor.u8()
+		imageCount := byte(1)
+		if resourceKind == ImageRefAnimated {
+			imageCount = cursor.u8()
+			cursor.skip(1)       // Frame delay.
+			cursor.skipString8() // Animation playback mode.
 		}
-		for j := 0; j < int(refs); j++ {
-			s.imageRef()
-			if !s.ok {
+		for image := 0; image < int(imageCount); image++ {
+			cursor.skipImageReference()
+			if !cursor.valid {
 				return 0
 			}
 		}
-		if !s.ok {
+		if !cursor.valid {
 			return 0
 		}
 	}
 	return 1
 }
-func thingReadAbilityNative415320(f *binfile.MemFile) int32 {
-	s := newThingParserCursor(f)
-	count := int32(s.u32())
-	if !s.ok {
+
+func skipAbilityDefinitions_415320(file *binfile.MemFile) int32 {
+	cursor := newThingParserCursor(file)
+	definitionCount := int32(cursor.u32())
+	if !cursor.valid {
 		return 0
 	}
-	if count <= 0 {
-		return 1
-	}
-	for i := int32(0); i < count; i++ {
-		n := s.u8()
-		s.skip(int(n) + 1)
-		for j := 0; j < 3; j++ {
-			s.imageRef()
+	for definition := int32(0); definition < definitionCount; definition++ {
+		cursor.skipString8() // Ability ID.
+		cursor.skip(1)       // Ability flags.
+		for icon := 0; icon < 3; icon++ {
+			cursor.skipImageReference()
 		}
-		s.stringSkip()
-		next := s.i16()
-		s.skip(int(next))
-		for j := 0; j < 3; j++ {
-			s.stringSkip()
+		cursor.skipString8() // Name string ID.
+		descriptionLength := cursor.i16()
+		cursor.skip(int(descriptionLength))
+		for sound := 0; sound < 3; sound++ {
+			// The sound names are serialized in invoke, activate, deactivate order.
+			cursor.skipString8()
 		}
-		if !s.ok {
+		if !cursor.valid {
 			return 0
 		}
 	}
 	return 1
 }
-func thingReadAudioNative415660(f *binfile.MemFile, scratch unsafe.Pointer) int32 {
-	s := newThingParserCursor(f)
-	count := int32(s.u32())
-	if !s.ok {
+
+func readAudioDefinitions_415660(file *binfile.MemFile, scratch unsafe.Pointer) int32 {
+	cursor := newThingParserCursor(file)
+	definitionCount := int32(cursor.u32())
+	if !cursor.valid {
 		return 0
 	}
-	if count <= 0 {
-		return 1
-	}
-	for i := int32(0); i < count; i++ {
-		// The existing external sound helper stays real. Preflight a complete
-		// serialized record on a private CURSOR copy, never a copied payload.
-		// Move the live cursor to the end if the complete record is missing.
-		probeFile := *f
+	for definition := int32(0); definition < definitionCount; definition++ {
+		// Check that the whole record fits before calling the audio decoder
+		// with the live cursor. A short record consumes the remaining input.
+		probeFile := *file
 		probe := newThingParserCursor(&probeFile)
-		probe.stringSkip()
-		probe.skip(9)
-		for {
-			n := probe.u8()
-			if !probe.ok {
-				f.Skip(len(f.Data()))
-				return 0
-			}
-			if n == 0 {
-				break
-			}
-			probe.skip(int(n))
-		}
-		if scratch == nil {
+		if !probe.skipAudioDefinition() {
+			file.Skip(len(file.Data()))
 			return 0
 		}
-		if thingParserAudio415660(f, scratch) == 0 {
+		if scratch == nil || readThingAudioDefinition(file, scratch) == 0 {
 			return 0
 		}
-		s = newThingParserCursor(f)
-		if !s.ok {
+		if _, valid := file.CheckedOffset(); !valid {
 			return 0
 		}
 	}
-	runtime.KeepAlive(f)
+	runtime.KeepAlive(file)
 	runtime.KeepAlive(scratch)
 	return 1
 }

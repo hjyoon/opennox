@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"bytes"
+	"encoding/binary"
 	"math"
 	"runtime"
 	"testing"
@@ -126,8 +127,8 @@ func TestFloorEdgeSelectionNativeCEntry(t *testing.T) {
 		}
 	})
 	*selected, *edge, *variation, *count = 1, 0, 42, 3
-	thingEdgeStore16411850(1, 28688, 1)
-	thingEdgeStore16411850(2, 28688, 3)
+	binary.LittleEndian.PutUint16(floorEdgeDefinitionAt_8623E0(1).VariantCount[:], 1)
+	binary.LittleEndian.PutUint16(floorEdgeDefinitionAt_8623E0(2).VariantCount[:], 3)
 
 	if cfixture.Game4TilesSelectEdge("Bend") != 1 || *selected != 1 || *edge != 1 {
 		t.Fatalf("first exact match selected = %d, edge = %d", *selected, *edge)

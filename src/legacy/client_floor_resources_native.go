@@ -108,7 +108,7 @@ func readFloorEdgeImages(f *binfile.MemFile, scratch []byte) int {
 	name := alloc.GoStringS(rawName)
 	count := min(int(*thingEdgeCountCell411850()), len(clientDisplayStorageNative.edgeImages))
 	index := 0
-	for index < count && GoStringP(memmap.PtrOff(0x85B3FC, 28644+60*uintptr(index))) != name {
+	for index < count && GoStringP(memmap.PtrOff(0x85B3FC, floorEdgeDefinitionsOffset_8623E0+floorEdgeDefinitionSizePE32*uintptr(index))) != name {
 		index++
 	}
 	if index == count || len(f.Data()) < 14 {
@@ -131,7 +131,7 @@ func readFloorEdgeImages(f *binfile.MemFile, scratch []byte) int {
 	}
 	clientDisplayStorageNative.edgeImages[index] = unsafe.Pointer(images)
 	floorCache.valid = false
-	*memmap.PtrUint32(0x85B3FC, floorEdgeImageRefsOffset_862400+floorEdgeDefinitionSizePE32*uintptr(index)) = 0
+	floorEdgeDefinitionAt_8623E0(uint32(index)).ImageReferences = [4]byte{}
 	return 1
 }
 
@@ -173,7 +173,7 @@ func freeFloorEdgeImages() {
 			freeDrawMemory(*images)
 			*images = nil
 		}
-		thingEdgeStore32411850(uint32(i), floorEdgeImageRefsOffset_862400, 0)
+		floorEdgeDefinitionAt_8623E0(uint32(i)).ImageReferences = [4]byte{}
 	}
 }
 

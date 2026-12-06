@@ -9,90 +9,91 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func thingTileFacade4117E0(tile *server.TileDef) int32 {
+func floorNeedsTexture_4117E0(tile *server.TileDef) int32 {
 	if tile == nil {
 		return 0
 	}
-	want := alloc.GoString(&tile.NameBuf[0])
-	for off := uintptr(26488); ; off += 4 {
-		p := *memmap.PtrPtr(0x587000, off)
-		if p == nil {
+	floorName := tile.Name()
+	const texturedFloorNames_58D778 = 0x58D778 - 0x587000
+	for nameOffset := uintptr(texturedFloorNames_58D778); ; nameOffset += 4 {
+		name := *memmap.PtrPtr(0x587000, nameOffset)
+		if name == nil {
 			return 0
 		}
-		if alloc.GoString((*byte)(p)) == want {
+		if alloc.GoString((*byte)(name)) == floorName {
 			return 1
 		}
 	}
 }
 
-func Nox_thing_skip_spells_415100(f *binfile.MemFile) {
-	thingSkipSpellsNative415100(f)
+func Nox_thing_skip_spells_415100(file *binfile.MemFile) {
+	skipSpellDefinitions_415100(file)
 }
 
-func Nox_thing_read_ability_415320(f *binfile.MemFile) {
-	thingReadAbilityNative415320(f)
+func Nox_thing_read_ability_415320(file *binfile.MemFile) {
+	skipAbilityDefinitions_415320(file)
 }
 
-func Nox_thing_skip_AUD_414D40(f *binfile.MemFile) {
-	thingSkipAudioNative414D40(f)
+func Nox_thing_skip_AUD_414D40(file *binfile.MemFile) {
+	skipAudioDefinitions_414D40(file)
 }
 
-func Nox_thing_read_image_415240(f *binfile.MemFile) {
-	thingReadImageNative415240(f)
+func Nox_thing_read_image_415240(file *binfile.MemFile) {
+	skipImageResources_415240(file)
 }
 
-func Nox_thing_read_WALL_414F60(f *binfile.MemFile, buf []byte) int {
-	if cap(buf) < 256*1024 {
-		panic(cap(buf))
+func Nox_thing_read_WALL_414F60(file *binfile.MemFile, scratch []byte) int {
+	if cap(scratch) < 256*1024 {
+		panic(cap(scratch))
 	}
-	return int(thingReadWallNative414F60(f, unsafe.Pointer(&buf[0])))
+	return int(skipWallDefinition_414F60(file, unsafe.Pointer(&scratch[0])))
 }
 
-func Nox_thing_read_FLOR_414DB0(f *binfile.MemFile) int {
-	return int(thingReadFloorNative414DB0(f))
+func Nox_thing_read_FLOR_414DB0(file *binfile.MemFile) int {
+	return int(skipFloorDefinition_414DB0(file))
 }
 
-func Nox_thing_read_EDGE_414E70(f *binfile.MemFile, buf []byte) int {
-	if cap(buf) < 256*1024 {
-		panic(cap(buf))
+func Nox_thing_read_EDGE_414E70(file *binfile.MemFile, scratch []byte) int {
+	if cap(scratch) < 256*1024 {
+		panic(cap(scratch))
 	}
-	return int(thingReadEdgeNative414E70(f, unsafe.Pointer(&buf[0])))
+	return int(skipFloorEdgeDefinition_414E70(file, unsafe.Pointer(&scratch[0])))
 }
 
-func Nox_thing_read_audio_415660(f *binfile.MemFile, buf []byte) int {
-	if cap(buf) < 256*1024 {
-		panic(cap(buf))
+func Nox_thing_read_audio_415660(file *binfile.MemFile, scratch []byte) int {
+	if cap(scratch) < 256*1024 {
+		panic(cap(scratch))
 	}
-	return int(thingReadAudioNative415660(f, unsafe.Pointer(&buf[0])))
+	return int(readAudioDefinitions_415660(file, unsafe.Pointer(&scratch[0])))
 }
 
-func Nox_thing_read_FLOR_411540(f *binfile.MemFile, buf []byte) int {
-	if cap(buf) < 256*1024 {
-		panic(cap(buf))
+func Nox_thing_read_FLOR_411540(file *binfile.MemFile, scratch []byte) int {
+	if cap(scratch) < 256*1024 {
+		panic(cap(scratch))
 	}
-	return int(readFloorDefinition_411540(f, unsafe.Pointer(&buf[0])))
+	return int(readFloorDefinition_411540(file, unsafe.Pointer(&scratch[0])))
 }
 
-func Nox_thing_read_EDGE_411850(f *binfile.MemFile, buf []byte) int {
-	if cap(buf) < 256*1024 {
-		panic(cap(buf))
+func Nox_thing_read_EDGE_411850(file *binfile.MemFile, scratch []byte) int {
+	if cap(scratch) < 256*1024 {
+		panic(cap(scratch))
 	}
-	return int(thingReadEdgeNative411850(f, unsafe.Pointer(&buf[0])))
+	return int(readFloorEdgeDefinition_411850(file, unsafe.Pointer(&scratch[0])))
 }
 
-func Nox_thing_skip_AVNT_452B00(f *binfile.MemFile) {
+func Nox_thing_skip_AVNT_452B00(file *binfile.MemFile) {
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	game2AudioSkip452B00(f)
+	game2AudioSkip452B00(file)
 }
 
-func Nox_thing_read_AVNT_452890(f *binfile.MemFile, buf []byte) int {
-	if cap(buf) < 256*1024 {
-		panic(cap(buf))
+func Nox_thing_read_AVNT_452890(file *binfile.MemFile, scratch []byte) int {
+	if cap(scratch) < 256*1024 {
+		panic(cap(scratch))
 	}
 	game2AudioMu.Lock()
 	defer game2AudioMu.Unlock()
-	return int(game2AudioParseAVNT452890(f, unsafe.Pointer(&buf[0])))
+	return int(game2AudioParseAVNT452890(file, unsafe.Pointer(&scratch[0])))
 }
 
 func LoadAllBinFileSectionsResetCounters() {

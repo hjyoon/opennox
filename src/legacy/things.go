@@ -49,5 +49,5 @@ func sub_4E3AD0(ind_cgo int32) int32 {
 
 //export nox_xxx_checkFacade_4117E0
 func nox_xxx_checkFacade_4117E0(tile *C.nox_tileDef_t) C.int {
-	return C.int(thingTileFacade4117E0((*server.TileDef)(unsafe.Pointer(tile))))
+	return C.int(floorNeedsTexture_4117E0((*server.TileDef)(unsafe.Pointer(tile))))
 }

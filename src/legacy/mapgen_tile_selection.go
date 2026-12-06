@@ -12,8 +12,6 @@ const (
 	mapgenTileStateBase             = 0x973F18
 	mapgenSelectedTileOffset_97CB60 = 35912
 	mapgenVariantModeOffset_97CB64  = 35916
-	floorEdgeNameOffset             = 28644
-	floorEdgeVariations             = 28688
 )
 
 func mapgenTileNamesEqual(a, b string) bool {
@@ -100,7 +98,7 @@ func findMapgenFloorEdge_543FB0(name *byte) int32 {
 	}
 	text := alloc.GoString(name)
 	for i := int32(0); i < count; i++ {
-		record := thingEdgeBytes411850(uint32(i), floorEdgeNameOffset, 1)
+		record := thingEdgeBytes411850(uint32(i), floorEdgeDefinitionsOffset_8623E0, 1)
 		if alloc.GoString(&record[0]) == text {
 			return i
 		}
@@ -134,7 +132,7 @@ func selectMapgenFloorEdgeVariant_5440A0(variation int32) int32 {
 		return 0
 	}
 	// The original indexes the variation limit with the incoming value.
-	count := binary.LittleEndian.Uint16(thingEdgeBytes411850(uint32(variation), floorEdgeVariations, 2))
+	count := binary.LittleEndian.Uint16(thingEdgeBytes411850(uint32(variation), floorEdgeVariantCountOffset_86240C, 2))
 	if variation >= int32(count) {
 		return 0
 	}

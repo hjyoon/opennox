@@ -121,7 +121,7 @@ func floorEdgeCoversPoint_4113A0(tilePoint unsafe.Pointer, selector int32) int32
 }
 
 func floorEdgeSelector_411490(edgeIndex, edgeVariantIndex int32) int32 {
-	edgeExtentOffset := uint32(28696) + uint32(edgeIndex)*uint32(60)
+	edgeExtentOffset := uint32(floorEdgeVariantExtentOffset_862414) + uint32(edgeIndex)*floorEdgeDefinitionSizePE32
 	firstExtent := int32(tileListNativeReadEdgeByte411350(0x4114a2, uint32(edgeIndex), edgeExtentOffset))
 	secondExtent := int32(tileListNativeReadEdgeByte411350(0x4114a8, uint32(edgeIndex), edgeExtentOffset+uint32(1)))
 	if firstExtent == 3 && secondExtent == 3 {

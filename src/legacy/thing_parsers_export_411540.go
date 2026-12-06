@@ -15,51 +15,51 @@ import (
 var _ [unsafe.Sizeof(server.TileDef{})]byte = [C.sizeof_nox_tileDef_t]byte{}
 
 //export nox_thing_read_FLOR_411540
-func nox_thing_read_FLOR_411540(f *nox_memfile, p *C.uchar) C.int {
-	return C.int(readFloorDefinition_411540((*binfile.MemFile)(unsafe.Pointer(f)), unsafe.Pointer(p)))
+func nox_thing_read_FLOR_411540(file *nox_memfile, scratch *C.uchar) C.int {
+	return C.int(readFloorDefinition_411540((*binfile.MemFile)(unsafe.Pointer(file)), unsafe.Pointer(scratch)))
 }
 
 //export nox_thing_read_EDGE_411850
-func nox_thing_read_EDGE_411850(f *nox_memfile, p *C.uchar) C.int {
-	return C.int(thingReadEdgeNative411850((*binfile.MemFile)(unsafe.Pointer(f)), unsafe.Pointer(p)))
+func nox_thing_read_EDGE_411850(file *nox_memfile, scratch *C.uchar) C.int {
+	return C.int(readFloorEdgeDefinition_411850((*binfile.MemFile)(unsafe.Pointer(file)), unsafe.Pointer(scratch)))
 }
 
 //export nox_thing_skip_AUD_414D40
-func nox_thing_skip_AUD_414D40(f *nox_memfile) C.int {
-	return C.int(thingSkipAudioNative414D40((*binfile.MemFile)(unsafe.Pointer(f))))
+func nox_thing_skip_AUD_414D40(file *nox_memfile) C.int {
+	return C.int(skipAudioDefinitions_414D40((*binfile.MemFile)(unsafe.Pointer(file))))
 }
 
 //export nox_thing_read_FLOR_414DB0
-func nox_thing_read_FLOR_414DB0(f *nox_memfile) C.int {
-	return C.int(thingReadFloorNative414DB0((*binfile.MemFile)(unsafe.Pointer(f))))
+func nox_thing_read_FLOR_414DB0(file *nox_memfile) C.int {
+	return C.int(skipFloorDefinition_414DB0((*binfile.MemFile)(unsafe.Pointer(file))))
 }
 
 //export nox_thing_read_EDGE_414E70
-func nox_thing_read_EDGE_414E70(f *nox_memfile, p unsafe.Pointer) C.int {
-	return C.int(thingReadEdgeNative414E70((*binfile.MemFile)(unsafe.Pointer(f)), p))
+func nox_thing_read_EDGE_414E70(file *nox_memfile, scratch unsafe.Pointer) C.int {
+	return C.int(skipFloorEdgeDefinition_414E70((*binfile.MemFile)(unsafe.Pointer(file)), scratch))
 }
 
 //export nox_thing_read_WALL_414F60
-func nox_thing_read_WALL_414F60(f *nox_memfile, p unsafe.Pointer) C.int {
-	return C.int(thingReadWallNative414F60((*binfile.MemFile)(unsafe.Pointer(f)), p))
+func nox_thing_read_WALL_414F60(file *nox_memfile, scratch unsafe.Pointer) C.int {
+	return C.int(skipWallDefinition_414F60((*binfile.MemFile)(unsafe.Pointer(file)), scratch))
 }
 
 //export nox_thing_skip_spells_415100
-func nox_thing_skip_spells_415100(f *nox_memfile) C.int {
-	return C.int(thingSkipSpellsNative415100((*binfile.MemFile)(unsafe.Pointer(f))))
+func nox_thing_skip_spells_415100(file *nox_memfile) C.int {
+	return C.int(skipSpellDefinitions_415100((*binfile.MemFile)(unsafe.Pointer(file))))
 }
 
 //export nox_thing_read_image_415240
-func nox_thing_read_image_415240(f *nox_memfile) C.int {
-	return C.int(thingReadImageNative415240((*binfile.MemFile)(unsafe.Pointer(f))))
+func nox_thing_read_image_415240(file *nox_memfile) C.int {
+	return C.int(skipImageResources_415240((*binfile.MemFile)(unsafe.Pointer(file))))
 }
 
 //export nox_thing_read_ability_415320
-func nox_thing_read_ability_415320(f *nox_memfile) C.int {
-	return C.int(thingReadAbilityNative415320((*binfile.MemFile)(unsafe.Pointer(f))))
+func nox_thing_read_ability_415320(file *nox_memfile) C.int {
+	return C.int(skipAbilityDefinitions_415320((*binfile.MemFile)(unsafe.Pointer(file))))
 }
 
 //export nox_thing_read_audio_415660
-func nox_thing_read_audio_415660(f *nox_memfile, p *C.char) C.int {
-	return C.int(thingReadAudioNative415660((*binfile.MemFile)(unsafe.Pointer(f)), unsafe.Pointer(p)))
+func nox_thing_read_audio_415660(file *nox_memfile, scratch *C.char) C.int {
+	return C.int(readAudioDefinitions_415660((*binfile.MemFile)(unsafe.Pointer(file)), unsafe.Pointer(scratch)))
 }

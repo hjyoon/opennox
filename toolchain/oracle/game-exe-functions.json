@@ -27083,6 +27083,27 @@
       "purpose": "Finite source=weapon=nil physical types0/2/3/7/8/10/11, startup inherited53-bit chop, directedbinary32store/carry/lateQuest. Complete originalroot/carry/converter/Quest/possession/parentchain bodies; integrated35alsooriginalDefaultDamageprefix/HPreturntail/FireProtection. Explicit buff/mode/armor/default/observerclear/late-defense/sound/HP servicesexcludedperreport. NohostFPstatewrites. Nativeprimarytests assert fulltarget/update nonoutputframes and typedHPfieldpreservation; PlayerInfo/rawHPpadding/highInfoHPpointers notindividuallyasserted. Existinginputloops/actions/assertions retained; old78fixturerows correctedindependently. Allnonnilsource/electric/remainingpaths outofthisport; allcampaigncells/features/UI/audio/peer/stability/overall100 remainopen. Primary6622/historical2163/repeated6/integrated35 inputs under4FPcontrols;172080completefunctioncalls plus140separateHPtailentries. OriginalInstructionUnion=528."
     },
     {
+      "name": "readFloorDefinition_411540",
+      "address": "0x00411540",
+      "size": 664,
+      "sha256": "ca17471129a82a2d82de5c55f7609c0113e2fc5c62c9ab24c5ade159962a2cff",
+      "purpose": "Appends a 0x3C-byte floor row at 008632E0 using the counter at 00611C44, packs the solid color, and uses the variant dimensions to count image references. PE32 file offset 0x011540."
+    },
+    {
+      "name": "floorNeedsTexture_4117E0",
+      "address": "0x004117E0",
+      "size": 90,
+      "sha256": "b1df07b00dec9bfbe157da04af21eb3ff1d01e915dc1cc867004e241dc151f90",
+      "purpose": "Matches the floor name against the null-terminated pointer table at 0058D778 to select textured fills. PE32 file offset 0x0117E0."
+    },
+    {
+      "name": "readFloorEdgeDefinition_411850",
+      "address": "0x00411850",
+      "size": 576,
+      "sha256": "cfd60ad34d72aee77b4171f12974f25eff53ee72fa60b9bd3f0db9ea08b3eb9f",
+      "purpose": "Appends a 0x3C-byte floor edge row at 008623E0 using the counter at 00611C48, computes twice the extent sum and checks the section end after skipping image references. PE32 file offset 0x011850."
+    },
+    {
       "name": "original_source_less_electric_precision_413270_28",
       "address": "0x00413270",
       "size": 28,
@@ -27095,6 +27116,62 @@
       "size": 72,
       "sha256": "a1a42edb1e60064bc021310a2424ef14b2ea7cd235d5f60e4225062a52e7e2aa",
       "purpose": "Source-lessELECTRIC9/AIRBORNE_ELECTRIC17 usesoriginaldirectedscaleproduct/F32spill/carry/Quest. Shared4E2220 armorservice nowtests Materiallowbyte atoriginal+24 independentlyfromSubClass+12, preservesequipment/Material7/specialcoefficient/linkedlookup and directedbinary32additions; correctedscaleadmissionaffectsallcallers, while nonnilsource damageprefix rounding remainsoutside thisport. Completeoriginalroot2368B/armor117B/material72B/armorgetter43B/lookup28B/carry131B/converter17B/Quest7B/possession35B/buff35B, initializedMaterial7descriptorinput; coldnamedresolver/actualarmorwear/DefaultHP andmode servicesexcluded, noFPreturn/arithmetic/conversion substitutes.5376primary+36historicalcontexts x4FPcontrols, actualstartup0xe3f. Nativebefore4256mismatchleaves/1120controls, corrected5377newidentities; both useidentical4byteoriginalcoefficient0x3e19999a initialized/restored onlyinnewunit-testprocess. BeforeV2/afterV1 had448wrongconstantinputs, explicitlyexcludedandpreserved; superseded4444 countunused. Full C-owned target/update/PlayerInfo/HP/item/init/definition/effectframes at explicit>4GiB addresses preserve nonoutputs. Noalias/nonfinite/coldcache/allstockarmorstate orfullWindowsHP/audio/campaign/generalAI/overall100 certificate. Twelveoldscalarrows andfourlive-updateleaves correctedindependently, oldactions/inputs/callbacks/assertions retained; liveupdateeffect at original4E1DF7 declared asnumericboundary, notoriginalGo callbackreachability. Allninecells/18stockmaps/optionalfeatures/native/transitive/UI/audio/peer/stability remainopen."
+    },
+    {
+      "name": "skipAudioDefinitions_414D40",
+      "address": "0x00414D40",
+      "size": 98,
+      "sha256": "de66fc8d6179c10b118e24d87d171a5902ccafcf8750b358bb6fc116cf434493",
+      "purpose": "Skips a signed number of sound definitions, each with a byte-length name, nine settings bytes and sample names terminated by a zero length. PE32 file offset 0x014D40."
+    },
+    {
+      "name": "skipFloorDefinition_414DB0",
+      "address": "0x00414DB0",
+      "size": 189,
+      "sha256": "a28d29255fa0e4a491510bdd93e98e8027c594f5404537d7e6c9dfffe25879bf",
+      "purpose": "Skips one floor definition and the product of its row, column and images-per-variant counts, then verifies the section end. PE32 file offset 0x014DB0."
+    },
+    {
+      "name": "skipFloorEdgeDefinition_414E70",
+      "address": "0x00414E70",
+      "size": 228,
+      "sha256": "0ec63a2c5e53cf629a285ff8aa06d70f86b6843a2f7c964412054b78fbe3385a",
+      "purpose": "Copies the byte-length edge name without appending a terminator, rejects format byte one, then skips the image references and checks the section end. PE32 file offset 0x014E70."
+    },
+    {
+      "name": "skipWallDefinition_414F60",
+      "address": "0x00414F60",
+      "size": 413,
+      "sha256": "581336ed90c8eba84b8791463b75cbd7b7fefedab1a4e23405fba948622e8fa7",
+      "purpose": "Skips wall metadata, up to eight brick names, three sound names, and four sprite references per variant for each of fifteen directions. PE32 file offset 0x014F60."
+    },
+    {
+      "name": "skipSpellDefinitions_415100",
+      "address": "0x00415100",
+      "size": 313,
+      "sha256": "8dd7f799cf5dfced05911297c8789862ee3c6c10b9f00f0e3dacf4d69a41090f",
+      "purpose": "Skips spell IDs, costs, phoneme sequences, two icons, spell flags, localized string IDs and three sound names. PE32 file offset 0x015100."
+    },
+    {
+      "name": "skipImageResources_415240",
+      "address": "0x00415240",
+      "size": 220,
+      "sha256": "8555e846f0bd9e5ae3fead157be000c9e4e57837dcaf060b2bf015caf44cc293",
+      "purpose": "Skips each static image reference or its animation header and counted frame references. PE32 file offset 0x015240."
+    },
+    {
+      "name": "skipAbilityDefinitions_415320",
+      "address": "0x00415320",
+      "size": 323,
+      "sha256": "a45925b4885d157a0dd3aa931d4da761d20dc4a3e00ab19ba545177ea9cafffa",
+      "purpose": "Skips ability IDs, flags, three icons, localized name and description IDs and three sound names. PE32 file offset 0x015320."
+    },
+    {
+      "name": "readAudioDefinitions_415660",
+      "address": "0x00415660",
+      "size": 65,
+      "sha256": "52d7a7132e3393fe44a56790be9981012d0cd25c2cce9176234e6c5193d90674",
+      "purpose": "Calls the single-event decoder at 00452BD0 for each sound definition and stops at the first failed record. PE32 file offset 0x015660."
     },
     {
       "name": "original_source_less_electric_precision_415BD0_43",
@@ -29316,6 +29393,13 @@
       "size": 23,
       "sha256": "38d1b6fdbd528f73f31f852e4bc605d5aa9ef8a14d9aeee10feb28fb22f2d07a",
       "purpose": "NUL-terminated path to the first Conjurer map. PE32 file offset 0x188428."
+    },
+    {
+      "name": "texturedFloorNames_58D778",
+      "address": "0x0058D778",
+      "size": 28,
+      "sha256": "c5a543c8caaaa20c17d312791bdf53395b8e9835ed3f7bf5a844d04532bf86a1",
+      "purpose": "Six PE32 name pointers and a null terminator for the floor texture predicate at 004117E0. PE32 file offset 0x18D778."
     },
     {
       "name": "inversion_effect_registration_record",

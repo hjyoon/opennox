@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"slices"
 	"strings"
 	"unsafe"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/opennox/libs/things"
 
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -375,10 +377,13 @@ func (s *serverObjTypes) FlagID() int {
 	return s.cacheObjectTypeID(&s.fast.flag, "Flag")
 }
 
-func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
-	typ := &ObjectType{
+// newObjectType_4E2CB9 sets the defaults from the native THNG branch in
+// GAME.EXE, PE32 file offsets 0x0E2CB9 through 0x0E2D57.
+func (s *serverObjTypes) newObjectType_4E2CB9(name string) *ObjectType {
+	return &ObjectType{
 		s:                  s,
-		id:                 thg.Name,
+		ind:                uint16(len(s.byInd)),
+		id:                 name,
 		Icon:               -1,
 		material:           object.MaterialNone,
 		Mass:               1,
@@ -387,12 +392,39 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 		DamageSound: DefaultDamageSound,
 		Xfer:        DefaultXfer,
 		Weight:      255,
-		CarryCap:    thg.CarryCap,
 	}
-	typ.ind = uint16(len(s.byInd))
-	s.byInd = append(s.byInd, typ)
-	log := s.log.With("type", typ.ID(), "id", typ.Ind())
+}
 
+// ReadObjectType installs a definition assembled by Go callers.
+func (s *serverObjTypes) ReadObjectType(definition *things.Thing) error {
+	return s.addObjectType(definition.Name, func(typ *ObjectType) error {
+		return typ.applyObjectTypeDefinition(definition)
+	})
+}
+
+func (s *serverObjTypes) addObjectType(name string, decode func(*ObjectType) error) (err error) {
+	typ := s.newObjectType_4E2CB9(name)
+	// The sound and player timing parsers write shared tables immediately.
+	// Restore the previous values if this definition cannot be published.
+	dropSounds, pickupSounds := s.dropSoundTable, s.pickupSoundTable
+	var playerTiming [len(playerAnimTypes)][2]int
+	copy(playerTiming[:], s.playerAnimFrames)
+	defer func() {
+		if err != nil {
+			s.dropSoundTable, s.pickupSoundTable = dropSounds, pickupSounds
+			copy(s.playerAnimFrames, playerTiming[:])
+			typ.freeDefinitionData()
+		}
+	}()
+	if err = decode(typ); err != nil {
+		return err
+	}
+	return s.finishObjectType_4E2D68(typ)
+}
+
+func (typ *ObjectType) applyObjectTypeDefinition(thg *things.Thing) error {
+	log := typ.s.log.With("type", typ.ID(), "id", typ.Ind())
+	typ.CarryCap = thg.CarryCap
 	if thg.Mass != 0 {
 		typ.Mass = float32(thg.Mass)
 	}
@@ -414,11 +446,7 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 		typ.CollisionHeightMax = float32(top)
 	}
 	if thg.Speed != nil {
-		// GAME.EXE 00535A20 (PE32 file offset 0x135A20) scales SPEED by 1/32 and stores it toward zero.
-		speed := experienceSpill32TowardZero(float64(*thg.Speed) / 32)
-		typ.MovementSpeedBonus = 0
-		typ.InitialMovementSpeed = speed
-		typ.BaseMovementSpeed = speed
+		typ.setMovementSpeed_535A20(*thg.Speed)
 	}
 	for _, c := range thg.Class {
 		v, err := object.ParseClass(string(c))
@@ -452,73 +480,60 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 		}
 	}
 	if thg.Health != nil {
-		if typ.health != nil {
-			alloc.Free(typ.health)
-		}
-		data, _ := serverNativeNew(s.highAddresses, HealthData{})
-		typ.health = data
-		data.Cur = uint16(*thg.Health)
-		data.Max = uint16(*thg.Health)
+		typ.setHealth_535A60(uint16(*thg.Health))
 	}
 	if thg.Menu != nil {
 		typ.Icon = thg.Menu.Ind
 	}
-	switch extent := thg.Extent.(type) {
-	case nil:
-		typ.Shape.Kind = ShapeKindNone
-	case things.Center:
-		typ.Shape.Kind = ShapeKindCenter
-	case things.Circle:
-		typ.Shape.Kind = ShapeKindCircle
-		typ.Shape.SetCircleRadius(extent.R)
-	case things.Box:
-		typ.Shape.Kind = ShapeKindBox
-		typ.Shape.Box.Width = extent.W
-		typ.Shape.Box.Height = extent.H
-		typ.Shape.Box.Calc()
-	default:
-		return fmt.Errorf("unsupported shape type: %T", extent)
-	}
-	if err := typ.parseCreate(thg.OnCreate); err != nil {
+	if err := typ.setExtent_535990(thg.Extent); err != nil {
 		return err
 	}
-	if err := typ.parseInit(thg.OnInit); err != nil {
+	if err := typ.parseCreate_536830(thg.OnCreate); err != nil {
 		return err
 	}
-	if err := typ.parseUpdate(thg.OnUpdate); err != nil {
+	if err := typ.parseInit_536930(thg.OnInit); err != nil {
 		return err
 	}
-	if err := typ.parseCollide(thg.OnCollide); err != nil {
+	if err := typ.parseUpdate_536620(thg.OnUpdate); err != nil {
 		return err
 	}
-	if err := typ.parseUse(thg.OnUse); err != nil {
+	if err := typ.parseCollide_536EC0(thg.OnCollide); err != nil {
 		return err
 	}
-	if err := typ.parseDamage(thg.OnDamage); err != nil {
+	if err := typ.parseUse_5363F0(thg.OnUse); err != nil {
 		return err
 	}
-	if err := typ.parseDamageSound(thg.DamageSound); err != nil {
+	if err := typ.parseDamage_536C60(thg.OnDamage); err != nil {
 		return err
 	}
-	if err := typ.parseDeath(thg.OnDie); err != nil {
+	if err := typ.parseDamageSound_536CF0(thg.DamageSound); err != nil {
 		return err
 	}
-	if err := typ.parseDrop(thg.OnDrop); err != nil {
+	if err := typ.parseDeath_536B80(thg.OnDie); err != nil {
 		return err
 	}
-	if err := typ.parsePickup(thg.OnPickup); err != nil {
+	if err := typ.parseDrop_536A20(thg.OnDrop); err != nil {
 		return err
 	}
-	if err := typ.parseXfer(thg.OnXfer); err != nil {
+	if err := typ.parsePickup_536710(thg.OnPickup); err != nil {
 		return err
 	}
-	if err := typ.parseDraw(thg.Draw); err != nil {
+	if err := typ.parseXfer_5360A0(thg.OnXfer); err != nil {
 		return err
 	}
+	if err := typ.parseDraw_535CD0(thg.Draw); err != nil {
+		return err
+	}
+	return nil
+}
+
+// finishObjectType_4E2D68 applies the class defaults and publishes the
+// finished type. GAME.EXE PE32 file offsets 0x0E2D68 through 0x0E2EE5.
+func (s *serverObjTypes) finishObjectType_4E2D68(typ *ObjectType) error {
 	if typ.Collide == nil {
 		typ.flags |= object.FlagNoCollide
 	}
-	typ.ind2 = typ.ind
+	typ.initialTypeIndex = typ.ind
 	typ.flags |= object.FlagEnabled
 	if typ.Class().Has(object.ClassImmobile) {
 		typ.Mass = 1e10
@@ -530,7 +545,7 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 	} else {
 		typ.DefaultLinearDrag = 0.5
 	}
-	switch thg.Name {
+	switch typ.id {
 	case "Boulder", "RollingBoulder", "BoulderIndestructible":
 		typ.DefaultLinearDrag = 0.01
 		typ.Mass = 100.0
@@ -538,16 +553,25 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 		typ.Mass = 0.25
 	}
 	if typ.Class().Has(object.ClassMonster) {
+		if typ.UpdateData == nil || typ.UpdateDataSize < unsafe.Sizeof(MonsterUpdateData{}) {
+			return fmt.Errorf("%q: missing monster update data", typ.id)
+		}
 		ud := typ.UpdateDataMonster()
 		ud.ScriptEnemySighted.Func = -1
 		ud.ScriptLookingForEnemy.Func = -1
 		ud.ScriptDeath.Func = -1
 	} else if typ.Class().Has(object.ClassTrigger) {
+		if typ.UpdateData == nil || typ.UpdateDataSize < unsafe.Sizeof(TriggerUpdateData{}) {
+			return fmt.Errorf("%q: missing trigger update data", typ.id)
+		}
 		ud := typ.UpdateDataTrigger()
 		ud.ScriptCollide.Func = -1
 		ud.ScriptActivate.Func = -1
 		ud.ScriptDeactivate.Func = -1
 	} else if typ.Class().Has(object.ClassHole) {
+		if typ.CollideData == nil || typ.CollideDataSize < 8 {
+			return fmt.Errorf("%q: missing hole collision data", typ.id)
+		}
 		*(*int32)(unsafe.Add(typ.CollideData, 4)) = -1
 	}
 	if typ.Class().HasAny(object.ClassWeapon | object.ClassArmor | object.ClassPlayer | object.ClassMonster) {
@@ -556,11 +580,13 @@ func (s *serverObjTypes) ReadObjectType(thg *things.Thing) error {
 		}
 	}
 	typ.allowed = true
-	typ.Mass *= 10.0
-	s.crc ^= s.protectType(typ)
+	// 004E2EB4 stores MASS scaled by ten with the startup x87 control word.
+	typ.Mass = legacycrt.Float32TowardZero(float64(typ.Mass) * 10)
+	s.crc ^= s.objectTypeChecksum_4E31A0(typ)
 	typ.next = s.first
 	s.first = typ
-	s.byID[strings.ToLower(thg.Name)] = typ
+	s.byInd = append(s.byInd, typ)
+	s.byID[strings.ToLower(typ.id)] = typ
 	return nil
 }
 
@@ -576,40 +602,40 @@ func (s *serverObjTypes) Free() {
 	var next *ObjectType
 	for typ := s.first; typ != nil; typ = next {
 		next = typ.next
-		typ.id = ""
-		if typ.health != nil {
-			alloc.Free(typ.health)
-			typ.health = nil
-		}
-		if typ.CollideData != nil {
-			alloc.FreePtr(typ.CollideData)
-			typ.CollideData = nil
-		}
-		if typ.DeathData != nil {
-			alloc.FreePtr(typ.DeathData)
-			typ.DeathData = nil
-		}
-		if typ.InitData != nil {
-			alloc.FreePtr(typ.InitData)
-			typ.InitData = nil
-		}
-		if typ.UpdateData != nil {
-			if typ.Class().Has(object.ClassMonster) {
-				ud := typ.UpdateDataMonster()
-				if ud.AnimationTable != nil {
-					alloc.Free(ud.AnimationTable)
-				}
-			}
-			alloc.FreePtr(typ.UpdateData)
-			typ.UpdateData = nil
-		}
-		typ.UseData.Free()
+		typ.freeDefinitionData()
 		*typ = ObjectType{}
 	}
 	s.first = nil
 	s.byInd = []*ObjectType{nil}
 	s.byID = make(map[string]*ObjectType)
 	s.crc = 0
+}
+
+func (t *ObjectType) freeDefinitionData() {
+	if t.health != nil {
+		alloc.Free(t.health)
+	}
+	for _, data := range [...]unsafe.Pointer{t.CollideData, t.DeathData, t.InitData} {
+		if data != nil {
+			alloc.FreePtr(data)
+		}
+	}
+	t.freeUpdateData()
+	t.UseData.Free()
+}
+
+func (t *ObjectType) freeUpdateData() {
+	if t.UpdateData == nil {
+		return
+	}
+	if t.Update != nil && t.Update == updateFuncs["MonsterUpdate"].Func {
+		animationTable := (*MonsterUpdateData)(t.UpdateData).AnimationTable
+		if animationTable != nil {
+			alloc.Free(animationTable)
+		}
+	}
+	alloc.FreePtr(t.UpdateData)
+	t.UpdateData = nil
 }
 
 func (s *serverObjTypes) ByInd(ind int) *ObjectType {
@@ -669,8 +695,10 @@ func (s *serverObjTypes) enableObject(typ *ObjectType) {
 	s.crc ^= 1
 }
 
-func (s *serverObjTypes) protectTypeFields(typ *ObjectType) uint32 {
-	val := uint32(typ.ind2) ^
+// objectTypeFieldChecksum_4E31E0 hashes fields beginning at type +0x14.
+// GAME.EXE PE32 file offset 0x0E31E0.
+func (s *serverObjTypes) objectTypeFieldChecksum_4E31E0(typ *ObjectType) uint32 {
+	val := uint32(typ.initialTypeIndex) ^
 		uint32(typ.flags) ^
 		typ.DefaultXStatusFlags ^
 		math.Float32bits(typ.Mass)
@@ -680,7 +708,9 @@ func (s *serverObjTypes) protectTypeFields(typ *ObjectType) uint32 {
 	return val
 }
 
-func (s *serverObjTypes) protectType(typ *ObjectType) uint32 {
+// objectTypeChecksum_4E31A0 adds the archive index, allowed state and name.
+// GAME.EXE PE32 file offset 0x0E31A0.
+func (s *serverObjTypes) objectTypeChecksum_4E31A0(typ *ObjectType) uint32 {
 	if typ == nil {
 		return 0
 	}
@@ -690,7 +720,7 @@ func (s *serverObjTypes) protectType(typ *ObjectType) uint32 {
 	} else {
 		val ^= 0
 	}
-	val ^= s.protectTypeFields(typ)
+	val ^= s.objectTypeFieldChecksum_4E31E0(typ)
 	val ^= protectBytes([]byte(typ.ID()))
 	return val
 }
@@ -702,14 +732,17 @@ func (s *Server) ProtectTypeCheck() {
 func (s *serverObjTypes) protectTypeCheck() {
 	val := uint32(0)
 	for typ := s.first; typ != nil; typ = typ.next {
-		val ^= s.protectType(typ)
+		val ^= s.objectTypeChecksum_4E31A0(typ)
 	}
 	if val != s.crc {
 		// TODO: there was a nop function here; what was it for?
 	}
 }
 
-func (s *serverObjTypes) checkObjSizes() error {
+// checkObjectTypeCollisionSizes_4E3110 compares each active shape's span
+// with the size limit without an intermediate binary32 store.
+// GAME.EXE PE32 file offset 0x0E3110.
+func (s *serverObjTypes) checkObjectTypeCollisionSizes_4E3110() error {
 	const maxSize = 85
 	for typ := s.first; typ != nil; typ = typ.next {
 		if typ.Flags().Has(object.FlagNoCollide) {
@@ -717,14 +750,14 @@ func (s *serverObjTypes) checkObjSizes() error {
 		}
 		shape := &typ.Shape
 		if shape.Kind == ShapeKindCircle {
-			if sz := 2 * shape.Circle.Radius; sz >= maxSize {
+			if sz := 2 * float64(shape.Circle.Radius); sz >= maxSize {
 				return fmt.Errorf("object %q is too large: %v >= %v", typ.ID(), sz, maxSize)
 			}
 		} else if shape.Kind == ShapeKindBox {
 			shape.Box.Calc()
-			if sz := shape.Box.EastX - shape.Box.WestX; sz >= 85.0 {
+			if sz := float64(shape.Box.EastX) - float64(shape.Box.WestX); sz >= maxSize {
 				return fmt.Errorf("object %q is too large: %v >= %v", typ.ID(), sz, maxSize)
-			} else if sz = shape.Box.SouthY - shape.Box.NorthY; sz >= 85.0 {
+			} else if sz = float64(shape.Box.SouthY) - float64(shape.Box.NorthY); sz >= maxSize {
 				return fmt.Errorf("object %q is too large: %v >= %v", typ.ID(), sz, maxSize)
 			}
 		}
@@ -733,7 +766,7 @@ func (s *serverObjTypes) checkObjSizes() error {
 }
 
 func (s *serverObjTypes) checkTypes() error {
-	if err := s.checkObjSizes(); err != nil {
+	if err := s.checkObjectTypeCollisionSizes_4E3110(); err != nil {
 		return err
 	}
 	s.protectTypeCheck()
@@ -878,50 +911,50 @@ func (h *HealthData) C() unsafe.Pointer {
 
 type ObjectType struct {
 	s                    *serverObjTypes
-	ind                  uint16
-	id                   string
-	Icon                 int
-	allowed              bool
-	ind2                 uint16
-	class                object.Class
-	subclass             object.SubClass
-	flags                object.Flags
-	DefaultXStatusFlags  uint32 // PE32 offset 36. Initial status flags compared at 004F4106 for map serialization.
-	material             object.Material
-	Experience           float32
-	Worth                int
-	DefaultLinearDrag    float32 // PE32 +0x34. 004E34DC loads the default for Object.LinearDrag.
-	Mass                 float32
-	Shape                Shape
-	CollisionHeightMin   float32 `json:"ZSize1"` // Original type +0x70. PE32 file offset 0x0E34F8 copies it to Object+0xE0.
-	CollisionHeightMax   float32 `json:"ZSize2"` // Original type +0x74. PE32 file offset 0x0E34F8 copies it to Object+0xE4.
-	Weight               byte
-	CarryCap             int
-	InitialMovementSpeed float32 `json:"Speed"`      // Original type +0x7C. Copied to the object at 004E351C.
-	BaseMovementSpeed    float32 `json:"SpeedBase"`  // Original type +0x80. Copied to the object at 004E3528.
-	MovementSpeedBonus   float32 `json:"SpeedBonus"` // Original type +0x84. Copied to the object at 004E3534.
-	health               *HealthData
-	Collide              unsafe.Pointer
-	CollideData          unsafe.Pointer
-	CollideDataSize      uintptr
-	Damage               unsafe.Pointer
-	DamageSound          unsafe.Pointer
-	Death                unsafe.Pointer
-	DeathData            unsafe.Pointer
-	Drop                 DropFuncPtr
-	Init                 unsafe.Pointer
-	InitData             unsafe.Pointer
-	InitDataSize         uintptr
-	Pickup               PickupFuncPtr
-	Update               unsafe.Pointer
-	UpdateData           unsafe.Pointer
-	UpdateDataSize       uintptr
-	Use                  UseFuncPtr
-	UseData              UseDataPtr
-	UseDataSize          uintptr
-	Xfer                 unsafe.Pointer
-	Create               unsafe.Pointer
-	next                 *ObjectType
+	ind                  uint16          // PE32 +0x00. Sequential archive index assigned at 004E2D04.
+	id                   string          // PE32 +0x04. The interned archive identifier in GAME.EXE.
+	Icon                 int             // PE32 +0x0C. Menu icon bag index or -1, stored at 00535C3E.
+	allowed              bool            // PE32 +0x10. Original DWORD initially set at 004E2EAD.
+	initialTypeIndex     uint16          // PE32 +0x14. Initial instance type index copied at 004E34AC.
+	class                object.Class    // PE32 +0x18. CLASS parser 00535B00.
+	subclass             object.SubClass // PE32 +0x1C. SUBCLASS parser 00535B30.
+	flags                object.Flags    // PE32 +0x20. FLAGS parser 00535AD0.
+	DefaultXStatusFlags  uint32          // PE32 +0x24. Compared at 004F4106 for map serialization.
+	material             object.Material // PE32 +0x28. The low word written at 00535C06.
+	Experience           float32         // PE32 +0x2C. EXPERIENCE parser 00535970.
+	Worth                int             // PE32 +0x30. WORTH parser 00535A00.
+	DefaultLinearDrag    float32         // PE32 +0x34. 004E34DC loads the default for Object.LinearDrag.
+	Mass                 float32         // PE32 +0x38. Archive mass scaled by ten at 004E2EB4.
+	Shape                Shape           // PE32 +0x3C. Embedded collision geometry.
+	CollisionHeightMin   float32         `json:"ZSize1"` // Original type +0x70. PE32 file offset 0x0E34F8 copies it to Object+0xE0.
+	CollisionHeightMax   float32         `json:"ZSize2"` // Original type +0x74. PE32 file offset 0x0E34F8 copies it to Object+0xE4.
+	Weight               byte            // PE32 +0x78. WEIGHT parser 00535BB0 stores the low byte.
+	CarryCap             int             // PE32 +0x7A. CARRYCAPACITY parser 00535B80 stores the low word.
+	InitialMovementSpeed float32         `json:"Speed"`      // Original type +0x7C. Copied to the object at 004E351C.
+	BaseMovementSpeed    float32         `json:"SpeedBase"`  // Original type +0x80. Copied to the object at 004E3528.
+	MovementSpeedBonus   float32         `json:"SpeedBonus"` // Original type +0x84. Copied to the object at 004E3534.
+	health               *HealthData     // PE32 +0x88. Template health allocated at 00535A8F.
+	Collide              unsafe.Pointer  // PE32 +0x8C. COLLIDE parser 00536EC0.
+	CollideData          unsafe.Pointer  // PE32 +0x90.
+	CollideDataSize      uintptr         // PE32 +0x94.
+	Damage               unsafe.Pointer  // PE32 +0x98. DAMAGE parser 00536C60.
+	DamageSound          unsafe.Pointer  // PE32 +0x9C. DAMAGESOUND parser 00536CF0.
+	Death                unsafe.Pointer  // PE32 +0xA0. DIE parser 00536B80.
+	DeathData            unsafe.Pointer  // PE32 +0xA4.
+	Drop                 DropFuncPtr     // PE32 +0xA8. DROP parser 00536A20.
+	Init                 unsafe.Pointer  // PE32 +0xAC. INIT parser 00536930.
+	InitData             unsafe.Pointer  // PE32 +0xB0.
+	InitDataSize         uintptr         // PE32 +0xB4.
+	Pickup               PickupFuncPtr   // PE32 +0xB8. PICKUP parser 00536710.
+	Update               unsafe.Pointer  // PE32 +0xBC. UPDATE parser 00536620.
+	UpdateData           unsafe.Pointer  // PE32 +0xC0.
+	UpdateDataSize       uintptr         // PE32 +0xC4.
+	Use                  UseFuncPtr      // PE32 +0xC8. USE parser 005363F0.
+	UseData              UseDataPtr      // PE32 +0xCC.
+	UseDataSize          uintptr         // PE32 +0xD0.
+	Xfer                 unsafe.Pointer  // PE32 +0xD4. XFER parser 005360A0.
+	Create               unsafe.Pointer  // PE32 +0xD8. CREATE parser 00536830.
+	next                 *ObjectType     // PE32 +0xDC. Previous definition linked at 004E2ED0.
 }
 
 func (t *ObjectType) ID() string {
@@ -936,7 +969,7 @@ func (t *ObjectType) Ind() int {
 }
 
 func (t *ObjectType) Ind2() int {
-	return int(t.ind2)
+	return int(t.initialTypeIndex)
 }
 
 func (t *ObjectType) Class() object.Class {
@@ -1020,7 +1053,7 @@ func (t *ObjectType) UpdateDataMonster() *MonsterUpdateData {
 	return (*MonsterUpdateData)(t.UpdateData)
 }
 
-func (t *ObjectType) parseCreate(d *things.ProcFunc) error {
+func (t *ObjectType) parseCreate_536830(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
@@ -1032,7 +1065,7 @@ func (t *ObjectType) parseCreate(d *things.ProcFunc) error {
 	return nil
 }
 
-func (t *ObjectType) parseInit(d *things.ProcFunc) error {
+func (t *ObjectType) parseInit_536930(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
@@ -1043,12 +1076,16 @@ func (t *ObjectType) parseInit(d *things.ProcFunc) error {
 		return nil
 	}
 	t.Init = def.Func
+	if t.InitData != nil {
+		alloc.FreePtr(t.InitData)
+	}
 	t.InitData = nil
 	t.InitDataSize = def.DataSize
-	if def.DataSize != 0 {
-		data, _ := serverNativeMalloc(t.s != nil && t.s.highAddresses, def.DataSize)
-		t.InitData = data
+	if def.DataSize == 0 {
+		// GAME.EXE 005369D5 bypasses both allocation and parsing.
+		return nil
 	}
+	t.InitData, _ = serverNativeMalloc(t.s != nil && t.s.highAddresses, def.DataSize)
 	if parse, ok := initParseFuncs[d.Name]; ok {
 		if err := parse(t, d.Args); err != nil {
 			return err
@@ -1111,7 +1148,7 @@ func ParseCRTDecimal32(value string) (int32, bool) {
 	return int32(result), index > start
 }
 
-func (t *ObjectType) parseUpdate(d *things.ProcFunc) error {
+func (t *ObjectType) parseUpdate_536620(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
@@ -1121,8 +1158,8 @@ func (t *ObjectType) parseUpdate(d *things.ProcFunc) error {
 		// TODO: add "unknown" updates as a nop update types (similar to NoUpdate)
 		return nil
 	}
+	t.freeUpdateData()
 	t.Update = def.Func
-	t.UpdateData = nil
 	t.UpdateDataSize = def.DataSize
 	if def.DataSize == 0 {
 		return nil
@@ -1137,7 +1174,7 @@ func (t *ObjectType) parseUpdate(d *things.ProcFunc) error {
 	return nil
 }
 
-func (t *ObjectType) parseCollide(d *things.ProcFunc) error {
+func (t *ObjectType) parseCollide_536EC0(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
@@ -1148,6 +1185,9 @@ func (t *ObjectType) parseCollide(d *things.ProcFunc) error {
 		return nil
 	}
 	t.Collide = def.Func
+	if t.CollideData != nil {
+		alloc.FreePtr(t.CollideData)
+	}
 	t.CollideData = nil
 	t.CollideDataSize = def.DataSize
 	if def.DataSize == 0 {
@@ -1163,7 +1203,7 @@ func (t *ObjectType) parseCollide(d *things.ProcFunc) error {
 	return nil
 }
 
-func (t *ObjectType) parseUse(d *things.ProcFunc) error {
+func (t *ObjectType) parseUse_5363F0(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
@@ -1174,7 +1214,7 @@ func (t *ObjectType) parseUse(d *things.ProcFunc) error {
 		return nil
 	}
 	t.Use.Ptr = def.Func
-	t.UseData.Ptr = nil
+	t.UseData.Free()
 	t.UseDataSize = def.DataSize
 	if def.DataSize == 0 {
 		return nil
@@ -1189,7 +1229,7 @@ func (t *ObjectType) parseUse(d *things.ProcFunc) error {
 	return nil
 }
 
-func (t *ObjectType) parseDamage(d *things.ProcFunc) error {
+func (t *ObjectType) parseDamage_536C60(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
@@ -1197,7 +1237,7 @@ func (t *ObjectType) parseDamage(d *things.ProcFunc) error {
 	return nil
 }
 
-func (t *ObjectType) parseDamageSound(name string) error {
+func (t *ObjectType) parseDamageSound_536CF0(name string) error {
 	if name == "" {
 		return nil
 	}
@@ -1205,7 +1245,7 @@ func (t *ObjectType) parseDamageSound(name string) error {
 	return nil
 }
 
-func (t *ObjectType) parseDeath(d *things.ProcFunc) error {
+func (t *ObjectType) parseDeath_536B80(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
@@ -1216,6 +1256,9 @@ func (t *ObjectType) parseDeath(d *things.ProcFunc) error {
 		return nil
 	}
 	t.Death = def.Func
+	if t.DeathData != nil {
+		alloc.FreePtr(t.DeathData)
+	}
 	t.DeathData = nil
 	if def.DataSize == 0 {
 		return nil
@@ -1230,7 +1273,7 @@ func (t *ObjectType) parseDeath(d *things.ProcFunc) error {
 	return nil
 }
 
-func (t *ObjectType) parseDrop(d *things.ProcFunc) error {
+func (t *ObjectType) parseDrop_536A20(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
@@ -1254,7 +1297,7 @@ func (s *Server) DropSound(ind uint16) sound.ID {
 	return sound.ID(v)
 }
 
-func (t *ObjectType) parsePickup(d *things.ProcFunc) error {
+func (t *ObjectType) parsePickup_536710(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
@@ -1278,7 +1321,7 @@ func (s *Server) PickupSound(ind uint16) sound.ID {
 	return sound.ID(v)
 }
 
-func (t *ObjectType) parseXfer(d *things.ProcFunc) error {
+func (t *ObjectType) parseXfer_5360A0(d *things.ProcFunc) error {
 	if d == nil {
 		return nil
 	}
@@ -1312,12 +1355,16 @@ var (
 	_ = [1]struct{}{}[0x0C-unsafe.Offsetof(MonsterAnim{}.loopFlag)]
 )
 
-func (t *ObjectType) parseDraw(d things.Draw) error {
+func (t *ObjectType) parseDraw_535CD0(d things.Draw) error {
 	switch d := d.(type) {
 	case things.MonsterDraw:
-		update := t.UpdateDataMonster()
-		if update == nil {
+		if !t.Class().Has(object.ClassMonster) || t.UpdateData == nil ||
+			t.UpdateDataSize < unsafe.Sizeof(MonsterUpdateData{}) {
 			return errors.New("no monster update data")
+		}
+		update := t.UpdateDataMonster()
+		if update.AnimationTable != nil {
+			alloc.Free(update.AnimationTable)
 		}
 		animationTable, _ := serverNativeMake(t.s != nil && t.s.highAddresses, []MonsterAnim{}, 16)
 		update.AnimationTable = (*[16]MonsterAnim)(animationTable)
@@ -1330,6 +1377,7 @@ func (t *ObjectType) parseDraw(d things.Draw) error {
 				frameCount: animation.FramesPerDir,
 				frameDelay: animation.Field10,
 			}
+			record.auxiliaryTextLength = byte(copy(record.auxiliaryText[:], animation.Field8))
 			switch animation.Kind {
 			case things.AnimationLoop, things.AnimationLoopAndFade:
 				record.loopFlag = 1
@@ -1337,18 +1385,11 @@ func (t *ObjectType) parseDraw(d things.Draw) error {
 			animationTable[animation.Type] = record
 		}
 	case things.PlayerDraw:
-		for name, st := range d.Anims {
-			ind := -1
-			for i, s := range playerAnimTypes {
-				if name == s {
-					ind = i
-					break
-				}
-			}
-			if ind >= 0 {
-				t.s.playerAnimFrames[ind] = [2]int{
-					int(st.FramesPerDir),
-					int(st.Field8),
+		for name, timing := range d.Anims {
+			if index := slices.Index(playerAnimTypes[:], name); index >= 0 {
+				t.s.playerAnimFrames[index] = [2]int{
+					int(timing.FramesPerDir),
+					int(timing.Field8),
 				}
 			}
 		}
@@ -1364,7 +1405,7 @@ func (s *Server) PlayerAnimFrames(animationIndex int) (frameCount, frameDelay in
 	return timing[0], timing[1]
 }
 
-var playerAnimTypes = []player.AnimType{
+var playerAnimTypes = [...]player.AnimType{
 	player.AnimIdle,
 	player.AnimDie,
 	player.AnimDead,

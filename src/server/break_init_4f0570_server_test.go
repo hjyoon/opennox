@@ -7,6 +7,8 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/things"
+
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func TestBreakInit4F0570NativeLayout(t *testing.T) {
@@ -125,7 +127,7 @@ func TestBreakInitParse536910NilObjectTypeFaults(t *testing.T) {
 	_ = objectBreakInitParse536910(nil, nil)
 }
 
-func TestObjectTypeParseInitRunsBreakParserWithZeroDataSize(t *testing.T) {
+func TestObjectTypeParseInitSkipsBreakParserWithZeroDataSize(t *testing.T) {
 	const name = "BreakInit"
 	oldDef, hadDef := initFuncs[name]
 	initFuncs[name] = objectDefFunc{DataSize: 0}
@@ -137,19 +139,20 @@ func TestObjectTypeParseInitRunsBreakParserWithZeroDataSize(t *testing.T) {
 		}
 	})
 
-	stale := byte(0xa5)
+	stale, _ := alloc.New(byte(0xa5))
+	t.Cleanup(func() { alloc.TryFreePtr(unsafe.Pointer(stale)) })
 	objt := &ObjectType{
 		DefaultXStatusFlags: math.MaxUint32,
-		InitData:            unsafe.Pointer(&stale),
+		InitData:            unsafe.Pointer(stale),
 		InitDataSize:        99,
 	}
-	if err := objt.parseInit(&things.ProcFunc{Name: name, Args: []string{"ignored"}}); err != nil {
+	if err := objt.parseInit_536930(&things.ProcFunc{Name: name, Args: []string{"ignored"}}); err != nil {
 		t.Fatal(err)
 	}
 	if objt.InitData != nil || objt.InitDataSize != 0 {
 		t.Fatalf("init data/size = %p/%d, want nil/0", objt.InitData, objt.InitDataSize)
 	}
-	if objt.DefaultXStatusFlags != 2 {
-		t.Fatalf("Field9 = %#x, want 2", objt.DefaultXStatusFlags)
+	if objt.DefaultXStatusFlags != math.MaxUint32 {
+		t.Fatalf("default X status = %#x, want %#x", objt.DefaultXStatusFlags, uint32(math.MaxUint32))
 	}
 }

@@ -193,15 +193,7 @@ func (s *Server) loadServerThings_4E2B60() error {
 		case 0x494D4147: // IMAG
 			legacy.Nox_thing_read_image_415240(thg)
 		case 0x54484E47: // THNG
-			rd := things.NewReader(thg)
-			th, err := rd.ReadThingSect()
-			if n := rd.Buffered(); n != 0 {
-				thg.Seek(-int64(n), io.SeekCurrent)
-			}
-			if err != nil {
-				return err
-			}
-			if err = s.Types.ReadObjectType(th); err != nil {
+			if err := s.Types.ReadObjectTypeRecord(thg); err != nil {
 				return err
 			}
 		}

@@ -54,18 +54,25 @@ var (
 	DefaultXfer        unsafe.Pointer
 )
 
+var (
+	playerCreateToken_54CA40           byte
+	homingProjectileUpdateToken_53AC00 byte
+	spikeBlockUpdateToken_54FCC0       byte
+	towerUpdateToken_54FCB0            byte
+)
+
 func init() {
 	RegisterObjectCreate("NoCreate", nil)
-	RegisterObjectCreate("PlayerCreate", nil)
+	RegisterObjectCreateGo("PlayerCreate", unsafe.Pointer(&playerCreateToken_54CA40), playerCreate_54CA40)
 
 	RegisterObjectInit("NoInit", nil, 0)
 	RegisterObjectInit("RewardMarkerInit", nil, unsafe.Sizeof(RewardMarkerInitData{}))
 	RegisterObjectInit("AnkhInit", nil, unsafe.Sizeof(AnkhInitData{}))
 
 	RegisterObjectUpdate("NoUpdate", nil, 0)
-	RegisterObjectUpdate("HomingProjectileUpdate", nil, 4)
-	RegisterObjectUpdate("SpikeBlockUpdate", nil, 2200)
-	RegisterObjectUpdate("TowerUpdate", nil, 8)
+	RegisterObjectUpdateGo("HomingProjectileUpdate", unsafe.Pointer(&homingProjectileUpdateToken_53AC00), homingProjectileUpdate_53AC00, 4)
+	RegisterObjectUpdateGo("SpikeBlockUpdate", unsafe.Pointer(&spikeBlockUpdateToken_54FCC0), spikeBlockUpdate_54FCC0, 2200)
+	RegisterObjectUpdateGo("TowerUpdate", unsafe.Pointer(&towerUpdateToken_54FCB0), towerUpdate_54FCB0, 8)
 	RegisterObjectUpdate("WeaponArmorUpdate", nil, unsafe.Sizeof(WeaponArmorUpdateData{}))
 	RegisterObjectUpdate("DamageRoundoffUpdate", nil, unsafe.Sizeof(WeaponArmorUpdateData{})) // used in demo instead of WeaponArmorUpdate
 
@@ -74,6 +81,13 @@ func init() {
 	RegisterObjectUseC("AmmoUse", nil, unsafe.Sizeof(AmmoUseData{}))
 	RegisterObjectUseC("BowUse", nil, 1)
 }
+
+// These four GAME.EXE handlers consist of RET at their PE32 entry. Their
+// distinct callback identities still participate in type and object setup.
+func playerCreate_54CA40(*Object)           {}
+func homingProjectileUpdate_53AC00(*Object) {}
+func spikeBlockUpdate_54FCC0(*Object)       {}
+func towerUpdate_54FCB0(*Object)            {}
 
 type ObjectParseFunc func(objt *ObjectType, args []string) error
 

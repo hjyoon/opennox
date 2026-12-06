@@ -292,7 +292,7 @@ func (f *Reader) ReadThingSect() (*Thing, error) {
 				if val != "" {
 					return th, fmt.Errorf("unexpected value for attr %q: %q", key, val)
 				}
-				dr, err := f.readThingDraw()
+				dr, err := f.readThingDraw(false)
 				if err != nil {
 					return th, err
 				}

@@ -9786,6 +9786,13 @@
       "purpose": "the exact decoded direct rel32 call from MonsterGenerator damage handling to the script callback dispatcher at 00502490"
     },
     {
+      "name": "loadServerThings_4E2B60",
+      "address": "0x004E2B60",
+      "size": 1199,
+      "sha256": "63972583d161bd10e457aeb26aad2a154f42761d5d101474a064dc654c3d963c",
+      "purpose": "Loads server definitions from the original archive and completes the object type tables. PE32 file offset 0x0E2B60."
+    },
+    {
       "name": "nox_thing_read_audio_502320_call_4E2C1A",
       "address": "0x004E2C1A",
       "size": 5,
@@ -9800,6 +9807,20 @@
       "purpose": "the sole decoded direct rel32 call from the server things-section dispatcher to the AVNT command parser; the caller discards its return value"
     },
     {
+      "name": "readServerThingType_4E2CA7",
+      "address": "0x004E2CA7",
+      "size": 574,
+      "sha256": "8ce40ea236475294a3573a866b030d7f12911c9c60e6539afd5451eef6895793",
+      "purpose": "Dispatches a THNG, allocates its 224-byte PE32 type, loads its attributes and links the finished definition. PE32 file offset 0x0E2CA7."
+    },
+    {
+      "name": "newObjectType_4E2CB9",
+      "address": "0x004E2CB9",
+      "size": 159,
+      "sha256": "b51fa15e701805476350c13fdf1a8f423693af0070a76b5051b5159bf4773056",
+      "purpose": "Assigns the archive identity, index, mass, weight, geometry and default callbacks. PE32 file offset 0x0E2CB9."
+    },
+    {
       "name": "nox_xxx_XFerDefault_4F49A0_default_assignment_4E2D4E",
       "address": "0x004E2D4E",
       "size": 10,
@@ -9807,11 +9828,53 @@
       "purpose": "the exact PE32 instruction that stores DefaultXfer entrypoint 0x004F49A0 into object-type offset 0xD4"
     },
     {
+      "name": "finishObjectType_4E2D68",
+      "address": "0x004E2D68",
+      "size": 381,
+      "sha256": "909de303d21255f29bf98776f1bc85ab7b17c2a70feb38b2fe1e292ee96b4c63",
+      "purpose": "Sets default drag, mass, script callbacks, health and initial type index, scales mass by ten and records the type checksum. PE32 file offset 0x0E2D68."
+    },
+    {
       "name": "sub_4F0640_call_4E2FF7",
       "address": "0x004E2FF7",
       "size": 5,
       "sha256": "65829666c183aa982758e9d9ab23add273dc9f984fbb5ae30253dba05da48a83",
       "purpose": "the sole exact decoded direct rel32 call from the thing-definition loader to reward definition initialization at 004F0640"
+    },
+    {
+      "name": "checkObjectTypeCollisionSizes_4E3110",
+      "address": "0x004E3110",
+      "size": 129,
+      "sha256": "f8226ca69c8c4d6bf526af63f725b51bab099ec571426a6df172c247f92e2913",
+      "purpose": "Tests the diameter or both box spans of collidable object types against the size limit. PE32 file offset 0x0E3110."
+    },
+    {
+      "name": "objectTypeChecksum_4E31A0",
+      "address": "0x004E31A0",
+      "size": 63,
+      "sha256": "52938d041640f72313a153ece67b805212fe273e6fd912f01083a4ef6222fdfc",
+      "purpose": "Combines the archive index, allow flag, protected fields and complete words from the name. PE32 file offset 0x0E31A0."
+    },
+    {
+      "name": "objectTypeFieldChecksum_4E31E0",
+      "address": "0x004E31E0",
+      "size": 49,
+      "sha256": "6b06ff676ee479b311b757444888596a7e4df1aadadb4f4d0b89f46b54430547",
+      "purpose": "Checks the copied index, flags, initial status, scaled mass and present health fields. PE32 file offset 0x0E31E0."
+    },
+    {
+      "name": "readTypeAttributes_4E3220",
+      "address": "0x004E3220",
+      "size": 246,
+      "sha256": "dbf0f51c574180a2d7f236ebcdaf4efdcdbb432e47f1e2165ed99d3831c2d6fd",
+      "purpose": "Consumes counted server attributes in archive order and aborts the definition when a recognized parser returns zero. PE32 file offset 0x0E3220."
+    },
+    {
+      "name": "splitServerThingAttribute_4E3255",
+      "address": "0x004E3255",
+      "size": 150,
+      "sha256": "55993172b915a7d1558fe1863b2edaf04ce8b209a90cbca40d113ae4cc91e756",
+      "purpose": "Finds the case-sensitive attribute name and copies the value token beginning one byte after its preceding equals sign. PE32 file offset 0x0E3255."
     },
     {
       "name": "nox_xxx_XFerInvLight_4F5AA0_identity_compare_4E374A",
@@ -15377,6 +15440,13 @@
       "size": 5,
       "sha256": "844394657c18fe2c1868491cacf632d1a98afe09a49e67dfd0c03e94a574907d",
       "purpose": "the exact decoded direct rel32 call from periodic player processing that adds one mana on the selected frame"
+    },
+    {
+      "name": "setPlayerAnimationTiming_4F9FB0",
+      "address": "0x004F9FB0",
+      "size": 27,
+      "sha256": "8904e6c72f769a8623af75435388341a726e2361aa3f547b11f7a82cda0a9e27",
+      "purpose": "Writes the frame count and delay to the original table at 00753430. PE32 file offset 0x0F9FB0."
     },
     {
       "name": "nox_common_playerIsAbilityActive_4FC250_call_4FA096",
@@ -24031,6 +24101,153 @@
       "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 29 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
     },
     {
+      "name": "parseTypeExperience_535970",
+      "address": "0x00535970",
+      "size": 32,
+      "sha256": "14ca6a4353279c760b98e9e478b1acbdcc918351e9e77bfbaa0936d485d86a42",
+      "purpose": "Scans the experience award directly into the PE32 float field at type offset 0x2C. PE32 file offset 0x135970."
+    },
+    {
+      "name": "parseTypeExtent_535990",
+      "address": "0x00535990",
+      "size": 32,
+      "sha256": "0eb1f016f1c08930eeb28929afc9ec1d870c7a419e1303d99029d87d598abe2f",
+      "purpose": "Applies the shared collision shape parser to the geometry at type offset 0x3C. PE32 file offset 0x135990."
+    },
+    {
+      "name": "parseTypeZBounds_5359B0",
+      "address": "0x005359B0",
+      "size": 70,
+      "sha256": "c46db83a5c445a9ab5ff494bf10952b907f2aeaaf5d9bbe7da6407090799af78",
+      "purpose": "Scans the two signed bounds and clamps the upper bound before storing both as PE32 floats. PE32 file offset 0x1359B0."
+    },
+    {
+      "name": "parseTypeWorth_535A00",
+      "address": "0x00535A00",
+      "size": 32,
+      "sha256": "64a60430e87fbead1b807b61f15173abfcceecaefdc9ba88e6bd5a3facf79302",
+      "purpose": "Scans the signed worth directly into type offset 0x30. PE32 file offset 0x135A00."
+    },
+    {
+      "name": "setMovementSpeed_535A20",
+      "address": "0x00535A20",
+      "size": 64,
+      "sha256": "cca709ad178a0c684b702ad893a4e6145bd1407b1659a40a686f414dd66a9599",
+      "purpose": "Scans a signed speed, scales it by 1/32 and stores both movement speeds with the native x87 control word. PE32 file offset 0x135A20."
+    },
+    {
+      "name": "setHealth_535A60",
+      "address": "0x00535A60",
+      "size": 101,
+      "sha256": "a4f6de6d5e7601cebafb9c25f0c752e54ad2104528c717f05c8c3a392ca0acd9",
+      "purpose": "Replaces the 20-byte health template and initializes its current and maximum health to the low word of the scanned value. PE32 file offset 0x135A60."
+    },
+    {
+      "name": "parseTypeFlags_535AD0",
+      "address": "0x00535AD0",
+      "size": 38,
+      "sha256": "97ac5a5b8669bf4c79e686a140a904b80055d08af5bc94a9bc700af59eb70fc3",
+      "purpose": "Replaces the flag mask at type offset 0x20. PE32 file offset 0x135AD0."
+    },
+    {
+      "name": "parseTypeClass_535B00",
+      "address": "0x00535B00",
+      "size": 38,
+      "sha256": "d0a6a31e63835edeaa7e407561614dcd50657fe625f78a29c43f9f05db2abe84",
+      "purpose": "Replaces the class mask at type offset 0x18. PE32 file offset 0x135B00."
+    },
+    {
+      "name": "parseTypeSubclass_535B30",
+      "address": "0x00535B30",
+      "size": 33,
+      "sha256": "317fdbfbfc660be1a57d4ffe81534329b49fef2071cbacfee242b9f39513bcc8",
+      "purpose": "Replaces the subclass mask at type offset 0x1C. PE32 file offset 0x135B30."
+    },
+    {
+      "name": "parseTypeMass_535B60",
+      "address": "0x00535B60",
+      "size": 32,
+      "sha256": "a254e62526f9f114999136aae34afaf047cba2316b565efc6603cef2c45941e6",
+      "purpose": "Scans the mass as a float directly into type offset 0x38. PE32 file offset 0x135B60."
+    },
+    {
+      "name": "parseTypeCarryCapacity_535B80",
+      "address": "0x00535B80",
+      "size": 42,
+      "sha256": "78d9009423ff743ae49e08b3d6c8ef2c02eacf133ae05378135be8d64d0d77eb",
+      "purpose": "Stores the low word of the scanned carry capacity at type offset 0x7A. PE32 file offset 0x135B80."
+    },
+    {
+      "name": "parseTypeWeight_535BB0",
+      "address": "0x00535BB0",
+      "size": 40,
+      "sha256": "8166ba5b7e7c1c25bc196cb5773c89ba81c850971c53094803f15526fc4f1587",
+      "purpose": "Stores the low byte of the scanned weight at type offset 0x78. PE32 file offset 0x135BB0."
+    },
+    {
+      "name": "parseTypeMaterial_535BE0",
+      "address": "0x00535BE0",
+      "size": 51,
+      "sha256": "51c4f6b4e4d506aa335648440b32f990681c00a5285cbf6eba238e90c3f02fc0",
+      "purpose": "Reads the material mask and replaces the low-word field at type offset 0x28. PE32 file offset 0x135BE0."
+    },
+    {
+      "name": "skipTypeLightIntensity_535C20",
+      "address": "0x00535C20",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Accepts the client light attribute with an immediate success return. PE32 file offset 0x135C20."
+    },
+    {
+      "name": "parseTypeMenuIcon_535C30",
+      "address": "0x00535C30",
+      "size": 70,
+      "sha256": "6fc7390198164067679db800c0cb30e061f08a6bf9006e468c47011b475b00d0",
+      "purpose": "Stores the icon bag index and skips the external image reference when the index is -1. PE32 file offset 0x135C30."
+    },
+    {
+      "name": "skipTypePrettyImage_535C80",
+      "address": "0x00535C80",
+      "size": 53,
+      "sha256": "161b69c65529d33e8280067a06c78321a0526032d6916a12c9119a6a97350016",
+      "purpose": "Skips a bag index or the full external image reference. PE32 file offset 0x135C80."
+    },
+    {
+      "name": "parseDraw_535CD0",
+      "address": "0x00535CD0",
+      "size": 973,
+      "sha256": "671d32cd1103ba840289a556b036e48863d56ab61dd3d589bc10317214c501b2",
+      "purpose": "Reads monster and player animation timing and skips other draw types using the archive size. PE32 file offset 0x135CD0."
+    },
+    {
+      "name": "parseXfer_5360A0",
+      "address": "0x005360A0",
+      "size": 272,
+      "sha256": "fbc89e81bff03c193bc7ee523ea3407029e6fc89323232d70173a8019d7b38a6",
+      "purpose": "Selects the saved-object transfer callback for the server type. PE32 file offset 0x1360A0."
+    },
+    {
+      "name": "parseUse_5363F0",
+      "address": "0x005363F0",
+      "size": 240,
+      "sha256": "2816579a6d90d3f4bde3139620d2557e58dbfff2c7c991d7ad22be1c041afae0",
+      "purpose": "Selects the item use callback and delegates to its registered data parser. PE32 file offset 0x1363F0."
+    },
+    {
+      "name": "parseUpdate_536620",
+      "address": "0x00536620",
+      "size": 240,
+      "sha256": "e3744c6b6eee80f96780d9ee448321b4afe97d68eb8024eb2774db09ea29dadc",
+      "purpose": "Selects the update callback, allocates its associated data and invokes its parser. PE32 file offset 0x136620."
+    },
+    {
+      "name": "parsePickup_536710",
+      "address": "0x00536710",
+      "size": 160,
+      "sha256": "012118c79a3bb5634dcec2bb1a46a0fd9024f4e4faef84342bc283a8cfbb7d51",
+      "purpose": "Selects the pickup callback and invokes any associated parser. PE32 file offset 0x136710."
+    },
+    {
       "name": "nox_objectPickupAudEventParse_5367B0",
       "address": "0x005367B0",
       "size": 126,
@@ -24043,6 +24260,13 @@
       "size": 2,
       "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
       "purpose": "the exact two NOP alignment bytes separating the AudEventPickup parser from the next parser at 00536830"
+    },
+    {
+      "name": "parseCreate_536830",
+      "address": "0x00536830",
+      "size": 144,
+      "sha256": "2782f3b21ee2edfd96f4b1d4d9e6c36d10285ec8294c5f6cd61daa7c8a054d22",
+      "purpose": "Selects and stores the object creation callback from the registered name. PE32 file offset 0x136830."
     },
     {
       "name": "object_direction_init_parser_5368C0",
@@ -24073,6 +24297,20 @@
       "purpose": "the exact fifteen NOP bytes separating the BreakInit parser from the parser beginning at 00536930"
     },
     {
+      "name": "parseInit_536930",
+      "address": "0x00536930",
+      "size": 240,
+      "sha256": "5caea04d04bd4cfbc21ab34d42a23f8786f7dd5f4c7fbc671fb7ca0a96c34277",
+      "purpose": "Stores the init callback and bypasses allocation and the data parser when its size is zero. PE32 file offset 0x136930."
+    },
+    {
+      "name": "parseDrop_536A20",
+      "address": "0x00536A20",
+      "size": 160,
+      "sha256": "4c8c13bcbff8dc983d07495d4786b8393604459374a9519057ff048043addc51",
+      "purpose": "Selects the drop callback and invokes any associated parser. PE32 file offset 0x136A20."
+    },
+    {
       "name": "nox_objectDropAudEventParse_536AC0",
       "address": "0x00536AC0",
       "size": 126,
@@ -24099,6 +24337,27 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six NOP alignment bytes separating the shared CreateObjectDie and SpawnObjectDie parser from the next parser at 00536B80"
+    },
+    {
+      "name": "parseDeath_536B80",
+      "address": "0x00536B80",
+      "size": 224,
+      "sha256": "eb0873e35466ce44731ea3f10bb4394048ce302501590864c9cf13af69cafa81",
+      "purpose": "Selects the death callback and parses its associated data. PE32 file offset 0x136B80."
+    },
+    {
+      "name": "parseDamage_536C60",
+      "address": "0x00536C60",
+      "size": 144,
+      "sha256": "5e75b2e4f6ccb3ef1e727f6f1d6e075d6b544593b000eb250d5f78509ec5e8cf",
+      "purpose": "Selects and stores the object's damage callback. PE32 file offset 0x136C60."
+    },
+    {
+      "name": "parseDamageSound_536CF0",
+      "address": "0x00536CF0",
+      "size": 144,
+      "sha256": "bad371c0890f6f0d58df584f22d3dd6c8e65b34e35d5bc3339bf0da6b1d96035",
+      "purpose": "Selects and stores the object's damage sound callback. PE32 file offset 0x136CF0."
     },
     {
       "name": "sub_536D80",
@@ -24155,6 +24414,13 @@
       "size": 4,
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
       "purpose": "the exact four NOP alignment bytes separating the MonsterArrowCollide parser from the registration-table consumer at 0x00536EC0"
+    },
+    {
+      "name": "parseCollide_536EC0",
+      "address": "0x00536EC0",
+      "size": 240,
+      "sha256": "7bbb0f870d9ed152a0c2b650ffb6f4044a73519d9bff5fc707eeb2c5a6043acb",
+      "purpose": "Selects the collision callback, allocates its parameter data and invokes its parser. PE32 file offset 0x136EC0."
     },
     {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_536FF2",
@@ -24504,7 +24770,7 @@
       "address": "0x0053ABF5",
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
-      "purpose": "the exact eleven NOP bytes separating secondary-weapon selection from the door update at 0053AC00"
+      "purpose": "The eleven NOP bytes separating secondary-weapon selection from the HomingProjectileUpdate return at 0053AC00."
     },
     {
       "name": "nox_xxx_scriptCallByEventBlock_502490_call_53B118",
@@ -26432,6 +26698,20 @@
       "purpose": "resolve the mover target and transient waypoint pointers from the fixed 36-byte PE32 update record, preserve the four-state mover machine and live waypoint reloads, and steer the mover with the original x87 arithmetic through the jump table ending at 0054F99F"
     },
     {
+      "name": "towerUpdate_54FCB0",
+      "address": "0x0054FCB0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "The registered TowerUpdate callback immediately returns. PE32 file offset 0x14FCB0."
+    },
+    {
+      "name": "spikeBlockUpdate_54FCC0",
+      "address": "0x0054FCC0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "The registered SpikeBlockUpdate callback immediately returns. PE32 file offset 0x14FCC0."
+    },
+    {
       "name": "nox_xxx_scriptCallByEventBlock_502490_call_54FD58",
       "address": "0x0054FD58",
       "size": 5,
@@ -26472,6 +26752,20 @@
       "size": 192,
       "sha256": "19254c50b6f16141cbd7e3955573b9ab238dfa774fa5cba5d117faa4b08b7c64",
       "purpose": "Unchanged original color-light direction checkpoint: CRT-acos-support; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
+    },
+    {
+      "name": "xorCompleteWords_56FAC0",
+      "address": "0x0056FAC0",
+      "size": 28,
+      "sha256": "b7a9b82fa2bef699d7c04d7ac4111c7188e5591677897dbb056bea0e93ac891d",
+      "purpose": "Combines complete little-endian words for the native integrity check. PE32 file offset 0x16FAC0."
+    },
+    {
+      "name": "checksumByteRange_56FAE0",
+      "address": "0x0056FAE0",
+      "size": 25,
+      "sha256": "7d934b48d5cd4c398ff98b22b5c5cab3a40899ff2cfeb7166f98ea0c91c1484b",
+      "purpose": "Delegates a present byte range to the complete-word checksum. PE32 file offset 0x16FAE0."
     },
     {
       "name": "nox_xxx_unitGetHP_4EE780_call_56FB76",
@@ -28854,6 +29148,13 @@
       "purpose": "Complete unchanged frame-copy body executes its actual global read/write during FightStart; read-only entry observation records ordering. No patched instructions or substituted frame-copy service."
     },
     {
+      "name": "homingProjectileUpdate_53AC00",
+      "address": "0x0053AC00",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "The registered HomingProjectileUpdate callback immediately returns. PE32 file offset 0x13AC00."
+    },
+    {
       "name": "original_door_sound_departure_selector_53AC6F",
       "address": "0x0053AC6F",
       "size": 122,
@@ -29559,6 +29860,13 @@
       "size": 426,
       "sha256": "ab7579907728c6f2f94f480296cceaa0b7b2085ad40e1ba80464fa5c2fd479d7",
       "purpose": "Complete original MechGolem/Golem death raw C callback, independently executed before native engine changes: 164 inputs per PC53-tozero/nearest profile; all 691 instruction bytes, 22 original reentrant calls/profile, ten memory faults and two CPU divide errors/profile; complete image/heap/caller/nonvolatile/FPU guards. Only named world services replaced. Six complete outputs differ between FPU profiles. Alignment NOPs excluded."
+    },
+    {
+      "name": "playerCreate_54CA40",
+      "address": "0x0054CA40",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "The registered PlayerCreate callback immediately returns. PE32 file offset 0x14CA40."
     },
     {
       "name": "nox_xxx_dieImpEgg_54CAE0_complete_raw",
@@ -31873,6 +32181,34 @@
       "purpose": "the exact NUL-terminated private GameBall cache key read by 004E1254; its cache 00752048 is unbacked BSS, not a file data range"
     },
     {
+      "name": "initialServerThingIndex_5B82A8",
+      "address": "0x005B82A8",
+      "size": 4,
+      "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+      "purpose": "The first index assigned by the server archive loader. PE32 file offset 0x1B82A8."
+    },
+    {
+      "name": "serverThingAttributeRegistrations_5B82B0",
+      "address": "0x005B82B0",
+      "size": 232,
+      "sha256": "d5ad0dc02458ae46c47e7261c69418177297c0d3df02205c49092200e9ec455c",
+      "purpose": "The 28 server attribute name and callback pairs with their null terminator. PE32 file offset 0x1B82B0."
+    },
+    {
+      "name": "serverThingAttributeNames_5B8398",
+      "address": "0x005B8398",
+      "size": 256,
+      "sha256": "ba34a9e52cb43ed1c7f8043f7168ffd7bc1a06e95b0c23cd77714d3307bba33d",
+      "purpose": "The original strings referenced by the server attribute registrations. PE32 file offset 0x1B8398."
+    },
+    {
+      "name": "serverThingSpecialNamesAndDelimiters_5B84A0",
+      "address": "0x005B84A0",
+      "size": 66,
+      "sha256": "9c73b20d8a908edb057893ff7e0e1a3ee3b7511dbf8a20b38cacc05b2c360b6f",
+      "purpose": "The Boulder variants and Rock7 names with the attribute token separators. PE32 file offset 0x1B84A0."
+    },
+    {
       "name": "two_points_direction_results",
       "address": "0x005B8708",
       "size": 576,
@@ -33439,6 +33775,27 @@
       "size": 4,
       "sha256": "0c05e73c2748cbfd2e38c0afaf9cb594f78e14fefa3c24190ebc121d45dbee4f",
       "purpose": "Exact file-backed operand read by unchanged original melee/blocker/RNG code. Runtime BSS globals and initialized resource/type caches are not fabricated as file data."
+    },
+    {
+      "name": "serverThingNumberFormats_5C8734",
+      "address": "0x005C8734",
+      "size": 36,
+      "sha256": "c77a3d9755e2865126d7c3f7510d7af606b964da3983c6b13557edd0b1263eb4",
+      "purpose": "The PE32 scanf patterns for server object numeric attributes. PE32 file offset 0x1C8734."
+    },
+    {
+      "name": "serverPlayerAnimationNames_5C8758",
+      "address": "0x005C8758",
+      "size": 220,
+      "sha256": "2d2b8fd5600a9a72883ed761d8d11d7fd22594082a18224a48fad11e9ea4b561",
+      "purpose": "The 55 original player animation names in server frame-timing index order. PE32 file offset 0x1C8758."
+    },
+    {
+      "name": "serverThingDrawNames_5C8B08",
+      "address": "0x005C8B08",
+      "size": 63,
+      "sha256": "68608b878b7bf5d90049cd33254ff72ce692efb74bcb289b62b27e22d9627aa3",
+      "purpose": "The draw and loop names compared by the server DRAW parser. PE32 file offset 0x1C8B08."
     },
     {
       "name": "default_xfer_registration_record",
@@ -35497,6 +35854,13 @@
       "size": 4,
       "sha256": "ba928cb768da7604c05d4529325bee0501d04e04d7fc900464d889a65d99433a",
       "purpose": "Exact binary32 operand used by the fully executed original Guard/aggression helper reference. Complete unchanged Guard546010 plus facing534120/aggression534390,5343C0,534440/recent-sound545DA0/Buff4FF350:5713contexts per startupPC53-ToZero and nearest profile,11426total,1423executed instruction bytes/profile and803result differences. Ordered declared services, read-only frame/FPS and facing-vector observations, original write history, whole native records and register/stack/FPCW/TOP/heap canaries. Two intentional nil-live-enemy faults/profile retain completed effects; nil-Buff ancillary call covers early RET. Notice/LookDamager/InterestingSound/type predicates/heal/RNG/Push are declared services. RawEAX/AL retained; separate16byte original dispatcher proves void update. Padding5/7/10/7/10/13/13NOPs not executed. Shared PE32 helper public signatures remain unported."
+    },
+    {
+      "name": "serverThingSpeedScale_583D50",
+      "address": "0x00583D50",
+      "size": 4,
+      "sha256": "15b165510f75144be8633336a97ac62c664d5c436db297fc13fb4d3ac147d7fd",
+      "purpose": "The binary32 1/32 scale for the SPEED parser. PE32 file offset 0x183D50."
     },
     {
       "name": "original_guard_operand_583D84",

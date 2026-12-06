@@ -1,0 +1,93 @@
+package server
+
+import (
+	"encoding/binary"
+	"errors"
+	"io"
+	"log/slog"
+	"math"
+	"testing"
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+func TestReadObjectTypeRecordNativeAttributes(t *testing.T) {
+	var definitions serverObjTypes
+	definitions.init(slog.Default())
+	definitions.Free()
+	t.Cleanup(definitions.Free)
+	record := objectTypeRecordText("ArchiveFixture", "WEIGHT = 0", "MASS = 1.4",
+		"HEALTH = -2", "CARRYCAPACITY = -1", "EXPERIENCE = 1.4", "MATERIAL = WOOD  MASS = 4",
+		"EXTENT = BOX 20 10", "EXTENT = CIRCLE 1.4", "DRAW", "StaticDraw")
+	record = append(record, make([]byte, (8-len(record)%8)%8)...)
+	record = binary.LittleEndian.AppendUint64(record, 5)
+	// The original server skips this client drawing payload at 00536084.
+	record = append(record, 255, 255, 255, 255, 255)
+	record = append(record, objectTypeRecordText("WORTH = -345")...)
+	record = append(record, 0)
+	const nextTag = 0x54484E47
+	record = binary.LittleEndian.AppendUint32(record, nextTag)
+	file := objectTypeRecordFile(t, record)
+	if err := definitions.ReadObjectTypeRecord(file); err != nil {
+		t.Fatal(err)
+	}
+	if tag := file.ReadU32(); tag != nextTag {
+		t.Fatalf("next tag = %#x, want %#x", tag, nextTag)
+	}
+	typ := definitions.ByInd(1)
+	if typ == nil || typ.ID() != "ArchiveFixture" || typ.Ind2() != 1 {
+		t.Fatalf("type = %v", typ)
+	}
+	if typ.Weight != 0 || typ.CarryCap != 0xffff || typ.Material() != 0 || typ.Worth != -345 {
+		t.Fatalf("weight=%d carry=%d material=%#x worth=%d", typ.Weight, typ.CarryCap, typ.Material(), typ.Worth)
+	}
+	if mass, xp := math.Float32bits(typ.Mass), math.Float32bits(typ.Experience); mass != 0x415fffff || xp != 0x3fb33333 {
+		t.Fatalf("mass=%#x experience=%#x", mass, xp)
+	}
+	if typ.Health() == nil || typ.Health().Cur != 0xfffe || typ.Health().Max != 0xfffe {
+		t.Fatalf("health = %+v", typ.Health())
+	}
+	if typ.Shape.Kind != ShapeKindCircle || typ.Shape.Circle.Radius != 1.4 || typ.Shape.Box.Width != 20 || typ.Shape.Box.Height != 10 {
+		t.Fatalf("shape = %+v", typ.Shape)
+	}
+}
+
+func TestReadObjectTypeRecordDiscardsUnterminatedDefinition(t *testing.T) {
+	var definitions serverObjTypes
+	definitions.init(slog.Default())
+	definitions.Free()
+	t.Cleanup(definitions.Free)
+	record := objectTypeRecordText("Unterminated", "HEALTH = 22")
+	if err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record)); !errors.Is(err, io.ErrUnexpectedEOF) {
+		t.Fatalf("error = %v", err)
+	}
+	if definitions.ByID("Unterminated") != nil || definitions.Count() != 1 || definitions.crc != 0 {
+		t.Fatalf("unfinished definition published, count=%d checksum=%#x", definitions.Count(), definitions.crc)
+	}
+	record = append(objectTypeRecordText("Retried"), 0)
+	if err := definitions.ReadObjectTypeRecord(objectTypeRecordFile(t, record)); err != nil {
+		t.Fatal(err)
+	}
+	if ind := definitions.IndByID("Retried"); ind != 1 {
+		t.Fatalf("retried index = %d, want 1", ind)
+	}
+}
+
+func objectTypeRecordText(values ...string) []byte {
+	var record []byte
+	for _, value := range values {
+		record = append(record, byte(len(value)))
+		record = append(record, value...)
+	}
+	return record
+}
+
+func objectTypeRecordFile(t *testing.T, data []byte) *binfile.MemFile {
+	t.Helper()
+	buf, _ := alloc.Make(data, len(data))
+	file := binfile.NewMemFile(unsafe.Pointer(&buf[0]), len(buf))
+	t.Cleanup(file.Free)
+	return file
+}

@@ -267,7 +267,7 @@ func (f *Reader) skipAnimations8() error {
 	return nil
 }
 
-func (f *Reader) readMonsterDraw() (MonsterDraw, error) {
+func (f *Reader) readMonsterDraw(serverOnly bool) (MonsterDraw, error) {
 	d := MonsterDraw{}
 	for {
 		sect, err := f.readSect()
@@ -294,6 +294,9 @@ func (f *Reader) readMonsterDraw() (MonsterDraw, error) {
 			if err != nil {
 				return d, err
 			}
+			if !serverOnly {
+				fld8 = strings.TrimRight(fld8, "\x00")
+			}
 			framesN, err := f.readU8()
 			if err != nil {
 				return d, err
@@ -309,12 +312,21 @@ func (f *Reader) readMonsterDraw() (MonsterDraw, error) {
 			ani := MonsterAnimation{
 				Type:         MonsterAnimationType(typ),
 				Sound:        snd,
-				Field8:       strings.TrimRight(fld8, "\x00"),
+				Field8:       fld8,
 				FramesPerDir: framesN,
 				Field10:      fld10,
 			}
-			if err = ani.Kind.UnmarshalText(kind); err != nil {
+			if err = ani.Kind.UnmarshalText(kind); err != nil && !serverOnly {
 				return d, err
+			}
+			if serverOnly {
+				for i := 0; i < 8*int(framesN); i++ {
+					if err := f.skipImageRef(); err != nil {
+						return d, err
+					}
+				}
+				d.Anims = append(d.Anims, ani)
+				continue
 			}
 			for i := 0; i < 8; i++ {
 				frames := make([]ImageRef, 0, int(framesN))
@@ -454,7 +466,13 @@ func (f *Reader) skipThingDraw() error {
 	return nil
 }
 
-func (f *Reader) readThingDraw() (Draw, error) {
+// ReadServerThingDraw reads player or monster timing and skips the other
+// drawing payloads using their archive size.
+func (f *Reader) ReadServerThingDraw() (Draw, error) {
+	return f.readThingDraw(true)
+}
+
+func (f *Reader) readThingDraw(serverOnly bool) (Draw, error) {
 	dname, err := f.readString8()
 	if err != nil {
 		return nil, err
@@ -462,6 +480,12 @@ func (f *Reader) readThingDraw() (Draw, error) {
 	sectSz, err := f.readU64align()
 	if err != nil {
 		return nil, err
+	}
+	if serverOnly {
+		dname, _, _ = strings.Cut(dname, "\x00")
+		if dname != "MonsterDraw" && dname != "PlayerDraw" {
+			return nil, f.skip(int(uint32(sectSz)))
+		}
 	}
 	switch dname {
 	case "", "NoDraw":
@@ -536,7 +560,7 @@ func (f *Reader) readThingDraw() (Draw, error) {
 		}
 		return UnknownDraw{Type: dname}, nil
 	case "MonsterDraw", "MaidenDraw":
-		d, err := f.readMonsterDraw()
+		d, err := f.readMonsterDraw(serverOnly)
 		if err != nil {
 			return nil, err
 		}

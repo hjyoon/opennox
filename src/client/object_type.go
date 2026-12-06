@@ -11,11 +11,13 @@ import (
 	"github.com/opennox/libs/log"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/things"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
+	"github.com/opennox/opennox/v1/internal/thingbin"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -120,31 +122,13 @@ func parseThingAttributes_44CE00(typ *ObjectType, file *binfile.MemFile, scratch
 		if line == "" {
 			return
 		}
-		name, value := splitThingAttribute_44CE35(line)
+		name, value := thingbin.SplitAttribute(line)
 		if parse := clientThingParseFuncs[name]; parse != nil {
 			if err := parse(typ, file, value, scratch); err != nil {
 				thingsLog.Printf("%q (%d) %s: %v", typ.ID(), typ.Index(), name, err)
 			}
 		}
 	}
-}
-
-// GAME.EXE 0044CE35 uses whitespace for the name, then 0044CE98 uses "="
-// for the value. The copy beginning at 0044CEAB starts one byte into that
-// token, past the separator space.
-func splitThingAttribute_44CE35(line string) (name, value string) {
-	line, _, _ = strings.Cut(line, "\x00")
-	line = strings.TrimLeft(line, " \t\n\r")
-	if end := strings.IndexAny(line, " \t\n\r"); end >= 0 {
-		name = line[:end]
-		remainder := strings.TrimLeft(line[end+1:], "=")
-		if remainder != "" {
-			token, _, _ := strings.Cut(remainder, "=")
-			return name, token[1:]
-		}
-		return name, name
-	}
-	return line, line
 }
 
 // ReadType creates a client type from the THNG entry at GAME.EXE 0044C985.
@@ -299,68 +283,40 @@ var clientThingParseFuncs = map[string]ThingFieldFunc{
 
 func parseThingFlags_44B160(typ *ObjectType, _ *binfile.MemFile, value string, _ []byte) error {
 	var err error
-	typ.ObjFlags, err = parseThingFlagList_423930(value, object.ParseFlag)
+	typ.ObjFlags, err = thingbin.ParseMask(value, object.ParseFlag)
 	return err
 }
 
 func parseThingClass_44B190(typ *ObjectType, _ *binfile.MemFile, value string, _ []byte) error {
 	var err error
-	typ.ObjClass, err = parseThingFlagList_423930(value, object.ParseClass)
+	typ.ObjClass, err = thingbin.ParseMask(value, object.ParseClass)
 	return err
 }
 
 func parseThingSubclass_44B1C0(typ *ObjectType, _ *binfile.MemFile, value string, _ []byte) error {
 	var err error
-	typ.ObjSubClass, err = parseThingFlagList_423930(value, object.ParseSubClass)
+	typ.ObjSubClass, err = thingbin.ParseMask(value, object.ParseSubClass)
 	return err
-}
-
-// GAME.EXE 00423930 and 00423A10 accept a leading NULL and split on "+"
-// without removing spaces from the individual tokens.
-func parseThingFlagList_423930[T ~uint32](value string, parse func(string) (T, error)) (mask T, lastError error) {
-	if strings.HasPrefix(value, "NULL") {
-		return 0, nil
-	}
-	for token := range strings.SplitSeq(value, "+") {
-		bit, err := parse(token)
-		if err != nil {
-			lastError = err
-		}
-		mask |= bit
-	}
-	return mask, lastError
 }
 
 // GAME.EXE 0044B1FD delegates to the shape parser at 00423AD0. It compares
 // fixed-width shape prefixes and scans the dimensions as PE32 floats.
 func parseThingExtent_44B1F0(typ *ObjectType, _ *binfile.MemFile, value string, _ []byte) error {
+	extent, err := thingbin.ParseExtent(value)
+	if err != nil {
+		return err
+	}
 	var kind server.ShapeKind
 	var radius, width, height float32
-	switch {
-	case strings.HasPrefix(value, "NULL"):
+	switch extent := extent.(type) {
+	case nil:
 		kind = server.ShapeKindNone
-	case strings.HasPrefix(value, "CENTER"):
+	case things.Center:
 		kind = server.ShapeKindCenter
-	case strings.HasPrefix(value, "CIRCLE"), strings.HasPrefix(value, "BOX"):
-		dimensions := ""
-		if end := strings.IndexAny(value, " \t\n\r\v\f"); end >= 0 {
-			dimensions = value[end:]
-		}
-		first, rest, ok := legacycrt.ScanFloat32(dimensions)
-		if !ok {
-			return fmt.Errorf("missing shape dimension in %q", value)
-		}
-		if strings.HasPrefix(value, "CIRCLE") {
-			kind, radius = server.ShapeKindCircle, first
-		} else {
-			second, _, ok := legacycrt.ScanFloat32(rest)
-			if !ok {
-				return fmt.Errorf("missing box height in %q", value)
-			}
-			kind, width, height = server.ShapeKindBox, first, second
-		}
-	default:
-		return fmt.Errorf("unsupported extent %q", value)
+	case things.Circle:
+		kind, radius = server.ShapeKindCircle, extent.R
+	case things.Box:
+		kind, width, height = server.ShapeKindBox, extent.W, extent.H
 	}
 	typ.ShapeKind = uint16(kind)
 	typ.ShapeRadius = radius
@@ -401,17 +357,8 @@ func parseThingSpriteZOffset_44C2F0(typ *ObjectType, _ *binfile.MemFile, value s
 	return nil
 }
 
-func scanThingDimensionPair(value string) (first, second int32, ok bool) {
-	first, rest, ok := legacycrt.ScanDecimalInt32(value)
-	if !ok {
-		return 0, 0, false
-	}
-	second, _, ok = legacycrt.ScanDecimalInt32(rest)
-	return first, second, ok
-}
-
 func parseThingZSize_44C320(typ *ObjectType, _ *binfile.MemFile, value string, _ []byte) error {
-	lower, upper, ok := scanThingDimensionPair(value)
+	lower, upper, ok := thingbin.ScanDimensionPair(value)
 	if !ok {
 		return errors.New("expected two Z bounds")
 	}
@@ -421,7 +368,7 @@ func parseThingZSize_44C320(typ *ObjectType, _ *binfile.MemFile, value string, _
 }
 
 func parseThingSize_44C370(typ *ObjectType, _ *binfile.MemFile, value string, _ []byte) error {
-	width, height, ok := scanThingDimensionPair(value)
+	width, height, ok := thingbin.ScanDimensionPair(value)
 	if !ok {
 		return errors.New("expected width and height")
 	}

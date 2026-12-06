@@ -707,11 +707,13 @@ func (obj *Object) ObjScriptID() int {
 	return int(obj.ScriptIDVal)
 }
 
-func (obj *Object) ScriptVarPtr(i int) *uint32 {
+// ScriptVarPtr addresses a word in the object storage at PE32 +0x2F8.
+// GAME.EXE 0050741B reads it for a scalar and 0050880D for an indexed load.
+func (obj *Object) ScriptVarPtr(wordOffset int) *uint32 {
 	if obj == nil || obj.ScriptVars == nil {
 		return nil
 	}
-	return (*uint32)(unsafe.Add(obj.ScriptVars, 4*i))
+	return (*uint32)(unsafe.Add(obj.ScriptVars, 4*wordOffset))
 }
 
 func (obj *Object) Ind() int { // aka "extent"

@@ -19243,11 +19243,186 @@
       "purpose": "Publishes caller and trigger, pops arguments into ascending slots, saves the remaining operand depth, and dispatches the first instruction. PE32 file offset 0x107310."
     },
     {
+      "name": "loadDeclaredScriptVariable_5073AF",
+      "address": "0x005073AF",
+      "size": 135,
+      "sha256": "0799b82dcb782ea92c0ed5b3deead41014738a7a10c7e09acd83c0e69ebddbd6",
+      "purpose": "Loads a declared integer or string word from the current, global, or object storage after looking up its descriptor offset. PE32 file offset 0x1073AF."
+    },
+    {
+      "name": "loadDeclaredScriptFloat_507436",
+      "address": "0x00507436",
+      "size": 125,
+      "sha256": "cc66fd03c52a9576bf88049afeea8c542cf9ed28e201eb25a696a3e1d27b965e",
+      "purpose": "Selects the declaration and transfers its float through the original x87 load and single-precision store. PE32 file offset 0x107436."
+    },
+    {
+      "name": "pushDeclaredVariableReference_5074B3",
+      "address": "0x005074B3",
+      "size": 134,
+      "sha256": "23afa328cd6f5dfcc0b22775241036399043b76c8d452eba6d7f7e880c837ef2",
+      "purpose": "Emits the declared length when greater than one, the unchanged global selector, and the encoded word offset. PE32 file offset 0x1074B3."
+    },
+    {
+      "name": "shiftScriptIntegerLeft_507735",
+      "address": "0x00507735",
+      "size": 30,
+      "sha256": "d336efd58fc9bf8a7a2327cc93206e61202410318fd5bdf31115b93353398d74",
+      "purpose": "Pops a signed operand and shift count and uses the low five bits of the count. PE32 file offset 0x107735."
+    },
+    {
+      "name": "shiftScriptIntegerRight_507753",
+      "address": "0x00507753",
+      "size": 30,
+      "sha256": "8710eb4e89202cb660ea5c2923526441ccbfc2d6dba29cdc741c041b7c05815f",
+      "purpose": "Uses an arithmetic right shift with the low five bits of the count. PE32 file offset 0x107753."
+    },
+    {
+      "name": "storeScriptVariableWord_5077F7",
+      "address": "0x005077F7",
+      "size": 110,
+      "sha256": "ed58b029560647c964a98bb36bce3c8be6f33ba3592cbdaf45fde7bc260012e5",
+      "purpose": "Pops the integer or string word, resolves the already encoded target offset, and pushes the stored word. PE32 file offset 0x1077F7."
+    },
+    {
+      "name": "storeScriptVariableFloat_507865",
+      "address": "0x00507865",
+      "size": 126,
+      "sha256": "a5bcc3df2e0c9c45abe923c71a3ad07c81a8255eb2bdd170c2c2ab314e67abdf",
+      "purpose": "Stores a float through x87 for global and local destinations and by DWORD for object storage, returning the original operand word. PE32 file offset 0x107865."
+    },
+    {
+      "name": "addToScriptVariableInteger_5078E3",
+      "address": "0x005078E3",
+      "size": 163,
+      "sha256": "5370db096000635b74b9261f8701953444c2c5698eb736d8272fcc4f3ee7b29a",
+      "purpose": "Adds a DWORD to the resolved local, global, or object slot and pushes the updated value. PE32 file offset 0x1078E3."
+    },
+    {
+      "name": "addToScriptVariableFloat_507986",
+      "address": "0x00507986",
+      "size": 104,
+      "sha256": "07b7402b55e6c24dbfbb096f64e1d952033ba3f157026d37ee0719369d9ffd6a",
+      "purpose": "Adds the RHS through x87 at the resolved storage word and enters the shared single-precision assignment tail. PE32 file offset 0x107986."
+    },
+    {
+      "name": "appendToScriptVariableString_5079EE",
+      "address": "0x005079EE",
+      "size": 244,
+      "sha256": "e565af58122afde57496cd4eb1514709dd5c580a6a73c299f87cf81678ae9f4b",
+      "purpose": "Reads both string operands after resolving the target, registers the concatenation, and stores its index. PE32 file offset 0x1079EE."
+    },
+    {
+      "name": "subtractFromScriptVariableInteger_507AE2",
+      "address": "0x00507AE2",
+      "size": 162,
+      "sha256": "341a8add18d8ddb1dae4050b145ec77887f9becf7ae0d5a52e6ebd45ffe53557",
+      "purpose": "Subtracts the supplied DWORD from the resolved slot and pushes the stored result. PE32 file offset 0x107AE2."
+    },
+    {
+      "name": "subtractFromScriptVariableFloat_507B84",
+      "address": "0x00507B84",
+      "size": 131,
+      "sha256": "a985a97c594c848e6533da1bd02572bc950bb07403b2e1fee0ab0789c27ed770",
+      "purpose": "Subtracts the supplied float from the resolved slot and enters the shared x87 assignment tail. PE32 file offset 0x107B84."
+    },
+    {
+      "name": "multiplyScriptVariableInteger_507C07",
+      "address": "0x00507C07",
+      "size": 167,
+      "sha256": "dec4448facd06c6f442f4b7a95b02efe789cb2bbcb087377c32b64eaaf2d8bd2",
+      "purpose": "Multiplies the resolved slot by the operand modulo 2^32 and pushes the stored result. PE32 file offset 0x107C07."
+    },
+    {
+      "name": "multiplyScriptVariableFloat_507CAE",
+      "address": "0x00507CAE",
+      "size": 193,
+      "sha256": "13906621e88b4f666cc42d80d29e40d7ddd26a403b177cbc00cb810b78ee9581",
+      "purpose": "Multiplies the resolved float and includes the common x87 spill and result paths for compound assignments. PE32 file offset 0x107CAE."
+    },
+    {
+      "name": "divideScriptVariableInteger_507D6F",
+      "address": "0x00507D6F",
+      "size": 161,
+      "sha256": "02bec0070b270f94b8ab96de6c3e6f31fae65ac42aa93d86d013ea11f72f9c82",
+      "purpose": "Uses signed integer division on the resolved slot and pushes the quotient. PE32 file offset 0x107D6F."
+    },
+    {
+      "name": "divideScriptVariableFloat_507E10",
+      "address": "0x00507E10",
+      "size": 158,
+      "sha256": "d379f10d1a10361bf3db664d0168edddb1adc33573b6b8c7340bc14a64560f92",
+      "purpose": "Divides in x87, stores the single-precision result and pushes its stored word. PE32 file offset 0x107E10."
+    },
+    {
+      "name": "remainderScriptVariableInteger_507EAE",
+      "address": "0x00507EAE",
+      "size": 162,
+      "sha256": "492ef55abb914b99dc4a486a03808e943008e0d48c183e413945b722117fa388",
+      "purpose": "Stores and pushes the signed remainder of the resolved slot. PE32 file offset 0x107EAE."
+    },
+    {
+      "name": "shiftScriptVariableLeft_507F50",
+      "address": "0x00507F50",
+      "size": 169,
+      "sha256": "60602f8ec10395b1c773d6b3d27759f51d6b821ce3465e9b64b6a9fdbd72a597",
+      "purpose": "Shifts the resolved slot left by the low five count bits and pushes the stored word. PE32 file offset 0x107F50."
+    },
+    {
+      "name": "shiftScriptVariableRight_507FF9",
+      "address": "0x00507FF9",
+      "size": 169,
+      "sha256": "9b02d8fe1521002566934896b28661cc20c85042c40ca17402d226e1a9447c2e",
+      "purpose": "Shifts the resolved slot arithmetically right by the low five count bits and pushes the stored word. PE32 file offset 0x107FF9."
+    },
+    {
+      "name": "andScriptVariableWord_5080A2",
+      "address": "0x005080A2",
+      "size": 163,
+      "sha256": "82603249d97a46c02388f06bc39995866a461c6bde55912f95f3e5c2f54ec1f0",
+      "purpose": "Applies a bitwise AND to the resolved slot and pushes the result. PE32 file offset 0x1080A2."
+    },
+    {
+      "name": "xorScriptVariableWord_508145",
+      "address": "0x00508145",
+      "size": 162,
+      "sha256": "a30199810e7f45934828d486d9f2a43b86dbd1d265be13b79d936441b004172a",
+      "purpose": "Applies a bitwise XOR to the resolved slot and pushes the result. PE32 file offset 0x108145."
+    },
+    {
+      "name": "orScriptVariableWord_5081E7",
+      "address": "0x005081E7",
+      "size": 162,
+      "sha256": "a812ea67d239dff6f5765fc30cdf8bb10f2ad0717376b4aa8f68659bd1a0245a",
+      "purpose": "Applies a bitwise OR to the resolved slot and pushes the result. PE32 file offset 0x1081E7."
+    },
+    {
+      "name": "indexScriptIntegerVariable_5087B1",
+      "address": "0x005087B1",
+      "size": 122,
+      "sha256": "15f989c6b0bc8a0e2b6f27771ff80f9e24e0962ed9e177fe62b458136e6abb5c",
+      "purpose": "Reads the indexed word, including the signed object offset, and enters the function return path when the index is below zero or at or above the length. PE32 file offset 0x1087B1."
+    },
+    {
       "name": "restoreCallerOperands_50882B",
       "address": "0x0050882B",
       "size": 78,
       "sha256": "3ed0a3973a3f3cd4ccf904a744a7fee49241e9048354004d226dcd36fecee4e6",
       "purpose": "Reads the live descriptor return count, compares the expected depth, and preserves the top result over surplus temporaries. PE32 file offset 0x10882B."
+    },
+    {
+      "name": "indexScriptFloatVariable_508879",
+      "address": "0x00508879",
+      "size": 139,
+      "sha256": "b5e5b01b3cdbe878cae7f439de24583297e4eaaafab916da82a0438ba241ac1c",
+      "purpose": "Reads the indexed float through x87 and accepts the end index before the shared continuation check. PE32 file offset 0x108879."
+    },
+    {
+      "name": "indexScriptVariableReference_508904",
+      "address": "0x00508904",
+      "size": 92,
+      "sha256": "a74ff899244c0858f47240bc61badaeed7164f745b60dbe6ef62c012f4d3b44f",
+      "purpose": "Pushes the original selector and adjusted offset, and uses the inclusive end-index bound for the reference. PE32 file offset 0x108904."
     },
     {
       "name": "dispatchClassicBuiltinOpcode_5089C7",

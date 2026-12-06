@@ -24,7 +24,8 @@ import (
 
 // ScriptFunc holds a compiled function from the GAME.EXE table at 0075AE28.
 // Each PE32 descriptor is 0x30 bytes. Name is at +0x00, return count at +0x04,
-// argument count at +0x08, and code at +0x20.
+// argument count at +0x08, declaration sizes and word offsets at +0x14 and
+// +0x18, and code at +0x20.
 type ScriptFunc struct {
 	asm.FuncDef
 	Values []uint32 // PE32 +0x1C points to this function's argument and local words.
@@ -486,73 +487,21 @@ func (s *NoxScriptVM) OnEvent(event script.EventType) {
 // the global initializer. GAME.EXE 00507290, PE32 file offset 0x107290.
 func (s *NoxScriptVM) RunFirst(restoringSoloMap bool) {
 	s.ResetBuiltin()
-	const globalInitializerIndex = 1
 	functions := s.Funcs()
-	if len(functions) <= globalInitializerIndex || len(functions[globalInitializerIndex].Values) < 4 {
+	if len(functions) <= globalScriptVariableDescriptor || len(functions[globalScriptVariableDescriptor].Values) < 4 {
 		ScriptLog.Printf("noxscript: no init function")
 		return
 	}
-	globalValues := functions[globalInitializerIndex].Values
+	globalValues := functions[globalScriptVariableDescriptor].Values
 	globalValues[0] = ^uint32(1) // TRIGGER, signed handle -2.
 	globalValues[1] = ^uint32(0) // CALLER, signed handle -1.
 	globalValues[2] = 1          // TRUE.
 	globalValues[3] = 0          // FALSE.
 	if !restoringSoloMap {
-		if err := s.CallByIndex(globalInitializerIndex, nil, nil); err != nil {
+		if err := s.CallByIndex(globalScriptVariableDescriptor, nil, nil); err != nil {
 			ScriptLog.Println(err)
 		}
 	}
-}
-
-func (s *NoxScriptVM) getFuncVarPtr(fi int, vari int) *uint32 {
-	if fi < 0 || vari < 0 {
-		return nil
-	}
-	scripts := s.Funcs()
-	if fi >= len(scripts) {
-		return nil
-	}
-	sc := &scripts[fi]
-	return s.getFuncVarPtrFor(sc, vari)
-}
-
-func (s *NoxScriptVM) getFuncVarPtrFor(sc *ScriptFunc, vari int) *uint32 {
-	if sc == nil {
-		return nil
-	}
-	if vari < 0 || vari >= len(sc.Vars) {
-		return nil
-	}
-	off := sc.Vars[vari].Offs
-	if off < 0 || off >= len(sc.Values) {
-		return nil
-	}
-	return &sc.Values[off]
-}
-
-func (s *NoxScriptVM) GetGlobal(gvar int) (uint32, bool) {
-	return s.GetFuncVar(1, gvar)
-}
-
-func (s *NoxScriptVM) SetGlobal(gvar int, val uint32) bool {
-	return s.SetFuncVar(1, gvar, val)
-}
-
-func (s *NoxScriptVM) GetFuncVar(fnc int, vari int) (uint32, bool) {
-	ptr := s.getFuncVarPtr(fnc, vari)
-	if ptr == nil {
-		return 0, false
-	}
-	return *ptr, true
-}
-
-func (s *NoxScriptVM) SetFuncVar(fnc int, vari int, val uint32) bool {
-	ptr := s.getFuncVarPtr(fnc, vari)
-	if ptr == nil {
-		return false
-	}
-	*ptr = val
-	return true
 }
 
 func (s *NoxScriptVM) CallFunc(functionName string, arguments []uint32) (uint32, error) {
@@ -645,7 +594,6 @@ func (s *NoxScriptVM) executeClassicFunction_507310(functionIndex int, function 
 		}
 	}()
 
-	scripts := s.Funcs()
 	remainingCode := function.Code // GAME.EXE 00507385 saves the initial instruction pointer.
 	readInstructionWord := func() uint32 {
 		word := remainingCode[0]
@@ -658,95 +606,23 @@ func (s *NoxScriptVM) executeClassicFunction_507310(functionIndex int, function 
 	readFloat := func() float32 {
 		return math.Float32frombits(readInstructionWord())
 	}
-	// TODO: varOffPtr and varPtr are very similar; maybe they are the same, and it's a bug?
-	varOffPtr := func(isGlobal bool, vari int32) *uint32 {
-		if isGlobal {
-			if len(scripts[1].Vars) != 0 && len(scripts[1].Values) != 0 {
-				off := scripts[1].Vars[vari].Offs
-				return &scripts[1].Values[off]
-			}
-		} else if vari < 0 {
-			off := scripts[1].Vars[-vari].Offs
-			return trigger.ScriptVarPtr(off)
-		} else if len(function.Vars) != 0 && len(function.Values) != 0 {
-			off := function.Vars[vari].Offs
-			return &function.Values[off]
-		}
-		return nil
-	}
-	varPtr := func(isGlobal bool, vari int32) *uint32 {
-		if isGlobal {
-			if len(scripts[1].Values) != 0 {
-				return &scripts[1].Values[vari]
-			}
-		} else if vari < 0 {
-			return trigger.ScriptVarPtr(int(-vari))
-		} else if len(function.Values) != 0 {
-			return &function.Values[vari]
-		}
-		return nil
-	}
-	varIndPtr := func(isGlobal bool, vari int32, i int32) *uint32 {
-		if isGlobal {
-			if len(scripts[1].Values) != 0 {
-				return &scripts[1].Values[vari+i]
-			}
-		} else if vari < 0 {
-			return trigger.ScriptVarPtr(int(vari - i))
-		} else if len(function.Values) != 0 {
-			return &function.Values[vari+i]
-		}
-		return nil
-	}
 scriptInstructions:
 	for {
 		op := asm.Op(readInstructionWord())
 		switch op {
-		case asm.OpLoadVarInt, asm.OpLoadVarString:
-			isGlobal := readInt() != 0
-			vari := readInt()
-			ptr := varOffPtr(isGlobal, vari)
-			if ptr != nil {
-				s.PushI32(int32(*ptr))
-			} else {
-				s.PushI32(0)
+		case asm.OpLoadVarInt, asm.OpLoadVarString, asm.OpLoadVarFloat:
+			globalSelector := readInstructionWord()
+			variableIndex := readInt()
+			word := s.loadDeclaredScriptVariable_5073AF(functionIndex, globalSelector, variableIndex, trigger)
+			if op == asm.OpLoadVarFloat {
+				word = scriptFloatLoadWord(word)
 			}
-			continue
-		case asm.OpLoadVarFloat:
-			isGlobal := readInt() != 0
-			vari := readInt()
-			ptr := varOffPtr(isGlobal, vari)
-			if ptr != nil {
-				s.PushF32(math.Float32frombits(*ptr))
-			} else {
-				s.PushF32(0)
-			}
+			s.PushU32(word)
 			continue
 		case asm.OpLoadVarPtr:
-			isGlobal := readInt() != 0
-			vari := readInt()
-			var sz, off int32
-			if isGlobal {
-				def := &scripts[1].Vars[vari]
-				sz = int32(def.Size)
-				off = int32(def.Offs)
-			} else if vari < 0 {
-				def := &scripts[1].Vars[-vari]
-				sz = int32(def.Size)
-				off = int32(-def.Offs) // TODO: this doesn't look right
-			} else if len(function.Vars) != 0 {
-				def := &function.Vars[vari]
-				sz = int32(def.Size)
-				off = int32(def.Offs)
-			} else {
-				sz = 0
-				off = 0
-			}
-			if sz > 1 {
-				s.PushI32(sz)
-			}
-			s.PushBool(isGlobal)
-			s.PushI32(off)
+			globalSelector := readInstructionWord()
+			variableIndex := readInt()
+			s.pushDeclaredVariableReference_5074B3(functionIndex, globalSelector, variableIndex)
 			continue
 		case asm.OpPushInt, asm.OpPushString:
 			v := readInt()
@@ -833,33 +709,32 @@ scriptInstructions:
 			}
 			continue
 		case asm.OpStoreInt, asm.OpStoreString:
-			rhs := s.PopI32()
-			vari := s.PopI32()
-			isGlobal := s.PopBool()
-			ptr := varPtr(isGlobal, vari)
-			if ptr != nil {
-				*ptr = uint32(rhs)
+			value := s.PopU32()
+			reference := s.popScriptVariableReference()
+			if target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger); target != nil {
+				*target = value
 			}
-			s.PushI32(rhs)
+			s.PushU32(value)
 			continue
 		case asm.OpStoreFloat:
-			val := s.PopF32()
-			vari := s.PopI32()
-			isGlobal := s.PopBool()
-			ptr := varPtr(isGlobal, vari)
-			if ptr != nil {
-				*ptr = math.Float32bits(val)
+			value := s.PopU32()
+			reference := s.popScriptVariableReference()
+			if target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger); target != nil {
+				if reference.isObjectVariable() {
+					*target = value // 005078D4 copies the DWORD in the object branch.
+				} else {
+					*target = scriptFloatLoadWord(value) // 0050788D and 005078B0 store through x87.
+				}
 			}
-			s.PushF32(val)
+			s.PushU32(value)
 			continue
 		case asm.OpStoreIntMul, asm.OpStoreIntDiv, asm.OpStoreIntAdd, asm.OpStoreIntSub, asm.OpStoreIntMod,
 			asm.OpStoreIntLSh, asm.OpStoreIntRSh, asm.OpStoreIntAnd, asm.OpStoreIntOr, asm.OpStoreIntXOr:
 			rhs := s.PopI32()
-			vari := s.PopI32()
-			isGlobal := s.PopBool()
-			ptr := varPtr(isGlobal, vari)
-			if ptr != nil {
-				lhs := int32(*ptr)
+			reference := s.popScriptVariableReference()
+			target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger)
+			if target != nil {
+				lhs := int32(*target)
 				switch op {
 				case asm.OpStoreIntMul:
 					lhs *= rhs
@@ -872,9 +747,9 @@ scriptInstructions:
 				case asm.OpStoreIntMod:
 					lhs %= rhs
 				case asm.OpStoreIntLSh:
-					lhs <<= rhs
+					lhs <<= uint32(rhs) & 31 // 00507F50 uses the x86 shift count in CL.
 				case asm.OpStoreIntRSh:
-					lhs >>= rhs
+					lhs >>= uint32(rhs) & 31
 				case asm.OpStoreIntAnd:
 					lhs &= rhs
 				case asm.OpStoreIntOr:
@@ -882,45 +757,30 @@ scriptInstructions:
 				case asm.OpStoreIntXOr:
 					lhs ^= rhs
 				}
-				*ptr = uint32(lhs)
+				*target = uint32(lhs)
 				s.PushI32(lhs)
 			} else {
 				s.PushI32(0)
 			}
 			continue
 		case asm.OpStoreFloatMul, asm.OpStoreFloatDiv, asm.OpStoreFloatAdd, asm.OpStoreFloatSub:
-			rhs := s.PopF32()
-			vari := s.PopI32()
-			isGlobal := s.PopBool()
-			ptr := varPtr(isGlobal, vari)
-			if ptr != nil {
-				lhs := math.Float32frombits(*ptr)
-				switch op {
-				case asm.OpStoreFloatMul:
-					lhs *= rhs
-				case asm.OpStoreFloatDiv:
-					lhs /= rhs
-				case asm.OpStoreFloatAdd:
-					lhs += rhs
-				case asm.OpStoreFloatSub:
-					lhs -= rhs
-				}
-				*ptr = math.Float32bits(lhs)
-				s.PushF32(lhs)
+			rightWord := s.PopU32()
+			reference := s.popScriptVariableReference()
+			target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger)
+			if target != nil {
+				*target = compoundScriptFloatWord_507986(op, *target, rightWord)
+				s.PushU32(*target)
 			} else {
-				s.PushF32(0)
+				s.PushU32(0)
 			}
 			continue
 		case asm.OpStoreStringAdd:
-			dval := s.PopString()
-			vari := s.PopI32()
-			isGlobal := s.PopBool()
-			ptr := varPtr(isGlobal, vari)
-			if ptr != nil {
-				val := s.GetString(*ptr)
-				val += dval
-				*ptr = s.NewString(val)
-				s.PushU32(*ptr)
+			suffix := s.PopString()
+			reference := s.popScriptVariableReference()
+			target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger)
+			if target != nil {
+				*target = s.NewString(s.GetString(*target) + suffix)
+				s.PushU32(*target)
 			} else {
 				s.PushU32(0)
 			}
@@ -943,12 +803,12 @@ scriptInstructions:
 		case asm.OpIntLSh:
 			rhs := s.PopI32()
 			lhs := s.PopI32()
-			s.PushI32(lhs << rhs)
+			s.PushI32(lhs << (uint32(rhs) & 31)) // GAME.EXE 00507743.
 			continue
 		case asm.OpIntRSh:
 			rhs := s.PopI32()
 			lhs := s.PopI32()
-			s.PushI32(lhs >> rhs)
+			s.PushI32(lhs >> (uint32(rhs) & 31)) // GAME.EXE 00507761.
 			continue
 		case asm.OpIntLt:
 			rhs := s.PopI32()
@@ -1051,52 +911,9 @@ scriptInstructions:
 			x := -s.PopF32()
 			s.PushF32(x)
 			continue
-		case asm.OpIndexInt:
-			i := s.PopI32()
-			vari := s.PopI32()
-			isGlobal := s.PopBool()
-			sz := s.PopI32()
-			failed := i < 0 || i >= sz
-			ptr := varIndPtr(isGlobal, vari, i)
-			var val int32
-			if ptr != nil {
-				val = int32(*ptr)
-			}
-			s.PushI32(val)
-			if failed {
-				return fmt.Errorf("noxscript: index out of bounds: [%d:%d]", i, sz)
-			}
-			continue
-		case asm.OpIndexFloat:
-			i := s.PopI32()
-			vari := s.PopI32()
-			isGlobal := s.PopBool()
-			sz := s.PopI32()
-			failed := i < 0 || i >= sz
-			ptr := varIndPtr(isGlobal, vari, i)
-			var val float32
-			if ptr != nil {
-				val = math.Float32frombits(*ptr)
-			}
-			s.PushF32(val)
-			if failed {
-				return fmt.Errorf("noxscript: index out of bounds: [%d:%d]", i, sz)
-			}
-			continue
-		case asm.OpIndexPtr:
-			i := s.PopI32()
-			vari := s.PopI32()
-			isGlobal := s.PopBool()
-			sz := s.PopI32()
-			failed := i < 0 || i > sz
-			s.PushBool(isGlobal)
-			if vari < 0 {
-				s.PushI32(vari - i)
-			} else {
-				s.PushI32(vari + i)
-			}
-			if failed {
-				return fmt.Errorf("noxscript: index out of bounds: [%d:%d]", i, sz)
+		case asm.OpIndexInt, asm.OpIndexFloat, asm.OpIndexPtr:
+			if !s.indexScriptVariable_5087B1(op, functionIndex, trigger) {
+				break scriptInstructions
 			}
 			continue
 		case asm.OpCallBuiltin:

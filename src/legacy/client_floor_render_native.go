@@ -12,7 +12,7 @@ import (
 
 //export nox_xxx_tileDraw_4815E0
 func nox_xxx_tileDraw_4815E0(pos *C.int2, image *nox_video_bag_image_t, tileIndex C.uint16_t) {
-	drawTexturedFloorTile(floorDrawPoint(pos), asImageH(image))
+	drawTexturedFloorTile_4815E0(floorDrawPoint(pos), asImageH(image))
 }
 
 //export sub_481770
@@ -33,7 +33,7 @@ func nox_xxx_drawNoEdges_4818F0(pos *C.int2, edge *C.nox_tile_list_node_t) {}
 
 //export nox_xxx_drawTexEdgesProbably_481900
 func nox_xxx_drawTexEdgesProbably_481900(pos *C.int2, edge *C.nox_tile_list_node_t) {
-	drawTexturedFloorEdge(floorDrawPoint(pos), (*tileListNativeNode411350)(unsafe.Pointer(edge)))
+	drawTexturedFloorEdge_481900(floorDrawPoint(pos), (*tileListNativeNode411350)(unsafe.Pointer(edge)))
 }
 
 //export sub_476AE0

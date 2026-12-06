@@ -17,7 +17,7 @@ const (
 
 const (
 	drawnFloorTileFlagsOffset_85B4E0 = 0x85B4E0 - 0x85B3FC // GAME.EXE 00481EA8 marks the tile drawn.
-	drawnFloorEdgeFlagsOffset_83C8E0 = 0x83C8E0 - 0x5D4594 // GAME.EXE 00481966 marks the edge drawn.
+	usedFloorEdgeFlagsOffset_83C8E0  = 0x83C8E0 - 0x5D4594 // GAME.EXE 00481966 marks use before pixel lookup.
 )
 
 type floorDrawIdentities struct {
@@ -82,7 +82,7 @@ func drawFloorTileEdges_481BF0(tilePosition *image.Point, edges *tileListNativeN
 		case nil, NoFloorEdgeDrawAddress_481BE0():
 			return
 		case TexturedFloorEdgeDrawAddress_481900():
-			drawTexturedFloorEdge(tilePosition, edge)
+			drawTexturedFloorEdge_481900(tilePosition, edge)
 		default:
 			floorForeignEdgeDraw(drawEdge, tilePosition, edge)
 		}
@@ -102,12 +102,12 @@ func drawFloorCellLayer_482800(tilePosition *image.Point, tileIndex uint16, vari
 		floorCache.complete = false
 		return
 	}
-	imageHandle := floorDrawImageAt(tile.ImageReferences, imageIndex)
+	imageHandle := floorImageHandleAt(tile.ImageReferences, imageIndex)
 	switch drawTile := floorTileDraw_5ACD3C; drawTile {
 	case nil:
 		return
 	case TexturedFloorTileDrawAddress_4815E0():
-		if !drawTexturedFloorTile(tilePosition, imageHandle) {
+		if !drawTexturedFloorTile_4815E0(tilePosition, imageHandle) {
 			floorCache.complete = false
 		}
 	case SolidFloorTileDrawAddress_481770():
@@ -202,7 +202,7 @@ func RedrawFloorBuffer_4826A0(viewport *noxrender.Viewport) {
 	legacyWords.floorBufferWrapX_973CC8, legacyWords.floorBufferWrapY_973CCC = 0, 0
 	ResetFloorStampPass_481410()
 	clear(memmap.PtrT[[176]uint32](0x85B3FC, drawnFloorTileFlagsOffset_85B4E0)[:])
-	clear(memmap.PtrT[[64]uint32](0x5D4594, drawnFloorEdgeFlagsOffset_83C8E0)[:])
+	clear(memmap.PtrT[[64]uint32](0x5D4594, usedFloorEdgeFlagsOffset_83C8E0)[:])
 
 	cells := floorVisibleCellBounds_482577(viewport, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
 	if !cells.hasTiles() {

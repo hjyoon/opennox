@@ -1554,6 +1554,13 @@
       "purpose": "the exact seven NOP alignment bytes separating the client shop-interaction sender from the one-byte routine at 0042E8B0"
     },
     {
+      "name": "checkImagePixelHandle_42FB44",
+      "address": "0x0042FB44",
+      "size": 14,
+      "sha256": "5af4c65f0f8ec62fe8bd7168e788c65d2d67acb61968257dc42012b8e85ac68d",
+      "purpose": "Returns a null pixel pointer when the caller passes a null image handle. PE32 file offset 0x02FB44."
+    },
+    {
       "name": "nox_client_newScreenParticle_431540",
       "address": "0x00431540",
       "size": 288,
@@ -3192,6 +3199,48 @@
       "purpose": "Interprets the grid column and row, interpolates 23 RGB entries between the two vertical endpoints and records the row for that column. PE32 file offset 0x0814F0."
     },
     {
+      "name": "drawTexturedFloorTile_4815E0",
+      "address": "0x004815E0",
+      "size": 387,
+      "sha256": "4f16520db95288a8d63c1be529c66b6ab38903ce0ebae416766f498af7fa642f",
+      "purpose": "Resolves packed terrain pixels, positions the tile in the floor ring and copies its diamond scanlines. Selects the unrolled copy when the complete tile fits before the buffer end. PE32 file offset 0x0815E0."
+    },
+    {
+      "name": "floorTileByteOffset_4815E6",
+      "address": "0x004815E6",
+      "size": 77,
+      "sha256": "8f92853df3644a3ee8feb0b790310be86f5394be9933047336ee489339b37e2e",
+      "purpose": "Converts tile world coordinates into a raster address using the PE32 origin, stride, pixel width and wrap offsets. If the start passes the buffer end, subtracts its byte length. PE32 file offset 0x0815E6."
+    },
+    {
+      "name": "resolveFloorTexturePixels_481633",
+      "address": "0x00481633",
+      "size": 48,
+      "sha256": "6a742e6ed2e54fe2925d88fc90b5328c67bfe8eca7f72ca6e24a9268ce7712d7",
+      "purpose": "Calls the image pixel lookup, skips a missing image and checks the tile byte extent against the physical end. PE32 file offset 0x081633."
+    },
+    {
+      "name": "floorTileScanline_481674",
+      "address": "0x00481674",
+      "size": 31,
+      "sha256": "874869950a9059b2ff9a02ae19aed964ae43814b92880212fe0f88749f1da853",
+      "purpose": "Reads the diamond row's destination X start and width at 00973DA0 and 00973E60 and scales both into byte units. PE32 file offset 0x081674."
+    },
+    {
+      "name": "copyFloorSpan_481693",
+      "address": "0x00481693",
+      "size": 173,
+      "sha256": "0b2fbe036136e790e22c26d626bd874e72a0983898e846b6b51ee9610dfc5ac3",
+      "purpose": "Copies a packed texture row across the floor ring boundary, advances its source by the row width and steps the destination by the floor stride. PE32 file offset 0x081693."
+    },
+    {
+      "name": "copyContiguousFloorTile_481740",
+      "address": "0x00481740",
+      "size": 35,
+      "sha256": "5a0fd588967507f37d29a641fbbba50c03b1c45109276d98e8b27a1de39e9edc",
+      "purpose": "Dispatches contiguous diamond copies to the indexed or RGB555 renderer based on the display pixel mode. PE32 file offset 0x081740."
+    },
+    {
       "name": "drawSolidFloorTile_481770",
       "address": "0x00481770",
       "size": 392,
@@ -3204,6 +3253,62 @@
       "size": 200,
       "sha256": "811f5329763e40d5cc39be8fe77d427712c9e6896ddd436971e179f3d72bf068",
       "purpose": "Uses the row-start and width tables and splits the fill at the physical end when a row crosses it. Advances the destination by the cache stride. PE32 file offset 0x08180B."
+    },
+    {
+      "name": "drawTexturedFloorEdge_481900",
+      "address": "0x00481900",
+      "size": 733,
+      "sha256": "ca7b0b1eff0d7c30ad7f556dc65eb1d65ebb1a30cd0a5181d9ac1d083c1d007b",
+      "purpose": "Selects a tile texture and edge mask from their variant references, records edge use and overlays the edge command rows onto the floor diamond. PE32 file offset 0x081900."
+    },
+    {
+      "name": "resolveFloorEdgeImageReferences_481909",
+      "address": "0x00481909",
+      "size": 93,
+      "sha256": "8fd25cf81a138c3f22a6af4b675fc2edbbabe8abb80296ee735310aed76c67d5",
+      "purpose": "Adds the placed tile and edge variant indices to their definitions' PE32 image base indices at record offset 0x2E. Reads the corresponding image handles. PE32 file offset 0x081909."
+    },
+    {
+      "name": "markFloorEdgeUsed_481966",
+      "address": "0x00481966",
+      "size": 11,
+      "sha256": "590b6baf4b71ae6f2587ff16a768717ecd6f10f898d49ea58feea3ec91532fa9",
+      "purpose": "Marks the chosen edge in the usage table at 0083C8E0 before looking up the command image or texture pixels. PE32 file offset 0x081966."
+    },
+    {
+      "name": "positionFloorEdgeRows_4819B0",
+      "address": "0x004819B0",
+      "size": 129,
+      "sha256": "2f2671878055ea140ee8c13a1f8aac9a13cdab3b10185038ad31630eb516245a",
+      "purpose": "Reads the inclusive first and last row of the edge mask. Locates the packed texture's first covered row through 00973CE0 and moves the destination by the same number of scanlines. PE32 file offset 0x0819B0."
+    },
+    {
+      "name": "applyFloorEdgeRun_481A5D",
+      "address": "0x00481A5D",
+      "size": 304,
+      "sha256": "794484e7752bf50ba603904661ca85b8d77a8a58a99c3d782133d3e272c5dc8d",
+      "purpose": "Decodes the run opcode and pixel count, then skips pixels or copies from the embedded literal or tile texture. Advances both the destination and the texture cursor in pixel order. PE32 file offset 0x081A5D."
+    },
+    {
+      "name": "copyFloorEdgeLiteral_481A82",
+      "address": "0x00481A82",
+      "size": 101,
+      "sha256": "d8cf456e6208ba7f94665353893d906f75dca507ef6c3632f3e5d2bb5d9bf2fe",
+      "purpose": "Copies bytes embedded in the edge mask, splitting at the physical end when necessary. Advances the command stream past the literal. PE32 file offset 0x081A82."
+    },
+    {
+      "name": "copyFloorEdgeTexture_481AE7",
+      "address": "0x00481AE7",
+      "size": 110,
+      "sha256": "b310d35e3de9b855e9dc32158e38c21562855db8b62fb4aa6c1c49627911fa3d",
+      "purpose": "Copies the chosen source texture span and resumes at the start of the floor buffer when the destination reaches the physical end. PE32 file offset 0x081AE7."
+    },
+    {
+      "name": "advanceFloorEdgeScanline_481B8D",
+      "address": "0x00481B8D",
+      "size": 72,
+      "sha256": "7ac61afc44004ec47b02796336cce436be88eb17b765a7f16d0c235d9761a902",
+      "purpose": "Advances the packed texture by the previous row's width and the floor destination by the stride. Wraps the destination and stops after the mask's final row. PE32 file offset 0x081B8D."
     },
     {
       "name": "ignoreSolidFloorEdge_481BE0",
@@ -3372,6 +3477,20 @@
       "size": 101,
       "sha256": "b5315783b3862f80002b94a6987a9ed1423845e86012731971e8a445c5145fab",
       "purpose": "Adds a placed tile's variant to the definition's PE32 image base index at offset 0x2E, calls the tile renderer, marks the tile as used and walks its edges. The upper path begins at 0048286A. PE32 file offset 0x082800."
+    },
+    {
+      "name": "copyContiguousIndexedFloorTile_482910",
+      "address": "0x00482910",
+      "size": 2224,
+      "sha256": "27ac6580fa24273a06ec1e9c41f6fccacb8564596ae0347596cb743ea1044cc3",
+      "purpose": "Copies each packed one-byte pixel row into the contiguous destination diamond at the active floor stride. PE32 file offset 0x082910."
+    },
+    {
+      "name": "copyContiguousRGB555FloorTile_4831C0",
+      "address": "0x004831C0",
+      "size": 3606,
+      "sha256": "09efaf3193a2140848900336ca155466c51fbd600205ea67813dba1f2b141463",
+      "purpose": "Copies packed 16-bit texture words into the consecutive diamond scanlines. Uses fixed byte positions for the shape within each row and the active floor stride between rows. PE32 file offset 0x0831C0."
     },
     {
       "name": "fillContiguousRGB555FloorDiamond_484450",
@@ -24785,6 +24904,76 @@
       "size": 36,
       "sha256": "9057919e29d605d52f906ebdd96baee444f1914c26ddbd74a54636401b9d7300",
       "purpose": "Complete original class-stat calculation and actual float getter:458contexts x4FPcontrols=1832root+29312getter calls,75executedentries,oneexcluded declared lookup pointer service. Full332Broot/36Bgetter and16keys/zero constant independently rehashed. OriginalFMUL/FSTPS executes; no FP substitutes. Sixstock-derived/432finiteedges/16missingkeys/4signedzero controls. Default multipliers are declared, not ordinary Solo initialization evidence."
+    },
+    {
+      "name": "stampDrawableIntoFloor_476AE0",
+      "address": "0x00476AE0",
+      "size": 641,
+      "sha256": "eee56d3b07d566ba95e8f5639acdbccfc16e9f4ffcd383aecb346401e2a141d0",
+      "purpose": "Selects a static image or an indexed variant, computes its terrain position, checks the cache bounds and stamp pass, then decodes RGB555 sprite spans into the floor buffer. PE32 file offset 0x076AE0."
+    },
+    {
+      "name": "resolveFloorStampImage_476AF1",
+      "address": "0x00476AF1",
+      "size": 78,
+      "sha256": "810c44b76215c444f84ab5b813dee129fd5e525486c265082bb23ecfceeb58ed",
+      "purpose": "Skips disabled readable objects in the static callback. Reads the PE32 draw record image at offset 0x04 or indexes its image table with the animation frame at drawable offset 0x134. Resolves raw pixels through slot 00973F58. PE32 file offset 0x076AF1."
+    },
+    {
+      "name": "readFloorStampImageBounds_476B61",
+      "address": "0x00476B61",
+      "size": 59,
+      "sha256": "b51afef44a6aeb77b3dbad3a427c48aa5475152851114699603829fedf531817",
+      "purpose": "Reads dimensions and the X/Y image offsets from the four PE32 words at the beginning of the packed sprite image. PE32 file offset 0x076B61."
+    },
+    {
+      "name": "floorStampWorldPosition_476B66",
+      "address": "0x00476B66",
+      "size": 54,
+      "sha256": "870ab00e4ae875f16b084a7172b25c3d5d6fae118cc01b39e18b389cf7697a61",
+      "purpose": "Subtracts unsigned X/Y anchor bytes and the signed WORD height offsets at drawable offsets 0x68 and 0x6A, then adds the image offsets. PE32 file offset 0x076B66."
+    },
+    {
+      "name": "checkFloorStampBounds_476B9C",
+      "address": "0x00476B9C",
+      "size": 74,
+      "sha256": "b404aea1858273ba015c3544b9c85757af58acdf3bebd6b4615870d05026e04a",
+      "purpose": "Requires the sprite origin and far edges to lie within the cached world bounds. The left and top origins are inclusive and the far-edge check is strict. PE32 file offset 0x076B9C."
+    },
+    {
+      "name": "checkFloorStampPass_476BE6",
+      "address": "0x00476BE6",
+      "size": 63,
+      "sha256": "6ce9f71c0d4879b0eafb25a1c2044cd59ada2d6d108133425fc7326905bcdd20",
+      "purpose": "Clears the stored stamp pass for a nonpositive frame pass. For a recent stamp with a positive pass, updates the sprite marker and returns before copying pixels. PE32 file offset 0x076BE6."
+    },
+    {
+      "name": "floorStampStart_476C25",
+      "address": "0x00476C25",
+      "size": 98,
+      "sha256": "e528d8018889ea8a8c3616bbc5c1b5da893bfce7a574971206e903d9d8e50665",
+      "purpose": "Finds the byte offset of the top sprite row using the floor ring origin, stride and wrap values. The first command follows the 17-byte sprite header. PE32 file offset 0x076C25."
+    },
+    {
+      "name": "decodeFloorSpriteRuns_476C99",
+      "address": "0x00476C99",
+      "size": 137,
+      "sha256": "c3a420ef8cbd60b8c397a9f3d3931f7ea3e401eceb8beb9181faa12316ddcf0f",
+      "purpose": "Masks each sprite run opcode to its low nibble. Opcode 1 advances past transparent pixels. Opcode 2 copies literal RGB555 words. Advances to the next line after the sprite width has been consumed. PE32 file offset 0x076C99."
+    },
+    {
+      "name": "copyFloorStamp_476CCE",
+      "address": "0x00476CCE",
+      "size": 32,
+      "sha256": "67f979a1a589abc679de3cc0b03f7c5e200c31804b228b3a795570ce36076965",
+      "purpose": "Copies the part of a literal run before the floor buffer end, then resumes the same source at the physical buffer start. PE32 file offset 0x076CCE."
+    },
+    {
+      "name": "copyRGB555StampPixels_476D70",
+      "address": "0x00476D70",
+      "size": 44,
+      "sha256": "9bf7ae60a3310cd76570580c4f7c5bbe08a4f87512aa0e3555ac1e2b369b572d",
+      "purpose": "Copies pairs of RGB555 pixels with DWORD stores and a final WORD when the copy ends with one pixel. PE32 file offset 0x076D70."
     },
     {
       "name": "original_cursor_y_bounds_fragment_477140",

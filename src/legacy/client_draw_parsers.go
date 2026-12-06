@@ -12,12 +12,12 @@ import (
 
 type staticDrawRecord struct {
 	size  uint32
-	image noxrender.ImageHandle
+	image noxrender.ImageHandle // PE32 offset 0x04. Read by GAME.EXE 00476B14.
 }
 
 type randomDrawRecord struct {
 	size   uint32
-	images *noxrender.ImageHandle
+	images *noxrender.ImageHandle // PE32 offset 0x04. Indexed by GAME.EXE 00476B28.
 	count  byte
 }
 

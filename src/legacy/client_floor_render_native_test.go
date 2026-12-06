@@ -6,6 +6,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -13,7 +14,7 @@ import (
 
 func TestFloorSpansPreserveOffsetsAcrossBufferWrap(t *testing.T) {
 	buf := make([]byte, 5)
-	copyFloorSpan(buf, -2, []byte{1, 2, 3, 4, 5, 6, 7, 8})
+	copyFloorSpan_481693(buf, -2, []byte{1, 2, 3, 4, 5, 6, 7, 8})
 	if want := []byte{8, 4, 5, 6, 7}; !bytes.Equal(buf, want) {
 		t.Fatalf("wrapped copy = %v, want %v", buf, want)
 	}
@@ -37,8 +38,8 @@ func TestFloorFrameRestoresWrappedAndOverlappingObjectPixels(t *testing.T) {
 	SetFloorBufferEnd_973CD0(unsafe.Add(p, len(buffer)))
 	floorCache.active, floorCache.valid = true, true
 
-	copyFloorStamp(buffer, 6, []byte{11, 12, 13, 14})
-	copyFloorStamp(buffer, 1, []byte{21, 22, 23})
+	copyFloorStamp_476CCE(buffer, 6, []byte{11, 12, 13, 14})
+	copyFloorStamp_476CCE(buffer, 1, []byte{21, 22, 23})
 	if drawn := []byte{13, 21, 22, 23, 5, 6, 11, 12}; !bytes.Equal(buffer, drawn) {
 		t.Fatalf("object pixels = %v, want %v", buffer, drawn)
 	}
@@ -51,6 +52,49 @@ func TestFloorFrameRestoresWrappedAndOverlappingObjectPixels(t *testing.T) {
 	SetFloorBufferEnd_973CD0(nil)
 	if floorCache.valid || floorTileBuffer() != nil {
 		t.Fatal("releasing the floor buffer should invalidate the cache")
+	}
+}
+
+func TestFloorStampUsesSignedHeightOffsets(t *testing.T) {
+	drawable := client.Drawable{
+		WorldPosition:            image.Pt(120, 150),
+		ImageAnchorAndBoundsFlag: 0x10000 | 12<<8 | 9,
+		Elevation:                0xfff4,
+		SpriteZOffset:            0xfff7,
+	}
+	x, y := floorStampWorldPosition_476B66(&drawable, -7, 11)
+	if got, want := image.Pt(int(x), int(y)), image.Pt(104, 170); got != want {
+		t.Fatalf("floor stamp position = %v, want %v", got, want)
+	}
+}
+
+func TestFloorEdgeMarksUsageBeforeResolvingMask(t *testing.T) {
+	buffer := []byte{1, 2, 3, 4}
+	var emptyReference noxrender.ImageHandle
+	priorCache, priorStart, priorEnd := floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0
+	priorTile, priorCount := floorTileStorage.definitions[0], floorTileStorage.count
+	priorEdgeImages := clientDisplayStorageNative.edgeImages[0]
+	edgeIndexOffset := memmap.PtrUint16(0x85B3FC, floorEdgeImageBaseIndexOffset_86240E)
+	edgeUsed := memmap.PtrUint32(0x5D4594, usedFloorEdgeFlagsOffset_83C8E0)
+	priorIndex, priorUsage := *edgeIndexOffset, *edgeUsed
+	t.Cleanup(func() {
+		floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0 = priorCache, priorStart, priorEnd
+		floorTileStorage.definitions[0], floorTileStorage.count = priorTile, priorCount
+		clientDisplayStorageNative.edgeImages[0] = priorEdgeImages
+		*edgeIndexOffset, *edgeUsed = priorIndex, priorUsage
+	})
+	start := unsafe.Pointer(&buffer[0])
+	SetFloorBufferStart_973CA0(start)
+	SetFloorBufferEnd_973CD0(unsafe.Add(start, len(buffer)))
+	floorTileStorage.count = 1
+	floorTileStorage.definitions[0].ImageReferences = unsafe.Pointer(&emptyReference)
+	floorTileStorage.definitions[0].ImageIndexOffset = 0
+	clientDisplayStorageNative.edgeImages[0] = unsafe.Pointer(&emptyReference)
+	*edgeIndexOffset, *edgeUsed = 0, 0
+
+	drawTexturedFloorEdge_481900(&image.Point{}, &tileListNativeNode411350{})
+	if *edgeUsed != 1 || !bytes.Equal(buffer, []byte{1, 2, 3, 4}) {
+		t.Fatalf("missing edge mask left usage %d and pixels %v", *edgeUsed, buffer)
 	}
 }
 

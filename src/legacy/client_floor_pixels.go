@@ -5,6 +5,8 @@ import (
 	"image"
 	"unsafe"
 
+	"github.com/opennox/libs/object"
+
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -63,31 +65,36 @@ func floorBufferIndex(offset, size int) int {
 	return index
 }
 
-func copyFloorSpan(buffer []byte, offset int, source []byte) {
-	index := floorBufferIndex(offset, len(buffer))
-	for len(source) != 0 {
-		count := copy(buffer[index:], source)
-		source = source[count:]
-		index = 0
+// copyFloorSpan_481693 copies packed pixels through the end of the floor
+// buffer and resumes at the start. GAME.EXE PE32 file offset 0x081693.
+func copyFloorSpan_481693(buffer []byte, destinationOffset int, sourcePixels []byte) {
+	destinationIndex := floorBufferIndex(destinationOffset, len(buffer))
+	for len(sourcePixels) != 0 {
+		copied := copy(buffer[destinationIndex:], sourcePixels)
+		sourcePixels = sourcePixels[copied:]
+		destinationIndex = 0
 	}
 }
 
-func copyFloorStamp(buffer []byte, offset int, source []byte) {
+// copyFloorStamp_476CCE applies the original split copy for an object stamp.
+// GAME.EXE PE32 file offset 0x076CCE. Active Go frames record the overwritten
+// terrain for restoration after compositing.
+func copyFloorStamp_476CCE(buffer []byte, destinationOffset int, spritePixels []byte) {
 	if !floorCache.active {
 		floorCache.valid = false
-		copyFloorSpan(buffer, offset, source)
+		copyFloorSpan_481693(buffer, destinationOffset, spritePixels)
 		return
 	}
-	index := floorBufferIndex(offset, len(buffer))
-	for len(source) > 0 {
-		width := min(len(source), len(buffer)-index)
-		end := index + width
-		dst := buffer[index:end]
-		floorCache.stampSpans = append(floorCache.stampSpans, floorStampSpan{start: index, end: end})
-		floorCache.terrainBeforeStamps = append(floorCache.terrainBeforeStamps, dst...)
-		copy(dst, source[:width])
-		source = source[width:]
-		index = 0
+	destinationIndex := floorBufferIndex(destinationOffset, len(buffer))
+	for len(spritePixels) > 0 {
+		copied := min(len(spritePixels), len(buffer)-destinationIndex)
+		end := destinationIndex + copied
+		destination := buffer[destinationIndex:end]
+		floorCache.stampSpans = append(floorCache.stampSpans, floorStampSpan{start: destinationIndex, end: end})
+		floorCache.terrainBeforeStamps = append(floorCache.terrainBeforeStamps, destination...)
+		copy(destination, spritePixels[:copied])
+		spritePixels = spritePixels[copied:]
+		destinationIndex = 0
 	}
 }
 
@@ -104,36 +111,42 @@ func fillFloorSpan(buffer []byte, offset int, color uint32, size int) {
 	}
 }
 
-func floorTileBase(worldX, worldY int32, pixelByteShift uint8) int {
+// floorTileByteOffset_4815E6 converts a world position to a byte offset using
+// the floor buffer's origin and wrap offsets. GAME.EXE PE32 offset 0x0815E6.
+func floorTileByteOffset_4815E6(worldX, worldY int32, pixelByteShift uint8) int {
 	bufferX := int32(legacyWords.floorBufferWrapX_973CC8) + worldX - int32(legacyWords.floorBufferWorldX_973CB8)
 	bufferY := int32(legacyWords.floorBufferWrapY_973CCC) + worldY - int32(legacyWords.floorBufferWorldY_973CBC)
 	return int(clientDisplayStorageNative.floorBufferByteStride_973CA8)*int(bufferY) + int(bufferX<<pixelByteShift)
 }
 
-func floorTileRow(tables []byte, tileBase, row int, pixelByteShift uint8) (byteOffset int, pixelCount uint32) {
+// floorTileScanline_481674 resolves the destination start and width of a
+// diamond row. GAME.EXE PE32 file offset 0x081674.
+func floorTileScanline_481674(tables []byte, tileByteOffset, row int, pixelByteShift uint8) (byteOffset int, pixelCount uint32) {
 	read := binary.LittleEndian.Uint32
-	byteOffset = tileBase + row*int(clientDisplayStorageNative.floorBufferByteStride_973CA8) + int(read(tables[FloorTileRowStartXOffset_973DA0+4*row:]))<<pixelByteShift
+	byteOffset = tileByteOffset + row*int(clientDisplayStorageNative.floorBufferByteStride_973CA8) + int(read(tables[FloorTileRowStartXOffset_973DA0+4*row:]))<<pixelByteShift
 	pixelCount = read(tables[FloorTileRowWidthOffset_973E60+4*row:])
 	return byteOffset, pixelCount
 }
 
-func drawTexturedFloorTile(pos *image.Point, handle noxrender.ImageHandle) bool {
+// drawTexturedFloorTile_4815E0 copies the packed texture rows into the floor
+// diamond. GAME.EXE PE32 file offset 0x0815E0.
+func drawTexturedFloorTile_4815E0(tilePosition *image.Point, textureHandle noxrender.ImageHandle) bool {
 	buffer := floorTileBuffer()
-	pixels := floorImagePixels(handle)
-	if len(buffer) == 0 || len(pixels) == 0 {
+	texturePixels := floorImagePixels(textureHandle)
+	if len(buffer) == 0 || len(texturePixels) == 0 {
 		return false
 	}
-	shift := memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28)
-	base := floorTileBase(int32(pos.X), int32(pos.Y), shift)
+	pixelByteShift := memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28)
+	tileByteOffset := floorTileByteOffset_4815E6(int32(tilePosition.X), int32(tilePosition.Y), pixelByteShift)
 	tables := memmap.Slice(FloorTileRowTablesBase_973CE0, 0)
 	for row := range floorTileRows {
-		offset, count := floorTileRow(tables, base, row, shift)
-		size := int(count) << shift
-		if size < 0 || size > len(pixels) {
+		scanlineOffset, pixelCount := floorTileScanline_481674(tables, tileByteOffset, row, pixelByteShift)
+		scanlineBytes := int(pixelCount) << pixelByteShift
+		if scanlineBytes < 0 || scanlineBytes > len(texturePixels) {
 			return false
 		}
-		copyFloorSpan(buffer, offset, pixels[:size])
-		pixels = pixels[size:]
+		copyFloorSpan_481693(buffer, scanlineOffset, texturePixels[:scanlineBytes])
+		texturePixels = texturePixels[scanlineBytes:]
 	}
 	return true
 }
@@ -152,32 +165,41 @@ func drawSolidFloorTile_481770(tilePosition *image.Point, tileIndex uint16) {
 		SetFloorTexturesRequired_6F7A58(1)
 	}
 	pixelByteShift := memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28)
-	tileByteOffset := floorTileBase(int32(tilePosition.X), int32(tilePosition.Y), pixelByteShift)
+	tileByteOffset := floorTileByteOffset_4815E6(int32(tilePosition.X), int32(tilePosition.Y), pixelByteShift)
 	tables := memmap.Slice(FloorTileRowTablesBase_973CE0, 0)
 	for row := range floorTileRows {
-		rowByteOffset, pixelCount := floorTileRow(tables, tileByteOffset, row, pixelByteShift)
+		rowByteOffset, pixelCount := floorTileScanline_481674(tables, tileByteOffset, row, pixelByteShift)
 		fillFloorSpan(buffer, rowByteOffset, tile.SolidColor, int(pixelCount)<<pixelByteShift)
 	}
 }
 
-func floorDrawImageAt(images unsafe.Pointer, index int) noxrender.ImageHandle {
-	return *(*noxrender.ImageHandle)(unsafe.Add(images, uintptr(index)*unsafe.Sizeof(noxrender.ImageHandle(nil))))
+// floorImageHandleAt reads one entry from a native image reference table.
+// GAME.EXE uses four-byte entries at PE32 file offset 0x081935.
+func floorImageHandleAt(imageReferences unsafe.Pointer, imageIndex int) noxrender.ImageHandle {
+	return *(*noxrender.ImageHandle)(unsafe.Add(imageReferences, uintptr(imageIndex)*unsafe.Sizeof(noxrender.ImageHandle(nil))))
 }
 
+// floorImagePixels resolves the archive data for an image handle.
+// GAME.EXE checks for a missing handle at PE32 file offset 0x02FB44.
 func floorImagePixels(handle noxrender.ImageHandle) []byte {
+	if handle == nil {
+		return nil
+	}
 	return GetClient().R2().GetBag().AsImage(handle).Pixdata()
 }
 
-func drawTexturedFloorEdge(tilePos *image.Point, edge *tileListNativeNode411350) {
+// drawTexturedFloorEdge_481900 overlays the selected edge mask on a floor
+// diamond. GAME.EXE PE32 file offset 0x081900.
+func drawTexturedFloorEdge_481900(tilePosition *image.Point, edge *tileListNativeNode411350) {
 	tiles := floorTileStorage
 	buffer := floorTileBuffer()
-	if tilePos == nil || edge == nil || edge.TileIndex < 0 || uint32(edge.TileIndex) >= tiles.count ||
+	if tilePosition == nil || edge == nil || edge.TileIndex < 0 || uint32(edge.TileIndex) >= tiles.count ||
 		edge.EdgeIndex < 0 || edge.EdgeIndex >= 64 || len(buffer) == 0 {
 		return
 	}
 	tile := &tiles.definitions[edge.TileIndex]
-	images := clientDisplayStorageNative.edgeImages[edge.EdgeIndex]
-	if tile.ImageReferences == nil || images == nil {
+	edgeImageReferences := clientDisplayStorageNative.edgeImages[edge.EdgeIndex]
+	if tile.ImageReferences == nil || edgeImageReferences == nil {
 		return
 	}
 	textureImageIndex := int(edge.TileVariant) + int(tile.ImageIndexOffset)
@@ -185,24 +207,26 @@ func drawTexturedFloorEdge(tilePos *image.Point, edge *tileListNativeNode411350)
 	if textureImageIndex < 0 || edgeImageIndex < 0 {
 		return
 	}
-	commands := floorImagePixels(floorDrawImageAt(images, edgeImageIndex))
-	texture := floorImagePixels(floorDrawImageAt(tile.ImageReferences, textureImageIndex))
-	if len(commands) < 2 || len(texture) == 0 {
+	textureHandle := floorImageHandleAt(tile.ImageReferences, textureImageIndex)
+	edgeMaskHandle := floorImageHandleAt(edgeImageReferences, edgeImageIndex)
+	*memmap.PtrUint32(0x5D4594, usedFloorEdgeFlagsOffset_83C8E0+4*uintptr(edge.EdgeIndex)) = 1
+	edgeMask := floorImagePixels(edgeMaskHandle)
+	if len(edgeMask) < 2 {
 		return
 	}
-	firstRow, lastRow := int(commands[0]), int(commands[1])
-	if firstRow > lastRow || lastRow >= floorTileRows {
+	firstRow, lastRow := int(edgeMask[0]), int(edgeMask[1])
+	texturePixels := floorImagePixels(textureHandle)
+	if len(texturePixels) == 0 || firstRow > lastRow || lastRow >= floorTileRows {
 		return
 	}
-	commands = commands[2:]
-	*memmap.PtrUint32(0x5D4594, drawnFloorEdgeFlagsOffset_83C8E0+4*uintptr(edge.EdgeIndex)) = 1
+	commands := edgeMask[2:]
 	pixelByteShift := memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28)
-	tileBase := floorTileBase(int32(tilePos.X), int32(tilePos.Y), pixelByteShift)
+	tileByteOffset := floorTileByteOffset_4815E6(int32(tilePosition.X), int32(tilePosition.Y), pixelByteShift)
 	tables := memmap.Slice(FloorTileRowTablesBase_973CE0, 0)
-	read := binary.LittleEndian.Uint32
+	textureRowOffset := int(binary.LittleEndian.Uint32(tables[FloorTileRowSourceStartsOffset_973CE0+4*firstRow:])) << pixelByteShift
 	for row := firstRow; row <= lastRow; row++ {
-		destination, rowPixels := floorTileRow(tables, tileBase, row, pixelByteShift)
-		source := int(read(tables[FloorTileRowSourceStartsOffset_973CE0+4*row:])) << pixelByteShift
+		destinationOffset, rowPixels := floorTileScanline_481674(tables, tileByteOffset, row, pixelByteShift)
+		textureOffset := textureRowOffset
 		pixelsRemaining := int(int32(rowPixels))
 		for pixelsRemaining > 0 {
 			if len(commands) < 2 {
@@ -220,88 +244,106 @@ func drawTexturedFloorEdge(tilePos *image.Point, edge *tileListNativeNode411350)
 				if runBytes < 0 || runBytes > len(commands) {
 					return
 				}
-				copyFloorSpan(buffer, destination, commands[:runBytes])
+				copyFloorSpan_481693(buffer, destinationOffset, commands[:runBytes])
 				commands = commands[runBytes:]
 			case floorEdgeRunTexturePixels:
-				if source < 0 || source > len(texture) || runBytes < 0 || runBytes > len(texture)-source {
+				if textureOffset < 0 || textureOffset > len(texturePixels) || runBytes < 0 || runBytes > len(texturePixels)-textureOffset {
 					return
 				}
-				copyFloorSpan(buffer, destination, texture[source:source+runBytes])
+				copyFloorSpan_481693(buffer, destinationOffset, texturePixels[textureOffset:textureOffset+runBytes])
 			default:
 				return
 			}
-			destination, source, pixelsRemaining = destination+runBytes, source+runBytes, pixelsRemaining-runPixels
+			destinationOffset += runBytes
+			textureOffset += runBytes
+			pixelsRemaining -= runPixels
 		}
+		textureRowOffset += int(int32(rowPixels)) << pixelByteShift
 	}
 }
 
-func StampDrawableIntoFloor_476AE0(_ *noxrender.Viewport, dr *client.Drawable) {
+// floorStampWorldPosition_476B66 uses the unsigned image anchors and signed
+// drawable height words. GAME.EXE PE32 file offset 0x076B66.
+func floorStampWorldPosition_476B66(drawable *client.Drawable, imageOffsetX, imageOffsetY int32) (worldX, worldY int32) {
+	anchorX := int32(byte(drawable.ImageAnchorAndBoundsFlag))
+	anchorY := int32(byte(drawable.ImageAnchorAndBoundsFlag >> 8))
+	elevation := int32(int16(drawable.Elevation))
+	spriteZOffset := int32(int16(drawable.SpriteZOffset))
+	worldX = int32(drawable.WorldPosition.X) + imageOffsetX - anchorX
+	worldY = int32(drawable.WorldPosition.Y) + imageOffsetY - anchorY - elevation - spriteZOffset
+	return worldX, worldY
+}
+
+// StampDrawableIntoFloor_476AE0 composites a static sprite into the floor
+// raster when its bounds and stamp pass allow it. GAME.EXE PE32 offset 0x076AE0.
+func StampDrawableIntoFloor_476AE0(_ *noxrender.Viewport, drawable *client.Drawable) {
 	buffer := floorTileBuffer()
-	if dr == nil || dr.DrawData == nil || len(buffer) == 0 {
+	if drawable == nil || drawable.DrawData == nil || len(buffer) == 0 {
 		return
 	}
-	var handle noxrender.ImageHandle
-	if dr.DrawFuncPtr == clientDrawParserIDs.static {
-		if dr.ObjClass&0x40000 != 0 && dr.ObjFlags&0x1000000 == 0 {
+	var spriteHandle noxrender.ImageHandle
+	if drawable.DrawFuncPtr == clientDrawParserIDs.static {
+		if drawable.ObjClass&object.ClassReadable != 0 && drawable.ObjFlags&object.FlagEnabled == 0 {
 			return
 		}
-		handle = (*staticDrawRecord)(dr.DrawData).image
+		spriteHandle = (*staticDrawRecord)(drawable.DrawData).image
 	} else {
-		data := (*randomDrawRecord)(dr.DrawData)
-		if data.images == nil || dr.AnimationFrame >= uint32(data.count) {
+		variants := (*randomDrawRecord)(drawable.DrawData)
+		if variants.images == nil || drawable.AnimationFrame >= uint32(variants.count) {
 			return
 		}
-		handle = floorDrawImageAt(unsafe.Pointer(data.images), int(dr.AnimationFrame))
+		spriteHandle = floorImageHandleAt(unsafe.Pointer(variants.images), int(drawable.AnimationFrame))
 	}
-	pixels := floorImagePixels(handle)
-	if len(pixels) < 17 {
+	sprite := floorImagePixels(spriteHandle)
+	const spriteHeaderBytes = 17
+	if len(sprite) < spriteHeaderBytes {
 		return
 	}
 	read := binary.LittleEndian.Uint32
-	width, height := int32(read(pixels)), int32(read(pixels[4:]))
-	x := int32(read(pixels[8:])) + int32(dr.WorldPosition.X) - int32(byte(dr.ImageAnchorAndBoundsFlag))
-	y := int32(read(pixels[12:])) + int32(dr.WorldPosition.Y) - int32(dr.SpriteZOffset) - int32(dr.Elevation) - int32(byte(dr.ImageAnchorAndBoundsFlag>>8))
+	spriteWidth, spriteHeight := int32(read(sprite)), int32(read(sprite[4:]))
+	worldX, worldY := floorStampWorldPosition_476B66(drawable, int32(read(sprite[8:])), int32(read(sprite[12:])))
 	originX, originY := int32(legacyWords.floorBufferWorldX_973CB8), int32(legacyWords.floorBufferWorldY_973CBC)
-	if x < originX || x+width >= originX+int32(clientDisplayStorageNative.floorBufferPixelWidth_973CA4) ||
-		y < originY || y+height >= originY+int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC) {
-		dr.FloorStampPass = 0
+	if worldX < originX || worldX+spriteWidth >= originX+int32(clientDisplayStorageNative.floorBufferPixelWidth_973CA4) ||
+		worldY < originY || worldY+spriteHeight >= originY+int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC) {
+		drawable.FloorStampPass = 0
 		return
 	}
 	stampPass := int32(FloorStampPass_5ACD44())
 	if stampPass <= 0 {
-		dr.FloorStampPass = 0
-	} else if stampPass-int32(dr.FloorStampPass) <= 1 {
-		dr.FloorStampPass = uint32(stampPass)
+		drawable.FloorStampPass = 0
+	} else if stampPass-int32(drawable.FloorStampPass) <= 1 {
+		drawable.FloorStampPass = uint32(stampPass)
 		return
 	}
 
-	runs := pixels[17:]
-	rowOffset := floorTileBase(x, y, 1)
-	for range height {
-		dst, remaining := rowOffset, width
-		for remaining > 0 {
-			if len(runs) < 2 {
+	commands := sprite[spriteHeaderBytes:]
+	rowOffset := floorTileByteOffset_4815E6(worldX, worldY, 1)
+	stride := int(clientDisplayStorageNative.floorBufferByteStride_973CA8)
+	for range spriteHeight {
+		destinationOffset, pixelsRemaining := rowOffset, spriteWidth
+		for pixelsRemaining > 0 {
+			if len(commands) < 2 {
 				return
 			}
-			kind, count := runs[0]&0xf, int32(runs[1])
-			runs = runs[2:]
-			if count == 0 || count > remaining {
+			runKind, runPixels := commands[0]&0xf, int32(commands[1])
+			commands = commands[2:]
+			if runPixels == 0 || runPixels > pixelsRemaining {
 				return
 			}
-			size := 2 * int(count)
-			switch kind {
+			runBytes := 2 * int(runPixels)
+			switch runKind {
 			case 1:
-				dst += size
+				destinationOffset += runBytes
 			case 2:
-				if size > len(runs) {
+				if runBytes > len(commands) {
 					return
 				}
-				copyFloorStamp(buffer, dst, runs[:size])
-				runs = runs[size:]
-				dst += size
+				copyFloorStamp_476CCE(buffer, destinationOffset, commands[:runBytes])
+				commands = commands[runBytes:]
+				destinationOffset += runBytes
 			}
-			remaining -= count
+			pixelsRemaining -= runPixels
 		}
-		rowOffset += int(clientDisplayStorageNative.floorBufferByteStride_973CA8)
+		rowOffset += stride
 	}
 }

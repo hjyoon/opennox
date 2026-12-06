@@ -26,7 +26,7 @@ func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region unsafe.Poi
 			if region == nil {
 				return true
 			}
-			return mapWallRegionContains(int32(wp.WorldPosition.X), int32(wp.WorldPosition.Y), (*[8]int32)(region))
+			return mapWallRegionContains_427F30(int32(wp.WorldPosition.X), int32(wp.WorldPosition.Y), (*[8]int32)(region))
 		})
 	}
 	hooks := mapWaypointReadHooks506260{

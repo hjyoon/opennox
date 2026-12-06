@@ -8,51 +8,54 @@ import (
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
-func floorTileFieldsIO(cf *cryptfile.CryptFile, data [4]uint32) ([4]uint32, error) {
-	tile, err := cf.ReadWriteU8(byte(data[0]))
+func transferCompactFloorFields_422A40(cf *cryptfile.CryptFile, fields [4]uint32) ([4]uint32, error) {
+	tileIndex, err := cf.ReadWriteU8(byte(fields[0]))
 	if err != nil {
-		return data, err
+		return fields, err
 	}
-	variation, err := cf.ReadWriteU16(uint16(data[1]))
+	tileVariant, err := cf.ReadWriteU16(uint16(fields[1]))
 	if err != nil {
-		return data, err
+		return fields, err
 	}
-	edge, err := cf.ReadWriteU8(byte(data[2]))
+	edgeIndex, err := cf.ReadWriteU8(byte(fields[2]))
 	if err != nil {
-		return data, err
+		return fields, err
 	}
-	edgeVariant, err := cf.ReadWriteU8(byte(data[3]))
+	edgeVariant, err := cf.ReadWriteU8(byte(fields[3]))
 	if err != nil {
-		return data, err
+		return fields, err
 	}
-	return [4]uint32{uint32(tile), uint32(int32(int16(variation))), uint32(edge), uint32(edgeVariant)}, nil
+	return [4]uint32{uint32(tileIndex), uint32(int32(int16(tileVariant))), uint32(edgeIndex), uint32(edgeVariant)}, nil
 }
 
-func floorTileRawFieldsIO(cf *cryptfile.CryptFile, data [4]uint32) ([4]uint32, error) {
+// Version 3 transfers four complete DWORDs and excludes the following link.
+func transferDenseFloorFields(cf *cryptfile.CryptFile, fields [4]uint32) ([4]uint32, error) {
 	var raw [16]byte
-	for i, value := range data {
+	for i, value := range fields {
 		binary.LittleEndian.PutUint32(raw[i*4:], value)
 	}
 	n, err := cf.ReadWrite(raw[:])
 	if err != nil {
-		return data, err
+		return fields, err
 	}
 	if n != len(raw) {
 		if cf.ReadOnly() {
-			return data, io.ErrUnexpectedEOF
+			return fields, io.ErrUnexpectedEOF
 		}
-		return data, io.ErrShortWrite
+		return fields, io.ErrShortWrite
 	}
-	for i := range data {
-		data[i] = binary.LittleEndian.Uint32(raw[i*4:])
+	for i := range fields {
+		fields[i] = binary.LittleEndian.Uint32(raw[i*4:])
 	}
-	return data, nil
+	return fields, nil
 }
 
-func floorTileLayerIO(cf *cryptfile.CryptFile, fields *[4]uint32, head **tileListNativeNode411350, dense bool) error {
-	transfer := floorTileFieldsIO
+// transferFloorLayer_422A40 transfers a layer followed by its counted subtile list.
+// GAME.EXE PE32 file offset 0x22A40 is the compact version.
+func transferFloorLayer_422A40(cf *cryptfile.CryptFile, fields *[4]uint32, subtiles **tileListNativeNode411350, dense bool) error {
+	transfer := transferCompactFloorFields_422A40
 	if dense {
-		transfer = floorTileRawFieldsIO
+		transfer = transferDenseFloorFields
 	}
 	data, err := transfer(cf, *fields)
 	if err != nil {
@@ -60,20 +63,20 @@ func floorTileLayerIO(cf *cryptfile.CryptFile, fields *[4]uint32, head **tileLis
 	}
 	*fields = data
 
-	var count byte
+	var subtileCount byte
 	if !cf.ReadOnly() {
-		for node := *head; node != nil; node = node.Next {
-			count++
+		for node := *subtiles; node != nil; node = node.Next {
+			subtileCount++
 		}
 	}
-	count, err = cf.ReadWriteU8(count)
+	subtileCount, err = cf.ReadWriteU8(subtileCount)
 	if err != nil {
 		return err
 	}
 	if cf.ReadOnly() {
-		*head = nil
-		tail := head
-		for range count {
+		*subtiles = nil
+		tail := subtiles
+		for range subtileCount {
 			node := newFloorSubtile(0, 0, 0, 0)
 			if node == nil {
 				return fmt.Errorf("allocate floor subtile")
@@ -89,7 +92,7 @@ func floorTileLayerIO(cf *cryptfile.CryptFile, fields *[4]uint32, head **tileLis
 		}
 		return nil
 	}
-	for node := *head; node != nil; node = node.Next {
+	for node := *subtiles; node != nil; node = node.Next {
 		row := [4]uint32{uint32(node.TileIndex), uint32(node.TileVariant), uint32(node.EdgeIndex), uint32(node.EdgeVariant)}
 		if _, err := transfer(cf, row); err != nil {
 			return err

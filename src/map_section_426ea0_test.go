@@ -1,12 +1,19 @@
 package opennox
 
 import (
+	"encoding/binary"
 	"errors"
+	"path/filepath"
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/maps"
+	"github.com/opennox/noxcrypt"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestMapSection426EA0RootBinding(t *testing.T) {
@@ -86,6 +93,99 @@ func TestReadMapSectionNameUsesLengthAndCString(t *testing.T) {
 			if name != test.wantName || end != test.wantEnd || (err != nil) != test.wantError {
 				t.Errorf("section name = %q, end = %t, error = %v", name, end, err)
 			}
+		})
+	}
+}
+
+func TestVersionOnlyFloorMapKeepsFollowingSection(t *testing.T) {
+	if noxflags.HasGame(noxflags.GameHost) {
+		noxflags.UnsetGame(noxflags.GameHost)
+		t.Cleanup(func() { noxflags.SetGame(noxflags.GameHost) })
+	}
+	previousStream := cryptfile.Global()
+	t.Cleanup(func() { cryptfile.SetGlobal(previousStream) })
+
+	const nextSectionName = "FloorMapBoundaryProbe"
+	const nextValue = 0x1234face
+	for _, scenario := range []struct {
+		name    string
+		payload []byte
+		wantErr bool
+	}{
+		{"compact version only", []byte{4, 0}, false},
+		{"dense version only", []byte{3, 0}, false},
+		{"unsupported version", []byte{5, 0}, true},
+		{"partial grid header", []byte{4, 0, 0x42}, true},
+	} {
+		t.Run(scenario.name, func(t *testing.T) {
+			loadedNext := 0
+			mapSectionByName[nextSectionName] = &mapSection{
+				Name: nextSectionName,
+				Transfer: func(file *cryptfile.CryptFile, _ unsafe.Pointer) error {
+					value, err := file.ReadU32()
+					if err != nil || value != nextValue {
+						t.Fatalf("following section payload = %#x, %v", value, err)
+					}
+					loadedNext++
+					return nil
+				},
+			}
+			t.Cleanup(func() { delete(mapSectionByName, nextSectionName) })
+
+			path := filepath.Join(t.TempDir(), "floor.map")
+			writeFile, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.MapKey)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = writeFile.Close() })
+			mustWrite := func(err error) {
+				t.Helper()
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
+			mustWrite(writeFile.WriteU32(maps.Magic))
+			writeFile.Flush()
+			mustWrite(writeFile.WriteU32(0))
+			mustWrite(writeFile.WriteU32(0))
+			writeSection := func(name string, payload []byte) {
+				t.Helper()
+				mustWrite(writeFile.WriteU8(byte(len(name) + 1)))
+				_, err := writeFile.Write(append([]byte(name), 0))
+				mustWrite(err)
+				writeFile.SectionStart()
+				_, err = writeFile.Write(payload)
+				mustWrite(err)
+				writeFile.SectionEnd()
+			}
+			writeSection("FloorMap", scenario.payload)
+			writeSection(nextSectionName, binary.LittleEndian.AppendUint32(nil, nextValue))
+			mustWrite(writeFile.WriteU8(0))
+			mustWrite(writeFile.Close())
+
+			t.Run("server", func(t *testing.T) {
+				file, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, crypt.MapKey)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer file.Close()
+				if _, err := readMapHeaderCRC_4AC458(file); err != nil {
+					t.Fatal(err)
+				}
+				loadedNext = 0
+				srv := &Server{Server: &server.Server{}}
+				err = srv.readServerMapSections_4CFCE0(file)
+				if (err != nil) != scenario.wantErr || loadedNext != int(bool2int(!scenario.wantErr)) {
+					t.Fatalf("read result: %v, next sections loaded: %d", err, loadedNext)
+				}
+			})
+			t.Run("independent client", func(t *testing.T) {
+				loadedNext = 0
+				err := readClientMapSections_4AC432(path)
+				if (err != nil) != scenario.wantErr || loadedNext != int(bool2int(!scenario.wantErr)) {
+					t.Fatalf("read result: %v, next sections loaded: %d", err, loadedNext)
+				}
+			})
 		})
 	}
 }

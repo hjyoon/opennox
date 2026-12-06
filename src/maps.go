@@ -48,7 +48,7 @@ var (
 	mapSectionTransfers_598218 = []mapSection{
 		{Name: "MapInfo", Transfer: legacy.Nox_server_mapRWMapInfo_42A6E0},
 		{Name: "WallMap", Transfer: legacy.ReadWriteMapWallGrid_429B20},
-		{Name: "FloorMap", Transfer: legacy.Nox_server_mapRWFloorMap_422230},
+		{Name: "FloorMap", Transfer: legacy.ReadWriteMapFloor_422230},
 		{Name: "SecretWalls", Transfer: legacy.Nox_server_mapRWSecretWalls_4297C0},
 		{Name: "DestructableWalls", Transfer: legacy.Nox_server_mapRWDestructableWalls_429530},
 		{Name: "WayPoints", Transfer: legacy.Nox_server_mapRWWaypoints_506260},
@@ -275,8 +275,8 @@ func (s *Server) readServerMapSections_4CFCE0(mapFile *cryptfile.CryptFile) (loa
 			return fmt.Errorf("cannot read next section: %w", err)
 		}
 		mapLog.Printf("section: %q", sectionName)
-		_, _ = mapFile.ReadAlignedU32() // 004CFD44 reads the size before dispatch.
-		handled, err := dispatchMapSection_426EA0(mapFile, nil, sectionName)
+		sectionPayloadSize, _ := mapFile.ReadAlignedU32() // GAME.EXE 004CFD44.
+		handled, err := dispatchMapSection_426EA0(mapFile, nil, sectionName, sectionPayloadSize)
 		if err != nil {
 			return err
 		}
@@ -317,15 +317,23 @@ func closeMapReadStream_4269F0(mapFile *cryptfile.CryptFile) {
 
 // dispatchMapSection_426EA0 calls the transfer function for a case-sensitive
 // section name. GAME.EXE PE32 offset 0x26EA0 closes the file on a handler error.
-func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region unsafe.Pointer, sectionName string) (bool, error) {
+func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region unsafe.Pointer, sectionName string, sectionPayloadSize uint32) (bool, error) {
 	section, ok := mapSectionByName[sectionName]
 	if !ok {
 		mapLog.Printf("unsupported map section: %q", sectionName)
 		return false, nil
 	}
-	if err := section.Transfer(mapFile, region); err != nil {
+	var transferErr error
+	// The whole-map floor writer can return after the two-byte version.
+	// Respect that payload length so the next section stays intact.
+	if sectionName == "FloorMap" && region == nil && sectionPayloadSize == 2 {
+		transferErr = legacy.ReadEmptyFloorMap_422230(mapFile)
+	} else {
+		transferErr = section.Transfer(mapFile, region)
+	}
+	if transferErr != nil {
 		closeMapReadStream_4269F0(mapFile)
-		return false, fmt.Errorf("cannot parse map section: %q: %w", sectionName, err)
+		return false, fmt.Errorf("cannot parse map section: %q: %w", sectionName, transferErr)
 	}
 	return true, nil
 }
@@ -404,7 +412,7 @@ func readClientMapSections_4AC432(mapPath string) error {
 			// The local server already loaded this section. GAME.EXE 004AC561 skips its payload.
 			mapFile.Seek(int64(sectionPayloadSize), io.SeekCurrent)
 		default:
-			_, sectionErr = dispatchMapSection_426EA0(mapFile, nil, sectionName)
+			_, sectionErr = dispatchMapSection_426EA0(mapFile, nil, sectionName, sectionPayloadSize)
 		}
 		if sectionErr != nil {
 			return sectionErr

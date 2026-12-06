@@ -10,39 +10,39 @@ import (
 
 const floorMapDenseVersion = 3
 
-func readDenseFloorMap(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32) error {
-	header, err := readFloorGridHeader(cf)
+func readDenseFloorMap_42313F(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32) error {
+	header, err := readFloorMapHeader(cf)
 	if err != nil {
 		return err
 	}
-	x0, y0 := header[0], header[1]
+	firstColumn, firstRow := header.firstColumn, header.firstRow
 	if region == nil {
-		grid.clearFlags()
+		grid.clearLayerFlags_4227B6()
 	} else {
-		bounds := mapWallRegionBounds(region)
-		x0, y0 = bounds[0]/wall.GridStep, bounds[1]/wall.GridStep
+		bounds := mapWallRegionBounds_428170(region)
+		firstColumn, firstRow = bounds[0]/wall.GridStep, bounds[1]/wall.GridStep
 	}
-	for y := y0; y < y0+header[3]; y++ {
-		for x := x0; x < x0+header[2]; x++ {
-			tileFlags, err := cf.ReadU8()
+	for row := firstRow; row < firstRow+header.rowCount; row++ {
+		for column := firstColumn; column < firstColumn+header.columnCount; column++ {
+			layerFlags, err := cf.ReadU8()
 			if err != nil {
 				return err
 			}
 			if region != nil {
-				if tileFlags != 0 {
-					if err := readFloorRegionTile(cf, grid, x, y, true); err != nil {
+				if layerFlags != 0 {
+					if err := readFloorRegionLayer(cf, grid, column, row, true); err != nil {
 						return err
 					}
 				}
 				continue
 			}
-			tile := grid.cell(x, y)
+			tile := grid.cell(column, row)
 			if tile == nil {
-				return fmt.Errorf("floor tile (%d, %d) is outside the grid", x, y)
+				return fmt.Errorf("floor tile (%d, %d) is outside the grid", column, row)
 			}
-			tile.LayerFlags = tileFlags
-			for _, layer := range [...]byte{1, 2} {
-				if tileFlags&layer != 0 {
+			tile.LayerFlags = layerFlags
+			for _, layer := range [...]byte{floorMapUpperLayer, floorMapLowerLayer} {
+				if layerFlags&layer != 0 {
 					if err := floorGridLayerIO(cf, tile, layer, true); err != nil {
 						return err
 					}
@@ -53,18 +53,18 @@ func readDenseFloorMap(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]in
 	return nil
 }
 
-func writeDenseFloorMap(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32) error {
-	x0, y0, x1, y1 := grid.writeBounds(region)
-	if region == nil && (x1 < 0 || y1 < 0) {
+func writeDenseFloorMap_422C36(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32) error {
+	firstColumn, firstRow, lastColumn, lastRow := grid.writeBounds(region)
+	if region == nil && (lastColumn < 0 || lastRow < 0) {
 		return nil
 	}
-	if err := writeFloorGridHeader(cf, x0, y0, x1, y1); err != nil {
+	if err := writeFloorMapHeader_422447(cf, firstColumn, firstRow, lastColumn, lastRow); err != nil {
 		return err
 	}
-	for y := y0; y <= y1; y++ {
-		for x := x0; x <= x1; x++ {
+	for row := firstRow; row <= lastRow; row++ {
+		for column := firstColumn; column <= lastColumn; column++ {
 			if region != nil {
-				tile, layer := floorRegionTileForWrite(grid, region, x, y)
+				tile, layer := floorRegionTileForWrite(grid, region, column, row)
 				if err := cf.WriteU8(byte(bool2int(tile != nil))); err != nil {
 					return err
 				}
@@ -75,12 +75,12 @@ func writeDenseFloorMap(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]i
 				}
 				continue
 			}
-			tile := grid.cell(x, y)
-			if err := cf.WriteU8(byte(tile.LayerFlags)); err != nil {
+			tile := grid.cell(column, row)
+			if err := cf.WriteU8(tile.LayerFlags); err != nil {
 				return err
 			}
-			for _, layer := range [...]byte{1, 2} {
-				if byte(tile.LayerFlags)&layer != 0 {
+			for _, layer := range [...]byte{floorMapUpperLayer, floorMapLowerLayer} {
+				if tile.LayerFlags&layer != 0 {
 					if err := floorGridLayerIO(cf, tile, layer, true); err != nil {
 						return err
 					}
@@ -91,9 +91,10 @@ func writeDenseFloorMap(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]i
 	return nil
 }
 
-func floorMapV3(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32) error {
+// transferDenseFloorMap_422C10 is the version-3 delegate. GAME.EXE PE32 file offset 0x22C10.
+func transferDenseFloorMap_422C10(cf *cryptfile.CryptFile, grid floorMapGrid, region *[8]int32) error {
 	if cf.ReadOnly() {
-		return readDenseFloorMap(cf, grid, region)
+		return readDenseFloorMap_42313F(cf, grid, region)
 	}
-	return writeDenseFloorMap(cf, grid, region)
+	return writeDenseFloorMap_422C36(cf, grid, region)
 }

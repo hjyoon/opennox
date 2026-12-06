@@ -29,7 +29,7 @@ func writeMapWallFrame(region *[8]int32) mapWallFrame {
 	maxX := &legacyAddressableWords.mapWallMaxX_689580
 	maxY := &legacyAddressableWords.mapWallMaxY_689588
 	if region != nil {
-		bounds := mapWallRegionBounds(region)
+		bounds := mapWallRegionBounds_428170(region)
 		*minX, *minY = uint32(bounds[0]/wall.GridStep), uint32(bounds[1]/wall.GridStep)
 		*maxX, *maxY = uint32(bounds[2]/wall.GridStep), uint32(bounds[3]/wall.GridStep)
 	} else {
@@ -56,7 +56,7 @@ func mapWallFrameIO(cf *cryptfile.CryptFile, region *[8]int32) (frame mapWallFra
 	}
 	if cf.ReadOnly() {
 		if region != nil {
-			bounds := mapWallRegionBounds(region)
+			bounds := mapWallRegionBounds_428170(region)
 			x, y := bounds[0]/wall.GridStep, bounds[1]/wall.GridStep
 			offsetX, offsetY = x-frame.x, y-frame.y
 			frame.x, frame.y = x, y
@@ -243,7 +243,7 @@ func mapWallGridIO(cf *cryptfile.CryptFile, region *[8]int32, version int16, spa
 	for y := frame.y; y <= frame.y+frame.height; y++ {
 		for x := frame.x; x <= frame.x+frame.width; x++ {
 			wallTile := grid.GetWallAtGrid(image.Pt(int(x), int(y)))
-			if wallTile != nil && region != nil && !mapWallRegionContains(wall.GridStep*x, wall.GridStep*y, region) {
+			if wallTile != nil && region != nil && !mapWallRegionContains_427F30(wall.GridStep*x, wall.GridStep*y, region) {
 				wallTile = nil
 			}
 			if sparse {

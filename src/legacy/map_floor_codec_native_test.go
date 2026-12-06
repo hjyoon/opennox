@@ -72,7 +72,7 @@ func TestFloorMapV3DenseToV4SparseNativeWire(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer input.Close()
-	if err := readDenseFloorMap(input, grid, nil); err != nil {
+	if err := readDenseFloorMap_42313F(input, grid, nil); err != nil {
 		t.Fatal(err)
 	}
 	if stale.LayerFlags != 0 || stale.Reserved != 0xa5 || stale.ReservedWord != 0xc6d7 {
@@ -96,8 +96,8 @@ func TestFloorMapV3DenseToV4SparseNativeWire(t *testing.T) {
 		want []byte
 		save func(*cryptfile.CryptFile, floorMapGrid, *[8]int32) error
 	}{
-		{"dense-v3", denseWant, writeDenseFloorMap},
-		{"sparse-v4", sparseWant, writeFloorMapTiles},
+		{"dense-v3", denseWant, writeDenseFloorMap_422C36},
+		{"sparse-v4", sparseWant, writeSparseFloorMap_42228B},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			file := filepath.Join(t.TempDir(), "floor")

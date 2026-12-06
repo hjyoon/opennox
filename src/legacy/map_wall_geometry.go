@@ -7,38 +7,46 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const mapWallWorldSize = wall.GridStep * server.WallGridSize
+const (
+	mapWallWorldSize                  = wall.GridStep * server.WallGridSize
+	mapWallMinIntegralPosition_5834C8 = 58 // The original binary32 limit is 57.5.
+)
 
-func mapWallRegionContains(x, y int32, region *[8]int32) bool {
-	if x < 58 || y < 58 || x > mapWallWorldSize || y > mapWallWorldSize {
+// mapWallRegionContains_427F30 tests a world point against the selected map region.
+// GAME.EXE PE32 file offset 0x27F30.
+func mapWallRegionContains_427F30(worldX, worldY int32, corners *[8]int32) bool {
+	if worldX < mapWallMinIntegralPosition_5834C8 || worldY < mapWallMinIntegralPosition_5834C8 ||
+		worldX > mapWallWorldSize || worldY > mapWallWorldSize {
 		return false
 	}
-	x, y = x/wall.GridStep, y/wall.GridStep
-	topX, topY := region[0]/wall.GridStep, region[1]/wall.GridStep
-	leftX, leftY := region[2]/wall.GridStep, region[3]/wall.GridStep
-	rightX, rightY := region[4]/wall.GridStep, region[5]/wall.GridStep
-	bottomY := region[7] / wall.GridStep
-	if x < leftX || x > rightX || y < topY || y > bottomY {
+	column, row := worldX/wall.GridStep, worldY/wall.GridStep
+	topColumn, topRow := corners[0]/wall.GridStep, corners[1]/wall.GridStep
+	leftColumn, leftRow := corners[2]/wall.GridStep, corners[3]/wall.GridStep
+	rightColumn, rightRow := corners[4]/wall.GridStep, corners[5]/wall.GridStep
+	bottomRow := corners[7] / wall.GridStep
+	if column < leftColumn || column > rightColumn || row < topRow || row > bottomRow {
 		return false
 	}
 
-	left := topX + topY - y
-	if y > leftY {
-		left = leftX + y - leftY
+	firstColumn := topColumn + topRow - row
+	if row > leftRow {
+		firstColumn = leftColumn + row - leftRow
 	}
-	right := topX + y - topY
-	if y > rightY {
-		right = rightX + rightY - y
+	lastColumn := topColumn + row - topRow
+	if row > rightRow {
+		lastColumn = rightColumn + rightRow - row
 	}
-	return x >= left && x <= right
+	return column >= firstColumn && column <= lastColumn
 }
 
-func mapWallRegionBounds(region *[8]int32) [4]int32 {
+// mapWallRegionBounds_428170 returns min X, min Y, max X and max Y.
+// GAME.EXE PE32 file offset 0x28170.
+func mapWallRegionBounds_428170(corners *[8]int32) [4]int32 {
 	return [4]int32{
-		max(0, min(region[2], region[4])),
-		max(0, min(region[1], region[7])),
-		min(mapWallWorldSize-1, max(region[2], region[4])),
-		min(mapWallWorldSize-1, max(region[1], region[7])),
+		max(0, min(corners[2], corners[4])),
+		max(0, min(corners[1], corners[7])),
+		min(mapWallWorldSize-1, max(corners[2], corners[4])),
+		min(mapWallWorldSize-1, max(corners[1], corners[7])),
 	}
 }
 

@@ -1022,11 +1022,81 @@
       "purpose": "code interval reached by the original FloorMap dispatch table: v3 delegate, v4 header/row codecs and all four whole-BYTE nonzero bounds predicates; extent derived from matching REA bytes and LLVM sequential decode, not a Ghidra function body"
     },
     {
+      "name": "writeSparseFloorMap_42228B",
+      "address": "0x0042228B",
+      "size": 1139,
+      "sha256": "583465f39bcedac510e3945891b4bc3645abb8caf316c9d4ba9cd36d99d859e6",
+      "purpose": "Version-4 whole-map and region writers. Writes the grid header and sparse position/layer sequence when the whole grid is occupied or a region is requested. PE32 file offset 0x2228B."
+    },
+    {
+      "name": "occupiedBounds_422297",
+      "address": "0x00422297",
+      "size": 284,
+      "sha256": "62b156f1288cb4e06f8322bd041c47ee48cc6106f19acd1b1d4c581e056c8fb9",
+      "purpose": "Scans whole flag bytes to find the first and last occupied rows and columns. PE32 file offset 0x22297."
+    },
+    {
+      "name": "finishEmptyWholeFloorMap_4222E3",
+      "address": "0x004222E3",
+      "size": 8,
+      "sha256": "73c3230b13753b631471d82a1bcfcd2550ee7a6cdbf959ad759d75dbd0b26954",
+      "purpose": "Jumps to success with only the version word written when the row and column scan both reach 128. PE32 file offset 0x222E3."
+    },
+    {
+      "name": "writeFloorMapHeader_422447",
+      "address": "0x00422447",
+      "size": 48,
+      "sha256": "7e19070fdfa3d209e2d1c7c1ae7b2c0cfb5af1e01ecbafb05b07101003954375",
+      "purpose": "Stores four separate DWORD items for the floor grid origin, column count and row count. PE32 file offset 0x22447."
+    },
+    {
+      "name": "writeSparseFloorCell_4224B2",
+      "address": "0x004224B2",
+      "size": 141,
+      "sha256": "a49ee37e301d0bd16562af7c61f074fea20fa4dbfce33f0d9fc0bf12b2c7ea3a",
+      "purpose": "Writes the packed column, row and layer bits and emits upper then lower compact tile data for the active bits. PE32 file offset 0x224B2."
+    },
+    {
+      "name": "writeSparseFloorRegionCell_4225AE",
+      "address": "0x004225AE",
+      "size": 263,
+      "sha256": "6565f567b3cc577ff541b484f5cbef9c3e24aa314767664e8704e886e8fdb23e",
+      "purpose": "Checks parity, selects the appropriate half cell, tests region inclusion at the world center and writes one compact layer. PE32 file offset 0x225AE."
+    },
+    {
+      "name": "readSparseFloorMap_4226FE",
+      "address": "0x004226FE",
+      "size": 823,
+      "sha256": "c347fde174470ed779d7b8e401dc84c0d54db16566e4cf953464cd7f63710308",
+      "purpose": "Reads the version-4 grid header and sparse records until the FFFF position, including translated selected-region positions. PE32 file offset 0x226FE."
+    },
+    {
+      "name": "clearLayerFlags_4227B6",
+      "address": "0x004227B6",
+      "size": 39,
+      "sha256": "d28397ad6ce26abec408912acfe06a157dbc244831740b2671b5c4f822418c24",
+      "purpose": "Clears the first byte at every PE32 cell stride without writing its adjacent bytes or layer records. PE32 file offset 0x227B6."
+    },
+    {
+      "name": "floorCellFromRegionPosition_4228E1",
+      "address": "0x004228E1",
+      "size": 286,
+      "sha256": "5d05358b704eb19d7f603fe316a93b3433ffc5b86a2a26866ce6e30f070eedd5",
+      "purpose": "Converts region row parity and grid coordinates into the upper or lower cell and selects live or staged storage. PE32 file offset 0x228E1."
+    },
+    {
       "name": "FloorMap_dispatch_code_interval_422230_padding",
       "address": "0x00422A35",
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
       "purpose": "eleven original NOP bytes between the decoded FloorMap code interval and tileReadOne at 00422A40"
+    },
+    {
+      "name": "transferFloorLayer_422A40",
+      "address": "0x00422A40",
+      "size": 458,
+      "sha256": "3e622f8cde0bbd929855ba38cd87fadb44219c6d5cc63efede3d2bed68d60bb0",
+      "purpose": "Transfers the compact byte, signed word, byte and byte fields, followed by a counted linked subtile list. PE32 file offset 0x22A40."
     },
     {
       "name": "nox_xxx_tile_422C10",
@@ -1244,6 +1314,13 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "the exact fifteen NOP bytes separating all-player journal editing from the next routine at 004277B0"
+    },
+    {
+      "name": "mapWallRegionContains_427F30",
+      "address": "0x00427F30",
+      "size": 418,
+      "sha256": "e73895604ad8051d26dd790076cd1dbba0298f8923af4c61b6ac7f2576035663",
+      "purpose": "Applies the original world bounds, integer grid conversion and left/right diamond edges to the signed coordinate pair. PE32 file offset 0x27F30."
     },
     {
       "name": "sub_428170",
@@ -22848,6 +22925,20 @@
       "purpose": "Complete closed original attack modifier leaf,32declared finite contexts per function and4raw FP modes retain256total observations. Native output bits, coefficient getter, return-pointer identity and nonoutput-canary regression preserve original startup binary64 multiplication and binary32 store towardzero. Each unchanged native leaf differs in6contexts and passes26controls. No stock table/custom modifier/full transitive caller/campaign failure claim."
     },
     {
+      "name": "writeDenseFloorMap_422C36",
+      "address": "0x00422C36",
+      "size": 1289,
+      "sha256": "f7fa618363d3a29ba83c8d5c17248fac4a435af8551d945a517047f3a97d1927",
+      "purpose": "Version-3 writer with a one-byte flag per position and separate 16-byte layers and counted subtiles. PE32 file offset 0x22C36."
+    },
+    {
+      "name": "readDenseFloorMap_42313F",
+      "address": "0x0042313F",
+      "size": 1144,
+      "sha256": "18358b77c02886bfa9c2faf0bafac5244c4e5adcd177527cd04e8d6679e72b0c",
+      "purpose": "Version-3 reader preserving the flag byte, row order, linked subtiles and selected-region coordinate transform. PE32 file offset 0x2313F."
+    },
+    {
       "name": "original_complete_modifier_float_parameter_4235C0",
       "address": "0x004235C0",
       "size": 37,
@@ -24801,6 +24892,13 @@
       "size": 4,
       "sha256": "c68830a25204a09f8e77aada6bc5807f607cccaaa0ebb2a7122d317584478a8b",
       "purpose": "the exact binary32 negative-one sentinel returned for invalid map-name coordinate indices at 00502E70 and 00502EA0"
+    },
+    {
+      "name": "mapWallMinPosition_5834C8",
+      "address": "0x005834C8",
+      "size": 4,
+      "sha256": "33c86b7eb6485a2f13d022d664d231c2a64cff5ec356230fad4dd46d25d9fd96",
+      "purpose": "Original binary32 57.5 lower limit used before integer map-region coordinate conversion. PE32 file offset 0x1834C8."
     },
     {
       "name": "boom_direction_constants",

@@ -82,7 +82,7 @@ func buildMapgenPlaceBounds(at, fixedAt *mapgenWorldPoint, recordRaw unsafe.Poin
 	corners[7] = x87TruncQwordLow(float64(fixed.y))
 	// Order the corners before reading them into the rectangle. They may alias.
 	orderMapgenPlaceCorners((*[4]mapgenPlaceCorner)(unsafe.Pointer(cornerBuffer)))
-	*bounds = mapWallRegionBounds(cornerBuffer)
+	*bounds = mapWallRegionBounds_428170(cornerBuffer)
 }
 
 func mapgenPlaceOffset(coordinate float32, origin int32) int32 {

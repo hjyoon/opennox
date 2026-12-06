@@ -36,7 +36,7 @@ func mapTaggedWallOffset(region unsafe.Pointer) (int32, int32) {
 	if region == nil {
 		return 0, 0
 	}
-	bounds := mapWallRegionBounds((*[8]int32)(region))
+	bounds := mapWallRegionBounds_428170((*[8]int32)(region))
 	return bounds[0]/wall.GridStep - memmap.Int32(0x5D4594, mapWallOffsetX),
 		bounds[1]/wall.GridStep - memmap.Int32(0x5D4594, mapWallOffsetY)
 }
@@ -165,7 +165,7 @@ func writeMapTaggedWalls(cf *cryptfile.CryptFile, region unsafe.Pointer, section
 		if !w.WallFlags.Has(section.flag) {
 			return true
 		}
-		if region != nil && !mapWallRegionContains(wall.GridStep*int32(w.GridX), wall.GridStep*int32(w.GridY), (*[8]int32)(region)) {
+		if region != nil && !mapWallRegionContains_427F30(wall.GridStep*int32(w.GridX), wall.GridStep*int32(w.GridY), (*[8]int32)(region)) {
 			return true
 		}
 		walls = append(walls, w)

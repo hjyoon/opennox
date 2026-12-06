@@ -987,6 +987,13 @@
       "purpose": "the exact four NOP bytes separating polygon iteration from free-slot lookup at 00421130"
     },
     {
+      "name": "findMinimapPolygonIndex_421790",
+      "address": "0x00421790",
+      "size": 29,
+      "sha256": "4a9938fcb85061d341920d824d8567e51bd574981c3fabc67579172125be2467",
+      "purpose": "Return a matching polygon record's index at +0x50 or zero. PE32 file offset 0x021790."
+    },
+    {
       "name": "nox_xxx_scriptCallByEventBlock_502490_call_421D81",
       "address": "0x00421D81",
       "size": 5,
@@ -2856,6 +2863,41 @@
       "purpose": "load the selected save-list slot after confirmation, return without loading an empty path, preserve load-error dialog, death-state cleanup and the final dialog and Save/Load menu dismissal order"
     },
     {
+      "name": "zoomInMinimap_4724E0",
+      "address": "0x004724E0",
+      "size": 31,
+      "sha256": "9561df032a181fcca2c5e005b8449fda9716d7140355d853f2e572f0c5791086",
+      "purpose": "Subtract ten from the signed zoom at 0x5AB6F0 and clamp it to a lower bound of 500 after PE32 wrapping. PE32 file offset 0x0724E0."
+    },
+    {
+      "name": "zoomOutMinimap_472500",
+      "address": "0x00472500",
+      "size": 31,
+      "sha256": "6ee7f11a79d21a15d4b42d090edc5e1ebf5d48525a86e539db647041d4dad1d7",
+      "purpose": "Add ten to the signed zoom at 0x5AB6F0 and clamp it to an upper bound of 4000 after PE32 wrapping. PE32 file offset 0x072500."
+    },
+    {
+      "name": "setMinimapZoom_472520",
+      "address": "0x00472520",
+      "size": 10,
+      "sha256": "db342252c93c458451be3532e7170410963691d8e803eadad0d1803dcf4e7f27",
+      "purpose": "Store and return the supplied DWORD zoom. PE32 file offset 0x072520."
+    },
+    {
+      "name": "readMinimapZoom_472530",
+      "address": "0x00472530",
+      "size": 6,
+      "sha256": "b78a80c0c5f3fe98e20931bbb21af5fee22d27ef5ad7697f8cdefd04633f5a5b",
+      "purpose": "Read the shared zoom DWORD at 0x5AB6F0. PE32 file offset 0x072530."
+    },
+    {
+      "name": "clientMinimapZone_472540",
+      "address": "0x00472540",
+      "size": 117,
+      "sha256": "895660e3c45d015fccf2d5997f34bf931673273d546c39ff22c68c0c059521af",
+      "purpose": "Resolve the audio zone from the camera or drawable coordinates, retaining the previous polygon index when lookup fails. PE32 file offset 0x072540."
+    },
+    {
       "name": "nox_xxx_drawMinimap4Sprite_4725C0",
       "address": "0x004725C0",
       "size": 58,
@@ -2877,11 +2919,158 @@
       "purpose": "the exact PE32 minimap renderer, including Wall+0x20 client drawable and Wall+0x1c server data dereferences"
     },
     {
+      "name": "minimapInvisibleWallIndexes_47260E",
+      "address": "0x0047260E",
+      "size": 42,
+      "sha256": "d78239aa5cff5985c38328077d23435d71e75e5660a5e02dd8c51529d41b2290",
+      "purpose": "Lazily resolve the invisible and invisible blocking wall definitions into two cached bytes. PE32 file offset 0x07260E."
+    },
+    {
+      "name": "drawClientMinimapBackground_472644",
+      "address": "0x00472644",
+      "size": 259,
+      "sha256": "dc261c9922cfea89d0e5519d0525eb24efc43f74bde5d65e1c94d7b2df1fc612",
+      "purpose": "Draw the left-margin-dependent translucent background and three alpha border strokes, then clip to the map. PE32 file offset 0x072644."
+    },
+    {
+      "name": "drawVisibleWalls_4727F7",
+      "address": "0x004727F7",
+      "size": 674,
+      "sha256": "48226d85202fe1dba02912e8726acc9c8e1e5e215fea27ce696a6150fbbd8892",
+      "purpose": "Walk wall rows in ascending grid order, filtering invisible types, explored state, audio zones, secret walls, and broken walls. PE32 file offset 0x0727F7."
+    },
+    {
+      "name": "drawExploredDoor_47289B",
+      "address": "0x0047289B",
+      "size": 335,
+      "sha256": "262d3634bc1a1b6a49a9ecd31be869a7ed88af2890baccf871c2b427337d8b82",
+      "purpose": "Require a client door drawable and an explored neighbor, then project the red hinge line using the door angle table. PE32 file offset 0x07289B."
+    },
+    {
+      "name": "drawAIDebugOverlay_472A99",
+      "address": "0x00472A99",
+      "size": 339,
+      "sha256": "bfaf8378875ca76dde13337192462072b723078b12f337250676821339ddf99e",
+      "purpose": "Draw path segments and monster dots under EngineShowAI using the x87 signed-qword coordinate conversion. PE32 file offset 0x072A99."
+    },
+    {
+      "name": "minimapObjectiveTypeIndexes_472BEC",
+      "address": "0x00472BEC",
+      "size": 50,
+      "sha256": "5e318d212f209b8beac25499ff5b0e68f5b9eb39cc359b2a608f370aabb84b95",
+      "purpose": "Resolve Crown and GameBall thing indexes when the crown index has not been cached. PE32 file offset 0x072BEC."
+    },
+    {
+      "name": "drawTrackedObjects_472C4A",
+      "address": "0x00472C4A",
+      "size": 705,
+      "sha256": "d4e0cd44af8afbd8e2422607a5aeb87b9905a8d799569c60c3ff3f4a60709068",
+      "purpose": "Project tracked drawables on the active audio zone, choosing objective outlines, team or fallback colors, and player marker size. PE32 file offset 0x072C4A."
+    },
+    {
+      "name": "showGroundCrown_472CF3",
+      "address": "0x00472CF3",
+      "size": 54,
+      "sha256": "1f1ecfb0c4fcb061927e1500c467bf59c0277d0471c267725358493e604f7258",
+      "purpose": "Draw the crown marker when active teams exist or no drawable carries the Crown enchantment. PE32 file offset 0x072CF3."
+    },
+    {
+      "name": "drawPlayerMarkers_472F0B",
+      "address": "0x00472F0B",
+      "size": 438,
+      "sha256": "bdbac2defd5d38434ee3481e2c26de92e42b3577ff9c422d14aeefb91ab52ec7",
+      "purpose": "Draw player markers with native team, observer, crown, and audio zone gates in list order. PE32 file offset 0x072F0B."
+    },
+    {
       "name": "nox_xxx_cliDrawMinimap_472600_padding",
       "address": "0x004730CE",
       "size": 2,
       "sha256": "182003d5c37dc5253d84cc5156ca9f93aab75e72e395d157748de67cc20f4f76",
       "purpose": "the exact two NOP bytes after the minimap renderer before the next routine at 004730D0"
+    },
+    {
+      "name": "drawMinimapWallShape_4730D0",
+      "address": "0x004730D0",
+      "size": 644,
+      "sha256": "62156830aeb22bab4fece53c4e156bdefb948b887989b2b0ca09ef14b9494b30",
+      "purpose": "Draw one gray pixel above signed zoom 2000, otherwise select the original wall segments using direction and signed half-edge. PE32 file offset 0x0730D0."
+    },
+    {
+      "name": "minimapWallShapeJumpTable_473354",
+      "address": "0x00473354",
+      "size": 44,
+      "sha256": "c2972d0bf652811551d022729e87ba15ea7a2fb233fd888ddafe25d07efe493f",
+      "purpose": "Eleven absolute entries dispatch the wall direction to the original segment geometry. PE32 file offset 0x073354."
+    },
+    {
+      "name": "drawMinimapColoredLine_473380",
+      "address": "0x00473380",
+      "size": 48,
+      "sha256": "50c872de647aa69c1095fe1d51031d467f71a754d1e20c7463d38851131b2fc4",
+      "purpose": "Select the stroke color, add two points and tail-call the line rasterizer. PE32 file offset 0x073380."
+    },
+    {
+      "name": "drawMinimapFlag_4733B0",
+      "address": "0x004733B0",
+      "size": 111,
+      "sha256": "5dc05c397b3ae07789ae261eac13189eb80589e7eedbeb6e55d54c0418c16b56",
+      "purpose": "Draw the four flag segments at the given point. PE32 file offset 0x0733B0."
+    },
+    {
+      "name": "drawMinimapCrown_473420",
+      "address": "0x00473420",
+      "size": 198,
+      "sha256": "ab33b4d6fcdba075b0d06a4923c6ab1f6a168d85c87c9cc29c92264dc866b9b3",
+      "purpose": "Draw the seven crown outline segments at the given point. PE32 file offset 0x073420."
+    },
+    {
+      "name": "drawMinimapBall_4734F0",
+      "address": "0x004734F0",
+      "size": 22,
+      "sha256": "f7258f644a4c7a2c233fd9f6392ac7759f9f9fdd7ec3812f4acce40e35c9f0cb",
+      "purpose": "Draw the ball outline using a circle with radius three. PE32 file offset 0x0734F0."
+    },
+    {
+      "name": "drawMinimapBorder_473510",
+      "address": "0x00473510",
+      "size": 91,
+      "sha256": "8c69d02ed8acb1c26431cc60e3d055b095865d200af97873b475ca6553cd7a57",
+      "purpose": "Draw the top, right, and bottom borders using inclusive ends. PE32 file offset 0x073510."
+    },
+    {
+      "name": "drawMinimapDot_473570",
+      "address": "0x00473570",
+      "size": 72,
+      "sha256": "6ff6a752af5534f50f2374ee1249227f61bd2d734af62878a8f26ce52f5d00a3",
+      "purpose": "Draw a point of size four, three or two at the original signed zoom cutoffs. PE32 file offset 0x073570."
+    },
+    {
+      "name": "drawMinimapLocalPlayerDot_4735C0",
+      "address": "0x004735C0",
+      "size": 72,
+      "sha256": "4577a4153f63097e8d5b3db5a4b765a46e8effc469a6be6760d5f5347a67e2d6",
+      "purpose": "Draw a point two sizes larger than the normal dot at each original threshold. PE32 file offset 0x0735C0."
+    },
+    {
+      "name": "toggleMinimap_473610",
+      "address": "0x00473610",
+      "size": 93,
+      "sha256": "5f9f65c14f6d3737cd6d5e5fbb1d606606d2a96df5ece22eb8e4a7cff176b963",
+      "purpose": "Return the hidden HUD state when gated, otherwise play MapOpen or MapClose, dirty viewport margins and publish bit zero of the flags word. PE32 file offset 0x073610."
+    },
+    {
+      "name": "minimapVisible_473670",
+      "address": "0x00473670",
+      "size": 9,
+      "sha256": "db0654db62223556a1a0a5530e4e89ec9e12a88d85ed00dfa2e03f56cfeccc20",
+      "purpose": "Return bit zero of the minimap flags at 0x6E007C. PE32 file offset 0x073670."
+    },
+    {
+      "name": "drawMinimapAndMessageLines_4738E0",
+      "address": "0x004738E0",
+      "size": 54,
+      "sha256": "a59ede600edaf9ab740ceca73c9fa9ff289b0acfeca9bffe3465fd8a9dd6cd6b",
+      "purpose": "Gate the overlay on the original GUI word, draw the local minimap when enabled, then draw client message lines. PE32 file offset 0x0738E0."
     },
     {
       "name": "sub_473930",
@@ -5402,6 +5591,27 @@
       "size": 46,
       "sha256": "2de4d252441b0fc02b146aae67b980e52b364ccdd9ce9c7c9d4e4f8dcc29bd7a",
       "purpose": "Repeats the packed 32-bit color and uses a 16-bit store when the byte count leaves one RGB555 pixel. PE32 file offset 0x09E3C0."
+    },
+    {
+      "name": "drawPixelThroughVideoMode_49EFA0",
+      "address": "0x0049EFA0",
+      "size": 20,
+      "sha256": "506ac4de313e4697738cef4a16762edb680a39c80eb64f2424b1a9bb9f0ee734",
+      "purpose": "Call the active single-pixel video routine with X and Y. PE32 file offset 0x09EFA0."
+    },
+    {
+      "name": "drawPixel8Bit_49EFC0",
+      "address": "0x0049EFC0",
+      "size": 65,
+      "sha256": "0e7935b0d4d94920046b2f376b129d853cc8449ed1d2dfceaa994c4e72be904a",
+      "purpose": "Use inclusive primitive clipping limits, write one palette index and leave X in EAX. PE32 file offset 0x09EFC0."
+    },
+    {
+      "name": "drawPixel16Bit_49F010",
+      "address": "0x0049F010",
+      "size": 68,
+      "sha256": "37dae80f0912caf0693311370c03031ac47fa6aa1ea9e2ae0f75a57fca2abe72",
+      "purpose": "Use inclusive primitive clipping limits, write one packed-color pixel and leave X in EAX. PE32 file offset 0x09F010."
     },
     {
       "name": "nox_client_copyRect_49F6F0",
@@ -29274,6 +29484,48 @@
       "size": 6,
       "sha256": "be193c67ce8325456a0a3aac26ad5ff63b2a1ecc5530beeb984b8783df7fcacb",
       "purpose": "UTF-16 server name format followed by its wide terminator. PE32 file offset 0x1A7368."
+    },
+    {
+      "name": "minimapZoom_5AB6F0",
+      "address": "0x005AB6F0",
+      "size": 4,
+      "sha256": "b7021489b97e4a1efdf0c18f6503de3603fb7e54e6746aeb184ef14c6d342f6c",
+      "purpose": "Initial signed PE32 zoom word, 1110. PE32 file offset 0x1AB6F0."
+    },
+    {
+      "name": "minimapDoorNeighborPairs_5AB6F8",
+      "address": "0x005AB6F8",
+      "size": 32,
+      "sha256": "b890c817c2121ed24d8c63b5c28e2d4f77b2a06fefe6f00a197faa7c29f7e358",
+      "purpose": "Four signed diagonal offset pairs used before the horizontal and vertical fallback checks. PE32 file offset 0x1AB6F8."
+    },
+    {
+      "name": "minimapTypeNameInvisibleWallSet_5AB718",
+      "address": "0x005AB718",
+      "size": 17,
+      "sha256": "0715e50fba30547905aa462a659e609559b28d7ee29431730b7a5ff1e310dce2",
+      "purpose": "NUL-terminated InvisibleWallSet name used by the minimap. PE32 file offset 0x1AB718."
+    },
+    {
+      "name": "minimapTypeNameInvisibleBlockingWallSet_5AB72C",
+      "address": "0x005AB72C",
+      "size": 25,
+      "sha256": "a998361acb99cfaca055c8efe387f476b7b203472f744947c4a8cfe03c77aacd",
+      "purpose": "NUL-terminated InvisibleBlockingWallSet name used by the minimap. PE32 file offset 0x1AB72C."
+    },
+    {
+      "name": "minimapTypeNameCrown_5AB748",
+      "address": "0x005AB748",
+      "size": 6,
+      "sha256": "2ab6f9371ebdda97b8232df00fbacc9b5b36fea6bcf97f1ae38fb6f12fb56869",
+      "purpose": "NUL-terminated Crown name used by the minimap. PE32 file offset 0x1AB748."
+    },
+    {
+      "name": "minimapTypeNameGameBall_5AB750",
+      "address": "0x005AB750",
+      "size": 9,
+      "sha256": "cb2e1a4ebca964c4d17f0c583de10017d5ccb21858579b7f4930cc12fa3656dd",
+      "purpose": "NUL-terminated GameBall name used by the minimap. PE32 file offset 0x1AB750."
     },
     {
       "name": "overheadStatusRunningPoseOffsets_5AB7B8",

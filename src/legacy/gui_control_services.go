@@ -70,7 +70,7 @@ func InventoryScrollOffset() int {
 }
 
 func SetMinimapZoom(zoom uint32) {
-	legacyAddressableWords.nox_xxx_minimap_587000_149232 = uint32(zoom)
+	legacyAddressableWords.minimapZoom_5AB6F0 = zoom
 }
 
 func Nox_gui_newScrollListBox_4A4310(par *gui.Window, status gui.StatusFlags, px, py, w, h int, draw *gui.WindowData, tdata *gui.ScrollListBoxData) *gui.Window {

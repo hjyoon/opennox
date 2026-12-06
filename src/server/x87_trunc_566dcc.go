@@ -12,3 +12,8 @@ func x87TruncSignedQwordLow566DCC(value float64) int32 {
 	}
 	return int32(int64(math.Trunc(value)))
 }
+
+// X87TruncateSignedQwordLow_566DCC applies the same conversion to client coordinates.
+func X87TruncateSignedQwordLow_566DCC(value float64) int32 {
+	return x87TruncSignedQwordLow566DCC(value)
+}

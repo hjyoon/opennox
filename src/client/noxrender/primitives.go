@@ -18,9 +18,13 @@ func fillPackedPixels(dst []uint16, color uint16) {
 }
 
 func (r *NoxRender) DrawPixel(pos image.Point, cl color.Color) {
-	d := r.Data()
-	if d.Clip() && !pos.In(d.PrimitiveClipBounds()) {
-		return
+	data := r.Data()
+	if data.Clip() {
+		// GAME.EXE 0049F010 uses inclusive primitive bounds on all four sides.
+		clip := data.PrimitiveClipBounds()
+		if pos.X < clip.Min.X || pos.X > clip.Max.X || pos.Y < clip.Min.Y || pos.Y > clip.Max.Y {
+			return
+		}
 	}
 	cl16 := noxcolor.ToRGBA5551Color(cl)
 	r.PixBuffer().SetRGBA5551(pos.X, pos.Y, cl16)

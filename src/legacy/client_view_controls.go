@@ -15,17 +15,17 @@ func HighlightedDrawableNetCode_476F40() uint32 {
 }
 
 func Nox_client_mapZoomIn_4724E0() {
-	value := legacyAddressableWords.nox_xxx_minimap_587000_149232 - 10
-	SetMinimapZoom(uint32(max(int32(value), 500)))
+	zoom := readMinimapZoom_472530() - 10
+	SetMinimapZoom(uint32(max(zoom, 500)))
 }
 
 func Nox_client_mapZoomOut_472500() {
-	value := legacyAddressableWords.nox_xxx_minimap_587000_149232 + 10
-	SetMinimapZoom(uint32(min(int32(value), 4000)))
+	zoom := readMinimapZoom_472530() + 10
+	SetMinimapZoom(uint32(min(zoom, 4000)))
 }
 
-func Nox_xxx_cliSetMinimapZoom_472520(value int) {
-	SetMinimapZoom(uint32(value))
+func Nox_xxx_cliSetMinimapZoom_472520(zoom int) {
+	SetMinimapZoom(uint32(zoom))
 }
 
 func SetDeferredEscapeRequest_42EB90(value int) {

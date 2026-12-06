@@ -14,6 +14,34 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestDrawPixelIncludesTheLastPrimitiveColumnAndRow(t *testing.T) {
+	pix := noximage.NewImage16(image.Rect(4, 3, 12, 9))
+	data := newRenderData(8, 6)
+	data.SetClip(true)
+	data.SetPrimitiveClipBounds(image.Rect(6, 5, 9, 7))
+	render := NewRender(slog.Default(), nil)
+	render.SetData(data)
+	render.SetPixBuffer(pix)
+
+	const color = noxcolor.RGBA5551(0x35A6)
+	for y := pix.Rect.Min.Y; y < pix.Rect.Max.Y; y++ {
+		for x := pix.Rect.Min.X; x < pix.Rect.Max.X; x++ {
+			render.DrawPixel(image.Pt(x, y), color)
+		}
+	}
+	for y := pix.Rect.Min.Y; y < pix.Rect.Max.Y; y++ {
+		for x := pix.Rect.Min.X; x < pix.Rect.Max.X; x++ {
+			want := noxcolor.RGBA5551(0)
+			if x >= 6 && x <= 9 && y >= 5 && y <= 7 {
+				want = color
+			}
+			if got := pix.RGBA5551At(x, y); got != want {
+				t.Errorf("pixel (%d,%d) = %#04x, want %#04x", x, y, uint16(got), uint16(want))
+			}
+		}
+	}
+}
+
 func TestDrawCircle(t *testing.T) {
 	sz := image.Pt(100, 100)
 	d := newRenderData(sz.X, sz.Y)

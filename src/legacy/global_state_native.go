@@ -36,7 +36,7 @@ func globalStateNativeSlot(index int) unsafe.Pointer {
 	case 12:
 		return unsafe.Pointer(mapgenLastWaypoint_833960)
 	case 13, 14:
-		return unsafe.Pointer(&legacyAddressableWords.nox_xxx_minimap_587000_149232)
+		return unsafe.Pointer(&legacyAddressableWords.minimapZoom_5AB6F0)
 	case 15:
 		return unsafe.Pointer(&clientMeterRecords[0].field_1)
 	case 16:

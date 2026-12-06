@@ -52,7 +52,7 @@ type legacyAddressableWordState struct {
 	nox_client_translucentFrontWalls_805844 uint32
 	nox_wol_servers_sorting_166704          uint32
 	questStageContinueVisible_5A5080        uint32 // GAME.EXE 0044F23A toggles the continue prompt on the stage screen.
-	nox_xxx_minimap_587000_149232           uint32
+	minimapZoom_5AB6F0                      uint32 // Signed PE32 zoom at file offset 0x1AB6F0, initially 1110.
 	floorStampPass_5ACD44                   uint32
 }
 
@@ -67,7 +67,7 @@ var legacyAddressableWords = func() *legacyAddressableWordState {
 		nox_client_highResFrontWalls_80820: 0x1,
 		nox_wol_servers_sorting_166704:     0x6,
 		questStageContinueVisible_5A5080:   0x1,
-		nox_xxx_minimap_587000_149232:      0x456,
+		minimapZoom_5AB6F0:                 0x456,
 		floorStampPass_5ACD44:              0xffffffff,
 	}
 	return state

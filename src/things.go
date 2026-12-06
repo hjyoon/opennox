@@ -23,8 +23,8 @@ import (
 var (
 	thingsLog                     = log.New("things")
 	noxLoadedThings               *binfile.MemFile
-	imageResources_694868         []*legacy.ImageRef // GAME.EXE stores the image table pointer at 00694868.
-	mapObjectTypeCodes_6896C0     []uint16           // GAME.EXE stores the table length at 006896C4.
+	imageResources_694868         legacy.ImageResourceTable
+	mapObjectTypeCodes_6896C0     []uint16 // GAME.EXE stores the table length at 006896C4.
 	mapObjectTypeCodeCount_6896C8 int
 	dumpSpells                    = os.Getenv("NOX_DUMP_SPELLS") == "true"
 )
@@ -138,72 +138,20 @@ func loadAllBinFileSections(thg *binfile.MemFile, buf []byte) error {
 }
 
 func readImageResourceSection_415700(file *binfile.MemFile) error {
-	count := int(file.ReadU32())
-	imageResources_694868 = make([]*legacy.ImageRef, 0, count)
-	for index := 0; index < count; index++ {
-		if err := readImageResource_42F660(file); err != nil {
-			return fmt.Errorf("cannot read image %d: %w", index, err)
-		}
-	}
-	return nil
-}
-
-func readImageResource_42F660(file *binfile.MemFile) error {
-	ref, _ := alloc.New(legacy.ImageRef{})
-	imageResources_694868 = append(imageResources_694868, ref)
-
-	name, _ := file.ReadString8()
-	ref.SetName(name)
-
-	kind := file.ReadI8()
-	ref.RefKind = int8(kind)
-
-	switch kind {
-	case legacy.ImageRefStatic:
-		imageIndex := file.ReadI32()
+	bag := noxClient.r.GetBag()
+	resources, err := legacy.ReadImageResources_415700(file, func(imageIndex int, externalType byte, externalName string) noxrender.ImageHandle {
 		if imageIndex == -1 {
-			externalType := file.ReadU8()
-			externalName, _ := file.ReadString8()
-			if noxClient.r.Bag.LoadExternalImage(externalType, externalName) != nil {
-				ref.SetExternalName(externalName)
-				ref.ExternalImageType = int8(externalType)
-			} else {
-				ref.ExternalImageType = -1
-			}
+			return bag.LoadExternalImage(externalType, externalName).C()
 		}
-		ref.IndexOrAnimation = unsafe.Pointer(uintptr(imageIndex))
-		return nil
-	case legacy.ImageRefAnimated:
-		frameCount := file.ReadU8()
-		frames, _ := alloc.Make([]noxrender.ImageHandle{}, frameCount)
-		anim, _ := alloc.New(legacy.ImageRefAnim{})
-		anim.OnEnd = nil
-		anim.FrameImages = &frames[0]
-		anim.FrameCount = uint8(frameCount)
-		anim.FrameDelay = uint8(file.ReadU8())
-
-		switch playback, _ := file.ReadString8(); playback {
-		case "Loop":
-			anim.PlaybackMode = legacy.ImageAnimationLoop
-		case "OneShot":
-			anim.PlaybackMode = legacy.ImageAnimationOneShot
-		default:
-			return fmt.Errorf("unexpected anim type: %q", playback)
-		}
-		for frameIndex := 0; frameIndex < len(frames); frameIndex++ {
-			if imageIndex := int(file.ReadI32()); imageIndex == -1 {
-				externalType := file.ReadI8()
-				externalName, _ := file.ReadString8()
-				frames[frameIndex] = noxClient.r.Bag.LoadExternalImage(byte(externalType), externalName).C()
-			} else {
-				frames[frameIndex] = noxClient.r.Bag.ImageByIndex(imageIndex).C()
-			}
-		}
-		ref.IndexOrAnimation = unsafe.Pointer(anim.C())
-		return nil
-	default:
-		return fmt.Errorf("unsupported image kind: %d", int(kind))
+		return bag.ImageByIndex(imageIndex).C()
+	})
+	if err != nil {
+		return err
 	}
+	previous := imageResources_694868
+	imageResources_694868 = resources
+	previous.Free_42F526()
+	return nil
 }
 
 // loadServerThings_4E2B60 rebuilds the server object types from the thing

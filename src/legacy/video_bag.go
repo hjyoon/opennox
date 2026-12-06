@@ -39,6 +39,9 @@ func nox_xxx_readImgMB_42FAA0(imageIndex C.int, externalType C.char, externalNam
 
 //export nox_xxx_gLoadImg_42F970
 func nox_xxx_gLoadImg_42F970(name *C.nox_cgo_const_char) *nox_video_bag_image_t {
+	if name == nil {
+		return nil
+	}
 	return loadImageHandle(GoString(name))
 }
 
@@ -48,5 +51,8 @@ func loadImageHandle(name string) *nox_video_bag_image_t {
 
 //export nox_xxx_gLoadAnim_42FA20
 func nox_xxx_gLoadAnim_42FA20(name *C.char) *nox_things_imageRef_t {
+	if name == nil {
+		return nil
+	}
 	return (*nox_things_imageRef_t)(Nox_xxx_gLoadAnim(GoString(name)).C())
 }

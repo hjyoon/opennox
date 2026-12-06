@@ -89,9 +89,9 @@ func clientInventoryDrawStatusIcons(render Render2, x, y int32) {
 	}
 	if inventoryExtraLives != nil {
 		x, y = x+6, y+5
-		anim := (*ImageRefAnim)(inventoryExtraLives.IndexOrAnimation)
-		if anim != nil && anim.FrameCount != 0 {
-			draw(anim.Images()[gameFrame()%uint32(anim.FrameCount)], x-58, y-53)
+		frames := inventoryExtraLives.Animation().Images()
+		if len(frames) != 0 {
+			draw(frames[gameFrame()%uint32(len(frames))], x-58, y-53)
 		}
 		text := "X " + strconv.Itoa(int(memmap.Int32(0x5D4594, 1050012)))
 		render.Data().SetTextColor(noxcolor.RGBA5551(memmap.Uint32(0x852978, 0)))

@@ -29,8 +29,11 @@ func drawShinySpot_4C4F40(viewport *noxrender.Viewport, drawable *client.Drawabl
 		animationRef = Nox_xxx_gLoadAnim("ShinySpot")
 		*animationCache = animationRef.C()
 	}
-	animation := animationRef.Animation()
-	frameCount := uint32(animation.FrameCount)
+	frames := animationRef.Animation().Images()
+	frameCount := uint32(len(frames))
+	if frameCount == 0 {
+		return 0
+	}
 	period := 8 * frameCount
 	animationTick := gameFrame() + drawable.RawNetCode()
 	frameIndex := (animationTick % period) >> 1
@@ -42,7 +45,7 @@ func drawShinySpot_4C4F40(viewport *noxrender.Viewport, drawable *client.Drawabl
 			int(int32(screen.Y)-spriteDrawOffset-int32(drawable.Z())-shinySpotCenterOffset),
 		)
 		render := GetClient().R2()
-		render.DrawImageAt(render.GetBag().AsImage(animation.Images()[frameIndex]), drawPosition)
+		render.DrawImageAt(render.GetBag().AsImage(frames[frameIndex]), drawPosition)
 	}
 	return int16(animationTick / period)
 }

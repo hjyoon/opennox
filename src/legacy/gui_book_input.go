@@ -10,10 +10,14 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
+// startBookPageAnimation stores the input tick used by the page transition at
+// GAME.EXE 0045B167, PE32 file offset 0x05B167.
 func startBookPageAnimation(ref *ImageRef) {
-	if ref != nil && ref.IndexOrAnimation != nil {
-		(*ImageRefAnim)(ref.IndexOrAnimation).StartInputTick = uint32(GetClient().GetInputSeq())
+	if ref == nil || ref.IndexOrAnimation == nil {
+		return
 	}
+	animation := (*ImageRefAnim)(ref.IndexOrAnimation)
+	animation.StartInputTick = uint32(GetClient().GetInputSeq())
 }
 
 func setBookWidgetHidden(win *gui.Window, hidden int) int32 {

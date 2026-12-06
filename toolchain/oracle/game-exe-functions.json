@@ -1722,6 +1722,62 @@
       "purpose": "the exact seven NOP alignment bytes separating the client shop-interaction sender from the one-byte routine at 0042E8B0"
     },
     {
+      "name": "freeVideoBag_42F4D0",
+      "address": "0x0042F4D0",
+      "size": 318,
+      "sha256": "46105c978c85a303b89991f02f2f2c9808b48c4c268090768db2c3ba2374207c",
+      "purpose": "Releases the video bag and segment owners, the image resource table and its animations, and the auxiliary PCX catalogue. PE32 file offset 0x02F4D0."
+    },
+    {
+      "name": "freeImageResourceTable_42F526",
+      "address": "0x0042F526",
+      "size": 112,
+      "sha256": "ac373fdbd6a8f95652fc9923ced4e9cf0a9310f1cc0b4fb9e4ad851e22818d29",
+      "purpose": "Frees each animated row's frame pointer and animation descriptor, then frees 00694868 and clears table pointer, capacity and loaded count. PE32 file offset 0x02F526."
+    },
+    {
+      "name": "allocateImageResourceTable_42F610",
+      "address": "0x0042F610",
+      "size": 65,
+      "sha256": "29dfd477263556e99acd112308cacd66967fa0e2bb36b653df9706ed747e3bb5",
+      "purpose": "Rejects a negative count, allocates 0x68 bytes per PE32 row and sets table address 00694868, capacity 0069486C and loaded count 00694870. PE32 file offset 0x02F610."
+    },
+    {
+      "name": "readImageResource_42F660",
+      "address": "0x0042F660",
+      "size": 773,
+      "sha256": "f28311560bed4c67d936f87fa340ac2e2c750b915201dbc416055d476a4e4bd6",
+      "purpose": "Loads one static image or animation. Stores the static bag index or animation pointer in row +0x60 and advances the loaded count only on success. PE32 file offset 0x02F660."
+    },
+    {
+      "name": "readStaticImageResource_42F704",
+      "address": "0x0042F704",
+      "size": 210,
+      "sha256": "b0aeb050b9f5d91de3710186b5312db6c71d698a66a0ba9a28c282407b21efe1",
+      "purpose": "Copies the signed bag index, or resolves a named external image using type and path. A missing external image stores type -1. PE32 file offset 0x02F704."
+    },
+    {
+      "name": "readImageResourceAnimation_42F7DF",
+      "address": "0x0042F7DF",
+      "size": 356,
+      "sha256": "d08f63d6c07e0fed148dd4cbcb101764c5de17b604c2ef7eb5074856c4d19694",
+      "purpose": "Allocates the animation descriptor and frame table, reads the delay and playback name, resolves frames in archive order and installs the descriptor in the row. PE32 file offset 0x02F7DF."
+    },
+    {
+      "name": "loadNamedImage_42F970",
+      "address": "0x0042F970",
+      "size": 163,
+      "sha256": "f1fe7289f340f77548bec3057002fe37eff782376e01579d573ade55534b7b0f",
+      "purpose": "Uses the first case-sensitive name match and returns the indexed bag entry or re-resolves a named auxiliary image unless its type is -1. PE32 file offset 0x02F970."
+    },
+    {
+      "name": "findImageResource_42FA20",
+      "address": "0x0042FA20",
+      "size": 116,
+      "sha256": "c42d01bab4b254443889e8dc33462784745bb44b7245452d764e7ef5a0b44c99",
+      "purpose": "Returns the first case-sensitive name match using the 0x68-byte stride and loaded count. A null query is separate from an empty string. PE32 file offset 0x02FA20."
+    },
+    {
       "name": "resolveThingImageReference_42FAA0",
       "address": "0x0042FAA0",
       "size": 40,
@@ -1734,6 +1790,13 @@
       "size": 14,
       "sha256": "5af4c65f0f8ec62fe8bd7168e788c65d2d67acb61968257dc42012b8e85ac68d",
       "purpose": "Returns a null pixel pointer when the caller passes a null image handle. PE32 file offset 0x02FB44."
+    },
+    {
+      "name": "clientInputTick_430B40",
+      "address": "0x00430B40",
+      "size": 6,
+      "sha256": "0e3498322283c666f87227fa5cb1fa041fbdb048ba4698b5e00c398efc2fdfb2",
+      "purpose": "Reads the 32-bit client input sequence at 00699148. PE32 file offset 0x030B40."
     },
     {
       "name": "nox_client_newScreenParticle_431540",
@@ -2693,6 +2756,13 @@
       "size": 672,
       "sha256": "8f2667631428c337f85781619166e8f4a07ff55bf2d073d61ca21fd174608920",
       "purpose": "the contiguous PE32 server-options tab selector and reparenting cluster covering native-window image state, Access/Players/General window construction and destruction, and the three tab-parent transitions through the trailing NOPs at 0045964F"
+    },
+    {
+      "name": "startBookPageAnimation_45B159",
+      "address": "0x0045B159",
+      "size": 17,
+      "sha256": "5736fe3d47af3db0c9db88e88a3aaef78cce1c2387d95644b9db8da8e6427461",
+      "purpose": "Reads the input sequence and stores it at animation descriptor offset 0x0C for the one-shot page transition. PE32 file offset 0x05B159."
     },
     {
       "name": "sub_4625D0",
@@ -6914,6 +6984,27 @@
       "size": 960,
       "sha256": "c1fddc641e9f1d811d427b364c2e7ec98f2947fc0f7495dc8f0bbc5e0261c524",
       "purpose": "the contiguous PE32 advanced server-options host covering window construction, page selection, child-panel switching, event dispatch, teardown, and refresh through 004BDFCF"
+    },
+    {
+      "name": "selectImageAnimationFrame_4BE640",
+      "address": "0x004BE640",
+      "size": 141,
+      "sha256": "239c3d9977c52e6ddbb8cf401f52eb7fc887543b4aee1c323a95e383c71248a7",
+      "purpose": "Adds the input tick offset at 32-bit width. Divides by delay plus one, using a signed remainder for looping and a signed terminal comparison for one-shot completion. Calls OnEnd before reading the terminal frame handle. PE32 file offset 0x0BE640."
+    },
+    {
+      "name": "drawCurrentImageAnimationFrame_4BE6D0",
+      "address": "0x004BE6D0",
+      "size": 58,
+      "sha256": "4ff8c0f28a2648475622581d7e28b86ea447e67eb798c1f870a37fcf82f5d572",
+      "purpose": "Looks up the current frame, then dispatches its handle through the image blitter or the software cursor flag at 00973C5C. PE32 file offset 0x0BE6D0."
+    },
+    {
+      "name": "drawImageAnimationFrame_4BE710",
+      "address": "0x004BE710",
+      "size": 56,
+      "sha256": "fe0fae8315d04a0f866adab9d5c437a2c39240f5ca0cf2ee8202b6d06de62f7f",
+      "purpose": "Uses the supplied explicit frame index and dispatches to the same image blitter or software cursor path. PE32 file offset 0x0BE710."
     },
     {
       "name": "nox_xxx_clientAskInfoMb_4BF050",
@@ -27426,6 +27517,13 @@
       "purpose": "Calls the single-event decoder at 00452BD0 for each sound definition and stops at the first failed record. PE32 file offset 0x015660."
     },
     {
+      "name": "readImageResourceSection_415700",
+      "address": "0x00415700",
+      "size": 78,
+      "sha256": "01d3d94c119399230819f498a84a570b011d233812f455bcb228aaef0c6ab9c7",
+      "purpose": "Reads the signed IMAG count, allocates the image resource table and dispatches each archive entry. Stops at the first failed entry. PE32 file offset 0x015700."
+    },
+    {
       "name": "original_source_less_electric_precision_415BD0_43",
       "address": "0x00415BD0",
       "size": 43,
@@ -29862,6 +29960,13 @@
       "size": 464,
       "sha256": "a9d2c354422e7185606234cfaac0ef17d7f5bec7a18efd81ea07095278de5a50",
       "purpose": "the exact aligned NUL-terminated GUIDE_INVALID plus forty creature names referenced in order by the guide-name pointer table"
+    },
+    {
+      "name": "imageAnimationPlaybackNames_59AB60",
+      "address": "0x0059AB60",
+      "size": 13,
+      "sha256": "f535a073930134727704498deefe392c27f7cfec244874ee11901712c51ed4d2",
+      "purpose": "NUL-terminated OneShot and Loop names compared by the image animation reader. PE32 file offset 0x19AB60."
     },
     {
       "name": "centerMessageShadowOffsets_5A1548",

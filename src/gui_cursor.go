@@ -10,33 +10,19 @@ import (
 const cursorSize = 64
 
 func (c *Client) currentImageAnimationFrame_4BE640(ref *legacy.ImageRef, inputTickOffset int) *noxrender.Image {
-	if ref == nil {
-		return nil
-	}
-	anim := ref.Animation()
-	inputTick := int(c.GetInputSeq()) + inputTickOffset
-	frames := anim.Images()
-	switch anim.PlaybackMode {
-	case legacy.ImageAnimationOneShot:
-		frameIndex := (inputTick - int(anim.StartInputTick)) / (int(anim.FrameDelay) + 1)
-		if frameIndex+1 >= len(frames) {
-			frameIndex = len(frames) - 1
-			legacy.CallImageRefAnimationEnd(ref)
-		}
-		return c.r.Bag.AsImage(frames[frameIndex])
-	case legacy.ImageAnimationLoop:
-		frameIndex := inputTick / (int(anim.FrameDelay) + 1)
-		frameIndex %= len(frames)
-		return c.r.Bag.AsImage(frames[frameIndex])
-	default:
-		return nil
-	}
+	inputTick := uint32(c.GetInputSeq()) + uint32(inputTickOffset)
+	handle := ref.FrameAtInputTick_4BE640(inputTick, legacy.CallImageRefAnimationEnd)
+	return c.r.Bag.AsImage(handle)
 }
 
+// drawImageAnimationFrame_4BE710 dispatches a specified frame to the standard
+// blitter or software cursor. GAME.EXE PE32 file offset 0x0BE710.
 func (c *Client) drawImageAnimationFrame_4BE710(ref *legacy.ImageRef, pos image.Point, frameIndex int) {
-	anim := ref.Animation()
-	frames := anim.Images()
-	img := c.r.Bag.AsImage(frames[frameIndex])
+	handle := ref.Animation().Frame(frameIndex)
+	if handle == nil {
+		return
+	}
+	img := c.r.Bag.AsImage(handle)
 	if c.drawingCursor_973C5C {
 		c.r.drawSoftwareCursor_48B3F0(img, pos)
 	} else {

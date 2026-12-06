@@ -34,8 +34,19 @@ func (r *ImageRefAnim) C() unsafe.Pointer {
 	return unsafe.Pointer(r)
 }
 
-func (r *ImageRefAnim) Images() []noxrender.ImageHandle {
-	return unsafe.Slice(r.FrameImages, r.FrameCount)
+func (animation *ImageRefAnim) Images() []noxrender.ImageHandle {
+	if animation == nil || animation.FrameImages == nil {
+		return nil
+	}
+	return unsafe.Slice(animation.FrameImages, animation.FrameCount)
+}
+
+func (animation *ImageRefAnim) Frame(frameIndex int) noxrender.ImageHandle {
+	frames := animation.Images()
+	if uint(frameIndex) >= uint(len(frames)) {
+		return nil
+	}
+	return frames[frameIndex]
 }
 
 func AsImageRefP(p unsafe.Pointer) *ImageRef {
@@ -74,36 +85,71 @@ func (r *ImageRef) C() unsafe.Pointer {
 	return unsafe.Pointer(r)
 }
 
-func (r *ImageRef) Name() string {
-	return alloc.GoString(&r.NameBuf[0])
+func (ref *ImageRef) Name() string {
+	return alloc.GoStringS(ref.NameBuf[:])
 }
 
-func (r *ImageRef) SetName(name string) {
-	alloc.StrCopyZero(r.NameBuf[:], name)
+func (ref *ImageRef) SetName(name string) {
+	alloc.StrCopyZero(ref.NameBuf[:], name)
 }
 
-func (r *ImageRef) ExternalName() string {
-	return alloc.GoString(&r.ExternalNameBuf[0])
+func (ref *ImageRef) ExternalName() string {
+	return alloc.GoStringS(ref.ExternalNameBuf[:])
 }
 
-func (r *ImageRef) SetExternalName(name string) {
-	alloc.StrCopyZero(r.ExternalNameBuf[:], name)
+func (ref *ImageRef) SetExternalName(name string) {
+	alloc.StrCopyZero(ref.ExternalNameBuf[:], name)
 }
 
-func (r *ImageRef) Kind() int {
-	return int(r.RefKind)
+func (ref *ImageRef) Kind() int {
+	return int(ref.RefKind)
 }
 
-func (r *ImageRef) ImageIndex() int {
-	if r.Kind() == ImageRefAnimated {
-		panic("not an regular image")
+func (ref *ImageRef) ImageIndex() int {
+	if ref.RefKind == ImageRefAnimated {
+		panic("animation reference has no bag index")
 	}
-	return int(uintptr(r.IndexOrAnimation))
+	return int(int32(*(*uintptr)(unsafe.Pointer(&ref.IndexOrAnimation))))
 }
 
-func (r *ImageRef) Animation() *ImageRefAnim {
-	if r.Kind() != ImageRefAnimated {
-		panic("not an animation")
+// setImageIndex writes the signed index into the native union word at PE32 +0x60.
+func (ref *ImageRef) setImageIndex(index int32) {
+	*(*uintptr)(unsafe.Pointer(&ref.IndexOrAnimation)) = uintptr(index)
+}
+
+func (ref *ImageRef) Animation() *ImageRefAnim {
+	if ref == nil || ref.RefKind != ImageRefAnimated {
+		return nil
 	}
-	return (*ImageRefAnim)(r.IndexOrAnimation)
+	return (*ImageRefAnim)(ref.IndexOrAnimation)
+}
+
+// FrameAtInputTick_4BE640 selects a cursor or UI animation frame. The input
+// tick and elapsed interval wrap at 32 bits. GAME.EXE PE32 file offset 0x0BE640.
+func (ref *ImageRef) FrameAtInputTick_4BE640(inputTick uint32, onEnd func(*ImageRef)) noxrender.ImageHandle {
+	animation := ref.Animation()
+	if animation == nil {
+		return nil
+	}
+	ticksPerFrame := uint32(animation.FrameDelay) + 1
+	frameCount := int32(animation.FrameCount)
+	var frameIndex int32
+	switch animation.PlaybackMode {
+	case ImageAnimationOneShot:
+		frameIndex = int32((inputTick - animation.StartInputTick) / ticksPerFrame)
+		if lastFrameIndex := frameCount - 1; frameIndex >= lastFrameIndex {
+			frameIndex = lastFrameIndex
+			if animation.OnEnd != nil && onEnd != nil {
+				onEnd(ref)
+			}
+		}
+	case ImageAnimationLoop:
+		if frameCount == 0 {
+			return nil
+		}
+		frameIndex = int32(inputTick/ticksPerFrame) % frameCount
+	default:
+		return nil
+	}
+	return animation.Frame(int(frameIndex))
 }

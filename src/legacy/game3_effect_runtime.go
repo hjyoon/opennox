@@ -43,7 +43,7 @@ func game3EffectsRuntime() game3EffectServices {
 		update: func(d *client.Drawable, p image.Point) { c.SetDrawablePosition_49AA90(d, p.X, p.Y) }, first: c.Objs.FirstDrawable_45A060,
 		byCode: c.Objs.ByNetCode32,
 		each:   c.Objs.ForEachDrawableInRect_49AB00, pointFX: func(id uint32, p image.Point) {
-			makePointFX499610(int32(id), 50, 1000, 30, int32(p.X), int32(p.Y))
+			spawnPointSparks_499610(int32(id), 50, 1000, 30, int32(p.X), int32(p.Y))
 		},
 		direction: func(v byte) byte { return byte(server.DirectionOctant509EA0(int32(v))) }, render: cl.R2(), distance: approximateDistance32,
 	}
@@ -186,11 +186,17 @@ func approximateDistance32(dx, dy int32) uint32 {
 	return blobdata.ApproxSqrt32(uint32(dx*dx + dy*dy))
 }
 
-func setSparkMotion_499610(dr *client.Drawable, speed, startFrame, expireFrame uint32, angle byte) {
-	state := dr.UnionSpark()
-	pos := dr.Pos()
-	state.PositionXFixed12, state.PositionYFixed12 = uint32(pos.X)<<12, uint32(pos.Y)<<12
-	dr.AngleOrIdleState = angle
+// sparkMotionAt_49964C copies the world position into the spark's 12-bit
+// fixed-point coordinates. GAME.EXE PE32 file offsets 0x09964C, 0x099742 and 0x099A8B.
+func sparkMotionAt_49964C(spark *client.Drawable, worldPosition image.Point) *client.DrawableUnionSpark {
+	motion := spark.UnionSpark()
+	motion.PositionXFixed12, motion.PositionYFixed12 = uint32(worldPosition.X)<<12, uint32(worldPosition.Y)<<12
+	return motion
+}
+
+func setSparkMotion_499610(spark *client.Drawable, speed, startFrame, expireFrame uint32, angle byte) {
+	state := sparkMotionAt_49964C(spark, spark.Pos())
+	spark.AngleOrIdleState = angle
 	state.Speed, state.StartFrame, state.ExpireFrame = speed, startFrame, expireFrame
 }
 
@@ -198,68 +204,76 @@ func drawFXRandom(min, max, _ int32) int32 {
 	return commonRandomIntMinMax(min, max)
 }
 
-func makePointFX499610(typeID, count, maxSpeed, minLifetime, x, y int32) int32 {
+// sampleSparkMotion_499675 draws the angle, speed and lifetime from the
+// cosmetic RNG before sampling the scene frame. GAME.EXE PE32 file offsets
+// 0x099675, 0x099769 and 0x099AB1.
+func sampleSparkMotion_499675(spark *client.Drawable, worldPosition image.Point, maxSpeed, minLifetime, maxLifetime int32) {
+	motion := sparkMotionAt_49964C(spark, worldPosition)
+	spark.AngleOrIdleState = byte(commonRandomIntMinMax(0, 255))
+	motion.Speed = uint32(commonRandomIntMinMax(1, maxSpeed))
+	lifetime := commonRandomIntMinMax(minLifetime, maxLifetime)
+	motion.ExpireFrame = gameFrame() + uint32(lifetime)
+	motion.StartFrame = gameFrame()
+}
+
+// spawnPointSparks_499610 emits a burst of sparks from the loaded sprite's
+// position. GAME.EXE PE32 file offset 0x099610.
+func spawnPointSparks_499610(typeID, count, maxSpeed, minLifetime, x, y int32) int32 {
+	worldPosition := image.Pt(int(x), int(y))
 	for ; count > 0; count-- {
-		d := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(x), int(y)))
-		if d == nil {
+		spark := GetClient().LoadAndLinkDrawable_45A360(int(typeID), worldPosition)
+		if spark == nil {
 			continue
 		}
-		frame := gameFrame()
-		angle := byte(drawFXRandom(0, 255, 227))
-		speed := uint32(drawFXRandom(1, int32(maxSpeed), 230))
-		end := frame + uint32(drawFXRandom(int32(minLifetime), 64, 233))
-		setSparkMotion_499610(d, speed, frame, end, angle)
-		d.Elevation = 0
-		d.VerticalSpeed = int8(drawFXRandom(2, 10, 239))
-		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(d)
+		sampleSparkMotion_499675(spark, spark.Pos(), maxSpeed, minLifetime, 64)
+		spark.Elevation = 0
+		spark.VerticalSpeed = int8(commonRandomIntMinMax(2, 10))
+		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(spark)
 	}
 	return count
 }
 
-func setElectricSparkTrajectory(dr *client.Drawable, x, y int32, angleLine int32) {
-	state := dr.UnionSpark()
-	state.PositionXFixed12, state.PositionYFixed12 = uint32(x)<<12, uint32(y)<<12
-	dr.AngleOrIdleState = byte(drawFXRandom(0, 255, angleLine))
-	state.Speed = uint32(drawFXRandom(1, 3000, angleLine+3))
-	state.ExpireFrame = gameFrame() + uint32(drawFXRandom(5, 20, angleLine+6))
-	state.StartFrame = gameFrame()
-}
-
-func spawnEnergyBoltSparks_499710(x, y int32, z int16, typeID int32) int32 {
+// spawnEnergyBoltSparks_499710 emits two sparks at the supplied world point.
+// GAME.EXE PE32 file offset 0x099710.
+func spawnEnergyBoltSparks_499710(x, y int32, elevation int16, typeID int32) int32 {
+	worldPosition := image.Pt(int(x), int(y))
 	for range 2 {
-		d := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(x), int(y)))
-		if d == nil {
+		spark := GetClient().LoadAndLinkDrawable_45A360(int(typeID), worldPosition)
+		if spark == nil {
 			continue
 		}
-		setElectricSparkTrajectory(d, x, y, 268)
-		d.Elevation = uint16(int32(z) + drawFXRandom(0, 20, 279))
-		d.VerticalSpeed = int8(drawFXRandom(0, 4, 280))
-		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(d)
+		sampleSparkMotion_499675(spark, worldPosition, 3000, 5, 20)
+		spark.Elevation = uint16(int32(elevation) + commonRandomIntMinMax(0, 20))
+		spark.VerticalSpeed = int8(commonRandomIntMinMax(0, 4))
+		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(spark)
 	}
 	return 0
 }
 
-func spawnLightningSparks_4999D0(typeID int32, from, to *rayPoint) int32 {
-	dx, dy := to.x-from.x, to.y-from.y
-	squared := dx*dx + dy*dy
-	if squared <= 0 {
+// spawnLightningSparks_4999D0 samples integer positions along the bolt at
+// random intervals. GAME.EXE PE32 file offset 0x0999D0.
+func spawnLightningSparks_4999D0(typeID int32, start, end *rayPoint) int32 {
+	deltaX, deltaY := end.x-start.x, end.y-start.y
+	squaredLength := deltaX*deltaX + deltaY*deltaY
+	if squaredLength <= 0 {
 		return 0
 	}
-	length := int32(math.Sqrt(float64(squared)))
-	at := drawFXRandom(0, length, 437)
-	step := at
-	for at <= length {
-		x := from.x + dx*at/length
-		y := from.y + dy*at/length
-		d := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(x), int(y)))
-		if d != nil {
-			setElectricSparkTrajectory(d, x, y, 458)
-			d.Elevation = uint16(drawFXRandom(15, 30, 471))
-			d.VerticalSpeed = int8(drawFXRandom(-4, 4, 472))
-			GetClient().Cli().Objs.LinkEvictableDrawable_45A110(d)
+	length := int32(math.Sqrt(float64(squaredLength)))
+	distanceAlongBolt := commonRandomIntMinMax(0, length)
+	spacing := distanceAlongBolt
+	for distanceAlongBolt <= length {
+		worldPosition := image.Pt(
+			int(start.x+deltaX*distanceAlongBolt/length),
+			int(start.y+deltaY*distanceAlongBolt/length),
+		)
+		if spark := GetClient().LoadAndLinkDrawable_45A360(int(typeID), worldPosition); spark != nil {
+			sampleSparkMotion_499675(spark, worldPosition, 3000, 5, 20)
+			spark.Elevation = uint16(commonRandomIntMinMax(15, 30))
+			spark.VerticalSpeed = int8(commonRandomIntMinMax(-4, 4))
+			GetClient().Cli().Objs.LinkEvictableDrawable_45A110(spark)
 		}
-		step = drawFXRandom(8, 100, 439)
-		at += step
+		spacing = commonRandomIntMinMax(8, 100)
+		distanceAlongBolt += spacing
 	}
-	return step
+	return spacing
 }

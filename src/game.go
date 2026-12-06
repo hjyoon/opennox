@@ -560,6 +560,7 @@ func initGameSession435CC0() error {
 	}
 	c.Server.NPCs.Init()
 	if legacy.LoadReflectiveShieldDrawables_499360() == 0 {
+		legacy.ReleaseReflectiveShieldDrawables_499450()
 		return errors.New("nox_xxx_loadReflSheild_499360 failed")
 	}
 

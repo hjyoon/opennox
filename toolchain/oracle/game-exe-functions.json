@@ -315,6 +315,13 @@
       "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 67 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
     },
     {
+      "name": "sampleCosmeticRandomRange_415FF0",
+      "address": "0x00415FF0",
+      "size": 58,
+      "sha256": "3eb6a5551f7fa26048afd0fd5ce10abe5e0aff5efc4d79446eb2362b104f9af6",
+      "purpose": "Advances the cosmetic random index at 0062EFD4 modulo 4096. Maps the next value from the table at 00590404 to the inclusive integer range. PE32 file offset 0x015FF0."
+    },
+    {
       "name": "nox_common_randomFloat_416030",
       "address": "0x00416030",
       "size": 81,
@@ -4396,11 +4403,207 @@
       "purpose": "Tests the parity of the polygon edges crossing the row to the right of a point. Uses the signed low DWORD product before IDIV. PE32 file offset 0x0992B0."
     },
     {
+      "name": "loadReflectiveShieldDrawables_499360",
+      "address": "0x00499360",
+      "size": 236,
+      "sha256": "a29358bd27b7b5402fef78a33d6c0c341a7fbedd1b5baeba9a67cba3ed0caf4e",
+      "purpose": "Allocates the eight directional reflective shield drawables, clears the center slot, and validates and enables the existing directional slots in order. PE32 file offset 0x099360."
+    },
+    {
+      "name": "publishReflectiveShieldAllocations_499375",
+      "address": "0x00499375",
+      "size": 160,
+      "sha256": "5c1645d47e4fec16a162704ec482f538a91c1a8ab5bdc44aeaa4e5ef8162cfc6",
+      "purpose": "Publishes each directional shield allocation at 006FD950 through 006FD970 before entering the enabling loop. PE32 file offset 0x099375."
+    },
+    {
+      "name": "clearReflectiveShieldCenterSlot_4993B9",
+      "address": "0x004993B9",
+      "size": 10,
+      "sha256": "61c7b1cf0d1dec601e74cf7370920e2119662130bdff048b6fa3be01e8fcd379",
+      "purpose": "Clears the center facing at 006FD960 between the west and east allocations. PE32 file offset 0x0993B9."
+    },
+    {
+      "name": "enableReflectiveShieldDrawables_499415",
+      "address": "0x00499415",
+      "size": 36,
+      "sha256": "423a8ecad940a9e12cd0d3c396846f38ce5a5367416e131a8114a483b2efb67d",
+      "purpose": "Walks the populated shield slot array, skips the center slot, checks the direction's allocation and sets the drawable's enabled flag at +0x78. PE32 file offset 0x099415."
+    },
+    {
+      "name": "finishReflectiveShieldLoad_499439",
+      "address": "0x00499439",
+      "size": 19,
+      "sha256": "41fc31a84c2985a74b5339ad9009ba4de7e9285cf81188245aceb14a4917d55f",
+      "purpose": "Resets the book-reward input tick at 006FD974 and returns one on success. Returns zero when directional validation reaches a missing drawable. PE32 file offset 0x099439."
+    },
+    {
+      "name": "releaseReflectiveShieldDrawables_499450",
+      "address": "0x00499450",
+      "size": 50,
+      "sha256": "0a5e51c92813be4f4b1f5c8442f5c4e9b054c9543ac30883416c0736d9303e0c",
+      "purpose": "Frees and clears the nine reflection shield slots in direction order and resets the book-reward input tick. PE32 file offset 0x099450."
+    },
+    {
+      "name": "releaseReflectiveShieldSlots_499456",
+      "address": "0x00499456",
+      "size": 32,
+      "sha256": "f0a825dc73f862cefc4df8878c2ccdf7bb3f37accc4b1f2349f944a2c2e0143e",
+      "purpose": "Loads each slot before calling the drawable free function. Leaves zero in the result register when the last slot is empty. PE32 file offset 0x099456."
+    },
+    {
       "name": "original_mana_bomb_spawn_499520",
       "address": "0x00499520",
       "size": 226,
       "sha256": "5fd90b3399df8fb5d88b149582c33f92e29d34de6157dfcdc3c994d139d79c25",
       "purpose": "Unchanged original ManaBomb spawn; declared checked balance/type/RNG/allocation/activation/position/deletion services, partial stores and native DWORD arithmetic compared independently."
+    },
+    {
+      "name": "spawnPointSparks_499610",
+      "address": "0x00499610",
+      "size": 242,
+      "sha256": "523cafbeeb6fa4504eee8dfb3bf400b6828e1e5ad53eb5721bc2f3c92d4b862e",
+      "purpose": "Attempts the requested number of point spark allocations. Initializes each successful drawable at its loaded position and places it on the evictable list. PE32 file offset 0x099610."
+    },
+    {
+      "name": "allocatePointSpark_49962B",
+      "address": "0x0049962B",
+      "size": 33,
+      "sha256": "bf257c3d733a1fb41c5bc901e645ac95fe332c8ff2ab13428425ead533d40aee",
+      "purpose": "Attempts to allocate the requested point-effect type at the supplied world coordinates before consuming randomness. PE32 file offset 0x09962B."
+    },
+    {
+      "name": "sparkMotionAt_49964C",
+      "address": "0x0049964C",
+      "size": 41,
+      "sha256": "cc50453424777aa81bf5dfcc5b2e179e7be7d1d9d3200f0e278d9836fcaf6033",
+      "purpose": "Shifts the loaded world X and Y coordinates left by twelve bits and stores them at drawable +0x1B0 and +0x1B4. PE32 file offset 0x09964C."
+    },
+    {
+      "name": "sampleSparkMotion_499675",
+      "address": "0x00499675",
+      "size": 85,
+      "sha256": "d5ef03ccf5d593709888c303e83628129b057d84a8efd1f42f60ac1fccc1f3d6",
+      "purpose": "Samples the cosmetic angle and speed, rolls the lifetime, adds the scene frame to the lifetime and reads the starting frame. PE32 file offset 0x099675."
+    },
+    {
+      "name": "setPointSparkLifetime_4996A5",
+      "address": "0x004996A5",
+      "size": 45,
+      "sha256": "195d3e36c47101330c11876f236be5ea17d08ac4d45666d9b272bd294ba86311",
+      "purpose": "Samples the point spark's lifetime before reading 0084EA04 for expiration and the initial frame. PE32 file offset 0x0996A5."
+    },
+    {
+      "name": "setPointSparkAltitude_4996D2",
+      "address": "0x004996D2",
+      "size": 29,
+      "sha256": "65d15c630f1180435f981fbdfaf726e04b199b08c28b747915c36aa162d9eef4",
+      "purpose": "Clears the spark elevation, samples vertical speed from two through ten, and links the initialized drawable to the evictable list. PE32 file offset 0x0996D2."
+    },
+    {
+      "name": "spawnEnergyBoltSparks_499710",
+      "address": "0x00499710",
+      "size": 255,
+      "sha256": "cbd68b94426876bc187ebf2c73169aec21b9314093348c1301c8fdbd729e7e52",
+      "purpose": "Attempts to spawn two sparks at the supplied world point and height. Initializes their fixed-point coordinates, angle, speed, lifetime and vertical motion. PE32 file offset 0x099710."
+    },
+    {
+      "name": "initializeEnergyBoltSparkCoordinates_499742",
+      "address": "0x00499742",
+      "size": 39,
+      "sha256": "f0b54dc42c78a5d4387125f7bffa964187327d4728b0bcea06d9d04b1846c891",
+      "purpose": "Uses the requested world coordinates for the 12-bit fractional positions before sampling the spark's angle. PE32 file offset 0x099742."
+    },
+    {
+      "name": "setEnergyBoltSparkLifetime_49979E",
+      "address": "0x0049979E",
+      "size": 44,
+      "sha256": "02c5178549de0a040193748d54c0c650671b31c7ca71b3b0da27684c5992cdbf",
+      "purpose": "Samples a lifetime from five through twenty frames before reading the current frame for expiry and start. PE32 file offset 0x09979E."
+    },
+    {
+      "name": "setEnergyBoltSparkAltitude_4997D2",
+      "address": "0x004997D2",
+      "size": 40,
+      "sha256": "736ffd412cedbe687cd59f90bc43ff1d96f226756e3f4a1dbb0f2caff48cdb79",
+      "purpose": "Adds a random height from zero through twenty to the supplied elevation, samples the vertical speed and links the spark to the evictable list. PE32 file offset 0x0997D2."
+    },
+    {
+      "name": "drawReflectiveShield_499810",
+      "address": "0x00499810",
+      "size": 105,
+      "sha256": "5082d2f8cc9c94b58199454a39e1ed7df1f63e669019644551064c94fa77913a",
+      "purpose": "Uses facing byte +0x129 to select the shield drawable and its signed directional offsets. Adds the owner's sign-extended altitude before calling the shield's draw function. PE32 file offset 0x099810."
+    },
+    {
+      "name": "setReflectiveShieldWorldX_499817",
+      "address": "0x00499817",
+      "size": 28,
+      "sha256": "555bb329fa6f186c4b04e03689d64e00603b50a6f942c9dddaa2c73381b8f1c0",
+      "purpose": "Adds the facing-dependent X offset from 005AE7F0 to owner drawable +0x0C. PE32 file offset 0x099817."
+    },
+    {
+      "name": "setReflectiveShieldWorldY_499835",
+      "address": "0x00499835",
+      "size": 36,
+      "sha256": "fa22edf16f93a16d554137d53387927b624da7c3d57b0bf7d21ff1a1d6ae21b8",
+      "purpose": "Sign-extends owner elevation at drawable +0x68 and adds it and the facing offset at 005AE7F4 to the owner's world Y. PE32 file offset 0x099835."
+    },
+    {
+      "name": "drawReflectiveShieldSprite_499859",
+      "address": "0x00499859",
+      "size": 32,
+      "sha256": "3256ec5d8ad1b783af244e114e988ea68f56670a2ef86a8bf4c3632809d51ad5",
+      "purpose": "Resolves the selected shield at 006FD950 and calls its draw slot at +0x12C with the same viewport. PE32 file offset 0x099859."
+    },
+    {
+      "name": "spawnLightningSparks_4999D0",
+      "address": "0x004999D0",
+      "size": 411,
+      "sha256": "5eb4006f942591eacc3c645a3f336bf07e99a67871962ae409f95fdbaa2039ee",
+      "purpose": "Computes the length of a lightning segment and samples integer positions along it. Initializes the successful allocations and advances spacing after every attempt. PE32 file offset 0x0999D0."
+    },
+    {
+      "name": "lightningSparkSegmentLength_4999EE",
+      "address": "0x004999EE",
+      "size": 49,
+      "sha256": "a6851661e76ff4093dc69b138cbcc03da1ff3025be9b00b7f2250f882ddb0b61",
+      "purpose": "Squares and sums signed DWORD coordinate differences, takes the x87 square root and truncates with 00566DCC. Skips emission when the resulting length is nonpositive. PE32 file offset 0x0999EE."
+    },
+    {
+      "name": "sampleLightningStartDistance_499A1F",
+      "address": "0x00499A1F",
+      "size": 37,
+      "sha256": "7d463f2c9c767eb9ee5f22828da9c2ba5edb92faa7e9cbd1dd943eae6b22685c",
+      "purpose": "Samples the initial distance from zero through the segment length using the cosmetic integer RNG. PE32 file offset 0x099A1F."
+    },
+    {
+      "name": "allocateLightningSparkAtDistance_499A54",
+      "address": "0x00499A54",
+      "size": 55,
+      "sha256": "18a9d89d63cac38144b4f044aa6f31b2d9cdc1d230d7c074146d3f8bcafa7a2c",
+      "purpose": "Projects the sampled distance with signed integer products and quotients and attempts to allocate a drawable at the resulting world point. PE32 file offset 0x099A54."
+    },
+    {
+      "name": "initializeLightningSparkMotion_499A8B",
+      "address": "0x00499A8B",
+      "size": 115,
+      "sha256": "c0643497fa7aa267e7c695419f14d9c0b2ebd9ba4e7e6fcbccd3ac1c3d9a3cbf",
+      "purpose": "Writes the sample's 12-bit fractional position, draws the cosmetic angle, speed and lifetime, then records expiry and start frames. PE32 file offset 0x099A8B."
+    },
+    {
+      "name": "setLightningSparkAltitude_499AFE",
+      "address": "0x00499AFE",
+      "size": 61,
+      "sha256": "c81d550237527615c04db181759a6a2a9728b693c171a6926d35ce635ca978d8",
+      "purpose": "Samples height from fifteen through thirty and a signed vertical speed from negative four through four before linking the spark. PE32 file offset 0x099AFE."
+    },
+    {
+      "name": "advanceLightningSparkDistance_499B3B",
+      "address": "0x00499B3B",
+      "size": 40,
+      "sha256": "50f72121b9773a3e345cf0eba763a843b59e964ce2f28d96dcdbe50260fd412d",
+      "purpose": "Samples the next spacing from eight through one hundred after any allocation outcome and advances the segment cursor. PE32 file offset 0x099B3B."
     },
     {
       "name": "sub_499F60_bubble_particle_create",
@@ -27565,7 +27768,7 @@
       "address": "0x00590404",
       "size": 16384,
       "sha256": "7dfccdce34d74e348fae4181630a4c41a20a560432658ba2526969bb7000605f",
-      "purpose": "the exact 4096 little-endian int32 values in range 0 through 32767 shared by the logic RNG at 00416030 and other-stream RNG at 00416090"
+      "purpose": "The 4096 little-endian signed DWORD values from 0 through 32767 shared by the samplers at 00416030 and 00416090. The cosmetic integer sampler at 00415FF0 uses the same table with cursor 0062EFD4. PE32 file offset 0x190404."
     },
     {
       "name": "mapSectionTransfersBeforeFloorMap_598218",
@@ -28343,6 +28546,69 @@
       "size": 11,
       "sha256": "c0b36ded4a22bb0ec4ce91da8f36e1e33ed86d58e58c1c0a1185a9a94b38177d",
       "purpose": "NUL-terminated DrawableFX name passed to the allocation class factory. PE32 file offset 0x1AE7D8."
+    },
+    {
+      "name": "reflectiveShieldDirectionalOffsets_5AE7F0",
+      "address": "0x005AE7F0",
+      "size": 72,
+      "sha256": "7567d8855a8560bf4867e655f40cf46678adc40cdb097a7e25cf1f0d9596957b",
+      "purpose": "Nine pairs of signed 32-bit X/Y offsets read by 00499820 and 0049983F using the facing byte. PE32 file offset 0x1AE7F0."
+    },
+    {
+      "name": "reflectiveShieldNWName_5AE838",
+      "address": "0x005AE838",
+      "size": 19,
+      "sha256": "eeb30c422163726f94ba442ce514e82bf65f531ecc8c04c5f6cf7840e770546e",
+      "purpose": "NUL-terminated ReflectiveShieldNW drawable type name passed to the thing lookup at 00499365. PE32 file offset 0x1AE838."
+    },
+    {
+      "name": "reflectiveShieldNName_5AE84C",
+      "address": "0x005AE84C",
+      "size": 18,
+      "sha256": "3b13f11e04d1b38d63249663f1cd87bd09529e28afdf9af1d2d5be5e6957287f",
+      "purpose": "NUL-terminated ReflectiveShieldN drawable type name passed to the thing lookup at 0049937A. PE32 file offset 0x1AE84C."
+    },
+    {
+      "name": "reflectiveShieldNEName_5AE860",
+      "address": "0x005AE860",
+      "size": 19,
+      "sha256": "2c4096bb1739349fc3150c7c6a6d00821d0bff9192aac62e319a382bce5fabbf",
+      "purpose": "NUL-terminated ReflectiveShieldNE drawable type name passed to the thing lookup at 0049938F. PE32 file offset 0x1AE860."
+    },
+    {
+      "name": "reflectiveShieldWName_5AE874",
+      "address": "0x005AE874",
+      "size": 18,
+      "sha256": "de7fcda3ec414160a50fbbcd51f84e0dbd09db1da6a33b48ea17936b7ba2e81d",
+      "purpose": "NUL-terminated ReflectiveShieldW drawable type name passed to the thing lookup at 004993A4. PE32 file offset 0x1AE874."
+    },
+    {
+      "name": "reflectiveShieldEName_5AE888",
+      "address": "0x005AE888",
+      "size": 18,
+      "sha256": "16b7aec668d34133ae9af417096d89e42851e1fdcd55a4e42a8776cb352e8380",
+      "purpose": "NUL-terminated ReflectiveShieldE drawable type name passed to the thing lookup at 004993C3. PE32 file offset 0x1AE888."
+    },
+    {
+      "name": "reflectiveShieldSWName_5AE89C",
+      "address": "0x005AE89C",
+      "size": 19,
+      "sha256": "73d16e3aff4fd953a05c7416fb0f67425d688e9a0e5b1fa5e93316ac9e59cfc2",
+      "purpose": "NUL-terminated ReflectiveShieldSW drawable type name passed to the thing lookup at 004993D8. PE32 file offset 0x1AE89C."
+    },
+    {
+      "name": "reflectiveShieldSName_5AE8B0",
+      "address": "0x005AE8B0",
+      "size": 18,
+      "sha256": "baa9b03bcaad17cee8b2e31d9d185963e09330c375919d375ca334ee2ca03a0c",
+      "purpose": "NUL-terminated ReflectiveShieldS drawable type name passed to the thing lookup at 004993ED. PE32 file offset 0x1AE8B0."
+    },
+    {
+      "name": "reflectiveShieldSEName_5AE8C4",
+      "address": "0x005AE8C4",
+      "size": 19,
+      "sha256": "122e4daf1e855d74daeee9bf766c9ca16f2bd8272940b604cd5b26a95e96e089",
+      "purpose": "NUL-terminated ReflectiveShieldSE drawable type name passed to the thing lookup at 00499402. PE32 file offset 0x1AE8C4."
     },
     {
       "name": "bubble_particle_type_names",

@@ -6,14 +6,12 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func TestReflectiveShieldPreservesSignedDirectionalOffsets(t *testing.T) {
-	loadOriginalRenderTable(t, 161776, 9*8)
-	shield, free := alloc.New(client.Drawable{})
-	defer free()
-	owner := &client.Drawable{WorldPosition: image.Pt(300, 400), Elevation: 7}
+	loadOriginalRenderTable(t, reflectiveShieldPositionOffsets_5AE7F0, 9*8)
+	shield := &client.Drawable{}
+	owner := &client.Drawable{WorldPosition: image.Pt(300, 400)}
 	view := &noxrender.Viewport{}
 	// Signed coordinate pairs at GAME.EXE 005AE7F0.
 	offsets := [...]image.Point{
@@ -25,15 +23,18 @@ func TestReflectiveShieldPreservesSignedDirectionalOffsets(t *testing.T) {
 		if direction == 4 {
 			continue
 		}
-		slot := reflectiveShieldSlot(direction)
+		slot := reflectiveShieldDrawableSlot_6FD950(direction)
 		saved := *slot
-		*slot = (*nox_drawable)(shield.C())
+		*slot = shield
 		owner.AnimationDirection = byte(direction)
-		Nox_xxx_drawShield_499810(view, owner)
-		*slot = saved
-		want := owner.Pos().Add(offset).Add(image.Pt(0, int(owner.Elevation)))
-		if got := shield.Pos(); got != want {
-			t.Errorf("direction %d draws shield at %v, want %v", direction, got, want)
+		for _, elevation := range []int16{7, -17, -32768} {
+			owner.Elevation = uint16(elevation)
+			DrawReflectiveShield_499810(view, owner)
+			want := owner.Pos().Add(offset).Add(image.Pt(0, int(elevation)))
+			if got := shield.Pos(); got != want {
+				t.Errorf("direction %d elevation %d draws shield at %v, want %v", direction, elevation, got, want)
+			}
 		}
+		*slot = saved
 	}
 }

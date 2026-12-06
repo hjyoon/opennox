@@ -650,7 +650,7 @@ func (c *Client) drawCreatureBackEffects_4746C0(viewport *noxrender.Viewport, dr
 	}
 	c.drawProtectionEnchantments_474A6E(viewport, drawable, true)
 	if drawable.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) && drawable.AnimationDirection <= 2 {
-		legacy.Nox_xxx_drawShield_499810(viewport, drawable)
+		legacy.DrawReflectiveShield_499810(viewport, drawable)
 	}
 }
 
@@ -685,7 +685,7 @@ func (c *Client) drawCreatureFrontEffects_474E60(viewport *noxrender.Viewport, d
 		c.drawSphericalShield_4753E6(viewport, drawable)
 	}
 	if drawable.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) && drawable.AnimationDirection > 2 {
-		legacy.Nox_xxx_drawShield_499810(viewport, drawable)
+		legacy.DrawReflectiveShield_499810(viewport, drawable)
 	}
 }
 

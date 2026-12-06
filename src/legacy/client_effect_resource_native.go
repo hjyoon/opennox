@@ -13,10 +13,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func reflectiveShieldSlot(direction int) **nox_drawable {
-	return (**nox_drawable)(unsafe.Pointer(shieldDrawableSlot(direction)))
-}
-
 //export nox_xxx_loadReflSheild_499360
 func nox_xxx_loadReflSheild_499360() C.int { return C.int(LoadReflectiveShieldDrawables_499360()) }
 
@@ -25,7 +21,7 @@ func sub_499450() C.int { return C.int(releaseReflectiveShieldDrawables_499450()
 
 //export nox_xxx_drawShield_499810
 func nox_xxx_drawShield_499810(view *nox_draw_viewport_t, drawable *nox_drawable) C.int {
-	Nox_xxx_drawShield_499810(asViewport(view), asDrawable(drawable))
+	DrawReflectiveShield_499810(asViewport(view), asDrawable(drawable))
 	return 0
 }
 

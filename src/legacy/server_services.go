@@ -130,6 +130,8 @@ func commonRandomInt(min, max int32) int32 {
 	return int32(GetServer().S().Rand.Logic.IntClamp(int(min), int(max)))
 }
 
+// commonRandomIntMinMax uses the cosmetic table cursor at GAME.EXE 0062EFD4.
+// The original range sampler has PE32 file offset 0x015FF0.
 func commonRandomIntMinMax(min, max int32) int32 {
 	return int32(GetServer().S().Rand.Other.Int(int(min), int(max)))
 }

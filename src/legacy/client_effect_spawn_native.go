@@ -81,7 +81,7 @@ func nox_client_ballistic_fx_set_state_499610(dr *nox_drawable, speed, startFram
 
 //export nox_xxx_makePointFxCli_499610
 func nox_xxx_makePointFxCli_499610(typeID, count, maxSpeed, minLifetime, x, y C.int) C.int {
-	return C.int(makePointFX499610(int32(typeID), int32(count), int32(maxSpeed), int32(minLifetime), int32(x), int32(y)))
+	return C.int(spawnPointSparks_499610(int32(typeID), int32(count), int32(maxSpeed), int32(minLifetime), int32(x), int32(y)))
 }
 
 //export nox_xxx_drawEnergyBolt_499710

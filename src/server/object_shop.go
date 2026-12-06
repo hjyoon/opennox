@@ -53,7 +53,7 @@ type ShopkeeperInitData struct {
 	Count          uint8                                                   // 0, 0
 	_              [3]byte                                                 // 0, 1
 	Items          [ShopkeeperItemDefinitionCount]ShopkeeperItemDefinition // 1, 4
-	ShopText       [32]byte                                                // 421, 1684
+	ShopText       [32]byte                                                // PE32 +0x694. Shop dialogue string ID copied at 00549031.
 	BuyMultiplier  float32                                                 // 429, 1716
 	SellMultiplier float32                                                 // 430, 1720
 }

@@ -85,6 +85,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinGroupSetRoamFlag:     nsGroupSetRoamFlag515CB0,
 	asm.BuiltinAttack:               attackScriptObject_515CF0,
 	asm.BuiltinGroupAttack:          attackScriptObjectGroup_515DB0,
+	asm.BuiltinSetShopkeeperText:    setScriptShopkeeperText_516BE0,
 }
 
 // GAME.EXE PE32 file offset 0x112320. The seconds word is multiplied by

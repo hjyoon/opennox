@@ -138,18 +138,16 @@ func TestScriptNSSetShopkeeperTextNativeRecordsAndClassicBuiltin(t *testing.T) {
 						copy(arena[:], arenaBefore)
 						want := bytes.Clone(arenaBefore)
 						resolved := route != "public-v3" && route != "classic-vm" || !flags.Has(object.FlagDestroyed)
-						if cl.eligible && resolved {
-							// Independent byte oracle for the unchanged bounded setter:
-							// retain the suffix after a short ID and always terminate.
-							start := 32 + int(unsafe.Offsetof(init.ShopText))
-							n := len(text.value)
-							if n > 31 {
-								n = 31
-							}
-							for i := 0; i < n; i++ {
-								want[start+i] = text.value[i]
-							}
-							want[start+n] = 0
+						value := text.value
+						if route == "classic-vm" {
+							value, _, _ = strings.Cut(value, "\x00")
+						}
+						start := 32 + int(unsafe.Offsetof(init.ShopText))
+						shopText := want[start : start+len(init.ShopText)]
+						fitsClassicField := len(value) < len(shopText)
+						if cl.eligible && resolved && (route != "classic-vm" || fitsClassicField) {
+							copied := copy(shopText[:len(shopText)-1], value)
+							shopText[copied] = 0
 						}
 						var panicked any
 						func() {
@@ -184,6 +182,25 @@ func TestScriptNSSetShopkeeperTextNativeRecordsAndClassicBuiltin(t *testing.T) {
 				})
 			}
 		}
+	}
+}
+
+func TestClassicScriptShopkeeperTextUnpopulatedSlot_516BE0(t *testing.T) {
+	s := shopkeeperTextRuntime(t)
+	init := &server.ShopkeeperInitData{}
+	copy(init.ShopText[:], "Con02:Trader01")
+	want := init.ShopText
+	s.Objs.List = &server.Object{
+		ObjClass: object.ClassMonster, ObjSubClass: object.SubClass(object.MonsterShopkeeper),
+		ScriptIDVal: 41, InitData: unsafe.Pointer(init),
+	}
+	t.Cleanup(func() {
+		legacy.ClearScriptObjectCache_511E20()
+		s.Objs.List = nil
+	})
+	runClassicMapTargetBuiltin(t, s, "UnpopulatedShopTextSlot", "", asm.BuiltinSetShopkeeperText, 0, 41, 7)
+	if init.ShopText != want {
+		t.Errorf("unpopulated string slot changed shop text to %q", init.ShopText)
 	}
 }
 

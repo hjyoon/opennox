@@ -6,7 +6,26 @@ import (
 	"github.com/opennox/noxscript/ns/v4/audio"
 
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/server"
+	"github.com/opennox/opennox/v1/server/noxscript"
 )
+
+// setScriptShopkeeperText_516BE0 resolves the merchant before reading the
+// string slot. The setter at 00548FE0 accepts C strings shorter than the shop
+// text field. GAME.EXE PE32 file offset 0x116BE0.
+func setScriptShopkeeperText_516BE0(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	textSlot := script.PopU32()
+	merchant := script.PopObject()
+	if merchant == nil {
+		return 0
+	}
+	text, present := script.LookupString(textSlot)
+	if present && len(text) < len(server.ShopkeeperInitData{}.ShopText) {
+		merchant.SetShopText(strman.ID(text))
+	}
+	return 0
+}
 
 func (s noxScriptNS) SetShopkeeperText(obj ns.Obj, text ns.StringID) {
 	if obj == nil {

@@ -22505,6 +22505,13 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting inventory insertion at 004F3070"
     },
     {
+      "name": "setScriptShopkeeperText_516BE0",
+      "address": "0x00516BE0",
+      "size": 47,
+      "sha256": "f23292d324f8b46fbd55e278e0c3145bf5a9350b984254888c8da213f5f5359b",
+      "purpose": "Pops the string slot and resolves the actor. Reads the C string pointer only for a resolved actor and passes it to 00548FE0. PE32 file offset 0x116BE0."
+    },
+    {
       "name": "nox_xxx_allocPendingOwnsArray_516EE0",
       "address": "0x00516EE0",
       "size": 45,
@@ -27641,6 +27648,13 @@
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
       "purpose": "the exact eleven NOP alignment bytes separating dialog completion from shop-dialog startup at 00548DE0"
+    },
+    {
+      "name": "storeShopkeeperDialogueID_548FE0",
+      "address": "0x00548FE0",
+      "size": 93,
+      "sha256": "3e1ee80e159de7adba59b37d603d6c2272b7c8daff2cee691ae212310105d500",
+      "purpose": "Checks the actor, C string pointer, monster class, and shopkeeper subtype. A string shorter than 32 bytes is copied with its terminator to the init data at +0x694. PE32 file offset 0x148FE0."
     },
     {
       "name": "monster_strike_ogre_549220",
@@ -35756,6 +35770,13 @@
       "size": 4,
       "sha256": "9ad7708c15a7e2ca082812b241d4278f7d878eaa5a2338c0401f82fdc7b53cd2",
       "purpose": "the exact builtin table slot for opcode 193 containing the PE32 PlayerIsTrading entrypoint 0x005166E0"
+    },
+    {
+      "name": "setScriptShopkeeperTextBuiltinPointer_5C3398",
+      "address": "0x005C3398",
+      "size": 4,
+      "sha256": "0767c9880f956ebf79baecd927fd1716138a825b4745fee69db572f51a933680",
+      "purpose": "Classic builtin slot 195 points to 00516BE0. PE32 file offset 0x1C3398."
     },
     {
       "name": "scriptPositionOffsetBuiltinTable_5C33F0",

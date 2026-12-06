@@ -5,6 +5,7 @@ go 1.27.4
 toolchain go1.27.4
 
 require (
+	github.com/ebitengine/purego v0.11.3
 	github.com/fxamacker/cbor/v2 v2.7.0
 	github.com/icza/bitio v1.1.0
 	github.com/opennox/libs v0.0.0-20241214142037-24bbb986fab8
@@ -36,7 +37,6 @@ require (
 )
 
 require (
-	github.com/ebitengine/purego v0.11.3 // indirect
 	github.com/JoshuaDoes/adpcm-go v0.0.0-20190311011514-2274d526c08b // indirect
 	github.com/alessio/shellescape v1.4.1 // indirect
 	github.com/beorn7/perks v1.0.1 // indirect

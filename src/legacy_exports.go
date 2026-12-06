@@ -69,7 +69,7 @@ func init() {
 	legacy.FinishOptionsMenuSlideOut_4AAA10 = finishOptionsMenuSlideOut_4AAA10
 	legacy.Nox_new_window_from_file = nox_new_window_from_file
 	legacy.LoadCoopAutosave_445B40 = loadCoopAutosave_445B40
-	legacy.Nox_xxx_mapGenMakeInfo_4D5DB0 = nox_xxx_mapGenMakeInfo_4D5DB0
+	legacy.Nox_xxx_mapGenMakeInfo_4D5DB0 = populateGeneratedMapMetadata_4D5DB0
 	legacy.Nox_common_checkMapFile = readNamedMapMetadata_4CFE10
 	legacy.ReadMapSection_426EA0 = func(region unsafe.Pointer, sectionName string) (bool, error) {
 		return dispatchMapSection_426EA0(cryptfile.Global(), region, sectionName)

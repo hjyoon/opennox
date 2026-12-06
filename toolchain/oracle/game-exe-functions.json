@@ -4746,6 +4746,34 @@
       "purpose": "Multiplies the binary32 radius at 0074EBB8 by the binary32 factor at 00583B98, truncates via 00566DCC, and writes the low dword at 0074EBBC. PE32 file offset 0xD452F."
     },
     {
+      "name": "populateGeneratedMapMetadata_4D5DB0",
+      "address": "0x004D5DB0",
+      "size": 370,
+      "sha256": "97a9de8294bd88cd388fe3f511d1e6a467f54228793fba66e1fc9fd53aab6669",
+      "purpose": "Populates the MapInfo record for both original map generation entries through fixed-width PE32 fields, local date formatting and the campaign/Quest bits. PE32 file offset 0xD5DB0."
+    },
+    {
+      "name": "copyGeneratedMapVersionAndAuthor_4D5E1B",
+      "address": "0x004D5E1B",
+      "size": 25,
+      "sha256": "bd514b68774ae93df8fbff89ab76be8316a43190a305b041d1ba697c7023fb7e",
+      "purpose": "Copies two version bytes at MapInfo +0x240 from 005B76EC and four author bytes at +0x250 from 005B76F0. PE32 file offset 0xD5E1B."
+    },
+    {
+      "name": "formatGeneratedMapDate_4D5EC0",
+      "address": "0x004D5EC0",
+      "size": 78,
+      "sha256": "bff3aa7cab56e7d700409d5cd08dc36c31bedda46f20303ebe7c84a0eaa34825",
+      "purpose": "Reads local SYSTEMTIME, calls GetDateFormatA with system default LCID 0x0800 and the picture at 005B7760, and copies the ANSI date to MapInfo +0x550. PE32 file offset 0xD5EC0."
+    },
+    {
+      "name": "setGeneratedMapModeFlags_4D5F0F",
+      "address": "0x004D5F0F",
+      "size": 10,
+      "sha256": "f2d6a29c8225ac0d6bbe6f47a170c34abd40db80873c9f58795c49af42daec9f",
+      "purpose": "Writes 0x3, the campaign and Quest bits, to the DWORD at MapInfo +0x570. PE32 file offset 0xD5F0F."
+    },
+    {
       "name": "generateMapInMemory_4D5F30",
       "address": "0x004D5F30",
       "size": 202,
@@ -26047,6 +26075,76 @@
       "size": 6,
       "sha256": "7bc113b3eec6851bece9b9cea5dcf6cbc6836d3df407ec206e3343c0c308ecc1",
       "purpose": "Original NUL-terminated debug key for the theme override. PE32 file offset 0x1B766C."
+    },
+    {
+      "name": "generatedMapSummary_5B76CC",
+      "address": "0x005B76CC",
+      "size": 14,
+      "sha256": "1f35652268eb7e70c4824b1969320aea6578936518d2b8b02f78b94f0a7f78a9",
+      "purpose": "Original generated-map summary copied to MapInfo +0x000. PE32 file offset 0x1B76CC."
+    },
+    {
+      "name": "generatedMapDescription_5B76DC",
+      "address": "0x005B76DC",
+      "size": 14,
+      "sha256": "1f35652268eb7e70c4824b1969320aea6578936518d2b8b02f78b94f0a7f78a9",
+      "purpose": "Original generated-map description copied to MapInfo +0x040. PE32 file offset 0x1B76DC."
+    },
+    {
+      "name": "generatedMapVersion_5B76EC",
+      "address": "0x005B76EC",
+      "size": 2,
+      "sha256": "e79e418e48623569d75e2a7b09ae88ed9b77b126a445b9ff9dc6989a08efa079",
+      "purpose": "Two original version bytes including NUL, copied to MapInfo +0x240. PE32 file offset 0x1B76EC."
+    },
+    {
+      "name": "generatedMapAuthor_5B76F0",
+      "address": "0x005B76F0",
+      "size": 4,
+      "sha256": "1ea67b6cb040f85ff9c1972519ba6bffcf21e444f4247cedbbead5ec90bf0681",
+      "purpose": "Four original author bytes including NUL, copied to MapInfo +0x250. PE32 file offset 0x1B76F0."
+    },
+    {
+      "name": "generatedMapPrimaryContact_5B76F4",
+      "address": "0x005B76F4",
+      "size": 24,
+      "sha256": "ac40dd2a62b078999433585bd5796e801674366a3b2c23a1e0b6062d35a23774",
+      "purpose": "Original publisher URL copied to MapInfo +0x290. PE32 file offset 0x1B76F4."
+    },
+    {
+      "name": "generatedMapSecondaryAuthor_5B770C",
+      "address": "0x005B770C",
+      "size": 24,
+      "sha256": "ac40dd2a62b078999433585bd5796e801674366a3b2c23a1e0b6062d35a23774",
+      "purpose": "Original publisher URL copied to MapInfo +0x2D0. PE32 file offset 0x1B770C."
+    },
+    {
+      "name": "generatedMapSecondaryContact_5B7724",
+      "address": "0x005B7724",
+      "size": 24,
+      "sha256": "ac40dd2a62b078999433585bd5796e801674366a3b2c23a1e0b6062d35a23774",
+      "purpose": "Original publisher URL copied to MapInfo +0x350. PE32 file offset 0x1B7724."
+    },
+    {
+      "name": "generatedMapAdditionalText_5B773C",
+      "address": "0x005B773C",
+      "size": 14,
+      "sha256": "1f35652268eb7e70c4824b1969320aea6578936518d2b8b02f78b94f0a7f78a9",
+      "purpose": "Original additional text copied to MapInfo +0x3D0. PE32 file offset 0x1B773C."
+    },
+    {
+      "name": "generatedMapCopyright_5B774C",
+      "address": "0x005B774C",
+      "size": 17,
+      "sha256": "08a310a7423230aff46a2a7aecb0fd338f037193aef6b0433e64ee882e9c8c37",
+      "purpose": "Original copyright text copied to MapInfo +0x4D0. PE32 file offset 0x1B774C."
+    },
+    {
+      "name": "generatedMapDateFormatPicture_5B7760",
+      "address": "0x005B7760",
+      "size": 20,
+      "sha256": "4aa859a05cab38d4dbcb6653edba37a9f392d2eb875a77e68fd3c22ee52976ab",
+      "purpose": "Original Windows date picture with full weekday and month, nonpadded day, and four-digit year. PE32 file offset 0x1B7760."
     },
     {
       "name": "mapgenObjectScriptFormat_5B7774",

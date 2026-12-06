@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"math"
+	"runtime"
 	"strconv"
 	"testing"
 	"time"
@@ -21,13 +22,16 @@ func mapgenInfoString4D5DB0(data []byte, off, size int) string {
 }
 
 func TestMapgenMakeInfo4D5DB0PreservesNativeBuffer(t *testing.T) {
-	data, address := legacy.MapgenMakeInfoViaC4D5DB0()
-	if len(data) != 0x5B8 {
-		t.Fatalf("map info size = %#x, want %#x", len(data), 0x5B8)
-	}
+	const recordSize = 0x5B8
+	data := memmap.Slice(0x973F18, legacy.MapMetadataOffset_974880)[:recordSize]
+	address := uintptr(memmap.PtrOff(0x973F18, legacy.MapMetadataOffset_974880))
 	if strconv.IntSize == 64 && address <= math.MaxUint32 {
 		t.Fatalf("map info source address = %#x, want address above PE32 range", address)
 	}
+	saved := bytes.Clone(data)
+	t.Cleanup(func() { copy(data, saved) })
+	clear(data)
+	legacy.Nox_xxx_mapGenMakeInfo_4D5DB0(memmap.PtrOff(0x973F18, legacy.MapMetadataOffset_974880))
 
 	for _, tc := range []struct {
 		off  int
@@ -56,7 +60,12 @@ func TestMapgenMakeInfo4D5DB0PreservesNativeBuffer(t *testing.T) {
 		t.Fatalf("map info field 1392 = %d, want 3", got)
 	}
 	date := mapgenInfoString4D5DB0(data, 1360, 32)
-	if _, err := time.Parse("Mon, Jan 2 2006", date); err != nil {
-		t.Fatalf("map info date = %q: %v", date, err)
+	if date == "" {
+		t.Fatal("map info date is empty")
+	}
+	if runtime.GOOS != "windows" {
+		if _, err := time.Parse("Monday, January 2 2006", date); err != nil {
+			t.Fatalf("map info date = %q: %v", date, err)
+		}
 	}
 }

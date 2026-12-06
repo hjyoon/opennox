@@ -20,6 +20,10 @@ const (
 	Kind2
 )
 
+// ServerMessageQueue carries ordinary host-to-client messages. GAME.EXE
+// 004D183B passes its value to the first-map queue reset.
+const ServerMessageQueue = Kind1
+
 func New() *List {
 	return &List{
 		buffersList: [3][]buffer{
@@ -109,11 +113,15 @@ func (s *List) InitByInd(ind ntype.PlayerInd) {
 	s.buffersList[0][ind].cur = 0
 }
 
-func (s *List) ResetAllInd(kind Kind) {
-	for i := ntype.PlayerInd(0); i < common.MaxPlayers; i++ {
-		s.ResetByInd(i, kind)
+// ClearPacketQueueForAll_40EE90 empties one queue for every player slot in
+// order. GAME.EXE PE32 file offset 0xEE90.
+func (s *List) ClearPacketQueueForAll_40EE90(queue Kind) {
+	for playerIndex := ntype.PlayerInd(0); playerIndex < common.MaxPlayers; playerIndex++ {
+		s.ResetByInd(playerIndex, queue)
 	}
 }
+
+func (s *List) ResetAllInd(kind Kind) { s.ClearPacketQueueForAll_40EE90(kind) }
 
 func (s *List) ResetAll() {
 	for i := ntype.PlayerInd(0); i < common.MaxPlayers; i++ {

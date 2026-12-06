@@ -100,15 +100,15 @@ type Server struct {
 	highAddresses bool
 	Log           *slog.Logger
 	console.Printer
-	handle     uintptr
-	sm         *strman.StringManager
-	frame      uint32 // GAME.EXE 0084EA04. Object placement reads it for both frame fields.
-	tickRate   uint32
-	rateNext   time.Duration
-	updateFunc func() bool
-	tickHooks  tickHooks
-	loopHooks  chan func()
-	ExtServer  unsafe.Pointer // populated by the caller of New
+	handle                 uintptr
+	sm                     *strman.StringManager
+	frame                  uint32 // GAME.EXE 0084EA04. Object placement reads it for both frame fields.
+	tickRate               uint32
+	rateNext               time.Duration
+	gameTickHandler_69BA98 func() bool
+	tickHooks              tickHooks
+	loopHooks              chan func()
+	ExtServer              unsafe.Pointer // populated by the caller of New
 
 	Rand                     serverRandom
 	Walls                    serverWalls
@@ -253,8 +253,14 @@ func (s *Server) DurToFrames(dur time.Duration) int {
 	return int(float64(s.TickRate()) * dur.Seconds())
 }
 
-func (s *Server) SetUpdateFunc(fnc func() bool) {
-	s.updateFunc = fnc
+// SetGameTickHandler_43DDF0 installs the main game tick at 0069BA98.
+// A nil handler uses the stock successful idle tick. PE32 file offset 0x3DDF0.
+func (s *Server) SetGameTickHandler_43DDF0(handler func() bool) {
+	s.gameTickHandler_69BA98 = handler
+}
+
+func (s *Server) SetUpdateFunc(handler func() bool) {
+	s.SetGameTickHandler_43DDF0(handler)
 }
 
 func (s *Server) SetUpdateFunc2(fnc func() bool) {
@@ -262,10 +268,10 @@ func (s *Server) SetUpdateFunc2(fnc func() bool) {
 }
 
 func (s *Server) Update() bool {
-	if s.updateFunc == nil {
+	if s.gameTickHandler_69BA98 == nil {
 		return true
 	}
-	if !s.updateFunc() {
+	if !s.gameTickHandler_69BA98() {
 		return false
 	}
 	return true

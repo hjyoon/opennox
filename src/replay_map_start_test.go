@@ -1,0 +1,96 @@
+package opennox
+
+import (
+	"bytes"
+	"encoding/binary"
+	"strings"
+	"testing"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
+)
+
+func TestReplayMapStartRecordAndScheduling(t *testing.T) {
+	previousReplay, previousEngineFlags := replay, noxflags.GetEngine()
+	previousMap, previousDirty := legacy.CurrentMapFilename_409B30(), legacy.ServerSettingsDirty_40A680()
+	t.Cleanup(func() {
+		replay = previousReplay
+		noxflags.ResetEngine()
+		noxflags.SetEngine(previousEngineFlags)
+		legacy.SetCurrentMapFilename_409D70(previousMap)
+		if previousDirty != 0 {
+			legacy.MarkServerSettingsDirty_40A670()
+		} else {
+			legacy.ClearServerSettingsDirty_40A690()
+		}
+	})
+	gameServer := &Server{Server: &server.Server{}}
+	const recordedFrame = 42
+
+	var recording bytes.Buffer
+	replay.recordingWriter = &recording
+	noxflags.UnsetEngine(noxflags.EngineReplayRead)
+	noxflags.SetEngine(noxflags.EngineReplayWrite)
+	gameServer.SetFrame(recordedFrame)
+	legacy.SetCurrentMapFilename_409D70("So_LOD.map")
+	if err := gameServer.prepareReplayMapStart_4D38D0(); err != nil {
+		t.Fatal(err)
+	}
+	wantRecord := append([]byte{recordedFrame, 0, 0, 0, 2, 11}, "So_LOD.map\x00"...)
+	wantRecord = binary.LittleEndian.AppendUint32(wantRecord, uint32(NOX_CLIENT_VERS_CODE))
+	if !bytes.Equal(recording.Bytes(), wantRecord) {
+		t.Fatalf("map-start record = %x, want %x", recording.Bytes(), wantRecord)
+	}
+
+	noxflags.UnsetEngine(noxflags.EngineReplayWrite)
+	noxflags.SetEngine(noxflags.EngineReplayRead)
+	for _, fixture := range []struct {
+		name      string
+		filename  string
+		version   uint32
+		following bool
+	}{
+		{name: "original", filename: "So_LOD.map\x00", version: 0x0001039a, following: true},
+		{name: "existing OpenNox", filename: "So_Beach.map", version: uint32(NOX_CLIENT_VERS_CODE), following: true},
+		{name: "last complete record", filename: "So_LOD.map\x00", version: uint32(NOX_CLIENT_VERS_CODE)},
+	} {
+		t.Run(fixture.name, func(t *testing.T) {
+			record := append([]byte{recordedFrame, 0, 0, 0, 2, byte(len(fixture.filename))}, fixture.filename...)
+			record = binary.LittleEndian.AppendUint32(record, fixture.version)
+			if fixture.following {
+				record = append(record, recordedFrame+1, 0, 0, 0, replayOpSessionEnd)
+			}
+			stream := bytes.NewReader(record)
+			replay.playbackReader = stream
+			replay.openError = nil
+			replay.headerReady = false
+			legacy.SetCurrentMapFilename_409D70("estate.map")
+			gameServer.SetFrame(recordedFrame - 1)
+			if err := gameServer.prepareReplayMapStart_4D38D0(); err != nil {
+				t.Fatal(err)
+			}
+			if got := legacy.CurrentMapFilename_409B30(); got != "estate.map" || stream.Len() != len(record)-5 {
+				t.Fatalf("map-start payload advanced ahead of frame %d, map = %q", recordedFrame, got)
+			}
+			gameServer.SetFrame(recordedFrame)
+			if err := gameServer.playReplayFrame_4D3580(true); err != nil {
+				t.Fatal(err)
+			}
+			if stream.Len() != len(record)-5 {
+				t.Fatal("the console pass consumed the map-start payload")
+			}
+			if err := gameServer.prepareReplayMapStart_4D38D0(); err != nil {
+				t.Fatal(err)
+			}
+			wantMap := strings.TrimSuffix(fixture.filename, "\x00")
+			if got := legacy.CurrentMapFilename_409B30(); got != wantMap {
+				t.Fatalf("map at recorded frame = %q, want %q", got, wantMap)
+			}
+			if stream.Len() != 0 || replay.headerReady != fixture.following ||
+				(fixture.following && replay.playbackFrame_74E74C != recordedFrame+1) {
+				t.Fatal("playback did not stop at the next record boundary")
+			}
+		})
+	}
+}

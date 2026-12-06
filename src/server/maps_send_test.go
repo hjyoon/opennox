@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/cnxz"
 )
 
@@ -70,5 +72,29 @@ func TestMapSendKeepsActiveTransferWhenMapChanges(t *testing.T) {
 	}
 	if !second.active || second.mapFilename != "current.map" || string(second.compressedMap) != "current map data" {
 		t.Fatalf("new transfer has wrong map: %+v", second)
+	}
+}
+
+func TestResetMapTransferTablePreservesArchiveSelection(t *testing.T) {
+	sender := serverMapSend{
+		currentMapFilename_81B210: "so_lod.map",
+		sourceMapPath:             "maps/so_lod/so_lod.map",
+		compressedMap_81B834:      []byte{0x01, 0x02},
+	}
+	for slot := range sender.playerTransfers_81B260 {
+		sender.StartSendShared(ntype.PlayerInd(slot))
+	}
+	sender.ResetMapTransferTable_519870()
+	if sender.activeTransfers_81B83C != 0 || sender.compressedMap_81B834 != nil {
+		t.Fatal("the transfer table retained an active archive")
+	}
+	if sender.currentMapFilename_81B210 != "so_lod.map" || sender.sourceMapPath != "maps/so_lod/so_lod.map" {
+		t.Fatal("the transfer reset discarded the archive selection")
+	}
+	for slot, record := range sender.playerTransfers_81B260 {
+		want := playerMapSend{playerIndex: ntype.PlayerInd(slot), nextBlock: 1}
+		if !reflect.DeepEqual(record, want) {
+			t.Fatalf("slot %d: got %+v, want %+v", slot, record, want)
+		}
 	}
 }

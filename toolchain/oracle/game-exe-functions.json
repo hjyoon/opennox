@@ -14,6 +14,13 @@
       "purpose": "Derived startup call sequence only: push original rounding mode and mask0x300 then invoke original CRT control-word setter. The original body is executed as an independent context control."
     },
     {
+      "name": "enterConnectedGameplay_4017F5",
+      "address": "0x004017F5",
+      "size": 45,
+      "sha256": "b1a9f4d32745846c04369afd5b2a7687febc6af14374f5a5d332fdbd98eb410e",
+      "purpose": "The accepted connection dispatches replay preparation and the host first-map load before client gameplay initialization."
+    },
+    {
       "name": "nox_platform_srand",
       "address": "0x00402000",
       "size": 13,
@@ -68,6 +75,13 @@
       "size": 5,
       "sha256": "e031821388eab0423f58b0ca45a33e55ddb9a14f31052e417c2e06addeb50f2a",
       "purpose": "the exact decoded direct rel32 call instruction targeting player status removal at 00417530"
+    },
+    {
+      "name": "clearPacketQueueForAll_40EE90",
+      "address": "0x0040EE90",
+      "size": 27,
+      "sha256": "e801c342f67874ae94e5199612f9c719daf4e541933a4bc3fe6573306f0ff74a",
+      "purpose": "Pass the selected queue and each slot from 0 through 31 to the packet-list reset."
     },
     {
       "name": "sub_410550",
@@ -1412,6 +1426,20 @@
       "size": 5,
       "sha256": "616606b71d98bd07ceba72f3ca5abee4e180edfae7b45d8990287a8096d2d006",
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
+    },
+    {
+      "name": "setGameTickHandler_43DDF0",
+      "address": "0x0043DDF0",
+      "size": 29,
+      "sha256": "b6284cdaf00a84967f7ad904db32c2b9cbf3b634b672c92bb8ddb049ac386e68",
+      "purpose": "Install the tick callback, using the successful idle handler for a null input."
+    },
+    {
+      "name": "idleGameTickHandler_43DE10",
+      "address": "0x0043DE10",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Default game tick returns success."
     },
     {
       "name": "gameplay_round_toward_zero_43E2C1",
@@ -3871,6 +3899,13 @@
       "purpose": "the sole decoded direct rel32 call from new-session initialization to the ability-runtime initializer at 004FB990"
     },
     {
+      "name": "loadFirstServerMap_4D17F0",
+      "address": "0x004D17F0",
+      "size": 111,
+      "sha256": "619e269bd4ca53d311f4749ab9177528a8f36aea88b8e0d9dfd2e10429f670db",
+      "purpose": "Select the default map if empty, reset map transfers and load it. Install and start the world tick, broadcast settings and clear the dirty state on success."
+    },
+    {
       "name": "loadNextServerMap_4D1860",
       "address": "0x004D1860",
       "size": 2304,
@@ -4079,6 +4114,27 @@
       "size": 79,
       "sha256": "40cafad578f082ee365095296f88c6b755189ada0faeab8ff57624fdbf1714b3",
       "purpose": "Close a valid playback handle, clear the two header readiness words and the playback engine flag, and leave the observer."
+    },
+    {
+      "name": "playReplayFrame_4D3580",
+      "address": "0x004D3580",
+      "size": 736,
+      "sha256": "9e82b27ca509c7ab77c9eb5705b64a616ecbbb9c6013d4d0fbf6e555c6330b51",
+      "purpose": "Decode records at the matching simulation frame and dispatch packet, map-start, console and exit opcodes. Includes the four dispatch entries."
+    },
+    {
+      "name": "prepareReplayMapStart_4D38D0",
+      "address": "0x004D38D0",
+      "size": 214,
+      "sha256": "d2699bcb2325f510b1544415c62d0d73c0fec2a78849941d7c8a6adda0c2c117",
+      "purpose": "Write a first-map record with a counted NUL-terminated filename, or run the packet pass to read one before the initial map load."
+    },
+    {
+      "name": "recordReplaySessionEnd_4D39B0",
+      "address": "0x004D39B0",
+      "size": 57,
+      "sha256": "28063a3107c9b2628c99c599f40b0f94c4f1ba4e01e645717ffcc4dfd4bb3ec9",
+      "purpose": "Write the frame and the gameplay exit opcode at the end of recording."
     },
     {
       "name": "releaseMapgenStaging_4D3C30",
@@ -4557,6 +4613,13 @@
       "purpose": "the decoded direct rel32 call that remembers a non-observer Player identity during the transition-player spawn path"
     },
     {
+      "name": "joinGameSettingsDetails_4DDC3E",
+      "address": "0x004DDC3E",
+      "size": 156,
+      "sha256": "5f09ba9ee46fb66b2cc218e86c647463e369fd2f6f977918ac5275d43ea1eabc",
+      "purpose": "Build and queue the joining player settings details, re-reading the live time limit for the remaining milliseconds."
+    },
+    {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_4DDEC5",
       "address": "0x004DDEC5",
       "size": 5,
@@ -4632,6 +4695,13 @@
       "size": 27,
       "sha256": "040ee7549f2450cf189e6487f42560770320da016daef51728113bb4c0b230aa",
       "purpose": "Send the server close message, close the game stream, and shut down the transport."
+    },
+    {
+      "name": "broadcastGameSettings_4DEF00",
+      "address": "0x004DEF00",
+      "size": 283,
+      "sha256": "7abdf5e4cb0f4d50422f0b1b70de9cb5d583f245da4a4e05223298ba178b3b80",
+      "purpose": "Queue the game settings and rule details with the host slot excluded."
     },
     {
       "name": "original_wall_destroyed_packet_4DF0A0",
@@ -16471,6 +16541,20 @@
       "purpose": "Whole original tracked-refresh root: cached byte index to declared417270 count boundary, zero and signed count>60 early returns, post-child last reload before direct frame global, signed60/count and unsigned elapsed comparison. Original execution1975contexts1999calls in each of two FPU profiles; no child-body credit."
     },
     {
+      "name": "clearPlayerMapSend_519830",
+      "address": "0x00519830",
+      "size": 60,
+      "sha256": "15701217d4c4cc7773bb8f3f6df9fe7256f3087058be603a640a3f43846440d2",
+      "purpose": "Initialize one remote map-transfer record with its slot, first block, block size and queue threshold."
+    },
+    {
+      "name": "resetMapTransferTable_519870",
+      "address": "0x00519870",
+      "size": 60,
+      "sha256": "238c13c246daf75dbb44708986049a6fc2324087c5d6e270c2b03bc67a6ad946",
+      "purpose": "Reset the shared archive and transfer counts, then initialize all 31 remote map-transfer records."
+    },
+    {
       "name": "sub_51A1F0",
       "address": "0x0051A1F0",
       "size": 755,
@@ -25097,6 +25181,13 @@
       "purpose": "32 signed int32 X/Y direction pairs indexed twice from live Door current direction by 004E9E90"
     },
     {
+      "name": "defaultFirstMap_5B6F64",
+      "address": "0x005B6F64",
+      "size": 13,
+      "sha256": "05741d74c3b338c30dbe36f8b518e9ee99590c799a83c9bf8da07940905f6c9b",
+      "purpose": "NUL-terminated filename used by the first-map loader for an empty selection."
+    },
+    {
       "name": "serverMapTransitionLiterals_5B6F74",
       "address": "0x005B6F74",
       "size": 364,
@@ -25116,6 +25207,13 @@
       "size": 8,
       "sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca",
       "purpose": "Initial signed 32-bit invalid handles for replay recording and playback."
+    },
+    {
+      "name": "replayOpcodes_5B7338",
+      "address": "0x005B7338",
+      "size": 4,
+      "sha256": "7025495db92f52a8e23d1be3b4bef373411e17d029ff759f1cb1a44a66c50caa",
+      "purpose": "Console, network packet, first map and exit markers written to the replay stream."
     },
     {
       "name": "quest_report_silver_key_type_name_4D9A3F",

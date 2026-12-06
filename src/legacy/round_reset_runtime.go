@@ -26,13 +26,14 @@ func resetRoundPlayers() int32 {
 	}
 	world.MapSend.ClearMapTransferCache_51A100()
 	noxflags.UnsetGame(noxflags.GameInitialMapLoaded)
-	broadcastGameSettings_4DEF00()
+	BroadcastGameSettings_4DEF00()
 	setServerSettingsDirty_5D5360(0)
 	return 1
 }
 
-// broadcastGameSettings_4DEF00 sends the two game settings packets at PE32 file offset 0xDEF00.
-func broadcastGameSettings_4DEF00() int32 {
+// BroadcastGameSettings_4DEF00 queues both game settings packets for remote
+// players. GAME.EXE PE32 file offset 0xDEF00.
+func BroadcastGameSettings_4DEF00() int32 {
 	settings := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
 	serverFrame := gameFrameHook()
 	gameFlags := uint32(noxflags.GetGame())
@@ -45,9 +46,9 @@ func broadcastGameSettings_4DEF00() int32 {
 	if matchTimerEnabledNative_40A220() != 0 && (GetServer().MatchCountdownOverrideActive_40A300() || gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags)) != 0) {
 		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], uint32(matchTimerRemainingMillisNative_40A230()))
 	}
-	const clients = int32(0x80 | server.HostPlayerIndex)
-	enqueueImportantPacket_4E5030(clients, unsafe.Pointer(&primary[0]), int32(len(primary)), nil, 0, server.ImportantPacketSequenced)
-	return enqueueImportantPacket_4E5030(clients, unsafe.Pointer(&details[0]), int32(len(details)), nil, 0, server.ImportantPacketSequenced)
+	const remoteRecipients = int32(server.ImportantExcludeRecipient | server.HostPlayerIndex)
+	enqueueImportantPacket_4E5030(remoteRecipients, unsafe.Pointer(&primary[0]), int32(len(primary)), nil, 0, server.ImportantPacketSequenced)
+	return enqueueImportantPacket_4E5030(remoteRecipients, unsafe.Pointer(&details[0]), int32(len(details)), nil, 0, server.ImportantPacketSequenced)
 }
 
 func Nox_xxx_servResetPlayers_4D23C0() {
@@ -55,7 +56,7 @@ func Nox_xxx_servResetPlayers_4D23C0() {
 }
 
 func Nox_xxx_netGameSettings_4DEF00() {
-	broadcastGameSettings_4DEF00()
+	BroadcastGameSettings_4DEF00()
 }
 
 func PendingMapStem_409B80() string {

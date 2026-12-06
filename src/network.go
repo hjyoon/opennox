@@ -435,17 +435,20 @@ func (s *Server) sendJoiningPlayerState_4DDB40(joiningUnit *server.Object) {
 	}
 
 	settings := gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex)
-	timeLimitMinutes := legacy.GameModeTimeLimitMinutes_40A180(noxflags.GameFlag(settings.GameFlags))
-	packet := server.GameSettingsPacket(s.Frame(), uint32(NOX_CLIENT_VERS_CODE), uint32(noxflags.GetGame()),
+	primary := server.GameSettingsPacket(s.Frame(), uint32(NOX_CLIENT_VERS_CODE), uint32(noxflags.GetGame()),
 		legacy.ServerRuleFlags_409E60(), byte(s.getServerMaxPlayers()),
-		byte(legacy.GameModeScoreLimit_40A020(settings.GameFlags)), byte(timeLimitMinutes))
-	s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, packet[:])
+		byte(legacy.GameModeScoreLimit_40A020(settings.GameFlags)),
+		byte(legacy.GameModeTimeLimitMinutes_40A180(noxflags.GameFlag(settings.GameFlags))))
+	s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.ServerMessageQueue, primary[:])
 
 	details := server.GameSettingsDetailsPacket(s.getServerName(), settings)
-	if legacy.MatchTimerEnabled_40A220() != 0 && (s.MatchCountdownOverrideActive_40A300() || timeLimitMinutes != 0) {
+	// The detail packet reads the live time limit again after the primary packet.
+	// GAME.EXE 004DDC99 (PE32 file offset 0xDDC99).
+	if legacy.MatchTimerEnabled_40A220() != 0 && (s.MatchCountdownOverrideActive_40A300() ||
+		legacy.GameModeTimeLimitMinutes_40A180(noxflags.GameFlag(settings.GameFlags)) != 0) {
 		binary.LittleEndian.PutUint32(details[server.GameSettingsDetailsRemainingMillisOffset:], legacy.MatchTimerRemainingMillis_40A230())
 	}
-	s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, details[:])
+	s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.ServerMessageQueue, details[:])
 	{
 		var announcement [server.NewPlayerPacketSize]byte
 		encodeNewPlayerAnnouncement_4DDA90(announcement[:], player)

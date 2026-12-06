@@ -32,7 +32,7 @@ import (
 var (
 	debugMainloop                       = os.Getenv("NOX_DEBUG_MAINLOOP") == "true"
 	g_v20                               bool
-	mainloopConnectResultOK             bool
+	gameConnectionAccepted_4017F5       bool   // GAME.EXE keeps the accepted connection in ESI.
 	mainloopContinue                    = true // nox_continue_mainloop_93196
 	continueMenuOrHost                  = true // nox_game_continueMenuOrHost_93200
 	initialGameplayStateSwitched_611CE0 bool   // GAME.EXE 00413809 sets the one-time transition gate.
@@ -574,7 +574,7 @@ func (s *Server) MainLoop() error {
 	//if err := initGameSession435CC0(); err != nil {
 	//	return err
 	//}
-	if err := s.InitialMapLoad(); err != nil {
+	if err := s.loadFirstServerMap_4D17F0(); err != nil {
 		return err
 	}
 	legacy.PrepareWOLServerPosting_43AA70()
@@ -602,11 +602,11 @@ func mainloopConnectOrHost() (again bool, _ error) {
 	serviceAudioDuringBlockingWork_43F140(800)
 	noxServer.Rand.Reset()
 	noxServer.SetInitialFrame()
-	if mainloopConnectResultOK {
+	if gameConnectionAccepted_4017F5 {
 		if debugMainloop {
 			log.Println("CONNECT_RESULT_OK retry")
 		}
-		err := CONNECT_RESULT_OK()
+		err := enterConnectedGameplay_4017F5()
 		return true, err
 	}
 	if noxflags.HasGame(noxflags.GameHost) {
@@ -639,7 +639,7 @@ func mainloopReset() error {
 	noxflags.UnsetGame(noxflags.GameMapChangePending | noxflags.GameMapDownloadPending)
 	serviceAudioDuringBlockingWork_43F140(300)
 	legacy.QueueMusicStop_43D990()
-	nox_xxx_replayWriteFrame_4D39B0()
+	recordReplaySessionEnd_4D39B0()
 	if noxflags.HasGame(noxflags.GameHost) {
 		legacy.Nox_xxx_servResetPlayers_4D23C0()
 	}
@@ -652,7 +652,7 @@ func mainloopReset() error {
 		}
 		return err
 	}
-	mainloopConnectResultOK = false
+	gameConnectionAccepted_4017F5 = false
 	if noxflags.HasGame(noxflags.GameHost) {
 		noxServer.closeServerSession_4D3200()
 	}
@@ -822,7 +822,7 @@ func CONNECT_OR_HOST() error {
 			return fmt.Errorf("connect to server failed: %w", err)
 		}
 	}
-	if err := CONNECT_RESULT_OK(); err != nil {
+	if err := enterConnectedGameplay_4017F5(); err != nil {
 		return fmt.Errorf("connect result: %w", err)
 	}
 	return nil
@@ -897,7 +897,7 @@ func CONNECT_RESULT_FAIL(err error) {
 		}()
 	}
 	noxflags.UnsetGame(noxflags.GameMapDownloadPending)
-	mainloopConnectResultOK = false
+	gameConnectionAccepted_4017F5 = false
 	if noxflags.HasGame(noxflags.GameHost) {
 		noxServer.closeServerSession_4D3200()
 	}
@@ -948,20 +948,23 @@ func nox_client_showConnError_43D0A0(errcode int) {
 	setModalDialogFont_44A360(1)
 }
 
-func CONNECT_RESULT_OK() error {
+// enterConnectedGameplay_4017F5 finishes initialization after the game
+// connection succeeds. GAME.EXE PE32 file offset 0x17F5.
+func enterConnectedGameplay_4017F5() error {
 	if debugMainloop {
 		log.Printf("CONNECT_RESULT_OK (%s)\n", caller(1))
 		defer func() {
 			log.Printf("CONNECT_RESULT_OK exit (%s -> %s)\n", caller(1), caller(2))
 		}()
 	}
-	mainloopConnectResultOK = true
-	if err := noxServer.nox_xxx_replayStartReadingOrSaving_4D38D0(); err != nil {
+	gameConnectionAccepted_4017F5 = true
+	if err := noxServer.prepareReplayMapStart_4D38D0(); err != nil {
 		return fmt.Errorf("nox_xxx_replayStartReadingOrSaving_4D38D0: %w", err)
 	}
 	if !noxflags.HasGame(noxflags.GameHost) {
-		noxServer.SetUpdateFunc(nil)
-	} else if !noxServer.nox_xxx_servInitialMapLoad_4D17F0() {
+		noxServer.SetGameTickHandler_43DDF0(nil)
+	} else if err := noxServer.loadFirstServerMap_4D17F0(); err != nil {
+		gameLog.Println(err)
 		return errors.New("nox_xxx_servInitialMapLoad_4D17F0 exit")
 	}
 	if !noxflags.HasGame(noxflags.GameClient) {
@@ -992,6 +995,8 @@ func CONNECT_RESULT_OK() error {
 	return nil
 }
 
+func CONNECT_RESULT_OK() error { return enterConnectedGameplay_4017F5() }
+
 const nextServerRulesPublishFrameOffset_69BAA4 = 0x69BAA4 - 0x5D4594 // GAME.EXE 0043E446 schedules the next rules publish.
 
 func publishPendingServerSettings_43E3B5() {
@@ -1002,7 +1007,7 @@ func publishPendingServerSettings_43E3B5() {
 		return
 	}
 	if legacy.ServerSettingsDirty_40A680() != 0 {
-		legacy.Nox_xxx_netGameSettings_4DEF00()
+		legacy.BroadcastGameSettings_4DEF00()
 		legacy.ClearServerSettingsDirty_40A690()
 	} else if legacy.ServerOptionsDirty_459D60() != 0 && !noxflags.HasGame(noxflags.GameMapChangePending|noxflags.GameMapDownloadPending) {
 		if legacy.ServerOptionsOpen_459DA0() != 0 {

@@ -84,15 +84,22 @@ func (s *serverMapSend) CountQueued(playerIndex ntype.PlayerInd) int {
 	return peer.ReliableInQueue(netmsg.MSG_MAP_SEND_START, netmsg.MSG_MAP_SEND_PACKET)
 }
 
-// Reset initializes the remote transfer table. GAME.EXE PE32 file offset 0x119870.
-func (s *serverMapSend) Reset() {
-	s.currentMapFilename_81B210 = ""
-	s.sourceMapPath = ""
+// ResetMapTransferTable_519870 resets the 31 remote slots and shared archive.
+// The map selection is updated when the next archive is loaded.
+// GAME.EXE PE32 file offset 0x119870.
+func (s *serverMapSend) ResetMapTransferTable_519870() {
 	s.compressedMap_81B834 = nil
 	s.activeTransfers_81B83C = 0
 	for slot := range s.playerTransfers_81B260 {
 		s.playerTransfers_81B260[slot].clearPlayerMapSend_519830(ntype.PlayerInd(slot))
 	}
+}
+
+// Reset clears the transfer table and the Go archive selection.
+func (s *serverMapSend) Reset() {
+	s.ResetMapTransferTable_519870()
+	s.currentMapFilename_81B210 = ""
+	s.sourceMapPath = ""
 }
 
 // ClearMapTransferCache_51A100 aborts active sends, then clears the cached map.

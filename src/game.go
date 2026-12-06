@@ -743,33 +743,31 @@ func nox_client_getChatMap_49FF40() string {
 	return defaultChatMap
 }
 
-func (s *Server) InitialMapLoad() error {
+// loadFirstServerMap_4D17F0 selects the first map and starts the server tick
+// after the map loads. GAME.EXE PE32 file offset 0xD17F0.
+func (s *Server) loadFirstServerMap_4D17F0() error {
 	legacy.SetUnitFreezeGate_4E79B0(0)
 	if legacy.CurrentMapFilename_409B30() == "" {
-		s.setCurrentMapFilename_409D70("tutorial.map")
+		const defaultFirstMap_5B6F64 = "tutorial.map" // GAME.EXE PE32 data offset 0x1B6F64.
+		s.setCurrentMapFilename_409D70(defaultFirstMap_5B6F64)
 	}
-	s.MapSend.Reset()
+	s.MapSend.ResetMapTransferTable_519870()
 	if err := s.loadNextServerMap_4D1860(); err != nil {
 		return err
 	}
 	if debugMainloop {
 		s.Log.Debug("gameStateFunc = nox_xxx_gameTick_4D2580_server")
 	}
-	s.SetUpdateFunc(s.tickServer_4D2580)
-	s.NetList.ResetAllInd(netlist.Kind1)
+	s.SetGameTickHandler_43DDF0(s.tickServer_4D2580)
+	s.NetList.ClearPacketQueueForAll_40EE90(netlist.ServerMessageQueue)
 	noxflags.SetGame(noxflags.GameInitialMapLoaded)
-	legacy.Nox_xxx_netGameSettings_4DEF00()
+	legacy.BroadcastGameSettings_4DEF00()
 	legacy.ClearServerSettingsDirty_40A690()
 	return nil
 }
 
-func (s *Server) nox_xxx_servInitialMapLoad_4D17F0() bool {
-	if err := s.InitialMapLoad(); err != nil {
-		gameLog.Println(err)
-		return false
-	}
-	return true
-}
+// InitialMapLoad starts the first map using the original server entry point.
+func (s *Server) InitialMapLoad() error { return s.loadFirstServerMap_4D17F0() }
 
 const (
 	// GAME.EXE 004D268E stores the end-of-round deadline in two DWORDs.
@@ -786,20 +784,20 @@ func (s *Server) tickServer_4D2580() bool {
 	tickTime := platformTicks()
 	wolListingUpdatePending := false
 	if legacy.InternetGameFlag_85B7B0() == 0 {
-		s.NetList.ResetAllInd(netlist.Kind1)
+		s.NetList.ClearPacketQueueForAll_40EE90(netlist.ServerMessageQueue)
 	} else {
 		clientUpdateInterval := serverUpdateRate_40A6C0()
 		if legacy.WOLGameListingUpdatePending_416650() != 0 && legacy.WOLState_41E2F0() == 8 {
 			wolListingUpdatePending = true
 		}
 		if clientUpdateInterval == 1 || noxflags.HasGame(noxflags.GameRoundEnded) || s.Frame()%uint32(clientUpdateInterval) == 1 {
-			s.NetList.ResetAllInd(netlist.Kind1)
+			s.NetList.ClearPacketQueueForAll_40EE90(netlist.ServerMessageQueue)
 		}
 	}
 	s.Audio.Reset()
 	s.NetStr.Update()
 	if noxflags.HasEngine(noxflags.EngineReplayRead) {
-		s.nox_xxx_replayTickMB_4D3580_net_playback(true)
+		s.playReplayFrame_4D3580(true)
 	}
 	if noxflags.HasEngine(noxflags.EngineLogBand) {
 		noxPerfmon.LogBandwidth(s.Server, s.NetStr)
@@ -1498,7 +1496,7 @@ func (s *Server) nox_xxx_netlist_4DEB50() {
 		return
 	}
 	if noxflags.HasEngine(noxflags.EngineReplayRead) {
-		s.nox_xxx_replayTickMB_4D3580_net_playback(false)
+		s.playReplayFrame_4D3580(false)
 		s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	} else if !isDedicatedServer {
 		s.NetList.HandlePacketsA(server.HostPlayerIndex, netlist.Kind0, func(data []byte) {

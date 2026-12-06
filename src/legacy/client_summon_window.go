@@ -308,18 +308,20 @@ func drawSummonCell(record *summonRecord, gridLeft, gridTop int32) {
 		renderer.DrawPointRad(image.Pt(int(centerX), int(centerY)), 9, renderer.Data().Color2())
 		renderer.DrawCircle(int(centerX), int(centerY), 9, noxcolor.RGBA5551(memmap.Int32(0x852978, 4)))
 	}
-	allyHealth := lookupAllyHealth_495020(record.netCode)
-	if allyHealth == nil {
+	// GAME.EXE 004C222D reads all three values before choosing the cage palette.
+	var currentHP, maximumHP uint16
+	var poisonMarker byte
+	if !readAllyHealthFields_495180(record.netCode, &currentHP, &maximumHP, &poisonMarker) {
 		return
 	}
 	var fillHeight int32
-	if allyHealth.maximumHP != 0 {
-		fillHeight = cellHeight * int32(allyHealth.currentHP) / int32(allyHealth.maximumHP)
+	if maximumHP != 0 {
+		fillHeight = cellHeight * int32(currentHP) / int32(maximumHP)
 	}
 	const healthBarWidth = 2 // GAME.EXE 004C228F draws along the right edge of the cell.
 	barBackgroundColor := clientRenderColors.violet
 	barFillColor := memmap.Uint32(0x85B3FC, 0x85B7A8-0x85B3FC)
-	if allyHealth.poisonMarker != 0 {
+	if poisonMarker != 0 {
 		barBackgroundColor = memmap.Uint32(0x85B3FC, 0x85B7D4-0x85B3FC)
 		barFillColor = uint32(worldWordStorage.clientHighlightColor_853BAC)
 	}

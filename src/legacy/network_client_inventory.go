@@ -101,22 +101,22 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 		return size
 	}
 
-	rawCode := binary.LittleEndian.Uint16(data[1:3])
-	code := uint32(rawCode & inventoryReportObjectCodeMask_578B30)
+	rawObjectCode := binary.LittleEndian.Uint16(data[1:3])
+	objectCode := uint32(rawObjectCode & inventoryReportObjectCodeMask_578B30)
 	word := func(offset int) uint16 { return binary.LittleEndian.Uint16(data[offset : offset+2]) }
 	switch op {
 	case netmsg.MSG_REPORT_HEALTH:
 		// GAME.EXE 004901F1 looks up the unmasked code. 00490211 expands the HP byte.
-		if IsAllyHealthTracked_4951F0(int(rawCode)) {
+		if IsAllyHealthTracked_4951F0(int(rawObjectCode)) {
 			reportedHP := uint16(data[3]) * allyHealthReportByteScale_490211
-			setAllyCurrentHP_495150(uint32(rawCode), reportedHP)
+			setAllyCurrentHP_495150(uint32(rawObjectCode), reportedHP)
 		}
 	case netmsg.MSG_REPORT_PLAYER_HEALTH:
-		guiBarStateNative(2, int32(int16(rawCode)), 0)
+		guiBarStateNative(2, int32(int16(rawObjectCode)), 0)
 	case netmsg.MSG_REPORT_ITEM_HEALTH:
-		setInventoryItemHealth_4675E0(code, word(3), word(5))
+		setInventoryItemHealth_4675E0(objectCode, word(3), word(5))
 	case netmsg.MSG_REPORT_MANA:
-		if int(code) == ClientPlayerNetCode() {
+		if int(objectCode) == ClientPlayerNetCode() {
 			guiBarStateNative(4, int32(word(3)), 0)
 		}
 	case netmsg.MSG_REPORT_ARMOR_VALUE:
@@ -124,32 +124,32 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 	case netmsg.MSG_REPORT_GOLD:
 		clientUIWords.player_gold = binary.LittleEndian.Uint32(data[1:5])
 	case netmsg.MSG_REPORT_PICKUP, netmsg.MSG_REPORT_MODIFIABLE_PICKUP:
-		clientInventoryReportPickup(op, code, data)
+		clientInventoryReportPickup(op, objectCode, data)
 	case netmsg.MSG_REPORT_DROP:
-		dropClientInventoryCode(code)
+		dropClientInventoryCode(objectCode)
 	case netmsg.MSG_REPORT_EQUIP:
-		equipClientInventoryCode(code)
+		equipClientInventoryCode(objectCode)
 	case netmsg.MSG_REPORT_DEQUIP:
-		dequipClientInventoryCode(code)
+		dequipClientInventoryCode(objectCode)
 	case netmsg.MSG_REPORT_CHARGES:
-		setInventoryItemCharges_467930(code, int32(data[3]), int32(data[4]))
+		setInventoryItemCharges_467930(objectCode, int32(data[3]), int32(data[4]))
 	case netmsg.MSG_REPORT_OBJECT_POISON:
 		// GAME.EXE 00490C15 clears the static bit before updating the ally and NPC.
 		poisonMarker := data[3]
-		if IsAllyHealthTracked_4951F0(int(code)) {
-			setAllyPoisonFlag_4950F0(code, poisonMarker)
+		if IsAllyHealthTracked_4951F0(int(objectCode)) {
+			setAllyPoisonFlag_4950F0(objectCode, poisonMarker)
 		}
-		GetServer().S().NPCs.SetPoisonFlag_49A3B0(int(code), int(poisonMarker))
+		GetServer().S().NPCs.SetPoisonFlag_49A3B0(int(objectCode), int(poisonMarker))
 	case netmsg.MSG_REPORT_TOTAL_HEALTH:
 		// GAME.EXE 00490140 compares the masked code to the local player.
 		// The ally lookup at 00490168 uses the original packet word.
-		if int(code) == ClientPlayerNetCode() {
+		if int(objectCode) == ClientPlayerNetCode() {
 			guiBarStateNative(1, int32(word(3)), int32(word(5)))
-		} else if IsAllyHealthTracked_4951F0(int(rawCode)) {
-			setAllyHealth_495120(uint32(rawCode), word(3), word(5))
+		} else if IsAllyHealthTracked_4951F0(int(rawObjectCode)) {
+			setAllyHealth_495120(uint32(rawObjectCode), word(3), word(5))
 		}
 	case netmsg.MSG_REPORT_TOTAL_MANA:
-		if int(code) == ClientPlayerNetCode() {
+		if int(objectCode) == ClientPlayerNetCode() {
 			guiBarStateNative(3, int32(word(3)), int32(word(5)))
 		}
 	}

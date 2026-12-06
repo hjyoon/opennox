@@ -19,19 +19,19 @@ func requireCreatureTrackingHighAddress48EA70(t *testing.T, dr *client.Drawable)
 func TestDecodeCreatureTrackingPackets48EA70(t *testing.T) {
 	acquire := []byte{0x6c, 0x34, 0x92, 0x78, 0x80}
 	state, ok := decodeCreatureAcquireState48EA70(acquire)
-	if !ok || state.RawCode != 0x9234 || state.Code != 0x1234 || state.TypeID != 0x78 || !state.Silent {
+	if !ok || state.RawCode != 0x9234 || state.NormalizedCode != 0x1234 || state.TypeID != 0x78 || !state.Silent {
 		t.Fatalf("acquire state = %+v, ok=%t", state, ok)
 	}
 
 	monitor := []byte{0xdb, 0x34, 0x92, 0xcd, 0xab}
 	ref, ok := decodeCreatureReference48EA70(monitor, creatureMonitorPacketSize48EA70)
-	if !ok || ref.RawCode != 0x9234 || ref.Code != 0x1234 || ref.TypeID != 0xabcd {
+	if !ok || ref.RawCode != 0x9234 || ref.NormalizedCode != 0x1234 || ref.TypeID != 0xabcd {
 		t.Fatalf("monitor state = %+v, ok=%t", ref, ok)
 	}
 
 	interesting := []byte{0xd2, 0x34, 0x12, 0x78, 0x56, 2, 3}
 	interestingState, ok := decodeInterestingIDState48EA70(interesting)
-	if !ok || interestingState.RawCode != 0x1234 || interestingState.Code != 0x1234 ||
+	if !ok || interestingState.RawCode != 0x1234 || interestingState.NormalizedCode != 0x1234 ||
 		interestingState.TypeID != 0x5678 || interestingState.MarkerAction != 2 || interestingState.MarkerReasons != 3 {
 		t.Fatalf("interesting-ID state = %+v, ok=%t", interestingState, ok)
 	}
@@ -43,11 +43,11 @@ func TestHandleCreatureTrackingNative48EA70PacketGates(t *testing.T) {
 		size    int
 		handler func([]byte, creatureTrackingHooks48EA70) int
 	}{
-		{"acquire", creatureAcquirePacketSize48EA70, handleCreatureAcquireNative48EA70},
-		{"lose", creatureLosePacketSize48EA70, handleCreatureLoseNative48EA70},
-		{"monitor", creatureMonitorPacketSize48EA70, handleCreatureMonitorNative48EA70},
-		{"unmonitor", creatureUnmonitorPacketSize48EA70, handleCreatureUnmonitorNative48EA70},
-		{"interesting-ID", interestingIDPacketSize48EA70, handleInterestingIDNative48EA70},
+		{"acquire", creatureAcquirePacketSize48EA70, handleCreatureAcquire_491759},
+		{"lose", creatureLosePacketSize48EA70, handleCreatureLose_491800},
+		{"monitor", creatureMonitorPacketSize48EA70, handleCreatureMonitor_49186D},
+		{"unmonitor", creatureUnmonitorPacketSize48EA70, handleCreatureUnmonitor_4918E4},
+		{"interesting-ID", interestingIDPacketSize48EA70, handleInterestingID_493326},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -114,7 +114,7 @@ func TestHandleCreatureAcquireNative48EA70PreservesHighAddress(t *testing.T) {
 			}
 		},
 	}
-	if got := handleCreatureAcquireNative48EA70(packet, hooks); got != len(packet) {
+	if got := handleCreatureAcquire_491759(packet, hooks); got != len(packet) {
 		t.Fatalf("consumed bytes = %d, want %d", got, len(packet))
 	}
 	if want := []string{"connected", "summon", "static", "minimap", "monitor"}; !reflect.DeepEqual(calls, want) {
@@ -163,7 +163,7 @@ func TestHandleCreatureLoseNative48EA70UsesDynamicNamespace(t *testing.T) {
 			}
 		},
 	}
-	if got := handleCreatureLoseNative48EA70(packet, hooks); got != len(packet) {
+	if got := handleCreatureLose_491800(packet, hooks); got != len(packet) {
 		t.Fatalf("consumed bytes = %d, want %d", got, len(packet))
 	}
 	if want := []string{"connected", "summon", "monitor", "dynamic", "minimap"}; !reflect.DeepEqual(calls, want) {
@@ -212,7 +212,7 @@ func TestHandleCreatureMonitorNative48EA70CreatesAtNativeWidth(t *testing.T) {
 			}
 		},
 	}
-	if got := handleCreatureMonitorNative48EA70(packet, hooks); got != len(packet) {
+	if got := handleCreatureMonitor_49186D(packet, hooks); got != len(packet) {
 		t.Fatalf("consumed bytes = %d, want %d", got, len(packet))
 	}
 	if want := []string{"connected", "static", "create", "minimap", "monitor"}; !reflect.DeepEqual(calls, want) {
@@ -251,7 +251,7 @@ func TestHandleCreatureUnmonitorNative48EA70PreservesHighAddress(t *testing.T) {
 			}
 		},
 	}
-	if got := handleCreatureUnmonitorNative48EA70(packet, hooks); got != len(packet) {
+	if got := handleCreatureUnmonitor_4918E4(packet, hooks); got != len(packet) {
 		t.Fatalf("consumed bytes = %d, want %d", got, len(packet))
 	}
 	if want := []string{"connected", "monitor", "static", "minimap"}; !reflect.DeepEqual(calls, want) {
@@ -292,7 +292,7 @@ func TestHandleInterestingIDNative48EA70AddAndRemove(t *testing.T) {
 			}
 		},
 	}
-	if got := handleInterestingIDNative48EA70(packet[:], hooks); got != len(packet) {
+	if got := handleInterestingID_493326(packet[:], hooks); got != len(packet) {
 		t.Fatalf("add consumed bytes = %d, want %d", got, len(packet))
 	}
 	if want := []string{"connected", "dynamic", "create", "add"}; !reflect.DeepEqual(calls, want) {
@@ -312,7 +312,7 @@ func TestHandleInterestingIDNative48EA70AddAndRemove(t *testing.T) {
 			t.Fatalf("minimap removal = %p/%d, want %p/2", got, flags, dr)
 		}
 	}
-	if got := handleInterestingIDNative48EA70(packet[:], hooks); got != len(packet) {
+	if got := handleInterestingID_493326(packet[:], hooks); got != len(packet) {
 		t.Fatalf("remove consumed bytes = %d, want %d", got, len(packet))
 	}
 	if want := []string{"connected", "dynamic", "remove"}; !reflect.DeepEqual(calls, want) {

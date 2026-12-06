@@ -7,11 +7,13 @@ import (
 )
 
 const (
-	allyHealthTableOffset_6F98A8  = 0x6F98A8 - 0x5D4594 // GAME.EXE 00495027 starts the lookup here.
-	allyHealthRecordStride_495037 = 0x10
-	clientAllyHealthCount         = (0x6F9AA8 - 0x6F98A8) / allyHealthRecordStride_495037
-	allyHealthSlotFree            = 0 // GAME.EXE 00494FFA finds a vacant row.
-	allyHealthSlotRegistered      = 1 // GAME.EXE 0049506A recognizes an existing registration.
+	sparkTypeTableOffset_6F9818    = 0x6F9818 - 0x5D4594 // GAME.EXE 00494F0E stores Spark at the first slot.
+	fireballTypeTableOffset_6F9840 = 0x6F9840 - 0x5D4594 // GAME.EXE 00494FA4 stores the five fireball tiers.
+	allyHealthTableOffset_6F98A8   = 0x6F98A8 - 0x5D4594 // GAME.EXE 00495027 starts the lookup here.
+	allyHealthRecordStride_495037  = 0x10
+	clientAllyHealthCount          = (0x6F9AA8 - 0x6F98A8) / allyHealthRecordStride_495037
+	allyHealthSlotFree             = 0 // GAME.EXE 00494FFA finds a vacant row.
+	allyHealthSlotRegistered       = 1 // GAME.EXE 0049506A recognizes an existing registration.
 )
 
 type clientAllyHealthRecord struct {
@@ -32,14 +34,14 @@ var (
 	_ = [1]struct{}{}[unsafe.Offsetof(clientAllyHealthRecord{}.registrationState)-0x0C]
 )
 
-func clientAllyHealthRecords() *[clientAllyHealthCount]clientAllyHealthRecord {
+func clientAllyHealthRecords_6F98A8() *[clientAllyHealthCount]clientAllyHealthRecord {
 	return (*[clientAllyHealthCount]clientAllyHealthRecord)(memmap.PtrOff(0x5D4594, allyHealthTableOffset_6F98A8))
 }
 
 // lookupAllyHealth_495020 follows the first occupied match in GAME.EXE
 // at PE32 file offset 0x095020.
 func lookupAllyHealth_495020(netCode uint32) *clientAllyHealthRecord {
-	records := clientAllyHealthRecords()
+	records := clientAllyHealthRecords_6F98A8()
 	for slotIndex := range records {
 		if record := &records[slotIndex]; record.registrationState != allyHealthSlotFree && record.netCode == netCode {
 			return record
@@ -51,7 +53,7 @@ func lookupAllyHealth_495020(netCode uint32) *clientAllyHealthRecord {
 // findFreeAllyHealthSlot_494FF0 follows the original forward scan from
 // GAME.EXE PE32 file offset 0x094FF0.
 func findFreeAllyHealthSlot_494FF0() *clientAllyHealthRecord {
-	records := clientAllyHealthRecords()
+	records := clientAllyHealthRecords_6F98A8()
 	for slotIndex := range records {
 		if record := &records[slotIndex]; record.registrationState == allyHealthSlotFree {
 			return record
@@ -61,10 +63,12 @@ func findFreeAllyHealthSlot_494FF0() *clientAllyHealthRecord {
 }
 
 func resetAllyHealthTable_4951C0() unsafe.Pointer {
-	records := clientAllyHealthRecords()
+	records := clientAllyHealthRecords_6F98A8()
 	for slotIndex := range records {
 		record := &records[slotIndex]
-		record.netCode, record.poisonMarker, record.currentHP, record.maximumHP, record.registrationState = 0, 0, 0, 0, allyHealthSlotFree
+		record.registrationState = allyHealthSlotFree
+		record.currentHP, record.maximumHP = 0, 0
+		record.poisonMarker, record.netCode = 0, 0
 	}
 	// GAME.EXE 004951E1 returns the final current-HP cursor at 006F9AAE.
 	return memmap.PtrOff(0x5D4594, allyHealthTableOffset_6F98A8+unsafe.Sizeof(*records)+unsafe.Offsetof(records[0].currentHP))
@@ -77,28 +81,34 @@ func IsAllyHealthTracked_4951F0(netCode int) bool {
 	return lookupAllyHealth_495020(uint32(netCode)) != nil
 }
 
+// LoadClientSparkTypes_494F00 populates the startup spark and fireball IDs.
 func LoadClientSparkTypes_494F00() int {
-	names := [...]string{"Spark", "BlueSpark", "YellowSpark", "CyanSpark", "GreenSpark", "Puff"}
-	things := GetClient().Cli().Things
-	for index, name := range names {
-		id := uint32(things.IndByID(name))
+	return loadClientSparkAndFireballTypes_494F00(GetClient().Cli().Things.IndByID)
+}
+
+func loadClientSparkAndFireballTypes_494F00(lookupTypeID func(string) int) int {
+	sparkNames := [...]string{"Spark", "BlueSpark", "YellowSpark", "CyanSpark", "GreenSpark", "Puff"}
+	for index, name := range sparkNames {
+		id := uint32(lookupTypeID(name))
 		if index == 1 {
 			legacyWords.blueSparkType_6F981C = legacyUint32(id)
 		} else {
-			*memmap.PtrUint32(0x5D4594, 1200772+4*uintptr(index)) = id
+			*memmap.PtrUint32(0x5D4594, sparkTypeTableOffset_6F9818+4*uintptr(index)) = id
 		}
 		if id == 0 {
 			return 0
 		}
 	}
-	for index, name := range names[:5] {
-		id := uint32(things.IndByID(name))
-		*memmap.PtrUint32(0x5D4594, 1200812+4*uintptr(index)) = id
+	// GAME.EXE 00494F95 reads the five name pointers at 005AE5C0.
+	fireballNames := [...]string{"PitifulFireball", "WeakFireball", "Fireball", "StrongFireball", "TitanFireball"}
+	for index, name := range fireballNames {
+		id := uint32(lookupTypeID(name))
+		*memmap.PtrUint32(0x5D4594, fireballTypeTableOffset_6F9840+4*uintptr(index)) = id
 		if id == 0 {
 			return 0
 		}
 	}
-	violet := things.IndByID("VioletSpark")
+	violet := lookupTypeID("VioletSpark")
 	legacyWords.violetSparkType_6F9830 = legacyUint32(violet)
 	return bool2int(violet != 0)
 }
@@ -106,7 +116,7 @@ func LoadClientSparkTypes_494F00() int {
 // registerAllyHealth_495060 reuses registrations marked 1 as in GAME.EXE at
 // PE32 file offset 0x095060. Any nonzero state occupies a slot.
 func registerAllyHealth_495060(netCode uint32, currentHP, maximumHP uint16) int32 {
-	for _, record := range clientAllyHealthRecords() {
+	for _, record := range clientAllyHealthRecords_6F98A8() {
 		if record.registrationState == allyHealthSlotRegistered && record.netCode == netCode {
 			return 1
 		}
@@ -115,8 +125,9 @@ func registerAllyHealth_495060(netCode uint32, currentHP, maximumHP uint16) int3
 	if record == nil {
 		return 0
 	}
-	record.netCode, record.poisonMarker, record.registrationState = netCode, 0, allyHealthSlotRegistered
 	record.currentHP, record.maximumHP = currentHP, maximumHP
+	record.registrationState = allyHealthSlotRegistered
+	record.poisonMarker, record.netCode = 0, netCode
 	return 1
 }
 
@@ -164,10 +175,22 @@ func UnregisterAllyHealth_4950C0(netCode int) int {
 	return int(unregisterAllyHealth_4950C0(uint32(netCode)))
 }
 
-func ReadAllyHealth_495180(netCode int) (currentHP, maximumHP int, poisoned, tracked bool) {
-	record := lookupAllyHealth_495020(uint32(netCode))
+// readAllyHealthFields_495180 writes each output before reading the next field.
+// GAME.EXE 00495199, 004951A4 and 004951AE use this order for aliased pointers.
+func readAllyHealthFields_495180(netCode uint32, currentHP, maximumHP *uint16, poisonMarker *byte) bool {
+	record := lookupAllyHealth_495020(netCode)
 	if record == nil {
-		return 0, 0, false, false
+		return false
 	}
-	return int(record.currentHP), int(record.maximumHP), record.poisonMarker != 0, true
+	*currentHP = record.currentHP
+	*maximumHP = record.maximumHP
+	*poisonMarker = record.poisonMarker
+	return true
+}
+
+func ReadAllyHealth_495180(netCode int) (currentHP, maximumHP int, poisoned, tracked bool) {
+	var current, maximum uint16
+	var poisonMarker byte
+	tracked = readAllyHealthFields_495180(uint32(netCode), &current, &maximum, &poisonMarker)
+	return int(current), int(maximum), poisonMarker != 0, tracked
 }

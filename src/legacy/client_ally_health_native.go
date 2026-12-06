@@ -45,12 +45,8 @@ func sub_495150(netCode C.int, currentHP C.short) C.int {
 
 //export sub_495180
 func sub_495180(netCode C.int, currentHP, maximumHP *C.uint16_t, poisonMarker *C.uint8_t) C.int {
-	record := lookupAllyHealth_495020(uint32(netCode))
-	if record == nil {
-		return 0
-	}
-	*currentHP, *maximumHP, *poisonMarker = C.uint16_t(record.currentHP), C.uint16_t(record.maximumHP), C.uint8_t(record.poisonMarker)
-	return 1
+	tracked := readAllyHealthFields_495180(uint32(netCode), (*uint16)(currentHP), (*uint16)(maximumHP), (*byte)(poisonMarker))
+	return C.int(bool2int(tracked))
 }
 
 //export sub_4951C0

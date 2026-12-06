@@ -17,9 +17,9 @@ const (
 )
 
 type creatureReference48EA70 struct {
-	RawCode uint16
-	Code    uint16
-	TypeID  uint16
+	RawCode        uint16 // Packet +1, including the drawable namespace bit.
+	NormalizedCode uint16 // GAME.EXE 00578B30 clears the high bit for drawable lookup.
+	TypeID         uint16
 }
 
 type creatureAcquireState48EA70 struct {
@@ -54,9 +54,9 @@ func decodeCreatureAcquireState48EA70(data []byte) (creatureAcquireState48EA70, 
 	rawType := binary.LittleEndian.Uint16(data[3:5])
 	return creatureAcquireState48EA70{
 		creatureReference48EA70: creatureReference48EA70{
-			RawCode: rawCode,
-			Code:    nox_xxx_netClearHighBit_578B30(rawCode),
-			TypeID:  nox_xxx_netClearHighBit_578B30(rawType),
+			RawCode:        rawCode,
+			NormalizedCode: nox_xxx_netClearHighBit_578B30(rawCode),
+			TypeID:         nox_xxx_netClearHighBit_578B30(rawType),
 		},
 		Silent: nox_xxx_netTestHighBit_578B70(rawType),
 	}, true
@@ -68,8 +68,8 @@ func decodeCreatureReference48EA70(data []byte, size int) (creatureReference48EA
 	}
 	rawCode := binary.LittleEndian.Uint16(data[1:3])
 	state := creatureReference48EA70{
-		RawCode: rawCode,
-		Code:    nox_xxx_netClearHighBit_578B30(rawCode),
+		RawCode:        rawCode,
+		NormalizedCode: nox_xxx_netClearHighBit_578B30(rawCode),
 	}
 	if size >= 5 {
 		state.TypeID = binary.LittleEndian.Uint16(data[3:5])
@@ -91,12 +91,12 @@ func decodeInterestingIDState48EA70(data []byte) (interestingIDState48EA70, bool
 
 func lookupCreatureDrawableNative48EA70(ref creatureReference48EA70, hooks creatureTrackingHooks48EA70) *client.Drawable {
 	if nox_xxx_netTestHighBit_578B70(ref.RawCode) {
-		return hooks.byStatic(ref.Code)
+		return hooks.byStatic(ref.NormalizedCode)
 	}
-	return hooks.byDynamic(ref.Code)
+	return hooks.byDynamic(ref.NormalizedCode)
 }
 
-func handleCreatureAcquireNative48EA70(data []byte, hooks creatureTrackingHooks48EA70) int {
+func handleCreatureAcquire_491759(data []byte, hooks creatureTrackingHooks48EA70) int {
 	state, ok := decodeCreatureAcquireState48EA70(data)
 	if !ok {
 		return -1
@@ -107,16 +107,16 @@ func handleCreatureAcquireNative48EA70(data []byte, hooks creatureTrackingHooks4
 	hooks.summonAcquire(state.RawCode, state.TypeID, state.Silent)
 	dr := lookupCreatureDrawableNative48EA70(state.creatureReference48EA70, hooks)
 	if dr == nil {
-		dr = hooks.create(state.TypeID, state.Code)
+		dr = hooks.create(state.TypeID, state.NormalizedCode)
 	}
 	if dr != nil {
 		hooks.minimapAdd(dr, ntype.MinimapMarkerObject)
 	}
-	hooks.monitorAdd(state.RawCode)
+	hooks.monitorAdd(state.RawCode) // GAME.EXE 004917E9 rereads the full packet word.
 	return creatureAcquirePacketSize48EA70
 }
 
-func handleCreatureLoseNative48EA70(data []byte, hooks creatureTrackingHooks48EA70) int {
+func handleCreatureLose_491800(data []byte, hooks creatureTrackingHooks48EA70) int {
 	state, ok := decodeCreatureReference48EA70(data, creatureLosePacketSize48EA70)
 	if !ok {
 		return -1
@@ -124,17 +124,17 @@ func handleCreatureLoseNative48EA70(data []byte, hooks creatureTrackingHooks48EA
 	if !hooks.connected() {
 		return creatureLosePacketSize48EA70
 	}
-	hooks.summonLose(state.Code, nox_xxx_netTestHighBit_578B70(state.RawCode))
-	hooks.monitorRemove(state.Code)
+	hooks.summonLose(state.NormalizedCode, nox_xxx_netTestHighBit_578B70(state.RawCode))
+	hooks.monitorRemove(state.NormalizedCode) // GAME.EXE 0049182F clears the code before unregistering it.
 	// GAME.EXE clears the high bit in the packet before this lookup, so lose
 	// notifications always address the dynamic drawable namespace.
-	if dr := hooks.byDynamic(state.Code); dr != nil {
+	if dr := hooks.byDynamic(state.NormalizedCode); dr != nil {
 		hooks.minimapRemove(dr, ntype.MinimapMarkerObject)
 	}
 	return creatureLosePacketSize48EA70
 }
 
-func handleCreatureMonitorNative48EA70(data []byte, hooks creatureTrackingHooks48EA70) int {
+func handleCreatureMonitor_49186D(data []byte, hooks creatureTrackingHooks48EA70) int {
 	state, ok := decodeCreatureReference48EA70(data, creatureMonitorPacketSize48EA70)
 	if !ok {
 		return -1
@@ -144,16 +144,16 @@ func handleCreatureMonitorNative48EA70(data []byte, hooks creatureTrackingHooks4
 	}
 	dr := lookupCreatureDrawableNative48EA70(state, hooks)
 	if dr == nil {
-		dr = hooks.create(state.TypeID, state.Code)
+		dr = hooks.create(state.TypeID, state.NormalizedCode)
 	}
 	if dr != nil {
 		hooks.minimapAdd(dr, ntype.MinimapMarkerObject)
 	}
-	hooks.monitorAdd(state.Code)
+	hooks.monitorAdd(state.NormalizedCode) // GAME.EXE 004918D3 uses the code from 00578B30.
 	return creatureMonitorPacketSize48EA70
 }
 
-func handleCreatureUnmonitorNative48EA70(data []byte, hooks creatureTrackingHooks48EA70) int {
+func handleCreatureUnmonitor_4918E4(data []byte, hooks creatureTrackingHooks48EA70) int {
 	state, ok := decodeCreatureReference48EA70(data, creatureUnmonitorPacketSize48EA70)
 	if !ok {
 		return -1
@@ -161,14 +161,14 @@ func handleCreatureUnmonitorNative48EA70(data []byte, hooks creatureTrackingHook
 	if !hooks.connected() {
 		return creatureUnmonitorPacketSize48EA70
 	}
-	hooks.monitorRemove(state.RawCode)
+	hooks.monitorRemove(state.RawCode) // GAME.EXE 00491904 rereads the full packet word.
 	if dr := lookupCreatureDrawableNative48EA70(state, hooks); dr != nil {
 		hooks.minimapRemove(dr, ntype.MinimapMarkerObject)
 	}
 	return creatureUnmonitorPacketSize48EA70
 }
 
-func handleInterestingIDNative48EA70(data []byte, hooks creatureTrackingHooks48EA70) int {
+func handleInterestingID_493326(data []byte, hooks creatureTrackingHooks48EA70) int {
 	state, ok := decodeInterestingIDState48EA70(data)
 	if !ok {
 		return -1
@@ -179,7 +179,7 @@ func handleInterestingIDNative48EA70(data []byte, hooks creatureTrackingHooks48E
 	dr := lookupCreatureDrawableNative48EA70(state.creatureReference48EA70, hooks)
 	if state.MarkerAction == ntype.MinimapMarkerAdd {
 		if dr == nil {
-			dr = hooks.create(state.TypeID, state.Code)
+			dr = hooks.create(state.TypeID, state.NormalizedCode)
 		}
 		if dr != nil {
 			hooks.minimapAdd(dr, state.MarkerReasons)
@@ -220,21 +220,21 @@ func (c *Client) creatureTrackingHooksNative48EA70() creatureTrackingHooks48EA70
 }
 
 func (c *Client) handleCreatureAcquirePacketNative48EA70(data []byte) int {
-	return handleCreatureAcquireNative48EA70(data, c.creatureTrackingHooksNative48EA70())
+	return handleCreatureAcquire_491759(data, c.creatureTrackingHooksNative48EA70())
 }
 
 func (c *Client) handleCreatureLosePacketNative48EA70(data []byte) int {
-	return handleCreatureLoseNative48EA70(data, c.creatureTrackingHooksNative48EA70())
+	return handleCreatureLose_491800(data, c.creatureTrackingHooksNative48EA70())
 }
 
 func (c *Client) handleCreatureMonitorPacketNative48EA70(data []byte) int {
-	return handleCreatureMonitorNative48EA70(data, c.creatureTrackingHooksNative48EA70())
+	return handleCreatureMonitor_49186D(data, c.creatureTrackingHooksNative48EA70())
 }
 
 func (c *Client) handleCreatureUnmonitorPacketNative48EA70(data []byte) int {
-	return handleCreatureUnmonitorNative48EA70(data, c.creatureTrackingHooksNative48EA70())
+	return handleCreatureUnmonitor_4918E4(data, c.creatureTrackingHooksNative48EA70())
 }
 
 func (c *Client) handleInterestingIDPacketNative48EA70(data []byte) int {
-	return handleInterestingIDNative48EA70(data, c.creatureTrackingHooksNative48EA70())
+	return handleInterestingID_493326(data, c.creatureTrackingHooksNative48EA70())
 }

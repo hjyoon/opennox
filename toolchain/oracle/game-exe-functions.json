@@ -1666,6 +1666,13 @@
       "purpose": "Tests the requested enchantment bit at drawable +0x7C and returns zero for a null drawable. PE32 file offset 0x0356C0."
     },
     {
+      "name": "loadStartupSparkAndFireballTypes_435D25",
+      "address": "0x00435D25",
+      "size": 5,
+      "sha256": "8139b81fdfd61e8cae6e28afe8314ec1bcca00636cbb194594a4ef97840ce8d2",
+      "purpose": "Client startup loads spark and fireball type IDs before preparing the gameplay interface. PE32 file offset 0x035D25."
+    },
+    {
       "name": "initializeClientNPCBank_435D3B",
       "address": "0x00435D3B",
       "size": 5,
@@ -1673,11 +1680,25 @@
       "purpose": "The client gameplay initializer calls the NPC bank reset. PE32 file offset 0x035D3B."
     },
     {
+      "name": "resetAllyHealthOnClientStart_435E98",
+      "address": "0x00435E98",
+      "size": 5,
+      "sha256": "2d2747fe3f24c6ca1f6850bb00a7e2ae016c05e151b944f9c7e84e293bb33530",
+      "purpose": "Reset all tracked ally records at the end of client startup. PE32 file offset 0x035E98."
+    },
+    {
       "name": "resetClientNPCBankAtTeardown_435F17",
       "address": "0x00435F17",
       "size": 5,
       "sha256": "04a4c50ffe4d975052fee8b6027758cd21b78e3cbaecde76123b59b7ab973948",
       "purpose": "The gameplay teardown calls the Optimus bank reset alias at 0049A2E0. PE32 file offset 0x035F17."
+    },
+    {
+      "name": "resetAllyHealthAtClientTeardown_435F1C",
+      "address": "0x00435F1C",
+      "size": 5,
+      "sha256": "10c608a04b6f05b93abd5dcc1faaf49ab1e6f9d5be0b3312ea6fd8d3e2a9217c",
+      "purpose": "Reset the tracked ally records after the NPC bank reset during client teardown. PE32 file offset 0x035F1C."
     },
     {
       "name": "expire_round_end_display_43638E",
@@ -3689,6 +3710,27 @@
       "purpose": "the exact MSG_OBJECT_IN_SHADOWS dispatcher block: decode the 16-bit namespace/code, find the drawable, set PE32 fields 121/120/122, then fade for one FPS or protect/remove the drawable according to options, animation state, local-player identity, and namespace"
     },
     {
+      "name": "receiveTotalHealthReport_490109",
+      "address": "0x00490109",
+      "size": 149,
+      "sha256": "196e9bb3a1bd05da7db00f801ee8817925d25cf7ff951311ffa60c13144b8593",
+      "purpose": "Gate on the client connection, compare the masked code against the local player and otherwise update current and maximum HP on a tracked raw code. PE32 file offset 0x090109."
+    },
+    {
+      "name": "receivePlayerHealthReport_49019E",
+      "address": "0x0049019E",
+      "size": 28,
+      "sha256": "5cbbd6ff3176e04c45909828268cd3ef9d3c4e5bc4e1d04d53af6f76d88cbacd",
+      "purpose": "Update the local player's current HP from a signed WORD when connected. PE32 file offset 0x09019E."
+    },
+    {
+      "name": "receiveAllyHealthReport_4901BA",
+      "address": "0x004901BA",
+      "size": 107,
+      "sha256": "92dde48af5026a51d7ced4373cc73b82840af03be02396e00e5f6d38b73af36f",
+      "purpose": "If connected and the unmasked code is tracked, expand the unsigned HP byte by two and update the current HP field. PE32 file offset 0x0901BA."
+    },
+    {
       "name": "nox_xxx_netOnPacketRecvCli_48EA70_player_died",
       "address": "0x00490646",
       "size": 224,
@@ -3724,6 +3766,13 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
     },
     {
+      "name": "receiveObjectPoisonReport_490C0E",
+      "address": "0x00490C0E",
+      "size": 79,
+      "sha256": "3439b701c24366b3f5e27b9168065f077a866deb9f251820b7265917aa5d3529",
+      "purpose": "Normalize the code, update the ally poison marker when tracked and send the same marker to the NPC bank. PE32 file offset 0x090C0E."
+    },
+    {
       "name": "nox_xxx_netOnPacketRecvCli_48EA70_report_z_plus",
       "address": "0x00491678",
       "size": 82,
@@ -3738,6 +3787,41 @@
       "purpose": "the exact MSG_REPORT_Z_MINUS dispatcher block: decode the 16-bit drawable namespace/code, resolve the PE32 drawable, negate and store the packet byte's low 16 bits at offset 104, consume four bytes, and rejoin the packet loop"
     },
     {
+      "name": "receiveCreatureAcquisition_491759",
+      "address": "0x00491759",
+      "size": 167,
+      "sha256": "bf05f6f1604c633a1846ae79a204a3abde9b0b6b0f1572b3d8aa8c7b36058112",
+      "purpose": "Separate the silent flag from the type index, notify the summon cage, find or create a drawable and register the raw object code for ally HP. PE32 file offset 0x091759."
+    },
+    {
+      "name": "receiveCreatureLoss_491800",
+      "address": "0x00491800",
+      "size": 109,
+      "sha256": "2554fc959c41251310e5f3655d5c780198ac9c0102a2df7a41cbef9f7b76ea7c",
+      "purpose": "Separate the silent flag from the raw code, notify the summon cage, unregister the normalized code and choose the dynamic marker removal path. PE32 file offset 0x091800."
+    },
+    {
+      "name": "receiveCreatureMonitor_49186D",
+      "address": "0x0049186D",
+      "size": 119,
+      "sha256": "0dd66ad4928060b0033a0a036447918ca2685cba79f04e59f1fa2ae0778c1ece",
+      "purpose": "Use the raw namespace bit to find the drawable, add its minimap marker and register the normalized object code for ally health. PE32 file offset 0x09186D."
+    },
+    {
+      "name": "receiveCreatureUnmonitor_4918E4",
+      "address": "0x004918E4",
+      "size": 69,
+      "sha256": "c9048ad4ee87920715106ee42006a7757e1886e0dcc6ab2bb01b80ec1ef239a0",
+      "purpose": "Unregister the raw object code and select the drawable namespace from its high bit. PE32 file offset 0x0918E4."
+    },
+    {
+      "name": "removeTrackedCreatureMarker_491929",
+      "address": "0x00491929",
+      "size": 32,
+      "sha256": "a930dff6015739e1c4d8b33b271373a394b4ff44c87db46ba0f7ababfeb9e9fd",
+      "purpose": "Join the creature loss and unmonitor paths, remove the object reason on a found drawable and consume three bytes. PE32 file offset 0x091929."
+    },
+    {
       "name": "client_fx_mana_bomb_cancel_492B09_arm",
       "address": "0x00492B09",
       "size": 319,
@@ -3750,6 +3834,13 @@
       "size": 212,
       "sha256": "b08b8f0e919ba196b0d3280590a342318846abc996416338fdaa9d911a1f05cc",
       "purpose": "the exact MSG_FX_SMOKE_BLAST dispatcher block: lazily resolve Smoke and Puff, spawn and activate one Smoke at signed packet coordinates with Z 20, then spawn up to six randomly offset Puffs with Z 5 through 25, consume five bytes, and rejoin the packet loop"
+    },
+    {
+      "name": "receiveInterestingObjectMarker_493326",
+      "address": "0x00493326",
+      "size": 168,
+      "sha256": "557564ba5386b91b9539a6982dc99520cbc0bbbed9c7c9cfadf2d8a2260254b7",
+      "purpose": "Select a drawable namespace from the raw code, create a drawable on add when needed and use the packet's reason mask for either marker operation. PE32 file offset 0x093326."
     },
     {
       "name": "nox_xxx_playerUnsetStatus_417530_call_4934D0",
@@ -3841,6 +3932,90 @@
       "size": 103,
       "sha256": "9902319691471ed98f9a9524b943a6396688ddfa9d264e110b6b23480c57a594",
       "purpose": "Complete original receive wrapper, including actual CALL494EAF into48EA70. Original queue return and length pointer are checked external boundaries; inherited startup control word, packet loop, complete decoder and actual RNG execute unchanged."
+    },
+    {
+      "name": "loadClientSparkAndFireballTypes_494F00",
+      "address": "0x00494F00",
+      "size": 215,
+      "sha256": "09bcdd50735b620c4fa7e7b4afdef16b0077f4ae046a94ff05893af1d7734fee",
+      "purpose": "Initialize six spark and puff slots at 006F9818, five ordered fireball IDs at 006F9840 and the violet spark at 006F9830. Stop immediately after publishing a missing ID. PE32 file offset 0x094F00."
+    },
+    {
+      "name": "initializeClientFireballTypeTable_494F93",
+      "address": "0x00494F93",
+      "size": 39,
+      "sha256": "4cc14fc1843485848b797938c031ba6c529b44f63ffaf262d9eeb6169e82115c",
+      "purpose": "Read five thing-name pointers from 005AE5C0 and publish the matching type indices at 006F9840 in tier order. PE32 file offset 0x094F93."
+    },
+    {
+      "name": "findFreeAllyHealthSlot_494FF0",
+      "address": "0x00494FF0",
+      "size": 36,
+      "sha256": "f4a491ff8b5050613ade8429bb439673291e2aafdd033579aab20db0f45fc05d",
+      "purpose": "Scan 32 records of 16 bytes for the first zero registration DWORD at record +0x0C. PE32 file offset 0x094FF0."
+    },
+    {
+      "name": "lookupAllyHealth_495020",
+      "address": "0x00495020",
+      "size": 49,
+      "sha256": "acf50f86c6527ca4aab2e485c8b9d30835ca80be05f8a4664d3a7923c61ee92e",
+      "purpose": "Match a full DWORD network code at +0x00 in the first record whose registration state at +0x0C is nonzero. PE32 file offset 0x095020."
+    },
+    {
+      "name": "registerAllyHealth_495060",
+      "address": "0x00495060",
+      "size": 81,
+      "sha256": "6e63b93315ceac988f8016bfa447dd4ba32b362b87c3df951fcc967d64256e5d",
+      "purpose": "Accept an existing record only when its state is one. Otherwise pick the first unoccupied slot and store the two health words, state one, poison zero and network code in that order. PE32 file offset 0x095060."
+    },
+    {
+      "name": "unregisterAllyHealth_4950C0",
+      "address": "0x004950C0",
+      "size": 33,
+      "sha256": "0772f93725749fbd5056ecca51650916a34fe9d452a3ae9196e6573167632829",
+      "purpose": "Find the first matching ally and clear its registration state while retaining all other fields. PE32 file offset 0x0950C0."
+    },
+    {
+      "name": "setAllyPoisonFlag_4950F0",
+      "address": "0x004950F0",
+      "size": 33,
+      "sha256": "6b45b329482b713a4368488f6c918fb5cdd93f11c4ea4ba74a2c1f4dc800ba11",
+      "purpose": "Write exactly one byte at record +0x04 when the ally is registered. PE32 file offset 0x0950F0."
+    },
+    {
+      "name": "setAllyHealth_495120",
+      "address": "0x00495120",
+      "size": 44,
+      "sha256": "31351087ce9d94ceef641c23e8ee386a65c12945a3ca8afef41608228416dcc2",
+      "purpose": "Write current and maximum HP as unsigned WORD bit patterns at +0x06 and +0x08. PE32 file offset 0x095120."
+    },
+    {
+      "name": "setAllyCurrentHP_495150",
+      "address": "0x00495150",
+      "size": 35,
+      "sha256": "0962c78f283d46082740f062eab0c03b84fc80dd6252b2095e57f3fda8a0ef21",
+      "purpose": "Write just the current HP WORD at record +0x06. PE32 file offset 0x095150."
+    },
+    {
+      "name": "readAllyHealthFields_495180",
+      "address": "0x00495180",
+      "size": 57,
+      "sha256": "c9e29333df68ea425f423dfe57db48350b148a7d3fd09cd613d223d73136dde6",
+      "purpose": "Read and store current HP, maximum HP and the poison byte in order, including reads affected by an earlier aliased output store. PE32 file offset 0x095180."
+    },
+    {
+      "name": "resetAllyHealthTable_4951C0",
+      "address": "0x004951C0",
+      "size": 34,
+      "sha256": "494597d4a65509872eb1e94a38d6f032614677e907b1459166e998cad0b6d7ee",
+      "purpose": "Clear every live field across 32 slots while preserving padding bytes +0x05 and +0x0A through +0x0B. Return the cursor at 006F9AAE. PE32 file offset 0x0951C0."
+    },
+    {
+      "name": "isAllyHealthTracked_4951F0",
+      "address": "0x004951F0",
+      "size": 20,
+      "sha256": "6559a9990348ed1ff3aea34c4131bde5aa0913611b3414398b26489e3bd575f5",
+      "purpose": "Convert the lookup result into the integer boolean returned to the packet and draw routines. PE32 file offset 0x0951F0."
     },
     {
       "name": "nox_xxx_allocClassListFriends_495980",
@@ -5747,6 +5922,20 @@
       "purpose": "Single return instruction in the display refresh sequence. PE32 file offset 0xBB9C0."
     },
     {
+      "name": "drawMonsterHealthBar_4BC080",
+      "address": "0x004BC080",
+      "size": 244,
+      "sha256": "bc1299edd0d3a43c9acc47ffe980fa231f779e63f819b5249a9d4b9dd9bad040",
+      "purpose": "Translate through the viewport, sign-extend elevation, spill and truncate the radius and vertical bounds, then draw two palette-dependent rectangles for nonzero maximum HP. PE32 file offset 0x0BC080."
+    },
+    {
+      "name": "readMonsterHealthBarVerticalBounds_4BC0B3",
+      "address": "0x004BC0B3",
+      "size": 60,
+      "sha256": "8fd3650cb568d6387855054ae0a61b9d3aeddb2d09d647e811ab79776f7e871b",
+      "purpose": "Use signed PE32 elevation at +0x68 and the float32 difference and sum of the vertical bounds at +0x60 and +0x64. PE32 file offset 0x0BC0B3."
+    },
+    {
       "name": "nox_thing_monster_gen_draw_4BC750",
       "address": "0x004BC750",
       "size": 425,
@@ -5969,6 +6158,13 @@
       "size": 5200,
       "sha256": "18397d7b9bfdad684f354898e8f23bc274501309050e20339e0b9612a133ea9d",
       "purpose": "the contiguous PE32 summon-control GUI cluster covering window construction, draw and event callbacks, command popup rendering and tooltips, four fixed 32-byte creature records, the 2-by-2 placement grid, create, repack, and removal paths, and trailing alignment through 004C31CF"
+    },
+    {
+      "name": "drawSummonCageAllyHealth_4C221A",
+      "address": "0x004C221A",
+      "size": 190,
+      "sha256": "6dae23439e525d9a318a120c606fba2c5792b42586854dd483a90f2dea2c8a3f",
+      "purpose": "Read the three ally values and draw the right-edge cage bar with its own background color and the shared normal or poisoned fill. PE32 file offset 0x0C221A."
     },
     {
       "name": "sub_4C31D0",
@@ -29078,6 +29274,97 @@
       "size": 256,
       "sha256": "704eefebbdcb8398e53390e39d81ce25c98bfcf6f786881c308ea116158b6f93",
       "purpose": "Unchanged original linear-orb square-root-table; integer lookup distance and DWORD movement, with position/delete declared checked service boundaries."
+    },
+    {
+      "name": "fireballTierNames_5AE5C0",
+      "address": "0x005AE5C0",
+      "size": 20,
+      "sha256": "8ec87cf653609782efe76b022c72af98810fe344d1c6a207361756c6caa0b240",
+      "purpose": "The five PE32 thing-name pointers read by the client fireball cache initializer. PE32 file offset 0x1AE5C0."
+    },
+    {
+      "name": "clientTypeNameSpark_5AE5D4",
+      "address": "0x005AE5D4",
+      "size": 6,
+      "sha256": "003ad0dabc2ebb7657303de6548563d4539431931702788f3332ec2915d06763",
+      "purpose": "NUL-terminated Spark thing name loaded by the client type initializer. PE32 file offset 0x1AE5D4."
+    },
+    {
+      "name": "clientTypeNameBlueSpark_5AE5DC",
+      "address": "0x005AE5DC",
+      "size": 10,
+      "sha256": "edadfabe2f837f5378ec2aec8969f6e288c176cfa70ed365f1497cbc8229d6af",
+      "purpose": "NUL-terminated BlueSpark thing name loaded by the client type initializer. PE32 file offset 0x1AE5DC."
+    },
+    {
+      "name": "clientTypeNameYellowSpark_5AE5E8",
+      "address": "0x005AE5E8",
+      "size": 12,
+      "sha256": "36be42d532dd5f51721771aa07304807d01bafe57f3b7e4b7d55bbf294d56d43",
+      "purpose": "NUL-terminated YellowSpark thing name loaded by the client type initializer. PE32 file offset 0x1AE5E8."
+    },
+    {
+      "name": "clientTypeNameCyanSpark_5AE5F4",
+      "address": "0x005AE5F4",
+      "size": 10,
+      "sha256": "5731d39507b5d38cf5ccc16057841a72fba3d56cc3aa1d3453f4041fa04b8f79",
+      "purpose": "NUL-terminated CyanSpark thing name loaded by the client type initializer. PE32 file offset 0x1AE5F4."
+    },
+    {
+      "name": "clientTypeNameGreenSpark_5AE600",
+      "address": "0x005AE600",
+      "size": 11,
+      "sha256": "da6adcf2a09729bcaf42c2e6c65d4cd8b9d44135384910068832e7c6b53476fd",
+      "purpose": "NUL-terminated GreenSpark thing name loaded by the client type initializer. PE32 file offset 0x1AE600."
+    },
+    {
+      "name": "clientTypeNamePuff_5AE60C",
+      "address": "0x005AE60C",
+      "size": 5,
+      "sha256": "2e4838844adecaf77eaac300bfc0e098d53f3dda1aeaa121fe009db0e9e7619a",
+      "purpose": "NUL-terminated Puff thing name loaded by the client type initializer. PE32 file offset 0x1AE60C."
+    },
+    {
+      "name": "clientTypeNamePitifulFireball_5AE614",
+      "address": "0x005AE614",
+      "size": 16,
+      "sha256": "ff1b34ee8560c0a59e867d6aaad28f0d817e8604c834a79feb338e69fb6fc582",
+      "purpose": "NUL-terminated PitifulFireball thing name loaded by the client type initializer. PE32 file offset 0x1AE614."
+    },
+    {
+      "name": "clientTypeNameWeakFireball_5AE624",
+      "address": "0x005AE624",
+      "size": 13,
+      "sha256": "db87828f0c0ffe4ff5a6ecb5a58d8bc3bda2edf04b252354152a15b00e57d990",
+      "purpose": "NUL-terminated WeakFireball thing name loaded by the client type initializer. PE32 file offset 0x1AE624."
+    },
+    {
+      "name": "clientTypeNameFireball_5AE634",
+      "address": "0x005AE634",
+      "size": 9,
+      "sha256": "ceefe2532b2744759e1e0b76f06afe6d9913dfc6fb159ceee981aa8942e5291e",
+      "purpose": "NUL-terminated Fireball thing name loaded by the client type initializer. PE32 file offset 0x1AE634."
+    },
+    {
+      "name": "clientTypeNameStrongFireball_5AE640",
+      "address": "0x005AE640",
+      "size": 15,
+      "sha256": "3b4f916157368b9bc1badfeab4f3dfb4ae848e1584ee82a6e41f8f2aafed1c4c",
+      "purpose": "NUL-terminated StrongFireball thing name loaded by the client type initializer. PE32 file offset 0x1AE640."
+    },
+    {
+      "name": "clientTypeNameTitanFireball_5AE650",
+      "address": "0x005AE650",
+      "size": 14,
+      "sha256": "03551b9bafeaea776a96b62aafbc2763916274b877466ed18ece2f2316abdbc6",
+      "purpose": "NUL-terminated TitanFireball thing name loaded by the client type initializer. PE32 file offset 0x1AE650."
+    },
+    {
+      "name": "clientTypeNameVioletSpark_5AE660",
+      "address": "0x005AE660",
+      "size": 12,
+      "sha256": "577cdabab49a74eec39a841f9c8ae47256549da0816f2d6cc1e893dfe45a20fb",
+      "purpose": "NUL-terminated VioletSpark thing name loaded by the client type initializer. PE32 file offset 0x1AE660."
     },
     {
       "name": "drawableEffectPoolName_5AE7D8",

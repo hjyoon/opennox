@@ -9786,6 +9786,20 @@
       "purpose": "the exact decoded direct rel32 call from MonsterGenerator damage handling to the script callback dispatcher at 00502490"
     },
     {
+      "name": "sortServerThingNames_4E29D0",
+      "address": "0x004E29D0",
+      "size": 47,
+      "sha256": "043a29062839a5418d1f1ec98ddbfc04f0ea8681264d0e45259ba96a4f71da13",
+      "purpose": "Sorts each populated server name bucket using the original CRT quicksort. PE32 file offset 0x0E29D0."
+    },
+    {
+      "name": "compareServerThingNames_4E2A00",
+      "address": "0x004E2A00",
+      "size": 29,
+      "sha256": "bb5324da18b874e7005c7016441a7bfdd2ec363b4fd1bf9016c47434ffac1411",
+      "purpose": "Dereferences the two server type pointers and compares their archive names case-insensitively. PE32 file offset 0x0E2A00."
+    },
+    {
       "name": "loadServerThings_4E2B60",
       "address": "0x004E2B60",
       "size": 1199,
@@ -9835,11 +9849,53 @@
       "purpose": "Sets default drag, mass, script callbacks, health and initial type index, scales mass by ten and records the type checksum. PE32 file offset 0x0E2D68."
     },
     {
+      "name": "populateServerThingIndices_4E2FA0",
+      "address": "0x004E2FA0",
+      "size": 58,
+      "sha256": "c1c85f1aa7cecf3d7dc79a1570d460749be7da470c437c09f2799d5e86b5c83b",
+      "purpose": "Walks the linked type definitions newest first to fill the archive index and name buckets. PE32 file offset 0x0E2FA0."
+    },
+    {
       "name": "sub_4F0640_call_4E2FF7",
       "address": "0x004E2FF7",
       "size": 5,
       "sha256": "65829666c183aa982758e9d9ab23add273dc9f984fbb5ae30253dba05da48a83",
       "purpose": "the sole exact decoded direct rel32 call from the thing-definition loader to reward definition initialization at 004F0640"
+    },
+    {
+      "name": "resetServerThingNameBuckets_4E3010",
+      "address": "0x004E3010",
+      "size": 41,
+      "sha256": "e8b36cff4cb536f71db6d99800bc13eb1fb3547dd7f778fb9889fa5e639546fd",
+      "purpose": "Clears the server bucket sizes, write counts and pointers. PE32 file offset 0x0E3010."
+    },
+    {
+      "name": "allocateServerThingNameBuckets_4E3040",
+      "address": "0x004E3040",
+      "size": 61,
+      "sha256": "8102ecbe11085848943bacf9becd9dc8c42a374bf94aed37b8fabae5a366aa99",
+      "purpose": "Allocates pointer arrays for the nonempty server name buckets. PE32 file offset 0x0E3040."
+    },
+    {
+      "name": "countServerThingName_4E3080",
+      "address": "0x004E3080",
+      "size": 29,
+      "sha256": "e251cd839a74158960756813fc5c2bd8ef157ae9d6638c33f70c472736eafb40",
+      "purpose": "Counts the archive name in the bucket selected from its first byte. PE32 file offset 0x0E3080."
+    },
+    {
+      "name": "serverThingNameBucket_4E30A0",
+      "address": "0x004E30A0",
+      "size": 45,
+      "sha256": "8d9d3cc261a0c0567ef25a4f919b29733dab0e5b2b6013bc168d87fd7ddc0339",
+      "purpose": "Maps the uppercased first byte to one of 26 letter buckets or the final nonletter bucket. PE32 file offset 0x0E30A0."
+    },
+    {
+      "name": "insertServerThingName_4E30D0",
+      "address": "0x004E30D0",
+      "size": 56,
+      "sha256": "29653e4d2518df944125bcbf30906100f0448499b8f57aec01dcef8e116e9c9e",
+      "purpose": "Appends the type pointer to the selected server name bucket. PE32 file offset 0x0E30D0."
     },
     {
       "name": "checkObjectTypeCollisionSizes_4E3110",
@@ -9882,6 +9938,20 @@
       "size": 10,
       "sha256": "b9b72924667289f67375a0dc673364452be636878da6a97490975430a932f5b8",
       "purpose": "the exact PE32 instruction comparing object-type offset 0x2C0 with InvisibleLightXfer entrypoint 0x004F5AA0 so the allocator reserves its 2572-byte transfer state"
+    },
+    {
+      "name": "lookupServerThingByName_4E3830",
+      "address": "0x004E3830",
+      "size": 74,
+      "sha256": "e1497873ad92567324fccca941dbc143cb20e0308f335255baeaa75f5e9050dc",
+      "purpose": "Searches the corresponding sorted bucket and returns the selected server type pointer. PE32 file offset 0x0E3830."
+    },
+    {
+      "name": "compareServerThingQuery_4E3880",
+      "address": "0x004E3880",
+      "size": 24,
+      "sha256": "44adccdb374e57022c77c944bf327d9d3fe220eb86f6243e058293247ef50302",
+      "purpose": "Compares the query with the archived name referenced by a server bucket entry. PE32 file offset 0x0E3880."
     },
     {
       "name": "nox_xxx_getUnitName_4E39D0",

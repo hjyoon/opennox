@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 	"sync"
-	"sync/atomic"
 	"unsafe"
 
 	"github.com/opennox/libs/log"
@@ -30,14 +29,13 @@ var (
 type ThingFieldFunc func(typ *ObjectType, file *binfile.MemFile, value string, scratch []byte) error
 
 type clientObjTypes struct {
-	highAddresses          bool
-	sm                     *strman.StringManager
-	first                  *ObjectType
-	byInd                  []*ObjectType
-	byName                 map[string]*ObjectType
-	duplicateNames         map[string]struct{}
-	resolvedDuplicateNames atomic.Pointer[map[string]*ObjectType]
-	localized              map[*ObjectType]objectTypeTextIDs
+	highAddresses  bool
+	sm             *strman.StringManager
+	first          *ObjectType
+	byInd          []*ObjectType
+	byName         map[string]*ObjectType
+	duplicateNames thingbin.DuplicateTypeNames[ObjectType]
+	localized      map[*ObjectType]objectTypeTextIDs
 }
 
 type objectTypeTextIDs struct {
@@ -196,8 +194,7 @@ func (c *clientObjTypes) Nox_things_free_44C580_B() {
 	c.first = nil
 	c.byInd = []*ObjectType{nil}
 	c.byName = make(map[string]*ObjectType)
-	c.duplicateNames = nil
-	c.resolvedDuplicateNames.Store(nil)
+	c.duplicateNames.Reset()
 }
 
 type ObjectType struct {

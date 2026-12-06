@@ -7,7 +7,6 @@ import (
 	"log/slog"
 	"math"
 	"slices"
-	"strings"
 	"unsafe"
 
 	"github.com/opennox/libs/log"
@@ -17,6 +16,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
+	"github.com/opennox/opennox/v1/internal/thingbin"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -33,12 +33,13 @@ func logUnknownHandler(name string) {
 }
 
 type serverObjTypes struct {
-	highAddresses bool
-	log           *slog.Logger
-	first         *ObjectType
-	byInd         []*ObjectType
-	byID          map[string]*ObjectType
-	crc           uint32
+	highAddresses  bool
+	log            *slog.Logger
+	first          *ObjectType
+	byInd          []*ObjectType
+	byID           map[string]*ObjectType
+	duplicateNames thingbin.DuplicateTypeNames[ObjectType]
+	crc            uint32
 
 	playerAnimFrames [][2]int // GAME.EXE 00753430. 004F9F90 reads the frame count and delay.
 	dropSoundTable   audEventDropSoundTable536AC0
@@ -586,7 +587,9 @@ func (s *serverObjTypes) finishObjectType_4E2D68(typ *ObjectType) error {
 	typ.next = s.first
 	s.first = typ
 	s.byInd = append(s.byInd, typ)
-	s.byID[strings.ToLower(typ.id)] = typ
+	key := thingbin.TypeNameKey(typ.id)
+	s.duplicateNames.RecordInsertion(key, s.byID[key] != nil)
+	s.byID[key] = typ
 	return nil
 }
 
@@ -608,6 +611,7 @@ func (s *serverObjTypes) Free() {
 	s.first = nil
 	s.byInd = []*ObjectType{nil}
 	s.byID = make(map[string]*ObjectType)
+	s.duplicateNames.Reset()
 	s.crc = 0
 }
 
@@ -648,13 +652,27 @@ func (s *serverObjTypes) ByInd(ind int) *ObjectType {
 	return s.byInd[ind]
 }
 
+// ByID uses the server name match at GAME.EXE 004E3830, PE32 file offset
+// 0x0E3830. Duplicate names use the native bucket and search order.
 func (s *serverObjTypes) ByID(id string) *ObjectType {
-	id = strings.ToLower(id)
-	return s.byID[id]
+	key := thingbin.TypeNameKey(id)
+	if s.duplicateNames.Has(key) {
+		return s.duplicateNames.Match(key, s.eachTypeName)
+	}
+	return s.byID[key]
 }
 
-func (s *serverObjTypes) IndByID(id string) int {
+func (s *serverObjTypes) eachTypeName(yield func(name string, typ *ObjectType)) {
+	// GAME.EXE 004E2FA0 through 004E2FD8 populate each bucket from the
+	// linked list beginning at the most recently loaded definition.
+	for typ := s.first; typ != nil; typ = typ.next {
+		yield(typ.id, typ)
+	}
+}
 
+// IndByID reads the selected record's archive index, as GAME.EXE 004E3AA0
+// does at PE32 file offset 0x0E3AA0.
+func (s *serverObjTypes) IndByID(id string) int {
 	typ := s.ByID(id)
 	if typ == nil {
 		return 0

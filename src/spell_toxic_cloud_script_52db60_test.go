@@ -162,7 +162,7 @@ func TestToxicCloudScriptNativeEntry52DB60(t *testing.T) {
 					}
 					s.SetFrame(704)
 					vm.ActRun()
-					if caster.WorldPosition != types.Ptf(250, 250) || vm.PopU32() != 0 {
+					if caster.WorldPosition != types.Ptf(250, 250) || vm.OperandStackDepth() != 0 {
 						t.Fatal("script timer fired before its deadline")
 					}
 					s.SetFrame(705)
@@ -181,7 +181,7 @@ func TestToxicCloudScriptNativeEntry52DB60(t *testing.T) {
 					t.Fatal("script cast changed its native caster, cache, coordinates, owner, or VM context")
 				}
 				vm.ActRun()
-				if vm.PopU32() != 0 {
+				if vm.OperandStackDepth() != 0 {
 					t.Fatal("consumed script timer fired twice")
 				}
 				t.Logf("route=%s caster=%p source=%v target=%v power=1 completed=%08x", route, caster, position.source, position.target, toxicCloudScriptReturn52DB60)

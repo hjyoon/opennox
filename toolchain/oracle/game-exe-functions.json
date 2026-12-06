@@ -18179,6 +18179,13 @@
       "purpose": "dispatch one script callback with one-shot admission, nested-call queuing, live post-call return metadata, temporary-string cleanup, queue removal, and recursive delivery of the first deferred callback"
     },
     {
+      "name": "resetCallbackOperands_502520",
+      "address": "0x00502520",
+      "size": 6,
+      "sha256": "8f3642343c2c2b56a8f7f856b0863240a1321070d08f2a95993f025781322893",
+      "purpose": "Clears the active operand count after the event callback and leaves the underlying DWORD slots intact. PE32 file offset 0x102520."
+    },
+    {
       "name": "nox_xxx_scriptCallByEventBlock_502490_padding",
       "address": "0x0050259C",
       "size": 4,
@@ -19192,6 +19199,83 @@
       "size": 16,
       "sha256": "b9df7b52324f8bc70682a535dc6ba2589c7649da0b08f904d862236902b54ed7",
       "purpose": "return whether the vote-list head is non-null and include trailing alignment"
+    },
+    {
+      "name": "findCompiledScriptByName_5071D0",
+      "address": "0x005071D0",
+      "size": 95,
+      "sha256": "ede0a0d4687a03e62b49991a7375a01337e4a88974195cf8aa5dd870ca5862ce",
+      "purpose": "Searches named compiled functions in descriptor order and returns the first case-sensitive match or minus one. PE32 file offset 0x1071D0."
+    },
+    {
+      "name": "pushScriptOperand_507230",
+      "address": "0x00507230",
+      "size": 30,
+      "sha256": "35c2eb925e842471801d13d961a496c9fcde09fbcf596bcf1b96760c1add6688",
+      "purpose": "Pushes the supplied DWORD into 00979740 using the count at 0075AE40 while the count is below 1024. PE32 file offset 0x107230."
+    },
+    {
+      "name": "popScriptOperand_507250",
+      "address": "0x00507250",
+      "size": 23,
+      "sha256": "c305c3a3cbf96e73c51e67cfd84ff6ced45f7da7aa65d7cffeb36cc55779e9a3",
+      "purpose": "Decrements a positive count before reading its DWORD and reads slot zero without changing the count when the stack is empty. PE32 file offset 0x107250."
+    },
+    {
+      "name": "readScriptInstructionWord_507270",
+      "address": "0x00507270",
+      "size": 14,
+      "sha256": "e4676a0f584c39c2aa3c857636b19a20aaeca366ffc01c71d14c13670ed4bc80",
+      "purpose": "Reads one DWORD from the instruction pointer and advances it by four bytes. PE32 file offset 0x107270."
+    },
+    {
+      "name": "runInitialMapScript_507290",
+      "address": "0x00507290",
+      "size": 117,
+      "sha256": "6058859e7844103bdcbb07beea77836410c78fab1e346c76410dba9a255d7739",
+      "purpose": "Clears builtin qualifiers, writes the four reserved global words, and calls slot one unless restoring the solo map. PE32 file offset 0x107290."
+    },
+    {
+      "name": "enterClassicFunction_507310",
+      "address": "0x00507310",
+      "size": 159,
+      "sha256": "d67ef849d8c239ab04649c11923171ea8aed778d6e6042a22c5673d069d2d9f1",
+      "purpose": "Publishes caller and trigger, pops arguments into ascending slots, saves the remaining operand depth, and dispatches the first instruction. PE32 file offset 0x107310."
+    },
+    {
+      "name": "restoreCallerOperands_50882B",
+      "address": "0x0050882B",
+      "size": 78,
+      "sha256": "3ed0a3973a3f3cd4ccf904a744a7fee49241e9048354004d226dcd36fecee4e6",
+      "purpose": "Reads the live descriptor return count, compares the expected depth, and preserves the top result over surplus temporaries. PE32 file offset 0x10882B."
+    },
+    {
+      "name": "dispatchClassicBuiltinOpcode_5089C7",
+      "address": "0x005089C7",
+      "size": 41,
+      "sha256": "abeed5a669578d6d065b2b8a75979f9782ce5309ce089df62bb41eedea0649de",
+      "purpose": "Reads the builtin operand, executes the qualified builtin, and branches to the current function's return path on status one. PE32 file offset 0x1089C7."
+    },
+    {
+      "name": "dispatchNestedScriptOpcode_5089F0",
+      "address": "0x005089F0",
+      "size": 36,
+      "sha256": "b611aa3b95e1f7730b4caab40734584742069298c2ab16185328f7954c17a5f0",
+      "purpose": "Passes the function index operand with the current caller and trigger to 00507310 and then continues dispatch. PE32 file offset 0x1089F0."
+    },
+    {
+      "name": "restoreCallerWithoutOperand_508A14",
+      "address": "0x00508A14",
+      "size": 45,
+      "sha256": "26a875ea1d2935d3fe334a931814ba313e1c59b4aa097abc04e38e36a6cd492c",
+      "purpose": "Restores the active count and supplies zero when a returning function ended with an empty stack. PE32 file offset 0x108A14."
+    },
+    {
+      "name": "classicScriptOpcodeJumpTable_508A44",
+      "address": "0x00508A44",
+      "size": 296,
+      "sha256": "a194f2c446c6db787a391f154452b243d0539c12d8fd1d01f910cbb1108b0492",
+      "purpose": "Executable-section switch table of 74 DWORD destinations including the shared return entry and separate script and builtin invoke entries. PE32 file offset 0x108A44."
     },
     {
       "name": "nox_script_callBuiltinQualified_508B70",
@@ -21103,6 +21187,13 @@
       "size": 5,
       "sha256": "a1bd4f0776100620651ca97930b814cf63b1fe49e5201c665472fa7d559ccd2a",
       "purpose": "the sole stored absolute monster-roam callback entrypoint in the Wander server script registration path"
+    },
+    {
+      "name": "nsStopScript_512C10",
+      "address": "0x00512C10",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Returns builtin status one to terminate the current compiled function. PE32 file offset 0x112C10."
     },
     {
       "name": "scriptIsWaypointOn_512CE0",
@@ -34475,6 +34566,13 @@
       "size": 4,
       "sha256": "4cd5f35c3766a203c1d1173fae97c5134fed044c4d5ad96ac40269b32841fdab",
       "purpose": "Original builtin table entry 25. PE32 file offset 0x1C30F0."
+    },
+    {
+      "name": "scriptBuiltinStopScript_5C3124",
+      "address": "0x005C3124",
+      "size": 4,
+      "sha256": "1720d8c619b5c7e0acf932c6b6c9b4a67224d8dcdf00b0dd4b4447c577171c44",
+      "purpose": "Function pointer for classic script builtin 38. PE32 file offset 0x1C3124."
     },
     {
       "name": "nox_script_IsWaypointOn_512CE0_builtin_slot",

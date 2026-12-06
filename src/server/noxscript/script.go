@@ -9,7 +9,7 @@ import (
 )
 
 func init() {
-	Register(asm.BuiltinStopScript, nsAbort)
+	Register(asm.BuiltinStopScript, nsStopScript_512C10)
 	Register(asm.BuiltinIntToString, nsIntToString)
 	Register(asm.BuiltinFloatToString, nsFloatToString)
 	Register(asm.BuiltinRandom, nsRandomInt)
@@ -40,7 +40,9 @@ func init() {
 	Register(asm.BuiltinSetHalberd, nsSetHalberd)
 }
 
-func nsAbort(_ VM) int { return 1 }
+// GAME.EXE PE32 file offset 0x112C10. The interpreter exits the current
+// function when a builtin returns one.
+func nsStopScript_512C10(_ VM) int { return 1 }
 
 func nsIntToString(s VM) int {
 	v := int(s.PopI32())

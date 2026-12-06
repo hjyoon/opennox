@@ -2,17 +2,18 @@ package server
 
 import "github.com/opennox/noxscript/ns/asm"
 
-func (s *NoxScriptVM) callBuiltin(sc *ScriptFunc, fi asm.Builtin) error {
-	if fi < 0 || fi > asm.BuiltinGetScore {
-		if s.panicCompilerCheck(fi) {
+// GAME.EXE 00508B70, PE32 file offset 0x108B70.
+func (s *NoxScriptVM) callQualifiedBuiltin_508B70(function *ScriptFunc, builtinIndex asm.Builtin) error {
+	if builtinIndex < 0 || builtinIndex > asm.BuiltinGetScore {
+		if s.panicCompilerCheck(builtinIndex) {
 			return nil
 		}
 	}
-	s.vm.nameSuffix = sc.NamePref
-	if s.builtinNeedsDPos(fi) {
-		s.vm.dpos = sc.PosOff
+	s.vm.nameSuffix = function.NamePref
+	if s.builtinNeedsDPos(builtinIndex) {
+		s.vm.dpos = function.PosOff
 	}
-	err := s.CallBuiltinNative(fi)
+	err := s.CallBuiltinNative(builtinIndex)
 	s.ResetBuiltin()
 	return err
 }

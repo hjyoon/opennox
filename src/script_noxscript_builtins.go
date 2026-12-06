@@ -1,12 +1,12 @@
 package opennox
 
 import (
-	"errors"
 	"fmt"
 
 	"github.com/opennox/noxscript/ns/asm"
 
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
 	"github.com/opennox/opennox/v1/server/noxscript"
 )
 
@@ -26,29 +26,28 @@ func hasDialogStartCallbackOperand_54297F(builtin asm.Builtin) bool {
 	return builtin == asm.BuiltinSetDialog
 }
 
-var errStopScript = errors.New("noxscript: exit")
-
-func (s *noxScript) callBuiltinNative(fi asm.Builtin) error {
-	res, ok := noxscript.CallBuiltin(s, fi)
+func (s *noxScript) callBuiltinNative(builtinIndex asm.Builtin) error {
+	status, ok := noxscript.CallBuiltin(s, builtinIndex)
 	if !ok {
-		res, ok = s.PanicScriptCall(fi)
+		status, ok = s.PanicScriptCall(builtinIndex)
 	}
 	if !ok {
-		res, ok = legacy.CallScriptBuiltin(fi)
+		status, ok = legacy.CallScriptBuiltin(builtinIndex)
 	}
 	if !ok {
-		if fi < 0 || int(fi) >= len(noxScriptBuiltins) {
-			return fmt.Errorf("noxscript: invalid builtin index: %d (%x)", fi, fi)
+		if builtinIndex < 0 || int(builtinIndex) >= len(noxScriptBuiltins) {
+			return fmt.Errorf("noxscript: invalid builtin index: %d (%x)", builtinIndex, builtinIndex)
 		}
-		res = noxScriptBuiltins[fi](s)
+		status = noxScriptBuiltins[builtinIndex](s)
 	}
-	if res != 0 {
-		if fi == asm.BuiltinStopScript {
-			return errStopScript
-		}
-		return fmt.Errorf("noxscript: builtin %v failed", fi)
+	switch status {
+	case 0:
+		return nil
+	case 1:
+		return server.ErrStopClassicScript
+	default:
+		return fmt.Errorf("noxscript: builtin %v failed", builtinIndex)
 	}
-	return nil
 }
 
 var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{

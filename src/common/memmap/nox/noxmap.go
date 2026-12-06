@@ -1149,12 +1149,12 @@ var noxMemmap = []struct {
 	{0x5D4594, 1599624, 4, "nox_script_strings_xxx"},                // 0x75AE1C
 	{0x5D4594, 1599628, 4, "dword_5d4594_1599628"},                  // 0x75AE20
 	{0x5D4594, 1599632, 4, "nox_script_strings_cnt"},                // 0x75AE24
-	{0x5D4594, 1599636, 4, "nox_script_arr_xxx_1599636"},            // 0x75AE28
-	{0x5D4594, 1599640, 4, "nox_script_count_xxx_1599640"},          // 0x75AE2C
+	{0x5D4594, 1599636, 4, "compiledScriptFunctionTable_75AE28"},   // 0x75AE28
+	{0x5D4594, 1599640, 4, "compiledScriptFunctionCount_75AE2C"},    // 0x75AE2C
 	{0x5D4594, 1599644, 4, "dword_5d4594_1599644"},                  // 0x75AE30
 	{0x5D4594, 1599652, 4, "nox_alloc_vote_1599652"},                // 0x75AE38
 	{0x5D4594, 1599656, 4, "dword_5d4594_1599656"},                  // 0x75AE3C
-	{0x5D4594, 1599660, 4, "nox_script_stack_top"},                  // 0x75AE40
+	{0x5D4594, 1599660, 4, "scriptOperandWordCount_75AE40"},         // 0x75AE40
 	{0x5D4594, 1599688, 4, "dword_5d4594_1599688"},                  // 0x75AE5C
 	{0x5D4594, 1599692, 4, "dword_5d4594_1599692"},                  // 0x75AE60
 	{0x5D4594, 1599696, 4, "dword_5d4594_1599696"},                  // 0x75AE64
@@ -1434,7 +1434,7 @@ var noxMemmap = []struct {
 	{0x973F18, 22216, 64, "scriptBuiltinSuffix_9795E0"},      // 0x9795E0
 	{0x973F18, 22536, 4, "scriptCaller_979720"},              // 0x979720
 	{0x973F18, 22540, 4, "scriptTrigger_979724"},             // 0x979724
-	{0x973F18, 22568, 4096, "nox_script_stack"},              // 0x979740
+	{0x973F18, 22568, 4096, "scriptOperandWords_979740"},     // 0x979740
 	{0x973F18, 31784, 4096, "nox_script_strings"},            // 0x97BB40
 	{0x973F18, 35884, 4, "dword_5d4594_3835312"},             // 0x97CB44
 	{0x973F18, 35920, 4, "dword_5d4594_3835348"},             // 0x97CB68

@@ -22,9 +22,12 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+// ScriptFunc holds a compiled function from the GAME.EXE table at 0075AE28.
+// Each PE32 descriptor is 0x30 bytes. Name is at +0x00, return count at +0x04,
+// argument count at +0x08, and code at +0x20.
 type ScriptFunc struct {
 	asm.FuncDef
-	Values []uint32
+	Values []uint32 // PE32 +0x1C points to this function's argument and local words.
 }
 
 func (s *ScriptFunc) Name() string {
@@ -32,19 +35,19 @@ func (s *ScriptFunc) Name() string {
 }
 
 func (s *ScriptFunc) Args() []uint32 {
-	sz := s.FuncDef.Args
-	if sz == 0 {
+	argumentCount := s.FuncDef.Args
+	if argumentCount == 0 {
 		return nil
 	}
-	return s.Values[:sz]
+	return s.Values[:argumentCount]
 }
 
 func (s *ScriptFunc) Locals() []uint32 {
-	sz := s.FuncDef.Args
-	if sz >= len(s.Values) {
+	argumentCount := s.FuncDef.Args
+	if argumentCount >= len(s.Values) {
 		return nil
 	}
-	return s.Values[sz:]
+	return s.Values[argumentCount:]
 }
 
 func (s *ScriptFunc) AllLocals() []uint32 {
@@ -64,23 +67,27 @@ type noxScriptCallback struct {
 }
 
 const (
-	noxScriptCallbackQueueCap = noxscriptqueue.Capacity
-	scriptCallbackDisabled    = 0x1 // GAME.EXE 005024A0 skips a disabled callback.
-	scriptCallbackOneShot     = 0x2 // GAME.EXE 005024B4 disables the callback before running it.
+	noxScriptCallbackQueueCap     = noxscriptqueue.Capacity
+	scriptCallbackDisabled        = 0x1 // GAME.EXE 005024A0 skips a disabled callback.
+	scriptCallbackOneShot         = 0x2 // GAME.EXE 005024B4 disables the callback before running it.
+	scriptOperandWordLimit_507235 = 1024
 )
+
+// ErrStopClassicScript is the builtin status 1 at GAME.EXE 005089E2.
+var ErrStopClassicScript = errors.New("noxscript: exit")
 
 type NoxScriptVM struct {
 	s  *Server
 	vm struct {
-		strings     []string
-		stringsBase int
-		funcs       []ScriptFunc
-		stack       []uint32
-		dpos        image.Point         // pos delta added when calling builtins
-		nameSuffix  string              // GAME.EXE 009795E0. Appended to builtin names at 005134C9.
-		caller      *Object             // GAME.EXE 00979720. Read at 00511B6D for handle -1.
-		trigger     *Object             // GAME.EXE 00979724. Read at 00511B8E for handle -2.
-		callbacks   []noxScriptCallback // GAME.EXE queue at 0075AC00 with count at 0075AD80.
+		strings             []string
+		stringsBase         int
+		funcs               []ScriptFunc        // GAME.EXE descriptor table at 0075AE28, count at 0075AE2C.
+		operandWords_979740 []uint32            // Length is the GAME.EXE operand count at 0075AE40.
+		dpos                image.Point         // GAME.EXE 009795D8 (X) and 009795DC (Y).
+		nameSuffix          string              // GAME.EXE 009795E0. Appended to builtin names at 005134C9.
+		caller              *Object             // GAME.EXE 00979720. Read at 00511B6D for handle -1.
+		trigger             *Object             // GAME.EXE 00979724. Read at 00511B8E for handle -2.
+		callbacks           []noxScriptCallback // GAME.EXE queue at 0075AC00 with count at 0075AD80.
 	}
 	timers  script.Timers
 	virtual struct {
@@ -134,12 +141,14 @@ func (s *NoxScriptVM) FuncByPref(name string) (*ScriptFunc, int) {
 	return nil, -1
 }
 
-func (s *NoxScriptVM) FuncByName(name string) (*ScriptFunc, int) {
-	scripts := s.Funcs()
-	for i := range scripts {
-		sc := &scripts[i]
-		if sc.Name() == name {
-			return sc, i
+// FuncByName finds the first case-sensitive match in the compiled table.
+// GAME.EXE 005071D0, PE32 file offset 0x1071D0.
+func (s *NoxScriptVM) FuncByName(functionName string) (*ScriptFunc, int) {
+	functions := s.Funcs()
+	for functionIndex := range functions {
+		function := &functions[functionIndex]
+		if function.Name() == functionName {
+			return function, functionIndex
 		}
 	}
 	return nil, -1
@@ -269,12 +278,8 @@ func (s *NoxScriptVM) ScriptIndexByName(name string) int {
 			return ind
 		}
 	}
-	for i, f := range s.vm.funcs {
-		if f.Name() == name {
-			return i
-		}
-	}
-	return -1
+	_, functionIndex := s.FuncByName(name)
+	return functionIndex
 }
 
 func (s *NoxScriptVM) ScriptNameByIndex(h int) string {
@@ -292,55 +297,62 @@ func (s *NoxScriptVM) Trigger() *Object {
 	return s.vm.trigger
 }
 
-func (s *NoxScriptVM) resetStack() {
-	s.vm.stack = s.vm.stack[:0]
+// resetCallbackOperands_502520 resets the count and keeps the operand slots.
+// GAME.EXE PE32 file offset 0x102520.
+func (s *NoxScriptVM) resetCallbackOperands_502520() {
+	s.vm.operandWords_979740 = s.vm.operandWords_979740[:0]
 }
 
-func (s *NoxScriptVM) scriptStackDepth() int {
-	return len(s.vm.stack)
+// OperandStackDepth reports the active DWORD count at GAME.EXE 0075AE40.
+func (s *NoxScriptVM) OperandStackDepth() int {
+	return len(s.vm.operandWords_979740)
 }
 
-func (s *NoxScriptVM) adjustStack(prev, sz int) {
-	if n := len(s.vm.stack); n != prev+sz {
-		if sz != 0 {
-			if n != 0 {
-				v := s.PopU32()
-				s.vm.stack = s.vm.stack[:prev]
-				s.PushU32(v)
-			} else {
-				s.vm.stack = s.vm.stack[:prev]
-				s.PushU32(0)
-			}
-		} else {
-			s.vm.stack = s.vm.stack[:prev]
-		}
+// restoreCallerOperands_50882B preserves the top result word when completing
+// a returning function. GAME.EXE PE32 file offset 0x10882B.
+func (s *NoxScriptVM) restoreCallerOperands_50882B(callerDepth, returnWordCount int) {
+	depth := s.OperandStackDepth()
+	if depth == callerDepth+returnWordCount {
+		return
+	}
+	var returnWord uint32
+	if returnWordCount != 0 && depth != 0 {
+		returnWord = s.PopU32()
+	}
+	s.vm.operandWords_979740 = s.vm.operandWords_979740[:callerDepth]
+	if returnWordCount != 0 {
+		s.PushU32(returnWord)
 	}
 }
 
-func (s *NoxScriptVM) stackAt(i int) uint32 {
-	if i < 0 || i >= len(s.vm.stack) {
+func (s *NoxScriptVM) stackAt(wordIndex int) uint32 {
+	if wordIndex < 0 || wordIndex >= s.OperandStackDepth() {
 		return 0
 	}
-	return s.vm.stack[i]
+	return s.vm.operandWords_979740[wordIndex]
 }
 
-func (s *NoxScriptVM) PushU32(v uint32) {
-	s.vm.stack = append(s.vm.stack, v)
+// PushU32 pushes a DWORD if a PE32 operand slot is available.
+// GAME.EXE 00507230, PE32 file offset 0x107230.
+func (s *NoxScriptVM) PushU32(word uint32) {
+	if s.OperandStackDepth() < scriptOperandWordLimit_507235 {
+		s.vm.operandWords_979740 = append(s.vm.operandWords_979740, word)
+	}
 }
 
-func (s *NoxScriptVM) PushI32(v int32) {
-	s.vm.stack = append(s.vm.stack, uint32(v))
+func (s *NoxScriptVM) PushI32(value int32) {
+	s.PushU32(uint32(value))
 }
 
-func (s *NoxScriptVM) PushF32(v float32) {
-	s.vm.stack = append(s.vm.stack, math.Float32bits(v))
+func (s *NoxScriptVM) PushF32(value float32) {
+	s.PushU32(math.Float32bits(value))
 }
 
-func (s *NoxScriptVM) PushBool(v bool) {
-	if v {
-		s.vm.stack = append(s.vm.stack, 1)
+func (s *NoxScriptVM) PushBool(value bool) {
+	if value {
+		s.PushU32(1)
 	} else {
-		s.vm.stack = append(s.vm.stack, 0)
+		s.PushU32(0)
 	}
 }
 
@@ -351,27 +363,25 @@ func (s *NoxScriptVM) NewString(str string) uint32 {
 }
 
 func (s *NoxScriptVM) PushString(str string) {
-	s.vm.stack = append(s.vm.stack, s.NewString(str))
+	s.PushU32(s.NewString(str))
 }
 
 func (s *NoxScriptVM) PopI32() int32 {
-	n := len(s.vm.stack)
-	if n == 0 {
-		return 0
-	}
-	v := s.vm.stack[n-1]
-	s.vm.stack = s.vm.stack[:n-1]
-	return int32(v)
+	return int32(s.PopU32())
 }
 
+// PopU32 pops a DWORD. At depth zero GAME.EXE 00507250 reads slot zero
+// without changing the count. PE32 file offset 0x107250.
 func (s *NoxScriptVM) PopU32() uint32 {
-	n := len(s.vm.stack)
-	if n == 0 {
-		return 0
+	if depth := s.OperandStackDepth(); depth != 0 {
+		word := s.vm.operandWords_979740[depth-1]
+		s.vm.operandWords_979740 = s.vm.operandWords_979740[:depth-1]
+		return word
 	}
-	v := s.vm.stack[n-1]
-	s.vm.stack = s.vm.stack[:n-1]
-	return v
+	if cap(s.vm.operandWords_979740) != 0 {
+		return s.vm.operandWords_979740[:1][0]
+	}
+	return 0
 }
 
 func (s *NoxScriptVM) PopF32() float32 {
@@ -472,23 +482,25 @@ func (s *NoxScriptVM) OnEvent(event script.EventType) {
 	}
 }
 
-func (s *NoxScriptVM) RunFirst(isSwitchToSolo bool) {
+// RunFirst initializes the four reserved global words and optionally runs
+// the global initializer. GAME.EXE 00507290, PE32 file offset 0x107290.
+func (s *NoxScriptVM) RunFirst(restoringSoloMap bool) {
 	s.ResetBuiltin()
-	if scripts := s.Funcs(); len(scripts) >= 2 {
-		sc := scripts[1].Values
-		tv := int32(-2)
-		sc[0] = uint32(tv)
-		tv = int32(-1)
-		sc[1] = uint32(tv)
-		sc[2] = 1
-		sc[3] = 0
-		if !isSwitchToSolo {
-			if err := s.CallByIndex(1, nil, nil); err != nil {
-				ScriptLog.Println(err)
-			}
-		}
-	} else {
+	const globalInitializerIndex = 1
+	functions := s.Funcs()
+	if len(functions) <= globalInitializerIndex || len(functions[globalInitializerIndex].Values) < 4 {
 		ScriptLog.Printf("noxscript: no init function")
+		return
+	}
+	globalValues := functions[globalInitializerIndex].Values
+	globalValues[0] = ^uint32(1) // TRIGGER, signed handle -2.
+	globalValues[1] = ^uint32(0) // CALLER, signed handle -1.
+	globalValues[2] = 1          // TRUE.
+	globalValues[3] = 0          // FALSE.
+	if !restoringSoloMap {
+		if err := s.CallByIndex(globalInitializerIndex, nil, nil); err != nil {
+			ScriptLog.Println(err)
+		}
 	}
 }
 
@@ -543,42 +555,47 @@ func (s *NoxScriptVM) SetFuncVar(fnc int, vari int, val uint32) bool {
 	return true
 }
 
-func (s *NoxScriptVM) CallFunc(fnc string, args []uint32) (uint32, error) {
-	sc, _ := s.FuncByName(fnc)
-	if sc == nil {
-		return 0, fmt.Errorf("function %q not found", fnc)
+func (s *NoxScriptVM) CallFunc(functionName string, arguments []uint32) (uint32, error) {
+	_, functionIndex := s.FuncByName(functionName)
+	if functionIndex < 0 {
+		return 0, fmt.Errorf("function %q not found", functionName)
 	}
-	return s.callFuncPtr(sc, args)
+	return s.CallFuncInd(functionIndex, arguments)
 }
 
-func (s *NoxScriptVM) CallFuncInd(fnc int, args []uint32) (uint32, error) {
-	if fnc < 0 {
+// CallFuncInd calls a compiled function with explicitly ordered arguments and
+// takes its result off the VM stack before returning to Go.
+func (s *NoxScriptVM) CallFuncInd(functionIndex int, arguments []uint32) (uint32, error) {
+	functions := s.Funcs()
+	if functionIndex < 0 || functionIndex >= len(functions) {
 		return 0, errors.New("function not found")
 	}
-	scripts := s.Funcs()
-	if fnc >= len(scripts) {
-		return 0, errors.New("function not found")
+	function := &functions[functionIndex]
+	argumentCount := function.FuncDef.Args
+	if len(arguments) != argumentCount {
+		return 0, fmt.Errorf("function %q expects %d arguments, but got %d", function.Name(), argumentCount, len(arguments))
 	}
-	sc := &scripts[fnc]
-	if sc == nil {
-		return 0, fmt.Errorf("function %d not found", fnc)
+	if argumentCount > len(function.Values) {
+		return 0, fmt.Errorf("function %q has no storage for %d arguments", function.Name(), argumentCount)
 	}
-	return s.callFuncPtr(sc, args)
+	copy(function.Args(), arguments)
+	callerDepth := s.OperandStackDepth()
+	s.vm.caller = nil
+	s.vm.trigger = nil
+	if err := s.executeClassicFunction_507310(functionIndex, function, nil, nil); err != nil {
+		return 0, err
+	}
+	if s.OperandStackDepth() == callerDepth {
+		return 0, nil
+	}
+	resultWord := s.PopU32()
+	s.vm.operandWords_979740 = s.vm.operandWords_979740[:callerDepth]
+	return resultWord, nil
 }
 
-func (s *NoxScriptVM) callFuncPtr(sc *ScriptFunc, args []uint32) (uint32, error) {
-	if sc == nil {
-		return 0, errors.New("function not found")
-	}
-	argsN := len(sc.Args())
-	if len(args) != argsN {
-		return 0, fmt.Errorf("function %q expects %d arguments, but got %d", sc.Name(), argsN, len(args))
-	}
-	err := s.callByFunc(sc, nil, nil, args)
-	return 0, err // TODO: read return value
-}
-
-func (s *NoxScriptVM) CallByIndex(index int, caller, trigger *Object) (gerr error) {
+// CallByIndex consumes arguments from the VM stack in pop order and leaves
+// the script result there. GAME.EXE 00507310, PE32 file offset 0x107310.
+func (s *NoxScriptVM) CallByIndex(functionIndex int, caller, trigger *Object) (gerr error) {
 	defer func() {
 		if r := recover(); r != nil {
 			if e, ok := r.(error); ok {
@@ -589,63 +606,57 @@ func (s *NoxScriptVM) CallByIndex(index int, caller, trigger *Object) (gerr erro
 			ScriptLog.Println("ERROR:", gerr)
 		}
 	}()
-	if cb, ok := s.virtual.funcs[index]; ok && cb.Fnc != nil {
+	if cb, ok := s.virtual.funcs[functionIndex]; ok && cb.Fnc != nil {
 		s.vm.caller = caller
 		s.vm.trigger = trigger
 		return cb.Fnc()
 	}
-	if len(s.vm.funcs) == 0 {
+	functions := s.Funcs()
+	if len(functions) == 0 {
 		return errors.New("no map script functions")
 	}
-	scripts := s.Funcs()
-	if index < 0 || index >= len(scripts) {
-		return fmt.Errorf("invalid function index: %d (%x)", index, index)
+	if functionIndex < 0 || functionIndex >= len(functions) {
+		return fmt.Errorf("invalid function index: %d (%x)", functionIndex, functionIndex)
 	}
-	sc := &scripts[index]
-
+	function := &functions[functionIndex]
 	s.vm.caller = caller
 	s.vm.trigger = trigger
 
-	args := make([]uint32, len(sc.Args()))
-	for i := range args {
-		args[i] = s.PopU32()
+	argumentSlots := function.Args()
+	for i := range argumentSlots {
+		argumentSlots[i] = s.PopU32()
 	}
-	return s.callByFunc(sc, caller, trigger, args)
+	return s.executeClassicFunction_507310(functionIndex, function, caller, trigger)
 }
 
-func (s *NoxScriptVM) callByFunc(sc *ScriptFunc, caller, trigger *Object, args []uint32) (gerr error) {
+func (s *NoxScriptVM) executeClassicFunction_507310(functionIndex int, function *ScriptFunc, caller, trigger *Object) (runErr error) {
+	callerDepth := s.OperandStackDepth() // Saved after argument pops at GAME.EXE 00507381.
 	defer func() {
 		if r := recover(); r != nil {
 			if e, ok := r.(error); ok {
-				gerr = e
+				runErr = e
 			} else {
-				gerr = fmt.Errorf("panic: %v", r)
+				runErr = fmt.Errorf("panic: %v", r)
 			}
-			ScriptLog.Println("ERROR:", gerr)
+			ScriptLog.Println("ERROR:", runErr)
+		}
+		if runErr != nil {
+			s.vm.operandWords_979740 = s.vm.operandWords_979740[:callerDepth]
 		}
 	}()
 
-	s.vm.caller = caller
-	s.vm.trigger = trigger
-
 	scripts := s.Funcs()
-
-	argsArr := sc.Args()
-	for i := range argsArr {
-		argsArr[i] = args[i]
-	}
-	entryStackDepth := s.scriptStackDepth()
-	code := sc.Code
-	readUint := func() uint32 {
-		v := code[0]
-		code = code[1:]
-		return v
+	remainingCode := function.Code // GAME.EXE 00507385 saves the initial instruction pointer.
+	readInstructionWord := func() uint32 {
+		word := remainingCode[0]
+		remainingCode = remainingCode[1:]
+		return word
 	}
 	readInt := func() int32 {
-		return int32(readUint())
+		return int32(readInstructionWord())
 	}
 	readFloat := func() float32 {
-		return math.Float32frombits(readUint())
+		return math.Float32frombits(readInstructionWord())
 	}
 	// TODO: varOffPtr and varPtr are very similar; maybe they are the same, and it's a bug?
 	varOffPtr := func(isGlobal bool, vari int32) *uint32 {
@@ -657,9 +668,9 @@ func (s *NoxScriptVM) callByFunc(sc *ScriptFunc, caller, trigger *Object, args [
 		} else if vari < 0 {
 			off := scripts[1].Vars[-vari].Offs
 			return trigger.ScriptVarPtr(off)
-		} else if len(sc.Vars) != 0 && len(sc.Values) != 0 {
-			off := sc.Vars[vari].Offs
-			return &sc.Values[off]
+		} else if len(function.Vars) != 0 && len(function.Values) != 0 {
+			off := function.Vars[vari].Offs
+			return &function.Values[off]
 		}
 		return nil
 	}
@@ -670,8 +681,8 @@ func (s *NoxScriptVM) callByFunc(sc *ScriptFunc, caller, trigger *Object, args [
 			}
 		} else if vari < 0 {
 			return trigger.ScriptVarPtr(int(-vari))
-		} else if len(sc.Values) != 0 {
-			return &sc.Values[vari]
+		} else if len(function.Values) != 0 {
+			return &function.Values[vari]
 		}
 		return nil
 	}
@@ -682,13 +693,14 @@ func (s *NoxScriptVM) callByFunc(sc *ScriptFunc, caller, trigger *Object, args [
 			}
 		} else if vari < 0 {
 			return trigger.ScriptVarPtr(int(vari - i))
-		} else if len(sc.Values) != 0 {
-			return &sc.Values[vari+i]
+		} else if len(function.Values) != 0 {
+			return &function.Values[vari+i]
 		}
 		return nil
 	}
+scriptInstructions:
 	for {
-		op := asm.Op(readUint())
+		op := asm.Op(readInstructionWord())
 		switch op {
 		case asm.OpLoadVarInt, asm.OpLoadVarString:
 			isGlobal := readInt() != 0
@@ -722,8 +734,8 @@ func (s *NoxScriptVM) callByFunc(sc *ScriptFunc, caller, trigger *Object, args [
 				def := &scripts[1].Vars[-vari]
 				sz = int32(def.Size)
 				off = int32(-def.Offs) // TODO: this doesn't look right
-			} else if len(sc.Vars) != 0 {
-				def := &sc.Vars[vari]
+			} else if len(function.Vars) != 0 {
+				def := &function.Vars[vari]
 				sz = int32(def.Size)
 				off = int32(def.Offs)
 			} else {
@@ -805,19 +817,19 @@ func (s *NoxScriptVM) callByFunc(sc *ScriptFunc, caller, trigger *Object, args [
 			s.PushI32(lhs ^ rhs)
 			continue
 		case asm.OpJump:
-			jmpi := readInt()
-			code = sc.Code[jmpi:]
+			instructionIndex := readInt()
+			remainingCode = function.Code[instructionIndex:]
 			continue
 		case asm.OpJumpIf:
-			jmpi := readInt()
+			instructionIndex := readInt()
 			if s.PopBool() {
-				code = sc.Code[jmpi:]
+				remainingCode = function.Code[instructionIndex:]
 			}
 			continue
 		case asm.OpJumpIfNot:
-			jmpi := readInt()
+			instructionIndex := readInt()
 			if !s.PopBool() {
-				code = sc.Code[jmpi:]
+				remainingCode = function.Code[instructionIndex:]
 			}
 			continue
 		case asm.OpStoreInt, asm.OpStoreString:
@@ -1088,24 +1100,33 @@ func (s *NoxScriptVM) callByFunc(sc *ScriptFunc, caller, trigger *Object, args [
 			}
 			continue
 		case asm.OpCallBuiltin:
-			fi := asm.Builtin(readInt())
-			if err := s.callBuiltin(sc, fi); err != nil {
-				return fmt.Errorf("in %q: %w", sc.Name(), err)
+			builtinIndex := asm.Builtin(readInt())
+			if err := s.callQualifiedBuiltin_508B70(function, builtinIndex); err != nil {
+				if errors.Is(err, ErrStopClassicScript) {
+					break scriptInstructions
+				}
+				return fmt.Errorf("in %q: %w", function.Name(), err)
 			}
 		case asm.OpCallScript:
-			ind := int(readInt())
-			if err := s.CallByIndex(ind, caller, trigger); err != nil {
-				return fmt.Errorf("in %q: %w", sc.Name(), err)
+			calleeIndex := int(readInt())
+			if err := s.CallByIndex(calleeIndex, caller, trigger); err != nil {
+				return fmt.Errorf("in %q: %w", function.Name(), err)
 			}
 		case asm.OpStringAdd:
 			rhs := s.PopString()
 			lhs := s.PopString()
 			s.PushString(lhs + rhs)
 		default:
-			s.adjustStack(entryStackDepth, sc.Return)
-			return nil
+			break scriptInstructions
 		}
 	}
+	// 0050882B reloads the current function table before reading the return count.
+	returnWordCount := 0
+	if liveFunctions := s.Funcs(); functionIndex < len(liveFunctions) {
+		returnWordCount = liveFunctions[functionIndex].Return
+	}
+	s.restoreCallerOperands_50882B(callerDepth, returnWordCount)
+	return nil
 }
 
 // RunScriptCallback_502490 executes or queues one NoxScript callback.
@@ -1132,18 +1153,20 @@ func (s *NoxScriptVM) RunScriptCallback_502490(callback *ScriptCallback, caller,
 	if flags&scriptCallbackOneShot != 0 {
 		callback.Flags |= scriptCallbackDisabled
 	}
-	if s.scriptStackDepth() != 0 {
+	if s.OperandStackDepth() != 0 {
 		s.queueScriptCallback_5025A0(callback, caller, trigger)
 		return resultWord
 	}
 	if err := s.CallByIndex(functionIndex, caller, trigger); err != nil {
 		ScriptLog.Println(err)
+	} else {
+		functions := s.Funcs()
+		functionIndex = int(callback.Func)
+		if functionIndex >= 0 && functionIndex < len(functions) && functions[functionIndex].Return != 0 {
+			*resultWord = s.PopU32()
+		}
 	}
-	scripts := s.Funcs()
-	if scripts[int(callback.Func)].Return != 0 {
-		*resultWord = s.PopU32()
-	}
-	s.resetStack()
+	s.resetCallbackOperands_502520()
 	s.resetCallbackStrings()
 	s.removeScriptCallback_5025E0(callback, caller, trigger)
 	if len(s.vm.callbacks) > 0 {

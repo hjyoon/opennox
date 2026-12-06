@@ -113,8 +113,8 @@ func TestScriptCallbackRaw502490ReloadsLiveReturnMetadata(t *testing.T) {
 	if out != 0 {
 		t.Fatalf("output = %#08x, want zero from live non-returning descriptor", out)
 	}
-	if len(s.vm.stack) != 0 {
-		t.Fatalf("stack length = %d, want zero", len(s.vm.stack))
+	if s.OperandStackDepth() != 0 {
+		t.Fatalf("stack length = %d, want zero", s.OperandStackDepth())
 	}
 }
 
@@ -225,7 +225,7 @@ func TestScriptCallbackRaw502490QueuesWhileStackIsBusy(t *testing.T) {
 		executed = true
 		return nil
 	}
-	s.vm.stack = []uint32{0x89abcdef}
+	s.PushU32(0x89abcdef)
 	block := ScriptCallback{Flags: 0xa5a50002, Func: 0}
 	caller := new(Object)
 	trigger := new(Object)
@@ -243,8 +243,8 @@ func TestScriptCallbackRaw502490QueuesWhileStackIsBusy(t *testing.T) {
 	if out != 0 {
 		t.Fatalf("output = %#08x, want zero", out)
 	}
-	if want := []uint32{0x89abcdef}; !reflect.DeepEqual(s.vm.stack, want) {
-		t.Fatalf("stack = %#v, want %#v", s.vm.stack, want)
+	if want := []uint32{0x89abcdef}; !reflect.DeepEqual(s.vm.operandWords_979740, want) {
+		t.Fatalf("stack = %#v, want %#v", s.vm.operandWords_979740, want)
 	}
 	if len(s.vm.callbacks) != 1 {
 		t.Fatalf("callback queue length = %d, want 1", len(s.vm.callbacks))

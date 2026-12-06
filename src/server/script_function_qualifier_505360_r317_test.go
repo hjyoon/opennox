@@ -111,7 +111,7 @@ func TestScriptQualifier505360BuiltinContextR317(t *testing.T) {
 				}
 				return nil
 			}
-			err := vm.callBuiltin(fn, asm.BuiltinMoveObject)
+			err := vm.callQualifiedBuiltin_508B70(fn, asm.BuiltinMoveObject)
 			if !called || (fail && err != sentinel) || (!fail && err != nil) {
 				t.Fatal("builtin dispatch outcome changed")
 			}

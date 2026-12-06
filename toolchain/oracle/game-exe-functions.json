@@ -21945,11 +21945,25 @@
       "purpose": "Resolves a published waypoint and pushes its unchanged Y word at PE32 +0x0C or zero. PE32 file offset 0x1135F0."
     },
     {
+      "name": "readScriptObjectDirection_513670",
+      "address": "0x00513670",
+      "size": 48,
+      "sha256": "a9eb93b445974e3d27bb9b407196852ab89cc3f30524ff3ff4a17e80f68aa636",
+      "purpose": "Resolves the object and pushes the sign-extended facing WORD at PE32 object offset 0x7C, or zero for an unresolved handle PE32 file offset 0x113670."
+    },
+    {
       "name": "moveScriptWaypoint_513700",
       "address": "0x00513700",
       "size": 71,
       "sha256": "8b2cabd1f02ee39607faca52eb5898fb32724d9da99a44b720d69cb1842d5f54",
       "purpose": "Pops Y, X and waypoint index. For a published match, adds each signed DWORD script offset in x87 and writes the two binary32 coordinates. PE32 file offset 0x113700."
+    },
+    {
+      "name": "setScriptObjectAngle_513780",
+      "address": "0x00513780",
+      "size": 79,
+      "sha256": "35d8e068b9cf6d372a090f7e3e78f362d1652970674870b99b1734d265b79e62",
+      "purpose": "Wraps the signed DWORD input modulo 256, then stores the next and current facing WORDs at object offsets 0x7E and 0x7C PE32 file offset 0x113780."
     },
     {
       "name": "nox_xxx_inventoryContains_4F78E0_call_51393B",
@@ -29302,6 +29316,20 @@
       "purpose": "Compares the absolute unspilled X and Y deltas against the binary32 512 cutoff at 00583CD4, admitting unordered and equal deltas PE32 file offset 0x113EAB."
     },
     {
+      "name": "turnScriptObjectTowardTarget_514050",
+      "address": "0x00514050",
+      "size": 91,
+      "sha256": "32457e7b6682d1d607f2e4f00f02d5edfd3abe386a09b6b5b1769b9659553fb6",
+      "purpose": "Resolves actor then target, computes the gameplay-facing angle from their coordinates, and stores both facing WORDs PE32 file offset 0x114050."
+    },
+    {
+      "name": "scriptTargetFacingVector_51407A",
+      "address": "0x0051407A",
+      "size": 30,
+      "sha256": "943b8b4b4f04c17b0fa238d378bf51b937e429cd52d6db37757a674f9aec304a",
+      "purpose": "Spills the two x87 target-minus-actor deltas as binary32 before passing their address to 00509ED0 PE32 file offset 0x11407A."
+    },
+    {
       "name": "walkScriptObjectToPosition_5140B0",
       "address": "0x005140B0",
       "size": 82,
@@ -36213,11 +36241,25 @@
       "purpose": "Classic builtin slot 64 contains the PE32 entry at 005135F0. PE32 file offset 0x1C318C."
     },
     {
+      "name": "readScriptObjectDirectionBuiltinPointer_5C3194",
+      "address": "0x005C3194",
+      "size": 4,
+      "sha256": "3f49d04cca9ad907a8778db21676b59187f50100cb204a1db70170c4884f04e8",
+      "purpose": "Classic builtin slot 66 points to 00513670 PE32 file offset 0x1C3194."
+    },
+    {
       "name": "moveScriptWaypointBuiltinPointer_5C319C",
       "address": "0x005C319C",
       "size": 4,
       "sha256": "99e1f8cc7a06e977569fff9db4b5dbcc2bd026bdd00cb82609344ffee78cc532",
       "purpose": "Classic builtin slot 68 contains the PE32 entry at 00513700. PE32 file offset 0x1C319C."
+    },
+    {
+      "name": "setScriptObjectAngleBuiltinPointer_5C31A4",
+      "address": "0x005C31A4",
+      "size": 4,
+      "sha256": "2385a638d1088461a14dfca45ced9d71137d0efc2f639df14ee4bbdec4a088f3",
+      "purpose": "Classic builtin slot 70 points to 00513780 PE32 file offset 0x1C31A4."
     },
     {
       "name": "hasScriptObjectEnchantBuiltinPointer_5C31D0",
@@ -36246,6 +36288,13 @@
       "size": 4,
       "sha256": "4aaa7d8ebefe21e43582be01b83c886893791622a59ee5b9ccc8fb82540dc92c",
       "purpose": "Classic builtin slot 87 points to 00513E80 PE32 file offset 0x1C31E8."
+    },
+    {
+      "name": "turnScriptObjectTowardTargetBuiltinPointer_5C320C",
+      "address": "0x005C320C",
+      "size": 4,
+      "sha256": "ca4660e788c32d3388a01d76cd42e982f8a164445fc47f0992a976aa4d7f145d",
+      "purpose": "Classic builtin slot 96 points to 00514050 PE32 file offset 0x1C320C."
     },
     {
       "name": "walkScriptObjectToPositionBuiltinPointer_5C3210",

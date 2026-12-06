@@ -34,9 +34,6 @@ func init() {
 	Register(asm.BuiltinMaxHealth, nsMaxHealth)
 	Register(asm.BuiltinRestoreHealth, nsRestoreHealth)
 	Register(asm.BuiltinGiveXp, nsGiveXp)
-	Register(asm.BuiltinGetDirection, nsGetDirection)
-	Register(asm.BuiltinLookWithAngle, nsLookWithAngle)
-	Register(asm.BuiltinLookAtObject, nsLookAtObject)
 	Register(asm.BuiltinLookAtDirection, lookScriptObjectInDirection_512560)
 	Register(asm.BuiltinDelete, deleteScriptObject_5128B0)
 	Register(asm.BuiltinDeleteObjectTimer, nsDeleteObjectTimer)
@@ -286,33 +283,6 @@ func nsRestoreHealth(s VM) int {
 	obj := s.PopObjectNS()
 	if obj != nil {
 		obj.RestoreHealth(val)
-	}
-	return 0
-}
-
-func nsGetDirection(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		s.PushI32(int32(obj.Direction()))
-	} else {
-		s.PushI32(0)
-	}
-	return 0
-}
-
-func nsLookWithAngle(s VM) int {
-	angle := int(s.PopI32())
-	obj := s.PopObjectNS()
-	if obj != nil {
-		obj.LookWithAngle(angle)
-	}
-	return 0
-}
-
-func nsLookAtObject(s VM) int {
-	targ := s.PopObjectNS()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		obj.LookAtObject(targ)
 	}
 	return 0
 }

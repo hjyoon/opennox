@@ -51,7 +51,7 @@ func receiveTeamDescriptor_492F51(packet []byte) {
 	}
 	colorIndex := packet[teamDescriptorColorOffset]
 	if packet[teamDescriptorNameModeOffset] != 0 {
-		title := informTeamTitle(uint32(colorIndex))
+		title := teamMaterialTitleWide_418C20(uint32(colorIndex))
 		formatWideStringArgs(name[:], title, nil, nil)
 	}
 	team := clientTeamByPacketID(packet)

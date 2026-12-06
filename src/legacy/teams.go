@@ -38,7 +38,7 @@ func nox_server_teamByXxx_418AE0(privateTeamID int32) *nox_team_t {
 
 //export nox_xxx_getTeamByID_418AB0
 func nox_xxx_getTeamByID_418AB0(teamID int32) *nox_team_t {
-	return (*nox_team_t)(GetServer().S().Teams.ByID(server.TeamID(teamID)).C())
+	return (*nox_team_t)(GetServer().S().Teams.ByID_418AB0(uint32(teamID)).C())
 }
 
 //export nox_server_teamSetFlagObject_4180D0
@@ -63,7 +63,7 @@ func nox_server_teamNext_418B60(t *nox_team_t) *nox_team_t {
 
 //export nox_server_teamTitle_418C20
 func nox_server_teamTitle_418C20(colorIndex int32) *wchar2_t {
-	return internWStr(GetServer().S().Teams.TeamTitle(server.TeamColor(colorIndex)))
+	return internWStr(GetServer().S().Teams.TeamTitle_418C20(uint32(colorIndex)))
 }
 
 //export nox_xxx_teamCreate_4186D0

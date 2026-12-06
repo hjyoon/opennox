@@ -5,11 +5,15 @@ package legacy
 */
 import "C"
 
-import "unsafe"
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
+)
 
 //export sub_495210
 func sub_495210(data *C.uint8_t) C.int {
-	return C.int(addDeathFeedMessage(unsafe.Slice((*byte)(unsafe.Pointer(data)), 11)))
+	return C.int(addDeathFeedMessage_495210(unsafe.Slice((*byte)(unsafe.Pointer(data)), server.InformDeathSize)))
 }
 
 //export sub_495430

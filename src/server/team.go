@@ -159,10 +159,16 @@ func (s *serverTeams) ByPrivateTeamID_418AE0(privateTeamID int) *Team {
 	return nil
 }
 
-func (s *serverTeams) ByID(id TeamID) *Team { // nox_xxx_getTeamByID_418AB0
-	for t := s.First(); t != nil; t = s.Next(t) {
-		if t.ID() == id {
-			return t
+func (s *serverTeams) ByID(teamID TeamID) *Team {
+	return s.ByID_418AB0(uint32(teamID))
+}
+
+// ByID_418AB0 compares the complete argument with the zero-extended ID at
+// team +0x39. GAME.EXE PE32 file offset 0x018AB0.
+func (s *serverTeams) ByID_418AB0(teamID uint32) *Team {
+	for team := s.First(); team != nil; team = s.Next(team) {
+		if uint32(team.ID()) == teamID {
+			return team
 		}
 	}
 	return nil
@@ -366,9 +372,17 @@ func (s *serverTeams) GetTeamColor(t *Team) color.Color {
 	return nil
 }
 
-func (s *serverTeams) TeamTitle(c TeamColor) string {
-	if t, ok := s.defs[c]; ok {
-		return t.Title
+func (s *serverTeams) TeamTitle(color TeamColor) string {
+	return s.TeamTitle_418C20(uint32(color))
+}
+
+// TeamTitle_418C20 matches a complete material index against the DWORD
+// keys at 00594548 and uses the localized NoTeam title for a miss.
+// GAME.EXE PE32 file offset 0x018C20.
+func (s *serverTeams) TeamTitle_418C20(materialIndex uint32) string {
+	color := TeamColor(materialIndex)
+	if definition := s.defs[color]; definition != nil && uint32(color) == materialIndex {
+		return definition.Title
 	}
 	return s.sm.GetStringInFile("NoTeam", "team.c")
 }

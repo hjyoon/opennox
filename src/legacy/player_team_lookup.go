@@ -16,16 +16,18 @@ func ClientSetPlayerNetCode(id int) {
 	clientPlayerNetCode = uint32(id)
 }
 
-func lookupPlayerByNetCode417040(id uint32) *server.Player {
+// lookupPlayerByNetCode417040 finds the first active slot with this 32-bit
+// net code and records its slot index. GAME.EXE PE32 file offset 0x017040.
+func lookupPlayerByNetCode417040(netCode uint32) *server.Player {
 	players := &GetServer().S().Players
-	for i := 0; ; i++ {
-		p := players.ByIndRaw(ntype.PlayerInd(i))
-		if p == nil {
+	for slotIndex := 0; ; slotIndex++ {
+		player := players.ByIndRaw(ntype.PlayerInd(slotIndex))
+		if player == nil {
 			return nil
 		}
-		if p.IsActive() && p.NetCodeVal == id {
-			p.PlayerInd = byte(i)
-			return p
+		if player.IsActive() && player.NetCodeVal == netCode {
+			player.PlayerInd = byte(slotIndex)
+			return player
 		}
 	}
 }

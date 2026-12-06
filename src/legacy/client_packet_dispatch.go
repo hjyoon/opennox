@@ -8,7 +8,7 @@ import (
 
 func Nox_xxx_netOnPacketRecvCli_48EA70_switch(playerIndex ntype.PlayerInd, op netmsg.Op, data []byte) int {
 	if op == netmsg.MSG_INFORM {
-		return clientInformPacket(data)
+		return receiveClientInform_4C9BF0(data)
 	}
 	if size, handled := clientProgressPacket(op, data); handled {
 		return size

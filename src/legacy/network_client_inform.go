@@ -4,14 +4,19 @@ import (
 	"bytes"
 	"encoding/binary"
 
+	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
-const informStringsFile = `C:\NoxPost\src\client\Network\inform.c`
+const (
+	informStringsFile_5B44D8 = `C:\NoxPost\src\client\Network\inform.c`
+	informNoticeVolume       = 100 // GAME.EXE 004C9F7B and the other flag sound call sites.
+)
 
-var informPacketSizeBySubtype = [...]uint8{
+// Fixed return sizes of the handlers selected by the jump table at 004CA4D8.
+var clientInformPacketSizes = [...]uint8{
 	server.InformSpellResult:      server.InformSingleValueSize,
 	server.InformSpellCastSuccess: server.InformSingleValueSize,
 	server.InformAbilityResult:    server.InformSingleValueSize,
@@ -36,163 +41,181 @@ var informPacketSizeBySubtype = [...]uint8{
 	server.InformQuestStage:       server.InformSingleValueSize,
 }
 
-type informText struct {
-	key   string
-	line  int32
-	sound int32
+type informPlayerNotice struct {
+	messageKey string
+	soundID    sound.ID
 }
 
-var informPlayerText = [...]informText{
-	server.InformPlayerTimeout:    {"netserv.c:PlayerTimeout", 147, 0},
-	server.InformFlagRetrieved:    {"objcoll.c:FlagRetrieveNotice", 164, int32(sound.SoundFlagRespawn)},
-	server.InformFlagCaptured:     {"objcoll.c:FlagCaptureNotice", 196, int32(sound.SoundFlagCapture)},
-	server.InformFlagPickedUp:     {"objcoll.c:FlagPickupNotice", 213, int32(sound.SoundFlagPickup)},
-	server.InformFlagDropped:      {"drop.c:FlagDropNotice", 230, int32(sound.SoundFlagDrop)},
-	server.InformPlayerExited:     {"objcoll.c:PlayerExited", 247, 0},
-	server.InformPlayerExitedWarp: {"objcoll.c:PlayerExitedWarp", 265, 0},
-	server.InformSecretFound:      {"GeneralPrint:SecretFoundOther", 90, 0},
+var informPlayerNotices = [...]informPlayerNotice{
+	server.InformPlayerTimeout:    {messageKey: "netserv.c:PlayerTimeout"},
+	server.InformFlagRetrieved:    {messageKey: "objcoll.c:FlagRetrieveNotice", soundID: sound.SoundFlagRespawn},
+	server.InformFlagCaptured:     {messageKey: "objcoll.c:FlagCaptureNotice", soundID: sound.SoundFlagCapture},
+	server.InformFlagPickedUp:     {messageKey: "objcoll.c:FlagPickupNotice", soundID: sound.SoundFlagPickup},
+	server.InformFlagDropped:      {messageKey: "drop.c:FlagDropNotice", soundID: sound.SoundFlagDrop},
+	server.InformPlayerExited:     {messageKey: "objcoll.c:PlayerExited"},
+	server.InformPlayerExitedWarp: {messageKey: "objcoll.c:PlayerExitedWarp"},
+	server.InformSecretFound:      {messageKey: "GeneralPrint:SecretFoundOther"},
 }
 
-var informEffectText = [...]informText{
-	{"atckexec.c:PlayerStunned", 27, 0},
-	{"atckexec.c:PlayerConfused", 31, 0},
-	{"atckexec.c:PlayerPoisoned", 35, 0},
-	{"player.c:TooHeavy", 39, 0},
+// These condition values index the separate jump table at 004CA530.
+var informConditionNoticeKeys = [...]string{
+	"atckexec.c:PlayerStunned",
+	"atckexec.c:PlayerConfused",
+	"atckexec.c:PlayerPoisoned",
+	"player.c:TooHeavy",
 }
 
-func informString(key string, _ int32) *uint16 {
-	return loadLocalizedString(key, informStringsFile)
-}
-
-func informPrintTemplate(format, name, team *uint16) {
+func printFormattedInformNotice(key string, firstText, secondText *uint16) {
 	var text [256]uint16
-	formatWideStringArgs(text[:], format, name, team)
+	template := loadLocalizedString(key, informStringsFile_5B44D8)
+	formatWideStringArgs(text[:], template, firstText, secondText)
 	printCenteredText445490(&text[0])
 }
 
-func informPrint(key string, line int32, name, team *uint16) {
-	informPrintTemplate(informString(key, line), name, team)
-}
-
-// GAME.EXE 004C9BF0 (PE32 file offset 0xC9BF0) dispatches MSG_INFORM and
-// returns the consumed packet size to the client network loop.
-func clientInformPacket(data []byte) int {
-	if len(data) < server.InformFirstValueOffset || int(data[server.InformSubtypeOffset]) >= len(informPacketSizeBySubtype) {
+// receiveClientInform_4C9BF0 dispatches MSG_INFORM and returns the number
+// of consumed bytes to the network loop at 00491D35. PE32 file offset 0x0C9BF0.
+func receiveClientInform_4C9BF0(packet []byte) int {
+	if len(packet) < server.InformFirstValueOffset {
 		return 0
 	}
-	subtype := data[server.InformSubtypeOffset]
-	size := int(informPacketSizeBySubtype[subtype])
+	subtype := packet[server.InformSubtypeOffset]
+	if int(subtype) >= len(clientInformPacketSizes) {
+		return 0
+	}
 	if subtype == server.InformSign {
-		if len(data) <= server.InformSignKeyOffset {
-			return 0
-		}
-		end := bytes.IndexByte(data[server.InformSignKeyOffset:], 0)
-		if end < 0 {
-			return 0
-		}
-		size = server.InformSignKeyOffset + end + 1
-		if GameGetPlayState() == 3 {
-			key := string(data[server.InformSignKeyOffset : size-1])
-			if data[server.InformSignSpeakerOffset] != 0 {
-				value := informString(key, 397)
-				informPrint("use.c:SignSays", 396, value, nil)
-			} else {
-				printLocalizedCenterMessage(key, informStringsFile)
-			}
-		}
-		return size
+		return receiveSignInformNotice_4CA42F(packet)
 	}
-	if len(data) < size {
+	packetSize := int(clientInformPacketSizes[subtype])
+	if len(packet) < packetSize {
 		return 0
 	}
-	var value uint32
-	if size >= server.InformSingleValueSize {
-		value = binary.LittleEndian.Uint32(data[server.InformFirstValueOffset:server.InformSingleValueSize])
+	readWordAt := func(offset int) uint32 {
+		return binary.LittleEndian.Uint32(packet[offset:packetSize])
 	}
 	switch subtype {
 	case server.InformSpellResult:
-		GetClient().SpellResult4FB0B0(value)
+		status := readWordAt(server.InformFirstValueOffset)
+		GetClient().SpellResult4FB0B0(status)
 	case server.InformSpellCastSuccess:
-		title := spellTitleWide(int(int32(value)))
-		informPrint("plyrspel.c:SpellCastSuccess", 117, title, nil)
+		spellID := int32(readWordAt(server.InformFirstValueOffset))
+		spellTitle := spellTitleWide(int(spellID))
+		printFormattedInformNotice("plyrspel.c:SpellCastSuccess", spellTitle, nil)
 	case server.InformAbilityResult:
-		GetClient().AbilityResult4FB960(value)
+		status := readWordAt(server.InformFirstValueOffset)
+		GetClient().AbilityResult4FB960(status)
 	case server.InformPlayerTimeout, server.InformFlagRetrieved, server.InformFlagCaptured, server.InformFlagPickedUp,
 		server.InformFlagDropped, server.InformPlayerExited, server.InformPlayerExitedWarp, server.InformSecretFound:
-		player := lookupPlayerByNetCode417040(value)
+		playerNetCode := readWordAt(server.InformFirstValueOffset)
+		player := lookupPlayerByNetCode417040(playerNetCode)
 		if player == nil {
-			return size
+			return packetSize
 		}
-		var team *uint16
-		if size == server.InformTwoValueSize {
-			materialIndex := binary.LittleEndian.Uint32(data[server.InformSecondValueOffset:server.InformTwoValueSize])
-			team = informTeamTitle(materialIndex)
+		var flagTitle *uint16
+		if packetSize == server.InformTwoValueSize {
+			flagMaterialIndex := readWordAt(server.InformSecondValueOffset)
+			flagTitle = teamMaterialTitleWide_418C20(flagMaterialIndex)
 		}
-		message := informPlayerText[subtype]
-		informPrint(message.key, message.line, &player.NameFinal[0], team)
-		if message.sound != 0 {
-			Nox_xxx_clientPlaySoundSpecial_452D80(sound.ID(message.sound), 100)
+		notice := informPlayerNotices[subtype]
+		printFormattedInformNotice(notice.messageKey, &player.NameFinal[0], flagTitle)
+		if notice.soundID != 0 {
+			Nox_xxx_clientPlaySoundSpecial_452D80(notice.soundID, informNoticeVolume)
 		}
 	case server.InformFlagRespawned:
-		title := informTeamTitle(value)
-		informPrint("update.c:FlagRespawnNotice", 179, title, nil)
-		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundFlagRespawn, 100)
+		flagMaterialIndex := readWordAt(server.InformFirstValueOffset)
+		flagTitle := teamMaterialTitleWide_418C20(flagMaterialIndex)
+		printFormattedInformNotice("update.c:FlagRespawnNotice", flagTitle, nil)
+		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundFlagRespawn, informNoticeVolume)
 	case server.InformFlagBallGoal:
-		scoringTeamID := binary.LittleEndian.Uint32(data[server.InformSecondValueOffset:server.InformTwoValueSize])
-		scoringTeam := GetServer().S().Teams.ByID(server.TeamID(scoringTeamID))
-		scoringPlayer := lookupPlayerByNetCode417040(value)
-		if scoringTeam != nil {
-			if scoringPlayer == nil {
-				informPrint("objcoll.c:FlagBallUnknownNotice", 374, scoringTeam.NameUTF16(), nil)
-			} else {
-				informPrint("objcoll.c:FlagBallNotice", 365, &scoringPlayer.NameFinal[0], scoringTeam.NameUTF16())
-			}
+		scoringTeamID := readWordAt(server.InformSecondValueOffset)
+		scoringTeam := GetServer().S().Teams.ByID_418AB0(scoringTeamID)
+		scoringPlayerNetCode := readWordAt(server.InformFirstValueOffset)
+		scoringPlayer := lookupPlayerByNetCode417040(scoringPlayerNetCode)
+		if scoringTeam == nil {
+			return packetSize
+		}
+		if scoringPlayer == nil {
+			printFormattedInformNotice("objcoll.c:FlagBallUnknownNotice", scoringTeam.NameUTF16(), nil)
+		} else {
+			printFormattedInformNotice("objcoll.c:FlagBallNotice", &scoringPlayer.NameFinal[0], scoringTeam.NameUTF16())
 		}
 	case server.InformCrownPickedUp, server.InformCrownDropped:
-		player := lookupPlayerByNetCode417040(value)
-		teamID := binary.LittleEndian.Uint32(data[server.InformSecondValueOffset:server.InformTwoValueSize])
-		team := GetServer().S().Teams.ByID(server.TeamID(teamID))
+		playerNetCode := readWordAt(server.InformFirstValueOffset)
+		player := lookupPlayerByNetCode417040(playerNetCode)
+		teamID := readWordAt(server.InformSecondValueOffset)
+		team := GetServer().S().Teams.ByID_418AB0(teamID)
 		if player == nil {
-			return size
+			return packetSize
 		}
 		if subtype == server.InformCrownPickedUp {
 			if team == nil {
-				informPrint("pickup.c:PickUpCrown", 343, &player.NameFinal[0], nil)
+				printFormattedInformNotice("pickup.c:PickUpCrown", &player.NameFinal[0], nil)
 			} else {
-				informPrint("pickup.c:PickUpTeamCrown", 334, &player.NameFinal[0], team.NameUTF16())
+				printFormattedInformNotice("pickup.c:PickUpTeamCrown", &player.NameFinal[0], team.NameUTF16())
 			}
 		} else if team == nil {
-			informPrint("drop.c:DropCrown", 312, &player.NameFinal[0], nil)
+			printFormattedInformNotice("drop.c:DropCrown", &player.NameFinal[0], nil)
 		} else {
-			informPrint("drop.c:DropTeamCrown", 303, &player.NameFinal[0], team.NameUTF16())
+			printFormattedInformNotice("drop.c:DropTeamCrown", &player.NameFinal[0], team.NameUTF16())
 		}
 	case server.InformObservationMode:
-		printLocalizedCenterMessage("Netserv.c:InObservationMode", informStringsFile)
-		if value != 0 {
-			printLocalizedCenterMessage("Netserv.c:PressJump", informStringsFile)
+		printLocalizedCenterMessage("Netserv.c:InObservationMode", informStringsFile_5B44D8)
+		showJumpPrompt := readWordAt(server.InformFirstValueOffset) != 0
+		if showJumpPrompt {
+			printLocalizedCenterMessage("Netserv.c:PressJump", informStringsFile_5B44D8)
 		}
 	case server.InformPlayerCondition:
-		if value < uint32(len(informEffectText)) {
-			message := informEffectText[value]
-			printLocalizedCenterMessage(message.key, informStringsFile)
+		condition := readWordAt(server.InformFirstValueOffset)
+		if condition < uint32(len(informConditionNoticeKeys)) {
+			printLocalizedCenterMessage(informConditionNoticeKeys[condition], informStringsFile_5B44D8)
 		}
 	case server.InformPlayerDeath:
-		addDeathFeedMessage(data[:server.InformDeathSize])
+		addDeathFeedMessage_495210(packet[:packetSize])
 	case server.InformWrongTeam:
-		title := informTeamTitle(value)
-		informPrint("pickup.c:WrongTeam", 105, title, nil)
+		flagMaterialIndex := readWordAt(server.InformFirstValueOffset)
+		flagTitle := teamMaterialTitleWide_418C20(flagMaterialIndex)
+		printFormattedInformNotice("pickup.c:WrongTeam", flagTitle, nil)
 	case server.InformClassChanged:
-		message := informString("Noxworld.c:ErrChangedClass", 51)
-		title := informString("guiserv.c:Notice", 50)
-		OpenModalDialog_449A10(nil, alloc.GoString16(title), alloc.GoString16(message), 33, nil, nil)
+		message := loadLocalizedString("Noxworld.c:ErrChangedClass", informStringsFile_5B44D8)
+		title := loadLocalizedString("guiserv.c:Notice", informStringsFile_5B44D8)
+		flags := gui.DialogOKButton | gui.DialogCloseOnResponse // 004C9CD5.
+		OpenModalDialog_449A10(nil, alloc.GoString16(title), alloc.GoString16(message), flags, nil, nil)
 	case server.InformQuestStage:
+		targetStage := int32(readWordAt(server.InformFirstValueOffset))
+		stageTemplate := loadLocalizedString("GeneralPrint:AdvanceToStage1", informStringsFile_5B44D8)
 		var text [256]uint16
-		formatWithArgs(&text[0], 0x3fffffff, informString("GeneralPrint:AdvanceToStage1", 281), formatArguments{values: []formatValue{{number: int32(value)}}})
-		informPrint("use.c:SignSays", 282, &text[0], nil)
+		values := [...]formatValue{{number: targetStage}}
+		formatWithArgs(&text[0], uintptr(len(text)-1), stageTemplate, formatArguments{values: values[:]})
+		printFormattedInformNotice("use.c:SignSays", &text[0], nil)
 	}
-	return size
+	return packetSize
 }
 
-func informTeamTitle(materialIndex uint32) *uint16 {
-	return alloc.InternCString16(GetServer().S().Teams.TeamTitle(server.TeamColor(int32(materialIndex))))
+// receiveSignInformNotice_4CA42F consumes the terminated string key even
+// outside active play. The byte at packet +0x02 selects the SignSays template.
+// GAME.EXE PE32 file offset 0x0CA42F.
+func receiveSignInformNotice_4CA42F(packet []byte) int {
+	if len(packet) <= server.InformSignKeyOffset {
+		return 0
+	}
+	keyField := packet[server.InformSignKeyOffset:]
+	keyLength := bytes.IndexByte(keyField, 0)
+	if keyLength < 0 {
+		return 0
+	}
+	packetSize := server.InformSignKeyOffset + keyLength + 1
+	const activePlayState = 3 // Compared against the 004356B0 result at 004CA447.
+	if GameGetPlayState() == activePlayState {
+		key := string(keyField[:keyLength])
+		if packet[server.InformSignSpeakerOffset] == 0 {
+			printLocalizedCenterMessage(key, informStringsFile_5B44D8)
+		} else {
+			signText := loadLocalizedString(key, informStringsFile_5B44D8)
+			printFormattedInformNotice("use.c:SignSays", signText, nil)
+		}
+	}
+	return packetSize
+}
+
+func teamMaterialTitleWide_418C20(materialIndex uint32) *uint16 {
+	return alloc.InternCString16(GetServer().S().Teams.TeamTitle_418C20(materialIndex))
 }

@@ -20,6 +20,13 @@ import (
 const (
 	deathFeedCapacity  = 100
 	deathFeedRowHeight = 36
+
+	informDeathAttackerOffset   = 0x02 // GAME.EXE 00495279 reads the attacking player's code.
+	informDeathAssistantOffset  = 0x04 // GAME.EXE 00495289.
+	informDeathVictimOffset     = 0x06 // GAME.EXE 00495295.
+	informDeathSourceOffset     = 0x08 // GAME.EXE 00495247 remaps projectile types in this word.
+	informDeathSourceKindOffset = 0x0A // GAME.EXE 00495239 reads the source category.
+	deathFeedWeaponSourceKind   = 1
 )
 
 const (
@@ -41,33 +48,38 @@ var (
 	deathFeedNameEscapes  = strings.NewReplacer("%%", "%", "%!", "!")
 )
 
-func addDeathFeedMessage(packet []byte) int32 {
-	index := worldWordStorage.deathFeedWriteIndex_6FA410
-	next := (index + 1) % deathFeedCapacity
-	if next == worldWordStorage.deathFeedOldestIndex_6FA414 {
+// addDeathFeedMessage_495210 normalizes the packet's weapon type and records
+// the death before printing it. GAME.EXE PE32 file offset 0x095210.
+func addDeathFeedMessage_495210(packet []byte) int32 {
+	writeIndex := worldWordStorage.deathFeedWriteIndex_6FA410
+	nextIndex := (writeIndex + 1) % deathFeedCapacity
+	if nextIndex == worldWordStorage.deathFeedOldestIndex_6FA414 {
 		worldWordStorage.deathFeedOldestIndex_6FA414 = (worldWordStorage.deathFeedOldestIndex_6FA414 + 1) % deathFeedCapacity
 	}
-	read := binary.LittleEndian.Uint16
-	if packet[10] == 1 {
-		switch uint32(read(packet[8:10])) {
+	readNetCode := binary.LittleEndian.Uint16
+	sourceKind := packet[informDeathSourceKindOffset]
+	sourceField := packet[informDeathSourceOffset:informDeathSourceKindOffset]
+	if sourceKind == deathFeedWeaponSourceKind {
+		switch uint32(binary.LittleEndian.Uint16(sourceField)) {
 		case memmap.Uint32(0x5D4594, deathFeedArcherBoltTypeOffset_6FA418):
-			binary.LittleEndian.PutUint16(packet[8:10], memmap.Uint16(0x5D4594, deathFeedCrossbowTypeOffset_6FA424))
+			binary.LittleEndian.PutUint16(sourceField, memmap.Uint16(0x5D4594, deathFeedCrossbowTypeOffset_6FA424))
 		case memmap.Uint32(0x5D4594, deathFeedArcherArrowTypeOffset_6FA41C):
-			binary.LittleEndian.PutUint16(packet[8:10], memmap.Uint16(0x5D4594, deathFeedBowTypeOffset_6FA420))
+			binary.LittleEndian.PutUint16(sourceField, memmap.Uint16(0x5D4594, deathFeedBowTypeOffset_6FA420))
 		}
 	}
 	ring := memmap.PtrT[[deathFeedCapacity]deathFeedEntry](0x5D4594, deathFeedRingOffset_6F9AA8)
-	ring[index] = deathFeedEntry{
-		attacker:  uint32(read(packet[2:4])),
-		assistant: uint32(read(packet[4:6])),
-		victim:    uint32(read(packet[6:8])),
-		weapon:    uint32(read(packet[8:10])),
-		kind:      uint32(packet[10]),
+	entry := &ring[writeIndex]
+	*entry = deathFeedEntry{
+		attacker:  uint32(readNetCode(packet[informDeathAttackerOffset:])),
+		assistant: uint32(readNetCode(packet[informDeathAssistantOffset:])),
+		victim:    uint32(readNetCode(packet[informDeathVictimOffset:])),
+		weapon:    uint32(binary.LittleEndian.Uint16(sourceField)),
+		kind:      uint32(sourceKind),
 		frame:     gameFrame(),
 	}
-	worldWordStorage.deathFeedWriteIndex_6FA410 = next
-	words := [4]uint16{0, uint16(ring[index].attacker), uint16(ring[index].assistant), uint16(ring[index].victim)}
-	return printDeathFeedMessage(&words)
+	worldWordStorage.deathFeedWriteIndex_6FA410 = nextIndex
+	consolePacketPrefix := [4]uint16{0, uint16(entry.attacker), uint16(entry.assistant), uint16(entry.victim)}
+	return printDeathFeedMessage_4952E0(&consolePacketPrefix)
 }
 
 func drawDeathFeed() int32 {
@@ -160,7 +172,7 @@ func drawDeathFeedEntry(entry *deathFeedEntry) uintptr {
 func deathFeedIcon(entry *deathFeedEntry) *noxrender.Image {
 	var icon noxrender.ImageHandle
 	switch entry.kind {
-	case 1:
+	case deathFeedWeaponSourceKind:
 		thing := GetClient().Cli().Things.TypeByInd(int(entry.weapon))
 		if thing != nil {
 			if thing.ObjClass.HasAny(object.ClassWeapon | object.ClassWand) {
@@ -218,14 +230,16 @@ func deathMessagePlayer(code uint16) *server.Player {
 	return lookupPlayerByNetCode417040(uint32(code))
 }
 
-func printDeathFeedMessage(words *[4]uint16) int32 {
+// printDeathFeedMessage_4952E0 formats the names from the first four words of
+// the death packet. GAME.EXE PE32 file offset 0x0952E0.
+func printDeathFeedMessage_4952E0(packetPrefix *[4]uint16) int32 {
 	const path = `C:\NoxPost\src\client\Network\deathmsg.c`
 	const attackerKey = "die.c:LocalizeAttacker"
 	var attacker [128]uint16
-	if player := deathMessagePlayer(words[1]); player != nil {
+	if player := deathMessagePlayer(packetPrefix[informDeathAttackerOffset/2]); player != nil {
 		format := loadLocalizedString(attackerKey, path)
 		formatWideStringArgs(attacker[:], format, &player.NameFinal[0], nil)
-		if player := deathMessagePlayer(words[2]); player != nil {
+		if player := deathMessagePlayer(packetPrefix[informDeathAssistantOffset/2]); player != nil {
 			n := slices.Index(attacker[:], 0)
 			formatWideStringArgs(attacker[n:], alloc.InternCString16(" + %s"), &player.NameFinal[0], nil)
 		}
@@ -235,7 +249,7 @@ func printDeathFeedMessage(words *[4]uint16) int32 {
 		formatWideStringArgs(attacker[:], format, nasty, nil)
 	}
 	var victim [64]uint16
-	if player := deathMessagePlayer(words[3]); player != nil {
+	if player := deathMessagePlayer(packetPrefix[informDeathVictimOffset/2]); player != nil {
 		format := loadLocalizedString("die.c:LocalizeVictim", path)
 		formatWideStringArgs(victim[:], format, &player.NameFinal[0], nil)
 	}

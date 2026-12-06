@@ -35,6 +35,13 @@
       "purpose": "advance uint32 CRT state by 214013*x+2531011 modulo 2^32 and return bits16..30"
     },
     {
+      "name": "formatLegacyWideText_40202F",
+      "address": "0x0040202F",
+      "size": 111,
+      "sha256": "ec66fd52ee0371b709da9b38be83dc41ba3541ec027016cc9c502a12b181a195",
+      "purpose": "Initializes the wide CRT stream for the supplied output buffer and writes the two-byte terminator after formatting. PE32 file offset 0x00202F."
+    },
+    {
       "name": "crt_decimal_i32_402337",
       "address": "0x00402337",
       "size": 139,
@@ -420,6 +427,13 @@
       "purpose": "Counts all roster slots with a nonzero active DWORD."
     },
     {
+      "name": "lookupPlayerByNetCode_417040",
+      "address": "0x00417040",
+      "size": 73,
+      "sha256": "c9cf6c1a5567dc77094d64e65403799927071cdccd5997ca12ec5ce4ae6470c3",
+      "purpose": "Finds the first active slot with the complete 32-bit net code and stores its slot index before returning the player record. PE32 file offset 0x017040."
+    },
+    {
       "name": "original_active_player_by_slot_417090",
       "address": "0x00417090",
       "size": 49,
@@ -481,6 +495,34 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "the exact fifteen NOP bytes separating player status reporting at 00417630 from player respawn at 00417680"
+    },
+    {
+      "name": "lookupTeamByID_418AB0",
+      "address": "0x00418AB0",
+      "size": 40,
+      "sha256": "ece832ffdfe02f52e7ead526dea32de0ed69b34555ad658fcc2b71676ee482fd",
+      "purpose": "Walks active team slots and compares the full 32-bit argument with the zero-extended ID at team offset 0x39. PE32 file offset 0x018AB0."
+    },
+    {
+      "name": "findFirstActiveTeam_418B10",
+      "address": "0x00418B10",
+      "size": 71,
+      "sha256": "fa1d57995537a011bc9d62dad69402c662df802f07bb35cde4e88bc0552df750",
+      "purpose": "Finds the first active team from slots 1 through 16, using 80-byte PE32 records and the active word at offset 0x40. PE32 file offset 0x018B10."
+    },
+    {
+      "name": "findNextActiveTeam_418B60",
+      "address": "0x00418B60",
+      "size": 84,
+      "sha256": "2b364c8f6d352d34eb87f6b23c3459ba6ab4df204de0a35a569757201f3f52c2",
+      "purpose": "Advances from the current team's slot byte at offset 0x3A to the next active slot. PE32 file offset 0x018B60."
+    },
+    {
+      "name": "lookupTeamMaterialTitle_418C20",
+      "address": "0x00418C20",
+      "size": 62,
+      "sha256": "3fb874d642a178e1d7be1a4591d7ee0cf0536410b5414075b85d525b3d0cdefe",
+      "purpose": "Matches the complete material index against ten DWORD keys and returns the cached title or the localized NoTeam fallback. PE32 file offset 0x018C20."
     },
     {
       "name": "original_native_melee_532130_complete_419130",
@@ -1148,6 +1190,13 @@
       "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 12 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
     },
     {
+      "name": "lookupSpellTitle_424930",
+      "address": "0x00424930",
+      "size": 41,
+      "sha256": "133c502de1a989fbd2705f4c5dce8ab94ed7776295d39c2980bd0a08c4fc266a",
+      "purpose": "Checks the signed spell-ID bounds and enabled word, then returns the title pointer from the 80-byte spell record. PE32 file offset 0x024930."
+    },
+    {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_424CCE",
       "address": "0x00424CCE",
       "size": 5,
@@ -1664,6 +1713,13 @@
       "size": 6,
       "sha256": "3a4a31030fa014b197883bfe782eb80fa267b63ca87cccea0c05255fd43c6fba",
       "purpose": "Reads the latest scene draw stamp from 0069A920 for offscreen drawable cleanup. PE32 file offset 0x035590."
+    },
+    {
+      "name": "readGamePlayState_4356B0",
+      "address": "0x004356B0",
+      "size": 6,
+      "sha256": "d92482925d01b92e3bb71f4b509dff13bb904b12eeba723759ae98e446b002ef",
+      "purpose": "Reads the play state at 0069A700. The sign-notice arm tests the return value against 3. PE32 file offset 0x0356B0."
     },
     {
       "name": "drawableHasEnchantment_4356C0",
@@ -4039,6 +4095,13 @@
       "purpose": "Join the creature loss and unmonitor paths, remove the object reason on a found drawable and consume three bytes. PE32 file offset 0x091929."
     },
     {
+      "name": "dispatchInformInClientDatagram_491D2C",
+      "address": "0x00491D2C",
+      "size": 16,
+      "sha256": "c2add3b50e146dbe335b4c78763909efaf350b92ecc2d0cd8b97b7f93fe03dcf",
+      "purpose": "Passes the stream cursor into 004C9BF0 and adds the returned number of bytes before resuming packet traversal. PE32 file offset 0x091D2C."
+    },
+    {
       "name": "client_fx_mana_bomb_cancel_492B09_arm",
       "address": "0x00492B09",
       "size": 319,
@@ -4233,6 +4296,20 @@
       "size": 20,
       "sha256": "6559a9990348ed1ff3aea34c4131bde5aa0913611b3414398b26489e3bd575f5",
       "purpose": "Convert the lookup result into the integer boolean returned to the packet and draw routines. PE32 file offset 0x0951F0."
+    },
+    {
+      "name": "addDeathFeedMessage_495210",
+      "address": "0x00495210",
+      "size": 205,
+      "sha256": "63622b0cb4394b8a643aabe6b7c62866ebe437a3f27474096a50572756c69274",
+      "purpose": "Records the attacker, assistant, victim, remapped weapon, source category and frame, then advances the ring and forwards the packet to the console formatter. PE32 file offset 0x095210."
+    },
+    {
+      "name": "printDeathFeedMessage_4952E0",
+      "address": "0x004952E0",
+      "size": 325,
+      "sha256": "33fa22f7f9a0125c61cdd7c0cdede2aaf27e426e2eb1bfb3940015899a7b5386",
+      "purpose": "Resolves the three player codes, formats the attacker and optional assistant and prints the result with the victim in console color 4. PE32 file offset 0x0952E0."
     },
     {
       "name": "nox_xxx_allocClassListFriends_495980",
@@ -6622,6 +6699,13 @@
       "purpose": "Checks whether an ordered screen range intersects any inclusive visible span on the requested sight row. PE32 file offset 0x0C5630."
     },
     {
+      "name": "receiveClientInform_4C9BF0",
+      "address": "0x004C9BF0",
+      "size": 2277,
+      "sha256": "866760332789fd551c0abd368593a9f5200cab2f5c66a3b73b51f3ac924cd29f",
+      "purpose": "Dispatches all 22 MSG_INFORM subtypes, including the variable-size string arm at 004CA42F, and returns the consumed bytes. Team and material fields remain 32-bit through lookup. PE32 file offset 0x0C9BF0."
+    },
+    {
       "name": "nox_xxx_abilGetError_4FB0B0_magic_plyrspel_call_4C9D38",
       "address": "0x004C9D38",
       "size": 5,
@@ -6634,6 +6718,13 @@
       "size": 5,
       "sha256": "901af98fcf1c6cb6a4d9de60adfad82b68a94a5739fbf5f8baa2c601bef234f9",
       "purpose": "the sole decoded direct rel32 call from the client inform subtype-two handler to the ability-result reporter at 004FB960"
+    },
+    {
+      "name": "receiveSignInformNotice_4CA42F",
+      "address": "0x004CA42F",
+      "size": 166,
+      "sha256": "35bb61c2529efda8e68205c106865a58676d74012a9abd285556793ff33043b0",
+      "purpose": "Scans the string key at packet offset 3, gates display on play state 3 and selects the SignSays template using byte 2. PE32 file offset 0x0CA42F."
     },
     {
       "name": "original_linear_orb_linear_orb_4CA650",
@@ -28835,6 +28926,20 @@
       "purpose": "The 4096 little-endian signed DWORD values from 0 through 32767 shared by the samplers at 00416030 and 00416090. The cosmetic integer sampler at 00415FF0 uses the same table with cursor 0062EFD4. PE32 file offset 0x190404."
     },
     {
+      "name": "teamMaterialDefinitions_594540",
+      "address": "0x00594540",
+      "size": 160,
+      "sha256": "c9f381e6ddbb77ae0aba69859dd5c0c38e9fe35dc9cff38a084112321746028d",
+      "purpose": "Ten PE32 definitions containing a localization key, cached title pointer, 32-bit material index and color pointer. PE32 file offset 0x194540."
+    },
+    {
+      "name": "teamMaterialFallbackStrings_5948A0",
+      "address": "0x005948A0",
+      "size": 43,
+      "sha256": "e6a67e5a117947afd8f51fdb8a7f3522593d1457da566cc58a7d07b27c6f81b6",
+      "purpose": "Source filename and NoTeam lookup key used by the team material fallback. PE32 file offset 0x1948A0."
+    },
+    {
       "name": "mapSectionTransfersBeforeFloorMap_598218",
       "address": "0x00598218",
       "size": 16,
@@ -29759,6 +29864,13 @@
       "purpose": "NUL-terminated VioletSpark thing name loaded by the client type initializer. PE32 file offset 0x1AE660."
     },
     {
+      "name": "deathFeedConsoleStrings_5AE66C",
+      "address": "0x005AE66C",
+      "size": 292,
+      "sha256": "1925bd995f8436ad79a85c4fdecc416817662c26937fe1f44e11d16a9b62be38",
+      "purpose": "Source filenames, attacker and victim lookup keys and UTF-16 formats referenced by the console death line. PE32 file offset 0x1AE66C."
+    },
+    {
       "name": "drawableEffectPoolName_5AE7D8",
       "address": "0x005AE7D8",
       "size": 11,
@@ -30079,6 +30191,13 @@
       "size": 436,
       "sha256": "23991397ffe6d90890da8f02e3ef7fbb106881aab3be398503761d38ea513963",
       "purpose": "the exact ToolTip.c source paths, NoArmsInfo/BookOf/LoreScroll keys, UTF-16 single-space literals, and percent-s-space formats referenced by the complete item tooltip body"
+    },
+    {
+      "name": "clientInformStrings_5B44D8",
+      "address": "0x005B44D8",
+      "size": 1915,
+      "sha256": "d1d082a92b9cfb7c0e4e26d48c69bb9155986f95fa1910e92a16a678636a4c5c",
+      "purpose": "Source filenames and lookup keys passed by the original inform branches. PE32 file offset 0x1B44D8."
     },
     {
       "name": "input_shell_window_and_config_4CB880",
@@ -34034,6 +34153,22 @@
       "size": 6,
       "sha256": "b999e7482a52eaa0da2171017a33431f61ab1f6c5c3785ebd37997d379460549",
       "purpose": "Unchanged original Mimic NUL literal passed by534840 to actual4E3AA0; dictionary4E3830 is the sole declared boundary."
+    },
+    {
+      "name": "clientInformDispatch_4CA4D8",
+      "address": "0x004CA4D8",
+      "size": 88,
+      "sha256": "3f73e79f94afbfc1f2dac032d505ce6a1f60c8f2383e524fab400b0ebfbf58b2",
+      "purpose": "Twenty-two branch addresses selected by the byte at packet offset 1. PE32 file offset 0x0CA4D8.",
+      "executable_section": true
+    },
+    {
+      "name": "clientInformPlayerConditionDispatch_4CA530",
+      "address": "0x004CA530",
+      "size": 16,
+      "sha256": "cd3331899853a6c07d6716540ef652d1bc3001a93eb33726f373a446c3ecdc27",
+      "purpose": "Four status notice branches for stunned, confused, poisoned and overburdened players. PE32 file offset 0x0CA530.",
+      "executable_section": true
     },
     {
       "name": "replayFrameDispatchTable_4D3850",

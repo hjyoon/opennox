@@ -9,5 +9,5 @@ import "unsafe"
 
 //export sub_4952E0
 func sub_4952E0(data *C.uint16_t) C.int {
-	return C.int(printDeathFeedMessage((*[4]uint16)(unsafe.Pointer(data))))
+	return C.int(printDeathFeedMessage_4952E0((*[4]uint16)(unsafe.Pointer(data))))
 }

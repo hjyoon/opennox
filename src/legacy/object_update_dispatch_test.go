@@ -114,7 +114,6 @@ func TestExportBackedObjectUpdatesDispatchDirectlyInGo(t *testing.T) {
 		},
 		{
 			name: "PhantomPlayerUpdate",
-			size: unsafe.Sizeof(server.PhantomPlayerUpdateData{}),
 			install: func(call func(*server.Object)) func() {
 				old := phantomPlayerUpdateCall53B860
 				phantomPlayerUpdateCall53B860 = call
@@ -284,7 +283,7 @@ func TestExportBackedObjectUpdatesDispatchDirectlyInGo(t *testing.T) {
 		},
 		{
 			name: "HarpoonUpdate",
-			size: 4,
+			size: unsafe.Sizeof(server.HarpoonBoltUpdateData{}),
 			install: func(call func(*server.Object)) func() {
 				old := Nox_xxx_updateHarpoon_54F380
 				Nox_xxx_updateHarpoon_54F380 = call

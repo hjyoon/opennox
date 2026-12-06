@@ -191,6 +191,7 @@ func (s *Server) Close() {
 	s.Players.free()
 	s.Teams.free()
 	s.NPCs.Free()
+	s.Objs.FreeObjects()
 	servers.Delete(s.handle)
 }
 

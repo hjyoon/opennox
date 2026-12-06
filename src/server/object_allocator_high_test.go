@@ -42,15 +42,16 @@ func TestServerObjectAllocatorHighNativeFrames(t *testing.T) {
 			if reused != first || reused.NetCode != code {
 				t.Fatal("native class reuse changed identity or NetCode")
 			}
-			health := objects.newHealthData()
+			health := (*HealthData)(objects.allocateObjectBlock_4E3566(unsafe.Sizeof(HealthData{})))
 			defer alloc.Free(health)
 			check(unsafe.Pointer(health))
 			if *health != (HealthData{}) {
 				t.Fatal("native health frame is not zero initialized")
 			}
-			data := objects.newNativeData(17)
-			defer alloc.FreeSlice(data)
-			check(unsafe.Pointer(&data[0]))
+			block := objects.allocateObjectBlock_4E3566(17)
+			defer alloc.FreePtr(block)
+			check(block)
+			data := unsafe.Slice((*byte)(block), 17)
 			if !bytes.Equal(data, make([]byte, 17)) {
 				t.Fatal("native data frame is not zero initialized")
 			}
@@ -58,7 +59,7 @@ func TestServerObjectAllocatorHighNativeFrames(t *testing.T) {
 			if !bytes.Equal(data[:4], []byte{1, 2, 3, 0}) {
 				t.Fatal("native data frame did not retain copied input")
 			}
-			memory := objects.newNativeMemory(23)
+			memory := objects.allocateObjectBlock_4E3566(23)
 			defer alloc.FreePtr(memory)
 			check(memory)
 			if !bytes.Equal(unsafe.Slice((*byte)(memory), 23), make([]byte, 23)) {

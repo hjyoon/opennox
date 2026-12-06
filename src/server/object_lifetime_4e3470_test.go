@@ -1,0 +1,106 @@
+package server
+
+import (
+	"bytes"
+	"testing"
+	"unsafe"
+
+	"github.com/opennox/libs/strman"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+func TestObjectTemplateAllocationsReleased_4E38A0(t *testing.T) {
+	const mapTools = noxflags.GameMapEditor | noxflags.GameMapGeneration
+	previousMode := noxflags.GetGame() & mapTools
+	noxflags.UnsetGame(mapTools)
+	noxflags.SetGame(noxflags.GameMapGeneration)
+	t.Cleanup(func() {
+		noxflags.UnsetGame(mapTools)
+		noxflags.SetGame(previousMode)
+	})
+
+	s := New(nil, nil, strman.New())
+	t.Cleanup(s.Close)
+	if !s.Objs.Init(1) {
+		t.Fatal("allocate object slot")
+	}
+	t.Cleanup(s.Objs.FreeObjects)
+	health := HealthData{Cur: 19, Max: 21, Baseline: 17}
+	callbackData := []byte{1, 3, 5, 7, 9}
+	template := &ObjectType{
+		Weight: 1, health: &health,
+		InitData: unsafe.Pointer(&callbackData[0]), InitDataSize: uintptr(len(callbackData)),
+		CollideData: unsafe.Pointer(&callbackData[0]), CollideDataSize: uintptr(len(callbackData)),
+		UpdateData: unsafe.Pointer(&callbackData[0]), UpdateDataSize: uintptr(len(callbackData)),
+		UseData: UseDataPtr{Ptr: unsafe.Pointer(&callbackData[0])}, UseDataSize: uintptr(len(callbackData)),
+		DeathData: unsafe.Pointer(&callbackData[0]),
+	}
+	checkInstance := func(obj *Object) []unsafe.Pointer {
+		t.Helper()
+		if obj == nil {
+			t.Fatal("create object")
+		}
+		if obj.HealthData == &health || obj.HealthData == nil || *obj.HealthData != health ||
+			obj.DeathData != template.DeathData || obj.ExtendedMapData == nil {
+			t.Fatalf("creation did not clone health and retain borrowed death data")
+		}
+		buffers := []unsafe.Pointer{obj.InitData, obj.CollideData, obj.UseData.Ptr, obj.UpdateData}
+		for _, buffer := range buffers {
+			if buffer == nil || buffer == template.DeathData ||
+				!bytes.Equal(unsafe.Slice((*byte)(buffer), len(callbackData)), callbackData) {
+				t.Fatalf("creation did not clone callback data at %p", buffer)
+			}
+		}
+		return append(buffers, unsafe.Pointer(obj.HealthData), obj.ExtendedMapData)
+	}
+	checkReleased := func(buffers []unsafe.Pointer) {
+		t.Helper()
+		for i, buffer := range buffers {
+			if alloc.TryFreePtr(buffer) {
+				t.Errorf("instance buffer %d remained allocated after object release", i)
+			}
+		}
+	}
+
+	obj := s.Objs.NewObject(template)
+	buffers := checkInstance(obj)
+	netCode := obj.NetCode
+	borrowed, _ := alloc.New(byte(0))
+	borrowedPtr := unsafe.Pointer(borrowed)
+	obj.UpdateData = borrowedPtr
+	s.Objs.FreeObject(obj)
+	checkReleased(buffers)
+	if !alloc.TryFreePtr(borrowedPtr) {
+		t.Error("releasing the object also released its borrowed update record")
+	}
+
+	reused := s.Objs.NewObject(template)
+	if reused != obj || reused.NetCode != netCode {
+		t.Fatal("reused object slot lost its net code")
+	}
+	buffers = checkInstance(reused)
+	s.Objs.FreeObjects()
+	checkReleased(buffers)
+}
+
+func TestObjectConstructionReturnsSlotForIncompleteTemplate_4E3470(t *testing.T) {
+	s := New(nil, nil, strman.New())
+	t.Cleanup(s.Close)
+	if !s.Objs.Init(1) {
+		t.Fatal("allocate object slot")
+	}
+	s.Objs.SetLastObjectScriptID(13)
+	incomplete := &ObjectType{health: &HealthData{Cur: 3}, InitDataSize: 8}
+	if got := s.Objs.NewObject(incomplete); got != nil {
+		t.Fatalf("created object from incomplete template: %v", got)
+	}
+	if s.Objs.Alive != 0 || s.Objs.Created != 0 || s.Objs.LastObjectScriptID() != 13 {
+		t.Fatal("failed creation changed the live count or next script ID")
+	}
+	obj := s.Objs.NewObject(&ObjectType{Weight: 0xff})
+	if obj == nil || obj.NetCode != 1 || s.Objs.Alive != 1 {
+		t.Fatal("failed creation did not return the original slot")
+	}
+}

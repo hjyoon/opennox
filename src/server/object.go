@@ -126,15 +126,15 @@ func (s *Server) CanSeeDir(obj, targ *Object) bool {
 
 type serverObjects struct {
 	handle              uintptr
-	alloc               alloc.ClassT[Object]
+	alloc               alloc.ClassT[Object] // GAME.EXE 00752064. Pool pointer published at 004E3381.
 	highAddresses       bool
 	ext                 map[uintptr]*ObjectExt
 	extLast             uintptr
-	Alive               int
-	MaxAlive            int
-	Created             int
-	CreatedSimple       int
-	CreatedImmobile     int
+	Alive               int     // GAME.EXE 00752290. 004E37F8 increments it and 004E39BA decrements it.
+	MaxAlive            int     // GAME.EXE 0075228C. 004E37FF records the peak live count.
+	Created             int     // GAME.EXE 00752280. 004E37F0 counts completed constructions.
+	CreatedSimple       int     // GAME.EXE 00752284. 004E37C8 counts the live Simple class after creation.
+	CreatedImmobile     int     // GAME.EXE 00752288. 004E37D7 counts Immobile when Simple is absent.
 	List                *Object // GAME.EXE 00750700. Non-missile world objects.
 	Pending             *Object // GAME.EXE 00750710. Objects awaiting publication by 004DAC00.
 	MissileList         *Object // GAME.EXE 00750704. World missiles.
@@ -147,7 +147,8 @@ type serverObjects struct {
 	PendingActions []func()
 	netCodeCache   objectNetCodeCache4ECCB0
 
-	monsterActionRefs sync.Map // *Object to *MonsterActionRefs
+	monsterActionRefs   sync.Map // *Object to *MonsterActionRefs
+	instanceAllocations map[*Object]objectInstanceAllocations
 
 	XFerInvLight  unsafe.Pointer
 	DefaultPickup PickupFunc
@@ -239,6 +240,7 @@ func (s *serverObjects) InitHigh(cnt int) bool {
 }
 
 func (s *serverObjects) initAllocator(cnt int, high bool) bool {
+	s.FreeObjects()
 	s.highAddresses = high
 	if high {
 		s.alloc = alloc.NewClassTHigh("objectMemClass", Object{}, cnt)
@@ -276,213 +278,66 @@ func (s *serverObjects) initAllocator(cnt int, high bool) bool {
 	return true
 }
 
-func (s *serverObjects) newHealthData() *HealthData {
-	if s.highAddresses {
-		data, _ := alloc.NewHigh(HealthData{})
-		return data
-	}
-	data, _ := alloc.New(HealthData{})
-	return data
-}
-
-func (s *serverObjects) newNativeData(size uintptr) []byte {
-	if s.highAddresses {
-		data, _ := alloc.MakeHigh([]byte{}, size)
-		return data
-	}
-	data, _ := alloc.Make([]byte{}, size)
-	return data
-}
-
-func (s *serverObjects) newNativeMemory(size uintptr) unsafe.Pointer {
-	if s.highAddresses {
-		data, _ := alloc.MallocHigh(size)
-		return data
-	}
-	data, _ := alloc.Malloc(size)
-	return data
-}
-
+// FreeObjects releases the object pool through GAME.EXE 004E3420
+// (PE32 file offset 0x0E3420).
 func (s *serverObjects) FreeObjects() {
+	for obj, owned := range s.instanceAllocations {
+		owned.release(obj)
+	}
+	clear(s.instanceAllocations)
 	s.monsterActionRefs.Clear()
 	s.alloc.Free()
 }
 
+// FreeObject releases an instance at GAME.EXE 004E38A0 (PE32 file offset
+// 0x0E38A0). The pool slot keeps its network code for the next allocation.
 func (s *serverObjects) FreeObject(obj *Object) int {
 	// Destroyed objects are skipped by normal update ticks. Unlink a Sentry
 	// before the allocator poisons/releases it; its update cannot do this.
 	// Check the current list, not only FlagMarked: map reset drops its head
 	// without clearing the individual markers, and other classes reuse it.
-	st := &obj.Server().sentryGlobe510E60
-	for linked := st.head_81B018; linked != nil; linked = linked.InvNextItem {
+	sentry := &obj.Server().sentryGlobe510E60
+	for linked := sentry.head_81B018; linked != nil; linked = linked.InvNextItem {
 		if linked == obj {
-			st.remove(obj)
+			sentry.remove(obj)
 			break
 		}
 	}
 	if obj.Class().Has(object.ClassMonsterGenerator) {
-		ud := obj.UpdateDataMonsterGen()
-		for i := 0; i < 3; i++ {
-			for j := 0; j < 4; j++ {
-				it := ud.SpawnTemplates[i*4+j]
-				if it != nil {
-					s.FreeObject(it)
-				}
+		update := obj.UpdateDataMonsterGen()
+		for slot := range update.SpawnTemplates {
+			if spawnTemplate := update.SpawnTemplates[slot]; spawnTemplate != nil {
+				s.FreeObject(spawnTemplate)
 			}
 		}
 	}
 	if !noxflags.HasGame(noxflags.GameMapEditor) {
-		var next *Object
-		for it := obj.InvFirstItem; it != nil; it = next {
-			next = it.InvNextItem
-			s.FreeObject(it)
+		var nextItem *Object
+		for item := obj.InvFirstItem; item != nil; item = nextItem {
+			nextItem = item.InvNextItem
+			s.FreeObject(item)
 		}
 	}
-	if obj.IDPtr != nil {
-		obj.IDPtr = nil
-	}
-	if obj.HealthData != nil {
-		obj.HealthData = nil
-	}
-	if obj.ScriptVars != nil {
-		obj.ScriptVars = nil
-	}
-	if obj.ExtendedMapData != nil {
-		obj.ExtendedMapData = nil
-	}
-	if obj.InitData != nil {
-		obj.InitData = nil
-	}
-	if obj.CollideData != nil {
-		obj.CollideData = nil
-	}
-	obj.UseData.Free()
-	if obj.UpdateData != nil {
-		obj.UpdateData = nil
-	}
+	obj.IDPtr = nil
+	obj.ScriptVars = nil
+	s.instanceAllocations[obj].release(obj)
+	delete(s.instanceAllocations, obj)
+	obj.HealthData = nil
+	obj.ExtendedMapData = nil
+	obj.InitData = nil
+	obj.CollideData = nil
+	obj.UpdateData = nil
 	obj.Server().Map.releaseIndexState(obj)
 	s.monsterActionRefs.Delete(obj)
 	if obj.objectHandle != 0 {
 		delete(s.ext, obj.objectHandle)
 		obj.objectHandle = 0
 	}
-	code := obj.NetCode
+	netCode := obj.NetCode
 	s.alloc.FreeObjectLast(obj)
-	obj.NetCode = code
+	obj.NetCode = netCode
 	s.Alive--
 	return s.Alive
-}
-
-// NewObject creates an object from its registered type. GAME.EXE 004E3470
-// (PE32 file offset 0xE3470) returns null if the object allocator has no slot.
-func (s *serverObjects) NewObject(objectType *ObjectType) *Object {
-	obj := s.alloc.NewObject()
-	if obj == nil {
-		return nil
-	}
-	*obj = Object{
-		NetCode:            obj.NetCode,               // it is persisted by the allocator; so we basically reuse ID of the older object
-		TypeInd:            uint16(objectType.Ind2()), // 004E34AC. Used until 004E3554 stores the registered type index.
-		ObjClass:           objectType.Class(),
-		ObjSubClass:        objectType.SubClass(),
-		ObjFlags:           objectType.Flags(),
-		XStatusFlags:       objectType.DefaultXStatusFlags,
-		Material:           uint16(objectType.Material()),
-		Experience:         objectType.Experience,
-		Worth:              uint32(objectType.Worth),
-		LinearDrag:         objectType.DefaultLinearDrag,
-		Mass:               objectType.Mass,
-		CollisionHeightMin: objectType.CollisionHeightMin,
-		CollisionHeightMax: objectType.CollisionHeightMax,
-		serverHandle:       s.handle,
-	}
-	obj.Shape = objectType.Shape
-	if !obj.Flags().Has(object.FlagNoCollide) {
-		obj.UpdateColliderAtCurrentPosition_4E7290()
-	}
-	obj.Weight = objectType.Weight
-	obj.CarryCapacity = uint16(objectType.CarryCap)
-	obj.MovementSpeed = objectType.InitialMovementSpeed
-	obj.BaseMovementSpeed = objectType.BaseMovementSpeed
-	obj.MovementSpeedBonus = objectType.MovementSpeedBonus
-	obj.HealthData = nil
-	obj.PendingSyncMask = math.MaxUint32
-	obj.TypeInd = uint16(objectType.Ind())
-	if objectType.Health() != nil {
-		data := s.newHealthData()
-		obj.HealthData = data
-		*data = *objectType.Health()
-	}
-	obj.Init = objectType.Init
-	if objectType.InitDataSize != 0 {
-		data := s.newNativeData(objectType.InitDataSize)
-		obj.InitData = unsafe.Pointer(&data[0])
-		copy(data, unsafe.Slice((*byte)(objectType.InitData), objectType.InitDataSize))
-	}
-	obj.Collide = objectType.Collide
-	if objectType.CollideDataSize != 0 {
-		data := s.newNativeData(objectType.CollideDataSize)
-		obj.CollideData = unsafe.Pointer(&data[0])
-		copy(data, unsafe.Slice((*byte)(objectType.CollideData), objectType.CollideDataSize))
-	}
-	obj.Xfer = objectType.Xfer
-	obj.Use = objectType.Use
-	if objectType.UseDataSize != 0 {
-		data := s.newNativeData(objectType.UseDataSize)
-		copy(data, unsafe.Slice((*byte)(objectType.UseData.Ptr), objectType.UseDataSize))
-		obj.UseData.SetPtr(unsafe.Pointer(&data[0]))
-	}
-	obj.Update = objectType.Update
-	if objectType.UpdateDataSize != 0 {
-		data := s.newNativeData(objectType.UpdateDataSize)
-		obj.UpdateData = unsafe.Pointer(&data[0])
-		copy(data, unsafe.Slice((*byte)(objectType.UpdateData), objectType.UpdateDataSize))
-	}
-	obj.Pickup = objectType.Pickup
-	obj.Drop = objectType.Drop
-	obj.Damage = objectType.Damage
-	obj.DamageSound = objectType.DamageSound
-	obj.Death = objectType.Death
-	obj.ScriptVars = nil
-	obj.DeathData = objectType.DeathData
-	obj.ScriptPickup.Func = -1
-	if noxflags.HasGame(noxflags.GameMapEditor|noxflags.GameMapGeneration) && (obj.Class().HasAny(0x20A02) || obj.Xfer == s.XFerInvLight || obj.Weight != 0xff) {
-		obj.ExtendedMapData = s.newNativeMemory(2572)
-	}
-	if objectType.Create != nil {
-		CallObjectCreate(objectType.Create, obj)
-	}
-	if !noxflags.HasGame(noxflags.GameMapEditor) {
-		obj.ScriptIDVal = int32(s.NextObjectScriptID())
-	}
-	if obj.Class().Has(object.ClassSimple) {
-		s.CreatedSimple++
-	} else if obj.Class().Has(object.ClassImmobile) {
-		s.CreatedImmobile++
-	}
-	aliveAfterCreate := s.Alive + 1
-	s.Created++
-	s.Alive++
-	if s.Alive > s.MaxAlive {
-		s.MaxAlive = aliveAfterCreate
-	}
-	return obj
-}
-
-func (s *Server) NewObjectByTypeInd(ind int) *Object { // nox_xxx_newObjectWithTypeInd_4E3450
-	typ := s.Types.ByInd(ind)
-	if typ == nil {
-		return nil
-	}
-	return s.Objs.NewObject(typ)
-}
-
-func (s *Server) NewObjectByTypeID(id string) *Object { // nox_xxx_newObjectByTypeID_4E3810
-	typ := s.Types.ByID(id)
-	if typ == nil {
-		return nil
-	}
-	return s.Objs.NewObject(typ)
 }
 
 func (s *serverObjects) AllObjects() []*Object {
@@ -676,19 +531,19 @@ func (obj *ObjectExt) defaults() {
 
 type Object struct {
 	IDPtr            unsafe.Pointer  // 0, 0
-	TypeInd          uint16          // 1, 4
+	TypeInd          uint16          // PE32 +0x04. The registered type index replaces the initial copy at 004E3554.
 	TypeIndexPadding uint16          // PE32 +0x06. Padding after the type index written at 004E34AC.
 	ObjClass         object.Class    // PE32 +0x08. Class bits read at 004DAC43 and 004DAD3E.
 	ObjSubClass      object.SubClass // PE32 +0x0C. The initial visibility check at 004DAD49 uses its low byte.
 	ObjFlags         object.Flags    // PE32 +0x10. Publication clears the pending bit at 004DADB3.
 	XStatusFlags     uint32          // PE32 offset 20. Object status flags written at 004E4811 and reported at 004D8254.
-	Material         uint16          // 6, 24
+	Material         uint16          // PE32 +0x18. Material mask copied at 004E34CC.
 	MaterialPadding  uint16          // PE32 +0x1A. Padding after the material written at 004E34CC.
-	Experience       float32         // 7, 28
-	Worth            uint32          // 8, 32
-	NetCode          uint32          // 9, 36
+	Experience       float32         // PE32 +0x1C. Experience award copied at 004E34D3.
+	Worth            uint32          // PE32 +0x20. Worth copied at 004E34D9.
+	NetCode          uint32          // PE32 +0x24. The pool's code is restored at 004E3732 and 004E39AE.
 	Extent           uint32          // 10, 40
-	ScriptIDVal      int32           // 11, 44; C int is fixed-width
+	ScriptIDVal      int32           // PE32 +0x2C. The non-editor script ID is written at 004E37B0.
 	TeamVal          ObjectTeam      // 12, 48
 
 	WorldPosition      types.Pointf `json:"PosVec"`   // PE32 +0x38. GAME.EXE 0051B821 and 0051B824 store the current world position.
@@ -701,7 +556,7 @@ type Object struct {
 	VerticalSpeed      float32      // PE32 offset 108. Added to height at 0051B977.
 	LinearDrag         float32      // PE32 offset 112. Horizontal drag used at 005119F8 and 0051B827.
 	BounceScaleBits    uint32       // PE32 offset 116. Binary32 multiplier for rebound speed at 0051B9A5.
-	Mass               float32      // 30, 120
+	Mass               float32      // PE32 +0x78. The type's scaled mass is copied at 004E34F3.
 
 	FacingDirection       Dir16                     `json:"Direction1"` // PE32 +0x7C. Committed by GAME.EXE 0051B47F.
 	NextFacingDirection   Dir16                     `json:"Direction2"` // PE32 +0x7E. Read for commitment at 0051B46E.
@@ -739,9 +594,9 @@ type Object struct {
 	UpdatableNext           *Object        // PE32 +0x1DC. Successor read at 004DA939.
 	UpdatablePrev           *Object        // PE32 +0x1E0. Predecessor read at 004DA92E.
 	InUpdateList            uint32         // PE32 +0x1E4. 004DA926 gates removal on this word.
-	Weight                  uint8          // 122, 488
+	Weight                  uint8          // PE32 +0x1E8. Type weight copied at 004E3508.
 	WeightPadding           uint8          // PE32 +0x1E9. Between weight and carrying capacity written at 004E3508 and 004E3512.
-	CarryCapacity           uint16         // 122, 490
+	CarryCapacity           uint16         // PE32 +0x1EA. Type carry capacity copied at 004E3512.
 	InvHolder               *Object        // PE32 +0x1EC. GAME.EXE 004D832B reads the holder for the equipment report.
 	InvNextItem             *Object        // PE32 +0x1F0. GAME.EXE 004DDE70 advances the inventory scan.
 	InvPrevItem             *Object        // PE32 offset 500. Previous inventory item, relinked at 004ED213.
@@ -759,28 +614,28 @@ type Object struct {
 	MovementSpeed           float32        `json:"SpeedCur"`   // PE32 +0x220. GAME.EXE 0051B4B9 stores the speed for the next tick.
 	BaseMovementSpeed       float32        `json:"SpeedBase"`  // PE32 +0x224. GAME.EXE 0051B492 adds the unit's base speed.
 	MovementSpeedBonus      float32        `json:"SpeedBonus"` // PE32 +0x228. GAME.EXE 0051B48C loads the additive speed modifier.
-	HealthData              *HealthData    // 139, 556
+	HealthData              *HealthData    // PE32 +0x22C. Instance-owned copy of the template allocated at 004E3566.
 	RecipientSyncFlags      [32]uint32     // PE32 +0x230. 004E4500 updates baseline bits 0–11 and pending field bits from bit 16.
 	Init                    unsafe.Pointer // PE32 +0x2B0. Initialization callback read at 004DAD2D.
-	InitData                unsafe.Pointer // 173, 692
+	InitData                unsafe.Pointer // PE32 +0x2B4. Instance-owned init data copied at 004E35D1.
 	Collide                 unsafe.Pointer // PE32 +0x2B8. func(obj, other *Object, collision unsafe.Pointer)
-	CollideData             unsafe.Pointer // 175, 700
-	Xfer                    unsafe.Pointer // 176, 704; func(*Object, int) int
+	CollideData             unsafe.Pointer // PE32 +0x2BC. Instance-owned collision data copied at 004E361E.
+	Xfer                    unsafe.Pointer // PE32 +0x2C0. Transfer callback copied at 004E362D.
 	Pickup                  PickupFuncPtr  // PE32 offset 708. Pickup callback loaded at 004F374B.
-	Drop                    DropFuncPtr    // 178, 712
+	Drop                    DropFuncPtr    // PE32 +0x2C8. Drop callback copied at 004E36E4.
 	Damage                  unsafe.Pointer // PE32 +0x2CC. func(target, source, weapon *Object, damage int32, damageType uint32) int32
-	DamageSound             unsafe.Pointer // 180, 720
-	Death                   unsafe.Pointer // 181, 724
-	DeathData               unsafe.Pointer // 182, 728
-	Use                     UseFuncPtr     // 183, 732
-	UseData                 UseDataPtr     // 184, 736
+	DamageSound             unsafe.Pointer // PE32 +0x2D0. Damage sound callback copied at 004E36FC.
+	Death                   unsafe.Pointer // PE32 +0x2D4. Death callback copied at 004E370C.
+	DeathData               unsafe.Pointer // PE32 +0x2D8. Data borrowed from the type at 004E3722.
+	Use                     UseFuncPtr     // PE32 +0x2DC. Use callback copied at 004E3639.
+	UseData                 UseDataPtr     // PE32 +0x2E0. Owned use data copied at 004E3677.
 	ReservedAfterUseData    uint32         // PE32 +0x2E4. Reserved word after the use data pointer stored at 004E3654.
 	Update                  unsafe.Pointer // PE32 +0x2E8. Update callback checked at 004DACB3.
-	UpdateData              unsafe.Pointer // 187, 748
+	UpdateData              unsafe.Pointer // PE32 +0x2EC. Update data copied at 004E36C4, which can later be rebound.
 	ReservedAfterUpdateData uint32         // PE32 +0x2F0. Reserved word after the update data pointer stored at 004E36A1.
 	ExtendedMapData         unsafe.Pointer // PE32 +0x2F4. 004E376E stores the pointer to the 2572-byte callback and map data block.
-	ScriptVars              unsafe.Pointer // 190, 760; []uint32
-	ScriptPickup            ScriptCallback // 191, 764
+	ScriptVars              unsafe.Pointer // PE32 +0x2F8. Script storage starts empty at 004E3718.
+	ScriptPickup            ScriptCallback // PE32 +0x2FC. Function index at +0x300 starts at -1 at 004E3728.
 	serverHandle            uintptr        // EXT
 	objectHandle            uintptr        // EXT
 }

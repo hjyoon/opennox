@@ -126,7 +126,7 @@ func init() {
 		"PhantomPlayerUpdate",
 		objectUpdateIDs.PhantomPlayer,
 		func(obj *server.Object) { phantomPlayerUpdateCall53B860(obj) },
-		unsafe.Sizeof(server.PhantomPlayerUpdateData{}),
+		0, // GAME.EXE registration at 005C90F8 declares zero template bytes.
 	)
 	server.RegisterObjectUpdateGo("ObeliskUpdate", objectUpdateIDs.Obelisk, obeliskUpdateCall53C580, unsafe.Sizeof(server.ObeliskUpdateData{}))
 	server.RegisterObjectUpdateGo(

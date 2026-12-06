@@ -9933,11 +9933,67 @@
       "purpose": "Finds the case-sensitive attribute name and copies the value token beginning one byte after its preceding equals sign. PE32 file offset 0x0E3255."
     },
     {
+      "name": "initializeWorldObjectPool_4E3360",
+      "address": "0x004E3360",
+      "size": 187,
+      "sha256": "f254c730f3d2df2877f2d75b2a347d7927cd5139fc6f681e23b8239c2774c07b",
+      "purpose": "Creates the class of 772-byte PE32 object slots and seeds their reusable network codes. PE32 file offset 0x0E3360."
+    },
+    {
+      "name": "releaseWorldObjectPool_4E3420",
+      "address": "0x004E3420",
+      "size": 20,
+      "sha256": "a5f47af424f73f90767a0548a331c338b87c2c0c7303de52e9b1888e62f48338",
+      "purpose": "Destroys the world object allocation class. PE32 file offset 0x0E3420."
+    },
+    {
+      "name": "createObjectByTypeIndex_4E3450",
+      "address": "0x004E3450",
+      "size": 23,
+      "sha256": "fc2a65db2b55482a8e4af56d67c536f8386f602a11dbb64269df0ca05c5db22c",
+      "purpose": "Reads the indexed definition and enters the object constructor. PE32 file offset 0x0E3450."
+    },
+    {
+      "name": "createObjectInstance_4E3470",
+      "address": "0x004E3470",
+      "size": 924,
+      "sha256": "86e273b889264c0943e165ac5ae3bb7a1d80e106a57907941b0ee47ac8f506b5",
+      "purpose": "Builds a live object from a type, using independent instance allocations, the pooled network code and the current game mode. PE32 file offset 0x0E3470."
+    },
+    {
+      "name": "initializeObjectInstance_4E348F",
+      "address": "0x004E348F",
+      "size": 762,
+      "sha256": "103df6b1025e6e8c10c4898110eeaf39022ad0de30de10f5ea76d083c9d3bf16",
+      "purpose": "Copies the template fields, initializes collision bounds and prepares the instance-owned callback data before Create. PE32 file offset 0x0E348F."
+    },
+    {
       "name": "nox_xxx_XFerInvLight_4F5AA0_identity_compare_4E374A",
       "address": "0x004E374A",
       "size": 10,
       "sha256": "b9b72924667289f67375a0dc673364452be636878da6a97490975430a932f5b8",
       "purpose": "the exact PE32 instruction comparing object-type offset 0x2C0 with InvisibleLightXfer entrypoint 0x004F5AA0 so the allocator reserves its 2572-byte transfer state"
+    },
+    {
+      "name": "allocateExtendedMapData_4E375F",
+      "address": "0x004E375F",
+      "size": 42,
+      "sha256": "d4db2f4dc9b743a1ca4ae6e7e8cd3d1d8e586a1ed3f65df37f5a177be5fb7488",
+      "purpose": "Allocates the 2572-byte block for the qualifying editor and generated map objects. PE32 file offset 0x0E375F."
+    },
+    {
+      "name": "completeObjectCreation_4E3789",
+      "address": "0x004E3789",
+      "size": 131,
+      "sha256": "297f6dcc913353b5f3699ba53d4be9d0fabc258ce8e6c84a87c4a7e7c366b2d5",
+      "purpose": "Invokes the Create callback, reads the live editor flag, assigns the script ID and updates class, live and peak counts. PE32 file offset 0x0E3789."
+    },
+    {
+      "name": "createObjectByTypeName_4E3810",
+      "address": "0x004E3810",
+      "size": 30,
+      "sha256": "573be02618aa0ea7e7f558869287d0a96c21aad610779fa0bb12a54ef679800b",
+      "purpose": "Looks up the type by archive name and enters the constructor when it exists. PE32 file offset 0x0E3810."
     },
     {
       "name": "lookupServerThingByName_4E3830",
@@ -9952,6 +10008,20 @@
       "size": 24,
       "sha256": "44adccdb374e57022c77c944bf327d9d3fe220eb86f6243e058293247ef50302",
       "purpose": "Compares the query with the archived name referenced by a server bucket entry. PE32 file offset 0x0E3880."
+    },
+    {
+      "name": "releaseObjectInstance_4E38A0",
+      "address": "0x004E38A0",
+      "size": 290,
+      "sha256": "628a03e675f762badfa86ce49d9dbf5bef7bf7544e23726e1303ff71afd7a31c",
+      "purpose": "Releases the generator templates or owned inventory, frees instance data and returns the slot with its network code. PE32 file offset 0x0E38A0."
+    },
+    {
+      "name": "releaseObjectInstanceData_4E3921",
+      "address": "0x004E3921",
+      "size": 126,
+      "sha256": "b87b9b42a94c4a5b5dfda43c701b5e6a494e817af5eb2ae11a19dd24d13c9df3",
+      "purpose": "Releases the owned health, script, map, init, collide, use and update records while leaving the shared type death data owned by the type. PE32 file offset 0x0E3921."
     },
     {
       "name": "nox_xxx_getUnitName_4E39D0",
@@ -22778,6 +22848,13 @@
       "purpose": "the exact decoded direct rel32 call at 0052CA5B targeting buff application at 004FF380"
     },
     {
+      "name": "castPhantomSuccess_52CA70",
+      "address": "0x0052CA70",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Returns success immediately for the original Phantom cast. PE32 file offset 0x12CA70."
+    },
+    {
       "name": "nox_xxx_removePoison_4EE9D0_call_52CDD6",
       "address": "0x0052CDD6",
       "size": 5,
@@ -24869,6 +24946,13 @@
       "size": 5,
       "sha256": "5104ffbe1b88cf7f74ddf511d6ba5f942e1714900779eb5fe82ed2daec0f861a",
       "purpose": "the exact decoded direct rel32 call from scripted object death handling to the script callback dispatcher at 00502490"
+    },
+    {
+      "name": "updatePhantomPlayer_53B860",
+      "address": "0x0053B860",
+      "size": 135,
+      "sha256": "c811d0a7f3b987e28b7c28be4e32ae8d75ffa010e234d07b4db712158c6b8139",
+      "purpose": "Uses an existing target-and-position tracking record when a PhantomPlayer has one. PE32 file offset 0x13B860."
     },
     {
       "name": "nox_xxx_updateLifetime_53B8F0",
@@ -32279,6 +32363,13 @@
       "purpose": "The Boulder variants and Rock7 names with the attribute token separators. PE32 file offset 0x1B84A0."
     },
     {
+      "name": "worldObjectPoolName_5B84E4",
+      "address": "0x005B84E4",
+      "size": 15,
+      "sha256": "9993569a461429fa81b9270649c3569cc2083e6c54cac36ae5e46c2b08358246",
+      "purpose": "Original NUL-terminated objectMemClass allocator name. PE32 file offset 0x1B84E4."
+    },
+    {
       "name": "two_points_direction_results",
       "address": "0x005B8708",
       "size": 576,
@@ -34288,6 +34379,13 @@
       "purpose": "the original PlayerUpdate registration record binding name pointer 0x005C93B4, callback 0x004F8100, exact 556-byte PE32 update-data size, and null parser"
     },
     {
+      "name": "phantomPlayerUpdateRegistration_5C90F8",
+      "address": "0x005C90F8",
+      "size": 16,
+      "sha256": "01641cf0778fefe01082fcb343adb12925802b37522eba376f87b7cd25e76155",
+      "purpose": "Original PhantomPlayerUpdate callback registration with zero bytes of template update data. PE32 file offset 0x1C90F8."
+    },
+    {
       "name": "lifetime_update_registration_record",
       "address": "0x005C9118",
       "size": 16,
@@ -34349,6 +34447,13 @@
       "size": 13,
       "sha256": "84b03e030414be1e591b1ee322d888f37682af8733149d7b94165ca850df7fa4",
       "purpose": "the exact NUL-terminated PlayerUpdate registration name referenced by the record at 0x005C9008"
+    },
+    {
+      "name": "phantomPlayerUpdateName_5C94C8",
+      "address": "0x005C94C8",
+      "size": 20,
+      "sha256": "0c2f6f4fd70b880edf18972d07937783c9e4602f52a92a8b12b38143eb4c7650",
+      "purpose": "Original NUL-terminated PhantomPlayerUpdate handler name. PE32 file offset 0x1C94C8."
     },
     {
       "name": "lifetime_update_name",

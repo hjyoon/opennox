@@ -1,17 +1,26 @@
 package sound
 
-import "strconv"
+import (
+	"strconv"
+	"strings"
+)
 
-var byName = make(map[string]ID)
+var soundIDByName = make(map[string]ID)
 
 func init() {
 	for id, name := range soundNames {
-		byName[name] = ID(id)
+		soundIDByName[name] = ID(id)
+		soundIDByName[strings.ToLower(name)] = ID(id)
 	}
 }
 
+// ByName uses the case-insensitive name comparison made by GAME.EXE
+// 0040AEB0 when 0040AF50 searches the sound table.
 func ByName(name string) ID {
-	return byName[name]
+	if id, ok := soundIDByName[name]; ok {
+		return id
+	}
+	return soundIDByName[strings.ToLower(name)]
 }
 
 type ID int

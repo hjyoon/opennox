@@ -133,6 +133,20 @@
       "purpose": "Aligns the offset relative to the start of the archive, reads eight bytes and copies the requested prefix to the destination. WALL counts request one byte. PE32 file offset 0x00AD60."
     },
     {
+      "name": "compareSoundLookupName_40AEB0",
+      "address": "0x0040AEB0",
+      "size": 22,
+      "sha256": "9a1f2a5ddd144fed2e0ef9f78ca40c8584f73f43365bb16e92f771caa59e97a2",
+      "purpose": "Compares the supplied sound name with the indexed sound name using the case-insensitive comparison at 00407B00. PE32 file offset 0x00AEB0."
+    },
+    {
+      "name": "soundIDByName_40AF50",
+      "address": "0x0040AF50",
+      "size": 41,
+      "sha256": "81a443fe7e7ec8719bfc79aef1ee4e1a4d6dfc439e82dba857b523a1d0eabe49",
+      "purpose": "Searches the sorted sound names and returns the original sound ID, or zero for a miss. PE32 file offset 0x00AF50."
+    },
+    {
       "name": "reset_host_packet_queue_40ED10",
       "address": "0x0040ED10",
       "size": 47,
@@ -2352,6 +2366,62 @@
       "purpose": "the sole decoded direct rel32 call from host shutdown to the transition-player identity-list cleanup at 00509CB0"
     },
     {
+      "name": "parseThingFlags_44B160",
+      "address": "0x0044B160",
+      "size": 38,
+      "sha256": "ec582bc35797b0d3c78f6b3580113a3fb88d7e4931ae9bcdeba06dcf511d25d3",
+      "purpose": "Clears the object flags at type offset 0x28 and calls the registered flag-name parser. PE32 file offset 0x04B160."
+    },
+    {
+      "name": "parseThingClass_44B190",
+      "address": "0x0044B190",
+      "size": 38,
+      "sha256": "e1fb2944e0d19ca790a94ed2e68261b561d8cb159f5c85ed77606a1b54ed88de",
+      "purpose": "Clears the object classes at type offset 0x20 and calls the registered class-name parser. PE32 file offset 0x04B190."
+    },
+    {
+      "name": "parseThingSubclass_44B1C0",
+      "address": "0x0044B1C0",
+      "size": 33,
+      "sha256": "29f1eb1513e874b5ec21dc6c6166d079ca0c17572ddf5b009cef73f208f4ce7a",
+      "purpose": "Clears the object subclasses at type offset 0x24 and calls the subclass-name parser. PE32 file offset 0x04B1C0."
+    },
+    {
+      "name": "parseThingExtent_44B1F0",
+      "address": "0x0044B1F0",
+      "size": 54,
+      "sha256": "1425f8db8801a6c530247f72490d990fbbdb0b02c6b341359dfb9b925fad004a",
+      "purpose": "Parses the shared shape record and copies its kind, radius, and box dimensions to the client type. PE32 file offset 0x04B1F0."
+    },
+    {
+      "name": "parseThingLightIntensity_44B230",
+      "address": "0x0044B230",
+      "size": 32,
+      "sha256": "7879918a4420c5ac9c558cab8d0b42c41bb8b20427ac534681ed23c4291da330",
+      "purpose": "Scans the light intensity as one float directly into type offset 0x2C. PE32 file offset 0x04B230."
+    },
+    {
+      "name": "parseThingLightColor_44B250",
+      "address": "0x0044B250",
+      "size": 125,
+      "sha256": "51595804e28ba568cabca08e51c964f244e99cd55705a78f0d6a254eb615d53c",
+      "purpose": "Requires three signed RGB fields, clamps each at an upper limit of 255 and marks the resulting type color as explicit. PE32 file offset 0x04B250."
+    },
+    {
+      "name": "parseThingLightDirection_44B2D0",
+      "address": "0x0044B2D0",
+      "size": 94,
+      "sha256": "0619c74637e82cb7100e2930774dabac3b9bd8ed42e9e9e2d605c7bd932a11fe",
+      "purpose": "Validates the direction in the half-open range from 0 through 360 degrees, writes the fixed-point angle, and switches the type to directional light. PE32 file offset 0x04B2D0."
+    },
+    {
+      "name": "parseThingLightPenumbra_44B330",
+      "address": "0x0044B330",
+      "size": 87,
+      "sha256": "cc64368e3a9a3534f1922188e9edf0d80a536c3e8389ed0530ad0b62c6a3c024",
+      "purpose": "Validates the penumbra in the half-open range from 0 through 180 degrees and writes the fixed-point angle. PE32 file offset 0x04B330."
+    },
+    {
       "name": "nox_things_animate_state_draw_parse_44BD90",
       "address": "0x0044BD90",
       "size": 243,
@@ -2380,11 +2450,123 @@
       "purpose": "the exact six-byte NOP padding after the AnimateStateDraw frame loader"
     },
     {
+      "name": "parseThingDraw_44C200",
+      "address": "0x0044C200",
+      "size": 231,
+      "sha256": "d399ee7202e5a00be9c9f32a667e2b4c22236f98ac60e6896ed5dc3cb3cdcf2b",
+      "purpose": "Reads the counted draw name and consumes the aligned archive block before looking up the name, calling its parser, and storing the draw callback. PE32 file offset 0x04C200."
+    },
+    {
+      "name": "parseThingSpriteZOffset_44C2F0",
+      "address": "0x0044C2F0",
+      "size": 42,
+      "sha256": "eea623e32f8c5199c28975deabeaefc4c7ad15243f2c09a26fd431903989d4b1",
+      "purpose": "Scans a 32-bit signed decimal value and stores the low word in the sprite height offset. PE32 file offset 0x04C2F0."
+    },
+    {
+      "name": "parseThingZSize_44C320",
+      "address": "0x0044C320",
+      "size": 70,
+      "sha256": "c79ff1be42e9f1f5366cb4c25348cb1a39346f0aa0977d40a5044fa85f85971a",
+      "purpose": "Scans two 32-bit signed decimal bounds, raises the upper bound to the lower one if needed and stores both as binary32. PE32 file offset 0x04C320."
+    },
+    {
+      "name": "parseThingSize_44C370",
+      "address": "0x0044C370",
+      "size": 63,
+      "sha256": "ccfa1ad43c93e878a7a9db9f6cf4998c05652198f42e90a2e0350a83455751e8",
+      "purpose": "Scans signed width and height, divides each toward zero by two, and stores their low bytes as the sprite anchors. PE32 file offset 0x04C370."
+    },
+    {
+      "name": "parseThingMenuIcon_44C3B0",
+      "address": "0x0044C3B0",
+      "size": 63,
+      "sha256": "06f8e8a5dd99eadea1dfff1f25b6f5c91ad9388c215281775bfbd26269a1980f",
+      "purpose": "Stores the menu icon index and skips the external type and counted name when the index is -1. PE32 file offset 0x04C3B0."
+    },
+    {
+      "name": "parseThingAmbientLoop_44C3F0",
+      "address": "0x0044C3F0",
+      "size": 26,
+      "sha256": "c969e315e93b71bb42cf6724ca7afa23299b02b07669626eabb0f286b27af189",
+      "purpose": "Resolves the ambient loop's sound name and stores the resulting sound ID at type offset 0x68. PE32 file offset 0x04C3F0."
+    },
+    {
+      "name": "parseThingLifetime_44C410",
+      "address": "0x0044C410",
+      "size": 40,
+      "sha256": "e4fe8878dc6423fbfb23d8b26033f03b764c6a155486f7ce66b2c8dcd152ff13",
+      "purpose": "Scans a 32-bit lifetime in game frames and stores it at type offset 0x78. PE32 file offset 0x04C410."
+    },
+    {
+      "name": "parseThingWeight_44C440",
+      "address": "0x0044C440",
+      "size": 52,
+      "sha256": "7931c16fd42413274dbdf93db0ea2875cbb8f4c6c2a7a72ef7e47a227e3f1425",
+      "purpose": "Scans a 32-bit integer, stores its low byte as the weight and sets the pickup class bit. PE32 file offset 0x04C440."
+    },
+    {
+      "name": "parseThingPrettyName_44C480",
+      "address": "0x0044C480",
+      "size": 38,
+      "sha256": "833d2a97efaabddd7eea6e9e4f7e9c91454c677438fabe8d309b26a8c9c6aba9",
+      "purpose": "Resolves the localized display string from drawdb.c and stores its pointer at type offset 0x04. PE32 file offset 0x04C480."
+    },
+    {
+      "name": "parseThingDescription_44C4B0",
+      "address": "0x0044C4B0",
+      "size": 38,
+      "sha256": "f226003e4f72c7a218d785548d80546672a89514b476864a0e1f1a412cdffd79",
+      "purpose": "Resolves the localized description from drawdb.c and stores its pointer at type offset 0x08. PE32 file offset 0x04C4B0."
+    },
+    {
+      "name": "parseThingHealth_44C4E0",
+      "address": "0x0044C4E0",
+      "size": 27,
+      "sha256": "06642c67b75fd2766930890441a15628ee27c5530f6a6f6c0280444e08ba13dc",
+      "purpose": "Calls the original decimal atoi and stores its low word as the initial drawable health. PE32 file offset 0x04C4E0."
+    },
+    {
+      "name": "parseThingPrettyImage_44C500",
+      "address": "0x0044C500",
+      "size": 115,
+      "sha256": "f10e95b8c8aa285a6c4d6424b4e2817b4dbc19d9e126250a3b935d873577d4ee",
+      "purpose": "Loads a bag image or named external image and stores the resulting handle at type offset 0x70. PE32 file offset 0x04C500."
+    },
+    {
       "name": "reloadClientThingResources_44C840",
       "address": "0x0044C840",
       "size": 1107,
       "sha256": "24a13002d12a85fe320d46680ba37ce288911f93c1de18fd269d12907427190c",
       "purpose": "Clears drawable definitions and floor, edge and wall graphics, dispatches thing archive sections, and rebuilds client type lookups. PE32 file offset 0x04C840."
+    },
+    {
+      "name": "readClientThingType_44C985",
+      "address": "0x0044C985",
+      "size": 204,
+      "sha256": "4226e062e300a7074e1df8ff3eff700639043a72422ccc909ae60725b9150384",
+      "purpose": "Dispatches the THNG tag, allocates a 0x80-byte record, assigns its index and defaults and parses its attributes before linking it. PE32 file offset 0x04C985."
+    },
+    {
+      "name": "applyWeightedThingDisplayText_44CB00",
+      "address": "0x0044CB00",
+      "size": 332,
+      "sha256": "46b4cc8fe4cc6e710aeb0016f00d63ae739232247d3594a3dafb9b966eac1d68",
+      "purpose": "For a nonzero item weight, resolves the name or description using the default localized key for each missing string. PE32 file offset 0x04CB00."
+    },
+    {
+      "name": "parseThingAttributes_44CE00",
+      "address": "0x0044CE00",
+      "size": 235,
+      "sha256": "946fe420609b7ae0338d215e0064a4eff29afbc52bfcee1ffb5c53ce73545581",
+      "purpose": "Reads counted client attribute lines until a zero byte, dispatches recognized names through the registered table and continues after a callback return. PE32 file offset 0x04CE00."
+    },
+    {
+      "name": "splitThingAttribute_44CE35",
+      "address": "0x0044CE35",
+      "size": 150,
+      "sha256": "417d808f6120ac5a120ff9923af6afa9070f1b4472467abdbbf8453c30a971fa",
+      "purpose": "Tokenizes the attribute name using whitespace. For a registered name, tokenizes the remainder on equals and copies from the second byte of the value token. PE32 file offset 0x04CE35."
     },
     {
       "name": "sub_44E110",
@@ -6837,6 +7019,13 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "the exact fifteen NOP bytes after the horizontal slider image renderer"
+    },
+    {
+      "name": "parseThingClientUpdate_4B5C40",
+      "address": "0x004B5C40",
+      "size": 139,
+      "sha256": "d77a6497265266f0c5e00e603fb53991b3f4313ff077ddbf9dae260ddf32a218",
+      "purpose": "Looks up the first whitespace-delimited, case-sensitive update callback name and stores its address at type offset 0x64. PE32 file offset 0x0B5C40."
     },
     {
       "name": "nox_thing_bubble_draw_4B7540",
@@ -27713,6 +27902,27 @@
       "purpose": "Entered original numeric body or explicitly sealed prefix/tail in NPC nonnil-source weaponless case7. Primary1419+historical81+integrated32 contexts, four controls,40528 complete entered calls; possession bytes are unentered and excluded from aliases. Declared integer and external armor/HP/audio services; no FP substitutions. No full transitive/alias/generalAI/gameplay/100 certificate."
     },
     {
+      "name": "parseThingFlagList_423930",
+      "address": "0x00423930",
+      "size": 144,
+      "sha256": "c0012920d6e2c5127b963035e4bf05b83732b1f2ee3f66a71ebb859ea805945a",
+      "purpose": "Recognizes the NULL prefix and applies plus-delimited class or flag names to the supplied bit mask. PE32 file offset 0x023930."
+    },
+    {
+      "name": "parseThingSubclassList_423A10",
+      "address": "0x00423A10",
+      "size": 189,
+      "sha256": "0f1fc2631c4d6d819a74044c701e3794e35561263964a38bdb414ff8a728d8ea",
+      "purpose": "Recognizes the NULL prefix and looks up each plus-delimited token across the subclass tables. PE32 file offset 0x023A10."
+    },
+    {
+      "name": "parseObjectShape_423AD0",
+      "address": "0x00423AD0",
+      "size": 227,
+      "sha256": "ef18b210ad13d06d262793cfc36fec2dc540e0a7cd3b067f9a148c60891612b1",
+      "purpose": "Recognizes fixed-width NULL, CENTER, CIRCLE, and BOX prefixes and scans the required geometric dimensions as binary32. PE32 file offset 0x023AD0."
+    },
+    {
       "name": "original_NPC_weaponless_explosion_precision_424300",
       "address": "0x00424300",
       "size": 31,
@@ -29920,6 +30130,13 @@
       "purpose": "Source filename and NoTeam lookup key used by the team material fallback. PE32 file offset 0x1948A0."
     },
     {
+      "name": "thingFlagAndExtentSyntax_596C24",
+      "address": "0x00596C24",
+      "size": 79,
+      "sha256": "90b2045a9e291088e172d2362f59c30863b22411af63bd3b6db30a630c33e9be",
+      "purpose": "Prefix strings, separators and scanf patterns used by the class, flag, subclass and extent parsers. PE32 file offset 0x196C24."
+    },
+    {
       "name": "mapSectionTransfersBeforeFloorMap_598218",
       "address": "0x00598218",
       "size": 16,
@@ -29990,6 +30207,13 @@
       "purpose": "NUL-terminated lookup key for the HUD console format. PE32 file offset 0x1A158C."
     },
     {
+      "name": "clientThingDrawRegistrations_5A3528",
+      "address": "0x005A3528",
+      "size": 1120,
+      "sha256": "ab57a447e7ecd80e510bada44c24c711510d4f83d9a820a58dcdaabb553424bb",
+      "purpose": "The sixteen-byte draw registration records used by the client THNG loader, including the terminator. PE32 file offset 0x1A3528."
+    },
+    {
       "name": "bubble_draw_registration_record",
       "address": "0x005A3738",
       "size": 16,
@@ -30002,6 +30226,20 @@
       "size": 11,
       "sha256": "6edb08967b66bfbbaf799f86d4be13dfe7e5ce4f34dcb6ed0a02fd582c6bae52",
       "purpose": "the exact NUL-terminated BubbleDraw name referenced by the draw registration record"
+    },
+    {
+      "name": "clientThingAttributeRegistrations_5A4CF8",
+      "address": "0x005A4CF8",
+      "size": 176,
+      "sha256": "ade19ab5d115955e2f5c133854e279aea153e44c8a1d34737fd0884303b0a8d4",
+      "purpose": "The original client attribute names and handler pointers, with twenty-one entries and their terminator. PE32 file offset 0x1A4CF8."
+    },
+    {
+      "name": "thingAttributeDelimiters_5A4FD4",
+      "address": "0x005A4FD4",
+      "size": 10,
+      "sha256": "127af3c7665a2025edeb6b243f91bcb2b1d7866e1fe1ae094bab232744f4dc64",
+      "purpose": "The whitespace and equals delimiters of the client attribute parser. PE32 file offset 0x1A4FD4."
     },
     {
       "name": "quest_preview_default_font_44e110",
@@ -31206,6 +31444,13 @@
       "size": 11,
       "sha256": "67f81157cbc4e328a38ee774fb56be5fc3ab865348a094e1fdc8fc8afe00ef58",
       "purpose": "NUL-terminated ObjectData name used for the client-specific section transfer. PE32 file offset 0x1B1598."
+    },
+    {
+      "name": "clientThingUpdateRegistrations_5B1BE0",
+      "address": "0x005B1BE0",
+      "size": 208,
+      "sha256": "e6fe835189e0b014718bd2832c664fd964249e81fbd9c1c0d2312f1bee5821e8",
+      "purpose": "The original client update name and callback table, including its terminator. PE32 file offset 0x1B1BE0."
     },
     {
       "name": "monster_generator_draw_4bc750_source",

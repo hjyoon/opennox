@@ -12,14 +12,18 @@ import (
 )
 
 func init() {
-	client.RegisterThingParse("PRETTYNAME", func(typ *client.ObjectType, f *binfile.MemFile, str string, buf []byte) error {
-		noxClient.Things.SetLocalizedName(typ, strman.ID(str))
-		return nil
-	})
-	client.RegisterThingParse("DESCRIPTION", func(typ *client.ObjectType, f *binfile.MemFile, str string, buf []byte) error {
-		noxClient.Things.SetLocalizedDescription(typ, strman.ID(str))
-		return nil
-	})
+	client.RegisterThingParse("PRETTYNAME", parseThingPrettyName_44C480)
+	client.RegisterThingParse("DESCRIPTION", parseThingDescription_44C4B0)
+}
+
+func parseThingPrettyName_44C480(typ *client.ObjectType, _ *binfile.MemFile, stringID string, _ []byte) error {
+	noxClient.Things.SetLocalizedName(typ, strman.ID(stringID))
+	return nil
+}
+
+func parseThingDescription_44C4B0(typ *client.ObjectType, _ *binfile.MemFile, stringID string, _ []byte) error {
+	noxClient.Things.SetLocalizedDescription(typ, strman.ID(stringID))
+	return nil
 }
 
 func (c *Client) Nox_things_free_44C580() {

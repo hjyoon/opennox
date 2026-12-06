@@ -1,6 +1,7 @@
 package client
 
 import (
+	"strings"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -8,7 +9,7 @@ import (
 )
 
 func init() {
-	RegisterThingParse("DRAW", parseThingDraw)
+	RegisterThingParse("DRAW", parseThingDraw_44C200)
 
 	RegisterDraw("NoDraw", nil, 0, nil)
 }
@@ -70,20 +71,26 @@ func DrawableDataKind(fnc unsafe.Pointer) int {
 	return 0
 }
 
-func parseThingDraw(obj *ObjectType, f *binfile.MemFile, str string, buf []byte) error {
-	name, _ := f.ReadString8()
-	// TODO: After cleanup: Figure out if this value has any significance to the data in the file, or if the file was
-	_ = f.ReadU64Align()
-	item := drawFuncs[name]
-	if item == nil {
+// parseThingDraw_44C200 selects a draw callback by its archive name.
+// GAME.EXE 0044C245 reads an aligned block and discards the copied word
+// before it searches the registrations at 005A3528.
+func parseThingDraw_44C200(typ *ObjectType, file *binfile.MemFile, value string, scratch []byte) error {
+	name, err := file.ReadString8()
+	if err != nil {
+		return err
+	}
+	name, _, _ = strings.Cut(name, "\x00")
+	_ = file.ReadU64Align()
+	registration := drawFuncs[name]
+	if registration == nil {
 		thingsLog.Printf("unsupported draw function: %q", name)
 		return nil
 	}
-	if item.Parse != nil {
-		if err := item.Parse(obj, f, str, buf); err != nil {
+	if registration.Parse != nil {
+		if err := registration.Parse(typ, file, value, scratch); err != nil {
 			thingsLog.Printf("failed to parse draw %q: %s", name, err)
 		}
 	}
-	obj.DrawFunc = item.Draw
+	typ.DrawFunc = registration.Draw
 	return nil
 }

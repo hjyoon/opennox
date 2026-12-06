@@ -145,10 +145,10 @@ func nox_xxx_wallForeachFn_410640(callback unsafe.Pointer, callbackData unsafe.P
 
 //export nox_xxx_mapCountWallsMB_51DEA0
 func nox_xxx_mapCountWallsMB_51DEA0(wallPtr, _ unsafe.Pointer) {
-	mapCountWalls51DEA0(
+	includeWallInSavedMapOrigin_51DEA0(
 		asWallP(wallPtr),
-		memmap.PtrUint32(0x5D4594, mapgenMinWallX),
-		memmap.PtrUint32(0x5D4594, mapgenMinWallY),
+		memmap.PtrUint32(0x5D4594, savedMapMinimumWallXOffset_833968),
+		memmap.PtrUint32(0x5D4594, savedMapMinimumWallYOffset_83396C),
 	)
 }
 

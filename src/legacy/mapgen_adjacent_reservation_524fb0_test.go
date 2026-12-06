@@ -4,36 +4,7 @@ import (
 	"math"
 	"strconv"
 	"testing"
-
-	"github.com/opennox/libs/strman"
-
-	"github.com/opennox/opennox/v1/server"
 )
-
-type mapgenAdjacentReservationLegacyServer524FB0 struct {
-	Server
-	srv *server.Server
-}
-
-func (s *mapgenAdjacentReservationLegacyServer524FB0) S() *server.Server {
-	return s.srv
-}
-
-func newMapgenTestWallGrid(t *testing.T) *server.Server {
-	t.Helper()
-	srv := server.New(nil, nil, strman.New())
-	t.Cleanup(srv.Close)
-	if srv.Walls.InitHigh() == 0 {
-		t.Fatal("cannot initialize server wall grid")
-	}
-	t.Cleanup(srv.Walls.Free)
-	oldGetServer := GetServer
-	GetServer = func() Server {
-		return &mapgenAdjacentReservationLegacyServer524FB0{srv: srv}
-	}
-	t.Cleanup(func() { GetServer = oldGetServer })
-	return srv
-}
 
 func TestMapgenAdjacentReservation524FB0PreservesNativePointers(t *testing.T) {
 	newMapgenTestWallGrid(t)

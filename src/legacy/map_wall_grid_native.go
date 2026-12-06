@@ -197,7 +197,7 @@ func mapWallGridIO(cf *cryptfile.CryptFile, region *[8]int32, version int16, spa
 		return err
 	}
 	if cf.ReadOnly() {
-		mergeDirections := memmap.Uint32(0x5D4594, mapWallFlags)&1 != 0
+		mergeDirections := memmap.Uint32(0x5D4594, mapTransferFlagsOffset_68902C)&1 != 0
 		staged := noxflags.HasGame(noxflags.GameMapGeneration)
 		if sparse {
 			for {

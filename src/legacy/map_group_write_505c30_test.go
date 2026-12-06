@@ -176,7 +176,7 @@ func TestNoxServerMapRWGroupData505C30BindsNativeGroups(t *testing.T) {
 		noxflags.SetGame(oldFlags)
 	})
 
-	wallFlags := memmap.PtrUint32(0x5D4594, 739992)
+	wallFlags := memmap.PtrUint32(0x5D4594, mapTransferFlagsOffset_68902C)
 	oldWallFlags := *wallFlags
 	*wallFlags = 0
 	t.Cleanup(func() { *wallFlags = oldWallFlags })

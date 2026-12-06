@@ -1,35 +1,86 @@
-//go:build cgo
-
 package legacy
 
 import (
 	"bytes"
+	"image"
 	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/wall"
 	"github.com/opennox/noxcrypt"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/cnxz"
+	"github.com/opennox/opennox/v1/server"
 )
 
-func TestMapgenSaveGoRoundTrip(t *testing.T) {
-	newMapgenWallTestState(t)
-	t.Cleanup(func() { _ = cryptfile.Close() })
+type mapgenWallTestServer struct {
+	Server
+	srv *server.Server
+}
+
+func (s *mapgenWallTestServer) S() *server.Server {
+	return s.srv
+}
+
+func newMapgenTestWallGrid(t *testing.T) *server.Server {
+	t.Helper()
+	srv := server.New(nil, nil, strman.New())
+	t.Cleanup(srv.Close)
+	if srv.Walls.InitHigh() == 0 {
+		t.Fatal("cannot initialize server wall grid")
+	}
+	t.Cleanup(srv.Walls.Free)
+	oldGetServer := GetServer
+	GetServer = func() Server {
+		return &mapgenWallTestServer{srv: srv}
+	}
+	t.Cleanup(func() { GetServer = oldGetServer })
+	return srv
+}
+
+func newMapSaveTestState(t *testing.T) *server.Server {
+	t.Helper()
+	InitBlobData()
+	srv := newMapgenTestWallGrid(t)
+	previousFile := cryptfile.Global()
+	cryptfile.SetGlobal(nil)
 	oldSet, oldRestore, oldSections := ApplySavedWallDirections_5004D0, ApplyMagicWallDirections_5004F0, WriteMapSections_426E20
 	t.Cleanup(func() {
+		_ = cryptfile.Close()
+		cryptfile.SetGlobal(previousFile)
 		ApplySavedWallDirections_5004D0, ApplyMagicWallDirections_5004F0, WriteMapSections_426E20 = oldSet, oldRestore, oldSections
 	})
-	for _, off := range []uintptr{mapgenMinWallX, mapgenMinWallY, mapWallOffsetX, mapWallOffsetY} {
+	for _, off := range []uintptr{savedMapMinimumWallXOffset_833968, savedMapMinimumWallYOffset_83396C, mapWallOriginXOffset_689020, mapWallOriginYOffset_689024} {
 		p := memmap.PtrUint32(0x5D4594, off)
 		old := *p
 		t.Cleanup(func() { *p = old })
 	}
+	return srv
+}
 
+func TestMapgenSaveGoRoundTrip(t *testing.T) {
+	srv := newMapSaveTestState(t)
+	for _, tile := range []struct {
+		position image.Point
+		flags    wall.Flags
+	}{
+		{image.Pt(8, 14), 0},
+		{image.Pt(14, 4), 0},
+		{image.Pt(2, 2), wall.FlagBroken},
+		{image.Pt(0, 0), wall.FlagDoor},
+	} {
+		wallTile := srv.Walls.CreateAtGrid(tile.position)
+		if wallTile == nil {
+			t.Fatalf("could not place wall at %v", tile.position)
+		}
+		wallTile.WallFlags = tile.flags
+	}
 	var calls []string
 	ApplySavedWallDirections_5004D0 = func() { calls = append(calls, "walls") }
 	ApplyMagicWallDirections_5004F0 = func() { calls = append(calls, "restore") }
@@ -46,7 +97,7 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 
 	dir := t.TempDir()
 	path := filepath.Join(dir, "generated.map")
-	if !Nox_xxx_mapSaveMap_51E010(path, 1) || cryptfile.Global() != nil {
+	if !SaveMapFile_51E010(path, 1) || cryptfile.Global() != nil {
 		t.Fatal("generated map did not save and close")
 	}
 	if want := []string{"walls", "sections", "restore"}; !reflect.DeepEqual(calls, want) {
@@ -68,6 +119,13 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 	if !bytes.Equal(readFile(path), readFile(roundTrip)) {
 		t.Fatal("compressed map changed the encrypted file")
 	}
+	uncompressedPath := filepath.Join(dir, "uncompressed.map")
+	if !SaveMapFile_51E010(uncompressedPath, 0) || !bytes.Equal(readFile(path), readFile(uncompressedPath)) {
+		t.Fatal("uncompressed save changed the encrypted map")
+	}
+	if _, err := os.Stat(filepath.Join(dir, "uncompressed.nxz")); !os.IsNotExist(err) {
+		t.Fatalf("uncompressed save produced an NXZ: %v", err)
+	}
 
 	cf, err := cryptfile.OpenFile(roundTrip, cryptfile.ReadOnly, crypt.MapKey)
 	if err != nil {
@@ -86,8 +144,8 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 	if err := cf.ReadMaybeAlign(checksum[:]); err != nil || checksum == [4]byte{} {
 		t.Fatalf("reading checksum: %x, error %v", checksum, err)
 	}
-	readWord(256)
-	readWord(256)
+	readWord(8)
+	readWord(4)
 	readWord(0x12345678)
 	if end, err := cf.ReadU8(); err != nil || end != 0 {
 		t.Fatalf("reading end of generated map: %d, error %v", end, err)
@@ -101,10 +159,33 @@ func TestMapgenSaveGoRoundTrip(t *testing.T) {
 	if Nox_xxx_mapSaveMap_51E010(filepath.Join(dir, "failed.map"), 1) || cryptfile.Global() != nil {
 		t.Fatal("failed map section left a successful save or open file")
 	}
-	if want := []string{"walls", "sections"}; !reflect.DeepEqual(calls, want) {
+	if want := []string{"walls", "sections", "restore"}; !reflect.DeepEqual(calls, want) {
 		t.Fatalf("failed save calls %v, want %v", calls, want)
 	}
 	if _, err := os.Stat(filepath.Join(dir, "failed.nxz")); !os.IsNotExist(err) {
 		t.Fatalf("failed map generated an NXZ: %v", err)
+	}
+}
+
+func TestMapSaveReportsWriteFailure(t *testing.T) {
+	srv := newMapSaveTestState(t)
+	wallTile := srv.Walls.CreateAtGrid(image.Pt(12, 8))
+	if wallTile == nil {
+		t.Fatal("could not place magic wall")
+	}
+	wallTile.Direction = 7
+	ApplySavedWallDirections_5004D0 = func() { wallTile.Direction = 2 }
+	ApplyMagicWallDirections_5004F0 = func() { wallTile.Direction = 7 }
+	WriteMapSections_426E20 = func(_ unsafe.Pointer) int {
+		if err := cryptfile.Global().File.File.File.Close(); err != nil {
+			t.Fatal(err)
+		}
+		return 1
+	}
+	if Nox_xxx_mapSaveMap_51E010(filepath.Join(t.TempDir(), "bad.map"), 0) {
+		t.Fatal("an uncompressed save succeeded after its destination became unwritable")
+	}
+	if cryptfile.Global() != nil || wallTile.Direction != 7 {
+		t.Fatal("failed save left an open stream or changed the live wall direction")
 	}
 }

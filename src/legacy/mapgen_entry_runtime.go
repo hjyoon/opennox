@@ -77,7 +77,7 @@ func generateServerMap_4D4320(generateAttempt func() int) int {
 	// GAME.EXE 004D4446 and 004D4474 use the path formats at 005B764C and 005B7658.
 	directory := datapath.Data() + `\Maps\$` + areaName
 	_ = ifs.Mkdir(directory)
-	if !Nox_xxx_mapSaveMap_51E010(directory+`\$`+areaName+".map", 1) {
+	if !SaveMapFile_51E010(directory+`\$`+areaName+".map", 1) {
 		return 0
 	}
 	Nox_xxx_mapSwitchLevel_4D12E0(true)

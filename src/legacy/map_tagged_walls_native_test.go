@@ -29,12 +29,12 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 		noxflags.SetGame(savedFlags)
 	})
 
-	for _, offset := range []uintptr{mapWallOffsetX, mapWallOffsetY, mapWindowWalls.count, mapBreakableWalls.count, mapBreakableWallID, mapSecretWalls.count, mapSecretWallID} {
+	for _, offset := range []uintptr{mapWallOriginXOffset_689020, mapWallOriginYOffset_689024, mapWindowWalls.count, mapBreakableWalls.count, mapBreakableWallID, mapSecretWalls.count, mapSecretWallID} {
 		field := memmap.PtrUint32(0x5D4594, offset)
 		old := *field
 		t.Cleanup(func() { *field = old })
 	}
-	SetMapWallOffset(5, 8)
+	SetMapWallOrigin_426A80(5, 8)
 	nox_xxx_wallBreakableCounterClear_429520()
 	nox_xxx_wallSecretCounterClear_4297B0()
 	secretHead := (*unsafe.Pointer)(secretWallNativeHeadCell410550())

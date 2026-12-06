@@ -189,3 +189,26 @@ func TestVersionOnlyFloorMapKeepsFollowingSection(t *testing.T) {
 		})
 	}
 }
+
+func TestMapSectionWriterReportsLengthPatchFailure(t *testing.T) {
+	file, err := cryptfile.OpenFile(filepath.Join(t.TempDir(), "map.bin"), cryptfile.WriteOnly, crypt.MapKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	oldFile, oldSections := cryptfile.Global(), mapSectionTransfers_598218
+	cryptfile.SetGlobal(file)
+	t.Cleanup(func() {
+		_ = cryptfile.Close()
+		cryptfile.SetGlobal(oldFile)
+		mapSectionTransfers_598218 = oldSections
+	})
+	mapSectionTransfers_598218 = []mapSection{{
+		Name: "LengthPatchProbe",
+		Transfer: func(section *cryptfile.CryptFile, _ unsafe.Pointer) error {
+			return section.File.File.File.Close()
+		},
+	}}
+	if writeMapSections_426E20(nil) != 0 {
+		t.Fatal("section writer reported success after its length patch failed")
+	}
+}

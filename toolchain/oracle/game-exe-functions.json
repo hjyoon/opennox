@@ -182,6 +182,13 @@
       "purpose": "the exact two NOP bytes separating secret-wall ID lookup from wall-grid lookup at 00410580"
     },
     {
+      "name": "EachMapWall_410640",
+      "address": "0x00410640",
+      "size": 48,
+      "sha256": "7625828d3b32975c1c22834299f065ae62434a661f6ff1686de626916f02989b",
+      "purpose": "Traverses the wall list at 00611C34 via node offset 0x14 and omits wall flags 0x30. PE32 file offset 0x10640."
+    },
+    {
       "name": "sub_410730",
       "address": "0x00410730",
       "size": 46,
@@ -1183,6 +1190,20 @@
       "purpose": "recognizes the list sentinel by its self marker"
     },
     {
+      "name": "ReserveChecksumBlock_4268E0",
+      "address": "0x004268E0",
+      "size": 15,
+      "sha256": "c7fd9d6515017eee18944eb7d5076139df35aa0c436bd7c8bac3a7638744faaa",
+      "purpose": "Reserves a cipher block using the active stream slot at 00689028. PE32 file offset 0x268E0."
+    },
+    {
+      "name": "WriteChecksum_4268F0",
+      "address": "0x004268F0",
+      "size": 28,
+      "sha256": "0a6478082914fd78b8687e658049633b5c9ed88aa25fab525f8e48a2488573a0",
+      "purpose": "Patches the reserved cipher block with the running CRC at 00689030. PE32 file offset 0x268F0."
+    },
+    {
       "name": "closeMapReadStream_4269F0",
       "address": "0x004269F0",
       "size": 36,
@@ -1190,11 +1211,53 @@
       "purpose": "Close the active crypt stream and clear its PE32 file slot after a map read failure."
     },
     {
+      "name": "mapWallOriginAddress_426A70",
+      "address": "0x00426A70",
+      "size": 6,
+      "sha256": "7fd57ed8569af5b1f161c63f51ee899c0ea63c98e4709f1b7a204baff7491287",
+      "purpose": "Returns the start of the two map wall origin words at 00689020. PE32 file offset 0x26A70."
+    },
+    {
+      "name": "SetMapWallOrigin_426A80",
+      "address": "0x00426A80",
+      "size": 22,
+      "sha256": "a62888b559233ea08cf02000f2cebe4df8cdb48e043b8f8f804c9850c81e0583",
+      "purpose": "Copies the X and Y words to 00689020 and 00689024. PE32 file offset 0x26A80."
+    },
+    {
+      "name": "addCryptItemCRC_426BD0",
+      "address": "0x00426BD0",
+      "size": 75,
+      "sha256": "0e9a020dfbadcdc77555d2c38297c1d8305f875733eebb7a28f13f44ca50d869",
+      "purpose": "Accumulates one logical item using the IEEE table at 005830C8 and complements the result once per call. PE32 file offset 0x26BD0."
+    },
+    {
+      "name": "BeginSection_426C90",
+      "address": "0x00426C90",
+      "size": 164,
+      "sha256": "308456fe12f59d63fea5957e006a6e245cfd52689c7f338157a7ec0d25a7833d",
+      "purpose": "Saves the raw XOR header position or aligned cipher block and payload positions. PE32 file offset 0x26C90."
+    },
+    {
+      "name": "EndSection_426D40",
+      "address": "0x00426D40",
+      "size": 212,
+      "sha256": "084e1da7be3d9e153afcee3b4ae76851df6818513f97320ac854d0eb51c2ea04",
+      "purpose": "Computes the payload length from the saved offsets and patches the XOR word or reserved cipher block. PE32 file offset 0x26D40."
+    },
+    {
       "name": "writeMapSections_426E20",
       "address": "0x00426E20",
       "size": 123,
       "sha256": "ed2072a56ac91a9f9ab14ddb96707d83daaa44270301d024fc874551cead0255",
       "purpose": "Write the length byte and C name in separate checksum calls, then transfer each registered section in table order."
+    },
+    {
+      "name": "writeMapSection_426E38",
+      "address": "0x00426E38",
+      "size": 70,
+      "sha256": "462e2dd04cb33c01cc420275eef53d79287055df81862be3fec972b35c16ef2e",
+      "purpose": "Writes the name length and name as distinct CRC items, opens the section, passes the original region pointer to its writer and finishes a successful section. PE32 file offset 0x26E38."
     },
     {
       "name": "nox_xxx_mapReadSection_426EA0",
@@ -13405,6 +13468,20 @@
       "purpose": "the exact decoded direct rel32 call that advances the saved magic-wall duration-spell lookup"
     },
     {
+      "name": "applyWallDirectionsForSave_5004D0",
+      "address": "0x005004D0",
+      "size": 30,
+      "sha256": "66aded098080b5b5d3593188e6acdd90b5ac57999ec96cc4dc46dc08e6376fb5",
+      "purpose": "Applies the base direction at magic wall record offset 0x0D when the overlay also has a persistent wall. PE32 file offset 0x1004D0."
+    },
+    {
+      "name": "restoreMagicWallDirections_5004F0",
+      "address": "0x005004F0",
+      "size": 30,
+      "sha256": "cd355e88136ad44427b51ededcafebed3ea82a81292e8318378942cd54aa2019",
+      "purpose": "Restores the active overlay direction at magic wall record offset 0x04. PE32 file offset 0x1004F0."
+    },
+    {
       "name": "nox_xxx_journalQuestSet_500540",
       "address": "0x00500540",
       "size": 148,
@@ -17953,6 +18030,20 @@
       "size": 298,
       "sha256": "c3ac0bf63242b0857a092e9c6f89d1782e4b09210d5eded250a92893ea5c24c6",
       "purpose": "complete original classic map-generation boundary; native pointer/layout and unchanged bounded path, scalar and call-order contracts"
+    },
+    {
+      "name": "writeSavedMapFile_51E0B8",
+      "address": "0x0051E0B8",
+      "size": 69,
+      "sha256": "331b83c30ab876d35425a52d09b5433492fd8a2d8ccd78d21aba09febc71914a",
+      "purpose": "Writes FADEFACE, reserves the header checksum block, writes the map payload and patches the running checksum before close. PE32 file offset 0x11D0B8."
+    },
+    {
+      "name": "compressSavedMapFile_51E108",
+      "address": "0x0051E108",
+      "size": 35,
+      "sha256": "36f7a2d4ecea2943743afefdbca996472bd74b4d5519e3498dac37e42015d806",
+      "purpose": "Passes the closed map path and the alternate NXZ path to the archive compressor. PE32 file offset 0x11D108."
     },
     {
       "name": "nox_xxx_map_51E140",
@@ -22715,6 +22806,13 @@
       "purpose": "the exact one-byte NOP following the 0057B850 rotated-box point test"
     },
     {
+      "name": "compressMapArchive_57BDD0",
+      "address": "0x0057BDD0",
+      "size": 324,
+      "sha256": "9ab005dd7d24d5832283a5e57b7c5c6e961c9cf102455ae804f8504fb19b55e7",
+      "purpose": "Map archive boundary for the NXZ size header and compressed payload. PE32 file offset 0x17BDD0."
+    },
+    {
       "name": "nox_server_getFirstMapGroup_57C080",
       "address": "0x0057C080",
       "size": 6,
@@ -23021,6 +23119,27 @@
       "size": 254,
       "sha256": "0318574df8288c6fc0e543c779d4c1098344731f9acf2a7c790c2176ab7bdf4c",
       "purpose": "Original bounded C-string copy called by the area archive path setters. Stores at most the supplied count and zero pads after the terminator. PE32 file offset 0x6780."
+    },
+    {
+      "name": "reserveBinfileBlock_409110",
+      "address": "0x00409110",
+      "size": 124,
+      "sha256": "12dbf2a927fadf3ce34c3435bdc0f4946d3655e898f1949b85f378d074cb1b9e",
+      "purpose": "Aligns the writer state and appends an eight-byte placeholder. PE32 file offset 0x9110."
+    },
+    {
+      "name": "patchBinfileWord_409190",
+      "address": "0x00409190",
+      "size": 101,
+      "sha256": "85fb7ef03223b4724084fce43f10e6ffef71b087869db4a9c8580f2f50d4cf2a",
+      "purpose": "Skips a negative offset. Otherwise encrypts a four-byte value in an eight-byte block, patches the given file offset and seeks to the end. PE32 file offset 0x9190."
+    },
+    {
+      "name": "binfilePosition_409390",
+      "address": "0x00409390",
+      "size": 6,
+      "sha256": "5dc3933302885b5abbdf0e415b005c35a1c02c76f11e6a1dfcd5e6474475b02c",
+      "purpose": "Returns the logical writer position from 005D4A98. PE32 file offset 0x9390."
     },
     {
       "name": "original_complete_gamedata_value_text_complete_4093E0",
@@ -24892,6 +25011,13 @@
       "size": 4,
       "sha256": "c68830a25204a09f8e77aada6bc5807f607cccaaa0ebb2a7122d317584478a8b",
       "purpose": "the exact binary32 negative-one sentinel returned for invalid map-name coordinate indices at 00502E70 and 00502EA0"
+    },
+    {
+      "name": "cryptItemCRCTable_5830C8",
+      "address": "0x005830C8",
+      "size": 1024,
+      "sha256": "12f3e0576d447eb37b36d82ba0c1c5481b8f0d12fdc70347ce4a076b229d4c86",
+      "purpose": "Original 256-entry IEEE checksum table. PE32 file offset 0x1830C8."
     },
     {
       "name": "mapWallMinPosition_5834C8",
@@ -27706,6 +27832,13 @@
       "size": 13,
       "sha256": "ad115b168dc33861a1f80aab0b344c5c4d5e2c2803954832105c4cc47b44519e",
       "purpose": "the distinct null-terminated RewardMarker name passed by Quest Necromancer spawn"
+    },
+    {
+      "name": "mapArchiveSuffix_5C4CB8",
+      "address": "0x005C4CB8",
+      "size": 5,
+      "sha256": "3acc3c431e2aa4088568b6f3da663720a4cc0a87006c0d8837c5ee23888a0ae8",
+      "purpose": "Original NUL-terminated .nxz suffix. PE32 file offset 0x1C4CB8."
     },
     {
       "name": "mapgen original skeleton pointer table",

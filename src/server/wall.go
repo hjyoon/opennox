@@ -31,7 +31,7 @@ type serverWalls struct {
 		invisBlock  int
 	}
 
-	head     *Wall
+	head     *Wall   // GAME.EXE 00611C34 is the head of the wall list.
 	freeList *Wall   // TODO: just allocate dynamically
 	byPos    []*Wall // index is wallArrayInd
 	indexY   []*Wall // TODO: replace the maps index with map[[2]int]*Wall when we can prove no access to NextInRow is made
@@ -347,12 +347,14 @@ func (s *serverWalls) EachMapWallInGridRect(r image.Rectangle, fnc func(*Wall)) 
 	}
 }
 
-func (s *serverWalls) EachMapWall_410640(fnc func(it *Wall) bool) {
-	var next *Wall
-	for it := s.head; it != nil; it = next {
-		next = it.NextInList
-		if !it.WallFlags.HasAny(wall.FlagDoor | wall.FlagBroken) {
-			if !fnc(it) {
+// EachMapWall_410640 visits serializable walls in native list order.
+// GAME.EXE PE32 file offset 0x10640.
+func (s *serverWalls) EachMapWall_410640(visit func(*Wall) bool) {
+	var nextWall *Wall
+	for wallTile := s.head; wallTile != nil; wallTile = nextWall {
+		nextWall = wallTile.NextInList
+		if !wallTile.WallFlags.HasAny(wall.FlagDoor | wall.FlagBroken) {
+			if !visit(wallTile) {
 				return
 			}
 		}

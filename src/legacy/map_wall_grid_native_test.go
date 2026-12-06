@@ -24,12 +24,12 @@ func TestMapWallGridNativeLegacyAndSparseVersions(t *testing.T) {
 		noxflags.ResetGame()
 		noxflags.SetGame(flags)
 	})
-	for _, offset := range []uintptr{mapWallMinXOffset_689584, mapWallMinYOffset_68958C, mapWallFlags, mapBreakableWallID, mapSecretWallID} {
+	for _, offset := range []uintptr{mapWallMinXOffset_689584, mapWallMinYOffset_68958C, mapTransferFlagsOffset_68902C, mapBreakableWallID, mapSecretWallID} {
 		field := memmap.PtrUint32(0x5D4594, offset)
 		saved := *field
 		t.Cleanup(func() { *field = saved })
 	}
-	merge := memmap.PtrUint32(0x5D4594, mapWallFlags)
+	merge := memmap.PtrUint32(0x5D4594, mapTransferFlagsOffset_68902C)
 	*merge = 0
 	magic := memmap.PtrUint8(0x5D4594, mapMagicWallTileIndexOffset_689590)
 	savedMagic := *magic

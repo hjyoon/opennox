@@ -197,6 +197,9 @@ func (f *Binfile) ReadAligned(buf []byte) (int, error) {
 	}
 	return 0, errors.New("cannot read on writer")
 }
+
+// FileFlush aligns the stream, reserves a cipher block and returns its offset.
+// GAME.EXE 00409110, PE32 file offset 0x9110.
 func (f *Binfile) FileFlush() (int64, error) {
 	var flusher interface {
 		WriteEmpty() (int64, error)
@@ -220,6 +223,8 @@ func (f *Binfile) FileFlush() (int64, error) {
 	return res, err
 }
 
+// WriteUint32At replaces a reserved cipher block and returns the stream to its end.
+// GAME.EXE 00409190, PE32 file offset 0x9190.
 func (f *Binfile) WriteUint32At(v uint32, off int64) error {
 	if off < 0 {
 		return nil
@@ -236,9 +241,12 @@ func (f *Binfile) WriteUint32At(v uint32, off int64) error {
 		ciphers[f.key] = c
 	}
 	crypt.EncodeWith(c, buf[:])
-	_, err := f.File.WriteAt(buf[:], off)
-	f.File.Seek(0, io.SeekEnd)
-	return err
+	_, writeErr := f.File.WriteAt(buf[:], off)
+	_, seekErr := f.File.Seek(0, io.SeekEnd)
+	if writeErr != nil {
+		return writeErr
+	}
+	return seekErr
 }
 
 func (f *Binfile) SkipLine() error {

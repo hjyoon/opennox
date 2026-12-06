@@ -156,14 +156,14 @@ func FreeMapgenWallList503F40(freePayloads bool) {
 }
 
 func mapAdjustStagedWaypoint(bounds *[8]int32, pos types.Pointf) types.Pointf {
-	xSize := memmap.Int32(0x5D4594, mapWallOffsetX)
-	ySize := memmap.Int32(0x5D4594, mapWallOffsetY)
-	origin := mapWallRegionBounds_428170(bounds)
-	x := pos.X - float32(23*xSize)
-	x = x + float32(origin[0])
+	sourceColumn := memmap.Int32(0x5D4594, mapWallOriginXOffset_689020)
+	sourceRow := memmap.Int32(0x5D4594, mapWallOriginYOffset_689024)
+	destinationBounds := mapWallRegionBounds_428170(bounds)
+	x := pos.X - float32(23*sourceColumn)
+	x = x + float32(destinationBounds[0])
 	x = x - 11
-	y := pos.Y - float32(23*ySize)
-	y = y + float32(origin[1])
+	y := pos.Y - float32(23*sourceRow)
+	y = y + float32(destinationBounds[1])
 	y = y - 11
 	return types.Ptf(x, y)
 }

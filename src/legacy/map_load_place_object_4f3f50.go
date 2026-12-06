@@ -132,7 +132,7 @@ func placeLoadedMapObjectRuntime_4F3F50(
 			GetServer().S().Objs.FreeObject(object)
 		},
 		wallOrigin: func() *[2]uint32 {
-			return (*[2]uint32)(unsafe.Pointer(memmap.PtrUint32(0x5D4594, mapWallOffsetX)))
+			return (*[2]uint32)(unsafe.Pointer(memmap.PtrUint32(0x5D4594, mapWallOriginXOffset_689020)))
 		},
 		loadWallOriginX: func(wallOrigin *[2]uint32) uint32 {
 			return wallOrigin[0]

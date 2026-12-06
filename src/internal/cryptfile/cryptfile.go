@@ -77,11 +77,17 @@ func (f *CryptFile) SetXOR(enable bool) {
 }
 
 func (f *CryptFile) Flush() int {
+	offset, _ := f.ReserveChecksumBlock_4268E0()
+	return int(offset)
+}
+
+// ReserveChecksumBlock_4268E0 aligns the stream and reserves one cipher block.
+// GAME.EXE PE32 file offset 0x268E0.
+func (f *CryptFile) ReserveChecksumBlock_4268E0() (int64, error) {
 	if f == nil {
-		return 0
+		return 0, nil
 	}
-	res, _ := f.File.FileFlush()
-	return int(res)
+	return f.File.FileFlush()
 }
 
 func (f *CryptFile) Close() error {
@@ -107,7 +113,9 @@ func cryptXor(key byte, p []byte) {
 	}
 }
 
-func (f *CryptFile) crcAdd(p []byte) {
+// addCryptItemCRC_426BD0 updates the running checksum for one I/O item.
+// GAME.EXE PE32 file offset 0x26BD0.
+func (f *CryptFile) addCryptItemCRC_426BD0(p []byte) {
 	if f == nil || f.File == nil {
 		return
 	}
@@ -115,12 +123,9 @@ func (f *CryptFile) crcAdd(p []byte) {
 }
 
 func crcUpdate(crc uint32, p []byte) uint32 {
-	// TODO: Function is very similar to crc32.simpleUpdate, but omits the first bit invert.
-	//       Is it a bug during conversion, or intentional change in Nox engine?
-	//       However, implementation starts from 0xFFFFFFFF, so _one_ call to this is exactly the same.
-	//crc = ^crc
+	// GAME.EXE complements the checksum at the end of every item, including empty writes.
 	for _, v := range p {
-		crc = crcTable[byte(crc)^v] ^ (crc >> 8)
+		crc = cryptItemCRCTable_5830C8[byte(crc)^v] ^ (crc >> 8)
 	}
 	return ^crc
 }
@@ -143,7 +148,7 @@ func (f *CryptFile) Read(p []byte) (int, error) {
 	// nonempty item reaches its CRC update; a partial read still returns its
 	// bytes (and the XOR path still transforms the entire requested buffer).
 	if n != 0 && n == len(p) {
-		f.crcAdd(p)
+		f.addCryptItemCRC_426BD0(p)
 	}
 	return n, err
 }
@@ -152,7 +157,7 @@ func (f *CryptFile) Write(p []byte) (int, error) {
 	if f.readonly {
 		panic("invalid file mode")
 	}
-	f.crcAdd(p)
+	f.addCryptItemCRC_426BD0(p)
 	if f.xor {
 		xorBuffer := make([]byte, len(p))
 		copy(xorBuffer, p)
@@ -341,61 +346,86 @@ func (f *CryptFile) ReadWriteAlign() int {
 	return 1
 }
 
-func (f *CryptFile) WriteChecksumAt(off int64) error {
-	return f.File.WriteUint32At(f.crcSum, off)
+// WriteChecksum_4268F0 stores the item CRC in a reserved cipher block.
+// GAME.EXE PE32 file offset 0x268F0.
+func (f *CryptFile) WriteChecksum_4268F0(checksumOffset int64) error {
+	return f.File.WriteUint32At(f.crcSum, checksumOffset)
 }
 
-// SectionStart saves the offsets used to patch a section length at
-// GAME.EXE 00426C90.
+func (f *CryptFile) WriteChecksumAt(off int64) error {
+	return f.WriteChecksum_4268F0(off)
+}
+
 func (f *CryptFile) SectionStart() {
+	_ = f.BeginSection_426C90()
+}
+
+// BeginSection_426C90 reserves a length field and remembers the payload offset.
+// GAME.EXE PE32 file offset 0x26C90.
+func (f *CryptFile) BeginSection_426C90() error {
 	if f.readonly {
-		return
+		return nil
 	}
 	if f.xor {
-		headerOffset, _ := f.File.File.Seek(0, io.SeekCurrent)
+		headerOffset, err := f.File.File.Seek(0, io.SeekCurrent)
 		f.sections = append(f.sections, section{
 			sectionStartOffset: uint32(headerOffset),
 		})
+		if err != nil {
+			return err
+		}
 		var lengthPlaceholder [4]byte
 		binary.LittleEndian.PutUint32(lengthPlaceholder[:], uint32(headerOffset))
 		cryptXor(126, lengthPlaceholder[:])
-		f.File.File.Write(lengthPlaceholder[:])
-	} else {
-		lengthBlockOffset, _ := f.File.FileFlush()
-		payloadOffset := f.File.Written()
-		f.sections = append(f.sections, section{
-			lengthBlockOffset:  uint32(lengthBlockOffset),
-			sectionStartOffset: uint32(payloadOffset),
-		})
+		_, err = f.File.File.Write(lengthPlaceholder[:])
+		return err
 	}
+	lengthBlockOffset, err := f.File.FileFlush()
+	f.sections = append(f.sections, section{
+		lengthBlockOffset:  uint32(lengthBlockOffset),
+		sectionStartOffset: uint32(f.File.Written()),
+	})
+	return err
 }
 
-// SectionEnd replaces the saved length placeholder, following GAME.EXE
-// 00426D40 for both XOR and cipher sections.
 func (f *CryptFile) SectionEnd() {
+	_ = f.EndSection_426D40()
+}
+
+// EndSection_426D40 fills the saved length for either file format.
+// GAME.EXE PE32 file offset 0x26D40.
+func (f *CryptFile) EndSection_426D40() error {
 	if f.readonly {
-		return
+		return nil
 	}
 	sectionCount := len(f.sections)
 	currentSection := f.sections[sectionCount-1]
 	f.sections = f.sections[:sectionCount-1]
 
 	if f.xor {
-		endOffset, _ := f.File.File.Seek(0, io.SeekCurrent)
+		endOffset, err := f.File.File.Seek(0, io.SeekCurrent)
+		if err != nil {
+			return err
+		}
 		payloadLength := uint32(endOffset - int64(currentSection.sectionStartOffset) - 4)
 		// XOR sections use raw file positions, bypassing the cipher writer's
 		// seek wrapper (which ignores nonzero offsets in write modes).
-		f.File.File.Seek(int64(currentSection.sectionStartOffset), io.SeekStart)
+		if _, err := f.File.File.Seek(int64(currentSection.sectionStartOffset), io.SeekStart); err != nil {
+			return err
+		}
 		var lengthBytes [4]byte
 		binary.LittleEndian.PutUint32(lengthBytes[:], payloadLength)
 		cryptXor(126, lengthBytes[:])
-		f.File.File.Write(lengthBytes[:])
-		f.File.File.Seek(endOffset, io.SeekStart)
-	} else {
-		endOffset := f.File.Written()
-		payloadLength := uint32(endOffset - int64(currentSection.sectionStartOffset))
-		f.File.WriteUint32At(payloadLength, int64(currentSection.lengthBlockOffset))
+		_, writeErr := f.File.File.Write(lengthBytes[:])
+		_, seekErr := f.File.File.Seek(endOffset, io.SeekStart)
+		if writeErr != nil {
+			return writeErr
+		}
+		return seekErr
 	}
+	payloadLength := uint32(f.File.Written() - int64(currentSection.sectionStartOffset))
+	return f.File.WriteUint32At(payloadLength, int64(currentSection.lengthBlockOffset))
 }
 
-var crcTable = crc32.MakeTable(crc32.IEEE)
+// Original IEEE lookup table at GAME.EXE PE32 file offset 0x1830C8.
+var cryptItemCRCTable_5830C8 = crc32.MakeTable(crc32.IEEE)

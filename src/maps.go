@@ -222,7 +222,7 @@ func readMapWallGridOrigin_4CFCEE(mapFile *cryptfile.CryptFile) error {
 		}
 		wallOrigin[axis] = binary.LittleEndian.Uint32(originWord[:])
 	}
-	legacy.SetMapWallOffset(wallOrigin[0], wallOrigin[1])
+	legacy.SetMapWallOrigin_426A80(wallOrigin[0], wallOrigin[1])
 	return nil
 }
 
@@ -342,21 +342,31 @@ func dispatchMapSection_426EA0(mapFile *cryptfile.CryptFile, region unsafe.Point
 func writeMapSections_426E20(region unsafe.Pointer) int {
 	mapFile := cryptfile.Global()
 	for _, section := range mapSectionTransfers_598218 {
-		sectionNameRecord := make([]byte, 1+len(section.Name)+1)
-		sectionNameRecord[0] = byte(len(section.Name)) + 1
-		copy(sectionNameRecord[1:], section.Name)
-		// The original writer checksums the length and name as separate I/O
-		// items; combining them changes its per-call CRC inversion.
-		mapFile.Write(sectionNameRecord[:1])
-		mapFile.Write(sectionNameRecord[1:])
-		mapFile.SectionStart()
-		if err := section.Transfer(mapFile, region); err != nil {
+		if err := writeMapSection_426E38(mapFile, region, section); err != nil {
 			gameLog.Printf("failed to write section: %q: %v", section.Name, err)
 			return 0
 		}
-		mapFile.SectionEnd()
 	}
 	return 1
+}
+
+// writeMapSection_426E38 preserves the separate CRC items for the length byte
+// and NUL-terminated name. GAME.EXE PE32 file offset 0x26E38.
+func writeMapSection_426E38(mapFile *cryptfile.CryptFile, region unsafe.Pointer, section mapSection) error {
+	sectionName := append([]byte(section.Name), 0)
+	if err := mapFile.WriteU8(byte(len(sectionName))); err != nil {
+		return err
+	}
+	if _, err := mapFile.Write(sectionName); err != nil {
+		return err
+	}
+	if err := mapFile.BeginSection_426C90(); err != nil {
+		return err
+	}
+	if err := section.Transfer(mapFile, region); err != nil {
+		return err
+	}
+	return mapFile.EndSection_426D40()
 }
 
 // readMapSectionWithOverride_426F40 dispatches a registered section to the

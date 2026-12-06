@@ -341,10 +341,10 @@ func init() {
 	legacy.SelectMapgenWallDefinition_526CA0 = selectMapgenWallDefinition_526CA0
 	legacy.Nox_xxx_playerSetState_4FA020 = nox_xxx_playerSetState_4FA020
 	legacy.ApplySavedWallDirections_5004D0 = func() {
-		noxServer.spells.walls.applySavedWallDirections_5004D0()
+		noxServer.spells.walls.applyWallDirectionsForSave_5004D0()
 	}
 	legacy.ApplyMagicWallDirections_5004F0 = func() {
-		noxServer.spells.walls.applyMagicWallDirections_5004F0()
+		noxServer.spells.walls.restoreMagicWallDirections_5004F0()
 	}
 	legacy.ClearMagicWallRecipientBits_4FF990 = func(recipientMask uint32) {
 		noxServer.spells.walls.clearMagicWallRecipientBits_4FF990(recipientMask)

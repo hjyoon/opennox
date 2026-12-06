@@ -129,18 +129,22 @@ func (sp *spellWall) sendMagicWallRestoreOrRemove_4FF900(record *server.MagicWal
 	}
 }
 
-func (sp *spellWall) applySavedWallDirections_5004D0() {
-	for it := sp.activeMagicWalls_75396C; it != nil; it = it.Next {
-		if it.OverlaysExistingWall == 1 {
-			it.Wall.Direction = it.RestoreDirection
+// applyWallDirectionsForSave_5004D0 exposes the base directions for map serialization.
+// GAME.EXE PE32 file offset 0x1004D0.
+func (sp *spellWall) applyWallDirectionsForSave_5004D0() {
+	for overlay := sp.activeMagicWalls_75396C; overlay != nil; overlay = overlay.Next {
+		if overlay.OverlaysExistingWall == 1 {
+			overlay.Wall.Direction = overlay.RestoreDirection
 		}
 	}
 }
 
-func (sp *spellWall) applyMagicWallDirections_5004F0() {
-	for it := sp.activeMagicWalls_75396C; it != nil; it = it.Next {
-		if it.OverlaysExistingWall == 1 {
-			it.Wall.Direction = it.OverlayDirection
+// restoreMagicWallDirections_5004F0 reapplies the active overlay directions.
+// GAME.EXE PE32 file offset 0x1004F0.
+func (sp *spellWall) restoreMagicWallDirections_5004F0() {
+	for overlay := sp.activeMagicWalls_75396C; overlay != nil; overlay = overlay.Next {
+		if overlay.OverlaysExistingWall == 1 {
+			overlay.Wall.Direction = overlay.OverlayDirection
 		}
 	}
 }

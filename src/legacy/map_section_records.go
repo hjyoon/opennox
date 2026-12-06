@@ -8,25 +8,16 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
-	"github.com/opennox/opennox/v1/legacy/cnxz"
 	"github.com/opennox/opennox/v1/server"
 )
 
 const (
-	mapWallOffsetX = 0x689020 - 0x5D4594
-	mapWallOffsetY = 0x689024 - 0x5D4594
-	mapWallFlags   = 739992
-	mapgenMinWallX = 2487252
-	mapgenMinWallY = 2487256
+	mapWallOriginXOffset_689020       = 0x689020 - 0x5D4594
+	mapWallOriginYOffset_689024       = 0x689024 - 0x5D4594
+	mapTransferFlagsOffset_68902C     = 0x68902C - 0x5D4594
+	savedMapMinimumWallXOffset_833968 = 0x833968 - 0x5D4594
+	savedMapMinimumWallYOffset_83396C = 0x83396C - 0x5D4594
 )
-
-func compressGeneratedMap(src, dst string) bool {
-	if err := cnxz.CompressFile(src, dst); err != nil {
-		mapLog.Println(err)
-		return false
-	}
-	return true
-}
 
 func Nox_server_mapRWMapInfo_42A6E0(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
 	if cf == nil {
@@ -47,7 +38,7 @@ func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error 
 	if s.CurrentMapFilename_409B30 != nil {
 		hooks.currentMap = s.CurrentMapFilename_409B30()
 	}
-	hooks.skip = memmap.Uint32(0x5D4594, 739992)&4 != 0
+	hooks.skip = memmap.Uint32(0x5D4594, mapTransferFlagsOffset_68902C)&4 != 0
 	if noxflags.HasGame(noxflags.GameMapGeneration) {
 		hooks.addGroup = func(name string, index uint32, kind server.MapGroupKind) {
 			s.MapGroups.StageMapGroup_504600(name, index, uint8(kind))
@@ -92,11 +83,15 @@ func CenterDrawableMapCoordinate_51DF2C(coordinate int32) float32 {
 	return storeFloat32TowardZero(float64(coordinate) + 0.5)
 }
 
-// SetMapWallOffset publishes the two header words written by GAME.EXE at 00426A80.
-func SetMapWallOffset(x, y uint32) {
-	*memmap.PtrUint32(0x5D4594, mapWallOffsetX) = x
-	*memmap.PtrUint32(0x5D4594, mapWallOffsetY) = y
+// SetMapWallOrigin_426A80 publishes the two wall-origin words from the map header.
+// GAME.EXE PE32 file offset 0x26A80.
+func SetMapWallOrigin_426A80(column, row uint32) {
+	*memmap.PtrUint32(0x5D4594, mapWallOriginXOffset_689020) = column
+	*memmap.PtrUint32(0x5D4594, mapWallOriginYOffset_689024) = row
 }
+
+// Deprecated: Use SetMapWallOrigin_426A80.
+func SetMapWallOffset(column, row uint32) { SetMapWallOrigin_426A80(column, row) }
 
 func setRenderLightColor4349C0(arr *[3]uint32) {
 	GetClient().R2().Data().SetLightColor(noxrender.RGB{

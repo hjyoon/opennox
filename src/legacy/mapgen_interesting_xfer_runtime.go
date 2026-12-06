@@ -179,7 +179,7 @@ func interestingXferRuntimeDeps4D0010() interestingXferNativeDeps4D0010 {
 		},
 		findPendingWaypoint: s.WPs.PendingByOriginalIndex,
 		mapWallSize: func() *[2]uint32 {
-			ptr := memmap.PtrOff(0x5D4594, mapWallOffsetX)
+			ptr := memmap.PtrOff(0x5D4594, mapWallOriginXOffset_689020)
 			return (*[2]uint32)(ptr)
 		},
 		setElevatorLink: func(obj *server.Object, data unsafe.Pointer, target *server.Object) {

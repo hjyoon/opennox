@@ -37,8 +37,8 @@ func mapTaggedWallOffset(region unsafe.Pointer) (int32, int32) {
 		return 0, 0
 	}
 	bounds := mapWallRegionBounds_428170((*[8]int32)(region))
-	return bounds[0]/wall.GridStep - memmap.Int32(0x5D4594, mapWallOffsetX),
-		bounds[1]/wall.GridStep - memmap.Int32(0x5D4594, mapWallOffsetY)
+	return bounds[0]/wall.GridStep - memmap.Int32(0x5D4594, mapWallOriginXOffset_689020),
+		bounds[1]/wall.GridStep - memmap.Int32(0x5D4594, mapWallOriginYOffset_689024)
 }
 
 func mapTaggedWallAt(pos image.Point, temporary bool) *server.Wall {

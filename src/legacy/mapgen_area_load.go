@@ -198,7 +198,7 @@ func mapgenLoadCurrent503830() bool {
 	if !ok {
 		return false
 	}
-	SetMapWallOffset(wallX, wallY)
+	SetMapWallOrigin_426A80(wallX, wallY)
 
 	var corners [8]int32
 	for _, index := range [...]int{0, 1, 6, 7, 2, 3, 4, 5} {

@@ -97,7 +97,7 @@ func clientInformPacket(data []byte) int {
 				value := informString(key, 397)
 				informPrint("use.c:SignSays", 396, value, nil)
 			} else {
-				printCenteredText445490(informString(key, 402))
+				printLocalizedCenterMessage(key, informStringsFile)
 			}
 		}
 		return size
@@ -167,14 +167,14 @@ func clientInformPacket(data []byte) int {
 			informPrint("drop.c:DropTeamCrown", 303, &player.NameFinal[0], team.NameUTF16())
 		}
 	case server.InformObservationMode:
-		printCenteredText445490(informString("Netserv.c:InObservationMode", 128))
+		printLocalizedCenterMessage("Netserv.c:InObservationMode", informStringsFile)
 		if value != 0 {
-			printCenteredText445490(informString("Netserv.c:PressJump", 132))
+			printLocalizedCenterMessage("Netserv.c:PressJump", informStringsFile)
 		}
 	case server.InformPlayerCondition:
 		if value < uint32(len(informEffectText)) {
 			message := informEffectText[value]
-			printCenteredText445490(informString(message.key, message.line))
+			printLocalizedCenterMessage(message.key, informStringsFile)
 		}
 	case server.InformPlayerDeath:
 		addDeathFeedMessage(data[:server.InformDeathSize])

@@ -203,7 +203,7 @@ func sub_445450() *wchar2_t {
 //export nox_xxx_drawMessageLines_445530
 func nox_xxx_drawMessageLines_445530() C.int {
 	if game1SplitTestHooks == nil {
-		return C.int(drawClientMessageLines())
+		return C.int(drawClientMessageLines_445530())
 	}
 	return C.int(drawClientMessageLinesWith(centerLineRenderServices{
 		viewport:   game1CenterViewport,

@@ -108,7 +108,7 @@ func receiveGameSettingsDetails_48F468(data []byte) {
 	}
 	copy(previousSettings, settings)
 	if Nox_client_isConnected() && legacyWords.clientGameSettingsChanged_6F9814 != 0 {
-		printCenteredText445490(loadLocalizedString("OptionsChanged", clientDecodeStringsFile))
+		printLocalizedCenterMessage("OptionsChanged", clientDecodeStringsFile)
 		Nox_xxx_clientPlaySoundSpecial_452D80(310, 100)
 	}
 }

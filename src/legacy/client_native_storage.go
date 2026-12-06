@@ -38,8 +38,8 @@ var clientItemStorage = (*C.nox_client_item_state_t)(unsafe.Pointer(clientItemSt
 var (
 	_ [C.sizeof_nox_client_item_state_t - unsafe.Sizeof(clientItemState{})]struct{}
 	_ [unsafe.Sizeof(clientItemState{}) - C.sizeof_nox_client_item_state_t]struct{}
-	_ [unsafe.Offsetof(C.nox_client_item_state_t{}.center_message_index) - unsafe.Offsetof(clientItemState{}.centerMessageIndex)]struct{}
-	_ [unsafe.Offsetof(clientItemState{}.centerMessageIndex) - unsafe.Offsetof(C.nox_client_item_state_t{}.center_message_index)]struct{}
+	_ [unsafe.Offsetof(C.nox_client_item_state_t{}.center_message_index) - unsafe.Offsetof(clientItemState{}.newestCenterMessageSlot_69DF1C)]struct{}
+	_ [unsafe.Offsetof(clientItemState{}.newestCenterMessageSlot_69DF1C) - unsafe.Offsetof(C.nox_client_item_state_t{}.center_message_index)]struct{}
 )
 
 //export nox_client_item_storage

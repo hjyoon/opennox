@@ -2065,6 +2065,27 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
     },
     {
+      "name": "resetCenterMessages_445450",
+      "address": "0x00445450",
+      "size": 62,
+      "sha256": "781c952cefae34561c4aa25169c026acfa3295d07b9ddf9cee1ed503f31a072d",
+      "purpose": "Copy the empty UTF-16 source to the three HUD records, clear each expiration and reserved byte and reset the newest slot index. PE32 file offset 0x045450."
+    },
+    {
+      "name": "publishCenterMessage_445490",
+      "address": "0x00445490",
+      "size": 144,
+      "sha256": "653bb69e0cfd53f67f630bb4fffe9645b66b5cfd631ccedb6794f8b70f3ccd6d",
+      "purpose": "Advance the three-entry HUD ring, copy the UTF-16 text and sample one frame and tick rate for a five-second expiry. Echo the input using the localized system format. PE32 file offset 0x045490."
+    },
+    {
+      "name": "drawClientMessageLines_445530",
+      "address": "0x00445530",
+      "size": 287,
+      "sha256": "8a53fdc7b4eeb177882165d694d845f2af0942d22c142fab03aae32d8218b830",
+      "purpose": "Walk the ring from the newest slot, checking one unsigned frame sample per record. Draw four shadows and a foreground line and preserve the original return value. PE32 file offset 0x045530."
+    },
+    {
       "name": "sub_445C40",
       "address": "0x00445C40",
       "size": 938,
@@ -25305,6 +25326,13 @@
       "purpose": "temporarily select x87 truncate-toward-zero mode, store ST0 as a signed qword, restore the original control word, and return its EDX:EAX bits including integer-indefinite on invalid conversion"
     },
     {
+      "name": "formatWideBuffer_5677C0",
+      "address": "0x005677C0",
+      "size": 110,
+      "sha256": "bfdb389e7b8b20a9b4b602ad9a448187ce38d9a325daf22a28666a2a21e26df3",
+      "purpose": "Initialize the in-memory CRT output stream, format wide arguments, and terminate the written text. PE32 file offset 0x1677C0."
+    },
+    {
       "name": "original_color_light_CRT_error_frame_56A037",
       "address": "0x0056A037",
       "size": 60,
@@ -26038,6 +26066,13 @@
       "size": 170,
       "sha256": "8964dcf0d769cb61dd4354feac00491ae8c1b34eb9627a4c5ec2d4350243d395",
       "purpose": "signed 64-bit division helper used by the high-resolution clock and its calibration"
+    },
+    {
+      "name": "copyTerminatedWideText_565CA3",
+      "address": "0x00565CA3",
+      "size": 37,
+      "sha256": "f99f7f2e1f82d316e97935cfa2609fac9456e62a80aee9256a381f843031b294",
+      "purpose": "Copy UTF-16 code units through the terminating zero and return the destination pointer. PE32 file offset 0x165CA3."
     },
     {
       "name": "original_complete_player_stat_wcslen_56688d",
@@ -27207,6 +27242,20 @@
       "size": 40,
       "sha256": "85266157c5021804270463a0948acf2b04cf7bfdab461542e66f57f6e5b64de8",
       "purpose": "Executed original positional ambient root or handle helper under declared definition/viewport/channel services. 169 startup-PC53 contexts; position covers378/387bytes (nine defensive volume-clamp bytes unobserved), handle/store/conversion complete. No full Miles scheduler or transitive audio equivalence claim."
+    },
+    {
+      "name": "printConsoleWideText_450B90",
+      "address": "0x00450B90",
+      "size": 70,
+      "sha256": "23e2149d9cb74ad417caf38b60ba55c09d528c9b3d22b82ab794aae8245f5dec",
+      "purpose": "Route the supplied color and UTF-16 text to the enabled console sinks. PE32 file offset 0x050B90."
+    },
+    {
+      "name": "formatAndPrintConsoleWideText_450C00",
+      "address": "0x00450C00",
+      "size": 39,
+      "sha256": "95d098f89696b47f27fe65bdb958a72f999f93358af027c9af47ef2025e153b3",
+      "purpose": "Format the wide arguments into the buffer at 0x69FA3C and send the result to the console with the original color. PE32 file offset 0x050C00."
     },
     {
       "name": "original_ambient_store_45a9b0",
@@ -28826,6 +28875,27 @@
       "size": 464,
       "sha256": "a9d2c354422e7185606234cfaac0ef17d7f5bec7a18efd81ea07095278de5a50",
       "purpose": "the exact aligned NUL-terminated GUIDE_INVALID plus forty creature names referenced in order by the guide-name pointer table"
+    },
+    {
+      "name": "centerMessageShadowOffsets_5A1548",
+      "address": "0x005A1548",
+      "size": 32,
+      "sha256": "1a657cc16fd3fe510c18ee0bbb6a439017f2fd95cb4a07d4f96c8eff6509f4cc",
+      "purpose": "Four signed X and Y pairs for the centered text outline in raster order. PE32 file offset 0x1A1548."
+    },
+    {
+      "name": "centerMessageConsoleStringsFile_5A1568",
+      "address": "0x005A1568",
+      "size": 35,
+      "sha256": "6d485cc0b0c7abdaf20006cc4f1adc42cdfaeb36fa58217b3542fa5c79fdc712",
+      "purpose": "NUL-terminated source filename passed to the HUD system-message lookup. PE32 file offset 0x1A1568."
+    },
+    {
+      "name": "centerMessageConsoleFormatKey_5A158C",
+      "address": "0x005A158C",
+      "size": 10,
+      "sha256": "65db6e32afe3c0f3c37f3e10513d0c6f21fe70b4fc91cb811fc0c713bac42172",
+      "purpose": "NUL-terminated lookup key for the HUD console format. PE32 file offset 0x1A158C."
     },
     {
       "name": "bubble_draw_registration_record",

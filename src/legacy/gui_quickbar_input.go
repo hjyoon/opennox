@@ -347,7 +347,7 @@ func putQuickbarSpellInBox(data unsafe.Pointer, spell, x, y int32) int32 {
 }
 
 func quickbarTrapError(key string) {
-	printCenteredText445490(quickbarLocalizedText(key))
+	printLocalizedCenterMessage(key, quickbarStringsFile)
 	Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
 }
 

@@ -133,8 +133,7 @@ func Nox_client_buildTrap_45E040() {
 	if count == 0 {
 		player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.localClientPlayerWord_853BB0))
 		if player != nil && player.SpellLvl[trapSpell] != 0 {
-			text := loadLocalizedString("TrapError", quickbarStringsFile)
-			Nox_xxx_printCentered_445490(alloc.GoString16(text))
+			printLocalizedCenterMessage("TrapError", quickbarStringsFile)
 			Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
 		}
 		return

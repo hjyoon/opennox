@@ -36,8 +36,10 @@ func consoleCommandDecimal(token *uint16) int64 {
 	return value
 }
 
+const consoleCommandStringsFile = `C:\NoxPost\src\Client\System\parsecmd.c`
+
 func consoleCommandString(key string) *uint16 {
-	return loadLocalizedString(key, `C:\NoxPost\src\Client\System\parsecmd.c`)
+	return loadLocalizedString(key, consoleCommandStringsFile)
 }
 
 func printConsoleCommand(format *uint16, values ...formatValue) {
@@ -47,7 +49,7 @@ func printConsoleCommand(format *uint16, values ...formatValue) {
 }
 
 func centerConsoleNumber(format *uint16, value int32) {
-	var text [centerMessageWords]uint16
+	var text [centerMessageTextCapacity]uint16
 	values := [...]formatValue{{number: value}}
 	formatWithArgs(&text[0], uintptr(len(text)-1), format, formatArguments{values: values[:]})
 	printCenteredText445490(&text[0])
@@ -276,7 +278,7 @@ func ConsoleCheatLevel(_, count int, token func(int) *uint16) bool {
 }
 
 func centerConsoleName(format, name *uint16) {
-	var text [centerMessageWords]uint16
+	var text [centerMessageTextCapacity]uint16
 	formatWideStringArgs(text[:], format, name, nil)
 	printCenteredText445490(&text[0])
 }
@@ -293,7 +295,7 @@ func ConsoleBan(index, count int, token func(int) *uint16) bool {
 		return true
 	}
 	if pl.PlayerInd == server.HostPlayerIndex {
-		printCenteredText445490(consoleCommandString("cantbanyourself"))
+		printLocalizedCenterMessage("cantbanyourself", consoleCommandStringsFile)
 		return true
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {
@@ -315,7 +317,7 @@ func ConsoleKick(index, count int, token func(int) *uint16) bool {
 		return true
 	}
 	if pl.PlayerInd == server.HostPlayerIndex {
-		printCenteredText445490(consoleCommandString("cantkickyourself"))
+		printLocalizedCenterMessage("cantkickyourself", consoleCommandStringsFile)
 		return true
 	}
 	if noxflags.HasGame(noxflags.GameModeQuest) {

@@ -19,13 +19,13 @@ func nox_xxx_printCentered_445490(text *C.wchar2_t) {
 }
 
 func centerMessageWithNumber(format *wchar2_t, value C.int) {
-	var text [centerMessageWords]wchar2_t
+	var text [centerMessageTextCapacity]wchar2_t
 	formatWideNumber(text[:], format, value)
 	nox_xxx_printCentered_445490(&text[0])
 }
 
 func centerMessageWithName(format, name *wchar2_t) {
-	var text [centerMessageWords]wchar2_t
+	var text [centerMessageTextCapacity]wchar2_t
 	formatWideStrings(text[:], format, name, nil)
 	nox_xxx_printCentered_445490(&text[0])
 }

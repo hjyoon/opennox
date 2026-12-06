@@ -12,42 +12,72 @@ import (
 )
 
 const (
-	centerMessageBase                         = 0x5D4594
-	centerMessageCount                        = 3
-	centerMessageWords                        = 318
-	centerMessageStride                       = 0x284
-	centerMessageTextOffset_69D790            = 0x69D790 - centerMessageBase
-	centerMessageExpirationFrameOffset_69DA0C = 0x69DA0C - centerMessageBase
-	centerMessageTrailingByteOffset_69DA10    = 0x69DA10 - centerMessageBase
+	centerMessageBase                   = 0x5D4594
+	centerMessageSlotCount              = 3
+	centerMessageSlotSize               = 0x284
+	centerMessageTextCapacity           = 318
+	centerMessageSlotsOffset_69D790     = 0x69D790 - centerMessageBase
+	centerMessageEmptyTextOffset_69DF20 = 0x69DF20 - centerMessageBase
+	centerMessageConsoleStringsFile     = `C:\NoxPost\src\Client\Gui\guimsg.c`
 )
+
+// centerMessageSlot is the PE32 record indexed at GAME.EXE 004454BD.
+type centerMessageSlot struct {
+	text            [centerMessageTextCapacity]uint16 // +0x000. UTF-16 text copied at 004454C5.
+	expirationFrame uint32                            // +0x27C. The unsigned frame gate at 00445581 reads this word.
+	reserved        byte                              // +0x280. Cleared at 0044546D and 00445504.
+	_               [3]byte
+}
+
+var (
+	_ = [1]struct{}{}[unsafe.Sizeof(centerMessageSlot{})-centerMessageSlotSize]
+	_ = [1]struct{}{}[unsafe.Offsetof(centerMessageSlot{}.expirationFrame)-(0x69DA0C-0x69D790)]
+	_ = [1]struct{}{}[unsafe.Offsetof(centerMessageSlot{}.reserved)-(0x69DA10-0x69D790)]
+)
+
+type centerMessageTranslation struct {
+	id   strman.ID
+	file string
+}
 
 var (
 	GetConsole           func() *console.Console
 	centerMessageMemory  = memmap.PtrOff
-	centerMessageSources [centerMessageCount]strman.ID
+	centerMessageSources [centerMessageSlotCount]centerMessageTranslation
 )
 
-func printCenteredText445490(text *uint16) {
-	printCenteredTextFromSource_445490(text, "")
+func centerMessageSlotAt_69D790(memory func(uintptr, uintptr) unsafe.Pointer, index uint32) *centerMessageSlot {
+	return (*centerMessageSlot)(memory(centerMessageBase, centerMessageSlotsOffset_69D790+centerMessageSlotSize*uintptr(index)))
 }
 
-func printCenteredTextFromSource_445490(text *uint16, source strman.ID) {
+func printCenteredText445490(text *uint16) {
+	printCenteredTextFromSource_445490(text, centerMessageTranslation{})
+}
+
+func printLocalizedCenterMessage(key, file string) {
+	translation := centerMessageTranslation{id: strman.ID(key), file: file}
+	printCenteredTextFromSource_445490(loadLocalizedString(key, file), translation)
+}
+
+// printCenteredTextFromSource_445490 advances the three-slot notification ring
+// and echoes the original text to the console. GAME.EXE PE32 offset 0x045490.
+func printCenteredTextFromSource_445490(text *uint16, translation centerMessageTranslation) {
 	if text == nil {
 		return
 	}
-	index := clientItemStorageNative.centerMessageIndex + 1
-	if index >= centerMessageCount {
-		index = 0
+	slotIndex := clientItemStorageNative.newestCenterMessageSlot_69DF1C + 1
+	if slotIndex >= centerMessageSlotCount {
+		slotIndex = 0
 	}
-	clientItemStorageNative.centerMessageIndex = index
-	centerMessageSources[index] = source
-	offset := centerMessageStride * uintptr(index)
-	destination := (*[centerMessageWords]uint16)(centerMessageMemory(centerMessageBase, centerMessageTextOffset_69D790+offset))
-	alloc.StrCopyZero16P(destination[:], text)
-	*(*uint32)(centerMessageMemory(centerMessageBase, centerMessageExpirationFrameOffset_69DA0C+offset)) = gameFrame() + 4*gameFPS() + gameFPS()
-	*(*byte)(centerMessageMemory(centerMessageBase, centerMessageTrailingByteOffset_69DA10+offset)) = 0
+	clientItemStorageNative.newestCenterMessageSlot_69DF1C = slotIndex
+	centerMessageSources[slotIndex] = translation
+	slot := centerMessageSlotAt_69D790(centerMessageMemory, slotIndex)
+	alloc.StrCopyZero16P(slot.text[:], text)
+	frame, framesPerSecond := gameFrame(), gameFPS()
+	slot.expirationFrame = frame + 5*framesPerSecond
+	slot.reserved = 0
 
-	format := loadLocalizedString("systemmsg", `C:\NoxPost\src\Client\Gui\guimsg.c`)
+	format := loadLocalizedString("systemmsg", centerMessageConsoleStringsFile)
 	var message [512]uint16
 	values := [...]formatValue{{text: unsafe.Pointer(text)}}
 	formatWithArgs(&message[0], uintptr(len(message)-1), format, formatArguments{values: values[:]})
@@ -62,21 +92,21 @@ func Nox_xxx_printCentered_445490(text string) {
 // HUD slot. A blank ID marks a message supplied as literal text.
 func PrintCenteredMessage_445490(text string, source strman.ID) {
 	units := append(utf16.Encode([]rune(text)), 0)
-	printCenteredTextFromSource_445490(&units[0], source)
+	printCenteredTextFromSource_445490(&units[0], centerMessageTranslation{id: source, file: clientDecodeStringsFile})
 }
 
 // RefreshLocalizedCenterMessages updates the text of active HUD notices in place.
 func RefreshLocalizedCenterMessages(sm *strman.StringManager) {
-	for index, source := range centerMessageSources {
-		if source == "" {
+	for index, translation := range centerMessageSources {
+		if translation.id == "" {
 			continue
 		}
-		offset := centerMessageStride * uintptr(index)
-		expires := (*uint32)(centerMessageMemory(centerMessageBase, centerMessageExpirationFrameOffset_69DA0C+offset))
-		if *expires < gameFrame() {
+		slot := centerMessageSlotAt_69D790(centerMessageMemory, uint32(index))
+		if slot.expirationFrame < gameFrame() {
 			continue
 		}
-		destination := (*[centerMessageWords]uint16)(centerMessageMemory(centerMessageBase, centerMessageTextOffset_69D790+offset))
-		alloc.StrCopyZero16(destination[:], sm.GetStringInFile(source, "cdecode.c"))
+		if localized, ok := sm.GetVariantInFile(translation.id, translation.file); ok {
+			alloc.StrCopyZero16(slot.text[:], localized.Str)
+		}
 	}
 }

@@ -94,7 +94,7 @@ func buyShopItems(thing uint32, amount int32) {
 
 func shopBuyTooHeavy() {
 	Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
-	printCenteredText445490(clientShopText("pickup.c:CarryingTooMuch"))
+	printLocalizedCenterMessage("pickup.c:CarryingTooMuch", shopSource)
 }
 
 func openShopBuy(point ntype.Point32) {

@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/strman"
 	"github.com/spf13/viper"
@@ -88,6 +89,7 @@ func TestOptionsLanguageRoundTrip(t *testing.T) {
 			{ID: "GUISave.c:SaveGUISave", Vals: []strman.Variant{{Str: "Save"}}},
 			{ID: "GUISave.c:SaveGUILoad", Vals: []strman.Variant{{Str: "Load"}}},
 			{ID: "SaveGame.c:AutoSaveComplete", Vals: []strman.Variant{{Str: "Game Saved."}}},
+			{ID: "Netserv.c:InObservationMode", Vals: []strman.Variant{{Str: "You are observing the game."}}},
 			{ID: "GuiInv.c:ElaborateNameFormat", Vals: []strman.Variant{{Str: "%s the %s"}}},
 			{ID: "experience:Conjurer1", Vals: []strman.Variant{{Str: "Initiate Conjurer"}}},
 		}, gameplayControlModeEntries(languageEnglish)...)...)
@@ -97,6 +99,7 @@ func TestOptionsLanguageRoundTrip(t *testing.T) {
 			{ID: "GUISave.c:SaveGUISave", Vals: []strman.Variant{{Str: "저장"}}},
 			{ID: "GUISave.c:SaveGUILoad", Vals: []strman.Variant{{Str: "불러오기"}}},
 			{ID: "SaveGame.c:AutoSaveComplete", Vals: []strman.Variant{{Str: "저장 완료."}}},
+			{ID: "Netserv.c:InObservationMode", Vals: []strman.Variant{{Str: "게임을 관전 중입니다."}}},
 			{ID: "GuiInv.c:ElaborateNameFormat", Vals: []strman.Variant{{Str: "%s %s."}}},
 			{ID: "experience:Conjurer1", Vals: []strman.Variant{{Str: "초보 소환술사"}}},
 		}, gameplayControlModeEntries(languageKorean)...)...)
@@ -201,6 +204,7 @@ func testOptionsLanguageConfig(t *testing.T, c *Client, phase string) {
 	checkCaptions(wantCode)
 	const (
 		saveNoticeID        = "SaveGame.c:AutoSaveComplete"
+		observerNoticeID    = "Netserv.c:InObservationMode"
 		centerMessageBase   = 0x5D4594
 		centerMessageStride = 0x284
 		centerMessageText   = 0x69D790 - centerMessageBase
@@ -211,10 +215,20 @@ func testOptionsLanguageConfig(t *testing.T, c *Client, phase string) {
 	t.Cleanup(legacy.ResetCenterMessages_445450)
 	legacy.PrintCenteredMessage_445490(c.Strings().GetString(saveNoticeID), saveNoticeID)
 	legacy.Nox_xxx_printCentered_445490("A literal server notice")
+	packet := [server.InformSingleValueSize]byte{byte(netmsg.MSG_INFORM), server.InformObservationMode}
+	if consumed := legacy.Nox_xxx_netOnPacketRecvCli_48EA70_switch(0, netmsg.MSG_INFORM, packet[:]); consumed != len(packet) {
+		t.Fatalf("observation notice consumed %d bytes, want %d", consumed, len(packet))
+	}
 	saveNotice := memmap.PtrUint16(centerMessageBase, centerMessageText+centerMessageStride)
 	literalNotice := memmap.PtrUint16(centerMessageBase, centerMessageText+2*centerMessageStride)
+	observerNotice := memmap.PtrUint16(centerMessageBase, centerMessageText)
 	expiry := memmap.PtrUint32(centerMessageBase, centerMessageExpiry+centerMessageStride)
+	observerExpiry := memmap.PtrUint32(centerMessageBase, centerMessageExpiry)
 	beforeExpiry := *expiry
+	beforeObserverExpiry := *observerExpiry
+	if text := alloc.GoString16(observerNotice); text != c.Strings().GetString(observerNoticeID) {
+		t.Fatalf("initial observation notice = %q, want %q", text, c.Strings().GetString(observerNoticeID))
+	}
 	c.srv.SetFrame(25)
 	previousPlayer := legacy.LocalClientPlayer_853BB0()
 	pl := c.srv.Players.ResetInd(server.HostPlayerIndex)
@@ -281,6 +295,9 @@ END
 	checkCaptions(wantCode)
 	if text, want := alloc.GoString16(saveNotice), c.Strings().GetString(saveNoticeID); text != want || *expiry != beforeExpiry {
 		t.Fatalf("save notice = %q until frame %d, want %q until frame %d", text, *expiry, want, beforeExpiry)
+	}
+	if text, want := alloc.GoString16(observerNotice), c.Strings().GetString(observerNoticeID); text != want || *observerExpiry != beforeObserverExpiry {
+		t.Fatalf("observation notice = %q until frame %d, want %q until frame %d", text, *observerExpiry, want, beforeObserverExpiry)
 	}
 	if text := alloc.GoString16(literalNotice); text != "A literal server notice" {
 		t.Fatalf("literal HUD notice changed to %q", text)

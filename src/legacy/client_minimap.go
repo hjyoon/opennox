@@ -188,7 +188,7 @@ func drawMinimapAndMessageLines_4738E0() int32 {
 		drawable := GetClient().Cli().Objs.ByNetCodeDynamic(int(int32(clientPlayerNetCode)))
 		DrawMinimap4Sprite4725C0(drawable)
 	}
-	return drawClientMessageLines()
+	return drawClientMessageLines_445530()
 }
 
 type clientMinimapView struct {

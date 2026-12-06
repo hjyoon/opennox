@@ -232,14 +232,14 @@ func clientInventoryCheckWorldTarget(screen *ntype.Point32) {
 	world := ViewportScreenToWorld_473970(inventoryImagePoint(screen))
 	target := GetClient().Nox_drawable_find(world, 20)
 	if target == nil {
-		printCenteredText445490(inventoryLocalizedString("NoObject"))
+		printInventoryMessage("NoObject")
 		return
 	}
 	center := ViewportScreenToWorld_473970(image.Pt(int(clientDisplayStorageNative.width)/2, int(clientDisplayStorageNative.height)/2))
 	dx := int32(center.X) - int32(target.WorldPosition.X)
 	dy := int32(center.Y) - int32(target.WorldPosition.Y)
 	if dx*dx+dy*dy > 5625 {
-		printCenteredText445490(inventoryLocalizedString("ObjectTooFar"))
+		printInventoryMessage("ObjectTooFar")
 	}
 }
 
@@ -486,7 +486,7 @@ func updateInventoryDragSprite() {
 	dragged := cloneInventoryDrawable(cell.drawable)
 	setInventoryDragged(dragged)
 	if dragged == nil {
-		printCenteredText445490(inventoryLocalizedString("DrawablesExhausted"))
+		printInventoryMessage("DrawablesExhausted")
 		return
 	}
 	dragged.NetCode32 = cell.codes[0]

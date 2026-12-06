@@ -58,5 +58,5 @@ func RequestItemPickup_46C140(drawable *client.Drawable) {
 		return
 	}
 	Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundNoCanDo, 100)
-	printCenteredText445490(loadLocalizedString("pickup.c:CarryingTooMuch", `C:\\NoxPost\\src\\Client\\Gui\\GameWin\\gamewin.c`))
+	printLocalizedCenterMessage("pickup.c:CarryingTooMuch", `C:\\NoxPost\\src\\Client\\Gui\\GameWin\\gamewin.c`)
 }

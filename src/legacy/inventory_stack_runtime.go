@@ -10,7 +10,7 @@ import (
 const inventoryStringsFile = `C:\\NoxPost\\src\\Client\\Gui\\guiinv.c`
 
 func printInventoryMessage(key string) {
-	printCenteredText445490(loadLocalizedString(key, inventoryStringsFile))
+	printLocalizedCenterMessage(key, inventoryStringsFile)
 }
 
 func reportInventorySecondary(drawable *client.Drawable) int32 {

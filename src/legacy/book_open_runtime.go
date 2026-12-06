@@ -170,7 +170,7 @@ func Nox_xxx_bookShowMB_45AD70(force int) {
 		openBook(int32(force))
 		return
 	}
-	printCenteredText445490(loadLocalizedString("EmptyBook", bookStringsFile))
+	printLocalizedCenterMessage("EmptyBook", bookStringsFile)
 	Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
 }
 

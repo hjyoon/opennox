@@ -10,9 +10,10 @@ import (
 )
 
 const tradeUnstackable = 0x13001000
+const tradeStringsFile = `C:\NoxPost\src\client\Gui\GUITrade.c`
 
 func loadClientTradeString(key string) *uint16 {
-	return loadLocalizedString(key, `C:\NoxPost\src\client\Gui\GUITrade.c`)
+	return loadLocalizedString(key, tradeStringsFile)
 }
 
 func removeTradeSlotID(slot *tradeOfferSlot, id uint32) int {
@@ -166,6 +167,6 @@ func removeTradeOffer(pointer unsafe.Pointer) int32 {
 			return int32(slot.count)
 		}
 	}
-	printCenteredText445490(loadClientTradeString("TradeGUIItemNotFound"))
+	printLocalizedCenterMessage("TradeGUIItemNotFound", tradeStringsFile)
 	return 0
 }

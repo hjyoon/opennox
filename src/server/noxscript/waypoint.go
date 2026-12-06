@@ -95,16 +95,17 @@ func moveScriptWaypoint_513700(vm VM) int {
 	if waypoint := vm.PopWaypointNS(); waypoint != nil {
 		mapOffset := vm.DPos()
 		waypoint.SetPos(types.Pointf{
-			X: scriptWaypointCoordinate_513727(xWord, int32(mapOffset.X)),
-			Y: scriptWaypointCoordinate_513727(yWord, int32(mapOffset.Y)),
+			X: scriptCoordinateWithMapOffset_513727(xWord, int32(mapOffset.X)),
+			Y: scriptCoordinateWithMapOffset_513727(yWord, int32(mapOffset.Y)),
 		})
 	}
 	return 0
 }
 
-// The FILD/FADD/FSTP sequences at 00513727 and 00513734 load the full signed
-// offset and round toward zero under the gameplay x87 control word.
-func scriptWaypointCoordinate_513727(word uint32, mapOffset int32) float32 {
+// scriptCoordinateWithMapOffset_513727 loads the full signed offset and
+// rounds toward zero under the gameplay x87 control word. The waypoint
+// and object move sequences start at PE32 file offsets 0x113727 and 0x1136C7.
+func scriptCoordinateWithMapOffset_513727(word uint32, mapOffset int32) float32 {
 	if word&0x7fffffff > 0x7f800000 {
 		return math.Float32frombits(word | 0x00400000)
 	}

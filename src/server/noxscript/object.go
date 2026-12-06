@@ -1,6 +1,9 @@
 package noxscript
 
 import (
+	"math"
+
+	"github.com/opennox/libs/types"
 	"github.com/opennox/noxscript/ns/asm"
 	ns4 "github.com/opennox/noxscript/ns/v4"
 	"github.com/opennox/noxscript/ns/v4/audio"
@@ -19,11 +22,11 @@ func init() {
 	Register(asm.BuiltinIsCaller, nsIsCaller)
 	Register(asm.BuiltinObject, lookupObjectHandle_513490)
 	Register(asm.BuiltinCreateObject, nsCreateObject)
-	Register(asm.BuiltinGetObjectX, nsObjectX)
-	Register(asm.BuiltinGetObjectY, nsObjectY)
-	Register(asm.BuiltinMoveObject, nsSetPos)
-	Register(asm.BuiltinGetObjectZ, nsZ)
-	Register(asm.BuiltinRaise, nsSetZ)
+	Register(asm.BuiltinGetObjectX, readScriptObjectX_513530)
+	Register(asm.BuiltinGetObjectY, readScriptObjectY_5135B0)
+	Register(asm.BuiltinMoveObject, moveScriptObject_5136A0)
+	Register(asm.BuiltinGetObjectZ, readScriptObjectElevation_513630)
+	Register(asm.BuiltinRaise, raiseScriptObject_513750)
 	Register(asm.BuiltinIsObjectOn, isScriptObjectEnabled_512CA0)
 	Register(asm.BuiltinObjectOn, enableScriptObject_512670)
 	Register(asm.BuiltinObjectOff, disableScriptObject_512730)
@@ -163,50 +166,61 @@ func nsCreateObject(s VM) int {
 	return 0
 }
 
-func nsObjectX(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		s.PushF32(obj.Pos().X)
-	} else {
-		s.PushF32(0)
+// readScriptObjectX_513530 pushes the raw X word at PE32 object offset 0x38.
+// GAME.EXE PE32 file offset 0x113530.
+func readScriptObjectX_513530(vm VM) int {
+	var coordinateWord uint32
+	if actor := vm.PopObjectNS(); actor != nil {
+		coordinateWord = math.Float32bits(actor.Pos().X)
+	}
+	vm.PushU32(coordinateWord)
+	return 0
+}
+
+// readScriptObjectY_5135B0 pushes the raw Y word at PE32 object offset 0x3C.
+// GAME.EXE PE32 file offset 0x1135B0.
+func readScriptObjectY_5135B0(vm VM) int {
+	var coordinateWord uint32
+	if actor := vm.PopObjectNS(); actor != nil {
+		coordinateWord = math.Float32bits(actor.Pos().Y)
+	}
+	vm.PushU32(coordinateWord)
+	return 0
+}
+
+// moveScriptObject_5136A0 adds the signed DWORD map offsets before the
+// binary32 spills and forwards the position to the unit move service.
+// GAME.EXE PE32 file offset 0x1136A0.
+func moveScriptObject_5136A0(vm VM) int {
+	yWord := vm.PopU32()
+	xWord := vm.PopU32()
+	if actor := vm.PopObjectNS(); actor != nil {
+		mapOffset := vm.DPos()
+		actor.SetPos(types.Ptf(
+			scriptCoordinateWithMapOffset_513727(xWord, int32(mapOffset.X)),
+			scriptCoordinateWithMapOffset_513727(yWord, int32(mapOffset.Y)),
+		))
 	}
 	return 0
 }
 
-func nsObjectY(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		s.PushF32(obj.Pos().Y)
-	} else {
-		s.PushF32(0)
+// readScriptObjectElevation_513630 pushes the raw elevation word at PE32
+// object offset 0x68. GAME.EXE PE32 file offset 0x113630.
+func readScriptObjectElevation_513630(vm VM) int {
+	var elevationWord uint32
+	if actor := vm.PopObjectNS(); actor != nil {
+		elevationWord = math.Float32bits(actor.Z())
 	}
+	vm.PushU32(elevationWord)
 	return 0
 }
 
-func nsSetPos(s VM) int {
-	p := s.PopPointf()
-	obj := s.PopObjectNS()
-	dpos := s.DPosf()
-	p = p.Add(dpos)
-	if obj != nil {
-		obj.SetPos(p)
-	}
-	return 0
-}
-
-func nsZ(s VM) int {
-	obj := s.PopObjectNS()
-	if obj != nil {
-		s.PushF32(obj.Z())
-	} else {
-		s.PushI32(0)
-	}
-	return 0
-}
-
-func nsSetZ(s VM) int {
-	z := s.PopF32()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		obj.SetZ(z)
+// raiseScriptObject_513750 forwards the binary32 elevation to 004E46F0.
+// GAME.EXE PE32 file offset 0x113750.
+func raiseScriptObject_513750(vm VM) int {
+	elevation := vm.PopF32()
+	if actor := vm.PopObjectNS(); actor != nil {
+		actor.SetZ(elevation)
 	}
 	return 0
 }

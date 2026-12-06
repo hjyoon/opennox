@@ -21931,11 +21931,25 @@
       "purpose": "Appends the suffix from 009795E0 after the first terminator in the base object name. PE32 file offset 0x1134C9."
     },
     {
+      "name": "readScriptObjectX_513530",
+      "address": "0x00513530",
+      "size": 64,
+      "sha256": "60c470f3d774642d676a62cd786e5e8e9f057dc8b333b5729a673657cd7eadd7",
+      "purpose": "Resolves the object and pushes the raw PE32 X coordinate DWORD from offset 0x38, or zero for an unresolved handle PE32 file offset 0x113530."
+    },
+    {
       "name": "scriptWaypointX_513570",
       "address": "0x00513570",
       "size": 64,
       "sha256": "b8e5611cafa43d5aa6d35a64a3c28c0f6ecac3b12ca654a117ce4bc161e3903c",
       "purpose": "Resolves a published waypoint and pushes its unchanged X word at PE32 +0x08 or zero. PE32 file offset 0x113570."
+    },
+    {
+      "name": "readScriptObjectY_5135B0",
+      "address": "0x005135B0",
+      "size": 64,
+      "sha256": "c6b1b921a6657c3fd634611fac7076cfa252a924d2b6a1ec1d0a6a8e0f1814d4",
+      "purpose": "Resolves the object and pushes the raw PE32 Y coordinate DWORD from offset 0x3C, or zero for an unresolved handle PE32 file offset 0x1135B0."
     },
     {
       "name": "scriptWaypointY_5135F0",
@@ -21945,6 +21959,13 @@
       "purpose": "Resolves a published waypoint and pushes its unchanged Y word at PE32 +0x0C or zero. PE32 file offset 0x1135F0."
     },
     {
+      "name": "readScriptObjectElevation_513630",
+      "address": "0x00513630",
+      "size": 64,
+      "sha256": "fb16f836b773739838478adf1cf7e39244d28904569b4448f9424a50f94001f3",
+      "purpose": "Resolves the object and pushes the raw PE32 elevation DWORD from offset 0x68, or zero for an unresolved handle PE32 file offset 0x113630."
+    },
+    {
       "name": "readScriptObjectDirection_513670",
       "address": "0x00513670",
       "size": 48,
@@ -21952,11 +21973,32 @@
       "purpose": "Resolves the object and pushes the sign-extended facing WORD at PE32 object offset 0x7C, or zero for an unresolved handle PE32 file offset 0x113670."
     },
     {
+      "name": "moveScriptObject_5136A0",
+      "address": "0x005136A0",
+      "size": 87,
+      "sha256": "72211ac7d19c31c5f9f4992f2d9c103da4528f5cfa442b540c5fdb2fca90c57b",
+      "purpose": "Pops two coordinates and an object handle, then sends the adjusted point to the unit move service at 004E7010 PE32 file offset 0x1136A0."
+    },
+    {
+      "name": "offsetScriptObjectDestination_5136C7",
+      "address": "0x005136C7",
+      "size": 34,
+      "sha256": "cd967e5a3b835793c2bf88dbec6a13c22166976ffa6e10c712ce44a9a1a64a1b",
+      "purpose": "Adds the two signed DWORD map offsets at 009795D8 and 009795DC before binary32 storage PE32 file offset 0x1136C7."
+    },
+    {
       "name": "moveScriptWaypoint_513700",
       "address": "0x00513700",
       "size": 71,
       "sha256": "8b2cabd1f02ee39607faca52eb5898fb32724d9da99a44b720d69cb1842d5f54",
       "purpose": "Pops Y, X and waypoint index. For a published match, adds each signed DWORD script offset in x87 and writes the two binary32 coordinates. PE32 file offset 0x113700."
+    },
+    {
+      "name": "raiseScriptObject_513750",
+      "address": "0x00513750",
+      "size": 40,
+      "sha256": "ab566194afe47a22aac5d7609eaab9ba4fe2a1e16c134c605825beb832b1006b",
+      "purpose": "Pops the binary32 height word and object handle, then invokes the original unit elevation service 004E46F0 PE32 file offset 0x113750."
     },
     {
       "name": "setScriptObjectAngle_513780",
@@ -36227,11 +36269,25 @@
       "purpose": "Slot 60 of the table at 005C308C points to the Object builtin at 00513490. PE32 file offset 0x1C317C."
     },
     {
+      "name": "readScriptObjectXBuiltinPointer_5C3180",
+      "address": "0x005C3180",
+      "size": 4,
+      "sha256": "a82811c0fd6058457c102f6fe2804976996193b3621a2bee93d5e96a584aaf68",
+      "purpose": "Classic builtin slot 61 points to 00513530 PE32 file offset 0x1C3180."
+    },
+    {
       "name": "scriptWaypointXBuiltinPointer_5C3184",
       "address": "0x005C3184",
       "size": 4,
       "sha256": "7df5f3a70c317965fb65d84427da1ee56e85ef8ce310dbe9bbb3fcc3032707dd",
       "purpose": "Classic builtin slot 62 contains the PE32 entry at 00513570. PE32 file offset 0x1C3184."
+    },
+    {
+      "name": "readScriptObjectYBuiltinPointer_5C3188",
+      "address": "0x005C3188",
+      "size": 4,
+      "sha256": "092aea16c513be39cd54d4e8496b5ced872b20acd90051f55ce4064876146558",
+      "purpose": "Classic builtin slot 63 points to 005135B0 PE32 file offset 0x1C3188."
     },
     {
       "name": "scriptWaypointYBuiltinPointer_5C318C",
@@ -36241,6 +36297,13 @@
       "purpose": "Classic builtin slot 64 contains the PE32 entry at 005135F0. PE32 file offset 0x1C318C."
     },
     {
+      "name": "readScriptObjectElevationBuiltinPointer_5C3190",
+      "address": "0x005C3190",
+      "size": 4,
+      "sha256": "a0367fc360029688f878469b0107e6e69ab852f816d211c2f87c54e884110f5d",
+      "purpose": "Classic builtin slot 65 points to 00513630 PE32 file offset 0x1C3190."
+    },
+    {
       "name": "readScriptObjectDirectionBuiltinPointer_5C3194",
       "address": "0x005C3194",
       "size": 4,
@@ -36248,11 +36311,25 @@
       "purpose": "Classic builtin slot 66 points to 00513670 PE32 file offset 0x1C3194."
     },
     {
+      "name": "moveScriptObjectBuiltinPointer_5C3198",
+      "address": "0x005C3198",
+      "size": 4,
+      "sha256": "fa1efc82e1fb7f6eaddb751f1cd1ee639479dc23681028b76fe6535c713169fd",
+      "purpose": "Classic builtin slot 67 points to 005136A0 PE32 file offset 0x1C3198."
+    },
+    {
       "name": "moveScriptWaypointBuiltinPointer_5C319C",
       "address": "0x005C319C",
       "size": 4,
       "sha256": "99e1f8cc7a06e977569fff9db4b5dbcc2bd026bdd00cb82609344ffee78cc532",
       "purpose": "Classic builtin slot 68 contains the PE32 entry at 00513700. PE32 file offset 0x1C319C."
+    },
+    {
+      "name": "raiseScriptObjectBuiltinPointer_5C31A0",
+      "address": "0x005C31A0",
+      "size": 4,
+      "sha256": "f9b42d423021d83727b9058e8a3f06e59e3bc155816ace1886025c8d6c750666",
+      "purpose": "Classic builtin slot 69 points to 00513750 PE32 file offset 0x1C31A0."
     },
     {
       "name": "setScriptObjectAngleBuiltinPointer_5C31A4",

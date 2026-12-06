@@ -119,6 +119,20 @@
       "purpose": "Tests the result of stat on the campaign map path at 00588428. PE32 file offset 0xABD0."
     },
     {
+      "name": "readMemFileItems_40ACC0",
+      "address": "0x0040ACC0",
+      "size": 73,
+      "sha256": "5ec5ecc9d5db38b89dfbe5982f8a7ce0e03c4b6629238bd0b1e076cab04e7358",
+      "purpose": "Copies consecutive fixed-size items from a memory file, advances its PE32 cursor and returns the count of complete items. PE32 file offset 0x00ACC0."
+    },
+    {
+      "name": "readAlignedMemFileItem_40AD60",
+      "address": "0x0040AD60",
+      "size": 105,
+      "sha256": "763483d6e9587d7ef58cfbc2c6b02187129f43191243e6688d39933cb5ea7fbf",
+      "purpose": "Aligns the offset relative to the start of the archive, reads eight bytes and copies the requested prefix to the destination. WALL counts request one byte. PE32 file offset 0x00AD60."
+    },
+    {
       "name": "reset_host_packet_queue_40ED10",
       "address": "0x0040ED10",
       "size": 47,
@@ -2980,6 +2994,41 @@
       "size": 10,
       "sha256": "0b7e6bd60b101bc885686273c08264a45d23257641d51b8bf13e05a9f65842e6",
       "purpose": "Clear transient rays first and duration rays second, before the health indicators and remaining client drawables. PE32 file offset 0x067E6A."
+    },
+    {
+      "name": "wallDirectionByName_469FB0",
+      "address": "0x00469FB0",
+      "size": 91,
+      "sha256": "53264bdb4d0eb1d3e2fd0fb83381610bcdb2946478f99f5496d6b3027c1808e2",
+      "purpose": "Searches fifteen case-sensitive direction names in the pointer table at 005A9E14. PE32 file offset 0x069FB0."
+    },
+    {
+      "name": "readWallSprites_46A010",
+      "address": "0x0046A010",
+      "size": 841,
+      "sha256": "4eee0147c89b28d1c91402a4739d885340f68cbb97d1eceb8a2cd265c0fd3511",
+      "purpose": "Finds an existing row by name and applies signed draw offsets and image references from the four variants of each direction. Rejects count 16 or higher. The Go parser preserves the published row on a failed reload. PE32 file offset 0x06A010."
+    },
+    {
+      "name": "resetWallSprites_46A360",
+      "address": "0x0046A360",
+      "size": 65,
+      "sha256": "71ccf03d2885bc30a6b27dedc825576922112b36bfb1d14bca2c166fb3c3e91f",
+      "purpose": "Clears all 960 image handles per row in the full 80-row table while preserving the surrounding metadata and offsets. PE32 file offset 0x06A360."
+    },
+    {
+      "name": "wallSprite_46A3B0",
+      "address": "0x0046A3B0",
+      "size": 53,
+      "sha256": "aaf8c37005dea1a68c0a0e5030184484327ec437ed8efbb6c430b37ce59bc30f",
+      "purpose": "Reads the image handle at row +0x20F0 for the requested sprite variant, direction and variation. PE32 file offset 0x06A3B0."
+    },
+    {
+      "name": "wallDrawOffset_46A3F0",
+      "address": "0x0046A3F0",
+      "size": 54,
+      "sha256": "ec4b97890aba478a78cf4d094b986fdbb621710b52284337870c12f6ff0277aa",
+      "purpose": "Returns the location of the two signed coordinate words at row +0x2F0 for the requested sprite variant, direction and variation. PE32 file offset 0x06A3F0."
     },
     {
       "name": "nox_xxx_wndSetProc_46B2C0_callback_block",
@@ -27209,6 +27258,83 @@
       "purpose": "Finite source=weapon=nil physical types0/2/3/7/8/10/11, startup inherited53-bit chop, directedbinary32store/carry/lateQuest. Complete originalroot/carry/converter/Quest/possession/parentchain bodies; integrated35alsooriginalDefaultDamageprefix/HPreturntail/FireProtection. Explicit buff/mode/armor/default/observerclear/late-defense/sound/HP servicesexcludedperreport. NohostFPstatewrites. Nativeprimarytests assert fulltarget/update nonoutputframes and typedHPfieldpreservation; PlayerInfo/rawHPpadding/highInfoHPpointers notindividuallyasserted. Existinginputloops/actions/assertions retained; old78fixturerows correctedindependently. Allnonnilsource/electric/remainingpaths outofthisport; allcampaigncells/features/UI/audio/peer/stability/overall100 remainopen. Primary6622/historical2163/repeated6/integrated35 inputs under4FPcontrols;172080completefunctioncalls plus140separateHPtailentries. OriginalInstructionUnion=528."
     },
     {
+      "name": "readWallDefinition_410900",
+      "address": "0x00410900",
+      "size": 1088,
+      "sha256": "227ba6fe7e0c4ac75c7d967a846cd1965f7abaea4f09cb8608a302a9229a0c0d",
+      "purpose": "Appends a 0x302C-byte row at 00865C20, loading wall metadata and draw offsets while skipping image references. Increments 00611C28 after END. The Go table publishes successful rows and bounds its 16 variation slots. PE32 file offset 0x010900."
+    },
+    {
+      "name": "wallDefinitionByIndex_410D40",
+      "address": "0x00410D40",
+      "size": 26,
+      "sha256": "58c87204e0199661fbd56a5385aed0edac1caf5b1e1cda6d51d131e208078aa2",
+      "purpose": "Returns the PE32 wall table row using a 0x302C-byte stride. The Go accessor checks the number of loaded rows. PE32 file offset 0x010D40."
+    },
+    {
+      "name": "wallDefinitionIndexByName_410D60",
+      "address": "0x00410D60",
+      "size": 97,
+      "sha256": "6661df08783d83215acb7c72066d7c21700ad9e7d37202c1c73ba10ddd19ea6a",
+      "purpose": "Compares NUL-terminated definition names case-sensitively and returns the first matching loaded row. PE32 file offset 0x010D60."
+    },
+    {
+      "name": "wallVariationCount_410DD0",
+      "address": "0x00410DD0",
+      "size": 42,
+      "sha256": "66aa2b2055ae9ae59a8cdce14d12e618c185f3f386eb96b19c9d24079877b632",
+      "purpose": "Reads the unsigned count at row +0x2FF0 plus the sprite variant and wall direction indices. PE32 file offset 0x010DD0."
+    },
+    {
+      "name": "wallVariationPeriod_410E00",
+      "address": "0x00410E00",
+      "size": 26,
+      "sha256": "121cbab953800ac28878cdebe483b1f1c224d9ded15e1cdea7f82bb11b89169a",
+      "purpose": "Reads the X-axis variation period at wall definition offset 0x2ED. PE32 file offset 0x010E00."
+    },
+    {
+      "name": "wallDefinitionHealth_410E20",
+      "address": "0x00410E20",
+      "size": 26,
+      "sha256": "c6deefe080f8e0f0fd5ff7624cbe0c69bb3f8205f51832171ca1e1e716dac0bc",
+      "purpose": "Reads the initial health byte at wall definition offset 0x29. PE32 file offset 0x010E20."
+    },
+    {
+      "name": "wallBrickCount_410E40",
+      "address": "0x00410E40",
+      "size": 26,
+      "sha256": "2ebcfe82a58844388f479e92480a97bc4221c2531b50da49d2059de7701864f5",
+      "purpose": "Reads the number of debris object type names stored at wall definition offset 0x2A. PE32 file offset 0x010E40."
+    },
+    {
+      "name": "wallBrickObjectName_410E60",
+      "address": "0x00410E60",
+      "size": 56,
+      "sha256": "316ccaf8f3f0c47ebede15fd19a686df71c88d107af8e70f9c25bc4581e4c0e4",
+      "purpose": "Reads a named debris object from one of eight 64-byte slots, using Brick0 for an empty name. PE32 file offset 0x010E60."
+    },
+    {
+      "name": "wallBreakSoundName_410EA0",
+      "address": "0x00410EA0",
+      "size": 49,
+      "sha256": "29d54aa6b334f4dd65df84755d693f5be68a4dbac06eb6e1bd53c41af71148c6",
+      "purpose": "Reads the break event name at wall definition offset 0x2AB, using WallDestroyed for an empty name. PE32 file offset 0x010EA0."
+    },
+    {
+      "name": "wallOpenSoundName_410EE0",
+      "address": "0x00410EE0",
+      "size": 49,
+      "sha256": "2b1f4bba7f8a72a3bc2a9be6154406d8824f79d0fa158f1f1ee6cfaef851bca1",
+      "purpose": "Reads the open event name at wall definition offset 0x22B, using SecretWallOpen for an empty name. PE32 file offset 0x010EE0."
+    },
+    {
+      "name": "wallCloseSoundName_410F20",
+      "address": "0x00410F20",
+      "size": 49,
+      "sha256": "0fb19f92a8aabcef1402bca587be8c2ef9e39f8c4eb155410cd78681f54eed97",
+      "purpose": "Reads the close event name at wall definition offset 0x26B, using SecretWallClose for an empty name. PE32 file offset 0x010F20."
+    },
+    {
       "name": "readFloorDefinition_411540",
       "address": "0x00411540",
       "size": 664,
@@ -29549,6 +29675,13 @@
       "purpose": "NUL-terminated path to the first Conjurer map. PE32 file offset 0x188428."
     },
     {
+      "name": "wallDefaultNames_58D740",
+      "address": "0x0058D740",
+      "size": 56,
+      "sha256": "a9197415ffd94fdfdcf906937012a16ec3d9f7422527c49ad2bf3c08a69f131b",
+      "purpose": "The NUL-terminated fallback debris type and break, open and close sound event names. PE32 file offset 0x18D740."
+    },
+    {
       "name": "texturedFloorNames_58D778",
       "address": "0x0058D778",
       "size": 28,
@@ -30415,6 +30548,13 @@
       "size": 6,
       "sha256": "be193c67ce8325456a0a3aac26ad5ff63b2a1ecc5530beeb984b8783df7fcacb",
       "purpose": "UTF-16 server name format followed by its wide terminator. PE32 file offset 0x1A7368."
+    },
+    {
+      "name": "wallDirectionNames_5A9E14",
+      "address": "0x005A9E14",
+      "size": 60,
+      "sha256": "4d0b9e2ac9fc321ef5181674c69925ec7359ee7b2ff62d7cc19c722d37ea6780",
+      "purpose": "Fifteen PE32 pointers in archive direction order, starting at UP and ending at LEFTHALFARROWUP. PE32 file offset 0x1A9E14."
     },
     {
       "name": "rankMaterialColors_5AA8B0",

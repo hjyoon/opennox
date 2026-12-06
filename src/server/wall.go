@@ -2,7 +2,6 @@ package server
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"image"
 	"math"
@@ -13,7 +12,6 @@ import (
 	"github.com/opennox/libs/types"
 	"github.com/opennox/libs/wall"
 
-	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -23,9 +21,10 @@ const (
 )
 
 type serverWalls struct {
-	defs    [80]WallDef
-	defsCnt int
-	fast    struct {
+	definitions_865C20     [80]WallDef // GAME.EXE PE32 rows at 00865C20.
+	definitionCount_611C28 int         // GAME.EXE advances this at 00410D30.
+
+	fast struct {
 		magicSysUse int
 		invis       int
 		invisBlock  int
@@ -44,84 +43,32 @@ type serverWalls struct {
 	NoWallSounds bool
 }
 
+// ResetDefs restarts the archive row count reset by GAME.EXE 004154DA.
+// PE32 file offset 0x0154DA.
 func (s *serverWalls) ResetDefs() {
-	s.defsCnt = 0
+	s.definitionCount_611C28 = 0
 	s.fast.magicSysUse = -1
 }
 
 func (s *serverWalls) Defs() []WallDef {
-	return s.defs[:s.defsCnt]
+	return s.definitions_865C20[:s.definitionCount_611C28]
 }
 
-func (s *serverWalls) DefByInd(i int) *WallDef {
-	if i < 0 || i >= s.defsCnt {
+// DefByInd returns the loaded row indexed by GAME.EXE 00410D40.
+// PE32 file offset 0x010D40.
+func (s *serverWalls) DefByInd(definitionIndex int) *WallDef {
+	if definitionIndex < 0 || definitionIndex >= s.definitionCount_611C28 {
 		return nil
 	}
-	return &s.defs[i]
+	return &s.definitions_865C20[definitionIndex]
 }
 
-func (s *serverWalls) ReadWall(file *binfile.MemFile) error {
-	if s.defsCnt >= cap(s.defs) {
-		return errors.New("too many wall definitions")
-	}
-	definition := &s.defs[s.defsCnt]
-	file.Skip(4)
-	name, _ := file.ReadString8()
-	alloc.StrCopyZero(definition.NameBytes[:], name)
-	definition.Flags = file.ReadU32()
-	definition.Material = uint16(int16(file.ReadI32()))
-	definition.ReservedMaterialWord = uint16(int16(file.ReadI32()))
-	definition.ReservedBeforeHealth = file.ReadU8()
-	definition.Health = file.ReadU8()
-	brickCount := file.ReadU64Align()
-	definition.BrickCount = uint8(int8(brickCount))
-	definition.BrickNames = [8][64]byte{}
-	for i := 0; i < int(definition.BrickCount); i++ {
-		if i >= len(definition.BrickNames) {
-			return errors.New("too many wall sub defs")
-		}
-		brickName, _ := file.ReadString8()
-		alloc.StrCopyZero(definition.BrickNames[i][:], brickName)
-	}
-	openSound, _ := file.ReadString8()
-	alloc.StrCopyZero(definition.OpenSoundName[:], openSound)
-	closeSound, _ := file.ReadString8()
-	alloc.StrCopyZero(definition.CloseSoundName[:], closeSound)
-	breakSound, _ := file.ReadString8()
-	alloc.StrCopyZero(definition.BreakSoundName[:], breakSound)
-	definition.VariationPeriod = file.ReadU8()
-	definition.Sprites = [4][15][16]unsafe.Pointer{}
-
-	for dir := WallDirUp; dir <= WallDirLeftHalfArrowUp; dir++ {
-		variationCount := file.ReadU64Align()
-		for variation := 0; variation < int(variationCount); variation++ {
-			for variant := 0; variant < 4; variant++ {
-				definition.VariationCounts[variant][dir] = uint8(int8(variationCount))
-				drawX := int(file.ReadI32())
-				drawY := int(file.ReadI32())
-				definition.DrawOffsets[variant][dir][variation] = image.Pt(drawX, drawY)
-				if file.ReadI32() == -1 {
-					file.Skip(1)
-					file.SkipString8()
-				}
-			}
-		}
-	}
-	if file.ReadU32() != 0x454E4420 { // "END "
-		return errors.New("expected section end")
-	}
-	s.defsCnt++
-	return nil
-}
-
+// DefIndByName returns the first case-sensitive match at GAME.EXE 00410D60.
+// PE32 file offset 0x010D60.
 func (s *serverWalls) DefIndByName(name string) int {
-	if s.defsCnt <= 0 {
-		return -1
-	}
-	for i := 0; i < s.defsCnt; i++ {
-		p := &s.defs[i]
-		if p.Name() == name {
-			return i
+	for definitionIndex := range s.definitionCount_611C28 {
+		if s.definitions_865C20[definitionIndex].Name() == name {
+			return definitionIndex
 		}
 	}
 	return -1
@@ -154,10 +101,11 @@ func (s *serverWalls) IsInvisible(wl *Wall) bool {
 	return int(wl.TileIndex) == s.InvisibleWallSetInd() || int(wl.TileIndex) == s.InvisibleBlockingWallSetInd()
 }
 
+// ResetSprites clears the 4 × 15 × 16 image handles in each of the 80 rows.
+// GAME.EXE 0046A360, PE32 file offset 0x06A360.
 func (s *serverWalls) ResetSprites() {
-	for i := range s.defs {
-		p := &s.defs[i]
-		p.Sprites = [4][15][16]unsafe.Pointer{}
+	for definitionIndex := range s.definitions_865C20 {
+		clear(s.definitions_865C20[definitionIndex].Sprites[:])
 	}
 }
 
@@ -633,10 +581,12 @@ func (s *serverWalls) BreakByID(id uint16) {
 	}
 }
 
+// ParseWallDir resolves the PE32 direction names at GAME.EXE 00469FB0.
+// PE32 file offset 0x069FB0.
 func ParseWallDir(name string) (WallDir, bool) {
-	for i, v := range wallDirNames {
-		if v == name {
-			return WallDir(i), true
+	for direction, directionName := range wallDirectionNames_5A9E14 {
+		if directionName == name {
+			return WallDir(direction), true
 		}
 	}
 	return 0, false
@@ -645,10 +595,10 @@ func ParseWallDir(name string) (WallDir, bool) {
 type WallDir byte
 
 func (d WallDir) String() string {
-	if int(d) >= len(wallDirNames) {
+	if int(d) >= len(wallDirectionNames_5A9E14) {
 		return fmt.Sprintf("WallDir(%d)", int(d))
 	}
-	return wallDirNames[d]
+	return wallDirectionNames_5A9E14[d]
 }
 
 const (
@@ -669,7 +619,8 @@ const (
 	WallDirLeftHalfArrowUp
 )
 
-var wallDirNames = []string{
+// wallDirectionNames_5A9E14 is the PE32 pointer table scanned at GAME.EXE 00469FB0.
+var wallDirectionNames_5A9E14 = [...]string{
 	"UP", "DOWN", "CROSS", "TNORTHWEST", "TNORTHEAST",
 	"TSOUTHEAST", "TSOUTHWEST", "ARROWDOWN", "ARROWLEFT", "ARROWUP",
 	"ARROWRIGHT", "WINDOWUP", "WINDOWDOWN", "RIGHTHALFARROWUP", "LEFTHALFARROWUP",
@@ -699,60 +650,68 @@ type WallDef struct {
 	BreakSoundName             [64]byte                  // PE32 offset 683.
 	reservedAfterSoundNames0   byte                      // PE32 +0x2EB. The WALL parser leaves it intact.
 	reservedAfterSoundNames1   byte                      // PE32 +0x2EC. The WALL parser leaves it intact.
-	VariationPeriod            byte                      // PE32 offset 749. X-axis variation period read at 00410E12.
+	VariationPeriod            byte                      // PE32 +0x2ED. X-axis variation period read at 00410E12.
 	reservedBeforeDrawOffsets0 byte                      // PE32 +0x2EE. The WALL parser leaves it intact.
 	reservedBeforeDrawOffsets1 byte                      // PE32 +0x2EF. The WALL parser leaves it intact.
-	DrawOffsets                [4][15][16]image.Point    // PE32 offset 752.
-	Sprites                    [4][15][16]unsafe.Pointer // PE32 offset 8432.
-	VariationCounts            [4][15]byte               // PE32 offset 12272.
+	DrawOffsets                [4][15][16]image.Point    // PE32 +0x2F0. Sprite variant, direction, variation.
+	Sprites                    [4][15][16]unsafe.Pointer // PE32 +0x20F0. Same indexing as DrawOffsets.
+	VariationCounts            [4][15]byte               // PE32 +0x2FF0. Variation count for each sprite variant and direction.
 }
 
-func (w *WallDef) Name() string {
-	return alloc.GoStringS(w.NameBytes[:])
+func (definition *WallDef) Name() string {
+	return alloc.GoStringS(definition.NameBytes[:])
 }
 
-func (w *WallDef) BrickObject(i int) string {
+// BrickObject looks up the debris object type at GAME.EXE 00410E60.
+// PE32 file offset 0x010E60.
+func (definition *WallDef) BrickObject(brickIndex int) string {
 	name := "Brick0"
-	if s := alloc.GoStringS(w.BrickNames[i][:]); s != "" {
-		name = s
+	if brickName := alloc.GoStringS(definition.BrickNames[brickIndex][:]); brickName != "" {
+		name = brickName
 	}
 	return name
 }
 
-func (w *WallDef) BreakSound() string {
+// BreakSound reads the break event at GAME.EXE 00410EA0, PE32 file offset 0x010EA0.
+func (definition *WallDef) BreakSound() string {
 	name := "WallDestroyed"
-	if s := alloc.GoStringS(w.BreakSoundName[:]); s != "" {
-		name = s
+	if soundName := alloc.GoStringS(definition.BreakSoundName[:]); soundName != "" {
+		name = soundName
 	}
 	return name
 }
 
-func (w *WallDef) OpenSound() string {
+// OpenSound reads the open event at GAME.EXE 00410EE0, PE32 file offset 0x010EE0.
+func (definition *WallDef) OpenSound() string {
 	name := "SecretWallOpen"
-	if s := alloc.GoStringS(w.OpenSoundName[:]); s != "" {
-		name = s
+	if soundName := alloc.GoStringS(definition.OpenSoundName[:]); soundName != "" {
+		name = soundName
 	}
 	return name
 }
 
-func (w *WallDef) CloseSound() string {
+// CloseSound reads the close event at GAME.EXE 00410F20, PE32 file offset 0x010F20.
+func (definition *WallDef) CloseSound() string {
 	name := "SecretWallClose"
-	if s := alloc.GoStringS(w.CloseSoundName[:]); s != "" {
-		name = s
+	if soundName := alloc.GoStringS(definition.CloseSoundName[:]); soundName != "" {
+		name = soundName
 	}
 	return name
 }
 
-func (w *WallDef) Variations(direction int, variant int) byte {
-	return w.VariationCounts[variant][direction]
+// Variations reads the count at GAME.EXE 00410DD0, PE32 file offset 0x010DD0.
+func (definition *WallDef) Variations(direction, spriteVariant int) byte {
+	return definition.VariationCounts[spriteVariant][direction]
 }
 
-func (w *WallDef) Sprite(direction int, variation int, variant int) unsafe.Pointer {
-	return w.Sprites[variant][direction][variation]
+// Sprite reads the image handle at GAME.EXE 0046A3B0, PE32 file offset 0x06A3B0.
+func (definition *WallDef) Sprite(direction, variation, spriteVariant int) unsafe.Pointer {
+	return definition.Sprites[spriteVariant][direction][variation]
 }
 
-func (w *WallDef) DrawOffset(direction int, variation int, variant int) image.Point {
-	return w.DrawOffsets[variant][direction][variation]
+// DrawOffset reads the signed coordinates at GAME.EXE 0046A3F0, PE32 file offset 0x06A3F0.
+func (definition *WallDef) DrawOffset(direction, variation, spriteVariant int) image.Point {
+	return definition.DrawOffsets[spriteVariant][direction][variation]
 }
 
 type BreakableWall struct {

@@ -13,15 +13,17 @@ import (
 )
 
 const (
-	mapgenInfoOffset       = 2408
-	mapgenInfoSize         = 0x5b8
-	mapgenObjectHeadOffset = 1550924
-	mapgenMaxAttempts      = 100
+	mapgenMetadataBytes                  = 0x5B8
+	mapgenSavedWorldObjectsOffset_74EFE0 = 0x74EFE0 - 0x5D4594
+	mapgenMaxAttempts                    = 100       // GAME.EXE 004D432A and 004D5F3D.
+	mapgenObjectScriptSuffix_5B7632      = `\nc.obj` // Suffix of the format at 005B7630.
 )
 
-func mapgenGenerateWithRetries(step func() int) bool {
+// retryMapGeneration_4D435B follows the same attempt loop as 004D5F58.
+// GAME.EXE PE32 file offset 0xD435B.
+func retryMapGeneration_4D435B(generateAttempt func() int) bool {
 	for range mapgenMaxAttempts {
-		switch step() {
+		switch generateAttempt() {
 		case 0:
 			return false
 		case 1:
@@ -31,71 +33,82 @@ func mapgenGenerateWithRetries(step func() int) bool {
 	return false
 }
 
-func mapgenFileAbsent(name string) bool {
-	_, err := ifs.Stat(name)
+func mapgenFileAbsent(path string) bool {
+	_, err := ifs.Stat(path)
 	return os.IsNotExist(err)
 }
 
-func mapgenMoveScratchObjects(allowMissing bool) bool {
+// finalizeMapgenObjectScript_4D4376 moves the merged script into nc.obj.
+// The in-memory entry at 004D5F6B requires both files.
+func finalizeMapgenObjectScript_4D4376(allowMissing bool) bool {
 	root := datapath.Data()
-	temporary := root + `\nc.obj`
-	blend := root + `\blend.obj`
-	if (!allowMissing || !mapgenFileAbsent(temporary)) && ifs.Remove(temporary) != nil {
+	objectScript := root + mapgenObjectScriptSuffix_5B7632
+	mergedScript := root + mapgenMergedScriptSuffix_5B73C0
+	if (!allowMissing || !mapgenFileAbsent(objectScript)) && ifs.Remove(objectScript) != nil {
 		return false
 	}
-	if allowMissing && mapgenFileAbsent(blend) {
+	if allowMissing && mapgenFileAbsent(mergedScript) {
 		return true
 	}
-	return ifs.Rename(blend, temporary) == nil
+	return ifs.Rename(mergedScript, objectScript) == nil
 }
 
-func mapgenResetHeader() []byte {
-	info := memmap.Slice(0x973F18, mapgenInfoOffset)[:mapgenInfoSize]
-	clear(info)
-	return info
+func clearGeneratedMapMetadata_4D4357() []byte {
+	metadata := memmap.Slice(0x973F18, MapMetadataOffset_974880)[:mapgenMetadataBytes]
+	clear(metadata)
+	return metadata
 }
 
-func startMapGeneration(step func() int) int {
+func generateServerMap_4D4320(generateAttempt func() int) int {
 	Nox_xxx_mapSwitchLevel_4D12E0(true)
 	noxflags.SetGame(noxflags.GameMapGeneration)
-	previous := memmap.PtrPtr(0x5D4594, mapgenObjectHeadOffset)
-	*previous = unsafe.Pointer(GetServer().S().Objs.GetAndZeroObjects())
-	info := mapgenResetHeader()
-	if !mapgenGenerateWithRetries(step) || !mapgenMoveScratchObjects(true) {
+	savedWorldObjects := memmap.PtrPtr(0x5D4594, mapgenSavedWorldObjectsOffset_74EFE0)
+	*savedWorldObjects = unsafe.Pointer(GetServer().S().Objs.GetAndZeroObjects())
+	metadata := clearGeneratedMapMetadata_4D4357()
+	if !retryMapGeneration_4D435B(generateAttempt) || !finalizeMapgenObjectScript_4D4376(true) {
 		return 0
 	}
-	for obj := GetServer().S().Objs.First(); obj != nil; obj = obj.Next() {
-		obj.ScriptIDVal = 0
+	// GAME.EXE 004D441A clears each generated object's PE32 field at +0x2C.
+	for object := GetServer().S().Objs.First(); object != nil; object = object.Next() {
+		object.ScriptIDVal = 0
 	}
-	Nox_xxx_mapGenMakeInfo_4D5DB0(unsafe.Pointer(&info[0]))
-	name := alloc.GoString(mapgenNameSlot())
-	directory := datapath.Data() + `\Maps\$` + name
+	Nox_xxx_mapGenMakeInfo_4D5DB0(unsafe.Pointer(&metadata[0]))
+	areaName := alloc.GoString(mapgenAreaName_5B74E4())
+	// GAME.EXE 004D4446 and 004D4474 use the path formats at 005B764C and 005B7658.
+	directory := datapath.Data() + `\Maps\$` + areaName
 	_ = ifs.Mkdir(directory)
-	if !Nox_xxx_mapSaveMap_51E010(directory+`\$`+name+".map", 1) {
+	if !Nox_xxx_mapSaveMap_51E010(directory+`\$`+areaName+".map", 1) {
 		return 0
 	}
 	Nox_xxx_mapSwitchLevel_4D12E0(true)
-	GetServer().S().Objs.SetObjects((*server.Object)(*previous))
-	*previous = nil
+	GetServer().S().Objs.SetObjects((*server.Object)(*savedWorldObjects))
+	*savedWorldObjects = nil
 	noxflags.UnsetGame(noxflags.GameMapGeneration)
 	return 1
 }
 
-func startMapGenerationAlt(step func() int) int {
+// generateMapInMemory_4D5F30 leaves the generated objects in the active world.
+// GAME.EXE PE32 file offset 0xD5F30.
+func generateMapInMemory_4D5F30(generateAttempt func() int) int {
 	noxflags.SetGame(noxflags.GameMapGeneration)
-	info := mapgenResetHeader()
-	if !mapgenGenerateWithRetries(step) || !mapgenMoveScratchObjects(false) {
+	metadata := clearGeneratedMapMetadata_4D4357()
+	if !retryMapGeneration_4D435B(generateAttempt) || !finalizeMapgenObjectScript_4D4376(false) {
 		return 0
 	}
-	Nox_xxx_mapGenMakeInfo_4D5DB0(unsafe.Pointer(&info[0]))
+	Nox_xxx_mapGenMakeInfo_4D5DB0(unsafe.Pointer(&metadata[0]))
 	noxflags.UnsetGame(noxflags.GameMapGeneration)
 	return 1
 }
 
-func mapgenNameSlot() *byte {
-	return (*byte)(memmap.PtrOff(0x587000, mapgenAreaNameOffset_5B74E4))
+func mapgenAreaName_5B74E4() *byte {
+	return memmap.PtrUint8(0x587000, mapgenAreaNameOffset_5B74E4)
 }
 
-func mapgenGenerationStep() int { return int(runMapgenStep(mapgenBuildRooms)) }
+// GenerateServerMap_4D4320 generates and saves the requested server area.
+// GAME.EXE PE32 file offset 0xD4320.
+func GenerateServerMap_4D4320() int {
+	return generateServerMap_4D4320(generateMapAttempt_4D44E0)
+}
 
-func Nox_xxx_mapGenStart_4D4320() int { return startMapGeneration(mapgenGenerationStep) }
+// Deprecated: Use GenerateServerMap_4D4320.
+func Nox_xxx_mapGenStart_4D4320() int { return GenerateServerMap_4D4320() }

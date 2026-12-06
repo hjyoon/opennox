@@ -1,12 +1,24 @@
 package legacy
 
 import (
+	"math"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/opennox/libs/datapath"
+	"github.com/opennox/opennox/v1/common/memmap"
 )
+
+func TestMapgenThemeHalfGridUsesOriginalFloat32Scale(t *testing.T) {
+	radius := memmap.PtrFloat32(0x5D4594, mapgenThemeRadiusOffset_74EBB8)
+	previous := *radius
+	t.Cleanup(func() { *radius = previous })
+	*radius = math.Float32frombits(0x44d77da5)
+	if got := mapgenThemeHalfGrid_4D452F(); got != 53 {
+		t.Fatalf("theme half-grid at radius %v = %d, want 53", *radius, got)
+	}
+}
 
 func TestMapgenGenerationRetries(t *testing.T) {
 	for _, tc := range []struct {
@@ -23,7 +35,7 @@ func TestMapgenGenerationRetries(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			calls := 0
-			ok := mapgenGenerateWithRetries(func() int {
+			ok := retryMapGeneration_4D435B(func() int {
 				calls++
 				if calls == tc.attempt {
 					return tc.terminal
@@ -42,7 +54,7 @@ func TestMapgenScratchObjectFiles(t *testing.T) {
 	dir := t.TempDir()
 	datapath.SetData(dir)
 	t.Cleanup(func() { datapath.SetData(old) })
-	if !mapgenMoveScratchObjects(true) || mapgenMoveScratchObjects(false) {
+	if !finalizeMapgenObjectScript_4D4376(true) || finalizeMapgenObjectScript_4D4376(false) {
 		t.Fatal("optional and required scratch object file behavior differs")
 	}
 	previous := filepath.Join(dir, "nc.obj")
@@ -53,7 +65,7 @@ func TestMapgenScratchObjectFiles(t *testing.T) {
 	if err := os.WriteFile(blend, []byte("new"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if !mapgenMoveScratchObjects(false) {
+	if !finalizeMapgenObjectScript_4D4376(false) {
 		t.Fatal("required object stream rename failed")
 	}
 	if data, err := os.ReadFile(previous); err != nil || string(data) != "new" {
@@ -62,7 +74,7 @@ func TestMapgenScratchObjectFiles(t *testing.T) {
 	if _, err := os.Stat(blend); !os.IsNotExist(err) {
 		t.Fatalf("old stream name remains, stat returned %v", err)
 	}
-	if !mapgenMoveScratchObjects(true) {
+	if !finalizeMapgenObjectScript_4D4376(true) {
 		t.Fatal("optional stream removal failed")
 	}
 	if _, err := os.Stat(previous); !os.IsNotExist(err) {

@@ -8,4 +8,4 @@ package legacy
 import "C"
 
 //export nox_xxx_mapGenStep_4D44E0
-func nox_xxx_mapGenStep_4D44E0() C.int { return C.int(mapgenGenerationStep()) }
+func nox_xxx_mapGenStep_4D44E0() C.int { return C.int(generateMapAttempt_4D44E0()) }

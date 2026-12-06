@@ -15,7 +15,7 @@ type mapArchiveState struct {
 	repeatWalls               uint32 // GAME.EXE 0097CB80.
 	itemSetTemplate           uint32
 	hallTrackingHead          uint32
-	roomHead                  uint32
+	startingRoomToken_74EFD8  uint32 // GAME.EXE 004D45D1 reads the room used to begin distance traversal.
 	farthestRoom              uint32
 	roomRankWord              uint32
 	objectRecordHead          uint32

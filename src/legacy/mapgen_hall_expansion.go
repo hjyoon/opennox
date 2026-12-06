@@ -6,7 +6,7 @@ import (
 )
 
 func mapgenExpansionTheme() *mapgenDecorByte {
-	return (*mapgenDecorByte)(memmap.PtrOff(0x5D4594, mapgenThemeOffset))
+	return (*mapgenDecorByte)(memmap.PtrOff(0x5D4594, mapgenThemeOffset_74EB78))
 }
 
 func mapgenExpansionGeometry(room *mapgenDecorByte) (position, dimensions [2]mapgenDecorFloat) {
@@ -80,7 +80,7 @@ func mapgenFinishHall(hall, parent, avoid *mapgenDecorByte, depth, hallDepth, wi
 			validKind = !mapgenIsHall(uint32(existing.kind))
 		}
 		if !validKind || existing.flags&2 != 0 || unsafe.Pointer(existing) == unsafe.Pointer(avoid) ||
-			rollMapgenRange(1, 100) > legacyInt32(memmap.Int32(0x5D4594, mapgenThemeOffset+4*mapgenThemeMergeRateIndex)) ||
+			rollMapgenRange(1, 100) > legacyInt32(memmap.Int32(0x5D4594, mapgenThemeOffset_74EB78+4*mapgenThemeMergeRateIndex)) ||
 			mapgenAdjustHall(hall, (*mapgenDecorFloat)(unsafe.Pointer(existing))) == 0 {
 			freeMapgenRoom(raw)
 			return false

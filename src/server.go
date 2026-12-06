@@ -820,7 +820,7 @@ func (s *Server) resolveRequestedServerMap_4CF617(requestedMapName string) (stri
 	legacy.SetMapgenAreaName_4D42E0(areaName)
 	generatedMapName := "$" + areaName + ".map"
 	s.setCurrentMapFilename_409D70(generatedMapName)
-	if legacy.Nox_xxx_mapGenStart_4D4320() == 0 {
+	if legacy.GenerateServerMap_4D4320() == 0 {
 		s.resetServerMapState_4D12E0(legacy.MapCleanupPreservePlayerState)
 		return "", errors.New("could not generate server map")
 	}

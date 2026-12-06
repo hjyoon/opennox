@@ -4690,11 +4690,67 @@
       "purpose": "complete original classic map-generation boundary; native pointer/layout and unchanged bounded path, scalar and call-order contracts"
     },
     {
+      "name": "clearGeneratedMapMetadata_4D4357",
+      "address": "0x004D4357",
+      "size": 2,
+      "sha256": "be64e01700d02279579ec731e86a76ebdbc0f1ec3262648125a06d280b03a180",
+      "purpose": "Clears exactly 0x5B8 bytes at 00974880 before beginning the first attempt. PE32 file offset 0xD4357."
+    },
+    {
+      "name": "retryMapGeneration_4D435B",
+      "address": "0x004D435B",
+      "size": 27,
+      "sha256": "66b82b4d0835b01a38c14724e5f53719a269a4e7f08ac0dee13bc0fcaa99d98f",
+      "purpose": "Interprets generation status 0 as failure, 1 as success, and all other statuses as retryable, with a total of 100 attempts. PE32 file offset 0xD435B."
+    },
+    {
+      "name": "finalizeMapgenObjectScript_4D4376",
+      "address": "0x004D4376",
+      "size": 154,
+      "sha256": "09de02e9ecb1c0b8e82feb1059249066bd1043e61d1f4baf2b4e5d2ba925a6cb",
+      "purpose": "Formats the nc.obj destination and blend.obj source, conditionally deletes the destination, and moves the source when present. PE32 file offset 0xD4376."
+    },
+    {
+      "name": "clearGeneratedObjectScriptIDs_4D4410",
+      "address": "0x004D4410",
+      "size": 25,
+      "sha256": "96a05ac0e86d582561230233ea3b116ad4d8648fe696b341c6bb3511a33aff5a",
+      "purpose": "Traverses generated world objects and clears their PE32 ScriptID field at +0x2C before saving. PE32 file offset 0xD4410."
+    },
+    {
+      "name": "saveGeneratedServerMap_4D4429",
+      "address": "0x004D4429",
+      "size": 105,
+      "sha256": "58f19096e23fa328a2e5d01f365148e50ac40be4c98a011f484c7b63c79a5e62",
+      "purpose": "Populates map metadata, creates the generated map directory, and saves the area using map writer mode 1. PE32 file offset 0xD4429."
+    },
+    {
+      "name": "restoreWorldAfterGeneratedMapSave_4D449D",
+      "address": "0x004D449D",
+      "size": 52,
+      "sha256": "bf43be03a009aa2ffc6d7a7951f8b667ed76cef8bf75d6034d2354b851e141da",
+      "purpose": "Resets the map after a successful save, restores the saved world list from 0074EFE0, and clears the generation flag and saved pointer. PE32 file offset 0xD449D."
+    },
+    {
       "name": "nox_xxx_mapGenStep_4D44E0",
       "address": "0x004D44E0",
       "size": 688,
       "sha256": "b145058e0a2aa0ea0f2ce90dc4b27fc951a5851cb440529e1c87d4f2f8df21ba",
       "purpose": "complete original classic map-generation boundary; native pointer/layout and unchanged bounded path, scalar and call-order contracts"
+    },
+    {
+      "name": "mapgenThemeHalfGrid_4D452F",
+      "address": "0x004D452F",
+      "size": 22,
+      "sha256": "7098f6505a0776a5721d04beae4037038840688b0f9b2f75c7129bc36d30b5ac",
+      "purpose": "Multiplies the binary32 radius at 0074EBB8 by the binary32 factor at 00583B98, truncates via 00566DCC, and writes the low dword at 0074EBBC. PE32 file offset 0xD452F."
+    },
+    {
+      "name": "generateMapInMemory_4D5F30",
+      "address": "0x004D5F30",
+      "size": 202,
+      "sha256": "548f61d5ff200a5cecea619b60e7066094737ea3e9a4e0bd4800216118832cff",
+      "purpose": "Runs the alternate generation path. It requires both temporary object files, leaves the generated objects active, and clears the generation flag on success. PE32 file offset 0xD5F30."
     },
     {
       "name": "sub_4D6000",
@@ -24824,6 +24880,13 @@
       "purpose": "Original binary32 operand at 00583B94, referenced by REA-decoded FADD/FMUL instructions in native floor coordinate producers; exact value 0x1.04371e0000000p+5."
     },
     {
+      "name": "mapgenWorldToGridScale_583B98",
+      "address": "0x00583B98",
+      "size": 4,
+      "sha256": "9b7d94a1b83cb2929beb0b2559e74db79d5faef5bb285047edda9b6fbb018a7d",
+      "purpose": "Original binary32 radius conversion factor 0x3CFBDA5D. PE32 file offset 0x183B98."
+    },
+    {
       "name": "floor_brush_float32_583B9C_r304_part1",
       "address": "0x00583B9C",
       "size": 4,
@@ -25949,6 +26012,55 @@
       "size": 13,
       "sha256": "28c301ca8f65c31dab1446fd9511dda8c5396c3c8ac513dc4ca0a9864d06e54c",
       "purpose": "Original NUL-terminated AreaMap.lib suffix with a leading backslash. PE32 file offset 0x1B73CC."
+    },
+    {
+      "name": "mapgenObjectScriptFormat_5B7630",
+      "address": "0x005B7630",
+      "size": 10,
+      "sha256": "ee3b7db8a4fb7f87f804e9d8f3da4a519e0a93e2665620c09b8bd3c367f8f7c8",
+      "purpose": "Original NUL-terminated format used for the nc.obj destination. PE32 file offset 0x1B7630."
+    },
+    {
+      "name": "mapgenMergedScriptFormat_5B763C",
+      "address": "0x005B763C",
+      "size": 13,
+      "sha256": "c8835b710140d96cbb407b51e07dd8d446bda31268e7c003fa887c26d73bd2b4",
+      "purpose": "Original NUL-terminated format used for the blend.obj source. PE32 file offset 0x1B763C."
+    },
+    {
+      "name": "generatedMapDirectoryFormat_5B764C",
+      "address": "0x005B764C",
+      "size": 12,
+      "sha256": "1ba8421020256b4d2b5714c689928eb7919fba514eb2825420e7d68dad227544",
+      "purpose": "Original NUL-terminated format for the generated area directory. PE32 file offset 0x1B764C."
+    },
+    {
+      "name": "generatedMapSavePathFormat_5B7658",
+      "address": "0x005B7658",
+      "size": 20,
+      "sha256": "d2b6b6028a77875d7e3d343aef5561687f3cd7187a7dbae3c4b11a0a70a1fe7b",
+      "purpose": "Original NUL-terminated format for the generated area map filename. PE32 file offset 0x1B7658."
+    },
+    {
+      "name": "mapgenDebugThemeKey_5B766C",
+      "address": "0x005B766C",
+      "size": 6,
+      "sha256": "7bc113b3eec6851bece9b9cea5dcf6cbc6836d3df407ec206e3343c0c308ecc1",
+      "purpose": "Original NUL-terminated debug key for the theme override. PE32 file offset 0x1B766C."
+    },
+    {
+      "name": "mapgenObjectScriptFormat_5B7774",
+      "address": "0x005B7774",
+      "size": 10,
+      "sha256": "ee3b7db8a4fb7f87f804e9d8f3da4a519e0a93e2665620c09b8bd3c367f8f7c8",
+      "purpose": "Original in-memory generator format for the nc.obj destination. PE32 file offset 0x1B7774."
+    },
+    {
+      "name": "mapgenMergedScriptFormat_5B7780",
+      "address": "0x005B7780",
+      "size": 13,
+      "sha256": "c8835b710140d96cbb407b51e07dd8d446bda31268e7c003fa887c26d73bd2b4",
+      "purpose": "Original in-memory generator format for the blend.obj source. PE32 file offset 0x1B7780."
     },
     {
       "name": "quest_report_silver_key_type_name_4D9A3F",

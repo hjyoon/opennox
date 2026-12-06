@@ -9,7 +9,7 @@ import (
 )
 
 func mapgenGenerateBackdrop(theme *mapgenDecorByte) {
-	half := mapgenThemeHalfGrid()
+	half := mapgenThemeHalfGrid_4D452F()
 	size := legacyInt32(2*half + 1)
 	room := unsafe.Pointer(allocateMapgenRoom(int32(size), int32(size)))
 	start := mapgenDecorFloat(float64(-half) * 32.526913)
@@ -40,7 +40,7 @@ func mapgenBuildRooms(theme *mapgenDecorByte) legacyInt32 {
 	if !placeMapgenPrefabs(theme) {
 		return 0
 	}
-	root := mapgenRankedRoomByToken(mapArchive.roomHead)
+	root := mapgenRankedRoomByToken(mapArchive.startingRoomToken_74EFD8)
 	mapgenComputeRoomDistances(root, nil, 0)
 	mapgenClassifyRooms(root)
 	if memmap.Uint32(0x5D4594, 1549980) != 0 {

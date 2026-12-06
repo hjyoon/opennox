@@ -107,7 +107,7 @@ func finishMapgenPopulation(theme *mapgenPopulateTheme) {
 		},
 		maxRoomDistance: func() { _ = mapgenRoomRanking.maxDistance },
 		firstRoom: func() *mapgenPopulateRoom {
-			return (*mapgenPopulateRoom)(resolveMapgenPointer(uintptr(mapArchive.roomHead)))
+			return (*mapgenPopulateRoom)(resolveMapgenPointer(uintptr(mapArchive.startingRoomToken_74EFD8)))
 		},
 		nextRoom: func(room *mapgenPopulateRoom) *mapgenPopulateRoom {
 			return (*mapgenPopulateRoom)(unsafe.Pointer(mapgenNextSortedRoom((*mapgenRankedRoom)(unsafe.Pointer(room)))))

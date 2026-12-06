@@ -7,8 +7,6 @@ import (
 	"unsafe"
 )
 
-const mapgenThemeOffset = 1549796
-
 const (
 	mapgenRingDirectionOffset                  = 197924
 	mapgenRingSideLength                       = 10
@@ -114,7 +112,7 @@ func mapgenBuildHallRing() *mapgenDecorFloat {
 	for i := rollMapgenRange(0, stride); i < legacyInt32(count); i += rollMapgenRange(1, stride) {
 		mapgenTrackExpansionRoom(rooms[i])
 	}
-	mapArchive.roomHead = mapgenRegisterRoomLinkRecord((*mapgenRoomLinkRecord)(unsafe.Pointer(previous)))
+	mapArchive.startingRoomToken_74EFD8 = mapgenRegisterRoomLinkRecord((*mapgenRoomLinkRecord)(unsafe.Pointer(previous)))
 	return previous
 }
 
@@ -146,7 +144,7 @@ func makeMapgenStartingRoom(theme *mapgenDecorByte) *mapgenDecorFloat {
 	if room == nil {
 		return nil
 	}
-	mapArchive.roomHead = mapgenRegisterRoomLinkRecord((*mapgenRoomLinkRecord)(unsafe.Pointer(room)))
+	mapArchive.startingRoomToken_74EFD8 = mapgenRegisterRoomLinkRecord((*mapgenRoomLinkRecord)(unsafe.Pointer(room)))
 	size := (*mapgenRoomGeometry)(unsafe.Pointer(room)).dimensions[1]
 	position := mapgenWaypointPoint{y: mapgenStartingRoomY(int32(words[17]), math.Float32frombits(uint32(size)))}
 	mapgenPlaceStartingRoom(room, &position)

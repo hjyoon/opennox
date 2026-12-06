@@ -3,147 +3,159 @@ package legacy
 import (
 	"unsafe"
 
+	"github.com/opennox/libs/object"
+
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
 const scriptObjectCacheCapacity = 16
 
-type scriptObjectCacheNode struct {
-	object unsafe.Pointer
-	prev   *scriptObjectCacheNode
-	next   *scriptObjectCacheNode
+type scriptObjectCacheEntry struct {
+	nativeObject  unsafe.Pointer          // PE32 +0x00. Object pointer written at 00511DAB.
+	previousEntry *scriptObjectCacheEntry // PE32 +0x04. Previous entry linked at 00511CCA.
+	nextEntry     *scriptObjectCacheEntry // PE32 +0x08. Next entry linked at 00511CC1.
 }
 
 type scriptObjectCacheList struct {
-	first *scriptObjectCacheNode
-	last  *scriptObjectCacheNode
+	head *scriptObjectCacheEntry // PE32 +0x00. Most recently used entry on the active list.
+	tail *scriptObjectCacheEntry // PE32 +0x04. Eviction candidate on the active list.
 }
 
-func (list *scriptObjectCacheList) prepend(node *scriptObjectCacheNode) {
-	node.prev, node.next = nil, list.first
-	if list.first != nil {
-		list.first.prev = node
+// prepend_511CB0 links an entry at the front of the supplied list.
+func (list *scriptObjectCacheList) prepend_511CB0(entry *scriptObjectCacheEntry) {
+	entry.previousEntry, entry.nextEntry = nil, list.head
+	if list.head != nil {
+		list.head.previousEntry = entry
 	} else {
-		list.last = node
+		list.tail = entry
 	}
-	list.first = node
+	list.head = entry
 }
 
-func (list *scriptObjectCacheList) detach(node *scriptObjectCacheNode) {
-	if node.next != nil {
-		node.next.prev = node.prev
+// detach_511CE0 relinks the list around the entry while retaining its words.
+func (list *scriptObjectCacheList) detach_511CE0(entry *scriptObjectCacheEntry) {
+	if entry.nextEntry != nil {
+		entry.nextEntry.previousEntry = entry.previousEntry
 	} else {
-		list.last = node.prev
+		list.tail = entry.previousEntry
 	}
-	if node.prev != nil {
-		node.prev.next = node.next
+	if entry.previousEntry != nil {
+		entry.previousEntry.nextEntry = entry.nextEntry
 	} else {
-		list.first = node.next
+		list.head = entry.nextEntry
 	}
 }
 
 var scriptObjectCache struct {
-	nodes   *[scriptObjectCacheCapacity]scriptObjectCacheNode
-	objects [scriptObjectCacheCapacity]*server.Object
-	free    scriptObjectCacheList
-	used    scriptObjectCacheList
+	entries         *[scriptObjectCacheCapacity]scriptObjectCacheEntry // GAME.EXE 0081B058 holds 16 PE32 entries.
+	retainedObjects [scriptObjectCacheCapacity]*server.Object          // Go-owned references for the corresponding slots.
+	freeEntries     scriptObjectCacheList                              // GAME.EXE 0081B050 holds the free head and tail.
+	recentEntries   scriptObjectCacheList                              // GAME.EXE 0081B118 holds the used head and tail.
 }
 
-func scriptObjectCacheSlot(node *scriptObjectCacheNode) **server.Object {
-	base := uintptr(unsafe.Pointer(scriptObjectCache.nodes))
-	index := (uintptr(unsafe.Pointer(node)) - base) / unsafe.Sizeof(*node)
-	return &scriptObjectCache.objects[index]
+// retainedScriptObjectSlot keeps Go object references visible to the collector
+// while the corresponding ABI entries live in foreign memory.
+func retainedScriptObjectSlot(entry *scriptObjectCacheEntry) **server.Object {
+	entryBase := uintptr(unsafe.Pointer(scriptObjectCache.entries))
+	slotIndex := (uintptr(unsafe.Pointer(entry)) - entryBase) / unsafe.Sizeof(*entry)
+	return &scriptObjectCache.retainedObjects[slotIndex]
 }
 
-func initializeScriptObjectCache() {
-	if scriptObjectCache.nodes == nil {
+// initializeScriptObjectCache_511D20 restores the original descending free list.
+func initializeScriptObjectCache_511D20() {
+	if scriptObjectCache.entries == nil {
 		// Returned entry addresses remain valid for the lifetime of the legacy runtime.
-		scriptObjectCache.nodes, _ = alloc.New([scriptObjectCacheCapacity]scriptObjectCacheNode{})
+		scriptObjectCache.entries, _ = alloc.New([scriptObjectCacheCapacity]scriptObjectCacheEntry{})
 	}
-	clear(scriptObjectCache.objects[:])
-	scriptObjectCache.free = scriptObjectCacheList{}
-	scriptObjectCache.used = scriptObjectCacheList{}
-	for i := range scriptObjectCache.nodes {
-		scriptObjectCache.free.prepend(&scriptObjectCache.nodes[i])
+	clear(scriptObjectCache.retainedObjects[:])
+	scriptObjectCache.freeEntries = scriptObjectCacheList{}
+	scriptObjectCache.recentEntries = scriptObjectCacheList{}
+	for slotIndex := range scriptObjectCache.entries {
+		scriptObjectCache.freeEntries.prepend_511CB0(&scriptObjectCache.entries[slotIndex])
 	}
 	legacyWords.scriptObjectCacheNeedsInit_5C0DEC = 0
 }
 
-func scriptObjectCachePopFree() *scriptObjectCacheNode {
-	first := scriptObjectCache.free.first
-	if first != nil {
-		scriptObjectCache.free.first = first.next
+// popFreeScriptObjectEntry_511DC0 advances only the free list head.
+func popFreeScriptObjectEntry_511DC0() *scriptObjectCacheEntry {
+	entry := scriptObjectCache.freeEntries.head
+	if entry != nil {
+		scriptObjectCache.freeEntries.head = entry.nextEntry
 	}
-	return first
+	return entry
 }
 
-func findScriptObjectCacheNode(id int32, nativeOnly bool) *scriptObjectCacheNode {
+// findScriptObjectCacheEntry_511C50 promotes a live matching entry to the head.
+func findScriptObjectCacheEntry_511C50(scriptID int32, requireNativePointer bool) *scriptObjectCacheEntry {
 	if legacyWords.scriptObjectCacheNeedsInit_5C0DEC != 0 {
-		initializeScriptObjectCache()
+		initializeScriptObjectCache_511D20()
 	}
-	for node := scriptObjectCache.used.first; node != nil; node = node.next {
-		if nativeOnly && node.object == nil {
+	for entry := scriptObjectCache.recentEntries.head; entry != nil; entry = entry.nextEntry {
+		if requireNativePointer && entry.nativeObject == nil {
 			continue
 		}
-		object := *scriptObjectCacheSlot(node)
-		if object != nil && object.ObjFlags&0x20 == 0 && object.ScriptIDVal == id {
-			scriptObjectCache.used.detach(node)
-			scriptObjectCache.used.prepend(node)
-			return node
+		cachedObject := *retainedScriptObjectSlot(entry)
+		if cachedObject != nil && !cachedObject.Flags().Has(object.FlagDestroyed) && cachedObject.ScriptIDVal == scriptID {
+			scriptObjectCache.recentEntries.detach_511CE0(entry)
+			scriptObjectCache.recentEntries.prepend_511CB0(entry)
+			return entry
 		}
 	}
 	return nil
 }
 
-func rememberScriptObject(object *server.Object, native unsafe.Pointer) *scriptObjectCacheNode {
-	if object == nil {
+// rememberScriptObject_511D70 reuses a free entry or evicts the least recent entry.
+func rememberScriptObject_511D70(foundObject *server.Object, nativeObject unsafe.Pointer) *scriptObjectCacheEntry {
+	if foundObject == nil {
 		return nil
 	}
-	if legacyWords.scriptObjectCacheNeedsInit_5C0DEC != 0 || scriptObjectCache.nodes == nil {
-		initializeScriptObjectCache()
+	if legacyWords.scriptObjectCacheNeedsInit_5C0DEC != 0 || scriptObjectCache.entries == nil {
+		initializeScriptObjectCache_511D20()
 	}
-	node := scriptObjectCachePopFree()
-	if node == nil {
-		node = scriptObjectCache.used.last
-		scriptObjectCache.used.detach(node)
+	entry := popFreeScriptObjectEntry_511DC0()
+	if entry == nil {
+		entry = scriptObjectCache.recentEntries.tail
+		scriptObjectCache.recentEntries.detach_511CE0(entry)
 	}
 	// Go callers can own objects on the Go heap. The pointer exported to C
 	// belongs to the native ABI, while the Go slot retains the object lifetime.
-	*scriptObjectCacheSlot(node) = object
-	storeForeignPointer(unsafe.Pointer(&node.object), native)
-	scriptObjectCache.used.prepend(node)
-	return node
+	*retainedScriptObjectSlot(entry) = foundObject
+	storeForeignPointer(unsafe.Pointer(&entry.nativeObject), nativeObject)
+	scriptObjectCache.recentEntries.prepend_511CB0(entry)
+	return entry
 }
 
-func forgetCachedScriptObject(object *server.Object) uintptr {
+// forgetCachedScriptObject_511DE0 returns the first matching entry to the free list.
+func forgetCachedScriptObject_511DE0(departingObject *server.Object) uintptr {
 	if flag := legacyWords.scriptObjectCacheNeedsInit_5C0DEC; flag != 0 {
 		return uintptr(flag)
 	}
-	if scriptObjectCache.used.first == nil {
+	if scriptObjectCache.recentEntries.head == nil {
 		return 0
 	}
-	for node := scriptObjectCache.used.first; node != nil; node = node.next {
-		if slot := scriptObjectCacheSlot(node); *slot == object {
-			scriptObjectCache.used.detach(node)
+	for entry := scriptObjectCache.recentEntries.head; entry != nil; entry = entry.nextEntry {
+		if slot := retainedScriptObjectSlot(entry); *slot == departingObject {
+			scriptObjectCache.recentEntries.detach_511CE0(entry)
 			*slot = nil
-			scriptObjectCache.free.prepend(node)
-			return uintptr(unsafe.Pointer(node))
+			scriptObjectCache.freeEntries.prepend_511CB0(entry)
+			return uintptr(unsafe.Pointer(entry))
 		}
 	}
-	return uintptr(unsafe.Pointer(object))
+	return uintptr(unsafe.Pointer(departingObject))
 }
 
-func clearScriptObjectCache() uintptr {
+// clearScriptObjectCache_511E20 returns each active entry to the free list.
+func clearScriptObjectCache_511E20() uintptr {
 	if flag := legacyWords.scriptObjectCacheNeedsInit_5C0DEC; flag != 0 {
 		return uintptr(flag)
 	}
-	var last *scriptObjectCacheNode
-	for node := scriptObjectCache.used.first; node != nil; node = scriptObjectCache.used.first {
-		scriptObjectCache.used.detach(node)
-		*scriptObjectCacheSlot(node) = nil
-		scriptObjectCache.free.prepend(node)
-		last = node
+	var lastReleasedEntry *scriptObjectCacheEntry
+	for entry := scriptObjectCache.recentEntries.head; entry != nil; entry = scriptObjectCache.recentEntries.head {
+		scriptObjectCache.recentEntries.detach_511CE0(entry)
+		*retainedScriptObjectSlot(entry) = nil
+		scriptObjectCache.freeEntries.prepend_511CB0(entry)
+		lastReleasedEntry = entry
 	}
-	return uintptr(unsafe.Pointer(last))
+	return uintptr(unsafe.Pointer(lastReleasedEntry))
 }

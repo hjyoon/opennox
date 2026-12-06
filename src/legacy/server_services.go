@@ -114,7 +114,7 @@ var (
 type NoxScript interface {
 	noxscript.VM
 	ActResolveObjs()
-	ScriptToObject(h int) *server.Object
+	ScriptToObject(scriptHandle int) *server.Object
 	ScriptCallback(b *server.ScriptCallback, caller, trigger *server.Object, eventCode server.ScriptEventType) unsafe.Pointer
 }
 

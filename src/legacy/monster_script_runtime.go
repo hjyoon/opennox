@@ -6,7 +6,7 @@ import (
 )
 
 func ForgetCachedScriptObject_511DE0(unit *server.Object) {
-	forgetCachedScriptObject(unit)
+	forgetCachedScriptObject_511DE0(unit)
 }
 
 func Nox_xxx_mobSetFightTarg_515D30(unit, target *server.Object) {
@@ -34,14 +34,14 @@ func MonsterScriptPause_516090(unit *server.Object, durationFrames int) {
 }
 
 func FindCachedScriptObject_511C50(scriptID int) *server.Object {
-	if node := findScriptObjectCacheNode(int32(scriptID), false); node != nil {
-		return *scriptObjectCacheSlot(node)
+	if entry := findScriptObjectCacheEntry_511C50(int32(scriptID), false); entry != nil {
+		return *retainedScriptObjectSlot(entry)
 	}
 	return nil
 }
 
 func CacheScriptObject_511D70(unit *server.Object) {
-	rememberScriptObject(unit, nil)
+	rememberScriptObject_511D70(unit, nil)
 }
 
 func Nox_xxx_getObjectByScrName_4DA4F0(query string) *server.Object {

@@ -8162,6 +8162,13 @@
       "purpose": "the exact decoded direct rel32 call from map-switch cleanup that processes duration spells after pending object insertion"
     },
     {
+      "name": "clearDepartingMapScriptCache_4D14C0",
+      "address": "0x004D14C0",
+      "size": 5,
+      "sha256": "1c1bc6c9c7138c2f1afd29e46d2329c693cd5210bb6b743de00c8928f48c83f9",
+      "purpose": "Calls the script handle cache clear after the network object cache is cleared during map reset. PE32 file offset 0x0D14C0."
+    },
+    {
       "name": "nox_xxx_Fn_4FCAC0_call_4D14D5",
       "address": "0x004D14D5",
       "size": 5,
@@ -9168,6 +9175,13 @@
       "size": 18,
       "sha256": "82d3ff0b2ebc0449b3f7ba245e915d8c20eff0452959890626e10bc71270a920",
       "purpose": "Reads the same object link at offset 0x1BC and returns zero for a null object. PE32 file offset 0x0DA880."
+    },
+    {
+      "name": "forgetDeletedScriptObject_4DAE36",
+      "address": "0x004DAE36",
+      "size": 5,
+      "sha256": "4fb6164d526bb207eca0c281fb7ade9d5121d2f6d1020a9fedc76ee2af2e05e2",
+      "purpose": "Returns the deleted world object's entry to the script handle cache free list. PE32 file offset 0x0DAE36."
     },
     {
       "name": "resolvePendingMapObjectLinks_4DAF10",
@@ -20872,6 +20886,97 @@
       "size": 944,
       "sha256": "74f8bc2a87743ddd89896ecff8fd45c1ef6fafbec80d530428eae82c4a111c68",
       "purpose": "advance queued object velocity in five fractional steps and, for a health-bearing object without flag 0x4000 whose NewPos resolves to floor tile index 6, enqueue the exact zero-normal sentinel collision through the next function boundary"
+    },
+    {
+      "name": "resolveScriptObjectHandle_511B60",
+      "address": "0x00511B60",
+      "size": 239,
+      "sha256": "f3ce0dfb5554f0336c17e62ad067efa64df845f185b6959f03f582de852c17f3",
+      "purpose": "Resolves reserved caller and trigger handles or searches the cache, world objects and direct inventory, then pending objects, using the original DWORD comparisons. PE32 file offset 0x111B60."
+    },
+    {
+      "name": "resolveCallerHandle_511B67",
+      "address": "0x00511B67",
+      "size": 34,
+      "sha256": "49bc2bd6575268fc1f34a10f107bce50607a74146457bf7faccd4b775389386e",
+      "purpose": "Reads 00979720 for handle -1 and accepts the caller if the object is present and its destroyed bit is clear. PE32 file offset 0x111B67."
+    },
+    {
+      "name": "resolveTriggerHandle_511B89",
+      "address": "0x00511B89",
+      "size": 33,
+      "sha256": "4927739a7ec2a173516cbd2d6eb5d56d101347358a6af1be91921f90c00582e2",
+      "purpose": "Reads 00979724 for handle -2 and accepts the trigger if the object is present and its destroyed bit is clear. PE32 file offset 0x111B89."
+    },
+    {
+      "name": "searchWorldAndInventoryByScriptID_511BC8",
+      "address": "0x00511BC8",
+      "size": 55,
+      "sha256": "741c8689211fdcb2f12f7c47c358a4433086630878e87156fbb8140a3c3f8325",
+      "purpose": "Tests each published world object followed by its immediate inventory. A destroyed owner can still have a matching live inventory item. PE32 file offset 0x111BC8."
+    },
+    {
+      "name": "searchPendingByScriptID_511BFF",
+      "address": "0x00511BFF",
+      "size": 41,
+      "sha256": "2c9a96d84fe9d7a5eb8ff34c01cdf3447c797d5310675cf7343b9e9bbfb46377",
+      "purpose": "Scans the pending object chain by script ID and skips destroyed entries. PE32 file offset 0x111BFF."
+    },
+    {
+      "name": "findScriptObjectCacheEntry_511C50",
+      "address": "0x00511C50",
+      "size": 83,
+      "sha256": "633f5255387709e278b01bf45e8ee0012cd8f39c831326ff6a666332e0eec3b3",
+      "purpose": "Lazily initializes the original cache and promotes the first live matching script ID to the front of the used list. PE32 file offset 0x111C50."
+    },
+    {
+      "name": "prependScriptObjectCacheEntry_511CB0",
+      "address": "0x00511CB0",
+      "size": 38,
+      "sha256": "c08382ad1de5581492aac579a79c05187e472220f10f657b56b5bc5d12d186b1",
+      "purpose": "Links an entry at the head of the supplied list and sets the tail when the list was empty. PE32 file offset 0x111CB0."
+    },
+    {
+      "name": "detachScriptObjectCacheEntry_511CE0",
+      "address": "0x00511CE0",
+      "size": 51,
+      "sha256": "912bf1c41a140cb32f61b64a975233e4533da79065a8256ffc94f80f85a2f15d",
+      "purpose": "Links the neighbors around the supplied entry or updates the list ends. PE32 file offset 0x111CE0."
+    },
+    {
+      "name": "initializeScriptObjectCache_511D20",
+      "address": "0x00511D20",
+      "size": 67,
+      "sha256": "689e9b5004dedace34d47d5945b58e69076a91729d60d270c37a5af6dc42ddf5",
+      "purpose": "Builds the free list from the 16 zero-based PE32 entry slots at 0081B058 and clears the initialization word. PE32 file offset 0x111D20."
+    },
+    {
+      "name": "rememberScriptObject_511D70",
+      "address": "0x00511D70",
+      "size": 70,
+      "sha256": "55d35c818623a02518191acec8c39fc14dbd48876da54fb25e9c8a002fe47879",
+      "purpose": "Uses a free slot or the tail of the used list, replaces the original object word, and promotes the slot to the head. PE32 file offset 0x111D70."
+    },
+    {
+      "name": "popFreeScriptObjectEntry_511DC0",
+      "address": "0x00511DC0",
+      "size": 22,
+      "sha256": "caa02e3875afb747133136e6e1d5e39c89e2b9109239010cc81cf9a2b06038bd",
+      "purpose": "Reads and advances only the head of the free list at 0081B050. PE32 file offset 0x111DC0."
+    },
+    {
+      "name": "forgetCachedScriptObject_511DE0",
+      "address": "0x00511DE0",
+      "size": 64,
+      "sha256": "0b06523ef779695d0557939b8466db21728c252d1d87d94fbe90f4f2aa07495b",
+      "purpose": "Moves the first entry for the departing object back to the free list and returns the original status word or pointer. PE32 file offset 0x111DE0."
+    },
+    {
+      "name": "clearScriptObjectCache_511E20",
+      "address": "0x00511E20",
+      "size": 58,
+      "sha256": "a1f1d9ee02c7c3a600f942b939da15ec81df19a2885f1ab257ba3cfa099038b2",
+      "purpose": "Moves the used entries back to the free list in head order while retaining the raw slot object words. PE32 file offset 0x111E20."
     },
     {
       "name": "resetMapScriptState_511E60",
@@ -34209,6 +34314,13 @@
       "size": 11,
       "sha256": "c4d6c3b09c9330e54d947c368ea97fdff933aa7e4856fdde9e3ea949419c797b",
       "purpose": "the exact NUL-terminated TradeItems allocation-class name used by the original PE32 trade initializer"
+    },
+    {
+      "name": "scriptObjectCacheNeedsInit_5C0DEC",
+      "address": "0x005C0DEC",
+      "size": 4,
+      "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+      "purpose": "Original DWORD initialized to one before the first cache search. PE32 file offset 0x1C0DEC."
     },
     {
       "name": "nox_script_WaypointOn_5126D0_builtin_slot",

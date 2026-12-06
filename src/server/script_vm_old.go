@@ -75,10 +75,10 @@ type NoxScriptVM struct {
 		stringsBase int
 		funcs       []ScriptFunc
 		stack       []uint32
-		dpos        image.Point // pos delta added when calling builtins
-		nameSuffix  string      // GAME.EXE 009795E0. Appended to builtin names at 005134C9.
-		caller      *Object
-		trigger     *Object
+		dpos        image.Point         // pos delta added when calling builtins
+		nameSuffix  string              // GAME.EXE 009795E0. Appended to builtin names at 005134C9.
+		caller      *Object             // GAME.EXE 00979720. Read at 00511B6D for handle -1.
+		trigger     *Object             // GAME.EXE 00979724. Read at 00511B8E for handle -2.
 		callbacks   []noxScriptCallback // GAME.EXE queue at 0075AC00 with count at 0075AD80.
 	}
 	timers  script.Timers

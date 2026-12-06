@@ -549,7 +549,7 @@ type Object struct {
 	Worth            uint32          // PE32 +0x20. Worth copied at 004E34D9.
 	NetCode          uint32          // PE32 +0x24. The pool's code is restored at 004E3732 and 004E39AE.
 	Extent           uint32          // 10, 40
-	ScriptIDVal      int32           // PE32 +0x2C. The non-editor script ID is written at 004E37B0.
+	ScriptIDVal      int32           // PE32 +0x2C. Written at 004E37B0 and matched against the handle at 00511BCD.
 	TeamVal          ObjectTeam      // 12, 48
 
 	WorldPosition      types.Pointf `json:"PosVec"`   // PE32 +0x38. GAME.EXE 0051B821 and 0051B824 store the current world position.

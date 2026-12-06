@@ -163,7 +163,7 @@ var noxMemmap = []struct {
 	{0x587000, 229992, 4, "nox_server_kickQuestPlayerMinVotes_229992"}, // 0x5BF268
 	// The indexed Blow direction reader still reads the 0x5BF2CC threshold from the blob.
 	{0x587000, 234176, 4, "dword_587000_234176"},                       // 0x5C02C0
-	{0x587000, 237036, 4, "dword_587000_237036"},                       // 0x5C0DEC
+	{0x587000, 237036, 4, "scriptObjectCacheNeedsInit_5C0DEC"},          // 0x5C0DEC
 	{0x587000, 249172, 4, "nox_xxx_triggersCount_587000_249172"},       // 0x5C3D54
 	{0x587000, 252868, 4, "nox_script_activatorsLastID"},
 	{0x587000, 261388, 4, "dword_587000_261388"},                      // 0x5C6D0C
@@ -1187,6 +1187,9 @@ var noxMemmap = []struct {
 	{0x5D4594, 2386568, 4, "nox_alloc_springs_2386568"},             // 0x81B01C
 	{0x5D4594, 2386572, 4, "dword_5d4594_2386572"},                  // 0x81B020
 	{0x5D4594, 2386576, 4, "dword_5d4594_2386576"},                  // 0x81B024
+	{0x5D4594, 0x81B050 - 0x5D4594, 8, "scriptObjectCacheFree_81B050"},       // 0x81B050
+	{0x5D4594, 0x81B058 - 0x5D4594, 192, "scriptObjectCacheEntries_81B058"},  // 0x81B058
+	{0x5D4594, 0x81B118 - 0x5D4594, 8, "scriptObjectCacheRecent_81B118"},     // 0x81B118
 	{0x5D4594, 2386836, 4, "dword_5d4594_2386836"},                  // 0x81B128
 	{0x5D4594, 2386840, 4, "nox_xxx_wallSounds_2386840"},            // 0x81B12C
 	{0x5D4594, 2386848, 4, "dword_5d4594_2386848"},                  // 0x81B134
@@ -1429,8 +1432,8 @@ var noxMemmap = []struct {
 	{0x973F18, 22208, 4, "dword_5d4594_3821636"},             // 0x9795D8
 	{0x973F18, 22212, 4, "dword_5d4594_3821640"},             // 0x9795DC
 	{0x973F18, 22216, 64, "scriptBuiltinSuffix_9795E0"},      // 0x9795E0
-	{0x973F18, 22536, 4, "nox_script_caller_3821964"},        // 0x979720
-	{0x973F18, 22540, 4, "nox_script_trigger_3821968"},       // 0x979724
+	{0x973F18, 22536, 4, "scriptCaller_979720"},              // 0x979720
+	{0x973F18, 22540, 4, "scriptTrigger_979724"},             // 0x979724
 	{0x973F18, 22568, 4096, "nox_script_stack"},              // 0x979740
 	{0x973F18, 31784, 4096, "nox_script_strings"},            // 0x97BB40
 	{0x973F18, 35884, 4, "dword_5d4594_3835312"},             // 0x97CB44

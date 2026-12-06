@@ -66,41 +66,46 @@ func (s *noxScript) runInitialMapScript_507290() {
 	s.RunFirst(restoreSoloMap_4DB240())
 }
 
-func (s *noxScript) ScriptToObject(val int) *server.Object {
-	if val == -1 {
-		obj := s.Caller()
-		if obj == nil || obj.Flags().Has(object.FlagDestroyed) {
-			return nil
+// ScriptToObject resolves a PE32 script handle at GAME.EXE 00511B60
+// (file offset 0x111B60). The special handles and all ID comparisons operate
+// on the original 32-bit stack word.
+func (s *noxScript) ScriptToObject(scriptHandle int) *server.Object {
+	const (
+		scriptCallerHandle_511B67  = -1
+		scriptTriggerHandle_511B89 = -2
+	)
+	scriptID := int32(scriptHandle)
+	switch scriptID {
+	case scriptCallerHandle_511B67:
+		if caller := s.Caller(); caller != nil && !caller.Flags().Has(object.FlagDestroyed) {
+			return caller
 		}
-		return obj
-	}
-	if val == -2 {
-		obj := s.Trigger()
-		if obj == nil || obj.Flags().Has(object.FlagDestroyed) {
-			return nil
+		return nil
+	case scriptTriggerHandle_511B89:
+		if trigger := s.Trigger(); trigger != nil && !trigger.Flags().Has(object.FlagDestroyed) {
+			return trigger
 		}
-		return obj
+		return nil
 	}
-	if obj := legacy.FindCachedScriptObject_511C50(val); obj != nil {
-		return obj
+	if cachedObject := legacy.FindCachedScriptObject_511C50(int(scriptID)); cachedObject != nil {
+		return cachedObject
 	}
-
-	for obj := s.s.Objs.List; obj != nil; obj = obj.Next() {
-		if !obj.Flags().Has(object.FlagDestroyed) && int(obj.ScriptIDVal) == val {
-			legacy.CacheScriptObject_511D70(obj)
-			return obj
+	for worldObject := s.s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+		if !worldObject.Flags().Has(object.FlagDestroyed) && worldObject.ScriptIDVal == scriptID {
+			legacy.CacheScriptObject_511D70(worldObject)
+			return worldObject
 		}
-		for sub := obj.FirstItem(); sub != nil; sub = sub.NextItem() {
-			if !sub.Flags().Has(object.FlagDestroyed) && int(sub.ScriptIDVal) == val {
-				legacy.CacheScriptObject_511D70(sub)
-				return sub
+		for item := worldObject.FirstItem(); item != nil; item = item.NextItem() {
+			if !item.Flags().Has(object.FlagDestroyed) && item.ScriptIDVal == scriptID {
+				legacy.CacheScriptObject_511D70(item)
+				return item
 			}
 		}
 	}
-	for obj := s.s.Objs.Pending; obj != nil; obj = obj.Next() {
-		if !obj.Flags().Has(object.FlagDestroyed) && int(obj.ScriptIDVal) == val {
-			legacy.CacheScriptObject_511D70(obj)
-			return obj
+	for pendingObject := s.s.Objs.FirstPending(); pendingObject != nil; pendingObject = pendingObject.Next() {
+		if !pendingObject.Flags().Has(object.FlagDestroyed) && pendingObject.ScriptIDVal == scriptID {
+			legacy.CacheScriptObject_511D70(pendingObject)
+			return pendingObject
 		}
 	}
 	return nil

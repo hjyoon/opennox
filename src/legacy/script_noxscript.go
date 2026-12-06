@@ -24,9 +24,8 @@ func nox_xxx_netGetUnitCodeServ_578AC0(cobj *nox_object_t) C.uint {
 }
 
 //export nox_server_scriptValToObjectPtr_511B60
-func nox_server_scriptValToObjectPtr_511B60(val_cgo int32) *nox_object_t {
-	val := int(val_cgo)
-	return asObjectC(GetServer().NoxScriptC().ScriptToObject(val))
+func nox_server_scriptValToObjectPtr_511B60(scriptHandle int32) *nox_object_t {
+	return asObjectC(GetServer().NoxScriptC().ScriptToObject(int(scriptHandle)))
 }
 
 //export nox_script_push

@@ -76,6 +76,68 @@ func TestDrawableLineTrailPreservesAlphaStepsAndCoordinates(t *testing.T) {
 	}
 }
 
+func TestSpriteTrailUsesLiveSampleCount(t *testing.T) {
+	state, free := noxrender.NewRenderData()
+	t.Cleanup(free)
+	oldClient := GetClient
+	GetClient = func() Client { return &lineTrailTestClient{render: &lineTrailTestRender{state: state}} }
+	t.Cleanup(func() { GetClient = oldClient })
+
+	var marker byte
+	callback := unsafe.Pointer(&marker)
+	oldDefault := client.ThingDrawDefault
+	client.ThingDrawDefault = callback
+	t.Cleanup(func() {
+		client.ThingDrawDefault = oldDefault
+		client.BindDrawGo(callback, nil)
+	})
+
+	worldPosition := image.Pt(100, 200)
+	drawable := &client.Drawable{WorldPosition: worldPosition, DrawFuncPtr: callback}
+	effect := &client.DrawableFX{
+		Kind:            client.DrawableEffectSpriteTrail,
+		Owner:           drawable,
+		TrailPointCount: 3,
+		TrailPoints:     [6][2]int32{{91, 189}, {82, 174}, {71, 160}},
+	}
+	drawable.EffectListHead = effect
+	var positions []image.Point
+	client.BindDrawGo(callback, func(_ *noxrender.Viewport, drawable *client.Drawable) int32 {
+		positions = append(positions, drawable.Pos())
+		effect.TrailPointCount = 1
+		return 1
+	})
+
+	drawDrawableTrails_495BB0(drawable, &noxrender.Viewport{})
+	if want := []image.Point{image.Pt(91, 189)}; !slices.Equal(positions, want) {
+		t.Fatalf("sprite positions = %v, want %v", positions, want)
+	}
+	if want := ([6][2]int32{{100, 200}, {91, 189}, {71, 160}}); effect.TrailPoints != want || effect.TrailPointCount != 2 {
+		t.Fatalf("history = %v, count = %d, want %v and 2", effect.TrailPoints, effect.TrailPointCount, want)
+	}
+	if drawable.Pos() != worldPosition || state.IsAlphaEnabled() {
+		t.Fatalf("sprite cleanup left position %v and alpha enabled = %t", drawable.Pos(), state.IsAlphaEnabled())
+	}
+}
+
+func TestUnlinkDrawableEffectKeepsOtherEffectsOnRetry(t *testing.T) {
+	head := drawableEffectListHead_6FA434()
+	oldHead := *head
+	*head = nil
+	t.Cleanup(func() { *head = oldHead })
+
+	drawable := &client.Drawable{}
+	survivor, removed := &client.DrawableFX{}, &client.DrawableFX{}
+	linkDrawableEffect_495FC0(survivor, drawable)
+	linkDrawableEffect_495FC0(removed, drawable)
+	unlinkDrawableEffect_495B50(removed)
+	unlinkDrawableEffect_495B50(removed)
+
+	if *head != survivor || drawable.EffectListHead != survivor || survivor.GlobalPrev != nil || survivor.PreviousOnDrawable != nil {
+		t.Fatal("unlinking a detached effect modified the remaining effect")
+	}
+}
+
 func loadOriginalRenderTable(t *testing.T, offset uintptr, size int) {
 	t.Helper()
 	blob, err := os.ReadFile("../common/memmap/nox/blobdata/blob_587000.dat")

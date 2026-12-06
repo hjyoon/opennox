@@ -3850,6 +3850,195 @@
       "purpose": "the exact fifteen NOP bytes separating friend membership lookup from the next allocator at 00495AB0"
     },
     {
+      "name": "initDrawableEffectPool_495AB0",
+      "address": "0x00495AB0",
+      "size": 46,
+      "sha256": "497cb6b08c2cf84dc75a16527315c8b0fc383ca968b6f7a89a3b6d259c0bd499",
+      "purpose": "Creates a 128-entry DrawableFX allocation class with PE32 record size 0x50. Publishes the class at 006FA430 and initializes the global list head at 006FA434. PE32 file offset 0x095AB0."
+    },
+    {
+      "name": "freeDrawableEffectPool_495AE0",
+      "address": "0x00495AE0",
+      "size": 27,
+      "sha256": "4c6daa742301a7e1412aa890e66093495fc17685c88a99aa58c03d680e17a9a9",
+      "purpose": "Releases the effect allocation class and clears the two global slots. PE32 file offset 0x095AE0."
+    },
+    {
+      "name": "freeDrawableEffects_495B00",
+      "address": "0x00495B00",
+      "size": 70,
+      "sha256": "611d6a5dafad44079179932c87196c2d2d272f191cc985290e8a7da47624bd2b",
+      "purpose": "Walks the drawable's effect list, saves the successor before unlinking, returns each record to the front of the effect pool and clears drawable +0x1C8. PE32 file offset 0x095B00."
+    },
+    {
+      "name": "releaseDrawableEffectRecord_495B11",
+      "address": "0x00495B11",
+      "size": 30,
+      "sha256": "f6e534bb3a3ec333a7ea35011a2a883e840a309267067ec05ffcb91145c90771",
+      "purpose": "Saves effect +0x40 before 00495B50 changes the list and returns the record through 00414330. PE32 file offset 0x095B11."
+    },
+    {
+      "name": "unlinkDrawableEffect_495B50",
+      "address": "0x00495B50",
+      "size": 87,
+      "sha256": "362eb9bbf9fbc8ccc63932d95d07c4e10c2872631a3a12daad6b1dd502f34a4f",
+      "purpose": "Removes the effect from the global list and from the owner drawable's list, fixing both adjacent links and each head as needed. PE32 file offset 0x095B50."
+    },
+    {
+      "name": "unlinkGlobalDrawableEffect_495B58",
+      "address": "0x00495B58",
+      "size": 37,
+      "sha256": "377f33d71a54421a4d28485ac172092684971be7ccde920d9ddf95b6e4f2ab9e",
+      "purpose": "Updates the global successor and predecessor at effect +0x48 and +0x4C or replaces the head at 006FA434. PE32 file offset 0x095B58."
+    },
+    {
+      "name": "unlinkEffectFromDrawable_495B7D",
+      "address": "0x00495B7D",
+      "size": 42,
+      "sha256": "b321e17cc15e540a8e9cacacc4494688202368066c8a197462138e8c6ca58e6e",
+      "purpose": "Updates the neighbors at effect +0x40 and +0x44. Replaces drawable +0x1C8 when unlinking the owner list's head. PE32 file offset 0x095B7D."
+    },
+    {
+      "name": "drawDrawableTrails_495BB0",
+      "address": "0x00495BB0",
+      "size": 63,
+      "sha256": "9365685536e962bbf74dc5b09e1d1857bebbfe36dc84d6953f3c15390552bcd1",
+      "purpose": "Walks the drawable's effect list. Dispatches kind one to the sprite trail and kind two to the line trail. PE32 file offset 0x095BB0."
+    },
+    {
+      "name": "dispatchDrawableTrail_495BC5",
+      "address": "0x00495BC5",
+      "size": 32,
+      "sha256": "1557a239b3b80a2fd841de5ad89a47c3f6d0534544a82ce6a743994f4a386c60",
+      "purpose": "Saves the next effect from +0x40 before dispatching by the kind word at +0x00. PE32 file offset 0x095BC5."
+    },
+    {
+      "name": "drawSpriteTrail_495BF0",
+      "address": "0x00495BF0",
+      "size": 263,
+      "sha256": "557931f8fb184ce68f7ffd5b8bd8a01651d480e725f86235e67dd208807ba152",
+      "purpose": "Draws at saved world positions with byte alpha decremented by 42 per sample. Reloads the current count after the draw callback and records the drawable's restored world position. PE32 file offset 0x095BF0."
+    },
+    {
+      "name": "drawableTrailHasMotion_495C0F",
+      "address": "0x00495C0F",
+      "size": 62,
+      "sha256": "eea265a1302077700062be00a5a0999f4f677a72bb37ee069627b8a9b36c0de2",
+      "purpose": "Searches for adjacent history points that differ in both coordinates. Otherwise tests the current and previous world positions and clears collapsed history when stationary. PE32 file offset 0x095C0F."
+    },
+    {
+      "name": "replayDrawableSprites_495C4D",
+      "address": "0x00495C4D",
+      "size": 100,
+      "sha256": "44f043ee37434fba4f726b1278f53fe7070f48b6e0a1b694647812298f9c3804",
+      "purpose": "Saves the current world position, sets the next sample's alpha and world coordinates, and calls the drawable's render slot at +0x12C. PE32 file offset 0x095C4D."
+    },
+    {
+      "name": "reloadSpriteTrailSampleCount_495C9C",
+      "address": "0x00495C9C",
+      "size": 11,
+      "sha256": "8c59077829d44c3b551eed3faa038e2e807374e2ed44f7cb3a012d45f04146e1",
+      "purpose": "Reloads the count byte at effect +0x38 after the DRAW callback and uses the live value for the next iteration. PE32 file offset 0x095C9C."
+    },
+    {
+      "name": "advanceDrawableTrail_495CB1",
+      "address": "0x00495CB1",
+      "size": 52,
+      "sha256": "d0a8ad80be3cfc1ca9047924046ccdb0d47fa54d60dfbede8ca77bbc0f4123c6",
+      "purpose": "Shifts the remembered world points using the count after drawing. Restores the drawable, records its original position and increases the sample count up to five. PE32 file offset 0x095CB1."
+    },
+    {
+      "name": "drawLineTrail_495D00",
+      "address": "0x00495D00",
+      "size": 554,
+      "sha256": "83778ce8a54295797afa7a558bcfbbc47b752902e318f9535d3ef75de81008e2",
+      "purpose": "Draws gray lines from the live world position through remembered points. Applies viewport, height and direction offsets and decreases byte alpha by 63 per sample. PE32 file offset 0x095D00."
+    },
+    {
+      "name": "lineTrailHasMotion_495D1B",
+      "address": "0x00495D1B",
+      "size": 70,
+      "sha256": "f042f754794c6563644fdf40fb6a33497f8b9176319416e14d3efb588fcf5967",
+      "purpose": "Tests for a diagonal history pair or a current world position change. Clears the count when all sampled pairs are collapsed and the drawable is stationary. PE32 file offset 0x095D1B."
+    },
+    {
+      "name": "lineTrailScreenOffset_495D61",
+      "address": "0x00495D61",
+      "size": 144,
+      "sha256": "c1b9d6cd76b8e78f80c31e69ba81ed703b1f366f7d68b9d6b5f81bf3f51504f8",
+      "purpose": "Applies the viewport origins and sign-extended height words, then loads the direction pair at 005B6658 with a 64-byte frame stride. Multiplies each direction component by negative twelve and stores binary32 before 00419A70. PE32 file offset 0x095D61."
+    },
+    {
+      "name": "drawLineTrailSegments_495E07",
+      "address": "0x00495E07",
+      "size": 220,
+      "sha256": "8e5668303efc43733920ebfd30d1490e9a78a81e70e713f53ac068b8b08ee8e3",
+      "purpose": "Draws consecutive projected segments with RGB 200,200,200. Decrements an unsigned alpha byte by 63 and rereads the effect count after drawing. PE32 file offset 0x095E07."
+    },
+    {
+      "name": "reloadLineTrailSampleCount_495EC9",
+      "address": "0x00495EC9",
+      "size": 26,
+      "sha256": "ade3e989412a8ccb5e65733b7881ec758c1e28819263a3b5551caa2bcf62c6ed",
+      "purpose": "Reloads the current sample count from effect +0x38 and retains the previous segment endpoint for the next line. PE32 file offset 0x095EC9."
+    },
+    {
+      "name": "recordLineTrailPosition_495EE3",
+      "address": "0x00495EE3",
+      "size": 53,
+      "sha256": "1e885227087cbdea165a71a7b328c521ead083de667d4456970ad147f5473a46",
+      "purpose": "Shifts the current history and stores the drawable's unchanged world coordinates in the first slot. PE32 file offset 0x095EE3."
+    },
+    {
+      "name": "removeFirstDrawableEffectOfKind_495F30",
+      "address": "0x00495F30",
+      "size": 56,
+      "sha256": "e54c465f3f4e39d1cbe6fe25793439c641eb9d2df4a9bb6f04f5df4e151e68f1",
+      "purpose": "Finds the first effect with the requested kind on the drawable's list, unlinks it and returns it to the allocation class. PE32 file offset 0x095F30."
+    },
+    {
+      "name": "attachSpriteTrail_495F70",
+      "address": "0x00495F70",
+      "size": 68,
+      "sha256": "28b260be79e7157a2f6e83e7717fc44f45e97b3d92fb6153c7434b53acef31aa",
+      "purpose": "Skips null drawables and duplicate sprite trails. Allocates a zeroed record, sets kind one and links it into both lists. PE32 file offset 0x095F70."
+    },
+    {
+      "name": "linkDrawableEffect_495FC0",
+      "address": "0x00495FC0",
+      "size": 89,
+      "sha256": "043f19c7116077a45c27a8e4353ab619f62804193ce6529206ce2489647a28d5",
+      "purpose": "Records the drawable owner and prepends the effect to the global and per-drawable effect lists. PE32 file offset 0x095FC0."
+    },
+    {
+      "name": "linkGlobalDrawableEffect_495FD0",
+      "address": "0x00495FD0",
+      "size": 37,
+      "sha256": "639da23773a8219a3a6228c81930f6d89a6b9aa96ff4187a4e84b9b4c1c7fef1",
+      "purpose": "Stores the owner at +0x3C and updates the global list at 006FA434 and links at +0x48 and +0x4C. PE32 file offset 0x095FD0."
+    },
+    {
+      "name": "linkEffectToDrawable_495FF5",
+      "address": "0x00495FF5",
+      "size": 36,
+      "sha256": "c753676d12011d01c820e4977f04c93c013da64a45ec05b8e797d6d0b0f63342",
+      "purpose": "Sets the owner's effect list head at drawable +0x1C8 after updating the effect links at +0x40 and +0x44. PE32 file offset 0x095FF5."
+    },
+    {
+      "name": "drawableHasEffect_496020",
+      "address": "0x00496020",
+      "size": 38,
+      "sha256": "bab2a8cec954007d61c99f35d9547ffa6cfe520452105f4efdc2979c95fa99ff",
+      "purpose": "Walks the effect list from drawable +0x1C8 and returns one when the requested kind is present. PE32 file offset 0x096020."
+    },
+    {
+      "name": "attachLineTrail_496050",
+      "address": "0x00496050",
+      "size": 95,
+      "sha256": "4807eed689e8df3834a6c1320006bfe1369998d8964353791fe72567a72865e4",
+      "purpose": "Allocates kind two when a line trail is absent. Seeds the first history point with the drawable's world position before linking. PE32 file offset 0x096050."
+    },
+    {
       "name": "initializeVisibleSightSpans_4960B0",
       "address": "0x004960B0",
       "size": 104,
@@ -25795,6 +25984,20 @@
       "purpose": "Reads the UTF-16 caption at PE32 window offset 0x6C for control 10119 and converts it to game-mode flags. PE32 file offset 0x59C10."
     },
     {
+      "name": "maybeAttachSpriteTrail_45A480",
+      "address": "0x0045A480",
+      "size": 35,
+      "sha256": "b19f7a65e3114bddb69d4d7bbe94dae917d7ff1c8538a83b333ce19b9684df44",
+      "purpose": "Tests the weapon class at drawable +0x70, the chakram and shuriken bits at +0x74 and the airborne flag at +0x78 before attaching the trail. PE32 file offset 0x05A480."
+    },
+    {
+      "name": "releaseTrailsBeforeDrawable_45A4B5",
+      "address": "0x0045A4B5",
+      "size": 6,
+      "sha256": "bb9aa12f0f7e40b1e3ecb586443928ab0167f3b67f2b8eabbddfdf25980dcd88",
+      "purpose": "Passes the drawable to 00495B00 before its own pool record is returned. PE32 file offset 0x05A4B5."
+    },
+    {
       "name": "original_ambient_position_45a9b0",
       "address": "0x0045A9B0",
       "size": 387,
@@ -26950,6 +27153,13 @@
       "size": 4,
       "sha256": "44d37033bfae3f36d1166b3c258bb23ea09b1b13f54454d2278305325b398db4",
       "purpose": "exact binary32 23.0 used by 0050AC20 and 0050AEA0 to construct the AI path-grid object lookup position"
+    },
+    {
+      "name": "lineTrailDirectionScale_583A0C",
+      "address": "0x00583A0C",
+      "size": 4,
+      "sha256": "f1700e4167e57dda17be9e57558d08715d1fc07951aeaba097ce069fcd81585a",
+      "purpose": "Binary32 negative twelve used to scale the line trail's directional screen offset. PE32 file offset 0x183A0C."
     },
     {
       "name": "trap_door_point_in_box_scale",
@@ -28128,6 +28338,13 @@
       "purpose": "Unchanged original linear-orb square-root-table; integer lookup distance and DWORD movement, with position/delete declared checked service boundaries."
     },
     {
+      "name": "drawableEffectPoolName_5AE7D8",
+      "address": "0x005AE7D8",
+      "size": 11,
+      "sha256": "c0b36ded4a22bb0ec4ce91da8f36e1e33ed86d58e58c1c0a1185a9a94b38177d",
+      "purpose": "NUL-terminated DrawableFX name passed to the allocation class factory. PE32 file offset 0x1AE7D8."
+    },
+    {
       "name": "bubble_particle_type_names",
       "address": "0x005AEC08",
       "size": 184,
@@ -28405,7 +28622,7 @@
       "address": "0x005B6658",
       "size": 2048,
       "sha256": "fbfdbd07ab3c6fbec2eb3768e69f1c32eb63c77b6e80e9957b9567c78d61bfcf",
-      "purpose": "256 binary32 cosine/sine direction pairs; Chakram random reflection indexes both components after modulo-256 direction randomization, while the table remains shared by other original movement routines"
+      "purpose": "256 binary32 cosine/sine direction pairs. Chakram random reflection uses modulo-256 direction randomization. The line trail at 00495D96 selects one pair per 64 bytes. PE32 file offset 0x1B6658."
     },
     {
       "name": "death_ball_door_directions",

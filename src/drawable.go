@@ -2,7 +2,6 @@ package opennox
 
 import (
 	"image"
-	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -158,11 +157,13 @@ func (c *Client) DestroyDrawable(code uint16) {
 	}
 }
 
-func maybeAttachSpriteTrail_45A480(dr *client.Drawable) {
-	if dr.Class()&0x1000000 != 0 && dr.SubClass()&0xC0 != 0 {
-		if dr.Flags()&0x4000 != 0 {
-			attachSpriteTrail_495F70(dr)
-		}
+// maybeAttachSpriteTrail_45A480 selects airborne chakrams and shuriken.
+// GAME.EXE PE32 file offset 0x05A480.
+func maybeAttachSpriteTrail_45A480(drawable *client.Drawable) {
+	if drawable.Class().Has(object.ClassWeapon) &&
+		drawable.SubClass().AsWeapon()&(object.WeaponChakram|object.WeaponShuriken) != 0 &&
+		drawable.Flags().Has(object.FlagAirborne) {
+		attachSpriteTrail_495F70(drawable)
 	}
 }
 
@@ -170,33 +171,41 @@ const drawableFXNativeSize = 80 + 6*(unsafe.Sizeof(uintptr(0))-4)
 
 var _ = [1]struct{}{}[drawableFXNativeSize-unsafe.Sizeof(client.DrawableFX{})]
 
+// initDrawableEffectPool_495AB0 allocates 128 effect records and initializes
+// the list head. GAME.EXE PE32 file offset 0x095AB0.
 func initDrawableEffectPool_495AB0() int32 {
-	// GAME.EXE uses 006FA430 for the effect pool and 006FA434 for the global list head.
-	pool := alloc.NewClassT("DrawableFX", client.DrawableFX{}, 128)
-	*memmap.PtrPtr(0x5D4594, 1203868) = pool.UPtr()
+	const drawableEffectCapacity = 128
+	pool := alloc.NewClassT("DrawableFX", client.DrawableFX{}, drawableEffectCapacity)
+	*memmap.PtrPtr(0x5D4594, legacy.DrawableEffectPoolOffset_6FA430) = pool.UPtr()
 	if pool.Class == nil {
 		return 0
 	}
-	*memmap.PtrPtr(0x5D4594, 1203872) = nil
+	*memmap.PtrPtr(0x5D4594, legacy.DrawableEffectHeadOffset_6FA434) = nil
 	return 1
 }
 
-func freeDrawableEffectPool_495AE0() {
-	pool := alloc.AsClassT[client.DrawableFX](*memmap.PtrPtr(0x5D4594, 1203868))
-	pool.Free()
-	*memmap.PtrPtr(0x5D4594, 1203868) = nil
-	*memmap.PtrPtr(0x5D4594, 1203872) = nil
+func drawableEffectPool_6FA430() alloc.ClassT[client.DrawableFX] {
+	return alloc.AsClassT[client.DrawableFX](*memmap.PtrPtr(0x5D4594, legacy.DrawableEffectPoolOffset_6FA430))
 }
 
-func attachSpriteTrail_495F70(dr *client.Drawable) {
-	pool := alloc.AsClassT[client.DrawableFX](*memmap.PtrPtr(0x5D4594, 1203868))
-	if dr != nil && !dr.HasEffect_496020(1) {
-		effect := pool.NewObject()
-		if effect != nil {
-			effect.Kind = 1
-			effect.ReservedWord = 0
-			legacy.LinkDrawableEffect_495FC0(effect, dr)
-		}
+// freeDrawableEffectPool_495AE0 releases the effect pool and clears its slots.
+// GAME.EXE PE32 file offset 0x095AE0.
+func freeDrawableEffectPool_495AE0() {
+	drawableEffectPool_6FA430().Free()
+	*memmap.PtrPtr(0x5D4594, legacy.DrawableEffectPoolOffset_6FA430) = nil
+	*memmap.PtrPtr(0x5D4594, legacy.DrawableEffectHeadOffset_6FA434) = nil
+}
+
+// attachSpriteTrail_495F70 allocates and links a single sprite trail per
+// drawable. GAME.EXE PE32 file offset 0x095F70.
+func attachSpriteTrail_495F70(drawable *client.Drawable) {
+	if drawable == nil || drawable.HasEffect_496020(client.DrawableEffectSpriteTrail) {
+		return
+	}
+	if effect := drawableEffectPool_6FA430().NewObject(); effect != nil {
+		effect.Kind = client.DrawableEffectSpriteTrail
+		effect.ReservedWord = 0
+		legacy.LinkDrawableEffect_495FC0(effect, drawable)
 	}
 }
 
@@ -323,20 +332,22 @@ func (c *Client) FreeDrawable_45A4B0(dr *client.Drawable) int {
 	return c.Objs.Count
 }
 
-func (c *Client) freeDrawableEffects_495B00(dr *client.Drawable) {
-	var next *client.DrawableFX
-	pool := alloc.AsClassT[client.DrawableFX](*memmap.PtrPtr(0x5D4594, 1203868))
-	for effect := dr.EffectListHead; effect != nil; effect = next {
-		next = effect.NextOnDrawable
-		if uintptr(next.C()) < math.MaxUint16 {
-			// FIXME: Sometimes this pointer contains garbage.
-			//        Equip throwable like shuriken or chakram and fire it. Once it hits, this will eventually trigger.
+// freeDrawableEffects_495B00 unlinks each effect before returning the record
+// to the pool. GAME.EXE PE32 file offset 0x095B00.
+func (c *Client) freeDrawableEffects_495B00(drawable *client.Drawable) {
+	pool := drawableEffectPool_6FA430()
+	for effect := drawable.EffectListHead; effect != nil; {
+		next := effect.NextOnDrawable
+		if next != nil && !pool.HasActiveObject(next.C()) {
+			// Remove a stale link before unlinking can use it as a neighbor.
+			effect.NextOnDrawable = nil
 			next = nil
 		}
 		legacy.UnlinkDrawableEffect_495B50(effect)
 		pool.FreeObjectFirst(effect)
+		effect = next
 	}
-	dr.EffectListHead = nil
+	drawable.EffectListHead = nil
 }
 
 func (c *Client) DeleteStaleDrawables_45A670(cutoffFrame uint32) {

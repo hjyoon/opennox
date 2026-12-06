@@ -773,7 +773,7 @@ type Drawable struct {
 	PreviousAmbientLoopDrawable  *Drawable      // PE32 +0x1AC. GAME.EXE 00459F7E reads the previous source when unlinking.
 	Union                        DrawableUnion  // PE32 +0x1B0. Callback-specific drawable payload.
 	InventoryCopyTail            uint32         // PE32 +0x1C4. Sixth word of the item payload copied by GAME.EXE 00464A84 and 00465B20.
-	EffectListHead               *DrawableFX    // PE32 offset 456. Head of this drawable's effect list.
+	EffectListHead               *DrawableFX    // PE32 +0x1C8. GAME.EXE 00496012 installs the attached effect at the head.
 	SecondaryClientUpdateFuncPtr unsafe.Pointer // PE32 +0x1CC. Called by 0049BDB8 when the primary callback is absent or returns nonzero.
 	ClientUpdateFuncPtr          unsafe.Pointer // PE32 +0x1D0. Read by 0049BD94 for the primary callback.
 	PredictionVelocityXBits      uint32         // PE32 +0x1D4. Float32 bits stored by 0048F18E and read by 004CA540.
@@ -1031,8 +1031,10 @@ func (s *Drawable) CallDrawUnchecked(vp *noxrender.Viewport) int {
 	return callForeignDrawableDraw(s.DrawFuncPtr, vp, s)
 }
 
-func (s *Drawable) HasEffect_496020(kind int) bool {
-	for effect := s.EffectListHead; effect != nil; effect = effect.NextOnDrawable {
+// HasEffect_496020 checks the attached list for the requested effect kind.
+// GAME.EXE PE32 file offset 0x096020.
+func (drawable *Drawable) HasEffect_496020(kind int) bool {
+	for effect := drawable.EffectListHead; effect != nil; effect = effect.NextOnDrawable {
 		if effect.Kind == uint32(kind) {
 			return true
 		}

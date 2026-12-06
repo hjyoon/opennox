@@ -14,8 +14,8 @@ func DrawShinySpot_4C4F40(viewport *noxrender.Viewport, drawable *client.Drawabl
 	drawShinySpot_4C4F40(viewport, drawable)
 }
 
-func DrawDrawableTrails_495BB0(dr *client.Drawable, vp *noxrender.Viewport) {
-	drawDrawableTrails_495BB0(dr, vp)
+func DrawDrawableTrails_495BB0(drawable *client.Drawable, viewport *noxrender.Viewport) {
+	drawDrawableTrails_495BB0(drawable, viewport)
 }
 
 // drawShinySpot_4C4F40 plays a brief shine at the drawable's signed height.

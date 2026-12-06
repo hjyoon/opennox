@@ -70,6 +70,13 @@
       "purpose": "return the original data-root character buffer at 005D4B08, consumed immediately by ScriptObject path formatting"
     },
     {
+      "name": "original_server_update_interval_40A6C0",
+      "address": "0x0040A6C0",
+      "size": 6,
+      "sha256": "af5db1afe97e4910c63e813ce005355c49507e7c0b443d52ebb8e7e690fb4e73",
+      "purpose": "Returns the update interval read by the Internet-world and timestamp schedule."
+    },
+    {
       "name": "nox_xxx_playerUnsetStatus_417530_call_40A9D6",
       "address": "0x0040A9D6",
       "size": 5,
@@ -82,6 +89,41 @@
       "size": 27,
       "sha256": "e801c342f67874ae94e5199612f9c719daf4e541933a4bc3fe6573306f0ff74a",
       "purpose": "Pass the selected queue and each slot from 0 through 31 to the packet-list reset."
+    },
+    {
+      "name": "original_server_update_queue_budget_40EEF0",
+      "address": "0x0040EEF0",
+      "size": 68,
+      "sha256": "0c8fdebb82b002b2cb7e8c080154ac4fb0d6b593c560aa3fc9dd092ca8f2b219",
+      "purpose": "Checks the 2032-byte world update budget and 512-record limit before appending a packet."
+    },
+    {
+      "name": "original_queue_server_world_update_40EF40",
+      "address": "0x0040EF40",
+      "size": 91,
+      "sha256": "e71393ccf71dcaa38b29c61ace54ab2a9cab4134b57326ddf6250138c187e179",
+      "purpose": "Enqueues a world update and branches to the GAME.EXE Optimus flush when the budget or backing store is full."
+    },
+    {
+      "name": "original_store_server_world_update_40EFA0",
+      "address": "0x0040EFA0",
+      "size": 90,
+      "sha256": "0c66bc89b42f8271a4674753d6f13d233c40d20755c765b50c7263bb4ace30e1",
+      "purpose": "Copies the complete queued packet into the per-recipient 2048-byte backing store."
+    },
+    {
+      "name": "original_reset_server_world_updates_40F020",
+      "address": "0x0040F020",
+      "size": 29,
+      "sha256": "0376e19ad6a39488b8fd7c719ffd12a32c21d09d42764b08f9658ac38573c3f2",
+      "purpose": "Clears the recipient queue and resets the per-recipient storage position."
+    },
+    {
+      "name": "original_reset_world_update_cursor_40F040",
+      "address": "0x0040F040",
+      "size": 23,
+      "sha256": "b77bda43a45532aa24fc258e2ed152b0de5b53c3c67feb38f3fe0ba23aa8f9e6",
+      "purpose": "Zeros the recipient storage cursor at offset 0x800 from the start of the backing store."
     },
     {
       "name": "sub_410550",
@@ -16618,6 +16660,13 @@
       "purpose": "compare the native player-object packet recipient with the transmitted unit and invoke player report synchronization only for the self-object path before continuing packet construction"
     },
     {
+      "name": "original_queue_player_world_updates_518EE0",
+      "address": "0x00518EE0",
+      "size": 1094,
+      "sha256": "21e881c1bd3195ef0ca0acfe703e72440e43ff2dc45362a63be07ad8852ef352",
+      "purpose": "Assembles timestamps, height, observer/player updates, visibility, wall, sentry, and audio reports in order."
+    },
+    {
       "name": "nox_xxx_playerUnsetStatus_417530_call_518F93",
       "address": "0x00518F93",
       "size": 5,
@@ -16630,6 +16679,13 @@
       "size": 5,
       "sha256": "88c1f9ccffc566aab49621c8c592967de26f3872717d942c9fe65d436610e989",
       "purpose": "the sole decoded direct rel32 call from remote-player network update to the audio event update routine"
+    },
+    {
+      "name": "original_queue_observer_camera_519330",
+      "address": "0x00519330",
+      "size": 125,
+      "sha256": "39edb2401437e855ba5fefe8fea59b66778eabfb4dd060bbb63dbdc11bede525",
+      "purpose": "Queues the camera-only player record using the low words of signed x87 coordinate truncations."
     },
     {
       "name": "nox_xxx_netSendObjects2Plr_519410",
@@ -24113,6 +24169,13 @@
       "size": 58,
       "sha256": "d2cd4243d76370abbb0e7498bb59b9e4aee8617dc183598f2b31ede0847ca717",
       "purpose": "Complete original generator-destruction credit helper independently executed for 286 inputs in both PC53 profiles, without service substitutions, before native entry changes; full heap/image/helper/caller/register/FPU guards and exact fault sites. Includes live player reload after counter write and declared PE32 alias cases; no general native alias or implementation credit."
+    },
+    {
+      "name": "game_exe_optimus_world_update_queue_flush_980E52",
+      "address": "0x00980E52",
+      "size": 131,
+      "sha256": "449c2ba599f65863b94c28314843d64e3ddaea87d37a4dc3502cc262d3892e39",
+      "purpose": "PE32 file offset 0x1D6E52. Flushes the recipient, restores the full timestamp and player anchor, and retries the pending record."
     }
   ],
   "data": [
@@ -24425,6 +24488,13 @@
       "purpose": "the exact seven class/subclass pairs assigning Weapon/Wand, Armor, FieldGuide, Spell, Ability, Potion, and Food shop sort categories"
     },
     {
+      "name": "original_world_visibility_margin_583CDC",
+      "address": "0x00583CDC",
+      "size": 4,
+      "sha256": "ad286c64373644140ff927b256b8415467b5d27645ff997010b15519d022631b",
+      "purpose": "Binary32 128-unit margin for secret wall, tracked object, and offscreen visibility checks in the world update."
+    },
+    {
       "name": "mapgen_fill_float32_583D18_r305",
       "address": "0x00583D18",
       "size": 4,
@@ -24465,6 +24535,13 @@
       "size": 4,
       "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
       "purpose": "the file-initialized signed dword one selecting the direct character-class table path; runtime locale changes remain outside this static observation"
+    },
+    {
+      "name": "original_server_update_interval_default_588278",
+      "address": "0x00588278",
+      "size": 4,
+      "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+      "purpose": "Initial DWORD read by the server update interval getter."
     },
     {
       "name": "inversion_effect_registration_record",

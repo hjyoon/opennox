@@ -507,17 +507,7 @@ func (s *Server) netSendAudioEvent(u *server.Object, ev *server.AudioEvent, perc
 }
 
 func (s *Server) queueObserverCamera_519330(recipientUnit *server.Object) bool {
-	updateData := recipientUnit.UpdateDataPlayer()
-	player := updateData.Player
-	var packet [12]byte
-	packet[0] = byte(netmsg.MSG_PLAYER_OBJ)
-	binary.LittleEndian.PutUint16(packet[1:], 0)
-	binary.LittleEndian.PutUint16(packet[3:], 0)
-	cameraCenter := player.ViewCenter()
-	binary.LittleEndian.PutUint16(packet[5:], uint16(cameraCenter.X))
-	binary.LittleEndian.PutUint16(packet[7:], uint16(cameraCenter.Y))
-	packet[9] = 0
-	packet[10] = 0xff
-	packet[11] = 0
-	return nox_netlist_addToMsgListSrv(player.PlayerIndex(), packet[:12])
+	player := recipientUnit.UpdateDataPlayer().Player
+	packet := server.EncodeObserverCamera_519330(player.ViewCenter())
+	return s.queueWorldUpdatePacket_40EF40(player.PlayerIndex(), packet[:])
 }

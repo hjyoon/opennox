@@ -15,19 +15,26 @@ import (
 	"github.com/opennox/opennox/v1/server/netlib"
 )
 
+const serverUpdateIntervalOffset_588278 = 0x588278 - 0x587000
+
 func serverUpdateRate_40A6C0() int {
-	return int(memmap.Uint32(0x587000, 4728))
+	return int(memmap.Uint32(0x587000, serverUpdateIntervalOffset_588278))
 }
 
 func nox_netlist_addToMsgListSrv(ind ntype.PlayerInd, buf []byte) bool {
-	c := noxClient
-	s := noxServer
-	return s.NetList.AddToMsgListSrv(ind, buf, func(ind ntype.PlayerInd) {
-		// Flush old data to network.
-		if ind == server.HostPlayerIndex {
-			c.nox_netlist_receiveCli_494E90()
+	return noxServer.queueWorldUpdatePacket_40EF40(ind, buf)
+}
+
+// queueWorldUpdatePacket_40EF40 uses this server's stream and flushes the
+// recipient on overflow. GAME.EXE PE32 file offset 0xEF40.
+func (s *Server) queueWorldUpdatePacket_40EF40(recipient ntype.PlayerInd, packet []byte) bool {
+	return s.NetList.AddToMsgListSrv(recipient, packet, func(recipient ntype.PlayerInd) {
+		if recipient == server.HostPlayerIndex {
+			if client := noxClient; client != nil && client.srv == s {
+				client.nox_netlist_receiveCli_494E90()
+			}
 		} else {
-			s.NetStr.ByPlayer(s.Players.ByInd(ind)).FlushAndPoll()
+			s.NetStr.ByPlayer(s.Players.ByInd(recipient)).FlushAndPoll()
 		}
 	})
 }

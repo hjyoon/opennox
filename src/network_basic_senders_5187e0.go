@@ -14,7 +14,7 @@ func (s *Server) BasicObjectSendRuntimeNative5187E0() server.BasicObjectSendRunt
 		FloatToInt:  legacy.PlayerSendFloatToIntNative419A70,
 		Direction:   legacy.PlayerSendDirectionNative509E20,
 		ServerPacket: func(index int32, packet []byte) int32 {
-			if nox_netlist_addToMsgListSrv(ntype.PlayerInd(index), packet) {
+			if s.queueWorldUpdatePacket_40EF40(ntype.PlayerInd(index), packet) {
 				return 1
 			}
 			return 0

@@ -14,6 +14,42 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func TestQueueObserverCameraUsesOriginalCoordinateWords519330(t *testing.T) {
+	world := &Server{Server: &server.Server{NetList: netlist.New()}}
+	world.NetList.Init()
+	t.Cleanup(world.NetList.Free)
+	oldServer := noxServer
+	noxServer = nil
+	t.Cleanup(func() { noxServer = oldServer })
+
+	const recipient = 7
+	player := &server.Player{PlayerInd: recipient}
+	update := &server.PlayerUpdateData{Player: player}
+	unit := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
+	for _, test := range []struct {
+		name   string
+		center types.Pointf
+		words  [4]byte
+	}{
+		{name: "fractional", center: types.Ptf(-32.75, 8193.5), words: [4]byte{0xe0, 0xff, 0x01, 0x20}},
+		{name: "signed qword", center: types.Ptf(0x1p35+0x3000, -(0x1p35 + 0x1000)), words: [4]byte{0x00, 0x30, 0x00, 0xf0}},
+		{name: "out of range", center: types.Ptf(float32(math.Inf(1)), 0x1p63)},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			world.NetList.ResetServerUpdateQueue_40F020(recipient)
+			player.ViewCenterPos = test.center
+			want := [12]byte{0: 0xc3, 10: 0xff}
+			copy(want[5:9], test.words[:])
+			if !world.queueObserverCamera_519330(unit) {
+				t.Fatal("camera packet was rejected")
+			}
+			if got := world.NetList.ByInd(recipient, netlist.Kind2).Get(); !bytes.Equal(got, want[:]) {
+				t.Fatalf("camera packet = % x, want % x", got, want)
+			}
+		})
+	}
+}
+
 func TestObjectBoundsOutsideView51920A(t *testing.T) {
 	unordered := math.Float32frombits(0x7fc00001)
 	view := types.Rectf{Min: types.Pointf{X: -10, Y: -10}, Max: types.Pointf{X: 10, Y: 10}}

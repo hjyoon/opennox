@@ -35,7 +35,7 @@ func TestServerUpdateFlushReplaysHeadersBeforePendingObjects(t *testing.T) {
 	playerAnchor := []byte{0xc3, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11}
 	pendingObject := []byte{0x31, 2, 3, 4, 5, 6, 7, 8, 9}
 	nextObject := []byte{0x31, 9, 8, 7, 6, 5, 4, 3, 2}
-	filler := bytes.Repeat([]byte{0x31}, bufSize-len(timestamp)-len(playerAnchor)-len(pendingObject))
+	filler := bytes.Repeat([]byte{0x31}, 0x7f0-len(timestamp)-len(playerAnchor)-len(pendingObject))
 	for _, packet := range [][]byte{timestamp, playerAnchor, filler, pendingObject} {
 		if !list.AddToMsgListSrv(playerIndex, packet, nil) {
 			t.Fatal("initial packet was rejected")
@@ -64,6 +64,37 @@ func TestServerUpdateFlushReplaysHeadersBeforePendingObjects(t *testing.T) {
 	}
 	if queuedUpdates.Count() != 0 {
 		t.Fatal("extra packets after the replay")
+	}
+}
+
+func TestServerUpdateRetryUsesRemainingStorage(t *testing.T) {
+	const recipient = 7
+	list := New()
+	list.Init()
+	t.Cleanup(list.Free)
+
+	timestamp := []byte{0x27, 0x34, 0x12}
+	anchor := []byte{0xc3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0}
+	pending := bytes.Repeat([]byte{0x31}, 0x7f0-len(timestamp)-len(anchor))
+	packet := bytes.Repeat([]byte{0x32}, 16)
+	for _, data := range [][]byte{timestamp, anchor, pending} {
+		if !list.AddToMsgListSrv(recipient, data, nil) {
+			t.Fatal("initial packet was rejected")
+		}
+	}
+	updates := list.ByInd(recipient, Kind2)
+	flushCalls := 0
+	if !list.AddToMsgListSrv(recipient, packet, func(_ ntype.PlayerInd) {
+		flushCalls++
+		updates.Get()
+		updates.Get()
+	}) || flushCalls != 1 || updates.Size() != 0x800 {
+		t.Fatalf("flush calls = %d, stored bytes = %d, want 1 and 2048", flushCalls, updates.Size())
+	}
+	for _, want := range [][]byte{timestamp, anchor, pending, packet} {
+		if got := updates.Get(); !bytes.Equal(got, want) {
+			t.Fatal("retry changed a queued record")
+		}
 	}
 }
 

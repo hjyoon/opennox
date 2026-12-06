@@ -5,12 +5,22 @@ import (
 
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/types"
 )
 
 const (
 	PlayerObjectPacketSize       = 12
 	PlayerObjectNoAnimationFrame = 0xff // GAME.EXE 00518D2D and 004DF889.
 )
+
+// EncodeObserverCamera_519330 builds the camera-only player report.
+// GAME.EXE PE32 file offset 0x119330 uses the low words of two x87 truncations.
+func EncodeObserverCamera_519330(cameraCenter types.Pointf) [PlayerObjectPacketSize]byte {
+	packet := [PlayerObjectPacketSize]byte{0: byte(netmsg.MSG_PLAYER_OBJ), 10: PlayerObjectNoAnimationFrame}
+	binary.LittleEndian.PutUint16(packet[5:], uint16(x87TruncSignedQwordLow566DCC(float64(cameraCenter.X))))
+	binary.LittleEndian.PutUint16(packet[7:], uint16(x87TruncSignedQwordLow566DCC(float64(cameraCenter.Y))))
+	return packet
+}
 
 type PlayerObjectSendRuntime518C30 struct {
 	ServerFrame       func() uint32

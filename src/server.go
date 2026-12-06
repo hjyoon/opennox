@@ -514,14 +514,17 @@ func (s *Server) tickPlayerConnections_4DEC80() error {
 	return nil
 }
 
+// queuePlayerWorldUpdates_518EE0 assembles one recipient's world packets.
+// GAME.EXE PE32 file offset 0x118EE0.
 func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 	recipientUpdate := recipientUnit.UpdateDataPlayer()
-	recipientIndex := recipientUpdate.Player.PlayerIndex()
-	s.NetList.InitByInd(recipientIndex)
-	if recipientIndex != server.HostPlayerIndex && ((s.Frame()+uint32(recipientIndex))%s.SecToFrames(15)) == 0 {
-		s.netReportUnitHeightNative4D9020(recipientIndex, recipientUnit)
+	entryRecipientIndex := recipientUpdate.Player.PlayerIndex()
+	s.NetList.ResetServerUpdateQueue_40F020(entryRecipientIndex)
+	const heightReportIntervalSeconds = 15
+	if entryRecipientIndex != server.HostPlayerIndex && ((s.Frame()+uint32(entryRecipientIndex))%s.SecToFrames(heightReportIntervalSeconds)) == 0 {
+		s.netReportUnitHeightNative4D9020(entryRecipientIndex, recipientUnit)
 	}
-	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameRoundEnded) {
+	if s.serverUpdateIntervalDue_518F35() {
 		if recipientUpdate.Player.StatusFlags&server.PlayerStatusFullTimestampPending != 0 {
 			timestampPacket, err := netmsg.Append(nil, &noxnet.MsgFullTimestamp{
 				T: noxnet.Timestamp(s.Frame()),
@@ -529,7 +532,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 			if err != nil {
 				panic(err)
 			}
-			nox_netlist_addToMsgListSrv(recipientIndex, timestampPacket)
+			s.queueWorldUpdatePacket_40EF40(entryRecipientIndex, timestampPacket)
 			legacy.Nox_xxx_playerUnsetStatus_417530(recipientUpdate.Player, server.PlayerStatusFullTimestampPending)
 		} else {
 			timestampPacket, err := netmsg.Append(nil, &noxnet.MsgTimestamp{
@@ -538,7 +541,7 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 			if err != nil {
 				panic(err)
 			}
-			nox_netlist_addToMsgListSrv(recipientIndex, timestampPacket)
+			s.queueWorldUpdatePacket_40EF40(entryRecipientIndex, timestampPacket)
 		}
 	}
 	if legacy.InternetGameFlag_85B7B0() == 0 || recipientUnit == s.Players.HostUnit() || noxflags.HasGame(noxflags.GameRoundEnded) || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 {
@@ -573,11 +576,17 @@ func (s *Server) queuePlayerWorldUpdates_518EE0(recipientUnit *server.Object) {
 			s.cullWorldObjectsOutsideView_5191B8(recipientUpdate, visibilityBounds)
 		}
 	}
-	if legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameRoundEnded) {
+	if s.serverUpdateIntervalDue_518F35() {
 		s.spells.walls.replicateMagicWallsToPlayer_4FF7B0(recipientUpdate.Player)
 		legacy.SendSentryGlobesToPlayer_511100(recipientUpdate.Player.Index())
 	}
 	s.netUpdateRemotePlayerNative501CA0(recipientUnit)
+}
+
+// serverUpdateIntervalDue_518F35 gates timestamps and post-view reports.
+// GAME.EXE reevaluates this condition at 005192C8 after the world callbacks.
+func (s *Server) serverUpdateIntervalDue_518F35() bool {
+	return legacy.InternetGameFlag_85B7B0() == 0 || (s.Frame()%uint32(serverUpdateRate_40A6C0())) == 0 || noxflags.HasGame(noxflags.GameRoundEnded)
 }
 
 // cullWorldObjectsOutsideView_5191B8 scans the world list, then the missile

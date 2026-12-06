@@ -28,7 +28,7 @@ func (s *Server) PlayerObjectSendRuntimeNative518C30() server.PlayerObjectSendRu
 		},
 		IndexedDirection: legacy.PlayerSendDirectionNative509E20,
 		QueueUpdateStream: func(recipientIndex int32, packet [server.PlayerObjectPacketSize]byte) int32 {
-			return queueResult(nox_netlist_addToMsgListSrv(ntype.PlayerInd(recipientIndex), packet[:]))
+			return queueResult(s.queueWorldUpdatePacket_40EF40(ntype.PlayerInd(recipientIndex), packet[:]))
 		},
 		QueueDirectReport: func(recipientIndex, queueKind int32, packet [server.PlayerObjectPacketSize]byte) int32 {
 			return queueResult(s.NetList.AddToMsgListCli(ntype.PlayerInd(recipientIndex), netlist.Kind(queueKind), packet[:]))

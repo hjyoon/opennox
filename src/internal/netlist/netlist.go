@@ -10,6 +10,9 @@ const (
 	bufSize    = 2048
 	maxPackets = 512
 	hostIndex  = common.MaxPlayers - 1
+
+	// GAME.EXE 0040EF0B checks the queued wire bytes before the 2048-byte store.
+	serverUpdateQueueLimit_40EF0B = 0x7f0
 )
 
 type Kind byte
@@ -90,14 +93,6 @@ func (s *List) checkSizesB(ind ntype.PlayerInd, kind Kind, sz, sz2 int) bool {
 	return l.Count() < maxPackets
 }
 
-func (s *List) checkSizesC(ind ntype.PlayerInd, sz int) bool {
-	l := s.ByInd(ind, Kind2)
-	if (sz + l.Size()) > bufSize {
-		return false
-	}
-	return l.Count() < maxPackets
-}
-
 func (s *List) ResetByInd(ind ntype.PlayerInd, kind Kind) {
 	l := s.ByInd(ind, kind)
 	if l == nil {
@@ -107,10 +102,16 @@ func (s *List) ResetByInd(ind ntype.PlayerInd, kind Kind) {
 	s.buffersList[kind+1][ind].cur = 0
 }
 
+// ResetServerUpdateQueue_40F020 clears the queued records and the backing-store
+// cursor. GAME.EXE PE32 file offset 0xF020.
+func (s *List) ResetServerUpdateQueue_40F020(recipient ntype.PlayerInd) {
+	s.ByInd(recipient, Kind2).Reset()
+	s.buffersList[0][recipient].cur = 0
+}
+
+// Deprecated: Use ResetServerUpdateQueue_40F020.
 func (s *List) InitByInd(ind ntype.PlayerInd) {
-	l := s.ByInd(ind, Kind2)
-	l.Reset()
-	s.buffersList[0][ind].cur = 0
+	s.ResetServerUpdateQueue_40F020(ind)
 }
 
 // ClearPacketQueueForAll_40EE90 empties one queue for every player slot in
@@ -127,7 +128,7 @@ func (s *List) ResetAll() {
 	for i := ntype.PlayerInd(0); i < common.MaxPlayers; i++ {
 		s.ResetByInd(i, Kind1)
 		s.ResetByInd(i, Kind0)
-		s.InitByInd(i)
+		s.ResetServerUpdateQueue_40F020(i)
 	}
 }
 
@@ -249,6 +250,8 @@ func (s *List) ClientSend0(ind ntype.PlayerInd, kind Kind, buf []byte, sz2 int) 
 	return true
 }
 
+// AddToMsgListSrv queues a world update and flushes when its budget is full.
+// GAME.EXE PE32 file offset 0xEF40.
 func (s *List) AddToMsgListSrv(ind ntype.PlayerInd, buf []byte, flush func(ind ntype.PlayerInd)) bool {
 	if len(buf) == 0 {
 		return true
@@ -257,7 +260,7 @@ func (s *List) AddToMsgListSrv(ind ntype.PlayerInd, buf []byte, flush func(ind n
 		return false
 	}
 	updates := s.ByInd(ind, Kind2)
-	if s.checkSizesC(ind, len(buf)) {
+	if updates.Size()+len(buf) <= serverUpdateQueueLimit_40EF0B && updates.Count() < maxPackets {
 		if stored := s.allocBuffer0(ind, buf); stored != nil {
 			return updates.add(stored, true)
 		}
@@ -290,7 +293,8 @@ func (s *List) AddToMsgListSrv(ind ntype.PlayerInd, buf []byte, flush func(ind n
 	}
 	updates.add(buffer.buf[timestampSize:headerSize], false)
 	updates.add(buffer.buf[:timestampSize], false)
-	if !s.checkSizesC(ind, len(buf)) {
+	// The retry at 00980EC8 uses the remaining backing-store capacity.
+	if updates.Count() >= maxPackets {
 		return false
 	}
 	stored := s.allocBuffer0(ind, buf)

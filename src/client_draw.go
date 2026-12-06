@@ -31,49 +31,8 @@ const (
 	crownDrawableTypeIndexOffset_6E0094    = 0x6E0094 - 0x5D4594 // GAME.EXE 0047582F caches the Crown type index.
 )
 
-// Nox_drawable_find searches the cells around the world point for a visible
-// drawable. GAME.EXE 0049ABF0 starts at PE32 file offset 0x09ABF0.
 func (c *Client) Nox_drawable_find(worldPoint image.Point, radius int) *client.Drawable {
-	minColumn := (worldPoint.X - radius) / client.DrawableSpatialCellSize
-	if minColumn < 0 {
-		minColumn = 0
-	}
-	minRow := (worldPoint.Y - radius) / client.DrawableSpatialCellSize
-	if minRow < 0 {
-		minRow = 0
-	}
-	maxColumn := (worldPoint.X + radius) / client.DrawableSpatialCellSize
-	if maxColumn >= c.Objs.SpatialGridSide_7122B0 {
-		maxColumn = c.Objs.SpatialGridSide_7122B0 - 1
-	}
-	maxRow := (worldPoint.Y + radius) / client.DrawableSpatialCellSize
-	if maxRow >= c.Objs.SpatialGridSide_7122B0 {
-		maxRow = c.Objs.SpatialGridSide_7122B0 - 1
-	}
-	var (
-		nearest                *client.Drawable
-		nearestDistanceSquared = -1
-		radiusSquared          = radius * radius
-	)
-	for row := minRow; row <= maxRow; row++ {
-		for column := minColumn; column <= maxColumn; column++ {
-			for drawable := c.Objs.SpatialCells_7122AC[column][row]; drawable != nil; drawable = drawable.NextSpatialDrawable() {
-				if !c.DrawableInSight_4984B0(drawable) {
-					continue
-				}
-				delta := worldPoint.Sub(drawable.Pos())
-				distanceSquared := delta.X*delta.X + delta.Y*delta.Y
-				if distanceSquared >= radiusSquared {
-					continue
-				}
-				if nearestDistanceSquared < 0 || distanceSquared < nearestDistanceSquared {
-					nearestDistanceSquared = distanceSquared
-					nearest = drawable
-				}
-			}
-		}
-	}
-	return nearest
+	return c.Objs.FindNearestVisibleDrawable_49ABF0(worldPoint, radius, c.DrawableInSight_4984B0)
 }
 
 // drawableStatusShinySpot is tested at GAME.EXE 0047464F, 00475D89 and 00475F67.

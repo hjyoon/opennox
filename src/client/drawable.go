@@ -88,8 +88,8 @@ func (c *Client) SetDrawablePosition_49AA90(drawable *Drawable, worldX, worldY i
 		}
 	}
 	drawable.WorldPosition.X = worldX
-	drawable.WorldPosition.Y = worldY
 	drawable.PreviousPositionFrame = drawable.PositionUpdateFrame
+	drawable.WorldPosition.Y = worldY
 	drawable.PositionUpdateFrame = c.Server.Frame()
 	c.Objs.UpdateDrawableSpatialCell_49AA00(drawable)
 }
@@ -107,8 +107,8 @@ type clientDrawables struct {
 	Count                       int                    // GAME.EXE 006D3DD0.
 	DrawableHead_6D3DC0         *Drawable
 	SightOccluderHead_6D3DBC    *Drawable
-	evictableHead_6D3DC8        *Drawable
-	EvictableTail_6D3DCC        *Drawable
+	evictableHead_6D3DC8        *Drawable     // GAME.EXE 0045A13A publishes the newest eviction candidate.
+	EvictableTail_6D3DCC        *Drawable     // GAME.EXE 0045A147 sets the oldest eviction candidate.
 	updateListHead_712984       *Drawable     // GAME.EXE 0049BCB4 stores the head, 0049BD40 reads it.
 	playerListHead_6D3DDC       *Drawable     // GAME.EXE 00459EFA stores the head, 0045A000 reads it.
 	minimapListHead_6D3DD8      *Drawable     // GAME.EXE 00459E18 stores the head, 00459EB0 reads it.
@@ -165,6 +165,8 @@ func (c *Client) MarkDrawableLoadError_4356E0() {
 	c.Objs.LoadError = true
 }
 
+// initDrawableSpatialGrid_49A8E0 allocates one zeroed head per tile cell,
+// grouped by column. GAME.EXE PE32 file offset 0x09A8E0.
 func (c *clientDrawables) initDrawableSpatialGrid_49A8E0() {
 	c.SpatialGridSide_7122B0 = drawableSpatialGridSide
 	c.SpatialCells_7122AC = make([][]*Drawable, c.SpatialGridSide_7122B0)
@@ -173,6 +175,9 @@ func (c *clientDrawables) initDrawableSpatialGrid_49A8E0() {
 	}
 }
 
+// freeDrawableSpatialGrid_49A950 releases the column table. GAME.EXE PE32
+// file offset 0x09A950. Go also resets the side so queries on a closed grid
+// have no cells to visit.
 func (c *clientDrawables) freeDrawableSpatialGrid_49A950() {
 	c.SpatialCells_7122AC = nil
 	c.SpatialGridSide_7122B0 = 0
@@ -194,6 +199,8 @@ func (c *clientDrawables) FirstSightOccluder_45A030() *Drawable {
 	return c.SightOccluderHead_6D3DBC
 }
 
+// FirstUpdatingDrawable_49BD40 reads the update-list head at 0x712984.
+// GAME.EXE PE32 file offset 0x09BD40.
 func (c *clientDrawables) FirstUpdatingDrawable_49BD40() *Drawable {
 	return c.updateListHead_712984
 }
@@ -210,33 +217,37 @@ func (c *clientDrawables) FirstPlayerDrawable_45A000() *Drawable {
 	return c.playerListHead_6D3DDC
 }
 
-func (c *clientDrawables) LinkEvictableDrawable_45A110(dr *Drawable) {
-	dr.PreviousEvictableDrawable = nil
-	dr.NextEvictableDrawable = c.evictableHead_6D3DC8
+// LinkEvictableDrawable_45A110 adds the newest evictable drawable at the head.
+// GAME.EXE PE32 file offset 0x05A110.
+func (c *clientDrawables) LinkEvictableDrawable_45A110(drawable *Drawable) {
+	drawable.PreviousEvictableDrawable = nil
+	drawable.NextEvictableDrawable = c.evictableHead_6D3DC8
 	if c.evictableHead_6D3DC8 != nil {
-		c.evictableHead_6D3DC8.PreviousEvictableDrawable = dr
+		c.evictableHead_6D3DC8.PreviousEvictableDrawable = drawable
 	} else {
-		c.EvictableTail_6D3DCC = dr
+		c.EvictableTail_6D3DCC = drawable
 	}
-	c.evictableHead_6D3DC8 = dr
-	dr.ObjFlags |= object.FlagTransient
+	c.evictableHead_6D3DC8 = drawable
+	drawable.ObjFlags |= object.FlagTransient
 }
 
-func (c *clientDrawables) UnlinkEvictableDrawable_45A160(dr *Drawable) {
-	if !dr.Flags().Has(object.FlagTransient) {
+// UnlinkEvictableDrawable_45A160 clears membership and preserves the original
+// previous and next fields on the removed record. GAME.EXE file offset 0x05A160.
+func (c *clientDrawables) UnlinkEvictableDrawable_45A160(drawable *Drawable) {
+	if !drawable.Flags().Has(object.FlagTransient) {
 		return
 	}
-	if previous := dr.PreviousEvictableDrawable; previous != nil {
-		previous.NextEvictableDrawable = dr.NextEvictableDrawable
+	if previous := drawable.PreviousEvictableDrawable; previous != nil {
+		previous.NextEvictableDrawable = drawable.NextEvictableDrawable
 	} else {
-		c.evictableHead_6D3DC8 = dr.NextEvictableDrawable
+		c.evictableHead_6D3DC8 = drawable.NextEvictableDrawable
 	}
-	if next := dr.NextEvictableDrawable; next != nil {
-		next.PreviousEvictableDrawable = dr.PreviousEvictableDrawable
+	if next := drawable.NextEvictableDrawable; next != nil {
+		next.PreviousEvictableDrawable = drawable.PreviousEvictableDrawable
 	} else {
-		c.EvictableTail_6D3DCC = dr.PreviousEvictableDrawable
+		c.EvictableTail_6D3DCC = drawable.PreviousEvictableDrawable
 	}
-	dr.ObjFlags &^= object.FlagTransient
+	drawable.ObjFlags &^= object.FlagTransient
 }
 
 // LinkUpdatingDrawable_49BC80 prepends a drawable once to the callback list.
@@ -254,22 +265,19 @@ func (c *clientDrawables) LinkUpdatingDrawable_49BC80(drawable *Drawable) {
 	drawable.InClientUpdateList = 1
 }
 
+// UnlinkUpdatingDrawable_49BCD0 splices a linked drawable out of the update
+// list and clears its membership word. GAME.EXE PE32 file offset 0x09BCD0.
 func (c *clientDrawables) UnlinkUpdatingDrawable_49BCD0(drawable *Drawable) {
 	if drawable.InClientUpdateList == 0 {
 		return
 	}
 	if previous := drawable.PreviousUpdatingDrawable; previous != nil {
 		previous.NextUpdatingDrawable = drawable.NextUpdatingDrawable
-		if next := drawable.NextUpdatingDrawable; next != nil {
-			next.PreviousUpdatingDrawable = drawable.PreviousUpdatingDrawable
-			drawable.InClientUpdateList = 0
-			return
-		}
 	} else {
 		c.updateListHead_712984 = drawable.NextUpdatingDrawable
-		if next := drawable.NextUpdatingDrawable; next != nil {
-			next.PreviousUpdatingDrawable = nil
-		}
+	}
+	if next := drawable.NextUpdatingDrawable; next != nil {
+		next.PreviousUpdatingDrawable = drawable.PreviousUpdatingDrawable
 	}
 	drawable.InClientUpdateList = 0
 }
@@ -286,6 +294,8 @@ func (c *clientDrawables) LinkOffscreenCleanupDrawable_49BAB0(drawable *Drawable
 	drawable.ObjFlags |= object.FlagSightDestroy
 }
 
+// UnlinkOffscreenCleanupDrawable_49BAF0 removes the drawable from the
+// offscreen cleanup list when its flag is set. GAME.EXE file offset 0x09BAF0.
 func (c *clientDrawables) UnlinkOffscreenCleanupDrawable_49BAF0(drawable *Drawable) {
 	if !drawable.Flags().Has(object.FlagSightDestroy) {
 		return
@@ -359,6 +369,8 @@ func (c *clientDrawables) AddMinimapMarkerReasons_459DD0(drawable *Drawable, rea
 	drawable.ObjFlags |= object.FlagMarked
 }
 
+// CancelDrawableExpiry_49BA10 splices out the drawable when its expiry frame
+// is nonzero and clears the deadline. GAME.EXE PE32 file offset 0x09BA10.
 func (c *clientDrawables) CancelDrawableExpiry_49BA10(drawable *Drawable) {
 	if drawable.ExpiryFrame == 0 {
 		return
@@ -470,26 +482,30 @@ func (c *clientDrawables) UnlinkPlayerDrawable_459F00(drawable *Drawable) {
 	}
 }
 
-func (c *clientDrawables) UnlinkDrawableSpatialCell_49A9B0(dr *Drawable, ext *DrawableExt) {
-	if previous := dr.PreviousInSpatialCell; previous != nil {
-		previous.NextInSpatialCell = dr.NextInSpatialCell
-	} else if ext.SpatialCellHeadSlot != nil {
-		*ext.SpatialCellHeadSlot = dr.NextSpatialDrawable()
+// UnlinkDrawableSpatialCell_49A9B0 splices the drawable out and clears its
+// reference to the owning cell head. GAME.EXE PE32 file offset 0x09A9B0.
+func (c *clientDrawables) UnlinkDrawableSpatialCell_49A9B0(drawable *Drawable, extension *DrawableExt) {
+	if previous := drawable.PreviousInSpatialCell; previous != nil {
+		previous.NextInSpatialCell = drawable.NextInSpatialCell
+	} else if extension.SpatialCellHeadSlot != nil {
+		*extension.SpatialCellHeadSlot = drawable.NextInSpatialCell
 	}
-	if next := dr.NextInSpatialCell; next != nil {
-		next.PreviousInSpatialCell = dr.PreviousInSpatialCell
+	if next := drawable.NextInSpatialCell; next != nil {
+		next.PreviousInSpatialCell = drawable.PreviousInSpatialCell
 	}
-	ext.SpatialCellHeadSlot = nil
+	extension.SpatialCellHeadSlot = nil
 }
 
+// UpdateDrawableSpatialCell_49AA00 prepends the drawable to the cell given by
+// signed coordinate division. GAME.EXE PE32 file offset 0x09AA00.
 func (c *clientDrawables) UpdateDrawableSpatialCell_49AA00(drawable *Drawable) {
 	position := drawable.Pos()
 	column := position.X / DrawableSpatialCellSize
 	row := position.Y / DrawableSpatialCellSize
 
-	ext := drawable.SetExt()
-	if ext.SpatialCellHeadSlot != nil {
-		c.UnlinkDrawableSpatialCell_49A9B0(drawable, ext)
+	extension := drawable.SetExt()
+	if extension.SpatialCellHeadSlot != nil {
+		c.UnlinkDrawableSpatialCell_49A9B0(drawable, extension)
 	}
 
 	drawable.PreviousInSpatialCell = nil
@@ -508,12 +524,13 @@ func (c *clientDrawables) UpdateDrawableSpatialCell_49AA00(drawable *Drawable) {
 		oldCellHead.PreviousInSpatialCell = drawable
 	}
 	*cellHeadSlot = drawable
-	ext.SpatialCellHeadSlot = cellHeadSlot
+	extension.SpatialCellHeadSlot = cellHeadSlot
 }
 
-// ForEachDrawableInRect_49AB00 visits the spatial cells covered by worldBounds.
-// GAME.EXE 0049AB13 reads the four PE32 bounds and includes the end cells.
-func (c *clientDrawables) ForEachDrawableInRect_49AB00(worldBounds image.Rectangle, visit func(dr *Drawable)) {
+// ForEachDrawableInRect_49AB00 visits the cells intersected by the supplied
+// bounds in row, column and linked-list order. Each end cell is inclusive.
+// GAME.EXE PE32 file offset 0x09AB00.
+func (c *clientDrawables) ForEachDrawableInRect_49AB00(worldBounds image.Rectangle, visit func(drawable *Drawable)) {
 	if visit == nil {
 		return
 	}
@@ -540,6 +557,33 @@ func (c *clientDrawables) ForEachDrawableInRect_49AB00(worldBounds image.Rectang
 			}
 		}
 	}
+}
+
+// FindNearestVisibleDrawable_49ABF0 selects the first visible drawable at the
+// shortest distance strictly inside the radius. GAME.EXE starts at PE32 file
+// offset 0x09ABF0 and compares the wrapped distance and radius as signed DWORDs.
+func (c *clientDrawables) FindNearestVisibleDrawable_49ABF0(worldPoint image.Point, radius int, visible func(*Drawable) bool) *Drawable {
+	worldX, worldY, searchRadius := int32(worldPoint.X), int32(worldPoint.Y), int32(radius)
+	worldBounds := image.Rectangle{
+		Min: image.Pt(int(worldX-searchRadius), int(worldY-searchRadius)),
+		Max: image.Pt(int(worldX+searchRadius), int(worldY+searchRadius)),
+	}
+	radiusSquared := searchRadius * searchRadius
+	nearestDistanceSquared := int32(999_999_999) // Initial limit loaded by GAME.EXE 0049AC0A.
+	var nearest *Drawable
+	c.ForEachDrawableInRect_49AB00(worldBounds, func(candidate *Drawable) {
+		if !visible(candidate) {
+			return
+		}
+		position := candidate.Pos()
+		deltaX, deltaY := worldX-int32(position.X), worldY-int32(position.Y)
+		distanceSquared := deltaX*deltaX + deltaY*deltaY
+		if distanceSquared < nearestDistanceSquared && distanceSquared < radiusSquared {
+			nearestDistanceSquared = distanceSquared
+			nearest = candidate
+		}
+	})
+	return nearest
 }
 
 // DrawableUnion reserves enough aligned storage for the native door view,
@@ -759,7 +803,7 @@ type Drawable struct {
 	PreviousDrawable             *Drawable      // PE32 offset 0x174.
 	NextUpdatingDrawable         *Drawable      // PE32 +0x178. Read by 0049BD58 before invoking the current callbacks.
 	PreviousUpdatingDrawable     *Drawable      // PE32 +0x17C. Read by 0049BCDE when unlinking.
-	InClientUpdateList           uint32         // PE32 +0x180. Set by 0049BCB9 and cleared by 0049BCD0.
+	InClientUpdateList           uint32         // PE32 +0x180. Set by 0049BCB9 and cleared by 0049BD0B or 0049BD2F.
 	NextEvictableDrawable        *Drawable      // PE32 +0x184. Linked by 0045A110.
 	PreviousEvictableDrawable    *Drawable      // PE32 +0x188. Linked by 0045A110.
 	SpatialCellHeadSlot          **Drawable     // PE32 +0x18C. Address of the cell head slot stored by 0049AA87.

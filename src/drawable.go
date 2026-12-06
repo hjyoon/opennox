@@ -227,41 +227,42 @@ func (c *Client) reclaimEvictableDrawable_45A330() *client.Drawable {
 	return c.Objs.New()
 }
 
-func (c *Client) DeleteDrawable_45A4E0(dr *client.Drawable) {
-	//c.Objs.Ext.Delete(dr)
-	if dr.PreviousDrawable != nil {
-		dr.PreviousDrawable.NextDrawable = dr.NextDrawable
+// DeleteDrawable_45A4E0 detaches the drawable from the scene and its auxiliary
+// lists before releasing it. GAME.EXE PE32 file offset 0x05A4E0.
+func (c *Client) DeleteDrawable_45A4E0(drawable *client.Drawable) {
+	if drawable.PreviousDrawable != nil {
+		drawable.PreviousDrawable.NextDrawable = drawable.NextDrawable
 	} else {
-		c.Objs.DrawableHead_6D3DC0 = dr.NextDrawable
+		c.Objs.DrawableHead_6D3DC0 = drawable.NextDrawable
 	}
-	if dr.NextDrawable != nil {
-		dr.NextDrawable.PreviousDrawable = dr.PreviousDrawable
+	if drawable.NextDrawable != nil {
+		drawable.NextDrawable.PreviousDrawable = drawable.PreviousDrawable
 	}
-	c.Objs.UnlinkDrawableSpatialCell_49A9B0(dr, dr.SetExt())
-	c.clearDrawableCursorReferences_476F10(dr)
-	if dr.Flags().Has(object.FlagShadow) {
-		if dr.PreviousSightOccluder != nil {
-			dr.PreviousSightOccluder.NextSightOccluder = dr.NextSightOccluder
+	c.Objs.UnlinkDrawableSpatialCell_49A9B0(drawable, drawable.SetExt())
+	c.clearDrawableCursorReferences_476F10(drawable)
+	if drawable.Flags().Has(object.FlagShadow) {
+		if drawable.PreviousSightOccluder != nil {
+			drawable.PreviousSightOccluder.NextSightOccluder = drawable.NextSightOccluder
 		} else {
-			c.Objs.SightOccluderHead_6D3DBC = dr.NextSightOccluder
+			c.Objs.SightOccluderHead_6D3DBC = drawable.NextSightOccluder
 		}
-		if dr.NextSightOccluder != nil {
-			dr.NextSightOccluder.PreviousSightOccluder = dr.PreviousSightOccluder
+		if drawable.NextSightOccluder != nil {
+			drawable.NextSightOccluder.PreviousSightOccluder = drawable.PreviousSightOccluder
 		}
 	}
-	c.Objs.UnlinkEvictableDrawable_45A160(dr)
-	c.Objs.UnlinkUpdatingDrawable_49BCD0(dr)
-	c.Objs.UnlinkOffscreenCleanupDrawable_49BAF0(dr)
-	c.Objs.CancelDrawableExpiry_49BA10(dr)
-	c.Objs.RemoveMinimapMarkerReasons_459E30(dr, ntype.MinimapMarkerObject|ntype.MinimapMarkerCamping)
-	c.unlinkAmbientLoopDrawable_459F70(dr)
-	if dr.Class().Has(object.ClassPlayer) {
-		c.Objs.UnlinkPlayerDrawable_459F00(dr)
+	c.Objs.UnlinkEvictableDrawable_45A160(drawable)
+	c.Objs.UnlinkUpdatingDrawable_49BCD0(drawable)
+	c.Objs.UnlinkOffscreenCleanupDrawable_49BAF0(drawable)
+	c.Objs.CancelDrawableExpiry_49BA10(drawable)
+	c.Objs.RemoveMinimapMarkerReasons_459E30(drawable, ntype.MinimapMarkerObject|ntype.MinimapMarkerCamping)
+	c.unlinkAmbientLoopDrawable_459F70(drawable)
+	if drawable.Class().Has(object.ClassPlayer) {
+		c.Objs.UnlinkPlayerDrawable_459F00(drawable)
 	}
-	if dr.HasTeam() {
-		legacy.Nox_xxx_netChangeTeamMb_419570(dr.TeamPtr(), dr.NetCode32)
+	if drawable.HasTeam() {
+		legacy.Nox_xxx_netChangeTeamMb_419570(drawable.TeamPtr(), drawable.NetCode32)
 	}
-	c.FreeDrawable_45A4B0(dr)
+	c.FreeDrawable_45A4B0(drawable)
 }
 
 // unlinkAmbientLoopDrawable_459F70 detaches playback and the source's list

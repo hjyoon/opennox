@@ -1652,6 +1652,13 @@
       "purpose": "stores both millisecond clock words at 0069A918 and returns the full value"
     },
     {
+      "name": "lastSceneDrawFrame_435590",
+      "address": "0x00435590",
+      "size": 6,
+      "sha256": "3a4a31030fa014b197883bfe782eb80fa267b63ca87cccea0c05255fd43c6fba",
+      "purpose": "Reads the latest scene draw stamp from 0069A920 for offscreen drawable cleanup. PE32 file offset 0x035590."
+    },
+    {
       "name": "drawableHasEnchantment_4356C0",
       "address": "0x004356C0",
       "size": 32,
@@ -4690,6 +4697,55 @@
       "purpose": "reset and destroy the health-change allocator, clearing its allocator handle"
     },
     {
+      "name": "initDrawableSpatialGrid_49A8E0",
+      "address": "0x0049A8E0",
+      "size": 97,
+      "sha256": "82aac2fe67430bb7e84b9294435dc4d60b64bf93f6f640de30988629cbfd2683",
+      "purpose": "Set 47 cells per axis at 007122B0, allocate the table at 007122AC, and allocate a zeroed column of 47 pointer slots for each X index. PE32 file offset 0x09A8E0."
+    },
+    {
+      "name": "freeDrawableSpatialGrid_49A950",
+      "address": "0x0049A950",
+      "size": 86,
+      "sha256": "8cd4f25dee5db4f8382706b9a090f3f3b9f274d715897295743e98d28f8b761b",
+      "purpose": "Free each column and then the table while clearing the grid pointer at 007122AC. PE32 file offset 0x09A950."
+    },
+    {
+      "name": "unlinkDrawableSpatialCell_49A9B0",
+      "address": "0x0049A9B0",
+      "size": 75,
+      "sha256": "15766565af2f0e13a0ea528466ca921b5c3bd670a120cf0f36e1760a96ce8217",
+      "purpose": "Reconnect next and previous links at +0x190 and +0x194 or update the cell head through +0x18C. Clear the owning-head reference. PE32 file offset 0x09A9B0."
+    },
+    {
+      "name": "updateDrawableSpatialCell_49AA00",
+      "address": "0x0049AA00",
+      "size": 144,
+      "sha256": "4bca467ccd2385e9a364dee97823460883cfb9a58b0c0d846f9bc9473c31bd93",
+      "purpose": "Divide signed world coordinates by 128 toward zero, unlink any previous membership, and prepend to the selected cell with its head-slot reference. PE32 file offset 0x09AA00."
+    },
+    {
+      "name": "setDrawablePosition_49AA90",
+      "address": "0x0049AA90",
+      "size": 110,
+      "sha256": "d3cabea147861944e6d4656368b2b9999c4b1bc0fc87d4058a4b1c5005a75b87",
+      "purpose": "Save prior world coordinates, substitute (50, 50) outside 0 through 5887, register an evictable drawable when needed, and advance the position frame stamps before reinsertion. PE32 file offset 0x09AA90."
+    },
+    {
+      "name": "forEachDrawableInRect_49AB00",
+      "address": "0x0049AB00",
+      "size": 228,
+      "sha256": "ddd75fe18e6b7fe6ee9e099e5ca07ca739cdfb2bfdf815eb562fd3da992b92ff",
+      "purpose": "Derive inclusive signed cell bounds, clip to grid edges, visit row then column then list order, and follow the live next pointer after each visitor call. PE32 file offset 0x09AB00."
+    },
+    {
+      "name": "findNearestVisibleDrawable_49ABF0",
+      "address": "0x0049ABF0",
+      "size": 294,
+      "sha256": "05dd09beb25e322162fa23e6b2fd4d2474bb453f867c39007a2fd34128817bc8",
+      "purpose": "Visit the cells intersecting the search square and consider visible drawables only. Compare signed DWORD squared distances against both the radius and an initial limit of 999999999, keeping the first result on ties. PE32 file offset 0x09ABF0."
+    },
+    {
       "name": "sub_49B6E0",
       "address": "0x0049B6E0",
       "size": 190,
@@ -4716,6 +4772,83 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "the exact fifteen NOP bytes separating Escape-key dispatch from the function at 0049B950"
+    },
+    {
+      "name": "scheduleDrawableExpiry_49B950",
+      "address": "0x0049B950",
+      "size": 180,
+      "sha256": "92510cf182736f2ff3b58886b2279d0bfd8a8d00bdef636979438811169a82c6",
+      "purpose": "Cancel an existing nonzero expiry, add the current frame at 0084EA04 modulo 2^32, and insert in unsigned order before equal deadlines at head 00712940. PE32 file offset 0x09B950."
+    },
+    {
+      "name": "cancelDrawableExpiry_49BA10",
+      "address": "0x0049BA10",
+      "size": 83,
+      "sha256": "0723b2b8090e250fa0d80af09d2ff458c6e686b4e195eb0895ab482e81a64417",
+      "purpose": "Unlink through the expiry neighbors when +0x164 is nonzero and clear that deadline. PE32 file offset 0x09BA10."
+    },
+    {
+      "name": "deleteExpiredDrawables_49BA70",
+      "address": "0x0049BA70",
+      "size": 49,
+      "sha256": "7459cd752248663f7ce6fdd81246d40feb20dab93f13d2373c6a0b7e588d5c74",
+      "purpose": "Traverse the sorted expiry list while the deadline is at most the current unsigned game frame. Save the next drawable before deletion. PE32 file offset 0x09BA70."
+    },
+    {
+      "name": "linkOffscreenCleanupDrawable_49BAB0",
+      "address": "0x0049BAB0",
+      "size": 60,
+      "sha256": "b31756834d78660d1c47c869e2108e0c46755dcc7da39eaf862d48d249fddb29",
+      "purpose": "Prepend to the offscreen cleanup list at 00712944 through +0x14C and +0x150 and set the sight-destroy flag. PE32 file offset 0x09BAB0."
+    },
+    {
+      "name": "unlinkOffscreenCleanupDrawable_49BAF0",
+      "address": "0x0049BAF0",
+      "size": 79,
+      "sha256": "269a5d626c9156c562e2ac2a770f256ab6e379ff66f0616ea41f5a945c3737f1",
+      "purpose": "Splice the drawable from the offscreen cleanup list when its sight-destroy flag is set, then clear the flag. PE32 file offset 0x09BAF0."
+    },
+    {
+      "name": "deleteOffscreenDrawables_49BB40",
+      "address": "0x0049BB40",
+      "size": 49,
+      "sha256": "4fe913856d0b0242888a69e8326d951c72aff1679c01f41e3d30fcaa9e034cb8",
+      "purpose": "Save the next drawable and remove the current one when its +0x154 draw frame is strictly older than the scene draw stamp, comparing unsigned words. PE32 file offset 0x09BB40."
+    },
+    {
+      "name": "linkUpdatingDrawable_49BC80",
+      "address": "0x0049BC80",
+      "size": 68,
+      "sha256": "9cf41ef627fc81373c0b07743cf061b6e90ada7bc3bd4d920ed7db78066edd94",
+      "purpose": "Prepend to the callback list at 00712984 once and write membership one at +0x180. PE32 file offset 0x09BC80."
+    },
+    {
+      "name": "unlinkUpdatingDrawable_49BCD0",
+      "address": "0x0049BCD0",
+      "size": 103,
+      "sha256": "317a4f9579cfffe6d1cc54e0b6277ca505651fccfb1db4e170c5d6305f346f34",
+      "purpose": "Update callback list neighbors and the head, then clear the membership word. PE32 file offset 0x09BCD0."
+    },
+    {
+      "name": "firstUpdatingDrawable_49BD40",
+      "address": "0x0049BD40",
+      "size": 6,
+      "sha256": "2aa234d4fa0bd009a53e294cb6f6a83e83cec9e5929ccc4f0810af67b0696835",
+      "purpose": "Read update-list global 00712984. PE32 file offset 0x09BD40."
+    },
+    {
+      "name": "nextUpdatingDrawable_49BD50",
+      "address": "0x0049BD50",
+      "size": 18,
+      "sha256": "e9fcdf8c586b19c3cded53c2d9da466f1af2e051670cb494b2eca0b20dec344f",
+      "purpose": "Read drawable +0x178, with a zero result for a null drawable. PE32 file offset 0x09BD50."
+    },
+    {
+      "name": "updateClientDrawables_49BD70",
+      "address": "0x0049BD70",
+      "size": 87,
+      "sha256": "41e75cd30ae82610083c054c7cecfa0546b396eb9e1c383986f3e11baf962ff8",
+      "purpose": "Skip the paused client, cache the next drawable before invoking its primary callback, and call the secondary callback if the primary is absent or returns nonzero. PE32 file offset 0x09BD70."
     },
     {
       "name": "duration_ray_create_49C160",
@@ -26187,6 +26320,20 @@
       "purpose": "Reads the UTF-16 caption at PE32 window offset 0x6C for control 10119 and converts it to game-mode flags. PE32 file offset 0x59C10."
     },
     {
+      "name": "linkEvictableDrawable_45A110",
+      "address": "0x0045A110",
+      "size": 73,
+      "sha256": "43a31a09f5fe7ac81158118aa68b11cfa045694fb0b54beb49de4478c966f6cb",
+      "purpose": "Prepend the newest candidate at 006D3DC8, initialize tail 006D3DCC when empty, and set the transient flag at drawable +0x78. PE32 file offset 0x05A110."
+    },
+    {
+      "name": "unlinkEvictableDrawable_45A160",
+      "address": "0x0045A160",
+      "size": 109,
+      "sha256": "1822467e4d2e4c20bf7729957b5daa1661cf447b881cc28e8575679b58acaf1c",
+      "purpose": "Test the transient flag, splice through +0x184 and +0x188, maintain the head and tail, and clear the flag. PE32 file offset 0x05A160."
+    },
+    {
       "name": "maybeAttachSpriteTrail_45A480",
       "address": "0x0045A480",
       "size": 35,
@@ -26199,6 +26346,13 @@
       "size": 6,
       "sha256": "bb9aa12f0f7e40b1e3ecb586443928ab0167f3b67f2b8eabbddfdf25980dcd88",
       "purpose": "Passes the drawable to 00495B00 before its own pool record is returned. PE32 file offset 0x05A4B5."
+    },
+    {
+      "name": "deleteDrawable_45A4E0",
+      "address": "0x0045A4E0",
+      "size": 247,
+      "sha256": "d114cdbdc5289c3e38ad4b68b7999df37c7915d1b9163dfb84cb8abdb4b8dac4",
+      "purpose": "Splice the drawable out of the main list, detach spatial and auxiliary memberships and cursor references, and release the drawable after group cleanup. PE32 file offset 0x05A4E0."
     },
     {
       "name": "original_ambient_position_45a9b0",

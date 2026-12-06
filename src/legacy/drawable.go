@@ -36,16 +36,18 @@ func nox_xxx_forEachSprite_49AB00(worldBounds *C.int4, visitor unsafe.Pointer, v
 	if visitor == nil {
 		return
 	}
-	rect := image.Rect(int(worldBounds.field_0), int(worldBounds.field_4), int(worldBounds.field_8), int(worldBounds.field_C))
-	GetClient().Cli().Objs.ForEachDrawableInRect_49AB00(rect, func(dr *client.Drawable) {
-		callDrawableVisitor(visitor, (*nox_drawable)(dr.C()), visitorContext)
+	bounds := image.Rectangle{
+		Min: image.Pt(int(worldBounds.field_0), int(worldBounds.field_4)),
+		Max: image.Pt(int(worldBounds.field_8), int(worldBounds.field_C)),
+	}
+	GetClient().Cli().Objs.ForEachDrawableInRect_49AB00(bounds, func(drawable *client.Drawable) {
+		callDrawableVisitor(visitor, (*nox_drawable)(drawable.C()), visitorContext)
 	})
 }
 
 //export nox_drawable_find_49ABF0
-func nox_drawable_find_49ABF0(pt *C.nox_point, r_cgo int32) *nox_drawable {
-	r := int(r_cgo)
-	return (*nox_drawable)(GetClient().Nox_drawable_find(image.Point{X: int(pt.x), Y: int(pt.y)}, r).C())
+func nox_drawable_find_49ABF0(worldPoint *C.nox_point, radius int32) *nox_drawable {
+	return (*nox_drawable)(GetClient().Nox_drawable_find(image.Pt(int(worldPoint.x), int(worldPoint.y)), int(radius)).C())
 }
 
 //export nox_xxx_spriteLoadAdd_45A360_drawable

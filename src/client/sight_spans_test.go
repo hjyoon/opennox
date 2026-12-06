@@ -7,7 +7,9 @@ import (
 	"image"
 	"testing"
 
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestSightSlopeTableMatchesGAMEEXE4CA860(t *testing.T) {
@@ -31,6 +33,48 @@ func TestSightClipPreservesSignedDWORDProducts(t *testing.T) {
 	accepted := clipLineToRect_57BA30(&start, &end, image.Rect(0, 0, 1919, 1079))
 	if accepted != 1 || start != image.Pt(1919, 337) || end != image.Pt(1521, 338) {
 		t.Fatalf("clip returned %d, %v to %v, want 1, (1919,337) to (1521,338)", accepted, start, end)
+	}
+}
+
+func TestSightCrossingsStoreOriginalSlopePrecision(t *testing.T) {
+	sight := new(clientSight)
+	for _, vertex := range []image.Point{image.Pt(12, 8), image.Pt(54, 8), image.Pt(54, 40), image.Pt(12, 40)} {
+		sight.appendSightVertex_496F64(vertex, 0, sightKindWall)
+	}
+	start, end := image.Pt(-5, -2), image.Pt(16, 10)
+	count := sight.FindSightCrossings_498C20(&start, &end, 1)
+	if got := sight.SightCrossingAt_499290(0); count != 1 || got != image.Pt(14, 8) {
+		t.Fatalf("crossings = %d, first = %v, want 1 at (14,8)", count, got)
+	}
+}
+
+func TestSightCrossingsRetainPreviousRayCoefficients(t *testing.T) {
+	sight := new(clientSight)
+	for _, vertex := range []image.Point{
+		image.Pt(-20, -15), image.Pt(6, 0), image.Pt(18, -21),
+		image.Pt(27, 4), image.Pt(40, 16), image.Pt(7, 19),
+		image.Pt(5, 29), image.Pt(-14, 10),
+	} {
+		sight.appendSightVertex_496F64(vertex, 0, sightKindWall)
+	}
+	var sequence SightCrossingSequence
+	start, end := image.Pt(-92, -129), image.Pt(185, 476)
+	sight.FindSightCrossingsInSequence_498C20(&sequence, &start, &end, 1)
+	start, end = image.Pt(25, -41), image.Pt(25, 49)
+	count := sight.FindSightCrossingsInSequence_498C20(&sequence, &start, &end, 1)
+	if count != 2 || sight.SightCrossingAt_499290(0) != image.Pt(25, -1) || sight.SightCrossingAt_499290(1) != image.Pt(25, 17) {
+		t.Fatalf("crossings = %v, want [(25,-1) (25,17)]", sight.sightCrossings_6FC438[:count])
+	}
+}
+
+func TestDrawableSightBoundsSignExtendElevation(t *testing.T) {
+	drawable := Drawable{Elevation: 0xffdd, ZSizeMin: 5.875, ZSizeMax: 22.25}
+	drawable.Shape.Kind = server.ShapeKindCircle
+	drawable.Shape.Circle.Radius = 18.75
+	got := drawableSightBounds_498645(&drawable, ntype.Point32{X: -13, Y: 240}, false)
+	want := image.Rect(-31, 200, 5, 218)
+	if got != want {
+		t.Fatalf("bounds = %v, want %v", got, want)
 	}
 }
 

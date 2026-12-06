@@ -5,6 +5,7 @@ import (
 
 	noxcolor "github.com/opennox/libs/color"
 
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
@@ -65,6 +66,7 @@ func drawSentryRays4C5060(viewport *noxrender.Viewport) int32 {
 		return 0
 	}
 	sight := &GetClient().Cli().Sight
+	var crossingSequence client.SightCrossingSequence
 	for rayIndex := 0; ; rayIndex++ {
 		rayStart, rayEnd := sentryRayScreenPosition4C5060(viewport, *sentryRaySlot_4C5020(rayIndex))
 		startX, startY := rayStart.X, rayStart.Y
@@ -72,7 +74,7 @@ func drawSentryRays4C5060(viewport *noxrender.Viewport) int32 {
 		if startX <= 0 || startX >= int(int32(viewport.Size.X))-1 || startY <= 0 || startY >= int(int32(viewport.Size.Y))-1 {
 			segmentVisible = false
 		}
-		crossingCount := sight.FindSightCrossings_498C20(&rayStart, &rayEnd, 1)
+		crossingCount := sight.FindSightCrossingsInSequence_498C20(&crossingSequence, &rayStart, &rayEnd, 1)
 		segmentStart := rayStart
 		for crossingIndex := int32(0); crossingIndex < crossingCount; crossingIndex++ {
 			crossing := sight.SightCrossingAt_499290(int(crossingIndex))

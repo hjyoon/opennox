@@ -621,7 +621,9 @@ func (c *clientSight) markSoftSightEdges_496FE8() {
 	}
 }
 
-func (c *clientSight) sightPolygonIntersectsSegment(screenSegment image.Rectangle) bool {
+// sightPolygonIntersectsSegment_4985D1 walks the closed sight polygon from
+// its final vertex. GAME.EXE PE32 file offset 0x0985D1.
+func (c *clientSight) sightPolygonIntersectsSegment_4985D1(screenSegment image.Rectangle) bool {
 	edgeStart := c.sightPoints_6FA438[c.sightPointCount_6FD94C-1]
 	for vertexIndex := 0; vertexIndex < c.sightPointCount_6FD94C; vertexIndex++ {
 		edgeEnd := c.sightPoints_6FA438[vertexIndex]
@@ -633,137 +635,120 @@ func (c *clientSight) sightPolygonIntersectsSegment(screenSegment image.Rectangl
 	return false
 }
 
-func (c *clientSight) DrawableBoundsInSight_4984B0(vp *noxrender.Viewport, dr *Drawable) bool {
-	if dr.DrawFuncPtr == nil {
+// DrawableBoundsInSight_4984B0 checks the drawable's ground position first,
+// then the visible side of its bounds when it straddles a viewport edge.
+// GAME.EXE PE32 file offset 0x0984B0. The caller handles the local player.
+func (c *clientSight) DrawableBoundsInSight_4984B0(viewport *noxrender.Viewport, drawable *Drawable) bool {
+	if drawable.DrawFuncPtr == nil {
 		return false
 	}
-	var pos image.Point
-	if !dr.Class().Has(object.ClassDoor) {
-		pos = dr.WorldPosition
-	} else {
-		if (dr.SubClass() & 4) == 0 {
-			return dr.OnVisibleSightBoundary != 0
+	worldAnchor := drawable.WorldPosition
+	if drawable.Class().Has(object.ClassDoor) {
+		if drawable.SubClass()&4 == 0 {
+			return drawable.OnVisibleSightBoundary != 0
 		}
-		ind := int32(dr.AngleOrIdleState)
-		pos = dr.WorldPosition.Add(image.Point{
-			X: int(memmap.Int32(0x587000, 8*uintptr(ind)+DoorDirectionVectorsOffset_5B6E58) / 2),
-			Y: int(memmap.Int32(0x587000, 8*uintptr(ind)+DoorDirectionVectorsOffset_5B6E58+4) / 2),
-		})
+		directionOffset := DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(drawable.AngleOrIdleState)
+		worldAnchor.X += int(memmap.Int32(0x587000, directionOffset) / 2)
+		worldAnchor.Y += int(memmap.Int32(0x587000, directionOffset+4) / 2)
 	}
-	if dr.Flags().Has(object.FlagShadow) {
-		return dr.OnVisibleSightBoundary != 0
+	if drawable.Flags().Has(object.FlagShadow) {
+		return drawable.OnVisibleSightBoundary != 0
 	}
-	viewportOrigin := vp.World.Min.Sub(vp.Screen.Min)
-	boundsOrigin := viewportOrigin
-	screenX := pos.X - viewportOrigin.X
-	var firstSightRay image.Rectangle
-	firstSightRay.Min.X = vp.Screen.Min.X + vp.Size.X/2
-	firstSightRay.Min.Y = vp.Screen.Min.Y + vp.CameraShakeY + vp.Size.Y/2
-	firstSightRay.Max.X = pos.X - viewportOrigin.X
-	firstSightRay.Max.Y = pos.Y - viewportOrigin.Y
-	if c.sightPointCount_6FD94C <= 0 {
+	viewportBounds := viewport.Screen
+	viewer := image.Pt(int(int32(viewportBounds.Min.X)+int32(viewport.Size.X)/2),
+		int(int32(viewportBounds.Min.Y)+int32(viewport.CameraShakeY)+int32(viewport.Size.Y)/2))
+	viewportOffset := viewportBounds.Min.Sub(viewport.World.Min)
+	screenAnchor := ntype.Point32{
+		X: int32(worldAnchor.X) + int32(viewportOffset.X),
+		Y: int32(worldAnchor.Y) + int32(viewportOffset.Y),
+	}
+	firstRay := image.Rectangle{Min: viewer, Max: screenAnchor.Point()}
+	if c.sightPointCount_6FD94C <= 0 || !c.sightPolygonIntersectsSegment_4985D1(firstRay) {
 		return true
 	}
-	if !c.sightPolygonIntersectsSegment(firstSightRay) {
-		return true
-	}
-	// The drawable header stores the image-bounds flag, width, and height
-	// in successive 16-bit halves of the first two words.
-	hasImageBounds := dr.ImageAnchorAndBoundsFlag>>16 != 0
-	imageWidth, imageHeight := int(uint16(dr.ImageBoundsSize)), int(dr.ImageBoundsSize>>16)
-	var boundsMin, boundsMax image.Point
-	if dr.Shape.Kind == 2 {
-		radius := int(dr.Shape.Circle.Radius)
-		if hasImageBounds {
-			boundsMin.X = pos.X - (imageWidth >> 1) - viewportOrigin.X
-			boundsMin.Y = pos.Y + radius + int(dr.Elevation) - imageHeight - viewportOrigin.Y - int(dr.ZSizeMin)
-			boundsMax.X = boundsMin.X + imageWidth
-			boundsMax.Y = boundsMin.Y + imageHeight
-		} else {
-			boundsMin.X = pos.X - radius - viewportOrigin.X
-			boundsMin.Y = pos.Y - radius - viewportOrigin.Y - int(dr.ZSizeMax)
-			boundsMax.X = pos.X + radius - boundsOrigin.X
-			boundsMax.Y = pos.Y + radius + int(dr.Elevation) - boundsOrigin.Y - int(dr.ZSizeMin)
-		}
-	} else {
-		if hasImageBounds {
-			boundsMin.X = pos.X - (imageWidth >> 1) - viewportOrigin.X
-			boundsMax.Y = int(dr.Shape.Box.SouthY) + pos.Y + int(dr.Elevation) - viewportOrigin.Y
-			boundsMin.Y = boundsMax.Y - imageHeight
-			boundsMax.X = boundsMin.X + imageWidth
-		} else {
-			boundsMin.X = screenX + int(dr.Shape.Box.WestX)
-			boxBaseY := pos.Y - viewportOrigin.Y - int(dr.ZSizeMax)
-			boundsMin.Y = int(dr.Shape.Box.NorthY) + boxBaseY
-			boundsMax.X = screenX + int(dr.Shape.Box.EastX)
-			boundsMax.Y = int(dr.Shape.Box.SouthY) + pos.Y + int(dr.Elevation) - boundsOrigin.Y
-		}
-	}
-	edgesOutsideView := 0
+
+	hasImageBounds := drawable.ImageAnchorAndBoundsFlag>>16 != 0
+	bounds := drawableSightBounds_498645(drawable, screenAnchor, hasImageBounds)
 	edgesInView := 0
-	originalMin := boundsMin
-	originalMax := boundsMax
-	if boundsMin.X < vp.Screen.Min.X || boundsMin.X > vp.Screen.Max.X {
-		edgesOutsideView = 1
-	} else {
-		edgesInView = 1
+	for _, edgeInView := range [...]bool{
+		bounds.Min.X >= viewportBounds.Min.X && bounds.Min.X <= viewportBounds.Max.X,
+		bounds.Min.Y >= viewportBounds.Min.Y && bounds.Min.Y <= viewportBounds.Max.Y,
+		bounds.Max.X >= viewportBounds.Min.X && bounds.Max.X <= viewportBounds.Max.X,
+		bounds.Max.Y >= viewportBounds.Min.Y && bounds.Max.Y <= viewportBounds.Max.Y,
+	} {
+		if edgeInView {
+			edgesInView++
+		}
 	}
-	if boundsMin.Y < vp.Screen.Min.Y || boundsMin.Y > vp.Screen.Max.Y {
-		edgesOutsideView++
-	} else {
-		edgesInView++
+	if edgesInView == 0 || edgesInView == 4 {
+		return false
 	}
-	if boundsMax.X < vp.Screen.Min.X || boundsMax.X > vp.Screen.Max.X {
-		edgesOutsideView++
-	} else {
-		edgesInView++
-	}
-	if boundsMax.Y < vp.Screen.Min.Y || boundsMax.Y > vp.Screen.Max.Y {
-		edgesOutsideView++
-	} else {
-		edgesInView++
-	}
+
+	// GAME.EXE checks the untrimmed bounds for viewport overlap before
+	// insetting the endpoints of the two fallback rays.
+	fallbackBounds := bounds
 	if hasImageBounds {
-		if boundsMax.X-boundsMin.X > 6 {
-			boundsMin.X += 3
-			boundsMax.X -= 3
+		if int32(bounds.Max.X-bounds.Min.X) > 6 {
+			fallbackBounds.Min.X += 3
+			fallbackBounds.Max.X -= 3
 		}
-		if boundsMax.Y-boundsMin.Y >= 22 {
-			boundsMin.Y += 11
-			boundsMax.Y -= 11
+		if int32(bounds.Max.Y-bounds.Min.Y) >= 22 {
+			fallbackBounds.Min.Y += 11
+			fallbackBounds.Max.Y -= 11
 		}
 	}
-	if edgesInView == 0 || edgesOutsideView == 0 {
-		return false
+	secondRay := image.Rectangle{Min: viewer}
+	if bounds.Min.X < viewportBounds.Min.X {
+		firstRay.Max = image.Pt(fallbackBounds.Max.X, fallbackBounds.Min.Y)
+		secondRay.Max = fallbackBounds.Max
+	} else if bounds.Max.X > viewportBounds.Max.X {
+		firstRay.Max = fallbackBounds.Min
+		secondRay.Max = image.Pt(fallbackBounds.Min.X, fallbackBounds.Max.Y)
 	}
-	var secondSightRay image.Rectangle
-	secondSightRay.Min = firstSightRay.Min
-	if originalMin.X < vp.Screen.Min.X {
-		firstSightRay.Max.X = boundsMax.X
-		firstSightRay.Max.Y = boundsMin.Y
-		secondSightRay.Max.X = boundsMax.X
-		secondSightRay.Max.Y = boundsMax.Y
-	} else if originalMax.X > vp.Screen.Max.X {
-		firstSightRay.Max.X = boundsMin.X
-		firstSightRay.Max.Y = boundsMin.Y
-		secondSightRay.Max.X = boundsMin.X
-		secondSightRay.Max.Y = boundsMax.Y
+	if bounds.Min.Y < viewportBounds.Min.Y {
+		firstRay.Max = image.Pt(fallbackBounds.Min.X, fallbackBounds.Max.Y)
+		secondRay.Max = fallbackBounds.Max
+	} else if bounds.Max.Y > viewportBounds.Max.Y {
+		firstRay.Max = fallbackBounds.Min
+		secondRay.Max = image.Pt(fallbackBounds.Max.X, fallbackBounds.Min.Y)
 	}
-	if originalMin.Y < vp.Screen.Min.Y {
-		firstSightRay.Max.X = boundsMin.X
-		firstSightRay.Max.Y = boundsMax.Y
-		secondSightRay.Max.X = boundsMax.X
-		secondSightRay.Max.Y = boundsMax.Y
-	} else if originalMax.Y > vp.Screen.Max.Y {
-		firstSightRay.Max.X = boundsMin.X
-		firstSightRay.Max.Y = boundsMin.Y
-		secondSightRay.Max.X = boundsMax.X
-		secondSightRay.Max.Y = boundsMin.Y
+	return !c.sightPolygonIntersectsSegment_4985D1(firstRay) && !c.sightPolygonIntersectsSegment_4985D1(secondRay)
+}
+
+// drawableSightBounds_498645 builds the screen bounds from the circle or box
+// shape and the optional image dimensions. GAME.EXE PE32 file offset 0x098645.
+func drawableSightBounds_498645(drawable *Drawable, screenAnchor ntype.Point32, hasImageBounds bool) image.Rectangle {
+	truncate := server.X87TruncateSignedDWORD419A70
+	elevation := int32(int16(drawable.Elevation)) // MOVSX reads the signed WORD at drawable +0x68.
+	imageWidth := int32(uint16(drawable.ImageBoundsSize))
+	imageHeight := int32(drawable.ImageBoundsSize >> 16)
+	var left, top, right, bottom int32
+	if drawable.Shape.Kind == server.ShapeKindCircle {
+		radius := truncate(drawable.Shape.Circle.Radius)
+		bottom = screenAnchor.Y + radius + elevation - truncate(drawable.ZSizeMin)
+		if hasImageBounds {
+			left = screenAnchor.X - imageWidth/2
+			right = left + imageWidth
+			top = bottom - imageHeight
+		} else {
+			left = screenAnchor.X - radius
+			right = screenAnchor.X + radius
+			top = screenAnchor.Y - radius - truncate(drawable.ZSizeMax)
+		}
+	} else {
+		box := &drawable.Shape.Box
+		bottom = screenAnchor.Y + truncate(box.SouthY) + elevation
+		if hasImageBounds {
+			left = screenAnchor.X - imageWidth/2
+			right = left + imageWidth
+			top = bottom - imageHeight
+		} else {
+			left = screenAnchor.X + truncate(box.WestX)
+			right = screenAnchor.X + truncate(box.EastX)
+			top = screenAnchor.Y + truncate(box.NorthY) - truncate(drawable.ZSizeMax)
+		}
 	}
-	if c.sightPolygonIntersectsSegment(firstSightRay) || c.sightPolygonIntersectsSegment(secondSightRay) {
-		return false
-	}
-	return true
+	return image.Rectangle{Min: image.Pt(int(left), int(top)), Max: image.Pt(int(right), int(bottom))}
 }
 
 func (c *clientSight) forEachSightEdge_498AE0(draw func(start, end image.Point)) {
@@ -782,6 +767,21 @@ func (c *clientSight) forEachSightEdge_498AE0(draw func(start, end image.Point))
 // with the sight polygon, in order from the segment start. GAME.EXE PE32 file
 // offset 0x098C20. An inactive request leaves the previous result buffer intact.
 func (c *clientSight) FindSightCrossings_498C20(segmentStart, segmentEnd *image.Point, enabled int32) int32 {
+	var sequence SightCrossingSequence
+	return c.FindSightCrossingsInSequence_498C20(&sequence, segmentStart, segmentEnd, enabled)
+}
+
+// SightCrossingSequence carries the line coefficients between rays in a
+// single draw pass. GAME.EXE leaves these stack slots intact for vertical
+// rays at 00498CBC and reads them in the fallback path at 00498EE0.
+type SightCrossingSequence struct {
+	slope      float32
+	interceptY int32
+}
+
+// FindSightCrossingsInSequence_498C20 is the sight query used when drawing
+// consecutive rays. Use one sequence per draw pass.
+func (c *clientSight) FindSightCrossingsInSequence_498C20(sequence *SightCrossingSequence, segmentStart, segmentEnd *image.Point, enabled int32) int32 {
 	if segmentStart == nil || segmentEnd == nil || enabled == 0 {
 		return 0
 	}
@@ -793,13 +793,11 @@ func (c *clientSight) FindSightCrossings_498C20(segmentStart, segmentEnd *image.
 	}
 	queryVertical := queryDirection == sightSegmentUp || queryDirection == sightSegmentDown
 	queryHorizontal := queryDirection == sightSegmentLeft || queryDirection == sightSegmentRight
-	var querySlope float32
-	var queryInterceptY int
 	if !queryVertical {
-		querySlope = float32(float64(queryEnd.Y-queryStart.Y) / float64(queryEnd.X-queryStart.X))
-		queryStartSlopeProduct := float32(float64(queryStart.X) * float64(querySlope))
-		queryInterceptY = queryStart.Y - int(queryStartSlopeProduct)
+		sequence.slope = sightSegmentSlope_498C87(queryStart, queryEnd)
+		sequence.interceptY = int32(queryStart.Y) - sightSlopeOffset_498CA0(queryStart.X, sequence.slope)
 	}
+	querySlope, queryInterceptY := sequence.slope, sequence.interceptY
 
 	vertexCount := c.sightPointCount_6FD94C
 	for edgeIndex := 0; edgeIndex < vertexCount; edgeIndex++ {
@@ -831,13 +829,11 @@ func (c *clientSight) FindSightCrossings_498C20(segmentStart, segmentEnd *image.
 				// GAME.EXE 00499031 takes Y from the query start's X.
 				crossing.Y = queryStart.X
 			} else {
-				querySlopeProduct := float32(float64(edgeStart.X) * float64(querySlope))
-				crossing.Y = queryInterceptY + int(querySlopeProduct)
+				crossing.Y = int(queryInterceptY + sightSlopeOffset_498CA0(edgeStart.X, querySlope))
 			}
 		} else {
-			edgeSlope := float32(float64(edgeEnd.Y-edgeStart.Y) / float64(edgeEnd.X-edgeStart.X))
-			edgeStartSlopeProduct := float32(float64(edgeStart.X) * float64(edgeSlope))
-			edgeInterceptY := edgeStart.Y - int(edgeStartSlopeProduct)
+			edgeSlope := sightSegmentSlope_498C87(edgeStart, edgeEnd)
+			edgeInterceptY := int32(edgeStart.Y) - sightSlopeOffset_498CA0(edgeStart.X, edgeSlope)
 			edgeHorizontal := edgeStart.Y == edgeEnd.Y
 			if queryVertical {
 				verticalCrossing := image.Point{X: queryStart.X}
@@ -845,8 +841,7 @@ func (c *clientSight) FindSightCrossings_498C20(segmentStart, segmentEnd *image.
 					// GAME.EXE 00498E7F takes Y from the edge start's X.
 					verticalCrossing.Y = edgeStart.X
 				} else {
-					edgeSlopeProduct := float32(float64(queryStart.X) * float64(edgeSlope))
-					verticalCrossing.Y = edgeInterceptY + int(edgeSlopeProduct)
+					verticalCrossing.Y = int(edgeInterceptY + sightSlopeOffset_498CA0(queryStart.X, edgeSlope))
 				}
 				if segmentBoundsContain_499160(verticalCrossing, edgeStart, edgeEnd) &&
 					segmentBoundsContain_499160(verticalCrossing, queryStart, queryEnd) {
@@ -858,16 +853,18 @@ func (c *clientSight) FindSightCrossings_498C20(segmentStart, segmentEnd *image.
 				if edgeHorizontal {
 					continue
 				}
-				crossingX := float32(float64(queryInterceptY-edgeInterceptY) / float64(edgeSlope))
-				crossing = image.Point{X: int(crossingX), Y: queryStart.Y}
+				crossing.X = int(sightIntersectionQuotient_498F12(float64(queryInterceptY-edgeInterceptY), float64(edgeSlope)))
+				crossing.Y = queryStart.Y
 			} else {
 				if querySlope == edgeSlope {
 					continue
 				}
-				interceptDelta := float32(float64(queryInterceptY - edgeInterceptY))
-				slopeDelta := edgeSlope - querySlope
-				crossing.X = int(interceptDelta / slopeDelta)
-				crossing.Y = edgeInterceptY + int(interceptDelta*edgeSlope/slopeDelta)
+				interceptDelta := float64(legacycrt.Float32TowardZero(float64(queryInterceptY - edgeInterceptY)))
+				slopeDifference := legacycrt.Add53TowardZero(float64(edgeSlope), -float64(querySlope))
+				slopeDelta := float64(legacycrt.Float32TowardZero(slopeDifference))
+				crossing.X = int(sightIntersectionQuotient_498F12(interceptDelta, slopeDelta))
+				yOffset := sightIntersectionQuotient_498F12(interceptDelta*float64(edgeSlope), slopeDelta)
+				crossing.Y = int(edgeInterceptY + yOffset)
 			}
 		}
 		if segmentBoundsContain_499160(crossing, edgeStart, edgeEnd) &&
@@ -878,6 +875,28 @@ func (c *clientSight) FindSightCrossings_498C20(segmentStart, segmentEnd *image.
 
 	c.sortSightCrossingsByDistance_4991E0(queryStart)
 	return int32(c.sightCrossingCount_6FD940)
+}
+
+// sightSegmentSlope_498C87 computes and stores the slope for a nonvertical
+// segment. GAME.EXE uses signed DWORD deltas at 0x098C87 and 0x098DDA.
+func sightSegmentSlope_498C87(start, end image.Point) float32 {
+	deltaX := int32(end.X) - int32(start.X)
+	deltaY := int32(end.Y) - int32(start.Y)
+	return legacycrt.Float32TowardZero(legacycrt.Div53TowardZero(float64(deltaY), float64(deltaX)))
+}
+
+// sightSlopeOffset_498CA0 multiplies a screen column by the stored slope
+// and calls the signed DWORD conversion. GAME.EXE PE32 file offset 0x098CA0.
+func sightSlopeOffset_498CA0(screenX int, slope float32) int32 {
+	product := legacycrt.Mul53TowardZero(float64(int32(screenX)), float64(slope))
+	return server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(product))
+}
+
+// sightIntersectionQuotient_498F12 stores the quotient before converting it
+// to a signed DWORD. GAME.EXE PE32 file offset 0x098F12.
+func sightIntersectionQuotient_498F12(numerator, denominator float64) int32 {
+	quotient := legacycrt.Div53TowardZero(numerator, denominator)
+	return server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(quotient))
 }
 
 // SightContainsPoint_4992B0 tests the parity of crossings to the right of a screen point.
@@ -892,9 +911,12 @@ func (c *clientSight) SightContainsPoint_4992B0(screenX, screenY int) int {
 	for vertexIndex := 0; vertexIndex < vertexCount; vertexIndex++ {
 		edgeEnd := c.sightPoints_6FA438[vertexIndex]
 		if (edgeStart.Y > screenY) != (edgeEnd.Y > screenY) {
-			// GAME.EXE 0049930F evaluates the integer quotient from the edge end.
-			crossingX := edgeEnd.X + (screenY-edgeEnd.Y)*(edgeStart.X-edgeEnd.X)/(edgeStart.Y-edgeEnd.Y)
-			if screenX < crossingX {
+			// GAME.EXE 0049930F divides the signed low DWORD of the product.
+			xDelta := int32(edgeStart.X) - int32(edgeEnd.X)
+			yDelta := int32(edgeStart.Y) - int32(edgeEnd.Y)
+			rowOffset := int32(screenY) - int32(edgeEnd.Y)
+			crossingX := int32(edgeEnd.X) + rowOffset*xDelta/yDelta
+			if int32(screenX) < crossingX {
 				crossingParity ^= 1
 			}
 		}
@@ -1412,11 +1434,9 @@ func (c *clientSight) SightCrossingAt_499290(crossingIndex int) image.Point {
 func (c *clientSight) sortSightCrossingsByDistance_4991E0(queryStart image.Point) {
 	crossingCount := c.sightCrossingCount_6FD940
 	for nearestIndex := 0; nearestIndex < crossingCount; nearestIndex++ {
-		nearestOffset := c.sightCrossings_6FC438[nearestIndex].Sub(queryStart)
-		nearestDistanceSquared := nearestOffset.X*nearestOffset.X + nearestOffset.Y*nearestOffset.Y
+		nearestDistanceSquared := sightCrossingDistanceSquared_499205(c.sightCrossings_6FC438[nearestIndex], queryStart)
 		for candidateIndex := nearestIndex + 1; candidateIndex < crossingCount; candidateIndex++ {
-			candidateOffset := c.sightCrossings_6FC438[candidateIndex].Sub(queryStart)
-			candidateDistanceSquared := candidateOffset.X*candidateOffset.X + candidateOffset.Y*candidateOffset.Y
+			candidateDistanceSquared := sightCrossingDistanceSquared_499205(c.sightCrossings_6FC438[candidateIndex], queryStart)
 			if candidateDistanceSquared < nearestDistanceSquared {
 				nearestDistanceSquared = candidateDistanceSquared
 				c.sightCrossings_6FC438[nearestIndex], c.sightCrossings_6FC438[candidateIndex] =
@@ -1424,6 +1444,14 @@ func (c *clientSight) sortSightCrossingsByDistance_4991E0(queryStart image.Point
 			}
 		}
 	}
+}
+
+// sightCrossingDistanceSquared_499205 returns the signed DWORD sorting key.
+// GAME.EXE PE32 file offset 0x099205.
+func sightCrossingDistanceSquared_499205(crossing, queryStart image.Point) int32 {
+	deltaX := int32(crossing.X) - int32(queryStart.X)
+	deltaY := int32(crossing.Y) - int32(queryStart.Y)
+	return deltaX*deltaX + deltaY*deltaY
 }
 
 const (
@@ -1705,36 +1733,40 @@ func (c *clientSight) splitSightSpanAroundOccluder_4983E8(occluded, occluder *Si
 }
 
 // sightSegmentsIntersect_427C80 treats each rectangle's Min and Max as
-// ordered segment endpoints. GAME.EXE PE32 file offset 0x027C80.
+// ordered segment endpoints and evaluates its products in signed DWORDs.
+// GAME.EXE PE32 file offset 0x027C80.
 func sightSegmentsIntersect_427C80(firstSegment, secondSegment image.Rectangle) bool {
-	firstStart, firstEnd := firstSegment.Min, firstSegment.Max
-	secondStart, secondEnd := secondSegment.Min, secondSegment.Max
-	firstDelta := firstEnd.Sub(firstStart)
-	secondReverseDelta := secondStart.Sub(secondEnd)
+	signedPoint := func(point image.Point) ntype.Point32 {
+		return ntype.Point32{X: int32(point.X), Y: int32(point.Y)}
+	}
+	firstStart, firstEnd := signedPoint(firstSegment.Min), signedPoint(firstSegment.Max)
+	secondStart, secondEnd := signedPoint(secondSegment.Min), signedPoint(secondSegment.Max)
+	firstDeltaX, firstDeltaY := firstEnd.X-firstStart.X, firstEnd.Y-firstStart.Y
+	secondReverseDeltaX, secondReverseDeltaY := secondStart.X-secondEnd.X, secondStart.Y-secondEnd.Y
 	firstMinX, firstMaxX := firstStart.X, firstEnd.X
 	firstMinY, firstMaxY := firstStart.Y, firstEnd.Y
 	secondMinX, secondMaxX := secondStart.X, secondEnd.X
 	secondMinY, secondMaxY := secondStart.Y, secondEnd.Y
-	if firstDelta.X < 0 {
+	if firstDeltaX < 0 {
 		firstMinX, firstMaxX = firstMaxX, firstMinX
 	}
-	if firstDelta.Y < 0 {
+	if firstDeltaY < 0 {
 		firstMinY, firstMaxY = firstMaxY, firstMinY
 	}
-	if secondReverseDelta.X > 0 {
+	if secondReverseDeltaX > 0 {
 		secondMinX, secondMaxX = secondMaxX, secondMinX
 	}
-	if secondReverseDelta.Y > 0 {
+	if secondReverseDeltaY > 0 {
 		secondMinY, secondMaxY = secondMaxY, secondMinY
 	}
 	if firstMaxX < secondMinX || secondMaxX < firstMinX || firstMaxY < secondMinY || secondMaxY < firstMinY {
 		return false
 	}
 
-	relativeStart := firstStart.Sub(secondStart)
-	determinant := secondReverseDelta.X*firstDelta.Y - firstDelta.X*secondReverseDelta.Y
-	firstCrossProduct := secondReverseDelta.Y*relativeStart.X - secondReverseDelta.X*relativeStart.Y
-	secondCrossProduct := firstDelta.X*relativeStart.Y - firstDelta.Y*relativeStart.X
+	startDeltaX, startDeltaY := firstStart.X-secondStart.X, firstStart.Y-secondStart.Y
+	determinant := secondReverseDeltaX*firstDeltaY - firstDeltaX*secondReverseDeltaY
+	firstCrossProduct := secondReverseDeltaY*startDeltaX - secondReverseDeltaX*startDeltaY
+	secondCrossProduct := firstDeltaX*startDeltaY - firstDeltaY*startDeltaX
 	lowerBound, upperBound := min(0, determinant), max(0, determinant)
 	return firstCrossProduct >= lowerBound && firstCrossProduct <= upperBound &&
 		secondCrossProduct >= lowerBound && secondCrossProduct <= upperBound

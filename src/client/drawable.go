@@ -700,7 +700,7 @@ type Drawable struct {
 	Shape                        server.Shape      // PE32 +0x02C. Cursor shape at 00477185 and selection ring at 0047747D.
 	ZSizeMin                     float32           // PE32 +0x060. Lower height bound used at 00477162 and 004BC0BA.
 	ZSizeMax                     float32           // PE32 +0x064. Upper height bound used at 00477147 and 004BC0B7.
-	Elevation                    uint16            // PE32 +0x068. Signed elevation bits from 004916BE and 00491712, read at 004BC0B3.
+	Elevation                    uint16            // PE32 +0x068. Signed elevation bits from 004916BE and 00491712, sign-extended at 00498685 and 004BC0B3.
 	SpriteZOffset                uint16            // PE32 +0x06A. Signed draw offset copied from the thing at 0044D114 and applied at 004C4855.
 	TypeIDVal                    uint32            // PE32 +0x06C. Thing type index used by the glyph access check at 0057B42D.
 	ObjClass                     object.Class      // PE32 +0x070. Class mask passed to the pickup check at 0057B4AA.
@@ -738,7 +738,7 @@ type Drawable struct {
 	AnimationDirection           byte           // PE32 +0x129. Facing index in the nine-slot vector, stored by 0048EF19 and 0048EF23.
 	Weight                       byte           // 74, 298
 	AngleOrIdleState             byte           // PE32 +0x12B. Door or particle angle. 004BC4D7 reads the monster's idle look target.
-	DrawFuncPtr                  unsafe.Pointer // 75, 300, (*DrawFuncPtr)(uint32_t*, nox_drawable*) same as CObjectType->draw_func
+	DrawFuncPtr                  unsafe.Pointer // PE32 +0x12C. Sprite draw callback checked at 004984BB, copied from the drawable type.
 	DrawData                     unsafe.Pointer // PE32 +0x130. Registered draw record read at 004BC197 and 004BC704.
 	AnimationFrame               uint32         // PE32 +0x134. Frame index written by GAME.EXE 0045ABAC.
 	PreviousAnimationFrame       uint32         // PE32 +0x138. Previous index saved by 0045ABA6.

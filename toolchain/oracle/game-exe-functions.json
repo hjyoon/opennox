@@ -1645,6 +1645,13 @@
       "purpose": "clears the joined client's round-end flag strictly after 10000 ms and rechecks the flag before drawing"
     },
     {
+      "name": "nox_draw_getViewport_437250",
+      "address": "0x00437250",
+      "size": 6,
+      "sha256": "5ed6bee719b37b1dc7f27017a0096424d282ed4097010e6d3bff67ef5ef5d73d",
+      "purpose": "Returns the PE32 viewport at 0069A5D0 used by the original drawable sight query. PE32 file offset 0x037250."
+    },
+    {
       "name": "nox_client_refreshServerList_4378B0",
       "address": "0x004378B0",
       "size": 262,
@@ -3724,11 +3731,116 @@
       "purpose": "Splits the incoming record around the nearer or equally distant visible interval and queues the upper fragment. PE32 file offset 0x98438."
     },
     {
+      "name": "DrawableInSight_4984B0",
+      "address": "0x004984B0",
+      "size": 1252,
+      "sha256": "fc1504a458db9fd55f3613db334b7f6f9ed7ee47a9be721906d094fe17624229",
+      "purpose": "Checks the draw callback, local drawable, doors and shadow flag, then tests the ground and visible-side corner rays. PE32 file offset 0x0984B0."
+    },
+    {
+      "name": "sightPolygonIntersectsSegment_4985D1",
+      "address": "0x004985D1",
+      "size": 103,
+      "sha256": "8e2a720b726cf9e3f0a23e134cda085d97d16cf2e992b40fff238cfe0ef1e116",
+      "purpose": "Walks the closed polygon starting at the final vertex and tests each ordered edge with 00427C80. PE32 file offset 0x0985D1."
+    },
+    {
+      "name": "drawableSightBounds_498645",
+      "address": "0x00498645",
+      "size": 349,
+      "sha256": "dfdbd2a877ee2c1ab434bf2ccdd7c2a1733f778b8c31521f883734c0940c0250",
+      "purpose": "Builds the screen bounds from the shape and image header. Sign-extends drawable elevation at +0x68 and truncates the shape dimensions through 00419A70. PE32 file offset 0x098645."
+    },
+    {
+      "name": "drawableSightCornerRays_4987A2",
+      "address": "0x004987A2",
+      "size": 300,
+      "sha256": "4dd867ff766fea4646b87cee9bece69f3042cf72ef57f5fe78768240bdcb902e",
+      "purpose": "Counts the four untrimmed bounds within the inclusive viewport, then applies image insets of 3 horizontal and 11 vertical pixels and chooses the visible-side endpoints. Vertical clipping takes priority. PE32 file offset 0x0987A2."
+    },
+    {
       "name": "mergeCollinearSightEdges_4989A0",
       "address": "0x004989A0",
       "size": 308,
       "sha256": "1d9030b47549b5aa99ca8c3296dac60525bc122e49898fa16d4b28e6a849682f",
       "purpose": "Compacts collinear vertices of the same edge kind and copies the last source id and point to the retained position. PE32 file offset 0x0989A0."
+    },
+    {
+      "name": "FindSightCrossings_498C20",
+      "address": "0x00498C20",
+      "size": 1185,
+      "sha256": "143470663fdf4f13cd201df0df5922bb6f841519ea6dedf6f039a2009389657b",
+      "purpose": "Collects ordered sight polygon crossings for a screen segment. Keeps the axis-specific endpoint selections and the same-pass reuse of the previous line coefficients on the vertical fallback. PE32 file offset 0x098C20."
+    },
+    {
+      "name": "sightSegmentSlope_498C87",
+      "address": "0x00498C87",
+      "size": 25,
+      "sha256": "8acf7fa0369fd611345ed5a621f124d013eb26addfbf254cd3725203c9b17dd2",
+      "purpose": "Loads signed DWORD segment deltas and stores their x87 quotient as binary32. The edge calculation uses the same sequence at 00498DDA. PE32 file offset 0x098C87."
+    },
+    {
+      "name": "sightSlopeOffset_498CA0",
+      "address": "0x00498CA0",
+      "size": 16,
+      "sha256": "9fca60a83a3bdf197040af9c8aaf3bdaeeaa751f86bbc615831ca23434f3b9bb",
+      "purpose": "Multiplies a signed screen column by the stored slope and calls 00419A70 after the binary32 store. PE32 file offset 0x098CA0."
+    },
+    {
+      "name": "sightIntersectionQuotient_498F12",
+      "address": "0x00498F12",
+      "size": 16,
+      "sha256": "bb5f649eae04e82302cafcabc9b9a2e9b038ad97f668a8a4f197cf65fb0be331",
+      "purpose": "Divides the stored intercept delta by the slope delta, stores the quotient as binary32 and truncates it through 00419A70. PE32 file offset 0x098F12."
+    },
+    {
+      "name": "segmentDirectionBits_4990D0",
+      "address": "0x004990D0",
+      "size": 87,
+      "sha256": "157c0ab156ac97dc0cd98f0995ae16349c20d6f73fde04ff9c6c70f71943dd94",
+      "purpose": "Returns one signed travel bit per axis in the low byte. PE32 file offset 0x0990D0."
+    },
+    {
+      "name": "appendSightCrossing_499130",
+      "address": "0x00499130",
+      "size": 40,
+      "sha256": "366a9939e964d77f15aed74fe045cab3969385dc0a7e5b9b933192ed374b2661",
+      "purpose": "Writes a signed point into the 32-entry crossing table at 006FC438 and advances its count. PE32 file offset 0x099130."
+    },
+    {
+      "name": "segmentBoundsContain_499160",
+      "address": "0x00499160",
+      "size": 117,
+      "sha256": "9663e84e19d33c865f0745f58517e9ba6ccd9f443fd97a8a7d18ca6f8b46c85f",
+      "purpose": "Tests inclusive ordered-segment X and Y bounds. PE32 file offset 0x099160."
+    },
+    {
+      "name": "sortSightCrossingsByDistance_4991E0",
+      "address": "0x004991E0",
+      "size": 169,
+      "sha256": "17e3370a5b2496d26179c0758c0b5144f3d9399b5abba3533b991c4cb63c7e26",
+      "purpose": "Swaps each nearer crossing into the current slot immediately using the signed DWORD squared-distance key. Ties leave the current slot in place. PE32 file offset 0x0991E0."
+    },
+    {
+      "name": "sightCrossingDistanceSquared_499205",
+      "address": "0x00499205",
+      "size": 24,
+      "sha256": "4901e8d5acfd67f4e56e11c0c7e299e3eafa419dcb1fada11cdd760ad348792e",
+      "purpose": "Uses signed DWORD deltas, multiply and add for the ordered crossing key. PE32 file offset 0x099205."
+    },
+    {
+      "name": "SightCrossingAt_499290",
+      "address": "0x00499290",
+      "size": 19,
+      "sha256": "2f15d106d8dc1febc7b94c711948e71570f803381a4c8737e745d320c3de62c1",
+      "purpose": "Reads the requested signed X and Y coordinates into EAX and EDX from 006FC438. PE32 file offset 0x099290."
+    },
+    {
+      "name": "SightContainsPoint_4992B0",
+      "address": "0x004992B0",
+      "size": 171,
+      "sha256": "e83f7c37761e5f920688fb17d4bd52313152e6a035106c6dcf091dbcbaef04d3",
+      "purpose": "Tests the parity of the polygon edges crossing the row to the right of a point. Uses the signed low DWORD product before IDIV. PE32 file offset 0x0992B0."
     },
     {
       "name": "original_mana_bomb_spawn_499520",
@@ -4653,6 +4765,34 @@
       "size": 272,
       "sha256": "1631274c9b698705cbf929779e80a383161952cfc84ab8a532b8d54b1248d08f",
       "purpose": "the in-game input-config key-capture modal callback with its PE32 switch tables and alignment"
+    },
+    {
+      "name": "enqueueSentryRay_4C5020",
+      "address": "0x004C5020",
+      "size": 41,
+      "sha256": "290220083be2bd8a1a13fa779aa6739f0a005cd8c4a2eb9df931ccd3be374d29",
+      "purpose": "Queues two packed unsigned screen-independent world endpoints from a packet until 32 rays are buffered. PE32 file offset 0x0C5020."
+    },
+    {
+      "name": "ClearSentryRays4C5050",
+      "address": "0x004C5050",
+      "size": 11,
+      "sha256": "7309923c35464574802d9c7c01b9cbd8c7e79a6077ff509a880194e9bb88b2b5",
+      "purpose": "Clears the ray count at 007170DC. PE32 file offset 0x0C5050."
+    },
+    {
+      "name": "drawSentryRays4C5060",
+      "address": "0x004C5060",
+      "size": 367,
+      "sha256": "a9ff79bee9f53cfe9400da3b11ca29c881cf63d430070a4c6907bc597e48b935",
+      "purpose": "Translates the packed endpoints, calls the containment and crossing queries, and alternates visible intervals across ordered crossings. Drives consecutive rays through the same native call site. PE32 file offset 0x0C5060."
+    },
+    {
+      "name": "drawSentryRaySegment4C51D0",
+      "address": "0x004C51D0",
+      "size": 263,
+      "sha256": "dc121f0afb4440f3d796196a64f649a74a5a3663b76def89a59b97bc18ed2d96",
+      "purpose": "Emits the ground trace, raised beam and border strokes with the original colors, alpha and orientation. PE32 file offset 0x0C51D0."
     },
     {
       "name": "nox_xxx_abilGetError_4FB0B0_magic_plyrspel_call_4C9D38",
@@ -23637,6 +23777,13 @@
       "size": 206,
       "sha256": "7e51e1bf037b1b1ce0c8bc77333ebae4804ca1b1096a85df91cacf04be53a8c7",
       "purpose": "Solves the intersection using the PE32 x87 control word. The start Y delta stays in the register for the numerator, and the zero or unordered test uses the retained determinant before division by its binary32 copy. PE32 file offset 0x0278B0."
+    },
+    {
+      "name": "sightSegmentsIntersect_427C80",
+      "address": "0x00427C80",
+      "size": 354,
+      "sha256": "c207d4b2e7cb7df78db19f951294a44d528561b4f6d5095793320f52eed67120",
+      "purpose": "Tests two ordered screen segments using signed DWORD deltas, inclusive bounds and determinant products. PE32 file offset 0x027C80."
     },
     {
       "name": "original_complete_point_segment_projection_427DF0",

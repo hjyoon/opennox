@@ -280,6 +280,20 @@
       "purpose": "the exact three NOP bytes separating item-enchantment tooltip lookup from the debug assertion stub at 004134C0"
     },
     {
+      "name": "writeReplayLogicIndex_415F30",
+      "address": "0x00415F30",
+      "size": 21,
+      "sha256": "4dbfa73991ffafbd6c3270c46ee4a632b4252e0e4fb206f69f780187fa80e8bc",
+      "purpose": "Writes the four-byte logic RNG table index at original address 0062EFD0. PE32 file offset 0x15F30."
+    },
+    {
+      "name": "readReplayLogicIndex_415F50",
+      "address": "0x00415F50",
+      "size": 21,
+      "sha256": "858e01845c3f25d9b39a4894c8e9d67048e61f9ea03d58f0d9a52ba30920f3bf",
+      "purpose": "Restores the same four-byte logic RNG table index from the prelude. PE32 file offset 0x15F50."
+    },
+    {
       "name": "original_native_melee_532130_complete_415FA0",
       "address": "0x00415FA0",
       "size": 67,
@@ -4522,6 +4536,20 @@
       "purpose": "Close a valid recording handle, restore its sentinel, and clear the recording engine flag."
     },
     {
+      "name": "recordReplayConsoleCommand_4D33E0",
+      "address": "0x004D33E0",
+      "size": 102,
+      "sha256": "4d853aa9f1108f8af513aabcfa8593b890c5db656cb99265fe27b614bbc2dcf0",
+      "purpose": "The original writes the simulation frame, console opcode, code unit count and UTF-16 command. PE32 file offset 0xD33E0."
+    },
+    {
+      "name": "recordReplayClientPacket_4D3450",
+      "address": "0x004D3450",
+      "size": 111,
+      "sha256": "91db5cf1df14c792370455f7d5ebe2af5d6343e4eb0e4000f9623551548bc19e",
+      "purpose": "Writes the frame, packet opcode, slot byte from Player +0x810, DWORD byte length and unchanged payload. PE32 file offset 0xD3450."
+    },
+    {
       "name": "openReplayPlayback_4D34C0",
       "address": "0x004D34C0",
       "size": 105,
@@ -4538,9 +4566,37 @@
     {
       "name": "playReplayFrame_4D3580",
       "address": "0x004D3580",
-      "size": 736,
-      "sha256": "9e82b27ca509c7ab77c9eb5705b64a616ecbbb9c6013d4d0fbf6e555c6330b51",
-      "purpose": "Decode records at the matching simulation frame and dispatch packet, map-start, console and exit opcodes. Includes the four dispatch entries."
+      "size": 720,
+      "sha256": "af3fa5d13638bbd378598047ea64277c9e36595004a38aad0a872530087ec460",
+      "purpose": "Decode records at the matching simulation frame and dispatch packet, map-start, console and exit opcodes. The dispatch table begins at 004D3850."
+    },
+    {
+      "name": "dispatchReplayFrame_4D359E",
+      "address": "0x004D359E",
+      "size": 166,
+      "sha256": "19372e480a3b8d0e3bf04efd43938c38e3034405ce739827632f99bf1b551fc1",
+      "purpose": "Reads the frame and opcode independently, then dispatches only when the cached frame equals the current frame. PE32 file offset 0xD359E."
+    },
+    {
+      "name": "applyRecordedClientPacket_4D3644",
+      "address": "0x004D3644",
+      "size": 102,
+      "sha256": "81ba8d79c2deb7aaa4f25508d3bde2ebee7162e64363c0e70f406e6708d757ec",
+      "purpose": "Defers the packet on the console pass. The packet pass supplies the original slot, length and bytes to 0051BAD0. PE32 file offset 0xD3644."
+    },
+    {
+      "name": "readFollowingReplayHeader_4D37C6",
+      "address": "0x004D37C6",
+      "size": 103,
+      "sha256": "4e7f4e60ab42e36f4711da86759311da7e08a8f270c7761f8d463d793569af5f",
+      "purpose": "Reads and caches the next frame and opcode, with separate readiness flags at 0074E750 and 0074E754. PE32 file offset 0xD37C6."
+    },
+    {
+      "name": "syncReplayPlayerOptions_4D3860",
+      "address": "0x004D3860",
+      "size": 105,
+      "sha256": "2cc3c3233b0c85e93926479a968190b631d97f588862517a4dca5e70ff97dca7",
+      "purpose": "Records or reads a four-byte logic RNG index followed by a 153-byte player-options record. Recording takes precedence when both handles and flags are active. PE32 file offset 0xD3860."
     },
     {
       "name": "prepareReplayMapStart_4D38D0",
@@ -29477,6 +29533,14 @@
       "size": 6,
       "sha256": "b999e7482a52eaa0da2171017a33431f61ab1f6c5c3785ebd37997d379460549",
       "purpose": "Unchanged original Mimic NUL literal passed by534840 to actual4E3AA0; dictionary4E3830 is the sole declared boundary."
+    },
+    {
+      "name": "replayFrameDispatchTable_4D3850",
+      "address": "0x004D3850",
+      "size": 16,
+      "sha256": "701ec9ccd94efefb22c59fd97685dd3b27e958bfe664118212219f6230421777",
+      "purpose": "Four original PE32 pointers in opcode order: client packet, map start, console command and session end. PE32 file offset 0xD3850.",
+      "executable_section": true
     },
     {
       "name": "original_monster_pop_attacks_jump_table_5471f4",

@@ -392,7 +392,7 @@ func TestClientInputFramingActualServerFIFOAndAdmissionR273(t *testing.T) {
 		var drained []byte
 		s.NetList.HandlePacketsA(server.HostPlayerIndex, netlist.Kind0, func(data []byte) {
 			drained = bytes.Clone(data)
-			if !s.onPacketRaw(server.HostPlayerIndex, data) {
+			if !s.processClientPacket_51BAD0(server.HostPlayerIndex, data) {
 				t.Fatalf("actual server rejected producer wire: %x", data)
 			}
 		})

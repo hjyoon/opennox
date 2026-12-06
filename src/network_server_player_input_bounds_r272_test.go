@@ -76,10 +76,10 @@ func TestServerRawPlayerInputBoundsR272(t *testing.T) {
 		t.Helper()
 		defer func() {
 			if fault := recover(); fault != nil {
-				t.Fatalf("actual onPacketRaw panicked for %x: %v", packet, fault)
+				t.Fatalf("client packet processing panicked for %x: %v", packet, fault)
 			}
 		}()
-		return s.onPacketRaw(index, packet)
+		return s.processClientPacket_51BAD0(index, packet)
 	}
 	guard := func(wire []byte) ([]byte, []byte) {
 		allocation := bytes.Repeat([]byte{0xa5}, 16+len(wire)+512)

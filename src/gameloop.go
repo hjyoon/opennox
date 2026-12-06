@@ -802,9 +802,9 @@ func CONNECT_OR_HOST() error {
 	popts.Info = *info
 
 	if noxflags.HasGame(noxflags.GameHost) {
-		if err := nox_xxx_replay_4D3860(&popts); err != nil {
+		if err := noxServer.syncReplayPlayerOptions_4D3860(&popts); err != nil {
 			CONNECT_RESULT_FAIL(err)
-			return fmt.Errorf("nox_xxx_replay_4D3860: %w", err)
+			return fmt.Errorf("sync replay player options: %w", err)
 		}
 		if !isDedicatedServer {
 			legacy.ClientSetPlayerNetCode(noxServer.newPlayer(server.HostPlayerIndex, &popts))

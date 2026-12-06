@@ -22,62 +22,58 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func (s *Server) onPacket(ind ntype.PlayerInd, data []byte) bool {
-	cdata, cfree := alloc.Make([]byte{}, len(data))
-	defer cfree()
-	return s.onPacketRaw(ind, cdata)
-}
-
-func (s *Server) onPacketRaw(pli ntype.PlayerInd, data []byte) bool {
-	pl := s.Players.ByInd(pli)
-	if len(data) == 0 {
-		if pl != nil {
-			pl.LastPacketFrame = s.Frame()
+// processClientPacket_51BAD0 dispatches input from a client, the local host or
+// the replay stream. GAME.EXE PE32 file offset 0x11BAD0.
+func (s *Server) processClientPacket_51BAD0(playerIndex ntype.PlayerInd, packet []byte) bool {
+	player := s.Players.ByInd(playerIndex)
+	if len(packet) == 0 {
+		if player != nil {
+			player.LastPacketFrame = s.Frame()
 		}
 		return true
 	}
 	if noxflags.HasEngine(noxflags.EngineReplayWrite) {
-		s.nox_xxx_replayWriteMSgMB(pl, data)
+		s.recordReplayClientPacket_4D3450(player, packet)
 	}
-	op := netmsg.Op(data[0])
-	switch op {
-	case 0x20:
-		if s.newPlayerFromPacket(pli, data[1:]) == 0 {
-			s.NetStr.ConnByPlayerInd(pli).SendServerClose()
+	opcode := netmsg.Op(packet[0])
+	switch opcode {
+	case netmsg.MSG_CLIENT_ACCEPT:
+		if s.newPlayerFromPacket(playerIndex, packet[1:]) == 0 {
+			s.NetStr.ConnByPlayerInd(playerIndex).SendServerClose()
 		}
 		return true
-	case 0x22:
-		legacy.ReleaseDisconnectedPlayer_4DE7C0(pli)
+	case netmsg.MSG_CLIENT_CLOSE_ACK:
+		legacy.ReleaseDisconnectedPlayer_4DE7C0(playerIndex)
 		return true
-	case 0x25:
-		if pl != nil {
-			pl.LastPacketFrame = s.Frame()
+	case netmsg.MSG_CODE37: // 0051CE77 refreshes the receive frame without a unit.
+		if player != nil {
+			player.LastPacketFrame = s.Frame()
 		}
 		return true
 	}
-	if pl == nil {
+	if player == nil {
 		return true
 	}
-	u := pl.PlayerUnit
-	if u == nil {
+	unit := player.PlayerUnit
+	if unit == nil {
 		return true
 	}
-	for len(data) > 0 {
-		op = netmsg.Op(data[0])
-		n, ok := s.onPacketOp(pli, op, data, pl, u)
+	for len(packet) > 0 {
+		opcode = netmsg.Op(packet[0])
+		consumed, ok := s.onPacketOp(playerIndex, opcode, packet, player, unit)
 		if !ok {
-			netstr.Log.Printf("SERVER: ERR: op=%d (%s) [%d:???]\n%02x %x", int(op), op.String(), op.Len(), data[0], data[1:])
+			netstr.Log.Printf("SERVER: ERR: op=%d (%s) [%d:???]\n%02x %x", int(opcode), opcode.String(), opcode.Len(), packet[0], packet[1:])
 			return false
 		}
-		if s.NetStr.Debug && n != 0 {
-			netstr.Log.Printf("SERVER: op=%d (%s) [%d:%d]\n%02x %x", int(op), op.String(), int(n)-1, op.Len(), data[0], data[1:])
+		if s.NetStr.Debug && consumed != 0 {
+			netstr.Log.Printf("SERVER: op=%d (%s) [%d:%d]\n%02x %x", int(opcode), opcode.String(), consumed-1, opcode.Len(), packet[0], packet[1:])
 		}
-		if n > len(data) {
-			panic(fmt.Errorf("incorrect length returned for op: %v", op))
+		if consumed > len(packet) {
+			panic(fmt.Errorf("incorrect length returned for op: %v", opcode))
 		}
-		data = data[n:]
+		packet = packet[consumed:]
 	}
-	pl.LastPacketFrame = s.Frame()
+	player.LastPacketFrame = s.Frame()
 	return true
 }
 

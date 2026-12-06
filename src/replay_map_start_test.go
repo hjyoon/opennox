@@ -64,7 +64,7 @@ func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 			stream := bytes.NewReader(record)
 			replay.playbackReader = stream
 			replay.openError = nil
-			replay.headerReady = false
+			replay.playbackHeaderReady = false
 			legacy.SetCurrentMapFilename_409D70("estate.map")
 			gameServer.SetFrame(recordedFrame - 1)
 			if err := gameServer.prepareReplayMapStart_4D38D0(); err != nil {
@@ -87,7 +87,7 @@ func TestReplayMapStartRecordAndScheduling(t *testing.T) {
 			if got := legacy.CurrentMapFilename_409B30(); got != wantMap {
 				t.Fatalf("map at recorded frame = %q, want %q", got, wantMap)
 			}
-			if stream.Len() != 0 || replay.headerReady != fixture.following ||
+			if stream.Len() != 0 || replay.playbackHeaderReady != fixture.following ||
 				(fixture.following && replay.playbackFrame_74E74C != recordedFrame+1) {
 				t.Fatal("playback did not stop at the next record boundary")
 			}

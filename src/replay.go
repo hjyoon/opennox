@@ -19,10 +19,10 @@ import (
 )
 
 const (
-	replayOpMsg        = 1
-	replayOpMapStart   = 2 // GAME.EXE reads this opcode from 005B733A.
-	replayOpConsole    = 3
-	replayOpSessionEnd = 4 // GAME.EXE 004D37AE exits gameplay on the packet pass.
+	replayOpClientPacket   = 1 // GAME.EXE reads this opcode from 005B7339.
+	replayOpMapStart       = 2 // GAME.EXE reads this opcode from 005B733A.
+	replayOpConsoleCommand = 3 // GAME.EXE reads this opcode from 005B7338.
+	replayOpSessionEnd     = 4 // GAME.EXE reads this opcode from 005B733B.
 
 	replayObserverPlayerID    = 0xFF // GAME.EXE 004D34EE and 004D3551.
 	replayOpcodeOffset_74E748 = 0x74E748 - 0x5D4594
@@ -42,7 +42,7 @@ var (
 		openError              error
 		playbackOpcode_74E748  byte
 		playbackFrame_74E74C   uint32
-		headerReady            bool // The original tracks the frame and opcode separately at 0074E750 and 0074E754.
+		playbackHeaderReady    bool // The original tracks the frame and opcode separately at 0074E750 and 0074E754.
 	}
 )
 
@@ -74,7 +74,7 @@ func (s *Server) openReplayPlayback_4D34C0(name string) error {
 	replay.openError = nil
 	replay.playbackReader = f
 	replay.playbackHandle_5B7334 = f
-	replay.headerReady = false
+	replay.playbackHeaderReady = false
 	replay.playbackFrame_74E74C = 0
 	replay.playbackOpcode_74E748 = 0
 	*memmap.PtrUint32(0x5D4594, replayFrameOffset_74E74C) = 0
@@ -97,32 +97,34 @@ func (s *Server) stopReplayRecording_4D33B0() {
 	noxflags.UnsetEngine(noxflags.EngineReplayWrite)
 }
 
-func nox_xxx_replaySaveConsole(cmd string) {
-	if replay.recordingWriter == nil || len(cmd) == 0 {
+// recordReplayConsoleCommand_4D33E0 writes an OpenNox console record.
+// GAME.EXE PE32 file offset 0xD33E0.
+func recordReplayConsoleCommand_4D33E0(command string) {
+	if replay.recordingWriter == nil || len(command) == 0 {
 		return
 	}
-	var buf [9]byte
-	binary.LittleEndian.PutUint32(buf[0:4], noxServer.Frame())
-	buf[4] = replayOpConsole
-	binary.LittleEndian.PutUint32(buf[5:9], uint32(len(cmd)))
-	replay.recordingWriter.Write(buf[:])
-	// TODO: vanilla was writing UTF-16 here
-	//       since we are not aware of any replays, we will write UTF-8
-	//       we could revisit this by writing a different opcode
-	replay.recordingWriter.Write([]byte(cmd))
+	var recordHeader [9]byte
+	binary.LittleEndian.PutUint32(recordHeader[:4], noxServer.Frame())
+	recordHeader[4] = replayOpConsoleCommand
+	binary.LittleEndian.PutUint32(recordHeader[5:], uint32(len(command)))
+	replay.recordingWriter.Write(recordHeader[:])
+	// OpenNox uses UTF-8. The original writer at 004D3436 counts two bytes per UTF-16 code unit.
+	replay.recordingWriter.Write([]byte(command))
 }
 
-func (s *Server) nox_xxx_replayWriteMSgMB(pl *server.Player, data []byte) {
+// recordReplayClientPacket_4D3450 writes the frame, player slot and packet.
+// GAME.EXE PE32 file offset 0xD3450.
+func (s *Server) recordReplayClientPacket_4D3450(player *server.Player, packet []byte) {
 	if replay.recordingWriter == nil {
 		return
 	}
-	var buf [10]byte
-	binary.LittleEndian.PutUint32(buf[0:4], s.Frame())
-	buf[4] = replayOpMsg
-	buf[5] = byte(pl.Index())
-	binary.LittleEndian.PutUint32(buf[6:10], uint32(len(data)))
-	replay.recordingWriter.Write(buf[:])
-	replay.recordingWriter.Write(data)
+	var recordHeader [10]byte
+	binary.LittleEndian.PutUint32(recordHeader[:4], s.Frame())
+	recordHeader[4] = replayOpClientPacket
+	recordHeader[5] = byte(player.Index()) // Original player slot at PE32 record offset 0x810.
+	binary.LittleEndian.PutUint32(recordHeader[6:], uint32(len(packet)))
+	replay.recordingWriter.Write(recordHeader[:])
+	replay.recordingWriter.Write(packet)
 }
 
 // stopReplayPlayback_4D3530 releases the playback stream and leaves observer
@@ -134,46 +136,62 @@ func (s *Server) stopReplayPlayback_4D3530() {
 		replay.playbackHandle_5B7334 = nil
 	}
 	replay.playbackReader = nil
-	replay.headerReady = false
+	replay.playbackHeaderReady = false
 	noxflags.UnsetEngine(noxflags.EngineReplayRead)
 	observer := s.Players.ByID(replayObserverPlayerID)
 	legacy.LeaveObserverMode_4E6AA0(observer)
 }
 
-func nox_xxx_replay_4D3860(pi *PlayerOpts) error {
+// syncReplayPlayerOptions_4D3860 transfers the logic RNG index and the initial
+// player options. GAME.EXE PE32 file offset 0xD3860.
+func (s *Server) syncReplayPlayerOptions_4D3860(options *PlayerOpts) error {
 	if noxflags.HasEngine(noxflags.EngineReplayWrite) && replay.recordingWriter != nil {
-		data, err := pi.MarshalBinary()
+		playerOptions, err := options.MarshalBinary()
 		if err != nil {
 			return err
 		}
-		nox_xxx_replayWriteRndCounter_415F30(replay.recordingWriter)
-		replay.recordingWriter.Write(data)
-		return nil
+		if err := s.writeReplayLogicIndex_415F30(replay.recordingWriter); err != nil {
+			return fmt.Errorf("write logic RNG index: %w", err)
+		}
+		_, err = replay.recordingWriter.Write(playerOptions)
+		return err
 	}
 	if noxflags.HasEngine(noxflags.EngineReplayRead) && replay.playbackReader != nil {
-		data := make([]byte, 153)
-		nox_xxx_replayReadeRndCounter_415F50(replay.playbackReader)
-		replay.playbackReader.Read(data)
-		if err := pi.UnmarshalBinary(data); err != nil {
+		logicIndex, err := readReplayLogicIndex_415F50(replay.playbackReader)
+		if err != nil {
+			return fmt.Errorf("read logic RNG index: %w", err)
+		}
+		var playerOptions [0x99]byte // GAME.EXE 004D38B9 reads the options after the index.
+		if _, err := io.ReadFull(replay.playbackReader, playerOptions[:]); err != nil {
+			return fmt.Errorf("read replay player options: %w", err)
+		}
+		var decodedOptions PlayerOpts
+		if err := decodedOptions.UnmarshalBinary(playerOptions[:]); err != nil {
 			return err
 		}
-		return nil
+		s.Rand.Logic.Reset(int(logicIndex))
+		*options = decodedOptions
 	}
 	return nil
 }
 
-func nox_xxx_replayWriteRndCounter_415F30(w io.Writer) {
-	i := noxServer.Rand.Logic.Index()
-	var buf [4]byte
-	binary.LittleEndian.PutUint32(buf[:], uint32(i))
-	w.Write(buf[:])
+// writeReplayLogicIndex_415F30 writes the DWORD at original address 0062EFD0.
+// GAME.EXE PE32 file offset 0x15F30.
+func (s *Server) writeReplayLogicIndex_415F30(writer io.Writer) error {
+	var encodedIndex [4]byte
+	binary.LittleEndian.PutUint32(encodedIndex[:], uint32(s.Rand.Logic.Index()))
+	_, err := writer.Write(encodedIndex[:])
+	return err
 }
 
-func nox_xxx_replayReadeRndCounter_415F50(r io.Reader) {
-	var buf [4]byte
-	r.Read(buf[:])
-	i := int(binary.LittleEndian.Uint32(buf[:]))
-	noxServer.Rand.Logic.Reset(i)
+// readReplayLogicIndex_415F50 reads the DWORD serialized for address 0062EFD0.
+// GAME.EXE PE32 file offset 0x15F50.
+func readReplayLogicIndex_415F50(reader io.Reader) (uint32, error) {
+	var encodedIndex [4]byte
+	if _, err := io.ReadFull(reader, encodedIndex[:]); err != nil {
+		return 0, err
+	}
+	return binary.LittleEndian.Uint32(encodedIndex[:]), nil
 }
 
 // prepareReplayMapStart_4D38D0 writes or plays the map-start record before the
@@ -210,93 +228,94 @@ func recordReplaySessionEnd_4D39B0() {
 	}
 }
 
-// dispatchReplayFrame reads records for the current tick. GAME.EXE 004D361D
-// compares the live frame before the packet and console branches.
-func (s *Server) dispatchReplayFrame(consolePass bool) error {
+// dispatchReplayFrame_4D359E reads and applies records for the current tick.
+// GAME.EXE PE32 file offset 0xD359E. The frame check is at 004D361D.
+func (s *Server) dispatchReplayFrame_4D359E(consolePass bool) error {
 	if err := replay.openError; err != nil {
 		return err
 	}
 	ctx := context.Background()
-	var buf [5]byte
-	if !replay.headerReady {
-		if _, err := io.ReadFull(replay.playbackReader, buf[:5]); err == io.EOF {
+	var recordHeader [5]byte
+	if !replay.playbackHeaderReady {
+		if _, err := io.ReadFull(replay.playbackReader, recordHeader[:]); err == io.EOF {
 			s.stopReplayPlayback_4D3530()
 			nox_game_exit_xxx2()
 			return nil
 		} else if err != nil {
 			return fmt.Errorf("cannot read header: %w", err)
 		}
-		replay.headerReady = true
-		replay.playbackFrame_74E74C = binary.LittleEndian.Uint32(buf[:4])
-		replay.playbackOpcode_74E748 = buf[4]
+		replay.playbackHeaderReady = true
+		replay.playbackFrame_74E74C = binary.LittleEndian.Uint32(recordHeader[:4])
+		replay.playbackOpcode_74E748 = recordHeader[4]
 	}
-	var data []byte
+	var payload []byte
 	for s.Frame() == replay.playbackFrame_74E74C {
 		switch replay.playbackOpcode_74E748 {
-		case replayOpMsg:
+		case replayOpClientPacket:
 			if consolePass {
 				return nil
 			}
-			if _, err := io.ReadFull(replay.playbackReader, buf[:5]); err != nil {
+			if _, err := io.ReadFull(replay.playbackReader, recordHeader[:]); err != nil {
 				return fmt.Errorf("cannot read packet header: %w", err)
 			}
-			ind := ntype.PlayerInd(buf[0])
-			sz := int(binary.LittleEndian.Uint32(buf[1:5]))
-			if cap(data) < sz {
-				data = make([]byte, sz)
+			playerIndex := ntype.PlayerInd(recordHeader[0])
+			packetSize := int(binary.LittleEndian.Uint32(recordHeader[1:]))
+			if cap(payload) < packetSize {
+				payload = make([]byte, packetSize)
 			} else {
-				data = data[:sz]
+				payload = payload[:packetSize]
 			}
-			if _, err := io.ReadFull(replay.playbackReader, data); err != nil {
+			if _, err := io.ReadFull(replay.playbackReader, payload); err != nil {
 				return fmt.Errorf("cannot read packet: %w", err)
 			}
-			s.onPacket(ind, data)
+			// GAME.EXE 004D369D gives the original packet bytes and length to the server.
+			s.processClientPacket_51BAD0(playerIndex, payload)
 		case replayOpMapStart:
 			if consolePass {
 				return nil
 			}
-			if _, err := io.ReadFull(replay.playbackReader, buf[:1]); err != nil {
+			if _, err := io.ReadFull(replay.playbackReader, recordHeader[:1]); err != nil {
 				return fmt.Errorf("cannot read init header: %w", err)
 			}
-			sz := int(buf[0])
-			if cap(data) < sz {
-				data = make([]byte, sz)
+			filenameSize := int(recordHeader[0])
+			if cap(payload) < filenameSize {
+				payload = make([]byte, filenameSize)
 			} else {
-				data = data[:sz]
+				payload = payload[:filenameSize]
 			}
-			if _, err := io.ReadFull(replay.playbackReader, data); err != nil {
+			if _, err := io.ReadFull(replay.playbackReader, payload); err != nil {
 				return fmt.Errorf("cannot read map name: %w", err)
 			}
-			filename := data
+			filename := payload
 			if terminator := bytes.IndexByte(filename, 0); terminator >= 0 {
 				filename = filename[:terminator]
 			}
 			s.setCurrentMapFilename_409D70(string(filename))
-			if _, err := io.ReadFull(replay.playbackReader, buf[:4]); err != nil {
+			if _, err := io.ReadFull(replay.playbackReader, recordHeader[:4]); err != nil {
 				return fmt.Errorf("cannot read version: %w", err)
 			}
-			versionWord := binary.LittleEndian.Uint32(buf[0:4])
+			versionWord := binary.LittleEndian.Uint32(recordHeader[:4])
 			if versionWord&replayVersionFamilyMask_4D3751 != replayStockVersionFamily_4D3757 &&
 				versionWord != uint32(NOX_CLIENT_VERS_CODE) {
 				nox_game_exit_xxx2()
 				return errors.New("replay playback error")
 			}
-		case replayOpConsole:
+		case replayOpConsoleCommand:
 			if consolePass {
-				if _, err := io.ReadFull(replay.playbackReader, buf[:4]); err != nil {
+				if _, err := io.ReadFull(replay.playbackReader, recordHeader[:4]); err != nil {
 					return fmt.Errorf("cannot cmd header: %w", err)
 				}
-				sz := int(binary.LittleEndian.Uint32(buf[:4]))
-				if cap(data) < sz {
-					data = make([]byte, sz)
+				commandSize := int(binary.LittleEndian.Uint32(recordHeader[:4]))
+				if cap(payload) < commandSize {
+					payload = make([]byte, commandSize)
 				} else {
-					data = data[:sz]
+					payload = payload[:commandSize]
 				}
-				// TODO: reading as UTF-8 instead of UTF-16
-				if _, err := io.ReadFull(replay.playbackReader, data); err != nil {
+				// OpenNox console payloads use UTF-8.
+				if _, err := io.ReadFull(replay.playbackReader, payload); err != nil {
 					return fmt.Errorf("cannot cmd: %w", err)
 				}
-				execConsoleCmd(ctx, string(data))
+				execConsoleCmd(ctx, string(payload))
 			}
 		case replayOpSessionEnd:
 			if consolePass {
@@ -304,15 +323,15 @@ func (s *Server) dispatchReplayFrame(consolePass bool) error {
 			}
 			nox_game_exit_xxx2()
 		}
-		if _, err := io.ReadFull(replay.playbackReader, buf[:5]); err != nil {
-			replay.headerReady = false
+		if _, err := io.ReadFull(replay.playbackReader, recordHeader[:]); err != nil {
+			replay.playbackHeaderReady = false
 			if err == io.EOF {
 				return nil // GAME.EXE 004D3803 returns after the last complete record.
 			}
 			return fmt.Errorf("cannot read header: %w", err)
 		}
-		replay.playbackFrame_74E74C = binary.LittleEndian.Uint32(buf[:4])
-		replay.playbackOpcode_74E748 = buf[4]
+		replay.playbackFrame_74E74C = binary.LittleEndian.Uint32(recordHeader[:4])
+		replay.playbackOpcode_74E748 = recordHeader[4]
 	}
 	return nil
 }
@@ -320,7 +339,7 @@ func (s *Server) dispatchReplayFrame(consolePass bool) error {
 // playReplayFrame_4D3580 runs one playback pass and releases the file on error.
 // GAME.EXE PE32 file offset 0xD3580.
 func (s *Server) playReplayFrame_4D3580(consolePass bool) error {
-	if err := s.dispatchReplayFrame(consolePass); err != nil {
+	if err := s.dispatchReplayFrame_4D359E(consolePass); err != nil {
 		replayLog.Println(err)
 		s.stopReplayPlayback_4D3530()
 		nox_game_exit_xxx2()

@@ -1510,7 +1510,7 @@ func (s *Server) receiveHostClientPackets_4DEB50() {
 	} else if !isDedicatedServer {
 		s.NetList.HandlePacketsA(server.HostPlayerIndex, netlist.Kind0, func(data []byte) {
 			// The original parser refreshes the host's last packet frame even for an empty queue.
-			s.onPacketRaw(server.HostPlayerIndex, data)
+			s.processClientPacket_51BAD0(server.HostPlayerIndex, data)
 		})
 	}
 }

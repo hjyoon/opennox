@@ -386,7 +386,7 @@ func (c *guiConsole) nox_gui_console_Enter_450FD0() {
 	c.Print(console.ColorWhite, "> "+cmd)
 	if cmd != "" {
 		if noxflags.HasEngine(noxflags.EngineReplayWrite) {
-			nox_xxx_replaySaveConsole(cmd)
+			recordReplayConsoleCommand_4D33E0(cmd)
 		}
 		execConsoleCmd(context.Background(), cmd)
 	}

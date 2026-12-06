@@ -199,7 +199,7 @@ func (s *Server) openGameListener_4DEBC0(ctx context.Context, port int) error {
 		BufferSize: 2048,
 		OnReceive: func(conn netlib.StreamID, buf []byte) int {
 			// should pass the pointer unchanged, otherwise expect bugs!
-			s.onPacketRaw(conn.Player(), buf)
+			s.processClientPacket_51BAD0(conn.Player(), buf)
 			return 1
 		},
 		SendPoll:  s.writeServerUpdate_4DF630,

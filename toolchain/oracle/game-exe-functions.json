@@ -21973,11 +21973,32 @@
       "purpose": "the exact direct rel32 call that force-drops the two non-null objects selected by the adjacent server iterator helpers"
     },
     {
+      "name": "hasScriptObjectEnchant_513C70",
+      "address": "0x00513C70",
+      "size": 141,
+      "sha256": "691ddb9c6515d5dbb240c8aa1f391b96be55bd22be1286e3e5639b8e2a0cfa7a",
+      "purpose": "Looks up the enchantment name and script handle in order. Pushes the exact DWORD returned by 004FF350, or zero when either lookup fails. PE32 file offset 0x113C70."
+    },
+    {
+      "name": "resolveScriptEnchantTarget_513CB1",
+      "address": "0x00513CB1",
+      "size": 35,
+      "sha256": "c529546d47750487fd7689588a53e2981bb59f38839256c63817cec2f16887ba",
+      "purpose": "Resolves the enchantment before passing a valid target handle to 00511B60 and the resulting object to 004FF350. PE32 file offset 0x113CB1."
+    },
+    {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_513CCF",
       "address": "0x00513CCF",
       "size": 5,
       "sha256": "e8275bab68af5ddd5b9961fa1ffdaf3c18f9c85c6f643b0f49b731e448fe95a7",
       "purpose": "the exact decoded direct rel32 call at 00513CCF targeting unit buff membership testing at 004FF350"
+    },
+    {
+      "name": "clearScriptObjectEnchant_513D00",
+      "address": "0x00513D00",
+      "size": 112,
+      "sha256": "4b27d5ec060f1311895c66bc4b1a563f906a8929c74fc1fdfb42c9f89e14eef1",
+      "purpose": "Looks up the enchantment name and script handle in order, then passes the target and enchantment ID to 004FF5B0. PE32 file offset 0x113D00."
     },
     {
       "name": "nox_xxx_spellBuffOff_4FF5B0_call_513D5F",
@@ -22106,11 +22127,46 @@
       "purpose": "the exact decoded direct rel32 call from ResetQuestStatus, which discards the deletion routine's residual return register before returning zero"
     },
     {
+      "name": "castScriptSpellObjectToObject_514F10",
+      "address": "0x00514F10",
+      "size": 164,
+      "sha256": "f36477adc7b83bdea67c9a8e274423239a689d9fc32f2da4d5eaf6444ff1e528",
+      "purpose": "Resolves the spell name, checks the live caster, resolves the target, stores the heading, and calls 004FDD20 with the target object and its position. PE32 file offset 0x114F10."
+    },
+    {
+      "name": "checkLivingScriptSpellCaster_514F4F",
+      "address": "0x00514F4F",
+      "size": 9,
+      "sha256": "18c601fbe0044aa61013a05e49ae3f2b78eb7b6ff6c89e4e9f919f88b818bfd4",
+      "purpose": "Rejects an object-to-object caster with either the destroyed or dead flag before the target handle lookup. PE32 file offset 0x114F4F."
+    },
+    {
+      "name": "scriptSpellAimDirection_514F67",
+      "address": "0x00514F67",
+      "size": 34,
+      "sha256": "e2816ae430d053f80880c77a692c92a65b3e1d2f1627aa1324ad12be941c8636",
+      "purpose": "Stores both destination-minus-origin differences at binary32 width for 00509ED0, then writes the resulting WORD at caster offset 0x7C. PE32 file offset 0x114F67."
+    },
+    {
       "name": "nox_xxx_castSpellByUser_4FDD20_call_514FA2",
       "address": "0x00514FA2",
       "size": 5,
       "sha256": "1d8520f3f199aea5356d6e2d468428f55523d8fc527597b74a3279ce7ed0fb48",
       "purpose": "the exact decoded direct rel32 call from the first server script spell-cast builtin"
+    },
+    {
+      "name": "castScriptSpellObjectToLocation_514FC0",
+      "address": "0x00514FC0",
+      "size": 155,
+      "sha256": "799b6eec9af617ef44dbc4ae89c0c9a335e2c3737eae5bbb04f4622fd5b9cc4f",
+      "purpose": "Resolves the spell name and the caster handle, stores the heading, and calls 004FDD20 with a null target and the destination coordinates. PE32 file offset 0x114FC0."
+    },
+    {
+      "name": "aimScriptObjectAtLocation_515008",
+      "address": "0x00515008",
+      "size": 32,
+      "sha256": "271adce3025ab897d907b955b890157a61fb396894bd3a0e4bb5c7560669c55d",
+      "purpose": "Subtracts the caster position from the script destination and computes the heading through 00509ED0. PE32 file offset 0x115008."
     },
     {
       "name": "nox_xxx_castSpellByUser_4FDD20_call_51504B",
@@ -22120,11 +22176,39 @@
       "purpose": "the exact decoded direct rel32 call from the second server script spell-cast builtin"
     },
     {
+      "name": "castScriptSpellLocationToObject_515060",
+      "address": "0x00515060",
+      "size": 198,
+      "sha256": "e56acdd7dcace6bee7793587f7ec9f6ae8e3d00b882e8ac6776c1c7987bcbd9c",
+      "purpose": "Resolves the spell name and target before moving ImaginaryCaster to the origin, then casts at the target object and its position. PE32 file offset 0x115060."
+    },
+    {
+      "name": "aimScriptLocationAtObject_5150CD",
+      "address": "0x005150CD",
+      "size": 42,
+      "sha256": "86a395c9eed802f4d093af84b953a9b30a8111f24fe64f93da0f29b05b39b18c",
+      "purpose": "Aims from the requested origin and reloads the ImaginaryCaster pointer after the move. PE32 file offset 0x1150CD."
+    },
+    {
       "name": "nox_xxx_castSpellByUser_4FDD20_call_515116",
       "address": "0x00515116",
       "size": 5,
       "sha256": "2773aad8d146a160c90cd003b119fb4a51283dc312021836926203c0e69de85e",
       "purpose": "the exact decoded direct rel32 call from the third server script spell-cast builtin"
+    },
+    {
+      "name": "castScriptSpellLocationToLocation_515130",
+      "address": "0x00515130",
+      "size": 196,
+      "sha256": "ba5e2424a1e4d6f4c1690f97b0bfb7cb0677ba843a56ede4e4b7541407775d98",
+      "purpose": "Moves ImaginaryCaster to the origin, aims from the requested origin, and forwards the unmodified destination as the cast argument. PE32 file offset 0x115130."
+    },
+    {
+      "name": "aimScriptLocationToLocation_515194",
+      "address": "0x00515194",
+      "size": 48,
+      "sha256": "0506442e2c97a7b687bedcb8c858f1d6661ad3bf1b2e1f0155a25b0782a67b06",
+      "purpose": "Subtracts the requested origin from the destination using stack offsets that include both pending move arguments. Writes the heading and preserves the destination passed to the cast. PE32 file offset 0x115194."
     },
     {
       "name": "nox_xxx_castSpellByUser_4FDD20_call_5151E5",
@@ -35898,6 +35982,20 @@
       "purpose": "Classic builtin slot 68 contains the PE32 entry at 00513700. PE32 file offset 0x1C319C."
     },
     {
+      "name": "hasScriptObjectEnchantBuiltinPointer_5C31D0",
+      "address": "0x005C31D0",
+      "size": 4,
+      "sha256": "2082b98bedc8b5510cd1b5f11e32bf067eeb00168e86aa006aa2fb33ac15a2eb",
+      "purpose": "Classic builtin slot 81 points to 00513C70. PE32 file offset 0x1C31D0."
+    },
+    {
+      "name": "clearScriptObjectEnchantBuiltinPointer_5C31D4",
+      "address": "0x005C31D4",
+      "size": 4,
+      "sha256": "e3a44efff36ccb83ba5520270508c797598b030a5ad462117bc33d72929c1268",
+      "purpose": "Classic builtin slot 82 points to 00513D00. PE32 file offset 0x1C31D4."
+    },
+    {
       "name": "walkScriptObjectToPositionBuiltinPointer_5C3210",
       "address": "0x005C3210",
       "size": 4,
@@ -36008,6 +36106,34 @@
       "size": 4,
       "sha256": "1f219010af47fb6a1810e58d133a81d2d88799e15ae32605bc876b11dcb7073d",
       "purpose": "Classic builtin slot 113 contains the PE32 entry at 005149E0. PE32 file offset 0x1C3250."
+    },
+    {
+      "name": "castScriptSpellObjectToObjectBuiltinPointer_5C3298",
+      "address": "0x005C3298",
+      "size": 4,
+      "sha256": "4ea75d6cdf26eba927f5682e32b5751eb4e66d71de09af6b94b1c2f0a73e2dad",
+      "purpose": "Classic builtin slot 131 points to 00514F10. PE32 file offset 0x1C3298."
+    },
+    {
+      "name": "castScriptSpellObjectToLocationBuiltinPointer_5C329C",
+      "address": "0x005C329C",
+      "size": 4,
+      "sha256": "1018703dcab6b773a6df1b07bb08633c1a3aa1a4d27e4e9cc04facf8ccb2ac0c",
+      "purpose": "Classic builtin slot 132 points to 00514FC0. PE32 file offset 0x1C329C."
+    },
+    {
+      "name": "castScriptSpellLocationToObjectBuiltinPointer_5C32A0",
+      "address": "0x005C32A0",
+      "size": 4,
+      "sha256": "af9f145c2bb636c91b2555c891836d9f30b553e8682ce67c727253deb256c8ff",
+      "purpose": "Classic builtin slot 133 points to 00515060. PE32 file offset 0x1C32A0."
+    },
+    {
+      "name": "castScriptSpellLocationToLocationBuiltinPointer_5C32A4",
+      "address": "0x005C32A4",
+      "size": 4,
+      "sha256": "4fdfbd1fbcaf9eda9e2cc62ee3452fd1d7410b9d3ff2845e6ec98209266d6c0b",
+      "purpose": "Classic builtin slot 134 points to 00515130. PE32 file offset 0x1C32A4."
     },
     {
       "name": "guardScriptObjectBuiltinPointer_5C32B8",

@@ -42,7 +42,7 @@ func (s *noxScript) Reset() {
 var (
 	nox_script_objTelekinesisHand int
 	nox_script_objCinemaRemove    []int
-	scriptSpellCaster_753914      *server.Object // GAME.EXE 00753914. 004FC9E2 stores the caster for spells cast from a position.
+	scriptSpellCaster_753914      *server.Object // GAME.EXE 00753914. 004FC9E2 stores the ImaginaryCaster used for spells cast from a position.
 )
 
 var _ noxscript.VM = (*noxScript)(nil)

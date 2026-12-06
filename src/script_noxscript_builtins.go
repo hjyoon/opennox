@@ -71,6 +71,8 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinGroupAwardSpell:      awardScriptGroupSpell_513230,
 	asm.BuiltinEnchant:              enchantScriptObject_5132E0,
 	asm.BuiltinGroupEnchant:         enchantScriptGroup_5133B0,
+	asm.BuiltinHasEnchant:           hasScriptObjectEnchant_513C70,
+	asm.BuiltinEnchantOff:           clearScriptObjectEnchant_513D00,
 	asm.BuiltinWalk:                 walkScriptObjectToPosition_5140B0,
 	asm.BuiltinGroupWalk:            walkScriptGroupToPosition_514170,
 	asm.BuiltinCancelTimer:          nsCancelTimer_5141F0,
@@ -83,6 +85,12 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinIsOwnedByAny:         isScriptObjectOwnedByAny_5146B0,
 	asm.BuiltinGroupIsOwnedByAny:    isScriptObjectGroupOwnedByAny_514730,
 	asm.BuiltinClearOwner:           clearScriptObjectOwner_5147E0,
+
+	asm.BuiltinCastSpellObjectObject:     castScriptSpellObjectToObject_514F10,
+	asm.BuiltinCastSpellObjectLocation:   castScriptSpellObjectToLocation_514FC0,
+	asm.BuiltinCastSpellLocationObject:   castScriptSpellLocationToObject_515060,
+	asm.BuiltinCastSpellLocationLocation: castScriptSpellLocationToLocation_515130,
+
 	asm.BuiltinCreatureGuard:        guardScriptObject_515600,
 	asm.BuiltinCreatureGroupGuard:   guardScriptObjectGroup_515700,
 	asm.BuiltinCreatureGroupHunt:    huntScriptObjectGroup_5157D0,

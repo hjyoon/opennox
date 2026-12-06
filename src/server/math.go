@@ -34,6 +34,14 @@ func DirFromVec(p types.Pointf) Dir16 {
 	return Dir16(uint16(directionFromVector509ED0(p.X, p.Y)))
 }
 
+// ScriptSpellAimDirection_514F67 spills each coordinate difference as
+// binary32 before the direction lookup. GAME.EXE PE32 file offset 0x114F67.
+func ScriptSpellAimDirection_514F67(origin, destination types.Pointf) Dir16 {
+	dx := legacycrt.Add53TowardZero(float64(destination.X), -float64(origin.X))
+	dy := legacycrt.Add53TowardZero(float64(destination.Y), -float64(origin.Y))
+	return directionFromGameplayVector_509ED0(types.Ptf(legacycrt.Float32TowardZero(dx), legacycrt.Float32TowardZero(dy)))
+}
+
 // directionFromGameplayVector_509ED0 uses the gameplay x87 rounding mode
 // for the angle, binary32 spill and signed DWORD conversion. GAME.EXE
 // 00509ED0, PE32 file offset 0x109ED0.

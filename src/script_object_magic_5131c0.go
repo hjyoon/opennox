@@ -59,13 +59,9 @@ func (s *Server) awardSpellToGroupMember_513280(target *server.Object, spellID s
 func enchantScriptObject_5132E0(vm noxscript.VM) int {
 	script := vm.(*noxScript)
 	durationSeconds := script.PopF32()
-	enchantName := script.PopString()
-	targetHandle := int(script.PopI32())
-	if enchantment, ok := server.ParseEnchant(enchantName); ok {
-		if target := script.ScriptToObject(targetHandle); target != nil {
-			durationFrames := scriptEnchantFrames_51335E(script.s.TickRate(), durationSeconds)
-			applyScriptEnchant_513390(target, enchantment, durationFrames)
-		}
+	if target, enchantment := script.resolveScriptEnchantTarget_513CB1(); target != nil {
+		durationFrames := scriptEnchantFrames_51335E(script.s.TickRate(), durationSeconds)
+		applyScriptEnchant_513390(target, enchantment, durationFrames)
 	}
 	return 0
 }
@@ -100,4 +96,38 @@ func enchantScriptGroup_5133B0(vm noxscript.VM) int {
 	return script.visitScriptGroupObjects_502670(group, func(target *server.Object) {
 		applyScriptEnchant_513390(target, enchantment, durationFrames)
 	})
+}
+
+// hasScriptObjectEnchant_513C70 returns the original buff-test dword.
+// GAME.EXE PE32 file offset 0x113C70.
+func hasScriptObjectEnchant_513C70(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	var active int32
+	if target, enchantment := script.resolveScriptEnchantTarget_513CB1(); target != nil {
+		active = target.UnitBuffTest4FF350(int32(enchantment))
+	}
+	script.PushI32(active)
+	return 0
+}
+
+// clearScriptObjectEnchant_513D00 removes the named buff through 004FF5B0.
+// GAME.EXE PE32 file offset 0x113D00.
+func clearScriptObjectEnchant_513D00(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	if target, enchantment := script.resolveScriptEnchantTarget_513CB1(); target != nil {
+		legacy.Nox_xxx_spellBuffOff_4FF5B0(target, enchantment)
+	}
+	return 0
+}
+
+// GAME.EXE 00513CB1 (PE32 offset 0x113CB1) looks up the name before
+// resolving the target handle. Enchant and EnchantOff use the same order.
+func (s *noxScript) resolveScriptEnchantTarget_513CB1() (*server.Object, server.EnchantID) {
+	nameSlot := s.PopU32()
+	targetHandle := int(s.PopI32())
+	enchantment, ok := server.ParseEnchant(s.GetString(nameSlot))
+	if !ok {
+		return nil, 0
+	}
+	return s.ScriptToObject(targetHandle), enchantment
 }

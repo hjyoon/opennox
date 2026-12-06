@@ -101,10 +101,14 @@ func TestToxicCloudScriptNativeEntry52DB60(t *testing.T) {
 		t.Logf("%s", out)
 		return
 	}
-	positions := []struct{ source, target types.Pointf }{
-		{types.Ptf(300.25, 300.5), types.Ptf(330.75, 320.25)},
-		{types.Ptf(650.5, 975.25), types.Ptf(620.25, 960.5)},
-		{types.Ptf(1250.75, 750.25), types.Ptf(1275.5, 715.75)},
+	// The heading words were captured by executing builtin 134 in GAME.EXE.
+	positions := []struct {
+		source, target types.Pointf
+		heading        server.Dir16
+	}{
+		{types.Ptf(300.25, 300.5), types.Ptf(330.75, 320.25), 23},
+		{types.Ptf(650.5, 975.25), types.Ptf(620.25, 960.5), 146},
+		{types.Ptf(1250.75, 750.25), types.Ptf(1275.5, 715.75), 217},
 	}
 	for _, route := range []string{"direct-vm", "frame-timer"} {
 		for i, position := range positions {
@@ -174,8 +178,10 @@ func TestToxicCloudScriptNativeEntry52DB60(t *testing.T) {
 				if got := vm.PopU32(); got != toxicCloudScriptReturn52DB60 {
 					t.Fatalf("map-script builtin did not complete: return=%08x", got)
 				}
+				if caster.FacingDirection != position.heading {
+					t.Fatalf("script caster heading = %d, GAME.EXE %d", caster.FacingDirection, position.heading)
+				}
 				if caster.WorldPosition != position.source || caster.NextPosition != position.source || caster.PreviousPosition != position.source ||
-					caster.FacingDirection != server.DirFromVec(position.target.Sub(position.source)) ||
 					*cache != math.MaxUint32 || *powerCache != 17 || scriptSpellCaster_753914 != caster ||
 					caster.FirstOwned() != nil || s.Objs.Pending != nil || vm.Caller() != nil || vm.Trigger() != nil {
 					t.Fatal("script cast changed its native caster, cache, coordinates, owner, or VM context")

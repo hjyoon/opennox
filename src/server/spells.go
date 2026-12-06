@@ -24,8 +24,8 @@ const (
 )
 
 type SpellAcceptArg struct {
-	Obj *Object
-	Pos types.Pointf
+	Obj *Object      // PE32 +0x00. Target object read at 004FDD71.
+	Pos types.Pointf // PE32 +0x04. Destination X and Y at 00514F94 and 00514F9E.
 }
 
 func SpellIDs() []string {

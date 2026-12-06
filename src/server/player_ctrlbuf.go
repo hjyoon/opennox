@@ -109,7 +109,8 @@ func (queue *playerControlQueue) Next() *PlayerCtrl {
 	return &queue.events[queue.readIndex]
 }
 
-// Reset clears the record count at GAME.EXE 0051AC30.
+// Reset discards pending events by clearing their count. GAME.EXE 0051AC30,
+// PE32 file offset 0x11AC30, retains the read index and event storage.
 func (queue *playerControlQueue) Reset() {
 	queue.queuedCount = 0
 }

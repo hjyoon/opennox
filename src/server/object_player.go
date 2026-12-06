@@ -173,7 +173,7 @@ type PlayerUpdateData struct {
 	DrawableResetFrame            uint32 // PE32 offset 0x110. Set at 004E7107 before MSG_FORGET_DRAWABLES.
 
 	Player                  *Player            // PE32 +0x114. 004DDEA4 reloads the player after leaving observer mode.
-	TradeSession            *TradeSession      // PE32 +0x118. 004D1394 reads the active shop or trade during map cleanup.
+	TradeSession            *TradeSession      // PE32 +0x118. Read at 004D1394 and 004D22D8 for map cleanup. 004D22ED clears it during map handoff.
 	DialogWith              *Object            // 71, 284
 	CursorTarget            *Object            // PE32 offset 288. Target read by 004F9DC0.
 	BotMonsterUpdate        *MonsterUpdateData // PE32 offset 292. Monster update data allocated at 004FA700.

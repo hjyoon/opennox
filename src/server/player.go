@@ -217,6 +217,7 @@ func (s *serverPlayers) ResetAll() {
 	}
 }
 
+// First returns the first nonzero active slot. GAME.EXE 00416EA0, PE32 file offset 0x16EA0.
 func (s *serverPlayers) First() *Player {
 	for i := range s.list {
 		p := &s.list[i]
@@ -227,11 +228,12 @@ func (s *serverPlayers) First() *Player {
 	return nil
 }
 
-func (s *serverPlayers) Next(it *Player) *Player {
-	if it == nil {
+// Next resumes after the slot byte in the current record. GAME.EXE 00416EE0, PE32 file offset 0x16EE0.
+func (s *serverPlayers) Next(currentPlayer *Player) *Player {
+	if currentPlayer == nil {
 		return nil
 	}
-	for i := it.Index() + 1; i < len(s.list); i++ {
+	for i := currentPlayer.Index() + 1; i < len(s.list); i++ {
 		p := &s.list[i]
 		if p.IsActive() {
 			return p
@@ -317,6 +319,7 @@ func (s *serverPlayers) ByID(id int) *Player {
 	return nil
 }
 
+// ByInd resolves an active slot and refreshes its index. GAME.EXE 00417090, PE32 file offset 0x17090.
 func (s *serverPlayers) ByInd(i ntype.PlayerInd) *Player {
 	if i < 0 || int(i) >= len(s.list) {
 		return nil
@@ -366,6 +369,7 @@ func (s *serverPlayers) ListUnits() (out []*Object) {
 	return out
 }
 
+// Count returns the number of active slots. GAME.EXE 00416F40, PE32 file offset 0x16F40.
 func (s *serverPlayers) Count() (n int) {
 	for i := range s.list {
 		p := &s.list[i]
@@ -691,21 +695,21 @@ type Player struct {
 	ViewportHalfHeight         uint16                 // PE32 offset 0x0C. Set from the negotiated screen height in 004DD481–004DD495.
 	viewportPadding            uint16                 // PE32 +0x0E. Alignment between ViewportHalfHeight and ObjectAliases.
 	ObjectAliases              [255]PlayerObjectAlias // PE32 offset 0x10. Table selected for the outgoing stream at 004DF652.
-	PlayerUnit                 *Object                // PE32 +0x808. GAME.EXE 004DDE15 loads the unit that owns the inventory.
+	PlayerUnit                 *Object                // PE32 +0x808. 004D22C4 loads the unit for map cleanup, and 004DDE15 loads it to find the inventory.
 	NetCodeVal                 uint32                 // PE32 +0x80C. GAME.EXE 004DDA9E reads the low word as the player net code.
-	PlayerInd                  byte                   // PE32 +0x810. GAME.EXE 00419E2F reads the slot for the save-load mask.
+	PlayerInd                  byte                   // PE32 +0x810. 00416EEA reads the slot to advance the iterator, and 00419E2F uses it for the save-load mask.
 	_                          [3]byte                // 516, 2065
 	PrivateTeamID              uint32                 // PE32 offset 0x814. 004DD517 stores the affiliation ID used to find the private team record.
 	PrivateTeamName            [10]uint16             // PE32 offset 0x818. 004DD4C0 selects the UTF-16 destination for the private team name.
-	Active                     byte                   // PE32 +0x82C. Low byte of the active slot DWORD read at 004170A7.
+	Active                     byte                   // PE32 +0x82C. Low byte of the active slot DWORD read at 00416EA7 and 004170A7.
 	activeWordUpperBytes       [3]byte                // PE32 +0x82D. 004DE85E clears these with Active.
 	WOLLoginNameBuf            [12]byte               // PE32 +0x830. GAME.EXE 004DDAE5 selects the WOL login name for MSG_NEW_PLAYER.
 	WOLLadderRankWord          uint32                 // PE32 offset 0x83C. 0046E264 and 0046E27A set the observer and unranked markers.
 	SerialBuf                  [22]byte               // PE32 +0x840. 004DD4A1 selects the serial buffer.
 	serialTerminator           byte                   // PE32 +0x856. Last byte of the 23-byte serial buffer.
 	JoinFlags                  byte                   // PE32 offset 0x857. 004DD4D8 stores the flags after the Quest save bit was used for admission. Bit 0 signals missing solo maps.
-	Score                      int32                  // PE32 +0x858. 004D8EAC adds points, 004D8F17 reads the full score, and 00491D80 sign-extends the join score.
-	DeathCount                 uint32                 // PE32 +0x85C. Incremented at 004D8D62 and read for a score report at 004D8F2B.
+	Score                      int32                  // PE32 +0x858. 004D8EAC adds points, 004D8F17 reads the full score, 00491D80 sign-extends the join score, and 004D2413 clears it.
+	DeathCount                 uint32                 // PE32 +0x85C. Incremented at 004D8D62, reported at 004D8F2B, and cleared at 004D240D.
 	LastScoreReportFrame       uint32                 // PE32 +0x860. Client frame stored at 00490A3F after applying the score and death count.
 	clientLatency              uint32                 // PE32 offset 2148. Low word receives the reported ping at 004933E5.
 	TreasureCount              uint32                 // PE32 +0x868. Carried treasure count incremented at 004F35DD and received at 00490D5C.
@@ -745,7 +749,7 @@ type Player struct {
 	currentPolygonID           uint32           // PE32 offset 0xE50. 00421E69 stores the polygon processed by the server.
 	audioZoneWord              uint32           // PE32 offset 0xE54. 00421E75 stores the zone byte; 00501C22 reads it for positional audio.
 	ObserverFreeCamera         uint32           // PE32 offset 3672. Mode 1 pans with the cursor, as selected at 004E6696.
-	JoinPhase                  byte             // PE32 offset 0xE5C. 004DED37 checks the phase before sending world updates.
+	JoinPhase                  byte             // PE32 +0xE5C. 004D23FE resets the phase to 2, and 004DED37 checks it before world updates.
 	_                          [3]byte
 	StatusFlags                uint32 // PE32 offset 3680. Player status word updated at 004174F0 and 00417530.
 	Level                      uint8  // 921, 3684
@@ -781,14 +785,14 @@ type Player struct {
 	questMonsterKills        uint32 // PE32 offset 4664. Incremented at 004D6196. Report tag MKLS.
 	questGeneratorsDestroyed uint32 // PE32 offset 4668. Incremented at 004D61D6. Report tag GNDS.
 	questSecretsFound        uint32 // PE32 offset 4672. Incremented at 004D6216. Report tag SECS.
-	questStageSecrets        uint32 // PE32 offset 4676. Second secret counter incremented at 004D6229.
-	questScoreboardSecrets   uint32 // PE32 offset 4680. Per-stage secret count read by the scoreboard at 004D6818.
+	questStageSecrets        uint32 // PE32 +0x1244. Incremented at 004D6229 and cleared at 004D2316.
+	questScoreboardSecrets   uint32 // PE32 +0x1248. Saved at 004D231C and read by the scoreboard at 004D6818.
 	questBonusPoints         uint32 // PE32 offset 4684. Adjusted by 004D6240. Report tag BPTS.
 	questScoreStage          uint32 // PE32 offset 4688. Captured by 004D608C. Used by the score formula at 004D6540.
 	questStatsChanged        uint32 // PE32 offset 4692. Per-statistic bits set at 004D611C through 004D6279.
 
 	QuestStage              uint32     // 1174, 4696; highest Quest stage reached for warp eligibility
-	DefaultItemsInitialized uint32     // PE32 offset 0x125C. 004EF8F6 checks this marker; 004EFC1C sets it after creating default items.
+	DefaultItemsInitialized uint32     // PE32 +0x125C. 004D2348 clears the marker. 004EF8F6 checks it, and 004EFC1C sets it after creating default items.
 	NameFinal               [28]uint16 // PE32 +0x1260. GAME.EXE 00491E03 selects the server-approved name destination. TODO: confirm the original capacity.
 	SaveNameBuf             [32]byte   // 1190, 4760; fixed GAME.EXE map-name save buffer
 	QuestParticipation      uint32     // PE32 offset 4792. Cleared at 004D6CE4 and assigned at 004D6D4D.
@@ -814,8 +818,9 @@ func (p *Player) String() string {
 	return fmt.Sprintf("Player(%q)", p.Name())
 }
 
+// IsActive tests the full PE32 DWORD at Player +0x82C.
 func (p *Player) IsActive() bool {
-	return p != nil && p.Active != 0
+	return p != nil && (p.Active != 0 || p.activeWordUpperBytes != [3]byte{})
 }
 
 // ClearActiveSlot_4DE85E clears the entire active word on server departure.

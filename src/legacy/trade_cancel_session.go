@@ -2,7 +2,9 @@ package legacy
 
 import "github.com/opennox/opennox/v1/server"
 
-func Nox_xxx_shopCancelSession_510DC0(session *server.TradeSession) {
+// CancelTradeSession_510DC0 dispatches shop and player trade cancellations.
+// GAME.EXE PE32 file offset 0x110DC0.
+func CancelTradeSession_510DC0(session *server.TradeSession) {
 	if session == nil {
 		return
 	}
@@ -12,4 +14,9 @@ func Nox_xxx_shopCancelSession_510DC0(session *server.TradeSession) {
 		}
 	}
 	cancelPE32TradeSession(session)
+}
+
+// Deprecated: Use CancelTradeSession_510DC0.
+func Nox_xxx_shopCancelSession_510DC0(session *server.TradeSession) {
+	CancelTradeSession_510DC0(session)
 }

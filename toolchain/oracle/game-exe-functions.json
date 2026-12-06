@@ -245,6 +245,34 @@
       "purpose": "the exact six NOP bytes between player lesson reset and the first-player getter"
     },
     {
+      "name": "original_first_active_player_416EA0",
+      "address": "0x00416EA0",
+      "size": 52,
+      "sha256": "6d5f4fbb34fc21ba31a5ceb9c6f7c77ee7480e5bf35eea7a72ccb965ab3add8e",
+      "purpose": "Scans the PE32 roster for the first nonzero DWORD at Player +0x82C."
+    },
+    {
+      "name": "original_next_active_player_416EE0",
+      "address": "0x00416EE0",
+      "size": 94,
+      "sha256": "4105f8c66145127dd507a0be8b8cd85a9889f8498c4779b78bd491f85e296cf7",
+      "purpose": "Continues after the input record slot byte and tests the next active DWORD."
+    },
+    {
+      "name": "original_active_player_count_416F40",
+      "address": "0x00416F40",
+      "size": 28,
+      "sha256": "d8507a7acbc73d40e90fee8685c605e5a775887d66745eea1d5fdffeac97ccfd",
+      "purpose": "Counts all roster slots with a nonzero active DWORD."
+    },
+    {
+      "name": "original_active_player_by_slot_417090",
+      "address": "0x00417090",
+      "size": 49,
+      "sha256": "0eeae6ec9483b594d370e57af66bfcc4d54083ec706036baec703b6feda3471f",
+      "purpose": "Tests the indexed active DWORD and refreshes the slot byte."
+    },
+    {
       "name": "nox_xxx_playerUnsetStatus_417530_call_41716F",
       "address": "0x0041716F",
       "size": 5,
@@ -3759,6 +3787,13 @@
       "purpose": "Continue reading after object placement and resolve waypoint and object links before publishing host map state."
     },
     {
+      "name": "original_quest_default_item_flags_4CFE00",
+      "address": "0x004CFE00",
+      "size": 6,
+      "sha256": "90ba40d6218a5badcca1c3122e498acdd17ad6b7689af4f0f492559459ba23d0",
+      "purpose": "Reads the raw Quest default-item flags. Bit 1 controls inventory preservation during the player map handoff."
+    },
+    {
       "name": "readNamedMapMetadata_4CFE10",
       "address": "0x004CFE10",
       "size": 320,
@@ -3969,11 +4004,25 @@
       "purpose": "Ensure a nonzero score limit of fifteen when ladder score and time limits are both absent or when Elimination has no score limit."
     },
     {
+      "name": "original_reset_players_for_map_change_4D22B0",
+      "address": "0x004D22B0",
+      "size": 265,
+      "sha256": "c48f74c3186b28d10b56fcdc3046f5f20202e9802a1919739b692200c5ee90c4",
+      "purpose": "Resets trade and controls, moves Quest counters, and restores player defaults and observer state in live unit order."
+    },
+    {
       "name": "nox_xxx_playerMakeDefItems_4EF7D0_call_4D236B",
       "address": "0x004D236B",
       "size": 5,
       "sha256": "0012b960169f5a4d114bb86b77762891e0c53fc7b850556516d787a081a056ed",
       "purpose": "the exact decoded direct rel32 call from server player-state setup to default-player-item creation"
+    },
+    {
+      "name": "original_reset_players_at_round_exit_4D23C0",
+      "address": "0x004D23C0",
+      "size": 140,
+      "sha256": "9908f4f2ca3a2ae10338e87ea093bf9d151ae9f06985ab5ee0f99451573d1869",
+      "purpose": "Resets populated players and clears the map transfer cache before publishing settings."
     },
     {
       "name": "nox_xxx_playerMakeDefItems_4EF7D0_call_4D2405",
@@ -4541,6 +4590,13 @@
       "size": 6,
       "sha256": "104ab346603b04c7a12261eaa0c1b3d32dfb37f21dc416a6a15b3e687c09cadf",
       "purpose": "Read the next script object ID at 005B82A0. The map loader discards this result."
+    },
+    {
+      "name": "original_solo_map_restore_pending_4DB240",
+      "address": "0x004DB240",
+      "size": 6,
+      "sha256": "608235b6a306a19afa7cd19b0ed014eb95f0759864b6b1a936d0c0b95aa0d7d3",
+      "purpose": "Reads the full pending-restore word used by the map-change defaults call."
     },
     {
       "name": "sub_4DBA30",
@@ -15736,6 +15792,13 @@
       "purpose": "the exact fifteen NOP bytes after the server sell-completion transaction"
     },
     {
+      "name": "original_cancel_trade_session_510DC0",
+      "address": "0x00510DC0",
+      "size": 28,
+      "sha256": "9f6a88b7950f1ebb3a2d06fcdf89b7e0ad8a593e504cd1551864849cb3be9ff6",
+      "purpose": "Dispatches shop and player trade cancellation according to the DWORD at TradeSession +0x10."
+    },
+    {
       "name": "sub_510E20_clear_quest_shop_session",
       "address": "0x00510E20",
       "size": 38,
@@ -16777,6 +16840,20 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "the fifteen NOP bytes following the exact Quest Necromancer spawn body"
+    },
+    {
+      "name": "original_discard_pending_controls_51AC30",
+      "address": "0x0051AC30",
+      "size": 16,
+      "sha256": "91321939c422dc51c572026aa2a758a3fb4770a7d7bfa999f46474f8b39f031a",
+      "purpose": "Zeros the indexed control count while retaining the read index and queued record storage."
+    },
+    {
+      "name": "original_player_controls_empty_51AC40",
+      "address": "0x0051AC40",
+      "size": 19,
+      "sha256": "85a0f72f13bc826ee781df4692c040cbeaeafee9b068f786fd0fbd31559cc44d",
+      "purpose": "Returns 1 when the indexed pending control count is zero."
     },
     {
       "name": "sub_537770_call_51B3F7",

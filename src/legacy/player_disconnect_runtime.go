@@ -31,7 +31,7 @@ func releaseDisconnectedPlayer_4DE7C0(playerIndex int32) {
 
 	departingUpdate := departingPlayer.PlayerUnit.UpdateDataPlayer()
 	if departingUpdate.TradeSession != nil {
-		Nox_xxx_shopCancelSession_510DC0(departingUpdate.TradeSession)
+		CancelTradeSession_510DC0(departingUpdate.TradeSession)
 	}
 	departingUpdate.TradeSession = nil
 	ReleaseCachedQuestShopSession_510E20(departingPlayer.Index())

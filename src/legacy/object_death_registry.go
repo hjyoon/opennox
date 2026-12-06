@@ -311,7 +311,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 		},
 		CancelAbilities: CancelUnitAbilities_4FC180,
 		CancelSpells:    Nox_xxx_playerCancelSpells_4FEAE0,
-		CancelTrade:     Nox_xxx_shopCancelSession_510DC0,
+		CancelTrade:     CancelTradeSession_510DC0,
 		Quest: &server.PlayerDieQuestRuntime54D2B0{
 			SendStats: func(index uint8, packet [14]byte) {
 				s.QueueUnsequencedImportantPacket_4E5420(int(index), packet[:], nil, 1)

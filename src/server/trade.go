@@ -134,7 +134,7 @@ type TradeSession struct {
 	StartFrame       uint32        // 1, 4
 	FirstTrader      *Object       // 2, 8
 	SecondTrader     *Object       // 3, 12
-	ShopMode         uint32        // 4, 16
+	ShopMode         uint32        // PE32 +0x10. 00510DC5 selects shop cancellation when this DWORD is nonzero.
 	ShopItems        *TradeItem    // 5, 20
 	FirstAccepted    uint32        // 6, 24
 	SecondAccepted   uint32        // 7, 28

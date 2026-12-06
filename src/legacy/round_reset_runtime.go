@@ -12,22 +12,26 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func resetRoundPlayers() int32 {
+// ResetPlayersAtRoundExit_4D23C0 resets populated slots and publishes the
+// changed settings. GAME.EXE PE32 file offset 0xD23C0.
+func ResetPlayersAtRoundExit_4D23C0() int32 {
 	world := GetServer().S()
 	for player := world.Players.First(); player != nil; player = world.Players.Next(player) {
 		if player.PlayerUnit == nil {
 			continue
 		}
-		setImportantRecipientMaskC(importantRecipientMaskC() &^ (1 << (uint8(player.PlayerInd) & 31)))
+		recipientBit := uint32(1) << (player.PlayerInd & 31)
+		setImportantRecipientMaskC(importantRecipientMaskC() &^ recipientBit)
+		playerUnit := player.PlayerUnit
 		player.JoinPhase = server.PlayerJoinPending
-		playerMakeDefItemsCall4EF7D0(player.PlayerUnit, 1, 0)
+		MakePlayerDefaultItems_4EF7D0(playerUnit, 1, 0)
 		player.DeathCount = 0
 		player.Score = 0
 	}
 	world.MapSend.ClearMapTransferCache_51A100()
 	noxflags.UnsetGame(noxflags.GameInitialMapLoaded)
 	BroadcastGameSettings_4DEF00()
-	setServerSettingsDirty_5D5360(0)
+	ClearServerSettingsDirty_40A690()
 	return 1
 }
 
@@ -51,8 +55,9 @@ func BroadcastGameSettings_4DEF00() int32 {
 	return enqueueImportantPacket_4E5030(remoteRecipients, unsafe.Pointer(&details[0]), int32(len(details)), nil, 0, server.ImportantPacketSequenced)
 }
 
+// Deprecated: Use ResetPlayersAtRoundExit_4D23C0.
 func Nox_xxx_servResetPlayers_4D23C0() {
-	resetRoundPlayers()
+	ResetPlayersAtRoundExit_4D23C0()
 }
 
 func Nox_xxx_netGameSettings_4DEF00() {
@@ -86,35 +91,41 @@ func resetRoundEndDisplayTimer_435570() uint64 {
 func ResetRoundEndDisplayTimer_435570() {
 	resetRoundEndDisplayTimer_435570()
 }
+
+// ResetPlayersForMapChange_4D22B0 applies the per-player map handoff.
+// GAME.EXE PE32 file offset 0xD22B0.
 func ResetPlayersForMapChange_4D22B0() {
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {
-		unit := player.PlayerUnit
-		if unit == nil {
+		entryUnit := player.PlayerUnit
+		if entryUnit == nil {
 			continue
 		}
-		update := (*server.PlayerUpdateData)(unit.UpdateData)
-		if update.TradeSession != nil {
-			Nox_xxx_shopCancelSession_510DC0(update.TradeSession)
+		// Cancellation can change the live unit. 004D22ED clears the entry
+		// record, and 004D2322 reloads PlayerUnit for the state transition.
+		entryUpdate := (*server.PlayerUpdateData)(entryUnit.UpdateData)
+		if session := entryUpdate.TradeSession; session != nil {
+			CancelTradeSession_510DC0(session)
 		}
-		update.TradeSession = nil
-		players.Control.Player(int(player.PlayerInd)).Reset()
+		entryUpdate.TradeSession = nil
+		players.Control.Player(player.Index()).Reset()
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			player.StoreQuestStageSecrets()
 		}
 		if !Nox_xxx_playerSetState_4FA020(player.PlayerUnit, server.PlayerStateIdle) ||
 			!noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			player.DefaultItemsInitialized = 0
-			keepItems := (uint32(questDefaultItemsReady4CFE00()) >> 1) & 1
+			const preserveInventoryFlag = 0x2
+			keepItems := questDefaultItemFlags_4CFE00()&preserveInventoryFlag != 0
 			restoreStats := !RestoreSoloMapPending_4DB240()
-			playerMakeDefItemsCall4EF7D0(player.PlayerUnit, int32(bool2int(restoreStats)), int32(keepItems))
+			MakePlayerDefaultItems_4EF7D0(player.PlayerUnit, int32(bool2int(restoreStats)), int32(bool2int(keepItems)))
 		}
 		if player.StatusFlags&server.PlayerStatusEliminated != 0 {
 			LeaveObserverMode_4E6AA0(player)
 			Nox_xxx_playerCameraUnlock_4E6040(player.PlayerUnit)
 		}
-		unit = player.PlayerUnit
-		unit.StateFrame = gameFrameHook()
+		finalUnit := player.PlayerUnit
+		finalUnit.StateFrame = gameFrameHook()
 	}
 }
 

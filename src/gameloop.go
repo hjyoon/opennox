@@ -641,7 +641,7 @@ func mainloopReset() error {
 	legacy.QueueMusicStop_43D990()
 	recordReplaySessionEnd_4D39B0()
 	if noxflags.HasGame(noxflags.GameHost) {
-		legacy.Nox_xxx_servResetPlayers_4D23C0()
+		legacy.ResetPlayersAtRoundExit_4D23C0()
 	}
 	if noxflags.HasGame(noxflags.GameClient) {
 		teardownClientSession_435EB0()

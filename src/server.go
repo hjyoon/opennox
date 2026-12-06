@@ -1210,7 +1210,7 @@ func (s *Server) resetPlayersForDepartingMap_4D136A() {
 			if s.Server.IsTradeSessionNative(tradeSession) {
 				s.tradeExitNative50F4C0(tradeSession)
 			} else {
-				legacy.Nox_xxx_shopCancelSession_510DC0(tradeSession)
+				legacy.CancelTradeSession_510DC0(tradeSession)
 			}
 		}
 		playerUpdate.TradeSession = nil

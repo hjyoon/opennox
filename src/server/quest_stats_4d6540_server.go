@@ -119,6 +119,8 @@ func (s *Server) SendQuestStats4D6770(recipient ntype.PlayerInd, questCounter ui
 	return s.QueueSequencedImportantPacket_4E5390(int(recipient), packet[:], nil, 1)
 }
 
+// StoreQuestStageSecrets moves the current stage count to the scoreboard slot.
+// GAME.EXE 004D2310–004D2321, PE32 file offset 0xD2310.
 func (p *Player) StoreQuestStageSecrets() {
 	count := p.questStageSecrets
 	p.questStageSecrets = 0

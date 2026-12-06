@@ -13,8 +13,8 @@ import (
 )
 
 //export nox_xxx_shopCancelSession_510DC0
-func nox_xxx_shopCancelSession_510DC0(ptr unsafe.Pointer) {
-	Nox_xxx_shopCancelSession_510DC0((*server.TradeSession)(ptr))
+func nox_xxx_shopCancelSession_510DC0(sessionPointer unsafe.Pointer) {
+	CancelTradeSession_510DC0((*server.TradeSession)(sessionPointer))
 }
 
 //export sub_510E20

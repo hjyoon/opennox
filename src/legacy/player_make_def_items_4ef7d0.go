@@ -40,7 +40,7 @@ func playerMakeDefItemsRuntime4EF7D0() server.PlayerMakeDefItemsRuntime4EF7D0 {
 			*nativeAttrs = *attrs
 			return playerRespawnItemCall4EF750(unit, typeID, nativeAttrs, pickupReport, equipReport)
 		},
-		QuestDefaultsReady: questDefaultItemsReady4CFE00,
+		QuestDefaultsReady: questDefaultItemFlags_4CFE00,
 	}
 }
 
@@ -53,6 +53,8 @@ func playerMakeDefItemsCall4EF7D0(unit *server.Object, restoreStats, keepItems i
 	)
 }
 
-func questDefaultItemsReady4CFE00() int32 {
+// questDefaultItemFlags_4CFE00 reads the flags at GAME.EXE VA 00748314.
+// The reader is at PE32 file offset 0xCFE00.
+func questDefaultItemFlags_4CFE00() int32 {
 	return memmap.Int32(0x5d4594, questDefaultItemFlagsOffset_748314)
 }

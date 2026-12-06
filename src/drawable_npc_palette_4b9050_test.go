@@ -113,8 +113,6 @@ func TestDrawNPCPaletteMatchesUnchangedGAMEEXE(t *testing.T) {
 	if npc == nil {
 		t.Fatal("native NPC allocation failed")
 	}
-	// Init allocates the array once; New above is its first, base entry.
-	t.Cleanup(func() { alloc.FreePtr(npc.C()) })
 	host, dr, skull, crown := cl.Objs.New(), cl.Objs.New(), cl.Objs.New(), cl.Objs.New()
 	if host == nil || dr == nil || skull == nil || crown == nil {
 		t.Fatal("native drawable allocation failed")

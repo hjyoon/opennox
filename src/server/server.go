@@ -190,6 +190,7 @@ func (s *Server) Close() {
 	s.secondaryWeapons53AB90 = nil
 	s.Players.free()
 	s.Teams.free()
+	s.NPCs.Free()
 	servers.Delete(s.handle)
 }
 

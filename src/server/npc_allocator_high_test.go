@@ -4,19 +4,14 @@ import (
 	"runtime"
 	"testing"
 	"unsafe"
-
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func TestNPCNativeAllocatorPolicies(t *testing.T) {
 	var ordinary, high serverNPCs
 	ordinary.Init()
 	high.InitHigh()
-	t.Cleanup(func() {
-		alloc.FreeSlice(ordinary.records)
-		alloc.FreeSlice(high.records)
-		ordinary.records, high.records = nil, nil
-	})
+	t.Cleanup(ordinary.Free)
+	t.Cleanup(high.Free)
 	if ordinary.highAddresses || !high.highAddresses {
 		t.Fatal("NPC allocation policy crossed owner boundaries")
 	}
@@ -37,5 +32,36 @@ func TestNPCNativeAllocatorPolicies(t *testing.T) {
 	}
 	if high.ByNetCode_49A340(37) != nil || high.ByNetCode_49A340(41) != b || ordinary.ByNetCode_49A340(19) != a {
 		t.Fatal("NPC owner lookup retained the previous record identity")
+	}
+}
+
+func TestNPCBankResetReleasesOldAllocationAndClearsRecords(t *testing.T) {
+	var bank serverNPCs
+	bank.Init()
+	t.Cleanup(bank.Free)
+	first := bank.Allocate_49A300(17)
+	active := bank.Allocate_49A300(17)
+	first.InUse = 2
+	first.MaterialColors[0] = 0x1000
+	if bank.ByNetCode_49A340(17) != active {
+		t.Fatal("lookup accepted a marker other than one")
+	}
+	originalFree := bank.freeNative
+	released := false
+	bank.freeNative = func() {
+		released = true
+		originalFree()
+	}
+	bank.Init()
+	if !released {
+		t.Fatal("reset leaked the previous NPC bank")
+	}
+	if bank.ByNetCode_49A340(17) != nil || bank.records_6FD9A0[0] != (NPC{}) {
+		t.Fatal("reset retained the previous NPC data")
+	}
+	bank.Free()
+	bank.Free()
+	if bank.Allocate_49A300(17) != nil {
+		t.Fatal("freed bank is still accessible")
 	}
 }

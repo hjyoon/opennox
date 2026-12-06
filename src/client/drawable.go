@@ -606,6 +606,10 @@ type DrawableUnionMonster struct {
 	SharedPayloadHalfAt1C2   int16  // PE32 drawable +0x1C2.
 }
 
+type DrawableUnionNPC struct {
+	CachedAttackAnimation uint32 // PE32 drawable +0x1B0. GAME.EXE 0049A4BB reads the selected punch or greatsword block frame sequence.
+}
+
 // DrawableUnionItem holds the item modifiers in their native slot order.
 // The listed offsets are relative to the original PE32 Drawable.
 type DrawableUnionItem struct {
@@ -863,6 +867,10 @@ func (s *Drawable) UnionItem() *DrawableUnionItem {
 
 func (s *Drawable) UnionMonster() *DrawableUnionMonster {
 	return (*DrawableUnionMonster)(unsafe.Pointer(&s.Union))
+}
+
+func (s *Drawable) UnionNPC() *DrawableUnionNPC {
+	return (*DrawableUnionNPC)(unsafe.Pointer(&s.Union))
 }
 
 func (s *Drawable) UnionEffect() *DrawableUnionEffect {

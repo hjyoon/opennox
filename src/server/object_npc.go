@@ -2,33 +2,45 @@ package server
 
 import "unsafe"
 
-// GAME.EXE 0049A2C0 initializes the bank pointer at 006FD9A0.
-// The bank contains 1024 PE32 records of 0x524 bytes.
+// GAME.EXE 00980EF9 allocates 1024 PE32 NPC records of 0x524 bytes each.
 const maxNPCs = 1024
 
 type serverNPCs struct {
-	records       []NPC
-	highAddresses bool
+	records_6FD9A0 []NPC // GAME.EXE 00980F08 stores the bank pointer at 006FD9A0.
+	freeNative     func()
+	highAddresses  bool
 }
 
 func (s *serverNPCs) Init() {
-	s.init(false)
+	s.resetBank_49A2C0(false)
 }
 
 // InitHigh requests a separate foreign bank for native-pointer fixtures.
 func (s *serverNPCs) InitHigh() {
-	s.init(true)
+	s.resetBank_49A2C0(true)
 }
 
-func (s *serverNPCs) init(high bool) {
+// resetBank_49A2C0 follows the Optimus replacement at 00980EEE.
+// GAME.EXE entries 0049A2E0, 0049A2F0 and 0049A3A0 jump to the same reset.
+func (s *serverNPCs) resetBank_49A2C0(high bool) {
+	s.Free()
 	s.highAddresses = high
-	s.records, _ = serverNativeMake(high, []NPC{}, maxNPCs)
+	s.records_6FD9A0, s.freeNative = serverNativeMake(high, []NPC{}, maxNPCs)
+}
+
+// Free releases this server's NPC records.
+func (s *serverNPCs) Free() {
+	if s.freeNative != nil {
+		s.freeNative()
+		s.freeNative = nil
+	}
+	s.records_6FD9A0 = nil
 }
 
 // Allocate_49A300 initializes the first unused NPC record for a network code.
 func (s *serverNPCs) Allocate_49A300(netCode int) *NPC {
-	for i := range s.records {
-		record := &s.records[i]
+	for index := range s.records_6FD9A0 {
+		record := &s.records_6FD9A0[index]
 		if record.InUse == 0 {
 			s.ResetRecord_49A380(record, netCode)
 			return record
@@ -37,10 +49,13 @@ func (s *serverNPCs) Allocate_49A300(netCode int) *NPC {
 	return nil
 }
 
+// ByNetCode_49A340 searches in bank order for a matching code with an active
+// marker of one, as in the Optimus replacement at 00980E03.
 func (s *serverNPCs) ByNetCode_49A340(netCode int) *NPC {
-	for i := range s.records {
-		record := &s.records[i]
-		if int(record.NetCode) == netCode && record.InUse != 0 {
+	wireCode := int32(netCode)
+	for index := range s.records_6FD9A0 {
+		record := &s.records_6FD9A0[index]
+		if record.NetCode == wireCode && record.InUse == 1 {
 			return record
 		}
 	}

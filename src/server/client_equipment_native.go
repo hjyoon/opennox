@@ -61,32 +61,34 @@ func ClientDequipPlayerNative417B80(player *Player, weapon bool, appearanceBit u
 	return player
 }
 
-// ClientEquipNPCNative49A3D0 updates the native-width NPC equipment mirror.
-// Unlike the player helper, the original NPC path changes the mask only after
-// it finds a free slot.
+// ClientEquipNPCNative49A3D0 applies already resolved modifier effects.
 func ClientEquipNPCNative49A3D0(npc *NPC, weapon bool, appearanceBit uint32, modifierEffects [4]unsafe.Pointer) *NPC {
+	return EquipNPCFromReport_49A3D0(npc, weapon, appearanceBit, func(index int) unsafe.Pointer {
+		return modifierEffects[index]
+	})
+}
+
+// EquipNPCFromReport_49A3D0 writes the first free slot and the equipment mask
+// before resolving each modifier ID in packet order. GAME.EXE 0049A432 and
+// 0049A48A update the PE32 masks at NPC +0x51C and +0x518, respectively.
+func EquipNPCFromReport_49A3D0(npc *NPC, weapon bool, appearanceBit uint32, resolveModifier func(int) unsafe.Pointer) *NPC {
 	if npc == nil {
 		return nil
 	}
+	slots, mask := npc.ArmorSlots[:], &npc.ArmorEquipMask
 	if weapon {
-		for i := range npc.WeaponSlots {
-			if npc.WeaponSlots[i].AppearanceBit != 0 {
-				continue
-			}
-			npc.WeaponSlots[i].AppearanceBit = appearanceBit
-			npc.WeaponSlots[i].ModifierEffects = modifierEffects
-			npc.WeaponEquipMask |= appearanceBit
-			return npc
-		}
-		return npc
+		slots, mask = npc.WeaponSlots[:], &npc.WeaponEquipMask
 	}
-	for i := range npc.ArmorSlots {
-		if npc.ArmorSlots[i].AppearanceBit != 0 {
+	for index := range slots {
+		slot := &slots[index]
+		if slot.AppearanceBit != 0 {
 			continue
 		}
-		npc.ArmorSlots[i].AppearanceBit = appearanceBit
-		npc.ArmorSlots[i].ModifierEffects = modifierEffects
-		npc.ArmorEquipMask |= appearanceBit
+		slot.AppearanceBit = appearanceBit
+		*mask |= appearanceBit
+		for modifierIndex := range slot.ModifierEffects {
+			slot.ModifierEffects[modifierIndex] = resolveModifier(modifierIndex)
+		}
 		return npc
 	}
 	return npc

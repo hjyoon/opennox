@@ -157,6 +157,9 @@ func TestHandleEquipmentNative48EA70RoutesMundaneNPCArmor(t *testing.T) {
 			return npc
 		},
 		modifierByID: func(id byte) *server.ModifierEff {
+			if npc.ArmorEquipMask != 0x800000 || npc.ArmorSlots[0].AppearanceBit != 0x800000 {
+				t.Fatal("modifier lookup before committing the NPC appearance and mask")
+			}
 			modifierIDs = append(modifierIDs, id)
 			return nil
 		},
@@ -172,6 +175,31 @@ func TestHandleEquipmentNative48EA70RoutesMundaneNPCArmor(t *testing.T) {
 	}
 	if want := []byte{0xff, 0xff, 0xff, 0xff}; !reflect.DeepEqual(modifierIDs, want) {
 		t.Fatalf("mundane modifier IDs = %v, want %v", modifierIDs, want)
+	}
+}
+
+func TestHandleEquipmentNative48EA70SkipsModifiersWithoutNPCSlot(t *testing.T) {
+	const op = netmsg.MSG_REPORT_MODIFIABLE_WEAPON_EQUIP
+	packet := equipmentTestPacket48EA70(op, 0x2345, 0x20000, 1, 2, 3, 4)
+	full := &server.NPC{WeaponEquipMask: 0x400}
+	for index := range full.WeaponSlots {
+		full.WeaponSlots[index].AppearanceBit = 0x400
+	}
+	for _, npc := range []*server.NPC{nil, full} {
+		hooks := equipmentPacketHooks48EA70{
+			connected: func() bool { return true },
+			npcByID:   func(int) *server.NPC { return npc },
+			modifierByID: func(byte) *server.ModifierEff {
+				t.Fatal("modifier lookup without a free NPC weapon slot")
+				return nil
+			},
+		}
+		if got := handleEquipmentNative48EA70(op, packet, hooks); got != len(packet) {
+			t.Fatalf("consumed bytes = %d, want %d", got, len(packet))
+		}
+	}
+	if full.WeaponEquipMask != 0x400 {
+		t.Fatal("NPC with no free weapon slot changed its equipped weapon mask")
 	}
 }
 

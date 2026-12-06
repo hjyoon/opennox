@@ -1,8 +1,6 @@
 package opennox
 
 import (
-	"unsafe"
-
 	noxcolor "github.com/opennox/libs/color"
 
 	"github.com/opennox/opennox/v1/client"
@@ -16,7 +14,8 @@ func init() {
 	client.RegisterDraw("NPCDraw", legacy.Get_nox_thing_npc_draw(), 0, nil)
 }
 
-// DrawNPC draws the material colors, body and equipment selected by GAME.EXE 004B9050.
+// DrawNPC draws the material colors, body and equipment selected by GAME.EXE
+// 004B9050 at PE32 file offset 0x0B9050.
 func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 	if noxflags.HasGame(noxflags.GameMapEditor) {
 		playerType := c.Things.TypeByID("NewPlayer")
@@ -56,7 +55,14 @@ func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 	}
 	frames := animation.FramesSlice(animation.Naked.Frames[dr.AnimationDirection])
 	legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[frameIndex])
-	c.DrawArmorAndWeapon(vp, dr, npc, animation, frameIndex)
+	// GAME.EXE 004B9298 and 004B92E8 pass the entire NPC weapon mask, including the quiver.
+	if weaponLayersBeforeArmor_4B925F(dr) {
+		c.DrawWeapon(vp, dr, npc.WeaponEquipMask, &npc.WeaponSlots, animation, frameIndex)
+		c.DrawArmor(vp, dr, npc.ArmorEquipMask, &npc.ArmorSlots, animation, frameIndex)
+	} else {
+		c.DrawArmor(vp, dr, npc.ArmorEquipMask, &npc.ArmorSlots, animation, frameIndex)
+		c.DrawWeapon(vp, dr, npc.WeaponEquipMask, &npc.WeaponSlots, animation, frameIndex)
+	}
 	var team *server.Team
 	if membership := nox_xxx_objGetTeamByNetCode_418C80(int(dr.NetCode32)); membership != nil {
 		team = c.Server.Teams.ByID(membership.ID)
@@ -70,59 +76,62 @@ func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 	}
 	return 1
 }
+
+const (
+	npcAttackWeaponMask_49A50E   = uint32(0xFFFFFFFC)
+	npcGreatSwordEquipBit_49A54A = uint32(1 << 10)
+	npcStaffBlockWeapons_49A57B  = uint32(0x07FF8000)
+	npcShieldEquipMask_49A58A    = uint32(1<<24 | 1<<25)
+)
+
+// selectNPCAnimation_49A4B0 maps the NPC's wire state to a player sprite sequence.
 func (c *Client) selectNPCAnimation_49A4B0(dr *client.Drawable, weaponMask, armorMask uint32) int {
-	// GAME.EXE 0049A4BB reads the previous attack animation at PE32 Drawable +0x1B0.
-	cachedAttackAnimation := (*uint32)(unsafe.Pointer(&dr.Union))
-	attackAnimation := int(*cachedAttackAnimation)
-	*cachedAttackAnimation = 0
-	switch dr.AnimationState - 1 {
-	case 0, 1, 2, 3:
-		if weaponMask&0xFFFFFFFC == 0 {
-			if attackAnimation == 0 || dr.AnimationFrame == 0 {
-				attackAnimation = c.Server.Rand.Other.Int(23, 24)
-			}
-			*cachedAttackAnimation = uint32(attackAnimation)
-			return attackAnimation
+	animationState := dr.UnionNPC()
+	cachedAttackAnimation := int(animationState.CachedAttackAnimation)
+	animationState.CachedAttackAnimation = 0
+	switch dr.AnimationState {
+	case 1, 2, 3, 4:
+		attackWeapons := weaponMask & npcAttackWeaponMask_49A50E
+		if attackWeapons != 0 {
+			return weaponAttackAnimationIndex_4FA280(attackWeapons)
 		}
-		return weaponAttackAnimationIndex_4FA280(weaponMask & 0xFFFFFFFC)
-	case 4, 5:
-		if weaponMask&0x400 != 0 {
-			if attackAnimation != 0 && dr.AnimationFrame != 0 {
-				*cachedAttackAnimation = uint32(attackAnimation)
-			} else {
-				attackAnimation = c.Server.Rand.Other.Int(47, 49)
-				*cachedAttackAnimation = uint32(attackAnimation)
-			}
-			return attackAnimation
-		} else if weaponMask&0x7FF8000 != 0 {
-			return 30
-		} else if armorMask&0x3000000 == 0 {
-			if (weaponMask & 0x400) != 0 {
-				return 0x26
-			}
-			return 0
+		if cachedAttackAnimation == 0 || dr.AnimationFrame == 0 {
+			cachedAttackAnimation = c.Server.Rand.Other.Int(server.PlayerAnimPunchLeft, server.PlayerAnimPunchRight)
 		}
-		return 40
-	case 6:
-		return 21
+		animationState.CachedAttackAnimation = uint32(cachedAttackAnimation)
+		return cachedAttackAnimation
+	case 5, 6:
+		if weaponMask&npcGreatSwordEquipBit_49A54A != 0 {
+			if cachedAttackAnimation == 0 || dr.AnimationFrame == 0 {
+				cachedAttackAnimation = c.Server.Rand.Other.Int(server.PlayerAnimGreatSwordBlockLeft, server.PlayerAnimGreatSwordBlockDown)
+			}
+			animationState.CachedAttackAnimation = uint32(cachedAttackAnimation)
+			return cachedAttackAnimation
+		}
+		if weaponMask&npcStaffBlockWeapons_49A57B != 0 {
+			return server.PlayerAnimStaffBlock
+		}
+		if armorMask&npcShieldEquipMask_49A58A != 0 {
+			return server.PlayerAnimRaiseShield
+		}
 	case 7:
-		if (weaponMask & 0x400) != 0 {
-			return 0x26
-		}
-		return 0
+		return server.PlayerAnimCastSpell
 	case 8:
-		return 1
+		if weaponMask&npcGreatSwordEquipBit_49A54A != 0 {
+			return server.PlayerAnimGreatSwordIdle
+		}
 	case 9:
-		return 2
-	case 11:
-		return 4
+		return server.PlayerAnimDie
+	case 10:
+		return server.PlayerAnimDead
 	case 12:
-		return 6
+		return server.PlayerAnimWalk
 	case 13:
-		return 50
-	default:
-		return 0
+		return server.PlayerAnimRun
+	case 14:
+		return server.PlayerAnimElectricZap
 	}
+	return server.PlayerAnimIdle
 }
 
 func weaponAttackAnimationIndex_4FA280(weaponMask uint32) int {

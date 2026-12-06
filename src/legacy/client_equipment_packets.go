@@ -82,9 +82,14 @@ func dequipClientPlayerItem(opcode byte, playerID int, item uint32) *server.Play
 }
 
 func equipClientNPCItem(opcode byte, npcID int, item uint32, ids *[4]byte) *server.NPC {
-	npc := GetServer().S().NPCs.ByNetCode_49A340(npcID)
-	if npc == nil {
-		return nil
-	}
-	return clientEquipNPCNative49A3D0(npc, opcode, item, clientEquipmentModifiers(ids))
+	srv := GetServer().S()
+	npc := srv.NPCs.ByNetCode_49A340(npcID)
+	op := netmsg.Op(opcode)
+	weapon := op == netmsg.MSG_REPORT_MUNDANE_WEAPON_EQUIP || op == netmsg.MSG_REPORT_MODIFIABLE_WEAPON_EQUIP
+	return server.EquipNPCFromReport_49A3D0(npc, weapon, item, func(index int) unsafe.Pointer {
+		if ids == nil {
+			return nil
+		}
+		return srv.Modif.ModifierEffectByIndex_413330(int(ids[index])).C()
+	})
 }

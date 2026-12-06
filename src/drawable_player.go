@@ -301,26 +301,29 @@ func (c *Client) DrawObjectName(vp *noxrender.Viewport, dr *client.Drawable, tm 
 	c.r.DrawString(nil, name, pos)
 }
 
-func (c *Client) DrawArmorAndWeapon(vp *noxrender.Viewport, dr *client.Drawable, h server.ArmorAndWeaponHolder, panim *client.PlayerAnimation, fi int) {
-	// A player in Nox has a 32-bit integer field that contains bits for each
-	// type of armor / weapon. DrawWeapon and DrawArmor are responsible for iterating
-	// over each type and drawing it to the screen.
-	//
-	// The Z ordering is simple to understand. Usually Nox will draw the player
-	// body, and then the armor / weapon on top (or vice versa depending on
-	// rotation). The quiver is unique because it is on the player's back, e.g.
-	// it must be drawn first, then the body, then the rest of the armor.
-	weapEquip, weapArr := h.WeaponData()
-	armorEquip, armorArr := h.ArmorData()
-	if dr.AnimationDirection != 1 && dr.AnimationDirection != 0 && dr.AnimationDirection != 2 && dr.AnimationDirection != 3 && dr.AnimationDirection != 6 ||
-		dr.AnimationState == server.PlayerAnimGreatSwordStrike {
-		c.DrawWeapon(vp, dr, weapEquip&2, weapArr, panim, fi)
-		c.DrawArmor(vp, dr, armorEquip, armorArr, panim, fi)
-		c.DrawWeapon(vp, dr, weapEquip&^2, weapArr, panim, fi)
+// weaponLayersBeforeArmor_4B925F uses the drawable's facing and wire animation
+// state. GAME.EXE sends greatsword strikes through the armor-first path.
+func weaponLayersBeforeArmor_4B925F(drawable *client.Drawable) bool {
+	switch drawable.AnimationDirection {
+	case 0, 1, 2, 3, 6:
+		return drawable.AnimationState != server.PlayerAnimGreatSwordStrike
+	default:
+		return false
+	}
+}
+
+func (c *Client) DrawArmorAndWeapon(viewport *noxrender.Viewport, drawable *client.Drawable, holder server.ArmorAndWeaponHolder, animation *client.PlayerAnimation, frameIndex int) {
+	const quiverEquipBit = 1 << 1
+	weaponMask, weaponSlots := holder.WeaponData()
+	armorMask, armorSlots := holder.ArmorData()
+	if weaponLayersBeforeArmor_4B925F(drawable) {
+		c.DrawWeapon(viewport, drawable, weaponMask&^quiverEquipBit, weaponSlots, animation, frameIndex)
+		c.DrawArmor(viewport, drawable, armorMask, armorSlots, animation, frameIndex)
+		c.DrawWeapon(viewport, drawable, weaponMask&quiverEquipBit, weaponSlots, animation, frameIndex)
 	} else {
-		c.DrawWeapon(vp, dr, weapEquip&^2, weapArr, panim, fi)
-		c.DrawArmor(vp, dr, armorEquip, armorArr, panim, fi)
-		c.DrawWeapon(vp, dr, weapEquip&2, weapArr, panim, fi)
+		c.DrawWeapon(viewport, drawable, weaponMask&quiverEquipBit, weaponSlots, animation, frameIndex)
+		c.DrawArmor(viewport, drawable, armorMask, armorSlots, animation, frameIndex)
+		c.DrawWeapon(viewport, drawable, weaponMask&^quiverEquipBit, weaponSlots, animation, frameIndex)
 	}
 }
 
@@ -384,7 +387,6 @@ func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip ui
 	if equip&2 != 0 && !drawCloak {
 		for i, eanim := range panim.Armor {
 			if ((1 << i) & 2) != 0 {
-				// TODO: this was taking index 19 instead of i for animation; why?
 				if eanim != nil {
 					if invul {
 						for j := 0; j < 6; j++ {
@@ -454,29 +456,33 @@ func applyArmorMaterials_4B8CA0(equipment *server.EquipArmorData, appearanceBit 
 		}
 	}
 }
-func (c *Client) DrawWeapon(vp *noxrender.Viewport, dr *client.Drawable, equip uint32, earr *server.EquipWeaponData, panim *client.PlayerAnimation, fi int) {
-	eff := dr.HasEnchant(server.ENCHANT_FREEZE) // TODO: should be ENCHANT_INVULNERABLE ?
-	cl := nox_color_blue_2650684
+
+// DrawWeapon applies the selected material and directional frame for each
+// visible weapon layer. GAME.EXE 004B8D4B checks enchantment 25 (freeze).
+func (c *Client) DrawWeapon(viewport *noxrender.Viewport, drawable *client.Drawable, weaponMask uint32, weaponSlots *server.EquipWeaponData, animation *client.PlayerAnimation, frameIndex int) {
+	frozen := drawable.HasEnchant(server.ENCHANT_FREEZE)
+	enchantColor := nox_color_blue_2650684
 	if c.Server.Frame()%2 != 0 {
-		cl = nox_color_white_2523948
+		enchantColor = nox_color_white_2523948
 	}
-	for i := 1; i < len(panim.Weapon); i++ {
-		if (1<<i)&equip == 0 {
+	for layer := 1; layer < len(animation.Weapon); layer++ {
+		appearanceBit := uint32(1) << layer
+		if weaponMask&appearanceBit == 0 {
 			continue
 		}
-		eani := panim.Weapon[i]
-		if eani == nil {
+		part := animation.Weapon[layer]
+		if part == nil {
 			continue
 		}
-		if eff {
-			for j := 0; j < 6; j++ {
-				c.r.Data().SetMaterial(j+1, cl)
+		if frozen {
+			for material := 1; material <= 6; material++ {
+				c.r.Data().SetMaterial(material, enchantColor)
 			}
 		} else {
-			c.applyWeaponMaterials_4B8E10(earr, 1<<i)
+			c.applyWeaponMaterials_4B8E10(weaponSlots, appearanceBit)
 		}
-		frames := panim.FramesSlice(eani.Frames[dr.AnimationDirection])
-		legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, frames[fi])
+		frames := animation.FramesSlice(part.Frames[drawable.AnimationDirection])
+		legacy.Nox_xxx_drawObject_4C4770_draw(viewport, drawable, frames[frameIndex])
 	}
 }
 func (c *Client) applyWeaponMaterials_4B8E10(equipment *[server.PlayerWeaponCnt]server.EquipmentData, appearanceBit uint32) {

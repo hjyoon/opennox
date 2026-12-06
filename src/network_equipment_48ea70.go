@@ -69,22 +69,24 @@ func handleEquipmentNative48EA70(op netmsg.Op, data []byte, hooks equipmentPacke
 	if size == equipmentModifiablePacketSize48EA70 {
 		copy(modifierIDs[:], data[7:11])
 	}
-	var modifiers [4]unsafe.Pointer
-	if hooks.modifierByID != nil {
-		for i, id := range modifierIDs {
-			if modifier := hooks.modifierByID(id); modifier != nil {
-				modifiers[i] = modifier.C()
-			}
+	resolveModifier := func(index int) unsafe.Pointer {
+		if hooks.modifierByID == nil {
+			return nil
 		}
+		return hooks.modifierByID(modifierIDs[index]).C()
 	}
 
 	id := int(rawCode & 0x7fff)
 	if rawCode&0x8000 != 0 {
+		var modifiers [4]unsafe.Pointer
+		for index := range modifiers {
+			modifiers[index] = resolveModifier(index)
+		}
 		if hooks.playerByID != nil {
 			server.ClientEquipPlayerNative417AA0(hooks.playerByID(id), weapon, itemType, modifiers)
 		}
 	} else if hooks.npcByID != nil {
-		server.ClientEquipNPCNative49A3D0(hooks.npcByID(id), weapon, itemType, modifiers)
+		server.EquipNPCFromReport_49A3D0(hooks.npcByID(id), weapon, itemType, resolveModifier)
 	}
 	return size
 }

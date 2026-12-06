@@ -1666,6 +1666,20 @@
       "purpose": "Tests the requested enchantment bit at drawable +0x7C and returns zero for a null drawable. PE32 file offset 0x0356C0."
     },
     {
+      "name": "initializeClientNPCBank_435D3B",
+      "address": "0x00435D3B",
+      "size": 5,
+      "sha256": "7e3f0da787049ac938ad9828faefc15da42997352b86cafa4656365bbd53cbea",
+      "purpose": "The client gameplay initializer calls the NPC bank reset. PE32 file offset 0x035D3B."
+    },
+    {
+      "name": "resetClientNPCBankAtTeardown_435F17",
+      "address": "0x00435F17",
+      "size": 5,
+      "sha256": "04a4c50ffe4d975052fee8b6027758cd21b78e3cbaecde76123b59b7ab973948",
+      "purpose": "The gameplay teardown calls the Optimus bank reset alias at 0049A2E0. PE32 file offset 0x035F17."
+    },
+    {
       "name": "expire_round_end_display_43638E",
       "address": "0x0043638E",
       "size": 90,
@@ -2709,6 +2723,13 @@
       "purpose": "an exact decoded direct rel32 call from inventory mode handling to the inventory-identify closer at 00462740"
     },
     {
+      "name": "resetClientNPCBankForMap_467E36",
+      "address": "0x00467E36",
+      "size": 5,
+      "sha256": "634d4689070d5d426d08ed32d12b09981e212e789bd0fbb94f3556eebda91922",
+      "purpose": "The map reset calls the NPC bank reset alias at 0049A2F0. PE32 file offset 0x067E36."
+    },
+    {
       "name": "clearClientMapRayLists_467E6A",
       "address": "0x00467E6A",
       "size": 10,
@@ -3673,6 +3694,20 @@
       "size": 224,
       "sha256": "a858d63b5b49eeb87d038afb341f7aeea160f6c93004434a8f024170ff33bf83",
       "purpose": "the exact MSG_PLAYER_DIED dispatcher block: resolve the player and drawable, tear down local death UI, remove the health bar, and clear the original PE32 equipment and quickbar records outside Quest mode"
+    },
+    {
+      "name": "routeModifiableEquipmentReport_4907B2",
+      "address": "0x004907B2",
+      "size": 95,
+      "sha256": "4571fc636c8fb1a8a433b18b8a51dbb84181f7d6f75122dde796c60fd16ad482",
+      "purpose": "When connected, clear the raw holder code high bit, choose player or NPC by that bit, use four packet modifier IDs and consume eleven bytes. PE32 file offset 0x0907B2."
+    },
+    {
+      "name": "routeMundaneEquipmentReport_490811",
+      "address": "0x00490811",
+      "size": 115,
+      "sha256": "2b87123eb8418aaa717add131ac714bcff039ba7ffe2862639eeaa12488e4e83",
+      "purpose": "When connected, clear the raw holder code high bit, choose player or NPC by that bit, substitute four 0xFF modifier IDs and consume seven bytes. PE32 file offset 0x090811."
     },
     {
       "name": "nox_xxx_playerUnsetStatus_417530_call_4908E1",
@@ -4669,6 +4704,97 @@
       "purpose": "the complete bubble-particle creator: lazy eight-type cache, sprite allocation, signed-word height, byte-masked light color, ordered center-color selection, packed byte animation state, and sight/decay/update list insertion"
     },
     {
+      "name": "resetClientNPCBank_49A2C0",
+      "address": "0x0049A2C0",
+      "size": 12,
+      "sha256": "6b70ad426ff50516aca95f9568ce16e1c541467c91deca917acab0325c2e1d4e",
+      "purpose": "Load and test the old bank pointer at 006FD9A0 before jumping to the Optimus reset implementation. PE32 file offset 0x09A2C0."
+    },
+    {
+      "name": "resetClientNPCBankTeardownAlias_49A2E0",
+      "address": "0x0049A2E0",
+      "size": 5,
+      "sha256": "1112e6f999beb333c0875ac9d54ad149a6691db37eba764d560e1c928d058b1a",
+      "purpose": "The client teardown entry jumps to the shared bank reset. PE32 file offset 0x09A2E0."
+    },
+    {
+      "name": "resetClientNPCBankMapAlias_49A2F0",
+      "address": "0x0049A2F0",
+      "size": 5,
+      "sha256": "64120d67323cbd6adb5956c0735d62a2d8aef7c9dcdd06b8c5ee1b89af187ed4",
+      "purpose": "The map reset entry jumps to the shared bank reset. PE32 file offset 0x09A2F0."
+    },
+    {
+      "name": "allocateClientNPC_49A300",
+      "address": "0x0049A300",
+      "size": 7,
+      "sha256": "91cc058d8045f169e212aa0c0d04669ec90404c0b9bf7344a82f2ae720d44e7c",
+      "purpose": "Start from byte offset zero and enter the Optimus free-slot scan. PE32 file offset 0x09A300."
+    },
+    {
+      "name": "lookupClientNPCByNetCode_49A340",
+      "address": "0x0049A340",
+      "size": 11,
+      "sha256": "816fa5028ede3735e70a4a9ce944e24365e28b30f9eb4a254a7cae2faa562437",
+      "purpose": "Read the 32-bit network code and enter the Optimus bank lookup. PE32 file offset 0x09A340."
+    },
+    {
+      "name": "resetClientNPCRecord_49A380",
+      "address": "0x0049A380",
+      "size": 28,
+      "sha256": "e13da72457028a74e84c9e7b07170f4b0ee08b6bd2f9cdeabdc6187ed675b85c",
+      "purpose": "Clear one 0x524-byte record, write active byte one at +0x000 and write the network code at +0x004. PE32 file offset 0x09A380."
+    },
+    {
+      "name": "resetClientNPCBankAlias_49A3A0",
+      "address": "0x0049A3A0",
+      "size": 5,
+      "sha256": "7150bb060a88f7d3147390433b666fa0eaa563542d5607a0de99bf6a471bb467",
+      "purpose": "This entry also jumps to the shared bank reset in the reference executable. PE32 file offset 0x09A3A0."
+    },
+    {
+      "name": "setClientNPCPoisonFlag_49A3B0",
+      "address": "0x0049A3B0",
+      "size": 28,
+      "sha256": "55ee7b44e53a7d561b13380a4ae286b712c437512f518fee6dc403ec19cf7f28",
+      "purpose": "Look up the active NPC and write the full DWORD marker at record +0x520 when found. PE32 file offset 0x09A3B0."
+    },
+    {
+      "name": "equipClientNPCFromReport_49A3D0",
+      "address": "0x0049A3D0",
+      "size": 223,
+      "sha256": "3d2d9af4c41f13a9a3953de4e620c2d11e5c98783beb6d8fd175375908d452dc",
+      "purpose": "Select weapon for opcodes 80 and 81 or armor otherwise. Update the first empty slot and mask before writing each resolved modifier pointer. Leave the slot trailing word intact. PE32 file offset 0x09A3D0."
+    },
+    {
+      "name": "applyClientNPCArmorReport_49A3F8",
+      "address": "0x0049A3F8",
+      "size": 95,
+      "sha256": "93e4b3e902ecb4551dcabaec479b2b4e10fb1552198852428a83a2967393ca04",
+      "purpose": "Scan 26 armor records at NPC +0x2A8. Set appearance and the mask at +0x51C before resolving the four packet modifiers. PE32 file offset 0x09A3F8."
+    },
+    {
+      "name": "applyClientNPCWeaponReport_49A459",
+      "address": "0x0049A459",
+      "size": 82,
+      "sha256": "e073ab66420cbb306a20e3fd2a49e23742bba2ab5f37643cf7a9558d97fa3d95",
+      "purpose": "Scan 27 weapon records at NPC +0x20. Set appearance and the mask at +0x518 before resolving the four packet modifiers. PE32 file offset 0x09A459."
+    },
+    {
+      "name": "selectClientNPCAnimation_49A4B0",
+      "address": "0x0049A4B0",
+      "size": 255,
+      "sha256": "f86a031b944ca275d815768cdfa5e5b4e4a649a7d414b044be4df4830fe52a2a",
+      "purpose": "Clear the cached attack sequence at drawable +0x1B0, map the wire state, and reuse or reroll punches and greatsword blocks according to the current sprite frame. PE32 file offset 0x09A4B0."
+    },
+    {
+      "name": "clientNPCAnimationDispatchTable_49A5B0",
+      "address": "0x0049A5B0",
+      "size": 56,
+      "sha256": "3d95d3d340ebcd1fa15fd88eed65d93fab34783c4bf1d4dc99c5cec22ad79d22",
+      "purpose": "Fourteen absolute PE32 branch targets mapped from the NPC drawable wire states one through fourteen. PE32 file offset 0x09A5B0."
+    },
+    {
       "name": "nox_xxx_allocArrayHealthChanges_49A5F0",
       "address": "0x0049A5F0",
       "size": 51,
@@ -5530,6 +5656,13 @@
       "purpose": "the complete BubbleDraw callback with deadline-triggered decay, glow/center drawing, byte countdowns and phases, signed-byte height oscillation, and deletion at zero radius or negative signed-word height"
     },
     {
+      "name": "drawCharacterArmorLayers_4B8960",
+      "address": "0x004B8960",
+      "size": 830,
+      "sha256": "64b312d53fe26c231586adfc0102bc8c29e0edfab80cfeea523f78a657cc3082",
+      "purpose": "Draw armor by directional layering rules for the cloak and shields, suppress overlapping pieces and use the selected material before dispatching each sprite. PE32 file offset 0x0B8960."
+    },
+    {
       "name": "sub_4B8CA0",
       "address": "0x004B8CA0",
       "size": 150,
@@ -5544,6 +5677,13 @@
       "purpose": "the exact ten NOP bytes after the equipped armor palette selector and before 004B8D40"
     },
     {
+      "name": "drawCharacterWeaponLayers_4B8D40",
+      "address": "0x004B8D40",
+      "size": 199,
+      "sha256": "8a61f4edbbc2f5d9d10aa9d5fce30aa76b17e6252761eb112aa63c79c79ba306",
+      "purpose": "Draw weapon layers one through 26 in order of their set bits, using the alternating freeze palette for enchantment 25. PE32 file offset 0x0B8D40."
+    },
+    {
       "name": "sub_4B8E10",
       "address": "0x004B8E10",
       "size": 150,
@@ -5556,6 +5696,20 @@
       "size": 10,
       "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
       "purpose": "the exact ten NOP bytes after the equipped weapon palette selector and before 004B8EB0"
+    },
+    {
+      "name": "drawClientNPC_4B9050",
+      "address": "0x004B9050",
+      "size": 1047,
+      "sha256": "f5d3eb7b66c8b8cec76784cf0b1f1e1e3d34a075491a57511650bbe387ac545c",
+      "purpose": "Load the NPC record and character materials, select and draw the animated body, order equipment by direction and wire state, draw the top effects and tracked HP and reset material slots zero through five. PE32 file offset 0x0B9050."
+    },
+    {
+      "name": "orderClientNPCEquipmentLayers_4B925F",
+      "address": "0x004B925F",
+      "size": 145,
+      "sha256": "b2e13ac827603ced85f62bc40a3c0b54927f3f6ff5bcbf0ed6ccaecef9a86845",
+      "purpose": "Use full weapon and armor masks. Draw weapons before armor for directions 0, 1, 2, 3 and 6, unless the wire state is 37. PE32 file offset 0x0B925F."
     },
     {
       "name": "nox_thing_magic_draw_4B98A0",
@@ -27594,11 +27748,32 @@
       "purpose": "Complete original generator-destruction credit helper independently executed for 286 inputs in both PC53 profiles, without service substitutions, before native entry changes; full heap/image/helper/caller/register/FPU guards and exact fault sites. Includes live player reload after counter write and declared PE32 alias cases; no general native alias or implementation credit."
     },
     {
+      "name": "optimusLookupClientNPC_980E03",
+      "address": "0x00980E03",
+      "size": 40,
+      "sha256": "fb87a83d0b66908c6b51a69f18820c50f3d45581437a6bf3fa8d348a23310857",
+      "purpose": "Search all 1024 records in stride order and accept only a matching 32-bit netcode with active marker exactly one. PE32 file offset 0x1D6E03."
+    },
+    {
       "name": "game_exe_optimus_world_update_queue_flush_980E52",
       "address": "0x00980E52",
       "size": 131,
       "sha256": "449c2ba599f65863b94c28314843d64e3ddaea87d37a4dc3502cc262d3892e39",
       "purpose": "PE32 file offset 0x1D6E52. Flushes the recipient, restores the full timestamp and player anchor, and retries the pending record."
+    },
+    {
+      "name": "optimusResetClientNPCBank_980EEE",
+      "address": "0x00980EEE",
+      "size": 32,
+      "sha256": "6f4bf74a53a78fad31b2bdc24d488c25ec1ab532b33df1cff9bce0b4d8517951",
+      "purpose": "Free any old bank, allocate and zero 1,347,584 bytes (1024 records of 0x524 bytes) and publish the new pointer at 006FD9A0. PE32 file offset 0x1D6EEE."
+    },
+    {
+      "name": "optimusAllocateClientNPC_980FC7",
+      "address": "0x00980FC7",
+      "size": 52,
+      "sha256": "c713890cd539976f8f3783a479d860b222e7adf8dc6e99563fcd238632831bc2",
+      "purpose": "Scan 1024 records for the first zero active marker and initialize the selected record with 0049A380. PE32 file offset 0x1D6FC7."
     }
   ],
   "data": [
@@ -30226,6 +30401,13 @@
       "size": 12,
       "sha256": "3222e52cb426db807e49fa2d2bf9686e344fa885a288543fac0b2afb58f1d00d",
       "purpose": "the exact aligned NUL-terminated GoldPickup localization key used by the Player pickup line message"
+    },
+    {
+      "name": "weaponAttackAnimationTable_5BBB10",
+      "address": "0x005BBB10",
+      "size": 108,
+      "sha256": "d9667341a6909c0f55941bc6d9d44e01c3a3239f2f7ce0b9197eb5fccf083192",
+      "purpose": "Twenty-seven PE32 DWORD entries indexed by equipped weapon bit. GAME.EXE 004FA280 searches bits two through 26 in order. PE32 file offset 0x1BBB10."
     },
     {
       "name": "player_start_type_name_4F7AB0",

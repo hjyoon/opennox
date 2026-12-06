@@ -96,7 +96,7 @@ func TestMaidenDraw4BBF90MatchesGAMEEXE(t *testing.T) {
 			if npc == nil {
 				t.Fatal("native NPC allocation failed")
 			}
-			t.Cleanup(func() { alloc.FreePtr(npc.C()) })
+			t.Cleanup(srv.NPCs.Free)
 			npc.MaterialColors = tc.Colors
 			if !tc.NPCPresent {
 				npc.InUse = 0

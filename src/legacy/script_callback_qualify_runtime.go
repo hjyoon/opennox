@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -49,14 +47,6 @@ func scriptCallbackObjectKindNative542BF0(object *server.Object) scriptCallbackO
 	}
 }
 
-func scriptCallbackStoreObjectID542BF0(object *server.Object, value string) {
-	ptr := alloc.Realloc(object.IDPtr, uintptr(len(value)+1))
-	object.IDPtr = ptr
-	dst := unsafe.Slice((*byte)(ptr), len(value)+1)
-	copy(dst, value)
-	dst[len(value)] = 0
-}
-
 func scriptCallbackQualifyNative542BF0(placementOrdinal, offsetX, offsetY int32) {
 	srv := GetServer().S()
 	scriptCallbackQualify542BF0(placementOrdinal, offsetX, offsetY, scriptCallbackQualifyHooks542BF0[
@@ -83,7 +73,7 @@ func scriptCallbackQualifyNative542BF0(placementOrdinal, offsetX, offsetY int32)
 			return object.ID(), true
 		},
 		storeObjectID: func(node *mapStagedObject, value string) {
-			scriptCallbackStoreObjectID542BF0(node.object, value)
+			node.object.SetQualifiedMapID(value)
 		},
 		loadCallbackName: func(node *mapStagedObject, event int) (string, bool) {
 			return srv.NoxScriptVM.ObjectScriptCallbackName_508CB0(

@@ -10017,6 +10017,13 @@
       "purpose": "Releases the generator templates or owned inventory, frees instance data and returns the slot with its network code. PE32 file offset 0x0E38A0."
     },
     {
+      "name": "releaseMapObjectID_4E390B",
+      "address": "0x004E390B",
+      "size": 15,
+      "sha256": "6ae8b371ae8122266cb28dd20a01daa1e56aa1203cfff132ca5091c2e86b3ad8",
+      "purpose": "Releases the active instance ID at PE32 object offset 0 through the CRT free entry. PE32 file offset 0x0E390B."
+    },
+    {
       "name": "releaseObjectInstanceData_4E3921",
       "address": "0x004E3921",
       "size": 126,
@@ -14448,6 +14455,13 @@
       "purpose": "serialize or deserialize the pre-v61 object record while preserving legacy position, ID, team, inventory-count, script-owner, and xstatus version gates"
     },
     {
+      "name": "transferLegacyMapObjectID_4F4281",
+      "address": "0x004F4281",
+      "size": 145,
+      "sha256": "5d84dabc9dea89e552745c622ba7d9517c9132af9bdf2f9942ad30136063ada8",
+      "purpose": "Transfers the byte-sized ID length and bytes in legacy object records version 10 or later. Allocates on exactly read mode one with a nonempty ID and writes the NUL terminator. PE32 file offset 0x0F4281."
+    },
+    {
       "name": "nox_xxx_readObjectOldVer_4F4170_padding",
       "address": "0x004F4528",
       "size": 8,
@@ -14460,6 +14474,13 @@
       "size": 1127,
       "sha256": "56046b79b262d80f1f531da0e0d57d50b37ed70b60668d6c9f6a3613fa008f82",
       "purpose": "serialize or deserialize the common object record while preserving the version prefix, old-format delegation, extended-data admission, native object state, script handler, and frame-delta gates"
+    },
+    {
+      "name": "transferMapObjectID_4F4713",
+      "address": "0x004F4713",
+      "size": 133,
+      "sha256": "5daaa32ce2b11073561cb1f01f2d27f9a3edd11026a09075216a87684ebbdf3d",
+      "purpose": "Transfers the byte-sized ID length and bytes in modern extended object records. With a zero-length ID, retains an existing buffer and writes its first NUL. PE32 file offset 0x0F4713."
     },
     {
       "name": "nox_xxx_mapReadWriteObjData_4F4530_padding",
@@ -25709,6 +25730,13 @@
       "size": 215,
       "sha256": "aff504829dc96275e3b3db5f137417622313f039dace9aab7af1b16625b44149",
       "purpose": "the first disjoint portion of callback-name qualification, covering marked-object iteration, object-ID rewriting, event 14, and dispatch through the Trigger identity test"
+    },
+    {
+      "name": "resizeQualifiedMapObjectID_542C27",
+      "address": "0x00542C27",
+      "size": 73,
+      "sha256": "5d365466b89a01a9c6f893907434a45842d250954f850371605b4867ce4ef0fa",
+      "purpose": "Formats a staged instance ID with its signed placement suffix, resizes the allocation, then installs the pointer and copies the NUL-terminated result. PE32 file offset 0x142C27."
     },
     {
       "name": "nox_xxx_unitTriggerXfer_4F4E50_identity_compare_542CC7",

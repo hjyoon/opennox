@@ -530,7 +530,7 @@ func (obj *ObjectExt) defaults() {
 }
 
 type Object struct {
-	IDPtr            unsafe.Pointer  // 0, 0
+	IDPtr            unsafe.Pointer  // PE32 +0x00. Map ID set at 004F42DA, 004F4760 and 00542C56.
 	TypeInd          uint16          // PE32 +0x04. The registered type index replaces the initial copy at 004E3554.
 	TypeIndexPadding uint16          // PE32 +0x06. Padding after the type index written at 004E34AC.
 	ObjClass         object.Class    // PE32 +0x08. Class bits read at 004DAC43 and 004DAD3E.

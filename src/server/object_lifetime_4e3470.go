@@ -15,10 +15,11 @@ const (
 	extendedMapDataClasses     = object.ClassMonster | object.ClassTrigger | object.ClassHole | object.ClassMonsterGenerator
 )
 
-// objectInstanceAllocations owns the storage cloned or allocated at 004E3470.
-// Keep the original base addresses because an object can temporarily point
-// to a different update record. The type retains ownership of DeathData.
+// objectInstanceAllocations holds storage owned by the pool instance.
+// Keep the base addresses separately from fields that can be rebound.
+// The type retains ownership of DeathData.
 type objectInstanceAllocations struct {
+	mapID       unsafe.Pointer
 	health      unsafe.Pointer
 	extendedMap unsafe.Pointer
 	init        unsafe.Pointer
@@ -27,8 +28,8 @@ type objectInstanceAllocations struct {
 }
 
 func (owned objectInstanceAllocations) release(obj *Object) {
-	// 004E3921 through 004E399C release the instance buffers in this order.
-	for _, data := range [...]unsafe.Pointer{owned.health, owned.extendedMap, owned.init, owned.collide} {
+	// 004E390B releases the map ID before the instance data at 004E3921.
+	for _, data := range [...]unsafe.Pointer{owned.mapID, owned.health, owned.extendedMap, owned.init, owned.collide} {
 		if data != nil {
 			alloc.FreePtr(data)
 		}

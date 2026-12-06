@@ -121,9 +121,7 @@ func transferLegacyMapObjectRecordRuntime_4F4170(
 				pointer, _ := alloc.Calloc(1, uintptr(size))
 				return pointer
 			},
-			storeIDPointer: func(object *server.Object, pointer unsafe.Pointer) {
-				object.IDPtr = pointer
-			},
+			storeIDPointer: (*server.Object).AdoptMapID,
 			transferIDBytes: func(pointer unsafe.Pointer, length uint8) {
 				_, _ = cf.ReadWrite(unsafe.Slice((*byte)(pointer), int(length)))
 			},

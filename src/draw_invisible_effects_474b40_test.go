@@ -83,7 +83,7 @@ func TestShouldDrawInvisibleCreatureEffects(t *testing.T) {
 			lookup := func(code int) *server.ObjectTeam {
 				return test.teams[code]
 			}
-			if got := shouldDrawInvisibleCreatureEffects(test.dr, test.local, localCode, lookup); got != test.want {
+			if got := canSeeInvisibleCreatureEffects_474B40(test.dr, test.local, localCode, lookup); got != test.want {
 				t.Fatalf("should draw = %v, want %v", got, test.want)
 			}
 		})
@@ -110,12 +110,12 @@ func TestShouldDrawInvisibleCreatureEffectsPreservesNativePointers(t *testing.T)
 		}
 		return teamTwo
 	}
-	if shouldDrawInvisibleCreatureEffects(target, local, int(local.NetCode32), lookup) {
+	if canSeeInvisibleCreatureEffects_474B40(target, local, int(local.NetCode32), lookup) {
 		t.Fatal("enemy invisible creature effects should remain hidden")
 	}
 
 	local.Buffs = 1 << server.ENCHANT_INFRAVISION
-	if !shouldDrawInvisibleCreatureEffects(target, local, int(local.NetCode32), lookup) {
+	if !canSeeInvisibleCreatureEffects_474B40(target, local, int(local.NetCode32), lookup) {
 		t.Fatal("infravision should reveal invisible creature effects")
 	}
 	runtime.KeepAlive(local)

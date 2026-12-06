@@ -74,8 +74,6 @@ var (
 	nox_color_green          = noxcolor.RGB5551Color(0, 255, 0)
 	nox_color_darkBlue       = noxcolor.RGB5551Color(0, 0, 140)
 	nox_color_darkYellow     = noxcolor.RGB5551Color(255, 255, 128)
-	drawColorPurple          = noxcolor.RGB5551Color(255, 0, 255)
-	drawColorDarkPurple      = noxcolor.RGB5551Color(255, 180, 255)
 )
 
 func setSoftwareCursorVisible_48B3E0(visible bool) bool {

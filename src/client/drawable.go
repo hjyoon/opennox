@@ -706,7 +706,7 @@ type Drawable struct {
 	ObjClass                     object.Class      // PE32 +0x070. Class mask passed to the pickup check at 0057B4AA.
 	ObjSubClass                  object.SubClass   // PE32 +0x074. Subclass mask passed at 0057B4A7.
 	ObjFlags                     object.Flags      // PE32 +0x078. Hover checks the dead flag at 00477086.
-	Buffs                        uint32            // PE32 +0x07C. Drawable enchantment bitset.
+	Buffs                        uint32            // PE32 +0x07C. GAME.EXE 004356CD reads the drawable's enchantment bitset.
 	NetCode32                    uint32            // PE32 +0x080. Player network code used for the observer check at 004770F7.
 	OnVisibleSightBoundary       uint32            // PE32 +0x084. Cleared by 0049727B, set for visible spans by 00496943 and read by 0049853A.
 	LightFlags                   uint32            // PE32 +0x088. RGB color source copied from type +0x0F by 0044D171.
@@ -964,11 +964,12 @@ func (s *Drawable) Flags() object.Flags {
 	return object.Flags(s.ObjFlags)
 }
 
-func (s *Drawable) HasEnchant(v server.EnchantID) bool { // nox_client_drawable_testBuff_4356C0
-	if s == nil || v >= 32 {
+// HasEnchant tests the drawable's enchantment bit as GAME.EXE does at PE32 file offset 0x0356C0.
+func (s *Drawable) HasEnchant(enchantment server.EnchantID) bool {
+	if s == nil || enchantment >= 32 {
 		return false
 	}
-	return (uint(s.Buffs) & (1 << v)) != 0
+	return s.Buffs&(1<<enchantment) != 0
 }
 
 func (s *Drawable) XStatus() uint {

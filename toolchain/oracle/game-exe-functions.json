@@ -1645,6 +1645,13 @@
       "purpose": "stores both millisecond clock words at 0069A918 and returns the full value"
     },
     {
+      "name": "drawableHasEnchantment_4356C0",
+      "address": "0x004356C0",
+      "size": 32,
+      "sha256": "d8515a3695dfc963218bd0e2866318fc9e49021a065464a125579b75696c827c",
+      "purpose": "Tests the requested enchantment bit at drawable +0x7C and returns zero for a null drawable. PE32 file offset 0x0356C0."
+    },
+    {
       "name": "expire_round_end_display_43638E",
       "address": "0x0043638E",
       "size": 90,
@@ -26243,6 +26250,13 @@
       "purpose": "Complete330-byte raw sprite sender: actual unit code first, ordered preloaded DWORD type caches, exact BYTE state reads, native cached-update shaft link and recipient pointer, important/kind1 publication and special fallback return0; excludes6 alignment NOPs. Three service bodies remain declared boundaries."
     },
     {
+      "name": "viewportWorldToScreen_4739E0",
+      "address": "0x004739E0",
+      "size": 46,
+      "sha256": "bd704395a64e2a75b06180246ad20fcd035d99ec2e74caa484b778a711fefcc9",
+      "purpose": "Adds the viewport screen origin and subtracts the world origin from the input world point. PE32 file offset 0x0739E0."
+    },
+    {
       "name": "drawPreFloorSprites_4745F0",
       "address": "0x004745F0",
       "size": 208,
@@ -26276,6 +26290,104 @@
       "size": 41,
       "sha256": "3700bc2d33287f99f5a581deba1d5b9894b020fb3fbbca55ff5d629452c48851",
       "purpose": "Clears the sight-boundary marker at +0x84. Copies the current frame to +0x154 if the fading and server-hidden fields at +0x1E0 and +0x1E8 are clear. PE32 file offset 0x074681."
+    },
+    {
+      "name": "drawCreatureBackEffects_4746C0",
+      "address": "0x004746C0",
+      "size": 1147,
+      "sha256": "0de15b019f0305faca3ffaf9f0a273df25d4aa05ea3350b95f850f6579b91501",
+      "purpose": "Applies the invisibility gate, anchoring glow, Haste and Run bubbles, the three protection orbits and the reflective shield pass. PE32 file offset 0x0746C0."
+    },
+    {
+      "name": "drawAnchoringGlow_4746E9",
+      "address": "0x004746E9",
+      "size": 58,
+      "sha256": "623cc82568fe4ea6f899057b4fd8dc44614104391d6e06c86e924b8d9a7b8eff",
+      "purpose": "Draws an anchoring glow at the viewport-mapped world position with radius 30 and brightness step 31. PE32 file offset 0x0746E9."
+    },
+    {
+      "name": "spawnHasteBubbles_474744",
+      "address": "0x00474744",
+      "size": 389,
+      "sha256": "b3442c26626adc49bc938c0bd79c850ae98512dc24239d24cef4a530d45f254a",
+      "purpose": "Caches the white and light blue bubble IDs at 006E00E0 and 006E00E4. Emits two alternating pairs when the packed position has changed. PE32 file offset 0x074744."
+    },
+    {
+      "name": "drawableMoved_47476E",
+      "address": "0x0047476E",
+      "size": 37,
+      "sha256": "513b2c79237c231dead4e1c635d165dab567fa3e73adefb41587e42498a90f69",
+      "purpose": "Compares current world X and Y at +0x0C and +0x10 against the previous DWORDs at +0x20 and +0x24. PE32 file offset 0x07476E."
+    },
+    {
+      "name": "spawnMovementBubble_474793",
+      "address": "0x00474793",
+      "size": 151,
+      "sha256": "111e2dc773f73b2f36da2bb83547047f7d86415896e800f71dee29141503ceb6",
+      "purpose": "Samples the lifetime 3 to 5, interval 3 to 6 and radius 2 to 4 before sampling the world coordinate offsets. Passes the first Haste bubble to 00499F60. PE32 file offset 0x074793."
+    },
+    {
+      "name": "bubbleSpawnPosition_4747EE",
+      "address": "0x004747EE",
+      "size": 55,
+      "sha256": "68657b28d716b43c55d0773007dc875d6ca8c50d5fbffda38805dac676a30e0e",
+      "purpose": "Samples the Y offset before X, adds the sign-extended elevation from +0x68 to Y, and uses the drawable's world origin for both coordinates. PE32 file offset 0x0747EE."
+    },
+    {
+      "name": "spawnRunBubbles_4748E9",
+      "address": "0x004748E9",
+      "size": 389,
+      "sha256": "21ed023e2cd1712566e282e10050454d05508788be78e943e39c714048cabcd6",
+      "purpose": "Caches the red and orange bubble IDs at 006E00E8 and 006E00EC. Emits one pair when stationary and two during movement. PE32 file offset 0x0748E9."
+    },
+    {
+      "name": "runBubblePairCount_474913",
+      "address": "0x00474913",
+      "size": 38,
+      "sha256": "d3b004f05c261671a22694a6d8baccdda15ac5dbf62edfcf300c0c07fefa5fb5",
+      "purpose": "Compares both packed coordinates with the previous position to select the Run bubble pair count. PE32 file offset 0x074913."
+    },
+    {
+      "name": "spawnRunBubble_474939",
+      "address": "0x00474939",
+      "size": 150,
+      "sha256": "bab88e6b95bd7ea3c8d10c1d027997cd04917f2586a36058c68257924314b6b9",
+      "purpose": "Samples the red Run bubble's lifetime, interval, radius, Y offset and X offset in that order and emits it at the signed elevation. PE32 file offset 0x074939."
+    },
+    {
+      "name": "drawProtectionEnchantments_474A6E",
+      "address": "0x00474A6E",
+      "size": 148,
+      "sha256": "f736b354120e771a63d2471364eb2ab959569fb61a21295d0e34970a6ec73d80",
+      "purpose": "Dispatches the back pass for fire, poison and electrical protection orbits with phases 0, 85 and 170. PE32 file offset 0x074A6E."
+    },
+    {
+      "name": "drawBackReflectiveShield_474B02",
+      "address": "0x00474B02",
+      "size": 49,
+      "sha256": "4aea1d24a9c2d2926e0183d0a59d27a71371ece6338d6209885aa3942c1cf746",
+      "purpose": "Draws behind the creature when Reflective Shield is active and the facing byte at +0x129 is in the range 0 through 2. PE32 file offset 0x074B02."
+    },
+    {
+      "name": "canSeeInvisibleCreatureEffects_474B40",
+      "address": "0x00474B40",
+      "size": 156,
+      "sha256": "a5621135e0185f04c55c9f6b2c936326ab9a70da6d24a26c0a057113a4cfe10a",
+      "purpose": "Permits visible effects for a matching team or network code, the local drawable or a local observer with Infravision. PE32 file offset 0x074B40."
+    },
+    {
+      "name": "checkInvisibleEffectsTeam_474B5A",
+      "address": "0x00474B5A",
+      "size": 49,
+      "sha256": "705391b14d83ef5aa41f9f1593bad6c04417e1aa70879ad628c3dc9a85f262d2",
+      "purpose": "Looks up the target team by its network code at +0x80. Uses the network-code comparison and the team comparison at 00419150. PE32 file offset 0x074B5A."
+    },
+    {
+      "name": "checkInvisibleEffectsObserver_474B8B",
+      "address": "0x00474B8B",
+      "size": 33,
+      "sha256": "e6e6c6431bfadc008a5e0daf6724f319c5da36d249df088898c86f6c0bded593",
+      "purpose": "Checks the local drawable pointer at 00852980 and the observer's Infravision enchantment. PE32 file offset 0x074B8B."
     },
     {
       "name": "drawProtectionOrbit_474BE0",
@@ -26332,6 +26444,104 @@
       "size": 140,
       "sha256": "7e174d706adbb66e3c520f0932f14c02f9c22aa157792eb87223a21ef0f6e8bd",
       "purpose": "Converts the orbit endpoints through the viewport. Draws a glow with radius 10 and brightness step 12, a point with radius 3 and a line to the tail. PE32 file offset 0x074DD0."
+    },
+    {
+      "name": "drawCreatureFrontEffects_474E60",
+      "address": "0x00474E60",
+      "size": 1618,
+      "sha256": "efcfa2a3999698b5e173b05216752200ad1f625337b95cd79909b37ba91e9eef",
+      "purpose": "Applies the invisibility gate before Shock, overhead status, Slow, Infravision, Vampirism, protection orbits and shield effects. PE32 file offset 0x074E60."
+    },
+    {
+      "name": "drawShockSparks_474E98",
+      "address": "0x00474E98",
+      "size": 49,
+      "sha256": "9df5df5af53a464533f5aa44749a35ed43f61ba4b847c2760c10c9eaa63d0c38",
+      "purpose": "Caches WhiteSpark at 006E00F0 and supplies packed world X, Y and signed elevation to the energy bolt drawing routine. PE32 file offset 0x074E98."
+    },
+    {
+      "name": "selectOverheadStatus_474EC9",
+      "address": "0x00474EC9",
+      "size": 66,
+      "sha256": "5e096f6c8191e5c022654b632f2357b2f7f96a92f201add4e6ffb7a55c535c3c",
+      "purpose": "Selects the overhead status animation for Confused, Held, Antimagic or Charming. PE32 file offset 0x074EC9."
+    },
+    {
+      "name": "drawOverheadStatus_474F0B",
+      "address": "0x00474F0B",
+      "size": 196,
+      "sha256": "afa5083f6308fc97fa0c118afd8ba0ffaafa3d343e41311abf3d867c3c4073d1",
+      "purpose": "Places the overhead status animation using the sprite offset, signed elevation, maximum height and running pose. Temporarily enables blue colorization for Antimagic. PE32 file offset 0x074F0B."
+    },
+    {
+      "name": "overheadRunningPoseOffset_474F57",
+      "address": "0x00474F57",
+      "size": 39,
+      "sha256": "8bfee38b68dc0873487c09703fd11e45eaab8d548bafbe8e61594b01f50cf530",
+      "purpose": "Indexes the overhead running pose table at 005AB7B8 with the facing byte at drawable +0x129. PE32 file offset 0x074F57."
+    },
+    {
+      "name": "drawTintedOverheadStatus_474F7E",
+      "address": "0x00474F7E",
+      "size": 77,
+      "sha256": "ca59e8b0c0b79177b6dc843ab6d144a7df2e15b6ecfa6418ea57759d9b548315",
+      "purpose": "Selects the blue Antimagic multiplier, draws the status image from 006E009C and then clears colorization. PE32 file offset 0x074F7E."
+    },
+    {
+      "name": "spawnSlowBubbles_474FEF",
+      "address": "0x00474FEF",
+      "size": 250,
+      "sha256": "a61ac9099c05d5c35cb91c4fc888f36a0d2c8abe75047583f2e1e5eb07602b66",
+      "purpose": "Truncates the circle radius and half the maximum height with 00419A70. Caches the yellow bubble at 006E00F4 and samples the height, Y and X of two bubbles. PE32 file offset 0x074FEF."
+    },
+    {
+      "name": "spawnInfravisionBubble_475109",
+      "address": "0x00475109",
+      "size": 224,
+      "sha256": "590d2667bed67172f4981bd149edc2f0bacc3a6690d97f8a302ac361952d943f",
+      "purpose": "Caches the green bubble at 006E00F8. Samples the height from eight to twelve pixels above the creature, then uses Y spread 10 and X spread 6. PE32 file offset 0x075109."
+    },
+    {
+      "name": "initializeVampirismColors_475209",
+      "address": "0x00475209",
+      "size": 69,
+      "sha256": "5281da41d8fabcd61339850d5356fc1f4e91f0632c792b4e8af7ca560a07cacd",
+      "purpose": "Initializes the magenta glow at 006E0098 and the pink spark at 006E0088 before marking their palette ready at 006E00FC. PE32 file offset 0x075209."
+    },
+    {
+      "name": "drawVampirismSparks_47524E",
+      "address": "0x0047524E",
+      "size": 242,
+      "sha256": "1f84d7f15770d2954c37ca223ef37e2cd8f780436497d884c67d02d46d86f656",
+      "purpose": "Draws ten glow and point pairs, sampling the radius, X offset, Y offset and glow spread for each pair. PE32 file offset 0x07524E."
+    },
+    {
+      "name": "drawFrontProtectionEnchantments_475340",
+      "address": "0x00475340",
+      "size": 147,
+      "sha256": "69933202c3ef7119e6dccfe638f5a23e776e7dd01bbc3908d01d785a26b600f0",
+      "purpose": "Dispatches the front pass for the three protection orbits in fire, poison and electricity order. PE32 file offset 0x075340."
+    },
+    {
+      "name": "drawSphericalShield_4753E6",
+      "address": "0x004753E6",
+      "size": 145,
+      "sha256": "599b0e24d4e6396521b5c67bcb2970f753584978c65377e42576577e19b71ce8",
+      "purpose": "Places the shield 64 pixels left and 90 pixels above the mapped origin with signed elevation and optional running offsets. Draws the image at alpha 128. PE32 file offset 0x0753E6."
+    },
+    {
+      "name": "drawTranslucentShieldImage_475446",
+      "address": "0x00475446",
+      "size": 49,
+      "sha256": "4880025249413dc6b8969b2f86a7fcf9d382b45d9f4e6e2597051cf1c4865e3e",
+      "purpose": "Enables alpha at 128, draws the shield animation from 006E00A0 and clears alpha blending. PE32 file offset 0x075446."
+    },
+    {
+      "name": "drawFrontReflectiveShield_475477",
+      "address": "0x00475477",
+      "size": 59,
+      "sha256": "fe3f9443d75bda1900e59dc95951ec24e5d05a9b500c104f296611b992ad1423",
+      "purpose": "Draws in front of the creature when Reflective Shield is active and the facing byte exceeds 2. PE32 file offset 0x075477."
     },
     {
       "name": "nox_xxx_sprite_4756E0_drawable",
@@ -27846,6 +28056,69 @@
       "size": 6,
       "sha256": "be193c67ce8325456a0a3aac26ad5ff63b2a1ecc5530beeb984b8783df7fcacb",
       "purpose": "UTF-16 server name format followed by its wide terminator. PE32 file offset 0x1A7368."
+    },
+    {
+      "name": "overheadStatusRunningPoseOffsets_5AB7B8",
+      "address": "0x005AB7B8",
+      "size": 72,
+      "sha256": "8e5c0b895b55aae5881bf4a44ea463fda894ca00918dac43f7a9933ab07b0621",
+      "purpose": "Nine signed DWORD X/Y pairs indexed by the player facing byte at 00474F66. PE32 file offset 0x1AB7B8."
+    },
+    {
+      "name": "sphericalShieldRunningPoseOffsets_5AB800",
+      "address": "0x005AB800",
+      "size": 72,
+      "sha256": "a26a47df6a16da1f7f55cb045b0c57bdd0ae136ada7b4083481c9943d150825d",
+      "purpose": "Nine signed DWORD X/Y pairs indexed by the drawable facing byte at 00475430. PE32 file offset 0x1AB800."
+    },
+    {
+      "name": "hasteWhiteBubbleName_5AB86C",
+      "address": "0x005AB86C",
+      "size": 20,
+      "sha256": "12f385f87bf4d4220117229ed76b858cbad212419268df6969a5a20694b0cc38",
+      "purpose": "NUL-terminated WhiteBubbleParticle particle type name passed to the thing lookup at 00474752. PE32 file offset 0x1AB86C."
+    },
+    {
+      "name": "hasteBlueBubbleName_5AB880",
+      "address": "0x005AB880",
+      "size": 24,
+      "sha256": "28ee84fe8b5d011c65158d92ef7108dcd0a0fbd160f2b16fc9a41b54ed95a118",
+      "purpose": "NUL-terminated LightBlueBubbleParticle particle type name passed to the thing lookup at 00474761. PE32 file offset 0x1AB880."
+    },
+    {
+      "name": "runRedBubbleName_5ABA28",
+      "address": "0x005ABA28",
+      "size": 18,
+      "sha256": "a6c71d6150558e3f28cfc0ac8a6e4e024090c835c05ca9e546bd910233828639",
+      "purpose": "NUL-terminated RedBubbleParticle particle type name passed to the thing lookup at 004748F7. PE32 file offset 0x1ABA28."
+    },
+    {
+      "name": "runOrangeBubbleName_5ABA3C",
+      "address": "0x005ABA3C",
+      "size": 21,
+      "sha256": "95e75f6c766144481f296fa7cc1262867e408604cf5ba14e73d2bbf2ebb0aeba",
+      "purpose": "NUL-terminated OrangeBubbleParticle particle type name passed to the thing lookup at 00474906. PE32 file offset 0x1ABA3C."
+    },
+    {
+      "name": "shockSparkName_5ABBE4",
+      "address": "0x005ABBE4",
+      "size": 11,
+      "sha256": "30f53ab463f963fec6747634905c90b5c4e3f6de8fa1c8ca238f987d109a68bf",
+      "purpose": "NUL-terminated WhiteSpark particle type name passed to the thing lookup at 00474EA6. PE32 file offset 0x1ABBE4."
+    },
+    {
+      "name": "slowYellowBubbleName_5ABBF0",
+      "address": "0x005ABBF0",
+      "size": 21,
+      "sha256": "d3f4cf03a7f14536c4c1f28fe4176e65d705126a651677995b025c02876cb66f",
+      "purpose": "NUL-terminated YellowBubbleParticle particle type name passed to the thing lookup at 00475020. PE32 file offset 0x1ABBF0."
+    },
+    {
+      "name": "infravisionGreenBubbleName_5ABCF8",
+      "address": "0x005ABCF8",
+      "size": 20,
+      "sha256": "a0e50cae5058772f7f3a2e4399d3efc9309fec58bec95c0a4a7ad139346533d2",
+      "purpose": "NUL-terminated GreenBubbleParticle particle type name passed to the thing lookup at 00475117. PE32 file offset 0x1ABCF8."
     },
     {
       "name": "original_linear_orb_square_root_table_5AD134",

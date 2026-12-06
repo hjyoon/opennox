@@ -8,11 +8,13 @@ import (
 
 	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/common"
+	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -589,28 +591,27 @@ func (r *NoxRender) initColorTables() {
 	}
 }
 
-func shouldDrawInvisibleCreatureEffects(dr, local *client.Drawable, localNetCode int, teamByNetCode func(int) *server.ObjectTeam) bool {
-	if dr == nil {
+// canSeeInvisibleCreatureEffects_474B40 permits the local drawable, team
+// members and observers with Infravision. GAME.EXE PE32 file offset 0x074B40.
+func canSeeInvisibleCreatureEffects_474B40(drawable, localDrawable *client.Drawable, localNetCode int, teamByNetCode func(int) *server.ObjectTeam) bool {
+	if drawable == nil {
 		return false
 	}
 	if teamByNetCode != nil {
 		if localTeam := teamByNetCode(localNetCode); localTeam != nil {
-			if targetTeam := teamByNetCode(int(dr.NetCode32)); targetTeam != nil {
-				if localNetCode == int(dr.NetCode32) || localTeam.SameAs(targetTeam) {
-					return true
-				}
+			targetNetCode := int(drawable.RawNetCode())
+			if targetTeam := teamByNetCode(targetNetCode); targetTeam != nil &&
+				(localNetCode == targetNetCode || localTeam.SameAs(targetTeam)) {
+				return true
 			}
 		}
 	}
-	if dr == local {
-		return true
-	}
-	return local != nil && local.HasEnchant(server.ENCHANT_INFRAVISION)
+	return drawable == localDrawable || localDrawable.HasEnchant(server.ENCHANT_INFRAVISION)
 }
 
-func (c *Client) shouldDrawInvisibleCreatureEffects(dr *client.Drawable) bool {
-	return shouldDrawInvisibleCreatureEffects(
-		dr,
+func (c *Client) canSeeInvisibleCreatureEffects_474B40(drawable *client.Drawable) bool {
+	return canSeeInvisibleCreatureEffects_474B40(
+		drawable,
 		c.ClientPlayerUnit(),
 		legacy.ClientPlayerNetCode(),
 		nox_xxx_objGetTeamByNetCode_418C80,
@@ -618,218 +619,242 @@ func (c *Client) shouldDrawInvisibleCreatureEffects(dr *client.Drawable) bool {
 }
 
 var (
-	drawWhiteBubbleParticle     int
-	drawLightBlueBubbleParticle int
-	drawRedBubbleParticle       int
-	drawOrangeBubbleParticle    int
-	drawYellowBubbleParticle    int
-	drawGreenBubbleParticle     int
-	drawWhiteSpark              int
+	hasteWhiteBubbleType_6E00E0       int // GAME.EXE 0047475C caches WhiteBubbleParticle.
+	hasteBlueBubbleType_6E00E4        int // GAME.EXE 00474769 caches LightBlueBubbleParticle.
+	runRedBubbleType_6E00E8           int // GAME.EXE 00474901 caches RedBubbleParticle.
+	runOrangeBubbleType_6E00EC        int // GAME.EXE 0047490E caches OrangeBubbleParticle.
+	shockSparkType_6E00F0             int // GAME.EXE 00474EAE caches WhiteSpark.
+	slowYellowBubbleType_6E00F4       int // GAME.EXE 00475028 caches YellowBubbleParticle.
+	infravisionGreenBubbleType_6E00F8 int // GAME.EXE 0047511F caches GreenBubbleParticle.
 )
 
-func (c *Client) drawCreatureBackEffects_4746C0(vp *noxrender.Viewport, dr *client.Drawable) {
-	if dr.HasEnchant(server.ENCHANT_INVISIBLE) && !c.shouldDrawInvisibleCreatureEffects(dr) {
+var (
+	vampirismGlowColor_6E0098  = noxcolor.RGB5551Color(255, 0, 255)   // GAME.EXE 00475232 stores the glow color.
+	vampirismSparkColor_6E0088 = noxcolor.RGB5551Color(255, 180, 255) // GAME.EXE 0047523F stores the spark color.
+)
+
+// drawCreatureBackEffects_4746C0 renders anchoring, movement and the parts of
+// the protection effects behind the creature. GAME.EXE PE32 file offset 0x0746C0.
+func (c *Client) drawCreatureBackEffects_4746C0(viewport *noxrender.Viewport, drawable *client.Drawable) {
+	if drawable.HasEnchant(server.ENCHANT_INVISIBLE) && !c.canSeeInvisibleCreatureEffects_474B40(drawable) {
 		return
 	}
-	if dr.HasEnchant(server.ENCHANT_ANCHORED) {
-		pos := vp.ToScreenPos(dr.Pos())
-		c.r.DrawGlow_4B6720(pos, nox_color_blue_2650684, 30, 31)
+	if drawable.HasEnchant(server.ENCHANT_ANCHORED) {
+		c.r.DrawGlow_4B6720(viewport.ToScreenPos(drawable.Pos()), nox_color_blue_2650684, 30, 31)
 	}
-	if dr.HasEnchant(server.ENCHANT_HASTED) && !nox_xxx_checkGameFlagPause_413A50() {
-		if drawWhiteBubbleParticle == 0 {
-			drawWhiteBubbleParticle = c.Things.IndByID("WhiteBubbleParticle")
-			drawLightBlueBubbleParticle = c.Things.IndByID("LightBlueBubbleParticle")
-		}
-		pos := dr.Pos()
-		pairsRemaining := 0
-		if dr.Pos() != dr.PreviousPosition() {
-			pairsRemaining = 2
-		}
-		for ; pairsRemaining > 0; pairsRemaining-- {
-			whiteLifetime := c.srv.Rand.Other.Int(3, 5)
-			whiteInterval := c.srv.Rand.Other.Int(3, 6)
-			whiteRadius := c.srv.Rand.Other.Int(2, 4)
-			whiteOffset := image.Point{
-				X: c.srv.Rand.Other.Int(-10, 10),
-				Y: c.srv.Rand.Other.Int(-10, 10) + dr.Z(),
-			}
-			legacy.SpawnBubbleParticle_499F60(drawWhiteBubbleParticle, pos.Add(whiteOffset), 1, whiteRadius, whiteInterval, 0, 0, 0, whiteLifetime)
+	if drawable.HasEnchant(server.ENCHANT_HASTED) && !nox_xxx_checkGameFlagPause_413A50() {
+		c.spawnHasteBubbles_474744(drawable)
+	}
+	if drawable.HasEnchant(server.ENCHANT_RUN) && !nox_xxx_checkGameFlagPause_413A50() {
+		c.spawnRunBubbles_4748E9(drawable)
+	}
+	c.drawProtectionEnchantments_474A6E(viewport, drawable, true)
+	if drawable.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) && drawable.AnimationDirection <= 2 {
+		legacy.Nox_xxx_drawShield_499810(viewport, drawable)
+	}
+}
 
-			blueLifetime := c.srv.Rand.Other.Int(3, 5)
-			blueInterval := c.srv.Rand.Other.Int(3, 6)
-			blueRadius := c.srv.Rand.Other.Int(2, 4)
-			blueOffset := image.Point{
-				X: c.srv.Rand.Other.Int(-10, 10),
-				Y: c.srv.Rand.Other.Int(-10, 10) + dr.Z(),
-			}
-			legacy.SpawnBubbleParticle_499F60(drawLightBlueBubbleParticle, pos.Add(blueOffset), 1, blueRadius, blueInterval, 0, 0, 0, blueLifetime)
-		}
+// drawCreatureFrontEffects_474E60 draws the visible status effects and shields
+// in front of the creature. GAME.EXE PE32 file offset 0x074E60.
+func (c *Client) drawCreatureFrontEffects_474E60(viewport *noxrender.Viewport, drawable *client.Drawable) {
+	if drawable.HasEnchant(server.ENCHANT_INVISIBLE) && !c.canSeeInvisibleCreatureEffects_474B40(drawable) {
+		return
 	}
-	if dr.HasEnchant(server.ENCHANT_RUN) && !nox_xxx_checkGameFlagPause_413A50() {
-		if drawRedBubbleParticle == 0 {
-			drawRedBubbleParticle = c.Things.IndByID("RedBubbleParticle")
-			drawOrangeBubbleParticle = c.Things.IndByID("OrangeBubbleParticle")
+	if drawable.HasEnchant(server.ENCHANT_SHOCK) {
+		if shockSparkType_6E00F0 == 0 {
+			shockSparkType_6E00F0 = c.Things.IndByID("WhiteSpark")
 		}
-		pos := dr.Pos()
-		pairsRemaining := 1
-		if dr.Pos() != dr.PreviousPosition() {
-			pairsRemaining = 2
-		}
-		for ; pairsRemaining > 0; pairsRemaining-- {
-			redLifetime := c.srv.Rand.Other.Int(3, 5)
-			redInterval := c.srv.Rand.Other.Int(3, 6)
-			redRadius := c.srv.Rand.Other.Int(2, 4)
-			redOffset := image.Point{
-				X: c.srv.Rand.Other.Int(-10, 10),
-				Y: c.srv.Rand.Other.Int(-10, 10) + dr.Z(),
-			}
-			legacy.SpawnBubbleParticle_499F60(drawRedBubbleParticle, pos.Add(redOffset), 1, redRadius, redInterval, 0, 0, 0, redLifetime)
+		worldPosition := drawable.Pos()
+		legacy.Nox_xxx_drawEnergyBolt_499710(worldPosition.X, worldPosition.Y, drawable.Z(), shockSparkType_6E00F0)
+	}
+	if drawable.HasEnchant(server.ENCHANT_CONFUSED) || drawable.HasEnchant(server.ENCHANT_HELD) ||
+		drawable.HasEnchant(server.ENCHANT_ANTI_MAGIC) || drawable.HasEnchant(server.ENCHANT_CHARMING) {
+		c.drawOverheadStatus_474F0B(viewport, drawable)
+	}
+	if drawable.HasEnchant(server.ENCHANT_SLOWED) && !nox_xxx_checkGameFlagPause_413A50() {
+		c.spawnSlowBubbles_474FEF(drawable)
+	}
+	if drawable.HasEnchant(server.ENCHANT_INFRAVISION) && !nox_xxx_checkGameFlagPause_413A50() {
+		c.spawnInfravisionBubble_475109(drawable)
+	}
+	if drawable.HasEnchant(server.ENCHANT_VAMPIRISM) && !nox_xxx_checkGameFlagPause_413A50() {
+		c.drawVampirismSparks_47524E(viewport, drawable)
+	}
+	c.drawProtectionEnchantments_474A6E(viewport, drawable, false)
+	if drawable.HasEnchant(server.ENCHANT_SHIELD) {
+		c.drawSphericalShield_4753E6(viewport, drawable)
+	}
+	if drawable.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) && drawable.AnimationDirection > 2 {
+		legacy.Nox_xxx_drawShield_499810(viewport, drawable)
+	}
+}
 
-			orangeLifetime := c.srv.Rand.Other.Int(3, 5)
-			orangeInterval := c.srv.Rand.Other.Int(3, 6)
-			orangeRadius := c.srv.Rand.Other.Int(2, 4)
-			orangeOffset := image.Point{
-				X: c.srv.Rand.Other.Int(-10, 10),
-				Y: c.srv.Rand.Other.Int(-10, 10) + dr.Z(),
-			}
-			legacy.SpawnBubbleParticle_499F60(drawOrangeBubbleParticle, pos.Add(orangeOffset), 1, orangeRadius, orangeInterval, 0, 0, 0, orangeLifetime)
-		}
+// drawableMoved_47476E compares the packed current and previous coordinates.
+// GAME.EXE PE32 file offsets 0x07476E and 0x074913.
+func drawableMoved_47476E(drawable *client.Drawable) bool {
+	position := drawable.Pos()
+	return uint32(position.X) != drawable.PreviousPositionX || uint32(position.Y) != drawable.PreviousPositionY
+}
+
+// spawnHasteBubbles_474744 emits two white and blue pairs while moving.
+// GAME.EXE PE32 file offset 0x074744.
+func (c *Client) spawnHasteBubbles_474744(drawable *client.Drawable) {
+	if hasteWhiteBubbleType_6E00E0 == 0 {
+		hasteWhiteBubbleType_6E00E0 = c.Things.IndByID("WhiteBubbleParticle")
+		hasteBlueBubbleType_6E00E4 = c.Things.IndByID("LightBlueBubbleParticle")
 	}
-	// Protection effects
-	if dr.HasEnchant(server.ENCHANT_PROTECT_FROM_FIRE) {
-		c.DrawProtectEffectDefault(vp, dr.Pos(), dr, 0, 0, nox_color_red, nox_color_red_2589776, true)
+	if !drawableMoved_47476E(drawable) {
+		return
 	}
-	if dr.HasEnchant(server.ENCHANT_PROTECT_FROM_POISON) {
-		c.DrawProtectEffectDefault(vp, dr.Pos(), dr, 85, 1, nox_color_green, nox_color_green_2614268, true)
+	for range 2 {
+		c.spawnMovementBubble_474793(drawable, hasteWhiteBubbleType_6E00E0)
+		c.spawnMovementBubble_474793(drawable, hasteBlueBubbleType_6E00E4)
 	}
-	if dr.HasEnchant(server.ENCHANT_PROTECT_FROM_ELECTRICITY) {
-		c.DrawProtectEffectDefault(vp, dr.Pos(), dr, 170, 2, nox_color_blue_2650684, nox_color_white_2523948, true)
+}
+
+// spawnRunBubbles_4748E9 emits one red and orange pair at rest and two in motion.
+// GAME.EXE PE32 file offset 0x0748E9.
+func (c *Client) spawnRunBubbles_4748E9(drawable *client.Drawable) {
+	if runRedBubbleType_6E00E8 == 0 {
+		runRedBubbleType_6E00E8 = c.Things.IndByID("RedBubbleParticle")
+		runOrangeBubbleType_6E00EC = c.Things.IndByID("OrangeBubbleParticle")
 	}
-	if dr.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) { // Shield effects
-		switch dr.AnimationDirection {
-		case 0, 1, 2:
-			legacy.Nox_xxx_drawShield_499810(vp, dr)
-		}
+	pairs := 1
+	if drawableMoved_47476E(drawable) {
+		pairs = 2
+	}
+	for range pairs {
+		c.spawnMovementBubble_474793(drawable, runRedBubbleType_6E00E8)
+		c.spawnMovementBubble_474793(drawable, runOrangeBubbleType_6E00EC)
+	}
+}
+
+// spawnMovementBubble_474793 samples the lifetime, interval, radius and position
+// for Haste and Run. GAME.EXE PE32 file offsets 0x074793 and 0x074939.
+func (c *Client) spawnMovementBubble_474793(drawable *client.Drawable, bubbleType int) {
+	lifetime := c.srv.Rand.Other.Int(3, 5)
+	interval := c.srv.Rand.Other.Int(3, 6)
+	radius := c.srv.Rand.Other.Int(2, 4)
+	origin := drawable.Pos()
+	origin.Y += drawable.Z()
+	position := c.bubbleSpawnPosition_4747EE(origin, 10, 10)
+	legacy.SpawnBubbleParticle_499F60(bubbleType, position, 1, radius, interval, 0, 0, 0, lifetime)
+}
+
+// bubbleSpawnPosition_4747EE samples Y before X as GAME.EXE does at 004747EE,
+// 004750A7 and 004751B0, then adds both offsets to the packed world position.
+func (c *Client) bubbleSpawnPosition_4747EE(origin image.Point, horizontalSpread, verticalSpread int) image.Point {
+	yOffset := c.srv.Rand.Other.Int(-verticalSpread, verticalSpread)
+	xOffset := c.srv.Rand.Other.Int(-horizontalSpread, horizontalSpread)
+	return image.Pt(int(int32(origin.X)+int32(xOffset)), int(int32(origin.Y)+int32(yOffset)))
+}
+
+// drawProtectionEnchantments_474A6E dispatches the fire, poison and electricity
+// orbits in order. GAME.EXE PE32 file offsets 0x074A6E and 0x075340.
+func (c *Client) drawProtectionEnchantments_474A6E(viewport *noxrender.Viewport, drawable *client.Drawable, back bool) {
+	if drawable.HasEnchant(server.ENCHANT_PROTECT_FROM_FIRE) {
+		c.DrawProtectEffectDefault(viewport, drawable.Pos(), drawable, 0, 0, nox_color_red, nox_color_red_2589776, back)
+	}
+	if drawable.HasEnchant(server.ENCHANT_PROTECT_FROM_POISON) {
+		c.DrawProtectEffectDefault(viewport, drawable.Pos(), drawable, 85, 1, nox_color_green, nox_color_green_2614268, back)
+	}
+	if drawable.HasEnchant(server.ENCHANT_PROTECT_FROM_ELECTRICITY) {
+		c.DrawProtectEffectDefault(viewport, drawable.Pos(), drawable, 170, 2, nox_color_blue_2650684, nox_color_white_2523948, back)
 	}
 }
 
 const (
-	statusPoseXOffset_5AB7B8 = 149432 // GAME.EXE 00474F66 reads the status animation's directional X offset.
-	statusPoseYOffset_5AB7BC = 149436 // GAME.EXE 00474F6C reads the directional Y offset.
-	shieldPoseXOffset_5AB800 = 149504 // GAME.EXE 00475430 reads the shield animation's directional X offset.
-	shieldPoseYOffset_5AB804 = 149508 // GAME.EXE 0047543C reads the directional Y offset.
+	statusPoseXOffset_5AB7B8 = 0x5AB7B8 - 0x587000 // GAME.EXE 00474F66 reads the overhead animation's directional X offset.
+	statusPoseYOffset_5AB7BC = 0x5AB7BC - 0x587000 // GAME.EXE 00474F6C reads the directional Y offset.
+	shieldPoseXOffset_5AB800 = 0x5AB800 - 0x587000 // GAME.EXE 00475430 reads the shield animation's directional X offset.
+	shieldPoseYOffset_5AB804 = 0x5AB804 - 0x587000 // GAME.EXE 0047543C reads the directional Y offset.
 )
 
-func (c *Client) drawCreatureFrontEffects_474E60(vp *noxrender.Viewport, dr *client.Drawable) {
-	if dr.HasEnchant(server.ENCHANT_INVISIBLE) && !c.shouldDrawInvisibleCreatureEffects(dr) {
-		return
+// drawOverheadStatus_474F0B positions the status animation above the sprite
+// and applies the blue Antimagic tint. GAME.EXE PE32 file offset 0x074F0B.
+func (c *Client) drawOverheadStatus_474F0B(viewport *noxrender.Viewport, drawable *client.Drawable) {
+	position := viewport.ToScreenPos(drawable.Pos())
+	creatureHeight := int(server.X87TruncateSignedDWORD419A70(drawable.GetZSizeMax()))
+	position.Y += 5 - int(int16(drawable.SpriteZOffset)) - drawable.Z() - creatureHeight
+	if drawable.Class().Has(object.ClassPlayer) && drawable.AnimationState == server.PlayerAnimRun {
+		directionOffset := 8 * uintptr(drawable.AnimationDirection)
+		position.X += int(memmap.Int32(0x587000, statusPoseXOffset_5AB7B8+directionOffset))
+		position.Y += int(memmap.Int32(0x587000, statusPoseYOffset_5AB7BC+directionOffset))
 	}
-	if dr.HasEnchant(server.ENCHANT_SHOCK) {
-		if drawWhiteSpark == 0 {
-			drawWhiteSpark = c.Things.IndByID("WhiteSpark")
-		}
-		pos := dr.Pos()
-		legacy.Nox_xxx_drawEnergyBolt_499710(pos.X, pos.Y, dr.Z(), drawWhiteSpark)
+	if drawable.HasEnchant(server.ENCHANT_ANTI_MAGIC) {
+		c.r.Data().SetColorization_434600(1)
+		setPackedColorMultiplierAndIntensity_433E40(nox_color_blue_2650684)
 	}
-	if dr.HasEnchant(server.ENCHANT_CONFUSED) || dr.HasEnchant(server.ENCHANT_HELD) || dr.HasEnchant(server.ENCHANT_ANTI_MAGIC) || dr.HasEnchant(server.ENCHANT_CHARMING) {
-		pos := vp.ToScreenPos(dr.Pos())
-		statusYOffset := 5 - int(int16(dr.SpriteZOffset)) - dr.Z() - int(dr.GetZSizeMax())
-		pos.Y += statusYOffset
-		if dr.ObjClass&0x4 != 0 && dr.AnimationState == 6 {
-			directionOffset := 8 * uintptr(dr.AnimationDirection)
-			pos.X += int(memmap.Int32(0x587000, statusPoseXOffset_5AB7B8+directionOffset))
-			pos.Y += int(memmap.Int32(0x587000, statusPoseYOffset_5AB7BC+directionOffset))
-		}
-		if dr.HasEnchant(server.ENCHANT_ANTI_MAGIC) {
-			c.r.Data().SetColorization_434600(1)
-			setPackedColorMultiplierAndIntensity_433E40(nox_color_blue_2650684)
-		}
-		c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, legacy.ConfusionStatusAnimationOffset_6E009C)), pos.Add(image.Point{X: -64, Y: -64}))
-		c.r.Data().SetColorization_434600(0)
-	}
-	if dr.HasEnchant(server.ENCHANT_SLOWED) && !nox_xxx_checkGameFlagPause_413A50() {
-		scatterRadius := int(dr.Shape.Circle.Radius)
-		maxSpawnHeight := int(dr.GetZSizeMax() * 0.5)
-		if drawYellowBubbleParticle == 0 {
-			drawYellowBubbleParticle = c.Things.IndByID("YellowBubbleParticle")
-		}
-		pos := dr.Pos()
-		for bubbleIndex := 0; bubbleIndex < 2; bubbleIndex++ {
-			lifetime := c.srv.Rand.Other.Int(3, 5)
-			interval := c.srv.Rand.Other.Int(3, 6)
-			radius := c.srv.Rand.Other.Int(1, 2)
-			spawnHeight := c.srv.Rand.Other.Int(0, maxSpawnHeight)
-			effectOffset := image.Point{
-				X: c.srv.Rand.Other.Int(-scatterRadius, scatterRadius),
-				Y: c.srv.Rand.Other.Int(-scatterRadius, scatterRadius),
-			}
-			legacy.SpawnBubbleParticle_499F60(drawYellowBubbleParticle, pos.Add(effectOffset), spawnHeight, radius, interval, -5, 0, 0, lifetime)
-		}
-	}
-	if dr.HasEnchant(server.ENCHANT_INFRAVISION) && !nox_xxx_checkGameFlagPause_413A50() {
-		if drawGreenBubbleParticle == 0 {
-			drawGreenBubbleParticle = c.Things.IndByID("GreenBubbleParticle")
-		}
-		pos := dr.Pos()
-		lifetime := c.srv.Rand.Other.Int(2, 3)
-		interval := c.srv.Rand.Other.Int(3, 6)
-		radius := c.srv.Rand.Other.Int(2, 4)
-		maxHeight := int(dr.GetZSizeMax()) + 12
-		creatureHeight := int(dr.GetZSizeMax())
-		spawnHeight := c.srv.Rand.Other.Int(creatureHeight+8, maxHeight)
-		effectOffset := image.Point{
-			X: c.srv.Rand.Other.Int(-6, 6),
-			Y: c.srv.Rand.Other.Int(-10, 10),
-		}
-		legacy.SpawnBubbleParticle_499F60(drawGreenBubbleParticle, pos.Add(effectOffset), spawnHeight, radius, interval, 1, 0, 0, lifetime)
-	}
-	if dr.HasEnchant(server.ENCHANT_VAMPIRISM) && !nox_xxx_checkGameFlagPause_413A50() {
-		pos := vp.ToScreenPos(dr.Pos())
+	c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, legacy.ConfusionStatusAnimationOffset_6E009C)), position.Add(image.Pt(-64, -64)))
+	c.r.Data().SetColorization_434600(0)
+}
 
-		for sparkIndex := 0; sparkIndex < 10; sparkIndex++ {
-			pointSize := c.srv.Rand.Other.Int(1, 2)
-			scatterRadius := int(dr.Shape.Circle.Radius)
-			creatureHeight := int(dr.GetZSizeMax())
-			sparkPosition := pos.Add(image.Point{
-				X: c.srv.Rand.Other.Int(-scatterRadius, scatterRadius),
-				Y: c.srv.Rand.Other.Int(-10-creatureHeight, 0) + dr.Z(),
-			})
-			glowSpread := c.srv.Rand.Other.Int(3, 4)
-			c.r.DrawGlow_4B6720(sparkPosition, drawColorPurple, pointSize+glowSpread, pointSize+2)
-			c.r.DrawPoint(sparkPosition, pointSize, drawColorDarkPurple)
-		}
+// spawnSlowBubbles_474FEF emits two bubbles within the lower half of the
+// creature's height. GAME.EXE PE32 file offset 0x074FEF.
+func (c *Client) spawnSlowBubbles_474FEF(drawable *client.Drawable) {
+	spread := int(server.X87TruncateSignedDWORD419A70(drawable.Shape.Circle.Radius))
+	halfHeight := legacycrt.Float32TowardZero(float64(drawable.GetZSizeMax()) * 0.5)
+	maxSpawnHeight := int(server.X87TruncateSignedDWORD419A70(halfHeight))
+	if slowYellowBubbleType_6E00F4 == 0 {
+		slowYellowBubbleType_6E00F4 = c.Things.IndByID("YellowBubbleParticle")
 	}
-	if dr.HasEnchant(server.ENCHANT_PROTECT_FROM_FIRE) {
-		c.DrawProtectEffectDefault(vp, dr.Pos(), dr, 0, 0, nox_color_red, nox_color_red_2589776, false)
+	for range 2 {
+		lifetime := c.srv.Rand.Other.Int(3, 5)
+		interval := c.srv.Rand.Other.Int(3, 6)
+		radius := c.srv.Rand.Other.Int(1, 2)
+		spawnHeight := c.srv.Rand.Other.Int(0, maxSpawnHeight)
+		position := c.bubbleSpawnPosition_4747EE(drawable.Pos(), spread, spread)
+		legacy.SpawnBubbleParticle_499F60(slowYellowBubbleType_6E00F4, position, spawnHeight, radius, interval, -5, 0, 0, lifetime)
 	}
-	if dr.HasEnchant(server.ENCHANT_PROTECT_FROM_POISON) {
-		c.DrawProtectEffectDefault(vp, dr.Pos(), dr, 85, 1, nox_color_green, nox_color_green_2614268, false)
+}
+
+// spawnInfravisionBubble_475109 emits a green bubble above the creature.
+// GAME.EXE PE32 file offset 0x075109.
+func (c *Client) spawnInfravisionBubble_475109(drawable *client.Drawable) {
+	if infravisionGreenBubbleType_6E00F8 == 0 {
+		infravisionGreenBubbleType_6E00F8 = c.Things.IndByID("GreenBubbleParticle")
 	}
-	if dr.HasEnchant(server.ENCHANT_PROTECT_FROM_ELECTRICITY) {
-		c.DrawProtectEffectDefault(vp, dr.Pos(), dr, 170, 2, nox_color_blue_2650684, nox_color_white_2523948, false)
+	lifetime := c.srv.Rand.Other.Int(2, 3)
+	interval := c.srv.Rand.Other.Int(3, 6)
+	radius := c.srv.Rand.Other.Int(2, 4)
+	creatureHeight := server.X87TruncateSignedDWORD419A70(drawable.GetZSizeMax())
+	spawnHeight := c.srv.Rand.Other.Int(int(creatureHeight+8), int(creatureHeight+12))
+	position := c.bubbleSpawnPosition_4747EE(drawable.Pos(), 6, 10)
+	legacy.SpawnBubbleParticle_499F60(infravisionGreenBubbleType_6E00F8, position, spawnHeight, radius, interval, 1, 0, 0, lifetime)
+}
+
+// drawVampirismSparks_47524E draws ten magenta glows and points around the
+// creature's screen position. GAME.EXE PE32 file offset 0x07524E.
+func (c *Client) drawVampirismSparks_47524E(viewport *noxrender.Viewport, drawable *client.Drawable) {
+	screen := viewport.ToScreenPos(drawable.Pos())
+	spread := int(server.X87TruncateSignedDWORD419A70(drawable.Shape.Circle.Radius))
+	creatureHeight := int(server.X87TruncateSignedDWORD419A70(drawable.GetZSizeMax()))
+	for range 10 {
+		pointSize := c.srv.Rand.Other.Int(1, 2)
+		xOffset := c.srv.Rand.Other.Int(-spread, spread)
+		yOffset := c.srv.Rand.Other.Int(-10-creatureHeight, 0)
+		position := screen.Add(image.Pt(xOffset, yOffset+drawable.Z()))
+		glowSpread := c.srv.Rand.Other.Int(3, 4)
+		c.r.DrawGlow_4B6720(position, vampirismGlowColor_6E0098, pointSize+glowSpread, pointSize+2)
+		c.r.DrawPoint(position, pointSize, vampirismSparkColor_6E0088)
 	}
-	if dr.HasEnchant(server.ENCHANT_SHIELD) {
-		pos := vp.ToScreenPos(dr.Pos())
-		shieldYOffset := -90 - dr.Z()
-		pos.X -= 64
-		pos.Y += shieldYOffset
-		if dr.AnimationState == 6 {
-			directionOffset := 8 * uintptr(dr.AnimationDirection)
-			pos.X += int(memmap.Int32(0x587000, shieldPoseXOffset_5AB800+directionOffset))
-			pos.Y += int(memmap.Int32(0x587000, shieldPoseYOffset_5AB804+directionOffset))
-		}
-		c.r.Data().SetAlphaEnabled(true)
-		c.r.Data().SetAlpha(0x80)
-		c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, legacy.SphericalShieldAnimationOffset_6E00A0)), pos)
-		c.r.Data().SetAlphaEnabled(false)
+}
+
+// drawSphericalShield_4753E6 draws the half-opacity shield with the original
+// directional running offsets. GAME.EXE PE32 file offset 0x0753E6.
+func (c *Client) drawSphericalShield_4753E6(viewport *noxrender.Viewport, drawable *client.Drawable) {
+	position := viewport.ToScreenPos(drawable.Pos())
+	position.X -= 64
+	position.Y -= 90 + drawable.Z()
+	if drawable.AnimationState == server.PlayerAnimRun {
+		directionOffset := 8 * uintptr(drawable.AnimationDirection)
+		position.X += int(memmap.Int32(0x587000, shieldPoseXOffset_5AB800+directionOffset))
+		position.Y += int(memmap.Int32(0x587000, shieldPoseYOffset_5AB804+directionOffset))
 	}
-	if dr.HasEnchant(server.ENCHANT_REFLECTIVE_SHIELD) {
-		switch dr.AnimationDirection {
-		default:
-			legacy.Nox_xxx_drawShield_499810(vp, dr)
-		case 0, 1, 2:
-		}
-	}
+	c.r.Data().SetAlphaEnabled(true)
+	c.r.Data().SetAlpha(0x80)
+	c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, legacy.SphericalShieldAnimationOffset_6E00A0)), position)
+	c.r.Data().SetAlphaEnabled(false)
 }
 
 type circleEdgeIntersection struct {

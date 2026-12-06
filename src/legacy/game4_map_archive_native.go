@@ -26,7 +26,7 @@ func init() {
 
 //export sub_5029A0
 func sub_5029A0(name *C.char) C.int {
-	return C.int(lookupMapgenArchiveRecord((*byte)(unsafe.Pointer(name))))
+	return C.int(lookupMapgenArchiveRecord_5029A0((*byte)(unsafe.Pointer(name))))
 }
 
 //export sub_5029F0
@@ -46,7 +46,7 @@ func sub_502A30(name *C.char) C.int { return sub_502D70(sub_5029A0(name)) }
 
 //export sub_502A50
 func sub_502A50(name *C.char) C.int {
-	return C.int(setMapgenArchivePath((*byte)(unsafe.Pointer(name))))
+	return C.int(setMapgenArchivePath_502A50((*byte)(unsafe.Pointer(name))))
 }
 
 //export sub_502A90
@@ -60,7 +60,7 @@ func sub_502A90() *C.char {
 
 //export sub_502AB0
 func sub_502AB0(name *C.char) C.int {
-	return C.int(setMapgenStagingPath((*byte)(unsafe.Pointer(name))))
+	return C.int(setMapgenStagingPath_502AB0((*byte)(unsafe.Pointer(name))))
 }
 
 //export sub_502AF0
@@ -84,27 +84,27 @@ func game4MapReadU32(file *C.FILE) (uint32, bool) {
 
 //export sub_502B10
 func sub_502B10() C.int {
-	return C.int(readMapgenArchive())
+	return C.int(readMapgenArchiveIndex_502B10())
 }
 
 //export sub_502D70
 func sub_502D70(index C.int) C.int {
-	return C.int(selectMapgenArchiveRecord(int32(index)))
+	return C.int(selectMapgenArchiveRecord_502D70(int32(index)))
 }
 
 //export sub_502DA0
 func sub_502DA0(name *C.char) C.int {
-	return C.int(openMapgenArchive((*byte)(unsafe.Pointer(name))))
+	return C.int(openMapgenArchive_502DA0((*byte)(unsafe.Pointer(name))))
 }
 
 //export sub_502DF0
 func sub_502DF0() *C.FILE {
-	return (*C.FILE)(closeMapgenArchive())
+	return (*C.FILE)(closeMapgenArchive_502DF0())
 }
 
 //export sub_502E10
 func sub_502E10(index C.int) *C.FILE {
-	return (*C.FILE)(seekMapgenArchiveRecord(int32(index)))
+	return (*C.FILE)(seekMapgenArchiveRecord_502E10(int32(index)))
 }
 
 //export sub_502E50
@@ -130,7 +130,7 @@ func sub_502ED0(name *C.char) C.int {
 	if name == nil || sub_503140() == 0 {
 		return 0
 	}
-	result := nox_mapgenRewriteAreaMap_502ED0(name, (*C.char)(game4Mapgen.archive_path), (*C.char)(memmap.PtrOff(0x973F18, 42152)))
+	result := nox_mapgenRewriteAreaMap_502ED0(name, (*C.char)(game4Mapgen.archive_path), (*C.char)(memmap.PtrOff(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0)))
 	if result < 0 {
 		return 0
 	}
@@ -141,7 +141,7 @@ func sub_502ED0(name *C.char) C.int {
 //export sub_503140
 func sub_503140() C.int {
 	sub_502DF0()
-	return nox_mapgenPrepareAreaMap_503140((*C.char)(game4Mapgen.archive_path), (*C.char)(memmap.PtrOff(0x973F18, 42152)))
+	return nox_mapgenPrepareAreaMap_503140((*C.char)(game4Mapgen.archive_path), (*C.char)(memmap.PtrOff(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0)))
 }
 
 //export sub_503230
@@ -149,7 +149,7 @@ func sub_503230(oldName, newName *C.char) C.int {
 	if oldName == nil || newName == nil || sub_503140() == 0 {
 		return 0
 	}
-	if nox_mapgenRenameAreaMap_503230(oldName, newName, (*C.char)(game4Mapgen.archive_path), (*C.char)(memmap.PtrOff(0x973F18, 42152))) == 0 {
+	if nox_mapgenRenameAreaMap_503230(oldName, newName, (*C.char)(game4Mapgen.archive_path), (*C.char)(memmap.PtrOff(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0))) == 0 {
 		return 0
 	}
 	sub_502B10()
@@ -200,7 +200,7 @@ func sub_5034B0(name *C.char) C.int {
 	if name == nil || source == nil {
 		return 0
 	}
-	directory := unsafe.Slice((*byte)(memmap.PtrOff(0x973F18, 42152)), mapgenPathBufferSize503140)
+	directory := unsafe.Slice((*byte)(memmap.PtrOff(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0)), mapgenPathBufferSize503140)
 	dirLength := StrLenBytes(directory)
 	const suffix = "\\copy.tmp\x00"
 	if dirLength == 0 || dirLength+len(suffix) > len(directory) {

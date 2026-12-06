@@ -20,7 +20,7 @@ func mapgenVisitPlacedPrefabs(theme *mapgenDecorByte, finish func(*mapgenThemePr
 }
 
 func mapgenFinalizePrefab(theme *mapgenDecorByte, prefab *mapgenThemePrefabRecord, foreach *mapgenDecorByte, room *mapgenRankedRoom) {
-	selectMapgenArchiveRecord(prefab.areaIndex)
+	selectMapgenArchiveRecord_502D70(prefab.areaIndex)
 	markers := [...]uint32{
 		mapArchive.northPrefab,
 		memmap.Uint32(0x5D4594, 2487660),

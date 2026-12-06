@@ -20,21 +20,43 @@ const (
 	mapgenMagic502ED0          = 0xCAFEDEAD
 	game4MapRecordBytes        = 76
 	mapgenPathBufferSize503140 = 0x800
+
+	// GAME.EXE 00502A63 and 00502ABE load the default bytes for the two paths.
+	mapgenArchivePathDefaultOffset_75AE0C = 0x75AE0C - 0x5D4594
+	mapgenStagingPathDefaultOffset_75AE10 = 0x75AE10 - 0x5D4594
+
+	// GAME.EXE 004D39FF and 004D3A19 store both words of the workspace clock.
+	mapgenWorkspaceStartTicksOffset_74EB60 = 0x74EB60 - 0x5D4594
+
+	mapgenWorkspaceDirectoryOffset_97E3C0 = 0x97E3C0 - 0x973F18
+	mapgenPreviousScriptPathOffset_97CBC0 = 0x97CBC0 - 0x973F18
+	mapgenMergedScriptPathOffset_97D3C0   = 0x97D3C0 - 0x973F18
+
+	mapgenPlacedScriptCountOffset_97CB40  = 0x97CB40 - 0x973F18 // 00503E11 increments it before script qualification.
+	mapgenScriptMergeStartedOffset_75ADF0 = 0x75ADF0 - 0x5D4594 // 00503E41 selects the merge path after the first script.
+
+	mapgenPreviousScriptSuffix_5B73B4 = "\\oldObj.obj"
+	mapgenMergedScriptSuffix_5B73C0   = "\\blend.obj"
+	mapgenAreaArchiveSuffix_5B73CC    = "\\AreaMap.lib"
 )
 
 func game4MapRecord(index int32) unsafe.Pointer {
 	return unsafe.Add(mapArchive.archiveRecords, uintptr(index)*game4MapRecordBytes)
 }
 
-func CloseMapgenArchive_502DF0() { closeMapgenArchive() }
+func CloseMapgenArchive_502DF0() { closeMapgenArchive_502DF0() }
 
-func InitializeMapgenAreaArchive_4D39F0(directory string) { mapgenInitializeAreaArchive(directory) }
+// InitializeMapgenAreaArchive_4D39F0 opens the area index for map generation.
+// GAME.EXE PE32 file offset 0xD39F0.
+func InitializeMapgenAreaArchive_4D39F0(directory string) {
+	initializeMapgenAreaArchive_4D39F0(directory)
+}
 
-func writeGame4MapPath(dst unsafe.Pointer, name *byte) {
-	// The final byte of the path slot is reserved by the original setters.
-	path := unsafe.Slice((*byte)(dst), mapgenPathBufferSize503140-1)
+func copyMapgenPath_406780(destination unsafe.Pointer, source *byte) {
+	// The calls at 00502A7A and 00502AD5 reserve the final byte of the path slot.
+	path := unsafe.Slice((*byte)(destination), mapgenPathBufferSize503140-1)
 	for i := range path {
-		ch := *(*byte)(unsafe.Add(unsafe.Pointer(name), i))
+		ch := *(*byte)(unsafe.Add(unsafe.Pointer(source), i))
 		if ch == 0 {
 			clear(path[i:])
 			return
@@ -43,22 +65,26 @@ func writeGame4MapPath(dst unsafe.Pointer, name *byte) {
 	}
 }
 
-func setMapgenArchivePath(name *byte) int32 {
-	closeMapgenArchive()
-	if name != nil {
-		writeGame4MapPath(mapStaging.archivePath, name)
+// setMapgenArchivePath_502A50 closes the current archive before changing paths.
+// GAME.EXE PE32 file offset 0x102A50.
+func setMapgenArchivePath_502A50(path *byte) int32 {
+	closeMapgenArchive_502DF0()
+	if path != nil {
+		copyMapgenPath_406780(mapStaging.archivePath, path)
 		return 1
 	}
-	*(*byte)(mapStaging.archivePath) = *memmap.PtrUint8(0x5D4594, 1599608)
+	*(*byte)(mapStaging.archivePath) = memmap.Uint8(0x5D4594, mapgenArchivePathDefaultOffset_75AE0C)
 	return 0
 }
 
-func setMapgenStagingPath(name *byte) int32 {
-	if name != nil {
-		writeGame4MapPath(mapStaging.stagingPath, name)
+// setMapgenStagingPath_502AB0 updates the second path slot.
+// GAME.EXE PE32 file offset 0x102AB0.
+func setMapgenStagingPath_502AB0(path *byte) int32 {
+	if path != nil {
+		copyMapgenPath_406780(mapStaging.stagingPath, path)
 		return 1
 	}
-	*(*byte)(mapStaging.stagingPath) = *memmap.PtrUint8(0x5D4594, 1599612)
+	*(*byte)(mapStaging.stagingPath) = memmap.Uint8(0x5D4594, mapgenStagingPathDefaultOffset_75AE10)
 	return 0
 }
 
@@ -81,9 +107,20 @@ func readAreaArchiveWord(file unsafe.Pointer) (uint32, bool) {
 	return binary.LittleEndian.Uint32(data[:]), true
 }
 
+// mapgenArchiveCoordinateBits reproduces the x87 load and store at 00502D01
+// and 00502D1F. Their binary32 result quiets a signaling NaN.
+func mapgenArchiveCoordinateBits(bits uint32) uint32 {
+	if bits&0x7FFFFFFF > 0x7F800000 {
+		return bits | 0x00400000
+	}
+	return bits
+}
+
 var mapgenArchiveAllocate = alloc.CallocC
 
-func readMapgenArchive() int32 {
+// readMapgenArchiveIndex_502B10 indexes the saved areas by name and file offset.
+// GAME.EXE PE32 file offset 0x102B10.
+func readMapgenArchiveIndex_502B10() int32 {
 	mapArchive.archiveRecordCount = 0
 	if mapStaging.archivePath == nil {
 		mapStaging.archivePath = mapgenArchiveAllocate(1, mapgenPathBufferSize503140)
@@ -97,15 +134,15 @@ func readMapgenArchive() int32 {
 	if mapStaging.archivePath == nil || mapStaging.stagingPath == nil || mapArchive.archiveRecords == nil {
 		return 0
 	}
-	first := (*byte)(mapStaging.archivePath)
-	path := unsafe.Slice(first, mapgenPathBufferSize503140)
+	archivePath := (*byte)(mapStaging.archivePath)
+	path := unsafe.Slice(archivePath, mapgenPathBufferSize503140)
 	if n := StrLenBytes(path); n == 0 || n == len(path) {
 		return 0
 	}
-	if openMapgenArchive(first) == 0 {
+	if openMapgenArchive_502DA0(archivePath) == 0 {
 		return 0
 	}
-	defer closeMapgenArchive()
+	defer closeMapgenArchive_502DF0()
 	if magic, ok := readAreaArchiveWord(mapStaging.archiveHandle); !ok || magic != mapgenMagic502ED0 {
 		return 0
 	}
@@ -155,8 +192,8 @@ func readMapgenArchive() int32 {
 		// and leave the remainder of the existing 64-byte name slot intact.
 		n := StrLenBytes(name[:])
 		copy(record[:], name[:n+1])
-		binary.LittleEndian.PutUint32(record[64:], x)
-		binary.LittleEndian.PutUint32(record[68:], y)
+		binary.LittleEndian.PutUint32(record[64:], mapgenArchiveCoordinateBits(x))
+		binary.LittleEndian.PutUint32(record[68:], mapgenArchiveCoordinateBits(y))
 		binary.LittleEndian.PutUint32(record[72:], uint32(afterLength-4))
 		mapArchive.archiveRecordCount++
 		if _, err := nativeFileByHandle(mapStaging.archiveHandle).Seek(int64(length-11-int32(nameLength)), io.SeekCurrent); err != nil {
@@ -165,10 +202,12 @@ func readMapgenArchive() int32 {
 	}
 }
 
-func openMapgenArchive(name *byte) int32 {
+// openMapgenArchive_502DA0 opens or rewinds the shared area file.
+// GAME.EXE PE32 file offset 0x102DA0.
+func openMapgenArchive_502DA0(path *byte) int32 {
 	file := mapStaging.archiveHandle
 	if file == nil {
-		if err := cryptfile.OpenGlobal(alloc.GoString(name), cryptfile.ReadOnly, -1); err != nil {
+		if err := cryptfile.OpenGlobal(alloc.GoString(path), cryptfile.ReadOnly, -1); err != nil {
 			if !os.IsNotExist(err) {
 				binfile.Log.Println(err)
 			}
@@ -184,29 +223,33 @@ func openMapgenArchive(name *byte) int32 {
 	return 1
 }
 
-func closeMapgenArchive() unsafe.Pointer {
-	file := mapStaging.archiveHandle
-	if file != nil {
+// closeMapgenArchive_502DF0 releases the area file at PE32 offset 0x102DF0.
+func closeMapgenArchive_502DF0() unsafe.Pointer {
+	handle := mapStaging.archiveHandle
+	if handle != nil {
 		_ = cryptfile.Close()
+		// Release the borrowed handle after closing its backing stream.
+		files.Lock()
+		delete(files.byHandle, handle)
+		files.Unlock()
 		mapStaging.archiveHandle = nil
 	}
-	return file
+	return handle
 }
 
-const mapgenWorkspacePathSize = 2048
-
-func mapgenSetWorkspacePath(offset uintptr, directory, suffix string) *byte {
-	raw := memmap.PtrOff(0x973F18, offset)
-	path := unsafe.Slice((*byte)(raw), mapgenWorkspacePathSize)
-	at := copy(path, directory)
-	at += copy(path[at:], suffix)
-	path[at] = 0
-	return (*byte)(raw)
+func setMapgenWorkspacePath(offset uintptr, directory, suffix string) string {
+	path := memmap.Slice(0x973F18, offset)[:mapgenPathBufferSize503140]
+	written := copy(path, directory)
+	written += copy(path[written:], suffix)
+	path[written] = 0
+	return alloc.GoStringS(path[:written+1])
 }
 
-func mapgenResetWorkspaceSettings() {
-	*memmap.PtrUint64(0x5D4594, 1549772) = uint64(uint32(PlatformTicks()))
-	clear(unsafe.Slice((*byte)(memmap.PtrOff(0x973F18, 35912)), 0x48))
+// resetMapgenWorkspaceSettings_4D39FA starts the workspace clock and restores
+// the original edit defaults. GAME.EXE PE32 file offset 0xD39FA.
+func resetMapgenWorkspaceSettings_4D39FA() {
+	*memmap.PtrUint64(0x5D4594, mapgenWorkspaceStartTicksOffset_74EB60) = PlatformTicks()
+	clear(mapgenTileInitState()[:])
 	legacyWords.mapgenSelectedVariant_97CB68 = 0
 	floorEditorState.brushMode = 0
 	floorEditorState.edgeTile = 255
@@ -217,31 +260,41 @@ func mapgenResetWorkspaceSettings() {
 	legacyAddressableWords.mapgenSelectedObjectTypeIndex_97CB90 = 0
 	legacyAddressableWords.mapgenNextObjectExtent_97CB94 = 1
 	mapArchive.selectedArchiveIndex = ^uint32(0)
-	*memmap.PtrUint8(0x973F18, 35972) = 2
+	*memmap.PtrUint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C) = 2
 	ClearLastGeneratedWaypoint_51D0E0()
 }
 
-func mapgenInitializeAreaArchive(directory string) int32 {
-	const archive = "\\AreaMap.lib"
-	if len(directory) >= mapgenWorkspacePathSize-len(archive) {
+// resetMapgenWorkspaceWithoutDirectory_4D3AA0 restores the four path prefixes
+// used by the nil-directory ABI entry. GAME.EXE PE32 file offset 0xD3AA0.
+func resetMapgenWorkspaceWithoutDirectory_4D3AA0() {
+	resetMapgenWorkspaceSettings_4D39FA()
+	*memmap.PtrUint8(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0) = memmap.Uint8(0x5D4594, 0x74EB68-0x5D4594)
+	*memmap.PtrUint8(0x973F18, 0x97DBC0-0x973F18) = memmap.Uint8(0x5D4594, 0x74EB6C-0x5D4594)
+	*memmap.PtrUint8(0x973F18, mapgenPreviousScriptPathOffset_97CBC0) = memmap.Uint8(0x5D4594, 0x74EB70-0x5D4594)
+	*memmap.PtrUint8(0x973F18, mapgenMergedScriptPathOffset_97D3C0) = memmap.Uint8(0x5D4594, 0x74EB74-0x5D4594)
+	GetServer().ResetMapStaging_5028E0()
+}
+
+func initializeMapgenAreaArchive_4D39F0(directory string) int32 {
+	if len(directory) >= mapgenPathBufferSize503140-len(mapgenAreaArchiveSuffix_5B73CC) {
 		return 0
 	}
-	mapgenResetWorkspaceSettings()
-	mapgenSetWorkspacePath(42152, directory, "")
-	oldObjects := mapgenSetWorkspacePath(36008, directory, "\\oldObj.obj")
-	blendObjects := mapgenSetWorkspacePath(38056, directory, "\\blend.obj")
-	ifs.Remove(alloc.GoString(oldObjects))
-	ifs.Remove(alloc.GoString(blendObjects))
+	resetMapgenWorkspaceSettings_4D39FA()
+	setMapgenWorkspacePath(mapgenWorkspaceDirectoryOffset_97E3C0, directory, "")
+	previousScript := setMapgenWorkspacePath(mapgenPreviousScriptPathOffset_97CBC0, directory, mapgenPreviousScriptSuffix_5B73B4)
+	mergedScript := setMapgenWorkspacePath(mapgenMergedScriptPathOffset_97D3C0, directory, mapgenMergedScriptSuffix_5B73C0)
+	_ = ifs.Remove(previousScript)
+	_ = ifs.Remove(mergedScript)
 
 	GetServer().ResetMapStaging_5028E0()
-	archivePath, release := alloc.CString(directory + archive)
+	archivePath, release := alloc.CString(directory + mapgenAreaArchiveSuffix_5B73CC)
 	defer release()
-	setMapgenArchivePath(archivePath)
-	setMapgenStagingPath(archivePath)
-	result := readMapgenArchive()
+	setMapgenArchivePath_502A50(archivePath)
+	setMapgenStagingPath_502AB0(archivePath)
+	result := readMapgenArchiveIndex_502B10()
 	legacyWords.mapgenPlacementOrdinal_97CB44 = 0
-	*memmap.PtrUint32(0x973F18, 35880) = 0
-	*memmap.PtrUint32(0x5D4594, 1599580) = 0
+	*memmap.PtrUint32(0x973F18, mapgenPlacedScriptCountOffset_97CB40) = 0
+	*memmap.PtrUint32(0x5D4594, mapgenScriptMergeStartedOffset_75ADF0) = 0
 	return result
 }
 
@@ -252,7 +305,9 @@ func mapgenArchiveNativeLong(n int64) int64 {
 	return n
 }
 
-func lookupMapgenArchiveRecord(name *byte) int32 {
+// lookupMapgenArchiveRecord_5029A0 finds a name with the original case folding.
+// GAME.EXE PE32 file offset 0x1029A0.
+func lookupMapgenArchiveRecord_5029A0(name *byte) int32 {
 	if int32(mapArchive.archiveRecordCount) <= 0 {
 		return -1
 	}
@@ -267,7 +322,9 @@ func lookupMapgenArchiveRecord(name *byte) int32 {
 	}
 }
 
-func selectMapgenArchiveRecord(index int32) int32 {
+// selectMapgenArchiveRecord_502D70 prepares the selected area.
+// GAME.EXE PE32 file offset 0x102D70.
+func selectMapgenArchiveRecord_502D70(index int32) int32 {
 	if index < 0 || index >= int32(mapArchive.archiveRecordCount) {
 		return 0
 	}
@@ -275,7 +332,9 @@ func selectMapgenArchiveRecord(index int32) int32 {
 	return int32(bool2int(loadMapgenAreaRecord(index) == 0))
 }
 
-func seekMapgenArchiveRecord(index int32) unsafe.Pointer {
+// seekMapgenArchiveRecord_502E10 seeks using the file offset at record +0x48.
+// GAME.EXE PE32 file offset 0x102E10.
+func seekMapgenArchiveRecord_502E10(index int32) unsafe.Pointer {
 	if mapStaging.archiveHandle == nil || index < 0 || index >= int32(mapArchive.archiveRecordCount) {
 		return nil
 	}
@@ -299,13 +358,13 @@ func loadMapgenAreaRecord(index int32) int32 {
 	GetServer().FreeMapStaging_503F40()
 	*memmap.PtrUint32(0x5D4594, 1599572) = math.MaxUint32
 	mapArchive.compiledScriptSize_75AE30 = 0
-	if openMapgenArchive((*byte)(mapStaging.archivePath)) == 0 || seekMapgenArchiveRecord(index) == nil || !mapgenLoadCurrent503830() {
-		closeMapgenArchive()
+	if openMapgenArchive_502DA0((*byte)(mapStaging.archivePath)) == 0 || seekMapgenArchiveRecord_502E10(index) == nil || !mapgenLoadCurrent503830() {
+		closeMapgenArchive_502DF0()
 		return 0
 	}
 	mapStaging.loadedArchiveIndex = uint32(index)
 	mapStaging.placementFlag = 0
 	mapArchive.selectedArchiveIndex = uint32(index)
-	closeMapgenArchive()
+	closeMapgenArchive_502DF0()
 	return 1
 }

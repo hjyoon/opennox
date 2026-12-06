@@ -47,7 +47,7 @@ func mapgenFindWaypoint(position *mapgenWaypointPoint) *server.Waypoint {
 }
 
 func setMapgenWaypointKind(kind byte) {
-	*memmap.PtrUint8(mapgenWaypointStateBase, mapgenWaypointKindOffset) = kind
+	*memmap.PtrUint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C) = kind
 }
 
 func addMapgenWaypoint(position *mapgenWaypointPoint) *server.Waypoint {
@@ -59,12 +59,12 @@ func addMapgenWaypoint(position *mapgenWaypointPoint) *server.Waypoint {
 	if created == nil {
 		return nil
 	}
-	last := (*server.Waypoint)(*mapgenLastWaypoint)
-	if last != nil && memmap.Uint32(mapgenWaypointStateBase, mapgenWaypointAutoLinkOffset) == 1 {
-		mapgenLinkWaypoints(last, created, memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset))
-		mapgenLinkWaypoints(created, (*server.Waypoint)(*mapgenLastWaypoint), memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset))
+	last := (*server.Waypoint)(*mapgenLastWaypoint_833960)
+	if last != nil && memmap.Uint32(mapgenWaypointStateBase, mapgenWaypointAutoLinkOffset_97CBA0) == 1 {
+		mapgenLinkWaypoints(last, created, memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C))
+		mapgenLinkWaypoints(created, (*server.Waypoint)(*mapgenLastWaypoint_833960), memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C))
 	}
-	storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint), unsafe.Pointer(created))
+	storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint_833960), unsafe.Pointer(created))
 	return created
 }
 
@@ -80,7 +80,7 @@ func linkMapgenWaypointPositions(from, to *mapgenWaypointPoint) bool {
 	if target == nil {
 		return false
 	}
-	kind := memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset)
+	kind := memmap.Uint8(mapgenWaypointStateBase, mapgenWaypointKindOffset_97CB9C)
 	return mapgenLinkWaypoints(source, target, kind)
 }
 

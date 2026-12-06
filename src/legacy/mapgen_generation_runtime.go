@@ -43,15 +43,15 @@ func setMapgenWallMode(mode int32) int32 {
 }
 
 const (
-	mapgenWaypointStateBase      = 0x973F18
-	mapgenWaypointKindOffset     = 35972
-	mapgenWaypointAutoLinkOffset = 35976
+	mapgenWaypointStateBase             = 0x973F18
+	mapgenWaypointKindOffset_97CB9C     = 0x97CB9C - mapgenWaypointStateBase
+	mapgenWaypointAutoLinkOffset_97CBA0 = 0x97CBA0 - mapgenWaypointStateBase
 )
 
 func setMapgenWaypointAutoLink(mode int32) int32 {
 	if mode != 0 && mode != 1 {
 		return 0
 	}
-	*memmap.PtrUint32(mapgenWaypointStateBase, mapgenWaypointAutoLinkOffset) = uint32(mode)
+	*memmap.PtrUint32(mapgenWaypointStateBase, mapgenWaypointAutoLinkOffset_97CBA0) = uint32(mode)
 	return 1
 }

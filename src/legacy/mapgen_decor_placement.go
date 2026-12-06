@@ -116,7 +116,7 @@ func placeMapgenDecorArchiveObject(theme, room *mapgenDecorByte, entry *mapgenDe
 			overlaps: func(rect *mapGenOccupiedRect5227B0) bool {
 				return mapGenOccupiedRectsIntersect521F10(*head, rect, mapGenResolveOccupiedRect) != nil
 			},
-			loadArea: func(index int32) { selectMapgenArchiveRecord(index) },
+			loadArea: func(index int32) { selectMapgenArchiveRecord_502D70(index) },
 			foreach:  func(token uint32) { applyMapgenPrefabChoices(unsafe.Pointer(theme), uintptr(token)) },
 			moveArea: func(point *types.Pointf) { mapgenPlaceEntry503B30(point.X, point.Y) },
 		})

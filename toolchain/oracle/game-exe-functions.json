@@ -4613,6 +4613,48 @@
       "purpose": "Write the frame and the gameplay exit opcode at the end of recording."
     },
     {
+      "name": "initializeMapgenAreaArchive_4D39F0",
+      "address": "0x004D39F0",
+      "size": 572,
+      "sha256": "5a99b257652e94cdd98230541f25da346902d7146e42c4080f0d003cfadad675",
+      "purpose": "Original mapgen workspace initialization through settings reset, scratch file cleanup, staging reset, archive index load, and merge-state reset. PE32 file offset 0xD39F0."
+    },
+    {
+      "name": "resetMapgenWorkspaceSettings_4D39FA",
+      "address": "0x004D39FA",
+      "size": 155,
+      "sha256": "962b185560fa944ad5c3178323ca8015544568dc41132be92b2f2d008f43f08d",
+      "purpose": "Stores the complete platform clock at 0074EB60 and initializes all 18 settings words at 0097CB60, including the missing area index and default waypoint kind. PE32 file offset 0xD39FA."
+    },
+    {
+      "name": "restoreMapgenDefaultPathPrefixes_4D3AA0",
+      "address": "0x004D3AA0",
+      "size": 49,
+      "sha256": "12f2c8f8c23189b8a8f9cc60c2976a09e825bdb63073f042a1042744417ac6cc",
+      "purpose": "Copies the four default first bytes from 0074EB68, 0074EB6C, 0074EB70, and 0074EB74 on the null-directory branch. PE32 file offset 0xD3AA0."
+    },
+    {
+      "name": "removeStaleMapgenScripts_4D3AD1",
+      "address": "0x004D3AD1",
+      "size": 204,
+      "sha256": "8f2faf8b03b799d6b72e8744c3d4c76048077a9a900ed059c4f0f972f8e2d584",
+      "purpose": "Copies the workspace directory and builds both temporary script paths, then deletes oldObj.obj before blend.obj. PE32 file offset 0xD3AD1."
+    },
+    {
+      "name": "loadWorkspaceArchiveIndex_4D3B9D",
+      "address": "0x004D3B9D",
+      "size": 116,
+      "sha256": "43ac8cb9f134219492c20597b896076998c2bc3ec49de2de5f49dbd7cbff19d7",
+      "purpose": "Resets the staging state, supplies the AreaMap.lib path to both path slots, and invokes the archive index reader. PE32 file offset 0xD3B9D."
+    },
+    {
+      "name": "resetMapgenScriptMergeState_4D3C11",
+      "address": "0x004D3C11",
+      "size": 27,
+      "sha256": "f26403c0d0159a6c5f5b1562edda782dd0c5bc5e2ab2a8da13ea17750f19bc33",
+      "purpose": "Clears the placement ordinal, the placed script count, and the script merge state before returning the archive reader result. PE32 file offset 0xD3C11."
+    },
+    {
       "name": "releaseMapgenStaging_4D3C30",
       "address": "0x004D3C30",
       "size": 20,
@@ -13986,6 +14028,13 @@
       "purpose": "lazily allocate two 2048-byte name buffers and a 2048-entry record table, reset the count, inspect a CAFEDEAD map-name stream, capture each name, two floats, and the record-length file offset, and stop at a zero length or 2048 entries"
     },
     {
+      "name": "storeMapgenArchiveCoordinates_502D01",
+      "address": "0x00502D01",
+      "size": 49,
+      "sha256": "6c5ced77c2b6cd50d30f707cce60d8ccd727c6582c84937725b52738bf5f981e",
+      "purpose": "Stores the two binary32 coordinate fields at record offsets 0x40 and 0x44 through x87, quieting signaling NaNs while retaining their sign and payload. PE32 file offset 0x102D01."
+    },
+    {
       "name": "sub_502B10_padding",
       "address": "0x00502D63",
       "size": 13,
@@ -17673,6 +17722,13 @@
       "size": 37,
       "sha256": "6d7001141acd0e42c6c9d7834f581b245ade8d43a082b4c912bd364e33339d16",
       "purpose": "The keepalive branch stores the same game-frame member and returns success. PE32 offset 0x11CE77."
+    },
+    {
+      "name": "clearLastGeneratedWaypoint_51D0E0",
+      "address": "0x0051D0E0",
+      "size": 11,
+      "sha256": "5e3da4b7e861eed08a909d5b8289a6bc21171195f95512be14c9a406ae6f4390",
+      "purpose": "Clears the last generated waypoint pointer at 00833960. PE32 file offset 0x11D0E0."
     },
     {
       "name": "floor_brush_native_51D5E0_r304_part1",
@@ -22785,6 +22841,13 @@
       "purpose": "Complete original gamedata loading/word/value/mode/getter region. Original numeric atof, strtok, binary32 store and getter FLD execute423contexts with2856rawFP observations;64actualGo differences359controls. Declared byteIO/allocation/hash/per-thread-pointer services are excluded from executed entries. No full cryptfile/hash/TLS implementation or nonfinite/transitive gameplay equivalence claim. Existing padded envelopes preserved."
     },
     {
+      "name": "copyMapgenPath_406780",
+      "address": "0x00406780",
+      "size": 254,
+      "sha256": "0318574df8288c6fc0e543c779d4c1098344731f9acf2a7c790c2176ab7bdf4c",
+      "purpose": "Original bounded C-string copy called by the area archive path setters. Stores at most the supplied count and zero pads after the terminator. PE32 file offset 0x6780."
+    },
+    {
       "name": "original_complete_gamedata_value_text_complete_4093E0",
       "address": "0x004093E0",
       "size": 135,
@@ -25865,6 +25928,27 @@
       "size": 4,
       "sha256": "7025495db92f52a8e23d1be3b4bef373411e17d029ff759f1cb1a44a66c50caa",
       "purpose": "Console, network packet, first map and exit markers written to the replay stream."
+    },
+    {
+      "name": "mapgenPreviousScriptSuffix_5B73B4",
+      "address": "0x005B73B4",
+      "size": 12,
+      "sha256": "e7f9d8182732f25c99fa825485292d0306c833e93505f4b1be693946d4b0c0e9",
+      "purpose": "Original NUL-terminated oldObj.obj suffix with a leading backslash. PE32 file offset 0x1B73B4."
+    },
+    {
+      "name": "mapgenMergedScriptSuffix_5B73C0",
+      "address": "0x005B73C0",
+      "size": 11,
+      "sha256": "0f28c92c88e331b59d5c3ac5765ceb91397079e4d5f30af5ccfc757019c454a5",
+      "purpose": "Original NUL-terminated blend.obj suffix with a leading backslash. PE32 file offset 0x1B73C0."
+    },
+    {
+      "name": "mapgenAreaArchiveSuffix_5B73CC",
+      "address": "0x005B73CC",
+      "size": 13,
+      "sha256": "28c301ca8f65c31dab1446fd9511dda8c5396c3c8ac513dc4ca0a9864d06e54c",
+      "purpose": "Original NUL-terminated AreaMap.lib suffix with a leading backslash. PE32 file offset 0x1B73CC."
     },
     {
       "name": "quest_report_silver_key_type_name_4D9A3F",

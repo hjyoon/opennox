@@ -155,7 +155,7 @@ func mapgenPrefabRuntimeDeps5262F0(
 	}
 	return mapgenPrefabAnalyzeDeps5262F0[unsafe.Pointer]{
 		lookup: func() int32 {
-			return lookupMapgenArchiveRecord((*byte)(prefab))
+			return lookupMapgenArchiveRecord_5029A0((*byte)(prefab))
 		},
 		storeIndex: func(index int32) {
 			mapgenPrefabWriteInt325262F0(prefab, 68, index)
@@ -164,7 +164,7 @@ func mapgenPrefabRuntimeDeps5262F0(
 			return mapgenPrefabReadInt325262F0(prefab, 68)
 		},
 		load: func(index int32) {
-			selectMapgenArchiveRecord(index)
+			selectMapgenArchiveRecord_502D70(index)
 		},
 		width: func(index int32) float32 {
 			return float32(mapgenArchiveCoordinate(index, 64))

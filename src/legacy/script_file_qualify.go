@@ -98,7 +98,7 @@ func qualifyMapgenScriptFile(sourceName string, offset [2]int32) bool {
 	x, y := offset[0], offset[1]
 	scriptCallbackQualifyCall542BF0(ordinal, x, y)
 
-	prefix := alloc.GoStringS(memmap.Slice(0x973F18, 42152))
+	prefix := alloc.GoStringS(memmap.Slice(0x973F18, mapgenWorkspaceDirectoryOffset_97E3C0))
 	suffix := alloc.GoStringS(memmap.Slice(0x587000, 282608)[:12])
 	temporary := prefix + suffix
 	if err := ifs.Copy(sourceName, temporary); err != nil {

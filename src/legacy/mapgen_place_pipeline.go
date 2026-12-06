@@ -126,20 +126,20 @@ func mapgenPlaceRuntimeGeometry503B30(
 }
 
 func mapgenFinishScriptPayload503B30(delta [2]int32) {
-	*memmap.PtrUint32(0x973F18, 35880)++
+	*memmap.PtrUint32(0x973F18, mapgenPlacedScriptCountOffset_97CB40)++
 	ordinal := int32(legacyWords.mapgenPlacementOrdinal_97CB44)
 	scriptCallbackQualifyCall542BF0(ordinal, delta[0], delta[1])
 
 	current := (*byte)(memmap.PtrOff(0x973F18, 30760))
-	previous := (*byte)(memmap.PtrOff(0x973F18, 36008))
-	merged := (*byte)(memmap.PtrOff(0x973F18, 38056))
+	previous := (*byte)(memmap.PtrOff(0x973F18, mapgenPreviousScriptPathOffset_97CBC0))
+	merged := (*byte)(memmap.PtrOff(0x973F18, mapgenMergedScriptPathOffset_97D3C0))
 	qualifyMapgenScriptFile(alloc.GoString(current), delta)
-	if *memmap.PtrUint32(0x5D4594, 1599580) != 0 {
+	if memmap.Uint32(0x5D4594, mapgenScriptMergeStartedOffset_75ADF0) != 0 {
 		_ = ifs.Remove(alloc.GoString(previous))
 		_ = ifs.Rename(alloc.GoString(merged), alloc.GoString(previous))
 		MergeMapScriptFiles_541670(previous, current, merged)
 	} else {
-		*memmap.PtrUint32(0x5D4594, 1599580) = 1
+		*memmap.PtrUint32(0x5D4594, mapgenScriptMergeStartedOffset_75ADF0) = 1
 		_ = ifs.Rename(alloc.GoString(current), alloc.GoString(merged))
 	}
 }

@@ -21,10 +21,11 @@ const (
 	MapCleanupPreservePlayerState = 1 // GAME.EXE 004D18DD uses this on a map change.
 )
 
-var mapgenLastWaypoint, _ = alloc.New(unsafe.Pointer(nil))
+var mapgenLastWaypoint_833960, _ = alloc.New(unsafe.Pointer(nil))
 
+// ClearLastGeneratedWaypoint_51D0E0 clears 00833960 at PE32 offset 0x11D0E0.
 func ClearLastGeneratedWaypoint_51D0E0() {
-	storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint), nil)
+	storeForeignPointer(unsafe.Pointer(mapgenLastWaypoint_833960), nil)
 }
 
 func ResetFloorStampPass_481410() {

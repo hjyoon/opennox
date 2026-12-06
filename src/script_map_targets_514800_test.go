@@ -44,6 +44,10 @@ func registerClassicMapTargetTestGroups(t *testing.T, s *Server, groups []classi
 }
 
 func classicBuiltinTestProgram(functionName, query string, builtin asm.Builtin, returnWords int, args ...uint32) []byte {
+	return classicBuiltinTestProgramWithStrings(functionName, []string{query}, builtin, returnWords, args...)
+}
+
+func classicBuiltinTestProgramWithStrings(functionName string, strings []string, builtin asm.Builtin, returnWords int, args ...uint32) []byte {
 	var code []uint32
 	for _, arg := range args {
 		code = append(code, uint32(asm.OpPushInt), arg)
@@ -55,8 +59,10 @@ func classicBuiltinTestProgram(functionName, query string, builtin asm.Builtin, 
 		word(uint32(len(value)))
 		raw = append(raw, value...)
 	}
-	word(1)
-	text(query)
+	word(uint32(len(strings)))
+	for _, value := range strings {
+		text(value)
+	}
 	raw = append(raw, "CODE"...)
 	word(1)
 	raw = append(raw, "FUNC"...)

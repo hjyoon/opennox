@@ -22806,11 +22806,46 @@
       "purpose": "the exact decoded direct rel32 call from OblivionGive that restores equipped state after respawning an Oblivion item"
     },
     {
+      "name": "replaceBomberGlyph_516A80",
+      "address": "0x00516A80",
+      "size": 190,
+      "sha256": "a079c85726341c67f5445fff975c9fe190526535047014cd72d60de131478ed5",
+      "purpose": "Resolves and caches the Glyph type, removes the first matching inventory item, allocates a new Glyph, copies the three spell slots, updates the low count byte, and places the replacement in inventory. PE32 file offset 0x116A80."
+    },
+    {
+      "name": "deleteFirstBomberGlyph_516A9B",
+      "address": "0x00516A9B",
+      "size": 57,
+      "sha256": "6ae3d0622e4cca7cda2a8664fba720d7a91f15e6fea8785201443af06667526c",
+      "purpose": "Walks the head and next inventory links and schedules the first entry with the cached Glyph type for deletion before allocating its replacement. PE32 file offset 0x116A9B."
+    },
+    {
+      "name": "programBomberGlyph_516AE5",
+      "address": "0x00516AE5",
+      "size": 84,
+      "sha256": "e3bd5f4392f6de766a7a922dae8e804b14891c86f5d94772e56b7cc75a098c9c",
+      "purpose": "Writes the three spell DWORDs at init offsets 0x00, 0x04 and 0x08, writes the low count byte at 0x14, clears the target at 0x18, and copies the bomber position to 0x1C and 0x20. PE32 file offset 0x116AE5."
+    },
+    {
       "name": "nox_xxx_inventoryPutImpl_4F3070_call_516B34",
       "address": "0x00516B34",
       "size": 5,
       "sha256": "13b186fc75481f0a641023188e487b9ae631837f4e987c7ca50cbf0fc90357d9",
       "purpose": "the exact decoded direct rel32 call instruction targeting inventory insertion at 004F3070"
+    },
+    {
+      "name": "setScriptBomberSpells_516B40",
+      "address": "0x00516B40",
+      "size": 121,
+      "sha256": "3914447a32bb72ff7d10c733170b02035094c40e2172e5464c092c50989058d3",
+      "purpose": "Resolves the target handle, tests the bomber class and subclass, and looks up three spell names in script order before replacing its glyph. PE32 file offset 0x116B40."
+    },
+    {
+      "name": "isScriptBomber_516B69",
+      "address": "0x00516B69",
+      "size": 18,
+      "sha256": "4ca48b8558898f6106dbd706a185925492f1339bb3343a17ee0b44d77f174a11",
+      "purpose": "Requires a resolved object with the Monster class and the Bomber subclass bit before evaluating spell names. PE32 file offset 0x116B69."
     },
     {
       "name": "setScriptShopkeeperText_516BE0",
@@ -36325,6 +36360,13 @@
       "purpose": "the exact builtin table slot for opcode 178 containing the PE32 IsTalking entrypoint 0x005166A0"
     },
     {
+      "name": "setScriptBomberSpellsBuiltinPointer_5C338C",
+      "address": "0x005C338C",
+      "size": 4,
+      "sha256": "845565e6063c2e16ba8c1768bbca86dc7ae64db52cdb7dbf4d93095a9c7be2e9",
+      "purpose": "Classic builtin slot 192 points to 00516B40. PE32 file offset 0x1C338C."
+    },
+    {
       "name": "nox_script_PlayerIsTrading_5166E0_builtin_slot",
       "address": "0x005C3390",
       "size": 4,
@@ -36393,6 +36435,20 @@
       "size": 6,
       "sha256": "f3e70ff07347f9234f5f43960bfed20f7603b83d2c115aba3dc40fc7f472c4cd",
       "purpose": "NUL-terminated Mover object type name referenced by 005130E1. PE32 file offset 0x1C34E8."
+    },
+    {
+      "name": "scriptBomberGlyphLookupName_5C3678",
+      "address": "0x005C3678",
+      "size": 6,
+      "sha256": "009325f16df1c34c06ffe940bef2e363e42f94c43bd30f6216756ef804939ee4",
+      "purpose": "NUL-terminated Glyph name for the cache initialization at 00516A8E. PE32 file offset 0x1C3678."
+    },
+    {
+      "name": "scriptBomberGlyphAllocationName_5C3680",
+      "address": "0x005C3680",
+      "size": 6,
+      "sha256": "009325f16df1c34c06ffe940bef2e363e42f94c43bd30f6216756ef804939ee4",
+      "purpose": "NUL-terminated Glyph name for the replacement allocation at 00516AD9. PE32 file offset 0x1C3680."
     },
     {
       "name": "quest_generator_type_mapping_table",

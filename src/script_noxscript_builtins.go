@@ -115,6 +115,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinGroupRunAway:         fleeScriptObjectGroupFromTarget_516000,
 	asm.BuiltinPauseObject:          pauseScriptObject_516060,
 	asm.BuiltinGroupPauseObject:     pauseScriptObjectGroup_5160F0,
+	asm.BuiltinTrapSpells:           setScriptBomberSpells_516B40,
 	asm.BuiltinSetShopkeeperText:    setScriptShopkeeperText_516BE0,
 	asm.BuiltinZombieStayDown:       keepScriptMonsterDown_516C70,
 	asm.BuiltinZombieGroupStayDown:  keepScriptMonsterGroupDown_516CB0,

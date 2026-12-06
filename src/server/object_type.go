@@ -62,6 +62,7 @@ type serverObjTypes struct {
 		npc                            int
 		bomber                         int
 		glyph                          int
+		scriptBomberGlyphType_81B16C   uint32 // 00516A96 stores the type used to find the bomber's existing glyph.
 		silverKey                      int
 		goldTypeIndex_750714           int
 		questGoldPileTypeIndex_750718  int
@@ -253,6 +254,15 @@ func (s *serverObjTypes) BomberID() int {
 
 func (s *serverObjTypes) GlyphID() int {
 	return s.cacheObjectTypeID(&s.fast.glyph, "Glyph")
+}
+
+// ScriptBomberGlyphType_81B16C resolves the Glyph inventory type at 00516A80.
+// The original cache is a zero-initialized DWORD at 0081B16C.
+func (s *serverObjTypes) ScriptBomberGlyphType_81B16C() uint32 {
+	if s.fast.scriptBomberGlyphType_81B16C == 0 {
+		s.fast.scriptBomberGlyphType_81B16C = uint32(s.IndByID("Glyph"))
+	}
+	return s.fast.scriptBomberGlyphType_81B16C
 }
 
 // InitSpawnedGlyphType_752934 resolves the type used to clean up wizard glyphs.

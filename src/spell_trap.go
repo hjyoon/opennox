@@ -84,42 +84,58 @@ func castGlyph_537FA0(spellID spell.ID, _, owner, castingObject *server.Object, 
 	return 1
 }
 
-func setBomberSpells(u *server.Object, spells ...spell.ID) {
-	s := noxServer
-	if u == nil {
+// isScriptBomber_516B69 checks the class and subclass of a resolved object.
+// GAME.EXE PE32 file offset 0x116B69.
+func isScriptBomber_516B69(bomber *server.Object) bool {
+	return bomber != nil && bomber.Class().Has(object.ClassMonster) && bomber.SubClass().AsMonster().Has(object.MonsterBomber)
+}
+
+func setBomberSpells(bomber *server.Object, spells ...spell.ID) {
+	if !isScriptBomber_516B69(bomber) {
 		return
 	}
-	if !u.Class().Has(object.ClassMonster) {
-		return
-	}
-	if !u.SubClass().AsMonster().Has(object.MonsterBomber) {
-		return
-	}
-	for it := u.FirstItem(); it != nil; it = it.NextItem() {
-		if int(it.TypeInd) != s.Types.GlyphID() {
-			s.DelayedDelete(it)
+	var slots [len(server.GlyphInitData{}.Spells)]spell.ID
+	count := 0
+	for _, spellID := range spells {
+		if !spellID.Valid() {
+			continue
+		}
+		slots[count] = spellID
+		count++
+		if count == len(slots) {
 			break
 		}
 	}
-	trap := s.NewObjectByTypeID("Glyph")
-	if trap == nil {
+	noxServer.replaceBomberGlyph_516A80(bomber, slots[:])
+}
+
+// replaceBomberGlyph_516A80 deletes the first existing Glyph before allocating
+// its replacement. The classic caller supplies exactly the three original
+// slots, including zeros for unrecognized names. GAME.EXE PE32 offset 0x116A80.
+func (s *Server) replaceBomberGlyph_516A80(bomber *server.Object, spellSlots []spell.ID) {
+	glyphType := s.Types.ScriptBomberGlyphType_81B16C()
+	for item := bomber.FirstItem(); item != nil; item = item.NextItem() {
+		if uint32(item.TypeInd) == glyphType {
+			s.DelayedDelete(item)
+			break
+		}
+	}
+	glyph := s.NewObjectByTypeID("Glyph")
+	if glyph == nil {
 		return
 	}
-	idata := trap.InitDataGlyph()
-	*idata = server.GlyphInitData{
-		SpellsCnt: 0,
-		SpellArg: server.SpellAcceptArg{
-			Pos: u.Pos(),
-		},
-	}
-	for _, sp := range spells {
-		if !sp.Valid() {
-			continue
+	glyphData := glyph.InitDataGlyph()
+	var spellCount uint32
+	for slot, spellID := range spellSlots {
+		glyphData.Spells[slot] = uint32(spellID)
+		if spellID != 0 {
+			spellCount++
 		}
-		idata.Spells[idata.SpellsCnt] = uint32(sp)
-		idata.SpellsCnt++
 	}
-	legacy.PutInventoryItem_4F3070(u, trap, 1)
+	// The original count writes at 00516B03 through 00516B1A are byte stores.
+	glyphData.SpellsCnt = glyphData.SpellsCnt&^0xff | spellCount
+	glyphData.SpellArg = server.SpellAcceptArg{Pos: bomber.WorldPosition}
+	legacy.PutInventoryItem_4F3070(bomber, glyph, 1)
 }
 
 func countBombers(u *server.Object) int {

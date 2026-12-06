@@ -215,18 +215,26 @@ func (s *serverObjects) ResetObjectScriptIDs() {
 	}
 }
 
-func (s *serverObjects) First() *Object { // nox_server_getFirstObject_4DA790
+// First reads the non-missile world head at GAME.EXE 004DA790.
+func (s *serverObjects) First() *Object {
 	return s.List
 }
 
-func (s *serverObjects) GetAndZeroObjects() *Object { // nox_get_and_zero_server_objects_4DA3C0
-	l := s.List
-	s.List = nil
-	return l
+// FirstPending reads the unpublished object head at GAME.EXE 004DA870.
+func (s *serverObjects) FirstPending() *Object {
+	return s.Pending
 }
 
-func (s *serverObjects) SetObjects(list *Object) { // nox_set_server_objects_4DA3E0
-	s.List = list
+// GetAndZeroObjects detaches the world list at GAME.EXE 004DA3C0.
+func (s *serverObjects) GetAndZeroObjects() *Object {
+	worldHead := s.List
+	s.List = nil
+	return worldHead
+}
+
+// SetObjects installs the world list at GAME.EXE 004DA3E0.
+func (s *serverObjects) SetObjects(worldHead *Object) {
+	s.List = worldHead
 }
 
 func (s *serverObjects) Init(cnt int) bool {
@@ -413,15 +421,13 @@ func (s *serverObjects) getPending() []*Object {
 	return out
 }
 
-func (s *serverObjects) GetObjectByID(id string) *Object {
-	for obj := s.List; obj != nil; obj = obj.ObjNext {
-		if p := obj.FindByID(id); p != nil {
-			return p
-		}
-	}
-	for obj := s.Pending; obj != nil; obj = obj.ObjNext {
-		if p := obj.FindByID(id); p != nil {
-			return p
+// GetObjectByID uses suffix matching for the OpenNox script compatibility API.
+func (s *serverObjects) GetObjectByID(query string) *Object {
+	for _, listHead := range [2]*Object{s.First(), s.FirstPending()} {
+		for root := listHead; root != nil; root = root.Next() {
+			if found := root.FindByID(query); found != nil {
+				return found
+			}
 		}
 	}
 	return nil
@@ -530,7 +536,7 @@ func (obj *ObjectExt) defaults() {
 }
 
 type Object struct {
-	IDPtr            unsafe.Pointer  // PE32 +0x00. Map ID set at 004F42DA, 004F4760 and 00542C56.
+	IDPtr            unsafe.Pointer  // PE32 +0x00. Script name read at 004DA5CC and 004DA66C and written at 004F42DA, 004F4760 and 00542C56.
 	TypeInd          uint16          // PE32 +0x04. The registered type index replaces the initial copy at 004E3554.
 	TypeIndexPadding uint16          // PE32 +0x06. Padding after the type index written at 004E34AC.
 	ObjClass         object.Class    // PE32 +0x08. Class bits read at 004DAC43 and 004DAD3E.
@@ -719,12 +725,12 @@ func (obj *Object) ID() string {
 	return alloc.GoString((*byte)(obj.IDPtr))
 }
 
-func (obj *Object) EqualID(id2 string) bool {
-	id := obj.ID()
-	if id == "" {
+func (obj *Object) EqualID(query string) bool {
+	storedName := obj.ID()
+	if storedName == "" {
 		return false
 	}
-	return id == id2 || strings.HasSuffix(id, ":"+id2)
+	return storedName == query || strings.HasSuffix(storedName, ":"+query)
 }
 
 func (obj *Object) ObjectTypeC() *ObjectType {
@@ -734,18 +740,19 @@ func (obj *Object) ObjectTypeC() *ObjectType {
 	return obj.Server().Types.ByInd(int(obj.TypeInd))
 }
 
-func (obj *Object) FindByID(id string) *Object {
-	if obj.EqualID(id) {
+func (obj *Object) FindByID(query string) *Object {
+	if obj.EqualID(query) {
 		return obj
 	}
-	for p := obj.InvFirstItem; p != nil; p = p.InvNextItem {
-		if p.EqualID(id) {
-			return p
+	for item := obj.InvFirstItem; item != nil; item = item.InvNextItem {
+		if item.EqualID(query) {
+			return item
 		}
 	}
 	return nil
 }
 
+// Next reads the world or pending successor at GAME.EXE 004DA7A0 and 004DA880.
 func (obj *Object) Next() *Object {
 	if obj == nil {
 		return nil

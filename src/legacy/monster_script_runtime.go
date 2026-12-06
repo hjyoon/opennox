@@ -3,7 +3,6 @@ package legacy
 import (
 	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/server"
-	"strings"
 )
 
 func ForgetCachedScriptObject_511DE0(unit *server.Object) {
@@ -45,9 +44,8 @@ func CacheScriptObject_511D70(unit *server.Object) {
 	rememberScriptObject(unit, nil)
 }
 
-func Nox_xxx_getObjectByScrName_4DA4F0(name string) *server.Object {
-	name, _, _ = strings.Cut(name, "\x00")
-	return GetServer().S().Objs.FindByScriptName(name)
+func Nox_xxx_getObjectByScrName_4DA4F0(query string) *server.Object {
+	return GetServer().S().Objs.FindByScriptName(query)
 }
 
 func Nox_server_scriptMoveTo_5123C0(unit *server.Object, waypoint *server.Waypoint) {

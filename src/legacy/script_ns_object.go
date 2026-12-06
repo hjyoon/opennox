@@ -14,16 +14,16 @@ import (
 )
 
 //export nox_xxx_getObjectByScrName_4DA4F0
-func nox_xxx_getObjectByScrName_4DA4F0(name *C.char) *nox_object_t {
-	return asObjectC(GetServer().S().Objs.FindByScriptName(GoString(name)))
+func nox_xxx_getObjectByScrName_4DA4F0(query *C.char) *nox_object_t {
+	return asObjectC(GetServer().S().Objs.FindByScriptName(GoString(query)))
 }
 
 //export sub_4DA5C0
-func sub_4DA5C0(obj *nox_object_t, name *C.nox_cgo_const_char) *nox_object_t {
-	return asObjectC(asObjectS(obj).FindByScriptName(GoStringP(unsafe.Pointer(name)), true))
+func sub_4DA5C0(root *nox_object_t, query *C.nox_cgo_const_char) *nox_object_t {
+	return asObjectC(asObjectS(root).FindByScriptName(GoStringP(unsafe.Pointer(query)), true))
 }
 
 //export sub_4DA660
-func sub_4DA660(obj *nox_object_t, name *C.nox_cgo_const_char) *nox_object_t {
-	return asObjectC(asObjectS(obj).FindByScriptName(GoStringP(unsafe.Pointer(name)), false))
+func sub_4DA660(root *nox_object_t, query *C.nox_cgo_const_char) *nox_object_t {
+	return asObjectC(asObjectS(root).FindByScriptName(GoStringP(unsafe.Pointer(query)), false))
 }

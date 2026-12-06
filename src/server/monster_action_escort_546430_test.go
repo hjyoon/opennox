@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func monsterEscortNoopHooks546430() monsterActionEscortHooks546430 {
@@ -58,20 +59,34 @@ func monsterEscortSetNameTest546600(unit *Object, name string) []byte {
 	return buf
 }
 
-func TestMonsterEscortScriptNameMatches546600(t *testing.T) {
-	for _, tc := range []struct {
-		id, name string
-		want     bool
+func TestMonsterEscortSearchesScriptNames546600(t *testing.T) {
+	escort := monsterEscortTestUnit546430(t, nil)
+	createTarget := func(name string) *Object {
+		namePtr, freeName := alloc.CString(name)
+		t.Cleanup(freeName)
+		return &Object{IDPtr: unsafe.Pointer(namePtr)}
+	}
+	emptyName := createTarget("")
+	shopkeeper := createTarget("War01A:Shopkeeper")
+	pending := createTarget("War01A:Room:Guard")
+	shopkeeper.ObjNext = &Object{InvFirstItem: emptyName}
+	var srv Server
+	srv.Objs.List = shopkeeper
+	srv.Objs.Pending = pending
+	for _, check := range []struct {
+		query string
+		want  *Object
 	}{
-		{id: "Shopkeeper", name: "Shopkeeper", want: true},
-		{id: "War01A:Shopkeeper", name: "Shopkeeper", want: true},
-		{id: "War01A:Room:Shopkeeper", name: "Room:Shopkeeper", want: false},
-		{id: "War01A:Room:Shopkeeper", name: "War01A:Room:Shopkeeper", want: true},
-		{id: "War01A:Room:Shopkeeper", name: "Shopkeeper", want: false},
-		{id: "", name: "", want: false},
+		{"", emptyName},
+		{"Shopkeeper", shopkeeper},
+		{"War01A:Shopkeeper", shopkeeper},
+		{"War01A:Room:Guard", pending},
+		{"Room:Guard", nil},
+		{"Guard", nil},
 	} {
-		if got := monsterEscortScriptNameMatches546600(tc.id, tc.name); got != tc.want {
-			t.Fatalf("match(%q, %q) = %v, want %v", tc.id, tc.name, got, tc.want)
+		monsterEscortSetNameTest546600(escort, check.query)
+		if found := srv.MonsterGetObjEscortName546600(escort); found != check.want {
+			t.Errorf("escort lookup for %q = %p, want %p", check.query, found, check.want)
 		}
 	}
 }
@@ -82,7 +97,7 @@ func TestMonsterGetObjEscortName546600ExplicitAndOwner(t *testing.T) {
 	buf := monsterEscortSetNameTest546600(unit, "Shopkeeper")
 	var lookup string
 	got := monsterGetObjEscortName546600(unit, monsterEscortNameHooks546600{
-		objectByID: func(name string) *Object {
+		objectByScriptName: func(name string) *Object {
 			lookup = name
 			return wanted
 		},

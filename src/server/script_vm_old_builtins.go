@@ -8,7 +8,7 @@ func (s *NoxScriptVM) callBuiltin(sc *ScriptFunc, fi asm.Builtin) error {
 			return nil
 		}
 	}
-	s.vm.nameSuff = sc.NamePref
+	s.vm.nameSuffix = sc.NamePref
 	if s.builtinNeedsDPos(fi) {
 		s.vm.dpos = sc.PosOff
 	}

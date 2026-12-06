@@ -76,7 +76,7 @@ type NoxScriptVM struct {
 		funcs       []ScriptFunc
 		stack       []uint32
 		dpos        image.Point // pos delta added when calling builtins
-		nameSuff    string      // name suffix added when calling builtins
+		nameSuffix  string      // GAME.EXE 009795E0. Appended to builtin names at 005134C9.
 		caller      *Object
 		trigger     *Object
 		callbacks   []noxScriptCallback // GAME.EXE queue at 0075AC00 with count at 0075AD80.
@@ -146,11 +146,11 @@ func (s *NoxScriptVM) FuncByName(name string) (*ScriptFunc, int) {
 
 func (s *NoxScriptVM) ResetBuiltin() {
 	s.vm.dpos = image.Point{}
-	s.vm.nameSuff = ""
+	s.vm.nameSuffix = ""
 }
 
 func (s *NoxScriptVM) NameSuff() string {
-	return s.vm.nameSuff
+	return s.vm.nameSuffix
 }
 
 func (s *NoxScriptVM) DPos() image.Point {

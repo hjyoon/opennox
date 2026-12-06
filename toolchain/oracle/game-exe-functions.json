@@ -9086,11 +9086,60 @@
       "purpose": "the exact thirteen NOP bytes before the private-message routine at 004DA2C0"
     },
     {
+      "name": "detachWorldObjectList_4DA3C0",
+      "address": "0x004DA3C0",
+      "size": 22,
+      "sha256": "a0413627e7348f0d77b4552a2bbc1e91ce5a6351f4a85d3d7d5a5a18a1047163",
+      "purpose": "Returns the world list through the output slot and clears the head at 00750700. PE32 file offset 0x0DA3C0."
+    },
+    {
+      "name": "restoreWorldObjectList_4DA3E0",
+      "address": "0x004DA3E0",
+      "size": 10,
+      "sha256": "3e1b04101d45298095485481bf0743e8ec35c98c02e2e2eec170bacd6b11584e",
+      "purpose": "Installs the saved world head at 00750700. PE32 file offset 0x0DA3E0."
+    },
+    {
       "name": "sameScriptName_4DA3F0",
       "address": "0x004DA3F0",
       "size": 252,
       "sha256": "c6155d56eaacb09ab21b006f11b25d965544c7419d0f23cc01b5e8646cbf9c54",
       "purpose": "For waypoint and map group lookups, splits each name at the first colon, compares namespaces with the CRT ASCII case fold when both are present, and compares the remaining names byte for byte. PE32 file offset 0x0DA3F0."
+    },
+    {
+      "name": "findObjectByScriptName_4DA4F0",
+      "address": "0x004DA4F0",
+      "size": 193,
+      "sha256": "b3d794da0e62eadbf51641c9781a6bad855b9a63fa1f402499cd2afff26e4787",
+      "purpose": "Selects full-name matching when the query contains a colon and scans the world list before the pending list. PE32 file offset 0x0DA4F0."
+    },
+    {
+      "name": "findObjectByQualifiedScriptName_4DA5C0",
+      "address": "0x004DA5C0",
+      "size": 160,
+      "sha256": "010c62c3c803615abe4e16c10afa4d6b4b33dae56bb87ad5d1bfd7023a391f84",
+      "purpose": "Compares the full stored script name on the object and in its direct inventory in list order. PE32 file offset 0x0DA5C0."
+    },
+    {
+      "name": "findObjectByUnqualifiedScriptName_4DA660",
+      "address": "0x004DA660",
+      "size": 299,
+      "sha256": "0c8f55d84aa05e45716c14ce5030ddfa86380d0ab917cb560ea9be16fa5b423e",
+      "purpose": "Compares the stored names after their first colon when one is present and checks the object before its direct inventory. PE32 file offset 0x0DA660."
+    },
+    {
+      "name": "firstWorldObject_4DA790",
+      "address": "0x004DA790",
+      "size": 6,
+      "sha256": "c5b936a797dc2e970cde1b0ddfdd7ff23ffc397864a44af5dd4d25fe9415cf72",
+      "purpose": "Reads the non-missile world list head at 00750700. PE32 file offset 0x0DA790."
+    },
+    {
+      "name": "nextWorldObject_4DA7A0",
+      "address": "0x004DA7A0",
+      "size": 18,
+      "sha256": "82d3ff0b2ebc0449b3f7ba245e915d8c20eff0452959890626e10bc71270a920",
+      "purpose": "Reads the link at object offset 0x1BC and returns zero for a null object. PE32 file offset 0x0DA7A0."
     },
     {
       "name": "first_live_player_unit_4DA7C0",
@@ -9105,6 +9154,20 @@
       "size": 72,
       "sha256": "6506fdfedb614252c8b93f8231938431c9513a302bedf2b21fbfb7ca768ca107",
       "purpose": "Uses the current unit's player-update record to continue with the next active slot that has a unit. PE32 offset 0xDA7F0."
+    },
+    {
+      "name": "firstPendingObject_4DA870",
+      "address": "0x004DA870",
+      "size": 6,
+      "sha256": "f810f107a41cc0decfbe09d527874a09541ae24f1b4ec7ca2522dbf6345dc3e2",
+      "purpose": "Reads the unpublished object list head at 00750710. PE32 file offset 0x0DA870."
+    },
+    {
+      "name": "nextPendingObject_4DA880",
+      "address": "0x004DA880",
+      "size": 18,
+      "sha256": "82d3ff0b2ebc0449b3f7ba245e915d8c20eff0452959890626e10bc71270a920",
+      "purpose": "Reads the same object link at offset 0x1BC and returns zero for a null object. PE32 file offset 0x0DA880."
     },
     {
       "name": "resolvePendingMapObjectLinks_4DAF10",
@@ -19117,6 +19180,13 @@
       "purpose": "copy admitted per-function suffix and distinct dword position offsets into builtin runtime context, dispatch the selected builtin, then clear the temporary context"
     },
     {
+      "name": "stageBuiltinNameSuffix_508BB9",
+      "address": "0x00508BB9",
+      "size": 17,
+      "sha256": "832919b103cbe06ea4aff9fc0a78bfb138de9ac91edffc59eb770d34084f3833",
+      "purpose": "Copies the current script function's NUL-terminated suffix into 009795E0. PE32 file offset 0x108BB9."
+    },
+    {
       "name": "sub_509120",
       "address": "0x00509120",
       "size": 1216,
@@ -20921,6 +20991,20 @@
       "size": 5,
       "sha256": "48cbc1627eccfe0bcadc561a003cfae440830bc9109ea54f4fb80a4e6e2a6506",
       "purpose": "the exact decoded direct rel32 call at 005133A2 targeting buff application at 004FF380"
+    },
+    {
+      "name": "lookupObjectHandle_513490",
+      "address": "0x00513490",
+      "size": 146,
+      "sha256": "d15e50c7dff5e5b432412036ef4f11bd0d2b0ed498deef097dd336366b39ca4b",
+      "purpose": "Pops a string index, appends the current script suffix, resolves the object name and pushes its PE32 script ID or zero. PE32 file offset 0x113490."
+    },
+    {
+      "name": "appendBuiltinObjectNameSuffix_5134C9",
+      "address": "0x005134C9",
+      "size": 45,
+      "sha256": "2ae68bf86d4be4ae5bb4fa63077209af2077adbd225323b30cf02f2b3a8822a6",
+      "purpose": "Appends the suffix from 009795E0 after the first terminator in the base object name. PE32 file offset 0x1134C9."
     },
     {
       "name": "nox_xxx_inventoryContains_4F78E0_call_51393B",
@@ -26282,7 +26366,21 @@
       "address": "0x00546600",
       "size": 165,
       "sha256": "903112321dda64dc531d796de34cfe14d6d136e277b6666c4ff19d56e9eb4d64",
-      "purpose": "the complete original escort target-name resolver for random **PLAYER**, direct **OWNER**, and script-ID object lookup, including destructive first-byte clearing"
+      "purpose": "Resolves a random player, a direct owner, or an object by its script name and clears the first name byte."
+    },
+    {
+      "name": "selectPlayerEscortTarget_546625",
+      "address": "0x00546625",
+      "size": 81,
+      "sha256": "666a7c5cb64734a45758ca1cfa451a57ebbc4651f78bc0f666207458f232293d",
+      "purpose": "Counts active player units and picks one by index using the logical random source, including the empty-list call. PE32 file offset 0x146625."
+    },
+    {
+      "name": "lookupNamedEscortTarget_546695",
+      "address": "0x00546695",
+      "size": 16,
+      "sha256": "d11ceec4a5a7f0a0b007fee4bfbba71c2d3fa74ebbfc2defc82a17cfb6938468",
+      "purpose": "Uses 004DA4F0 for an explicit escort target and clears the leading byte of the target-name buffer. PE32 file offset 0x146695."
     },
     {
       "name": "nox_xxx_monsterGetObjEscortName_546600_padding",
@@ -34139,6 +34237,13 @@
       "size": 4,
       "sha256": "9661eb3bf95ff0ae852f3d4b7ba1442829b93f6712bddd0878665cb0bd179f36",
       "purpose": "Original builtin table entry 42. PE32 file offset 0x1C3134."
+    },
+    {
+      "name": "objectBuiltinDispatchEntry_5C317C",
+      "address": "0x005C317C",
+      "size": 4,
+      "sha256": "86d1c3717ba7032063f9499ead55d33a8c5f9c3c7adabd660eb64ee8840ba7ba",
+      "purpose": "Slot 60 of the table at 005C308C points to the Object builtin at 00513490. PE32 file offset 0x1C317C."
     },
     {
       "name": "nox_script_JournalDelete_515550_builtin_slot",

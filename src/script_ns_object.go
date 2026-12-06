@@ -77,10 +77,10 @@ func (s noxScriptNS) CreateObject(typ ns4.ObjTypeName, p ns4.Positioner) ns4.Obj
 	return s.toObj(obj)
 }
 
-func (s noxScriptNS) Object(name string) ns4.Obj {
-	obj := legacy.Nox_xxx_getObjectByScrName_4DA4F0(name)
+func (s noxScriptNS) Object(query string) ns4.Obj {
+	obj := s.s.Objs.FindByScriptName(query)
 	if obj == nil {
-		ScriptLog.Printf("noxscript: cannot find object: %q", name)
+		ScriptLog.Printf("noxscript: cannot find object: %q", query)
 		return nil
 	}
 	return s.toObj(obj)

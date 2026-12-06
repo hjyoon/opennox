@@ -127,7 +127,7 @@ func nox_server_getFirstObject_4DA790() *nox_object_t {
 
 //export nox_server_getFirstObjectUninited_4DA870
 func nox_server_getFirstObjectUninited_4DA870() *nox_object_t {
-	return asObjectC(GetServer().S().Objs.Pending)
+	return asObjectC(GetServer().S().Objs.FirstPending())
 }
 
 //export nox_server_getNextObject_4DA7A0

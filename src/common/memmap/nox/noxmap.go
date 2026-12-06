@@ -1428,7 +1428,7 @@ var noxMemmap = []struct {
 	{0x973F18, 7732, 4, "dword_5d4594_3807160"},              // 0x975D4C
 	{0x973F18, 22208, 4, "dword_5d4594_3821636"},             // 0x9795D8
 	{0x973F18, 22212, 4, "dword_5d4594_3821640"},             // 0x9795DC
-	{0x973F18, 22216, 64, "nox_script_builtin_buf_xxx"},      // 0x9795E0
+	{0x973F18, 22216, 64, "scriptBuiltinSuffix_9795E0"},      // 0x9795E0
 	{0x973F18, 22536, 4, "nox_script_caller_3821964"},        // 0x979720
 	{0x973F18, 22540, 4, "nox_script_trigger_3821968"},       // 0x979724
 	{0x973F18, 22568, 4096, "nox_script_stack"},              // 0x979740

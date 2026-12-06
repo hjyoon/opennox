@@ -2,13 +2,14 @@ package server
 
 import "strings"
 
-// FindByScriptName searches active objects before pending objects, including
-// each object's immediate inventory.
-func (s *serverObjects) FindByScriptName(name string) *Object {
-	qualified := strings.Contains(name, ":")
-	for _, head := range [2]*Object{s.First(), s.Pending} {
-		for obj := head; obj != nil; obj = obj.Next() {
-			if found := obj.FindByScriptName(name, qualified); found != nil {
+// FindByScriptName follows the world and pending lists at GAME.EXE 004DA4F0
+// (PE32 file offset 0x0DA4F0). A colon in the query selects full-name matching.
+func (objects *serverObjects) FindByScriptName(query string) *Object {
+	query, _, _ = strings.Cut(query, "\x00")
+	qualified := strings.Contains(query, ":")
+	for _, listHead := range [2]*Object{objects.First(), objects.FirstPending()} {
+		for root := listHead; root != nil; root = root.Next() {
+			if found := root.FindByScriptName(query, qualified); found != nil {
 				return found
 			}
 		}
@@ -16,27 +17,30 @@ func (s *serverObjects) FindByScriptName(name string) *Object {
 	return nil
 }
 
-func (obj *Object) FindByScriptName(name string, qualified bool) *Object {
-	if obj.matchesScriptName(name, qualified) {
-		return obj
+// FindByScriptName compares the object and then its immediate inventory.
+// GAME.EXE 004DA5C0 compares full names. 004DA660 skips the first namespace
+// in each stored name. Both comparisons are case-sensitive.
+func (root *Object) FindByScriptName(query string, qualified bool) *Object {
+	if root.matchesScriptName(query, qualified) {
+		return root
 	}
-	for item := obj.InvFirstItem; item != nil; item = item.InvNextItem {
-		if item.matchesScriptName(name, qualified) {
+	for item := root.FirstItem(); item != nil; item = item.NextItem() {
+		if item.matchesScriptName(query, qualified) {
 			return item
 		}
 	}
 	return nil
 }
 
-func (obj *Object) matchesScriptName(name string, qualified bool) bool {
+func (obj *Object) matchesScriptName(query string, qualified bool) bool {
 	if obj.IDPtr == nil {
 		return false
 	}
-	id := obj.ID()
+	storedName := obj.ID()
 	if !qualified {
-		if _, suffix, ok := strings.Cut(id, ":"); ok {
-			id = suffix
+		if _, unqualifiedName, hasNamespace := strings.Cut(storedName, ":"); hasNamespace {
+			storedName = unqualifiedName
 		}
 	}
-	return id == name
+	return storedName == query
 }

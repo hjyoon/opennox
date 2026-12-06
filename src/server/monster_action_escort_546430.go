@@ -3,7 +3,6 @@ package server
 import (
 	"bytes"
 	"math"
-	"strings"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -14,11 +13,11 @@ import (
 const monsterEscortNameSize546600 = 19 * 4
 
 type monsterEscortNameHooks546600 struct {
-	firstPlayer func() *Object
-	nextPlayer  func(*Object) *Object
-	random      func(int, int) int
-	owner       func() *Object
-	objectByID  func(string) *Object
+	firstPlayer        func() *Object
+	nextPlayer         func(*Object) *Object
+	random             func(int, int) int
+	owner              func() *Object
+	objectByScriptName func(string) *Object
 }
 
 func monsterEscortNameBuffer546600(update *MonsterUpdateData) []byte {
@@ -28,49 +27,10 @@ func monsterEscortNameBuffer546600(update *MonsterUpdateData) []byte {
 	return unsafe.Slice((*byte)(unsafe.Pointer(&update.EscortTargetNameWord0)), monsterEscortNameSize546600)
 }
 
-func monsterEscortScriptNameMatches546600(id, name string) bool {
-	if id == "" {
-		return false
-	}
-	if strings.Contains(name, ":") {
-		return id == name
-	}
-	if separator := strings.IndexByte(id, ':'); separator >= 0 {
-		id = id[separator+1:]
-	}
-	return id == name
-}
-
-func monsterEscortFindByScriptName546600(root *Object, name string) *Object {
-	if monsterEscortScriptNameMatches546600(root.ID(), name) {
-		return root
-	}
-	for item := root.InvFirstItem; item != nil; item = item.InvNextItem {
-		if monsterEscortScriptNameMatches546600(item.ID(), name) {
-			return item
-		}
-	}
-	return nil
-}
-
-func (s *Server) monsterEscortObjectByScriptName546600(name string) *Object {
-	for obj := s.Objs.List; obj != nil; obj = obj.ObjNext {
-		if found := monsterEscortFindByScriptName546600(obj, name); found != nil {
-			return found
-		}
-	}
-	for obj := s.Objs.Pending; obj != nil; obj = obj.ObjNext {
-		if found := monsterEscortFindByScriptName546600(obj, name); found != nil {
-			return found
-		}
-	}
-	return nil
-}
-
 // monsterGetObjEscortName546600 restores GAME.EXE 00546600 while keeping the
 // 76-byte PE32 name field in MonsterUpdateData and all resolved object
-// pointers in their native-width Go representation. As in the original, only
-// the first name byte is cleared after every lookup attempt.
+// pointers in their native-width Go representation. The original clears the
+// first name byte after resolving a target.
 func monsterGetObjEscortName546600(unit *Object, hooks monsterEscortNameHooks546600) *Object {
 	if unit == nil || unit.UpdateData == nil || !unit.ObjClass.Has(object.ClassMonster) {
 		return nil
@@ -106,7 +66,8 @@ func monsterGetObjEscortName546600(unit *Object, hooks monsterEscortNameHooks546
 	case "**OWNER**":
 		return hooks.owner()
 	default:
-		return hooks.objectByID(name)
+		// 00546696 calls the ordinary script object name lookup.
+		return hooks.objectByScriptName(name)
 	}
 }
 
@@ -229,14 +190,14 @@ func monsterActionEscort546430(unit *Object, hooks monsterActionEscortHooks54643
 }
 
 // MonsterGetObjEscortName546600 binds the original escort-name resolver to
-// the live player list, deterministic logic RNG, owner, and script ID lookup.
+// the live player list, deterministic logic RNG, owner, and script name lookup.
 func (s *Server) MonsterGetObjEscortName546600(unit *Object) *Object {
 	return monsterGetObjEscortName546600(unit, monsterEscortNameHooks546600{
-		firstPlayer: s.Players.FirstUnit,
-		nextPlayer:  s.Players.NextUnit,
-		random:      s.Rand.Logic.IntClamp,
-		owner:       func() *Object { return unit.ObjOwner },
-		objectByID:  s.monsterEscortObjectByScriptName546600,
+		firstPlayer:        s.Players.FirstUnit,
+		nextPlayer:         s.Players.NextUnit,
+		random:             s.Rand.Logic.IntClamp,
+		owner:              func() *Object { return unit.ObjOwner },
+		objectByScriptName: s.Objs.FindByScriptName,
 	})
 }
 

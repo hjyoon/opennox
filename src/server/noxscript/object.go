@@ -1,6 +1,8 @@
 package noxscript
 
 import (
+	"strings"
+
 	"github.com/opennox/noxscript/ns/asm"
 	ns4 "github.com/opennox/noxscript/ns/v4"
 	"github.com/opennox/noxscript/ns/v4/audio"
@@ -18,7 +20,7 @@ func init() {
 	Register(asm.BuiltinBecomeEnemy, nsBecomeEnemy)
 	Register(asm.BuiltinIsTrigger, nsIsTrigger)
 	Register(asm.BuiltinIsCaller, nsIsCaller)
-	Register(asm.BuiltinObject, nsObject)
+	Register(asm.BuiltinObject, lookupObjectHandle_513490)
 	Register(asm.BuiltinCreateObject, nsCreateObject)
 	Register(asm.BuiltinGetObjectX, nsObjectX)
 	Register(asm.BuiltinGetObjectY, nsObjectY)
@@ -170,10 +172,13 @@ func nsIsCaller(vm VM) int {
 	return 0
 }
 
-func nsObject(vm VM) int {
-	str := vm.PopString()
-	str += vm.NameSuff()
-	vm.PushHandleNS(vm.NoxScript().Object(str))
+// lookupObjectHandle_513490 appends the current map suffix to the C string
+// from the script stack, then pushes the found object's script ID.
+// GAME.EXE PE32 file offset 0x113490.
+func lookupObjectHandle_513490(vm VM) int {
+	objectName, _, _ := strings.Cut(vm.PopString(), "\x00")
+	mapNameSuffix, _, _ := strings.Cut(vm.NameSuff(), "\x00")
+	vm.PushHandleNS(vm.NoxScript().Object(objectName + mapNameSuffix))
 	return 0
 }
 

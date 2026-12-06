@@ -19,7 +19,9 @@ type mapGroupRecord505C30 struct {
 	items []mapGroupItemRecord505C30
 }
 
-func mapWriteGroups505C30(cf *cryptfile.CryptFile, first *server.MapGroup) error {
+// writeMapGroups_505C7F emits groups and members in registered list order.
+// GAME.EXE PE32 file offset 0x105C7F.
+func writeMapGroups_505C7F(cf *cryptfile.CryptFile, first *server.MapGroup) error {
 	var records []mapGroupRecord505C30
 	for group := first; group != nil; group = group.Next() {
 		record := mapGroupRecord505C30{
@@ -49,6 +51,7 @@ func mapWriteGroupRecords505C30(cf *cryptfile.CryptFile, records []mapGroupRecor
 		if len(group.name)+1 > mapGroupNameCapacity505C30 {
 			return fmt.Errorf("map group name is too long: %d bytes", len(group.name))
 		}
+		// The stored length includes the terminator at GAME.EXE 00505CD3.
 		if err := cf.WriteU8(byte(len(group.name) + 1)); err != nil {
 			return err
 		}

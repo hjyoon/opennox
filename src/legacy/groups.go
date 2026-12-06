@@ -17,14 +17,7 @@ func nox_server_getFirstMapGroup_57C080() unsafe.Pointer {
 
 //export nox_server_getNextMapGroup_57C090
 func nox_server_getNextMapGroup_57C090(group unsafe.Pointer) unsafe.Pointer {
-	return mapGroupNext57C090((*server.MapGroup)(group)).C()
-}
-
-func mapGroupNext57C090(group *server.MapGroup) *server.MapGroup {
-	if group == nil {
-		return nil
-	}
-	return group.Next()
+	return (*server.MapGroup)(group).Next().C()
 }
 
 //export nox_server_scriptGetGroup_57C0A0

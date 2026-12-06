@@ -32,7 +32,7 @@ func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error 
 	}
 	s := GetServer().S()
 	if !cf.ReadOnly() {
-		return mapWriteGroups505C30(cf, s.MapGroups.GetFirstMapGroup())
+		return writeMapGroups_505C7F(cf, s.MapGroups.GetFirstMapGroup())
 	}
 	hooks := mapGroupReadHooks505C30{}
 	if s.CurrentMapFilename_409B30 != nil {
@@ -56,7 +56,7 @@ func ReadWriteMapGroups_505C30(cf *cryptfile.CryptFile, _ unsafe.Pointer) error 
 			s.MapGroups.AddMapGroupItem_57C130([]uint32{item.indexOrWallX, item.wallY}, index)
 		}
 	}
-	return mapReadGroups505C30(cf, hooks)
+	return readMapGroups_505D9F(cf, hooks)
 }
 
 func Nox_server_mapRWAmbientData_429200(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {

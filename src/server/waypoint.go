@@ -11,7 +11,6 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
-	"github.com/opennox/opennox/v1/internal/thingbin"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -238,23 +237,9 @@ func (w *Waypoint) SetName(name string) {
 	alloc.StrCopyZero(w.NameBuf[:], name)
 }
 
-// EqualID compares the names at GAME.EXE 004DA3F0, called by 00579E46.
-// A colon splits the first namespace from the case-sensitive waypoint name.
+// EqualID uses the script name comparison called at GAME.EXE 00579E46.
 func (w *Waypoint) EqualID(query string) bool {
-	if w == nil {
-		return false
-	}
-	query, _, _ = strings.Cut(query, "\x00")
-	storedNamespace, storedName, storedQualified := strings.Cut(w.Name(), ":")
-	queryNamespace, queryName, queryQualified := strings.Cut(query, ":")
-	if !storedQualified {
-		storedName = storedNamespace
-	}
-	if !queryQualified {
-		queryName = queryNamespace
-	}
-	return storedName == queryName &&
-		(!storedQualified || !queryQualified || thingbin.TypeNameKey(storedNamespace) == thingbin.TypeNameKey(queryNamespace))
+	return w != nil && sameScriptName_4DA3F0(w.Name(), query)
 }
 
 // Next reads the waypoint list successor at GAME.EXE 00579870 and 005798A0.

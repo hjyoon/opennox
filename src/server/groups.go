@@ -10,35 +10,41 @@ import (
 )
 
 type ServerMapGroups struct {
-	AllocGroup   alloc.ClassT[MapGroup]     // GAME.EXE 0083C888 stores the group allocator.
-	AllocItem    alloc.ClassT[MapGroupItem] // GAME.EXE 0083C88C stores the item allocator.
-	groups       *MapGroup                  // GAME.EXE 0083C890 stores the registered group list head.
-	StagedGroups *MapGroupRef               // GAME.EXE 0075ADE0 stores the staged group reference list head.
+	AllocGroup     alloc.ClassT[MapGroup]     // GAME.EXE 0083C888 stores the group allocator.
+	AllocItem      alloc.ClassT[MapGroupItem] // GAME.EXE 0083C88C stores the item allocator.
+	registeredHead *MapGroup                  // GAME.EXE 0083C890 stores the registered group list head.
+	StagedGroups   *MapGroupRef               // GAME.EXE 0075ADE0 stores the staged group reference list head.
 }
 
-func (s *ServerMapGroups) GetFirstMapGroup() *MapGroup { // nox_server_getFirstMapGroup_57C080
-	return s.groups
+// GetFirstMapGroup returns the first registered group at GAME.EXE 0057C080.
+func (s *ServerMapGroups) GetFirstMapGroup() *MapGroup {
+	return s.registeredHead
 }
 
+// Init creates the group and member pools at GAME.EXE 0057BFB0.
 func (s *ServerMapGroups) Init() {
 	s.AllocGroup = alloc.NewClassT("ItemGroupInfo", MapGroup{}, 512)
 	s.AllocItem = alloc.NewClassT("ItemGroupElement", MapGroupItem{}, 5000)
 }
 
+// Reset empties the registered groups and resets their pools at GAME.EXE 0057C000.
 func (s *ServerMapGroups) Reset() {
 	s.AllocItem.FreeAllObjects()
 	s.AllocGroup.FreeAllObjects()
-	s.groups = nil
+	s.registeredHead = nil
 }
 
+// Free releases both pools at GAME.EXE 0057C030.
 func (s *ServerMapGroups) Free() {
 	if s.AllocGroup.Class != nil {
 		s.AllocGroup.Free()
+		s.AllocGroup.Class = nil // 0057C04B clears the released pool.
 	}
 	if s.AllocItem.Class != nil {
 		s.AllocItem.Free()
+		s.AllocItem.Class = nil // 0057C063 clears the released pool.
 	}
-	s.groups = nil
+	s.registeredHead = nil
 }
 
 func (s *ServerMapGroups) allocMapGroup_57C330() *MapGroup {
@@ -49,24 +55,28 @@ func (s *ServerMapGroups) allocMapGroup_57C330() *MapGroup {
 }
 
 func (s *ServerMapGroups) RegisterMapGroup_57C3B0(group *MapGroup) {
-	group.prev = nil
-	group.next = s.groups
-	if head := s.groups; head != nil {
-		head.prev = group
+	group.previousRegisteredGroup = nil
+	group.nextRegisteredGroup = s.registeredHead
+	if head := s.registeredHead; head != nil {
+		head.previousRegisteredGroup = group
 	}
-	s.groups = group
+	s.registeredHead = group
 }
 
+// NextMapGroupIndex follows the unsigned index comparisons at 0057BF8F.
+// If an index wraps to zero, the subsequent groups participate again.
 func (s *ServerMapGroups) NextMapGroupIndex() uint32 {
-	var max uint32
-	for it := s.GetFirstMapGroup(); it != nil; it = it.Next() {
-		if it.GroupIndex+1 > max {
-			max = it.GroupIndex + 1
+	var nextIndex uint32
+	for group := s.GetFirstMapGroup(); group != nil; group = group.Next() {
+		if group.GroupIndex >= nextIndex {
+			nextIndex = group.GroupIndex + 1
 		}
 	}
-	return max
+	return nextIndex
 }
 
+// StageMapGroup_504600 puts a generated group in the area template list.
+// GAME.EXE PE32 file offset 0x104600.
 func (s *ServerMapGroups) StageMapGroup_504600(name string, index uint32, kind uint8) {
 	group := s.allocMapGroup_57C330()
 	if group == nil {
@@ -80,92 +90,84 @@ func (s *ServerMapGroups) StageMapGroup_504600(name string, index uint32, kind u
 		head.Prev = ref
 	}
 	s.StagedGroups = ref
-	group.next = nil
-	group.prev = nil
+	group.nextRegisteredGroup = nil
+	group.previousRegisteredGroup = nil
 	group.Items = nil
 	group.GroupIndex = index
 	group.kind = kind
-	alloc.StrCopyZero(group.name[:], name)
+	group.SetID(name)
 }
 
+// AddMapGroupItem_57C130 prepends a member to the specified registered group.
+// GAME.EXE PE32 file offset 0x17C130.
 func (s *ServerMapGroups) AddMapGroupItem_57C130(words []uint32, groupIndex uint32) int32 {
 	if words == nil {
 		return 0
 	}
-	if s.groups == nil {
+	group := s.GroupByIndex_57C0A0(int(int32(groupIndex)))
+	if group == nil {
 		return 0
 	}
-	var found *MapGroup
-	for g := s.groups; g != nil; g = g.next {
-		if g.GroupIndex == groupIndex {
-			found = g
-			break
-		}
-	}
-	if found == nil {
+	member := s.AllocItem.NewObject()
+	if member == nil {
 		return 0
 	}
-	g := found
-	it := s.AllocItem.NewObject()
-	if it == nil {
+	if !member.assignMapGroupWords(group.GroupType(), words) {
+		s.AllocItem.FreeObjectFirst(member)
 		return 0
 	}
-	switch g.GroupType() {
-	case MapGroupWalls:
-		it.IndexOrWallXWord = words[0]
-		it.WallYWord = words[1]
-	case MapGroupObjects, MapGroupWaypoints, MapGroupGroups:
-		it.IndexOrWallXWord = words[0]
-	default:
-		s.AllocItem.FreeObjectFirst(it)
-		return 0
-	}
-	it.NextItem = g.Items
-	it.PrevItem = nil
-	if head := g.Items; head != nil {
-		head.PrevItem = it
-	}
-	g.Items = it
+	group.prependMember(member)
 	return 1
 }
 
+// AddStagedMapGroupItem_5046A0 adds a member to the matching staged group.
+// GAME.EXE PE32 file offset 0x1046A0.
 func (s *ServerMapGroups) AddStagedMapGroupItem_5046A0(words []uint32, groupIndex uint32) int {
 	if words == nil {
 		return 0
 	}
-	var found *MapGroupRef
+	var group *MapGroup
 	for ref := s.StagedGroups; ref != nil; ref = ref.Next {
 		if ref.Group.GroupIndex == groupIndex {
-			found = ref
+			group = ref.Group
 			break
 		}
 	}
-	if found == nil {
+	if group == nil {
 		return 0
 	}
-	ref := found
-	item := s.AllocItem.NewObject()
-	if item == nil {
+	member := s.AllocItem.NewObject()
+	if member == nil || !member.assignMapGroupWords(group.GroupType(), words) {
 		return 0
 	}
-	switch ref.Group.GroupType() {
-	case MapGroupWalls:
-		item.IndexOrWallXWord = words[0]
-		item.WallYWord = words[1]
-	case MapGroupObjects, MapGroupWaypoints, MapGroupGroups:
-		item.IndexOrWallXWord = words[0]
-	default:
-		return 0
-	}
-	item.PrevItem = nil
-	item.NextItem = ref.Group.Items
-	if head := ref.Group.Items; head != nil {
-		head.PrevItem = item
-	}
-	ref.Group.Items = item
+	group.prependMember(member)
 	return 1
 }
 
+func (member *MapGroupItem) assignMapGroupWords(kind MapGroupKind, words []uint32) bool {
+	switch kind {
+	case MapGroupWalls:
+		member.IndexOrWallXWord = words[0]
+		member.WallYWord = words[1]
+	case MapGroupObjects, MapGroupWaypoints, MapGroupGroups:
+		member.IndexOrWallXWord = words[0]
+	default:
+		return false
+	}
+	return true
+}
+
+func (group *MapGroup) prependMember(member *MapGroupItem) {
+	member.PrevItem = nil
+	member.NextItem = group.Items
+	if first := group.Items; first != nil {
+		first.PrevItem = member
+	}
+	group.Items = member
+}
+
+// MapLoadAddGroup57C0C0 creates a registered group from a map record.
+// GAME.EXE PE32 file offset 0x17C0C0.
 func (s *ServerMapGroups) MapLoadAddGroup57C0C0(name string, index uint32, kind byte) int32 {
 	group := s.allocMapGroup_57C330()
 	if group == nil {
@@ -173,53 +175,45 @@ func (s *ServerMapGroups) MapLoadAddGroup57C0C0(name string, index uint32, kind 
 	}
 	group.GroupIndex = index
 	group.kind = kind
-	alloc.StrCopyZero(group.name[:], name)
+	clear(group.scriptName[:])
+	group.SetID(name)
 	group.Items = nil
-	head := s.groups
-	group.prev = nil
-	group.next = head
-	if s.groups != nil {
-		s.groups.prev = group
-	}
-	s.groups = group
+	s.RegisterMapGroup_57C3B0(group)
 	return 1
 }
 
+// GroupByIndex_57C0A0 searches the registered list by its PE32 index word.
 func (s *ServerMapGroups) GroupByIndex_57C0A0(index int) *MapGroup {
-	for p := s.GetFirstMapGroup(); p != nil; p = p.Next() {
-		if p.Index() == uint32(index) {
-			return p
+	for group := s.GetFirstMapGroup(); group != nil; group = group.Next() {
+		if group.Index() == uint32(index) {
+			return group
 		}
 	}
 	return nil
 }
 
-// MapGroupType determines the group's type recursively.
-func (s *ServerMapGroups) MapGroupType(g *MapGroup) MapGroupKind {
-	if g.GroupType() == MapGroupObjects {
-		return g.GroupType()
-	}
-	it := g
-	for it.GroupType() != MapGroupWaypoints && it.GroupType() != MapGroupWalls {
-		if it.GroupType() != MapGroupGroups || it == nil {
-			return 0
+// MapGroupType follows the first member of each nested group at GAME.EXE
+// 0057C2D0. A missing first member follows the original script lookup fault.
+func (s *ServerMapGroups) MapGroupType(group *MapGroup) MapGroupKind {
+	for {
+		switch kind := group.GroupType(); kind {
+		case MapGroupObjects, MapGroupWaypoints, MapGroupWalls:
+			return kind
+		case MapGroupGroups:
+			group = s.GroupByIndex_57C0A0(group.Items.IndexOrWallX())
+		default:
+			// The original reports "Undefined" and returns kind zero.
+			return MapGroupObjects
 		}
-		it = s.GroupByIndex_57C0A0(int(it.Items.IndexOrWallXWord))
-		if it.GroupType() == MapGroupObjects {
-			return it.GroupType()
-		}
 	}
-	return it.GroupType()
 }
 
-func (s *ServerMapGroups) GroupByID(id string, typ MapGroupKind) *MapGroup {
-	for p := s.GetFirstMapGroup(); p != nil; p = p.Next() {
-		if s.MapGroupType(p) != typ {
-			continue
-		}
-		id2 := p.ID()
-		if id == id2 || strings.HasSuffix(id2, ":"+id) {
-			return p
+// GroupByID selects the first registered group whose resolved kind and
+// script name match at GAME.EXE 0057C280, PE32 file offset 0x17C280.
+func (s *ServerMapGroups) GroupByID(query string, expectedKind MapGroupKind) *MapGroup {
+	for group := s.GetFirstMapGroup(); group != nil; group = group.Next() {
+		if s.MapGroupType(group) == expectedKind && sameScriptName_4DA3F0(group.ID(), query) {
+			return group
 		}
 	}
 	return nil
@@ -251,12 +245,13 @@ func (it *MapGroupItem) C() unsafe.Pointer {
 	return unsafe.Pointer(it)
 }
 
-func (it *MapGroupItem) IndexOrWallX() int {
-	return int(it.IndexOrWallXWord)
+// IndexOrWallX widens the PE32 member word as a signed coordinate or script ID.
+func (member *MapGroupItem) IndexOrWallX() int {
+	return int(int32(member.IndexOrWallXWord))
 }
 
-func (it *MapGroupItem) WallGridY() int {
-	return int(it.WallYWord)
+func (member *MapGroupItem) WallGridY() int {
+	return int(int32(member.WallYWord))
 }
 
 func (it *MapGroupItem) Next() *MapGroupItem {
@@ -264,13 +259,13 @@ func (it *MapGroupItem) Next() *MapGroupItem {
 }
 
 type MapGroup struct {
-	kind       byte // PE32 +0x00. Group kind stored at 0057C0E4.
-	_          [3]byte
-	GroupIndex uint32        // PE32 +0x04. Group index stored at 0057C0DA.
-	name       [76]byte      // PE32 +0x08. Name copied at 0057C0E6 into the 76-byte field.
-	Items      *MapGroupItem // PE32 +0x54. Item list head initialized at 0057C0EF.
-	next       *MapGroup     // PE32 +0x58. Next registered group stored at 0057C103.
-	prev       *MapGroup     // PE32 +0x5C. Previous registered group stored at 0057C112.
+	kind                    byte // PE32 +0x00. Group kind stored at 0057C0E4.
+	_                       [3]byte
+	GroupIndex              uint32        // PE32 +0x04. Group index stored at 0057C0DA.
+	scriptName              [76]byte      // PE32 +0x08. Script name copied at 0057C0E6.
+	Items                   *MapGroupItem // PE32 +0x54. Item list head initialized at 0057C0EF.
+	nextRegisteredGroup     *MapGroup     // PE32 +0x58. Next registered group stored at 0057C103.
+	previousRegisteredGroup *MapGroup     // PE32 +0x5C. Previous registered group stored at 0057C112.
 }
 
 func (g *MapGroup) C() unsafe.Pointer {
@@ -287,18 +282,20 @@ func (g *MapGroup) Index() uint32 {
 }
 
 func (g *MapGroup) ID() string {
-	return alloc.GoStringS(g.name[:])
+	return alloc.GoStringS(g.scriptName[:])
 }
 
-func (g *MapGroup) SetID(v string) {
-	alloc.StrCopyZero(g.name[:], v)
+func (g *MapGroup) SetID(name string) {
+	name, _, _ = strings.Cut(name, "\x00")
+	alloc.StrCopyZero(g.scriptName[:], name)
 }
 
+// Next reads the registered-group successor at GAME.EXE 0057C090.
 func (g *MapGroup) Next() *MapGroup {
 	if g == nil {
 		return nil
 	}
-	return g.next
+	return g.nextRegisteredGroup
 }
 
 func (g *MapGroup) First() *MapGroupItem {

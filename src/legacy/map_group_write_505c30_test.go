@@ -24,7 +24,7 @@ func (s *mapGroupReadLegacyServer505C30) S() *server.Server {
 }
 
 func TestMapGroupNext57C090Nil(t *testing.T) {
-	if got := mapGroupNext57C090(nil); got != nil {
+	if got := (*server.MapGroup)(nil).Next(); got != nil {
 		t.Fatalf("nil next = %p, want nil", got)
 	}
 }
@@ -143,7 +143,7 @@ func TestMapReadGroups505C30Version3AllKinds(t *testing.T) {
 		}
 	})
 	var got []mapGroupRecord505C30
-	err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{
+	err := readMapGroups_505D9F(cf, mapGroupReadHooks505C30{
 		addGroup: func(name string, index uint32, kind server.MapGroupKind) {
 			got = append(got, mapGroupRecord505C30{name: name, index: index, kind: kind})
 		},
@@ -231,7 +231,7 @@ func TestMapReadGroups505C30LegacyNames(t *testing.T) {
 				writeMapGroupRecord505C30(t, cf, tt.stored, byte(server.MapGroupObjects), 7)
 			})
 			var got string
-			err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{
+			err := readMapGroups_505D9F(cf, mapGroupReadHooks505C30{
 				currentMap: tt.currentMap,
 				addGroup: func(name string, _ uint32, _ server.MapGroupKind) {
 					got = name
@@ -257,7 +257,7 @@ func TestMapReadGroups505C30OriginalControlFlow(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
-		if err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{}); err != nil {
+		if err := readMapGroups_505D9F(cf, mapGroupReadHooks505C30{}); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -273,7 +273,7 @@ func TestMapReadGroups505C30OriginalControlFlow(t *testing.T) {
 			writeMapGroupRecord505C30(t, cf, "walls", byte(server.MapGroupWalls), 9, mapGroupItemRecord505C30{indexOrWallX: 1, wallY: 2})
 		})
 		var calls int
-		err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{
+		err := readMapGroups_505D9F(cf, mapGroupReadHooks505C30{
 			skip:     true,
 			addGroup: func(string, uint32, server.MapGroupKind) { calls++ },
 			addItem:  func(uint32, server.MapGroupKind, mapGroupItemRecord505C30) { calls++ },
@@ -297,7 +297,7 @@ func TestMapReadGroups505C30OriginalControlFlow(t *testing.T) {
 			writeMapGroupRecord505C30(t, cf, "bad", 4, 19, mapGroupItemRecord505C30{indexOrWallX: 1})
 		})
 		var groups, items int
-		err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{
+		err := readMapGroups_505D9F(cf, mapGroupReadHooks505C30{
 			addGroup: func(string, uint32, server.MapGroupKind) { groups++ },
 			addItem:  func(uint32, server.MapGroupKind, mapGroupItemRecord505C30) { items++ },
 		})
@@ -319,7 +319,7 @@ func TestMapReadGroups505C30OriginalControlFlow(t *testing.T) {
 			}
 			writeMapGroupRecord505C30(t, cf, "empty-bad", 4, 20)
 		})
-		if err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{}); err != nil {
+		if err := readMapGroups_505D9F(cf, mapGroupReadHooks505C30{}); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -332,7 +332,7 @@ func TestMapReadGroups505C30RejectsMalformedInput(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
-		if err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{}); err == nil {
+		if err := readMapGroups_505D9F(cf, mapGroupReadHooks505C30{}); err == nil {
 			t.Fatal("future version succeeded")
 		}
 	})
@@ -347,7 +347,7 @@ func TestMapReadGroups505C30RejectsMalformedInput(t *testing.T) {
 			}
 			writeMapGroupRecord505C30(t, cf, "one-token", byte(server.MapGroupObjects), 1)
 		})
-		if err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{currentMap: "map"}); err == nil {
+		if err := readMapGroups_505D9F(cf, mapGroupReadHooks505C30{currentMap: "map"}); err == nil {
 			t.Fatal("malformed version two name succeeded")
 		}
 	})
@@ -367,7 +367,7 @@ func TestMapReadGroups505C30RejectsMalformedInput(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
-		if err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{}); err == nil {
+		if err := readMapGroups_505D9F(cf, mapGroupReadHooks505C30{}); err == nil {
 			t.Fatal("oversized name succeeded")
 		}
 	})
@@ -387,7 +387,7 @@ func TestMapReadGroups505C30RejectsMalformedInput(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
-		if err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{}); err == nil {
+		if err := readMapGroups_505D9F(cf, mapGroupReadHooks505C30{}); err == nil {
 			t.Fatal("unterminated native-capacity name succeeded")
 		}
 	})
@@ -419,7 +419,7 @@ func TestMapReadGroups505C30RejectsMalformedInput(t *testing.T) {
 				t.Fatal(err)
 			}
 		})
-		if err := mapReadGroups505C30(cf, mapGroupReadHooks505C30{}); err == nil {
+		if err := readMapGroups_505D9F(cf, mapGroupReadHooks505C30{}); err == nil {
 			t.Fatal("truncated wall succeeded")
 		}
 	})

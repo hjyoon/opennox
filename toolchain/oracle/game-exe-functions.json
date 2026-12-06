@@ -9086,11 +9086,11 @@
       "purpose": "the exact thirteen NOP bytes before the private-message routine at 004DA2C0"
     },
     {
-      "name": "matchWaypointScriptName_4DA3F0",
+      "name": "sameScriptName_4DA3F0",
       "address": "0x004DA3F0",
       "size": 252,
       "sha256": "c6155d56eaacb09ab21b006f11b25d965544c7419d0f23cc01b5e8646cbf9c54",
-      "purpose": "Splits each name at the first colon, compares namespaces with the CRT ASCII case fold when both are present, and compares the remaining names byte for byte. PE32 file offset 0x0DA3F0."
+      "purpose": "For waypoint and map group lookups, splits each name at the first colon, compares namespaces with the CRT ASCII case fold when both are present, and compares the remaining names byte for byte. PE32 file offset 0x0DA3F0."
     },
     {
       "name": "first_live_player_unit_4DA7C0",
@@ -18648,6 +18648,41 @@
       "purpose": "the exact four NOP bytes after temporary waypoint placement"
     },
     {
+      "name": "StageMapGroup_504600",
+      "address": "0x00504600",
+      "size": 147,
+      "sha256": "45250917155b85d595dc4d6f25a5fd88dc88a96a6924bfcf2aa8aa38b2788a12",
+      "purpose": "Allocates a template group and prepends its reference to the staged list. PE32 file offset 0x104600."
+    },
+    {
+      "name": "AddStagedMapGroupItem_5046A0",
+      "address": "0x005046A0",
+      "size": 128,
+      "sha256": "1d37c7144292100406b9277bb4329efaa1ac1cb7d49a6d4a7252678ee1197d96",
+      "purpose": "Finds the staged group and prepends a member with the record words selected by the stored kind. PE32 file offset 0x1046A0."
+    },
+    {
+      "name": "PublishStagedMapGroups_504720",
+      "address": "0x00504720",
+      "size": 54,
+      "sha256": "fa0cd92e632332c78bc8402895eed82616012563f88673b92b71c534590fc937",
+      "purpose": "Relocates the stage and registers its groups in staged traversal order. PE32 file offset 0x104720."
+    },
+    {
+      "name": "relocateStagedMapGroups_504760",
+      "address": "0x00504760",
+      "size": 306,
+      "sha256": "ab602efb961176ab836ca55b3a6844ef7f62747dca349e8c32b5d086879a3df1",
+      "purpose": "Qualifies script names using the signed placement ordinal, rebases group indices, and remaps pending object and waypoint references and wall cells. PE32 file offset 0x104760."
+    },
+    {
+      "name": "offsetMapGroupWallCell_50481B",
+      "address": "0x0050481B",
+      "size": 78,
+      "sha256": "4c02a482f9e8ccd1d83042c226198c2f67cb328c7b4284e36ecb184f2ef69466",
+      "purpose": "Wraps each cell times 23 plus its placement offset in a DWORD and divides the signed result by 23 toward zero. PE32 file offset 0x10481B."
+    },
+    {
       "name": "nox_xxx_unitAddToList_5048A0",
       "address": "0x005048A0",
       "size": 103,
@@ -18793,6 +18828,48 @@
       "size": 1169,
       "sha256": "0f3bd3d1fc3c7aac219893236b6749b0b31dbb230953cbdf681e3f644656d5f4",
       "purpose": "read or write the version-three map-group section, including NUL-terminated length-prefixed names and type-dependent fixed-width object, waypoint, wall, or nested-group member records"
+    },
+    {
+      "name": "writeMapGroups_505C7F",
+      "address": "0x00505C7F",
+      "size": 288,
+      "sha256": "5adc28f8ed26ba818d8d28ee6ec45e94b9c6d2c3fc89bc4b9980cb1cc1b2e3e5",
+      "purpose": "Writes the registered groups and members in traversal order and includes the name terminators in the payload lengths. PE32 file offset 0x105C7F."
+    },
+    {
+      "name": "readMapGroups_505D9F",
+      "address": "0x00505D9F",
+      "size": 802,
+      "sha256": "07a02ca6d8e399f26f385097b2ec6f235601c198531d784119402e3126e2212e",
+      "purpose": "Reads the signed counts, qualified names, raw kinds and member payloads and dispatches to the staged or registered list. PE32 file offset 0x105D9F."
+    },
+    {
+      "name": "readMapGroupName_505DC2",
+      "address": "0x00505DC2",
+      "size": 35,
+      "sha256": "19fbd2e3ee4ec37f760d3c6b6dd447a8abd69366d8d51774f0191b26c8d1d44a",
+      "purpose": "Reads the one-byte name length and transfers the corresponding byte count. PE32 file offset 0x105DC2."
+    },
+    {
+      "name": "qualifyMapGroupName_505DE5",
+      "address": "0x00505DE5",
+      "size": 415,
+      "sha256": "3df88674de019a0916f4c684521afadd586ec5c642d238df967dbcf5b7c976ad",
+      "purpose": "Adds the current map namespace to version one and extracts the second token for version two. PE32 file offset 0x105DE5."
+    },
+    {
+      "name": "secondGroupNameToken_505EF0",
+      "address": "0x00505EF0",
+      "size": 22,
+      "sha256": "3c0eda69df17c47ec801eb73d4d9769abbb131d5a67f705f2c052d1ede190f4d",
+      "purpose": "Calls the original tokenizer twice with a colon delimiter and keeps its second token. PE32 file offset 0x105EF0."
+    },
+    {
+      "name": "readMapGroupMember_506012",
+      "address": "0x00506012",
+      "size": 77,
+      "sha256": "55ebc3d5bdfdac70ef6ca221d394cf853cfeed6092bbde3d68838ad9ae7d2dfc",
+      "purpose": "Transfers one DWORD for an object, waypoint or nested group and two DWORDs for wall grid coordinates. PE32 file offset 0x106012."
     },
     {
       "name": "nox_server_mapRWGroupData_505C30_padding",
@@ -27307,6 +27384,34 @@
       "purpose": "Map archive boundary for the NXZ size header and compressed payload. PE32 file offset 0x17BDD0."
     },
     {
+      "name": "nextMapGroupIndex_57BF80",
+      "address": "0x0057BF80",
+      "size": 39,
+      "sha256": "01cb4c1587083b64584f542f0aac238a9590c32a2b86748768a35943ea205b8a",
+      "purpose": "Scans the registered list and increments the group index only after the unsigned comparison against the current candidate. PE32 file offset 0x17BF80."
+    },
+    {
+      "name": "initializeMapGroupPools_57BFB0",
+      "address": "0x0057BFB0",
+      "size": 75,
+      "sha256": "1c15f0f6f046f0788a966ee521462aa395c0ae01df25d249e1a116a8625f0073",
+      "purpose": "Creates the named allocation pools for groups and members using their PE32 layouts. PE32 file offset 0x17BFB0."
+    },
+    {
+      "name": "resetMapGroupPools_57C000",
+      "address": "0x0057C000",
+      "size": 47,
+      "sha256": "59cc36948e1ec9b6485055c3b5356bf63395b6a4466a78b5daf5de501734b1a4",
+      "purpose": "Resets the member and group pools and clears the registered head. PE32 file offset 0x17C000."
+    },
+    {
+      "name": "freeMapGroupPools_57C030",
+      "address": "0x0057C030",
+      "size": 70,
+      "sha256": "9512e54172f9493fce1c49efa14bc5b8a8e5168c55f1cf6fa8ff0b2a00185029",
+      "purpose": "Releases and clears both pools and clears the registered head. PE32 file offset 0x17C030."
+    },
+    {
       "name": "nox_server_getFirstMapGroup_57C080",
       "address": "0x0057C080",
       "size": 6,
@@ -27333,6 +27438,62 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "the exact one-byte NOP separating map-group iteration from index lookup at 0057C0A0"
+    },
+    {
+      "name": "GroupByIndex_57C0A0",
+      "address": "0x0057C0A0",
+      "size": 28,
+      "sha256": "8076e9acd5309515b49b292faea45702300146dffba932d5ec4f8704b417b206",
+      "purpose": "Returns the first registered group whose stored index matches the argument DWORD. PE32 file offset 0x17C0A0."
+    },
+    {
+      "name": "MapLoadAddGroup57C0C0",
+      "address": "0x0057C0C0",
+      "size": 98,
+      "sha256": "6c6aacac4b8000761f5c28a90b62d39eb06285c06997f9fabf5330085f42e3ae",
+      "purpose": "Allocates a group, copies its name string and prepends it to the registered list. PE32 file offset 0x17C0C0."
+    },
+    {
+      "name": "AddMapGroupItem_57C130",
+      "address": "0x0057C130",
+      "size": 165,
+      "sha256": "a3e02b83a30b108dbe46d1cdf42ad064b2b7a7a19def4d46ce8d61be425f2ff6",
+      "purpose": "Locates a registered group by index and prepends a member with the payload selected by the stored kind. PE32 file offset 0x17C130."
+    },
+    {
+      "name": "groupByScriptName_57C280",
+      "address": "0x0057C280",
+      "size": 73,
+      "sha256": "8e61ddf7dc2808ea042d231001b62e6c25e1ed0f4108a17275bd0de4120a4a94",
+      "purpose": "Checks the resolved kind and compares the script name at 004DA3F0 in registered traversal order. PE32 file offset 0x17C280."
+    },
+    {
+      "name": "resolveMapGroupKind_57C2D0",
+      "address": "0x0057C2D0",
+      "size": 92,
+      "sha256": "dd7a9380ed4e57d70ef47323fe256df8cb54cfadd9a9cb6d12ef06f8355aa867",
+      "purpose": "Follows the first member of nested groups until a concrete kind is found and reports Undefined for an unrecognized kind. PE32 file offset 0x17C2D0."
+    },
+    {
+      "name": "allocMapGroup_57C330",
+      "address": "0x0057C330",
+      "size": 46,
+      "sha256": "69a42f7fe507e7637cc1b6ae470f474051e09f25d6ba4521e822ab4c6c1c9673",
+      "purpose": "Allocates a group when the host or map editor flag permits registration. PE32 file offset 0x17C330."
+    },
+    {
+      "name": "allocMapGroupMember_57C360",
+      "address": "0x0057C360",
+      "size": 15,
+      "sha256": "d551cf56d436eb9e5cd6ea7454d44980d55ac5237c86aac4b6471cdd5fc1ee9b",
+      "purpose": "Allocates a member from the map group member pool. PE32 file offset 0x17C360."
+    },
+    {
+      "name": "RegisterMapGroup_57C3B0",
+      "address": "0x0057C3B0",
+      "size": 39,
+      "sha256": "67f0b2e3d855bcd19f1289e0a7825377f0a292bbf578cb8a821432362a380578",
+      "purpose": "Prepends an existing group to the registered list and links both directions. PE32 file offset 0x17C3B0."
     },
     {
       "name": "firstMapDebugRecord_57C3E0",
@@ -33763,6 +33924,13 @@
       "purpose": "the exact wb mode for the extracted optional attachment"
     },
     {
+      "name": "generatedMapGroupNameFormat_5BF1B4",
+      "address": "0x005BF1B4",
+      "size": 7,
+      "sha256": "de7c09ec7b492175613d67e1acf1c51c2b5e705f78cb6b631726b47c3cdc0957",
+      "purpose": "Original NUL-terminated name format with a literal percent sign and signed placement ordinal. PE32 file offset 0x1BF1B4."
+    },
+    {
       "name": "script_function_qualifier_delimiter_505360",
       "address": "0x005BF1E0",
       "size": 2,
@@ -33782,6 +33950,27 @@
       "size": 10,
       "sha256": "ee3b7db8a4fb7f87f804e9d8f3da4a519e0a93e2665620c09b8bd3c367f8f7c8",
       "purpose": "the exact %s\\nc.obj/NUL format used by the ScriptObject handler to initialize native scratch current-path buffer 0097B740"
+    },
+    {
+      "name": "legacyMapGroupNameFormat_5BF248",
+      "address": "0x005BF248",
+      "size": 10,
+      "sha256": "54e192d4832cac1fbc22ebe19f725ba2cc6f69db03d432395f158ead1c4d5cb9",
+      "purpose": "Original NUL-terminated version one name format using the current map plus .map and a colon. PE32 file offset 0x1BF248."
+    },
+    {
+      "name": "legacyMapGroupNameTokenDelimiter_5BF254",
+      "address": "0x005BF254",
+      "size": 2,
+      "sha256": "7648eb81c4e9fef7b51879c6fcd6fb4b8863eea0cb2a978c508711dc52c80041",
+      "purpose": "Original NUL-terminated colon for splitting version two group names. PE32 file offset 0x1BF254."
+    },
+    {
+      "name": "legacyMapGroupNameSeparator_5BF258",
+      "address": "0x005BF258",
+      "size": 2,
+      "sha256": "7648eb81c4e9fef7b51879c6fcd6fb4b8863eea0cb2a978c508711dc52c80041",
+      "purpose": "Original NUL-terminated colon appended to the current map in version two. PE32 file offset 0x1BF258."
     },
     {
       "name": "match_limit_auto_exit_message_5096F0",
@@ -36538,6 +36727,20 @@
       "size": 19,
       "sha256": "755f0bc281ec900ad541b96b66aea828e7ec241fb2c03d0bbbbc3c68d6b42026",
       "purpose": "Original DestroyedGenerator NUL-terminated constructor name."
+    },
+    {
+      "name": "mapGroupPoolName_5D3750",
+      "address": "0x005D3750",
+      "size": 14,
+      "sha256": "8c3e57e3f67f8c4471f82d329d1d810335faee30f0f73eb062940878e177e1fd",
+      "purpose": "Original NUL-terminated ItemGroupInfo allocator name. PE32 file offset 0x1D3750."
+    },
+    {
+      "name": "mapGroupMemberPoolName_5D3760",
+      "address": "0x005D3760",
+      "size": 17,
+      "sha256": "04acda0cbba672c44baa7861a20a4e3e45f77227ca7a373e1e0ab56d2c48a08e",
+      "purpose": "Original NUL-terminated ItemGroupElement allocator name. PE32 file offset 0x1D3760."
     }
   ],
   "allow_overlapping_ranges": true

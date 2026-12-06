@@ -14,37 +14,49 @@ const mapGroupNativeSize = 96 + 4*(unsafe.Sizeof(uintptr(0))-4)
 
 var _ = [1]struct{}{}[mapGroupNativeSize-unsafe.Sizeof(server.MapGroup{})]
 
+// PublishStagedMapGroups_504720 relocates every staged record before linking
+// the batch into the registered list. GAME.EXE PE32 file offset 0x104720.
 func (s *Server) PublishStagedMapGroups_504720(deltaX, deltaY uint32) int32 {
-	s.relocateStagedMapGroups_504760(deltaX, deltaY)
+	placementOrdinal := int32(legacy.MapgenPlacementOrdinal_97CB44())
+	s.relocateStagedMapGroups_504760(deltaX, deltaY, placementOrdinal)
 	for ref := s.MapGroups.StagedGroups; ref != nil; ref = ref.Next {
 		s.MapGroups.RegisterMapGroup_57C3B0(ref.Group)
 	}
 	return 1
 }
 
-func (s *Server) relocateStagedMapGroups_504760(deltaX, deltaY uint32) {
+// relocateStagedMapGroups_504760 qualifies names and rebases indices and wall
+// coordinates for the generated map. GAME.EXE PE32 file offset 0x104760.
+func (s *Server) relocateStagedMapGroups_504760(deltaX, deltaY uint32, placementOrdinal int32) {
 	indexOffset := s.MapGroups.NextMapGroupIndex()
 	for ref := s.MapGroups.StagedGroups; ref != nil; ref = ref.Next {
-		name := fmt.Sprintf("%s%%%d", ref.Group.ID(), legacy.MapgenPlacementOrdinal_97CB44())
-		ref.Group.SetID(name)
-		ref.Group.GroupIndex += indexOffset
+		group := ref.Group
+		group.SetID(fmt.Sprintf("%s%%%d", group.ID(), placementOrdinal))
+		group.GroupIndex += indexOffset
 
-		for item := ref.Group.Items; item != nil; item = item.NextItem {
-			switch ref.Group.GroupType() {
+		kind := group.GroupType()
+		for member := group.First(); member != nil; member = member.Next() {
+			switch kind {
 			case server.MapGroupObjects:
-				if p := s.Objs.PendingByScriptID(item.IndexOrWallX()); p != nil {
-					item.IndexOrWallXWord = p.Extent
+				if object := s.Objs.PendingByScriptID(member.IndexOrWallX()); object != nil {
+					member.IndexOrWallXWord = object.Extent
 				}
 			case server.MapGroupWaypoints:
-				if p := s.WPs.PendingByOriginalIndex(item.IndexOrWallXWord); p != nil {
-					item.IndexOrWallXWord = p.Index
+				if waypoint := s.WPs.PendingByOriginalIndex(member.IndexOrWallXWord); waypoint != nil {
+					member.IndexOrWallXWord = waypoint.Index
 				}
 			case server.MapGroupWalls:
-				item.IndexOrWallXWord = (deltaX + item.IndexOrWallXWord*common.GridStep) / common.GridStep
-				item.WallYWord = (deltaY + item.WallYWord*common.GridStep) / common.GridStep
+				member.IndexOrWallXWord = offsetMapGroupWallCell_50481B(member.IndexOrWallXWord, deltaX)
+				member.WallYWord = offsetMapGroupWallCell_50481B(member.WallYWord, deltaY)
 			case server.MapGroupGroups:
-				item.IndexOrWallXWord += indexOffset
+				member.IndexOrWallXWord += indexOffset
 			}
 		}
 	}
+}
+
+// offsetMapGroupWallCell_50481B wraps the world coordinate in a PE32 DWORD
+// before interpreting it as signed and dividing toward zero.
+func offsetMapGroupWallCell_50481B(gridCell, worldOffset uint32) uint32 {
+	return uint32(int32(gridCell*common.GridStep+worldOffset) / common.GridStep)
 }

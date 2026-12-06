@@ -19,7 +19,10 @@ type mapGroupReadHooks505C30 struct {
 	addItem    func(index uint32, kind server.MapGroupKind, item mapGroupItemRecord505C30)
 }
 
-func mapReadGroups505C30(cf *cryptfile.CryptFile, hooks mapGroupReadHooks505C30) error {
+// readMapGroups_505D9F reads versioned GroupData and forwards records in file
+// order. GAME.EXE PE32 file offsets 0x105C30 for the version word and 0x105D9F
+// for the read branch.
+func readMapGroups_505D9F(cf *cryptfile.CryptFile, hooks mapGroupReadHooks505C30) error {
 	if cf == nil {
 		return fmt.Errorf("map group read: nil crypt file")
 	}
@@ -44,67 +47,69 @@ func mapReadGroups505C30(cf *cryptfile.CryptFile, hooks mapGroupReadHooks505C30)
 		return nil
 	}
 
-	for groupIndex := int32(0); groupIndex < count; groupIndex++ {
-		name, err := mapReadGroupName505C30(cf)
+	for recordIndex := int32(0); recordIndex < count; recordIndex++ {
+		name, err := readMapGroupName_505DC2(cf)
 		if err != nil {
-			return fmt.Errorf("map group %d name: %w", groupIndex, err)
+			return fmt.Errorf("map group %d name: %w", recordIndex, err)
 		}
-		name, err = mapQualifyGroupName505C30(version, hooks.currentMap, name)
+		name, err = qualifyMapGroupName_505DE5(version, hooks.currentMap, name)
 		if err != nil {
-			return fmt.Errorf("map group %d name: %w", groupIndex, err)
+			return fmt.Errorf("map group %d name: %w", recordIndex, err)
 		}
 		rawKind, err := cf.ReadU8()
 		if err != nil {
-			return fmt.Errorf("map group %d type: %w", groupIndex, err)
+			return fmt.Errorf("map group %d type: %w", recordIndex, err)
 		}
 		kind := server.MapGroupKind(rawKind)
-		index, err := cf.ReadU32()
+		groupIndex, err := cf.ReadU32()
 		if err != nil {
-			return fmt.Errorf("map group %d index: %w", groupIndex, err)
+			return fmt.Errorf("map group %d index: %w", recordIndex, err)
 		}
 		if !hooks.skip && hooks.addGroup != nil {
-			hooks.addGroup(name, index, kind)
+			hooks.addGroup(name, groupIndex, kind)
 		}
 
 		rawItemCount, err := cf.ReadU32()
 		if err != nil {
-			return fmt.Errorf("map group %d item count: %w", groupIndex, err)
+			return fmt.Errorf("map group %d item count: %w", recordIndex, err)
 		}
 		itemCount := int32(rawItemCount)
 		for itemIndex := int32(0); itemIndex < itemCount; itemIndex++ {
-			item, err := mapReadGroupItem505C30(cf, kind)
+			item, err := readMapGroupMember_506012(cf, kind)
 			if err != nil {
-				return fmt.Errorf("map group %d item %d: %w", groupIndex, itemIndex, err)
+				return fmt.Errorf("map group %d item %d: %w", recordIndex, itemIndex, err)
 			}
 			if !hooks.skip && hooks.addItem != nil {
-				hooks.addItem(index, kind, item)
+				hooks.addItem(groupIndex, kind, item)
 			}
 		}
 	}
 	return nil
 }
 
-func mapReadGroupName505C30(cf *cryptfile.CryptFile) (string, error) {
-	sz, err := cf.ReadU8()
+func readMapGroupName_505DC2(cf *cryptfile.CryptFile) (string, error) {
+	nameLength, err := cf.ReadU8()
 	if err != nil {
 		return "", err
 	}
-	if sz > mapGroupNameCapacity505C30 {
-		return "", fmt.Errorf("name record is too long: %d bytes", sz)
+	if nameLength > mapGroupNameCapacity505C30 {
+		return "", fmt.Errorf("name record is too long: %d bytes", nameLength)
 	}
-	buf := make([]byte, int(sz))
-	if _, err := io.ReadFull(cf, buf); err != nil {
+	nameBytes := make([]byte, int(nameLength))
+	if _, err := io.ReadFull(cf, nameBytes); err != nil {
 		return "", err
 	}
-	if i := bytes.IndexByte(buf, 0); i >= 0 {
-		buf = buf[:i]
-	} else if sz == mapGroupNameCapacity505C30 {
+	if terminator := bytes.IndexByte(nameBytes, 0); terminator >= 0 {
+		nameBytes = nameBytes[:terminator]
+	} else if nameLength == mapGroupNameCapacity505C30 {
 		return "", fmt.Errorf("name record fills native buffer without a terminator")
 	}
-	return string(buf), nil
+	return string(nameBytes), nil
 }
 
-func mapQualifyGroupName505C30(version int16, currentMap, name string) (string, error) {
+// qualifyMapGroupName_505DE5 applies the legacy map prefixes used before
+// GroupData version three. GAME.EXE PE32 file offset 0x105DE5.
+func qualifyMapGroupName_505DE5(version int16, currentMap, name string) (string, error) {
 	switch {
 	case version < 2:
 		if len(currentMap)+1+len(name) >= 0x35 {
@@ -112,7 +117,7 @@ func mapQualifyGroupName505C30(version int16, currentMap, name string) (string, 
 		}
 		return currentMap + ".map:" + name, nil
 	case version == 2:
-		name = mapGroupSecondToken505C30(name)
+		name = secondGroupNameToken_505EF0(name)
 		if name == "" {
 			return "", fmt.Errorf("version 2 name has no second component")
 		}
@@ -125,27 +130,27 @@ func mapQualifyGroupName505C30(version int16, currentMap, name string) (string, 
 	}
 }
 
-func mapGroupSecondToken505C30(s string) string {
-	var token int
-	for len(s) != 0 {
-		s = strings.TrimLeft(s, ":")
-		if len(s) == 0 {
+func secondGroupNameToken_505EF0(remainingName string) string {
+	var tokenIndex int
+	for len(remainingName) != 0 {
+		remainingName = strings.TrimLeft(remainingName, ":")
+		if len(remainingName) == 0 {
 			return ""
 		}
-		end := strings.IndexByte(s, ':')
-		if end < 0 {
-			end = len(s)
+		tokenEnd := strings.IndexByte(remainingName, ':')
+		if tokenEnd < 0 {
+			tokenEnd = len(remainingName)
 		}
-		token++
-		if token == 2 {
-			return s[:end]
+		tokenIndex++
+		if tokenIndex == 2 {
+			return remainingName[:tokenEnd]
 		}
-		s = s[end:]
+		remainingName = remainingName[tokenEnd:]
 	}
 	return ""
 }
 
-func mapReadGroupItem505C30(cf *cryptfile.CryptFile, kind server.MapGroupKind) (mapGroupItemRecord505C30, error) {
+func readMapGroupMember_506012(cf *cryptfile.CryptFile, kind server.MapGroupKind) (mapGroupItemRecord505C30, error) {
 	var item mapGroupItemRecord505C30
 	switch kind {
 	case server.MapGroupObjects, server.MapGroupWaypoints, server.MapGroupGroups:

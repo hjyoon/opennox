@@ -55,6 +55,8 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinFrameTimer:         nsFrameTimer_512350,
 	asm.BuiltinSecondTimerWithArg: nsSecondTimerWithArg_512DE0,
 	asm.BuiltinFrameTimerWithArg:  nsFrameTimerWithArg_512E10,
+	asm.BuiltinDamage:             nsDamage_512F80,
+	asm.BuiltinGroupDamage:        nsGroupDamage_513010,
 	asm.BuiltinCancelTimer:        nsCancelTimer_5141F0,
 	asm.BuiltinSetRoamFlag:        nsSetRoamFlag515C40,
 	asm.BuiltinGroupSetRoamFlag:   nsGroupSetRoamFlag515CB0,

@@ -21623,6 +21623,27 @@
       "purpose": "Loads the popped binary32 in x87, stores a binary64 argument, formats it with the CRT %f, and pushes the registered narrow string index. PE32 file offset 0x112ED0."
     },
     {
+      "name": "nsDamage_512F80",
+      "address": "0x00512F80",
+      "size": 90,
+      "sha256": "d77b90502a0ed12a3f31c3779c723734c14a5602e26aaba4012630ee0d3f7e34",
+      "purpose": "Pops the damage type, signed amount, attacking object ID, and target ID. Resolves the target and then the attacking object, and passes the context to 00512FE0. PE32 file offset 0x112F80."
+    },
+    {
+      "name": "applyScriptDamage_512FE0",
+      "address": "0x00512FE0",
+      "size": 44,
+      "sha256": "512df45874c3d50384bc2048deab802b808746e0fa4e33d3b89298f2bed23d5b",
+      "purpose": "Loads the PE32 context's attacking object pointer at +0x00, signed amount at +0x04, and damage type at +0x08. For a positive amount, resolves the owner chain and calls the target's damage callback at PE32 +0x2CC with the resolved owner and the attacking object. PE32 file offset 0x112FE0."
+    },
+    {
+      "name": "nsGroupDamage_513010",
+      "address": "0x00513010",
+      "size": 96,
+      "sha256": "8136c5ef6199cc256b30318e18216df26b23168e9af8ca16a68cc3507bddd439",
+      "purpose": "Pops the damage context and group index, resolves the attacking object and the raw group, and passes 00512FE0 to the object walker at 00502670 in group member order. PE32 file offset 0x113010."
+    },
+    {
       "name": "nox_xxx_buffApplyTo_4FF380_call_5133A2",
       "address": "0x005133A2",
       "size": 5,
@@ -35105,6 +35126,20 @@
       "size": 4,
       "sha256": "931f1c10dad39e13282bfaf5c5ec0a38bb6e1965e21d351260688d00d0529ca9",
       "purpose": "Classic builtin table slot 49 directs execution to 00512ED0. PE32 file offset 0x1C3150."
+    },
+    {
+      "name": "scriptDamageBuiltinPointer_5C3158",
+      "address": "0x005C3158",
+      "size": 4,
+      "sha256": "88b9ccb3389b43d3783ac7c4c3d34135ff5ee1d4e076f6386576285511abe63a",
+      "purpose": "Classic builtin slot 51 points to Damage at 00512F80. PE32 file offset 0x1C3158."
+    },
+    {
+      "name": "scriptGroupDamageBuiltinPointer_5C315C",
+      "address": "0x005C315C",
+      "size": 4,
+      "sha256": "740739c5fac98648483b66118c9b7b33551bf1ffd023d8e562a6e2556512d4c8",
+      "purpose": "Classic builtin slot 52 points to GroupDamage at 00513010. PE32 file offset 0x1C315C."
     },
     {
       "name": "objectBuiltinDispatchEntry_5C317C",

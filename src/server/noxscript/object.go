@@ -5,7 +5,6 @@ import (
 	ns4 "github.com/opennox/noxscript/ns/v4"
 	"github.com/opennox/noxscript/ns/v4/audio"
 	"github.com/opennox/noxscript/ns/v4/class"
-	"github.com/opennox/noxscript/ns/v4/damage"
 	"github.com/opennox/noxscript/ns/v4/subclass"
 )
 
@@ -69,7 +68,6 @@ func init() {
 	Register(asm.BuiltinZombieStayDown, nsZombieStayDown)
 	Register(asm.BuiltinGetElevatorStatus, nsGetElevatorStat)
 	Register(asm.BuiltinMove, nsMove)
-	Register(asm.BuiltinDamage, nsDamage)
 	Register(asm.BuiltinGetHost, nsGetHost)
 	Register(asm.BuiltinClearMessages, nsClearMessages)
 	Register(asm.BuiltinIsAttackedBy, nsIsAttackedBy)
@@ -611,17 +609,6 @@ func nsIsLocked(s VM) int {
 		s.PushBool(obj.IsLocked())
 	} else {
 		s.PushBool(false)
-	}
-	return 0
-}
-
-func nsDamage(s VM) int {
-	typ := damage.Type(s.PopI32())
-	dmg := int(s.PopI32())
-	src := s.PopObjectNS()
-	dest := s.PopObjectNS()
-	if dest != nil {
-		dest.Damage(src, dmg, typ)
 	}
 	return 0
 }

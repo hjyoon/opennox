@@ -36,17 +36,14 @@ func registerClassicMapTargetTestGroups(t *testing.T, s *Server, groups []classi
 			t.Fatalf("register map group %d", group.index)
 		}
 		for j := len(group.members) - 1; j >= 0; j-- {
-			if s.MapGroups.AddMapGroupItem_57C130([]uint32{group.members[j]}, group.index) != 1 {
+			if s.MapGroups.AddMapGroupItem_57C130([]uint32{group.members[j], 0}, group.index) != 1 {
 				t.Fatalf("add member %d to group %d", group.members[j], group.index)
 			}
 		}
 	}
 }
 
-// Run a compiled call through the script loader, qualifier handling, and
-// the normal builtin registry for the owning server.
-func runClassicMapTargetBuiltin(t *testing.T, s *Server, functionName, query string, builtin asm.Builtin, returnWords int, args ...uint32) uint32 {
-	t.Helper()
+func classicBuiltinTestProgram(functionName, query string, builtin asm.Builtin, returnWords int, args ...uint32) []byte {
 	var code []uint32
 	for _, arg := range args {
 		code = append(code, uint32(asm.OpPushInt), arg)
@@ -75,6 +72,14 @@ func runClassicMapTargetBuiltin(t *testing.T, s *Server, functionName, query str
 		word(value)
 	}
 	raw = append(raw, "DONE"...)
+	return raw
+}
+
+// Run a compiled call through the script loader, qualifier handling, and
+// the normal builtin registry for the owning server.
+func runClassicMapTargetBuiltin(t *testing.T, s *Server, functionName, query string, builtin asm.Builtin, returnWords int, args ...uint32) uint32 {
+	t.Helper()
+	raw := classicBuiltinTestProgram(functionName, query, builtin, returnWords, args...)
 	vm := &s.Server.NoxScriptVM
 	if err := vm.ReadScript(bytes.NewReader(raw)); err != nil {
 		t.Fatal(err)

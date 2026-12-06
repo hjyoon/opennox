@@ -3,7 +3,6 @@ package noxscript
 import (
 	"github.com/opennox/noxscript/ns/asm"
 	ns4 "github.com/opennox/noxscript/ns/v4"
-	"github.com/opennox/noxscript/ns/v4/damage"
 	"github.com/opennox/noxscript/ns/v4/enchant"
 	"github.com/opennox/noxscript/ns/v4/spell"
 )
@@ -28,7 +27,6 @@ func init() {
 	Register(asm.BuiltinGroupCreateMover, nsGroupCreateMover)
 	Register(asm.BuiltinRaiseZombieGroup, nsRaiseZombieGroup)
 	Register(asm.BuiltinZombieGroupStayDown, nsZombieStayDownGroup)
-	Register(asm.BuiltinGroupDamage, nsGroupDamage)
 	Register(asm.BuiltinGroupEnchant, nsGroupEnchant)
 	Register(asm.BuiltinGroupAwardSpell, nsGroupAwardSpell)
 	Register(asm.BuiltinGroupAggressionLevel, nsSetAggressionLevelGroup)
@@ -203,17 +201,6 @@ func nsRaiseZombieGroup(s VM) int {
 func nsZombieStayDownGroup(s VM) int {
 	if g := s.PopObjGroupNS(); g != nil {
 		g.ZombieStayDown()
-	}
-	return 0
-}
-
-func nsGroupDamage(s VM) int {
-	typ := damage.Type(s.PopI32())
-	dmg := int(s.PopI32())
-	src := s.PopObjectNS()
-	g := s.PopObjectNS()
-	if g != nil {
-		g.Damage(src, dmg, typ)
 	}
 	return 0
 }

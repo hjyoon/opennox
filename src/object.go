@@ -1059,16 +1059,18 @@ func (obj *Object) Pause(dt ns4.Duration) {
 	legacy.MonsterScriptPause_516090(obj.SObj(), obj.Server().AsFrames(dt))
 }
 
-func (obj *Object) DoDamage(source *server.Object, amount int, typ object.DamageType) bool {
+// DoDamage follows GAME.EXE 00512FE0 for positive scripted damage and uses
+// OpenNox's DamageTrue extension for direct HP damage. PE32 file offset 0x112FE0.
+func (obj *Object) DoDamage(attackingObject *server.Object, amount int, damageType object.DamageType) bool {
 	if obj == nil || amount <= 0 {
 		return false
 	}
-	if typ == object.DamageTrue {
+	if damageType == object.DamageTrue {
 		legacy.ApplyDirectDamage_4EE5E0(obj.SObj(), amount)
 		return true
 	}
-	owner := source.FindOwnerChainPlayer()
-	return obj.CallDamage(owner, source, amount, typ)
+	damageSource := attackingObject.FindOwnerChainPlayer()
+	return obj.CallDamage(damageSource, attackingObject, amount, damageType)
 }
 
 func (obj *Object) DisplayName() string {

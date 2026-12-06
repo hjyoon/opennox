@@ -1,6 +1,10 @@
 package noxscript
 
-import "github.com/opennox/noxscript/ns/asm"
+import (
+	"strings"
+
+	"github.com/opennox/noxscript/ns/asm"
+)
 
 var builtins = make(map[asm.Builtin]Builtin)
 
@@ -19,4 +23,12 @@ func CallBuiltin(vm VM, op asm.Builtin) (int, bool) {
 		return 0, false
 	}
 	return fnc(vm), true
+}
+
+// popQualifiedScriptName appends the current map suffix as a C string, as at
+// GAME.EXE 005134C9 for Object and 00514839 for Waypoint.
+func popQualifiedScriptName(vm VM) string {
+	name, _, _ := strings.Cut(vm.PopString(), "\x00")
+	mapSuffix, _, _ := strings.Cut(vm.NameSuff(), "\x00")
+	return name + mapSuffix
 }

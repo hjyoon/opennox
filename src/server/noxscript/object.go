@@ -1,8 +1,6 @@
 package noxscript
 
 import (
-	"strings"
-
 	"github.com/opennox/noxscript/ns/asm"
 	ns4 "github.com/opennox/noxscript/ns/v4"
 	"github.com/opennox/noxscript/ns/v4/audio"
@@ -176,9 +174,8 @@ func nsIsCaller(vm VM) int {
 // from the script stack, then pushes the found object's script ID.
 // GAME.EXE PE32 file offset 0x113490.
 func lookupObjectHandle_513490(vm VM) int {
-	objectName, _, _ := strings.Cut(vm.PopString(), "\x00")
-	mapNameSuffix, _, _ := strings.Cut(vm.NameSuff(), "\x00")
-	vm.PushHandleNS(vm.NoxScript().Object(objectName + mapNameSuffix))
+	objectName := popQualifiedScriptName(vm)
+	vm.PushHandleNS(vm.NoxScript().Object(objectName))
 	return 0
 }
 

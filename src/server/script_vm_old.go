@@ -445,23 +445,26 @@ func (s *NoxScriptVM) PushHandleNS(obj ns4.Handle) {
 }
 
 func (s *NoxScriptVM) PopWaypointNS() ns4.WaypointObj {
-	wp := s.s.WPs.ByInd(int(s.PopI32()))
-	if wp == nil {
+	waypointIndex := int(s.PopI32())
+	waypoint := s.s.WPs.ByInd(waypointIndex)
+	if waypoint == nil {
 		return nil
 	}
-	return wp
+	return waypoint
 }
 
 func (s *NoxScriptVM) PopGroup() *MapGroup {
 	return s.s.MapGroups.GroupByIndex_57C0A0(int(s.PopI32()))
 }
 
+// PopWpGroupNS resolves the index at GAME.EXE 005126FF. The group walker
+// at 00502670 selects waypoint leaves as it traverses the raw group tree.
 func (s *NoxScriptVM) PopWpGroupNS() ns4.WaypointGroupObj {
-	g := s.PopGroup()
-	if g == nil || s.s.MapGroups.MapGroupType(g) != MapGroupWaypoints {
+	group := s.PopGroup()
+	if group == nil {
 		return nil
 	}
-	return nsWpGroup{s.s, g}
+	return nsWpGroup{server: s.s, group: group}
 }
 
 func (s *NoxScriptVM) queueScriptCallback_5025A0(callback *ScriptCallback, caller, trigger *Object) {

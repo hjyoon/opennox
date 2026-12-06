@@ -14,24 +14,24 @@ func (s NoxScriptNS) Waypoints() []ns.WaypointObj {
 	return out
 }
 
-func (s NoxScriptNS) WaypointByHandle(h ns.WaypointHandle) ns.WaypointObj {
-	if h == nil {
+func (s NoxScriptNS) WaypointByHandle(handle ns.WaypointHandle) ns.WaypointObj {
+	if handle == nil {
 		return nil
 	}
-	wp := s.s.WPs.ByInd(h.WaypointScriptID())
-	if wp == nil {
+	waypoint := s.s.WPs.ByInd(handle.WaypointScriptID())
+	if waypoint == nil {
 		return nil
 	}
-	return wp
+	return waypoint
 }
 
 func (s NoxScriptNS) Waypoint(name string) ns.WaypointObj {
-	wp := s.s.WPs.ByID(name)
-	if wp == nil {
+	waypoint := s.s.WPs.ByID(name)
+	if waypoint == nil {
 		ScriptLog.Printf("noxscript: cannot find waypoint: %q", name)
 		return nil
 	}
-	return wp
+	return waypoint
 }
 
 func (s NoxScriptNS) NewWaypoint(name string, pos types.Pointf) ns.WaypointObj {
@@ -40,41 +40,41 @@ func (s NoxScriptNS) NewWaypoint(name string, pos types.Pointf) ns.WaypointObj {
 	return wp
 }
 
-func (s NoxScriptNS) WaypointGroupByHandle(h ns.WaypointGroupHandle) ns.WaypointGroupObj {
-	if h == nil {
+func (s NoxScriptNS) WaypointGroupByHandle(handle ns.WaypointGroupHandle) ns.WaypointGroupObj {
+	if handle == nil {
 		return nil
 	}
-	g := s.s.MapGroups.GroupByIndex_57C0A0(h.WaypointGroupScriptID())
-	if g == nil || s.s.MapGroups.MapGroupType(g) != MapGroupWaypoints {
+	group := s.s.MapGroups.GroupByIndex_57C0A0(handle.WaypointGroupScriptID())
+	if group == nil || s.s.MapGroups.MapGroupType(group) != MapGroupWaypoints {
 		return nil
 	}
-	return nsWpGroup{s.s, g}
+	return nsWpGroup{server: s.s, group: group}
 }
 
 func (s NoxScriptNS) WaypointGroup(name string) ns.WaypointGroupObj {
-	g := s.s.MapGroups.GroupByID(name, MapGroupWaypoints)
-	if g == nil {
+	group := s.s.MapGroups.GroupByID(name, MapGroupWaypoints)
+	if group == nil {
 		ScriptLog.Printf("noxscript: cannot find waypoint group: %q", name)
 		return nil
 	}
-	return nsWpGroup{s.s, g}
+	return nsWpGroup{server: s.s, group: group}
 }
 
 type nsWpGroup struct {
-	s *Server
-	g *MapGroup
+	server *Server
+	group  *MapGroup
 }
 
 func (g nsWpGroup) ScriptID() int {
-	return int(g.g.Index())
+	return int(g.group.Index())
 }
 
 func (g nsWpGroup) WaypointGroupScriptID() int {
-	return int(g.g.Index())
+	return int(g.group.Index())
 }
 
 func (g nsWpGroup) Name() string {
-	return g.g.ID()
+	return g.group.ID()
 }
 
 func (g nsWpGroup) Enable(enable bool) {
@@ -97,7 +97,7 @@ func (g nsWpGroup) Toggle() bool {
 
 func (g nsWpGroup) EachWaypoint(recursive bool, fnc func(obj ns.WaypointObj) bool) {
 	// TODO: recursive parameter is unused; remove from interface?
-	EachWaypointRecursive(g.s, g.g, func(wp *Waypoint) bool {
-		return fnc(wp)
+	EachWaypointRecursive(g.server, g.group, func(waypoint *Waypoint) bool {
+		return fnc(waypoint)
 	})
 }

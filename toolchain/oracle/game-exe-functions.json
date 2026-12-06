@@ -21399,6 +21399,20 @@
       "purpose": "Pops a waypoint index, resolves the published waypoint and sets its enabled bit without changing other flags. PE32 file offset 0x1126D0."
     },
     {
+      "name": "scriptWaypointGroupOn_5126F0",
+      "address": "0x005126F0",
+      "size": 35,
+      "sha256": "1107f69f8a80a8e1f1ee5b467ebdbb54191283fb431444a1f70b88a0a282af63",
+      "purpose": "Pops a group ID and visits its waypoint members through the raw group walker with the enable callback at 00512720. PE32 file offset 0x1126F0."
+    },
+    {
+      "name": "enableScriptGroupWaypoint_512720",
+      "address": "0x00512720",
+      "size": 12,
+      "sha256": "5a240ee9a079bb258bcb7a58f8f806d2214c32312b2758c29f485ec6714cab4d",
+      "purpose": "Sets the waypoint enabled bit at PE32 +0x1E0 for each resolved member. PE32 file offset 0x112720."
+    },
+    {
       "name": "scriptWaypointOff_512790",
       "address": "0x00512790",
       "size": 28,
@@ -21406,11 +21420,39 @@
       "purpose": "Pops a waypoint index, resolves the published waypoint and clears its enabled bit. PE32 file offset 0x112790."
     },
     {
+      "name": "scriptWaypointGroupOff_5127B0",
+      "address": "0x005127B0",
+      "size": 35,
+      "sha256": "a23fb4d2d7bc7ab8012e6d9c934f6df761e3723cc9d3bc9b97384b58efa0716a",
+      "purpose": "Pops a group ID and clears the enabled bit on the waypoint members reached by the original group walker. PE32 file offset 0x1127B0."
+    },
+    {
+      "name": "disableScriptGroupWaypoint_5127E0",
+      "address": "0x005127E0",
+      "size": 12,
+      "sha256": "cbf2c7e7b7b04f3a25ba8bed6365e5ca2be1e0a6e0fe2fc58b0c2e69b00f53eb",
+      "purpose": "Clears the waypoint enabled bit at PE32 +0x1E0 for each resolved member. PE32 file offset 0x1127E0."
+    },
+    {
       "name": "scriptWaypointToggle_512850",
       "address": "0x00512850",
       "size": 28,
       "sha256": "044ca88ebba28400822e4e64ed5d57b33b02960449199a81921416bd1b24cf9a",
       "purpose": "Pops a waypoint index and flips the enabled bit when the waypoint exists. PE32 file offset 0x112850."
+    },
+    {
+      "name": "scriptWaypointGroupToggle_512870",
+      "address": "0x00512870",
+      "size": 35,
+      "sha256": "089227fce010e4a96454c3202a2bdee9438e45cc649fea8d979bee478272bfa5",
+      "purpose": "Pops a group ID and toggles each resolved waypoint in member order, including repeated occurrences. PE32 file offset 0x112870."
+    },
+    {
+      "name": "toggleScriptGroupWaypoint_5128A0",
+      "address": "0x005128A0",
+      "size": 12,
+      "sha256": "df00d91bd3c74933eba14c8da6b01b0c5453177a70813de22a81eeb95f6e79d3",
+      "purpose": "Toggles the waypoint enabled bit at PE32 +0x1E0 on every visit. PE32 file offset 0x1128A0."
     },
     {
       "name": "nox_xxx_scriptMonsterRoam_512930_call_512925",
@@ -21511,6 +21553,27 @@
       "purpose": "Appends the suffix from 009795E0 after the first terminator in the base object name. PE32 file offset 0x1134C9."
     },
     {
+      "name": "scriptWaypointX_513570",
+      "address": "0x00513570",
+      "size": 64,
+      "sha256": "b8e5611cafa43d5aa6d35a64a3c28c0f6ecac3b12ca654a117ce4bc161e3903c",
+      "purpose": "Resolves a published waypoint and pushes its unchanged X word at PE32 +0x08 or zero. PE32 file offset 0x113570."
+    },
+    {
+      "name": "scriptWaypointY_5135F0",
+      "address": "0x005135F0",
+      "size": 64,
+      "sha256": "33485cac4b3785cfaa1f39f58d25be8e9d4ea88fb04b8294dd2d52391a47b97f",
+      "purpose": "Resolves a published waypoint and pushes its unchanged Y word at PE32 +0x0C or zero. PE32 file offset 0x1135F0."
+    },
+    {
+      "name": "moveScriptWaypoint_513700",
+      "address": "0x00513700",
+      "size": 71,
+      "sha256": "8b2cabd1f02ee39607faca52eb5898fb32724d9da99a44b720d69cb1842d5f54",
+      "purpose": "Pops Y, X and waypoint index. For a published match, adds each signed DWORD script offset in x87 and writes the two binary32 coordinates. PE32 file offset 0x113700."
+    },
+    {
       "name": "nox_xxx_inventoryContains_4F78E0_call_51393B",
       "address": "0x0051393B",
       "size": 5,
@@ -21572,6 +21635,34 @@
       "size": 5,
       "sha256": "ad3f85bf03e6444de0f56446eeab66f8f6c3e47bedf76ee86245b6d39c230e7e",
       "purpose": "the exact decoded direct rel32 call at 00513D5F targeting spell buff removal at 004FF5B0"
+    },
+    {
+      "name": "lookupWaypointHandle_514800",
+      "address": "0x00514800",
+      "size": 145,
+      "sha256": "ce43f0462896ecda7a2cb486120df648f4f64cc4145ab69ffd75112bacd384a2",
+      "purpose": "Combines the popped narrow string and the current map suffix, finds the first matching published waypoint and pushes its PE32 index or zero. PE32 file offset 0x114800."
+    },
+    {
+      "name": "lookupWaypointGroupHandle_5148A0",
+      "address": "0x005148A0",
+      "size": 148,
+      "sha256": "9c319256835b5631ecfd5ab95a0656cfdc46cb122172a71627e72cbb4e95fc2b",
+      "purpose": "Appends the current map suffix to the popped narrow string and resolves the first registered group of waypoint kind. PE32 file offset 0x1148A0."
+    },
+    {
+      "name": "lookupObjectGroupHandle_514940",
+      "address": "0x00514940",
+      "size": 147,
+      "sha256": "1df616bb4acbfcf210b962101330231075ffe96c75a78c8c6ff02f42cff349ad",
+      "purpose": "Appends the current map suffix to the popped narrow string and resolves the first registered group of object kind. PE32 file offset 0x114940."
+    },
+    {
+      "name": "lookupWallGroupHandle_5149E0",
+      "address": "0x005149E0",
+      "size": 148,
+      "sha256": "831aff47998ba4a76ed3f17430cc976e8bc72cc4cf070ac69ed3b167ca206e22",
+      "purpose": "Appends the current map suffix to the popped narrow string and resolves the first registered group of wall kind. PE32 file offset 0x1149E0."
     },
     {
       "name": "nox_xxx_journalQuestSet_500540_call_514BF6",
@@ -34848,6 +34939,13 @@
       "purpose": "Original builtin table entry 17. PE32 file offset 0x1C30D0."
     },
     {
+      "name": "scriptWaypointGroupOnBuiltinPointer_5C30D4",
+      "address": "0x005C30D4",
+      "size": 4,
+      "sha256": "af6ca37e9d1cb62ca8424f57869384f7b76895552cec48fe2abafb89f4a568c7",
+      "purpose": "Classic builtin slot 18 contains the PE32 entry at 005126F0. PE32 file offset 0x1C30D4."
+    },
+    {
       "name": "nox_script_WaypointOff_512790_builtin_slot",
       "address": "0x005C30E0",
       "size": 4,
@@ -34855,11 +34953,25 @@
       "purpose": "Original builtin table entry 21. PE32 file offset 0x1C30E0."
     },
     {
+      "name": "scriptWaypointGroupOffBuiltinPointer_5C30E4",
+      "address": "0x005C30E4",
+      "size": 4,
+      "sha256": "1c65502364393eb36503aad9136f310b9873ec7376053bc0a77a3eeec39c4133",
+      "purpose": "Classic builtin slot 22 contains the PE32 entry at 005127B0. PE32 file offset 0x1C30E4."
+    },
+    {
       "name": "nox_script_WaypointToggle_512850_builtin_slot",
       "address": "0x005C30F0",
       "size": 4,
       "sha256": "4cd5f35c3766a203c1d1173fae97c5134fed044c4d5ad96ac40269b32841fdab",
       "purpose": "Original builtin table entry 25. PE32 file offset 0x1C30F0."
+    },
+    {
+      "name": "scriptWaypointGroupToggleBuiltinPointer_5C30F4",
+      "address": "0x005C30F4",
+      "size": 4,
+      "sha256": "92c0e332811d9f02e79ea09b1211747a84fb1e36150457dbc73966b497833ba7",
+      "purpose": "Classic builtin slot 26 contains the PE32 entry at 00512870. PE32 file offset 0x1C30F4."
     },
     {
       "name": "scriptBuiltinStopScript_5C3124",
@@ -34911,11 +35023,60 @@
       "purpose": "Slot 60 of the table at 005C308C points to the Object builtin at 00513490. PE32 file offset 0x1C317C."
     },
     {
+      "name": "scriptWaypointXBuiltinPointer_5C3184",
+      "address": "0x005C3184",
+      "size": 4,
+      "sha256": "7df5f3a70c317965fb65d84427da1ee56e85ef8ce310dbe9bbb3fcc3032707dd",
+      "purpose": "Classic builtin slot 62 contains the PE32 entry at 00513570. PE32 file offset 0x1C3184."
+    },
+    {
+      "name": "scriptWaypointYBuiltinPointer_5C318C",
+      "address": "0x005C318C",
+      "size": 4,
+      "sha256": "997b3baa8059c5936fb34b0dd5cb7d1db9311804d6b548e99e8932b9f2cfd589",
+      "purpose": "Classic builtin slot 64 contains the PE32 entry at 005135F0. PE32 file offset 0x1C318C."
+    },
+    {
+      "name": "moveScriptWaypointBuiltinPointer_5C319C",
+      "address": "0x005C319C",
+      "size": 4,
+      "sha256": "99e1f8cc7a06e977569fff9db4b5dbcc2bd026bdd00cb82609344ffee78cc532",
+      "purpose": "Classic builtin slot 68 contains the PE32 entry at 00513700. PE32 file offset 0x1C319C."
+    },
+    {
       "name": "scriptBuiltinCancelTimer_5C3218",
       "address": "0x005C3218",
       "size": 4,
       "sha256": "0418a67c9202df5911435237a889104af05699da1834e6a6c0f8c842992f896e",
       "purpose": "Function pointer for classic script builtin 99. PE32 file offset 0x1C3218."
+    },
+    {
+      "name": "lookupWaypointHandleBuiltinPointer_5C3244",
+      "address": "0x005C3244",
+      "size": 4,
+      "sha256": "aa4afb61f1d77cee1d9efa2c0d0b73dab002bcf02125b6b081c144d99b94626f",
+      "purpose": "Classic builtin slot 110 contains the PE32 entry at 00514800. PE32 file offset 0x1C3244."
+    },
+    {
+      "name": "lookupWaypointGroupHandleBuiltinPointer_5C3248",
+      "address": "0x005C3248",
+      "size": 4,
+      "sha256": "69224b3988a62fac7ff2ce9531f6865111d1543dd236fd494150f51e0be8f209",
+      "purpose": "Classic builtin slot 111 contains the PE32 entry at 005148A0. PE32 file offset 0x1C3248."
+    },
+    {
+      "name": "lookupObjectGroupHandleBuiltinPointer_5C324C",
+      "address": "0x005C324C",
+      "size": 4,
+      "sha256": "0486caea6a502673f903856f78366fe9f4da89d1896db87040813ed177575f4b",
+      "purpose": "Classic builtin slot 112 contains the PE32 entry at 00514940. PE32 file offset 0x1C324C."
+    },
+    {
+      "name": "lookupWallGroupHandleBuiltinPointer_5C3250",
+      "address": "0x005C3250",
+      "size": 4,
+      "sha256": "1f219010af47fb6a1810e58d133a81d2d88799e15ae32605bc876b11dcb7073d",
+      "purpose": "Classic builtin slot 113 contains the PE32 entry at 005149E0. PE32 file offset 0x1C3250."
     },
     {
       "name": "nox_script_JournalDelete_515550_builtin_slot",

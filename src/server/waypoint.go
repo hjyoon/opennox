@@ -116,9 +116,11 @@ func (s *serverWaypoints) ByInd(waypointIndex int) *Waypoint { // GAME.EXE 00579
 	return nil
 }
 
-func (s *serverWaypoints) ByID(id string) *Waypoint {
+// ByID searches published waypoints at GAME.EXE 00579E30, PE32 file offset
+// 0x179E30. The first matching script name wins.
+func (s *serverWaypoints) ByID(query string) *Waypoint {
 	for waypoint := s.First(); waypoint != nil; waypoint = waypoint.Next() {
-		if waypoint.EqualID(id) {
+		if waypoint.EqualID(query) {
 			return waypoint
 		}
 	}
@@ -290,8 +292,8 @@ func (w *Waypoint) Pos() types.Pointf {
 	return w.WorldPosition
 }
 
-func (w *Waypoint) SetPos(p types.Pointf) {
-	w.WorldPosition = p
+func (w *Waypoint) SetPos(position types.Pointf) {
+	w.WorldPosition = position
 }
 
 func (w *Waypoint) HasAnyLinkFlag_579EE0(mask byte) bool { // sub_579EE0

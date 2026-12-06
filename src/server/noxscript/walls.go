@@ -17,7 +17,7 @@ func init() {
 	Register(asm.BuiltinWallToggle, nsWallToggle)
 	Register(asm.BuiltinWallBreak, nsWallBreak)
 
-	Register(asm.BuiltinWallGroup, nsGetWallGroup)
+	Register(asm.BuiltinWallGroup, lookupWallGroupHandle_5149E0)
 	Register(asm.BuiltinWallGroupOpen, WallGroupOpen)
 	Register(asm.BuiltinWallGroupClose, WallGroupClose)
 	Register(asm.BuiltinWallGroupToggle, WallGroupToggle)
@@ -48,10 +48,11 @@ func nsGetWall(s VM) int {
 	return 0
 }
 
-func nsGetWallGroup(s VM) int {
-	str := s.PopString()
-	str += s.NameSuff()
-	s.PushHandleNS(s.NoxScript().WallGroup(str))
+// lookupWallGroupHandle_5149E0 resolves a qualified map group of wall kind.
+// GAME.EXE PE32 file offset 0x1149E0.
+func lookupWallGroupHandle_5149E0(vm VM) int {
+	groupName := popQualifiedScriptName(vm)
+	vm.PushHandleNS(vm.NoxScript().WallGroup(groupName))
 	return 0
 }
 

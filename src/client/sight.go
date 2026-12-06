@@ -253,9 +253,9 @@ type clientSight struct {
 	sightCrossingCount_6FD940 int                            // PE32 DWORD, cleared at 00498C4C.
 }
 
-// appendSightVertex writes the parallel vertex, source and outgoing-edge
+// appendSightVertex_496F64 writes the parallel vertex, source and outgoing-edge
 // kind arrays. GAME.EXE PE32 file offsets 0x096F64, 0x096F7A and 0x096F84.
-func (c *clientSight) appendSightVertex(screenVertex image.Point, sourceID uint32, kind sightObjKind) {
+func (c *clientSight) appendSightVertex_496F64(screenVertex image.Point, sourceID uint32, kind sightObjKind) {
 	vertexIndex := c.sightPointCount_6FD94C
 	c.sightPoints_6FA438[vertexIndex] = screenVertex
 	c.sightPointSourceIDs_6FC938[vertexIndex] = sourceID
@@ -263,9 +263,11 @@ func (c *clientSight) appendSightVertex(screenVertex image.Point, sourceID uint3
 	c.sightPointCount_6FD94C++
 }
 
-func (c *clientSight) appendSightSegment(screenStart, screenEnd image.Point, sourceID uint32, kind sightObjKind) {
-	c.appendSightVertex(screenStart, sourceID, kind)
-	c.appendSightVertex(screenEnd, sourceID, kind)
+// appendSightSegment_496F56 stores both endpoints and the source metadata.
+// GAME.EXE PE32 file offset 0x096F56.
+func (c *clientSight) appendSightSegment_496F56(screenStart, screenEnd image.Point, sourceID uint32, kind sightObjKind) {
+	c.appendSightVertex_496F64(screenStart, sourceID, kind)
+	c.appendSightVertex_496F64(screenEnd, sourceID, kind)
 }
 
 func (c *clientSight) GetSightPoints() []image.Point {
@@ -427,10 +429,10 @@ func (c *clientSight) collectSightWalls_496150(viewport *noxrender.Viewport, wal
 	}
 }
 
-// projectSightSpan returns the world-space endpoints of a resolved span.
+// projectSightSpan_49642C returns the world-space endpoints of a resolved span.
 // GAME.EXE projects walls at PE32 file offset 0x096450, viewport edges at
 // 0x0965A4 through 0x096861, and drawable shapes at 0x09693B through 0x096ED8.
-func (c *clientSight) projectSightSpan(viewport *noxrender.Viewport, span *SightObject) (worldStart, worldEnd types.Pointf) {
+func (c *clientSight) projectSightSpan_49642C(viewport *noxrender.Viewport, span *SightObject) (worldStart, worldEnd types.Pointf) {
 	viewCenter := c.sightViewCenter_6FD938
 	switch span.Kind {
 	case sightKindWall:
@@ -475,7 +477,7 @@ func (c *clientSight) projectSightSpan(viewport *noxrender.Viewport, span *Sight
 		crossSection := types.Rectf{Min: types.Point2f(center.Add(perpendicular)), Max: types.Point2f(center.Sub(perpendicular))}
 		return projectSightSpanOntoSegment(viewCenter, span, crossSection)
 	case sightKindBoxNorthWest, sightKindBoxNorthEast, sightKindBoxSouthWest, sightKindBoxSouthEast, sightKindBoxNorthSouth, sightKindBoxWestEast:
-		return projectSightSpanOntoSegment(viewCenter, span, boxSightSegment(span.Drawable, span.Kind))
+		return projectSightSpanOntoSegment(viewCenter, span, boxSightSegment_496C9A(span.Drawable, span.Kind))
 	}
 	return worldStart, worldEnd
 }
@@ -508,32 +510,49 @@ func projectSightSpanOntoSegment(viewCenter image.Point, span *SightObject, segm
 	return worldStart, worldEnd
 }
 
-// boxSightSegment selects an ordered side or diagonal. GAME.EXE reads the
+// boxSightSegment_496C9A selects an ordered side or diagonal. GAME.EXE reads the
 // eight box components at drawable +0x40 through +0x5C using the jump table
-// at PE32 file offset 0x097160.
-func boxSightSegment(drawable *Drawable, kind sightObjKind) types.Rectf {
-	origin := types.Point2f(drawable.WorldPosition)
+// at PE32 file offset 0x097160. The dispatch starts at file offset 0x096C9A.
+func boxSightSegment_496C9A(drawable *Drawable, kind sightObjKind) types.Rectf {
 	box := &drawable.Shape.Box
-	north := origin.Add(types.Pointf{X: box.NorthX, Y: box.NorthY})
-	west := origin.Add(types.Pointf{X: box.WestX, Y: box.WestY})
-	east := origin.Add(types.Pointf{X: box.EastX, Y: box.EastY})
-	south := origin.Add(types.Pointf{X: box.SouthX, Y: box.SouthY})
+	north := types.Pointf{X: box.NorthX, Y: box.NorthY}
+	west := types.Pointf{X: box.WestX, Y: box.WestY}
+	east := types.Pointf{X: box.EastX, Y: box.EastY}
+	south := types.Pointf{X: box.SouthX, Y: box.SouthY}
+	var start, end types.Pointf
 	switch kind {
 	case sightKindBoxNorthWest:
-		return types.Rectf{Min: north, Max: west}
+		start, end = north, west
 	case sightKindBoxNorthEast:
-		return types.Rectf{Min: north, Max: east}
+		start, end = north, east
 	case sightKindBoxSouthWest:
-		return types.Rectf{Min: south, Max: west}
+		start, end = south, west
 	case sightKindBoxSouthEast:
-		return types.Rectf{Min: south, Max: east}
+		start, end = south, east
 	case sightKindBoxNorthSouth:
-		return types.Rectf{Min: north, Max: south}
+		start, end = north, south
 	case sightKindBoxWestEast:
-		return types.Rectf{Min: west, Max: east}
+		start, end = west, east
 	default:
 		return types.Rectf{}
 	}
+	worldX := float64(int32(drawable.WorldPosition.X))
+	worldY := float64(int32(drawable.WorldPosition.Y))
+	toWorld := func(offset types.Pointf) types.Pointf {
+		return types.Pointf{
+			X: legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(worldX, float64(offset.X))),
+			Y: legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(worldY, float64(offset.Y))),
+		}
+	}
+	return types.Rectf{Min: toWorld(start), Max: toWorld(end)}
+}
+
+// sightPointToScreen_496EE1 truncates the world point and adds the viewport
+// offset in signed DWORDs. GAME.EXE PE32 file offset 0x096EE1.
+func sightPointToScreen_496EE1(worldPoint types.Pointf, viewport *noxrender.Viewport) image.Point {
+	offset := viewport.Screen.Min.Sub(viewport.World.Min)
+	return image.Pt(int(server.X87TruncateSignedDWORD419A70(worldPoint.X)+int32(offset.X)),
+		int(server.X87TruncateSignedDWORD419A70(worldPoint.Y)+int32(offset.Y)))
 }
 
 // emitSightPolygon_496150 marks the visible sources and emits their clipped
@@ -541,7 +560,7 @@ func boxSightSegment(drawable *Drawable, kind sightObjKind) types.Rectf {
 func (c *clientSight) emitSightPolygon_496150(viewport *noxrender.Viewport, walls WallChecker, debug func()) {
 	for spanIndex := 0; spanIndex < c.visibleSightSpanCount_6FD948; spanIndex++ {
 		span := c.visibleSightSpans_6FD944[spanIndex]
-		worldStart, worldEnd := c.projectSightSpan(viewport, span)
+		worldStart, worldEnd := c.projectSightSpan_49642C(viewport, span)
 		switch span.Kind {
 		case sightKindWall:
 			gridPos := image.Pt(int(span.WallPos.X), int(span.WallPos.Y))
@@ -557,23 +576,23 @@ func (c *clientSight) emitSightPolygon_496150(viewport *noxrender.Viewport, wall
 			span.Drawable.OnVisibleSightBoundary = 1
 		}
 
-		screenStart := viewport.ToScreenPos(worldStart.Point())
-		screenEnd := viewport.ToScreenPos(worldEnd.Point())
+		screenStart := sightPointToScreen_496EE1(worldStart, viewport)
+		screenEnd := sightPointToScreen_496EE1(worldEnd, viewport)
 		if clipLineToRect_57BA30(&screenStart, &screenEnd, viewport.Screen) != 0 {
-			c.appendSightSegment(screenStart, screenEnd, span.UID(), span.Kind)
+			c.appendSightSegment_496F56(screenStart, screenEnd, span.UID(), span.Kind)
 		}
 	}
 
 	debug()
 	c.sightPointCount_6FD94C--
-	c.markSoftSightEdges()
+	c.markSoftSightEdges_496FE8()
 }
 
-// markSoftSightEdges labels gaps before the mask compacts the vertices.
+// markSoftSightEdges_496FE8 labels gaps before the mask compacts the vertices.
 // GAME.EXE PE32 file offsets 0x096FE8 through 0x097103. Equal sources of the
 // same kind keep their edge. Different kinds form a soft edge by default,
 // with the same four-pixel tolerance at a wall and door boundary.
-func (c *clientSight) markSoftSightEdges() {
+func (c *clientSight) markSoftSightEdges_496FE8() {
 	const edgeGapTolerance = 4
 	edgeStartIndex := c.sightPointCount_6FD94C - 1
 	for edgeEndIndex := 0; edgeEndIndex < c.sightPointCount_6FD94C; edgeStartIndex, edgeEndIndex = edgeEndIndex, edgeEndIndex+1 {
@@ -1556,6 +1575,11 @@ func sightRayOffsetY_414BD0(angle int32) int {
 // clipLineToRect_57BA30 clips an ordered screen segment to inclusive bounds.
 // GAME.EXE PE32 file offset 0x17BA30.
 func clipLineToRect_57BA30(start, end *image.Point, rect image.Rectangle) int {
+	interpolate := func(boundary, startAxis, endAxis, startOther, endOther int) int {
+		// IMUL keeps the low DWORD and IDIV treats it as signed.
+		product := int32(boundary-startAxis) * int32(endOther-startOther)
+		return int(int32(startOther) + product/int32(endAxis-startAxis))
+	}
 	swapped := false
 	for {
 		var startCode byte
@@ -1598,16 +1622,16 @@ func clipLineToRect_57BA30(start, end *image.Point, rect image.Rectangle) int {
 			swapped = !swapped
 		}
 		if startCode&1 != 0 {
-			start.X += (rect.Max.Y - start.Y) * (end.X - start.X) / (end.Y - start.Y)
+			start.X = interpolate(rect.Max.Y, start.Y, end.Y, start.X, end.X)
 			start.Y = rect.Max.Y
 		} else if startCode&2 != 0 {
-			start.X += (rect.Min.Y - start.Y) * (end.X - start.X) / (end.Y - start.Y)
+			start.X = interpolate(rect.Min.Y, start.Y, end.Y, start.X, end.X)
 			start.Y = rect.Min.Y
 		} else if startCode&4 != 0 {
-			start.Y += (rect.Max.X - start.X) * (end.Y - start.Y) / (end.X - start.X)
+			start.Y = interpolate(rect.Max.X, start.X, end.X, start.Y, end.Y)
 			start.X = rect.Max.X
 		} else if startCode&8 != 0 {
-			start.Y += (rect.Min.X - start.X) * (end.Y - start.Y) / (end.X - start.X)
+			start.Y = interpolate(rect.Min.X, start.X, end.X, start.Y, end.Y)
 			start.X = rect.Min.X
 		}
 	}

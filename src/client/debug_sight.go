@@ -47,7 +47,7 @@ func (c *Client) drawDebugSightObjs(viewport *noxrender.Viewport) {
 	draw.SetAlpha(255)
 	draw.SetAlphaEnabled(false)
 	for _, span := range c.Sight.getSightObjs() {
-		worldStart, worldEnd := c.Sight.projectSightSpan(viewport, span)
+		worldStart, worldEnd := c.Sight.projectSightSpan_49642C(viewport, span)
 		edgeColor := noxcolor.RGB5551Color(255, 0, 0)
 		switch span.Kind {
 		case sightKindWall:

@@ -15,7 +15,7 @@ import (
 func TestSightAxisAlignedCrossingsMatchGAMEEXE_498C20(t *testing.T) {
 	sight := new(clientSight)
 	for _, vertex := range []image.Point{image.Pt(8, 8), image.Pt(44, 8), image.Pt(44, 44), image.Pt(8, 44)} {
-		sight.appendSightVertex(vertex, 0, sightKindWall)
+		sight.appendSightVertex_496F64(vertex, 0, sightKindWall)
 	}
 	for _, tc := range []struct {
 		name       string
@@ -79,8 +79,8 @@ func TestSightSoftEdgeAcrossDirections(t *testing.T) {
 			}
 			r.SetPixBuffer(got)
 			client := &Client{r: r}
-			client.Sight.appendSightVertex(origin, 0, sightKindSoftEdge)
-			client.Sight.appendSightVertex(origin.Add(tc.delta), 0, sightKindWall)
+			client.Sight.appendSightVertex_496F64(origin, 0, sightKindSoftEdge)
+			client.Sight.appendSightVertex_496F64(origin.Add(tc.delta), 0, sightKindWall)
 			client.DrawSightEdges_498AE0()
 
 			r.SetPixBuffer(want)

@@ -2,11 +2,14 @@ package server
 
 import (
 	"image"
+	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const MapSize = WallGridSize * common.GridStep
@@ -595,25 +598,43 @@ func TraceIntersectsEdge_427980(segment, edge types.Rectf) bool {
 	return true
 }
 
-func IntersectLines(first, second types.Rectf) (intersection types.Pointf, _ bool) {
+// IntersectLines returns the line intersection when the ordered segments have
+// overlapping bounds. GAME.EXE 0x497180, PE32 file offset 0x097180.
+func IntersectLines(first, second types.Rectf) (types.Pointf, bool) {
 	firstBounds := first.Canon()
 	secondBounds := second.Canon()
 	if firstBounds.Max.X < secondBounds.Min.X || firstBounds.Min.X > secondBounds.Max.X ||
 		firstBounds.Max.Y < secondBounds.Min.Y || firstBounds.Min.Y > secondBounds.Max.Y {
-		return intersection, false
+		return types.Pointf{}, false
 	}
-	firstDX := first.Max.X - first.Min.X
-	firstDY := first.Max.Y - first.Min.Y
-	secondDX := second.Max.X - second.Min.X
-	secondDY := second.Max.Y - second.Min.Y
-	startDeltaX := second.Min.X - first.Min.X
-	startDeltaY := second.Min.Y - first.Min.Y
-	determinant := secondDX*firstDY - secondDY*firstDX
-	secondOffsetNumerator := startDeltaY*firstDX - startDeltaX*firstDY
-	if determinant == 0.0 {
-		return intersection, false
+	return intersectOverlappingLines_4278B0(first, second)
+}
+
+// intersectOverlappingLines_4278B0 uses the x87 stores of the original line
+// solver at PE32 file offset 0x0278B0. The start Y delta stays in the x87
+// register, as does the determinant for the zero and unordered test.
+func intersectOverlappingLines_4278B0(first, second types.Rectf) (types.Pointf, bool) {
+	storedDelta := func(end, start float32) float64 {
+		delta := legacycrt.Add53TowardZero(float64(end), -float64(start))
+		return float64(legacycrt.Float32TowardZero(delta))
 	}
-	intersection.X = secondOffsetNumerator*secondDX/determinant + second.Min.X
-	intersection.Y = secondOffsetNumerator*secondDY/determinant + second.Min.Y
-	return intersection, true
+	firstDX := storedDelta(first.Max.X, first.Min.X)
+	firstDY := storedDelta(first.Max.Y, first.Min.Y)
+	secondDX := storedDelta(second.Max.X, second.Min.X)
+	secondDY := storedDelta(second.Max.Y, second.Min.Y)
+	startDeltaX := storedDelta(second.Min.X, first.Min.X)
+	startDeltaY := legacycrt.Add53TowardZero(float64(second.Min.Y), -float64(first.Min.Y))
+
+	numerator := legacycrt.Add53TowardZero(legacycrt.Mul53TowardZero(startDeltaY, firstDX), -startDeltaX*firstDY)
+	storedNumerator := float64(legacycrt.Float32TowardZero(numerator))
+	determinant := legacycrt.Add53TowardZero(secondDX*firstDY, -secondDY*firstDX)
+	if determinant == 0 || math.IsNaN(determinant) {
+		return types.Pointf{}, false
+	}
+	storedDeterminant := float64(legacycrt.Float32TowardZero(determinant))
+	coordinate := func(start float32, delta float64) float32 {
+		offset := legacycrt.Div53TowardZero(storedNumerator*delta, storedDeterminant)
+		return legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(start), offset))
+	}
+	return types.Pointf{X: coordinate(second.Min.X, secondDX), Y: coordinate(second.Min.Y, secondDY)}, true
 }

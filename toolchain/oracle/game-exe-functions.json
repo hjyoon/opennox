@@ -3500,11 +3500,74 @@
       "purpose": "Rebuilds the free list, clears the vertex and visible span counts at 006FD94C and 006FD948, computes the grid bounds, and stores the centered world viewpoint with vertical shake at 006FD938 and 006FD93C. PE32 file offset 0x96157."
     },
     {
+      "name": "projectSightSpan_49642C",
+      "address": "0x0049642C",
+      "size": 2741,
+      "sha256": "c5526475955c80c68bf2c2ad1c38996a878c4aeea5f061a5dbf2ecebe3bbb159",
+      "purpose": "Dispatches the resolved wall, viewport, door, circular and box spans. Selects the endpoint and visibility conventions for the source kind. PE32 file offset 0x09642C."
+    },
+    {
       "name": "trigTableAngle_4965A4",
       "address": "0x004965A4",
       "size": 46,
       "sha256": "a233d1c230d496c6d549c1bd64d1e6fb267469430eaad760870395a88d087b2a",
       "purpose": "Converts the inclusive sight endpoint from 75000 units per turn to 25736 fixed trigonometry units using a signed quotient. Subtracts three quarter turns for the top edge before the tangent lookup. PE32 file offset 0x965A4."
+    },
+    {
+      "name": "boxSightSegment_496C9A",
+      "address": "0x00496C9A",
+      "size": 278,
+      "sha256": "3409ae13a3becae300308e7e53f0b7e915aa548ab9b59c23830b5f7e5f0246db",
+      "purpose": "Selects one of the box sides or diagonals and stores the translated components as binary32. The jump table is at 00497160. PE32 file offset 0x096C9A."
+    },
+    {
+      "name": "sightPointToScreen_496EE1",
+      "address": "0x00496EE1",
+      "size": 117,
+      "sha256": "56ae4927c4d2847bbf765da67e4fc66637274e9812220e2bf1c17ca61559b33e",
+      "purpose": "Converts all four world coordinates with the signed DWORD x87 conversion at 00419A70, adds the signed viewport origin offset, and passes the result to 0057BA30. PE32 file offset 0x096EE1."
+    },
+    {
+      "name": "appendSightSegment_496F56",
+      "address": "0x00496F56",
+      "size": 98,
+      "sha256": "5fe6d04383404d149d70516c2d3071133d4f35b371f57db8ed5a22afae39d7b9",
+      "purpose": "Writes the two clipped endpoints, their source id and edge kinds to the parallel buffers and advances the signed vertex count. PE32 file offset 0x096F56."
+    },
+    {
+      "name": "appendSightVertex_496F64",
+      "address": "0x00496F64",
+      "size": 45,
+      "sha256": "433a4e8ba94a02a1929cb4dcc96254f6a9fcce7652362196b26fdc1bc299519d",
+      "purpose": "Writes one screen point to 006FA438, its source id to 006FC938, and its edge kind to 006FC538 before advancing 006FD94C. PE32 file offset 0x096F64."
+    },
+    {
+      "name": "markSoftSightEdges_496FE8",
+      "address": "0x00496FE8",
+      "size": 283,
+      "sha256": "777f0b20ef6725051d7b8b67353a87f1c562262de4c1b17f202665db51910631",
+      "purpose": "Classifies gaps using the endpoint kinds, source ids and four-pixel threshold, including the wall-to-door exception. PE32 file offset 0x096FE8."
+    },
+    {
+      "name": "sightSpanProjectionJumpTable_497124",
+      "address": "0x00497124",
+      "size": 60,
+      "sha256": "f318e88c095e6ced3147d41f13a778b35779f314c22c56947dbf657b1da46fd9",
+      "purpose": "Fifteen code destinations indexed by the resolved span kind. PE32 file offset 0x097124."
+    },
+    {
+      "name": "sightBoxProjectionJumpTable_497160",
+      "address": "0x00497160",
+      "size": 28,
+      "sha256": "c66c809c4096604705ac6c157138be29dc9ad73bdc151fd3336fcb80a1c3717d",
+      "purpose": "Seven code destinations indexed by box span kind minus eight. PE32 file offset 0x097160."
+    },
+    {
+      "name": "IntersectLines_497180",
+      "address": "0x00497180",
+      "size": 224,
+      "sha256": "0a6ad05ab235e8047727585ff336ea4d89d6938891c10f52ff57296a2dc2b704",
+      "purpose": "Tests the ordered segments for inclusive overlap of their axis-aligned bounds before calling 004278B0. PE32 file offset 0x097180."
     },
     {
       "name": "addDoorOccluder_4974B0",
@@ -3659,6 +3722,13 @@
       "size": 60,
       "sha256": "8382091c5ef42f4b18e3bcd7f919c14f4086e138a33dd277b16a00a2e1679794",
       "purpose": "Splits the incoming record around the nearer or equally distant visible interval and queues the upper fragment. PE32 file offset 0x98438."
+    },
+    {
+      "name": "mergeCollinearSightEdges_4989A0",
+      "address": "0x004989A0",
+      "size": 308,
+      "sha256": "1d9030b47549b5aa99ca8c3296dac60525bc122e49898fa16d4b28e6a849682f",
+      "purpose": "Compacts collinear vertices of the same edge kind and copies the last source id and point to the retained position. PE32 file offset 0x0989A0."
     },
     {
       "name": "original_mana_bomb_spawn_499520",
@@ -23443,6 +23513,13 @@
       "purpose": "the exact one-byte NOP following the 0057B850 rotated-box point test"
     },
     {
+      "name": "clipLineToRect_57BA30",
+      "address": "0x0057BA30",
+      "size": 400,
+      "sha256": "70a1a5fc5386480fe8f149232a59abac5dfdbe142f5ebd5f425c02a76669f446",
+      "purpose": "Clips the ordered screen endpoints to inclusive bounds in signed DWORD arithmetic. IMUL keeps the low DWORD of each interpolation product before signed IDIV. PE32 file offset 0x17BA30."
+    },
+    {
       "name": "decompressNXZ_57BC50",
       "address": "0x0057BC50",
       "size": 373,
@@ -23553,6 +23630,13 @@
       "size": 69,
       "sha256": "68d30fc475e613759156d9e073b57b7fe9e16297c3db6b8f7b84b7fad4c48ae0",
       "purpose": "Complete original5238A0 packet body excluding trailing NOPs: both actual419A90 conversions, opcodeA1, position-pointer forwarding and variant, with only523030 network service checked/stubbed. Four CW modes and39 input pairs retained."
+    },
+    {
+      "name": "intersectOverlappingLines_4278B0",
+      "address": "0x004278B0",
+      "size": 206,
+      "sha256": "7e51e1bf037b1b1ce0c8bc77333ebae4804ca1b1096a85df91cacf04be53a8c7",
+      "purpose": "Solves the intersection using the PE32 x87 control word. The start Y delta stays in the register for the numerator, and the zero or unordered test uses the retained determinant before division by its binary32 copy. PE32 file offset 0x0278B0."
     },
     {
       "name": "original_complete_point_segment_projection_427DF0",

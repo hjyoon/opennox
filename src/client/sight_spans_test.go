@@ -24,6 +24,16 @@ func TestSightSlopeTableMatchesGAMEEXE4CA860(t *testing.T) {
 	}
 }
 
+func TestSightClipPreservesSignedDWORDProducts(t *testing.T) {
+	// GAME.EXE 0057BA30 sees these endpoints after projecting a box edge.
+	// The product on the right boundary wraps before the signed division.
+	start, end := image.Pt(393582, -206009), image.Pt(1521, 338)
+	accepted := clipLineToRect_57BA30(&start, &end, image.Rect(0, 0, 1919, 1079))
+	if accepted != 1 || start != image.Pt(1919, 337) || end != image.Pt(1521, 338) {
+		t.Fatalf("clip returned %d, %v to %v, want 1, (1919,337) to (1521,338)", accepted, start, end)
+	}
+}
+
 func TestSightBoxOccluderRetainsOriginalMidpointPrecision(t *testing.T) {
 	c := new(clientSight)
 	c.sightViewCenter_6FD938 = image.Pt(3669, 2467)

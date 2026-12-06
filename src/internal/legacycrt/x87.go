@@ -28,6 +28,18 @@ func Mul53TowardZero(a, b float64) float64 {
 	return product
 }
 
+// Div53TowardZero divides two values with the same rounding mode.
+//
+//go:noinline
+func Div53TowardZero(numerator, denominator float64) float64 {
+	quotient := numerator / denominator
+	residual := math.FMA(-quotient, denominator, numerator)
+	if numerator > 0 && residual < 0 || numerator < 0 && residual > 0 {
+		return math.Nextafter(quotient, 0)
+	}
+	return quotient
+}
+
 // Float32TowardZero stores a binary64 value as binary32 in that rounding mode.
 //
 //go:noinline

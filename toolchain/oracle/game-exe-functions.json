@@ -3794,6 +3794,76 @@
       "purpose": "the exact fifteen NOP bytes separating NPC dialog open from the text preparation helper at 0047A020"
     },
     {
+      "name": "readAuxImageCatalog_47A270",
+      "address": "0x0047A270",
+      "size": 152,
+      "sha256": "08b0c7da0e4cfee31475d9c204bca520fe610588c8cf932be2fc7fd1cbb101a4",
+      "purpose": "Discovers the auxiliary directory tree, counts matching files and initializes the name catalogue and RGB conversion buffers. Go builds the catalogue when it first resolves a named external reference. PE32 file offset 0x07A270."
+    },
+    {
+      "name": "enumerateAuxImageDirectories_47A310",
+      "address": "0x0047A310",
+      "size": 831,
+      "sha256": "78ae16c4c23090ff54fad1e921d026eb67b03d2bad23e5e9c75a876ad76c82ff",
+      "purpose": "Collects auxiliary subdirectory paths in breadth-first order, skipping the two dot directory names. PE32 file offset 0x07A310."
+    },
+    {
+      "name": "enumerateAuxPCXFiles_47A650",
+      "address": "0x0047A650",
+      "size": 613,
+      "sha256": "543df4efa9429338ec0cf156250192cad3d172cfb2e04dd9a49f69dce93fcbe3",
+      "purpose": "Scans each directory for PCX files and initializes the directory and filename fields of each 0x150-byte PE32 entry. PE32 file offset 0x07A650."
+    },
+    {
+      "name": "resolveAuxImageByName_47A8C0",
+      "address": "0x0047A8C0",
+      "size": 151,
+      "sha256": "85d38a722e075d8a1552e53b41f260d8f374c9e4fbd246b26440d4a9d570da33",
+      "purpose": "Matches the first filename case-insensitively and caches its first successful image conversion in the entry at offset 0x144. PE32 file offset 0x07A8C0."
+    },
+    {
+      "name": "loadAuxImage_47A960",
+      "address": "0x0047A960",
+      "size": 991,
+      "sha256": "6fb3f385eef8971ac277701fb9824ec954c7271d89f79e08ac14476a67937cd3",
+      "purpose": "Opens the source PCX and applicable optional alpha and material masks, selects the tile or sprite encoder, and marks the image type with the separate-storage bit. PE32 file offset 0x07A960."
+    },
+    {
+      "name": "encodeAuxFloorTexture_47AD60",
+      "address": "0x0047AD60",
+      "size": 455,
+      "sha256": "18236d73e7fc7826d819b4751ba05de5ae0a0d14a53dc37651c1c66b1e0397e4",
+      "purpose": "Requires a 46 by 46 PCX and packs the visible diamond scanlines into RGB555 for the normal 16-bit renderer. PE32 file offset 0x07AD60."
+    },
+    {
+      "name": "encodeAuxFloorEdge_47AF30",
+      "address": "0x0047AF30",
+      "size": 2234,
+      "sha256": "af28ae03bb464b2b32f19e59a78ea7cd8e4476218ef768b685e092e72940afe8",
+      "purpose": "Writes an inclusive scanline range and groups pixels into background, literal color and underlying floor texture commands. PE32 file offset 0x07AF30."
+    },
+    {
+      "name": "encodeAuxSprite_47B7F0",
+      "address": "0x0047B7F0",
+      "size": 6279,
+      "sha256": "0dad568469054a42edd7c329c960efee3d989b05c72c7d5ad2fbf964b6005f15",
+      "purpose": "Crops a sprite to pixels outside the top-left color tolerance and writes type-specific RGB555, alpha and material run commands. PE32 file offset 0x07B7F0."
+    },
+    {
+      "name": "mapAuxMaterialColors_47D090",
+      "address": "0x0047D090",
+      "size": 179,
+      "sha256": "66187d6dfd95054d675f6ac6228a57e650e3ac60467b562db97f168b7b96ce3e",
+      "purpose": "Maps seven exact RGB keys in a companion material PCX to the material indices in the sprite commands. PE32 file offset 0x07D090."
+    },
+    {
+      "name": "freeAuxImageCatalog_47D150",
+      "address": "0x0047D150",
+      "size": 161,
+      "sha256": "877507d40b40c3e45130ba93a770142c57e69ab747061e0a00c496400df40198",
+      "purpose": "Releases cached auxiliary images and the original shared PCX conversion buffers. PE32 file offset 0x07D150."
+    },
+    {
       "name": "nox_input_mouseInit_47D8D0",
       "address": "0x0047D8D0",
       "size": 411,
@@ -7208,6 +7278,48 @@
       "size": 67,
       "sha256": "f37016ee84fad2722ef62b6076ab045b7c9f0c8e113c23bdb8cfd042c5edc3af",
       "purpose": "Checks whether an ordered screen range intersects any inclusive visible span on the requested sight row. PE32 file offset 0x0C5630."
+    },
+    {
+      "name": "decodeAuxPCX_4C57C0",
+      "address": "0x004C57C0",
+      "size": 131,
+      "sha256": "e632c5bbd5548d952c2060568b84de7ab3c2d0f9412bbfce2bacaf01fbc49490",
+      "purpose": "Reads the PCX header and dispatches to planar RGB or indexed-palette decoding before returning the image dimensions. PE32 file offset 0x0C57C0."
+    },
+    {
+      "name": "readAuxPCXHeader_4C5850",
+      "address": "0x004C5850",
+      "size": 513,
+      "sha256": "ceeab0299bc701ec1a012539e2544b29ce3954f4e1e39406931aacf48374c36f",
+      "purpose": "Checks version five RLE with eight bits per plane, zero origin, dimensions up to 640, and one or three planes. PE32 file offset 0x0C5850."
+    },
+    {
+      "name": "readAuxPCXRGBPlanes_4C5A60",
+      "address": "0x004C5A60",
+      "size": 285,
+      "sha256": "e54ae098462939007c219939e79b3d8222b6b5f8285f618715fc982fdae6afd9",
+      "purpose": "Decodes red, green and blue planes per scanline using the stored plane stride. PE32 file offset 0x0C5A60."
+    },
+    {
+      "name": "decodeAuxPCXRun_4C5B80",
+      "address": "0x004C5B80",
+      "size": 182,
+      "sha256": "3ad7e8a676dd872caf1ab766f773baa43a8d6e027cdd09aa0f5807728d1e5d42",
+      "purpose": "Decodes a PCX literal or run and preserves the unconsumed bytes when a run meets a plane boundary. PE32 file offset 0x0C5B80."
+    },
+    {
+      "name": "readAuxPCXPalette_4C5CB0",
+      "address": "0x004C5CB0",
+      "size": 102,
+      "sha256": "197ee02e3ffece114fde866e042d49fecd8fb428c583daa50633bc3a3181933c",
+      "purpose": "Seeks to the 769-byte indexed palette trailer and validates its marker before reading 256 RGB entries. PE32 file offset 0x0C5CB0."
+    },
+    {
+      "name": "readAuxPCXIndexedPixels_4C5D20",
+      "address": "0x004C5D20",
+      "size": 396,
+      "sha256": "06935636b704008884f2accc18243c7e15e2ac2b0b67a167f58a9ff8d5400fb4",
+      "purpose": "Decodes indices and writes the corresponding red, green and blue bytes from the palette. PE32 file offset 0x0C5D20."
     },
     {
       "name": "receiveClientInform_4C9BF0",
@@ -30417,6 +30529,20 @@
       "purpose": "NUL-terminated GreenBubbleParticle particle type name passed to the thing lookup at 00475117. PE32 file offset 0x1ABCF8."
     },
     {
+      "name": "auxMaterialKeys_5AC858",
+      "address": "0x005AC858",
+      "size": 21,
+      "sha256": "8b1cfaca267dbafb58efa39a9f5b5cc2dfe716b788b97fd6284a072828dacc69",
+      "purpose": "Seven exact RGB triplets for auxiliary material-mask indices. PE32 file offset 0x1AC858."
+    },
+    {
+      "name": "auxImageDirectory_5AC870",
+      "address": "0x005AC870",
+      "size": 7,
+      "sha256": "50f061e647c9dc566d320f5679206505582c5a4b8dadc16dc388329712a554da",
+      "purpose": "Null-terminated auxiliary image directory used by the catalogue initializer. PE32 file offset 0x1AC870."
+    },
+    {
       "name": "original_linear_orb_square_root_table_5AD134",
       "address": "0x005AD134",
       "size": 256,
@@ -34818,6 +34944,22 @@
       "size": 24,
       "sha256": "a019701d611261358efce90714e244cade94243e20bfa10af14b48e509555991",
       "purpose": "Six executable jump destinations for the closed, Quest, combined, teams, top-three and Westwood views. PE32 file offset 0x0704EC.",
+      "executable_section": true
+    },
+    {
+      "name": "auxImageTypeDispatch_47AD40",
+      "address": "0x0047AD40",
+      "size": 28,
+      "sha256": "31205cd0ec2d0d16d6c7cad3433921b5c60cfb950a80de5472587042738e5b50",
+      "purpose": "Seven destinations for color tiles, edge masks, unsupported kind two, and four sprite formats. PE32 file offset 0x07AD40.",
+      "executable_section": true
+    },
+    {
+      "name": "auxSpriteRunDispatch_47D078",
+      "address": "0x0047D078",
+      "size": 16,
+      "sha256": "24d213a1415f56ee98498c591a21e1ee4c8c98aeaf12818c6d3518f6b4c6d501",
+      "purpose": "Four destinations for the color, material, alpha, and material-plus-alpha scanline encoders. PE32 file offset 0x07D078.",
       "executable_section": true
     },
     {

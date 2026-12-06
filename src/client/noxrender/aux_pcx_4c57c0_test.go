@@ -1,0 +1,74 @@
+package noxrender
+
+import (
+	"encoding/binary"
+	"image"
+	"os"
+	"path/filepath"
+	"testing"
+
+	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/noximage"
+)
+
+func TestAuxPCXPaletteAndImageLifetime(t *testing.T) {
+	const width, height = 4, 3
+	data := make([]byte, auxPCXHeaderSize)
+	copy(data, []byte{10, 5, 1, 8})
+	binary.LittleEndian.PutUint16(data[8:], width-1)
+	binary.LittleEndian.PutUint16(data[10:], height-1)
+	data[65] = 1
+	binary.LittleEndian.PutUint16(data[66:], width)
+	data = append(data,
+		0, 0, 0, 0,
+		0, 1, 2, 0,
+		0, 0, 0, 0,
+		0x0C,
+	)
+	palette := make([]byte, auxPCXPaletteSize)
+	copy(palette, []byte{255, 0, 255, 248, 0, 0, 0, 248, 0})
+	data = append(data, palette...)
+
+	root := t.TempDir()
+	group := filepath.Join(root, "sprites")
+	if err := os.Mkdir(group, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(group, "Flag.PCX"), data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	render := NewRender(nil, nil)
+	t.Cleanup(render.Part.Free)
+	bag := render.GetBag()
+	t.Cleanup(bag.Free)
+	bag.auxCatalog = readAuxImageCatalog_47A270(root)
+	bag.auxCatalogLoaded = true
+
+	sprite := bag.ImageRef(-1, auxColorSprite, "flag.pcx")
+	if sprite == nil || sprite.Type() != auxColorSprite|auxImageTypeFlag {
+		t.Fatal("indexed PCX did not produce an auxiliary sprite")
+	}
+	if bag.LoadExternalImage(auxAlphaSprite, "FLAG.PCX") != sprite {
+		t.Fatal("repeated lookup should share the original sprite")
+	}
+	frame := noximage.NewImage16(image.Rect(0, 0, width, height))
+	render.SetData(newRenderData(width, height))
+	render.SetPixBuffer(frame)
+	render.DrawImage16(sprite, image.Point{})
+	want := []uint16{0, uint16(noxcolor.RGB555Color(248, 0, 0)), uint16(noxcolor.RGB555Color(0, 248, 0)), 0}
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			var color uint16
+			if y == 1 {
+				color = want[x]
+			}
+			if got := frame.Pix[y*frame.Stride+x]; got != color {
+				t.Fatalf("pixel (%d,%d) has %04x, want %04x", x, y, got, color)
+			}
+		}
+	}
+	bag.Free()
+	if sprite.cdata != nil || len(bag.auxCatalog) != 0 {
+		t.Fatal("sprite data survived catalogue release")
+	}
+}

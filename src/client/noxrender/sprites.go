@@ -150,11 +150,11 @@ func (img *Image) bagPixdata() []byte { // nox_video_getImagePixdata_42FB30
 	if img.Type()&imageTypeMask == 7 {
 		return nil
 	}
-	if img.Type()&0x80 != 0 {
-		panic("unreachable")
-	}
 	if img.raw != nil {
 		return img.raw
+	}
+	if img.Type()&auxImageTypeFlag != 0 {
+		panic("unreachable")
 	}
 	data, err := img.bag.Raw()
 	if err != nil {
@@ -208,11 +208,13 @@ func (b *RenderSprites) ReadVideoBag() error {
 }
 
 type RenderSprites struct {
-	log            *slog.Logger
-	bag            *bag.File
-	byHandle       map[uintptr]*Image
-	byLegacyHandle map[uint32]ImageHandle
-	byIndex        []*Image
+	log              *slog.Logger
+	bag              *bag.File
+	byHandle         map[uintptr]*Image
+	byLegacyHandle   map[uint32]ImageHandle
+	byIndex          []*Image
+	auxCatalog       []auxImageEntry
+	auxCatalogLoaded bool
 
 	once    sync.Once
 	err     error
@@ -231,6 +233,7 @@ func (b *RenderSprites) Free() {
 	for _, img := range b.byIndex {
 		img.Free()
 	}
+	b.freeAuxImageCatalog_47D150()
 	if b.bag != nil {
 		_ = b.bag.Close()
 		b.bag = nil
@@ -348,12 +351,6 @@ func (b *RenderSprites) ImageRef(imageIndex int, externalType byte, externalName
 	}
 	log.Printf("ImageRef(%d, %d, %q)", imageIndex, int(externalType), externalName)
 	return b.LoadExternalImage(externalType, externalName)
-}
-
-func (b *RenderSprites) LoadExternalImage(typ byte, name string) *Image {
-	// TODO: this one is supposed to load PCX images from FS
-	//panic("TODO: read PCX from FS")
-	return nil
 }
 
 func (b *RenderSprites) openSpriteOverrides() error {

@@ -2,7 +2,6 @@ package opennox
 
 import (
 	"github.com/opennox/opennox/v1/client/noxrender"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -48,15 +47,5 @@ func freeVideoBag_42F4D0() {
 		alloc.FreePtr(ref.C())
 	}
 	imageResources_694868 = nil
-	freeAuxImageDecodeBuffer_47D150()
 	noxClient.r.Bag.Free()
-}
-
-func freeAuxImageDecodeBuffer_47D150() {
-	// GAME.EXE 0047A9E2 decodes an auxdir PCX image into the buffer at 006F6C68.
-	const auxImageDecodeBufferOffset_6F6C68 = 1189588
-	if bufferSlot := memmap.PtrPtr(0x5D4594, auxImageDecodeBufferOffset_6F6C68); *bufferSlot != nil {
-		alloc.FreePtr(*bufferSlot)
-		*bufferSlot = nil
-	}
 }

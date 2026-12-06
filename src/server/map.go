@@ -214,15 +214,15 @@ func (s *serverMap) RemoveObjectFromIndex(indexedObject *Object) {
 }
 
 func (s *serverMap) RegisterWaypointInMap_5179B0(wp *Waypoint) {
-	if wp.Flags&0x2 != 0 {
+	if wp.Flags&WaypointFlagInMapIndex != 0 {
 		return
 	}
 	pos := wp.Pos()
 	x := RoundCoord(pos.X)
 	y := RoundCoord(pos.Y)
-	wp.KeyX = uint16(int16(x))
-	wp.KeyY = uint16(int16(y))
-	wp.Flags |= 0x2
+	wp.BucketColumn = uint16(int16(x))
+	wp.BucketRow = uint16(int16(y))
+	wp.Flags |= WaypointFlagInMapIndex
 	wp.BucketPrev = nil
 	wp2 := s.bucketByPos[x][y].Waypoints
 	if wp2 != nil {
@@ -233,18 +233,18 @@ func (s *serverMap) RegisterWaypointInMap_5179B0(wp *Waypoint) {
 }
 
 func (s *serverMap) UnregisterWaypointFromMap_517A70(wp *Waypoint) {
-	if wp.Flags&0x2 == 0 {
+	if wp.Flags&WaypointFlagInMapIndex == 0 {
 		return
 	}
 	if wp2 := wp.BucketPrev; wp2 != nil {
 		wp2.BucketNext = wp.BucketNext
 	} else {
-		s.bucketByPos[wp.KeyX][wp.KeyY].Waypoints = wp.BucketNext
+		s.bucketByPos[wp.BucketColumn][wp.BucketRow].Waypoints = wp.BucketNext
 	}
 	if wp2 := wp.BucketNext; wp2 != nil {
 		wp2.BucketPrev = wp.BucketPrev
 	}
-	wp.Flags &= 0xFFFFFFFD
+	wp.Flags &^= WaypointFlagInMapIndex
 }
 
 // EachObjectInMapCell_517B70 walks the parts list of the clamped cell that contains pos.

@@ -11,14 +11,11 @@ func allocateMapgenWaypoint() *server.Waypoint {
 	ptr, _ := alloc.Calloc(1, unsafe.Sizeof(server.Waypoint{}))
 	wp := (*server.Waypoint)(ptr)
 	if wp != nil {
-		wp.Flags = 0x1000000
+		wp.Flags = server.WaypointFlagGenerated
 	}
 	return wp
 }
 
 func waypointNext579870(wp *server.Waypoint) *server.Waypoint {
-	if wp == nil {
-		return nil
-	}
-	return wp.WpNext
+	return wp.Next()
 }

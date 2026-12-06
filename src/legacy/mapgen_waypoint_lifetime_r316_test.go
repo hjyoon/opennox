@@ -25,7 +25,7 @@ func TestMapgenWaypointLifetime316TransferredCAllocation(t *testing.T) {
 	second.WorldPosition = types.Ptf(1109, 1000)
 	first.LinkCount, second.LinkCount = 1, 1
 	first.PendingLinkIndices[0], second.PendingLinkIndices[0] = 102, 101
-	first.Links[0].Ind, second.Links[0].Ind = 2, 2
+	first.Links[0].LinkFlags, second.Links[0].LinkFlags = 2, 2
 	s.StageWaypoint_579E90(first)
 	s.StageWaypoint_579E90(second)
 	s.WPs.RenumberAndLinkPendingWaypoints_579D20()
@@ -33,14 +33,14 @@ func TestMapgenWaypointLifetime316TransferredCAllocation(t *testing.T) {
 		t.Fatal("native generated-waypoint links did not resolve")
 	}
 	s.PublishPendingWaypoints_5799C0()
-	if s.WPs.Pending != nil || s.WPs.ByInd(int(first.Index)) != first || s.WPs.ByInd(int(second.Index)) != second {
+	if s.WPs.FirstPendingWaypoint_579890() != nil || s.WPs.ByInd(int(first.Index)) != first || s.WPs.ByInd(int(second.Index)) != second {
 		t.Fatal("generated waypoint publication changed identities")
 	}
 	if first.WorldPosition != types.Ptf(1079, 1000) || second.WorldPosition != types.Ptf(1109, 1000) {
 		t.Fatal("generated waypoint publication changed positions")
 	}
-	s.Nox_xxx_waypointDeleteAll_579DD0()
-	if s.WPs.List != nil || s.WPs.Pending != nil || s.WPs.teleportWaypointCount_83C804 != 0 {
+	s.DeleteMapWaypoints_579DD0()
+	if s.WPs.First() != nil || s.WPs.FirstPendingWaypoint_579890() != nil {
 		t.Fatal("generated waypoint teardown left a list")
 	}
 }
@@ -64,9 +64,9 @@ func TestMapgenWaypointLifetime316MixedAllocators(t *testing.T) {
 	if s.WPs.ByInd(41) != ordinary || s.WPs.ByInd(42) != generated {
 		t.Fatal("mixed waypoint identities changed")
 	}
-	s.Nox_xxx_waypointDeleteAll_579DD0()
+	s.DeleteMapWaypoints_579DD0()
 	// A second empty teardown must not retain or release either old pointer.
-	s.Nox_xxx_waypointDeleteAll_579DD0()
+	s.DeleteMapWaypoints_579DD0()
 }
 
 func TestMapgenWaypointNativeOwner316(t *testing.T) {
@@ -84,7 +84,7 @@ func TestMapgenWaypointNativeOwner316(t *testing.T) {
 
 	for _, publish := range []bool{false, true} {
 		wp := mapgenWaypointEntry316()
-		if wp == nil || wp.Flags != 0x1000000 || wp.WpNext != nil || wp.WpPrev != nil {
+		if wp == nil || wp.Flags != server.WaypointFlagGenerated || wp.WpNext != nil || wp.WpPrev != nil {
 			t.Fatal("waypoint entry did not return a clear prefab waypoint")
 		}
 		if publish {
@@ -95,7 +95,7 @@ func TestMapgenWaypointNativeOwner316(t *testing.T) {
 			if s.WPs.ByInd(42) != wp {
 				t.Fatal("publication replaced the native pointer")
 			}
-			s.Nox_xxx_waypointDeleteAll_579DD0()
+			s.DeleteMapWaypoints_579DD0()
 		} else {
 			game4SupportReleaseMemory(unsafe.Pointer(wp))
 		}

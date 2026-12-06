@@ -1283,7 +1283,7 @@ func (s *Server) clearDepartingMapServices_4D14DD() {
 	legacy.ResetMapFloorTiles_4D14DD()
 	legacy.ClearSecretWalls_410730()
 	s.Walls.ClearBreakable()
-	s.Nox_xxx_waypointDeleteAll_579DD0()
+	s.DeleteMapWaypoints_579DD0()
 	legacy.ResetMapCollisionHits_511840()
 	legacy.ClearObjectDecayQueue_5117B0()
 	s.springs.Reset()

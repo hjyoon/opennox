@@ -85,6 +85,6 @@ func nox_mapgen_adjust_waypoint_506260(bounds unsafe.Pointer, position *C.float2
 	if bounds == nil || position == nil {
 		return
 	}
-	pos := mapAdjustStagedWaypoint((*[8]int32)(bounds), types.Ptf(float32(position.field_0), float32(position.field_4)))
+	pos := adjustMapWaypointPosition_50651D((*[8]int32)(bounds), types.Ptf(float32(position.field_0), float32(position.field_4)))
 	position.field_0, position.field_4 = C.float(pos.X), C.float(pos.Y)
 }

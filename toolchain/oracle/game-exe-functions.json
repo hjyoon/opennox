@@ -9086,6 +9086,13 @@
       "purpose": "the exact thirteen NOP bytes before the private-message routine at 004DA2C0"
     },
     {
+      "name": "matchWaypointScriptName_4DA3F0",
+      "address": "0x004DA3F0",
+      "size": 252,
+      "sha256": "c6155d56eaacb09ab21b006f11b25d965544c7419d0f23cc01b5e8646cbf9c54",
+      "purpose": "Splits each name at the first colon, compares namespaces with the CRT ASCII case fold when both are present, and compares the remaining names byte for byte. PE32 file offset 0x0DA3F0."
+    },
+    {
       "name": "first_live_player_unit_4DA7C0",
       "address": "0x004DA7C0",
       "size": 42,
@@ -18816,6 +18823,41 @@
       "purpose": "read or write the version-four waypoint section, count the optional rectangle-filtered list, and serialize each fixed-width index, position, name, flags, and destination-index connection record"
     },
     {
+      "name": "writeMapWaypoints_5062A5",
+      "address": "0x005062A5",
+      "size": 386,
+      "sha256": "b27733f44af94e1c898c7a61a52a958039c1dc7759346daa25761534b18faf60",
+      "purpose": "Counts and writes published waypoints in list order with the optional map region and x87 qword-to-low-DWORD coordinate conversion. PE32 file offset 0x1062A5."
+    },
+    {
+      "name": "readMapWaypoints_506427",
+      "address": "0x00506427",
+      "size": 676,
+      "sha256": "f60d54414a283a25e2f11c8e11876b9c55a9b0938a14df15ee82cad5490c7a02",
+      "purpose": "Reads versioned waypoint records, applies region translation if requested, allocates a staging or pending waypoint and stores connection indices and masks. PE32 file offset 0x106427."
+    },
+    {
+      "name": "decodeLegacyWaypointCoordinates_50647D",
+      "address": "0x0050647D",
+      "size": 65,
+      "sha256": "4c72f51d301eb65664ded9342447ade1100952588fb23d213b50ed7c651acdb7",
+      "purpose": "Promotes the two unsigned DWORD coordinates to qwords and converts each to binary32 using the x87 store rounding mode. PE32 file offset 0x10647D."
+    },
+    {
+      "name": "adjustMapWaypointPosition_50651D",
+      "address": "0x0050651D",
+      "size": 94,
+      "sha256": "2de21b8e5d00cef0a4d43581e1b8fe730dcc64bfc7c976c5769b5198e0230efb",
+      "purpose": "Subtracts the signed wall-grid origin, adds the destination bounds and subtracts the binary32 origin bias before storing each axis. PE32 file offset 0x10651D."
+    },
+    {
+      "name": "copyMapWaypointName_5065C1",
+      "address": "0x005065C1",
+      "size": 42,
+      "sha256": "0b9e1a643277e329045a18dd22e9be3de0a99f3ab776d6033bc15500f4d41f45",
+      "purpose": "Copies the NUL-terminated waypoint script name in versions three and four. PE32 file offset 0x1065C1."
+    },
+    {
       "name": "nox_server_mapRWWaypoints_506260_padding",
       "address": "0x005066CB",
       "size": 5,
@@ -20741,6 +20783,27 @@
       "purpose": "the exact decoded direct rel32 call from the first external indexed-direction consumer to 00509E90"
     },
     {
+      "name": "scriptWaypointOn_5126D0",
+      "address": "0x005126D0",
+      "size": 28,
+      "sha256": "a3ca9bfd4e56751af614308ad99cab15ce8bb6c0f990df770a8bb53a42e257a8",
+      "purpose": "Pops a waypoint index, resolves the published waypoint and sets its enabled bit without changing other flags. PE32 file offset 0x1126D0."
+    },
+    {
+      "name": "scriptWaypointOff_512790",
+      "address": "0x00512790",
+      "size": 28,
+      "sha256": "217212ca2792db8c1a5338a2317324ee99b02f8a7afd0994abccc909cbefa56f",
+      "purpose": "Pops a waypoint index, resolves the published waypoint and clears its enabled bit. PE32 file offset 0x112790."
+    },
+    {
+      "name": "scriptWaypointToggle_512850",
+      "address": "0x00512850",
+      "size": 28,
+      "sha256": "044ca88ebba28400822e4e64ed5d57b33b02960449199a81921416bd1b24cf9a",
+      "purpose": "Pops a waypoint index and flips the enabled bit when the waypoint exists. PE32 file offset 0x112850."
+    },
+    {
       "name": "nox_xxx_scriptMonsterRoam_512930_call_512925",
       "address": "0x00512925",
       "size": 5,
@@ -20767,6 +20830,13 @@
       "size": 5,
       "sha256": "a1bd4f0776100620651ca97930b814cf63b1fe49e5201c665472fa7d559ccd2a",
       "purpose": "the sole stored absolute monster-roam callback entrypoint in the Wander server script registration path"
+    },
+    {
+      "name": "scriptIsWaypointOn_512CE0",
+      "address": "0x00512CE0",
+      "size": 58,
+      "sha256": "5ac70f613161f5359afbd501b187d63293d386679ffd369f51d79c253c40c33a",
+      "purpose": "Reports a non-null published waypoint's enabled bit to the script stack. PE32 file offset 0x112CE0."
     },
     {
       "name": "nox_xxx_buffApplyTo_4FF380_call_5133A2",
@@ -26985,6 +27055,13 @@
       "purpose": "Returns bit 15 to select static or dynamic drawable lookup. PE32 file offset 0x178B70."
     },
     {
+      "name": "firstPublishedWaypoint_579860",
+      "address": "0x00579860",
+      "size": 6,
+      "sha256": "0d41f9ddc75308736e82dd84cbf2ff7f860ba160585737478e4b05e3992cdf2e",
+      "purpose": "Reads the published waypoint head at 0083C7FC. PE32 file offset 0x179860."
+    },
+    {
       "name": "nox_xxx_waypointNext_579870",
       "address": "0x00579870",
       "size": 18,
@@ -26997,6 +27074,13 @@
       "size": 14,
       "sha256": "e2dac2a3e4166130a2801c775fbc9d722fbafd40c777e11c307e3e69c0feaffc",
       "purpose": "the exact fourteen NOP bytes separating the main waypoint iterator from pending-list head lookup at 00579890"
+    },
+    {
+      "name": "firstPendingWaypoint_579890",
+      "address": "0x00579890",
+      "size": 6,
+      "sha256": "d7e573b822e046a034b098f8894011c407deec736481910060aa01bbba0087a7",
+      "purpose": "Reads the pending waypoint head at 0083C800. PE32 file offset 0x179890."
     },
     {
       "name": "sub_5798A0",
@@ -27013,6 +27097,97 @@
       "purpose": "the exact fourteen NOP bytes separating the duplicate waypoint iterator from next-index calculation at 005798C0"
     },
     {
+      "name": "nextPublishedWaypointIndex_5798C0",
+      "address": "0x005798C0",
+      "size": 35,
+      "sha256": "526f138e9d4b402972dd5f423f4720fe7a3b45d197c290a7c7e376f474b22e61",
+      "purpose": "Finds the next waypoint index with unsigned DWORD comparisons and wrap. PE32 file offset 0x1798C0."
+    },
+    {
+      "name": "createPublishedWaypoint_5798F0",
+      "address": "0x005798F0",
+      "size": 114,
+      "sha256": "3a06d1e0a042c21ce903f117bf27dabdb4bfca9bf3155b22e2330b03ce2586c0",
+      "purpose": "Allocates an enabled waypoint and inserts it ahead of the published list, then registers it in the host map index. PE32 file offset 0x1798F0."
+    },
+    {
+      "name": "allocatePendingMapWaypoint_579970",
+      "address": "0x00579970",
+      "size": 68,
+      "sha256": "53cb5bba8c2762b9d158c5443bdd397a0bc2e10ad9b899d07d9716f5160659ad",
+      "purpose": "Allocates an enabled waypoint with its saved index and prepends it to the pending list. PE32 file offset 0x179970."
+    },
+    {
+      "name": "publishPendingWaypoints_5799C0",
+      "address": "0x005799C0",
+      "size": 97,
+      "sha256": "88d3d07e29e0f6883320c25da6ed96c584d7c12484bda9a0c096efefbe3b7f13",
+      "purpose": "Preserves each pending successor while prepending waypoints to the published list, then clears the pending head and rebuilds connection masks. PE32 file offset 0x1799C0."
+    },
+    {
+      "name": "rebuildWaypointLinkFlags_579A30",
+      "address": "0x00579A30",
+      "size": 147,
+      "sha256": "e183193684fb256c515d1399ca93f6292fe95c74337dc994f9b996fb31d3a7da",
+      "purpose": "Combines the masks of outgoing and incoming links for each published waypoint. PE32 file offset 0x179A30."
+    },
+    {
+      "name": "findWaypointNear_579AD0",
+      "address": "0x00579AD0",
+      "size": 84,
+      "sha256": "ace7df5ed0a6f0bc6fc1fb6ca4efbf27f1d875e08d2ac2d31c07484fa708d136",
+      "purpose": "Selects the next better waypoint within the squared radius of 100 using the x87 C0 result and a binary32 best-distance store. PE32 file offset 0x179AD0."
+    },
+    {
+      "name": "publishedWaypointByIndex_579C40",
+      "address": "0x00579C40",
+      "size": 30,
+      "sha256": "4ce50f77a609e4afcc35aed1a126068c1b5a6f792aaae54cab05598fa653dd0a",
+      "purpose": "Returns the first published waypoint with the requested index. PE32 file offset 0x179C40."
+    },
+    {
+      "name": "pendingWaypointByOriginalIndex_579C60",
+      "address": "0x00579C60",
+      "size": 31,
+      "sha256": "f5511c8e38b2deb48bc7e448a8a2d2cb2541b9d1b36311a8ca341f0a514d6290",
+      "purpose": "Resolves link destination indices against the pending waypoint original-index word. PE32 file offset 0x179C60."
+    },
+    {
+      "name": "pendingWaypointByIndex_579C80",
+      "address": "0x00579C80",
+      "size": 30,
+      "sha256": "23697fab346602ffdd4db028ef2d06d43c111b0d740a6d3ac746784c6d9a2b8f",
+      "purpose": "Searches current indices in the pending waypoint list. PE32 file offset 0x179C80."
+    },
+    {
+      "name": "resolvePendingWaypointLinks_579CA0",
+      "address": "0x00579CA0",
+      "size": 123,
+      "sha256": "9db7e478f0adf42d4fdd6bf4f504c1dc3d792f7efa3595e3a65576078e197d4a",
+      "purpose": "Copies every saved index to its original-index word, resolves slots in order and stops on the first missing destination. PE32 file offset 0x179CA0."
+    },
+    {
+      "name": "renumberGeneratedWaypointLinks_579D20",
+      "address": "0x00579D20",
+      "size": 164,
+      "sha256": "dfd9b76552ee2294e3963ad03f60948686aa979b2d5050b047e1d487a80bf828",
+      "purpose": "Assigns fresh indices to pending generated waypoints, then compacts resolved destination pointers while retaining per-slot masks. PE32 file offset 0x179D20."
+    },
+    {
+      "name": "deleteMapWaypoints_579DD0",
+      "address": "0x00579DD0",
+      "size": 89,
+      "sha256": "030acbe9b8ef4b31e1361cb747989c90456d55c026f9efa11b0578fa447ab2a3",
+      "purpose": "Unregisters and releases published waypoints, clears both heads and resets the teleport waypoint count. PE32 file offset 0x179DD0."
+    },
+    {
+      "name": "publishedWaypointByScriptName_579E30",
+      "address": "0x00579E30",
+      "size": 54,
+      "sha256": "ca966eea5f37907d69216afa8f8b15fbfe5949b6684bf47ebcb1458ed67d34ef",
+      "purpose": "Returns the first published waypoint accepted by the namespace-aware script name comparison. PE32 file offset 0x179E30."
+    },
+    {
       "name": "sub_579E70",
       "address": "0x00579E70",
       "size": 31,
@@ -27025,6 +27200,13 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "the exact one NOP byte separating waypoint allocation from grid insertion at 00579E90"
+    },
+    {
+      "name": "stageGeneratedWaypoint_579E90",
+      "address": "0x00579E90",
+      "size": 80,
+      "sha256": "ae5ce5b0559497eb97398e7f062b18a6c006813dae3c06f25ef9e0202af035ff",
+      "purpose": "Marks a generated waypoint, inserts it at the pending head and registers it in the host map index. PE32 file offset 0x179E90."
     },
     {
       "name": "sub_579EE0",
@@ -30338,6 +30520,13 @@
       "size": 4,
       "sha256": "61520755a61370ee9346120b2fecee07b12c873831eaa026b7349b588e70d466",
       "purpose": "binary32 34.0 half extent subtracted from and added to the 23-times Door tile centers by 004E8AC0"
+    },
+    {
+      "name": "waypointRegionOriginBias_583B8C",
+      "address": "0x00583B8C",
+      "size": 4,
+      "sha256": "aad5869a75fac25feb7a1947636f1b74a3908f9b8f47100aa43638ec958d24f9",
+      "purpose": "Original binary32 offset subtracted after translating each waypoint axis. PE32 file offset 0x183B8C."
     },
     {
       "name": "floor_brush_float32_583B94_r304_part1",
@@ -33733,6 +33922,34 @@
       "size": 11,
       "sha256": "c4d6c3b09c9330e54d947c368ea97fdff933aa7e4856fdde9e3ea949419c797b",
       "purpose": "the exact NUL-terminated TradeItems allocation-class name used by the original PE32 trade initializer"
+    },
+    {
+      "name": "nox_script_WaypointOn_5126D0_builtin_slot",
+      "address": "0x005C30D0",
+      "size": 4,
+      "sha256": "e091d477dbf7798e470587925f3047c3086951c32e5c715bd07b552cb3f5d3e1",
+      "purpose": "Original builtin table entry 17. PE32 file offset 0x1C30D0."
+    },
+    {
+      "name": "nox_script_WaypointOff_512790_builtin_slot",
+      "address": "0x005C30E0",
+      "size": 4,
+      "sha256": "7d2b5c4f82bcd09b764b431f113792dbd501ca20513bf051d644c2b356a1cf51",
+      "purpose": "Original builtin table entry 21. PE32 file offset 0x1C30E0."
+    },
+    {
+      "name": "nox_script_WaypointToggle_512850_builtin_slot",
+      "address": "0x005C30F0",
+      "size": 4,
+      "sha256": "4cd5f35c3766a203c1d1173fae97c5134fed044c4d5ad96ac40269b32841fdab",
+      "purpose": "Original builtin table entry 25. PE32 file offset 0x1C30F0."
+    },
+    {
+      "name": "nox_script_IsWaypointOn_512CE0_builtin_slot",
+      "address": "0x005C3134",
+      "size": 4,
+      "sha256": "9661eb3bf95ff0ae852f3d4b7ba1442829b93f6712bddd0878665cb0bd179f36",
+      "purpose": "Original builtin table entry 42. PE32 file offset 0x1C3134."
     },
     {
       "name": "nox_script_JournalDelete_515550_builtin_slot",

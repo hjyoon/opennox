@@ -7,6 +7,7 @@ import (
 	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -155,17 +156,21 @@ func FreeMapgenWallList503F40(freePayloads bool) {
 	mapStaging.wallHead = nil
 }
 
-func mapAdjustStagedWaypoint(bounds *[8]int32, pos types.Pointf) types.Pointf {
+// adjustMapWaypointPosition_50651D relocates the waypoint from the saved wall
+// origin. GAME.EXE PE32 file offset 0x10651D, with binary32 stores at 00506552
+// and 00506577.
+func adjustMapWaypointPosition_50651D(bounds *[8]int32, pos types.Pointf) types.Pointf {
 	sourceColumn := memmap.Int32(0x5D4594, mapWallOriginXOffset_689020)
 	sourceRow := memmap.Int32(0x5D4594, mapWallOriginYOffset_689024)
 	destinationBounds := mapWallRegionBounds_428170(bounds)
-	x := pos.X - float32(23*sourceColumn)
-	x = x + float32(destinationBounds[0])
-	x = x - 11
-	y := pos.Y - float32(23*sourceRow)
-	y = y + float32(destinationBounds[1])
-	y = y - 11
-	return types.Ptf(x, y)
+	adjust := func(value float32, sourceCell, destination int32) float32 {
+		const waypointOriginBias_583B8C = 11
+		offset := legacycrt.Add53TowardZero(float64(value), -float64(wall.GridStep*sourceCell))
+		offset = legacycrt.Add53TowardZero(offset, float64(destination))
+		offset = legacycrt.Add53TowardZero(offset, -waypointOriginBias_583B8C)
+		return legacycrt.Float32TowardZero(offset)
+	}
+	return types.Ptf(adjust(pos.X, sourceColumn, destinationBounds[0]), adjust(pos.Y, sourceRow, destinationBounds[1]))
 }
 
 func GetLoadedMapgenArchiveIndex_75AD8C() uint32 {

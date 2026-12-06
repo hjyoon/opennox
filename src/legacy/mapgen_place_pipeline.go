@@ -182,7 +182,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 			GetServer().S().WPs.RenumberAndLinkPendingWaypoints_579D20()
 		},
 		markPendingWaypoints: func() {
-			for wp := GetServer().S().WPs.Pending; wp != nil; wp = wp.WpNext {
+			for wp := GetServer().S().WPs.FirstPendingWaypoint_579890(); wp != nil; wp = wp.Next() {
 				wp.Flags |= 0x80000000
 			}
 		},
@@ -197,7 +197,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 			return GetServer().PublishStagedMapGroups_504720(uint32(delta[0]), uint32(delta[1])) != 0
 		},
 		clearWaypointTempIDs: func() {
-			for wp := GetServer().S().WPs.Pending; wp != nil; wp = wp.WpNext {
+			for wp := GetServer().S().WPs.FirstPendingWaypoint_579890(); wp != nil; wp = wp.Next() {
 				wp.OriginalIndex = 0
 			}
 		},

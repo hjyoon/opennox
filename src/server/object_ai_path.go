@@ -600,7 +600,7 @@ func (s *serverAIPaths) RebuildPathMapIndex_50AFA0() {
 		}
 	}
 	for wp := s.s.WPs.First(); wp != nil; wp = wp.WpNext {
-		if wp.HasAnyLinkFlag_579EE0(0x80) {
+		if wp.HasAnyLinkFlag_579EE0(WaypointLinkTeleport) {
 			x := aiPathGridCell50AFA0(wp.WorldPosition.X)
 			y := aiPathGridCell50AFA0(wp.WorldPosition.Y)
 			if cell := s.MapIndex(int(x), int(y)); cell != nil {

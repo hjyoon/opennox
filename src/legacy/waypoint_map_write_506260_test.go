@@ -10,6 +10,7 @@ import (
 
 	"github.com/opennox/libs/types"
 
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -25,7 +26,7 @@ func TestWaypointNext579870(t *testing.T) {
 	}
 }
 
-func readWaypointFixture506260(t *testing.T, data []byte, hooks mapWaypointReadHooks506260) error {
+func readWaypointFixture506260(t *testing.T, data []byte, hooks mapWaypointReadHooks_506427) error {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "waypoints-read.bin")
 	if err := os.WriteFile(path, data, 0o600); err != nil {
@@ -36,7 +37,7 @@ func readWaypointFixture506260(t *testing.T, data []byte, hooks mapWaypointReadH
 		t.Fatal(err)
 	}
 	defer cf.Close()
-	return mapReadWaypoints506260(cf, hooks)
+	return readMapWaypoints_506427(cf, hooks)
 }
 
 func TestMapReadWaypoints506260Version4(t *testing.T) {
@@ -49,7 +50,7 @@ func TestMapReadWaypoints506260Version4(t *testing.T) {
 		t.Fatal(err)
 	}
 	var allocated []*server.Waypoint
-	err = readWaypointFixture506260(t, data, mapWaypointReadHooks506260{
+	err = readWaypointFixture506260(t, data, mapWaypointReadHooks_506427{
 		adjust: func(pos types.Pointf) types.Pointf {
 			return types.Ptf(pos.X+10, pos.Y-20)
 		},
@@ -68,7 +69,7 @@ func TestMapReadWaypoints506260Version4(t *testing.T) {
 	wp := allocated[0]
 	if wp.Index != 0x11223344 || wp.WorldPosition != types.Ptf(11.5, -22.25) || wp.Name() != "start" ||
 		wp.Flags != 3 || wp.LinkCount != 1 || wp.PendingLinkIndices[0] != 22 || wp.Links[0].LinkFlags != 7 {
-		t.Fatalf("decoded waypoint = %+v name=%q field348=%d point=%+v", wp, wp.Name(), wp.PendingLinkIndices[0], wp.Links[0])
+		t.Fatalf("decoded waypoint = %+v name=%q savedLinkIndex=%d link=%+v", wp, wp.Name(), wp.PendingLinkIndices[0], wp.Links[0])
 	}
 }
 
@@ -83,7 +84,7 @@ func TestMapReadWaypoints506260LegacyVersion1(t *testing.T) {
 	binary.LittleEndian.PutUint32(data[22:26], 1)
 	binary.LittleEndian.PutUint32(data[26:30], 99)
 	var wp *server.Waypoint
-	err := readWaypointFixture506260(t, data, mapWaypointReadHooks506260{
+	err := readWaypointFixture506260(t, data, mapWaypointReadHooks_506427{
 		newWaypoint: func(index int, pos types.Pointf) *server.Waypoint {
 			wp = &server.Waypoint{Index: uint32(index), WorldPosition: pos}
 			return wp
@@ -98,6 +99,47 @@ func TestMapReadWaypoints506260LegacyVersion1(t *testing.T) {
 	}
 }
 
+func TestMapReadWaypoints506260LegacyCoordinatesAndName(t *testing.T) {
+	data, err := hex.DecodeString(
+		"03000100000007000000110000f0ffffffff" +
+			"0967617465007461696c0100000000000000",
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var point server.Waypoint
+	err = readWaypointFixture506260(t, data, mapWaypointReadHooks_506427{
+		newWaypoint: func(index int, pos types.Pointf) *server.Waypoint {
+			point.Index = uint32(index)
+			point.WorldPosition = pos
+			return &point
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const wantX, wantY uint32 = 0x4f700000, 0x4f7fffff
+	if x, y := math.Float32bits(point.WorldPosition.X), math.Float32bits(point.WorldPosition.Y); x != wantX || y != wantY {
+		t.Errorf("legacy position bits = %#x, %#x, want %#x, %#x", x, y, wantX, wantY)
+	}
+	if point.Name() != "gate" || point.NameBuf[5] != 0 {
+		t.Errorf("copied bytes beyond the on-wire name terminator: %x", point.NameBuf[:10])
+	}
+}
+
+func TestAdjustMapWaypointPosition50651DStoresEachAxisOnce(t *testing.T) {
+	oldColumn := memmap.Uint32(0x5D4594, mapWallOriginXOffset_689020)
+	oldRow := memmap.Uint32(0x5D4594, mapWallOriginYOffset_689024)
+	t.Cleanup(func() { SetMapWallOrigin_426A80(oldColumn, oldRow) })
+	SetMapWallOrigin_426A80(1, 0)
+
+	position := adjustMapWaypointPosition_50651D(&[8]int32{}, types.Ptf(8388609, -0.001))
+	const wantX, wantY uint32 = 0x4affffbe, 0xc1300418
+	if x, y := math.Float32bits(position.X), math.Float32bits(position.Y); x != wantX || y != wantY {
+		t.Fatalf("translated position bits = %#x, %#x, want %#x, %#x", x, y, wantX, wantY)
+	}
+}
+
 func TestMapReadWaypoints506260RejectsOversizedConnections(t *testing.T) {
 	data := make([]byte, 2+4+4+4+4+1+4+1)
 	binary.LittleEndian.PutUint16(data[0:2], 4)
@@ -107,7 +149,7 @@ func TestMapReadWaypoints506260RejectsOversizedConnections(t *testing.T) {
 	binary.LittleEndian.PutUint32(data[14:18], math.Float32bits(2))
 	// Byte 18 is the empty name, bytes 19..22 are flags, and byte 23 is count.
 	data[23] = 33
-	err := readWaypointFixture506260(t, data, mapWaypointReadHooks506260{
+	err := readWaypointFixture506260(t, data, mapWaypointReadHooks_506427{
 		newWaypoint: func(index int, pos types.Pointf) *server.Waypoint {
 			return &server.Waypoint{Index: uint32(index), WorldPosition: pos}
 		},
@@ -134,7 +176,7 @@ func TestMapWriteWaypoints506260(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := mapWriteWaypoints506260(cf, first, func(*server.Waypoint) bool { return true }); err != nil {
+	if err := writeMapWaypoints_5062A5(cf, first, func(*server.Waypoint) bool { return true }); err != nil {
 		t.Fatal(err)
 	}
 	if err := cf.Close(); err != nil {

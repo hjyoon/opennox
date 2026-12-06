@@ -9,10 +9,16 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
 )
 
-type mapWaypointReadHooks506260 struct {
+const (
+	mapWaypointCurrentVersion_506260  = 4
+	mapWaypointDefaultLinkMask_50665C = 2
+)
+
+type mapWaypointReadHooks_506427 struct {
 	adjust      func(types.Pointf) types.Pointf
 	newWaypoint func(int, types.Pointf) *server.Waypoint
 }
@@ -22,39 +28,44 @@ func Nox_server_mapRWWaypoints_506260(cf *cryptfile.CryptFile, region unsafe.Poi
 		return fmt.Errorf("%s: nil crypt file", caller(0))
 	}
 	if !cf.ReadOnly() {
-		return mapWriteWaypoints506260(cf, GetServer().S().WPs.First(), func(wp *server.Waypoint) bool {
+		return writeMapWaypoints_5062A5(cf, GetServer().S().WPs.First(), func(waypoint *server.Waypoint) bool {
 			if region == nil {
 				return true
 			}
-			return mapWallRegionContains_427F30(int32(wp.WorldPosition.X), int32(wp.WorldPosition.Y), (*[8]int32)(region))
+			worldX := server.X87TruncateSignedQwordLow_566DCC(float64(waypoint.WorldPosition.X))
+			worldY := server.X87TruncateSignedQwordLow_566DCC(float64(waypoint.WorldPosition.Y))
+			return mapWallRegionContains_427F30(worldX, worldY, (*[8]int32)(region))
 		})
 	}
-	hooks := mapWaypointReadHooks506260{
-		newWaypoint: func(ind int, pos types.Pointf) *server.Waypoint {
+	hooks := mapWaypointReadHooks_506427{
+		newWaypoint: func(waypointIndex int, pos types.Pointf) *server.Waypoint {
 			if noxflags.HasGame(noxflags.GameMapGeneration) {
-				if node := mapStageWaypoint(int32(ind), pos); node != nil {
+				if node := mapStageWaypoint(int32(waypointIndex), pos); node != nil {
 					return node.waypoint
 				}
 				return nil
 			}
-			return GetServer().S().WPs.AllocatePendingWaypoint_579970(ind, pos)
+			return GetServer().S().WPs.AllocatePendingWaypoint_579970(waypointIndex, pos)
 		},
 	}
 	if region != nil {
 		hooks.adjust = func(pos types.Pointf) types.Pointf {
-			return mapAdjustStagedWaypoint((*[8]int32)(region), pos)
+			return adjustMapWaypointPosition_50651D((*[8]int32)(region), pos)
 		}
 	}
-	return mapReadWaypoints506260(cf, hooks)
+	return readMapWaypoints_506427(cf, hooks)
 }
 
-func mapReadWaypoints506260(cf *cryptfile.CryptFile, hooks mapWaypointReadHooks506260) error {
-	version, err := cf.ReadU16()
+// readMapWaypoints_506427 decodes the versioned waypoint section. GAME.EXE uses
+// PE32 file offset 0x106260 for the header and 0x106427 for the read branch.
+func readMapWaypoints_506427(cf *cryptfile.CryptFile, hooks mapWaypointReadHooks_506427) error {
+	wireVersion, err := cf.ReadU16()
 	if err != nil {
 		return err
 	}
-	if int16(version) > 4 {
-		return fmt.Errorf("unsupported waypoint section version: %d", version)
+	version := int16(wireVersion)
+	if version > mapWaypointCurrentVersion_506260 {
+		return fmt.Errorf("unsupported waypoint section version: %d", wireVersion)
 	}
 	count, err := cf.ReadU32()
 	if err != nil {
@@ -66,27 +77,29 @@ func mapReadWaypoints506260(cf *cryptfile.CryptFile, hooks mapWaypointReadHooks5
 	if hooks.newWaypoint == nil {
 		return fmt.Errorf("waypoint allocator is not configured")
 	}
-	for i := uint32(0); i < count; i++ {
-		index, err := cf.ReadU32()
+	for record := uint32(0); record < count; record++ {
+		waypointIndex, err := cf.ReadU32()
 		if err != nil {
 			return err
 		}
-		xbits, err := cf.ReadU32()
+		wireX, err := cf.ReadU32()
 		if err != nil {
 			return err
 		}
-		ybits, err := cf.ReadU32()
+		wireY, err := cf.ReadU32()
 		if err != nil {
 			return err
 		}
 		var pos types.Pointf
-		if int16(version) < 4 {
-			pos = types.Ptf(float32(xbits), float32(ybits))
+		if version < mapWaypointCurrentVersion_506260 {
+			// 00506497 and 005064B6 load unsigned DWORDs as qwords before
+			// storing binary32 toward zero.
+			pos = types.Ptf(legacycrt.Float32TowardZero(float64(wireX)), legacycrt.Float32TowardZero(float64(wireY)))
 		} else {
-			pos = types.Ptf(math.Float32frombits(xbits), math.Float32frombits(ybits))
+			pos = types.Ptf(math.Float32frombits(wireX), math.Float32frombits(wireY))
 		}
 		name := ""
-		if int16(version) >= 3 {
+		if version >= 3 {
 			name, err = cf.ReadString8()
 			if err != nil {
 				return err
@@ -95,89 +108,92 @@ func mapReadWaypoints506260(cf *cryptfile.CryptFile, hooks mapWaypointReadHooks5
 		if hooks.adjust != nil {
 			pos = hooks.adjust(pos)
 		}
-		wp := hooks.newWaypoint(int(index), pos)
-		if wp == nil {
-			return fmt.Errorf("cannot allocate waypoint %d", index)
+		waypoint := hooks.newWaypoint(int(waypointIndex), pos)
+		if waypoint == nil {
+			return fmt.Errorf("cannot allocate waypoint %d", waypointIndex)
 		}
-		wp.SetName(name)
-		wp.Flags, err = cf.ReadU32()
+		if version >= 3 {
+			waypoint.SetName(name)
+		}
+		waypoint.Flags, err = cf.ReadU32()
 		if err != nil {
 			return err
 		}
-		if int16(version) < 4 {
+		if version < mapWaypointCurrentVersion_506260 {
 			value, err := cf.ReadU32()
 			if err != nil {
 				return err
 			}
-			wp.LinkCount = byte(value)
+			waypoint.LinkCount = byte(value)
 		} else {
-			wp.LinkCount, err = cf.ReadU8()
+			waypoint.LinkCount, err = cf.ReadU8()
 			if err != nil {
 				return err
 			}
 		}
-		if int(wp.LinkCount) > len(wp.Links) {
-			return fmt.Errorf("waypoint %d has too many connections: %d", index, wp.LinkCount)
+		if int(waypoint.LinkCount) > len(waypoint.Links) {
+			return fmt.Errorf("waypoint %d has too many connections: %d", waypointIndex, waypoint.LinkCount)
 		}
-		for j := 0; j < int(wp.LinkCount); j++ {
-			wp.PendingLinkIndices[j], err = cf.ReadU32()
+		for slot := range waypoint.Links[:waypoint.LinkCount] {
+			waypoint.PendingLinkIndices[slot], err = cf.ReadU32()
 			if err != nil {
 				return err
 			}
-			if int16(version) >= 2 {
-				wp.Links[j].LinkFlags, err = cf.ReadU8()
+			if version >= 2 {
+				waypoint.Links[slot].LinkFlags, err = cf.ReadU8()
 				if err != nil {
 					return err
 				}
 			} else {
-				wp.Links[j].LinkFlags = 2
+				waypoint.Links[slot].LinkFlags = mapWaypointDefaultLinkMask_50665C
 			}
 		}
 	}
 	return nil
 }
 
-func mapWriteWaypoints506260(cf *cryptfile.CryptFile, first *server.Waypoint, accept func(*server.Waypoint) bool) error {
-	if err := cf.WriteU16(4); err != nil {
+// writeMapWaypoints_5062A5 saves version-four records in published list order.
+// GAME.EXE PE32 file offset 0x1062A5.
+func writeMapWaypoints_5062A5(cf *cryptfile.CryptFile, first *server.Waypoint, accept func(*server.Waypoint) bool) error {
+	if err := cf.WriteU16(mapWaypointCurrentVersion_506260); err != nil {
 		return err
 	}
 	var count uint32
-	for wp := first; wp != nil; wp = wp.WpNext {
-		if accept(wp) {
+	for waypoint := first; waypoint != nil; waypoint = waypoint.Next() {
+		if accept(waypoint) {
 			count++
 		}
 	}
 	if err := cf.WriteU32(count); err != nil {
 		return err
 	}
-	for wp := first; wp != nil; wp = wp.WpNext {
-		if !accept(wp) {
+	for waypoint := first; waypoint != nil; waypoint = waypoint.Next() {
+		if !accept(waypoint) {
 			continue
 		}
-		if err := cf.WriteU32(wp.Index); err != nil {
+		if err := cf.WriteU32(waypoint.Index); err != nil {
 			return err
 		}
-		if err := cf.WriteU32(math.Float32bits(wp.WorldPosition.X)); err != nil {
+		if err := cf.WriteU32(math.Float32bits(waypoint.WorldPosition.X)); err != nil {
 			return err
 		}
-		if err := cf.WriteU32(math.Float32bits(wp.WorldPosition.Y)); err != nil {
+		if err := cf.WriteU32(math.Float32bits(waypoint.WorldPosition.Y)); err != nil {
 			return err
 		}
-		if err := cf.WriteString8(wp.Name()); err != nil {
+		if err := cf.WriteString8(waypoint.Name()); err != nil {
 			return err
 		}
-		if err := cf.WriteU32(wp.Flags & 1); err != nil {
+		if err := cf.WriteU32(waypoint.Flags & server.WaypointFlagEnabled); err != nil {
 			return err
 		}
-		if err := cf.WriteU8(wp.LinkCount); err != nil {
+		if err := cf.WriteU8(waypoint.LinkCount); err != nil {
 			return err
 		}
-		for i := 0; i < int(wp.LinkCount); i++ {
-			point := &wp.Links[i]
-			if err := cf.WriteU32(point.Waypoint.Index); err != nil {
+		for _, link := range waypoint.Links[:waypoint.LinkCount] {
+			if err := cf.WriteU32(link.Waypoint.Index); err != nil {
 				return err
 			}
-			if err := cf.WriteU8(point.LinkFlags); err != nil {
+			if err := cf.WriteU8(link.LinkFlags); err != nil {
 				return err
 			}
 		}

@@ -13,7 +13,7 @@ func drawServerOptionsFrame(win *gui.Window, _ *gui.WindowData) int {
 	mouse := cli.GetMousePos()
 	pos, size := win.GlobalPos(), win.Size()
 	cli.R2().DrawRectFilledAlpha(int(int32(pos.X)), int(int32(pos.Y)+25), int(int32(size.X)), int(int32(size.Y)-25))
-	dismissServerOptionListOutside(serverOptionChild(serverWindows.options, 10120), mouse)
+	dismissServerOptionListOutside(serverOptionChild(serverWindows.options, serverOptionModeListID), mouse)
 	return 1
 }
 

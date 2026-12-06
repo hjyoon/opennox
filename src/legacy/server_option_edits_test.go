@@ -1,0 +1,162 @@
+package legacy
+
+import (
+	"encoding/json"
+	"image"
+	"os"
+	"path/filepath"
+	"testing"
+	"unsafe"
+
+	"github.com/opennox/libs/strman"
+	"golang.org/x/image/font"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
+)
+
+type serverOptionEditTestServer struct {
+	Server
+	world *server.Server
+}
+
+func (s serverOptionEditTestServer) S() *server.Server { return s.world }
+
+func useServerOptionEditTestStrings(t *testing.T, sm *strman.StringManager) {
+	t.Helper()
+	getServer := GetServer
+	world := server.New(nil, nil, sm)
+	GetServer = func() Server { return serverOptionEditTestServer{world: world} }
+	t.Cleanup(func() { GetServer = getServer })
+}
+
+func TestServerOptionResetWithNoSelectionKeepsMapListEmpty(t *testing.T) {
+	t.Chdir(t.TempDir())
+	useServerOptionEditTestStrings(t, strman.New())
+	gameFlags := noxflags.GetGame()
+	noxflags.UnsetGame(gameFlags)
+	noxflags.SetGame(noxflags.GameHost | noxflags.GameModeChat)
+	t.Cleanup(func() {
+		noxflags.UnsetGame(noxflags.GetGame())
+		noxflags.SetGame(gameFlags)
+	})
+	region, release := alloc.MakeHigh([]byte{}, 320)
+	t.Cleanup(release)
+	t.Cleanup(pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{Region: unsafe.Pointer(&region[0])}))
+	settings := (*server.Settings2)(selectGameSettingsRecord_4165D0(0))
+	settings.SetMapName("castle")
+	mapDir := filepath.Join("maps", "castle")
+	if err := os.MkdirAll(mapDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	rules := filepath.Join(mapDir, "user.rul")
+	if err := os.WriteFile(rules, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	g := gui.NewHigh(nil)
+	t.Cleanup(g.DestroyAll)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 100, nil)
+	previousRoot, previousChildren, previousName := serverWindows.options, serverOptionChildren, serverOptionsNameEntry_6D3D84
+	serverWindows.options, serverOptionsNameEntry_6D3D84 = root, nil
+	t.Cleanup(func() {
+		serverWindows.options, serverOptionChildren, serverOptionsNameEntry_6D3D84 = previousRoot, previousChildren, previousName
+	})
+	children := serverOptionWindowChildren{}
+	for _, id := range []uint{10121, 10118, 10117, 10122} {
+		g.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 10, 10, nil).SetID(id)
+	}
+	list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 0, 0, 50, 40,
+		&gui.WindowData{Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Capacity: 4, LineHeight: 10})
+	children.mapList_6D3D74 = list
+	serverOptionChildren = children
+	oldDirty := ServerOptionsDirty_459D60()
+	oldInternet := internetGameFlag_85B7B0
+	SetServerOptionsDirty_459D50(0)
+	internetGameFlag_85B7B0 = 0
+	spellMask := memmap.PtrT[server.Settings3](0x5D4594, serverSpellFilterMaskOffset_6D3984)
+	weaponMask := memmap.PtrT[[4]byte](0x5D4594, serverWeaponFilterMaskOffset_6D3960)
+	armorMask := memmap.PtrUint32(0x5D4594, serverArmorFilterMaskOffset_6D3964)
+	oldSpells, oldWeapons, oldArmor := *spellMask, *weaponMask, *armorMask
+	t.Cleanup(func() {
+		SetServerOptionsDirty_459D50(oldDirty)
+		internetGameFlag_85B7B0 = oldInternet
+		*spellMask, *weaponMask, *armorMask = oldSpells, oldWeapons, oldArmor
+	})
+
+	resetSelectedServerMapRules_459700()
+	if count := (*gui.ScrollListBoxData)(list.WidgetData).ItemCount; count != 0 {
+		t.Fatalf("rule reset inserted %d rows without a selected map row", count)
+	}
+	if _, err := os.Stat(rules); !os.IsNotExist(err) {
+		t.Fatalf("user rules after reset: %v", err)
+	}
+	if settings.AllowedSpellMask.Words[1] != 0xffffffff || ServerOptionsDirty_459D60() != 1 {
+		t.Fatal("rule reset did not restore the allowance mask and mark options dirty")
+	}
+}
+
+type serverOptionModeTestClient struct{ Client }
+
+func (serverOptionModeTestClient) R2() Render2 { return serverOptionModeTestRender{} }
+
+type serverOptionModeTestRender struct{ Render2 }
+
+func (serverOptionModeTestRender) GetFonts() *noxrender.RenderFonts {
+	return new(noxrender.RenderFonts)
+}
+func (serverOptionModeTestRender) FontHeight(font.Face) int { return 11 }
+func (serverOptionModeTestRender) GetStringSizeWrapped(_ font.Face, title string, _ int) image.Point {
+	return image.Pt(7*len(title), 11)
+}
+
+func TestServerOptionModeListMeasuresHiddenQuestTitle(t *testing.T) {
+	const questTitle = "Quest has the widest localized text"
+	var entries []map[string]any
+	for _, mode := range serverOptionModeChoices_5A6A80 {
+		key, title := mode.localizationKey, "Mode"
+		if mode.gameModeFlag == noxflags.GameModeQuest {
+			title = questTitle
+		}
+		if key != "Noxworld.c:Chat" {
+			key = "guiserv.c:" + key
+		}
+		entries = append(entries, map[string]any{"id": key, "vals": []map[string]string{{"str": title}}})
+	}
+	smf, err := json.Marshal(map[string]any{"entries": entries})
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(t.TempDir(), "strings.json")
+	if err := os.WriteFile(file, smf, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	sm := strman.New()
+	if err := sm.ReadJSON(file); err != nil {
+		t.Fatal(err)
+	}
+	useServerOptionEditTestStrings(t, sm)
+	previousClient, previousRoot := GetClient, serverWindows.options
+	GetClient = func() Client { return serverOptionModeTestClient{} }
+	t.Cleanup(func() { GetClient, serverWindows.options = previousClient, previousRoot })
+
+	g := gui.NewHigh(nil)
+	t.Cleanup(g.DestroyAll)
+	root := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 300, 100, nil)
+	serverWindows.options = root
+	list := gui.NewScrollListBoxRaw(g, root, gui.StatusEnabled, 20, 8, 110, 33,
+		&gui.WindowData{Style: gui.StyleScrollListBox}, &gui.ScrollListBoxData{Capacity: 8, LineHeight: 11})
+	list.SetID(serverOptionModeListID)
+	sizeServerOptionModeList_457A10()
+	fillServerOptionModeList_4596A0()
+	if size := list.Size(); size != image.Pt(7*len(questTitle)+7, 74) || list.EndPos.X != 130 {
+		t.Fatalf("mode list size %v, right edge %d", size, list.EndPos.X)
+	}
+	if count := (*gui.ScrollListBoxData)(list.WidgetData).ItemCount; count != 6 {
+		t.Fatalf("mode list displays %d rows", count)
+	}
+}

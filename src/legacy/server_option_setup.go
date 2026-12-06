@@ -17,9 +17,11 @@ func serverOptionIntText(win *gui.Window, value int32, sentinel uintptr) uintptr
 	return serverOptionText(win, gui.EventEntrySetText, unsafe.Pointer(&text[0]), sentinel)
 }
 
-func applyServerOptionLimits(settings *server.Settings2) int32 {
-	serverOptionIntText(serverOptionChildren.lessonLimit, int32(settings.ScoreLimit), 0)
-	return int32(serverOptionIntText(serverOptionChildren.timeLimit, int32(settings.TimeLimitMinutes), 0))
+// applyServerOptionLimits_457460 displays the score and time limits from PE32
+// settings offsets 0x36 and 0x38. GAME.EXE PE32 file offset 0x57460.
+func applyServerOptionLimits_457460(settings *server.Settings2) int32 {
+	serverOptionIntText(serverOptionChildren.scoreLimitEntry_6D3D88, int32(settings.ScoreLimit), 0)
+	return int32(serverOptionIntText(serverOptionChildren.timeLimitEntry_6D3D8C, int32(settings.TimeLimitMinutes), 0))
 }
 
 func enableServerOptionRange(root *gui.Window, first, last uint, enabled bool) {
@@ -28,14 +30,16 @@ func enableServerOptionRange(root *gui.Window, first, last uint, enabled bool) {
 	}
 }
 
-func refreshServerOptionControls(input *server.Settings2) int32 {
+// refreshServerOptionControls_457B60 loads the settings into the host or
+// remote client controls. GAME.EXE PE32 file offset 0x57B60.
+func refreshServerOptionControls_457B60(input *server.Settings2) int32 {
 	name, free := alloc.Make([]uint16{}, 100)
 	defer free()
 	copyLegacyCString(name, (*byte)(serverNamePtr_40A4C0()))
 	serverOptionText(serverOptionsNameEntry_6D3D84, gui.EventEntrySetText, unsafe.Pointer(&name[0]), 0)
 	updateServerTeamCountLabel_459CD0()
 	root := serverWindows.options
-	id := uint(10119)
+	id := uint(serverOptionModeButtonID)
 	if noxflags.HasGame(noxflags.GameModeChat) {
 		id = 10122
 	}
@@ -67,19 +71,19 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 			data = input
 			rebuildServerOptionMapList_458230(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
 		}
-		serverOptionIntText(serverOptionChildren.lessonLimit, int32(uint16(gameModeScoreLimit_40A020(int16(data.GameFlags)))), 0)
-		serverOptionIntText(serverOptionChildren.timeLimit, int32(gameModeTimeLimitMinutes_40A180(int16(data.GameFlags))), 0)
+		serverOptionIntText(serverOptionChildren.scoreLimitEntry_6D3D88, int32(uint16(gameModeScoreLimit_40A020(int16(data.GameFlags)))), 0)
+		serverOptionIntText(serverOptionChildren.timeLimitEntry_6D3D8C, int32(gameModeTimeLimitMinutes_40A180(int16(data.GameFlags))), 0)
 		updateServerSettingsLabels_4580E0(alloc.InternCString(data.MapName()))
 	} else {
 		serverOptionChild(root, 10161).SetEnabled(false)
 		serverOptionChildren.generalGameOptionsPanel_6D3D9C.SetEnabled(false)
 		serverOptionChildren.generalGameOptionsPanel_6D3D9C.Flags |= 8
 		serverOptionChildren.matchSettingsPanel_6D3D7C.SetEnabled(true)
-		enableServerOptionRange(serverOptionChildren.matchSettingsPanel_6D3D7C, 10134, 10135, false)
-		serverOptionChild(root, 10141).Hide()
+		enableServerOptionRange(serverOptionChildren.matchSettingsPanel_6D3D7C, serverOptionScoreLimitID, serverOptionTimeLimitID, false)
+		serverOptionChild(root, serverOptionResetRulesButtonID).Hide()
 		data = input
 		rebuildServerOptionMapList_458230(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
-		applyServerOptionLimits(data)
+		applyServerOptionLimits_457460(data)
 	}
 	if noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
 		serverOptionChild(pane, 10331).DrawData().StateFlags |= 4
@@ -87,27 +91,33 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 	if noxflags.HasGamePlay(noxflags.GameplayTeamDamage) {
 		serverOptionChild(pane, 10333).DrawData().StateFlags |= 4
 	}
-	setServerOptionModeCaption(serverOptionChild(root, 10119), noxflags.GameFlag(data.GameFlags), 0)
+	setServerOptionModeCaption(serverOptionChild(root, serverOptionModeButtonID), noxflags.GameFlag(data.GameFlags), 0)
 	applyServerOptionLabels_459880(data)
-	return showServerOptionQuestControls(int32(data.GameFlags >> 12 & 1))
+	return showServerOptionQuestControls_457F30(int32(data.GameFlags >> 12 & 1))
 }
 
 func setServerOptionModeCaption(win *gui.Window, mode noxflags.GameFlag, value uintptr) uintptr {
-	title := serverOptionModeTitle(mode)
-	result := serverOptionText(win, 16385, unsafe.Pointer(title), value)
-	win.TrackTextSources(nil, gui.TextSources{Caption: func() string {
-		return Nox_xxx_guiServerOptionsGetGametypeName_4573C0(mode)
-	}})
+	title := serverOptionModeTitle_4573C0(mode)
+	result := serverOptionText(win, gui.EventStaticTextSetText, unsafe.Pointer(title), value)
+	trackServerOptionModeCaption(win, mode)
 	return result
 }
 
-func showServerOptionQuestControls(value int32) int32 {
+func trackServerOptionModeCaption(win *gui.Window, mode noxflags.GameFlag) {
+	win.TrackTextSources(nil, gui.TextSources{Caption: func() string {
+		return Nox_xxx_guiServerOptionsGetGametypeName_4573C0(mode)
+	}})
+}
+
+// showServerOptionQuestControls_457F30 updates the limits, rule buttons and
+// map controls for Quest. GAME.EXE PE32 file offset 0x57F30.
+func showServerOptionQuestControls_457F30(value int32) int32 {
 	enabled := value != 1
 	controls := serverOptionChildren
 	serverOptionChild(controls.matchSettingsPanel_6D3D7C, 10152).SetEnabled(enabled)
-	serverOptionChild(controls.matchSettingsPanel_6D3D7C, 10141).SetEnabled(enabled)
-	controls.lessonLimit.SetEnabled(enabled)
-	controls.timeLimit.SetEnabled(enabled)
+	serverOptionChild(controls.matchSettingsPanel_6D3D7C, serverOptionResetRulesButtonID).SetEnabled(enabled)
+	controls.scoreLimitEntry_6D3D88.SetEnabled(enabled)
+	controls.timeLimitEntry_6D3D8C.SetEnabled(enabled)
 	root := serverWindows.options
 	if value == 1 {
 		if win := serverOptionChild(root, 10122); win != nil && !win.GetFlags().IsHidden() {
@@ -122,22 +132,21 @@ func showServerOptionQuestControls(value int32) int32 {
 	return 0
 }
 
-func sizeServerOptionModeList() {
-	win := serverOptionChild(serverWindows.options, 10120)
+// sizeServerOptionModeList_457A10 fits six displayed rows and measures every
+// title in the original table, including Quest. GAME.EXE PE32 offset 0x57A10.
+func sizeServerOptionModeList_457A10() {
+	win := serverOptionChild(serverWindows.options, serverOptionModeListID)
 	if win == nil {
 		return
 	}
 	render := GetClient().R2()
 	font := render.GetFonts().AsFont(win.DrawData().FontC())
-	var widest, count int
-	for _, mode := range serverOptionModes {
-		if mode.hidden {
-			continue
-		}
-		count++
+	var widest int
+	for _, mode := range serverOptionModeChoices_5A6A80 {
 		widest = max(widest, render.GetStringSizeWrapped(font, alloc.GoString16(mode.localizedTitle()), 0).X)
 	}
-	height := count*(render.FontHeight(font)+1) + 2
+	const displayedRows = 6
+	height := displayedRows*(render.FontHeight(font)+1) + 2
 	width := widest + 7
 	win.EndPos.Y = win.Off.Y + height
 	win.SizeVal.Y = height

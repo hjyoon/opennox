@@ -112,8 +112,8 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 		return (*nox_window)(win.C())
 	}
 	serverOptionsNameEntry_6D3D84 = asWindow(input([]uint16{'H', 'o', 's', 't', 0}))
-	serverOptionsChildren.lessonLimit = input([]uint16{'1', '2', 0})
-	serverOptionsChildren.timeLimit = input([]uint16{0})
+	serverOptionsChildren.scoreLimitEntry_6D3D88 = input([]uint16{'1', '2', 0})
+	serverOptionsChildren.timeLimitEntry_6D3D8C = input([]uint16{0})
 	mapText := wideWord([]uint16{'c', 'a', 's', 't', 'l', 'e', '\t', 'x', 0})
 	nineByteMapText := wideWord([]uint16{'a', 'u', 'd', 'i', 't', 'm', 'a', 'p', 's', '\t', 'x', 0})
 	noToken := wideWord([]uint16{'\t', '\t', 0})
@@ -131,7 +131,7 @@ func TestGame2ServerApply459AA0SignedSelection(t *testing.T) {
 		}
 		return nil
 	})
-	serverOptionsChildren.mapList = (*nox_window)(maps.C())
+	serverOptionsChildren.mapList_6D3D74 = (*nox_window)(maps.C())
 
 	for _, route := range []struct {
 		name  string

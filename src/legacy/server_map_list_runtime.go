@@ -86,7 +86,7 @@ func refreshServerOptionMapRowsText(list *gui.Window) {
 // rebuildServerOptionMapList_458230 restores the requested row after filtering
 // the catalog and optionally applies the selection. GAME.EXE offset 0x58230.
 func rebuildServerOptionMapList_458230(gameMode int32, currentMapName *byte, applySelection bool) {
-	list := serverOptionChildren.mapList
+	list := serverOptionChildren.mapList_6D3D74
 	serverOptionEvent(list, gui.EventListClear, 0, 0)
 	*memmap.PtrUint32(0x5D4594, serverOptionMapModeOffset_6D3DAC) = uint32(gameMode)
 	matched := false
@@ -156,16 +156,16 @@ func applyServerOptionLabels_459880(settings *server.Settings2) int32 {
 	if unlocked && noxflags.HasGame(noxflags.GameHost) &&
 		(mode&(noxflags.GameModeCTF|noxflags.GameModeElimination) != 0 ||
 			!noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder)) {
-		serverOptionChildren.lessonLimit.SetEnabled(true)
-		serverOptionChildren.timeLimit.SetEnabled(true)
+		serverOptionChildren.scoreLimitEntry_6D3D88.SetEnabled(true)
+		serverOptionChildren.timeLimitEntry_6D3D8C.SetEnabled(true)
 	}
-	serverOptionChildren.lessonLimit.SetLocalizedText(func() string {
+	serverOptionChildren.scoreLimitEntry_6D3D88.SetLocalizedText(func() string {
 		return alloc.GoString16(loadLocalizedString(labelKey, serverOptionsStringsFile))
 	})
 	updateServerSettingsLabels_4580E0(alloc.InternCString(settings.MapName()))
 	setServerOptionName_459A40(&settings.MapAndServerName[server.SettingsMapNameSize])
 	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
-		serverOptionChildren.mapPanel.SetEnabled(settings.NewGame == 0)
+		serverOptionChildren.mapListPanel_6D3D78.SetEnabled(settings.NewGame == 0)
 		serverOptionChildren.matchSettingsPanel_6D3D7C.SetEnabled(settings.NewGame == 0)
 	}
 	toggle := serverOptionChild(serverWindows.options, 10122)

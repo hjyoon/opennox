@@ -17,12 +17,12 @@ func init() {
 }
 
 type serverOptionsChildWindows struct {
-	mapList                        *nox_window
-	mapPanel                       *nox_window
+	mapList_6D3D74                 *nox_window
+	mapListPanel_6D3D78            *nox_window
 	matchSettingsPanel_6D3D7C      *nox_window
 	teamSettingsPanel_6D3D80       *nox_window
-	lessonLimit                    *nox_window
-	timeLimit                      *nox_window
+	scoreLimitEntry_6D3D88         *nox_window
+	timeLimitEntry_6D3D8C          *nox_window
 	gamePanel_6D3D90               *nox_window
 	accessTab                      *nox_window
 	playersTab                     *nox_window

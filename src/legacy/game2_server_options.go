@@ -19,7 +19,7 @@ func g2ServerMode(p *C.char) uint16 {
 
 //export sub_457460
 func sub_457460(p *C.nox_cgo_const_char) C.int {
-	return C.int(applyServerOptionLimits((*server.Settings2)(unsafe.Pointer(p))))
+	return C.int(applyServerOptionLimits_457460((*server.Settings2)(unsafe.Pointer(p))))
 }
 
 //export nox_xxx_guiServerOptionsTryHide_4574D0
@@ -29,12 +29,12 @@ func nox_xxx_guiServerOptionsTryHide_4574D0() C.int {
 
 //export sub_457B60
 func sub_457B60(input *C.char) C.int {
-	return C.int(refreshServerOptionControls((*server.Settings2)(unsafe.Pointer(input))))
+	return C.int(refreshServerOptionControls_457B60((*server.Settings2)(unsafe.Pointer(input))))
 }
 
 //export sub_457F30
 func sub_457F30(value C.int) C.int {
-	return C.int(showServerOptionQuestControls(int32(value)))
+	return C.int(showServerOptionQuestControls_457F30(int32(value)))
 }
 
 //export nox_xxx_windowServerOptionsDrawProc_458500
@@ -57,7 +57,7 @@ func sub_4593B0(tab C.int) C.int { return C.int(selectServerOptionTab_4593B0(int
 func sub_459560(id C.int) C.int { return C.int(orderServerOptionTabs(int32(id))) }
 
 //export sub_459700
-func sub_459700() C.int { return C.int(resetSelectedServerRules()) }
+func sub_459700() C.int { return C.int(resetSelectedServerMapRules_459700()) }
 
 //export nox_xxx_guiServerOptionsHide_4597E0
 func nox_xxx_guiServerOptionsHide_4597E0(save C.int) *C.int {

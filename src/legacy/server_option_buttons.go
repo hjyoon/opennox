@@ -9,43 +9,53 @@ import (
 
 func serverOptionEventCallback(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	first, second := event.EventArgsC()
-	return gui.RawEventResp(handleServerOptionEvent(event.EventCode(), first, second))
+	return gui.RawEventResp(handleServerOptionEvent_4585D0(event.EventCode(), first, second))
 }
 
-func handleServerOptionEvent(event int, first, second uintptr) int32 {
+// handleServerOptionEvent_4585D0 dispatches server options widget messages.
+// GAME.EXE PE32 offset 0x585D0.
+func handleServerOptionEvent_4585D0(event int, firstWord, secondWord uintptr) int32 {
 	switch event {
-	case 23:
+	case gui.EventWindowFocus:
 		return 0
-	case 16387:
-		return changeServerOptionField(first, second)
-	case 16391:
-		pressServerOptionButton(AsWindowP(alloc.PointerFromNativeWord(first)))
-	case 16400:
-		changeServerOptionList(AsWindowP(alloc.PointerFromNativeWord(first)), second)
+	case gui.EventControlFocusChanged:
+		return applyServerOptionEntryEdit_4585FF(firstWord, secondWord)
+	case gui.EventControlActivated:
+		pressServerOptionButton_45878B(AsWindowP(alloc.PointerFromNativeWord(firstWord)))
+	case gui.EventListSelection:
+		list := AsWindowP(alloc.PointerFromNativeWord(firstWord))
+		switch list.ID() {
+		case serverOptionMapListID:
+			selectServerOptionMap_458F79(list, secondWord)
+		case serverOptionModeListID:
+			selectServerOptionMode_458E55(list, secondWord)
+		}
 	}
 	return 1
 }
 
-func pressServerOptionButton(button *gui.Window) {
+// pressServerOptionButton_45878B plays the activation sound before handling
+// the control ID. GAME.EXE PE32 offset 0x5878B.
+func pressServerOptionButton_45878B(button *gui.Window) {
 	id := button.ID()
 	root := serverWindows.options
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 	switch id {
-	case 10119:
-		modes := serverOptionChild(root, 10120)
+	case serverOptionModeButtonID:
+		modes := serverOptionChild(root, serverOptionModeListID)
 		modes.SetHidden(false)
 		modes.Capture(true)
 		modes.ShowModal()
-		fillServerOptionModeList()
+		fillServerOptionModeList_4596A0()
 	case 10122:
 		enable := button.DrawData().StateFlags&4 != 0
 		if !noxflags.HasGame(noxflags.GameIndividualLadder | noxflags.GameClanLadder) {
-			serverOptionChildren.mapPanel.SetEnabled(enable)
+			serverOptionChildren.mapListPanel_6D3D78.SetEnabled(enable)
 			serverOptionChildren.matchSettingsPanel_6D3D7C.SetEnabled(enable)
 		}
 		SetServerOptionsDirty_459D50(1)
-	case 10141:
-		resetSelectedServerRules()
+	case serverOptionResetRulesButtonID:
+		resetSelectedServerMapRules_459700()
 	case 10145:
 		applyServerOptionsFromWindow()
 	case 10146:
@@ -110,6 +120,6 @@ func refreshServerOptionsFromLive_459C30() int32 {
 	applyServerOptionLabels_459880(settings)
 	refreshOpenAdvancedServerOptions(settings)
 	rebuildServerOptionMapList_458230(int32(settings.GameFlags), alloc.InternCString(settings.MapName()), false)
-	applyServerOptionLimits(settings)
-	return int32(setServerOptionModeCaption(serverOptionChild(serverWindows.options, 10119), noxflags.GameFlag(settings.GameFlags), 0))
+	applyServerOptionLimits_457460(settings)
+	return int32(setServerOptionModeCaption(serverOptionChild(serverWindows.options, serverOptionModeButtonID), noxflags.GameFlag(settings.GameFlags), 0))
 }

@@ -15,26 +15,26 @@ import (
 )
 
 //export nox_gui_gamemode_load_457410
-func nox_gui_gamemode_load_457410() { loadServerOptionModeStrings() }
+func nox_gui_gamemode_load_457410() { loadServerOptionModeTitles_457410() }
 
 //export nox_xxx_guiServerOptionsGetGametypeName_4573C0
 func nox_xxx_guiServerOptionsGetGametypeName_4573C0(mode C.short) *C.wchar2_t {
-	return (*C.wchar2_t)(unsafe.Pointer(serverOptionModeTitle(noxflags.GameFlag(uint16(mode)))))
+	return (*C.wchar2_t)(unsafe.Pointer(serverOptionModeTitle_4573C0(noxflags.GameFlag(uint16(mode)))))
 }
 
 //export sub_457A10
-func sub_457A10() { sizeServerOptionModeList() }
+func sub_457A10() { sizeServerOptionModeList_457A10() }
 
 //export sub_459650
 func sub_459650(title *C.wchar2_t) C.int {
-	return C.int(serverOptionModeForTitle((*uint16)(unsafe.Pointer(title))))
+	return C.int(serverOptionModeForTitle_459650((*uint16)(unsafe.Pointer(title))))
 }
 
 //export sub_459C10
-func sub_459C10() C.int { return C.int(readServerOptionMode()) }
+func sub_459C10() C.int { return C.int(readServerOptionMode_459C10()) }
 
 //export nox_xxx_windowServerOptionsFillGametypeList_4596A0
-func nox_xxx_windowServerOptionsFillGametypeList_4596A0() { fillServerOptionModeList() }
+func nox_xxx_windowServerOptionsFillGametypeList_4596A0() { fillServerOptionModeList_4596A0() }
 
 //export nox_xxx_options_457AA0
 func nox_xxx_options_457AA0(_ C.int, flags *C.uint8_t) C.int {

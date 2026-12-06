@@ -21,21 +21,24 @@ func serverOptionListRow(win *gui.Window, index uintptr) *uint16 {
 	return (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(win, gui.EventListGetItemText, index, 0)))
 }
 
-func resetSelectedServerRules() int32 {
+// resetSelectedServerMapRules_459700 restores the selected row's default color
+// and removes its override before reloading the map rules. GAME.EXE PE32 offset 0x59700.
+func resetSelectedServerMapRules_459700() int32 {
 	activeGameSettingsIndex_416580()
 	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
-	index := int(serverOptionEvent(serverOptionChildren.mapList, 16404, 0, 0))
-	line := serverOptionListRow(serverOptionChildren.mapList, uintptr(index))
-	text, free := alloc.Make([]uint16{}, 256)
-	defer free()
-	if line != nil {
-		copy(text[:255], unsafe.Slice(line, alloc.StrLenN(line, 255)))
+	list := serverOptionChildren.mapList_6D3D74
+	selected := int32(serverOptionEvent(list, gui.EventListGetSelection, 0, 0))
+	if selected >= 0 {
+		row := uintptr(selected)
+		if rowText := serverOptionListRow(list, row); rowText != nil {
+			var text [256]uint16
+			copyLegacyCString(text[:], rowText)
+			serverOptionEvent(list, gui.EventListDeleteItem, row, 0)
+			serverOptionEvent(list, gui.EventListSetInsertIndex, row, 0)
+			serverOptionText(list, gui.EventListAddText, unsafe.Pointer(&text[0]), ^uintptr(0))
+			serverOptionEvent(list, gui.EventListSetSelection, row, 0)
+		}
 	}
-	row := uintptr(int32(index))
-	serverOptionEvent(serverOptionChildren.mapList, 16398, row, 0)
-	serverOptionEvent(serverOptionChildren.mapList, 16402, row, 0)
-	serverOptionText(serverOptionChildren.mapList, 16397, unsafe.Pointer(&text[0]), ^uintptr(0))
-	serverOptionEvent(serverOptionChildren.mapList, 16403, row, 0)
 	removeMapRuleFile_57A9F0(settings.MapName(), "user.rul")
 	loadMapRuleDefaults_57A1E0(settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromInternet, settings.GameFlags)
 	applyServerOptionLabels_459880(settings)
@@ -43,79 +46,94 @@ func resetSelectedServerRules() int32 {
 	return 1
 }
 
-func fillServerOptionModeList() {
-	win := serverOptionChild(serverWindows.options, 10120)
-	if win == nil {
+// fillServerOptionModeList_4596A0 appends the localized modes in table order
+// and skips Quest. GAME.EXE PE32 offset 0x596A0.
+func fillServerOptionModeList_4596A0() {
+	list := serverOptionChild(serverWindows.options, serverOptionModeListID)
+	if list == nil {
 		return
 	}
-	serverOptionEvent(win, gui.EventListClear, 0, 0)
-	for _, mode := range serverOptionModes {
-		if !mode.hidden {
-			serverOptionText(win, gui.EventListAddText, unsafe.Pointer(mode.localizedTitle()), ^uintptr(0))
+	serverOptionEvent(list, gui.EventListClear, 0, 0)
+	for _, mode := range serverOptionModeChoices_5A6A80 {
+		if !mode.hiddenFromList {
+			serverOptionText(list, gui.EventListAddText, unsafe.Pointer(mode.localizedTitle()), ^uintptr(0))
 		}
 	}
 }
 
-func changeServerOptionList(win *gui.Window, row uintptr) {
-	switch win.ID() {
-	case 10114:
-		if int32(serverOptionEvent(win, gui.EventListGetSelection, 0, 0)) < 0 {
-			return
-		}
-		name := readServerOptionMapName_458485(serverOptionListRow(win, row))
-		settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
-		settings.SetMapName(name)
-		loadMapRuleDefaults_57A1E0(settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, settings.GameFlags)
-		applyServerOptionLabels_459880(settings)
-		SetServerOptionsDirty_459D50(1)
-	case 10120:
-		settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
-		modeButton := serverOptionChild(serverWindows.options, 10119)
-		selected := int32(serverOptionEvent(win, gui.EventListGetSelection, 0, 0))
-		data := (*gui.ScrollListBoxData)(win.WidgetData)
-		if data == nil || selected < 0 || selected >= int32(data.ItemCount) {
-			return
-		}
-		title := serverOptionListRow(win, row)
-		mode := serverOptionModeForTitle(title)
-		if mode == 0 {
-			return
-		}
-		setServerOptionModeCaption(modeButton, noxflags.GameFlag(mode), ^uintptr(0))
-		mask := uint16(noxflags.GameModeMask)
-		oldMode := settings.GameFlags & mask
-		settings.GameFlags = settings.GameFlags&^mask | mode
-		if settings.GameFlags&mask != oldMode {
-			rebuildServerOptionMapList_458230(int32(settings.GameFlags), memmap.PtrUint8(0x5D4594, serverOptionDefaultMapNameOffset_6D3DB0), true)
-		}
-		win.Hide()
-		win.Capture(false)
-		settings.ScoreLimit = uint16(gameModeScoreLimit_40A020(int16(settings.GameFlags)))
-		settings.TimeLimitMinutes = gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags))
-		applyServerOptionLimits(settings)
-		SetServerOptionsDirty_459D50(1)
-		if noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeQuest) {
-			GetServer().S().Spells.EnableAll()
-			GetServer().S().EnableAllEquipmentTypes_4537F0()
-			resetSelectedServerRules()
-		}
-		showServerOptionQuestControls(int32(bool2int(noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeQuest))))
+// selectServerOptionMap_458F79 checks selection, then uses the row from the
+// event to update the map and apply its rules. GAME.EXE PE32 offset 0x58F79.
+func selectServerOptionMap_458F79(list *gui.Window, eventRow uintptr) {
+	if int32(serverOptionEvent(list, gui.EventListGetSelection, 0, 0)) < 0 {
+		return
 	}
-}
-
-func changeServerOptionField(eventArg, id uintptr) int32 {
-	win := serverOptionChild(serverWindows.options, uint(int32(id)))
+	rowText := serverOptionListRow(list, eventRow)
+	if rowText == nil {
+		return
+	}
 	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
-	if win == nil {
+	settings.SetMapName(readServerOptionMapName_458485(rowText))
+	loadMapRuleDefaults_57A1E0(settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, settings.GameFlags)
+	applyServerOptionLabels_459880(settings)
+	SetServerOptionsDirty_459D50(1)
+}
+
+// selectServerOptionMode_458E55 applies the chosen row and resets the limits
+// from the mode defaults. GAME.EXE PE32 offset 0x58E55.
+func selectServerOptionMode_458E55(list *gui.Window, eventRow uintptr) {
+	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	modeButton := serverOptionChild(serverWindows.options, serverOptionModeButtonID)
+	selected := int32(serverOptionEvent(list, gui.EventListGetSelection, 0, 0))
+	data := (*gui.ScrollListBoxData)(list.WidgetData)
+	if data == nil || selected < 0 || selected >= int32(int16(data.ItemCount)) {
+		return
+	}
+	rowTitle := serverOptionListRow(list, eventRow)
+	if rowTitle == nil {
+		return
+	}
+	serverOptionText(modeButton, gui.EventStaticTextSetText, unsafe.Pointer(rowTitle), ^uintptr(0))
+	const modeMask = uint16(noxflags.GameModeMask)
+	previousMode := settings.GameFlags & modeMask
+	settings.GameFlags &^= modeMask
+	mode := serverOptionModeForTitle_459650(rowTitle)
+	settings.GameFlags |= mode
+	if mode != 0 {
+		trackServerOptionModeCaption(modeButton, noxflags.GameFlag(mode))
+	}
+	if settings.GameFlags&modeMask != previousMode {
+		rebuildServerOptionMapList_458230(int32(settings.GameFlags), memmap.PtrUint8(0x5D4594, serverOptionDefaultMapNameOffset_6D3DB0), true)
+	}
+	list.Hide()
+	list.Capture(false)
+	settings.ScoreLimit = uint16(gameModeScoreLimit_40A020(int16(settings.GameFlags)))
+	settings.TimeLimitMinutes = gameModeTimeLimitMinutes_40A180(int16(settings.GameFlags))
+	applyServerOptionLimits_457460(settings)
+	SetServerOptionsDirty_459D50(1)
+	if noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeQuest) {
+		GetServer().S().Spells.EnableAll()
+		GetServer().S().EnableAllEquipmentTypes_4537F0()
+		resetSelectedServerMapRules_459700()
+	}
+	showServerOptionQuestControls_457F30(int32(settings.GameFlags >> 12 & 1))
+}
+
+// applyServerOptionEntryEdit_4585FF handles the PE32 focus word and commits a
+// server name, score limit or time limit. GAME.EXE PE32 offset 0x585FF.
+func applyServerOptionEntryEdit_4585FF(focusWord, controlID uintptr) int32 {
+	id := uint(uint32(controlID))
+	entry := serverOptionChild(serverWindows.options, id)
+	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	if entry == nil {
 		return 0
 	}
-	if uint16(eventArg) == 1 {
-		if id == 10101 {
-			win.DrawData().TextColorVal = clientRenderColors.white
+	if uint16(focusWord) == 1 {
+		if id == serverOptionNameEntryID {
+			entry.DrawData().TextColorVal = clientRenderColors.white
 		}
 		return 1
 	}
-	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(win, gui.EventEntryGetData, 0, 0)))
+	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(entry, gui.EventEntryGetData, 0, 0)))
 	if text == nil {
 		return 1
 	}
@@ -124,22 +142,22 @@ func changeServerOptionField(eventArg, id uintptr) int32 {
 	if narrow[0] == 0 {
 		return 1
 	}
-	name := alloc.GoStringS(narrow[:])
+	input := alloc.GoStringS(narrow[:])
 	switch id {
-	case 10101:
-		win.DrawData().TextColorVal = noxcolor.RGB5551Color(230, 165, 65).Color32()
-		alloc.StrCopy(settings.MapAndServerName[server.SettingsMapNameSize:], name)
+	case serverOptionNameEntryID:
+		entry.DrawData().TextColorVal = noxcolor.RGB5551Color(230, 165, 65).Color32()
+		alloc.StrCopy(settings.MapAndServerName[server.SettingsMapNameSize:], input)
 		setServerName_40A440(unsafe.Pointer(&settings.MapAndServerName[server.SettingsMapNameSize]))
-	case 10134:
-		value, _ := server.ParseCRTDecimal32(name)
+	case serverOptionScoreLimitID:
+		value, _ := server.ParseCRTDecimal32(input)
 		settings.ScoreLimit = uint16(max(value, 0))
 		SetServerOptionsDirty_459D50(1)
-	case 10135:
-		value, _ := server.ParseCRTDecimal32(name)
+	case serverOptionTimeLimitID:
+		value, _ := server.ParseCRTDecimal32(input)
 		value = max(value, 0)
 		if value > 255 {
 			value = 255
-			serverOptionIntText(win, 255, ^uintptr(0))
+			serverOptionIntText(entry, 255, ^uintptr(0))
 		}
 		settings.TimeLimitMinutes = uint8(value)
 		SetServerOptionsDirty_459D50(1)

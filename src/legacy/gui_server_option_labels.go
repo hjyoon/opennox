@@ -79,7 +79,7 @@ func updateServerSettingsLabels_4580E0(name *byte) int32 {
 		if noxflags.HasGame(noxflags.GameModeChat) {
 			formatServerOptionLabel(text, loadLocalizedString("GameType", serverOptionsStringsFile))
 		} else {
-			title := serverOptionModeTitle(noxflags.GetGame())
+			title := serverOptionModeTitle_4573C0(noxflags.GetGame())
 			file := alloc.GoString((*byte)(memmap.PtrOff(0x587000, 131072)))
 			formatServerOptionLabel(text, loadLocalizedString("GameTypeIs", file), formatValue{text: unsafe.Pointer(title)})
 		}

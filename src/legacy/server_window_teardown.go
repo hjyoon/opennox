@@ -40,12 +40,12 @@ type serverRosterState struct {
 var serverRoster, _ = alloc.New(serverRosterState{})
 
 type serverOptionWindowChildren struct {
-	mapList                        *gui.Window // GAME.EXE 006D3D74, control 10114.
-	mapPanel                       *gui.Window // GAME.EXE 006D3D78, control 10183.
+	mapList_6D3D74                 *gui.Window // GAME.EXE 006D3D74, control 10114.
+	mapListPanel_6D3D78            *gui.Window // GAME.EXE 006D3D78, control 10183.
 	matchSettingsPanel_6D3D7C      *gui.Window // Control 10197.
 	teamSettingsPanel_6D3D80       *gui.Window // Control 10199.
-	lessonLimit                    *gui.Window // GAME.EXE 006D3D88, control 10134.
-	timeLimit                      *gui.Window // GAME.EXE 006D3D8C, control 10135.
+	scoreLimitEntry_6D3D88         *gui.Window // GAME.EXE 006D3D88, control 10134.
+	timeLimitEntry_6D3D8C          *gui.Window // GAME.EXE 006D3D8C, control 10135.
 	gamePanel_6D3D90               *gui.Window // Control 10150.
 	accessTab                      *gui.Window // GAME.EXE 006D3D94, allocated at 004594CC.
 	playersTab                     *gui.Window // GAME.EXE 006D3D98, allocated at 0045946C.

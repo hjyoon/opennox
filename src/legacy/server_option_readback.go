@@ -24,18 +24,22 @@ func serverOptionEvent(win *gui.Window, event int, a, b uintptr) uintptr {
 	return reply.EventRespC()
 }
 
-func serverOptionModeForTitle(title *uint16) uint16 {
-	for _, mode := range serverOptionModes {
+// serverOptionModeForTitle_459650 compares the full UTF-16 title against the
+// table. GAME.EXE PE32 file offset 0x59650.
+func serverOptionModeForTitle_459650(title *uint16) uint16 {
+	for _, mode := range serverOptionModeChoices_5A6A80 {
 		if equalLegacyWide(mode.localizedTitle(), title) {
-			return uint16(mode.flag)
+			return uint16(mode.gameModeFlag)
 		}
 	}
 	return 0
 }
 
-func readServerOptionMode() uint16 {
-	if win := serverOptionChild(serverWindows.options, 10119); win != nil {
-		return serverOptionModeForTitle(win.DrawData().TextUTF16())
+// readServerOptionMode_459C10 derives the mode from the dropdown caption.
+// GAME.EXE PE32 file offset 0x59C10.
+func readServerOptionMode_459C10() uint16 {
+	if win := serverOptionChild(serverWindows.options, serverOptionModeButtonID); win != nil {
+		return serverOptionModeForTitle_459650(win.DrawData().TextUTF16())
 	}
 	return 0
 }
@@ -61,28 +65,28 @@ func readServerGUISettings_459AA0(output unsafe.Pointer) int32 {
 	nameBytes := unsafe.Slice((*byte)(unsafe.Add(output, server.SettingsMapNameSize)), server.SettingsServerNameSize)
 	count := copy(nameBytes, narrow[:alloc.StrLenS(narrow)])
 	clear(nameBytes[count:])
-	*(*uint16)(unsafe.Add(output, server.SettingsModeFlagsOffset)) = readServerOptionMode()
+	*(*uint16)(unsafe.Add(output, server.SettingsModeFlagsOffset)) = readServerOptionMode_459C10()
 	const spellMaskSize = server.SettingsWeaponMaskOffset - server.SettingsSpellMaskOffset
 	copy(unsafe.Slice((*byte)(unsafe.Add(output, server.SettingsSpellMaskOffset)), spellMaskSize),
 		memmap.PtrT[[spellMaskSize]byte](0x5D4594, serverSpellFilterMaskOffset_6D3984)[:])
 	*(*uint32)(unsafe.Add(output, server.SettingsWeaponMaskOffset)) = memmap.Uint32(0x5D4594, serverWeaponFilterMaskOffset_6D3960)
 	*(*uint32)(unsafe.Add(output, server.SettingsArmorMaskOffset)) = memmap.Uint32(0x5D4594, serverArmorFilterMaskOffset_6D3964)
-	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.lessonLimit, gui.EventEntryGetData, 0, 0)))
+	text := (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.scoreLimitEntry_6D3D88, gui.EventEntryGetData, 0, 0)))
 	if *text != 0 {
 		*(*uint16)(unsafe.Add(output, server.SettingsScoreLimitOffset)) = uint16(readServerOptionDecimal(text))
 	}
-	text = (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.timeLimit, gui.EventEntryGetData, 0, 0)))
+	text = (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(serverOptionChildren.timeLimitEntry_6D3D8C, gui.EventEntryGetData, 0, 0)))
 	if *text != 0 {
 		*(*byte)(unsafe.Add(output, server.SettingsTimeLimitOffset)) = byte(readServerOptionDecimal(text))
 	}
 	*(*byte)(unsafe.Add(output, server.SettingsNewGameOffset)) = byte(serverOptionChild(serverWindows.options, 10122).DrawData().StateFlags>>2) & 1
-	list := serverOptionChildren.mapList
-	result := int32(serverOptionEvent(list, 16404, 0, 0))
+	list := serverOptionChildren.mapList_6D3D74
+	result := int32(serverOptionEvent(list, gui.EventListGetSelection, 0, 0))
 	if result < 0 {
 		*(*byte)(output) = 0
 		return result
 	}
-	text = (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(list, 16406, uintptr(result), 0)))
+	text = serverOptionListRow(list, uintptr(result))
 	copyLegacyCString(narrow, text)
 	tokens := legacyByteTokens{next: &narrow[0]}
 	if token := tokens.take("\t"); token != nil {

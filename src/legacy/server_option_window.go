@@ -14,6 +14,13 @@ import (
 
 const (
 	serverOptionsResourceNamesOffset_5A6AE0 = 129760 // GAME.EXE 0x45757F looks up the window file by language.
+	serverOptionNameEntryID                 = 10101
+	serverOptionMapListID                   = 10114
+	serverOptionModeButtonID                = 10119
+	serverOptionModeListID                  = 10120
+	serverOptionScoreLimitID                = 10134
+	serverOptionTimeLimitID                 = 10135
+	serverOptionResetRulesButtonID          = 10141
 )
 
 var serverOptionProcC, serverOptionKeyC, serverOptionDrawC unsafe.Pointer
@@ -72,21 +79,21 @@ func openServerOptionsWindow_457500() int {
 	} else {
 		root.SetDraw(drawServerOptionsFrame)
 	}
-	serverOptionsNameEntry_6D3D84 = root.ChildByID(10101)
+	serverOptionsNameEntry_6D3D84 = root.ChildByID(serverOptionNameEntryID)
 	children := &serverOptionChildren
-	children.mapList = root.ChildByID(10114)
-	children.mapPanel = root.ChildByID(10183)
+	children.mapList_6D3D74 = root.ChildByID(serverOptionMapListID)
+	children.mapListPanel_6D3D78 = root.ChildByID(10183)
 	children.matchSettingsPanel_6D3D7C = root.ChildByID(10197)
 	children.teamSettingsPanel_6D3D80 = root.ChildByID(10199)
 	children.gamePanel_6D3D90 = root.ChildByID(10150)
-	children.lessonLimit = root.ChildByID(10134)
-	children.timeLimit = root.ChildByID(10135)
+	children.scoreLimitEntry_6D3D88 = root.ChildByID(serverOptionScoreLimitID)
+	children.timeLimitEntry_6D3D8C = root.ChildByID(serverOptionTimeLimitID)
 	children.generalGameOptionsPanel_6D3D9C = root.ChildByID(10153)
 	installServerOptionTooltip(root.ChildByID(10331), serverOptionsAutoAssignTipC, "AutoAssignOnTT", "AutoAssignOffTT")
 	installServerOptionTooltip(root.ChildByID(10333), serverOptionsTeamDamageTipC, "TeamDamageOnTT", "TeamDamageOffTT")
 
 	panels := [...]*gui.Window{children.gamePanel_6D3D90, children.playersTab, children.generalGameOptionsPanel_6D3D9C,
-		children.mapPanel, children.matchSettingsPanel_6D3D7C, children.teamSettingsPanel_6D3D80}
+		children.mapListPanel_6D3D78, children.matchSettingsPanel_6D3D7C, children.teamSettingsPanel_6D3D80}
 	for _, panel := range panels {
 		if panel != nil {
 			panel.DrawData().Window = root
@@ -106,15 +113,15 @@ func openServerOptionsWindow_457500() int {
 	serverOptionsTabImage2 = Nox_xxx_gLoadImg("UITabs2").C()
 	serverOptionsTabImage3 = Nox_xxx_gLoadImg("UITabs3").C()
 	slider, lit := Nox_xxx_gLoadImg("UISlider").C(), Nox_xxx_gLoadImg("UISliderLit").C()
-	configureServerListScrollbar(children.mapPanel, children.mapList, 10182, 10180, 10181, slider, lit)
+	configureServerListScrollbar(children.mapListPanel_6D3D78, children.mapList_6D3D74, 10182, 10180, 10181, slider, lit)
 
 	root.ChildByID(10160).DrawData().StateFlags |= 4
 	settings := (*server.Settings2)(selectGameSettingsRecord_4165D0(0))
 	if noxflags.HasGame(noxflags.GameHost) {
 		refreshGameSettings_4161E0()
 	}
-	refreshServerOptionControls(settings)
-	sizeServerOptionModeList()
+	refreshServerOptionControls_457B60(settings)
+	sizeServerOptionModeList_457A10()
 	if noxflags.HasGame(noxflags.GameHost) {
 		copyGameSettingsRecord_4165F0(0, 1)
 		selectGameSettingsRecord_4165D0(1)
@@ -168,16 +175,16 @@ func RefreshLocalizedServerOptionLists() {
 	if root == nil {
 		return
 	}
-	if modes := root.ChildByID(10120); modes != nil {
-		sizeServerOptionModeList()
+	if modes := root.ChildByID(serverOptionModeListID); modes != nil {
+		sizeServerOptionModeList_457A10()
 		var row uintptr
-		for _, mode := range serverOptionModes {
-			if mode.hidden {
+		for _, mode := range serverOptionModeChoices_5A6A80 {
+			if mode.hiddenFromList {
 				continue
 			}
 			serverOptionText(modes, gui.EventListSetItemText, unsafe.Pointer(mode.localizedTitle()), row)
 			row++
 		}
 	}
-	refreshServerOptionMapRowsText(serverOptionChildren.mapList)
+	refreshServerOptionMapRowsText(serverOptionChildren.mapList_6D3D74)
 }

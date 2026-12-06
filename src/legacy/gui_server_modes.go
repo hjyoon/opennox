@@ -8,46 +8,52 @@ import (
 const serverOptionsStringsFile = "C:\\NoxPost\\src\\client\\Gui\\ServOpts\\guiserv.c"
 
 type serverOptionMode struct {
-	key    string
-	flag   noxflags.GameFlag
-	hidden bool
+	localizationKey string            // PE32 +0x00. The resolved title is cached at +0x04 in GAME.EXE.
+	gameModeFlag    noxflags.GameFlag // PE32 +0x08. Compared at 004573E9 and 004596D4.
+	hiddenFromList  bool              // 004596D4 compares the flag to GameModeQuest.
 }
 
-var serverOptionModes = [...]serverOptionMode{
-	{key: "CTF", flag: noxflags.GameModeCTF},
-	{key: "Arena", flag: noxflags.GameModeArena},
-	{key: "Highlander", flag: noxflags.GameModeElimination},
-	{key: "KotR", flag: noxflags.GameModeKOTR},
-	{key: "Flagball", flag: noxflags.GameModeFlagBall},
-	{key: "Quest", flag: noxflags.GameModeQuest, hidden: true},
-	{key: "Noxworld.c:Chat", flag: noxflags.GameModeChat},
+// serverOptionModeChoices_5A6A80 keeps the order and flags of the original
+// 12-byte mode records.
+// Titles resolve against the active language. GAME.EXE PE32 offset 0x1A6A80.
+var serverOptionModeChoices_5A6A80 = [...]serverOptionMode{
+	{localizationKey: "CTF", gameModeFlag: noxflags.GameModeCTF},
+	{localizationKey: "Arena", gameModeFlag: noxflags.GameModeArena},
+	{localizationKey: "Highlander", gameModeFlag: noxflags.GameModeElimination},
+	{localizationKey: "KotR", gameModeFlag: noxflags.GameModeKOTR},
+	{localizationKey: "Flagball", gameModeFlag: noxflags.GameModeFlagBall},
+	{localizationKey: "Quest", gameModeFlag: noxflags.GameModeQuest, hiddenFromList: true},
+	{localizationKey: "Noxworld.c:Chat", gameModeFlag: noxflags.GameModeChat},
 }
 
 func (m serverOptionMode) localizedTitle() *uint16 {
-	return loadLocalizedString(m.key, serverOptionsStringsFile)
+	return loadLocalizedString(m.localizationKey, serverOptionsStringsFile)
 }
 
-// loadServerOptionModeStrings warms the active locale for the 00457410 entry.
-func loadServerOptionModeStrings() {
-	for _, mode := range serverOptionModes {
+// loadServerOptionModeTitles_457410 resolves the mode keys against the active
+// locale. GAME.EXE PE32 offset 0x57410.
+func loadServerOptionModeTitles_457410() {
+	for _, mode := range serverOptionModeChoices_5A6A80 {
 		mode.localizedTitle()
 	}
 }
 
-func serverOptionModeTitle(mode noxflags.GameFlag) *uint16 {
-	flag := noxflags.GameFlag(uint16(mode)) & noxflags.GameModeMask
-	for _, choice := range serverOptionModes {
-		if choice.flag == flag {
+// serverOptionModeTitle_4573C0 selects the title using the mode bits and uses
+// Arena as the default. GAME.EXE PE32 offset 0x573C0.
+func serverOptionModeTitle_4573C0(gameFlags noxflags.GameFlag) *uint16 {
+	modeFlags := noxflags.GameFlag(uint16(gameFlags)) & noxflags.GameModeMask
+	for _, choice := range serverOptionModeChoices_5A6A80 {
+		if choice.gameModeFlag == modeFlags {
 			return choice.localizedTitle()
 		}
 	}
-	return serverOptionModes[1].localizedTitle()
+	return serverOptionModeChoices_5A6A80[1].localizedTitle()
 }
 
 // Nox_xxx_guiServerOptionsGetGametypeName_4573C0 resolves the mode in the active locale.
 // GAME.EXE PE32 offset 0x0573C0.
 func Nox_xxx_guiServerOptionsGetGametypeName_4573C0(mode noxflags.GameFlag) string {
-	return alloc.GoString16(serverOptionModeTitle(mode))
+	return alloc.GoString16(serverOptionModeTitle_4573C0(mode))
 }
 
 func LobbyJoinRequestPending_43B6D0() int { return LobbyJoinPending_69B558() }

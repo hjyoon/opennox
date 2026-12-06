@@ -771,7 +771,8 @@ func (s *Server) InitialMapLoad() error { return s.loadFirstServerMap_4D17F0() }
 
 const (
 	// GAME.EXE 004D268E stores the end-of-round deadline in two DWORDs.
-	roundEndDeadlineOffset_74E718 = 1548676
+	roundEndDeadlineOffset_74E718 = 0x74E718 - 0x5D4594
+	roundEndDelayMillis           = 10_000
 	// GAME.EXE 004D15F0 records a server map-load failure.
 	serverMapLoadFailureOffset_74E67C = 0x74E67C - 0x5D4594
 	// GAME.EXE 004D1BB7 and 004D1BD1 cache the two starting-point type indices.
@@ -779,6 +780,8 @@ const (
 	gameBallStartTypeOffset_74E73C = 0x74E73C - 0x5D4594
 )
 
+// tickServer_4D2580 advances the live match or its round transition.
+// GAME.EXE PE32 file offset 0xD2580.
 func (s *Server) tickServer_4D2580() bool {
 	defer s.RunTickHooks()
 	tickTime := platformTicks()
@@ -809,36 +812,38 @@ func (s *Server) tickServer_4D2580() bool {
 		if !s.tickRunningMatch_4D2A43(tickTime) {
 			return true
 		}
-	} else if true || !wolListingUpdatePending {
-		if !s.performPendingMapTransition_4D2877() {
-			return false
-		}
+	} else if !s.performPendingMapTransition_4D2877() {
+		return false
 	}
 	s.finishServerTick_4D2B4D()
 	return true
 }
 
+// beginRoundEndDelay_4D2670 initializes the deadline and refreshes the results.
+// GAME.EXE PE32 file offset 0xD2670.
 func beginRoundEndDelay_4D2670() {
 	if memmap.Uint64(0x5D4594, roundEndDeadlineOffset_74E718) == 0 {
-		*memmap.PtrUint64(0x5D4594, roundEndDeadlineOffset_74E718) = platformTicks() + 10000
+		*memmap.PtrUint64(0x5D4594, roundEndDeadlineOffset_74E718) = platformTicks() + roundEndDelayMillis
 		legacy.Nox_xxx_guiServerOptionsHide_4597E0(0)
 		netstr.Log.Println("EndGame")
 		legacy.RefreshClientRankRows_46DCC0()
 	}
 }
 
+// waitForNextRound_4D26EE receives player input during intermission and prepares
+// the next map after the deadline. GAME.EXE PE32 file offset 0xD26EE.
 func (s *Server) waitForNextRound_4D26EE(wolListingUpdatePending bool) {
-	s.Nox_server_netMaybeSendInitialPackets_4DEB30()
-	s.nox_xxx_netlist_4DEB50()
+	s.ReceiveClientDatagrams_4DEB30()
+	s.receiveHostClientPackets_4DEB50()
 	if platformTicks() <= memmap.Uint64(0x5D4594, roundEndDeadlineOffset_74E718) || wolListingUpdatePending {
 		return
 	}
-	*memmap.PtrUint32(0x5D4594, roundEndDeadlineOffset_74E718) = 0
-	*memmap.PtrUint32(0x5D4594, roundEndDeadlineOffset_74E718+4) = 0
+	*memmap.PtrUint64(0x5D4594, roundEndDeadlineOffset_74E718) = 0
 	legacy.SetMapTransitionPending_74E680(1)
 	clearLegacyInputSlotFrame_416170(12)
 	noxflags.UnsetGame(noxflags.GameRoundEnded)
-	for _, playerUnit := range s.Players.ListUnits() {
+	// At 004D2763 the next player is selected after the inventory callbacks.
+	for playerUnit := s.Players.FirstUnit(); playerUnit != nil; playerUnit = s.Players.NextUnit(playerUnit) {
 		asObjectS(playerUnit).dropAllItems()
 		legacy.MakePlayerDefaultItems_4EF7D0(playerUnit, 1, 0)
 	}
@@ -1493,7 +1498,9 @@ func destroyQuickbarIfInitialized_460E90() {
 	}
 }
 
-func (s *Server) nox_xxx_netlist_4DEB50() {
+// receiveHostClientPackets_4DEB50 applies local input or the replay frame.
+// GAME.EXE PE32 file offset 0xDEB50.
+func (s *Server) receiveHostClientPackets_4DEB50() {
 	if !noxflags.HasGame(noxflags.GameClient) {
 		return
 	}
@@ -1502,9 +1509,7 @@ func (s *Server) nox_xxx_netlist_4DEB50() {
 		s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	} else if !isDedicatedServer {
 		s.NetList.HandlePacketsA(server.HostPlayerIndex, netlist.Kind0, func(data []byte) {
-			if len(data) == 0 {
-				return
-			}
+			// The original parser refreshes the host's last packet frame even for an empty queue.
 			s.onPacketRaw(server.HostPlayerIndex, data)
 		})
 	}

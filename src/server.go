@@ -345,8 +345,8 @@ func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) 
 
 func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
 	s.nox_xxx_updateServer_4D2DA0(tickTime)
-	s.Nox_server_netMaybeSendInitialPackets_4DEB30()
-	s.nox_xxx_netlist_4DEB50()
+	s.ReceiveClientDatagrams_4DEB30()
+	s.receiveHostClientPackets_4DEB50()
 	if !mainloopContinue {
 		return false
 	}

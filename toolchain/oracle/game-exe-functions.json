@@ -105,6 +105,27 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status removal at 00417530"
     },
     {
+      "name": "reset_host_packet_queue_40ED10",
+      "address": "0x0040ED10",
+      "size": 47,
+      "sha256": "9dc66c809a00636c8c0b85dbf9265241890997ddf8a5a598b8c40b7fc99af180",
+      "purpose": "Resets a recipient queue, then clears its packet buffer cursor. PE32 offset 0xED10."
+    },
+    {
+      "name": "reset_host_packet_buffer_cursor_40ED40",
+      "address": "0x0040ED40",
+      "size": 32,
+      "sha256": "e8bfcf1174cf56222a4c5ed00460a07e739c7f48f1541922c076958d45fae766",
+      "purpose": "Zeros the packet staging cursor for the selected queue and recipient. PE32 offset 0xED40."
+    },
+    {
+      "name": "aggregate_host_packets_40ED60",
+      "address": "0x0040ED60",
+      "size": 169,
+      "sha256": "38db3af5b56f0c323de401942eae974de8706e5e9030507d4a6383b50564b490",
+      "purpose": "Aggregates client input into a staging buffer and returns its address even for an empty queue. PE32 offset 0xED60."
+    },
+    {
       "name": "clearPacketQueueForAll_40EE90",
       "address": "0x0040EE90",
       "size": 27,
@@ -292,6 +313,13 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six NOP bytes separating the other-stream random-float routine from the network-error lookup at 004160D0"
+    },
+    {
+      "name": "clear_legacy_input_slot_frame_416170",
+      "address": "0x00416170",
+      "size": 25,
+      "sha256": "f03763ce634a0dbc097c69077bdb0c1cb2f79ed3d7d4400e08ec3b292df54c80",
+      "purpose": "Clears one frame slot below index 24. The next-round path supplies slot 12. PE32 offset 0x16170."
     },
     {
       "name": "select_platform_clock_416B20",
@@ -4333,11 +4361,46 @@
       "purpose": "the exact decoded direct rel32 call from post-map-load player traversal to default-player-item creation"
     },
     {
+      "name": "route_server_tick_4D2580",
+      "address": "0x004D2580",
+      "size": 240,
+      "sha256": "5e97a3368b224d6e0293d2caef05d3c054cfa9a43f4bd480120a56861119096d",
+      "purpose": "Original server tick prefix through the round-ended flag dispatch. PE32 offset 0xD2580."
+    },
+    {
       "name": "sub_502100_call_4D25E5",
       "address": "0x004D25E5",
       "size": 5,
       "sha256": "3e3cf23a7470211cd4052b9649c93ff28f7eacd717e55313b16069f2c49b50fb",
       "purpose": "the sole decoded direct rel32 call from the server tick, after network-list reset and before net-string update, to audio-event frame cleanup"
+    },
+    {
+      "name": "begin_round_end_delay_4D2670",
+      "address": "0x004D2670",
+      "size": 126,
+      "sha256": "d2f2a41d607e426772b0f359371e65e5cbe2e5b9a134b702ef39ab971a68f0bc",
+      "purpose": "Initializes the intermission once and adds 10000 to the full-width clock, with carry into the high word. PE32 offset 0xD2670."
+    },
+    {
+      "name": "wait_for_next_round_4D26EE",
+      "address": "0x004D26EE",
+      "size": 49,
+      "sha256": "bf9e700181a31af393a7d6246d2461badf5146fa89b9f71be1a0a2293ad65ae9",
+      "purpose": "Receives network and local client input before comparing the 64-bit deadline and checking the legacy listing gate. Equality keeps the round in intermission. PE32 offset 0xD26EE."
+    },
+    {
+      "name": "clear_round_intermission_state_4D271F",
+      "address": "0x004D271F",
+      "size": 41,
+      "sha256": "6df20d593f8101ada7ec4d9e14074269641c213bf6d50918ccbd0ec784e3ea32",
+      "purpose": "Clears both deadline words, schedules the map transition, clears input slot 12 and unsets the round-ended flag. PE32 offset 0xD271F."
+    },
+    {
+      "name": "restock_round_player_inventories_4D2748",
+      "address": "0x004D2748",
+      "size": 67,
+      "sha256": "de197e0a4b9cea21cfb4830cfdb1a977b22a984409fd95c8f5da942426349e71",
+      "purpose": "Drops and restocks each active player's inventory, then reads the next live player slot. Publishes pending objects before checking the cooperative mode flag. PE32 offset 0xD2748."
     },
     {
       "name": "nox_xxx_dropAllItems_4EDA40_call_4D2754",
@@ -4352,6 +4415,13 @@
       "size": 5,
       "sha256": "09b38a07453b938ae9f47fc489f83e85db199e59bb3d538054696ddb1924ce13",
       "purpose": "the exact decoded direct rel32 call from the active-player reset loop to default-player-item creation"
+    },
+    {
+      "name": "choose_next_round_map_4D278B",
+      "address": "0x004D278B",
+      "size": 206,
+      "sha256": "daa85f7f3dcf39708eca97bbd0a72c3e9c4e9d970231942e658bdacc05ef4de6",
+      "purpose": "Original map selection prefers the pending New Game request, then the enabled map rotation, skipping one case-insensitive match with the current map. PE32 offset 0xD278B."
     },
     {
       "name": "sub_4EDD70_call_4D2877",
@@ -4893,6 +4963,20 @@
       "purpose": "the exact thirteen NOP bytes before the private-message routine at 004DA2C0"
     },
     {
+      "name": "first_live_player_unit_4DA7C0",
+      "address": "0x004DA7C0",
+      "size": 42,
+      "sha256": "c6ff0e50463bbdb059506e30f6bc6e2bd9c76ee6e959b1434383627498d1d23a",
+      "purpose": "Returns the first active player's available unit. PE32 offset 0xDA7C0."
+    },
+    {
+      "name": "next_live_player_unit_4DA7F0",
+      "address": "0x004DA7F0",
+      "size": 72,
+      "sha256": "6506fdfedb614252c8b93f8231938431c9513a302bedf2b21fbfb7ca768ca107",
+      "purpose": "Uses the current unit's player-update record to continue with the next active slot that has a unit. PE32 offset 0xDA7F0."
+    },
+    {
       "name": "resolvePendingMapObjectLinks_4DAF10",
       "address": "0x004DAF10",
       "size": 178,
@@ -5059,6 +5143,20 @@
       "size": 752,
       "sha256": "45f4beb28330a5a639f26072d99f53d7fc0afbb6a5724d80e343094fa30eb00b",
       "purpose": "disconnect one player, clear native-width unit and update-data state, reset the ordered protection handles, then clear the remaining players' per-client state"
+    },
+    {
+      "name": "receive_client_datagrams_4DEB30",
+      "address": "0x004DEB30",
+      "size": 29,
+      "sha256": "6f70c1869a7f66e8ad929e2062806902c6eeb27c10aa9d704a8a63d67e1f369a",
+      "purpose": "Polls the live server socket when replay playback is inactive. PE32 offset 0xDEB30."
+    },
+    {
+      "name": "receive_host_client_packets_4DEB50",
+      "address": "0x004DEB50",
+      "size": 102,
+      "sha256": "0ed2601a6d0196a49e1c2871c4c21a8b35021e45dc93efed08258e5cc0de8d30",
+      "purpose": "Dispatches the local replay or aggregated host input, including a zero-length packet, then resets the host queue. PE32 offset 0xDEB50."
     },
     {
       "name": "openGameListener_4DEBC0",
@@ -17234,6 +17332,20 @@
       "purpose": "the sole decoded direct rel32 call from periodic unit processing to unit-buff updates at 004FF620"
     },
     {
+      "name": "refresh_last_packet_frame_for_empty_input_51BAD0",
+      "address": "0x0051BAD0",
+      "size": 65,
+      "sha256": "3a51ff87ac5f18d7c36104bff1a76c5abb2e8ebdb5eab6cfc7dfd08cf87a8bdb",
+      "purpose": "The empty-input branch finds the active player, stores the game frame at record offset 0xE0C and returns success. PE32 offset 0x11BAD0."
+    },
+    {
+      "name": "dispatch_client_packet_prefix_51BB11",
+      "address": "0x0051BB11",
+      "size": 74,
+      "sha256": "8f4dd3319c963eb997d637307e2e363341e0851ebc6b3f500dd9494d07a813a5",
+      "purpose": "Checks replay recording and dispatches the packet prefix, including the keepalive opcode 0x25. PE32 offset 0x11BB11."
+    },
+    {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_51BBC5",
       "address": "0x0051BBC5",
       "size": 5,
@@ -17498,6 +17610,13 @@
       "size": 6,
       "sha256": "8d2d14ccc0235cf76878eba996c899bb213331f05766164092b198fe0a1da929",
       "purpose": "the exact shared stack cleanup and two-byte packet advance reached by MSG_TRADE/0x12 and the MSG_GAUNTLET exit/respawn paths"
+    },
+    {
+      "name": "refresh_last_packet_frame_for_keepalive_51CE77",
+      "address": "0x0051CE77",
+      "size": 37,
+      "sha256": "6d7001141acd0e42c6c9d7834f581b245ade8d43a082b4c912bd364e33339d16",
+      "purpose": "The keepalive branch stores the same game-frame member and returns success. PE32 offset 0x11CE77."
     },
     {
       "name": "floor_brush_native_51D5E0_r304_part1",

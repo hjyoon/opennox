@@ -198,10 +198,19 @@ func (s *Server) Nox_xxx_netSendBySock_4DDDC0(ind ntype.PlayerInd) {
 	}
 }
 
-func (s *Server) Nox_server_netMaybeSendInitialPackets_4DEB30() {
+// ReceiveClientDatagrams_4DEB30 polls the server socket during live play.
+// GAME.EXE PE32 file offset 0xDEB30.
+func (s *Server) ReceiveClientDatagrams_4DEB30() {
 	if !noxflags.HasEngine(noxflags.EngineReplayRead) {
 		s.lis.RecvLoop(false)
 	}
+}
+
+// Nox_server_netMaybeSendInitialPackets_4DEB30 polls the server socket.
+//
+// Deprecated: Use ReceiveClientDatagrams_4DEB30.
+func (s *Server) Nox_server_netMaybeSendInitialPackets_4DEB30() {
+	s.ReceiveClientDatagrams_4DEB30()
 }
 
 const (

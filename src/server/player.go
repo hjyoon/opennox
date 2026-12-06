@@ -730,7 +730,7 @@ type Player struct {
 	ReservedAfterColorsWord2   uint32           // PE32 +0x910. Last word before the weapon appearance record.
 	Weapon                     EquipWeaponData  // 581, 2324
 	Armor                      EquipArmorData   // 743, 2972
-	LastPacketFrame            uint32           // PE32 offset 0xE0C. 0051CE56 records the packet frame; 004DECAD reads it for the timeout.
+	LastPacketFrame            uint32           // PE32 offset 0xE0C. 0051BAFB and 0051CE56 record the receive frame for the timeout at 004DECAD.
 	LastAggressorPending       uint32           // PE32 offset 0xE10. 004E75A1 marks a pending attacker; 0054D674 clears it on death.
 	LastAggressorPlayerIndex   uint32           // PE32 offset 0xE14. 004E7583 stores the source player's slot.
 	lastAggressorFrame         uint32           // PE32 offset 0xE18. 004E7595 stores the frame; 0054D32A reads it for the ten-second assist window.

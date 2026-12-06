@@ -18179,6 +18179,13 @@
       "purpose": "dispatch one script callback with one-shot admission, nested-call queuing, live post-call return metadata, temporary-string cleanup, queue removal, and recursive delivery of the first deferred callback"
     },
     {
+      "name": "resetCallbackStrings_502513",
+      "address": "0x00502513",
+      "size": 64,
+      "sha256": "02158a6273442edf63184780c5dae505c9db89efa1a1ca2b93450bff7699194e",
+      "purpose": "Discards temporary script strings from the loaded boundary to the active count, clears the vacated slots, and restores the count before deferred callbacks run. PE32 file offset 0x102513."
+    },
+    {
       "name": "resetCallbackOperands_502520",
       "address": "0x00502520",
       "size": 6,
@@ -18907,6 +18914,27 @@
       "purpose": "load the SCRIPT03 nc.obj string/function records while preserving full names, tokenizing a local percent-delimited copy into the ordinal suffix and two separate signed ABI32 position offsets, and initializing absent qualifiers to zero"
     },
     {
+      "name": "readCompiledScriptStringTable_5053AB",
+      "address": "0x005053AB",
+      "size": 94,
+      "sha256": "0fa86ca2304352532c708c093703416d7c66ebaf87419b45edd5bec4ebba9e57",
+      "purpose": "Reads STRG, sets the loaded and active narrow string counts, allocates each length-prefixed payload plus its NUL terminator, and stores the PE32 pointer by ordinal. PE32 file offset 0x1053AB."
+    },
+    {
+      "name": "readCompiledScriptStringBytes_505830",
+      "address": "0x00505830",
+      "size": 49,
+      "sha256": "7393042585f3ea2e062e59c2a10455f954bbae15968c270270167424561d9d1c",
+      "purpose": "Reads the requested byte count and writes the trailing NUL at that offset before checking the read result. PE32 file offset 0x105830."
+    },
+    {
+      "name": "resetCompiledScriptStrings_5058F0",
+      "address": "0x005058F0",
+      "size": 126,
+      "sha256": "5cd2bfc92791bec31b063a8bfb1626c8e62b7b4ab22a5d8380b12920a8e38791",
+      "purpose": "Frees temporary string slots before loaded slots, clears their pointers, and zeros the loaded, wide and active string counts. PE32 file offset 0x1058F0."
+    },
+    {
       "name": "nox_server_mapRWScriptObject_path_init_prefix_505A40",
       "address": "0x00505A40",
       "size": 45,
@@ -19264,6 +19292,13 @@
       "purpose": "Emits the declared length when greater than one, the unchanged global selector, and the encoded word offset. PE32 file offset 0x1074B3."
     },
     {
+      "name": "concatenateScriptStrings_5075BD",
+      "address": "0x005075BD",
+      "size": 67,
+      "sha256": "c9e53e7fb778be6d703a096022299b1135da420a317d8d48ad0f3ad1eb25361f",
+      "purpose": "Pops the right and left string IDs, appends the NUL-terminated bytes in left-to-right order, and pushes the registered string ID. PE32 file offset 0x1075BD."
+    },
+    {
       "name": "shiftScriptIntegerLeft_507735",
       "address": "0x00507735",
       "size": 30,
@@ -19395,6 +19430,48 @@
       "size": 162,
       "sha256": "a812ea67d239dff6f5765fc30cdf8bb10f2ad0717376b4aa8f68659bd1a0245a",
       "purpose": "Applies a bitwise OR to the resolved slot and pushes the result. PE32 file offset 0x1081E7."
+    },
+    {
+      "name": "compareScriptStringsEqual_5082E4",
+      "address": "0x005082E4",
+      "size": 111,
+      "sha256": "1be463bb6e613ee381c0446d80be2c9282139cfdfd92f74d5e0f780b2116ebe1",
+      "purpose": "Pops two narrow string IDs and pushes equality of their NUL-terminated byte sequences. PE32 file offset 0x1082E4."
+    },
+    {
+      "name": "compareScriptStringsLess_5083AE",
+      "address": "0x005083AE",
+      "size": 111,
+      "sha256": "8f5fe50d6c7f11c6cf8f1d30a51fc325b1b95715f58105e9553682b53198968f",
+      "purpose": "Pops two narrow string IDs and tests whether the left byte sequence sorts before the right. PE32 file offset 0x1083AE."
+    },
+    {
+      "name": "compareScriptStringsGreater_508478",
+      "address": "0x00508478",
+      "size": 111,
+      "sha256": "da7b698a7496944d1a5a467a3f4c14dfc874f5ffb6106795c82c5cf9f0d7b3da",
+      "purpose": "Pops two narrow string IDs and tests whether the left byte sequence sorts after the right. PE32 file offset 0x108478."
+    },
+    {
+      "name": "compareScriptStringsLessOrEqual_508542",
+      "address": "0x00508542",
+      "size": 111,
+      "sha256": "97516a670910800d512606fd03e5e45f736dbea36407fcb60b8a98cb489cc821",
+      "purpose": "Pops two narrow string IDs and pushes the less-than-or-equal comparison of their byte sequences. PE32 file offset 0x108542."
+    },
+    {
+      "name": "compareScriptStringsGreaterOrEqual_50860C",
+      "address": "0x0050860C",
+      "size": 111,
+      "sha256": "499d8b83a41b5de5931fd97b2ac76cc3aee568988d1fa0314fd37021f0ebcdd0",
+      "purpose": "Pops two narrow string IDs and pushes the greater-than-or-equal comparison of their byte sequences. PE32 file offset 0x10860C."
+    },
+    {
+      "name": "compareScriptStringsUnequal_5086D6",
+      "address": "0x005086D6",
+      "size": 111,
+      "sha256": "f8197c5d43dca042fcfb246f433ac747aff479f67e1247e8f80de62f3f796aa4",
+      "purpose": "Pops two narrow string IDs and tests for any differing byte before or at the first NUL. PE32 file offset 0x1086D6."
     },
     {
       "name": "indexScriptIntegerVariable_5087B1",
@@ -21390,6 +21467,27 @@
       "size": 37,
       "sha256": "e5bd2e8557fcb3e0540e9637e986919e3638137996be2d8cf7ae8f0d4e7c22ad",
       "purpose": "Pops callback, optional argument, and frame delay words before scheduling and returning the timer ID. PE32 file offset 0x112E10."
+    },
+    {
+      "name": "registerScriptString_512E40",
+      "address": "0x00512E40",
+      "size": 51,
+      "sha256": "96d5a5d998fe42011739c774bc68591710f1ea5356f31466974e35bf1e965abe",
+      "purpose": "Duplicates a narrow string in the next slot of 0097BB40 and increments 0075AE24. A count of 1024 or greater returns the last slot index. PE32 file offset 0x112E40."
+    },
+    {
+      "name": "scriptIntToString_512EA0",
+      "address": "0x00512EA0",
+      "size": 40,
+      "sha256": "2fc65a80b5a2646062967dac3aef69f164f23f8f2ee07a8fff30f758b3d503d0",
+      "purpose": "Formats a popped signed DWORD in base ten, registers the result, and pushes its narrow string index. PE32 file offset 0x112EA0."
+    },
+    {
+      "name": "scriptFloatToString_512ED0",
+      "address": "0x00512ED0",
+      "size": 57,
+      "sha256": "39895a96669e4a6ab51b9420b0c50e6f1e61b6c66353fa25f2094427c955a807",
+      "purpose": "Loads the popped binary32 in x87, stores a binary64 argument, formats it with the CRT %f, and pushes the registered narrow string index. PE32 file offset 0x112ED0."
     },
     {
       "name": "nox_xxx_buffApplyTo_4FF380_call_5133A2",
@@ -34526,6 +34624,13 @@
       "purpose": "the exact percent/NUL delimiter used to tokenize a local copy of a compiled function name"
     },
     {
+      "name": "compiledScriptStringTag_5BF1FC",
+      "address": "0x005BF1FC",
+      "size": 5,
+      "sha256": "4552d9207d1214f4ec7ff12de903c5421298a6b7d4cd236e7eae83972b0627d7",
+      "purpose": "NUL-terminated STRG token used by the compiled script parser. PE32 file offset 0x1BF1FC."
+    },
+    {
       "name": "script_function_ordinal_suffix_format_505360",
       "address": "0x005BF214",
       "size": 5,
@@ -34559,6 +34664,20 @@
       "size": 2,
       "sha256": "7648eb81c4e9fef7b51879c6fcd6fb4b8863eea0cb2a978c508711dc52c80041",
       "purpose": "Original NUL-terminated colon appended to the current map in version two. PE32 file offset 0x1BF258."
+    },
+    {
+      "name": "scriptStringConcatFormat_5BF278",
+      "address": "0x005BF278",
+      "size": 5,
+      "sha256": "0c12582270939f383c07b5f8439aa0cbe33fb62008e8bc2f39fd5953e3e7b584",
+      "purpose": "NUL-terminated %s%s formatter for the string addition opcode. PE32 file offset 0x1BF278."
+    },
+    {
+      "name": "scriptStringAppendFormat_5BF280",
+      "address": "0x005BF280",
+      "size": 5,
+      "sha256": "0c12582270939f383c07b5f8439aa0cbe33fb62008e8bc2f39fd5953e3e7b584",
+      "purpose": "NUL-terminated %s%s formatter for the compound string assignment opcode. PE32 file offset 0x1BF280."
     },
     {
       "name": "match_limit_auto_exit_message_5096F0",
@@ -34771,6 +34890,20 @@
       "purpose": "Function pointer for classic script builtin 47. PE32 file offset 0x1C3148."
     },
     {
+      "name": "scriptIntToStringBuiltinPointer_5C314C",
+      "address": "0x005C314C",
+      "size": 4,
+      "sha256": "6df06237c5e3890155649e8ab473bff349fcfb4d6290e340d69d50ff0ac5de6a",
+      "purpose": "Classic builtin table slot 48 directs execution to 00512EA0. PE32 file offset 0x1C314C."
+    },
+    {
+      "name": "scriptFloatToStringBuiltinPointer_5C3150",
+      "address": "0x005C3150",
+      "size": 4,
+      "sha256": "931f1c10dad39e13282bfaf5c5ec0a38bb6e1965e21d351260688d00d0529ca9",
+      "purpose": "Classic builtin table slot 49 directs execution to 00512ED0. PE32 file offset 0x1C3150."
+    },
+    {
       "name": "objectBuiltinDispatchEntry_5C317C",
       "address": "0x005C317C",
       "size": 4,
@@ -34818,6 +34951,13 @@
       "size": 6,
       "sha256": "f3e70ff07347f9234f5f43960bfed20f7603b83d2c115aba3dc40fc7f472c4cd",
       "purpose": "The NUL-terminated Mover type name used during the map script reset."
+    },
+    {
+      "name": "scriptFloatToStringFormat_5C34E4",
+      "address": "0x005C34E4",
+      "size": 3,
+      "sha256": "8346c482354e2aa8efdf29fce7f28cf59a13ed3b688aec6b3414a5755740061b",
+      "purpose": "NUL-terminated %f format used by the classic numeric string builtin. PE32 file offset 0x1C34E4."
     },
     {
       "name": "quest_generator_type_mapping_table",

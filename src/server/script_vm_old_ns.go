@@ -8,12 +8,12 @@ type NoxScriptNSVM struct {
 	s *Server
 }
 
-func (s NoxScriptNSVM) NewString(val string) uint32 {
-	return s.s.NoxScriptVM.NewString(val)
+func (s NoxScriptNSVM) NewString(value string) uint32 {
+	return s.s.NoxScriptVM.NewString(value)
 }
 
-func (s NoxScriptNSVM) GetString(val uint32) string {
-	return s.s.NoxScriptVM.GetString(val)
+func (s NoxScriptNSVM) GetString(slot uint32) string {
+	return s.s.NoxScriptVM.GetString(slot)
 }
 
 func (s NoxScriptNSVM) GetFuncVar(fnc int, vari int) uint32 {

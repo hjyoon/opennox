@@ -1146,9 +1146,9 @@ var noxMemmap = []struct {
 	{0x5D4594, 1599596, 4, "dword_5d4594_1599596"},                  // 0x75AE00
 	{0x5D4594, 1599616, 4, "dword_5d4594_1599616"},                  // 0x75AE14
 	{0x5D4594, 1599620, 4, "nox_script_ncobj"},                      // 0x75AE18
-	{0x5D4594, 1599624, 4, "nox_script_strings_xxx"},                // 0x75AE1C
+	{0x5D4594, 1599624, 4, "loadedScriptStringCount_75AE1C"},                // 0x75AE1C
 	{0x5D4594, 1599628, 4, "dword_5d4594_1599628"},                  // 0x75AE20
-	{0x5D4594, 1599632, 4, "nox_script_strings_cnt"},                // 0x75AE24
+	{0x5D4594, 1599632, 4, "activeScriptStringCount_75AE24"},                // 0x75AE24
 	{0x5D4594, 1599636, 4, "compiledScriptFunctionTable_75AE28"},   // 0x75AE28
 	{0x5D4594, 1599640, 4, "compiledScriptFunctionCount_75AE2C"},    // 0x75AE2C
 	{0x5D4594, 1599644, 4, "dword_5d4594_1599644"},                  // 0x75AE30
@@ -1435,7 +1435,7 @@ var noxMemmap = []struct {
 	{0x973F18, 22536, 4, "scriptCaller_979720"},              // 0x979720
 	{0x973F18, 22540, 4, "scriptTrigger_979724"},             // 0x979724
 	{0x973F18, 22568, 4096, "scriptOperandWords_979740"},     // 0x979740
-	{0x973F18, 31784, 4096, "nox_script_strings"},            // 0x97BB40
+	{0x973F18, 31784, 4096, "scriptStringTable_97BB40"},            // 0x97BB40
 	{0x973F18, 35884, 4, "dword_5d4594_3835312"},             // 0x97CB44
 	{0x973F18, 35920, 4, "dword_5d4594_3835348"},             // 0x97CB68
 	{0x973F18, 35924, 4, "dword_5d4594_3835352"},             // 0x97CB6C

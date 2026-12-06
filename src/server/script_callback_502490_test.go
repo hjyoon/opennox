@@ -121,9 +121,9 @@ func TestScriptCallbackRaw502490ReloadsLiveReturnMetadata(t *testing.T) {
 func TestScriptCallbackRaw502490RestoresLoadedStringBoundary(t *testing.T) {
 	s := new(NoxScriptVM)
 	s.Init(nil)
-	s.vm.strings = make([]string, 2, 4)
-	copy(s.vm.strings, []string{"loaded zero", "loaded one"})
-	s.vm.stringsBase = len(s.vm.strings)
+	s.vm.scriptStringTable_97BB40 = make([]string, 2, 4)
+	copy(s.vm.scriptStringTable_97BB40, []string{"loaded zero", "loaded one"})
+	s.vm.loadedStringCount_75AE1C = len(s.vm.scriptStringTable_97BB40)
 	s.vm.funcs = []ScriptFunc{
 		scriptCallbackFunc502490(
 			"string callback",
@@ -145,10 +145,10 @@ func TestScriptCallbackRaw502490RestoresLoadedStringBoundary(t *testing.T) {
 	out := uint32(0x89abcdef)
 	block := ScriptCallback{Func: 0}
 	s.RunScriptCallback_502490(&block, nil, nil, &out)
-	if want := []string{"loaded zero", "loaded one"}; !reflect.DeepEqual(s.vm.strings, want) {
-		t.Fatalf("strings = %q, want %q", s.vm.strings, want)
+	if want := []string{"loaded zero", "loaded one"}; !reflect.DeepEqual(s.vm.scriptStringTable_97BB40, want) {
+		t.Fatalf("strings = %q, want %q", s.vm.scriptStringTable_97BB40, want)
 	}
-	backing := s.vm.strings[:cap(s.vm.strings)]
+	backing := s.vm.scriptStringTable_97BB40[:cap(s.vm.scriptStringTable_97BB40)]
 	if backing[2] != "" || backing[3] != "" {
 		t.Fatalf("released backing strings = %q, want empty", backing[2:])
 	}
@@ -163,7 +163,7 @@ func TestReadScript502490RecordsAndResetsLoadedStringBoundary(t *testing.T) {
 	raw.WriteString("STRG")
 	scriptCallbackWriteInt502490(&raw, 2)
 	scriptCallbackWriteString502490(&raw, "loaded zero")
-	scriptCallbackWriteString502490(&raw, "loaded one")
+	scriptCallbackWriteString502490(&raw, "loaded one\x00trailing bytes")
 	raw.WriteString("CODE")
 	scriptCallbackWriteInt502490(&raw, 0)
 	raw.WriteString("DONE")
@@ -173,20 +173,20 @@ func TestReadScript502490RecordsAndResetsLoadedStringBoundary(t *testing.T) {
 	if err := s.ReadScript(bytes.NewReader(raw.Bytes())); err != nil {
 		t.Fatalf("ReadScript: %v", err)
 	}
-	if s.vm.stringsBase != 2 {
-		t.Fatalf("loaded string boundary = %d, want 2", s.vm.stringsBase)
+	if s.vm.loadedStringCount_75AE1C != 2 {
+		t.Fatalf("loaded string boundary = %d, want 2", s.vm.loadedStringCount_75AE1C)
 	}
 	if got := s.NewString("temporary"); got != 2 {
 		t.Fatalf("temporary string index = %d, want 2", got)
 	}
-	s.resetCallbackStrings()
-	if want := []string{"loaded zero", "loaded one"}; !reflect.DeepEqual(s.vm.strings, want) {
-		t.Fatalf("strings = %q, want %q", s.vm.strings, want)
+	s.resetCallbackStrings_502513()
+	if want := []string{"loaded zero", "loaded one"}; !reflect.DeepEqual(s.vm.scriptStringTable_97BB40, want) {
+		t.Fatalf("strings = %q, want %q", s.vm.scriptStringTable_97BB40, want)
 	}
 
 	s.Reset()
-	if s.vm.stringsBase != 0 || len(s.vm.strings) != 0 {
-		t.Fatalf("boundary/strings after reset = %d/%q, want 0/empty", s.vm.stringsBase, s.vm.strings)
+	if s.vm.loadedStringCount_75AE1C != 0 || len(s.vm.scriptStringTable_97BB40) != 0 {
+		t.Fatalf("boundary/strings after reset = %d/%q, want 0/empty", s.vm.loadedStringCount_75AE1C, s.vm.scriptStringTable_97BB40)
 	}
 }
 

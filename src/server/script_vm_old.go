@@ -72,6 +72,7 @@ const (
 	scriptCallbackDisabled        = 0x1 // GAME.EXE 005024A0 skips a disabled callback.
 	scriptCallbackOneShot         = 0x2 // GAME.EXE 005024B4 disables the callback before running it.
 	scriptOperandWordLimit_507235 = 1024
+	scriptStringSlotLimit_512E45  = 1024
 )
 
 // ErrStopClassicScript is the builtin status 1 at GAME.EXE 005089E2.
@@ -80,15 +81,15 @@ var ErrStopClassicScript = errors.New("noxscript: exit")
 type NoxScriptVM struct {
 	s  *Server
 	vm struct {
-		strings             []string
-		stringsBase         int
-		funcs               []ScriptFunc        // GAME.EXE descriptor table at 0075AE28, count at 0075AE2C.
-		operandWords_979740 []uint32            // Length is the GAME.EXE operand count at 0075AE40.
-		dpos                image.Point         // GAME.EXE 009795D8 (X) and 009795DC (Y).
-		nameSuffix          string              // GAME.EXE 009795E0. Appended to builtin names at 005134C9.
-		caller              *Object             // GAME.EXE 00979720. Read at 00511B6D for handle -1.
-		trigger             *Object             // GAME.EXE 00979724. Read at 00511B8E for handle -2.
-		callbacks           []noxScriptCallback // GAME.EXE queue at 0075AC00 with count at 0075AD80.
+		scriptStringTable_97BB40 []string            // Length is the active GAME.EXE string count at 0075AE24.
+		loadedStringCount_75AE1C int                 // Map strings occupy the prefix of the table.
+		funcs                    []ScriptFunc        // GAME.EXE descriptor table at 0075AE28, count at 0075AE2C.
+		operandWords_979740      []uint32            // Length is the GAME.EXE operand count at 0075AE40.
+		dpos                     image.Point         // GAME.EXE 009795D8 (X) and 009795DC (Y).
+		nameSuffix               string              // GAME.EXE 009795E0. Appended to builtin names at 005134C9.
+		caller                   *Object             // GAME.EXE 00979720. Read at 00511B6D for handle -1.
+		trigger                  *Object             // GAME.EXE 00979724. Read at 00511B8E for handle -2.
+		callbacks                []noxScriptCallback // GAME.EXE queue at 0075AC00 with count at 0075AD80.
 	}
 	timers  script.Timers
 	virtual struct {
@@ -107,12 +108,12 @@ func (s *NoxScriptVM) Init(srv *Server) {
 	s.resetVirtualFuncs()
 }
 
+// Reset releases compiled functions and strings. GAME.EXE 005058F0, PE32 file
+// offset 0x1058F0.
 func (s *NoxScriptVM) Reset() {
-	for i := range s.vm.strings {
-		s.vm.strings[i] = ""
-	}
-	s.vm.strings = s.vm.strings[:0]
-	s.vm.stringsBase = 0
+	clear(s.vm.scriptStringTable_97BB40)
+	s.vm.scriptStringTable_97BB40 = s.vm.scriptStringTable_97BB40[:0]
+	s.vm.loadedStringCount_75AE1C = 0
 	s.vm.funcs = nil
 }
 
@@ -357,14 +358,28 @@ func (s *NoxScriptVM) PushBool(value bool) {
 	}
 }
 
-func (s *NoxScriptVM) NewString(str string) uint32 {
-	i := len(s.vm.strings)
-	s.vm.strings = append(s.vm.strings, str)
-	return uint32(i)
+// NewString registers a narrow script string and returns its table index.
+// GAME.EXE 00512E40, PE32 file offset 0x112E40.
+func (s *NoxScriptVM) NewString(value string) uint32 {
+	slot := len(s.vm.scriptStringTable_97BB40)
+	if slot >= scriptStringSlotLimit_512E45 {
+		return uint32(slot - 1)
+	}
+	s.vm.scriptStringTable_97BB40 = append(s.vm.scriptStringTable_97BB40, classicScriptCString(value))
+	return uint32(slot)
 }
 
-func (s *NoxScriptVM) PushString(str string) {
-	s.PushU32(s.NewString(str))
+// The compiled string loader appends a NUL and the runtime registry uses
+// strdup. Both expose only the bytes through the first NUL to the VM.
+func classicScriptCString(value string) string {
+	if end := strings.IndexByte(value, 0); end >= 0 {
+		return strings.Clone(value[:end])
+	}
+	return value
+}
+
+func (s *NoxScriptVM) PushString(value string) {
+	s.PushU32(s.NewString(value))
 }
 
 func (s *NoxScriptVM) PopI32() int32 {
@@ -393,16 +408,16 @@ func (s *NoxScriptVM) PopBool() bool {
 	return s.PopU32() != 0
 }
 
-func (s *NoxScriptVM) LookupString(i uint32) (string, bool) {
-	if i < 0 || i >= uint32(len(s.vm.strings)) {
+func (s *NoxScriptVM) LookupString(slot uint32) (string, bool) {
+	if slot >= uint32(len(s.vm.scriptStringTable_97BB40)) {
 		return "", false
 	}
-	return s.vm.strings[i], true
+	return s.vm.scriptStringTable_97BB40[slot], true
 }
 
-func (s *NoxScriptVM) GetString(i uint32) string {
-	v, _ := s.LookupString(i)
-	return v
+func (s *NoxScriptVM) GetString(slot uint32) string {
+	value, _ := s.LookupString(slot)
+	return value
 }
 
 func (s *NoxScriptVM) PopString() string {
@@ -455,13 +470,12 @@ func (s *NoxScriptVM) queueScriptCallback_5025A0(callback *ScriptCallback, calle
 	})
 }
 
-func (s *NoxScriptVM) resetCallbackStrings() {
-	base := s.vm.stringsBase
-	if base > len(s.vm.strings) {
-		base = len(s.vm.strings)
-	}
-	clear(s.vm.strings[base:])
-	s.vm.strings = s.vm.strings[:base]
+// resetCallbackStrings_502513 releases the temporary suffix before queued
+// callbacks run. GAME.EXE PE32 file offset 0x102513.
+func (s *NoxScriptVM) resetCallbackStrings_502513() {
+	firstTemporarySlot := min(s.vm.loadedStringCount_75AE1C, len(s.vm.scriptStringTable_97BB40))
+	clear(s.vm.scriptStringTable_97BB40[firstTemporarySlot:])
+	s.vm.scriptStringTable_97BB40 = s.vm.scriptStringTable_97BB40[:firstTemporarySlot]
 }
 
 func (s *NoxScriptVM) removeScriptCallback_5025E0(callback *ScriptCallback, caller, trigger *Object) {
@@ -774,7 +788,7 @@ scriptInstructions:
 				s.PushU32(0)
 			}
 			continue
-		case asm.OpStoreStringAdd:
+		case asm.OpStoreStringAdd: // GAME.EXE 005079EE.
 			suffix := s.PopString()
 			reference := s.popScriptVariableReference()
 			target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger)
@@ -795,10 +809,10 @@ scriptInstructions:
 			lhs := s.PopF32()
 			s.PushBool(lhs == rhs)
 			continue
-		case asm.OpStringEq:
-			rhs := s.PopString()
-			lhs := s.PopString()
-			s.PushBool(lhs == rhs)
+		case asm.OpStringEq: // GAME.EXE 005082E4 compares NUL-terminated bytes.
+			right := s.PopString()
+			left := s.PopString()
+			s.PushBool(left == right)
 			continue
 		case asm.OpIntLSh:
 			rhs := s.PopI32()
@@ -820,10 +834,10 @@ scriptInstructions:
 			lhs := s.PopF32()
 			s.PushBool(lhs < rhs)
 			continue
-		case asm.OpStringLt:
-			rhs := s.PopString()
-			lhs := s.PopString()
-			s.PushBool(lhs < rhs)
+		case asm.OpStringLt: // GAME.EXE 005083AE.
+			right := s.PopString()
+			left := s.PopString()
+			s.PushBool(left < right)
 			continue
 		case asm.OpIntGt:
 			rhs := s.PopI32()
@@ -835,10 +849,10 @@ scriptInstructions:
 			lhs := s.PopF32()
 			s.PushBool(lhs > rhs)
 			continue
-		case asm.OpStringGt:
-			rhs := s.PopString()
-			lhs := s.PopString()
-			s.PushBool(lhs > rhs)
+		case asm.OpStringGt: // GAME.EXE 00508478.
+			right := s.PopString()
+			left := s.PopString()
+			s.PushBool(left > right)
 			continue
 		case asm.OpIntLte:
 			rhs := s.PopI32()
@@ -850,10 +864,10 @@ scriptInstructions:
 			lhs := s.PopF32()
 			s.PushBool(lhs <= rhs)
 			continue
-		case asm.OpStringLte:
-			rhs := s.PopString()
-			lhs := s.PopString()
-			s.PushBool(lhs <= rhs)
+		case asm.OpStringLte: // GAME.EXE 00508542.
+			right := s.PopString()
+			left := s.PopString()
+			s.PushBool(left <= right)
 			continue
 		case asm.OpIntGte:
 			rhs := s.PopI32()
@@ -865,10 +879,10 @@ scriptInstructions:
 			lhs := s.PopF32()
 			s.PushBool(lhs >= rhs)
 			continue
-		case asm.OpStringGte:
-			rhs := s.PopString()
-			lhs := s.PopString()
-			s.PushBool(lhs >= rhs)
+		case asm.OpStringGte: // GAME.EXE 0050860C.
+			right := s.PopString()
+			left := s.PopString()
+			s.PushBool(left >= right)
 			continue
 		case asm.OpIntNeq:
 			rhs := s.PopI32()
@@ -880,10 +894,10 @@ scriptInstructions:
 			lhs := s.PopF32()
 			s.PushBool(lhs != rhs)
 			continue
-		case asm.OpStringNeq:
-			rhs := s.PopString()
-			lhs := s.PopString()
-			s.PushBool(lhs != rhs)
+		case asm.OpStringNeq: // GAME.EXE 005086D6.
+			right := s.PopString()
+			left := s.PopString()
+			s.PushBool(left != right)
 			continue
 		case asm.OpBoolAnd:
 			rhs := s.PopBool()
@@ -929,10 +943,10 @@ scriptInstructions:
 			if err := s.CallByIndex(calleeIndex, caller, trigger); err != nil {
 				return fmt.Errorf("in %q: %w", function.Name(), err)
 			}
-		case asm.OpStringAdd:
-			rhs := s.PopString()
-			lhs := s.PopString()
-			s.PushString(lhs + rhs)
+		case asm.OpStringAdd: // GAME.EXE 005075BD.
+			right := s.PopString()
+			left := s.PopString()
+			s.PushString(left + right)
 		default:
 			break scriptInstructions
 		}
@@ -984,7 +998,7 @@ func (s *NoxScriptVM) RunScriptCallback_502490(callback *ScriptCallback, caller,
 		}
 	}
 	s.resetCallbackOperands_502520()
-	s.resetCallbackStrings()
+	s.resetCallbackStrings_502513()
 	s.removeScriptCallback_5025E0(callback, caller, trigger)
 	if len(s.vm.callbacks) > 0 {
 		s.RunScriptCallback_502490(s.vm.callbacks[0].Block, s.vm.callbacks[0].Caller, s.vm.callbacks[0].Trigger, resultWord)
@@ -1123,29 +1137,33 @@ func (s *NoxScriptVM) ObjectScriptCallbackName_508CB0(obj *Object, event int) (s
 	}
 }
 
-func (s *NoxScriptVM) ReadScript(r io.Reader) error {
-	scr, err := asm.ReadScript(r)
+func (s *NoxScriptVM) ReadScript(reader io.Reader) error {
+	compiled, err := asm.ReadScript(reader)
 	if err != nil {
 		return err
 	}
-	s.vm.strings = scr.Strings
-	s.vm.stringsBase = len(scr.Strings)
-	s.vm.funcs = nil
-	if len(scr.Funcs) != 0 {
-		s.vm.funcs = make([]ScriptFunc, 0, len(scr.Funcs))
+	// GAME.EXE 005053AB loads the STRG entries and sets both narrow string counts.
+	for slot, value := range compiled.Strings {
+		compiled.Strings[slot] = classicScriptCString(value)
 	}
-	for _, fnc := range scr.Funcs {
-		cur := ScriptFunc{FuncDef: fnc}
-		if len(fnc.Name) >= 1024 {
-			return fmt.Errorf("function name too long: %d", len(fnc.Name))
+	s.vm.scriptStringTable_97BB40 = compiled.Strings
+	s.vm.loadedStringCount_75AE1C = len(compiled.Strings)
+	s.vm.funcs = nil
+	if len(compiled.Funcs) != 0 {
+		s.vm.funcs = make([]ScriptFunc, 0, len(compiled.Funcs))
+	}
+	for _, definition := range compiled.Funcs {
+		function := ScriptFunc{FuncDef: definition}
+		if len(definition.Name) >= 1024 {
+			return fmt.Errorf("function name too long: %d", len(definition.Name))
 		}
-		if suffix, offset, complete := scriptFunctionQualifier505360(fnc.Name); complete {
-			cur.NamePref, cur.PosOff = suffix, offset
+		if suffix, offset, complete := scriptFunctionQualifier505360(definition.Name); complete {
+			function.NamePref, function.PosOff = suffix, offset
 		}
-		if fnc.VarsSz != 0 {
-			cur.Values = make([]uint32, fnc.VarsSz)
+		if definition.VarsSz != 0 {
+			function.Values = make([]uint32, definition.VarsSz)
 		}
-		s.vm.funcs = append(s.vm.funcs, cur)
+		s.vm.funcs = append(s.vm.funcs, function)
 	}
 	return nil
 }

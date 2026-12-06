@@ -54,14 +54,16 @@ func nox_script_indexByEvent(cname *C.char) int32 {
 	return int32(GetServer().S().NoxScriptVM.ScriptIndexByName(GoString(cname)))
 }
 
+// This compatibility symbol looks up a slot in the narrow table at 0097BB40.
+// GAME.EXE 00512E40 registers new strings in that same table.
+//
 //export nox_script_getString_512E40
-func nox_script_getString_512E40(i_cgo int32) *C.char {
-	i := int(i_cgo)
-	s, ok := GetServer().S().NoxScriptVM.LookupString(uint32(i))
+func nox_script_getString_512E40(slot int32) *C.char {
+	value, ok := GetServer().S().NoxScriptVM.LookupString(uint32(slot))
 	if !ok {
 		return nil
 	}
-	return internCStr(s)
+	return internCStr(value)
 }
 
 //export nox_script_readWriteZzz_541670

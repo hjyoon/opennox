@@ -1,7 +1,10 @@
 package noxscript
 
 import (
+	"fmt"
+	"math"
 	"strconv"
+	"strings"
 
 	"github.com/opennox/libs/player"
 	"github.com/opennox/noxscript/ns/asm"
@@ -10,8 +13,8 @@ import (
 
 func init() {
 	Register(asm.BuiltinStopScript, nsStopScript_512C10)
-	Register(asm.BuiltinIntToString, nsIntToString)
-	Register(asm.BuiltinFloatToString, nsFloatToString)
+	Register(asm.BuiltinIntToString, nsIntToString_512EA0)
+	Register(asm.BuiltinFloatToString, nsFloatToString_512ED0)
 	Register(asm.BuiltinRandom, nsRandomInt)
 	Register(asm.BuiltinRandomFloat, nsRandomFloat)
 	Register(asm.BuiltinDistance, nsDistance)
@@ -44,16 +47,60 @@ func init() {
 // function when a builtin returns one.
 func nsStopScript_512C10(_ VM) int { return 1 }
 
-func nsIntToString(s VM) int {
-	v := int(s.PopI32())
-	s.PushString(strconv.Itoa(v))
+// nsIntToString_512EA0 formats a signed DWORD in base ten. GAME.EXE PE32 file
+// offset 0x112EA0.
+func nsIntToString_512EA0(s VM) int {
+	value := s.PopI32()
+	s.PushString(strconv.FormatInt(int64(value), 10))
 	return 0
 }
 
-func nsFloatToString(s VM) int {
-	v := float64(s.PopF32())
-	s.PushString(strconv.FormatFloat(v, 'f', -1, 32))
+// nsFloatToString_512ED0 promotes a binary32 and passes it to the original
+// CRT's %f formatter. GAME.EXE PE32 file offset 0x112ED0.
+func nsFloatToString_512ED0(s VM) int {
+	s.PushString(formatClassicScriptFloat(s.PopU32()))
 	return 0
+}
+
+func formatClassicScriptFloat(word uint32) string {
+	const infinity = 0x7f800000
+	absWord := word & 0x7fffffff
+	sign := ""
+	if absWord != word {
+		sign = "-"
+	}
+	switch {
+	case absWord == 0:
+		return "0.000000"
+	case absWord == infinity:
+		return sign + "1.#INF00"
+	case word == 0xffc00000:
+		return "-1.#IND00"
+	case absWord > infinity:
+		// The x87 load quiets signaling NaNs before the CRT sees them.
+		return sign + "1.#QNAN0"
+	}
+
+	value := float64(math.Float32frombits(absWord))
+	if value < 1<<23 {
+		// Scaling a binary32 by one million is exact in binary64. The
+		// original CRT rounds decimal ties away from zero.
+		const decimalScale = 1_000_000
+		scaled := uint64(math.Round(value * decimalScale))
+		return fmt.Sprintf("%s%d.%06d", sign, scaled/decimalScale, scaled%decimalScale)
+	}
+	if value < 1e17 {
+		// Binary32 values at or above 2^23 have no fractional part.
+		return sign + strconv.FormatUint(uint64(value), 10) + ".000000"
+	}
+	// The CRT produces at most 17 significant decimal digits, then pads
+	// the rest of the integer and fractional places with zeroes.
+	const fractionalDigits = 16
+	scientific := strconv.FormatFloat(value, 'e', fractionalDigits, 64)
+	mantissa, exponentText, _ := strings.Cut(scientific, "e+")
+	exponent, _ := strconv.Atoi(exponentText)
+	whole, fraction, _ := strings.Cut(mantissa, ".")
+	return sign + whole + fraction + strings.Repeat("0", exponent-fractionalDigits) + ".000000"
 }
 
 func nsRandomFloat(s VM) int {

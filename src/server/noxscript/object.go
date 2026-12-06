@@ -65,7 +65,6 @@ func init() {
 	Register(asm.BuiltinChatTimerSeconds, nsChatTimerSeconds)
 	Register(asm.BuiltinDestroyChat, nsDestroyChat)
 	Register(asm.BuiltinDestroyEveryChat, nsDestroyEveryChat)
-	Register(asm.BuiltinIsVisibleTo, nsIsVisibleTo)
 	Register(asm.BuiltinIsGameBall, nsIsGameBall)
 	Register(asm.BuiltinIsCrown, nsIsCrown)
 	Register(asm.BuiltinIsSummoned, nsIsSummoned)
@@ -566,14 +565,6 @@ func nsDestroyChat(s VM) int {
 
 func nsDestroyEveryChat(s VM) int {
 	s.NoxScript().DestroyEveryChat()
-	return 0
-}
-
-func nsIsVisibleTo(s VM) int {
-	obj2 := s.PopObjectNS()
-	obj := s.PopObjectNS()
-	ok := obj != nil && obj.CanSee(obj2)
-	s.PushBool(ok)
 	return 0
 }
 

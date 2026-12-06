@@ -3,7 +3,6 @@ package server
 import (
 	"image"
 	"math"
-	"unsafe"
 
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/object"
@@ -482,15 +481,15 @@ func (s *serverMap) VisitWaypointsInSearchRect_518550(rect image.Rectangle, link
 	}
 }
 
+// MapTraceVision uses the directed ray and the rectangular object query from
+// GAME.EXE 00537110, PE32 file offset 0x137110.
 func (s *Server) MapTraceVision(observer, target *Object) bool {
+	const doorSightUsesMidpoint_537130 = object.SubClass(0x4)
 	start := observer.Pos()
 	end := target.Pos()
-	if target.Class().Has(object.ClassDoor) && target.SubClass().Has(0x4) {
-		doorUpdate := target.UpdateData
-		doorOrientation := *(*uint32)(unsafe.Add(doorUpdate, 12))
-		doorSize := DoorSize(byte(doorOrientation))
-		end.X = float32(float64(doorSize.X/2) + float64(end.X))
-		end.Y = float32(float64(doorSize.Y/2) + float64(end.Y))
+	if target.Class().Has(object.ClassDoor) && target.SubClass().Has(doorSightUsesMidpoint_537130) {
+		doorOrientation := target.UpdateDataDoor().CurrentDirection
+		end = openDoorSightEndpoint_537136(end, DoorSize(byte(doorOrientation)))
 	}
 	rect := types.RectFromPointsf(start, end)
 	clear := true
@@ -505,14 +504,10 @@ func (s *Server) MapTraceVision(observer, target *Object) bool {
 			return true
 		}
 		if candidate.Class().Has(object.ClassDoor) {
-			doorUpdate := candidate.UpdateData
-			if !candidate.SubClass().Has(4) {
-				doorOrientation := *(*uint32)(unsafe.Add(doorUpdate, 12))
-				doorSize := DoorSize(byte(doorOrientation))
-				p := candidate.Pos()
-				p2 := p.Sub(types.Ptf(float32(doorSize.X)*0.125, float32(doorSize.Y)*0.125))
-				p3 := p2.Add(types.Ptf(float32(doorSize.X)*1.125, float32(doorSize.Y)*1.125))
-				if TraceIntersectsEdge_427980(line, types.Rectf{Min: p2, Max: p3}) {
+			if !candidate.SubClass().Has(doorSightUsesMidpoint_537130) {
+				doorOrientation := candidate.UpdateDataDoor().CurrentDirection
+				edge := closedDoorSightEdge_537279(candidate.Pos(), DoorSize(byte(doorOrientation)))
+				if TraceIntersectsEdge_427980(line, edge) {
 					clear = false
 					return false
 				}
@@ -529,31 +524,15 @@ func (s *Server) MapTraceVision(observer, target *Object) bool {
 			}
 		case ShapeKindBox:
 			p := candidate.Pos()
-			if TraceIntersectsEdge_427980(line, types.Rectf{
-				Min: p.Add(types.Ptf(candidate.Shape.Box.NorthX, candidate.Shape.Box.NorthY)),
-				Max: p.Add(types.Ptf(candidate.Shape.Box.WestX, candidate.Shape.Box.WestY)),
-			}) {
-				clear = false
-				return false
-			}
-			if TraceIntersectsEdge_427980(line, types.Rectf{
-				Min: p.Add(types.Ptf(candidate.Shape.Box.NorthX, candidate.Shape.Box.NorthY)),
-				Max: p.Add(types.Ptf(candidate.Shape.Box.EastX, candidate.Shape.Box.EastY)),
-			}) {
-				clear = false
-				return false
-			}
-			if TraceIntersectsEdge_427980(line, types.Rectf{
-				Min: p.Add(types.Ptf(candidate.Shape.Box.SouthX, candidate.Shape.Box.SouthY)),
-				Max: p.Add(types.Ptf(candidate.Shape.Box.EastX, candidate.Shape.Box.EastY)),
-			}) {
-				clear = false
-				return false
-			}
-			if TraceIntersectsEdge_427980(line, types.Rectf{
-				Min: p.Add(types.Ptf(candidate.Shape.Box.SouthX, candidate.Shape.Box.SouthY)),
-				Max: p.Add(types.Ptf(candidate.Shape.Box.WestX, candidate.Shape.Box.WestY)),
-			}) {
+			box := &candidate.Shape.Box
+			north := offsetSightPoint_53736F(p, float64(box.NorthX), float64(box.NorthY))
+			west := offsetSightPoint_53736F(p, float64(box.WestX), float64(box.WestY))
+			east := offsetSightPoint_53736F(p, float64(box.EastX), float64(box.EastY))
+			south := offsetSightPoint_53736F(p, float64(box.SouthX), float64(box.SouthY))
+			if TraceIntersectsEdge_427980(line, types.Rectf{Min: north, Max: west}) ||
+				TraceIntersectsEdge_427980(line, types.Rectf{Min: north, Max: east}) ||
+				TraceIntersectsEdge_427980(line, types.Rectf{Min: south, Max: east}) ||
+				TraceIntersectsEdge_427980(line, types.Rectf{Min: south, Max: west}) {
 				clear = false
 				return false
 			}
@@ -564,6 +543,38 @@ func (s *Server) MapTraceVision(observer, target *Object) bool {
 		return false
 	}
 	return s.MapTraceRayThroughNearbyWindows_5374B0(start, end)
+}
+
+// openDoorSightEndpoint_537136 halves the signed direction DWORDs before
+// adding them to the target position. GAME.EXE PE32 file offset 0x137136.
+func openDoorSightEndpoint_537136(target types.Pointf, direction image.Point) types.Pointf {
+	return offsetSightPoint_53736F(target, float64(direction.X/2), float64(direction.Y/2))
+}
+
+// closedDoorSightEdge_537279 reloads the spilled start coordinates before
+// adding the full door vector and the endpoint padding. GAME.EXE PE32 file
+// offset 0x137279.
+func closedDoorSightEdge_537279(position types.Pointf, direction image.Point) types.Rectf {
+	const padding_583D54 = 0.125 // GAME.EXE PE32 file offset 0x183D54.
+	dx, dy := float64(direction.X), float64(direction.Y)
+	paddingX, paddingY := dx*padding_583D54, dy*padding_583D54
+	start := offsetSightPoint_53736F(position, -paddingX, -paddingY)
+	endX := legacycrt.Add53TowardZero(dx, float64(start.X))
+	endY := legacycrt.Add53TowardZero(dy, float64(start.Y))
+	end := types.Ptf(
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(endX, paddingX)),
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(endY, paddingY)),
+	)
+	return types.Rectf{Min: start, Max: end}
+}
+
+// offsetSightPoint_53736F adds the corner offsets and spills each resulting
+// coordinate as binary32. GAME.EXE PE32 file offset 0x13736F.
+func offsetSightPoint_53736F(position types.Pointf, offsetX, offsetY float64) types.Pointf {
+	return types.Ptf(
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(offsetX, float64(position.X))),
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(offsetY, float64(position.Y))),
+	)
 }
 
 // TraceIntersectsEdge_427980 uses the directed endpoints and separate search bounds of GAME.EXE.

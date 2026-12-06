@@ -26,6 +26,21 @@ func directedVisionUnit(pos types.Pointf) *Object {
 	return u
 }
 
+func TestMapTraceVisionDoorCoordinateSpills(t *testing.T) {
+	// These positions cross binary32 precision boundaries when the door
+	// offsets are applied. The expected words are from GAME.EXE.
+	position := types.Ptf(math.Float32frombits(0x417fffff), math.Float32frombits(0x43ffffff))
+	endpoint := openDoorSightEndpoint_537136(position, DoorSize(5))
+	if got, want := [2]uint32{math.Float32bits(endpoint.X), math.Float32bits(endpoint.Y)}, [2]uint32{0x4197ffff, 0x43f87fff}; got != want {
+		t.Errorf("open door endpoint = %#x, want %#x", got, want)
+	}
+	edge := closedDoorSightEdge_537279(position, DoorSize(0))
+	got := [4]uint32{math.Float32bits(edge.Min.X), math.Float32bits(edge.Min.Y), math.Float32bits(edge.Max.X), math.Float32bits(edge.Max.Y)}
+	if want := [4]uint32{0x4196ffff, 0x4400b7ff, 0xc0e00004, 0x43f47ffe}; got != want {
+		t.Errorf("closed door edge = %#x, want %#x", got, want)
+	}
+}
+
 func TestMapTraceVisionDirectedIndexedObstacles(t *testing.T) {
 	for _, descending := range []bool{false, true} {
 		for _, reverse := range []bool{false, true} {

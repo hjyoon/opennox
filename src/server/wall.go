@@ -1015,10 +1015,14 @@ func (s *Server) traceWallCell_57C9A0(cell image.Point, start, end types.Pointf,
 		return nil
 	}
 	if flags.Has(MapTraceIgnoreNearbyWindows) {
-		const nearbyWindowDistance = 60 // GAME.EXE 0057CA13 compares the squared distance at 005840F8.
-		cellCenterDX := float32(cell.X)*common.GridStep + common.GridStep/2.0 - start.X
-		cellCenterDY := float32(cell.Y)*common.GridStep + common.GridStep/2.0 - start.Y
-		if cellCenterDY*cellCenterDY+cellCenterDX*cellCenterDX < nearbyWindowDistance*nearbyWindowDistance {
+		const nearbyWindowDistanceSquared_5840F8 = 3600
+		cellCenter := types.Ptf(
+			float32(cell.X)*common.GridStep+common.GridStep/2.0,
+			float32(cell.Y)*common.GridStep+common.GridStep/2.0,
+		)
+		// FCOMP at 0057CA13 compares the retained squared distance against
+		// the binary32 threshold at PE32 file offset 0x1840F8.
+		if !(pointDistanceSquared53(cellCenter, start) >= nearbyWindowDistanceSquared_5840F8) {
 			flags |= MapTraceIgnoreWindows
 		}
 	}

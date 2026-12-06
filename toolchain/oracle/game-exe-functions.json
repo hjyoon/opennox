@@ -26306,6 +26306,13 @@
       "purpose": "Selects the collision callback, allocates its parameter data and invokes its parser. PE32 file offset 0x136EC0."
     },
     {
+      "name": "canPerceiveObject_536FB0",
+      "address": "0x00536FB0",
+      "size": 302,
+      "sha256": "1bcda1f865a1796dc2a18a26563629be173198562b8064d0c1000791ad3feae0",
+      "purpose": "Reads the observer blindness, invisible target speed and type exceptions, and Bomber restriction for the Tread Lightly ability PE32 file offset 0x136FB0."
+    },
+    {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_536FF2",
       "address": "0x00536FF2",
       "size": 5,
@@ -26339,6 +26346,48 @@
       "size": 5,
       "sha256": "6410c33e6bd910bc73c1cf2564765c92c55e440c91e48350eee3cfae9504cc2e",
       "purpose": "the exact decoded direct rel32 call at 00537099 targeting unit buff membership testing at 004FF350"
+    },
+    {
+      "name": "canInteractWithObject_5370E0",
+      "address": "0x005370E0",
+      "size": 45,
+      "sha256": "a55e1c984ca0af2983e76295fa3840f693439d6436855ec85518db090556404b",
+      "purpose": "Executes perception with the passed visibility flags before invoking the directed map sight trace PE32 file offset 0x1370E0."
+    },
+    {
+      "name": "mapTraceVision_537110",
+      "address": "0x00537110",
+      "size": 281,
+      "sha256": "44fcd7d08dfafc69f858df5fa236fa6282512297320b40b82962af8558798b33",
+      "purpose": "Builds a directed ray with the open-door adjustment, enumerates the sorted object bounds, and traces wall cells with flags 9 when the object path is clear PE32 file offset 0x137110."
+    },
+    {
+      "name": "openDoorSightEndpoint_537136",
+      "address": "0x00537136",
+      "size": 70,
+      "sha256": "45e82c04a860429bed25c22cacdf70efadb27a35031ea1ae02a9294d4ca0efb0",
+      "purpose": "Halves each signed direction DWORD toward zero before adding and spilling the target endpoint coordinates PE32 file offset 0x137136."
+    },
+    {
+      "name": "testSightOccluder_537230",
+      "address": "0x00537230",
+      "size": 629,
+      "sha256": "06b9e81daa261a77fb1ac2f17fc75fcaa5cfb38efda8e33bbb4ee0373382f331",
+      "purpose": "Tests shadow-casting candidates using the closed-door segment, circle projection and squared radius, or four directed box edges PE32 file offset 0x137230."
+    },
+    {
+      "name": "closedDoorSightEdge_537279",
+      "address": "0x00537279",
+      "size": 107,
+      "sha256": "693cb25fd5f9f5063ccc9f0176bd757e4ab506762e5e216a29a0f3a724297e22",
+      "purpose": "Spills the first endpoint after subtracting one-eighth of the direction, then reloads that endpoint when adding the direction and padding PE32 file offset 0x137279."
+    },
+    {
+      "name": "offsetSightBoxCorners_53736F",
+      "address": "0x0053736F",
+      "size": 145,
+      "sha256": "a5eb08d8f17e2b05409f5d01af524c161ba72ada4bc3a36716bba7272b084600",
+      "purpose": "Adds four center-relative box corner offsets and spills the eight coordinates as binary32 before testing the first edge PE32 file offset 0x13736F."
     },
     {
       "name": "sub_4FC300_call_5374FA",
@@ -29237,6 +29286,20 @@
       "size": 36,
       "sha256": "b789b636764919336c0b117b2e21c90e6fa5c4b95a1ec0edc66420e84ec7f0a9",
       "purpose": "Subtracts each target coordinate from its origin coordinate, squares the two retained deltas, adds the squares, takes the square root and spills once to binary32 PE32 file offset 0x113E47."
+    },
+    {
+      "name": "isScriptObjectVisible_513E80",
+      "address": "0x00513E80",
+      "size": 139,
+      "sha256": "7d3514ddd287a448c5314d94ab7ad6eaa833816a022acd5f4ee95e5cc29d3321",
+      "purpose": "Pops target and observer handles, resolves observer before target, and pushes its ordered range and shared perception/trace result PE32 file offset 0x113E80."
+    },
+    {
+      "name": "withinScriptVisibilityRange_513EAB",
+      "address": "0x00513EAB",
+      "size": 68,
+      "sha256": "081c5d179ce752a809b0ca364f28ebea8962833022467d641c54a63adb9e1fdb",
+      "purpose": "Compares the absolute unspilled X and Y deltas against the binary32 512 cutoff at 00583CD4, admitting unordered and equal deltas PE32 file offset 0x113EAB."
     },
     {
       "name": "walkScriptObjectToPosition_5140B0",
@@ -32144,6 +32207,13 @@
       "purpose": "Complete original generator-destruction credit helper independently executed for 286 inputs in both PC53 profiles, without service substitutions, before native entry changes; full heap/image/helper/caller/register/FPU guards and exact fault sites. Includes live player reload after counter write and declared PE32 alias cases; no general native alias or implementation credit."
     },
     {
+      "name": "ignoreNearbyWindow_57C9E0",
+      "address": "0x0057C9E0",
+      "size": 71,
+      "sha256": "313f12d615a350a8276341e2522da370c6181ce339bd262d5ac09cb369d4f835",
+      "purpose": "Keeps both cell-center deltas and the square sum in x87 before comparing against the 3600 window threshold at 005840F8 PE32 file offset 0x17C9E0."
+    },
+    {
       "name": "optimusLookupClientNPC_980E03",
       "address": "0x00980E03",
       "size": 40,
@@ -32531,6 +32601,13 @@
       "purpose": "the exact seven class/subclass pairs assigning Weapon/Wand, Armor, FieldGuide, Spell, Ability, Potion, and Food shop sort categories"
     },
     {
+      "name": "scriptVisibilityAxisLimit_583CD4",
+      "address": "0x00583CD4",
+      "size": 4,
+      "sha256": "03a88c8867b3fbcfeefc3270af46afbeb74a27e12cad758e188154cb4aa923dc",
+      "purpose": "Binary32 comparison limit of 512 for both classic IsVisibleTo axes PE32 file offset 0x183CD4."
+    },
+    {
       "name": "original_world_visibility_margin_583CDC",
       "address": "0x00583CDC",
       "size": 4,
@@ -32557,6 +32634,13 @@
       "size": 4,
       "sha256": "0f2f3591427956b004ca17393783192e0f81858c06bb5496aa2cea004f1ee863",
       "purpose": "the exact binary32 0.0001 added to ACTION_DODGE's x87 square-root distance before both threshold comparison and binary32 denominator spill"
+    },
+    {
+      "name": "nearbyWindowDistanceSquared_5840F8",
+      "address": "0x005840F8",
+      "size": 4,
+      "sha256": "a2de4eae6b06803de770c5571556a05a1479d295004dfad1797d469370265d2b",
+      "purpose": "Binary32 3600 comparison limit for ignoring a nearby window in a wall-cell trace PE32 file offset 0x1840F8."
     },
     {
       "name": "crt_decimal_default_ctype_pointer_402337",
@@ -36157,6 +36241,13 @@
       "purpose": "Classic builtin slot 86 points to 00513E20 PE32 file offset 0x1C31E4."
     },
     {
+      "name": "isScriptObjectVisibleBuiltinPointer_5C31E8",
+      "address": "0x005C31E8",
+      "size": 4,
+      "sha256": "4aaa7d8ebefe21e43582be01b83c886893791622a59ee5b9ccc8fb82540dc92c",
+      "purpose": "Classic builtin slot 87 points to 00513E80 PE32 file offset 0x1C31E8."
+    },
+    {
       "name": "walkScriptObjectToPositionBuiltinPointer_5C3210",
       "address": "0x005C3210",
       "size": 4,
@@ -38621,6 +38712,13 @@
       "purpose": "the second distinct exact NUL-terminated space delimiter passed to strtok with the original args pointer by the MonsterArrowCollide parser at 0x00536E80"
     },
     {
+      "name": "invisibleTargetMaximumHiddenSpeed_5CA8FC",
+      "address": "0x005CA8FC",
+      "size": 4,
+      "sha256": "fedcca07b1ccdacce623cb6d8afdeed0314e8508d763e228871f18d4e0ebb7c4",
+      "purpose": "Binary32 speed 6 on either axis of an invisible target perceived with normal vision PE32 file offset 0x1CA8FC."
+    },
+    {
       "name": "player_attack_round_chakram_projectile_type_538960",
       "address": "0x005CAB3C",
       "size": 21,
@@ -38906,6 +39004,13 @@
       "size": 4,
       "sha256": "15b165510f75144be8633336a97ac62c664d5c436db297fc13fb4d3ac147d7fd",
       "purpose": "The binary32 1/32 scale for the SPEED parser. PE32 file offset 0x183D50."
+    },
+    {
+      "name": "closedDoorSightPadding_583D54",
+      "address": "0x00583D54",
+      "size": 4,
+      "sha256": "31b67dba7cfd6e2d7540f9c96d90a45b8f2d44956620723024d4e1beeacd4602",
+      "purpose": "Binary32 one-eighth direction padding for the closed-door obstacle trace PE32 file offset 0x183D54."
     },
     {
       "name": "original_guard_operand_583D84",

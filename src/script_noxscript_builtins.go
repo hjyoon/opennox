@@ -76,6 +76,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinHasEnchant:           hasScriptObjectEnchant_513C70,
 	asm.BuiltinEnchantOff:           clearScriptObjectEnchant_513D00,
 	asm.BuiltinDistance:             distanceBetweenScriptPoints_513E20,
+	asm.BuiltinIsVisibleTo:          isScriptObjectVisible_513E80,
 	asm.BuiltinWalk:                 walkScriptObjectToPosition_5140B0,
 	asm.BuiltinGroupWalk:            walkScriptGroupToPosition_514170,
 	asm.BuiltinCancelTimer:          nsCancelTimer_5141F0,

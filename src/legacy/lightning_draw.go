@@ -191,11 +191,11 @@ const (
 )
 
 func drawLightningRay(vp *noxrender.Viewport, dr *client.Drawable, kind lightningKind) int32 {
-	ray := drawableRayPayload(dr)
-	if kind == lightningGreen && ray[0] == 0 {
-		if ticks := binary.LittleEndian.Uint32(ray[1:5]); ticks != 0 {
+	ray := dr.UnionRay()
+	if kind == lightningGreen && ray.UsesNetCodes == 0 {
+		if ticks := binary.LittleEndian.Uint32(ray.EffectParameter[:]); ticks != 0 {
 			ticks--
-			binary.LittleEndian.PutUint32(ray[1:5], ticks)
+			binary.LittleEndian.PutUint32(ray.EffectParameter[:], ticks)
 			if ticks == 0 {
 				GetClient().DeleteDrawable_45A4E0(dr)
 				return 0
@@ -217,7 +217,7 @@ func drawLightningRay(vp *noxrender.Viewport, dr *client.Drawable, kind lightnin
 		legacyWords.lightningCoreHaloColor_715C18 = legacyUint32(memmap.Uint32(0x5D4594, normalLightningHaloColorOffset_715C1C))
 		particleOffset = lightningBlueSparkTypeOffset_715C3C
 	case lightningEnergy:
-		width, sideLayers = byte(2*(int(int8(ray[1]))+127)), 0
+		width, sideLayers = byte(2*(int(int8(ray.EffectParameter[0]))+127)), 0
 		legacyWords.lightningCoreColor_715BE8 = legacyUint32(memmap.Uint32(0x5D4594, energyBoltCoreColorOffset_715C24))
 		legacyWords.lightningCoreHaloColor_715C18 = legacyUint32(memmap.Uint32(0x5D4594, energyBoltHaloColorOffset_715C08))
 		particleOffset = lightningYellowSparkTypeOffset_715C40

@@ -25,9 +25,6 @@ func SentryRayAt4C5020(index int) (image.Point, image.Point, bool) {
 	return image.Pt(int(ray.startWorldX), int(ray.startWorldY)), image.Pt(int(ray.endWorldX), int(ray.endWorldY)), true
 }
 
-// ClearSentryRays4C5050 clears the per-frame queue. GAME.EXE PE32 file offset 0x0C5050.
-func ClearSentryRays4C5050() { legacyAddressableWords.sentryRayCount_7170DC = 0 }
-
 func clientSentryRayScreenPosition4C5060(vp *noxrender.Viewport, rayStart, rayEnd image.Point) (image.Point, image.Point) {
 	return sentryRayScreenPosition4C5060(vp, sentryRayFromWorldPoints(rayStart, rayEnd))
 }

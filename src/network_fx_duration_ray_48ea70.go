@@ -3,18 +3,22 @@ package opennox
 import (
 	"encoding/binary"
 	"image"
-	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
 )
 
-// The PE32 ray list at 0x5D4594:1303924 contains drawable pointers in
-// uint32 slots. Keep those pointers at their native width on 64-bit hosts.
+// clientDurationRay48EA70 is a slot in the duration ray list at 0x712B08.
+// Go also keeps the start packet's kind and endpoint codes for matching stops.
 type clientDurationRay48EA70 struct {
 	drawable       *client.Drawable
 	source, target uint16
 	kind           byte
 }
+
+const (
+	durationRayStopKindOffset  = 7
+	durationRayGreaterHealKind = 6
+)
 
 var clientDurationRayNames48EA70 = [...]string{
 	"PlasmaRay", "CharmRay", "DynamicChainLightning", "DynamicEnergyBolt",
@@ -29,42 +33,42 @@ type durationRayHooks48EA70 struct {
 	remove    func(*client.Drawable)
 }
 
-func durationRayContainsDrawable48EA70(slots *[96]clientDurationRay48EA70, dr *client.Drawable) bool {
-	if dr == nil {
+// durationRayContainsDrawable_49C525 scans the slots for a drawable by
+// identity. GAME.EXE PE32 file offset 0x09C525.
+func durationRayContainsDrawable_49C525(slots *[96]clientDurationRay48EA70, drawable *client.Drawable) bool {
+	if drawable == nil {
 		return false
 	}
 	for i := range slots {
-		if slots[i].drawable == dr {
+		if slots[i].drawable == drawable {
 			return true
 		}
 	}
 	return false
 }
 
-func (c *Client) IsDurationRayDrawable(dr *client.Drawable) bool {
-	return c != nil && durationRayContainsDrawable48EA70(&c.fxDurationRays, dr)
+func (c *Client) IsDurationRayDrawable(drawable *client.Drawable) bool {
+	return c != nil && durationRayContainsDrawable_49C525(&c.durationRays_712B08, drawable)
 }
 
-func durationRayPayload48EA70(dr *client.Drawable) []byte {
-	return unsafe.Slice((*byte)(unsafe.Pointer(&dr.Union)), 13)
+// setDurationRayPayload_49C342 stores the endpoint codes and the spell's
+// level or direction in the packed ray view. GAME.EXE file offset 0x09C342.
+func setDurationRayPayload_49C342(drawable *client.Drawable, effectParameter byte, source, target uint16) {
+	ray := drawable.UnionRay()
+	ray.UsesNetCodes = 1
+	binary.LittleEndian.PutUint32(ray.SourceEndpoint[:], uint32(source))
+	binary.LittleEndian.PutUint32(ray.TargetEndpoint[:], uint32(target))
+	binary.LittleEndian.PutUint32(ray.EffectParameter[:], uint32(effectParameter))
 }
 
-// The ray draw callbacks consume an unaligned PE32 payload inside the
-// drawable union, even though the union itself moves on native-width ABIs.
-func setDurationRayDrawable48EA70(dr *client.Drawable, subtype byte, source, target uint16) {
-	data := durationRayPayload48EA70(dr)
-	data[0] = 1
-	binary.LittleEndian.PutUint32(data[1:], uint32(subtype))
-	binary.LittleEndian.PutUint32(data[5:], uint32(source))
-	binary.LittleEndian.PutUint32(data[9:], uint32(target))
-}
-
+// handleDurationRayNative48EA70 dispatches the seven start and seven stop
+// selectors from GAME.EXE at PE32 file offset 0x093A20.
 func handleDurationRayNative48EA70(data []byte, slots *[96]clientDurationRay48EA70, hooks durationRayHooks48EA70) int {
 	if len(data) < 7 {
 		return -1
 	}
 	kind := data[1]
-	if kind < 1 || kind > 14 {
+	if kind < 1 || kind > 2*durationRayStopKindOffset {
 		return -1
 	}
 	if !hooks.connected() {
@@ -72,18 +76,19 @@ func handleDurationRayNative48EA70(data []byte, slots *[96]clientDurationRay48EA
 	}
 	source := binary.LittleEndian.Uint16(data[3:])
 	target := binary.LittleEndian.Uint16(data[5:])
-	if kind > 7 {
-		// 004FEF90 sends the two object codes in the opposite order from
-		// 004FF130. Accept that wire order first, then the PE32 client's
-		// original same-order form for packets from other servers.
-		for _, reversed := range [...]bool{true, false} {
+	if kind > durationRayStopKindOffset {
+		spellKind := kind - durationRayStopKindOffset
+		// The ordinary GAME.EXE stop senders at 004FEF90 reverse the start
+		// codes. Greater Heal sends target then caster for both start and stop.
+		reverseFirst := spellKind != durationRayGreaterHealKind
+		for _, reversed := range [...]bool{reverseFirst, !reverseFirst} {
+			startSource, startTarget := source, target
+			if reversed {
+				startSource, startTarget = target, source
+			}
 			for i := range slots {
 				slot := &slots[i]
-				match := slot.source == source && slot.target == target
-				if reversed {
-					match = slot.source == target && slot.target == source
-				}
-				if slot.drawable != nil && slot.kind == kind-7 && match {
+				if slot.drawable != nil && slot.kind == spellKind && slot.source == startSource && slot.target == startTarget {
 					hooks.remove(slot.drawable)
 					*slot = clientDurationRay48EA70{}
 					return 7
@@ -92,36 +97,27 @@ func handleDurationRayNative48EA70(data []byte, slots *[96]clientDurationRay48EA
 		}
 		return 7
 	}
-	free := -1
-	for i := range slots {
-		if slots[i].drawable == nil {
-			free = i
-			break
-		}
-	}
-	if free < 0 {
+	freeSlot := firstFreeDurationRaySlot_49C36E(slots)
+	if freeSlot == nil {
 		return 7
 	}
 	from, to := hooks.byCode(source), hooks.byCode(target)
 	if from == nil || to == nil {
 		return 7
 	}
-	pos := image.Pt(
-		from.WorldPosition.X+(to.WorldPosition.X-from.WorldPosition.X)/2,
-		from.WorldPosition.Y+(to.WorldPosition.Y-from.WorldPosition.Y)/2,
-	)
+	midpoint := durationRayMidpoint_49C2AE(from.Pos(), to.Pos())
 	index := int(kind - 1)
-	dr := hooks.spawn(hooks.typeID(index, clientDurationRayNames48EA70[index]), pos)
-	if dr == nil {
+	drawable := hooks.spawn(hooks.typeID(index, clientDurationRayNames48EA70[index]), midpoint)
+	if drawable == nil {
 		return 7
 	}
-	setDurationRayDrawable48EA70(dr, data[2], source, target)
-	slots[free] = clientDurationRay48EA70{drawable: dr, source: source, target: target, kind: kind}
+	setDurationRayPayload_49C342(drawable, data[2], source, target)
+	*freeSlot = clientDurationRay48EA70{drawable: drawable, source: source, target: target, kind: kind}
 	return 7
 }
 
 func (c *Client) handleDurationRayPacketNative48EA70(data []byte) int {
-	return handleDurationRayNative48EA70(data, &c.fxDurationRays, durationRayHooks48EA70{
+	return handleDurationRayNative48EA70(data, &c.durationRays_712B08, durationRayHooks48EA70{
 		connected: nox_client_isConnected,
 		byCode:    c.Objs.ByNetCode,
 		typeID: func(index int, name string) int {

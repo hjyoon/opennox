@@ -41,8 +41,8 @@ func nox_client_transient_ray_clear() {
 }
 
 //export nox_client_transient_ray_set_payload
-func nox_client_transient_ray_set_payload(dr *nox_drawable, endpoints *C.nox_cgo_const_uchar) {
-	setTransientRayPayload(asDrawable(dr), (*[8]byte)(unsafe.Pointer(endpoints)))
+func nox_client_transient_ray_set_payload(drawable *nox_drawable, endpoints *C.nox_cgo_const_uchar) {
+	setTransientRayPayload_49C0F3(asDrawable(drawable), (*[8]byte)(unsafe.Pointer(endpoints)))
 }
 
 //export nox_xxx_netDrawRays_49BDD0

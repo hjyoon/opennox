@@ -96,9 +96,9 @@ type Client struct {
 	fxArrowTrapTypes              [2]int
 	fxVampirismType               int
 	fxDurationRayTypes            [7]int
-	fxLegacyRayTypes              [12]int
+	durationRayTypes_712CB4       [12]int // GAME.EXE 0049C172 guards initialization of the constructor cache.
 	fxTurnUndeadType              int
-	fxDurationRays                [96]clientDurationRay48EA70
+	durationRays_712B08           [96]clientDurationRay48EA70 // GAME.EXE 0049C389 publishes the ray in the first free slot.
 	summonEffectType_6D3DE0       int
 
 	lastAppliedServerTimestamp_6F9834 uint32 // GAME.EXE 0048EAE7 and 0048EB9E save the applied frame.

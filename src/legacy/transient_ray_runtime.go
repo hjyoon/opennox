@@ -15,23 +15,25 @@ const transientRayCapacity = 96
 
 // Offsets in the original 0x5D4594 region.
 const (
-	transientRayCountOffset_712C88         = 1304308
-	dynamicLightningTypeOffset_712C90      = 1304316
-	dynamicChainLightningTypeOffset_712C94 = 1304320
-	dynamicEnergyBoltTypeOffset_712C98     = 1304324
-	orbRayTypeOffset_712C9C                = 1304328
-	plasmaRayTypeOffset_712CA0             = 1304332
-	drainManaOrbTypeOffset_712CA4          = 1304336
-	healOrbTypeOffset_712CA8               = 1304340
-	charmOrbTypeOffset_712CAC              = 1304344
-	greenZapTypeOffset_712CB0              = 1304348
+	transientRayCountOffset_712C88         = 0x712C88 - 0x5D4594
+	dynamicLightningTypeOffset_712C90      = 0x712C90 - 0x5D4594
+	dynamicChainLightningTypeOffset_712C94 = 0x712C94 - 0x5D4594
+	dynamicEnergyBoltTypeOffset_712C98     = 0x712C98 - 0x5D4594
+	orbRayTypeOffset_712C9C                = 0x712C9C - 0x5D4594
+	plasmaRayTypeOffset_712CA0             = 0x712CA0 - 0x5D4594
+	drainManaOrbTypeOffset_712CA4          = 0x712CA4 - 0x5D4594
+	healOrbTypeOffset_712CA8               = 0x712CA8 - 0x5D4594
+	charmOrbTypeOffset_712CAC              = 0x712CAC - 0x5D4594
+	greenZapTypeOffset_712CB0              = 0x712CB0 - 0x5D4594
 )
 
 var transientRays struct {
-	drawables_712988 [transientRayCapacity]*client.Drawable
-	count_712C88     int
+	drawables_712988 [transientRayCapacity]*client.Drawable // GAME.EXE 0049C111 publishes each ray.
+	count_712C88     int                                    // GAME.EXE 0049C119 advances the live count.
 }
 
+// appendTransientRay_49C10B records a successfully spawned ray before
+// publishing the new count. GAME.EXE PE32 file offset 0x09C10B.
 func appendTransientRay_49C10B(ray *client.Drawable) bool {
 	if ray == nil || transientRays.count_712C88 >= len(transientRays.drawables_712988) {
 		return false
@@ -44,55 +46,69 @@ func appendTransientRay_49C10B(ray *client.Drawable) bool {
 
 func transientRayCount_712C88() int { return transientRays.count_712C88 }
 
-func ClientTransientRayContains(dr *client.Drawable) bool {
-	return dr != nil && slices.Contains(transientRays.drawables_712988[:transientRays.count_712C88], dr)
+// ClientTransientRayContains is the transient-list check in GAME.EXE 0049C538
+// at PE32 file offset 0x09C538.
+func ClientTransientRayContains(drawable *client.Drawable) bool {
+	return drawable != nil && slices.Contains(transientRays.drawables_712988[:transientRays.count_712C88], drawable)
 }
 
+// clearTransientRayRegistry_49C4DB resets the native count and drops the Go
+// references to the detached drawables. GAME.EXE PE32 file offset 0x09C4DB.
 func clearTransientRayRegistry_49C4DB() {
-	clear(transientRays.drawables_712988[:transientRays.count_712C88])
+	clear(transientRays.drawables_712988[:])
 	transientRays.count_712C88 = 0
 	*memmap.PtrUint32(0x5D4594, transientRayCountOffset_712C88) = 0
 }
 
+// ClearTransientRays_49C4B0 deletes rays in append order, then resets the
+// transient and sentry ray counts. GAME.EXE PE32 file offset 0x09C4B0.
 func ClearTransientRays_49C4B0() {
-	for i := range transientRayCount_712C88() {
-		if dr := transientRays.drawables_712988[i]; dr != nil {
-			GetClient().DeleteDrawable_45A4E0(dr)
+	for index := 0; index < transientRays.count_712C88; index++ {
+		if ray := transientRays.drawables_712988[index]; ray != nil {
+			GetClient().DeleteDrawable_45A4E0(ray)
 		}
 	}
 	clearTransientRayRegistry_49C4DB()
-	legacyAddressableWords.sentryRayCount_7170DC = 0
+	ClearSentryRays4C5050()
 }
 
 func drawableEffectBytes(dr *client.Drawable) *[20]byte {
 	return (*[20]byte)(unsafe.Pointer(&dr.Union))
 }
 
-// The ray view starts at Drawable PE32 offset 0x1B0.
-// The mode byte is followed by four effect-specific bytes and the two packed endpoints.
-func drawableRayPayload(dr *client.Drawable) *[13]byte {
-	return (*[13]byte)(drawableEffectBytes(dr)[:13])
+// setTransientRayPayload_49C0F3 sets coordinate mode and copies the two world
+// endpoints. GAME.EXE PE32 file offset 0x09C0F3.
+func setTransientRayPayload_49C0F3(drawable *client.Drawable, endpoints *[8]byte) {
+	ray := drawable.UnionRay()
+	ray.UsesNetCodes = 0
+	copy(ray.SourceEndpoint[:], endpoints[:4])
+	copy(ray.TargetEndpoint[:], endpoints[4:])
 }
 
-func setTransientRayPayload(dr *client.Drawable, endpoints *[8]byte) {
-	ray := drawableRayPayload(dr)
-	ray[0] = 0
-	copy(ray[5:], endpoints[:])
+// initializeTravelingOrb_4994C3 stores the destination and movement speed
+// before the radius roll. GAME.EXE PE32 file offset 0x0994C3.
+func initializeTravelingOrb_4994C3(drawable *client.Drawable, destination *[2]uint16, travelSpeed byte) *client.DrawableUnionGlowOrb {
+	orb := drawable.UnionGlowOrb()
+	orb.DestinationXY = uint32(destination[0]) | uint32(destination[1])<<16
+	orb.TravelSpeedWord = orb.TravelSpeedWord&0x00ffffff | uint32(travelSpeed)<<24
+	return orb
 }
 
-func setOrbPayload(dr *client.Drawable, destination *[2]uint16, travelSpeed, glowRadius, fadeInterval byte) {
-	payload := drawableEffectBytes(dr)
-	binary.LittleEndian.PutUint16(payload[:2], destination[0])
-	binary.LittleEndian.PutUint16(payload[2:4], destination[1])
-	// GAME.EXE 004994EA through 00499506 set speed, radius, and the fade timers.
-	payload[11], payload[12], payload[13], payload[14] = travelSpeed, glowRadius, fadeInterval, fadeInterval
+// setTravelingOrbGlow_4994F5 stores the glow radius and both fade counters.
+// GAME.EXE PE32 file offset 0x0994F5.
+func setTravelingOrbGlow_4994F5(orb *client.DrawableUnionGlowOrb, glowRadius, fadeInterval byte) {
+	orb.RadiusAndFade = orb.RadiusAndFade&0xff000000 | uint32(glowRadius) |
+		uint32(fadeInterval)<<8 | uint32(fadeInterval)<<16
 }
 
-func addRouteOrb(typeID int32, points *[4]uint16, dx, dy int32, travelSpeed, fadeInterval byte) {
-	pos := image.Pt(int(dx+int32(points[2])), int(dy+int32(points[3])))
-	if dr := GetClient().LoadAndLinkDrawable_45A360(int(typeID), pos); dr != nil {
-		setOrbPayload(dr, (*[2]uint16)(points[:2]), travelSpeed, byte(commonRandomIntMinMax(3, 10)), fadeInterval)
-		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(dr)
+// spawnTravelingOrb_499490 creates an orb at the route's second point plus
+// the signed jitter and sends it toward the first point. GAME.EXE file offset 0x099490.
+func spawnTravelingOrb_499490(typeID int32, route *[4]uint16, offsetX, offsetY int32, travelSpeed, fadeInterval byte) {
+	spawnPosition := image.Pt(int(offsetX+int32(route[2])), int(offsetY+int32(route[3])))
+	if drawable := GetClient().LoadAndLinkDrawable_45A360(int(typeID), spawnPosition); drawable != nil {
+		orb := initializeTravelingOrb_4994C3(drawable, (*[2]uint16)(route[:2]), travelSpeed)
+		setTravelingOrbGlow_4994F5(orb, byte(commonRandomIntMinMax(3, 10)), fadeInterval)
+		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(drawable)
 	}
 }
 
@@ -103,6 +119,8 @@ func transientRayType(slot uintptr) uint32 {
 	return memmap.Uint32(0x5D4594, slot)
 }
 
+// loadTransientRayTypes_49BDE5 populates the cached thing indices in their
+// original lookup order. GAME.EXE PE32 file offset 0x09BDE5.
 func loadTransientRayTypes_49BDE5() {
 	if transientRayType(dynamicLightningTypeOffset_712C90) != 0 {
 		return
@@ -130,15 +148,20 @@ func loadTransientRayTypes_49BDE5() {
 	}
 }
 
-func maybeSpawnRayEndpointOrb(typeSlot uintptr, endpoints *[4]uint16, travelSpeed byte) {
+// maybeSpawnRayEndpointOrb_49BF33 rolls the spawn chance and draws the Y
+// offset before the X offset. GAME.EXE file offsets 0x09BF33, 0x09BF97,
+// 0x09C010 and 0x09C08E.
+func maybeSpawnRayEndpointOrb_49BF33(typeSlot uintptr, endpoints *[4]uint16, travelSpeed byte) {
 	if commonRandomIntMinMax(0, 100) >= 50 {
 		return
 	}
-	dx := commonRandomIntMinMax(-20, 20)
-	dy := commonRandomIntMinMax(-20, 20)
-	addRouteOrb(int32(transientRayType(typeSlot)), endpoints, dx, dy, travelSpeed, 0)
+	offsetY := commonRandomIntMinMax(-20, 20)
+	offsetX := commonRandomIntMinMax(-20, 20)
+	spawnTravelingOrb_499490(int32(transientRayType(typeSlot)), endpoints, offsetX, offsetY, travelSpeed, 0)
 }
 
+// spawnTransientRayFromPacket_49BDD0 decodes world endpoints and registers
+// the ray for deletion on the next pass. GAME.EXE PE32 file offset 0x09BDD0.
 func spawnTransientRayFromPacket_49BDD0(packet *[9]byte) *client.Drawable {
 	if transientRays.count_712C88 >= len(transientRays.drawables_712988) {
 		return nil
@@ -151,8 +174,9 @@ func spawnTransientRayFromPacket_49BDD0(packet *[9]byte) *client.Drawable {
 	startX, startY := int32(endpoints[0]), int32(endpoints[1])
 	endX, endY := int32(endpoints[2]), int32(endpoints[3])
 	midpointX, midpointY := startX+(endX-startX)/2, startY+(endY-startY)/2
-	typeID := int32(transientRayType(orbRayTypeOffset_712C9C))
-	switch netmsg.Op(packet[0]) {
+	var typeID int32
+	opcode := netmsg.Op(packet[0])
+	switch opcode {
 	case netmsg.MSG_FX_PLASMA:
 		typeID = int32(transientRayType(plasmaRayTypeOffset_712CA0))
 	case netmsg.MSG_FX_LIGHTNING:
@@ -161,28 +185,28 @@ func spawnTransientRayFromPacket_49BDD0(packet *[9]byte) *client.Drawable {
 		typeID = int32(transientRayType(dynamicEnergyBoltTypeOffset_712C98))
 	case netmsg.MSG_FX_CHAIN_LIGHTNING_BOLT:
 		typeID = int32(transientRayType(dynamicChainLightningTypeOffset_712C94))
-	case netmsg.MSG_FX_DRAIN_MANA:
-		maybeSpawnRayEndpointOrb(drainManaOrbTypeOffset_712CA4, &endpoints, byte(commonRandomIntMinMax(6, 12)))
-	case netmsg.MSG_FX_CHARM:
-		radius := byte(commonRandomIntMinMax(6, 12))
-		maybeSpawnRayEndpointOrb(charmOrbTypeOffset_712CAC, &endpoints, radius)
-		reversed := [4]uint16{endpoints[2], endpoints[3], endpoints[0], endpoints[1]}
-		maybeSpawnRayEndpointOrb(charmOrbTypeOffset_712CAC, &reversed, radius)
-	case netmsg.MSG_FX_GREATER_HEAL:
-		maybeSpawnRayEndpointOrb(healOrbTypeOffset_712CA8, &endpoints, byte(commonRandomIntMinMax(6, 12)))
+	case netmsg.MSG_FX_DRAIN_MANA, netmsg.MSG_FX_CHARM, netmsg.MSG_FX_GREATER_HEAL:
+		travelSpeed := byte(commonRandomIntMinMax(6, 12))
+		typeID = int32(transientRayType(orbRayTypeOffset_712C9C))
+		typeSlot := [...]uintptr{drainManaOrbTypeOffset_712CA4, charmOrbTypeOffset_712CAC, healOrbTypeOffset_712CA8}[opcode-netmsg.MSG_FX_DRAIN_MANA]
+		maybeSpawnRayEndpointOrb_49BF33(typeSlot, &endpoints, travelSpeed)
+		if opcode == netmsg.MSG_FX_CHARM {
+			reversed := [4]uint16{endpoints[2], endpoints[3], endpoints[0], endpoints[1]}
+			maybeSpawnRayEndpointOrb_49BF33(typeSlot, &reversed, travelSpeed)
+		}
 	default:
 		return nil
 	}
-	dr := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(midpointX), int(midpointY)))
-	if dr == nil {
+	ray := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(midpointX), int(midpointY)))
+	if ray == nil {
 		return nil
 	}
-	setTransientRayPayload(dr, (*[8]byte)(packet[1:]))
-	if !appendTransientRay_49C10B(dr) {
-		GetClient().DeleteDrawable_45A4E0(dr)
+	setTransientRayPayload_49C0F3(ray, (*[8]byte)(packet[1:]))
+	if !appendTransientRay_49C10B(ray) {
+		GetClient().DeleteDrawable_45A4E0(ray)
 		return nil
 	}
-	return dr
+	return ray
 }
 
 func SpawnTransientRayFromPacket_49BDD0(packet [9]byte) {

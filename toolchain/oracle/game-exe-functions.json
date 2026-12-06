@@ -2709,6 +2709,13 @@
       "purpose": "an exact decoded direct rel32 call from inventory mode handling to the inventory-identify closer at 00462740"
     },
     {
+      "name": "clearClientMapRayLists_467E6A",
+      "address": "0x00467E6A",
+      "size": 10,
+      "sha256": "0b7e6bd60b101bc885686273c08264a45d23257641d51b8bf13e05a9f65842e6",
+      "purpose": "Clear transient rays first and duration rays second, before the health indicators and remaining client drawables. PE32 file offset 0x067E6A."
+    },
+    {
       "name": "nox_xxx_wndSetProc_46B2C0_callback_block",
       "address": "0x0046B2C0",
       "size": 64,
@@ -3752,6 +3759,27 @@
       "purpose": "the exact decoded direct rel32 call from the client journal packet decoder to PE32 journal-entry removal"
     },
     {
+      "name": "dispatchDurationRayPacket_493A20",
+      "address": "0x00493A20",
+      "size": 85,
+      "sha256": "b1b8b1c2729fa88ec4eda22f99d3562a7f11cdf3691c65425a35917dfa25645a",
+      "purpose": "Check the duration-ray selector against 1 through 14, test the client connection, dispatch the start or stop operation, and consume seven bytes. PE32 file offset 0x093A20."
+    },
+    {
+      "name": "dispatchDurationRayStart_493A41",
+      "address": "0x00493A41",
+      "size": 26,
+      "sha256": "04232b3b472a3a1dac57ab6ead85e72545645fd1b41e88dde556835af5afd84e",
+      "purpose": "Send selectors 1 through 7 directly to 0049C160 when connected. PE32 file offset 0x093A41."
+    },
+    {
+      "name": "dispatchDurationRayStop_493A5B",
+      "address": "0x00493A5B",
+      "size": 26,
+      "sha256": "c8b6ac3090008732d68e4af34aa139b823e9d53828faeea1bf3ccdc36f3cf501",
+      "purpose": "Send selectors 8 through 14 directly to 0049C450 when connected. PE32 file offset 0x093A5B."
+    },
+    {
       "name": "client_quest_reward_spell_48EA70_arm",
       "address": "0x00493F8C",
       "size": 193,
@@ -4459,6 +4487,27 @@
       "purpose": "Loads each slot before calling the drawable free function. Leaves zero in the result register when the last slot is empty. PE32 file offset 0x099456."
     },
     {
+      "name": "spawnTravelingOrb_499490",
+      "address": "0x00499490",
+      "size": 135,
+      "sha256": "78914a5be353ed3188e50e3f692e4384586713e7a35aec0f1d1e171c65813b85",
+      "purpose": "Spawn at the second point plus its signed offset and travel to the first point. Set the cosmetic radius and both fade counters, then link to the evictable list. PE32 file offset 0x099490."
+    },
+    {
+      "name": "initializeTravelingOrb_4994C3",
+      "address": "0x004994C3",
+      "size": 50,
+      "sha256": "4e94f6fb12f72de4b999bd167a4d03cd3a58a18eb0cf87ebf749a193b9782c7a",
+      "purpose": "Copy destination X and Y into +0x1B0 and +0x1B2 and store speed at +0x1BB before rolling the radius. PE32 file offset 0x0994C3."
+    },
+    {
+      "name": "setTravelingOrbGlow_4994F5",
+      "address": "0x004994F5",
+      "size": 31,
+      "sha256": "a0093c2aebb3dffa484242166b9f66a1d7eb1737499c560708d7fbeef1831648",
+      "purpose": "Store radius at +0x1BC, initialize fade bytes +0x1BD and +0x1BE and link the orb. PE32 file offset 0x0994F5."
+    },
+    {
       "name": "original_mana_bomb_spawn_499520",
       "address": "0x00499520",
       "size": 226,
@@ -4851,11 +4900,123 @@
       "purpose": "Skip the paused client, cache the next drawable before invoking its primary callback, and call the secondary callback if the primary is absent or returns nonzero. PE32 file offset 0x09BD70."
     },
     {
+      "name": "spawnTransientRayFromPacket_49BDD0",
+      "address": "0x0049BDD0",
+      "size": 855,
+      "sha256": "69d1638b5529e3d82dca16b760727fc4ec2cca440336d8213f1068f9038b440b",
+      "purpose": "Check the 96-entry limit, load thing IDs on a cache miss, decode two packed world endpoints and register the drawable made at their midpoint. PE32 file offset 0x09BDD0."
+    },
+    {
+      "name": "loadTransientRayTypes_49BDE5",
+      "address": "0x0049BDE5",
+      "size": 151,
+      "sha256": "debb45e896691f6d95155dcf0402e9e0b4ecde70bd72eaa1da6cb2561e431a34",
+      "purpose": "Resolve nine thing names on first use and store indices at 00712C90 through 00712CB0 in original lookup order. PE32 file offset 0x09BDE5."
+    },
+    {
+      "name": "readTransientRayRoute_49BE7C",
+      "address": "0x0049BE7C",
+      "size": 84,
+      "sha256": "a22b4434cf9efc7b8a5bfaf835cd33aed9dbde2085bef446eb214297698bc234",
+      "purpose": "Read the two unsigned WORD coordinate pairs, compute their signed midpoints and select the packet's effect. PE32 file offset 0x09BE7C."
+    },
+    {
+      "name": "maybeSpawnRayEndpointOrb_49BF33",
+      "address": "0x0049BF33",
+      "size": 76,
+      "sha256": "2bae246af506309388f4075794c874ff92352c80f82d581f069611671238bfba",
+      "purpose": "Roll the first Charm orb's chance, then draw its Y offset before its X offset and spawn toward the source endpoint. PE32 file offset 0x09BF33."
+    },
+    {
+      "name": "maybeSpawnReversedCharmOrb_49BF7F",
+      "address": "0x0049BF7F",
+      "size": 104,
+      "sha256": "41bf91a1d8f5c03a5863145c65986cc40943262a17e2a74991a33d89b571729a",
+      "purpose": "Reverse the two endpoint pairs for the second Charm orb and use the same travel speed with a separate chance and Y/X rolls. PE32 file offset 0x09BF7F."
+    },
+    {
+      "name": "maybeSpawnHealEndpointOrb_49BFE7",
+      "address": "0x0049BFE7",
+      "size": 120,
+      "sha256": "b57186c0d327a13f3e378d921f57570cca4228afe4924bec3cb7702e49bca8f6",
+      "purpose": "Choose travel speed, read the OrbRay type, roll the heal orb's chance and draw the Y offset before the X offset. PE32 file offset 0x09BFE7."
+    },
+    {
+      "name": "maybeSpawnDrainManaEndpointOrb_49C05F",
+      "address": "0x0049C05F",
+      "size": 129,
+      "sha256": "49faf2e18979eaf9bdfac5bd344ccbae50af350c140d536bfd88d32abb4e495a",
+      "purpose": "Choose travel speed, read the OrbRay type, roll the mana orb's chance and draw the Y offset before the X offset. PE32 file offset 0x09C05F."
+    },
+    {
+      "name": "setTransientRayPayload_49C0F3",
+      "address": "0x0049C0F3",
+      "size": 24,
+      "sha256": "60bb7e6701d6818cd5465785dc6df0039c2749aa01af3d1036c0247e9baafa5f",
+      "purpose": "Clear the coordinate-mode byte and copy both DWORDs containing unsigned world coordinates. Preserve the effect parameter. PE32 file offset 0x09C0F3."
+    },
+    {
+      "name": "appendTransientRay_49C10B",
+      "address": "0x0049C10B",
+      "size": 20,
+      "sha256": "0de418d59d2e7b6557047313a17d39654c9ecfe4c08cf319deeb57d858d621eb",
+      "purpose": "Append the drawable at 00712988 and increment the transient count at 00712C88. PE32 file offset 0x09C10B."
+    },
+    {
+      "name": "transientRayDispatchTable_49C128",
+      "address": "0x0049C128",
+      "size": 32,
+      "sha256": "4dc0e8d46f467d7ed2e92257159a4dd829ada7660593fa01b0d927546d9fddc6",
+      "purpose": "Eight absolute PE32 jump targets for the transient ray packet opcodes. PE32 file offset 0x09C128."
+    },
+    {
+      "name": "transientRayOpcodeSelectors_49C148",
+      "address": "0x0049C148",
+      "size": 21,
+      "sha256": "21d50e976fe5e41c4e8ccaea2d3d070f51fc728aa3766c1c14f8727eb1c2b256",
+      "purpose": "Twenty-one byte selectors indexed by the packet opcode minus 125. PE32 file offset 0x09C148."
+    },
+    {
       "name": "duration_ray_create_49C160",
       "address": "0x0049C160",
       "size": 565,
       "sha256": "5b2b46e2962ac577e961243662977ad552e126f5c539d1905f16ad5e260d9062",
       "purpose": "the exact original duration-ray constructor; selector 2 looks up CharmRay, not OrbRay"
+    },
+    {
+      "name": "loadDurationRayTypes_49C172",
+      "address": "0x0049C172",
+      "size": 196,
+      "sha256": "9e9724028dc8442fd3ee9269381bd66d149b590f201f68c7dfd58e4115ea226f",
+      "purpose": "On a cache miss resolve and store the twelve duration ray thing indices at 00712CB4 through 00712CE0. PE32 file offset 0x09C172."
+    },
+    {
+      "name": "resolveDurationRayEndpoints_49C236",
+      "address": "0x0049C236",
+      "size": 120,
+      "sha256": "a4c84166d1db1d0f096d250189a73197739b687d7f29e96ff58996933abbd2aa",
+      "purpose": "Resolve both raw endpoint codes through dynamic or static drawable lookup after clearing each high bit. PE32 file offset 0x09C236."
+    },
+    {
+      "name": "durationRayMidpoint_49C2AE",
+      "address": "0x0049C2AE",
+      "size": 71,
+      "sha256": "135e69db2d193ad1f47595ba54dc1ea0f13e5b7669596420d0b0724a6308abf5",
+      "purpose": "Compute the two coordinates with signed DWORD subtraction and division toward zero before dispatching the ray type. PE32 file offset 0x09C2AE."
+    },
+    {
+      "name": "setDurationRayPayload_49C342",
+      "address": "0x0049C342",
+      "size": 44,
+      "sha256": "d6d7a0d9ef801d6d6b1b09e1c8d57032c74c71f5ae2832101b58d64badb62f8f",
+      "purpose": "Set network-code mode, store the original endpoint words zero-extended at +0x1B5 and +0x1B9 and store the spell parameter at +0x1B1. PE32 file offset 0x09C342."
+    },
+    {
+      "name": "firstFreeDurationRaySlot_49C36E",
+      "address": "0x0049C36E",
+      "size": 34,
+      "sha256": "acb037953f2a222f60e7e1f6a7243d03ee5e4973b9dec1739b23b6daa0ed816e",
+      "purpose": "Scan the duration list at 00712B08 from slot zero for the first empty slot and store the drawable there when available. PE32 file offset 0x09C36E."
     },
     {
       "name": "duration_ray_jump_table_49C398",
@@ -4870,6 +5031,55 @@
       "size": 140,
       "sha256": "2f15ce672ed65cb1651fe1c0611fe44fd12b191c0b910e2338fa4630646221cc",
       "purpose": "the exact original duration-ray selector dispatch including CharmRay at selector 2"
+    },
+    {
+      "name": "removeDurationRay_49C450",
+      "address": "0x0049C450",
+      "size": 92,
+      "sha256": "f7009af80968a89b8b746790eda3e689b7e419d5473566035bfee362efd7cc36",
+      "purpose": "Compare both endpoint DWORDs against zero-extended packet words, delete the first matching drawable and clear its slot. PE32 file offset 0x09C450."
+    },
+    {
+      "name": "clearTransientRays_49C4B0",
+      "address": "0x0049C4B0",
+      "size": 60,
+      "sha256": "aa3fce655266631ef695ba8c8a844b78d502a4376c2fbbb777666a156ef2f5de",
+      "purpose": "Delete transient drawables in append order, reread the count after each deletion, reset it and clear the sentry queue. PE32 file offset 0x09C4B0."
+    },
+    {
+      "name": "clearTransientRayRegistry_49C4DB",
+      "address": "0x0049C4DB",
+      "size": 15,
+      "sha256": "9a1e03384dc499a122321bdeb546835e8669aa0201c7f364518ad62ef96cacb7",
+      "purpose": "Zero the native transient count and call the sentry queue reset at 004C5050. PE32 file offset 0x09C4DB."
+    },
+    {
+      "name": "clearDurationRays_49C4F0",
+      "address": "0x0049C4F0",
+      "size": 40,
+      "sha256": "0de669e5f37428c2714be9a964a40155c172d37fc73396ed336502819b48a632",
+      "purpose": "Visit all 96 duration ray slots in order, delete the populated drawables and clear their slots. PE32 file offset 0x09C4F0."
+    },
+    {
+      "name": "registeredRayContainsDrawable_49C520",
+      "address": "0x0049C520",
+      "size": 64,
+      "sha256": "99c83cd80a21b6cb44c0bc64a9b4b4bebb669d7f7dddf2cbefeed12bf66c6e7b",
+      "purpose": "Test the native drawable pointer against first the duration list and then the active prefix of the transient list. PE32 file offset 0x09C520."
+    },
+    {
+      "name": "durationRayContainsDrawable_49C525",
+      "address": "0x0049C525",
+      "size": 19,
+      "sha256": "327669c9e6e0bbc8bb32e67aae212937f6862167d0d48a6800ca791df71d8dc3",
+      "purpose": "Scan the full duration ray list by pointer identity. PE32 file offset 0x09C525."
+    },
+    {
+      "name": "transientRayContainsDrawable_49C538",
+      "address": "0x0049C538",
+      "size": 40,
+      "sha256": "fe775c0df9bebd43e3179b0661892ec18beb2d9353705269d2a72c6ae139cdf3",
+      "purpose": "Scan the transient list by identity up to its live count at 00712C88. PE32 file offset 0x09C538."
     },
     {
       "name": "dispatchFloorSpanFill_49D1C0",
@@ -28791,6 +29001,69 @@
       "size": 16,
       "sha256": "bcaf838e4e012c44769bd0392476c7e3461cb2c819a32ea8ce5a78f0086cf028",
       "purpose": "the exact NUL-terminated UTF-16 percent-s, hyphen, percent-d format passed to Quest result timer swprintf at 0049B774"
+    },
+    {
+      "name": "transientRayDynamicLightningName_5AEF1C",
+      "address": "0x005AEF1C",
+      "size": 17,
+      "sha256": "fdb5493a4eef80c80e63c8e198996f1678efd9d773387894511fcd3f2191c171",
+      "purpose": "NUL-terminated DynamicLightning thing name in the original transient ray constructor cache. PE32 file offset 0x1AEF1C."
+    },
+    {
+      "name": "transientRayDynamicChainLightningName_5AEF30",
+      "address": "0x005AEF30",
+      "size": 22,
+      "sha256": "bd404364853e08cb74045ca5be067939257a820eeb85df66295b91b283101a14",
+      "purpose": "NUL-terminated DynamicChainLightning thing name in the original transient ray constructor cache. PE32 file offset 0x1AEF30."
+    },
+    {
+      "name": "transientRayDynamicEnergyBoltName_5AEF48",
+      "address": "0x005AEF48",
+      "size": 18,
+      "sha256": "a06e4197851ff7e59698f5cbfda77ecf77b0cd1be527cb9a2e93543bab833f28",
+      "purpose": "NUL-terminated DynamicEnergyBolt thing name in the original transient ray constructor cache. PE32 file offset 0x1AEF48."
+    },
+    {
+      "name": "transientRayGreenZapName_5AEF5C",
+      "address": "0x005AEF5C",
+      "size": 9,
+      "sha256": "7f80ab80603ea5b6aa7c7916277bc2e7e3daa42b81121e4a0b6a30255ee913b7",
+      "purpose": "NUL-terminated GreenZap thing name in the original transient ray constructor cache. PE32 file offset 0x1AEF5C."
+    },
+    {
+      "name": "transientRayOrbRayName_5AEF68",
+      "address": "0x005AEF68",
+      "size": 7,
+      "sha256": "eb2ba2a3de4b800ce24182681cd2fb25a2856d532478296966f4e1c6fc1021a8",
+      "purpose": "NUL-terminated OrbRay thing name in the original transient ray constructor cache. PE32 file offset 0x1AEF68."
+    },
+    {
+      "name": "transientRayPlasmaRayName_5AEF70",
+      "address": "0x005AEF70",
+      "size": 10,
+      "sha256": "53d0861313630a46deac2dce5612d2b2bcf4d7646dc944196808a59011bb4985",
+      "purpose": "NUL-terminated PlasmaRay thing name in the original transient ray constructor cache. PE32 file offset 0x1AEF70."
+    },
+    {
+      "name": "transientRayDrainManaOrbName_5AEF7C",
+      "address": "0x005AEF7C",
+      "size": 13,
+      "sha256": "76e6dbf40b1b6d17ca1ba9a17013ffddeae10e90c23b6b4d7cd4927533d1efaf",
+      "purpose": "NUL-terminated DrainManaOrb thing name in the original transient ray constructor cache. PE32 file offset 0x1AEF7C."
+    },
+    {
+      "name": "transientRayHealOrbName_5AEF8C",
+      "address": "0x005AEF8C",
+      "size": 8,
+      "sha256": "37e2c9f12ec14ad67021eddc6f3684c14c8f7f07b36b42c17b8c830e1384bc8a",
+      "purpose": "NUL-terminated HealOrb thing name in the original transient ray constructor cache. PE32 file offset 0x1AEF8C."
+    },
+    {
+      "name": "transientRayCharmOrbName_5AEF94",
+      "address": "0x005AEF94",
+      "size": 9,
+      "sha256": "4b532f1f7245550dc532e6f7826bc1758647f5a889f1ecc5ee6bcf2f7edc0834",
+      "purpose": "NUL-terminated CharmOrb thing name in the original transient ray constructor cache. PE32 file offset 0x1AEF94."
     },
     {
       "name": "duration_effect_name_DynamicLightning_5AF1F8",

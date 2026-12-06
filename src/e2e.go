@@ -3941,7 +3941,7 @@ func (sc *e2eScenario) AssertChainLightningCompleted(name string) {
 			e2eError(fmt.Errorf("CHAIN LIGHTNING wand sidecar retained %p", wand))
 			return
 		}
-		for _, ray := range noxClient.fxDurationRays {
+		for _, ray := range noxClient.durationRays_712B08 {
 			if ray.drawable != nil {
 				e2eError(fmt.Errorf("CHAIN LIGHTNING client ray retained: drawable=%p source=%#x target=%#x",
 					ray.drawable, ray.source, ray.target))
@@ -4001,7 +4001,7 @@ func (sc *e2eScenario) AssertEnergyBoltStem(name string) {
 		if e2e.energyBoltRecord == nil || noxServer.Frame() < e2e.energyBoltFrame+2 {
 			return false
 		}
-		for _, ray := range noxClient.fxDurationRays {
+		for _, ray := range noxClient.durationRays_712B08 {
 			if ray.kind == 4 && ray.drawable != nil && noxClient.Objs.ByNetCode(ray.source) != nil &&
 				noxClient.Objs.ByNetCode(ray.target) != nil {
 				return true
@@ -4010,7 +4010,7 @@ func (sc *e2eScenario) AssertEnergyBoltStem(name string) {
 		return false
 	}, func() {
 		var source, target *client.Drawable
-		for _, ray := range noxClient.fxDurationRays {
+		for _, ray := range noxClient.durationRays_712B08 {
 			if ray.kind == 4 && ray.drawable != nil {
 				source = noxClient.Objs.ByNetCode(ray.source)
 				target = noxClient.Objs.ByNetCode(ray.target)
@@ -4206,14 +4206,14 @@ func (sc *e2eScenario) AssertDrainManaCompleted(name string) {
 
 func (sc *e2eScenario) ArmDurationRayDraws(name string) {
 	sc.addWhen(0, name, 1200, func() bool {
-		for _, ray := range noxClient.fxDurationRays {
+		for _, ray := range noxClient.durationRays_712B08 {
 			if ray.kind == 3 && ray.drawable != nil {
 				return true
 			}
 		}
 		return false
 	}, func() {
-		for _, ray := range noxClient.fxDurationRays {
+		for _, ray := range noxClient.durationRays_712B08 {
 			if ray.kind == 3 && ray.drawable != nil {
 				e2e.durationRayDrawSource, e2e.durationRayDrawTarget = ray.source, ray.target
 				break
@@ -4227,7 +4227,7 @@ func (sc *e2eScenario) ArmDurationRayDraws(name string) {
 				e2eError(fmt.Errorf("DURATION RAY kind %d consumed %d bytes", kind, got))
 				return
 			}
-			for _, ray := range noxClient.fxDurationRays {
+			for _, ray := range noxClient.durationRays_712B08 {
 				if ray.kind == kind && ray.source == e2e.durationRayDrawSource && ray.target == e2e.durationRayDrawTarget {
 					e2e.durationRayDrawables[index] = ray.drawable
 					break
@@ -4253,7 +4253,7 @@ func (sc *e2eScenario) AssertDurationRayDrawsAndCleanup(name string) {
 	}, func() {
 		for index, kind := range [...]byte{1, 2, 4, 5, 6, 7} {
 			found := false
-			for _, ray := range noxClient.fxDurationRays {
+			for _, ray := range noxClient.durationRays_712B08 {
 				if ray.kind == kind && ray.drawable == e2e.durationRayDrawables[index] {
 					found = true
 					break
@@ -4271,7 +4271,7 @@ func (sc *e2eScenario) AssertDurationRayDrawsAndCleanup(name string) {
 				return
 			}
 		}
-		for _, ray := range noxClient.fxDurationRays {
+		for _, ray := range noxClient.durationRays_712B08 {
 			if ray.kind != 3 && ray.drawable != nil {
 				e2eError(fmt.Errorf("DURATION RAY cleanup retained kind %d drawable=%p", ray.kind, ray.drawable))
 				return

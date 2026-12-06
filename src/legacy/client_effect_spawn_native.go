@@ -24,13 +24,14 @@ const drawFXSource = `C:\NoxPost\src\client\Draw\Fx.c`
 //export nox_client_orb_set_payload_499490
 func nox_client_orb_set_payload_499490(dr *nox_drawable, destination *C.nox_effect_const_destination, travelSpeed, glowRadius, fadeInterval C.uint8_t) {
 	if dr != nil && destination != nil {
-		setOrbPayload(asDrawable(dr), (*[2]uint16)(unsafe.Pointer(destination)), byte(travelSpeed), byte(glowRadius), byte(fadeInterval))
+		orb := initializeTravelingOrb_4994C3(asDrawable(dr), (*[2]uint16)(unsafe.Pointer(destination)), byte(travelSpeed))
+		setTravelingOrbGlow_4994F5(orb, byte(glowRadius), byte(fadeInterval))
 	}
 }
 
 //export sub_499490
-func sub_499490(typeID C.int, route *C.uint16_t, dx, dy C.int, travelSpeed, fadeInterval C.char) {
-	addRouteOrb(int32(typeID), (*[4]uint16)(unsafe.Pointer(route)), int32(dx), int32(dy), byte(travelSpeed), byte(fadeInterval))
+func sub_499490(typeID C.int, route *C.uint16_t, offsetX, offsetY C.int, travelSpeed, fadeInterval C.char) {
+	spawnTravelingOrb_499490(int32(typeID), (*[4]uint16)(unsafe.Pointer(route)), int32(offsetX), int32(offsetY), byte(travelSpeed), byte(fadeInterval))
 }
 
 func setManaBombOrbPayload(dr *client.Drawable, path *[4]C.short, angle uint16, reverse, glowRadius, fadeInterval byte) {

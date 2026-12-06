@@ -164,10 +164,10 @@ func storePlasmaSegment_4BA8B0(from, to *plasmaCurvePoint, lane int) byte {
 	return byte(spawnEnergyBoltSparks_499710(x, y, 8, int32(*sparkType)))
 }
 
-func drawableRayEndpoints(ray *[13]byte) (from, to rayPoint, ok bool) {
-	source := binary.LittleEndian.Uint32(ray[5:9])
-	target := binary.LittleEndian.Uint32(ray[9:13])
-	if ray[0] == 0 {
+func drawableRayEndpoints(ray *client.DrawableUnionRay) (from, to rayPoint, ok bool) {
+	source := binary.LittleEndian.Uint32(ray.SourceEndpoint[:])
+	target := binary.LittleEndian.Uint32(ray.TargetEndpoint[:])
+	if ray.UsesNetCodes == 0 {
 		return rayPoint{x: int32(uint16(source)), y: int32(source >> 16)},
 			rayPoint{x: int32(uint16(target)), y: int32(target >> 16)}, true
 	}
@@ -189,14 +189,14 @@ func drawableRayScreen(vp *noxrender.Viewport, p rayPoint) rayPoint {
 }
 
 func drawPlasma(vp *noxrender.Viewport, drawable *client.Drawable) int32 {
-	ray := drawableRayPayload(drawable)
+	ray := drawable.UnionRay()
 	from, to, ok := drawableRayEndpoints(ray)
 	if !ok {
 		return 1
 	}
 	p1, p2 := drawableRayScreen(vp, from), drawableRayScreen(vp, to)
-	direction := int32(ray[1])
-	if ray[0] != 0 {
+	direction := int32(ray.EffectParameter[0])
+	if ray.UsesNetCodes != 0 {
 		mouse := GetClient().GetMousePos()
 		direction = int32(server.DirFromVec(types.Pointf{
 			X: float32(int32(mouse.X) - p1.x),

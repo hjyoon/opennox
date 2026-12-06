@@ -42,11 +42,11 @@ func (c *Client) clearClientMapState_467DF0(preservePlayers bool) {
 		legacy.ResetMapPolygons_421B10()
 	}
 	legacy.ClearTransientRays_49C4B0()
+	c.ClearDurationRays() // GAME.EXE 00467E6F clears these before the main list.
 	legacy.ResetHealthChangeIndicators_49A630()
 	legacy.ClearClientSpellGesture_49BBB0()
 	resetScreenParticles_431510()
 	c.DeleteAllDrawables_45A5E0(preservePlayers)
-	c.fxDurationRays = [96]clientDurationRay48EA70{}
 	if !noxflags.HasGame(noxflags.GameHost) {
 		c.srv.Walls.Reset()
 		legacy.Nox_xxx_mapSwitchLevel_4D12E0_tileFree()

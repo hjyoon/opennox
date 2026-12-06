@@ -255,6 +255,18 @@ func TestDrawableFXNativeLayout(t *testing.T) {
 	}
 }
 
+func TestDrawableRayPayloadNativeLayout(t *testing.T) {
+	var drawable Drawable
+	ray := drawable.UnionRay()
+	if unsafe.Pointer(ray) != unsafe.Pointer(&drawable.Union) || unsafe.Sizeof(*ray) != 13 {
+		t.Fatal("ray view must cover the first 13 bytes of the drawable union")
+	}
+	if unsafe.Offsetof(ray.UsesNetCodes) != 0 || unsafe.Offsetof(ray.EffectParameter) != 1 ||
+		unsafe.Offsetof(ray.SourceEndpoint) != 5 || unsafe.Offsetof(ray.TargetEndpoint) != 9 {
+		t.Fatal("ray fields must retain their unaligned PE32 offsets")
+	}
+}
+
 func TestDrawableNativeLayout(t *testing.T) {
 	var dr Drawable
 	pointerSize := unsafe.Sizeof(uintptr(0))

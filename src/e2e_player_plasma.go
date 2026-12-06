@@ -27,7 +27,7 @@ func e2ePlayerPlasmaRecord(unit *server.Object) *server.DurSpell {
 
 func e2ePlayerPlasmaRay(unit, target *server.Object) bool {
 	source, dest := uint16(noxServer.GetUnitNetCode(unit)), uint16(noxServer.GetUnitNetCode(target))
-	for _, ray := range noxClient.fxDurationRays {
+	for _, ray := range noxClient.durationRays_712B08 {
 		if ray.kind == 1 && ray.source == source && ray.target == dest && ray.drawable != nil {
 			return true
 		}

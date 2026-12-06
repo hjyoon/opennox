@@ -56,7 +56,7 @@ func (sc *e2eScenario) CheckCharmEffect(name string) {
 	})
 	sc.addWhen(1, name+" natural ray and green orb", 180, func() bool {
 		var ray bool
-		for _, fx := range noxClient.fxDurationRays {
+		for _, fx := range noxClient.durationRays_712B08 {
 			if fx.kind == 2 && fx.drawable != nil && fx.drawable.TypeIDVal == uint32(noxClient.Things.IndByID("CharmRay")) &&
 				fx.source == uint16(noxServer.GetUnitNetCode(host)) && fx.target == uint16(noxServer.GetUnitNetCode(target)) {
 				ray = true
@@ -87,7 +87,7 @@ func (sc *e2eScenario) CheckCharmEffect(name string) {
 		if !observed || target.ObjOwner != host || target.HasEnchant(server.EnchantID(28)) {
 			return false
 		}
-		for _, fx := range noxClient.fxDurationRays {
+		for _, fx := range noxClient.durationRays_712B08 {
 			if fx.kind == 2 && fx.drawable != nil {
 				return false
 			}

@@ -90,13 +90,13 @@ func harpoonRopeEndpoint(code uint16) *client.Drawable {
 }
 
 func drawHarpoonRopeThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
-	ray := drawableEffectBytes(drawable)
-	sourceCode := binary.LittleEndian.Uint32(ray[5:9])
-	targetCode := binary.LittleEndian.Uint32(ray[9:13])
+	ray := drawable.UnionRay()
+	sourceCode := binary.LittleEndian.Uint32(ray.SourceEndpoint[:])
+	targetCode := binary.LittleEndian.Uint32(ray.TargetEndpoint[:])
 	x := int32(viewport.Screen.Min.X) - int32(viewport.World.Min.X)
 	y := int32(viewport.Screen.Min.Y) - int32(viewport.World.Min.Y)
 	var source, target game3LinePoint
-	if ray[0] == 0 {
+	if ray.UsesNetCodes == 0 {
 		source = game3LinePoint{x + int32(uint16(sourceCode)), y + int32(sourceCode>>16) - 20}
 		target = game3LinePoint{x + int32(uint16(targetCode)), y + int32(targetCode>>16) - 20}
 	} else {

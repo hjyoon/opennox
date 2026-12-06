@@ -32,18 +32,18 @@ func updateDrainHealRay4CD450(vp *noxrender.Viewport, dr *client.Drawable, orbNa
 	if hooks.random(0, 100) >= 50 {
 		return 1
 	}
-	ray := unsafe.Slice((*byte)(unsafe.Pointer(&dr.Union)), 13)
+	ray := dr.UnionRay()
 	var source, target image.Point
-	if ray[0] != 0 {
-		from := hooks.byCode(binary.LittleEndian.Uint16(ray[5:]))
-		to := hooks.byCode(binary.LittleEndian.Uint16(ray[9:]))
+	if ray.UsesNetCodes != 0 {
+		from := hooks.byCode(binary.LittleEndian.Uint16(ray.SourceEndpoint[:]))
+		to := hooks.byCode(binary.LittleEndian.Uint16(ray.TargetEndpoint[:]))
 		if from == nil || to == nil {
 			return 1
 		}
 		source, target = from.WorldPosition, to.WorldPosition
 	} else {
-		source = image.Pt(int(binary.LittleEndian.Uint16(ray[5:])), int(binary.LittleEndian.Uint16(ray[7:])))
-		target = image.Pt(int(binary.LittleEndian.Uint16(ray[9:])), int(binary.LittleEndian.Uint16(ray[11:])))
+		source = image.Pt(int(binary.LittleEndian.Uint16(ray.SourceEndpoint[:])), int(binary.LittleEndian.Uint16(ray.SourceEndpoint[2:])))
+		target = image.Pt(int(binary.LittleEndian.Uint16(ray.TargetEndpoint[:])), int(binary.LittleEndian.Uint16(ray.TargetEndpoint[2:])))
 	}
 	x := target.X + hooks.random(-20, 20)
 	y := target.Y + hooks.random(-20, 20)

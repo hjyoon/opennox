@@ -123,14 +123,45 @@ func TestDurationRayNative48EA70ProtectsHighAddressDrawable(t *testing.T) {
 	var slots [96]clientDurationRay48EA70
 	slots[37] = clientDurationRay48EA70{drawable: ray, source: 0x1234, target: 0x9234, kind: 3}
 
-	if !durationRayContainsDrawable48EA70(&slots, ray) {
+	if !durationRayContainsDrawable_49C525(&slots, ray) {
 		t.Fatalf("duration ray registry lost native pointer %p", ray)
 	}
-	if durationRayContainsDrawable48EA70(&slots, new(client.Drawable)) {
+	if durationRayContainsDrawable_49C525(&slots, new(client.Drawable)) {
 		t.Fatal("duration ray registry matched an unrelated drawable")
 	}
-	if durationRayContainsDrawable48EA70(&slots, nil) {
+	if durationRayContainsDrawable_49C525(&slots, nil) {
 		t.Fatal("duration ray registry matched nil")
+	}
+}
+
+func TestDurationRayGreaterHealStopUsesStartOrder(t *testing.T) {
+	const target, caster = 0x1122, 0x9134
+	for _, tc := range []struct {
+		name       string
+		stopKind   byte
+		removeSlot int
+	}{
+		{name: "greater heal", stopKind: 13, removeSlot: 0},
+		{name: "ordinary stop", stopKind: 9, removeSlot: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var rays [2]client.Drawable
+			var slots [96]clientDurationRay48EA70
+			spellKind := tc.stopKind - durationRayStopKindOffset
+			slots[0] = clientDurationRay48EA70{drawable: &rays[0], source: target, target: caster, kind: spellKind}
+			slots[1] = clientDurationRay48EA70{drawable: &rays[1], source: caster, target: target, kind: spellKind}
+			packet := [7]byte{0x9e, tc.stopKind, 1, 0x22, 0x11, 0x34, 0x91}
+			var removed *client.Drawable
+			consumed := handleDurationRayNative48EA70(packet[:], &slots, durationRayHooks48EA70{
+				connected: func() bool { return true },
+				remove:    func(drawable *client.Drawable) { removed = drawable },
+			})
+			remaining := 1 - tc.removeSlot
+			if consumed != len(packet) || removed != &rays[tc.removeSlot] ||
+				slots[tc.removeSlot].drawable != nil || slots[remaining].drawable != &rays[remaining] {
+				t.Fatalf("stop consumed %d bytes and removed %p, want %p", consumed, removed, &rays[tc.removeSlot])
+			}
+		})
 	}
 }
 

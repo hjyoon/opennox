@@ -668,6 +668,15 @@ type DrawableUnionGlowOrb struct {
 	RadiusAndFade   uint32 // PE32 +0x1BC. GAME.EXE 004B6D25 reads radius and 004B6DCA checks the fade interval.
 }
 
+// DrawableUnionRay is byte aligned because its three little-endian DWORDs
+// begin immediately after the coordinate-mode byte.
+type DrawableUnionRay struct {
+	UsesNetCodes    byte    // PE32 +0x1B0. 0049C0F3 selects points and 0049C344 selects object codes.
+	EffectParameter [4]byte // PE32 +0x1B1. 0049C368 stores the spell-specific level or direction.
+	SourceEndpoint  [4]byte // PE32 +0x1B5. Packed X/Y words or the original object code.
+	TargetEndpoint  [4]byte // PE32 +0x1B9. Packed X/Y words or the original object code.
+}
+
 // DrawableUnionManaBombOrb supplies the inward orbit around the charge center.
 type DrawableUnionManaBombOrb struct {
 	CenterXY        uint32 // PE32 +0x1B0. GAME.EXE 004CA741 loads the first center coordinate.
@@ -878,6 +887,10 @@ func (s *Drawable) UnionBoulder() *DrawableUnionBoulder {
 
 func (s *Drawable) UnionGlowOrb() *DrawableUnionGlowOrb {
 	return (*DrawableUnionGlowOrb)(unsafe.Pointer(&s.Union))
+}
+
+func (s *Drawable) UnionRay() *DrawableUnionRay {
+	return (*DrawableUnionRay)(unsafe.Pointer(&s.Union))
 }
 
 func (s *Drawable) UnionManaBombOrb() *DrawableUnionManaBombOrb {

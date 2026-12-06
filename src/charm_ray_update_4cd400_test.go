@@ -17,7 +17,7 @@ func TestCharmRayUpdateNativeWidth4CD400(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(ray)) <= uintptr(^uint32(0)) {
 		t.Skipf("allocator returned a low address: %p", ray)
 	}
-	setDurationRayDrawable48EA70(ray, 0, 0x1234, 0x9234)
+	setDurationRayPayload_49C342(ray, 0, 0x1234, 0x9234)
 	vp := &noxrender.Viewport{
 		Screen: image.Rect(0, 0, 640, 480),
 		World:  image.Rect(1000, 2000, 1640, 2480),

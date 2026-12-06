@@ -17,7 +17,7 @@ func nox_xxx_tileDraw_4815E0(pos *C.int2, image *nox_video_bag_image_t, tileInde
 
 //export sub_481770
 func sub_481770(pos *C.int2, image *nox_video_bag_image_t, tileIndex C.uint16_t) {
-	drawSolidFloorTile(floorDrawPoint(pos), uint16(tileIndex))
+	drawSolidFloorTile_481770(floorDrawPoint(pos), uint16(tileIndex))
 }
 
 func floorDrawPoint(pos *C.int2) *image.Point {

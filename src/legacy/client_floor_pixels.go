@@ -83,8 +83,8 @@ func copyFloorStamp(buffer []byte, offset int, source []byte) {
 		width := min(len(source), len(buffer)-index)
 		end := index + width
 		dst := buffer[index:end]
-		floorCache.stamps = append(floorCache.stamps, floorStampSpan{start: index, end: end})
-		floorCache.pixels = append(floorCache.pixels, dst...)
+		floorCache.stampSpans = append(floorCache.stampSpans, floorStampSpan{start: index, end: end})
+		floorCache.terrainBeforeStamps = append(floorCache.terrainBeforeStamps, dst...)
 		copy(dst, source[:width])
 		source = source[width:]
 		index = 0
@@ -138,7 +138,10 @@ func drawTexturedFloorTile(pos *image.Point, handle noxrender.ImageHandle) bool 
 	return true
 }
 
-func drawSolidFloorTile(pos *image.Point, tileIndex uint16) {
+// drawSolidFloorTile_481770 fills a diamond with its tile definition's
+// solid color and reports when texturing is required. GAME.EXE PE32 file
+// offset 0x081770.
+func drawSolidFloorTile_481770(tilePosition *image.Point, tileIndex uint16) {
 	tiles := floorTileStorage
 	buffer := floorTileBuffer()
 	if uint32(tileIndex) >= tiles.count || len(buffer) == 0 {
@@ -148,12 +151,12 @@ func drawSolidFloorTile(pos *image.Point, tileIndex uint16) {
 	if !Get_nox_client_texturedFloors_154956() && tile.TextureFlags&1 != 0 {
 		SetFloorTexturesRequired_6F7A58(1)
 	}
-	shift := memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28)
-	base := floorTileBase(int32(pos.X), int32(pos.Y), shift)
+	pixelByteShift := memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28)
+	tileByteOffset := floorTileBase(int32(tilePosition.X), int32(tilePosition.Y), pixelByteShift)
 	tables := memmap.Slice(FloorTileRowTablesBase_973CE0, 0)
 	for row := range floorTileRows {
-		offset, count := floorTileRow(tables, base, row, shift)
-		fillFloorSpan(buffer, offset, tile.SolidColor, int(count)<<shift)
+		rowByteOffset, pixelCount := floorTileRow(tables, tileByteOffset, row, pixelByteShift)
+		fillFloorSpan(buffer, rowByteOffset, tile.SolidColor, int(pixelCount)<<pixelByteShift)
 	}
 }
 

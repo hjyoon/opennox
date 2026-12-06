@@ -50,8 +50,8 @@ func TestFloorVisibleCellsUsesNativeViewportCoordinates(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			vp := noxrender.Viewport{Screen: image.Rect(10, 20, 650, 500), World: tc.world}
-			x0, y0, x1, y1 := floorVisibleCells(&vp, 21, 17, 128)
-			if got := [4]int32{x0, y0, x1, y1}; got != tc.want {
+			cells := floorVisibleCellBounds_482577(&vp, 21, 17, 128)
+			if got := [4]int32{cells.left, cells.top, cells.right, cells.bottom}; got != tc.want {
 				t.Fatalf("visible floor cells = %v, want %v", got, tc.want)
 			}
 		})
@@ -59,7 +59,7 @@ func TestFloorVisibleCellsUsesNativeViewportCoordinates(t *testing.T) {
 }
 
 func TestFloorEdgeCallbackUsesTypedNativePointers(t *testing.T) {
-	original := floorEdgeDraw
+	original := floorEdgeDraw_5ACD40
 	defer SetFloorEdgeDraw_5ACD40(original)
 
 	SetFloorEdgeDraw_5ACD40(cfixture.FloorEdgeCallback())
@@ -67,7 +67,7 @@ func TestFloorEdgeCallbackUsesTypedNativePointers(t *testing.T) {
 	if got := cfixture.FloorEdgeCallbackCalls(); got != 2 {
 		t.Fatalf("two typed native edge callbacks in list order, got %d", got)
 	}
-	SetFloorEdgeDraw_5ACD40(NoFloorEdgeDrawAddress_4818F0())
+	SetFloorEdgeDraw_5ACD40(NoFloorEdgeDrawAddress_481BE0())
 	if got := cfixture.FloorEdgeCallbackCalls(); got != 0 {
 		t.Fatalf("draw-no-edges callback count = %d, want 0", got)
 	}

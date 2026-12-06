@@ -512,13 +512,15 @@ func (c *Client) releaseFloorBuffer_430EC0() {
 	c.freeClientRenderResources_444C50()
 }
 
+// selectFloorDrawFunctions_481420 selects the tile and edge callbacks and
+// marks the cache dirty. GAME.EXE PE32 file offset 0x081420.
 func selectFloorDrawFunctions_481420() {
 	if texturedFloors_5ACD4C {
 		legacy.SetFloorTileDraw_5ACD3C(legacy.TexturedFloorTileDrawAddress_4815E0())
 		legacy.SetFloorEdgeDraw_5ACD40(legacy.TexturedFloorEdgeDrawAddress_481900())
 	} else {
 		legacy.SetFloorTileDraw_5ACD3C(legacy.SolidFloorTileDrawAddress_481770())
-		legacy.SetFloorEdgeDraw_5ACD40(legacy.NoFloorEdgeDrawAddress_4818F0())
+		legacy.SetFloorEdgeDraw_5ACD40(legacy.NoFloorEdgeDrawAddress_481BE0())
 	}
 	legacy.SetFloorBufferDirty_6F7A78(1)
 }

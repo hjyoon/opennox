@@ -43,7 +43,7 @@ func TestFloorFrameRestoresWrappedAndOverlappingObjectPixels(t *testing.T) {
 		t.Fatalf("object pixels = %v, want %v", buffer, drawn)
 	}
 	EndFloorFrame()
-	if !floorCache.valid || floorCache.active || len(floorCache.stamps) != 0 || len(floorCache.pixels) != 0 || !bytes.Equal(buffer, want) {
+	if !floorCache.valid || floorCache.active || len(floorCache.stampSpans) != 0 || len(floorCache.terrainBeforeStamps) != 0 || !bytes.Equal(buffer, want) {
 		t.Fatalf("terrain after restoring the frame = %v, want %v", buffer, want)
 	}
 
@@ -103,7 +103,7 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 	beforeWorld, beforeDisplay, beforeTiles := worldOwnerStorage.floorTileRows_85B7C0, *clientDisplayStorageNative, *floorTileStorage
 	beforeWords := legacyWords
 	beforeCounter := legacyAddressableWords.floorStampPass_5ACD44
-	beforeTileDraw, beforeEdgeDraw := floorTileDraw, floorEdgeDraw
+	beforeTileDraw, beforeEdgeDraw := floorTileDraw_5ACD3C, floorEdgeDraw_5ACD40
 	beforeTexturedFloors := Get_nox_client_texturedFloors_154956
 	Get_nox_client_texturedFloors_154956 = func() bool { return false }
 	shift := memmap.PtrUint8(0x973F18, 7696)
@@ -116,7 +116,7 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0 = beforeCache, beforeStart, beforeEnd
 		worldOwnerStorage.floorTileRows_85B7C0, *clientDisplayStorageNative, *floorTileStorage = beforeWorld, beforeDisplay, beforeTiles
 		legacyWords, legacyAddressableWords.floorStampPass_5ACD44 = beforeWords, beforeCounter
-		floorTileDraw, floorEdgeDraw, *shift = beforeTileDraw, beforeEdgeDraw, beforeShift
+		floorTileDraw_5ACD3C, floorEdgeDraw_5ACD40, *shift = beforeTileDraw, beforeEdgeDraw, beforeShift
 		Get_nox_client_texturedFloors_154956 = beforeTexturedFloors
 		copy(table, beforeTable)
 		*tileUsage, *edgeUsage = beforeTileUsage, beforeEdgeUsage
@@ -134,7 +134,7 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		tile := &floorTileStorage.definitions[i]
 		tile.ImageReferences, tile.ImageIndexOffset, tile.SolidColor, tile.TextureFlags = unsafe.Pointer(handle), 0, color, 0
 	}
-	floorTileDraw, floorEdgeDraw, *shift = SolidFloorTileDrawAddress_481770(), NoFloorEdgeDrawAddress_4818F0(), 1
+	floorTileDraw_5ACD3C, floorEdgeDraw_5ACD40, *shift = SolidFloorTileDrawAddress_481770(), NoFloorEdgeDrawAddress_481BE0(), 1
 	for row := range floorGridStep {
 		width := 1 + 2*min(row, floorGridStep-1-row)
 		x := floorGridStep/2 - min(row, floorGridStep-1-row)
@@ -161,7 +161,7 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 		{delta: image.Pt(-1, 0), dirty: true, rebuild: true},
 	} {
 		d := step.delta
-		left, top := int(floorCache.cells[0]), int(floorCache.cells[1])
+		left, top := int(floorCache.cells.left), int(floorCache.cells.top)
 		vp := view(left+d.X, top+d.Y)
 		saved := floorCache
 		saved.previousRaster = nil
@@ -179,4 +179,18 @@ func TestFloorScrollingMatchesFullRedrawWithGaps(t *testing.T) {
 			t.Fatalf("origin (%d, %d), step %v: reused=%t want %t, pixels match=%t", left, top, d, reused, wantReuse, bytes.Equal(buffer, want))
 		}
 	}
+	t.Run("signed horizontal viewport extent", func(t *testing.T) {
+		backBufferWidth := Nox_getBackbufWidth
+		t.Cleanup(func() { Nox_getBackbufWidth = backBufferWidth })
+		Nox_getBackbufWidth = func() int { return 121 }
+		oldColumn := legacyWords.floorBufferCellLeft_973CC0
+		oldWrapX, oldWrapY := legacyWords.floorBufferWrapX_973CC8, legacyWords.floorBufferWrapY_973CCC
+		oldStampPass := FloorStampPass_5ACD44()
+		viewport := view(int(floorCache.cells.left), int(floorCache.cells.top))
+		scrollFloorColumn_481CE0(viewport, 0x7ffffff0)
+		if legacyWords.floorBufferCellLeft_973CC0 != oldColumn || legacyWords.floorBufferWrapX_973CC8 != oldWrapX ||
+			legacyWords.floorBufferWrapY_973CCC != oldWrapY || FloorStampPass_5ACD44() != oldStampPass {
+			t.Fatal("overflowed right extent scrolled the floor cache")
+		}
+	})
 }

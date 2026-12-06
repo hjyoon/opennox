@@ -9,7 +9,11 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const floorGridStep = 46
+const (
+	floorGridStep        = 46
+	floorHalfGridStep    = floorGridStep / 2
+	floorCellOriginInset = 11
+)
 
 const (
 	drawnFloorTileFlagsOffset_85B4E0 = 0x85B4E0 - 0x85B3FC // GAME.EXE 00481EA8 marks the tile drawn.
@@ -23,19 +27,27 @@ type floorDrawIdentities struct {
 var (
 	floorForeignTileDraw func(unsafe.Pointer, *image.Point, noxrender.ImageHandle, uint16)
 	floorForeignEdgeDraw func(unsafe.Pointer, *image.Point, *tileListNativeNode411350)
-	floorTileDraw        = TexturedFloorTileDrawAddress_4815E0()
-	floorEdgeDraw        = TexturedFloorEdgeDrawAddress_481900()
+	floorTileDraw_5ACD3C = TexturedFloorTileDrawAddress_4815E0()
+	floorEdgeDraw_5ACD40 = TexturedFloorEdgeDrawAddress_481900()
 	floorCache           floorFrameCache
 )
 
+type floorCellBounds struct {
+	left, top, right, bottom int32 // Right and bottom are exclusive.
+}
+
+func (cells floorCellBounds) hasTiles() bool {
+	return cells.left >= 0 && cells.top >= 0 && cells.left < cells.right && cells.top < cells.bottom
+}
+
 type floorFrameCache struct {
-	cells          [4]int32
-	valid          bool
-	complete       bool
-	active         bool
-	previousRaster []byte
-	stamps         []floorStampSpan
-	pixels         []byte
+	cells               floorCellBounds
+	valid               bool
+	complete            bool // All required tile images were available.
+	active              bool // Sprite stamps are recorded for this frame.
+	previousRaster      []byte
+	stampSpans          []floorStampSpan
+	terrainBeforeStamps []byte
 }
 
 type floorStampSpan struct{ start, end int }
@@ -43,113 +55,136 @@ type floorPartRun struct{ first, end int }
 
 func TexturedFloorTileDrawAddress_4815E0() unsafe.Pointer { return floorDrawIDs.texturedTile }
 func TexturedFloorEdgeDrawAddress_481900() unsafe.Pointer { return floorDrawIDs.texturedEdge }
-func NoFloorEdgeDrawAddress_4818F0() unsafe.Pointer       { return floorDrawIDs.noEdge }
 func SolidFloorTileDrawAddress_481770() unsafe.Pointer    { return floorDrawIDs.solidTile }
+
+// NoFloorEdgeDrawAddress_481BE0 returns the callback selected for solid
+// floors at GAME.EXE 00481452. Its PE32 file offset is 0x081BE0.
+func NoFloorEdgeDrawAddress_481BE0() unsafe.Pointer { return floorDrawIDs.noEdge }
+
+// Deprecated: use NoFloorEdgeDrawAddress_481BE0 for the stock address.
+func NoFloorEdgeDrawAddress_4818F0() unsafe.Pointer { return NoFloorEdgeDrawAddress_481BE0() }
 
 func SetFloorTileDraw_5ACD3C(draw unsafe.Pointer) {
 	floorCache.valid = false
-	floorTileDraw = draw
+	floorTileDraw_5ACD3C = draw
 }
 
 func SetFloorEdgeDraw_5ACD40(draw unsafe.Pointer) {
 	floorCache.valid = false
-	floorEdgeDraw = draw
+	floorEdgeDraw_5ACD40 = draw
 }
 
-func drawFloorEdges(pos *image.Point, edges *tileListNativeNode411350) {
+// drawFloorTileEdges_481BF0 walks the edge list at PE32 node offset 0x10.
+// GAME.EXE PE32 file offset 0x081BF0.
+func drawFloorTileEdges_481BF0(tilePosition *image.Point, edges *tileListNativeNode411350) {
 	for edge := edges; edge != nil; edge = edge.Next {
-		switch fn := floorEdgeDraw; fn {
-		case nil, NoFloorEdgeDrawAddress_4818F0():
+		switch drawEdge := floorEdgeDraw_5ACD40; drawEdge {
+		case nil, NoFloorEdgeDrawAddress_481BE0():
 			return
 		case TexturedFloorEdgeDrawAddress_481900():
-			drawTexturedFloorEdge(pos, edge)
+			drawTexturedFloorEdge(tilePosition, edge)
 		default:
-			floorForeignEdgeDraw(fn, pos, edge)
+			floorForeignEdgeDraw(drawEdge, tilePosition, edge)
 		}
 	}
 }
 
-func drawFloorCellPart(pos *image.Point, tileIndex uint16, variation int32, edges *tileListNativeNode411350) {
+// drawFloorCellLayer_482800 selects and paints one tile variant followed by
+// its edges. GAME.EXE PE32 file offsets 0x082800 and 0x08286A.
+func drawFloorCellLayer_482800(tilePosition *image.Point, tileIndex uint16, variantIndex int32, edges *tileListNativeNode411350) {
 	if uint32(tileIndex) >= floorTileStorage.count {
 		floorCache.complete = false
 		return
 	}
 	tile := &floorTileStorage.definitions[tileIndex]
-	index := int(variation) + int(tile.ImageIndexOffset)
-	if tile.ImageReferences == nil || index < 0 {
+	imageIndex := int(variantIndex) + int(tile.ImageIndexOffset)
+	if tile.ImageReferences == nil || imageIndex < 0 {
 		floorCache.complete = false
 		return
 	}
-	handle := floorDrawImageAt(tile.ImageReferences, index)
-	switch fn := floorTileDraw; fn {
+	imageHandle := floorDrawImageAt(tile.ImageReferences, imageIndex)
+	switch drawTile := floorTileDraw_5ACD3C; drawTile {
 	case nil:
 		return
 	case TexturedFloorTileDrawAddress_4815E0():
-		if !drawTexturedFloorTile(pos, handle) {
+		if !drawTexturedFloorTile(tilePosition, imageHandle) {
 			floorCache.complete = false
 		}
 	case SolidFloorTileDrawAddress_481770():
-		drawSolidFloorTile(pos, tileIndex)
+		drawSolidFloorTile_481770(tilePosition, tileIndex)
 	default:
-		floorForeignTileDraw(fn, pos, handle, tileIndex)
+		floorForeignTileDraw(drawTile, tilePosition, imageHandle, tileIndex)
 	}
 	*memmap.PtrUint32(0x85B3FC, drawnFloorTileFlagsOffset_85B4E0+4*uintptr(tileIndex)) = 1
-	drawFloorEdges(pos, edges)
+	drawFloorTileEdges_481BF0(tilePosition, edges)
 }
 
-func drawFloorCell(cell *worldTileCell411160, x, y int32) {
+// drawFloorCell_4827EF renders the lower layer before the upper layer, using
+// the 23-pixel stagger along each axis. GAME.EXE PE32 file offset 0x0827EF.
+func drawFloorCell_4827EF(cell *worldTileCell411160, cellWorldX, cellWorldY int32) {
 	if cell.LayerFlags&2 != 0 {
-		pos := image.Pt(int(x), int(y+23))
-		drawFloorCellPart(&pos, uint16(cell.LowerTileIndex), cell.LowerVariantIndex, cell.LowerEdges)
+		lowerPosition := image.Pt(int(cellWorldX), int(cellWorldY+floorHalfGridStep))
+		drawFloorCellLayer_482800(&lowerPosition, uint16(cell.LowerTileIndex), cell.LowerVariantIndex, cell.LowerEdges)
 	}
 	if cell.LayerFlags&1 != 0 {
-		pos := image.Pt(int(x+23), int(y))
-		drawFloorCellPart(&pos, uint16(cell.UpperTileIndex), cell.UpperVariantIndex, cell.UpperEdges)
+		upperPosition := image.Pt(int(cellWorldX+floorHalfGridStep), int(cellWorldY))
+		drawFloorCellLayer_482800(&upperPosition, uint16(cell.UpperTileIndex), cell.UpperVariantIndex, cell.UpperEdges)
 	}
 }
 
-func drawFloorColumns(left, right, row int32) {
-	y := floorGridStep*row - 11
-	for x := left; x < right; x++ {
-		drawFloorCell(mapgenFloorCellState(x, row), floorGridStep*x-11, y)
+// drawFloorTileColumns_4827DF walks the requested columns of a row.
+// GAME.EXE PE32 file offset 0x0827DF.
+func drawFloorTileColumns_4827DF(firstColumn, endColumn, row int32) {
+	cellWorldY := floorGridStep*row - floorCellOriginInset
+	for column := firstColumn; column < endColumn; column++ {
+		cellWorldX := floorGridStep*column - floorCellOriginInset
+		drawFloorCell_4827EF(mapgenFloorCellState(column, row), cellWorldX, cellWorldY)
 	}
 }
 
-func setFloorOrigin(left, top int32) {
-	legacyWords.floorBufferCellLeft_973CC0, legacyWords.floorBufferCellTop_973CC4 = legacyUint32(left), legacyUint32(top)
-	legacyWords.floorBufferWorldX_973CB8 = legacyUint32(floorGridStep*left - 11)
-	legacyWords.floorBufferWorldY_973CBC = legacyUint32(floorGridStep*top - 11)
+// setFloorBufferOrigin_482772 stores the first cached column and row and
+// their world coordinates. GAME.EXE PE32 file offset 0x082772.
+func setFloorBufferOrigin_482772(firstColumn, firstRow int32) {
+	legacyWords.floorBufferCellLeft_973CC0, legacyWords.floorBufferCellTop_973CC4 = legacyUint32(firstColumn), legacyUint32(firstRow)
+	legacyWords.floorBufferWorldX_973CB8 = legacyUint32(floorGridStep*firstColumn - floorCellOriginInset)
+	legacyWords.floorBufferWorldY_973CBC = legacyUint32(floorGridStep*firstRow - floorCellOriginInset)
 }
 
-func floorVisibleCells(vp *noxrender.Viewport, width, height, capacity int32) (left, top, right, bottom int32) {
-	last := capacity - 1
-	x, y := int32(vp.World.Min.X-vp.Screen.Min.X), int32(vp.World.Min.Y-vp.Screen.Min.Y)
-	left = max(0, (x-11)/floorGridStep)
-	top = max(0, (y-11)/floorGridStep-1)
-	right, bottom = left+width-1, top+height
-	if right > last {
-		left, right = last-width, last
+// floorVisibleCellBounds_482577 derives the cache bounds from the viewport
+// displacement, with one extra cell above and a reserved column on the right.
+// GAME.EXE PE32 file offsets 0x082577 and 0x0826AA.
+func floorVisibleCellBounds_482577(viewport *noxrender.Viewport, columns, rows, mapCapacity int32) floorCellBounds {
+	lastCell := mapCapacity - 1
+	worldOrigin := viewport.ToWorldPos(image.Point{})
+	var cells floorCellBounds
+	cells.left = max(0, (int32(worldOrigin.X)-floorCellOriginInset)/floorGridStep)
+	cells.top = max(0, (int32(worldOrigin.Y)-floorCellOriginInset)/floorGridStep-1)
+	cells.right, cells.bottom = cells.left+columns-1, cells.top+rows
+	if cells.right > lastCell {
+		cells.left, cells.right = lastCell-columns, lastCell
 	}
-	if bottom > last {
-		top, bottom = last-height, last
+	if cells.bottom > lastCell {
+		cells.top, cells.bottom = lastCell-rows, lastCell
 	}
-	return
+	return cells
 }
 
-func floorTileNeedsTextures(tile int32) bool {
-	return tile >= 0 && uint32(tile) < floorTileStorage.count && floorTileStorage.definitions[tile].TextureFlags&1 != 0
+func floorTileNeedsTextures_482634(tileIndex int32) bool {
+	return tileIndex >= 0 && uint32(tileIndex) < floorTileStorage.count && floorTileStorage.definitions[tileIndex].TextureFlags&1 != 0
 }
 
-func VisibleFloorRequiresTextures_482570(vp *noxrender.Viewport) int {
-	if vp == nil || worldOwnerStorage.floorTileRows_85B7C0 == nil {
+// VisibleFloorRequiresTextures_482570 checks the active layers in cache order.
+// GAME.EXE tests the tile definition's PE32 byte at 0x3A and enters at 0x082570.
+func VisibleFloorRequiresTextures_482570(viewport *noxrender.Viewport) int {
+	if viewport == nil || worldOwnerStorage.floorTileRows_85B7C0 == nil {
 		return 0
 	}
-	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
-	for y := max(0, top); y < bottom; y++ {
-		for x := max(0, left); x < right; x++ {
-			cell := mapgenFloorCellState(x, y)
-			if (cell.LayerFlags&1 != 0 && floorTileNeedsTextures(cell.UpperTileIndex)) ||
-				(cell.LayerFlags&2 != 0 && floorTileNeedsTextures(cell.LowerTileIndex)) {
+	cells := floorVisibleCellBounds_482577(viewport, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
+	for row := max(0, cells.top); row < cells.bottom; row++ {
+		for column := max(0, cells.left); column < cells.right; column++ {
+			cell := mapgenFloorCellState(column, row)
+			if (cell.LayerFlags&1 != 0 && floorTileNeedsTextures_482634(cell.UpperTileIndex)) ||
+				(cell.LayerFlags&2 != 0 && floorTileNeedsTextures_482634(cell.LowerTileIndex)) {
 				return 1
 			}
 		}
@@ -157,9 +192,11 @@ func VisibleFloorRequiresTextures_482570(vp *noxrender.Viewport) int {
 	return 0
 }
 
-func RedrawFloorBuffer_4826A0(vp *noxrender.Viewport) {
+// RedrawFloorBuffer_4826A0 resets the ring offsets, stamp pass and draw flags
+// before repainting the cache. GAME.EXE PE32 file offset 0x0826A0.
+func RedrawFloorBuffer_4826A0(viewport *noxrender.Viewport) {
 	floorCache.valid = false
-	if vp == nil || worldOwnerStorage.floorTileRows_85B7C0 == nil {
+	if viewport == nil || worldOwnerStorage.floorTileRows_85B7C0 == nil {
 		return
 	}
 	legacyWords.floorBufferWrapX_973CC8, legacyWords.floorBufferWrapY_973CCC = 0, 0
@@ -167,48 +204,47 @@ func RedrawFloorBuffer_4826A0(vp *noxrender.Viewport) {
 	clear(memmap.PtrT[[176]uint32](0x85B3FC, drawnFloorTileFlagsOffset_85B4E0)[:])
 	clear(memmap.PtrT[[64]uint32](0x5D4594, drawnFloorEdgeFlagsOffset_83C8E0)[:])
 
-	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
-	if left < 0 || top < 0 || left >= right || top >= bottom {
+	cells := floorVisibleCellBounds_482577(viewport, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
+	if !cells.hasTiles() {
 		return
 	}
-	setFloorOrigin(left, top)
+	setFloorBufferOrigin_482772(cells.left, cells.top)
 	floorCache.complete = true
-	for y := top; y < bottom; y++ {
-		drawFloorColumns(left, right, y)
+	for row := cells.top; row < cells.bottom; row++ {
+		drawFloorTileColumns_4827DF(cells.left, cells.right, row)
 	}
 }
 
 // Copy the painted diamonds in the overlap to their new screen-relative
 // positions. Gaps keep their previous screen-relative pixels, as in a redraw.
-func retainFloorOverlap(buf []byte, stride int, cells, old [4]int32, stepX, stepY int32) {
-	floorCache.previousRaster = append(floorCache.previousRaster[:0], buf...)
-	previous := floorCache.previousRaster
-	left, top, right, bottom := cells[0], cells[1], cells[2], cells[3]
-	keepLeft, keepRight := max(left, old[0]), min(right, old[2])
-	keepTop, keepBottom := max(top, old[1]), min(bottom, old[3])
-	x := int(keepLeft-left) * floorGridStep * 2
-	dx, dy := int(stepX)*floorGridStep*2, int(stepY)*floorGridStep*stride
-	halfRows := floorGridStep / 2
+func retainFloorOverlap(buffer []byte, stride int, cells, previousCells floorCellBounds, columnDelta, rowDelta int32) {
+	floorCache.previousRaster = append(floorCache.previousRaster[:0], buffer...)
+	previousPixels := floorCache.previousRaster
+	keepLeft, keepRight := max(cells.left, previousCells.left), min(cells.right, previousCells.right)
+	keepTop, keepBottom := max(cells.top, previousCells.top), min(cells.bottom, previousCells.bottom)
+	firstColumnByteOffset := int(keepLeft-cells.left) * floorGridStep * 2
+	previousColumnOffset := int(columnDelta) * floorGridStep * 2
+	previousRowOffset := int(rowDelta) * floorGridStep * stride
 	tables := memmap.Slice(FloorTileRowTablesBase_973CE0, 0)
 	var rowStarts [floorGridStep]int
 	for row := range rowStarts {
 		rowStarts[row] = int(binary.LittleEndian.Uint32(tables[FloorTileRowStartXOffset_973DA0+4*row:])) * 2
 	}
 	var storage [worldTileCapacity]floorPartRun
-	for row := top; row < bottom; row++ {
-		previousRow := row - 1
-		if row == top {
-			previousRow = bottom - 1 // The lower diamond wraps to the first scanlines.
+	for row := cells.top; row < cells.bottom; row++ {
+		rowAbove := row - 1
+		if row == cells.top {
+			rowAbove = cells.bottom - 1 // The lower diamond wraps to the first scanlines.
 		}
-		for half, rowB := range [2]int32{previousRow, row} {
+		for half, lowerLayerRow := range [2]int32{rowAbove, row} {
 			runs := storage[:0]
 			first := -1
-			for col := keepLeft; col < keepRight; col++ {
-				a := row >= keepTop && row < keepBottom && mapgenFloorCellState(col, row).LayerFlags&1 != 0
-				b := rowB >= keepTop && rowB < keepBottom && mapgenFloorCellState(col, rowB).LayerFlags&2 != 0
-				// Each scanline alternates the two diamond parts, B then A.
-				for part, painted := range [2]bool{b, a} {
-					index := 2*int(col-keepLeft) + part
+			for column := keepLeft; column < keepRight; column++ {
+				upperPainted := row >= keepTop && row < keepBottom && mapgenFloorCellState(column, row).LayerFlags&1 != 0
+				lowerPainted := lowerLayerRow >= keepTop && lowerLayerRow < keepBottom && mapgenFloorCellState(column, lowerLayerRow).LayerFlags&2 != 0
+				// The lower and upper diamond parts alternate across each scanline.
+				for part, painted := range [2]bool{lowerPainted, upperPainted} {
+					index := 2*int(column-keepLeft) + part
 					if painted && first < 0 {
 						first = index
 					} else if !painted && first >= 0 {
@@ -220,194 +256,213 @@ func retainFloorOverlap(buf []byte, stride int, cells, old [4]int32, stepX, step
 			if first >= 0 {
 				runs = append(runs, floorPartRun{first: first, end: 2 * int(keepRight-keepLeft)})
 			}
-			for line := range halfRows {
-				rowOffset := (int(row-top)*floorGridStep + half*halfRows + line) * stride
-				oldOffset := floorBufferIndex(rowOffset+dy, len(buf)) + dx
-				starts := [2]int{x + rowStarts[(1-half)*halfRows+line], x + halfRows*2 + rowStarts[half*halfRows+line]}
+			for line := range floorHalfGridStep {
+				rowOffset := (int(row-cells.top)*floorGridStep + half*floorHalfGridStep + line) * stride
+				sourceOffset := floorBufferIndex(rowOffset+previousRowOffset, len(buffer)) + previousColumnOffset
+				starts := [2]int{
+					firstColumnByteOffset + rowStarts[(1-half)*floorHalfGridStep+line],
+					firstColumnByteOffset + floorHalfGridStep*2 + rowStarts[half*floorHalfGridStep+line],
+				}
 				for _, run := range runs {
 					first := starts[run.first%2] + (run.first/2)*floorGridStep*2
 					end := starts[run.end%2] + (run.end/2)*floorGridStep*2
-					copy(buf[rowOffset+first:rowOffset+end], previous[oldOffset+first:oldOffset+end])
+					copy(buffer[rowOffset+first:rowOffset+end], previousPixels[sourceOffset+first:sourceOffset+end])
 				}
 			}
 		}
 	}
 }
 
-func scrollFloorFrame(cells [4]int32) bool {
-	old := floorCache.cells
-	left, top, right, bottom := cells[0], cells[1], cells[2], cells[3]
-	stepX, stepY := left-old[0], top-old[1]
-	if !floorCache.complete || stepX < -1 || stepX > 1 || stepY < -1 || stepY > 1 ||
-		right-old[2] != stepX || bottom-old[3] != stepY || left >= right || top >= bottom ||
-		(floorTileDraw != TexturedFloorTileDrawAddress_4815E0() && floorTileDraw != SolidFloorTileDrawAddress_481770()) ||
-		(floorEdgeDraw != nil && floorEdgeDraw != NoFloorEdgeDrawAddress_4818F0() && floorEdgeDraw != TexturedFloorEdgeDrawAddress_481900()) {
+func scrollFloorFrame(cells floorCellBounds) bool {
+	previousCells := floorCache.cells
+	columnDelta, rowDelta := cells.left-previousCells.left, cells.top-previousCells.top
+	if !floorCache.complete || columnDelta < -1 || columnDelta > 1 || rowDelta < -1 || rowDelta > 1 ||
+		cells.right-previousCells.right != columnDelta || cells.bottom-previousCells.bottom != rowDelta || !cells.hasTiles() ||
+		(floorTileDraw_5ACD3C != TexturedFloorTileDrawAddress_4815E0() && floorTileDraw_5ACD3C != SolidFloorTileDrawAddress_481770()) ||
+		(floorEdgeDraw_5ACD40 != nil && floorEdgeDraw_5ACD40 != NoFloorEdgeDrawAddress_481BE0() && floorEdgeDraw_5ACD40 != TexturedFloorEdgeDrawAddress_481900()) {
 		return false
 	}
 	width, height := int32(clientDisplayStorageNative.floorBufferPixelWidth_973CA4), int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC)
 	stride := int(clientDisplayStorageNative.floorBufferByteStride_973CA8)
-	buf := floorTileBuffer()
-	if width != floorGridStep*(right-left+1) || height != floorGridStep*(bottom-top) ||
-		stride != int(width)*2 || len(buf) != stride*int(height) || memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28) != 1 {
+	buffer := floorTileBuffer()
+	if width != floorGridStep*(cells.right-cells.left+1) || height != floorGridStep*(cells.bottom-cells.top) ||
+		stride != int(width)*2 || len(buffer) != stride*int(height) || memmap.Uint8(0x973F18, FloorPixelByteShiftOffset_975D28) != 1 {
 		return false
 	}
-	retainFloorOverlap(buf, stride, cells, old, stepX, stepY)
-	setFloorOrigin(left, top)
+	retainFloorOverlap(buffer, stride, cells, previousCells, columnDelta, rowDelta)
+	setFloorBufferOrigin_482772(cells.left, cells.top)
 	ResetFloorStampPass_481410()
-	for row := top; row < bottom; row++ {
-		if row < old[1] || row >= old[3] {
-			drawFloorColumns(left, right, row)
+	for row := cells.top; row < cells.bottom; row++ {
+		if row < previousCells.top || row >= previousCells.bottom {
+			drawFloorTileColumns_4827DF(cells.left, cells.right, row)
 			continue
 		}
-		drawFloorColumns(left, min(right, old[0]), row)
-		drawFloorColumns(max(left, old[2]), right, row)
+		drawFloorTileColumns_4827DF(cells.left, min(cells.right, previousCells.left), row)
+		drawFloorTileColumns_4827DF(max(cells.left, previousCells.right), cells.right, row)
 	}
 	return true
 }
 
-// BeginFloorFrame reuses the covered terrain and fills newly visible cells.
-func BeginFloorFrame(vp *noxrender.Viewport) {
-	if vp == nil || worldOwnerStorage.floorTileRows_85B7C0 == nil || floorBufferStart_973CA0 == nil {
+// BeginFloorFrame applies the dirty-cache dispatch at GAME.EXE 00481CBF
+// and prepares a cache that can reuse terrain across Go-rendered frames.
+func BeginFloorFrame(viewport *noxrender.Viewport) {
+	if viewport == nil || worldOwnerStorage.floorTileRows_85B7C0 == nil || floorBufferStart_973CA0 == nil {
 		SetFloorBufferDirty_6F7A78(0)
 		return
 	}
-	left, top, right, bottom := floorVisibleCells(vp, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
-	cells := [4]int32{left, top, right, bottom}
+	cells := floorVisibleCellBounds_482577(viewport, int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4), worldTileCapacity411160())
 	reuse := floorCache.valid && FloorBufferDirty_6F7A78() == 0
 	if reuse && floorCache.cells == cells {
 		ResetFloorStampPass_481410()
 	} else if !reuse || !scrollFloorFrame(cells) {
-		RedrawFloorBuffer_4826A0(vp)
+		RedrawFloorBuffer_4826A0(viewport)
 		SetFloorBufferDirty_6F7A78(0)
 	}
 	floorCache.cells = cells
-	floorCache.valid = left >= 0 && top >= 0 && left < right && top < bottom
+	floorCache.valid = cells.hasTiles()
 	floorCache.active = floorCache.valid
 }
 
 // EndFloorFrame removes the object pixels temporarily drawn into the terrain
 // buffer. Reverse order restores the original pixels even where objects overlap.
 func EndFloorFrame() {
-	if len(floorCache.stamps) > 0 {
-		buf := floorTileBuffer()
-		for i := len(floorCache.stamps) - 1; i >= 0; i-- {
-			span := floorCache.stamps[i]
-			start := len(floorCache.pixels) - (span.end - span.start)
-			copy(buf[span.start:span.end], floorCache.pixels[start:])
-			floorCache.pixels = floorCache.pixels[:start]
+	if len(floorCache.stampSpans) > 0 {
+		buffer := floorTileBuffer()
+		for i := len(floorCache.stampSpans) - 1; i >= 0; i-- {
+			span := floorCache.stampSpans[i]
+			originalStart := len(floorCache.terrainBeforeStamps) - (span.end - span.start)
+			copy(buffer[span.start:span.end], floorCache.terrainBeforeStamps[originalStart:])
+			floorCache.terrainBeforeStamps = floorCache.terrainBeforeStamps[:originalStart]
 		}
-		floorCache.stamps = floorCache.stamps[:0]
+		floorCache.stampSpans = floorCache.stampSpans[:0]
 	}
 	floorCache.active = false
 }
 
-func Nox_xxx_tileDrawMB_481C20_A(vp *noxrender.Viewport, world int) {
+// Nox_xxx_tileDrawMB_481C20_A is the legacy Go entry point for the horizontal pass.
+func Nox_xxx_tileDrawMB_481C20_A(viewport *noxrender.Viewport, viewportWorldX int) {
+	scrollFloorColumn_481CE0(viewport, int32(viewportWorldX))
+}
+
+// scrollFloorColumn_481CE0 fills the entering column, adjusting the Y wrap
+// when X crosses the ring edge. GAME.EXE PE32 file offset 0x081CE0.
+func scrollFloorColumn_481CE0(viewport *noxrender.Viewport, viewportWorldX int32) {
 	floorCache.valid = false
 	if worldOwnerStorage.floorTileRows_85B7C0 == nil {
 		return
 	}
-	worldX := int32(world)
-	left, origin := int32(legacyWords.floorBufferCellLeft_973CC0), int32(legacyWords.floorBufferWorldX_973CB8)
-	top, originY := int32(legacyWords.floorBufferCellTop_973CC4), int32(legacyWords.floorBufferWorldY_973CBC)
-	width, height := int32(clientDisplayStorageNative.floorBufferPixelWidth_973CA4), int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC)
-	columns, rows := int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4)
-	dx, dy := int32(legacyWords.floorBufferWrapX_973CC8), int32(legacyWords.floorBufferWrapY_973CCC)
-	var column, screenX int32
-	if worldX >= origin+23 {
-		right := int32(Nox_getBackbufWidth()) + worldX
-		if uint32(right) <= uint32(width+origin-floorGridStep) || columns+left-1 >= worldTileCapacity411160() {
+	firstColumn, originX := int32(legacyWords.floorBufferCellLeft_973CC0), int32(legacyWords.floorBufferWorldX_973CB8)
+	firstRow, originY := int32(legacyWords.floorBufferCellTop_973CC4), int32(legacyWords.floorBufferWorldY_973CBC)
+	bufferWidth, bufferHeight := int32(clientDisplayStorageNative.floorBufferPixelWidth_973CA4), int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC)
+	columnCount, rowCount := int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4)
+	wrapX, wrapY := int32(legacyWords.floorBufferWrapX_973CC8), int32(legacyWords.floorBufferWrapY_973CCC)
+	var enteringColumn, enteringWorldX int32
+	if viewportWorldX >= originX+floorHalfGridStep {
+		viewportRight := viewportWorldX + int32(Nox_getBackbufWidth())
+		bufferRight := originX + bufferWidth
+		if viewportRight <= bufferRight-floorGridStep || firstColumn+columnCount-1 >= worldTileCapacity411160() {
 			return
 		}
-		if right > width+origin {
-			RedrawFloorBuffer_4826A0(vp)
+		if viewportRight > bufferRight {
+			RedrawFloorBuffer_4826A0(viewport)
 			return
 		}
-		left++
-		origin += floorGridStep
-		column, screenX = columns+left-2, width+origin-2*floorGridStep
-		dx += floorGridStep
-		if dx >= width {
-			dx -= width
-			dy++
-			if dy >= height {
-				dy -= height
+		firstColumn++
+		originX += floorGridStep
+		enteringColumn = firstColumn + columnCount - 2
+		enteringWorldX = originX + bufferWidth - 2*floorGridStep
+		wrapX += floorGridStep
+		if wrapX >= bufferWidth {
+			wrapX -= bufferWidth
+			wrapY++
+			if wrapY >= bufferHeight {
+				wrapY -= bufferHeight
 			}
 		}
 	} else {
-		if left <= 0 {
+		if firstColumn <= 0 {
 			return
 		}
-		if worldX < origin-23 {
-			RedrawFloorBuffer_4826A0(vp)
+		if viewportWorldX < originX-floorHalfGridStep {
+			RedrawFloorBuffer_4826A0(viewport)
 			return
 		}
-		left--
-		origin -= floorGridStep
-		column, screenX = left, origin
-		dx -= floorGridStep
-		if dx < 0 {
-			dx += width
-			dy--
-			if dy < 0 {
-				dy += height
+		firstColumn--
+		originX -= floorGridStep
+		enteringColumn, enteringWorldX = firstColumn, originX
+		wrapX -= floorGridStep
+		if wrapX < 0 {
+			wrapX += bufferWidth
+			wrapY--
+			if wrapY < 0 {
+				wrapY += bufferHeight
 			}
 		}
 	}
-	legacyWords.floorBufferCellLeft_973CC0, legacyWords.floorBufferWorldX_973CB8 = legacyUint32(left), legacyUint32(origin)
-	legacyWords.floorBufferWrapX_973CC8, legacyWords.floorBufferWrapY_973CCC = legacyUint32(dx), legacyUint32(dy)
+	legacyWords.floorBufferCellLeft_973CC0, legacyWords.floorBufferWorldX_973CB8 = legacyUint32(firstColumn), legacyUint32(originX)
+	legacyWords.floorBufferWrapX_973CC8, legacyWords.floorBufferWrapY_973CCC = legacyUint32(wrapX), legacyUint32(wrapY)
 	ResetFloorStampPass_481410()
-	for y := top; y < top+rows; y++ {
-		drawFloorCell(mapgenFloorCellState(column, y), screenX, originY+floorGridStep*(y-top))
+	for row := firstRow; row < firstRow+rowCount; row++ {
+		cellWorldY := originY + floorGridStep*(row-firstRow)
+		drawFloorCell_4827EF(mapgenFloorCellState(enteringColumn, row), enteringWorldX, cellWorldY)
 	}
 }
 
-func Nox_xxx_tileDrawMB_481C20_B(vp *noxrender.Viewport, world int) {
+// Nox_xxx_tileDrawMB_481C20_B is the legacy Go entry point for the vertical pass.
+func Nox_xxx_tileDrawMB_481C20_B(viewport *noxrender.Viewport, viewportWorldY int) {
+	scrollFloorRow_481F5C(viewport, int32(viewportWorldY))
+}
+
+// scrollFloorRow_481F5C fills the entering row and wraps the Y offset at the
+// physical buffer height. GAME.EXE PE32 file offset 0x081F5C.
+func scrollFloorRow_481F5C(viewport *noxrender.Viewport, viewportWorldY int32) {
 	floorCache.valid = false
 	if worldOwnerStorage.floorTileRows_85B7C0 == nil {
 		return
 	}
-	worldY := int32(world)
-	top, origin := int32(legacyWords.floorBufferCellTop_973CC4), int32(legacyWords.floorBufferWorldY_973CBC)
-	left, originX := int32(legacyWords.floorBufferCellLeft_973CC0), int32(legacyWords.floorBufferWorldX_973CB8)
-	height, dy := int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC), int32(legacyWords.floorBufferWrapY_973CCC)
-	columns, rows := int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4)
-	var row, screenY int32
-	if worldY >= origin+23 {
-		bottom := int32(Nox_getBackbufHeight()) + worldY
-		if bottom <= origin+height || top+rows >= worldTileCapacity411160() {
+	firstRow, originY := int32(legacyWords.floorBufferCellTop_973CC4), int32(legacyWords.floorBufferWorldY_973CBC)
+	firstColumn, originX := int32(legacyWords.floorBufferCellLeft_973CC0), int32(legacyWords.floorBufferWorldX_973CB8)
+	bufferHeight, wrapY := int32(clientDisplayStorageNative.floorBufferPixelHeight_973CAC), int32(legacyWords.floorBufferWrapY_973CCC)
+	columnCount, rowCount := int32(clientDisplayStorageNative.floorBufferCellColumns_973CB0), int32(clientDisplayStorageNative.floorBufferCellRows_973CB4)
+	var enteringRow, enteringWorldY int32
+	if viewportWorldY >= originY+floorHalfGridStep {
+		viewportBottom := viewportWorldY + int32(Nox_getBackbufHeight())
+		bufferBottom := originY + bufferHeight
+		if viewportBottom <= bufferBottom || firstRow+rowCount >= worldTileCapacity411160() {
 			return
 		}
-		if bottom > origin+height+floorGridStep {
-			RedrawFloorBuffer_4826A0(vp)
+		if viewportBottom > bufferBottom+floorGridStep {
+			RedrawFloorBuffer_4826A0(viewport)
 			return
 		}
-		row, screenY = top+rows, origin+height
-		top++
-		origin += floorGridStep
-		dy += floorGridStep
-		if dy >= height {
-			dy -= height
+		enteringRow, enteringWorldY = firstRow+rowCount, bufferBottom
+		firstRow++
+		originY += floorGridStep
+		wrapY += floorGridStep
+		if wrapY >= bufferHeight {
+			wrapY -= bufferHeight
 		}
 	} else {
-		if top <= 0 {
+		if firstRow <= 0 {
 			return
 		}
-		if worldY < origin-23 {
-			RedrawFloorBuffer_4826A0(vp)
+		if viewportWorldY < originY-floorHalfGridStep {
+			RedrawFloorBuffer_4826A0(viewport)
 			return
 		}
-		top--
-		origin -= floorGridStep
-		row, screenY = top, origin
-		dy -= floorGridStep
-		if dy < 0 {
-			dy += height
+		firstRow--
+		originY -= floorGridStep
+		enteringRow, enteringWorldY = firstRow, originY
+		wrapY -= floorGridStep
+		if wrapY < 0 {
+			wrapY += bufferHeight
 		}
 	}
-	legacyWords.floorBufferCellTop_973CC4, legacyWords.floorBufferWorldY_973CBC = legacyUint32(top), legacyUint32(origin)
-	legacyWords.floorBufferWrapY_973CCC = legacyUint32(dy)
+	legacyWords.floorBufferCellTop_973CC4, legacyWords.floorBufferWorldY_973CBC = legacyUint32(firstRow), legacyUint32(originY)
+	legacyWords.floorBufferWrapY_973CCC = legacyUint32(wrapY)
 	ResetFloorStampPass_481410()
-	for x := left; x < left+columns-1; x++ {
-		drawFloorCell(mapgenFloorCellState(x, row), originX+floorGridStep*(x-left), screenY)
+	for column := firstColumn; column < firstColumn+columnCount-1; column++ {
+		cellWorldX := originX + floorGridStep*(column-firstColumn)
+		drawFloorCell_4827EF(mapgenFloorCellState(column, enteringRow), cellWorldX, enteringWorldY)
 	}
 }

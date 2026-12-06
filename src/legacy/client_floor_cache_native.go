@@ -68,8 +68,8 @@ func init() {
 //export nox_xxx_tileCallDrawEdges_481BF0
 func nox_xxx_tileCallDrawEdges_481BF0(pos *C.int2, edges *C.nox_tile_list_node_t) {
 	for edge := edges; edge != nil; edge = edge.next {
-		switch fn := floorEdgeDraw; fn {
-		case nil, NoFloorEdgeDrawAddress_4818F0():
+		switch fn := floorEdgeDraw_5ACD40; fn {
+		case nil, NoFloorEdgeDrawAddress_481BE0():
 			return
 		case TexturedFloorEdgeDrawAddress_481900():
 			nox_xxx_drawTexEdgesProbably_481900(pos, edge)

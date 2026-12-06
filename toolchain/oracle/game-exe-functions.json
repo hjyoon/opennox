@@ -3171,6 +3171,20 @@
       "purpose": "Maps the source onto the terrain ring and copies the span or shades it using the full light coefficients. PE32 file offset 0x080BE0."
     },
     {
+      "name": "resetFloorStampPass_481410",
+      "address": "0x00481410",
+      "size": 11,
+      "sha256": "cff97160ddbeaed1ee633c2f5473826cc6ddf1b93fe515aaf3f9a1216ccd955a",
+      "purpose": "Sets the floor stamp pass at 005ACD44 to the PE32 word 0xFFFFFFFF before repainting the cache or an entering strip. PE32 file offset 0x081410."
+    },
+    {
+      "name": "selectFloorDrawFunctions_481420",
+      "address": "0x00481420",
+      "size": 71,
+      "sha256": "f11f52c5ad855e1fb9039145ce92a13e341f4d5903c12ae5b56b8e5dfa05a8fb",
+      "purpose": "Installs the tile and edge callbacks at 005ACD3C and 005ACD40. Solid floors use 00481770 and the no-op at 00481BE0. Textured floors use 004815E0 and 00481900. Marks the cache dirty at 006F7A78. PE32 file offset 0x081420."
+    },
+    {
       "name": "updateFloorLightRamp_4814F0",
       "address": "0x004814F0",
       "size": 227,
@@ -3178,11 +3192,81 @@
       "purpose": "Interprets the grid column and row, interpolates 23 RGB entries between the two vertical endpoints and records the row for that column. PE32 file offset 0x0814F0."
     },
     {
+      "name": "drawSolidFloorTile_481770",
+      "address": "0x00481770",
+      "size": 392,
+      "sha256": "5c631144f50b0226b819180a07a2591842efb884f4093fbefb795651e01ca408",
+      "purpose": "Checks the tile definition's texture requirement and fills the diamond in the circular cache. Uses an unrolled fill when the tile fits before the physical buffer end and a row-by-row fill near the ring boundary. PE32 file offset 0x081770."
+    },
+    {
+      "name": "fillSolidFloorTileAcrossWrap_48180B",
+      "address": "0x0048180B",
+      "size": 200,
+      "sha256": "811f5329763e40d5cc39be8fe77d427712c9e6896ddd436971e179f3d72bf068",
+      "purpose": "Uses the row-start and width tables and splits the fill at the physical end when a row crosses it. Advances the destination by the cache stride. PE32 file offset 0x08180B."
+    },
+    {
+      "name": "ignoreSolidFloorEdge_481BE0",
+      "address": "0x00481BE0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Returns without drawing. The solid-floor selector stores this address in the edge callback slot. PE32 file offset 0x081BE0."
+    },
+    {
+      "name": "drawFloorTileEdges_481BF0",
+      "address": "0x00481BF0",
+      "size": 35,
+      "sha256": "7e4295cc1ef1141ae9818c5bedb8f75d6d31abe876fb90f557a97a8f0cc0144c",
+      "purpose": "Passes the same writable tile position to each edge callback and advances through each node's PE32 link at offset 0x10. PE32 file offset 0x081BF0."
+    },
+    {
       "name": "drawFloor_481C20",
       "address": "0x00481C20",
       "size": 159,
       "sha256": "a6d6cf604e4ee7f22dc2d1299aea4b946d2fbb277bbb90c84f575a920435716e",
       "purpose": "Advances the stamp pass, calculates the viewport's screen-to-world offset and handles transitions between required and preferred floor textures before refreshing the terrain cache. PE32 file offset 0x081C20."
+    },
+    {
+      "name": "redrawDirtyFloorBuffer_481CBF",
+      "address": "0x00481CBF",
+      "size": 33,
+      "sha256": "b79195f64831ea3039b857200cc41d4eef74a9de5ca7a1f2054f8cebb15316dc",
+      "purpose": "Rebuilds the dirty floor cache, clears its dirty flag and resumes before the pre-floor drawable pass. PE32 file offset 0x081CBF."
+    },
+    {
+      "name": "scrollFloorColumn_481CE0",
+      "address": "0x00481CE0",
+      "size": 636,
+      "sha256": "7c30c19d1849482463e49264948ad494fdd80f116becfbdb50a83d785dc14d55",
+      "purpose": "Applies the horizontal viewport thresholds and repaints the entering column. A horizontal wrap carries one scanline into the vertical offset. A larger jump requests the full redraw. PE32 file offset 0x081CE0."
+    },
+    {
+      "name": "checkRightFloorCacheExtent_481D74",
+      "address": "0x00481D74",
+      "size": 78,
+      "sha256": "52b992c7c70cf276f925219ed27f4d4c3274d03bbb229503edf21d2862664d05",
+      "purpose": "Adds the back buffer width at 0097484C to the viewport world X. Uses a signed PE32 comparison against the cached right edge before deciding whether to enter a column or redraw. PE32 file offset 0x081D74."
+    },
+    {
+      "name": "paintEnteringFloorColumn_481E1C",
+      "address": "0x00481E1C",
+      "size": 320,
+      "sha256": "9c8eed88f049ef3839eedaa2c11cf91faae834963f55219fefdb919d594cd1d0",
+      "purpose": "Resets the floor stamp pass and visits the requested column across the cached rows. Selects the lower and upper layers and marks their tile use. PE32 file offset 0x081E1C."
+    },
+    {
+      "name": "scrollFloorRow_481F5C",
+      "address": "0x00481F5C",
+      "size": 547,
+      "sha256": "14b3d2068e1a01a458e199f428ab4e2a4467137c2aad37af394d8eba4fc98781",
+      "purpose": "Applies the vertical viewport thresholds and repaints the entering row. Wraps the vertical offset at the physical buffer height and requests a full redraw for a larger jump. PE32 file offset 0x081F5C."
+    },
+    {
+      "name": "paintEnteringFloorRow_48204F",
+      "address": "0x0048204F",
+      "size": 304,
+      "sha256": "53145f83c2e9f916c9eb04ef518429dc4134b839173a984dbee37a9745c1fd73",
+      "purpose": "Resets the floor stamp pass and walks the entering row across the cached columns. Skips the reserved column and chooses both tile layers in their original order. PE32 file offset 0x08204F."
     },
     {
       "name": "stampSpritesBeforeFloorComposite_48217F",
@@ -3232,6 +3316,69 @@
       "size": 251,
       "sha256": "c269a3af024a4734a21358480021be9db8a7456692c7837acadcfde89232b139",
       "purpose": "Computes a visible span's world start and light-cell column. Refreshes the required ramps unless soft lighting is off, then calls the selected textured span renderer. PE32 file offset 0x082423."
+    },
+    {
+      "name": "visibleFloorRequiresTextures_482570",
+      "address": "0x00482570",
+      "size": 302,
+      "sha256": "ec9eb58a0ba756e25f101129581ca2210e40164d3dadf7ffbec661070e591770",
+      "purpose": "Scans the current cache bounds and returns when a present upper or lower layer has texture flag bit zero set in its tile definition. PE32 file offset 0x082570."
+    },
+    {
+      "name": "floorVisibleCellBounds_482577",
+      "address": "0x00482577",
+      "size": 142,
+      "sha256": "93292d9b574bae1db679ad110afada00b60b5f04b35486bbb20e66fa2ada34c3",
+      "purpose": "Converts the viewport displacement into a cell rectangle, includes the extra row above the view and honors the exclusive map limits. PE32 file offset 0x082577."
+    },
+    {
+      "name": "floorTileNeedsTextures_482634",
+      "address": "0x00482634",
+      "size": 24,
+      "sha256": "12ee11f26fc270ba23ebc8b6a89ce20675eb2506f19da11d0e721f0aa3c3a376",
+      "purpose": "Looks up the upper tile definition and tests bit zero of its PE32 byte at offset 0x3A. The lower-layer test at 00482651 uses the same flag. PE32 file offset 0x082634."
+    },
+    {
+      "name": "redrawFloorBuffer_4826A0",
+      "address": "0x004826A0",
+      "size": 618,
+      "sha256": "e3689d1263b89aa8150ce8db7af2ac5acd31e8c44c1b110e2474c097e5e62958",
+      "purpose": "Clears both wrap offsets, the stamp pass and the draw flags before repainting the complete cache rectangle. PE32 file offset 0x0826A0."
+    },
+    {
+      "name": "setFloorBufferOrigin_482772",
+      "address": "0x00482772",
+      "size": 65,
+      "sha256": "e1dcdb5aba39f14bfb532410c77d58f837b7e52a1e8bd50115871f8ce1457511",
+      "purpose": "Stores the first cached column and row and their world origins using 46 pixels per cell and an inset of 11. PE32 file offset 0x082772."
+    },
+    {
+      "name": "drawFloorTileColumns_4827DF",
+      "address": "0x004827DF",
+      "size": 261,
+      "sha256": "17b5923ac0736838ac6a347e725ce7c289f2b2e1436e245fe18ad8b35ec1a485",
+      "purpose": "Walks the cached columns for one row using the world tile table at 0085B7C0. PE32 file offset 0x0827DF."
+    },
+    {
+      "name": "drawFloorCell_4827EF",
+      "address": "0x004827EF",
+      "size": 224,
+      "sha256": "f3a0f8a61792dadc491f2c210818b6020bffbc44a5a14e8454e7d5c67b6b68ea",
+      "purpose": "Draws present lower-layer tiles first with a 23-pixel Y offset and upper-layer tiles next with a 23-pixel X offset. PE32 file offset 0x0827EF."
+    },
+    {
+      "name": "drawFloorCellLayer_482800",
+      "address": "0x00482800",
+      "size": 101,
+      "sha256": "b5315783b3862f80002b94a6987a9ed1423845e86012731971e8a445c5145fab",
+      "purpose": "Adds a placed tile's variant to the definition's PE32 image base index at offset 0x2E, calls the tile renderer, marks the tile as used and walks its edges. The upper path begins at 0048286A. PE32 file offset 0x082800."
+    },
+    {
+      "name": "fillContiguousRGB555FloorDiamond_484450",
+      "address": "0x00484450",
+      "size": 1811,
+      "sha256": "9e09619aef5a426a77c4ab34b21fb146a99c9e991974b522e072672e29024636",
+      "purpose": "Writes the contiguous floor diamond using 16-bit and 32-bit stores, advancing by the terrain stride between rows. PE32 file offset 0x084450."
     },
     {
       "name": "original_color_light_direction_484C00",
@@ -4072,6 +4219,20 @@
       "size": 140,
       "sha256": "2f15ce672ed65cb1651fe1c0611fe44fd12b191c0b910e2338fa4630646221cc",
       "purpose": "the exact original duration-ray selector dispatch including CharmRay at selector 2"
+    },
+    {
+      "name": "dispatchFloorSpanFill_49D1C0",
+      "address": "0x0049D1C0",
+      "size": 25,
+      "sha256": "8117b8f9a78e0e9b8c866e4426032737a260bbfb116a6cea93749b1f7dbd4707",
+      "purpose": "Forwards the destination, packed color and byte count to the pixel fill callback in PE32 slot 00713200. PE32 file offset 0x09D1C0."
+    },
+    {
+      "name": "fillRGB555FloorSpan_49E3C0",
+      "address": "0x0049E3C0",
+      "size": 46,
+      "sha256": "2de4d252441b0fc02b146aae67b980e52b364ccdd9ce9c7c9d4e4f8dcc29bd7a",
+      "purpose": "Repeats the packed 32-bit color and uses a 16-bit store when the byte count leaves one RGB555 pixel. PE32 file offset 0x09E3C0."
     },
     {
       "name": "nox_client_copyRect_49F6F0",
@@ -25898,6 +26059,13 @@
       "size": 212,
       "sha256": "74659b912a29649756827010f459e9a9f3a58c87880650ff259b2def07e25079",
       "purpose": "Fills the three terrain-row shape tables and signed light gradient steps. Explicitly clears the step at 00852D98. PE32 file offset 0x085F80."
+    },
+    {
+      "name": "invalidateFloorBuffer_486060",
+      "address": "0x00486060",
+      "size": 43,
+      "sha256": "2ef23476ec8d54cb3791cc74867b0ac3e11966da806ddc471ec94fd9ba497dde",
+      "purpose": "Marks the floor cache dirty and calculates the maximum byte offset used to choose between contiguous and ring-wrapped drawing. PE32 file offset 0x086060."
     },
     {
       "name": "original_complete_timer_percentage_486640",

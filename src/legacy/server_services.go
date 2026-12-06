@@ -126,8 +126,8 @@ var (
 var gameFPSHook = func() uint32 { return GetServer().S().TickRate() }
 var gameFrameHook = func() uint32 { return GetServer().S().Frame() }
 
-func commonRandomInt(min, max int32) int32 {
-	return int32(GetServer().S().Rand.Logic.IntClamp(int(min), int(max)))
+func commonRandomInt(minimum, maximum int32) int32 {
+	return GetServer().S().RandomInt415FA0(minimum, maximum)
 }
 
 // commonRandomIntMinMax uses the cosmetic table cursor at GAME.EXE 0062EFD4.

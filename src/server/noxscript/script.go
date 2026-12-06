@@ -15,9 +15,6 @@ func init() {
 	Register(asm.BuiltinStopScript, nsStopScript_512C10)
 	Register(asm.BuiltinIntToString, nsIntToString_512EA0)
 	Register(asm.BuiltinFloatToString, nsFloatToString_512ED0)
-	Register(asm.BuiltinRandom, nsRandomInt)
-	Register(asm.BuiltinRandomFloat, nsRandomFloat)
-	Register(asm.BuiltinDistance, nsDistance)
 
 	Register(asm.BuiltinEndGame, nsEndGame)
 	Register(asm.BuiltinImmediateBlind, nsImmediateBlind)
@@ -103,22 +100,6 @@ func formatClassicScriptFloat(word uint32) string {
 	return sign + whole + fraction + strings.Repeat("0", exponent-fractionalDigits) + ".000000"
 }
 
-func nsRandomFloat(s VM) int {
-	max := s.PopF32()
-	min := s.PopF32()
-	val := s.NoxScript().RandomFloat(min, max)
-	s.PushF32(val)
-	return 0
-}
-
-func nsRandomInt(s VM) int {
-	max := int(s.PopU32())
-	min := int(s.PopU32())
-	val := s.NoxScript().Random(min, max)
-	s.PushI32(int32(val))
-	return 0
-}
-
 func nsEndGame(s VM) int {
 	v := player.Class(s.PopI32())
 	s.NoxScript().EndGame(v)
@@ -158,13 +139,6 @@ func nsWideScreen(s VM) int {
 
 func nsAutoSave(s VM) int {
 	s.NoxScript().AutoSave()
-	return 0
-}
-
-func nsDistance(s VM) int {
-	p2 := s.PopPointf()
-	p1 := s.PopPointf()
-	s.PushF32(float32(p2.Sub(p1).Len()))
 	return 0
 }
 

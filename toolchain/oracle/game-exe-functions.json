@@ -350,6 +350,13 @@
       "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 67 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
     },
     {
+      "name": "sampleSignedLogicInteger_415FB2",
+      "address": "0x00415FB2",
+      "size": 46,
+      "sha256": "292a094b201b7a157db9f9454234405c4b6db00f641d69353bc8c7a4cc9f7e7c",
+      "purpose": "Wraps the inclusive bound width as a signed DWORD, branches on zero, and uses signed IDIV with one logic table word at 00590404 for a nonzero width PE32 file offset 0x015FB2."
+    },
+    {
       "name": "sampleCosmeticRandomRange_415FF0",
       "address": "0x00415FF0",
       "size": 58,
@@ -21749,6 +21756,27 @@
       "purpose": "Reports a non-null published waypoint's enabled bit to the script stack. PE32 file offset 0x112CE0."
     },
     {
+      "name": "randomScriptFloat_512D70",
+      "address": "0x00512D70",
+      "size": 53,
+      "sha256": "8a2dad2fe7c968a7671ddfa2cefc340aaa340a5a7ac3fde54ab846b5d86159cf",
+      "purpose": "Pops two binary32 bound words, calls 00416030 with source 005C3494 and line 0x5CC, and pushes a single spilled result PE32 file offset 0x112D70."
+    },
+    {
+      "name": "scriptRandomFloatStore_512D8F",
+      "address": "0x00512D8F",
+      "size": 17,
+      "sha256": "ea510c4da7cca3f23ee086acc7b84a16df67b3baf44883b6e01fd2ef8c624444",
+      "purpose": "Stores the retained x87 result to binary32 using the gameplay control word and pushes the stored DWORD PE32 file offset 0x112D8F."
+    },
+    {
+      "name": "randomScriptInt_512DB0",
+      "address": "0x00512DB0",
+      "size": 43,
+      "sha256": "79387d01f33aedb10e0481bf7e97008d4a966522b2286d4fa28d0f31e5294390",
+      "purpose": "Pops the upper and lower signed DWORD bounds, calls 00415FA0 with source 005C34BC and line 0x5DC, and pushes its DWORD result PE32 file offset 0x112DB0."
+    },
+    {
       "name": "nsSecondTimerWithArg_512DE0",
       "address": "0x00512DE0",
       "size": 46,
@@ -29197,6 +29225,20 @@
       "purpose": "Complete64-byte five-byte point-effect packet builder. Both actual419A70 signed-DWORD coordinate conversions and low WORD stores execute unchanged under original startup plus separate control contexts; final523030 send is checked. Native public Effect, name routing, view filter and real NetList integration are separately exercised."
     },
     {
+      "name": "distanceBetweenScriptPoints_513E20",
+      "address": "0x00513E20",
+      "size": 91,
+      "sha256": "e5e54bb31441d4a33c472a51f1642015bbbb98919096546d7593ed62faf48f19",
+      "purpose": "Pops four coordinates, computes the x87 distance, and pushes a single binary32 result PE32 file offset 0x113E20."
+    },
+    {
+      "name": "scriptPointDistance_513E47",
+      "address": "0x00513E47",
+      "size": 36,
+      "sha256": "b789b636764919336c0b117b2e21c90e6fa5c4b95a1ec0edc66420e84ec7f0a9",
+      "purpose": "Subtracts each target coordinate from its origin coordinate, squares the two retained deltas, adds the squares, takes the square root and spills once to binary32 PE32 file offset 0x113E47."
+    },
+    {
       "name": "walkScriptObjectToPosition_5140B0",
       "address": "0x005140B0",
       "size": 82,
@@ -35968,6 +36010,20 @@
       "purpose": "Original builtin table entry 42. PE32 file offset 0x1C3134."
     },
     {
+      "name": "randomScriptFloatBuiltinPointer_5C313C",
+      "address": "0x005C313C",
+      "size": 4,
+      "sha256": "d2ab262ed57555c2a541920893ee88abb0005d6d0b2d6cba377b44eabcb89405",
+      "purpose": "Classic builtin slot 44 points to 00512D70 PE32 file offset 0x1C313C."
+    },
+    {
+      "name": "randomScriptIntBuiltinPointer_5C3140",
+      "address": "0x005C3140",
+      "size": 4,
+      "sha256": "6aa279a8fe4000755b6418aa4f73ef056d7edaf3abb09743c746b95772da9eb6",
+      "purpose": "Classic builtin slot 45 points to 00512DB0 PE32 file offset 0x1C3140."
+    },
+    {
       "name": "scriptBuiltinSecondTimerWithArg_5C3144",
       "address": "0x005C3144",
       "size": 4,
@@ -36092,6 +36148,13 @@
       "size": 4,
       "sha256": "e3a44efff36ccb83ba5520270508c797598b030a5ad462117bc33d72929c1268",
       "purpose": "Classic builtin slot 82 points to 00513D00. PE32 file offset 0x1C31D4."
+    },
+    {
+      "name": "distanceBetweenScriptPointsBuiltinPointer_5C31E4",
+      "address": "0x005C31E4",
+      "size": 4,
+      "sha256": "dfef3044df6903df44a795b686d2023c64fca662261a9cea14efb6e01352a17a",
+      "purpose": "Classic builtin slot 86 points to 00513E20 PE32 file offset 0x1C31E4."
     },
     {
       "name": "walkScriptObjectToPositionBuiltinPointer_5C3210",
@@ -36491,6 +36554,20 @@
       "size": 6,
       "sha256": "f3e70ff07347f9234f5f43960bfed20f7603b83d2c115aba3dc40fc7f472c4cd",
       "purpose": "The NUL-terminated Mover type name used during the map script reset."
+    },
+    {
+      "name": "randomScriptFloatSourceName_5C3494",
+      "address": "0x005C3494",
+      "size": 40,
+      "sha256": "9e00d261bd7b53e126b954d5a4dbbbd7c59609acf3f114771be6a7d142b373bc",
+      "purpose": "Original NUL-terminated source path passed for line 0x5CC by classic RandomFloat PE32 file offset 0x1C3494."
+    },
+    {
+      "name": "randomScriptIntSourceName_5C34BC",
+      "address": "0x005C34BC",
+      "size": 40,
+      "sha256": "9e00d261bd7b53e126b954d5a4dbbbd7c59609acf3f114771be6a7d142b373bc",
+      "purpose": "Original NUL-terminated source path passed for line 0x5DC by classic Random PE32 file offset 0x1C34BC."
     },
     {
       "name": "scriptFloatToStringFormat_5C34E4",

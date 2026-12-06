@@ -9,9 +9,10 @@ import (
 )
 
 const (
-	scriptFloatMagnitudeMask = uint32(0x7fffffff)
-	scriptFloatInfinity      = uint32(0x7f800000)
-	scriptFloatQuietBit      = uint32(0x00400000)
+	scriptFloatMagnitudeMask  = uint32(0x7fffffff)
+	scriptFloatInfinity       = uint32(0x7f800000)
+	scriptFloatQuietBit       = uint32(0x00400000)
+	scriptFloatIndefiniteWord = uint32(0xffc00000) // x87 invalid arithmetic result.
 )
 
 func isScriptFloatNaN(word uint32) bool {
@@ -58,7 +59,7 @@ func scriptFloatArithmeticWord_50758D(op asm.Op, leftWord, rightWord uint32) uin
 		result = legacycrt.Div53TowardZero(left, right)
 	}
 	if math.IsNaN(result) {
-		return 0xffc00000 // The x87 indefinite word for an invalid arithmetic result.
+		return scriptFloatIndefiniteWord
 	}
 	return math.Float32bits(legacycrt.Float32TowardZero(result))
 }

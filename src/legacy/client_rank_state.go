@@ -10,23 +10,23 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func clientRankDrawHighlight() {
-	page := memmap.Int32(0x5D4594, 1088996)
-	offset := int(1090060 + 4*page)
+func drawLocalPlayerRankMarker_46FAE0() {
+	page := memmap.Int32(rankStateBase, rankHighlightPageOffset_6DE378)
+	offset := rankColumnWindowOffset(int(page), 0)
 	data := clientRankList(offset)
-	if data == nil || clientRankHighlightRow == math.MaxUint32 {
+	if data == nil || rankHighlightLine_5AA908 == math.MaxUint32 {
 		return
 	}
 	pos := clientRankWindow(offset).GlobalPos()
 	h := int32(data.LineHeight)
-	markerY := int32(pos.Y) + int32(clientRankHighlightRow)*h + h/2
+	markerY := int32(pos.Y) + int32(rankHighlightLine_5AA908)*h + h/2
 	r := GetClient().R2()
 	r.Data().SetColor2(noxcolor.RGBA5551(int32(clientRenderColors.yellow)))
 	r.DrawPoint(image.Pt(int(int32(pos.X)+1), int(markerY)), 3, r.Data().Color2())
 }
 
-func clientRankTeamIndex(id int32) byte {
-	for i := range memmap.Uint8(0x5D4594, 1090116) {
+func rankTeamRowIndex_46FE60(id int32) byte {
+	for i := range memmap.Uint8(rankStateBase, rankTeamCountOffset_6DE7D8) {
 		if clientRankTeamAt(i).ID == uint32(id) {
 			return byte(i)
 		}
@@ -34,13 +34,13 @@ func clientRankTeamIndex(id int32) byte {
 	return 0
 }
 
-func clientRankTeamColor(index byte) byte {
-	color := clientRankTeamAt(byte(index)).Color % 10
+func rankTeamRowColor_46FEB0(index byte) byte {
+	color := clientRankTeamAt(index).MaterialColor % 10
 	return byte(memmap.Uint8(0x587000, 145584+8*uintptr(color)))
 }
 
-func clientRankLocalPosition() byte {
-	count := memmap.Uint8(0x5D4594, 1090117)
+func localPlayerRankPlace_46FEE0() byte {
+	count := memmap.Uint8(rankStateBase, rankPlayerCountOffset_6DE7D9)
 	localCode := uint32(ClientPlayerNetCode())
 	for i := range count {
 		if row := clientRankPlayerAt(i); row.NetCode == localCode {
@@ -57,10 +57,10 @@ func clientRankLocalPosition() byte {
 	return 0
 }
 
-func clientRankTeamPosition(score int32) byte {
+func teamRankPlaceForScore_46FF70(score int32) byte {
 	place := byte(1)
 	ascending := noxflags.HasGame(noxflags.GameModeElimination)
-	for i := range memmap.Uint8(0x5D4594, 1090116) {
+	for i := range memmap.Uint8(rankStateBase, rankTeamCountOffset_6DE7D8) {
 		if clientRankAhead(clientRankTeamAt(i).Score, score, ascending) {
 			place++
 		}
@@ -75,20 +75,20 @@ func clientRankAhead(a, b int32, ascending bool) bool {
 	return a > b
 }
 
-func clientRankIsVisible() int32 {
-	return int32(bool2int(clientRankViewMode != 0 &&
-		clientRankRoot != nil && !clientRankRoot.GetFlags().IsHidden()))
+func rankViewVisible_470580() int32 {
+	return int32(bool2int(activeRankView_6DE7DC != RankViewClosed &&
+		rankRootWindow_6DE794 != nil && !rankRootWindow_6DE794.GetFlags().IsHidden()))
 }
 
-func clientRankSetModeClosed() {
-	win := clientRankRoot
+func openRankViewFromFirstPage_4705B0() {
+	win := rankRootWindow_6DE794
 	if win == nil {
 		return
 	}
 	if win.GetFlags().IsHidden() {
 		win.Show()
 	}
-	clientRankViewMode = 0
+	activeRankView_6DE7DC = RankViewClosed
 	CycleRankView_4703F0()
 }
 
@@ -97,7 +97,7 @@ func updateRankFlagCarrier_4705F0(flagState, flagMaterialIndex byte, carrierNetC
 	if flagMaterialIndex != byte(server.TeamRed) && flagMaterialIndex != byte(server.TeamBlue) {
 		return flagMaterialIndex
 	}
-	carrier := memmap.PtrUint16(0x5D4594, rankFlagCarriersOffset_6DE7E4+2*uintptr(flagMaterialIndex-byte(server.TeamRed)))
+	carrier := memmap.PtrUint16(rankStateBase, rankFlagCarriersOffset_6DE7E4+2*uintptr(flagMaterialIndex-byte(server.TeamRed)))
 	switch flagState {
 	case server.TeamFlagAtHome, server.TeamFlagDropped:
 		*carrier = 0
@@ -112,7 +112,7 @@ func updateRankFlagCarrier_4705F0(flagState, flagMaterialIndex byte, carrierNetC
 
 // GAME.EXE 00470650 (PE32 file offset 0x70650) tracks the FlagBall carrier.
 func updateRankBallCarrier_470650(ballState byte, carrierNetCode int16) byte {
-	carrier := memmap.PtrUint16(0x5D4594, rankBallCarrierOffset_6DE7E8)
+	carrier := memmap.PtrUint16(rankStateBase, rankBallCarrierOffset_6DE7E8)
 	switch ballState {
 	case server.GameBallAtHome, server.GameBallAway:
 		*carrier = 0
@@ -129,10 +129,10 @@ const (
 )
 
 func ClearRankObjectiveCarriers_470680() {
-	carriers := memmap.PtrT[[3]uint16](0x5D4594, rankFlagCarriersOffset_6DE7E4)
+	carriers := memmap.PtrT[[3]uint16](rankStateBase, rankFlagCarriersOffset_6DE7E4)
 	clear(carriers[:])
 }
 
-func clientRankHasMode() int32 {
-	return int32(bool2int(clientRankRoot != nil && clientRankViewMode != 0))
+func rankViewActive_4706A0() int32 {
+	return int32(bool2int(rankRootWindow_6DE794 != nil && activeRankView_6DE7DC != RankViewClosed))
 }

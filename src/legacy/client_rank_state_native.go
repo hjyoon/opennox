@@ -15,37 +15,37 @@ func nox_xxx_Proc_46F070(win *C.nox_window, event C.int, arg1, arg2 C.uintptr_t)
 
 //export sub_46FAE0
 func sub_46FAE0() {
-	clientRankDrawHighlight()
+	drawLocalPlayerRankMarker_46FAE0()
 }
 
 //export sub_46FE60
 func sub_46FE60(id C.int) C.uchar {
-	return C.uchar(clientRankTeamIndex(int32(id)))
+	return C.uchar(rankTeamRowIndex_46FE60(int32(id)))
 }
 
 //export sub_46FEB0
 func sub_46FEB0(index C.uchar) C.uchar {
-	return C.uchar(clientRankTeamColor(byte(index)))
+	return C.uchar(rankTeamRowColor_46FEB0(byte(index)))
 }
 
 //export sub_46FEE0
 func sub_46FEE0() C.char {
-	return C.char(clientRankLocalPosition())
+	return C.char(localPlayerRankPlace_46FEE0())
 }
 
 //export sub_46FF70
 func sub_46FF70(score C.int) C.char {
-	return C.char(clientRankTeamPosition(int32(score)))
+	return C.char(teamRankPlaceForScore_46FF70(int32(score)))
 }
 
 //export sub_470580
 func sub_470580() C.int {
-	return C.int(clientRankIsVisible())
+	return C.int(rankViewVisible_470580())
 }
 
 //export sub_4705B0
 func sub_4705B0() {
-	clientRankSetModeClosed()
+	openRankViewFromFirstPage_4705B0()
 }
 
 //export sub_4705F0
@@ -66,5 +66,5 @@ func sub_470680() C.int {
 
 //export sub_4706A0
 func sub_4706A0() C.int {
-	return C.int(clientRankHasMode())
+	return C.int(rankViewActive_4706A0())
 }

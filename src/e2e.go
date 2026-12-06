@@ -5643,10 +5643,15 @@ func (sc *e2eScenario) AssertRankWindowAndCleanup(name string) {
 		}
 		var rows uint16
 		nameFound := false
+		firstPage := legacy.Get_nox_rank_window(1090052)
+		if firstPage == nil || !firstPage.GetFlags().IsEnabled() {
+			e2eError(fmt.Errorf("first rank page did not become active"))
+			return
+		}
 		for _, off := range []int{1090060, 1090068, 1090076, 1090084, 1090092} {
 			win := legacy.Get_nox_rank_window(off)
-			if win == nil || win.WidgetData == nil || !win.GetFlags().IsEnabled() {
-				e2eError(fmt.Errorf("rank list at legacy offset %d is not active: win=%p", off, win))
+			if win == nil || win.WidgetData == nil || win.Parent() != firstPage || win.GetFlags().IsHidden() {
+				e2eError(fmt.Errorf("rank column at legacy offset %d is missing from the visible first page: win=%p", off, win))
 				return
 			}
 			data := (*gui.ScrollListBoxData)(win.WidgetData)

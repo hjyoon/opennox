@@ -3,16 +3,18 @@ package legacy
 import (
 	"testing"
 
+	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
 
 func TestClientRankPositionsUseSignedScores(t *testing.T) {
 	const local = 702
-	players := memmap.PtrT[[5]clientRankPlayerRow](0x5D4594, 1084132)
-	teams := memmap.PtrT[[5]clientRankTeamRow](0x5D4594, 1087204)
-	playerCount := memmap.PtrUint8(0x5D4594, 1090117)
-	teamCount := memmap.PtrUint8(0x5D4594, 1090116)
+	players := memmap.PtrT[[5]clientRankPlayerRow](rankStateBase, rankPlayerRowsOffset_6DD078)
+	teams := memmap.PtrT[[5]clientRankTeamRow](rankStateBase, rankTeamRowsOffset_6DDC78)
+	playerCount := memmap.PtrUint8(rankStateBase, rankPlayerCountOffset_6DE7D9)
+	teamCount := memmap.PtrUint8(rankStateBase, rankTeamCountOffset_6DE7D8)
 	oldPlayers, oldTeams, oldPlayerCount, oldTeamCount := *players, *teams, *playerCount, *teamCount
 	oldCode, oldGame := ClientPlayerNetCode(), noxflags.GetGame()
 	t.Cleanup(func() {
@@ -38,11 +40,40 @@ func TestClientRankPositionsUseSignedScores(t *testing.T) {
 	} {
 		noxflags.ResetGame()
 		noxflags.SetGame(tc.mode)
-		if got := clientRankLocalPosition(); got != tc.want {
+		if got := localPlayerRankPlace_46FEE0(); got != tc.want {
 			t.Errorf("mode %v player rank = %d, want %d", tc.mode, got, tc.want)
 		}
-		if got := clientRankTeamPosition(-2); got != tc.want {
+		if got := teamRankPlaceForScore_46FF70(-2); got != tc.want {
 			t.Errorf("mode %v team rank = %d, want %d", tc.mode, got, tc.want)
+		}
+	}
+}
+
+func TestRankPageInputPreservesColumnFlags(t *testing.T) {
+	handles.InitHigh()
+	ui := gui.NewHigh(nil)
+	t.Cleanup(ui.DestroyAll)
+	oldWindows := clientRankWindows
+	t.Cleanup(func() { clientRankWindows = oldWindows })
+
+	var columns [rankPageCount]*gui.Window
+	for page := range columns {
+		pageWindow := ui.NewWindowRaw(nil, 0, 0, 0, 80, 80, nil)
+		clientRankStoreWindow(rankFirstPageWindowOffset_6DE798+page*rankWindowSlotSizePE32, pageWindow)
+		columns[page] = ui.NewWindowRaw(pageWindow, gui.StatusHidden, 0, 0, 80, 80, nil)
+	}
+	columns[1].Flags |= gui.StatusEnabled
+	columnFlags := [rankPageCount]gui.StatusFlags{columns[0].Flags, columns[1].Flags}
+
+	for _, enabled := range []bool{true, false} {
+		SetRankPageInputEnabled_4704D1(enabled)
+		for page, column := range columns {
+			if got := column.Parent().Flags.Has(gui.StatusEnabled); got != enabled {
+				t.Errorf("page %d enabled = %t, want %t", page, got, enabled)
+			}
+			if got := column.Flags; got != columnFlags[page] {
+				t.Errorf("column flags on page %d = %v, want %v", page, got, columnFlags[page])
+			}
 		}
 	}
 }

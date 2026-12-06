@@ -21,6 +21,6 @@ func init() {
 	gui.RegisterWindowProcC(clientRankProc.event, noEvent)
 	gui.RegisterWindowProcC(clientRankProc.list, noEvent)
 	gui.RegisterWindowDrawC(clientRankProc.draw, func(win *gui.Window, draw *gui.WindowData) int {
-		return int(clientRankDraw(win, draw))
+		return int(drawRankView_46F080(win, draw))
 	})
 }

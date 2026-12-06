@@ -68,7 +68,7 @@ func clientQuestPacket(data []byte) int {
 		SetFloatingPlayerTubesVisible_470AA0(1)
 		resetClientQuestVoteChoice_48D4A0()
 		rebuildClientMeters()
-		clientRankSetModeClosed()
+		openRankViewFromFirstPage_4705B0()
 	case 1:
 		Nox_xxx_clientPlaySoundSpecial_452D80(1008, 100)
 		if player := lookupPlayerByNetCode417040(uint32(word(2))); player != nil && !noxflags.HasGame(noxflags.GameHost) {
@@ -95,8 +95,8 @@ func clientQuestPacket(data []byte) int {
 	case 19:
 		removeClientBookGuide(int32(word(2)))
 	case gauntletResetHiddenRankMode:
-		if clientRankIsVisible() == 0 {
-			clientRankSetModeClosed()
+		if rankViewVisible_470580() == 0 {
+			openRankViewFromFirstPage_4705B0()
 		}
 	case 21:
 		if player := lookupPlayerByNetCode417040(uint32(word(6))); player != nil {

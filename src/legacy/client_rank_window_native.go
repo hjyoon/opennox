@@ -26,12 +26,12 @@ func nox_rank_class_name(class C.uint) *C.rank_const_text_t {
 
 //export sub_46F030
 func sub_46F030() *C.wchar2_t {
-	return (*C.wchar2_t)(unsafe.Pointer(clientRankLoadClassNames()))
+	return (*C.wchar2_t)(unsafe.Pointer(loadRankClassNames_46F030()))
 }
 
 //export nox_xxx_guiDrawRank_46E870
 func nox_xxx_guiDrawRank_46E870() *C.nox_window {
-	return (*C.nox_window)(newClientRankWindow().C())
+	return (*C.nox_window)(createRankWindow_46E870().C())
 }
 
 //export sub_46FC50
@@ -41,5 +41,5 @@ func sub_46FC50() C.char {
 
 //export sub_46FD80
 func sub_46FD80() C.int {
-	return C.int(clientRankUpdateLimit())
+	return C.int(updateRankLessonLimit_46FD80())
 }

@@ -3066,6 +3066,202 @@
       "purpose": "load the selected save-list slot after confirmation, return without loading an empty path, preserve load-error dialog, death-state cleanup and the final dialog and Save/Load menu dismissal order"
     },
     {
+      "name": "clearRankListRows_46DB80",
+      "address": "0x0046DB80",
+      "size": 124,
+      "sha256": "5b26a6955153a173de377b52b2826783cd36776705100a6c3f797a4f2e52a07b",
+      "purpose": "Clears five column widgets on each page in page order using message 0x400F. PE32 file offset 0x06DB80."
+    },
+    {
+      "name": "appendRankListRow_46DC00",
+      "address": "0x0046DC00",
+      "size": 39,
+      "sha256": "57857f85b6694b2e11e85fc4451e56275f12e4138c9c3385f70dde32accac6ec",
+      "purpose": "Passes the UTF-16 row and zero-extended color byte to list message 0x400D. PE32 file offset 0x06DC00."
+    },
+    {
+      "name": "refreshClientRankRows_46DCC0",
+      "address": "0x0046DCC0",
+      "size": 41,
+      "sha256": "0ed82131b87aa53e5b7e37faaa150b59c473f8d48c482e9b7ae136c0f381b9b7",
+      "purpose": "Selects the ladder refresh for view five, Elimination for its game mode, and the lessons refresh otherwise. PE32 file offset 0x06DCC0."
+    },
+    {
+      "name": "refreshRankElimination_46DCF0",
+      "address": "0x0046DCF0",
+      "size": 904,
+      "sha256": "4d1e47d9187931371d3f46ac023cd0e58fd3d349e76663a6386591e8f72d3b10",
+      "purpose": "Orders teams by ascending signed score and players by ascending signed death count, with the original observer penalty and headless host-slot filter. PE32 file offset 0x06DCF0."
+    },
+    {
+      "name": "rankObjectiveMarker_46E080",
+      "address": "0x0046E080",
+      "size": 168,
+      "sha256": "98e00d26496368d75ec4c091e9bcc5c22d525a17dd1b33a87584f35711172fe4",
+      "purpose": "Selects the red or blue flag, ball or crown marker using the live carrier words or drawable enchantment. PE32 file offset 0x06E080."
+    },
+    {
+      "name": "rankTableIncludesTeam_46E130",
+      "address": "0x0046E130",
+      "size": 49,
+      "sha256": "b6633d241eebd69db33ebca63bd9844b2345d3f1e194ae0bb2b0e30e7173fb7e",
+      "purpose": "Scans the populated 0x38-byte team rows for the full ID DWORD at +0x2C. PE32 file offset 0x06E130."
+    },
+    {
+      "name": "clipRankNameToColumn_46E170",
+      "address": "0x0046E170",
+      "size": 103,
+      "sha256": "ebbc6ade2fd72628dc9752d2408bdfdf1092bb3595f0147a65505b480071c8a4",
+      "purpose": "Measures UTF-16 text and shortens the visible name until the measured width plus the ten-pixel margin fits the first column. PE32 file offset 0x06E170."
+    },
+    {
+      "name": "rankTableIncludesPlayer_46E1E0",
+      "address": "0x0046E1E0",
+      "size": 47,
+      "sha256": "5c42f5cd4efb586c00047c9edf8c847eb44c392242b5dfb87523b19b7b2fe0b6",
+      "purpose": "Scans the populated 0x50-byte player rows for their full network-code DWORD at +0x3C. PE32 file offset 0x06E1E0."
+    },
+    {
+      "name": "refreshRankLadder_46E210",
+      "address": "0x0046E210",
+      "size": 705,
+      "sha256": "5b6eb3fe3beaa9d409deb7260cc1514a7248907f434e508d723c2ad7ad85add5",
+      "purpose": "Orders the Westwood ladder words unsigned, with temporary observer and unranked markers and the original restoration of player fields. PE32 file offset 0x06E210."
+    },
+    {
+      "name": "refreshRankLessons_46E4E0",
+      "address": "0x0046E4E0",
+      "size": 906,
+      "sha256": "19a55d35534787b84cc63cb3c421d709249d5819459714b9315204a4bb836145",
+      "purpose": "Orders signed lessons and team scores descending, preserves physical slot order within ties, and emits the full player and team rows. PE32 file offset 0x06E4E0."
+    },
+    {
+      "name": "createRankWindow_46E870",
+      "address": "0x0046E870",
+      "size": 1972,
+      "sha256": "4cbdc9ee77a8c0f3fc1488a9d52f8d39bb3e2f60e778a46440c85e6fe5ab8fff",
+      "purpose": "Creates the two pages with interleaved column handles and the rank, title, timer and lesson-limit labels. PE32 file offset 0x06E870."
+    },
+    {
+      "name": "loadRankClassNames_46F030",
+      "address": "0x0046F030",
+      "size": 46,
+      "sha256": "fe982ae714d0eea5dd6004b5acbd630197823d256da527b9626a78f94fd57e4d",
+      "purpose": "Loads the three localized player class names into the rank window's lookup table. PE32 file offset 0x06F030."
+    },
+    {
+      "name": "restorePreviousRankView_46F080",
+      "address": "0x0046F080",
+      "size": 88,
+      "sha256": "9e7d6097b716978eaded02996a37674320be67612a693f84a05b510632fc7fdd",
+      "purpose": "Restores the saved page via the rank cycle after the round-end flag clears. Saved value six indicates no pending page. PE32 file offset 0x06F080."
+    },
+    {
+      "name": "refreshRankViewForFrame_46F173",
+      "address": "0x0046F173",
+      "size": 85,
+      "sha256": "21b5b6f29cb95942a87a27224dbc500726affe9cd12509a2059d28df69150ef8",
+      "purpose": "Samples the current frame once for the unsigned throttle and last-refresh stamp, then marks the viewport and rebuilds the rank rows. PE32 file offset 0x06F173."
+    },
+    {
+      "name": "drawLocalPlayerRankMarker_46FAE0",
+      "address": "0x0046FAE0",
+      "size": 112,
+      "sha256": "4828044d55aad50c98eb3c6b4e7a95c636591be9fc0982c16dd3fd552358c65d",
+      "purpose": "Reads the highlighted player page and row to place the marker from that column's line height and window position. PE32 file offset 0x06FAE0."
+    },
+    {
+      "name": "updateRankTimeRemaining_46FC50",
+      "address": "0x0046FC50",
+      "size": 291,
+      "sha256": "af1d8e67058a42dca59ce0347d86255fc2cdf06379a4afaeb03774c12fad504c",
+      "purpose": "Shows or hides the timer based on two host applicability samples, and formats signed minutes and seconds from the low deadline DWORD. PE32 file offset 0x06FC50."
+    },
+    {
+      "name": "updateRankLessonLimit_46FD80",
+      "address": "0x0046FD80",
+      "size": 210,
+      "sha256": "847d71cb24e864db745391e66fddc2ec57ec69c741897282c48f331eb515ee0d",
+      "purpose": "Uses the host mode or synchronized client lesson limit, and hides the label in Chat and Quest. PE32 file offset 0x06FD80."
+    },
+    {
+      "name": "rankTeamRowIndex_46FE60",
+      "address": "0x0046FE60",
+      "size": 67,
+      "sha256": "0d69ac6eb76040efbae5d1b2b52caf5a81c32d845e49bb43080e5def99c9397a",
+      "purpose": "Finds the scoreboard team row for the full team ID. PE32 file offset 0x06FE60."
+    },
+    {
+      "name": "rankTeamRowColor_46FEB0",
+      "address": "0x0046FEB0",
+      "size": 43,
+      "sha256": "383df60cb94486c74d178a34969a332529bbb1edc85ca05000eecf08120fbc5f",
+      "purpose": "Reads the team material byte from the row and picks a display color from entry material modulo ten. PE32 file offset 0x06FEB0."
+    },
+    {
+      "name": "localPlayerRankPlace_46FEE0",
+      "address": "0x0046FEE0",
+      "size": 143,
+      "sha256": "840d08d36a297c7725ebb9a215ac9828e347777a95e8920b5f531c1f264dbb9e",
+      "purpose": "Returns one plus the number of strictly better player scores using the current mode's signed score ordering. PE32 file offset 0x06FEE0."
+    },
+    {
+      "name": "teamRankPlaceForScore_46FF70",
+      "address": "0x0046FF70",
+      "size": 95,
+      "sha256": "a137752aedfcee29782515da9a450d295bea16aa6afdaf5e7b9659fbb2202888",
+      "purpose": "Returns one plus the number of strictly better team scores for the given signed score. PE32 file offset 0x06FF70."
+    },
+    {
+      "name": "cycleRankView_4703F0",
+      "address": "0x004703F0",
+      "size": 252,
+      "sha256": "c2ee8fa076db785453ff7693787c2729e6bbeea38bc4915e001c6ad3b152052d",
+      "purpose": "Advances the signed view index, selects Quest and Westwood pages by session mode, and applies the window effects for the new view. PE32 file offset 0x0703F0."
+    },
+    {
+      "name": "setRankPageInputEnabled_4704D1",
+      "address": "0x004704D1",
+      "size": 16,
+      "sha256": "db858678160cbbaaf226e2bee01a45a362ebd06784cc0669d09c1872180150a4",
+      "purpose": "Sets the enabled bit on the two page containers at 006DE798 and 006DE79C as single window writes. PE32 file offset 0x0704D1."
+    },
+    {
+      "name": "showRoundEndRankView_470510",
+      "address": "0x00470510",
+      "size": 50,
+      "sha256": "124efb7bcf0d832d06f3a78728f7cf57eba801883493adf2109fe61fe00f6de2",
+      "purpose": "Refreshes the combined view or saves the current view before cycling from the closed page at the end of the round. PE32 file offset 0x070510."
+    },
+    {
+      "name": "resetRankView_470550",
+      "address": "0x00470550",
+      "size": 34,
+      "sha256": "88e5d048d4fac4d2a08f5726dc2a2827f5e50a41e12f09dfa82305656f7dfaf7",
+      "purpose": "Primes view four and cycles when the current rank view is active. The Go client closes the view directly during session teardown so the online ladder is closed as well. PE32 file offset 0x070550."
+    },
+    {
+      "name": "rankViewVisible_470580",
+      "address": "0x00470580",
+      "size": 37,
+      "sha256": "eb434388a5791b8ff7126c9f33ee029c93d8bf5ff0f054cb7ff154bf25471b7f",
+      "purpose": "Checks the active view and the rank window's hidden flag. PE32 file offset 0x070580."
+    },
+    {
+      "name": "openRankViewFromFirstPage_4705B0",
+      "address": "0x004705B0",
+      "size": 54,
+      "sha256": "5333a783de127d466ed3838a282cc1aa9fd42cde058d3e90223fc9a743af7a86",
+      "purpose": "Shows the existing root when hidden and cycles from the closed view. PE32 file offset 0x0705B0."
+    },
+    {
+      "name": "rankViewActive_4706A0",
+      "address": "0x004706A0",
+      "size": 27,
+      "sha256": "5261840f090ad39f4b2ff5c17f721375c3c0fdb7cae9b1b7a6f93236172a29dd",
+      "purpose": "Checks the presence of the rank window and a nonzero view number. PE32 file offset 0x0706A0."
+    },
+    {
       "name": "zoomInMinimap_4724E0",
       "address": "0x004724E0",
       "size": 31,
@@ -29983,6 +30179,13 @@
       "purpose": "UTF-16 server name format followed by its wide terminator. PE32 file offset 0x1A7368."
     },
     {
+      "name": "rankMaterialColors_5AA8B0",
+      "address": "0x005AA8B0",
+      "size": 80,
+      "sha256": "545967102d1eda1bca498e242cc50cb3af6ea1e1c960d2721b5d13c2fd6bbdf0",
+      "purpose": "Ten eight-byte color entries. The rank renderer uses the first byte of the entry selected by the team material. PE32 file offset 0x1AA8B0."
+    },
+    {
       "name": "minimapZoom_5AB6F0",
       "address": "0x005AB6F0",
       "size": 4,
@@ -34482,6 +34685,14 @@
       "size": 6,
       "sha256": "b999e7482a52eaa0da2171017a33431f61ab1f6c5c3785ebd37997d379460549",
       "purpose": "Unchanged original Mimic NUL literal passed by534840 to actual4E3AA0; dictionary4E3830 is the sole declared boundary."
+    },
+    {
+      "name": "rankViewEffectDispatch_4704EC",
+      "address": "0x004704EC",
+      "size": 24,
+      "sha256": "a019701d611261358efce90714e244cade94243e20bfa10af14b48e509555991",
+      "purpose": "Six executable jump destinations for the closed, Quest, combined, teams, top-three and Westwood views. PE32 file offset 0x0704EC.",
+      "executable_section": true
     },
     {
       "name": "clientPlayerScoreDispatch_494388",

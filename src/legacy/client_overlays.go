@@ -33,7 +33,7 @@ func progressOverlayVisible_436550() bool {
 	overlayRequested := ServerOptionsOpen_459DA0() != 0 || EscapeMenuVisible_446360() != 0 ||
 		gameSetupWindows.connection != nil || gameSetupWindows.help != nil ||
 		(motdRoot != nil && !motdRoot.GetFlags().IsHidden()) ||
-		clientRankHasMode() != 0 || Nox_gui_console_flagXxx_451410() != 0
+		rankViewActive_4706A0() != 0 || Nox_gui_console_flagXxx_451410() != 0
 	frame := gameFrame()
 	if !overlayRequested && gameFrame() != 2 {
 		return gameFrame()-memmap.Uint32(0x5D4594, progressOverlayTriggerFrameOffset_69A924) == 1

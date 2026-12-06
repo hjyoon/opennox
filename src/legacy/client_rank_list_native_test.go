@@ -2,9 +2,15 @@ package legacy
 
 import (
 	"bytes"
+	"image"
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/console"
+	"github.com/opennox/libs/strman"
+	"golang.org/x/image/font"
+
+	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -12,7 +18,11 @@ import (
 )
 
 func TestClientRankNativeOrderAndScoreRestoration(t *testing.T) {
-	world := objectStatusTestServer(t, 1)
+	world := server.NewHigh(nil, console.NewMultiPrinter(), strman.New())
+	t.Cleanup(world.Close)
+	oldGetServer := GetServer
+	GetServer = func() Server { return clientInformTestServer{core: world} }
+	t.Cleanup(func() { GetServer = oldGetServer })
 	flags, engine := noxflags.GetGame(), noxflags.GetEngine()
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameHost | noxflags.GameModeCoopTeam)
@@ -23,19 +33,19 @@ func TestClientRankNativeOrderAndScoreRestoration(t *testing.T) {
 		noxflags.ResetEngine()
 		noxflags.SetEngine(engine)
 	})
-	width := memmap.PtrInt32(0x5D4594, 1084036)
+	width := memmap.PtrInt32(rankStateBase, rankColumnWidthsOffset_6DD018)
 	oldWidth := *width
 	*width = 0
 	t.Cleanup(func() { *width = oldWidth })
 	for _, region := range [][]byte{
-		memmap.Slice(0x5D4594, 1084132)[:4*80],
-		memmap.Slice(0x5D4594, 1087204)[:2*56],
-		memmap.Slice(0x5D4594, 1090116)[:3],
+		memmap.Slice(rankStateBase, rankPlayerRowsOffset_6DD078)[:4*80],
+		memmap.Slice(rankStateBase, rankTeamRowsOffset_6DDC78)[:2*56],
+		memmap.Slice(rankStateBase, rankTeamCountOffset_6DE7D8)[:3],
 	} {
 		old := bytes.Clone(region)
 		t.Cleanup(func() { copy(region, old) })
 	}
-	if unsafe.Sizeof(clientRankPlayerRow{}) != 80 || unsafe.Offsetof(clientRankPlayerRow{}.Status) != 76 ||
+	if unsafe.Sizeof(clientRankPlayerRow{}) != 80 || unsafe.Offsetof(clientRankPlayerRow{}.StatusFlags) != 76 ||
 		unsafe.Sizeof(clientRankTeamRow{}) != 56 || unsafe.Offsetof(clientRankTeamRow{}.ID) != 44 {
 		t.Fatal("rank rows differ from the stock widget layout")
 	}
@@ -75,16 +85,16 @@ func TestClientRankNativeOrderAndScoreRestoration(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			*memmap.PtrUint8(0x5D4594, 1090117) = 0
-			*memmap.PtrUint8(0x5D4594, 1090118) = 0
+			*memmap.PtrUint8(rankStateBase, rankPlayerCountOffset_6DE7D9) = 0
+			*memmap.PtrUint8(rankStateBase, rankCompetitorCountOffset_6DE7DA) = 0
 			clientRankStorePlayers(tc.mode, clientRankPlayerCount())
-			if rows, playing := memmap.Uint8(0x5D4594, 1090117), memmap.Uint8(0x5D4594, 1090118); rows != 4 || playing != tc.playing {
+			if rows, playing := memmap.Uint8(rankStateBase, rankPlayerCountOffset_6DE7D9), memmap.Uint8(rankStateBase, rankCompetitorCountOffset_6DE7DA); rows != 4 || playing != tc.playing {
 				t.Fatalf("row count %d, playing %d, want 4 and %d", rows, playing, tc.playing)
 			}
 			for i, who := range tc.order {
 				row := clientRankPlayerAt(byte(i))
 				if row.NetCode != players[who].NetCodeVal || int32(row.Score) != tc.display[i] || row.TeamID != -1 ||
-					row.Status != input[who].status || alloc.GoString16S(row.Name[:]) != "Håna" {
+					row.StatusFlags != input[who].status || alloc.GoString16S(row.DisplayName[:]) != "Håna" {
 					t.Fatalf("row %d = %+v, want player %d and score %d", i, *row, players[who].NetCodeVal, tc.display[i])
 				}
 			}
@@ -102,15 +112,46 @@ func TestClientRankNativeOrderAndScoreRestoration(t *testing.T) {
 		if ascending {
 			first, second = beta, alpha
 		}
-		if count := memmap.Uint8(0x5D4594, 1090116); count != 2 {
+		if count := memmap.Uint8(rankStateBase, rankTeamCountOffset_6DE7D8); count != 2 {
 			t.Fatalf("team rows = %d", count)
 		}
 		for i, team := range []*server.Team{first, second} {
 			row := clientRankTeamAt(byte(i))
 			if row.ID != uint32(team.ID()) || row.Score != team.Score ||
-				row.Color != byte(team.ColorInd) || alloc.GoString16S(row.Name[:]) != team.Name() {
+				row.MaterialColor != byte(team.ColorInd) || alloc.GoString16S(row.DisplayName[:]) != team.Name() {
 				t.Fatalf("team row %d = %+v, want %s and score %d", i, *row, team.Name(), team.Score)
 			}
 		}
+	}
+}
+
+type rankNameTestClient struct{ Client }
+
+func (rankNameTestClient) R2() Render2 { return rankNameTestRender{} }
+
+type rankNameTestRender struct{ Render2 }
+
+func (rankNameTestRender) GetFonts() *noxrender.RenderFonts { return new(noxrender.RenderFonts) }
+
+const rankTestGlyphWidth = 7
+
+func (rankNameTestRender) GetStringSizeWrapped(_ font.Face, text string, _ int) image.Point {
+	return image.Pt(rankTestGlyphWidth*len(text), 11)
+}
+
+func TestClientRankNameReservesOriginalColumnMargin(t *testing.T) {
+	oldGetClient := GetClient
+	GetClient = func() Client { return rankNameTestClient{} }
+	columnWidth := memmap.PtrInt32(rankStateBase, rankColumnWidthsOffset_6DD018)
+	oldWidth := *columnWidth
+	t.Cleanup(func() {
+		GetClient = oldGetClient
+		*columnWidth = oldWidth
+	})
+	*columnWidth = 6*rankTestGlyphWidth + 5
+	var name [16]uint16
+	alloc.StrCopyZero16(name[:], "ABCDEF")
+	if got := alloc.GoString16(clipRankNameToColumn_46E170(name[:])); got != "ABCDE" {
+		t.Fatalf("name at width %d = %q, want ABCDE", *columnWidth, got)
 	}
 }

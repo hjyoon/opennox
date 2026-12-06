@@ -32,24 +32,24 @@ func clientRankAddLabel(win *gui.Window, color byte, text *uint16) int32 {
 	if text == nil {
 		text = (*uint16)(clientRankLocalized("InternalError", 1050))
 	}
-	return clientRankAddRow(win, color, text)
+	return appendRankListRow_46DC00(win, color, text)
 }
 
 // Used by the fixed %s, %d and %d%% formats in the rank columns.
 func clientRankWriteWideCell(offset int, color byte, text *uint16) int32 {
-	buf := memmap.PtrT[[512]uint16](0x5D4594, 1089000)
+	buf := memmap.PtrT[[512]uint16](rankStateBase, rankFormattedCellOffset_6DE37C)
 	alloc.StrCopyZero16P(buf[:], text)
-	return clientRankAddRow(clientRankWindow(offset), color, (*uint16)(&buf[0]))
+	return appendRankListRow_46DC00(clientRankWindow(offset), color, (*uint16)(&buf[0]))
 }
 
 func clientRankWriteNumberCell(offset int, color byte, number int32, suffix string) int32 {
-	buf := memmap.PtrT[[512]uint16](0x5D4594, 1089000)
+	buf := memmap.PtrT[[512]uint16](rankStateBase, rankFormattedCellOffset_6DE37C)
 	alloc.StrCopyZero16(buf[:], strconv.FormatInt(int64(number), 10)+suffix)
-	return clientRankAddRow(clientRankWindow(offset), color, (*uint16)(&buf[0]))
+	return appendRankListRow_46DC00(clientRankWindow(offset), color, (*uint16)(&buf[0]))
 }
 
 func clientRankAddHeadings(page, emptyRows int32) int32 {
-	start := 1090060 + 4*int(page)
+	start := rankColumnWindowOffset(int(page), 0)
 	blank := [5]uintptr{147124, 147128, 147132, 147136, 147140}
 	for row := int32(0); row < emptyRows; row++ {
 		for column, offset := range blank {
@@ -58,15 +58,15 @@ func clientRankAddHeadings(page, emptyRows int32) int32 {
 	}
 	clientRankAddLabel(clientRankWindow(start), 9, (*uint16)(clientRankLocalized("player", 189)))
 	clientRankAddLabel(clientRankWindow(start+8), 9, (*uint16)(clientRankStockText(147188)))
-	mode := clientRankViewMode
+	mode := activeRankView_6DE7DC
 	classID, classLine := "class", int32(195)
 	scoreID, scoreLine := "score", int32(203)
 	lastID, lastLine := "ping", int32(209)
-	if mode == 1 {
+	if mode == RankViewQuest {
 		classID, classLine = "LivesHeading", 193
 		scoreID, scoreLine = "HealthHeading", 201
 		lastID, lastLine = "class", 207
-	} else if mode == 5 {
+	} else if mode == RankViewLadder {
 		scoreID, scoreLine = "rank", 199
 	}
 	clientRankAddLabel(clientRankWindow(start+16), 9, (*uint16)(clientRankLocalized(classID, classLine)))
@@ -100,9 +100,9 @@ func clientRankObjectiveLabel(objective int32, color *byte) *uint16 {
 }
 
 func clientRankDisplayQuest() byte {
-	clientRankClearRows()
+	clearRankListRows_46DB80()
 	clientRankAddHeadings(0, 0)
-	count := memmap.Uint8(0x5D4594, 1090117)
+	count := memmap.Uint8(rankStateBase, rankPlayerCountOffset_6DE7D9)
 	displayRow := int32(1)
 	local := uint32(ClientPlayerNetCode())
 	for i := range count {
@@ -112,21 +112,21 @@ func clientRankDisplayQuest() byte {
 			continue
 		}
 		color := byte(9)
-		if row.Status&1 == 0 {
+		if row.StatusFlags&1 == 0 {
 			color = 4
 			if row.TeamID != -1 {
-				color = clientRankTeamColor(clientRankTeamIndex(int32(row.TeamID)))
+				color = rankTeamRowColor_46FEB0(rankTeamRowIndex_46FE60(int32(row.TeamID)))
 			}
 		}
 		if row.NetCode == local {
-			clientRankHighlightRow = math.MaxUint32
-			if data := clientRankList(1090060); data != nil {
-				clientRankHighlightRow = uint32(data.InsertIndex)
+			rankHighlightLine_5AA908 = math.MaxUint32
+			if data := clientRankList(rankNameColumnWindowOffset_6DE7A0); data != nil {
+				rankHighlightLine_5AA908 = uint32(data.InsertIndex)
 			}
-			*memmap.PtrUint32(0x5D4594, 1088996) = 0
+			*memmap.PtrUint32(rankStateBase, rankHighlightPageOffset_6DE378) = 0
 		}
-		clientRankWriteWideCell(1090060, color, (*uint16)(&row.Name[0]))
-		clientRankWriteNumberCell(1090076, color, int32(uint8(player.QuestClientRank)), "")
+		clientRankWriteWideCell(rankNameColumnWindowOffset_6DE7A0, color, (*uint16)(&row.DisplayName[0]))
+		clientRankWriteNumberCell(rankClassColumnWindowOffset_6DE7B0, color, int32(uint8(player.QuestClientRank)), "")
 		health := int32(uint8(player.TeamHealthReportWord))
 		if row.NetCode == local {
 			health = 0
@@ -141,21 +141,21 @@ func clientRankDisplayQuest() byte {
 		case health <= 50:
 			healthColor = 15
 		}
-		clientRankWriteNumberCell(1090084, healthColor, health, "%")
-		clientRankWriteWideCell(1090092, color, clientRankClassName(uint32(row.Class)))
+		clientRankWriteNumberCell(rankScoreColumnWindowOffset_6DE7B8, healthColor, health, "%")
+		clientRankWriteWideCell(rankPingColumnWindowOffset_6DE7C0, color, clientRankClassName(uint32(row.PlayerClass)))
 
 		var markerColor byte
-		marker := clientRankObjectiveLabel(int32(row.Objective), &markerColor)
-		clientRankAddLabel(clientRankWindow(1090068), byte(markerColor), (*uint16)(marker))
+		marker := clientRankObjectiveLabel(int32(row.ObjectiveMarker), &markerColor)
+		clientRankAddLabel(clientRankWindow(rankMarkerColumnWindowOffset_6DE7A8), byte(markerColor), (*uint16)(marker))
 		clientRankDrawQuestKeys(displayRow, Nox_client_playerQuestKeysReceived(player))
 		displayRow++
 	}
-	clientRankDirty = 1
+	rankRefreshPending_5AA900 = 1
 	return byte(count)
 }
 
 func clientRankDrawQuestKeys(row int32, keys [2]byte) {
-	list := clientRankWindow(1090068)
+	list := clientRankWindow(rankMarkerColumnWindowOffset_6DE7A8)
 	if list == nil || list.WidgetData == nil || keys == [2]byte{} {
 		return
 	}

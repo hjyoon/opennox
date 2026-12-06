@@ -1083,31 +1083,32 @@ func setupClientSession_437190() {
 
 func showRoundEndRankView_470510() {
 	if legacy.RankWindow_6DE794() != nil {
-		if legacy.RankViewMode_6DE7DC() == 2 {
+		if legacy.RankViewMode_6DE7DC() == legacy.RankViewTeamsAndPlayers {
 			legacy.SetRankWindowDirty_5AA900(1)
 		} else {
 			legacy.SetPendingRankViewMode_5AA904(legacy.RankViewMode_6DE7DC())
-			legacy.SetRankViewMode_6DE7DC(0)
+			legacy.SetRankViewMode_6DE7DC(legacy.RankViewClosed)
 			cycleRankView_4703F0()
 		}
 	}
 }
 
+// resetRankView_470550 closes the leaderboard before client session teardown.
+// The direct close also dismisses the portable Westwood ladder.
 func resetRankView_470550() {
-	if legacy.RankWindow_6DE794() != nil && legacy.RankViewMode_6DE7DC() != 0 {
-		setRankView(0)
+	if legacy.RankWindow_6DE794() != nil && legacy.RankViewMode_6DE7DC() != legacy.RankViewClosed {
+		setRankView(legacy.RankViewClosed)
 	}
 }
 
-// nextRankView follows GAME.EXE 4703F0. Quest opens on its stats page,
-// and the Westwood ladder page is skipped in Network mode.
+// GAME.EXE 004703F0 (PE32 file offset 0x703F0) uses signed DWORD arithmetic to walk the views.
 func nextRankView(current int, quest, westwood bool) int {
-	next := (current + 1) % 6
-	if next == 1 && !quest {
-		return 2
+	next := int((int32(current) + 1) % (legacy.RankViewLadder + 1))
+	if next == legacy.RankViewQuest && !quest {
+		return legacy.RankViewTeamsAndPlayers
 	}
-	if next == 5 && !westwood {
-		return 0
+	if next == legacy.RankViewLadder && !westwood {
+		return legacy.RankViewClosed
 	}
 	return next
 }
@@ -1121,21 +1122,19 @@ func cycleRankView_4703F0() {
 func setRankView(mode int) {
 	legacy.SetRankViewMode_6DE7DC(mode)
 	switch mode {
-	case 0:
+	case legacy.RankViewClosed:
 		noxClient.GUI.Focus(nil)
 		legacy.RankWindow_6DE794().Hide()
 		legacy.PlayerRankLabel_6DE7C8().Hide()
-		legacy.Get_nox_rank_window(1090052).SetEnabled(false)
-		legacy.Get_nox_rank_window(1090056).SetEnabled(false)
-	case 1, 2:
+		legacy.SetRankPageInputEnabled_4704D1(false)
+	case legacy.RankViewQuest, legacy.RankViewTeamsAndPlayers:
 		legacy.RankWindow_6DE794().ShowModal()
 		rankLabel := legacy.PlayerRankLabel_6DE7C8()
 		rankLabel.ShowModal()
 		rankLabel.Show()
-		legacy.Get_nox_rank_window(1090052).SetEnabled(true)
-		legacy.Get_nox_rank_window(1090056).SetEnabled(true)
+		legacy.SetRankPageInputEnabled_4704D1(true)
 		legacy.SetRankWindowDirty_5AA900(1)
-	case 3, 4, 5:
+	case legacy.RankViewTeams, legacy.RankViewTopThree, legacy.RankViewLadder:
 		legacy.SetRankWindowDirty_5AA900(1)
 	}
 }

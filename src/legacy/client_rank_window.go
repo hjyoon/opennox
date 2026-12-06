@@ -12,35 +12,82 @@ import (
 )
 
 const (
-	clientRankFirstWindow                = 1090052
-	playerRankLabelOffset_6DE7C8         = 1090100
-	rankTimeRemainingWindowOffset_6DE7D0 = 0x6DE7D0 - 0x5D4594 // GAME.EXE 0046FCB7 loads the timer label.
-	rankTimeRemainingTextOffset_6DD038   = 0x6DD038 - 0x5D4594 // 0046FD28 selects the formatted text buffer.
-	clientRankLimitOffset                = 1090112
-	clientRankLastWindow                 = clientRankLimitOffset
+	rankStateBase                        = 0x5D4594
+	rankFirstPageWindowOffset_6DE798     = 0x6DE798 - rankStateBase // 00470486 and 004704D1 modify the first page's input flag.
+	rankNameColumnWindowOffset_6DE7A0    = 0x6DE7A0 - rankStateBase // Five column entries for each page, interleaved.
+	rankMarkerColumnWindowOffset_6DE7A8  = 0x6DE7A8 - rankStateBase
+	rankClassColumnWindowOffset_6DE7B0   = 0x6DE7B0 - rankStateBase
+	rankScoreColumnWindowOffset_6DE7B8   = 0x6DE7B8 - rankStateBase
+	rankPingColumnWindowOffset_6DE7C0    = 0x6DE7C0 - rankStateBase
+	playerRankLabelOffset_6DE7C8         = 0x6DE7C8 - rankStateBase
+	rankTitleWindowOffset_6DE7CC         = 0x6DE7CC - rankStateBase
+	rankTimeRemainingWindowOffset_6DE7D0 = 0x6DE7D0 - rankStateBase // GAME.EXE 0046FCB7 loads the timer label.
+	rankLessonLimitWindowOffset_6DE7D4   = 0x6DE7D4 - rankStateBase // 0046FD91 loads the lesson-limit label.
+	rankEmptyWindowTextOffset_6DE7EC     = 0x6DE7EC - rankStateBase
+	rankColumnWidthsOffset_6DD018        = 0x6DD018 - rankStateBase // 0046E193 reads the first column's width.
+	rankTimeRemainingTextOffset_6DD038   = 0x6DD038 - rankStateBase // 0046FD28 selects the formatted clock text.
+	rankLessonLimitTextOffset_6DCFD8     = 0x6DCFD8 - rankStateBase
+	rankPageCount                        = 2
+	rankColumnCount                      = 5
+	rankWindowSlotSizePE32               = 4
 	clientRankTransparent                = 0x80000000
 )
 
-var (
-	clientRankRoot         *gui.Window     // PE32 006DE794. Main rank window.
-	clientRankViewMode     uint32          // PE32 006DE7DC. Read at 0046DCC0.
-	clientRankDirty        uint32      = 1 // PE32 005AA900.
-	clientRankPendingMode  uint32      = 6 // PE32 005AA904.
-	clientRankHighlightRow uint32      = math.MaxUint32
+// The draw and navigation jump tables use these view numbers.
+const (
+	RankViewClosed = iota
+	RankViewQuest
+	RankViewTeamsAndPlayers
+	RankViewTeams
+	RankViewTopThree
+	RankViewLadder
+	rankViewWithoutSavedPage
 )
 
-var clientRankWindows [1 + (clientRankLastWindow-clientRankFirstWindow)/4]*gui.Window
+var (
+	rankRootWindow_6DE794         *gui.Window // PE32 006DE794. Main rank window.
+	activeRankView_6DE7DC         uint32      // PE32 006DE7DC. Read at 0046DCC0.
+	rankRefreshPending_5AA900     uint32      = 1
+	rankViewBeforeRoundEnd_5AA904 uint32      = rankViewWithoutSavedPage
+	rankHighlightLine_5AA908      uint32      = math.MaxUint32
+)
+
+var clientRankWindows [1 + (rankLessonLimitWindowOffset_6DE7D4-rankFirstPageWindowOffset_6DE798)/rankWindowSlotSizePE32]*gui.Window
 var clientRankClassNames [3]*uint16
 
 func clientRankWindow(offset int) *gui.Window {
-	if offset < clientRankFirstWindow || offset > clientRankLastWindow || (offset-clientRankFirstWindow)%4 != 0 {
+	if offset < rankFirstPageWindowOffset_6DE798 || offset > rankLessonLimitWindowOffset_6DE7D4 {
 		return nil
 	}
-	return clientRankWindows[(offset-clientRankFirstWindow)/4]
+	index := offset - rankFirstPageWindowOffset_6DE798
+	if index%rankWindowSlotSizePE32 != 0 {
+		return nil
+	}
+	return clientRankWindows[index/rankWindowSlotSizePE32]
 }
 
 func clientRankStoreWindow(offset int, window *gui.Window) {
-	clientRankWindows[(offset-clientRankFirstWindow)/4] = window
+	clientRankWindows[(offset-rankFirstPageWindowOffset_6DE798)/rankWindowSlotSizePE32] = window
+}
+
+func rankColumnWindowOffset(page, column int) int {
+	return rankNameColumnWindowOffset_6DE7A0 + (rankPageCount*column+page)*rankWindowSlotSizePE32
+}
+
+// SetRankPageInputEnabled_4704D1 changes the two list containers' own input
+// flags. GAME.EXE PE32 file offsets 0x70486 (clear) and 0x704D1 (set).
+func SetRankPageInputEnabled_4704D1(enabled bool) {
+	for page := range rankPageCount {
+		window := clientRankWindow(rankFirstPageWindowOffset_6DE798 + page*rankWindowSlotSizePE32)
+		if window == nil {
+			continue
+		}
+		if enabled {
+			window.Flags |= gui.StatusEnabled
+		} else {
+			window.Flags &^= gui.StatusEnabled
+		}
+	}
 }
 
 func clientRankClassName(class uint32) *uint16 {
@@ -50,7 +97,7 @@ func clientRankClassName(class uint32) *uint16 {
 	return clientRankLocalized("InternalError", 1050)
 }
 
-func clientRankLoadClassNames() *uint16 {
+func loadRankClassNames_46F030() *uint16 {
 	var name *uint16
 
 	for i := range clientRankClassNames {
@@ -61,10 +108,11 @@ func clientRankLoadClassNames() *uint16 {
 	return name
 }
 
-func newClientRankWindow() *gui.Window {
-	clientRankViewMode = 0
-	clientRankPendingMode = 6
-	clientRankLoadClassNames()
+// GAME.EXE 0046E870 (PE32 file offset 0x6E870) constructs the rank view's pages and labels.
+func createRankWindow_46E870() *gui.Window {
+	activeRankView_6DE7DC = RankViewClosed
+	rankViewBeforeRoundEnd_5AA904 = rankViewWithoutSavedPage
+	loadRankClassNames_46F030()
 	g := GetClient().Cli().GUI
 	render := GetClient().R2()
 	height := render.FontHeight(render.GetFonts().AsFont(nil))
@@ -74,14 +122,14 @@ func newClientRankWindow() *gui.Window {
 		width += int(value)
 	}
 	root := g.NewWindowRaw(nil, 1560, 0, height+40, 1, 1, nil)
-	clientRankRoot = root
+	rankRootWindow_6DE794 = root
 	clear(clientRankWindows[:])
 	if root == nil {
 		return nil
 	}
 	root.AddCleanup(func() {
-		if clientRankRoot == root {
-			clientRankRoot = nil
+		if rankRootWindow_6DE794 == root {
+			rankRootWindow_6DE794 = nil
 			clear(clientRankWindows[:])
 		}
 	})
@@ -90,22 +138,22 @@ func newClientRankWindow() *gui.Window {
 	clientRankSetTransparentColors(root.DrawData())
 	draw := gui.WindowData{Style: 32, TextColorVal: memmap.Uint32(0x85B3FC, 940)}
 	clientRankSetTransparentColors(&draw)
-	text := (*uint16)(memmap.PtrOff(0x5D4594, 1090136))
+	text := memmap.PtrUint16(rankStateBase, rankEmptyWindowTextOffset_6DE7EC)
 	draw.SetTextUTF16(text)
 	options := gui.ScrollListBoxData{Capacity: 64, LineHeight: uint16(height + 1), OverwriteWhenFull: 1}
 	listHeight := 439 - height - 2*(height+1)
-	for page := 0; page < 2; page++ {
+	for page := range rankPageCount {
 		container := Nox_gui_newScrollListBox_4A4310(root, 1088, page*width, 3*height+1, width, listHeight, &draw, &options)
-		clientRankStoreWindow(1090052+4*page, container)
+		clientRankStoreWindow(rankFirstPageWindowOffset_6DE798+page*rankWindowSlotSizePE32, container)
 		var x int
 		for column, span := range columns {
 			win := Nox_gui_newScrollListBox_4A4310(container, 1088, x, 2*height, int(span), listHeight, &draw, &options)
-			clientRankStoreWindow(1090060+8*column+4*page, win)
+			clientRankStoreWindow(rankColumnWindowOffset(page, column), win)
 			x += int(span)
 		}
 		container.SetMessageProcC(clientRankProc.list)
 		for column := range columns {
-			clientRankWindow(1090060 + 8*column + 4*page).SetParent(container)
+			clientRankWindow(rankColumnWindowOffset(page, column)).SetParent(container)
 		}
 	}
 	draw.Style = gui.StyleStaticText
@@ -118,9 +166,9 @@ func newClientRankWindow() *gui.Window {
 		line   int32
 	}{
 		{playerRankLabelOffset_6DE7C8, height, clientRenderColors.yellow, "yourrank", 1772},
-		{clientRankLimitOffset, 2 * height, clientRenderColors.white, "WindowDir:Empty", 1782},
+		{rankLessonLimitWindowOffset_6DE7D4, 2 * height, clientRenderColors.white, "WindowDir:Empty", 1782},
 		{rankTimeRemainingWindowOffset_6DE7D0, 3 * height, uint32(memmap.Uint32(0x85B3FC, 940)), "WindowDir:Empty", 1790},
-		{1090104, 0, uint32(worldWordStorage.clientHighlightColor_853BAC), "TeamPlayerRank", 1798},
+		{rankTitleWindowOffset_6DE7CC, 0, uint32(worldWordStorage.clientHighlightColor_853BAC), "TeamPlayerRank", 1798},
 	}
 	for _, label := range labels {
 		draw.TextColorVal = label.color
@@ -128,7 +176,7 @@ func newClientRankWindow() *gui.Window {
 		win := g.NewStaticTextRaw(root, 1088, 0, label.y, width, height+1, &draw, &textData)
 		clientRankStoreWindow(label.offset, win)
 	}
-	clientRankDirty = 1
+	rankRefreshPending_5AA900 = 1
 	return root
 }
 
@@ -141,7 +189,7 @@ func clientRankSetTransparentColors(draw *gui.WindowData) {
 }
 
 func clientRankMeasureColumns() *[5]int32 {
-	columns := memmap.PtrT[[5]int32](0x5D4594, 1084036)
+	columns := memmap.PtrT[[rankColumnCount]int32](rankStateBase, rankColumnWidthsOffset_6DD018)
 	measure := func(text *uint16) int32 {
 		return clientRankTextWidth(text, int(clientDisplayStorageNative.width))
 	}
@@ -185,7 +233,7 @@ func updateRankTimeRemaining_46FC50() byte {
 	remainingMillis := matchTimerRemainingMillisNative_40A230()
 	minutes, seconds := remainingMillis/60_000, remainingMillis%60_000/1_000
 	format := alloc.GoString16(clientRankLocalized("TimeRemaining", 352))
-	textBuffer := memmap.PtrT[[32]uint16](0x5D4594, rankTimeRemainingTextOffset_6DD038)
+	textBuffer := memmap.PtrT[[32]uint16](rankStateBase, rankTimeRemainingTextOffset_6DD038)
 	alloc.StrCopyZero16(textBuffer[:], fmt.Sprintf(format, minutes, seconds))
 	return byte(clientRankSetText(win, &textBuffer[0]))
 }
@@ -194,8 +242,9 @@ func rankTimeRemainingApplicable() bool {
 	return !noxflags.HasGame(noxflags.GameHost) || GetServer().MatchCountdownOverrideActive_40A300() || gameModeTimeLimitMinutes_40A180(int16(noxflags.GetGame())) != 0
 }
 
-func clientRankUpdateLimit() int32 {
-	win := clientRankWindow(clientRankLimitOffset)
+// GAME.EXE 0046FD80 (PE32 file offset 0x6FD80) updates the lesson-limit label.
+func updateRankLessonLimit_46FD80() int32 {
+	win := clientRankWindow(rankLessonLimitWindowOffset_6DE7D4)
 	if win == nil {
 		return 0
 	}
@@ -206,9 +255,10 @@ func clientRankUpdateLimit() int32 {
 		win.Show()
 	}
 	format := alloc.GoString16(clientRankLocalized("LessonLimit", 390))
-	buffer := memmap.PtrT[[32]uint16](0x5D4594, 1083972)
-	alloc.StrCopyZero16(buffer[:], fmt.Sprintf(format, clientRankGameLimit()))
-	return int32(clientRankSetText(win, (*uint16)(&buffer[0])))
+	textBuffer := memmap.PtrT[[32]uint16](rankStateBase, rankLessonLimitTextOffset_6DCFD8)
+	limit := scoreLimitForRoundResult(noxflags.HasGame(noxflags.GameHost))
+	alloc.StrCopyZero16(textBuffer[:], fmt.Sprintf(format, limit))
+	return int32(clientRankSetText(win, &textBuffer[0]))
 }
 
 func clientRankHideLabel(win *gui.Window) int32 {
@@ -225,14 +275,14 @@ func clientRankTextWidth(text *uint16, maximumWidth int) int32 {
 }
 
 func Nox_xxx_guiDrawRank_46E870() unsafe.Pointer {
-	return newClientRankWindow().C()
+	return createRankWindow_46E870().C()
 }
 
-func RankWindow_6DE794() *gui.Window             { return clientRankRoot }
+func RankWindow_6DE794() *gui.Window             { return rankRootWindow_6DE794 }
 func Get_nox_rank_window(offset int) *gui.Window { return clientRankWindow(offset) }
-func RankViewMode_6DE7DC() int                   { return int(clientRankViewMode) }
+func RankViewMode_6DE7DC() int                   { return int(activeRankView_6DE7DC) }
 func PlayerRankLabel_6DE7C8() *gui.Window        { return clientRankWindow(playerRankLabelOffset_6DE7C8) }
 
-func SetRankWindowDirty_5AA900(v int)     { clientRankDirty = uint32(v) }
-func SetPendingRankViewMode_5AA904(v int) { clientRankPendingMode = uint32(v) }
-func SetRankViewMode_6DE7DC(v int)        { clientRankViewMode = uint32(v) }
+func SetRankWindowDirty_5AA900(v int)     { rankRefreshPending_5AA900 = uint32(v) }
+func SetPendingRankViewMode_5AA904(v int) { rankViewBeforeRoundEnd_5AA904 = uint32(v) }
+func SetRankViewMode_6DE7DC(v int)        { activeRankView_6DE7DC = uint32(v) }

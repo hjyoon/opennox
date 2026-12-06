@@ -25,3 +25,16 @@ func TestRankViewCycleMatchesOriginal(t *testing.T) {
 		})
 	}
 }
+
+func TestRankViewAdvanceUsesSignedDWORD(t *testing.T) {
+	for _, tc := range []struct {
+		current, next uint32
+	}{
+		{0x7fffffff, 0xfffffffe},
+		{0xffffffff, 0},
+	} {
+		if got := uint32(nextRankView(int(tc.current), false, false)); got != tc.next {
+			t.Errorf("view after %#x = %#x, want %#x", tc.current, got, tc.next)
+		}
+	}
+}

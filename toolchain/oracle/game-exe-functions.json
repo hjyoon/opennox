@@ -3710,6 +3710,13 @@
       "purpose": "the exact MSG_OBJECT_IN_SHADOWS dispatcher block: decode the 16-bit namespace/code, find the drawable, set PE32 fields 121/120/122, then fade for one FPS or protect/remove the drawable according to options, animation state, local-player identity, and namespace"
     },
     {
+      "name": "receiveLocalDrawableStatus_48FD73",
+      "address": "0x0048FD73",
+      "size": 32,
+      "sha256": "a4de95d826d46f349038bc3f1a89e98a91d3a9757df703585965a92c5ca34870",
+      "purpose": "When connected and a local drawable exists, copy the four-byte status into drawable +0x78 and consume five bytes. PE32 file offset 0x08FD73."
+    },
+    {
       "name": "receiveTotalHealthReport_490109",
       "address": "0x00490109",
       "size": 149,
@@ -26878,6 +26885,69 @@
       "size": 29,
       "sha256": "4d4bfd63d8da33dd382e29a7b3688689bf1ee4519740bce39ef40a3196ec994a",
       "purpose": "Reads the UTF-16 caption at PE32 window offset 0x6C for control 10119 and converts it to game-mode flags. PE32 file offset 0x59C10."
+    },
+    {
+      "name": "drawableImmobileMinimapMarker_459DB0",
+      "address": "0x00459DB0",
+      "size": 28,
+      "sha256": "51c43210f33f1c6d622f61cf81822a6d2a5765c7573bfa1d1ffdb34fc95ceaf6",
+      "purpose": "Recognize the immobile drawable class and its minimap subclass bit. PE32 file offset 0x059DB0."
+    },
+    {
+      "name": "addMinimapMarkerReasons_459DD0",
+      "address": "0x00459DD0",
+      "size": 86,
+      "sha256": "042d35fe3df3e8b2982a089f78ead79001ae179fb477a35334fba734bf4a2385",
+      "purpose": "Combine reason bits at drawable +0x11C and prepend a newly marked drawable to the head at 0x6D3DD8. PE32 file offset 0x059DD0."
+    },
+    {
+      "name": "removeMinimapMarkerReasons_459E30",
+      "address": "0x00459E30",
+      "size": 117,
+      "sha256": "b9fc477f191ad9732416723fc01345e7ea900d78423dfc5c832233d1b0c04f3d",
+      "purpose": "Clear the requested reasons and unlink an empty marker from its neighbors and head before clearing membership. PE32 file offset 0x059E30."
+    },
+    {
+      "name": "firstMinimapDrawable_459EB0",
+      "address": "0x00459EB0",
+      "size": 6,
+      "sha256": "6822fa289f0969cc41b5943bd6d72f40b3032ae8ad14a11c3465a1f85c0332d1",
+      "purpose": "Return the marker-list head at 0x6D3DD8. PE32 file offset 0x059EB0."
+    },
+    {
+      "name": "nextMinimapDrawable_459EC0",
+      "address": "0x00459EC0",
+      "size": 11,
+      "sha256": "8a77e6e2d11d6c3b60f97ce69e0c943f72a4a12079207bf7c7414814e8bf7052",
+      "purpose": "Read the marker forward link at drawable +0x198. PE32 file offset 0x059EC0."
+    },
+    {
+      "name": "linkPlayerDrawable_459ED0",
+      "address": "0x00459ED0",
+      "size": 48,
+      "sha256": "a81bf89b437479c8629a766d12e9544c140b47f90d218e2db27f51c9fc1bf3a8",
+      "purpose": "Prepend the player drawable to the list at 0x6D3DDC with links at +0x1A0 and +0x1A4. PE32 file offset 0x059ED0."
+    },
+    {
+      "name": "unlinkPlayerDrawable_459F00",
+      "address": "0x00459F00",
+      "size": 62,
+      "sha256": "3409c2de8427b2f279e12513f7492ec8230275d5bf2e56c4aaccd7604f79663c",
+      "purpose": "Update the neighbors and head of the renderable player list. PE32 file offset 0x059F00."
+    },
+    {
+      "name": "firstPlayerDrawable_45A000",
+      "address": "0x0045A000",
+      "size": 6,
+      "sha256": "3e2cf9984917aae125b59d0cf1c656c9fa08627e32ede8be62d714a1f5081728",
+      "purpose": "Return the renderable player-list head at 0x6D3DDC. PE32 file offset 0x05A000."
+    },
+    {
+      "name": "nextPlayerDrawable_45A010",
+      "address": "0x0045A010",
+      "size": 11,
+      "sha256": "c56413f74fc9e1007e5dbe61f245b64d98e2785a170f01794f4ef88167530b42",
+      "purpose": "Read the player-list forward link at drawable +0x1A0. PE32 file offset 0x05A010."
     },
     {
       "name": "linkEvictableDrawable_45A110",

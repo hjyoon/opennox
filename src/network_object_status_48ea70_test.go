@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -138,6 +139,38 @@ func TestHandlePlayerStatusNative48EA70UsesNativeDrawable(t *testing.T) {
 	}
 	if want := object.FlagEnabled | object.FlagSelected; dr.ObjFlags != want {
 		t.Fatalf("local drawable flags = %#x, want %#x", dr.ObjFlags, want)
+	}
+}
+
+func TestHandlePlayerStatusNative48EA70KeepsMinimapMembershipLocal(t *testing.T) {
+	var front client.Client
+	drawable := &client.Drawable{ObjFlags: object.FlagActive}
+	hooks := objectStatusPacketHooks48EA70{
+		connected:     func() bool { return true },
+		localDrawable: func() *client.Drawable { return drawable },
+	}
+	packet := objectStatusTestPacket48EA70(netmsg.MSG_REPORT_PLAYER_STATUS, playerStatusPacketSize48EA70)
+	reportStatus := func(flags object.Flags) {
+		t.Helper()
+		binary.LittleEndian.PutUint32(packet[1:], uint32(flags))
+		if consumed := handleObjectStatusNative48EA70(netmsg.MSG_REPORT_PLAYER_STATUS, packet, hooks); consumed != len(packet) {
+			t.Fatalf("consumed %d bytes, want %d", consumed, len(packet))
+		}
+	}
+
+	front.Objs.AddMinimapMarkerReasons_459DD0(drawable, ntype.MinimapMarkerObject)
+	reportStatus(object.FlagEnabled)
+	if drawable.ObjFlags != object.FlagEnabled|object.FlagMarked || front.Objs.FirstMinimapDrawable_459EB0() != drawable {
+		t.Fatalf("status report changed the registered marker, flags %#x", uint32(drawable.ObjFlags))
+	}
+	front.Objs.RemoveMinimapMarkerReasons_459E30(drawable, ntype.MinimapMarkerObject)
+	if front.Objs.FirstMinimapDrawable_459EB0() != nil || drawable.MinimapMarkerReasons != 0 {
+		t.Fatal("registered marker could not be removed after the status report")
+	}
+
+	reportStatus(object.FlagSelected | object.FlagMarked)
+	if drawable.ObjFlags != object.FlagSelected || front.Objs.FirstMinimapDrawable_459EB0() != nil {
+		t.Fatalf("status report added an unregistered marker, flags %#x", uint32(drawable.ObjFlags))
 	}
 }
 

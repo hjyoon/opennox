@@ -209,10 +209,14 @@ func (c *clientDrawables) FirstAmbientLoopDrawable_45A090() *Drawable {
 	return c.AmbientLoopListHead_6D3DC4
 }
 
+// FirstMinimapDrawable_459EB0 reads the marker-list head at 0x6D3DD8.
+// GAME.EXE PE32 file offset 0x059EB0.
 func (c *clientDrawables) FirstMinimapDrawable_459EB0() *Drawable {
 	return c.minimapListHead_6D3DD8
 }
 
+// FirstPlayerDrawable_45A000 reads the player-list head at 0x6D3DDC.
+// GAME.EXE PE32 file offset 0x05A000.
 func (c *clientDrawables) FirstPlayerDrawable_45A000() *Drawable {
 	return c.playerListHead_6D3DDC
 }
@@ -356,6 +360,7 @@ func (c *clientDrawables) AddMinimapMarkerReasons_459DD0(drawable *Drawable, rea
 	for existing := c.FirstMinimapDrawable_459EB0(); existing != nil; existing = existing.NextMinimapDrawable_459EC0(existing) {
 		// A drawable may already be linked when hosting a Solo map in Arena mode.
 		if drawable == existing {
+			drawable.ObjFlags |= object.FlagMarked
 			return
 		}
 	}
@@ -471,6 +476,8 @@ func (c *clientDrawables) LinkPlayerDrawable_459ED0(drawable *Drawable) {
 	c.playerListHead_6D3DDC = drawable
 }
 
+// UnlinkPlayerDrawable_459F00 splices the player out of the renderable list.
+// GAME.EXE PE32 file offset 0x059F00.
 func (c *clientDrawables) UnlinkPlayerDrawable_459F00(drawable *Drawable) {
 	if next := drawable.NextPlayerDrawable; next != nil {
 		next.PreviousPlayerDrawable = drawable.PreviousPlayerDrawable
@@ -990,9 +997,11 @@ func (s *Drawable) Next() *Drawable {
 	return s.NextDrawable
 }
 
-func (s *Drawable) NextMinimapDrawable_459EC0(dr *Drawable) *Drawable {
-	next := dr.NextMinimapDrawable
-	if dr != nil && dr == next {
+// NextMinimapDrawable_459EC0 reads the link at drawable PE32 offset +0x198.
+// GAME.EXE PE32 file offset 0x059EC0.
+func (s *Drawable) NextMinimapDrawable_459EC0(drawable *Drawable) *Drawable {
+	next := drawable.NextMinimapDrawable
+	if drawable == next {
 		panic("infinite loop!")
 	}
 	return next
@@ -1053,6 +1062,8 @@ func (s *Drawable) NextSpatialDrawable() *Drawable {
 	return s.NextInSpatialCell
 }
 
+// NextPlayerDrawable_45A010 reads the link at drawable PE32 offset +0x1A0.
+// GAME.EXE PE32 file offset 0x05A010.
 func (s *Drawable) NextPlayerDrawable_45A010() *Drawable {
 	return s.NextPlayerDrawable
 }

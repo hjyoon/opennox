@@ -150,8 +150,12 @@ func handleObjectStatusNative48EA70(op netmsg.Op, data []byte, hooks objectStatu
 		}
 	case netmsg.MSG_REPORT_PLAYER_STATUS:
 		if hooks.localDrawable != nil {
-			if dr := hooks.localDrawable(); dr != nil {
-				dr.ObjFlags = object.Flags(binary.LittleEndian.Uint32(data[1:5]))
+			if localPlayer := hooks.localDrawable(); localPlayer != nil {
+				reportedFlags := object.Flags(binary.LittleEndian.Uint32(data[1:5]))
+				// GAME.EXE 0048FD88 (PE32 0x08FD88) copies the server's
+				// entire flags word. Keep ownership of the client minimap link.
+				markerMembership := localPlayer.ObjFlags & object.FlagMarked
+				localPlayer.ObjFlags = (reportedFlags &^ object.FlagMarked) | markerMembership
 			}
 		}
 	case netmsg.MSG_REPORT_MODIFIER:

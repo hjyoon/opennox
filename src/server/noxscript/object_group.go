@@ -9,13 +9,6 @@ import (
 
 func init() {
 	Register(asm.BuiltinObjectGroup, lookupObjectGroupHandle_514940)
-	Register(asm.BuiltinGroupLookAtDirection, nsGroupLookAtDirection)
-	Register(asm.BuiltinGroupWander, nsGroupWander)
-	Register(asm.BuiltinCreatureGroupIdle, nsGroupIdle)
-	Register(asm.BuiltinCreatureGroupHunt, nsGroupHunt)
-	Register(asm.BuiltinCreatureGroupFollow, nsGroupFollow)
-	Register(asm.BuiltinGroupWalk, nsGroupWalkTo)
-	Register(asm.BuiltinGroupMove, nsGroupMove)
 	Register(asm.BuiltinGroupCreateMover, nsGroupCreateMover)
 	Register(asm.BuiltinRaiseZombieGroup, nsRaiseZombieGroup)
 	Register(asm.BuiltinZombieGroupStayDown, nsZombieStayDownGroup)
@@ -24,7 +17,6 @@ func init() {
 	Register(asm.BuiltinGroupAggressionLevel, nsSetAggressionLevelGroup)
 	Register(asm.BuiltinGroupRetreatLevel, nsSetRetreatLevelGroup)
 	Register(asm.BuiltinGroupResumeLevel, nsSetResumeLevelGroup)
-	Register(asm.BuiltinGroupAttack, nsGroupAttack)
 	Register(asm.BuiltinGroupRunAway, nsGroupRunAway)
 	Register(asm.BuiltinCreatureGroupGuard, nsGroupGuard)
 	Register(asm.BuiltinGroupPauseObject, nsGroupPause)
@@ -37,69 +29,6 @@ func init() {
 func lookupObjectGroupHandle_514940(vm VM) int {
 	groupName := popQualifiedScriptName(vm)
 	vm.PushHandleNS(vm.NoxScript().ObjectGroup(groupName))
-	return 0
-}
-
-func nsGroupLookAtDirection(s VM) int {
-	dir := s.PopI32()
-	g := s.PopObjGroupNS()
-	if g != nil {
-		g.LookAtDirection(ns4.Direction(dir))
-	}
-	return 0
-}
-
-func nsGroupWander(s VM) int {
-	if g := s.PopObjGroupNS(); g != nil {
-		g.EachObject(true, func(obj ns4.Obj) bool {
-			obj.Wander()
-			return true
-		})
-	}
-	return 0
-}
-
-func nsGroupIdle(s VM) int {
-	if g := s.PopObjGroupNS(); g != nil {
-		g.Idle()
-	}
-	return 0
-}
-
-func nsGroupHunt(s VM) int {
-	if g := s.PopObjGroupNS(); g != nil {
-		g.Hunt()
-	}
-	return 0
-}
-
-func nsGroupFollow(s VM) int {
-	targ := s.PopObjectNS()
-	g := s.PopObjGroupNS()
-	if g != nil {
-		g.Follow(targ)
-	}
-	return 0
-}
-
-func nsGroupWalkTo(s VM) int {
-	p := s.PopPointf()
-	g := s.PopObjGroupNS()
-
-	dpos := s.DPosf()
-	p = p.Add(dpos)
-	if g != nil {
-		g.WalkTo(p)
-	}
-	return 0
-}
-
-func nsGroupMove(s VM) int {
-	wp := s.PopWaypointNS()
-	g := s.PopObjGroupNS()
-	if g != nil {
-		g.Move(wp)
-	}
 	return 0
 }
 
@@ -169,15 +98,6 @@ func nsSetResumeLevelGroup(vm VM) int {
 	g := vm.PopObjGroupNS()
 	if g != nil {
 		g.ResumeLevel(v)
-	}
-	return 0
-}
-
-func nsGroupAttack(vm VM) int {
-	targ := vm.PopObjectNS()
-	g := vm.PopObjGroupNS()
-	if g != nil {
-		g.Attack(targ)
 	}
 	return 0
 }

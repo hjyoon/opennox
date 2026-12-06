@@ -122,10 +122,9 @@ func scriptNSGroupWanderFixtureNew512930(t *testing.T, flag uint32, initial ai.A
 		add("root", f.groups[name].Index(), 0)
 	}
 	add("root", 0xf3330000, 0)
-	// AddMapGroupItem_57C130 prepends entries. Preserve that malformed first-child input
-	// separately: MapGroupType faults before either command can run. A second
-	// group gives the public handle resolver a valid first child while retaining
-	// the nested missing IDs, duplicate objects, and non-object group members.
+	// AddMapGroupItem_57C130 prepends entries. The public handle resolver reads
+	// the first child to infer a group kind. Give it a valid first child while
+	// retaining the same missing IDs, duplicate objects, and non-object members.
 	f.groups["unresolvable"] = f.groups["root"]
 	validRootID := uint32(0xf5555555)
 	if f.s.MapGroups.MapLoadAddGroup57C0C0("valid-root", validRootID, byte(server.MapGroupGroups)) != 1 {
@@ -274,7 +273,7 @@ func TestScriptNSObjectGroupWander512930MatchesClassicBuiltin(t *testing.T) {
 	}
 }
 
-func TestScriptNSObjectGroupWander512930UnresolvableFirstChildPreservesLookupFault(t *testing.T) {
+func TestClassicScriptGroupWander512990SkipsMissingFirstChild(t *testing.T) {
 	f := scriptNSGroupWanderFixtureNew512930(t, 0xdeadbea5, ai.ACTION_WAIT)
 	g := f.groups["unresolvable"]
 	var lookupPanic any
@@ -288,15 +287,24 @@ func TestScriptNSObjectGroupWander512930UnresolvableFirstChildPreservesLookupFau
 	if err := f.s.Server.NoxScriptVM.ReadScript(bytes.NewReader(scriptNSGroupWanderProgram512930(t, int32(g.Index())))); err != nil {
 		t.Fatal(err)
 	}
-	if err := f.s.Server.NoxScriptVM.CallByIndex(2, nil, nil); err == nil {
-		t.Fatal("classic group resolver no longer reports the malformed first-child fault")
+	if err := f.s.Server.NoxScriptVM.CallByIndex(2, nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	for i, update := range f.updates {
+		want := ai.ACTION_WAIT
+		if i == 0 || i == 4 || i == 5 {
+			want = ai.ACTION_ROAM
+		}
+		if got := update.AIStackHead().Type(); got != want {
+			t.Errorf("member %d action = %d, want %d", i, got, want)
+		}
 	}
 	for _, r := range f.records {
 		if !bytes.Equal(r.before, scriptNSRoamFlagBytes515C80(r.ptr, r.size)) {
 			t.Fatalf("lookup changed native record: %s", r.name)
 		}
 	}
-	if f.s.AI.StackChanged {
-		t.Fatal("malformed lookup reached an action-stack callback")
+	if !f.s.AI.StackChanged {
+		t.Fatal("classic walker left eligible members unchanged")
 	}
 }

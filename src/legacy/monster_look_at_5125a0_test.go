@@ -12,6 +12,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 	"github.com/opennox/opennox/v1/server"
@@ -70,8 +71,10 @@ func TestMonsterLookAtRealCWrapper5125A0NativeStack(t *testing.T) {
 			srv, unit, update := monsterLookAtFixture5125A0(t)
 			previous := update.AIStack[0]
 			cosine, sine := server.SinCosDir(angle)
-			wantX := math.Float32bits(float32(float64(cosine)*10 + float64(unit.WorldPosition.X)))
-			wantY := math.Float32bits(float32(float64(sine)*10 + float64(unit.WorldPosition.Y)))
+			x := legacycrt.Add53TowardZero(float64(cosine)*10, float64(unit.WorldPosition.X))
+			y := legacycrt.Add53TowardZero(float64(sine)*10, float64(unit.WorldPosition.Y))
+			wantX := math.Float32bits(legacycrt.Float32TowardZero(x))
+			wantY := math.Float32bits(legacycrt.Float32TowardZero(y))
 			t.Logf("actual LookAt C wrapper: unit=%p update=%p direction=%d", unit, update, direction)
 			Nox_xxx_monsterLookAt_5125A0(unit, direction)
 			if update.AIStackIndex != 1 || update.AIStack[0] != previous {

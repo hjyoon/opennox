@@ -149,7 +149,7 @@ func TestMonsterLookAtNative5125A0StackBoundaries(t *testing.T) {
 			head := update.AIStackHead()
 			// 00512601/00512604 store only the two coordinate arguments.
 			wantArgs := oldStack[wantIndex].Args
-			wantArgs[0], wantArgs[1] = 0x3d918bf0, 0x41612318
+			wantArgs[0], wantArgs[1] = 0x3d918bf0, 0x41612317
 			if head.Type() != ai.ACTION_FACE_LOCATION || head.Args != wantArgs || unit.FacingDirection != 64 || unit.NextFacingDirection != 64 {
 				t.Fatalf("face action/direct directions = %+v/%d/%d", head, unit.FacingDirection, unit.NextFacingDirection)
 			}

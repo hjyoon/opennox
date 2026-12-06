@@ -10,7 +10,7 @@ func (s *NoxScriptVM) callQualifiedBuiltin_508B70(function *ScriptFunc, builtinI
 		}
 	}
 	s.vm.nameSuffix = function.NamePref
-	if s.builtinNeedsDPos(builtinIndex) {
+	if classicBuiltinUsesMapOffset_508C70(builtinIndex) {
 		s.vm.dpos = function.PosOff
 	}
 	err := s.CallBuiltinNative(builtinIndex)
@@ -18,19 +18,14 @@ func (s *NoxScriptVM) callQualifiedBuiltin_508B70(function *ScriptFunc, builtinI
 	return err
 }
 
-func (s *NoxScriptVM) builtinNeedsDPos(fi asm.Builtin) bool {
-	// TODO: 7 items in the array, but the count is set to 5; why?
-	var check = []asm.Builtin{
-		asm.BuiltinWall,
-		asm.BuiltinMoveObject, asm.BuiltinMoveWaypoint,
-		asm.BuiltinPushObject,
-		asm.BuiltinWalk, asm.BuiltinGroupWalk,
-		asm.BuiltinEffect,
+// classicBuiltinUsesMapOffset_508C70 checks the five entries selected by the
+// count word at 005C33F0. GAME.EXE PE32 file offset 0x108C70.
+func classicBuiltinUsesMapOffset_508C70(builtin asm.Builtin) bool {
+	switch builtin {
+	case asm.BuiltinWall, asm.BuiltinMoveObject, asm.BuiltinMoveWaypoint,
+		asm.BuiltinPushObject, asm.BuiltinWalk:
+		return true
+	default:
+		return false
 	}
-	for _, ind := range check[:5] {
-		if fi == ind {
-			return true
-		}
-	}
-	return false
 }

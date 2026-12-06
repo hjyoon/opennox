@@ -1,6 +1,10 @@
 package server
 
-import "math"
+import (
+	"math"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
+)
 
 type monsterLookAtHooks5125A0[O any, A comparable] struct {
 	directionToAngle func(int32) uint32
@@ -27,8 +31,8 @@ func monsterLookAt5125A0[O any, A comparable](unit O, direction int32, hooks mon
 	if hooks.loadFlags(unit)&0x00008000 != 0 {
 		return uintptr(angle)
 	}
-	x := float32(float64(hooks.loadCosine(angle))*10 + float64(hooks.loadX(unit)))
-	y := float32(float64(hooks.loadSine(angle))*10 + float64(hooks.loadY(unit)))
+	x := legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(hooks.loadCosine(angle))*10, float64(hooks.loadX(unit))))
+	y := legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(hooks.loadSine(angle))*10, float64(hooks.loadY(unit))))
 	action := hooks.pushAction(unit, 25)
 	var nilAction A
 	if action != nilAction {

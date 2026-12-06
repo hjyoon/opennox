@@ -37,7 +37,7 @@ func init() {
 	Register(asm.BuiltinGetDirection, nsGetDirection)
 	Register(asm.BuiltinLookWithAngle, nsLookWithAngle)
 	Register(asm.BuiltinLookAtObject, nsLookAtObject)
-	Register(asm.BuiltinLookAtDirection, nsLookAtDirection)
+	Register(asm.BuiltinLookAtDirection, lookScriptObjectInDirection_512560)
 	Register(asm.BuiltinDelete, deleteScriptObject_5128B0)
 	Register(asm.BuiltinDeleteObjectTimer, nsDeleteObjectTimer)
 	Register(asm.BuiltinPushObjectTo, nsPushTo)
@@ -46,11 +46,9 @@ func init() {
 	Register(asm.BuiltinPickup, nsPickup)
 	Register(asm.BuiltinDrop, nsDrop)
 	Register(asm.BuiltinGoBackHome, nsReturn)
-	Register(asm.BuiltinCreatureIdle, nsIdle)
-	Register(asm.BuiltinWander, nsWander)
-	Register(asm.BuiltinCreatureFollow, nsFollow)
-	Register(asm.BuiltinCreatureHunt, nsHunt)
-	Register(asm.BuiltinWalk, nsWalkTo)
+	Register(asm.BuiltinCreatureIdle, idleScriptObject_515800)
+	Register(asm.BuiltinWander, wanderScriptObject_512910)
+	Register(asm.BuiltinCreatureHunt, huntScriptObject_515780)
 	Register(asm.BuiltinCreateMover, nsCreateMover)
 	Register(asm.BuiltinIsLocked, nsIsLocked)
 	Register(asm.BuiltinUnlockDoor, nsUnlock)
@@ -62,7 +60,6 @@ func init() {
 	Register(asm.BuiltinRaiseZombie, nsRaiseZombie)
 	Register(asm.BuiltinZombieStayDown, nsZombieStayDown)
 	Register(asm.BuiltinGetElevatorStatus, nsGetElevatorStat)
-	Register(asm.BuiltinMove, nsMove)
 	Register(asm.BuiltinGetHost, nsGetHost)
 	Register(asm.BuiltinClearMessages, nsClearMessages)
 	Register(asm.BuiltinIsAttackedBy, nsIsAttackedBy)
@@ -86,7 +83,6 @@ func init() {
 	Register(asm.BuiltinCancelDialog, nsCancelDialog)
 	Register(asm.BuiltinStoryPic, nsStoryPic)
 	Register(asm.BuiltinTellStory, nsTellStory)
-	Register(asm.BuiltinAttack, nsAttack)
 	Register(asm.BuiltinRunAway, nsRunAway)
 	Register(asm.BuiltinCreatureGuard, nsGuard)
 	Register(asm.BuiltinPauseObject, nsPause)
@@ -334,11 +330,12 @@ func nsLookAtObject(s VM) int {
 	return 0
 }
 
-func nsLookAtDirection(s VM) int {
-	dir := s.PopI32()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		obj.LookAtDirection(ns4.Direction(dir))
+// lookScriptObjectInDirection_512560 resolves the actor and forwards the
+// direction to the living-monster handler. GAME.EXE PE32 file offset 0x112560.
+func lookScriptObjectInDirection_512560(vm VM) int {
+	direction := ns4.Direction(vm.PopI32())
+	if unit := vm.PopObjectNS(); unit != nil {
+		unit.LookAtDirection(direction)
 	}
 	return 0
 }
@@ -419,43 +416,29 @@ func nsReturn(s VM) int {
 	return 0
 }
 
-func nsIdle(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.Idle()
+// idleScriptObject_515800 dispatches to 00515820 for a resolved actor.
+// GAME.EXE PE32 file offset 0x115800.
+func idleScriptObject_515800(vm VM) int {
+	if unit := vm.PopObjectNS(); unit != nil {
+		unit.Idle()
 	}
 	return 0
 }
 
-func nsWander(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.Wander()
+// wanderScriptObject_512910 dispatches to 00512930 for a resolved actor.
+// GAME.EXE PE32 file offset 0x112910.
+func wanderScriptObject_512910(vm VM) int {
+	if unit := vm.PopObjectNS(); unit != nil {
+		unit.Wander()
 	}
 	return 0
 }
 
-func nsFollow(s VM) int {
-	targ := s.PopObjectNS()
-	obj := s.PopObjectNS()
-	if obj != nil && targ != nil {
-		obj.Follow(targ)
-	}
-	return 0
-}
-
-func nsHunt(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.Hunt()
-	}
-	return 0
-}
-
-func nsWalkTo(s VM) int {
-	p := s.PopPointf()
-	obj := s.PopObjectNS()
-	dpos := s.DPosf()
-	p = p.Add(dpos)
-	if obj != nil {
-		obj.WalkTo(p)
+// huntScriptObject_515780 dispatches to 005157A0 for a resolved actor.
+// GAME.EXE PE32 file offset 0x115780.
+func huntScriptObject_515780(vm VM) int {
+	if unit := vm.PopObjectNS(); unit != nil {
+		unit.Hunt()
 	}
 	return 0
 }
@@ -546,15 +529,6 @@ func nsGetElevatorStat(s VM) int {
 		s.PushI32(int32(obj.GetElevatorStatus()))
 	} else {
 		s.PushI32(-1)
-	}
-	return 0
-}
-
-func nsMove(s VM) int {
-	wp := s.PopWaypointNS()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		obj.Move(wp)
 	}
 	return 0
 }
@@ -760,15 +734,6 @@ func nsTellStory(vm VM) int {
 	storyID := vm.PopString()
 	audioName := vm.PopString()
 	vm.NoxScript().TellStory(audio.Name(audioName), ns4.StringID(storyID))
-	return 0
-}
-
-func nsAttack(vm VM) int {
-	targ := vm.PopObjectNS()
-	obj := vm.PopObjectNS()
-	if obj != nil {
-		obj.Attack(targ)
-	}
 	return 0
 }
 

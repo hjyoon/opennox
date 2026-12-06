@@ -1,23 +1,6 @@
 package opennox
 
-import (
-	"iter"
-
-	"github.com/opennox/opennox/v1/server"
-	"github.com/opennox/opennox/v1/server/noxscript"
-)
-
-// ownershipGroupMembers reads the direct item list at GAME.EXE 005144E3 and
-// 00514533. Each item word is resolved as a live object extent, for any group kind.
-func (s *noxScript) ownershipGroupMembers(group *server.MapGroup) iter.Seq[*server.Object] {
-	return func(yield func(*server.Object) bool) {
-		for item := group.First(); item != nil; item = item.Next() {
-			if member := s.s.Objs.GetObjectByInd(item.IndexOrWallX()); member != nil && !yield(member) {
-				return
-			}
-		}
-	}
-}
+import "github.com/opennox/opennox/v1/server/noxscript"
 
 // setScriptObjectOwner_514490 resolves the owner before the target and invokes
 // 004EC290 even for an absent owner. GAME.EXE PE32 file offset 0x114490.
@@ -37,7 +20,7 @@ func setScriptObjectGroupOwner_5144C0(vm noxscript.VM) int {
 	groupIndex := int(script.PopI32())
 	owner := script.PopObject()
 	targets := script.s.MapGroups.GroupByIndex_57C0A0(groupIndex)
-	for target := range script.ownershipGroupMembers(targets) {
+	for target := range script.scriptGroupExtentMembers(targets) {
 		script.s.ObjSetOwner(owner, target)
 	}
 	return 0
@@ -53,7 +36,7 @@ func setScriptObjectOwners_514510(vm noxscript.VM) int {
 		return 0
 	}
 	target := script.ScriptToObject(targetHandle)
-	for owner := range script.ownershipGroupMembers(owners) {
+	for owner := range script.scriptGroupExtentMembers(owners) {
 		script.s.ObjSetOwner(owner, target)
 	}
 	return 0
@@ -69,8 +52,8 @@ func setScriptObjectGroupOwners_514570(vm noxscript.VM) int {
 	if owners == nil || targets == nil {
 		return 0
 	}
-	for owner := range script.ownershipGroupMembers(owners) {
-		for target := range script.ownershipGroupMembers(targets) {
+	for owner := range script.scriptGroupExtentMembers(owners) {
+		for target := range script.scriptGroupExtentMembers(targets) {
 			script.s.ObjSetOwner(owner, target)
 		}
 	}
@@ -100,7 +83,7 @@ func isScriptObjectGroupOwnedBy_514630(vm noxscript.VM) int {
 		return 0
 	}
 	target := script.ScriptToObject(targetHandle)
-	for owner := range script.ownershipGroupMembers(owners) {
+	for owner := range script.scriptGroupExtentMembers(owners) {
 		if !target.HasOwner(owner) {
 			script.PushBool(false)
 			return 0
@@ -120,7 +103,7 @@ func isScriptObjectOwnedByAny_5146B0(vm noxscript.VM) int {
 		return 0
 	}
 	owner := script.ScriptToObject(ownerHandle)
-	for target := range script.ownershipGroupMembers(targets) {
+	for target := range script.scriptGroupExtentMembers(targets) {
 		if !target.HasOwner(owner) {
 			script.PushBool(false)
 			return 0
@@ -141,8 +124,8 @@ func isScriptObjectGroupOwnedByAny_514730(vm noxscript.VM) int {
 	if targets == nil || owners == nil {
 		return 0
 	}
-	for owner := range script.ownershipGroupMembers(owners) {
-		for target := range script.ownershipGroupMembers(targets) {
+	for owner := range script.scriptGroupExtentMembers(owners) {
+		for target := range script.scriptGroupExtentMembers(targets) {
 			if !target.HasOwner(owner) {
 				script.PushBool(false)
 				return 0

@@ -15,6 +15,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -104,9 +105,11 @@ func TestMonsterLookAtScript5125A0NativeCallerAndTrigger(t *testing.T) {
 				}
 				before := other.UpdateDataMonster().AIStack[0]
 				cosine, sine := server.SinCosDir(angle)
+				x := legacycrt.Add53TowardZero(float64(cosine)*10, float64(selected.WorldPosition.X))
+				y := legacycrt.Add53TowardZero(float64(sine)*10, float64(selected.WorldPosition.Y))
 				want := [4]uintptr{
-					uintptr(math.Float32bits(float32(float64(cosine)*10 + float64(selected.WorldPosition.X)))),
-					uintptr(math.Float32bits(float32(float64(sine)*10 + float64(selected.WorldPosition.Y)))), 0, 0,
+					uintptr(math.Float32bits(legacycrt.Float32TowardZero(x))),
+					uintptr(math.Float32bits(legacycrt.Float32TowardZero(y))),
 				}
 				if err := s.Server.NoxScriptVM.ReadScript(bytes.NewReader(monsterLookAtScript5125A0(t, handle, int32(direction)))); err != nil {
 					t.Fatal(err)

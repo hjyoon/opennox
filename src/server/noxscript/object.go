@@ -49,7 +49,6 @@ func init() {
 	Register(asm.BuiltinCreatureIdle, idleScriptObject_515800)
 	Register(asm.BuiltinWander, wanderScriptObject_512910)
 	Register(asm.BuiltinCreatureHunt, huntScriptObject_515780)
-	Register(asm.BuiltinCreateMover, nsCreateMover)
 	Register(asm.BuiltinIsLocked, nsIsLocked)
 	Register(asm.BuiltinUnlockDoor, nsUnlock)
 	Register(asm.BuiltinLockDoor, nsLock)
@@ -428,18 +427,6 @@ func wanderScriptObject_512910(vm VM) int {
 func huntScriptObject_515780(vm VM) int {
 	if unit := vm.PopObjectNS(); unit != nil {
 		unit.Hunt()
-	}
-	return 0
-}
-
-func nsCreateMover(s VM) int {
-	speed := s.PopF32()
-	wp := s.PopWaypointNS()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		s.PushHandleNS(obj.CreateMover(wp, speed))
-	} else {
-		s.PushHandleNS(nil)
 	}
 	return 0
 }

@@ -1107,23 +1107,12 @@ func (obj *Object) DestroyChat() {
 }
 
 func (obj *Object) CreateMover(wp ns4.WaypointObj, speed float32) *server.Object {
-	s := obj.getServer()
-	mv := s.NewObjectByTypeID("Mover")
-	if mv == nil {
+	if wp == nil {
 		return nil
 	}
-	s.CreateObjectAt(mv, nil, obj.Pos())
-	mv.HorizontalVelocity = types.Pointf{}
-
-	ud := mv.UpdateDataMover()
-	mv.SetMoverTarget(obj.SObj())
-	ud.StartWaypointIndex = int32(wp.WaypointScriptID())
-	ud.SpeedUnitsBits = speed
-	ud.MovementState = 0
-
-	asObjectS(mv).Enable(true)
-	s.Objs.AddToUpdatable(mv)
-	return mv
+	waypointIndex := int32(wp.WaypointScriptID())
+	speedUnits := server.X87TruncateSignedQwordLow_566DCC(float64(speed))
+	return obj.getServer().createScriptMover_5130E0(obj.SObj(), waypointIndex, speedUnits)
 }
 
 func (obj *Object) ZombieStayDown() {

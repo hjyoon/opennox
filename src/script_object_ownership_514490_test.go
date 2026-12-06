@@ -20,6 +20,11 @@ type classicScriptOwnershipFixture struct {
 
 func newClassicScriptOwnershipFixture(t *testing.T) *classicScriptOwnershipFixture {
 	t.Helper()
+	return newClassicScriptOwnershipFixtureWithSpareObjects(t, 0)
+}
+
+func newClassicScriptOwnershipFixtureWithSpareObjects(t *testing.T, spareObjects int) *classicScriptOwnershipFixture {
+	t.Helper()
 	engine := scriptNSRoamFlagServer515C80(t)
 	noxflags.ResetGame()
 	noxflags.SetGame(noxflags.GameHost)
@@ -42,7 +47,7 @@ func newClassicScriptOwnershipFixture(t *testing.T) *classicScriptOwnershipFixtu
 		{0x80000100, server.MapGroupObjects, "HighParent", []uint32{62}},
 		{0x80000101, server.MapGroupObjects, "HighTarget", []uint32{42}},
 	})
-	if !engine.Objs.InitHigh(8) {
+	if !engine.Objs.InitHigh(8 + spareObjects) {
 		t.Fatal("initialize ownership test object allocator")
 	}
 	t.Cleanup(engine.Objs.FreeObjects)

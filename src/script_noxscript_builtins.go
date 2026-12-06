@@ -65,6 +65,8 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinFrameTimerWithArg:    nsFrameTimerWithArg_512E10,
 	asm.BuiltinDamage:               nsDamage_512F80,
 	asm.BuiltinGroupDamage:          nsGroupDamage_513010,
+	asm.BuiltinCreateMover:          createScriptObjectMover_513070,
+	asm.BuiltinGroupCreateMover:     createScriptGroupMovers_513160,
 	asm.BuiltinWalk:                 walkScriptObjectToPosition_5140B0,
 	asm.BuiltinGroupWalk:            walkScriptGroupToPosition_514170,
 	asm.BuiltinCancelTimer:          nsCancelTimer_5141F0,

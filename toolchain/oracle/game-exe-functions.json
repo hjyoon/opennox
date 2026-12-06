@@ -21791,6 +21791,27 @@
       "purpose": "Pops the damage context and group index, resolves the attacking object and the raw group, and passes 00512FE0 to the object walker at 00502670 in group member order. PE32 file offset 0x113010."
     },
     {
+      "name": "createScriptObjectMover_513070",
+      "address": "0x00513070",
+      "size": 107,
+      "sha256": "fee477a6ae8dc490ac93a134e8f62f68f596a0bc1cc6cb7ed9cdeadf807b145e",
+      "purpose": "Pops speed and the raw waypoint index, resolves the target, narrows the x87 speed result and pushes the mover's script ID. PE32 file offset 0x113070."
+    },
+    {
+      "name": "createScriptMover_5130E0",
+      "address": "0x005130E0",
+      "size": 117,
+      "sha256": "675876fdf5ce8d6d8fcb2326a6de421f31628514f71808221fc7306b4bbd1bf5",
+      "purpose": "Allocates and places Mover, stores the target, waypoint index and signed speed word, clears the state byte and velocity, then enables and schedules it. PE32 file offset 0x1130E0."
+    },
+    {
+      "name": "createScriptGroupMovers_513160",
+      "address": "0x00513160",
+      "size": 83,
+      "sha256": "20b703f458570e956836ef69d24e2f18b43ab8a1c69b5a48ca5dfea15cf352f2",
+      "purpose": "Passes the raw waypoint index and converted speed by context to the 00502670 object-group walk. PE32 file offset 0x113160."
+    },
+    {
       "name": "nox_xxx_buffApplyTo_4FF380_call_5133A2",
       "address": "0x005133A2",
       "size": 5,
@@ -35723,6 +35744,20 @@
       "purpose": "Classic builtin slot 52 points to GroupDamage at 00513010. PE32 file offset 0x1C315C."
     },
     {
+      "name": "createScriptObjectMoverBuiltinPointer_5C3160",
+      "address": "0x005C3160",
+      "size": 4,
+      "sha256": "05185cf0a9528c8c7b2709877f993326ed333e337ad979400b38110fd67fa174",
+      "purpose": "Classic builtin slot 53 points to 00513070. PE32 file offset 0x1C3160."
+    },
+    {
+      "name": "createScriptGroupMoversBuiltinPointer_5C3164",
+      "address": "0x005C3164",
+      "size": 4,
+      "sha256": "714f9ae5257ef20d07a1cfa813c4b2af3a9013c31a74091b157e301f13b63fbe",
+      "purpose": "Classic builtin slot 54 points to 00513160. PE32 file offset 0x1C3164."
+    },
+    {
       "name": "objectBuiltinDispatchEntry_5C317C",
       "address": "0x005C317C",
       "size": 4,
@@ -36113,6 +36148,13 @@
       "size": 3,
       "sha256": "8346c482354e2aa8efdf29fce7f28cf59a13ed3b688aec6b3414a5755740061b",
       "purpose": "NUL-terminated %f format used by the classic numeric string builtin. PE32 file offset 0x1C34E4."
+    },
+    {
+      "name": "scriptMoverTypeName_5C34E8",
+      "address": "0x005C34E8",
+      "size": 6,
+      "sha256": "f3e70ff07347f9234f5f43960bfed20f7603b83d2c115aba3dc40fc7f472c4cd",
+      "purpose": "NUL-terminated Mover object type name referenced by 005130E1. PE32 file offset 0x1C34E8."
     },
     {
       "name": "quest_generator_type_mapping_table",

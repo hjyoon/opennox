@@ -9,7 +9,6 @@ import (
 
 func init() {
 	Register(asm.BuiltinObjectGroup, lookupObjectGroupHandle_514940)
-	Register(asm.BuiltinGroupCreateMover, nsGroupCreateMover)
 	Register(asm.BuiltinGroupEnchant, nsGroupEnchant)
 	Register(asm.BuiltinGroupAwardSpell, nsGroupAwardSpell)
 }
@@ -19,16 +18,6 @@ func init() {
 func lookupObjectGroupHandle_514940(vm VM) int {
 	groupName := popQualifiedScriptName(vm)
 	vm.PushHandleNS(vm.NoxScript().ObjectGroup(groupName))
-	return 0
-}
-
-func nsGroupCreateMover(s VM) int {
-	speed := s.PopF32()
-	wp := s.PopWaypointNS()
-	g := s.PopObjGroupNS()
-	if g != nil {
-		g.CreateMover(wp, speed)
-	}
 	return 0
 }
 

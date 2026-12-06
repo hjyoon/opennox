@@ -9,10 +9,6 @@ import (
 
 func init() {
 	Register(asm.BuiltinObjectGroup, lookupObjectGroupHandle_514940)
-	Register(asm.BuiltinGroupSetOwner, nsGroupSetOwner)
-	Register(asm.BuiltinGroupSetOwners, nsGroupSetOwners)
-	Register(asm.BuiltinGroupIsOwnedBy, nsGroupIsOwnedBy)
-	Register(asm.BuiltinGroupIsOwnedByAny, nsGroupIsOwnedByAny)
 	Register(asm.BuiltinGroupLookAtDirection, nsGroupLookAtDirection)
 	Register(asm.BuiltinGroupWander, nsGroupWander)
 	Register(asm.BuiltinCreatureGroupIdle, nsGroupIdle)
@@ -41,46 +37,6 @@ func init() {
 func lookupObjectGroupHandle_514940(vm VM) int {
 	groupName := popQualifiedScriptName(vm)
 	vm.PushHandleNS(vm.NoxScript().ObjectGroup(groupName))
-	return 0
-}
-
-func nsGroupSetOwner(s VM) int {
-	g := s.PopObjGroupNS()
-	owner := s.PopObjectNS()
-	if g != nil {
-		g.SetOwner(owner)
-	}
-	return 0
-}
-
-func nsGroupSetOwners(s VM) int {
-	g := s.PopObjGroupNS()
-	owners := s.PopObjGroupNS()
-	if g != nil {
-		g.SetOwners(owners)
-	}
-	return 0
-}
-
-func nsGroupIsOwnedBy(s VM) int {
-	g := s.PopObjGroupNS()
-	obj := s.PopObjectNS()
-	if g != nil {
-		s.PushBool(g.HasOwner(obj))
-	} else {
-		s.PushBool(false)
-	}
-	return 0
-}
-
-func nsGroupIsOwnedByAny(s VM) int {
-	owners := s.PopObjGroupNS()
-	g := s.PopObjGroupNS()
-	if g != nil {
-		s.PushBool(g.HasOwnerIn(owners))
-	} else {
-		s.PushBool(false)
-	}
 	return 0
 }
 

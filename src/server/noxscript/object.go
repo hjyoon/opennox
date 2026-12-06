@@ -45,11 +45,6 @@ func init() {
 	Register(asm.BuiltinFrozen, nsFreeze)
 	Register(asm.BuiltinPickup, nsPickup)
 	Register(asm.BuiltinDrop, nsDrop)
-	Register(asm.BuiltinIsOwnedBy, nsIsOwnedBy)
-	Register(asm.BuiltinClearOwner, nsClearOwner)
-	Register(asm.BuiltinSetOwner, nsSetOwner)
-	Register(asm.BuiltinSetOwners, nsSetOwners)
-	Register(asm.BuiltinIsOwnedByAny, nsIsOwnedByAny)
 	Register(asm.BuiltinGoBackHome, nsReturn)
 	Register(asm.BuiltinCreatureIdle, nsIdle)
 	Register(asm.BuiltinWander, nsWander)
@@ -411,53 +406,6 @@ func nsDrop(s VM) int {
 	holder := s.PopObjectNS()
 	if holder != nil {
 		s.PushBool(holder.Drop(item))
-	} else {
-		s.PushBool(false)
-	}
-	return 0
-}
-
-func nsIsOwnedBy(s VM) int {
-	owner := s.PopObjectNS()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		s.PushBool(obj.HasOwner(owner))
-	} else {
-		s.PushBool(false)
-	}
-	return 0
-}
-
-func nsClearOwner(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.SetOwner(nil)
-	}
-	return 0
-}
-
-func nsSetOwner(s VM) int {
-	obj := s.PopObjectNS()
-	owner := s.PopObjectNS()
-	if obj != nil {
-		obj.SetOwner(owner)
-	}
-	return 0
-}
-
-func nsSetOwners(s VM) int {
-	obj := s.PopObjectNS()
-	g := s.PopObjGroupNS()
-	if obj != nil {
-		obj.SetOwners(g)
-	}
-	return 0
-}
-
-func nsIsOwnedByAny(s VM) int {
-	g := s.PopObjGroupNS()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		s.PushBool(obj.HasOwnerIn(g))
 	} else {
 		s.PushBool(false)
 	}

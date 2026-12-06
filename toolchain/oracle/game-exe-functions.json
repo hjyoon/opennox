@@ -21840,6 +21840,69 @@
       "purpose": "the exact decoded direct rel32 call at 00513D5F targeting spell buff removal at 004FF5B0"
     },
     {
+      "name": "setScriptObjectOwner_514490",
+      "address": "0x00514490",
+      "size": 43,
+      "sha256": "5a55805dea7b1267264962e8d3ff50fcc90e845951628cd236037ee0ef6815e4",
+      "purpose": "Resolves the prospective parent before the target and passes both to 004EC290, including null handles. PE32 file offset 0x114490."
+    },
+    {
+      "name": "setScriptObjectGroupOwner_5144C0",
+      "address": "0x005144C0",
+      "size": 79,
+      "sha256": "0b3cc065f492723402625bd119e7dcccd73b99f164c94709b1dd6e0ea5813dbb",
+      "purpose": "Resolves a parent and the raw target group, then assigns the parent to each live object resolved from a direct item extent. PE32 file offset 0x1144C0."
+    },
+    {
+      "name": "setScriptObjectOwners_514510",
+      "address": "0x00514510",
+      "size": 84,
+      "sha256": "37223ce0d6778f986b7e312356be18071e2dd05e7ccd4d7da504cd74ba44810d",
+      "purpose": "Resolves the raw parent group first and assigns its live direct members to the target in record order. PE32 file offset 0x114510."
+    },
+    {
+      "name": "setScriptObjectGroupOwners_514570",
+      "address": "0x00514570",
+      "size": 120,
+      "sha256": "3917ad418b68220dfef4d38c05bde9ac3bd542915ea7d1075e662cca5900bcc4",
+      "purpose": "Walks the resolved parent group's direct items in the outer loop and the target group's direct items in the inner loop. PE32 file offset 0x114570."
+    },
+    {
+      "name": "isScriptObjectOwnedBy_5145F0",
+      "address": "0x005145F0",
+      "size": 51,
+      "sha256": "568d176ac6cf38b64d0e64e10837d1397e359fdc83740df99950cc6b774c56fc",
+      "purpose": "Resolves both script object handles and pushes the result from the owner-chain predicate at 004EC4F0. PE32 file offset 0x1145F0."
+    },
+    {
+      "name": "isScriptObjectGroupOwnedBy_514630",
+      "address": "0x00514630",
+      "size": 126,
+      "sha256": "1a7c59bc62d916b165df7c108ad5054a894f7ab9914272832021a96840b41008",
+      "purpose": "Checks that every resolved direct member of the raw group belongs to the subject's chain. An absent group returns before pushing. PE32 file offset 0x114630."
+    },
+    {
+      "name": "isScriptObjectOwnedByAny_5146B0",
+      "address": "0x005146B0",
+      "size": 124,
+      "sha256": "a5722363cf88d16f4d43106f563d16bf2a0f8fe2ee6fd50e403abb802f63e99f",
+      "purpose": "Checks that every live direct member of the raw group has the supplied object in its owner chain. An absent group returns before pushing. PE32 file offset 0x1146B0."
+    },
+    {
+      "name": "isScriptObjectGroupOwnedByAny_514730",
+      "address": "0x00514730",
+      "size": 162,
+      "sha256": "dedfedf7c2dce0989bdd9d8abb11072ed63f18b8727f7d903043277fa76887ca",
+      "purpose": "Visits each parent and target pair using the raw groups and pushes zero on the first failing chain predicate. An absent group returns before pushing. PE32 file offset 0x114730."
+    },
+    {
+      "name": "clearScriptObjectOwner_5147E0",
+      "address": "0x005147E0",
+      "size": 23,
+      "sha256": "334bfa03eba39c1f0f3976e94ed049ec471627bec1c65b222fe7d7ac810c6626",
+      "purpose": "Resolves a script object handle and calls 004EC300 to clear its owner. PE32 file offset 0x1147E0."
+    },
+    {
       "name": "lookupWaypointHandle_514800",
       "address": "0x00514800",
       "size": 145,
@@ -35329,6 +35392,69 @@
       "size": 4,
       "sha256": "0418a67c9202df5911435237a889104af05699da1834e6a6c0f8c842992f896e",
       "purpose": "Function pointer for classic script builtin 99. PE32 file offset 0x1C3218."
+    },
+    {
+      "name": "setScriptObjectOwnerBuiltinPointer_5C3220",
+      "address": "0x005C3220",
+      "size": 4,
+      "sha256": "122e8888ca407f7acf0fdbf0587288f1056890cc35b4f5dc8668d779b34bd159",
+      "purpose": "Classic builtin slot 101 points to 00514490. PE32 file offset 0x1C3220."
+    },
+    {
+      "name": "setScriptObjectGroupOwnerBuiltinPointer_5C3224",
+      "address": "0x005C3224",
+      "size": 4,
+      "sha256": "8c0dfd7078bf4277088b86ab1d5c3ab5b73b4c954babbb86f2655f2f56c3c326",
+      "purpose": "Classic builtin slot 102 points to 005144C0. PE32 file offset 0x1C3224."
+    },
+    {
+      "name": "setScriptObjectOwnersBuiltinPointer_5C3228",
+      "address": "0x005C3228",
+      "size": 4,
+      "sha256": "eb7fb8a070d99ca6c3fc18c16e35e52b4ae237604badb8796bb7caf2583edf7e",
+      "purpose": "Classic builtin slot 103 points to 00514510. PE32 file offset 0x1C3228."
+    },
+    {
+      "name": "setScriptObjectGroupOwnersBuiltinPointer_5C322C",
+      "address": "0x005C322C",
+      "size": 4,
+      "sha256": "38e157b6447e01a3ed1076cdb60f83178f8619c59d69a5a9af1c496ce6ea96fb",
+      "purpose": "Classic builtin slot 104 points to 00514570. PE32 file offset 0x1C322C."
+    },
+    {
+      "name": "isScriptObjectOwnedByBuiltinPointer_5C3230",
+      "address": "0x005C3230",
+      "size": 4,
+      "sha256": "f4bbccd85f2e9f331d14bb3569ca38dccfe52b9313d12bfa374d3915ce4ea41f",
+      "purpose": "Classic builtin slot 105 points to 005145F0. PE32 file offset 0x1C3230."
+    },
+    {
+      "name": "isScriptObjectGroupOwnedByBuiltinPointer_5C3234",
+      "address": "0x005C3234",
+      "size": 4,
+      "sha256": "4378d837477a172334645bf58b07e58462d88876a7ddadf6845706862a580b55",
+      "purpose": "Classic builtin slot 106 points to 00514630. PE32 file offset 0x1C3234."
+    },
+    {
+      "name": "isScriptObjectOwnedByAnyBuiltinPointer_5C3238",
+      "address": "0x005C3238",
+      "size": 4,
+      "sha256": "fe74c28c2cf6eb8f05036fdcfcd111c311ce7e862058106f45b7a85dc51be449",
+      "purpose": "Classic builtin slot 107 points to 005146B0. PE32 file offset 0x1C3238."
+    },
+    {
+      "name": "isScriptObjectGroupOwnedByAnyBuiltinPointer_5C323C",
+      "address": "0x005C323C",
+      "size": 4,
+      "sha256": "080f21eb70e1616973b403374a523dbe7b2e2cac8c72c6c40345368a57f3a22d",
+      "purpose": "Classic builtin slot 108 points to 00514730. PE32 file offset 0x1C323C."
+    },
+    {
+      "name": "clearScriptObjectOwnerBuiltinPointer_5C3240",
+      "address": "0x005C3240",
+      "size": 4,
+      "sha256": "6a1f18afcb645e2f83db036b188cce71abc8e70e3de94a52b361e47251542b3b",
+      "purpose": "Classic builtin slot 109 points to 005147E0. PE32 file offset 0x1C3240."
     },
     {
       "name": "lookupWaypointHandleBuiltinPointer_5C3244",

@@ -3143,6 +3143,97 @@
       "purpose": "the exact ten NOP bytes separating the capability BYTE getter from the next function"
     },
     {
+      "name": "shadeFloorPixelsMMX_480290",
+      "address": "0x00480290",
+      "size": 781,
+      "sha256": "5619ff4a13a9ca51a69fe7e36a18975e5abea3caaf785b69b5a1df3005dec985",
+      "purpose": "Shades RGB555 pixels using the high byte of each light coefficient and advances the gradient across span blocks. The PE32 routine uses four-pixel loads around source wraps. PE32 file offset 0x080290."
+    },
+    {
+      "name": "drawTexturedFloorSpan_480950",
+      "address": "0x00480950",
+      "size": 649,
+      "sha256": "9db63dd3121490beaa028936a196fe9ffb1cf7eeecee03a7b107b7b53350f4b2",
+      "purpose": "Tests the unwrapped starting coordinate against the floor cache bounds. Applies the physical wrap, selects plain copying or MMX shading and advances across light cells. PE32 file offset 0x080950."
+    },
+    {
+      "name": "checkMMXFloorSpanStart_480970",
+      "address": "0x00480970",
+      "size": 36,
+      "sha256": "30935aee02ac497112f537ade9c896a1554ac60e4689df2975d1254abe933c90",
+      "purpose": "Subtracts the floor buffer world origin then compares X and Y against the cached dimensions. A span whose first pixel lies outside those bounds is skipped. PE32 file offset 0x080970."
+    },
+    {
+      "name": "drawTexturedFloorSpanScalar_480BE0",
+      "address": "0x00480BE0",
+      "size": 774,
+      "sha256": "fdfab40c39ea98abb96bd7f3ef90280c72d473a4ce288a11914df10b2b6590e8",
+      "purpose": "Maps the source onto the terrain ring and copies the span or shades it using the full light coefficients. PE32 file offset 0x080BE0."
+    },
+    {
+      "name": "updateFloorLightRamp_4814F0",
+      "address": "0x004814F0",
+      "size": 227,
+      "sha256": "529aca1f2537d38405a5a5885c27cc66cbd3b711d050e0e4d057ff301e481181",
+      "purpose": "Interprets the grid column and row, interpolates 23 RGB entries between the two vertical endpoints and records the row for that column. PE32 file offset 0x0814F0."
+    },
+    {
+      "name": "drawFloor_481C20",
+      "address": "0x00481C20",
+      "size": 159,
+      "sha256": "a6d6cf604e4ee7f22dc2d1299aea4b946d2fbb277bbb90c84f575a920435716e",
+      "purpose": "Advances the stamp pass, calculates the viewport's screen-to-world offset and handles transitions between required and preferred floor textures before refreshing the terrain cache. PE32 file offset 0x081C20."
+    },
+    {
+      "name": "stampSpritesBeforeFloorComposite_48217F",
+      "address": "0x0048217F",
+      "size": 39,
+      "sha256": "b25702dfaaf867e64c3be6b0aadb386b9cc1c518ef5dfd359c1ea290fe40885e",
+      "purpose": "Calls the pre-floor drawable pass at 004745F0 before testing the floor texture flag at 005ACD4C. PE32 file offset 0x08217F."
+    },
+    {
+      "name": "drawSolidFloor_4821A6",
+      "address": "0x004821A6",
+      "size": 351,
+      "sha256": "3abe3c0e22e59f06e6a6978ed39e07a907367b5a2c6cfe1a0192ec6993b0a1a4",
+      "purpose": "Traverses the visible scanline crossings as left and right pairs and copies the corresponding terrain spans into the screen rows. PE32 file offset 0x0821A6."
+    },
+    {
+      "name": "floorSpanSourcePixel_482206",
+      "address": "0x00482206",
+      "size": 84,
+      "sha256": "1bb2b8c8ed3b53ef084ab24ee8e0e5c750a1b9f761eb4774b7ab856d5936072a",
+      "purpose": "Uses the world origin, physical wrap offsets and row stride to find the first source pixel and subtracts the ring length when needed. PE32 file offset 0x082206."
+    },
+    {
+      "name": "copyFloorSpan_48225A",
+      "address": "0x0048225A",
+      "size": 124,
+      "sha256": "6eddac341ed49458676a12b68767faa353b5632b11c5ebcb13d8160e94aab5d0",
+      "purpose": "Copies one contiguous span or copies through the source end and then resumes at the ring start. PE32 file offset 0x08225A."
+    },
+    {
+      "name": "drawTexturedFloor_482305",
+      "address": "0x00482305",
+      "size": 611,
+      "sha256": "58d98efb1cb64e717c59cb4fb9ee9ffa21b7ad2e41f778294ac9dad866e0f15a",
+      "purpose": "Traverses the visible scanline pairs, updates light-cell ramps before shading and duplicates alternating rows in the low-resolution mode. PE32 file offset 0x082305."
+    },
+    {
+      "name": "copyLowResolutionFloorRow_48238A",
+      "address": "0x0048238A",
+      "size": 153,
+      "sha256": "3d85154fc4409a6b8b4b88770aef0aa382d28cfdd39dbfd7419a8d8047fd5694",
+      "purpose": "Updates the vertical light cell at the boundary and copies each visible span from the preceding destination row when low-detail floors reuse the row. PE32 file offset 0x08238A."
+    },
+    {
+      "name": "drawVisibleTexturedFloorSpans_482423",
+      "address": "0x00482423",
+      "size": 251,
+      "sha256": "c269a3af024a4734a21358480021be9db8a7456692c7837acadcfde89232b139",
+      "purpose": "Computes a visible span's world start and light-cell column. Refreshes the required ramps unless soft lighting is off, then calls the selected textured span renderer. PE32 file offset 0x082423."
+    },
+    {
       "name": "original_color_light_direction_484C00",
       "address": "0x00484C00",
       "size": 48,
@@ -25800,6 +25891,13 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "One original NOP separating height reporting from004D90E0; excluded from body execution coverage."
+    },
+    {
+      "name": "initFloorRasterTables_485F80",
+      "address": "0x00485F80",
+      "size": 212,
+      "sha256": "74659b912a29649756827010f459e9a9f3a58c87880650ff259b2def07e25079",
+      "purpose": "Fills the three terrain-row shape tables and signed light gradient steps. Explicitly clears the step at 00852D98. PE32 file offset 0x085F80."
     },
     {
       "name": "original_complete_timer_percentage_486640",

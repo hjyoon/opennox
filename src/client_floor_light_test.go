@@ -5,6 +5,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/opennox/libs/noximage"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -75,7 +76,7 @@ func TestFloorLightRampFollowsCurrentEndpoints(t *testing.T) {
 	checkRamp := func(y int) {
 		t.Helper()
 		top, bottom := c.tiles.lightGrid_853BC0[col][y], c.tiles.lightGrid_853BC0[col][y+1]
-		c.updateFloorLightRamp(image.Pt(col, y))
+		c.updateFloorLightRamp_4814F0(image.Pt(col, y))
 		got := &c.tiles.floorLightRamps_84EB20[col]
 		if got.row != y {
 			t.Fatalf("ramp is tagged with row %d, want %d", got.row, y)
@@ -103,6 +104,49 @@ func TestFloorLightRampFollowsCurrentEndpoints(t *testing.T) {
 	checkRamp(row)
 	c.tiles.resetLightGrid(noxrender.RGB{R: 5 << 16, B: 90 << 16})
 	checkRamp(row)
+}
+
+func TestSolidFloorScanlineAcrossBufferWrap(t *testing.T) {
+	worldX, worldY := legacy.FloorBufferWorldX_973CB8(), legacy.FloorBufferWorldY_973CBC()
+	wrapX, wrapY := legacy.FloorBufferWrapX_973CC8(), legacy.FloorBufferWrapY_973CCC()
+	oldPixels := noxPixBuffer.img
+	t.Cleanup(func() {
+		legacy.SetFloorBufferWorldX_973CB8(worldX)
+		legacy.SetFloorBufferWorldY_973CBC(worldY)
+		legacy.SetFloorBufferWrapX_973CC8(wrapX)
+		legacy.SetFloorBufferWrapY_973CCC(wrapY)
+		noxPixBuffer.img = oldPixels
+	})
+	legacy.SetFloorBufferWorldX_973CB8(0)
+	legacy.SetFloorBufferWorldY_973CBC(0)
+	legacy.SetFloorBufferWrapX_973CC8(5)
+	legacy.SetFloorBufferWrapY_973CCC(0)
+
+	const untouched uint16 = 0xdead
+	canvas := noximage.NewImage16(image.Rect(0, 0, 8, 3))
+	for i := range canvas.Pix {
+		canvas.Pix[i] = untouched
+	}
+	noxPixBuffer.img = canvas
+	var c Client
+	c.tiles.floorBufferByteStride_973CA8 = 16
+	c.tiles.floorPixels = []uint16{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}
+	c.tiles.sightFirstScanline_9569EC, c.tiles.sightLastScanline_973A20 = 1, 2
+	c.tiles.sightScanlineCrossingCounts_956A00[1] = 2
+	c.tiles.sightScanlineCrossings_957820[1].crossingX = [sightCrossingsPerRow]int{1, 6}
+
+	c.drawSolidFloor_4821A6(image.Point{})
+	want := []uint16{untouched, 15, 16, 1, 2, 3, untouched, untouched}
+	if got := canvas.Row(1); !slices.Equal(got, want) {
+		t.Fatalf("wrapped floor row = %04x, want %04x", got, want)
+	}
+	for _, row := range []int{0, 2} {
+		for _, pixel := range canvas.Row(row) {
+			if pixel != untouched {
+				t.Fatalf("changed pixel outside the visible floor at row %d", row)
+			}
+		}
+	}
 }
 
 func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
@@ -147,7 +191,7 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 			legacy.SetFloorBufferWorldX_973CB8(firstX - tc.offset)
 			out := make([]uint16, len(tc.pixels)+2)
 			out[0], out[len(out)-1] = sentinel, sentinel
-			cell := c.drawTexturedFloorSpan_481C20(image.Pt(firstX, 0), 0, row, len(tc.pixels), ^uint32(0), out[1:])
+			cell := c.drawTexturedFloorSpan_480950(image.Pt(firstX, 0), 0, row, len(tc.pixels), ^uint32(0), out[1:])
 			if cell != tc.cell || !slices.Equal(out[1:len(out)-1], tc.pixels) {
 				t.Fatalf("lit pixels %04x in cell %d, want %04x in cell %d", out[1:len(out)-1], cell, tc.pixels, tc.cell)
 			}
@@ -165,7 +209,7 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 			c.tiles.floorLightRamps_84EB20[i].colors[row] = light
 		}
 		out := make([]uint16, 11)
-		if cell := c.drawTexturedFloorSpan_481C20(image.Pt(firstX, 0), 0, row, len(out), ^uint32(0), out); cell != 1 {
+		if cell := c.drawTexturedFloorSpan_480950(image.Pt(firstX, 0), 0, row, len(out), ^uint32(0), out); cell != 1 {
 			t.Fatalf("ended in cell %d, want 1", cell)
 		}
 		for i, got := range out {
@@ -199,7 +243,11 @@ func TestFloorLightPixelsMatchGAMEEXERenderModes(t *testing.T) {
 	noxflags.UnsetEngine(noxflags.EngineNoSoftLights)
 
 	var c Client
+	c.tiles.floorLightChannelSteps_8529A0[254] = -1
 	c.initFloorRasterTables_485F80()
+	if got := c.tiles.floorLightChannelSteps_8529A0[254]; got != 0 {
+		t.Fatalf("floor light step at original address 0x852D98 = %d, want 0", got)
+	}
 	// RGB grid at (1135, 866) in the original arena lighting fixture.
 	pos := image.Pt(1135, 866)
 	c.tiles.lightGridOriginX_85B7C8, c.tiles.lightGridOriginY_85B7CC = 725, 633
@@ -211,11 +259,14 @@ func TestFloorLightPixelsMatchGAMEEXERenderModes(t *testing.T) {
 		col := 17 + i
 		c.tiles.lightGrid_853BC0[col][10] = light.top
 		c.tiles.lightGrid_853BC0[col][11] = light.bottom
-		c.updateFloorLightRamp(image.Pt(col, 10))
+		c.updateFloorLightRamp_4814F0(image.Pt(col, 10))
 	}
 	for i := range 16 {
 		c.tiles.floorPixels = append(c.tiles.floorPixels, uint16((i&31)<<10|((3*i+8)&31)<<5|(17*i+9)&31))
 	}
+	c.tiles.floorBufferPixelWidth_973CA4 = len(c.tiles.floorPixels)
+	c.tiles.floorBufferPixelHeight_973CAC = 1
+	c.tiles.floorBufferByteStride_973CA8 = 2 * c.tiles.floorBufferPixelWidth_973CA4
 	legacy.SetFloorBufferWorldX_973CB8(pos.X)
 	legacy.SetFloorBufferWorldY_973CBC(pos.Y)
 	legacy.SetFloorBufferWrapX_973CC8(0)
@@ -231,11 +282,29 @@ func TestFloorLightPixelsMatchGAMEEXERenderModes(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			*disableMMX = tc.disableMMX
+			mask := floorLightCoefficientMask_430D40()
 			var got [16]uint16
-			cell := c.drawTexturedFloorSpan_481C20(pos, 17, 3, len(got), floorLightCoefficientMask_430D40(), got[:])
+			cell := c.drawTexturedFloorSpan_480950(pos, 17, 3, len(got), mask, got[:])
 			if cell != 18 || got != tc.pixels {
 				t.Fatalf("cell %d, pixels %04x, want cell 18, pixels %04x", cell, got, tc.pixels)
 			}
+			t.Run("span starts at the right edge", func(t *testing.T) {
+				legacy.SetFloorBufferWorldX_973CB8(pos.X - c.tiles.floorBufferPixelWidth_973CA4)
+				t.Cleanup(func() { legacy.SetFloorBufferWorldX_973CB8(pos.X) })
+				var untouched [16]uint16
+				for i := range untouched {
+					untouched[i] = 0xdead
+				}
+				got := untouched
+				cell := c.drawTexturedFloorSpan_480950(pos, 17, 3, len(got), mask, got[:])
+				wantCell, want := 18, tc.pixels
+				if tc.disableMMX == 0 {
+					wantCell, want = 17, untouched
+				}
+				if cell != wantCell || got != want {
+					t.Fatalf("cell %d, pixels %04x, want cell %d, pixels %04x", cell, got, wantCell, want)
+				}
+			})
 		})
 	}
 }

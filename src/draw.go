@@ -396,7 +396,9 @@ func (c *Client) SampleWorldLight_469920(p image.Point) []uint32 {
 	return dst
 }
 
-func (c *Client) updateFloorLightRamp(cell image.Point) {
+// updateFloorLightRamp_4814F0 interpolates the 23 RGB values between adjacent
+// grid rows. GAME.EXE PE32 file offset 0x0814F0.
+func (c *Client) updateFloorLightRamp_4814F0(cell image.Point) {
 	topLight := c.tiles.lightGrid_853BC0[cell.X][cell.Y]
 	bottomLight := c.tiles.lightGrid_853BC0[cell.X][cell.Y+1]
 	ramp := &c.tiles.floorLightRamps_84EB20[cell.X]
@@ -459,7 +461,7 @@ func (c *Client) initFloorRasterTables_485F80() {
 	for i := 0; i < 253; i++ {
 		c.tiles.floorLightChannelSteps_8529A0[i] = ((i - 253) * 256) / 22
 	}
-	c.tiles.floorLightChannelSteps_8529A0[256] = 0
+	c.tiles.floorLightChannelSteps_8529A0[254] = 0 // GAME.EXE writes zero to 0x852D98 at PE32 file offset 0x08601C.
 	for i := 0; i < 256; i++ {
 		c.tiles.floorLightChannelSteps_8529A0[255+i] = (i * 256) / 22
 	}

@@ -910,25 +910,28 @@ func (c *Client) accumulateLightCell_4695E0(column, row int, lightColor noxrende
 	c.tiles.dirtyLightCols[column] = true
 }
 
-func (c *Client) drawFloor_481C20(vp *noxrender.Viewport) {
+// drawFloor_481C20 prepares the terrain cache and stamps drawable pixels
+// before compositing the visible floor. GAME.EXE PE32 file offset 0x081C20.
+func (c *Client) drawFloor_481C20(viewport *noxrender.Viewport) {
 	legacy.AdvanceFloorStampPass_5ACD44()
-	worldOrigin := vp.ToWorldPos(image.Pt(0, 0))
+	worldOrigin := viewport.ToWorldPos(image.Pt(0, 0))
 	if !texturedFloors_5ACD4C && legacy.FloorTexturesRequired_6F7A58() == 1 {
 		texturedFloorPreference_5ACD50 = false
 		texturedFloors_5ACD4C = true
 		selectFloorDrawFunctions_481420()
 	}
-	if legacy.FloorTexturesRequired_6F7A58() == 1 && !texturedFloorPreference_5ACD50 && c.srv.Frame()%30 == 0 && legacy.VisibleFloorRequiresTextures_482570(vp) == 0 {
+	if legacy.FloorTexturesRequired_6F7A58() == 1 && !texturedFloorPreference_5ACD50 && c.srv.Frame()%30 == 0 && legacy.VisibleFloorRequiresTextures_482570(viewport) == 0 {
 		legacy.SetFloorTexturesRequired_6F7A58(0)
 		texturedFloors_5ACD4C = texturedFloorPreference_5ACD50
 		selectFloorDrawFunctions_481420()
 	}
-	legacy.BeginFloorFrame(vp)
+	legacy.BeginFloorFrame(viewport)
 	defer legacy.EndFloorFrame()
+	c.drawPreFloorSprites_4745F0(viewport)
 	if texturedFloors_5ACD4C {
-		c.drawTexturedFloor_481C20(vp, worldOrigin)
+		c.drawTexturedFloor_482305(worldOrigin)
 	} else {
-		c.drawSolidFloor_481C20(vp, worldOrigin)
+		c.drawSolidFloor_4821A6(worldOrigin)
 	}
 }
 
@@ -1220,111 +1223,72 @@ func (c *Client) clipWallSegmentAcrossRows_4C4427(segmentStart, segmentEnd image
 	return 1
 }
 
-func (c *Client) drawSolidFloor_481C20(vp *noxrender.Viewport, worldOrigin image.Point) {
-	c.drawPreFloorSprites_4745F0(vp)
-	screenY := c.tiles.sightFirstScanline_9569EC
-	if screenY >= c.tiles.sightLastScanline_973A20 {
-		return
-	}
-	worldY := worldOrigin.Y + screenY
-	scanlines := c.tiles.sightScanlineCrossings_957820[screenY:]
-	for screenY < c.tiles.sightLastScanline_973A20 {
-		it := scanlines[0].crossingX[:]
+// drawSolidFloor_4821A6 copies the visible spans from the terrain ring.
+// GAME.EXE PE32 file offset 0x0821A6.
+func (c *Client) drawSolidFloor_4821A6(worldOrigin image.Point) {
+	screenToFloorBuffer := worldOrigin.Sub(image.Pt(legacy.FloorBufferWorldX_973CB8(), legacy.FloorBufferWorldY_973CBC()))
+	for screenY := c.tiles.sightFirstScanline_9569EC; screenY < c.tiles.sightLastScanline_973A20; screenY++ {
+		crossings := &c.tiles.sightScanlineCrossings_957820[screenY].crossingX
 		crossingCount := c.tiles.sightScanlineCrossingCounts_956A00[screenY]
-		pixrow := noxPixBuffer.img.Row(screenY)
-		if crossingCount > 0 {
-			for j := (crossingCount + 1) / 2; j != 0; j-- {
-				spanLeft := it[0]
-				sz := it[1] - it[0]
-				it = it[2:]
-				sourceIndex := (c.tiles.floorBufferByteStride_973CA8/2)*(worldY+int(legacy.FloorBufferWrapY_973CCC())-int(legacy.FloorBufferWorldY_973CBC())) + (spanLeft + worldOrigin.X + int(legacy.FloorBufferWrapX_973CC8()) - int(legacy.FloorBufferWorldX_973CB8()))
-				if sourceIndex >= len(c.tiles.floorPixels) {
-					sourceIndex -= len(c.tiles.floorPixels)
-				}
-				src := c.tiles.floorPixels[sourceIndex:]
-				dst := pixrow[spanLeft:]
-				if sz < len(c.tiles.floorPixels) {
-					copy(dst[:sz], src[:sz])
-				} else {
-					beforeWrap := len(c.tiles.floorPixels) - sourceIndex
-					copy(dst[:beforeWrap], src[:beforeWrap])
-					src = c.tiles.floorPixels[:]
-					afterWrap := sz - beforeWrap
-					copy(dst[beforeWrap:beforeWrap+afterWrap], src[:afterWrap])
-				}
-			}
+		destinationRow := noxPixBuffer.img.Row(screenY)
+		for crossing := 0; crossing < crossingCount; crossing += 2 {
+			spanLeft, spanRight := crossings[crossing], crossings[crossing+1]
+			bufferPosition := screenToFloorBuffer.Add(image.Pt(spanLeft, screenY))
+			sourcePixel := c.tiles.floorSpanSourcePixel_482206(bufferPosition)
+			c.tiles.copyFloorSpan_48225A(destinationRow[spanLeft:spanRight], sourcePixel)
 		}
-		screenY++
-		scanlines = scanlines[1:]
-		worldY++
 	}
 }
 
-func (c *Client) drawTexturedFloor_481C20(vp *noxrender.Viewport, worldOrigin image.Point) {
-	r := c.r
-
+// drawTexturedFloor_482305 composites lit spans and duplicates the preceding
+// row on alternate low-resolution rows. GAME.EXE PE32 file offset 0x082305.
+func (c *Client) drawTexturedFloor_482305(worldOrigin image.Point) {
 	firstRow := c.tiles.sightFirstScanline_9569EC
 	lastRow := c.tiles.sightLastScanline_973A20
 	lightOriginX := c.tiles.lightGridOriginX_85B7C8
 	lightOriginY := c.tiles.lightGridOriginY_85B7CC
-	var worldPixel image.Point
-	worldPixel.Y = worldOrigin.Y + firstRow
-	c.drawPreFloorSprites_4745F0(vp)
+	worldPixel := image.Pt(0, worldOrigin.Y+firstRow)
 	softLights := !noxflags.HasEngine(noxflags.EngineNoSoftLights)
 	lightMask := floorLightCoefficientMask_430D40()
 	if softLights {
-		for i := range c.tiles.floorLightRamps_84EB20 {
-			c.tiles.floorLightRamps_84EB20[i].row = -1
+		for column := range c.tiles.floorLightRamps_84EB20 {
+			c.tiles.floorLightRamps_84EB20[column].row = -1
 		}
 	}
-	var lightCell image.Point
-	lightCell.Y = (worldPixel.Y - lightOriginY) / common.GridStep
-	rowInLightCell := worldPixel.Y - common.GridStep*lightCell.Y - lightOriginY
-	pix := r.PixBuffer()
+	lightRow := (worldPixel.Y - lightOriginY) / common.GridStep
+	rowInLightCell := worldPixel.Y - common.GridStep*lightRow - lightOriginY
+	pixels := c.r.PixBuffer()
 	highRes := legacy.Get_nox_client_highResFloors_154952() != 0
 	for screenY := firstRow; screenY < lastRow; screenY++ {
-		src := c.tiles.sightScanlineCrossings_957820[screenY:]
 		if rowInLightCell == common.GridStep {
 			rowInLightCell = 0
-			lightCell.Y++
+			lightRow++
 		}
-		cur := &src[0]
+		crossings := &c.tiles.sightScanlineCrossings_957820[screenY].crossingX
 		crossingCount := c.tiles.sightScanlineCrossingCounts_956A00[screenY]
 		if highRes || worldPixel.Y&1 == 0 || screenY == 0 {
-			// high-res or each second row on low-res
-			if crossingCount > 0 {
-				it := cur.crossingX[:]
-				for jj := 0; jj < (crossingCount+1)/2; jj++ {
-					spanLeft := int(it[0])
-					spanRight := int(it[1])
-					it = it[2:]
-
-					worldPixel.X = spanLeft + worldOrigin.X
-					lightCell.X = (spanLeft + worldOrigin.X - lightOriginX) / common.GridStep
-					if softLights {
-						for col, x := lightCell.X, lightOriginX+common.GridStep*lightCell.X; x < spanRight+worldOrigin.X+common.GridStep; col, x = col+1, x+common.GridStep {
-							if c.tiles.floorLightRamps_84EB20[col].row != lightCell.Y {
-								c.updateFloorLightRamp(image.Pt(col, lightCell.Y))
-							}
+			for crossing := 0; crossing < crossingCount; crossing += 2 {
+				spanLeft, spanRight := crossings[crossing], crossings[crossing+1]
+				worldPixel.X = spanLeft + worldOrigin.X
+				lightColumn := (worldPixel.X - lightOriginX) / common.GridStep
+				if softLights {
+					rampLimitX := spanRight + worldOrigin.X + common.GridStep
+					for column, rampX := lightColumn, lightOriginX+common.GridStep*lightColumn; rampX < rampLimitX; column, rampX = column+1, rampX+common.GridStep {
+						if c.tiles.floorLightRamps_84EB20[column].row != lightRow {
+							c.updateFloorLightRamp_4814F0(image.Pt(column, lightRow))
 						}
 					}
-					ind := pix.PixOffset(spanLeft, screenY)
-					lightCell.X = c.drawTexturedFloorSpan_481C20(worldPixel, lightCell.X, rowInLightCell, spanRight-spanLeft, lightMask, pix.Pix[ind:])
 				}
+				destinationStart := pixels.PixOffset(spanLeft, screenY)
+				c.drawTexturedFloorSpan_480950(worldPixel, lightColumn, rowInLightCell, spanRight-spanLeft, lightMask, pixels.Pix[destinationStart:])
 			}
 		} else {
-			// low-res floors basically skip each second row (interlacing) and then duplicate result from the first row
-			if crossingCount > 0 {
-				it := cur.crossingX[:]
-				for jj := (crossingCount + 1) / 2; jj != 0; jj-- {
-					spanLeft := it[0]
-					spanRight := it[1]
-					it = it[2:]
-
-					ind := pix.PixOffset(spanLeft, screenY)
-					ind2 := pix.PixOffset(spanLeft, screenY-1)
-					copy(pix.Pix[ind:], pix.Pix[ind2:ind2+(spanRight-spanLeft)])
-				}
+			for crossing := 0; crossing < crossingCount; crossing += 2 {
+				spanLeft, spanRight := crossings[crossing], crossings[crossing+1]
+				spanWidth := spanRight - spanLeft
+				destinationStart := pixels.PixOffset(spanLeft, screenY)
+				previousRowStart := pixels.PixOffset(spanLeft, screenY-1)
+				copy(pixels.Pix[destinationStart:destinationStart+spanWidth], pixels.Pix[previousRowStart:previousRowStart+spanWidth])
 			}
 		}
 		rowInLightCell++
@@ -1332,31 +1296,59 @@ func (c *Client) drawTexturedFloor_481C20(vp *noxrender.Viewport, worldOrigin im
 	}
 }
 
+// floorSpanSourcePixel_482206 applies the physical wrap to a position
+// relative to the floor buffer origin. GAME.EXE PE32 file offset 0x082206.
+func (t *clientTileData) floorSpanSourcePixel_482206(bufferPosition image.Point) int {
+	bufferRow := bufferPosition.Y + legacy.FloorBufferWrapY_973CCC()
+	bufferColumn := bufferPosition.X + legacy.FloorBufferWrapX_973CC8()
+	sourcePixel := bufferRow*(t.floorBufferByteStride_973CA8/2) + bufferColumn
+	if sourcePixel >= len(t.floorPixels) {
+		sourcePixel -= len(t.floorPixels)
+	}
+	return sourcePixel
+}
+
+// copyFloorSpan_48225A copies an unshaded span and resumes at the start of
+// the buffer when the source reaches its end. GAME.EXE PE32 offset 0x08225A.
+func (t *clientTileData) copyFloorSpan_48225A(destination []uint16, sourcePixel int) {
+	if len(t.floorPixels) == 0 {
+		return
+	}
+	source := t.floorPixels[sourcePixel:]
+	for len(destination) > 0 {
+		copied := copy(destination, source)
+		destination = destination[copied:]
+		source = t.floorPixels
+	}
+}
+
+const floorMMXCoefficientMask = 0xff00
+
 func floorLightCoefficientMask_430D40() uint32 {
 	if memmap.Uint32(0x5D4594, disableMMXOffset_699164) != 0 {
 		return ^uint32(0)
 	}
 	// GAME.EXE selects 00480950 on MMX-capable CPUs. Its RGB555 span at
 	// 00480290 takes the high byte of each light coefficient before shading.
-	return 0xff00
+	return floorMMXCoefficientMask
 }
 
-func (c *Client) drawTexturedFloorSpan_481C20(worldPixel image.Point, lightColumn, rowInLightCell, remainingWidth int, lightMask uint32, destination []uint16) int {
-	buf := c.tiles.floorPixels
-
-	sourceIndex := (c.tiles.floorBufferByteStride_973CA8/2)*(int(legacy.FloorBufferWrapY_973CCC())+worldPixel.Y-int(legacy.FloorBufferWorldY_973CBC())) + (int(legacy.FloorBufferWrapX_973CC8()) + worldPixel.X - int(legacy.FloorBufferWorldX_973CB8()))
-	if sourceIndex >= len(buf) {
-		sourceIndex -= len(buf)
+// drawTexturedFloorSpan_480950 shades a floor span while carrying the light
+// gradient through a source wrap. GAME.EXE PE32 offsets 0x080950 and 0x080BE0.
+func (c *Client) drawTexturedFloorSpan_480950(worldPixel image.Point, lightColumn, rowInLightCell, remainingWidth int, lightMask uint32, destination []uint16) int {
+	bufferOrigin := image.Pt(legacy.FloorBufferWorldX_973CB8(), legacy.FloorBufferWorldY_973CBC())
+	bufferPosition := worldPixel.Sub(bufferOrigin)
+	// The MMX entry at 00480970 rejects a span whose start is outside the
+	// logical bounds, before applying the physical ring offsets.
+	if lightMask == floorMMXCoefficientMask &&
+		(uint(bufferPosition.X) >= uint(c.tiles.floorBufferPixelWidth_973CA4) ||
+			uint(bufferPosition.Y) >= uint(c.tiles.floorBufferPixelHeight_973CAC)) {
+		return lightColumn
 	}
+	materialPixels := c.tiles.floorPixels
+	sourcePixel := c.tiles.floorSpanSourcePixel_482206(bufferPosition)
 	if noxflags.HasEngine(noxflags.EngineNoSoftLights) {
-		if sourceIndex+remainingWidth < len(buf) {
-			copy(destination[:remainingWidth], buf[sourceIndex:sourceIndex+remainingWidth])
-		} else {
-			sz1 := len(buf) - sourceIndex
-			sz2 := remainingWidth - sz1
-			copy(destination[:sz1], buf[sourceIndex:sourceIndex+sz1])
-			copy(destination[sz1:sz1+sz2], buf[:sz2])
-		}
+		c.tiles.copyFloorSpan_48225A(destination[:remainingWidth], sourcePixel)
 		return lightColumn
 	}
 	columnOffset := worldPixel.X - common.GridStep*lightColumn - c.tiles.lightGridOriginX_85B7C8
@@ -1377,35 +1369,35 @@ func (c *Client) drawTexturedFloorSpan_481C20(worldPixel image.Point, lightColum
 	if litWidth > remainingWidth {
 		litWidth = remainingWidth
 	}
-	if uint(sourceIndex) >= uint(len(buf)) {
-		sourceIndex %= len(buf)
+	if uint(sourcePixel) >= uint(len(materialPixels)) {
+		sourcePixel %= len(materialPixels)
 	}
 	for {
 		red, green, blue := uint32(leftColor.R), uint32(leftColor.G), uint32(leftColor.B)
-		dr, dg, db := uint32(redStep), uint32(greenStep), uint32(blueStep)
-		// Only split the lit span when the source reaches the end of the
-		// tile buffer. Carry the same light gradient through the wrap.
+		redDelta, greenDelta, blueDelta := uint32(redStep), uint32(greenStep), uint32(blueStep)
+		// Split the source at the ring boundary to keep all reads inside
+		// the buffer and carry the light gradient into the next chunk.
 		for span := destination[:litWidth]; len(span) > 0; {
-			width := min(len(span), len(buf)-sourceIndex)
-			out := span[:width]
-			in := buf[sourceIndex : sourceIndex+width]
-			if dr|dg|db == 0 {
-				r, g, b := red&lightMask, green&lightMask, blue&lightMask
-				for i, cl := range in {
-					out[i] = noxrender.ShadeRGB555(cl, r, g, b)
+			width := min(len(span), len(materialPixels)-sourcePixel)
+			outputPixels := span[:width]
+			inputPixels := materialPixels[sourcePixel : sourcePixel+width]
+			if redDelta|greenDelta|blueDelta == 0 {
+				lightRed, lightGreen, lightBlue := red&lightMask, green&lightMask, blue&lightMask
+				for i, pixel := range inputPixels {
+					outputPixels[i] = noxrender.ShadeRGB555(pixel, lightRed, lightGreen, lightBlue)
 				}
 			} else {
-				for i, cl := range in {
-					out[i] = noxrender.ShadeRGB555(cl, red&lightMask, green&lightMask, blue&lightMask)
-					red += dr
-					green += dg
-					blue += db
+				for i, pixel := range inputPixels {
+					outputPixels[i] = noxrender.ShadeRGB555(pixel, red&lightMask, green&lightMask, blue&lightMask)
+					red += redDelta
+					green += greenDelta
+					blue += blueDelta
 				}
 			}
 			span = span[width:]
-			sourceIndex += width
-			if sourceIndex == len(buf) {
-				sourceIndex = 0
+			sourcePixel += width
+			if sourcePixel == len(materialPixels) {
+				sourcePixel = 0
 			}
 		}
 		destination = destination[litWidth:]

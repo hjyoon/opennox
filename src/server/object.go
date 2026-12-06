@@ -1302,10 +1302,11 @@ func (obj *Object) Aggression() float32 {
 	return ud.Aggression // TODO: which one?
 }
 
-func (obj *Object) SetAggression(v float32) {
+// SetAggression applies the two monster aggression writes at GAME.EXE 00515980.
+// PE32 file offset 0x115980.
+func (obj *Object) SetAggression(level float32) {
 	if obj.Class().Has(object.ClassMonster) {
-		ud := obj.UpdateDataMonster()
-		ud.SetAggression(v)
+		obj.UpdateDataMonster().SetAggression(level)
 	}
 }
 
@@ -1317,10 +1318,11 @@ func (obj *Object) RetreatLevel() float32 {
 	return ud.RetreatLevel
 }
 
-func (obj *Object) SetRetreatLevel(v float32) {
+// SetRetreatLevel writes the retreat health threshold at GAME.EXE 00515E20.
+// PE32 file offset 0x115E20.
+func (obj *Object) SetRetreatLevel(healthFraction float32) {
 	if obj.Class().Has(object.ClassMonster) {
-		ud := obj.UpdateDataMonster()
-		ud.RetreatLevel = v
+		obj.UpdateDataMonster().RetreatLevel = healthFraction
 	}
 }
 
@@ -1332,10 +1334,11 @@ func (obj *Object) RegroupLevel() float32 {
 	return ud.ResumeLevel
 }
 
-func (obj *Object) SetRegroupLevel(v float32) {
+// SetRegroupLevel writes the resume health threshold at GAME.EXE 00515EB0.
+// PE32 file offset 0x115EB0.
+func (obj *Object) SetRegroupLevel(healthFraction float32) {
 	if obj.Class().Has(object.ClassMonster) {
-		ud := obj.UpdateDataMonster()
-		ud.ResumeLevel = v
+		obj.UpdateDataMonster().ResumeLevel = healthFraction
 	}
 }
 

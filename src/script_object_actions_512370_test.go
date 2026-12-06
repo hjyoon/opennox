@@ -22,6 +22,7 @@ import (
 type classicObjectActionFixture struct {
 	*classicScriptOwnershipFixture
 	updates                  map[string]*server.MonsterUpdateData
+	definition               *server.MonsterDef
 	waypoint, linkedWaypoint *server.Waypoint
 }
 
@@ -30,6 +31,10 @@ func newClassicObjectActionFixture(t *testing.T) *classicObjectActionFixture {
 	f := &classicObjectActionFixture{
 		classicScriptOwnershipFixture: newClassicScriptOwnershipFixture(t),
 		updates:                       make(map[string]*server.MonsterUpdateData),
+		definition: &server.MonsterDef{
+			MeleeAttackRange: 42.25,
+			MissileThingName: [64]byte{'A'},
+		},
 	}
 	registerClassicMapTargetTestGroups(t, f.engine, []classicMapTargetTestGroup{
 		{21, server.MapGroupGroups, "MissingThenObjects", []uint32{1888, 12, 8}},
@@ -84,7 +89,7 @@ func (f *classicObjectActionFixture) invokeWithOffset(t *testing.T, offset image
 	server.SetMonsterSightScanOverrideFrame_833B18(77)
 	for _, update := range f.updates {
 		*update = server.MonsterUpdateData{
-			AIStackIndex: 0, MoveProgressFrame: 51, ActionResetFrame: 93, RoamFlags: 0xdeadbea5,
+			AIStackIndex: 0, MoveProgressFrame: 51, ActionResetFrame: 93, RoamFlags: 0xdeadbea5, MonsterDef: f.definition,
 		}
 		update.AIStack[0] = server.AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{101, 102, 103, 104}}
 		update.AIStack[1] = server.AIStackItem{Args: [4]uintptr{201, 202, 0xabcdef00, 204}}
@@ -190,5 +195,73 @@ func TestClassicScriptFollowAndAttackResolveActorFirst(t *testing.T) {
 		if legacy.FindCachedScriptObject_511C50(61) != nil {
 			t.Errorf("builtin %d resolved the target of an absent actor", builtin)
 		}
+	}
+}
+
+func TestClassicCombatGroupsVisitRemainingObjectMembers(t *testing.T) {
+	f := newClassicObjectActionFixture(t)
+	const pauseFrames = 0x80000001
+	for _, tc := range []struct {
+		name       string
+		builtin    asm.Builtin
+		args       []uint32
+		action     ai.ActionType
+		wantLevels [4]float32
+	}{
+		{
+			name: "guard", builtin: asm.BuiltinCreatureGroupGuard, action: ai.ACTION_GUARD,
+			args: []uint32{math.Float32bits(114.5), math.Float32bits(83.25), math.Float32bits(17.5), math.Float32bits(-24.125), math.Float32bits(233.375)},
+		},
+		{
+			name: "aggression", builtin: asm.BuiltinGroupAggressionLevel, action: ai.ACTION_WAIT,
+			args: []uint32{math.Float32bits(0.625)}, wantLevels: [4]float32{0.625, 0.625},
+		},
+		{
+			name: "melee", builtin: asm.BuiltinGroupHitLocation, action: ai.ACTION_MOVE_TO,
+			args: []uint32{math.Float32bits(43.125), math.Float32bits(-35.75)},
+		},
+		{
+			name: "missile", builtin: asm.BuiltinGroupHitFarLocation, action: ai.ACTION_MISSILE_ATTACK,
+			args: []uint32{math.Float32bits(81.125), math.Float32bits(95.25)},
+		},
+		{
+			name: "retreat", builtin: asm.BuiltinGroupRetreatLevel, action: ai.ACTION_WAIT,
+			args: []uint32{math.Float32bits(0.375)}, wantLevels: [4]float32{2: 0.375},
+		},
+		{
+			name: "resume", builtin: asm.BuiltinGroupResumeLevel, action: ai.ACTION_WAIT,
+			args: []uint32{math.Float32bits(0.75)}, wantLevels: [4]float32{3: 0.75},
+		},
+		{name: "run away", builtin: asm.BuiltinGroupRunAway, args: []uint32{61, 15}, action: ai.ACTION_FLEE},
+		{name: "pause", builtin: asm.BuiltinGroupPauseObject, args: []uint32{pauseFrames}, action: ai.ACTION_WAIT},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, group := range []uint32{21, 22} {
+				f.invoke(t, tc.builtin, append([]uint32{group}, tc.args...)...)
+				update := f.updates["first"]
+				if got := update.AIStackHead().Type(); got != tc.action {
+					t.Errorf("group %d action = %v, want %v", group, got, tc.action)
+				}
+				levels := [4]float32{update.Aggression, update.ConfiguredAggression, update.RetreatLevel, update.ResumeLevel}
+				if levels != tc.wantLevels {
+					t.Errorf("group %d levels = %v, want %v", group, levels, tc.wantLevels)
+				}
+				if tc.builtin == asm.BuiltinGroupPauseObject && update.AIStackHead().ArgU32(0) != f.engine.Frame()+pauseFrames {
+					t.Errorf("group %d lost the unsigned pause duration", group)
+				}
+			}
+		})
+	}
+}
+
+func TestClassicRunAwaySkipsLookupWithoutThreat(t *testing.T) {
+	f := newClassicObjectActionFixture(t)
+	f.invoke(t, asm.BuiltinRunAway, 21, 1200, 23)
+	if legacy.FindCachedScriptObject_511C50(21) != nil || f.engine.AI.StackChanged {
+		t.Error("RunAway looked up or changed the actor of an absent threat")
+	}
+	f.invoke(t, asm.BuiltinGroupRunAway, 21, 1200, 23)
+	if f.engine.AI.StackChanged {
+		t.Error("GroupRunAway changed a group member without a threat")
 	}
 }

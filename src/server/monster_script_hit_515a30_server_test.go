@@ -63,6 +63,18 @@ func TestMonsterScriptHitMeleeNative515A30KeepsOriginalStack(t *testing.T) {
 	runtime.KeepAlive(unit)
 }
 
+func TestMonsterScriptHitMeleeNative515A30RoundsDistanceTowardZero(t *testing.T) {
+	s, unit, update := monsterScriptHitFixture515A30(t)
+	update.MonsterDef.MeleeAttackRange = math.Float32frombits(0x3f800001)
+	unit.Shape.Circle.Radius = 0x1p-24
+	s.MonsterScriptHitMelee515A30(unit, types.Ptf(20.75, -45.125))
+	const wantDistance = 0x3f800001 // GAME.EXE stores this DWORD at 00515AAA.
+	if got := update.AIStack[2].ArgU32(0); got != wantDistance {
+		t.Errorf("melee distance bits = %#08x, want %#08x", got, wantDistance)
+	}
+	runtime.KeepAlive(unit)
+}
+
 func TestMonsterScriptHitNative515A30PreservesEligibility(t *testing.T) {
 	s, unit, update := monsterScriptHitFixture515A30(t)
 	unit.ObjFlags = object.FlagDead

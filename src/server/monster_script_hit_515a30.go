@@ -4,6 +4,8 @@ import (
 	"math"
 
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const (
@@ -40,11 +42,12 @@ func monsterScriptHitMelee515A30[O, A comparable](unit O, pos *types.Pointf, h m
 	}
 	h.pushAction(unit, 16)
 	if item := h.pushAction(unit, 51); item != nilAction {
-		// x87 loads both binary32 values, adds them at extended precision,
-		// then stores one binary32 result into the dependency argument.
-		rangeValue := h.loadMeleeRange(unit)
+		// GAME.EXE 00515AA1 and 00515AAA add and store the range under
+		// the gameplay precision-53, round-toward-zero x87 mode.
+		meleeRange := h.loadMeleeRange(unit)
 		radius := h.loadRadius(unit)
-		h.storeArgBits(item, 0, math.Float32bits(float32(float64(rangeValue)+float64(radius))))
+		attackDistance := legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(meleeRange), float64(radius)))
+		h.storeArgBits(item, 0, math.Float32bits(attackDistance))
 		h.storeArgBits(item, 2, math.Float32bits(pos.X))
 		h.storeArgBits(item, 3, math.Float32bits(pos.Y))
 	}

@@ -201,17 +201,17 @@ type MonsterUpdateData struct {
 	ScriptHearEnemy         ScriptCallback  // PE32 +0x500. 0050D184 dispatches the hearing callback.
 	ScriptEndOfWaypoint     ScriptCallback  // 322, 1288
 	ScriptLostEnemy         ScriptCallback  // 324, 1296
-	Aggression              float32         // 326, 1304
+	Aggression              float32         // PE32 +0x518. Active value written by 005159A2.
 	ConfiguredAggression    float32         // PE32 +0x51C. Script setter 0051599A and map loader 00529107 preserve the configured value.
-	SightRange              float32         // 328, 1312
+	SightRange              float32         // PE32 +0x520. The guard request copies its range at 005156EF.
 	FollowRange             float32         // PE32 +0x524. Distance used by the retreat and escort checks at 0054570D and 00546519.
 	SpellAimAccuracy        float32         // PE32 +0x528. 005414AA computes aim variance as 1 minus this value.
 	NPCStrength             uint32          // PE32 +0x52C. NPC strength is the low byte read by 004FA006.
 	NPCSpeedSetting         float32         // PE32 +0x530. 004F02A0 scales it into the NPC's base movement speed.
 	RoamFlags               uint32          // PE32 +0x534. The original SetRoamFlag 00515C80 writes the low byte.
-	RetreatLevel            float32         // 334, 1336
+	RetreatLevel            float32         // PE32 +0x538. Script setter 00515E3E writes the retreat health threshold.
 	UseDefaultRetreatLevel  uint32          // PE32 +0x53C. Low byte 1 selects the definition's retreat level at 00529C9A.
-	ResumeLevel             float32         // 336, 1344
+	ResumeLevel             float32         // PE32 +0x540. Script setter 00515ECE writes the resume health threshold.
 	UseDefaultResumeLevel   uint32          // PE32 +0x544. Low byte 1 selects the definition's resume level at 00529CAB.
 	InitialHealthScale      float32         // PE32 +0x548. Applied to full health during initialization at 004F025A.
 	FleeRange               float32         // 339, 1356
@@ -464,9 +464,9 @@ func (ud *MonsterUpdateData) PrintAIStack(frame uint32, event string) {
 	}
 }
 
-func (ud *MonsterUpdateData) SetAggression(v float32) {
-	ud.Aggression = v
-	ud.ConfiguredAggression = v
+func (update *MonsterUpdateData) SetAggression(level float32) {
+	update.ConfiguredAggression = level
+	update.Aggression = level
 }
 
 func (ud *MonsterUpdateData) DialogPortrait() string {

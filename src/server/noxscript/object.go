@@ -69,9 +69,6 @@ func init() {
 	Register(asm.BuiltinDestroyChat, nsDestroyChat)
 	Register(asm.BuiltinDestroyEveryChat, nsDestroyEveryChat)
 	Register(asm.BuiltinIsVisibleTo, nsIsVisibleTo)
-	Register(asm.BuiltinAggressionLevel, nsSetAggressionLevel)
-	Register(asm.BuiltinRetreatLevel, nsSetRetreatLevel)
-	Register(asm.BuiltinResumeLevel, nsSetResumeLevel)
 	Register(asm.BuiltinIsGameBall, nsIsGameBall)
 	Register(asm.BuiltinIsCrown, nsIsCrown)
 	Register(asm.BuiltinIsSummoned, nsIsSummoned)
@@ -83,12 +80,7 @@ func init() {
 	Register(asm.BuiltinCancelDialog, nsCancelDialog)
 	Register(asm.BuiltinStoryPic, nsStoryPic)
 	Register(asm.BuiltinTellStory, nsTellStory)
-	Register(asm.BuiltinRunAway, nsRunAway)
-	Register(asm.BuiltinCreatureGuard, nsGuard)
-	Register(asm.BuiltinPauseObject, nsPause)
 	Register(asm.BuiltinSetCallback, nsSetCallback)
-	Register(asm.BuiltinHitLocation, nsHitLocation)
-	Register(asm.BuiltinHitFarLocation, nsHitFarLocation)
 }
 
 func nsGiveXp(s VM) int {
@@ -614,33 +606,6 @@ func nsIsVisibleTo(s VM) int {
 	return 0
 }
 
-func nsSetAggressionLevel(vm VM) int {
-	v := vm.PopF32()
-	obj := vm.PopObjectNS()
-	if obj != nil {
-		obj.AggressionLevel(v)
-	}
-	return 0
-}
-
-func nsSetRetreatLevel(vm VM) int {
-	v := vm.PopF32()
-	obj := vm.PopObjectNS()
-	if obj != nil {
-		obj.RetreatLevel(v)
-	}
-	return 0
-}
-
-func nsSetResumeLevel(vm VM) int {
-	v := vm.PopF32()
-	obj := vm.PopObjectNS()
-	if obj != nil {
-		obj.ResumeLevel(v)
-	}
-	return 0
-}
-
 func nsIsGameBall(vm VM) int {
 	obj := vm.PopObjectNS()
 	ok := obj != nil && vm.NoxScript().IsGameBall(obj)
@@ -736,60 +701,12 @@ func nsTellStory(vm VM) int {
 	return 0
 }
 
-func nsRunAway(vm VM) int {
-	dt := vm.PopU32()
-	targ := vm.PopObjectNS()
-	obj := vm.PopObjectNS()
-	if targ != nil && obj != nil {
-		obj.Flee(targ, ns4.Frames(int(dt)))
-	}
-	return 0
-}
-
-func nsGuard(vm VM) int {
-	dist := vm.PopF32()
-	p2 := vm.PopPointf()
-	p1 := vm.PopPointf()
-	obj := vm.PopObjectNS()
-	if obj != nil {
-		obj.Guard(p1, p2, dist)
-	}
-	return 0
-}
-
-func nsPause(vm VM) int {
-	dt := vm.PopU32()
-	obj := vm.PopObjectNS()
-	if obj != nil {
-		obj.Pause(ns4.Frames(int(dt)))
-	}
-	return 0
-}
-
 func nsSetCallback(vm VM) int {
 	fnc := int32(vm.PopU32())
 	ev := ns4.ObjectEvent(vm.PopU32())
 	obj := vm.PopObjectNS()
 	if obj != nil {
 		obj.OnEvent(ev, int(fnc))
-	}
-	return 0
-}
-
-func nsHitLocation(vm VM) int {
-	pos := vm.PopPointf()
-	obj := vm.PopObjectNS()
-	if obj != nil {
-		obj.HitMelee(pos)
-	}
-	return 0
-}
-
-func nsHitFarLocation(vm VM) int {
-	pos := vm.PopPointf()
-	obj := vm.PopObjectNS()
-	if obj != nil {
-		obj.HitRanged(pos)
 	}
 	return 0
 }

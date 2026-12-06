@@ -22169,6 +22169,13 @@
       "purpose": "the exact thirteen NOP bytes separating JournalEdit from the next script builtin at 00515600"
     },
     {
+      "name": "guardScriptObject_515600",
+      "address": "0x00515600",
+      "size": 126,
+      "sha256": "eeaf3932e0f7ecf8b342e9a1ead85463dd7a77142e9c95a36111a3d479b69230",
+      "purpose": "Pops the origin, facing point and sight range, then resolves the actor and passes the request to 00515680. PE32 file offset 0x115600."
+    },
+    {
       "name": "nox_xxx_monsterGoPatrol_515680",
       "address": "0x00515680",
       "size": 123,
@@ -22181,6 +22188,13 @@
       "size": 5,
       "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
       "purpose": "the exact five NOP alignment bytes separating monster patrol setup from the script callback adapter at 00515700"
+    },
+    {
+      "name": "guardScriptObjectGroup_515700",
+      "address": "0x00515700",
+      "size": 126,
+      "sha256": "64236c75168c998e30d6316f9680166680ab4f08f2c67041e0343f7438b23240",
+      "purpose": "Visits the raw object group through 00502670 with the five-word request and callback 00515680. PE32 file offset 0x115700."
     },
     {
       "name": "huntScriptObject_515780",
@@ -22309,6 +22323,34 @@
       "purpose": "the sole stored absolute unit-follow callback entrypoint in the FollowGroup server script registration path"
     },
     {
+      "name": "setScriptObjectAggression_515950",
+      "address": "0x00515950",
+      "size": 46,
+      "sha256": "131c4975c72039c6f90d5707a1e99127c4b45f21c07afe28d6d86f7d4b95654c",
+      "purpose": "Resolves the actor and supplies the script aggression word to 00515980. PE32 file offset 0x115950."
+    },
+    {
+      "name": "setMonsterScriptAggression_515980",
+      "address": "0x00515980",
+      "size": 41,
+      "sha256": "9363010dc199c3c01ede4522c551a471104995110801f0ce0e4c1997064c90fe",
+      "purpose": "Copies the script word to the monster update's configured aggression at +0x51C and active aggression at +0x518. PE32 file offset 0x115980."
+    },
+    {
+      "name": "setScriptObjectGroupAggression_5159B0",
+      "address": "0x005159B0",
+      "size": 48,
+      "sha256": "8a3585c121fd02a3042f13976842577c86dbd23fca0b7550a6f232bb92eceb66",
+      "purpose": "Supplies the script aggression word to each raw object-group leaf via 00515980. PE32 file offset 0x1159B0."
+    },
+    {
+      "name": "scriptMeleeAttackAtPosition_5159E0",
+      "address": "0x005159E0",
+      "size": 75,
+      "sha256": "093a1b09661227894e9d8b741adb18eb040ac2fb4c8655e49f9ae4554f0693f4",
+      "purpose": "Resolves the actor and passes the two unadjusted coordinate words to 00515A30. PE32 file offset 0x1159E0."
+    },
+    {
       "name": "nox_xxx_monsterActionMelee_515A30",
       "address": "0x00515A30",
       "size": 173,
@@ -22323,6 +22365,20 @@
       "purpose": "the exact three NOP bytes after the melee script attack routine"
     },
     {
+      "name": "scriptGroupMeleeAttackAtPosition_515AE0",
+      "address": "0x00515AE0",
+      "size": 75,
+      "sha256": "d94c3bb945eb9e24c27974a66c2298a2cdcfa1d74e50c904c5e7c13225b57d77",
+      "purpose": "Passes the two script position words to 00515A30 for each raw object-group leaf. PE32 file offset 0x115AE0."
+    },
+    {
+      "name": "scriptMissileAttackAtPosition_515B30",
+      "address": "0x00515B30",
+      "size": 75,
+      "sha256": "95a9862bc4a0a0aed4eb231a6e8f83477ef9a554ec28c18480da06bedccaf0e8",
+      "purpose": "Resolves the actor and passes the two unadjusted coordinate words to 00515B80. PE32 file offset 0x115B30."
+    },
+    {
       "name": "nox_xxx_monsterMissileAttack_515B80",
       "address": "0x00515B80",
       "size": 109,
@@ -22335,6 +22391,13 @@
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
       "purpose": "the exact three NOP bytes after the missile script attack routine"
+    },
+    {
+      "name": "scriptGroupMissileAttackAtPosition_515BF0",
+      "address": "0x00515BF0",
+      "size": 75,
+      "sha256": "9f1d3c1f52b4b96eb5da9be641e1be920507af337dc13673a2f4602f6fd5ee5d",
+      "purpose": "Passes the two script position words to 00515B80 for each raw object-group leaf. PE32 file offset 0x115BF0."
     },
     {
       "name": "nox_script_SetRoamFlag_515C40",
@@ -22407,6 +22470,55 @@
       "purpose": "Passes the raw group to the object walker with callback 00515D30, including a zero callback argument when the target is absent. PE32 file offset 0x115DB0."
     },
     {
+      "name": "setScriptObjectRetreatLevel_515DF0",
+      "address": "0x00515DF0",
+      "size": 46,
+      "sha256": "cc79fabe58aa93cba9e999bc4b35891e8014f12aa94a694b4b948a3e91f0bc71",
+      "purpose": "Resolves the actor and forwards a health threshold word to 00515E20. PE32 file offset 0x115DF0."
+    },
+    {
+      "name": "setMonsterScriptRetreatLevel_515E20",
+      "address": "0x00515E20",
+      "size": 37,
+      "sha256": "75b9b6cca382293327888fe008712c6dd5dd1d33f76533fea12e27b19f9c8e63",
+      "purpose": "Copies the supplied threshold to monster update +0x538. PE32 file offset 0x115E20."
+    },
+    {
+      "name": "setScriptObjectGroupRetreatLevel_515E50",
+      "address": "0x00515E50",
+      "size": 48,
+      "sha256": "26c917a08e667336fde5f3ca8c4c6df11cdfa8fd26fb1db7dd41a8d46f3c3e65",
+      "purpose": "Passes the retreat threshold word to 00515E20 for each raw object-group leaf. PE32 file offset 0x115E50."
+    },
+    {
+      "name": "setScriptObjectResumeLevel_515E80",
+      "address": "0x00515E80",
+      "size": 46,
+      "sha256": "6fb1760bfb16f6458b9ef959ac360082e50f3505bf543fd3b83efb3335753810",
+      "purpose": "Resolves the actor and forwards a health threshold word to 00515EB0. PE32 file offset 0x115E80."
+    },
+    {
+      "name": "setMonsterScriptResumeLevel_515EB0",
+      "address": "0x00515EB0",
+      "size": 37,
+      "sha256": "ed038cfdb81b1417d8d9a192abdec23449ff70cd9ef30992e47e37bf44b232a4",
+      "purpose": "Copies the supplied threshold to monster update +0x540. PE32 file offset 0x115EB0."
+    },
+    {
+      "name": "setScriptObjectGroupResumeLevel_515EE0",
+      "address": "0x00515EE0",
+      "size": 48,
+      "sha256": "8b5107e54650ffa5c983e4762321cac45bbd9eb63b491c9c3d9f2221b228a499",
+      "purpose": "Passes the resume threshold word to 00515EB0 for each raw object-group leaf. PE32 file offset 0x115EE0."
+    },
+    {
+      "name": "fleeScriptObjectFromTarget_515F10",
+      "address": "0x00515F10",
+      "size": 84,
+      "sha256": "a97f4fee905e69ecd9f50f28d54c3b97ed5ed6989f1bc72cf93c7f4de548406a",
+      "purpose": "Resolves the threat before the actor and calls 00515F70 with the threat pointer and duration DWORD when both exist. PE32 file offset 0x115F10."
+    },
+    {
       "name": "nox_server_scriptFleeFrom_515F70",
       "address": "0x00515F70",
       "size": 133,
@@ -22419,6 +22531,27 @@
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
       "purpose": "the exact eleven NOP bytes after the script flee routine"
+    },
+    {
+      "name": "fleeScriptObjectGroupFromTarget_516000",
+      "address": "0x00516000",
+      "size": 87,
+      "sha256": "2fae1dec3c8328cda9d085079273346d047f8448db0c4d796911345c122c7345",
+      "purpose": "Checks the threat before looking up the raw group, then visits object leaves with a threat pointer and duration DWORD. PE32 file offset 0x116000."
+    },
+    {
+      "name": "pauseScriptObject_516060",
+      "address": "0x00516060",
+      "size": 46,
+      "sha256": "0fbc6e6d76f2a645f89d886ff8292bbefca6521d14fcd7b1fd6f6702bc176f39",
+      "purpose": "Resolves the actor and forwards the script duration word to 00516090. PE32 file offset 0x116060."
+    },
+    {
+      "name": "pauseScriptObjectGroup_5160F0",
+      "address": "0x005160F0",
+      "size": 48,
+      "sha256": "a51115992c3cbe9d61c80e36763042ab9529fa88d12dad4d30c387ba15220138",
+      "purpose": "Passes the original frame duration to 00516090 for each raw object-group leaf. PE32 file offset 0x1160F0."
     },
     {
       "name": "nox_xxx_plyrGiveExp_4EF3A0_exp_level_call_5161AC",
@@ -35688,6 +35821,20 @@
       "purpose": "Classic builtin slot 113 contains the PE32 entry at 005149E0. PE32 file offset 0x1C3250."
     },
     {
+      "name": "guardScriptObjectBuiltinPointer_5C32B8",
+      "address": "0x005C32B8",
+      "size": 4,
+      "sha256": "62612389d8afc71f85a01fc0a21d7e278bf406f3fbfe282d83cd4030fc1750f2",
+      "purpose": "Classic builtin slot 139 points to 00515600. PE32 file offset 0x1C32B8."
+    },
+    {
+      "name": "guardScriptObjectGroupBuiltinPointer_5C32BC",
+      "address": "0x005C32BC",
+      "size": 4,
+      "sha256": "f061a5f4f3e37cacafc813edddb05dca03ad1476592309e72a5fe79c2b4da0b3",
+      "purpose": "Classic builtin slot 140 points to 00515700. PE32 file offset 0x1C32BC."
+    },
+    {
       "name": "huntScriptObjectBuiltinPointer_5C32C0",
       "address": "0x005C32C0",
       "size": 4,
@@ -35730,6 +35877,48 @@
       "purpose": "Classic builtin slot 146 points to 00515910. PE32 file offset 0x1C32D4."
     },
     {
+      "name": "setScriptObjectAggressionBuiltinPointer_5C32D8",
+      "address": "0x005C32D8",
+      "size": 4,
+      "sha256": "c320884648501bbff2126aad036f378ff0810424e0ce4bd44e6cfd711497ebb0",
+      "purpose": "Classic builtin slot 147 points to 00515950. PE32 file offset 0x1C32D8."
+    },
+    {
+      "name": "setScriptObjectGroupAggressionBuiltinPointer_5C32DC",
+      "address": "0x005C32DC",
+      "size": 4,
+      "sha256": "92e688c7f803a26e80a71d31800d45bf76091a8e6bc1f5309a4ac7869a4cb7eb",
+      "purpose": "Classic builtin slot 148 points to 005159B0. PE32 file offset 0x1C32DC."
+    },
+    {
+      "name": "scriptMeleeAttackAtPositionBuiltinPointer_5C32E0",
+      "address": "0x005C32E0",
+      "size": 4,
+      "sha256": "aa2f69fc2d5f9b65da3d651a416e3cefef98d93e7f7c80def6c1696f8058ffe6",
+      "purpose": "Classic builtin slot 149 points to 005159E0. PE32 file offset 0x1C32E0."
+    },
+    {
+      "name": "scriptGroupMeleeAttackAtPositionBuiltinPointer_5C32E4",
+      "address": "0x005C32E4",
+      "size": 4,
+      "sha256": "d326bf7fbdca119318147d4c974044ce6c68c036aaeb701589bbe7b0bd0cdd49",
+      "purpose": "Classic builtin slot 150 points to 00515AE0. PE32 file offset 0x1C32E4."
+    },
+    {
+      "name": "scriptMissileAttackAtPositionBuiltinPointer_5C32E8",
+      "address": "0x005C32E8",
+      "size": 4,
+      "sha256": "0920a0349bb62f7c8b4a10cbe1419126c32d6b6e4b2b8209aa8737df29cc0875",
+      "purpose": "Classic builtin slot 151 points to 00515B30. PE32 file offset 0x1C32E8."
+    },
+    {
+      "name": "scriptGroupMissileAttackAtPositionBuiltinPointer_5C32EC",
+      "address": "0x005C32EC",
+      "size": 4,
+      "sha256": "05354495e2192a1d87059ebbef69c646512a8619fcd21b3623966e0ae4924377",
+      "purpose": "Classic builtin slot 152 points to 00515BF0. PE32 file offset 0x1C32EC."
+    },
+    {
       "name": "attackScriptObjectBuiltinPointer_5C32F8",
       "address": "0x005C32F8",
       "size": 4,
@@ -35756,6 +35945,62 @@
       "size": 4,
       "sha256": "df8af1bfc6e8ec453fc88d4a7cae0d0f3be66b14ffef960e8d2131ad07a77c64",
       "purpose": "the exact builtin table slot for opcode 159 containing the PE32 JournalEdit entrypoint 0x005155A0"
+    },
+    {
+      "name": "setScriptObjectRetreatLevelBuiltinPointer_5C330C",
+      "address": "0x005C330C",
+      "size": 4,
+      "sha256": "aea4b33cddef3a1f7dadbb3e735b18e381025e227406ce10bc713ad532c6e327",
+      "purpose": "Classic builtin slot 160 points to 00515DF0. PE32 file offset 0x1C330C."
+    },
+    {
+      "name": "setScriptObjectGroupRetreatLevelBuiltinPointer_5C3310",
+      "address": "0x005C3310",
+      "size": 4,
+      "sha256": "e0d9eedcdc23fd2dfaf4f85b262401de5e7dcff5ab5c4c47af3e14e81ea14969",
+      "purpose": "Classic builtin slot 161 points to 00515E50. PE32 file offset 0x1C3310."
+    },
+    {
+      "name": "setScriptObjectResumeLevelBuiltinPointer_5C3314",
+      "address": "0x005C3314",
+      "size": 4,
+      "sha256": "c02e03a7e6e504c4ed4993150d86ce804cede64a5f49b41fad037024af8c1187",
+      "purpose": "Classic builtin slot 162 points to 00515E80. PE32 file offset 0x1C3314."
+    },
+    {
+      "name": "setScriptObjectGroupResumeLevelBuiltinPointer_5C3318",
+      "address": "0x005C3318",
+      "size": 4,
+      "sha256": "e6bce92c6e9dfc9df93653154900ce9d61d037c4a077dc404f8f4d2a1748ff3b",
+      "purpose": "Classic builtin slot 163 points to 00515EE0. PE32 file offset 0x1C3318."
+    },
+    {
+      "name": "fleeScriptObjectFromTargetBuiltinPointer_5C331C",
+      "address": "0x005C331C",
+      "size": 4,
+      "sha256": "9011c629adfc4c82d40acd585a5a941da7577e108c4a1a0bdf30bc2188bb311a",
+      "purpose": "Classic builtin slot 164 points to 00515F10. PE32 file offset 0x1C331C."
+    },
+    {
+      "name": "fleeScriptObjectGroupFromTargetBuiltinPointer_5C3320",
+      "address": "0x005C3320",
+      "size": 4,
+      "sha256": "1d6123f4800c65c593a6218e0fe3edebff85498a8852fb2c424b86287d650377",
+      "purpose": "Classic builtin slot 165 points to 00516000. PE32 file offset 0x1C3320."
+    },
+    {
+      "name": "pauseScriptObjectBuiltinPointer_5C3324",
+      "address": "0x005C3324",
+      "size": 4,
+      "sha256": "1886853236e3e995c235ffdaefeab112f1eaa4ed22d5553db92237590e853c84",
+      "purpose": "Classic builtin slot 166 points to 00516060. PE32 file offset 0x1C3324."
+    },
+    {
+      "name": "pauseScriptObjectGroupBuiltinPointer_5C3328",
+      "address": "0x005C3328",
+      "size": 4,
+      "sha256": "dfcd30e8bfe77fc8b7713d9ad626a2867ca0c5fb2f044b966c92612a5c1853c6",
+      "purpose": "Classic builtin slot 167 points to 005160F0. PE32 file offset 0x1C3328."
     },
     {
       "name": "nox_script_IsTalking_5166A0_builtin_slot",

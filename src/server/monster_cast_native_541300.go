@@ -1,7 +1,6 @@
 package server
 
 import (
-	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -102,17 +101,6 @@ func MonsterCastDirection533CC0(unit *Object, pos *types.Pointf) {
 	if unit != nil {
 		x := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(pos.X), objectForceMemory32_52DF80(unit.WorldPosition.X)))
 		y := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(pos.Y), objectForceMemory32_52DF80(unit.WorldPosition.Y)))
-		// The shared DirFromVec models default nearest-even. This caller
-		// reaches 509ED0/419A70 under gameplay ToZero, including the FISTP.
-		angle := math.Atan2(float64(y), float64(x))
-		angle = objectForceAdd53_52DF80(angle, float64(math.Float32frombits(boomDirectionTauBits509ED0)))
-		angle = objectForceMul53_52DF80(angle, float64(math.Float32frombits(boomDirectionScaleBits509ED0)))
-		angle = objectForceAdd53_52DF80(angle, float64(math.Float32frombits(boomDirectionHalfBits509ED0)))
-		value := experienceSpill32TowardZero(angle)
-		var direction Dir16
-		if value >= -2147483648 && value < 2147483648 {
-			direction = Dir16(uint8(int32(value)))
-		}
-		unit.NextFacingDirection = direction
+		unit.NextFacingDirection = directionFromGameplayVector_509ED0(types.Ptf(x, y))
 	}
 }

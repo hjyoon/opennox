@@ -5,6 +5,8 @@ import (
 	"math"
 
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 func RoundDir(v int) Dir16 { // nox_xxx_math_roundDir, nox_xxx_math_roundDirI16
@@ -30,6 +32,17 @@ func RoundPos(p types.Pointf) image.Point {
 // DirFromVec converts arbitrary vector into angle value which is integer ranged 0-255.
 func DirFromVec(p types.Pointf) Dir16 {
 	return Dir16(uint16(directionFromVector509ED0(p.X, p.Y)))
+}
+
+// directionFromGameplayVector_509ED0 uses the gameplay x87 rounding mode
+// for the angle, binary32 spill and signed DWORD conversion. GAME.EXE
+// 00509ED0, PE32 file offset 0x109ED0.
+func directionFromGameplayVector_509ED0(vector types.Pointf) Dir16 {
+	angle := math.Atan2(float64(vector.Y), float64(vector.X))
+	angle = legacycrt.Add53TowardZero(angle, float64(math.Float32frombits(boomDirectionTauBits509ED0)))
+	angle = legacycrt.Mul53TowardZero(angle, float64(math.Float32frombits(boomDirectionScaleBits509ED0)))
+	angle = legacycrt.Add53TowardZero(angle, float64(math.Float32frombits(boomDirectionHalfBits509ED0)))
+	return Dir16(uint8(X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(angle))))
 }
 
 func SinCosDir(d byte) (cos, sin float32) { // 194136, 194140

@@ -23,11 +23,11 @@ func TestMonsterGoPatrol515680RestoresGuardStack(t *testing.T) {
 	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT), Args: [4]uintptr{123}, Started: 1}
 	update.SightRange = -1
-	p1 := types.Ptf(1529.25, 5045.5)
-	p2 := types.Ptf(1497.75, 5090.125)
-	distance := math.Float32frombits(0x42f68000)
+	origin := types.Ptf(114.5, 83.25)
+	facingPoint := types.Ptf(17.5, -24.125)
+	sightRange := float32(233.375)
 
-	if !s.MonsterGoPatrol515680(unit, p1, p2, distance) {
+	if !s.MonsterGoPatrol515680(unit, origin, facingPoint, sightRange) {
 		t.Fatal("live monster guard request was rejected")
 	}
 	if update.AIStackIndex != 0 {
@@ -37,15 +37,15 @@ func TestMonsterGoPatrol515680RestoresGuardStack(t *testing.T) {
 	if head.Type() != ai.ACTION_GUARD {
 		t.Fatalf("head = %v, want GUARD", head.Type())
 	}
-	if got := head.ArgPos(0); got != p1 {
-		t.Fatalf("guard point = %v, want %v", got, p1)
+	if got := head.ArgPos(0); got != origin {
+		t.Fatalf("guard point = %v, want %v", got, origin)
 	}
-	wantDirection := uint32(DirFromVec(types.Ptf(p2.X-p1.X, p2.Y-p1.Y)))
+	const wantDirection = 162 // GAME.EXE 005156E8 with gameplay rounding.
 	if got := head.ArgU32(2); got != wantDirection {
 		t.Fatalf("guard direction = %d, want %d", got, wantDirection)
 	}
-	if math.Float32bits(update.SightRange) != math.Float32bits(distance) {
-		t.Fatalf("sight range bits = %#x, want %#x", math.Float32bits(update.SightRange), math.Float32bits(distance))
+	if math.Float32bits(update.SightRange) != math.Float32bits(sightRange) {
+		t.Fatalf("sight range bits = %#x, want %#x", math.Float32bits(update.SightRange), math.Float32bits(sightRange))
 	}
 }
 

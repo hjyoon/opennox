@@ -17,7 +17,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-// This compares the modern API with the unchanged SCRIPT03 GroupDelete
+// This compares the modern API with the SCRIPT03 GroupDelete
 // builtin, not with a supplied deletion callback. Objects, updates, groups,
 // and members are C-owned; all pointers must stay native-width. The fixture
 // has no inventory, player, team, monitored creature, or active duration spell.

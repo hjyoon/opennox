@@ -24,10 +24,10 @@ func init() {
 	Register(asm.BuiltinMoveObject, nsSetPos)
 	Register(asm.BuiltinGetObjectZ, nsZ)
 	Register(asm.BuiltinRaise, nsSetZ)
-	Register(asm.BuiltinIsObjectOn, nsIsEnabled)
-	Register(asm.BuiltinObjectOn, nsObjectOn)
-	Register(asm.BuiltinObjectOff, nsObjectOff)
-	Register(asm.BuiltinObjectToggle, nsObjectToggle)
+	Register(asm.BuiltinIsObjectOn, isScriptObjectEnabled_512CA0)
+	Register(asm.BuiltinObjectOn, enableScriptObject_512670)
+	Register(asm.BuiltinObjectOff, disableScriptObject_512730)
+	Register(asm.BuiltinObjectToggle, toggleScriptObject_5127F0)
 	Register(asm.BuiltinHasClass, nsHasClass)
 	Register(asm.BuiltinHasSubclass, nsHasSubclass)
 	Register(asm.BuiltinCurrentHealth, nsCurrentHealth)
@@ -38,7 +38,7 @@ func init() {
 	Register(asm.BuiltinLookWithAngle, nsLookWithAngle)
 	Register(asm.BuiltinLookAtObject, nsLookAtObject)
 	Register(asm.BuiltinLookAtDirection, nsLookAtDirection)
-	Register(asm.BuiltinDelete, nsDelete)
+	Register(asm.BuiltinDelete, deleteScriptObject_5128B0)
 	Register(asm.BuiltinDeleteObjectTimer, nsDeleteObjectTimer)
 	Register(asm.BuiltinPushObjectTo, nsPushTo)
 	Register(asm.BuiltinPushObject, nsPush)
@@ -236,32 +236,37 @@ func nsSetZ(s VM) int {
 	return 0
 }
 
-func nsIsEnabled(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		s.PushBool(obj.IsEnabled())
-	} else {
-		s.PushBool(false)
+// isScriptObjectEnabled_512CA0 reports the enabled flag or zero for an absent
+// object. GAME.EXE PE32 file offset 0x112CA0.
+func isScriptObjectEnabled_512CA0(vm VM) int {
+	target := vm.PopObjectNS()
+	vm.PushBool(target != nil && target.IsEnabled())
+	return 0
+}
+
+// enableScriptObject_512670 resolves a script handle and dispatches 004E75B0.
+// GAME.EXE PE32 file offset 0x112670.
+func enableScriptObject_512670(vm VM) int {
+	if target := vm.PopObjectNS(); target != nil {
+		target.Enable(true)
 	}
 	return 0
 }
 
-func nsObjectOn(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.Enable(true)
+// disableScriptObject_512730 resolves a script handle and dispatches 004E7600.
+// GAME.EXE PE32 file offset 0x112730.
+func disableScriptObject_512730(vm VM) int {
+	if target := vm.PopObjectNS(); target != nil {
+		target.Enable(false)
 	}
 	return 0
 }
 
-func nsObjectOff(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.Enable(false)
-	}
-	return 0
-}
-
-func nsObjectToggle(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.Toggle()
+// toggleScriptObject_5127F0 resolves a script handle and dispatches 004E7650.
+// GAME.EXE PE32 file offset 0x1127F0.
+func toggleScriptObject_5127F0(vm VM) int {
+	if target := vm.PopObjectNS(); target != nil {
+		target.Toggle()
 	}
 	return 0
 }
@@ -343,9 +348,11 @@ func nsLookAtDirection(s VM) int {
 	return 0
 }
 
-func nsDelete(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.Delete()
+// deleteScriptObject_5128B0 resolves a script handle and queues the object for
+// deletion through 004E5CC0. GAME.EXE PE32 file offset 0x1128B0.
+func deleteScriptObject_5128B0(vm VM) int {
+	if target := vm.PopObjectNS(); target != nil {
+		target.Delete()
 	}
 	return 0
 }

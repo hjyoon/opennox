@@ -9,14 +9,10 @@ import (
 
 func init() {
 	Register(asm.BuiltinObjectGroup, lookupObjectGroupHandle_514940)
-	Register(asm.BuiltinObjectGroupOn, nsObjectGroupOn)
-	Register(asm.BuiltinObjectGroupOff, nsObjectGroupOff)
-	Register(asm.BuiltinObjectGroupToggle, nsObjectGroupToggle)
 	Register(asm.BuiltinGroupSetOwner, nsGroupSetOwner)
 	Register(asm.BuiltinGroupSetOwners, nsGroupSetOwners)
 	Register(asm.BuiltinGroupIsOwnedBy, nsGroupIsOwnedBy)
 	Register(asm.BuiltinGroupIsOwnedByAny, nsGroupIsOwnedByAny)
-	Register(asm.BuiltinGroupDelete, nsGroupDelete)
 	Register(asm.BuiltinGroupLookAtDirection, nsGroupLookAtDirection)
 	Register(asm.BuiltinGroupWander, nsGroupWander)
 	Register(asm.BuiltinCreatureGroupIdle, nsGroupIdle)
@@ -45,27 +41,6 @@ func init() {
 func lookupObjectGroupHandle_514940(vm VM) int {
 	groupName := popQualifiedScriptName(vm)
 	vm.PushHandleNS(vm.NoxScript().ObjectGroup(groupName))
-	return 0
-}
-
-func nsObjectGroupOn(s VM) int {
-	if g := s.PopObjGroupNS(); g != nil {
-		g.Enable(true)
-	}
-	return 0
-}
-
-func nsObjectGroupOff(s VM) int {
-	if g := s.PopObjGroupNS(); g != nil {
-		g.Enable(false)
-	}
-	return 0
-}
-
-func nsObjectGroupToggle(s VM) int {
-	if g := s.PopObjGroupNS(); g != nil {
-		g.Toggle()
-	}
 	return 0
 }
 
@@ -106,15 +81,6 @@ func nsGroupIsOwnedByAny(s VM) int {
 	} else {
 		s.PushBool(false)
 	}
-	return 0
-}
-
-func nsGroupDelete(s VM) int {
-	g := s.PopObjGroupNS()
-	g.EachObject(true, func(obj ns4.Obj) bool {
-		obj.Delete()
-		return true
-	})
 	return 0
 }
 

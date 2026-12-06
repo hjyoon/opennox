@@ -57,8 +57,6 @@ func init() {
 	Register(asm.BuiltinGetPreviousItem, nsNextItem)
 	Register(asm.BuiltinHasItem, hasItem)
 	Register(asm.BuiltinGetHolder, nsGetHolder)
-	Register(asm.BuiltinRaiseZombie, nsRaiseZombie)
-	Register(asm.BuiltinZombieStayDown, nsZombieStayDown)
 	Register(asm.BuiltinGetElevatorStatus, nsGetElevatorStat)
 	Register(asm.BuiltinGetHost, nsGetHost)
 	Register(asm.BuiltinClearMessages, nsClearMessages)
@@ -496,20 +494,6 @@ func nsGetHolder(s VM) int {
 		s.PushHandleNS(obj.GetHolder())
 	} else {
 		s.PushHandleNS(nil)
-	}
-	return 0
-}
-
-func nsRaiseZombie(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.RaiseZombie()
-	}
-	return 0
-}
-
-func nsZombieStayDown(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.ZombieStayDown()
 	}
 	return 0
 }

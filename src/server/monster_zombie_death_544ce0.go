@@ -111,8 +111,8 @@ func (s *Server) MonsterRaiseZombie534AB0(unit *Object, runtime MonsterRaiseZomb
 	return true
 }
 
-// ScriptRaiseZombie516D00 restores the script-facing GAME.EXE 00516D00
-// wrapper. StayDead is cleared before the raise helper is entered.
+// ScriptRaiseZombie516D00 clears StayDead on a dead monster before calling the
+// zombie-specific raise helper. GAME.EXE PE32 file offset 0x116D00.
 func (s *Server) ScriptRaiseZombie516D00(unit *Object, runtime MonsterRaiseZombieRuntime534AB0) bool {
 	if unit == nil || uint8(unit.ObjClass)&uint8(object.ClassMonster) == 0 ||
 		!unit.ObjFlags.Has(object.FlagDead) {

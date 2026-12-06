@@ -1470,9 +1470,11 @@ func (obj *Object) DestroyChat() {
 	obj.Server().Nox_xxx_netKillChat_528D00(obj)
 }
 
-func (obj *Object) ZombieStayDown() {
-	if obj.Class().Has(object.ClassMonster) {
-		obj.UpdateDataMonster().StatusFlags |= object.MonStatusStayDead
+// ZombieStayDown sets the stay-dead bit on a monster at GAME.EXE 00516C90.
+// PE32 file offset 0x116C90.
+func (unit *Object) ZombieStayDown() {
+	if unit.Class().Has(object.ClassMonster) {
+		unit.UpdateDataMonster().StatusFlags |= object.MonStatusStayDead
 	}
 }
 

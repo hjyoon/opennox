@@ -102,6 +102,10 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinPauseObject:          pauseScriptObject_516060,
 	asm.BuiltinGroupPauseObject:     pauseScriptObjectGroup_5160F0,
 	asm.BuiltinSetShopkeeperText:    setScriptShopkeeperText_516BE0,
+	asm.BuiltinZombieStayDown:       keepScriptMonsterDown_516C70,
+	asm.BuiltinZombieGroupStayDown:  keepScriptMonsterGroupDown_516CB0,
+	asm.BuiltinRaiseZombie:          raiseScriptZombie_516CE0,
+	asm.BuiltinRaiseZombieGroup:     raiseScriptZombieGroup_516D40,
 }
 
 // GAME.EXE PE32 file offset 0x112320. The seconds word is multiplied by

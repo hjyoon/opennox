@@ -22645,6 +22645,48 @@
       "purpose": "Pops the string slot and resolves the actor. Reads the C string pointer only for a resolved actor and passes it to 00548FE0. PE32 file offset 0x116BE0."
     },
     {
+      "name": "keepScriptMonsterDown_516C70",
+      "address": "0x00516C70",
+      "size": 32,
+      "sha256": "638d5f1140ebdfe6592ad48087782509e474c9f0308ee9bb678e89b10ec5bbf0",
+      "purpose": "Resolves the actor and calls 00516C90 when it exists. PE32 file offset 0x116C70."
+    },
+    {
+      "name": "setMonsterStayDead_516C90",
+      "address": "0x00516C90",
+      "size": 31,
+      "sha256": "8f24c0b21261e47114ca84c5c055be35c9d91d715b0074a194065bcdc0451776",
+      "purpose": "Sets bit 00100000 in monster update +0x5A0 after checking for the Monster class. PE32 file offset 0x116C90."
+    },
+    {
+      "name": "keepScriptMonsterGroupDown_516CB0",
+      "address": "0x00516CB0",
+      "size": 35,
+      "sha256": "ce7ad294c7fe245e0f6dc2e84fd61349eed4bff14d2b6968bc3ae0f4fdc3a59e",
+      "purpose": "Uses 00502670 to apply callback 00516C90 to raw object-group leaves. PE32 file offset 0x116CB0."
+    },
+    {
+      "name": "raiseScriptZombie_516CE0",
+      "address": "0x00516CE0",
+      "size": 32,
+      "sha256": "443fc8d53593c978633fc5b9c6aab0ba45ecb052655784117ad6440489952f06",
+      "purpose": "Resolves the actor and calls 00516D00 when it exists. PE32 file offset 0x116CE0."
+    },
+    {
+      "name": "clearStayDeadAndRaiseMonster_516D00",
+      "address": "0x00516D00",
+      "size": 54,
+      "sha256": "cecef079e49ca545ab8a64152e4fbcc47efb6e909c88a4dd25d0503ceef9c4a5",
+      "purpose": "Checks Monster class and the dead object flag, clears stay-dead bit 00100000, and calls 00534AB0. PE32 file offset 0x116D00."
+    },
+    {
+      "name": "raiseScriptZombieGroup_516D40",
+      "address": "0x00516D40",
+      "size": 35,
+      "sha256": "e5e13f822703d29b3a30826c07cb9d77b112520071c03799e8285b41f480e30c",
+      "purpose": "Uses 00502670 to apply callback 00516D00 to raw object-group leaves. PE32 file offset 0x116D40."
+    },
+    {
       "name": "nox_xxx_allocPendingOwnsArray_516EE0",
       "address": "0x00516EE0",
       "size": 45,
@@ -36022,6 +36064,34 @@
       "size": 4,
       "sha256": "0767c9880f956ebf79baecd927fd1716138a825b4745fee69db572f51a933680",
       "purpose": "Classic builtin slot 195 points to 00516BE0. PE32 file offset 0x1C3398."
+    },
+    {
+      "name": "keepScriptMonsterDownBuiltinPointer_5C33A4",
+      "address": "0x005C33A4",
+      "size": 4,
+      "sha256": "e7eda1acceda9c8a01abea74d3cb6fda9311c34022cb9bb5fb8434c4bdb50bcd",
+      "purpose": "Classic builtin slot 198 points to 00516C70. PE32 file offset 0x1C33A4."
+    },
+    {
+      "name": "keepScriptMonsterGroupDownBuiltinPointer_5C33A8",
+      "address": "0x005C33A8",
+      "size": 4,
+      "sha256": "98191a274711579c4016c7db74943b1333afa013945ed3b8c349f9230c32bee0",
+      "purpose": "Classic builtin slot 199 points to 00516CB0. PE32 file offset 0x1C33A8."
+    },
+    {
+      "name": "raiseScriptZombieBuiltinPointer_5C33AC",
+      "address": "0x005C33AC",
+      "size": 4,
+      "sha256": "fa688b649ea5241951355aa4c80d6a24e8ef8a8d379cc62aa83fd5440326239d",
+      "purpose": "Classic builtin slot 200 points to 00516CE0. PE32 file offset 0x1C33AC."
+    },
+    {
+      "name": "raiseScriptZombieGroupBuiltinPointer_5C33B0",
+      "address": "0x005C33B0",
+      "size": 4,
+      "sha256": "6ce7c6b3e3a8c8dd216e9061ab0fdc26fbf5eff54f63adbc656653a34d8952d3",
+      "purpose": "Classic builtin slot 201 points to 00516D40. PE32 file offset 0x1C33B0."
     },
     {
       "name": "scriptPositionOffsetBuiltinTable_5C33F0",

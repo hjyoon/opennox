@@ -265,3 +265,28 @@ func TestClassicRunAwaySkipsLookupWithoutThreat(t *testing.T) {
 		t.Error("GroupRunAway changed a group member without a threat")
 	}
 }
+
+func TestClassicZombieGroupsVisitRemainingObjectMembers(t *testing.T) {
+	f := newClassicObjectActionFixture(t)
+	zombie, update := f.objects["first"], f.updates["first"]
+	predicates := f.engine.TypePredicateRuntime534A10()
+	predicates.Write(1, uint32(zombie.TypeInd))
+	predicates.Write(2, 1000)
+	f.engine.SetFrame(901)
+	for _, group := range []uint32{21, 22} {
+		zombie.ObjFlags = object.FlagDead | object.FlagNoCollide
+		zombie.HealthData = &server.HealthData{Max: 115}
+		*update = server.MonsterUpdateData{
+			AIStack: [24]server.AIStackItem{{Action: uint32(ai.ACTION_DEAD)}},
+		}
+		f.classicScriptOwnershipFixture.run(t, asm.BuiltinZombieGroupStayDown, group)
+		if !update.StatusFlags.Has(object.MonStatusStayDead) {
+			t.Errorf("group %d skipped the zombie's stay-dead flag", group)
+		}
+		f.classicScriptOwnershipFixture.run(t, asm.BuiltinRaiseZombieGroup, group)
+		if update.StatusFlags.Has(object.MonStatusStayDead) || zombie.Flags().HasAny(object.FlagDead|object.FlagNoCollide) ||
+			update.AIStackHead().Type() != ai.ACTION_GET_UP || zombie.HealthData.Cur != 115 || zombie.HealthData.Baseline != 115 {
+			t.Errorf("group %d did not raise the zombie through the classic builtin", group)
+		}
+	}
+}

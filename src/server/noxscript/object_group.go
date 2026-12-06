@@ -10,8 +10,6 @@ import (
 func init() {
 	Register(asm.BuiltinObjectGroup, lookupObjectGroupHandle_514940)
 	Register(asm.BuiltinGroupCreateMover, nsGroupCreateMover)
-	Register(asm.BuiltinRaiseZombieGroup, nsRaiseZombieGroup)
-	Register(asm.BuiltinZombieGroupStayDown, nsZombieStayDownGroup)
 	Register(asm.BuiltinGroupEnchant, nsGroupEnchant)
 	Register(asm.BuiltinGroupAwardSpell, nsGroupAwardSpell)
 }
@@ -30,20 +28,6 @@ func nsGroupCreateMover(s VM) int {
 	g := s.PopObjGroupNS()
 	if g != nil {
 		g.CreateMover(wp, speed)
-	}
-	return 0
-}
-
-func nsRaiseZombieGroup(s VM) int {
-	if g := s.PopObjGroupNS(); g != nil {
-		g.RaiseZombie()
-	}
-	return 0
-}
-
-func nsZombieStayDownGroup(s VM) int {
-	if g := s.PopObjGroupNS(); g != nil {
-		g.ZombieStayDown()
 	}
 	return 0
 }

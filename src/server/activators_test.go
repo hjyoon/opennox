@@ -1,0 +1,150 @@
+package server
+
+import (
+	"encoding/binary"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/noxcrypt"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/internal/cryptfile"
+)
+
+func TestNewServerUsesOriginalScriptTimerCounter(t *testing.T) {
+	s := New(nil, nil, strman.New())
+	t.Cleanup(s.Close)
+	if id := s.NewTimer(1, 1, 0); id != 2 {
+		t.Errorf("first timer ID = %d, want 2", id)
+	}
+	s.Activators.CancelAll()
+	if id := s.NewTimer(1, 2, 0); id != 3 {
+		t.Errorf("first timer ID after reset = %d, want 3", id)
+	}
+}
+
+func TestTimerCallbackCanCancelTheNextTimer(t *testing.T) {
+	s := new(Server)
+	s.NewTimer(0, 1, 0)
+	cancelledID := s.NewTimer(0, 2, 0)
+	s.NewTimer(0, 3, 0)
+	var fired []int
+	s.Activators.EachTriggered(0, func(args ActivatorArgs) {
+		fired = append(fired, args.Callback)
+		if args.Callback == 1 {
+			if !s.Activators.Cancel(cancelledID) {
+				t.Fatal("expected to cancel the next queued timer")
+			}
+			s.NewTimer(0, 4, 0)
+		}
+	})
+	if want := []int{1, 3, 4}; !slices.Equal(fired, want) {
+		t.Errorf("fired timers = %v, want %v", fired, want)
+	}
+}
+
+func TestScriptTimersReadTheLiveFrameAfterACallback(t *testing.T) {
+	s := new(Server)
+	s.NoxScriptVM.Init(s)
+	s.SetFrame(90)
+	var fired []string
+	firstCallback := s.NoxScriptVM.AsFuncIndex("advance timer frame", func() {
+		fired = append(fired, "first")
+		s.SetFrame(100)
+	})
+	secondCallback := s.NoxScriptVM.AsFuncIndex("next timer at live frame", func() {
+		fired = append(fired, "second")
+	})
+	s.NewTimer(0, firstCallback, 0)
+	s.NewTimer(10, secondCallback, 0)
+	s.NoxScriptVM.ActRun()
+	if want := []string{"first", "second"}; !slices.Equal(fired, want) {
+		t.Errorf("timer callbacks = %v, want %v", fired, want)
+	}
+}
+
+func TestLoadActivatorsRejectsATruncatedRecordBeforeScheduling(t *testing.T) {
+	// Two records are announced, but only the first record is complete.
+	payload := binary.LittleEndian.AppendUint16(nil, 1)
+	for _, word := range []uint32{100, 2, 110, 11, 7, 0, 0, 115} {
+		payload = binary.LittleEndian.AppendUint32(payload, word)
+	}
+	payload = binary.LittleEndian.AppendUint16(payload, 0xbeef)
+	path := filepath.Join(t.TempDir(), "timers.dat")
+	if err := os.WriteFile(path, payload, 0600); err != nil {
+		t.Fatal(err)
+	}
+	file, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+
+	s := new(Server)
+	s.SetFrame(200)
+	s.NewTimer(0, 42, 0)
+	if err := s.LoadActivators(file); err == nil {
+		t.Error("timer loader accepted a truncated record")
+	}
+	var fired []int
+	s.Activators.EachTriggered(250, func(args ActivatorArgs) {
+		fired = append(fired, args.Callback)
+	})
+	if want := []int{42}; !slices.Equal(fired, want) {
+		t.Errorf("timers after failed load = %v, want %v", fired, want)
+	}
+	if id := s.NewTimer(0, 43, 0); id != 2 {
+		t.Errorf("next timer ID after failed load = %d, want 2", id)
+	}
+}
+
+func TestMapScriptDataChecksumsGlobalsAsOneItem(t *testing.T) {
+	oldFlags := noxflags.GetGame()
+	t.Cleanup(func() {
+		noxflags.UnsetGame(noxflags.GetGame())
+		noxflags.SetGame(oldFlags)
+	})
+	noxflags.UnsetGame(oldFlags)
+	noxflags.SetGame(noxflags.GameHost)
+
+	s := new(Server)
+	s.SetFrame(77)
+	s.NoxScriptVM.vm.funcs = []ScriptFunc{{}, {Values: []uint32{0x12345678, 0x89abcdef, 0}}}
+	s.NewTimer(10, 11, 35)
+	path := filepath.Join(t.TempDir(), "script-data.map")
+	output, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.MapKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer output.Close()
+	checksumOffset, err := output.ReserveChecksumBlock_4268E0()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Nox_server_mapRWScriptData_504F90(output, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := output.WriteChecksum_4268F0(checksumOffset); err != nil {
+		t.Fatal(err)
+	}
+	if err := output.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	input, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, crypt.MapKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer input.Close()
+	checksum, err := input.ReadAlignedU32()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Executing GAME.EXE 00504F90 and 00426BD0 with this state yields this checksum.
+	if want := uint32(0x9967d0a6); checksum != want {
+		t.Errorf("ScriptData checksum = %08X, want %08X", checksum, want)
+	}
+}

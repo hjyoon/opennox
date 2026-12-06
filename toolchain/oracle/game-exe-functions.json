@@ -18858,6 +18858,13 @@
       "purpose": "the exact decoded direct rel32 call from ObjectData section loading"
     },
     {
+      "name": "transferMapScriptData_504F90",
+      "address": "0x00504F90",
+      "size": 181,
+      "sha256": "df5ac65a4399e2862e59ef9985220655f1ffbcc63b1b554bc12e99a67a0b0035",
+      "purpose": "Transfers the signed version, presence byte, global-variable array as one crypt item, and classic timer state. PE32 file offset 0x104F90."
+    },
+    {
       "name": "sub_505060",
       "address": "0x00505060",
       "size": 29,
@@ -20986,6 +20993,20 @@
       "purpose": "Cache the Mover type index, release the current scripts and activators, and clear the three campaign pickup words."
     },
     {
+      "name": "nsSecondTimer_512320",
+      "address": "0x00512320",
+      "size": 38,
+      "sha256": "38a2e3c31ffd0aa0323227c6d8d7ada361df511ad89323b6fe7a50f3d99a8daf",
+      "purpose": "Pops the callback and seconds words, multiplies seconds by the game tick rate modulo 2^32 and returns the scheduled timer ID on the script stack. PE32 file offset 0x112320."
+    },
+    {
+      "name": "nsFrameTimer_512350",
+      "address": "0x00512350",
+      "size": 29,
+      "sha256": "7e815461c0b2973a277f6757d45837dbc7531391b4eb18f3140daaf08f111884",
+      "purpose": "Pops callback and frame delay words and returns the scheduled timer ID on the script stack. PE32 file offset 0x112350."
+    },
+    {
       "name": "nox_server_scriptMoveTo_5123C0_call_5123A4",
       "address": "0x005123A4",
       "size": 5,
@@ -21089,6 +21110,20 @@
       "size": 58,
       "sha256": "5ac70f613161f5359afbd501b187d63293d386679ffd369f51d79c253c40c33a",
       "purpose": "Reports a non-null published waypoint's enabled bit to the script stack. PE32 file offset 0x112CE0."
+    },
+    {
+      "name": "nsSecondTimerWithArg_512DE0",
+      "address": "0x00512DE0",
+      "size": 46,
+      "sha256": "07e423a283bc88bb9eb2e6f32fe17b63f9576f4b0134da86ce8b169d9a7024c9",
+      "purpose": "Pops callback, optional argument, and seconds words before scheduling and returning the timer ID. PE32 file offset 0x112DE0."
+    },
+    {
+      "name": "nsFrameTimerWithArg_512E10",
+      "address": "0x00512E10",
+      "size": 37,
+      "sha256": "e5bd2e8557fcb3e0540e9637e986919e3638137996be2d8cf7ae8f0d4e7c22ad",
+      "purpose": "Pops callback, optional argument, and frame delay words before scheduling and returning the timer ID. PE32 file offset 0x112E10."
     },
     {
       "name": "nox_xxx_buffApplyTo_4FF380_call_5133A2",
@@ -22013,6 +22048,83 @@
       "size": 19,
       "sha256": "85a0f72f13bc826ee781df4692c040cbeaeafee9b068f786fd0fbd31559cc44d",
       "purpose": "Returns 1 when the indexed pending control count is zero."
+    },
+    {
+      "name": "cancelAllScriptTimers_51AC60",
+      "address": "0x0051AC60",
+      "size": 57,
+      "sha256": "ba4197356bb1f15a701743e69eb738122e1272be5879c8bf42d5a9eb41e1cea1",
+      "purpose": "Moves the active list to the free list and preserves the timer ID counter. PE32 file offset 0x11AC60."
+    },
+    {
+      "name": "scheduleScriptTimer_51ACA0",
+      "address": "0x0051ACA0",
+      "size": 127,
+      "sha256": "e5fe77c2e4b0eda3230a1aa747d2505757a4680c4718c55fa8422a8017eaeb4a",
+      "purpose": "Adds the unsigned delay to the current game frame, appends a 32-byte PE32 timer, and pushes the new timer ID. PE32 file offset 0x11ACA0."
+    },
+    {
+      "name": "nextScriptTimerID_51AD20",
+      "address": "0x0051AD20",
+      "size": 29,
+      "sha256": "274829bcbb3b26ad0aaf488f3cbda514b60eaf68cc086664d11b65e4535b5eb3",
+      "purpose": "Increments the original DWORD counter and resets it to one if the result exceeds 32000. PE32 file offset 0x11AD20."
+    },
+    {
+      "name": "allocateScriptTimer_51AD40",
+      "address": "0x0051AD40",
+      "size": 30,
+      "sha256": "53d68f04bb0061dc6d6eda5ce0bbdc7305ad53226b9c35572ad022fbad1823a4",
+      "purpose": "Reuses the first free timer or allocates a 32-byte PE32 timer record. PE32 file offset 0x11AD40."
+    },
+    {
+      "name": "cancelScriptTimer_51AD60",
+      "address": "0x0051AD60",
+      "size": 43,
+      "sha256": "2f17fafd810d0480dd5fbceb15e23a478150c7c24c18c03ccff941f4b06fa5db",
+      "purpose": "Finds the first timer matching the supplied ID, unlinks it, and returns success. PE32 file offset 0x11AD60."
+    },
+    {
+      "name": "unlinkTimer_51AD90",
+      "address": "0x0051AD90",
+      "size": 81,
+      "sha256": "55d8a7f0644ef22baceab2eda5de942796ac84f122084e8ffadb4664626510c5",
+      "purpose": "Removes the active timer, returns its prior successor, and prepends the timer to the original free list. PE32 file offset 0x11AD90."
+    },
+    {
+      "name": "runDueTimers_51ADF0",
+      "address": "0x0051ADF0",
+      "size": 100,
+      "sha256": "a5cb32af151a81290115fc1f0c8400027e8bfbd970bd4ae445f097e762655e06",
+      "purpose": "Reads the live frame for each FIFO timer and unlinks each due entry before passing its saved context to the script callback. PE32 file offset 0x11ADF0."
+    },
+    {
+      "name": "clearScriptTimersOnObject_51AE60",
+      "address": "0x0051AE60",
+      "size": 51,
+      "sha256": "763d208819fe21d39d6bdd3d56e17c6a7268cfc5f07df0de78bda0a73748299a",
+      "purpose": "Removes timers triggered by the departing object and clears matching caller references on all other timers. PE32 file offset 0x11AE60."
+    },
+    {
+      "name": "writeTimers_51AEA0",
+      "address": "0x0051AEA0",
+      "size": 217,
+      "sha256": "6b45394603fa2c3ff26e720cbcb80541d187680f58c287b74b20d929f30b2db0",
+      "purpose": "Writes version one, save frame, count, and five separately checksummed DWORDs for each timer. PE32 file offset 0x11AEA0."
+    },
+    {
+      "name": "readTimers_51AF80",
+      "address": "0x0051AF80",
+      "size": 314,
+      "sha256": "70c64990dd7ff266aaeb82a210ae812af112267c0af45db92c711f47b0365bc8",
+      "purpose": "Loads version-one records in order, rebases each deadline with unsigned DWORD arithmetic, and assigns fresh timer IDs. PE32 file offset 0x11AF80."
+    },
+    {
+      "name": "bindSavedScriptTimerObjects_51B0C0",
+      "address": "0x0051B0C0",
+      "size": 58,
+      "sha256": "03bfd792223f7a0fbd40a3aec8996d9e08b7d8abef83887daec5ee543a3d3e16",
+      "purpose": "Resolves nonzero trigger then caller script handles through 00511B60 and replaces each handle with the resulting object pointer. PE32 file offset 0x11B0C0."
     },
     {
       "name": "sub_537770_call_51B3F7",
@@ -27823,6 +27935,13 @@
       "size": 64,
       "sha256": "088494dbc2a00578faa7f0f47e7745df4c2f443751299088ac7c238b4839047f",
       "purpose": "Complete64-byte five-byte point-effect packet builder. Both actual419A70 signed-DWORD coordinate conversions and low WORD stores execute unchanged under original startup plus separate control contexts; final523030 send is checked. Native public Effect, name routing, view filter and real NetList integration are separately exercised."
+    },
+    {
+      "name": "nsCancelTimer_5141F0",
+      "address": "0x005141F0",
+      "size": 29,
+      "sha256": "3b2355fa71bfe161cfa7ac3c5b01fcf386556b51057ce01ecd52e132ae702027",
+      "purpose": "Pops the timer ID and pushes a Boolean for whether the first matching active timer was removed. PE32 file offset 0x1141F0."
     },
     {
       "name": "original_ray_effect_arm_51431A",
@@ -34323,6 +34442,20 @@
       "purpose": "Original DWORD initialized to one before the first cache search. PE32 file offset 0x1C0DEC."
     },
     {
+      "name": "scriptBuiltinSecondTimer_5C30B0",
+      "address": "0x005C30B0",
+      "size": 4,
+      "sha256": "daad231282bc7e2c697d8de2228fe176728c7d989849784fd34f7ff1168a6337",
+      "purpose": "Function pointer for classic script builtin 9. PE32 file offset 0x1C30B0."
+    },
+    {
+      "name": "scriptBuiltinFrameTimer_5C30B4",
+      "address": "0x005C30B4",
+      "size": 4,
+      "sha256": "b16e476083cf084d79ec9e7e8bbb49070c658ca5a158627aade43fec8ba9dd48",
+      "purpose": "Function pointer for classic script builtin 10. PE32 file offset 0x1C30B4."
+    },
+    {
       "name": "nox_script_WaypointOn_5126D0_builtin_slot",
       "address": "0x005C30D0",
       "size": 4,
@@ -34351,11 +34484,32 @@
       "purpose": "Original builtin table entry 42. PE32 file offset 0x1C3134."
     },
     {
+      "name": "scriptBuiltinSecondTimerWithArg_5C3144",
+      "address": "0x005C3144",
+      "size": 4,
+      "sha256": "be40a2b22915a4c870afc8a39ac639bb66f7a15e95111c7fd5ff8ae694865f4f",
+      "purpose": "Function pointer for classic script builtin 46. PE32 file offset 0x1C3144."
+    },
+    {
+      "name": "scriptBuiltinFrameTimerWithArg_5C3148",
+      "address": "0x005C3148",
+      "size": 4,
+      "sha256": "3bb2e483a45554b2f28a79fdcebfc7900f3fde6980c0dfc2b3d821510adbd298",
+      "purpose": "Function pointer for classic script builtin 47. PE32 file offset 0x1C3148."
+    },
+    {
       "name": "objectBuiltinDispatchEntry_5C317C",
       "address": "0x005C317C",
       "size": 4,
       "sha256": "86d1c3717ba7032063f9499ead55d33a8c5f9c3c7adabd660eb64ee8840ba7ba",
       "purpose": "Slot 60 of the table at 005C308C points to the Object builtin at 00513490. PE32 file offset 0x1C317C."
+    },
+    {
+      "name": "scriptBuiltinCancelTimer_5C3218",
+      "address": "0x005C3218",
+      "size": 4,
+      "sha256": "0418a67c9202df5911435237a889104af05699da1834e6a6c0f8c842992f896e",
+      "purpose": "Function pointer for classic script builtin 99. PE32 file offset 0x1C3218."
     },
     {
       "name": "nox_script_JournalDelete_515550_builtin_slot",
@@ -34447,6 +34601,13 @@
       "size": 13,
       "sha256": "ad115b168dc33861a1f80aab0b344c5c4d5e2c2803954832105c4cc47b44519e",
       "purpose": "the distinct null-terminated RewardMarker name passed by Quest Necromancer spawn"
+    },
+    {
+      "name": "lastScriptTimerID_5C4BC4",
+      "address": "0x005C4BC4",
+      "size": 4,
+      "sha256": "67abdd721024f0ff4e0b3f4c2fc13bc5bad42d0b7851d456d88d203d15aaa450",
+      "purpose": "Original DWORD timer ID counter initialized to one. PE32 file offset 0x1C4BC4."
     },
     {
       "name": "mapArchiveSuffix_5C4CB8",

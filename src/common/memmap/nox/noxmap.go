@@ -165,7 +165,7 @@ var noxMemmap = []struct {
 	{0x587000, 234176, 4, "dword_587000_234176"},                       // 0x5C02C0
 	{0x587000, 237036, 4, "scriptObjectCacheNeedsInit_5C0DEC"},          // 0x5C0DEC
 	{0x587000, 249172, 4, "nox_xxx_triggersCount_587000_249172"},       // 0x5C3D54
-	{0x587000, 252868, 4, "nox_script_activatorsLastID"},
+	{0x587000, 252868, 4, "lastScriptTimerID_5C4BC4"}, // 0x5C4BC4
 	{0x587000, 261388, 4, "dword_587000_261388"},                      // 0x5C6D0C
 	{0x587000, 264364, 4, "nox_xxx_float_23_587000_264364"},           // 0x5C78AC
 	{0x587000, 292488, 4, "dword_587000_292488"},                      // 0x5CE688
@@ -1206,8 +1206,8 @@ var noxMemmap = []struct {
 	{0x5D4594, 2388640, 4, "dword_5d4594_2388640"},                  // 0x81B834
 	{0x5D4594, 2388648, 4, "dword_5d4594_2388648"},                  // 0x81B83C
 	{0x5D4594, 2388676, 128, "nox_players_controlBuffer_2388676"},
-	{0x5D4594, 2487236, 4, "nox_script_activatorsList_2487236"},                     // 0x833958
-	{0x5D4594, 2487240, 4, "nox_script_activatorsFreeList_2487240"},                 // 0x83395C
+	{0x5D4594, 2487236, 4, "firstActiveScriptTimer_833958"},                         // 0x833958
+	{0x5D4594, 2487240, 4, "firstFreeScriptTimer_83395C"},                           // 0x83395C
 	{0x5D4594, 2487244, 4, "dword_5d4594_2487244"},                                  // 0x833960
 	{0x5D4594, 2487248, 4, "dword_5d4594_2487248"},                                  // 0x833964
 	{0x5D4594, 2487524, 4, "dword_5d4594_2487524"},                                  // 0x833A78

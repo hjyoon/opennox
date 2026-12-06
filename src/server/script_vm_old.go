@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"image"
@@ -1309,63 +1310,80 @@ func (s *NoxScriptVM) ReadScript(r io.Reader) error {
 	return nil
 }
 
+// ActRun dispatches the due classic script timers. GAME.EXE 0051ADF0,
+// PE32 file offset 0x11ADF0.
 func (s *NoxScriptVM) ActRun() {
-	scripts := s.Funcs()
-	s.s.Activators.EachTriggered(s.s.Frame(), func(it ActivatorArgs) {
+	s.s.Activators.runDueTimers_51ADF0(s.s.Frame, func(args ActivatorArgs) {
 		// TODO: support arguments for virtual funcs
-		if it.Callback < len(scripts) && scripts[it.Callback].FuncDef.Args != 0 {
-			s.PushU32(it.Arg)
+		scripts := s.Funcs()
+		if args.Callback >= 0 && args.Callback < len(scripts) && scripts[args.Callback].FuncDef.Args != 0 {
+			s.PushU32(args.Arg)
 		}
-		if err := s.CallByIndex(it.Callback, it.Caller, it.Trigger); err != nil {
+		if err := s.CallByIndex(args.Callback, args.Caller, args.Trigger); err != nil {
 			ScriptLog.Println(err)
 		}
 	})
 }
 
+// Nox_server_mapRWScriptData_504F90 handles map ScriptData at GAME.EXE
+// 00504F90, PE32 file offset 0x104F90.
 func (s *Server) Nox_server_mapRWScriptData_504F90(cf *cryptfile.CryptFile, _ unsafe.Pointer) error {
 	if cf.ReadOnly() {
-		return s.nox_server_mapRWScriptData_504F90_Read(cf)
+		return s.readMapScriptData_504F90(cf)
 	}
-	return s.nox_server_mapRWScriptData_504F90_Write(cf)
+	return s.writeMapScriptData_504F90(cf)
 }
 
-func (s *Server) nox_server_mapRWScriptData_504F90_Read(cf *cryptfile.CryptFile) error {
-	if vers, err := cf.ReadU16(); err != nil {
+func (s *Server) readMapScriptData_504F90(cf *cryptfile.CryptFile) error {
+	if version, err := cf.ReadU16(); err != nil {
 		return err
-	} else if vers > 1 {
-		return fmt.Errorf("unsupported script data vers: %v", vers)
+	} else if int16(version) > 1 {
+		return fmt.Errorf("unsupported script data version: %d", version)
 	}
-	if has, err := cf.ReadU8(); err != nil {
+	if hasScriptData, err := cf.ReadU8(); err != nil {
 		return err
-	} else if has == 0 {
+	} else if hasScriptData == 0 {
 		return nil
 	}
-	funcs := s.NoxScriptVM.Funcs()
-	vars := funcs[1].AllLocals()
-	for i := range vars {
-		v, err := cf.ReadU32()
-		if err != nil {
-			return err
-		}
-		vars[i] = v
+	scripts := s.NoxScriptVM.Funcs()
+	if len(scripts) < 2 {
+		return errors.New("map script data has no global script function")
 	}
-	return s.LoadActivators(cf)
+	globalValues := scripts[1].AllLocals()
+	// 00505011 transfers the entire global-variable array as one crypt item.
+	savedValues := make([]byte, 4*len(globalValues))
+	if err := readScriptDataItem(cf, savedValues); err != nil {
+		return err
+	}
+	if err := s.LoadActivators(cf); err != nil {
+		return err
+	}
+	for i := range globalValues {
+		globalValues[i] = binary.LittleEndian.Uint32(savedValues[4*i : 4*i+4])
+	}
+	return nil
 }
 
-func (s *Server) nox_server_mapRWScriptData_504F90_Write(cf *cryptfile.CryptFile) error {
-	funcs := s.NoxScriptVM.Funcs()
-	cf.WriteU16(1)
-	has := byte(0)
-	if len(funcs) != 0 && noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameMapGeneration) {
-		has = 1
+func (s *Server) writeMapScriptData_504F90(cf *cryptfile.CryptFile) error {
+	if err := cf.WriteU16(1); err != nil {
+		return err
 	}
-	cf.WriteU8(has)
-	if has == 0 {
-		return nil
+	scripts := s.NoxScriptVM.Funcs()
+	if len(scripts) < 2 || !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameMapGeneration) {
+		return cf.WriteU8(0)
 	}
-	vars := funcs[1].AllLocals()
-	for _, v := range vars {
-		cf.WriteU32(v)
+	if err := cf.WriteU8(1); err != nil {
+		return err
+	}
+	globalValues := scripts[1].AllLocals()
+	savedValues := make([]byte, 0, 4*len(globalValues))
+	for _, value := range globalValues {
+		savedValues = binary.LittleEndian.AppendUint32(savedValues, value)
+	}
+	if count, err := cf.Write(savedValues); err != nil {
+		return err
+	} else if count != len(savedValues) {
+		return io.ErrShortWrite
 	}
 	return s.SaveActivators(cf)
 }

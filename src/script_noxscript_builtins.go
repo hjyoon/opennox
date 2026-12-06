@@ -52,53 +52,60 @@ func (s *noxScript) callBuiltinNative(fi asm.Builtin) error {
 }
 
 var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
-	asm.BuiltinSecondTimer:        nsSecondTimer,
-	asm.BuiltinFrameTimer:         nsFrameTimer,
-	asm.BuiltinSecondTimerWithArg: nsSecondTimerArg,
-	asm.BuiltinFrameTimerWithArg:  nsFrameTimerArg,
-	asm.BuiltinCancelTimer:        nsCancelTimer,
+	asm.BuiltinSecondTimer:        nsSecondTimer_512320,
+	asm.BuiltinFrameTimer:         nsFrameTimer_512350,
+	asm.BuiltinSecondTimerWithArg: nsSecondTimerWithArg_512DE0,
+	asm.BuiltinFrameTimerWithArg:  nsFrameTimerWithArg_512E10,
+	asm.BuiltinCancelTimer:        nsCancelTimer_5141F0,
 	asm.BuiltinSetRoamFlag:        nsSetRoamFlag515C40,
 	asm.BuiltinGroupSetRoamFlag:   nsGroupSetRoamFlag515CB0,
 }
 
-func nsSecondTimer(vm noxscript.VM) int {
+// GAME.EXE PE32 file offset 0x112320. The seconds word is multiplied by
+// the tick rate at 0085B3FC with a 32-bit result.
+func nsSecondTimer_512320(vm noxscript.VM) int {
 	s := vm.(*noxScript)
-	fnc := int(s.PopU32())
-	dt := s.PopU32()
-	s.PushU32(s.s.NewTimer(int(s.s.SecToFrames(int(dt))), fnc, 0))
+	callback := int(s.PopI32())
+	delaySeconds := int(s.PopI32())
+	delayFrames := int(s.s.SecToFrames(delaySeconds))
+	s.PushU32(s.s.NewTimer(delayFrames, callback, 0))
 	return 0
 }
 
-func nsFrameTimer(vm noxscript.VM) int {
+// GAME.EXE PE32 file offset 0x112350.
+func nsFrameTimer_512350(vm noxscript.VM) int {
 	s := vm.(*noxScript)
-	fnc := int(s.PopU32())
-	df := int(s.PopU32())
-	s.PushU32(s.s.NewTimer(df, fnc, 0))
+	callback := int(s.PopI32())
+	delayFrames := int(s.PopI32())
+	s.PushU32(s.s.NewTimer(delayFrames, callback, 0))
 	return 0
 }
 
-func nsSecondTimerArg(vm noxscript.VM) int {
+// GAME.EXE PE32 file offset 0x112DE0.
+func nsSecondTimerWithArg_512DE0(vm noxscript.VM) int {
 	s := vm.(*noxScript)
-	fnc := int(s.PopU32())
-	arg := s.PopU32()
-	dt := s.PopU32()
-	s.PushU32(s.s.NewTimer(int(s.s.SecToFrames(int(dt))), fnc, arg))
+	callback := int(s.PopI32())
+	argument := s.PopU32()
+	delaySeconds := int(s.PopI32())
+	delayFrames := int(s.s.SecToFrames(delaySeconds))
+	s.PushU32(s.s.NewTimer(delayFrames, callback, argument))
 	return 0
 }
 
-func nsFrameTimerArg(vm noxscript.VM) int {
+// GAME.EXE PE32 file offset 0x112E10.
+func nsFrameTimerWithArg_512E10(vm noxscript.VM) int {
 	s := vm.(*noxScript)
-	fnc := int(s.PopU32())
-	arg := s.PopU32()
-	df := int(s.PopU32())
-	s.PushU32(s.s.NewTimer(df, fnc, arg))
+	callback := int(s.PopI32())
+	argument := s.PopU32()
+	delayFrames := int(s.PopI32())
+	s.PushU32(s.s.NewTimer(delayFrames, callback, argument))
 	return 0
 }
 
-func nsCancelTimer(vm noxscript.VM) int {
+// GAME.EXE PE32 file offset 0x1141F0.
+func nsCancelTimer_5141F0(vm noxscript.VM) int {
 	s := vm.(*noxScript)
-	act := s.PopU32()
-	ok := s.s.Activators.Cancel(act)
-	s.PushBool(ok)
+	timerID := s.PopU32()
+	s.PushBool(s.s.Activators.Cancel(timerID))
 	return 0
 }

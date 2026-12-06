@@ -3,215 +3,267 @@ package server
 import (
 	"encoding/binary"
 	"fmt"
+	"io"
 
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
 type serverActivators struct {
-	lastID uint32
-	head   *activator
+	lastTimerID_5C4BC4 uint32
+	firstTimer_833958  *scriptTimer
 }
 
-type activator struct {
-	frame     uint32
-	id        uint32
-	triggerID uint32
-	callerID  uint32
-	arg       ActivatorArgs
-	next      *activator
-	prev      *activator
+// GAME.EXE 0051AD40 allocates a 32-byte PE32 record. The Go record
+// keeps saved IDs and resolved object references in distinct fields.
+type scriptTimer struct {
+	deadlineFrame        uint32 // PE32 +0x00.
+	timerID              uint32 // PE32 +0x0C.
+	savedTriggerScriptID uint32 // PE32 +0x10 before object binding.
+	savedCallerScriptID  uint32 // PE32 +0x14 before object binding.
+	args                 ActivatorArgs
+	nextTimer            *scriptTimer // PE32 +0x18.
+	previousTimer        *scriptTimer // PE32 +0x1C.
+	detached             bool         // A running callback may cancel the next timer.
 }
 
 type ActivatorArgs struct {
-	Callback int    // identifier of a callback function
-	Arg      uint32 // optional argument to the callback
-	Trigger  *Object
-	Caller   *Object
+	Callback int     // PE32 +0x04, script function index.
+	Arg      uint32  // PE32 +0x08, optional argument to the callback.
+	Trigger  *Object // PE32 +0x10 after object binding.
+	Caller   *Object // PE32 +0x14 after object binding.
 }
 
-func (s *serverActivators) nextID() uint32 {
-	s.lastID++
-	id := s.lastID
-	if s.lastID > 32000 {
-		id = 1
-		s.lastID = 1
+// GAME.EXE 0051AD20, PE32 file offset 0x11AD20.
+func nextScriptTimerID_51AD20(lastTimerID uint32) uint32 {
+	nextTimerID := lastTimerID + 1
+	if nextTimerID > 32000 {
+		return 1
 	}
-	return id
+	return nextTimerID
 }
 
-func (s *serverActivators) append(act *activator) {
-	var last *activator
-	for it := s.head; it != nil; it = it.next {
-		last = it
+func (s *serverActivators) appendTimers(first *scriptTimer) {
+	if first == nil {
+		return
 	}
-	if last != nil {
-		last.next = act
-		act.prev = last
-	} else {
-		s.head = act
-		act.prev = nil
+	if s.firstTimer_833958 == nil {
+		s.firstTimer_833958 = first
+		return
 	}
+	lastTimer := s.firstTimer_833958
+	for lastTimer.nextTimer != nil {
+		lastTimer = lastTimer.nextTimer
+	}
+	lastTimer.nextTimer = first
+	first.previousTimer = lastTimer
 }
 
-func (s *serverActivators) doneAndNext(act *activator) *activator {
-	next := act.next
+// GAME.EXE 0051AD90, PE32 file offset 0x11AD90.
+func (s *serverActivators) unlinkTimer_51AD90(timer *scriptTimer) *scriptTimer {
+	next := timer.nextTimer
 	if next != nil {
-		next.prev = act.prev
+		next.previousTimer = timer.previousTimer
 	}
-	if prev := act.prev; prev != nil {
-		prev.next = next
+	if previous := timer.previousTimer; previous != nil {
+		previous.nextTimer = next
+	} else {
+		s.firstTimer_833958 = next
 	}
-
-	if act == s.head {
-		s.head = next
-	}
-	*act = activator{}
+	// A saved dispatch cursor can pass this entry after a callback removes it.
+	*timer = scriptTimer{nextTimer: next, detached: true}
 	return next
 }
 
-func (s *serverActivators) Cancel(id uint32) bool {
-	for it := s.head; it != nil; it = it.next {
-		if it.id == id {
-			s.doneAndNext(it)
+// Cancel removes the first timer with this ID. GAME.EXE 0051AD60,
+// PE32 file offset 0x11AD60.
+func (s *serverActivators) Cancel(timerID uint32) bool {
+	for timer := s.firstTimer_833958; timer != nil; timer = timer.nextTimer {
+		if timer.timerID == timerID {
+			s.unlinkTimer_51AD90(timer)
 			return true
 		}
 	}
 	return false
 }
 
+// CancelAll clears the active list and preserves the timer ID counter.
+// GAME.EXE 0051AC60, PE32 file offset 0x11AC60.
 func (s *serverActivators) CancelAll() {
-	s.head = nil
-}
-
-func (s *serverActivators) ClearOnObject(obj *Object) {
-	for it := s.head; it != nil; {
-		if it.arg.Trigger == obj {
-			it = s.doneAndNext(it)
-		} else {
-			if it.arg.Caller == obj {
-				it.arg.Caller = nil
-			}
-			it = it.next
-		}
+	for timer := s.firstTimer_833958; timer != nil; {
+		timer = s.unlinkTimer_51AD90(timer)
 	}
 }
 
+// ClearOnObject cancels timers triggered by a removed object and clears
+// its references as caller. GAME.EXE 0051AE60, PE32 file offset 0x11AE60.
+func (s *serverActivators) ClearOnObject(removedObject *Object) {
+	for timer := s.firstTimer_833958; timer != nil; {
+		if timer.args.Trigger == removedObject {
+			timer = s.unlinkTimer_51AD90(timer)
+			continue
+		}
+		if timer.args.Caller == removedObject {
+			timer.args.Caller = nil
+		}
+		timer = timer.nextTimer
+	}
+}
+
+// ResolveObjs binds the saved script IDs once the objects exist.
+// GAME.EXE 0051B0C0, PE32 file offset 0x11B0C0.
 func (s *serverActivators) ResolveObjs(resolve func(id int) *Object) {
-	for it := s.head; it != nil; it = it.next {
-		if it.triggerID != 0 {
-			it.arg.Trigger = resolve(int(it.triggerID))
-			it.triggerID = 0
+	for timer := s.firstTimer_833958; timer != nil; timer = timer.nextTimer {
+		if timer.savedTriggerScriptID != 0 {
+			timer.args.Trigger = resolve(int(int32(timer.savedTriggerScriptID)))
+			timer.savedTriggerScriptID = 0
 		}
-		if it.callerID != 0 {
-			it.arg.Caller = resolve(int(it.callerID))
-			it.callerID = 0
+		if timer.savedCallerScriptID != 0 {
+			timer.args.Caller = resolve(int(int32(timer.savedCallerScriptID)))
+			timer.savedCallerScriptID = 0
 		}
 	}
 }
 
-func (s *serverActivators) newTimer(deadline uint32, callback int, arg uint32) uint32 {
-	act := &activator{
-		id:    s.nextID(),
-		frame: deadline,
-		arg:   ActivatorArgs{Callback: callback, Arg: arg},
+// GAME.EXE 0051AEA0, PE32 file offset 0x11AEA0.
+func (s *serverActivators) writeTimers_51AEA0(currentFrame uint32, cf *cryptfile.CryptFile) error {
+	if err := cf.WriteU16(1); err != nil {
+		return err
 	}
-	s.append(act)
-	return act.id
-}
-
-func (s *serverActivators) save(curFrame uint32, cf *cryptfile.CryptFile) error {
-	var buf [4]byte
-	binary.LittleEndian.PutUint16(buf[:], 1)
-	cf.ReadWrite(buf[:2])
-	binary.LittleEndian.PutUint32(buf[:], curFrame)
-	cf.ReadWrite(buf[:4])
-
-	cnt := 0
-	for it := s.head; it != nil; it = it.next {
-		cnt++
+	if err := cf.WriteU32(currentFrame); err != nil {
+		return err
 	}
-	binary.LittleEndian.PutUint32(buf[:], uint32(cnt))
-	cf.ReadWrite(buf[:4])
-	for it := s.head; it != nil; it = it.next {
-		binary.LittleEndian.PutUint32(buf[:], it.frame)
-		cf.ReadWrite(buf[:4])
-		binary.LittleEndian.PutUint32(buf[:], uint32(it.arg.Callback))
-		cf.ReadWrite(buf[:4])
-		binary.LittleEndian.PutUint32(buf[:], it.arg.Arg)
-		cf.ReadWrite(buf[:4])
-		oid := 0
-		if it.arg.Trigger != nil {
-			oid = int(it.arg.Trigger.ScriptIDVal)
+	var timerCount uint32
+	for timer := s.firstTimer_833958; timer != nil; timer = timer.nextTimer {
+		timerCount++
+	}
+	if err := cf.WriteU32(timerCount); err != nil {
+		return err
+	}
+	for timer := s.firstTimer_833958; timer != nil; timer = timer.nextTimer {
+		triggerScriptID := timer.savedTriggerScriptID
+		if trigger := timer.args.Trigger; trigger != nil {
+			triggerScriptID = uint32(trigger.ScriptIDVal)
 		}
-		binary.LittleEndian.PutUint32(buf[:], uint32(oid))
-		cf.ReadWrite(buf[:4])
-		oid = 0
-		if it.arg.Caller != nil {
-			oid = int(it.arg.Caller.ScriptIDVal)
+		callerScriptID := timer.savedCallerScriptID
+		if caller := timer.args.Caller; caller != nil {
+			callerScriptID = uint32(caller.ScriptIDVal)
 		}
-		binary.LittleEndian.PutUint32(buf[:], uint32(oid))
-		cf.ReadWrite(buf[:4])
+		// Each DWORD is its own crypt item and checksum update.
+		for _, word := range [...]uint32{
+			timer.deadlineFrame, uint32(timer.args.Callback), timer.args.Arg, triggerScriptID, callerScriptID,
+		} {
+			if err := cf.WriteU32(word); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }
 
-func (s *serverActivators) load(curFrame uint32, cf *cryptfile.CryptFile) error {
-	var buf [4]byte
-	cf.ReadWrite(buf[:2])
-	vers := binary.LittleEndian.Uint16(buf[:])
-	if vers > 1 || vers <= 0 {
-		return fmt.Errorf("unsupported activators version: %v", vers)
+func readScriptDataItem(cf *cryptfile.CryptFile, item []byte) error {
+	count, err := cf.Read(item)
+	if err != nil {
+		return err
 	}
-	cf.ReadWrite(buf[:4])
-	saveFrame := binary.LittleEndian.Uint32(buf[:])
-	cf.ReadWrite(buf[:4])
-	cnt := int(binary.LittleEndian.Uint32(buf[:]))
-	for i := 0; i < cnt; i++ {
-		cf.ReadWrite(buf[:4])
-		frame := binary.LittleEndian.Uint32(buf[:])
-		cf.ReadWrite(buf[:4])
-		callback := binary.LittleEndian.Uint32(buf[:])
-		cf.ReadWrite(buf[:4])
-		arg := binary.LittleEndian.Uint32(buf[:])
-		cf.ReadWrite(buf[:4])
-		trigger := binary.LittleEndian.Uint32(buf[:])
-		cf.ReadWrite(buf[:4])
-		caller := binary.LittleEndian.Uint32(buf[:])
-
-		act := &activator{
-			id:    s.nextID(),
-			frame: curFrame + (frame - saveFrame),
-			arg: ActivatorArgs{
-				Callback: int(callback), Arg: arg,
-			},
-			// These are loaded later when ResolveObjs is called.
-			triggerID: trigger, callerID: caller,
-		}
-		s.append(act)
+	if count != len(item) {
+		return io.ErrUnexpectedEOF
 	}
 	return nil
 }
 
-func (s *serverActivators) EachTriggered(curFrame uint32, fnc func(it ActivatorArgs)) {
-	for it := s.head; it != nil; {
-		if it.frame > curFrame {
-			it = it.next
+func readScriptDataWord(cf *cryptfile.CryptFile) (uint32, error) {
+	var word [4]byte
+	if err := readScriptDataItem(cf, word[:]); err != nil {
+		return 0, err
+	}
+	return binary.LittleEndian.Uint32(word[:]), nil
+}
+
+// GAME.EXE 0051AF80, PE32 file offset 0x11AF80.
+func (s *serverActivators) readTimers_51AF80(currentFrame uint32, cf *cryptfile.CryptFile) error {
+	version, err := cf.ReadU16()
+	if err != nil {
+		return err
+	}
+	if version != 1 {
+		return fmt.Errorf("unsupported activators version: %d", version)
+	}
+	savedFrame, err := readScriptDataWord(cf)
+	if err != nil {
+		return err
+	}
+	timerCount, err := readScriptDataWord(cf)
+	if err != nil {
+		return err
+	}
+	// Stage the restored queue and IDs until every record has been read.
+	lastTimerID := s.lastTimerID_5C4BC4
+	var first, last *scriptTimer
+	for i := uint32(0); i < timerCount; i++ {
+		var words [5]uint32
+		for field := range words {
+			word, err := readScriptDataWord(cf)
+			if err != nil {
+				return fmt.Errorf("read activator %d: %w", i, err)
+			}
+			words[field] = word
+		}
+		lastTimerID = nextScriptTimerID_51AD20(lastTimerID)
+		timer := &scriptTimer{
+			deadlineFrame:        currentFrame - savedFrame + words[0],
+			timerID:              lastTimerID,
+			args:                 ActivatorArgs{Callback: int(int32(words[1])), Arg: words[2]},
+			savedTriggerScriptID: words[3],
+			savedCallerScriptID:  words[4],
+			previousTimer:        last,
+		}
+		if last == nil {
+			first = timer
 		} else {
-			args := it.arg
-			it = s.doneAndNext(it)
-			fnc(args)
+			last.nextTimer = timer
 		}
+		last = timer
+	}
+	s.appendTimers(first)
+	s.lastTimerID_5C4BC4 = lastTimerID
+	return nil
+}
+
+func (s *serverActivators) EachTriggered(frame uint32, run func(ActivatorArgs)) {
+	s.runDueTimers_51ADF0(func() uint32 { return frame }, run)
+}
+
+// GAME.EXE 0051ADF0, PE32 file offset 0x11ADF0.
+func (s *serverActivators) runDueTimers_51ADF0(currentFrame func() uint32, run func(ActivatorArgs)) {
+	for timer := s.firstTimer_833958; timer != nil; {
+		if timer.detached || timer.deadlineFrame > currentFrame() {
+			timer = timer.nextTimer
+			continue
+		}
+		args := timer.args
+		timer = s.unlinkTimer_51AD90(timer)
+		run(args)
 	}
 }
 
-func (s *Server) NewTimer(df int, callback int, arg uint32) uint32 {
-	return s.Activators.newTimer(s.Frame()+uint32(df), callback, arg)
+// NewTimer schedules a classic script callback in FIFO order.
+// GAME.EXE 0051ACA0, PE32 file offset 0x11ACA0.
+func (s *Server) NewTimer(delayFrames int, callback int, argument uint32) uint32 {
+	deadlineFrame := s.Frame() + uint32(delayFrames)
+	s.Activators.lastTimerID_5C4BC4 = nextScriptTimerID_51AD20(s.Activators.lastTimerID_5C4BC4)
+	timer := &scriptTimer{
+		deadlineFrame: deadlineFrame,
+		timerID:       s.Activators.lastTimerID_5C4BC4,
+		args:          ActivatorArgs{Callback: int(int32(callback)), Arg: argument},
+	}
+	s.Activators.appendTimers(timer)
+	return timer.timerID
 }
 
 func (s *Server) SaveActivators(cf *cryptfile.CryptFile) error {
-	return s.Activators.save(s.Frame(), cf)
+	return s.Activators.writeTimers_51AEA0(s.Frame(), cf)
 }
 
 func (s *Server) LoadActivators(cf *cryptfile.CryptFile) error {
-	return s.Activators.load(s.Frame(), cf)
+	return s.Activators.readTimers_51AF80(s.Frame(), cf)
 }

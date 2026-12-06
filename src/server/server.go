@@ -88,6 +88,8 @@ func newServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager, h
 	s.Storage.init()
 	s.tradeNative.highAddresses = highAddresses
 	s.tradeNative.init()
+	// The initial PE32 timer counter at 005C4BC4 is one.
+	s.Activators.lastTimerID_5C4BC4 = 1
 	s.NoxScriptVM.Init(s)
 	s.MapSend.init(s)
 	s.http.init()
@@ -103,7 +105,7 @@ type Server struct {
 	handle                 uintptr
 	sm                     *strman.StringManager
 	frame                  uint32 // GAME.EXE 0084EA04. Object placement reads it for both frame fields.
-	tickRate               uint32
+	tickRate               uint32 // GAME.EXE 0085B3FC. Seconds-based script timers read it at 0051232D.
 	rateNext               time.Duration
 	gameTickHandler_69BA98 func() bool
 	tickHooks              tickHooks

@@ -46,7 +46,7 @@ func questStartBriefingNativeHooks450A30() questStartBriefingHooks450A30[*byte, 
 		},
 		setStage: func(stage uint32) { *memmap.PtrUint32(0x5D4594, questBriefingStageOffset_69F968) = stage },
 		lock: func(screen, mode int32, flags int8) int32 {
-			return lockClientBriefing(screen, mode, byte(flags))
+			return lockClientBriefing_450160(screen, mode, byte(flags))
 		},
 	}
 }
@@ -115,7 +115,7 @@ func questWinNativeHooks450770() questWinHooks450770[*byte, *server.Player, *gui
 			return width
 		},
 		lock: func(screen, mode int32, flags int8) int32 {
-			return lockClientBriefing(screen, mode, byte(flags))
+			return lockClientBriefing_450160(screen, mode, byte(flags))
 		},
 	}
 }

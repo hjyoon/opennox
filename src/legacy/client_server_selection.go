@@ -213,7 +213,7 @@ func withinNearbyServerRadius_4A2560(xy *uint32, x, y int16, radius float64) boo
 
 var (
 	selectedLobbyServer_69B3B4, _ = alloc.New(unsafe.Pointer(nil))
-	lobbyRefreshDeadline_69B570   uint64
+	lobbyRefreshDeadline_69B570   uint64 // GAME.EXE 004389F1 and 004389FB compare both clock words.
 	lobbyJoinError_69B36C         uint32
 )
 

@@ -149,7 +149,7 @@ func nox_xxx_wndProc_44E6E0(unused1 *C.nox_window, event C.int, unused2 C.uintpt
 
 //export sub_44E6F0
 func sub_44E6F0(win *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawClientBriefing(asWindow(win), asWindowData(draw)))
+	return C.int(drawClientBriefing_44E6F0(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_44E8B0
@@ -165,7 +165,7 @@ func sub_44E8D0(unused1 *C.nox_window, unused2 *C.nox_window_data) C.int { retur
 
 //export nox_client_lockScreenBriefing_450160
 func nox_client_lockScreenBriefing_450160(screen, mode C.int, flags C.char) C.int {
-	return C.int(lockClientBriefing(int32(screen), int32(mode), byte(flags)))
+	return C.int(lockClientBriefing_450160(int32(screen), int32(mode), byte(flags)))
 }
 
 //export sub_4505E0

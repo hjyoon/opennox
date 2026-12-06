@@ -29,7 +29,7 @@ func TestClientScorePacketsMatchWinnerReports(t *testing.T) {
 	world := playerIDNativeFixture417040(t)
 	GetClient = func() Client { return &matchWinnerTestClient{} }
 	Nox_client_isConnected = func() bool { return true }
-	const now = 1901
+	const now = 1<<32 + 1901
 	PlatformTicks = func() uint64 { return now }
 	noxflags.SetEngine(noxflags.EngineNoRendering)
 	const local = 0x1234
@@ -65,7 +65,7 @@ func TestClientScorePacketsMatchWinnerReports(t *testing.T) {
 	const oldStyle = 99
 	textBuffer := memmap.PtrT[[264]uint16](0x5d4594, 811376)
 	styleSlot := memmap.PtrInt32(0x5d4594, 811060)
-	timeSlot := memmap.PtrUint64(0x5d4594, 811908)
+	timeSlot := memmap.PtrUint64(0x5d4594, RoundEndDisplayStartTicksOffset_69A918)
 	for _, tc := range []struct {
 		name            string
 		op              netmsg.Op

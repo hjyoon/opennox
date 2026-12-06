@@ -84,6 +84,13 @@
       "purpose": "return the original data-root character buffer at 005D4B08, consumed immediately by ScriptObject path formatting"
     },
     {
+      "name": "unset_game_flags_40A540",
+      "address": "0x0040A540",
+      "size": 67,
+      "sha256": "75a34f81d25a75b52aa7846c864e9230ed2b059c452cc4038ff35e484852b216",
+      "purpose": "clears the requested game flag mask; the round-end path clears bit three"
+    },
+    {
       "name": "original_server_update_interval_40A6C0",
       "address": "0x0040A6C0",
       "size": 6,
@@ -1407,6 +1414,20 @@
       "purpose": "the exact nine NOP alignment bytes after the screen-particle list draw routine"
     },
     {
+      "name": "reset_round_end_display_timer_435570",
+      "address": "0x00435570",
+      "size": 17,
+      "sha256": "607d1fc1d066871600a6ca4ff6d15ad8d8d9d0ad5acacc8bebe43307eaa2cf91",
+      "purpose": "stores both millisecond clock words at 0069A918 and returns the full value"
+    },
+    {
+      "name": "expire_round_end_display_43638E",
+      "address": "0x0043638E",
+      "size": 90,
+      "sha256": "11f1fbc5c8d5c4294b60918fad8917ae93a72fa35bcb6490e839b2342117e8ea",
+      "purpose": "clears the joined client's round-end flag strictly after 10000 ms and rechecks the flag before drawing"
+    },
+    {
       "name": "nox_client_refreshServerList_4378B0",
       "address": "0x004378B0",
       "size": 262,
@@ -1428,6 +1449,13 @@
       "purpose": "the exact PE32 NoxWorld game-selection routine used as the provenance anchor for the native Multiplayer and Solo Quest menu subset"
     },
     {
+      "name": "schedule_initial_browser_refresh_43800E",
+      "address": "0x0043800E",
+      "size": 32,
+      "sha256": "9090f1297c74232b46a3df861266786d298677741df2938cb5e76bfa3d300699",
+      "purpose": "stores the initial browser refresh deadline with an unsigned carry across the low word"
+    },
+    {
       "name": "sub_4383A0",
       "address": "0x004383A0",
       "size": 210,
@@ -1442,18 +1470,39 @@
       "purpose": "the exact fourteen NOP alignment bytes after the PE32 NoxWorld list-mode transition"
     },
     {
-      "name": "sub_438770",
+      "name": "update_server_browser_connection_438770",
       "address": "0x00438770",
-      "size": 1115,
-      "sha256": "0ebb7f0fbce65dd9aafa26079ec35824288544e713ad368ce7bb7db6a89e2396",
-      "purpose": "the exact PE32 periodic NoxWorld state dispatcher containing the completed-discovery branch used as the provenance anchor for native asynchronous result polling"
+      "size": 761,
+      "sha256": "6a768949ddf9f7d8e90cd70dec4c06034f993bcc7e527a5b099de1ecae8ea8c9",
+      "purpose": "dispatches the lobby join states and compares the full refresh, reply and retry clock deadlines"
     },
     {
-      "name": "sub_438770_padding",
+      "name": "update_server_browser_connection_alignment_438A69",
+      "address": "0x00438A69",
+      "size": 3,
+      "sha256": "53e090edb4fca0626d458dbefa0ae1bcbffc511ed159f1a70641610ad0d9a200",
+      "purpose": "three alignment bytes between the browser dispatcher and its jump table"
+    },
+    {
+      "name": "update_server_browser_connection_jump_table_438A6C",
+      "address": "0x00438A6C",
+      "size": 36,
+      "sha256": "f96ce10c01faa263ec2656c8f7be900cc62d80a71791492516c047a146d7a902",
+      "purpose": "nine PE32 case destinations for lobby join states two through ten"
+    },
+    {
+      "name": "send_lobby_join_request_438A90",
+      "address": "0x00438A90",
+      "size": 315,
+      "sha256": "7edd50e0b0cf70896455f865d31fc9caf781d538af4b777f055c85f1a309a68d",
+      "purpose": "builds the client join request, sets waiting-for-reply state and stores the full 20-second response deadline"
+    },
+    {
+      "name": "send_lobby_join_request_438A90_padding",
       "address": "0x00438BCB",
       "size": 5,
       "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
-      "purpose": "the exact five NOP alignment bytes after the PE32 periodic NoxWorld dispatcher"
+      "purpose": "the exact five NOP alignment bytes after the join request sender"
     },
     {
       "name": "nox_client_gui_serverInfoBlockCheckExp_439370",
@@ -1510,6 +1559,34 @@
       "size": 2464,
       "sha256": "8fd255512b233a03ca18b22abde912aa714b00c75f878a3bf223994bbf8076e3",
       "purpose": "the exact PE32 NoxWorld controller with Host Game 10002, Host Quest 10003, five-column scroll forwarding, Refresh 10006, sort buttons 10047 through 10051, list-mode selection, and Back dispatch"
+    },
+    {
+      "name": "schedule_password_reply_deadline_43A0E2",
+      "address": "0x0043A0E2",
+      "size": 44,
+      "sha256": "fe5c42186004f7123951991429a9c36a08d436ba08448919eaed66bf030fd7b2",
+      "purpose": "arms the full 20-second reply deadline after the password message and disables the dialogue controls"
+    },
+    {
+      "name": "schedule_deferred_browser_refresh_43A1AC",
+      "address": "0x0043A1AC",
+      "size": 34,
+      "sha256": "50fbdcd4d981388dfd0b8aabb0e031b5c61970d41aeee1c5990e7aef2de2b78c",
+      "purpose": "stores the full one-second deferred refresh deadline when the modal dialogue is dismissed"
+    },
+    {
+      "name": "set_client_join_state_43AF90",
+      "address": "0x0043AF90",
+      "size": 10,
+      "sha256": "67f84f7cfe67bf6d9995709620d30b2940d69666ca3b0ebbecabd1033a8c4385",
+      "purpose": "stores the lobby join state at 0069B368"
+    },
+    {
+      "name": "set_lobby_error_and_join_state_43AFA0",
+      "address": "0x0043AFA0",
+      "size": 18,
+      "sha256": "a4076d2a435663d689c8609d6b49f47caab2532f2dd52d31d6caf27fad4f83b0",
+      "purpose": "stores the join error at 0069B36C and advances the dispatcher to its error state"
     },
     {
       "name": "nox_client_getServerAddr_43B300",
@@ -1764,6 +1841,13 @@
       "purpose": "the exact PE32 Briefing.wnd root-window constructor used as the provenance anchor for the native Credits presentation"
     },
     {
+      "name": "draw_client_briefing_44E6F0",
+      "address": "0x0044E6F0",
+      "size": 437,
+      "sha256": "5f89f20343935234e0b8760db2d4e9767b841e53cd366dd5509d9a619d7bb568",
+      "purpose": "draws the briefing and subtracts the full start tick before testing the strict 15000 ms gameplay threshold"
+    },
+    {
       "name": "sub_44E8E0",
       "address": "0x0044E8E0",
       "size": 2057,
@@ -1790,6 +1874,20 @@
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
       "purpose": "the exact eleven NOP bytes following the Quest briefing renderer"
+    },
+    {
+      "name": "lock_client_briefing_450160",
+      "address": "0x00450160",
+      "size": 1016,
+      "sha256": "bde9babd8ad264843972a349ff3b1b56d56a3c05671caba14dc02480ddf6cfa4",
+      "purpose": "prepares the briefing art, text and narration and stores the full playback start tick at 00450525 and 0045052A"
+    },
+    {
+      "name": "finish_briefing_playback_450580",
+      "address": "0x00450580",
+      "size": 33,
+      "sha256": "9f5db1db7df8ce7d8d4045a93f84ff82e4c5b78ed489c9f299c83fd1b7cb0048",
+      "purpose": "stops narration, marks the briefing ready to finish and clears both playback timer words"
     },
     {
       "name": "nox_xxx_clientQuestWinScreen_450770",

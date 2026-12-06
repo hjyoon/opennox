@@ -92,7 +92,7 @@ func wolConfirmLegacyDialog() {
 		address := int32(nox_client_getServerAddr_43B300())
 		sub_5550D0(address, port, (*C.char)(unsafe.Pointer(&packet[0])))
 		sub_43AF90(3)
-		SetLobbyConnectDeadline_69B500(uint64(nox_platform_get_ticks() + 20000))
+		SetLobbyConnectDeadline_69B500(PlatformTicks() + lobbyConnectTimeoutMillis)
 		sub_449EA0(0)
 	case 10:
 		sub_449E30(wolWindowString("Finding", 2209))
@@ -103,7 +103,7 @@ func wolConfirmLegacyDialog() {
 		nox_game_showGameSel_4379F0()
 	default:
 		if legacyWords.lobbyRefreshDeferred_69B594 != 0 {
-			SetLobbyRefreshDeadline_69B570(uint64(nox_platform_get_ticks() + 1000))
+			SetLobbyRefreshDeadline_69B570(PlatformTicks() + lobbyRefreshDelayMillis)
 		}
 	}
 }

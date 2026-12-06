@@ -79,15 +79,17 @@ func Nox_xxx_math_509ED0(pos types.Pointf) int {
 	return int(server.DirFromVec(pos))
 }
 
-// GAME.EXE 00435575 stores the two timer words read by the round-end overlay.
+// GAME.EXE 00435575 and 0043557A store the two clock words read by the round-end overlay.
 const RoundEndDisplayStartTicksOffset_69A918 = 0x69A918 - 0x5D4594
 
 func resetRoundEndDisplayTimer_435570() uint64 {
-	ticks := uint64(uint32(PlatformTicks()))
+	ticks := PlatformTicks()
 	*memmap.PtrUint64(0x5D4594, RoundEndDisplayStartTicksOffset_69A918) = ticks
 	return ticks
 }
 
+// ResetRoundEndDisplayTimer_435570 records the start of the round result.
+// GAME.EXE PE32 file offset 0x35570.
 func ResetRoundEndDisplayTimer_435570() {
 	resetRoundEndDisplayTimer_435570()
 }

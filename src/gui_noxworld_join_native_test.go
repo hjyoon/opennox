@@ -30,16 +30,15 @@ import (
 
 const noxWorldJoinChild = "OPENNOX_TEST_JOIN_OWNER_R181"
 
-// Real loopback datagrams enter the production lobby decoder and real C state
-// dispatcher through the installed frame hook. Only translation/font/dialog
-// presentation and the retry sender are observed external services. Each child
-// has its own legacy globals; no live game's sockets or callbacks are replaced.
+// Real loopback datagrams enter the production lobby decoder and join state
+// dispatcher through the installed frame hook. Each child has its own legacy
+// globals, dialog presentation callbacks and retry sender.
 func TestNativeNoxWorldJoin(t *testing.T) {
 	if mode := os.Getenv(noxWorldJoinChild); mode != "" {
 		testNativeNoxWorldJoinChild(t, mode)
 		return
 	}
-	for _, mode := range []string{"pending", "accepted", "password", "error", "timeout", "retry", "inactive", "foreign", "nonblocking"} {
+	for _, mode := range []string{"pending", "accepted", "password", "error", "timeout", "timeout-rollover", "retry", "retry-rollover", "inactive", "foreign", "nonblocking"} {
 		t.Run(mode, func(t *testing.T) {
 			cmd := exec.Command(os.Args[0], "-test.run=^TestNativeNoxWorldJoin$", "-test.v")
 			cmd.Env = append(os.Environ(), noxWorldJoinChild+"="+mode)
@@ -171,27 +170,42 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		if !s.Update2() || legacy.ClientJoinState_43AF80() != 1 || legacy.LobbyJoinRequestPending_43B6D0() != 0 {
 			t.Fatal("error did not clear join gate")
 		}
-	case "timeout":
-		now = 24999
+	case "timeout", "timeout-rollover":
+		deadline := uint64(25_000)
+		if mode == "timeout-rollover" {
+			now = 1<<32 - 9_000
+			deadline = now + 20_000
+			legacy.SetClientJoinState_43AF90(legacy.LobbyJoinShowConnectionTest)
+			if !s.Update2() || legacy.ClientJoinState_43AF80() != legacy.LobbyJoinWaitingForReply {
+				t.Fatal("connection test did not start its reply timer")
+			}
+			if !s.Update2() || legacy.ClientJoinState_43AF80() != legacy.LobbyJoinWaitingForReply {
+				t.Fatal("new reply timer expired before the clock rollover")
+			}
+		}
+		now = deadline - 1
 		if !s.Update2() || legacy.ClientJoinState_43AF80() != 3 {
 			t.Fatal("deadline expired early")
 		}
-		now = 25000
+		now = deadline
 		if !s.Update2() || legacy.ClientJoinState_43AF80() != 2 {
 			t.Fatal("original inclusive timeout boundary lost")
 		}
-	case "retry":
+	case "retry", "retry-rollover":
+		if mode == "retry-rollover" {
+			now = 1<<32 - 500
+		}
 		receive(netmsg.MSG_SERVER_JOIN_FAIL)
 		if !s.Update2() || legacy.ClientJoinState_43AF80() != 9 {
 			t.Fatal("join failure did not schedule retry")
 		}
 		attempts := 0
 		legacy.Nox_client_joinGame_438A90 = func() int { attempts++; return 1 }
-		now = 6000
+		now += 1_000
 		if !s.Update2() || attempts != 0 {
 			t.Fatal("retry ran at inclusive boundary")
 		}
-		now = 6001
+		now++
 		if !s.Update2() || attempts != 1 {
 			t.Fatal("retry did not run after original one-second delay")
 		}

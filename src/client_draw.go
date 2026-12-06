@@ -210,12 +210,7 @@ func (c *Client) drawClientScene_436100() {
 	if legacy.ClientMapInfoOverlayEnabled_69A914() != 0 {
 		legacy.DrawClientMapInfoOverlay_436F50()
 	}
-	if noxflags.HasGame(noxflags.GameRoundEnded) {
-		roundEndElapsedMS := platformTicks() - memmap.Uint64(0x5D4594, legacy.RoundEndDisplayStartTicksOffset_69A918)
-		if roundEndElapsedMS > 10000 && !noxflags.HasGame(noxflags.GameHost) {
-			noxflags.UnsetGame(noxflags.GameRoundEnded)
-		}
-	}
+	expireRoundEndDisplay_43638E()
 	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		legacy.DrawRoundEndOverlay_4363E8()
 	}
@@ -223,6 +218,17 @@ func (c *Client) drawClientScene_436100() {
 		legacy.SetViewportClipBounds_430B50(0, 0, nox_win_width-1, nox_win_height-1)
 		c.r.ClearScreen(color.Black)
 		*memmap.PtrUint32(0x587000, sceneViewportRefitPendingOffset_59BEF0) = 0
+	}
+}
+
+// expireRoundEndDisplay_43638E closes the joined client's round result after
+// its display interval. GAME.EXE PE32 file offset 0x3638E.
+func expireRoundEndDisplay_43638E() {
+	if noxflags.HasGame(noxflags.GameRoundEnded) {
+		roundEndElapsedMillis := platformTicks() - memmap.Uint64(0x5D4594, legacy.RoundEndDisplayStartTicksOffset_69A918)
+		if roundEndElapsedMillis > 10_000 && !noxflags.HasGame(noxflags.GameHost) {
+			noxflags.UnsetGame(noxflags.GameRoundEnded)
+		}
 	}
 }
 

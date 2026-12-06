@@ -6,6 +6,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
+// GAME.EXE 0043886E and 00438873 store the reply deadline's low and high words.
 var lobbyConnectDeadline_69B500 uint64
 
 const (

@@ -18,8 +18,8 @@ const briefingStringsFile = `C:\NoxPost\src\client\Gui\GUIBrief.c`
 const (
 	// GAME.EXE 00450587 sets this word after stopping the briefing narration.
 	BriefingReadyToFinishOffset_69F97C = 832488
-	// GAME.EXE 00450596 clears both DWORDs of this timestamp.
-	BriefingPlaybackStartedAtOffset_69F4D0 = 831292
+	// GAME.EXE 00450525 and 0045052A store both clock words.
+	BriefingPlaybackStartedAtOffset_69F4D0 = 0x69F4D0 - 0x5D4594
 	// GAME.EXE 0044E630 checks this word before accepting briefing input.
 	briefingInputEnabledOffset_69F4A4 = 831248
 
@@ -176,7 +176,7 @@ func setBriefingDraw(win *gui.Window) {
 		win.SetDrawC(fn)
 		return
 	}
-	win.SetDraw(drawClientBriefing)
+	win.SetDraw(drawClientBriefing_44E6F0)
 }
 
 func setBriefingFinishedDraw(win *gui.Window) {
@@ -223,7 +223,21 @@ func handleBriefingInput(event int) int {
 	return 1
 }
 
-func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
+// startBriefingPlaybackTimer_450519 records the start of the briefing.
+// GAME.EXE PE32 file offset 0x50519.
+func startBriefingPlaybackTimer_450519() {
+	*memmap.PtrUint64(0x5D4594, BriefingPlaybackStartedAtOffset_69F4D0) = PlatformTicks()
+}
+
+// briefingPlaybackCanFinish_44E7D3 checks the display time and the page's
+// completion flag. GAME.EXE PE32 file offset 0x4E7D3.
+func briefingPlaybackCanFinish_44E7D3(flags byte) bool {
+	elapsed := PlatformTicks() - memmap.Uint64(0x5D4594, BriefingPlaybackStartedAtOffset_69F4D0)
+	return elapsed > uint64(int32(Nox_client_getBriefDuration())) &&
+		(memmap.Uint32(0x5D4594, BriefingReadyToFinishOffset_69F97C) == 1 || flags&5 == 0)
+}
+
+func drawClientBriefing_44E6F0(win *gui.Window, draw *gui.WindowData) int {
 	scrollY := briefingScrollY_69F4C0()
 	if briefingStorage.mode == BriefingModeCredits {
 		*scrollY = float32(float64(*scrollY) - 1)
@@ -243,8 +257,7 @@ func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
 	}
 	applyCurrentRenderClip_49F6F0(0, 0, int32(Nox_getBackbufWidth()), int32(Nox_getBackbufHeight()))
 	if int64(*scrollY) <= int64(memmap.Int32(0x5D4594, briefingScrollStopYOffset_69F4C4)) && briefingStorage.readyForDialogEnd == 1 &&
-		!Dialogs.DialogAudioActive_44D930() && uint64(uint32(PlatformTicks()))-memmap.Uint64(0x5D4594, BriefingPlaybackStartedAtOffset_69F4D0) > uint64(int32(Nox_client_getBriefDuration())) &&
-		(memmap.Uint32(0x5D4594, BriefingReadyToFinishOffset_69F97C) == 1 || flags&5 == 0) {
+		!Dialogs.DialogAudioActive_44D930() && briefingPlaybackCanFinish_44E7D3(flags) {
 		if flags&2 != 0 && legacyAddressableWords.questStageEndSoundPending_69F974 != 0 {
 			playQuickbarSound(582, 100)
 		}
@@ -263,7 +276,7 @@ func drawClientBriefing(win *gui.Window, draw *gui.WindowData) int {
 }
 
 func Nox_client_lockScreenBriefing_450160(screen, mode, flags int) {
-	lockClientBriefing(int32(screen), int32(mode), byte(flags))
+	lockClientBriefing_450160(int32(screen), int32(mode), byte(flags))
 }
 
 func setBriefingText(win *gui.Window, text unsafe.Pointer) {
@@ -285,7 +298,7 @@ func layoutClientBriefingText(textWin *gui.Window, credits bool) {
 	}
 }
 
-func lockClientBriefing(screen, mode int32, flags byte) int32 {
+func lockClientBriefing_450160(screen, mode int32, flags byte) int32 {
 	player := LocalClientPlayer_853BB0()
 	state := briefingStorage
 	state.active, state.readyForDialogEnd = 1, 1
@@ -306,7 +319,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 	textWin := legacyWindowChildByID(panel, 1010)
 	setBriefingDraw(textWin)
 	state.mode = uint32(mode)
-	var sound uint32
+	var musicTrack uint32
 	switch screen {
 	case 255:
 		windowFieldImage(panel, nil, 1)
@@ -317,7 +330,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 		if path := Nox_xxx_GetEndgameDialog(); path != "" {
 			state.dialogPath = alloc.InternCString(path)
 		}
-		sound = 24
+		musicTrack = 24
 		state.mode = BriefingModeCredits
 	case 254:
 		currentMapFilenamePtr_409B30()
@@ -353,7 +366,7 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 		state.textSlot = base + 4 + offset
 		setBriefingText(textWin, *memmap.PtrPtr(0x5D4594, state.textSlot))
 		state.dialogPath = (*byte)(*memmap.PtrPtr(0x5D4594, state.textSlot+4))
-		sound = memmap.Uint32(0x5D4594, base+12+offset)
+		musicTrack = memmap.Uint32(0x5D4594, base+12+offset)
 	}
 	layoutClientBriefingText(textWin, screen == 255)
 	if screen == 255 {
@@ -377,8 +390,8 @@ func lockClientBriefing(screen, mode int32, flags byte) int32 {
 			*seen = 1
 		}
 	}
-	MusicModule.BeginMusicOverride_43DD70(sound, 50)
-	*memmap.PtrUint64(0x5D4594, BriefingPlaybackStartedAtOffset_69F4D0) = uint64(uint32(PlatformTicks()))
+	MusicModule.BeginMusicOverride_43DD70(musicTrack, 50)
+	startBriefingPlaybackTimer_450519()
 	*memmap.PtrUint32(0x5D4594, briefingInputEnabledOffset_69F4A4) = 0
 	duration := int(int32(Nox_client_getIntroScreenDuration_44E3B0()))
 	GetClient().R2().FadeOutScreen(duration, true, func() { startBriefingDialog() })

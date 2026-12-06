@@ -201,7 +201,7 @@ func nox_game_showGameSel_4379F0() C.int {
 	SetLobbyJoinPending_69B558(0)
 	clientUIWords.wolServerRecordReady_69B560 = 0
 	sub_43AF90(0)
-	SetLobbyRefreshDeadline_69B570(uint64(nox_platform_get_ticks() + 1000))
+	SetLobbyRefreshDeadline_69B570(PlatformTicks() + lobbyRefreshDelayMillis)
 	if LobbyListMode_59C570() == 1 {
 		sub_4383A0()
 	}

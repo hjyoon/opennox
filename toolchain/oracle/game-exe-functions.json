@@ -2184,6 +2184,76 @@
       "purpose": "the contiguous PE32 server-player GUI cluster covering window and callback setup, two adjacent 12-byte list heads, player and team 72-byte records, draw and event handlers, local assignment, list mutation, color updates, the no-op 00457340 stub, team-ID remapping, and refresh through 004573AF"
     },
     {
+      "name": "updateServerSettingsLabels_4580E0",
+      "address": "0x004580E0",
+      "size": 327,
+      "sha256": "2113a3066b4e0d7c230e5adb3f0d6ec6cbe43d2ea9589c5d548793dae6c109f1",
+      "purpose": "Formats the map, game type and command hint labels into 006D3B64, 006D3BE4 and 006D3C64 and sends their text to the server options window. PE32 file offset 0x580E0."
+    },
+    {
+      "name": "rebuildServerOptionMapList_458230",
+      "address": "0x00458230",
+      "size": 713,
+      "sha256": "2c83ad332f8c3f8ed16ea81b8d8eb63dc0b1aa721e218f576cb2f18c5923442e",
+      "purpose": "Clears and filters the catalog, records the full game mode at 006D3DAC, formats and tints eligible rows, restores the requested row or scrolls to zero, and optionally applies the selection. PE32 file offset 0x58230."
+    },
+    {
+      "name": "filterServerOptionMapEntry_45827D",
+      "address": "0x0045827D",
+      "size": 28,
+      "sha256": "1fbb49b1e28ec0c46bf5d7cb567d788338b3aa7863ec42406d5a81516129d5ef",
+      "purpose": "Rejects a zero availability field at PE32 entry offset 0x18 and requires a mode overlap with the converted map flags. PE32 file offset 0x5827D."
+    },
+    {
+      "name": "serverOptionMapRuleColor_458299",
+      "address": "0x00458299",
+      "size": 190,
+      "sha256": "4516a10b4b23ffc88a7e920258d2ead4e6b019683edc9aa06b2a87c722361bba",
+      "purpose": "Loads rule sources 1 and 3 with the low 16 bits of the mode. Compares five spell words, four weapon bytes, and the armor word. A difference changes the row color argument from -1 to 6. PE32 file offset 0x58299."
+    },
+    {
+      "name": "formatServerOptionMapRow_458357",
+      "address": "0x00458357",
+      "size": 52,
+      "sha256": "b569bd051c4af48bab9bad4f1b7df01e4e4505f282ddd0f8cce03a4a0effad46",
+      "purpose": "Loads RecPlayers and supplies the map name, zero-extended minimum and maximum recommended players from PE32 entry offsets 0x20 and 0x21, in that order. PE32 file offset 0x58357."
+    },
+    {
+      "name": "selectServerOptionMapRow_4583BE",
+      "address": "0x004583BE",
+      "size": 47,
+      "sha256": "9e52dbc7f2096bf8f611c7a7e84d216a9414dd57f4615c830fc4b0f57feab10a",
+      "purpose": "Sends SetSelection 0x4013 before ScrollToRow 0x401C for the matched row. PE32 file offset 0x583BE."
+    },
+    {
+      "name": "applyServerOptionMapSelection_45844F",
+      "address": "0x0045844F",
+      "size": 159,
+      "sha256": "607d8d2a85721916d4e359947f1e315dbeb91b1fa4c9bd62924c25ef240c4ecb",
+      "purpose": "Gets the active settings record, stores the selected name or clears its first byte, loads rule sources 7, and refreshes server option labels and masks. PE32 file offset 0x5844F."
+    },
+    {
+      "name": "selectedServerOptionMapName_458454",
+      "address": "0x00458454",
+      "size": 49,
+      "sha256": "d6e5c52453a7b5e3c7c7e47c642082fd1c3465fa07d191eba4a559f9c5987c28",
+      "purpose": "Gets row 0x4014 and tests EAX as a signed PE32 index before requesting item text 0x4016. PE32 file offset 0x58454."
+    },
+    {
+      "name": "readServerOptionMapName_458485",
+      "address": "0x00458485",
+      "size": 80,
+      "sha256": "7ca5cd84b0c7ad3cd4ab6ee362b8564987689e5ec994539bb991bd565989963c",
+      "purpose": "Converts item text to narrow bytes, takes the first tab-delimited token, and copies the NUL-terminated map name. The negative selection branch clears the name. PE32 file offset 0x58485."
+    },
+    {
+      "name": "restoreDefaultServerOptionMap_458EF4",
+      "address": "0x00458EF4",
+      "size": 16,
+      "sha256": "c4c1a9299cf86a674b0c418f57f81ac750550fec0a25fe4ba4aa0b56deed74f4",
+      "purpose": "Passes the default name buffer at 006D3DB0 and requests applying the selection when rebuilding after a game-mode change. PE32 file offset 0x58EF4."
+    },
+    {
       "name": "gui_server_options_tabs_4593B0_45964F",
       "address": "0x004593B0",
       "size": 672,
@@ -23331,6 +23401,13 @@
       "purpose": "Original bounded C-string copy called by the area archive path setters. Stores at most the supplied count and zero pads after the terminator. PE32 file offset 0x6780."
     },
     {
+      "name": "compareServerOptionMapNames_407B00",
+      "address": "0x00407B00",
+      "size": 208,
+      "sha256": "40d6cf462ed661717c6ebc0c2a075629c6e5ee2be0c254959dd40933b16b8edb",
+      "purpose": "Case-insensitive CRT map-name comparator. The default locale path folds ASCII uppercase bytes and compares through the first difference or NUL. PE32 file offset 0x7B00."
+    },
+    {
       "name": "compareMapPrefixCaseInsensitively_407BD0",
       "address": "0x00407BD0",
       "size": 257,
@@ -24463,6 +24540,20 @@
       "size": 74,
       "sha256": "044c256f50adfbb2f621ee95999f69c762e8ffbebdcdfaed7f447a7861cf2c89",
       "purpose": "Independent full-body original startup/nearest/down/up control comparison for shared lifetime or signed coordinate conversion, retaining prior historical controls and callback inputs."
+    },
+    {
+      "name": "applyServerOptionLabels_459880",
+      "address": "0x00459880",
+      "size": 440,
+      "sha256": "2591dc40df7d38c6836083df36008b5abbe8ae9bf81ce0bb004177971da3c0bc",
+      "purpose": "Chooses the capture, death or kill limit label, applies the map, server name and control state, and publishes the spell, weapon and armor masks from PE32 record offsets 0x18, 0x2C and 0x30. PE32 file offset 0x59880."
+    },
+    {
+      "name": "setServerOptionName_459A40",
+      "address": "0x00459A40",
+      "size": 82,
+      "sha256": "6269a41838833c58a1b0cba6976d63ba5d219d02f65e73238bbb43f9f53dd36d",
+      "purpose": "Copies at most 15 bytes, writes a terminator, formats to wide text, and sends entry event 0x401E to the window at 006D3D84. PE32 file offset 0x59A40."
     },
     {
       "name": "original_ambient_position_45a9b0",
@@ -26229,6 +26320,76 @@
       "size": 37,
       "sha256": "db98de995c595a641057c0d72fa2952416f6e67eb5acd7d0f114cbb907b95235",
       "purpose": "the exact NUL-terminated GUIBrief.c source-file C string passed with line 1756 to the Quest start briefing text lookup at 00450A80"
+    },
+    {
+      "name": "serverOptionMapTintUserRules_5A70B4",
+      "address": "0x005A70B4",
+      "size": 9,
+      "sha256": "0f0d5262e58b640273552f19762643c203418b7858b9e778bbca3b33b34f31d8",
+      "purpose": "User rules filename used for the row color comparison. PE32 file offset 0x1A70B4."
+    },
+    {
+      "name": "serverOptionRecPlayersSource_5A70C0",
+      "address": "0x005A70C0",
+      "size": 45,
+      "sha256": "bc91654282e053d48f785bcb40090e3b696d27d1be163ab47240fc55cf4a4530",
+      "purpose": "GUI source path used to look up RecPlayers. PE32 file offset 0x1A70C0."
+    },
+    {
+      "name": "serverOptionRecPlayersKey_5A70F0",
+      "address": "0x005A70F0",
+      "size": 11,
+      "sha256": "853c9a8170c72dc41e9ddb022aced8c0f2cc9ead65144983a111c6085bc60c6a",
+      "purpose": "Localized recommended player range key. PE32 file offset 0x1A70F0."
+    },
+    {
+      "name": "serverOptionMapSelectionNarrowFormat_5A70FC",
+      "address": "0x005A70FC",
+      "size": 3,
+      "sha256": "28859c3e57be893afbf638b48b2a4aff1f7a9a00f7e78f43ea489d70af3d949f",
+      "purpose": "Wide-to-narrow map list item format. PE32 file offset 0x1A70FC."
+    },
+    {
+      "name": "serverOptionMapSelectionDelimiter_5A7100",
+      "address": "0x005A7100",
+      "size": 2,
+      "sha256": "a2c4aed1cf757cd9a509734a267ffc7b1166b55f4c8f9c3e3550c56e743328fc",
+      "purpose": "Tab delimiter for the first field of the map list item. PE32 file offset 0x1A7100."
+    },
+    {
+      "name": "serverOptionMapSelectionUserRules_5A7104",
+      "address": "0x005A7104",
+      "size": 9,
+      "sha256": "0f0d5262e58b640273552f19762643c203418b7858b9e778bbca3b33b34f31d8",
+      "purpose": "User rules filename used when applying the selected map. PE32 file offset 0x1A7104."
+    },
+    {
+      "name": "serverOptionCaptureLimitKey_5A72BC",
+      "address": "0x005A72BC",
+      "size": 26,
+      "sha256": "7b5a27d86ebcf773e311991d8466de86bbd5be23ebc8ea4d212429131ec75eb7",
+      "purpose": "Capture limit label key. PE32 file offset 0x1A72BC."
+    },
+    {
+      "name": "serverOptionDeathLimitKey_5A7308",
+      "address": "0x005A7308",
+      "size": 24,
+      "sha256": "f03196b6ba371974fc7f9bfceb40f8d742b591c1eef8bd8483b7a6fe11cbee0b",
+      "purpose": "Death limit label key. PE32 file offset 0x1A7308."
+    },
+    {
+      "name": "serverOptionKillLimitKey_5A7350",
+      "address": "0x005A7350",
+      "size": 23,
+      "sha256": "d4270b6376edd72a98b863a77e7744f32e64759f14808b2b5e8a1991adfe15e3",
+      "purpose": "Kill limit label key. PE32 file offset 0x1A7350."
+    },
+    {
+      "name": "serverOptionNameWideFormat_5A7368",
+      "address": "0x005A7368",
+      "size": 6,
+      "sha256": "be193c67ce8325456a0a3aac26ad5ff63b2a1ecc5530beeb984b8783df7fcacb",
+      "purpose": "UTF-16 server name format followed by its wide terminator. PE32 file offset 0x1A7368."
     },
     {
       "name": "original_linear_orb_square_root_table_5AD134",

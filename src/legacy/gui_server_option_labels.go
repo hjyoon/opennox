@@ -11,6 +11,12 @@ import (
 
 var serverLadderLabelFormat = alloc.InternCString16("%s %s")
 
+const (
+	serverOptionMapCaptionOffset_6D3B64      = 0x6D3B64 - 0x5D4594
+	serverOptionGameTypeCaptionOffset_6D3BE4 = 0x6D3BE4 - 0x5D4594
+	serverOptionCommandHintOffset_6D3C64     = 0x6D3C64 - 0x5D4594
+)
+
 func serverOptionsTextBuffer(offset uintptr) *uint16 {
 	return (*uint16)(memmap.PtrOff(0x5D4594, offset))
 }
@@ -56,18 +62,20 @@ func updateServerLadderLabel() int32 {
 	})
 }
 
-func updateServerSettingsLabels(name *byte) int32 {
+// updateServerSettingsLabels_4580E0 formats the map, game type and command
+// hint labels. GAME.EXE PE32 file offset 0x580E0.
+func updateServerSettingsLabels_4580E0(name *byte) int32 {
 	var mapName *byte
 	if name != nil {
 		mapName = alloc.InternCString(alloc.GoString(name))
 	}
 	putServerOptionsLabel(10121, func() *uint16 {
-		text := serverOptionsTextBuffer(1045968)
+		text := serverOptionsTextBuffer(serverOptionMapCaptionOffset_6D3B64)
 		formatServerOptionLabel(text, loadLocalizedString("SettingsMsg", serverOptionsStringsFile), formatValue{text: unsafe.Pointer(mapName)})
 		return text
 	})
 	putServerOptionsLabel(10118, func() *uint16 {
-		text := serverOptionsTextBuffer(1046096)
+		text := serverOptionsTextBuffer(serverOptionGameTypeCaptionOffset_6D3BE4)
 		if noxflags.HasGame(noxflags.GameModeChat) {
 			formatServerOptionLabel(text, loadLocalizedString("GameType", serverOptionsStringsFile))
 		} else {
@@ -78,7 +86,7 @@ func updateServerSettingsLabels(name *byte) int32 {
 		return text
 	})
 	return putServerOptionsLabel(10117, func() *uint16 {
-		text := serverOptionsTextBuffer(1046224)
+		text := serverOptionsTextBuffer(serverOptionCommandHintOffset_6D3C64)
 		key := "OptsMessage"
 		if noxflags.HasGame(noxflags.GameHost) {
 			key = "GoMessage"

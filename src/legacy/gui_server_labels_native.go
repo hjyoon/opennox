@@ -14,7 +14,7 @@ func sub_457FE0() C.int { return C.int(updateServerLadderLabel()) }
 
 //export sub_4580E0
 func sub_4580E0(name *C.char) C.int {
-	return C.int(updateServerSettingsLabels((*byte)(unsafe.Pointer(name))))
+	return C.int(updateServerSettingsLabels_4580E0((*byte)(unsafe.Pointer(name))))
 }
 
 //export sub_459CD0

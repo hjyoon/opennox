@@ -18,7 +18,7 @@ func removeMapRuleFile_57A9F0(mapName, filename string) bool {
 }
 
 func serverOptionListRow(win *gui.Window, index uintptr) *uint16 {
-	return (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(win, 16406, index, 0)))
+	return (*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(win, gui.EventListGetItemText, index, 0)))
 }
 
 func resetSelectedServerRules() int32 {
@@ -38,7 +38,7 @@ func resetSelectedServerRules() int32 {
 	serverOptionEvent(serverOptionChildren.mapList, 16403, row, 0)
 	removeMapRuleFile_57A9F0(settings.MapName(), "user.rul")
 	loadMapRuleDefaults_57A1E0(settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromInternet, settings.GameFlags)
-	applyServerOptionLabels(settings)
+	applyServerOptionLabels_459880(settings)
 	SetServerOptionsDirty_459D50(1)
 	return 1
 }
@@ -59,21 +59,21 @@ func fillServerOptionModeList() {
 func changeServerOptionList(win *gui.Window, row uintptr) {
 	switch win.ID() {
 	case 10114:
-		if int(serverOptionEvent(win, 16404, 0, 0)) < 0 {
+		if int32(serverOptionEvent(win, gui.EventListGetSelection, 0, 0)) < 0 {
 			return
 		}
-		name := readServerOptionMapName(serverOptionListRow(win, row))
+		name := readServerOptionMapName_458485(serverOptionListRow(win, row))
 		settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 		settings.SetMapName(name)
 		loadMapRuleDefaults_57A1E0(settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, settings.GameFlags)
-		applyServerOptionLabels(settings)
+		applyServerOptionLabels_459880(settings)
 		SetServerOptionsDirty_459D50(1)
 	case 10120:
 		settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 		modeButton := serverOptionChild(serverWindows.options, 10119)
-		selected := int(serverOptionEvent(win, 16404, 0, 0))
+		selected := int32(serverOptionEvent(win, gui.EventListGetSelection, 0, 0))
 		data := (*gui.ScrollListBoxData)(win.WidgetData)
-		if data == nil || selected < 0 || selected >= int(data.ItemCount) {
+		if data == nil || selected < 0 || selected >= int32(data.ItemCount) {
 			return
 		}
 		title := serverOptionListRow(win, row)
@@ -86,7 +86,7 @@ func changeServerOptionList(win *gui.Window, row uintptr) {
 		oldMode := settings.GameFlags & mask
 		settings.GameFlags = settings.GameFlags&^mask | mode
 		if settings.GameFlags&mask != oldMode {
-			updateServerOptionMapList(int32(settings.GameFlags), memmap.PtrUint8(0x5D4594, 1046556), true)
+			rebuildServerOptionMapList_458230(int32(settings.GameFlags), memmap.PtrUint8(0x5D4594, serverOptionDefaultMapNameOffset_6D3DB0), true)
 		}
 		win.Hide()
 		win.Capture(false)

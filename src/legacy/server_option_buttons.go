@@ -107,9 +107,9 @@ func refreshServerOptionsFromLive_459C30() int32 {
 	if serverWindows.options == nil {
 		return 0
 	}
-	applyServerOptionLabels(settings)
+	applyServerOptionLabels_459880(settings)
 	refreshOpenAdvancedServerOptions(settings)
-	updateServerOptionMapList(int32(settings.GameFlags), alloc.InternCString(settings.MapName()), false)
+	rebuildServerOptionMapList_458230(int32(settings.GameFlags), alloc.InternCString(settings.MapName()), false)
 	applyServerOptionLimits(settings)
 	return int32(setServerOptionModeCaption(serverOptionChild(serverWindows.options, 10119), noxflags.GameFlag(settings.GameFlags), 0))
 }

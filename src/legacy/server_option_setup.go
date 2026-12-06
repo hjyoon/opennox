@@ -48,7 +48,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 		if noxflags.HasGame(noxflags.GameModeChat) {
 			source := (*server.Settings2)(gameSettingsRecordPointer_416590(1))
 			mode := source.GameFlags & 0x17f0
-			updateServerOptionMapList(int32(mode), alloc.InternCString(source.MapName()), true)
+			rebuildServerOptionMapList_458230(int32(mode), alloc.InternCString(source.MapName()), true)
 			data = (*server.Settings2)(activeGameSettingsRecord_4165B0())
 			data.GameFlags = mode | (data.GameFlags & 0xe80f)
 			if privateChatTeamsEnabled_40A740() != 0 {
@@ -65,11 +65,11 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 				enableServerOptionRange(pane, 10330, 10333, false)
 			}
 			data = input
-			updateServerOptionMapList(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
+			rebuildServerOptionMapList_458230(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
 		}
 		serverOptionIntText(serverOptionChildren.lessonLimit, int32(uint16(gameModeScoreLimit_40A020(int16(data.GameFlags)))), 0)
 		serverOptionIntText(serverOptionChildren.timeLimit, int32(gameModeTimeLimitMinutes_40A180(int16(data.GameFlags))), 0)
-		updateServerSettingsLabels(alloc.InternCString(data.MapName()))
+		updateServerSettingsLabels_4580E0(alloc.InternCString(data.MapName()))
 	} else {
 		serverOptionChild(root, 10161).SetEnabled(false)
 		serverOptionChildren.generalGameOptionsPanel_6D3D9C.SetEnabled(false)
@@ -78,7 +78,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 		enableServerOptionRange(serverOptionChildren.matchSettingsPanel_6D3D7C, 10134, 10135, false)
 		serverOptionChild(root, 10141).Hide()
 		data = input
-		updateServerOptionMapList(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
+		rebuildServerOptionMapList_458230(int32(data.GameFlags), alloc.InternCString(data.MapName()), false)
 		applyServerOptionLimits(data)
 	}
 	if noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
@@ -88,7 +88,7 @@ func refreshServerOptionControls(input *server.Settings2) int32 {
 		serverOptionChild(pane, 10333).DrawData().StateFlags |= 4
 	}
 	setServerOptionModeCaption(serverOptionChild(root, 10119), noxflags.GameFlag(data.GameFlags), 0)
-	applyServerOptionLabels(data)
+	applyServerOptionLabels_459880(data)
 	return showServerOptionQuestControls(int32(data.GameFlags >> 12 & 1))
 }
 

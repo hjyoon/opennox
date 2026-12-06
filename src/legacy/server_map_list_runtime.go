@@ -14,34 +14,48 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func serverOptionMapRowColor(lookup *ifs.PathLookup, name string, mode uint16) uintptr {
+const (
+	serverOptionMapModeOffset_6D3DAC        = 0x6D3DAC - 0x5D4594
+	serverOptionDefaultMapNameOffset_6D3DB0 = 0x6D3DB0 - 0x5D4594 // GAME.EXE 00458EF6 passes this name on a mode change.
+	serverOptionMapRowCapacity              = 100
+)
+
+// serverOptionMapRuleColor_458299 compares stock and user allowance masks.
+// GAME.EXE PE32 file offset 0x58299.
+func serverOptionMapRuleColor_458299(lookup *ifs.PathLookup, mapName string, gameMode uint16) uintptr {
 	var standard server.Settings2
-	standard.SetMapName(name)
+	standard.SetMapName(mapName)
 	user := standard
-	loadMapRuleDefaultsWith(lookup.Open, &standard, nil, nil, MapRulesFromMap, mode)
-	loadMapRuleDefaultsWith(lookup.Open, &user, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser, mode)
+	loadMapRuleDefaultsWith(lookup.Open, &standard, nil, nil, MapRulesFromMap, gameMode)
+	loadMapRuleDefaultsWith(lookup.Open, &user, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser, gameMode)
 	if standard.AllowedSpellMask != user.AllowedSpellMask || standard.AllowedWeaponMask != user.AllowedWeaponMask || standard.AllowedArmorMask != user.AllowedArmorMask {
 		return 6
 	}
 	return ^uintptr(0)
 }
 
-func readServerOptionMapName(text *uint16) string {
-	if text == nil {
+// readServerOptionMapName_458485 reads the first tab-delimited field of a row.
+// GAME.EXE PE32 file offset 0x58485.
+func readServerOptionMapName_458485(rowText *uint16) string {
+	if rowText == nil {
 		return ""
 	}
 	var narrow [200]byte
-	copyLegacyCString(narrow[:], text)
+	copyLegacyCString(narrow[:], rowText)
 	name, _, _ := strings.Cut(strings.TrimLeft(alloc.GoStringS(narrow[:]), "\t"), "\t")
 	return name
 }
 
-func formatServerOptionMapRow(text *uint16, mapInfo *Nox_map_list_item) {
-	formatServerOptionLabel(text, loadLocalizedString("RecPlayers", serverOptionsStringsFile),
-		formatValue{text: unsafe.Pointer(&mapInfo.Name[0])},
-		formatValue{number: int32(mapInfo.MinRecommendedPlayers)},
-		formatValue{number: int32(mapInfo.MaxRecommendedPlayers)},
-	)
+// formatServerOptionMapRow_458357 supplies the map name and both unsigned
+// player limits in stock order. GAME.EXE PE32 file offset 0x58357.
+func formatServerOptionMapRow_458357(row *[serverOptionMapRowCapacity]uint16, format *uint16, entry *Nox_map_list_item) {
+	values := [...]formatValue{
+		{text: unsafe.Pointer(&entry.Name[0])},
+		{number: int32(entry.MinRecommendedPlayers)},
+		{number: int32(entry.MaxRecommendedPlayers)},
+	}
+	formatWithArgs(&row[0], uintptr(len(row)-1), format, formatArguments{values: values[:]})
+	row[len(row)-1] = 0
 }
 
 func refreshServerOptionMapRowsText(list *gui.Window) {
@@ -58,60 +72,78 @@ func refreshServerOptionMapRowsText(list *gui.Window) {
 			maps[alloc.GoStringS(entry.Name[:])] = entry
 		}
 	}
-	var title [100]uint16
+	var title [serverOptionMapRowCapacity]uint16
 	for row := uintptr(0); row < uintptr(data.ItemCount); row++ {
-		name := readServerOptionMapName(serverOptionListRow(list, row))
+		name := readServerOptionMapName_458485(serverOptionListRow(list, row))
 		if entry := maps[name]; entry != nil {
-			formatServerOptionMapRow(&title[0], entry)
+			format := loadLocalizedString("RecPlayers", serverOptionsStringsFile)
+			formatServerOptionMapRow_458357(&title, format, entry)
 			serverOptionText(list, gui.EventListSetItemText, unsafe.Pointer(&title[0]), row)
 		}
 	}
 }
 
-func updateServerOptionMapList(mode int32, current *byte, apply bool) {
+// rebuildServerOptionMapList_458230 restores the requested row after filtering
+// the catalog and optionally applies the selection. GAME.EXE offset 0x58230.
+func rebuildServerOptionMapList_458230(gameMode int32, currentMapName *byte, applySelection bool) {
 	list := serverOptionChildren.mapList
-	serverOptionEvent(list, 16399, 0, 0)
-	*memmap.PtrUint32(0x5D4594, 1046552) = uint32(mode)
+	serverOptionEvent(list, gui.EventListClear, 0, 0)
+	*memmap.PtrUint32(0x5D4594, serverOptionMapModeOffset_6D3DAC) = uint32(gameMode)
 	matched := false
 	row := uintptr(0)
-	var title [100]uint16
+	var title [serverOptionMapRowCapacity]uint16
 	var lookup ifs.PathLookup
-	for mapInfo := firstMapListEntry_4D09B0(); mapInfo != nil; mapInfo = nextMapListEntry_4D09C0(mapInfo) {
-		if mapInfo.Available == 0 || mapListGameModeFlags_4CFFC0(mapInfo)&mode == 0 {
+	for entry := firstMapListEntry_4D09B0(); entry != nil; entry = nextMapListEntry_4D09C0(entry) {
+		if entry.Available == 0 || mapListGameModeFlags_4CFFC0(entry)&gameMode == 0 {
 			continue
 		}
-		name := &mapInfo.Name[0]
-		color := serverOptionMapRowColor(&lookup, alloc.GoString(name), uint16(mode))
-		formatServerOptionMapRow(&title[0], mapInfo)
-		serverOptionText(list, 16397, unsafe.Pointer(&title[0]), color)
-		if compareLegacyStringBytes(unsafe.Pointer(current), unsafe.Pointer(name), -1) == 0 {
+		color := serverOptionMapRuleColor_458299(&lookup, alloc.GoStringS(entry.Name[:]), uint16(gameMode))
+		format := loadLocalizedString("RecPlayers", serverOptionsStringsFile)
+		formatServerOptionMapRow_458357(&title, format, entry)
+		serverOptionText(list, gui.EventListAddText, unsafe.Pointer(&title[0]), color)
+		if compareLegacyStringBytes(unsafe.Pointer(currentMapName), unsafe.Pointer(&entry.Name[0]), -1) == 0 {
 			matched = true
-			serverOptionEvent(list, 16403, row, 0)
-			serverOptionEvent(list, 16412, row, 0)
+			selectServerOptionMapRow_4583BE(list, row)
 		}
 		row++
 	}
 	if !matched {
-		serverOptionEvent(list, 16403, 0, 0)
-		serverOptionEvent(list, 16412, 0, 0)
+		selectServerOptionMapRow_4583BE(list, 0)
 	}
-	if !apply {
-		return
+	if applySelection {
+		applyServerOptionMapSelection_45844F(list, &lookup, uint16(gameMode))
 	}
-
-	record := activeGameSettingsRecord_4165B0()
-	settings := (*server.Settings2)(record)
-	name := ""
-	selected := serverOptionEvent(list, 16404, 0, 0)
-	if int(selected) >= 0 {
-		name = readServerOptionMapName((*uint16)(alloc.PointerFromNativeWord(serverOptionEvent(list, 16406, selected, 0))))
-	}
-	settings.SetMapName(name)
-	loadMapRuleDefaultsWith(lookup.Open, settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, uint16(mode))
-	applyServerOptionLabels(settings)
 }
 
-func applyServerOptionLabels(settings *server.Settings2) int32 {
+// selectServerOptionMapRow_4583BE selects the row and scrolls it into view.
+// GAME.EXE PE32 file offset 0x583BE.
+func selectServerOptionMapRow_4583BE(list *gui.Window, row uintptr) {
+	serverOptionEvent(list, gui.EventListSetSelection, row, 0)
+	serverOptionEvent(list, gui.EventListScrollToRow, row, 0)
+}
+
+// selectedServerOptionMapName_458454 interprets the selection as a signed
+// PE32 row index. GAME.EXE PE32 file offset 0x58454.
+func selectedServerOptionMapName_458454(list *gui.Window) string {
+	row := int32(serverOptionEvent(list, gui.EventListGetSelection, 0, 0))
+	if row < 0 {
+		return ""
+	}
+	return readServerOptionMapName_458485(serverOptionListRow(list, uintptr(row)))
+}
+
+// applyServerOptionMapSelection_45844F stores the chosen name before loading
+// rules and refreshing the settings labels. GAME.EXE PE32 file offset 0x5844F.
+func applyServerOptionMapSelection_45844F(list *gui.Window, lookup *ifs.PathLookup, gameMode uint16) {
+	settings := (*server.Settings2)(activeGameSettingsRecord_4165B0())
+	settings.SetMapName(selectedServerOptionMapName_458454(list))
+	loadMapRuleDefaultsWith(lookup.Open, settings, alloc.InternCString("user.rul"), nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, gameMode)
+	applyServerOptionLabels_459880(settings)
+}
+
+// applyServerOptionLabels_459880 updates the options widgets before publishing
+// the spell, weapon, and armor masks. GAME.EXE PE32 file offset 0x59880.
+func applyServerOptionLabels_459880(settings *server.Settings2) int32 {
 	mode := noxflags.GameFlag(settings.GameFlags)
 	unlocked := settings.NewGame == 0
 	labelKey := "Servopts.wnd:KillLimit"
@@ -130,8 +162,8 @@ func applyServerOptionLabels(settings *server.Settings2) int32 {
 	serverOptionChildren.lessonLimit.SetLocalizedText(func() string {
 		return alloc.GoString16(loadLocalizedString(labelKey, serverOptionsStringsFile))
 	})
-	updateServerSettingsLabels(alloc.InternCString(settings.MapName()))
-	setServerOptionName(&settings.MapAndServerName[server.SettingsMapNameSize])
+	updateServerSettingsLabels_4580E0(alloc.InternCString(settings.MapName()))
+	setServerOptionName_459A40(&settings.MapAndServerName[server.SettingsMapNameSize])
 	if noxflags.HasGame(noxflags.GameHost) && !noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {
 		serverOptionChildren.mapPanel.SetEnabled(settings.NewGame == 0)
 		serverOptionChildren.matchSettingsPanel_6D3D7C.SetEnabled(settings.NewGame == 0)
@@ -158,9 +190,11 @@ func serverOptionText(win *gui.Window, event int, text unsafe.Pointer, value uin
 	return reply.EventRespC()
 }
 
-func setServerOptionName(name *byte) uintptr {
+// setServerOptionName_459A40 displays the 15-byte server name field.
+// GAME.EXE PE32 file offset 0x59A40.
+func setServerOptionName_459A40(name *byte) uintptr {
 	wide, free := alloc.Make([]uint16{}, 100)
 	defer free()
-	copyLegacyCString(wide[:16], name)
+	copyLegacyCString(wide[:server.SettingsServerNameSize+1], name)
 	return serverOptionText(serverOptionsNameEntry_6D3D84, gui.EventEntrySetText, unsafe.Pointer(&wide[0]), 0)
 }

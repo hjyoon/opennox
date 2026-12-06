@@ -214,7 +214,7 @@ func handleRuleListEvent(event int, control, arg uintptr) int {
 		name := alloc.InternCString(encodeRuleListFilename(title, 191608))
 		loadMapRuleDefaults_57A1E0(settings, name, nil, MapRulesFromMap|MapRulesFromUser|MapRulesFromInternet, settings.GameFlags)
 		applyServerFilterSettings(settings)
-		applyServerOptionLabels(settings)
+		applyServerOptionLabels_459880(settings)
 		ownedServerWindowEvent(s.list, 16403, ^uintptr(0), 0)
 		SetServerOptionsDirty_459D50(1)
 	case 10175:

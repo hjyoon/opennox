@@ -69,7 +69,7 @@ func sub_459870() *C.char { return (*C.char)(unsafe.Pointer(serverOptionsRuleNot
 
 //export sub_459A40
 func sub_459A40(name *C.char) C.int {
-	return C.int(setServerOptionName((*byte)(unsafe.Pointer(name))))
+	return C.int(setServerOptionName_459A40((*byte)(unsafe.Pointer(name))))
 }
 
 //export sub_459AA0

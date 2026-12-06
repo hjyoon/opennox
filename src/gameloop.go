@@ -789,7 +789,7 @@ func CONNECT_OR_HOST() error {
 	if s, ok := serial.Serial(); ok {
 		popts.Serial = s
 	}
-	popts.JoinFlags = byte(bool2int(!nox_xxx_checkHasSoloMaps()))
+	popts.JoinFlags = byte(bool2int(!hasSoloCampaignMaps_40ABD0()))
 	if save.Flags&0x4 != 0 {
 		popts.JoinFlags |= 0x80
 	}

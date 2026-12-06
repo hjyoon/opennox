@@ -482,7 +482,7 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 		switch ev.Control.ID() {
 		case 111: // Solo campaign button
 			noxServer.Announce = false
-			if nox_xxx_checkHasSoloMaps() {
+			if hasSoloCampaignMaps_40ABD0() {
 				noxflags.SetGame(noxflags.GameModeCoop)
 				noxflags.UnsetGame(noxflags.GameOnline)
 				noxflags.UnsetGame(noxflags.GameNotQuest)

@@ -105,6 +105,13 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status removal at 00417530"
     },
     {
+      "name": "hasSoloCampaignMaps_40ABD0",
+      "address": "0x0040ABD0",
+      "size": 27,
+      "sha256": "903c73a973a49b8067f31787d37b3884b3a9f42e56f7acdfe83223ba287a748d",
+      "purpose": "Tests the result of stat on the campaign map path at 00588428. PE32 file offset 0xABD0."
+    },
+    {
       "name": "reset_host_packet_queue_40ED10",
       "address": "0x0040ED10",
       "size": 47,
@@ -4459,11 +4466,67 @@
       "purpose": "the exact decoded direct rel32 call that places an uninited map object with translated map coordinates"
     },
     {
+      "name": "InsertMapListEntry_4D0760",
+      "address": "0x004D0760",
+      "size": 129,
+      "sha256": "d0e8b0d55a026885c27eab0c506bbadb0d9765ba63880a1aa64bde4b179e8407",
+      "purpose": "Inserts a map record before the first equal or lexically greater name byte string. Appends before the sentinel at 00748308 if no such record is found. PE32 file offset 0xD0760."
+    },
+    {
+      "name": "scanMapCatalog_4D07F0",
+      "address": "0x004D07F0",
+      "size": 373,
+      "sha256": "1d4bde9104b2489d1009b399f5fa49e7e9b081a480247f21ccee50255575d9b0",
+      "purpose": "Initializes the sentinel, enumerates the map directory, filters entries, reads each eligible MapInfo and adds successful records in name order. PE32 file offset 0xD07F0."
+    },
+    {
+      "name": "isMapCatalogDirectory_4D0825",
+      "address": "0x004D0825",
+      "size": 147,
+      "sha256": "9ff7d2d645def801b6482968413481ff442d1ce6d8751f0bfc48d5726cbaca8b",
+      "purpose": "Checks the directory attribute and excludes dot entries. Rejects one of the three case-insensitive campaign prefixes only when the fourth byte is an ASCII digit. PE32 file offset 0xD0825."
+    },
+    {
+      "name": "addMapDirectoryToCatalog_4D08B8",
+      "address": "0x004D08B8",
+      "size": 39,
+      "sha256": "b52bb3960ef522b07a5ad40de2bc032203fa163093e965f9d7bdd1720c361183",
+      "purpose": "Truncates the directory name to eight bytes, supplies the resulting C string to the MapInfo reader and advances on a failed read. PE32 file offset 0xD08B8."
+    },
+    {
+      "name": "AddLoadedMapToCatalog_4D08DF",
+      "address": "0x004D08DF",
+      "size": 97,
+      "sha256": "46d617f253a0dfc0778ced0ff61864f8ab95bee25b7c1812d94f1e1e177a8db9",
+      "purpose": "Creates a 0x24-byte PE32 entry and stores the name at +0x0C, availability at +0x18, mode flags at +0x1C and minimum and maximum players at +0x20 and +0x21. PE32 file offset 0xD08DF."
+    },
+    {
+      "name": "finishMapCatalogSearch_4D0940",
+      "address": "0x004D0940",
+      "size": 37,
+      "sha256": "d929cb4dcba24f4b1931e2219da92b9613b87f1ecc47c372c618584ca14f2a95",
+      "purpose": "Advances the Win32 search and closes a valid search handle after the final entry. PE32 file offset 0xD0940."
+    },
+    {
       "name": "nox_common_maplist_free_4D0970",
       "address": "0x004D0970",
       "size": 64,
       "sha256": "d468d7990bbf1fa420a85c69544d087c0a2fb2ea62a83324bef1ee1b96195646",
       "purpose": "the exact PE32 map-list teardown used as the comparison anchor for native-width clean process shutdown"
+    },
+    {
+      "name": "firstMapListEntry_4D09B0",
+      "address": "0x004D09B0",
+      "size": 14,
+      "sha256": "c9377714e93a5b51d083a28b742bfe4f735632ad9ae1ca68fbdc5e2b3799628a",
+      "purpose": "Starts iteration at the catalog sentinel at 00748308. PE32 file offset 0xD09B0."
+    },
+    {
+      "name": "nextMapListEntry_4D09C0",
+      "address": "0x004D09C0",
+      "size": 14,
+      "sha256": "c55af8e4c0fc5ae03da23142c919613c94a5d63345de52d1428059bfd6514db5",
+      "purpose": "Advances via the safe native list iterator and stops at the sentinel. PE32 file offset 0xD09C0."
     },
     {
       "name": "resetServerMapState_4D12E0",
@@ -23268,6 +23331,13 @@
       "purpose": "Original bounded C-string copy called by the area archive path setters. Stores at most the supplied count and zero pads after the terminator. PE32 file offset 0x6780."
     },
     {
+      "name": "compareMapPrefixCaseInsensitively_407BD0",
+      "address": "0x00407BD0",
+      "size": 257,
+      "sha256": "ba2fe60dfe627ce17493f880ea6a75bbe1a8d766690ff04e0555050e411cd12b",
+      "purpose": "Compares up to the requested byte count. The default ASCII branch folds uppercase letters and stops at a NUL. PE32 file offset 0x7BD0."
+    },
+    {
       "name": "readAlignedBinfileItem_408FE0",
       "address": "0x00408FE0",
       "size": 103,
@@ -25510,6 +25580,13 @@
       "purpose": "Initial DWORD read by the server update interval getter."
     },
     {
+      "name": "soloCampaignMapProbePath_588428",
+      "address": "0x00588428",
+      "size": 23,
+      "sha256": "38d1b6fdbd528f73f31f852e4bc605d5aa9ef8a14d9aeee10feb28fb22f2d07a",
+      "purpose": "NUL-terminated path to the first Conjurer map. PE32 file offset 0x188428."
+    },
+    {
       "name": "inversion_effect_registration_record",
       "address": "0x0058D9A4",
       "size": 12,
@@ -26383,6 +26460,48 @@
       "size": 5,
       "sha256": "c4ae7cc704827c37c396c1b0909e96475577f09760c575a94b7cd2e3453ecef6",
       "purpose": "NUL-terminated .map extension used by the standalone metadata reader. PE32 file offset 0x1B5CFC."
+    },
+    {
+      "name": "mapCatalogSearchPattern_5B5D34",
+      "address": "0x005B5D34",
+      "size": 9,
+      "sha256": "a944613db0513ff4521ec13bee2ea49ca8759e7bd409e8259ad2823b25449035",
+      "purpose": "NUL-terminated pattern used to start the map directory search. PE32 file offset 0x1B5D34."
+    },
+    {
+      "name": "wizardMapPrefix_5B5D40",
+      "address": "0x005B5D40",
+      "size": 4,
+      "sha256": "3ce28e4d47bc9cfcaed878ff1937b21d5bd6849b357d37f97e375d6962422327",
+      "purpose": "NUL-terminated Wizard campaign prefix. PE32 file offset 0x1B5D40."
+    },
+    {
+      "name": "warriorMapPrefix_5B5D44",
+      "address": "0x005B5D44",
+      "size": 4,
+      "sha256": "c3a845e9976cbb8b7de0869d520cd56a2bb3c1fa745831417b48100b0fee9e59",
+      "purpose": "NUL-terminated Warrior campaign prefix. PE32 file offset 0x1B5D44."
+    },
+    {
+      "name": "conjurerMapPrefix_5B5D48",
+      "address": "0x005B5D48",
+      "size": 4,
+      "sha256": "1360fa2fb09adca5ae31490aa15b1eb941be293bb48034b39c87f3a2dae50247",
+      "purpose": "NUL-terminated Conjurer campaign prefix. PE32 file offset 0x1B5D48."
+    },
+    {
+      "name": "mapCatalogCurrentDirectory_5B5D4C",
+      "address": "0x005B5D4C",
+      "size": 2,
+      "sha256": "075d3ddf5a3a826e13a92288e853bc4b2cb17fb05367ae865f401a4bb11f05ce",
+      "purpose": "NUL-terminated current directory name excluded from the scan. PE32 file offset 0x1B5D4C."
+    },
+    {
+      "name": "mapCatalogParentDirectory_5B5D50",
+      "address": "0x005B5D50",
+      "size": 3,
+      "sha256": "ef9ba28d7b5c17382a42415ce768c3a91d487b12b9537689bca84932bb3f2fca",
+      "purpose": "NUL-terminated parent directory name excluded from the scan. PE32 file offset 0x1B5D50."
     },
     {
       "name": "indexed_direction_vectors",

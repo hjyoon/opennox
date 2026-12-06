@@ -36,8 +36,8 @@ func nox_common_maplist_next_4D09C0(entry *C.nox_map_list_item) *C.nox_map_list_
 
 //export nox_common_maplist_add_4D0760
 func nox_common_maplist_add_4D0760(entry *C.nox_map_list_item) {
-	Nox_common_maplist_add_4D0760((*Nox_map_list_item)(unsafe.Pointer(entry)))
+	InsertMapListEntry_4D0760((*Nox_map_list_item)(unsafe.Pointer(entry)))
 }
 
 //export nox_common_maplist_free_4D0970
-func nox_common_maplist_free_4D0970() { Nox_common_maplist_free_4D0970() }
+func nox_common_maplist_free_4D0970() { FreeMapList_4D0970() }

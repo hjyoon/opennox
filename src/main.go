@@ -370,7 +370,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	// manual spell cast timeout (in frames)
 	spellTimeout = noxServer.SecToFramesF(msmul)
 
-	if err := nox_common_scanAllMaps_4D07F0(noxServer.Log); err != nil {
+	if err := scanMapCatalog_4D07F0(noxServer.Log); err != nil {
 		return fmt.Errorf("cannot find maps: %w", err)
 	}
 	keyBinding = keybind.New(noxClient.Strings())
@@ -537,7 +537,7 @@ func cleanup() {
 	legacy.ClearRemoteConsoleGrants_4D11D0()
 	legacy.ClearMapCycle_4D0DA0()
 	noxServer.NetXfer.Reset(common.MaxPlayers)
-	legacy.Nox_common_maplist_free_4D0970()
+	legacy.FreeMapList_4D0970()
 	ail.Shutdown()
 }
 

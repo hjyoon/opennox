@@ -123,7 +123,7 @@ func nox_client_joinGame() error {
 	endianess.PutUint32(buf[84:], uint32(legacy.WOLPrivateTeamID_85DC54()))
 
 	copy(buf[88:98], alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, 10344))))
-	buf[98] = byte(bool2int(!nox_xxx_checkHasSoloMaps()))
+	buf[98] = byte(bool2int(!hasSoloCampaignMaps_40ABD0()))
 
 	legacy.SetClientJoinState_43AF90(legacy.LobbyJoinWaitingForReply)
 	legacy.SetLobbyConnectDeadline_69B500(platformTicks() + 20000)

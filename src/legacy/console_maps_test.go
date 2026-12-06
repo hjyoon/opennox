@@ -18,7 +18,7 @@ func TestConsoleMapNamesUseNativeListLinksAndBoundedNames(t *testing.T) {
 		mp, free := alloc.NewHigh(Nox_map_list_item{})
 		t.Cleanup(free)
 		copy(mp.Name[:], name)
-		it := &mp.list
+		it := &mp.listLink
 		it.next, it.prev, it.tag = head, head.prev, uintptr(unsafe.Pointer(head))
 		head.prev.next, head.prev = it, it
 	}

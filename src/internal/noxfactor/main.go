@@ -328,7 +328,7 @@ var callGoRename = map[string]string{
 	"nox_game_addStateCode_43BDD0":            "gameAddStateCode",
 	"nox_game_getStateCode_43BE10":            "gameGetStateCode",
 	"nox_xxx_guiFontPtrByName_43F360":         "guiFontPtrByName",
-	"nox_xxx_checkHasSoloMaps_40ABD0":         "nox_xxx_checkHasSoloMaps",
+	"nox_xxx_checkHasSoloMaps_40ABD0":         "hasSoloCampaignMaps_40ABD0",
 	"nox_xxx_wndShowModalMB_46A8C0":           "nox_xxx_wndShowModalMB",
 	"nox_xxx_cryptClose_4269F0":               "cryptFileClose",
 	"nox_xxx_cryptSeekCur_40E0A0":             "nox_xxx_cryptSeekCur",

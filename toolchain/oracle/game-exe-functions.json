@@ -3479,6 +3479,188 @@
       "purpose": "the exact fifteen NOP bytes separating friend membership lookup from the next allocator at 00495AB0"
     },
     {
+      "name": "initializeVisibleSightSpans_4960B0",
+      "address": "0x004960B0",
+      "size": 104,
+      "sha256": "8f0a8a2e02512ab7deeb2f8d8b4638f0263c6cbe249855893700b2f80e70fa81",
+      "purpose": "Divides viewport width 009756CC and height 00975D24 separately by 23. Allocates two PE32 pointer slots per complete grid cell, stores the array at 006FD944, then initializes the slope table. PE32 file offset 0x960B0."
+    },
+    {
+      "name": "releaseVisibleSightSpans_496120",
+      "address": "0x00496120",
+      "size": 34,
+      "sha256": "e4b70f4b12f8cac8059352da8f4f3dce4ac6a5845b639a1a838f14b2c78584f8",
+      "purpose": "Frees the visible span array at 006FD944 and clears its pointer. PE32 file offset 0x96120."
+    },
+    {
+      "name": "resetSightFrame_496157",
+      "address": "0x00496157",
+      "size": 183,
+      "sha256": "d85b57b9cb397d9d2d9c6586bfea3d8960b88e8e0eb01daa9498f5c5f0c4c74b",
+      "purpose": "Rebuilds the free list, clears the vertex and visible span counts at 006FD94C and 006FD948, computes the grid bounds, and stores the centered world viewpoint with vertical shake at 006FD938 and 006FD93C. PE32 file offset 0x96157."
+    },
+    {
+      "name": "trigTableAngle_4965A4",
+      "address": "0x004965A4",
+      "size": 46,
+      "sha256": "a233d1c230d496c6d549c1bd64d1e6fb267469430eaad760870395a88d087b2a",
+      "purpose": "Converts the inclusive sight endpoint from 75000 units per turn to 25736 fixed trigonometry units using a signed quotient. Subtracts three quarter turns for the top edge before the tangent lookup. PE32 file offset 0x965A4."
+    },
+    {
+      "name": "addDoorOccluder_4974B0",
+      "address": "0x004974B0",
+      "size": 410,
+      "sha256": "72bb1bc12349f4d385264c74cc98fb7b658569d1ca10a4d960fc47941fc646b7",
+      "purpose": "Skips doors with subclass bit 4. Loads the signed direction pair, orders the span by its stored midpoint distance, and resolves the angles of the hinge and tip. PE32 file offset 0x974B0."
+    },
+    {
+      "name": "addCircleOccluder_497650",
+      "address": "0x00497650",
+      "size": 368,
+      "sha256": "812d88840671029692f4ccc91d67ce4d40f75c9c8e9aca7e3f8d5d934b91fbb2",
+      "purpose": "Uses the PE32 position and binary32 radius, calculating squared center depth with the retained Y value and its stored copy. Derives the span from the center angle and the radius angle. PE32 file offset 0x97650."
+    },
+    {
+      "name": "addBoxOccluder_4977C0",
+      "address": "0x004977C0",
+      "size": 909,
+      "sha256": "0cf3b0565c93f228c5a00c21e8d4b226c0dd9c30085e225ce1b4436491f64d0f",
+      "purpose": "Stores the four translated box corners as binary32, evaluates their endpoint angles and classifies the viewer before queuing the selected side or diagonal. North uses the wide world Y and West, East and South use its stored copy. PE32 file offset 0x977C0."
+    },
+    {
+      "name": "sightBoxSideDistanceSquared_497915",
+      "address": "0x00497915",
+      "size": 72,
+      "sha256": "257698cbb2072ecea25eb6fabad9cda84bdcc4b1a1fde76f3d97e19c0f6ff0c6",
+      "purpose": "Uses the two world corners of a box side to find its midpoint. The X midpoint stays in x87 precision and the Y midpoint is stored as binary32 before computing the depth. PE32 file offset 0x97915."
+    },
+    {
+      "name": "sightSquaredDistance_497947",
+      "address": "0x00497947",
+      "size": 22,
+      "sha256": "5b307bef699b37aca611469b2d45ebffe2500d1dd9dd4ac1878b92f808024b54",
+      "purpose": "Squares both viewer-relative coordinates, sums their squares in x87, stores the sum as binary32, and uses 00419A70 for the signed ordering key. PE32 file offset 0x97947."
+    },
+    {
+      "name": "sightBoxSideJumpTable_497B50",
+      "address": "0x00497B50",
+      "size": 40,
+      "sha256": "cd84a5ab2dae9a176dd1b04ab9eff9a584157c1bcf61eb776c659bbde5d6fbc8",
+      "purpose": "Ten PE32 destinations indexed by the box side classification minus one. PE32 file offset 0x97B50."
+    },
+    {
+      "name": "boxSidesFacingPoint_497B80",
+      "address": "0x00497B80",
+      "size": 182,
+      "sha256": "03468d7015c6a63b18c3e84b20765fec4901fc5c761ef160cbbe571b3c881da8",
+      "purpose": "Classifies opposing diagonal box lines using binary32 viewer coordinates and the scale at 00583A18. The left classification uses a binary32 spill and the FPU comparisons select the original side bits. PE32 file offset 0x97B80."
+    },
+    {
+      "name": "addWallOccluder_497C40",
+      "address": "0x00497C40",
+      "size": 750,
+      "sha256": "360e7ac3bc68d98d696d61b2c8f16f9b387c012ac24f6ff212c0552c1f57182b",
+      "purpose": "Places a wall span from the signed grid coordinates and segment mask, orders it by its sampled depth, and queues the sorted endpoint angles. PE32 file offset 0x97C40."
+    },
+    {
+      "name": "sightWallSegmentJumpTable_497F30",
+      "address": "0x00497F30",
+      "size": 36,
+      "sha256": "6fc5d944d1f1e59dec1e35ac49b81c49b50396eabe6954a2ec94aa2ebdc59d01",
+      "purpose": "Nine PE32 destinations for wall segment masks 1 through 9, including their fallback. PE32 file offset 0x97F30."
+    },
+    {
+      "name": "addSightSpan_497F60",
+      "address": "0x00497F60",
+      "size": 206,
+      "sha256": "8f51b999cca5059efbe06bdb7f2d18fe9945fba99d6e249a9bdca94233d7d392",
+      "purpose": "Allocates a typed span, orders its input endpoints, wraps each into a 75000-unit turn, and queues the span and any seam fragment. PE32 file offset 0x97F60."
+    },
+    {
+      "name": "pushPendingSpanWithAngleWrap_497FFB",
+      "address": "0x00497FFB",
+      "size": 51,
+      "sha256": "f277b8959b3a0e2c12fa793547dfef20e22b68e955012375b027eea0079af644",
+      "purpose": "For a wrapped interval covering at least half a turn, copies the low-angle fragment, caps the high-angle fragment at 74999, and queues low before high so the high fragment resolves first. PE32 file offset 0x97FFB."
+    },
+    {
+      "name": "addViewportSightBounds_498030",
+      "address": "0x00498030",
+      "size": 211,
+      "sha256": "b151201f9659bfbd48eb464fad1a8061fb635165e32cf09a8cdca4a67dd44368",
+      "purpose": "Seeds the four viewport edges using corner angles and the maximum signed distance so occluders take priority. PE32 file offset 0x98030."
+    },
+    {
+      "name": "resolvePendingSightSpans_498110",
+      "address": "0x00498110",
+      "size": 28,
+      "sha256": "3931cd9fe1c25251102d2bc6e30953b66cd3797560abec12cbcbcb967b7fd524",
+      "purpose": "Pops and resolves the pending stack until empty, including fragments queued during clipping. PE32 file offset 0x98110."
+    },
+    {
+      "name": "resolveSightSpan_498130",
+      "address": "0x00498130",
+      "size": 148,
+      "sha256": "c8fb61a28081cf136aea8f8d39c2bb23eae2b97792cd2672fc6f1284efcb8554",
+      "purpose": "Scans the overlapping visible spans, clips them against the incoming span, recycles eliminated records, and inserts the surviving incoming interval. PE32 file offset 0x98130."
+    },
+    {
+      "name": "insertSightSpanByStartAngle_4981D0",
+      "address": "0x004981D0",
+      "size": 74,
+      "sha256": "69f0186ffce0b2abbaf69894fd7cd2f74500cad1756ede9ef5e582c5fcffcd45",
+      "purpose": "Finds the ordered insertion index from the start angle, inserting before equal starts. PE32 file offset 0x981D0."
+    },
+    {
+      "name": "insertSightSpanAt_498220",
+      "address": "0x00498220",
+      "size": 101,
+      "sha256": "09b80b1cdf51a3eb53331a12e888ba2d55a46d0f34e87c565f24a335d585a190",
+      "purpose": "Shifts the visible array entries, inserts the incoming pointer and increments the visible count at 006FD948. PE32 file offset 0x98220."
+    },
+    {
+      "name": "findSightOverlapScanStart_498290",
+      "address": "0x00498290",
+      "size": 72,
+      "sha256": "be302c765de09acac6af436a29813747cb85040d5ae85559b7db6daa409e5339",
+      "purpose": "Uses the existing end angles to find the overlap region and begins the scan at the preceding span when present. PE32 file offset 0x98290."
+    },
+    {
+      "name": "removeSightSpan_4982E0",
+      "address": "0x004982E0",
+      "size": 72,
+      "sha256": "b96926311a7385f5334f864933ea12d53ade91c81adc40a19415d85c639bb409",
+      "purpose": "Finds a visible span, shifts its successors down, decrements the count, and returns the removed index. PE32 file offset 0x982E0."
+    },
+    {
+      "name": "findSightSpanIndex_498330",
+      "address": "0x00498330",
+      "size": 71,
+      "sha256": "37ce4df9c00fe542ef069fc0b0e6f352de698b05755fda1138fae58d5f9bc647",
+      "purpose": "Finds an existing span by its start angle at PE32 record offset 0x28 and returns the first matching midpoint. PE32 file offset 0x98330."
+    },
+    {
+      "name": "clipOccludedSightSpans_498380",
+      "address": "0x00498380",
+      "size": 289,
+      "sha256": "023b35ce899c3ff664efb6889da91b532db0cfabeb9f65c55266fa3509398d62",
+      "purpose": "Clips inclusive intervals using the signed depth at record offset 0x20. Existing spans win equal depth. Drops covered records and queues the upper fragment for a split. PE32 file offset 0x98380."
+    },
+    {
+      "name": "splitSightSpanAroundOccluder_4983E8",
+      "address": "0x004983E8",
+      "size": 60,
+      "sha256": "da5d7f9bb58ee6c9b4ad6780d60707f9b9ecc8081a8e0f007ba5774945bd68b9",
+      "purpose": "Splits the visible record around a closer span, marking out-of-order endpoints as invisible and queuing the upper fragment. PE32 file offset 0x983E8."
+    },
+    {
+      "name": "splitIncomingSightSpan_498438",
+      "address": "0x00498438",
+      "size": 60,
+      "sha256": "8382091c5ef42f4b18e3bcd7f919c14f4086e138a33dd277b16a00a2e1679794",
+      "purpose": "Splits the incoming record around the nearer or equally distant visible interval and queues the upper fragment. PE32 file offset 0x98438."
+    },
+    {
       "name": "original_mana_bomb_spawn_499520",
       "address": "0x00499520",
       "size": 226,
@@ -4429,6 +4611,62 @@
       "size": 306,
       "sha256": "cdeee50d6ea62a356a7f8dae693c85ea16496b1f1422a07cc78a0f1154f5befa",
       "purpose": "Unchanged original ManaBomb step; declared checked balance/type/RNG/allocation/activation/position/deletion services, partial stores and native DWORD arithmetic compared independently."
+    },
+    {
+      "name": "initSightAnglesBySlope_4CA860",
+      "address": "0x004CA860",
+      "size": 72,
+      "sha256": "62d607189eb89be89e90a8f1f8534d575f08a39fc08868a5fff856b08986d2e0",
+      "purpose": "Fills 100000 signed PE32 words at 007173EC with atan of the stepped slope, using the binary64 angle scale at 00583B30 and bias at 00583998. PE32 file offset 0xCA860."
+    },
+    {
+      "name": "sightAngleFromOffset_4CA8B0",
+      "address": "0x004CA8B0",
+      "size": 161,
+      "sha256": "5b410ba6300b380fcba7897df586b7d36b1b75b836d2bb8b6a67fe5fc63f0330",
+      "purpose": "Looks up a signed slope-table word and reflects it into the input quadrant. A zero X delta selects the vertical axis through the sign of Y. PE32 file offset 0xCA8B0."
+    },
+    {
+      "name": "allocateSightObject_4CADD0",
+      "address": "0x004CADD0",
+      "size": 98,
+      "sha256": "c45796d7f01c2427be5c6232375a3652a1e255566f74cd3274c769d2fdff9683",
+      "purpose": "Adds ten zeroed 0x3C-byte records to the allocation and free lists when depleted, increments 00748130, and pops the free head at 0074812C. PE32 file offset 0xCADD0."
+    },
+    {
+      "name": "recycleSightObject_4CAE40",
+      "address": "0x004CAE40",
+      "size": 19,
+      "sha256": "fd4ebfabb6836940384d31631a7c3d261767fbbac4a3f9d45cf528e6503fc63a",
+      "purpose": "Prepends a record to the free list using its PE32 link at 0x10. PE32 file offset 0xCAE40."
+    },
+    {
+      "name": "resetSightObjectPool_4CAE60",
+      "address": "0x004CAE60",
+      "size": 36,
+      "sha256": "39527fd5e8a6b619bd84ec1209bdc4f196e01438b3324131e5a4736452e979ef",
+      "purpose": "Walks the allocation link at PE32 offset 0x08 and rebuilds the free list in reverse. PE32 file offset 0xCAE60."
+    },
+    {
+      "name": "pushPendingSightObject_4CAE90",
+      "address": "0x004CAE90",
+      "size": 19,
+      "sha256": "4c4b89b0b939e462ded4dcfdc12bbf5d4eaa2a725fd2fd4e512c7427b5bde4ae",
+      "purpose": "Prepends a record to the pending stack at 00748138 using its PE32 link at 0x0C. PE32 file offset 0xCAE90."
+    },
+    {
+      "name": "popPendingSightObject_4CAEB0",
+      "address": "0x004CAEB0",
+      "size": 19,
+      "sha256": "c0030a5fd32f011dfd1fb8d80dd637b15d1dbe2c4d23db340c6ea81a240a003d",
+      "purpose": "Returns the pending head and advances it using the PE32 link at 0x0C. PE32 file offset 0xCAEB0."
+    },
+    {
+      "name": "copySightObject_4CAED0",
+      "address": "0x004CAED0",
+      "size": 64,
+      "sha256": "3a8d19bc78a7768798bcdad03f11cc1194e83fe487968dc44e2cd0a09a0bb3d3",
+      "purpose": "Copies the drawable, grid position, distance, segment mask, angular endpoints, visibility and kind into a free record. PE32 file offset 0xCAED0."
     },
     {
       "name": "input_shell_constructor_4CB880",
@@ -25535,7 +25773,7 @@
       "address": "0x00583998",
       "size": 8,
       "sha256": "4cfa5b42ca669328764e67cd9a34bb8f90b16ed7ca8d85e8443783d7ccce15ed",
-      "purpose": "exact binary64 0.5 used by ChakramInMotionCollide and ArrowCollide to round effect-adjusted binary32 damage through the original x87 integer conversion, and shared by other original routines"
+      "purpose": "exact binary64 0.5 added before converting the slope table entries at 004CA883 and used by ChakramInMotionCollide and ArrowCollide to round effect-adjusted binary32 damage"
     },
     {
       "name": "drop_all_items_spacing_constant",
@@ -25570,7 +25808,7 @@
       "address": "0x00583A18",
       "size": 4,
       "sha256": "a0aa36c50f4fc0e85ab8727e97cdfd641fafff1a3ce5561feb81aeaaf4319587",
-      "purpose": "exact binary32 0x3f350481 scale multiplied into all four x87 half-plane expressions by 0057B850"
+      "purpose": "exact binary32 0x3f350481 scale used by the x87 half-plane expressions in 0057B850 and the sight box side classifier at 00497B80"
     },
     {
       "name": "chest_drop_shape_margin",
@@ -25592,6 +25830,20 @@
       "size": 4,
       "sha256": "0c05e73c2748cbfd2e38c0afaf9cb594f78e14fefa3c24190ebc121d45dbee4f",
       "purpose": "the exact binary32 50.0 range used by summon placement's ordered x87 distance comparison and coordinate projection"
+    },
+    {
+      "name": "sightRadiansToAngle_583B30",
+      "address": "0x00583B30",
+      "size": 8,
+      "sha256": "f3af489ad5243e98700f042f099d6acce22e668a9b0c56f494b9aba2de6df064",
+      "purpose": "Exact binary64 0x1.7504f69421993p+13 for the slope table angle units after FPATAN. PE32 file offset 0x183B30."
+    },
+    {
+      "name": "sightSlopeToRatio_583B38",
+      "address": "0x00583B38",
+      "size": 8,
+      "sha256": "cb529eddce2ef8826d77d57b8acb0f1b648ed6a4b1b5358696939aab6ee2b17c",
+      "purpose": "Exact binary64 0.001 multiplied by the table index before FPATAN. PE32 file offset 0x183B38."
     },
     {
       "name": "sentryMapRotationScales_583B60",
@@ -26949,7 +27201,7 @@
       "address": "0x005B6E58",
       "size": 256,
       "sha256": "2af255bdffa4216aec0971c2e063069cb80ac06450c431aac1d85d9770a7455b",
-      "purpose": "32 signed int32 X/Y direction pairs indexed twice from live Door current direction by 004E9E90"
+      "purpose": "32 signed int32 X/Y direction pairs indexed from the current door direction by 004E9E90 and by the door occluder at 004974B0"
     },
     {
       "name": "defaultFirstMap_5B6F64",

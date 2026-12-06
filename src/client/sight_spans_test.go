@@ -1,0 +1,87 @@
+package client
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"image"
+	"testing"
+
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
+
+func TestSightSlopeTableMatchesGAMEEXE4CA860(t *testing.T) {
+	c := new(clientSight)
+	c.initSightAnglesBySlope_4CA860()
+	var table [2 * sightSlopeTableSize]byte
+	for index, angle := range c.sightAngleBySlope_7173EC {
+		binary.LittleEndian.PutUint16(table[2*index:], uint16(angle))
+	}
+	// The 100,000 PE32 words written to 007173EC by GAME.EXE 004CA860.
+	const nativeSHA256 = "6b3f9df66464213c484d79d9105080c8cd6f4e48b5fabe330151286da4145e10"
+	if got := fmt.Sprintf("%x", sha256.Sum256(table[:])); got != nativeSHA256 {
+		t.Fatalf("slope table SHA-256 = %s, want %s", got, nativeSHA256)
+	}
+}
+
+func TestSightBoxOccluderRetainsOriginalMidpointPrecision(t *testing.T) {
+	c := new(clientSight)
+	c.sightViewCenter_6FD938 = image.Pt(3669, 2467)
+	drawable := Drawable{WorldPosition: image.Pt(2943, 1696)}
+	box := &drawable.Shape.Box
+	box.NorthX, box.NorthY = 1.75, -43.57
+	box.WestX, box.WestY = -43.57, 1.75
+	box.EastX, box.EastY = 43.57, -1.75
+	box.SouthX, box.SouthY = -1.75, 43.57
+	c.initSightAnglesBySlope_4CA860()
+	t.Cleanup(func() {
+		for span := c.allocatedSightObjects_748134; span != nil; {
+			next := span.NextAllocated
+			alloc.Free(span)
+			span = next
+		}
+	})
+
+	c.addBoxOccluder_4977C0(&drawable)
+	span := c.pendingSightObjects_748138
+	if span == nil {
+		t.Fatal("expected a box occluder")
+	}
+	if span.NextPending != nil || span.Kind != sightKindBoxSouthEast ||
+		span.StartAngle != 46875 || span.EndAngle != 47608 || span.DistanceSquared != 1059787 {
+		t.Fatalf("box span kind=%d, angles=[%d,%d], distance=%d",
+			span.Kind, span.StartAngle, span.EndAngle, span.DistanceSquared)
+	}
+}
+
+func TestSightVisibleSpanArrayGrowsPreservingOrder(t *testing.T) {
+	c := new(clientSight)
+	c.Init(640, 480)
+	t.Cleanup(c.Free)
+	const nativeSlots = 1080
+	if slots := len(c.visibleSightSpans_6FD944); slots != nativeSlots {
+		t.Fatalf("initial visible span slots = %d, want %d", slots, nativeSlots)
+	}
+	spans := make([]SightObject, nativeSlots)
+	for index := range spans {
+		angle := sightAngle(2 * index)
+		spans[index] = SightObject{StartAngle: angle, EndAngle: angle, SpanVisible: 1}
+		c.resolveSightSpan_498130(&spans[index])
+	}
+	additional := SightObject{StartAngle: 999, EndAngle: 999, SpanVisible: 1}
+	c.resolveSightSpan_498130(&additional)
+	visible := c.getSightObjs()
+	const insertedAt = 500
+	if len(visible) != nativeSlots+1 || visible[insertedAt] != &additional {
+		t.Fatal("additional span was not inserted into the full array")
+	}
+	for index := range spans {
+		visibleIndex := index
+		if index >= insertedAt {
+			visibleIndex++
+		}
+		if visible[visibleIndex] != &spans[index] {
+			t.Fatalf("span %d moved out of order", index)
+		}
+	}
+}

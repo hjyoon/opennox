@@ -14,6 +14,7 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -35,15 +36,20 @@ const (
 	sightCrossingsMax    = 32 // GAME.EXE 00499135 caps the result buffer.
 	sightSlopeTableSize  = 100000
 	sightSlopeIndexScale = 1000
-)
 
-func sightAngleFromRad(radians float64) sightAngle {
-	return sightAngle(radians*sightHalfTurn/math.Pi + 0.5)
-}
+	sightSlopeToRatio_583B38   = 0.001
+	sightRadiansToAngle_583B30 = 0x1.7504f69421993p+13
+	sightBoxSideScale_583A18   = 0x1.6a0902p-1
+)
 
 type sightAngle int32
 
-func (angle sightAngle) ConvA() int32 {
+// ConvA converts the sight angle to fixed trigonometry table units.
+func (angle sightAngle) ConvA() int32 { return angle.trigTableAngle_4965A4() }
+
+// trigTableAngle_4965A4 converts a sight angle to the fixed trigonometry
+// table's units. GAME.EXE PE32 file offset 0x965A4.
+func (angle sightAngle) trigTableAngle_4965A4() int32 {
 	return int32((angle * sightTrigFullTurn) / sightFullTurn)
 }
 
@@ -73,7 +79,7 @@ type WallChecker interface {
 // BuildSightPolygon_496150 resolves the occluders and emits the screen
 // polygon. GAME.EXE starts this pass at PE32 file offset 0x096150.
 func (c *Client) BuildSightPolygon_496150(viewport *noxrender.Viewport) {
-	c.Sight.sightReset(viewport)
+	c.Sight.resetSightFrame_496157(viewport)
 	c.Sight.addViewportSightBounds_498030(viewport)
 	c.collectDrawableOccluders_497260(viewport)
 	c.Sight.collectSightWalls_496150(viewport, &c.Server.Walls, c.Server.WallDirectionAt_57B500, c.AppendDepthSortedWall)
@@ -270,20 +276,29 @@ func (c *clientSight) getSightObjs() []*SightObject {
 	return c.visibleSightSpans_6FD944[:c.visibleSightSpanCount_6FD948]
 }
 
-func (c *clientSight) Init(w, h int) {
-	c.visibleSightSpans_6FD944, _ = alloc.Make([]*SightObject{}, uintptr(w*4/common.GridStep*(h/common.GridStep)/2))
+// Init allocates two visible span slots per complete viewport grid cell
+// before populating the slope table. GAME.EXE PE32 file offset 0x960B0.
+func (c *clientSight) Init(width, height int) {
+	gridColumns := width / common.GridStep
+	gridRows := height / common.GridStep
+	slots := 2 * gridColumns * gridRows
+	if slots > 0 {
+		c.visibleSightSpans_6FD944, _ = alloc.Make([]*SightObject{}, slots)
+	}
 	c.initSightAnglesBySlope_4CA860()
 }
 
 // initSightAnglesBySlope_4CA860 maps slopes in thousandths to first-quadrant
 // angles. GAME.EXE PE32 file offset 0x0CA860 writes 100,000 signed words.
 func (c *clientSight) initSightAnglesBySlope_4CA860() {
-	const slopeStep = 1.0 / sightSlopeIndexScale
 	for slopeIndex := range c.sightAngleBySlope_7173EC {
-		c.sightAngleBySlope_7173EC[slopeIndex] = sightAngleFromRad(math.Atan2(float64(slopeIndex)*slopeStep, 1.0))
+		slope := float64(slopeIndex) * sightSlopeToRatio_583B38
+		radians := math.Atan2(slope, 1)
+		c.sightAngleBySlope_7173EC[slopeIndex] = sightAngle(radians*sightRadiansToAngle_583B30 + 0.5)
 	}
 }
 
+// Free releases the visible span array. GAME.EXE PE32 file offset 0x96120.
 func (c *clientSight) Free() {
 	if c.visibleSightSpans_6FD944 != nil {
 		alloc.FreeSlice(c.visibleSightSpans_6FD944)
@@ -322,12 +337,14 @@ func (c *clientSight) recycleSightObject_4CAE40(span *SightObject) {
 	c.freeSightObjects_74812C = span
 }
 
-func (c *clientSight) sightReset(vp *noxrender.Viewport) {
+// resetSightFrame_496157 recycles the records and establishes the world-space
+// viewpoint for this frame. GAME.EXE PE32 file offset 0x96157.
+func (c *clientSight) resetSightFrame_496157(viewport *noxrender.Viewport) {
 	c.resetSightObjectPool_4CAE60()
 	c.sightPointCount_6FD94C = 0
 	c.visibleSightSpanCount_6FD948 = 0
-	c.sightViewCenter_6FD938.X = vp.World.Min.X + vp.Size.X/2
-	c.sightViewCenter_6FD938.Y = vp.World.Min.Y + vp.Size.Y/2 + vp.CameraShakeY
+	c.sightViewCenter_6FD938.X = viewport.World.Min.X + viewport.Size.X/2
+	c.sightViewCenter_6FD938.Y = viewport.World.Min.Y + viewport.Size.Y/2 + viewport.CameraShakeY
 }
 
 // sightWallSegmentMasksOffset_5AE7E4 locates the per-orientation byte mask.
@@ -422,27 +439,27 @@ func (c *clientSight) projectSightSpan(viewport *noxrender.Viewport, span *Sight
 	case sightKindViewportTop:
 		halfHeight := viewport.Size.Y / 2
 		edgeY := float32(viewport.World.Min.Y)
-		worldStart.X = float32(viewCenter.X + fixedTangent_414C50(span.StartAngle.ConvA()-sightTrigThreeQuarterTurn)*halfHeight/4096)
-		worldEnd.X = float32(viewCenter.X + fixedTangent_414C50(span.EndAngle.ConvA()-sightTrigThreeQuarterTurn)*halfHeight/4096)
+		worldStart.X = float32(viewCenter.X + fixedTangent_414C50(span.StartAngle.trigTableAngle_4965A4()-sightTrigThreeQuarterTurn)*halfHeight/4096)
+		worldEnd.X = float32(viewCenter.X + fixedTangent_414C50(span.EndAngle.trigTableAngle_4965A4()-sightTrigThreeQuarterTurn)*halfHeight/4096)
 		worldStart.Y, worldEnd.Y = edgeY, edgeY
 	case sightKindViewportBottom:
 		halfHeight := viewport.Size.Y / 2
 		edgeY := float32(viewport.World.Min.Y + viewport.Size.Y - 1)
-		worldStart.X = float32(viewCenter.X - fixedTangent_414C50(span.StartAngle.ConvA()-sightTrigQuarterTurn)*halfHeight/4096)
-		worldEnd.X = float32(viewCenter.X - fixedTangent_414C50(span.EndAngle.ConvA()-sightTrigQuarterTurn)*halfHeight/4096)
+		worldStart.X = float32(viewCenter.X - fixedTangent_414C50(span.StartAngle.trigTableAngle_4965A4()-sightTrigQuarterTurn)*halfHeight/4096)
+		worldEnd.X = float32(viewCenter.X - fixedTangent_414C50(span.EndAngle.trigTableAngle_4965A4()-sightTrigQuarterTurn)*halfHeight/4096)
 		worldStart.Y, worldEnd.Y = edgeY, edgeY
 	case sightKindViewportLeft:
 		halfWidth := viewport.Size.X / 2
 		edgeX := float32(viewport.World.Min.X)
 		worldStart.X, worldEnd.X = edgeX, edgeX
-		worldStart.Y = float32(viewCenter.Y - fixedTangent_414C50(span.StartAngle.ConvA()-sightTrigHalfTurn)*halfWidth/4096)
-		worldEnd.Y = float32(viewCenter.Y - fixedTangent_414C50(span.EndAngle.ConvA()-sightTrigHalfTurn)*halfWidth/4096)
+		worldStart.Y = float32(viewCenter.Y - fixedTangent_414C50(span.StartAngle.trigTableAngle_4965A4()-sightTrigHalfTurn)*halfWidth/4096)
+		worldEnd.Y = float32(viewCenter.Y - fixedTangent_414C50(span.EndAngle.trigTableAngle_4965A4()-sightTrigHalfTurn)*halfWidth/4096)
 	case sightKindViewportRight:
 		halfWidth := viewport.Size.X / 2
 		edgeX := float32(viewport.World.Min.X + viewport.Size.X - 1)
 		worldStart.X, worldEnd.X = edgeX, edgeX
-		worldStart.Y = float32(viewCenter.Y + fixedTangent_414C50(span.StartAngle.ConvA())*halfWidth/4096)
-		worldEnd.Y = float32(viewCenter.Y + fixedTangent_414C50(span.EndAngle.ConvA())*halfWidth/4096)
+		worldStart.Y = float32(viewCenter.Y + fixedTangent_414C50(span.StartAngle.trigTableAngle_4965A4())*halfWidth/4096)
+		worldEnd.Y = float32(viewCenter.Y + fixedTangent_414C50(span.EndAngle.trigTableAngle_4965A4())*halfWidth/4096)
 	case sightKindDoor:
 		door := span.Drawable
 		hinge := door.WorldPosition
@@ -467,7 +484,7 @@ func (c *clientSight) projectSightSpan(viewport *noxrender.Viewport, span *Sight
 // projection paths. GAME.EXE builds the first wall ray at PE32 file offset
 // 0x096450 and looks up its signed offsets through 0x013BD0.
 func sightRayAtAngle(viewCenter image.Point, angle sightAngle) types.Rectf {
-	trigAngle := angle.ConvA()
+	trigAngle := angle.trigTableAngle_4965A4()
 	return types.Rectf{
 		Min: types.Point2f(viewCenter),
 		Max: types.Pointf{
@@ -870,6 +887,13 @@ func (c *clientSight) SightContainsPoint_4992B0(screenX, screenY int) int {
 // insertSightSpanAt_498220 shifts the visible spans to make room for the new one.
 // GAME.EXE PE32 file offset 0x098220.
 func (c *clientSight) insertSightSpanAt_498220(span *SightObject, index int) {
+	if previous := c.visibleSightSpans_6FD944; c.visibleSightSpanCount_6FD948 == len(previous) {
+		// Drawable occluders and split spans can exceed the grid-based estimate.
+		c.visibleSightSpans_6FD944, _ = alloc.Make(previous, max(1, 2*len(previous)))
+		if len(previous) != 0 {
+			alloc.FreeSlice(previous)
+		}
+	}
 	if index < c.visibleSightSpanCount_6FD948 {
 		copy(c.visibleSightSpans_6FD944[index+1:], c.visibleSightSpans_6FD944[index:c.visibleSightSpanCount_6FD948])
 	}
@@ -1066,7 +1090,7 @@ func (c *clientSight) addWallOccluder_497C40(gridX, gridY int, segmentMask byte)
 	if span.EndAngle < span.StartAngle {
 		span.StartAngle, span.EndAngle = span.EndAngle, span.StartAngle
 	}
-	c.pushPendingSpanWithAngleWrap(span)
+	c.pushPendingSpanWithAngleWrap_497FFB(span)
 }
 
 // addDoorOccluder_4974B0 projects the hinge and tip of a door.
@@ -1079,19 +1103,20 @@ func (c *clientSight) addDoorOccluder_4974B0(door *Drawable) {
 	span.SpanVisible = 1
 	span.Kind = sightKindDoor
 	span.Drawable = door
-	doorDirectionOffset := int32(door.AngleOrIdleState) * 8
-	doorCenterDeltaX := float64(int32(c.sightViewCenter_6FD938.X) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58)/2 - int32(door.WorldPosition.X))
-	doorCenterDeltaY := int32(c.sightViewCenter_6FD938.Y) - memmap.Int32(0x587000, uintptr(doorDirectionOffset)+DoorDirectionVectorsOffset_5B6E58+4)/2 - int32(door.WorldPosition.Y)
-	distanceSquared := float32(float64(doorCenterDeltaY)*float64(doorCenterDeltaY) + doorCenterDeltaX*doorCenterDeltaX)
-	span.DistanceSquared = int32(distanceSquared)
-	span.StartAngle = c.sightAngleFromOffset_4CA8B0(int32(door.WorldPosition.Y-c.sightViewCenter_6FD938.Y), int32(door.WorldPosition.X-c.sightViewCenter_6FD938.X))
-	span.StartAngle = span.StartAngle.Normalize()
-	span.EndAngle = c.sightAngleFromOffset_4CA8B0(int32(door.WorldPosition.Y+int(memmap.Int32(0x587000, uintptr(int32(door.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58+4))-c.sightViewCenter_6FD938.Y), int32(door.WorldPosition.X+int(memmap.Int32(0x587000, uintptr(int32(door.AngleOrIdleState)*8)+DoorDirectionVectorsOffset_5B6E58))-c.sightViewCenter_6FD938.X))
-	span.EndAngle = span.EndAngle.Normalize()
+	directionOffset := DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(door.AngleOrIdleState)
+	directionX := memmap.Int32(0x587000, directionOffset)
+	directionY := memmap.Int32(0x587000, directionOffset+4)
+	hingeX := int32(door.WorldPosition.X) - int32(c.sightViewCenter_6FD938.X)
+	hingeY := int32(door.WorldPosition.Y) - int32(c.sightViewCenter_6FD938.Y)
+	centerDeltaX := float64(-hingeX - directionX/2)
+	centerDeltaY := float64(-hingeY - directionY/2)
+	span.DistanceSquared = sightSquaredDistance_497947(centerDeltaX, centerDeltaY)
+	span.StartAngle = c.sightAngleFromOffset_4CA8B0(hingeY, hingeX).Normalize()
+	span.EndAngle = c.sightAngleFromOffset_4CA8B0(hingeY+directionY, hingeX+directionX).Normalize()
 	if span.EndAngle < span.StartAngle {
 		span.StartAngle, span.EndAngle = span.EndAngle, span.StartAngle
 	}
-	c.pushPendingSpanWithAngleWrap(span)
+	c.pushPendingSpanWithAngleWrap_497FFB(span)
 }
 
 // addCircleOccluder_497650 derives a circular drawable span from its center
@@ -1101,95 +1126,96 @@ func (c *clientSight) addCircleOccluder_497650(drawable *Drawable) {
 	span.SpanVisible = 1
 	span.Kind = sightKindCircle
 	span.Drawable = drawable
-	centerY := int32(drawable.WorldPosition.Y)
-	deltaX := float32(float64(int32(drawable.WorldPosition.X - c.sightViewCenter_6FD938.X)))
-	deltaYWide := float64(int32(int(centerY) - c.sightViewCenter_6FD938.Y))
-	deltaY := float32(deltaYWide)
-	distanceSquaredFloat := float32(deltaYWide*float64(deltaY) + float64(deltaX*deltaX))
-	distanceSquared := int32(distanceSquaredFloat)
+	deltaX := legacycrt.Float32TowardZero(float64(int32(drawable.WorldPosition.X - c.sightViewCenter_6FD938.X)))
+	deltaYWide := float64(int32(drawable.WorldPosition.Y - c.sightViewCenter_6FD938.Y))
+	deltaY := legacycrt.Float32TowardZero(deltaYWide)
+	// GAME.EXE 0049769C multiplies the retained Y value by its stored copy.
+	squareX := legacycrt.Mul53TowardZero(float64(deltaX), float64(deltaX))
+	squareY := legacycrt.Mul53TowardZero(deltaYWide, float64(deltaY))
+	distanceSquared := server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(squareY, squareX)))
 	span.DistanceSquared = distanceSquared
 	distance := int32(int64(math.Sqrt(float64(distanceSquared))))
-	deltaXInt := int32(deltaX)
-	deltaYInt := int32(deltaY)
+	deltaXInt := server.X87TruncateSignedDWORD419A70(deltaX)
+	deltaYInt := server.X87TruncateSignedDWORD419A70(deltaY)
 	centerAngle := c.sightAngleFromOffset_4CA8B0(deltaYInt, deltaXInt)
-	radius := int32(drawable.Shape.Circle.Radius)
+	radius := server.X87TruncateSignedDWORD419A70(drawable.Shape.Circle.Radius)
 	radiusAngle := c.sightAngleFromOffset_4CA8B0(radius, distance)
 	span.StartAngle = (radiusAngle + centerAngle).Normalize()
 	span.EndAngle = (centerAngle - radiusAngle).Normalize()
 	if span.EndAngle < span.StartAngle {
 		span.StartAngle, span.EndAngle = span.EndAngle, span.StartAngle
 	}
-	c.pushPendingSpanWithAngleWrap(span)
+	c.pushPendingSpanWithAngleWrap_497FFB(span)
 }
 
 // addBoxOccluder_4977C0 queues a side or diagonal using the four projected
 // corner angles. GAME.EXE PE32 file offset 0x0977C0.
 func (c *clientSight) addBoxOccluder_4977C0(drawable *Drawable) {
-	var (
-		corners      [8]float32
-		centerYFloat float32
-	)
-	box := drawable
-	centerX := float64(drawable.WorldPosition.X)
-	corners[0] = float32(centerX + float64(drawable.Shape.Box.NorthX))
-	centerY := float64(drawable.WorldPosition.Y)
-	centerYFloat = float32(centerY)
-	corners[1] = float32(centerY + float64(box.Shape.Box.NorthY))
-	corners[2] = float32(centerX + float64(box.Shape.Box.WestX))
-	corners[3] = centerYFloat + box.Shape.Box.WestY
-	corners[4] = float32(centerX + float64(box.Shape.Box.EastX))
-	corners[5] = centerYFloat + box.Shape.Box.EastY
-	corners[6] = float32(centerX + float64(box.Shape.Box.SouthX))
-	corners[7] = centerYFloat + box.Shape.Box.SouthY
-	northDeltaX := int32(corners[0]) - int32(c.sightViewCenter_6FD938.X)
-	northWorldY := int32(corners[1])
-	northAngle := c.sightAngleFromOffset_4CA8B0(northWorldY-int32(c.sightViewCenter_6FD938.Y), northDeltaX)
-	westDeltaX := int32(corners[2]) - int32(c.sightViewCenter_6FD938.X)
-	westWorldY := int32(corners[3])
-	westAngle := c.sightAngleFromOffset_4CA8B0(westWorldY-int32(c.sightViewCenter_6FD938.Y), westDeltaX)
-	eastDeltaX := int32(corners[4]) - int32(c.sightViewCenter_6FD938.X)
-	eastWorldY := int32(corners[5])
-	eastAngle := c.sightAngleFromOffset_4CA8B0(eastWorldY-int32(c.sightViewCenter_6FD938.Y), eastDeltaX)
-	southDeltaX := int32(corners[6]) - int32(c.sightViewCenter_6FD938.X)
-	southWorldY := int32(corners[7])
-	southAngle := c.sightAngleFromOffset_4CA8B0(southWorldY-int32(c.sightViewCenter_6FD938.Y), southDeltaX)
-	visibleSideCase := boxSidesFacingPoint_497B80(&corners, c.sightViewCenter_6FD938) - 1
-	switch visibleSideCase {
-	case 0:
-		sideCenterY := float32(float64(corners[5]+corners[1]) * 0.5)
-		sideDeltaX := float64(corners[4]+corners[0])*0.5 - float64(c.sightViewCenter_6FD938.X)
-		distanceSquaredFloat := float32((float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y))*(float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y)) + sideDeltaX*sideDeltaX)
-		distanceSquared := int32(distanceSquaredFloat)
-		c.addSightSpan_497F60(northAngle, eastAngle, sightKindBoxNorthEast, distanceSquared, box)
-	case 1:
-		sideCenterY := float32(float64(corners[7]+corners[3]) * 0.5)
-		sideDeltaX := float64(corners[6]+corners[2])*0.5 - float64(c.sightViewCenter_6FD938.X)
-		distanceSquaredFloat := float32((float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y))*(float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y)) + sideDeltaX*sideDeltaX)
-		distanceSquared := int32(distanceSquaredFloat)
-		c.addSightSpan_497F60(southAngle, westAngle, sightKindBoxSouthWest, distanceSquared, box)
-	case 3:
-		sideCenterY := float32(float64(corners[3]+corners[1]) * 0.5)
-		sideDeltaX := float64(corners[2]+corners[0])*0.5 - float64(c.sightViewCenter_6FD938.X)
-		distanceSquaredFloat := float32((float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y))*(float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y)) + sideDeltaX*sideDeltaX)
-		distanceSquared := int32(distanceSquaredFloat)
-		c.addSightSpan_497F60(northAngle, westAngle, sightKindBoxNorthWest, distanceSquared, box)
-	case 4, 9:
-		boxDeltaX := float64(int32(box.WorldPosition.X - int(c.sightViewCenter_6FD938.X)))
-		distanceSquaredFloat := float32(float64(int32(box.WorldPosition.Y-int(c.sightViewCenter_6FD938.Y)))*float64(int32(box.WorldPosition.Y-c.sightViewCenter_6FD938.Y)) + boxDeltaX*boxDeltaX)
-		distanceSquared := int32(distanceSquaredFloat)
-		c.addSightSpan_497F60(westAngle, eastAngle, sightKindBoxWestEast, distanceSquared, box)
-	case 5, 8:
-		boxDeltaX := float64(int32(box.WorldPosition.X - int(c.sightViewCenter_6FD938.X)))
-		distanceSquaredFloat := float32(float64(int32(box.WorldPosition.Y-int(c.sightViewCenter_6FD938.Y)))*float64(int32(box.WorldPosition.Y-c.sightViewCenter_6FD938.Y)) + boxDeltaX*boxDeltaX)
-		distanceSquared := int32(distanceSquaredFloat)
-		c.addSightSpan_497F60(northAngle, southAngle, sightKindBoxNorthSouth, distanceSquared, box)
-	case 7:
-		sideCenterY := float32(float64(corners[7]+corners[5]) * 0.5)
-		sideDeltaX := float64(corners[6]+corners[4])*0.5 - float64(c.sightViewCenter_6FD938.X)
-		distanceSquaredFloat := float32((float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y))*(float64(sideCenterY)-float64(c.sightViewCenter_6FD938.Y)) + sideDeltaX*sideDeltaX)
-		distanceSquared := int32(distanceSquaredFloat)
-		c.addSightSpan_497F60(southAngle, eastAngle, sightKindBoxSouthEast, distanceSquared, box)
+	box := &drawable.Shape.Box
+	worldX := float64(int32(drawable.WorldPosition.X))
+	worldY := float64(int32(drawable.WorldPosition.Y))
+	storedWorldY := float64(legacycrt.Float32TowardZero(worldY))
+	corner := func(offsetX, offsetY float32, originY float64) types.Pointf {
+		return types.Pointf{
+			X: legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(worldX, float64(offsetX))),
+			Y: legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(originY, float64(offsetY))),
+		}
 	}
+	// GAME.EXE 004977DF retains the wide Y for North and reloads the
+	// binary32 copy for West, East and South.
+	north := corner(box.NorthX, box.NorthY, worldY)
+	west := corner(box.WestX, box.WestY, storedWorldY)
+	east := corner(box.EastX, box.EastY, storedWorldY)
+	south := corner(box.SouthX, box.SouthY, storedWorldY)
+
+	viewX, viewY := int32(c.sightViewCenter_6FD938.X), int32(c.sightViewCenter_6FD938.Y)
+	cornerAngle := func(point types.Pointf) sightAngle {
+		x := server.X87TruncateSignedDWORD419A70(point.X)
+		y := server.X87TruncateSignedDWORD419A70(point.Y)
+		return c.sightAngleFromOffset_4CA8B0(y-viewY, x-viewX)
+	}
+	northAngle, westAngle := cornerAngle(north), cornerAngle(west)
+	eastAngle, southAngle := cornerAngle(east), cornerAngle(south)
+
+	switch boxSidesFacingPoint_497B80(north, west, east, c.sightViewCenter_6FD938) {
+	case 1:
+		distance := sightBoxSideDistanceSquared_497915(north, east, viewX, viewY)
+		c.addSightSpan_497F60(northAngle, eastAngle, sightKindBoxNorthEast, distance, drawable)
+	case 2:
+		distance := sightBoxSideDistanceSquared_497915(south, west, viewX, viewY)
+		c.addSightSpan_497F60(southAngle, westAngle, sightKindBoxSouthWest, distance, drawable)
+	case 4:
+		distance := sightBoxSideDistanceSquared_497915(north, west, viewX, viewY)
+		c.addSightSpan_497F60(northAngle, westAngle, sightKindBoxNorthWest, distance, drawable)
+	case 5, 10:
+		distance := sightSquaredDistance_497947(float64(int32(drawable.WorldPosition.X)-viewX), float64(int32(drawable.WorldPosition.Y)-viewY))
+		c.addSightSpan_497F60(westAngle, eastAngle, sightKindBoxWestEast, distance, drawable)
+	case 6, 9:
+		distance := sightSquaredDistance_497947(float64(int32(drawable.WorldPosition.X)-viewX), float64(int32(drawable.WorldPosition.Y)-viewY))
+		c.addSightSpan_497F60(northAngle, southAngle, sightKindBoxNorthSouth, distance, drawable)
+	case 8:
+		distance := sightBoxSideDistanceSquared_497915(south, east, viewX, viewY)
+		c.addSightSpan_497F60(southAngle, eastAngle, sightKindBoxSouthEast, distance, drawable)
+	}
+}
+
+// sightBoxSideDistanceSquared_497915 retains the X midpoint in x87 precision
+// and stores the Y midpoint as binary32 first. GAME.EXE PE32 offset 0x97915.
+func sightBoxSideDistanceSquared_497915(first, second types.Pointf, viewX, viewY int32) int32 {
+	midpointX := legacycrt.Add53TowardZero(float64(first.X), float64(second.X)) * 0.5
+	midpointY := legacycrt.Add53TowardZero(float64(first.Y), float64(second.Y)) * 0.5
+	deltaX := legacycrt.Add53TowardZero(midpointX, -float64(viewX))
+	deltaY := legacycrt.Add53TowardZero(float64(legacycrt.Float32TowardZero(midpointY)), -float64(viewY))
+	return sightSquaredDistance_497947(deltaX, deltaY)
+}
+
+// sightSquaredDistance_497947 stores the squared distance as binary32 before
+// converting it to the ordering key. GAME.EXE PE32 file offset 0x97947.
+func sightSquaredDistance_497947(deltaX, deltaY float64) int32 {
+	squareX := legacycrt.Mul53TowardZero(deltaX, deltaX)
+	squareY := legacycrt.Mul53TowardZero(deltaY, deltaY)
+	sum := legacycrt.Add53TowardZero(squareY, squareX)
+	return server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(sum))
 }
 
 // addViewportSightBounds_498030 seeds the four viewport edges at the back
@@ -1209,24 +1235,29 @@ func (c *clientSight) addViewportSightBounds_498030(vp *noxrender.Viewport) {
 	c.addSightSpan_497F60(bottomLeftAngle, topLeftAngle, sightKindViewportLeft, math.MaxInt32, nil)
 }
 
-func boxSidesFacingPoint_497B80(corners *[8]float32, point image.Point) int8 {
-	viewPoint := point
-	sideMask := int8(0)
-	pointX := float32(float64(point.X))
-	pointY := float32(float64(viewPoint.Y))
-	rightSideDistance := float64(corners[5]+corners[4]-pointX-pointY) * 0.70709997
-	leftSideDistance := float32(float64(corners[1]+corners[0]-pointX-pointY) * 0.70709997)
-	if float64(corners[1]-corners[0]+pointX-pointY)*0.70709997 <= 0.0 {
-		if float64(corners[3]-corners[2]+pointX-pointY)*0.70709997 < 0.0 {
-			sideMask = 2
-		}
-	} else {
+// boxSidesFacingPoint_497B80 classifies the viewer against the box's
+// diagonal side lines. GAME.EXE PE32 file offset 0x97B80.
+func boxSidesFacingPoint_497B80(north, west, east types.Pointf, point image.Point) int8 {
+	pointX := float64(legacycrt.Float32TowardZero(float64(int32(point.X))))
+	pointY := float64(legacycrt.Float32TowardZero(float64(int32(point.Y))))
+	sideDistance := func(y, x, viewerX float64) float64 {
+		diagonal := legacycrt.Add53TowardZero(y, x)
+		diagonal = legacycrt.Add53TowardZero(diagonal, viewerX)
+		diagonal = legacycrt.Add53TowardZero(diagonal, -pointY)
+		return legacycrt.Mul53TowardZero(diagonal, sightBoxSideScale_583A18)
+	}
+	rightSideDistance := sideDistance(float64(east.Y), float64(east.X), -pointX)
+	leftSideDistance := legacycrt.Float32TowardZero(sideDistance(float64(north.Y), float64(north.X), -pointX))
+	var sideMask int8
+	if sideDistance(float64(north.Y), -float64(north.X), pointX) > 0 {
 		sideMask = 1
+	} else if westSide := sideDistance(float64(west.Y), -float64(west.X), pointX); !(westSide >= 0) {
+		sideMask = 2
 	}
-	if rightSideDistance < 0.0 {
-		return int8(int32(sideMask) | 8)
+	if !(rightSideDistance >= 0) {
+		return sideMask | 8
 	}
-	if float64(leftSideDistance) > 0.0 {
+	if leftSideDistance > 0 {
 		sideMask |= 4
 	}
 	return sideMask
@@ -1422,13 +1453,13 @@ func (c *clientSight) addSightSpan_497F60(firstAngle, secondAngle sightAngle, ki
 	}
 	span.StartAngle = firstAngle.Normalize()
 	span.EndAngle = secondAngle.Normalize()
-	c.pushPendingSpanWithAngleWrap(span)
+	c.pushPendingSpanWithAngleWrap_497FFB(span)
 }
 
-// pushPendingSpanWithAngleWrap queues a low-angle fragment first so the high
+// pushPendingSpanWithAngleWrap_497FFB queues a low-angle fragment first so the high
 // fragment is processed first by the pending stack. GAME.EXE splits at PE32
 // file offsets 0x097614, 0x097787, 0x097EF5 and 0x097FFB.
-func (c *clientSight) pushPendingSpanWithAngleWrap(span *SightObject) {
+func (c *clientSight) pushPendingSpanWithAngleWrap_497FFB(span *SightObject) {
 	if span.EndAngle-span.StartAngle >= sightHalfTurn {
 		lowAngles := c.copySightObject_4CAED0(span)
 		lowAngles.StartAngle = 0
@@ -1605,7 +1636,7 @@ func (c *clientSight) clipOccludedSightSpans_498380(incoming, existing *SightObj
 				}
 			}
 		} else if incomingCloser {
-			c.splitSightSpanAroundOccluder(existing, incoming)
+			c.splitSightSpanAroundOccluder_4983E8(existing, incoming)
 		} else {
 			incoming.SpanVisible = 0
 		}
@@ -1616,7 +1647,7 @@ func (c *clientSight) clipOccludedSightSpans_498380(incoming, existing *SightObj
 		if incomingCloser {
 			existing.SpanVisible = 0
 		} else {
-			c.splitSightSpanAroundOccluder(incoming, existing)
+			c.splitSightSpanAroundOccluder_4983E8(incoming, existing)
 		}
 		return
 	}
@@ -1633,10 +1664,10 @@ func (c *clientSight) clipOccludedSightSpans_498380(incoming, existing *SightObj
 	}
 }
 
-// splitSightSpanAroundOccluder leaves the lower angles in place and queues
+// splitSightSpanAroundOccluder_4983E8 leaves the lower angles in place and queues
 // the higher angles. Both fragments retain the original visibility unless
 // their bounds cross. GAME.EXE splits at PE32 file offsets 0x0983E8 and 0x098438.
-func (c *clientSight) splitSightSpanAroundOccluder(occluded, occluder *SightObject) {
+func (c *clientSight) splitSightSpanAroundOccluder_4983E8(occluded, occluder *SightObject) {
 	higherAngles := c.copySightObject_4CAED0(occluded)
 	higherAngles.StartAngle = occluder.EndAngle + 1
 	if higherAngles.StartAngle > higherAngles.EndAngle {

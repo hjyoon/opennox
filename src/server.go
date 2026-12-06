@@ -463,18 +463,23 @@ func serverSetOpen() { // sub_4169F0
 	getServerSettings().AccessFlags &^= server.ServerClosed
 }
 
+// playerConnectionTimedOut_4DECA1 checks the elapsed frames since the last
+// received packet. GAME.EXE PE32 file offset 0xDECA1.
+func (s *Server) playerConnectionTimedOut_4DECA1(player *server.Player) bool {
+	timeoutSeconds := 90
+	if player.StatusFlags&server.PlayerStatusMapReady != 0 {
+		timeoutSeconds = 30
+	}
+	return s.Frame()-player.LastPacketFrame > s.SecToFrames(timeoutSeconds)
+}
+
 // tickPlayerConnections_4DEC80 handles timeouts and outgoing packets at PE32 offset 0xDEC80.
 func (s *Server) tickPlayerConnections_4DEC80() error {
 	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
 		if player.PlayerUnit == nil {
 			continue
 		}
-		timeoutSeconds := 30
-		if player.StatusFlags&server.PlayerStatusMapReady != 0 {
-			timeoutSeconds = 90
-		}
-		idleFrames := s.Frame() - player.LastPacketFrame
-		if idleFrames > s.SecToFrames(timeoutSeconds) {
+		if s.playerConnectionTimedOut_4DECA1(player) {
 			inform := server.EncodeInformSingleValue(server.InformPlayerTimeout, player.NetCodeVal)
 			s.BroadcastInformPacket_4DA180(inform[:])
 			timeout := [1]byte{byte(netmsg.MSG_TIMEOUT_NOTIFICATION)}

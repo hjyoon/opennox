@@ -314,7 +314,7 @@ func init() {
 	legacy.Nox_xxx_updateHarpoon_54F380 = updateHarpoonBolt_54F380
 	legacy.SendXXX_5550D0 = sendServerPassword
 	legacy.Nox_xxx_netStatsMultiplier_4D9C20 = func(playerUnit *server.Object) int {
-		return noxServer.NetStatsMultiplier(playerUnit)
+		return noxServer.SendPlayerStatMultipliers_4D9C20(playerUnit)
 	}
 	legacy.PlayerLatency_554240 = playerLatency_554240
 	legacy.Nox_xxx_netOnPacketRecvCli_48EA70 = nox_xxx_netOnPacketRecvCli_48EA70

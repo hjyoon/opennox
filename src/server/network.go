@@ -310,6 +310,7 @@ func (s *Server) OnPacketOpSub(pli ntype.PlayerInd, op netmsg.Op, data []byte, p
 		return 1, true, nil
 	case netmsg.MSG_RECEIVED_MAP:
 		// GAME.EXE 0051C59D, PE32 file offset 0x11C59D.
+		// MSG_CLIENT_READY enables player input after the subsequent map load.
 		pl.JoinPhase = PlayerJoinReady
 		s.MapSend.EndReceive(pl.PlayerIndex())
 		return 1, true, nil
@@ -876,16 +877,26 @@ func (s *Server) NetWriteClassStats(pind ntype.PlayerInd, stats ClassStats) int 
 	msg := classStatsToNet(stats)
 	return s.QueueUnsequencedImportantMessage(int(pind), &msg, nil, 1)
 }
-func (s *Server) NetStatsMultiplier(u *Object) int {
-	if u == nil {
+
+// SendPlayerStatMultipliers_4D9C20 sends the four class multipliers.
+// GAME.EXE PE32 file offset 0xD9C20.
+func (s *Server) SendPlayerStatMultipliers_4D9C20(playerUnit *Object) int {
+	if playerUnit == nil {
 		return 0
 	}
-	pl := u.ControllingPlayer()
-	stats := s.Players.ClassStatsMult(pl.PlayerClass())
+	owner := playerUnit.ControllingPlayer()
+	playerClass := owner.PlayerClass()
+	stats := s.Players.ClassStatsMult(playerClass)
 	if stats == nil {
-		return 0
+		// The original class dispatch leaves the byte value minus 2 in EAX.
+		return int(playerClass) - int(player.Conjurer)
 	}
-	return s.NetWriteClassStats(pl.PlayerIndex(), *stats)
+	return s.NetWriteClassStats(owner.PlayerIndex(), *stats)
+}
+
+// Deprecated: Use SendPlayerStatMultipliers_4D9C20.
+func (s *Server) NetStatsMultiplier(playerUnit *Object) int {
+	return s.SendPlayerStatMultipliers_4D9C20(playerUnit)
 }
 func (s *Server) Nox_xxx_netCreatureCmd_4D7EE0(player ntype.PlayerInd, orderType byte) int {
 	var buf [2]byte

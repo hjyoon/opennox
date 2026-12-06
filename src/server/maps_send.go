@@ -192,6 +192,8 @@ func (s *serverMapSend) AbortAll(reason byte) {
 // EndReceive marks object synchronization after the client's map receipt.
 // GAME.EXE PE32 file offset 0x119E80.
 func (s *serverMapSend) EndReceive(playerIndex ntype.PlayerInd) {
+	// GAME.EXE 00519E86 refreshes the player record's slot before dispatch.
+	s.server.Players.ByInd(playerIndex)
 	if s.OnEndReceive != nil {
 		s.OnEndReceive(s.playerTransfers_81B260[playerIndex].playerIndex)
 	}

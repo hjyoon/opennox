@@ -273,6 +273,13 @@
       "purpose": "Tests the indexed active DWORD and refreshes the slot byte."
     },
     {
+      "name": "original_clear_player_map_ready_417160",
+      "address": "0x00417160",
+      "size": 37,
+      "sha256": "1f489a572af31b6ea712575cc4d004a002b7acdb35c0fcecfa30c3cf490e6555",
+      "purpose": "Clears the map-ready bit while iterating the live active-player roster."
+    },
+    {
       "name": "nox_xxx_playerUnsetStatus_417530_call_41716F",
       "address": "0x0041716F",
       "size": 5,
@@ -1447,6 +1454,13 @@
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
       "purpose": "the exact twelve NOP alignment bytes after the PE32 localized game-mode mapper"
+    },
+    {
+      "name": "original_send_client_map_ready_43C9F0",
+      "address": "0x0043C9F0",
+      "size": 36,
+      "sha256": "bab90a25ec706db1609848625d18eddf0214a03673d6b952784d7344bb569e87",
+      "purpose": "Sends the one-byte reliable MSG_CLIENT_READY after loading the map."
     },
     {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_43CFAD",
@@ -4508,6 +4522,13 @@
       "purpose": "after the single Quest admission, process SilverKey then GoldKey across thirty-two slots each; publish a zero type lookup on every slot even without a player, reload the full cached type DWORD before every inventory item WORD, stop on the first match, and store the precomputed presence BYTE through the entry-cached update after an ignored send result"
     },
     {
+      "name": "original_send_player_stat_multipliers_4D9C20",
+      "address": "0x004D9C20",
+      "size": 205,
+      "sha256": "14b24ea979f4b4e7f01e03865d68d3ad9dc033d4d4f717a450007bfba406f7c8",
+      "purpose": "Sends the four raw class multiplier words with opcode 0xEF. Unknown classes return the raw class minus two."
+    },
+    {
       "name": "sub_4D9D60",
       "address": "0x004D9D60",
       "size": 67,
@@ -4548,6 +4569,13 @@
       "size": 5,
       "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
       "purpose": "the exact five NOP bytes after the GoldKey report sender"
+    },
+    {
+      "name": "original_reset_hidden_quest_rank_mode_4D9E70",
+      "address": "0x004D9E70",
+      "size": 36,
+      "sha256": "3583cb40d533000c52766aa6b72beaaed915f87f96fe31d9e83bb6f2cbc89407",
+      "purpose": "Queues the two-byte Quest rank mode reset with subtype 20."
     },
     {
       "name": "nox_xxx_netSendLineMessage_4D9EB0",
@@ -4625,6 +4653,13 @@
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
       "purpose": "the exact three NOP bytes separating solo Escape admission from the function at 004DCD30"
+    },
+    {
+      "name": "original_finish_player_map_load_4DD180",
+      "address": "0x004DD180",
+      "size": 388,
+      "sha256": "ff3057fabf1e676eba59d8bbe77607d060a5ff1d48c1a748537990772c935620",
+      "purpose": "Marks readiness, updates arrival protection and observer state, and publishes walls, Quest rank mode, and class stats."
     },
     {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_4DD19D",
@@ -4751,6 +4786,13 @@
       "size": 27,
       "sha256": "040ee7549f2450cf189e6487f42560770320da016daef51728113bb4c0b230aa",
       "purpose": "Send the server close message, close the game stream, and shut down the transport."
+    },
+    {
+      "name": "original_tick_player_connections_4DEC80",
+      "address": "0x004DEC80",
+      "size": 384,
+      "sha256": "cc7d68b360e9bd112a684200d5e04e333f5c541d723075c9b9ec01e1c88face7",
+      "purpose": "Uses unsigned elapsed frames with a 90-second map-load budget and a 30-second ready-player budget before scheduling packets."
     },
     {
       "name": "broadcastGameSettings_4DEF00",
@@ -16618,6 +16660,13 @@
       "purpose": "Reset the shared archive and transfer counts, then initialize all 31 remote map-transfer records."
     },
     {
+      "name": "original_confirm_map_archive_receipt_519E80",
+      "address": "0x00519E80",
+      "size": 36,
+      "sha256": "b3fb9d1be9a7d19fee619d3f451f2ab12a44403d22d554d8edd0d67580164cab",
+      "purpose": "Refreshes the indexed player slot and uses the transfer record recipient for world object synchronization."
+    },
+    {
       "name": "sub_51A1F0",
       "address": "0x0051A1F0",
       "size": 755,
@@ -17008,6 +17057,27 @@
       "size": 5,
       "sha256": "c92d54ee99f203c01e1c09b0ba4af8aa27ba126e8b0016600912380a3f532e62",
       "purpose": "the sole decoded direct rel32 call from the MSG_TRY_SPELL server packet branch to spell-book insertion"
+    },
+    {
+      "name": "original_handle_request_map_51C545",
+      "address": "0x0051C545",
+      "size": 65,
+      "sha256": "eeae8909cd06ab433ad3be1a9972f1ff26a04476a715da4e518110852c64cb5c",
+      "purpose": "Forces observer mode, reloads the live unit to remove team membership, and requests the current map."
+    },
+    {
+      "name": "original_handle_received_map_51C59D",
+      "address": "0x0051C59D",
+      "size": 30,
+      "sha256": "f18278ff58f127622178a3e08b1a9190a5b6a6996d5b4ee82f65e724d8118f54",
+      "purpose": "Sets the packet phase to three and confirms receipt of the map archive."
+    },
+    {
+      "name": "original_handle_client_ready_51C7BA",
+      "address": "0x0051C7BA",
+      "size": 23,
+      "sha256": "825fa50d79a24623dab0e0e3ca87e580527ab61c2b95fb126d02532ea855f78f",
+      "purpose": "Passes the live slot byte to the completed map-load handler."
     },
     {
       "name": "nox_xxx_mapFindPlayerStart_4F7AB0_call_51C80E",

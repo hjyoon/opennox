@@ -98,3 +98,25 @@ func TestResetMapTransferTablePreservesArchiveSelection(t *testing.T) {
 		}
 	}
 }
+
+func TestMapReceiptRefreshesPlayerSlotBeforeResync(t *testing.T) {
+	var world Server
+	world.Players.list = make([]Player, 8)
+	world.MapSend.init(&world)
+	player := world.Players.ByIndRaw(7)
+	player.Active = 1
+	player.PlayerInd = 11
+	world.MapSend.playerTransfers_81B260[7].playerIndex = 3
+
+	recipient := ntype.PlayerInd(-1)
+	world.MapSend.OnEndReceive = func(index ntype.PlayerInd) {
+		if slot := player.Index(); slot != 7 {
+			t.Fatalf("player slot at resync = %d, want 7", slot)
+		}
+		recipient = index
+	}
+	world.MapSend.EndReceive(7)
+	if recipient != 3 {
+		t.Fatalf("resync recipient = %d, want recorded transfer slot 3", recipient)
+	}
+}

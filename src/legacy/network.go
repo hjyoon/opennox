@@ -178,7 +178,7 @@ func nox_xxx_newPlayerSendAllPlayers_4DE300(recipient C.int) *C.char {
 
 //export nox_xxx_netGauntlet_4D9E70
 func nox_xxx_netGauntlet_4D9E70(recipient C.int) C.int {
-	return C.int(sendGauntletReady4D9E70(int(recipient)))
+	return C.int(resetHiddenQuestRankMode_4D9E70(int(recipient)))
 }
 
 //export nox_xxx_servMinimapRevealFlag_4DE380
@@ -192,8 +192,8 @@ func Nox_xxx_netPlayerObjSend_518C30(recipient, unit *server.Object, useStream, 
 }
 
 //export nox_xxx_gameServerReadyMB_4DD180
-func nox_xxx_gameServerReadyMB_4DD180(index C.int) C.int {
-	return C.int(gameServerReady4DD180(int32(index)))
+func nox_xxx_gameServerReadyMB_4DD180(playerIndex C.int) C.int {
+	return C.int(FinishPlayerMapLoad_4DD180(int32(playerIndex)))
 }
 
 func Nox_xxx_netOnPacketRecvServ_51BAD0_net_sdecode_switch(_ ntype.PlayerInd, data []byte, player *server.Player, unit *server.Object, update unsafe.Pointer) int {

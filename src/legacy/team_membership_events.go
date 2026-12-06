@@ -89,7 +89,9 @@ func DetachTeamMember_418E40(team *server.Team, member *server.ObjectTeam) {
 	}
 }
 
-func Nox_xxx_netChangeTeamMb_419570(member *server.ObjectTeam, code uint32) {
+// RemoveObjectTeamMembership_419570 detaches the object and reports the
+// departure to the team roster. GAME.EXE PE32 file offset 0x19570.
+func RemoveObjectTeamMembership_419570(member *server.ObjectTeam, netCode uint32) {
 	if member == nil {
 		return
 	}
@@ -99,10 +101,10 @@ func Nox_xxx_netChangeTeamMb_419570(member *server.ObjectTeam, code uint32) {
 		return
 	}
 	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameOnline) {
-		lookupPlayerByNetCode417040(code)
-		updateTeamRoster(code, 0)
+		lookupPlayerByNetCode417040(netCode)
+		updateTeamRoster(netCode, 0)
 		packet := [6]byte{byte(netmsg.MSG_TEAM_MSG), 2}
-		binary.LittleEndian.PutUint32(packet[2:], code)
+		binary.LittleEndian.PutUint32(packet[2:], netCode)
 		sendTeamMembershipPacket(packet[:])
 	}
 	DetachTeamMember_418E40(team, member)
@@ -115,6 +117,11 @@ func Nox_xxx_netChangeTeamMb_419570(member *server.ObjectTeam, code uint32) {
 			GetServer().TeamRemove(team, true)
 		}
 	}
+}
+
+// Deprecated: Use RemoveObjectTeamMembership_419570.
+func Nox_xxx_netChangeTeamMb_419570(member *server.ObjectTeam, netCode uint32) {
+	RemoveObjectTeamMembership_419570(member, netCode)
 }
 
 func ChangeTeamMembership_4196D0(member, team unsafe.Pointer, netCode, flags int) {

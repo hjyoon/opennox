@@ -39,7 +39,7 @@ func nox_xxx_netChangeTeamID_419090(team *C.nox_team_t, score C.int) {
 
 //export nox_xxx_netChangeTeamMb_419570
 func nox_xxx_netChangeTeamMb_419570(value *C.nox_object_team_t, netCode C.int) {
-	Nox_xxx_netChangeTeamMb_419570((*server.ObjectTeam)(unsafe.Pointer(value)), uint32(netCode))
+	RemoveObjectTeamMembership_419570((*server.ObjectTeam)(unsafe.Pointer(value)), uint32(netCode))
 }
 
 //export sub_4196D0

@@ -418,7 +418,7 @@ func (s *Server) restoreSavedPlayerStats_4D6B10(broadcast bool) {
 	for _, it := range s.Players.ListUnits() {
 		legacy.Nox_xxx_plrReadVals_4EEDC0(it, 0)
 		if broadcast {
-			s.NetStatsMultiplier(it)
+			s.SendPlayerStatMultipliers_4D9C20(it)
 		}
 	}
 }
@@ -429,7 +429,7 @@ func resetPlayerStatMultipliers_4D6A60() {
 	s.CalcClassStats()
 	for _, it := range s.Players.ListUnits() {
 		legacy.Nox_xxx_plrReadVals_4EEDC0(it, 0)
-		s.NetStatsMultiplier(it)
+		s.SendPlayerStatMultipliers_4D9C20(it)
 	}
 }
 

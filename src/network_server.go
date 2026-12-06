@@ -127,8 +127,9 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		}
 		return 2, true
 	case netmsg.MSG_CLIENT_READY:
+		// GAME.EXE 0051C7BA, PE32 file offset 0x11C7BA.
 		s.Log.Info("player ready", "ind", pl.Index(), "name", pl.Name())
-		legacy.Nox_xxx_gameServerReadyMB_4DD180(pl.Index())
+		legacy.FinishPlayerMapLoad_4DD180(int32(pl.Index()))
 		s.SendIncomingExt(pl.PlayerIndex())
 		return 1, true
 	case netmsg.MSG_SERVER_QUIT_ACK:
@@ -295,8 +296,8 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 	case netmsg.MSG_REQUEST_MAP:
 		// GAME.EXE 0051C545, PE32 file offset 0x11C545.
 		s.PlayerGoObserver(pl, true, true)
-		if u != nil {
-			legacy.Nox_xxx_netChangeTeamMb_419570(u.TeamPtr(), uint32(pl.NetCode()))
+		if playerUnit := pl.PlayerUnit; playerUnit != nil {
+			legacy.RemoveObjectTeamMembership_419570(playerUnit.TeamPtr(), pl.NetCodeVal)
 		}
 		s.MapSend.StartSendShared(pl.PlayerIndex())
 		return 1, true

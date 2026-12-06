@@ -42,9 +42,9 @@ type serverPlayers struct {
 		Conjurer ClassStats
 	}
 	Mult struct {
-		Warrior  ClassStats
-		Wizard   ClassStats
-		Conjurer ClassStats
+		Warrior  ClassStats // GAME.EXE 005D35D0, PE32 file offset 0x1D35D0.
+		Wizard   ClassStats // GAME.EXE 005D35F0, PE32 file offset 0x1D35F0.
+		Conjurer ClassStats // GAME.EXE 005D35E0, PE32 file offset 0x1D35E0.
 	}
 	savedStatMultipliers struct {
 		Warrior  ClassStats
@@ -674,7 +674,7 @@ const (
 const (
 	PlayerStatusObserver             = 0x01  // GAME.EXE 00533257 excludes observers from enemy targeting.
 	PlayerStatusObservingCreature    = 0x02  // GAME.EXE 004DDEC5 enables the creature camera. 004DDF0D clears it.
-	PlayerStatusMapReady             = 0x10  // GAME.EXE 004DD180 sets this after the client loads the map.
+	PlayerStatusMapReady             = 0x10  // GAME.EXE 004DD180 sets this after the client loads the map. 004DECB3 selects the playing timeout.
 	PlayerStatusEliminated           = 0x20  // GAME.EXE 004F90BE marks a player who reached the elimination death limit.
 	PlayerStatusFullTimestampPending = 0x40  // GAME.EXE 00518F66 selects MSG_FULL_TIMESTAMP.
 	PlayerStatusKickPending          = 0x80  // GAME.EXE 004DED19 checks this before disconnecting a player with reason 4.
@@ -1172,7 +1172,7 @@ type PlayerInfo struct {
 	strength               [4]byte      // PlayerInfo +0x36, PE32 Player +0x8BF. GAME.EXE 004EEE5E stores strength.
 	maxMana                [4]byte      // PlayerInfo +0x3A, PE32 Player +0x8C3. GAME.EXE 004903E8 stores the reported mana limit.
 	maxHealth              [4]byte      // PlayerInfo +0x3E, PE32 Player +0x8C7. GAME.EXE 004903DE stores the reported health limit.
-	playerClass            byte         // PlayerInfo +0x42, PE32 Player +0x8CB. GAME.EXE 004E5AE7 reads the class for spawn cleanup.
+	playerClass            byte         // PlayerInfo +0x42, PE32 Player +0x8CB. 004D9C42 selects stat multipliers and 004E5AE7 selects spawn cleanup.
 	isFemale               byte         // 562, 2252 (+67)
 	Colors                 PlayerColors // 2253 (+68)
 	AppearanceReservedByte byte         // PE32 Player +0x8E1, or +0x58 in the packed PlayerInfo record.

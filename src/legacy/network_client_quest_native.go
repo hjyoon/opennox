@@ -94,7 +94,7 @@ func clientQuestPacket(data []byte) int {
 		disableClientBookAbility(int32(word(2)))
 	case 19:
 		removeClientBookGuide(int32(word(2)))
-	case 20:
+	case gauntletResetHiddenRankMode:
 		if clientRankIsVisible() == 0 {
 			clientRankSetModeClosed()
 		}

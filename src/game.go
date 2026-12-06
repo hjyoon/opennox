@@ -1437,8 +1437,10 @@ func updateTimedCoopPause_4139C0() {
 	}
 }
 
+// clearPlayerMapReadyStatus_417160 clears readiness before the next map using
+// the live player list. GAME.EXE PE32 file offset 0x17160.
 func (s *Server) clearPlayerMapReadyStatus_417160() {
-	for _, player := range s.Players.List() {
+	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
 		legacy.Nox_xxx_playerUnsetStatus_417530(player, server.PlayerStatusMapReady)
 	}
 }

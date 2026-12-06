@@ -1201,9 +1201,9 @@ func (c *Client) finishClientMapDownload_4AB6C5() int {
 		return 0
 	}
 	if noxflags.HasGame(noxflags.GameHost) {
-		legacy.Nox_xxx_gameServerReadyMB_4DD180(server.HostPlayerIndex)
+		legacy.FinishPlayerMapLoad_4DD180(server.HostPlayerIndex)
 	} else {
-		c.Nox_xxx_netSendClientReady_43C9F0()
+		c.SendClientMapReady_43C9F0()
 	}
 	setClientConnected_43C720(true)
 
@@ -1288,9 +1288,9 @@ func changeClientMap_43DEB0() error {
 				return err
 			}
 			if noxflags.HasGame(noxflags.GameHost) {
-				legacy.Nox_xxx_gameServerReadyMB_4DD180(server.HostPlayerIndex)
+				legacy.FinishPlayerMapLoad_4DD180(server.HostPlayerIndex)
 			} else {
-				c.Nox_xxx_netSendClientReady_43C9F0()
+				c.SendClientMapReady_43C9F0()
 			}
 			setClientConnected_43C720(true)
 			if memmap.Int32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) < 0 {
@@ -1313,7 +1313,7 @@ func changeClientMap_43DEB0() error {
 			}
 		} else {
 			if !isDedicatedServer {
-				legacy.Nox_xxx_gameServerReadyMB_4DD180(server.HostPlayerIndex)
+				legacy.FinishPlayerMapLoad_4DD180(server.HostPlayerIndex)
 			}
 			if !noxflags.HasEngine(noxflags.EngineNoRendering) {
 				legacy.SetWorldDrawSuppressed_85B7C4(1)

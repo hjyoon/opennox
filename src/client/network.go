@@ -33,12 +33,16 @@ func classStatsFromNet(p noxnet.MsgStatMult) server.ClassStats {
 	}
 }
 
-// Nox_xxx_netSendClientReady_43C9F0 acknowledges that the client loaded the map.
-// GAME.EXE PE32 file offset 0x3C9F0.
-func (c *Client) Nox_xxx_netSendClientReady_43C9F0() int {
+// SendClientMapReady_43C9F0 reports the completed map load. GAME.EXE PE32 file offset 0x3C9F0.
+func (c *Client) SendClientMapReady_43C9F0() int {
 	ready := [...]byte{byte(netmsg.MSG_CLIENT_READY)}
 	c.Conn.SendReliable(ready[:])
 	return 1
+}
+
+// Deprecated: Use SendClientMapReady_43C9F0.
+func (c *Client) Nox_xxx_netSendClientReady_43C9F0() int {
+	return c.SendClientMapReady_43C9F0()
 }
 
 // Nox_xxx_netKeepAliveSocket_43CA20 sends the native map wait keep-alive.

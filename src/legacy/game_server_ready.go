@@ -9,17 +9,24 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func Nox_xxx_gameServerReadyMB_4DD180(index int) { gameServerReady4DD180(int32(index)) }
+// Deprecated: Use FinishPlayerMapLoad_4DD180.
+func Nox_xxx_gameServerReadyMB_4DD180(index int) { FinishPlayerMapLoad_4DD180(int32(index)) }
 
-func sendGauntletReady4D9E70(recipient int) int {
-	packet := [2]byte{byte(netmsg.MSG_GAUNTLET), 20}
+const gauntletResetHiddenRankMode = 20
+
+// resetHiddenQuestRankMode_4D9E70 sends the Quest rank reset at PE32 file offset 0xD9E70.
+func resetHiddenQuestRankMode_4D9E70(recipient int) int {
+	packet := [2]byte{byte(netmsg.MSG_GAUNTLET), gauntletResetHiddenRankMode}
 	return Nox_xxx_netSendPacket_4E5030(recipient, packet[:], nil, 1, 0)
 }
 
-func gameServerReady4DD180(index int32) int {
+// FinishPlayerMapLoad_4DD180 enables gameplay input and publishes the loaded
+// world's state to the player. GAME.EXE PE32 file offset 0xDD180.
+func FinishPlayerMapLoad_4DD180(playerIndex int32) int {
 	outer := GetServer()
 	world := outer.S()
-	player := world.Players.ByInd(ntype.PlayerInd(index))
+	recipientIndex := ntype.PlayerInd(playerIndex)
+	player := world.Players.ByInd(recipientIndex)
 	if player == nil {
 		return 0
 	}
@@ -28,25 +35,27 @@ func gameServerReady4DD180(index int32) int {
 		if player.PlayerUnit != nil {
 			const invulnerable = int32(server.ENCHANT_INVULNERABLE)
 			spellBuffOffExportImpl4FF5B0(player.PlayerUnit, invulnerable)
-			buffApplyExportImpl4FF380(player.PlayerUnit, invulnerable, int16(5*int(uint16(gameFPS()))), 5)
+			const arrivalProtectionSeconds = 5
+			arrivalProtectionFrames := int16(arrivalProtectionSeconds * gameFPS())
+			buffApplyExportImpl4FF380(player.PlayerUnit, invulnerable, arrivalProtectionFrames, 5)
 		}
-		for obj := world.Objs.First(); obj != nil; obj = obj.Next() {
-			if obj.Class().Has(object.ClassFlag) {
-				world.Players.MarkMinimapObject_417190(ntype.PlayerInd(index), obj, 1)
+		for worldObject := world.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+			if worldObject.Class().Has(object.ClassFlag) {
+				world.Players.MarkMinimapObject_417190(recipientIndex, worldObject, 1)
 			}
 		}
 	}
-	if player.StatusFlags&1 != 0 && player.PlayerUnit != nil {
+	if player.StatusFlags&server.PlayerStatusObserver != 0 && player.PlayerUnit != nil {
 		player.SetViewCenter(player.PlayerUnit.WorldPosition)
 		if noxflags.HasGame(noxflags.GameModeCoopTeam) {
 			LeaveObserverMode_4E6AA0(player)
 		}
 	}
-	outer.SendWallAndDoorState_4DF1E0(int(index))
+	outer.SendWallAndDoorState_4DF1E0(int(playerIndex))
 	if noxflags.HasGame(noxflags.GameModeQuest) && outer.MatchCountdownOverrideActive_40A300() {
-		sendGauntletReady4D9E70(int(index))
+		resetHiddenQuestRankMode_4D9E70(int(playerIndex))
 	}
-	if index == server.HostPlayerIndex && noxflags.HasGame(noxflags.GameModeChat) {
+	if playerIndex == server.HostPlayerIndex && noxflags.HasGame(noxflags.GameModeChat) {
 		if gameSetupWindows.connection == nil && gameSetupWindows.help == nil {
 			if ServerConnectionType_5D53A0() == 0 && usesInternetServerControls() {
 				openGameConnectionType()

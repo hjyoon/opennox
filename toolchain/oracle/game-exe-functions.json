@@ -19257,6 +19257,13 @@
       "purpose": "Reads one DWORD from the instruction pointer and advances it by four bytes. PE32 file offset 0x107270."
     },
     {
+      "name": "readScriptFloatImmediate_507280",
+      "address": "0x00507280",
+      "size": 14,
+      "sha256": "c5cbed1915b7718e1f74155ea615c722a894c87997874273486816d1677d6dc4",
+      "purpose": "Loads the next binary32 immediate into x87 and advances the saved instruction pointer by one DWORD. PE32 file offset 0x107280."
+    },
+    {
       "name": "runInitialMapScript_507290",
       "address": "0x00507290",
       "size": 117,
@@ -19292,11 +19299,46 @@
       "purpose": "Emits the declared length when greater than one, the unchanged global selector, and the encoded word offset. PE32 file offset 0x1074B3."
     },
     {
+      "name": "pushScriptFloatImmediate_507551",
+      "address": "0x00507551",
+      "size": 32,
+      "sha256": "f0e25a7bdb3b032d1893e462da6043f996277f6ff49b36d82213375454ed0d33",
+      "purpose": "Loads a float immediate through x87 and pushes the single-precision stored word, including a quieted signaling NaN. PE32 file offset 0x107551."
+    },
+    {
+      "name": "addScriptFloatWords_50758D",
+      "address": "0x0050758D",
+      "size": 48,
+      "sha256": "dd41203664bd9c47d761e5597993bd8588a7e48e84992772bd5adabd5ec46e47",
+      "purpose": "Pops right and left binary32 words, adds them in gameplay x87 precision, and pushes the rounded single-precision store. PE32 file offset 0x10758D."
+    },
+    {
       "name": "concatenateScriptStrings_5075BD",
       "address": "0x005075BD",
       "size": 67,
       "sha256": "c9e53e7fb778be6d703a096022299b1135da420a317d8d48ad0f3ad1eb25361f",
       "purpose": "Pops the right and left string IDs, appends the NUL-terminated bytes in left-to-right order, and pushes the registered string ID. PE32 file offset 0x1075BD."
+    },
+    {
+      "name": "subtractScriptFloatWords_50761C",
+      "address": "0x0050761C",
+      "size": 48,
+      "sha256": "44aae192ac33f8d4a3709b62bd3294c3be0f674e3033df3e46f3dc7b137f0d6b",
+      "purpose": "Pops right and left binary32 words, subtracts the right from the left, and pushes the x87 single-precision result. PE32 file offset 0x10761C."
+    },
+    {
+      "name": "multiplyScriptFloatWords_507669",
+      "address": "0x00507669",
+      "size": 31,
+      "sha256": "aef2e2a1d1022ac21f22efd53b8191730dec618805f26b9014233a046de5d851",
+      "purpose": "Pops two binary32 words and multiplies them before entering the common x87 store at 005075A7. PE32 file offset 0x107669."
+    },
+    {
+      "name": "divideScriptFloatWords_5076A5",
+      "address": "0x005076A5",
+      "size": 31,
+      "sha256": "467d03a5b1627ff9999228f5b6e934425134ebf25707b878f3e3b8eeab748672",
+      "purpose": "Divides the left binary32 operand by the right under gameplay x87 precision and enters the single-precision store at 0050749D. PE32 file offset 0x1076A5."
     },
     {
       "name": "shiftScriptIntegerLeft_507735",
@@ -19432,11 +19474,25 @@
       "purpose": "Applies a bitwise OR to the resolved slot and pushes the result. PE32 file offset 0x1081E7."
     },
     {
+      "name": "compareScriptFloatEqual_5082AC",
+      "address": "0x005082AC",
+      "size": 56,
+      "sha256": "15ea1a255c2e78a0b0034a399b81010f66ba75d490a8a111d318278e52a2b7c4",
+      "purpose": "Uses x87 C3 after FCOM, which is set for equality and unordered operands. PE32 file offset 0x1082AC."
+    },
+    {
       "name": "compareScriptStringsEqual_5082E4",
       "address": "0x005082E4",
       "size": 111,
       "sha256": "1be463bb6e613ee381c0446d80be2c9282139cfdfd92f74d5e0f780b2116ebe1",
       "purpose": "Pops two narrow string IDs and pushes equality of their NUL-terminated byte sequences. PE32 file offset 0x1082E4."
+    },
+    {
+      "name": "compareScriptFloatLess_508376",
+      "address": "0x00508376",
+      "size": 56,
+      "sha256": "c9f76a2e17bcb996eba7e20172d57a313d0698daa895cb8110a4e4c24fa56628",
+      "purpose": "Uses x87 C0 after FCOM, which is set for less-than and unordered operands. PE32 file offset 0x108376."
     },
     {
       "name": "compareScriptStringsLess_5083AE",
@@ -19446,11 +19502,25 @@
       "purpose": "Pops two narrow string IDs and tests whether the left byte sequence sorts before the right. PE32 file offset 0x1083AE."
     },
     {
+      "name": "compareScriptFloatGreater_508440",
+      "address": "0x00508440",
+      "size": 56,
+      "sha256": "f42a553fd2fe3982eb024abb7b35a5ac3fc75d79d813e274298646059d928a9f",
+      "purpose": "Reports true only when neither C0 nor C3 is set after FCOM. PE32 file offset 0x108440."
+    },
+    {
       "name": "compareScriptStringsGreater_508478",
       "address": "0x00508478",
       "size": 111,
       "sha256": "da7b698a7496944d1a5a467a3f4c14dfc874f5ffb6106795c82c5cf9f0d7b3da",
       "purpose": "Pops two narrow string IDs and tests whether the left byte sequence sorts after the right. PE32 file offset 0x108478."
+    },
+    {
+      "name": "compareScriptFloatLessOrEqual_50850A",
+      "address": "0x0050850A",
+      "size": 56,
+      "sha256": "3bb07cb4ad71374fbbd8c5484436d6e407d42f31a8c2259e376c9fe9fc314d1f",
+      "purpose": "Reports true when either C0 or C3 is set after FCOM. PE32 file offset 0x10850A."
     },
     {
       "name": "compareScriptStringsLessOrEqual_508542",
@@ -19460,11 +19530,25 @@
       "purpose": "Pops two narrow string IDs and pushes the less-than-or-equal comparison of their byte sequences. PE32 file offset 0x108542."
     },
     {
+      "name": "compareScriptFloatGreaterOrEqual_5085D4",
+      "address": "0x005085D4",
+      "size": 56,
+      "sha256": "09c8934675568dc48311d6f5cbe4979a09b56ec2f9824348ca593adcfc7b55ab",
+      "purpose": "Reports true when C0 is clear after FCOM. PE32 file offset 0x1085D4."
+    },
+    {
       "name": "compareScriptStringsGreaterOrEqual_50860C",
       "address": "0x0050860C",
       "size": 111,
       "sha256": "499d8b83a41b5de5931fd97b2ac76cc3aee568988d1fa0314fd37021f0ebcdd0",
       "purpose": "Pops two narrow string IDs and pushes the greater-than-or-equal comparison of their byte sequences. PE32 file offset 0x10860C."
+    },
+    {
+      "name": "compareScriptFloatUnequal_50869E",
+      "address": "0x0050869E",
+      "size": 56,
+      "sha256": "befc9bcf85851c765237e74056766f9ffa0386be69c8fbd144a74945e2b5252b",
+      "purpose": "Reports true when C3 is clear after FCOM. PE32 file offset 0x10869E."
     },
     {
       "name": "compareScriptStringsUnequal_5086D6",
@@ -19500,6 +19584,13 @@
       "size": 92,
       "sha256": "a74ff899244c0858f47240bc61badaeed7164f745b60dbe6ef62c012f4d3b44f",
       "purpose": "Pushes the original selector and adjusted offset, and uses the inclusive end-index bound for the reference. PE32 file offset 0x108904."
+    },
+    {
+      "name": "negateScriptFloatWord_5089A2",
+      "address": "0x005089A2",
+      "size": 37,
+      "sha256": "20baab419d3b93fea838c7feba3486021cd471faed7f1c16a0876dad68f5684f",
+      "purpose": "Loads the popped binary32 through x87, flips its sign with FCHS, and pushes the single-precision store. PE32 file offset 0x1089A2."
     },
     {
       "name": "dispatchClassicBuiltinOpcode_5089C7",

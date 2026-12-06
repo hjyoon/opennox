@@ -1,10 +1,6 @@
 package server
 
-import (
-	"math"
-
-	"github.com/opennox/noxscript/ns/asm"
-)
+import "github.com/opennox/noxscript/ns/asm"
 
 const (
 	objectScriptVariableDescriptor = 0 // GAME.EXE 00507418 and 00507507.
@@ -182,49 +178,9 @@ func (s *NoxScriptVM) indexScriptVariable_5087B1(op asm.Op, functionIndex int, t
 	} else {
 		value := scriptVariableValue(s.scriptVariableWordInScope(functionIndex, base, wordOffset, trigger))
 		if op == asm.OpIndexFloat {
-			value = scriptFloatLoadWord(value)
+			value = scriptFloatLoadWord_50749A(value)
 		}
 		s.PushU32(value)
 	}
 	return !outsideArray
-}
-
-// The x87 FLD/FSTP pairs at 0050749A and 005088D3 quiet a signaling NaN
-// while preserving its sign and remaining payload.
-func scriptFloatLoadWord(word uint32) uint32 {
-	if word&0x7fffffff > 0x7f800000 {
-		return word | 0x00400000
-	}
-	return word
-}
-
-// compoundScriptFloatWord_507986 applies the four x87 compound assignments
-// and their single-precision store. The original chooses the larger NaN
-// significand, and chooses the positive NaN on a tie.
-func compoundScriptFloatWord_507986(op asm.Op, leftWord, rightWord uint32) uint32 {
-	leftWord, rightWord = scriptFloatLoadWord(leftWord), scriptFloatLoadWord(rightWord)
-	leftMagnitude, rightMagnitude := leftWord&0x7fffffff, rightWord&0x7fffffff
-	if leftMagnitude > 0x7f800000 || rightMagnitude > 0x7f800000 {
-		if rightMagnitude > leftMagnitude || (rightMagnitude == leftMagnitude && rightWord < leftWord) {
-			return rightWord
-		}
-		return leftWord
-	}
-
-	left := float64(math.Float32frombits(leftWord))
-	right := float64(math.Float32frombits(rightWord))
-	switch op {
-	case asm.OpStoreFloatMul:
-		left *= right
-	case asm.OpStoreFloatDiv:
-		left /= right
-	case asm.OpStoreFloatAdd:
-		left += right
-	case asm.OpStoreFloatSub:
-		left -= right
-	}
-	if math.IsNaN(left) {
-		return 0xffc00000 // The x87 indefinite value for an invalid arithmetic result.
-	}
-	return math.Float32bits(float32(left))
 }

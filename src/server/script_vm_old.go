@@ -620,9 +620,6 @@ func (s *NoxScriptVM) executeClassicFunction_507310(functionIndex int, function 
 	readInt := func() int32 {
 		return int32(readInstructionWord())
 	}
-	readFloat := func() float32 {
-		return math.Float32frombits(readInstructionWord())
-	}
 scriptInstructions:
 	for {
 		op := asm.Op(readInstructionWord())
@@ -632,7 +629,7 @@ scriptInstructions:
 			variableIndex := readInt()
 			word := s.loadDeclaredScriptVariable_5073AF(functionIndex, globalSelector, variableIndex, trigger)
 			if op == asm.OpLoadVarFloat {
-				word = scriptFloatLoadWord(word)
+				word = scriptFloatLoadWord_50749A(word)
 			}
 			s.PushU32(word)
 			continue
@@ -645,49 +642,33 @@ scriptInstructions:
 			v := readInt()
 			s.PushI32(v)
 			continue
-		case asm.OpPushFloat:
-			v := readFloat()
-			s.PushF32(v)
+		case asm.OpPushFloat: // GAME.EXE 00507551 loads and stores the immediate through x87.
+			s.PushU32(scriptFloatLoadWord_50749A(readInstructionWord()))
 			continue
 		case asm.OpIntAdd:
 			rhs := s.PopI32()
 			lhs := s.PopI32()
 			s.PushI32(lhs + rhs)
 			continue
-		case asm.OpFloatAdd:
-			rhs := s.PopF32()
-			lhs := s.PopF32()
-			s.PushF32(lhs + rhs)
+		case asm.OpFloatAdd, asm.OpFloatSub, asm.OpFloatMul, asm.OpFloatDiv:
+			rightWord := s.PopU32()
+			leftWord := s.PopU32()
+			s.PushU32(scriptFloatArithmeticWord_50758D(op, leftWord, rightWord))
 			continue
 		case asm.OpIntSub:
 			rhs := s.PopI32()
 			lhs := s.PopI32()
 			s.PushI32(lhs - rhs)
 			continue
-		case asm.OpFloatSub:
-			rhs := s.PopF32()
-			lhs := s.PopF32()
-			s.PushF32(lhs - rhs)
-			continue
 		case asm.OpIntMul:
 			rhs := s.PopI32()
 			lhs := s.PopI32()
 			s.PushI32(lhs * rhs)
 			continue
-		case asm.OpFloatMul:
-			rhs := s.PopF32()
-			lhs := s.PopF32()
-			s.PushF32(lhs * rhs)
-			continue
 		case asm.OpIntDiv:
 			rhs := s.PopI32()
 			lhs := s.PopI32()
 			s.PushI32(lhs / rhs)
-			continue
-		case asm.OpFloatDiv:
-			rhs := s.PopF32()
-			lhs := s.PopF32()
-			s.PushF32(lhs / rhs)
 			continue
 		case asm.OpIntMod:
 			rhs := s.PopI32()
@@ -740,7 +721,7 @@ scriptInstructions:
 				if reference.isObjectVariable() {
 					*target = value // 005078D4 copies the DWORD in the object branch.
 				} else {
-					*target = scriptFloatLoadWord(value) // 0050788D and 005078B0 store through x87.
+					*target = scriptFloatLoadWord_50749A(value) // 0050788D and 005078B0 store through x87.
 				}
 			}
 			s.PushU32(value)
@@ -785,7 +766,7 @@ scriptInstructions:
 			reference := s.popScriptVariableReference()
 			target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger)
 			if target != nil {
-				*target = compoundScriptFloatWord_507986(op, *target, rightWord)
+				*target = scriptFloatArithmeticWord_50758D(op, *target, rightWord)
 				s.PushU32(*target)
 			} else {
 				s.PushU32(0)
@@ -807,10 +788,10 @@ scriptInstructions:
 			lhs := s.PopI32()
 			s.PushBool(lhs == rhs)
 			continue
-		case asm.OpFloatEq:
-			rhs := s.PopF32()
-			lhs := s.PopF32()
-			s.PushBool(lhs == rhs)
+		case asm.OpFloatEq, asm.OpFloatLt, asm.OpFloatGt, asm.OpFloatLte, asm.OpFloatGte, asm.OpFloatNeq:
+			rightWord := s.PopU32()
+			leftWord := s.PopU32()
+			s.PushBool(compareScriptFloatWords_5082AC(op, leftWord, rightWord))
 			continue
 		case asm.OpStringEq: // GAME.EXE 005082E4 compares NUL-terminated bytes.
 			right := s.PopString()
@@ -832,11 +813,6 @@ scriptInstructions:
 			lhs := s.PopI32()
 			s.PushBool(lhs < rhs)
 			continue
-		case asm.OpFloatLt:
-			rhs := s.PopF32()
-			lhs := s.PopF32()
-			s.PushBool(lhs < rhs)
-			continue
 		case asm.OpStringLt: // GAME.EXE 005083AE.
 			right := s.PopString()
 			left := s.PopString()
@@ -845,11 +821,6 @@ scriptInstructions:
 		case asm.OpIntGt:
 			rhs := s.PopI32()
 			lhs := s.PopI32()
-			s.PushBool(lhs > rhs)
-			continue
-		case asm.OpFloatGt:
-			rhs := s.PopF32()
-			lhs := s.PopF32()
 			s.PushBool(lhs > rhs)
 			continue
 		case asm.OpStringGt: // GAME.EXE 00508478.
@@ -862,11 +833,6 @@ scriptInstructions:
 			lhs := s.PopI32()
 			s.PushBool(lhs <= rhs)
 			continue
-		case asm.OpFloatLte:
-			rhs := s.PopF32()
-			lhs := s.PopF32()
-			s.PushBool(lhs <= rhs)
-			continue
 		case asm.OpStringLte: // GAME.EXE 00508542.
 			right := s.PopString()
 			left := s.PopString()
@@ -877,11 +843,6 @@ scriptInstructions:
 			lhs := s.PopI32()
 			s.PushBool(lhs >= rhs)
 			continue
-		case asm.OpFloatGte:
-			rhs := s.PopF32()
-			lhs := s.PopF32()
-			s.PushBool(lhs >= rhs)
-			continue
 		case asm.OpStringGte: // GAME.EXE 0050860C.
 			right := s.PopString()
 			left := s.PopString()
@@ -890,11 +851,6 @@ scriptInstructions:
 		case asm.OpIntNeq:
 			rhs := s.PopI32()
 			lhs := s.PopI32()
-			s.PushBool(lhs != rhs)
-			continue
-		case asm.OpFloatNeq:
-			rhs := s.PopF32()
-			lhs := s.PopF32()
 			s.PushBool(lhs != rhs)
 			continue
 		case asm.OpStringNeq: // GAME.EXE 005086D6.
@@ -924,9 +880,9 @@ scriptInstructions:
 			x := s.PopI32()
 			s.PushI32(-x)
 			continue
-		case asm.OpFloatNeg:
-			x := -s.PopF32()
-			s.PushF32(x)
+		case asm.OpFloatNeg: // GAME.EXE 005089A2 executes FLD/FCHS/FSTP.
+			word := scriptFloatLoadWord_50749A(s.PopU32())
+			s.PushU32(word ^ 0x80000000)
 			continue
 		case asm.OpIndexInt, asm.OpIndexFloat, asm.OpIndexPtr:
 			if !s.indexScriptVariable_5087B1(op, functionIndex, trigger) {

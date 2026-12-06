@@ -3,7 +3,6 @@ package legacy
 import (
 	"encoding/binary"
 	"image"
-	"io"
 	"math"
 	"unsafe"
 
@@ -68,8 +67,8 @@ func Nox_client_mapSpecialRWObjectData_4AC610() int32 {
 func clientMapObjectRuntime() clientMapObjectServices {
 	return clientMapObjectServices{
 		transferBytes: func(dst []byte) { _, _ = cryptfile.Global().ReadWrite(dst) },
-		readAligned:   func(dst []byte) { _ = cryptfile.Global().ReadMaybeAlign(dst) },
-		skipBytes:     func(size int32) { _ = cryptfile.Global().Seek(int64(size), io.SeekCurrent) },
+		readAligned:   func(item []byte) { _ = cryptfile.Global().ReadAlignedItem_426C20(item) },
+		skipBytes:     func(size int32) { _ = cryptfile.Global().SkipRelative_426AA0(size) },
 		loadDrawable: func(typeIndex int32, position image.Point) *client.Drawable {
 			return GetClient().LoadAndLinkDrawable_45A360(int(typeIndex), position)
 		},

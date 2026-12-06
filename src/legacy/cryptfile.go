@@ -25,7 +25,7 @@ func nox_xxx_cryptSetTypeMB_426A50(xorMode int32) {
 
 //export nox_xxx_cryptOpen_426910
 func nox_xxx_cryptOpen_426910(path *C.char, accessMode, key int32) int32 {
-	if err := cryptfile.OpenGlobal(GoString(path), cryptfile.Mode(accessMode), int(key)); err != nil {
+	if err := cryptfile.OpenGlobal_426910(GoString(path), cryptfile.Mode(accessMode), int(key)); err != nil {
 		if !os.IsNotExist(err) {
 			binfile.Log.Println(err)
 		}
@@ -41,7 +41,7 @@ func nox_xxx_cryptFlush_4268E0() int32 {
 
 //export nox_xxx_cryptClose_4269F0
 func nox_xxx_cryptClose_4269F0() {
-	cryptfile.Close()
+	_ = cryptfile.CloseGlobal_4269F0()
 }
 
 //export nox_xxx_mapgenGetSomeFile_426A60
@@ -71,8 +71,8 @@ func nox_xxx_fileReadWrite_426AC0_file3_fread_impl(item *C.uchar, itemSize C.siz
 
 //export nox_xxx_fileCryptReadCrcMB_426C20
 func nox_xxx_fileCryptReadCrcMB_426C20(destination *C.uchar, size C.size_t) {
-	buf := unsafe.Slice((*byte)(unsafe.Pointer(destination)), int(size))
-	cryptfile.Global().ReadMaybeAlign(buf)
+	item := unsafe.Slice((*byte)(unsafe.Pointer(destination)), int(size))
+	_ = cryptfile.Global().ReadAlignedItem_426C20(item)
 }
 
 //export nox_xxx_crypt_426C90

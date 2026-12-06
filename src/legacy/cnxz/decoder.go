@@ -45,53 +45,53 @@ var nxzDistanceTable = [...]struct {
 // pointer-sized C translation. The decoder is based on the repository's
 // historical custom-map fix (ecd645ab0), with fixed-width format tables and a
 // Go-sized ring-buffer index so that the same code works on 32- and 64-bit
-// targets.
-func DecompressFile(src, dst string) (retErr error) {
-	if err := validatePaths(src, dst); err != nil {
+// targets. GAME.EXE 0057BC50, PE32 file offset 0x17BC50.
+func DecompressFile(archivePath, outputPath string) (resultErr error) {
+	if err := validatePaths(archivePath, outputPath); err != nil {
 		return err
 	}
-	r, err := ifs.Open(src)
+	archive, err := ifs.Open(archivePath)
 	if err != nil {
 		return err
 	}
-	defer r.Close()
+	defer archive.Close()
 
-	fi, err := r.Stat()
+	archiveInfo, err := archive.Stat()
 	if err != nil {
 		return err
 	}
-	if fi.Size() < 4 {
-		return fmt.Errorf("NXZ input is too short: %d bytes", fi.Size())
+	var sizeHeader [4]byte
+	if archiveInfo.Size() < int64(len(sizeHeader)) {
+		return fmt.Errorf("NXZ input is too short: %d bytes", archiveInfo.Size())
 	}
 	maxInt := uint64(^uint(0) >> 1)
-	compressedSize := uint64(fi.Size() - 4)
+	compressedSize := uint64(archiveInfo.Size() - int64(len(sizeHeader)))
 	if compressedSize > maxInt {
 		return fmt.Errorf("NXZ compressed size %d exceeds this architecture's int limit", compressedSize)
 	}
 
-	var hdr [4]byte
-	if _, err = io.ReadFull(r, hdr[:]); err != nil {
+	if _, err = io.ReadFull(archive, sizeHeader[:]); err != nil {
 		return err
 	}
 	compressed := make([]byte, int(compressedSize))
-	if _, err = io.ReadFull(r, compressed); err != nil {
+	if _, err = io.ReadFull(archive, compressed); err != nil {
 		return err
 	}
-	decoded, err := decodeStream(compressed, binary.LittleEndian.Uint32(hdr[:]))
+	decoded, err := decodeStream(compressed, binary.LittleEndian.Uint32(sizeHeader[:]))
 	if err != nil {
 		return err
 	}
 
-	w, err := ifs.Create(dst)
+	output, err := ifs.Create(outputPath)
 	if err != nil {
 		return err
 	}
 	defer func() {
-		if err := w.Close(); retErr == nil {
-			retErr = err
+		if err := output.Close(); resultErr == nil {
+			resultErr = err
 		}
 	}()
-	_, err = w.Write(decoded)
+	_, err = output.Write(decoded)
 	return err
 }
 

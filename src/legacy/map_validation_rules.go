@@ -61,13 +61,13 @@ func validateMapCRC_4CF470(mapFilename string, expectedCRC uint32) uint32 {
 	if mapInfo.Mode().Perm()&0o222 == 0 {
 		status = MapFileReadOnly
 	}
-	if err := cryptfile.OpenGlobal(mapPath, cryptfile.ReadOnly, crypt.MapKey); err != nil {
+	if err := cryptfile.OpenGlobal_426910(mapPath, cryptfile.ReadOnly, crypt.MapKey); err != nil {
 		if !os.IsNotExist(err) {
 			binfile.Log.Println(err)
 		}
 		return status
 	}
-	defer cryptfile.Close()
+	defer cryptfile.CloseGlobal_4269F0()
 	status |= MapFileOpened
 	if magic, err := cryptfile.Global().ReadU32(); err == nil && magic == maps.Magic {
 		if crc, err := cryptfile.Global().ReadAlignedU32(); err == nil && crc == expectedCRC {

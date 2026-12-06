@@ -1204,6 +1204,13 @@
       "purpose": "Patches the reserved cipher block with the running CRC at 00689030. PE32 file offset 0x268F0."
     },
     {
+      "name": "OpenGlobal_426910",
+      "address": "0x00426910",
+      "size": 210,
+      "sha256": "ac7872f5d30aaec695d16775aade0301e8bafd266c95d71ed10065d735b9afa1",
+      "purpose": "Replaces the legacy active stream at 00689028, initializes the checksum to FFFFFFFF and selects raw, read or write mode. PE32 file offset 0x26910."
+    },
+    {
       "name": "closeMapReadStream_4269F0",
       "address": "0x004269F0",
       "size": 36,
@@ -1225,11 +1232,32 @@
       "purpose": "Copies the X and Y words to 00689020 and 00689024. PE32 file offset 0x26A80."
     },
     {
+      "name": "SkipRelative_426AA0",
+      "address": "0x00426AA0",
+      "size": 23,
+      "sha256": "9ddcee5f031b2d51d552dbfec2f88a15fe57c08d74c55ee4020cd23adc98724e",
+      "purpose": "Forwards a signed PE32 displacement to the active stream with SEEK_CUR. PE32 file offset 0x26AA0."
+    },
+    {
+      "name": "transferCryptItem_426AC0",
+      "address": "0x00426AC0",
+      "size": 257,
+      "sha256": "747fa69deed58069c1969e061477a3e4321e9e83e0bc3fcaedf3098966b08f2a",
+      "purpose": "Transfers one item in normal or XOR mode. Runs the checksum before a write and after a complete read. PE32 file offset 0x26AC0."
+    },
+    {
       "name": "addCryptItemCRC_426BD0",
       "address": "0x00426BD0",
       "size": 75,
       "sha256": "0e9a020dfbadcdc77555d2c38297c1d8305f875733eebb7a28f13f44ca50d869",
       "purpose": "Accumulates one logical item using the IEEE table at 005830C8 and complements the result once per call. PE32 file offset 0x26BD0."
+    },
+    {
+      "name": "ReadAlignedItem_426C20",
+      "address": "0x00426C20",
+      "size": 104,
+      "sha256": "722347bbc8c51d620a46b0dc6bc3c712cdd00d8c8dc7fce9fefbe49dee761efd",
+      "purpose": "Reads an item without changing CRC. Uses raw I/O in XOR and keyless modes and advances to a cipher block for keyed reads. PE32 file offset 0x26C20."
     },
     {
       "name": "BeginSection_426C90",
@@ -3675,6 +3703,76 @@
       "purpose": "the exact decoded direct rel32 call from the first PE32 options callback to the options dialog-cycle routine"
     },
     {
+      "name": "loadClientMap_4AC2B0",
+      "address": "0x004AC2B0",
+      "size": 860,
+      "sha256": "168121f299da7fa199157173e468db77b58f51d678c240d63cb61ad4533d3dda",
+      "purpose": "Resolves the filename, loads or unpacks the map, reads its sections and refreshes client display state after close. PE32 file offset 0xAC2B0."
+    },
+    {
+      "name": "clientMapPath_4AC2D6",
+      "address": "0x004AC2D6",
+      "size": 224,
+      "sha256": "53cded6f7c7717f9932edb9133f21065c65e7f15592b32546ddf6bcd312c0ac2",
+      "purpose": "Splits the drive, directory, name and extension. Adds the default map directory only when the directory is empty and rebuilds the path. PE32 file offset 0xAC2D6."
+    },
+    {
+      "name": "ensureClientMapFile_4AC3B6",
+      "address": "0x004AC3B6",
+      "size": 124,
+      "sha256": "385168001dea0d66ef0ed81aa4b724e070236476084587e5605d47f9ef746b0e",
+      "purpose": "Checks the requested map and tries the sibling NXZ when the map is absent. PE32 file offset 0xAC3B6."
+    },
+    {
+      "name": "mapArchivePath_4AC3EC",
+      "address": "0x004AC3EC",
+      "size": 5,
+      "sha256": "da7346d6771b05acfcb7201ba7c6fc07881afdacae5bb64e0fc2f816b18bc957",
+      "purpose": "Rebuilds the alternate path with the .nxz extension at 005B1590. PE32 file offset 0xAC3EC."
+    },
+    {
+      "name": "readClientMapSections_4AC432",
+      "address": "0x004AC432",
+      "size": 338,
+      "sha256": "0bfd7216cab55b9dfaa9ad3af6d15753d0e0302d14f4f22685ef1eb54776afe8",
+      "purpose": "Opens the map in read mode with key 19, reads its header and sections, and closes the stream before display refresh. PE32 file offset 0xAC432."
+    },
+    {
+      "name": "readMapHeaderCRC_4AC458",
+      "address": "0x004AC458",
+      "size": 65,
+      "sha256": "39f98790a1af8b78612c840e0b10b460578b1c3548db6e1367c2c1c68089a154",
+      "purpose": "Accepts FADEBEEF without a CRC and reads an aligned CRC after FADEFACE. PE32 file offset 0xAC458."
+    },
+    {
+      "name": "readClientMapWallOrigin_4AC499",
+      "address": "0x004AC499",
+      "size": 37,
+      "sha256": "c5cdffd85b839296d6d90af891e223c6e1799e615a9096223dcdb1ce3ad19399",
+      "purpose": "Reads the two wall origin words in order as separate checksum items. PE32 file offset 0xAC499."
+    },
+    {
+      "name": "readClientMapSectionHeader_4AC4BE",
+      "address": "0x004AC4BE",
+      "size": 60,
+      "sha256": "1194770f25c542b1c997bf9203ee077df06aaabe8ae59089ce6f379dee6a6326",
+      "purpose": "Reads the name length byte and name, then reads the aligned payload size. A zero name length finishes the stream. PE32 file offset 0xAC4BE."
+    },
+    {
+      "name": "readClientMapSection_4AC4FA",
+      "address": "0x004AC4FA",
+      "size": 133,
+      "sha256": "67b696403ab1cb19d0956bd3ce36ad970bc0f3796c317b633810fc8ef6d08c0e",
+      "purpose": "Routes ObjectData to the client transfer for both roles, skips other sections on a local host and dispatches them on a remote client. PE32 file offset 0xAC4FA."
+    },
+    {
+      "name": "refreshClientMapDisplay_4AC584",
+      "address": "0x004AC584",
+      "size": 136,
+      "sha256": "ff2b7d6b0b89b51508a3c6abb462f970dd1c9ef288cfb626b78dd843cb9be836",
+      "purpose": "Refreshes colors and floor state after closing the stream. Resets local polygon tracking and restores the backup quickbar when entering a chat map. PE32 file offset 0xAC584."
+    },
+    {
       "name": "gui_server_general_4AD320_4AD9AF",
       "address": "0x004AD320",
       "size": 1680,
@@ -3806,6 +3904,13 @@
       "size": 4,
       "sha256": "e61d6a793b42951d4e466a18683567c9011cd840b03559c0cc9e94c761995098",
       "purpose": "the exact four NOP bytes after the magic-missile draw routine"
+    },
+    {
+      "name": "clientMapRefreshNoOp_4BB9C0",
+      "address": "0x004BB9C0",
+      "size": 1,
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "purpose": "Single return instruction in the display refresh sequence. PE32 file offset 0xBB9C0."
     },
     {
       "name": "nox_thing_monster_gen_draw_4BC750",
@@ -4256,6 +4361,34 @@
       "purpose": "Read the wall grid origin, section names and lengths, dispatch known sections, and transfer older named objects before the separately sealed placement call."
     },
     {
+      "name": "readMapWallGridOrigin_4CFCEE",
+      "address": "0x004CFCEE",
+      "size": 30,
+      "sha256": "f823ecfe2374ff768661023bb5793a856318c7a2e05fe565fb69d9311705bc6f",
+      "purpose": "Reads the two server wall origin words separately and stores them at 00689020 and 00689024. PE32 file offset 0xCFCEE."
+    },
+    {
+      "name": "readMapSectionHeader_4CFD0C",
+      "address": "0x004CFD0C",
+      "size": 61,
+      "sha256": "c6ee9d6fd9c18ccd71f6e9618e663a875c50933e2f4c8c7b5a68a391dc7726a1",
+      "purpose": "Reads the name byte and C string before the aligned payload length in the server stream. PE32 file offset 0xCFD0C."
+    },
+    {
+      "name": "readMapSectionName_4CFD18",
+      "address": "0x004CFD18",
+      "size": 37,
+      "sha256": "e7beeb95f12035cfc6bb10a51b69c1d40c3d42acd2d84168732d4d7366625b58",
+      "purpose": "Reads a one-byte length and the indicated bytes. A zero length ends the server section loop. PE32 file offset 0xCFD18."
+    },
+    {
+      "name": "readMapSectionPayloadLength_4CFD44",
+      "address": "0x004CFD44",
+      "size": 5,
+      "sha256": "98e61b7bc7563c570819fdb8cb1ae3cea4b3e9d244b0d4760a67529009e9516a",
+      "purpose": "Reads the four-byte section payload size without adding it to the running CRC. PE32 file offset 0xCFD44."
+    },
+    {
       "name": "nox_xxx_servMapLoadPlaceObj_4F3F50_call_4CFD90",
       "address": "0x004CFD90",
       "size": 5,
@@ -4282,6 +4415,13 @@
       "size": 320,
       "sha256": "bbc7be0159daaa3d69a0a4f5d49f49eadf26ba86a9e8fa3c7ac5fcb9a03de626",
       "purpose": "Open the named encrypted MAP, check its format marker and optional CRC block, skip 32 prefix bytes, and read MapInfo."
+    },
+    {
+      "name": "readMapInfoAfterHeader_4CFF17",
+      "address": "0x004CFF17",
+      "size": 57,
+      "sha256": "dd723072aa14886cc84bacabf691626c6726e3e3559d70e207e87a048654d593",
+      "purpose": "Reads 32 bytes as one item before the MapInfo transfer, then closes the stream. PE32 file offset 0xCFF17."
     },
     {
       "name": "mapTypeFlagsToGameFlags_4CFF50",
@@ -22806,6 +22946,13 @@
       "purpose": "the exact one-byte NOP following the 0057B850 rotated-box point test"
     },
     {
+      "name": "decompressNXZ_57BC50",
+      "address": "0x0057BC50",
+      "size": 373,
+      "sha256": "cbe690568392c4024e6cbbcd9a53d79fcd5342b8223f50869f1ebd4e372f758f",
+      "purpose": "Reads the NXZ size header and unpacks the archive into the destination file. PE32 file offset 0x17BC50."
+    },
+    {
       "name": "compressMapArchive_57BDD0",
       "address": "0x0057BDD0",
       "size": 324,
@@ -23119,6 +23266,20 @@
       "size": 254,
       "sha256": "0318574df8288c6fc0e543c779d4c1098344731f9acf2a7c790c2176ab7bdf4c",
       "purpose": "Original bounded C-string copy called by the area archive path setters. Stores at most the supplied count and zero pads after the terminator. PE32 file offset 0x6780."
+    },
+    {
+      "name": "readAlignedBinfileItem_408FE0",
+      "address": "0x00408FE0",
+      "size": 103,
+      "sha256": "c48ed3f68013b6f0d7c0130b3b82c65706b187e84010f5fe1bf2ca2053d45b25",
+      "purpose": "Discards the rest of a partial cipher block and reads a full block before copying the requested item. PE32 file offset 0x8FE0."
+    },
+    {
+      "name": "seekBinfile_409050",
+      "address": "0x00409050",
+      "size": 190,
+      "sha256": "5a5d7395cf7c595fc1c14660bdddf05ead6404bac22c47f3ea79cda7aeb8da61",
+      "purpose": "Converts a relative displacement from the logical read position and prepares the cipher block at an unaligned target. Write mode seeks to EOF for a zero offset. PE32 file offset 0x9050."
     },
     {
       "name": "reserveBinfileBlock_409110",
@@ -26161,6 +26322,20 @@
       "purpose": "the exact aligned NUL-terminated Options.wnd name, nine separate volume image names, and OptsBack.wnd:Back key read in order by the main Options constructor"
     },
     {
+      "name": "clientMapArchiveSuffix_5B1590",
+      "address": "0x005B1590",
+      "size": 5,
+      "sha256": "3acc3c431e2aa4088568b6f3da663720a4cc0a87006c0d8837c5ee23888a0ae8",
+      "purpose": "NUL-terminated extension used in the client loader's sibling archive path. PE32 file offset 0x1B1590."
+    },
+    {
+      "name": "clientObjectSectionName_5B1598",
+      "address": "0x005B1598",
+      "size": 11,
+      "sha256": "67f81157cbc4e328a38ee774fb56be5fc3ab865348a094e1fdc8fc8afe00ef58",
+      "purpose": "NUL-terminated ObjectData name used for the client-specific section transfer. PE32 file offset 0x1B1598."
+    },
+    {
       "name": "monster_generator_draw_4bc750_source",
       "address": "0x005B2970",
       "size": 38,
@@ -26187,6 +26362,27 @@
       "size": 44,
       "sha256": "5f765c8af6797095fc415e1d61596c90b3cad997e242619bdc21d71fcb98b48b",
       "purpose": "Original #return marker, generated map name format, map directory prefix, backslash, NXZ extension, and archive name format with their padding."
+    },
+    {
+      "name": "mapInfoDirectoryPrefix_5B5CF0",
+      "address": "0x005B5CF0",
+      "size": 6,
+      "sha256": "0c0cbba0b54061309dfbcbcc54bf64be4b00148ae61a88437ce27d872f60c58b",
+      "purpose": "NUL-terminated maps directory prefix used by the standalone metadata reader. PE32 file offset 0x1B5CF0."
+    },
+    {
+      "name": "mapInfoDirectorySeparator_5B5CF8",
+      "address": "0x005B5CF8",
+      "size": 2,
+      "sha256": "1472d0645f552820b5472b91341c2d9a118c8a96f4a72758d6aeeb14c10a1107",
+      "purpose": "NUL-terminated backslash used between the map directory and filename. PE32 file offset 0x1B5CF8."
+    },
+    {
+      "name": "mapInfoFileSuffix_5B5CFC",
+      "address": "0x005B5CFC",
+      "size": 5,
+      "sha256": "c4ae7cc704827c37c396c1b0909e96475577f09760c575a94b7cd2e3453ecef6",
+      "purpose": "NUL-terminated .map extension used by the standalone metadata reader. PE32 file offset 0x1B5CFC."
     },
     {
       "name": "indexed_direction_vectors",

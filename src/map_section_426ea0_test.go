@@ -3,6 +3,7 @@ package opennox
 import (
 	"encoding/binary"
 	"errors"
+	"io"
 	"path/filepath"
 	"testing"
 	"unsafe"
@@ -95,6 +96,66 @@ func TestReadMapSectionNameUsesLengthAndCString(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestMapReaderRejectsTruncatedSectionLength(t *testing.T) {
+	if noxflags.HasGame(noxflags.GameHost) {
+		noxflags.UnsetGame(noxflags.GameHost)
+		t.Cleanup(func() { noxflags.SetGame(noxflags.GameHost) })
+	}
+	previousStream := cryptfile.Global()
+	cryptfile.SetGlobal(nil)
+	t.Cleanup(func() { cryptfile.SetGlobal(previousStream) })
+
+	const sectionName = "TruncatedHeaderProbe"
+	path := filepath.Join(t.TempDir(), "short-section.map")
+	file, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.MapKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = file.Close() })
+	header := binary.LittleEndian.AppendUint32(nil, maps.MagicOld)
+	header = append(header, make([]byte, 8)...)
+	header = append(header, byte(len(sectionName)+1))
+	header = append(header, sectionName...)
+	if _, err := file.Write(append(header, 0)); err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	transferred := false
+	mapSectionByName[sectionName] = &mapSection{
+		Name: sectionName,
+		Transfer: func(*cryptfile.CryptFile, unsafe.Pointer) error {
+			transferred = true
+			return nil
+		},
+	}
+	t.Cleanup(func() { delete(mapSectionByName, sectionName) })
+	t.Run("server", func(t *testing.T) {
+		input, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, crypt.MapKey)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer input.Close()
+		if _, err := readMapHeaderCRC_4AC458(input); err != nil {
+			t.Fatal(err)
+		}
+		srv := &Server{Server: &server.Server{}}
+		err = srv.readServerMapSections_4CFCE0(input)
+		if !errors.Is(err, io.ErrUnexpectedEOF) || transferred || input.File != nil {
+			t.Fatalf("read = %v, transferred = %t, stream closed = %t", err, transferred, input.File == nil)
+		}
+	})
+	t.Run("client", func(t *testing.T) {
+		transferred = false
+		err := readClientMapSections_4AC432(path)
+		if !errors.Is(err, io.ErrUnexpectedEOF) || transferred || cryptfile.Global() != nil {
+			t.Fatalf("read = %v, transferred = %t, stream closed = %t", err, transferred, cryptfile.Global() == nil)
+		}
+	})
 }
 
 func TestVersionOnlyFloorMapKeepsFollowingSection(t *testing.T) {

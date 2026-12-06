@@ -17,6 +17,25 @@ import (
 
 var readInitials235 = []uint32{0xffffffff, 0, 1, 0x12345678, 0x80000000, 0xdeadbeef}
 
+func TestCryptFileAlignedWordRejectsShortRawItems(t *testing.T) {
+	for _, xor := range []bool{false, true} {
+		t.Run(fmt.Sprintf("xor=%t", xor), func(t *testing.T) {
+			data := []byte{0x12, 0x34}
+			if xor {
+				cryptXor(126, data)
+			}
+			cf := openReadFixture235(t, data, -1)
+			cf.SetXOR(xor)
+			if _, err := cf.ReadAlignedU32(); !errors.Is(err, io.ErrUnexpectedEOF) {
+				t.Fatalf("aligned partial word error = %v", err)
+			}
+			if cf.crcSum != 0xffffffff {
+				t.Fatalf("aligned read changed CRC to %#08x", cf.crcSum)
+			}
+		})
+	}
+}
+
 // The original 00426AC0 checks fread's completed-item count at 00426BA5
 // before calling 00426BD0. A partial item changes the buffer, but not CRC.
 // XOR at 0056FDD0 still covers the entire requested buffer on failure.

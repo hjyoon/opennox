@@ -847,7 +847,7 @@ func ensureServerMapFile_4CF77C(mapPath string) error {
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	archivePath := mapArchivePath(mapPath)
+	archivePath := mapArchivePath_4AC3EC(mapPath)
 	if _, err := ifs.Stat(archivePath); errors.Is(err, fs.ErrNotExist) {
 		// 004CF794 searches for the first dot in the full map path.
 		legacyArchiveStem, _, foundDot := strings.Cut(mapPath, ".")
@@ -890,13 +890,13 @@ func (s *Server) loadServerMapFile_4CF5F0(requestedMapName string, unencryptedMa
 	if unencryptedMap {
 		mapCryptKey = -1
 	}
-	if err := cryptfile.OpenGlobal(mapPath, cryptfile.ReadOnly, mapCryptKey); err != nil {
+	if err := cryptfile.OpenGlobal_426910(mapPath, cryptfile.ReadOnly, mapCryptKey); err != nil {
 		return err
 	}
 	mapFile := cryptfile.Global()
 	mapCRC, err := readMapHeaderCRC_4AC458(mapFile)
 	if err != nil {
-		cryptfile.Close()
+		_ = cryptfile.CloseGlobal_4269F0()
 		return err
 	}
 	setCurrentMapCRC_409B10(mapCRC)
@@ -905,12 +905,12 @@ func (s *Server) loadServerMapFile_4CF5F0(requestedMapName string, unencryptedMa
 	// Doing VMs init after map load is too late in this case.
 	s.vmsInitMap()
 	if err := s.readServerMapSections_4CFCE0(mapFile); err != nil {
-		cryptfile.Close()
+		_ = cryptfile.CloseGlobal_4269F0()
 		gameLog.Println("server read map:", err)
 		return err
 	}
 	s.noxScript.runInitialMapScript_507290()
-	cryptfile.Close()
+	_ = cryptfile.CloseGlobal_4269F0()
 	s.applyLoadedServerMapRules_4CF8E0(mapPath)
 	alloc.StrCopy(lastLoadedServerMapName_74831C(), mapName)
 	s.MapSend.SetMapFile(mapPath)

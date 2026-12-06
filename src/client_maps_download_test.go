@@ -85,7 +85,7 @@ func TestRestoreMapFromNXZ(t *testing.T) {
 func TestRemoteMapReadOnlyOverwrite43E230(t *testing.T) {
 	dir := t.TempDir()
 	mapPath := filepath.Join(dir, "arena.map")
-	archivePath := mapArchivePath(mapPath)
+	archivePath := mapArchivePath_4AC3EC(mapPath)
 	const expectedCRC = 0x27de9016
 	previousMap := writeMapCRCFixture(t, mapPath, expectedCRC+1)
 	if err := os.Chmod(mapPath, 0o400); err != nil {

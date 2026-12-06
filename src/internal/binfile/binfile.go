@@ -173,22 +173,25 @@ func (f *Binfile) SetKey(key int) error {
 	return nil
 }
 
-func (f *Binfile) FileSeek(off int64, whence int) error {
+// FileSeek changes the logical file position. GAME.EXE 00409050,
+// PE32 file offset 0x9050.
+func (f *Binfile) FileSeek(offset int64, whence int) error {
 	if f.mode != ReadOnly {
-		// this is what nox_binfile_fseek_409050 does for some reason
-		if off != 0 {
+		// Write mode ignores nonzero offsets. A zero offset seeks to the end.
+		if offset != 0 {
 			return nil
 		}
-		// same, for some reason it resets the writer to the end
 		whence = io.SeekEnd
 	}
-	_, err := f.Seek(off, whence)
+	_, err := f.Seek(offset, whence)
 	if err == io.EOF {
 		err = nil
 	}
 	return err
 }
 
+// ReadAligned reads one full cipher block at the next boundary.
+// GAME.EXE 00408FE0, PE32 file offset 0x8FE0.
 func (f *Binfile) ReadAligned(buf []byte) (int, error) {
 	if f.read != nil {
 		return f.read.ReadAligned(buf)

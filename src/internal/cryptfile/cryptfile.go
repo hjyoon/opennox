@@ -104,6 +104,12 @@ func (f *CryptFile) Seek(off int64, whence int) error {
 	return f.File.FileSeek(off, whence)
 }
 
+// SkipRelative_426AA0 takes a signed PE32 displacement from the stream position.
+// GAME.EXE PE32 file offset 0x26AA0.
+func (f *CryptFile) SkipRelative_426AA0(relativeOffset int32) error {
+	return f.Seek(int64(relativeOffset), io.SeekCurrent)
+}
+
 func cryptXor(key byte, p []byte) {
 	if len(p) == 0 {
 		return
@@ -167,6 +173,8 @@ func (f *CryptFile) Write(p []byte) (int, error) {
 	return f.File.Write(p)
 }
 
+// ReadWrite transfers one item with the running checksum. GAME.EXE 00426AC0,
+// PE32 file offset 0x26AC0.
 func (f *CryptFile) ReadWrite(p []byte) (int, error) {
 	if f.readonly {
 		return f.Read(p)
@@ -308,25 +316,34 @@ func (f *CryptFile) ReadWriteU32(writeValue uint32) (uint32, error) {
 }
 
 func (f *CryptFile) ReadMaybeAlign(p []byte) error {
+	return f.ReadAlignedItem_426C20(p)
+}
+
+// ReadAlignedItem_426C20 reads one item without updating the CRC. Keyed
+// files consume an aligned eight-byte block. GAME.EXE PE32 offset 0x26C20.
+func (f *CryptFile) ReadAlignedItem_426C20(item []byte) error {
 	if !f.readonly {
 		return nil
 	}
 	if f.xor {
-		_, err := f.File.File.Read(p)
-		cryptXor(126, p)
+		_, err := io.ReadFull(f.File.File, item)
+		cryptXor(126, item)
 		return err
 	}
 	if f.noKey {
-		_, err := f.File.Read(p)
+		_, err := io.ReadFull(f.File, item)
 		return err
 	}
-	_, err := f.File.ReadAligned(p)
+	read, err := f.File.ReadAligned(item)
+	if err == nil && read != len(item) {
+		return io.ErrUnexpectedEOF
+	}
 	return err
 }
 
 func (f *CryptFile) ReadAlignedU32() (uint32, error) {
 	var buf [4]byte
-	err := f.ReadMaybeAlign(buf[:])
+	err := f.ReadAlignedItem_426C20(buf[:])
 	return binary.LittleEndian.Uint32(buf[:]), err
 }
 

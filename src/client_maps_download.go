@@ -60,13 +60,9 @@ func checkMapFileCRC(mapPath string, expectedCRC uint32) error {
 	return nil
 }
 
-func mapArchivePath(mapPath string) string {
-	return strings.TrimSuffix(mapPath, filepath.Ext(mapPath)) + ".nxz"
-}
-
 func restoreMapFromNXZ(mapPath string, expectedCRC uint32) error {
 	mapPath = ifs.Normalize(mapPath)
-	archivePath := mapArchivePath(mapPath)
+	archivePath := mapArchivePath_4AC3EC(mapPath)
 	if _, err := ifs.Stat(archivePath); err != nil {
 		return err
 	}
@@ -116,7 +112,7 @@ func remoteClientMapStatus_43DEF6(mapPath string, expectedCRC uint32) int {
 // after the player confirms the overwrite. GAME.EXE PE32 file offset 0x3E230.
 func makeMapFilesWritable_43E230(mapPath string) error {
 	// GAME.EXE 0043E245 changes the map before 0043E262 changes the archive.
-	for _, filename := range []string{mapPath, mapArchivePath(mapPath)} {
+	for _, filename := range []string{mapPath, mapArchivePath_4AC3EC(mapPath)} {
 		filename = ifs.Normalize(filename)
 		info, err := os.Stat(filename)
 		if err != nil {
@@ -184,7 +180,7 @@ func (c *clientMapDownload) startUDPMapDownload_4ABAD0(mapName string, compresse
 	if compressedSize == 0 {
 		return errors.New("invalid size")
 	}
-	archivePath := mapArchivePath(remoteMapPath(filename))
+	archivePath := mapArchivePath_4AC3EC(remoteMapPath(filename))
 	c.log.Info("downloading map to", "path", archivePath)
 	if err := c.udpReceiver.Start(archivePath, compressedSize); err != nil {
 		return err

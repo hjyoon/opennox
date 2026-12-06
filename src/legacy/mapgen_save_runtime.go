@@ -26,14 +26,14 @@ func SaveMapFile_51E010(mapPath string, compress int) bool {
 	if len(mapPath) < mapExtensionBytes {
 		return false
 	}
-	if err := cryptfile.OpenGlobal(mapPath, cryptfile.WriteOnly, crypt.MapKey); err != nil {
+	if err := cryptfile.OpenGlobal_426910(mapPath, cryptfile.WriteOnly, crypt.MapKey); err != nil {
 		if !os.IsNotExist(err) {
 			binfile.Log.Println(err)
 		}
 		return false
 	}
 	saveErr := writeSavedMapFile_51E0B8(cryptfile.Global())
-	if closeErr := cryptfile.Close(); saveErr == nil {
+	if closeErr := cryptfile.CloseGlobal_4269F0(); saveErr == nil {
 		saveErr = closeErr
 	}
 	if saveErr != nil {

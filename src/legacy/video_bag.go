@@ -33,8 +33,8 @@ func nox_video_bag_image_type(img *nox_video_bag_image_t) int32 {
 }
 
 //export nox_xxx_readImgMB_42FAA0
-func nox_xxx_readImgMB_42FAA0(known_idx C.int, typ C.char, cname2 *C.char) *nox_video_bag_image_t {
-	return (*nox_video_bag_image_t)(GetClient().R2().GetBag().ImageRef(int(known_idx), byte(typ), GoString(cname2)).C())
+func nox_xxx_readImgMB_42FAA0(imageIndex C.int, externalType C.char, externalName *C.char) *nox_video_bag_image_t {
+	return (*nox_video_bag_image_t)(GetClient().R2().GetBag().ImageRef(int(imageIndex), byte(externalType), GoString(externalName)).C())
 }
 
 //export nox_xxx_gLoadImg_42F970

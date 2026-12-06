@@ -285,56 +285,58 @@ func allocateMapObjectTypeTOC_42BF10() {
 	mapObjectTypeCodeCount_6896C8 = 0
 }
 
-func nox_xxx_parseThingBinClient_44C840_read_things() error {
-	c := noxClient
-	c.Nox_things_free_44C580()
+// reloadClientThingResources_44C840 clears sprite resources and rebuilds them
+// from the client sections of thing.bin. GAME.EXE PE32 file offset 0x04C840.
+func reloadClientThingResources_44C840() error {
+	client := noxClient
+	client.Nox_things_free_44C580()
 	legacy.FreeFloorTileImages_485CF0()
 	legacy.FreeFloorEdgeImages_485F30()
-	c.Server.Walls.ResetSprites()
+	client.Server.Walls.ResetSprites()
 
-	thg, err := openThings()
+	file, err := openThings()
 	if err != nil {
 		return err
 	}
 
-	buf, bfree := alloc.Make([]byte{}, 256*1024)
-	defer bfree()
+	scratch, freeScratch := alloc.Make([]byte{}, 256*1024)
+	defer freeScratch()
 
 	for {
-		sect := thg.ReadU32()
-		if sect == 0 {
+		sectionTag := file.ReadU32()
+		if sectionTag == 0 {
 			break
 		}
-		switch sect {
+		switch sectionTag {
 		case 0x5350454C: // "SPEL"
-			legacy.Nox_thing_skip_spells_415100(thg)
+			legacy.Nox_thing_skip_spells_415100(file)
 		case 0x4142494C: // "ABIL"
-			legacy.Nox_thing_read_ability_415320(thg)
+			legacy.Nox_thing_read_ability_415320(file)
 		case 0x41554420: // "AUD "
-			legacy.Nox_thing_skip_AUD_414D40(thg)
+			legacy.Nox_thing_skip_AUD_414D40(file)
 		case 0x41564E54: // "AVNT"
-			legacy.Nox_thing_skip_AVNT_452B00(thg)
+			legacy.Nox_thing_skip_AVNT_452B00(file)
 		case 0x57414C4C: // "WALL"
-			if err := c.ReadWalls(thg); err != nil {
+			if err := client.ReadWalls(file); err != nil {
 				return err
 			}
 		case 0x464C4F52: // "FLOR"
-			if legacy.ReadFloorTileImages_485B30(thg, buf) == 0 {
+			if legacy.ReadFloorTileImages_485B30(file, scratch) == 0 {
 				return fmt.Errorf("nox_thing_read_floor_485B30 failed")
 			}
 		case 0x45444745: // "EDGE"
-			if legacy.Nox_thing_read_edge_485D40(thg, buf) == 0 {
+			if legacy.Nox_thing_read_edge_485D40(file, scratch) == 0 {
 				return fmt.Errorf("nox_thing_read_edge_485D40 failed")
 			}
 		case 0x494D4147: // "IMAG"
-			legacy.Nox_thing_read_image_415240(thg)
+			legacy.Nox_thing_read_image_415240(file)
 		case 0x54484E47: // "THNG"
-			if err := c.Things.ReadType(thg, buf); err != nil {
+			if err := client.Things.ReadType(file, scratch); err != nil {
 				return err
 			}
 		}
 	}
-	c.Server.ReloadItems()
+	client.Server.ReloadItems()
 	allocateMapObjectTypeTOC_42BF10()
 	return nil
 }

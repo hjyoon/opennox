@@ -340,12 +340,14 @@ func (b *RenderSprites) ThingsImageRef(ref *things.ImageRef) *Image {
 	return b.ImageRef(ref.Ind, byte(ref.Ind2), ref.Name)
 }
 
-func (b *RenderSprites) ImageRef(ind int, typ byte, name2 string) *Image {
-	if ind != -1 {
-		return b.ImageByIndex(ind)
+// ImageRef resolves a bag index or dispatches a named external image reference.
+// GAME.EXE 0042FAA0, PE32 file offset 0x02FAA0.
+func (b *RenderSprites) ImageRef(imageIndex int, externalType byte, externalName string) *Image {
+	if imageIndex != -1 {
+		return b.ImageByIndex(imageIndex)
 	}
-	log.Printf("ImageRef(%d, %d, %q)", ind, int(typ), name2)
-	return b.LoadExternalImage(typ, name2)
+	log.Printf("ImageRef(%d, %d, %q)", imageIndex, int(externalType), externalName)
+	return b.LoadExternalImage(externalType, externalName)
 }
 
 func (b *RenderSprites) LoadExternalImage(typ byte, name string) *Image {

@@ -240,7 +240,7 @@ func readFloorDefinition_411540(file *binfile.MemFile, scratch unsafe.Pointer) i
 
 func readFloorEdgeDefinition_411850(file *binfile.MemFile, scratch unsafe.Pointer) int32 {
 	edgeIndex := *thingEdgeCountCell411850()
-	if edgeIndex >= uint32(len(clientDisplayStorageNative.edgeImages)) {
+	if edgeIndex >= uint32(len(clientDisplayStorageNative.floorEdgeImageTables_862400)) {
 		return 0
 	}
 	cursor := newThingParserCursor(file)

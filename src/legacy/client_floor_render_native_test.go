@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"bytes"
+	"encoding/binary"
 	"image"
 	"testing"
 	"unsafe"
@@ -9,8 +10,74 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
+
+func TestFloorImageTableOwnership(t *testing.T) {
+	previousTiles, previousCache := *floorTileStorage, floorCache
+	previousEdgeCount := *thingEdgeCountCell411850()
+	edgeDefinition := floorEdgeDefinitionAt_8623E0(0)
+	edgeOwner := thingEdgeImageCell411850(0)
+	previousEdgeDefinition, previousEdgeOwner := *edgeDefinition, *edgeOwner
+	*floorTileStorage = floorTileState{}
+	*thingEdgeCountCell411850() = 1
+	*edgeDefinition, *edgeOwner = floorEdgeDefinitionPE32{}, nil
+	t.Cleanup(func() {
+		FreeFloorTileImages_485CF0()
+		FreeFloorEdgeImages_485F30()
+		*floorTileStorage, floorCache = previousTiles, previousCache
+		*thingEdgeCountCell411850() = previousEdgeCount
+		*edgeDefinition, *edgeOwner = previousEdgeDefinition, previousEdgeOwner
+	})
+
+	load := func(read func(*binfile.MemFile, []byte) int, metadataSize int, endMarker uint32) (int, int) {
+		record := []byte{1, 0, 0, 0, 4, 'T', 'I', 'L', 'E'}
+		record = append(record, make([]byte, metadataSize)...)
+		record = binary.LittleEndian.AppendUint32(record, endMarker)
+		data, _ := alloc.CloneSlice(record)
+		file := binfile.NewMemFile(unsafe.Pointer(&data[0]), len(data))
+		defer file.Free()
+		result := read(file, make([]byte, 256))
+		offset, _ := file.CheckedOffset()
+		return result, offset
+	}
+	if result, offset := load(readFloorTileImages_485B30, 16, thingSectionEnd); result != 0 || offset != 9 {
+		t.Fatalf("unregistered floor image table returned %d at offset %d", result, offset)
+	}
+
+	tile := &floorTileStorage.definitions[0]
+	copy(tile.NameBuf[:], "TILE")
+	floorTileStorage.count = 1
+	copy(edgeDefinition.Name[:], "TILE")
+	for _, test := range []struct {
+		name         string
+		read         func(*binfile.MemFile, []byte) int
+		owner        *unsafe.Pointer
+		metadataSize int
+	}{
+		{"floor", readFloorTileImages_485B30, &tile.ImageReferences, 16},
+		{"edge", readFloorEdgeImages_485D40, edgeOwner, 14},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if result, _ := load(test.read, test.metadataSize, thingSectionEnd); result != 1 || *test.owner == nil {
+				t.Fatal("first image table was not installed")
+			}
+			firstOwner := *test.owner
+			if test.name == "edge" {
+				if result, _ := load(test.read, test.metadataSize, 0); result != 0 || *test.owner != firstOwner {
+					t.Fatal("invalid END marker replaced the active table")
+				}
+			}
+			if result, _ := load(test.read, test.metadataSize, thingSectionEnd); result != 1 || *test.owner == nil || *test.owner == firstOwner {
+				t.Fatal("second image table was not installed")
+			}
+			if alloc.TryFreePtr(firstOwner) {
+				t.Fatal("retired image table remained allocated")
+			}
+		})
+	}
+}
 
 func TestFloorSpansPreserveOffsetsAcrossBufferWrap(t *testing.T) {
 	buf := make([]byte, 5)
@@ -73,14 +140,14 @@ func TestFloorEdgeMarksUsageBeforeResolvingMask(t *testing.T) {
 	var emptyReference noxrender.ImageHandle
 	priorCache, priorStart, priorEnd := floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0
 	priorTile, priorCount := floorTileStorage.definitions[0], floorTileStorage.count
-	priorEdgeImages := clientDisplayStorageNative.edgeImages[0]
+	priorEdgeImages := clientDisplayStorageNative.floorEdgeImageTables_862400[0]
 	edgeIndexOffset := memmap.PtrUint16(0x85B3FC, floorEdgeImageBaseIndexOffset_86240E)
 	edgeUsed := memmap.PtrUint32(0x5D4594, usedFloorEdgeFlagsOffset_83C8E0)
 	priorIndex, priorUsage := *edgeIndexOffset, *edgeUsed
 	t.Cleanup(func() {
 		floorCache, floorBufferStart_973CA0, floorBufferEnd_973CD0 = priorCache, priorStart, priorEnd
 		floorTileStorage.definitions[0], floorTileStorage.count = priorTile, priorCount
-		clientDisplayStorageNative.edgeImages[0] = priorEdgeImages
+		clientDisplayStorageNative.floorEdgeImageTables_862400[0] = priorEdgeImages
 		*edgeIndexOffset, *edgeUsed = priorIndex, priorUsage
 	})
 	start := unsafe.Pointer(&buffer[0])
@@ -89,7 +156,7 @@ func TestFloorEdgeMarksUsageBeforeResolvingMask(t *testing.T) {
 	floorTileStorage.count = 1
 	floorTileStorage.definitions[0].ImageReferences = unsafe.Pointer(&emptyReference)
 	floorTileStorage.definitions[0].ImageIndexOffset = 0
-	clientDisplayStorageNative.edgeImages[0] = unsafe.Pointer(&emptyReference)
+	clientDisplayStorageNative.floorEdgeImageTables_862400[0] = unsafe.Pointer(&emptyReference)
 	*edgeIndexOffset, *edgeUsed = 0, 0
 
 	drawTexturedFloorEdge_481900(&image.Point{}, &tileListNativeNode411350{})

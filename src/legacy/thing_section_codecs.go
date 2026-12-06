@@ -98,5 +98,5 @@ func Nox_thing_read_AVNT_452890(file *binfile.MemFile, scratch []byte) int {
 
 func LoadAllBinFileSectionsResetCounters() {
 	floorTileStorage.count = 0
-	clientDisplayStorageNative.edgeCount = 0
+	clientDisplayStorageNative.floorEdgeDefinitionCount_611C48 = 0
 }

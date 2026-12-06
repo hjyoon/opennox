@@ -15,12 +15,12 @@ func nox_xxx_draw_44C650_free_kind(pointer unsafe.Pointer, kind C.int) {
 
 //export nox_free_tile_defs
 func nox_free_tile_defs() C.int {
-	freeFloorTileImages()
+	FreeFloorTileImages_485CF0()
 	return 1
 }
 
 //export sub_485F30
 func sub_485F30() C.int {
-	freeFloorEdgeImages()
+	FreeFloorEdgeImages_485F30()
 	return 1
 }

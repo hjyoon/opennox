@@ -14,8 +14,8 @@ var clientDisplayStorage = (*C.nox_client_display_state_t)(unsafe.Pointer(client
 var (
 	_ [C.sizeof_nox_client_display_state_t - unsafe.Sizeof(clientDisplayState{})]struct{}
 	_ [unsafe.Sizeof(clientDisplayState{}) - C.sizeof_nox_client_display_state_t]struct{}
-	_ [unsafe.Offsetof(C.nox_client_display_state_t{}.edge_images) - unsafe.Offsetof(clientDisplayState{}.edgeImages)]struct{}
-	_ [unsafe.Offsetof(clientDisplayState{}.edgeImages) - unsafe.Offsetof(C.nox_client_display_state_t{}.edge_images)]struct{}
+	_ [unsafe.Offsetof(C.nox_client_display_state_t{}.edge_images) - unsafe.Offsetof(clientDisplayState{}.floorEdgeImageTables_862400)]struct{}
+	_ [unsafe.Offsetof(clientDisplayState{}.floorEdgeImageTables_862400) - unsafe.Offsetof(C.nox_client_display_state_t{}.edge_images)]struct{}
 )
 
 //export nox_client_display_storage

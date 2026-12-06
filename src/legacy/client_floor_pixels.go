@@ -198,7 +198,7 @@ func drawTexturedFloorEdge_481900(tilePosition *image.Point, edge *tileListNativ
 		return
 	}
 	tile := &tiles.definitions[edge.TileIndex]
-	edgeImageReferences := clientDisplayStorageNative.edgeImages[edge.EdgeIndex]
+	edgeImageReferences := clientDisplayStorageNative.floorEdgeImageTables_862400[edge.EdgeIndex]
 	if tile.ImageReferences == nil || edgeImageReferences == nil {
 		return
 	}

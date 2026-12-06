@@ -541,7 +541,7 @@ func initGameSession435CC0() error {
 		return errors.New("nox_xxx_allocArrayHealthChanges_49A5F0 failed")
 	}
 
-	if err := nox_xxx_parseThingBinClient_44C840_read_things(); err != nil {
+	if err := reloadClientThingResources_44C840(); err != nil {
 		return err
 	}
 

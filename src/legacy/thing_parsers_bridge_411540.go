@@ -20,7 +20,7 @@ const (
 )
 
 // GAME.EXE 00411850 fills the 60-byte rows at 008623E0. Multibyte fields
-// are little-endian, and the renderer's native image table lives in edgeImages.
+// are little-endian, and the renderer's native image table lives in floorEdgeImageTables_862400.
 type floorEdgeDefinitionPE32 struct {
 	Name                [32]byte // 0x00. The parser writes through the first NUL.
 	ImageReferences     [4]byte  // 0x20. Original image table pointer, read at 0048194B.
@@ -45,10 +45,10 @@ func floorEdgeDefinitionAt_8623E0(edgeIndex uint32) *floorEdgeDefinitionPE32 {
 }
 
 func thingEdgeCountCell411850() *uint32 {
-	return &clientDisplayStorageNative.edgeCount // GAME.EXE 00611C48.
+	return &clientDisplayStorageNative.floorEdgeDefinitionCount_611C48 // GAME.EXE 00611C48.
 }
 func thingEdgeImageCell411850(edgeIndex uint32) *unsafe.Pointer {
-	return &clientDisplayStorageNative.edgeImages[edgeIndex]
+	return &clientDisplayStorageNative.floorEdgeImageTables_862400[edgeIndex]
 }
 func thingEdgeBytes411850(edgeIndex uint32, fieldOffset uintptr, byteCount int) []byte {
 	return unsafe.Slice((*byte)(memmap.PtrOff(0x85B3FC, fieldOffset+floorEdgeDefinitionSizePE32*uintptr(edgeIndex))), byteCount)

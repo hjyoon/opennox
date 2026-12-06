@@ -11,128 +11,152 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func readFloorImageRefs(f *binfile.MemFile, name []byte, count int, imageType, defaultName byte) (*noxrender.ImageHandle, bool) {
-	if count < 0 || count > len(f.Data())/4 {
+const (
+	floorTextureNamePrefix_6F7A7C = 0x6F7A7C - 0x5D4594
+	edgeTextureNamePrefix_6F7A80  = 0x6F7A80 - 0x5D4594
+)
+
+// GAME.EXE resolves entries in wire order at 00485CB9 and 00485EEB. The
+// separately allocated table holds handles to images owned by the sprite bag.
+func readFloorImageRefs(file *binfile.MemFile, scratch []byte, imageCount int, externalImageType, namePrefix byte) (*noxrender.ImageHandle, bool) {
+	if imageCount < 0 || imageCount > len(file.Data())/4 || (imageCount > 0 && len(scratch) == 0) {
 		return nil, false
 	}
-	block, free := alloc.Calloc(max(count, 1), unsafe.Sizeof(noxrender.ImageHandle(nil)))
-	if block == nil {
+	imageTable, free := alloc.Calloc(max(imageCount, 1), unsafe.Sizeof(noxrender.ImageHandle(nil)))
+	if imageTable == nil {
 		return nil, false
 	}
-	images := (*noxrender.ImageHandle)(block)
-	references := unsafe.Slice(images, count)
-	for i := range references {
-		if len(f.Data()) < 4 {
+	firstImage := (*noxrender.ImageHandle)(imageTable)
+	references := unsafe.Slice(firstImage, imageCount)
+	for slot := range references {
+		if len(file.Data()) < 4 {
 			free()
 			return nil, false
 		}
-		id := f.ReadI32()
-		name[0] = defaultName
-		if id == -1 {
-			if len(f.Data()) < 2 {
+		imageIndex := file.ReadI32()
+		scratch[0] = namePrefix
+		var externalImageName string
+		if uint32(imageIndex) == thingExternalImageIndex {
+			if len(file.Data()) < 2 {
 				free()
 				return nil, false
 			}
-			imageType = f.ReadU8()
-			length := int(f.ReadU8())
-			if length >= len(name) || length > len(f.Data()) {
+			externalImageType = file.ReadU8()
+			nameLength := int(file.ReadU8())
+			if nameLength >= len(scratch) || nameLength > len(file.Data()) {
 				free()
 				return nil, false
 			}
-			copy(name, f.Data()[:length])
-			name[length] = 0
-			f.Skip(length)
+			copy(scratch, file.Data()[:nameLength])
+			scratch[nameLength] = 0
+			file.Skip(nameLength)
+			externalImageName = alloc.GoStringS(scratch[:nameLength])
 		}
-		references[i] = GetClient().R2().GetBag().ImageRef(int(id), imageType, alloc.GoString(&name[0])).C()
+		references[slot] = GetClient().R2().GetBag().ImageRef(int(imageIndex), externalImageType, externalImageName).C()
 	}
-	return images, true
+	return firstImage, true
 }
 
-func readFloorTileImages(f *binfile.MemFile, scratch []byte) int {
-	if len(f.Data()) < 5 {
+// readFloorTileImages_485B30 resolves a FLOR record against the registered
+// floor definitions at 008632E0. GAME.EXE PE32 file offset 0x085B30.
+func readFloorTileImages_485B30(file *binfile.MemFile, scratch []byte) int {
+	if len(file.Data()) < thingDefinitionCountSize+1 {
 		return 0
 	}
-	f.Skip(4)
-	rawName, err := f.ReadBytes8()
+	file.Skip(thingDefinitionCountSize)
+	nameBytes, err := file.ReadBytes8()
 	if err != nil {
 		return 0
 	}
-	name := alloc.GoStringS(rawName)
+	floorName := alloc.GoStringS(nameBytes)
 	tiles := floorTileStorage
-	index := len(rawName)
-	if tiles.count > 0 {
-		index = -1
-		for i := range min(int(tiles.count), len(tiles.definitions)) {
-			tileName := tiles.definitions[i].NameBuf[:]
-			if alloc.GoStringS(tileName) == name {
-				index = i
-				break
-			}
+	definitionIndex := -1
+	for candidate := range min(int(int32(tiles.count)), len(tiles.definitions)) {
+		if tiles.definitions[candidate].Name() == floorName {
+			definitionIndex = candidate
+			break
 		}
 	}
 	_, debug := os.LookupEnv("NOX_DEBUG_THINGS")
 	if debug {
-		fmt.Fprintf(os.Stderr, "[things-floor] name=%s len=%d\n", name, len(rawName))
+		fmt.Fprintf(os.Stderr, "[things-floor] name=%s len=%d\n", floorName, len(nameBytes))
 	}
-	if index < 0 || index >= len(tiles.definitions) || len(f.Data()) < 16 {
+	const fieldsBeforeVariants = 3 + 4 + 4 + 1 // RGB, material, flags, reserved variant byte.
+	if definitionIndex < 0 || len(file.Data()) < fieldsBeforeVariants+4 {
 		return 0
 	}
-	f.Skip(12)
-	imageType, width, height := f.ReadU8(), f.ReadU8(), f.ReadU8()
-	f.Skip(1)
-	count := int(imageType) * int(width) * int(height)
+	file.Skip(fieldsBeforeVariants)
+	variantRows, variantColumns, imagesPerVariant := file.ReadU8(), file.ReadU8(), file.ReadU8()
+	file.Skip(1) // Surface tag.
+	imageCount := int(variantRows) * int(variantColumns) * int(imagesPerVariant)
 	if debug {
-		fmt.Fprintf(os.Stderr, "[things-floor] index=%d type=%d width=%d height=%d count=%d\n", index, imageType, width, height, count)
+		fmt.Fprintf(os.Stderr, "[things-floor] index=%d type=%d width=%d height=%d count=%d\n",
+			definitionIndex, variantRows, variantColumns, imagesPerVariant, imageCount)
 	}
-	images, ok := readFloorImageRefs(f, scratch, count, imageType, memmap.Uint8(0x5D4594, 1193192))
+	prefix := memmap.Uint8(0x5D4594, floorTextureNamePrefix_6F7A7C)
+	images, ok := readFloorImageRefs(file, scratch, imageCount, variantRows, prefix)
 	if !ok {
 		return 0
 	}
-	tiles.definitions[index].ImageReferences = unsafe.Pointer(images)
+	replaceFloorImageTable(&tiles.definitions[definitionIndex].ImageReferences, images)
 	floorCache.valid = false
 	if debug {
-		fmt.Fprintf(os.Stderr, "[things-floor] images=%p\n[things-floor] done index=%d\n", images, index)
+		fmt.Fprintf(os.Stderr, "[things-floor] images=%p\n[things-floor] done index=%d\n", images, definitionIndex)
 	}
 	return 1
 }
 
-func readFloorEdgeImages(f *binfile.MemFile, scratch []byte) int {
-	if len(f.Data()) < 5 {
+// readFloorEdgeImages_485D40 resolves an EDGE record against the registered
+// edge definitions at 008623E0. GAME.EXE PE32 file offset 0x085D40.
+func readFloorEdgeImages_485D40(file *binfile.MemFile, scratch []byte) int {
+	if len(file.Data()) < thingDefinitionCountSize+1 {
 		return 0
 	}
-	f.Skip(4)
-	rawName, err := f.ReadBytes8()
+	file.Skip(thingDefinitionCountSize)
+	nameBytes, err := file.ReadBytes8()
 	if err != nil {
 		return 0
 	}
-	name := alloc.GoStringS(rawName)
-	count := min(int(*thingEdgeCountCell411850()), len(clientDisplayStorageNative.edgeImages))
-	index := 0
-	for index < count && GoStringP(memmap.PtrOff(0x85B3FC, floorEdgeDefinitionsOffset_8623E0+floorEdgeDefinitionSizePE32*uintptr(index))) != name {
-		index++
+	edgeName := alloc.GoStringS(nameBytes)
+	definitionCount := min(int(int32(*thingEdgeCountCell411850())), len(clientDisplayStorageNative.floorEdgeImageTables_862400))
+	definitionIndex := -1
+	for candidate := range definitionCount {
+		name := floorEdgeDefinitionAt_8623E0(uint32(candidate)).Name[:]
+		if alloc.GoStringS(name) == edgeName {
+			definitionIndex = candidate
+			break
+		}
 	}
-	if index == count || len(f.Data()) < 14 {
+	const fieldsBeforeVariants = 4 + 4 + 1 // Material, reserved surface word, reserved variant byte.
+	if definitionIndex < 0 || len(file.Data()) < fieldsBeforeVariants+5 {
 		return 0
 	}
-	f.Skip(9)
-	imageType := f.ReadU8()
-	f.Skip(1)
-	if f.ReadU8() == 1 {
+	file.Skip(fieldsBeforeVariants)
+	imagesPerVariant := file.ReadU8()
+	file.Skip(1) // Surface tag.
+	if formatFlag := file.ReadU8(); formatFlag == 1 {
 		return 0
 	}
-	imageCount := 2 * int(imageType) * (int(f.ReadU8()) + int(f.ReadU8()))
-	images, ok := readFloorImageRefs(f, scratch, imageCount, imageType, memmap.Uint8(0x5D4594, 1193196))
-	if !ok || images == nil {
+	variantExtentY, variantExtentX := file.ReadU8(), file.ReadU8()
+	imageCount := 2 * int(imagesPerVariant) * (int(variantExtentX) + int(variantExtentY))
+	prefix := memmap.Uint8(0x5D4594, edgeTextureNamePrefix_6F7A80)
+	images, ok := readFloorImageRefs(file, scratch, imageCount, imagesPerVariant, prefix)
+	if !ok {
 		return 0
 	}
-	if len(f.Data()) < 4 || f.ReadU32() != 0x454e4420 {
+	if len(file.Data()) < 4 || file.ReadU32() != thingSectionEnd {
 		freeDrawMemory(unsafe.Pointer(images))
 		return 0
 	}
-	clientDisplayStorageNative.edgeImages[index] = unsafe.Pointer(images)
+	replaceFloorImageTable(thingEdgeImageCell411850(uint32(definitionIndex)), images)
 	floorCache.valid = false
-	floorEdgeDefinitionAt_8623E0(uint32(index)).ImageReferences = [4]byte{}
+	floorEdgeDefinitionAt_8623E0(uint32(definitionIndex)).ImageReferences = [4]byte{}
 	return 1
+}
+
+func replaceFloorImageTable(owner *unsafe.Pointer, images *noxrender.ImageHandle) {
+	freeDrawMemory(*owner)
+	*owner = unsafe.Pointer(images)
 }
 
 func invalidateFloorBuffer_486060() uint32 {
@@ -147,50 +171,38 @@ func InvalidateFloorBuffer_486060() {
 	invalidateFloorBuffer_486060()
 }
 
-func freeFloorTileImages() {
+// FreeFloorTileImages_485CF0 clears each floor definition's image table.
+// GAME.EXE PE32 file offset 0x085CF0.
+func FreeFloorTileImages_485CF0() {
 	floorCache.valid = false
 	tiles := floorTileStorage
-	count := min(int(tiles.count), len(tiles.definitions))
-	for i := range count {
-		tile := &tiles.definitions[i]
-		if tile.ImageReferences != nil {
-			freeDrawMemory(tile.ImageReferences)
-			tile.ImageReferences = nil
-		}
+	for definitionIndex := range min(int(int32(tiles.count)), len(tiles.definitions)) {
+		replaceFloorImageTable(&tiles.definitions[definitionIndex].ImageReferences, nil)
 	}
 }
 
-func FreeFloorTileImages_485CF0() {
-	freeFloorTileImages()
-}
-
-func freeFloorEdgeImages() {
-	floorCache.valid = false
-	count := min(int(int32(*thingEdgeCountCell411850())), len(clientDisplayStorageNative.edgeImages))
-	for i := range count {
-		images := thingEdgeImageCell411850(uint32(i))
-		if *images != nil {
-			freeDrawMemory(*images)
-			*images = nil
-		}
-		floorEdgeDefinitionAt_8623E0(uint32(i)).ImageReferences = [4]byte{}
-	}
-}
-
+// FreeFloorEdgeImages_485F30 clears each edge definition's image table.
+// GAME.EXE PE32 file offset 0x085F30.
 func FreeFloorEdgeImages_485F30() {
-	freeFloorEdgeImages()
+	floorCache.valid = false
+	definitionCount := min(int(int32(*thingEdgeCountCell411850())), len(clientDisplayStorageNative.floorEdgeImageTables_862400))
+	for definitionIndex := range definitionCount {
+		edgeIndex := uint32(definitionIndex)
+		replaceFloorImageTable(thingEdgeImageCell411850(edgeIndex), nil)
+		floorEdgeDefinitionAt_8623E0(edgeIndex).ImageReferences = [4]byte{}
+	}
 }
 
-func ReadFloorTileImages_485B30(f *binfile.MemFile, buf []byte) int {
-	if cap(buf) < 256*1024 {
-		panic(cap(buf))
+func ReadFloorTileImages_485B30(file *binfile.MemFile, scratch []byte) int {
+	if cap(scratch) < 256*1024 {
+		panic(cap(scratch))
 	}
-	return readFloorTileImages(f, buf[:256])
+	return readFloorTileImages_485B30(file, scratch[:256])
 }
 
-func Nox_thing_read_edge_485D40(f *binfile.MemFile, buf []byte) int {
-	if cap(buf) < 256*1024 {
-		panic(cap(buf))
+func Nox_thing_read_edge_485D40(file *binfile.MemFile, scratch []byte) int {
+	if cap(scratch) < 256*1024 {
+		panic(cap(scratch))
 	}
-	return readFloorEdgeImages(f, buf[:256])
+	return readFloorEdgeImages_485D40(file, scratch[:256])
 }

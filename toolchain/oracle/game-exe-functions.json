@@ -1708,6 +1708,13 @@
       "purpose": "the exact seven NOP alignment bytes separating the client shop-interaction sender from the one-byte routine at 0042E8B0"
     },
     {
+      "name": "resolveThingImageReference_42FAA0",
+      "address": "0x0042FAA0",
+      "size": 40,
+      "sha256": "1c1ebefd63b0bea33d88d29ec3e2c35ba01614902fa9db1984d6515324bd09aa",
+      "purpose": "Uses the 12-byte indexed image records rooted at 00694864, or delegates a signed index of minus one to named-image lookup at 0047A8C0. PE32 file offset 0x02FAA0."
+    },
+    {
       "name": "checkImagePixelHandle_42FB44",
       "address": "0x0042FB44",
       "size": 14,
@@ -2294,6 +2301,13 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six-byte NOP padding after the AnimateStateDraw frame loader"
+    },
+    {
+      "name": "reloadClientThingResources_44C840",
+      "address": "0x0044C840",
+      "size": 1107,
+      "sha256": "24a13002d12a85fe320d46680ba37ce288911f93c1de18fd269d12907427190c",
+      "purpose": "Clears drawable definitions and floor, edge and wall graphics, dispatches thing archive sections, and rebuilds client type lookups. PE32 file offset 0x04C840."
     },
     {
       "name": "sub_44E110",
@@ -28726,6 +28740,34 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "One original NOP separating height reporting from004D90E0; excluded from body execution coverage."
+    },
+    {
+      "name": "readFloorTileImages_485B30",
+      "address": "0x00485B30",
+      "size": 438,
+      "sha256": "2992fbd529fe73653bbd12e30902c43a508c97aaca6a70be3e321f2d0e4a0572",
+      "purpose": "Matches the byte-length name against registered floor definitions at 008632E0 and resolves one image per row, column and image slot, leaving the section end for the caller. PE32 file offset 0x085B30."
+    },
+    {
+      "name": "freeFloorTileImages_485CF0",
+      "address": "0x00485CF0",
+      "size": 67,
+      "sha256": "01b1322fc2720100d3b9df9629b66ca0e0b1f2f4c9797f919ef41276971c0b8e",
+      "purpose": "Frees and zeroes each installed image table at offset 0x20 in the loaded floor definition records. PE32 file offset 0x085CF0."
+    },
+    {
+      "name": "readFloorEdgeImages_485D40",
+      "address": "0x00485D40",
+      "size": 489,
+      "sha256": "0072a6954e091daf05c68caacf98b5a8a847b2dc602e3fbd0d0b2a0d9de4db58",
+      "purpose": "Matches the registered edge name, skips unsupported format one, resolves images using twice the sum of X and Y extents and validates the section end. The Go parser commits the new table only after validating the end marker. PE32 file offset 0x085D40."
+    },
+    {
+      "name": "freeFloorEdgeImages_485F30",
+      "address": "0x00485F30",
+      "size": 67,
+      "sha256": "0e9c00810187067a3e16a9221ce4eff1aa7a47bdbb7d4b25cdd7ac446f1636b0",
+      "purpose": "Frees and zeroes each installed image table at offset 0x20 in the loaded edge definition records. PE32 file offset 0x085F30."
     },
     {
       "name": "initFloorRasterTables_485F80",

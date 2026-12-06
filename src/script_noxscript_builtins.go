@@ -76,6 +76,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinWalk:                 walkScriptObjectToPosition_5140B0,
 	asm.BuiltinGroupWalk:            walkScriptGroupToPosition_514170,
 	asm.BuiltinCancelTimer:          nsCancelTimer_5141F0,
+	asm.BuiltinEffect:               emitScriptEffect_514210,
 	asm.BuiltinSetOwner:             setScriptObjectOwner_514490,
 	asm.BuiltinGroupSetOwner:        setScriptObjectGroupOwner_5144C0,
 	asm.BuiltinSetOwners:            setScriptObjectOwners_514510,

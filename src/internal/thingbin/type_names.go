@@ -9,19 +9,7 @@ import (
 
 // TypeNameKey folds the ASCII letters compared at GAME.EXE 00407B00.
 func TypeNameKey(name string) string {
-	name, _, _ = strings.Cut(name, "\x00")
-	const uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-	first := strings.IndexAny(name, uppercase)
-	if first < 0 {
-		return name
-	}
-	key := []byte(name)
-	for i := first; i < len(key); i++ {
-		if key[i]-'A' < 26 {
-			key[i] += 'a' - 'A'
-		}
-	}
-	return string(key)
+	return legacycrt.ASCIINameKey_407B00(name)
 }
 
 // DuplicateTypeNames selects between records with the same normalized name.

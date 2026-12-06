@@ -22008,6 +22008,20 @@
       "purpose": "the exact decoded direct rel32 call at 00513D5F targeting spell buff removal at 004FF5B0"
     },
     {
+      "name": "scriptEffectArmPointers_514444",
+      "address": "0x00514444",
+      "size": 28,
+      "sha256": "8df19e639b232d7a09c8db29c2da087cc508445fe6a590126db708cb64197ef7",
+      "purpose": "Seven complete arm addresses used by the opcode selector table. PE32 file offset 0x114444."
+    },
+    {
+      "name": "scriptEffectOpcodeSelectors_514460",
+      "address": "0x00514460",
+      "size": 35,
+      "sha256": "b8798833f9eb8075a438b85a461460df63307e81a4433c9e798d568223d826b7",
+      "purpose": "One byte per opcode in the original range 0x81 through 0xA3, selecting one of seven arms. PE32 file offset 0x114460."
+    },
+    {
       "name": "setScriptObjectOwner_514490",
       "address": "0x00514490",
       "size": 43,
@@ -29134,6 +29148,13 @@
       "purpose": "Complete original point-to-segment projection and conditional int32 point writes. Actual startup PC53/chop, FSQRT, both419AF0 calls and both419A70 output conversions execute without service stubs. Preserve retained/stored precision, ordered/unordered gates, zero/extreme geometry and existing positive-zero data58307C. Separate nearest observations remain controls, not native default expectations."
     },
     {
+      "name": "emitScriptJiggle_514408",
+      "address": "0x00514408",
+      "size": 30,
+      "sha256": "8dae44f3d41b7bffcee61d771cb18ccc90a918eb3702273e36923aa697ae4549",
+      "purpose": "Converts the raw second X operand to signed DWORD strength and passes it with the translated origin to 004D9110. PE32 file offset 0x114408."
+    },
+    {
       "name": "original_spark_effect_arm_514426",
       "address": "0x00514426",
       "size": 30,
@@ -29153,6 +29174,13 @@
       "size": 17,
       "sha256": "c2166538353d570ab80e439ec04df52ac5efa757a4abcf7d23d122b0d6f3c93d",
       "purpose": "Complete17-byte binary32 signed-DWORD FISTP helper returning its low BYTE. Actual startup/chop plus separately captured nearest/down/up controls; invalid signed-DWORD gives zero low BYTE. Native Effect ingress is present and qualified through real packet/view-filter/NetList, not inferred from a missing C label."
+    },
+    {
+      "name": "emitScriptVampirismArm_514384",
+      "address": "0x00514384",
+      "size": 108,
+      "sha256": "6c37e4b51688279af6b56718d4edc65e8d4c86e2d45f7972e82d3ae7b6d94e99",
+      "purpose": "Converts and offsets the four coordinate operands for 00523270 with amount 100. The name lookup limit prevents selecting this arm through builtin 100. PE32 file offset 0x114384."
     },
     {
       "name": "original_point_effect_arm_5143F0",
@@ -29195,6 +29223,34 @@
       "size": 29,
       "sha256": "3b2355fa71bfe161cfa7ac3c5b01fcf386556b51057ce01ecd52e132ae702027",
       "purpose": "Pops the timer ID and pushes a Boolean for whether the first matching active timer was removed. PE32 file offset 0x1141F0."
+    },
+    {
+      "name": "emitScriptEffect_514210",
+      "address": "0x00514210",
+      "size": 564,
+      "sha256": "538a8a6cd6dd34e3949fa547b9fb68952e6bb1b588977e45994ebc4ae472859d",
+      "purpose": "Consumes two coordinate pairs and a name, resolves the effect name, and dispatches to the original per-effect coordinate conversion and sender. PE32 file offset 0x114210."
+    },
+    {
+      "name": "scriptEffectOrigin_51423E",
+      "address": "0x0051423E",
+      "size": 64,
+      "sha256": "a7fe7081043f7e35834874ec467394990e84db157008bf53905c40edc99aff4a",
+      "purpose": "Adds signed map offsets to the source coordinates with x87 arithmetic and spills the two results as binary32. PE32 file offset 0x11423E."
+    },
+    {
+      "name": "lookupScriptEffectOpcode_5142A4",
+      "address": "0x005142A4",
+      "size": 53,
+      "sha256": "7a92b128a8b382b3293357be58a3bf898a3d58530bc1ad345e9c1e8d412a4f1c",
+      "purpose": "Compares every name from index 0x57 through 0x73 using 00407B00 and adds 0x27 to the selected index. PE32 file offset 0x1142A4."
+    },
+    {
+      "name": "emitScriptGreenBolt_514301",
+      "address": "0x00514301",
+      "size": 25,
+      "sha256": "073e2bac7276468e35592181b9bcce4eee804052db0ac2390978e8b650415e09",
+      "purpose": "Passes four local endpoint words and duration 30 to 00523790. The wrapper never initializes these endpoint words. PE32 file offset 0x114301."
     },
     {
       "name": "original_ray_effect_arm_51431A",
@@ -35730,6 +35786,13 @@
       "purpose": "Original DWORD initialized to one before the first cache search. PE32 file offset 0x1C0DEC."
     },
     {
+      "name": "classicScriptEffectOpcodes_5C1594",
+      "address": "0x005C1594",
+      "size": 116,
+      "sha256": "b630886ae700f22ac3e46850ae9e33982bb41fb4d963ef06e2bd0f7d9a61cacd",
+      "purpose": "Pointers to the 29 names scanned by 005142A4 through 005142D0, with original indices 0x57 through 0x73. PE32 file offset 0x1C1594."
+    },
+    {
       "name": "scriptBuiltinSecondTimer_5C30B0",
       "address": "0x005C30B0",
       "size": 4,
@@ -36050,6 +36113,13 @@
       "size": 4,
       "sha256": "0418a67c9202df5911435237a889104af05699da1834e6a6c0f8c842992f896e",
       "purpose": "Function pointer for classic script builtin 99. PE32 file offset 0x1C3218."
+    },
+    {
+      "name": "emitScriptEffectBuiltinPointer_5C321C",
+      "address": "0x005C321C",
+      "size": 4,
+      "sha256": "eae82bbc7c412df0d89935c5d9df0c2de2e69ab33b05d6dbcef95158f842a166",
+      "purpose": "Classic builtin slot 100 points to 00514210. PE32 file offset 0x1C321C."
     },
     {
       "name": "setScriptObjectOwnerBuiltinPointer_5C3220",
@@ -36435,6 +36505,13 @@
       "size": 6,
       "sha256": "f3e70ff07347f9234f5f43960bfed20f7603b83d2c115aba3dc40fc7f472c4cd",
       "purpose": "NUL-terminated Mover object type name referenced by 005130E1. PE32 file offset 0x1C34E8."
+    },
+    {
+      "name": "scriptEffectNamePrefix_5C3564",
+      "address": "0x005C3564",
+      "size": 8,
+      "sha256": "cf163588cca964ccf92a24ce86cd5cc8aa9b72b4805107ffb584533775f809e8",
+      "purpose": "NUL-terminated MSG_FX_ prefix copied to the effect name buffer before the script name. PE32 file offset 0x1C3564."
     },
     {
       "name": "scriptBomberGlyphLookupName_5C3678",

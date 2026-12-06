@@ -46,4 +46,7 @@ func sub_48D760() {
 }
 
 //export sub_48D7B0
-func sub_48D7B0() *C.int { return nil }
+func sub_48D7B0() *C.int {
+	// GAME.EXE 0048D7B0 walks to the end of the queue and returns nil.
+	return nil
+}

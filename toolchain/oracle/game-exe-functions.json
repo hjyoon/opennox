@@ -63,6 +63,20 @@
       "purpose": "the CRT initialization call setting the x87 precision-control mask to 53-bit significands before gameplay"
     },
     {
+      "name": "divide_unsigned_qword_405100",
+      "address": "0x00405100",
+      "size": 104,
+      "sha256": "84d17e172ff5e6bce23b7837cc15439649f685d00b3cdff9cc07cae79a0a88f2",
+      "purpose": "unsigned 64-bit division used to average the timestamp samples"
+    },
+    {
+      "name": "remainder_unsigned_qword_405170",
+      "address": "0x00405170",
+      "size": 117,
+      "sha256": "e85ca4198a284fa33b4141d18479ff2edfded90a25e35567ac9d55bd2bccb611",
+      "purpose": "unsigned 64-bit remainder used to wrap the timestamp sample cursor modulo sixty"
+    },
+    {
       "name": "nox_data_root_buffer_getter_409E10",
       "address": "0x00409E10",
       "size": 6,
@@ -271,6 +285,34 @@
       "size": 6,
       "sha256": "ff35ffe14925642da6f3a258b35811e08101c03f8b5db346e5afcca448677564",
       "purpose": "the exact six NOP bytes separating the other-stream random-float routine from the network-error lookup at 004160D0"
+    },
+    {
+      "name": "select_platform_clock_416B20",
+      "address": "0x00416B20",
+      "size": 88,
+      "sha256": "76b51d1990f6aa0c13c5f82d381f6407cb329028cf4e795c8c5e0fe257a5152b",
+      "purpose": "selects the high-resolution clock after obtaining its frequency or selects the extended multimedia clock"
+    },
+    {
+      "name": "read_platform_milliseconds_416BB0",
+      "address": "0x00416BB0",
+      "size": 6,
+      "sha256": "c63e210288beff97cb4e7e10ff0e3d1fda9860aa1d7ecd1cc75f4366e83c9992",
+      "purpose": "dispatches through the selected provider and returns the millisecond clock in EDX:EAX"
+    },
+    {
+      "name": "read_performance_counter_milliseconds_416BC0",
+      "address": "0x00416BC0",
+      "size": 47,
+      "sha256": "acd0d2bb731283ffe31b1cd9f28f7f4717951c76a76e0c8d1ef1a2ae9c9984e8",
+      "purpose": "reads the full Windows performance counter and divides by its calibrated counts per millisecond"
+    },
+    {
+      "name": "extend_multimedia_clock_milliseconds_416BF0",
+      "address": "0x00416BF0",
+      "size": 123,
+      "sha256": "ab364cb33693d073b4153b2e7e93fb92a358a7c8fefb7e18a90d4a08fa221638",
+      "purpose": "extends the low multimedia timer word across rollover and returns both words"
     },
     {
       "name": "nox_xxx_playerForceSendLessons_416E50",
@@ -966,6 +1008,13 @@
       "purpose": "the exact decoded direct rel32 call at 00424CCE targeting unit buff membership testing at 004FF350"
     },
     {
+      "name": "init_intrusive_list_head_425760",
+      "address": "0x00425760",
+      "size": 13,
+      "sha256": "ddd70dcb60d342f1876a264fc873fcd893fcdf35f529bef0ead758524eeed83f",
+      "purpose": "initializes the receive queue sentinel with self-links and its sentinel marker"
+    },
+    {
       "name": "sub_425770",
       "address": "0x00425770",
       "size": 32,
@@ -973,11 +1022,46 @@
       "purpose": "the exact PE32 intrusive-list sentinel initializer used as the comparison anchor for native-width map-list ownership"
     },
     {
+      "name": "insert_intrusive_list_ascending_425790",
+      "address": "0x00425790",
+      "size": 83,
+      "sha256": "f7827d4014bd8fd1214cee4087f9fc91f2d427423d19e840c9cc95d889627c2b",
+      "purpose": "inserts a queue node in ascending sequence order and returns the insertion index"
+    },
+    {
+      "name": "first_intrusive_list_node_425890",
+      "address": "0x00425890",
+      "size": 14,
+      "sha256": "7faa1db22e07e77509131e2af01e08abf74fcc16ce721f9593b8e1b431db76a2",
+      "purpose": "returns the head of the packet list excluding the sentinel"
+    },
+    {
+      "name": "next_intrusive_list_node_4258A0",
+      "address": "0x004258A0",
+      "size": 19,
+      "sha256": "2caa612a6e3d773f9533edc80d4dff2d071b8440afb3f3c6f54bc8b3024d0d6d",
+      "purpose": "returns the next real packet node or nil at the sentinel"
+    },
+    {
+      "name": "insert_intrusive_list_before_4258E0",
+      "address": "0x004258E0",
+      "size": 25,
+      "sha256": "eb4fb0ade24e334c37b8f82c8d0a2ce2502a22d3ea02483057027e9d12e33ee8",
+      "purpose": "splices the new node before the sorted insertion point or sentinel"
+    },
+    {
       "name": "nox_common_list_remove_425920",
       "address": "0x00425920",
       "size": 32,
       "sha256": "cbc0b166f760aa1d33ad2be3b5caf3c6fdd5d857f9b937e7e38268852975bc80",
       "purpose": "the exact PE32 intrusive-list unlink routine used as the comparison anchor for native-width map-list cleanup"
+    },
+    {
+      "name": "next_intrusive_link_excluding_sentinel_425940",
+      "address": "0x00425940",
+      "size": 18,
+      "sha256": "0b2545a8c8a673541625d24aa4a3f173a4da13bf30e1cb45868ea6c5ad9d8c8a",
+      "purpose": "recognizes the list sentinel by its self marker"
     },
     {
       "name": "closeMapReadStream_4269F0",
@@ -1498,11 +1582,25 @@
       "purpose": "the exact twelve NOP alignment bytes after the PE32 localized game-mode mapper"
     },
     {
+      "name": "record_server_timestamp_interval_43C650",
+      "address": "0x0043C650",
+      "size": 138,
+      "sha256": "66b67af95724ca439eb62cd30bbc79c3adf75436a02653c3c23cb2e801904f7d",
+      "purpose": "stores the full tick in 0069B810, the uint64 difference in the ring at 0069B608, and updates its cursor and count"
+    },
+    {
       "name": "original_send_client_map_ready_43C9F0",
       "address": "0x0043C9F0",
       "size": 36,
       "sha256": "bab90a25ec706db1609848625d18eddf0214a03673d6b952784d7344bb569e87",
       "purpose": "Sends the one-byte reliable MSG_CLIENT_READY after loading the map."
+    },
+    {
+      "name": "average_server_timestamp_intervals_43CEB0",
+      "address": "0x0043CEB0",
+      "size": 143,
+      "sha256": "457376a0f07a5bafef6fbff71d216d61c25fc08e8e8da2b319f5a5b80c344dee",
+      "purpose": "averages at most sixty unsigned 64-bit timestamp intervals, with a 33 ms default through sample ten"
     },
     {
       "name": "nox_xxx_netNeedTimestampStatus_4174F0_call_43CFAD",
@@ -2595,6 +2693,55 @@
       "size": 305,
       "sha256": "3a7582cc6dbbc89c19e9b113c48dae22d4e7d6925ad1196df68d10ddd2224508",
       "purpose": "Unchanged original linear-orb integer-square-root; integer lookup distance and DWORD movement, with position/delete declared checked service boundaries."
+    },
+    {
+      "name": "client_sequence_already_passed_48D4F0",
+      "address": "0x0048D4F0",
+      "size": 103,
+      "sha256": "0ffd1587e8379368fcacaea791e546eaf861555afb57b5b4c46c10f3f3339ac6",
+      "purpose": "detects retransmitted sequences using the 10000-sequence previous window and original uint16 rollover rules"
+    },
+    {
+      "name": "client_sequence_already_queued_48D560",
+      "address": "0x0048D560",
+      "size": 57,
+      "sha256": "20de6f4e2a7739aefad62187d9906d5173bec811f3138b887a08774559e2628f",
+      "purpose": "compares the packet's sequence against every outstanding queue node"
+    },
+    {
+      "name": "enqueue_client_sequence_packet_48D5A0",
+      "address": "0x0048D5A0",
+      "size": 178,
+      "sha256": "00c76cde2f3c6c8a1be926ab24734dd4d4f68f2f5d228183e519f33e21ad5b9c",
+      "purpose": "copies the sequence and payload and stores both millisecond clock words at PE32 node offsets 0x10 and 0x14"
+    },
+    {
+      "name": "dispatch_client_sequence_packets_48D660",
+      "address": "0x0048D660",
+      "size": 219,
+      "sha256": "986193f2989b78defce9991d57f3e82d187773b66e9a948a85c1207f77733958",
+      "purpose": "checks the full unsigned elapsed time against 30000 ms and dispatches contiguous packets to the client decoder"
+    },
+    {
+      "name": "init_client_sequence_queue_48D740",
+      "address": "0x0048D740",
+      "size": 32,
+      "sha256": "84907cf6e8ef0cbc4055c36160804549bf607fdcdefece0ffd0f09153c22a997",
+      "purpose": "initializes the queue sentinel, ready and waiting nodes, and expected sequence at 006F8AC4"
+    },
+    {
+      "name": "release_client_sequence_queue_48D760",
+      "address": "0x0048D760",
+      "size": 75,
+      "sha256": "a445105e5737ce271da285e3ad74ac6a0e5b785270a2c9c37a2134ea1088fe9a",
+      "purpose": "unlinks all packets and resets the list and expected sequence"
+    },
+    {
+      "name": "walk_client_sequence_queue_48D7B0",
+      "address": "0x0048D7B0",
+      "size": 31,
+      "sha256": "e05b6ba8e612fa9153e51c3e71a2ca3a7deedb44253389d82c5ab6e8eafcedff",
+      "purpose": "walks the packet list to its end and returns the terminal nil pointer"
     },
     {
       "name": "original_client_packet_dispatcher_body_48EA70",
@@ -22545,6 +22692,13 @@
       "size": 39,
       "sha256": "d0a2aca68648a0ae9d5cbfae1b276d4a64d4f797fc0c60f28b64096cdfa3148c",
       "purpose": "Complete executed original body in declared player-stat precision context. 288 stock-derived finite class/level/flag/reward/table contexts under four FP controls,1152 raw observations,278 actual executed entries. Seven flag/solo/HP/ability/protection/name services excluded; selectors, arithmetic, conversions and string-length execute unchanged. No complete initialization, CRC/network/level gameplay or nonfinite ReadValues claim."
+    },
+    {
+      "name": "divide_signed_qword_567040",
+      "address": "0x00567040",
+      "size": 170,
+      "sha256": "8964dcf0d769cb61dd4354feac00491ae8c1b34eb9627a4c5ec2d4350243d395",
+      "purpose": "signed 64-bit division helper used by the high-resolution clock and its calibration"
     },
     {
       "name": "original_complete_player_stat_wcslen_56688d",

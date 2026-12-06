@@ -23,8 +23,8 @@ func MeanServerTimestampInterval_59D6E8() uint64 {
 func RecordServerTimestampInterval_43C650() { recordServerTimestampInterval() }
 
 func recordServerTimestampInterval() int32 {
-	// The platform C ABI returns a DWORD even when its Go clock is wider.
-	arrivalTick := uint64(uint32(PlatformTicks()))
+	// GAME.EXE 0043C652 reads both halves of the platform clock returned by 00416BB0.
+	arrivalTick := PlatformTicks()
 	previousArrivalTick := LastServerTimestampTick_69B810()
 	sampleIndex := memmap.Uint32(0x5D4594, serverTimestampIntervalCursorOffset_69B820)
 	arrivalInterval := arrivalTick

@@ -82,7 +82,8 @@ func TestGame1SplitOriginalScalarCorpusCABI(t *testing.T) {
 		t.Run(fmt.Sprintf("%s/%03d", row.Kind, index), func(t *testing.T) {
 			switch row.Kind {
 			case "timer":
-				PlatformTicks = func() uint64 { return uint64(row.Tick) | uint64(0xdeadbeef)<<32 }
+				// The sealed scalar fixture supplies a zero high word for the input tick.
+				PlatformTicks = func() uint64 { return uint64(row.Tick) }
 				*memmap.PtrUint64(0x5D4594, 815740) = row.Previous
 				*memmap.PtrUint64(0x5D4594, 815756) = uint64(row.High)<<32 | uint64(row.Index)
 				for i, v := range row.Ring {
@@ -93,7 +94,7 @@ func TestGame1SplitOriginalScalarCorpusCABI(t *testing.T) {
 					t.Fatalf("counter return: %x != %x", got, row.Return)
 				}
 				if memmap.Uint64(0x5D4594, 815740) != uint64(row.Tick) || memmap.Uint64(0x5D4594, 815756) != row.NextIndex {
-					t.Fatal("clock truncation or 64-bit index carry/modulo")
+					t.Fatal("arrival tick or 64-bit index carry/modulo")
 				}
 				for i, v := range row.Ring {
 					if uint32(i) == row.Index {

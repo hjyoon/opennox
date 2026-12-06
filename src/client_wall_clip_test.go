@@ -49,6 +49,45 @@ func TestClipWallSegmentPastTopSightRow(t *testing.T) {
 	}
 }
 
+func TestClipWallSegmentRoundsEveryRowTowardZero(t *testing.T) {
+	previousWidth, previousHeight := nox_win_width, nox_win_height
+	nox_win_width, nox_win_height = 80, 28
+	t.Cleanup(func() { nox_win_width, nox_win_height = previousWidth, previousHeight })
+	c := new(Client)
+	for row := 3; row <= 24; row++ {
+		c.tiles.sightScanlineCrossingCounts_956A00[row] = 4
+		c.tiles.sightScanlineCrossings_957820[row].crossingX = [sightCrossingsPerRow]int{8, 20, 28, 50}
+	}
+	// GAME.EXE 004C42A0 sees different entry and exit columns when each
+	// sample is stored using the original x87 rounding mode.
+	for _, tc := range []struct {
+		start, end  image.Point
+		left, right int
+	}{
+		{image.Pt(28, 0), image.Pt(50, 6), 37, 80},
+		{image.Pt(0, 8), image.Pt(52, 14), 7, 25},
+	} {
+		left, right, visible := c.ClipWallSegment(tc.start, tc.end, 0, 80)
+		if left != tc.left || right != tc.right || !visible {
+			t.Errorf("wall %v to %v = (%d, %d, %t), want (%d, %d, true)",
+				tc.start, tc.end, left, right, visible, tc.left, tc.right)
+		}
+	}
+}
+
+func TestClipWallSegmentDoesNotUseLastRowForAnEmptyOutsideRow(t *testing.T) {
+	previousWidth, previousHeight := nox_win_width, nox_win_height
+	nox_win_width, nox_win_height = 1920, 900
+	t.Cleanup(func() { nox_win_width, nox_win_height = previousWidth, previousHeight })
+	c := new(Client)
+	c.tiles.sightScanlineCrossingCounts_956A00[899] = 2
+	c.tiles.sightScanlineCrossings_957820[899].crossingX = [sightCrossingsPerRow]int{7, 487}
+	left, right, visible := c.ClipWallSegment(image.Pt(55, 904), image.Pt(414, 904), 0, 1920)
+	if left != 0 || right != 1920 || visible {
+		t.Fatalf("wall below the sight raster = (%d, %d, %t), want (0, 1920, false)", left, right, visible)
+	}
+}
+
 func TestSightMaskDrawsFullyPopulatedScanline_4C5500(t *testing.T) {
 	const backgroundPixel uint16 = 0x7fff
 	size := image.Pt(80, 1)

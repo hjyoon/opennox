@@ -19,6 +19,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -1039,38 +1040,40 @@ func (c *Client) ClipWallSegment(segmentStart, segmentEnd image.Point, leftClipX
 // row. GAME.EXE 004C43BB reports success with right X set to zero after all spans
 // are exhausted. The horizontal path begins at PE32 offset 0x0C42BD.
 func (c *Client) clipHorizontalWallSegment_4C42BD(segmentStart, segmentEnd image.Point, leftClipX, rightClipX *int) int32 {
-	screenRow := segmentStart.Y
+	screenRow := int(int32(segmentStart.Y))
 	if c.tiles.sightCrossingCount(screenRow) == 0 {
 		return 0
 	}
-	segmentLeftX := float32(float64(min(segmentStart.X, segmentEnd.X)))
-	segmentRightX := float32(float64(max(segmentStart.X, segmentEnd.X)))
+	startX, endX := int32(segmentStart.X), int32(segmentEnd.X)
+	segmentLeftX := legacycrt.Float32TowardZero(float64(min(startX, endX)))
+	segmentRightX := legacycrt.Float32TowardZero(float64(max(startX, endX)))
 	if screenRow >= nox_win_height {
 		screenRow = nox_win_height - 1
 	}
-	if float64(segmentLeftX) < 0 {
+	if segmentLeftX < 0 {
 		segmentLeftX = 0
 	}
-	screenWidth := float64(nox_win_width)
+	screenWidth := float64(int32(nox_win_width))
 	if float64(segmentLeftX) > screenWidth {
-		segmentLeftX = float32(screenWidth)
+		segmentLeftX = legacycrt.Float32TowardZero(screenWidth)
 	}
 	crossingCount := c.tiles.sightCrossingCount(screenRow)
 	for crossingIndex := 0; crossingIndex < crossingCount; crossingIndex += 2 {
 		scanline := &c.tiles.sightScanlineCrossings_957820[screenRow]
-		spanLeftX, spanRightX := scanline.crossingX[crossingIndex], scanline.crossingX[crossingIndex+1]
+		spanLeftX := int32(scanline.crossingX[crossingIndex])
+		spanRightX := int32(scanline.crossingX[crossingIndex+1])
 		if float64(spanLeftX) > float64(segmentLeftX) {
-			if *leftClipX < spanLeftX {
-				*leftClipX = spanLeftX
+			if int32(*leftClipX) < spanLeftX {
+				*leftClipX = int(spanLeftX)
 			}
-			if float64(spanRightX) < float64(segmentRightX) && *rightClipX > spanRightX {
-				*rightClipX = spanRightX
+			if float64(spanRightX) < float64(segmentRightX) && int32(*rightClipX) > spanRightX {
+				*rightClipX = int(spanRightX)
 			}
 			return 1
 		}
 		if float64(segmentLeftX) <= float64(spanRightX) && float64(segmentRightX) > float64(spanRightX) {
-			if *rightClipX > spanRightX {
-				*rightClipX = spanRightX
+			if int32(*rightClipX) > spanRightX {
+				*rightClipX = int(spanRightX)
 			}
 			return 1
 		}
@@ -1087,46 +1090,67 @@ const (
 	wallSightEntryPadding       = 1 // GAME.EXE 004C46B7 backs up one pixel from the first visible sample.
 )
 
-func (t *clientTileData) wallSightContainsSample(screenRow int, sampleX float32) bool {
-	crossingCount := t.sightCrossingCount(screenRow)
+// wallSightContainsSample_4C4593 checks the visible spans for the current wall
+// sample. GAME.EXE PE32 file offset 0x0C4593.
+func (t *clientTileData) wallSightContainsSample_4C4593(screenRow int32, sampleX float32) bool {
+	crossingCount := t.sightCrossingCount(int(screenRow))
 	if crossingCount <= 0 {
 		return false
 	}
 	scanline := &t.sightScanlineCrossings_957820[screenRow]
 	for crossingIndex := 0; crossingIndex < crossingCount; crossingIndex += 2 {
-		spanLeftX, spanRightX := scanline.crossingX[crossingIndex], scanline.crossingX[crossingIndex+1]
-		if float64(spanLeftX) <= float64(sampleX) && float64(spanRightX+wallSightRightEdgeTolerance) >= float64(sampleX) {
+		spanLeftX := int32(scanline.crossingX[crossingIndex])
+		spanRightX := int32(scanline.crossingX[crossingIndex+1]) + wallSightRightEdgeTolerance
+		if float64(spanLeftX) <= float64(sampleX) && float64(spanRightX) >= float64(sampleX) {
 			return true
 		}
 	}
 	return false
 }
 
+// wallSightColumnAtRowOffset_4C44D4 advances the column by several rows
+// before storing it as binary32. GAME.EXE PE32 file offset 0x0C44D4.
+func wallSightColumnAtRowOffset_4C44D4(column, xPerRow float32, rowOffset float64) float32 {
+	deltaX := legacycrt.Mul53TowardZero(rowOffset, float64(xPerRow))
+	return legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(column), deltaX))
+}
+
+// advanceWallSightSample_4C45E4 stores the next column with the original x87
+// rounding mode. GAME.EXE PE32 file offset 0x0C45E4.
+func advanceWallSightSample_4C45E4(sampleX, xPerRow float32) float32 {
+	return legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(sampleX), float64(xPerRow)))
+}
+
 // ClipWallSegmentToSight_4C42A0 clips the caller's X bounds to the first visible
 // run of a screen-space segment. GAME.EXE PE32 offset 0x0C42A0.
 func (c *Client) ClipWallSegmentToSight_4C42A0(segmentStart, segmentEnd image.Point, leftClipX, rightClipX *int) int32 {
-	if segmentStart.Y == segmentEnd.Y {
+	if int32(segmentStart.Y) == int32(segmentEnd.Y) {
 		return c.clipHorizontalWallSegment_4C42BD(segmentStart, segmentEnd, leftClipX, rightClipX)
 	}
+	return c.clipWallSegmentAcrossRows_4C4427(segmentStart, segmentEnd, leftClipX, rightClipX)
+}
 
-	// GAME.EXE 004C4427 walks from the endpoint with smaller X. The Y step
-	// can run up or down the screen depending on the segment's orientation.
+// clipWallSegmentAcrossRows_4C4427 starts at the endpoint with smaller X and
+// steps one row at a time in either direction. GAME.EXE PE32 offset 0x0C4427.
+func (c *Client) clipWallSegmentAcrossRows_4C4427(segmentStart, segmentEnd image.Point, leftClipX, rightClipX *int) int32 {
 	leftVertex, rightVertex := segmentStart, segmentEnd
-	if segmentStart.X > segmentEnd.X {
+	if int32(segmentStart.X) > int32(segmentEnd.X) {
 		leftVertex, rightVertex = segmentEnd, segmentStart
 	}
-	entryRow, exitRow := leftVertex.Y, rightVertex.Y
-	entryX, exitX := float32(float64(leftVertex.X)), float32(float64(rightVertex.X))
+	entryRow, exitRow := int32(leftVertex.Y), int32(rightVertex.Y)
+	entryX := legacycrt.Float32TowardZero(float64(int32(leftVertex.X)))
+	exitX := legacycrt.Float32TowardZero(float64(int32(rightVertex.X)))
 	rowsToScan := exitRow - entryRow
-	rowStep := 1
+	rowStep := int32(1)
 	if rowsToScan < 0 {
 		rowsToScan = -rowsToScan
 		rowStep = -1
 	}
-	xPerRow := float32(float64(exitX-entryX) / float64(rowsToScan))
-	screenHeight := nox_win_height
+	xDelta := legacycrt.Add53TowardZero(float64(exitX), -float64(entryX))
+	xPerRow := legacycrt.Float32TowardZero(legacycrt.Div53TowardZero(xDelta, float64(rowsToScan)))
+	screenHeight := int32(nox_win_height)
 	if entryRow < 0 {
-		entryX = float32(float64(entryX) - float64(entryRow)*float64(xPerRow))
+		entryX = wallSightColumnAtRowOffset_4C44D4(entryX, xPerRow, -float64(entryRow))
 		entryRow = 0
 	} else if entryRow >= screenHeight {
 		if exitRow >= screenHeight {
@@ -1134,44 +1158,48 @@ func (c *Client) ClipWallSegmentToSight_4C42A0(segmentStart, segmentEnd image.Po
 		}
 		rowsBelowScreen := entryRow - screenHeight + 1
 		entryRow = screenHeight - 1
-		entryX = float32(float64(rowsBelowScreen)*float64(xPerRow) + float64(entryX))
-		if *leftClipX < int(entryX) {
-			*leftClipX = int(entryX)
+		entryX = wallSightColumnAtRowOffset_4C44D4(entryX, xPerRow, float64(rowsBelowScreen))
+		entryClipX := server.X87TruncateSignedDWORD419A70(entryX)
+		if int32(*leftClipX) < entryClipX {
+			*leftClipX = int(entryClipX)
 		}
 	}
 	if exitRow < 0 {
 		rowsToScan += exitRow
 	} else if exitRow >= screenHeight {
 		clippedRows := screenHeight - exitRow + rowsToScan - 1
-		exitX = float32(float64(clippedRows)*float64(xPerRow) + float64(entryX))
-		if *rightClipX > int(exitX) {
-			*rightClipX = int(exitX)
+		exitX = wallSightColumnAtRowOffset_4C44D4(entryX, xPerRow, float64(clippedRows))
+		exitClipX := server.X87TruncateSignedDWORD419A70(exitX)
+		if int32(*rightClipX) > exitClipX {
+			*rightClipX = int(exitClipX)
 		}
 		rowsToScan = clippedRows
 	}
-	if float64(entryX) < 0 {
+	if entryX < 0 {
 		// GAME.EXE 004C4554 clears the X value before subtracting its integer value from Y.
 		entryX = 0
 	}
-	if float64(exitX) > float64(nox_win_width) {
-		rowsToScan -= int(float32(float64(exitX) - float64(nox_win_width)))
+	screenWidth := float64(int32(nox_win_width))
+	if float64(exitX) > screenWidth {
+		overhang := legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(exitX), -screenWidth))
+		rowsToScan -= server.X87TruncateSignedDWORD419A70(overhang)
 	}
 
-	entryVisible := c.tiles.wallSightContainsSample(entryRow, entryX)
+	entryVisible := c.tiles.wallSightContainsSample_4C4593(entryRow, entryX)
 	screenRow := entryRow + rowStep
 	remainingRows := rowsToScan - 1
-	sampleX := entryX + xPerRow
+	sampleX := advanceWallSightSample_4C45E4(entryX, xPerRow)
 	if !entryVisible {
 		for remainingRows > 0 {
-			if c.tiles.wallSightContainsSample(screenRow, sampleX) {
-				firstVisibleX := int(sampleX) - wallSightEntryPadding
-				if *leftClipX < firstVisibleX {
-					*leftClipX = firstVisibleX
+			if c.tiles.wallSightContainsSample_4C4593(screenRow, sampleX) {
+				firstVisibleX := server.X87TruncateSignedDWORD419A70(sampleX) - wallSightEntryPadding
+				if int32(*leftClipX) < firstVisibleX {
+					*leftClipX = int(firstVisibleX)
 				}
 				break
 			}
 			screenRow += rowStep
-			sampleX = xPerRow + sampleX
+			sampleX = advanceWallSightSample_4C45E4(sampleX, xPerRow)
 			remainingRows--
 		}
 		if remainingRows == 0 {
@@ -1179,14 +1207,15 @@ func (c *Client) ClipWallSegmentToSight_4C42A0(segmentStart, segmentEnd image.Po
 		}
 	}
 	for ; remainingRows > 0; remainingRows-- {
-		if !c.tiles.wallSightContainsSample(screenRow, sampleX) {
-			if *rightClipX > int(sampleX) {
-				*rightClipX = int(sampleX)
+		if !c.tiles.wallSightContainsSample_4C4593(screenRow, sampleX) {
+			exitClipX := server.X87TruncateSignedDWORD419A70(sampleX)
+			if int32(*rightClipX) > exitClipX {
+				*rightClipX = int(exitClipX)
 			}
 			return 1
 		}
 		screenRow += rowStep
-		sampleX = xPerRow + sampleX
+		sampleX = advanceWallSightSample_4C45E4(sampleX, xPerRow)
 	}
 	return 1
 }

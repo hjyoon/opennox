@@ -4767,6 +4767,83 @@
       "purpose": "the in-game input-config key-capture modal callback with its PE32 switch tables and alignment"
     },
     {
+      "name": "ClipWallSegmentToSight_4C42A0",
+      "address": "0x004C42A0",
+      "size": 1231,
+      "sha256": "1a28e2336d25599c01530f96aeec3736aad77b15a0dd3ba09530e7bc3824e10c",
+      "purpose": "Clips the caller's signed X bounds to the original first visible wall run using the per-row sight crossing tables. PE32 file offset 0x0C42A0."
+    },
+    {
+      "name": "clipHorizontalWallSegment_4C42BD",
+      "address": "0x004C42BD",
+      "size": 362,
+      "sha256": "b32fd145466036812214f89242f3a1d0ad5c78d9cde381faa0287af4631454f1",
+      "purpose": "Reads the initial row count before clamping Y and examines the inclusive crossing pairs. When all pairs are exhausted it reports success and sets the right clipping column to zero. PE32 file offset 0x0C42BD."
+    },
+    {
+      "name": "clipWallSegmentAcrossRows_4C4427",
+      "address": "0x004C4427",
+      "size": 840,
+      "sha256": "c098ce37dd7c24b9e07e569a3726ee484e12a428fef1435dbc3e6acefc959f1c",
+      "purpose": "Orders endpoints by signed X, chooses the signed row step, skips leading hidden samples, and clips the first visible run. PE32 file offset 0x0C4427."
+    },
+    {
+      "name": "wallSightXPerRow_4C448B",
+      "address": "0x004C448B",
+      "size": 18,
+      "sha256": "267bb5e386afe6e1f54c8dab89a41e8f8999f643736b6ab1e70b8c2104ade7bd",
+      "purpose": "Subtracts the two stored binary32 columns and divides by the signed DWORD row extent before storing the slope. PE32 file offset 0x0C448B."
+    },
+    {
+      "name": "wallSightColumnAtRowOffset_4C44D4",
+      "address": "0x004C44D4",
+      "size": 16,
+      "sha256": "9ece3973d6958017713990971220432e29c2b24f40084ede95981ba24a957d9e",
+      "purpose": "Uses the integer row offset, stored slope and x87 addition to find a clipped endpoint before storing the new column as binary32. PE32 file offset 0x0C44D4."
+    },
+    {
+      "name": "clipWallSightExitRow_4C4500",
+      "address": "0x004C4500",
+      "size": 65,
+      "sha256": "0f16399cb3bf473350a63732bd6ad1d289b885476c944f22a8d5b084e67a0e83",
+      "purpose": "Adjusts the row extent for a window boundary and converts the new lower clipping column through 00419A70 when the wall ends below the window. PE32 file offset 0x0C4500."
+    },
+    {
+      "name": "clipWallSightColumns_4C4541",
+      "address": "0x004C4541",
+      "size": 82,
+      "sha256": "d2c8a7427ce57996e336beb86104d376aa1fdaa4c3ad35242b2a6b6b4f80d6a4",
+      "purpose": "Clears a negative starting column and subtracts the truncated right overhang from the row extent. PE32 file offset 0x0C4541."
+    },
+    {
+      "name": "wallSightContainsSample_4C4593",
+      "address": "0x004C4593",
+      "size": 81,
+      "sha256": "a72f4f17e20f7e4aa752327876916cfb14aca42cc143f69fd85fc7c449addbf5",
+      "purpose": "Tests a stored column against inclusive signed crossing pairs with the original two-pixel right tolerance. PE32 file offset 0x0C4593."
+    },
+    {
+      "name": "advanceWallSightSample_4C45E4",
+      "address": "0x004C45E4",
+      "size": 31,
+      "sha256": "4aa02393ce21a741380503a37072c9f535e8cfac7b941d6e4b1b24ce38d1022b",
+      "purpose": "Adds the stored slope and sample column, steps one row and stores the next column as binary32. PE32 file offset 0x0C45E4."
+    },
+    {
+      "name": "findFirstVisibleWallSightSample_4C4626",
+      "address": "0x004C4626",
+      "size": 160,
+      "sha256": "62d4c91172e48f8a9fc69084a6350d6dcfa65273303ce6cd06d8fc34283d7856",
+      "purpose": "Finds the first visible sample after a hidden start, stores the left clipping column one pixel before it, or returns zero when the samples are exhausted. PE32 file offset 0x0C4626."
+    },
+    {
+      "name": "findFirstHiddenWallSightSample_4C46F0",
+      "address": "0x004C46F0",
+      "size": 114,
+      "sha256": "7f93c2b4390ad511cdb115264b4dff23eec128e2d2a8ad93115ee8db341f95e1",
+      "purpose": "Continues through the visible samples, then uses the first hidden column to tighten the right clipping bound. PE32 file offset 0x0C46F0."
+    },
+    {
       "name": "enqueueSentryRay_4C5020",
       "address": "0x004C5020",
       "size": 41,
@@ -4793,6 +4870,34 @@
       "size": 263,
       "sha256": "dc121f0afb4440f3d796196a64f649a74a5a3663b76def89a59b97bc18ed2d96",
       "purpose": "Emits the ground trace, raised beam and border strokes with the original colors, alpha and orientation. PE32 file offset 0x0C51D0."
+    },
+    {
+      "name": "buildSightScanlines_4C52E0",
+      "address": "0x004C52E0",
+      "size": 330,
+      "sha256": "82dc6d0a0172bdbb0f97e636f0af90f4a514e96b5f71e29bba175528f4b36368",
+      "purpose": "Clears the original visible row counts and rasterizes ordered edges into sorted crossings up to each exclusive lower row. PE32 file offset 0x0C52E0."
+    },
+    {
+      "name": "insertSightScanlineCrossing_4C5430",
+      "address": "0x004C5430",
+      "size": 202,
+      "sha256": "ad048f7b9879f826b57ffd039d5928dfd1de48202b373a277bfeb9baeeaee256",
+      "purpose": "Inserts the signed crossing after existing equal X values, caps each original 0x80-byte row at 32 crossings, and tracks its first and last occupied rows. PE32 file offset 0x0C5430."
+    },
+    {
+      "name": "drawOutsideSightScanlines_4C5500",
+      "address": "0x004C5500",
+      "size": 298,
+      "sha256": "9ed10eb9fad839c828a70b621ac627bd0ce59ff03b3c5022b2739e85a2d74850",
+      "purpose": "Draws the complementary black mask by filling the top and bottom rectangles and the gaps on each sight row. Restores the previous clip flag before optional soft edges. PE32 file offset 0x0C5500."
+    },
+    {
+      "name": "SightScanlineIntersects_4C5630",
+      "address": "0x004C5630",
+      "size": 67,
+      "sha256": "f37016ee84fad2722ef62b6076ab045b7c9f0c8e113c23bdb8cfd042c5edc3af",
+      "purpose": "Checks whether an ordered screen range intersects any inclusive visible span on the requested sight row. PE32 file offset 0x0C5630."
     },
     {
       "name": "nox_xxx_abilGetError_4FB0B0_magic_plyrspel_call_4C9D38",

@@ -364,6 +364,13 @@
       "purpose": "Clears one frame slot below index 24. The next-round path supplies slot 12. PE32 offset 0x16170."
     },
     {
+      "name": "gameSettingsRecordPointer_416590",
+      "address": "0x00416590",
+      "size": 24,
+      "sha256": "b056864d2e2e2d135e9d94959660782630119df1bf9768d535993da815460a2f",
+      "purpose": "Indexes the 0x3A-byte settings records at 0062F048. The result handlers read the synchronized limit word at record +0x36. PE32 file offset 0x016590."
+    },
+    {
       "name": "select_platform_clock_416B20",
       "address": "0x00416B20",
       "size": 88,
@@ -1811,6 +1818,13 @@
       "size": 32,
       "sha256": "d8515a3695dfc963218bd0e2866318fc9e49021a065464a125579b75696c827c",
       "purpose": "Tests the requested enchantment bit at drawable +0x7C and returns zero for a null drawable. PE32 file offset 0x0356C0."
+    },
+    {
+      "name": "setRoundEndOverlayText_435700",
+      "address": "0x00435700",
+      "size": 29,
+      "sha256": "100ceecba741527c08fec33f5ef9fe16f72762529d5d8c2accbc00fc9b76dc98",
+      "purpose": "Copies the UTF-16 result into 0069A704 and stores the background style DWORD at 0069A5C8. PE32 file offset 0x035700."
     },
     {
       "name": "loadStartupSparkAndFireballTypes_435D25",
@@ -4151,11 +4165,88 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
     },
     {
+      "name": "receivePlayerScoreReport_4909DF",
+      "address": "0x004909DF",
+      "size": 214,
+      "sha256": "d3deaa417898d1bf5eda8fc9f0b6cab3cbdf4a5c60e10c3add1ee367888e212b",
+      "purpose": "Clears the drawable namespace bit before the connected-player lookup, updates the remote counters at +0x858 and +0x85C and writes the frame at +0x860. Uses the signed packet death count for the Elimination notice and sound 312. PE32 file offset 0x0909DF."
+    },
+    {
       "name": "receiveObjectPoisonReport_490C0E",
       "address": "0x00490C0E",
       "size": 79,
       "sha256": "3439b701c24366b3f5e27b9168065f077a866deb9f251820b7265917aa5d3529",
       "purpose": "Normalize the code, update the ally poison marker when tracked and send the same marker to the NPC bank. PE32 file offset 0x090C0E."
+    },
+    {
+      "name": "receiveScavengerTreasureReport_490CED",
+      "address": "0x00490CED",
+      "size": 225,
+      "sha256": "b2a5feca88090b81d4a46d17774ebfd365d9a0903b54c2fa5c9deb23d28d2cdb",
+      "purpose": "Tests the unsigned frame against Player +0x870, writes the zero-extended treasure count and goal and resamples the stored frame. Uses the cached counters for the one-away notice, including on a host or stale report. PE32 file offset 0x090CED."
+    },
+    {
+      "name": "receiveMatchWinnerReport_490DCE",
+      "address": "0x00490DCE",
+      "size": 338,
+      "sha256": "5ee18ac2ef08575b7d016be5619c269ecdfc92d67d5c908796f659fe58b7b230",
+      "purpose": "FlagBall report. Looks up the full 16-bit team ID, compares the frame unsigned, plays the round-end sound, sets the client flag and begins the display timer before the rank window. PE32 file offset 0x090DCE."
+    },
+    {
+      "name": "formatFlagBallRoundResult_490E4F",
+      "address": "0x00490E4F",
+      "size": 201,
+      "sha256": "044eecd52cc8ba3a342c0ca7624513b10ac7d8d3cd066fb10918c916456bc983",
+      "purpose": "Checks the low byte of the reported team ID for local membership. For a loss, applies the FlagBall template to a localized label using the team found by the full ID. PE32 file offset 0x090E4F."
+    },
+    {
+      "name": "receivePlayerMatchWinner_490F20",
+      "address": "0x00490F20",
+      "size": 741,
+      "sha256": "71748030684b99c11b6f3d8b70427f08ea91d983875bc128bcc0f1c2c9aca870",
+      "purpose": "Individual match report. Compares the frame unsigned, adds the time-limit prefix for reason 1 and invokes the rank window before recording the display timestamp. PE32 file offset 0x090F20."
+    },
+    {
+      "name": "formatPlayerRoundResult_490FCB",
+      "address": "0x00490FCB",
+      "size": 570,
+      "sha256": "f3cd3704c166a038feb529bed659654d7f447b84811a82f3ae39037fc1b28885",
+      "purpose": "Decodes the player namespace bit and chooses the Elimination or arena message, including the local player's gender at +0x8CC. Applies score-limit adjustments for the applicable score victories. PE32 file offset 0x090FCB."
+    },
+    {
+      "name": "receiveTeamDeathmatchWinner_491205",
+      "address": "0x00491205",
+      "size": 792,
+      "sha256": "4fbdfc4e1f0409e5063c9cd01c2292f366a0d288e4d329f754d37f365b8cc6c0",
+      "purpose": "Team Deathmatch and Elimination report. Zero-extends the winning team ID, compares the frame unsigned and records the display timestamp before invoking the rank window. PE32 file offset 0x091205."
+    },
+    {
+      "name": "formatTeamDeathmatchRoundResult_4912A6",
+      "address": "0x004912A6",
+      "size": 631,
+      "sha256": "d0238eaf90bc6a888bf74f74dd4ba996e789f7c7e81dca67e11266f0c62a4869",
+      "purpose": "Chooses the Elimination or team Deathmatch message from the resolved team and local membership. Adjusts standings when a resolved team wins by score. PE32 file offset 0x0912A6."
+    },
+    {
+      "name": "receiveFlagCaptureWinner_49151D",
+      "address": "0x0049151D",
+      "size": 347,
+      "sha256": "04293e8a3e879edd530174e812613d923575434add3d055a92de2dfa8965d439",
+      "purpose": "Capture-the-flag report. Looks up the full winning team ID, checks the frame unsigned and starts the result display before the rank window. PE32 file offset 0x09151D."
+    },
+    {
+      "name": "formatFlagCaptureRoundResult_4915BE",
+      "address": "0x004915BE",
+      "size": 163,
+      "sha256": "db684a76ebbd0736fae149465047aa1fb809f82c4ca4f0f4398cbd846e2287b7",
+      "purpose": "Formats the resolved team's name or a tie. Selects the result background from local membership and appends the text to the optional time-limit notice. PE32 file offset 0x0915BE."
+    },
+    {
+      "name": "publishMatchResultAndResumeDispatch_491661",
+      "address": "0x00491661",
+      "size": 23,
+      "sha256": "f1a78d5515c6b01d05df996a289dcb544d106cedb63f2664adbc866167f64908",
+      "purpose": "Sets the round result overlay, closes server options and advances the packet cursor by eight bytes. Unhandled and stale result reports enter at the cursor advance. PE32 file offset 0x091661."
     },
     {
       "name": "nox_xxx_netOnPacketRecvCli_48EA70_report_z_plus",
@@ -4401,6 +4492,20 @@
       "size": 193,
       "sha256": "dbddecece0f310e5377461d98f6c1f15f76633195bba7929ce9e7dfb297e1580",
       "purpose": "Derived ability reward-arm subinterval of the formal 0048EA70 dispatcher, not a whole function: retain full string pointers for self/other varargs, live player-name lookup and original announcement order"
+    },
+    {
+      "name": "adjustPlayerStandingsForWinner_4947E0",
+      "address": "0x004947E0",
+      "size": 194,
+      "sha256": "d07f9be94b80de4dbb31fc17bffe21182c54a95048510881caebbc43654fe6d3",
+      "purpose": "Uses the host's mode limit or synchronized client limit. In slot order, excludes observers and clamps signed 32-bit death or score counters according to the designated winner. PE32 file offset 0x0947E0."
+    },
+    {
+      "name": "adjustTeamStandingsForWinner_4948B0",
+      "address": "0x004948B0",
+      "size": 419,
+      "sha256": "6e782aed141b0de10fa55984811900fccd0cd2e090e521d652ad41c1c89d7da3",
+      "purpose": "Updates team scores outside Elimination and adjusts opposing non-observer players through server units or client drawables. The death count comparison is signed in both branches. PE32 file offset 0x0948B0."
     },
     {
       "name": "original_client_receive_wrapper_494E90",
@@ -29990,6 +30095,13 @@
       "purpose": "Unchanged original linear-orb square-root-table; integer lookup distance and DWORD movement, with position/delete declared checked service boundaries."
     },
     {
+      "name": "clientScoreAndRoundResultStringKeys_5AD628",
+      "address": "0x005AD628",
+      "size": 1508,
+      "sha256": "48e63c17f7d6215b5459490f94a51b78c71a14041a6b02a7f4acda70b33a1f8e",
+      "purpose": "Source-path and string-table keys for the score and round-result templates loaded by the original client decoder. PE32 file offset 0x1AD628."
+    },
+    {
       "name": "fireballTierNames_5AE5C0",
       "address": "0x005AE5C0",
       "size": 20,
@@ -34370,6 +34482,22 @@
       "size": 6,
       "sha256": "b999e7482a52eaa0da2171017a33431f61ab1f6c5c3785ebd37997d379460549",
       "purpose": "Unchanged original Mimic NUL literal passed by534840 to actual4E3AA0; dictionary4E3830 is the sole declared boundary."
+    },
+    {
+      "name": "clientPlayerScoreDispatch_494388",
+      "address": "0x00494388",
+      "size": 4,
+      "sha256": "978cfc91ee3677994c9c13184a566e384babf163e03a11227cca7ec05d429b37",
+      "purpose": "The MSG_REPORT_LESSON entry in the client dispatcher jump table. PE32 file offset 0x094388.",
+      "executable_section": true
+    },
+    {
+      "name": "clientTreasureAndRoundResultDispatch_4943A4",
+      "address": "0x004943A4",
+      "size": 20,
+      "sha256": "bd6661333ba3d815a8b25b7e0bfe3161dd1e95c56d7c99c5efa65be82c033344",
+      "purpose": "Five consecutive client dispatcher jump targets for Scavenger progress, FlagBall, capture the flag, solo winner and team winner. PE32 file offset 0x0943A4.",
+      "executable_section": true
     },
     {
       "name": "clientTeamMessageDispatch_494690",

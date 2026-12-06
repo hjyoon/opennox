@@ -2,17 +2,17 @@ package legacy
 
 import (
 	"encoding/binary"
-	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
 func lookupScoreReportPlayer(encodedNetCode uint16) *server.Player {
-	// GAME.EXE 00578B34 clears the static-object bit before the player lookup.
+	// GAME.EXE 00578B34 clears the drawable namespace bit before the player lookup.
 	return lookupPlayerByNetCode417040(uint32(encodedNetCode & 0x7fff))
 }
 
@@ -35,8 +35,8 @@ func receivePlayerScoreReport_4909DF(packet []byte) {
 	}
 	if noxflags.HasGame(noxflags.GameModeElimination) && int32(deathCount) >= int32(settings.ScoreLimit) {
 		var text [256]uint16
-		clientAppendScoreFormat(text[:], "Eliminated", &player.NameFinal[0])
-		Nox_xxx_clientPlaySoundSpecial_452D80(312, 100)
+		appendScoreReportText(text[:], "Eliminated", &player.NameFinal[0])
+		Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundPlayerEliminated, 100)
 		printCenteredText445490(&text[0])
 	}
 }
@@ -58,186 +58,189 @@ func receiveScavengerTreasureReport_490CED(packet []byte) {
 	}
 	if player.TreasureCount == player.TreasureGoal-1 {
 		var text [256]uint16
-		clientAppendScoreFormat(text[:], "SH_NearVictory", &player.NameFinal[0])
+		appendScoreReportText(text[:], "SH_NearVictory", &player.NameFinal[0])
 		printCenteredText445490(&text[0])
 	}
 }
 
-func clientAppendScoreFormat(out []uint16, key string, arg *uint16) {
-	end := alloc.StrLenS(out)
-	formatWideStringArgs(out[end:], loadLocalizedString(key, clientDecodeStringsFile), arg, nil)
+func appendScoreReportText(resultText []uint16, key string, name *uint16) {
+	textEnd := alloc.StrLenS(resultText)
+	formatWideStringArgs(resultText[textEnd:], loadLocalizedString(key, clientDecodeStringsFile), name, nil)
 }
 
-func clientAppendScoreText(out []uint16, text *uint16) {
-	end := alloc.StrLenS(out)
-	length := alloc.StrLen(text)
-	n := copy(out[end:len(out)-1], unsafe.Slice(text, length))
-	out[end+n] = 0
-}
+const (
+	roundEndVictoryOrTieBackground int32 = 0
+	roundEndLossBackground         int32 = 1
+)
 
-func clientMatchTimeLimit(op netmsg.Op, roundEndCause byte, text []uint16) {
-	if roundEndCause != server.MatchWinnerByTimeLimit {
-		return
-	}
-	switch op {
-	case netmsg.MSG_REPORT_FLAG_WINNER:
-		clientAppendScoreFormat(text, "TimeLimitReached", nil)
-	case netmsg.MSG_REPORT_DEATHMATCH_WINNER:
-		clientAppendScoreFormat(text, "TimeLimitReached", nil)
-	case netmsg.MSG_REPORT_DEATHMATCH_TEAM_WINNER:
-		clientAppendScoreFormat(text, "TimeLimitReached", nil)
-	}
-}
-
-func clientMatchPlayerText(text []uint16, rawCode uint16, roundEndCause byte) int32 {
-	code := int32(rawCode & 0x7fff)
-	player := lookupPlayerByNetCode417040(uint32(code))
-	self := int(code) == ClientPlayerNetCode()
+// GAME.EXE 00490FCB (PE32 file offset 0x90FCB) formats the individual result.
+func formatPlayerRoundResult_490FCB(text []uint16, encodedWinnerCode uint16, roundEndCause byte) int32 {
+	winnerNetCode := encodedWinnerCode & 0x7fff
+	winningPlayer := lookupPlayerByNetCode417040(uint32(winnerNetCode))
 	if noxflags.HasGame(noxflags.GameModeElimination) {
-		if rawCode == 0 {
-			clientAppendScoreFormat(text, "HL_Tie", nil)
-			return 0
+		if encodedWinnerCode == 0 {
+			appendScoreReportText(text, "HL_Tie", nil)
+			return roundEndVictoryOrTieBackground
 		}
-		clientAppendScoreFormat(text, "HL_Header", nil)
-		if self {
+		appendScoreReportText(text, "HL_Header", nil)
+		if int(winnerNetCode) == ClientPlayerNetCode() {
 			you := loadLocalizedString("HL_You", clientDecodeStringsFile)
-			clientAppendScoreFormat(text, "HL_Victory", you)
-			return 0
+			appendScoreReportText(text, "HL_Victory", you)
+			return roundEndVictoryOrTieBackground
 		}
-		if player != nil {
-			clientAppendScoreFormat(text, "HL_Victory", &player.NameFinal[0])
+		if winningPlayer != nil {
+			appendScoreReportText(text, "HL_Victory", &winningPlayer.NameFinal[0])
 			if roundEndCause == server.MatchWinnerByScore {
-				applyPlayerRoundResult_4947E0(player)
+				adjustPlayerStandingsForWinner_4947E0(winningPlayer)
 			}
 		}
-		return 1
+		return roundEndLossBackground
 	}
-	if rawCode == 0 {
-		clientAppendScoreFormat(text, "DM_Tie", nil)
-		return 0
+	if encodedWinnerCode == 0 {
+		appendScoreReportText(text, "DM_Tie", nil)
+		return roundEndVictoryOrTieBackground
 	}
-	if player == nil {
-		return 1
+	if winningPlayer == nil {
+		return roundEndLossBackground
 	}
 	if roundEndCause == server.MatchWinnerByScore {
-		applyPlayerRoundResult_4947E0(player)
+		adjustPlayerStandingsForWinner_4947E0(winningPlayer)
 	}
-	if !self {
-		clientAppendScoreFormat(text, "DM_Loss", &player.NameFinal[0])
-		return 1
+	if int(winnerNetCode) != ClientPlayerNetCode() {
+		appendScoreReportText(text, "DM_Loss", &winningPlayer.NameFinal[0])
+		return roundEndLossBackground
 	}
-	if !player.Info().IsFemale() {
-		clientAppendScoreFormat(text, "DM_MaleVictory", nil)
+	if winningPlayer.Info().IsFemale() {
+		appendScoreReportText(text, "DM_FemaleVictory", nil)
 	} else {
-		clientAppendScoreFormat(text, "DM_FemaleVictory", nil)
+		appendScoreReportText(text, "DM_MaleVictory", nil)
 	}
-	return 0
+	return roundEndVictoryOrTieBackground
 }
 
-func clientMatchTeamText(op netmsg.Op, text []uint16, team *server.Team, rawCode uint16, roundEndCause byte) int32 {
-	local := teamObjectByNetCode418C80(uint32(ClientPlayerNetCode()))
-	var name *uint16
-	var member bool
-	if team != nil {
-		name = team.NameUTF16()
-		member = Nox_xxx_teamCompare2_419180(local, team.IDVal) != 0
+// GAME.EXE 00490E4F (PE32 file offset 0x90E4F) selects the FlagBall message.
+func formatFlagBallRoundResult_490E4F(text []uint16, winningTeam *server.Team, reportedTeamID uint16) int32 {
+	localMembership := teamObjectByNetCode418C80(uint32(ClientPlayerNetCode()))
+	// 00490E62 reads the low byte for membership. The name comes from the
+	// separate 16-bit lookup at 00490DD0.
+	if Nox_xxx_teamCompare2_419180(localMembership, server.TeamID(reportedTeamID)) != 0 {
+		appendScoreReportText(text, "TeamWon", nil)
+		return roundEndVictoryOrTieBackground
 	}
-	switch op {
-	case netmsg.MSG_REPORT_FLAG_BALL_WINNER:
-		if Nox_xxx_teamCompare2_419180(local, server.TeamID(rawCode)) != 0 {
-			clientAppendScoreFormat(text, "TeamWon", nil)
-			return 0
-		}
-		var teamText [256]uint16
-		clientAppendScoreFormat(teamText[:], "teamformat", name)
-		clientAppendScoreFormat(text, "FB_Victory", &teamText[0])
-		return 1
-	case netmsg.MSG_REPORT_FLAG_WINNER:
-		if team == nil {
-			clientAppendScoreFormat(text, "CTF_Tie", nil)
-			return 0
-		}
-		clientAppendScoreFormat(text, "CTF_Victory", name)
-		return int32(bool2int(!member))
+	var winningTeamName *uint16
+	if winningTeam != nil {
+		winningTeamName = winningTeam.NameUTF16()
 	}
+	var teamLabel [256]uint16
+	appendScoreReportText(teamLabel[:], "teamformat", winningTeamName)
+	appendScoreReportText(text, "FB_Victory", &teamLabel[0])
+	return roundEndLossBackground
+}
 
+// GAME.EXE 004915BE (PE32 file offset 0x915BE) selects the capture-the-flag result.
+func formatFlagCaptureRoundResult_4915BE(text []uint16, winningTeam *server.Team) int32 {
+	localMembership := teamObjectByNetCode418C80(uint32(ClientPlayerNetCode()))
+	if winningTeam == nil {
+		appendScoreReportText(text, "CTF_Tie", nil)
+		return roundEndVictoryOrTieBackground
+	}
+	appendScoreReportText(text, "CTF_Victory", winningTeam.NameUTF16())
+	if Nox_xxx_teamCompare2_419180(localMembership, winningTeam.ID()) != 0 {
+		return roundEndVictoryOrTieBackground
+	}
+	return roundEndLossBackground
+}
+
+// GAME.EXE 004912A6 (PE32 file offset 0x912A6) selects the team result.
+func formatTeamDeathmatchRoundResult_4912A6(text []uint16, winningTeam *server.Team, roundEndCause byte) int32 {
+	localMembership := teamObjectByNetCode418C80(uint32(ClientPlayerNetCode()))
 	elimination := noxflags.HasGame(noxflags.GameModeElimination)
-	if team == nil {
+	if winningTeam == nil {
 		if elimination {
-			clientAppendScoreFormat(text, "HL_Tie", nil)
+			appendScoreReportText(text, "HL_Tie", nil)
 		} else {
-			clientAppendScoreFormat(text, "DM_Tie", nil)
+			appendScoreReportText(text, "DM_Tie", nil)
 		}
-		return 0
+		return roundEndVictoryOrTieBackground
 	}
+	localTeamWon := Nox_xxx_teamCompare2_419180(localMembership, winningTeam.ID()) != 0
 	if elimination {
-		clientAppendScoreFormat(text, "HL_Header", nil)
-		if member {
+		appendScoreReportText(text, "HL_Header", nil)
+		if localTeamWon {
 			yourTeam := loadLocalizedString("HL_YourTeam", clientDecodeStringsFile)
-			clientAppendScoreFormat(text, "HL_Victory", yourTeam)
+			appendScoreReportText(text, "HL_Victory", yourTeam)
 		} else {
-			var format, named [256]uint16
+			var victoryTemplate [256]uint16
 			teamLabel := loadLocalizedString("Team", clientDecodeStringsFile)
-			clientAppendScoreFormat(format[:], "HL_Victory", teamLabel)
-			formatWideStringArgs(named[:], &format[0], name, nil)
-			clientAppendScoreText(text, &named[0])
+			appendScoreReportText(victoryTemplate[:], "HL_Victory", teamLabel)
+			formatWideStringArgs(text[alloc.StrLenS(text):], &victoryTemplate[0], winningTeam.NameUTF16(), nil)
 		}
-	} else if member {
-		clientAppendScoreFormat(text, "DM_TeamVictory", nil)
+	} else if localTeamWon {
+		appendScoreReportText(text, "DM_TeamVictory", nil)
 	} else {
-		var teamText [256]uint16
-		clientAppendScoreFormat(teamText[:], "Team", name)
-		clientAppendScoreFormat(text, "DM_Loss", &teamText[0])
+		var teamLabel [256]uint16
+		appendScoreReportText(teamLabel[:], "Team", winningTeam.NameUTF16())
+		appendScoreReportText(text, "DM_Loss", &teamLabel[0])
 	}
 	if roundEndCause == server.MatchWinnerByScore {
-		applyTeamRoundResult_4948B0(team)
+		adjustTeamStandingsForWinner_4948B0(winningTeam)
 	}
-	return int32(bool2int(!member))
+	if localTeamWon {
+		return roundEndVictoryOrTieBackground
+	}
+	return roundEndLossBackground
 }
 
-// The GAME.EXE packet switch receives the winner at 00490DCE (FlagBall),
-// 00490F20 (player), 00491205 (team) and 0049151D (flag team).
-func clientMatchWinnerPacket(op netmsg.Op, data []byte) {
-	winnerID := binary.LittleEndian.Uint16(data[server.MatchWinnerReportIDOffset:server.MatchWinnerReportCauseOffset])
-	var team *server.Team
-	if op != netmsg.MSG_REPORT_DEATHMATCH_WINNER {
-		team = GetServer().S().Teams.ByID(server.TeamID(winnerID))
+// The GAME.EXE dispatcher receives the winner at 00490DCE (FlagBall),
+// 00490F20 (individual), 00491205 (team deathmatch), and 0049151D (CTF).
+func receiveMatchWinnerReport_490DCE(op netmsg.Op, packet []byte) {
+	winnerID := binary.LittleEndian.Uint16(packet[server.MatchWinnerReportIDOffset:server.MatchWinnerReportCauseOffset])
+	playerResult := op == netmsg.MSG_REPORT_DEATHMATCH_WINNER
+	var winningTeam *server.Team
+	if !playerResult {
+		winningTeam = GetServer().S().Teams.ByID_418AB0(uint32(winnerID))
 	}
 	if !Nox_client_isConnected() {
 		return
 	}
-	serverFrame := binary.LittleEndian.Uint32(data[server.MatchWinnerReportFrameOffset:server.MatchWinnerReportSize])
-	mapChangeFrame := uint32(legacyWords.mapChangeFrame_6F9838)
-	signedFrame := op == netmsg.MSG_REPORT_FLAG_BALL_WINNER || op == netmsg.MSG_REPORT_DEATHMATCH_WINNER
-	if signedFrame && int32(serverFrame) <= int32(mapChangeFrame) || !signedFrame && serverFrame <= mapChangeFrame {
+	// All four arms use the unsigned frame comparison (JBE).
+	serverFrame := binary.LittleEndian.Uint32(packet[server.MatchWinnerReportFrameOffset:server.MatchWinnerReportSize])
+	if serverFrame <= uint32(legacyWords.mapChangeFrame_6F9838) {
 		return
 	}
 
 	var text [256]uint16
-	roundEndCause := data[server.MatchWinnerReportCauseOffset]
-	clientMatchTimeLimit(op, roundEndCause, text[:])
-	Nox_xxx_clientPlaySoundSpecial_452D80(309, 100)
+	roundEndCause := packet[server.MatchWinnerReportCauseOffset]
+	if op != netmsg.MSG_REPORT_FLAG_BALL_WINNER && roundEndCause == server.MatchWinnerByTimeLimit {
+		appendScoreReportText(text[:], "TimeLimitReached", nil)
+	}
+	Nox_xxx_clientPlaySoundSpecial_452D80(sound.SoundGameOver, 100)
 	if !noxflags.HasGame(noxflags.GameHost) {
 		noxflags.SetGame(noxflags.GameRoundEnded)
 	}
-	if op != netmsg.MSG_REPORT_DEATHMATCH_WINNER {
+	if !playerResult {
 		resetRoundEndDisplayTimer_435570()
 	}
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) {
 		ShowRoundEndRankView_470510()
 	}
 	var backgroundStyle int32
-	if op == netmsg.MSG_REPORT_DEATHMATCH_WINNER {
+	switch op {
+	case netmsg.MSG_REPORT_DEATHMATCH_WINNER:
 		resetRoundEndDisplayTimer_435570()
-		backgroundStyle = clientMatchPlayerText(text[:], winnerID, roundEndCause)
-	} else {
-		backgroundStyle = clientMatchTeamText(op, text[:], team, winnerID, roundEndCause)
+		backgroundStyle = formatPlayerRoundResult_490FCB(text[:], winnerID, roundEndCause)
+	case netmsg.MSG_REPORT_FLAG_BALL_WINNER:
+		backgroundStyle = formatFlagBallRoundResult_490E4F(text[:], winningTeam, winnerID)
+	case netmsg.MSG_REPORT_FLAG_WINNER:
+		backgroundStyle = formatFlagCaptureRoundResult_4915BE(text[:], winningTeam)
+	case netmsg.MSG_REPORT_DEATHMATCH_TEAM_WINNER:
+		backgroundStyle = formatTeamDeathmatchRoundResult_4912A6(text[:], winningTeam, roundEndCause)
 	}
 	setRoundEndOverlayText_435700(&text[0], backgroundStyle)
 	closeServerOptionsWindow_4597E0(false)
 }
 
-func clientScorePacket(op netmsg.Op, data []byte) int {
+func receiveClientScoreOrWinnerPacket(op netmsg.Op, packet []byte) int {
 	var size int
 	switch op {
 	case netmsg.MSG_REPORT_LESSON:
@@ -250,16 +253,16 @@ func clientScorePacket(op netmsg.Op, data []byte) int {
 	default:
 		return 0
 	}
-	if len(data) < size {
+	if len(packet) < size {
 		return -1
 	}
 	switch op {
 	case netmsg.MSG_REPORT_LESSON:
-		receivePlayerScoreReport_4909DF(data)
+		receivePlayerScoreReport_4909DF(packet)
 	case netmsg.MSG_REPORT_TREASURE_COUNT:
-		receiveScavengerTreasureReport_490CED(data)
+		receiveScavengerTreasureReport_490CED(packet)
 	default:
-		clientMatchWinnerPacket(op, data)
+		receiveMatchWinnerReport_490DCE(op, packet)
 	}
 	return size
 }

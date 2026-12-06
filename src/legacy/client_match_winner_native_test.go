@@ -13,13 +13,6 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type matchWinnerTestClient struct {
-	Client
-	core client.Client
-}
-
-func (c *matchWinnerTestClient) Cli() *client.Client { return &c.core }
-
 func TestMatchWinnerScoresPreserveHostAndClientMembership(t *testing.T) {
 	oldFlags := noxflags.GetGame()
 	t.Cleanup(func() {

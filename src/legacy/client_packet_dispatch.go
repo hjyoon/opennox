@@ -30,7 +30,7 @@ func Nox_xxx_netOnPacketRecvCli_48EA70_switch(playerIndex ntype.PlayerInd, op ne
 	if size := clientInventoryReportPacket(op, data); size != 0 {
 		return size
 	}
-	if size := clientScorePacket(op, data); size != 0 {
+	if size := receiveClientScoreOrWinnerPacket(op, data); size != 0 {
 		return size
 	}
 	if size := clientSessionPacket(op, data); size != 0 {

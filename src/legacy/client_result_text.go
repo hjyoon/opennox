@@ -1,25 +1,15 @@
 package legacy
 
-import (
-	"unsafe"
+import "github.com/opennox/opennox/v1/common/memmap"
 
-	"github.com/opennox/opennox/v1/common/memmap"
-)
-
+// GAME.EXE 00435700 (PE32 file offset 0x35700) publishes the result text and style.
 func setRoundEndOverlayText_435700(resultText *uint16, backgroundStyle int32) *uint16 {
 	destination := memmap.PtrT[[264]uint16](0x5D4594, roundEndOverlayTextOffset_69A704)[:]
-	textLength := 0
-	if resultText != nil {
-		for textLength < len(destination)-1 {
-			codeUnit := *(*uint16)(unsafe.Add(unsafe.Pointer(resultText), 2*textLength))
-			if codeUnit == 0 {
-				break
-			}
-			destination[textLength] = codeUnit
-			textLength++
-		}
+	if resultText == nil {
+		destination[0] = 0
+	} else {
+		copyLegacyCString(destination, resultText)
 	}
-	destination[textLength] = 0
 	*memmap.PtrInt32(0x5D4594, roundEndOverlayStyleOffset_69A5C8) = backgroundStyle
 	return &destination[0]
 }

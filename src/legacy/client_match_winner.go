@@ -5,7 +5,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func roundResultScoreLimit(host bool) int32 {
+func scoreLimitForRoundResult(host bool) int32 {
 	if host {
 		flags := int16(noxflags.GetGame())
 		return int32(uint16(gameModeScoreLimit_40A020(flags)))
@@ -19,11 +19,14 @@ func adjustPlayerRoundResultCounters(player *server.Player, isWinner, eliminatio
 		return
 	}
 	if elimination {
+		// The PE32 death count at Player +0x85C is compared as a signed DWORD
+		// at 00494847, 0049486E, 0049499B and 00494A1E.
+		deathCount := int32(player.DeathCount)
 		if isWinner {
-			if player.DeathCount >= uint32(scoreLimit) {
+			if deathCount >= scoreLimit {
 				player.DeathCount = uint32(scoreLimit - 1)
 			}
-		} else if player.DeathCount < uint32(scoreLimit) {
+		} else if deathCount < scoreLimit {
 			player.DeathCount = uint32(scoreLimit)
 		}
 		return
@@ -35,10 +38,11 @@ func adjustPlayerRoundResultCounters(player *server.Player, isWinner, eliminatio
 	}
 }
 
-// GAME.EXE 004947E0 (PE32 file offset 0x947E0) adjusts the displayed
+// adjustPlayerStandingsForWinner_4947E0 adjusts the displayed
 // winning and losing player counters against the round's score limit.
-func applyPlayerRoundResult_4947E0(winningPlayer *server.Player) {
-	scoreLimit := roundResultScoreLimit(noxflags.HasGame(noxflags.GameHost))
+// GAME.EXE PE32 file offset 0x947E0.
+func adjustPlayerStandingsForWinner_4947E0(winningPlayer *server.Player) {
+	scoreLimit := scoreLimitForRoundResult(noxflags.HasGame(noxflags.GameHost))
 	elimination := noxflags.HasGame(noxflags.GameModeElimination)
 	players := &GetServer().S().Players
 	for player := players.First(); player != nil; player = players.Next(player) {
@@ -46,14 +50,15 @@ func applyPlayerRoundResult_4947E0(winningPlayer *server.Player) {
 	}
 }
 
-// GAME.EXE 004948B0 (PE32 file offset 0x948B0) updates the team scores and
+// adjustTeamStandingsForWinner_4948B0 updates the team scores and
 // adjusts opposing players using the server unit list or client drawable list.
-func applyTeamRoundResult_4948B0(winningTeam *server.Team) {
+// GAME.EXE PE32 file offset 0x948B0.
+func adjustTeamStandingsForWinner_4948B0(winningTeam *server.Team) {
 	if winningTeam == nil {
 		return
 	}
 	host := noxflags.HasGame(noxflags.GameHost)
-	scoreLimit := roundResultScoreLimit(host)
+	scoreLimit := scoreLimitForRoundResult(host)
 	elimination := noxflags.HasGame(noxflags.GameModeElimination)
 	world := GetServer().S()
 	if !elimination {
@@ -66,8 +71,8 @@ func applyTeamRoundResult_4948B0(winningTeam *server.Team) {
 		}
 	}
 	winningTeamID := winningTeam.ID()
-	adjustOpposingPlayer := func(team *server.ObjectTeam, playerNetCode uint32) {
-		if !world.Teams.ContainsObject(team, winningTeamID) {
+	adjustOpposingPlayer := func(membership *server.ObjectTeam, playerNetCode uint32) {
+		if !world.Teams.ContainsObject(membership, winningTeamID) {
 			player := lookupPlayerByNetCode417040(playerNetCode)
 			adjustPlayerRoundResultCounters(player, false, elimination, scoreLimit)
 		}
@@ -77,8 +82,8 @@ func applyTeamRoundResult_4948B0(winningTeam *server.Team) {
 			adjustOpposingPlayer(&unit.TeamVal, unit.NetCode)
 		}
 	} else {
-		for dr := GetClient().Cli().Objs.FirstPlayerDrawable_45A000(); dr != nil; dr = dr.NextPlayerDrawable_45A010() {
-			adjustOpposingPlayer(&dr.TeamVal, dr.NetCode32)
+		for drawable := GetClient().Cli().Objs.FirstPlayerDrawable_45A000(); drawable != nil; drawable = drawable.NextPlayerDrawable_45A010() {
+			adjustOpposingPlayer(&drawable.TeamVal, drawable.NetCode32)
 		}
 	}
 }

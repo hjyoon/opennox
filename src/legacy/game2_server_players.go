@@ -15,7 +15,7 @@ var (
 	_ [C.sizeof_nox_gui_server_team_entry]byte                        = [unsafe.Sizeof(serverRosterTeamEntry{})]byte{}
 	_ [unsafe.Offsetof(C.nox_gui_server_team_entry{}.name)]byte       = [unsafe.Offsetof(serverRosterTeamEntry{}.teamName)]byte{}
 	_ [unsafe.Offsetof(C.nox_gui_server_team_entry{}.team_id)]byte    = [unsafe.Offsetof(serverRosterTeamEntry{}.teamID)]byte{}
-	_ [unsafe.Offsetof(C.nox_gui_server_team_entry{}.def_ind)]byte    = [unsafe.Offsetof(serverRosterTeamEntry{}.defaultTeamIndex)]byte{}
+	_ [unsafe.Offsetof(C.nox_gui_server_team_entry{}.def_ind)]byte    = [unsafe.Offsetof(serverRosterTeamEntry{}.teamColorIndex)]byte{}
 	_ [C.sizeof_nox_gui_server_player_entry]byte                      = [unsafe.Sizeof(serverRosterPlayerEntry{})]byte{}
 	_ [unsafe.Offsetof(C.nox_gui_server_player_entry{}.name)]byte     = [unsafe.Offsetof(serverRosterPlayerEntry{}.playerName)]byte{}
 	_ [unsafe.Offsetof(C.nox_gui_server_player_entry{}.net_code)]byte = [unsafe.Offsetof(serverRosterPlayerEntry{}.netCode)]byte{}

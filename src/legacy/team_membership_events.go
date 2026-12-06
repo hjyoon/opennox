@@ -16,12 +16,14 @@ func sendTeamMembershipPacket(packet []byte) {
 	Nox_xxx_netSendPacket_4E5030(159, packet, nil, 1, 1)
 }
 
-func teamObjectByNetCode418C80(code uint32) *server.ObjectTeam {
+// teamObjectByNetCode418C80 gets the membership after a full-width object
+// lookup. GAME.EXE PE32 file offset 0x018C80.
+func teamObjectByNetCode418C80(objectNetCode uint32) *server.ObjectTeam {
 	if noxflags.HasGame(noxflags.GameHost) {
-		if object := GetServer().S().ObjectFromNetCode4ECCB0(code); object != nil {
-			return &object.TeamVal
+		if unit := GetServer().S().ObjectFromNetCode4ECCB0(objectNetCode); unit != nil {
+			return &unit.TeamVal
 		}
-	} else if drawable := GetClient().Cli().Objs.ByNetCodeDynamic(int(int32(code))); drawable != nil {
+	} else if drawable := GetClient().Cli().Objs.ByNetCodeDynamic(int(int32(objectNetCode))); drawable != nil {
 		return &drawable.TeamVal
 	}
 	return nil

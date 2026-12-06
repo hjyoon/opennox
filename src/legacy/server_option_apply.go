@@ -21,24 +21,22 @@ func applySelectedMapRules_57A950(mapFilename string) bool {
 func finishServerOptionApply_459150() int8 {
 	draft := (*server.Settings2)(activeGameSettingsRecord_4165B0())
 	if draft.GameFlags&uint16(noxflags.GameModeCTF|noxflags.GameModeFlagBall) != 0 {
-		for i := uint8(GetServer().S().Teams.Count()); i < 2; i++ {
+		for existingTeamCount := uint8(GetServer().S().Teams.Count()); existingTeamCount < 2; existingTeamCount++ {
 			team := GetServer().S().Teams.Create(0)
-			which := byte(1)
-			if i != 0 {
-				which = 2
+			if team == nil {
+				continue
 			}
-			var source *uint16
-			var kind uint32
+			colorIndex := server.TeamColor(existingTeamCount + 1)
+			var teamName *uint16
+			var nameMode uint32
 			if privateChatTeamsEnabled_40A740() != 0 {
-				source = serverOptionsTextBuffer(1046564)
+				teamName = serverOptionsTextBuffer(1046564)
 			} else {
-				source = alloc.InternCString16(GetServer().S().Teams.TeamTitle(server.TeamColor(which)))
-				kind = 1
+				teamName = teamMaterialTitleWide_418C20(uint32(colorIndex))
+				nameMode = 1
 			}
-			if team != nil {
-				team.SetNameUTF16(source, kind)
-			}
-			team.SetDefaultIndex(which)
+			team.SetNameUTF16(teamName, nameMode)
+			team.ColorInd = colorIndex // GAME.EXE 004591B7 writes Team +0x38.
 			sendTeamDescriptor_4184D0(team)
 		}
 		noxflags.SetGamePlay(noxflags.GameplayUseTeams)

@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"encoding/binary"
-	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -42,13 +41,18 @@ func teamDescriptorHeader(team *server.Team, coopTeam func() bool) (header [team
 	if coopTeam() {
 		header[teamDescriptorJoinFlagsOffset] = teamDescriptorAutoJoinFlag
 	}
-	header[teamDescriptorNameLengthOffset] = byte(alloc.StrLen(team.NameUTF16()))
+	name := team.NameCodeUnits()
+	header[teamDescriptorNameLengthOffset] = byte(alloc.StrLenS(name[:]))
 	return header, len(header) + 2*int(header[teamDescriptorNameLengthOffset])
 }
 
 func writeTeamDescriptor(packet []byte, header [teamDescriptorHeaderSize]byte, team *server.Team) {
 	copy(packet, header[:])
-	copy(packet[len(header):], unsafe.Slice((*byte)(team.C()), len(packet)-len(header)))
+	name := team.NameCodeUnits()
+	nameField := packet[len(header):]
+	for i := range len(nameField) / 2 {
+		binary.LittleEndian.PutUint16(nameField[2*i:], name[i])
+	}
 }
 
 // GAME.EXE 004197C0 (PE32 file offset 0x197C0) sends one team description to a recipient.

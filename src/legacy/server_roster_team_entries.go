@@ -17,12 +17,12 @@ const (
 
 // GAME.EXE 0045724B allocates the 0x48-byte PE32 roster record.
 type serverRosterTeamEntry struct {
-	link             accessListNode416720 // PE32 +0x00, list head at 006D3A38.
-	teamName         [24]uint16           // PE32 +0x0C at 00457298.
-	teamID           uint32               // PE32 +0x3C at 00457276.
-	rowColorIndex    byte                 // PE32 +0x40 at 00457285.
-	_                [3]byte              // PE32 +0x41.
-	defaultTeamIndex uint32               // PE32 +0x44 at 0045727C.
+	link           accessListNode416720 // PE32 +0x00, list head at 006D3A38.
+	teamName       [24]uint16           // PE32 +0x0C at 00457298.
+	teamID         uint32               // PE32 +0x3C at 00457276.
+	rowColorIndex  byte                 // PE32 +0x40 at 00457285.
+	_              [3]byte              // PE32 +0x41.
+	teamColorIndex uint32               // PE32 +0x44. 0045727C copies the color from Team +0x38.
 }
 
 func serverRosterTeamByName_418A40(name *uint16) *server.Team {
@@ -42,7 +42,7 @@ func serverRosterTeamColor_457120(team *server.Team) byte {
 	if team == nil {
 		return 3
 	}
-	return memmap.Uint8(0x587000, serverRosterTeamColorTableOffset_5A67C8+8*uintptr(team.DefaultIndex()%10))
+	return memmap.Uint8(0x587000, serverRosterTeamColorTableOffset_5A67C8+8*uintptr(team.ColorInd%10))
 }
 
 func addServerRosterTeam_457230(name *uint16) uintptr {
@@ -62,7 +62,7 @@ func addServerRosterTeam_457230(name *uint16) uintptr {
 	if entry == nil {
 		return 0
 	}
-	entry.teamID, entry.defaultTeamIndex, entry.rowColorIndex = uint32(team.ID()), uint32(team.DefaultIndex()), serverRosterTeamColor_457120(team)
+	entry.teamID, entry.teamColorIndex, entry.rowColorIndex = uint32(team.ID()), uint32(team.ColorInd), serverRosterTeamColor_457120(team)
 	accessListNativeInit416720(&entry.link)
 	accessListNativeAppend416720(&serverRoster.teams, &entry.link)
 	copyLegacyWide(&entry.teamName[0], name)

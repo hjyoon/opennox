@@ -497,6 +497,55 @@
       "purpose": "the exact fifteen NOP bytes separating player status reporting at 00417630 from player respawn at 00417680"
     },
     {
+      "name": "resetTeamScores_417D00",
+      "address": "0x00417D00",
+      "size": 72,
+      "sha256": "178a0cac108fdab9ef15acbaf9a19b0c3d04e31e4e36ae8b25a6844b6422a765",
+      "purpose": "Clears the score of physical slots 1 through 16 and sends reset operation 9 when hosting. PE32 file offset 0x017D00."
+    },
+    {
+      "name": "publishTeamDescriptor_4184D0",
+      "address": "0x004184D0",
+      "size": 222,
+      "sha256": "fa6d8dd4a2dc9644f8608790f0f06fbca42ad0f85662a74dcd441907581109d3",
+      "purpose": "Publishes the roster row, then builds the variable-size MSG_TEAM_MSG descriptor with color from Team +0x38. PE32 file offset 0x0184D0."
+    },
+    {
+      "name": "initializeTeamSlot_4186D0",
+      "address": "0x004186D0",
+      "size": 204,
+      "sha256": "f405ded721f91eb59a415aa5af934f2dec63a4eed54409fc484f6bf8c7167382",
+      "purpose": "Creates a team in an unused physical slot. The initial material color and iteration slot are separate fields. PE32 file offset 0x0186D0."
+    },
+    {
+      "name": "findFreeTeamID_4187A0",
+      "address": "0x004187A0",
+      "size": 55,
+      "sha256": "c2fb3bfba1f13c5fe1f17b2d4b3e3b758e3e7f8ee654559278d03fa962cf2380",
+      "purpose": "Finds the first unused public ID from 1 through 16 in the active slots. PE32 file offset 0x0187A0."
+    },
+    {
+      "name": "findFreePhysicalTeamSlot_4187E0",
+      "address": "0x004187E0",
+      "size": 30,
+      "sha256": "c5fdb726b8d68cdf5ef2aed412735ac08f520d59df7e17231439bf238f43fe7e",
+      "purpose": "Searches the active words of team slots 1 through 16 for an empty physical slot. PE32 file offset 0x0187E0."
+    },
+    {
+      "name": "setTeamNameAndMode_418800",
+      "address": "0x00418800",
+      "size": 40,
+      "sha256": "13c60784b7d12a5d7a01b6a6c3fc603eda46abb5d17fd1ba39119440d09c3605",
+      "purpose": "Copies up to 20 UTF-16 code units, clears Team +0x28 and stores the name mode at +0x44. PE32 file offset 0x018800."
+    },
+    {
+      "name": "setTeamPrivateID_418830",
+      "address": "0x00418830",
+      "size": 16,
+      "sha256": "544a94f48527ba7f0f174684a4ef1701ee47e4e726362bbca259bb5016a06963",
+      "purpose": "Stores the complete private team ID at Team +0x3C. PE32 file offset 0x018830."
+    },
+    {
       "name": "lookupTeamByID_418AB0",
       "address": "0x00418AB0",
       "size": 40,
@@ -525,6 +574,34 @@
       "purpose": "Matches the complete material index against ten DWORD keys and returns the cached title or the localized NoTeam fallback. PE32 file offset 0x018C20."
     },
     {
+      "name": "lookupObjectTeamByNetCode_418C80",
+      "address": "0x00418C80",
+      "size": 65,
+      "sha256": "e06d9760adfecfbe0fff3521667b2ae314d57ed0344b2dd09b3b721642f73566",
+      "purpose": "Resolves a full-width object net code through server objects or dynamic client drawables and returns the membership field. PE32 file offset 0x018C80."
+    },
+    {
+      "name": "renameTeamAndRosterEntry_418CD0",
+      "address": "0x00418CD0",
+      "size": 116,
+      "sha256": "d9a00f6d2acbbebe557efecb682393b7ec5121309afcedf7ab3dea166e808bb8",
+      "purpose": "Updates the selected roster row and clears the name mode before copying the name and optionally publishing the rename. PE32 file offset 0x018CD0."
+    },
+    {
+      "name": "removeActiveTeams_419030",
+      "address": "0x00419030",
+      "size": 94,
+      "sha256": "bf2915d7d0fc5da2f639dc5c783d8c820d29521ccf96c9462ca5e1fe022fc8cf",
+      "purpose": "Clears the Use Teams bit and removes the active physical team slots in array order. PE32 file offset 0x019030."
+    },
+    {
+      "name": "applyTeamScore_419090",
+      "address": "0x00419090",
+      "size": 88,
+      "sha256": "da776c83c67e73730a70d7d5e47c9d4739365e424ff5a593882530246f251b71",
+      "purpose": "Writes the full score word at Team +0x34 before any publication of team message 8. PE32 file offset 0x019090."
+    },
+    {
       "name": "original_native_melee_532130_complete_419130",
       "address": "0x00419130",
       "size": 22,
@@ -551,6 +628,13 @@
       "size": 10,
       "sha256": "bde559b24d3a5302d82a4e56eb6f4b12d39057d100fd0ca81b337f5c1aa80cba",
       "purpose": "the exact ten NOP bytes separating team attachment from team removal at 00419570"
+    },
+    {
+      "name": "sendRosterTeamJoinRequest_419900",
+      "address": "0x00419900",
+      "size": 83,
+      "sha256": "5a475a9bee599e4c3ff786c92c62773a69b98bb74a8def0d551458b6bd5a82ad",
+      "purpose": "Sends operation 10 with the target team and low network-code word when the local member has another team. PE32 file offset 0x019900."
     },
     {
       "name": "nox_float2int_419A70",
@@ -2016,6 +2100,13 @@
       "purpose": "stores the full tick in 0069B810, the uint64 difference in the ring at 0069B608, and updates its cursor and count"
     },
     {
+      "name": "readClientConnected_43C700",
+      "address": "0x0043C700",
+      "size": 6,
+      "sha256": "40c420adafba0fb91c8e42ecc288338f2c72f6a38c7d2edc6206881ecaa351dc",
+      "purpose": "Reads the client connection state used by the MSG_TEAM_MSG operation arms. PE32 file offset 0x03C700."
+    },
+    {
       "name": "original_send_client_map_ready_43C9F0",
       "address": "0x0043C9F0",
       "size": 36,
@@ -2338,6 +2429,20 @@
       "purpose": "the contiguous PE32 server-player GUI cluster covering window and callback setup, two adjacent 12-byte list heads, player and team 72-byte records, draw and event handlers, local assignment, list mutation, color updates, the no-op 00457340 stub, team-ID remapping, and refresh through 004573AF"
     },
     {
+      "name": "serverRosterTeamColor_457120",
+      "address": "0x00457120",
+      "size": 25,
+      "sha256": "5c8aae2a29da695ba3c76605dbfbd179d8c4919a7f7e09473e48922203d6d59c",
+      "purpose": "Uses the material byte from Team +0x38 modulo ten to select the first byte of an eight-byte table entry. PE32 file offset 0x057120."
+    },
+    {
+      "name": "addServerRosterTeam_457230",
+      "address": "0x00457230",
+      "size": 273,
+      "sha256": "3d7302494def1bc870922fe9393ef0266867cf7ad156f4875b702b2ea66e2592",
+      "purpose": "Adds a 0x48-byte roster record containing the ID, material index, resolved color and UTF-16 name. PE32 file offset 0x057230."
+    },
+    {
       "name": "serverOptionModeTitle_4573C0",
       "address": "0x004573C0",
       "size": 76,
@@ -2532,6 +2637,13 @@
       "size": 215,
       "sha256": "fad885623686434d1d3c4ebda5796cc6164313b35cba4505bff078ebd25bc0de",
       "purpose": "Activation switch indices for control IDs 10119 through 10333. PE32 file offset 0x5906C."
+    },
+    {
+      "name": "createObjectiveTeamsBeforeApplyingOptions_459150",
+      "address": "0x00459150",
+      "size": 130,
+      "sha256": "7c4ff2e9dd8f803fd59333392531c331d02eda2ecd3392d0976499505017ec2e",
+      "purpose": "For FlagBall or CTF, creates the missing objective teams, names them, writes the material to Team +0x38 and publishes their descriptors before enabling Use Teams. PE32 file offset 0x059150."
     },
     {
       "name": "gui_server_options_tabs_4593B0_45964F",
@@ -4114,6 +4226,90 @@
       "size": 212,
       "sha256": "b08b8f0e919ba196b0d3280590a342318846abc996416338fdaa9d911a1f05cc",
       "purpose": "the exact MSG_FX_SMOKE_BLAST dispatcher block: lazily resolve Smoke and Puff, spawn and activate one Smoke at signed packet coordinates with Z 20, then spawn up to six randomly offset Puffs with Z 5 through 25, consume five bytes, and rejoin the packet loop"
+    },
+    {
+      "name": "receiveTeamMessage_492F3C",
+      "address": "0x00492F3C",
+      "size": 953,
+      "sha256": "8cb38ee85c833bb497989ac8b7ff9ac94ff5faa3cf429c37a968ba7c97324a03",
+      "purpose": "Client datagram branch dispatching MSG_TEAM_MSG through 00494690. The supported arms advance the datagram cursor by their original packet lengths. PE32 file offset 0x092F3C."
+    },
+    {
+      "name": "receiveTeamDescriptor_492F51",
+      "address": "0x00492F51",
+      "size": 303,
+      "sha256": "9639f7ff7e39df03dd5c0642f2c5407ab2c29f00f936f25e25bfeebe833fdc0c",
+      "purpose": "Reads the UTF-16 payload and full team ID, updates the score and private key, writes the material byte at Team +0x38 and processes optional local membership. PE32 file offset 0x092F51."
+    },
+    {
+      "name": "receiveTeamMemberAnnouncement_493080",
+      "address": "0x00493080",
+      "size": 158,
+      "sha256": "c26bd2def9cd984af8c3a14426517521ce30d196d623ac312e0b839eeff179c2",
+      "purpose": "Separates the drawable namespace bit from its lookup code, then uses the full team field to attach the drawable and update the roster. PE32 file offset 0x093080."
+    },
+    {
+      "name": "receiveTeamMemberRemoval_49311E",
+      "address": "0x0049311E",
+      "size": 57,
+      "sha256": "23d80251ae5b6a88cb491f3cd4d45ad3412a7d2fe3acbf1117be49b9a8f39069",
+      "purpose": "Resolves the full object code, detaches the member and removes its team color from the roster row. PE32 file offset 0x09311E."
+    },
+    {
+      "name": "receiveTeamMemberMove_493157",
+      "address": "0x00493157",
+      "size": 100,
+      "sha256": "bfdb4056b32980459d2fe7c2691affcde11ba06128ed42f8b832448e3c72892f",
+      "purpose": "Reads the 16-bit object code and full team ID before changing the member and its roster color. PE32 file offset 0x093157."
+    },
+    {
+      "name": "receiveTeamRename_4931BB",
+      "address": "0x004931BB",
+      "size": 46,
+      "sha256": "9a38e6a696b5565b783f69f4830a0ecfbcaad348f01084d755f50bf1cbd01235",
+      "purpose": "Resolves the full team ID and supplies the 40-byte UTF-16 name field to the rename routine. PE32 file offset 0x0931BB."
+    },
+    {
+      "name": "receiveClearTeamMembers_4931E9",
+      "address": "0x004931E9",
+      "size": 42,
+      "sha256": "dee9e05fb3ea633e179db55d12278936b0cec6d724b5db6c1eee5867885a5112",
+      "purpose": "Resolves the full team ID and clears that team's player memberships. PE32 file offset 0x0931E9."
+    },
+    {
+      "name": "receiveTeamRemoval_493213",
+      "address": "0x00493213",
+      "size": 73,
+      "sha256": "e9aceca5bc0404f8f5d852dac339d44004f0b6c1b997bf7dbb192457459ca8c0",
+      "purpose": "Copies the existing name before removing the matching team and its roster entry. PE32 file offset 0x093213."
+    },
+    {
+      "name": "receiveAllTeamsRemoval_49325C",
+      "address": "0x0049325C",
+      "size": 32,
+      "sha256": "a3f50e64872da2786a52ff596eed2c2c2174d23ea107f49242f8a2adbf708ca6",
+      "purpose": "Removes active teams and then resets the roster. PE32 file offset 0x09325C."
+    },
+    {
+      "name": "receiveTeamScore_49327C",
+      "address": "0x0049327C",
+      "size": 54,
+      "sha256": "32f7f1d9032abc5e4934ff979cba5fd1ce66bbc290cfc51e827e2d97c491d095",
+      "purpose": "Resolves the full team ID and forwards the score word. PE32 file offset 0x09327C."
+    },
+    {
+      "name": "receiveTeamScoresReset_4932B2",
+      "address": "0x004932B2",
+      "size": 22,
+      "sha256": "2bb1a2d511b2a9dc5087960b1191a6d0aaac935d84d62fea1c7aa9d770667040",
+      "purpose": "Resets the team scores and consumes the two-byte packet. PE32 file offset 0x0932B2."
+    },
+    {
+      "name": "receiveTeamMemberHealth_4932C8",
+      "address": "0x004932C8",
+      "size": 45,
+      "sha256": "44560cca111705e1d39f14f3984aa6d816ce10b734f30b77e658386d4631824a",
+      "purpose": "Looks up a player by the unsigned 16-bit code and writes the reported health byte at Player +0x8EA. PE32 file offset 0x0932C8."
     },
     {
       "name": "receiveInterestingObjectMarker_493326",
@@ -25459,6 +25655,20 @@
       "purpose": "the exact eight NOP bytes separating client wire-unit-code encoding from high-bit clearing at 00578B30"
     },
     {
+      "name": "clearObjectCodeNamespaceBit_578B30",
+      "address": "0x00578B30",
+      "size": 8,
+      "sha256": "39989b7e46b98baff01dc09fb9092fe8656651eca3608d19f95cc0e2379342a6",
+      "purpose": "Clears bit 15 of the object code used for sprite lookup. PE32 file offset 0x178B30."
+    },
+    {
+      "name": "testObjectCodeNamespaceBit_578B70",
+      "address": "0x00578B70",
+      "size": 11,
+      "sha256": "88c94c215e034b32bf1be60b59ec55d709ac6f6e7de9a3298ee127fe7c490b84",
+      "purpose": "Returns bit 15 to select static or dynamic drawable lookup. PE32 file offset 0x178B70."
+    },
+    {
       "name": "nox_xxx_waypointNext_579870",
       "address": "0x00579870",
       "size": 18,
@@ -29484,6 +29694,13 @@
       "size": 37,
       "sha256": "db98de995c595a641057c0d72fa2952416f6e67eb5acd7d0f114cbb907b95235",
       "purpose": "the exact NUL-terminated GUIBrief.c source-file C string passed with line 1756 to the Quest start briefing text lookup at 00450A80"
+    },
+    {
+      "name": "serverRosterTeamColorTable_5A67C8",
+      "address": "0x005A67C8",
+      "size": 80,
+      "sha256": "545967102d1eda1bca498e242cc50cb3af6ea1e1c960d2721b5d13c2fd6bbdf0",
+      "purpose": "Ten eight-byte roster entries selected by the team's material color. The first byte is passed to the roster list. PE32 file offset 0x1A67C8."
     },
     {
       "name": "serverOptionModeChoices_5A6A80",
@@ -34153,6 +34370,14 @@
       "size": 6,
       "sha256": "b999e7482a52eaa0da2171017a33431f61ab1f6c5c3785ebd37997d379460549",
       "purpose": "Unchanged original Mimic NUL literal passed by534840 to actual4E3AA0; dictionary4E3830 is the sole declared boundary."
+    },
+    {
+      "name": "clientTeamMessageDispatch_494690",
+      "address": "0x00494690",
+      "size": 52,
+      "sha256": "bfedbd814dff23ecebbb6e8f7ae6b40a8379fefdf7d479ff8d1047da57220458",
+      "purpose": "Thirteen MSG_TEAM_MSG jump targets within the client datagram dispatcher. Slots 10 and 11 do not have client handlers. PE32 file offset 0x094690.",
+      "executable_section": true
     },
     {
       "name": "clientInformDispatch_4CA4D8",

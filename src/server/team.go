@@ -610,8 +610,10 @@ func (t *Team) C() unsafe.Pointer {
 	return unsafe.Pointer(t)
 }
 
+// DefaultIndex returns the physical team slot stored at PE32 +0x3A.
 func (t *Team) DefaultIndex() byte { return t.slotIndex }
 
+// SetDefaultIndex sets the physical team slot used by the team iterator.
 func (t *Team) SetDefaultIndex(slotIndex byte) { t.slotIndex = slotIndex }
 
 func (t *Team) Name() string {
@@ -622,6 +624,9 @@ func (t *Team) Name() string {
 func (t *Team) NameUTF16() *uint16 {
 	return &t.name[0]
 }
+
+// NameCodeUnits copies the PE32 name field along with its reserved final word.
+func (t *Team) NameCodeUnits() [22]uint16 { return t.name }
 
 // SetNameUTF16 updates the first 21 words and the mode in the original record.
 func (t *Team) SetNameUTF16(source *uint16, mode uint32) {

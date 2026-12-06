@@ -11,7 +11,6 @@ import (
 	"github.com/opennox/noxscript/ns/v4/enchant"
 	nsp "github.com/opennox/noxscript/ns/v4/spell"
 
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -222,13 +221,7 @@ func (g nsObjGroup) AwardSpell(sp nsp.Spell) {
 		return
 	}
 	g.EachObject(true, func(it ns4.Obj) bool {
-		// TODO: why it.AwardSpell is different?
-		val := 0
-		obj := server.ToObject(it.(server.Obj))
-		if noxflags.HasGame(noxflags.GameModeCoop) && it.Class().Has(object.ClassPlayer) && obj.UpdateDataPlayer().Player.SpellLvl[spl] == 0 {
-			val = 1
-		}
-		legacy.GrantPlayerSpell_4FB550(obj, spl, 1, val, 0)
+		g.s.awardSpellToGroupMember_513280(server.ToObject(it.(server.Obj)), spl)
 		return true
 	})
 }

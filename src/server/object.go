@@ -583,9 +583,9 @@ type Object struct {
 	CollisionBoundsMax    types.Pointf              `json:"CollideP2"` // PE32 +0xF0. Maximum world X and Y read by the rectangle query at 00517D32 and 00517D51.
 	RectVisitGenerations  [maxRectQueryDepth]uint32 // PE32 +0xF8. GAME.EXE 00517D1D marks this object visited at the active query depth.
 	legacyMapIndex        [21]uint32                // PE32 +0x100. Position/overlap nodes and their count are owned by serverMap.
-	Buffs                 uint32                    // 85, 340
-	BuffsDur              [32]uint16                // 86, 344
-	BuffsPower            [32]uint8                 // 102, 408
+	Buffs                 uint32                    // PE32 +0x154. GAME.EXE 004FF50B loads the active enchantment bits.
+	BuffsDur              [32]uint16                // PE32 +0x158. GAME.EXE 004FF4FC stores each duration in frames.
+	BuffsPower            [32]uint8                 // PE32 +0x198. GAME.EXE 004FF504 stores each enchantment's power.
 	EquipmentEnchantFlags uint32                    // PE32 offset 440. Equipment modifier flags reported at 004D884D.
 	ObjNext               *Object                   // PE32 +0x1BC. Successor in the current world or pending list.
 	ObjPrev               *Object                   // PE32 +0x1C0. Predecessor in the current world or pending list.

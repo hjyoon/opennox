@@ -6,6 +6,8 @@ import (
 	"github.com/opennox/libs/spell"
 )
 
+// ParseEnchant uses the exact case-sensitive names from GAME.EXE 00596F24.
+// The name lookup at 00424880 starts at PE32 file offset 0x024880.
 func ParseEnchant(name string) (EnchantID, bool) {
 	v, ok := enchantByName[name]
 	return v, ok

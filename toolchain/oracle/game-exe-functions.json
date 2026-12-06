@@ -1295,11 +1295,25 @@
       "purpose": "version-3 floor codec: fixed128 tile scans, row-major four-DWORD header, flag/count bytes, 16-byte scalar nodes, selected-region parity and original row coordinates"
     },
     {
+      "name": "findSpellIDByName_4243F0",
+      "address": "0x004243F0",
+      "size": 97,
+      "sha256": "1ed2685f1bfd5335a3b9c78867f43ff74b77fa53342a134c702b30947a8ae8c4",
+      "purpose": "Compares NUL-terminated names case-sensitively in the 00596FA8 table and returns zero for an unknown name. PE32 file offset 0x0243F0."
+    },
+    {
       "name": "original_native_melee_532130_complete_424800",
       "address": "0x00424800",
       "size": 22,
       "sha256": "d3b720a50d8b2fe83fe58806a928dec58c4d6eed34596ab3365390dd6d508394",
       "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 22 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+    },
+    {
+      "name": "findEnchantIDByName_424880",
+      "address": "0x00424880",
+      "size": 106,
+      "sha256": "1b34e9e5ab4214a40ca31d93ae35b147b28c6f5d238f2b36416b8e82c8d40a37",
+      "purpose": "Compares NUL-terminated names case-sensitively in the 00596F24 table and returns minus one for an unknown name. PE32 file offset 0x024880."
     },
     {
       "name": "original_native_melee_532130_complete_424920",
@@ -21812,11 +21826,67 @@
       "purpose": "Passes the raw waypoint index and converted speed by context to the 00502670 object-group walk. PE32 file offset 0x113160."
     },
     {
+      "name": "awardScriptSpell_5131C0",
+      "address": "0x005131C0",
+      "size": 109,
+      "sha256": "5e12a2ecc71241cfc35b841f19aa840fcabf01c62d56f0b54dbe58daab2594c6",
+      "purpose": "Resolves the spell name before the target and pushes the result from 004FB550. PE32 file offset 0x1131C0."
+    },
+    {
+      "name": "awardScriptGroupSpell_513230",
+      "address": "0x00513230",
+      "size": 77,
+      "sha256": "e5443f51afbb2c08f99debd701a6ae31362f2d4e3fe8ca871cd9fcc0c7f7303e",
+      "purpose": "Resolves the spell name once and applies callback 00513280 to raw object-group leaves. PE32 file offset 0x113230."
+    },
+    {
+      "name": "awardSpellToGroupMember_513280",
+      "address": "0x00513280",
+      "size": 87,
+      "sha256": "788a8d1c6f6963887a7468d2674f711866b47e8626f6b846369dd8be0aa80b27",
+      "purpose": "Uses the shop-award flag for a player's first grant in co-op and calls 004FB550 for the member. PE32 file offset 0x113280."
+    },
+    {
+      "name": "enchantScriptObject_5132E0",
+      "address": "0x005132E0",
+      "size": 166,
+      "sha256": "624a3fdaf79aee2ab66de68bb1fdc4386f92f501b6d4594f5a4c4957b30e9437",
+      "purpose": "Resolves the named enchantment and target, computes the signed duration word, and calls 00513390. PE32 file offset 0x1132E0."
+    },
+    {
+      "name": "scriptEnchantFrames_51335E",
+      "address": "0x0051335E",
+      "size": 17,
+      "sha256": "e643f9917d265e8f519c39f7ac9391df25c1419a307fe022b5da93a66c1bd7b2",
+      "purpose": "Multiplies the unsigned tick rate by binary32 seconds and retains the low dword of the x87 signed-qword conversion. PE32 file offset 0x11335E."
+    },
+    {
+      "name": "applyScriptEnchant_513390",
+      "address": "0x00513390",
+      "size": 27,
+      "sha256": "f0925faf3d8a0cb88f71acc7b9fc3dde07522ef67567a1d9f02b9073ae4689f1",
+      "purpose": "Dispatches buff application at 004FF380 with the enchantment ID, converted duration, and power five. PE32 file offset 0x113390."
+    },
+    {
       "name": "nox_xxx_buffApplyTo_4FF380_call_5133A2",
       "address": "0x005133A2",
       "size": 5,
       "sha256": "48cbc1627eccfe0bcadc561a003cfae440830bc9109ea54f4fb80a4e6e2a6506",
       "purpose": "the exact decoded direct rel32 call at 005133A2 targeting buff application at 004FF380"
+    },
+    {
+      "name": "enchantScriptGroup_5133B0",
+      "address": "0x005133B0",
+      "size": 165,
+      "sha256": "6387e0694d10e6517e1561ed0a951abf72c208c1ebe98a523255b057cf205f60",
+      "purpose": "Resolves the enchantment and computes the duration once before visiting raw object-group leaves. PE32 file offset 0x1133B0."
+    },
+    {
+      "name": "groupEnchantFrames_51341D",
+      "address": "0x0051341D",
+      "size": 17,
+      "sha256": "750fcb1738b9257eba9908a1a5fd528f1d0ede1ec3b15bf31ea7bd8252b3a244",
+      "purpose": "Repeats the x87 duration calculation for the entire group before traversing its members. PE32 file offset 0x11341D."
     },
     {
       "name": "lookupObjectHandle_513490",
@@ -32461,6 +32531,20 @@
       "purpose": "Prefix strings, separators and scanf patterns used by the class, flag, subclass and extent parsers. PE32 file offset 0x196C24."
     },
     {
+      "name": "enchantNameTable_596F24",
+      "address": "0x00596F24",
+      "size": 132,
+      "sha256": "b877a66de939fef0c5b956ab12eda76f9760ac0c524ccd3ea934915e985a1f64",
+      "purpose": "Thirty-two original enchantment-name pointers followed by a null sentinel. PE32 file offset 0x196F24."
+    },
+    {
+      "name": "spellNameTable_596FA8",
+      "address": "0x00596FA8",
+      "size": 552,
+      "sha256": "69540136c57312f4db59a1a470d7155dda7c3a7be6b1ef793f5ca9f69339db39",
+      "purpose": "One hundred thirty-seven spell-name pointers, including slot zero, followed by a null sentinel. PE32 file offset 0x196FA8."
+    },
+    {
       "name": "mapSectionTransfersBeforeFloorMap_598218",
       "address": "0x00598218",
       "size": 16,
@@ -35756,6 +35840,34 @@
       "size": 4,
       "sha256": "714f9ae5257ef20d07a1cfa813c4b2af3a9013c31a74091b157e301f13b63fbe",
       "purpose": "Classic builtin slot 54 points to 00513160. PE32 file offset 0x1C3164."
+    },
+    {
+      "name": "awardScriptSpellBuiltinPointer_5C3168",
+      "address": "0x005C3168",
+      "size": 4,
+      "sha256": "5c0673b55c448596b5117a81e1c483c3c7d8ce0ed6e41d30c7cb4d40043c1d1b",
+      "purpose": "Classic builtin slot 55 points to 005131C0. PE32 file offset 0x1C3168."
+    },
+    {
+      "name": "awardScriptGroupSpellBuiltinPointer_5C316C",
+      "address": "0x005C316C",
+      "size": 4,
+      "sha256": "64695bbe0696126d9137162524ff9d2e677dcfb630e5978f45ddd850eee1824a",
+      "purpose": "Classic builtin slot 56 points to 00513230. PE32 file offset 0x1C316C."
+    },
+    {
+      "name": "enchantScriptObjectBuiltinPointer_5C3170",
+      "address": "0x005C3170",
+      "size": 4,
+      "sha256": "c0874da8dd899c3ddf242eec7920793b6858bb542925fc2042b66e2b60fee26a",
+      "purpose": "Classic builtin slot 57 points to 005132E0. PE32 file offset 0x1C3170."
+    },
+    {
+      "name": "enchantScriptGroupBuiltinPointer_5C3174",
+      "address": "0x005C3174",
+      "size": 4,
+      "sha256": "f57427017b130cf554e5b2015080149548d1fc0484a3cacd25c2b65e98eb1893",
+      "purpose": "Classic builtin slot 58 points to 005133B0. PE32 file offset 0x1C3174."
     },
     {
       "name": "objectBuiltinDispatchEntry_5C317C",

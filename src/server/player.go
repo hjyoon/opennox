@@ -756,7 +756,7 @@ type Player struct {
 	_                          [3]byte
 	ObserverMovePressed        uint32      // PE32 offset 3688. Forward input in the current follow-camera batch, set at 004E66A6.
 	ObserverMoveWasPressed     uint32      // PE32 offset 3692. Forward input from the previous processed batch, stored at 004E67EA.
-	SpellLvl                   [137]uint32 // 3696
+	SpellLvl                   [137]uint32 // PE32 +0xE70. GAME.EXE 005132B2 reads the player's spell level before a group award.
 	BeastScrollLvl             [41]uint32  // 4244
 	chapterLossSeen            [11]uint32
 	PeerUpdateFrames           [32]uint32   `json:"-"` // PE32 +0x1164. 00518CDB stores the frame by reported player slot.

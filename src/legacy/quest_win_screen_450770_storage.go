@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -30,7 +31,7 @@ func questWinRows450770() *[6]questWinRow450770 {
 func questWinSortRows450770(count int) {
 	// The original swaps whole records, including any native trailing padding.
 	rows := (*[6]questWinRowBytes450770)(unsafe.Pointer(questWinRows450770()))
-	sortLegacyQsort(rows[:count], questWinCompareRows450960)
+	legacycrt.Sort_56624F(rows[:count], questWinCompareRows450960)
 }
 
 func questWinCompareRows450960(a, b *questWinRowBytes450770) int {

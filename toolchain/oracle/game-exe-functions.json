@@ -2555,6 +2555,55 @@
       "purpose": "For a nonzero item weight, resolves the name or description using the default localized key for each missing string. PE32 file offset 0x04CB00."
     },
     {
+      "name": "resetThingNameBuckets_44CCA0",
+      "address": "0x0044CCA0",
+      "size": 41,
+      "sha256": "72e7e74075e9858ec72a8da1cbaa2290688faef4b1f4fed0390313452fe77243",
+      "purpose": "Clears all twenty-seven name bucket counts, insertion positions and row pointers. PE32 file offset 0x04CCA0."
+    },
+    {
+      "name": "allocateThingNameBuckets_44CCD0",
+      "address": "0x0044CCD0",
+      "size": 61,
+      "sha256": "be315e407d93bfacc4148332a6a605af462abb535eceac8220e6e27fdbc54659",
+      "purpose": "Allocates each name bucket using its count and the eight-byte PE32 row stride. PE32 file offset 0x04CCD0."
+    },
+    {
+      "name": "countThingNameInBucket_44CD10",
+      "address": "0x0044CD10",
+      "size": 29,
+      "sha256": "fc3cbf7750c8625a047539ffa0d703e8c9e3f54b5577d992832ab8827bc1675b",
+      "purpose": "Classifies the type name and increases the associated name bucket count. PE32 file offset 0x04CD10."
+    },
+    {
+      "name": "thingNameBucket_44CD30",
+      "address": "0x0044CD30",
+      "size": 45,
+      "sha256": "dc029e3658127932694954a5378e56fadac325ccbf310dd37552bfbf187a5cf7",
+      "purpose": "Selects a bucket from the first ASCII letter or the shared bucket for other initial bytes. PE32 file offset 0x04CD30."
+    },
+    {
+      "name": "appendThingNameBucketEntry_44CD60",
+      "address": "0x0044CD60",
+      "size": 78,
+      "sha256": "3a3934210665f2a2e184180aeb6ff8781132fa83323333e56e9a0adaab31ca91",
+      "purpose": "Stores the type pointer and archive index at the next slot of the allocated bucket. PE32 file offset 0x04CD60."
+    },
+    {
+      "name": "sortThingNameBuckets_44CDB0",
+      "address": "0x0044CDB0",
+      "size": 47,
+      "sha256": "de99cbab82c0871c27d14042e3947f985d97e75c2b0b0d9c2e63d59545a5ff05",
+      "purpose": "Sorts each nontrivial bucket using the original CRT ordering for equal names. PE32 file offset 0x04CDB0."
+    },
+    {
+      "name": "compareThingNameBucketEntries_44CDE0",
+      "address": "0x0044CDE0",
+      "size": 27,
+      "sha256": "abb08946fcd37d6157b6e8d2c93485776bab46247ff0ee89189a6153e03de827",
+      "purpose": "Compares the names of two type rows using the original case-insensitive string comparison. PE32 file offset 0x04CDE0."
+    },
+    {
       "name": "parseThingAttributes_44CE00",
       "address": "0x0044CE00",
       "size": 235,
@@ -2567,6 +2616,41 @@
       "size": 150,
       "sha256": "417d808f6120ac5a120ff9923af6afa9070f1b4472467abdbbf8453c30a971fa",
       "purpose": "Tokenizes the attribute name using whitespace. For a registered name, tokenizes the remainder on equals and copies from the second byte of the value token. PE32 file offset 0x04CE35."
+    },
+    {
+      "name": "thingNameByIndex_44CEF0",
+      "address": "0x0044CEF0",
+      "size": 32,
+      "sha256": "4ab33e2d397b146979d39e85b5336df134c39134f5cd2a268a07ad4d5cce7f0c",
+      "purpose": "Reads the name of a client type by index from the table at 0069F224. PE32 file offset 0x04CEF0."
+    },
+    {
+      "name": "clientThingByIndex_44CF10",
+      "address": "0x0044CF10",
+      "size": 30,
+      "sha256": "e3e6dc4940dea780ddf4191a0a92b12c31d2fe2f6ba8c252823f14df9ae0d50d",
+      "purpose": "Checks the client type index against the stored count before indexing the original type table. PE32 file offset 0x04CF10."
+    },
+    {
+      "name": "clientThingIndexByName_44CFD0",
+      "address": "0x0044CFD0",
+      "size": 75,
+      "sha256": "aa3b2df3554c5fd2a94a42e9a30ba1f06e0fa7a54a3bc219abb351fcf64ff072",
+      "purpose": "Searches the sorted bucket for a client type name and returns the selected archive index. PE32 file offset 0x04CFD0."
+    },
+    {
+      "name": "compareThingQueryWithBucketEntry_44D020",
+      "address": "0x0044D020",
+      "size": 23,
+      "sha256": "6f0928caaaa07ac4a5e6641f5289af67ba4e76432a6994df9d2896793e73e3a6",
+      "purpose": "Compares the query with an entry name using the original case-insensitive string comparison. PE32 file offset 0x04D020."
+    },
+    {
+      "name": "clientThingByName_44D340",
+      "address": "0x0044D340",
+      "size": 70,
+      "sha256": "2390e1e4d6212ac868e697012fdab76132ef54b6775f72587cbeb60c5d269c27",
+      "purpose": "Searches the original bucket and returns the type pointer from the matching row. PE32 file offset 0x04D340."
     },
     {
       "name": "sub_44E110",
@@ -27130,6 +27214,20 @@
       "size": 37,
       "sha256": "f99f7f2e1f82d316e97935cfa2609fac9456e62a80aee9256a381f843031b294",
       "purpose": "Copy UTF-16 code units through the terminating zero and return the destination pointer. PE32 file offset 0x165CA3."
+    },
+    {
+      "name": "sort_56624F",
+      "address": "0x0056624F",
+      "size": 462,
+      "sha256": "4877db96dc3695decb9416d6414e8c63fd81de6b412f459a13e4ed5113790bf9",
+      "purpose": "Sorts fixed-width rows, including the partition threshold, short sort and swap ordering for equal records. PE32 file offset 0x16624F."
+    },
+    {
+      "name": "findThingNameInBucket_56641D",
+      "address": "0x0056641D",
+      "size": 140,
+      "sha256": "c38e4f763ca04033cae65eb55f9ef305c9c7af1cec7e720f6bfdcffaa62a5ff7",
+      "purpose": "Searches fixed-width rows beginning at the lower midpoint for an even count and returns immediately at an equal row. PE32 file offset 0x16641D."
     },
     {
       "name": "original_complete_player_stat_wcslen_56688d",

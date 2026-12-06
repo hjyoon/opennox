@@ -7,6 +7,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const (
@@ -74,7 +75,7 @@ func memDumpAggregate413E30(table []byte, head *memDumpNode413E30) int {
 		binary.LittleEndian.PutUint32(table[off:], binary.LittleEndian.Uint32(table[off:])+node.Count)
 	}
 	records := unsafe.Slice((*[memDumpRowSize413E30]byte)(unsafe.Pointer(unsafe.SliceData(table))), count)
-	sortLegacyQsort(records, func(left, right *[memDumpRowSize413E30]byte) int {
+	legacycrt.Sort_56624F(records, func(left, right *[memDumpRowSize413E30]byte) int {
 		return int(compareMemDumpCounts_413F60(unsafe.Pointer(left), unsafe.Pointer(right)))
 	})
 	runtime.KeepAlive(head)

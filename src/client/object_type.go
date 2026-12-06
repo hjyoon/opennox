@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"unsafe"
 
 	"github.com/opennox/libs/log"
@@ -27,12 +28,14 @@ var (
 type ThingFieldFunc func(typ *ObjectType, file *binfile.MemFile, value string, scratch []byte) error
 
 type clientObjTypes struct {
-	highAddresses bool
-	sm            *strman.StringManager
-	first         *ObjectType
-	byInd         []*ObjectType
-	byID          map[string]*ObjectType
-	localized     map[*ObjectType]objectTypeTextIDs
+	highAddresses          bool
+	sm                     *strman.StringManager
+	first                  *ObjectType
+	byInd                  []*ObjectType
+	byName                 map[string]*ObjectType
+	duplicateNames         map[string]struct{}
+	resolvedDuplicateNames atomic.Pointer[map[string]*ObjectType]
+	localized              map[*ObjectType]objectTypeTextIDs
 }
 
 type objectTypeTextIDs struct {
@@ -91,17 +94,16 @@ func (c *clientObjTypes) TypesCnt() int {
 	return len(c.byInd)
 }
 
-func (c *clientObjTypes) TypeByID(id string) *ObjectType {
-	return c.byID[strings.ToLower(id)]
-}
-
-func (c *clientObjTypes) TypeByInd(i int) *ObjectType {
-	if i < 1 || i >= len(c.byInd) {
+// TypeByInd reads the index assigned as the archive is loaded. GAME.EXE
+// 0044CF10 uses the type table at 0069F224 and the count at 0069F228.
+func (c *clientObjTypes) TypeByInd(index int) *ObjectType {
+	if index < 1 || index >= len(c.byInd) {
 		return nil
 	}
-	return c.byInd[i]
+	return c.byInd[index]
 }
 
+// IndByID returns the selected type index, as GAME.EXE 0044CFD0 does.
 func (c *clientObjTypes) IndByID(id string) int {
 	return c.TypeByID(id).Index()
 }
@@ -180,7 +182,7 @@ func (c *clientObjTypes) ReadType(file *binfile.MemFile, scratch []byte) error {
 	parseThingAttributes_44CE00(typ, file, scratch)
 	typ.ObjNext = c.first
 	c.first = typ
-	c.byID[strings.ToLower(id)] = typ
+	c.indexTypeName(typ, id)
 	// GAME.EXE 0044CB00 applies these fallback keys only to weighted types.
 	if typ.Weight != 0 {
 		if typ.PrettyName == nil {
@@ -209,7 +211,9 @@ func (c *clientObjTypes) Nox_things_free_44C580_B() {
 	})
 	c.first = nil
 	c.byInd = []*ObjectType{nil}
-	c.byID = make(map[string]*ObjectType)
+	c.byName = make(map[string]*ObjectType)
+	c.duplicateNames = nil
+	c.resolvedDuplicateNames.Store(nil)
 }
 
 type ObjectType struct {

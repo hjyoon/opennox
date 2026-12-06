@@ -4,6 +4,8 @@ import (
 	"cmp"
 	"slices"
 	"testing"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 func TestSortBookEntriesKeepsOriginalTiesAndMissingTitles(t *testing.T) {
@@ -27,7 +29,7 @@ func TestSortBookEntriesKeepsOriginalTiesAndMissingTitles(t *testing.T) {
 			}
 			book[len(entries)] = canary
 			comparisons := 0
-			sortLegacyQsort(entries, func(a, b *uint32) int {
+			legacycrt.Sort_56624F(entries, func(a, b *uint32) int {
 				comparisons++
 				left, right := test.keys[*a], test.keys[*b]
 				if left < 0 || right < 0 {

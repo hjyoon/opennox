@@ -8,6 +8,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -139,7 +140,7 @@ func sortBookEntries(class int32) int32 {
 	}
 	n := *count - min(*count, state.hiddenEntryCount)
 	*game2BookU(1046940) = n/perPage + 1
-	sortLegacyQsort(unsafe.Slice(game2BookU(1046960), int(n)), func(left, right *uint32) int {
+	legacycrt.Sort_56624F(unsafe.Slice(game2BookU(1046960), int(n)), func(left, right *uint32) int {
 		return compareBookEntries(*left, *right)
 	})
 	return found

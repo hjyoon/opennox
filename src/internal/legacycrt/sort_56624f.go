@@ -1,8 +1,8 @@
-package legacy
+package legacycrt
 
-// sortLegacyQsort follows GAME.EXE's qsort at 0056624F, including its order of
+// Sort_56624F follows GAME.EXE's qsort at 0056624F, including its order of
 // comparisons and swaps when records compare equal.
-func sortLegacyQsort[T any](entries []T, compare func(*T, *T) int) {
+func Sort_56624F[T any](entries []T, compare func(*T, *T) int) {
 	for len(entries) > 8 {
 		middle := len(entries) / 2
 		entries[0], entries[middle] = entries[middle], entries[0]
@@ -28,7 +28,7 @@ func sortLegacyQsort[T any](entries []T, compare func(*T, *T) int) {
 		if len(lower) >= len(upper) {
 			lower, upper = upper, lower
 		}
-		sortLegacyQsort(lower, compare)
+		Sort_56624F(lower, compare)
 		entries = upper
 	}
 	for end := len(entries) - 1; end > 0; end-- {

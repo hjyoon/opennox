@@ -13,14 +13,20 @@ import (
 type nox_thing = C.nox_thing
 
 //export nox_xxx_getTTByNameSpriteMB_44CFC0
-func nox_xxx_getTTByNameSpriteMB_44CFC0(cstr *C.nox_cgo_const_char) int32 {
-	id := GoString(cstr)
+func nox_xxx_getTTByNameSpriteMB_44CFC0(name *C.nox_cgo_const_char) int32 {
+	if name == nil {
+		return 0
+	}
+	id := GoString(name)
 	return int32(GetClient().Cli().Things.IndByID(id))
 }
 
 //export sub_44D330
-func sub_44D330(cstr *C.char) *nox_thing {
-	id := GoString(cstr)
+func sub_44D330(name *C.char) *nox_thing {
+	if name == nil {
+		return nil
+	}
+	id := GoString(name)
 	return (*C.nox_thing)(GetClient().Cli().Things.TypeByID(id).C())
 }
 

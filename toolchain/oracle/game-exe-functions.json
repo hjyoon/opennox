@@ -22176,6 +22176,27 @@
       "purpose": "Loads the popped binary32 in x87, stores a binary64 argument, formats it with the CRT %f, and pushes the registered narrow string index. PE32 file offset 0x112ED0."
     },
     {
+      "name": "createScriptObjectAtWaypoint_512F10",
+      "address": "0x00512F10",
+      "size": 105,
+      "sha256": "0433e0f8054822b8af94222cd15897a620df642089939a87ebecb4f08df2f0a7",
+      "purpose": "Consumes the waypoint ID and type string slot before looking up a published waypoint. Returns with no pushed word for a missing waypoint, or pushes zero if the archive type allocation fails. PE32 file offset 0x112F10."
+    },
+    {
+      "name": "allocateScriptObjectByTypeSlot_512F2F",
+      "address": "0x00512F2F",
+      "size": 36,
+      "sha256": "9ce27b6c4123756f959b2061334dd25633ea5a02a0ae4d21d6a0275ef29316d5",
+      "purpose": "Loads the C type name from the classic narrow string table at 0097BB40 and calls the named object allocator. Pushes zero on an allocation miss. PE32 file offset 0x112F2F."
+    },
+    {
+      "name": "placeNewScriptObjectAtWaypoint_512F53",
+      "address": "0x00512F53",
+      "size": 33,
+      "sha256": "842b8991789b85b8df67d054df8255f98e99cc334b09014a2b4867f9031b494c",
+      "purpose": "Passes the waypoint X and Y words at PE32 +0x08 and +0x0C to the object placement routine, with zero owner and options. Then pushes the created object's script ID from PE32 +0x2C. PE32 file offset 0x112F53."
+    },
+    {
       "name": "nsDamage_512F80",
       "address": "0x00512F80",
       "size": 90,
@@ -37233,6 +37254,13 @@
       "size": 4,
       "sha256": "931f1c10dad39e13282bfaf5c5ec0a38bb6e1965e21d351260688d00d0529ca9",
       "purpose": "Classic builtin table slot 49 directs execution to 00512ED0. PE32 file offset 0x1C3150."
+    },
+    {
+      "name": "scriptCreateObjectBuiltinPointer_5C3154",
+      "address": "0x005C3154",
+      "size": 4,
+      "sha256": "9b9313eb8d376a2e5988a17673724016d109a546b5b616268a298caa21f453c1",
+      "purpose": "Classic slot 50 points to 00512F10. PE32 file offset 0x1C3154."
     },
     {
       "name": "scriptDamageBuiltinPointer_5C3158",

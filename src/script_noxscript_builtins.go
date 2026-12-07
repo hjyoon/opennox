@@ -81,6 +81,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinRandom:               randomScriptInt_512DB0,
 	asm.BuiltinSecondTimerWithArg:   nsSecondTimerWithArg_512DE0,
 	asm.BuiltinFrameTimerWithArg:    nsFrameTimerWithArg_512E10,
+	asm.BuiltinCreateObject:         createScriptObjectAtWaypoint_512F10,
 	asm.BuiltinDamage:               nsDamage_512F80,
 	asm.BuiltinGroupDamage:          nsGroupDamage_513010,
 	asm.BuiltinCreateMover:          createScriptObjectMover_513070,

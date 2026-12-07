@@ -16,6 +16,7 @@ import (
 
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
+	"github.com/opennox/opennox/v1/server/noxscript"
 )
 
 func (s noxScriptNS) toObj(obj *server.Object) ns4.Obj {
@@ -67,6 +68,27 @@ func (s noxScriptNS) createObject(typ ns4.ObjTypeName, p ns4.Positioner) *server
 	}
 	s.s.CreateObjectAt(obj, nil, p.Pos())
 	return obj
+}
+
+// createScriptObjectAtWaypoint_512F10 consumes both operands before looking
+// up a published waypoint. A missing waypoint leaves no result word. A
+// failed allocation at a found waypoint pushes zero. GAME.EXE PE32 file
+// offset 0x112F10.
+func createScriptObjectAtWaypoint_512F10(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	waypointIndex := script.PopI32()
+	typeNameSlot := script.PopU32()
+	waypoint := script.s.WPs.ByInd(int(waypointIndex))
+	if waypoint == nil {
+		return 0
+	}
+	typeName := ns4.ObjTypeName(script.GetString(typeNameSlot))
+	var createdScriptID int32
+	if unit := script.s.noxScriptP().createObject(typeName, waypoint); unit != nil {
+		createdScriptID = unit.ScriptIDVal
+	}
+	script.PushI32(createdScriptID)
+	return 0
 }
 
 func (s noxScriptNS) CreateObject(typ ns4.ObjTypeName, p ns4.Positioner) ns4.Obj {

@@ -34,14 +34,15 @@ func ScriptObjectHasSubclassBit7_516850(obj *Object) bool {
 	return obj != nil && uint32(obj.ObjSubClass)&0x80 != 0
 }
 
-var scriptHalberdTypeIDs516890 = [...]string{
+// The four PE32 type name pointers loaded at GAME.EXE 005168E8.
+var scriptHalberdUpgradeTypeNames_5C3628 = [...]string{
 	"OblivionHalberd",
 	"OblivionHeart",
 	"OblivionWierdling",
 	"OblivionOrb",
 }
 
-const scriptOblivionWeaponMask516890 = object.WeaponStaffOblivionHalberd |
+const scriptOblivionWeaponMask_5168BB = object.WeaponStaffOblivionHalberd |
 	object.WeaponStaffOblivionHeart |
 	object.WeaponStaffOblivionWierdling |
 	object.WeaponStaffOblivionOrb
@@ -55,25 +56,24 @@ type ScriptSetHalberdRuntime516890 struct {
 }
 
 // ScriptSetHalberd516890 replaces the host's current Oblivion weapon with the
-// requested upgrade and preserves its equipped state. Invalid hosts and level
-// values are ignored instead of indexing beyond the original four-entry PE32
-// table.
-func ScriptSetHalberd516890(host *Object, upgrade int, runtime ScriptSetHalberdRuntime516890) {
-	if host == nil || upgrade < 0 || upgrade >= len(scriptHalberdTypeIDs516890) {
+// requested upgrade and preserves its equipped state. The Go guard accepts
+// an active holder and the four levels in the original PE32 type table.
+func ScriptSetHalberd516890(holder *Object, level int, runtime ScriptSetHalberdRuntime516890) {
+	if holder == nil || level < 0 || level >= len(scriptHalberdUpgradeTypeNames_5C3628) {
 		return
 	}
-	equipped := false
-	for item := host.FirstItem(); item != nil; item = item.NextItem() {
+	wasEquipped := false
+	for item := holder.FirstItem(); item != nil; item = item.NextItem() {
 		if !item.Class().Has(object.ClassWeapon) ||
-			!item.WeaponClass().Has(scriptOblivionWeaponMask516890) {
+			!item.WeaponClass().Has(scriptOblivionWeaponMask_5168BB) {
 			continue
 		}
-		equipped = item.Flags().Has(object.FlagEquipped)
+		wasEquipped = item.Flags().Has(object.FlagEquipped)
 		runtime.DelayedDelete(item)
 		break
 	}
-	item := runtime.Respawn(host, scriptHalberdTypeIDs516890[upgrade])
-	if equipped {
-		runtime.TryEquip(host, item)
+	replacement := runtime.Respawn(holder, scriptHalberdUpgradeTypeNames_5C3628[level])
+	if wasEquipped {
+		runtime.TryEquip(holder, replacement)
 	}
 }

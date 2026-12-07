@@ -23135,6 +23135,13 @@
       "purpose": "Looks up the host slot before resolving the target handle. Calls 004E7B60 to remove monitoring and ownership when both units are present. PE32 file offset 0x116810."
     },
     {
+      "name": "replaceScriptHostHalberd_516890",
+      "address": "0x00516890",
+      "size": 131,
+      "sha256": "b18eb13418ac7159a53b8badd1394d77be207ac1762cd5eac846465a0323b4d9",
+      "purpose": "Selects active host slot 31 before popping the upgrade, deletes the first Oblivion weapon in inventory, creates its replacement with both report flags, and equips it if the deleted item was equipped. PE32 file offset 0x116890."
+    },
+    {
       "name": "nox_xxx_playerRespawnItem_4EF750_call_5168F7",
       "address": "0x005168F7",
       "size": 5,
@@ -37284,6 +37291,13 @@
       "purpose": "Classic BecomeEnemy slot 183 points to 00516810. PE32 file offset 0x1C3368."
     },
     {
+      "name": "scriptSetHalberdBuiltinPointer_5C3374",
+      "address": "0x005C3374",
+      "size": 4,
+      "sha256": "dfb5073967a000824093a9f13ceabcdf8fa8f16b429f7c5093bc2041066a131f",
+      "purpose": "Classic SetHalberd slot 186 points to 00516890. PE32 file offset 0x1C3374."
+    },
+    {
       "name": "scriptFrozenBuiltinPointer_5C337C",
       "address": "0x005C337C",
       "size": 4,
@@ -37457,6 +37471,41 @@
       "size": 8,
       "sha256": "cf163588cca964ccf92a24ce86cd5cc8aa9b72b4805107ffb584533775f809e8",
       "purpose": "NUL-terminated MSG_FX_ prefix copied to the effect name buffer before the script name. PE32 file offset 0x1C3564."
+    },
+    {
+      "name": "scriptHalberdUpgradeTypeNames_5C3628",
+      "address": "0x005C3628",
+      "size": 16,
+      "sha256": "c4b6e44609b0220d3f17c9a51ba986b873dcc0e5461ecbc3693a0e0028ed4bc8",
+      "purpose": "Four PE32 pointers to the zero-terminated Oblivion upgrade type names, in order from Halberd through Orb. PE32 file offset 0x1C3628."
+    },
+    {
+      "name": "scriptOblivionHalberdType_5C3638",
+      "address": "0x005C3638",
+      "size": 16,
+      "sha256": "0fdd197b3a4603216fd364b3877071e580393415dddc2e2af0a54a35baa542d8",
+      "purpose": "Type name OblivionHalberd. PE32 file offset 0x1C3638."
+    },
+    {
+      "name": "scriptOblivionHeartType_5C3648",
+      "address": "0x005C3648",
+      "size": 14,
+      "sha256": "2512c7b82475ec94060134be55c4b076aefda1822534c3b41f81dfeb34e66915",
+      "purpose": "Type name OblivionHeart. PE32 file offset 0x1C3648."
+    },
+    {
+      "name": "scriptOblivionWierdlingType_5C3658",
+      "address": "0x005C3658",
+      "size": 18,
+      "sha256": "b264e74fc851e7f35e0f75cd2e811bcdcc2268f62e7ddc0f7babc974613d2f9b",
+      "purpose": "Type name OblivionWierdling. PE32 file offset 0x1C3658."
+    },
+    {
+      "name": "scriptOblivionOrbType_5C366C",
+      "address": "0x005C366C",
+      "size": 12,
+      "sha256": "2239a6d2515ef4ccde0743311e537eccc60e153c301116af5d6b1d503e9c0db2",
+      "purpose": "Type name OblivionOrb. PE32 file offset 0x1C366C."
     },
     {
       "name": "scriptBomberGlyphLookupName_5C3678",

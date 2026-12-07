@@ -141,19 +141,32 @@ func (s noxScriptNS) IsTrading() bool {
 }
 
 func (s noxScriptNS) SetHalberd(upgrade ns.HalberdLevel) {
-	server.ScriptSetHalberd516890(
-		s.s.Players.HostUnit(),
-		int(upgrade),
-		server.ScriptSetHalberdRuntime516890{
-			DelayedDelete: s.s.DelayedDelete,
-			Respawn: func(owner *server.Object, typeID string) *server.Object {
-				return legacy.CreatePlayerInventoryItem_4EF750(owner, typeID, nil, 1, 1)
-			},
-			TryEquip: func(owner, item *server.Object) {
-				legacy.Nox_xxx_playerTryEquip_4F2F70(owner, item)
-			},
+	s.s.replaceHostHalberd(s.s.Players.HostUnit(), int(upgrade))
+}
+
+// replaceScriptHostHalberd_516890 reads the active host slot and its unit
+// (PE32 player +0x808) before popping the upgrade. PE32 file offset 0x116890.
+func replaceScriptHostHalberd_516890(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	var holder *server.Object
+	if host := script.s.Players.ByInd(server.HostPlayerIndex); host != nil {
+		holder = host.PlayerUnit
+	}
+	level := int(script.PopI32())
+	script.s.replaceHostHalberd(holder, level)
+	return 0
+}
+
+func (s *Server) replaceHostHalberd(holder *server.Object, level int) {
+	server.ScriptSetHalberd516890(holder, level, server.ScriptSetHalberdRuntime516890{
+		DelayedDelete: s.DelayedDelete,
+		Respawn: func(owner *server.Object, typeID string) *server.Object {
+			return legacy.CreatePlayerInventoryItem_4EF750(owner, typeID, nil, 1, 1)
 		},
-	)
+		TryEquip: func(owner, item *server.Object) {
+			legacy.Nox_xxx_playerTryEquip_4F2F70(owner, item)
+		},
+	})
 }
 
 func (s noxScriptNS) ImmediateBlind() {

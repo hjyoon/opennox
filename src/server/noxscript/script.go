@@ -34,7 +34,6 @@ func init() {
 	Register(asm.BuiltinJournalEntry, nsJournalEntry)
 	Register(asm.BuiltinJournalDelete, nsJournalDelete)
 	Register(asm.BuiltinJournalEdit, nsJournalEdit)
-	Register(asm.BuiltinSetHalberd, nsSetHalberd)
 }
 
 // GAME.EXE PE32 file offset 0x112C10. The interpreter exits the current
@@ -181,12 +180,6 @@ func nsGetQuestStatusFloat(s VM) int {
 func nsResetQuestStatus(s VM) int {
 	name := s.PopString()
 	s.NoxScript().ResetQuestStatus(name)
-	return 0
-}
-
-func nsSetHalberd(s VM) int {
-	upgrade := ns.HalberdLevel(s.PopI32())
-	s.NoxScript().SetHalberd(upgrade)
 	return 0
 }
 

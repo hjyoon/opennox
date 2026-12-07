@@ -22,12 +22,10 @@ func (o *remainingBuiltinTestObject) GiveXp(xp float32) {
 
 type remainingBuiltinTestImpl struct {
 	ns.Implementation
-	trace         *[]string
-	unknownB8     bool
-	unknownB9     bool
-	unknownID     int
-	halberd       ns.HalberdLevel
-	halberdCalled bool
+	trace     *[]string
+	unknownB8 bool
+	unknownB9 bool
+	unknownID int
 }
 
 func (s *remainingBuiltinTestImpl) Unknownb8(id int) bool {
@@ -40,12 +38,6 @@ func (s *remainingBuiltinTestImpl) Unknownb9(id int) bool {
 	*s.trace = append(*s.trace, "unknown-b9")
 	s.unknownID = id
 	return s.unknownB9
-}
-
-func (s *remainingBuiltinTestImpl) SetHalberd(upgrade ns.HalberdLevel) {
-	*s.trace = append(*s.trace, "set-halberd")
-	s.halberd = upgrade
-	s.halberdCalled = true
 }
 
 type remainingBuiltinTestVM struct {
@@ -141,20 +133,5 @@ func TestUnknownB8B9BuiltinsUseNativeDispatch(t *testing.T) {
 				t.Fatalf("call id/result = %d/%v, want -2/%v", vm.impl.unknownID, vm.bools, tc.want)
 			}
 		})
-	}
-}
-
-func TestSetHalberdBuiltinNativeDispatch(t *testing.T) {
-	vm := &remainingBuiltinTestVM{ints: []int32{int32(ns.OblivionWierdling)}}
-	vm.impl = &remainingBuiltinTestImpl{trace: &vm.trace}
-	result, ok := CallBuiltin(vm, asm.BuiltinSetHalberd)
-	if !ok || result != 0 {
-		t.Fatalf("SetHalberd dispatch = %d/%v, want 0/true", result, ok)
-	}
-	if want := []string{"pop-i32", "set-halberd"}; !slices.Equal(vm.trace, want) {
-		t.Fatalf("SetHalberd trace = %v, want %v", vm.trace, want)
-	}
-	if !vm.impl.halberdCalled || vm.impl.halberd != ns.OblivionWierdling {
-		t.Fatalf("SetHalberd call = %v/%d, want true/%d", vm.impl.halberdCalled, vm.impl.halberd, ns.OblivionWierdling)
 	}
 }

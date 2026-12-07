@@ -7,7 +7,7 @@ type ElevatorUpdateData struct {
 	Reserved00       uint32  // PE32 +0x00.
 	ShaftPointerPE32 uint32  // PE32 +0x04. GAME.EXE 0053B650 reads the linked shaft pointer.
 	ShaftExtent      uint32  // PE32 +0x08. GAME.EXE 004F5425 transfers the linked shaft extent.
-	MovementState    byte    // PE32 +0x0C. GAME.EXE 0053B5DE dispatches on the platform's state.
+	MovementState    byte    // PE32 +0x0C. GAME.EXE 0053B5DE dispatches on this state and 005154C6 reads it for scripts.
 	_                [3]byte // PE32 +0x0D.
 	PlatformHeight   uint32  // PE32 +0x10. GAME.EXE 0053B6C3 increases the height during ascent.
 }

@@ -7,7 +7,7 @@ import (
 // DoorUpdateData is the fixed-width 52-byte record used by GAME.EXE 0053AC50.
 type DoorUpdateData struct {
 	Reserved00       uint8   // PE32 +0x00.
-	LockCode         uint8   // PE32 +0x01. Read by 004E8910 and transferred by 004F4CB0.
+	LockCode         uint8   // PE32 +0x01. Read by 004E8910 and 00512D40, transferred by 004F4CB0.
 	_                [2]byte // 0, 2
 	TargetDirection  int32   // 1, 4
 	SyncedDirection  int32   // 2, 8

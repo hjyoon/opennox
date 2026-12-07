@@ -18004,6 +18004,20 @@
       "purpose": "the exact two NOP alignment bytes separating unit banishment from the helper at 00501860"
     },
     {
+      "name": "readSoundSampleReferenceCount_501940",
+      "address": "0x00501940",
+      "size": 21,
+      "sha256": "5d15b96fc7188879ff2a68b550811f0a4ec1baf923faaea318b42ccc5eb6e7e9",
+      "purpose": "Returns the sound descriptor DWORD at entry offset 0x0C in the 0x1C-byte table at 00753B80. PE32 file offset 0x101940."
+    },
+    {
+      "name": "enqueueObjectAudio_501960",
+      "address": "0x00501960",
+      "size": 206,
+      "sha256": "81f08ce9d76f2d4ae0229f80c1dd93370b3ed55011c84fc5f5e92bd7db12fabe",
+      "purpose": "Checks cleanup and descriptor state, allocates an object event and notifies hearing before linking the event at 0075ABE8. PE32 file offset 0x101960."
+    },
+    {
       "name": "nox_xxx_gameSetAudioFadeoutMb_501AC0",
       "address": "0x00501AC0",
       "size": 32,
@@ -21777,6 +21791,20 @@
       "purpose": "Returns builtin status one to terminate the current compiled function. PE32 file offset 0x112C10."
     },
     {
+      "name": "unlockScriptDoor_512C20",
+      "address": "0x00512C20",
+      "size": 55,
+      "sha256": "5c0ba958db4994a738c2876b3eca50d9d3747e966c4b264b6b83e285c85d2666",
+      "purpose": "Resolves a door, writes zero to update data +0x01 and immediately sends audio event 0xEA through 00501960. PE32 file offset 0x112C20."
+    },
+    {
+      "name": "lockScriptDoor_512C60",
+      "address": "0x00512C60",
+      "size": 55,
+      "sha256": "2424a7d682cbcdc45bf596507af05cad81904a44759659d034f5ccbd37f66388",
+      "purpose": "Resolves a door, writes five to update data +0x01 and immediately sends audio event 0xE9 through 00501960. PE32 file offset 0x112C60."
+    },
+    {
       "name": "isScriptObjectEnabled_512CA0",
       "address": "0x00512CA0",
       "size": 58,
@@ -21789,6 +21817,13 @@
       "size": 58,
       "sha256": "5ac70f613161f5359afbd501b187d63293d386679ffd369f51d79c253c40c33a",
       "purpose": "Reports a non-null published waypoint's enabled bit to the script stack. PE32 file offset 0x112CE0."
+    },
+    {
+      "name": "isScriptDoorLocked_512D20",
+      "address": "0x00512D20",
+      "size": 68,
+      "sha256": "536f02ee0ec8cf3285a42bb702108574cb3c43df44ae6d45decf18df6e0cc02f",
+      "purpose": "Resolves the object and pushes whether the Door class is set and its lock byte at update data +0x01 is nonzero. PE32 file offset 0x112D20."
     },
     {
       "name": "randomScriptFloat_512D70",
@@ -22510,6 +22545,13 @@
       "size": 5,
       "sha256": "cb84c6c60bb196b100a1356958561709458fb234e88e6b2bff5592031c05771f",
       "purpose": "the exact fourteenth selective-cancellation call in sub_515240 object cleanup, cancelling summon spell 75 for the current object"
+    },
+    {
+      "name": "readScriptElevatorState_5154A0",
+      "address": "0x005154A0",
+      "size": 56,
+      "sha256": "0165f0ba8d131647c214baac7c0562e8f69c3f5de55d927de3468d296d8f3511",
+      "purpose": "Resolves the elevator and pushes its zero-extended movement byte at update data +0x0C, or minus one for other handles. PE32 file offset 0x1154A0."
     },
     {
       "name": "nox_script_JournalDelete_515550",
@@ -36367,6 +36409,20 @@
       "purpose": "Function pointer for classic script builtin 38. PE32 file offset 0x1C3124."
     },
     {
+      "name": "scriptUnlockDoorBuiltinPointer_5C3128",
+      "address": "0x005C3128",
+      "size": 4,
+      "sha256": "461987ad3b86123fa630ccbc47d75faaddf2bc895990d8a763c1f5138dbe1f00",
+      "purpose": "Classic UnlockDoor slot 39 points to 00512C20. PE32 file offset 0x1C3128."
+    },
+    {
+      "name": "scriptLockDoorBuiltinPointer_5C312C",
+      "address": "0x005C312C",
+      "size": 4,
+      "sha256": "28d7fb1144644b7075611c22f54314d1847c0bddfb1cce17f71cdbc3afcbe5b4",
+      "purpose": "Classic LockDoor slot 40 points to 00512C60. PE32 file offset 0x1C312C."
+    },
+    {
       "name": "isScriptObjectEnabledBuiltinPointer_5C3130",
       "address": "0x005C3130",
       "size": 4,
@@ -36379,6 +36435,13 @@
       "size": 4,
       "sha256": "9661eb3bf95ff0ae852f3d4b7ba1442829b93f6712bddd0878665cb0bd179f36",
       "purpose": "Original builtin table entry 42. PE32 file offset 0x1C3134."
+    },
+    {
+      "name": "scriptIsLockedBuiltinPointer_5C3138",
+      "address": "0x005C3138",
+      "size": 4,
+      "sha256": "a12761b05df2f97a707dbfc7b1cea153364f8eb9588dee41c4ee66dc233e1284",
+      "purpose": "Classic IsLocked slot 43 points to 00512D20. PE32 file offset 0x1C3138."
     },
     {
       "name": "randomScriptFloatBuiltinPointer_5C313C",
@@ -36792,6 +36855,13 @@
       "size": 4,
       "sha256": "4fdfbd1fbcaf9eda9e2cc62ee3452fd1d7410b9d3ff2845e6ec98209266d6c0b",
       "purpose": "Classic builtin slot 134 points to 00515130. PE32 file offset 0x1C32A4."
+    },
+    {
+      "name": "scriptElevatorStateBuiltinPointer_5C32B4",
+      "address": "0x005C32B4",
+      "size": 4,
+      "sha256": "ef82114e7ecc43b08befee037344737dec764bc552f9a8886d587318a7771648",
+      "purpose": "Classic GetElevatorStatus slot 138 points to 005154A0. PE32 file offset 0x1C32B4."
     },
     {
       "name": "guardScriptObjectBuiltinPointer_5C32B8",

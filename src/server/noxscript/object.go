@@ -37,10 +37,6 @@ func init() {
 	Register(asm.BuiltinCreatureIdle, idleScriptObject_515800)
 	Register(asm.BuiltinWander, wanderScriptObject_512910)
 	Register(asm.BuiltinCreatureHunt, huntScriptObject_515780)
-	Register(asm.BuiltinIsLocked, nsIsLocked)
-	Register(asm.BuiltinUnlockDoor, nsUnlock)
-	Register(asm.BuiltinLockDoor, nsLock)
-	Register(asm.BuiltinGetElevatorStatus, nsGetElevatorStat)
 	Register(asm.BuiltinChat, nsChat)
 	Register(asm.BuiltinChatTimer, nsChatTimerFrames)
 	Register(asm.BuiltinChatTimerSeconds, nsChatTimerSeconds)
@@ -316,39 +312,6 @@ func wanderScriptObject_512910(vm VM) int {
 func huntScriptObject_515780(vm VM) int {
 	if unit := vm.PopObjectNS(); unit != nil {
 		unit.Hunt()
-	}
-	return 0
-}
-
-func nsUnlock(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.Lock(false)
-	}
-	return 0
-}
-
-func nsLock(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.Lock(true)
-	}
-	return 0
-}
-
-func nsGetElevatorStat(s VM) int {
-	obj := s.PopObjectNS()
-	if obj != nil {
-		s.PushI32(int32(obj.GetElevatorStatus()))
-	} else {
-		s.PushI32(-1)
-	}
-	return 0
-}
-
-func nsIsLocked(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		s.PushBool(obj.IsLocked())
-	} else {
-		s.PushBool(false)
 	}
 	return 0
 }

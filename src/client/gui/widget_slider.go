@@ -30,7 +30,7 @@ func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, x, y, width, heigh
 	if g == nil || draw == nil || options == nil || (!draw.Style.IsVertSlider() && !draw.Style.IsHorizSlider()) {
 		return nil
 	}
-	win := g.NewWindowRaw(parent, status|StatusTabStop, x, y, width, height, sliderProcPre)
+	win := g.NewWindowRaw(parent, status|StatusTabStop, x, y, width, height, handleSliderWindowMessage_4B5010)
 	if win == nil {
 		return nil
 	}
@@ -327,40 +327,43 @@ func sliderEventFromThumb(win *Window, ptr uintptr) bool {
 	return thumb != nil && ptr == uintptr(thumb.C())
 }
 
-func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
-	d := sliderData(win)
-	if d == nil {
+// handleSliderWindowMessage_4B5010 handles the PE32 window messages at
+// 0x0B5010 and 0x0B5320.
+func handleSliderWindowMessage_4B5010(win *Window, event WindowEvent) WindowEventResp {
+	state := sliderData(win)
+	if state == nil {
 		return RawEventResp(0)
 	}
-	eventArg, eventDetail := e.EventArgsC()
-	switch e.(type) {
+	firstWord, secondWord := event.EventArgsC()
+	switch event.(type) {
 	case WindowDestroy:
 		alloc.FreePtr(win.WidgetData)
 		win.WidgetData = nil
 		return RawEventResp(0)
 	}
-	switch e.EventCode() {
+	switch event.EventCode() {
 	case EventWindowFocus:
-		return HandleSliderFocus_4B5038(win, uint32(eventArg))
+		return HandleSliderFocus_4B5038(win, uint32(firstWord))
 	case EventControlHeld:
-		value := sliderValueFromThumb(win)
-		if !sliderEventFromThumb(win, eventArg) {
-			sx := uint16(eventDetail)
-			sy := uint16(eventDetail >> 16)
-			value = sliderValueAt(win, image.Pt(int(sx), int(sy)))
+		if sliderEventFromThumb(win, firstWord) {
+			sliderSetValue(win, sliderValueFromThumb(win), true)
+		} else if sliderUsesLiveThumbTravel(win) {
+			cursor := image.Pt(int(uint16(secondWord)), int(uint16(secondWord>>16)))
+			sliderSetValue(win, sliderValueAt(win, cursor), true)
+		} else {
+			HandleSliderTrackPosition_4B507B(win, sliderVertical(win), uint32(secondWord))
 		}
-		sliderSetValue(win, value, true)
 	case EventControlActivated:
-		if sliderEventFromThumb(win, eventArg) {
+		if sliderEventFromThumb(win, firstWord) {
 			sliderSetValue(win, sliderValueFromThumb(win), false)
 		}
 		if sliderVertical(win) {
-			notifySliderOwner(win, AsWindowPointerEvent(EventSliderCommitted, win.C(), uintptr(d.Value)))
+			notifySliderOwner(win, AsWindowPointerEvent(EventSliderCommitted, win.C(), uintptr(state.Value)))
 		}
 	case EventSliderSetValue:
-		SetSliderValue_4B5167(win, sliderVertical(win), sliderUsesLiveThumbTravel(win), int32(eventArg))
+		SetSliderValue_4B5167(win, sliderVertical(win), sliderUsesLiveThumbTravel(win), int32(firstWord))
 	case EventSliderSetRange:
-		SetSliderRange_4B5124(win, sliderVertical(win), sliderUsesLiveThumbTravel(win), int32(eventArg), int32(eventDetail))
+		SetSliderRange_4B5124(win, sliderVertical(win), sliderUsesLiveThumbTravel(win), int32(firstWord), int32(secondWord))
 	case 0x4004:
 		// sub_46AB20 updates the bounds before this notification. Recompute the
 		// scale so resized tracks keep mapping their full range to both ends.
@@ -370,18 +373,11 @@ func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
 }
 
 func sliderInput(win *Window, event WindowEvent) WindowEventResp {
-	if mouse, ok := event.(*WindowMouseState); ok {
-		switch mouse.State {
-		case input.NOX_MOUSE_LEFT_DRAG_END, input.NOX_MOUSE_LEFT_UP:
-			sliderSetValue(win, sliderValueAt(win, mouse.Pos), true)
-			return RawEventResp(1)
-		}
-	}
 	if event == nil {
 		return RawEventResp(0)
 	}
-	keyWord, transitionWord := event.EventArgsC()
-	return HandleSliderInput_4B4860(win, sliderVertical(win), uint32(event.EventCode()), uint32(keyWord), uint32(transitionWord))
+	firstWord, secondWord := event.EventArgsC()
+	return HandleSliderInput_4B4860(win, sliderVertical(win), uint32(event.EventCode()), uint32(firstWord), uint32(secondWord))
 }
 
 // HandleSliderFocus_4B5038 sets the focus bit and notifies the draw owner.
@@ -392,10 +388,9 @@ func HandleSliderFocus_4B5038(win *Window, focusWord uint32) WindowEventResp {
 	return RawEventResp(1)
 }
 
-// HandleSliderInput_4B4860 handles mouse tracking and keyboard branches used
-// by the horizontal and vertical controls. GAME.EXE PE32 file offsets
-// 0x0B4860 and 0x0B4BA0.
-func HandleSliderInput_4B4860(win *Window, vertical bool, event, keyWord, transitionWord uint32) WindowEventResp {
+// HandleSliderInput_4B4860 handles the horizontal and vertical controls.
+// GAME.EXE PE32 file offsets 0x0B4860 and 0x0B4BA0.
+func HandleSliderInput_4B4860(win *Window, vertical bool, event, firstWord, secondWord uint32) WindowEventResp {
 	if win.isNilOrDead() {
 		return RawEventResp(0)
 	}
@@ -403,6 +398,11 @@ func HandleSliderInput_4B4860(win *Window, vertical bool, event, keyWord, transi
 	switch event {
 	case uint32(input.NOX_MOUSE_LEFT_DOWN):
 		return RawEventResp(1)
+	case uint32(input.NOX_MOUSE_LEFT_DRAG_END), uint32(input.NOX_MOUSE_LEFT_UP):
+		cursor, start, extent := sliderCursorAxis(win, vertical, firstWord)
+		// GAME.EXE 004B4944 caps the cursor before subtracting half the stock thumb.
+		setSliderThumbAxisOffset(win, vertical, min(cursor, start+extent-10)-start-5)
+		win.DispatchWindowMessage(AsWindowEvent(EventControlHeld, 0, uintptr(firstWord)))
 	case uint32(input.NOX_MOUSE_LEFT_PRESSED):
 		if draw.Style.Has(StyleMouseTrack) {
 			notifySliderOwner(win, AsWindowPointerEvent(EventControlHeld, win.C(), 0))
@@ -421,11 +421,69 @@ func HandleSliderInput_4B4860(win *Window, vertical bool, event, keyWord, transi
 			notifySliderOwner(win, AsWindowPointerEvent(EventControlMouseLeave, win.C(), 0))
 		}
 	case EventKeyPress:
-		return handleSliderKey_4B497C(win, vertical, keybind.Key(keyWord), transitionWord)
+		return handleSliderKey_4B497C(win, vertical, keybind.Key(firstWord), secondWord)
 	default:
 		return RawEventResp(0)
 	}
 	return RawEventResp(1)
+}
+
+func sliderCursorAxis(win *Window, vertical bool, packedCursor uint32) (cursor, start, extent int32) {
+	origin, size := win.GlobalPos(), win.Size()
+	if vertical {
+		return int32(packedCursor >> 16), int32(origin.Y), int32(size.Y)
+	}
+	return int32(uint16(packedCursor)), int32(origin.X), int32(size.X)
+}
+
+// HandleSliderTrackPosition_4B507B processes a packed cursor in a held
+// message. GAME.EXE PE32 file offsets 0x0B507B and 0x0B535B.
+func HandleSliderTrackPosition_4B507B(win *Window, vertical bool, packedCursor uint32) {
+	state := sliderData(win)
+	if state == nil {
+		return
+	}
+	cursor, start, extent := sliderCursorAxis(win, vertical, packedCursor)
+	switch {
+	case state.Min == state.Max:
+		setSliderThumbAxisOffset(win, vertical, 0)
+		state.Value = state.Min
+	case cursor < start:
+		setSliderThumbAxisOffset(win, vertical, 0)
+		state.Value = state.Min
+		if vertical {
+			state.Value = state.Max
+		}
+	case cursor >= start+extent:
+		thumbSize := win.LastChild().Size()
+		thumbExtent := int32(thumbSize.X)
+		if vertical {
+			thumbExtent = int32(thumbSize.Y)
+		}
+		setSliderThumbAxisOffset(win, vertical, extent-thumbExtent)
+		state.Value = state.Max
+		if vertical {
+			state.Value = state.Min
+		}
+	default:
+		scale := math.Float32frombits(state.PixelsPerValueBits)
+		position := sliderTrackValue_4B50E5(cursor-start, scale)
+		state.Value = uint32(min(position, int32(state.Max)))
+		if vertical {
+			state.Value = state.Max - state.Value
+		}
+	}
+	notifySliderOwner(win, AsWindowPointerEvent(EventSliderChanged, win.C(), uintptr(state.Value)))
+}
+
+func sliderTrackValue_4B50E5(cursorDistance int32, pixelsPerValue float32) int32 {
+	distance, scale := float64(cursorDistance), float64(pixelsPerValue)
+	value := float64(distance / scale)
+	// Match the original FPU precision53 and toward-zero division.
+	if math.FMA(-math.Abs(value), math.Abs(scale), math.Abs(distance)) < 0 {
+		value = math.Nextafter(value, 0)
+	}
+	return truncateSliderCoordinate_566DCC(value)
 }
 
 // handleSliderKey_4B497C follows the direction lookup tables at 004B4AC0
@@ -477,10 +535,14 @@ func sliderScaledThumbOffset_4B49DD(units int32, pixelsPerValue float32) int32 {
 	if pixels > 0 && residual < 0 || pixels < 0 && residual > 0 {
 		pixels = math.Nextafter(pixels, 0)
 	}
-	if !(pixels >= -0x1p63 && pixels < 0x1p63) {
+	return truncateSliderCoordinate_566DCC(pixels)
+}
+
+func truncateSliderCoordinate_566DCC(value float64) int32 {
+	if !(value >= -0x1p63 && value < 0x1p63) {
 		return 0
 	}
-	return int32(int64(pixels))
+	return int32(int64(value))
 }
 
 func sliderDraw(win *Window, draw *WindowData) int {

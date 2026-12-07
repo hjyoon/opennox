@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/client/keybind"
+
+	"github.com/opennox/opennox/v1/client/input"
 )
 
 func TestSliderKeyNotifiesOwnerBeforeMovingThumb(t *testing.T) {
@@ -132,5 +134,37 @@ func TestSliderDestroysValueRecordWithWindow(t *testing.T) {
 	g.FreeDestroyed()
 	if !released {
 		t.Fatal("destroying a slider retained its value record")
+	}
+}
+
+func TestSliderTrackReleaseUsesOriginalCursorAndThumbPositions(t *testing.T) {
+	g := New(nil)
+	defer func() {
+		g.DestroyAll()
+		g.alloc.Free()
+	}()
+	var notified uint32
+	parent := g.NewWindowRaw(nil, StatusEnabled, 9, 13, 200, 200, func(_ *Window, ev WindowEvent) WindowEventResp {
+		if ev.EventCode() == EventSliderChanged {
+			_, value := ev.EventArgsC()
+			notified = uint32(value)
+		}
+		return nil
+	})
+	draw := WindowData{Window: parent, Style: StyleHorizSlider}
+	slider := NewSliderRaw(g, parent, StatusEnabled, 10, 7, 91, 17, &draw, &SliderData{Max: 100})
+	if slider == nil {
+		t.Fatal("cannot create slider")
+	}
+	slider.DispatchWindowMessage(AsWindowEvent(EventSliderSetRange, 0, 100))
+	release := AsWindowEvent(int(input.NOX_MOUSE_LEFT_UP), uintptr(42|(25<<16)), 0)
+	slider.DispatchInputEvent(release)
+	if got := slider.LastChild().Offs(); got != image.Pt(18, 0) || sliderData(slider).Value != 28 || notified != 28 {
+		t.Fatalf("track release placed the thumb at %v, value %d, notification %d", got, sliderData(slider).Value, notified)
+	}
+	slider.DispatchWindowMessage(AsWindowEvent(EventSliderSetRange, 7, 7))
+	slider.DispatchInputEvent(release)
+	if got := slider.LastChild().Offs(); got != (image.Point{}) || sliderData(slider).Value != 7 || notified != 7 {
+		t.Fatalf("zero-range release placed the thumb at %v, value %d, notification %d", got, sliderData(slider).Value, notified)
 	}
 }

@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"image"
-	"math"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -34,126 +33,37 @@ func sliderWidgetEvent(w *gui.Window, e int, a, b uintptr) uintptr {
 	}
 	return r.EventRespC()
 }
-func game3SliderThumb(w *gui.Window, x, y int32) {
-	if w != nil && w.LastChild() != nil {
-		w.LastChild().SetPos(image.Pt(int(x), int(y)))
-	}
-}
-func game3WidgetNotify(w *gui.Window, owner *gui.Window, e int, value int32) {
-	owner.DispatchWindowMessage(gui.AsWindowPointerEvent(e, w.C(), uintptr(uint32(value))))
+func game3SliderInput(win *gui.Window, vertical bool, event int, firstWord, secondWord uintptr) int32 {
+	return int32(gui.EventRespInt(gui.HandleSliderInput_4B4860(win, vertical, uint32(event), uint32(firstWord), uint32(secondWord))))
 }
 
-// Finite, representable conversion matches C truncation toward zero. The
-// legacy out-of-range/NaN conversion was undefined; native policy yields the
-// x86 indefinite int rather than depending on the host's int width.
-func game3Trunc(v float64) int32 {
-	if math.IsNaN(v) || v >= 2147483648 || v < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(v)
-}
-func game3SliderInput(w *gui.Window, vertical bool, event int, firstWord, secondWord uintptr) int32 {
-	if w == nil {
+func game3SliderPre(win *gui.Window, vertical bool, event int, firstWord, secondWord uintptr) int32 {
+	if win == nil {
 		return 0
 	}
-	switch uint32(event) {
-	case 6, 7:
-		pos := w.GlobalPos()
-		p := int32(uint16(firstWord))
-		origin, size := int32(pos.X), int32(w.Size().X)
-		if vertical {
-			p = int32(uint16(firstWord >> 16))
-			origin, size = int32(pos.Y), int32(w.Size().Y)
-		}
-		if p > size+origin-10 {
-			p = size + origin - 10
-		}
-		if vertical {
-			game3SliderThumb(w, 0, p-origin-5)
-		} else {
-			game3SliderThumb(w, p-origin-5, 0)
-		}
-		sliderWidgetEvent(w, gui.EventControlHeld, 0, uintptr(uint32(firstWord)))
-		return 1
-	default:
-		return int32(gui.EventRespInt(gui.HandleSliderInput_4B4860(w, vertical, uint32(event), uint32(firstWord), uint32(secondWord))))
-	}
-}
-
-func game3SliderPre(w *gui.Window, vertical bool, e int, a, b uintptr) int32 {
-	if w == nil {
+	if event == 2 {
+		alloc.FreeWithCRT(win.WidgetData)
+		win.WidgetData = nil
 		return 0
 	}
-	d := game3Slider(w)
-	if e == 2 {
-		alloc.FreeWithCRT(w.WidgetData)
-		w.WidgetData = nil
+	state := game3Slider(win)
+	if state == nil {
 		return 0
 	}
-	if d == nil {
-		return 0
-	}
-	switch e {
+	switch event {
 	case gui.EventSliderSetValue:
-		gui.SetSliderValue_4B5167(w, vertical, false, int32(a))
-		return 0
+		gui.SetSliderValue_4B5167(win, vertical, false, int32(firstWord))
 	case gui.EventSliderSetRange:
-		gui.SetSliderRange_4B5124(w, vertical, false, int32(a), int32(b))
-		return 0
+		gui.SetSliderRange_4B5124(win, vertical, false, int32(firstWord), int32(secondWord))
 	case gui.EventControlActivated:
 		if vertical {
-			game3WidgetNotify(w, w.DrawData().Window, gui.EventSliderCommitted, d.Value)
+			owner := win.DrawData().Window
+			owner.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventSliderCommitted, win.C(), uintptr(uint32(state.Value))))
 		}
-		return 0
 	case gui.EventWindowFocus:
-		return int32(gui.EventRespInt(gui.HandleSliderFocus_4B5038(w, uint32(a))))
-	case 0x4000:
-		pos := w.GlobalPos()
-		cursor, origin, size := int32(uint16(b)), int32(pos.X), int32(w.Size().X)
-		if vertical {
-			cursor, origin, size = int32(b>>16), int32(pos.Y), int32(w.Size().Y)
-		}
-		if cursor < origin {
-			game3SliderThumb(w, 0, 0)
-			if vertical {
-				d.Value = d.Max
-			} else {
-				d.Value = d.Min
-			}
-		} else if cursor < origin+size {
-			var value int32
-			if d.Scale != 0 {
-				value = game3Trunc(float64(cursor-origin) / float64(d.Scale))
-			} else if !vertical {
-				value = d.Min
-			}
-			if value > d.Max {
-				value = d.Max
-			}
-			if vertical {
-				d.Value = d.Max - value
-			} else {
-				d.Value = value
-			}
-		} else {
-			if vertical {
-				var thumb int32
-				if w.LastChild() != nil {
-					thumb = int32(w.LastChild().Size().Y)
-				}
-				game3SliderThumb(w, 0, size-thumb)
-				d.Value = d.Min
-			} else {
-				var thumb int32
-				if w.LastChild() != nil {
-					thumb = int32(w.LastChild().Size().X)
-				}
-				game3SliderThumb(w, size-thumb, 0)
-				d.Value = d.Max
-			}
-		}
-		game3WidgetNotify(w, w.Parent(), 16393, d.Value)
-		return 0
+		return int32(gui.EventRespInt(gui.HandleSliderFocus_4B5038(win, uint32(firstWord))))
+	case gui.EventControlHeld:
+		gui.HandleSliderTrackPosition_4B507B(win, vertical, uint32(secondWord))
 	}
 	return 0
 }

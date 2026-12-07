@@ -7413,6 +7413,13 @@
       "purpose": "Checks StyleMouseTrack before writing the enter or leave color, notifying the draw owner and requesting focus on enter. PE32 file offset 0x0B4889."
     },
     {
+      "name": "moveHorizontalThumbOnTrackClick_4B491E",
+      "address": "0x004B491E",
+      "size": 94,
+      "sha256": "e11fd800132962e0dd78d52ce943d4546ed3dd1149840e5321a165ac26e9de23",
+      "purpose": "Caps the horizontal cursor at the ten-pixel thumb allowance, subtracts five, moves the thumb and dispatches the original packed cursor through message 0x4000. PE32 file offset 0x0B491E."
+    },
+    {
       "name": "handleHorizontalSliderKey_4B497C",
       "address": "0x004B497C",
       "size": 276,
@@ -7432,6 +7439,13 @@
       "size": 149,
       "sha256": "0eb97e2ecb0cbe74ea2cf76e207dac96d749d4ae5111f84275036b9dec8358f5",
       "purpose": "Uses the same track-style gate, brush write, owner notification and focus ordering as the horizontal callback. PE32 file offset 0x0B4BC9."
+    },
+    {
+      "name": "moveVerticalThumbOnTrackClick_4B4C5E",
+      "address": "0x004B4C5E",
+      "size": 91,
+      "sha256": "229bd0af4408fdd01b44dfad01e10ef8b28531ce2a1bd8e9c6c05a49a2963625",
+      "purpose": "Uses the packed Y word and the same initial thumb and message ordering as horizontal track clicks. PE32 file offset 0x0B4C5E."
     },
     {
       "name": "handleVerticalSliderKey_4B4CB9",
@@ -7460,6 +7474,20 @@
       "size": 53,
       "sha256": "98011e5d7dc757517b526fb2b94df9495a5bb8494984df291e0e7ba7cfdee7b0",
       "purpose": "Updates the second draw-state bit and forwards the original focus word and slider ID to the draw owner. PE32 file offset 0x0B5038."
+    },
+    {
+      "name": "evaluateHorizontalSliderTrack_4B507B",
+      "address": "0x004B507B",
+      "size": 159,
+      "sha256": "631dca21771b94229d061b18647c5bf8d8d2a8855e5048754688cde05954af85",
+      "purpose": "Uses endpoints outside the widget and truncates the cursor offset divided by the stored scale inside it, then delivers the new value to the draw owner. PE32 file offset 0x0B507B."
+    },
+    {
+      "name": "divideHorizontalSliderCursorByScale_4B50DF",
+      "address": "0x004B50DF",
+      "size": 18,
+      "sha256": "1dfd4ba3d3c6f35717d36deaa2cc35c0dab04e419f16ad09fd71c290e226cb2c",
+      "purpose": "Divides the signed cursor distance by the stored binary32 scale using the x87 context and reads the low word from 00566DCC. PE32 file offset 0x0B50DF."
     },
     {
       "name": "setHorizontalSliderRange_4B5124",
@@ -7516,6 +7544,20 @@
       "size": 469,
       "sha256": "1148f75902ffc18dc0e4e9c7091ad20efe208fdffe724bb8c4f3ae22bf861239",
       "purpose": "Handles vertical slider range, signed values, focus, commits and track messages. PE32 file offset 0x0B5320."
+    },
+    {
+      "name": "evaluateVerticalSliderTrack_4B535B",
+      "address": "0x004B535B",
+      "size": 165,
+      "sha256": "9b19d5e1c1e839aa1ba2aca5e1cb638358e13bcf86a51bab27376ab138ba2ac6",
+      "purpose": "Uses the packed Y coordinate, subtracts the interior value from the maximum and notifies the draw owner. PE32 file offset 0x0B535B."
+    },
+    {
+      "name": "divideVerticalSliderCursorByScale_4B53BF",
+      "address": "0x004B53BF",
+      "size": 18,
+      "sha256": "0bfcef8dc8ed995d9d63fedc738557f139a4e1c98dfba9a1bfc4a5ad3a211984",
+      "purpose": "Divides the signed vertical cursor distance by the stored scale before applying the reversed range. PE32 file offset 0x0B53BF."
     },
     {
       "name": "handleVerticalSliderFocus_4B5400",

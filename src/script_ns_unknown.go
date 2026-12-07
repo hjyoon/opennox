@@ -1,15 +1,27 @@
 package opennox
 
 import (
-	"github.com/opennox/libs/strman"
-
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
-func (s noxScriptNS) Unused5e(stringID string) int {
-	localizedText := s.s.Strings().GetStringInFile(strman.ID(stringID), "CScrFunc.c")
-	return legacy.StoreLegacyScriptString_512E80(localizedText)
+// Unused1f runs the original handle resolution and its cache accesses.
+// GAME.EXE 005129C0, PE32 file offset 0x1129C0.
+func (s noxScriptNS) Unused1f(scriptObjectID int) {
+	s.s.noxScript.ScriptToObject(scriptObjectID)
+}
+
+// Unused20 runs the same handle lookup at GAME.EXE 005129E0.
+// PE32 file offset 0x1129E0.
+func (s noxScriptNS) Unused20(scriptObjectID int) {
+	s.s.noxScript.ScriptToObject(scriptObjectID)
+}
+
+// Unused5e stores the selected wide string and returns its table index.
+// GAME.EXE 00513F70, PE32 file offset 0x113F70.
+func (s noxScriptNS) Unused5e(stringLabel string) int {
+	variant := lookupClassicScriptText_40F1D0(s.s, stringLabel)
+	return legacy.StoreLegacyScriptString_512E80(variant.Str)
 }
 
 func (noxScriptNS) Unused74(int, int) {}

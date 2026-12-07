@@ -21973,6 +21973,20 @@
       "purpose": "the sole stored absolute monster-roam callback entrypoint in the Wander server script registration path"
     },
     {
+      "name": "resolveReservedObjectOperand_5129C0",
+      "address": "0x005129C0",
+      "size": 24,
+      "sha256": "c19f4c5a31d2f4fcf495f5d6057ff2a89a69eb52433081a46c45591fcfcaa76e",
+      "purpose": "Consumes a script object handle, runs the original cache-aware resolver, and checks the object's class byte when found. Pushes no result. PE32 file offset 0x1129C0."
+    },
+    {
+      "name": "resolveReservedObjectOperand_5129E0",
+      "address": "0x005129E0",
+      "size": 24,
+      "sha256": "46b6c22a6949658772c0a82b918d20f1bf4f5037129e48746bb0258b2b04871e",
+      "purpose": "Consumes a script object handle and performs the same resolution and class byte read as 005129C0. PE32 file offset 0x1129E0."
+    },
+    {
       "name": "returnScriptMonsterHome_512A00",
       "address": "0x00512A00",
       "size": 190,
@@ -22097,6 +22111,13 @@
       "size": 51,
       "sha256": "96d5a5d998fe42011739c774bc68591710f1ea5356f31466974e35bf1e965abe",
       "purpose": "Duplicates a narrow string in the next slot of 0097BB40 and increments 0075AE24. A count of 1024 or greater returns the last slot index. PE32 file offset 0x112E40."
+    },
+    {
+      "name": "storeScriptWideString_512E80",
+      "address": "0x00512E80",
+      "size": 31,
+      "sha256": "2e82829ed16a4a4e3a5bee462766b31ed868bee3ec12b6f0b0d2146c86027c41",
+      "purpose": "Uses the signed counter at 0075AE20 and capacity 1024, writes the original pointer slot at 0097A740, and returns the previous counter or last index when at capacity. PE32 file offset 0x112E80."
     },
     {
       "name": "scriptIntToString_512EA0",
@@ -22442,6 +22463,13 @@
       "purpose": "the exact direct rel32 call that force-drops the two non-null objects selected by the adjacent server iterator helpers"
     },
     {
+      "name": "returnFromReservedCall_513C60",
+      "address": "0x00513C60",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns zero and consumes no stack words. PE32 file offset 0x113C60."
+    },
+    {
       "name": "hasScriptObjectEnchant_513C70",
       "address": "0x00513C70",
       "size": 141,
@@ -22594,6 +22622,13 @@
       "size": 135,
       "sha256": "bc4b44e010590ea92008cd9c32da1101afcc2ef8e6b58020dc92116bee19a6c8",
       "purpose": "Passes the low frame word, then checks the selected filename pointer before the co-op voice request. PE32 file offset 0x114B10."
+    },
+    {
+      "name": "discardReservedOperandPair_514BA0",
+      "address": "0x00514BA0",
+      "size": 13,
+      "sha256": "e386b8d9f1b644bb041c19ae35d40b48bd4b506e19d1160d0b5bd6a3510057b7",
+      "purpose": "Pops two DWORD operands and returns zero without pushing a result. PE32 file offset 0x114BA0."
     },
     {
       "name": "clearScriptObjectChat_514BB0",
@@ -30030,6 +30065,55 @@
       "purpose": "Compares the absolute unspilled X and Y deltas against the binary32 512 cutoff at 00583CD4, admitting unordered and equal deltas PE32 file offset 0x113EAB."
     },
     {
+      "name": "discardReservedOperandPair_513F10",
+      "address": "0x00513F10",
+      "size": 13,
+      "sha256": "ba3a952a2a6a9c6b24c5bdd29a9a6f93cd48068d00a4f4b96310255a483e88f7",
+      "purpose": "Pops exactly two DWORD operands and returns zero without pushing a result. PE32 file offset 0x113F10."
+    },
+    {
+      "name": "discardReservedOperandPair_513F20",
+      "address": "0x00513F20",
+      "size": 13,
+      "sha256": "f430419bc62557855c7749a09b12a348750699975a7e7a7e9949b46ef1f7e974",
+      "purpose": "Pops exactly two DWORD operands and returns zero without pushing a result. PE32 file offset 0x113F20."
+    },
+    {
+      "name": "discardReservedOperandPair_513F30",
+      "address": "0x00513F30",
+      "size": 13,
+      "sha256": "3ed19cd0a3878c51fa0e43b39e76f60f97a15d75f5f7d564a5db431cff2c38c9",
+      "purpose": "Pops exactly two DWORD operands and returns zero without pushing a result. PE32 file offset 0x113F30."
+    },
+    {
+      "name": "discardReservedOperandPair_513F40",
+      "address": "0x00513F40",
+      "size": 13,
+      "sha256": "332864288ece293d13fccabc7d7dd34135f61549116c233dc852c332cd3eb5c4",
+      "purpose": "Pops exactly two DWORD operands and returns zero without pushing a result. PE32 file offset 0x113F40."
+    },
+    {
+      "name": "discardReservedOperandPair_513F50",
+      "address": "0x00513F50",
+      "size": 13,
+      "sha256": "b22cf4aa04b29fdd0baa0eaf9929650de477b604a6f59e3a51dfdc9748c7e356",
+      "purpose": "Pops exactly two DWORD operands and returns zero without pushing a result. PE32 file offset 0x113F50."
+    },
+    {
+      "name": "discardReservedOperandPair_513F60",
+      "address": "0x00513F60",
+      "size": 13,
+      "sha256": "2dfc7d1f53eec4072dcccab06ad7685fb294715e41a4657b0a29ad5ec409f7d6",
+      "purpose": "Pops exactly two DWORD operands and returns zero without pushing a result. PE32 file offset 0x113F60."
+    },
+    {
+      "name": "storeReservedLocalizedText_513F70",
+      "address": "0x00513F70",
+      "size": 48,
+      "sha256": "a57c40da860eafe963b09c58f404569849b4f86b0ef6b1f3b1ae633d12d773a0",
+      "purpose": "Pops a label, resolves its localized text at 0040F1D0, stores the wide string pointer through 00512E80 and pushes the index. PE32 file offset 0x113F70."
+    },
+    {
       "name": "readScriptCharacterData_513FA0",
       "address": "0x00513FA0",
       "size": 144,
@@ -36920,6 +37004,20 @@
       "purpose": "Classic builtin slot 30 points to 00512990. PE32 file offset 0x1C3104."
     },
     {
+      "name": "classicReservedSlot1F_005C3108",
+      "address": "0x005C3108",
+      "size": 4,
+      "sha256": "fb3fbf5e90be15ff3cd8c3c861c3f9480daa23e3e3e2596b103c54c695361351",
+      "purpose": "Classic builtin slot 31, the entry pointer at 005129C0. PE32 file offset 0x1C3108."
+    },
+    {
+      "name": "classicReservedSlot20_005C310C",
+      "address": "0x005C310C",
+      "size": 4,
+      "sha256": "e6f56a625e020dc3089c144c966048346823fcc39c71eca68f443577393633d5",
+      "purpose": "Classic builtin slot 32, the entry pointer at 005129E0. PE32 file offset 0x1C310C."
+    },
+    {
       "name": "classicGoBackHomeSlot_005C3110",
       "address": "0x005C3110",
       "size": 4,
@@ -37242,6 +37340,13 @@
       "purpose": "Classic HasClass slot 79 points to 00516210. PE32 file offset 0x1C31C8."
     },
     {
+      "name": "classicReservedSlot50_005C31CC",
+      "address": "0x005C31CC",
+      "size": 4,
+      "sha256": "b0542819d502393ceb1342ed2ef3484439c56ca815b492ef85efb6589f80ec9c",
+      "purpose": "Classic builtin slot 80, the entry pointer at 00513C60. PE32 file offset 0x1C31CC."
+    },
+    {
       "name": "hasScriptObjectEnchantBuiltinPointer_5C31D0",
       "address": "0x005C31D0",
       "size": 4,
@@ -37289,6 +37394,55 @@
       "size": 4,
       "sha256": "4aaa7d8ebefe21e43582be01b83c886893791622a59ee5b9ccc8fb82540dc92c",
       "purpose": "Classic builtin slot 87 points to 00513E80 PE32 file offset 0x1C31E8."
+    },
+    {
+      "name": "classicReservedSlot58_005C31EC",
+      "address": "0x005C31EC",
+      "size": 4,
+      "sha256": "69908c44a40af4e2978989412403e447907dc9df6a26eead408a3fdd6913772c",
+      "purpose": "Classic builtin slot 88, the entry pointer at 00513F10. PE32 file offset 0x1C31EC."
+    },
+    {
+      "name": "classicReservedSlot59_005C31F0",
+      "address": "0x005C31F0",
+      "size": 4,
+      "sha256": "9c1c2a454be4e30166449975478a3e098e246242d9a9d0a463c9ff2afe10037e",
+      "purpose": "Classic builtin slot 89, the entry pointer at 00513F20. PE32 file offset 0x1C31F0."
+    },
+    {
+      "name": "classicReservedSlot5A_005C31F4",
+      "address": "0x005C31F4",
+      "size": 4,
+      "sha256": "6db9378b7ba79f16b2aa21311a19ada1a3b5fe8930bd1fee91ee09831ce5330b",
+      "purpose": "Classic builtin slot 90, the entry pointer at 00513F30. PE32 file offset 0x1C31F4."
+    },
+    {
+      "name": "classicReservedSlot5B_005C31F8",
+      "address": "0x005C31F8",
+      "size": 4,
+      "sha256": "effe6449b1589b3be90a13009853452d7686ad3acc4743d7c1848d87ad2eb8e6",
+      "purpose": "Classic builtin slot 91, the entry pointer at 00513F40. PE32 file offset 0x1C31F8."
+    },
+    {
+      "name": "classicReservedSlot5C_005C31FC",
+      "address": "0x005C31FC",
+      "size": 4,
+      "sha256": "f228e1bdd022933b22a9a4b2826cbef67f7156d162d23d5ef47236fba12596af",
+      "purpose": "Classic builtin slot 92, the entry pointer at 00513F50. PE32 file offset 0x1C31FC."
+    },
+    {
+      "name": "classicReservedSlot5D_005C3200",
+      "address": "0x005C3200",
+      "size": 4,
+      "sha256": "0f2a85ad9e29f3aef6091f413bab1f9017a508a612ae039034c8001a71c12c43",
+      "purpose": "Classic builtin slot 93, the entry pointer at 00513F60. PE32 file offset 0x1C3200."
+    },
+    {
+      "name": "classicReservedSlot5E_005C3204",
+      "address": "0x005C3204",
+      "size": 4,
+      "sha256": "59887b4d79a630951cdf97aff3da62b7489131b94461b0f68fea67de96a43c98",
+      "purpose": "Classic builtin slot 94, the entry pointer at 00513F70. PE32 file offset 0x1C3204."
     },
     {
       "name": "scriptGetCharacterDataBuiltinPointer_5C3208",
@@ -37436,6 +37590,13 @@
       "size": 4,
       "sha256": "0ed546ddc33760af54fa13794614ee3fff36152a76576244e0fabf48cb8e3dfd",
       "purpose": "Classic builtin slot 115, the entry pointer for ChatTimer at 00514B10. PE32 file offset 0x1C3258."
+    },
+    {
+      "name": "classicReservedSlot74_005C325C",
+      "address": "0x005C325C",
+      "size": 4,
+      "sha256": "656a0aa4b8c217d9efccd66ace21520c46cf336241f7c14fac948e9cbe1dfc71",
+      "purpose": "Classic builtin slot 116, the entry pointer at 00514BA0. PE32 file offset 0x1C325C."
     },
     {
       "name": "classicDestroyChatSlot_005C3260",
@@ -38010,6 +38171,13 @@
       "size": 25,
       "sha256": "d2c981a7871cbeb17809803cc07e40b8e1e6d98500e119eb508ea64ef6bfabdf",
       "purpose": "Localized primary message ID issued once per frame when the carry helper forces a drop. PE32 file offset 0x1C3520."
+    },
+    {
+      "name": "reservedLocalizedTextSourceFile_5C353C",
+      "address": "0x005C353C",
+      "size": 40,
+      "sha256": "9e00d261bd7b53e126b954d5a4dbbbd7c59609acf3f114771be6a7d142b373bc",
+      "purpose": "Source path whose basename prefixes unqualified labels at 00513F70. PE32 file offset 0x1C353C."
     },
     {
       "name": "scriptEffectNamePrefix_5C3564",

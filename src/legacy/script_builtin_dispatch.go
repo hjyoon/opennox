@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"unicode/utf16"
 	"unsafe"
 
 	"github.com/opennox/noxscript/ns/asm"
@@ -11,13 +10,21 @@ import (
 	"github.com/opennox/opennox/v1/server/noxscript"
 )
 
-const scriptWideStringTableOffset_97A740 = 26664 // GAME.EXE 0x512E90 writes four-byte pointer slots here.
+const (
+	scriptStringDataBase_973F18  = 0x973F18
+	scriptWideStringTable_97A740 = 0x97A740 - scriptStringDataBase_973F18
+	scriptWideStringLimit_512E85 = 1024
+)
 
+// StoreLegacyScriptString_512E80 retains a UTF-16 string in the script table.
+// A full table returns the last index. GAME.EXE PE32 file offset 0x112E80.
 func StoreLegacyScriptString_512E80(value string) int {
-	words := utf16.Encode([]rune(value))
-	stringBuffer, _ := alloc.Make([]uint16{}, len(words)+1)
-	copy(stringBuffer, words)
-	return int(storeScriptWideString(&stringBuffer[0]))
+	stringCount := worldWordStorage.scriptWideStringCount_75AE20
+	if int32(stringCount) >= scriptWideStringLimit_512E85 {
+		return int(int32(stringCount - 1))
+	}
+	persistentText, _ := alloc.CString16(value)
+	return int(storeScriptWideString(persistentText))
 }
 
 func CallScriptBuiltin(opcode asm.Builtin) (int, bool) {
@@ -37,11 +44,11 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 }
 
 func storeScriptWideString(value *uint16) int32 {
-	slotIndex := uint32(worldWordStorage.scriptWideStringCount_75AE20)
+	slotIndex := worldWordStorage.scriptWideStringCount_75AE20
 	nextSlotIndex := slotIndex
-	if int32(slotIndex) < 1024 {
-		offset := uint32(scriptWideStringTableOffset_97A740) + 4*slotIndex
-		slot := memmap.PtrPtr(0x973F18, uintptr(offset))
+	if int32(slotIndex) < scriptWideStringLimit_512E85 {
+		offset := uint32(scriptWideStringTable_97A740) + 4*slotIndex
+		slot := memmap.PtrPtr(scriptStringDataBase_973F18, uintptr(offset))
 		if unsafe.Sizeof(uintptr(0)) == 4 {
 			// Packed C slots may contain uninitialized bytes. Store the native
 			// C pointer without shading the old word through a Go barrier.

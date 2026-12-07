@@ -43,15 +43,21 @@ func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, x, y, width, heigh
 		win.Destroy()
 		return nil
 	}
-	state, _ := newGUIData(g, SliderData{})
+	state, release := newGUIData(g, SliderData{})
 	*state = *options
 	if state.Max == state.Min {
 		state.Max = state.Min + 1
 	}
-	if state.Value < state.Min || state.Value > state.Max {
+	if int32(state.Value) < int32(state.Min) || int32(state.Value) > int32(state.Max) {
 		state.Value = state.Min
 	}
 	win.WidgetData = unsafe.Pointer(state)
+	win.AddCleanup(func() {
+		if win.WidgetData == unsafe.Pointer(state) {
+			win.WidgetData = nil
+			release()
+		}
+	})
 	sliderRecalculate(win)
 	return win
 }
@@ -130,12 +136,101 @@ func sliderRecalculate(win *Window) {
 	if d == nil {
 		return
 	}
-	if d.Max < d.Min {
+	if int32(d.Max) < int32(d.Min) {
 		d.Max = d.Min
 	}
-	d.Value = min(max(d.Value, d.Min), d.Max)
+	d.Value = uint32(min(max(int32(d.Value), int32(d.Min)), int32(d.Max)))
 	sliderUpdateScale(win, d)
 	sliderPositionThumb(win)
+}
+
+func sliderUsesLiveThumbTravel(win *Window) bool {
+	// The scroll list and resized thumbs use their current movement area.
+	if owner := win.DrawData().Window; owner != nil && owner.DrawData().Style.IsScrollListBox() {
+		return true
+	}
+	if thumb := win.LastChild(); thumb != nil {
+		if sliderVertical(win) {
+			return thumb.Size().Y != 10
+		}
+		return thumb.Size().X != 10
+	}
+	return false
+}
+
+// SetSliderValue_4B5167 accepts the signed range and positions the thumb
+// using the stored scale. GAME.EXE PE32 file offsets 0x0B5167 and 0x0B54B8.
+func SetSliderValue_4B5167(win *Window, vertical, liveThumbTravel bool, value int32) {
+	state := sliderData(win)
+	if state == nil || value < int32(state.Min) || value > int32(state.Max) {
+		return
+	}
+	state.Value = uint32(value)
+	if liveThumbTravel {
+		sliderUpdateScale(win, state)
+		sliderPositionThumb(win)
+		return
+	}
+	if vertical {
+		value = int32(state.Max) - value
+	}
+	offset := sliderScaledThumbOffset_4B49DD(value, math.Float32frombits(state.PixelsPerValueBits))
+	setSliderThumbAxisOffset(win, vertical, offset)
+}
+
+// SetSliderRange_4B5124 resets the value to the minimum and stores the new
+// pixels-per-value ratio. GAME.EXE PE32 file offsets 0x0B5124 and 0x0B546C.
+func SetSliderRange_4B5124(win *Window, vertical, liveThumbTravel bool, minimum, maximum int32) {
+	state := sliderData(win)
+	if state == nil {
+		return
+	}
+	state.Min, state.Max, state.Value = uint32(minimum), uint32(maximum), uint32(minimum)
+	if liveThumbTravel {
+		sliderRecalculate(win)
+		return
+	}
+	travel := int32(win.Size().X) - 10
+	if vertical {
+		travel = int32(win.Size().Y) - 10
+	}
+	valueRange := maximum - minimum
+	scale := sliderRangeScale_4B514C(travel, valueRange)
+	state.PixelsPerValueBits = math.Float32bits(scale)
+	var offset int32
+	if vertical {
+		offset = sliderScaledThumbOffset_4B49DD(valueRange, scale)
+	}
+	setSliderThumbAxisOffset(win, vertical, offset)
+}
+
+func sliderRangeScale_4B514C(travel, valueRange int32) float32 {
+	if valueRange == 0 {
+		return 0
+	}
+	distance, span := float64(travel), float64(valueRange)
+	scale := float32(distance / span)
+	// The FSTPS at 004B5150 and 004B5496 rounds toward zero.
+	if math.FMA(math.Abs(float64(scale)), math.Abs(span), -math.Abs(distance)) > 0 {
+		scale = math.Nextafter32(scale, 0)
+	}
+	return scale
+}
+
+func setSliderThumbAxisOffset(win *Window, vertical bool, offset int32) {
+	thumb := win.LastChild()
+	if thumb == nil {
+		return
+	}
+	x, y := offset, int32(0)
+	if vertical {
+		x, y = 0, offset
+	}
+	// GAME.EXE 0046A9B0 adds the size in PE32 words before fixing the bounds.
+	size := thumb.Size()
+	thumb.SetOffs(image.Pt(int(x), int(y)))
+	thumb.SetEnd(image.Pt(int(x+int32(size.X)), int(y+int32(size.Y))))
+	thumb.fixCoords()
 }
 
 func sliderPositionThumb(win *Window) {
@@ -166,10 +261,10 @@ func sliderSetValue(win *Window, value uint32, notify bool) {
 	if d == nil {
 		return
 	}
-	if d.Max < d.Min {
+	if int32(d.Max) < int32(d.Min) {
 		d.Max = d.Min
 	}
-	d.Value = min(max(value, d.Min), d.Max)
+	d.Value = uint32(min(max(int32(value), int32(d.Min)), int32(d.Max)))
 	sliderUpdateScale(win, d)
 	sliderPositionThumb(win)
 	if notify {
@@ -200,7 +295,7 @@ func sliderValueForOffset(win *Window, offset int) uint32 {
 		return 0
 	}
 	track := sliderTrackLength(win)
-	if track <= 0 || d.Max <= d.Min {
+	if track <= 0 || int32(d.Max) <= int32(d.Min) {
 		return d.Min
 	}
 	offset = min(max(offset, 0), track)
@@ -262,12 +357,10 @@ func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
 		if sliderVertical(win) {
 			notifySliderOwner(win, AsWindowPointerEvent(EventSliderCommitted, win.C(), uintptr(d.Value)))
 		}
-	case 0x400A:
-		sliderSetValue(win, uint32(eventArg), false)
-	case 0x400B:
-		d.Min, d.Max = uint32(eventArg), uint32(eventDetail)
-		d.Value = d.Min
-		sliderRecalculate(win)
+	case EventSliderSetValue:
+		SetSliderValue_4B5167(win, sliderVertical(win), sliderUsesLiveThumbTravel(win), int32(eventArg))
+	case EventSliderSetRange:
+		SetSliderRange_4B5124(win, sliderVertical(win), sliderUsesLiveThumbTravel(win), int32(eventArg), int32(eventDetail))
 	case 0x4004:
 		// sub_46AB20 updates the bounds before this notification. Recompute the
 		// scale so resized tracks keep mapping their full range to both ends.
@@ -366,16 +459,12 @@ func handleSliderKey_4B497C(win *Window, vertical bool, key keybind.Key, transit
 	if win.isNilOrDead() || sliderData(win) != state {
 		return RawEventResp(1)
 	}
-	thumb := win.LastChild()
-	if thumb == nil {
-		return RawEventResp(1)
-	}
 	scale := math.Float32frombits(state.PixelsPerValueBits)
+	units := int32(state.Value - state.Min)
 	if vertical {
-		thumb.SetPos(image.Pt(0, int(sliderScaledThumbOffset_4B49DD(int32(state.Max-state.Value), scale))))
-	} else {
-		thumb.SetPos(image.Pt(int(sliderScaledThumbOffset_4B49DD(int32(state.Value-state.Min), scale)), 0))
+		units = int32(state.Max - state.Value)
 	}
+	setSliderThumbAxisOffset(win, vertical, sliderScaledThumbOffset_4B49DD(units, scale))
 	return RawEventResp(1)
 }
 

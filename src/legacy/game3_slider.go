@@ -12,9 +12,10 @@ import (
 // This is a scalar 16-byte record. Window, owner and thumb pointers are typed
 // native fields on gui.Window, never appended to this record as DWORDs.
 type game3SliderData struct {
-	Min, Max int32
-	Scale    float32
-	Value    int32
+	Min   int32   // PE32 +0x00. Signed minimum set at 004B512C.
+	Max   int32   // PE32 +0x04. Signed maximum set at 004B512E.
+	Scale float32 // PE32 +0x08. Pixels per unit stored at 004B5150.
+	Value int32   // PE32 +0x0C. Current value stored at 004B517A.
 }
 
 func game3Slider(w *gui.Window) *game3SliderData {
@@ -93,35 +94,11 @@ func game3SliderPre(w *gui.Window, vertical bool, e int, a, b uintptr) int32 {
 		return 0
 	}
 	switch e {
-	case 16394:
-		value := int32(a)
-		if value >= d.Min && value <= d.Max {
-			d.Value = value
-			if vertical {
-				game3SliderThumb(w, 0, game3Trunc(float64(d.Max-value)*float64(d.Scale)))
-			} else {
-				game3SliderThumb(w, game3Trunc(float64(value)*float64(d.Scale)), 0)
-			}
-		}
+	case gui.EventSliderSetValue:
+		gui.SetSliderValue_4B5167(w, vertical, false, int32(a))
 		return 0
-	case 16395:
-		d.Min = int32(a)
-		d.Max = int32(b)
-		d.Value = d.Min
-		delta := d.Max - d.Min
-		d.Scale = 0
-		size := int32(w.Size().X)
-		if vertical {
-			size = int32(w.Size().Y)
-		}
-		if delta != 0 {
-			d.Scale = float32(size-10) / float32(delta)
-		}
-		if vertical {
-			game3SliderThumb(w, 0, game3Trunc(float64(delta)*float64(d.Scale)))
-		} else {
-			game3SliderThumb(w, 0, 0)
-		}
+	case gui.EventSliderSetRange:
+		gui.SetSliderRange_4B5124(w, vertical, false, int32(a), int32(b))
 		return 0
 	case gui.EventControlActivated:
 		if vertical {

@@ -438,7 +438,7 @@ func scrollListBoxApplyScroll(d *ScrollListBoxData, off int, updateSlider bool) 
 		if sd != nil {
 			value := int(sd.Max) - off
 			if value >= int(sd.Min) {
-				slider.DispatchWindowMessage(AsWindowEvent(0x400A, uintptr(value), 0))
+				slider.DispatchWindowMessage(AsWindowEvent(EventSliderSetValue, uintptr(value), 0))
 			}
 		}
 	}
@@ -485,7 +485,7 @@ func scrollListBoxReflow(win *Window) {
 	d.ContentHeight = uint32(total)
 	if slider := scrollListBoxWindow(d.ScrollSlider); slider != nil {
 		maxOff := max(total-int(d.ViewportHeight)+3, 0)
-		slider.DispatchWindowMessage(AsWindowEvent(0x400B, 0, uintptr(maxOff)))
+		slider.DispatchWindowMessage(AsWindowEvent(EventSliderSetRange, 0, uintptr(maxOff)))
 	}
 	scrollListBoxSetScroll(win, int(d.ScrollOffset))
 }

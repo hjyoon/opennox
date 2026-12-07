@@ -2,6 +2,7 @@ package gui
 
 import (
 	"image"
+	"math"
 	"testing"
 
 	"github.com/opennox/libs/client/keybind"
@@ -86,5 +87,50 @@ func TestSliderMouseTrackingSelectsOriginalBackground(t *testing.T) {
 	}
 	if len(notifications) != 2 || notifications[0] != EventControlMouseEnter || notifications[1] != EventControlMouseLeave {
 		t.Fatalf("mouse tracking notifications %v", notifications)
+	}
+}
+
+func TestSliderProgrammaticValueUsesStoredScaleAndSignedRange(t *testing.T) {
+	g := New(nil)
+	defer func() {
+		g.DestroyAll()
+		g.alloc.Free()
+	}()
+
+	slider := NewSliderRaw(g, nil, StatusEnabled, 0, 0, 91, 17, &WindowData{Style: StyleHorizSlider}, &SliderData{Max: 100})
+	if slider == nil {
+		t.Fatal("cannot create slider")
+	}
+	state := sliderData(slider)
+	negativeMinimum := int32(-7)
+	slider.DispatchWindowMessage(AsWindowEvent(EventSliderSetRange, uintptr(uint32(negativeMinimum)), 11))
+	state.PixelsPerValueBits = math.Float32bits(1.75)
+	slider.DispatchWindowMessage(AsWindowEvent(EventSliderSetValue, 3, 0))
+	if state.Value != 3 || slider.LastChild().Offs() != image.Pt(5, 0) {
+		t.Fatalf("stored slider value %d, thumb at %v", state.Value, slider.LastChild().Offs())
+	}
+	accepted := *state
+	slider.DispatchWindowMessage(AsWindowEvent(EventSliderSetValue, 12, 0))
+	if *state != accepted || slider.LastChild().Offs() != image.Pt(5, 0) {
+		t.Fatalf("out-of-range message changed the slider state to %+v", state)
+	}
+}
+
+func TestSliderDestroysValueRecordWithWindow(t *testing.T) {
+	g := New(nil)
+	defer func() {
+		g.DestroyAll()
+		g.alloc.Free()
+	}()
+	slider := NewSliderRaw(g, nil, StatusEnabled, 0, 0, 91, 17, &WindowData{Style: StyleHorizSlider}, &SliderData{Max: 100})
+	if slider == nil {
+		t.Fatal("cannot create slider")
+	}
+	released := false
+	slider.AddCleanup(func() { released = slider.WidgetData == nil })
+	slider.Destroy()
+	g.FreeDestroyed()
+	if !released {
+		t.Fatal("destroying a slider retained its value record")
 	}
 }

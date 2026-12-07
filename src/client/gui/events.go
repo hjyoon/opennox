@@ -25,6 +25,8 @@ const (
 	EventControlMouseLeave   = 0x4006 // 004A8560 reports mouse exit.
 	EventControlActivated    = 0x4007 // 004A85B3 reports activation.
 	EventSliderChanged       = 0x4009 // 004B49C1 reports a slider value during input.
+	EventSliderSetValue      = 0x400A // 004B5167 and 004B54B8 accept a signed value.
+	EventSliderSetRange      = 0x400B // 004B5124 and 004B546C take signed endpoints.
 	EventSliderCommitted     = 0x400C // 004B544B reports the value at slider activation.
 )
 

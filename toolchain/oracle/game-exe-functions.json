@@ -3612,6 +3612,20 @@
       "purpose": "Returns the location of the two signed coordinate words at row +0x2F0 for the requested sprite variant, direction and variation. PE32 file offset 0x06A3F0."
     },
     {
+      "name": "setWindowPosition_46A9B0",
+      "address": "0x0046A9B0",
+      "size": 58,
+      "sha256": "5fe4afec4167756100d052d396a0fb276e420a4c3ba841db18488e933b7b6d41",
+      "purpose": "Adds the PE32 width and height to the requested offsets without widening the original DWORDs and then normalizes the bounds. PE32 file offset 0x06A9B0."
+    },
+    {
+      "name": "normalizeWindowBounds_46A9F0",
+      "address": "0x0046A9F0",
+      "size": 37,
+      "sha256": "17ac417dbd6fc50c7aad2c9249645d06fb76343cf6bb6492aeb076b5905307f7",
+      "purpose": "Orders the signed start and end coordinates for each axis. PE32 file offset 0x06A9F0."
+    },
+    {
       "name": "storeWindowBackgroundColor_46AFE0",
       "address": "0x0046AFE0",
       "size": 24,
@@ -7434,11 +7448,32 @@
       "purpose": "Selects the horizontal style first, installs the slider callbacks, creates the thumb and copies the 16-byte scalar state record. PE32 file offset 0x0B4EE0."
     },
     {
+      "name": "handleHorizontalSliderMessage_4B5010",
+      "address": "0x004B5010",
+      "size": 396,
+      "sha256": "5ba303b55c983fbca6e081715f672fa49c710584478c3f84c9d221e94c20f6b8",
+      "purpose": "Handles horizontal slider range, signed value changes, focus and track messages. PE32 file offset 0x0B5010."
+    },
+    {
       "name": "handleHorizontalSliderFocus_4B5038",
       "address": "0x004B5038",
       "size": 53,
       "sha256": "98011e5d7dc757517b526fb2b94df9495a5bb8494984df291e0e7ba7cfdee7b0",
       "purpose": "Updates the second draw-state bit and forwards the original focus word and slider ID to the draw owner. PE32 file offset 0x0B5038."
+    },
+    {
+      "name": "setHorizontalSliderRange_4B5124",
+      "address": "0x004B5124",
+      "size": 67,
+      "sha256": "96c9c045828c410607db629536f250e10397a587f95ecabdd79028a9e31bda5b",
+      "purpose": "Stores signed endpoints, resets to minimum, stores the x87 ratio of width minus ten to the range and moves the thumb to zero. PE32 file offset 0x0B5124."
+    },
+    {
+      "name": "setHorizontalSliderValue_4B5167",
+      "address": "0x004B5167",
+      "size": 53,
+      "sha256": "d01f1449f59559754cf6867676c9c6bfc47c1d53185beab45f14a4b264b2cb10",
+      "purpose": "Rejects values outside the signed range and positions the thumb using the requested value times the stored scale. PE32 file offset 0x0B5167."
     },
     {
       "name": "installHorizontalSliderPresentation_4B51A0",
@@ -7476,6 +7511,13 @@
       "purpose": "the exact fifteen NOP bytes after the horizontal slider image renderer"
     },
     {
+      "name": "handleVerticalSliderMessage_4B5320",
+      "address": "0x004B5320",
+      "size": 469,
+      "sha256": "1148f75902ffc18dc0e4e9c7091ad20efe208fdffe724bb8c4f3ae22bf861239",
+      "purpose": "Handles vertical slider range, signed values, focus, commits and track messages. PE32 file offset 0x0B5320."
+    },
+    {
       "name": "handleVerticalSliderFocus_4B5400",
       "address": "0x004B5400",
       "size": 53,
@@ -7488,6 +7530,20 @@
       "size": 27,
       "sha256": "651f20784ce0ad0c3d4f6cc86250645c511afefc17c380dee557811a409a36ee",
       "purpose": "Delivers message 0x400C with the current value and slider pointer to the draw owner. PE32 file offset 0x0B5443."
+    },
+    {
+      "name": "setVerticalSliderRange_4B546C",
+      "address": "0x004B546C",
+      "size": 76,
+      "sha256": "417ee81aa8fff150974326d849f97229bfddf0e584743ea6eb953192c1ebc5f3",
+      "purpose": "Resets to minimum, stores the x87 pixels-per-value ratio and positions the thumb using range multiplied by the stored ratio. PE32 file offset 0x0B546C."
+    },
+    {
+      "name": "setVerticalSliderValue_4B54B8",
+      "address": "0x004B54B8",
+      "size": 61,
+      "sha256": "508034aa20f931311368b3ec67b1f308550a975c44f8e7514565ffa65601de01",
+      "purpose": "Rejects values outside the signed range and positions the thumb using the distance from the maximum and the stored scale. PE32 file offset 0x0B54B8."
     },
     {
       "name": "installVerticalSliderPresentation_4B5500",

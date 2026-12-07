@@ -56,3 +56,31 @@ func TestColorSliderDrawsFilledThumbAndTrack(t *testing.T) {
 		})
 	}
 }
+
+func TestSliderThumbStartsWithOwnDrawState(t *testing.T) {
+	g := New(nil)
+	defer func() {
+		g.DestroyAll()
+		g.alloc.Free()
+	}()
+	track := WindowData{
+		Style: StyleHorizSlider | StyleMouseTrack, StateFlags: 0x6,
+		ImgPtVal: image.Pt(5, -2),
+	}
+	track.SetText("track")
+	slider := NewSliderRaw(g, nil, StatusImage|StatusEnabled, 12, 15, 101, 17, &track, &SliderData{Max: 100})
+	if slider == nil || slider.LastChild() == nil {
+		t.Fatal("slider thumb was not created")
+	}
+	thumb := slider.LastChild()
+	draw := thumb.DrawData()
+	if draw.Window != slider || draw.Style != StylePushButton || draw.StateFlags != 0 ||
+		draw.ImgPtVal != (image.Point{}) || draw.Text() != "" {
+		t.Fatalf("thumb inherited track state: owner %p, style %v, flags %#x, offset %v, text %q",
+			draw.Window, draw.Style, draw.StateFlags, draw.ImgPtVal, draw.Text())
+	}
+	thumb.DispatchInputEvent(&WindowMouseEnterLeave{Event: EventMouseEnter, Pos: thumb.GlobalPos()})
+	if draw.StateFlags != 0 {
+		t.Fatalf("hover on the thumb changed its draw state to %#x", draw.StateFlags)
+	}
+}

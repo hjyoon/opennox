@@ -7389,14 +7389,21 @@
       "address": "0x004B4EE0",
       "size": 304,
       "sha256": "f18224336f4a1e8bb96c01e005d411ddb851b1ecdec31322ca003a659f85060e",
-      "purpose": "the exact PE32 slider constructor used as the comparison anchor for native-width Options controls"
+      "purpose": "Selects the horizontal style first, installs the slider callbacks, creates the thumb and copies the 16-byte scalar state record. PE32 file offset 0x0B4EE0."
+    },
+    {
+      "name": "installHorizontalSliderPresentation_4B51A0",
+      "address": "0x004B51A0",
+      "size": 58,
+      "sha256": "a5f00f6896a92310b0818c529ae037925ac72217320059a1cc585ae8402ee41a",
+      "purpose": "Installs the horizontal event callback and takes the image or color track callback from the window image bit. PE32 file offset 0x0B51A0."
     },
     {
       "name": "sub_4B51E0_horizontal_slider_color_draw",
       "address": "0x004B51E0",
       "size": 213,
       "sha256": "12581bdf8b1f52a334ee0c698f79f332ebde328fafe746d4120ecd4434d8f028",
-      "purpose": "the exact PE32 color-backed horizontal slider draw callback whose window and draw-data arguments are native pointers at the restored boundary"
+      "purpose": "Draws the focus border, inset background and three-pixel horizontal track in that order. PE32 file offset 0x0B51E0."
     },
     {
       "name": "sub_4B51E0_horizontal_slider_color_draw_padding",
@@ -7410,7 +7417,7 @@
       "address": "0x004B52C0",
       "size": 81,
       "sha256": "a2d498f48875e8ae1d19b92e248212b6c473498cbef04f28b80a35532e7e06c9",
-      "purpose": "the exact PE32 image-backed horizontal slider draw callback whose window, draw-data, and image words are native pointers at the restored boundary"
+      "purpose": "Selects the background or disabled sprite and draws it at the window origin. PE32 file offset 0x0B52C0."
     },
     {
       "name": "sub_4B52C0_horizontal_slider_image_draw_padding",
@@ -7418,6 +7425,41 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "the exact fifteen NOP bytes after the horizontal slider image renderer"
+    },
+    {
+      "name": "installVerticalSliderPresentation_4B5500",
+      "address": "0x004B5500",
+      "size": 58,
+      "sha256": "6252f333f2f17714ae8c7636b06e0a7df2982ae7117e9f4a40dff8d7fde15745",
+      "purpose": "Installs the vertical event callback and takes the image or color track callback from the window image bit. PE32 file offset 0x0B5500."
+    },
+    {
+      "name": "drawVerticalColorSliderTrack_4B5540",
+      "address": "0x004B5540",
+      "size": 222,
+      "sha256": "29dd3d9f39dda1c9f34db74ea9cb2ef5eff45772209903fe17ae24166fc1d59d",
+      "purpose": "Uses the selected track color on focus, draws the optional highlight border, draws the inset background and paints the vertical line. PE32 file offset 0x0B5540."
+    },
+    {
+      "name": "drawVerticalImageSliderTrack_4B5620",
+      "address": "0x004B5620",
+      "size": 32,
+      "sha256": "3abd810b353386a89b6bf8242fbea86462b0c6dd4ab276489eac6c08d796d10b",
+      "purpose": "Returns success without painting the track. The moving child button owns the image. PE32 file offset 0x0B5620."
+    },
+    {
+      "name": "createSliderThumb_4B5640",
+      "address": "0x004B5640",
+      "size": 187,
+      "sha256": "d0225bade18eef4e3126d60e94056b9e3777f7e0c79cf50f06e3fa67e54f42a5",
+      "purpose": "Creates a draggable button with a zeroed draw record, a track owner and a ten-pixel extent along the movement axis. PE32 file offset 0x0B5640."
+    },
+    {
+      "name": "copySliderThumbPaintFields_4B568E",
+      "address": "0x004B568E",
+      "size": 58,
+      "sha256": "5745eda04efa96d11a07d24e7d11bd578aef65e9d8fd04147637c101cd3a5541",
+      "purpose": "Copies five state images or the line, outline and selected brush words into the thumb's draw record. PE32 file offset 0x0B568E."
     },
     {
       "name": "parseThingClientUpdate_4B5C40",

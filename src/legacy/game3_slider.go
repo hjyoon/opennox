@@ -286,68 +286,26 @@ func game3SliderDraw(w *gui.Window, d *gui.WindowData, vertical, usesImage bool)
 	if w == nil || d == nil {
 		return 1
 	}
-	p := w.GlobalPos()
-	x, y, width, height := int(int32(p.X)), int(int32(p.Y)), int(int32(w.Size().X)), int(int32(w.Size().Y))
-	render := GetClient().R2()
-	if usesImage {
-		img := d.BgImageHnd
-		if uint32(w.Flags)&8 == 0 {
-			img = d.DisImageHnd
-		}
-		if img != nil {
-			render.DrawImageAt(render.GetBag().AsImage(img), image.Pt(x, y))
-		}
-		return 1
-	}
-	line, bg := uint32(d.EnColorVal), uint32(d.BgColorVal)
-	if uint32(w.Flags)&8 != 0 {
-		if uint32(d.StateFlags)&2 != 0 {
-			if vertical {
-				line = uint32(d.SelColorVal)
-			}
-			if uint32(d.HlColorVal) != 0x80000000 {
-				color := noxcolor.RGBA5551(d.HlColorVal)
-				render.Data().SetColor2(color)
-				render.DrawBorder(x, y, width, height, color)
-			}
-		}
-	} else {
-		bg = uint32(d.DisColorVal)
-	}
-	if bg != 0x80000000 {
-		color := noxcolor.RGBA5551(bg)
-		render.Data().SetColor2(color)
-		render.DrawRectFilledOpaque(x+1, y+1, width-2, height-2, color)
-	}
-	if line != 0x80000000 {
-		color := noxcolor.RGBA5551(line)
-		render.Data().SetColor2(color)
+	if !usesImage {
 		if vertical {
-			render.DrawRectFilledOpaque(x+width/2-1, y+4, 3, height-8, color)
-		} else {
-			render.DrawRectFilledOpaque(x, y+height/2-1, width, 3, color)
+			return int32(gui.DrawVerticalColorSliderTrack_4B5540(w, d))
 		}
+		return int32(gui.DrawHorizontalColorSliderTrack_4B51E0(w, d))
+	}
+	handle := d.BgImageHnd
+	if !w.GetFlags().IsEnabled() {
+		handle = d.DisImageHnd
+	}
+	if handle != nil {
+		position := w.GlobalPos()
+		render := GetClient().R2()
+		render.DrawImageAt(render.GetBag().AsImage(handle), image.Pt(int(int32(position.X)), int(int32(position.Y))))
 	}
 	return 1
 }
 
 func createGame3SliderThumb(parent *gui.Window, flags gui.StatusFlags, src *gui.WindowData) *gui.Window {
-	if parent == nil || src == nil {
-		return nil
-	}
-	draw := gui.WindowData{TextColorVal: src.TextColorVal, Window: parent, Style: 1}
-	flags = (flags &^ 0x10) | 0x0c
-	if flags&0x80 == 0 {
-		draw.SelColorVal, draw.EnColorVal, draw.BgColorVal = src.SelColorVal, src.BgColorVal, src.EnColorVal
-	} else {
-		draw.EnImageHnd, draw.DisImageHnd, draw.SelImageHnd, draw.BgImageHnd, draw.HlImageHnd =
-			src.EnImageHnd, src.DisImageHnd, src.SelImageHnd, src.BgImageHnd, src.HlImageHnd
-	}
-	width, height := int32(parent.Size().X), int32(10)
-	if src.Style&0x10 != 0 {
-		width, height = 10, int32(parent.Size().Y)
-	}
-	return gui.NewButtonOrCheckboxRaw(parent.GUI(), parent, flags, 0, 0, int(width), int(height), &draw)
+	return gui.CreateSliderThumb_4B5640(parent, flags, src)
 }
 
 func newGame3Slider(parent *gui.Window, flags gui.StatusFlags, x, y, width, height int32, draw *gui.WindowData, values *game3SliderData) *gui.Window {

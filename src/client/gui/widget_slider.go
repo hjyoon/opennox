@@ -6,6 +6,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
+	noxcolor "github.com/opennox/libs/color"
 
 	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -23,14 +24,13 @@ func (d *SliderData) CWidgetData() unsafe.Pointer {
 	return unsafe.Pointer(d)
 }
 
-// NewSliderRaw is the native-width replacement for nox_gui_newSlider_4B4EE0.
-// In particular, it keeps the parent, WindowData and child thumb pointers out
-// of the original PE32 int ABI.
-func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h int, draw *WindowData, opts *SliderData) *Window {
-	if g == nil || draw == nil || opts == nil || (!draw.Style.IsVertSlider() && !draw.Style.IsHorizSlider()) {
+// NewSliderRaw constructs a slider at GAME.EXE 004B4EE0, PE32 file offset
+// 0x0B4EE0, using native-width window and draw data handles.
+func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, x, y, width, height int, draw *WindowData, options *SliderData) *Window {
+	if g == nil || draw == nil || options == nil || (!draw.Style.IsVertSlider() && !draw.Style.IsHorizSlider()) {
 		return nil
 	}
-	win := g.NewWindowRaw(parent, status|StatusTabStop, px, py, w, h, sliderProcPre)
+	win := g.NewWindowRaw(parent, status|StatusTabStop, x, y, width, height, sliderProcPre)
 	if win == nil {
 		return nil
 	}
@@ -39,35 +39,48 @@ func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h int, 
 		draw.Window = win
 	}
 	win.CopyDrawData(draw)
-	d, _ := newGUIData(g, SliderData{})
-	*d = *opts
-	if d.Max == d.Min {
-		d.Max = d.Min + 1
-	}
-	if d.Value < d.Min || d.Value > d.Max {
-		d.Value = d.Min
-	}
-	win.WidgetData = unsafe.Pointer(d)
-
-	thumbDraw := *draw
-	thumbDraw.Window = win
-	thumbDraw.Style = StylePushButton | (draw.Style & StyleMouseTrack)
-	thumbDraw.SetText("")
-	if !status.Has(StatusImage) {
-		// The track's line color fills the thumb, and its background outlines it.
-		thumbDraw.BgColorVal, thumbDraw.EnColorVal = draw.EnColorVal, draw.BgColorVal
-	}
-	thumbStatus := ((status | StatusTabStop) &^ StatusHidden) | StatusEnabled | StatusDraggable
-	thumbW, thumbH := 10, h
-	if draw.Style.IsVertSlider() {
-		thumbW, thumbH = w, 10
-	}
-	thumb := NewButtonRaw(g, win, thumbStatus, 0, 0, thumbW, thumbH, &thumbDraw)
-	if thumb == nil {
+	if CreateSliderThumb_4B5640(win, win.GetFlags(), draw) == nil {
+		win.Destroy()
 		return nil
 	}
+	state, _ := newGUIData(g, SliderData{})
+	*state = *options
+	if state.Max == state.Min {
+		state.Max = state.Min + 1
+	}
+	if state.Value < state.Min || state.Value > state.Max {
+		state.Value = state.Min
+	}
+	win.WidgetData = unsafe.Pointer(state)
 	sliderRecalculate(win)
 	return win
+}
+
+// CreateSliderThumb_4B5640 initializes the child button with the track colors
+// or sprites specified by GAME.EXE. PE32 file offset 0x0B5640.
+func CreateSliderThumb_4B5640(slider *Window, status StatusFlags, track *WindowData) *Window {
+	if slider == nil || track == nil {
+		return nil
+	}
+	draw := WindowData{Window: slider, Style: StylePushButton, TextColorVal: track.TextColorVal}
+	if status.Has(StatusImage) {
+		draw.BgImageHnd = track.BgImageHnd
+		draw.EnImageHnd = track.EnImageHnd
+		draw.DisImageHnd = track.DisImageHnd
+		draw.SelImageHnd = track.SelImageHnd
+		draw.HlImageHnd = track.HlImageHnd
+	} else {
+		draw.BgColorVal = track.EnColorVal
+		draw.EnColorVal = track.BgColorVal
+		draw.SelColorVal = track.SelColorVal
+	}
+	thumbStatus := status&^StatusHidden | StatusEnabled | StatusDraggable
+	size := slider.Size()
+	width, height := size.X, 10
+	if track.Style.IsHorizSlider() {
+		width, height = 10, size.Y
+	}
+	return NewButtonRaw(slider.GUI(), slider, thumbStatus, 0, 0, width, height, &draw)
 }
 
 func sliderData(win *Window) *SliderData {
@@ -78,14 +91,15 @@ func sliderData(win *Window) *SliderData {
 }
 
 func sliderVertical(win *Window) bool {
-	return win != nil && win.DrawData().Style.IsVertSlider()
+	if win == nil {
+		return false
+	}
+	style := win.DrawData().Style
+	return style.IsVertSlider() && !style.IsHorizSlider()
 }
 
 func sliderDrawsImageTrack(win *Window) bool {
-	// The original vertical image slider uses a no-op parent draw callback:
-	// only its movable child owns the thumb image. Drawing the parent's image
-	// as well leaves a second, immovable thumb at the top of every image-backed
-	// scroll list. Horizontal image sliders do use the parent background.
+	// GAME.EXE 004B5620 leaves the track blank so the child alone draws the thumb.
 	return win != nil && win.Flags.Has(StatusImage) && !sliderVertical(win)
 }
 
@@ -324,48 +338,81 @@ func sliderProc(win *Window, e WindowEvent) WindowEventResp {
 }
 
 func sliderDraw(win *Window, draw *WindowData) int {
+	if win.Flags.Has(StatusImage) {
+		if sliderDrawsImageTrack(win) {
+			return drawHorizontalImageSliderTrack_4B52C0(win, draw)
+		}
+		return 1
+	}
+	if sliderVertical(win) {
+		return DrawVerticalColorSliderTrack_4B5540(win, draw)
+	}
+	return DrawHorizontalColorSliderTrack_4B51E0(win, draw)
+}
+
+// drawHorizontalImageSliderTrack_4B52C0 paints the state image at the window
+// origin. GAME.EXE PE32 file offset 0x0B52C0.
+func drawHorizontalImageSliderTrack_4B52C0(win *Window, draw *WindowData) int {
 	r := win.GUI().Render()
 	if r == nil {
 		return 1
 	}
-	pos := win.GlobalPos()
-	w, h := win.Size().X, win.Size().Y
-	if win.Flags.Has(StatusImage) {
-		if !sliderDrawsImageTrack(win) {
-			return 1
-		}
-		img := draw.BackgroundImage()
-		if !win.Flags.IsEnabled() {
-			img = draw.DisabledImage()
-		}
-		if img != nil {
-			r.DrawImage16(img, pos.Add(draw.ImagePoint()))
-		}
+	handle := draw.BgImageHnd
+	if !win.Flags.IsEnabled() {
+		handle = draw.DisImageHnd
+	}
+	if img := r.Bag.AsImage(handle); img != nil {
+		position := win.GlobalPos()
+		r.DrawImage16(img, image.Pt(int(int32(position.X)), int(int32(position.Y))))
+	}
+	return 1
+}
+
+// DrawHorizontalColorSliderTrack_4B51E0 paints the track and optional focus
+// border. GAME.EXE PE32 file offset 0x0B51E0.
+func DrawHorizontalColorSliderTrack_4B51E0(win *Window, draw *WindowData) int {
+	return drawColorSliderTrack(win, draw, false)
+}
+
+// DrawVerticalColorSliderTrack_4B5540 also selects the line color on focus.
+// GAME.EXE PE32 file offset 0x0B5540.
+func DrawVerticalColorSliderTrack_4B5540(win *Window, draw *WindowData) int {
+	return drawColorSliderTrack(win, draw, true)
+}
+
+func drawColorSliderTrack(win *Window, draw *WindowData, vertical bool) int {
+	r := win.GUI().Render()
+	if r == nil {
 		return 1
 	}
-	bg, track := draw.BackgroundColor(), draw.EnabledColor()
-	vertical := sliderVertical(win)
+	position, size := win.GlobalPos(), win.Size()
+	x, y := int32(position.X), int32(position.Y)
+	width, height := int32(size.X), int32(size.Y)
+	background, line := draw.BgColorVal, draw.EnColorVal
 	if !win.Flags.IsEnabled() {
-		bg = draw.DisabledColor()
+		background = draw.DisColorVal
 	} else if draw.StateFlags&0x2 != 0 {
-		border := draw.HighlightColor()
-		if _, _, _, a := border.RGBA(); a != 0 {
-			r.DrawBorder(pos.X, pos.Y, w, h, border)
-		}
 		if vertical {
-			track = draw.SelectedColor()
+			line = draw.SelColorVal
+		}
+		if draw.HlColorVal != noxcolor.Transparent32RGBA5551 {
+			border := noxcolor.RGBA5551(draw.HlColorVal)
+			r.Data().SetColor2(border)
+			r.DrawBorder(int(x), int(y), int(width), int(height), border)
 		}
 	}
-	if _, _, _, a := bg.RGBA(); a != 0 {
-		r.DrawRectFilledOpaque(pos.X+1, pos.Y+1, max(w-2, 0), max(h-2, 0), bg)
+	if background != noxcolor.Transparent32RGBA5551 {
+		color := noxcolor.RGBA5551(background)
+		r.Data().SetColor2(color)
+		r.DrawRectFilledOpaque(int(x+1), int(y+1), int(width-2), int(height-2), color)
 	}
-	if _, _, _, a := track.RGBA(); a != 0 {
+	if line != noxcolor.Transparent32RGBA5551 {
+		color := noxcolor.RGBA5551(line)
+		r.Data().SetColor2(color)
 		if vertical {
-			x := pos.X + w/2
-			r.DrawRectFilledOpaque(x-1, pos.Y+4, 3, max(h-8, 0), track)
+			r.DrawRectFilledOpaque(int(x+width/2-1), int(y+4), 3, int(height-8), color)
 		} else {
-			y := pos.Y + h/2
-			r.DrawRectFilledOpaque(pos.X, y-1, w, 3, track)
+			r.DrawRectFilledOpaque(int(x), int(y+height/2-1), int(width), 3, color)
 		}
 	}
 	return 1

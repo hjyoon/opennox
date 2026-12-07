@@ -27,7 +27,6 @@ func init() {
 	Register(asm.BuiltinGiveXp, nsGiveXp)
 	Register(asm.BuiltinLookAtDirection, lookScriptObjectInDirection_512560)
 	Register(asm.BuiltinDelete, deleteScriptObject_5128B0)
-	Register(asm.BuiltinDeleteObjectTimer, nsDeleteObjectTimer)
 	Register(asm.BuiltinPushObjectTo, nsPushTo)
 	Register(asm.BuiltinPushObject, nsPush)
 	Register(asm.BuiltinFrozen, nsFreeze)
@@ -218,15 +217,6 @@ func lookScriptObjectInDirection_512560(vm VM) int {
 func deleteScriptObject_5128B0(vm VM) int {
 	if target := vm.PopObjectNS(); target != nil {
 		target.Delete()
-	}
-	return 0
-}
-
-func nsDeleteObjectTimer(s VM) int {
-	frames := s.PopU32()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		obj.DeleteAfter(ns4.Frames(int(frames)))
 	}
 	return 0
 }

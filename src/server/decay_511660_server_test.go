@@ -72,15 +72,15 @@ func TestDecayNativeSetTime511660UsesSidecarAndStableEqualOrder(t *testing.T) {
 	}
 }
 
-func TestDecayNativeSetTime511660PendingObjectIsUntouched(t *testing.T) {
+func TestDecayNativeSetTime511660ShadowObjectIsUntouched(t *testing.T) {
 	s := &Server{}
 	s.SetFrame(50)
 	obj := &Object{ObjFlags: 0x00010040, StateFrame: 17, ShadowNextPE32: 0xdeadbeef}
-	if got := s.DecaySetTime511660(obj, 100); got != decayPendingFlag511660|0x40 {
+	if got := s.DecaySetTime511660(obj, 100); got != 0x00010040 {
 		t.Fatalf("result = %08x", got)
 	}
 	if s.decay.head != nil || obj.StateFrame != 17 || obj.ShadowNextPE32 != 0xdeadbeef {
-		t.Fatalf("pending object changed: head %p deadline %d field117 %08x", s.decay.head, obj.StateFrame, obj.ShadowNextPE32)
+		t.Fatalf("shadow object changed: head %p deadline %d shadow link %08x", s.decay.head, obj.StateFrame, obj.ShadowNextPE32)
 	}
 }
 

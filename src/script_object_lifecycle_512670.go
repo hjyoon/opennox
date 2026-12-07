@@ -44,3 +44,14 @@ func deleteScriptObjectGroup_5128D0(vm noxscript.VM) int {
 	script := vm.(*noxScript)
 	return script.visitScriptGroupObjects_502670(script.PopGroup(), script.s.DelayedDelete)
 }
+
+// scheduleScriptObjectDecay_516A50 reads the frame count before resolving the
+// object and forwards the DWORD delay to 00511660. GAME.EXE PE32 offset 0x116A50.
+func scheduleScriptObjectDecay_516A50(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	delayFrames := script.PopU32()
+	if target := script.PopObject(); target != nil {
+		script.s.DeleteAfter(target, delayFrames)
+	}
+	return 0
+}

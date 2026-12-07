@@ -81,7 +81,7 @@ func (s *Server) DelayedDelete(deletingObject *server.Object) {
 }
 
 func (s *Server) DeleteAfter(obj *server.Object, frames uint32) {
-	legacy.Nox_xxx_unitSetDecayTime_511660(obj, int(frames))
+	s.DecaySetTime511660(obj, frames)
 }
 
 // FinalizeDeletingObjects drains the list at GAME.EXE 004E5EC0 (PE32 offset 0xE5EC0).

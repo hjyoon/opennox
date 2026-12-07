@@ -1,9 +1,10 @@
 package server
 
+import "github.com/opennox/libs/object"
+
 const (
-	decayPendingFlag511660 = uint32(0x00010000)
-	decayListedFlag511660  = uint32(0x00400000)
-	decayDeleteFlag511750  = uint32(0x00000080)
+	decayListedFlag511660 = uint32(0x00400000)
+	decayDeleteFlag511750 = uint32(0x00000080)
 )
 
 type decayRemoveResultKind5116F0 uint8
@@ -25,7 +26,7 @@ type decayRemoveResult5116F0[O any] struct {
 
 // decayHooks511660 separates the original ABI32 link at object offset 468
 // from native object identity. Argument loads remain hooks because 00511660
-// reads the delay only after its pending/listed gates and optional removal.
+// reads the delay only after its shadow/listed gates and optional removal.
 type decayHooks511660[O comparable] struct {
 	loadSetObjectArg func() O
 	loadSetDelayArg  func() uint32
@@ -54,7 +55,7 @@ type decayHooks511660[O comparable] struct {
 func decaySetTime511660[O comparable](hooks decayHooks511660[O]) uint32 {
 	obj := hooks.loadSetObjectArg()
 	result := hooks.loadObjectFlags(obj)
-	if result&decayPendingFlag511660 != 0 {
+	if result&uint32(object.FlagShadow) != 0 { // PE32 00511668 tests bit 0x00010000.
 		return result
 	}
 	if result&decayListedFlag511660 != 0 {

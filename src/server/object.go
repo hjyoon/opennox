@@ -568,7 +568,7 @@ type Object struct {
 	NextFacingDirection   Dir16                     `json:"Direction2"` // PE32 +0x7E. Read for commitment at 0051B46E.
 	LifetimeStartFrame    uint32                    // PE32 offset 128. Age origin set at 004DAB2B. Map loading stages remaining decay frames here at 004F496E.
 	SyncAnimFrame         uint32                    // PE32 offset 132. The animation frame reported by 004D81F0, stored at 004E4892.
-	StateFrame            uint32                    // PE32 +0x88. State start or deadline, initialized at 004DAB1B and refreshed at 004D239C. Map loading stages the inventory count here at 004F47E9.
+	StateFrame            uint32                    // PE32 +0x88. State start or deadline, initialized at 004DAB1B and refreshed at 004D239C. Decay writes the deadline at 0051168E. Map loading stages the inventory count here at 004F47E9.
 	FriendListDirtyMask   uint32                    // PE32 +0x8C. Recipients awaiting a friend-list update, tested at 0051945E.
 	FriendListPlayerMask  uint32                    // PE32 +0x90. Recipients that should add this object as a friend, tested at 00519466.
 	KnownPlayerMask       uint32                    // PE32 +0x94. Recipients that know this object, tested at 004E4534 and 0051952B.

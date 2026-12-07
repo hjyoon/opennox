@@ -21333,7 +21333,7 @@
       "address": "0x00511660",
       "size": 143,
       "sha256": "b275583a56b090da77fca0bb6a77f6d5284f38f99585b8195db3a4df42638d91",
-      "purpose": "skip pending objects, remove an existing decay registration, load the frame once, store the wrapping deadline, insert stably into the unsigned sorted list, and set the listed bit only after link stores"
+      "purpose": "skip objects with the shadow flag 0x00010000, remove an existing decay registration, load the frame once, store the wrapping deadline, insert stably into the unsigned sorted list, and set the listed bit only after link stores"
     },
     {
       "name": "nox_xxx_unitSetDecayTime_511660_padding",
@@ -23091,6 +23091,13 @@
       "size": 5,
       "sha256": "e89c867f74fe9c0e31a08a908e02f555e0f5ac1ff40193ff3e5942bf6d1c04df",
       "purpose": "the exact decoded direct rel32 call from OblivionGive that restores equipped state after respawning an Oblivion item"
+    },
+    {
+      "name": "scheduleScriptObjectDecay_516A50",
+      "address": "0x00516A50",
+      "size": 40,
+      "sha256": "15eba597ced62b5debec61d113a591eb32c301e663b9c1776e2cb3e6e8824442",
+      "purpose": "Pops the DWORD frame delay before resolving the object handle, calls 00511660 if resolved, and leaves no script result. PE32 file offset 0x116A50."
     },
     {
       "name": "replaceBomberGlyph_516A80",
@@ -37121,6 +37128,13 @@
       "size": 4,
       "sha256": "06c4fbe1420d7622c7f5b4a1ebebb8844821dd89c29b37e57959667e7e530532",
       "purpose": "Classic BecomeEnemy slot 183 points to 00516810. PE32 file offset 0x1C3368."
+    },
+    {
+      "name": "scriptDeleteObjectTimerBuiltinPointer_5C3388",
+      "address": "0x005C3388",
+      "size": 4,
+      "sha256": "aacbce93e57cf00955cd0bff94b864dccfbabad7c6a0184420f34d89dc8d11c1",
+      "purpose": "Classic DeleteObjectTimer slot 191 points to 00516A50. PE32 file offset 0x1C3388."
     },
     {
       "name": "setScriptBomberSpellsBuiltinPointer_5C338C",

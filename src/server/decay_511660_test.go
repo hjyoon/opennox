@@ -129,7 +129,7 @@ func verifyDecayFaultPrefixes511660(t *testing.T, want []string, build func() *d
 	}
 }
 
-func TestDecaySetTime511660PendingGate(t *testing.T) {
+func TestDecaySetTime511660ShadowGate(t *testing.T) {
 	build := func() *decayWorld511660 {
 		w := newDecayWorld511660()
 		w.setObject = "item"

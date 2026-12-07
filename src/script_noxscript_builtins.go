@@ -146,6 +146,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinMakeEnemy:            makeScriptObjectEnemy_516760,
 	asm.BuiltinBecomePet:            becomeScriptPet_5167D0,
 	asm.BuiltinBecomeEnemy:          releaseScriptPet_516810,
+	asm.BuiltinDeleteObjectTimer:    scheduleScriptObjectDecay_516A50,
 	asm.BuiltinTrapSpells:           setScriptBomberSpells_516B40,
 	asm.BuiltinClearMessages:        clearScriptPlayerMessages_516BC0,
 	asm.BuiltinSetShopkeeperText:    setScriptShopkeeperText_516BE0,

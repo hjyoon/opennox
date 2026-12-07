@@ -505,7 +505,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			}
 			id := binary.LittleEndian.Uint16(data[2:])
 			if obj := legacy.ObjectFromNetCode_4ECCB0(int(id)); obj != nil {
-				nox_xxx_script_forcedialog_548CD0(u, obj)
+				s.noxScript.StartNPCDialog_548CD0(u, obj)
 			}
 			return 4, true
 		case 2:

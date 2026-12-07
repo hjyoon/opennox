@@ -67,14 +67,7 @@ func sub_548B60() { UpdateQueuedDoors_548B60() }
 
 //export nox_xxx_script_forcedialog_548CD0
 func nox_xxx_script_forcedialog_548CD0(playerRaw, monsterRaw *nox_object_t) {
-	player, monster := asObjectS(playerRaw), asObjectS(monsterRaw)
-	if player == nil || monster == nil || player.ObjClass&4 == 0 || monster.ObjClass&2 == 0 || player.Flags()&0x8020 != 0 {
-		return
-	}
-	data := monster.UpdateDataMonster()
-	if monster.XStatusFlags&0x10 != 0 && data.DialogStartFunc != -1 && data.DialogEndFunc != -1 {
-		nox_script_callByIndex_507310(int32(data.DialogStartFunc), unsafe.Pointer(player), unsafe.Pointer(monster))
-	}
+	GetServer().S().NoxScriptVM.StartNPCDialog_548CD0(asObjectS(playerRaw), asObjectS(monsterRaw))
 }
 
 //export sub_54E730

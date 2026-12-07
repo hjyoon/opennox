@@ -22827,6 +22827,20 @@
       "purpose": "Adds the PE32 portrait field offset 0x83A to monster update data and copies the portrait name through its terminator. PE32 file offset 0x114E63."
     },
     {
+      "name": "tellScriptStory_514E90",
+      "address": "0x00514E90",
+      "size": 63,
+      "sha256": "6c6c1d5de344384371819e5327c51e6d905ea3ebe494f5807cdb51dbb3a2845f",
+      "purpose": "Pops the story and voice name slots, looks up the voice with the original C name comparison, and sends the story through the current player caller and NPC trigger. PE32 file offset 0x114E90."
+    },
+    {
+      "name": "startScriptObjectDialog_514ED0",
+      "address": "0x00514ED0",
+      "size": 56,
+      "sha256": "d4ce672a4a2ee4cf7f89193181a5ad5aa1710b2e92b3df2e03ab8acbb57ccc89",
+      "purpose": "Pops both object handles before resolving the player and then the NPC. Calls the dialog start service with both objects when present. PE32 file offset 0x114ED0."
+    },
+    {
       "name": "castScriptSpellObjectToObject_514F10",
       "address": "0x00514F10",
       "size": 164,
@@ -29015,6 +29029,13 @@
       "purpose": "Requires a monster and both callback DWORDs to differ from -1. Writes the dwords at +0x830 and +0x834 and the mode byte +0x838, then sets extended status bit 0x10. PE32 file offset 0x148C80."
     },
     {
+      "name": "StartNPCDialog_548CD0",
+      "address": "0x00548CD0",
+      "size": 88,
+      "sha256": "5b8805ef20a67aa691295f802a10a64396755755dd3736c9cb0d0d919b118916",
+      "purpose": "Checks player and monster classes, the player's dead and destroyed flags, the NPC dialog status bit, and both configured callback words. Executes the start callback with the player as caller and the NPC as trigger. PE32 file offset 0x148CD0."
+    },
+    {
       "name": "nox_xxx_scriptDialog_548D30",
       "address": "0x00548D30",
       "size": 165,
@@ -29029,11 +29050,32 @@
       "purpose": "the exact eleven NOP alignment bytes separating dialog completion from shop-dialog startup at 00548DE0"
     },
     {
+      "name": "sendScriptStoryDialog_548DE0",
+      "address": "0x00548DE0",
+      "size": 337,
+      "sha256": "b7f2b556a24aa08b7a667751209e0018f0ed1797f43bf28f1720aac674ae8fd4",
+      "purpose": "Records the active NPC for the live player, sends the 135-byte unsequenced D0/03 packet with the story key, title, sound, portrait, and mode, and freezes the player. PE32 file offset 0x148DE0."
+    },
+    {
+      "name": "writeScriptStoryTitle_548E59",
+      "address": "0x00548E59",
+      "size": 36,
+      "sha256": "63a5facc89eba82e764b2301754cd35cfc95cc0f349735b644069e01a969364a",
+      "purpose": "Gets the NPC display name, writes up to 31 UTF-16 code units with zero padding, and terminates the final word of the title field. PE32 file offset 0x148E59."
+    },
+    {
       "name": "readDialogPacketPortrait_548E83",
       "address": "0x00548E83",
       "size": 62,
       "sha256": "33f17c82ff87bb1424b15d5ff155f6a5385d8306bbbfc680219f5d0cbb194139",
       "purpose": "Reads the portrait starting at monster update data +0x83A. The name occupies the 32-byte interval between the sound DWORD and the mode byte in MSG_DIALOG. PE32 file offset 0x148E83."
+    },
+    {
+      "name": "queueScriptStoryAndFreezePlayer_548EF2",
+      "address": "0x00548EF2",
+      "size": 52,
+      "sha256": "ccb9616f4cdc30c6a76aa6bc6042c0e814abc4a175a703b7ebf6ebd2f6eab2d5",
+      "purpose": "Reads the controlling player slot at PE32 +0x810, queues the D0/03 payload with no related object and remove-if-disconnected enabled, then freezes the player with source zero. PE32 file offset 0x148EF2."
     },
     {
       "name": "getMonsterScriptDialogAnswer_548F40",
@@ -30791,6 +30833,13 @@
       "size": 37,
       "sha256": "f99f7f2e1f82d316e97935cfa2609fac9456e62a80aee9256a381f843031b294",
       "purpose": "Copy UTF-16 code units through the terminating zero and return the destination pointer. PE32 file offset 0x165CA3."
+    },
+    {
+      "name": "copyBoundedWideDialogTitle_565CC8",
+      "address": "0x00565CC8",
+      "size": 61,
+      "sha256": "911e56f32716f340890ea3a568ac6eb79d4922a67f94cc00412a4d09f2f2eea4",
+      "purpose": "Copies up to the requested count of UTF-16 code units and zero-fills the remainder after the first terminator. PE32 file offset 0x165CC8."
     },
     {
       "name": "sort_56624F",
@@ -37872,6 +37921,20 @@
       "purpose": "Classic slot 128 points to 00514E30. PE32 file offset 0x1C328C."
     },
     {
+      "name": "scriptTellStoryBuiltinPointer_5C3290",
+      "address": "0x005C3290",
+      "size": 4,
+      "sha256": "7b97f838b0b9d5749922c037b8ec731fcf324b04f5c48528a2aa1d2901f3b56a",
+      "purpose": "Classic slot 129 points to 00514E90. PE32 file offset 0x1C3290."
+    },
+    {
+      "name": "scriptStartDialogBuiltinPointer_5C3294",
+      "address": "0x005C3294",
+      "size": 4,
+      "sha256": "99ba82fdcc68e52d81b063783165a9cc4cf44b8bfb478dec60d512651286d0a8",
+      "purpose": "Classic slot 130 points to 00514ED0. PE32 file offset 0x1C3294."
+    },
+    {
       "name": "castScriptSpellObjectToObjectBuiltinPointer_5C3298",
       "address": "0x005C3298",
       "size": 4,
@@ -41003,6 +41066,13 @@
       "size": 36,
       "sha256": "38871665d6553879aa397d95621e1afbec85d2ec1bf4bbea8d7b9d2ebb62b109",
       "purpose": "Original NUL-terminated case-sensitive mode strings NORMAL, YESNO, NEXT and YESNONEXT. PE32 file offset 0x1CD140."
+    },
+    {
+      "name": "defaultDialogPortraitName_5CD164",
+      "address": "0x005CD164",
+      "size": 14,
+      "sha256": "f261d916dbaf39c46cedd45d84acd8b6512780115ca49541ba08febcd4795691",
+      "purpose": "The NUL-terminated ShopKeeperPic name used when the NPC portrait is empty. PE32 file offset 0x1CD164."
     },
     {
       "name": "original_Golem_mass_bytes_and_signed_divisor_5CD264",

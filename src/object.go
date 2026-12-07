@@ -1,13 +1,11 @@
 package opennox
 
 import (
-	"encoding/binary"
 	"image/color"
 	"math"
 	"time"
 	"unsafe"
 
-	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/script"
@@ -1309,57 +1307,6 @@ func (obj *Object) SetTrapSpells(spells ...spell.ID) {
 
 func countOwnedObjectsOfType_4E7C80(owner *server.Object, typeIndex int32) int32 {
 	return owner.CountSubOfType(typeIndex)
-}
-
-func nox_xxx_script_forcedialog_548CD0(obj, obj2 *server.Object) {
-	if obj == nil || obj2 == nil ||
-		!obj.ObjClass.Has(object.ClassPlayer) || !obj2.ObjClass.Has(object.ClassMonster) ||
-		obj.ObjFlags&0x8020 != 0 || obj2.XStatusFlags&0x10 == 0 || obj2.UpdateData == nil {
-		return
-	}
-	update := obj2.UpdateDataMonster()
-	if update.DialogStartFunc == -1 || update.DialogEndFunc == -1 {
-		return
-	}
-	if err := noxServer.noxScript.CallByIndex(int(update.DialogStartFunc), obj, obj2); err != nil {
-		server.ScriptLog.Println(err)
-	}
-}
-
-func nox_xxx_startShopDialog_548DE0(player, npc *server.Object, snd sound.ID, str strman.ID) {
-	if str == "" {
-		return
-	}
-	if player == nil || !player.Class().Has(object.ClassPlayer) {
-		return
-	}
-	if npc == nil || !npc.Class().Has(object.ClassMonster) {
-		return
-	}
-	s := noxServer
-	tud := npc.UpdateDataMonster()
-	pud := player.UpdateDataPlayer()
-	pud.DialogWith = npc
-
-	buf, free := alloc.Make([]byte{}, 135)
-	defer free()
-	buf[0] = byte(netmsg.MSG_DIALOG)
-	buf[1] = 3
-	copy(buf[2:34], str)
-	shopkeeperName := s.ShopObjectName4E39F0(npc)
-	alloc.StrCopy16B(buf[34:96], shopkeeperName)
-	buf[96] = 0
-	buf[97] = 0
-	binary.LittleEndian.PutUint32(buf[98:], uint32(snd))
-	if pname := tud.DialogPortrait(); pname != "" {
-		copy(buf[102:134], pname)
-	} else {
-		copy(buf[102:134], "ShopKeeperPic")
-	}
-	buf[134] = tud.DialogFlags
-	pl := player.ControllingPlayer()
-	s.QueueUnsequencedImportantPacket_4E5420(pl.Index(), buf[:135], nil, 1)
-	legacy.Nox_xxx_unitFreeze_4E79C0(player, 0)
 }
 
 func (obj *Object) MonsterIsInjured() bool {

@@ -93,7 +93,7 @@ func NewScrollListBoxRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, 
 	if opts.LineHeight == 0 {
 		opts.LineHeight = 1
 	}
-	win := g.NewWindowRaw(parent, status, px, py, w, h, scrollListBoxProcPre)
+	win := g.NewWindowRaw(parent, status, px, py, w, h, handleListBoxWindowMessage_4A30D0)
 	if win == nil {
 		return nil
 	}
@@ -963,7 +963,18 @@ func scrollListBoxToRow_4A39C7(list *ScrollListBoxData, row int) {
 	updateListBoxScroll_4A2D10(list, 0, true)
 }
 
-func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
+// setListBoxFocus_4A311C updates the focus bit before notifying the draw owner.
+// The owner receives the signed window ID word and the original focus word.
+// GAME.EXE PE32 file offset 0x0A311C.
+func setListBoxFocus_4A311C(win *Window, focusWord uint32) WindowEventResp {
+	win.DrawData().SetStateFlags(0x2, focusWord != 0)
+	scrollListBoxNotifyOwner(win, AsWindowEvent(EventControlFocusChanged, uintptr(focusWord), uintptr(uint32(win.ID()))))
+	return RawEventResp(1)
+}
+
+// handleListBoxWindowMessage_4A30D0 dispatches list and window messages.
+// GAME.EXE PE32 file offset 0x0A30D0.
+func handleListBoxWindowMessage_4A30D0(win *Window, e WindowEvent) WindowEventResp {
 	d := scrollListBoxData(win)
 	if d == nil {
 		return RawEventResp(0)
@@ -973,10 +984,6 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	case WindowDestroy:
 		releaseScrollListBoxStorage_4A3153(win)
 		return RawEventResp(0)
-	case WindowFocus:
-		win.DrawData().SetStateFlags(0x2, bool(e))
-		scrollListBoxNotifyOwner(win, AsWindowEvent(EventControlFocusChanged, eventArg, uintptr(win.ID())))
-		return RawEventResp(1)
 	case *StaticTextSetText:
 		setListBoxTitle_4A3297(win, e.cStr())
 		if scrollListBoxIsText(win) {
@@ -986,6 +993,8 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		return RawEventResp(0)
 	}
 	switch e.EventCode() {
+	case EventWindowFocus:
+		return setListBoxFocus_4A311C(win, uint32(eventArg))
 	case EventControlHeld, EventControlActivated:
 		moveListBoxWithArrow_4A3182(win, d, windowEventArg1Pointer(e, eventArg))
 	case EventWindowResized:
@@ -1058,7 +1067,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 // exported so legacy dialog procedures can delegate without interpreting the
 // native Window and ScrollListBoxData layouts as PE32 structures.
 func ScrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
-	return scrollListBoxProcPre(win, e)
+	return handleListBoxWindowMessage_4A30D0(win, e)
 }
 
 // moveSingleListBoxSelection_4A2956 handles the two arrow and wheel directions

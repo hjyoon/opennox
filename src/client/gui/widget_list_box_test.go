@@ -124,6 +124,33 @@ func TestScrollListBoxFullSelectionHasTerminator(t *testing.T) {
 	}
 }
 
+func TestScrollListBoxFocusForwardsNativeWord(t *testing.T) {
+	g := NewHigh(nil)
+	t.Cleanup(g.DestroyAll)
+	var list *Window
+	var seen [3]uintptr
+	owner := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 100, 100, func(_ *Window, event WindowEvent) WindowEventResp {
+		if event.EventCode() == EventControlFocusChanged {
+			focus, id := event.EventArgsC()
+			seen = [3]uintptr{focus, id, uintptr(list.DrawData().StateFlags)}
+		}
+		return RawEventResp(0)
+	})
+	list = NewScrollListBoxRaw(g, nil, StatusEnabled, 0, 0, 80, 60,
+		&WindowData{Style: StyleScrollListBox, Window: owner}, &ScrollListBoxData{Capacity: 1})
+	if list == nil {
+		t.Fatal("list creation failed")
+	}
+	list.SetID(0x80000002)
+	list.DrawData().StateFlags = 0x10
+	if ack := EventRespInt(list.DispatchWindowMessage(&RawEvent{Event: EventWindowFocus, Arg1: 0x10001})); ack != 1 {
+		t.Fatalf("focus acknowledgement = %d, want 1", ack)
+	}
+	if want := [3]uintptr{0x10001, 0x80000002, 0x12}; seen != want {
+		t.Fatalf("focus notification = %#x, want %#x", seen, want)
+	}
+}
+
 func TestScrollListBoxOverwriteTrimsItsOwnRows(t *testing.T) {
 	g := NewHigh(nil)
 	t.Cleanup(g.DestroyAll)
@@ -145,7 +172,7 @@ func TestScrollListBoxOverwriteTrimsItsOwnRows(t *testing.T) {
 		if e.EventCode() == EventListTrimFirstRows {
 			trims++
 		}
-		return scrollListBoxProcPre(win, e)
+		return handleListBoxWindowMessage_4A30D0(win, e)
 	})
 	for _, text := range []string{"one", "two", "three"} {
 		AddScrollListBoxLine(list, text)

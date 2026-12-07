@@ -7196,6 +7196,13 @@
       "purpose": "the exact PE32 listbox field94 control callback, its event dispatch table, and trailing alignment before the row-height helper"
     },
     {
+      "name": "setListBoxFocus_4A311C",
+      "address": "0x004A311C",
+      "size": 55,
+      "sha256": "cf303fa71b6213e6b263400c7ec0160879ba6bfb5824ed73298130ea99379c1b",
+      "purpose": "Toggles the focus bit at window offset 0x24. Sends 0x4003 to the draw owner with the original focus word and control ID, then returns one. PE32 file offset 0x0A311C."
+    },
+    {
       "name": "releaseScrollListBoxStorage_4A3153",
       "address": "0x004A3153",
       "size": 47,

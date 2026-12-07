@@ -49,14 +49,18 @@ func measureWrappedTextNative_43F840(render nativeTextRenderer, face font.Face, 
 	if face == nil {
 		return image.Point{}, 0
 	}
+	return measureWrappedUTF16_43F840(render, face, alloc.String16Units(text), width, style), 1
+}
+
+func measureWrappedUTF16_43F840(render nativeTextRenderer, face font.Face, units []uint16, width int, style noxrender.TextStyle) image.Point {
 	if wide, ok := render.(utf16TextRenderer); ok {
-		return wide.GetStringSizeWrappedUTF16(face, alloc.String16Units(text), width, style), 1
+		return wide.GetStringSizeWrappedUTF16(face, units, width, style)
 	}
-	label := alloc.GoString16(text)
+	label := alloc.GoString16S(units)
 	if style == noxrender.TextBold {
-		return render.GetStringSizeWrappedStyle(face, label, width), 1
+		return render.GetStringSizeWrappedStyle(face, label, width)
 	}
-	return render.GetStringSizeWrapped(face, label, width), 1
+	return render.GetStringSizeWrapped(face, label, width)
 }
 
 // drawStringNative_43F6E0 returns the native pen position or the missing-font result.

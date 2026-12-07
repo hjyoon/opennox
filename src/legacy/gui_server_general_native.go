@@ -21,7 +21,7 @@ func nox_xxx_gui_4AD320(parent *C.nox_window) *C.nox_window {
 }
 
 //export sub_4AD4B0
-func sub_4AD4B0() C.int { return C.int(sizeServerGeneralConnectionList()) }
+func sub_4AD4B0() C.int { return C.int(sizeServerGeneralConnectionList_4AD4B0()) }
 
 //export sub_4AD840
 func sub_4AD840() C.int { return C.int(refreshServerGeneral4AD840()) }

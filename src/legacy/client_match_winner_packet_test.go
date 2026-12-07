@@ -81,7 +81,7 @@ func TestClientScorePacketsMatchWinnerReports(t *testing.T) {
 
 	const oldText = "기존 메시지"
 	const oldStyle = 99
-	textBuffer := memmap.PtrT[[264]uint16](0x5d4594, roundEndOverlayTextOffset_69A704)
+	textBuffer := memmap.PtrT[[roundEndOverlayTextUnits]uint16](0x5d4594, roundEndOverlayTextOffset_69A704)
 	styleSlot := memmap.PtrInt32(0x5d4594, roundEndOverlayStyleOffset_69A5C8)
 	timeSlot := memmap.PtrUint64(0x5d4594, RoundEndDisplayStartTicksOffset_69A918)
 	for _, tc := range []struct {

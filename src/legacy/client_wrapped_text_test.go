@@ -3,6 +3,7 @@ package legacy
 import (
 	"image"
 	"log/slog"
+	"slices"
 	"testing"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -10,7 +11,39 @@ import (
 	"github.com/opennox/libs/noximage"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
 )
+
+func TestRoundEndOverlayTextStaysBeforeBackgroundTable(t *testing.T) {
+	const blob = 0x5D4594
+	if memmap.BlobByAddr(blob) == nil {
+		InitBlobData()
+	}
+	const textUnits = 256
+	result := memmap.PtrT[[textUnits]uint16](blob, roundEndOverlayTextOffset_69A704)
+	backgrounds := memmap.PtrT[[2]uint32](blob, roundEndOverlayBackgroundsOffset_69A904)
+	style := memmap.PtrInt32(blob, roundEndOverlayStyleOffset_69A5C8)
+	oldResult, oldBackgrounds, oldStyle := *result, *backgrounds, *style
+	t.Cleanup(func() { *result, *backgrounds, *style = oldResult, oldBackgrounds, oldStyle })
+
+	// Check the packed image slots on both pointer sizes.
+	markers := [2]uint32{0x12345678, 0x87654321}
+	*backgrounds = markers
+	source := [textUnits + 16]uint16{}
+	for i := range len(source) - 1 {
+		source[i] = uint16(i + 1)
+	}
+
+	if returned := setRoundEndOverlayText_435700(&source[0], 1); returned != &result[0] {
+		t.Errorf("result pointer = %p, want %p", returned, &result[0])
+	}
+	if result[textUnits-1] != 0 || !slices.Equal(result[:textUnits-1], source[:textUnits-1]) {
+		t.Error("round-end text does not fit the PE32 result buffer")
+	}
+	if *backgrounds != markers || *style != 1 {
+		t.Errorf("background slots = %08x and style = %d, want %08x and 1", *backgrounds, *style, markers)
+	}
+}
 
 func TestNativeWrappedTextDistinguishesNullAndEmpty(t *testing.T) {
 	render := noxrender.NewRender(slog.Default(), nil)

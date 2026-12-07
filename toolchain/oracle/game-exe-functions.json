@@ -2030,11 +2030,46 @@
       "purpose": "Reset the tracked ally records after the NPC bank reset during client teardown. PE32 file offset 0x035F1C."
     },
     {
+      "name": "drawClientProgressOverlay_43625C",
+      "address": "0x0043625C",
+      "size": 221,
+      "sha256": "2061c6999b6c05bf19ef712995c16e8f4876607f3b7bdaff066234d29eda888c",
+      "purpose": "Updates progress visibility, draws the cached image, and centers the localized WCHAR caption. PE32 file offset 0x03625C."
+    },
+    {
+      "name": "drawClientProgressCaption_4362C0",
+      "address": "0x004362C0",
+      "size": 119,
+      "sha256": "d7769f1d755de198fc2d59459f35b09d0a45623cec95504b4858f3de0d882e47",
+      "purpose": "Looks up the wide progress caption for measurement and again for drawing with the large font. PE32 file offset 0x0362C0."
+    },
+    {
       "name": "expire_round_end_display_43638E",
       "address": "0x0043638E",
       "size": 90,
       "sha256": "11f1fbc5c8d5c4294b60918fad8917ae93a72fa35bcb6490e839b2342117e8ea",
       "purpose": "clears the joined client's round-end flag strictly after 10000 ms and rechecks the flag before drawing"
+    },
+    {
+      "name": "drawRoundEndOverlay_4363E8",
+      "address": "0x004363E8",
+      "size": 294,
+      "sha256": "0af943c3b55a80cf5833bc120b90a8a1c44dcdf4edcd8df47047d779a3a58ac2",
+      "purpose": "Copies the WCHAR result, draws the panel, then measures and centers each carriage-return or newline separated line. PE32 file offset 0x0363E8."
+    },
+    {
+      "name": "drawRoundEndOverlayText_436458",
+      "address": "0x00436458",
+      "size": 182,
+      "sha256": "564e29f51118573376396ddfaf858f605cf61b94d91cf0d7c38cb69987503223",
+      "purpose": "Measures the original result buffer and draws each token from the same WCHAR working buffer. PE32 file offset 0x036458."
+    },
+    {
+      "name": "drawClientMapInfoOverlay_436F50",
+      "address": "0x00436F50",
+      "size": 258,
+      "sha256": "9fe79fe2602e9eb74f9887e45dd1058cedeefe63098bc07d044ee1cfce0fdc2f",
+      "purpose": "Formats and draws the map name, coordinates, and localized player level and class from the original wide buffer. PE32 file offset 0x036F50."
     },
     {
       "name": "nox_draw_getViewport_437250",
@@ -3332,6 +3367,13 @@
       "purpose": "Sets six row heights plus two pixels and measures every title in the mode table for width, including Quest. Adds seven pixels and anchors the right edge. PE32 file offset 0x57A10."
     },
     {
+      "name": "measureServerModeTitles_457A56",
+      "address": "0x00457A56",
+      "size": 54,
+      "sha256": "7c8e198a5a0f3eb1a869c54feaf44ec1355c6526e050b353a86ce4181147729f",
+      "purpose": "Measures the original wide title pointer at offset four of each mode table entry until the sentinel. PE32 file offset 0x057A56."
+    },
+    {
       "name": "refreshServerOptionControls_457B60",
       "address": "0x00457B60",
       "size": 973,
@@ -4044,6 +4086,13 @@
       "size": 103,
       "sha256": "ebbc6ade2fd72628dc9752d2408bdfdf1092bb3595f0147a65505b480071c8a4",
       "purpose": "Measures UTF-16 text and shortens the visible name until the measured width plus the ten-pixel margin fits the first column. PE32 file offset 0x06E170."
+    },
+    {
+      "name": "measurePlayerRankName_46E17E",
+      "address": "0x0046E17E",
+      "size": 21,
+      "sha256": "de3b557d5f4aab4438cb53e1c2822ba8285da6cadfc2a536a39389eb7e2f280b",
+      "purpose": "Measures the current WCHAR name before checking the ten-pixel column margin. PE32 file offset 0x06E17E."
     },
     {
       "name": "rankTableIncludesPlayer_46E1E0",
@@ -8491,6 +8540,20 @@
       "purpose": "the contiguous PE32 general server-options GUI cluster covering window construction, localized connection-list geometry, draw-time popup dismissal, event dispatch and jump tables, destruction, control-state refresh, and trailing NOPs through 004AD9AF"
     },
     {
+      "name": "sizeServerGeneralConnectionList_4AD4B0",
+      "address": "0x004AD4B0",
+      "size": 178,
+      "sha256": "2f42b4eb996a789ecff2db911706d3ef87131b51d092e49ae50afa49c8c409cc",
+      "purpose": "Fits four connection rows, then preserves the list's right edge using the larger of caption width and button width. PE32 file offset 0x0AD4B0."
+    },
+    {
+      "name": "measureServerConnectionTitles_4AD4F1",
+      "address": "0x004AD4F1",
+      "size": 66,
+      "sha256": "f394e3df729d22f4831ae45ebdc02310d79591a442e589e0a19852a5c3a6b881",
+      "purpose": "Resolves each localized connection label and passes the original WCHAR pointer to wrapped width measurement. PE32 file offset 0x0AD4F1."
+    },
+    {
       "name": "nox_xxx_windowOptionsProc_4ADF30_event_click_dispatch_prefix",
       "address": "0x004ADF30",
       "size": 70,
@@ -8839,6 +8902,20 @@
       "size": 145,
       "sha256": "b2e13ac827603ced85f62bc40a3c0b54927f3f6ff5bcbf0ed6ccaecef9a86845",
       "purpose": "Use full weapon and armor masks. Draw weapons before armor for directions 0, 1, 2, 3 and 6, unless the wire state is 37. PE32 file offset 0x0B925F."
+    },
+    {
+      "name": "drawTeamFlag_4B9500",
+      "address": "0x004B9500",
+      "size": 173,
+      "sha256": "da0d66a0a763ff34f4d812da78d563403c8d8432aa130fbac7975bf6e15fff4e",
+      "purpose": "Draws the flag and labels the enabled Chat-mode flag with the corresponding team name. PE32 file offset 0x0B9500."
+    },
+    {
+      "name": "drawTeamFlagName_4B956C",
+      "address": "0x004B956C",
+      "size": 55,
+      "sha256": "954bb6e1ebfdf6608e22d80271efd52706d226fc76a95b392eb6b0be2bcee98c",
+      "purpose": "Measures and paints the original team name WCHAR address with the highlight color. PE32 file offset 0x0B956C."
     },
     {
       "name": "nox_thing_magic_draw_4B98A0",
@@ -36038,6 +36115,20 @@
       "purpose": "NUL-terminated OneShot and Loop names compared by the image animation reader. PE32 file offset 0x19AB60."
     },
     {
+      "name": "roundResultFirstDelimiters_59C220",
+      "address": "0x0059C220",
+      "size": 6,
+      "sha256": "4ac5f212299eb910a2ce7f6fc2bf5f530d0fd32c2830434ccc1753bf6337554a",
+      "purpose": "Original WCHAR newline and carriage-return list passed to the first round-result tokenization call. PE32 file offset 0x19C220."
+    },
+    {
+      "name": "roundResultNextDelimiters_59C228",
+      "address": "0x0059C228",
+      "size": 6,
+      "sha256": "4ac5f212299eb910a2ce7f6fc2bf5f530d0fd32c2830434ccc1753bf6337554a",
+      "purpose": "Original WCHAR newline and carriage-return list passed when fetching subsequent round-result lines. PE32 file offset 0x19C228."
+    },
+    {
       "name": "standardFontCatalog_59DFA0",
       "address": "0x0059DFA0",
       "size": 60,
@@ -36085,6 +36176,13 @@
       "size": 16,
       "sha256": "ec0ff599bd657f6bf6db2780fdee87e60f9452c5259973e7bfa109c1a987312c",
       "purpose": "the exact four-dword draw registration binding BubbleDraw name pointer 005A4AB8 to callback 004B7540 with two zero slots"
+    },
+    {
+      "name": "teamFlagDrawTableEntry_5A3868",
+      "address": "0x005A3868",
+      "size": 16,
+      "sha256": "3485d52cf42f1253301c255f3c4388ec28e384215efe88d7fcd24163ad914835",
+      "purpose": "PE32 FlagDraw registry row with the original name, draw callback, animation draw type, and parser. PE32 file offset 0x1A3868."
     },
     {
       "name": "bubble_draw_name",

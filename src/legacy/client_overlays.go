@@ -28,6 +28,9 @@ const (
 	clientMapInfoClassKeysOffset_58E310         = 0x58E310 - 0x587000 // GAME.EXE 00436FF9 indexes the class localization keys.
 )
 
+// The PE32 result buffer ends at the first background image pointer.
+const roundEndOverlayTextUnits = (roundEndOverlayBackgroundsOffset_69A904 - roundEndOverlayTextOffset_69A704) / 2
+
 // progressOverlayVisible_436550 checks the UI blockers and their trailing frame.
 func progressOverlayVisible_436550() bool {
 	overlayRequested := ServerOptionsOpen_459DA0() != 0 || EscapeMenuVisible_446360() != 0 ||
@@ -62,6 +65,8 @@ func SyncClientHUDVisibility_437100() {
 	}
 }
 
+// DrawClientProgressOverlay_43625C displays the progress image and centered caption.
+// GAME.EXE PE32 file offset 0x03625C.
 func DrawClientProgressOverlay_43625C() {
 	if progressOverlayVisible_436550() {
 		noxflags.SetEngine(noxflags.EngineProgressOverlay)
@@ -78,16 +83,19 @@ func DrawClientProgressOverlay_43625C() {
 	render := GetClient().R2()
 	font := render.GetFonts().FontByName("large")
 	render.DrawImageAt(render.GetBag().AsImage(noxrender.ImageHandle(*background)), image.Point{})
-	title := alloc.GoString16(loadLocalizedString("InProgress", clientOverlayStrings))
-	width := int32(render.GetStringSizeWrapped(font, title, 0).X)
+	title := loadLocalizedString("InProgress", clientOverlayStrings)
+	titleSize, _ := measureWrappedTextNative_43F840(render, font, title, 0, noxrender.TextPlain)
 	render.Data().SetTextColor(noxcolor.RGBA5551(Get_nox_color_white_2523948()))
-	titleX, titleY := (clientDisplayStorageNative.width-width)/2, clientDisplayStorageNative.height/2
-	title = alloc.GoString16(loadLocalizedString("InProgress", clientOverlayStrings))
-	render.DrawString(font, title, image.Pt(int(titleX), int(titleY)))
+	titleX, titleY := (clientDisplayStorageNative.width-int32(titleSize.X))/2, clientDisplayStorageNative.height/2
+	title = loadLocalizedString("InProgress", clientOverlayStrings)
+	drawStringNative_43F6E0(render, font, title, image.Pt(int(titleX), int(titleY)), noxrender.TextPlain)
 }
 
+// The round result uses the WCHAR separators at 0059C220 and 0059C228.
 func overlayLineBreak(word uint16) bool { return word == '\n' || word == '\r' }
 
+// DrawRoundEndOverlay_4363E8 draws the results image followed by the centered text lines.
+// GAME.EXE PE32 file offset 0x0363E8.
 func DrawRoundEndOverlay_4363E8() {
 	backgroundStyle := memmap.Uint32(0x5D4594, roundEndOverlayStyleOffset_69A5C8)
 	if backgroundStyle >= 2 {
@@ -102,13 +110,13 @@ func DrawRoundEndOverlay_4363E8() {
 	panelX, panelY := (clientDisplayStorageNative.width-310)/2, (clientDisplayStorageNative.height-200)/2
 	render := GetClient().R2()
 	render.DrawImageAt(render.GetBag().AsImage(noxrender.ImageHandle(*background)), image.Pt(int(panelX), int(panelY)))
-	var text [264]uint16
-	resultText := memmap.PtrT[[264]uint16](0x5D4594, roundEndOverlayTextOffset_69A704)
+	var text [roundEndOverlayTextUnits]uint16
+	resultText := memmap.PtrT[[roundEndOverlayTextUnits]uint16](0x5D4594, roundEndOverlayTextOffset_69A704)
 	copy(text[:len(text)-1], resultText[:])
-	length := alloc.StrLenN(&text[0], len(text))
-	textHeight := int32(render.GetStringSizeWrapped(nil, alloc.GoString16S(text[:]), 220).Y)
+	length := alloc.StrLenS(text[:])
+	textSize, _ := measureWrappedTextNative_43F840(render, nil, &text[0], 220, noxrender.TextPlain)
 	textX := panelX + 45
-	lineY := panelY + (49-textHeight)/2 + 143
+	lineY := panelY + (49-int32(textSize.Y))/2 + 143
 	white := noxcolor.RGBA5551(Get_nox_color_white_2523948())
 	render.Data().SetColor2(white)
 	for next := 0; next < length; {
@@ -124,10 +132,10 @@ func DrawRoundEndOverlay_4363E8() {
 		}
 		text[next] = 0
 		render.Data().SetTextColor(white)
-		line := alloc.GoString16S(text[start:next])
-		width := int32(render.GetStringSizeWrapped(nil, line, 0).X)
-		left := int(textX + (220-width)/2)
-		render.DrawStringWrapped(nil, line, image.Rect(left, int(lineY), left+220, int(lineY)))
+		line := &text[start]
+		lineSize, _ := measureWrappedTextNative_43F840(render, nil, line, 0, noxrender.TextPlain)
+		left := textX + (220-int32(lineSize.X))/2
+		drawWrappedTextNative_43FAF0(render, nil, line, wrappedTextRect(left, lineY, 220, 0), noxrender.TextPlain)
 		lineY += int32(render.FontHeight(nil))
 		next++
 	}
@@ -145,7 +153,7 @@ func drawClientMapInfoOverlay_436F50() int32 {
 	render.Data().SetTextColor(noxcolor.RGBA5551(Get_nox_color_white_2523948()))
 	text := memmap.PtrUint16(0x5D4594, clientMapInfoTextOffset_69A604)
 	formatBriefingText(text, alloc.InternCString16("%S"), formatValue{text: currentMapFilenamePtr_409B30()})
-	render.DrawString(nil, alloc.GoString16(text), image.Pt(int(x), int(y)))
+	drawStringNative_43F6E0(render, nil, text, image.Pt(int(x), int(y)), noxrender.TextPlain)
 	local := AsDrawableP(*memmap.PtrPtr(0x852978, localPlayerDrawableOffset_852980))
 	if local == nil {
 		return 0
@@ -157,12 +165,12 @@ func drawClientMapInfoOverlay_436F50() int32 {
 	y += height
 	formatBriefingText(text, alloc.InternCString16("X:%d\tY:%d"),
 		formatValue{number: int32(local.WorldPosition.X)}, formatValue{number: int32(local.WorldPosition.Y)})
-	render.DrawString(nil, alloc.GoString16(text), image.Pt(int(x), int(y)))
+	drawStringNative_43F6E0(render, nil, text, image.Pt(int(x), int(y)), noxrender.TextPlain)
 	classKey := clientMapInfoClassKeysOffset_58E310 + 4*uintptr(player.PlayerClass())
 	name := (*byte)(*memmap.PtrPtr(0x587000, classKey))
 	class := loadLocalizedString(alloc.GoString(name), clientOverlayStrings)
 	format := loadLocalizedString("PlayerInfo", clientOverlayStrings)
 	level := int32(int8(player.Level)) // GAME.EXE 0043700F sign-extends the profile's level byte.
 	formatBriefingText(text, format, formatValue{number: level}, formatValue{text: unsafe.Pointer(class)})
-	return int32(render.DrawString(nil, alloc.GoString16(text), image.Pt(int(x), int(y+height))))
+	return drawStringNative_43F6E0(render, nil, text, image.Pt(int(x), int(y+height)), noxrender.TextPlain)
 }

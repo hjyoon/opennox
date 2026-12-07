@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -120,7 +121,7 @@ func openServerGeneral(parent *gui.Window) *gui.Window {
 	}
 	refreshServerGeneral4AD840()
 	if internet {
-		sizeServerGeneralConnectionList()
+		sizeServerGeneralConnectionList_4AD4B0()
 		if owner := root.ChildByID(10310); owner != nil {
 			owner.DrawData().Window = root
 			owner.SetMessageProc(serverGeneralEvent)
@@ -142,7 +143,9 @@ func openServerGeneral(parent *gui.Window) *gui.Window {
 	return serverGeneralWindow
 }
 
-func sizeServerGeneralConnectionList() int32 {
+// sizeServerGeneralConnectionList_4AD4B0 sizes the list from the four localized labels.
+// GAME.EXE PE32 file offset 0x0AD4B0.
+func sizeServerGeneralConnectionList_4AD4B0() int32 {
 	root := serverGeneralWindow
 	if root == nil {
 		return 0
@@ -157,7 +160,7 @@ func sizeServerGeneralConnectionList() int32 {
 	var widest int32
 	for offset := uintptr(173540); offset < 173556; offset += 4 {
 		if text := serverConnectionLabelWide(offset); text != nil {
-			size := render.GetStringSizeWrapped(font, alloc.GoString16(text), 0)
+			size := measureWrappedUTF16_43F840(render, font, alloc.String16Units(text), 0, noxrender.TextPlain)
 			widest = max(widest, int32(size.X))
 		}
 	}

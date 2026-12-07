@@ -6,6 +6,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -270,8 +271,9 @@ func clientRankHideLabel(win *gui.Window) int32 {
 }
 
 func clientRankTextWidth(text *uint16, maximumWidth int) int32 {
-	render := GetClient().R2()
-	return int32(render.GetStringSizeWrapped(render.GetFonts().AsFont(nil), alloc.GoString16(text), maximumWidth).X)
+	// 0046E18A measures the name or heading at its original WCHAR address.
+	size := measureWrappedUTF16_43F840(GetClient().R2(), nil, alloc.String16Units(text), maximumWidth, noxrender.TextPlain)
+	return int32(size.X)
 }
 
 func Nox_xxx_guiDrawRank_46E870() unsafe.Pointer {

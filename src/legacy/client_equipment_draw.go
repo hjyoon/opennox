@@ -26,7 +26,7 @@ func init() {
 	client.RegisterDraw("ArmorAnimateDraw", clientEquipmentDrawIDs.armorAnimation, 3, wrapDrawParse(parseAnimateDraw))
 	client.BindDrawGo(clientEquipmentDrawIDs.armorAnimation, drawAnimatedArmorThing)
 	client.RegisterDraw("FlagDraw", clientEquipmentDrawIDs.flag, 3, wrapDrawParse(parseAnimateDraw))
-	client.BindDrawGo(clientEquipmentDrawIDs.flag, drawFlagThing)
+	client.BindDrawGo(clientEquipmentDrawIDs.flag, drawTeamFlag_4B9500)
 	client.RegisterDraw("BaseDraw", clientEquipmentDrawIDs.base, 1, wrapDrawParse(parseStaticDraw))
 	client.BindDrawGo(clientEquipmentDrawIDs.base, drawBaseThing)
 }
@@ -56,7 +56,9 @@ func drawBaseThing(viewport *noxrender.Viewport, drawable *client.Drawable) int3
 	return 1
 }
 
-func drawFlagThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
+// drawTeamFlag_4B9500 draws the flag and centers the team name in Chat mode.
+// GAME.EXE PE32 file offset 0x0B9500.
+func drawTeamFlag_4B9500(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
 	drawAnimatedWeaponThing(viewport, drawable)
 	if noxflags.HasGame(noxflags.GameModeChat) && drawable.ObjFlags&0x1000000 != 0 {
 		x := int32(viewport.Screen.Min.X) + int32(drawable.WorldPosition.X) - int32(viewport.World.Min.X)
@@ -65,9 +67,9 @@ func drawFlagThing(viewport *noxrender.Viewport, drawable *client.Drawable) int3
 		if team := teamByFlagColor(flagDrawableColor(drawable)); team != nil {
 			render := GetClient().R2()
 			render.Data().SetTextColor(noxcolor.RGBA5551(int(int32(ClientHighlightColor_853BAC()))))
-			font := render.GetFonts().AsFont(nil)
-			width := int32(render.GetStringSizeWrapped(font, GoWStringP(unsafe.Pointer(team.NameUTF16())), 0).X)
-			render.DrawString(font, GoWStringP(unsafe.Pointer(team.NameUTF16())), image.Pt(int(x-width/2), int(y)))
+			name := team.NameUTF16()
+			size, _ := measureWrappedTextNative_43F840(render, nil, name, 0, noxrender.TextPlain)
+			drawStringNative_43F6E0(render, nil, name, image.Pt(int(x-int32(size.X)/2), int(y)), noxrender.TextPlain)
 		}
 	}
 	return 1

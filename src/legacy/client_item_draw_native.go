@@ -35,7 +35,7 @@ func nox_thing_armor_animate_draw(viewport *C.int, drawable *C.nox_drawable) C.i
 
 //export nox_thing_flag_draw
 func nox_thing_flag_draw(viewport *C.int, drawable *C.nox_drawable) C.int {
-	return C.int(drawFlagThing(asViewportP(unsafe.Pointer(viewport)), asDrawable(drawable)))
+	return C.int(drawTeamFlag_4B9500(asViewportP(unsafe.Pointer(viewport)), asDrawable(drawable)))
 }
 
 //export nox_thing_slave_draw

@@ -5,6 +5,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -143,7 +144,9 @@ func sizeServerOptionModeList_457A10() {
 	font := render.GetFonts().AsFont(win.DrawData().FontC())
 	var widest int
 	for _, mode := range serverOptionModeChoices_5A6A80 {
-		widest = max(widest, render.GetStringSizeWrapped(font, alloc.GoString16(mode.localizedTitle()), 0).X)
+		title := alloc.String16Units(mode.localizedTitle())
+		size := measureWrappedUTF16_43F840(render, font, title, 0, noxrender.TextPlain)
+		widest = max(widest, size.X)
 	}
 	const displayedRows = 6
 	height := displayedRows*(render.FontHeight(font)+1) + 2

@@ -20,10 +20,16 @@ func pushScriptMusic_43DA80() int32 {
 	return 0
 }
 
+// restoreScriptMusic_43DAD0 restores the top request in the active scope.
+// GAME.EXE PE32 file offset 0x03DAD0.
 func restoreScriptMusic_43DAD0() {
-	if clientAudioStorage.musicStackDepth_69BA84 > 0 {
-		clientAudioStorage.musicStackDepth_69BA84--
-		MusicModule.QueueMusicRequest_43D9E0(*(*music.MusicState)(scriptMusicStackSlot_43DB40(clientAudioStorage.musicStackDepth_69BA84)))
+	depth := clientAudioStorage.musicStackDepth_69BA84
+	if int32(depth) <= 0 {
+		clientAudioStorage.musicStackDepth_69BA84 = 0
+		return
 	}
-	clientAudioStorage.musicStackDepth_69BA84 = 0
+	stackIndex := depth - 1
+	clientAudioStorage.musicStackDepth_69BA84 = stackIndex
+	request := (*music.MusicState)(scriptMusicStackSlot_43DB40(stackIndex))
+	MusicModule.QueueMusicRequestRecord_43D9E0(request)
 }

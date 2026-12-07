@@ -319,9 +319,11 @@ func TestGame1SplitMusicStackCABI(t *testing.T) {
 			t.Fatal("music frame pointer")
 		}
 	}
-	g1sCall(8, 0, nil)
-	if g1sCall(6, 0, nil) != 0 {
-		t.Fatal("music frame pop resets depth")
+	for want := int32(5); want >= 0; want-- {
+		g1sCall(8, 0, nil)
+		if got := g1sCall(6, 0, nil); got != want {
+			t.Fatalf("music frame pop left depth %d, want %d", got, want)
+		}
 	}
 	for _, v := range []uint32{0, 1, 0x7fffffff, 0x80000000, 0xffffffff} {
 		if uint32(g1sCall(5, int(v), nil)) != v || uint32(g1sCall(6, 0, nil)) != v {

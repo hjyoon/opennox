@@ -315,14 +315,18 @@ func (m *Module) UpdatePlayback_43D440() {
 }
 
 func (m *Module) QueueMusicRequest_43D9E0(request MusicState) {
-	if request.Volume > 100 {
-		request.Volume = 100
-	}
+	m.QueueMusicRequestRecord_43D9E0(&request)
+}
+
+// QueueMusicRequestRecord_43D9E0 clamps the signed volume in the request
+// record before queueing it. GAME.EXE PE32 file offset 0x03D9E0.
+func (m *Module) QueueMusicRequestRecord_43D9E0(request *MusicState) {
+	request.Volume = uint32(min(100, max(0, int32(request.Volume))))
 	if m.overrideActive_69BA6C != 0 {
-		m.postOverrideTrack_69B950 = request
+		m.postOverrideTrack_69B950 = *request
 	} else {
-		m.trackSlotIndex_69BA74 = (m.trackSlotIndex_69BA74 + 1) % uint32(len(m.trackSlots_69B980))
-		m.trackSlots_69B980[m.trackSlotIndex_69BA74] = MusicBlock{Request: request, Started: 0}
+		m.trackSlotIndex_69BA74 ^= 1
+		m.trackSlots_69B980[m.trackSlotIndex_69BA74] = MusicBlock{Request: *request}
 	}
 }
 

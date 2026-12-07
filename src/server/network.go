@@ -474,30 +474,32 @@ func (s *Server) SendTeamPacket(op byte) int {
 	return s.QueueSequencedImportantPacket_4E5390(ImportantExcludeRecipient|HostPlayerIndex, buf[:], nil, 1)
 }
 
-func (s *Server) NetMusic(music int, volume int) {
-	var buf [3]byte
-	buf[0] = byte(netmsg.MSG_MUSIC_EVENT)
-	buf[1] = byte(music)
-	buf[2] = byte(volume)
-	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, buf[:3], nil, 1)
+func (s *Server) NetMusic(trackIndex int, volumePercent int) {
+	packet := [3]byte{byte(netmsg.MSG_MUSIC_EVENT), byte(trackIndex), byte(volumePercent)}
+	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, packet[:], nil, 1)
 }
 
 func (s *Server) NetMusicPushEvent() {
-	var buf [3]byte
-	buf[0] = byte(netmsg.MSG_MUSIC_PUSH_EVENT)
-	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, buf[:3], nil, 1)
+	s.QueueScriptMusicControl_5164CB(netmsg.MSG_MUSIC_PUSH_EVENT, 0)
 }
 
 func (s *Server) NetMusicPopEvent() {
-	var buf [3]byte
-	buf[0] = byte(netmsg.MSG_MUSIC_POP_EVENT)
-	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, buf[:3], nil, 1)
+	s.QueueScriptMusicControl_5164CB(netmsg.MSG_MUSIC_POP_EVENT, 0)
 }
 
 func (s *Server) NetMusicEvent() {
-	var buf [3]byte
-	buf[0] = byte(netmsg.MSG_MUSIC_EVENT)
-	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, buf[:3], nil, 1)
+	s.QueueScriptMusicControl_5164CB(netmsg.MSG_MUSIC_EVENT, 0)
+}
+
+// QueueScriptMusicControl_5164CB reproduces the three-byte control packet.
+// GAME.EXE keeps the middle bytes of the dispatch word and overwrites the
+// track byte with zero for MusicEvent. PE32 file offset 0x1164CB.
+func (s *Server) QueueScriptMusicControl_5164CB(opcode netmsg.Op, dispatchWord uint32) {
+	packet := [3]byte{byte(opcode), byte(dispatchWord >> 8), byte(dispatchWord >> 16)}
+	if opcode == netmsg.MSG_MUSIC_EVENT {
+		packet[1] = 0
+	}
+	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, packet[:], nil, 1)
 }
 
 // NetHarpoonAttach sends the rope event at GAME.EXE 004D9840.

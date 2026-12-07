@@ -3,31 +3,38 @@ package noxscript
 import "github.com/opennox/noxscript/ns/asm"
 
 func init() {
-	Register(asm.BuiltinMusic, nsMusic)
-	Register(asm.BuiltinMusicPushEvent, nsMusicPushEvent)
-	Register(asm.BuiltinMusicPopEvent, nsMusicPopEvent)
-	Register(asm.BuiltinMusicEvent, nsMusicEvent)
+	Register(asm.BuiltinMusic, requestScriptMusicTrack_516430)
+	Register(asm.BuiltinMusicPushEvent, saveScriptMusicRequest_5164A0)
+	Register(asm.BuiltinMusicPopEvent, restoreScriptMusicRequest_5164E0)
+	Register(asm.BuiltinMusicEvent, stopScriptMusicTrack_516520)
 }
 
-// GAME.EXE 00516430 pops the volume before the track.
-func nsMusic(s VM) int {
-	volume := int(s.PopU32())
-	track := int(s.PopU32())
-	s.NoxScript().Music(track, volume)
+// requestScriptMusicTrack_516430 pops the volume word before the track word.
+// GAME.EXE PE32 file offset 0x116430.
+func requestScriptMusicTrack_516430(vm VM) int {
+	volumePercent := int(vm.PopU32())
+	trackIndex := int(vm.PopU32())
+	vm.NoxScript().Music(trackIndex, volumePercent)
 	return 0
 }
 
-func nsMusicPushEvent(s VM) int {
-	s.NoxScript().MusicPushEvent()
+// saveScriptMusicRequest_5164A0 saves the current request in the active scope.
+// GAME.EXE PE32 file offset 0x1164A0.
+func saveScriptMusicRequest_5164A0(vm VM) int {
+	vm.NoxScript().MusicPushEvent()
 	return 0
 }
 
-func nsMusicPopEvent(s VM) int {
-	s.NoxScript().MusicPopEvent()
+// restoreScriptMusicRequest_5164E0 restores the most recent saved request.
+// GAME.EXE PE32 file offset 0x1164E0.
+func restoreScriptMusicRequest_5164E0(vm VM) int {
+	vm.NoxScript().MusicPopEvent()
 	return 0
 }
 
-func nsMusicEvent(s VM) int {
-	s.NoxScript().MusicEvent()
+// stopScriptMusicTrack_516520 requests track zero. GAME.EXE PE32 file
+// offset 0x116520.
+func stopScriptMusicTrack_516520(vm VM) int {
+	vm.NoxScript().MusicEvent()
 	return 0
 }

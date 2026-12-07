@@ -14,7 +14,7 @@ import (
 
 //export sub_43D9E0
 func sub_43D9E0(request unsafe.Pointer) {
-	MusicModule.QueueMusicRequest_43D9E0(*(*music.MusicState)(request))
+	MusicModule.QueueMusicRequestRecord_43D9E0((*music.MusicState)(request))
 }
 
 //export sub_43DD10

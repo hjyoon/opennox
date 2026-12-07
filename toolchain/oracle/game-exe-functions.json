@@ -2310,6 +2310,41 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
     },
     {
+      "name": "QueueMusicTrack_43D9B0",
+      "address": "0x0043D9B0",
+      "size": 43,
+      "sha256": "100d1212c8e3e3fe4f9673806b7779d52198a40beab76302a9b3603ff1d7aa38",
+      "purpose": "Builds a four-DWORD request from track and volume with zero position and zero saved word. PE32 file offset 0x03D9B0."
+    },
+    {
+      "name": "QueueMusicRequestRecord_43D9E0",
+      "address": "0x0043D9E0",
+      "size": 153,
+      "sha256": "348cabf3810708377234ad8b02ad814914d9db2007b81a2af9aabb3f5ed8ca25",
+      "purpose": "Clamps the volume as a signed DWORD in the supplied record, then replaces the pending override request or flips the active request slot and clears its started flag. PE32 file offset 0x03D9E0."
+    },
+    {
+      "name": "pushScriptMusic_43DA80",
+      "address": "0x0043DA80",
+      "size": 70,
+      "sha256": "ba5c00e1c476139b3010f55c4720d5d2515604567134538bb0d8d015b06f063f",
+      "purpose": "Saves the current request in the active scope's next 16-byte slot and saturates the depth at six. PE32 file offset 0x03DA80."
+    },
+    {
+      "name": "restoreScriptMusic_43DAD0",
+      "address": "0x0043DAD0",
+      "size": 59,
+      "sha256": "c76c3bade2f044212ad7f4d8ae0484ee218fd338f3bc85a469e4956e8b4ab66b",
+      "purpose": "Decrements a positive signed depth once and queues the selected request record, clearing only empty or invalid negative depths. PE32 file offset 0x03DAD0."
+    },
+    {
+      "name": "CurrentMusicRequest_43DD10",
+      "address": "0x0043DD10",
+      "size": 87,
+      "sha256": "e4feb2cb370903cd0d4ff4f516aa74028dc007aaa987e6ef4d62ee29b170e6d1",
+      "purpose": "Copies the current request record and substitutes the live stream position only when its track is still playing. PE32 file offset 0x03DD10."
+    },
+    {
       "name": "setGameTickHandler_43DDF0",
       "address": "0x0043DDF0",
       "size": 29,
@@ -19810,6 +19845,13 @@
       "purpose": "Checks the builtin function pointer against the table entries selected by the count at 005C33F0. PE32 file offset 0x108C70."
     },
     {
+      "name": "musicDispatchWord_508C92",
+      "address": "0x00508C92",
+      "size": 7,
+      "sha256": "7d7065326462f6b607c2bca51332fd412334c7aa764b9c9398b8d8fa7e1a0396",
+      "purpose": "Advances ECX over the map offset builtin table. The qualified music control paths retain the middle bytes of the final pointer at 005C3408. PE32 file offset 0x108C92."
+    },
+    {
       "name": "sub_509120",
       "address": "0x00509120",
       "size": 1216,
@@ -23399,6 +23441,34 @@
       "size": 239,
       "sha256": "61187ee912578f4bef721253370dc1a04af1b1d6130646152e664a8789f1ec1f",
       "purpose": "Resolves the object, compares case-sensitive names across 128-byte rows and tests the first matching subclass bit at Object +0x0C. An unresolved object yields zero. PE32 file offset 0x1162D0."
+    },
+    {
+      "name": "requestScriptMusicTrack_516430",
+      "address": "0x00516430",
+      "size": 106,
+      "sha256": "5722967521906f73ed18cf9d87271a7c3b2374d95e31fa3e70ae664960a7811e",
+      "purpose": "Pops volume before track, sends full DWORDs to the co-op playback service or broadcasts opcode E5 and the low bytes. PE32 file offset 0x116430."
+    },
+    {
+      "name": "saveScriptMusicRequest_5164A0",
+      "address": "0x005164A0",
+      "size": 60,
+      "sha256": "742e8c1224050b0daa6b1a75e31a2376f1c401599cf15e2553cd69c5b5b48667",
+      "purpose": "Saves the request directly in co-op and otherwise queues opcode E6 with the retained dispatch word bytes. PE32 file offset 0x1164A0."
+    },
+    {
+      "name": "restoreScriptMusicRequest_5164E0",
+      "address": "0x005164E0",
+      "size": 60,
+      "sha256": "760c2c73939d286cff2a49307a1fc66f72128daf0d61dd74f37f26820352adb3",
+      "purpose": "Restores one request directly in co-op and otherwise queues opcode E7 with the retained dispatch word bytes. PE32 file offset 0x1164E0."
+    },
+    {
+      "name": "stopScriptMusicTrack_516520",
+      "address": "0x00516520",
+      "size": 72,
+      "sha256": "f1cbc5528d80b428ce399c4c31b99ac8bd0cd6bf4f9f22e793d63cc912c7dca3",
+      "purpose": "Requests track zero directly in co-op or broadcasts opcode E5 with the track byte explicitly zeroed. PE32 file offset 0x116520."
     },
     {
       "name": "nox_script_IsTalking_5166A0",
@@ -37921,6 +37991,13 @@
       "purpose": "Classic HasSubclass slot 173 points to 005162D0. PE32 file offset 0x1C3340."
     },
     {
+      "name": "classicMusicSlot_005C3348",
+      "address": "0x005C3348",
+      "size": 4,
+      "sha256": "2aa59c2baa5bade873c0c9876aeb3b389ffb1f50f0c617d6ff24f14f0e7080ce",
+      "purpose": "Classic builtin slot 175, the entry pointer for Music at 00516430. PE32 file offset 0x1C3348."
+    },
+    {
       "name": "nox_script_IsTalking_5166A0_builtin_slot",
       "address": "0x005C3350",
       "size": 4,
@@ -38059,6 +38136,27 @@
       "size": 4,
       "sha256": "6ce7c6b3e3a8c8dd216e9061ab0fdc26fbf5eff54f63adbc656653a34d8952d3",
       "purpose": "Classic builtin slot 201 points to 00516D40. PE32 file offset 0x1C33B0."
+    },
+    {
+      "name": "classicMusicPushEventSlot_005C33B4",
+      "address": "0x005C33B4",
+      "size": 4,
+      "sha256": "ef834fd51af8d5d8963f759331b0b21a18cfa8cc75a04e4e7db35c53db9aecbf",
+      "purpose": "Classic builtin slot 202, the entry pointer for MusicPushEvent at 005164A0. PE32 file offset 0x1C33B4."
+    },
+    {
+      "name": "classicMusicPopEventSlot_005C33B8",
+      "address": "0x005C33B8",
+      "size": 4,
+      "sha256": "0ea9886969b964a4f468e9e06576a32a8fa0656c3a1b8f59576e720ee2eca8e1",
+      "purpose": "Classic builtin slot 203, the entry pointer for MusicPopEvent at 005164E0. PE32 file offset 0x1C33B8."
+    },
+    {
+      "name": "classicMusicEventSlot_005C33BC",
+      "address": "0x005C33BC",
+      "size": 4,
+      "sha256": "0d34b94247dd8d2105e4624ce7b6886ebf7ca876dd9bedb8e6be698c90e05105",
+      "purpose": "Classic builtin slot 204, the entry pointer for MusicEvent at 00516520. PE32 file offset 0x1C33BC."
     },
     {
       "name": "scriptChangeScoreBuiltinPointer_5C33D0",

@@ -21,8 +21,6 @@ func init() {
 	Register(asm.BuiltinAutoSave, nsAutoSave)
 	Register(asm.BuiltinDeathScreen, nsDeathScreen)
 	Register(asm.BuiltinStartupScreen, nsStartupScreen)
-	Register(asm.BuiltinPrint, nsPrint)
-	Register(asm.BuiltinPrintToAll, nsPrintToAll)
 	Register(asm.BuiltinBlind, nsBlind)
 	Register(asm.BuiltinUnBlind, nsUnBlind)
 	Register(asm.BuiltinSetQuestStatus, storeScriptQuestInteger_514BE0)
@@ -120,18 +118,6 @@ func nsDeathScreen(s VM) int {
 
 func nsStartupScreen(s VM) int {
 	s.NoxScript().StartupScreen(int(s.PopU32()))
-	return 0
-}
-
-func nsPrint(s VM) int {
-	strID := s.PopString()
-	s.NoxScript().Print(strID)
-	return 0
-}
-
-func nsPrintToAll(s VM) int {
-	strID := s.PopString()
-	s.NoxScript().PrintToAll(strID)
 	return 0
 }
 

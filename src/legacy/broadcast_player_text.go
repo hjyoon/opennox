@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"encoding/binary"
+	"unicode/utf16"
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -9,6 +10,13 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+// BroadcastLineMessage_4D9FD0 queues the already formatted text in active
+// player slots. GAME.EXE PE32 file offset 0x0D9FD0.
+func BroadcastLineMessage_4D9FD0(text string) {
+	words := append(utf16.Encode([]rune(text)), 0)
+	broadcastPlayerText(0, &words[0])
+}
 
 func broadcastFormattedPlayerText(tag byte, format *uint16, args formatArguments) {
 	var text [256]uint16

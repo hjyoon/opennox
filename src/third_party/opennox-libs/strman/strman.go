@@ -52,6 +52,11 @@ func (sm *StringManager) ReplaceWith(other *StringManager) {
 	sm.table.Store(other.table.Load())
 }
 
+// Loaded reports whether the manager has published a string table.
+func (sm *StringManager) Loaded() bool {
+	return sm.table.Load() != nil
+}
+
 func (sm *StringManager) Lang() int {
 	if tab := sm.table.Load(); tab != nil {
 		return tab.lang

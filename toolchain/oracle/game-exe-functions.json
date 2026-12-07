@@ -210,6 +210,13 @@
       "purpose": "Zeros the recipient storage cursor at offset 0x800 from the start of the backing store."
     },
     {
+      "name": "lookupClassicScriptPrintString_40F1D0",
+      "address": "0x0040F1D0",
+      "size": 299,
+      "sha256": "a9ea338d916b90de42888d061544104fc8db5c5b64e35978cd5e6df98d9e50cf",
+      "purpose": "Uses the source filename for unqualified labels, compares C strings in the ASCII locale and selects multiple variants with the logic RNG. The missing-label branch jumps to 00980F6A. PE32 file offset 0x00F1D0."
+    },
+    {
       "name": "markBreakableWallBrokenByID_410520",
       "address": "0x00410520",
       "size": 45,
@@ -9168,6 +9175,13 @@
       "size": 275,
       "sha256": "45a8568b2f4024e6e71087f2b8ab6524b09ce5349ab6f401653135edb8d4ecb5",
       "purpose": "format one line-message packet for a player object while caching update data before formatting and loading the recipient player index only after encoding"
+    },
+    {
+      "name": "broadcastPlayerLineMessage_4D9FD0",
+      "address": "0x004D9FD0",
+      "size": 285,
+      "sha256": "d9c38add80e24c9d13bfb80cbf26994fc0e6604bc5916f11101a35992065da38",
+      "purpose": "Formats the text, selects narrow or wide packet encoding and queues opcode A8 by traversing active player slots. PE32 file offset 0x0D9FD0."
     },
     {
       "name": "nox_xxx_netInformTextMsg2_4DA180",
@@ -21973,6 +21987,20 @@
       "purpose": "Pops the waypoint index and sound-name slot, resolves the published waypoint, then passes its position at offset 0x08 and the original ASCII sound ID to 00501A30. PE32 file offset 0x112AC0."
     },
     {
+      "name": "printScriptLine_512B10",
+      "address": "0x00512B10",
+      "size": 65,
+      "sha256": "aa8acd67f4fc43753590b28cc3d94311ff866cc3c145ad2a1c54d850a74b1fc8",
+      "purpose": "Pops the string slot, requires a player caller at 00979720, looks up the string and reloads the caller before sending a private line. PE32 file offset 0x112B10."
+    },
+    {
+      "name": "broadcastScriptLine_512B60",
+      "address": "0x00512B60",
+      "size": 44,
+      "sha256": "8f9c63b5742f1b0b56d3e9839aab0487e492aa5db697ab919633fef967e80e32",
+      "purpose": "Pops the string slot, resolves the message and passes it to the live broadcast path with a zero tag. PE32 file offset 0x112B60."
+    },
+    {
       "name": "nsStopScript_512C10",
       "address": "0x00512C10",
       "size": 6,
@@ -32907,6 +32935,13 @@
       "purpose": "Free any old bank, allocate and zero 1,347,584 bytes (1024 records of 0x524 bytes) and publish the new pointer at 006FD9A0. PE32 file offset 0x1D6EEE."
     },
     {
+      "name": "convertMissingScriptStringToWide_980F6A",
+      "address": "0x00980F6A",
+      "size": 38,
+      "sha256": "e35d55d1398076beee41e28a2be8e37171b6212dfd2197804696b6f9a4ad0ff4",
+      "purpose": "Converts the original unqualified or qualified UTF-8 query to UTF-16, retains the temporary allocation and returns its wide text. PE32 file offset 0x1D6F6A."
+    },
+    {
       "name": "optimusAllocateClientNPC_980FC7",
       "address": "0x00980FC7",
       "size": 52,
@@ -33348,6 +33383,13 @@
       "size": 23,
       "sha256": "38d1b6fdbd528f73f31f852e4bc605d5aa9ef8a14d9aeee10feb28fb22f2d07a",
       "purpose": "NUL-terminated path to the first Conjurer map. PE32 file offset 0x188428."
+    },
+    {
+      "name": "unloadedStringTableText_58D65C",
+      "address": "0x0058D65C",
+      "size": 116,
+      "sha256": "21c99efe5417b84b530e25e2091c376805798bc6a83890400ae3218737524c50",
+      "purpose": "UTF-16 fallback used when 00611C00 has no published label table. PE32 file offset 0x18D65C."
     },
     {
       "name": "wallDefaultNames_58D740",
@@ -36836,6 +36878,20 @@
       "purpose": "Classic builtin slot 34, the entry pointer for AudioEvent at 00512AC0. PE32 file offset 0x1C3114."
     },
     {
+      "name": "classicPrintSlot_005C3118",
+      "address": "0x005C3118",
+      "size": 4,
+      "sha256": "d188facc954f2edc4af4fa88ae9c7f7f0f58a0af5b307ff0a0c1eea04887c719",
+      "purpose": "Classic builtin slot 35, the entry pointer for Print at 00512B10. PE32 file offset 0x1C3118."
+    },
+    {
+      "name": "classicPrintToAllSlot_005C311C",
+      "address": "0x005C311C",
+      "size": 4,
+      "sha256": "098fdd3d1f771d35a8653a312357656a514ff58b7f8b484bd3702c523eb0884a",
+      "purpose": "Classic builtin slot 36, the entry pointer for PrintToAll at 00512B60. PE32 file offset 0x1C311C."
+    },
+    {
       "name": "scriptBuiltinStopScript_5C3124",
       "address": "0x005C3124",
       "size": 4,
@@ -37779,6 +37835,20 @@
       "size": 6,
       "sha256": "f3e70ff07347f9234f5f43960bfed20f7603b83d2c115aba3dc40fc7f472c4cd",
       "purpose": "The NUL-terminated Mover type name used during the map script reset."
+    },
+    {
+      "name": "classicPrintSourceFile_5C341C",
+      "address": "0x005C341C",
+      "size": 40,
+      "sha256": "9e00d261bd7b53e126b954d5a4dbbbd7c59609acf3f114771be6a7d142b373bc",
+      "purpose": "Source path whose basename prefixes unqualified labels for Print. PE32 file offset 0x1C341C."
+    },
+    {
+      "name": "classicPrintToAllSourceFile_5C3444",
+      "address": "0x005C3444",
+      "size": 40,
+      "sha256": "9e00d261bd7b53e126b954d5a4dbbbd7c59609acf3f114771be6a7d142b373bc",
+      "purpose": "Source path whose basename prefixes unqualified labels for PrintToAll. PE32 file offset 0x1C3444."
     },
     {
       "name": "randomScriptFloatSourceName_5C3494",

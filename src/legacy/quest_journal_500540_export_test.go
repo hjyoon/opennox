@@ -13,7 +13,7 @@ func TestQuestJournalSetExport500540PreservesNativePointerDwordAndResult(t *test
 	if got := questJournalSetExportCall500540("War01a:First", math.MinInt32); got != nil {
 		t.Fatalf("first insertion result = %p, want nil previous head", got)
 	}
-	first := questJournalHead500540
+	first := questJournalHead_753B74
 	if first == nil {
 		t.Fatal("first export call did not allocate an entry")
 	}
@@ -27,7 +27,7 @@ func TestQuestJournalSetExport500540PreservesNativePointerDwordAndResult(t *test
 	if got := questJournalSetExportCall500540("War01a:Second", math.MaxInt32); got != first {
 		t.Fatalf("second insertion result = %p, want full previous-head identity %p", got, first)
 	}
-	second := questJournalHead500540
+	second := questJournalHead_753B74
 	if second == nil || second == first || second.next != first || first.prev != second {
 		t.Fatal("second export call did not prepend the native-width list")
 	}

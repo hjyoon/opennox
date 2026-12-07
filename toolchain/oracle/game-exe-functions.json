@@ -17749,14 +17749,14 @@
       "address": "0x005006B0",
       "size": 148,
       "sha256": "ab48db645cd332369052664bcba62190975462a1ab0727f74db532fbfce2b0ef",
-      "purpose": "create or update a Boolean quest-journal entry using the same PE32 doubly linked node contract restored with native-width links"
+      "purpose": "store the raw binary32 word in the quest journal and assign kind one to new entries using the PE32 doubly linked node contract"
     },
     {
       "name": "nox_xxx_journalQuestSetBool_5006B0_padding",
       "address": "0x00500744",
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
-      "purpose": "the exact twelve NOP bytes separating Boolean quest-journal insertion from integer lookup at 00500750"
+      "purpose": "the exact twelve NOP bytes separating binary32 quest-journal insertion from integer lookup at 00500750"
     },
     {
       "name": "sub_500750",
@@ -17777,7 +17777,7 @@
       "address": "0x00500770",
       "size": 31,
       "sha256": "68c2db714322b9ba9b2acd39a97d7ee80ff61c8374d7d04d89e14563c3a0eed4",
-      "purpose": "interpret the fixed-width value bits of a named quest-journal entry as float32 and return them as a double"
+      "purpose": "load the stored binary32 word onto the x87 stack, or load positive zero for a missing name"
     },
     {
       "name": "sub_500770_padding",
@@ -22512,11 +22512,32 @@
       "purpose": "Appends the current map suffix to the popped narrow string and resolves the first registered group of wall kind. PE32 file offset 0x1149E0."
     },
     {
+      "name": "storeScriptQuestInteger_514BE0",
+      "address": "0x00514BE0",
+      "size": 34,
+      "sha256": "8d264211776108d6fe8188895d03056fad932915c38dfefad38668bcc891527e",
+      "purpose": "Pops the key index and an integer DWORD, then forwards the selected string and the word to the integer quest setter. PE32 file offset 0x114BE0."
+    },
+    {
       "name": "nox_xxx_journalQuestSet_500540_call_514BF6",
       "address": "0x00514BF6",
       "size": 5,
       "sha256": "ceb0adc07906204f34ba972bf1b37d60de6991390571d0f04176b43c632e2de7",
       "purpose": "the exact decoded direct rel32 call from the SetQuestInt script builtin, which discards the numeric quest-journal setter return value"
+    },
+    {
+      "name": "storeScriptQuestFloat_514C10",
+      "address": "0x00514C10",
+      "size": 34,
+      "sha256": "c80c7665974f747e6ac8008257f065c472ba327b8aa7cc38d3987f491ce52118",
+      "purpose": "Pops the key index and raw binary32 word, then forwards them to the floating-point quest setter. PE32 file offset 0x114C10."
+    },
+    {
+      "name": "readScriptQuestInteger_514C40",
+      "address": "0x00514C40",
+      "size": 30,
+      "sha256": "fb5632f307a52719fbcb381c834453aae08118285739a84db4a3f479569f7d04",
+      "purpose": "Looks up the selected quest key and pushes its integer DWORD or the original missing-key zero. PE32 file offset 0x114C40."
     },
     {
       "name": "sub_500750_call_514C4D",
@@ -22526,11 +22547,25 @@
       "purpose": "the sole decoded direct rel32 call from the GetQuestInt script builtin, which pushes the returned fixed-width value bits onto the script stack"
     },
     {
+      "name": "readScriptQuestFloat_514C60",
+      "address": "0x00514C60",
+      "size": 39,
+      "sha256": "5b9ad757a2eb56f90fbb9eb5a0bf9299d916664c4f3d7afe4fe672889234e5ee",
+      "purpose": "Looks up the selected quest key, spills the x87 result to binary32, and pushes its DWORD. PE32 file offset 0x114C60."
+    },
+    {
       "name": "sub_500770_call_514C6E",
       "address": "0x00514C6E",
       "size": 5,
       "sha256": "57c130a65552739362b3712c4d6a29922eb0f6f49ee8aee7ba8a8cd88a4b6565",
       "purpose": "the sole decoded direct rel32 call from the GetQuestFloat script builtin, which rounds the x87 result back to float32 before pushing its exact dword bits"
+    },
+    {
+      "name": "resetScriptQuestStatus_514C90",
+      "address": "0x00514C90",
+      "size": 24,
+      "sha256": "d00e095900f4c64740eeca8d7004a12df9b949bef12177f46415cbf6ea53d919",
+      "purpose": "Pops the key index and deletes matching quest variables through the original qualified pattern service. PE32 file offset 0x114C90."
     },
     {
       "name": "sub_5007E0_call_514C9D",
@@ -37226,6 +37261,41 @@
       "size": 4,
       "sha256": "1f219010af47fb6a1810e58d133a81d2d88799e15ae32605bc876b11dcb7073d",
       "purpose": "Classic builtin slot 113 contains the PE32 entry at 005149E0. PE32 file offset 0x1C3250."
+    },
+    {
+      "name": "scriptSetQuestStatusBuiltinPointer_5C3268",
+      "address": "0x005C3268",
+      "size": 4,
+      "sha256": "abf111b89d7bc9521ff61569fb3995ba6a7c649c9cfc8427fdc3afb6aca804aa",
+      "purpose": "Classic SetQuestStatus slot 119 points to 00514BE0. PE32 file offset 0x1C3268."
+    },
+    {
+      "name": "scriptSetQuestStatusFloatBuiltinPointer_5C326C",
+      "address": "0x005C326C",
+      "size": 4,
+      "sha256": "a117f8d62bc13177a9dfbcc1fcd1f606d78757c09e8e643b0761bc49678eb364",
+      "purpose": "Classic SetQuestStatusFloat slot 120 points to 00514C10. PE32 file offset 0x1C326C."
+    },
+    {
+      "name": "scriptGetQuestStatusBuiltinPointer_5C3270",
+      "address": "0x005C3270",
+      "size": 4,
+      "sha256": "354477ad1cc6f496278acfc80e35626841529227b56278374f34687323a20ef9",
+      "purpose": "Classic GetQuestStatus slot 121 points to 00514C40. PE32 file offset 0x1C3270."
+    },
+    {
+      "name": "scriptGetQuestStatusFloatBuiltinPointer_5C3274",
+      "address": "0x005C3274",
+      "size": 4,
+      "sha256": "fd1ad090ba09cb4f04ba6778ac1857f23b731f046f8427b2b2519d69aef328a6",
+      "purpose": "Classic GetQuestStatusFloat slot 122 points to 00514C60. PE32 file offset 0x1C3274."
+    },
+    {
+      "name": "scriptResetQuestStatusBuiltinPointer_5C3278",
+      "address": "0x005C3278",
+      "size": 4,
+      "sha256": "1a9cea8d809b03b2dda737232cb9ce2bb0faee9c5b3ff017215db5486becce9c",
+      "purpose": "Classic ResetQuestStatus slot 123 points to 00514C90. PE32 file offset 0x1C3278."
     },
     {
       "name": "scriptIsTriggerBuiltinPointer_5C327C",

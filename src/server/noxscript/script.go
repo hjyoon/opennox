@@ -25,11 +25,11 @@ func init() {
 	Register(asm.BuiltinPrintToAll, nsPrintToAll)
 	Register(asm.BuiltinBlind, nsBlind)
 	Register(asm.BuiltinUnBlind, nsUnBlind)
-	Register(asm.BuiltinSetQuestStatus, nsSetQuestStatus)
-	Register(asm.BuiltinSetQuestStatusFloat, nsSetQuestStatusFloat)
-	Register(asm.BuiltinGetQuestStatus, nsGetQuestStatus)
-	Register(asm.BuiltinGetQuestStatusFloat, nsGetQuestStatusFloat)
-	Register(asm.BuiltinResetQuestStatus, nsResetQuestStatus)
+	Register(asm.BuiltinSetQuestStatus, storeScriptQuestInteger_514BE0)
+	Register(asm.BuiltinSetQuestStatusFloat, storeScriptQuestFloat_514C10)
+	Register(asm.BuiltinGetQuestStatus, readScriptQuestInteger_514C40)
+	Register(asm.BuiltinGetQuestStatusFloat, readScriptQuestFloat_514C60)
+	Register(asm.BuiltinResetQuestStatus, resetScriptQuestStatus_514C90)
 }
 
 // GAME.EXE PE32 file offset 0x112C10. The interpreter exits the current
@@ -145,36 +145,46 @@ func nsBlind(s VM) int {
 	return 0
 }
 
-func nsSetQuestStatus(s VM) int {
-	name := s.PopString()
-	value := int(s.PopI32())
-	s.NoxScript().SetQuestStatus(value, name)
+// storeScriptQuestInteger_514BE0 forwards the signed DWORD at GAME.EXE
+// 00514BF6 to the integer setter. PE32 file offset 0x114BE0.
+func storeScriptQuestInteger_514BE0(vm VM) int {
+	key := vm.PopString()
+	value := vm.PopI32()
+	vm.NoxScript().SetQuestStatus(int(value), key)
 	return 0
 }
 
-func nsSetQuestStatusFloat(s VM) int {
-	name := s.PopString()
-	value := s.PopF32()
-	s.NoxScript().SetQuestStatusFloat(value, name)
+// storeScriptQuestFloat_514C10 passes the binary32 operand word to
+// 005006B0. GAME.EXE PE32 file offset 0x114C10.
+func storeScriptQuestFloat_514C10(vm VM) int {
+	key := vm.PopString()
+	value := vm.PopF32()
+	vm.NoxScript().SetQuestStatusFloat(value, key)
 	return 0
 }
 
-func nsGetQuestStatus(s VM) int {
-	name := s.PopString()
-	value := s.NoxScript().GetQuestStatus(name)
-	s.PushI32(int32(value))
+// readScriptQuestInteger_514C40 pushes the stored DWORD returned by
+// 00500750. GAME.EXE PE32 file offset 0x114C40.
+func readScriptQuestInteger_514C40(vm VM) int {
+	key := vm.PopString()
+	value := vm.NoxScript().GetQuestStatus(key)
+	vm.PushI32(int32(value))
 	return 0
 }
 
-func nsGetQuestStatusFloat(s VM) int {
-	name := s.PopString()
-	value := s.NoxScript().GetQuestStatusFloat(name)
-	s.PushF32(value)
+// readScriptQuestFloat_514C60 pushes the binary32 result of the original
+// x87 load and spill. GAME.EXE PE32 file offset 0x114C60.
+func readScriptQuestFloat_514C60(vm VM) int {
+	key := vm.PopString()
+	value := vm.NoxScript().GetQuestStatusFloat(key)
+	vm.PushF32(value)
 	return 0
 }
 
-func nsResetQuestStatus(s VM) int {
-	name := s.PopString()
-	s.NoxScript().ResetQuestStatus(name)
+// resetScriptQuestStatus_514C90 passes the key or wildcard pattern to
+// 005007E0. GAME.EXE PE32 file offset 0x114C90.
+func resetScriptQuestStatus_514C90(vm VM) int {
+	pattern := vm.PopString()
+	vm.NoxScript().ResetQuestStatus(pattern)
 	return 0
 }

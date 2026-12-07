@@ -26,8 +26,8 @@ func TestQuestJournalDeleteEntry500790NativeInteriorTailAndSingleton(t *testing.
 
 		questJournalDeleteEntry500790(entry)
 
-		if questJournalHead500540 != head || head.next != tail || tail.prev != head {
-			t.Fatalf("interior unlink = head %p, links %p/%p; want %p, %p/%p", questJournalHead500540, head.next, tail.prev, head, tail, head)
+		if questJournalHead_753B74 != head || head.next != tail || tail.prev != head {
+			t.Fatalf("interior unlink = head %p, links %p/%p; want %p, %p/%p", questJournalHead_753B74, head.next, tail.prev, head, tail, head)
 		}
 	})
 
@@ -38,8 +38,8 @@ func TestQuestJournalDeleteEntry500790NativeInteriorTailAndSingleton(t *testing.
 
 		questJournalDeleteEntry500790(tail)
 
-		if questJournalHead500540 != head || head.next != nil || head.prev != nil {
-			t.Fatalf("tail unlink = head %p, links %p/%p; want singleton %p", questJournalHead500540, head.next, head.prev, head)
+		if questJournalHead_753B74 != head || head.next != nil || head.prev != nil {
+			t.Fatalf("tail unlink = head %p, links %p/%p; want singleton %p", questJournalHead_753B74, head.next, head.prev, head)
 		}
 	})
 
@@ -49,8 +49,8 @@ func TestQuestJournalDeleteEntry500790NativeInteriorTailAndSingleton(t *testing.
 
 		questJournalDeleteEntry500790(entry)
 
-		if questJournalHead500540 != nil {
-			t.Fatalf("singleton unlink head = %p, want nil", questJournalHead500540)
+		if questJournalHead_753B74 != nil {
+			t.Fatalf("singleton unlink head = %p, want nil", questJournalHead_753B74)
 		}
 	})
 }
@@ -67,8 +67,8 @@ func TestQuestJournalDeleteEntry500790NativeHeadIdentityIsIndependentOfPrev(t *t
 
 		questJournalDeleteEntry500790(entry)
 
-		if questJournalHead500540 != head {
-			t.Fatalf("detached unlink head = %p, want unchanged %p", questJournalHead500540, head)
+		if questJournalHead_753B74 != head {
+			t.Fatalf("detached unlink head = %p, want unchanged %p", questJournalHead_753B74, head)
 		}
 		if tail.prev != nil {
 			t.Fatalf("successor previous = %p, want live nil previous", tail.prev)
@@ -81,16 +81,16 @@ func TestQuestJournalDeleteEntry500790NativeHeadIdentityIsIndependentOfPrev(t *t
 		tail := requireQuestJournalNativeEntry500790(t, questJournalSet500540("War01a:Tail", 0, 1), "War01a:Tail")
 		entry := requireQuestJournalNativeEntry500790(t, questJournalSet500540("War01a:Entry", 0, 1), "War01a:Entry")
 		prev := requireQuestJournalNativeEntry500790(t, questJournalSet500540("War01a:Prev", 0, 1), "War01a:Prev")
-		questJournalHead500540 = entry
+		questJournalHead_753B74 = entry
 
 		questJournalDeleteEntry500790(entry)
 
-		if questJournalHead500540 != tail {
-			t.Fatalf("head-identity unlink head = %p, want successor %p", questJournalHead500540, tail)
+		if questJournalHead_753B74 != tail {
+			t.Fatalf("head-identity unlink head = %p, want successor %p", questJournalHead_753B74, tail)
 		}
 		if prev.next != tail || tail.prev != prev {
 			t.Fatalf("head-identity links = %p/%p, want %p/%p", prev.next, tail.prev, tail, prev)
 		}
-		questJournalHead500540 = prev
+		questJournalHead_753B74 = prev
 	})
 }

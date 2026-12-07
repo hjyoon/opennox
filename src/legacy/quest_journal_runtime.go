@@ -11,14 +11,15 @@ import (
 )
 
 type questJournalEntry struct {
-	name  [132]byte
-	kind  uint32
-	value uint32
-	next  *questJournalEntry
-	prev  *questJournalEntry
+	name  [132]byte          // PE32 +0x00. NUL-terminated, map-qualified name.
+	kind  uint32             // PE32 +0x84. Zero for integer and one for binary32.
+	value uint32             // PE32 +0x88. Unconverted value bits from the script stack.
+	next  *questJournalEntry // PE32 +0x8C. Next entry in the journal list.
+	prev  *questJournalEntry // PE32 +0x90. Previous entry in the journal list.
 }
 
-var questJournalHead500540 *questJournalEntry
+// GAME.EXE stores the quest-journal list head in the PE32 pointer at 00753B74.
+var questJournalHead_753B74 *questJournalEntry
 
 func questJournalQualifiedName5005E0(name string) string {
 	qualified, _ := questJournalQualifyString5009B0(name, func() string {
@@ -54,7 +55,7 @@ func questJournalEqualFold5005E0(left, right string) bool {
 }
 
 func questJournalFindQualified5005E0(qualified string) *questJournalEntry {
-	for entry := questJournalHead500540; entry != nil; entry = entry.next {
+	for entry := questJournalHead_753B74; entry != nil; entry = entry.next {
 		if questJournalEqualFold5005E0(questJournalEntryName500540(entry), qualified) {
 			return entry
 		}
@@ -114,12 +115,12 @@ func questJournalSetResult500540(name string, kind, value uint32) (entry, result
 	copy(entry.name[:], qualified)
 	entry.kind = kind
 	entry.value = value
-	oldHead := questJournalHead500540
+	oldHead := questJournalHead_753B74
 	entry.next = oldHead
 	if oldHead != nil {
 		oldHead.prev = entry
 	}
-	questJournalHead500540 = entry
+	questJournalHead_753B74 = entry
 	// The original leaves the pre-insertion head in EAX. Consequently the
 	// first successful insertion returns NULL and later insertions return the
 	// previous head, even though the new entry was allocated and linked.
@@ -159,10 +160,10 @@ func questJournalDeleteEntry500790(entry *questJournalEntry) {
 			entry.prev = prev
 		},
 		loadHead: func() *questJournalEntry {
-			return questJournalHead500540
+			return questJournalHead_753B74
 		},
 		storeHead: func(entry *questJournalEntry) {
-			questJournalHead500540 = entry
+			questJournalHead_753B74 = entry
 		},
 		freeEntry: releaseQuestJournalEntry,
 	})
@@ -179,7 +180,7 @@ func QuestJournalDelete5007E0(pattern string) {
 			return questJournalFind5005E0(pattern)
 		},
 		loadHead: func() *questJournalEntry {
-			return questJournalHead500540
+			return questJournalHead_753B74
 		},
 		loadNext: func(entry *questJournalEntry) *questJournalEntry {
 			return entry.next
@@ -215,7 +216,7 @@ func questJournalWriteNative500A60(cf *cryptfile.CryptFile) error {
 				return version, transferErr
 			},
 			loadHead: func() *questJournalEntry {
-				return questJournalHead500540
+				return questJournalHead_753B74
 			},
 			loadNext: func(entry *questJournalEntry) *questJournalEntry {
 				return entry.next

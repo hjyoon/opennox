@@ -214,7 +214,7 @@ func TestQuestJournalSet500540OriginalReturnContract(t *testing.T) {
 	if result != nil {
 		t.Fatalf("first insertion result = %p, want nil previous head", result)
 	}
-	if questJournalHead500540 != first || first.next != nil || first.prev != nil {
+	if questJournalHead_753B74 != first || first.next != nil || first.prev != nil {
 		t.Fatal("first insertion did not establish a singleton list")
 	}
 
@@ -225,7 +225,7 @@ func TestQuestJournalSet500540OriginalReturnContract(t *testing.T) {
 	if result != first {
 		t.Fatalf("second insertion result = %p, want previous head %p", result, first)
 	}
-	if questJournalHead500540 != second || second.next != first || second.prev != nil || first.prev != second {
+	if questJournalHead_753B74 != second || second.next != first || second.prev != nil || first.prev != second {
 		t.Fatal("second insertion did not prepend the original doubly linked list")
 	}
 
@@ -236,7 +236,7 @@ func TestQuestJournalSet500540OriginalReturnContract(t *testing.T) {
 	if uint32(first.kind) != 0 || uint32(first.value) != 7 {
 		t.Fatalf("updated entry = kind %d/value %d, want 0/7", uint32(first.kind), uint32(first.value))
 	}
-	if questJournalHead500540 != second {
+	if questJournalHead_753B74 != second {
 		t.Fatal("updating an existing entry changed the list head")
 	}
 }
@@ -334,12 +334,12 @@ func TestQuestJournalSet500540RejectsOnlyUnsafeNameBoundary(t *testing.T) {
 	if len(invalid) != 132 {
 		t.Fatalf("invalid fixture length = %d, want 132", len(invalid))
 	}
-	head := questJournalHead500540
+	head := questJournalHead_753B74
 	entry, result := questJournalSetResult500540(invalid, 0, 2)
 	if entry != nil || result != nil {
 		t.Fatalf("132-byte journal name result = entry %p/raw %p, want nil/nil", entry, result)
 	}
-	if questJournalHead500540 != head {
+	if questJournalHead_753B74 != head {
 		t.Fatal("rejected journal name changed the list head")
 	}
 }
@@ -393,7 +393,7 @@ func TestQuestJournalReadNative500B70DeletesBeforeMissingStream(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "missing quest-journal crypt file") {
 		t.Fatalf("missing-stream error = %v, want explicit crypt-file error", err)
 	}
-	if questJournalHead500540 != nil {
+	if questJournalHead_753B74 != nil {
 		t.Fatal("missing stream was checked before the original destructive clear")
 	}
 }
@@ -450,7 +450,7 @@ func TestQuestJournalReadNative500B70IgnoresRejectedSetterResult(t *testing.T) {
 	if err := readQuestJournalTestPayload(t, payload); err != nil {
 		t.Fatalf("setter rejection changed the original ignored-result contract: %v", err)
 	}
-	if questJournalHead500540 != nil {
+	if questJournalHead_753B74 != nil {
 		t.Fatal("bounded native setter accepted a 132-byte overflow-domain name")
 	}
 }
@@ -499,7 +499,7 @@ func TestQuestJournalDelete5007E0Wildcards(t *testing.T) {
 	}
 
 	QuestJournalDelete5007E0("*:*")
-	if questJournalHead500540 != nil {
+	if questJournalHead_753B74 != nil {
 		t.Fatal("global wildcard did not clear the journal")
 	}
 }

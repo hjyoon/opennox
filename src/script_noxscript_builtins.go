@@ -65,6 +65,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinObjectGroupToggle:    toggleScriptObjectGroup_512810,
 	asm.BuiltinGroupDelete:          deleteScriptObjectGroup_5128D0,
 	asm.BuiltinGroupWander:          wanderScriptObjectGroup_512990,
+	asm.BuiltinAudioEvent:           emitScriptWaypointSound_512AC0,
 	asm.BuiltinUnlockDoor:           unlockScriptDoor_512C20,
 	asm.BuiltinLockDoor:             lockScriptDoor_512C60,
 	asm.BuiltinIsLocked:             isScriptDoorLocked_512D20,

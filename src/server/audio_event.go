@@ -183,24 +183,34 @@ func (s *serverAudio) notifyObjectSound(id sound.ID, obj *Object, kind int) {
 	}
 }
 
-func (s *serverAudio) enqueuePositionAudio_501A30(id sound.ID, pos types.Pointf, kind int, code uint32) {
+func (s *serverAudio) enqueuePositionAudio_501A30(id sound.ID, pos types.Pointf, kind int, code uint32, native bool) {
 	if noxflags.HasGame(noxflags.GameMapCleanup) {
 		return
 	}
 	if id == 0 || s.SampleReferenceCount_501940(id) <= 0 {
 		return
 	}
-	p := s.alloc.NewObject()
-	if p == nil {
-		return
+	if event := s.alloc.NewObject(); event != nil {
+		event.Sound = id
+		event.Pos = pos
+		event.Obj = nil
+		event.Kind = kind
+		event.Code = code
+		if native && kind != 2 {
+			s.notifyPositionSound(id, pos, kind)
+		}
+		event.nextQueuedEvent = s.head
+		s.head = event
 	}
-	p.Sound = id
-	p.Pos = pos
-	p.Obj = nil
-	p.Kind = kind
-	p.Code = code
-	p.nextQueuedEvent = s.head
-	s.head = p
+	if !native {
+		s.notifyPositionSound(id, pos, kind)
+	}
+}
+
+func (s *serverAudio) notifyPositionSound(id sound.ID, pos types.Pointf, kind int) {
+	for _, fnc := range s.onSound {
+		fnc(id, kind, nil, pos)
+	}
 }
 
 func (s *serverAudio) EachEvent(fnc func(ev *AudioEvent)) {
@@ -227,6 +237,12 @@ func (s *serverAudio) EventObjNative501960(id sound.ID, obj *Object, kind int, c
 	return s.enqueueObjectAudio_501960(id, obj, kind, code, true)
 }
 
+// EventPosNative501A30 allocates immediately and invokes hearing before
+// linking the new event. GAME.EXE PE32 file offset 0x101A30.
+func (s *serverAudio) EventPosNative501A30(id sound.ID, pos types.Pointf, kind int, code uint32) {
+	s.enqueuePositionAudio_501A30(id, pos, kind, code, true)
+}
+
 func (s *serverAudio) EventPos(id sound.ID, pos types.Pointf, kind int, code uint32) {
 	if !s.inAudio {
 		s.delayedPos = append(s.delayedPos, audioEventPos{
@@ -234,14 +250,5 @@ func (s *serverAudio) EventPos(id sound.ID, pos types.Pointf, kind int, code uin
 		})
 		return
 	}
-	if noxflags.HasGame(noxflags.GameMapCleanup) {
-		return
-	}
-	if id == 0 || s.SampleReferenceCount_501940(id) <= 0 {
-		return
-	}
-	s.enqueuePositionAudio_501A30(id, pos, kind, code)
-	for _, fnc := range s.onSound {
-		fnc(id, kind, nil, pos)
-	}
+	s.enqueuePositionAudio_501A30(id, pos, kind, code, false)
 }

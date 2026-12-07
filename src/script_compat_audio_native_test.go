@@ -16,6 +16,7 @@ import (
 	"github.com/opennox/libs/script/lua"
 	"github.com/opennox/libs/script/lua/mapv0"
 	"github.com/opennox/libs/types"
+	"github.com/opennox/noxscript/ns/asm"
 	"github.com/opennox/noxscript/ns/v4/audio"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -79,7 +80,7 @@ var luaCompatAudioNames = []struct {
 	{"MetalWeaponPickup", sound.SoundMetalWeaponPickup},
 	{"MetalWeaponDrop", sound.SoundMetalWeaponDrop},
 	{"", 0},
-	{"walkonstone", 0},
+	{"walkonstone", sound.SoundWalkOnStone},
 	{"no-such-audio", 0},
 	{"WalkOnStone\x00suffix", 0},
 	{"발걸음", 0},
@@ -149,6 +150,42 @@ func luaCompatAudioEvents(t *testing.T, s *Server) ([]luaCompatAudioSnapshot, []
 		events = append(events, event)
 	})
 	return out, events
+}
+
+func TestClassicScriptAudioEventQueuesBeforeFirstAudioReset(t *testing.T) {
+	world := scriptNSRoamFlagServer515C80(t)
+	noxflags.UnsetGame(noxflags.GameMapCleanup)
+	world.Audio.Init(world.Server)
+	t.Cleanup(world.Audio.Free)
+	luaCompatAudioDefinitions(t, world)
+
+	id := sound.SoundWalkOnStone
+	waypoint := &server.Waypoint{Index: 7, WorldPosition: types.Ptf(100.5, -20.25)}
+	world.WPs.List = waypoint
+	t.Cleanup(func() { world.WPs.List = nil })
+	calls := 0
+	world.Audio.OnSound(func(got sound.ID, kind int, source *server.Object, position types.Pointf) {
+		if got != id || kind != 0 || source != nil || position != waypoint.Pos() {
+			t.Fatalf("unexpected hearing event %d kind %d source %p position %v", got, kind, source, position)
+		}
+		world.Audio.EachEvent(func(*server.AudioEvent) {
+			t.Fatal("hearing callback ran after the sound was linked")
+		})
+		calls++
+	})
+
+	runClassicMapTargetBuiltin(t, world, "PlayAtWaypoint", "WalKOnStone", asm.BuiltinAudioEvent, 0, 0, waypoint.Index)
+	runClassicMapTargetBuiltin(t, world, "PlayAtWaypoint", "WALKONSTONE\x00suffix", asm.BuiltinAudioEvent, 0, 0, waypoint.Index)
+	queued := 0
+	world.Audio.EachEvent(func(event *server.AudioEvent) {
+		if event.Sound != id || event.Obj != nil || event.Pos != waypoint.Pos() || event.Kind != 0 || event.Code != 0 {
+			t.Fatalf("unexpected waypoint sound %+v", event)
+		}
+		queued++
+	})
+	if calls != 1 || queued != 1 {
+		t.Fatalf("hearing calls = %d, queued sounds = %d, want one each", calls, queued)
+	}
 }
 
 func TestLuaCompatAudioEffectNativeQueueAndPackets(t *testing.T) {

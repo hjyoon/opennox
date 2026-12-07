@@ -18081,6 +18081,13 @@
       "purpose": "Checks cleanup and descriptor state, allocates an object event and notifies hearing before linking the event at 0075ABE8. PE32 file offset 0x101960."
     },
     {
+      "name": "enqueuePositionAudio_501A30",
+      "address": "0x00501A30",
+      "size": 133,
+      "sha256": "af1ccdfb8562feb57fec271e88292e71658f41b185141188859370eb2eaa1498",
+      "purpose": "Skips map cleanup, sound zero, missing samples and pool exhaustion. Copies the raw point and recipient words, invokes hearing for kind other than two, and then prepends the event. PE32 file offset 0x101A30."
+    },
+    {
       "name": "nox_xxx_gameSetAudioFadeoutMb_501AC0",
       "address": "0x00501AC0",
       "size": 32,
@@ -21957,6 +21964,13 @@
       "size": 44,
       "sha256": "9e50b0ecb621ee3d5c0a5f4fcb8f9d18d15f64c8d91a77f1c1c7343903962c77",
       "purpose": "Reads two binary32 components through the saved scaled DWORD, multiplies each by ten at 00583518, adds the live position under gameplay PC53, and spills each action argument toward zero. PE32 file offset 0x112A65."
+    },
+    {
+      "name": "emitScriptWaypointSound_512AC0",
+      "address": "0x00512AC0",
+      "size": 67,
+      "sha256": "b52a960e41189430dfb832ceadf7498ec180805434997f1827054d54227a560f",
+      "purpose": "Pops the waypoint index and sound-name slot, resolves the published waypoint, then passes its position at offset 0x08 and the original ASCII sound ID to 00501A30. PE32 file offset 0x112AC0."
     },
     {
       "name": "nsStopScript_512C10",
@@ -36813,6 +36827,13 @@
       "size": 4,
       "sha256": "e44e35a5ecd315a5931e4f9c969ad893f23ff440638bcfa716a660de6a7452cc",
       "purpose": "Classic builtin slot 33, the entry pointer for GoBackHome at 00512A00. PE32 file offset 0x1C3110."
+    },
+    {
+      "name": "classicAudioEventSlot_005C3114",
+      "address": "0x005C3114",
+      "size": 4,
+      "sha256": "a2df4410e01934732528afd8b8007a4995b4310f324ec273de462f3d13dc49bf",
+      "purpose": "Classic builtin slot 34, the entry pointer for AudioEvent at 00512AC0. PE32 file offset 0x1C3114."
     },
     {
       "name": "scriptBuiltinStopScript_5C3124",

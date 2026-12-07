@@ -3,6 +3,8 @@ package sound
 import (
 	"strconv"
 	"strings"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 var soundIDByName = make(map[string]ID)
@@ -14,13 +16,18 @@ func init() {
 	}
 }
 
-// ByName uses the case-insensitive name comparison made by GAME.EXE
-// 0040AEB0 when 0040AF50 searches the sound table.
+// ByName resolves a sound name without case sensitivity.
 func ByName(name string) ID {
 	if id, ok := soundIDByName[name]; ok {
 		return id
 	}
 	return soundIDByName[strings.ToLower(name)]
+}
+
+// ByLegacyName_40AF50 uses the ASCII C-string comparison at GAME.EXE
+// 0040AEB0. The sound lookup entry has PE32 file offset 0x00AF50.
+func ByLegacyName_40AF50(name string) ID {
+	return soundIDByName[legacycrt.ASCIINameKey_407B00(name)]
 }
 
 type ID int

@@ -1,25 +1,12 @@
 package noxscript
 
-import (
-	"github.com/opennox/noxscript/ns/asm"
-	"github.com/opennox/noxscript/ns/v4/audio"
-)
+import "github.com/opennox/noxscript/ns/asm"
 
 func init() {
-	Register(asm.BuiltinAudioEvent, nsAudioEvent)
 	Register(asm.BuiltinMusic, nsMusic)
 	Register(asm.BuiltinMusicPushEvent, nsMusicPushEvent)
 	Register(asm.BuiltinMusicPopEvent, nsMusicPopEvent)
 	Register(asm.BuiltinMusicEvent, nsMusicEvent)
-}
-
-func nsAudioEvent(s VM) int {
-	wp := s.PopWaypointNS()
-	snd := audio.Name(s.PopString())
-	if wp != nil {
-		s.NoxScript().AudioEvent(snd, wp)
-	}
-	return 0
 }
 
 // GAME.EXE 00516430 pops the volume before the track.

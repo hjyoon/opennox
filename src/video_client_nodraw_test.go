@@ -3,12 +3,36 @@
 package opennox
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
+
+func TestPlayQueuedMoviesUsesEverySlot_4B04C6(t *testing.T) {
+	oldCount, oldPaths := queuedMovieCount_714A4C, queuedMoviePaths_714A58
+	t.Cleanup(func() { queuedMovieCount_714A4C, queuedMoviePaths_714A58 = oldCount, oldPaths })
+	queuedMovieCount_714A4C = 0
+	queuedMoviePaths_714A58 = [2]string{"old-first.vqa", "old-second.vqa"}
+	playQueuedMovies_4B04C6(func(path string) {
+		t.Fatalf("empty queue played stale path %q", path)
+	})
+	queueMovieFile_4B0300("First.vqa")
+	queueMovieFile_4B0300("Second.vqa")
+	queueMovieFile_4B0300("Overflow.vqa")
+	var paths []string
+	var counts []int
+	playQueuedMovies_4B04C6(func(path string) {
+		paths = append(paths, path)
+		counts = append(counts, queuedMovieCount_714A4C)
+	})
+	if !slices.Equal(paths, []string{"First.vqa", "Second.vqa"}) ||
+		!slices.Equal(counts, []int{2, 1}) || queuedMovieCount_714A4C != 0 {
+		t.Fatalf("played %v with live counts %v and final count %d", paths, counts, queuedMovieCount_714A4C)
+	}
+}
 
 func TestDrawGeneralNoRenderingSkipsMovie(t *testing.T) {
 	flags := noxflags.GetEngine()

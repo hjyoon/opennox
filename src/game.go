@@ -148,8 +148,10 @@ func findMovieFile_4CB230(name string) (string, bool) {
 	return filename, true
 }
 
+// queueMovieFile_4B0300 adds a path to one of the two pending movie slots.
+// GAME.EXE PE32 file offset 0x0B0300.
 func queueMovieFile_4B0300(path string) {
-	if queuedMovieCount_714A4C < 2 {
+	if queuedMovieCount_714A4C < len(queuedMoviePaths_714A58) {
 		queuedMoviePaths_714A58[queuedMovieCount_714A4C] = path
 		queuedMovieCount_714A4C++
 	}

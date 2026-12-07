@@ -7287,6 +7287,27 @@
       "purpose": "the exact decoded direct rel32 call from the PE32 window-options procedure to the options dialog-cycle routine"
     },
     {
+      "name": "resetMoviePlayback_4B02D0",
+      "address": "0x004B02D0",
+      "size": 28,
+      "sha256": "48a7425d76ecdf3256240284cc64824830b260909941aa3e138ba96521822f1f",
+      "purpose": "Resets the active flag, completion callback pointer, queued count and Escape-only word. PE32 file offset 0x0B02D0."
+    },
+    {
+      "name": "queueMovieFile_4B0300",
+      "address": "0x004B0300",
+      "size": 55,
+      "sha256": "acb73d0f659f88b2c45be9314f2a8d2a3953c954ebf494a05281ec7d5384e667",
+      "purpose": "Appends an original path to one of two 260-byte queue slots at 00714A58 and increments the live count. PE32 file offset 0x0B0300."
+    },
+    {
+      "name": "playQueuedMovies_4B04C6",
+      "address": "0x004B04C6",
+      "size": 76,
+      "sha256": "2e112cdbd72cbeb50aaa97699983b098dd85c494572cbd0582b61b426a6ee09d",
+      "purpose": "Starting at slot zero, calls the movie decoder for each queued path and decrements the live count after every call without inspecting the decoder result. PE32 file offset 0x0B04C6."
+    },
+    {
       "name": "sub_4B4860_horizontal_slider_event_cluster",
       "address": "0x004B4860",
       "size": 832,

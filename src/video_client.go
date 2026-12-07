@@ -37,13 +37,22 @@ func (c *Client) DrawGeneral(escapeOnly bool) error {
 	wasCursorVisible := setSoftwareCursorVisible_48B3E0(false)
 	//inpHandler.UnacquireMouse()
 
-	c.playMovieFile(queuedMoviePaths_714A58[0])
+	playQueuedMovies_4B04C6(c.playMovieFile)
 
 	legacy.MusicModule.PopMusicPause_43DBE0()
 	//inpHandler.AcquireMouse()
 	setSoftwareCursorVisible_48B3E0(wasCursorVisible)
 	finishMoviePlayback_4B05D0()
 	return nil
+}
+
+// playQueuedMovies_4B04C6 visits each path in slot order and decrements the
+// live queue count after each playback attempt. GAME.EXE PE32 offset 0x0B04C6.
+func playQueuedMovies_4B04C6(play func(string)) {
+	for slot := 0; queuedMovieCount_714A4C != 0; slot++ {
+		play(queuedMoviePaths_714A58[slot])
+		queuedMovieCount_714A4C--
+	}
 }
 
 func (c *Client) playMovieFile(name string) {

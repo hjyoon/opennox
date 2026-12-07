@@ -9590,6 +9590,104 @@
       "purpose": "the exact twelve NOP bytes after the item-amount pricing setter"
     },
     {
+      "name": "dispatchTradePointer_4C0630",
+      "address": "0x004C0630",
+      "size": 674,
+      "sha256": "f714a07f4c40ce1c453932eec1b34ec83e3f9aea3d71c92bf06b2f01a03e39c7",
+      "purpose": "Routes the packed pointer to the local offer and handles capture, drag release and source slot restoration. PE32 file offset 0x0C0630."
+    },
+    {
+      "name": "tradeLocalOfferAtPoint_4C0910",
+      "address": "0x004C0910",
+      "size": 180,
+      "sha256": "5c2b0ac304211237d22d174d225e048c2db52d166945298f7f066412b0939c73",
+      "purpose": "Hits the local offer's two-by-two grid in visual row order using the PE32 slot table at 00716708. PE32 file offset 0x0C0910."
+    },
+    {
+      "name": "initializeTradeWindow_4C09D0",
+      "address": "0x004C09D0",
+      "size": 698,
+      "sha256": "77971b2a013e809e5d3f7fb986035ef11da2e234ab422463b80a178d83bfafcd",
+      "purpose": "Creates Trade.wnd, installs the offer tooltips and callbacks, copies the localized zero-value format and initializes the overlay viewport and six images. PE32 file offset 0x0C09D0."
+    },
+    {
+      "name": "drawTradeWindow_4C0D00",
+      "address": "0x004C0D00",
+      "size": 1050,
+      "sha256": "2b41b409303ea100698b74e3da73b58dfd14bfe1f4308da7bd010e96dd3c1a4b",
+      "purpose": "Displays the two coin offers, the extra gold required and the current acceptance and cancellation states, then draws both offer grids. PE32 file offset 0x0C0D00."
+    },
+    {
+      "name": "publishTradeGoldLabels_4C0D49",
+      "address": "0x004C0D49",
+      "size": 107,
+      "sha256": "2ef09bffc587b897b410104a1429aabea287e3a9d3b33738f668f4ab04184484",
+      "purpose": "Sends the WCHAR buffers 00716AC4, 00716D38 and 00716A38 to controls 3711, 3712 and 3713. PE32 file offset 0x0C0D49."
+    },
+    {
+      "name": "drawLocalTradeOfferSlots_4C0EF3",
+      "address": "0x004C0EF3",
+      "size": 255,
+      "sha256": "ed0d2e27f61e97552523fe3beaf4f5bb0ad56f02f2dba91e91824055a1b335b2",
+      "purpose": "Iterates local slots in visual row order, draws the representative drawable and formats its count and total gold as signed decimals. PE32 file offset 0x0C0EF3."
+    },
+    {
+      "name": "drawRemoteTradeOfferSlots_4C1012",
+      "address": "0x004C1012",
+      "size": 264,
+      "sha256": "7a7189d4e3ead5b800cb47de6a764c780455713c05a1994f988a000d213c3187",
+      "purpose": "Uses the same draw and annotation order for the remote slot table at 00716B08. PE32 file offset 0x0C1012."
+    },
+    {
+      "name": "showTradeOfferTooltip_4C1120",
+      "address": "0x004C1120",
+      "size": 181,
+      "sha256": "1fdaf3ac3f035cedffb875379eeb3884dea9221833f8f2d83b7c5d9597da74e9",
+      "purpose": "Unpacks the pointer, finds its offer slot, copies the first item network code into Drawable +0x80 and publishes its WCHAR tooltip. PE32 file offset 0x0C1120."
+    },
+    {
+      "name": "tradeRemoteOfferAtPoint_4C11E0",
+      "address": "0x004C11E0",
+      "size": 180,
+      "sha256": "c262dc6c190c1e566e8123d04221cfc6304eec521249d3de44325788d0f505bc",
+      "purpose": "Hits the remote offer's two-by-two grid and returns the slot at its original visual position. PE32 file offset 0x0C11E0."
+    },
+    {
+      "name": "resetClientTradeContents_4C1410",
+      "address": "0x004C1410",
+      "size": 383,
+      "sha256": "dcafb718ec4a62108493cb70199308c686b7d3d032caa85b6749e4e2a3f16ec1",
+      "purpose": "Clears the coin and name display, releases local and then remote slots in visual order, puts the formatted zero value in the gold controls and resets acceptance and drag state. PE32 file offset 0x0C1410."
+    },
+    {
+      "name": "removeTradeOffer_4C15D0",
+      "address": "0x004C15D0",
+      "size": 315,
+      "sha256": "2ddd485ce1793374496bc489bdd613e96e1daab713bef192f8e6b819345fe09d",
+      "purpose": "Searches local and then remote slots in visual order and removes the matching network code after deducting one item's unsigned share of the accumulated gold. PE32 file offset 0x0C15D0."
+    },
+    {
+      "name": "addTradeOffer_4C1790",
+      "address": "0x004C1790",
+      "size": 326,
+      "sha256": "b93d90a0c12a92b5f60a23fe2aeb3eb6fa96e752c09b2803ece0d68643f8dbc5",
+      "purpose": "Decodes the item proposal, chooses the recipient-relative offer and checks the cached or visual slot, then adds the item's network code and gold value. PE32 file offset 0x0C1790."
+    },
+    {
+      "name": "updateTradeGoldLabels_4C1B50",
+      "address": "0x004C1B50",
+      "size": 106,
+      "sha256": "1f279df5a23bee315c912c037b84491b8aa55fc942a2cac15a23554bfe8d0844",
+      "purpose": "The local offered gold is at packet +0x02, the extra gold needed is at +0x06, and the remote offered gold is at +0x0A. A zero difference copies 00716DAC. PE32 file offset 0x0C1B50."
+    },
+    {
+      "name": "updateTradeAcceptance_4C1BC0",
+      "address": "0x004C1BC0",
+      "size": 40,
+      "sha256": "98fdc58f198fbe7ca67ef53c7e2b82d956057ace77231186442de8ab60b8f5ba",
+      "purpose": "Copies bits zero and one from trade status packet +0x02 into the local and remote acceptance DWORDs. PE32 file offset 0x0C1BC0."
+    },
+    {
       "name": "gui_summon_control_4C1D80_4C31CF",
       "address": "0x004C1D80",
       "size": 5200,
@@ -38082,6 +38180,104 @@
       "purpose": "the exact ToolTip.c source paths, NoArmsInfo/BookOf/LoreScroll keys, UTF-16 single-space literals, and percent-s-space formats referenced by the complete item tooltip body"
     },
     {
+      "name": "tradeGoldIconCenters_5B3D90",
+      "address": "0x005B3D90",
+      "size": 16,
+      "sha256": "9b133caf69d1814d514b68bfa9d0c62c92cf71e485db27dd819944a348d6d130",
+      "purpose": "Original two signed XY pairs used to draw the trade coin icons. PE32 file offset 0x1B3D90."
+    },
+    {
+      "name": "tradeWindowResource_5B3DA0",
+      "address": "0x005B3DA0",
+      "size": 10,
+      "sha256": "ee77377067e1f9895fcd27821568a4ffedb36c93aec26ae53fdc01b462fda393",
+      "purpose": "NUL-terminated Trade.wnd filename. PE32 file offset 0x1B3DA0."
+    },
+    {
+      "name": "tradeMainTooltipKey_5B3DD4",
+      "address": "0x005B3DD4",
+      "size": 10,
+      "sha256": "ed2224b9a64922dcfbac5f0f79fba91ca5c605b859b9a605906ebdb8792981b7",
+      "purpose": "Localization key for the trade root tooltip. PE32 file offset 0x1B3DD4."
+    },
+    {
+      "name": "tradeLocalNameTooltipKey_5B3E08",
+      "address": "0x005B3E08",
+      "size": 16,
+      "sha256": "ad939d3e33994541e6ba19a978d5d20ad637a185709533ba0454a77175881125",
+      "purpose": "Localization key for the local name tooltip. PE32 file offset 0x1B3E08."
+    },
+    {
+      "name": "tradeRemoteNameTooltipKey_5B3E40",
+      "address": "0x005B3E40",
+      "size": 16,
+      "sha256": "ea2540b9eb1efbeae7438eb86932800e8e937532179c75d986ccf2a1aae2d933",
+      "purpose": "Localization key for the remote name tooltip. PE32 file offset 0x1B3E40."
+    },
+    {
+      "name": "tradeLocalAcceptTooltipKey_5B3E78",
+      "address": "0x005B3E78",
+      "size": 18,
+      "sha256": "bcfa1f02164d3bc2c484ee5f8100f57b6529ed7d9f30e2f0cf2bb9a4d955cc63",
+      "purpose": "Localization key for the local accept button tooltip. PE32 file offset 0x1B3E78."
+    },
+    {
+      "name": "tradeRemoteAcceptTooltipKey_5B3EB4",
+      "address": "0x005B3EB4",
+      "size": 18,
+      "sha256": "ed6a08c3062ba0cfae475ad6bf509f895302bda415673d77b9e73082a958dce9",
+      "purpose": "Localization key for the remote accept button tooltip. PE32 file offset 0x1B3EB4."
+    },
+    {
+      "name": "tradeCancelTooltipKey_5B3EF0",
+      "address": "0x005B3EF0",
+      "size": 12,
+      "sha256": "7a16945f95f966c36924c80a1753e6b8b3ec111e5e91b81dd97d80b2b9530881",
+      "purpose": "Localization key for the cancel button tooltip. PE32 file offset 0x1B3EF0."
+    },
+    {
+      "name": "tradeZeroGoldFormatKey_5B3F24",
+      "address": "0x005B3F24",
+      "size": 16,
+      "sha256": "a8fb0cbed439c07dc3d6a16775fa9a082ffcaf7f028c7b68866f90571cfcbe13",
+      "purpose": "Localization key for the zero-value gold label format. PE32 file offset 0x1B3F24."
+    },
+    {
+      "name": "tradeItemCountFormat_5B3F9C",
+      "address": "0x005B3F9C",
+      "size": 6,
+      "sha256": "a9edba2fc4741e8db1282ca45156f8cd7d91ab8ab4b6598a1dabd673c17986e1",
+      "purpose": "WCHAR decimal item count format used for the local offer slot. PE32 file offset 0x1B3F9C."
+    },
+    {
+      "name": "tradeSlotGoldFormat_5B3FA4",
+      "address": "0x005B3FA4",
+      "size": 6,
+      "sha256": "a9edba2fc4741e8db1282ca45156f8cd7d91ab8ab4b6598a1dabd673c17986e1",
+      "purpose": "WCHAR signed decimal total gold value format for a local offer slot. PE32 file offset 0x1B3FA4."
+    },
+    {
+      "name": "tradeLocalGoldFormat_5B3FFC",
+      "address": "0x005B3FFC",
+      "size": 6,
+      "sha256": "a9edba2fc4741e8db1282ca45156f8cd7d91ab8ab4b6598a1dabd673c17986e1",
+      "purpose": "WCHAR signed decimal local offered gold format. PE32 file offset 0x1B3FFC."
+    },
+    {
+      "name": "tradeGoldNeededFormat_5B4004",
+      "address": "0x005B4004",
+      "size": 10,
+      "sha256": "97337ec9d1de4b6c5c3c66348bc9fb6a7c9449873fcfb3cb9b43fe7c625c7a35",
+      "purpose": "WCHAR parenthesized signed decimal format for the extra gold needed. PE32 file offset 0x1B4004."
+    },
+    {
+      "name": "tradeRemoteGoldFormat_5B4010",
+      "address": "0x005B4010",
+      "size": 6,
+      "sha256": "a9edba2fc4741e8db1282ca45156f8cd7d91ab8ab4b6598a1dabd673c17986e1",
+      "purpose": "WCHAR signed decimal remote offered gold format. PE32 file offset 0x1B4010."
+    },
+    {
       "name": "summonGridTooltipStringSource_5B40EC",
       "address": "0x005B40EC",
       "size": 36,
@@ -43932,6 +44128,13 @@
       "size": 19,
       "sha256": "6a54909ead4b5ad8f3a234a7f0bf5441b0ffc7c19e7144c65dc3905b0fe83b22",
       "purpose": "Complete original Mana Bomb roots:1969 contexts per startup PC53/chop and nearest profile,3938 root runs,1607 profile-sensitive results. All873 root bytes plus17-byte FISTP converter and complete scalar/indexed/isPlayer/walls helpers execute; current-mana executes26/39 player-reachable bytes. Twelve declared lookup/type/allocation/create/buff/delete/damage/quake/FX/audio/mana world-service bodies. Destructor EAX retained but discarded by duration manager. Stock-range FPS/durations and levels1-6; invalid nil-caster non-glyph create excluded. No transitive world-service or earned campaign equivalence claim."
+    },
+    {
+      "name": "tradeGoldImageHotspot_583B20",
+      "address": "0x00583B20",
+      "size": 8,
+      "sha256": "d8a162db4b52873aa8bee8c7bda17ad1e10b8233d0640427722f394ec172caf3",
+      "purpose": "Original (64,64) gold sprite anchor subtracted from both positions. PE32 file offset 0x183B20."
     },
     {
       "name": "original_monster_facing_epsilon_545240",

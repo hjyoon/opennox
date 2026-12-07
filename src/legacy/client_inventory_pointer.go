@@ -208,7 +208,7 @@ func clientInventoryEquipmentMatches(a, b *client.Drawable) bool {
 }
 
 func clientInventoryUseFromCell(dragged *client.Drawable, column, row int32) {
-	if tradeActive != 0 {
+	if tradeActive_716D98 != 0 {
 		return
 	}
 	if dragged.ObjClass&0x3001000 == 0 {
@@ -246,7 +246,7 @@ func clientInventoryCheckWorldTarget(screen *ntype.Point32) {
 func clientInventoryDropOutside(dragged *client.Drawable, screen *ntype.Point32, column, row int32) {
 	world := ViewportScreenToWorld_473970(inventoryImagePoint(screen))
 	if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 1 {
-		if tradeActive == 0 {
+		if tradeActive_716D98 == 0 {
 			dropDraggedInventoryItem(world)
 		}
 		return
@@ -261,7 +261,7 @@ func clientInventoryDropOutside(dragged *client.Drawable, screen *ntype.Point32,
 		itemAmountSetPrice(0, 0)
 		openItemAmount(inventoryLocalizedString("DropLabel"), screen.X, screen.Y,
 			dragged.NetCode32, dragged.TypeIDVal, attrs, uint32(count)+1, 0, inventoryDropAction, itemAmountAction{})
-	} else if tradeActive == 0 {
+	} else if tradeActive_716D98 == 0 {
 		dropDraggedInventoryItem(world)
 	}
 	if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 {
@@ -541,7 +541,7 @@ func acceptInventoryDrop(position *ntype.Point32, code, _, amount, _ uint32) {
 		dragged := cell.drawable
 		setInventoryDragged(dragged)
 		dragged.NetCode32 = itemCode
-		if tradeActive == 0 {
+		if tradeActive_716D98 == 0 {
 			dropDraggedInventoryItem(projected)
 		}
 		setInventoryDragged(nil)

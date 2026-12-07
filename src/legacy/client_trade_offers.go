@@ -3,14 +3,29 @@ package legacy
 import (
 	"encoding/binary"
 	"slices"
-	"strconv"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const tradeUnstackable = 0x13001000
 const tradeStringsFile = `C:\NoxPost\src\client\Gui\GUITrade.c`
+const tradeGoldTextCapacity = 16
+
+// The slot counts and gold labels use signed DWORD formatting in GAME.EXE.
+// PE32 file offsets 0x1B3F9C and 0x1B4004 contain these formats.
+var tradeGoldFormat = [...]uint16{'%', 'd', 0}
+var tradeGoldNeededFormat = [...]uint16{'(', '%', 'd', ')', 0}
+
+// The PE32 slot arrays are column-major. The original search and reset
+// loops traverse the visible rows from left to right.
+var tradeSlotVisualOrder = [...]int{0, 2, 1, 3}
+
+func formatTradeNumber(output []uint16, format *uint16, amount int32) int32 {
+	values := [...]formatValue{{number: amount}}
+	return formatWithArgs(&output[0], uintptr(len(output)), format, formatArguments{values: values[:]})
+}
 
 func loadClientTradeString(key string) *uint16 {
 	return loadLocalizedString(key, tradeStringsFile)
@@ -20,7 +35,7 @@ func removeTradeSlotID(slot *tradeOfferSlot, id uint32) int {
 	if slot == nil {
 		return tradeSlotCapacity
 	}
-	items := slot.itemIDs[:min(slot.count, tradeSlotCapacity)]
+	items := slot.itemNetCodes[:min(slot.itemCount, tradeSlotCapacity)]
 	index := slices.Index(items, id)
 	if index < 0 {
 		return tradeSlotCapacity
@@ -31,140 +46,145 @@ func removeTradeSlotID(slot *tradeOfferSlot, id uint32) int {
 }
 
 func tradeSlotContains(slot *tradeOfferSlot, id uint32) bool {
-	return slot != nil && slices.Contains(slot.itemIDs[:min(slot.count, tradeSlotCapacity)], id)
+	return slot != nil && slices.Contains(slot.itemNetCodes[:min(slot.itemCount, tradeSlotCapacity)], id)
 }
 
 func tradeSlotAccepts(slot *tradeOfferSlot, thing uint32) bool {
-	if slot == nil || slot.count >= tradeSlotCapacity {
+	if slot == nil || slot.itemCount >= tradeSlotCapacity {
 		return false
 	}
-	if slot.count == 0 {
+	if slot.itemCount == 0 {
 		return true
 	}
-	drawable := slot.drawable
+	drawable := slot.displayDrawable
 	return drawable != nil && drawable.TypeIDVal == thing && drawable.ObjClass&tradeUnstackable == 0
 }
 
 func findTradeOfferSlot(remote bool, thing uint32) *tradeOfferSlot {
-	indices := [...]int{0, 2, 1, 3}
-	for _, index := range indices {
+	for _, index := range tradeSlotVisualOrder {
 		slot := tradeOfferAt(remote, index)
-		if item := slot.drawable; item != nil && slot.count < tradeSlotCapacity &&
+		if item := slot.displayDrawable; item != nil && slot.itemCount < tradeSlotCapacity &&
 			item.TypeIDVal == thing && item.ObjClass&tradeUnstackable == 0 {
 			return slot
 		}
 	}
-	for _, index := range indices {
-		if slot := tradeOfferAt(remote, index); slot.drawable == nil {
+	for _, index := range tradeSlotVisualOrder {
+		if slot := tradeOfferAt(remote, index); slot.displayDrawable == nil {
 			return slot
 		}
 	}
 	return nil
 }
 
-func addTradeOffer(pointer unsafe.Pointer) *tradeOfferSlot {
-	if tradeActive == 0 || pointer == nil {
+// addTradeOffer_4C1790 inserts the item into the local or remote offer.
+// GAME.EXE PE32 file offset 0x0C1790.
+func addTradeOffer_4C1790(packet []byte) *tradeOfferSlot {
+	if tradeActive_716D98 == 0 || len(packet) < server.TradeP2PItemPacketSize50FAE0 {
 		return nil
 	}
-	tradeLocalAccepted, tradeRemoteAccepted = 0, 0
-	packet := unsafe.Slice((*byte)(pointer), 11)
-	thing := uint32(binary.LittleEndian.Uint16(packet[3:5]))
+	tradeLocalAccepted_716D84, tradeRemoteAccepted_716D88 = 0, 0
+	thingIndex := uint32(binary.LittleEndian.Uint16(packet[3:5]))
 	storage := clientItemStorageNative
 	slot, remote := (*tradeOfferSlot)(storage.tradeRemote), true
 	if packet[2] == 1 {
 		slot, remote = (*tradeOfferSlot)(storage.tradeLocal), false
 	}
-	if !tradeSlotAccepts(slot, thing) {
-		slot = findTradeOfferSlot(remote, thing)
+	if !tradeSlotAccepts(slot, thingIndex) {
+		slot = findTradeOfferSlot(remote, thingIndex)
 	}
-	if slot == nil || slot.count >= tradeSlotCapacity {
+	if slot == nil || slot.itemCount >= tradeSlotCapacity {
 		return nil
 	}
-	if slot.drawable == nil {
-		slot.drawable = GetClient().NewDrawableForThing_45A240(int(int32(thing)))
-		if slot.drawable == nil {
+	if slot.displayDrawable == nil {
+		slot.displayDrawable = GetClient().NewDrawableForThing_45A240(int(thingIndex))
+		if slot.displayDrawable == nil {
 			return nil
 		}
-		if slot.drawable.ObjClass&tradeUnstackable != 0 {
+		if slot.displayDrawable.ObjClass&tradeUnstackable != 0 {
 			var modifiers [4]unsafe.Pointer
-			ids := (*[4]byte)(unsafe.Add(pointer, 11))
-			for i, id := range ids {
+			for i, id := range packet[11:server.TradeP2PItemPacketSize50FAE0] {
 				if id != 0xff {
 					modifiers[i] = GetServer().S().Modif.ModifierEffectByIndex_413330(int(id)).C()
 				}
 			}
-			fields := inventoryDrawableItemData(slot.drawable)
+			fields := inventoryDrawableItemData(slot.displayDrawable)
 			fields.EffectivenessModifier, fields.MaterialModifier = modifiers[0], modifiers[1]
 			fields.FirstEnchantment, fields.SecondEnchantment = modifiers[2], modifiers[3]
 		}
-		slot.count, slot.total = 0, 0
+		slot.itemCount, slot.totalGoldValue = 0, 0
 	}
-	slot.itemIDs[slot.count] = uint32(binary.LittleEndian.Uint16(packet[5:7]))
-	slot.count++
-	slot.total += binary.LittleEndian.Uint32(packet[7:11])
+	slot.itemNetCodes[slot.itemCount] = uint32(binary.LittleEndian.Uint16(packet[5:7]))
+	slot.itemCount++
+	slot.totalGoldValue += binary.LittleEndian.Uint32(packet[7:11])
 	storage.tradeLocal, storage.tradeRemote = nil, nil
 	return slot
 }
 
-func updateTradeOfferTotals(pointer unsafe.Pointer) int32 {
-	if tradeActive == 0 || pointer == nil {
-		return int32(tradeActive)
+// updateTradeGoldLabels_4C1B50 formats the two gold offers and the additional
+// gold needed in a vendor trade. GAME.EXE PE32 file offset 0x0C1B50.
+func updateTradeGoldLabels_4C1B50(packet []byte) int32 {
+	if tradeActive_716D98 == 0 || len(packet) < server.TradeP2PBalancePacketSize50FA00 {
+		return int32(tradeActive_716D98)
 	}
-	packet := unsafe.Slice((*byte)(pointer), 14)
-	playerTotal := strconv.FormatInt(int64(int32(binary.LittleEndian.Uint32(packet[2:6]))), 10)
-	itemCount := int32(binary.LittleEndian.Uint32(packet[6:10]))
-	remoteTotal := strconv.FormatInt(int64(int32(binary.LittleEndian.Uint32(packet[10:14]))), 10)
-	WStrCopySlice(memmap.PtrT[[16]uint16](0x5D4594, 1320240)[:], playerTotal)
-	countText := memmap.PtrT[[16]uint16](0x5D4594, 1320868)
-	if itemCount != 0 {
-		WStrCopySlice(countText[:], "("+strconv.FormatInt(int64(itemCount), 10)+")")
+	localGold := int32(binary.LittleEndian.Uint32(packet[2:6]))
+	goldNeeded := int32(binary.LittleEndian.Uint32(packet[6:10]))
+	remoteGold := int32(binary.LittleEndian.Uint32(packet[10:14]))
+	localLabel := memmap.PtrT[[tradeGoldTextCapacity]uint16](0x5D4594, tradeLocalGoldTextOffset_716AC4)
+	formatTradeNumber(localLabel[:], &tradeGoldFormat[0], localGold)
+	neededLabel := memmap.PtrT[[tradeGoldTextCapacity]uint16](0x5D4594, tradeGoldNeededTextOffset_716D38)
+	if goldNeeded != 0 {
+		formatTradeNumber(neededLabel[:], &tradeGoldNeededFormat[0], goldNeeded)
 	} else {
-		copyLegacyWide(&countText[0], memmap.PtrUint16(0x5D4594, 1320984))
+		copyLegacyWide(&neededLabel[0], memmap.PtrUint16(0x5D4594, tradeNoGoldNeededTextOffset_716DAC))
 	}
-	return int32(WStrCopySlice(memmap.PtrT[[16]uint16](0x5D4594, 1320100)[:], remoteTotal))
+	remoteLabel := memmap.PtrT[[tradeGoldTextCapacity]uint16](0x5D4594, tradeRemoteGoldTextOffset_716A38)
+	return formatTradeNumber(remoteLabel[:], &tradeGoldFormat[0], remoteGold)
 }
 
-func updateTradeOfferAccept(pointer unsafe.Pointer) int32 {
-	if tradeActive != 0 && pointer != nil {
-		flags := *(*byte)(unsafe.Add(pointer, 2))
-		tradeLocalAccepted = uint32(flags & 1)
-		tradeRemoteAccepted = uint32((flags >> 1) & 1)
+// updateTradeAcceptance_4C1BC0 reads the recipient-relative acceptance bits.
+// GAME.EXE PE32 file offset 0x0C1BC0.
+func updateTradeAcceptance_4C1BC0(packet []byte) int32 {
+	if tradeActive_716D98 != 0 && len(packet) >= server.TradeP2PStatusPacketSize50F720 {
+		flags := packet[2]
+		tradeLocalAccepted_716D84 = uint32(flags & 1)
+		tradeRemoteAccepted_716D88 = uint32((flags >> 1) & 1)
 	}
-	return int32(tradeActive)
+	return int32(tradeActive_716D98)
 }
 
 func resetTradeOfferSlots() {
 	for side := range tradeClientStorage {
-		for index := range tradeClientStorage[side] {
+		for _, index := range tradeSlotVisualOrder {
 			slot := &tradeClientStorage[side][index]
-			if slot.drawable != nil {
-				GetClient().FreeDrawable_45A4B0(slot.drawable)
+			if slot.displayDrawable != nil {
+				GetClient().FreeDrawable_45A4B0(slot.displayDrawable)
 			}
 			*slot = tradeOfferSlot{}
 		}
 	}
 }
 
-func removeTradeOffer(pointer unsafe.Pointer) int32 {
-	if tradeActive == 0 || pointer == nil {
+// removeTradeOffer_4C15D0 scans the offer grids in visual order and deducts
+// one item's share of its slot value. GAME.EXE PE32 file offset 0x0C15D0.
+func removeTradeOffer_4C15D0(packet []byte) int32 {
+	if tradeActive_716D98 == 0 || len(packet) < server.TradeP2PRemovePacketSize50FF90 {
 		return 0
 	}
-	packet := unsafe.Slice((*byte)(pointer), 4)
-	id := uint32(binary.LittleEndian.Uint16(packet[2:4]))
+	itemNetCode := uint32(binary.LittleEndian.Uint16(packet[2:4]))
 	for side := range tradeClientStorage {
-		for index := range tradeClientStorage[side] {
+		for _, index := range tradeSlotVisualOrder {
 			slot := &tradeClientStorage[side][index]
-			if !tradeSlotContains(slot, id) {
+			if !tradeSlotContains(slot, itemNetCode) {
 				continue
 			}
-			slot.total -= slot.total / slot.count
-			removeTradeSlotID(slot, id)
-			slot.count--
-			if slot.count == 0 {
-				GetClient().FreeDrawable_45A4B0(slot.drawable)
-				slot.drawable, slot.total = nil, 0
+			slot.totalGoldValue -= slot.totalGoldValue / slot.itemCount
+			removeTradeSlotID(slot, itemNetCode)
+			slot.itemCount--
+			if slot.itemCount == 0 {
+				GetClient().FreeDrawable_45A4B0(slot.displayDrawable)
+				slot.displayDrawable, slot.totalGoldValue = nil, 0
 			}
-			return int32(slot.count)
+			return int32(slot.itemCount)
 		}
 	}
 	printLocalizedCenterMessage("TradeGUIItemNotFound", tradeStringsFile)

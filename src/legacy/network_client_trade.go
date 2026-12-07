@@ -5,10 +5,12 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 var clientTradePacketSizes = [...]uint8{
-	1: 2, 2: 2, 3: 3, 4: 15, 5: 4, 6: 14, 7: 2, 8: 18, 9: 4,
+	1: 2, 2: 2, 3: server.TradeP2PStatusPacketSize50F720, 4: server.TradeP2PItemPacketSize50FAE0,
+	5: server.TradeP2PRemovePacketSize50FF90, 6: server.TradeP2PBalancePacketSize50FA00, 7: 2, 8: 18, 9: 4,
 	12: 52, 13: 86, 27: 4, 29: 8, 31: 8,
 }
 
@@ -42,7 +44,6 @@ func clientTradePacket(data []byte) int {
 	if !Nox_client_isConnected() {
 		return size
 	}
-	raw := unsafe.Pointer(&data[0])
 	word := func(offset int) uint16 { return binary.LittleEndian.Uint16(data[offset : offset+2]) }
 	switch data[1] {
 	case 1:
@@ -50,13 +51,13 @@ func clientTradePacket(data []byte) int {
 	case 2:
 		CloseShopWindow_479280()
 	case 3:
-		updateTradeOfferAccept(raw)
+		updateTradeAcceptance_4C1BC0(data[:size])
 	case 4:
-		addTradeOffer(raw)
+		addTradeOffer_4C1790(data[:size])
 	case 5:
-		removeTradeOffer(raw)
+		removeTradeOffer_4C15D0(data[:size])
 	case 6:
-		updateTradeOfferTotals(raw)
+		updateTradeGoldLabels_4C1B50(data[:size])
 	case 7:
 		prepareClientTrade()
 	case 8:

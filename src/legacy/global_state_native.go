@@ -22,7 +22,7 @@ func globalStateNativeSlot(index int) unsafe.Pointer {
 	case 5:
 		return unsafe.Pointer(&serverKeySharingMode_716624)
 	case 6:
-		return unsafe.Pointer(&tradeActive)
+		return unsafe.Pointer(&tradeActive_716D98)
 	case 7:
 		return unsafe.Pointer(&clientUIWords.shopMode_6E0918)
 	case 8:

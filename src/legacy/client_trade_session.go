@@ -13,10 +13,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const tradeCellSize = 50
+const (
+	tradeCellSize                    = 50
+	tradeRemoteNameTextOffset_716938 = 0x716938 - 0x5D4594
+)
 
 func tradeChildWindow(id uint) *gui.Window {
-	return legacyWindowChildByID(tradeWindow, int32(id))
+	return legacyWindowChildByID(tradeWindow_716D80, int32(id))
 }
 
 func tradeActionPacket(command byte) int32 {
@@ -37,7 +40,7 @@ func tradePointInWindow(win *gui.Window, point ntype.Point32) bool {
 }
 
 func tradeOfferAtPoint(remote bool, point ntype.Point32) *tradeOfferSlot {
-	origin := tradeChildWindow(3704 + uint(bool2int(remote))).GlobalPos()
+	origin := tradeChildWindow(tradeLocalItemsID + uint(bool2int(remote))).GlobalPos()
 	for row := int32(0); row < 2; row++ {
 		for col := int32(0); col < 2; col++ {
 			x, y := int32(origin.X)+tradeCellSize*col, int32(origin.Y)+tradeCellSize*row
@@ -57,15 +60,15 @@ func tradePackedPoint(word uintptr) ntype.Point32 {
 func handleTradePointer(event int, point ntype.Point32) int {
 	switch event {
 	case 5:
-		if tradePointInWindow(tradeChildWindow(3704), point) {
-			if slot := tradeOfferAtPoint(false, point); slot != nil && slot.count != 0 && slot.drawable != nil {
+		if tradePointInWindow(tradeChildWindow(tradeLocalItemsID), point) {
+			if slot := tradeOfferAtPoint(false, point); slot != nil && slot.itemCount != 0 && slot.displayDrawable != nil {
 				startTradeDrag(slot, point)
 			}
 		}
 		return 1
 	case 6, 7:
-		if GetClient().Cli().GUI.Captured() == tradeWindow {
-			tradeWindow.Capture(false)
+		if GetClient().Cli().GUI.Captured() == tradeWindow_716D80 {
+			tradeWindow_716D80.Capture(false)
 		}
 		if state := clientItemStorageNative; state.tradeDragged != nil && state.tradeSource != nil {
 			finishTradeDrag(point)
@@ -77,18 +80,18 @@ func handleTradePointer(event int, point ntype.Point32) int {
 }
 
 func startTradeDrag(slot *tradeOfferSlot, point ntype.Point32) {
-	tradeWindow.Capture(true)
+	tradeWindow_716D80.Capture(true)
 	MarkLegacyInputSlotFrame_4160D0(2)
 	*memmap.PtrT[ntype.Point32](0x5D4594, 1319276) = point
-	item := slot.drawable
+	item := slot.displayDrawable
 	storage := clientItemStorageNative
 	storeForeignPointer(unsafe.Pointer(&storage.tradeDragged), unsafe.Pointer(item))
-	item.NetCode32 = slot.itemIDs[slot.count-1]
-	slot.itemIDs[slot.count-1] = 0
+	item.NetCode32 = slot.itemNetCodes[slot.itemCount-1]
+	slot.itemNetCodes[slot.itemCount-1] = 0
 	Nox_xxx_cursorSetDraggedItem_477690(item)
-	slot.count--
-	if slot.count == 0 {
-		slot.drawable = nil
+	slot.itemCount--
+	if slot.itemCount == 0 {
+		slot.displayDrawable = nil
 	}
 	storeForeignPointer(unsafe.Pointer(&storage.tradeSource), unsafe.Pointer(slot))
 	*memmap.PtrUint32(0x5D4594, 1320304) = 0
@@ -106,20 +109,20 @@ func finishTradeDrag(point ntype.Point32) {
 	item := (*client.Drawable)(storage.tradeDragged)
 	switch memmap.Uint32(0x5D4594, 1320304) {
 	case 0:
-		if !tradePointInWindow(tradeChildWindow(3704), point) || tradeShortClick(point, 2) {
+		if !tradePointInWindow(tradeChildWindow(tradeLocalItemsID), point) || tradeShortClick(point, 2) {
 			sendTradeItemRemoval(item)
 		}
 	case 1:
-		if !tradePointInWindow(tradeChildWindow(3705), point) || tradeShortClick(point, 3) {
+		if !tradePointInWindow(tradeChildWindow(tradeRemoteItemsID), point) || tradeShortClick(point, 3) {
 			sendTradeItemRemoval(item)
 		}
 	}
 	slot := (*tradeOfferSlot)(storage.tradeSource)
 	item = (*client.Drawable)(storage.tradeDragged)
-	slot.itemIDs[slot.count] = item.NetCode32
-	slot.count++
-	if slot.count == 1 {
-		slot.drawable = item
+	slot.itemNetCodes[slot.itemCount] = item.NetCode32
+	slot.itemCount++
+	if slot.itemCount == 1 {
+		slot.displayDrawable = item
 	}
 	Nox_xxx_cursorResetDraggedItem_4776A0()
 	storage.tradeDragged, storage.tradeSource = nil, nil
@@ -130,9 +133,9 @@ func handleTradeButton(event int, control *gui.Window) int {
 		id := control.ID()
 		Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 		switch id {
-		case 3708:
+		case tradeLocalAcceptID:
 			tradeActionPacket(17)
-		case 3710:
+		case tradeCancelID:
 			tradeActionPacket(14)
 		}
 	}
@@ -140,48 +143,52 @@ func handleTradeButton(event int, control *gui.Window) int {
 }
 
 func showClientTrade() int32 {
-	if tradeActive == 0 {
+	if tradeActive_716D98 == 0 {
 		return 0
 	}
-	return int32(tradeWindow.ShowModal())
+	return int32(tradeWindow_716D80.ShowModal())
 }
 
 func setClientTradeNames(player *server.Player) int32 {
-	ownedServerWindowText(tradeChildWindow(3702), 16385, unsafe.Pointer(&player.NameFinal[0]), 0)
-	return int32(ownedServerWindowText(tradeChildWindow(3703), 16385, memmap.PtrOff(0x5D4594, 1319844), 0))
+	ownedServerWindowText(tradeChildWindow(tradeLocalNameID), gui.EventStaticTextSetText, unsafe.Pointer(&player.NameFinal[0]), 0)
+	return int32(ownedServerWindowText(tradeChildWindow(tradeRemoteNameID), gui.EventStaticTextSetText,
+		memmap.PtrOff(0x5D4594, tradeRemoteNameTextOffset_716938), 0))
 }
 
 func startClientTrade(packet unsafe.Pointer) int32 {
 	player := LocalClientPlayer_853BB0()
-	if player == nil || packet == nil || tradeActive == 1 {
+	if player == nil || packet == nil || tradeActive_716D98 == 1 {
 		return 0
 	}
-	tradeActive = 1
+	tradeActive_716D98 = 1
 	resetClientTradeContents()
-	copyLegacyWide(memmap.PtrUint16(0x5D4594, 1319844), (*uint16)(unsafe.Add(packet, 2)))
-	tradeWindow.SetEnabled(true)
+	copyLegacyWide(memmap.PtrUint16(0x5D4594, tradeRemoteNameTextOffset_716938), (*uint16)(unsafe.Add(packet, 2)))
+	tradeWindow_716D80.SetEnabled(true)
 	showClientTrade()
-	tradeWindow.SetPos(image.Pt(198, 193))
+	tradeWindow_716D80.SetPos(image.Pt(198, 193))
 	setClientTradeNames(player)
 	openInventoryTray_467BB0()
 	return 1
 }
 
+// resetClientTradeContents clears the trade display and the current offers.
+// GAME.EXE 004C1410 is at PE32 file offset 0x0C1410.
 func resetClientTradeContents() int32 {
-	for _, offset := range [...]uintptr{1320240, 1320868, 1320100} {
-		*memmap.PtrUint16(0x5D4594, offset) = 0
+	for _, label := range tradeGoldLabels {
+		*memmap.PtrUint16(0x5D4594, label.textOffset) = 0
 	}
-	ownedServerWindowText(tradeChildWindow(3702), 16385, memmap.PtrOff(0x5D4594, 1320976), 0)
-	ownedServerWindowText(tradeChildWindow(3703), 16385, memmap.PtrOff(0x5D4594, 1320980), 0)
+	ownedServerWindowText(tradeChildWindow(tradeLocalNameID), gui.EventStaticTextSetText, memmap.PtrOff(0x5D4594, tradeDraftLocalNameOffset_716DA4), 0)
+	ownedServerWindowText(tradeChildWindow(tradeRemoteNameID), gui.EventStaticTextSetText, memmap.PtrOff(0x5D4594, tradeDraftRemoteNameOffset_716DA8), 0)
 	resetTradeOfferSlots()
 	var text [64]uint16
 	args := [...]formatValue{{number: 0}}
-	formatWithArgs(&text[0], 0x3fffffff, memmap.PtrUint16(0x5D4594, 1319972), formatArguments{values: args[:]})
-	ptr := unsafe.Pointer(&text[0])
-	ownedServerWindowText(tradeChildWindow(3711), 16385, ptr, 0)
-	ownedServerWindowText(tradeChildWindow(3712), 16385, ptr, 0)
-	result := ownedServerWindowText(tradeChildWindow(3713), 16385, ptr, 0)
-	tradeLocalAccepted, tradeRemoteAccepted = 0, 0
+	format := memmap.PtrUint16(0x5D4594, tradeZeroGoldFormatOffset_7169B8)
+	formatWithArgs(&text[0], uintptr(len(text)-1), format, formatArguments{values: args[:]})
+	var result uintptr
+	for _, label := range tradeGoldLabels {
+		result = ownedServerWindowText(tradeChildWindow(label.windowID), gui.EventStaticTextSetText, unsafe.Pointer(&text[0]), 0)
+	}
+	tradeLocalAccepted_716D84, tradeRemoteAccepted_716D88 = 0, 0
 	storage := clientItemStorageNative
 	storage.tradeDragged, storage.tradeSource = nil, nil
 	storage.tradeLocal, storage.tradeRemote = nil, nil
@@ -189,18 +196,18 @@ func resetClientTradeContents() int32 {
 }
 
 func finishClientTrade() int32 {
-	if tradeActive == 0 {
+	if tradeActive_716D98 == 0 {
 		return 0
 	}
 	resetClientTradeContents()
-	tradeWindow.Hide()
-	tradeWindow.SetEnabled(false)
-	tradeActive = 0
+	tradeWindow_716D80.Hide()
+	tradeWindow_716D80.SetEnabled(false)
+	tradeActive_716D98 = 0
 	return int32(CloseInventoryTray_467C10())
 }
 
 func prepareClientTrade() int32 {
-	result := tradeActive
+	result := tradeActive_716D98
 	player := LocalClientPlayer_853BB0()
 	if result != 0 && player != nil {
 		resetClientTradeContents()

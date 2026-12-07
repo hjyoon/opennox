@@ -25,7 +25,7 @@ func sub_4C09D0() C.int { return C.int(InitializeTradeWindow_4C09D0()) }
 
 //export sub_4C0D00
 func sub_4C0D00(win *nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawClientTradeWindow(asWindow(win), asWindowData(draw)))
+	return C.int(drawTradeWindow_4C0D00(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_4C0910
@@ -42,6 +42,6 @@ func sub_4C11E0(pos *C.int2) *tradeClientSlot {
 
 //export sub_4C1120
 func sub_4C1120(win *nox_window, draw *C.nox_window_data, packed C.int) C.int {
-	tradeWindowTooltip(asWindow(win), asWindowData(draw), uintptr(uint32(packed)))
+	showTradeOfferTooltip_4C1120(asWindow(win), asWindowData(draw), uintptr(uint32(packed)))
 	return 1
 }

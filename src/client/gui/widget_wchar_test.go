@@ -87,7 +87,8 @@ func TestBitmapWidgetsKeepNativeUTF16(t *testing.T) {
 				SetScrollListBoxTextMode(win)
 			}
 			win.DispatchWindowMessage(AsWindowPointerEvent(EventListAddText, unsafe.Pointer(&raw[0]), ^uintptr(0)))
-			item := &scrollListBoxItems(scrollListBoxData(win))[0]
+			list := scrollListBoxData(win)
+			item := &scrollListBoxItems(list)[0]
 			if !slices.Equal(item.Text[:len(raw)], raw[:]) || item.LineHeight != 6 {
 				t.Errorf("text mode %t stored %#x at height %d, want %#x at height 6",
 					textOnly, item.Text[:len(raw)], item.LineHeight, raw)
@@ -96,6 +97,13 @@ func TestBitmapWidgetsKeepNativeUTF16(t *testing.T) {
 			win.Draw()
 			if got := frame.Row(6)[16]; got != ink {
 				t.Errorf("text mode %t first glyph pixel = %#x, want %#x", textOnly, got, ink)
+			}
+			if textOnly {
+				list.InsertIndex = 0
+				win.DispatchWindowMessage(AsWindowPointerEvent(EventListAddText, unsafe.Pointer(&item.Text[0]), ^uintptr(0)))
+				if !slices.Equal(item.Text[:len(raw)], raw[:]) || item.LineHeight != 6 {
+					t.Errorf("inserting the first row's own buffer stored %#x at height %d", item.Text[:len(raw)], item.LineHeight)
+				}
 			}
 			win.Destroy()
 			g.FreeDestroyed()

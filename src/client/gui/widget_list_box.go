@@ -4,6 +4,7 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"slices"
 	"strings"
 	"unsafe"
 
@@ -679,7 +680,8 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 		case goText != nil:
 			wrappedText = strings.TrimSuffix(*goText, "\n")
 		case source != nil:
-			wrappedUnits = alloc.String16Units(source)
+			// Inserting or evicting a row can overwrite a buffer supplied by that row.
+			wrappedUnits = slices.Clone(alloc.String16Units(source))
 			if last := len(wrappedUnits) - 1; last >= 0 && wrappedUnits[last] == '\n' {
 				wrappedUnits = wrappedUnits[:last]
 			}

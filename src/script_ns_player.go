@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
+	"github.com/opennox/opennox/v1/server/noxscript"
 )
 
 func (s noxScriptNS) toPlayer(pl *server.Player) ns.Player {
@@ -47,23 +48,38 @@ func (s noxScriptNS) Players() []ns.Player {
 }
 
 func (s noxScriptNS) GetCharacterData(field int) int {
-	p := legacy.ClientHostProfile_431770()
+	profile := legacy.ClientHostProfile_431770()
+	if field == 5 {
+		return bool2int(profile.IsFemale())
+	}
+	return int(readCharacterProfileWord_513FB2(profile, field))
+}
+
+// readScriptCharacterData_513FA0 reads the selected field of the profile
+// returned by 00431770. GAME.EXE PE32 file offset 0x113FA0.
+func readScriptCharacterData_513FA0(vm noxscript.VM) int {
+	field := int(vm.PopI32())
+	profile := legacy.ClientHostProfile_431770()
+	vm.PushU32(readCharacterProfileWord_513FB2(profile, field))
+	return 0
+}
+
+// readCharacterProfileWord_513FB2 selects one of the four DWORDs or two
+// zero-extended bytes at packed PlayerInfo offsets +0x32 through +0x43.
+func readCharacterProfileWord_513FB2(profile *server.PlayerInfo, field int) uint32 {
 	switch field {
 	case 0:
-		return int(p.SpeedStat())
+		return profile.SpeedStat()
 	case 1:
-		return int(p.Strength())
+		return profile.Strength()
 	case 2:
-		return int(p.MaxMana())
+		return profile.MaxMana()
 	case 3:
-		return int(p.MaxHealth())
+		return profile.MaxHealth()
 	case 4:
-		return int(p.PlayerClass())
+		return uint32(profile.PlayerClass())
 	case 5:
-		if p.IsFemale() {
-			return 1
-		}
-		return 0
+		return uint32(profile.FemaleFlag())
 	default:
 		return 0
 	}

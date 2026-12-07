@@ -34,7 +34,6 @@ func init() {
 	Register(asm.BuiltinJournalEntry, nsJournalEntry)
 	Register(asm.BuiltinJournalDelete, nsJournalDelete)
 	Register(asm.BuiltinJournalEdit, nsJournalEdit)
-	Register(asm.BuiltinGetCharacterData, nsGetCharacterData)
 	Register(asm.BuiltinSetHalberd, nsSetHalberd)
 }
 
@@ -211,12 +210,5 @@ func nsJournalEdit(s VM) int {
 	msg := s.PopString()
 	obj := s.PopObjectNS()
 	s.NoxScript().JournalEdit(obj, msg, typ)
-	return 0
-}
-
-func nsGetCharacterData(s VM) int {
-	fld := int(s.PopI32())
-	val := s.NoxScript().GetCharacterData(fld)
-	s.PushI32(int32(val))
 	return 0
 }

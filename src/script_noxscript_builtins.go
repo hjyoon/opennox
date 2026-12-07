@@ -92,6 +92,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinRestoreHealth:        restoreScriptObjectHealth_513DF0,
 	asm.BuiltinDistance:             distanceBetweenScriptPoints_513E20,
 	asm.BuiltinIsVisibleTo:          isScriptObjectVisible_513E80,
+	asm.BuiltinGetCharacterData:     readScriptCharacterData_513FA0,
 	asm.BuiltinLookAtObject:         turnScriptObjectTowardTarget_514050,
 	asm.BuiltinWalk:                 walkScriptObjectToPosition_5140B0,
 	asm.BuiltinGroupWalk:            walkScriptGroupToPosition_514170,

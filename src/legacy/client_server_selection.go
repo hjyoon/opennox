@@ -226,6 +226,8 @@ func SetLobbyJoinError_69B36C(code int)                   { lobbyJoinError_69B36
 func ClientJoinState_43AF80() int         { return int(int32(clientUIWords.network_state)) }
 func SetClientJoinState_43AF90(state int) { clientUIWords.network_state = uint32(state) }
 
+// ClientHostProfile_431770 returns the packed profile at GAME.EXE 00699698.
+// The pointer accessor is at PE32 file offset 0x031770.
 func ClientHostProfile_431770() *server.PlayerInfo {
 	return (*server.PlayerInfo)(memmap.PtrOff(0x5D4594, clientHostProfileOffset_699698))
 }

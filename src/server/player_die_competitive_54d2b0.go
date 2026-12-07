@@ -141,9 +141,9 @@ func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competi
 		female := false
 		if competitive != nil {
 			// 0054D4F2 reloads the cached update's Player before reading
-			// its gender byte. Info/IsFemale's nil defaults would skip
-			// the original invalid-binding fault and run later services.
-			female = (*PlayerInfo)(unsafe.Pointer(&update.Player.info)).isFemale != 0
+			// the packed gender byte. The direct read preserves the fault
+			// on an invalid Player binding.
+			female = update.Player.info[playerInfoFemaleFlagOffset_51400F] != 0
 		} else {
 			female = update.Player.Info().IsFemale()
 		}

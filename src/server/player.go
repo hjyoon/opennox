@@ -1173,7 +1173,7 @@ type PlayerInfo struct {
 	maxMana                [4]byte      // PlayerInfo +0x3A, PE32 Player +0x8C3. GAME.EXE 004903E8 stores the reported mana limit.
 	maxHealth              [4]byte      // PlayerInfo +0x3E, PE32 Player +0x8C7. GAME.EXE 004903DE stores the reported health limit.
 	playerClass            byte         // PlayerInfo +0x42, PE32 Player +0x8CB. 004D9C42 selects stat multipliers and 004E5AE7 selects spawn cleanup.
-	isFemale               byte         // 562, 2252 (+67)
+	femaleFlag             byte         // PlayerInfo +0x43, PE32 Player +0x8CC. GAME.EXE 0051400F reads the raw byte.
 	Colors                 PlayerColors // 2253 (+68)
 	AppearanceReservedByte byte         // PE32 Player +0x8E1, or +0x58 in the packed PlayerInfo record.
 	nameSuff               [8]byte      // 2274 (+89)
@@ -1183,6 +1183,8 @@ type PlayerInfo struct {
 // network protocol and player-options records. It is deliberately independent
 // of the native Go or C alignment rules.
 const PlayerInfoWireSize = 97
+
+const playerInfoFemaleFlagOffset_51400F = 0x43
 
 // MarshalBinaryTo encodes the original packed nox_playerInfo2 layout without
 // treating untrusted wire bytes as a native Go structure.
@@ -1199,7 +1201,7 @@ func (p *PlayerInfo) MarshalBinaryTo(data []byte) error {
 	binary.LittleEndian.PutUint32(data[58:62], p.MaxMana())
 	binary.LittleEndian.PutUint32(data[62:66], p.MaxHealth())
 	data[66] = p.playerClass
-	data[67] = p.isFemale
+	data[playerInfoFemaleFlagOffset_51400F] = p.femaleFlag
 	data[68], data[69], data[70] = p.Colors.Hair.R, p.Colors.Hair.G, p.Colors.Hair.B
 	data[71], data[72], data[73] = p.Colors.Skin.R, p.Colors.Skin.G, p.Colors.Skin.B
 	data[74], data[75], data[76] = p.Colors.Mustache.R, p.Colors.Mustache.G, p.Colors.Mustache.B
@@ -1238,7 +1240,7 @@ func (p *PlayerInfo) UnmarshalBinary(data []byte) error {
 	p.SetMaxMana(binary.LittleEndian.Uint32(data[58:62]))
 	p.SetMaxHealth(binary.LittleEndian.Uint32(data[62:66]))
 	p.playerClass = data[66]
-	p.isFemale = data[67]
+	p.femaleFlag = data[playerInfoFemaleFlagOffset_51400F]
 	p.Colors.Hair = types.RGB{R: data[68], G: data[69], B: data[70]}
 	p.Colors.Skin = types.RGB{R: data[71], G: data[72], B: data[73]}
 	p.Colors.Mustache = types.RGB{R: data[74], G: data[75], B: data[76]}
@@ -1277,11 +1279,11 @@ func (p *PlayerInfo) FemaleFlag() byte {
 	if p == nil {
 		return 0
 	}
-	return p.isFemale
+	return p.femaleFlag
 }
 
 func (p *PlayerInfo) SetIsFemale(v byte) {
-	p.isFemale = v
+	p.femaleFlag = v
 }
 
 func (p *PlayerInfo) Name() string {

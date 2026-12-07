@@ -1911,6 +1911,13 @@
       "purpose": "the exact nine NOP alignment bytes after the screen-particle list draw routine"
     },
     {
+      "name": "clientHostProfilePointer_431770",
+      "address": "0x00431770",
+      "size": 6,
+      "sha256": "0465ed844f403ef7c8ea1d16fb1c25829bc5250359a2a7cad61dffd74abec2d6",
+      "purpose": "Returns the original address 00699698 of the packed client host profile. PE32 file offset 0x031770."
+    },
+    {
       "name": "reset_round_end_display_timer_435570",
       "address": "0x00435570",
       "size": 17,
@@ -29687,6 +29694,20 @@
       "purpose": "Compares the absolute unspilled X and Y deltas against the binary32 512 cutoff at 00583CD4, admitting unordered and equal deltas PE32 file offset 0x113EAB."
     },
     {
+      "name": "readScriptCharacterData_513FA0",
+      "address": "0x00513FA0",
+      "size": 144,
+      "sha256": "1fa44aa3ab2ac41327ca7027468ad8f275b21de4a29668e27391f9ba4ff004a6",
+      "purpose": "Pops the selector and reads the selected packed profile DWORD or zero-extended byte, returning zero for selectors above five. PE32 file offset 0x113FA0."
+    },
+    {
+      "name": "scriptCharacterProfileFieldTargets_514030",
+      "address": "0x00514030",
+      "size": 24,
+      "sha256": "a7d33636d8ef9ed02e571531834c2456cfd0f6e647bf3051ec3f21ad2f0111f6",
+      "purpose": "Six inline jump-table entries in the executable section for packed profile selectors zero through five. PE32 file offset 0x114030."
+    },
+    {
       "name": "turnScriptObjectTowardTarget_514050",
       "address": "0x00514050",
       "size": 91,
@@ -36820,6 +36841,13 @@
       "size": 4,
       "sha256": "4aaa7d8ebefe21e43582be01b83c886893791622a59ee5b9ccc8fb82540dc92c",
       "purpose": "Classic builtin slot 87 points to 00513E80 PE32 file offset 0x1C31E8."
+    },
+    {
+      "name": "scriptGetCharacterDataBuiltinPointer_5C3208",
+      "address": "0x005C3208",
+      "size": 4,
+      "sha256": "4dc0502f6ff17b4109d661eace2f2ed58ce3e77a41f9da14d9aa52c025b6a4be",
+      "purpose": "Classic GetCharacterData slot 95 points to 00513FA0. PE32 file offset 0x1C3208."
     },
     {
       "name": "turnScriptObjectTowardTargetBuiltinPointer_5C320C",

@@ -4949,6 +4949,69 @@
       "purpose": "the exact PE32 language-input helper cleanup whose stored pointer is bypassed by the native-width implementation"
     },
     {
+      "name": "newStaticTextWidget_489300",
+      "address": "0x00489300",
+      "size": 138,
+      "sha256": "49238f98db673859dbc41d4abe7bf26283aa4c5e9c5e2b0f8c5d86ae230986f1",
+      "purpose": "Clears the tab stop, attaches the original window callbacks, and copies the borrowed text pointer and two layout words. PE32 file offset 0x089300."
+    },
+    {
+      "name": "handleStaticTextMessage_489390",
+      "address": "0x00489390",
+      "size": 68,
+      "sha256": "6ad497d5efe6a0583cb85d52283466cef734655154ed599c52e92cab5c4de671",
+      "purpose": "Handles destroy and native set and get text messages using the original record. PE32 file offset 0x089390."
+    },
+    {
+      "name": "getStaticTextBuffer_4893A3",
+      "address": "0x004893A3",
+      "size": 10,
+      "sha256": "c5ca76b834a30412c54670389158ec4ff6a871cc870625f064dff313a08a7b12",
+      "purpose": "Returns the stored UTF-16 address and ignores both event arguments. PE32 file offset 0x0893A3."
+    },
+    {
+      "name": "setStaticTextBuffer_4893AD",
+      "address": "0x004893AD",
+      "size": 20,
+      "sha256": "dc7ec92b3e2916edf9034577adec04ad7c6184ce7e98f8bd90010726543a06b6",
+      "purpose": "Stores a nonnull UTF-16 pointer verbatim, including an empty buffer, and ignores null. PE32 file offset 0x0893AD."
+    },
+    {
+      "name": "freeStaticTextRecord_4893C1",
+      "address": "0x004893C1",
+      "size": 19,
+      "sha256": "61b0cf1ba6286b2d10a941cd4e4ce8d07db0f86084cae02d03d1096ad666a395",
+      "purpose": "Releases the widget record while leaving lifetime ownership of the borrowed text with the caller. PE32 file offset 0x0893C1."
+    },
+    {
+      "name": "installStaticTextCallbacks_4893E0",
+      "address": "0x004893E0",
+      "size": 58,
+      "sha256": "90e62c83243a13c6c44af66873c2205cdebeba9b42e62396d24f753c19c250b9",
+      "purpose": "Chooses the plain or image draw procedure from the window image status and shares the navigation input procedure. PE32 file offset 0x0893E0."
+    },
+    {
+      "name": "handleStaticTextInput_489420",
+      "address": "0x00489420",
+      "size": 91,
+      "sha256": "cdc20dc4f86d5f138629496143a36a07cfce883a36fb86d20e33a0904920061a",
+      "purpose": "Acknowledges navigation key transitions and calls the original no-op navigation helpers on press. PE32 file offset 0x089420."
+    },
+    {
+      "name": "staticTextNavigationTargets_48947C",
+      "address": "0x0048947C",
+      "size": 12,
+      "sha256": "25b1e855e7d5a0438ab245c14a424373198b080065df7271def27378a9a2193b",
+      "purpose": "Three PE32 branch addresses for forward, backward and ignored navigation. PE32 file offset 0x08947C."
+    },
+    {
+      "name": "staticTextNavigationKeyTable_489488",
+      "address": "0x00489488",
+      "size": 194,
+      "sha256": "4d92a48f6e1e28266eaeee3bbb09b06686cfc2b9694662c508187d060d70a49f",
+      "purpose": "Byte selectors indexed by the original key word minus Tab, for horizontal and vertical navigation. PE32 file offset 0x089488."
+    },
+    {
       "name": "nox_client_screenParticleDraw_489700",
       "address": "0x00489700",
       "size": 367,

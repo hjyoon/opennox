@@ -15,18 +15,15 @@ import (
 
 func init() {
 	RegisterWindowPointerEvent(&StaticTextSetText{}, func(textAddress unsafe.Pointer, legacyValue uintptr) WindowEvent {
-		cstr := (*uint16)(textAddress)
-		text := alloc.GoString16(cstr)
+		text := (*uint16)(textAddress)
 		return &StaticTextSetText{
-			Str:  text,
-			Val:  int(legacyValue),
-			cstr: cstr,
+			Str:        alloc.GoString16(text),
+			Val:        int(legacyValue),
+			cstr:       text,
+			fromNative: true,
 		}
 	})
-	RegisterWindowEvent(StaticTextGetText{}, func(reservedArg, reservedDetail uintptr) WindowEvent {
-		if reservedArg != 0 || reservedDetail != 0 {
-			panic("unsupported get text event")
-		}
+	RegisterWindowEvent(StaticTextGetText{}, func(_, _ uintptr) WindowEvent {
 		return StaticTextGetText{}
 	})
 }
@@ -38,9 +35,9 @@ const (
 )
 
 type StaticTextData struct {
-	Text   *uint16
-	Center uint32
-	Glow   uint32
+	Text   *uint16 // PE32 +0x00, borrowed UTF-16 buffer.
+	Center uint32  // PE32 +0x04, center the text horizontally when nonzero.
+	Glow   uint32  // PE32 +0x08, draw the text glow when nonzero.
 }
 
 func (d *StaticTextData) CWidgetData() unsafe.Pointer {
@@ -88,67 +85,97 @@ func (g *GUI) NewStaticText(par *Window, id uint, px, py, w, h int, center, glow
 	return win
 }
 
-func (g *GUI) NewStaticTextRaw(par *Window, status StatusFlags, px, py, w, h int, draw *WindowData, data *StaticTextData) *Window { // nox_gui_newStaticText_489300
-	draw.Style &= 0xFFFFFBFF
-	if draw.Style&StyleStaticText == 0 {
+// NewStaticTextRaw copies the original static text widget record.
+// GAME.EXE 00489300, PE32 file offset 0x089300.
+func (g *GUI) NewStaticTextRaw(parent *Window, status StatusFlags, x, y, width, height int, draw *WindowData, data *StaticTextData) *Window {
+	draw.Style &^= StyleTabStop
+	if !draw.Style.Has(StyleStaticText) {
 		return nil
 	}
 	var textPin runtime.Pinner
-	win := g.NewWindowRaw(par, status, px, py, w, h, func(win *Window, e WindowEvent) WindowEventResp {
-		return nox_xxx_wndStaticProcPre_489390(win, e, &textPin)
+	var release func()
+	win := g.NewWindowRaw(parent, status, x, y, width, height, func(win *Window, e WindowEvent) WindowEventResp {
+		return handleStaticTextMessage_489390(win, e, &textPin, release)
 	})
-	if !win.GetFlags().Has(StatusImage) {
-		win.SetAllFuncs(nox_xxx_wndStaticProc_489420, StaticTextDrawNoImage, nil)
-	} else {
-		win.SetAllFuncs(nox_xxx_wndStaticProc_489420, StaticDrawWithImage, nil)
+	if win == nil {
+		return nil
 	}
+	// GAME.EXE 004893E0, PE32 file offset 0x0893E0.
+	drawStaticText := StaticTextDrawNoImage
+	if win.GetFlags().Has(StatusImage) {
+		drawStaticText = StaticDrawWithImage
+	}
+	win.SetAllFuncs(handleStaticTextInput_489420, drawStaticText, nil)
 	if draw.Window == nil {
 		draw.Window = win
 	}
 	win.CopyDrawData(draw)
-	wdata, free := newGUIData(g, StaticTextData{})
-	wdata.Center, wdata.Glow = data.Center, data.Glow
-	wdata.setText(data.Text, &textPin)
-	win.WidgetData = unsafe.Pointer(wdata)
-	win.AddCleanup(func() {
-		if win.WidgetData == unsafe.Pointer(wdata) {
-			win.WidgetData = nil
-			free()
+	stored, free := newGUIData(g, StaticTextData{})
+	stored.Center, stored.Glow = data.Center, data.Glow
+	stored.setText(data.Text, &textPin)
+	win.WidgetData = unsafe.Pointer(stored)
+	release = func() {
+		if free == nil {
+			return
 		}
+		if win.WidgetData == unsafe.Pointer(stored) {
+			win.WidgetData = nil
+		}
+		free()
+		free = nil
 		textPin.Unpin()
-	})
+	}
+	win.AddCleanup(release)
 	return win
 }
 
-func nox_xxx_wndStaticProcPre_489390(win *Window, e WindowEvent, textPin *runtime.Pinner) WindowEventResp {
-	switch e := e.(type) {
-	case WindowDestroy:
-		alloc.FreePtr(win.WidgetData)
-		win.WidgetData = nil
-		textPin.Unpin()
-		return nil
-	case *StaticTextSetText:
-		data := (*StaticTextData)(win.WidgetData)
-		var text *uint16
-		if e.Str != "" {
-			text = e.cStr()
+// handleStaticTextMessage_489390 manages the borrowed text buffer.
+// GAME.EXE PE32 file offset 0x089390.
+func handleStaticTextMessage_489390(win *Window, e WindowEvent, textPin *runtime.Pinner, release func()) WindowEventResp {
+	data := (*StaticTextData)(win.WidgetData)
+	switch e.EventCode() {
+	case (WindowDestroy{}).EventCode():
+		if release != nil {
+			release()
 		}
-		data.setText(text, textPin)
-		return nil
-	case StaticTextGetText:
-		data := (*StaticTextData)(win.WidgetData)
-		return RawEventResp(unsafe.Pointer(data.Text))
+	case EventStaticTextSetText:
+		if data == nil {
+			return nil
+		}
+		var text *uint16
+		if set, ok := e.(*StaticTextSetText); ok {
+			// A Go caller can explicitly clear a dynamic label with an empty string.
+			if !set.fromNative && set.Str == "" {
+				data.setText(nil, textPin)
+				return nil
+			}
+			text = set.cStr()
+		} else {
+			word, _ := e.EventArgsC()
+			text = (*uint16)(windowEventArg1Pointer(e, word))
+		}
+		if text != nil {
+			data.setText(text, textPin)
+		}
+	case eventStaticTextGetText:
+		if data != nil {
+			return windowPointerResp{address: unsafe.Pointer(data.Text)}
+		}
 	}
 	return nil
 }
 
-func nox_xxx_wndStaticProc_489420(win *Window, ev WindowEvent) WindowEventResp {
-	switch ev := ev.(type) {
-	case WindowKeyPress:
-		switch ev.Key {
-		case keybind.KeyTab, keybind.KeyRight, keybind.KeyDown, keybind.KeyUp, keybind.KeyLeft:
-			return RawEventResp(1)
-		}
+// handleStaticTextInput_489420 acknowledges navigation key transitions.
+// GAME.EXE PE32 file offset 0x089420.
+func handleStaticTextInput_489420(_ *Window, e WindowEvent) WindowEventResp {
+	if e.EventCode() != EventKeyPress {
+		return nil
+	}
+	keyWord, _ := e.EventArgsC()
+	switch uint32(keyWord) {
+	case uint32(keybind.KeyTab), uint32(keybind.KeyRight), uint32(keybind.KeyDown),
+		uint32(keybind.KeyUp), uint32(keybind.KeyLeft):
+		return RawEventResp(1)
 	}
 	return nil
 }
@@ -290,14 +317,15 @@ func StaticDrawWithImage(win *Window, draw *WindowData) int {
 var _ WindowEvent = &StaticTextSetText{}
 
 type StaticTextSetText struct {
-	Str  string
-	Val  int
-	cstr *uint16
+	Str        string
+	Val        int
+	cstr       *uint16
+	fromNative bool
 }
 
 func (*StaticTextSetText) EventCode() int { return EventStaticTextSetText }
 func (ev *StaticTextSetText) cStr() *uint16 {
-	if ev.cstr == nil {
+	if ev.cstr == nil && !ev.fromNative {
 		ev.cstr = alloc.InternCString16(ev.Str)
 	}
 	return ev.cstr

@@ -25,6 +25,18 @@ func TestStaticTextRetainsGoBufferWhileDisplayed(t *testing.T) {
 	if data.Text != &replacement[0] || alloc.GoString16(data.Text) != "c" {
 		t.Fatalf("static text lost its live buffer: %p, %q", data.Text, alloc.GoString16(data.Text))
 	}
+	win.DispatchWindowMessage(AsWindowPointerEvent(EventStaticTextSetText, nil, 1))
+	if data.Text != &replacement[0] {
+		t.Fatal("a null native text argument replaced the displayed buffer")
+	}
+
+	empty := [1]uint16{}
+	win.DispatchWindowMessage(AsWindowPointerEvent(EventStaticTextSetText, unsafe.Pointer(&empty[0]), 0))
+	response := win.DispatchWindowMessage(AsWindowEvent(eventStaticTextGetText, 17, 23))
+	if EventRespPtr(response) != unsafe.Pointer(&empty[0]) {
+		t.Fatalf("get text returned %p, want the exact empty buffer at %p", EventRespPtr(response), &empty[0])
+	}
+
 	win.DispatchWindowMessage(&StaticTextSetText{})
 	if data.Text != nil {
 		t.Fatal("clearing static text retained its previous buffer")

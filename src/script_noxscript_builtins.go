@@ -192,6 +192,8 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinZombieGroupStayDown:  keepScriptMonsterGroupDown_516CB0,
 	asm.BuiltinRaiseZombie:          raiseScriptZombie_516CE0,
 	asm.BuiltinRaiseZombieGroup:     raiseScriptZombieGroup_516D40,
+	asm.BuiltinIsGameBall:           isScriptGameBall_516D70,
+	asm.BuiltinIsCrown:              isScriptCrown_516DC0,
 	asm.BuiltinEndGame:              endClassicCampaign_516E10,
 	asm.BuiltinChangeScore:          changeScriptPlayerScore_516E30,
 	asm.BuiltinGetScore:             readScriptPlayerScore_516EA0,

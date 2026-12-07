@@ -24108,6 +24108,20 @@
       "purpose": "Uses 00502670 to apply callback 00516D00 to raw object-group leaves. PE32 file offset 0x116D40."
     },
     {
+      "name": "isScriptGameBall_516D70",
+      "address": "0x00516D70",
+      "size": 76,
+      "sha256": "133919acb7e54304048c3895d45c1f4ac09876224311a3fa6c71e76428148e6f",
+      "purpose": "Resolves the script handle, lazily fills 0081B170, and pushes the result of comparing its DWORD to the zero-extended type WORD. A missing object pushes no word. PE32 file offset 0x116D70."
+    },
+    {
+      "name": "isScriptCrown_516DC0",
+      "address": "0x00516DC0",
+      "size": 76,
+      "sha256": "e9d617ca65a2530f2df0c176e9dcf184610aade85ee09f55961d216532d6c14e",
+      "purpose": "Resolves the script handle, lazily fills 0081B174, and pushes the result of comparing its DWORD to the zero-extended type WORD. A missing object pushes no word. PE32 file offset 0x116DC0."
+    },
+    {
       "name": "endClassicCampaign_516E10",
       "address": "0x00516E10",
       "size": 17,
@@ -38789,6 +38803,20 @@
       "purpose": "Classic builtin slot 204, the entry pointer for MusicEvent at 00516520. PE32 file offset 0x1C33BC."
     },
     {
+      "name": "classicIsGameBallSlot_5C33C0",
+      "address": "0x005C33C0",
+      "size": 4,
+      "sha256": "6776608afd8533dbc724ec3c5afee4c3e61908753a760946471e5958ce163ab2",
+      "purpose": "Classic builtin slot 205 selects IsGameBall at 00516D70. PE32 file offset 0x1C33C0."
+    },
+    {
+      "name": "classicIsCrownSlot_5C33C4",
+      "address": "0x005C33C4",
+      "size": 4,
+      "sha256": "98a39dd0597c60c3189637d2d82a37603d2d0d467702e5cc725b67cd46f823cd",
+      "purpose": "Classic builtin slot 206 selects IsCrown at 00516DC0. PE32 file offset 0x1C33C4."
+    },
+    {
       "name": "classicEndGameSlot_5C33C8",
       "address": "0x005C33C8",
       "size": 4,
@@ -39011,6 +39039,20 @@
       "size": 6,
       "sha256": "009325f16df1c34c06ffe940bef2e363e42f94c43bd30f6216756ef804939ee4",
       "purpose": "NUL-terminated Glyph name for the replacement allocation at 00516AD9. PE32 file offset 0x1C3680."
+    },
+    {
+      "name": "scriptGameBallTypeName_5C3688",
+      "address": "0x005C3688",
+      "size": 9,
+      "sha256": "cb2e1a4ebca964c4d17f0c583de10017d5ccb21858579b7f4930cc12fa3656dd",
+      "purpose": "Zero-terminated GameBall type name passed to 004E3AA0 by the classic builtin. PE32 file offset 0x1C3688."
+    },
+    {
+      "name": "scriptCrownTypeName_5C3694",
+      "address": "0x005C3694",
+      "size": 6,
+      "sha256": "2ab6f9371ebdda97b8232df00fbacc9b5b36fea6bcf97f1ae38fb6f12fb56869",
+      "purpose": "Zero-terminated Crown type name passed to 004E3AA0 by the classic builtin. PE32 file offset 0x1C3694."
     },
     {
       "name": "quest_generator_type_mapping_table",

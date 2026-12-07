@@ -7133,6 +7133,13 @@
       "purpose": "the exact PE32 listbox scroll-position clamp, first-visible-row update, slider-range synchronization, and trailing alignment"
     },
     {
+      "name": "refreshListBoxSliderScale_4A2D6E",
+      "address": "0x004A2D6E",
+      "size": 68,
+      "sha256": "3249a7fdb5f4c2711c33cf092c2f0cd09930e60036de5b60454ed2aefc2f065e",
+      "purpose": "Sets the maximum from signed content height minus viewport plus three, clamps it at zero and stores the x87 ratio of vertical thumb travel to the maximum. The optional thumb update follows this range. PE32 file offset 0x0A2D6E."
+    },
+    {
       "name": "nox_xxx_wndListboxProcWithData10_4A2DE0",
       "address": "0x004A2DE0",
       "size": 688,
@@ -7236,6 +7243,13 @@
       "size": 74,
       "sha256": "8c1fa9e28577cc830a6d4a953d31350bac87fabecffda884845e3492f583bedb",
       "purpose": "Increments selection indices strictly greater than the advanced insert cursor and stops at the multiple-selection terminator. PE32 file offset 0x0A3619."
+    },
+    {
+      "name": "applyListBoxSliderValue_4A3663",
+      "address": "0x004A3663",
+      "size": 84,
+      "sha256": "53d19272f3be8c67812e0c424ce62d6ce191a180a81b26a7726ea5d460389ef7",
+      "purpose": "Uses the assigned slider and subtracts the reported low word from its previous maximum. Bounds the signed offset against content minus the viewport plus one, then refreshes the maximum and scale in place. PE32 file offset 0x0A3663."
     },
     {
       "name": "clampListBoxInsertIndex_4A36B7",

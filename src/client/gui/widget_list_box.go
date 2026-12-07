@@ -3,6 +3,7 @@ package gui
 import (
 	"image"
 	"image/color"
+	"math"
 	"strings"
 	"unsafe"
 
@@ -484,6 +485,39 @@ func scrollListBoxApplyScroll(d *ScrollListBoxData, off int, updateSlider bool) 
 	}
 }
 
+// applyListBoxSliderValue_4A3663 updates the offset and slider range while
+// keeping the current thumb position. GAME.EXE PE32 file offset 0x0A3663.
+func applyListBoxSliderValue_4A3663(win *Window, list *ScrollListBoxData, reportedValue uintptr) {
+	slider := scrollListBoxWindow(list.ScrollSlider)
+	state := sliderData(slider)
+	if state == nil {
+		return
+	}
+	if scrollListBoxIsText(win) {
+		// OpenNox text viewports use the unsigned pixel scroll range.
+		scrollListBoxSetScrollImpl(win, int(state.Max)-int(reportedValue), false)
+		return
+	}
+
+	contentBeyondViewport := int32(list.ContentHeight) - int32(int16(list.ViewportHeight))
+	offset := int16(uint16(state.Max) - uint16(reportedValue))
+	if limit := contentBeyondViewport + 1; int32(offset) > limit {
+		offset = int16(limit)
+	}
+	list.ScrollOffset = uint16(max(offset, 0))
+
+	// 004A2D6E refreshes the range and scale after the change notification.
+	// Its two spare pixels let the thumb reach the end of the track.
+	maximum := max(contentBeyondViewport+3, 0)
+	state.Max = uint32(maximum)
+	thumbHeight := 10
+	if thumb := slider.LastChild(); thumb != nil {
+		thumbHeight = thumb.Size().Y
+	}
+	travel := max(int32(slider.Size().Y)-int32(thumbHeight), 0)
+	state.PixelsPerValueBits = math.Float32bits(sliderRangeScale_4B514C(travel, maximum))
+}
+
 // scrollListBoxStepRows_4A2D10 makes the new first row begin at the top of
 // the viewport. GAME.EXE PE32 file offset 0x0A2D10.
 func scrollListBoxStepRows_4A2D10(win *Window, step int) {
@@ -910,16 +944,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		resizeListBoxControls_4A31F2(win, d, size)
 		reflowScrollListBox_4A3A70(win, false)
 	case EventSliderChanged:
-		if slider := scrollListBoxWindow(d.ScrollSlider); slider != nil {
-			if sd := (*SliderData)(slider.WidgetData); sd != nil {
-				// The slider has already positioned its thumb. The original
-				// 4A30D0 path updates only the list offset here; feeding the
-				// clamped offset back into the slider makes the thumb jump away
-				// from either endpoint because its range intentionally includes
-				// a two-pixel overscroll allowance.
-				scrollListBoxSetScrollImpl(win, int(sd.Max)-int(eventDetail), false)
-			}
-		}
+		applyListBoxSliderValue_4A3663(win, d, eventDetail)
 	case EventListAddText:
 		text := " "
 		if textPointer := (*uint16)(windowEventArg1Pointer(e, eventArg)); textPointer != nil {

@@ -515,6 +515,15 @@ func TestScrollListBoxSliderDragKeepsThumbAtBottom(t *testing.T) {
 	if got, want := slider.LastChild().Offs().Y, sliderTrackLength(slider); got != want {
 		t.Fatalf("thumb Y after bottom drag = %d, want %d", got, want)
 	}
+	thumbY := thumb.Offs().Y
+	sd.Max, sd.PixelsPerValueBits = 50, 0
+	win.DispatchWindowMessage(AsWindowPointerEvent(EventSliderChanged, slider.C(), 0xFFFF0000))
+	if d.ScrollOffset != 50 || sd.Max != 53 || sd.PixelsPerValueBits == 0 {
+		t.Fatalf("drag should apply the 16-bit value and refresh the range: offset %d, slider %+v", d.ScrollOffset, sd)
+	}
+	if sd.Value != sd.Min || thumb.Offs().Y != thumbY {
+		t.Fatalf("refresh moved the thumb: Y %d, value %d", thumb.Offs().Y, sd.Value)
+	}
 
 	win.Destroy()
 	g.FreeDestroyed()

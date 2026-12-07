@@ -7420,6 +7420,27 @@
       "purpose": "Uses the background color or disabled fill. The focus color replaces the outline for enabled lists. Tests the original packed transparency word before each primitive. PE32 file offset 0x0A3D1E."
     },
     {
+      "name": "plainListBoxVisibleRow_4A3DCF",
+      "address": "0x004A3DCF",
+      "size": 104,
+      "sha256": "3594c0fc89f9a7024d85bf87a2771240c20059e966ba8572eaaac9093d2ada61",
+      "purpose": "Uses the preceding row bottom, signed offset and signed viewport to stop or skip rows. Advances by the stored height byte plus one. PE32 file offset 0x0A3DCF."
+    },
+    {
+      "name": "drawPlainListBoxRowSelection_4A3E3C",
+      "address": "0x004A3E3C",
+      "size": 106,
+      "sha256": "7230b3d810b47e497badd8e7f9c65a15e2e43fe4eedf3653f3ba0ecbeee4c28f",
+      "purpose": "Looks up the scalar or terminated multiselection index, tests the packed selection color, then sets the row text color. PE32 file offset 0x0A3E3C."
+    },
+    {
+      "name": "fitListBoxSingleLine_4A3EEF",
+      "address": "0x004A3EEF",
+      "size": 45,
+      "sha256": "5b28ac74d0b67020737247c117409b467b96b6439b3bb804f3fb2687a318a2df",
+      "purpose": "Measures the unwrapped row prefix after successive UTF-16 truncation until it fits the content width minus seven pixels. PE32 file offset 0x0A3EEF."
+    },
+    {
       "name": "nox_xxx_wndListboxDrawNoImage_4A3C50_padding",
       "address": "0x004A3FBF",
       "size": 1,
@@ -7446,6 +7467,27 @@
       "size": 137,
       "sha256": "47b4bcacd7458177d75eb72ddf4dc3671f85079ff8242cfb0ce8b72ab737e1bf",
       "purpose": "Draws the caption with unrestricted wrap height and lowers the row area by the font height plus one. Uses the enabled color word for the outline. PE32 file offset 0x0A4058."
+    },
+    {
+      "name": "imageListBoxVisibleRow_4A411F",
+      "address": "0x004A411F",
+      "size": 104,
+      "sha256": "f3e51bcb7c56aecac507b84eb6158e0759483be843b760ee9e53dcc52945cebc",
+      "purpose": "Applies the same signed row visibility and low-byte height rules in the image-backed renderer. PE32 file offset 0x0A411F."
+    },
+    {
+      "name": "drawImageListBoxRowSelection_4A418C",
+      "address": "0x004A418C",
+      "size": 106,
+      "sha256": "e734d7c4eec088dd0c0377a19bb4b54f1fb650e3baa44e267b6dc68eb1bf0fa9",
+      "purpose": "Applies the same selection lookup, fill and per-row text color in the image-backed renderer. PE32 file offset 0x0A418C."
+    },
+    {
+      "name": "fitImageListBoxSingleLine_4A423F",
+      "address": "0x004A423F",
+      "size": 45,
+      "sha256": "3ccb4ab6ce6355c9d382b635f25bc59396754fe4c29aca25fb3d2a6a3cb29385",
+      "purpose": "Truncates the UTF-16 prefix to the measured width for a one-line row in an image-backed list. PE32 file offset 0x0A423F."
     },
     {
       "name": "nox_xxx_wndListboxDrawWithImage_4A3FC0_padding",

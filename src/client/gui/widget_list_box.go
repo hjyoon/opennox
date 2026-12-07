@@ -9,6 +9,7 @@ import (
 
 	"github.com/opennox/libs/client/keybind"
 	noxcolor "github.com/opennox/libs/color"
+	"golang.org/x/image/font"
 
 	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -1293,16 +1294,21 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 	// 004A3DA1/004A40F1 clip the rows to fixed content bounds, not
 	// to the scrolled row positions. Empty intersections leave the caller
 	// state intact, as in 0049F6F0; clip setup does not enable clipping.
-	content := (image.Rectangle{Min: image.Pt(pos.X, top), Max: image.Pt(pos.X+w, top+h)}).Intersect(data.RenderBounds())
+	rowArea := image.Rectangle{Min: image.Pt(pos.X, top), Max: image.Pt(pos.X+w, top+h)}
+	content := rowArea.Intersect(data.RenderBounds())
 	if !content.Empty() {
 		data.SetImageClipBounds(content)
 		data.SetPrimitiveClipBounds(image.Rectangle{Min: content.Min, Max: content.Max.Sub(image.Pt(1, 1))})
 	}
+	if !textOnly {
+		drawListBoxRows_4A3DCF(win, draw, d, rowArea)
+		return 1
+	}
 	items := scrollListBoxItems(d)
-	for i := 0; i < int(d.ItemCount); i++ {
+	for i := range min(int(d.ItemCount), len(items)) {
 		item := &items[i]
 		end := int(item.ContentBottom)
-		lineH := int(item.renderedHeight(textOnly)) + 1
+		lineH := int(item.LineHeight) + 1
 		start := end - lineH
 		if end <= int(d.ScrollOffset) || start > int(d.ScrollOffset)+int(d.ViewportHeight) {
 			continue
@@ -1319,6 +1325,63 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 		r.DrawStringWrapped(font, text, image.Rect(pos.X+5, y+2, pos.X+w-2, y+lineH))
 	}
 	return 1
+}
+
+// drawListBoxRows_4A3DCF walks the signed PE32 viewport and draws visible rows.
+// GAME.EXE PE32 file offsets 0x0A3DCF and 0x0A411F.
+func drawListBoxRows_4A3DCF(win *Window, draw *WindowData, list *ScrollListBoxData, area image.Rectangle) {
+	if draw.TextColorVal == noxcolor.Transparent32RGBA5551 {
+		return
+	}
+	r := win.GUI().Render()
+	face := draw.Font()
+	items := scrollListBoxItems(list)
+	offset := int32(int16(list.ScrollOffset))
+	lastVisible := offset + int32(int16(list.ViewportHeight))
+	rowY := area.Min.Y - int(offset)
+	width := area.Dx()
+	textWidth := width - 7
+	oneLine := win.Flags.Has(StatusOneLine)
+	for index := range min(int(int16(list.ItemCount)), len(items)) {
+		if index > 0 && int32(items[index-1].ContentBottom) > lastVisible {
+			break
+		}
+		item := &items[index]
+		rowHeight := int(item.renderedHeight(false)) + 1
+		y := rowY
+		rowY += rowHeight
+		if int32(item.ContentBottom) < offset {
+			continue
+		}
+		if draw.SelColorVal != noxcolor.Transparent32RGBA5551 && scrollListBoxSelected(list, win, index) {
+			fill := noxcolor.RGBA5551(draw.SelColorVal)
+			r.Data().SetColor2(fill)
+			r.DrawRectFilledOpaque(area.Min.X, y, width, rowHeight, fill)
+		}
+		r.Data().SetTextColor(noxcolor.RGBA5551(item.TextColor))
+		var text string
+		if oneLine {
+			text = fitListBoxSingleLine_4A3EEF(r, face, item.Text[:], textWidth)
+		} else {
+			text = alloc.GoString16S(item.Text[:])
+		}
+		textPos := image.Pt(area.Min.X+5, y+2)
+		r.DrawStringWrapped(face, text, image.Rectangle{Min: textPos, Max: textPos.Add(image.Pt(textWidth, rowHeight))})
+	}
+}
+
+// fitListBoxSingleLine_4A3EEF removes trailing UTF-16 units until the text fits.
+// GAME.EXE PE32 file offsets 0x0A3EEF and 0x0A423F.
+func fitListBoxSingleLine_4A3EEF(r *noxrender.NoxRender, face font.Face, units []uint16, width int) string {
+	units = units[:alloc.StrLenS(units)]
+	for len(units) > 0 {
+		text := alloc.GoString16S(units)
+		if r.GetStringSizeWrapped(face, text, 0).X <= width {
+			return text
+		}
+		units = units[:len(units)-1]
+	}
+	return ""
 }
 
 // ScrollListBoxDraw is the native-width list-box renderer.

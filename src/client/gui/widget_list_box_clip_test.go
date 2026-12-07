@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -82,6 +83,39 @@ func TestScrollListBoxFrameColorsOnFocus(t *testing.T) {
 				t.Fatalf("final primitive color = %v, want %#x", got, tc.border)
 			}
 		})
+	}
+}
+
+func TestScrollListBoxDrawTruncatesSingleLine(t *testing.T) {
+	render := listBoxTestRender(t)
+	g := New(render)
+	t.Cleanup(g.DestroyAll)
+	draw := WindowData{Style: StyleScrollListBox}
+	draw.SetFont(render.Fonts.FontPtrByName("default"))
+	draw.SetBackgroundColor(color.Transparent)
+	draw.SetEnabledColor(color.Transparent)
+	draw.SetTextColor(color.White)
+	face := render.Fonts.DefaultFont()
+	textWidth := render.GetStringSizeWrapped(face, "MM", 0).X
+	list := NewScrollListBoxRaw(g, nil, StatusEnabled|StatusOneLine, 12, 12, textWidth+7, 36, &draw,
+		&ScrollListBoxData{Capacity: 1})
+	if list == nil {
+		t.Fatal("list creation failed")
+	}
+	AddScrollListBoxLine(list, "MMMMMM")
+	frame := noximage.NewImage16(render.Data().RenderBounds())
+	render.SetPixBuffer(frame)
+	list.Draw()
+
+	want := noximage.NewImage16(render.Data().RenderBounds())
+	render.SetPixBuffer(want)
+	render.Data().SetTextColor(color.White)
+	textPos := image.Pt(17, 14)
+	render.DrawStringWrapped(face, "MM", image.Rectangle{
+		Min: textPos, Max: textPos.Add(image.Pt(textWidth, render.FontHeight(face)+1)),
+	})
+	if !slices.Equal(frame.Pix, want.Pix) {
+		t.Fatal("single-line list drew glyphs beyond the fitting prefix")
 	}
 }
 

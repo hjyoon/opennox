@@ -85,7 +85,7 @@ func mp3InverseLong(block *[18]float32, overlap *[9]float32, window *[18]float32
 
 func mp3InverseDCT9(y *[9]float32) {
 	s0, s2, s4, s6, s8 := y[0], y[2], y[4], y[6], y[8]
-	t0 := s0 + s6*0.5
+	evenBase := s0 + s6*0.5
 	s0 -= s6
 	sum24, sum28, diff48 := s4+s2, s8+s2, s4-s8
 	s4 += s8 - s2
@@ -93,35 +93,35 @@ func mp3InverseDCT9(y *[9]float32) {
 	s2 = s0 - s4*0.5
 	y[4] = s4 + s0
 	if mp3LinuxARM64Contract {
-		s8 = (t0 - sum28*0.76604444) + diff48*0.17364818
-		s0 = (t0 - sum24*0.93969262) + sum28*0.76604444
-		s4 = (t0 + sum24*0.93969262) - diff48*0.17364818
+		s8 = (evenBase - sum28*0.76604444) + diff48*0.17364818
+		s0 = (evenBase - sum24*0.93969262) + sum28*0.76604444
+		s4 = (evenBase + sum24*0.93969262) - diff48*0.17364818
 	} else {
-		t4 := float32(sum24 * 0.93969262)
-		t2 := float32(sum28 * 0.76604444)
-		t6 := float32(diff48 * 0.17364818)
-		s8 = t0 - t2 + t6
-		s0 = t0 - t4 + t2
-		s4 = t0 + t4 - t6
+		weightedSum24 := float32(sum24 * 0.93969262)
+		weightedSum28 := float32(sum28 * 0.76604444)
+		weightedDifference48 := float32(diff48 * 0.17364818)
+		s8 = evenBase - weightedSum28 + weightedDifference48
+		s0 = evenBase - weightedSum24 + weightedSum28
+		s4 = evenBase + weightedSum24 - weightedDifference48
 	}
 
 	s1, s3, s5, s7 := y[1], y[3], y[5], y[7]
 	sum17 := s1 + s7
 	odd := s1 - s5 - s7
-	t0 = float32((s5 + s1) * 0.98480775)
-	t4 := float32((s5 - s7) * 0.34202014)
+	weightedSum15 := float32((s5 + s1) * 0.98480775)
+	weightedDifference57 := float32((s5 - s7) * 0.34202014)
 	if mp3LinuxARM64Contract {
-		s5 = (t0 - s3*0.86602540) - sum17*0.64278761
-		s7 = (t4 - s3*0.86602540) - t0
-		s3 = (t4 + s3*0.86602540) - sum17*0.64278761
+		s5 = (weightedSum15 - s3*0.86602540) - sum17*0.64278761
+		s7 = (weightedDifference57 - s3*0.86602540) - weightedSum15
+		s3 = (weightedDifference57 + s3*0.86602540) - sum17*0.64278761
 		y[1], y[7] = s2+odd*0.86602540, s2-odd*0.86602540
 	} else {
 		s3 = float32(s3 * 0.86602540)
-		t2 := float32(sum17 * 0.64278761)
+		weightedSum17 := float32(sum17 * 0.64278761)
 		s1 = float32(odd * 0.86602540)
-		s5 = t0 - s3 - t2
-		s7 = t4 - s3 - t0
-		s3 = t4 + s3 - t2
+		s5 = weightedSum15 - s3 - weightedSum17
+		s7 = weightedDifference57 - s3 - weightedSum15
+		s3 = weightedDifference57 + s3 - weightedSum17
 		y[1], y[7] = s2+s1, s2-s1
 	}
 

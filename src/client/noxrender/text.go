@@ -316,6 +316,9 @@ func (r *NoxRender) drawString(fnt font.Face, s string, pos image.Point) int {
 	if fnt == nil {
 		return pos.X
 	}
+	if bitmapFont, ok := fnt.(*noxfont.Font); ok {
+		return r.drawBitmapText_4407F0(bitmapFont, s, pos)
+	}
 	dy := fnt.Metrics().CapHeight.Round()
 	r.text.face.f = fnt
 	r.text.src.C = r.p.TextColor()

@@ -58,6 +58,7 @@ func TestDrawStringUsesCurrentCanvasAndColor(t *testing.T) {
 	r := NewRender(slog.Default(), nil)
 	data := newRenderData(18, 8)
 	r.SetData(data)
+	data.SetClip(true)
 	for i, clip := range []image.Rectangle{image.Rect(0, 0, 18, 8), image.Rect(4, 2, 16, 5)} {
 		pix, want := noximage.NewImage16(image.Rect(0, 0, 18, 8)), noximage.NewImage16(image.Rect(0, 0, 18, 8))
 		r.SetPixBuffer(pix)
@@ -73,6 +74,45 @@ func TestDrawStringUsesCurrentCanvasAndColor(t *testing.T) {
 		if end := r.DrawString(face, "AA", pos); end != ref.Dot.X.Round() || !slices.Equal(pix.Pix, want.Pix) {
 			t.Fatalf("draw %d differs from the generic renderer", i)
 		}
+	}
+}
+
+func TestBitmapTextPreservesPackedInkAndSmoothing(t *testing.T) {
+	bitmap := &noxfont.Bitmap{
+		Rect: image.Rect(0, 0, 5, 5), Stride: 1, Pix: []byte{0, 0, 0x20, 0, 0},
+	}
+	face := &noxfont.Font{Ranges: []noxfont.Range{{StartChar: 'A', EndChar: 'A', Glyphs: []*noxfont.Bitmap{bitmap}}}}
+	bounds := image.Rect(0, 0, 9, 9)
+	r := NewRender(slog.Default(), nil)
+	data := newRenderData(bounds.Dx(), bounds.Dy())
+	data.SetImageClipBounds(image.Rect(5, 3, 8, 6))
+	const ink = 0xffff
+	data.SetTextColor(noxcolor.RGBA5551(ink))
+	r.SetData(data)
+	pix := noximage.NewImage16(bounds)
+	r.SetPixBuffer(pix)
+	origin := image.Pt(2, 2)
+
+	for _, tc := range []struct {
+		name         string
+		clip, smooth bool
+		stroke, edge uint16
+	}{
+		{"packed stroke with clip disabled", false, false, ink, 0},
+		{"smoothed and repainted stroke", false, true, ink, 0x0842},
+		{"clipped stroke", true, true, 0, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			clear(pix.Pix)
+			data.SetClip(tc.clip)
+			r.SetTextSmooting(tc.smooth)
+			if got := r.DrawString(face, "A", origin); got != 8 {
+				t.Fatalf("pen X = %d, want 8", got)
+			}
+			if stroke, edge := pix.Row(4)[4], pix.Row(3)[3]; stroke != tc.stroke || edge != tc.edge {
+				t.Fatalf("stroke and edge = %#04x, %#04x, want %#04x, %#04x", stroke, edge, tc.stroke, tc.edge)
+			}
+		})
 	}
 }
 

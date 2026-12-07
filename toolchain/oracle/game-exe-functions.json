@@ -2366,6 +2366,13 @@
       "purpose": "the main-loop prefix setting the x87 rounding-control mask to round toward zero before simulation"
     },
     {
+      "name": "setTextSmoothingEnabled_43F670",
+      "address": "0x0043F670",
+      "size": 16,
+      "sha256": "7dd60f629e242c96c3797559345aa18b00e1d046593c9fed9600f7588b2acccf",
+      "purpose": "Reads the old smoothing word and stores the new setting for the bitmap glyph renderer. PE32 file offset 0x03F670."
+    },
+    {
       "name": "measureWrappedText_43F840",
       "address": "0x0043F840",
       "size": 374,
@@ -2462,6 +2469,34 @@
       "size": 87,
       "sha256": "f06414d0d0996fd04ccd787c09c489f92087dce55a1f39ee4c7713b548742ee4",
       "purpose": "Searches the original bitmap font range table for a UTF-16 unit and returns its record offset. PE32 file offset 0x03FE30."
+    },
+    {
+      "name": "drawBitmapGlyph_43FE90",
+      "address": "0x0043FE90",
+      "size": 1218,
+      "sha256": "0cfcd53ff59fc0089edf065553c3128f8535b4a376c128209fd57b31eef22a24",
+      "purpose": "Writes packed RGB555 from a one-bit FNT mask, advances the pen, and optionally smooths and repaints the glyph. PE32 file offset 0x03FE90."
+    },
+    {
+      "name": "smoothClippedTextGlyph_440156",
+      "address": "0x00440156",
+      "size": 92,
+      "sha256": "33f7c36b6fdf78d4f13efaaa8fb309231b14aede2f30b93ba1be10a563aedff1",
+      "purpose": "Passes the original glyph position and width with its vertically clipped height to the smoothing callback, then paints the mask a second time. PE32 file offset 0x040156."
+    },
+    {
+      "name": "smoothUnclippedTextGlyph_4402F1",
+      "address": "0x004402F1",
+      "size": 74,
+      "sha256": "ce275102c1d3fb57740d7478d06908714038f27557e7f28dcc1a6c8d5585b19a",
+      "purpose": "Smooths the full bitmap glyph rectangle and repaints the strokes. PE32 file offset 0x0402F1."
+    },
+    {
+      "name": "drawBitmapText_4407F0",
+      "address": "0x004407F0",
+      "size": 76,
+      "sha256": "33de2ddcb995beae042a56a951b5d10ff76049ffd9bf34dad09ad7d917246152",
+      "purpose": "Walks the WCHAR string to NUL, skipping line breaks and passing each other code unit and pen position to the glyph renderer. PE32 file offset 0x0407F0."
     },
     {
       "name": "nox_xxx_playerCancelAbils_4FC180_call_441D58",
@@ -7154,11 +7189,39 @@
       "purpose": "Scan the transient list by identity up to its live count at 00712C88. PE32 file offset 0x09C538."
     },
     {
+      "name": "callTextRectSmoothing_49D190",
+      "address": "0x0049D190",
+      "size": 35,
+      "sha256": "10e8ffb207d942a8bde705985b59ccb0aa04aab4e26419e75b176463bdc47f5b",
+      "purpose": "Dispatches the foreground, rectangle origin, width and height to the display-mode callback at 007131F4. PE32 file offset 0x09D190."
+    },
+    {
       "name": "dispatchFloorSpanFill_49D1C0",
       "address": "0x0049D1C0",
       "size": 25,
       "sha256": "8117b8f9a78e0e9b8c866e4426032737a260bbfb116a6cea93749b1f7dbd4707",
       "purpose": "Forwards the destination, packed color and byte count to the pixel fill callback in PE32 slot 00713200. PE32 file offset 0x09D1C0."
+    },
+    {
+      "name": "smoothBitmapGlyph_49E060",
+      "address": "0x0049E060",
+      "size": 796,
+      "sha256": "114df15e58bf3d8a846dea62c6ff8988bc9e0135d4a1d6f14a9e239be2945f41",
+      "purpose": "Filters packed 16-bit pixels when at least one of the nine neighbors equals the ink and clamps weighted component averages to the foreground. PE32 file offset 0x09E060."
+    },
+    {
+      "name": "testSmoothingForegroundNeighbors_49E1FE",
+      "address": "0x0049E1FE",
+      "size": 74,
+      "sha256": "5d53c937e255e3957528ff7825243b20adb7e53dc3bd10d7fd0831efef52af8b",
+      "purpose": "Searches the current three-by-three framebuffer neighborhood for the packed foreground word. PE32 file offset 0x09E1FE."
+    },
+    {
+      "name": "averageTextNeighborhood_49E248",
+      "address": "0x0049E248",
+      "size": 231,
+      "sha256": "f8b2a0718c1641276db06008b91238603b525e94baea28c297608709c693e641",
+      "purpose": "Sums the masked RGB components with a center weight of five, divides by twelve and clamps each component. PE32 file offset 0x09E248."
     },
     {
       "name": "fillRGB555FloorSpan_49E3C0",
@@ -34986,6 +35049,13 @@
       "size": 4,
       "sha256": "4f4b9b7d8b86633e2824e2f439819357b0cd010ab410ea1a691b12c5f94e91e0",
       "purpose": "the exact binary32 4.0 margin added to the chest shape extent by 004EDF00 and to the spell-projectile source radius by 004FDDA0"
+    },
+    {
+      "name": "textSmoothingKernel_583A20",
+      "address": "0x00583A20",
+      "size": 40,
+      "sha256": "f875f94bb95bce30b8703ffd54c5dc73c1c63b42d32042730f8d8276849c18a5",
+      "purpose": "Nine DWORD weights in row order and the normalization divisor at 00583A44. PE32 file offset 0x183A20."
     },
     {
       "name": "player_value_init_radius_scale",

@@ -673,14 +673,19 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 	}
 	textOnly := scrollListBoxIsText(win)
 	var wrappedText string
+	var wrappedUnits []uint16
 	if textOnly {
-		wrappedText = " "
-		if goText != nil {
-			wrappedText = *goText
-		} else if source != nil {
-			wrappedText = alloc.GoString16(source)
+		switch {
+		case goText != nil:
+			wrappedText = strings.TrimSuffix(*goText, "\n")
+		case source != nil:
+			wrappedUnits = alloc.String16Units(source)
+			if last := len(wrappedUnits) - 1; last >= 0 && wrappedUnits[last] == '\n' {
+				wrappedUnits = wrappedUnits[:last]
+			}
+		default:
+			wrappedText = " "
 		}
-		wrappedText = strings.TrimSuffix(wrappedText, "\n")
 	}
 	followEnd := textOnly && list.KeepInsertedLineVisible != 0 && int(list.ScrollOffset) >= scrollListBoxMaxOffset(list)
 	row := min(int(list.InsertIndex), int(list.ItemCount))
@@ -714,7 +719,11 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 	item := &items[row]
 	if textOnly {
 		*item = ScrollListBoxItem{}
-		alloc.StrCopyZero16(item.Text[:], wrappedText)
+		if wrappedUnits != nil {
+			copy(item.Text[:len(item.Text)-1], wrappedUnits)
+		} else {
+			alloc.StrCopyZero16(item.Text[:], wrappedText)
+		}
 	} else {
 		storeInsertedListBoxText_4A3B43(item, goText, source)
 	}
@@ -724,17 +733,22 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 	}
 	height := int(list.LineHeight)
 	if r := win.GUI().Render(); r != nil {
+		face := win.DrawData().Font()
 		wrapWidth := win.Size().X - 7
 		if list.OwnsScrollbar != 0 {
 			wrapWidth -= 10
 		}
-		if win.Flags.Has(StatusOneLine) {
-			height = r.FontHeight(win.DrawData().Font())
-		} else if textOnly {
-			height = max(height, r.GetStringSizeWrapped(win.DrawData().Font(), wrappedText, max(wrapWidth, 1)).Y)
-		} else {
-			storedText := alloc.GoString16S(item.Text[:])
-			height = r.GetStringSizeWrapped(win.DrawData().Font(), storedText, max(wrapWidth, 1)).Y
+		wrapWidth = max(wrapWidth, 1)
+		switch {
+		case win.Flags.Has(StatusOneLine):
+			height = r.FontHeight(face)
+		case !textOnly:
+			// 004A3BB5 measures the stored row, including any truncated WCHAR.
+			height = r.GetStringSizeWrappedUTF16(face, item.Text[:], wrapWidth, noxrender.TextPlain).Y
+		case wrappedUnits != nil:
+			height = max(height, r.GetStringSizeWrappedUTF16(face, wrappedUnits, wrapWidth, noxrender.TextPlain).Y)
+		default:
+			height = max(height, r.GetStringSizeWrapped(face, wrappedText, wrapWidth).Y)
 		}
 	}
 	if textOnly {
@@ -1287,9 +1301,10 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 		}
 	}
 	top := pos.Y
-	font := draw.Font()
-	if title := draw.Text(); title != "" {
-		fontHeight := r.FontHeight(font)
+	face := draw.Font()
+	// 004A3CD7 and 004A4058 pass the inline title to the renderer.
+	if title := draw.text[:]; title[0] != 0 {
+		fontHeight := r.FontHeight(face)
 		drawHeight := fontHeight
 		if imageBacked && !textOnly {
 			// 004A4085 gives the image title an unrestricted text height.
@@ -1297,7 +1312,7 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 		}
 		data.SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
 		titlePos := pos.Add(image.Pt(1, 0))
-		r.DrawStringWrapped(font, title, image.Rectangle{Min: titlePos, Max: titlePos.Add(image.Pt(w, drawHeight))})
+		r.DrawStringWrappedUTF16(face, title, image.Rectangle{Min: titlePos, Max: titlePos.Add(image.Pt(w, drawHeight))}, noxrender.TextPlain)
 		top += fontHeight + 1
 		h -= fontHeight + 1
 	}
@@ -1351,8 +1366,7 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 			}
 		}
 		r.Data().SetTextColor(noxcolor.RGBA5551(item.TextColor >> 16))
-		text := alloc.GoString16(&item.Text[0])
-		r.DrawStringWrapped(font, text, image.Rect(pos.X+5, y+2, pos.X+w-2, y+lineH))
+		r.DrawStringWrappedUTF16(face, item.Text[:], image.Rect(pos.X+5, y+2, pos.X+w-2, y+lineH), noxrender.TextPlain)
 	}
 	return 1
 }
@@ -1389,29 +1403,26 @@ func drawListBoxRows_4A3DCF(win *Window, draw *WindowData, list *ScrollListBoxDa
 			r.DrawRectFilledOpaque(area.Min.X, y, width, rowHeight, fill)
 		}
 		r.Data().SetTextColor(noxcolor.RGBA5551(item.TextColor))
-		var text string
+		text := item.Text[:]
 		if oneLine {
-			text = fitListBoxSingleLine_4A3EEF(r, face, item.Text[:], textWidth)
-		} else {
-			text = alloc.GoString16S(item.Text[:])
+			text = fitListBoxSingleLine_4A3EEF(r, face, text, textWidth)
 		}
 		textPos := image.Pt(area.Min.X+5, y+2)
-		r.DrawStringWrapped(face, text, image.Rectangle{Min: textPos, Max: textPos.Add(image.Pt(textWidth, rowHeight))})
+		r.DrawStringWrappedUTF16(face, text, image.Rectangle{Min: textPos, Max: textPos.Add(image.Pt(textWidth, rowHeight))}, noxrender.TextPlain)
 	}
 }
 
 // fitListBoxSingleLine_4A3EEF removes trailing UTF-16 units until the text fits.
 // GAME.EXE PE32 file offsets 0x0A3EEF and 0x0A423F.
-func fitListBoxSingleLine_4A3EEF(r *noxrender.NoxRender, face font.Face, units []uint16, width int) string {
+func fitListBoxSingleLine_4A3EEF(r *noxrender.NoxRender, face font.Face, units []uint16, width int) []uint16 {
 	units = units[:alloc.StrLenS(units)]
 	for len(units) > 0 {
-		text := alloc.GoString16S(units)
-		if r.GetStringSizeWrapped(face, text, 0).X <= width {
-			return text
+		if r.GetStringSizeWrappedUTF16(face, units, 0, noxrender.TextPlain).X <= width {
+			return units
 		}
 		units = units[:len(units)-1]
 	}
-	return ""
+	return nil
 }
 
 // ScrollListBoxDraw is the native-width list-box renderer.

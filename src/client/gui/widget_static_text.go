@@ -3,7 +3,7 @@ package gui
 import (
 	"image"
 	"runtime"
-	"strings"
+	"slices"
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
@@ -217,8 +217,9 @@ func StaticTextDrawNoImage(win *Window, draw *WindowData) int {
 		glowColor = noxcolor.RGBA5551(draw.SelColorVal)
 	}
 	r.Data().SetTextColor(textColor)
-	text := alloc.GoString16(data.Text)
-	textSize := r.GetStringSizeWrapped(face, text, size.X)
+	// 00488E11 passes the borrowed WCHAR buffer directly to the renderer.
+	text := alloc.String16Units(data.Text)
+	textSize := r.GetStringSizeWrappedUTF16(face, text, size.X, noxrender.TextPlain)
 	// 00488E39 subtracts the truncated half of the text height.
 	pos.Y += size.Y/2 - textSize.Y/2
 	if data.Center == 0 {
@@ -229,7 +230,7 @@ func StaticTextDrawNoImage(win *Window, draw *WindowData) int {
 			for {
 				end := staticTextCenteredLineEnd_488F87(r, face, text, size.X, fontHeight)
 				line := text[:end]
-				lineSize := r.GetStringSizeWrapped(face, line, size.X)
+				lineSize := r.GetStringSizeWrappedUTF16(face, line, size.X, noxrender.TextPlain)
 				linePos := pos.Add(image.Pt((size.X-lineSize.X)/2, 0))
 				drawStaticTextLabel(r, face, line, linePos, size.X, textColor, glowColor, data.Glow != 0)
 				if end == len(text) {
@@ -249,14 +250,16 @@ func StaticTextDrawNoImage(win *Window, draw *WindowData) int {
 // staticTextCenteredLineEnd_488F87 tests prefixes up to a space or a newline.
 // GAME.EXE PE32 file offset 0x088F87.
 // The original temporary line address and byte capacity are at 006F7B24 and 006F7B28.
-func staticTextCenteredLineEnd_488F87(r *noxrender.NoxRender, face font.Face, text string, width, fontHeight int) int {
+func staticTextCenteredLineEnd_488F87(r *noxrender.NoxRender, face font.Face, text []uint16, width, fontHeight int) int {
 	previousEnd := 0
 	for start := 0; ; {
 		end := len(text)
-		if boundary := strings.IndexAny(text[start:], " \n"); boundary >= 0 {
+		if boundary := slices.IndexFunc(text[start:], func(unit uint16) bool {
+			return unit == ' ' || unit == '\n'
+		}); boundary >= 0 {
 			end = start + boundary
 		}
-		if r.GetStringSizeWrapped(face, text[:end], width).Y > fontHeight {
+		if r.GetStringSizeWrappedUTF16(face, text[:end], width, noxrender.TextPlain).Y > fontHeight {
 			if previousEnd != 0 {
 				return previousEnd
 			}
@@ -270,16 +273,16 @@ func staticTextCenteredLineEnd_488F87(r *noxrender.NoxRender, face font.Face, te
 }
 
 // The plain draw paths at 00488E84, 004890D8 and 004891E8 paint the same glow.
-func drawStaticTextLabel(r *noxrender.NoxRender, face font.Face, text string, pos image.Point, width int, textColor, glowColor noxcolor.Color16, glow bool) {
+func drawStaticTextLabel(r *noxrender.NoxRender, face font.Face, text []uint16, pos image.Point, width int, textColor, glowColor noxcolor.Color16, glow bool) {
 	rect := image.Rectangle{Min: pos, Max: pos.Add(image.Pt(width, 0))}
 	if glow {
 		r.Data().SetTextColor(glowColor)
 		for _, offset := range [...]image.Point{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}} {
-			r.DrawStringWrapped(face, text, rect.Add(offset))
+			r.DrawStringWrappedUTF16(face, text, rect.Add(offset), noxrender.TextPlain)
 		}
 		r.Data().SetTextColor(textColor)
 	}
-	r.DrawStringWrapped(face, text, rect)
+	r.DrawStringWrappedUTF16(face, text, rect, noxrender.TextPlain)
 }
 
 // StaticDrawWithImage draws the background, state overlay, and text.
@@ -307,16 +310,17 @@ func StaticDrawWithImage(win *Window, draw *WindowData) int {
 	data := (*StaticTextData)(win.WidgetData)
 	if data.Text != nil {
 		face := draw.Font()
-		text := alloc.GoString16(data.Text)
+		// The image draw at 0048960F also keeps the borrowed WCHAR buffer.
+		text := alloc.String16Units(data.Text)
 		r.Data().SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
 		pos.Y += size.Y/2 - r.FontHeight(face)/2
 		if data.Center != 0 {
-			textWidth := r.GetStringSizeWrapped(face, text, 0).X
+			textWidth := r.GetStringSizeWrappedUTF16(face, text, 0, noxrender.TextPlain).X
 			pos.X += (size.X - textWidth) / 2
 		} else {
 			pos.X += 2
 		}
-		r.DrawStringWrapped(face, text, image.Rectangle{Min: pos, Max: pos.Add(image.Pt(size.X, 0))})
+		r.DrawStringWrappedUTF16(face, text, image.Rectangle{Min: pos, Max: pos.Add(image.Pt(size.X, 0))}, noxrender.TextPlain)
 	}
 	return 1
 }

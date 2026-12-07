@@ -5271,6 +5271,13 @@
       "purpose": "Uses the original enabled fill, focus outline, packed transparency sentinel, and primitive color state. PE32 file offset 0x088D6D."
     },
     {
+      "name": "measureStaticTextBuffer_488E11",
+      "address": "0x00488E11",
+      "size": 26,
+      "sha256": "e3cdab868904ee1b23fbea510bd0245bc672a2166d2467b2d1a7f5be38af69b9",
+      "purpose": "Passes the borrowed WCHAR address to wrapped text measurement at the window width. PE32 file offset 0x088E11."
+    },
+    {
       "name": "centerStaticTextBaseline_488E2B",
       "address": "0x00488E2B",
       "size": 16,
@@ -5374,6 +5381,13 @@
       "size": 83,
       "sha256": "9d2ebc72eb05300e1a2caef1598b86d5aa3a22992765aaf40717652dcd281755",
       "purpose": "Reads image handles from the draw argument and uses the image point stored in the window. PE32 file offset 0x0895BC."
+    },
+    {
+      "name": "drawImageStaticTextBuffer_48960F",
+      "address": "0x0048960F",
+      "size": 142,
+      "sha256": "ea1f298fe928b055e0a3868f15a3961ac558333f25b0690140b8cd095ea7b77b",
+      "purpose": "Sets the text color and passes the original wide buffer to width measurement and drawing on an image-backed static label. PE32 file offset 0x08960F."
     },
     {
       "name": "releaseStaticTextLineBuffer_4896E0",
@@ -7917,6 +7931,13 @@
       "purpose": "Measures the unwrapped row prefix after successive UTF-16 truncation until it fits the content width minus seven pixels. PE32 file offset 0x0A3EEF."
     },
     {
+      "name": "drawPlainListBoxWrappedRow_4A3F50",
+      "address": "0x004A3F50",
+      "size": 48,
+      "sha256": "7475171672f4573b0aba36b95ed73eb168426986297a19d1b808baf1d3473fdc",
+      "purpose": "Uses the inline WCHAR array at row offset 0x04 as the wrapped text source, with the content width less seven pixels. PE32 file offset 0x0A3F50."
+    },
+    {
       "name": "nox_xxx_wndListboxDrawNoImage_4A3C50_padding",
       "address": "0x004A3FBF",
       "size": 1,
@@ -7964,6 +7985,13 @@
       "size": 45,
       "sha256": "3ccb4ab6ce6355c9d382b635f25bc59396754fe4c29aca25fb3d2a6a3cb29385",
       "purpose": "Truncates the UTF-16 prefix to the measured width for a one-line row in an image-backed list. PE32 file offset 0x0A423F."
+    },
+    {
+      "name": "drawImageListBoxWrappedRow_4A42A0",
+      "address": "0x004A42A0",
+      "size": 48,
+      "sha256": "819c79dede9afde38f77a86a737e93fd02e8653143758603997b602dfe5a34a2",
+      "purpose": "Uses the inline WCHAR array at row offset 0x04 in the image-backed list and keeps the native row bounds. PE32 file offset 0x0A42A0."
     },
     {
       "name": "nox_xxx_wndListboxDrawWithImage_4A3FC0_padding",

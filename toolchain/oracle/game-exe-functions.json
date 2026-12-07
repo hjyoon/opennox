@@ -7396,7 +7396,7 @@
       "address": "0x004A3C00",
       "size": 80,
       "sha256": "5ce59a949a8c8300e3c73a3becd19d735fbc4b44115dd10d72d5cc70ee7681a0",
-      "purpose": "the exact PE32 listbox initializer that selects the draw callback and installs the single- or multi-selection field93 callback"
+      "purpose": "Installs the image or plain rendering callback and the input callback for the selected single or multiple selection mode. PE32 file offset 0x0A3C00."
     },
     {
       "name": "nox_xxx_wndListboxDrawNoImage_4A3C50",
@@ -7431,7 +7431,21 @@
       "address": "0x004A4310",
       "size": 1256,
       "sha256": "bd6856950bfe08227e00d967a56a519dcaa43dcc8f6be67076ec49d1e6efa73d",
-      "purpose": "the exact PE32 scroll-list constructor used as the comparison anchor for native-width list storage and NoxWorld result UI"
+      "purpose": "Creates a scroll-list window, binds the draw owner, initializes its row and selection records and creates the optional scrollbar. PE32 file offset 0x0A4310."
+    },
+    {
+      "name": "listBoxMinimumFontHeight_4A4337",
+      "address": "0x004A4337",
+      "size": 35,
+      "sha256": "0254e94a514d475a8098a99443f6e596f2579d68770ccc187baf2fa7a465eccd",
+      "purpose": "Raises the signed nominal line height at options offset 0x02 when it is below the renderer font height. PE32 file offset 0x0A4337."
+    },
+    {
+      "name": "initializeListBoxViewport_4A4425",
+      "address": "0x004A4425",
+      "size": 29,
+      "sha256": "b1719db14a41004fa21c2d9aae5bd787b96d11b58b1775a34601f4c9c21f3b42",
+      "purpose": "Stores the list height in the viewport word and subtracts the caption font height when the title is present. PE32 file offset 0x0A4425."
     },
     {
       "name": "initializeListBoxSelectionStorage_4A4442",
@@ -7439,6 +7453,13 @@
       "size": 112,
       "sha256": "1b5dd82d6ee8731b9768278fa1b5b91dc10f125b171c4c8e5227926334f166da",
       "purpose": "Initializes the scalar selection or the multiple-selection array of negative PE32 words. The add-selection branch at 004A37BD appends a negative terminator after the last selected row. PE32 file offset 0x0A4442."
+    },
+    {
+      "name": "createListBoxScrollbar_4A44BB",
+      "address": "0x004A44BB",
+      "size": 794,
+      "sha256": "a5d16d1b101108a241a049df58c5216ee275868508be07dee635a2a3ae643a55",
+      "purpose": "Builds two owned arrows and a vertical slider with plain or image-backed controls. A caption adds one pixel to the font height when placing the controls. PE32 file offset 0x0A44BB."
     },
     {
       "name": "nox_gui_newScrollListBox_4A4310_padding",

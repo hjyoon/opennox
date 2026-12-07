@@ -43,7 +43,7 @@ var scrollListBoxColors = [...]noxcolor.RGBA5551{
 // original PE32 layout used by GAME.EXE 004A4310.
 type ScrollListBoxData struct {
 	Capacity                uint16             // 0, 0
-	LineHeight              uint16             // 0, 2
+	LineHeight              uint16             // 0, 2; nominal row height, compared as a signed word
 	KeepInsertedLineVisible uint32             // 1, 4; keep the inserted line visible
 	OverwriteWhenFull       uint32             // 2, 8; overwrite when full
 	OwnsScrollbar           uint32             // 3, 12; constructor-owned scrollbar
@@ -78,62 +78,68 @@ type ScrollListBoxAssets struct {
 
 var scrollListBoxExts = make(map[*Window]*scrollListBoxExt)
 
-// NewScrollListBoxRaw is the native-width replacement for
-// nox_gui_newScrollListBox_4A4310. The original constructor and callbacks use
-// PE32 byte offsets and pass Window and WindowData pointers through C int.
-func NewScrollListBoxRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, h int, draw *WindowData, opts *ScrollListBoxData, assetsArg ...ScrollListBoxAssets) *Window {
-	if g == nil || draw == nil || opts == nil || !draw.Style.IsScrollListBox() {
+// NewScrollListBoxRaw constructs the list window and its owned scroll controls.
+// GAME.EXE 004A4310, PE32 file offset 0x0A4310.
+func NewScrollListBoxRaw(g *GUI, parent *Window, status StatusFlags, x, y, width, height int, draw *WindowData, options *ScrollListBoxData, assetOptions ...ScrollListBoxAssets) *Window {
+	if g == nil || draw == nil || options == nil || !draw.Style.IsScrollListBox() {
 		return nil
 	}
-	if g.Render() != nil {
-		if fh := g.Render().FontHeight(g.Render().Fonts.AsFont(draw.FontC())); int(opts.LineHeight) < fh {
-			opts.LineHeight = uint16(fh)
+	fontHeight := 0
+	if render := g.Render(); render != nil {
+		fontHeight = render.FontHeight(render.Fonts.AsFont(draw.FontC()))
+		if int(int16(options.LineHeight)) < fontHeight {
+			options.LineHeight = uint16(fontHeight)
 		}
 	}
-	if opts.LineHeight == 0 {
-		opts.LineHeight = 1
+	if options.LineHeight == 0 {
+		options.LineHeight = 1
 	}
-	win := g.NewWindowRaw(parent, status, px, py, w, h, handleListBoxWindowMessage_4A30D0)
+	win := g.NewWindowRaw(parent, status, x, y, width, height, handleListBoxWindowMessage_4A30D0)
 	if win == nil {
 		return nil
 	}
-	win.SetAllFuncs(scrollListBoxProc, scrollListBoxDraw, nil)
+	installListBoxCallbacks_4A3C00(win)
 	if draw.Window == nil {
 		draw.Window = win
 	}
 	win.CopyDrawData(draw)
 
-	d, _ := newGUIData(g, ScrollListBoxData{})
-	*d = *opts
-	d.Items = nil
-	d.SelectedIndices = nil
-	if d.Capacity != 0 {
-		items, _ := makeGUIData(g, []ScrollListBoxItem(nil), int(d.Capacity))
-		d.Items = &items[0]
+	list, _ := newGUIData(g, ScrollListBoxData{})
+	*list = *options
+	list.Items = nil
+	list.SelectedIndices = nil
+	if list.Capacity != 0 {
+		items, _ := makeGUIData(g, []ScrollListBoxItem(nil), int(list.Capacity))
+		list.Items = &items[0]
 	}
-	d.ContentHeight = 0
-	d.ItemCount = 0
-	d.InsertIndex = 0
-	d.ViewportHeight = uint16(max(h-scrollListBoxTitleHeight(win), 0))
-	d.ScrollOffset = 0
-	if d.MultiSelect != 0 && d.Capacity != 0 {
+	list.ContentHeight = 0
+	list.ItemCount = 0
+	list.InsertIndex = 0
+	viewportHeight := height
+	if draw.text[0] != 0 {
+		// 004A4425 subtracts the caption font height from the viewport.
+		viewportHeight -= fontHeight
+	}
+	list.ViewportHeight = uint16(max(viewportHeight, 0))
+	list.ScrollOffset = 0
+	if list.MultiSelect != 0 && list.Capacity != 0 {
 		// The selection query at 004A3990 exposes a terminated array. Reserve
 		// its final word even when every row is selected by 004A37BD.
-		selected, _ := makeGUIData(g, []uint32(nil), int(d.Capacity)+1)
+		selected, _ := makeGUIData(g, []uint32(nil), int(list.Capacity)+1)
 		for i := range selected {
 			selected[i] = ^uint32(0)
 		}
-		d.SelectedIndices = &selected[0]
+		list.SelectedIndices = &selected[0]
 	}
-	win.WidgetData = unsafe.Pointer(d)
+	win.WidgetData = unsafe.Pointer(list)
 	scrollListBoxExts[win] = &scrollListBoxExt{selection: -1}
 	win.AddCleanup(func() { releaseScrollListBoxStorage_4A3153(win) })
-	if d.OwnsScrollbar != 0 {
+	if list.OwnsScrollbar != 0 {
 		var assets ScrollListBoxAssets
-		if len(assetsArg) != 0 {
-			assets = assetsArg[0]
+		if len(assetOptions) != 0 {
+			assets = assetOptions[0]
 		}
-		if !scrollListBoxInitControls(g, win, status, w, h, assets) {
+		if !createListBoxScrollbar_4A44BB(g, win, list, width, height, assets) {
 			win.Destroy()
 			return nil
 		}
@@ -167,48 +173,48 @@ func scrollListBoxControlDraw(win *Window, style StyleFlags, imageNames [4]strin
 	return draw
 }
 
-func scrollListBoxInitControls(g *GUI, win *Window, status StatusFlags, w, h int, assets ScrollListBoxAssets) bool {
-	d := scrollListBoxData(win)
-	if d == nil {
-		return false
+// createListBoxScrollbar_4A44BB builds the two arrows and vertical slider.
+// GAME.EXE PE32 file offset 0x0A44BB.
+func createListBoxScrollbar_4A44BB(g *GUI, win *Window, list *ScrollListBoxData, width, height int, assets ScrollListBoxAssets) bool {
+	titlePadding := scrollListBoxTitleHeight(win)
+	buttonHeight := 10
+	sliderWidth := 10
+	if win.Flags.Has(StatusImage) {
+		buttonHeight = 13
+		sliderWidth = 9
 	}
-	titleH := scrollListBoxTitleHeight(win)
-	innerH := h - titleH
-	buttonH := 10
-	sliderW := 10
-	if status.Has(StatusImage) {
-		buttonH = 13
-		sliderW = 9
-	}
-	childStatus := (status &^ (StatusHidden | StatusBorder)) | StatusActive | StatusEnabled
+	childStatus := (win.Flags &^ (StatusHidden | StatusBorder)) | StatusActive | StatusEnabled
 
 	upDraw := scrollListBoxControlDraw(win, StylePushButton,
 		[4]string{"DefaultLBUpButton", "DefaultLBUpButtonLit", "DefaultLBUpButtonDis", "DefaultLBUpButtonLit"},
 		assets.UpText, assets)
-	up := NewButtonRaw(g, win, childStatus, w-10, titleH, 10, buttonH, &upDraw)
+	up := NewButtonRaw(g, win, childStatus, width-10, titlePadding, 10, buttonHeight, &upDraw)
 	if up == nil {
 		return false
 	}
-	d.ScrollUpButton = unsafe.Pointer(up)
+	list.ScrollUpButton = up.C()
 
 	downDraw := scrollListBoxControlDraw(win, StylePushButton,
 		[4]string{"DefaultLBDownButton", "DefaultLBDownButtonLit", "DefaultLBDownButtonDis", "DefaultLBDownButtonLit"},
 		assets.DownText, assets)
-	down := NewButtonRaw(g, win, childStatus, w-10, titleH+innerH-buttonH, 10, buttonH, &downDraw)
+	down := NewButtonRaw(g, win, childStatus, width-10, height-buttonHeight, 10, buttonHeight, &downDraw)
 	if down == nil {
 		return false
 	}
-	d.ScrollDownButton = unsafe.Pointer(down)
+	list.ScrollDownButton = down.C()
 
 	sliderDraw := scrollListBoxControlDraw(win, StyleVertSlider,
 		[4]string{"DefaultSliderThumb", "DefaultSliderThumbLit", "DefaultSliderThumbDis", "DefaultSliderThumbLit"},
 		"", assets)
-	slider := NewSliderRaw(g, win, childStatus, w-sliderW, titleH+buttonH, sliderW, innerH-2*buttonH,
+	slider := NewSliderRaw(g, win, childStatus, width-sliderWidth, titlePadding+buttonHeight,
+		sliderWidth, height-titlePadding-2*buttonHeight,
 		&sliderDraw, &SliderData{})
 	if slider == nil {
 		return false
 	}
-	d.ScrollSlider = unsafe.Pointer(slider)
+	// The empty list starts with the thumb at the origin.
+	slider.LastChild().SetPos(image.Point{})
+	list.ScrollSlider = slider.C()
 	return true
 }
 
@@ -289,6 +295,9 @@ func SetScrollListBoxTextMode(list *Window) {
 	}
 	ext.textOnly = true
 	d := scrollListBoxData(list)
+	if titlePadding := scrollListBoxTitleHeight(list); titlePadding > 0 {
+		d.ViewportHeight = uint16(min(max(list.Size().Y-titlePadding, 0), int(^uint16(0))))
+	}
 	for _, ptr := range [...]unsafe.Pointer{d.ScrollUpButton, d.ScrollDownButton, d.ScrollSlider} {
 		control := scrollListBoxWindow(ptr)
 		if control != nil && control.Parent() != list {
@@ -1311,6 +1320,12 @@ func ScrollListBoxInit(win *Window) {
 	if scrollListBoxExts[win] == nil {
 		scrollListBoxExts[win] = &scrollListBoxExt{selection: -1}
 	}
+	installListBoxCallbacks_4A3C00(win)
+}
+
+// installListBoxCallbacks_4A3C00 enables the scroll-list input and draw paths.
+// GAME.EXE PE32 file offset 0x0A3C00.
+func installListBoxCallbacks_4A3C00(win *Window) {
 	win.SetInputProc(scrollListBoxProc)
 	win.SetDraw(scrollListBoxDraw)
 }

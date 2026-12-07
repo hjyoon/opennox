@@ -687,6 +687,33 @@ func TestScrollListBoxTitleAndImageControlGeometry(t *testing.T) {
 	}
 }
 
+func TestScrollListBoxConstructorUsesCaptionFontHeight(t *testing.T) {
+	render := listBoxTestRender(t)
+	g := New(render)
+	t.Cleanup(g.DestroyAll)
+	draw := WindowData{Style: StyleScrollListBox}
+	draw.SetText("Caption")
+	draw.SetFont(render.Fonts.FontPtrByName("default"))
+	options := ScrollListBoxData{Capacity: 1, LineHeight: 0x8000, OwnsScrollbar: 1}
+	list := NewScrollListBoxRaw(g, nil, StatusEnabled|StatusImage, 0, 0, 119, 51, &draw, &options)
+	if list == nil {
+		t.Fatal("list creation failed")
+	}
+	fontHeight := render.FontHeight(list.DrawData().Font())
+	state := scrollListBoxData(list)
+	if int(options.LineHeight) != fontHeight || int(state.ViewportHeight) != 51-fontHeight {
+		t.Fatalf("line height %d, viewport %d, font height %d", options.LineHeight, state.ViewportHeight, fontHeight)
+	}
+	slider := scrollListBoxWindow(state.ScrollSlider)
+	if got := slider.LastChild().Offs(); got != (image.Point{}) {
+		t.Fatalf("initial thumb position = %v, want the origin", got)
+	}
+	SetScrollListBoxTextMode(list)
+	if int(state.ViewportHeight) != 50-fontHeight {
+		t.Fatalf("text viewport height = %d, want %d", state.ViewportHeight, 50-fontHeight)
+	}
+}
+
 func TestScrollListBoxAssignSliderKeepsRange(t *testing.T) {
 	g := NewHigh(nil)
 	t.Cleanup(g.DestroyAll)

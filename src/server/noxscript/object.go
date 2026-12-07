@@ -59,7 +59,6 @@ func init() {
 	Register(asm.BuiltinGetElevatorStatus, nsGetElevatorStat)
 	Register(asm.BuiltinGetHost, nsGetHost)
 	Register(asm.BuiltinClearMessages, nsClearMessages)
-	Register(asm.BuiltinIsAttackedBy, nsIsAttackedBy)
 	Register(asm.BuiltinChat, nsChat)
 	Register(asm.BuiltinChatTimer, nsChatTimerFrames)
 	Register(asm.BuiltinChatTimerSeconds, nsChatTimerSeconds)
@@ -500,14 +499,6 @@ func nsClearMessages(s VM) int {
 	if pl := s.PopObjectNS(); pl != nil {
 		s.NoxScript().ClearMessages(pl)
 	}
-	return 0
-}
-
-func nsIsAttackedBy(s VM) int {
-	obj2 := s.PopObjectNS()
-	obj1 := s.PopObjectNS()
-	val := obj1 != nil && obj1.IsAttackedBy(obj2)
-	s.PushBool(val)
 	return 0
 }
 

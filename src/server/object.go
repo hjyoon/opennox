@@ -1495,12 +1495,10 @@ func (obj *Object) Lock(lock bool) {
 }
 
 func (s *Server) IsFish(obj *Object) bool {
-	if obj == nil {
-		return false
-	}
-	return int(obj.TypeInd) == s.Types.FishSmallID() || int(obj.TypeInd) == s.Types.FishBigID()
+	return obj != nil && s.Types.isFish_534B10(obj)
 }
 
+// IsRat evaluates GAME.EXE 00534B60, PE32 file offset 0x134B60.
 func (s *Server) IsRat(obj *Object) bool {
 	if obj == nil {
 		return false
@@ -1508,6 +1506,7 @@ func (s *Server) IsRat(obj *Object) bool {
 	return int(obj.TypeInd) == s.Types.RatID()
 }
 
+// IsFrog evaluates GAME.EXE 00534B90, PE32 file offset 0x134B90.
 func (s *Server) IsFrog(obj *Object) bool {
 	if obj == nil {
 		return false
@@ -1557,8 +1556,15 @@ func (obj *Object) IsEnemyTo(target *Object) bool {
 	return obj.Server().IsEnemyTo(obj, target)
 }
 
-// IsEnemyTo evaluates the directed relationship at GAME.EXE 005330C0.
+// IsEnemyTo evaluates GAME.EXE 005330C0, PE32 file offset 0x1330C0.
 func (s *Server) IsEnemyTo(observer, target *Object) bool {
+	// The original uses the CarnivorousPlant index to decide when to resolve
+	// all three types, before examining either object.
+	if s.Types.fast.enemyPlantType_833E54 == 0 {
+		s.Types.fast.enemyPlantType_833E54 = uint32(s.Types.IndByID("CarnivorousPlant"))
+		s.Types.fast.enemyPolypType_833E58 = uint32(s.Types.IndByID("Polyp"))
+		s.Types.fast.enemyWispType_833E5C = uint32(s.Types.IndByID("WillOWisp"))
+	}
 	if observer == nil || target == nil {
 		return false
 	}
@@ -1570,7 +1576,7 @@ func (s *Server) IsEnemyTo(observer, target *Object) bool {
 			return false
 		}
 	}
-	if observer.Class().HasAny(object.ClassPlayer) && int(target.TypeInd) == s.Types.PolypID() {
+	if observer.Class().HasAny(object.ClassPlayer) && uint32(target.TypeInd) == s.Types.fast.enemyPolypType_833E58 {
 		return true
 	}
 	if observer.Class().HasAny(object.ClassPlayer) && target.Class().HasAny(object.ClassMonsterGenerator) {
@@ -1622,7 +1628,7 @@ func (s *Server) IsEnemyTo(observer, target *Object) bool {
 	if observerController.Class().HasAny(object.ClassMonster) && targetController.Class().HasAny(object.ClassMonsterGenerator) {
 		return false
 	}
-	if !noxflags.HasGame(noxflags.GameModeQuest) && observer.Class().HasAny(object.ClassMonster) && int(target.TypeInd) == s.Types.WillOWispID() {
+	if !noxflags.HasGame(noxflags.GameModeQuest) && observer.Class().HasAny(object.ClassMonster) && uint32(target.TypeInd) == s.Types.fast.enemyWispType_833E5C {
 		return target.UpdateDataMonster().HasAction(ai.ACTION_FIGHT)
 	}
 	if observerController.HasTeam() || targetController.HasTeam() {

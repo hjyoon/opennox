@@ -189,3 +189,14 @@ func pauseScriptObjectGroup_5160F0(vm noxscript.VM) int {
 		script.s.MonsterScriptPause516090(unit, durationFrames)
 	})
 }
+
+// isScriptObjectHostileTo_5161C0 resolves the observer before the attacker.
+// GAME.EXE PE32 file offset 0x1161C0.
+func isScriptObjectHostileTo_5161C0(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	attackerHandle := int(script.PopI32())
+	observer := script.PopObject()
+	attacker := script.ScriptToObject(attackerHandle)
+	script.PushBool(observer != nil && attacker != nil && script.s.IsEnemyTo(observer, attacker))
+	return 0
+}

@@ -231,18 +231,17 @@ func TestMonsterInit4F0040NativeUsesSeparatePlantAndExactFishCaches(t *testing.T
 	}
 
 	unit := &Object{TypeInd: 8}
-	s.Types.fast.fishBig = 0
-	s.Types.fast.fishSmall = 0
-	if !s.Types.monsterInitIsFish4F0040(unit) || s.Types.fast.fishBig != 8 || s.Types.fast.fishSmall != 9 {
-		t.Fatalf("initial fish caches = %d/%d", s.Types.fast.fishBig, s.Types.fast.fishSmall)
+	s.Types.fast.fishBigTypeIndex_833E70 = 0
+	s.Types.fast.fishSmallTypeIndex_833E74 = 0
+	if !s.IsFish(unit) || s.Types.fast.fishBigTypeIndex_833E70 != 8 || s.Types.fast.fishSmallTypeIndex_833E74 != 9 {
+		t.Fatalf("initial fish caches = %d/%d", s.Types.fast.fishBigTypeIndex_833E70, s.Types.fast.fishSmallTypeIndex_833E74)
 	}
 
-	// sub_534B10 gates both lookups only on FishSmall. A pre-populated
-	// FishSmall cache must therefore leave a missing FishBig cache missing.
-	s.Types.fast.fishBig = 0
-	s.Types.fast.fishSmall = 9
-	if s.Types.monsterInitIsFish4F0040(unit) || s.Types.fast.fishBig != 0 {
-		t.Fatalf("asymmetric fish cache = result true, caches %d/%d", s.Types.fast.fishBig, s.Types.fast.fishSmall)
+	// 00534B10 leaves FishBig at zero when FishSmall is already cached.
+	s.Types.fast.fishBigTypeIndex_833E70 = 0
+	s.Types.fast.fishSmallTypeIndex_833E74 = 9
+	if s.IsFish(unit) || s.Types.fast.fishBigTypeIndex_833E70 != 0 {
+		t.Fatalf("asymmetric fish cache = result true, caches %d/%d", s.Types.fast.fishBigTypeIndex_833E70, s.Types.fast.fishSmallTypeIndex_833E74)
 	}
 }
 

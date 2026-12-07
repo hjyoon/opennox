@@ -46,13 +46,16 @@ type serverObjTypes struct {
 	pickupSoundTable audEventPickupSoundTable5367B0
 
 	fast struct {
-		frog                           int
-		rat                            int
-		fishSmall                      int
-		fishBig                        int
+		frogTypeIndex_833E7C           int // GAME.EXE 00534B90 reads the GreenFrog type index.
+		ratTypeIndex_833E78            int // GAME.EXE 00534B60 reads the Rat type index.
+		fishSmallTypeIndex_833E74      int // GAME.EXE 00534B10 tests this index before loading both fish types.
+		fishBigTypeIndex_833E70        int // GAME.EXE 00534B48 compares this index when FishSmall differs.
 		plant                          int
 		polyp                          int
 		wisp                           int
+		enemyPlantType_833E54          uint32 // GAME.EXE 005330C0 tests this CarnivorousPlant index.
+		enemyPolypType_833E58          uint32 // GAME.EXE 0053314D reads this Polyp index.
+		enemyWispType_833E5C           uint32 // GAME.EXE 005332DD reads this WillOWisp index.
 		mimic                          int
 		ball                           int
 		crown                          int
@@ -191,19 +194,19 @@ func (s *serverObjTypes) WillOWispID() int {
 }
 
 func (s *serverObjTypes) FishSmallID() int {
-	return s.cacheObjectTypeID(&s.fast.fishSmall, "FishSmall")
+	return s.cacheObjectTypeID(&s.fast.fishSmallTypeIndex_833E74, "FishSmall")
 }
 
 func (s *serverObjTypes) FishBigID() int {
-	return s.cacheObjectTypeID(&s.fast.fishBig, "FishBig")
+	return s.cacheObjectTypeID(&s.fast.fishBigTypeIndex_833E70, "FishBig")
 }
 
 func (s *serverObjTypes) RatID() int {
-	return s.cacheObjectTypeID(&s.fast.rat, "Rat")
+	return s.cacheObjectTypeID(&s.fast.ratTypeIndex_833E78, "Rat")
 }
 
 func (s *serverObjTypes) GreenFrogID() int {
-	return s.cacheObjectTypeID(&s.fast.frog, "GreenFrog")
+	return s.cacheObjectTypeID(&s.fast.frogTypeIndex_833E7C, "GreenFrog")
 }
 
 func (s *serverObjTypes) GameBallID() int {
@@ -300,17 +303,15 @@ func (s *serverObjTypes) monsterInitPlantID4F0040() uint32 {
 	return s.fast.monsterInitPlant
 }
 
-// monsterInitIsFish4F0040 preserves sub_534B10's asymmetric cache gate. The
-// original tests FishSmall's cache and, only while it is zero, resolves both
-// FishBig and FishSmall in that order. It then compares the live TypeInd with
-// FishSmall first and FishBig second.
-func (s *serverObjTypes) monsterInitIsFish4F0040(unit *Object) bool {
-	if s.fast.fishSmall == 0 {
-		s.fast.fishBig = s.IndByID("FishBig")
-		s.fast.fishSmall = s.IndByID("FishSmall")
+// isFish_534B10 uses the FishSmall index to decide when to look up both fish
+// types. GAME.EXE PE32 file offset 0x134B10.
+func (s *serverObjTypes) isFish_534B10(unit *Object) bool {
+	if s.fast.fishSmallTypeIndex_833E74 == 0 {
+		s.fast.fishBigTypeIndex_833E70 = s.IndByID("FishBig")
+		s.fast.fishSmallTypeIndex_833E74 = s.IndByID("FishSmall")
 	}
-	typeIndex := uint32(unit.TypeInd)
-	return typeIndex == uint32(s.fast.fishSmall) || typeIndex == uint32(s.fast.fishBig)
+	typeIndex := int(unit.TypeInd)
+	return typeIndex == s.fast.fishSmallTypeIndex_833E74 || typeIndex == s.fast.fishBigTypeIndex_833E70
 }
 
 func (s *serverObjTypes) SilverKeyID() int {

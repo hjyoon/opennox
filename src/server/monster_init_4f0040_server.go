@@ -45,7 +45,7 @@ func monsterInitNative4F0040(s *Server, unit *Object, runtime MonsterInitRuntime
 			return uint32(unit.TypeInd) == ratTypeID
 		},
 		isFish: func(unit *Object) bool {
-			return s.Types.monsterInitIsFish4F0040(unit)
+			return s.Types.isFish_534B10(unit)
 		},
 		isFrog: func(unit *Object) bool {
 			frogTypeID := uint32(s.Types.GreenFrogID())

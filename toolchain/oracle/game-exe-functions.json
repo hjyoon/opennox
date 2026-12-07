@@ -22834,6 +22834,13 @@
       "purpose": "the sole decoded direct rel32 call from the GiveExp script builtin to direct experience grant"
     },
     {
+      "name": "isScriptObjectHostileTo_5161C0",
+      "address": "0x005161C0",
+      "size": 74,
+      "sha256": "a4e3f7ea4ab6b8edb0d73641ede115cb95e18874baa1bde3a7131163d7e23e3d",
+      "purpose": "Pops both handle DWORDs. Resolves the first operand, then the second, and pushes the normalized directed hostility result from 005330C0 when both objects are present. PE32 file offset 0x1161C0."
+    },
+    {
       "name": "nox_script_IsTalking_5166A0",
       "address": "0x005166A0",
       "size": 55,
@@ -25872,6 +25879,13 @@
       "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 474 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
     },
     {
+      "name": "populateEnemyTypeIndices_5330C9",
+      "address": "0x005330C9",
+      "size": 48,
+      "sha256": "aa3b6952486e6e1e2b1167ac999e3074f9fda5326818bea779e98b000e433448",
+      "purpose": "When the CarnivorousPlant cache is zero, looks up CarnivorousPlant, Polyp and WillOWisp in order and stores their indices at 00833E54, 00833E58 and 00833E5C. PE32 file offset 0x1330C9."
+    },
+    {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_533222",
       "address": "0x00533222",
       "size": 5,
@@ -25884,6 +25898,20 @@
       "size": 5,
       "sha256": "303fb78cffa80f5f403b9ea3399afd81e8c1bbe9c74e99afe11e185362f46c98",
       "purpose": "the exact decoded direct rel32 call at 00533235 targeting unit buff membership testing at 004FF350"
+    },
+    {
+      "name": "compareEnemyControllersAndTeams_533264",
+      "address": "0x00533264",
+      "size": 51,
+      "sha256": "e662b99193cde63b9e8e9f6f5e245ce6f2f25c8067755cd523876200f261ab26",
+      "purpose": "Finds the owning player or terminal owner for each object. Identical controllers and controllers on the same assigned team are excluded. PE32 file offset 0x133264."
+    },
+    {
+      "name": "checkEnemyWispFightAction_5332C2",
+      "address": "0x005332C2",
+      "size": 64,
+      "sha256": "e57e9bea6d072fab4ce98ea3c800a9525a1b04b7c9cd05da9b87389dc43c10e1",
+      "purpose": "Outside Quest, a monster considers a WillOWisp hostile if the wisp's action stack contains Fight. PE32 file offset 0x1332C2."
     },
     {
       "name": "nox_xxx_testUnitBuffs_4FF350_call_53352D",
@@ -26024,6 +26052,13 @@
       "size": 73,
       "sha256": "b6121ba199077a638afecd8bbea32c3b962e9ada0123cc88f74c92dde1de94a3",
       "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 34 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+    },
+    {
+      "name": "populateFishTypeIndices_534B19",
+      "address": "0x00534B19",
+      "size": 33,
+      "sha256": "9ecf12d1239284181f061845f04bee5659703b7ed4b2997b4f5bd38e487ac9cf",
+      "purpose": "When the FishSmall index at 00833E74 is zero, refreshes FishBig at 00833E70, then FishSmall. PE32 file offset 0x134B19."
     },
     {
       "name": "original_native_melee_532130_complete_534B60",
@@ -36703,6 +36738,13 @@
       "purpose": "Classic builtin slot 167 points to 005160F0. PE32 file offset 0x1C3328."
     },
     {
+      "name": "scriptObjectHostilityBuiltinPointer_5C332C",
+      "address": "0x005C332C",
+      "size": 4,
+      "sha256": "063d40248b65153ed1cf677dba30c78c9c8b313d7fdc832052ce1f24308f48b0",
+      "purpose": "Classic builtin slot 168 points to 005161C0. PE32 file offset 0x1C332C."
+    },
+    {
       "name": "nox_script_IsTalking_5166A0_builtin_slot",
       "address": "0x005C3350",
       "size": 4,
@@ -37023,6 +37065,34 @@
       "size": 4,
       "sha256": "0c05e73c2748cbfd2e38c0afaf9cb594f78e14fefa3c24190ebc121d45dbee4f",
       "purpose": "Exact file-backed operand read by unchanged original melee/blocker/RNG code. Runtime BSS globals and initialized resource/type caches are not fabricated as file data."
+    },
+    {
+      "name": "fishBigTypeName_5C7708",
+      "address": "0x005C7708",
+      "size": 8,
+      "sha256": "b611ba6d4d550c4b76fee1b0a7302f138d2c016cafaab8fff15c5cea27fb24f0",
+      "purpose": "FishBig name loaded first when the FishSmall cache is zero. PE32 file offset 0x1C7708."
+    },
+    {
+      "name": "fishSmallTypeName_5C7710",
+      "address": "0x005C7710",
+      "size": 10,
+      "sha256": "86ab416710ba0e922f10b1d22d0edc80509872dd20ec87fc21aaf099ac6cf0bb",
+      "purpose": "FishSmall name loaded second, supplying the fish cache initialization gate. PE32 file offset 0x1C7710."
+    },
+    {
+      "name": "ratTypeName_5C771C",
+      "address": "0x005C771C",
+      "size": 4,
+      "sha256": "6d846432d47eafbf2fb4c7bd650c2c9b7e9a5e6cd568cff76bf5b886a24f5122",
+      "purpose": "Rat name supplied to the 00534B60 wildlife predicate. PE32 file offset 0x1C771C."
+    },
+    {
+      "name": "greenFrogTypeName_5C7720",
+      "address": "0x005C7720",
+      "size": 10,
+      "sha256": "e0789ce13e66ef2b4480ab4d9c8b9ba74ae7fe9df1c269c83dab63ceba0b0e0b",
+      "purpose": "GreenFrog name supplied to the 00534B90 wildlife predicate. PE32 file offset 0x1C7720."
     },
     {
       "name": "serverThingNumberFormats_5C8734",
@@ -39158,6 +39228,27 @@
       "size": 4,
       "sha256": "0d66bd808e9247acb560fe33efaa62ad6f11ee6f85cc4f61bd17673263de04ee",
       "purpose": "Exact binary32 speed threshold for fully executed original movement predicate534320; retained in both FPU-profile pure-predicate reference, including unordered inputs. Original source bytes are unchanged."
+    },
+    {
+      "name": "enemyPlantTypeName_5C7664",
+      "address": "0x005C7664",
+      "size": 17,
+      "sha256": "19051315230b99c7427383378d2cfbb95d3555d131a850b596f1c0e7e0de5f9c",
+      "purpose": "CarnivorousPlant name supplying the index that controls initialization of all three hostility types. PE32 file offset 0x1C7664."
+    },
+    {
+      "name": "enemyPolypTypeName_5C7678",
+      "address": "0x005C7678",
+      "size": 6,
+      "sha256": "9e853f5dbe9605100eae0f3b73a53d2d092f518f8e97e69a20a43e012ac814a0",
+      "purpose": "Polyp name supplied to the directed hostility type cache. PE32 file offset 0x1C7678."
+    },
+    {
+      "name": "enemyWispTypeName_5C7680",
+      "address": "0x005C7680",
+      "size": 10,
+      "sha256": "bfa83d99a6fcb4e25af574e1cac00a8643c1b611045cbfa351c49c5c8ab54a38",
+      "purpose": "WillOWisp name supplied to the directed hostility type cache. PE32 file offset 0x1C7680."
     },
     {
       "name": "original_monster_state_Mimic_name_534840",

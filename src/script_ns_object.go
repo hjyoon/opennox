@@ -686,34 +686,24 @@ func (obj nsObj) SetShopText(id ns4.StringID) {
 	obj.Object.SetShopText(strman.ID(id))
 }
 
-func (obj nsObj) OnEvent(ev ns4.ObjectEvent, fnc ns4.Func) {
+// setScriptMonsterCallback_516970 passes the raw callback DWORD and
+// event to the monster's script callback table. PE32 file offset 0x116970.
+func setScriptMonsterCallback_516970(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	callbackIndex := script.PopI32()
+	event := ns4.ObjectEvent(script.PopI32())
+	if monster := script.PopObject(); monster.Class().Has(object.ClassMonster) {
+		monster.UpdateDataMonster().SetScriptCallbackIndex_5169AA(event, callbackIndex)
+	}
+	return 0
+}
+
+func (obj nsObj) OnEvent(event ns4.ObjectEvent, callback ns4.Func) {
 	if !obj.Class().Has(object.ClassMonster) {
 		return
 	}
-	ind := int32(obj.s.noxScript.AsFuncIndex(fmt.Sprintf("OnEvent_%d", int(ev)), fnc))
-	ud := obj.UpdateDataMonster()
-	switch ev {
-	case ns4.EventEnemySighted: // Enemy sighted
-		ud.ScriptEnemySighted.Func = ind
-	case ns4.EventLookingForEnemy: // Looking for enemy
-		ud.ScriptLookingForEnemy.Func = ind
-	case ns4.EventDeath: // Death
-		ud.ScriptDeath.Func = ind
-	case ns4.EventChangeFocus: // Change focus
-		ud.ScriptChangeFocus.Func = ind
-	case ns4.EventIsHit: // Is hit
-		ud.ScriptIsHit.Func = ind
-	case ns4.EventRetreat: // Retreat
-		ud.ScriptRetreat.Func = ind
-	case ns4.EventCollision: // Collision
-		ud.ScriptCollision.Func = ind
-	case ns4.EventEnemyHeard: // Enemy heard
-		ud.ScriptHearEnemy.Func = ind
-	case ns4.EventEndOfWaypoint: // End of waypoint
-		ud.ScriptEndOfWaypoint.Func = ind
-	case ns4.EventLostEnemy: // Lost sight of enemy
-		ud.ScriptLostEnemy.Func = ind
-	}
+	callbackIndex := obj.s.noxScript.AsFuncIndex(fmt.Sprintf("OnEvent_%d", int(event)), callback)
+	obj.UpdateDataMonster().SetScriptCallbackIndex_5169AA(event, int32(callbackIndex))
 }
 
 type nsObjGroup struct {

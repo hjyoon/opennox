@@ -23674,6 +23674,90 @@
       "purpose": "Pops a raw DWORD into 0081B12C, which the three scripted secret wall motion handlers test for nonzero. PE32 file offset 0x116960."
     },
     {
+      "name": "setScriptMonsterCallback_516970",
+      "address": "0x00516970",
+      "size": 175,
+      "sha256": "073ed698dff0611230120a212e68d7b3ec2e6f683b953ebb2669cffb88f450b2",
+      "purpose": "Pops the function DWORD, event, and object handle, resolves the target, and requires its monster class bit. Writes the function word directly or exits for an unsupported event. PE32 file offset 0x116970."
+    },
+    {
+      "name": "SetScriptCallbackIndex_5169AA",
+      "address": "0x005169AA",
+      "size": 7,
+      "sha256": "f033bacd47274c9167f3c34c5e26861e4f25d353cf8c2024fe5f5330842226f7",
+      "purpose": "Dispatches through the eleven PE32 targets at 00516A20 for event codes 3 through 13. PE32 file offset 0x1169AA."
+    },
+    {
+      "name": "writeMonsterEnemySightedCallback_5169B1",
+      "address": "0x005169B1",
+      "size": 11,
+      "sha256": "83c4100f1f9b70c68e10e91e5f2b5e036916f30df5cda7ec674ef9dc349d14de",
+      "purpose": "Writes the function DWORD at monster update data PE32 +0x4D4. PE32 file offset 0x1169B1."
+    },
+    {
+      "name": "writeMonsterLookingForEnemyCallback_5169BC",
+      "address": "0x005169BC",
+      "size": 11,
+      "sha256": "e52e3a3efdc60654afd76bbee11ae3e0fa7bc79cac50f61cd9d3d9376a55c201",
+      "purpose": "Writes the function DWORD at monster update data PE32 +0x4CC. PE32 file offset 0x1169BC."
+    },
+    {
+      "name": "writeMonsterDeathCallback_5169C7",
+      "address": "0x005169C7",
+      "size": 11,
+      "sha256": "11078a229e6a773f0566a42173b1dc1083d7123fc826f45e27a69d733e5adf79",
+      "purpose": "Writes the function DWORD at monster update data PE32 +0x4F4. PE32 file offset 0x1169C7."
+    },
+    {
+      "name": "writeMonsterChangeFocusCallback_5169D2",
+      "address": "0x005169D2",
+      "size": 11,
+      "sha256": "1005eea5eebc4c83da585d5f5071e2407ab3dc55de7691caa397f0e01ecd51bb",
+      "purpose": "Writes the function DWORD at monster update data PE32 +0x4DC. PE32 file offset 0x1169D2."
+    },
+    {
+      "name": "writeMonsterIsHitCallback_5169DD",
+      "address": "0x005169DD",
+      "size": 11,
+      "sha256": "1d30e62a6124cdd825b1d4afd0e59e61eb5d30f44b60c9d9e8313667dcd722e2",
+      "purpose": "Writes the function DWORD at monster update data PE32 +0x4E4. PE32 file offset 0x1169DD."
+    },
+    {
+      "name": "writeMonsterRetreatCallback_5169E8",
+      "address": "0x005169E8",
+      "size": 11,
+      "sha256": "da9d2be6e81149e4d60a75ece303de93b0346edc566903d1ad271881c79168df",
+      "purpose": "Writes the function DWORD at monster update data PE32 +0x4EC. PE32 file offset 0x1169E8."
+    },
+    {
+      "name": "writeMonsterCollisionCallback_5169F3",
+      "address": "0x005169F3",
+      "size": 11,
+      "sha256": "6a0bbf76fac1a9724ae15753494fb1cd69e4ee150ac04bc4669d0a5c566d1aaf",
+      "purpose": "Writes the function DWORD at monster update data PE32 +0x4FC. PE32 file offset 0x1169F3."
+    },
+    {
+      "name": "writeMonsterEnemyHeardCallback_5169FE",
+      "address": "0x005169FE",
+      "size": 11,
+      "sha256": "8758ea1b36014c768545e69ae4a8fd2499a71489673a1e658dc867643c6a076b",
+      "purpose": "Writes the function DWORD at monster update data PE32 +0x504. PE32 file offset 0x1169FE."
+    },
+    {
+      "name": "writeMonsterEndOfWaypointCallback_516A09",
+      "address": "0x00516A09",
+      "size": 11,
+      "sha256": "62001e9fe1929572917954c3271ff5464f399e2ea65f237d9255052fb429efa8",
+      "purpose": "Writes the function DWORD at monster update data PE32 +0x50C. PE32 file offset 0x116A09."
+    },
+    {
+      "name": "writeMonsterLostEnemyCallback_516A14",
+      "address": "0x00516A14",
+      "size": 11,
+      "sha256": "f2f62dfe60c2075385d33905b2196e2166c0ee2067ba2cc658e8a302dc10909b",
+      "purpose": "Writes the function DWORD at monster update data PE32 +0x514; event 12 enters the shared return at 00516A1A. PE32 file offset 0x116A14."
+    },
+    {
       "name": "scheduleScriptObjectDecay_516A50",
       "address": "0x00516A50",
       "size": 40,
@@ -38292,6 +38376,13 @@
       "purpose": "Classic NoWallSound slot 189 points to 00516960. PE32 file offset 0x1C3380."
     },
     {
+      "name": "scriptSetCallbackBuiltinPointer_5C3384",
+      "address": "0x005C3384",
+      "size": 4,
+      "sha256": "44786128d768234032895034af3400933d94acae22defe685b08b87f0ac41527",
+      "purpose": "Classic slot 190 points to 00516970. PE32 file offset 0x1C3384."
+    },
+    {
       "name": "scriptDeleteObjectTimerBuiltinPointer_5C3388",
       "address": "0x005C3388",
       "size": 4,
@@ -41036,6 +41127,14 @@
       "sha256": "701ec9ccd94efefb22c59fd97685dd3b27e958bfe664118212219f6230421777",
       "purpose": "Four original PE32 pointers in opcode order: client packet, map start, console command and session end. PE32 file offset 0xD3850.",
       "executable_section": true
+    },
+    {
+      "name": "monsterScriptCallbackJumpTable_516A20",
+      "address": "0x00516A20",
+      "executable_section": true,
+      "size": 44,
+      "sha256": "254324750bfbc7742089c01f31163731cb3b7496f6ce54cab3d5065d7a337a38",
+      "purpose": "Contains eleven PE32 targets for the ten writable callback slots and the return for event 12. PE32 file offset 0x116A20."
     },
     {
       "name": "original_monster_pop_attacks_jump_table_5471f4",

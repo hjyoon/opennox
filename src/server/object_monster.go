@@ -191,16 +191,16 @@ type MonsterUpdateData struct {
 	LastSightTraceFrame     uint32          // PE32 +0x4BC. Stamped at 00528295 before periodic traces or after a circle scan at 005283E2.
 	PreferredEnemy          *Object         // PE32 +0x4C0. Scripted fight target given priority by 00528648.
 	IdleCallbackDelayFrames uint32          // PE32 +0x4C4. 00546873 reads the signed low word as the idle callback delay.
-	ScriptLookingForEnemy   ScriptCallback  // 306, 1224
-	ScriptEnemySighted      ScriptCallback  // 308, 1232
-	ScriptChangeFocus       ScriptCallback  // 310, 1240
-	ScriptIsHit             ScriptCallback  // 312, 1248
-	ScriptRetreat           ScriptCallback  // 314, 1256
-	ScriptDeath             ScriptCallback  // 316, 1264
-	ScriptCollision         ScriptCallback  // 318, 1272
+	ScriptLookingForEnemy   ScriptCallback  // PE32 +0x4C8. Function DWORD written at GAME.EXE 005169BC.
+	ScriptEnemySighted      ScriptCallback  // PE32 +0x4D0. Function DWORD written at GAME.EXE 005169B1.
+	ScriptChangeFocus       ScriptCallback  // PE32 +0x4D8. Function DWORD written at GAME.EXE 005169D2.
+	ScriptIsHit             ScriptCallback  // PE32 +0x4E0. Function DWORD written at GAME.EXE 005169DD.
+	ScriptRetreat           ScriptCallback  // PE32 +0x4E8. Function DWORD written at GAME.EXE 005169E8.
+	ScriptDeath             ScriptCallback  // PE32 +0x4F0. Function DWORD written at GAME.EXE 005169C7.
+	ScriptCollision         ScriptCallback  // PE32 +0x4F8. Function DWORD written at GAME.EXE 005169F3.
 	ScriptHearEnemy         ScriptCallback  // PE32 +0x500. 0050D184 dispatches the hearing callback.
-	ScriptEndOfWaypoint     ScriptCallback  // 322, 1288
-	ScriptLostEnemy         ScriptCallback  // 324, 1296
+	ScriptEndOfWaypoint     ScriptCallback  // PE32 +0x508. Function DWORD written at GAME.EXE 00516A09.
+	ScriptLostEnemy         ScriptCallback  // PE32 +0x510. Function DWORD written at GAME.EXE 00516A14.
 	Aggression              float32         // PE32 +0x518. Active value written by 005159A2.
 	ConfiguredAggression    float32         // PE32 +0x51C. Script setter 0051599A and map loader 00529107 preserve the configured value.
 	SightRange              float32         // PE32 +0x520. The guard request copies its range at 005156EF.

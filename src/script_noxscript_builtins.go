@@ -179,6 +179,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinUnknownb8:            readScriptMigrateSubclassFlag_516790,
 	asm.BuiltinUnknownb9:            readScriptMonitorSubclassFlag_516850,
 	asm.BuiltinSetHalberd:           replaceScriptHostHalberd_516890,
+	asm.BuiltinSetCallback:          setScriptMonsterCallback_516970,
 	asm.BuiltinDeleteObjectTimer:    scheduleScriptObjectDecay_516A50,
 	asm.BuiltinTrapSpells:           setScriptBomberSpells_516B40,
 	asm.BuiltinClearMessages:        clearScriptPlayerMessages_516BC0,

@@ -9,6 +9,38 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 )
 
+// SetScriptCallbackIndex_5169AA applies the monster event jump table at
+// GAME.EXE 00516A20. Each selected branch writes the callback's function
+// DWORD at ScriptCallback PE32 +0x04. Event 12 and out-of-range events
+// exit immediately. PE32 file offset 0x1169AA.
+func (update *MonsterUpdateData) SetScriptCallbackIndex_5169AA(event ns4.ObjectEvent, callbackIndex int32) {
+	if update == nil {
+		return
+	}
+	switch event {
+	case ns4.EventEnemySighted:
+		update.ScriptEnemySighted.Func = callbackIndex
+	case ns4.EventLookingForEnemy:
+		update.ScriptLookingForEnemy.Func = callbackIndex
+	case ns4.EventDeath:
+		update.ScriptDeath.Func = callbackIndex
+	case ns4.EventChangeFocus:
+		update.ScriptChangeFocus.Func = callbackIndex
+	case ns4.EventIsHit:
+		update.ScriptIsHit.Func = callbackIndex
+	case ns4.EventRetreat:
+		update.ScriptRetreat.Func = callbackIndex
+	case ns4.EventCollision:
+		update.ScriptCollision.Func = callbackIndex
+	case ns4.EventEnemyHeard:
+		update.ScriptHearEnemy.Func = callbackIndex
+	case ns4.EventEndOfWaypoint:
+		update.ScriptEndOfWaypoint.Func = callbackIndex
+	case ns4.EventLostEnemy:
+		update.ScriptLostEnemy.Func = callbackIndex
+	}
+}
+
 const scriptCallbackNameStride509120 = uintptr(128)
 
 type scriptCallbackTarget509120 struct {

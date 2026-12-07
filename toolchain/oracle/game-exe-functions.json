@@ -23093,6 +23093,13 @@
       "purpose": "the exact decoded direct rel32 call from OblivionGive that restores equipped state after respawning an Oblivion item"
     },
     {
+      "name": "setScriptObjectFrozen_516920",
+      "address": "0x00516920",
+      "size": 58,
+      "sha256": "f58709998d1f29567aa681dd8ad2bc699d79140c02d68d71af5fcc48dff59fff",
+      "purpose": "Pops the raw selector before resolving the target, uses source 1 at 004E79C0 for exact selector one, and calls forced unfreeze 004E7A60 with flag 1 for the other selectors. PE32 file offset 0x116920."
+    },
+    {
       "name": "scheduleScriptObjectDecay_516A50",
       "address": "0x00516A50",
       "size": 40,
@@ -37128,6 +37135,13 @@
       "size": 4,
       "sha256": "06c4fbe1420d7622c7f5b4a1ebebb8844821dd89c29b37e57959667e7e530532",
       "purpose": "Classic BecomeEnemy slot 183 points to 00516810. PE32 file offset 0x1C3368."
+    },
+    {
+      "name": "scriptFrozenBuiltinPointer_5C337C",
+      "address": "0x005C337C",
+      "size": 4,
+      "sha256": "cca1e8699feeea7ce5fc8dad05c3913510fe32b5065698051679839dbdc61d97",
+      "purpose": "Classic Frozen slot 188 points to 00516920. PE32 file offset 0x1C337C."
     },
     {
       "name": "scriptDeleteObjectTimerBuiltinPointer_5C3388",

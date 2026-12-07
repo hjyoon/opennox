@@ -29,7 +29,7 @@ func init() {
 	Register(asm.BuiltinDelete, deleteScriptObject_5128B0)
 	Register(asm.BuiltinPushObjectTo, nsPushTo)
 	Register(asm.BuiltinPushObject, nsPush)
-	Register(asm.BuiltinFrozen, nsFreeze)
+	Register(asm.BuiltinFrozen, setScriptObjectFrozen_516920)
 	Register(asm.BuiltinPickup, nsPickup)
 	Register(asm.BuiltinDrop, nsDrop)
 	Register(asm.BuiltinGoBackHome, nsReturn)
@@ -242,10 +242,12 @@ func nsPush(s VM) int {
 	return 0
 }
 
-func nsFreeze(s VM) int {
-	val := s.PopBool()
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.Freeze(val)
+// setScriptObjectFrozen_516920 selects the freeze path for stack word 1 and
+// the forced unfreeze path for all other words. GAME.EXE PE32 offset 0x116920.
+func setScriptObjectFrozen_516920(vm VM) int {
+	freezeWord := vm.PopU32()
+	if target := vm.PopObjectNS(); target != nil {
+		target.Freeze(freezeWord == 1)
 	}
 	return 0
 }

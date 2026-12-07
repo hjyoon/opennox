@@ -156,3 +156,31 @@ func TestClassicScriptObjectGroupLifecycleUsesRawGroupIndex(t *testing.T) {
 		})
 	}
 }
+
+func TestClassicScriptFrozenOnlyAcceptsOne(t *testing.T) {
+	world := newClassicMapTargetTestServer(t)
+	legacy.ClearScriptObjectCache_511E20()
+	t.Cleanup(legacy.ClearScriptObjectCache_511E20)
+	target := &server.Object{ScriptIDVal: 21, ObjFlags: object.FlagEnabled}
+	world.Objs.List = target
+	for _, tc := range []struct {
+		selector uint32
+		frozen   bool
+	}{
+		{1, true},
+		{2, false},
+		{1, true},
+		{0x80000001, false},
+		{1, true},
+		{0, false},
+	} {
+		runClassicMapTargetBuiltin(t, world, "Freeze", "", asm.BuiltinFrozen, 0, 21, tc.selector)
+		want := object.FlagEnabled
+		if tc.frozen {
+			want |= object.FlagNoUpdate
+		}
+		if target.ObjFlags != want {
+			t.Fatalf("Frozen selector %#x produced flags %#x, want %#x", tc.selector, target.ObjFlags, want)
+		}
+	}
+}

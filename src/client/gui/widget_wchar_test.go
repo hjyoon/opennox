@@ -102,4 +102,26 @@ func TestBitmapWidgetsKeepNativeUTF16(t *testing.T) {
 			draw.Window = nil
 		}
 	})
+
+	t.Run("button caption", func(t *testing.T) {
+		draw.Style = StylePushButton
+		draw.Window = nil
+		draw.TextColorVal = 0x80007fff
+		win := NewButtonRaw(g, nil, StatusEnabled, 8, 4, 28, 12, &draw)
+		t.Cleanup(win.Destroy)
+		for i := range win.DrawData().text {
+			win.DrawData().text[i] = 'x'
+		}
+		raw := [...]uint16{surrogate, 0, 'A', 0}
+		win.DispatchWindowMessage(AsWindowPointerEvent(EventStaticTextSetText, unsafe.Pointer(&raw[0]), 0))
+		if got := win.DrawData().text; got != [64]uint16{surrogate} {
+			t.Fatalf("button caption has unexpected units %#x", got)
+		}
+		clear(frame.Pix)
+		win.Draw()
+		// The centered six-pixel glyph starts at (19, 9) and uses the low color word.
+		if got := frame.Row(9)[24]; got != ink {
+			t.Fatalf("button caption glyph pixel = %#x, want %#x", got, ink)
+		}
+	})
 }

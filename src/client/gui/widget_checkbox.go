@@ -60,7 +60,7 @@ func checkboxMessageProc_4A92C0(win *Window, e WindowEvent) WindowEventResp {
 		win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlFocusChanged, focused, uintptr(win.ID())))
 		return RawEventResp(1)
 	case *StaticTextSetText:
-		win.DrawData().SetText(e.Str)
+		win.DrawData().setControlCaption_4A9261(e)
 		return RawEventResp(0)
 	default:
 		return RawEventResp(0)
@@ -132,6 +132,8 @@ func checkboxInputProc_4A8C00(win *Window, e WindowEvent) WindowEventResp {
 	}
 }
 
+// drawCheckboxWithoutImage_4A8EA0 draws the checkbox frame and caption.
+// GAME.EXE PE32 file offset 0x0A8EA0.
 func drawCheckboxWithoutImage_4A8EA0(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	r := g.Render()
@@ -139,7 +141,7 @@ func drawCheckboxWithoutImage_4A8EA0(win *Window, draw *WindowData) int {
 	backCl := draw.BackgroundColor()
 	pos := win.GlobalPos()
 	x, y := pos.X, pos.Y
-	if int32(*(*uint8)(unsafe.Add(unsafe.Pointer(win), 4)))&8 != 0 {
+	if win.Flags.IsEnabled() {
 		if draw.StateFlags&2 != 0 {
 			borderCl = draw.HighlightColor()
 		}
@@ -163,24 +165,22 @@ func drawCheckboxWithoutImage_4A8EA0(win *Window, draw *WindowData) int {
 			}
 		}
 	}
-	text := draw.Text()
-	textCl := draw.TextColor()
-	if textCl.Color32() == noxcolor.Transparent32RGBA5551 {
+	if draw.TextColorVal == noxcolor.Transparent32RGBA5551 {
 		return 1
 	}
-	font := draw.Font()
-	x2 := x1 + 14
-	y2 := 5 - r.FontHeight(font)/2 + y1
+	face := draw.Font()
+	labelPosition := image.Pt(x1+14, y1+5-r.FontHeight(face)/2)
 	if win.Flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
 	}
 	defer r.SetTextSmooting(false)
-	r.Data().SetTextColor(textCl)
-	pt := image.Pt(x2, y2)
-	r.DrawStringWrapped(font, text, image.Rectangle{Min: pt, Max: pt.Add(image.Pt(win.SizeVal.X, 0))})
+	r.Data().SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
+	r.DrawStringWrappedUTF16(face, draw.text[:], image.Rectangle{Min: labelPosition, Max: labelPosition.Add(image.Pt(win.SizeVal.X, 0))}, noxrender.TextPlain)
 	return 1
 }
 
+// drawCheckboxImage_4A9050 draws the checkbox sprites and caption.
+// GAME.EXE PE32 file offset 0x0A9050.
 func drawCheckboxImage_4A9050(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	r := g.Render()
@@ -189,7 +189,7 @@ func drawCheckboxImage_4A9050(win *Window, draw *WindowData) int {
 	pos := win.GlobalPos()
 	x := pos.X
 	y := pos.Y + win.SizeVal.Y/2
-	if win.Flags&8 != 0 {
+	if win.Flags.IsEnabled() {
 		if draw.StateFlags&2 != 0 {
 			overlayImage = r.Bag.AsImage(draw.HlImageHnd)
 		}
@@ -211,20 +211,16 @@ func drawCheckboxImage_4A9050(win *Window, draw *WindowData) int {
 			r.DrawImage16(overlayImage, image.Pt(x1+win.DrawData().ImgPtVal.X, y1+win.DrawData().ImgPtVal.Y))
 		}
 	}
-	text := draw.Text()
-	textCl := draw.TextColor()
-	if textCl.Color32() == noxcolor.Transparent32RGBA5551 {
+	if draw.TextColorVal == noxcolor.Transparent32RGBA5551 {
 		return 1
 	}
-	font := draw.Font()
-	x2 := x1 + 16
-	y2 := 5 - r.FontHeight(font)/2 + y1
+	face := draw.Font()
+	labelPosition := image.Pt(x1+16, y1+5-r.FontHeight(face)/2)
 	if win.Flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
 	}
 	defer r.SetTextSmooting(false)
-	pt := image.Pt(x2, y2)
-	r.Data().SetTextColor(textCl)
-	r.DrawStringWrapped(font, text, image.Rectangle{Min: pt, Max: pt.Add(image.Pt(win.SizeVal.X, 0))})
+	r.Data().SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
+	r.DrawStringWrappedUTF16(face, draw.text[:], image.Rectangle{Min: labelPosition, Max: labelPosition.Add(image.Pt(win.SizeVal.X, 0))}, noxrender.TextPlain)
 	return 1
 }

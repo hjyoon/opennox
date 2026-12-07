@@ -8,6 +8,7 @@ import (
 	noxcolor "github.com/opennox/libs/color"
 
 	"github.com/opennox/opennox/v1/client/input"
+	"github.com/opennox/opennox/v1/client/noxrender"
 )
 
 type RadioButtonData struct {
@@ -25,7 +26,7 @@ func (d *RadioButtonData) CWidgetData() unsafe.Pointer {
 func RadioButtonProcPre(win *Window, e WindowEvent) WindowEventResp {
 	switch e := e.(type) {
 	case *StaticTextSetText:
-		win.DrawData().SetText(e.Str)
+		win.DrawData().setControlCaption_4A9261(e)
 		return RawEventResp(0)
 	case WindowFocus:
 		if !e {
@@ -156,31 +157,36 @@ func radioButtonCentered(win *Window) bool {
 	return data != nil && data.CenterLabel != 0
 }
 
-func radioButtonDrawText(win *Window, draw *WindowData, imageMode bool) {
-	textCl := draw.TextColor()
-	if textCl.Color32() == noxcolor.Transparent32RGBA5551 {
-		return
-	}
+// drawRadioButtonCaption_4A88FD keeps the inline caption and its smoothing state.
+// GAME.EXE PE32 file offsets 0x0A88FD and 0x0A8AC1.
+func drawRadioButtonCaption_4A88FD(win *Window, draw *WindowData, imageMode bool) {
 	r := win.GUI().Render()
-	font := draw.Font()
-	pos := win.GlobalPos()
-	var pt image.Point
-	if radioButtonCentered(win) {
-		tw := r.GetStringSizeWrapped(font, draw.Text(), 0).X
-		pt = image.Pt(pos.X+win.SizeVal.X/2-tw/2, pos.Y+win.SizeVal.Y/2-r.FontHeight(font)/2)
-	} else if imageMode {
-		pt = image.Pt(pos.X+28, pos.Y+(win.SizeVal.Y-r.FontHeight(font))/2)
-	} else {
-		pt = image.Pt(pos.X+18, pos.Y+win.SizeVal.Y/2-r.FontHeight(font)/2)
-	}
 	if win.Flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
 	}
 	defer r.SetTextSmooting(false)
-	r.Data().SetTextColor(textCl)
-	r.DrawStringWrapped(font, draw.Text(), image.Rectangle{Min: pt, Max: pt.Add(image.Pt(win.SizeVal.X, 0))})
+	if draw.TextColorVal == noxcolor.Transparent32RGBA5551 {
+		return
+	}
+	face := draw.Font()
+	text := draw.text[:]
+	pos := win.GlobalPos()
+	fontHeight := r.FontHeight(face)
+	var labelPosition image.Point
+	if radioButtonCentered(win) {
+		width := r.GetStringSizeWrappedUTF16(face, text, 0, noxrender.TextPlain).X
+		labelPosition = image.Pt(pos.X+win.SizeVal.X/2-width/2, pos.Y+win.SizeVal.Y/2-fontHeight/2)
+	} else if imageMode {
+		labelPosition = image.Pt(pos.X+28, pos.Y+(win.SizeVal.Y-fontHeight)/2)
+	} else {
+		labelPosition = image.Pt(pos.X+18, pos.Y+win.SizeVal.Y/2-fontHeight/2)
+	}
+	r.Data().SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
+	r.DrawStringWrappedUTF16(face, text, image.Rectangle{Min: labelPosition, Max: labelPosition.Add(image.Pt(win.SizeVal.X, 0))}, noxrender.TextPlain)
 }
 
+// drawRadioButtonWithoutImage_4A8820 draws the radio box and caption.
+// GAME.EXE PE32 file offset 0x0A8820.
 func drawRadioButtonWithoutImage_4A8820(win *Window, draw *WindowData) int {
 	r := win.GUI().Render()
 	borderCl := draw.EnabledColor()
@@ -205,10 +211,12 @@ func drawRadioButtonWithoutImage_4A8820(win *Window, draw *WindowData) int {
 			r.DrawRectFilledOpaque(box.X+1, box.Y+1, 8, 8, selectedCl)
 		}
 	}
-	radioButtonDrawText(win, draw, false)
+	drawRadioButtonCaption_4A88FD(win, draw, false)
 	return 1
 }
 
+// drawRadioButtonWithImage_4A8A20 draws the radio sprites and caption.
+// GAME.EXE PE32 file offset 0x0A8A20.
 func drawRadioButtonWithImage_4A8A20(win *Window, draw *WindowData) int {
 	r := win.GUI().Render()
 	fg := r.Bag.AsImage(draw.EnImageHnd)
@@ -231,6 +239,6 @@ func drawRadioButtonWithImage_4A8A20(win *Window, draw *WindowData) int {
 	} else if fg != nil {
 		r.DrawImage16(fg, pos)
 	}
-	radioButtonDrawText(win, draw, true)
+	drawRadioButtonCaption_4A88FD(win, draw, true)
 	return 1
 }

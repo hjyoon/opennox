@@ -8113,6 +8113,111 @@
       "purpose": "the exact four NOP bytes after the character/save dispatch table and before deletion callback 004A5C70"
     },
     {
+      "name": "drawPlainButton_4A81D0",
+      "address": "0x004A81D0",
+      "size": 360,
+      "sha256": "b084e13f1707d4e07c56d11854a181194dc70428f6657fe88a8e7db0e0aa778a",
+      "purpose": "Draws the button frame and centers its caption in the window. PE32 file offset 0x0A81D0."
+    },
+    {
+      "name": "drawButtonCaption_4A826E",
+      "address": "0x004A826E",
+      "size": 189,
+      "sha256": "716ab683731be0c7e7dd581b03f37d69e4d0a28b461ac2f70ae4804f6611c3b3",
+      "purpose": "Measures the inline WCHAR caption, checks the packed text color, and clears smoothing for a nonempty plain button caption. PE32 file offset 0x0A826E."
+    },
+    {
+      "name": "drawImageButton_4A8380",
+      "address": "0x004A8380",
+      "size": 339,
+      "sha256": "d2cd71c3ab1f9e55b780394db1bc1fc447a66f3a5d4c5735962c6fc5005708cc",
+      "purpose": "Picks the button sprites and centers the caption with the same text layout as the plain button. PE32 file offset 0x0A8380."
+    },
+    {
+      "name": "drawImageButtonCaption_4A8406",
+      "address": "0x004A8406",
+      "size": 194,
+      "sha256": "82468dbb16efa794434eb8b6a9fb629c4437561d2b229c3dea24f0e8fe376221",
+      "purpose": "Passes the original inline WCHAR address and packed text color to the image button's caption renderer. PE32 file offset 0x0A8406."
+    },
+    {
+      "name": "drawPlainRadioButton_4A8820",
+      "address": "0x004A8820",
+      "size": 499,
+      "sha256": "dbe24eea7c3c8b8234c97e18ea633ac5a316694ff21b94aae91ce0ef4630f17b",
+      "purpose": "Paints radio state and draws a centered or left-aligned inline caption. PE32 file offset 0x0A8820."
+    },
+    {
+      "name": "drawRadioButtonCaption_4A88FD",
+      "address": "0x004A88FD",
+      "size": 265,
+      "sha256": "1ef0122665ec041fb156afcb4b96663747acb066c6da0276fadaa807b4090554",
+      "purpose": "Chooses caption alignment using the radio option word and clears smoothing after handling the packed visibility color. PE32 file offset 0x0A88FD."
+    },
+    {
+      "name": "drawImageRadioButton_4A8A20",
+      "address": "0x004A8A20",
+      "size": 476,
+      "sha256": "be95500ac9536e1ea625a0b3fb881951f916277956e6f1cca4216ccb8a21173e",
+      "purpose": "Draws the radio sprites before placing the inline WCHAR caption. PE32 file offset 0x0A8A20."
+    },
+    {
+      "name": "drawImageRadioButtonCaption_4A8AC1",
+      "address": "0x004A8AC1",
+      "size": 299,
+      "sha256": "3010e92aebc2a14502fa11b8bdac00ed7194fc3823eb1f26887fd3e10f190a14",
+      "purpose": "Measures an aligned inline caption or uses the original inset and then restores text smoothing. PE32 file offset 0x0A8AC1."
+    },
+    {
+      "name": "drawPlainCheckbox_4A8EA0",
+      "address": "0x004A8EA0",
+      "size": 425,
+      "sha256": "43af16d4d5a54ab7e94f90836697e8639ef483f011ed21cd1923cc9bc0bf6b7d",
+      "purpose": "Draws the check state and the inline caption at the plain checkbox inset. PE32 file offset 0x0A8EA0."
+    },
+    {
+      "name": "drawPlainCheckboxCaption_4A8FB0",
+      "address": "0x004A8FB0",
+      "size": 140,
+      "sha256": "74e36fbf39b4abe980c045a2ab2f4ef304de336be51638b50eb6eb5178ea8de9",
+      "purpose": "Draws the inline caption from the fixed record using its original text color and smoothing state. PE32 file offset 0x0A8FB0."
+    },
+    {
+      "name": "drawImageCheckbox_4A9050",
+      "address": "0x004A9050",
+      "size": 324,
+      "sha256": "dc1d5b2cd785f901329185c8be61538ee42bb427916758c356b632a7c25d087a",
+      "purpose": "Picks the checkbox sprites and their state, then places the wide caption at the image inset. PE32 file offset 0x0A9050."
+    },
+    {
+      "name": "drawImageCheckboxCaption_4A911C",
+      "address": "0x004A911C",
+      "size": 107,
+      "sha256": "d130777733b019d434b0da0220d47455bc525ee36196df91eb35a5e21f7d77c7",
+      "purpose": "Uses the inline WCHAR buffer and original packed color to draw the image checkbox caption. PE32 file offset 0x0A911C."
+    },
+    {
+      "name": "setControlCaption_4A9261",
+      "address": "0x004A9261",
+      "size": 36,
+      "sha256": "86abaedafe2e9274db456021cf232f24eab24c9b103d99cc0c73fb980db76d09",
+      "purpose": "Copies up to 63 WCHARs, zero-fills the copied region after a short source, and terminates the full button caption. PE32 file offset 0x0A9261."
+    },
+    {
+      "name": "setCheckboxCaption_4A92D1",
+      "address": "0x004A92D1",
+      "size": 36,
+      "sha256": "b16733c948ad078fc94d8dd6227c37648159d50930b92fb5544275e038c8ae75",
+      "purpose": "Handles event 0x4001 with the same bounded copy and termination in the checkbox caption. PE32 file offset 0x0A92D1."
+    },
+    {
+      "name": "setRadioButtonCaption_4A9446",
+      "address": "0x004A9446",
+      "size": 37,
+      "sha256": "ba20fe9f0f4321b9df71f849bbf3b1951b58704efa9e4fa1097c5d243bc512b9",
+      "purpose": "Handles event 0x4001 by copying and terminating the radio button's 64-word caption record. PE32 file offset 0x0A9446."
+    },
+    {
       "name": "sub_4AA650_options_dialog_cycle",
       "address": "0x004AA650",
       "size": 92,

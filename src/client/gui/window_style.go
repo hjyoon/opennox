@@ -3,6 +3,7 @@ package gui
 import (
 	"image"
 	"image/color"
+	"strings"
 	"unicode/utf16"
 	"unsafe"
 
@@ -45,7 +46,7 @@ type WindowData struct {
 	SelImageHnd  noxrender.ImageHandle // 14, 56 (92)
 	ImgPtVal     image.Point           // 15, 60 (96)
 	TextColorVal uint32                // 17, 68 (104)
-	text         [64]uint16            // 18, 72 (108)
+	text         [64]uint16            // PE32 +0x48 (Window +0x6C), inline UTF-16 caption.
 	FontPtr      unsafe.Pointer        // 50, 200 (236)
 	tooltip      [64]uint16            // 51, 204 (240)
 }
@@ -82,6 +83,20 @@ func (d *WindowData) Tooltip() string {
 
 func (d *WindowData) SetText(s string) {
 	alloc.StrCopyZero16(d.text[:], s)
+}
+
+// setControlCaption_4A9261 handles 0x4001 for buttons, checkboxes, and radio buttons.
+// GAME.EXE PE32 file offsets 0x0A9261, 0x0A92D1, and 0x0A9446.
+func (d *WindowData) setControlCaption_4A9261(event *StaticTextSetText) {
+	var length int
+	if event.fromNative {
+		limit := len(d.text) - 1
+		length = copy(d.text[:limit], alloc.String16UnitsN(event.cstr, limit))
+	} else {
+		text, _, _ := strings.Cut(event.Str, "\x00")
+		length = alloc.StrCopyZero16(d.text[:], text)
+	}
+	clear(d.text[length:])
 }
 
 func (d *WindowData) TextUTF16() *uint16 { return &d.text[0] }

@@ -34,7 +34,7 @@ func handleButtonFocusAndText_4A9250(win *Window, e WindowEvent) WindowEventResp
 		win.DrawData().Window.DispatchWindowMessage(AsWindowEvent(EventControlFocusChanged, focusWord, uintptr(win.ID())))
 		return RawEventResp(1)
 	case *StaticTextSetText:
-		win.DrawData().SetText(e.Str)
+		win.DrawData().setControlCaption_4A9261(e)
 		return RawEventResp(0)
 	default:
 		return RawEventResp(0)
@@ -129,6 +129,8 @@ func HandleButtonInput_4A7F50(win *Window, e WindowEvent) WindowEventResp {
 	}
 }
 
+// DrawButtonWithoutImage_4A81D0 draws the plain button frame and caption.
+// GAME.EXE PE32 file offset 0x0A81D0.
 func DrawButtonWithoutImage_4A81D0(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	r := g.Render()
@@ -151,26 +153,12 @@ func DrawButtonWithoutImage_4A81D0(win *Window, draw *WindowData) int {
 	if backCl.Color32() != noxcolor.Transparent32RGBA5551 {
 		r.DrawRectFilledOpaque(x+1, y+1, win.SizeVal.X-2, win.SizeVal.Y-2, backCl)
 	}
-	text := draw.Text()
-	textCl := draw.TextColor()
-	if text == "" || textCl.Color32() == noxcolor.Transparent32RGBA5551 {
-		return 1
-	}
-	x2 := x + win.SizeVal.X/2
-	y2 := y + win.SizeVal.Y/2
-	if win.Flags.Has(StatusSmoothText) {
-		r.SetTextSmooting(true)
-	}
-	defer r.SetTextSmooting(false)
-	font := draw.Font()
-	tw := r.GetStringSizeWrapped(font, text, 0).X
-	th := r.FontHeight(font)
-	pt := image.Pt(x2-tw/2, y2-th/2)
-	r.Data().SetTextColor(textCl)
-	r.DrawStringWrapped(font, text, image.Rectangle{Min: pt, Max: pt.Add(image.Pt(win.SizeVal.X, 0))})
+	drawButtonCaption_4A826E(r, win, draw, gpos)
 	return 1
 }
 
+// drawButtonWithImage_4A8380 picks the button sprites before drawing its caption.
+// GAME.EXE PE32 file offset 0x0A8380.
 func drawButtonWithImage_4A8380(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	r := g.Render()
@@ -193,22 +181,28 @@ func drawButtonWithImage_4A8380(win *Window, draw *WindowData) int {
 	if fgImg != nil {
 		r.DrawImage16(fgImg, image.Pt(x+win.DrawData().ImgPtVal.X, y+win.DrawData().ImgPtVal.Y))
 	}
-	text := draw.Text()
-	textCl := draw.TextColor()
-	if text == "" || textCl.Color32() == noxcolor.Transparent32RGBA5551 {
-		return 1
+	drawButtonCaption_4A826E(r, win, draw, pos)
+	return 1
+}
+
+// drawButtonCaption_4A826E measures and draws the inline UTF-16 caption.
+// GAME.EXE PE32 file offsets 0x0A826E and 0x0A8406.
+func drawButtonCaption_4A826E(r *noxrender.NoxRender, win *Window, draw *WindowData, position image.Point) {
+	text := draw.text[:]
+	if text[0] == 0 {
+		return
 	}
-	x += win.SizeVal.X / 2
-	y += win.SizeVal.Y / 2
 	if win.Flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
 	}
 	defer r.SetTextSmooting(false)
-	font := draw.Font()
-	tw := r.GetStringSizeWrapped(font, text, 0).X
-	th := r.FontHeight(font)
-	pt := image.Pt(x-tw/2, y-th/2)
-	r.Data().SetTextColor(textCl)
-	r.DrawStringWrapped(font, text, image.Rectangle{Min: pt, Max: pt.Add(image.Pt(win.SizeVal.X, 0))})
-	return 1
+	if draw.TextColorVal == noxcolor.Transparent32RGBA5551 {
+		return
+	}
+	face := draw.Font()
+	width := r.GetStringSizeWrappedUTF16(face, text, 0, noxrender.TextPlain).X
+	size := win.SizeVal
+	labelPosition := position.Add(image.Pt(size.X/2-width/2, size.Y/2-r.FontHeight(face)/2))
+	r.Data().SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
+	r.DrawStringWrappedUTF16(face, text, image.Rectangle{Min: labelPosition, Max: labelPosition.Add(image.Pt(size.X, 0))}, noxrender.TextPlain)
 }

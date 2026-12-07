@@ -484,8 +484,9 @@ func scrollListBoxStepRows_4A2D10(win *Window, step int) {
 	scrollListBoxApplyScroll(d, offset, true)
 }
 
-// FirstVisibleListRow_4A4800 returns row zero when the stored offset
-// reaches the end of the list. GAME.EXE PE32 file offset 0x0A4800.
+// FirstVisibleListRow_4A4800 looks for the first bottom past the scroll offset.
+// The original loop can also see the first vacant row during a deletion.
+// GAME.EXE PE32 file offset 0x0A4800.
 func FirstVisibleListRow_4A4800(list *ScrollListBoxData) int32 {
 	if list == nil {
 		return 0
@@ -496,7 +497,7 @@ func FirstVisibleListRow_4A4800(list *ScrollListBoxData) int32 {
 		return 0
 	}
 	offset := int32(int16(list.ScrollOffset))
-	for row := range rowCount {
+	for row := range min(rowCount+1, len(items)) {
 		if int32(items[row].ContentBottom) > offset {
 			return int32(row)
 		}
@@ -555,7 +556,7 @@ func insertScrollListBoxLine_4A34B8(win *Window, text string, colorIndex int) bo
 		}
 		windowState := win.ext()
 		if textOnly {
-			scrollListBoxDelete(win, 0)
+			deleteScrollListBoxRow_4A33C1(win, list, 0)
 			row = max(row-1, 0)
 		} else {
 			win.DispatchWindowMessage(AsWindowEvent(EventListTrimFirstRows, 1, 0))
@@ -687,34 +688,67 @@ func trimFirstListBoxRows_4A38D4(win *Window, list *ScrollListBoxData, trim int)
 	return true
 }
 
-func scrollListBoxDelete(win *Window, ind int) bool {
-	d := scrollListBoxData(win)
-	if d == nil || ind < 0 || ind >= int(d.ItemCount) {
-		return false
+// deleteScrollListBoxRow_4A33C1 moves later items into the deleted row and
+// updates selection indices before reflow. GAME.EXE PE32 file offset 0x0A33C1.
+func deleteScrollListBoxRow_4A33C1(win *Window, list *ScrollListBoxData, row int) {
+	items := scrollListBoxItems(list)
+	count := int(list.ItemCount)
+	if row < 0 || row >= count || count > len(items) {
+		return
 	}
-	items := scrollListBoxItems(d)
-	if scrollListBoxIsText(win) {
-		height := int(items[ind].LineHeight) + 1
-		start := int(items[ind].ContentBottom) - height
-		removed := min(max(int(d.ScrollOffset)-start, 0), height)
-		d.ScrollOffset -= uint16(removed)
+	textOnly := scrollListBoxIsText(win)
+	if textOnly {
+		height := int(items[row].LineHeight) + 1
+		top := int(items[row].ContentBottom) - height
+		removed := min(max(int(list.ScrollOffset)-top, 0), height)
+		list.ScrollOffset -= uint16(removed)
 	}
-	copy(items[ind:], items[ind+1:int(d.ItemCount)])
-	d.ItemCount--
-	d.InsertIndex = d.ItemCount
-	items[d.ItemCount] = ScrollListBoxItem{}
-	if d.MultiSelect == 0 {
-		sel := scrollListBoxSelection(win)
-		if sel == ind {
-			scrollListBoxSetSelection(win, -1)
-		} else if sel > ind {
-			scrollListBoxSetSelection(win, sel-1)
-		}
+	copy(items[row:count], items[row+1:count])
+	list.ItemCount--
+	list.InsertIndex = list.ItemCount
+	if textOnly {
+		items[list.ItemCount] = ScrollListBoxItem{}
 	} else {
-		scrollListBoxClearSelection(d, win)
+		// The viewport alignment can still use this row's old bottom.
+		items[list.ItemCount].Text[0] = 0
 	}
-	reflowScrollListBox_4A3A70(win, false)
-	return true
+	if list.MultiSelect == 0 {
+		selected := scrollListBoxSelection(win)
+		if selected == row {
+			scrollListBoxSetSelection(win, -1)
+		} else if selected > row {
+			scrollListBoxSetSelection(win, selected-1)
+		}
+	} else if textOnly {
+		scrollListBoxClearSelection(list, win)
+	} else if list.SelectedIndices != nil {
+		selected := unsafe.Slice(list.SelectedIndices, list.Capacity)
+		for position := 0; position < len(selected); {
+			selectedRow := int(int32(selected[position]))
+			if selectedRow < 0 {
+				break
+			}
+			if selectedRow == row {
+				removeListBoxSelectionEntry_4A3090(selected, position)
+				continue
+			}
+			if selectedRow > row {
+				selected[position]--
+			}
+			position++
+		}
+	}
+	reflowScrollListBox_4A3A70(win, !textOnly)
+}
+
+// clearScrollListBoxRows_4A332F zeros the row storage and selection.
+// The original reflow aligns the empty list to offset zero for every flag.
+// GAME.EXE PE32 file offset 0x0A332F.
+func clearScrollListBoxRows_4A332F(win *Window, list *ScrollListBoxData) {
+	clear(scrollListBoxItems(list))
+	list.ItemCount, list.InsertIndex = 0, 0
+	scrollListBoxClearSelection(list, win)
+	reflowScrollListBox_4A3A70(win, true)
 }
 
 // releaseScrollListBoxStorage_4A3153 frees the rows, selection array and data
@@ -854,18 +888,9 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(1)
 		}
 	case EventListDeleteItem:
-		scrollListBoxDelete(win, int(eventArg))
+		deleteScrollListBoxRow_4A33C1(win, d, int(int32(eventArg)))
 	case EventListClear:
-		items := scrollListBoxItems(d)
-		for i := range items {
-			items[i] = ScrollListBoxItem{}
-		}
-		if eventArg != 1 {
-			d.ScrollOffset = 0
-		}
-		d.ContentHeight, d.ItemCount, d.InsertIndex = 0, 0, 0
-		scrollListBoxClearSelection(d, win)
-		reflowScrollListBox_4A3A70(win, false)
+		clearScrollListBoxRows_4A332F(win, d)
 	case EventListSetInsertIndex:
 		row := int(int32(eventArg))
 		d.InsertIndex = uint16(min(max(row, 0), int(d.ItemCount)))
@@ -906,7 +931,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		rows := int(int32(eventArg))
 		if scrollListBoxIsText(win) {
 			for range min(rows, int(d.ItemCount)) {
-				scrollListBoxDelete(win, 0)
+				deleteScrollListBoxRow_4A33C1(win, d, 0)
 			}
 		} else if trimFirstListBoxRows_4A38D4(win, d, rows) {
 			return RawEventResp(1)

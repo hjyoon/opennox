@@ -133,6 +133,41 @@ func TestScrollListBoxOverwriteTrimsItsOwnRows(t *testing.T) {
 	}
 }
 
+func TestScrollListBoxDeleteKeepsSurvivingSelectionAndAlignedScroll(t *testing.T) {
+	g := New(nil)
+	t.Cleanup(g.DestroyAll)
+	list := NewScrollListBoxRaw(g, nil, StatusEnabled, 0, 0, 100, 12,
+		&WindowData{Style: StyleScrollListBox}, &ScrollListBoxData{Capacity: 4, LineHeight: 10, MultiSelect: 1})
+	if list == nil {
+		t.Fatal("list box creation failed")
+	}
+	for _, text := range []string{"one", "two", "three", "four"} {
+		AddScrollListBoxLine(list, text)
+	}
+	for _, row := range []uintptr{3, 1, 2} {
+		list.DispatchWindowMessage(AsWindowEvent(EventListToggleSelection, row, 0))
+	}
+	data := scrollListBoxData(list)
+	data.ScrollOffset = 34
+	list.DispatchWindowMessage(AsWindowEvent(EventListDeleteItem, uintptr(^uint32(0)), 0))
+	if data.ItemCount != 4 {
+		t.Fatalf("negative row argument removed an item, count = %d", data.ItemCount)
+	}
+	list.DispatchWindowMessage(AsWindowEvent(EventListDeleteItem, 1, 0))
+	selection := unsafe.Slice(data.SelectedIndices, data.Capacity)
+	if !slices.Equal(selection, []uint32{2, 1, ^uint32(0), ^uint32(0)}) {
+		t.Fatalf("selection after deleting row 1 = %v", selection)
+	}
+	if data.ItemCount != 3 || data.InsertIndex != 3 || data.ScrollOffset != 23 {
+		t.Fatalf("after deletion: count %d, insert index %d, scroll offset %d", data.ItemCount, data.InsertIndex, data.ScrollOffset)
+	}
+	data.ViewportHeight = 0
+	list.DispatchWindowMessage(AsWindowEvent(EventListClear, 1, 0))
+	if data.ItemCount != 0 || data.ContentHeight != 0 || data.ScrollOffset != 0 {
+		t.Fatalf("after clear: count %d, content height %d, scroll offset %d", data.ItemCount, data.ContentHeight, data.ScrollOffset)
+	}
+}
+
 func TestScrollListBoxReleasesStorageOnClose(t *testing.T) {
 	for _, tc := range []struct {
 		name       string

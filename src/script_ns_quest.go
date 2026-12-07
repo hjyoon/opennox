@@ -45,12 +45,17 @@ func (s noxScriptNS) JournalEntry(obj ns.Obj, msg ns.StringID, typ ns.EntryType)
 	if unit == nil {
 		return
 	}
-	entry := s.s.JournalEntryAdd427500(unit, string(msg), uint16(typ))
-	if entry != nil && journalHostObjectNS(unit) {
-		legacy.Nox_xxx_cliBuildJournalString_469BC0()
-	}
+	s.s.addPlayerJournalEntry_427500(unit, string(msg), uint16(typ))
 	if (typ & 0xB) != 0 {
 		s.s.Audio.EventObj(sound.SoundJournalEntryAdd, unit, 0, 0)
+	}
+}
+
+// addPlayerJournalEntry_427500 refreshes the local host's journal after
+// insertion, as at GAME.EXE 00427545. PE32 file offset 0x027500.
+func (s *Server) addPlayerJournalEntry_427500(unit *server.Object, message string, entryType uint16) {
+	if entry := s.JournalEntryAdd427500(unit, message, entryType); entry != nil && journalHostObjectNS(unit) {
+		legacy.Nox_xxx_cliBuildJournalString_469BC0()
 	}
 }
 

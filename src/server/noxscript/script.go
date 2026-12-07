@@ -8,7 +8,6 @@ import (
 
 	"github.com/opennox/libs/player"
 	"github.com/opennox/noxscript/ns/asm"
-	"github.com/opennox/noxscript/ns/v4"
 )
 
 func init() {
@@ -31,9 +30,6 @@ func init() {
 	Register(asm.BuiltinGetQuestStatus, nsGetQuestStatus)
 	Register(asm.BuiltinGetQuestStatusFloat, nsGetQuestStatusFloat)
 	Register(asm.BuiltinResetQuestStatus, nsResetQuestStatus)
-	Register(asm.BuiltinJournalEntry, nsJournalEntry)
-	Register(asm.BuiltinJournalDelete, nsJournalDelete)
-	Register(asm.BuiltinJournalEdit, nsJournalEdit)
 }
 
 // GAME.EXE PE32 file offset 0x112C10. The interpreter exits the current
@@ -180,28 +176,5 @@ func nsGetQuestStatusFloat(s VM) int {
 func nsResetQuestStatus(s VM) int {
 	name := s.PopString()
 	s.NoxScript().ResetQuestStatus(name)
-	return 0
-}
-
-func nsJournalEntry(s VM) int {
-	typ := ns.EntryType(s.PopI32())
-	msg := s.PopString()
-	obj := s.PopObjectNS()
-	s.NoxScript().JournalEntry(obj, msg, typ)
-	return 0
-}
-
-func nsJournalDelete(s VM) int {
-	msg := s.PopString()
-	obj := s.PopObjectNS()
-	s.NoxScript().JournalDelete(obj, msg)
-	return 0
-}
-
-func nsJournalEdit(s VM) int {
-	typ := ns.EntryType(s.PopI32())
-	msg := s.PopString()
-	obj := s.PopObjectNS()
-	s.NoxScript().JournalEdit(obj, msg, typ)
 	return 0
 }

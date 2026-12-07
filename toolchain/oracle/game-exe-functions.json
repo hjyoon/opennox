@@ -1547,6 +1547,27 @@
       "purpose": "the exact four NOP bytes separating unchecked guide-name lookup from the bounded localized creature-name helper at 00427240"
     },
     {
+      "name": "allocatePlayerJournalEntry_427490",
+      "address": "0x00427490",
+      "size": 104,
+      "sha256": "b424052251490658882dd4353ee970eef3d4b4527b961cffe69f2c5d2ccefb35",
+      "purpose": "Allocates and zeroes a PE32 journal node, copies at most 63 message bytes, stores the 16-bit entry type, and prepends it to the doubly linked journal. PE32 file offset 0x027490."
+    },
+    {
+      "name": "addPlayerJournalEntry_427500",
+      "address": "0x00427500",
+      "size": 76,
+      "sha256": "b8136794f090711318da3e68b431c5f291f4c8dd7d3dd46834872c96cbd59720",
+      "purpose": "Resolves the player from its unit update data, allocates the journal node, and refreshes the host or reports the new entry to the remote player. PE32 file offset 0x027500."
+    },
+    {
+      "name": "addJournalEntryForAllPlayers_427550",
+      "address": "0x00427550",
+      "size": 49,
+      "sha256": "5f77b071ef222ed1c9c5336972ae93eddd83f791278006a5b44b946d20ca4006",
+      "purpose": "Adds the journal entry to active player units, reading the next live player after each addition. PE32 file offset 0x027550."
+    },
+    {
       "name": "nox_xxx_journalEntryRemove_427590",
       "address": "0x00427590",
       "size": 147,
@@ -9035,6 +9056,13 @@
       "size": 64,
       "sha256": "9c488754803ffeb2fe030a70d64d528ed194e2a9e8796af892a0f2a87306ba25",
       "purpose": "encode opcode 104, the low unit code word, the speed binary32 bits, and the trailing status byte into the exact reliable eight-byte player-speed report"
+    },
+    {
+      "name": "reportJournalEntryAddition_4D9440",
+      "address": "0x004D9440",
+      "size": 95,
+      "sha256": "b227ac528b69cdc0b50114dbafae5c19245bc0ae459b97ecfab5313d2d689eb1",
+      "purpose": "Builds the 68-byte opcode 0xD5 action-one payload with the key and 16-bit entry type and queues it for the recipient. PE32 file offset 0x0D9440."
     },
     {
       "name": "clearPlayerScriptMessages_4D9760",
@@ -22734,6 +22762,13 @@
       "size": 56,
       "sha256": "0165f0ba8d131647c214baac7c0562e8f69c3f5de55d927de3468d296d8f3511",
       "purpose": "Resolves the elevator and pushes its zero-extended movement byte at update data +0x0C, or minus one for other handles. PE32 file offset 0x1154A0."
+    },
+    {
+      "name": "addScriptJournalEntry_5154E0",
+      "address": "0x005154E0",
+      "size": 111,
+      "sha256": "90083418b3ea1437af611fac0ebb1c68014827913c43b9404b2d14ff37396925",
+      "purpose": "Pops type, key slot and recipient word. Zero adds for all live players. A resolved nonzero recipient receives the entry and sound 903 if the type has any of bits 0x0B. PE32 file offset 0x1154E0."
     },
     {
       "name": "nox_script_JournalDelete_515550",
@@ -37352,6 +37387,13 @@
       "size": 4,
       "sha256": "75055b775b240130b211060d54e692a632109c561824f277db87c0154f572027",
       "purpose": "Classic builtin slot 156 points to 00515DB0. PE32 file offset 0x1C32FC."
+    },
+    {
+      "name": "scriptJournalEntryBuiltinPointer_5C3300",
+      "address": "0x005C3300",
+      "size": 4,
+      "sha256": "e455070075a040d30e00f11820a05ad28f2718c231a317bb8c2f3145d84147c1",
+      "purpose": "Classic JournalEntry slot 157 points to 005154E0. PE32 file offset 0x1C3300."
     },
     {
       "name": "nox_script_JournalDelete_515550_builtin_slot",

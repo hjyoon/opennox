@@ -122,6 +122,9 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinCastSpellLocationLocation: castScriptSpellLocationToLocation_515130,
 
 	asm.BuiltinGetElevatorStatus: readScriptElevatorState_5154A0,
+	asm.BuiltinJournalEntry:      addScriptJournalEntry_5154E0,
+	asm.BuiltinJournalDelete:     deleteScriptJournalEntry_515550,
+	asm.BuiltinJournalEdit:       editScriptJournalEntry_5155A0,
 
 	asm.BuiltinCreatureGuard:        guardScriptObject_515600,
 	asm.BuiltinCreatureGroupGuard:   guardScriptObjectGroup_515700,

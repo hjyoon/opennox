@@ -2,12 +2,13 @@ package gui
 
 import (
 	"image"
-	"image/color"
 	"runtime"
 	"strings"
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
+	noxcolor "github.com/opennox/libs/color"
+	"golang.org/x/image/font"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -37,7 +38,7 @@ const (
 type StaticTextData struct {
 	Text   *uint16 // PE32 +0x00, borrowed UTF-16 buffer.
 	Center uint32  // PE32 +0x04, center the text horizontally when nonzero.
-	Glow   uint32  // PE32 +0x08, draw the text glow when nonzero.
+	Glow   uint32  // PE32 +0x08, draw the plain label glow when nonzero.
 }
 
 func (d *StaticTextData) CWidgetData() unsafe.Pointer {
@@ -180,137 +181,143 @@ func handleStaticTextInput_489420(_ *Window, e WindowEvent) WindowEventResp {
 	return nil
 }
 
-func StaticTextDrawNoImage(win *Window, draw *WindowData) int { // nox_xxx_wndStaticDrawNoImage_488D00
+// StaticTextDrawNoImage draws a plain static text frame and its label.
+// GAME.EXE 00488D00, PE32 file offset 0x088D00.
+func StaticTextDrawNoImage(win *Window, draw *WindowData) int {
 	r := win.GUI().Render()
-	fnt := draw.Font()
-
-	wdata := (*StaticTextData)(win.WidgetData)
-	highlight := draw.EnabledColor()
-	wpos := win.GlobalPos()
-	wsz := win.Size()
-	x, y := wpos.X, wpos.Y
-	w, h := wsz.X, wsz.Y
+	defer r.SetTextSmooting(false)
 	if win.GetFlags().Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
-		defer r.SetTextSmooting(false)
 	}
-	borderColor := draw.EnabledColor()
-	var bgColor color.Color
-	if win.GetFlags().Has(StatusEnabled) {
-		if draw.StateFlags&0x2 != 0 {
-			borderColor = draw.HighlightColor()
-		}
-		bgColor = draw.BackgroundColor()
-	} else {
-		bgColor = draw.DisabledColor()
+	pos, size := win.GlobalPos(), win.Size()
+	background, border := draw.BgColorVal, draw.EnColorVal
+	if !win.GetFlags().Has(StatusEnabled) {
+		background = draw.DisColorVal
+	} else if draw.StateFlags&0x2 != 0 {
+		border = draw.HlColorVal
 	}
-	if draw.StateFlags&0x4 != 0 {
-		highlight = draw.SelectedColor()
+	if background != noxcolor.Transparent32RGBA5551 {
+		fill := noxcolor.RGBA5551(background)
+		r.Data().SetColor2(fill)
+		r.DrawRectFilledOpaque(pos.X+1, pos.Y+1, size.X-2, size.Y-2, fill)
 	}
-	if _, _, _, alpha := bgColor.RGBA(); alpha != 0 {
-		r.DrawRectFilledOpaque(x+1, y+1, w-2, h-2, bgColor)
+	if border != noxcolor.Transparent32RGBA5551 {
+		outline := noxcolor.RGBA5551(border)
+		r.Data().SetColor2(outline)
+		r.DrawBorder(pos.X, pos.Y, size.X, size.Y, outline)
 	}
-	if _, _, _, alpha := borderColor.RGBA(); alpha != 0 {
-		r.DrawBorder(x, y, w, h, borderColor)
-	}
-	text := alloc.GoString16(wdata.Text)
-	if text == "" {
+	data := (*StaticTextData)(win.WidgetData)
+	if data.Text == nil || draw.TextColorVal == noxcolor.Transparent32RGBA5551 {
 		return 1
 	}
-	if _, _, _, alpha := draw.TextColor().RGBA(); alpha != 0 {
-		r.Data().SetTextColor(draw.TextColor())
-		sz := r.GetStringSizeWrapped(fnt, text, w)
-		cy := y + (h-sz.Y)/2
-		if wdata.Center != 0 {
-			if sz.Y > r.FontHeight(fnt) {
-				dy := fnt.Metrics().CapHeight.Round()
-				for i, line := range r.SplitStringWrapped(fnt, text, w) {
-					if strings.TrimSpace(line) == "" {
-						continue
-					}
-					sz := r.GetStringSizeWrapped(fnt, line, w)
-					lx := x + (w-sz.X)/2
-					ly := cy + dy*i
-					if wdata.Glow != 0 {
-						r.Data().SetTextColor(highlight)
-						r.DrawStringWrapped(fnt, line, image.Rect(lx-1, ly-1, lx-1+w, ly-1))
-						r.DrawStringWrapped(fnt, line, image.Rect(lx+1, ly-1, lx+1+w, ly-1))
-						r.DrawStringWrapped(fnt, line, image.Rect(lx-1, ly+1, lx-1+w, ly+1))
-						r.DrawStringWrapped(fnt, line, image.Rect(lx+1, ly+1, lx+1+w, ly+1))
-						r.Data().SetTextColor(draw.TextColor())
-						r.DrawStringWrapped(fnt, line, image.Rect(lx, ly, lx+w, ly))
-					} else {
-						r.DrawStringWrapped(fnt, line, image.Rect(lx, ly, lx+w, ly))
-					}
-				}
-			} else {
-				x += (w - sz.X) / 2
-				if wdata.Glow != 0 {
-					r.Data().SetTextColor(highlight)
-					r.DrawStringWrapped(fnt, text, image.Rect(x-1, cy-1, x-1+w, cy-1))
-					r.DrawStringWrapped(fnt, text, image.Rect(x+1, cy-1, x+1+w, cy-1))
-					r.DrawStringWrapped(fnt, text, image.Rect(x-1, cy+1, x-1+w, cy+1))
-					r.DrawStringWrapped(fnt, text, image.Rect(x+1, cy+1, x+1+w, cy+1))
-					r.Data().SetTextColor(draw.TextColor())
-					r.DrawStringWrapped(fnt, text, image.Rect(x, cy, x+w, cy))
-				} else {
-					r.DrawStringWrapped(fnt, text, image.Rect(x, cy, x+w, cy))
-				}
-			}
-		} else if wdata.Glow != 0 {
-			r.Data().SetTextColor(highlight)
-			r.DrawStringWrapped(fnt, text, image.Rect(x+1, cy-1, x+1+w, cy-1))
-			r.DrawStringWrapped(fnt, text, image.Rect(x+3, cy-1, x+3+w, cy-1))
-			r.DrawStringWrapped(fnt, text, image.Rect(x+1, cy+1, x+1+w, cy+1))
-			r.DrawStringWrapped(fnt, text, image.Rect(x+3, cy+1, x+3+w, cy+1))
-			r.Data().SetTextColor(draw.TextColor())
-			r.DrawStringWrapped(fnt, text, image.Rect(x+2, cy, x+2+w, cy))
-		} else {
-			r.DrawStringWrapped(fnt, text, image.Rect(x+2, cy, x+2+w, cy))
-		}
+	face := draw.Font()
+	textColor := noxcolor.RGBA5551(draw.TextColorVal)
+	glowColor := noxcolor.RGBA5551(draw.EnColorVal)
+	if draw.StateFlags&0x4 != 0 {
+		glowColor = noxcolor.RGBA5551(draw.SelColorVal)
 	}
+	r.Data().SetTextColor(textColor)
+	text := alloc.GoString16(data.Text)
+	textSize := r.GetStringSizeWrapped(face, text, size.X)
+	// 00488E39 subtracts the truncated half of the text height.
+	pos.Y += size.Y/2 - textSize.Y/2
+	if data.Center == 0 {
+		pos.X += 2
+	} else {
+		fontHeight := r.FontHeight(face)
+		if textSize.Y > fontHeight {
+			for {
+				end := staticTextCenteredLineEnd_488F87(r, face, text, size.X, fontHeight)
+				line := text[:end]
+				lineSize := r.GetStringSizeWrapped(face, line, size.X)
+				linePos := pos.Add(image.Pt((size.X-lineSize.X)/2, 0))
+				drawStaticTextLabel(r, face, line, linePos, size.X, textColor, glowColor, data.Glow != 0)
+				if end == len(text) {
+					break
+				}
+				pos.Y += lineSize.Y + 1 // 004891B8 advances past the measured line.
+				text = text[end+1:]
+			}
+			return 1
+		}
+		pos.X += (size.X - textSize.X) / 2
+	}
+	drawStaticTextLabel(r, face, text, pos, size.X, textColor, glowColor, data.Glow != 0)
 	return 1
 }
 
+// staticTextCenteredLineEnd_488F87 tests prefixes up to a space or a newline.
+// GAME.EXE PE32 file offset 0x088F87.
+// The original temporary line address and byte capacity are at 006F7B24 and 006F7B28.
+func staticTextCenteredLineEnd_488F87(r *noxrender.NoxRender, face font.Face, text string, width, fontHeight int) int {
+	previousEnd := 0
+	for start := 0; ; {
+		end := len(text)
+		if boundary := strings.IndexAny(text[start:], " \n"); boundary >= 0 {
+			end = start + boundary
+		}
+		if r.GetStringSizeWrapped(face, text[:end], width).Y > fontHeight {
+			if previousEnd != 0 {
+				return previousEnd
+			}
+			return end
+		}
+		if end == len(text) || text[end] == '\n' {
+			return end
+		}
+		previousEnd, start = end, end+1
+	}
+}
+
+// The plain draw paths at 00488E84, 004890D8 and 004891E8 paint the same glow.
+func drawStaticTextLabel(r *noxrender.NoxRender, face font.Face, text string, pos image.Point, width int, textColor, glowColor noxcolor.Color16, glow bool) {
+	rect := image.Rectangle{Min: pos, Max: pos.Add(image.Pt(width, 0))}
+	if glow {
+		r.Data().SetTextColor(glowColor)
+		for _, offset := range [...]image.Point{{-1, -1}, {1, -1}, {-1, 1}, {1, 1}} {
+			r.DrawStringWrapped(face, text, rect.Add(offset))
+		}
+		r.Data().SetTextColor(textColor)
+	}
+	r.DrawStringWrapped(face, text, rect)
+}
+
+// StaticDrawWithImage draws the background, state overlay, and text.
+// GAME.EXE 00489550, PE32 file offset 0x089550.
 func StaticDrawWithImage(win *Window, draw *WindowData) int {
 	r := win.GUI().Render()
-
-	data := (*StaticTextData)(win.WidgetData)
-
-	wpos := win.GlobalPos()
-	wsz := win.Size()
-	fnt := draw.Font()
-	fh := r.FontHeight(fnt)
+	defer r.SetTextSmooting(false)
 	if win.GetFlags().Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
 	}
-	if bg := draw.BackgroundImage(); bg != nil {
-		r.DrawImage16(bg, wpos.Add(draw.ImagePoint()))
+	pos, size := win.GlobalPos(), win.Size()
+	// The image handles come from the draw argument, and the offsets belong to the window.
+	spritePos := pos.Add(win.DrawData().ImagePoint())
+	sprites := r.GetBag()
+	if bg := sprites.AsImage(draw.BgImageHnd); bg != nil {
+		r.DrawImage16(bg, spritePos)
 	}
-	var img *noxrender.Image
-	if win.GetFlags().Has(StatusEnabled) {
-		img = draw.EnabledImage()
-	} else {
-		img = draw.DisabledImage()
+	overlay := draw.EnImageHnd
+	if !win.GetFlags().Has(StatusEnabled) {
+		overlay = draw.DisImageHnd
 	}
-	if img != nil {
-		r.DrawImage16(img, wpos.Add(draw.ImagePoint()))
+	if img := sprites.AsImage(overlay); img != nil {
+		r.DrawImage16(img, spritePos)
 	}
-	if str := alloc.GoString16(data.Text); str != "" {
-		r.Data().SetTextColor(draw.TextColor())
-		y0 := wpos.Y + wsz.Y/2 - fh/2
+	data := (*StaticTextData)(win.WidgetData)
+	if data.Text != nil {
+		face := draw.Font()
+		text := alloc.GoString16(data.Text)
+		r.Data().SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
+		pos.Y += size.Y/2 - r.FontHeight(face)/2
 		if data.Center != 0 {
-			tsz := r.GetStringSizeWrapped(fnt, str, 0)
-			x0 := wpos.X + (wsz.X-tsz.X)/2
-			rect := image.Rect(x0, y0, x0+wsz.X, y0)
-			r.DrawStringWrapped(fnt, str, rect)
+			textWidth := r.GetStringSizeWrapped(face, text, 0).X
+			pos.X += (size.X - textWidth) / 2
 		} else {
-			x0 := wpos.X + 2
-			rect := image.Rect(x0, y0, x0+wsz.X, y0)
-			r.DrawStringWrapped(fnt, str, rect)
+			pos.X += 2
 		}
+		r.DrawStringWrapped(face, text, image.Rectangle{Min: pos, Max: pos.Add(image.Pt(size.X, 0))})
 	}
-	r.SetTextSmooting(false)
 	return 1
 }
 

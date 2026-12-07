@@ -30,5 +30,5 @@ func InitTextInputHelper_431370() int {
 }
 
 func ReleaseTextInputHelpers_431380() {
-	// GAME.EXE 00488BA0 and 004896E0 release the PE32 text-input helpers.
+	// GAME.EXE 00488BA0 releases the entry field helper, and 004896E0 frees the static text line buffer.
 }

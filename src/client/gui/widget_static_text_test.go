@@ -1,10 +1,14 @@
 package gui
 
 import (
+	"image"
 	"runtime"
+	"slices"
 	"testing"
 	"unsafe"
 
+	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/noximage"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -48,4 +52,52 @@ func TestStaticTextRetainsGoBufferWhileDisplayed(t *testing.T) {
 		t.Fatal("destroyed static text still owns its native record")
 	}
 	runtime.GC()
+}
+
+func TestStaticTextDrawKeepsOriginalCenteredLineSpacing(t *testing.T) {
+	r := listBoxTestRender(t)
+	g := New(r)
+	t.Cleanup(g.DestroyAll)
+	draw := WindowData{
+		Style:        StyleStaticText,
+		DisColorVal:  noxcolor.Transparent32RGBA5551,
+		EnColorVal:   0x8000001f,
+		TextColorVal: 0x7fff7fff,
+	}
+	draw.SetFont(r.Fonts.FontPtrByName("default"))
+	const label = "First\n\nSecond"
+	win := g.NewStaticTextRaw(nil, 0, 20, 25, 120, 52, &draw, &StaticTextData{
+		Text: alloc.InternCString16(label), Center: 1,
+	})
+	face := r.Fonts.DefaultFont()
+	pos, size := win.GlobalPos(), win.Size()
+	following := image.Pt(250, 12)
+	border, textColor := noxcolor.RGBA5551(0x001f), noxcolor.RGBA5551(0x7fff)
+
+	want := noximage.NewImage16(r.Data().RenderBounds())
+	r.SetPixBuffer(want)
+	r.DrawBorder(pos.X, pos.Y, size.X, size.Y, border)
+	r.Data().SetTextColor(textColor)
+	r.SetTextSmooting(true)
+	lineY := pos.Y + size.Y/2 - r.GetStringSizeWrapped(face, label, size.X).Y/2
+	for _, line := range []string{"First", "", "Second"} {
+		lineSize := r.GetStringSizeWrapped(face, line, size.X)
+		linePos := image.Pt(pos.X+(size.X-lineSize.X)/2, lineY)
+		r.DrawStringWrapped(face, line, image.Rectangle{Min: linePos, Max: linePos.Add(image.Pt(size.X, 0))})
+		lineY += lineSize.Y + 1
+	}
+	r.SetTextSmooting(false)
+	r.DrawString(face, "g", following)
+
+	got := noximage.NewImage16(r.Data().RenderBounds())
+	r.SetPixBuffer(got)
+	r.SetTextSmooting(true)
+	win.Draw()
+	r.DrawString(face, "g", following)
+	if r.Data().Color2() != border {
+		t.Fatalf("final primitive color = %v, want %v", r.Data().Color2(), border)
+	}
+	if !slices.Equal(got.Pix, want.Pix) {
+		t.Fatal("plain static text pixels differ from the original frame and line positions")
+	}
 }

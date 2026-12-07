@@ -4949,6 +4949,48 @@
       "purpose": "the exact PE32 language-input helper cleanup whose stored pointer is bypassed by the native-width implementation"
     },
     {
+      "name": "drawStaticTextPlain_488D00",
+      "address": "0x00488D00",
+      "size": 1477,
+      "sha256": "4469ad75749b2c41a1f5c876e143684886fbdf89452932c17c69997b4e1480fa",
+      "purpose": "Draws the plain frame, positions and paints text and glow, and clears text smoothing on exit. PE32 file offset 0x088D00."
+    },
+    {
+      "name": "drawStaticTextFrame_488D6D",
+      "address": "0x00488D6D",
+      "size": 135,
+      "sha256": "fe8ff90b00a50a0df0ca08a243f8827c8ee20060ecd205be65c0d237d64fb837",
+      "purpose": "Uses the original enabled fill, focus outline, packed transparency sentinel, and primitive color state. PE32 file offset 0x088D6D."
+    },
+    {
+      "name": "centerStaticTextBaseline_488E2B",
+      "address": "0x00488E2B",
+      "size": 16,
+      "sha256": "0dcc13783f0074d245020d4238f9f1ff38dc1c8c96d8b1dc5a7eaf12db20a33e",
+      "purpose": "Subtracts the truncated half of the measured text height from the window center. PE32 file offset 0x088E2B."
+    },
+    {
+      "name": "drawCenteredStaticTextLines_488F3A",
+      "address": "0x00488F3A",
+      "size": 670,
+      "sha256": "763dc6e5b5a40e57f7e75e7bfb790d154b03eef641d5c8789eaccef807730073",
+      "purpose": "Tests and paints centered lines individually, advancing the visible row by its measured height plus one pixel. PE32 file offset 0x088F3A."
+    },
+    {
+      "name": "staticTextCenteredLineEnd_488F87",
+      "address": "0x00488F87",
+      "size": 224,
+      "sha256": "787b360b9e697d93b9d5c78f93c9e5b1e257e1dd35e615a6c8f06cbcbe44b630",
+      "purpose": "Tests successive space-delimited prefixes, recognizes explicit newline boundaries, and retains the longest prefix that fits. PE32 file offset 0x088F87."
+    },
+    {
+      "name": "growStaticTextLineBuffer_4892D0",
+      "address": "0x004892D0",
+      "size": 40,
+      "sha256": "ec58486dbf4ed3f2b8a3262727dc2e3c4b98b6c5b7155bdf3478ca46ca4a103e",
+      "purpose": "Grows the temporary UTF-16 line buffer in the zero-filled PE32 variables at virtual addresses 006F7B24 and 006F7B28. PE32 file offset 0x0892D0."
+    },
+    {
       "name": "newStaticTextWidget_489300",
       "address": "0x00489300",
       "size": 138,
@@ -5010,6 +5052,27 @@
       "size": 194,
       "sha256": "4d92a48f6e1e28266eaeee3bbb09b06686cfc2b9694662c508187d060d70a49f",
       "purpose": "Byte selectors indexed by the original key word minus Tab, for horizontal and vertical navigation. PE32 file offset 0x089488."
+    },
+    {
+      "name": "drawStaticTextWithImage_489550",
+      "address": "0x00489550",
+      "size": 356,
+      "sha256": "886668b30bd5bf5f5aa136c42aac098a3aef4fac484bcc7d3a369dc224ef3fdd",
+      "purpose": "Draws the enabled or disabled image overlay at the window image offset, then aligns the label using the original font height. PE32 file offset 0x089550."
+    },
+    {
+      "name": "drawStaticTextImageLayers_4895BC",
+      "address": "0x004895BC",
+      "size": 83,
+      "sha256": "9d2ebc72eb05300e1a2caef1598b86d5aa3a22992765aaf40717652dcd281755",
+      "purpose": "Reads image handles from the draw argument and uses the image point stored in the window. PE32 file offset 0x0895BC."
+    },
+    {
+      "name": "releaseStaticTextLineBuffer_4896E0",
+      "address": "0x004896E0",
+      "size": 24,
+      "sha256": "ccd48de6db568cf8bb8ca9310790d768b4e52f584c0e5879fef37a3b60cebf03",
+      "purpose": "Frees the temporary UTF-16 line buffer when present during GUI helper shutdown. PE32 file offset 0x0896E0."
     },
     {
       "name": "nox_client_screenParticleDraw_489700",

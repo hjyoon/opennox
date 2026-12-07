@@ -31,7 +31,7 @@ func TestScrollListBoxMeasuresScrollbarWidth(t *testing.T) {
 			}
 			draw := WindowData{Style: StyleScrollListBox}
 			draw.SetFont(r.Fonts.FontPtrByName("default"))
-			opts := ScrollListBoxData{Capacity: 3, LineHeight: uint16(r.FontHeight(font))}
+			opts := ScrollListBoxData{Capacity: 3, LineHeight: 60}
 			wrapWidth := 141
 			if scrollbar {
 				opts.OwnsScrollbar = 1
@@ -43,7 +43,7 @@ func TestScrollListBoxMeasuresScrollbarWidth(t *testing.T) {
 			}
 			want := r.FontHeight(font)
 			if !oneLine {
-				want = max(want, r.GetStringSizeWrapped(font, text, wrapWidth).Y)
+				want = r.GetStringSizeWrapped(font, text, wrapWidth).Y
 			}
 			for i := 0; i < 3; i++ {
 				if !insertScrollListBoxLine_4A34B8(win, text, -1) {

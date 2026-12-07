@@ -124,6 +124,33 @@ func TestScrollListBoxFullSelectionHasTerminator(t *testing.T) {
 	}
 }
 
+func TestScrollListBoxAddTextKeepsNativeCodeUnits(t *testing.T) {
+	g := NewHigh(nil)
+	t.Cleanup(g.DestroyAll)
+	list := NewScrollListBoxRaw(g, nil, StatusEnabled, 0, 0, 80, 60,
+		&WindowData{Style: StyleScrollListBox}, &ScrollListBoxData{Capacity: 2, LineHeight: 10})
+	if list == nil {
+		t.Fatal("list creation failed")
+	}
+	units := [...]uint16{0xd801, 'A', 0xdfff, '\n', 0}
+	if response := list.DispatchWindowMessage(AsWindowPointerEvent(EventListAddText, unsafe.Pointer(&units[0]), ^uintptr(0))); !EventRespBool(response) {
+		t.Fatal("native add message failed")
+	}
+	items := scrollListBoxItems(scrollListBoxData(list))
+	want := [256]uint16{0xd801, 'A', 0xdfff}
+	if got := items[0].Text; got != want {
+		t.Fatalf("inserted text starts with %x, want %x", got[:5], want[:5])
+	}
+	items[1].Text[2] = 0x5e10
+	items[1].LineHeight = 0xabcd1200
+	if response := list.DispatchWindowMessage(AsWindowPointerEvent(EventListAddText, nil, ^uintptr(0))); !EventRespBool(response) {
+		t.Fatal("null-text add message failed")
+	}
+	if items[1].Text[0] != ' ' || items[1].Text[1] != 0 || items[1].Text[2] != 0x5e10 || items[1].LineHeight != 0xabcd120a {
+		t.Fatalf("null-text row starts with %x and height word %#x", items[1].Text[:3], items[1].LineHeight)
+	}
+}
+
 func TestScrollListBoxFocusForwardsNativeWord(t *testing.T) {
 	g := NewHigh(nil)
 	t.Cleanup(g.DestroyAll)

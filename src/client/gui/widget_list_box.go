@@ -657,16 +657,31 @@ func reflowScrollListBox_4A3A70(win *Window, alignToRow bool) {
 	scrollListBoxSetScroll(win, int(list.ScrollOffset))
 }
 
-// insertScrollListBoxLine_4A34B8 handles insertion and append. A full original
-// list dispatches 0x401B to its own message procedure before appending.
-// PE32 file offset 0x0A34B8. Text viewports keep their pixel scroll position.
 func insertScrollListBoxLine_4A34B8(win *Window, text string, colorIndex int) bool {
+	return insertScrollListBoxRow_4A34B8(win, &text, nil, colorIndex)
+}
+
+// insertScrollListBoxRow_4A34B8 handles insertion and append. An original list
+// at capacity dispatches 0x401B to itself before appending. Native messages
+// supply a UTF-16 pointer, while Go callers can supply a string directly.
+// GAME.EXE PE32 file offset 0x0A34B8.
+func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, colorIndex int) bool {
 	list := scrollListBoxData(win)
 	items := scrollListBoxItems(list)
 	if len(items) == 0 || int(list.ItemCount) > len(items) {
 		return false
 	}
 	textOnly := scrollListBoxIsText(win)
+	var wrappedText string
+	if textOnly {
+		wrappedText = " "
+		if goText != nil {
+			wrappedText = *goText
+		} else if source != nil {
+			wrappedText = alloc.GoString16(source)
+		}
+		wrappedText = strings.TrimSuffix(wrappedText, "\n")
+	}
 	followEnd := textOnly && list.KeepInsertedLineVisible != 0 && int(list.ScrollOffset) >= scrollListBoxMaxOffset(list)
 	row := min(int(list.InsertIndex), int(list.ItemCount))
 	if int(list.ItemCount) == len(items) {
@@ -697,13 +712,11 @@ func insertScrollListBoxLine_4A34B8(win *Window, text string, colorIndex int) bo
 	list.ItemCount++
 	list.InsertIndex = uint16(row + 1)
 	item := &items[row]
-	*item = ScrollListBoxItem{}
 	if textOnly {
-		text = strings.TrimSuffix(text, "\n")
-	}
-	written := alloc.StrCopyZero16(item.Text[:], text)
-	if !textOnly && written > 0 && item.Text[written-1] == '\n' {
-		item.Text[written-1] = 0
+		*item = ScrollListBoxItem{}
+		alloc.StrCopyZero16(item.Text[:], wrappedText)
+	} else {
+		storeInsertedListBoxText_4A3B43(item, goText, source)
 	}
 	item.TextColor = win.DrawData().TextColorVal
 	if colorIndex >= 0 && colorIndex < len(scrollListBoxColors) {
@@ -717,18 +730,18 @@ func insertScrollListBoxLine_4A34B8(win *Window, text string, colorIndex int) bo
 		}
 		if win.Flags.Has(StatusOneLine) {
 			height = r.FontHeight(win.DrawData().Font())
+		} else if textOnly {
+			height = max(height, r.GetStringSizeWrapped(win.DrawData().Font(), wrappedText, max(wrapWidth, 1)).Y)
 		} else {
-			if !textOnly {
-				text = alloc.GoString16S(item.Text[:])
-			}
-			height = max(height, r.GetStringSizeWrapped(win.DrawData().Font(), text, max(wrapWidth, 1)).Y)
+			storedText := alloc.GoString16S(item.Text[:])
+			height = r.GetStringSizeWrapped(win.DrawData().Font(), storedText, max(wrapWidth, 1)).Y
 		}
 	}
-	height = max(height, 1)
-	if !textOnly {
-		height = int(uint8(height))
+	if textOnly {
+		item.LineHeight = uint32(max(height, 1))
+	} else {
+		item.LineHeight = item.LineHeight&^0xff | uint32(uint8(height))
 	}
-	item.LineHeight = uint32(height)
 	reflowScrollListBox_4A3A70(win, !textOnly)
 	if textOnly {
 		if followEnd {
@@ -747,6 +760,26 @@ func insertScrollListBoxLine_4A34B8(win *Window, text string, colorIndex int) bo
 	}
 	shiftListBoxSelectionAfterInsert_4A3619(win, list)
 	return true
+}
+
+// storeInsertedListBoxText_4A3B43 writes a space for a null address or copies
+// and terminates the UTF-16 row before removing a trailing line feed.
+// GAME.EXE PE32 file offset 0x0A3B43.
+func storeInsertedListBoxText_4A3B43(item *ScrollListBoxItem, goText *string, source *uint16) {
+	if goText == nil && source == nil {
+		item.Text[0], item.Text[1] = ' ', 0
+		return
+	}
+	if goText != nil {
+		text, _, _ := strings.Cut(*goText, "\x00")
+		length := alloc.StrCopyZero16(item.Text[:], text)
+		clear(item.Text[length:])
+	} else {
+		replaceListBoxItemText_4A371C(item, source)
+	}
+	if length := alloc.StrLenS(item.Text[:]); length > 0 && item.Text[length-1] == '\n' {
+		item.Text[length-1] = 0
+	}
 }
 
 // shiftListBoxSelectionAfterInsert_4A3619 compares against the insertion
@@ -1014,11 +1047,8 @@ func handleListBoxWindowMessage_4A30D0(win *Window, e WindowEvent) WindowEventRe
 	case EventSliderChanged:
 		applyListBoxSliderValue_4A3663(win, d, eventDetail)
 	case EventListAddText:
-		text := " "
-		if textPointer := (*uint16)(windowEventArg1Pointer(e, eventArg)); textPointer != nil {
-			text = alloc.GoString16(textPointer)
-		}
-		if insertScrollListBoxLine_4A34B8(win, text, int(int32(eventDetail))) {
+		textAddress := (*uint16)(windowEventArg1Pointer(e, eventArg))
+		if insertScrollListBoxRow_4A34B8(win, nil, textAddress, int(int32(eventDetail))) {
 			return RawEventResp(1)
 		}
 	case EventListDeleteItem:

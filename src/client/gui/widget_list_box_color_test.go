@@ -98,9 +98,10 @@ func TestScrollListBoxDrawKeepsPerRowColors(t *testing.T) {
 				// TTF edge coverage blends glyphs with the selected background.
 				// Check each row's color family; the oracle test above separately
 				// checks every exact packed palette value.
+				rowHeight := r.FontHeight(win.DrawData().Font()) + 1
 				for row := range 3 {
 					count := 0
-					bounds := image.Rect(15, 22+row*25, 285, 44+row*25)
+					bounds := image.Rect(15, 22+row*rowHeight, 285, 20+(row+1)*rowHeight)
 					for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 						for x := bounds.Min.X; x < bounds.Max.X; x++ {
 							cl := noxcolor.RGBA5551(pix.Pix[pix.PixOffset(x, y)]).ColorNRGBA()

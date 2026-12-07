@@ -2,6 +2,8 @@
 // The hooks keep its 32-bit identifiers separate from native-width pointers.
 package noxgroupwalk
 
+import "slices"
+
 type Hooks[G comparable, I comparable] struct {
 	Kind         func(G) uint8
 	First        func(G) I
@@ -16,6 +18,10 @@ type Hooks[G comparable, I comparable] struct {
 // matching the original switch fallthrough. Next is read after each callback
 // or recursive call, so mutations made there affect the remainder of the walk.
 func Walk[G comparable, I comparable](group G, expected int32, h Hooks[G, I]) {
+	walk(group, expected, h, nil)
+}
+
+func walk[G comparable, I comparable](group G, expected int32, h Hooks[G, I], ancestors []G) {
 	var nilGroup G
 	var nilItem I
 	if group == nilGroup {
@@ -44,10 +50,13 @@ func Walk[G comparable, I comparable](group G, expected int32, h Hooks[G, I]) {
 		}
 		fallthrough
 	case 3:
+		// A wall X coordinate can resolve an ancestor. Other paths may
+		// still visit the same group independently.
+		ancestors = append(ancestors, group)
 		for it := h.First(group); it != nilItem; it = h.Next(it) {
 			first, _ := h.ItemWords(it)
-			if child := h.ResolveGroup(first); child != nilGroup {
-				Walk(child, expected, h)
+			if child := h.ResolveGroup(first); child != nilGroup && !slices.Contains(ancestors, child) {
+				walk(child, expected, h, ancestors)
 			}
 		}
 	}

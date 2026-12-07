@@ -210,6 +210,13 @@
       "purpose": "Zeros the recipient storage cursor at offset 0x800 from the start of the backing store."
     },
     {
+      "name": "markBreakableWallBrokenByID_410520",
+      "address": "0x00410520",
+      "size": 45,
+      "sha256": "4e951e0af281d6db993c9fb0e9a4c50a4d955a28b77d5f6ce0643ae0b397f0a5",
+      "purpose": "Finds the first registered breakable wall whose 16-bit replication ID matches and sets its Broken flag. PE32 file offset 0x010520."
+    },
+    {
       "name": "sub_410550",
       "address": "0x00410550",
       "size": 46,
@@ -18333,6 +18340,13 @@
       "purpose": "walk a PE32 map group by expected member kind, invoke a void callback for resolved members, and recurse through subgroup IDs including the wall-case fallthrough"
     },
     {
+      "name": "visitScriptGroupWalls_50271D",
+      "address": "0x0050271D",
+      "size": 97,
+      "sha256": "6d2e9a0d7db626e074b90d2200a3a81e8dbc26be08bcfd6f7f7b88c178bd3749",
+      "purpose": "Visits the wall group's grid members in list order, reloads the list, and follows their X words as possible nested group IDs. Composite groups enter the same second loop. PE32 file offset 0x10271D."
+    },
+    {
       "name": "nox_server_scriptExecuteFnForEachGroupObj_502670_jump_table_alignment",
       "address": "0x0050277E",
       "size": 2,
@@ -21546,6 +21560,13 @@
       "purpose": "Starts opening unless the secret wall is already open or opening, and requests its tile sound at the wall center when 0081B12C is zero. PE32 file offset 0x111F80."
     },
     {
+      "name": "openScriptWallGroup_512010",
+      "address": "0x00512010",
+      "size": 35,
+      "sha256": "3cc9e222a7efe481f2bcf7a8b7f3f1a98a13076f78d1759e62e3c5b18753b190",
+      "purpose": "Pops a group index and visits walls using the opening callback at 00511F80. PE32 file offset 0x112010."
+    },
+    {
       "name": "closeScriptWall_512040",
       "address": "0x00512040",
       "size": 44,
@@ -21560,6 +21581,13 @@
       "purpose": "Starts closing unless the secret wall is already closed or closing, and requests its tile sound at the wall center when 0081B12C is zero. PE32 file offset 0x112070."
     },
     {
+      "name": "closeScriptWallGroup_512100",
+      "address": "0x00512100",
+      "size": 35,
+      "sha256": "ca5eaed18ee62812708aea18d1c5015b85d4a90f822875f4a83b8041f2554ca0",
+      "purpose": "Pops a group index and visits walls using the closing callback at 00512070. PE32 file offset 0x112100."
+    },
+    {
       "name": "toggleScriptWall_512130",
       "address": "0x00512130",
       "size": 44,
@@ -21572,6 +21600,34 @@
       "size": 246,
       "sha256": "a63ddc34d2f2d9363db5563ebe269ae2e1242691b73e07190d3a12b8668fb16a",
       "purpose": "Starts opening for closed and closing secret walls and starts closing otherwise. Either branch requests the matching tile sound when 0081B12C is zero. PE32 file offset 0x112160."
+    },
+    {
+      "name": "toggleScriptWallGroup_512260",
+      "address": "0x00512260",
+      "size": 35,
+      "sha256": "3e89f2b40847c3da076de94aae36541a2fb6dcf21b98341ef34f867f9745bc2f",
+      "purpose": "Pops a group index and visits walls using the motion toggle callback at 00512160. PE32 file offset 0x112260."
+    },
+    {
+      "name": "breakScriptWall_512290",
+      "address": "0x00512290",
+      "size": 44,
+      "sha256": "979de99ae2896aeab0d92863d86dc2f930a1196ccbf1fed18b71d9843ae59f41",
+      "purpose": "Resolves a packed signed-X and unsigned-Y wall handle and calls the break callback for the returned tile. PE32 file offset 0x112290."
+    },
+    {
+      "name": "breakScriptWallTile_5122C0",
+      "address": "0x005122C0",
+      "size": 39,
+      "sha256": "bb0981e652a0d513664aa7cdf4766afe6990440c17644ee8c54db28d94efd023",
+      "purpose": "Zero-extends the tile's live grid bytes at PE32 +0x05 and +0x06 and sends that cell to the breakable wall destruction service. PE32 file offset 0x1122C0."
+    },
+    {
+      "name": "breakScriptWallGroup_5122F0",
+      "address": "0x005122F0",
+      "size": 35,
+      "sha256": "ee12da38ec8bf40a3c025ac2bc246b54332f2b97507336f9645319dda5724b60",
+      "purpose": "Pops a group index and visits walls using the break callback at 005122C0. PE32 file offset 0x1122F0."
     },
     {
       "name": "nsSecondTimer_512320",
@@ -26444,6 +26500,13 @@
       "size": 47,
       "sha256": "c9d15d0ca8669ddfe8c10f525bba732cb74044e1325e1adba4f0c5a7032bc4ae",
       "purpose": "Unchanged complete original byte interval entered in3664 melee inputs per FPU profile; 29 interval bytes execute. Original stack, RNG, blocker, morph and predicates run without substituted results. Declared world/publication/audio/attack/action services and initialized type caches do not certify all transitive branches or overall port completion."
+    },
+    {
+      "name": "destroyBreakableWall_534DA0",
+      "address": "0x00534DA0",
+      "size": 535,
+      "sha256": "a85fc81a4ce176fe16cbc103a5def699d898c74dccbb81edbb9563a49691ccaf",
+      "purpose": "Looks up the wall, checks breakability, clears its health, and emits break sound and smoke before the debris decision and a magic-wall removal or ordinary break report. PE32 file offset 0x134DA0."
     },
     {
       "name": "parseTypeExperience_535970",
@@ -36458,6 +36521,13 @@
       "purpose": "Classic WallOpen slot 1 points to 00511F50. PE32 file offset 0x1C3090."
     },
     {
+      "name": "scriptWallGroupOpenBuiltinPointer_5C3094",
+      "address": "0x005C3094",
+      "size": 4,
+      "sha256": "386bad5a1223f46598726d70f69f6a41c9d645a6017b41ae2368787c2a9eb6be",
+      "purpose": "Classic WallGroupOpen slot 2 points to 00512010. PE32 file offset 0x1C3094."
+    },
+    {
       "name": "scriptWallCloseBuiltinPointer_5C3098",
       "address": "0x005C3098",
       "size": 4,
@@ -36465,11 +36535,39 @@
       "purpose": "Classic WallClose slot 3 points to 00512040. PE32 file offset 0x1C3098."
     },
     {
+      "name": "scriptWallGroupCloseBuiltinPointer_5C309C",
+      "address": "0x005C309C",
+      "size": 4,
+      "sha256": "3a744149e7f65f3d271a77180c2809b1be9f0bf69d872b4c09da2bed95ae47c4",
+      "purpose": "Classic WallGroupClose slot 4 points to 00512100. PE32 file offset 0x1C309C."
+    },
+    {
       "name": "scriptWallToggleBuiltinPointer_5C30A0",
       "address": "0x005C30A0",
       "size": 4,
       "sha256": "5020294e82f86b7d313a595f2e7113999a8ff9d69fa4ac18c6b35c4974316847",
       "purpose": "Classic WallToggle slot 5 points to 00512130. PE32 file offset 0x1C30A0."
+    },
+    {
+      "name": "scriptWallGroupToggleBuiltinPointer_5C30A4",
+      "address": "0x005C30A4",
+      "size": 4,
+      "sha256": "0351bf16d66d5db6fe594353ec244434e0cd693b609c4745251ad4ac678f5785",
+      "purpose": "Classic WallGroupToggle slot 6 points to 00512260. PE32 file offset 0x1C30A4."
+    },
+    {
+      "name": "scriptWallBreakBuiltinPointer_5C30A8",
+      "address": "0x005C30A8",
+      "size": 4,
+      "sha256": "3a09344fb4ea906a0a79e27e31f0f3d17deba1b4a8a63955ef69b0d4d75c4496",
+      "purpose": "Classic WallBreak slot 7 points to 00512290. PE32 file offset 0x1C30A8."
+    },
+    {
+      "name": "scriptWallGroupBreakBuiltinPointer_5C30AC",
+      "address": "0x005C30AC",
+      "size": 4,
+      "sha256": "4d809435f73c191d3cb8501e0f8d4f893b2fcd6ff785ecba9cc3f800cfda89b5",
+      "purpose": "Classic WallGroupBreak slot 8 points to 005122F0. PE32 file offset 0x1C30AC."
     },
     {
       "name": "scriptBuiltinSecondTimer_5C30B0",

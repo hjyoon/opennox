@@ -190,7 +190,8 @@ func (w *Wall) toggleScriptedSecretWall_512160() {
 	}
 }
 
-// Destroy (break) the wall.
+// Destroy forwards the wall's live grid bytes (PE32 +0x05 and +0x06) to
+// the break service, as at GAME.EXE 005122C0, PE32 file offset 0x1122C0.
 func (w *Wall) Destroy() {
 	w.Server().destroyBreakableWall_534DA0(w.GridPos())
 }

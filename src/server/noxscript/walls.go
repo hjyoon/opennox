@@ -15,13 +15,9 @@ func init() {
 	Register(asm.BuiltinWallOpen, openScriptWall_511F50)
 	Register(asm.BuiltinWallClose, closeScriptWall_512040)
 	Register(asm.BuiltinWallToggle, toggleScriptWall_512130)
-	Register(asm.BuiltinWallBreak, nsWallBreak)
+	Register(asm.BuiltinWallBreak, breakScriptWall_512290)
 
 	Register(asm.BuiltinWallGroup, lookupWallGroupHandle_5149E0)
-	Register(asm.BuiltinWallGroupOpen, WallGroupOpen)
-	Register(asm.BuiltinWallGroupClose, WallGroupClose)
-	Register(asm.BuiltinWallGroupToggle, WallGroupToggle)
-	Register(asm.BuiltinWallGroupBreak, WallGroupBreak)
 }
 
 // popScriptWall sign-extends X and zero-extends Y from the packed word,
@@ -85,8 +81,9 @@ func toggleScriptWall_512130(vm VM) int {
 	return 0
 }
 
-func nsWallBreak(s VM) int {
-	if w := popScriptWall(s); w != nil {
+// GAME.EXE PE32 file offset 0x112290. Uses the break callback at 005122C0.
+func breakScriptWall_512290(vm VM) int {
+	if w := popScriptWall(vm); w != nil {
 		w.Destroy()
 	}
 	return 0

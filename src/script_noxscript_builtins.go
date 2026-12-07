@@ -51,6 +51,10 @@ func (s *noxScript) callBuiltinNative(builtinIndex asm.Builtin) error {
 }
 
 var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
+	asm.BuiltinWallGroupOpen:        openScriptWallGroup_512010,
+	asm.BuiltinWallGroupClose:       closeScriptWallGroup_512100,
+	asm.BuiltinWallGroupToggle:      toggleScriptWallGroup_512260,
+	asm.BuiltinWallGroupBreak:       breakScriptWallGroup_5122F0,
 	asm.BuiltinSecondTimer:          nsSecondTimer_512320,
 	asm.BuiltinFrameTimer:           nsFrameTimer_512350,
 	asm.BuiltinMove:                 moveScriptObjectToWaypoint_512370,

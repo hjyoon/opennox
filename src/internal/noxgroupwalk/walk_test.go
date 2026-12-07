@@ -81,3 +81,18 @@ func TestWalkSkipsNilUnknownAndMismatched(t *testing.T) {
 		t.Fatalf("unexpected visits: %v", got)
 	}
 }
+
+func TestWalkSkipsWallGroupCycleAndVisitsSharedChildren(t *testing.T) {
+	root := &testGroup{kind: 2, list: &testItem{first: 70, next: &testItem{
+		first: 2, next: &testItem{first: 2},
+	}}}
+	child := &testGroup{kind: 2, list: &testItem{first: 99}}
+	var got []uint32
+	h := testHooks(map[uint32]*testGroup{70: root, 2: child}, &got)
+	h.Visit = func(_ uint8, x, _ uint32) { got = append(got, x) }
+	Walk(root, 2, h)
+	want := []uint32{70, 2, 2, 99, 99}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("wall visits = %v, want %v", got, want)
+	}
+}

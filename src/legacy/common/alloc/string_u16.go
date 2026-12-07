@@ -56,6 +56,11 @@ func String16Units(p *uint16) []uint16 {
 	return unsafe.Slice(p, StrLen(p))
 }
 
+// String16UnitsN views at most max code units from a native wide string.
+func String16UnitsN(p *uint16, max int) []uint16 {
+	return unsafe.Slice(p, StrLenN(p, max))
+}
+
 // GoString16 is similar to GoString, but accepts a UTF16 string (*wchar_t).
 func GoString16(p *uint16) string {
 	return string(utf16.Decode(String16Units(p)))

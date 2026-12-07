@@ -5180,6 +5180,20 @@
       "purpose": "the exact PE32 entry-field constructor used as the comparison anchor for native-width text input and the Quit dialog"
     },
     {
+      "name": "getEntryFieldData_4887E6",
+      "address": "0x004887E6",
+      "size": 6,
+      "sha256": "70221a1a60b8f6081c4c7e8583bd93ff75f4869feac10af3457ef034ca191b26",
+      "purpose": "Returns the native edit data pointer for control message 401Dh. PE32 file offset 0x0887E6."
+    },
+    {
+      "name": "replaceEntryFieldText_4887EC",
+      "address": "0x004887EC",
+      "size": 62,
+      "sha256": "3e792ff215b13e6803c41f75347cf02ebdec2d9265f515b0ac4fcb5215a6a6d8",
+      "purpose": "Copies at most 255 WCHARs into the committed block for message 401Eh. Terminates the block, writes its 16-bit length, and clears the composition start and length. PE32 file offset 0x0887EC."
+    },
+    {
       "name": "sub_488B60",
       "address": "0x00488B60",
       "size": 64,

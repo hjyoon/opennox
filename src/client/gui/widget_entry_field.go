@@ -28,6 +28,8 @@ type EntryFieldData struct {
 	TextLengths           uint32      // PE32 +0x41C. Committed UTF-16 length in the low word, composition length in the high word.
 }
 
+const entryFieldTextBlockUnits = 256
+
 func (d *EntryFieldData) CWidgetData() unsafe.Pointer {
 	return unsafe.Pointer(d)
 }
@@ -78,6 +80,21 @@ func EntryFieldValue(win *Window) string {
 
 func SetEntryFieldValue(win *Window, text string) {
 	entryFieldSetText(entryFieldData(win), text)
+}
+
+// ReplaceEntryFieldText_4887EC handles the native 0x401E buffer replacement.
+// GAME.EXE PE32 file offset 0x0887EC.
+func ReplaceEntryFieldText_4887EC(win *Window, text *uint16) {
+	data := entryFieldData(win)
+	if data == nil {
+		return
+	}
+	units := alloc.String16UnitsN(text, entryFieldTextBlockUnits-1)
+	committed := data.Text[:entryFieldTextBlockUnits]
+	count := copy(committed, units)
+	clear(committed[count:])
+	data.Text[entryFieldTextBlockUnits] = 0
+	data.TextLengths = uint32(count)
 }
 
 func entryFieldLen(d *EntryFieldData) int {
@@ -177,7 +194,7 @@ func EntryFieldProcPre(win *Window, ev WindowEvent) WindowEventResp {
 	case EventEntryGetData:
 		return RawEventResp(uintptr(win.WidgetData))
 	case EventEntrySetText:
-		entryFieldSetText(d, alloc.GoString16((*uint16)(windowEventArg1Pointer(ev, textWord))))
+		ReplaceEntryFieldText_4887EC(win, (*uint16)(windowEventArg1Pointer(ev, textWord)))
 	}
 	return RawEventResp(0)
 }

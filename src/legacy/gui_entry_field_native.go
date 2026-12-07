@@ -141,23 +141,7 @@ func nox_xxx_wndEditProcPre_488710(native *nox_window, event C.uint, arg1Word, a
 	case gui.EventEntryGetData:
 		return C.uintptr_t(uintptr(win.WidgetData))
 	case gui.EventEntrySetText:
-		if data != nil {
-			n := 0
-			if arg1Word != 0 {
-				src := unsafe.Pointer(uintptr(arg1Word))
-				for n < 255 {
-					unit := *(*uint16)(unsafe.Add(src, 2*n))
-					if unit == 0 {
-						break
-					}
-					data.Text[n] = unit
-					n++
-				}
-			}
-			data.Text[n] = 0
-			data.Text[256] = 0
-			data.TextLengths = uint32(n)
-		}
+		gui.ReplaceEntryFieldText_4887EC(win, (*uint16)(unsafe.Pointer(uintptr(arg1Word))))
 	}
 	return 0
 }

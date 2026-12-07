@@ -944,12 +944,27 @@ func TestEntryFieldNativeSetAndGet(t *testing.T) {
 		t.Fatal("NewEntryFieldRaw returned nil")
 	}
 	str := alloc.InternCString16("abcdefghi")
-	win.DispatchWindowMessage(AsWindowEvent(0x401E, uintptr(unsafe.Pointer(str)), 0))
+	win.DispatchWindowMessage(AsWindowEvent(EventEntrySetText, uintptr(unsafe.Pointer(str)), 0))
 	d := entryFieldData(win)
-	if got := alloc.GoString16(&d.Text[0]); got != "abcdefg" {
-		t.Fatalf("entry text = %q, want %q", got, "abcdefg")
+	if got := alloc.GoString16(&d.Text[0]); got != "abcdefghi" {
+		t.Fatalf("native entry text = %q, want %q", got, "abcdefghi")
 	}
-	if got := EventRespPtr(win.DispatchWindowMessage(AsWindowEvent(0x401D, 0, 0))); got != win.WidgetData {
+	d.Text[256], d.Text[257], d.TextLengths = 0x41, 0x42, 2<<16|9
+	isolated, free := alloc.New([2]uint16{})
+	defer free()
+	*isolated = [2]uint16{0xd83d, 0}
+	win.DispatchWindowMessage(AsWindowEvent(EventEntrySetText, uintptr(unsafe.Pointer(isolated)), 0))
+	if d.Text[0] != 0xd83d || d.Text[1] != 0 || d.Text[2] != 0 {
+		t.Fatalf("native entry replaced code units with %#x", d.Text[:3])
+	}
+	if d.TextLengths != 1 || d.Text[256] != 0 || d.Text[257] != 0x42 {
+		t.Fatalf("native entry lengths = %#x, composition = %#x", d.TextLengths, d.Text[256:258])
+	}
+	SetEntryFieldValue(win, "abcdefghi")
+	if got := EntryFieldValue(win); got != "abcdefg" {
+		t.Fatalf("programmatic Go entry text = %q, want %q", got, "abcdefg")
+	}
+	if got := EventRespPtr(win.DispatchWindowMessage(AsWindowEvent(EventEntryGetData, 0, 0))); got != win.WidgetData {
 		t.Fatalf("entry data pointer = %p, want %p", got, win.WidgetData)
 	}
 	win.Destroy()

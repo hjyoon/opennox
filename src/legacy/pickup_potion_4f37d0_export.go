@@ -9,25 +9,25 @@ import "github.com/opennox/opennox/v1/server"
 
 func pickupPotionExportCall4F37D0(
 	owner, potion *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
 	return int32(C.nox_xxx_pickupPotion_4F37D0(
 		asObjectC(owner),
 		asObjectC(potion),
-		C.int32_t(arg3),
-		C.int32_t(arg4),
+		C.int32_t(reportPickup),
+		C.int32_t(reportEquip),
 	))
 }
 
 //export nox_xxx_pickupPotion_4F37D0
 func nox_xxx_pickupPotion_4F37D0(
 	owner, potion *C.nox_object_t,
-	arg3, arg4 C.int32_t,
+	reportPickup, reportEquip C.int32_t,
 ) C.int32_t {
 	return C.int32_t(pickupPotionCall4F37D0(
 		asObjectS((*nox_object_t)(owner)),
 		asObjectS((*nox_object_t)(potion)),
-		int32(arg3),
-		int32(arg4),
+		int32(reportPickup),
+		int32(reportEquip),
 	))
 }

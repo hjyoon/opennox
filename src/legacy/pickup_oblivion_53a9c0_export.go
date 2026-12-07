@@ -9,25 +9,25 @@ import "github.com/opennox/opennox/v1/server"
 
 func pickupOblivionExportCall53A9C0(
 	owner, item *server.Object,
-	arg3, arg4 int32,
+	reportPickup, reportEquip int32,
 ) int32 {
 	return int32(C.nox_xxx_sendMsgOblivionPickup_53A9C0(
 		asObjectC(owner),
 		asObjectC(item),
-		C.int(arg3),
-		C.int(arg4),
+		C.int(reportPickup),
+		C.int(reportEquip),
 	))
 }
 
 //export nox_xxx_sendMsgOblivionPickup_53A9C0
 func nox_xxx_sendMsgOblivionPickup_53A9C0(
 	owner, item *C.nox_object_t,
-	arg3, arg4 C.int,
+	reportPickup, reportEquip C.int,
 ) C.int {
 	return C.int(pickupOblivionCall53A9C0(
 		asObjectS((*nox_object_t)(owner)),
 		asObjectS((*nox_object_t)(item)),
-		int32(arg3),
-		int32(arg4),
+		int32(reportPickup),
+		int32(reportEquip),
 	))
 }

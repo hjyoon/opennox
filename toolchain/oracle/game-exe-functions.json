@@ -16800,6 +16800,13 @@
       "purpose": "the inventory server placement entry through the byte before its independently sealed default-pickup call, preserving every owner/item/capacity/flag/type/class gate, cached pickup callback selection, arg4-before-arg3 loads, and exact callback result"
     },
     {
+      "name": "forwardPickupAndEquipReportFlags_4F3756",
+      "address": "0x004F3756",
+      "size": 33,
+      "sha256": "4bbcafef53a21fb8316693fde3d52a68736d58628b6a2f52122c4c086b9bd912",
+      "purpose": "Loads both report DWORDs from the original stack and forwards owner, item, pickup reporting and equip reporting to the registered or default pickup callback. PE32 file offset 0x0F3756."
+    },
+    {
       "name": "nox_xxx_pickupDefault_4F31E0_call_4F3772",
       "address": "0x004F3772",
       "size": 5,

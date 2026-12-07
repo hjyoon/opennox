@@ -73,7 +73,7 @@ var (
 func init() {
 	configBoolPtr("network.xwis.register", "NOX_XWIS", true, &useXWIS)
 	configStrPtr("server.maps.default_chat", "NOX_CHAT_MAP", "so_lod", &defaultChatMap)
-	gui.RegisterState(client.StateMovies, "Movies", nox_game_rollLogoAndStart_4AB1F0)
+	gui.RegisterState(client.StateMovies, "Movies", playWestwoodLogoAtStartup_4AB1F0)
 	gui.RegisterState(client.StateMainMenu, "MainMenu", showMainMenu_4A1C00)
 	gui.RegisterState(client.StateCharSelect, "CharSelect", func() bool {
 		legacy.SetCharacterSelectionExtraPop_4A7A70(1)
@@ -231,62 +231,63 @@ func showEndingBriefing_578C60() {
 	}
 }
 
-func nox_game_rollLogoAndStart_4AB1F0() bool {
+const (
+	startupNoxLogoFilename_5B14D0      = "NoxLogo.vqa"
+	startupIntroFilename_5B14DC        = "Intro.vqa"
+	startupWestwoodLogoFilename_5B14E8 = "WWLogo.vqa"
+)
+
+// playWestwoodLogoAtStartup_4AB1F0 removes the movie startup state and
+// starts the logo chain. GAME.EXE PE32 file offset 0x0AB1F0.
+func playWestwoodLogoAtStartup_4AB1F0() bool {
 	if isServer || isServerQuest {
 		// FIXME: switch to server state directly
 		return startServer()
 	}
 	noxClient.GamePopState()
-	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
-		nox_game_rollIntroAndStart_4AB170()
-		return true
-	}
-	path, ok := findMovieFile_4CB230("wwlogo.vqa")
-	if !ok {
-		nox_game_rollIntroAndStart_4AB170()
-		return true
-	}
-	queueMovieFile_4B0300(path)
-	setMovieCompletionCallback_4B0640(nox_game_rollIntroAndStart_4AB170)
-	if err := noxClient.DrawGeneral(false); err != nil {
-		videoLog.Println(err)
+	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) ||
+		!playStartupMovie(startupWestwoodLogoFilename_5B14E8, false, playIntroAtStartup_4AB170) {
+		playIntroAtStartup_4AB170()
 	}
 	return true
 }
 
-func nox_game_rollIntroAndStart_4AB170() {
-	if getCampaignProgressFlags_578DF0()&campaignIntroMoviesSeen != 0 || noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
-		nox_game_rollNoxLogoAndStart_4AB0F0()
+// playIntroAtStartup_4AB170 marks the intro as seen after its playback and
+// completion callback return. GAME.EXE PE32 file offset 0x0AB170.
+func playIntroAtStartup_4AB170() {
+	if getCampaignProgressFlags_578DF0()&campaignIntroMoviesSeen != 0 ||
+		noxflags.HasGame(noxflags.GameWOLDirectLaunch) ||
+		!playStartupMovie(startupIntroFilename_5B14DC, true, playNoxLogoAtStartup_4AB0F0) {
+		playNoxLogoAtStartup_4AB0F0()
 		return
-	}
-	path, ok := findMovieFile_4CB230("intro.vqa")
-	if !ok {
-		nox_game_rollNoxLogoAndStart_4AB0F0()
-		return
-	}
-	queueMovieFile_4B0300(path)
-	setMovieCompletionCallback_4B0640(nox_game_rollNoxLogoAndStart_4AB0F0)
-	if err := noxClient.DrawGeneral(true); err != nil {
-		videoLog.Println(err)
 	}
 	setCampaignProgressFlags_578DE0(getCampaignProgressFlags_578DF0() | campaignIntroMoviesSeen)
 }
 
-func nox_game_rollNoxLogoAndStart_4AB0F0() {
-	if noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
-		nox_game_showLegal_4CC4E0()
+// playNoxLogoAtStartup_4AB0F0 opens the legal splash directly when playback
+// is skipped or the logo file is absent. GAME.EXE PE32 file offset 0x0AB0F0.
+func playNoxLogoAtStartup_4AB0F0() {
+	if !noxflags.HasGame(noxflags.GameWOLDirectLaunch) &&
+		playStartupMovie(startupNoxLogoFilename_5B14D0, false, func() { showLegalSplash_4CC4E0() }) {
 		return
 	}
-	path, ok := findMovieFile_4CB230("noxlogo.vqa")
+	if !showLegalSplash_4CC4E0() {
+		nox_xxx_setContinueMenuOrHost_43DDD0(0)
+		menuShellActive_69B5B0 = 0
+	}
+}
+
+func playStartupMovie(filename string, escapeOnly bool, onComplete func()) bool {
+	path, ok := findMovieFile_4CB230(filename)
 	if !ok {
-		nox_game_showLegal_4CC4E0()
-		return
+		return false
 	}
 	queueMovieFile_4B0300(path)
-	setMovieCompletionCallback_4B0640(nox_game_showLegal_4CC4E0)
-	if err := noxClient.DrawGeneral(false); err != nil {
+	setMovieCompletionCallback_4B0640(onComplete)
+	if err := noxClient.DrawGeneral(escapeOnly); err != nil {
 		videoLog.Println(err)
 	}
+	return true
 }
 
 func nox_xxx_parseGamedataBinPre_4D1630() int {

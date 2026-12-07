@@ -7210,6 +7210,27 @@
       "purpose": "the exact decoded direct rel32 call from the first PE32 options callback to the options dialog-cycle routine"
     },
     {
+      "name": "playNoxLogoAtStartup_4AB0F0",
+      "address": "0x004AB0F0",
+      "size": 127,
+      "sha256": "081759ed55fe412d09b492dad129508b1f307a7b4f6b7a7f6f2308ff96277fe5",
+      "purpose": "Plays NoxLogo.vqa with the legal splash callback, or opens the splash directly. A failed direct open clears the menu or host continuation and shell-active words. PE32 file offset 0x0AB0F0."
+    },
+    {
+      "name": "playIntroAtStartup_4AB170",
+      "address": "0x004AB170",
+      "size": 126,
+      "sha256": "5055c02cba6f35cc35400440a01cbdd6032129bf3950d3dece23ed6fa9fd1626",
+      "purpose": "Plays Intro.vqa in Escape-only mode when the progress byte and launch flags allow it, and sets bit 0x80 after the playback returns. PE32 file offset 0x0AB170."
+    },
+    {
+      "name": "playWestwoodLogoAtStartup_4AB1F0",
+      "address": "0x004AB1F0",
+      "size": 109,
+      "sha256": "149eaa5d7435b0a08d3f9b8c3fc265ada3dc12abfab85919e4be70389ccbe01c",
+      "purpose": "Pops the startup state, then plays WWLogo.vqa before the intro stage when the file exists and direct launch is clear. PE32 file offset 0x0AB1F0."
+    },
+    {
       "name": "loadClientMap_4AC2B0",
       "address": "0x004AC2B0",
       "size": 860,
@@ -8160,6 +8181,34 @@
       "size": 272,
       "sha256": "1e075fa172d5076276d4de72d5f9a4c3c8b1093bcbb6abd1e8e807bbc8d1191f",
       "purpose": "the shell input-config key-capture modal callback with its PE32 switch tables and alignment"
+    },
+    {
+      "name": "showLegalSplash_4CC4E0",
+      "address": "0x004CC4E0",
+      "size": 369,
+      "sha256": "b1ac812a628182f91644c2a6ae993f13a47e588cce27e98ef740fedd6f553341",
+      "purpose": "Loads the modal legal splash, sets its controls, initializes the signed 300-frame countdown, sends a direct-launch activation and queues track 14. PE32 file offset 0x0CC4E0."
+    },
+    {
+      "name": "handleLegalSplashKey_4CC660",
+      "address": "0x004CC660",
+      "size": 52,
+      "sha256": "68a943ae19d6070e58a0b1bb6810dc1d11ba16332364dcf8a04f389ac5f86611",
+      "purpose": "Consumes input above 270 remaining frames. Later, event 21 with exact press word two destroys the legal window and opens the main menu. PE32 file offset 0x0CC660."
+    },
+    {
+      "name": "handleLegalSplashButton_4CC6A0",
+      "address": "0x004CC6A0",
+      "size": 68,
+      "sha256": "001d40782ece7c805d52d6559be94a48cb0442483411f069b9b4a4c8295f0809",
+      "purpose": "Admits activation 0x4007 from control 9901 once 270 or fewer frames remain. PE32 file offset 0x0CC6A0."
+    },
+    {
+      "name": "drawLegalSplashOverlay_4CC6F0",
+      "address": "0x004CC6F0",
+      "size": 118,
+      "sha256": "e943f03592195c472574e83e08d6104d88bcf6074dbb07a39898974da799bf4d",
+      "purpose": "Decrements the signed 16-bit frame count, enters the menu on a negative result, reveals prompt 9910 below 270, and draws the trademark text. PE32 file offset 0x0CC6F0."
     },
     {
       "name": "original_mana_bomb_charge_4CCAC0",
@@ -35709,6 +35758,27 @@
       "purpose": "the exact aligned NUL-terminated Options.wnd name, nine separate volume image names, and OptsBack.wnd:Back key read in order by the main Options constructor"
     },
     {
+      "name": "startupNoxLogoFilename_5B14D0",
+      "address": "0x005B14D0",
+      "size": 12,
+      "sha256": "f8ad4c6b346f640cb24e211d486635aee4310f340994d776924df4e2a227caf7",
+      "purpose": "Original NoxLogo.vqa filename plus its terminating zero. PE32 file offset 0x1B14D0."
+    },
+    {
+      "name": "startupIntroFilename_5B14DC",
+      "address": "0x005B14DC",
+      "size": 10,
+      "sha256": "dcef1e507c6b58553acb8324fce1d091c6c9fa7e4b7abfa16db7d88d8ef14ccf",
+      "purpose": "Original Intro.vqa filename plus its terminating zero. PE32 file offset 0x1B14DC."
+    },
+    {
+      "name": "startupWestwoodLogoFilename_5B14E8",
+      "address": "0x005B14E8",
+      "size": 11,
+      "sha256": "0eb4c57f3622ec02b205737e8a06fef5433028eb5b20d39415b045e353a65c99",
+      "purpose": "Original WWLogo.vqa filename plus its terminating zero. PE32 file offset 0x1B14E8."
+    },
+    {
       "name": "clientMapArchiveSuffix_5B1590",
       "address": "0x005B1590",
       "size": 5,
@@ -35756,6 +35826,27 @@
       "size": 24,
       "sha256": "d158cdb2099ac623603bbc0b4ed2b502f55d1b526fa97395238d793d9a1af9f1",
       "purpose": "the exact aligned InputCfg.wnd filename and nox.cfg exit-write filename used by the shell constructor and its animated start-out callback"
+    },
+    {
+      "name": "legalSplashWindowFilename_5B4DC0",
+      "address": "0x005B4DC0",
+      "size": 10,
+      "sha256": "0a54fe5c6116c3575373e891bc3e56f386398b90287d55367ae9c92767afb48c",
+      "purpose": "Original legal.wnd filename plus its terminating zero. PE32 file offset 0x1B4DC0."
+    },
+    {
+      "name": "legalExecutableVersionFormat_5B4DCC",
+      "address": "0x005B4DCC",
+      "size": 6,
+      "sha256": "be193c67ce8325456a0a3aac26ad5ff63b2a1ecc5530beeb984b8783df7fcacb",
+      "purpose": "UTF-16 wide format for the original Windows executable version text. PE32 file offset 0x1B4DCC."
+    },
+    {
+      "name": "legalTrademarkText_5B4DD4",
+      "address": "0x005B4DD4",
+      "size": 6,
+      "sha256": "1763cb24acb37764a1aad4fb4880ce253a3a212c323b335d875207702f739a55",
+      "purpose": "UTF-16 trademark label drawn over the legal splash. PE32 file offset 0x1B4DD4."
     },
     {
       "name": "server_map_path_literals_5B5CBC",

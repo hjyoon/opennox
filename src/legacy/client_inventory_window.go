@@ -53,7 +53,7 @@ func newInventoryWindow() *gui.Window {
 	loadInventoryImages()
 	Nox_xxx_j_inventoryNameSignInit_467460()
 	front := GetClient()
-	inventoryFont = front.R2().GetFonts().FontPtrByName("small")
+	inventorySmallFont_6D8068 = front.R2().GetFonts().FontPtrByName("small")
 	width, height := int(clientDisplayStorageNative.width), int(clientDisplayStorageNative.height)
 	*memmap.PtrT[[6]uint32](0x5D4594, 1049732) = [6]uint32{0, 0, uint32(width), uint32(height), 0, 0}
 	*memmap.PtrUint32(0x5D4594, 1049764) = uint32(width)
@@ -175,7 +175,7 @@ func drawInventoryHUD(win *gui.Window, draw *gui.WindowData) int {
 	render.DrawImageAt(render.GetBag().AsImage(handle), pos)
 	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
 	key := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.Event(35), 1)
-	render.DrawString(render.GetFonts().AsFont(inventoryFont), key, pos.Add(image.Pt(19, 102)))
+	render.DrawString(render.GetFonts().AsFont(inventorySmallFont_6D8068), key, pos.Add(image.Pt(19, 102)))
 	return 1
 }
 

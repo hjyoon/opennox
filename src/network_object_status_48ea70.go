@@ -272,7 +272,7 @@ func (c *Client) objectStatusHooksNative48EA70() objectStatusPacketHooks48EA70 {
 			return uint32(legacy.ClientPlayerNetCode())
 		},
 		setStatModifier: func(index byte, value float32) {
-			*memmap.PtrFloat32(0x5D4594, 1063100+uintptr(index)*4) = value
+			*memmap.PtrFloat32(0x5D4594, legacy.InventoryStatModifiersOffset_6D7E50+uintptr(index)*4) = value
 		},
 	}
 }

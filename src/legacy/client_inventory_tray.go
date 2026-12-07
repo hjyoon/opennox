@@ -51,7 +51,7 @@ func drawInventoryWindow(win *gui.Window) int {
 				drawInventoryPlayerDoll(x, y)
 				drawInventoryImage(render, inventoryImageBase, x, y)
 			case 1:
-				drawInventoryStats(int(x), int(y))
+				drawInventoryStats_463880(int(x), int(y))
 				drawInventoryImage(render, inventoryImageIdentifyBase, x, y)
 			}
 			render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
@@ -71,7 +71,7 @@ func clientInventoryDrawStatusIcons(render Render2, x, y int32) {
 		render.DrawImageAt(render.GetBag().AsImage(handle), image.Pt(int(x), int(y)))
 	}
 	for i := range 30 {
-		if memmap.Uint32(0x5D4594, 1062540)&(uint32(1)<<i) != 0 {
+		if memmap.Uint32(0x5D4594, inventoryPlayerEnchantmentsOffset_6D7C20)&(uint32(1)<<i) != 0 {
 			icon := Nox_xxx_spellIcon_424A90(int(server.EnchantID(i).Spell()))
 			draw(noxrender.ImageHandle(icon), x, y)
 			x += 35
@@ -95,7 +95,7 @@ func clientInventoryDrawStatusIcons(render Render2, x, y int32) {
 		}
 		text := "X " + strconv.Itoa(int(memmap.Int32(0x5D4594, 1050012)))
 		render.Data().SetTextColor(noxcolor.RGBA5551(memmap.Uint32(0x852978, 0)))
-		render.DrawString(render.GetFonts().AsFont(inventoryFont), text, image.Pt(int(x+20), int(y+9)))
+		render.DrawString(render.GetFonts().AsFont(inventorySmallFont_6D8068), text, image.Pt(int(x+20), int(y+9)))
 		*memmap.PtrT[[4]int32](0x5D4594, 1049812) = [4]int32{x - 30, y - 20, x + 30, y + 20}
 	}
 	if serverKeySharingMode_716624 != 0 {

@@ -90,7 +90,7 @@ func inventoryStatusTooltip(packed uint32) int32 {
 		icon++
 	}
 	for spell := range 31 {
-		if memmap.Uint32(0x5D4594, 1062540)&(uint32(1)<<spell) == 0 {
+		if memmap.Uint32(0x5D4594, inventoryPlayerEnchantmentsOffset_6D7C20)&(uint32(1)<<spell) == 0 {
 			continue
 		}
 		if icon == 0 {

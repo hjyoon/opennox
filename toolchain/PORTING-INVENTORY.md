@@ -6499,7 +6499,9 @@ Go 1.26.5 macOS/ARM64 표적 일반 10회, race·강제 `checkptr=2` 각 3회, �
 
 `168a6640d`는 원본 renderer 본체 `00463880..004643A8` 2,857바이트, 뒤 7-NOP, sole caller `0046369D`를 봉인했다. 본체/padding/결합/caller SHA-256은 `739bc57f8c58d9a25dc84272456f6ce634e84ddfc07cff63f13fd1a09360461c`, `ca4b9a2ec05863e71b87c84feb71741348a30400daeddedd67bc4cdbca737252`, `fd222e3081b2c098c5bc1baebd5cd93c02c7de9fa9fe4738b551bc9ff15dc0c9`, `43e4b5ea3b122526e5d975db699369ba040377ab05e7ad16efe5df424a3a9113`이고 direct verifier는 원본 `GAME.EXE`의 **2,292 code/477 data range**를 통과했다.
 
-`e4d771423`은 원본 21×4 순회·count gate·byte weight 곱셈은 그대로 두고 `cell->field_0->field_74_3`의 native pointer 접근으로 바꿨다. static layout 계약은 cell count `140/144`, drawable Weight `298/326`을 32/64비트에 고정한다. 실제 4GiB 초과 drawable 두 개로 합계 29를 확인하는 회귀 100회와 전체 `legacy`가 통과했다. clean Linux/AMD64 client는 57,200,632바이트/SHA-256 `b28f7e742f42207354d91ea2a7fe61bef2e1b997aebe048249b4dd3ef534aad0`, Go 1.26.5, revision `e4d771423f2820ab6a8467f01a77987b9e156ec8`, `vcs.modified=false`다. 최종 ELF는 `mov rcx,QWORD PTR [rcx]` 뒤 `[rcx+0x146]`을 읽고 `-h`도 정상 종료했다. 비순차 수정이라 cadence `18/19`와 다음 순차 주소 `00501FD0`은 유지한다.
+`e4d771423`은 21×4 저장소를 순회하는 구현에서 count 확인과 바이트 무게 곱셈을 유지하고 `cell->field_0->field_74_3`의 native pointer 접근으로 바꿨다. static layout 계약은 cell count `140/144`, drawable Weight `298/326`을 32/64비트에 고정한다. 실제 4GiB 초과 drawable 두 개로 합계 29를 확인하는 회귀 100회와 전체 `legacy`가 통과했다. clean Linux/AMD64 client는 57,200,632바이트/SHA-256 `b28f7e742f42207354d91ea2a7fe61bef2e1b997aebe048249b4dd3ef534aad0`, Go 1.26.5, revision `e4d771423f2820ab6a8467f01a77987b9e156ec8`, `vcs.modified=false`다. 최종 ELF는 `mov rcx,QWORD PTR [rcx]` 뒤 `[rcx+0x146]`을 읽고 `-h`도 정상 종료했다. 비순차 수정이라 cadence `18/19`와 다음 순차 주소 `00501FD0`은 유지한다.
+
+원본 `004642AE`는 count 주소가 `006D5754`에 도달하면 순회를 끝낸다. 열당 저장 간격은 21칸이며 무게 합계는 그중 앞쪽 20칸을 사용한다.
 
 ## 최신 순차 봉인·복원: Sound-bitmap reset `00501E80..00501E9F`
 

@@ -59,9 +59,9 @@ func resetClientInventory_467980() int32 {
 	weaponAwaitingDequip_6D7BF0 = nil
 	legacyWords.pendingReturnWeaponCode_6D7BF4 = 0
 	*memmap.PtrUint8(0x5D4594, inventoryItemEnchantmentsOffset_6D7C1C) = 0
-	*memmap.PtrUint32(0x5D4594, 1062540) = 0
+	*memmap.PtrUint32(0x5D4594, inventoryPlayerEnchantmentsOffset_6D7C20) = 0
 	*memmap.PtrUint32(0x5D4594, InventoryExperienceOffset_6D7C24) = 0
-	*memmap.PtrUint32(0x5D4594, 1062548) = 0
+	*memmap.PtrUint32(0x5D4594, inventoryArmorFactorOffset_6D7C28) = 0
 	clientUIWords.player_gold = 0
 	refreshQuickPotionItems()
 	legacyWords.inventoryTrayOffsetY_5A83F8 = ^legacyUint32(224) // -225, the closed tray offset.

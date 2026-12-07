@@ -32,7 +32,7 @@ func sub_4673F0(x, y C.int) C.int {
 
 //export sub_467410
 func sub_467410(value C.int) C.int {
-	*memmap.PtrInt32(0x5D4594, 1062540) = int32(value)
+	*memmap.PtrInt32(0x5D4594, inventoryPlayerEnchantmentsOffset_6D7C20) = int32(value)
 	return value
 }
 
@@ -55,14 +55,14 @@ func sub_467440(value C.int) C.int {
 
 //export sub_467450
 func sub_467450(value C.int) C.int {
-	*memmap.PtrInt32(0x5D4594, 1062548) = int32(value)
+	*memmap.PtrInt32(0x5D4594, inventoryArmorFactorOffset_6D7C28) = int32(value)
 	return value
 }
 
 //export sub_467470
 func sub_467470(index C.int, value C.float) C.int {
 	index = C.int(byte(index))
-	*memmap.PtrFloat32(0x5D4594, 1063100+4*uintptr(index)) = float32(value)
+	*memmap.PtrFloat32(0x5D4594, InventoryStatModifiersOffset_6D7E50+4*uintptr(index)) = float32(value)
 	return index
 }
 

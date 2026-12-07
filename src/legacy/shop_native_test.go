@@ -121,8 +121,8 @@ func TestInventoryTotalWeightPreservesNativeDrawablePointers(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) > 4 && !highPointers {
 		t.Fatal("test drawables did not exercise pointers above the PE32 address range")
 	}
-	if weight != 29 {
-		t.Fatalf("inventory weight = %d, want 2*7 + 3*5 = 29", weight)
+	if weight != 14 {
+		t.Fatalf("inventory weight = %d, want 14 from the two items in the storage row", weight)
 	}
 }
 

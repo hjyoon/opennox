@@ -25,7 +25,7 @@ const (
 	inventoryImageFist          = 23
 )
 
-var inventoryFont unsafe.Pointer
+var inventorySmallFont_6D8068 unsafe.Pointer // GAME.EXE 00463893 reads this font for the stats panel.
 
 func InventoryDrawTrayClipped(pos image.Point) bool {
 	x, y := int32(pos.X), int32(pos.Y)
@@ -96,7 +96,7 @@ func drawInventoryAlternateWeapon(win *gui.Window) int {
 		}
 	}
 	key := GetClient().GetCtrlEvent().BindingTitle_42E8E0(keybind.Event(35), 1)
-	render.DrawString(render.GetFonts().AsFont(inventoryFont), key, image.Pt(int(x+22), int(y+41)))
+	render.DrawString(render.GetFonts().AsFont(inventorySmallFont_6D8068), key, image.Pt(int(x+22), int(y+41)))
 	return 1
 }
 
@@ -105,7 +105,7 @@ func drawInventoryTray(x, y int32) int32 {
 	drawInventoryImage(render, inventoryImageSpecialTray, x, y)
 	gold := strconv.Itoa(int(int32(clientUIWords.player_gold)))
 	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.yellow))
-	font := render.GetFonts().AsFont(inventoryFont)
+	font := render.GetFonts().AsFont(inventorySmallFont_6D8068)
 	width := int32(render.GetStringSizeWrapped(font, gold, 0).X)
 	render.DrawString(font, gold, image.Pt(int(x-width+43), int(y+36)))
 	if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
@@ -173,7 +173,7 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 			render.DrawRectFilledAlpha(int(x), int(y), 50, 50)
 		}
 	}
-	font := render.GetFonts().AsFont(inventoryFont)
+	font := render.GetFonts().AsFont(inventorySmallFont_6D8068)
 	if cell.count > 1 {
 		data.SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
 		render.DrawString(font, strconv.Itoa(int(cell.count)), image.Pt(int(x+6), int(y+6)))

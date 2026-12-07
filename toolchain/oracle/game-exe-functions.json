@@ -3637,7 +3637,63 @@
       "address": "0x00463880",
       "size": 2857,
       "sha256": "739bc57f8c58d9a25dc84272456f6ce634e84ddfc07cff63f13fd1a09360461c",
-      "purpose": "render the exact PE32 player statistics panel and accumulate inventory weight by scanning all twenty-one rows and four columns, multiplying each occupied cell count by the drawable weight byte at offset 298"
+      "purpose": "Draw the PE32 player statistics panel and accumulate weight from twenty storage rows in each of four columns at the original twenty-one-row column stride. PE32 file offset 0x063880."
+    },
+    {
+      "name": "drawInventoryLevelAndExperience_46393B",
+      "address": "0x0046393B",
+      "size": 191,
+      "sha256": "b3fa7e90eaceae1eed5a253525e1c3e9e7988b3501433c6ba4eb64aacd2afa1c",
+      "purpose": "Sign-extends the level byte, formats the level, and displays the experience pair only in cooperative mode. PE32 file offset 0x06393B."
+    },
+    {
+      "name": "drawInventoryHealthStat_4639FA",
+      "address": "0x004639FA",
+      "size": 405,
+      "sha256": "3e6b29cc9460d67a0dcd425bc7e7ae57ea6859283acc87d9ff3110f03b59c6d0",
+      "purpose": "Draws the total, maximum, and current health bars, then right-aligns the measured WCHAR limit text. PE32 file offset 0x0639FA."
+    },
+    {
+      "name": "drawInventoryManaStat_463B8F",
+      "address": "0x00463B8F",
+      "size": 432,
+      "sha256": "a4c5d6c7cb9b446ec08727b1aa9b5eec89b8b0a024b0e81915c121ff451a5055",
+      "purpose": "Skips the mana row for warriors and reads the mana meter's current value for other classes. PE32 file offset 0x063B8F."
+    },
+    {
+      "name": "drawInventoryStrengthStat_463D3F",
+      "address": "0x00463D3F",
+      "size": 334,
+      "sha256": "8ca4b0aff178dd47f8e5c4fbcadb04fba2fc031fbda5de7896809820b6c1e992",
+      "purpose": "Scales the strength bar to the class limit and renders the current and limit text. PE32 file offset 0x063D3F."
+    },
+    {
+      "name": "drawInventorySpeedStat_463E8D",
+      "address": "0x00463E8D",
+      "size": 760,
+      "sha256": "e4fbf85e8ffd57718a645d3731d5af292d3f8e9eba5b95f754932e846702d498",
+      "purpose": "Scales movement speed, applies the haste and slow bits in that order, and preserves the sign-dependent bar and text colors. PE32 file offset 0x063E8D."
+    },
+    {
+      "name": "drawInventoryArmorStat_46418E",
+      "address": "0x0046418E",
+      "size": 201,
+      "sha256": "54651c684e68fef4c5edcf61805be8522b6e21ba180344e75218c6bd05e99c01",
+      "purpose": "Applies the language adjustment and places the armor factor after the measured WCHAR caption. PE32 file offset 0x06418E."
+    },
+    {
+      "name": "sumInventoryWeight_46425B",
+      "address": "0x0046425B",
+      "size": 95,
+      "sha256": "54cfeb48d3356cb120e4624154b4d7cf5c9794647b40b1fae1d20aa78cf9b7f9",
+      "purpose": "Accumulates count times drawable weight for the first twenty rows of each of four columns. The column stride is twenty-one rows. PE32 file offset 0x06425B."
+    },
+    {
+      "name": "drawInventoryWeightStat_4642BA",
+      "address": "0x004642BA",
+      "size": 228,
+      "sha256": "e9e5ef4be03fede70fde9bc48900e0b963bed5ce12810404ecfda5ad94f03375",
+      "purpose": "Aligns the weight caption below armor and colors the weight pair red when it exceeds the unsigned capacity word. PE32 file offset 0x0642BA."
     },
     {
       "name": "nox_client_makePlayerStatsDlg_463880_padding",
@@ -3799,6 +3855,27 @@
       "size": 5,
       "sha256": "18e800921eac4b6ea289ffc28abb7e2d58e7521d3568dcacd9e3aa55096f35de",
       "purpose": "the exact five NOP bytes separating the identify-item icon renderer from inventory image loading"
+    },
+    {
+      "name": "setInventoryPlayerEnchantments_467410",
+      "address": "0x00467410",
+      "size": 10,
+      "sha256": "ff76a88ab3ae1fd0e494702dbca6e7f245ac6b60ba66b83f620d31b286f8402e",
+      "purpose": "Stores the original DWORD of player enchantments used by the inventory status and speed display. PE32 file offset 0x067410."
+    },
+    {
+      "name": "setInventoryArmorFactorBits_467450",
+      "address": "0x00467450",
+      "size": 10,
+      "sha256": "cfab91e0bb5502350811a40ad23c37638f1e9c344bcf70e11e4109ce0925c295",
+      "purpose": "Stores the original DWORD representation of the armor factor. PE32 file offset 0x067450."
+    },
+    {
+      "name": "setInventoryStatModifier_467470",
+      "address": "0x00467470",
+      "size": 21,
+      "sha256": "92cad29bb76fe021eeb2e1295d27f48f7eea45ce09363a5ea9cd11a134874959",
+      "purpose": "Zero-extends the low index byte and stores a binary32 stat modifier in the original table. PE32 file offset 0x067470."
     },
     {
       "name": "sub_462740_call_467650",
@@ -35583,6 +35660,20 @@
       "purpose": "the exact binary32 8.0 lower distance bound used by ACTION_DODGE before updating the monster velocity"
     },
     {
+      "name": "inventorySpeedBarToPercent_5839C8",
+      "address": "0x005839C8",
+      "size": 4,
+      "sha256": "ab96eeea9a263283efa7793337d5b8a40c2e82ae5ccfa9b09fb2b1c5e656097e",
+      "purpose": "Binary32 scale from speed bonus bar pixels to percent. PE32 file offset 0x1839C8."
+    },
+    {
+      "name": "inventorySpeedEffectScale_5839D0",
+      "address": "0x005839D0",
+      "size": 4,
+      "sha256": "498983d3523edee13fe8f5185f80bc0741b90fa7e7b6298319e77da62cf744bb",
+      "purpose": "Binary32 multiplier for warrior speed in the displayed speed bonus denominator. PE32 file offset 0x1839D0."
+    },
+    {
       "name": "player_collision_grid_inverse",
       "address": "0x00583A00",
       "size": 4,
@@ -36911,6 +37002,20 @@
       "size": 6,
       "sha256": "be193c67ce8325456a0a3aac26ad5ff63b2a1ecc5530beeb984b8783df7fcacb",
       "purpose": "UTF-16 server name format followed by its wide terminator. PE32 file offset 0x1A7368."
+    },
+    {
+      "name": "inventoryStatIntegerFormat_5A8D40",
+      "address": "0x005A8D40",
+      "size": 6,
+      "sha256": "a9edba2fc4741e8db1282ca45156f8cd7d91ab8ab4b6598a1dabd673c17986e1",
+      "purpose": "WCHAR decimal format for the current health value. PE32 file offset 0x1A8D40."
+    },
+    {
+      "name": "inventoryCurrentManaFormat_5A8DAC",
+      "address": "0x005A8DAC",
+      "size": 6,
+      "sha256": "a9edba2fc4741e8db1282ca45156f8cd7d91ab8ab4b6598a1dabd673c17986e1",
+      "purpose": "WCHAR decimal format for the current mana value. PE32 file offset 0x1A8DAC."
     },
     {
       "name": "wallDirectionNames_5A9E14",

@@ -647,6 +647,30 @@ func TestScrollListBoxTitleAndImageControlGeometry(t *testing.T) {
 	}
 }
 
+func TestScrollListBoxAssignSliderKeepsRange(t *testing.T) {
+	g := NewHigh(nil)
+	t.Cleanup(g.DestroyAll)
+	parent := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 200, 120, nil)
+	list := NewScrollListBoxRaw(g, parent, StatusEnabled, 0, 0, 100, 80,
+		&WindowData{Style: StyleScrollListBox}, &ScrollListBoxData{})
+	slider := NewSliderRaw(g, parent, StatusEnabled, 95, 0, 10, 80,
+		&WindowData{Style: StyleVertSlider, Window: parent}, &SliderData{Max: 50, Value: 25})
+	if list == nil || slider == nil {
+		t.Fatal("list or slider creation failed")
+	}
+	before := *sliderData(slider)
+	list.DispatchWindowMessage(AsWindowPointerEvent(EventListSetScrollbar, slider.C(), 0))
+	if scrollListBoxData(list).ScrollSlider != slider.C() {
+		t.Fatal("list did not retain the slider pointer")
+	}
+	if got := *sliderData(slider); got != before {
+		t.Fatalf("assigning the slider changed its range or value: %+v, want %+v", got, before)
+	}
+	if slider.Parent() != parent || slider.DrawData().Window != parent {
+		t.Fatal("assigning the slider changed its parent or notification owner")
+	}
+}
+
 func TestScrollListBoxMouseWheel(t *testing.T) {
 	g := New(nil)
 	defer g.alloc.Free()

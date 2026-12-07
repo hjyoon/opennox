@@ -7287,6 +7287,27 @@
       "purpose": "Returns the window's selected-row word or the address of its ordered multiple-selection array. PE32 file offset 0x0A3990."
     },
     {
+      "name": "assignListBoxScrollUpButton_4A399D",
+      "address": "0x004A399D",
+      "size": 14,
+      "sha256": "b9618d8795355af9d7aa56093fa709d062bf7d2e9660f3184441b081feccca63",
+      "purpose": "Stores the control address at list state offset 0x1C and returns zero. PE32 file offset 0x0A399D."
+    },
+    {
+      "name": "assignListBoxScrollDownButton_4A39AB",
+      "address": "0x004A39AB",
+      "size": 14,
+      "sha256": "f181de51cec8e2b6920bb26828b8b04a04fbaf4f05900daf53924c50cd9c63e6",
+      "purpose": "Stores the control address at list state offset 0x20 and returns zero. PE32 file offset 0x0A39AB."
+    },
+    {
+      "name": "assignListBoxScrollbar_4A39B9",
+      "address": "0x004A39B9",
+      "size": 14,
+      "sha256": "a0923a4a9b6fe68bfd4c8682140e94063e644de1c2bcdae4d04c1f195abbb2ad",
+      "purpose": "Stores the control address at list state offset 0x24 and returns zero. The list offset and slider range retain their current values. PE32 file offset 0x0A39B9."
+    },
+    {
       "name": "scrollListBoxToRow_4A39C7",
       "address": "0x004A39C7",
       "size": 93,

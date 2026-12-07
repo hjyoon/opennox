@@ -499,15 +499,17 @@ func newNoxWorldNativeState(win *gui.Window) *noxWorldNativeState {
 		col.DrawData().Window = win
 		col.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.up})
 		col.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.down})
-		col.DispatchWindowMessage(gui.AsWindowEvent(0x401A, uintptr(st.slider.C()), 0))
+		col.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListSetScrollbar, st.slider.C(), 0))
 	}
+	// The browser starts with an empty list and a shared zero-range slider.
+	st.slider.DispatchWindowMessage(gui.AsWindowEvent(gui.EventSliderSetRange, 0, 0))
 	st.list.SetInputProc(st.listInput)
 	st.slider.DrawData().Window = win
 	st.up.DrawData().Window = win
 	st.down.DrawData().Window = win
 	st.infoList.DispatchWindowMessage(&WindowListSetScrollUpButton{Button: st.infoUp})
 	st.infoList.DispatchWindowMessage(&WindowListSetScrollDownButton{Button: st.infoDown})
-	st.infoList.DispatchWindowMessage(gui.AsWindowEvent(0x401A, uintptr(st.infoSlider.C()), 0))
+	st.infoList.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListSetScrollbar, st.infoSlider.C(), 0))
 	st.infoSlider.DrawData().Window = win
 	st.infoUp.DrawData().Window = win
 	st.infoDown.DrawData().Window = win

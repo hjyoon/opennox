@@ -244,7 +244,10 @@ type WindowListSetScrollUpButton struct {
 
 func (*WindowListSetScrollUpButton) EventCode() int { return gui.EventListSetScrollUpButton }
 func (ev *WindowListSetScrollUpButton) EventArgsC() (uintptr, uintptr) {
-	return uintptr(unsafe.Pointer(ev.Button.C())), ev.Arg2Word
+	return uintptr(ev.EventArg1Pointer()), ev.Arg2Word
+}
+func (ev *WindowListSetScrollUpButton) EventArg1Pointer() unsafe.Pointer {
+	return ev.Button.C()
 }
 
 var _ gui.WindowEvent = &WindowListSetScrollDownButton{}
@@ -256,5 +259,8 @@ type WindowListSetScrollDownButton struct {
 
 func (*WindowListSetScrollDownButton) EventCode() int { return gui.EventListSetScrollDownButton }
 func (ev *WindowListSetScrollDownButton) EventArgsC() (uintptr, uintptr) {
-	return uintptr(unsafe.Pointer(ev.Button.C())), ev.Arg2Word
+	return uintptr(ev.EventArg1Pointer()), ev.Arg2Word
+}
+func (ev *WindowListSetScrollDownButton) EventArg1Pointer() unsafe.Pointer {
+	return ev.Button.C()
 }

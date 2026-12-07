@@ -965,7 +965,6 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		d.ScrollDownButton = windowEventArg1Pointer(e, eventArg)
 	case EventListSetScrollbar:
 		d.ScrollSlider = windowEventArg1Pointer(e, eventArg)
-		reflowScrollListBox_4A3A70(win, false)
 	case EventListTrimFirstRows:
 		rows := int(int32(eventArg))
 		if scrollListBoxIsText(win) {

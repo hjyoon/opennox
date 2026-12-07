@@ -71,9 +71,9 @@ func openServerObjectFilters(parent *gui.Window, classMask int32) *gui.Window {
 		}
 		mask *= 2
 	}
-	ownedServerWindowText(list, 16385, unsafe.Pointer(&title[0]), 0)
-	ownedServerWindowText(list, 16408, root.ChildByID(1513).C(), 0)
-	ownedServerWindowText(list, 16409, root.ChildByID(1514).C(), 0)
+	ownedServerWindowText(list, gui.EventStaticTextSetText, unsafe.Pointer(&title[0]), 0)
+	ownedServerWindowText(list, gui.EventListSetScrollUpButton, root.ChildByID(1513).C(), 0)
+	ownedServerWindowText(list, gui.EventListSetScrollDownButton, root.ChildByID(1514).C(), 0)
 	*memmap.PtrUint32(0x5D4594, serverEquipmentFilterRowCountsOffset_6D3974+4*uintptr(legacyWords.serverEquipmentFilterArmorSelected_6D3968)) = rows
 	refreshServerObjectFilter453750()
 	if !noxflags.HasGame(noxflags.GameHost) || noxflags.HasGame(noxflags.GameIndividualLadder|noxflags.GameClanLadder) {

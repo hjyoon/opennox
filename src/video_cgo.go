@@ -37,6 +37,9 @@ type videoPixelBuffers struct {
 
 type videoBackBufferCopyMode uint8
 
+// GAME.EXE 004AD113 resets the DWORD, and 004AD292 and 004AD30F advance it.
+const backBufferCopyCounterOffset_973C10 = 0x973C10 - 0x973A20
+
 const (
 	videoCopyLocked videoBackBufferCopyMode = iota
 	videoCopyDirect
@@ -168,7 +171,7 @@ func nox_video_setBackBufferCopyFunc_4AD100() error {
 	} else {
 		nox_video_setBackBufferCopyFunc2_4AD150()
 	}
-	*memmap.PtrUint32(0x973A20, 496) = 0
+	*memmap.PtrUint32(0x973A20, backBufferCopyCounterOffset_973C10) = 0
 	return nil
 }
 
@@ -188,7 +191,7 @@ func copyVideoBackBuffer(present func(*noximage.Image16) bool) {
 	}
 	if videoCopyMode == videoCopyDirect {
 		present(noxPixBuffer.img)
-		*memmap.PtrUint32(0x973A20, 496)++
+		*memmap.PtrUint32(0x973A20, backBufferCopyCounterOffset_973C10)++
 		return
 	}
 	if videoCopyMode == videoCopyBlit && (noxPixBuffer.img == nil || noxPixBuffer.back.img == nil) {
@@ -204,7 +207,7 @@ func copyVideoBackBuffer(present func(*noximage.Image16) bool) {
 		publishVideoPixBuffer()
 		return
 	}
-	*memmap.PtrUint32(0x973A20, 496)++
+	*memmap.PtrUint32(0x973A20, backBufferCopyCounterOffset_973C10)++
 }
 
 func nox_video_callCopyBackBuffer_4AD170() {

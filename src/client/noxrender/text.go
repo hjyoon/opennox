@@ -185,6 +185,8 @@ type noxRenderText struct {
 	extraGlyphAdvance int  // GAME.EXE 0069BACC, the additional pixel used for bold.
 	useBold           bool // GAME.EXE 0069BAF8, enable the second styled pass.
 	smooth            bool // GAME.EXE 0069BAD8, text smoothing flag.
+
+	backBufferCopies_973C10 *uint32
 }
 
 // Use the typed color path in image/draw for text on the packed framebuffer.
@@ -212,6 +214,11 @@ func (r *NoxRender) initText() {
 
 func (r *NoxRender) SetTextSmooting(enabled bool) {
 	r.text.smooth = enabled
+}
+
+// BindBackBufferCopyCounter shares the original video copy count with the missing glyph renderer.
+func (r *NoxRender) BindBackBufferCopyCounter(counter *uint32) {
+	r.text.backBufferCopies_973C10 = counter
 }
 
 func (r *NoxRender) SetBold(enable bool) {

@@ -116,6 +116,43 @@ func TestBitmapTextPreservesPackedInkAndSmoothing(t *testing.T) {
 	}
 }
 
+func TestBitmapTextMissingGlyphUsesOriginalCopyCounter(t *testing.T) {
+	bitmap := &noxfont.Bitmap{
+		Rect: image.Rect(0, 0, 5, 5), Stride: 1, Pix: []byte{0, 0, 0x20, 0, 0},
+	}
+	face := &noxfont.Font{Ranges: []noxfont.Range{{StartChar: '?', EndChar: '?', Glyphs: []*noxfont.Bitmap{bitmap}}}}
+	var copies uint32
+	r := NewRender(slog.Default(), nil)
+	r.BindBackBufferCopyCounter(&copies)
+	data := newRenderData(9, 9)
+	data.SetTextColor(noxcolor.RGBA5551(0x7fff))
+	r.SetData(data)
+	pix := noximage.NewImage16(image.Rect(0, 0, 9, 9))
+	r.SetPixBuffer(pix)
+
+	for _, tc := range []struct {
+		copies       uint32
+		label        string
+		smooth       bool
+		stroke, edge uint16
+	}{
+		{7, "☃", false, 0x7fff, 0},
+		{8, "☃", false, 0x2aaa, 0},
+		{15, "?", false, 0x7fff, 0},
+		{15, "☃", true, 0x7fff, 0},
+		{16, "☃", true, 0x7fff, 0x0842},
+	} {
+		clear(pix.Pix)
+		copies = tc.copies
+		r.SetTextSmooting(tc.smooth)
+		r.DrawString(face, tc.label, image.Pt(2, 2))
+		if stroke, edge := pix.Row(4)[4], pix.Row(3)[3]; stroke != tc.stroke || edge != tc.edge {
+			t.Errorf("%q after %d copies with smoothing=%t: got %#04x, %#04x, want %#04x, %#04x",
+				tc.label, copies, tc.smooth, stroke, edge, tc.stroke, tc.edge)
+		}
+	}
+}
+
 func TestDrawStringUsesOriginalTabStops(t *testing.T) {
 	bitmap := &noxfont.Bitmap{Rect: image.Rect(0, 0, 8, 2), Stride: 1, Pix: []byte{0x87, 0x32}}
 	face := &noxfont.Font{Ranges: []noxfont.Range{{StartChar: 'A', EndChar: 'A', Glyphs: []*noxfont.Bitmap{bitmap}}}}

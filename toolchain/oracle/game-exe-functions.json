@@ -2499,6 +2499,13 @@
       "purpose": "Walks the WCHAR string to NUL, skipping line breaks and passing each other code unit and pen position to the glyph renderer. PE32 file offset 0x0407F0."
     },
     {
+      "name": "missingBitmapGlyphInk_4408A0",
+      "address": "0x004408A0",
+      "size": 23,
+      "sha256": "10c9c026ad765035d97426f0c032749c6381bf5d434401e8e30d0cac3486579a",
+      "purpose": "Selects the question mark and XORs its first-pass RGB555 ink with 5555h when bit 3 of the original backbuffer copy counter is set. PE32 file offset 0x0408A0."
+    },
+    {
       "name": "nox_xxx_playerCancelAbils_4FC180_call_441D58",
       "address": "0x00441D58",
       "size": 5,
@@ -8048,6 +8055,34 @@
       "size": 136,
       "sha256": "ff2b7d6b0b89b51508a3c6abb462f970dd1c9ef288cfb626b78dd843cb9be836",
       "purpose": "Refreshes colors and floor state after closing the stream. Resets local polygon tracking and restores the backup quickbar when entering a chat map. PE32 file offset 0xAC584."
+    },
+    {
+      "name": "clearBlitBackBufferCopyCounter_4AD113",
+      "address": "0x004AD113",
+      "size": 10,
+      "sha256": "56493601e25523ac882e785e4bccd88327ccd314ccaa0cf5b9693d85f7cd50c4",
+      "purpose": "Resets the backbuffer copy DWORD at 00973C10 after selecting the DirectDraw blit path. PE32 file offset 0x0AD113."
+    },
+    {
+      "name": "clearSoftwareBackBufferCopyCounter_4AD128",
+      "address": "0x004AD128",
+      "size": 10,
+      "sha256": "56493601e25523ac882e785e4bccd88327ccd314ccaa0cf5b9693d85f7cd50c4",
+      "purpose": "Resets the backbuffer copy DWORD at 00973C10 after selecting a software copy path. PE32 file offset 0x0AD128."
+    },
+    {
+      "name": "advanceLockedBackBufferCopyCounter_4AD292",
+      "address": "0x004AD292",
+      "size": 6,
+      "sha256": "b59d804f876d0350cbc2610200d5223a60e43c97f4fd76bcf0a58e84faa686d0",
+      "purpose": "Advances the original copy counter after a successful locked-surface copy and unlock. PE32 file offset 0x0AD292."
+    },
+    {
+      "name": "advanceDirectBackBufferCopyCounter_4AD30F",
+      "address": "0x004AD30F",
+      "size": 6,
+      "sha256": "b59d804f876d0350cbc2610200d5223a60e43c97f4fd76bcf0a58e84faa686d0",
+      "purpose": "Advances the original copy counter after the direct software path finishes. PE32 file offset 0x0AD30F."
     },
     {
       "name": "gui_server_general_4AD320_4AD9AF",

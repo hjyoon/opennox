@@ -28,17 +28,28 @@ func (r *NoxRender) drawBitmapText_4407F0(face *noxfont.Font, text string, pos i
 			continue
 		}
 		glyph := face.Rune(char)
+		glyphInk := ink
 		if glyph == nil {
 			glyph = face.Rune('?')
 			if glyph == nil {
 				continue
 			}
+			glyphInk = r.missingBitmapGlyphInk_4408A0(ink)
 		}
 		origin := image.Pt(pos.X, baseline-glyph.Rect.Dy())
-		r.drawBitmapGlyph_43FE90(glyph, origin, clip, ink)
+		r.drawBitmapGlyph_43FE90(glyph, origin, clip, glyphInk)
 		pos.X += glyph.Rect.Dx() + 1 + r.text.extraGlyphAdvance
 	}
 	return pos.X
+}
+
+// missingBitmapGlyphInk_4408A0 changes the replacement glyph's ink on bit 3 of the video copy count.
+// GAME.EXE PE32 file offset 0x0408A0.
+func (r *NoxRender) missingBitmapGlyphInk_4408A0(ink uint16) uint16 {
+	if copies := r.text.backBufferCopies_973C10; copies != nil && *copies&8 != 0 {
+		return ink ^ 0x5555
+	}
+	return ink
 }
 
 // drawBitmapGlyph_43FE90 paints a glyph, smooths the framebuffer, and repaints its strokes.
@@ -54,8 +65,10 @@ func (r *NoxRender) drawBitmapGlyph_43FE90(glyph *noxfont.Bitmap, origin image.P
 	if r.text.smooth {
 		// 00440185 uses the original position and width, with the visible height.
 		smoothing := image.Rectangle{Min: origin, Max: origin.Add(image.Pt(bounds.Dx(), visible.Dy()))}
-		smoothBitmapGlyph_49E060(pix, smoothing, ink)
-		writeBitmapGlyph(pix, glyph, origin, visible, ink)
+		// The second pass receives the resolved glyph and reloads the configured color.
+		foreground := uint16(r.Data().textColor)
+		smoothBitmapGlyph_49E060(pix, smoothing, foreground)
+		writeBitmapGlyph(pix, glyph, origin, visible, foreground)
 	}
 }
 

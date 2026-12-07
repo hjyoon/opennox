@@ -6937,6 +6937,20 @@
       "purpose": "the exact nine NOP bytes after clip rectangle setup"
     },
     {
+      "name": "saveRenderClipSnapshot_49F7F0",
+      "address": "0x0049F7F0",
+      "size": 109,
+      "sha256": "7060e195f479a317a0e3752e28fff8cb7e677a65c0b37830e90197a51fb2f69a",
+      "purpose": "Saves the first active image and primitive clip rectangles and clipping flag into the original snapshot slot. PE32 file offset 0x09F7F0."
+    },
+    {
+      "name": "restoreRenderClipSnapshot_49F860",
+      "address": "0x0049F860",
+      "size": 117,
+      "sha256": "e2305c4150b6f4be54f7b7a34390a948148860cadb792a2d76778e7a9df2b018",
+      "purpose": "Restores the saved image and primitive clip rectangles and clipping flag and clears the original snapshot slot. PE32 file offset 0x09F860."
+    },
+    {
       "name": "nox_xxx_utilRect_49F930",
       "address": "0x0049F930",
       "size": 85,
@@ -8132,6 +8146,62 @@
       "size": 64,
       "sha256": "3a8d19bc78a7768798bcdad03f11cc1194e83fe487968dc44e2cd0a09a0bb3d3",
       "purpose": "Copies the drawable, grid position, distance, segment mask, angular endpoints, visibility and kind into a free record. PE32 file offset 0xCAED0."
+    },
+    {
+      "name": "newProgressBar_4CAF10",
+      "address": "0x004CAF10",
+      "size": 101,
+      "sha256": "89d0885a45ecf078e04f3a055202454d86443336a26606b80eefd82c08fb9374",
+      "purpose": "Checks the progress style, clears the enabled bit, creates the child with the progress message handler, selects the draw callback and copies styling. PE32 file offset 0x0CAF10."
+    },
+    {
+      "name": "setProgressBarPercent_4CAF80",
+      "address": "0x004CAF80",
+      "size": 33,
+      "sha256": "041a6624177f9c7eefaae134f8a44430bed91789581ac7de08ae2bfd3c4e1671",
+      "purpose": "Handles progress message 0x4020 and stores a signed percent from 0 through 100 in the PE32 window word at +0x20. PE32 file offset 0x0CAF80."
+    },
+    {
+      "name": "setProgressBarDrawProcedure_4CAFB0",
+      "address": "0x004CAFB0",
+      "size": 52,
+      "sha256": "6324da62f63023eacfa1ab6cb7312f53aaec1b24126e53b63fb2673449a1150b",
+      "purpose": "Chooses the image-backed or plain draw callback from the window image bit. PE32 file offset 0x0CAFB0."
+    },
+    {
+      "name": "drawPlainProgressBar_4CAFF0",
+      "address": "0x004CAFF0",
+      "size": 417,
+      "sha256": "4506e960cd189fde93258d2425cb07a0bdf42e1164976dfed5adef9ea96143ad",
+      "purpose": "Draws the background, percent-width fill, centered label and border with the corresponding packed colors. PE32 file offset 0x0CAFF0."
+    },
+    {
+      "name": "progressBarFillWidth_4CB067",
+      "address": "0x004CB067",
+      "size": 19,
+      "sha256": "943a0263ea40cd47a683d59c1b3ae9e4e782b03382fac5c59c121bd73998a685",
+      "purpose": "Computes the signed low-DWORD width-times-percent product divided by 100, truncating toward zero. PE32 file offset 0x0CB067."
+    },
+    {
+      "name": "drawProgressBarPercentLabel_4CB0C2",
+      "address": "0x004CB0C2",
+      "size": 145,
+      "sha256": "d5c06caca0433de450a87c365be89e288e349cba541837ddb13922137f8ea0db",
+      "purpose": "Formats percent as a UTF-16 label, measures it at width 64, centers each signed half separately, draws it and resets smoothing. PE32 file offset 0x0CB0C2."
+    },
+    {
+      "name": "drawImageProgressBar_4CB1A0",
+      "address": "0x004CB1A0",
+      "size": 131,
+      "sha256": "2e715dd2ca85b54fb59c60357eaf4c2548c8e4508ab128d2c6343f7c795f049d",
+      "purpose": "Saves clipping, intersects the requested fill rectangle with the render extent, calls the image draw for a positive fill width and restores clipping. PE32 file offset 0x0CB1A0."
+    },
+    {
+      "name": "imageProgressBarFillWidth_4CB1C6",
+      "address": "0x004CB1C6",
+      "size": 28,
+      "sha256": "7662afd2c835c9206b1c0d7fc13c3b79aa1c760df23c23e8cc25ce724ce05dc9",
+      "purpose": "Performs the same signed PE32 fill calculation before applying the temporary clip rectangle. PE32 file offset 0x0CB1C6."
     },
     {
       "name": "input_shell_constructor_4CB880",
@@ -35875,6 +35945,13 @@
       "size": 1915,
       "sha256": "d1d082a92b9cfb7c0e4e26d48c69bb9155986f95fa1910e92a16a678636a4c5c",
       "purpose": "Source filenames and lookup keys passed by the original inform branches. PE32 file offset 0x1B44D8."
+    },
+    {
+      "name": "progressBarPercentFormat_5B4C54",
+      "address": "0x005B4C54",
+      "size": 10,
+      "sha256": "11fee2b628e6d43c65197fcd6a4f54d3f40244e27afad217dda1642fce79983e",
+      "purpose": "NUL-terminated UTF-16 format %i%% for the progress bar percent label. PE32 file offset 0x1B4C54."
     },
     {
       "name": "input_shell_window_and_config_4CB880",

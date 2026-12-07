@@ -37,20 +37,35 @@ func TestProgressBarNativeParentAndValue(t *testing.T) {
 	}
 
 	win.DispatchWindowMessage(AsWindowEvent(progressBarSetValueEvent, 42, 0))
-	if got := progressBarValue(win); got != 42 {
+	if got := progressBarPercent(win); got != 42 {
 		t.Fatalf("progress = %d, want 42", got)
 	}
 	win.DispatchWindowMessage(AsWindowEvent(progressBarSetValueEvent, 101, 0))
-	if got := progressBarValue(win); got != 42 {
+	if got := progressBarPercent(win); got != 42 {
 		t.Fatalf("progress after 101 = %d, want 42", got)
 	}
 	win.DispatchWindowMessage(AsWindowEvent(progressBarSetValueEvent, ^uintptr(0), 0))
-	if got := progressBarValue(win); got != 42 {
+	if got := progressBarPercent(win); got != 42 {
 		t.Fatalf("progress after -1 = %d, want 42", got)
 	}
 	win.DispatchWindowMessage(AsWindowEvent(progressBarSetValueEvent, 100, 0))
-	if got := progressBarValue(win); got != 100 {
+	if got := progressBarPercent(win); got != 100 {
 		t.Fatalf("progress = %d, want 100", got)
+	}
+	if unsafe.Sizeof(uintptr(0)) > 4 {
+		const percent = 61
+		withUpperBits := uint64(0xa31ef599)<<32 | percent
+		win.DispatchWindowMessage(AsWindowEvent(progressBarSetValueEvent, uintptr(withUpperBits), 0))
+		if got := progressBarPercent(win); got != percent {
+			t.Fatalf("progress from the low PE32 word = %d, want %d", got, percent)
+		}
+	}
+	released := false
+	win.AddCleanup(func() { released = win.WidgetData == nil })
+	win.Destroy()
+	g.FreeDestroyed()
+	if !released {
+		t.Fatal("destroying the progress window retained its percent storage")
 	}
 }
 
@@ -60,6 +75,31 @@ func TestProgressBarNativeRejectsWrongStyle(t *testing.T) {
 
 	if win := NewProgressBarRaw(g, nil, 0, 0, 0, 100, 10, &WindowData{}); win != nil {
 		t.Fatalf("NewProgressBarRaw returned %p for non-progress style", win)
+	}
+}
+
+func TestProgressBarFillUsesSignedPE32Product(t *testing.T) {
+	r := listBoxTestRender(t)
+	g := New(r)
+	defer g.DestroyAll()
+	frame := noximage.NewImage16(r.Data().RenderBounds())
+	r.SetPixBuffer(frame)
+
+	draw := WindowData{Style: StyleProgressBar}
+	draw.SetBackgroundColor(color.Transparent)
+	draw.SetHighlightColor(color.White)
+	draw.SetEnabledColor(color.Transparent)
+	draw.SetTextColor(color.Transparent)
+	bar := NewProgressBarRaw(g, nil, 0, 20, 25, math.MaxInt32, 16, &draw)
+	if bar == nil {
+		t.Fatal("cannot create progress bar")
+	}
+	bar.DispatchWindowMessage(AsWindowEvent(progressBarSetValueEvent, 100, 0))
+	bar.Draw()
+	for index, packed := range frame.Pix {
+		if packed != 0 {
+			t.Fatalf("pixel %d = %#x after the PE32 product wrapped to a negative fill width", index, packed)
+		}
 	}
 }
 

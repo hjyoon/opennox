@@ -117,7 +117,10 @@ func setLastQuiverCode_467740(code int32) int32 {
 
 var clientInventoryViewport, _ = alloc.NewHigh(noxrender.Viewport{})
 var clientInventoryDragged *client.Drawable
-var inventoryTooltipItem, inventoryPreviousTooltipItem *client.Drawable
+var (
+	inventoryIdentifyItem_6D7E60     *client.Drawable // GAME.EXE 00462912 reads the current selection.
+	inventoryIdentifyLastItem_6D7E64 *client.Drawable // GAME.EXE 0046299A records the selection displayed in the panel.
+)
 
 func legacyViewportFromWords32(words *[13]uint32) noxrender.Viewport {
 	point := func(i int) image.Point {

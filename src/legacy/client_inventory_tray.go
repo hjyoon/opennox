@@ -43,7 +43,7 @@ func drawInventoryWindow(win *gui.Window) int {
 			restoreRenderClip_49F860()
 		}
 		if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
-			drawInventoryIdentify(int(x), int(y))
+			drawInventoryIdentify_4627F0(int(x), int(y))
 			drawInventoryImage(render, inventoryImageIdentifyBase, x, y)
 		} else {
 			switch memmap.Uint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) {

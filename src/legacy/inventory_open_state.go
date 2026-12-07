@@ -98,25 +98,27 @@ func closeInventoryTray() bool {
 	*memmap.PtrUint8(0x5D4594, inventoryAnimationStateOffset_6D4AA0) = 3
 	Nox_xxx_clientPlaySoundSpecial_452D80(790, 100)
 	if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
-		closeInventoryIdentify()
+		closeInventoryIdentify_462740()
 	}
 	cancelInventoryDrag()
 	return true
 }
 
-func closeInventoryIdentify() bool {
+// closeInventoryIdentify_462740 restores the default title and releases capture.
+// GAME.EXE PE32 file offset 0x062740.
+func closeInventoryIdentify_462740() bool {
 	identify := inventoryWindowOwner.identify
 	if identify == nil || identify.GetFlags().IsHidden() {
 		return false
 	}
 	identify.SetHidden(true)
-	inventoryTooltipItem, inventoryPreviousTooltipItem = nil, nil
-	text := memmap.PtrUint16(0x5D4594, 1063124)
-	copyLegacyWide(text, loadLocalizedString("thing.db:IdentifyDescription", inventoryStringsFile))
+	inventoryIdentifyItem_6D7E60, inventoryIdentifyLastItem_6D7E64 = nil, nil
+	title := inventoryIdentifyTitleBuffer_6D7E68()
+	alloc.StrCopyZero16P(title[:], loadLocalizedString("thing.db:IdentifyDescription", inventoryStringsFile))
 	identify.ChildByID(9156).DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0))
 	inventoryWindowOwner.panel.Capture(false)
 	inventoryOwner.interactionMode_6D4A9C = inventoryBrowseMode
-	GetClient().Nox_client_setCursorType(0)
+	GetClient().Nox_client_setCursorType(gui.CursorSelect)
 	return true
 }
 

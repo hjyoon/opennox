@@ -67,7 +67,7 @@ func SwapAlternateEquipment_4672C0() {
 		return
 	}
 	cursor := memmap.PtrT[ntype.Point32](0x5D4594, 1062572)
-	bounds := memmap.PtrT[[4]int32](0x587000, 136336)
+	bounds := memmap.PtrT[[4]int32](0x587000, inventoryDollBoundsOffset_5A8490)
 	if guiGeometryPointInRect4281F0(cursor, bounds) == 1 {
 		Nox_xxx_cursorSetDraggedItem_477690(nil)
 	}

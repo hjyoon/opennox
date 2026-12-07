@@ -293,7 +293,7 @@ func createInventoryIdentifyWindow(parent *gui.Window) bool {
 }
 
 func drawInventoryIdentifyIcon(win *gui.Window, draw *gui.WindowData) int {
-	item := inventoryTooltipItem
+	item := inventoryIdentifyItem_6D7E60
 	if item == nil {
 		return 1
 	}

@@ -51,12 +51,6 @@ func sumInventoryWeight_46425B() int32 {
 	return weight
 }
 
-func clientInventoryStatText(id string, _ int32, first, second int) string {
-	var out [256]uint16
-	formatInventoryWideLine(&out, inventoryLocalizedString(id), formatValue{number: int32(first)}, formatValue{number: int32(second)})
-	return alloc.GoString16S(out[:])
-}
-
 func formatInventoryWideLine(buffer *[256]uint16, format *uint16, values ...formatValue) *uint16 {
 	formatWithArgs(&buffer[0], uintptr(len(buffer)), format, formatArguments{values: values})
 	buffer[len(buffer)-1] = 0

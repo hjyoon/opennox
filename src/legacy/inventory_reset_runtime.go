@@ -49,7 +49,7 @@ func resetClientInventory_467980() int32 {
 	}
 	setInventoryDragged(nil)
 	legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
-	closeInventoryIdentify()
+	closeInventoryIdentify_462740()
 	inventoryOwner.interactionMode_6D4A9C = inventoryBrowseMode
 	setInventoryAlternate(nil)
 	clearInventoryAlternateShield()

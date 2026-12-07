@@ -111,7 +111,7 @@ func clientShopWindowInput(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventRes
 }
 
 func showInventoryRepair() int32 {
-	closeInventoryIdentify()
+	closeInventoryIdentify_462740()
 	inventoryOwner.interactionMode_6D4A9C = inventoryShopMode
 	GetClient().Nox_client_setCursorType(8)
 	if inventoryTrayOpen() {

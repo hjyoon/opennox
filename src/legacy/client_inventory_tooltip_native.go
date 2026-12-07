@@ -15,7 +15,7 @@ import (
 
 //export sub_462740
 func sub_462740() C.int {
-	return C.int(bool2int(closeInventoryIdentify()))
+	return C.int(bool2int(closeInventoryIdentify_462740()))
 }
 
 //export sub_466160

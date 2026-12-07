@@ -11,110 +11,159 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
-type clientInventoryDescription struct {
+const (
+	inventoryDollBoundsOffset_5A8490           = 0x5A8490 - 0x587000 // GAME.EXE 00462894 checks the doll panel.
+	inventoryStorageBoundsOffset_5A84A0        = 0x5A84A0 - 0x587000 // GAME.EXE 00462868 checks the storage columns.
+	inventoryReservedColumnBoundsOffset_5A84B0 = 0x5A84B0 - 0x587000 // GAME.EXE 0046287E checks the reserved column.
+	inventoryIdentifyTitleOffset_6D7E68        = 0x6D7E68 - 0x5D4594 // GAME.EXE 004629AA writes this title.
+	inventoryIdentifyArrowTypeOffset_6D8070    = 0x6D8070 - 0x5D4594 // GAME.EXE 00462D15 caches the arrow definition's type.
+	inventoryIdentifyBoltTypeOffset_6D8074     = 0x6D8074 - 0x5D4594 // GAME.EXE 00462D25 caches the bolt definition's type.
+	inventoryIdentifyPendingNameOffset_6D8078  = 0x6D8078 - 0x5D4594 // GAME.EXE 004629CF compares with this pending name.
+	inventoryDurabilitySpacerOffset_6D807C     = 0x6D807C - 0x5D4594 // GAME.EXE 00462B85 appends the durability spacer.
+	inventoryWeightSpacerOffset_6D8080         = 0x6D8080 - 0x5D4594 // GAME.EXE 00462BDE appends the weight spacer.
+	inventoryArmorSpacerOffset_6D8084          = 0x6D8084 - 0x5D4594 // GAME.EXE 00462CBC appends the armor spacer.
+	inventoryDamageSpacerOffset_6D8088         = 0x6D8088 - 0x5D4594 // GAME.EXE 004630C6 appends the damage spacer.
+	inventoryEnchantmentSpacerOffset_6D808C    = 0x6D808C - 0x5D4594 // GAME.EXE 004632E1 appends the enchantment spacer.
+	inventoryCoopBoltDamageKeyOffset_5A89A0    = 0x5A89A0 - 0x587000 // GAME.EXE 00462E0B selects the cooperative bolt damage key.
+
+	inventoryIdentifyTitleUnits = (inventoryIdentifyArrowTypeOffset_6D8070 - inventoryIdentifyTitleOffset_6D7E68) / 2
+)
+
+type inventoryIdentifyList struct {
 	window *gui.Window
 }
 
-func (d clientInventoryDescription) add(text *uint16) {
-	d.window.DispatchWindowMessage(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), ^uintptr(0)))
+func (list inventoryIdentifyList) add(text *uint16) {
+	list.window.DispatchWindowMessage(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), ^uintptr(0)))
 }
 
-func (d clientInventoryDescription) label(key string, _ int32) {
-	d.add(inventoryLocalizedString(key))
+func (list inventoryIdentifyList) formatted(key string, values ...formatValue) {
+	var text [256]uint16
+	list.add(formatInventoryWideLine(&text, inventoryLocalizedString(key), values...))
 }
 
-func (d clientInventoryDescription) text(text string) {
-	ptr, free := alloc.CString16(text)
-	defer free()
-	d.add(ptr)
+func (list inventoryIdentifyList) spacer(offset uintptr) {
+	list.add(memmap.PtrUint16(0x5D4594, offset))
 }
 
-func (d clientInventoryDescription) gap(offset uintptr) {
-	d.add((*uint16)(memmap.PtrOff(0x5D4594, offset)))
+func (list inventoryIdentifyList) indented(text *uint16) {
+	var line [256]uint16
+	line[0], line[1] = ' ', ' '
+	alloc.StrCopyZero16P(line[2:], text)
+	list.add(&line[0])
 }
 
-func (d clientInventoryDescription) damage(key string, _ int32, indent string, value float32) {
-	var formatted [256]uint16
-	formatBriefingText(&formatted[0], inventoryLocalizedString(key), formatValue{doubleBits: math.Float64bits(float64(value))})
-	d.text(indent + alloc.GoString16(&formatted[0]))
+func (list inventoryIdentifyList) damage(key string, indented bool, value float32) {
+	var line [256]uint16
+	text := formatInventoryWideLine(&line, inventoryLocalizedString(key), formatValue{doubleBits: math.Float64bits(float64(value))})
+	if indented {
+		list.indented(text)
+	} else {
+		list.add(text)
+	}
 }
 
-func clientInventoryIdentifyCursor() {
+func inventoryIdentifyTitleBuffer_6D7E68() *[inventoryIdentifyTitleUnits]uint16 {
+	return memmap.PtrT[[inventoryIdentifyTitleUnits]uint16](0x5D4594, inventoryIdentifyTitleOffset_6D7E68)
+}
+
+// startIdentifyTitle_4629A4 publishes the title prefix before the item name lookup.
+// GAME.EXE PE32 file offset 0x0629A4. The title ends at the arrow type slot.
+func startIdentifyTitle_4629A4(title *[inventoryIdentifyTitleUnits]uint16, prefix *uint16) {
+	limit := len(title) - 1
+	length := copy(title[:limit], alloc.String16UnitsN(prefix, limit))
+	if length < limit {
+		title[length] = ' '
+		length++
+	}
+	title[length] = 0
+}
+
+// updateInventoryIdentifyCursor_462852 selects the cursor for the hovered panel.
+// GAME.EXE PE32 file offset 0x062852.
+func updateInventoryIdentifyCursor_462852() {
 	relative := GetClient().GetMousePos().Sub(inventoryWindowOwner.panel.GlobalPos())
 	point := ntype.Point32{X: int32(relative.X), Y: int32(relative.Y)}
 	inRect := func(base, offset uintptr) bool {
-		return guiGeometryPointInRect4281F0(&point, (*[4]int32)(memmap.PtrOff(base, offset))) != 0
+		return inventoryPointInRect(&point, base, offset)
 	}
 	switch {
-	case inRect(0x587000, 136368):
+	case inRect(0x587000, inventoryReservedColumnBoundsOffset_5A84B0):
 		if (point.Y-13)/50 != 1 {
-			GetClient().Nox_client_setCursorType(7)
+			GetClient().Nox_client_setCursorType(gui.CursorCantIdentify)
 			return
 		}
-	case inRect(0x587000, 136352):
-	case inRect(0x587000, 136336):
-		GetClient().Nox_client_setCursorType(0)
+	case inRect(0x587000, inventoryStorageBoundsOffset_5A84A0):
+	case inRect(0x587000, inventoryDollBoundsOffset_5A8490):
+		GetClient().Nox_client_setCursorType(gui.CursorSelect)
 		return
 	case clientUIWords.shopActive_6E0914 != 0 && clientUIWords.shopMode_6E0918 == ShopModeStock && inRect(0x5D4594, shopStockBoundsOffset_6E0820):
 	default:
-		GetClient().Nox_client_setCursorType(7)
+		GetClient().Nox_client_setCursorType(gui.CursorCantIdentify)
 		return
 	}
-	GetClient().Nox_client_setCursorType(6)
+	GetClient().Nox_client_setCursorType(gui.CursorIdentify)
 }
 
-func drawInventoryIdentify(left, top int) uintptr {
+// drawInventoryIdentify_4627F0 updates the title, description rows, and icon
+// when the selected item changes. GAME.EXE PE32 file offset 0x0627F0.
+func drawInventoryIdentify_4627F0(left, top int) uintptr {
 	render := GetClient().R2()
 	render.Data().SetTextColor(noxcolor.RGBA5551(Get_nox_color_white_2523948()))
 	black := noxcolor.RGBA5551(Get_nox_color_black_2650656())
 	render.Data().SetColor2(black)
 	render.DrawRectFilledOpaque(left+11, top+15, 200, 200, black)
-	clientInventoryIdentifyCursor()
+	updateInventoryIdentifyCursor_462852()
 
-	selected := inventoryTooltipItem
-	previous := inventoryPreviousTooltipItem
+	selected := inventoryIdentifyItem_6D7E60
+	previous := inventoryIdentifyLastItem_6D7E64
 	if selected == previous {
 		return uintptr(unsafe.Pointer(selected))
 	}
-	inventoryPreviousTooltipItem = selected
+	inventoryIdentifyLastItem_6D7E64 = selected
 	root := inventoryWindowOwner.identify
-	title := (*uint16)(memmap.PtrOff(0x5D4594, 1063124))
+	title := inventoryIdentifyTitleBuffer_6D7E68()
 	if selected == nil {
-		alloc.StrCopy16P(unsafe.Slice(title, 260), inventoryLocalizedString("thing.db:IdentifyDescription"))
+		alloc.StrCopyZero16P(title[:], inventoryLocalizedString("thing.db:IdentifyDescription"))
 		list := root.ChildByID(9156)
 		if result := list.DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0)); result != nil {
 			return result.EventRespC()
 		}
 		return 0
 	}
-	name := ClientItemTooltip_4BF050(selected)
-	if name == alloc.GoString16((*uint16)(memmap.PtrOff(0x5D4594, 1063652))) {
-		inventoryPreviousTooltipItem = nil
+	startIdentifyTitle_4629A4(title, inventoryLocalizedString("IdentifyItem"))
+	var itemName [256]uint16
+	wideName := clientItemTooltipWide_4BF050(selected, clientItemTooltipDepsFactory_4BF050())
+	copy(itemName[:len(itemName)-1], alloc.String16UnitsN(wideName, len(itemName)-1))
+	pendingName := memmap.PtrUint16(0x5D4594, inventoryIdentifyPendingNameOffset_6D8078)
+	if equalLegacyWide(&itemName[0], pendingName) {
+		inventoryIdentifyLastItem_6D7E64 = nil
 	}
-	header := alloc.GoString16(inventoryLocalizedString("IdentifyItem")) + " " + name
-	alloc.StrCopy16(unsafe.Slice(title, 260), header)
-	root.ChildByID(9151).DispatchWindowMessage(gui.AsWindowPointerEvent(16385, unsafe.Pointer(title), 0))
+	titleEnd := alloc.StrLenS(title[:len(title)-1])
+	alloc.StrCopyZero16P(title[titleEnd:], &itemName[0])
+	root.ChildByID(9151).DispatchWindowMessage(gui.AsWindowPointerEvent(16385, unsafe.Pointer(&title[0]), 0))
 	list := root.ChildByID(9156)
 	list.DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0))
 
-	description := clientInventoryDescription{window: list}
+	description := inventoryIdentifyList{window: list}
 	cooperative := noxflags.HasGame(noxflags.GameModeCoop)
-	clientInventoryDescribeDurability(description, selected, cooperative)
-	description.gap(1063656)
-	description.text(clientInventoryStatText("IdentifyWeight", 2620, int(selected.Weight), 0))
-	description.gap(1063660)
+	appendIdentifyDurability_462A31(description, selected, cooperative)
+	description.spacer(inventoryDurabilitySpacerOffset_6D807C)
+	description.formatted("IdentifyWeight", formatValue{number: int32(selected.Weight)})
+	description.spacer(inventoryWeightSpacerOffset_6D8080)
 
 	switch {
 	case uint32(selected.ObjClass)&0x2000000 != 0:
-		clientInventoryDescribeArmor(description, selected)
+		appendIdentifyArmor_462C05(description, selected)
 	case uint32(selected.ObjClass)&0x1001000 != 0:
-		clientInventoryDescribeWeapon(description, selected, cooperative)
+		appendIdentifyWeapon_462CD4(description, selected, cooperative)
 	}
-	clientInventoryDescribeEnchantments(description, selected)
+	appendIdentifyEnchantments_4630D9(description, selected)
 	var imageID uint32
 	if thing := GetClient().Cli().Things.TypeByInd(int(selected.TypeIDVal)); thing != nil {
 		if thing.Desc != nil {
@@ -125,31 +174,28 @@ func drawInventoryIdentify(left, top int) uintptr {
 	return uintptr(windowFieldImage(root.ChildByID(9155), alloc.PointerFromNativeWord(uintptr(imageID)), 1))
 }
 
-func clientInventoryDescribeDurability(d clientInventoryDescription, item *client.Drawable, cooperative bool) {
+func appendIdentifyDurability_462A31(list inventoryIdentifyList, item *client.Drawable, cooperative bool) {
 	if cooperative {
 		if item.ItemMaxDurability == 0 {
-			d.label("IdentifyDurabilityIndestructable", 2583)
+			list.add(inventoryLocalizedString("IdentifyDurabilityIndestructable"))
 			return
 		}
-		current, maximum := inventoryIdentifyDurability(item)
-		d.text(clientInventoryStatText("IdentifyDurability", 2575, int(current), int(maximum)))
+		current, maximum := inventoryIdentifyDurability_4633B0(item)
+		list.formatted("IdentifyDurability", formatValue{number: current}, formatValue{number: maximum})
 		return
 	}
-	labels := [...]struct {
-		key  string
-		line int32
-	}{
-		{"IdentifyDurabilityNoDamage", 2595},
-		{"IdentifyDurabilitySlight", 2599},
-		{"IdentifyDurabilityModerate", 2603},
-		{"IdentifyDurabilitySevere", 2607},
-		{"IdentifyDurabilityIndestructable", 2591},
+	labels := [...]string{
+		"IdentifyDurabilityNoDamage",
+		"IdentifyDurabilitySlight",
+		"IdentifyDurabilityModerate",
+		"IdentifyDurabilitySevere",
+		"IdentifyDurabilityIndestructable",
 	}
 	label := labels[itemHealthBucket57B190(uint16(item.ItemDurability), uint16(item.ItemMaxDurability))]
-	d.label(label.key, label.line)
+	list.formatted(label)
 }
 
-func clientInventoryDescribeArmor(d clientInventoryDescription, item *client.Drawable) {
+func appendIdentifyArmor_462C05(list inventoryIdentifyList, item *client.Drawable) {
 	def := GetServer().S().Modif.ArmorDefinitionByType_413270(int(item.TypeIDVal))
 	scale := 1.0
 	modifier := (*server.ModifierEff)(inventoryDrawableItemData(item).EffectivenessModifier)
@@ -160,18 +206,21 @@ func clientInventoryDescribeArmor(d clientInventoryDescription, item *client.Dra
 	if def != nil {
 		coefficient = def.DamageCoefficientOrArmor
 	}
-	armor := clientInventoryStatInt(scale*float64(coefficient)*1000 + 0.5)
+	armorFactor := legacycrt.Mul53TowardZero(scale*float64(coefficient), 1000)
+	armor := clientInventoryStatInt(legacycrt.Add53TowardZero(armorFactor, 0.5))
 	if uint32(item.ObjSubClass)&2 != 0 {
-		d.label("ArmorValueLabelNA", 2647)
+		list.formatted("ArmorValueLabelNA")
 	} else {
-		d.text(clientInventoryStatText("ArmorValueLabel", 2649, armor, 0))
+		list.formatted("ArmorValueLabel", formatValue{number: int32(armor)})
 	}
-	d.gap(1063664)
+	list.spacer(inventoryArmorSpacerOffset_6D8084)
 }
 
-func clientInventoryIdentifyWeaponModifier(srv *server.Server, item *client.Drawable, pl *server.Player) (*server.Modifier, bool) {
-	arrow := memmap.PtrUint32(0x5D4594, 1063644)
-	bolt := memmap.PtrUint32(0x5D4594, 1063648)
+// identifyWeaponDefinition_462CF0 selects the projectile definition for the
+// player's equipped bow or crossbow. GAME.EXE PE32 file offset 0x062CF0.
+func identifyWeaponDefinition_462CF0(srv *server.Server, item *client.Drawable, pl *server.Player) (*server.Modifier, bool) {
+	arrow := memmap.PtrUint32(0x5D4594, inventoryIdentifyArrowTypeOffset_6D8070)
+	bolt := memmap.PtrUint32(0x5D4594, inventoryIdentifyBoltTypeOffset_6D8074)
 	if *arrow == 0 {
 		*arrow = uint32(GetClient().Cli().Things.IndByID("ArcherArrow"))
 		*bolt = uint32(GetClient().Cli().Things.IndByID("ArcherBolt"))
@@ -194,13 +243,13 @@ func clientInventoryIdentifyWeaponModifier(srv *server.Server, item *client.Draw
 	return srv.Modif.WeaponDefinitionByType_413250(int(item.TypeIDVal)), knownAmmo
 }
 
-func clientInventoryDescribeWeapon(d clientInventoryDescription, item *client.Drawable, cooperative bool) {
+func appendIdentifyWeapon_462CD4(list inventoryIdentifyList, item *client.Drawable, cooperative bool) {
 	srv := GetServer().S()
 	pl := LocalClientPlayer_853BB0()
-	def, knownAmmo := clientInventoryIdentifyWeaponModifier(srv, item, pl)
+	def, knownAmmo := identifyWeaponDefinition_462CF0(srv, item, pl)
 	if def == nil || pl == nil {
-		d.label("WeaponDamageLabelNA", 2770)
-		d.gap(1063668)
+		list.formatted("WeaponDamageLabelNA")
+		list.spacer(inventoryDamageSpacerOffset_6D8088)
 		return
 	}
 	lightning := inventoryPreHitAmount(item, inventoryIdentifyAttackIDs[0])
@@ -211,37 +260,43 @@ func clientInventoryDescribeWeapon(d clientInventoryDescription, item *client.Dr
 		scale = float64(modifier.Attack.FloatArg)
 	}
 	damage := srv.CalcBoltDamage4EF1E0(int32(pl.Info().Strength()), def)
-	total := float32(damage*scale + float64(lightning) + float64(fire))
+	scaledDamage := legacycrt.Mul53TowardZero(damage, scale)
+	withLightning := legacycrt.Add53TowardZero(scaledDamage, float64(lightning))
+	total := legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(withLightning, float64(fire)))
 	minimum := float64(def.MinimumDamage)
-	if cooperative && def.TypeInd == memmap.Uint32(0x5D4594, 1063648) {
-		minimum = float64(srv.Balance.Float(alloc.GoString((*byte)(memmap.PtrOff(0x587000, 137632)))))
+	if cooperative && def.TypeInd == memmap.Uint32(0x5D4594, inventoryIdentifyBoltTypeOffset_6D8074) {
+		damageKey := (*byte)(memmap.PtrOff(0x587000, inventoryCoopBoltDamageKeyOffset_5A89A0))
+		minimum = float64(legacycrt.Float32TowardZero(srv.Balance.Float(alloc.GoString(damageKey))))
 	}
-	base := float32(minimum * scale)
-	strength := total - base - fire - lightning
-	if strength < 0 {
-		total -= strength
+	base := legacycrt.Float32TowardZero(legacycrt.Mul53TowardZero(minimum, scale))
+	strengthDamage := legacycrt.Add53TowardZero(float64(total), -float64(base))
+	strengthDamage = legacycrt.Add53TowardZero(strengthDamage, -float64(fire))
+	strengthDamage = legacycrt.Add53TowardZero(strengthDamage, -float64(lightning))
+	strength := legacycrt.Float32TowardZero(strengthDamage)
+	if strengthDamage < 0 || math.IsNaN(strengthDamage) {
+		total = legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(total), -float64(strength)))
 		strength = 0
 	}
 	switch {
 	case uint32(item.ObjSubClass)&0xc != 0:
-		d.label("WeaponDamageLabelNA", 2770)
+		list.formatted("WeaponDamageLabelNA")
 	case uint32(item.ObjSubClass)&2 == 0 || knownAmmo:
-		d.damage("WeaponDamageLabel", 2776, "", total)
+		list.damage("WeaponDamageLabel", false, total)
 	default:
-		d.damage("WeaponDamageLabelUnknownPlus", 2773, "", total)
+		list.damage("WeaponDamageLabelUnknownPlus", false, total)
 	}
-	d.damage("BaseDamageLabel", 2785, "  ", base)
-	d.damage("StrengthDamageLabel", 2792, "  ", strength)
+	list.damage("BaseDamageLabel", true, base)
+	list.damage("StrengthDamageLabel", true, strength)
 	if fire > 0 {
-		d.damage("FireDamageLabel", 2801, "  ", fire)
+		list.damage("FireDamageLabel", true, fire)
 	}
 	if lightning > 0 {
-		d.damage("ElectricalDamageLabel", 2811, "  ", lightning)
+		list.damage("ElectricalDamageLabel", true, lightning)
 	}
-	d.gap(1063668)
+	list.spacer(inventoryDamageSpacerOffset_6D8088)
 }
 
-func clientInventoryDescribeEnchantments(d clientInventoryDescription, item *client.Drawable) {
+func appendIdentifyEnchantments_4630D9(list inventoryIdentifyList, item *client.Drawable) {
 	if uint32(item.ObjClass)&0x13001000 == 0 {
 		return
 	}
@@ -252,8 +307,8 @@ func clientInventoryDescribeEnchantments(d clientInventoryDescription, item *cli
 		def = GetServer().S().Modif.ArmorDefinitionByType_413270(int(item.TypeIDVal))
 	}
 	if def == nil {
-		d.label("IdentifySpecialAttributes", 2835)
-		d.label("IdentifyUnknown", 2837)
+		list.formatted("IdentifySpecialAttributes")
+		list.formatted("IdentifyUnknown")
 		return
 	}
 	if uint32(item.ObjClass)&0x10000000 != 0 {
@@ -268,16 +323,16 @@ func clientInventoryDescribeEnchantments(d clientInventoryDescription, item *cli
 		second = modifier.IdentificationDescription16()
 	}
 	if first != nil {
-		d.label("IdentifySpecialAttributes", 2851)
-		d.text("  " + alloc.GoString16(first))
+		list.formatted("IdentifySpecialAttributes")
+		list.indented(first)
 	} else if second != nil {
-		d.label("IdentifySpecialAttributes", 2868)
+		list.formatted("IdentifySpecialAttributes")
 	}
 	if second != nil {
-		d.text("  " + alloc.GoString16(second))
+		list.indented(second)
 	}
 	if first != nil || second != nil {
-		d.gap(1063672)
+		list.spacer(inventoryEnchantmentSpacerOffset_6D808C)
 	}
 }
 
@@ -294,16 +349,18 @@ func inventoryPreHitAmount(drawable *client.Drawable, effect unsafe.Pointer) flo
 	return 0
 }
 
-func inventoryIdentifyDurability(item *client.Drawable) (current, maximum float32) {
-	current, maximum = float32(item.ItemDurability), float32(item.ItemMaxDurability)
+// inventoryIdentifyDurability_4633B0 applies the material factor to the two
+// unsigned durability words. GAME.EXE PE32 file offset 0x0633B0.
+func inventoryIdentifyDurability_4633B0(item *client.Drawable) (current, maximum int32) {
+	current, maximum = int32(item.ItemDurability), int32(item.ItemMaxDurability)
 	if uint32(item.ObjClass)&0x13001000 == 0 {
 		return current, maximum
 	}
 	modifier := (*server.ModifierEff)(inventoryDrawableItemData(item).MaterialModifier)
 	if modifier != nil && modifier.Defend.Callback == modifierDefendScalarIDs[1] {
 		multiplier := float64(modifier.Defend.FloatArg)
-		current = float32(server.X87TruncateSignedDWORD419A70(float32(float64(current) * multiplier)))
-		maximum = float32(server.X87TruncateSignedDWORD419A70(float32(float64(maximum) * multiplier)))
+		current = int32(clientInventoryStatInt(float64(current) * multiplier))
+		maximum = int32(clientInventoryStatInt(float64(maximum) * multiplier))
 	}
 	return current, maximum
 }

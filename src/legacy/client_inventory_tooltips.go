@@ -46,7 +46,7 @@ func inventoryPanelTooltip(packed uint32) int32 {
 }
 
 func inventoryTooltipText(point *ntype.Point32) *uint16 {
-	if inventoryPointInRect(point, 0x587000, 136336) {
+	if inventoryPointInRect(point, 0x587000, inventoryDollBoundsOffset_5A8490) {
 		if memmap.Uint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) == 1 {
 			return nil
 		}
@@ -64,10 +64,10 @@ func inventoryTooltipText(point *ntype.Point32) *uint16 {
 	}
 	var row, column int32
 	switch {
-	case inventoryPointInRect(point, 0x587000, 136368):
+	case inventoryPointInRect(point, 0x587000, inventoryReservedColumnBoundsOffset_5A84B0):
 		column = (point.Y - 13) / 50
 		row = int32(inventoryRows - 1)
-	case inventoryPointInRect(point, 0x587000, 136352):
+	case inventoryPointInRect(point, 0x587000, inventoryStorageBoundsOffset_5A84A0):
 		column, row = clientInventoryStorageIndex(point)
 	default:
 		return nil

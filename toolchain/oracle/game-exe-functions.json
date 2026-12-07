@@ -3598,6 +3598,62 @@
       "purpose": "the first exact PE32 inventory-identify renderer range through cursor selection, durability and weight lines, projectile classification, and the instruction immediately before bolt-damage calculation"
     },
     {
+      "name": "updateInventoryIdentifyCursor_462852",
+      "address": "0x00462852",
+      "size": 192,
+      "sha256": "b9a16618d447ee956ac4eb9c04ffef720490ed3440ffc826b095a48b49ad3945",
+      "purpose": "Converts the cursor into inventory coordinates and checks the storage, reserved column, doll and shop bounds. PE32 file offset 0x062852."
+    },
+    {
+      "name": "clearIdentifyForMissingItem_462912",
+      "address": "0x00462912",
+      "size": 108,
+      "sha256": "27d6ede40821e607c4384d790b64127ad9b9d9031e605ea7e6634962dd751cab",
+      "purpose": "Clears the prior selection and description list and restores the original default title after the selected item disappears. PE32 file offset 0x062912."
+    },
+    {
+      "name": "startIdentifyTitle_4629A4",
+      "address": "0x004629A4",
+      "size": 82,
+      "sha256": "82b12cfee171c9399547c59057f7e96ad7eb9729defed14fe997f0c8e448e6ef",
+      "purpose": "Publishes the title prefix, fetches the original WCHAR name and compares it with the pending name before appending it. PE32 file offset 0x0629A4."
+    },
+    {
+      "name": "appendIdentifyDurability_462A31",
+      "address": "0x00462A31",
+      "size": 356,
+      "sha256": "e72d465792fefb2eff9f86871106758967b10eb613226dee04c70400478c5a31",
+      "purpose": "Selects the cooperative numeric durability or the multiplayer damage category, then appends the result and spacer. PE32 file offset 0x062A31."
+    },
+    {
+      "name": "appendIdentifyWeight_462B95",
+      "address": "0x00462B95",
+      "size": 97,
+      "sha256": "e4c5db98b64fd3403b184507d90c04587000151e4f43d53b7a52224c01fb4c48",
+      "purpose": "Formats the drawable's zero-extended weight byte and appends the original spacer. PE32 file offset 0x062B95."
+    },
+    {
+      "name": "appendIdentifyArmor_462C05",
+      "address": "0x00462C05",
+      "size": 207,
+      "sha256": "cf6533c9d9f16b3f656fc2adf68035e83afdc2c2ef54c9289cd0513994aa65e8",
+      "purpose": "Applies the effectiveness factor and binary32 conversion before formatting the armor value or shield label. PE32 file offset 0x062C05."
+    },
+    {
+      "name": "appendIdentifyWeapon_462CD4",
+      "address": "0x00462CD4",
+      "size": 1029,
+      "sha256": "7b7905168807324664a152fa8ad22d810cc0899c42bd7bdd41780c893f8a3a37",
+      "purpose": "Selects damage and its strength, base, fire and lightning display values, then appends the formatted rows. PE32 file offset 0x062CD4."
+    },
+    {
+      "name": "identifyWeaponDefinition_462CF0",
+      "address": "0x00462CF0",
+      "size": 152,
+      "sha256": "66221723e1c08d216407a8128cc883ecd7ade8140d961c14f4ec35688289185c",
+      "purpose": "Caches the projectile type indices and chooses the bow or crossbow ammunition definition from the player's equipped weapon mask. PE32 file offset 0x062CF0."
+    },
+    {
       "name": "nox_xxx_calcBoltDamage_4EF1E0_call_462DD5",
       "address": "0x00462DD5",
       "size": 5,
@@ -3612,11 +3668,32 @@
       "purpose": "the second exact PE32 inventory-identify renderer range covering damage, armor, modifier descriptions, thing description, icon assignment, and its five-entry switch table"
     },
     {
+      "name": "appendIdentifyEnchantments_4630D9",
+      "address": "0x004630D9",
+      "size": 544,
+      "sha256": "66f835e0b28bc00f0ad8f68b895119eeeefd10fe639fd618ec48bee2a43397ec",
+      "purpose": "Appends the heading and indented identification descriptions for the two present enchantment strings. PE32 file offset 0x0630D9."
+    },
+    {
+      "name": "finishInventoryIdentifyDescription_4632F9",
+      "address": "0x004632F9",
+      "size": 87,
+      "sha256": "66d093aace05cd457a38a8b0b0c4886ececec063f94d946f5912eea345cff967",
+      "purpose": "Appends the selected thing description and updates the inventory identification icon. PE32 file offset 0x0632F9."
+    },
+    {
       "name": "sub_4627F0_inventory_identify_renderer_padding",
       "address": "0x00463364",
       "size": 12,
       "sha256": "ab16a4264a14a2fd326c262e20ab7a8d0e67bc1658371fe45c446f311cdb6dbd",
       "purpose": "the exact twelve NOP bytes after the inventory-identify renderer and switch table before the coordinate helper at 00463370"
+    },
+    {
+      "name": "inventoryIdentifyDurability_4633B0",
+      "address": "0x004633B0",
+      "size": 105,
+      "sha256": "587d69f0727946a944171cdd065efac7e6ff2660b0cd6243863cde5f71862a07",
+      "purpose": "Reads unsigned current and maximum durability words and writes their signed DWORD displays after the optional material factor. PE32 file offset 0x0633B0."
     },
     {
       "name": "nox_client_makePlayerStatsDlg_463880_call_46369D",
@@ -31836,6 +31913,27 @@
       "purpose": "Initialize the in-memory CRT output stream, format wide arguments, and terminate the written text. PE32 file offset 0x1677C0."
     },
     {
+      "name": "formatFixedNumber_568B45",
+      "address": "0x00568B45",
+      "size": 85,
+      "sha256": "94d6c521ea11b8a60fe3543d0028c614987aa0d3d7d6b2c75f6a93c92cd32d39",
+      "purpose": "Converts the double to decimal digits, rounds at the fixed precision, and emits its formatted string. PE32 file offset 0x168B45."
+    },
+    {
+      "name": "finalizeFixedDecimal_568B9A",
+      "address": "0x00568B9A",
+      "size": 167,
+      "sha256": "4327b8f81e51d76b41d6da353680fbe469033b3562cce5b37d8d3071eb39a5e7",
+      "purpose": "Writes the decimal separator and pads the fixed representation before returning it to the formatter. PE32 file offset 0x168B9A."
+    },
+    {
+      "name": "dispatchCRTFloatFormat_568CD4",
+      "address": "0x00568CD4",
+      "size": 81,
+      "sha256": "44b7a47fd466967e627031bbdcb26ae436194d897e0dcf10dddaa1fd2e23fabf",
+      "purpose": "Dispatches the native fixed, exponent or general format based on the original conversion character. PE32 file offset 0x168CD4."
+    },
+    {
       "name": "original_color_light_CRT_error_frame_56A037",
       "address": "0x0056A037",
       "size": 60,
@@ -31848,6 +31946,20 @@
       "size": 192,
       "sha256": "19254c50b6f16141cbd7e3955573b9ab238dfa774fa5cba5d117faa4b08b7c64",
       "purpose": "Unchanged original color-light direction checkpoint: CRT-acos-support; gameplay precision53/chop with CRT acos temporarily selecting nearest; checked static lookup and process math-error policy boundaries are documented in the fixture."
+    },
+    {
+      "name": "roundFixedDecimalDigits_56C170",
+      "address": "0x0056C170",
+      "size": 119,
+      "sha256": "f86ed29243f96569653415da48cf535c1f78044c754a78a65821f70a25547a6a",
+      "purpose": "Rounds a discarded digit of five or greater by carrying into the preceding decimal digits. PE32 file offset 0x16C170."
+    },
+    {
+      "name": "convertCRTDoubleToDecimal_56C1E7",
+      "address": "0x0056C1E7",
+      "size": 92,
+      "sha256": "3406673cd6667a8a52bb0671e37ce2d084109fd18c756335fc6299320fe60d38",
+      "purpose": "Produces the sign, decimal position and seventeen significant digits used by the CRT formatter. PE32 file offset 0x16C1E7."
     },
     {
       "name": "xorCompleteWords_56FAC0",
@@ -33066,6 +33178,13 @@
       "size": 61,
       "sha256": "911e56f32716f340890ea3a568ac6eb79d4922a67f94cc00412a4d09f2f2eea4",
       "purpose": "Copies up to the requested count of UTF-16 code units and zero-fills the remainder after the first terminator. PE32 file offset 0x165CC8."
+    },
+    {
+      "name": "initializeCRTFloatFormats_565D1D",
+      "address": "0x00565D1D",
+      "size": 56,
+      "sha256": "8e9ce72dc19dbd0af34330d245bc74258dd71932775c9ec9b7487b5a705bd601",
+      "purpose": "Installs the original CRT floating-point formatting functions into the dispatch slots. PE32 file offset 0x165D1D."
     },
     {
       "name": "sort_56624F",
@@ -37002,6 +37121,55 @@
       "size": 6,
       "sha256": "be193c67ce8325456a0a3aac26ad5ff63b2a1ecc5530beeb984b8783df7fcacb",
       "purpose": "UTF-16 server name format followed by its wide terminator. PE32 file offset 0x1A7368."
+    },
+    {
+      "name": "inventoryDollBounds_5A8490",
+      "address": "0x005A8490",
+      "size": 16,
+      "sha256": "a02ab1783ae3f865b8eb7076fa36f62ee2bc2e8e929cd75755c1130ce07a7a6b",
+      "purpose": "Original four signed DWORDs for the doll panel's hit rectangle. PE32 file offset 0x1A8490."
+    },
+    {
+      "name": "inventoryStorageBounds_5A84A0",
+      "address": "0x005A84A0",
+      "size": 16,
+      "sha256": "a14ab6eb1dd743385facb6e811351c321bba3b1c8a337e468565eac1b392c994",
+      "purpose": "Original four signed DWORDs for the inventory storage columns' hit rectangle. PE32 file offset 0x1A84A0."
+    },
+    {
+      "name": "inventoryReservedColumnBounds_5A84B0",
+      "address": "0x005A84B0",
+      "size": 16,
+      "sha256": "92709b11db3fa14e74403e8116eafa7a01b64a9aec2c73107c3f10528515766e",
+      "purpose": "Original four signed DWORDs for the reserved inventory column's hit rectangle. PE32 file offset 0x1A84B0."
+    },
+    {
+      "name": "inventoryIdentifyTitlePrefixFormat_5A8718",
+      "address": "0x005A8718",
+      "size": 8,
+      "sha256": "b523e0acf79017186459d2b34b044fc43949274b05c31379a82d8534727c2209",
+      "purpose": "WCHAR format that adds one space after the title prefix. PE32 file offset 0x1A8718."
+    },
+    {
+      "name": "inventoryArcherArrowKey_5A8988",
+      "address": "0x005A8988",
+      "size": 12,
+      "sha256": "212fe0883fcfa637e99a00f426283980e601389b5a0085c35d6ae4b583303241",
+      "purpose": "Archive type name for the arrow selected by an equipped bow. PE32 file offset 0x1A8988."
+    },
+    {
+      "name": "inventoryArcherBoltKey_5A8994",
+      "address": "0x005A8994",
+      "size": 11,
+      "sha256": "6c4edbb1bba65b187b3c499036743dbe625101f1e91085dabe5eef876f7372cd",
+      "purpose": "Archive type name for the bolt selected by an equipped crossbow. PE32 file offset 0x1A8994."
+    },
+    {
+      "name": "inventoryCoopBoltDamageKey_5A89A0",
+      "address": "0x005A89A0",
+      "size": 18,
+      "sha256": "9e116614b86c7bc659c3cfd038ecbdc3019d69d78ea940bc0a77cb037573f6cc",
+      "purpose": "Cooperative bolt base-damage key used to format the inventory detail. PE32 file offset 0x1A89A0."
     },
     {
       "name": "inventoryStatIntegerFormat_5A8D40",

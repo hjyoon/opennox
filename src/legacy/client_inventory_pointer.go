@@ -39,9 +39,9 @@ func handleInventoryPointer(event int, packed uintptr) int32 {
 			return 1
 		}
 		if memmap.Uint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) == 0 &&
-			inventoryPointInRect(&local, 0x587000, 136368) && (local.Y-13)/50 == 1 {
+			inventoryPointInRect(&local, 0x587000, inventoryReservedColumnBoundsOffset_5A84B0) && (local.Y-13)/50 == 1 {
 			if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
-				closeInventoryIdentify()
+				closeInventoryIdentify_462740()
 			} else {
 				openInventoryIdentify()
 			}
@@ -58,7 +58,7 @@ func handleInventoryPointer(event int, packed uintptr) int32 {
 		return 1
 	case 9:
 		if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
-			closeInventoryIdentify()
+			closeInventoryIdentify_462740()
 			return 1
 		}
 		return 0
@@ -83,16 +83,16 @@ func handleInventoryPointer(event int, packed uintptr) int32 {
 func clientInventoryPress(local *ntype.Point32) int32 {
 	switch inventoryOwner.interactionMode_6D4A9C {
 	case inventoryIdentifyMode:
-		if inventoryPointInRect(local, 0x587000, 136352) {
+		if inventoryPointInRect(local, 0x587000, inventoryStorageBoundsOffset_5A84A0) {
 			column, row := clientInventoryStorageIndex(local)
 			if inventoryStateBounds464B40(column, row) != 0 {
-				inventoryTooltipItem = inventoryTooltipDrawable(saveInventoryCell(int(row), int(column)))
+				inventoryIdentifyItem_6D7E60 = inventoryTooltipDrawable(saveInventoryCell(int(row), int(column)))
 			}
 		} else if clientUIWords.shopActive_6E0914 != 0 && clientUIWords.shopMode_6E0918 == ShopModeStock && inventoryPointInRect(local, 0x5D4594, shopStockBoundsOffset_6E0820) {
-			inventoryTooltipItem = shopInventoryTooltipDrawable(local)
+			inventoryIdentifyItem_6D7E60 = shopInventoryTooltipDrawable(local)
 		}
 	case inventoryShopMode:
-		if inventoryPointInRect(local, 0x587000, 136352) {
+		if inventoryPointInRect(local, 0x587000, inventoryStorageBoundsOffset_5A84A0) {
 			column, row := clientInventoryStorageIndex(local)
 			if inventoryStateBounds464B40(column, row) != 0 {
 				cell := saveInventoryCell(int(row), int(column))
@@ -102,7 +102,7 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 			}
 		}
 	default:
-		if memmap.Uint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) == 1 && inventoryPointInRect(local, 0x587000, 136336) {
+		if memmap.Uint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) == 1 && inventoryPointInRect(local, 0x587000, inventoryDollBoundsOffset_5A8490) {
 			return 1
 		}
 		if clientInventoryCheckTabs(local) {
@@ -130,7 +130,7 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 func clientInventoryRelease(screen, local *ntype.Point32) {
 	if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
 		if GetClient().Cli().CursorPrev == 7 {
-			closeInventoryIdentify()
+			closeInventoryIdentify_462740()
 			return
 		}
 	} else {
@@ -154,7 +154,7 @@ func clientInventoryRelease(screen, local *ntype.Point32) {
 	}
 	initial := memmap.PtrT[ntype.Point32](0x5D4594, 1062572)
 	dx, dy := initial.X-local.X, initial.Y-local.Y
-	inStorage := inventoryPointInRect(local, 0x587000, 136352)
+	inStorage := inventoryPointInRect(local, 0x587000, inventoryStorageBoundsOffset_5A84A0)
 	if !LegacyInputSlotElapsed_4160F0(0, uint32(gameFPS()/3)) && dx*dx+dy*dy < 100 {
 		if inStorage {
 			clientInventoryUseFromCell(dragged, fromColumn, fromRow)
@@ -162,7 +162,7 @@ func clientInventoryRelease(screen, local *ntype.Point32) {
 		}
 		return
 	}
-	if inventoryPointInRect(local, 0x587000, 136336) && memmap.Uint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) == 0 {
+	if inventoryPointInRect(local, 0x587000, inventoryDollBoundsOffset_5A8490) && memmap.Uint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) == 0 {
 		if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 {
 			sendInventoryItem(netmsg.MSG_TRY_EQUIP, dragged)
 			placeInventoryDrawable(dragged, fromColumn, fromRow)
@@ -424,7 +424,7 @@ func shopInventoryTooltipDrawable(point *ntype.Point32) *client.Drawable {
 }
 
 func requestInventoryShopSell(point *ntype.Point32) int32 {
-	if !inventoryPointInRect(point, 0x587000, 136352) {
+	if !inventoryPointInRect(point, 0x587000, inventoryStorageBoundsOffset_5A84A0) {
 		return 0
 	}
 	column := (uint32(point.X) - 314) / 50
@@ -449,21 +449,21 @@ func beginInventoryPointerDrag(point *ntype.Point32) {
 		return
 	}
 	switch {
-	case inventoryPointInRect(point, 0x587000, 136336):
+	case inventoryPointInRect(point, 0x587000, inventoryDollBoundsOffset_5A8490):
 		var dragged *client.Drawable
 		if slot := inventoryStateEquippedZone465990(*point); slot >= 0 {
 			dragged = inventoryStateNativeHeads()[slot]
 		}
 		setInventoryDragged(dragged)
 		legacyWords.inventoryDraggingEquippedItem_6D4A94 = legacyUint32(bool2int(dragged != nil))
-	case inventoryPointInRect(point, 0x587000, 136368):
+	case inventoryPointInRect(point, 0x587000, inventoryReservedColumnBoundsOffset_5A84B0):
 		legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
 		if (point.Y-13)/50 == 2 {
 			ToggleMinimap_473610()
 		}
 	default:
 		legacyWords.inventoryDraggingEquippedItem_6D4A94 = 0
-		if inventoryPointInRect(point, 0x587000, 136352) {
+		if inventoryPointInRect(point, 0x587000, inventoryStorageBoundsOffset_5A84A0) {
 			column, row := (point.X-314)/50, (point.Y+int32(legacyWords.inventoryPanelScrollY_6D7C04)-13)/50
 			setInventoryClickCell(column, row)
 			if inventoryStateBounds464B40(column, row) != 0 {

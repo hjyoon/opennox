@@ -81,7 +81,7 @@ func sub_463370(win *C.nox_window, pos *C.nox_point, output *C.uint32_t) C.int {
 
 //export sub_4633B0
 func sub_4633B0(drawable *C.inventory_const_drawable_t, current, maximum *C.float) {
-	now, max := inventoryIdentifyDurability(asDrawable((*nox_drawable)(unsafe.Pointer(drawable))))
+	now, max := inventoryIdentifyDurability_4633B0(asDrawable((*nox_drawable)(unsafe.Pointer(drawable))))
 	*current, *maximum = C.float(now), C.float(max)
 }
 

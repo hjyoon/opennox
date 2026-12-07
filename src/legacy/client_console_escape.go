@@ -18,7 +18,7 @@ func Nox_xxx_consoleEsc_49B7A0() {
 	// Each handler runs before testing whether this Escape was consumed.
 	closed = ItemAmountCancel4BFE40() != 0
 	closed = closeQuickbar() != 0 || closed
-	closed = closeInventoryIdentify() || closed
+	closed = closeInventoryIdentify_462740() || closed
 	if CancelModalDialog_44A4E0() != 0 || closed {
 		return
 	}

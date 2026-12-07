@@ -33,7 +33,7 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 	if win == nil {
 		t.Fatal("NewScrollListBoxRaw returned nil")
 	}
-	if !scrollListBoxAddLine(win, "alpha", -1) || !scrollListBoxAddLine(win, "beta", -1) {
+	if !insertScrollListBoxLine_4A34B8(win, "alpha", -1) || !insertScrollListBoxLine_4A34B8(win, "beta", -1) {
 		t.Fatal("failed to add native listbox lines")
 	}
 	d := scrollListBoxData(win)
@@ -88,6 +88,49 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 	}
 	win.Destroy()
 	g.FreeDestroyed()
+}
+
+func TestScrollListBoxOverwriteTrimsItsOwnRows(t *testing.T) {
+	g := NewHigh(nil)
+	t.Cleanup(g.DestroyAll)
+	owner := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 200, 100, func(_ *Window, e WindowEvent) WindowEventResp {
+		if e.EventCode() == EventListTrimFirstRows {
+			t.Error("the draw owner received a list trim")
+		}
+		return RawEventResp(0)
+	})
+	draw := WindowData{Style: StyleScrollListBox, Window: owner}
+	list := NewScrollListBoxRaw(g, owner, StatusEnabled, 0, 0, 120, 48, &draw, &ScrollListBoxData{
+		Capacity: 3, LineHeight: 10, OverwriteWhenFull: 1,
+	})
+	if list == nil {
+		t.Fatal("list box creation failed")
+	}
+	trims := 0
+	list.SetMessageProc(func(win *Window, e WindowEvent) WindowEventResp {
+		if e.EventCode() == EventListTrimFirstRows {
+			trims++
+		}
+		return scrollListBoxProcPre(win, e)
+	})
+	for _, text := range []string{"one", "two", "three"} {
+		AddScrollListBoxLine(list, text)
+	}
+	list.DispatchWindowMessage(AsWindowEvent(EventListSetInsertIndex, 0, 0))
+	AddScrollListBoxLine(list, "four")
+	if got := EventRespInt(list.DispatchWindowMessage(AsWindowPointerEvent(EventListAddText, nil, ^uintptr(0)))); got != 1 {
+		t.Fatalf("add message returned %d, want 1", got)
+	}
+	data := scrollListBoxData(list)
+	items := scrollListBoxItems(data)
+	for row, want := range []string{"three", "four", " "} {
+		if got := alloc.GoString16S(items[row].Text[:]); got != want {
+			t.Fatalf("row %d = %q, want %q", row, got, want)
+		}
+	}
+	if trims != 2 || data.ItemCount != 3 || data.InsertIndex != 3 || data.ContentHeight != 33 {
+		t.Fatalf("trim calls %d, row count %d, insert index %d, content height %d", trims, data.ItemCount, data.InsertIndex, data.ContentHeight)
+	}
 }
 
 func TestScrollListBoxReleasesStorageOnClose(t *testing.T) {
@@ -371,7 +414,7 @@ func TestScrollListBoxSliderDragKeepsThumbAtBottom(t *testing.T) {
 		t.Fatal("NewScrollListBoxRaw returned nil")
 	}
 	for i := 0; i < 10; i++ {
-		if !scrollListBoxAddLine(win, "line", -1) {
+		if !insertScrollListBoxLine_4A34B8(win, "line", -1) {
 			t.Fatalf("failed to add line %d", i)
 		}
 	}
@@ -423,7 +466,7 @@ func TestScrollListBoxResizeRelayoutsAndKeepsControlsWorking(t *testing.T) {
 		t.Fatal("NewScrollListBoxRaw returned nil")
 	}
 	for i := 0; i < 10; i++ {
-		if !scrollListBoxAddLine(win, "line", -1) {
+		if !insertScrollListBoxLine_4A34B8(win, "line", -1) {
 			t.Fatalf("failed to add line %d", i)
 		}
 	}
@@ -511,7 +554,7 @@ func TestScrollListBoxMouseWheel(t *testing.T) {
 			t.Fatal("NewScrollListBoxRaw returned nil")
 		}
 		for i := 0; i < 6; i++ {
-			if !scrollListBoxAddLine(win, "line", -1) {
+			if !insertScrollListBoxLine_4A34B8(win, "line", -1) {
 				t.Fatalf("failed to add line %d", i)
 			}
 		}
@@ -614,7 +657,7 @@ func TestScrollListBoxTextWheelReachesBottomOfSingleWrappedItem(t *testing.T) {
 	d := scrollListBoxData(list)
 	AddScrollListBoxLine(list, "wrapped text")
 	d.Items.LineHeight = 88 // Eight wrapped lines stored in a single list item.
-	scrollListBoxReflow(list)
+	reflowScrollListBox_4A3A70(list, false)
 	if !EventRespBool(slider.DispatchInputEvent(AsWindowEvent(int(input.NOX_MOUSE_WHEEL_DOWN), 0, 0))) {
 		t.Fatal("wheel event over the sibling scrollbar was ignored")
 	}

@@ -46,7 +46,7 @@ func TestScrollListBoxMeasuresScrollbarWidth(t *testing.T) {
 				want = max(want, r.GetStringSizeWrapped(font, text, wrapWidth).Y)
 			}
 			for i := 0; i < 3; i++ {
-				if !scrollListBoxAddLine(win, text, -1) {
+				if !insertScrollListBoxLine_4A34B8(win, text, -1) {
 					t.Fatal("cannot add line")
 				}
 				d := scrollListBoxData(win)

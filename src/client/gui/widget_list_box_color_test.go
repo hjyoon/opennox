@@ -85,7 +85,7 @@ func TestScrollListBoxDrawKeepsPerRowColors(t *testing.T) {
 					text  string
 					index int
 				}{{"AUTO SAVE", 13}, {"MANUAL SAVE", 14}, {"DEFAULT", -1}} {
-					if !scrollListBoxAddLine(win, row.text, row.index) {
+					if !insertScrollListBoxLine_4A34B8(win, row.text, row.index) {
 						t.Fatal("cannot add row")
 					}
 				}

@@ -7189,6 +7189,27 @@
       "purpose": "Handles the list box destroy message by freeing the rows, the selection array in multiple-selection mode, and the widget data record in that order. PE32 file offset 0x0A3153."
     },
     {
+      "name": "insertScrollListBoxLine_4A34B8",
+      "address": "0x004A34B8",
+      "size": 353,
+      "sha256": "da8b1852e207d4c277dd89e790e8daa4340a03d43305b359be747d31837d027b",
+      "purpose": "Inserts or appends an item and scrolls it into view if requested. When overwrite is enabled, sends the first-row trim message to the list before appending at the refreshed insert cursor. PE32 file offset 0x0A34B8."
+    },
+    {
+      "name": "shiftListBoxSelectionAfterInsert_4A3619",
+      "address": "0x004A3619",
+      "size": 74,
+      "sha256": "8c1fa9e28577cc830a6d4a953d31350bac87fabecffda884845e3492f583bedb",
+      "purpose": "Increments selection indices strictly greater than the advanced insert cursor and stops at the multiple-selection terminator. PE32 file offset 0x0A3619."
+    },
+    {
+      "name": "clampListBoxInsertIndex_4A36B7",
+      "address": "0x004A36B7",
+      "size": 54,
+      "sha256": "a74a5dbb18064028e368c0cc3b1d0ab8552608bc66984f9531bb6249556753e3",
+      "purpose": "Clamps the signed insertion argument between zero and the row count and stores the result at PE32 list offset 0x2E. PE32 file offset 0x0A36B7."
+    },
+    {
       "name": "toggleListBoxSelectionMessage_4A3768",
       "address": "0x004A3768",
       "size": 123,
@@ -7201,6 +7222,13 @@
       "size": 241,
       "sha256": "c5922bca4498352a7970063e19e7041f786a60912276c358cd8b859dc0b1a131",
       "purpose": "Clears selection for negative rows and ignores blank rows. Sets the ordered selection prefix for a multiple-selection list. Aligns the viewport when a single selected row is outside it. PE32 file offset 0x0A37E3."
+    },
+    {
+      "name": "trimFirstListBoxRows_4A38D4",
+      "address": "0x004A38D4",
+      "size": 188,
+      "sha256": "6d07d7a7f6eb9d1b4928b8775e157a001b81edb759387cd3984dedfa9ccdff26",
+      "purpose": "Compacts the retained rows, updates the insert cursor and selection indices, then refreshes the row positions and scroll offset. PE32 file offset 0x0A38D4."
     },
     {
       "name": "getListBoxSelectionMessage_4A3990",
@@ -7217,11 +7245,25 @@
       "purpose": "Uses the preceding row's cumulative bottom, caps the intermediate offset at the bottom of the content, and aligns the first visible row. PE32 file offset 0x0A39C7."
     },
     {
+      "name": "reflowScrollListBox_4A3A70",
+      "address": "0x004A3A70",
+      "size": 78,
+      "sha256": "2fd3e5fc7b195af6f053152c1f1ac3dc91a771c6abc7a30d3bf1c53dd28710bc",
+      "purpose": "Adds each row height byte at PE32 item offset 0x208 and one pixel of spacing. Updates the cumulative row bottoms and total content height before aligning the viewport. PE32 file offset 0x0A3A70."
+    },
+    {
       "name": "nox_xxx_wndListBoxAddLine_4A3AC0",
       "address": "0x004A3AC0",
       "size": 319,
       "sha256": "9dd0b6bc21b75b570e0640fd89b48d7c58889d9766651f625ff05b62f468e25f",
       "purpose": "the exact PE32 listbox line insertion and measurement helper, including seven-pixel text padding and the additional ten-pixel constructor scrollbar deduction"
+    },
+    {
+      "name": "storeScrollListBoxLineText_4A3B26",
+      "address": "0x004A3B26",
+      "size": 85,
+      "sha256": "5a567b929642343fcd5c5291f33db0126b02e99d0344678eaeaf516a5275ff50",
+      "purpose": "Writes a space for a null text argument. Copies at most 255 UTF-16 words and removes a trailing newline from the stored text. PE32 file offset 0x0A3B26."
     },
     {
       "name": "nox_xxx_wndListBoxAddLine_4A3AC0_padding",

@@ -99,7 +99,7 @@ func TestScrollListBoxDrawClipsRows(t *testing.T) {
 				"An item description with enough words to wrap.\nA second line of detail.\nA third line below the viewport.",
 				"Last line",
 			} {
-				if !scrollListBoxAddLine(win, line, -1) {
+				if !insertScrollListBoxLine_4A34B8(win, line, -1) {
 					t.Fatal("cannot add description line")
 				}
 			}

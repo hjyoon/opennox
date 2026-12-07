@@ -46,6 +46,7 @@ func init() {
 			Text:       str,
 			ColorIndex: int(colorIndexWord),
 			cstr:       cstr,
+			nullText:   cstr == nil,
 		}
 	})
 	gui.RegisterWindowPointerEvent(&WindowListSelection{}, func(listPtr unsafe.Pointer, rowIndexWord uintptr) gui.WindowEvent {
@@ -174,6 +175,7 @@ type WindowListAddText struct {
 	Text       string
 	ColorIndex int
 	cstr       *uint16
+	nullText   bool // the original add message substitutes one space for a null pointer
 }
 
 func (*WindowListAddText) EventCode() int { return gui.EventListAddText }
@@ -181,7 +183,7 @@ func (ev *WindowListAddText) EventArgsC() (uintptr, uintptr) {
 	return uintptr(ev.EventArg1Pointer()), uintptr(ev.ColorIndex)
 }
 func (ev *WindowListAddText) EventArg1Pointer() unsafe.Pointer {
-	if ev.cstr == nil {
+	if ev.cstr == nil && !ev.nullText {
 		ev.cstr = alloc.InternCString16(ev.Text)
 	}
 	return unsafe.Pointer(ev.cstr)

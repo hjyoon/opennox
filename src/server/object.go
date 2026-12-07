@@ -556,7 +556,7 @@ type Object struct {
 	NextPosition       types.Pointf `json:"NewPos"`   // PE32 +0x40. GAME.EXE 0051B840 and 0051B84A store the proposed position.
 	PreviousPosition   types.Pointf `json:"PrevPos"`  // PE32 +0x48. GAME.EXE 0051B45C and 0051B46B save the position before committing the move.
 	HorizontalVelocity types.Pointf `json:"VelVec"`   // PE32 +0x50. GAME.EXE 0051B82A and 0051B83A store the drag-scaled XY velocity.
-	MovementForce      types.Pointf `json:"ForceVec"` // PE32 +0x58. GAME.EXE 0051B815 and 0051B82D read the force added to horizontal velocity.
+	MovementForce      types.Pointf `json:"ForceVec"` // PE32 +0x58. Classic script stores at 005137FE and 00513808. Movement reads it at 0051B815 and 0051B82D.
 	ExternalAccel      types.Pointf // PE32 offset 96. Force divided by mass accumulates here at 00548600.
 	Elevation          float32      // PE32 +0x68. Binary32 height written by the raise operation at 004E4710.
 	VerticalSpeed      float32      // PE32 offset 108. Added to height at 0051B977.

@@ -22085,6 +22085,34 @@
       "purpose": "Wraps the signed DWORD input modulo 256, then stores the next and current facing WORDs at object offsets 0x7E and 0x7C PE32 file offset 0x113780."
     },
     {
+      "name": "addScriptObjectForce_5137D0",
+      "address": "0x005137D0",
+      "size": 65,
+      "sha256": "d5d652bc0f8dce1f40c159b167064fd8dc592e980212973d048796221c89128c",
+      "purpose": "Pops Y then X before resolving the object handle and accumulates both script force components at Object +0x58 and +0x5C. PE32 file offset 0x1137D0."
+    },
+    {
+      "name": "addScriptForceComponents_5137F7",
+      "address": "0x005137F7",
+      "size": 20,
+      "sha256": "d32a1ff528cf47b4af9483677bb40a0440d37fd9a4cb9402981a54e83a99a6fd",
+      "purpose": "Loads the two original float operands and adds and spills each force component in X then Y order. PE32 file offset 0x1137F7."
+    },
+    {
+      "name": "pushScriptObjectAwayFromPoint_513820",
+      "address": "0x00513820",
+      "size": 136,
+      "sha256": "c3cc26821af2f0f3c99059140bc1672cca85216b97f6c96b2aab10584e44d6f6",
+      "purpose": "Pops Y, X and magnitude before resolving the object, then applies an offset radial force to Object +0x58 and +0x5C. PE32 file offset 0x113820."
+    },
+    {
+      "name": "pushFromScriptPoint_513850",
+      "address": "0x00513850",
+      "size": 82,
+      "sha256": "ad5f3b2e2c366d993a0e2ea81581bbd41917d6ca5bb574dfe37aaddf785b90e9",
+      "purpose": "Adds signed map offsets after subtraction, retains X, spills Y and length, scales each component and adds it to the live movement-force field. PE32 file offset 0x113850."
+    },
+    {
       "name": "readScriptInventoryHead_5138B0",
       "address": "0x005138B0",
       "size": 47,
@@ -36659,6 +36687,20 @@
       "size": 4,
       "sha256": "2385a638d1088461a14dfca45ced9d71137d0efc2f639df14ee4bbdec4a088f3",
       "purpose": "Classic builtin slot 70 points to 00513780 PE32 file offset 0x1C31A4."
+    },
+    {
+      "name": "scriptPushObjectToBuiltinPointer_5C31A8",
+      "address": "0x005C31A8",
+      "size": 4,
+      "sha256": "1ebc8ebb060b561014c6a1515c1cf4015c19f349c7126363568809f950b6bea5",
+      "purpose": "Classic PushObjectTo slot 71 points to 005137D0. PE32 file offset 0x1C31A8."
+    },
+    {
+      "name": "scriptPushObjectBuiltinPointer_5C31AC",
+      "address": "0x005C31AC",
+      "size": 4,
+      "sha256": "68a65264cdcd0598022dbfccf40d5e5e8b75465ae9dac210c7b55013e6ceb05c",
+      "purpose": "Classic PushObject slot 72 points to 00513820. PE32 file offset 0x1C31AC."
     },
     {
       "name": "scriptGetLastItemBuiltinPointer_5C31B0",

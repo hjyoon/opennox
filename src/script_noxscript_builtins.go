@@ -79,6 +79,8 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinGetHost:              readScriptHostHandle_513460,
 	asm.BuiltinGetDirection:         readScriptObjectDirection_513670,
 	asm.BuiltinLookWithAngle:        setScriptObjectAngle_513780,
+	asm.BuiltinPushObjectTo:         addScriptObjectForce_5137D0,
+	asm.BuiltinPushObject:           pushScriptObjectAwayFromPoint_513820,
 	asm.BuiltinGetLastItem:          readScriptInventoryHead_5138B0,
 	asm.BuiltinGetPreviousItem:      readScriptNextInventoryItem_5138E0,
 	asm.BuiltinHasItem:              scriptInventoryContainsItem_513910,

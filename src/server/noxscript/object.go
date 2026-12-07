@@ -26,8 +26,6 @@ func init() {
 	Register(asm.BuiltinGiveXp, nsGiveXp)
 	Register(asm.BuiltinLookAtDirection, lookScriptObjectInDirection_512560)
 	Register(asm.BuiltinDelete, deleteScriptObject_5128B0)
-	Register(asm.BuiltinPushObjectTo, nsPushTo)
-	Register(asm.BuiltinPushObject, nsPush)
 	Register(asm.BuiltinFrozen, setScriptObjectFrozen_516920)
 	Register(asm.BuiltinPickup, nsPickup)
 	Register(asm.BuiltinDrop, nsDrop)
@@ -211,27 +209,6 @@ func lookScriptObjectInDirection_512560(vm VM) int {
 func deleteScriptObject_5128B0(vm VM) int {
 	if target := vm.PopObjectNS(); target != nil {
 		target.Delete()
-	}
-	return 0
-}
-
-func nsPushTo(s VM) int {
-	vec := s.PopPointf()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		obj.ApplyForce(vec)
-	}
-	return 0
-}
-
-func nsPush(s VM) int {
-	p := s.PopPointf()
-	force := s.PopF32()
-	obj := s.PopObjectNS()
-	dpos := s.DPosf()
-	p = p.Add(dpos)
-	if obj != nil {
-		obj.PushTo(p, force)
 	}
 	return 0
 }

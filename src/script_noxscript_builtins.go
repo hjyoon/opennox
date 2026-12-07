@@ -128,6 +128,8 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinGroupRunAway:         fleeScriptObjectGroupFromTarget_516000,
 	asm.BuiltinPauseObject:          pauseScriptObject_516060,
 	asm.BuiltinGroupPauseObject:     pauseScriptObjectGroup_5160F0,
+	asm.BuiltinGetGold:              readScriptObjectGold_516120,
+	asm.BuiltinChangeGold:           changeScriptObjectGold_516160,
 	asm.BuiltinIsAttackedBy:         isScriptObjectHostileTo_5161C0,
 	asm.BuiltinMakeFriendly:         makeScriptObjectFriendly_516720,
 	asm.BuiltinMakeEnemy:            makeScriptObjectEnemy_516760,

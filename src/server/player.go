@@ -715,7 +715,7 @@ type Player struct {
 	TreasureCount              uint32                 // PE32 +0x868. Carried treasure count incremented at 004F35DD and received at 00490D5C.
 	TreasureGoal               uint32                 // PE32 +0x86C. Scavenger target stored at 004F35EF and received at 00490D66.
 	LastTreasureReportFrame    uint32                 // PE32 +0x870. Read at 00490D4A and advanced at 00490D71 for newer reports.
-	GoldVal                    uint32                 // 541, 2164
+	GoldVal                    uint32                 // PE32 +0x874. Gold loaded at 004FA6EA and stored at 004FA685.
 	ReportedGold               uint32                 // PE32 offset 2168. Most recently reported gold cached at 004D99A1.
 	EquipmentEnchantCache      byte                   // PE32 offset 2172. Equipment modifier flags cached after the report at 004D99DB.
 	_                          [3]byte
@@ -762,7 +762,7 @@ type Player struct {
 	PeerUpdateFrames           [32]uint32   `json:"-"` // PE32 +0x1164. 00518CDB stores the frame by reported player slot.
 	MinimapTrackHead           *MinimapItem // PE32 offset 4580. Circular tracking list head stored at 00417241.
 	ProtUnitHPCur              uint32       // 1146, 4584
-	ProtPlayerGold             uint32       // 1147, 4588
+	ProtPlayerGold             uint32       // PE32 +0x11EC. Gold protection token read at 004FA665 and 004FA691.
 	ProtUnitHPMax              uint32       // 1148, 4592
 	ProtUnitManaCur            uint32       // 1149, 4596
 	ProtUnitManaMax            uint32       // 1150, 4600

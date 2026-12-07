@@ -15855,6 +15855,13 @@
       "purpose": "the exact three NOP bytes after gold subtraction before the signed gold-adjustment routine at 004FA620"
     },
     {
+      "name": "adjustPlayerGold_4FA620",
+      "address": "0x004FA620",
+      "size": 130,
+      "sha256": "f4a2fc74a7b07aeb06927ecfab201dfdbb02d687be02fb8077a3563bcd82cf41",
+      "purpose": "Adjusts the player's gold DWORD by a signed delta. An unaffordable subtraction writes zero and resets protection. Otherwise the routine updates protection by the same delta. PE32 file offset 0x0FA620."
+    },
+    {
       "name": "nox_xxx_playerGetGold_4FA6B0",
       "address": "0x004FA6B0",
       "size": 23,
@@ -15867,6 +15874,13 @@
       "size": 9,
       "sha256": "f56642978961c41b24911838d549a9957c25a0dee0914c9230b5f17a3567418b",
       "purpose": "the exact nine NOP bytes after the gold getter before the next routine at 004FA6D0"
+    },
+    {
+      "name": "readObjectPlayerGold_4FA6D0",
+      "address": "0x004FA6D0",
+      "size": 36,
+      "sha256": "2d5aef391b6d51bb5fe0c75070b1436c1026669d27a823fdf971aa40dbe7f1ad",
+      "purpose": "Checks the Player class, then reads the gold DWORD from Player +0x874 through the update data. PE32 file offset 0x0FA6D0."
     },
     {
       "name": "original_native_melee_532130_complete_4FAAC0",
@@ -22881,6 +22895,20 @@
       "size": 48,
       "sha256": "a51115992c3cbe9d61c80e36763042ab9529fa88d12dad4d30c387ba15220138",
       "purpose": "Passes the original frame duration to 00516090 for each raw object-group leaf. PE32 file offset 0x1160F0."
+    },
+    {
+      "name": "readScriptObjectGold_516120",
+      "address": "0x00516120",
+      "size": 64,
+      "sha256": "401762f57b64d352646d3e71b61ac673614c5e49eef07afdc6242a6bc5f515cb",
+      "purpose": "Resolves the object handle, then pushes the player gold DWORD returned by 004FA6D0 or pushes zero for a missing object. PE32 file offset 0x116120."
+    },
+    {
+      "name": "changeScriptObjectGold_516160",
+      "address": "0x00516160",
+      "size": 40,
+      "sha256": "f8b257e7c363e40e622e56ebc51fb2cff396753b37fc74a3a5d376bfa1c35000",
+      "purpose": "Pops the signed gold delta and the object handle. Forwards a resolved object to 004FA620. PE32 file offset 0x116160."
     },
     {
       "name": "nox_xxx_plyrGiveExp_4EF3A0_exp_level_call_5161AC",
@@ -36862,6 +36890,20 @@
       "size": 4,
       "sha256": "063d40248b65153ed1cf677dba30c78c9c8b313d7fdc832052ce1f24308f48b0",
       "purpose": "Classic builtin slot 168 points to 005161C0. PE32 file offset 0x1C332C."
+    },
+    {
+      "name": "scriptGetGoldBuiltinPointer_5C3330",
+      "address": "0x005C3330",
+      "size": 4,
+      "sha256": "e9c846ed4be8cd12178f8e7510e6552bfd0cfdc33a4c4fcdda6f7b6f83ae78d2",
+      "purpose": "Classic GetGold slot 169 points to 00516120. PE32 file offset 0x1C3330."
+    },
+    {
+      "name": "scriptChangeGoldBuiltinPointer_5C3334",
+      "address": "0x005C3334",
+      "size": 4,
+      "sha256": "9b0e501b7eb4cb8a299e6aad711d295fe65e66cff487e82b9ff4be955e10f4ca",
+      "purpose": "Classic ChangeGold slot 170 points to 00516160. PE32 file offset 0x1C3334."
     },
     {
       "name": "nox_script_IsTalking_5166A0_builtin_slot",

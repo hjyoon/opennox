@@ -34,7 +34,7 @@ func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, x, y, width, heigh
 	if win == nil {
 		return nil
 	}
-	win.SetAllFuncs(sliderProc, sliderDraw, nil)
+	win.SetAllFuncs(sliderInput, sliderDraw, nil)
 	if draw.Window == nil {
 		draw.Window = win
 	}
@@ -157,10 +157,8 @@ func sliderPositionThumb(win *Window) {
 	}
 }
 
-func sliderNotify(win *Window, code int, eventArg, eventDetail uintptr) {
-	if parent := win.DrawData().Window; parent != nil {
-		parent.DispatchWindowMessage(AsWindowEvent(code, eventArg, eventDetail))
-	}
+func notifySliderOwner(win *Window, event WindowEvent) {
+	win.DrawData().Window.DispatchWindowMessage(event)
 }
 
 func sliderSetValue(win *Window, value uint32, notify bool) {
@@ -175,7 +173,7 @@ func sliderSetValue(win *Window, value uint32, notify bool) {
 	sliderUpdateScale(win, d)
 	sliderPositionThumb(win)
 	if notify {
-		sliderNotify(win, EventSliderChanged, uintptr(unsafe.Pointer(win)), uintptr(d.Value))
+		notifySliderOwner(win, AsWindowPointerEvent(EventSliderChanged, win.C(), uintptr(d.Value)))
 	}
 }
 
@@ -240,17 +238,15 @@ func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
 		return RawEventResp(0)
 	}
 	eventArg, eventDetail := e.EventArgsC()
-	switch e := e.(type) {
+	switch e.(type) {
 	case WindowDestroy:
 		alloc.FreePtr(win.WidgetData)
 		win.WidgetData = nil
 		return RawEventResp(0)
-	case WindowFocus:
-		win.DrawData().SetStateFlags(0x2, bool(e))
-		sliderNotify(win, EventControlFocusChanged, eventArg, uintptr(win.ID()))
-		return RawEventResp(1)
 	}
 	switch e.EventCode() {
+	case EventWindowFocus:
+		return HandleSliderFocus_4B5038(win, uint32(eventArg))
 	case EventControlHeld:
 		value := sliderValueFromThumb(win)
 		if !sliderEventFromThumb(win, eventArg) {
@@ -263,7 +259,9 @@ func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
 		if sliderEventFromThumb(win, eventArg) {
 			sliderSetValue(win, sliderValueFromThumb(win), false)
 		}
-		sliderNotify(win, EventSliderCommitted, uintptr(unsafe.Pointer(win)), uintptr(d.Value))
+		if sliderVertical(win) {
+			notifySliderOwner(win, AsWindowPointerEvent(EventSliderCommitted, win.C(), uintptr(d.Value)))
+		}
 	case 0x400A:
 		sliderSetValue(win, uint32(eventArg), false)
 	case 0x400B:
@@ -278,63 +276,122 @@ func sliderProcPre(win *Window, e WindowEvent) WindowEventResp {
 	return RawEventResp(0)
 }
 
-func sliderProc(win *Window, e WindowEvent) WindowEventResp {
-	switch e := e.(type) {
-	case *WindowMouseState:
-		switch e.State {
-		case input.NOX_MOUSE_LEFT_DOWN:
-			return RawEventResp(1)
+func sliderInput(win *Window, event WindowEvent) WindowEventResp {
+	if mouse, ok := event.(*WindowMouseState); ok {
+		switch mouse.State {
 		case input.NOX_MOUSE_LEFT_DRAG_END, input.NOX_MOUSE_LEFT_UP:
-			sliderSetValue(win, sliderValueAt(win, e.Pos), true)
-			return RawEventResp(1)
-		case input.NOX_MOUSE_LEFT_PRESSED:
-			sliderNotify(win, EventControlHeld, uintptr(unsafe.Pointer(win)), 0)
-			return RawEventResp(1)
-		}
-	case *WindowMouseEnterLeave:
-		switch e.Event {
-		case EventMouseEnter:
-			win.DrawData().StateFlags |= 0x2
-			sliderNotify(win, EventControlMouseEnter, uintptr(unsafe.Pointer(win)), 0)
-			win.Focus()
-			return RawEventResp(1)
-		case EventMouseLeave:
-			win.DrawData().StateFlags &^= 0x2
-			sliderNotify(win, EventControlMouseLeave, uintptr(unsafe.Pointer(win)), 0)
-			return RawEventResp(1)
-		}
-	case WindowKeyPress:
-		if !e.Pressed {
-			return RawEventResp(1)
-		}
-		d := sliderData(win)
-		if d == nil {
-			return RawEventResp(0)
-		}
-		switch e.Key {
-		case keybind.KeyUp, keybind.KeyRight:
-			if d.Value < d.Max {
-				value := d.Value + 2
-				if d.Max-d.Value < 2 {
-					value = d.Max
-				}
-				sliderSetValue(win, value, true)
-			}
-			return RawEventResp(1)
-		case keybind.KeyDown, keybind.KeyLeft:
-			if d.Value > d.Min {
-				value := d.Value - 2
-				if d.Value-d.Min < 2 {
-					value = d.Min
-				}
-				sliderSetValue(win, value, true)
-			}
-			return RawEventResp(1)
-		case keybind.KeyTab, keybind.KeyEnter, keybind.KeySpace:
+			sliderSetValue(win, sliderValueAt(win, mouse.Pos), true)
 			return RawEventResp(1)
 		}
 	}
-	return RawEventResp(0)
+	if event == nil {
+		return RawEventResp(0)
+	}
+	keyWord, transitionWord := event.EventArgsC()
+	return HandleSliderInput_4B4860(win, sliderVertical(win), uint32(event.EventCode()), uint32(keyWord), uint32(transitionWord))
+}
+
+// HandleSliderFocus_4B5038 sets the focus bit and notifies the draw owner.
+// GAME.EXE PE32 file offsets 0x0B5038 and 0x0B5400.
+func HandleSliderFocus_4B5038(win *Window, focusWord uint32) WindowEventResp {
+	win.DrawData().SetStateFlags(0x2, focusWord != 0)
+	notifySliderOwner(win, AsWindowEvent(EventControlFocusChanged, uintptr(focusWord), uintptr(win.ID())))
+	return RawEventResp(1)
+}
+
+// HandleSliderInput_4B4860 handles mouse tracking and keyboard branches used
+// by the horizontal and vertical controls. GAME.EXE PE32 file offsets
+// 0x0B4860 and 0x0B4BA0.
+func HandleSliderInput_4B4860(win *Window, vertical bool, event, keyWord, transitionWord uint32) WindowEventResp {
+	if win.isNilOrDead() {
+		return RawEventResp(0)
+	}
+	draw := win.DrawData()
+	switch event {
+	case uint32(input.NOX_MOUSE_LEFT_DOWN):
+		return RawEventResp(1)
+	case uint32(input.NOX_MOUSE_LEFT_PRESSED):
+		if draw.Style.Has(StyleMouseTrack) {
+			notifySliderOwner(win, AsWindowPointerEvent(EventControlHeld, win.C(), 0))
+		}
+	case EventMouseEnter:
+		if draw.Style.Has(StyleMouseTrack) {
+			draw.BgColorVal = draw.HlColorVal // GAME.EXE 004B489A writes Window +0x38.
+			notifySliderOwner(win, AsWindowPointerEvent(EventControlMouseEnter, win.C(), 0))
+			if !win.isNilOrDead() {
+				win.Focus()
+			}
+		}
+	case EventMouseLeave:
+		if draw.Style.Has(StyleMouseTrack) {
+			draw.BgColorVal = draw.EnColorVal
+			notifySliderOwner(win, AsWindowPointerEvent(EventControlMouseLeave, win.C(), 0))
+		}
+	case EventKeyPress:
+		return handleSliderKey_4B497C(win, vertical, keybind.Key(keyWord), transitionWord)
+	default:
+		return RawEventResp(0)
+	}
+	return RawEventResp(1)
+}
+
+// handleSliderKey_4B497C follows the direction lookup tables at 004B4AC0
+// and 004B4E00. The slider owner receives the changed value before the thumb
+// is moved using the live range and scale.
+func handleSliderKey_4B497C(win *Window, vertical bool, key keybind.Key, transitionWord uint32) WindowEventResp {
+	increase, decrease := keybind.KeyLeft, keybind.KeyRight
+	if vertical {
+		increase, decrease = keybind.KeyUp, keybind.KeyDown
+	}
+	switch key {
+	case keybind.KeyTab, keybind.KeyUp, keybind.KeyDown, keybind.KeyLeft, keybind.KeyRight:
+	default:
+		return RawEventResp(0)
+	}
+	state := sliderData(win)
+	if transitionWord != KeyPressWord || state == nil {
+		return RawEventResp(1)
+	}
+	value := int32(state.Value)
+	switch {
+	case key == increase && value < int32(state.Max)-1:
+		value += 2
+	case key == decrease && value > int32(state.Min)+1:
+		value -= 2
+	default:
+		return RawEventResp(1)
+	}
+	state.Value = uint32(value)
+	notifySliderOwner(win, AsWindowPointerEvent(EventSliderChanged, win.C(), uintptr(state.Value)))
+	if win.isNilOrDead() || sliderData(win) != state {
+		return RawEventResp(1)
+	}
+	thumb := win.LastChild()
+	if thumb == nil {
+		return RawEventResp(1)
+	}
+	scale := math.Float32frombits(state.PixelsPerValueBits)
+	if vertical {
+		thumb.SetPos(image.Pt(0, int(sliderScaledThumbOffset_4B49DD(int32(state.Max-state.Value), scale))))
+	} else {
+		thumb.SetPos(image.Pt(int(sliderScaledThumbOffset_4B49DD(int32(state.Value-state.Min), scale)), 0))
+	}
+	return RawEventResp(1)
+}
+
+// sliderScaledThumbOffset_4B49DD applies the game's x87 precision53 and
+// toward-zero multiplication before reading the low word from 00566DCC.
+func sliderScaledThumbOffset_4B49DD(units int32, pixelsPerValue float32) int32 {
+	a, b := float64(units), float64(pixelsPerValue)
+	pixels := float64(a * b)
+	residual := math.FMA(a, b, -pixels)
+	if pixels > 0 && residual < 0 || pixels < 0 && residual > 0 {
+		pixels = math.Nextafter(pixels, 0)
+	}
+	if !(pixels >= -0x1p63 && pixels < 0x1p63) {
+		return 0
+	}
+	return int32(int64(pixels))
 }
 
 func sliderDraw(win *Window, draw *WindowData) int {

@@ -5,8 +5,6 @@ import (
 	"math"
 	"unsafe"
 
-	noxcolor "github.com/opennox/libs/color"
-
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -41,7 +39,7 @@ func game3SliderThumb(w *gui.Window, x, y int32) {
 	}
 }
 func game3WidgetNotify(w *gui.Window, owner *gui.Window, e int, value int32) {
-	owner.DispatchWindowMessage(gui.AsWindowPointerEvent(e, unsafe.Pointer(w), uintptr(value)))
+	owner.DispatchWindowMessage(gui.AsWindowPointerEvent(e, w.C(), uintptr(uint32(value))))
 }
 
 // Finite, representable conversion matches C truncation toward zero. The
@@ -53,56 +51,17 @@ func game3Trunc(v float64) int32 {
 	}
 	return int32(v)
 }
-func game3SliderKey(w *gui.Window, d *game3SliderData, vertical bool, key uintptr, pressed uintptr) int32 {
-	next, prev, inc, dec := uintptr(15), uintptr(200), uintptr(203), uintptr(205)
-	if vertical {
-		prev, inc, dec = 203, 200, 208
-	}
-	if key == next || (!vertical && key == 208) || (vertical && key == 205) {
-		return 1
-	}
-	if key == prev {
-		return 1
-	}
-	if key != inc && key != dec {
-		return 0
-	}
-	if pressed != 2 || d == nil {
-		return 1
-	}
-	if key == inc {
-		if d.Value >= d.Max-1 {
-			return 1
-		}
-		d.Value += 2
-	} else {
-		if d.Value <= d.Min+1 {
-			return 1
-		}
-		d.Value -= 2
-	}
-	game3WidgetNotify(w, w.DrawData().Window, 16393, d.Value)
-	if vertical {
-		game3SliderThumb(w, 0, game3Trunc(float64(d.Max-d.Value)*float64(d.Scale)))
-	} else {
-		game3SliderThumb(w, game3Trunc(float64(d.Value-d.Min)*float64(d.Scale)), 0)
-	}
-	return 1
-}
-func game3SliderInput(w *gui.Window, vertical bool, e int, a, b uintptr) int32 {
+func game3SliderInput(w *gui.Window, vertical bool, event int, firstWord, secondWord uintptr) int32 {
 	if w == nil {
 		return 0
 	}
-	d := game3Slider(w)
-	switch e {
-	case 5:
-		return 1
+	switch uint32(event) {
 	case 6, 7:
 		pos := w.GlobalPos()
-		p := int32(uint16(a))
+		p := int32(uint16(firstWord))
 		origin, size := int32(pos.X), int32(w.Size().X)
 		if vertical {
-			p = int32(uint16(a >> 16))
+			p = int32(uint16(firstWord >> 16))
 			origin, size = int32(pos.Y), int32(w.Size().Y)
 		}
 		if p > size+origin-10 {
@@ -113,32 +72,11 @@ func game3SliderInput(w *gui.Window, vertical bool, e int, a, b uintptr) int32 {
 		} else {
 			game3SliderThumb(w, p-origin-5, 0)
 		}
-		sliderWidgetEvent(w, 0x4000, 0, a)
+		sliderWidgetEvent(w, gui.EventControlHeld, 0, uintptr(uint32(firstWord)))
 		return 1
-	case 8:
-		if uint32(w.DrawData().Style)&0x100 != 0 {
-			game3WidgetNotify(w, w.DrawData().Window, 0x4000, 0)
-		}
-		return 1
-	case 17, 18:
-		if uint32(w.DrawData().Style)&0x100 != 0 {
-			color := w.DrawData().EnColorVal
-			event := 16390
-			if e == 17 {
-				color = w.DrawData().HlColorVal
-				event = 16389
-			}
-			w.DrawData().SetBackgroundColor(noxcolor.RGBA5551(color))
-			game3WidgetNotify(w, w.DrawData().Window, event, 0)
-			if e == 17 {
-				w.Focus()
-			}
-		}
-		return 1
-	case 21:
-		return game3SliderKey(w, d, vertical, a, b)
+	default:
+		return int32(gui.EventRespInt(gui.HandleSliderInput_4B4860(w, vertical, uint32(event), uint32(firstWord), uint32(secondWord))))
 	}
-	return 0
 }
 
 func game3SliderPre(w *gui.Window, vertical bool, e int, a, b uintptr) int32 {
@@ -185,19 +123,13 @@ func game3SliderPre(w *gui.Window, vertical bool, e int, a, b uintptr) int32 {
 			game3SliderThumb(w, 0, 0)
 		}
 		return 0
-	case 0x4007:
+	case gui.EventControlActivated:
 		if vertical {
-			game3WidgetNotify(w, w.Parent(), 16396, d.Value)
+			game3WidgetNotify(w, w.DrawData().Window, gui.EventSliderCommitted, d.Value)
 		}
 		return 0
-	case 23:
-		if a != 0 {
-			w.DrawData().StateFlags |= 2
-		} else {
-			w.DrawData().StateFlags &^= 2
-		}
-		sliderWidgetEvent(w.Parent(), 16387, a, uintptr(w.ID()))
-		return 1
+	case gui.EventWindowFocus:
+		return int32(gui.EventRespInt(gui.HandleSliderFocus_4B5038(w, uint32(a))))
 	case 0x4000:
 		pos := w.GlobalPos()
 		cursor, origin, size := int32(uint16(b)), int32(pos.X), int32(w.Size().X)

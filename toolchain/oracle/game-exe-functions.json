@@ -3612,6 +3612,13 @@
       "purpose": "Returns the location of the two signed coordinate words at row +0x2F0 for the requested sprite variant, direction and variation. PE32 file offset 0x06A3F0."
     },
     {
+      "name": "storeWindowBackgroundColor_46AFE0",
+      "address": "0x0046AFE0",
+      "size": 24,
+      "sha256": "60c3ee98656a076be679233e268159583912aa573b5b20417b552032928e696a",
+      "purpose": "Writes the caller's packed color word at PE32 Window +0x38. PE32 file offset 0x06AFE0."
+    },
+    {
       "name": "nox_xxx_wndSetProc_46B2C0_callback_block",
       "address": "0x0046B2C0",
       "size": 64,
@@ -7382,14 +7389,42 @@
       "address": "0x004B4860",
       "size": 832,
       "sha256": "cb2153e2b092fb65f3003b50ce6d7acd0d11dc1b2f179e69790387cd94496e4a",
-      "purpose": "the exact PE32 horizontal slider event callback, its two switch tables, and trailing alignment whose window, draw-owner, thumb, and widget-data words are native pointers at the restored boundary"
+      "purpose": "Handles horizontal input using the event and key tables. Scene pointers stay native-width in Go. PE32 file offset 0x0B4860."
+    },
+    {
+      "name": "handleHorizontalSliderMouseTracking_4B4889",
+      "address": "0x004B4889",
+      "size": 149,
+      "sha256": "b8ce2a156cad4c11aab6bcb3a8b0b82277211b8c8292f4ed9029b41ffd506859",
+      "purpose": "Checks StyleMouseTrack before writing the enter or leave color, notifying the draw owner and requesting focus on enter. PE32 file offset 0x0B4889."
+    },
+    {
+      "name": "handleHorizontalSliderKey_4B497C",
+      "address": "0x004B497C",
+      "size": 276,
+      "sha256": "c55cc1449599d30ddb1a4efb89a86f6cbaa3c0af2005b1348139bb9c77bdbb0a",
+      "purpose": "Consumes arrow and Tab states, increments on key 203, decrements on key 205, and positions the thumb after the owner sees the new value. PE32 file offset 0x0B497C."
     },
     {
       "name": "nox_xxx_wndScrollBoxDraw_4B4BA0_vertical_slider_event_cluster",
       "address": "0x004B4BA0",
       "size": 832,
       "sha256": "8e4c00d41a173f212df4afccd34604b63af2bc01ef84b8ec01c07acfac3abeb4",
-      "purpose": "the exact PE32 vertical slider event callback, its two switch tables, and trailing alignment whose window, draw-owner, thumb, and widget-data words are native pointers at the restored boundary"
+      "purpose": "Handles vertical input using the event and key tables. Scene pointers stay native-width in Go. PE32 file offset 0x0B4BA0."
+    },
+    {
+      "name": "handleVerticalSliderMouseTracking_4B4BC9",
+      "address": "0x004B4BC9",
+      "size": 149,
+      "sha256": "0eb97e2ecb0cbe74ea2cf76e207dac96d749d4ae5111f84275036b9dec8358f5",
+      "purpose": "Uses the same track-style gate, brush write, owner notification and focus ordering as the horizontal callback. PE32 file offset 0x0B4BC9."
+    },
+    {
+      "name": "handleVerticalSliderKey_4B4CB9",
+      "address": "0x004B4CB9",
+      "size": 278,
+      "sha256": "74c2210ec0120305080ec8326dda5101c679645f3d56ebfd4072ad3a933bd944",
+      "purpose": "Increments on key 200 and decrements on key 208 in full two-unit steps. The thumb uses the live reversed range after the notification. PE32 file offset 0x0B4CB9."
     },
     {
       "name": "nox_gui_newSlider_4B4EE0",
@@ -7397,6 +7432,13 @@
       "size": 304,
       "sha256": "f18224336f4a1e8bb96c01e005d411ddb851b1ecdec31322ca003a659f85060e",
       "purpose": "Selects the horizontal style first, installs the slider callbacks, creates the thumb and copies the 16-byte scalar state record. PE32 file offset 0x0B4EE0."
+    },
+    {
+      "name": "handleHorizontalSliderFocus_4B5038",
+      "address": "0x004B5038",
+      "size": 53,
+      "sha256": "98011e5d7dc757517b526fb2b94df9495a5bb8494984df291e0e7ba7cfdee7b0",
+      "purpose": "Updates the second draw-state bit and forwards the original focus word and slider ID to the draw owner. PE32 file offset 0x0B5038."
     },
     {
       "name": "installHorizontalSliderPresentation_4B51A0",
@@ -7432,6 +7474,20 @@
       "size": 15,
       "sha256": "40f0d021fa824f3b40dc646f67479997734d273d9121690b6f042c512df3a838",
       "purpose": "the exact fifteen NOP bytes after the horizontal slider image renderer"
+    },
+    {
+      "name": "handleVerticalSliderFocus_4B5400",
+      "address": "0x004B5400",
+      "size": 53,
+      "sha256": "d436c7e98b14933f9a38d414e7819f0a00d1b8f42d7ff4b35e0afd04a5016251",
+      "purpose": "Updates the focus bit and dispatches the raw focus word and slider ID to WindowDrawData.Window at PE32 Window +0x34. PE32 file offset 0x0B5400."
+    },
+    {
+      "name": "notifyVerticalSliderCommit_4B5443",
+      "address": "0x004B5443",
+      "size": 27,
+      "sha256": "651f20784ce0ad0c3d4f6cc86250645c511afefc17c380dee557811a409a36ee",
+      "purpose": "Delivers message 0x400C with the current value and slider pointer to the draw owner. PE32 file offset 0x0B5443."
     },
     {
       "name": "installVerticalSliderPresentation_4B5500",

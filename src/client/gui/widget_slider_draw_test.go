@@ -17,15 +17,15 @@ func TestColorSliderDrawsFilledThumbAndTrack(t *testing.T) {
 	enabled := noxcolor.RGB5551Color(230, 165, 65)
 	selected := noxcolor.RGB5551Color(40, 208, 80)
 	for _, tc := range []struct {
-		name  string
-		style StyleFlags
-		size  image.Point
-		hover bool
-		track noxcolor.RGBA5551
+		name    string
+		style   StyleFlags
+		size    image.Point
+		focused bool
+		track   noxcolor.RGBA5551
 	}{
 		{"horizontal idle", StyleHorizSlider, image.Pt(100, 14), false, enabled},
-		{"horizontal hover", StyleHorizSlider, image.Pt(100, 14), true, enabled},
-		{"vertical hover", StyleVertSlider, image.Pt(14, 100), true, selected},
+		{"horizontal focus", StyleHorizSlider, image.Pt(100, 14), true, enabled},
+		{"vertical focus", StyleVertSlider, image.Pt(14, 100), true, selected},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			draw := WindowData{Style: tc.style}
@@ -38,8 +38,8 @@ func TestColorSliderDrawsFilledThumbAndTrack(t *testing.T) {
 				t.Fatal("slider thumb was not created")
 			}
 			defer func() { win.Destroy(); g.FreeDestroyed() }()
-			if tc.hover {
-				win.DispatchInputEvent(&WindowMouseEnterLeave{Event: 17})
+			if tc.focused {
+				win.DispatchWindowMessage(WindowFocus(true))
 			}
 			pix := noximage.NewImage16(r.Data().RenderBounds())
 			r.SetPixBuffer(pix)

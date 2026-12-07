@@ -2370,7 +2370,7 @@
       "address": "0x0043F840",
       "size": 374,
       "sha256": "beafbc5e63b9eccda97b66e0a2405b1563a3d0723186f37d1a5f4b2038f66e3a",
-      "purpose": "Measures the original WCHAR text with a full font height for an empty buffer and zero dimensions for null text. PE32 file offset 0x03F840."
+      "purpose": "Returns success with dimensions for every nonnull buffer with a font. Null text or a missing font returns zero dimensions and status zero. PE32 file offset 0x03F840."
     },
     {
       "name": "measureExplicitTextBreak_43F8AE",
@@ -2412,7 +2412,7 @@
       "address": "0x0043FAF0",
       "size": 477,
       "sha256": "bfebf23bb15c0c3ab2a83844effe67680f54946e7b3ba1a7ce16959494798372",
-      "purpose": "Scans text and emits original glyph runs until the height limit, using the callback at 0069BAD4 and the line origin at 0069BAE0. PE32 file offset 0x03FAF0."
+      "purpose": "Emits original glyph runs using the callback at 0069BAD4. Returns one when drawing with a font and buffer, zero for missing inputs, or the supplied left coordinate when drawing is disabled. PE32 file offset 0x03FAF0."
     },
     {
       "name": "drawExplicitTextBreak_43FB75",
@@ -4331,6 +4331,13 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "the exact one NOP byte after the shop-buy item-amount accept callback"
+    },
+    {
+      "name": "drawShopBuyInstructions_478A70",
+      "address": "0x00478A70",
+      "size": 148,
+      "sha256": "4b6a53570e4233be42664b46a845c565bbd126baa5b91df2d7d8491c28663712",
+      "purpose": "Paints the shop instructions over the border and forwards the native wrapped text draw result when the text pointer is present. PE32 file offset 0x078A70."
     },
     {
       "name": "sub_478C80",

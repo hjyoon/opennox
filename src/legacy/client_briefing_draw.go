@@ -21,7 +21,8 @@ func briefingLocalizedText(key string) *uint16 {
 
 func briefingMeasure(font unsafe.Pointer, text *uint16) (int32, int32) {
 	renderer := GetClient().R2()
-	size := renderer.GetStringSizeWrapped(renderer.GetFonts().AsFont(font), alloc.GoString16(text), 0)
+	face := renderer.GetFonts().AsFont(font)
+	size, _ := measureWrappedTextNative_43F840(renderer, face, text, 0, renderer.GetStringSizeWrapped)
 	return int32(size.X), int32(size.Y)
 }
 
@@ -36,8 +37,8 @@ func drawBriefingText(font unsafe.Pointer, text *uint16, x, y int32) int32 {
 
 func drawBriefingWrappedText(font unsafe.Pointer, text *uint16, x, y, width, height int32) int32 {
 	renderer := GetClient().R2()
-	rect := image.Rect(int(x), int(y), int(x)+int(width), int(y)+int(height))
-	return int32(renderer.DrawStringWrapped(renderer.GetFonts().AsFont(font), alloc.GoString16(text), rect))
+	face := renderer.GetFonts().AsFont(font)
+	return drawWrappedTextNative_43FAF0(renderer, face, text, wrappedTextRect(x, y, width, height), renderer.DrawStringWrapped)
 }
 
 func formatBriefingText(dst, format *uint16, values ...formatValue) {

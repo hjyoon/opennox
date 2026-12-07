@@ -237,9 +237,8 @@ func drawShopInstructions(x, y int32, text **uint16, key string, white bool) int
 	if *text == nil {
 		return 0
 	}
-	left, top := int(int32(origin.X)+8), int(int32(origin.Y)+8)
-	width, height := int(int32(size.X)-16), int(int32(size.Y)-16)
-	return render.DrawStringWrapped(render.GetFonts().AsFont(nil), alloc.GoString16(*text), image.Rect(left, top, left+width, top+height))
+	inside := wrappedTextRect(int32(origin.X)+8, int32(origin.Y)+8, int32(size.X)-16, int32(size.Y)-16)
+	return int(drawWrappedTextNative_43FAF0(render, nil, *text, inside, render.DrawStringWrapped))
 }
 
 func drawShopStock() int32 {

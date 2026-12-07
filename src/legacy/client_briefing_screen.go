@@ -287,7 +287,8 @@ func layoutClientBriefingText(textWin *gui.Window, credits bool) {
 	text := (*gui.StaticTextData)(textWin.WidgetData).Text
 	renderer := GetClient().R2()
 	font := textWin.DrawData().Font()
-	textHeight := renderer.GetStringSizeWrapped(font, alloc.GoString16(text), 480).Y
+	textSize, _ := measureWrappedTextNative_43F840(renderer, font, text, 480, renderer.GetStringSizeWrapped)
+	textHeight := textSize.Y
 	textWin.SetSize(image.Pt(640, textHeight))
 	stopY := memmap.PtrInt32(0x5D4594, briefingScrollStopYOffset_69F4C4)
 	if credits {

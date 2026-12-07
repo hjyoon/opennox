@@ -82,8 +82,19 @@ func MonsterCommandSendRaw528BD0(unit, source *Object, command string, duration 
 	return uintptr(unsafe.Pointer(source))
 }
 
+func chatRemovalPacket_528D00(speakerCode uint16) [3]byte {
+	return [3]byte{byte(netmsg.MSG_CHAT_KILL), byte(speakerCode), byte(speakerCode >> 8)}
+}
+
+// DestroyObjectChat_528D00 queues opcode CA with the speaker's wire code.
+// GAME.EXE PE32 file offset 0x128D00.
+func DestroyObjectChat_528D00(speaker *Object, rt OutboundObjectChatRuntime) {
+	packet := chatRemovalPacket_528D00(uint16(rt.UnitCode(speaker)))
+	queueChatForPlayerUnits(packet[:], rt)
+}
+
 func clearChatPacket528D60() [3]byte {
-	return [3]byte{byte(netmsg.MSG_CHAT_KILL), 0xad, 0xde}
+	return chatRemovalPacket_528D00(0xdead) // Reserved wire code at GAME.EXE 00528D67.
 }
 
 func DestroyEveryChatRaw528D60(rt OutboundObjectChatRuntime) int32 {

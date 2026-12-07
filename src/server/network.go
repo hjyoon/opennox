@@ -579,16 +579,13 @@ func (s *Server) Nox_xxx_netScriptMessageKill_4D9760(unit *Object) {
 	s.ClearPlayerScriptMessages_4D9760(unit)
 }
 
-func (s *Server) Nox_xxx_netKillChat_528D00(who *Object) {
-	var buf [3]byte
-	buf[0] = byte(netmsg.MSG_CHAT_KILL)
-	binary.LittleEndian.PutUint16(buf[1:], uint16(s.GetUnitNetCode(who)))
-	for _, pl := range s.Players.List() {
-		u := pl.PlayerUnit
-		if u == nil {
+func (s *Server) Nox_xxx_netKillChat_528D00(speaker *Object) {
+	packet := chatRemovalPacket_528D00(uint16(s.GetUnitNetCode(speaker)))
+	for _, player := range s.Players.List() {
+		if player.PlayerUnit == nil {
 			continue
 		}
-		s.NetList.AddToMsgListCli(pl.PlayerIndex(), netlist.Kind1, buf[:3])
+		s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, packet[:])
 	}
 }
 

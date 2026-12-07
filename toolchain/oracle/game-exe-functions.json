@@ -22596,6 +22596,20 @@
       "purpose": "Passes the low frame word, then checks the selected filename pointer before the co-op voice request. PE32 file offset 0x114B10."
     },
     {
+      "name": "clearScriptObjectChat_514BB0",
+      "address": "0x00514BB0",
+      "size": 30,
+      "sha256": "2206a8405dd80c4baf4a5396acede3325297821c4894caefbc3c070ed796256e",
+      "purpose": "Pops and resolves a speaker handle, then sends an object-specific chat removal for a live speaker. PE32 file offset 0x114BB0."
+    },
+    {
+      "name": "clearAllScriptObjectChats_514BD0",
+      "address": "0x00514BD0",
+      "size": 8,
+      "sha256": "f081632c4b553a6f1c5af7d678bf6eb526b369d19622868924eb90d359f8fdd9",
+      "purpose": "Consumes no stack operands and calls the reserved broadcast chat removal. PE32 file offset 0x114BD0."
+    },
+    {
       "name": "storeScriptQuestInteger_514BE0",
       "address": "0x00514BE0",
       "size": 34,
@@ -24757,6 +24771,13 @@
       "size": 63,
       "sha256": "662c3502cea633ad0151f064149842fd4450b97e9a1c845ddae05f525b50a3de",
       "purpose": "Encodes the two live position words through the truncating x87 conversion at 00566DCC, copies the duration word and narrows the UTF-16 size to one byte. PE32 file offset 0x128B01."
+    },
+    {
+      "name": "DestroyObjectChat_528D00",
+      "address": "0x00528D00",
+      "size": 89,
+      "sha256": "fdc136785c06bac27017bd933bd2501a48f531e1ce3a8977087c6c43f824a6fb",
+      "purpose": "Encodes opcode CA and the speaker wire code and follows each controlling player's live record to the next recipient. PE32 file offset 0x128D00."
     },
     {
       "name": "nox_xxx_destroyEveryChat_528D60",
@@ -37415,6 +37436,20 @@
       "size": 4,
       "sha256": "0ed546ddc33760af54fa13794614ee3fff36152a76576244e0fabf48cb8e3dfd",
       "purpose": "Classic builtin slot 115, the entry pointer for ChatTimer at 00514B10. PE32 file offset 0x1C3258."
+    },
+    {
+      "name": "classicDestroyChatSlot_005C3260",
+      "address": "0x005C3260",
+      "size": 4,
+      "sha256": "d5d4c51ea0e993fa35e60c3f5b9f3c11050cd1b7e59a3f551332f8a73a661565",
+      "purpose": "Classic builtin slot 117, the entry pointer for DestroyChat at 00514BB0. PE32 file offset 0x1C3260."
+    },
+    {
+      "name": "classicDestroyEveryChatSlot_005C3264",
+      "address": "0x005C3264",
+      "size": 4,
+      "sha256": "a18c980073404ae9421f27cc3204cdc3f746e2917d19cac5003f4b829318ced7",
+      "purpose": "Classic builtin slot 118, the entry pointer for DestroyEveryChat at 00514BD0. PE32 file offset 0x1C3264."
     },
     {
       "name": "scriptSetQuestStatusBuiltinPointer_5C3268",

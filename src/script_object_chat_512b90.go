@@ -55,3 +55,20 @@ func emitScriptObjectChat_512BD9(script *noxScript, speaker *server.Object, stri
 		legacy.Dialogs.QueueDialogFile_44D900(voiceFile, 100)
 	}
 }
+
+// clearScriptObjectChat_514BB0 broadcasts removal for a resolved speaker.
+// GAME.EXE PE32 file offset 0x114BB0.
+func clearScriptObjectChat_514BB0(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	if speaker := script.PopObject(); speaker != nil {
+		server.DestroyObjectChat_528D00(speaker, script.s.OutboundObjectChatRuntime())
+	}
+	return 0
+}
+
+// clearAllScriptObjectChats_514BD0 dispatches the reserved all-chat removal
+// packet. GAME.EXE PE32 file offset 0x114BD0.
+func clearAllScriptObjectChats_514BD0(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	return int(server.DestroyEveryChatRaw528D60(script.s.OutboundObjectChatRuntime()))
+}

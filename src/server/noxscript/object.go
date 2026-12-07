@@ -31,8 +31,6 @@ func init() {
 	Register(asm.BuiltinCreatureIdle, idleScriptObject_515800)
 	Register(asm.BuiltinWander, wanderScriptObject_512910)
 	Register(asm.BuiltinCreatureHunt, huntScriptObject_515780)
-	Register(asm.BuiltinDestroyChat, nsDestroyChat)
-	Register(asm.BuiltinDestroyEveryChat, nsDestroyEveryChat)
 	Register(asm.BuiltinIsGameBall, nsIsGameBall)
 	Register(asm.BuiltinIsCrown, nsIsCrown)
 	Register(asm.BuiltinSetDialog, nsSetDialog)
@@ -252,18 +250,6 @@ func huntScriptObject_515780(vm VM) int {
 	if unit := vm.PopObjectNS(); unit != nil {
 		unit.Hunt()
 	}
-	return 0
-}
-
-func nsDestroyChat(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.DestroyChat()
-	}
-	return 0
-}
-
-func nsDestroyEveryChat(s VM) int {
-	s.NoxScript().DestroyEveryChat()
 	return 0
 }
 

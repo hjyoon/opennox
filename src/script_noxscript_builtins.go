@@ -117,6 +117,8 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinClearOwner:           clearScriptObjectOwner_5147E0,
 	asm.BuiltinChatTimerSeconds:     chatScriptObjectSeconds_514A80,
 	asm.BuiltinChatTimer:            chatScriptObjectFrames_514B10,
+	asm.BuiltinDestroyChat:          clearScriptObjectChat_514BB0,
+	asm.BuiltinDestroyEveryChat:     clearAllScriptObjectChats_514BD0,
 	asm.BuiltinIsTrigger:            isScriptObjectTrigger_514CB0,
 	asm.BuiltinIsCaller:             isScriptObjectCaller_514CF0,
 	asm.BuiltinGetTrigger:           readScriptTriggerHandle_514D30,

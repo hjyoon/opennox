@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/noxscript/ns/asm"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -46,5 +47,31 @@ func TestClassicChatTimerSecondsUsesOriginalDurationAndVoice(t *testing.T) {
 	}
 	if voice, index := legacy.Dialogs.RequestedFile(), world.Rand.Logic.Index(); voice != "four.wav" || index != 28 {
 		t.Fatalf("voice = %q, RNG index = %d, want four.wav and 28", voice, index)
+	}
+}
+
+func TestClassicChatRemovalFollowsTheOriginalPlayerUnitWalk(t *testing.T) {
+	world, units, players := newClassicJournalScriptWorld(t)
+	world.NetList.Init()
+	t.Cleanup(world.NetList.Free)
+	units[0].NetCode = 0x1234
+	units[0].ObjClass = object.ClassMonster
+
+	for _, tc := range []struct {
+		builtin asm.Builtin
+		args    []uint32
+		packet  [3]byte
+	}{
+		{asm.BuiltinDestroyChat, []uint32{uint32(units[0].ScriptIDVal)}, [3]byte{0xca, 0x34, 0x12}},
+		{asm.BuiltinDestroyEveryChat, nil, [3]byte{0xca, 0xad, 0xde}},
+	} {
+		world.NetList.ResetAllInd(netlist.Kind1)
+		runClassicMapTargetBuiltin(t, world, "RemoveSpeech", "", tc.builtin, 0, tc.args...)
+		if got := world.NetList.CopyPacketsA(players[0].PlayerIndex(), netlist.Kind1); !bytes.Equal(got, tc.packet[:]) {
+			t.Fatalf("builtin %d sent %x to the first slot, want %x", tc.builtin, got, tc.packet)
+		}
+		if got := world.NetList.CopyPacketsA(players[1].PlayerIndex(), netlist.Kind1); len(got) != 0 {
+			t.Fatalf("builtin %d continued after the non-player unit and sent %x", tc.builtin, got)
+		}
 	}
 }

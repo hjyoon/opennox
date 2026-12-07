@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"unicode/utf8"
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -318,7 +317,7 @@ func (r *NoxRender) DrawStringHL(font font.Face, str string, pos image.Point) in
 var lineBreakRemover = strings.NewReplacer("\n", "", "\r", "")
 
 func (r *NoxRender) drawStringLine(font font.Face, str string, pos image.Point) int {
-	return r.drawString(font, lineBreakRemover.Replace(str), pos)
+	return r.drawTextRun(font, newTextRun(font, lineBreakRemover.Replace(str)), pos)
 }
 
 // nextTextTabOffset follows the signed remainder in both GAME.EXE glyph
@@ -331,21 +330,19 @@ func nextTextTabOffset(offset, tabWidth int) int {
 	return next - next%tabWidth
 }
 
-func (r *NoxRender) drawString(fnt font.Face, s string, pos image.Point) int {
+func (r *NoxRender) drawTextRun(fnt font.Face, run textRun, pos image.Point) int {
 	if fnt == nil {
 		return pos.X
 	}
-	switch face := fnt.(type) {
-	case *noxfont.Font:
-		return r.drawBitmapText_4407F0(face, s, pos)
-	case *localizedBitmapFont:
-		return r.drawBitmapText_4407F0(face.Font, s, pos)
+	if bitmap := bitmapTextFont(fnt); bitmap != nil {
+		return r.drawBitmapText_4407F0(bitmap, run, pos)
 	}
 	dy := fnt.Metrics().CapHeight.Round()
 	r.text.face.f = fnt
 	r.text.src.C = r.p.TextColor()
 	r.text.dst.Image16 = *r.pix.SubImage(r.p.ImageClipBounds())
 	r.text.Dot = fixed.P(pos.X, pos.Y+dy)
+	s := run.text
 	for {
 		text, rest, hasTab := strings.Cut(s, "\t")
 		r.text.DrawString(text)
@@ -371,10 +368,10 @@ func (r *NoxRender) DrawStringWrapped(face font.Face, text string, rect image.Re
 	}
 	r.text.lineOriginX = rect.Min.X
 	penX := rect.Min.X
-	_, complete := r.layoutWrappedText_43F840(face, text, rect.Dx(), rect.Dy(), func(line string, lineY int) {
+	_, complete := r.layoutWrappedText_43F840(face, newTextRun(face, text), rect.Dx(), rect.Dy(), func(line textRun, lineY int) {
 		penX = rect.Min.X
-		if line != "" {
-			penX = r.drawString(face, line, rect.Min.Add(image.Pt(0, lineY)))
+		if line.length() != 0 {
+			penX = r.drawTextRun(face, line, rect.Min.Add(image.Pt(0, lineY)))
 		}
 	})
 	if !complete {
@@ -406,15 +403,15 @@ func (r *NoxRender) wrappedGlyphAdvance(face font.Face, char rune) (int, bool) {
 
 // layoutWrappedText_43F840 walks the measurement and draw break points.
 // GAME.EXE PE32 file offsets 0x03F840 and 0x03FAF0.
-func (r *NoxRender) layoutWrappedText_43F840(face font.Face, text string, maxWidth, maxHeight int, drawLine func(string, int)) (image.Point, bool) {
+func (r *NoxRender) layoutWrappedText_43F840(face font.Face, text textRun, maxWidth, maxHeight int, drawLine func(textRun, int)) (image.Point, bool) {
 	lineHeight := r.FontHeight(face)
 	measureWidth, lineWidth, lineY := 0, 0, 0
 	scanLineStart, drawStart, lastSpace, widthAtLastSpace := 0, 0, -1, 0
 	var previous rune
-	for scan := 0; scan < len(text); {
-		char, charSize := utf8.DecodeRuneInString(text[scan:])
+	for scan := 0; scan < text.length(); {
+		char, charSize := text.charAt(scan)
 		if char == 0 {
-			text = text[:scan]
+			text = text.slice(0, scan)
 			break
 		}
 		next, drawEnd, delimiterSize := scan+charSize, -1, 0
@@ -440,8 +437,7 @@ func (r *NoxRender) layoutWrappedText_43F840(face font.Face, text string, maxWid
 					lastSpace = -1
 				} else if maxWidth > 0 && lineWidth > maxWidth && scan > scanLineStart {
 					// 0043FC29 flushes through the boundary before the preceding glyph.
-					_, previousSize := utf8.DecodeLastRuneInString(text[:scan])
-					drawEnd, next = scan-previousSize, scan
+					drawEnd, next = scan-text.previousCharSize(scan), scan
 					measureWidth = max(measureWidth, lineWidth-advance)
 				} else {
 					measureWidth = max(measureWidth, lineWidth)
@@ -450,7 +446,7 @@ func (r *NoxRender) layoutWrappedText_43F840(face font.Face, text string, maxWid
 		}
 		if drawEnd >= 0 {
 			if drawLine != nil && drawStart <= drawEnd {
-				drawLine(text[drawStart:drawEnd], lineY)
+				drawLine(text.slice(drawStart, drawEnd), lineY)
 			}
 			drawStart = max(drawStart, drawEnd) + delimiterSize
 			scanLineStart, lineWidth = next, 0
@@ -461,8 +457,8 @@ func (r *NoxRender) layoutWrappedText_43F840(face font.Face, text string, maxWid
 		}
 		scan, previous = next, char
 	}
-	if drawLine != nil && drawStart <= len(text) {
-		drawLine(text[drawStart:], lineY)
+	if drawLine != nil && drawStart <= text.length() {
+		drawLine(text.slice(drawStart, text.length()), lineY)
 	}
 	return image.Pt(measureWidth, lineY+lineHeight), true
 }
@@ -489,8 +485,8 @@ func (r *NoxRender) SplitStringWrapped(face font.Face, text string, maxWidth int
 		return nil
 	}
 	var lines []string
-	r.layoutWrappedText_43F840(face, text, maxWidth, 0, func(line string, _ int) {
-		lines = append(lines, line)
+	r.layoutWrappedText_43F840(face, newTextRun(face, text), maxWidth, 0, func(line textRun, _ int) {
+		lines = append(lines, line.String())
 	})
 	if len(lines) != 0 && lines[len(lines)-1] == "" {
 		lines = lines[:len(lines)-1]
@@ -505,7 +501,7 @@ func (r *NoxRender) GetStringSizeWrapped(face font.Face, text string, maxWidth i
 	if face == nil {
 		return image.Point{}
 	}
-	size, _ := r.layoutWrappedText_43F840(face, text, maxWidth, 0, nil)
+	size, _ := r.layoutWrappedText_43F840(face, newTextRun(face, text), maxWidth, 0, nil)
 	return size
 }
 

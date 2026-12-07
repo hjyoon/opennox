@@ -2492,6 +2492,13 @@
       "purpose": "Flushes at the saved space or before the preceding glyph for a hard break, then applies the height limit. PE32 file offset 0x03FC1D."
     },
     {
+      "name": "drawWrappedBitmapCodeUnits_43FC29",
+      "address": "0x0043FC29",
+      "size": 38,
+      "sha256": "08210bdd02f86f3d7245595e8a608136bd373a5ff904905e915ea8ff54906fe5",
+      "purpose": "Moves the hard wrap draw boundary one WCHAR back and paints the preceding range in two-byte units. PE32 file offset 0x03FC29."
+    },
+    {
       "name": "wrappedDrawingControlTable_43FCD0",
       "address": "0x0043FCD0",
       "size": 40,
@@ -2553,6 +2560,20 @@
       "size": 76,
       "sha256": "33de2ddcb995beae042a56a951b5d10ff76049ffd9bf34dad09ad7d917246152",
       "purpose": "Walks the WCHAR string to NUL, skipping line breaks and passing each other code unit and pen position to the glyph renderer. PE32 file offset 0x0407F0."
+    },
+    {
+      "name": "readFirstBitmapTextCodeUnit_4407F5",
+      "address": "0x004407F5",
+      "size": 9,
+      "sha256": "43ec50a3c51fac95cf9cf8a69c34cc8d49fc351faaa0f23ec21d7dbcce3bfc0e",
+      "purpose": "Reads a sixteen-bit code unit, advances by two bytes, and tests for the terminator. PE32 file offset 0x0407F5."
+    },
+    {
+      "name": "advanceBitmapTextCodeUnit_440827",
+      "address": "0x00440827",
+      "size": 11,
+      "sha256": "20e92849bfc26a05512f7c209fbbed8797fa5c4ca6d091778caf6abdbd32f695",
+      "purpose": "Reads the next sixteen-bit code unit and repeats the draw loop until NUL. PE32 file offset 0x040827."
     },
     {
       "name": "missingBitmapGlyphInk_4408A0",

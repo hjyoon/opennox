@@ -182,6 +182,36 @@ func TestLocalizedBitmapTextSeparatesLineAndGlyphHeight(t *testing.T) {
 	}
 }
 
+func TestBitmapTextUsesUTF16GlyphBoundaries(t *testing.T) {
+	r := NewRender(slog.Default(), nil)
+	bounds := image.Rect(0, 0, 40, 42)
+	data := newRenderData(bounds.Dx(), bounds.Dy())
+	data.SetTextColor(noxcolor.RGBA5551(0x7fff))
+	r.SetData(data)
+	face := wrappedTextTestFont()
+	got, want := noximage.NewImage16(bounds), noximage.NewImage16(bounds)
+	origin := image.Pt(2, 2)
+
+	r.SetPixBuffer(got)
+	if end := r.DrawString(face, "A🙂B", origin); end != origin.X+20 {
+		t.Fatalf("plain text pen X = %d, want %d", end, origin.X+20)
+	}
+	for _, width := range []int{0, 5, 10, 15} {
+		rect := image.Rectangle{Min: origin, Max: origin.Add(image.Pt(width, 35))}
+		if size, reference := r.GetStringSizeWrapped(face, "A🙂B", width), r.GetStringSizeWrapped(face, "A??B", width); size != reference {
+			t.Errorf("wrap width %d measured %v, want %v", width, size, reference)
+		}
+		clear(got.Pix)
+		clear(want.Pix)
+		r.SetPixBuffer(got)
+		end := r.DrawStringWrapped(face, "A🙂B", rect)
+		r.SetPixBuffer(want)
+		if reference := r.DrawStringWrapped(face, "A??B", rect); end != reference || !slices.Equal(got.Pix, want.Pix) {
+			t.Errorf("wrap width %d differs from the two WCHAR replacements", width)
+		}
+	}
+}
+
 func TestDrawStringUsesOriginalTabStops(t *testing.T) {
 	bitmap := &noxfont.Bitmap{Rect: image.Rect(0, 0, 8, 2), Stride: 1, Pix: []byte{0x87, 0x32}}
 	face := &noxfont.Font{Ranges: []noxfont.Range{{StartChar: 'A', EndChar: 'A', Glyphs: []*noxfont.Bitmap{bitmap}}}}

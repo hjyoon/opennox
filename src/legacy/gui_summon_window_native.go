@@ -94,18 +94,18 @@ func sub_4C2BE0(win *nox_window, event C.int, a, b C.uintptr_t) C.int { return 1
 
 //export sub_4C2C20
 func sub_4C2C20(win *nox_window, draw *C.nox_window_data, packed C.uintptr_t) C.int {
-	summonGridTooltip(asWindow(win), asWindowData(draw), uintptr(packed))
+	summonGridTooltip_4C2C20(asWindow(win), asWindowData(draw), uintptr(packed))
 	return 1
 }
 
 //export sub_4C2C60
 func sub_4C2C60(win *nox_window, pos *C.nox_summon_const_position_t) *wchar2_t {
-	return (*wchar2_t)(unsafe.Pointer(summonTooltipText(asWindow(win), image.Pt(int(pos.field_0), int(pos.field_4)))))
+	return (*wchar2_t)(unsafe.Pointer(summonTooltipText_4C2C60(asWindow(win), image.Pt(int(pos.field_0), int(pos.field_4)))))
 }
 
 //export sub_4C2CE0
 func sub_4C2CE0(win *nox_window, draw *C.nox_window_data, packed C.uintptr_t) C.int {
-	summonButtonTooltip(asWindow(win), asWindowData(draw), uintptr(packed))
+	summonOrderTooltip_4C2CE0(asWindow(win), asWindowData(draw), uintptr(packed))
 	return 1
 }
 

@@ -310,7 +310,7 @@ func quickbarBookTooltip() int32 {
 	if quickbarBookVisible() {
 		key = "CloseSpellbookTT"
 	}
-	setCursorTooltipWide(quickbarLocalizedText(key))
+	SetCursorTooltipUTF16_4776B0(quickbarLocalizedText(key))
 	return 1
 }
 
@@ -326,7 +326,7 @@ func quickbarNuggetTooltip(win *gui.Window) int32 {
 	if quickbarNuggetSelected(int32(slot), expandedQuickbarRowData_6D4418(int(row))) != 0 {
 		key = "ToolTipCastOnMe"
 	}
-	setCursorTooltipWide(quickbarLocalizedText(key))
+	SetCursorTooltipUTF16_4776B0(quickbarLocalizedText(key))
 	return 1
 }
 

@@ -4130,6 +4130,13 @@
       "purpose": "Writes the caller's packed color word at PE32 Window +0x38. PE32 file offset 0x06AFE0."
     },
     {
+      "name": "setWindowTooltip_46B000",
+      "address": "0x0046B000",
+      "size": 102,
+      "sha256": "509601f5ad5de1201f9b9d7983b900fc5fc9fef1533b76db9b3400980e3e409d",
+      "purpose": "Clears or copies the inline WCHAR tooltip at draw data +0xCC (Window +0xF0). Loads TooltipTooLong when the input reaches 64 code units. PE32 file offset 0x06B000."
+    },
+    {
       "name": "nox_xxx_wndSetProc_46B2C0_callback_block",
       "address": "0x0046B2C0",
       "size": 64,
@@ -4170,6 +4177,34 @@
       "size": 48,
       "sha256": "613b4382a8729fda3ebcb9e2928b72c77b4afcf519b5859ab6d8d14ea518736b",
       "purpose": "the exact PE32 field-93 dispatcher and alignment bytes that indirect-call the callback retained at window offset 0x174"
+    },
+    {
+      "name": "selectAboveWindowTooltip_46BADA",
+      "address": "0x0046BADA",
+      "size": 36,
+      "sha256": "769268bef6f8b0ee6e1580bad1e1ae0e2393af67b7ccd7e8cc883c094fca66d2",
+      "purpose": "Resolves the deepest visible window on the above layer and remembers its callback at +0x180 or nonempty inline tooltip at +0xF0. PE32 file offset 0x06BADA."
+    },
+    {
+      "name": "selectRegularWindowTooltip_46BB62",
+      "address": "0x0046BB62",
+      "size": 36,
+      "sha256": "343dc7ccace8f4309f05c07ef3e23d70618662f880ef3e373d81e1d2212ef284",
+      "purpose": "Remembers the first eligible tooltip on the ordinary window layer. PE32 file offset 0x06BB62."
+    },
+    {
+      "name": "selectBelowWindowTooltip_46BBF2",
+      "address": "0x0046BBF2",
+      "size": 36,
+      "sha256": "63877edeade98f5ebac89c4624fbb930fe3714efa09b7a85973eba27792626a5",
+      "purpose": "Remembers the first eligible tooltip on the below layer. PE32 file offset 0x06BBF2."
+    },
+    {
+      "name": "dispatchSelectedWindowTooltip_46BCD3",
+      "address": "0x0046BCD3",
+      "size": 94,
+      "sha256": "608cd7776d69858c00520d2b63e7bd37781e568afae80efafa43bad5696c98fd",
+      "purpose": "Keeps the selected tooltip and uses a visible input window only as a fallback. Calls the tooltip callback with the packed pointer position or copies inline WCHAR text once the mouse is still. PE32 file offset 0x06BCD3."
     },
     {
       "name": "nox_xxx_cursorUpdate_46B740_call_wnd_46BCD8",
@@ -4688,6 +4723,20 @@
       "size": 3,
       "sha256": "e65ca7c06ae3e9bacd16f6d87026d2fd51447f87f8771676568af93c6313d707",
       "purpose": "the exact three NOP bytes after status animation cache reset before the next routine at 00473970"
+    },
+    {
+      "name": "copyCursorTooltip_4776B0",
+      "address": "0x004776B0",
+      "size": 82,
+      "sha256": "a380603a7a82745a69d4d6e7fd8e5e0d8e3b9a2884f18b0d81642575b8978434",
+      "purpose": "Copies at most 255 WCHARs into 006E0178 and terminates at or before 006E0376. A null input clears the first word. PE32 file offset 0x0776B0."
+    },
+    {
+      "name": "drawCursorTooltip_477932",
+      "address": "0x00477932",
+      "size": 245,
+      "sha256": "cc2fb63889b0ac85c2673bb396e4763a7057cd4f5c72766a17df78e3f483d3a2",
+      "purpose": "Measures and draws the cursor tooltip from 006E0178. Adds four pixels to the background size and uses the unpadded text width for right-edge repositioning. PE32 file offset 0x077932."
     },
     {
       "name": "sub_478080",
@@ -9457,11 +9506,39 @@
       "purpose": "the contiguous PE32 summon-control GUI cluster covering window construction, draw and event callbacks, command popup rendering and tooltips, four fixed 32-byte creature records, the 2-by-2 placement grid, create, repack, and removal paths, and trailing alignment through 004C31CF"
     },
     {
+      "name": "setSummonGridDefaultTooltip_4C1E04",
+      "address": "0x004C1E04",
+      "size": 37,
+      "sha256": "791b5c1b506cd0f896d52bfd7b8869ff2eebd2f11e1094a3e8920fbaf7ce27d1",
+      "purpose": "Loads ToolTipSummon and writes its original WCHAR string to the newly created grid's inline tooltip field. PE32 file offset 0x0C1E04."
+    },
+    {
       "name": "drawSummonCageAllyHealth_4C221A",
       "address": "0x004C221A",
       "size": 190,
       "sha256": "6dae23439e525d9a318a120c606fba2c5792b42586854dd483a90f2dea2c8a3f",
       "purpose": "Read the three ally values and draw the right-edge cage bar with its own background color and the shared normal or poisoned fill. PE32 file offset 0x0C221A."
+    },
+    {
+      "name": "summonGridTooltip_4C2C20",
+      "address": "0x004C2C20",
+      "size": 56,
+      "sha256": "69c0e5a40a25cf6181a3b6078a01fb751eee2c1a1de0a5005563df0922f19d66",
+      "purpose": "Unpacks the two unsigned 16-bit pointer coordinates, resolves the summon name and copies it into the cursor tooltip buffer. PE32 file offset 0x0C2C20."
+    },
+    {
+      "name": "summonTooltipText_4C2C60",
+      "address": "0x004C2C60",
+      "size": 127,
+      "sha256": "7bfde6f2c68459682b32d10298ee277356887a9b151e48ebff9d0be244c2775f",
+      "purpose": "Subtracts the grid's global origin, truncates signed division by 38, reads the column-major 00716E70 table and looks up the creature-name pointer. PE32 file offset 0x0C2C60."
+    },
+    {
+      "name": "summonOrderTooltip_4C2CE0",
+      "address": "0x004C2CE0",
+      "size": 127,
+      "sha256": "f16bfe4b62b00d95bc0d1df1ec2eff68f4f981bda17fd019a12a55528e2ba5c3",
+      "purpose": "Reads the order DWORD at 005B4080. Resolves localized Guard, Escort or Hunt text for orders 3, 4 and 5. PE32 file offset 0x0C2CE0."
     },
     {
       "name": "sub_4C31D0",
@@ -37256,6 +37333,20 @@
       "purpose": "Fifteen PE32 pointers in archive direction order, starting at UP and ending at LEFTHALFARROWUP. PE32 file offset 0x1A9E14."
     },
     {
+      "name": "windowTooltipFallbackSource_5A9F14",
+      "address": "0x005A9F14",
+      "size": 44,
+      "sha256": "44b58494cefec98d8b2c061f6d3b2f115ae059edfd836fba95846bf98de928e8",
+      "purpose": "Original source filename passed to the window tooltip fallback lookup. PE32 file offset 0x1A9F14."
+    },
+    {
+      "name": "windowTooltipTooLongKey_5A9F40",
+      "address": "0x005A9F40",
+      "size": 15,
+      "sha256": "fcc7f36037979f635ad7b6b6bdd63c08c19b136bf9402cf638f2b9cfa5731544",
+      "purpose": "NUL-terminated localization key read when the inline tooltip would overflow. PE32 file offset 0x1A9F40."
+    },
+    {
       "name": "rankMaterialColors_5AA8B0",
       "address": "0x005AA8B0",
       "size": 80,
@@ -37863,6 +37954,41 @@
       "size": 436,
       "sha256": "23991397ffe6d90890da8f02e3ef7fbb106881aab3be398503761d38ea513963",
       "purpose": "the exact ToolTip.c source paths, NoArmsInfo/BookOf/LoreScroll keys, UTF-16 single-space literals, and percent-s-space formats referenced by the complete item tooltip body"
+    },
+    {
+      "name": "summonGridTooltipStringSource_5B40EC",
+      "address": "0x005B40EC",
+      "size": 36,
+      "sha256": "fbb16fc8be4b0cab1d37430337fb14c0c5b61649fce81f30e1bdabf13fd4852c",
+      "purpose": "Original source filename for the default cage tooltip. PE32 file offset 0x1B40EC."
+    },
+    {
+      "name": "summonGridTooltipKey_5B4110",
+      "address": "0x005B4110",
+      "size": 14,
+      "sha256": "778620bf8d0d7380e5e8edbac9828814da93ca6e2803e9db38d9f0b297485408",
+      "purpose": "NUL-terminated default cage tooltip localization key. PE32 file offset 0x1B4110."
+    },
+    {
+      "name": "summonEscortTooltipKey_5B4264",
+      "address": "0x005B4264",
+      "size": 11,
+      "sha256": "edce433aec3005f3f20787cf04b5fbc7f6a086e623caf224069ac9afcdf33152",
+      "purpose": "NUL-terminated localization key for the Escort order tooltip. PE32 file offset 0x1B4264."
+    },
+    {
+      "name": "summonGuardTooltipKey_5B4294",
+      "address": "0x005B4294",
+      "size": 10,
+      "sha256": "a29877fea63689377e92d2f56f2f2d103001212a5a018518e14dc40415c52aab",
+      "purpose": "NUL-terminated localization key for the Guard order tooltip. PE32 file offset 0x1B4294."
+    },
+    {
+      "name": "summonHuntTooltipKey_5B42C4",
+      "address": "0x005B42C4",
+      "size": 9,
+      "sha256": "cd8ff36b89db58894f5d2374a72e8c0136d7ad20efad587e58b6e65c95742d88",
+      "purpose": "NUL-terminated localization key for the Hunt order tooltip. PE32 file offset 0x1B42C4."
     },
     {
       "name": "clientInformStrings_5B44D8",

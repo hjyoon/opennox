@@ -3,7 +3,9 @@ package opennox
 import (
 	"image"
 	"log/slog"
+	"slices"
 	"testing"
+	"unicode/utf16"
 
 	"github.com/opennox/libs/client/seat"
 
@@ -11,6 +13,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
 	seatheadless "github.com/opennox/opennox/v1/client/seat/headless"
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 func TestMenuClickCompletesInTheFrameThatPollsBothEdges(t *testing.T) {
@@ -24,6 +27,70 @@ func TestMenuClickCompletesInTheFrameThatPollsBothEdges(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			testMenuClick(t, tc.captured)
 		})
+	}
+}
+
+func TestCursorTooltipKeepsFirstWindowCandidate(t *testing.T) {
+	for _, layer := range []gui.StatusFlags{gui.StatusAbove, 0, gui.StatusBelow} {
+		for _, mode := range []string{"static", "callback"} {
+			t.Run(layer.String()+" overlay "+mode, func(t *testing.T) {
+				dynamic := mode == "callback"
+				size := image.Pt(640, 480)
+				screen := seatheadless.New(size)
+				t.Cleanup(func() { _ = screen.Close() })
+				inp := input.New(slog.Default(), screen, false, 0)
+				inp.SetDrawWinSize(size)
+				g := gui.New(nil)
+				t.Cleanup(g.DestroyAll)
+				c := &Client{Client: &client.Client{GUI: g, Inp: inp}}
+
+				previousTooltip := append(slices.Clone(legacy.CursorTooltipUTF16_6E0178()), 0)
+				previousPlayState := nox_game_playState_811372
+				nox_game_playState_811372 = 0
+				t.Cleanup(func() {
+					legacy.SetCursorTooltipUTF16_4776B0(&previousTooltip[0])
+					nox_game_playState_811372 = previousPlayState
+				})
+				inputWindow := g.NewWindowRaw(nil, layer|gui.StatusEnabled, 50, 50, 150, 150, nil)
+				inputWindow.DrawData().SetTooltip(nil, "Input window")
+				tipWindow := g.NewWindowRaw(nil, layer, 50, 50, 150, 150, nil)
+				want := [...]uint16{0xD83D, 'A', 0xCCB4, 0}
+				mouse := image.Pt(60, 70)
+				var callbackPosition uintptr
+				if dynamic {
+					tipWindow.SetTooltip(func(win *gui.Window, _ *gui.WindowData, packed uintptr) {
+						if win != tipWindow {
+							t.Fatalf("tooltip callback received window %p, want %p", win, tipWindow)
+						}
+						callbackPosition = packed
+						legacy.SetCursorTooltipUTF16_4776B0(&want[0])
+					})
+				} else {
+					tipWindow.DrawData().SetTooltipUTF16(nil, &want[0])
+				}
+
+				screen.QueueInput(&seat.MouseMoveEvent{Pos: mouse})
+				for range 12 {
+					inp.Tick()
+					c.updateCursor_46B740()
+				}
+				if got := legacy.CursorTooltipUTF16_6E0178(); !slices.Equal(got, want[:len(want)-1]) {
+					t.Fatalf("tooltip = %04x, want %04x", got, want[:len(want)-1])
+				}
+				if g.HoveredWindow != inputWindow {
+					t.Fatalf("input window = %p, want %p", g.HoveredWindow, inputWindow)
+				}
+				if dynamic && callbackPosition != uintptr(mouse.X)|uintptr(mouse.Y)<<16 {
+					t.Fatalf("packed pointer = %#x, want (%d,%d)", callbackPosition, mouse.X, mouse.Y)
+				}
+				tipWindow.Hide()
+				inp.Tick()
+				c.updateCursor_46B740()
+				if got := string(utf16.Decode(legacy.CursorTooltipUTF16_6E0178())); got != "Input window" {
+					t.Fatalf("tooltip after hiding overlay = %q, want %q", got, "Input window")
+				}
+			})
+		}
 	}
 }
 

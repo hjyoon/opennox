@@ -41,9 +41,9 @@ func bookTabTooltip(id uint32) int32 {
 		if currentBookPlayer().PlayerClass() == 0 {
 			key = "ToolTipAbilityTab"
 		}
-		setCursorTooltipWide(bookLocalizedText(key))
+		SetCursorTooltipUTF16_4776B0(bookLocalizedText(key))
 	case 1320:
-		setCursorTooltipWide(bookLocalizedText("ToolTipGuideTab"))
+		SetCursorTooltipUTF16_4776B0(bookLocalizedText("ToolTipGuideTab"))
 	}
 	return 1
 }

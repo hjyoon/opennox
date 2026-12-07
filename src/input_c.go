@@ -378,8 +378,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 			}
 		} else {
 			if showWorldTooltip {
-				tooltip := legacy.ClientItemTooltip_4BF050(target)
-				legacy.SetCursorTooltip_4776B0(tooltip)
+				legacy.SetCursorTooltipUTF16_4776B0(legacy.ClientItemTooltipUTF16_4BF050(target))
 			}
 			if distanceSquared >= worldCursorPickupUseRange_46C000*worldCursorPickupUseRange_46C000 {
 				c.Nox_client_setCursorType(gui.CursorPickupFar)
@@ -494,13 +493,12 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 	var tooltipWindow *gui.Window
 	var pointerWindow *gui.Window
 	var childUnderCursor *gui.Window
-	var tooltipCandidate *gui.Window
 	showWorldTooltip := false
 	endWindowDrag := 0
 
 	mousePos := c.Inp.GetMousePos()
 	wheelDelta := c.Inp.MouseWheelDelta()
-	legacy.SetCursorTooltip_4776B0("")
+	legacy.SetCursorTooltipUTF16_4776B0(nil)
 	if menuShellActive_69B5B0 != 0 || inGameHUDHidden_477600() != 0 {
 		c.Nox_client_setCursorType(gui.CursorSelect)
 	} else {
@@ -607,19 +605,18 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 			goto resolvePointerWindow
 		}
 		for upperWindow := c.GUI.Last(); upperWindow != nil; upperWindow = upperWindow.Prev() {
-			if !upperWindow.Flags.Has(0x20) {
+			if !upperWindow.Flags.Has(gui.StatusAbove) {
 				continue
 			}
-			if upperWindow.Flags.Has(0x10) {
+			if upperWindow.Flags.IsHidden() {
 				continue
 			}
 			if upperWindow.PointIn(mousePos) {
 				tooltipTarget := legacy.FindDeepestWindowAt_46B630(upperWindow, mousePos.X, mousePos.Y)
-				if tooltipWindow == nil && (tooltipTarget.TooltipFuncPtr != nil || tooltipTarget.DrawData().Tooltip() != "") {
+				if tooltipWindow == nil && (tooltipTarget.HasTooltip() || *tooltipTarget.DrawData().TooltipUTF16() != 0) {
 					tooltipWindow = tooltipTarget
 				}
-				if upperWindow.Flags.Has(8) {
-					tooltipCandidate = tooltipWindow
+				if upperWindow.Flags.IsEnabled() {
 					pointerWindow = upperWindow.ChildByPos(mousePos)
 					if pointerWindow == nil {
 						break
@@ -629,16 +626,15 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 			}
 		}
 		for regularWindow := c.GUI.Last(); regularWindow != nil; regularWindow = regularWindow.Prev() {
-			if regularWindow.Flags.Has(0x70) {
+			if regularWindow.Flags.Has(gui.StatusAbove | gui.StatusBelow | gui.StatusHidden) {
 				continue
 			}
 			if regularWindow.PointIn(mousePos) {
 				tooltipTarget := legacy.FindDeepestWindowAt_46B630(regularWindow, mousePos.X, mousePos.Y)
-				if tooltipWindow == nil && (tooltipTarget.TooltipFuncPtr != nil || tooltipTarget.DrawData().Tooltip() != "") {
+				if tooltipWindow == nil && (tooltipTarget.HasTooltip() || *tooltipTarget.DrawData().TooltipUTF16() != 0) {
 					tooltipWindow = tooltipTarget
 				}
-				if regularWindow.Flags.Has(8) {
-					tooltipCandidate = tooltipWindow
+				if regularWindow.Flags.IsEnabled() {
 					pointerWindow = regularWindow.ChildByPos(mousePos)
 					if pointerWindow == nil {
 						break
@@ -648,23 +644,22 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 			}
 		}
 		for pointerWindow = c.GUI.Last(); pointerWindow != nil; pointerWindow = pointerWindow.Prev() {
-			if !pointerWindow.Flags.Has(0x40) {
+			if !pointerWindow.Flags.Has(gui.StatusBelow) {
 				continue
 			}
-			if pointerWindow.Flags.Has(0x10) {
+			if pointerWindow.Flags.IsHidden() {
 				continue
 			}
 			if pointerWindow.PointIn(mousePos) {
 				tooltipTarget := legacy.FindDeepestWindowAt_46B630(pointerWindow, mousePos.X, mousePos.Y)
-				if tooltipWindow == nil && (tooltipTarget.TooltipFuncPtr != nil || tooltipTarget.DrawData().Tooltip() != "") {
+				if tooltipWindow == nil && (tooltipTarget.HasTooltip() || *tooltipTarget.DrawData().TooltipUTF16() != 0) {
 					tooltipWindow = tooltipTarget
 				}
-				if pointerWindow.Flags.Has(8) {
+				if pointerWindow.Flags.IsEnabled() {
 					break
 				}
 			}
 		}
-		tooltipCandidate = tooltipWindow
 		childUnderCursor = pointerWindow.ChildByPos(mousePos)
 	resolvePointerWindow:
 		pointerWindow = childUnderCursor
@@ -672,10 +667,9 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 			goto resolveTooltip
 		}
 	dispatchWindowMouse:
-		tooltipCandidate = pointerWindow
-		if pointerWindow.Flags.Has(0x200) {
+		if pointerWindow.Flags.Has(gui.StatusNoInput) {
 			pointerWindow = nil
-		} else if pointerWindow != nil {
+		} else {
 			c.Nox_client_setCursorType(gui.CursorSelect)
 			for i, state := range mouseStates {
 				if state == 0 {
@@ -705,10 +699,11 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 					}
 				}
 			}
-			tooltipWindow = tooltipCandidate
 		}
 	resolveTooltip:
-		if tooltipWindow == nil && windowOrAncestorHidden_46C2A0(pointerWindow) != 0 {
+		// GAME.EXE 0046BCD3 keeps the first tooltip candidate through
+		// input dispatch. The visible input window is a fallback.
+		if tooltipWindow == nil && windowOrAncestorHidden_46C2A0(pointerWindow) == 0 {
 			tooltipWindow = pointerWindow
 		}
 		if c.Inp.GetDistSlow() {
@@ -718,8 +713,8 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 					sy := uint16(mousePos.Y)
 					packedMousePos := uintptr(uint32(sx) | (uint32(sy) << 16))
 					tooltipWindow.TooltipFunc(packedMousePos)
-				} else if str := tooltipWindow.DrawData().Tooltip(); str != "" {
-					legacy.SetCursorTooltip_4776B0(str)
+				} else if tooltip := tooltipWindow.DrawData().TooltipUTF16(); *tooltip != 0 {
+					legacy.SetCursorTooltipUTF16_4776B0(tooltip)
 				}
 			} else {
 				showWorldTooltip = true

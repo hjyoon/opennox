@@ -65,7 +65,12 @@ var clientItemTooltipDepsFactory_4BF050 = func() clientItemTooltipDeps_4BF050 {
 
 // ClientItemTooltip_4BF050 formats the tooltip for a drawable item.
 func ClientItemTooltip_4BF050(drawable *client.Drawable) string {
-	return alloc.GoString16(clientItemTooltipWide_4BF050(drawable, clientItemTooltipDepsFactory_4BF050()))
+	return alloc.GoString16(ClientItemTooltipUTF16_4BF050(drawable))
+}
+
+// ClientItemTooltipUTF16_4BF050 exposes the original item tooltip buffer.
+func ClientItemTooltipUTF16_4BF050(drawable *client.Drawable) *uint16 {
+	return clientItemTooltipWide_4BF050(drawable, clientItemTooltipDepsFactory_4BF050())
 }
 
 // Deprecated: Use ClientItemTooltip_4BF050.

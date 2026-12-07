@@ -139,7 +139,10 @@ func summonWindowContains(win *gui.Window, pos image.Point) bool {
 func summonPointerPosition(packed uintptr) image.Point {
 	return image.Pt(int(uint16(packed)), int(uint16(packed>>16)))
 }
-func summonTooltipText(win *gui.Window, pos image.Point) *uint16 {
+
+// summonTooltipText_4C2C60 returns the creature type's original WCHAR name
+// for the grid cell under the pointer. GAME.EXE PE32 file offset 0x0C2C60.
+func summonTooltipText_4C2C60(win *gui.Window, pos image.Point) *uint16 {
 	gridLeft, gridTop := summonWindowPosition(win)
 	if record := summonRecordUnder(int32(pos.X), int32(pos.Y), gridLeft, gridTop); record != nil {
 		if thing := GetClient().Cli().Things.TypeByInd(int(int32(record.creatureTypeIndex))); thing != nil {
@@ -148,10 +151,16 @@ func summonTooltipText(win *gui.Window, pos image.Point) *uint16 {
 	}
 	return nil
 }
-func summonGridTooltip(win *gui.Window, _ *gui.WindowData, packed uintptr) {
-	SetCursorTooltip_4776B0(alloc.GoString16(summonTooltipText(win, summonPointerPosition(packed))))
+
+// summonGridTooltip_4C2C20 decodes the packed mouse coordinates.
+// GAME.EXE PE32 file offset 0x0C2C20.
+func summonGridTooltip_4C2C20(win *gui.Window, _ *gui.WindowData, packed uintptr) {
+	SetCursorTooltipUTF16_4776B0(summonTooltipText_4C2C60(win, summonPointerPosition(packed)))
 }
-func summonButtonTooltip(_ *gui.Window, _ *gui.WindowData, _ uintptr) {
+
+// summonOrderTooltip_4C2CE0 shows the name of the current cage order.
+// GAME.EXE PE32 file offset 0x0C2CE0.
+func summonOrderTooltip_4C2CE0(_ *gui.Window, _ *gui.WindowData, _ uintptr) {
 	var key string
 	switch memmap.Uint32(0x587000, summonCurrentCommandOffset_5B4080) {
 	case summonGuardCommand:
@@ -163,7 +172,7 @@ func summonButtonTooltip(_ *gui.Window, _ *gui.WindowData, _ uintptr) {
 	default:
 		return
 	}
-	SetCursorTooltip_4776B0(alloc.GoString16(summonText(key)))
+	SetCursorTooltipUTF16_4776B0(summonText(key))
 }
 
 func setSummonCommand_4C1CA0(command int32) int32 {
@@ -200,8 +209,8 @@ func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 	const gridPixels = summonGridSide * summonGridCellPixels
 	grid := newSummonWindow(root, gui.StatusEnabled|gui.StatusImage, 5, 38, gridPixels, gridPixels)
 	summonWindowOwner.grid = grid
-	setSummonCallbacks(grid, summonGridCallbacks, summonGridEvent, drawSummonCage_4C1FE0, summonGridTooltip)
-	grid.DrawData().SetTooltip(GetClient().Cli().Strings(), alloc.GoString16(summonText("ToolTipSummon")))
+	setSummonCallbacks(grid, summonGridCallbacks, summonGridEvent, drawSummonCage_4C1FE0, summonGridTooltip_4C2C20)
+	grid.DrawData().SetTooltipUTF16(GetClient().Cli().Strings(), summonText("ToolTipSummon"))
 	*memmap.PtrPtr(0x5D4594, summonCageBottomImageOffset_716DB8) = unsafe.Pointer(Nox_xxx_gLoadImg("CreatureCageBottom").C())
 	top := newSummonWindow(grid, gui.StatusAbove|gui.StatusImage, 0, 0, 1, 1)
 	top.DrawData().SetBackgroundImage(Nox_xxx_gLoadImg("CreatureCageTop"))
@@ -236,7 +245,7 @@ func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 		}
 	})
 	button.DrawData().SetGroup(button.DrawData().Group() | 0x100)
-	setSummonCallbacks(button, summonOrderButtonCallbacks, summonButtonEvent, nil, summonButtonTooltip)
+	setSummonCallbacks(button, summonOrderButtonCallbacks, summonButtonEvent, nil, summonOrderTooltip_4C2CE0)
 	setSummonButtonImages(summonImage(summonEscortImageOffset_716DD8), summonEscortLitImage_716DD4)
 	button.DrawData().SetImagePoint(image.Pt(-summonOrderButtonOffsetX, -summonOrderButtonOffsetY))
 	*memmap.PtrUint8(0x5D4594, summonCagePhaseOffset_716E84) = summonCageHidden

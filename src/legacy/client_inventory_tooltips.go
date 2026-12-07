@@ -15,9 +15,9 @@ func inventoryAskInfoWide(drawable *client.Drawable) *uint16 {
 
 func inventoryToggleTooltip() int32 {
 	if Nox_client_inventoryAnimationState() == 2 {
-		setCursorTooltipWide(inventoryLocalizedString("CloseInventoryTT"))
+		SetCursorTooltipUTF16_4776B0(inventoryLocalizedString("CloseInventoryTT"))
 	} else {
-		setCursorTooltipWide(inventoryLocalizedString("OpenInventoryTT"))
+		SetCursorTooltipUTF16_4776B0(inventoryLocalizedString("OpenInventoryTT"))
 	}
 	return 1
 }
@@ -30,18 +30,18 @@ func inventoryAlternateTooltip() int32 {
 		shieldName := alloc.GoString16(inventoryAskInfoWide(shield))
 		SetCursorTooltip_4776B0(weaponName + " / " + shieldName)
 	case weapon != nil:
-		setCursorTooltipWide(inventoryAskInfoWide(weapon))
+		SetCursorTooltipUTF16_4776B0(inventoryAskInfoWide(weapon))
 	case shield != nil:
-		setCursorTooltipWide(inventoryAskInfoWide(shield))
+		SetCursorTooltipUTF16_4776B0(inventoryAskInfoWide(shield))
 	default:
-		setCursorTooltipWide(inventoryLocalizedString("ToolTipWeapon2Area"))
+		SetCursorTooltipUTF16_4776B0(inventoryLocalizedString("ToolTipWeapon2Area"))
 	}
 	return 1
 }
 
 func inventoryPanelTooltip(packed uint32) int32 {
 	point := ntype.Point32{X: int32(uint16(packed)), Y: int32(packed >> 16)}
-	setCursorTooltipWide(inventoryTooltipText(&point))
+	SetCursorTooltipUTF16_4776B0(inventoryTooltipText(&point))
 	return 1
 }
 
@@ -94,7 +94,7 @@ func inventoryStatusTooltip(packed uint32) int32 {
 			continue
 		}
 		if icon == 0 {
-			setCursorTooltipWide(spellTitleWide(int(server.EnchantID(spell).Spell())))
+			SetCursorTooltipUTF16_4776B0(spellTitleWide(int(server.EnchantID(spell).Spell())))
 			return 1
 		}
 		icon--
@@ -105,7 +105,7 @@ func inventoryStatusTooltip(packed uint32) int32 {
 			continue
 		}
 		if icon == 0 {
-			setCursorTooltipWide((*uint16)(itemEnchantmentTooltipCall413480(mask)))
+			SetCursorTooltipUTF16_4776B0((*uint16)(itemEnchantmentTooltipCall413480(mask)))
 			return 1
 		}
 		icon--
@@ -120,7 +120,7 @@ func inventoryStatusTooltip(packed uint32) int32 {
 			text = inventoryLocalizedString("GeneralPrint:TooltipKeyIcon")
 		}
 	}
-	setCursorTooltipWide(text)
+	SetCursorTooltipUTF16_4776B0(text)
 	return 1
 }
 
@@ -140,6 +140,6 @@ func inventoryPanelButtonTooltip(id uint32) int32 {
 	default:
 		return 0
 	}
-	setCursorTooltipWide(text)
+	SetCursorTooltipUTF16_4776B0(text)
 	return 1
 }

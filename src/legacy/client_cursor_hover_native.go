@@ -32,5 +32,5 @@ func nox_xxx_clientOnCursorHover_477050(dr *nox_drawable, data unsafe.Pointer) {
 
 //export nox_xxx_cursorSetTooltip_4776B0
 func nox_xxx_cursorSetTooltip_4776B0(text *wchar2_t) {
-	setCursorTooltipWide((*uint16)(unsafe.Pointer(text)))
+	SetCursorTooltipUTF16_4776B0((*uint16)(unsafe.Pointer(text)))
 }

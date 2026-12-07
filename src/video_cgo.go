@@ -801,32 +801,39 @@ func (c *Client) nox_client_drawCursorAndTooltips_477830() {
 		}
 	}
 	c.nox_video_cursorDrawImpl_477A30(mpos)
-	if str := alloc.GoString16((*uint16)(memmap.PtrOff(0x5D4594, 1096676))); str != "" && showTooltips_59ABC8 {
-		sz := c.r.GetStringSizeWrapped(nil, str, 0)
-		px := mpos.X - c.cursorTooltipOffset_6E0388.X
-		py := mpos.Y - c.cursorTooltipOffset_6E0388.Y
-		sz.X += 4
-		sz.Y += 4
-		if px+sz.X >= nox_win_width {
-			px -= sz.X
-		}
-		if px < 0 {
-			px = 0
-		}
-		if py+sz.Y >= nox_win_height {
-			py = nox_win_height - sz.Y
-		}
-		if py < 0 {
-			py = 0
-		}
-		c.r.DrawRectFilledAlpha(px, py, sz.X, sz.Y)
-		c.r.Data().SetTextColor(nox_color_yellow_2589772)
-		c.r.DrawStringWrapped(nil, str, image.Rect(px+2, py+2, px+2, py+2))
-		if c.GUI.ViewportInset_973F40 != 0 {
-			vp := c.Viewport()
-			if px < vp.Screen.Min.X || px+sz.X > vp.Screen.Max.X || py < vp.Screen.Min.Y || py+sz.Y > vp.Screen.Max.Y {
-				c.GUI.ViewportMarginsDirty_973F78 = 1
-			}
+	c.drawCursorTooltip_477932(mpos)
+}
+
+// drawCursorTooltip_477932 measures and draws the original WCHAR buffer.
+// GAME.EXE PE32 file offset 0x077932.
+func (c *Client) drawCursorTooltip_477932(mousePosition image.Point) {
+	if !showTooltips_59ABC8 {
+		return
+	}
+	tooltip := legacy.CursorTooltipUTF16_6E0178()
+	if len(tooltip) == 0 {
+		return
+	}
+	textSize := c.r.GetStringSizeWrappedUTF16(nil, tooltip, 0, noxrender.TextPlain)
+	boxSize := textSize.Add(image.Pt(4, 4))
+	origin := mousePosition.Sub(c.cursorTooltipOffset_6E0388)
+	if origin.X+boxSize.X >= nox_win_width {
+		origin.X -= textSize.X
+	}
+	origin.X = max(origin.X, 0)
+	if origin.Y+boxSize.Y >= nox_win_height {
+		origin.Y = nox_win_height - boxSize.Y
+	} else {
+		origin.Y = max(origin.Y, 0)
+	}
+	c.r.DrawRectFilledAlpha(origin.X, origin.Y, boxSize.X, boxSize.Y)
+	c.r.Data().SetTextColor(nox_color_yellow_2589772)
+	textOrigin := origin.Add(image.Pt(2, 2))
+	c.r.DrawStringWrappedUTF16(nil, tooltip, image.Rectangle{Min: textOrigin, Max: textOrigin}, noxrender.TextPlain)
+	if c.GUI.ViewportInset_973F40 != 0 {
+		box := image.Rectangle{Min: origin, Max: origin.Add(boxSize)}
+		if !box.In(c.Viewport().Screen) {
+			c.GUI.ViewportMarginsDirty_973F78 = 1
 		}
 	}
 }

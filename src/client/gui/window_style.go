@@ -48,7 +48,7 @@ type WindowData struct {
 	TextColorVal uint32                // 17, 68 (104)
 	text         [64]uint16            // PE32 +0x48 (Window +0x6C), inline UTF-16 caption.
 	FontPtr      unsafe.Pointer        // 50, 200 (236)
-	tooltip      [64]uint16            // 51, 204 (240)
+	tooltip      [64]uint16            // PE32 +0xCC (Window +0xF0), inline UTF-16 tooltip.
 }
 
 func (d *WindowData) C() unsafe.Pointer {
@@ -81,6 +81,8 @@ func (d *WindowData) Tooltip() string {
 	return string(utf16.Decode(d.tooltip[:n]))
 }
 
+func (d *WindowData) TooltipUTF16() *uint16 { return &d.tooltip[0] }
+
 func (d *WindowData) SetText(s string) {
 	alloc.StrCopyZero16(d.text[:], s)
 }
@@ -105,11 +107,24 @@ func (d *WindowData) SetTextUTF16(text *uint16) {
 	alloc.StrCopyZero16P(d.text[:], text)
 }
 
-func (d *WindowData) SetTooltip(sm *strman.StringManager, s string) {
-	n := alloc.StrCopyZero16(d.tooltip[:], s)
-	if n >= len(d.tooltip) && sm != nil {
-		alloc.StrCopyZero16(d.tooltip[:], sm.GetStringInFile("TooltipTooLong", "gamewin.c"))
+func (d *WindowData) SetTooltip(sm *strman.StringManager, text string) {
+	text, _, _ = strings.Cut(text, "\x00")
+	d.setTooltipUnits_46B000(sm, utf16.Encode([]rune(text)))
+}
+
+func (d *WindowData) SetTooltipUTF16(sm *strman.StringManager, text *uint16) {
+	d.setTooltipUnits_46B000(sm, alloc.String16UnitsN(text, len(d.tooltip)))
+}
+
+// setTooltipUnits_46B000 substitutes the localized fallback for captions
+// that exceed the inline field. GAME.EXE PE32 file offset 0x06B000.
+func (d *WindowData) setTooltipUnits_46B000(sm *strman.StringManager, text []uint16) {
+	if len(text) >= len(d.tooltip) && sm != nil {
+		fallback, _, _ := strings.Cut(sm.GetStringInFile("TooltipTooLong", "gamewin.c"), "\x00")
+		text = utf16.Encode([]rune(fallback))
 	}
+	length := copy(d.tooltip[:len(d.tooltip)-1], text)
+	d.tooltip[length] = 0
 }
 
 func (d *WindowData) BackgroundColor() noxcolor.Color16 {

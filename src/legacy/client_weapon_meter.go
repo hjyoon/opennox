@@ -60,7 +60,7 @@ func handleEquippedWeaponMeter(event int) int32 {
 func equippedWeaponMeterTooltip() int32 {
 	current := inventoryEquippedWeaponDrawable()
 	if current == nil {
-		setCursorTooltipWide(loadLocalizedString("ToolTipCurWeapon", clientMeterSource))
+		SetCursorTooltipUTF16_4776B0(loadLocalizedString("ToolTipCurWeapon", clientMeterSource))
 		return 1
 	}
 	text := memmap.PtrUint16(0x5D4594, 1091968)
@@ -75,7 +75,7 @@ func equippedWeaponMeterTooltip() int32 {
 			appendLegacyWide(text, inventoryAskInfoWide(quiver))
 		}
 	}
-	setCursorTooltipWide(text)
+	SetCursorTooltipUTF16_4776B0(text)
 	return 1
 }
 

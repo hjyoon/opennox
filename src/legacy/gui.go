@@ -102,12 +102,7 @@ func nox_set_color_rgb_434430(r_cgo, g_cgo, b_cgo int32) {
 //export nox_xxx_wndWddSetTooltip_46B000
 func nox_xxx_wndWddSetTooltip_46B000(draw *C.nox_window_data, str *wchar2_t) {
 	sm := GetClient().Cli().Strings()
-	d := asWindowData(draw)
-	if str == nil {
-		d.SetTooltip(sm, "")
-		return
-	}
-	d.SetTooltip(sm, GoWString(str))
+	asWindowData(draw).SetTooltipUTF16(sm, (*uint16)(unsafe.Pointer(str)))
 }
 
 //export sub_46B120

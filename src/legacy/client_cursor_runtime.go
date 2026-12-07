@@ -5,7 +5,6 @@ import (
 	"strings"
 	"sync/atomic"
 	"unicode/utf16"
-	"unsafe"
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/player"
@@ -14,6 +13,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -158,6 +158,21 @@ func cursorTooltipBuffer_6E0178() *[256]uint16 {
 	return memmap.PtrT[[256]uint16](0x5D4594, cursorTooltipTextOffset_6E0178)
 }
 
+// CursorTooltipUTF16_6E0178 views the current cursor tooltip before its terminator.
+func CursorTooltipUTF16_6E0178() []uint16 {
+	buffer := cursorTooltipBuffer_6E0178()
+	return buffer[:alloc.StrLenS(buffer[:])]
+}
+
+// SetCursorTooltipUTF16_4776B0 copies up to 255 original WCHAR code units into
+// the cursor tooltip buffer. GAME.EXE PE32 file offset 0x0776B0.
+func SetCursorTooltipUTF16_4776B0(text *uint16) {
+	buffer := cursorTooltipBuffer_6E0178()
+	limit := len(buffer) - 1
+	length := copy(buffer[:limit], alloc.String16UnitsN(text, limit))
+	buffer[length] = 0
+}
+
 // SetCursorTooltip_4776B0 sets the text displayed beside the cursor.
 func SetCursorTooltip_4776B0(text string) {
 	text, _, _ = strings.Cut(text, "\x00")
@@ -215,20 +230,4 @@ func cursorGlyphInteractionAllowed_57B400(drawable *client.Drawable) bool {
 	glyphTypeIndex := cachedClientGlyphTypeIndex(cursorGlyphAccessTypeOffset_83C878)
 	localPlayer := LocalClientPlayer_853BB0()
 	return localPlayer != nil && (drawable.TypeIDVal != glyphTypeIndex || localPlayer.PlayerClass() == player.Wizard)
-}
-
-func setCursorTooltipWide(text *uint16) {
-	dst := cursorTooltipBuffer_6E0178()
-	if text == nil {
-		dst[0] = 0
-		return
-	}
-	for i := range len(dst) - 1 {
-		word := *(*uint16)(unsafe.Add(unsafe.Pointer(text), i*2))
-		dst[i] = word
-		if word == 0 {
-			return
-		}
-	}
-	dst[len(dst)-1] = 0
 }

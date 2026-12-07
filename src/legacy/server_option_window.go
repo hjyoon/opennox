@@ -164,7 +164,7 @@ func installServerOptionTooltip(win *gui.Window, callback unsafe.Pointer, active
 		if draw.StateFlags&4 != 0 {
 			key = active
 		}
-		setCursorTooltipWide(loadLocalizedString(key, serverOptionsStringsFile))
+		SetCursorTooltipUTF16_4776B0(loadLocalizedString(key, serverOptionsStringsFile))
 	})
 }
 

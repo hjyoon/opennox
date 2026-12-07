@@ -44,10 +44,6 @@ func init() {
 	Register(asm.BuiltinIsLocked, nsIsLocked)
 	Register(asm.BuiltinUnlockDoor, nsUnlock)
 	Register(asm.BuiltinLockDoor, nsLock)
-	Register(asm.BuiltinGetLastItem, nsFirstItem)
-	Register(asm.BuiltinGetPreviousItem, nsNextItem)
-	Register(asm.BuiltinHasItem, hasItem)
-	Register(asm.BuiltinGetHolder, nsGetHolder)
 	Register(asm.BuiltinGetElevatorStatus, nsGetElevatorStat)
 	Register(asm.BuiltinChat, nsChat)
 	Register(asm.BuiltinChatTimer, nsChatTimerFrames)
@@ -352,46 +348,6 @@ func nsUnlock(s VM) int {
 func nsLock(s VM) int {
 	if obj := s.PopObjectNS(); obj != nil {
 		obj.Lock(true)
-	}
-	return 0
-}
-
-func nsFirstItem(s VM) int {
-	obj := s.PopObjectNS()
-	if obj == nil {
-		s.PushHandleNS(nil)
-		return 0
-	}
-	s.PushHandleNS(obj.GetLastItem())
-	return 0
-}
-
-func nsNextItem(s VM) int {
-	obj := s.PopObjectNS()
-	if obj == nil {
-		s.PushHandleNS(nil)
-		return 0
-	}
-	s.PushHandleNS(obj.GetPreviousItem())
-	return 0
-}
-
-func hasItem(s VM) int {
-	item := s.PopObjectNS()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		s.PushBool(obj.HasItem(item))
-	} else {
-		s.PushBool(false)
-	}
-	return 0
-}
-
-func nsGetHolder(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		s.PushHandleNS(obj.GetHolder())
-	} else {
-		s.PushHandleNS(nil)
 	}
 	return 0
 }

@@ -22050,11 +22050,39 @@
       "purpose": "Wraps the signed DWORD input modulo 256, then stores the next and current facing WORDs at object offsets 0x7E and 0x7C PE32 file offset 0x113780."
     },
     {
+      "name": "readScriptInventoryHead_5138B0",
+      "address": "0x005138B0",
+      "size": 47,
+      "sha256": "13450f4885fcb72765277a460762ab889c04d07fa0bb1302e05717e0a84859f5",
+      "purpose": "Resolves the object and pushes the script ID of its inventory head at Object +0x1F8. PE32 file offset 0x1138B0."
+    },
+    {
+      "name": "readScriptNextInventoryItem_5138E0",
+      "address": "0x005138E0",
+      "size": 47,
+      "sha256": "4e030095673da4b742febc89868643754112447bde53e6636da059c919263ff7",
+      "purpose": "Resolves the item and pushes the script ID of the next item at Object +0x1F0. PE32 file offset 0x1138E0."
+    },
+    {
+      "name": "scriptInventoryContainsItem_513910",
+      "address": "0x00513910",
+      "size": 74,
+      "sha256": "e21c2dfbeedf66fc30facff4f7229bb9625d517647c1fa46fa9897d3059ea4dc",
+      "purpose": "Pops both handles, resolves the holder before the item, and invokes 004F78E0 when both are present. PE32 file offset 0x113910."
+    },
+    {
       "name": "nox_xxx_inventoryContains_4F78E0_call_51393B",
       "address": "0x0051393B",
       "size": 5,
       "sha256": "4e9f8ecdc81a3cd3dee6e41f69ec862d7643574f2a5a7525571b354ef2b7084d",
       "purpose": "the sole decoded direct rel32 call that validates the exact current inventory relationship between two nonnull script-selected objects"
+    },
+    {
+      "name": "readScriptItemHolder_513960",
+      "address": "0x00513960",
+      "size": 53,
+      "sha256": "d8cccb2ade996cf7f37880eaee4acb7e9069420009771d5287ac005efd9d26e8",
+      "purpose": "Resolves the item and pushes the script ID from its inventory holder at Object +0x1EC. PE32 file offset 0x113960."
     },
     {
       "name": "nox_xxx_inventoryServPlace_4F36F0_call_513A97",
@@ -36505,6 +36533,34 @@
       "size": 4,
       "sha256": "2385a638d1088461a14dfca45ced9d71137d0efc2f639df14ee4bbdec4a088f3",
       "purpose": "Classic builtin slot 70 points to 00513780 PE32 file offset 0x1C31A4."
+    },
+    {
+      "name": "scriptGetLastItemBuiltinPointer_5C31B0",
+      "address": "0x005C31B0",
+      "size": 4,
+      "sha256": "60f6ebc72998c417cc0c4afb62d51ce545174c48e68e91552729eefdadea6c12",
+      "purpose": "Classic GetLastItem slot 73 points to 005138B0. PE32 file offset 0x1C31B0."
+    },
+    {
+      "name": "scriptGetPreviousItemBuiltinPointer_5C31B4",
+      "address": "0x005C31B4",
+      "size": 4,
+      "sha256": "efea6940a498f13b3327adeb8031d4e7ea3aeaed9075f2b224c704c886bc406e",
+      "purpose": "Classic GetPreviousItem slot 74 points to 005138E0. PE32 file offset 0x1C31B4."
+    },
+    {
+      "name": "scriptHasItemBuiltinPointer_5C31B8",
+      "address": "0x005C31B8",
+      "size": 4,
+      "sha256": "389516a12a23aef683e4e106e98b1d93120090b60fa05a706260d1e3297e0741",
+      "purpose": "Classic HasItem slot 75 points to 00513910. PE32 file offset 0x1C31B8."
+    },
+    {
+      "name": "scriptGetHolderBuiltinPointer_5C31BC",
+      "address": "0x005C31BC",
+      "size": 4,
+      "sha256": "5f3d40d17be133dc33f6793150b4f4bb63d9882254cb8e67a89c694f077ebfbf",
+      "purpose": "Classic GetHolder slot 76 points to 00513960. PE32 file offset 0x1C31BC."
     },
     {
       "name": "hasScriptObjectEnchantBuiltinPointer_5C31D0",

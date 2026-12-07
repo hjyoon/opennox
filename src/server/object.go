@@ -783,6 +783,8 @@ func (obj *Object) NextItem() *Object {
 	return obj.InvNextItem
 }
 
+// HasItem checks the item's holder and then the holder's inventory links.
+// GAME.EXE 004F78E0, PE32 file offset 0x0F78E0.
 func (obj *Object) HasItem(item *Object) bool {
 	if item == nil || item.InvHolder != obj {
 		return false

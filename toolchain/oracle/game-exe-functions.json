@@ -4893,6 +4893,13 @@
       "purpose": "the exact one NOP byte after the shop-buy item-amount accept callback"
     },
     {
+      "name": "drawClientShop_478970",
+      "address": "0x00478970",
+      "size": 245,
+      "sha256": "349044b43c0741bc723c17422093d46cd9639697dad4ca9efd74fcbc5cccab42",
+      "purpose": "Draws the shop base at the display-relative 640-by-480 origin and selects the stock, selling, greeting or repair content by the shop mode DWORD at 006E0918. PE32 file offset 0x078970."
+    },
+    {
       "name": "drawShopBuyInstructions_478A70",
       "address": "0x00478A70",
       "size": 148,
@@ -4900,11 +4907,25 @@
       "purpose": "Paints the shop instructions over the border and forwards the native wrapped text draw result when the text pointer is present. PE32 file offset 0x078A70."
     },
     {
-      "name": "sub_478C80",
+      "name": "drawShopSellInstructions_478B10",
+      "address": "0x00478B10",
+      "size": 170,
+      "sha256": "ab180fb5e66c4ee67267a3dd5a115aa1c5692698513591a456ad1020eab1b094",
+      "purpose": "Draws the text border and fetches SellInstructions on the first use of the WCHAR cache at 006E08F8. The inherited text color is used. PE32 file offset 0x078B10."
+    },
+    {
+      "name": "drawShopRepairInstructions_478BC0",
+      "address": "0x00478BC0",
+      "size": 181,
+      "sha256": "aeff997b51c1b43d59d7e44811a81a349ec174942930bfdb430760ac8b2f1346",
+      "purpose": "Sets the white text color, draws the text border and fetches RepairInstructions on the first use of the WCHAR cache at 006E08FC. PE32 file offset 0x078BC0."
+    },
+    {
+      "name": "drawShopStock_478C80",
       "address": "0x00478C80",
       "size": 461,
       "sha256": "b36520087f06dbb8c04882ef7bd3d526105b180028d8a01aa369d644bc0c4f52",
-      "purpose": "the exact PE32 shop-grid renderer preserving row and column order, drawable placement, affordability overlay, count, and price drawing"
+      "purpose": "Draws stock in visible row and column order, dims unaffordable cells by unsigned price comparison, draws signed WCHAR count and price labels, and restores the render clip. PE32 file offset 0x078C80."
     },
     {
       "name": "sub_478C80_padding",
@@ -4914,11 +4935,11 @@
       "purpose": "the exact three NOP bytes after the shop-grid renderer"
     },
     {
-      "name": "sub_478E50",
+      "name": "showShopItemTooltip_478E50",
       "address": "0x00478E50",
       "size": 182,
       "sha256": "d9ee7ed5e47f1bd7e27f4f371c4e415d048141bee943976d5714268dd96d3029",
-      "purpose": "the exact PE32 shop hover callback selecting a clamped cell, publishing its first net code, and requesting the item tooltip"
+      "purpose": "Divides the signed stock-relative pixel offsets by 50, caps the row and column at the upper bounds, publishes the cell's first network code in Drawable +0x80, and requests its UTF-16 tooltip. PE32 file offset 0x078E50."
     },
     {
       "name": "sub_478E50_padding",
@@ -37688,6 +37709,34 @@
       "size": 20,
       "sha256": "a0e50cae5058772f7f3a2e4399d3efc9309fec58bec95c0a4a7ad139346533d2",
       "purpose": "NUL-terminated GreenBubbleParticle particle type name passed to the thing lookup at 00475117. PE32 file offset 0x1ABCF8."
+    },
+    {
+      "name": "shopModeImageNames_5AC228",
+      "address": "0x005AC228",
+      "size": 93,
+      "sha256": "b20558287be267ab52de25276238d286b6e27d1d445e20c6a48f65dd089701e8",
+      "purpose": "Records the image names assigned to 006E0834 through 006E0848. Both greeting and repair load ShopRepairMode. PE32 file offset 0x1AC228."
+    },
+    {
+      "name": "shopTextBorderImageName_5AC338",
+      "address": "0x005AC338",
+      "size": 15,
+      "sha256": "29403cb89906e9a04c4e2139ea2abc6b47a4714ea255c6d199d180f9f058df25",
+      "purpose": "NUL-terminated ShopTextBorder sprite name cached at 006E086C. PE32 file offset 0x1AC338."
+    },
+    {
+      "name": "shopStockCountFormat_5AC4F0",
+      "address": "0x005AC4F0",
+      "size": 6,
+      "sha256": "a9edba2fc4741e8db1282ca45156f8cd7d91ab8ab4b6598a1dabd673c17986e1",
+      "purpose": "WCHAR signed decimal formatter for cell stack counts greater than one. PE32 file offset 0x1AC4F0."
+    },
+    {
+      "name": "shopStockPriceFormat_5AC4F8",
+      "address": "0x005AC4F8",
+      "size": 6,
+      "sha256": "a9edba2fc4741e8db1282ca45156f8cd7d91ab8ab4b6598a1dabd673c17986e1",
+      "purpose": "WCHAR signed decimal formatter for the unit price. The separate affordability check compares the price as unsigned. PE32 file offset 0x1AC4F8."
     },
     {
       "name": "auxMaterialKeys_5AC858",

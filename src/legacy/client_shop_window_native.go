@@ -30,7 +30,7 @@ func nox_client_shop_viewport_init(width, height C.int) {
 
 //export nox_client_shop_viewport
 func nox_client_shop_viewport() *C.nox_shop_const_viewport_t {
-	return (*C.nox_shop_const_viewport_t)(shopDrawViewport.C())
+	return (*C.nox_shop_const_viewport_t)(shopStockViewport_6E0890.C())
 }
 
 //export sub_478110
@@ -48,14 +48,14 @@ func sub_478650(win *nox_window, event C.int, arg, value C.uintptr_t) C.int {
 
 //export sub_478970
 func sub_478970(win *nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawClientShop(asWindow(win), asWindowData(draw)))
+	return C.int(drawClientShop_478970(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_478C80
-func sub_478C80() C.int { return C.int(drawShopStock()) }
+func sub_478C80() C.int { return C.int(drawShopStock_478C80()) }
 
 //export sub_478E50
 func sub_478E50(win *nox_window, draw *C.nox_window_data, arg C.uintptr_t) C.int {
-	shopTooltip(asWindow(win), asWindowData(draw), uintptr(arg))
+	showShopItemTooltip_478E50(asWindow(win), asWindowData(draw), uintptr(arg))
 	return 1
 }

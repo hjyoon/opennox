@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"image"
-	"strconv"
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -13,18 +12,27 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var shopBorderImage *noxrender.Image
-var shopDrawViewport, _ = alloc.New(noxrender.Viewport{})
+const shopStockCellSize = 50
+
+// The count and price use the same signed decimal format at PE32 file offsets
+// 0x1AC4F0 and 0x1AC4F8, respectively.
+var shopStockValueFormat = [...]uint16{'%', 'd', 0}
+
+var shopTextBorderImage_6E086C *noxrender.Image
+var shopStockViewport_6E0890, _ = alloc.New(noxrender.Viewport{})
 var shopWindowEventC, shopWindowInputC, shopWindowDrawC, shopWindowOfferC unsafe.Pointer
 
 var shopImages struct {
-	base, trade, identify, repair *noxrender.Image
-	rows                          [2]*noxrender.Image
+	base          *noxrender.Image    // PE32 006E0834.
+	stockOverlay  *noxrender.Image    // PE32 006E0838.
+	sellOverlay   *noxrender.Image    // PE32 006E083C.
+	repairOverlay *noxrender.Image    // PE32 006E0840 and 006E0844 load ShopRepairMode.
+	rowStripes    [2]*noxrender.Image // PE32 006E084C and 006E0850.
 }
 
 func initShopViewport(width, height int32) {
 	size := image.Pt(int(width), int(height))
-	*shopDrawViewport = noxrender.Viewport{Screen: image.Rectangle{Max: size}, Size: size}
+	*shopStockViewport_6E0890 = noxrender.Viewport{Screen: image.Rectangle{Max: size}, Size: size}
 }
 
 func InitializeShopWindow_478110() int {
@@ -45,7 +53,7 @@ func InitializeShopWindow_478110() int {
 		root.SetDrawC(shopWindowDrawC)
 		root.SetTooltipFunc(nil)
 	} else {
-		root.SetAllFuncs(clientShopWindowInput, drawClientShop, nil)
+		root.SetAllFuncs(clientShopWindowInput, drawClientShop_478970, nil)
 	}
 	inventory, slider := root.ChildByID(3806), root.ChildByID(3807)
 	if inventory == nil || slider == nil || slider.LastChildPtr == nil || slider.WidgetData == nil {
@@ -61,7 +69,7 @@ func InitializeShopWindow_478110() int {
 	if shopWindowOfferC != nil {
 		inventory.SetTooltipFunc(shopWindowOfferC)
 	} else {
-		inventory.SetTooltip(shopTooltip)
+		inventory.SetTooltip(showShopItemTooltip_478E50)
 	}
 	for i := range shopInventoryRuntime {
 		shopInventoryRuntime[i].drawable = nil
@@ -74,17 +82,17 @@ func InitializeShopWindow_478110() int {
 	root.SetEnabled(false)
 
 	shopImages.base = Nox_xxx_gLoadImg("ShopBase")
-	shopImages.trade = Nox_xxx_gLoadImg("ShopTradeMode")
-	shopImages.identify = Nox_xxx_gLoadImg("ShopIdentifyMode")
-	shopImages.repair = Nox_xxx_gLoadImg("ShopRepairMode")
+	shopImages.stockOverlay = Nox_xxx_gLoadImg("ShopTradeMode")
+	shopImages.sellOverlay = Nox_xxx_gLoadImg("ShopIdentifyMode")
+	shopImages.repairOverlay = Nox_xxx_gLoadImg("ShopRepairMode")
 	Nox_xxx_gLoadImg("ShopExitMode")
-	shopImages.rows = [2]*noxrender.Image{Nox_xxx_gLoadImg("ShopInventoryBar1"), Nox_xxx_gLoadImg("ShopInventoryBar2")}
+	shopImages.rowStripes = [2]*noxrender.Image{Nox_xxx_gLoadImg("ShopInventoryBar1"), Nox_xxx_gLoadImg("ShopInventoryBar2")}
 	thumb := Nox_xxx_gLoadImg("ShopInventorySlider")
 	thumbPressed := Nox_xxx_gLoadImg("ShopInventorySliderSelected")
 	for _, name := range [...]string{"ShopInventoryUp", "ShopInventoryUpSelected", "ShopInventorydown", "ShopInventorydownSelected"} {
 		Nox_xxx_gLoadImg(name)
 	}
-	shopBorderImage = Nox_xxx_gLoadImg("ShopTextBorder")
+	shopTextBorderImage_6E086C = Nox_xxx_gLoadImg("ShopTextBorder")
 	for _, entry := range shopPortraits[:6] {
 		Nox_xxx_gLoadImg(entry.image)
 	}
@@ -200,7 +208,9 @@ func handleShopPointer(event int, packed uintptr) int {
 	return 1
 }
 
-func drawClientShop(_ *gui.Window, _ *gui.WindowData) int {
+// drawClientShop_478970 chooses the panel overlay and contents for the current
+// shop mode. GAME.EXE PE32 file offset 0x078970.
+func drawClientShop_478970(_ *gui.Window, _ *gui.WindowData) int {
 	display := clientDisplayStorageNative
 	x, y := display.width-640, display.height-480
 	render := GetClient().R2()
@@ -208,21 +218,23 @@ func drawClientShop(_ *gui.Window, _ *gui.WindowData) int {
 	render.DrawImageAt(shopImages.base, at)
 	switch clientUIWords.shopMode_6E0918 {
 	case ShopModeStock:
-		render.DrawImageAt(shopImages.trade, at)
-		drawShopStock()
+		render.DrawImageAt(shopImages.stockOverlay, at)
+		drawShopStock_478C80()
 	case ShopModeSell:
-		render.DrawImageAt(shopImages.identify, at)
+		render.DrawImageAt(shopImages.sellOverlay, at)
 		drawShopInstructions(x, y, &shopDialogText.sell, "SellInstructions", false)
 	case ShopModeGreeting:
-		render.DrawImageAt(shopImages.repair, at)
+		render.DrawImageAt(shopImages.repairOverlay, at)
 		drawShopInstructions(x, y, &shopDialogText.buy, "", true)
 	case ShopModeRepair:
-		render.DrawImageAt(shopImages.repair, at)
+		render.DrawImageAt(shopImages.repairOverlay, at)
 		drawShopInstructions(x, y, &shopDialogText.repair, "RepairInstructions", true)
 	}
 	return 1
 }
 
+// The greeting, selling and repair instruction paths share the panel layout
+// at GAME.EXE PE32 file offsets 0x078A70, 0x078B10 and 0x078BC0.
 func drawShopInstructions(x, y int32, text **uint16, key string, white bool) int {
 	inventory := legacyWindowChildByID(shopWindow, 3806)
 	origin, size := inventory.GlobalPos(), inventory.Size()
@@ -230,7 +242,7 @@ func drawShopInstructions(x, y int32, text **uint16, key string, white bool) int
 	if white {
 		render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
 	}
-	render.DrawImageAt(shopBorderImage, image.Pt(int(x), int(y)))
+	render.DrawImageAt(shopTextBorderImage_6E086C, image.Pt(int(x), int(y)))
 	if *text == nil && key != "" {
 		*text = clientShopText(key)
 	}
@@ -241,53 +253,63 @@ func drawShopInstructions(x, y int32, text **uint16, key string, white bool) int
 	return int(drawWrappedTextNative_43FAF0(render, nil, *text, inside, noxrender.TextPlain))
 }
 
-func drawShopStock() int32 {
-	gold := clientUIWords.player_gold
+// drawShopStock_478C80 draws visible rows, dims items the player cannot afford
+// and paints signed count and price labels. GAME.EXE PE32 file offset 0x078C80.
+func drawShopStock_478C80() int32 {
+	playerGold := Nox_client_gold_4674A0()
 	saveRenderClip_49F7F0()
 	bounds := memmap.PtrT[[4]int32](0x5D4594, shopStockBoundsOffset_6E0820)
-	x0, y0, x1, y1 := int(bounds[0]), int(bounds[1]), int(bounds[2]), int(bounds[3])
-	applyCurrentRenderClip_49F6F0(int32(x0), int32(y0), int32(x1-x0), int32(y1-y0))
+	left, top, right, bottom := bounds[0], bounds[1], bounds[2], bounds[3]
+	applyCurrentRenderClip_49F6F0(left, top, right-left, bottom-top)
 	render := GetClient().R2()
-	fontHeight := render.FontHeight(nil)
-	y := y0 - int(int32(clientItemStorageNative.shopScroll))
-	for row := 0; row < shopRows && y < y1; row, y = row+1, y+50 {
-		if y <= y0-50 {
+	fontHeight := int32(render.FontHeight(nil))
+	var valueText [32]uint16
+	drawValue := func(value uint32, x, y int32, color noxcolor.RGBA5551) {
+		args := [...]formatValue{{number: int32(value)}}
+		formatWithArgs(&valueText[0], uintptr(len(valueText)), &shopStockValueFormat[0], formatArguments{values: args[:]})
+		render.Data().SetTextColor(color)
+		drawWrappedTextNative_43FAF0(render, nil, &valueText[0], wrappedTextRect(x, y, 320, 0), noxrender.TextPlain)
+	}
+	rowY := top - int32(clientItemStorageNative.shopScroll)
+	for row := 0; row < shopRows && rowY < bottom; row, rowY = row+1, rowY+shopStockCellSize {
+		if rowY <= top-shopStockCellSize {
 			continue
 		}
-		render.DrawImageAt(shopImages.rows[row%2], image.Pt(x0, y))
-		for col := range shopCols {
-			cell := shopStockAt(row, col)
+		render.DrawImageAt(shopImages.rowStripes[row%2], image.Pt(int(left), int(rowY)))
+		for column := range shopCols {
+			cell := shopStockAt(row, column)
 			if cell.count == 0 {
 				continue
 			}
-			x := x0 + 5 + 50*col
-			cell.drawable.SetPos(image.Pt(x+20, y+25))
-			cell.drawable.CallDraw(shopDrawViewport)
-			if gold < cell.price {
-				render.DrawRectFilledAlpha(int(int32(x-5)), int(int32(y)), 50, 50)
+			cellLeft := left + shopStockCellSize*int32(column)
+			cell.drawable.SetPos(image.Pt(int(cellLeft+25), int(rowY+25)))
+			cell.drawable.CallDraw(shopStockViewport_6E0890)
+			if playerGold < cell.price {
+				render.DrawRectFilledAlpha(int(cellLeft), int(rowY), shopStockCellSize, shopStockCellSize)
 			}
 			if cell.count > 1 {
-				render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
-				render.DrawStringWrapped(nil, strconv.Itoa(int(int32(cell.count))), image.Rect(x, y+5, x+320, y+5))
+				drawValue(cell.count, cellLeft+5, rowY+5, noxcolor.RGBA5551(clientRenderColors.white))
 			}
-			lineY := y - fontHeight + 45
-			render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.yellow))
-			render.DrawStringWrapped(nil, strconv.Itoa(int(int32(cell.price))), image.Rect(x, lineY, x+320, lineY))
+			drawValue(cell.price, cellLeft+5, rowY+45-fontHeight, noxcolor.RGBA5551(clientRenderColors.yellow))
 		}
 	}
 	return restoreRenderClip_49F860()
 }
 
-func shopTooltip(_ *gui.Window, _ *gui.WindowData, packed uintptr) {
-	if clientUIWords.shopMode_6E0918 == ShopModeStock {
-		point := tradePackedPoint(packed)
-		col := (uint32(point.X) - memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820)) / 50
-		row := int32(uint32(point.Y)-memmap.Uint32(0x5D4594, shopStockBoundsOffset_6E0820+4)+clientItemStorageNative.shopScroll) / 50
-		cell := shopStockAt(int(max(0, min(row, shopRows-1))), int(min(col, shopCols-1)))
-		if cell.count != 0 {
-			item := cell.drawable
-			item.NetCode32 = cell.netCodes[0]
-			SetCursorTooltipUTF16_4776B0(clientItemTooltipWide_4BF050(item, clientItemTooltipDepsFactory_4BF050()))
-		}
+// showShopItemTooltip_478E50 identifies the first item in the hovered stock
+// cell. GAME.EXE PE32 file offset 0x078E50 uses signed coordinate differences.
+func showShopItemTooltip_478E50(_ *gui.Window, _ *gui.WindowData, packedPosition uintptr) {
+	if clientUIWords.shopMode_6E0918 != ShopModeStock {
+		return
 	}
+	point := tradePackedPoint(packedPosition)
+	bounds := memmap.PtrT[[4]int32](0x5D4594, shopStockBoundsOffset_6E0820)
+	column := (point.X - bounds[0]) / shopStockCellSize
+	row := (point.Y - bounds[1] + int32(clientItemStorageNative.shopScroll)) / shopStockCellSize
+	cell := shopStockAt(int(max(0, min(row, shopRows-1))), int(max(0, min(column, shopCols-1))))
+	if cell.count == 0 || cell.drawable == nil {
+		return
+	}
+	cell.drawable.NetCode32 = cell.netCodes[0]
+	SetCursorTooltipUTF16_4776B0(ClientItemTooltipUTF16_4BF050(cell.drawable))
 }

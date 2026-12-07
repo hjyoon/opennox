@@ -167,7 +167,8 @@ func SecretWallListHead_611C3C() unsafe.Pointer {
 	return worldOwnerStorage.secret_wall_head
 }
 
-// MapChangeFrame_6F9838 is the frame saved when the client accepts a map change.
+// MapChangeFrame_6F9838 is the previous accepted map change's local frame.
+// GAME.EXE reads it at PE32 file offset 0x091A0F.
 func MapChangeFrame_6F9838() int {
 	return int(legacyWords.mapChangeFrame_6F9838)
 }
@@ -381,6 +382,8 @@ func SetLightGridOriginY_85B7CC(v int) {
 	legacyWords.lightGridOriginY_85B7CC = legacyUint32(v)
 }
 
+// SetMapChangeFrame_6F9838 records the local frame at acceptance, as GAME.EXE
+// does at PE32 file offset 0x091A70.
 func SetMapChangeFrame_6F9838(frame uint32) {
 	legacyWords.mapChangeFrame_6F9838 = legacyUint32(frame)
 }

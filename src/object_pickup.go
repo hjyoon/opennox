@@ -249,7 +249,9 @@ func playerClassCanUseItem_57B3D0(item *server.Object, playerClass player.Class)
 	if cheatAllowAll {
 		return true
 	}
-	return ((byte(1) << playerClass) & itemAllowedClassMask_57B370(item.Class(), item.SubClass(), int(item.TypeInd))) != 0
+	// The PE32 SHL at 0057B3EE masks the byte shift count to its low five bits.
+	classBit := byte(1 << (playerClass & 31))
+	return classBit&itemAllowedClassMask_57B370(item.Class(), item.SubClass(), int(item.TypeInd)) != 0
 }
 
 func tryPickupItem_51BAD0(unit, item *server.Object) {

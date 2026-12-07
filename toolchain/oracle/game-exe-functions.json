@@ -6181,6 +6181,13 @@
       "purpose": "Join the creature loss and unmonitor paths, remove the object reason on a found drawable and consume three bytes. PE32 file offset 0x091929."
     },
     {
+      "name": "receiveMapAnnouncement_491A0C",
+      "address": "0x00491A0C",
+      "size": 144,
+      "sha256": "6ad1545a17e0e0e0dc05adcab95c6466e01efe09e0f02fe54ddd87718ff5ca25",
+      "purpose": "Reads the packet frame at +0x25, compares it unsigned with 006F9838, stores the local frame on acceptance and consumes 0x29 bytes. PE32 file offset 0x091A0C."
+    },
+    {
       "name": "decodeClientTextMessage_491ABE",
       "address": "0x00491ABE",
       "size": 217,
@@ -19747,11 +19754,11 @@
       "purpose": "the exact five NOP bytes separating duration-spell destruction from the duplicate-duration predicate at 004FEE50"
     },
     {
-      "name": "sub_4FEE50",
+      "name": "spellDurationDuplicatePredicate_4FEE50",
       "address": "0x004FEE50",
       "size": 59,
       "sha256": "dd514675cb9b0afd96bcd96501519e68a081e85170881a675549727b7c3c1458",
-      "purpose": "scan the duration-spell list in exact short-circuit load order and return canonical one iff a live record has the requested spell and caster with flag bit zero clear"
+      "purpose": "Scans duration spells in the original short-circuit order for a live record with the requested spell and caster and flag bit zero clear. PE32 file offset 0x0FEE50."
     },
     {
       "name": "sub_4FEE50_padding",
@@ -32585,6 +32592,34 @@
       "purpose": "the exact decoded direct rel32 call from the spell-capacity predicate to controlled-creature counting"
     },
     {
+      "name": "itemAllowedClassMask_57B370",
+      "address": "0x0057B370",
+      "size": 85,
+      "sha256": "87eded94a953f2bd1684ad6d723ae126b6622e3a13f24f19d101b41028041fb1",
+      "purpose": "Reads the allowed class byte from equipment definitions at +0x3E, clears the warrior bit for mana potions and otherwise admits any class. PE32 file offset 0x17B370."
+    },
+    {
+      "name": "playerClassCanUseItem_57B3D0",
+      "address": "0x0057B3D0",
+      "size": 44,
+      "sha256": "938eadf55678b923cb12af861f463725a1c3bc52e43d0eed1034649cfecc3c86",
+      "purpose": "Reads source object type, class and subclass, then tests the byte mask using the low five bits of the class as the x86 shift count. PE32 file offset 0x17B3D0."
+    },
+    {
+      "name": "cursorGlyphInteractionAllowed_57B400",
+      "address": "0x0057B400",
+      "size": 71,
+      "sha256": "9bc91c68fc369a2968ec549ba3c4bc1283913b516402d836b4450ceb879f73b8",
+      "purpose": "Caches the Glyph thing index in 0083C878 and admits only the wizard class when the cursor targets a glyph. PE32 file offset 0x17B400."
+    },
+    {
+      "name": "drawablePickupAllowed_57B450",
+      "address": "0x0057B450",
+      "size": 119,
+      "sha256": "1b5ff0177773265e71f84256789e76cff2866804d3b3a3d33a51c4c006a3c2f3",
+      "purpose": "Checks the local player and drawable, applies the separate Glyph pickup cache and class check, and tests the item's class mask with the original byte shift. PE32 file offset 0x17B450."
+    },
+    {
       "name": "sub_57B770",
       "address": "0x0057B770",
       "size": 146,
@@ -44540,6 +44575,20 @@
       "size": 19,
       "sha256": "755f0bc281ec900ad541b96b66aea828e7ec241fb2c03d0bbbbc3c68d6b42026",
       "purpose": "Original DestroyedGenerator NUL-terminated constructor name."
+    },
+    {
+      "name": "cursorGlyphTypeName_5D370C",
+      "address": "0x005D370C",
+      "size": 6,
+      "sha256": "009325f16df1c34c06ffe940bef2e363e42f94c43bd30f6216756ef804939ee4",
+      "purpose": "Glyph type name loaded into the original cursor interaction cache. PE32 file offset 0x1D370C."
+    },
+    {
+      "name": "pickupGlyphTypeName_5D3714",
+      "address": "0x005D3714",
+      "size": 6,
+      "sha256": "009325f16df1c34c06ffe940bef2e363e42f94c43bd30f6216756ef804939ee4",
+      "purpose": "Glyph type name loaded into the original pickup indicator cache. PE32 file offset 0x1D3714."
     },
     {
       "name": "mapGroupPoolName_5D3750",

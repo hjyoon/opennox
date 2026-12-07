@@ -18,16 +18,16 @@ type chatBubble struct {
 	expireFrame   uint32      // PE32 +0x280. Server frame after which the bubble expires.
 	drawableX     uint16      // PE32 +0x284. Packet X coordinate.
 	drawableY     uint16      // PE32 +0x286. Packet Y coordinate.
-	x, y          int32
-	netCode       uint32 // PE32 +0x290. Sender's drawable network code.
-	visible       uint32
-	drawTail      uint32
-	_             uint32
-	width, height int32
-	order         int32
+	x, y          int32       // PE32 +0x288 and +0x28C. Bubble origin in screen pixels.
+	netCode       uint32      // PE32 +0x290. Sender's drawable network code.
+	visible       uint32      // PE32 +0x294. Draw the bubble if nonzero.
+	drawTail      uint32      // PE32 +0x298. Draw the notch toward the speaker if nonzero.
+	_             uint32      // PE32 +0x29C. Go stores the native-width drawable pointer below.
+	width, height int32       // PE32 +0x2A0 and +0x2A4. Wrapped text bounds in pixels.
+	order         int32       // PE32 +0x2A8. List order used by overlap resolution.
 	_             [2]uint32
-	drawable      *client.Drawable
-	next, prev    *chatBubble
+	drawable      *client.Drawable // Original PE32 slot +0x29C.
+	next, prev    *chatBubble      // Original PE32 slots +0x2AC and +0x2B0.
 }
 
 var chatBubbleAllocator unsafe.Pointer // PE32 006F8AC8. Pool published at 0048D7EB.
@@ -48,6 +48,15 @@ func Nox_xxx_createTextBubble_48D880(packet []byte, text string) {
 	}
 	wide := append(utf16.Encode([]rune(text)), 0)
 	createChatBubble(packet, &wide[0])
+}
+
+// CreateChatBubbleUTF16_48D880 copies a packet's formatted WCHAR text into the bubble.
+// GAME.EXE PE32 file offset 0x08D880.
+func CreateChatBubbleUTF16_48D880(packet []byte, text *uint16) {
+	if len(packet) < chatBubblePacketHeaderSize {
+		return
+	}
+	createChatBubble(packet, text)
 }
 
 var (

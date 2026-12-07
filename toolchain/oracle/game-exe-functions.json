@@ -2702,6 +2702,13 @@
       "purpose": "Walk the ring from the newest slot, checking one unsigned frame sample per record. Draw four shadows and a foreground line and preserve the original return value. PE32 file offset 0x045530."
     },
     {
+      "name": "measureCenterMessage_445596",
+      "address": "0x00445596",
+      "size": 38,
+      "sha256": "0f56f6f35913c40916409b250e76212474827144a5db490d1487783c8b1dc472",
+      "purpose": "Passes the selected ring slot directly to wrapped WCHAR measurement and centers it using the display width. PE32 file offset 0x045596."
+    },
+    {
       "name": "sub_445C40",
       "address": "0x00445C40",
       "size": 938,
@@ -3848,6 +3855,20 @@
       "size": 54,
       "sha256": "ec4b97890aba478a78cf4d094b986fdbb621710b52284337870c12f6ff0277aa",
       "purpose": "Returns the location of the two signed coordinate words at row +0x2F0 for the requested sprite variant, direction and variation. PE32 file offset 0x06A3F0."
+    },
+    {
+      "name": "layoutClientChatEntry_46A5D0",
+      "address": "0x0046A5D0",
+      "size": 195,
+      "sha256": "fda02b4393c9cfbfe4d3f9b1d15133f4165717e6ed38b751a11b2f0e01c841e2",
+      "purpose": "Shows and focuses chat, measures both text blocks, clamps the width, and draws the resized entry. PE32 file offset 0x06A5D0."
+    },
+    {
+      "name": "measureChatInputBlocks_46A5F5",
+      "address": "0x0046A5F5",
+      "size": 56,
+      "sha256": "1bff59cd20795211a8dc1d5d691b38bcbaac9879ebc3d883c124a93c265e6f48",
+      "purpose": "Measures committed text at entry data offset zero and IME composition at offset 0x200 using the default font. PE32 file offset 0x06A5F5."
     },
     {
       "name": "setWindowPosition_46A9B0",
@@ -5474,6 +5495,55 @@
       "purpose": "walks the packet list to its end and returns the terminal nil pointer"
     },
     {
+      "name": "createChatBubble_48D880",
+      "address": "0x0048D880",
+      "size": 263,
+      "sha256": "a97ecff2e9b9cd25859e1be87d75366131b76f917cc7eb0ad59cdc8fab5503c6",
+      "purpose": "Copies the formatted WCHAR message into the linked bubble record and sets its expiry from the packet header. PE32 file offset 0x08D880."
+    },
+    {
+      "name": "drawClientChatBubbles_48D990",
+      "address": "0x0048D990",
+      "size": 857,
+      "sha256": "efe214e7566b84ee39b2c25c284bae0c0eafcc09044bd772a3e726cb5288fa5e",
+      "purpose": "Lays out queued bubbles and draws visible bodies and optional speaker names inside the viewport clip. PE32 file offset 0x08D990."
+    },
+    {
+      "name": "drawVisibleChatBubble_48D9E0",
+      "address": "0x0048D9E0",
+      "size": 740,
+      "sha256": "c954d37616d690f1b971772c111e785b6ee4f155d9de4cacb074f9c7892c9d67",
+      "purpose": "Resolves the optional speaker name and color and passes both the message and its name to highlighted WCHAR drawing. PE32 file offset 0x08D9E0."
+    },
+    {
+      "name": "drawChatBubbleText_48DC83",
+      "address": "0x0048DC83",
+      "size": 65,
+      "sha256": "bfaaabd94ad3f26462c5e7bc4c62757535d449c545284e63af77d9ff8fbe6c32",
+      "purpose": "Draws the bubble message and speaker name from their original WCHAR addresses at 128 pixels of wrap width. PE32 file offset 0x08DC83."
+    },
+    {
+      "name": "layoutChatBubbles_48DCF0",
+      "address": "0x0048DCF0",
+      "size": 781,
+      "sha256": "4dda372d107c3bc750ee81aa9c71ae2ca98757f915cf7f53395215597bfa2431",
+      "purpose": "Measures and expires bubbles in list order and then resolves overlaps with earlier bubbles. PE32 file offset 0x08DCF0."
+    },
+    {
+      "name": "layoutChatBubble_48DD1F",
+      "address": "0x0048DD1F",
+      "size": 582,
+      "sha256": "763c3f873fb08e6fc538eaac61f67c3805975c19ea5cc02f6d6fda367601b120",
+      "purpose": "Finds the speaker sprite, measures the inline WCHAR array, and positions the bubble in the viewport. PE32 file offset 0x08DD1F."
+    },
+    {
+      "name": "measureChatBubbleText_48DDD6",
+      "address": "0x0048DDD6",
+      "size": 36,
+      "sha256": "6b644d5b23e990754c84af4963082f5a24a1003fcb5fb0e2eb448706d073cd9d",
+      "purpose": "Hands the chat record's inline WCHAR buffer to the renderer and clamps the measured width to 128 pixels. PE32 file offset 0x08DDD6."
+    },
+    {
       "name": "original_client_packet_dispatcher_body_48EA70",
       "address": "0x0048EA70",
       "size": 22626,
@@ -5689,6 +5759,41 @@
       "size": 32,
       "sha256": "a930dff6015739e1c4d8b33b271373a394b4ff44c87db46ba0f7ababfeb9e9fd",
       "purpose": "Join the creature loss and unmonitor paths, remove the object reason on a found drawable and consume three bytes. PE32 file offset 0x091929."
+    },
+    {
+      "name": "decodeClientTextMessage_491ABE",
+      "address": "0x00491ABE",
+      "size": 217,
+      "sha256": "a94d72dbad4b1cd0b623cef900baae9eb015660b3eaa0245953252e3693c8a88",
+      "purpose": "Selects the localized, narrow, or wide payload and writes the complete formatted WCHAR text to original scratch address 006F8ADC. PE32 file offset 0x091ABE."
+    },
+    {
+      "name": "decodeClientWideTextMessage_491B4B",
+      "address": "0x00491B4B",
+      "size": 76,
+      "sha256": "63e3107c368aa49dbf49f6a72a31167da852c2a6b2ffdd8fbdcb5d8854520164",
+      "purpose": "Copies the wide payload word for word and prefixes team chat while retaining the original packet width. PE32 file offset 0x091B4B."
+    },
+    {
+      "name": "publishReceivedCenterMessage_491C23",
+      "address": "0x00491C23",
+      "size": 51,
+      "sha256": "72b3598fc84cf6e41c70b48cd839d34a5d35057b89c11a4f3c54d0c413188e20",
+      "purpose": "Passes the same formatted WCHAR buffer to the centered announcement path when the sender code is zero. PE32 file offset 0x091C23."
+    },
+    {
+      "name": "publishReceivedPlayerChatBubble_491CA2",
+      "address": "0x00491CA2",
+      "size": 11,
+      "sha256": "4a733a6a8f7dc81aee6164070add14f0e6b1ed21331ca15322bd4589df809628",
+      "purpose": "Copies the formatted WCHAR buffer after echoing a player message to the console. PE32 file offset 0x091CA2."
+    },
+    {
+      "name": "publishReceivedObjectChatBubble_491CC1",
+      "address": "0x00491CC1",
+      "size": 11,
+      "sha256": "c60f26aae36611c55133f0d418b7ddf7d7010be008e10c9e8202c96ffebe0ce0",
+      "purpose": "Copies the formatted WCHAR buffer into the object bubble before attempting console attribution. PE32 file offset 0x091CC1."
     },
     {
       "name": "dispatchInformInClientDatagram_491D2C",

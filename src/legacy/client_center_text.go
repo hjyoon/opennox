@@ -92,7 +92,13 @@ func Nox_xxx_printCentered_445490(text string) {
 // HUD slot. A blank ID marks a message supplied as literal text.
 func PrintCenteredMessage_445490(text string, source strman.ID) {
 	units := append(utf16.Encode([]rune(text)), 0)
-	printCenteredTextFromSource_445490(&units[0], centerMessageTranslation{id: source, file: clientDecodeStringsFile})
+	PrintCenteredMessageUTF16_445490(&units[0], source)
+}
+
+// PrintCenteredMessageUTF16_445490 publishes an existing WCHAR message buffer.
+// GAME.EXE PE32 file offset 0x045490.
+func PrintCenteredMessageUTF16_445490(text *uint16, source strman.ID) {
+	printCenteredTextFromSource_445490(text, centerMessageTranslation{id: source, file: clientDecodeStringsFile})
 }
 
 // RefreshLocalizedCenterMessages updates the text of active HUD notices in place.

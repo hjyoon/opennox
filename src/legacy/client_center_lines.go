@@ -6,8 +6,8 @@ import (
 
 	noxcolor "github.com/opennox/libs/color"
 
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 type centerLineRenderServices struct {
@@ -39,10 +39,11 @@ func drawClientMessageLines_445530() int32 {
 		},
 		memory: memmap.PtrOff,
 		width: func(text *uint16) int32 {
-			return int32(GetClient().R2().GetStringSizeWrapped(nil, alloc.GoString16(text), 0).X)
+			size, _ := measureWrappedTextNative_43F840(GetClient().R2(), nil, text, 0, noxrender.TextPlain)
+			return int32(size.X)
 		},
 		draw: func(text *uint16, x, y int32) {
-			GetClient().R2().DrawString(nil, alloc.GoString16(text), image.Pt(int(x), int(y)))
+			drawStringNative_43F6E0(GetClient().R2(), nil, text, image.Pt(int(x), int(y)), noxrender.TextPlain)
 		},
 		fontHeight: func() int32 { return int32(GetClient().R2().FontHeight(nil)) },
 	})

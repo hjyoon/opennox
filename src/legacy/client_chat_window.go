@@ -9,6 +9,7 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
@@ -107,6 +108,8 @@ func sendClientChat_46A4B0(ptr *uint16, team bool) uintptr {
 	return uintptr(bool2int(GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(31), netlist.Kind(0), packet)))
 }
 
+// layoutClientChatEntry_46A5D0 centers the chat entry after measuring both text blocks.
+// GAME.EXE PE32 file offset 0x06A5D0.
 func layoutClientChatEntry_46A5D0(win *gui.Window) bool {
 	root, data := clientChatRoot, clientChatEntryData()
 	if root == nil || data == nil {
@@ -114,11 +117,11 @@ func layoutClientChatEntry_46A5D0(win *gui.Window) bool {
 	}
 	root.ShowModal()
 	GetClient().Cli().GUI.Focus(clientChatEntry)
-	r := GetClient().R2()
-	font := r.GetFonts().AsFont(nil)
-	width := int32(r.GetStringSizeWrapped(font, alloc.GoString16(&data.Text[0]), 0).X)
-	prefix := int32(r.GetStringSizeWrapped(font, alloc.GoString16(&data.Text[256]), 0).X)
-	width = min(320, max(100, width+prefix+10))
+	render := GetClient().R2()
+	// 0046A603 and 0046A61D measure the committed text and IME composition.
+	committedSize, _ := measureWrappedTextNative_43F840(render, nil, &data.Text[0], 0, noxrender.TextPlain)
+	compositionSize, _ := measureWrappedTextNative_43F840(render, nil, &data.Text[256], 0, noxrender.TextPlain)
+	width := min(320, max(100, int32(committedSize.X+compositionSize.X)+10))
 	root.SetPos(image.Pt(int((clientDisplayStorageNative.width-width)/2), int(int32(root.Offs().Y))))
 	win.SetSize(image.Pt(int(width), 20))
 	return true

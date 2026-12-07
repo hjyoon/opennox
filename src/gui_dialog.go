@@ -62,6 +62,16 @@ func winNewDialogID(win *gui.Window, id strman.ID, file string) {
 
 // NewDialogWindow opens or updates the modal dialog from GAME.EXE 00449A10.
 func NewDialogWindow(owner *gui.Window, title string, text string, flags gui.DialogFlags, confirm, cancel func()) {
+	var body gui.WindowEvent
+	if text != "" {
+		body = &gui.StaticTextSetText{Str: text, Val: -1}
+	}
+	newDialogWindow_449A10(owner, title, body, flags, confirm, cancel)
+}
+
+// newDialogWindow_449A10 accepts a caption event for an existing native buffer.
+// GAME.EXE PE32 file offset 0x049A10.
+func newDialogWindow_449A10(owner *gui.Window, title string, body gui.WindowEvent, flags gui.DialogFlags, confirm, cancel func()) {
 	dialogGUI := owner.GUI()
 	if dialogGUI == nil {
 		dialogGUI = noxClient.GUI
@@ -78,8 +88,8 @@ func NewDialogWindow(owner *gui.Window, title string, text string, flags gui.Dia
 		if title != "" {
 			setModalDialogTitle_449E00(title)
 		}
-		if text != "" {
-			setModalDialogText_449E30(text)
+		if body != nil {
+			activeModalDialog_69F0A4.ChildByID(guiDialogTextID).DispatchWindowMessage(body)
 		}
 		return
 	}
@@ -105,8 +115,8 @@ func NewDialogWindow(owner *gui.Window, title string, text string, flags gui.Dia
 	if title != "" {
 		dialog.ChildByID(guiDialogTitleID).DispatchWindowMessage(&gui.StaticTextSetText{Str: title, Val: -1})
 	}
-	if text != "" {
-		dialog.ChildByID(guiDialogTextID).DispatchWindowMessage(&gui.StaticTextSetText{Str: text, Val: -1})
+	if body != nil {
+		dialog.ChildByID(guiDialogTextID).DispatchWindowMessage(body)
 	}
 	dialog.SetParent(nil)
 	dialog.ShowModal()

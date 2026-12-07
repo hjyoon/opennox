@@ -7,7 +7,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func DrawViewportChatBubbles_437180() { drawClientChatBubbles_48D990(GetClient().Viewport()) }
@@ -16,15 +15,17 @@ func drawClientChatBubbles_48D990(view *noxrender.Viewport) {
 	fontHeight := chatBubbleDefaultFontHeight()
 	ApplyViewportRenderClip_437260()
 	defer GetClient().R2().SetFullRenderClip_437290()
-	layoutChatBubbles(view)
+	layoutChatBubbles_48DCF0(view)
 	for bubble := chatBubbleHead; bubble != nil; bubble = bubble.next {
 		if bubble.visible != 0 {
-			drawChatBubble(bubble, fontHeight)
+			drawVisibleChatBubble_48D9E0(bubble, fontHeight)
 		}
 	}
 }
 
-func drawChatBubble(bubble *chatBubble, fontHeight int32) {
+// drawVisibleChatBubble_48D9E0 draws the bubble and its optional speaker name.
+// GAME.EXE PE32 file offset 0x08D9E0.
+func drawVisibleChatBubble_48D9E0(bubble *chatBubble, fontHeight int32) {
 	var playerName *uint16
 	textColor := noxcolor.RGBA5551(clientRenderColors.white)
 	if drawable := bubble.drawable; drawable != nil && drawable.ObjClass&4 != 0 {
@@ -51,12 +52,12 @@ func drawChatBubble(bubble *chatBubble, fontHeight int32) {
 
 	data.SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
 	data.SetColor(outline)
-	font := render.GetFonts().AsFont(nil)
-	render.DrawStringWrappedHL(font, alloc.GoString16(&bubble.text[0]), image.Rect(int(x), int(y), int(x)+128, int(y)))
+	// 0048DC8F and 0048DCBC pass the WCHAR addresses to the highlighted renderer.
+	drawWrappedTextNative_43FAF0(render, nil, &bubble.text[0], wrappedTextRect(x, y, 128, 0), noxrender.TextHighlight)
 	if playerName != nil {
 		data.SetTextColor(textColor)
-		line := int(y - fontHeight - 1)
-		render.DrawStringWrappedHL(font, alloc.GoString16(playerName), image.Rect(int(x), line, int(x)+128, line))
+		nameY := y - fontHeight - 1
+		drawWrappedTextNative_43FAF0(render, nil, playerName, wrappedTextRect(x, nameY, 128, 0), noxrender.TextHighlight)
 	}
 }
 

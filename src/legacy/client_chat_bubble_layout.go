@@ -5,10 +5,11 @@ import (
 
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-func layoutChatBubbles(vp *noxrender.Viewport) {
+// layoutChatBubbles_48DCF0 sizes, expires, and positions the queued bubbles.
+// GAME.EXE PE32 file offset 0x08DCF0.
+func layoutChatBubbles_48DCF0(vp *noxrender.Viewport) {
 	render := GetClient().R2()
 	fontHeight := int32(render.FontHeight(nil))
 	var order int32
@@ -16,7 +17,7 @@ func layoutChatBubbles(vp *noxrender.Viewport) {
 		next := bubble.next
 		bubble.order = order
 		order++
-		setChatBubblePosition(bubble, vp, render, fontHeight)
+		layoutChatBubble_48DD1F(bubble, vp, render, fontHeight)
 		if gameFrame() > bubble.expireFrame {
 			unlinkChatBubble(bubble)
 			chatBubblePool().FreeObjectFirst(unsafe.Pointer(bubble))
@@ -28,7 +29,9 @@ func layoutChatBubbles(vp *noxrender.Viewport) {
 	}
 }
 
-func setChatBubblePosition(bubble *chatBubble, vp *noxrender.Viewport, render Render2, fontHeight int32) {
+// layoutChatBubble_48DD1F resolves the speaker and measures the inline caption.
+// GAME.EXE PE32 file offsets 0x08DD1F and 0x08DDE1.
+func layoutChatBubble_48DD1F(bubble *chatBubble, vp *noxrender.Viewport, render Render2, fontHeight int32) {
 	code := int(int32(bubble.netCode &^ 0x8000))
 	objects := &GetClient().Cli().Objs
 	if bubble.netCode&0x8000 != 0 {
@@ -41,7 +44,7 @@ func setChatBubblePosition(bubble *chatBubble, vp *noxrender.Viewport, render Re
 	}
 	x := int32(vp.Screen.Min.X + int(bubble.drawableX) - vp.World.Min.X)
 	y := int32(vp.Screen.Min.Y + int(bubble.drawableY) - vp.World.Min.Y)
-	size := render.GetStringSizeWrapped(nil, alloc.GoString16(&bubble.text[0]), 128)
+	size, _ := measureWrappedTextNative_43F840(render, nil, &bubble.text[0], 128, noxrender.TextPlain)
 	bubble.width, bubble.height = min(int32(size.X), 128), int32(size.Y)
 	x -= bubble.width / 2
 	y -= 64 + bubble.height

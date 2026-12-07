@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"unicode/utf16"
 	"unsafe"
 
 	"github.com/opennox/libs/binenc"
@@ -342,18 +343,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		}
 		netcode := p.NetCode
 
-		// Buffer size in vanilla: 636
-		text := p.Text()
-		var textSource strman.ID
-		if p.Flags.Has(noxnet.TextLocalized) { // Localized
-			textSource = strman.ID(text)
-			text = c.Strings().GetStringInFile(textSource, "cdecode.c")
-		} else {
-			if p.Flags.Has(noxnet.TextTeam) { // Team chat
-				tstr := c.Strings().GetStringInFile("Guirank.c:team", "cdecode.c")
-				text = fmt.Sprintf("%s: %s", tstr, text)
-			}
-		}
+		text, units, textSource := decodeClientTextMessage_491ABE(&p, c.Strings())
 		msz := 1 + n
 		if !nox_client_isConnected() {
 			return msz
@@ -362,13 +352,17 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 			return msz
 		}
 		if p.Flags.Has(noxnet.TextNotice) { // Notice
-			str := c.Strings().GetStringInFile("guiserv.c:Notice", "cdecode.c")
-			NewDialogWindow(nil, str, text, gui.DialogCloseOnResponse|gui.DialogOKButton, nil, nil)
+			title := c.Strings().GetStringInFile("guiserv.c:Notice", "cdecode.c")
+			var body gui.WindowEvent
+			if units[0] != 0 {
+				body = gui.AsWindowPointerEvent(gui.EventStaticTextSetText, unsafe.Pointer(&units[0]), ^uintptr(0))
+			}
+			newDialogWindow_449A10(nil, title, body, gui.DialogCloseOnResponse|gui.DialogOKButton, nil, nil)
 			return msz
 		}
 		if netcode == 0 { // From server
-			if text != "" {
-				legacy.PrintCenteredMessage_445490(text, textSource)
+			if units[0] != 0 {
+				legacy.PrintCenteredMessageUTF16_445490(&units[0], textSource)
 			}
 			return msz
 		}
@@ -376,12 +370,12 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		if pl != nil { // From player
 			if !nox_xxx_playerCantTalkMB_57A160(pl) {
 				c.Printf(console.ColorYellow, "%s> %s", pl.Name(), text)
-				legacy.Nox_xxx_createTextBubble_48D880(data, text)
+				legacy.CreateChatBubbleUTF16_48D880(data, &units[0])
 			}
 			return msz
 		}
 		// From object
-		legacy.Nox_xxx_createTextBubble_48D880(data, text)
+		legacy.CreateChatBubbleUTF16_48D880(data, &units[0])
 		if dr := c.Objs.ByNetCode(netcode); dr != nil {
 			var pname string
 			if t := c.Things.TypeByInd(int(dr.TypeIDVal)); t != nil {
@@ -392,6 +386,35 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		return msz
 	}
 	return legacy.Nox_xxx_netOnPacketRecvCli_48EA70_switch(ind, op, data)
+}
+
+// decodeClientTextMessage_491ABE keeps the received WCHARs for the HUD, bubble, and notice.
+// GAME.EXE PE32 file offset 0x091ABE. Go's narrow chat also carries UTF-8 script output.
+func decodeClientTextMessage_491ABE(msg *noxnet.MsgText, stringManager *strman.StringManager) (string, []uint16, strman.ID) {
+	if msg.Flags.Has(noxnet.TextLocalized) {
+		source := strman.ID(msg.Text())
+		text := stringManager.GetStringInFile(source, "cdecode.c")
+		return text, append(utf16.Encode([]rune(text)), 0), source
+	}
+	var teamPrefix string
+	if msg.Flags.Has(noxnet.TextTeam) {
+		teamPrefix = stringManager.GetStringInFile("Guirank.c:team", "cdecode.c") + ": "
+	}
+	if msg.Flags.Has(noxnet.TextUTF8) {
+		text := teamPrefix + msg.Text()
+		return text, append(utf16.Encode([]rune(text)), 0), ""
+	}
+	units := utf16.Encode([]rune(teamPrefix))
+	payload := msg.Data[:min(len(msg.Data), 2*int(msg.Size))]
+	for remaining := payload; len(remaining) >= 2; remaining = remaining[2:] {
+		value := binary.LittleEndian.Uint16(remaining)
+		if value == 0 {
+			break
+		}
+		units = append(units, value)
+	}
+	text := string(utf16.Decode(units))
+	return text, append(units, 0), ""
 }
 
 func (c *Client) HandleMessage(ind ntype.PlayerInd, msg netmsg.Message) int {

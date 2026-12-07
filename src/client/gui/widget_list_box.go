@@ -627,6 +627,73 @@ func releaseScrollListBoxStorage_4A3153(win *Window) {
 	alloc.FreePtr(unsafe.Pointer(data))
 }
 
+func selectableListBoxRow(list *ScrollListBoxData, row int) *ScrollListBoxItem {
+	items := scrollListBoxItems(list)
+	if row < 0 || row >= min(int(list.ItemCount), len(items)) || items[row].Text[0] == 0 {
+		return nil
+	}
+	return &items[row]
+}
+
+// selectListBoxRow_4A37E3 handles the selection message, including the row
+// alignment for single selection. GAME.EXE PE32 file offset 0x0A37E3.
+func selectListBoxRow_4A37E3(win *Window, list *ScrollListBoxData, row int) {
+	if row < 0 {
+		scrollListBoxClearSelection(list, win)
+		return
+	}
+	item := selectableListBoxRow(list, row)
+	if item == nil {
+		return
+	}
+	if list.MultiSelect != 0 {
+		if list.SelectedIndices != nil {
+			selected := unsafe.Slice(list.SelectedIndices, list.Capacity)
+			selected[0] = uint32(row)
+			if len(selected) > 1 {
+				selected[1] = ^uint32(0)
+			}
+		}
+		return
+	}
+	scrollListBoxSetSelection(win, row)
+	bottom := int32(item.ContentBottom)
+	offset := int32(int16(list.ScrollOffset))
+	viewport := int32(int16(list.ViewportHeight))
+	switch {
+	case bottom < offset:
+		win.DispatchWindowMessage(AsWindowEvent(EventListScrollToRow, uintptr(row), 0))
+	case bottom > offset+viewport:
+		list.ScrollOffset = 0
+		if row > 0 {
+			list.ScrollOffset = uint16(bottom - viewport)
+		}
+		scrollListBoxStepRows_4A2D10(win, 0)
+	}
+}
+
+// scrollListBoxToRow_4A39C7 positions and aligns the first visible row against
+// the content height. GAME.EXE PE32 file offset 0x0A39C7.
+func scrollListBoxToRow_4A39C7(win *Window, list *ScrollListBoxData, row int) {
+	items := scrollListBoxItems(list)
+	rowCount := min(int(list.ItemCount), len(items))
+	if rowCount == 0 {
+		scrollListBoxSetScroll(win, 0)
+		return
+	}
+	offset := int32(0)
+	if row > 0 && row <= rowCount {
+		offset = int32(int16(items[row-1].ContentBottom + 1))
+	}
+	viewport := int32(int16(list.ViewportHeight))
+	content := int32(list.ContentHeight)
+	if offset+viewport >= content {
+		offset = content - viewport
+	}
+	list.ScrollOffset = uint16(offset)
+	scrollListBoxStepRows_4A2D10(win, 0)
+}
+
 func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	d := scrollListBoxData(win)
 	if d == nil {
@@ -693,23 +760,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 			d.InsertIndex = uint16(min(int(eventArg), int(d.ItemCount)))
 		}
 	case EventListSetSelection:
-		ind := int(eventArg)
-		if ind < 0 || ind >= int(d.ItemCount) || scrollListBoxItems(d)[ind].Text[0] == 0 {
-			scrollListBoxClearSelection(d, win)
-			return RawEventResp(0)
-		}
-		if d.MultiSelect != 0 {
-			scrollListBoxClearSelection(d, win)
-			scrollListBoxToggleSelection(d, win, ind)
-		} else {
-			scrollListBoxSetSelection(win, ind)
-		}
-		item := scrollListBoxItems(d)[ind]
-		if int(item.ContentBottom) < int(d.ScrollOffset) {
-			scrollListBoxSetScroll(win, int(item.ContentBottom)-int(item.LineHeight)-1)
-		} else if int(item.ContentBottom) > int(d.ScrollOffset)+int(d.ViewportHeight) {
-			scrollListBoxSetScroll(win, int(item.ContentBottom)-int(d.ViewportHeight))
-		}
+		selectListBoxRow_4A37E3(win, d, int(int32(eventArg)))
 	case EventListGetSelection:
 		if d.MultiSelect != 0 {
 			return RawEventResp(uintptr(unsafe.Pointer(d.SelectedIndices)))
@@ -717,7 +768,12 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		return RawEventResp(uintptr(scrollListBoxSelection(win)))
 	case EventListToggleSelection:
 		if d.MultiSelect != 0 {
-			scrollListBoxToggleSelection(d, win, int(eventArg))
+			row := int(int32(eventArg))
+			if row < 0 {
+				scrollListBoxClearSelection(d, win)
+			} else if selectableListBoxRow(d, row) != nil {
+				scrollListBoxToggleSelection(d, win, row)
+			}
 		}
 	case EventListGetItemText:
 		ind := int(eventArg)
@@ -743,12 +799,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 			ind--
 		}
 	case EventListScrollToRow:
-		ind := int(eventArg)
-		off := 0
-		if ind > 0 && ind <= int(d.ItemCount) {
-			off = int(scrollListBoxItems(d)[ind-1].ContentBottom) + 1
-		}
-		scrollListBoxSetScroll(win, off)
+		scrollListBoxToRow_4A39C7(win, d, int(int32(eventArg)))
 	}
 	return RawEventResp(0)
 }

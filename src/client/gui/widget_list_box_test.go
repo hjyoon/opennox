@@ -197,6 +197,44 @@ func TestScrollListBoxKeyboardSelectionAndActivation(t *testing.T) {
 	check(multi, keybind.KeyEnter, false, false)
 }
 
+func TestScrollListBoxSelectionMessagesKeepRowsAligned(t *testing.T) {
+	g := New(nil)
+	defer g.DestroyAll()
+	draw := WindowData{Style: StyleScrollListBox}
+	list := NewScrollListBoxRaw(g, nil, StatusEnabled, 0, 0, 80, 12, &draw, &ScrollListBoxData{
+		Capacity: 4, LineHeight: 10, MultiSelect: 1,
+	})
+	if list == nil {
+		t.Fatal("list box creation failed")
+	}
+	for _, line := range []string{"one", "", "three"} {
+		AddScrollListBoxLine(list, line)
+	}
+	data := scrollListBoxData(list)
+	selection := unsafe.Slice(data.SelectedIndices, data.Capacity)
+	send := func(code int, row uint32) {
+		list.DispatchWindowMessage(AsWindowEvent(code, uintptr(row), 0))
+	}
+	send(EventListToggleSelection, 0)
+	send(EventListToggleSelection, 1)
+	if selection[0] != 0 || int32(selection[1]) != -1 {
+		t.Fatalf("toggle on blank row changed the selection to %v", selection)
+	}
+	send(EventListSetSelection, 2)
+	send(EventListSetSelection, 1)
+	if selection[0] != 2 || int32(selection[1]) != -1 || data.ScrollOffset != 0 {
+		t.Fatalf("selection or viewport changed after setting a blank row: %v, offset %d", selection, data.ScrollOffset)
+	}
+	send(EventListScrollToRow, 2)
+	if data.ScrollOffset != 12 {
+		t.Fatalf("scrolling to the last row gave offset %d, want aligned offset 12", data.ScrollOffset)
+	}
+	send(EventListToggleSelection, ^uint32(0))
+	if int32(selection[0]) != -1 {
+		t.Fatalf("negative PE32 argument left a selection: %v", selection)
+	}
+}
+
 func TestSliderNativeRangeAndThumb(t *testing.T) {
 	g := New(nil)
 	defer g.alloc.Free()

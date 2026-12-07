@@ -90,6 +90,59 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 	g.FreeDestroyed()
 }
 
+func TestScrollListBoxReleasesStorageOnClose(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		multi      uint32
+		notify     bool
+		destroyAll bool
+	}{
+		{name: "single window"},
+		{name: "multiple selection with parent", multi: 1},
+		{name: "destroy message before close", multi: 1, notify: true},
+		{name: "close GUI", multi: 1, destroyAll: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := NewHigh(nil)
+			defer g.alloc.Free()
+			owner := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 300, 200, nil)
+			draw := WindowData{Window: owner, Style: StyleScrollListBox}
+			list := NewScrollListBoxRaw(g, owner, StatusEnabled, 10, 20, 120, 60, &draw, &ScrollListBoxData{
+				Capacity: 3, LineHeight: 10, MultiSelect: tc.multi,
+			})
+			if list == nil {
+				t.Fatal("list box creation failed")
+			}
+			defer delete(scrollListBoxExts, list)
+			d := scrollListBoxData(list)
+			owned := []unsafe.Pointer{list.WidgetData, unsafe.Pointer(d.Items)}
+			if tc.multi != 0 {
+				owned = append(owned, unsafe.Pointer(d.SelectedIndices))
+			}
+			if tc.notify {
+				list.DispatchWindowMessage(WindowDestroy{})
+			}
+			if tc.destroyAll {
+				g.DestroyAll()
+			} else {
+				if tc.multi == 0 {
+					list.Destroy()
+				}
+				owner.Destroy()
+				g.FreeDestroyed()
+			}
+			if _, ok := scrollListBoxExts[list]; ok {
+				t.Error("closed list box retained its selection state")
+			}
+			for _, allocation := range owned {
+				if allocation == nil || alloc.TryFreePtr(allocation) {
+					t.Errorf("list box did not release an owned allocation at %p", allocation)
+				}
+			}
+		})
+	}
+}
+
 func TestScrollListBoxKeyboardSelectionAndActivation(t *testing.T) {
 	g := New(nil)
 	defer g.alloc.Free()

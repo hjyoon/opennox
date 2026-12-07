@@ -97,6 +97,8 @@ func NewScrollListBoxRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, 
 
 	d, _ := newGUIData(g, ScrollListBoxData{})
 	*d = *opts
+	d.Items = nil
+	d.SelectedIndices = nil
 	if d.Capacity != 0 {
 		items, _ := makeGUIData(g, []ScrollListBoxItem(nil), int(d.Capacity))
 		d.Items = &items[0]
@@ -112,17 +114,17 @@ func NewScrollListBoxRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, 
 			selected[i] = ^uint32(0)
 		}
 		d.SelectedIndices = &selected[0]
-	} else {
-		d.SelectedIndices = nil
 	}
 	win.WidgetData = unsafe.Pointer(d)
 	scrollListBoxExts[win] = &scrollListBoxExt{selection: -1}
+	win.AddCleanup(func() { releaseScrollListBoxStorage_4A3153(win) })
 	if d.OwnsScrollbar != 0 {
 		var assets ScrollListBoxAssets
 		if len(assetsArg) != 0 {
 			assets = assetsArg[0]
 		}
 		if !scrollListBoxInitControls(g, win, status, w, h, assets) {
+			win.Destroy()
 			return nil
 		}
 	}
@@ -606,6 +608,25 @@ func scrollListBoxDelete(win *Window, ind int) bool {
 	return true
 }
 
+// releaseScrollListBoxStorage_4A3153 frees the rows, selection array and data
+// record in the order used by GAME.EXE's destroy handler. PE32 file offset
+// 0x0A3153. The window cleanup also runs when the window is already destroyed.
+func releaseScrollListBoxStorage_4A3153(win *Window) {
+	delete(scrollListBoxExts, win)
+	data := scrollListBoxData(win)
+	if data == nil {
+		return
+	}
+	win.WidgetData = nil
+	if data.Items != nil {
+		alloc.FreePtr(unsafe.Pointer(data.Items))
+	}
+	if data.SelectedIndices != nil {
+		alloc.FreePtr(unsafe.Pointer(data.SelectedIndices))
+	}
+	alloc.FreePtr(unsafe.Pointer(data))
+}
+
 func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	d := scrollListBoxData(win)
 	if d == nil {
@@ -614,17 +635,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	eventArg, eventDetail := e.EventArgsC()
 	switch e := e.(type) {
 	case WindowDestroy:
-		delete(scrollListBoxExts, win)
-		if d.Items != nil {
-			alloc.FreePtr(unsafe.Pointer(d.Items))
-			d.Items = nil
-		}
-		if d.SelectedIndices != nil {
-			alloc.FreePtr(unsafe.Pointer(d.SelectedIndices))
-			d.SelectedIndices = nil
-		}
-		alloc.FreePtr(win.WidgetData)
-		win.WidgetData = nil
+		releaseScrollListBoxStorage_4A3153(win)
 		return RawEventResp(0)
 	case WindowFocus:
 		win.DrawData().SetStateFlags(0x2, bool(e))

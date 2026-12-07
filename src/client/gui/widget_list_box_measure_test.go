@@ -10,19 +10,15 @@ func TestScrollListBoxMeasuresScrollbarWidth(t *testing.T) {
 	g := New(r)
 	defer g.alloc.Free()
 	font := r.Fonts.DefaultFont()
-	// Choose real glyphs whose wrapping distinguishes the stock identify
-	// text widths (141 without a scrollbar, 131 with one).
-	text := ""
-	for n := 1; n < 60; n++ {
-		s := strings.TrimSpace(strings.Repeat("item ", n))
-		if r.GetStringSizeWrapped(font, s, 141).Y != r.GetStringSizeWrapped(font, s, 131).Y {
-			text = s
-			break
-		}
+	const narrowWidth = 131
+	const wideWidth = 141
+	advance, ok := font.GlyphAdvance('M')
+	glyphWidth := advance.Round()
+	if !ok || glyphWidth <= 0 || glyphWidth > wideWidth-narrowWidth {
+		t.Fatalf("fixture M advance = %d, want a width between 1 and %d", glyphWidth, wideWidth-narrowWidth)
 	}
-	if text == "" {
-		t.Fatal("cannot distinguish the two text widths")
-	}
+	// The unbroken run fits the wider list and hard-wraps in the narrower list.
+	text := strings.Repeat("M", narrowWidth/glyphWidth+1)
 	for _, scrollbar := range []bool{false, true} {
 		for _, oneLine := range []bool{false, true} {
 			flags := StatusEnabled
@@ -32,18 +28,18 @@ func TestScrollListBoxMeasuresScrollbarWidth(t *testing.T) {
 			draw := WindowData{Style: StyleScrollListBox}
 			draw.SetFont(r.Fonts.FontPtrByName("default"))
 			opts := ScrollListBoxData{Capacity: 3, LineHeight: 60}
-			wrapWidth := 141
+			wrapWidth := wideWidth
 			if scrollbar {
 				opts.OwnsScrollbar = 1
-				wrapWidth -= 10
+				wrapWidth = narrowWidth
 			}
 			win := NewScrollListBoxRaw(g, nil, flags, 0, 0, 148, 140, &draw, &opts)
 			if win == nil {
 				t.Fatal("cannot create listbox")
 			}
 			want := r.FontHeight(font)
-			if !oneLine {
-				want = r.GetStringSizeWrapped(font, text, wrapWidth).Y
+			if scrollbar && !oneLine {
+				want *= 2
 			}
 			for i := 0; i < 3; i++ {
 				if !insertScrollListBoxLine_4A34B8(win, text, -1) {

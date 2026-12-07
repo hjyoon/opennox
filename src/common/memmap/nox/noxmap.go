@@ -444,15 +444,15 @@ var noxMemmap = []struct {
 	{0x5D4594, 816412, 4, "dword_5d4594_816412"},           // 0x69BAB0
 	{0x5D4594, 816432, 4, "dword_5d4594_816432"},           // 0x69BAC4
 	{0x5D4594, 816436, 4, "dword_5d4594_816436"},           // 0x69BAC8
-	{0x5D4594, 816440, 4, "nox_draw_fontAdvance_816440"},   // 0x69BACC
+	{0x5D4594, 816440, 4, "textGlyphSpacing_69BACC"},       // 0x69BACC
 	{0x5D4594, 816444, 4, "dword_5d4594_816444"},           // 0x69BAD0
-	{0x5D4594, 816448, 4, "func_5d4594_816448"},            // 0x69BAD4
-	{0x5D4594, 816452, 4, "nox_draw_textSmoothing_816452"}, // 0x69BAD8
-	{0x5D4594, 816456, 4, "nox_draw_tabWidth_816456"},      // 0x69BADC
-	{0x5D4594, 816460, 4, "nox_draw_lineStartX_816460"},    // 0x69BAE0
-	{0x5D4594, 816484, 4, "nox_draw_fontBold_816488"},
+	{0x5D4594, 816448, 4, "drawTextGlyphCallback_69BAD4"},  // 0x69BAD4
+	{0x5D4594, 816452, 4, "textSmoothingEnabled_69BAD8"},   // 0x69BAD8
+	{0x5D4594, 816456, 4, "textTabWidth_69BADC"},           // 0x69BADC
+	{0x5D4594, 816460, 4, "textLineOriginX_69BAE0"},        // 0x69BAE0
+	{0x5D4594, 816484, 4, "textBoldEnabled_69BAF8"},     // 0x69BAF8
 	{0x5D4594, 816488, 4, "nox_draw_fonts_816488"},                              // 0x69BAFC
-	{0x5D4594, 816492, 4, "nox_draw_defaultFont_816492"},                        // 0x69BB00
+	{0x5D4594, 816492, 4, "defaultTextFont_69BB00"},                             // 0x69BB00
 	{0x5D4594, 823684, 4, "nox_client_consoleIsServer_823684"},                  // 0x69D718
 	{0x5D4594, 823692, 4, "nox_console_playerWhoSent_823692"},                   // 0x69D720
 	{0x5D4594, 823696, 4, "nox_console_waitSysOpPass"},                          // 0x69D724

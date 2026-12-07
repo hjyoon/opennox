@@ -105,3 +105,84 @@ func TestDrawStringUsesOriginalTabStops(t *testing.T) {
 		}
 	}
 }
+
+func wrappedTextTestFont() *noxfont.Font {
+	space := &noxfont.Bitmap{Rect: image.Rect(0, 0, 1, 7), Stride: 1, Pix: make([]byte, 7)}
+	letter := &noxfont.Bitmap{
+		Rect: image.Rect(0, 0, 4, 7), Stride: 1,
+		Pix: []byte{0x90, 0x60, 0xf0, 0x90, 0x90, 0x90, 0x90},
+	}
+	unknown := &noxfont.Bitmap{
+		Rect: image.Rect(0, 0, 4, 7), Stride: 1,
+		Pix: []byte{0xf0, 0x10, 0x30, 0x20, 0x20, 0, 0x20},
+	}
+	return &noxfont.Font{Ranges: []noxfont.Range{
+		{StartChar: ' ', EndChar: ' ', Glyphs: []*noxfont.Bitmap{space}},
+		{StartChar: '?', EndChar: '?', Glyphs: []*noxfont.Bitmap{unknown}},
+		{StartChar: 'A', EndChar: 'D', Glyphs: []*noxfont.Bitmap{letter, letter, letter, letter}},
+	}}
+}
+
+func TestWrappedTextMeasuresOriginalBreaks(t *testing.T) {
+	r := NewRender(slog.Default(), nil)
+	r.SetTabWidth(16)
+	face := wrappedTextTestFont()
+	for _, tc := range []struct {
+		text  string
+		limit int
+		want  image.Point
+	}{
+		{"", 0, image.Pt(0, 7)},
+		{"ABCD", 10, image.Pt(10, 14)},
+		{"A\t", 0, image.Pt(5, 7)},
+		{"A\tB", 0, image.Pt(21, 7)},
+		{"A\r\nB", 0, image.Pt(5, 14)},
+		{"A\x00B", 0, image.Pt(5, 7)},
+		{"A", 1, image.Pt(5, 7)},
+	} {
+		if got := r.GetStringSizeWrapped(face, tc.text, tc.limit); got != tc.want {
+			t.Errorf("%q with width %d measured %v, want %v", tc.text, tc.limit, got, tc.want)
+		}
+	}
+}
+
+func TestWrappedTextDrawsOriginalHardBreakAndBoldWidth(t *testing.T) {
+	r := NewRender(slog.Default(), nil)
+	bounds := image.Rect(0, 0, 100, 60)
+	data := newRenderData(bounds.Dx(), bounds.Dy())
+	r.SetData(data)
+	data.SetImageClipBounds(bounds)
+	data.SetTextColor(noxcolor.RGB5551Color(255, 255, 255))
+	face := wrappedTextTestFont()
+	pix, want := noximage.NewImage16(bounds), noximage.NewImage16(bounds)
+	origin := image.Pt(13, 8)
+	r.SetPixBuffer(pix)
+	r.DrawStringWrapped(face, "ABCD", image.Rectangle{Min: origin, Max: origin.Add(image.Pt(7, 0))})
+	r.SetPixBuffer(want)
+	r.DrawString(face, "A", origin.Add(image.Pt(0, 7)))
+	r.DrawString(face, "B", origin.Add(image.Pt(0, 14)))
+	r.DrawString(face, "CD", origin.Add(image.Pt(0, 21)))
+	if !slices.Equal(pix.Pix, want.Pix) {
+		t.Fatal("hard-break glyphs differ from the original row positions")
+	}
+
+	clear(pix.Pix)
+	clear(want.Pix)
+	r.SetPixBuffer(pix)
+	r.DrawStringWrappedStyle(face, "A B", image.Rectangle{Min: origin, Max: origin.Add(image.Pt(15, 0))})
+	r.SetPixBuffer(want)
+	r.DrawStringStyle(face, "A B", origin)
+	if !slices.Equal(pix.Pix, want.Pix) {
+		t.Fatal("bold passes used different wrap widths")
+	}
+
+	clear(pix.Pix)
+	clear(want.Pix)
+	r.SetPixBuffer(pix)
+	r.DrawStringWrapped(face, "A☃B", image.Rectangle{Min: origin, Max: origin.Add(image.Pt(30, 0))})
+	r.SetPixBuffer(want)
+	r.DrawString(face, "A?B", origin)
+	if !slices.Equal(pix.Pix, want.Pix) {
+		t.Fatal("a missing glyph differs from the original question-mark replacement")
+	}
+}

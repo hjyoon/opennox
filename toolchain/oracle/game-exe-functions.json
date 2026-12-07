@@ -2366,6 +2366,104 @@
       "purpose": "the main-loop prefix setting the x87 rounding-control mask to round toward zero before simulation"
     },
     {
+      "name": "measureWrappedText_43F840",
+      "address": "0x0043F840",
+      "size": 374,
+      "sha256": "beafbc5e63b9eccda97b66e0a2405b1563a3d0723186f37d1a5f4b2038f66e3a",
+      "purpose": "Measures the original WCHAR text with a full font height for an empty buffer and zero dimensions for null text. PE32 file offset 0x03F840."
+    },
+    {
+      "name": "measureExplicitTextBreak_43F8AE",
+      "address": "0x0043F8AE",
+      "size": 34,
+      "sha256": "ea672f72ce237dd19fd553c60ed69f9240ea745c97101c7edcddf7ac6d89e72b",
+      "purpose": "Counts a carriage return and line feed as one break and resets the horizontal advance. PE32 file offset 0x03F8AE."
+    },
+    {
+      "name": "measureTextTabStop_43F8D0",
+      "address": "0x0043F8D0",
+      "size": 20,
+      "sha256": "4734ef804426d0b5c35e6d157c36b4bb0e33dbe315523b7b9b9ca8d017699fca",
+      "purpose": "Uses the signed remainder to reach a tab stop without expanding the reported width until a glyph is encountered. PE32 file offset 0x03F8D0."
+    },
+    {
+      "name": "measureWrappedGlyph_43F8EC",
+      "address": "0x0043F8EC",
+      "size": 121,
+      "sha256": "600e5fed6cf9620728fe11b2eb032caacda1f4a286617ba8f4b2a8151399bad9",
+      "purpose": "Finds a glyph or question mark, counts spacing, and backs up to the last space or to the overflowing glyph when wrapping. PE32 file offset 0x03F8EC."
+    },
+    {
+      "name": "wrappedMeasurementControlTable_43F9B8",
+      "address": "0x0043F9B8",
+      "size": 40,
+      "sha256": "6ad326bc71dfc909d6e37c9c682d4c3ff798771c6d5fb213115bd220805a6e9b",
+      "purpose": "Embedded branch addresses and byte selectors for measurement tabs, line breaks, spaces and glyphs. PE32 file offset 0x03F9B8."
+    },
+    {
+      "name": "measureStyledWrappedText_43FA80",
+      "address": "0x0043FA80",
+      "size": 97,
+      "sha256": "4a6225dc2765494745e61dd7e6a4662365e2858253216ad5649d3669192fd2ec",
+      "purpose": "Uses a second pixel of glyph spacing while measuring styled text when bold is enabled. PE32 file offset 0x03FA80."
+    },
+    {
+      "name": "drawWrappedText_43FAF0",
+      "address": "0x0043FAF0",
+      "size": 477,
+      "sha256": "bfebf23bb15c0c3ab2a83844effe67680f54946e7b3ba1a7ce16959494798372",
+      "purpose": "Scans text and emits original glyph runs until the height limit, using the callback at 0069BAD4 and the line origin at 0069BAE0. PE32 file offset 0x03FAF0."
+    },
+    {
+      "name": "drawExplicitTextBreak_43FB75",
+      "address": "0x0043FB75",
+      "size": 86,
+      "sha256": "93b18b325906ab6cb46d4e979d5839d97bdb904e2607201c47fd1b8a6de88ab2",
+      "purpose": "Flushes pending glyphs before an explicit line break and consumes the second unit of a CRLF pair. PE32 file offset 0x03FB75."
+    },
+    {
+      "name": "drawWrappedLineBreak_43FC1D",
+      "address": "0x0043FC1D",
+      "size": 98,
+      "sha256": "bf777fa417da6d998212b9d75e8f1368253515ef46683d7c24a306031e3270f2",
+      "purpose": "Flushes at the saved space or before the preceding glyph for a hard break, then applies the height limit. PE32 file offset 0x03FC1D."
+    },
+    {
+      "name": "wrappedDrawingControlTable_43FCD0",
+      "address": "0x0043FCD0",
+      "size": 40,
+      "sha256": "fb4035b3bbe855ded95199338620d6c5bfeccd0994a7c27583111b28ca17c7c9",
+      "purpose": "Embedded branch addresses and byte selectors for drawing tabs, line breaks, spaces and glyphs. PE32 file offset 0x03FCD0."
+    },
+    {
+      "name": "drawHighlightedWrappedText_43FD00",
+      "address": "0x0043FD00",
+      "size": 126,
+      "sha256": "aed88fbc39b59ec0969ce5423b27ae674a016af7403d28e512e29c9b5a9c8b87",
+      "purpose": "Draws the one-pixel offset highlight with the primitive color and restores the foreground before the second pass. PE32 file offset 0x03FD00."
+    },
+    {
+      "name": "drawStyledWrappedText_43FD80",
+      "address": "0x0043FD80",
+      "size": 155,
+      "sha256": "034172f4ba50283c47754fbdcd7c0910a27fe8ffbcb8139903564d5ae3a9b158",
+      "purpose": "Uses the same signed width and height for each bold pass while shifting the second pass one pixel to the right. PE32 file offset 0x03FD80."
+    },
+    {
+      "name": "setTextTabWidth_43FE20",
+      "address": "0x0043FE20",
+      "size": 16,
+      "sha256": "3ec5deb3c457be7553acafe9856680e88920e5c258e72fc4bc580131db486c16",
+      "purpose": "Returns the previous tab width and installs the new value in the original DWORD at 0069BADC. PE32 file offset 0x03FE20."
+    },
+    {
+      "name": "lookupBitmapGlyph_43FE30",
+      "address": "0x0043FE30",
+      "size": 87,
+      "sha256": "f06414d0d0996fd04ccd787c09c489f92087dce55a1f39ee4c7713b548742ee4",
+      "purpose": "Searches the original bitmap font range table for a UTF-16 unit and returns its record offset. PE32 file offset 0x03FE30."
+    },
+    {
       "name": "nox_xxx_playerCancelAbils_4FC180_call_441D58",
       "address": "0x00441D58",
       "size": 5,

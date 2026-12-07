@@ -7,6 +7,8 @@ import (
 	"image"
 	"image/color"
 
+	"github.com/opennox/libs/client/keybind"
+	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/noximage"
 
@@ -63,7 +65,7 @@ func (c *Client) playMovieFile(name string) {
 		return
 	}
 	defer f.Close()
-	player, err := noxmovie.NewPlayerWithHandle(f, noxClient.Seat, digitalAudioDriver_69BAC4)
+	player, err := noxmovie.NewPlayerWithSkipInput(f, c.Seat, digitalAudioDriver_69BAC4, shouldSkipGameMovieOnInput_445039)
 	if err != nil {
 		videoLog.Printf("cannot start movie %q: %v", name, err)
 		return
@@ -72,6 +74,29 @@ func (c *Client) playMovieFile(name string) {
 	player.SetAudioGain(configGetVolumeGain(VolumeMusic))
 	player.Start()
 	player.Play()
+}
+
+// shouldSkipGameMovieOnInput_445039 mirrors the key-down and left-button-down
+// routes at GAME.EXE 00445039 and 004451D7, PE32 offsets 0x045039 and 0x0451D7.
+func shouldSkipGameMovieOnInput_445039(event seat.InputEvent) bool {
+	if legacy.ClientRenderReady_69D774() == 0 {
+		return false
+	}
+	switch input := event.(type) {
+	case *seat.KeyboardEvent:
+		return input.Pressed && movieSkipPermitted_4B0610(uint32(bool2int(input.Key == keybind.KeyEsc)))
+	case *seat.MouseButtonEvent:
+		return input.Pressed && input.Button == seat.MouseButtonLeft && movieSkipPermitted_4B0610(0)
+	default:
+		return false
+	}
+}
+
+// movieSkipPermitted_4B0610 tests the active and Escape-only words before
+// requesting decoder cancellation. GAME.EXE PE32 file offset 0x0B0610.
+func movieSkipPermitted_4B0610(inputSelector uint32) bool {
+	return moviePlaybackActive_714A54 &&
+		(memmap.Uint32(0x5D4594, movieEscapeOnlyOffset_714A50) == 0 || inputSelector == 1)
 }
 
 func (c *Client) clientDraw() bool {

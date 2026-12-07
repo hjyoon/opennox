@@ -96,7 +96,22 @@ func (player *MoviePlayer) decode() {
 	}
 }
 
-func NewPlayerWithHandle(file io.ReadSeekCloser, mvSeat seat.Seat, audioDrv ail.Driver) (plr *MoviePlayer, err error) {
+func NewPlayerWithHandle(file io.ReadSeekCloser, mvSeat seat.Seat, audioDrv ail.Driver) (*MoviePlayer, error) {
+	return NewPlayerWithSkipInput(file, mvSeat, audioDrv, func(ev seat.InputEvent) bool {
+		switch evt := ev.(type) {
+		case *seat.KeyboardEvent:
+			return evt.Pressed
+		case *seat.MouseButtonEvent:
+			return evt.Pressed
+		default:
+			return false
+		}
+	})
+}
+
+// NewPlayerWithSkipInput lets the caller select which inputs skip the movie.
+// Closing the window always stops playback.
+func NewPlayerWithSkipInput(file io.ReadSeekCloser, mvSeat seat.Seat, audioDrv ail.Driver, skipInput func(seat.InputEvent) bool) (*MoviePlayer, error) {
 	vqa, err := movies.OpenMovieWithHandle(file)
 	if err != nil {
 		return nil, err
@@ -137,25 +152,9 @@ func NewPlayerWithHandle(file io.ReadSeekCloser, mvSeat seat.Seat, audioDrv ail.
 		audioGain: 1,
 	}
 
-	// TODO: actually replace the preexisting events
 	mvSeat.OnInput(func(ev seat.InputEvent) {
-		switch evt := ev.(type) {
-		case seat.WindowEvent:
-			switch evt {
-			case seat.WindowClosed:
-				// If user tries to close the window, stop the loop.
-				player.requestStop()
-			}
-		case *seat.KeyboardEvent:
-			if evt.Pressed {
-				// Stop the loop on keyboard key press as well.
-				player.requestStop()
-			}
-		case *seat.MouseButtonEvent:
-			if evt.Pressed {
-				// Stop the loop on mouse key press as well.
-				player.requestStop()
-			}
+		if ev == seat.WindowClosed || (skipInput != nil && skipInput(ev)) {
+			player.requestStop()
 		}
 	})
 

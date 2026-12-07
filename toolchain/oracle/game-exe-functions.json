@@ -2429,6 +2429,20 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
     },
     {
+      "name": "routeMovieKeyboardInput_445039",
+      "address": "0x00445039",
+      "size": 59,
+      "sha256": "52ef52b39a3c0cdc52d324cebd83250b9a9c93b64fcb6e1801e116add4481abf",
+      "purpose": "When the render-ready word is nonzero, the key-down path submits movie skip selector one for VK_ESCAPE and zero for other keys. PE32 file offset 0x045039."
+    },
+    {
+      "name": "routeMovieLeftMouseInput_4451D7",
+      "address": "0x004451D7",
+      "size": 25,
+      "sha256": "e7686aa376aa6d7f8013ec3bbe2fbe14616a260548796ad7ef235f6923227b5d",
+      "purpose": "When the render-ready word is nonzero, the left-button-down path submits movie skip selector zero. PE32 file offset 0x0451D7."
+    },
+    {
       "name": "resetCenterMessages_445450",
       "address": "0x00445450",
       "size": 62,
@@ -7306,6 +7320,13 @@
       "size": 76,
       "sha256": "2e112cdbd72cbeb50aaa97699983b098dd85c494572cbd0582b61b426a6ee09d",
       "purpose": "Starting at slot zero, calls the movie decoder for each queued path and decrements the live count after every call without inspecting the decoder result. PE32 file offset 0x0B04C6."
+    },
+    {
+      "name": "movieSkipPermitted_4B0610",
+      "address": "0x004B0610",
+      "size": 34,
+      "sha256": "474b36963a81bbf37746d02763edd6bb92b3b95d23c67cdacd34c098925561de",
+      "purpose": "Requests decoder stop while a movie is active. The Escape-only word admits only selector one when it is nonzero. PE32 file offset 0x0B0610."
     },
     {
       "name": "sub_4B4860_horizontal_slider_event_cluster",
@@ -31246,6 +31267,13 @@
       "size": 170,
       "sha256": "8964dcf0d769cb61dd4354feac00491ae8c1b34eb9627a4c5ec2d4350243d395",
       "purpose": "signed 64-bit division helper used by the high-resolution clock and its calibration"
+    },
+    {
+      "name": "setMovieDecoderStopRequested_555500",
+      "address": "0x00555500",
+      "size": 10,
+      "sha256": "d1e041f8e949fe35a5699682cbe2a7e3c1318e298ce0290aeb705050d0f14ec1",
+      "purpose": "Stores the low argument byte at 0083A1A4. PE32 file offset 0x155500."
     },
     {
       "name": "copyTerminatedWideText_565CA3",

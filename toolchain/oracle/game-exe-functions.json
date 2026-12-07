@@ -2156,6 +2156,20 @@
       "purpose": "the exact five NOP alignment bytes after the join request sender"
     },
     {
+      "name": "handleLobbyGameListPointer_438EF0",
+      "address": "0x00438EF0",
+      "size": 351,
+      "sha256": "d7a18b52770e4566cd4a4da6e486f6702145051e7ffc0e8996878d7db95ceb7e",
+      "purpose": "Handles mouse wheel events for the games list and columns, and forwards both event payload words to the original list box input procedure for other pointer events. PE32 file offset 0x038EF0."
+    },
+    {
+      "name": "handleLobbyGameListEvent_439050",
+      "address": "0x00439050",
+      "size": 792,
+      "sha256": "b7896fe76428346e3008588df45839444b11b7d2ab51ae28bbce0f8af86189e4",
+      "purpose": "Dispatches the games-list events by reading the sender or row from the event payload words and synchronizes the column widgets. PE32 file offset 0x039050."
+    },
+    {
       "name": "nox_client_gui_serverInfoBlockCheckExp_439370",
       "address": "0x00439370",
       "size": 217,
@@ -4004,6 +4018,20 @@
       "purpose": "the exact thirteen NOP bytes after the inventory-window constructor"
     },
     {
+      "name": "handleInventoryPanelControl_466220",
+      "address": "0x00466220",
+      "size": 768,
+      "sha256": "1f2f0a999c4cb36d31f2114af8b2a780a51ded6f0176e8ba33f6070e36f82f32",
+      "purpose": "Selects the sender control for event 16391 and reads the slider value from the fourth stack argument for event 16393. PE32 file offset 0x066220."
+    },
+    {
+      "name": "handleInventoryToggleEvent_466550",
+      "address": "0x00466550",
+      "size": 33,
+      "sha256": "04bbe5dacc2f5f54efdb4f319ad09a13b2569aa34b0cd341b6c8e81f6ad57d18",
+      "purpose": "Examines only the event code and toggles the inventory on pointer event 7. PE32 file offset 0x066550."
+    },
+    {
       "name": "sub_466660_inventory_tooltip",
       "address": "0x00466660",
       "size": 383,
@@ -4016,6 +4044,13 @@
       "size": 1,
       "sha256": "9e076ceaf246b6003d9c2680a2b4cf0bffd069805902b0b5edeebf49039fe4bd",
       "purpose": "the exact one NOP byte after inventory tooltip selection"
+    },
+    {
+      "name": "handleInventoryThumbInput_466BA0",
+      "address": "0x00466BA0",
+      "size": 67,
+      "sha256": "7a9a436739ec1cbbfe6bd0845217c6cb2d61da55c24430fb821409a886a39656",
+      "purpose": "Routes dragged items using the packed pointer coordinates and otherwise forwards both event data words to the original button input handler. PE32 file offset 0x066BA0."
     },
     {
       "name": "sub_466BF0_inventory_slider_event_wrapper",
@@ -4191,6 +4226,13 @@
       "size": 56,
       "sha256": "1bff59cd20795211a8dc1d5d691b38bcbaac9879ebc3d883c124a93c265e6f48",
       "purpose": "Measures committed text at entry data offset zero and IME composition at offset 0x200 using the default font. PE32 file offset 0x06A5F5."
+    },
+    {
+      "name": "handleClientChatEvent_46A820",
+      "address": "0x0046A820",
+      "size": 49,
+      "sha256": "e8b09189453355c0fcd36f57020a8843bc7beadef4962055d1e3c249a8778d35",
+      "purpose": "Checks the submit event code and reads the chat edit contents directly from the active window state. PE32 file offset 0x06A820."
     },
     {
       "name": "setWindowPosition_46A9B0",
@@ -4443,6 +4485,20 @@
       "size": 46,
       "sha256": "fe982ae714d0eea5dd6004b5acbd630197823d256da527b9626a78f94fd57e4d",
       "purpose": "Loads the three localized player class names into the rank window's lookup table. PE32 file offset 0x06F030."
+    },
+    {
+      "name": "ignoreRankWindowInput_46F060",
+      "address": "0x0046F060",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns zero without reading the window or event payload. PE32 file offset 0x06F060."
+    },
+    {
+      "name": "ignoreRankWindowEvent_46F070",
+      "address": "0x0046F070",
+      "size": 3,
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e",
+      "purpose": "Returns zero without reading the window or event payload. PE32 file offset 0x06F070."
     },
     {
       "name": "restorePreviousRankView_46F080",
@@ -9420,6 +9476,13 @@
       "size": 960,
       "sha256": "c1fddc641e9f1d811d427b364c2e7ec98f2947fc0f7495dc8f0bbc5e0261c524",
       "purpose": "the contiguous PE32 advanced server-options host covering window construction, page selection, child-panel switching, event dispatch, teardown, and refresh through 004BDFCF"
+    },
+    {
+      "name": "consumeServerPerformanceInput_4BE320",
+      "address": "0x004BE320",
+      "size": 6,
+      "sha256": "2db31f4e09597946e56e859813bfdad7046d457c32332c3a882654d1e3ffdf67",
+      "purpose": "Returns one without reading the window or event payload. PE32 file offset 0x0BE320."
     },
     {
       "name": "selectImageAnimationFrame_4BE640",

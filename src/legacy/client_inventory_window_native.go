@@ -44,16 +44,16 @@ func nox_xxx_wndCreateInventoryMB_465E00() *C.nox_window {
 }
 
 //export sub_466220
-func sub_466220(win *C.nox_window, event C.int, arg1, arg2 C.uintptr_t) C.uintptr_t {
+func sub_466220(_ *C.nox_window, event C.int, senderWord, sliderValue C.uintptr_t) C.uintptr_t {
 	var control *gui.Window
 	if event == 16391 {
-		control = AsWindowP(alloc.PointerFromNativeWord(uintptr(arg1)))
+		control = AsWindowP(alloc.PointerFromNativeWord(uintptr(senderWord)))
 	}
-	return C.uintptr_t(handleInventoryPanelControl(int(event), control, uintptr(arg2)))
+	return C.uintptr_t(handleInventoryPanelControl(int(event), control, uintptr(sliderValue)))
 }
 
 //export sub_466550
-func sub_466550(win *C.nox_window, event C.int, arg1, arg2 C.uintptr_t) C.int {
+func sub_466550(_ *C.nox_window, event C.int, _, _ C.uintptr_t) C.int {
 	return C.int(handleInventoryToggle(int(event)))
 }
 

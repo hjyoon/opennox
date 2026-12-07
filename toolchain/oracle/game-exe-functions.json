@@ -22953,6 +22953,20 @@
       "purpose": "Pops both handle DWORDs. Resolves the first operand, then the second, and pushes the normalized directed hostility result from 005330C0 when both objects are present. PE32 file offset 0x1161C0."
     },
     {
+      "name": "hasScriptObjectClass_516210",
+      "address": "0x00516210",
+      "size": 177,
+      "sha256": "0fd5302427f90fe643f703532aefd2e9fe8aafdef67f4774332a7cdcd9d30000",
+      "purpose": "Pops the name slot and resolves the object, then scans the case-sensitive class names in bit order. Pushes zero for an unresolved object. An absent name with a resolved object leaves no result word. PE32 file offset 0x116210."
+    },
+    {
+      "name": "hasScriptObjectSubclass_5162D0",
+      "address": "0x005162D0",
+      "size": 239,
+      "sha256": "61187ee912578f4bef721253370dc1a04af1b1d6130646152e664a8789f1ec1f",
+      "purpose": "Resolves the object, compares case-sensitive names across 128-byte rows and tests the first matching subclass bit at Object +0x0C. An unresolved object yields zero. PE32 file offset 0x1162D0."
+    },
+    {
       "name": "nox_script_IsTalking_5166A0",
       "address": "0x005166A0",
       "size": 55,
@@ -36171,6 +36185,20 @@
       "purpose": "Original DWORD initialized to one before the first cache search. PE32 file offset 0x1C0DEC."
     },
     {
+      "name": "scriptClassNamePointers_5C0E74",
+      "address": "0x005C0E74",
+      "size": 132,
+      "sha256": "ac0e8124c901dbaa1594076056add38061c3d02add46cbefc90f8064f0a65899",
+      "purpose": "Contains the 32 class name pointers in bit order and the null terminator tested by 00516295. PE32 file offset 0x1C0E74."
+    },
+    {
+      "name": "scriptSubclassNameRows_5C0EF8",
+      "address": "0x005C0EF8",
+      "size": 1152,
+      "sha256": "34cacca086ab06e982bcc8aff32e00779cc739b6e8f63beb525953a4532d6061",
+      "purpose": "Contains the nine rows of subclass name pointers in bit order. Each row is 0x80 bytes wide. PE32 file offset 0x1C0EF8."
+    },
+    {
       "name": "classicScriptEffectOpcodes_5C1594",
       "address": "0x005C1594",
       "size": 116,
@@ -36561,6 +36589,13 @@
       "size": 4,
       "sha256": "5f3d40d17be133dc33f6793150b4f4bb63d9882254cb8e67a89c694f077ebfbf",
       "purpose": "Classic GetHolder slot 76 points to 00513960. PE32 file offset 0x1C31BC."
+    },
+    {
+      "name": "scriptHasClassBuiltinPointer_5C31C8",
+      "address": "0x005C31C8",
+      "size": 4,
+      "sha256": "db71252a5c9b859ceecfdb5eecf9e4cd09bd08c68191ecdc1e01d5268124a450",
+      "purpose": "Classic HasClass slot 79 points to 00516210. PE32 file offset 0x1C31C8."
     },
     {
       "name": "hasScriptObjectEnchantBuiltinPointer_5C31D0",
@@ -36960,6 +36995,13 @@
       "size": 4,
       "sha256": "9b0e501b7eb4cb8a299e6aad711d295fe65e66cff487e82b9ff4be955e10f4ca",
       "purpose": "Classic ChangeGold slot 170 points to 00516160. PE32 file offset 0x1C3334."
+    },
+    {
+      "name": "scriptHasSubclassBuiltinPointer_5C3340",
+      "address": "0x005C3340",
+      "size": 4,
+      "sha256": "6188c41ddcbab609e9596145b55e8d93dab92b01e8cabed2133b5e8e9cad35a1",
+      "purpose": "Classic HasSubclass slot 173 points to 005162D0. PE32 file offset 0x1C3340."
     },
     {
       "name": "nox_script_IsTalking_5166A0_builtin_slot",

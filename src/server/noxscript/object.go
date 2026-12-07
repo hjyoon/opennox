@@ -7,8 +7,6 @@ import (
 	"github.com/opennox/noxscript/ns/asm"
 	ns4 "github.com/opennox/noxscript/ns/v4"
 	"github.com/opennox/noxscript/ns/v4/audio"
-	"github.com/opennox/noxscript/ns/v4/class"
-	"github.com/opennox/noxscript/ns/v4/subclass"
 )
 
 func init() {
@@ -23,8 +21,6 @@ func init() {
 	Register(asm.BuiltinObjectOn, enableScriptObject_512670)
 	Register(asm.BuiltinObjectOff, disableScriptObject_512730)
 	Register(asm.BuiltinObjectToggle, toggleScriptObject_5127F0)
-	Register(asm.BuiltinHasClass, nsHasClass)
-	Register(asm.BuiltinHasSubclass, nsHasSubclass)
 	Register(asm.BuiltinCurrentHealth, nsCurrentHealth)
 	Register(asm.BuiltinMaxHealth, nsMaxHealth)
 	Register(asm.BuiltinRestoreHealth, nsRestoreHealth)
@@ -181,20 +177,6 @@ func toggleScriptObject_5127F0(vm VM) int {
 	if target := vm.PopObjectNS(); target != nil {
 		target.Toggle()
 	}
-	return 0
-}
-
-func nsHasClass(s VM) int {
-	name := class.Class(s.PopString())
-	obj := s.PopObjectNS()
-	s.PushBool(obj != nil && obj.HasClass(name))
-	return 0
-}
-
-func nsHasSubclass(s VM) int {
-	name := subclass.SubClass(s.PopString())
-	obj := s.PopObjectNS()
-	s.PushBool(obj != nil && obj.HasSubclass(name))
 	return 0
 }
 

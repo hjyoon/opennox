@@ -135,6 +135,8 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinGetGold:              readScriptObjectGold_516120,
 	asm.BuiltinChangeGold:           changeScriptObjectGold_516160,
 	asm.BuiltinIsAttackedBy:         isScriptObjectHostileTo_5161C0,
+	asm.BuiltinHasClass:             hasScriptObjectClass_516210,
+	asm.BuiltinHasSubclass:          hasScriptObjectSubclass_5162D0,
 	asm.BuiltinMakeFriendly:         makeScriptObjectFriendly_516720,
 	asm.BuiltinMakeEnemy:            makeScriptObjectEnemy_516760,
 	asm.BuiltinBecomePet:            becomeScriptPet_5167D0,

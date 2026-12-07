@@ -21,9 +21,8 @@ func init() {
 	Register(asm.BuiltinObjectOn, enableScriptObject_512670)
 	Register(asm.BuiltinObjectOff, disableScriptObject_512730)
 	Register(asm.BuiltinObjectToggle, toggleScriptObject_5127F0)
-	Register(asm.BuiltinCurrentHealth, nsCurrentHealth)
-	Register(asm.BuiltinMaxHealth, nsMaxHealth)
-	Register(asm.BuiltinRestoreHealth, nsRestoreHealth)
+	Register(asm.BuiltinCurrentHealth, readScriptCurrentHealth_513D70)
+	Register(asm.BuiltinMaxHealth, readScriptMaximumHealth_513DB0)
 	Register(asm.BuiltinGiveXp, nsGiveXp)
 	Register(asm.BuiltinLookAtDirection, lookScriptObjectInDirection_512560)
 	Register(asm.BuiltinDelete, deleteScriptObject_5128B0)
@@ -175,30 +174,25 @@ func toggleScriptObject_5127F0(vm VM) int {
 	return 0
 }
 
-func nsCurrentHealth(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		s.PushI32(int32(obj.CurrentHealth()))
-	} else {
-		s.PushI32(0)
+// readScriptCurrentHealth_513D70 pushes the unsigned word at HealthData +0x00
+// as a DWORD. GAME.EXE PE32 file offset 0x113D70.
+func readScriptCurrentHealth_513D70(vm VM) int {
+	var currentHealth uint32
+	if target := vm.PopObjectNS(); target != nil {
+		currentHealth = uint32(target.CurrentHealth())
 	}
+	vm.PushU32(currentHealth)
 	return 0
 }
 
-func nsMaxHealth(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		s.PushI32(int32(obj.MaxHealth()))
-	} else {
-		s.PushI32(0)
+// readScriptMaximumHealth_513DB0 pushes the unsigned word at HealthData +0x04
+// as a DWORD. GAME.EXE PE32 file offset 0x113DB0.
+func readScriptMaximumHealth_513DB0(vm VM) int {
+	var maximumHealth uint32
+	if target := vm.PopObjectNS(); target != nil {
+		maximumHealth = uint32(target.MaxHealth())
 	}
-	return 0
-}
-
-func nsRestoreHealth(s VM) int {
-	val := int(s.PopI32())
-	obj := s.PopObjectNS()
-	if obj != nil {
-		obj.RestoreHealth(val)
-	}
+	vm.PushU32(maximumHealth)
 	return 0
 }
 

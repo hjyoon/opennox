@@ -85,6 +85,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinGetHolder:            readScriptItemHolder_513960,
 	asm.BuiltinHasEnchant:           hasScriptObjectEnchant_513C70,
 	asm.BuiltinEnchantOff:           clearScriptObjectEnchant_513D00,
+	asm.BuiltinRestoreHealth:        restoreScriptObjectHealth_513DF0,
 	asm.BuiltinDistance:             distanceBetweenScriptPoints_513E20,
 	asm.BuiltinIsVisibleTo:          isScriptObjectVisible_513E80,
 	asm.BuiltinLookAtObject:         turnScriptObjectTowardTarget_514050,

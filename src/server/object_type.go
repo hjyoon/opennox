@@ -918,9 +918,9 @@ func shapeBoxSpill428270(value float64) float32 {
 }
 
 type HealthData struct {
-	Cur                uint16 // PE32 +0x00.
+	Cur                uint16 // PE32 +0x00. The classic script reads it at 00513D8E.
 	Baseline           uint16 // PE32 +0x02. Health snapshot copied from Cur at 004EE71A.
-	Max                uint16 // PE32 +0x04.
+	Max                uint16 // PE32 +0x04. The classic script reads it at 00513DCE.
 	maxHealthPadding   uint16 // PE32 +0x06. Padding before the list links.
 	listNextPE32       uint32 // PE32 +0x08. Original successor relinked at 004EE41B.
 	listPrevPE32       uint32 // PE32 +0x0C. Original predecessor relinked at 004EE402.

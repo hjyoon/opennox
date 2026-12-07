@@ -29589,6 +29589,27 @@
       "purpose": "Complete64-byte five-byte point-effect packet builder. Both actual419A70 signed-DWORD coordinate conversions and low WORD stores execute unchanged under original startup plus separate control contexts; final523030 send is checked. Native public Effect, name routing, view filter and real NetList integration are separately exercised."
     },
     {
+      "name": "readScriptCurrentHealth_513D70",
+      "address": "0x00513D70",
+      "size": 59,
+      "sha256": "d320c6719d8e9b83bbb38325c72e43e4f075be3200964f0460ef6769ee0ad413",
+      "purpose": "Resolves the object, reads HealthData through object +0x22C and pushes its zero-extended current word at +0x00; unresolved handles and missing health records yield zero. PE32 file offset 0x113D70."
+    },
+    {
+      "name": "readScriptMaximumHealth_513DB0",
+      "address": "0x00513DB0",
+      "size": 60,
+      "sha256": "b86a4a95080ff683a670d14494b1c5e98d15fb75ab9778b2663a5011998fbe60",
+      "purpose": "Resolves the object, reads HealthData through object +0x22C and pushes its zero-extended maximum word at +0x04; unresolved handles and missing health records yield zero. PE32 file offset 0x113DB0."
+    },
+    {
+      "name": "restoreScriptObjectHealth_513DF0",
+      "address": "0x00513DF0",
+      "size": 44,
+      "sha256": "859777992cc64e3ca3ccb60b8a94dc0e525cbe572a8b1b8ee4115f76c2f1f625",
+      "purpose": "Pops the signed amount before the object handle, forwards resolved targets with positive amounts to 004EE460, and leaves no script result. PE32 file offset 0x113DF0."
+    },
+    {
       "name": "distanceBetweenScriptPoints_513E20",
       "address": "0x00513E20",
       "size": 91,
@@ -36687,6 +36708,27 @@
       "size": 4,
       "sha256": "e3a44efff36ccb83ba5520270508c797598b030a5ad462117bc33d72929c1268",
       "purpose": "Classic builtin slot 82 points to 00513D00. PE32 file offset 0x1C31D4."
+    },
+    {
+      "name": "scriptCurrentHealthBuiltinPointer_5C31D8",
+      "address": "0x005C31D8",
+      "size": 4,
+      "sha256": "54160e9aba0b57bb9aa0b35642465de9ed9d55de61e83a2294a90c325ef34b47",
+      "purpose": "Classic CurrentHealth slot 83 points to 00513D70. PE32 file offset 0x1C31D8."
+    },
+    {
+      "name": "scriptMaximumHealthBuiltinPointer_5C31DC",
+      "address": "0x005C31DC",
+      "size": 4,
+      "sha256": "e5214a304639b37a8ccedbddbab53637d81b67764532b066f6847c1ad4559880",
+      "purpose": "Classic MaxHealth slot 84 points to 00513DB0. PE32 file offset 0x1C31DC."
+    },
+    {
+      "name": "scriptRestoreHealthBuiltinPointer_5C31E0",
+      "address": "0x005C31E0",
+      "size": 4,
+      "sha256": "3d3b9dc63516b31c8349758ce9fe2781f5c09b7fb733047093d394b5b965a765",
+      "purpose": "Classic RestoreHealth slot 85 points to 00513DF0. PE32 file offset 0x1C31E0."
     },
     {
       "name": "distanceBetweenScriptPointsBuiltinPointer_5C31E4",

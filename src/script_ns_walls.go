@@ -9,8 +9,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func (s noxScriptNS) NoWallSound(noSound bool) {
-	s.s.Walls.NoWallSounds = noSound
+func (s noxScriptNS) NoWallSound(suppress bool) {
+	s.s.Walls.NoWallSounds = suppress
 }
 
 func (s noxScriptNS) WallByHandle(h ns.WallHandle) ns.WallObj {

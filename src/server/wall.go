@@ -40,6 +40,7 @@ type serverWalls struct {
 
 	breakableList *BreakableWall
 
+	// NoWallSounds is the nonzero gate at PE32 0081B12C for scripted motion.
 	NoWallSounds bool
 }
 

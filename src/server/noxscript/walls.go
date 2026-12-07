@@ -9,12 +9,12 @@ import (
 )
 
 func init() {
-	Register(asm.BuiltinNoWallSound, nsNoWallSound)
+	Register(asm.BuiltinNoWallSound, setScriptWallSoundSuppression_516960)
 
 	Register(asm.BuiltinWall, nsGetWall)
-	Register(asm.BuiltinWallOpen, nsWallOpen)
-	Register(asm.BuiltinWallClose, nsWallClose)
-	Register(asm.BuiltinWallToggle, nsWallToggle)
+	Register(asm.BuiltinWallOpen, openScriptWall_511F50)
+	Register(asm.BuiltinWallClose, closeScriptWall_512040)
+	Register(asm.BuiltinWallToggle, toggleScriptWall_512130)
 	Register(asm.BuiltinWallBreak, nsWallBreak)
 
 	Register(asm.BuiltinWallGroup, lookupWallGroupHandle_5149E0)
@@ -24,17 +24,18 @@ func init() {
 	Register(asm.BuiltinWallGroupBreak, WallGroupBreak)
 }
 
-func gridUnpack(packed int32) image.Point {
-	return image.Pt(int(packed>>16), int(uint16(packed))) // Or, packed & 0xffff
+// popScriptWall sign-extends X and zero-extends Y from the packed word,
+// as at GAME.EXE 00511F55 through 00511F61.
+func popScriptWall(vm VM) ns.WallObj {
+	wallHandle := vm.PopI32()
+	return vm.NoxScript().Wall(int(wallHandle>>16), int(uint16(wallHandle)))
 }
 
-func popWall(s VM) ns.WallObj {
-	p := gridUnpack(s.PopI32())
-	return s.NoxScript().Wall(p.X, p.Y)
-}
-
-func nsNoWallSound(s VM) int {
-	s.NoxScript().NoWallSound(s.PopBool())
+// setScriptWallSoundSuppression_516960 represents the original DWORD at
+// 0081B12C by its nonzero test. GAME.EXE PE32 file offset 0x116960.
+func setScriptWallSoundSuppression_516960(vm VM) int {
+	suppress := vm.PopBool()
+	vm.NoxScript().NoWallSound(suppress)
 	return 0
 }
 
@@ -56,29 +57,32 @@ func lookupWallGroupHandle_5149E0(vm VM) int {
 	return 0
 }
 
-func nsWallOpen(s VM) int {
-	if w := popWall(s); w != nil {
+// GAME.EXE PE32 file offset 0x111F50.
+func openScriptWall_511F50(vm VM) int {
+	if w := popScriptWall(vm); w != nil {
 		w.Enable(false)
 	}
 	return 0
 }
 
-func nsWallClose(s VM) int {
-	if w := popWall(s); w != nil {
+// GAME.EXE PE32 file offset 0x112040.
+func closeScriptWall_512040(vm VM) int {
+	if w := popScriptWall(vm); w != nil {
 		w.Enable(true)
 	}
 	return 0
 }
 
-func nsWallToggle(s VM) int {
-	if w := popWall(s); w != nil {
+// GAME.EXE PE32 file offset 0x112130.
+func toggleScriptWall_512130(vm VM) int {
+	if w := popScriptWall(vm); w != nil {
 		w.Toggle()
 	}
 	return 0
 }
 
 func nsWallBreak(s VM) int {
-	if w := popWall(s); w != nil {
+	if w := popScriptWall(s); w != nil {
 		w.Destroy()
 	}
 	return 0

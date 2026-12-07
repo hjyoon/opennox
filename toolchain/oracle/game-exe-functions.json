@@ -21518,6 +21518,48 @@
       "purpose": "Cache the Mover type index, release the current scripts and activators, and clear the three campaign pickup words."
     },
     {
+      "name": "openScriptWall_511F50",
+      "address": "0x00511F50",
+      "size": 44,
+      "sha256": "bb51aeab48e7b38a9bd237e186e8d756ebdcbaf8819f20935c54aa3b20e05537",
+      "purpose": "Pops a packed wall handle, resolves the signed X and unsigned Y coordinates, and requests opening for the returned tile. PE32 file offset 0x111F50."
+    },
+    {
+      "name": "openScriptedSecretWall_511F80",
+      "address": "0x00511F80",
+      "size": 142,
+      "sha256": "d2390773705bfdf2a0196fb8db9e4c5c1b16293be629b893be079c1574e79c8d",
+      "purpose": "Starts opening unless the secret wall is already open or opening, and requests its tile sound at the wall center when 0081B12C is zero. PE32 file offset 0x111F80."
+    },
+    {
+      "name": "closeScriptWall_512040",
+      "address": "0x00512040",
+      "size": 44,
+      "sha256": "c2417b5afd18f3e6e1e74d867a2a77bf2d97b8e196cb1478bea8dd3685708a61",
+      "purpose": "Pops a packed wall handle and requests closing for the returned tile. PE32 file offset 0x112040."
+    },
+    {
+      "name": "closeScriptedSecretWall_512070",
+      "address": "0x00512070",
+      "size": 142,
+      "sha256": "a6f2b3d66f2bbd719a99425bdb7e1be3267d3e17fc60e3e354208d0f4cb2e11e",
+      "purpose": "Starts closing unless the secret wall is already closed or closing, and requests its tile sound at the wall center when 0081B12C is zero. PE32 file offset 0x112070."
+    },
+    {
+      "name": "toggleScriptWall_512130",
+      "address": "0x00512130",
+      "size": 44,
+      "sha256": "793b7899f20a527e4b2d5883a30d63d8e19fe9caac703f26c8afd6622a466f22",
+      "purpose": "Pops a packed wall handle and reverses the direction of scripted motion for the returned tile. PE32 file offset 0x112130."
+    },
+    {
+      "name": "toggleScriptedSecretWall_512160",
+      "address": "0x00512160",
+      "size": 246,
+      "sha256": "a63ddc34d2f2d9363db5563ebe269ae2e1242691b73e07190d3a12b8668fb16a",
+      "purpose": "Starts opening for closed and closing secret walls and starts closing otherwise. Either branch requests the matching tile sound when 0081B12C is zero. PE32 file offset 0x112160."
+    },
+    {
       "name": "nsSecondTimer_512320",
       "address": "0x00512320",
       "size": 38,
@@ -23182,6 +23224,13 @@
       "size": 58,
       "sha256": "f58709998d1f29567aa681dd8ad2bc699d79140c02d68d71af5fcc48dff59fff",
       "purpose": "Pops the raw selector before resolving the target, uses source 1 at 004E79C0 for exact selector one, and calls forced unfreeze 004E7A60 with flag 1 for the other selectors. PE32 file offset 0x116920."
+    },
+    {
+      "name": "setScriptWallSoundSuppression_516960",
+      "address": "0x00516960",
+      "size": 13,
+      "sha256": "bc4a6308740842192d6005dd4c73a4cad65a81fbdc825559a3524d94f97047d1",
+      "purpose": "Pops a raw DWORD into 0081B12C, which the three scripted secret wall motion handlers test for nonzero. PE32 file offset 0x116960."
     },
     {
       "name": "scheduleScriptObjectDecay_516A50",
@@ -36381,6 +36430,27 @@
       "purpose": "Pointers to the 29 names scanned by 005142A4 through 005142D0, with original indices 0x57 through 0x73. PE32 file offset 0x1C1594."
     },
     {
+      "name": "scriptWallOpenBuiltinPointer_5C3090",
+      "address": "0x005C3090",
+      "size": 4,
+      "sha256": "1ce0940136050a80c6b0e4eef2375f4c858974529cb57624d4df1c65a6aabffc",
+      "purpose": "Classic WallOpen slot 1 points to 00511F50. PE32 file offset 0x1C3090."
+    },
+    {
+      "name": "scriptWallCloseBuiltinPointer_5C3098",
+      "address": "0x005C3098",
+      "size": 4,
+      "sha256": "91e09b975fc6dca17419d89b74e5b9312a1702bf75a149e25dbf2687faa0486e",
+      "purpose": "Classic WallClose slot 3 points to 00512040. PE32 file offset 0x1C3098."
+    },
+    {
+      "name": "scriptWallToggleBuiltinPointer_5C30A0",
+      "address": "0x005C30A0",
+      "size": 4,
+      "sha256": "5020294e82f86b7d313a595f2e7113999a8ff9d69fa4ac18c6b35c4974316847",
+      "purpose": "Classic WallToggle slot 5 points to 00512130. PE32 file offset 0x1C30A0."
+    },
+    {
       "name": "scriptBuiltinSecondTimer_5C30B0",
       "address": "0x005C30B0",
       "size": 4,
@@ -37331,6 +37401,13 @@
       "size": 4,
       "sha256": "cca1e8699feeea7ce5fc8dad05c3913510fe32b5065698051679839dbdc61d97",
       "purpose": "Classic Frozen slot 188 points to 00516920. PE32 file offset 0x1C337C."
+    },
+    {
+      "name": "scriptNoWallSoundBuiltinPointer_5C3380",
+      "address": "0x005C3380",
+      "size": 4,
+      "sha256": "c5281c4a272b0210be660e7430f343583aa7794e927c64ade99221bb7004ff1a",
+      "purpose": "Classic NoWallSound slot 189 points to 00516960. PE32 file offset 0x1C3380."
     },
     {
       "name": "scriptDeleteObjectTimerBuiltinPointer_5C3388",

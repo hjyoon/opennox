@@ -126,19 +126,20 @@ func (w *Wall) Def() *server.WallDef {
 // Enable or disable (close or open) the wall.
 func (w *Wall) Enable(close bool) {
 	if close {
-		w.close()
+		w.closeScriptedSecretWall_512070()
 	} else {
-		w.open()
+		w.openScriptedSecretWall_511F80()
 	}
 }
 
 func (w *Wall) Toggle() bool {
-	w.toggle()
+	w.toggleScriptedSecretWall_512160()
 	return w.IsEnabled()
 }
 
-// open starts the scripted opening at GAME.EXE 00511F80, PE32 offset 0x111F80.
-func (w *Wall) open() {
+// openScriptedSecretWall_511F80 starts motion toward the open state.
+// GAME.EXE PE32 file offset 0x111F80.
+func (w *Wall) openScriptedSecretWall_511F80() {
 	if !w.WallFlags.Has(wall.FlagSecret) {
 		return
 	}
@@ -156,8 +157,9 @@ func (w *Wall) open() {
 	}
 }
 
-// close starts the scripted closing at GAME.EXE 00512070, PE32 offset 0x112070.
-func (w *Wall) close() {
+// closeScriptedSecretWall_512070 starts motion toward the closed state.
+// GAME.EXE PE32 file offset 0x112070.
+func (w *Wall) closeScriptedSecretWall_512070() {
 	if !w.WallFlags.Has(wall.FlagSecret) {
 		return
 	}
@@ -175,15 +177,16 @@ func (w *Wall) close() {
 	}
 }
 
-// toggle reverses the scripted wall motion at GAME.EXE 00512160, PE32 offset 0x112160.
-func (w *Wall) toggle() {
+// toggleScriptedSecretWall_512160 reverses the requested direction of motion.
+// GAME.EXE PE32 file offset 0x112160.
+func (w *Wall) toggleScriptedSecretWall_512160() {
 	if !w.WallFlags.Has(wall.FlagSecret) {
 		return
 	}
 	if w.IsEnabled() {
-		w.open()
+		w.openScriptedSecretWall_511F80()
 	} else {
-		w.close()
+		w.closeScriptedSecretWall_512070()
 	}
 }
 

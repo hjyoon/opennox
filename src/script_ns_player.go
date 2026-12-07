@@ -170,7 +170,7 @@ func (s *Server) replaceHostHalberd(holder *server.Object, level int) {
 }
 
 func (s noxScriptNS) ImmediateBlind() {
-	nox_xxx_cliPlayMapIntro_44E0B0(1)
+	noxClient.showBlackScreen_44E0B0(true)
 }
 
 func (s noxScriptNS) EndGame(class player.Class) {

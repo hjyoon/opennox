@@ -1,16 +1,13 @@
 package opennox
 
 import (
-	"image/color"
 	"os"
 	"unsafe"
 
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/object"
-	"github.com/opennox/libs/spell"
 	ns4 "github.com/opennox/noxscript/ns/v4"
 
-	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/legacy"
@@ -40,9 +37,7 @@ func (s *noxScript) Reset() {
 }
 
 var (
-	nox_script_objTelekinesisHand int
-	nox_script_objCinemaRemove    []int
-	scriptSpellCaster_753914      *server.Object // GAME.EXE 00753914. 004FC9E2 stores the ImaginaryCaster used for spells cast from a position.
+	scriptSpellCaster_753914 *server.Object // GAME.EXE 00753914. 004FC9E2 stores the ImaginaryCaster used for spells cast from a position.
 )
 
 var _ noxscript.VM = (*noxScript)(nil)
@@ -115,7 +110,7 @@ func (s *noxScript) ScriptToObject(scriptHandle int) *server.Object {
 func noxScriptEndGame(campaignIndex int) {
 	endingCampaignIndex_5D304C = campaignIndex
 	campaignProgressFlags_83AB90 |= 1 << campaignIndex
-	nox_xxx_cliPlayMapIntro_44E0B0(1)
+	noxClient.showBlackScreen_44E0B0(true)
 	clearCoopPause_413960()
 	setInGameHUDHidden_477530(false)
 	requestClientQuit_4460C0()
@@ -132,85 +127,6 @@ func fadeForScriptStartupScreen_5165D0(screenNumber int) {
 	noxClient.r.FadeInScreen(25, true, func() {
 		legacy.FinishChapter_516570()
 	})
-}
-
-func (s *Server) CinemaPlayers(enable bool) {
-	if nox_script_objTelekinesisHand == 0 {
-		nox_script_objTelekinesisHand = s.Types.IndByID("TelekinesisHand")
-	}
-	const (
-		perc       = 0.16
-		fadeOutDur = 30
-		fadeInDur  = 10
-	)
-	if !enable {
-		if noxClient.r.FadeOutCinema(perc, fadeOutDur, color.Black) {
-			setInGameHUDHidden_477530(false)
-		}
-		for it := s.Objs.First(); it != nil; it = it.Next() {
-			if int(it.TypeInd) == nox_script_objTelekinesisHand {
-				if f := it.Flags(); f.Has(object.FlagNoCollide) {
-					it.ObjFlags = f &^ object.FlagNoCollide
-				}
-			}
-		}
-		return
-	}
-	inFade := noxClient.r.CheckFade(noxrender.FadeInCinemaKey)
-	if noxClient.r.FadeInCinema(perc, fadeInDur, color.Black) {
-		setInGameHUDHidden_477530(true)
-	}
-	if inFade {
-		return
-	}
-	if len(nox_script_objCinemaRemove) == 0 {
-		for _, name := range []string{
-			"ToxicCloud", "SmallToxicCloud", "Meteor", "SmallFist", "MediumFist", "LargeFist", "Pixie",
-		} {
-			nox_script_objCinemaRemove = append(nox_script_objCinemaRemove, s.Types.IndByID(name))
-		}
-	}
-
-	var next *server.Object
-	for it := s.Objs.MissileList; it != nil; it = next {
-		next = it.Next()
-		if int(it.TypeInd) != int(memmap.Uint32(0x5D4594, 2386900)) {
-			asObjectS(it).Delete()
-		}
-	}
-
-	next = nil
-	for it := s.Objs.First(); it != nil; it = next {
-		next = it.Next()
-		if it.Owner() != nil {
-			for _, id := range nox_script_objCinemaRemove {
-				if int(it.TypeInd) == id {
-					asObjectS(it).Delete()
-					break
-				}
-			}
-		} else {
-			if int(it.TypeInd) == nox_script_objTelekinesisHand {
-				if f := it.Flags(); !f.Has(object.FlagNoCollide) {
-					it.ObjFlags = f | object.FlagNoCollide
-				}
-			}
-			s.Spells.Dur.CancelFor(spell.SPELL_WALL, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_MANA_BOMB, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_LIGHTNING, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_CHAIN_LIGHTNING, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_DRAIN_MANA, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_FORCE_OF_NATURE, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_GREATER_HEAL, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_CHANNEL_LIFE, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_CHARM, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_BLINK, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_SWAP, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_TURN_UNDEAD, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_PLASMA, it)
-			s.Spells.Dur.CancelFor(spell.SPELL_SUMMON_BAT, it)
-		}
-	}
 }
 
 func mergeMapScriptFiles_541670(previousPath, currentPath, destinationPath *byte) int {

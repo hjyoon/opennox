@@ -2765,6 +2765,118 @@
       "purpose": "Checks the enabled word and filename pointer before retaining the filename and a volume capped at 100. PE32 file offset 0x04D900."
     },
     {
+      "name": "drawFadeLayer_44D9F0",
+      "address": "0x0044D9F0",
+      "size": 108,
+      "sha256": "29a5d055d8c84a21e4b489ec70f7b9eb00074989b1dea5009bb53d9acca030bd",
+      "purpose": "Walks the four fade slots at 0069F418 with flags and layer mask, draws before decrementing, and invokes a completed fade callback after clearing its active flags. PE32 file offset 0x04D9F0."
+    },
+    {
+      "name": "scheduleBlackScreenFill_44DA60",
+      "address": "0x0044DA60",
+      "size": 76,
+      "sha256": "d69c473f4320e033e30c27a2e1be7838802912ef97d78457052b1edfb94dcc94",
+      "purpose": "Queues a retained black fill in the requested layer when no outgoing screen fade is active. PE32 file offset 0x04DA60."
+    },
+    {
+      "name": "FadeInScreen_44DAB0",
+      "address": "0x0044DAB0",
+      "size": 116,
+      "sha256": "a41181071df60ca9054a457060b80746c38d6ca3b50f3a798b4f5b92d3bd7a8a",
+      "purpose": "Completes immediately if world drawing is already suppressed. Otherwise replaces the incoming fade and divides FF0000 by the duration for its signed 16.16 step. PE32 file offset 0x04DAB0."
+    },
+    {
+      "name": "FadeOutScreen_44DB30",
+      "address": "0x0044DB30",
+      "size": 106,
+      "sha256": "fbae68fc0fcac9e4fc8290461f439fb8ffccf55ade348393aca0de0431a039ab",
+      "purpose": "Replaces the outgoing screen fade, sets its signed 16.16 step, and releases the retained clear screen. PE32 file offset 0x04DB30."
+    },
+    {
+      "name": "FadeInCinema_44DC40",
+      "address": "0x0044DC40",
+      "size": 93,
+      "sha256": "2e469599ceb369bc6103d913592283a44c93f9fe62ac97fcd0b7af48f87d7fe2",
+      "purpose": "Allocates a retained cinema fade. Converts integer height percent to pixels before setting the signed 16.16 step. PE32 file offset 0x04DC40."
+    },
+    {
+      "name": "FadeOutCinema_44DCA0",
+      "address": "0x0044DCA0",
+      "size": 96,
+      "sha256": "5b15e9290d94a2382f0df9812a18292c9de9984cc0d2fd4a4c0a5e1b29bfee7c",
+      "purpose": "Starts at the integer pixel bar height in signed 16.16 format and clears the outgoing fade's first-frame marker. PE32 file offset 0x04DCA0."
+    },
+    {
+      "name": "isCinemaFadeInActive_44DD00",
+      "address": "0x0044DD00",
+      "size": 20,
+      "sha256": "63d01a46a576148369ef688f4510f34bebd89ff6b26faba49c1c30762c620313",
+      "purpose": "Tests for an active incoming cinema fade keyed by draw routine 0044DE80. PE32 file offset 0x04DD00."
+    },
+    {
+      "name": "drawScreenFadeIn_44DD20",
+      "address": "0x0044DD20",
+      "size": 66,
+      "sha256": "808eb3e588c14d72ac41a9b0ae02dcce99c17eddd271b4f07a9b5195e1544809",
+      "purpose": "Draws the current high word's low byte as the darkening intensity, then advances the signed 16.16 level. PE32 file offset 0x04DD20."
+    },
+    {
+      "name": "drawScreenFadeOut_44DD70",
+      "address": "0x0044DD70",
+      "size": 70,
+      "sha256": "9bff25d28750114e584d1de019db5bc77e23f0c77f043ce0961c1e972af817fe",
+      "purpose": "Uses the low byte of 255 minus the current high word as the darkening intensity and advances the signed 16.16 progress. PE32 file offset 0x04DD70."
+    },
+    {
+      "name": "drawIncomingCinemaBars_44DE80",
+      "address": "0x0044DE80",
+      "size": 85,
+      "sha256": "eccba0b7345b8019abab2a7579b0462d63f46737ad10aa4577729232b82282a2",
+      "purpose": "Advances the 16.16 bar height only while the frame count is nonzero and fills symmetrical black rectangles. PE32 file offset 0x04DE80."
+    },
+    {
+      "name": "drawOutgoingCinemaBars_44DEE0",
+      "address": "0x0044DEE0",
+      "size": 104,
+      "sha256": "aaed9957971f1e7deb8519cac16de335131b755b3e15b9ab2650b36ae6d63f61",
+      "purpose": "Stops the retained incoming cinema fade on its first frame, subtracts the 16.16 step, and fills symmetrical black rectangles. PE32 file offset 0x04DEE0."
+    },
+    {
+      "name": "suppressWorldDrawAfterFade_44E000",
+      "address": "0x0044E000",
+      "size": 28,
+      "sha256": "25e1e09a11497e9b09b9ec6c13bb06d362f16fc4428384ce24e425257b13accd",
+      "purpose": "Sets word 0085B7C4 when no outgoing screen fade exists. PE32 file offset 0x04E000."
+    },
+    {
+      "name": "stopAllScreenFades_44E040",
+      "address": "0x0044E040",
+      "size": 41,
+      "sha256": "df479e0706542a6c0167b3e9db0d71e57957b32846046cb7f098913258aea290",
+      "purpose": "Stops the screen transition keys, clears word 0085B7C4, and calls the cooperative pause gate at 00413A00. PE32 file offset 0x04E040."
+    },
+    {
+      "name": "stopScreenFadeOut_44E070",
+      "address": "0x0044E070",
+      "size": 24,
+      "sha256": "750bd834410b59c1a8056182eee8b6e7a1ee19b8d65715911d3871a7a90dbb43",
+      "purpose": "Stops the outgoing screen fades. PE32 file offset 0x04E070."
+    },
+    {
+      "name": "stopScreenFadeIn_44E090",
+      "address": "0x0044E090",
+      "size": 24,
+      "sha256": "8788b71f8444cf70c7e8cddc410b71868842d5ea8639e4df9d5dbc712827de4c",
+      "purpose": "Stops the incoming screen fades. PE32 file offset 0x04E090."
+    },
+    {
+      "name": "showBlackScreen_44E0B0",
+      "address": "0x0044E0B0",
+      "size": 32,
+      "sha256": "34306c590b6457c6e42c3b80abf3cf9c7d461e4b3ecb68fb375e673e868cf8df",
+      "purpose": "Stops active screen fades, suppresses world drawing, and queues a black retained fill on the requested layer. PE32 file offset 0x04E0B0."
+    },
+    {
       "name": "sub_44E110",
       "address": "0x0044E110",
       "size": 527,
@@ -22932,6 +23044,55 @@
       "purpose": "the exact decoded direct rel32 call from the fourth server script spell-cast builtin"
     },
     {
+      "name": "fadeScriptScreenFromBlack_515200",
+      "address": "0x00515200",
+      "size": 27,
+      "sha256": "aa0f38c2c0f4f93ef16fa71ff31ee999617607d2db7a2ceeb265337a7d28a052",
+      "purpose": "Clears world draw suppression and starts a 25-frame outgoing gameplay fade. PE32 file offset 0x115200."
+    },
+    {
+      "name": "fadeScriptScreenToBlack_515220",
+      "address": "0x00515220",
+      "size": 20,
+      "sha256": "15c469fb863dc17f813fa6f3a6cfddfdcea3fad4c8903ff4d8f286d3f937b4a0",
+      "purpose": "Starts a 25-frame incoming gameplay fade with completion callback 0044E000. PE32 file offset 0x115220."
+    },
+    {
+      "name": "setClassicCinemaMode_515240",
+      "address": "0x00515240",
+      "size": 606,
+      "sha256": "9bd1ea1596323fdbbb978d4341134945e7bea82a8835ae4a50dda28f8e84c102",
+      "purpose": "Initializes hand type 0081B14C before popping the selector. Exactly one starts the cinema mode. Other words select the outgoing fade and restore hand collision. PE32 file offset 0x115240."
+    },
+    {
+      "name": "resolveCinemaEffectTypes_515294",
+      "address": "0x00515294",
+      "size": 117,
+      "sha256": "e98d13b80f26c5992461827705ed328c8191199ab752aa37b54284d0e46b1657",
+      "purpose": "If the first cached type at 0081B150 is zero, resolves six published object effects and the Pixie missile type at 0081B168. PE32 file offset 0x115294."
+    },
+    {
+      "name": "removeCinemaMissiles_515309",
+      "address": "0x00515309",
+      "size": 53,
+      "sha256": "61faef5945fa1352a089553ff031ecaca344631a4c98866c0b16ffdd89a54512",
+      "purpose": "Snapshots the next missile before deletion and retains missiles whose type matches Pixie. PE32 file offset 0x115309."
+    },
+    {
+      "name": "removeOwnedCinemaEffect_515362",
+      "address": "0x00515362",
+      "size": 70,
+      "sha256": "5068bfdf3060175b758a72e0be843d520ce3536633cb0c9d5351657b71ded7d0",
+      "purpose": "Compares owned world objects against the six eligible effect types. Nonmatches continue to the hand and duration spell logic. PE32 file offset 0x115362."
+    },
+    {
+      "name": "cancelCinemaDurations_5153C3",
+      "address": "0x005153C3",
+      "size": 121,
+      "sha256": "9b7f9d8bd75a03efc18717293ceedcd22ed5ca39f9018a6c89362465a1f89165",
+      "purpose": "Calls 004FEB10 for fourteen duration spell IDs in source order. PE32 file offset 0x1153C3."
+    },
+    {
       "name": "nox_xxx_spellCancelDurSpell_4FEB10_call_5153C9",
       "address": "0x005153C9",
       "size": 5,
@@ -23819,6 +23980,20 @@
       "size": 47,
       "sha256": "f23292d324f8b46fbd55e278e0c3145bf5a9350b984254888c8da213f5f5359b",
       "purpose": "Pops the string slot and resolves the actor. Reads the C string pointer only for a resolved actor and passes it to 00548FE0. PE32 file offset 0x116BE0."
+    },
+    {
+      "name": "stopScriptScreenFades_516C10",
+      "address": "0x00516C10",
+      "size": 8,
+      "sha256": "b080a5d2e7ecc98d2e618034a2d8958b141626a5f4947e627cfc84104023c805",
+      "purpose": "Calls 0044E040 to release the screen fades and blackout. PE32 file offset 0x116C10."
+    },
+    {
+      "name": "showScriptBlackScreen_516C20",
+      "address": "0x00516C20",
+      "size": 13,
+      "sha256": "1b1075b2b22f7bef5ff87f2143297c701704cb174f3980a092096ceec029a793",
+      "purpose": "Calls the immediate blackout with the menu layer selector. PE32 file offset 0x116C20."
     },
     {
       "name": "isScriptObjectSummoned_516C30",
@@ -38047,6 +38222,27 @@
       "purpose": "Classic builtin slot 134 points to 00515130. PE32 file offset 0x1C32A4."
     },
     {
+      "name": "scriptUnBlindBuiltinPointer_5C32A8",
+      "address": "0x005C32A8",
+      "size": 4,
+      "sha256": "b4e189c41872a4a17fdaf2333f746d49d532d726015394e1ae436b475121eee4",
+      "purpose": "Classic slot 135 points to 00515200. PE32 file offset 0x1C32A8."
+    },
+    {
+      "name": "scriptBlindBuiltinPointer_5C32AC",
+      "address": "0x005C32AC",
+      "size": 4,
+      "sha256": "147ac67ead7fd252e05ea0b297fecaeccc72b32790a34a2300ecf96b9b64a584",
+      "purpose": "Classic slot 136 points to 00515220. PE32 file offset 0x1C32AC."
+    },
+    {
+      "name": "scriptWideScreenBuiltinPointer_5C32B0",
+      "address": "0x005C32B0",
+      "size": 4,
+      "sha256": "c6d7e31a8db2bebc1e339e62005ae6a98b5fd76e9d94853f90f4501c1cde7376",
+      "purpose": "Classic slot 137 points to 00515240. PE32 file offset 0x1C32B0."
+    },
+    {
       "name": "scriptElevatorStateBuiltinPointer_5C32B4",
       "address": "0x005C32B4",
       "size": 4,
@@ -38418,6 +38614,13 @@
       "purpose": "Classic builtin slot 195 points to 00516BE0. PE32 file offset 0x1C3398."
     },
     {
+      "name": "scriptStopFadesBuiltinPointer_5C339C",
+      "address": "0x005C339C",
+      "size": 4,
+      "sha256": "c7b34c4638af0cf761513e1cbdc97ddb585749fe744cc2838dd945781693fe41",
+      "purpose": "Classic slot 196 points to 00516C10. PE32 file offset 0x1C339C."
+    },
+    {
       "name": "scriptIsSummonedBuiltinPointer_5C33A0",
       "address": "0x005C33A0",
       "size": 4,
@@ -38472,6 +38675,13 @@
       "size": 4,
       "sha256": "0d34b94247dd8d2105e4624ce7b6886ebf7ca876dd9bedb8e6be698c90e05105",
       "purpose": "Classic builtin slot 204, the entry pointer for MusicEvent at 00516520. PE32 file offset 0x1C33BC."
+    },
+    {
+      "name": "scriptImmediateBlindBuiltinPointer_5C33CC",
+      "address": "0x005C33CC",
+      "size": 4,
+      "sha256": "90c0e430633dd96bc6a5103bdac1c829ffc7a8ea11287081cd4f58b1856b24ab",
+      "purpose": "Classic slot 208 points to 00516C20. PE32 file offset 0x1C33CC."
     },
     {
       "name": "scriptChangeScoreBuiltinPointer_5C33D0",
@@ -38612,6 +38822,20 @@
       "size": 40,
       "sha256": "9e00d261bd7b53e126b954d5a4dbbbd7c59609acf3f114771be6a7d142b373bc",
       "purpose": "Source path whose basename prefixes unqualified labels for ChatTimer. PE32 file offset 0x1C3594."
+    },
+    {
+      "name": "cinemaHandTypeName_5C35BC",
+      "address": "0x005C35BC",
+      "size": 16,
+      "sha256": "ac97f5068d410fb529d24a2885ab1f2167bbc160c4593d646325b8f54b54d266",
+      "purpose": "The C string TelekinesisHand. PE32 file offset 0x1C35BC."
+    },
+    {
+      "name": "cinemaEffectTypeNames_5C35CC",
+      "address": "0x005C35CC",
+      "size": 78,
+      "sha256": "acfce8ec138ebdc1c075fc8db2d1db00ea2fd38e13cf05c7ddc414f0cf4c08ef",
+      "purpose": "The six world effect type names and Pixie missile name, including their NUL separators. PE32 file offset 0x1C35CC."
     },
     {
       "name": "scriptHalberdUpgradeTypeNames_5C3628",

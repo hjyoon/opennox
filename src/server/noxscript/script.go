@@ -16,13 +16,13 @@ func init() {
 	Register(asm.BuiltinFloatToString, nsFloatToString_512ED0)
 
 	Register(asm.BuiltinEndGame, nsEndGame)
-	Register(asm.BuiltinImmediateBlind, nsImmediateBlind)
+	Register(asm.BuiltinImmediateBlind, showScriptBlackScreen_516C20)
 	Register(asm.BuiltinWideScreen, nsWideScreen)
 	Register(asm.BuiltinAutoSave, nsAutoSave)
 	Register(asm.BuiltinDeathScreen, nsDeathScreen)
 	Register(asm.BuiltinStartupScreen, nsStartupScreen)
-	Register(asm.BuiltinBlind, nsBlind)
-	Register(asm.BuiltinUnBlind, nsUnBlind)
+	Register(asm.BuiltinBlind, fadeScriptScreenToBlack_515220)
+	Register(asm.BuiltinUnBlind, fadeScriptScreenFromBlack_515200)
 	Register(asm.BuiltinSetQuestStatus, storeScriptQuestInteger_514BE0)
 	Register(asm.BuiltinSetQuestStatusFloat, storeScriptQuestFloat_514C10)
 	Register(asm.BuiltinGetQuestStatus, readScriptQuestInteger_514C40)
@@ -96,7 +96,9 @@ func nsEndGame(s VM) int {
 	return 0
 }
 
-func nsImmediateBlind(s VM) int {
+// showScriptBlackScreen_516C20 calls the menu-layer blackout at
+// GAME.EXE 0044E0B0. PE32 file offset 0x116C20.
+func showScriptBlackScreen_516C20(s VM) int {
 	s.NoxScript().ImmediateBlind()
 	return 0
 }
@@ -121,12 +123,16 @@ func nsStartupScreen(s VM) int {
 	return 0
 }
 
-func nsUnBlind(s VM) int {
+// fadeScriptScreenFromBlack_515200 enables world drawing before starting
+// a 25-frame gameplay fade. PE32 file offset 0x115200.
+func fadeScriptScreenFromBlack_515200(s VM) int {
 	s.NoxScript().UnBlind()
 	return 0
 }
 
-func nsBlind(s VM) int {
+// fadeScriptScreenToBlack_515220 schedules a 25-frame gameplay fade and
+// suppresses the world when it ends. PE32 file offset 0x115220.
+func fadeScriptScreenToBlack_515220(s VM) int {
 	s.NoxScript().Blind()
 	return 0
 }

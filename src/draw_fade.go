@@ -22,26 +22,28 @@ func resumeCoopAfterFade_44E020() {
 }
 
 func (c *Client) Nox_video_stopAllFades44E040() {
-	stopFadeOutScreen()
-	stopFadeInScreen()
-	noxClient.r.StopFade(noxrender.FadeClearScreenKey)
+	c.stopScreenFadeOut_44E070()
+	c.stopScreenFadeIn_44E090()
+	c.r.StopFade(noxrender.FadeClearScreenKey)
 	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	setCoopPaused_413A00(0)
 }
 
-func stopFadeOutScreen() {
-	noxClient.r.StopFade(noxrender.FadeOutScreenKey)
+func (c *Client) stopScreenFadeOut_44E070() {
+	c.r.StopFade(noxrender.FadeOutScreenKey)
 }
 
-func stopFadeInScreen() {
-	noxClient.r.StopFade(noxrender.FadeInScreenKey)
+func (c *Client) stopScreenFadeIn_44E090() {
+	c.r.StopFade(noxrender.FadeInScreenKey)
 }
 
-func nox_xxx_cliPlayMapIntro_44E0B0(menuLayer int) {
-	stopFadeOutScreen()
-	stopFadeInScreen()
+// showBlackScreen_44E0B0 stops the screen fades, suppresses world drawing
+// and queues a black fill on the selected layer. PE32 file offset 0x04E0B0.
+func (c *Client) showBlackScreen_44E0B0(menuLayer bool) {
+	c.stopScreenFadeOut_44E070()
+	c.stopScreenFadeIn_44E090()
 	legacy.SetWorldDrawSuppressed_85B7C4(1)
-	noxClient.r.FadeClearScreen(menuLayer != 0, color.Black)
+	c.r.FadeClearScreen(menuLayer, color.Black)
 }
 
 func getFadeDuration() int {

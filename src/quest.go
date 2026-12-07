@@ -307,7 +307,7 @@ func (s *Server) questStartDelay_4D6FC0() int {
 
 func (s *Server) cmdStartSoloQuest() {
 	legacy.Set_nox_client_gui_flag_1556112(1)
-	nox_xxx_cliPlayMapIntro_44E0B0(1)
+	noxClient.showBlackScreen_44E0B0(true)
 	*memmap.PtrUint32(0x5D4594, legacy.QuestServerWasClosedOffset_75044C) = uint32(bool2int(gameIsClosed()))
 	serverSetClosed()
 	noxServer.setQuestStartDelay_4D6FB0(30)

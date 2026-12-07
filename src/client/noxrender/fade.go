@@ -127,35 +127,36 @@ func (r *NoxRender) CheckFade(key FadeKey) bool {
 	return false
 }
 
+// FadeInCinema starts the bars from zero using the signed 16.16 height
+// and step at GAME.EXE 0044DC40. PE32 file offset 0x04DC40.
 func (r *NoxRender) FadeInCinema(barFraction float32, durationFrames int, barColor color.Color) bool {
 	slot := r.allocateFadeSlot_44DF50(FadeInCinemaKey, durationFrames, fadeKeep)
 	if slot == nil {
 		return false
 	}
-	targetBarHeight := barFraction * float32(r.PixBuffer().Rect.Dy())
-	// Original 0044DE80 advances the bar height at PE32 offset 0x08 by the step at 0x0C.
-	var (
-		barHeight  = float32(0)
-		heightStep = targetBarHeight / float32(durationFrames)
-	)
+	targetHeight := int32(barFraction*float32(r.PixBuffer().Rect.Dy())) << 16
+	heightStep := fixedFadeStep_44DC76(targetHeight, durationFrames)
+	var barHeight int32
 	slot.drawFrame = func(slot *fadeSlot) {
 		if slot.remainingFrames != 0 {
 			barHeight += heightStep
 		}
-		r.drawCinemaBars(int(barHeight), barColor)
+		r.drawCinemaBars(int(barHeight>>16), barColor)
 	}
 	return true
 }
 
+// FadeOutCinema applies the signed 16.16 step at GAME.EXE 0044DCA0
+// and stops the retained incoming bars on its first frame at 0044DEE0.
 func (r *NoxRender) FadeOutCinema(barFraction float32, durationFrames int, barColor color.Color) bool {
 	slot := r.allocateFadeSlot_44DF50(FadeOutCinemaKey, durationFrames, 0)
 	if slot == nil {
 		return false
 	}
-	initialBarHeight := barFraction * float32(r.PixBuffer().Rect.Dy())
+	initialBarHeight := int32(barFraction*float32(r.PixBuffer().Rect.Dy())) << 16
 	var (
 		barHeight     = initialBarHeight
-		heightStep    = initialBarHeight / float32(durationFrames)
+		heightStep    = fixedFadeStep_44DC76(initialBarHeight, durationFrames)
 		stoppedFadeIn = false // Original 0044DEE5 reads the one-time flag at PE32 offset 0x10.
 	)
 	slot.drawFrame = func(_ *fadeSlot) {
@@ -164,9 +165,18 @@ func (r *NoxRender) FadeOutCinema(barFraction float32, durationFrames int, barCo
 			stoppedFadeIn = true
 		}
 		barHeight -= heightStep
-		r.drawCinemaBars(int(barHeight), barColor)
+		r.drawCinemaBars(int(barHeight>>16), barColor)
 	}
 	return true
+}
+
+// fixedFadeStep_44DC76 divides the maximum 16.16 value with truncation.
+// The first frame is also defined for a zero-frame Go request.
+func fixedFadeStep_44DC76(maximum int32, durationFrames int) int32 {
+	if duration := int32(durationFrames); duration != 0 {
+		return maximum / duration
+	}
+	return 0
 }
 
 func (r *NoxRender) drawCinemaBars(barHeight int, barColor color.Color) {
@@ -206,14 +216,12 @@ func (r *NoxRender) FadeInScreen(durationFrames int, menuLayer bool, onComplete 
 	}
 
 	slot.onComplete = onComplete
-	var (
-		darkenLevel = float32(0)
-		levelStep   = float32(0xff) / float32(durationFrames)
-	)
+	levelStep := fixedFadeStep_44DC76(0xff<<16, durationFrames)
+	var darkenLevel int32
 	slot.drawFrame = func(_ *fadeSlot) {
-		darkenAmount := int(darkenLevel)
+		darkenAmount := byte(darkenLevel >> 16)
 		pix := r.PixBuffer()
-		r.darkenScreenRect_49D0F0(pix.Rect, darkenAmount)
+		r.darkenScreenRect_49D0F0(pix.Rect, int(darkenAmount))
 		darkenLevel += levelStep
 	}
 	return true
@@ -230,15 +238,13 @@ func (r *NoxRender) FadeOutScreen(durationFrames int, menuLayer bool, onComplete
 		return 0
 	}
 	slot.onComplete = onComplete
-	var (
-		darkenLevel = float32(0xff)
-		levelStep   = float32(0xff) / float32(durationFrames)
-	)
+	levelStep := fixedFadeStep_44DC76(0xff<<16, durationFrames)
+	var fadeProgress int32
 	slot.drawFrame = func(_ *fadeSlot) {
-		darkenAmount := int(darkenLevel)
+		darkenAmount := 0xff - byte(fadeProgress>>16)
 		pix := r.PixBuffer()
-		r.darkenScreenRect_49D0F0(pix.Rect, darkenAmount)
-		darkenLevel -= levelStep
+		r.darkenScreenRect_49D0F0(pix.Rect, int(darkenAmount))
+		fadeProgress += levelStep
 	}
 	r.StopFade(FadeClearScreenKey)
 	return 1

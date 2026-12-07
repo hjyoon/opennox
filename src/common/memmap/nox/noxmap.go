@@ -1195,7 +1195,9 @@ var noxMemmap = []struct {
 	{0x5D4594, 2386848, 4, "dword_5d4594_2386848"},                  // 0x81B134
 	{0x5D4594, 2386852, 4, "dword_5d4594_2386852"},                  // 0x81B138
 	{0x5D4594, 2386860, 4, "nox_script_objGold"},                    // 0x81B140
-	{0x5D4594, 2386872, 4, "nox_script_objTelekinesisHand"},         // 0x81B14C
+	{0x5D4594, 0x81B14C - 0x5D4594, 4, "cinemaHandType_81B14C"},    // 0x81B14C
+	{0x5D4594, 0x81B150 - 0x5D4594, 24, "cinemaWorldEffectTypes_81B150"}, // 0x81B150
+	{0x5D4594, 0x81B168 - 0x5D4594, 4, "cinemaPixieMissileType_81B168"},  // 0x81B168
 	{0x5D4594, 2386916, 4, "pendingOwnershipAllocator_81B178"},          // 0x81B178
 	{0x5D4594, 2386920, 4, "pendingOwnershipHead_81B17C"},                  // 0x81B17C
 	{0x5D4594, 2386924, 4, "nox_monsterBin_head_2386924"},           // 0x81B180

@@ -137,6 +137,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinCastSpellObjectLocation:   castScriptSpellObjectToLocation_514FC0,
 	asm.BuiltinCastSpellLocationObject:   castScriptSpellLocationToObject_515060,
 	asm.BuiltinCastSpellLocationLocation: castScriptSpellLocationToLocation_515130,
+	asm.BuiltinWideScreen:                setClassicCinemaMode_515240,
 
 	asm.BuiltinGetElevatorStatus: readScriptElevatorState_5154A0,
 	asm.BuiltinJournalEntry:      addScriptJournalEntry_5154E0,

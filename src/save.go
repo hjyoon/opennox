@@ -516,7 +516,7 @@ func loadCoopGame(name string) bool {
 	s.setCurrentMapFilename_409D70(mapName + ".map")
 	soloSaveMapPath_75132C = datapath.Save(common.SaveTmp, mapName, mapName+".map")
 	s.SwitchMap(mapName + ".map")
-	nox_xxx_cliPlayMapIntro_44E0B0(0)
+	noxClient.showBlackScreen_44E0B0(false)
 	if legacy.LoadClientPlayerSave_41A480(path) == 0 {
 		return false
 	}

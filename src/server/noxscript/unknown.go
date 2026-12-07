@@ -105,6 +105,8 @@ func nsObjectHasSubclassBit7_516850(vm VM) int {
 	return 0
 }
 
+// nsStopScreenFades_516C10 invokes GAME.EXE 0044E040, which stops
+// screen fades and clears the blackout. PE32 file offset 0x116C10.
 func nsStopScreenFades_516C10(vm VM) int {
 	vm.NoxScript().Unknownc4()
 	return 0

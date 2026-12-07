@@ -196,7 +196,10 @@ type WindowListSelection struct {
 
 func (*WindowListSelection) EventCode() int { return gui.EventListSelection }
 func (ev *WindowListSelection) EventArgsC() (uintptr, uintptr) {
-	return uintptr(unsafe.Pointer(ev.List.C())), ev.RowIndex
+	return uintptr(ev.EventArg1Pointer()), ev.RowIndex
+}
+func (ev *WindowListSelection) EventArg1Pointer() unsafe.Pointer {
+	return ev.List.C()
 }
 
 var _ gui.WindowEvent = &WindowListGetItemText{}

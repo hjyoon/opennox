@@ -34,7 +34,8 @@ const (
 	EventListAddText             = 0x400D // 004A34B8 inserts UTF-16 text.
 	EventListDeleteItem          = 0x400E // 004A33C1 removes a row.
 	EventListClear               = 0x400F // 004A332F clears the list.
-	EventListSelection           = 0x4010 // 004A2EF4 reports the selected row index.
+	EventListSelection           = 0x4010 // 004A2B22 reports the resulting selection, 004A2EF4 reports the toggled row.
+	EventListSecondaryClick      = 0x4011 // 004A2BB2 and 004A2FC8 report the row under a right click.
 	EventListSetInsertIndex      = 0x4012 // 004A36B7 stores the insertion index.
 	EventListSetSelection        = 0x4013 // 004A37E3 sets the selection.
 	EventListGetSelection        = 0x4014 // 004A3990 returns selection state.

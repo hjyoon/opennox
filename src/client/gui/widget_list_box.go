@@ -324,9 +324,9 @@ func scrollListBoxWindow(ptr unsafe.Pointer) *Window {
 	return (*Window)(ptr)
 }
 
-func scrollListBoxNotify(win *Window, code int, eventArg, eventDetail uintptr) {
-	if parent := win.DrawData().Window; parent != nil {
-		parent.DispatchWindowMessage(AsWindowEvent(code, eventArg, eventDetail))
+func scrollListBoxNotifyOwner(win *Window, event WindowEvent) {
+	if owner := win.DrawData().Window; owner != nil {
+		owner.DispatchWindowMessage(event)
 	}
 }
 
@@ -392,20 +392,22 @@ func scrollListBoxToggleSelection(d *ScrollListBoxData, win *Window, ind int) {
 	}
 }
 
-func scrollListBoxIndexAt(win *Window, pos image.Point) int {
-	d := scrollListBoxData(win)
-	if d == nil {
-		return -1
-	}
-	top := win.GlobalPos().Y + scrollListBoxTitleHeight(win)
-	rel := pos.Y - top + int(d.ScrollOffset)
-	if rel < int(d.ScrollOffset) || rel >= int(d.ScrollOffset)+int(d.ViewportHeight) {
-		return -1
-	}
+// scrollListBoxRowAtY_4A2A9E uses the cumulative row bottoms tested by the
+// four click paths at 004A2A9E, 004A2B6A, 004A2E75 and 004A2F79. The list's
+// input dispatcher supplies the screen Y word even for a released drag.
+func scrollListBoxRowAtY_4A2A9E(win *Window, d *ScrollListBoxData, screenY uint16) int {
+	rowsTop := int32(win.GlobalPos().Y + scrollListBoxTitleHeight(win))
+	scrollOffset := int32(int16(d.ScrollOffset))
+	contentY := int32(screenY) - rowsTop + scrollOffset
+	lastVisibleY := scrollOffset + int32(int16(d.ViewportHeight))
 	items := scrollListBoxItems(d)
-	for i := 0; i < int(d.ItemCount); i++ {
-		if rel < int(items[i].ContentBottom) {
-			return i
+	for row := range min(int(d.ItemCount), len(items)) {
+		bottom := int32(items[row].ContentBottom)
+		if bottom > contentY {
+			return row
+		}
+		if bottom > lastVisibleY {
+			break
 		}
 	}
 	return -1
@@ -508,7 +510,7 @@ func scrollListBoxAddLine(win *Window, str string, colorArg int) bool {
 			return false
 		}
 		ind = min(ind, len(items)-1)
-		scrollListBoxNotify(win, EventListTrimFirstRows, 1, 0)
+		scrollListBoxNotifyOwner(win, AsWindowEvent(EventListTrimFirstRows, 1, 0))
 		copy(items[ind+1:], items[ind:len(items)-1])
 	} else {
 		copy(items[ind+1:int(d.ItemCount)+1], items[ind:int(d.ItemCount)])
@@ -607,7 +609,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		return RawEventResp(0)
 	case WindowFocus:
 		win.DrawData().SetStateFlags(0x2, bool(e))
-		scrollListBoxNotify(win, EventControlFocusChanged, eventArg, uintptr(win.ID()))
+		scrollListBoxNotifyOwner(win, AsWindowEvent(EventControlFocusChanged, eventArg, uintptr(win.ID())))
 		return RawEventResp(1)
 	case *StaticTextSetText:
 		win.DrawData().SetText(e.Str)
@@ -749,7 +751,7 @@ func scrollListBoxMoveSelection(win *Window, delta int) {
 	case ind > previous && bottom > offset+int(d.ViewportHeight):
 		scrollListBoxScrollLines(win, 1)
 	}
-	scrollListBoxNotify(win, EventListSelection, uintptr(unsafe.Pointer(win)), uintptr(ind))
+	scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventListSelection, win.C(), uintptr(ind)))
 }
 
 func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
@@ -767,13 +769,23 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 			if textOnly {
 				return RawEventResp(1)
 			}
-			ind := scrollListBoxIndexAt(win, e.Pos)
-			scrollListBoxToggleSelection(d, win, ind)
-			scrollListBoxNotify(win, EventListSelection, uintptr(unsafe.Pointer(win)), uintptr(ind))
+			row := scrollListBoxRowAtY_4A2A9E(win, d, uint16(e.Pos.Y))
+			scrollListBoxToggleSelection(d, win, row)
+			if d.MultiSelect == 0 {
+				row = scrollListBoxSelection(win)
+			}
+			scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventListSelection, win.C(), uintptr(row)))
+			return RawEventResp(1)
+		case input.NOX_MOUSE_RIGHT_DRAG_END, input.NOX_MOUSE_RIGHT_UP:
+			if textOnly {
+				return RawEventResp(0)
+			}
+			row := scrollListBoxRowAtY_4A2A9E(win, d, uint16(e.Pos.Y))
+			scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventListSecondaryClick, win.C(), uintptr(row)))
 			return RawEventResp(1)
 		case input.NOX_MOUSE_LEFT_PRESSED:
-			if win.DrawData().Style.Has(StyleTabStop) {
-				scrollListBoxNotify(win, EventControlHeld, uintptr(unsafe.Pointer(win)), 0)
+			if win.DrawData().Style.Has(StyleMouseTrack) {
+				scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventControlHeld, win.C(), 0))
 			}
 			return RawEventResp(1)
 		case input.NOX_MOUSE_WHEEL_UP, input.NOX_MOUSE_WHEEL_DOWN:

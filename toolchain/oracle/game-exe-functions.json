@@ -7063,6 +7063,27 @@
       "purpose": "the exact PE32 single-selection listbox field93 callback, its mouse and keyboard dispatch tables, and alignment through the shared scroll helper"
     },
     {
+      "name": "selectSingleListBoxRowAtPointer_4A2A52",
+      "address": "0x004A2A52",
+      "size": 218,
+      "sha256": "0173e4cb8859261b36f11198f880a3d527defdae36abad575cf32af5d8d5e282",
+      "purpose": "Uses the packed mouse Y word, title height, viewport and cumulative row boundaries to update the single selection. Sends the selection after applying the required-selection flag. PE32 file offset 0x0A2A52."
+    },
+    {
+      "name": "sendSingleListBoxSecondaryClick_4A2B2C",
+      "address": "0x004A2B2C",
+      "size": 158,
+      "sha256": "5c151154eb8170b55afec399d925404cddd95f530acb42d9a3c798c5741eb111",
+      "purpose": "Reports the row from the same pointer hit test in 0x4011. Leaves the current single selection intact. PE32 file offset 0x0A2B2C."
+    },
+    {
+      "name": "sendSingleListBoxHeld_4A2BCA",
+      "address": "0x004A2BCA",
+      "size": 28,
+      "sha256": "50c5222f77aaf6a55ad88ba11ff621c44f6fc0eae9919039fff8c0867d179f76",
+      "purpose": "Tests the mouse tracking draw-style bit before sending 0x4000 with the list window and a zero detail word. PE32 file offset 0x0A2BCA."
+    },
+    {
       "name": "nox_xxx_wndListBox_4A2D10",
       "address": "0x004A2D10",
       "size": 208,
@@ -7075,6 +7096,27 @@
       "size": 688,
       "sha256": "846a694e268770cc1e4408e5e7c9940df4f383b5eb94c2117b4126ff99f5a583",
       "purpose": "the exact PE32 multi-selection listbox field93 callback, its mouse and keyboard dispatch tables, and alignment through the selected-index removal helper"
+    },
+    {
+      "name": "toggleMultipleListBoxRowsAtPointer_4A2E33",
+      "address": "0x004A2E33",
+      "size": 260,
+      "sha256": "7b598af9fdb6651f1f843d2a11feb40c5be2c4491e18f9b1adb548e5d4883ae5",
+      "purpose": "Adds or removes the row from the ordered selection array. Sends the hit row in 0x4010 after updating the selection. PE32 file offset 0x0A2E33."
+    },
+    {
+      "name": "sendMultipleListBoxSecondaryClick_4A2F37",
+      "address": "0x004A2F37",
+      "size": 164,
+      "sha256": "4509bd7e6b3a251d1deb25591469e789f0f7de2c067a3d02069d53e13fd4f4a4",
+      "purpose": "Sends the hit row, or a negative one for a miss, to the draw owner using 0x4011. PE32 file offset 0x0A2F37."
+    },
+    {
+      "name": "sendMultipleListBoxHeld_4A302F",
+      "address": "0x004A302F",
+      "size": 28,
+      "sha256": "3892a7bfddbdf7b61c2887a8b589310a3527dd0ed9dc922cb39baffc637e19b2",
+      "purpose": "Sends a held-button message for mouse tracking list windows through the shared draw owner dispatch. PE32 file offset 0x0A302F."
     },
     {
       "name": "sub_4A3090_listbox_selected_index_remove",

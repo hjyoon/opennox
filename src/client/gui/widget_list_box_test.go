@@ -14,11 +14,11 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 	g := New(nil)
 	defer g.alloc.Free()
 
-	var selected int
+	var listInput WindowEvent
 	parent := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 300, 200, func(_ *Window, e WindowEvent) WindowEventResp {
-		if e.EventCode() == 0x4010 {
-			_, a2 := e.EventArgsC()
-			selected = int(a2)
+		switch e.EventCode() {
+		case EventListSelection, EventListSecondaryClick, EventControlHeld:
+			listInput = e
 		}
 		return RawEventResp(1)
 	})
@@ -38,10 +38,28 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 		t.Fatalf("listbox counts = (%d, %d), want (2, 22)", d.ItemCount, d.ContentHeight)
 	}
 
-	scrollListBoxProc(win, &WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: image.Pt(15, 25)})
-	if selected != 0 || scrollListBoxSelection(win) != 0 {
-		t.Fatalf("selection = (%d, %d), want (0, 0)", selected, scrollListBoxSelection(win))
+	checkMouse := func(state input.MouseStateCode, screenY, code, detail, selected int) {
+		t.Helper()
+		listInput = nil
+		if !EventRespBool(win.DispatchInputEvent(&WindowMouseState{State: state, Pos: image.Pt(15, screenY)})) {
+			t.Fatalf("mouse state %d was not handled", state)
+		}
+		if listInput == nil || listInput.EventCode() != code {
+			t.Fatalf("mouse state %d sent %v, want event %#x", state, listInput, code)
+		}
+		arg1, arg2 := listInput.EventArgsC()
+		if windowEventArg1Pointer(listInput, arg1) != win.C() || int(arg2) != detail || scrollListBoxSelection(win) != selected {
+			t.Fatalf("event %#x sent (%#x, %d), selection=%d, want (%p, %d), selection=%d",
+				code, arg1, int(arg2), scrollListBoxSelection(win), win.C(), detail, selected)
+		}
 	}
+	checkMouse(input.NOX_MOUSE_LEFT_UP, 25, EventListSelection, 0, 0)
+	checkMouse(input.NOX_MOUSE_RIGHT_DRAG_END, 35, EventListSecondaryClick, 1, 0)
+	d.RequireSelection = 1
+	checkMouse(input.NOX_MOUSE_LEFT_UP, 80, EventListSelection, 0, 0)
+	d.RequireSelection = 0
+	checkMouse(input.NOX_MOUSE_LEFT_DRAG_END, 19, EventListSelection, -1, -1)
+	checkMouse(input.NOX_MOUSE_LEFT_PRESSED, 25, EventControlHeld, 0, -1)
 	win.DispatchWindowMessage(AsWindowEvent(0x4013, 1, 0))
 	if got := EventRespInt(win.DispatchWindowMessage(AsWindowEvent(0x4014, 0, 0))); got != 1 {
 		t.Fatalf("programmatic selection = %d, want 1", got)

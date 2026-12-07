@@ -245,12 +245,10 @@ func TestRandomReachablePoint4ED970SuccessOrderSpillAndOutputIdentity(t *testing
 		return w
 	}
 
-	randomSpill := float32(0.25 + 0x1p-40)
-	cosineInput := randomReachablePointAdd64_4ED970(
-		float64(randomSpill),
-		float64(randomReachablePointAngleStep4ED970),
-	)
-	sineInput := float64(float32(cosineInput))
+	// The cosine reads the unspilled sum. The 004ED9D3 store rounds that
+	// sum toward zero before it is loaded as the sine argument.
+	const cosineInput = 0x1.11463bp+1
+	const sineInput = 0x1.11463ap+1
 	want := []string{
 		"radius:41000000",
 		"center-arg:center",

@@ -28,7 +28,6 @@ func init() {
 	Register(asm.BuiltinDelete, deleteScriptObject_5128B0)
 	Register(asm.BuiltinFrozen, setScriptObjectFrozen_516920)
 	Register(asm.BuiltinPickup, nsPickup)
-	Register(asm.BuiltinDrop, nsDrop)
 	Register(asm.BuiltinGoBackHome, nsReturn)
 	Register(asm.BuiltinCreatureIdle, idleScriptObject_515800)
 	Register(asm.BuiltinWander, wanderScriptObject_512910)
@@ -228,17 +227,6 @@ func nsPickup(s VM) int {
 	picker := s.PopObjectNS()
 	if picker != nil {
 		s.PushBool(picker.Pickup(item))
-	} else {
-		s.PushBool(false)
-	}
-	return 0
-}
-
-func nsDrop(s VM) int {
-	item := s.PopObjectNS()
-	holder := s.PopObjectNS()
-	if holder != nil {
-		s.PushBool(holder.Drop(item))
 	} else {
 		s.PushBool(false)
 	}

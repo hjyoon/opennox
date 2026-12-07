@@ -22183,6 +22183,13 @@
       "purpose": "the fourteen NOP alignment bytes after Coop scripted carry handling"
     },
     {
+      "name": "dropScriptInventoryItem_513C10",
+      "address": "0x00513C10",
+      "size": 79,
+      "sha256": "f22de8affd0ec33fa851a65c6eca908cd90509539dc8fb847d49f45fcbb99e18",
+      "purpose": "Pops the item word, resolves the holder and then the item, and pushes the whole 004ED930 result or zero when either handle is unresolved. PE32 file offset 0x113C10."
+    },
+    {
       "name": "nox_xxx_invForceDropItem_4ED930_call_513C39",
       "address": "0x00513C39",
       "size": 5,
@@ -36729,6 +36736,13 @@
       "size": 4,
       "sha256": "5f3d40d17be133dc33f6793150b4f4bb63d9882254cb8e67a89c694f077ebfbf",
       "purpose": "Classic GetHolder slot 76 points to 00513960. PE32 file offset 0x1C31BC."
+    },
+    {
+      "name": "scriptDropBuiltinPointer_5C31C4",
+      "address": "0x005C31C4",
+      "size": 4,
+      "sha256": "59e7a7911c90f34d198f2109cee9da606b796df5d392440943991af4b6704b89",
+      "purpose": "Classic Drop slot 78 points to 00513C10. PE32 file offset 0x1C31C4."
     },
     {
       "name": "scriptHasClassBuiltinPointer_5C31C8",

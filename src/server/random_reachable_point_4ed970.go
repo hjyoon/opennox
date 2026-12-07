@@ -45,27 +45,11 @@ type randomReachablePointHooks4ED970[C, O any] struct {
 	storeOutputY  func(O, float32)
 }
 
-// Keep each GAME.EXE x87 arithmetic instruction at an explicit binary64
-// boundary. Nox runs this code with 53-bit precision control, and separate
-// helpers prevent a target compiler from contracting multiply-plus-add into
-// an FMA. Explicit float32 spills model FSTP/FSTS boundaries.
-//
-//go:noinline
-func randomReachablePointAdd64_4ED970(a, b float64) float64 { return a + b }
-
-//go:noinline
-func randomReachablePointSub64_4ED970(a, b float64) float64 { return a - b }
-
-//go:noinline
-func randomReachablePointMul64_4ED970(a, b float64) float64 { return a * b }
-
-//go:noinline
-func randomReachablePointSpill32_4ED970(value float64) float32 { return float32(value) }
-
 // randomReachablePoint4ED970 preserves GAME.EXE 004ED970. The cosine receives
 // the unspilled x87 sum, whereas the next angle and sine receive its binary32
 // spill. Candidate coordinates retain the trigonometric result through the
-// multiply and add before one binary32 destination spill. MapTrace receives
+// multiply and add before one binary32 destination spill. Operations and
+// spills use the gameplay precision-53, toward-zero mode. MapTrace receives
 // the address of the persistent local ray, nil optional outputs, and flag 1;
 // every whole nonzero result succeeds. Each failure performs the radius
 // subtraction and spill, including failure 64. Success copies the trace-live
@@ -73,7 +57,7 @@ func randomReachablePointSpill32_4ED970(value float64) float32 { return float32(
 // exact output handle after X-then-Y stores.
 func randomReachablePoint4ED970[C, O any](hooks randomReachablePointHooks4ED970[C, O]) O {
 	radius := hooks.loadRadiusArg()
-	stepExtended := randomReachablePointMul64_4ED970(
+	stepExtended := objectForceMul53_52DF80(
 		float64(radius),
 		float64(randomReachablePointRadiusStep4ED970),
 	)
@@ -84,8 +68,8 @@ func randomReachablePoint4ED970[C, O any](hooks randomReachablePointHooks4ED970[
 			Y: hooks.loadCenterY(center),
 		},
 	}
-	step := randomReachablePointSpill32_4ED970(stepExtended)
-	angle := randomReachablePointSpill32_4ED970(hooks.randomFloat(
+	step := experienceSpill32TowardZero(stepExtended)
+	angle := experienceSpill32TowardZero(hooks.randomFloat(
 		-randomReachablePointPi4ED970,
 		randomReachablePointPi4ED970,
 		randomReachablePointSource4ED970,
@@ -93,27 +77,27 @@ func randomReachablePoint4ED970[C, O any](hooks randomReachablePointHooks4ED970[
 	))
 
 	for attempt := 0; ; attempt++ {
-		angleExtended := randomReachablePointAdd64_4ED970(
+		angleExtended := objectForceAdd53_52DF80(
 			float64(angle),
 			float64(randomReachablePointAngleStep4ED970),
 		)
-		angle = randomReachablePointSpill32_4ED970(angleExtended)
+		angle = experienceSpill32TowardZero(angleExtended)
 
 		cosine := hooks.cosine(angleExtended)
 		centerX := hooks.loadCenterX(center)
-		ray.Destination.X = randomReachablePointSpill32_4ED970(
-			randomReachablePointAdd64_4ED970(
-				randomReachablePointMul64_4ED970(cosine, float64(radius)),
-				float64(centerX),
+		ray.Destination.X = experienceSpill32TowardZero(
+			objectForceAdd53_52DF80(
+				objectForceMul53_52DF80(cosine, objectForceMemory32_52DF80(radius)),
+				objectForceMemory32_52DF80(centerX),
 			),
 		)
 
 		sine := hooks.sine(float64(angle))
 		centerY := hooks.loadCenterY(center)
-		ray.Destination.Y = randomReachablePointSpill32_4ED970(
-			randomReachablePointAdd64_4ED970(
-				randomReachablePointMul64_4ED970(sine, float64(radius)),
-				float64(centerY),
+		ray.Destination.Y = experienceSpill32TowardZero(
+			objectForceAdd53_52DF80(
+				objectForceMul53_52DF80(sine, objectForceMemory32_52DF80(radius)),
+				objectForceMemory32_52DF80(centerY),
 			),
 		)
 
@@ -126,8 +110,8 @@ func randomReachablePoint4ED970[C, O any](hooks randomReachablePointHooks4ED970[
 			return output
 		}
 
-		radius = randomReachablePointSpill32_4ED970(
-			randomReachablePointSub64_4ED970(float64(radius), float64(step)),
+		radius = experienceSpill32TowardZero(
+			objectForceSub53_52DF80(float64(radius), objectForceMemory32_52DF80(step)),
 		)
 		if attempt+1 >= randomReachablePointAttemptLimit4ED970 {
 			output := hooks.loadOutputArg()

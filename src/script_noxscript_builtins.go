@@ -85,6 +85,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinGetPreviousItem:      readScriptNextInventoryItem_5138E0,
 	asm.BuiltinHasItem:              scriptInventoryContainsItem_513910,
 	asm.BuiltinGetHolder:            readScriptItemHolder_513960,
+	asm.BuiltinDrop:                 dropScriptInventoryItem_513C10,
 	asm.BuiltinHasEnchant:           hasScriptObjectEnchant_513C70,
 	asm.BuiltinEnchantOff:           clearScriptObjectEnchant_513D00,
 	asm.BuiltinRestoreHealth:        restoreScriptObjectHealth_513DF0,

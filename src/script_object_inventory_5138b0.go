@@ -1,6 +1,9 @@
 package opennox
 
-import "github.com/opennox/opennox/v1/server/noxscript"
+import (
+	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server/noxscript"
+)
 
 // readScriptInventoryHead_5138B0 returns the script ID of the item at
 // Object +0x1F8. GAME.EXE PE32 file offset 0x1138B0.
@@ -40,5 +43,20 @@ func readScriptItemHolder_513960(vm noxscript.VM) int {
 		holderID = int32(item.InvHolder.ScriptID())
 	}
 	script.PushI32(holderID)
+	return 0
+}
+
+// dropScriptInventoryItem_513C10 resolves the holder before the item and
+// pushes the full result of 004ED930. GAME.EXE PE32 file offset 0x113C10.
+func dropScriptInventoryItem_513C10(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	itemHandle := int(script.PopI32())
+	holder := script.PopObject()
+	item := script.ScriptToObject(itemHandle)
+	var result int32
+	if holder != nil && item != nil {
+		result = int32(legacy.Nox_xxx_invForceDropItem_4ED930(holder, item))
+	}
+	script.PushI32(result)
 	return 0
 }

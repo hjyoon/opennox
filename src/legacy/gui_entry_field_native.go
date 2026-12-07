@@ -24,8 +24,8 @@ const entryCaretDrawCountOffset_6F7B14 = 0x6F7B14 - 0x5D4594
 var entryFieldIMEWindow *nox_window
 
 //export nox_xxx_wndEditProc_487D70
-func nox_xxx_wndEditProc_487D70(win *nox_window, event C.int, arg1Word, arg2Word C.uintptr_t) C.int {
-	return C.int(nox_xxx_wndEditProc_487D70_go(win, event, arg1Word, arg2Word))
+func nox_xxx_wndEditProc_487D70(win *nox_window, event C.int, eventDataWord, eventValueWord C.uintptr_t) C.int {
+	return C.int(nox_xxx_wndEditProc_487D70_go(win, event, eventDataWord, eventValueWord))
 }
 
 //export nox_gui_newEntryField_488500
@@ -98,9 +98,9 @@ func entryFieldIMEListPE32(data *gui.EntryFieldData) *gui.Window {
 }
 
 //export nox_xxx_wndEditProcPre_488710
-func nox_xxx_wndEditProcPre_488710(native *nox_window, event C.uint, arg1Word, arg2Word C.uintptr_t) C.uintptr_t {
+func nox_xxx_wndEditProcPre_488710(native *nox_window, event C.uint, eventDataWord, eventValueWord C.uintptr_t) C.uintptr_t {
 	if !entryFieldPE32 {
-		return nox_xxx_wndEditProcPre_488710_go(native, event, arg1Word, arg2Word)
+		return nox_xxx_wndEditProcPre_488710_go(native, event, eventDataWord, eventValueWord)
 	}
 	if native == nil {
 		return 0
@@ -120,7 +120,7 @@ func nox_xxx_wndEditProcPre_488710(native *nox_window, event C.uint, arg1Word, a
 			entryFieldIMEWindow = nil
 		}
 	case 23:
-		if arg1Word != 0 {
+		if eventDataWord != 0 {
 			entryFieldIMEWindow = native
 			nox_input_enableTextEdit_5700CA()
 			win.DrawData().SetStateFlags(0x6, true)
@@ -137,13 +137,13 @@ func nox_xxx_wndEditProcPre_488710(native *nox_window, event C.uint, arg1Word, a
 			}
 		}
 		if owner := win.DrawData().Window; owner != nil {
-			owner.DispatchWindowMessage(gui.AsWindowEvent(gui.EventControlFocusChanged, uintptr(arg1Word), uintptr(win.ID())))
+			owner.DispatchWindowMessage(gui.AsWindowEvent(gui.EventControlFocusChanged, uintptr(eventDataWord), uintptr(win.ID())))
 		}
 		return 1
 	case gui.EventEntryGetData:
 		return C.uintptr_t(uintptr(win.WidgetData))
 	case gui.EventEntrySetText:
-		gui.ReplaceEntryFieldText_4887EC(win, (*uint16)(unsafe.Pointer(uintptr(arg1Word))))
+		gui.ReplaceEntryFieldText_4887EC(win, (*uint16)(unsafe.Pointer(uintptr(eventDataWord))))
 	}
 	return 0
 }

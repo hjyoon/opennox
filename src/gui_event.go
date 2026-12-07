@@ -55,10 +55,10 @@ func init() {
 			RowIndex: rowIndexWord,
 		}
 	})
-	gui.RegisterWindowEvent(&WindowListGetItemText{}, func(rowIndexWord, arg2Word uintptr) gui.WindowEvent {
+	gui.RegisterWindowEvent(&WindowListGetItemText{}, func(rowIndexWord, forwardedWord uintptr) gui.WindowEvent {
 		return &WindowListGetItemText{
 			RowIndex: int(rowIndexWord),
-			Arg2Word: arg2Word,
+			Arg2Word: forwardedWord,
 		}
 	})
 	gui.RegisterWindowPointerEvent(&WindowListSetItemText{}, func(textPtr unsafe.Pointer, rowIndexWord uintptr) gui.WindowEvent {
@@ -70,16 +70,16 @@ func init() {
 			cstr:     cstr,
 		}
 	})
-	gui.RegisterWindowPointerEvent(&WindowListSetScrollUpButton{}, func(buttonPtr unsafe.Pointer, arg2Word uintptr) gui.WindowEvent {
+	gui.RegisterWindowPointerEvent(&WindowListSetScrollUpButton{}, func(buttonPtr unsafe.Pointer, forwardedWord uintptr) gui.WindowEvent {
 		return &WindowListSetScrollUpButton{
 			Button:   legacy.AsWindowP(buttonPtr),
-			Arg2Word: arg2Word,
+			Arg2Word: forwardedWord,
 		}
 	})
-	gui.RegisterWindowPointerEvent(&WindowListSetScrollDownButton{}, func(buttonPtr unsafe.Pointer, arg2Word uintptr) gui.WindowEvent {
+	gui.RegisterWindowPointerEvent(&WindowListSetScrollDownButton{}, func(buttonPtr unsafe.Pointer, forwardedWord uintptr) gui.WindowEvent {
 		return &WindowListSetScrollDownButton{
 			Button:   legacy.AsWindowP(buttonPtr),
-			Arg2Word: arg2Word,
+			Arg2Word: forwardedWord,
 		}
 	})
 }

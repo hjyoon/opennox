@@ -114,12 +114,14 @@ func EventRespPtr(r WindowEventResp) unsafe.Pointer {
 
 type WindowEvent interface {
 	EventCode() int
-	EventArgsC() (arg1Word, arg2Word uintptr)
+	// EventArgsC returns the two payload words in the order used by the
+	// GAME.EXE window dispatchers at PE32 file offsets 0x06B490 and 0x06B4C0.
+	EventArgsC() (eventDataWord, eventValueWord uintptr)
 }
 
 var winEventTypes = make(map[int]windowEventDecoder)
 
-type WindowEventTypeFunc func(arg1Word, arg2Word uintptr) WindowEvent
+type WindowEventTypeFunc func(eventDataWord, eventValueWord uintptr) WindowEvent
 
 type windowEventDecoder struct {
 	words   WindowEventTypeFunc
@@ -134,8 +136,8 @@ func RegisterWindowEvent(typ WindowEvent, fnc WindowEventTypeFunc) {
 // in its first argument slot.
 func RegisterWindowPointerEvent(typ WindowEvent, decode func(unsafe.Pointer, uintptr) WindowEvent) {
 	registerWindowEvent(typ, windowEventDecoder{
-		words: func(arg1Word, arg2Word uintptr) WindowEvent {
-			return decode(alloc.PointerFromNativeWord(arg1Word), arg2Word)
+		words: func(eventDataWord, eventValueWord uintptr) WindowEvent {
+			return decode(alloc.PointerFromNativeWord(eventDataWord), eventValueWord)
 		},
 		pointer: decode,
 	})
@@ -150,15 +152,15 @@ func registerWindowEvent(typ WindowEvent, decoder windowEventDecoder) {
 }
 
 // AsWindowPointerEvent carries a Go caller's pointer through event dispatch.
-func AsWindowPointerEvent(ev int, arg1Ptr unsafe.Pointer, arg2Word uintptr) WindowEvent {
+func AsWindowPointerEvent(ev int, eventDataPointer unsafe.Pointer, eventValueWord uintptr) WindowEvent {
 	decoder := winEventTypes[ev]
 	if decoder.pointer != nil {
-		return decoder.pointer(arg1Ptr, arg2Word)
+		return decoder.pointer(eventDataPointer, eventValueWord)
 	}
 	if decoder.words != nil {
-		return decoder.words(uintptr(arg1Ptr), arg2Word)
+		return decoder.words(uintptr(eventDataPointer), eventValueWord)
 	}
-	return &windowPointerEvent{event: ev, pointer: arg1Ptr, word: arg2Word}
+	return &windowPointerEvent{event: ev, pointer: eventDataPointer, word: eventValueWord}
 }
 
 type windowPointerEvent struct {
@@ -180,28 +182,28 @@ func windowEventArg1Pointer(ev WindowEvent, word uintptr) unsafe.Pointer {
 	return alloc.PointerFromNativeWord(word)
 }
 
-func AsWindowEvent(ev int, arg1Word, arg2Word uintptr) WindowEvent {
+func AsWindowEvent(ev int, eventDataWord, eventValueWord uintptr) WindowEvent {
 	if fnc := winEventTypes[ev].words; fnc != nil {
-		return fnc(arg1Word, arg2Word)
+		return fnc(eventDataWord, eventValueWord)
 	}
 	if (ev >= int(input.NOX_MOUSE_LEFT_DOWN) && ev <= int(input.NOX_MOUSE_MIDDLE_PRESSED)) ||
 		ev == int(input.NOX_MOUSE_WHEEL_UP) || ev == int(input.NOX_MOUSE_WHEEL_DOWN) {
-		if arg2Word != 0 {
+		if eventValueWord != 0 {
 			panic("unexpected event")
 		}
-		sx := uint16(arg1Word >> 0)
-		sy := uint16(arg1Word >> 16)
+		sx := uint16(eventDataWord >> 0)
+		sy := uint16(eventDataWord >> 16)
 		pos := image.Point{X: int(sx), Y: int(sy)}
 		return &WindowMouseState{State: input.MouseStateCode(ev), Pos: pos}
 	}
 	switch ev {
 	case EventMouseEnter, EventMouseLeave:
-		sx := uint16(arg1Word >> 0)
-		sy := uint16(arg1Word >> 16)
+		sx := uint16(eventDataWord >> 0)
+		sy := uint16(eventDataWord >> 16)
 		pos := image.Point{X: int(sx), Y: int(sy)}
 		return &WindowMouseEnterLeave{Event: ev, Pos: pos}
 	}
-	return &RawEvent{Event: ev, Arg1: arg1Word, Arg2: arg2Word}
+	return &RawEvent{Event: ev, Arg1: eventDataWord, Arg2: eventValueWord}
 }
 
 var _ WindowEvent = &RawEvent{}

@@ -46,8 +46,8 @@ func sub_4B5700(container *nox_window, background, disabled, enabled, selected, 
 }
 
 //export nox_xxx_wndButtonProc_4A7F50
-func nox_xxx_wndButtonProc_4A7F50(win *nox_window, event, arg1Word, arg2Word C.int) C.int {
-	return C.int(gui.EventRespInt(gui.HandleButtonInput_4A7F50(asWindow(win), gui.AsWindowEvent(int(event), uintptr(arg1Word), uintptr(arg2Word)))))
+func nox_xxx_wndButtonProc_4A7F50(win *nox_window, event, eventDataWord, eventValueWord C.int) C.int {
+	return C.int(gui.EventRespInt(gui.HandleButtonInput_4A7F50(asWindow(win), gui.AsWindowEvent(int(event), uintptr(eventDataWord), uintptr(eventValueWord)))))
 }
 
 //export nox_xxx_wndButtonDrawNoImg_4A81D0
@@ -72,13 +72,13 @@ func guiEventRespC(resp gui.WindowEventResp) C.uintptr_t {
 }
 
 //export nox_xxx_wndListboxProc_4A28E0_go
-func nox_xxx_wndListboxProc_4A28E0_go(win *nox_window, event C.int, arg1Word, arg2Word C.uintptr_t) C.uintptr_t {
-	return guiEventRespC(gui.ScrollListBoxProc(asWindow(win), gui.AsWindowEvent(int(event), uintptr(arg1Word), uintptr(arg2Word))))
+func nox_xxx_wndListboxProc_4A28E0_go(win *nox_window, event C.int, eventDataWord, eventValueWord C.uintptr_t) C.uintptr_t {
+	return guiEventRespC(gui.ScrollListBoxProc(asWindow(win), gui.AsWindowEvent(int(event), uintptr(eventDataWord), uintptr(eventValueWord))))
 }
 
 //export nox_xxx_wndListboxProcPre_4A30D0_go
-func nox_xxx_wndListboxProcPre_4A30D0_go(win *nox_window, event C.int, arg1Word, arg2Word C.uintptr_t) C.uintptr_t {
-	return guiEventRespC(gui.ScrollListBoxProcPre(asWindow(win), gui.AsWindowEvent(int(event), uintptr(arg1Word), uintptr(arg2Word))))
+func nox_xxx_wndListboxProcPre_4A30D0_go(win *nox_window, event C.int, eventDataWord, eventValueWord C.uintptr_t) C.uintptr_t {
+	return guiEventRespC(gui.ScrollListBoxProcPre(asWindow(win), gui.AsWindowEvent(int(event), uintptr(eventDataWord), uintptr(eventValueWord))))
 }
 
 //export nox_xxx_wndListboxInit_4A3C00_go
@@ -87,13 +87,13 @@ func nox_xxx_wndListboxInit_4A3C00_go(win *nox_window) {
 }
 
 //export nox_xxx_wndEditProc_487D70_go
-func nox_xxx_wndEditProc_487D70_go(win *nox_window, event C.int, arg1Word, arg2Word C.uintptr_t) C.uintptr_t {
-	return guiEventRespC(gui.EntryFieldProc(asWindow(win), gui.AsWindowEvent(int(event), uintptr(arg1Word), uintptr(arg2Word))))
+func nox_xxx_wndEditProc_487D70_go(win *nox_window, event C.int, eventDataWord, eventValueWord C.uintptr_t) C.uintptr_t {
+	return guiEventRespC(gui.EntryFieldProc(asWindow(win), gui.AsWindowEvent(int(event), uintptr(eventDataWord), uintptr(eventValueWord))))
 }
 
 //export nox_xxx_wndEditProcPre_488710_go
-func nox_xxx_wndEditProcPre_488710_go(win *nox_window, event C.uint, arg1Word, arg2Word C.uintptr_t) C.uintptr_t {
-	return guiEventRespC(gui.EntryFieldProcPre(asWindow(win), gui.AsWindowEvent(int(event), uintptr(arg1Word), uintptr(arg2Word))))
+func nox_xxx_wndEditProcPre_488710_go(win *nox_window, event C.uint, eventDataWord, eventValueWord C.uintptr_t) C.uintptr_t {
+	return guiEventRespC(gui.EntryFieldProcPre(asWindow(win), gui.AsWindowEvent(int(event), uintptr(eventDataWord), uintptr(eventValueWord))))
 }
 
 //export nox_xxx_wndEditDraw_488160_go

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"fmt"
+	"image"
 	"math"
 	"testing"
 
@@ -100,6 +101,33 @@ func runClassicMapTargetBuiltin(t *testing.T, s *Server, functionName, query str
 		return 0
 	}
 	return vm.PopU32()
+}
+
+func TestClassicScriptWallUsesSignedDWORDGridTranslation(t *testing.T) {
+	world := newClassicMapTargetTestServer(t)
+	if world.Walls.InitHigh() == 0 {
+		t.Fatal("initialize wall grid")
+	}
+	t.Cleanup(world.Walls.Free)
+	if world.Walls.CreateAtGrid(image.Pt(11, 13)) == nil {
+		t.Fatal("create test wall")
+	}
+	const wallHandle = 11<<16 | 13
+	for _, test := range []struct {
+		name string
+		x, y uint32
+		want uint32
+	}{
+		{name: "plain", x: 11, y: 13, want: wallHandle},
+		{name: "whole-cell%9%23%0", x: 10, y: 13, want: wallHandle},
+		// Original 00511ED4 wraps both axes before the signed division by 23.
+		{name: "wrapped%9%23%-5", x: 0xe9bd37b1, y: 0x7a6f4df7, want: wallHandle},
+		{name: "untranslated", x: 0xe9bd37b1, y: 0x7a6f4df7},
+	} {
+		if got := runClassicMapTargetBuiltin(t, world, test.name, "", asm.BuiltinWall, 1, test.x, test.y); got != test.want {
+			t.Errorf("%s Wall(%#x, %#x) = %#x, want %#x", test.name, test.x, test.y, got, test.want)
+		}
+	}
 }
 
 func TestClassicMapTargetLookup514800(t *testing.T) {

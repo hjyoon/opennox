@@ -11,7 +11,7 @@ import (
 func init() {
 	Register(asm.BuiltinNoWallSound, setScriptWallSoundSuppression_516960)
 
-	Register(asm.BuiltinWall, nsGetWall)
+	Register(asm.BuiltinWall, lookupScriptWall_511EB0)
 	Register(asm.BuiltinWallOpen, openScriptWall_511F50)
 	Register(asm.BuiltinWallClose, closeScriptWall_512040)
 	Register(asm.BuiltinWallToggle, toggleScriptWall_512130)
@@ -39,13 +39,17 @@ func setScriptWallSoundSuppression_516960(vm VM) int {
 	return 0
 }
 
-func nsGetWall(s VM) int {
-	p := s.PopPoint()
-	if dp := s.DPos(); dp != (image.Point{}) {
-		p.X = (common.GridStep*p.X + dp.X) / common.GridStep
-		p.Y = (common.GridStep*p.Y + dp.Y) / common.GridStep
+// lookupScriptWall_511EB0 uses the qualifier DWORDs at 009795D8 and
+// 009795DC. Each axis wraps before signed division by the grid step.
+// GAME.EXE PE32 file offset 0x111EB0.
+func lookupScriptWall_511EB0(vm VM) int {
+	grid := vm.PopPoint()
+	if offset := vm.DPos(); offset != (image.Point{}) {
+		const gridStep = int32(common.GridStep)
+		grid.X = int((gridStep*int32(grid.X) + int32(offset.X)) / gridStep)
+		grid.Y = int((gridStep*int32(grid.Y) + int32(offset.Y)) / gridStep)
 	}
-	s.PushHandleNS(s.NoxScript().Wall(p.X, p.Y))
+	vm.PushHandleNS(vm.NoxScript().Wall(grid.X, grid.Y))
 	return 0
 }
 

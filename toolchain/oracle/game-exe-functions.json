@@ -224,6 +224,13 @@
       "purpose": "the exact two NOP bytes separating secret-wall ID lookup from wall-grid lookup at 00410580"
     },
     {
+      "name": "lookupWallAtEvenGridCell_410580",
+      "address": "0x00410580",
+      "size": 96,
+      "sha256": "5057a268995143383d3a143792923b1fd3420be4717b7183a96d8542eb58a812",
+      "purpose": "Selects the matching even-grid wall in the original bucket chain, excluding doors and broken wall tiles. PE32 file offset 0x010580."
+    },
+    {
       "name": "EachMapWall_410640",
       "address": "0x00410640",
       "size": 48,
@@ -21518,6 +21525,13 @@
       "purpose": "Cache the Mover type index, release the current scripts and activators, and clear the three campaign pickup words."
     },
     {
+      "name": "lookupScriptWall_511EB0",
+      "address": "0x00511EB0",
+      "size": 149,
+      "sha256": "b54627e9587626efe7d473c9ecc8cecd79575266889ce46b7d454d30ac3b45f6",
+      "purpose": "Pops Y then X. If either qualifier offset is nonzero, scales each coordinate by 23 and adds its offset with signed DWORD wrap before division by 23. Returns the packed resolved cell or zero. PE32 file offset 0x111EB0."
+    },
+    {
       "name": "openScriptWall_511F50",
       "address": "0x00511F50",
       "size": 44,
@@ -36428,6 +36442,13 @@
       "size": 116,
       "sha256": "b630886ae700f22ac3e46850ae9e33982bb41fb4d963ef06e2bd0f7d9a61cacd",
       "purpose": "Pointers to the 29 names scanned by 005142A4 through 005142D0, with original indices 0x57 through 0x73. PE32 file offset 0x1C1594."
+    },
+    {
+      "name": "scriptWallBuiltinPointer_5C308C",
+      "address": "0x005C308C",
+      "size": 4,
+      "sha256": "2920bf4aad2ef67aadfd80a0161af512c4b3a800ece8cca0e5e18f20f99b7f2e",
+      "purpose": "Classic Wall slot 0 points to 00511EB0. PE32 file offset 0x1C308C."
     },
     {
       "name": "scriptWallOpenBuiltinPointer_5C3090",

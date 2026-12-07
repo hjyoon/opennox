@@ -6,6 +6,7 @@ import (
 
 	"github.com/opennox/libs/types"
 
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
@@ -56,6 +57,24 @@ func directionFromGameplayVector_509ED0(vector types.Pointf) Dir16 {
 func SinCosDir(d byte) (cos, sin float32) { // 194136, 194140
 	v := sincosDirTable[d]
 	return v[0], v[1]
+}
+
+// directionVectorComponent_5B6658 reads one binary32 component at the
+// original scaled DWORD address. GAME.EXE PE32 file offset 0x1B6658.
+func directionVectorComponent_5B6658(index int32) float32 {
+	if index >= 0 && index < int32(2*len(sincosDirTable)) {
+		return sincosDirTable[index/2][index&1]
+	}
+	// Saved direction -1 reads the two DWORDs immediately before the table.
+	if index == -2 {
+		return math.Float32frombits(0x00000010)
+	}
+	if index == -1 {
+		return 0
+	}
+	address := uint32(0x005B6658) + uint32(index)*4
+	blob, offset := memmap.RelativeAddr(uintptr(address))
+	return memmap.Float32(blob, offset)
 }
 
 func DoorSize(dir byte) image.Point {

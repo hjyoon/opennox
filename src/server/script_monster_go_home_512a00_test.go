@@ -16,11 +16,11 @@ func TestScriptMonsterGoHome512A00BuildsNativeActionStack(t *testing.T) {
 	s := unitIdleTestServer515820(t)
 	unit := monsterActionTestObject50A910(t)
 	unit.serverHandle = s.handle
-	unit.WorldPosition = types.Ptf(100.5, -20.25)
+	unit.WorldPosition = types.Ptf(1000, 500)
 	update := unit.UpdateDataMonster()
 	update.AIStackIndex = 0
 	update.AIStack[0] = AIStackItem{Action: uint32(ai.ACTION_WAIT)}
-	update.HomeDirection = 32
+	update.HomeDirection = 1
 	update.HomePosition = types.Pointf{
 		X: math.Float32frombits(0x7fa12345),
 		Y: math.Float32frombits(0x80000000),
@@ -38,9 +38,8 @@ func TestScriptMonsterGoHome512A00BuildsNativeActionStack(t *testing.T) {
 	if report.Type() != ai.ACTION_REPORT || report.Args != [4]uintptr{uintptr(ai.ACTION_MOVE_TO_HOME), 0, 0, 0} {
 		t.Fatalf("report = %#v, want ACTION_REPORT with MOVE_TO_HOME argument", report)
 	}
-	cos, sin := SinCosDir(byte(update.HomeDirection))
-	wantFaceX := math.Float32bits(float32(float64(cos)*10.0 + float64(unit.WorldPosition.X)))
-	wantFaceY := math.Float32bits(float32(float64(sin)*10.0 + float64(unit.WorldPosition.Y)))
+	// Captured from the FSTP stores at GAME.EXE 00512A75 and 00512A8E.
+	const wantFaceX, wantFaceY = 0x447c7fce, 0x43fa1f69
 	if face.Type() != ai.ACTION_FACE_LOCATION || face.ArgU32(0) != wantFaceX || face.ArgU32(1) != wantFaceY ||
 		face.Args[2] != 0 || face.Args[3] != 0 {
 		t.Fatalf("face = %#v, want location bits (%#x, %#x)", face, wantFaceX, wantFaceY)

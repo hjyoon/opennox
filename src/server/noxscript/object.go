@@ -27,7 +27,7 @@ func init() {
 	Register(asm.BuiltinLookAtDirection, lookScriptObjectInDirection_512560)
 	Register(asm.BuiltinDelete, deleteScriptObject_5128B0)
 	Register(asm.BuiltinFrozen, setScriptObjectFrozen_516920)
-	Register(asm.BuiltinGoBackHome, nsReturn)
+	Register(asm.BuiltinGoBackHome, returnScriptMonsterHome_512A00)
 	Register(asm.BuiltinCreatureIdle, idleScriptObject_515800)
 	Register(asm.BuiltinWander, wanderScriptObject_512910)
 	Register(asm.BuiltinCreatureHunt, huntScriptObject_515780)
@@ -222,9 +222,11 @@ func setScriptObjectFrozen_516920(vm VM) int {
 	return 0
 }
 
-func nsReturn(s VM) int {
-	if obj := s.PopObjectNS(); obj != nil {
-		obj.Return()
+// returnScriptMonsterHome_512A00 resolves the actor before its action stack
+// is replaced. GAME.EXE PE32 file offset 0x112A00.
+func returnScriptMonsterHome_512A00(vm VM) int {
+	if monster := vm.PopObjectNS(); monster != nil {
+		monster.Return()
 	}
 	return 0
 }

@@ -51,7 +51,7 @@ func monsterGuardDirection546010(direction uint32) types.Pointf {
 	// The original LEA wraps in DWORD arithmetic, before addressing the
 	// table. Preserve the raw DWORD for the later FACE_ANGLE payload.
 	index := int32(direction*8) / 4
-	return types.Ptf(monsterConfusedDirectionFloat545140(index), monsterConfusedDirectionFloat545140(index+1))
+	return types.Ptf(directionVectorComponent_5B6658(index), directionVectorComponent_5B6658(index+1))
 }
 
 func monsterGuardTargetDirection546010(unit, target *Object, nearest bool) types.Pointf {

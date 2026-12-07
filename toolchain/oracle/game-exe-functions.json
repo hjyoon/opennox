@@ -21945,6 +21945,20 @@
       "purpose": "the sole stored absolute monster-roam callback entrypoint in the Wander server script registration path"
     },
     {
+      "name": "returnScriptMonsterHome_512A00",
+      "address": "0x00512A00",
+      "size": 190,
+      "sha256": "e489623fa34ce3527541b49de7cf22a02bbb660a9e16fcf20f95ef7e13da2601",
+      "purpose": "Resolves the object handle, guards monster/dead status, and replaces the stack with REPORT, FACE_LOCATION, and MOVE_TO_HOME using the saved home direction and raw home position. PE32 file offset 0x112A00."
+    },
+    {
+      "name": "homeFacingCoordinate_512A65",
+      "address": "0x00512A65",
+      "size": 44,
+      "sha256": "9e50b0ecb621ee3d5c0a5f4fcb8f9d18d15f64c8d91a77f1c1c7343903962c77",
+      "purpose": "Reads two binary32 components through the saved scaled DWORD, multiplies each by ten at 00583518, adds the live position under gameplay PC53, and spills each action argument toward zero. PE32 file offset 0x112A65."
+    },
+    {
       "name": "nsStopScript_512C10",
       "address": "0x00512C10",
       "size": 6,
@@ -36792,6 +36806,13 @@
       "size": 4,
       "sha256": "8b8e711c46c29508532a5c27d39ca40b30fd9563ef21b65747217418a590e252",
       "purpose": "Classic builtin slot 30 points to 00512990. PE32 file offset 0x1C3104."
+    },
+    {
+      "name": "classicGoBackHomeSlot_005C3110",
+      "address": "0x005C3110",
+      "size": 4,
+      "sha256": "e44e35a5ecd315a5931e4f9c969ad893f23ff440638bcfa716a660de6a7452cc",
+      "purpose": "Classic builtin slot 33, the entry pointer for GoBackHome at 00512A00. PE32 file offset 0x1C3110."
     },
     {
       "name": "scriptBuiltinStopScript_5C3124",

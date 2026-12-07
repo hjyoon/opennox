@@ -6,7 +6,6 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 )
 
@@ -56,33 +55,17 @@ func monsterActionConfused545140(unit *Object, hooks monsterActionConfusedHooks5
 
 	// Preserve the signed WORD lookup, reload for Y, and original store order.
 	// Each multiply/add uses PC53, then each coordinate spills to binary32.
-	cosine := monsterConfusedDirectionFloat545140(int32(int16(unit.FacingDirection)) * 2)
+	cosine := directionVectorComponent_5B6658(int32(int16(unit.FacingDirection)) * 2)
 	xWide := monsterRandomWalkMul53_545020(float64(cosine), float64(monsterConfusedAttackDistance545140), hooks.Nearest)
 	xWide = monsterRandomWalkAdd53_545020(xWide, objectForceMemory32_52DF80(unit.WorldPosition.X), hooks.Nearest)
 	x := monsterRandomWalkSpill545020(xWide, hooks.Nearest)
 	item.Args[0] = uintptr(math.Float32bits(x))
-	sine := monsterConfusedDirectionFloat545140(int32(int16(unit.FacingDirection))*2 + 1)
+	sine := directionVectorComponent_5B6658(int32(int16(unit.FacingDirection))*2 + 1)
 	yWide := monsterRandomWalkMul53_545020(float64(sine), float64(monsterConfusedAttackDistance545140), hooks.Nearest)
 	yWide = monsterRandomWalkAdd53_545020(yWide, objectForceMemory32_52DF80(unit.WorldPosition.Y), hooks.Nearest)
 	item.Args[2] = 0
 	item.Args[1] = uintptr(math.Float32bits(monsterRandomWalkSpill545020(yWide, hooks.Nearest)))
 	return true
-}
-
-func monsterConfusedDirectionFloat545140(index int32) float32 {
-	if index >= 0 && index < 512 {
-		return sincosDirTable[index/2][index&1]
-	}
-	// Direction -1 addresses the two original DWORDs immediately preceding
-	// the direction table, rather than direction 255. Keep their exact bits
-	// available with the native table, including without legacy blob setup.
-	if index == -2 {
-		return math.Float32frombits(0x00000010)
-	}
-	if index == -1 {
-		return math.Float32frombits(0)
-	}
-	return *(*float32)(memmap.Ptr(uintptr(int64(0x5b6658) + int64(index)*4)))
 }
 
 // MonsterActionConfused545140 binds confused movement to native-width monster

@@ -38,8 +38,8 @@ func (unit *Object) MonsterCheckDodgeablesNative547C50(
 	frame, fps func() uint32,
 ) int {
 	direction := int32(int16(unit.FacingDirection)) * 2
-	sine := monsterConfusedDirectionFloat545140(direction + 1)
-	cosine := monsterConfusedDirectionFloat545140(direction)
+	sine := directionVectorComponent_5B6658(direction + 1)
+	cosine := directionVectorComponent_5B6658(direction)
 	ray := [4]float32{unit.WorldPosition.X, unit.WorldPosition.Y}
 	for attempt := 0; attempt < 5; attempt++ {
 		// FMUL547CA2 reads original object+176: the collision radius,

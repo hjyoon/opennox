@@ -31,9 +31,6 @@ func init() {
 	Register(asm.BuiltinCreatureIdle, idleScriptObject_515800)
 	Register(asm.BuiltinWander, wanderScriptObject_512910)
 	Register(asm.BuiltinCreatureHunt, huntScriptObject_515780)
-	Register(asm.BuiltinChat, nsChat)
-	Register(asm.BuiltinChatTimer, nsChatTimerFrames)
-	Register(asm.BuiltinChatTimerSeconds, nsChatTimerSeconds)
 	Register(asm.BuiltinDestroyChat, nsDestroyChat)
 	Register(asm.BuiltinDestroyEveryChat, nsDestroyEveryChat)
 	Register(asm.BuiltinIsGameBall, nsIsGameBall)
@@ -254,35 +251,6 @@ func wanderScriptObject_512910(vm VM) int {
 func huntScriptObject_515780(vm VM) int {
 	if unit := vm.PopObjectNS(); unit != nil {
 		unit.Hunt()
-	}
-	return 0
-}
-
-func nsChat(s VM) int {
-	msg := s.PopString()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		obj.Chat(msg)
-	}
-	return 0
-}
-
-func nsChatTimerSeconds(s VM) int {
-	sec := s.PopU32()
-	msg := s.PopString()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		obj.ChatTimer(msg, ns4.Seconds(float64(sec)))
-	}
-	return 0
-}
-
-func nsChatTimerFrames(s VM) int {
-	frames := int(s.PopU32())
-	msg := s.PopString()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		obj.ChatTimer(msg, ns4.Frames(frames))
 	}
 	return 0
 }

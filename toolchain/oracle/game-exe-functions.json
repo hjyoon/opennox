@@ -210,11 +210,11 @@
       "purpose": "Zeros the recipient storage cursor at offset 0x800 from the start of the backing store."
     },
     {
-      "name": "lookupClassicScriptPrintString_40F1D0",
+      "name": "lookupClassicScriptText_40F1D0",
       "address": "0x0040F1D0",
       "size": 299,
       "sha256": "a9ea338d916b90de42888d061544104fc8db5c5b64e35978cd5e6df98d9e50cf",
-      "purpose": "Uses the source filename for unqualified labels, compares C strings in the ASCII locale and selects multiple variants with the logic RNG. The missing-label branch jumps to 00980F6A. PE32 file offset 0x00F1D0."
+      "purpose": "Uses the source filename for unqualified labels, compares C strings in the ASCII locale and selects paired text and audio variants with one logic RNG draw. The missing-label branch jumps to 00980F6A. PE32 file offset 0x00F1D0."
     },
     {
       "name": "markBreakableWallBrokenByID_410520",
@@ -2721,6 +2721,13 @@
       "size": 70,
       "sha256": "2390e1e4d6212ac868e697012fdab76132ef54b6775f72587cbeb60c5d269c27",
       "purpose": "Searches the original bucket and returns the type pointer from the matching row. PE32 file offset 0x04D340."
+    },
+    {
+      "name": "queueDialogFile_44D900",
+      "address": "0x0044D900",
+      "size": 48,
+      "sha256": "311ac80b7233d1221cf56608da7a75cb4ac217f71538f312ba06b348208b0db4",
+      "purpose": "Checks the enabled word and filename pointer before retaining the filename and a volume capped at 100. PE32 file offset 0x04D900."
     },
     {
       "name": "sub_44E110",
@@ -22001,6 +22008,13 @@
       "purpose": "Pops the string slot, resolves the message and passes it to the live broadcast path with a zero tag. PE32 file offset 0x112B60."
     },
     {
+      "name": "chatScriptObject_512B90",
+      "address": "0x00512B90",
+      "size": 116,
+      "sha256": "d59f1881214c63987627f9268dc3bf18456f5481ec4cfcbcedaf4e98cefaf9cf",
+      "purpose": "Pops the text slot and resolves the object handle, selects paired text and voice, sends a zero duration word and checks co-op before requesting the voice. PE32 file offset 0x112B90."
+    },
+    {
       "name": "nsStopScript_512C10",
       "address": "0x00512C10",
       "size": 6,
@@ -22566,6 +22580,20 @@
       "size": 148,
       "sha256": "831aff47998ba4a76ed3f17430cc976e8bc72cc4cf070ac69ed3b167ca206e22",
       "purpose": "Appends the current map suffix to the popped narrow string and resolves the first registered group of wall kind. PE32 file offset 0x1149E0."
+    },
+    {
+      "name": "chatScriptObjectSeconds_514A80",
+      "address": "0x00514A80",
+      "size": 132,
+      "sha256": "6c908d0c8926f9ffd9b44138fd8485b08a040756435475b2d93cc85b4f8cfc74",
+      "purpose": "Multiplies the raw seconds DWORD by the tick rate at 0085B3FC before the string lookup, sends the low duration word and checks co-op after queueing the chat. PE32 file offset 0x114A80."
+    },
+    {
+      "name": "chatScriptObjectFrames_514B10",
+      "address": "0x00514B10",
+      "size": 135,
+      "sha256": "bc4b44e010590ea92008cd9c32da1101afcc2ef8e6b58020dc92116bee19a6c8",
+      "purpose": "Passes the low frame word, then checks the selected filename pointer before the co-op voice request. PE32 file offset 0x114B10."
     },
     {
       "name": "storeScriptQuestInteger_514BE0",
@@ -24722,6 +24750,13 @@
       "size": 272,
       "sha256": "73b47672f43eb7e53befeaddcb0afb844b1aedcd9707463c5a13881fc1ea4d39",
       "purpose": "the complete original scripted-chat broadcast through alignment: object netcode, XY position truncation, narrow or UTF16 text, duration, and per-player kind-1 message delivery"
+    },
+    {
+      "name": "encodeClassicChatWords_528B01",
+      "address": "0x00528B01",
+      "size": 63,
+      "sha256": "662c3502cea633ad0151f064149842fd4450b97e9a1c845ddae05f525b50a3de",
+      "purpose": "Encodes the two live position words through the truncating x87 conversion at 00566DCC, copies the duration word and narrows the UTF-16 size to one byte. PE32 file offset 0x128B01."
     },
     {
       "name": "nox_xxx_destroyEveryChat_528D60",
@@ -36892,6 +36927,13 @@
       "purpose": "Classic builtin slot 36, the entry pointer for PrintToAll at 00512B60. PE32 file offset 0x1C311C."
     },
     {
+      "name": "classicChatSlot_005C3120",
+      "address": "0x005C3120",
+      "size": 4,
+      "sha256": "990ed47481d8bb4b6047cde802fcaeee77d0b2c5052d43c03f91f86673d62c4a",
+      "purpose": "Classic builtin slot 37, the entry pointer for Chat at 00512B90. PE32 file offset 0x1C3120."
+    },
+    {
       "name": "scriptBuiltinStopScript_5C3124",
       "address": "0x005C3124",
       "size": 4,
@@ -37359,6 +37401,20 @@
       "size": 4,
       "sha256": "1f219010af47fb6a1810e58d133a81d2d88799e15ae32605bc876b11dcb7073d",
       "purpose": "Classic builtin slot 113 contains the PE32 entry at 005149E0. PE32 file offset 0x1C3250."
+    },
+    {
+      "name": "classicChatTimerSecondsSlot_005C3254",
+      "address": "0x005C3254",
+      "size": 4,
+      "sha256": "c0b51f938617738b96c00760bacfb9aada2412f574131a03aa462b4837b099a5",
+      "purpose": "Classic builtin slot 114, the entry pointer for ChatTimerSeconds at 00514A80. PE32 file offset 0x1C3254."
+    },
+    {
+      "name": "classicChatTimerSlot_005C3258",
+      "address": "0x005C3258",
+      "size": 4,
+      "sha256": "0ed546ddc33760af54fa13794614ee3fff36152a76576244e0fabf48cb8e3dfd",
+      "purpose": "Classic builtin slot 115, the entry pointer for ChatTimer at 00514B10. PE32 file offset 0x1C3258."
     },
     {
       "name": "scriptSetQuestStatusBuiltinPointer_5C3268",
@@ -37851,6 +37907,13 @@
       "purpose": "Source path whose basename prefixes unqualified labels for PrintToAll. PE32 file offset 0x1C3444."
     },
     {
+      "name": "classicChatSourceFile_5C346C",
+      "address": "0x005C346C",
+      "size": 40,
+      "sha256": "9e00d261bd7b53e126b954d5a4dbbbd7c59609acf3f114771be6a7d142b373bc",
+      "purpose": "Source path whose basename prefixes unqualified labels for Chat. PE32 file offset 0x1C346C."
+    },
+    {
       "name": "randomScriptFloatSourceName_5C3494",
       "address": "0x005C3494",
       "size": 40,
@@ -37919,6 +37982,20 @@
       "size": 8,
       "sha256": "cf163588cca964ccf92a24ce86cd5cc8aa9b72b4805107ffb584533775f809e8",
       "purpose": "NUL-terminated MSG_FX_ prefix copied to the effect name buffer before the script name. PE32 file offset 0x1C3564."
+    },
+    {
+      "name": "classicChatTimerSecondsSourceFile_5C356C",
+      "address": "0x005C356C",
+      "size": 40,
+      "sha256": "9e00d261bd7b53e126b954d5a4dbbbd7c59609acf3f114771be6a7d142b373bc",
+      "purpose": "Source path whose basename prefixes unqualified labels for ChatTimerSeconds. PE32 file offset 0x1C356C."
+    },
+    {
+      "name": "classicChatTimerSourceFile_5C3594",
+      "address": "0x005C3594",
+      "size": 40,
+      "sha256": "9e00d261bd7b53e126b954d5a4dbbbd7c59609acf3f114771be6a7d142b373bc",
+      "purpose": "Source path whose basename prefixes unqualified labels for ChatTimer. PE32 file offset 0x1C3594."
     },
     {
       "name": "scriptHalberdUpgradeTypeNames_5C3628",

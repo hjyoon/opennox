@@ -2366,6 +2366,62 @@
       "purpose": "the main-loop prefix setting the x87 rounding-control mask to round toward zero before simulation"
     },
     {
+      "name": "loadFontCatalog_43F1C0",
+      "address": "0x0043F1C0",
+      "size": 274,
+      "sha256": "c79ec1ae14e63f97332891160f7d983b750bf5430cc762c6a3efd7f8f12b4e6b",
+      "purpose": "Initializes text draw state, selects the language's catalog, loads each bitmap filename only once, and publishes the default font. PE32 file offset 0x03F1C0."
+    },
+    {
+      "name": "resetLegacyFontSlots_43F212",
+      "address": "0x0043F212",
+      "size": 18,
+      "sha256": "3cc48887a93c2c7746ed5c85d30df77c69ffb5dd83bc1d4343e309dccee99f65",
+      "purpose": "Clears the loaded bitmap font count and five four-byte asset pointers from 0069BAE4 through 0069BAF4. PE32 file offset 0x03F212."
+    },
+    {
+      "name": "selectFontCatalog_43F224",
+      "address": "0x0043F224",
+      "size": 30,
+      "sha256": "c365abfec0c8edb1cd6fd37a4d6a7f88669f7979c0fb6ca8dc0dd35925919388",
+      "purpose": "Selects the alternate catalog at 0059DFE0 for language 6 or 8 and the standard catalog at 0059DFA0 otherwise. PE32 file offset 0x03F224."
+    },
+    {
+      "name": "freeFontCatalog_43F2E0",
+      "address": "0x0043F2E0",
+      "size": 61,
+      "sha256": "7bc553e372de8d3d8b73813dbd0f48d193a8b294c3101b20b76fefb2cba667b4",
+      "purpose": "Clears the active catalog's font fields and frees each unique loaded bitmap font. PE32 file offset 0x03F2E0."
+    },
+    {
+      "name": "fontLineHeight_43F320",
+      "address": "0x0043F320",
+      "size": 24,
+      "sha256": "107b39622219a4d04a5e631b1a2ac9185177b8318d686d7467c68325a2e2e40a",
+      "purpose": "Reads the font's line height at PE32 record offset 28 after resolving the default font if needed. PE32 file offset 0x03F320."
+    },
+    {
+      "name": "lookupFontCatalogEntry_43F360",
+      "address": "0x0043F360",
+      "size": 78,
+      "sha256": "a026b4a0eee9122218a26b5c2907bb4fc80f1652d85f12fe0b81bf6252e821c7",
+      "purpose": "Searches the five twelve-byte catalog entries by case-insensitive name and returns the font pointer at offset 8. PE32 file offset 0x03F360."
+    },
+    {
+      "name": "loadBitmapFontAsset_43F3B0",
+      "address": "0x0043F3B0",
+      "size": 613,
+      "sha256": "507b6516ec35f33658d6e2f0a360015df8d256c7560d75bc167b6fc4fb94e030",
+      "purpose": "Reads the classic or versioned FNT format, records each owned font in the asset slots, and applies localized spacing. PE32 file offset 0x03F3B0."
+    },
+    {
+      "name": "localizeBitmapFont_43F5A3",
+      "address": "0x0043F5A3",
+      "size": 95,
+      "sha256": "728b92bf56c0153ada7789854eab4e5aa75740faf062da531ea92178a7017d83",
+      "purpose": "Adds one pixel of line height for the alternate catalog, widens the ASCII space for language 8, and sets the ideographic space width for language 6. PE32 file offset 0x03F5A3."
+    },
+    {
       "name": "setTextSmoothingEnabled_43F670",
       "address": "0x0043F670",
       "size": 16,
@@ -35637,6 +35693,20 @@
       "size": 13,
       "sha256": "f535a073930134727704498deefe392c27f7cfec244874ee11901712c51ed4d2",
       "purpose": "NUL-terminated OneShot and Loop names compared by the image animation reader. PE32 file offset 0x19AB60."
+    },
+    {
+      "name": "standardFontCatalog_59DFA0",
+      "address": "0x0059DFA0",
+      "size": 60,
+      "sha256": "8c1c90d4918237191807e24c94f83e07af62609a841c3c853ae623f500501b63",
+      "purpose": "Four named default, large, numbers and small font assets followed by a zero entry. Each entry has three four-byte words. PE32 file offset 0x19DFA0."
+    },
+    {
+      "name": "localizedFontCatalog_59DFE0",
+      "address": "0x0059DFE0",
+      "size": 60,
+      "sha256": "bd6a0b8f24ed9d7981d12b01d51cf5e8e0812926f60424adff2573b04cb2e89e",
+      "purpose": "Catalog for languages 6 and 8 with default.fnt also serving as the large bitmap font. PE32 file offset 0x19DFE0."
     },
     {
       "name": "centerMessageShadowOffsets_5A1548",

@@ -6,7 +6,39 @@ import (
 
 	"github.com/opennox/libs/noxfont"
 	"github.com/opennox/libs/noximage"
+	"golang.org/x/image/font"
 )
+
+const (
+	bitmapFontKorean  = 6
+	bitmapFontChinese = 8
+)
+
+type localizedBitmapFont struct {
+	*noxfont.Font
+	lineHeight int // Original font record offset 28. Glyph height is stored separately at offset 8.
+}
+
+// localizeBitmapFont_43F5A3 applies the language-specific FNT line and space metrics.
+// GAME.EXE PE32 file offset 0x03F5A3.
+func localizeBitmapFont_43F5A3(face *noxfont.Font, language int) font.Face {
+	if language != bitmapFontKorean && language != bitmapFontChinese {
+		return face
+	}
+	space := face.Char16(' ')
+	if language == bitmapFontChinese {
+		if space != nil {
+			space.Rect.Max.X = space.Rect.Min.X + int(uint8(space.Rect.Dx()+1))
+		}
+	} else if fullWidthSpace := face.Char16(0x3000); fullWidthSpace != nil {
+		width := uint8(face.Field0)
+		if space != nil {
+			width = uint8(2 * space.Rect.Dx())
+		}
+		fullWidthSpace.Rect.Max.X = fullWidthSpace.Rect.Min.X + int(width)
+	}
+	return &localizedBitmapFont{Font: face, lineHeight: face.Metrics().CapHeight.Round() + 1}
+}
 
 // drawBitmapText_4407F0 walks the glyphs of a bitmap font.
 // GAME.EXE PE32 file offset 0x0407F0.
@@ -74,7 +106,7 @@ func (r *NoxRender) drawBitmapGlyph_43FE90(glyph *noxfont.Bitmap, origin image.P
 
 func writeBitmapGlyph(pix *noximage.Image16, glyph *noxfont.Bitmap, origin image.Point, visible image.Rectangle, ink uint16) {
 	firstCol := visible.Min.X - origin.X
-	lastCol := firstCol + visible.Dx()
+	lastCol := min(firstCol+visible.Dx(), glyph.Stride*8)
 	for y := visible.Min.Y; y < visible.Max.Y; y++ {
 		maskStart := (y - origin.Y) * glyph.Stride
 		mask := glyph.Pix[maskStart : maskStart+glyph.Stride]

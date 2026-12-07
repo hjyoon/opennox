@@ -153,6 +153,35 @@ func TestBitmapTextMissingGlyphUsesOriginalCopyCounter(t *testing.T) {
 	}
 }
 
+func TestLocalizedBitmapTextSeparatesLineAndGlyphHeight(t *testing.T) {
+	r := NewRender(slog.Default(), nil)
+	for _, tc := range []struct {
+		language, lineHeight, spaceWidth, fullWidthSpaceWidth int
+	}{
+		{0, 2, 4, 0},
+		{bitmapFontKorean, 3, 4, 8},
+		{bitmapFontChinese, 3, 5, 0},
+	} {
+		space := &noxfont.Bitmap{Rect: image.Rect(0, 0, 4, 2), Stride: 1, Pix: []byte{0, 0}}
+		letter := &noxfont.Bitmap{Rect: image.Rect(0, 0, 4, 2), Stride: 1, Pix: []byte{0x80, 0x80}}
+		fullWidthSpace := &noxfont.Bitmap{Rect: image.Rect(0, 0, 0, 2), Stride: 1, Pix: []byte{0, 0}}
+		face := localizeBitmapFont_43F5A3(&noxfont.Font{Ranges: []noxfont.Range{
+			{StartChar: ' ', EndChar: ' ', Glyphs: []*noxfont.Bitmap{space}},
+			{StartChar: 'A', EndChar: 'A', Glyphs: []*noxfont.Bitmap{letter}},
+			{StartChar: '\u3000', EndChar: '\u3000', Glyphs: []*noxfont.Bitmap{fullWidthSpace}},
+		}}, tc.language)
+		if glyphHeight, lineHeight := face.Metrics().CapHeight.Round(), r.FontHeight(face); glyphHeight != 2 || lineHeight != tc.lineHeight {
+			t.Errorf("language %d glyph height=%d, line height=%d, want 2 and %d", tc.language, glyphHeight, lineHeight, tc.lineHeight)
+		}
+		if width, wideWidth := space.Rect.Dx(), fullWidthSpace.Rect.Dx(); width != tc.spaceWidth || wideWidth != tc.fullWidthSpaceWidth {
+			t.Errorf("language %d space widths=%d and %d, want %d and %d", tc.language, width, wideWidth, tc.spaceWidth, tc.fullWidthSpaceWidth)
+		}
+		if got, want := r.GetStringSizeWrapped(face, "A\nA", 0), image.Pt(5, 2*tc.lineHeight); got != want {
+			t.Errorf("language %d two lines measured %v, want %v", tc.language, got, want)
+		}
+	}
+}
+
 func TestDrawStringUsesOriginalTabStops(t *testing.T) {
 	bitmap := &noxfont.Bitmap{Rect: image.Rect(0, 0, 8, 2), Stride: 1, Pix: []byte{0x87, 0x32}}
 	face := &noxfont.Font{Ranges: []noxfont.Range{{StartChar: 'A', EndChar: 'A', Glyphs: []*noxfont.Bitmap{bitmap}}}}

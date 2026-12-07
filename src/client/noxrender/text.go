@@ -24,14 +24,15 @@ import (
 )
 
 type fontFile struct {
-	Name    string
-	File    string
-	FileAlt string
-	Size    int
-	Font    font.Face
-	Ptr     unsafe.Pointer
+	Name    string // Name pointer at PE32 catalog entry offset 0.
+	File    string // Filename pointer at PE32 catalog entry offset 4.
+	FileAlt string // Filename from the alternate catalog at 0059DFE0.
+	Size    int    // OpenType point size.
+	face    font.Face
+	handle  unsafe.Pointer // Opaque counterpart of the font pointer at PE32 catalog entry offset 8.
 }
 
+// GAME.EXE selects the catalog at 0059DFA0 or 0059DFE0 before loading the faces.
 var noxFontFiles = []fontFile{
 	{Name: noxfont.DefaultName, File: noxfont.DefaultFile, Size: 10},
 	{Name: noxfont.LargeName, File: noxfont.LargeFile, FileAlt: noxfont.DefaultFile, Size: 16},
@@ -47,13 +48,18 @@ type RenderFonts struct {
 
 func (r *RenderFonts) Load(lang int) error {
 	faces := make([]font.Face, len(noxFontFiles))
+	bitmapFaces := make(map[string]*localizedBitmapFont)
 	for i := range noxFontFiles {
-		f := &noxFontFiles[i]
-		fname := f.File
-		if (lang == 6 || lang == 8) && f.FileAlt != "" {
-			fname = f.FileAlt
+		entry := &noxFontFiles[i]
+		filename := entry.File
+		if (lang == bitmapFontKorean || lang == bitmapFontChinese) && entry.FileAlt != "" {
+			filename = entry.FileAlt
 		}
-		face, err := loadFont(datapath.Data(fname), f.Size)
+		if loaded := bitmapFaces[filename]; loaded != nil {
+			faces[i] = loaded
+			continue
+		}
+		face, err := loadFont(datapath.Data(filename), entry.Size, lang)
 		if err != nil {
 			for _, loaded := range faces[:i] {
 				loaded.Close()
@@ -61,33 +67,36 @@ func (r *RenderFonts) Load(lang int) error {
 			return fmt.Errorf("cannot load font: %w", err)
 		}
 		faces[i] = face
+		if bitmap, ok := face.(*localizedBitmapFont); ok {
+			bitmapFaces[filename] = bitmap
+		}
 	}
 
 	previous := r.byPtr
-	ptrs := make(map[*fontFile]unsafe.Pointer, len(previous))
+	fontHandles := make(map[*fontFile]unsafe.Pointer, len(previous))
 	r.byName = make(map[string]*fontFile)
 	r.byPtr = make(map[unsafe.Pointer]*fontFile)
 	// Video reset frees the faces, but live GUI windows retain their opaque
 	// FontPtr fields. Rebind those handles to the new faces instead of making
 	// every existing window silently fall back to the default font.
-	for ptr, f := range previous {
-		if handles.IsValid(uintptr(ptr)) {
-			r.byPtr[ptr] = f
-			ptrs[f] = ptr
+	for handle, entry := range previous {
+		if handles.IsValid(uintptr(handle)) {
+			r.byPtr[handle] = entry
+			fontHandles[entry] = handle
 		}
 	}
 	for i := range noxFontFiles {
-		f := &noxFontFiles[i]
-		r.byName[f.Name] = f
-		if f.Font != nil {
-			f.Font.Close()
+		entry := &noxFontFiles[i]
+		r.byName[entry.Name] = entry
+		if entry.face != nil {
+			entry.face.Close()
 		}
-		f.Font = faces[i]
-		f.Ptr = ptrs[f]
-		if f.Ptr == nil {
-			f.Ptr = handles.NewPtr()
+		entry.face = faces[i]
+		entry.handle = fontHandles[entry]
+		if entry.handle == nil {
+			entry.handle = handles.NewPtr()
 		}
-		r.byPtr[f.Ptr] = f
+		r.byPtr[entry.handle] = entry
 	}
 	r.def = r.FontByName(noxfont.DefaultName)
 	return nil
@@ -95,12 +104,12 @@ func (r *RenderFonts) Load(lang int) error {
 
 func (r *RenderFonts) Free() {
 	for i := range noxFontFiles {
-		f := &noxFontFiles[i]
-		if f.Font != nil {
-			f.Font.Close()
-			f.Font = nil
+		entry := &noxFontFiles[i]
+		if entry.face != nil {
+			entry.face.Close()
+			entry.face = nil
 		}
-		f.Ptr = nil
+		entry.handle = nil
 	}
 }
 
@@ -115,18 +124,18 @@ func (r *RenderFonts) FontByName(name string) font.Face {
 		Log.Printf("font not found: %q", name)
 		return nil
 	}
-	return f.Font
+	return f.face
 }
 
-func (r *RenderFonts) AsFont(ptr unsafe.Pointer) font.Face {
-	if ptr == nil {
+func (r *RenderFonts) AsFont(fontHandle unsafe.Pointer) font.Face {
+	if fontHandle == nil {
 		return nil
 	}
-	fnt := r.byPtr[ptr]
-	if fnt == nil {
+	entry := r.byPtr[fontHandle]
+	if entry == nil {
 		return nil
 	}
-	return fnt.Font
+	return entry.face
 }
 
 func (r *RenderFonts) FontPtrByName(name string) unsafe.Pointer {
@@ -136,10 +145,10 @@ func (r *RenderFonts) FontPtrByName(name string) unsafe.Pointer {
 		Log.Printf("font not found: %q", name)
 		return nil
 	}
-	return f.Ptr
+	return f.handle
 }
 
-func loadFont(path string, size int) (font.Face, error) {
+func loadFont(path string, pointSize, language int) (font.Face, error) {
 	f, err := ifs.Open(path + ".ttf")
 	if os.IsNotExist(err) {
 		f, err = ifs.Open(path + ".otf")
@@ -155,7 +164,7 @@ func loadFont(path string, size int) (font.Face, error) {
 			return nil, fmt.Errorf("%s: %w", filepath.Base(f.Name()), err)
 		}
 		face, err := opentype.NewFace(fnt, &opentype.FaceOptions{
-			Size: float64(size), DPI: 72,
+			Size: float64(pointSize), DPI: 72,
 			Hinting: font.HintingNone,
 		})
 		if err != nil {
@@ -172,7 +181,7 @@ func loadFont(path string, size int) (font.Face, error) {
 	if err != nil {
 		return nil, err
 	}
-	return fnt, nil
+	return localizeBitmapFont_43F5A3(fnt, language), nil
 }
 
 type noxRenderText struct {
@@ -244,6 +253,9 @@ func (r *NoxRender) FontHeight(fnt font.Face) int {
 	fnt = r.fontOrDefault(fnt)
 	if fnt == nil {
 		return 0
+	}
+	if bitmap, ok := fnt.(*localizedBitmapFont); ok {
+		return bitmap.lineHeight
 	}
 	return fnt.Metrics().CapHeight.Round()
 }
@@ -323,8 +335,11 @@ func (r *NoxRender) drawString(fnt font.Face, s string, pos image.Point) int {
 	if fnt == nil {
 		return pos.X
 	}
-	if bitmapFont, ok := fnt.(*noxfont.Font); ok {
-		return r.drawBitmapText_4407F0(bitmapFont, s, pos)
+	switch face := fnt.(type) {
+	case *noxfont.Font:
+		return r.drawBitmapText_4407F0(face, s, pos)
+	case *localizedBitmapFont:
+		return r.drawBitmapText_4407F0(face.Font, s, pos)
 	}
 	dy := fnt.Metrics().CapHeight.Round()
 	r.text.face.f = fnt
@@ -392,7 +407,7 @@ func (r *NoxRender) wrappedGlyphAdvance(face font.Face, char rune) (int, bool) {
 // layoutWrappedText_43F840 walks the measurement and draw break points.
 // GAME.EXE PE32 file offsets 0x03F840 and 0x03FAF0.
 func (r *NoxRender) layoutWrappedText_43F840(face font.Face, text string, maxWidth, maxHeight int, drawLine func(string, int)) (image.Point, bool) {
-	lineHeight := face.Metrics().CapHeight.Round()
+	lineHeight := r.FontHeight(face)
 	measureWidth, lineWidth, lineY := 0, 0, 0
 	scanLineStart, drawStart, lastSpace, widthAtLastSpace := 0, 0, -1, 0
 	var previous rune

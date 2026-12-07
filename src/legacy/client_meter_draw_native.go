@@ -30,7 +30,7 @@ func sub_471450(win *C.nox_window, _ *C.nox_window_data) C.int {
 
 //export nox_xxx_guiBottleSlotDrawFn_471A80
 func nox_xxx_guiBottleSlotDrawFn_471A80(win *C.nox_window, _ *C.nox_window_data) C.int {
-	return C.int(drawClientBottle(asWindow(win), nil))
+	return C.int(drawPotionBottleSlot_471A80(asWindow(win), nil))
 }
 
 //export nox_xxx_guiBottleSlotProc_471B90

@@ -5,29 +5,32 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 const (
-	gameConnectionTypes        = 4
-	gameConnectionTypeListID   = 10352
-	gameConnectionTypeAcceptID = 10353
-	gameConnectionTypeSource   = `C:\NoxPost\src\client\Gui\conntype.c`
+	gameConnectionTypeKeysOffset_5AF440 = 0x5AF440 - 0x587000 // PE32 table of four localization key pointers.
+	gameConnectionTypes                 = 4
+	gameConnectionTypeListID            = 10352
+	gameConnectionTypeAcceptID          = 10353
+	gameConnectionTypeSource            = `C:\NoxPost\src\client\Gui\conntype.c`
 )
 
 func gameConnectionTypeText(index int) *uint16 {
-	key := (*byte)(*memmap.PtrPtr(0x587000, 164928+4*uintptr(index)))
+	key := (*byte)(*memmap.PtrPtr(0x587000, gameConnectionTypeKeysOffset_5AF440+4*uintptr(index)))
 	return loadLocalizedString(alloc.GoString(key), gameConnectionTypeSource)
 }
 
-// openGameConnectionType implements the first-time host dialog at 0x49C820.
-func openGameConnectionType() {
-	if gameSetupWindows.connection != nil {
+// openGameConnectionType_49C820 opens the first-time host connection dialog.
+// GAME.EXE PE32 file offset 0x09C820.
+func openGameConnectionType_49C820() {
+	if gameSetupWindows.connectionDialog_7131E8 != nil {
 		return
 	}
-	win := Nox_new_window_from_file("conntype.wnd", gameConnectionTypeEvent)
+	win := Nox_new_window_from_file("conntype.wnd", gameConnectionTypeEvent_49CA60)
 	if win == nil {
 		return
 	}
@@ -37,9 +40,9 @@ func openGameConnectionType() {
 		destroyClientWindow(win)
 		return
 	}
-	storeGUIWindowReference(&gameSetupWindows.connection, win)
+	storeGUIWindowReference(&gameSetupWindows.connectionDialog_7131E8, win)
 	showClientSetupDialog(win)
-	sizeGameConnectionType(win, list, button)
+	sizeGameConnectionType_49C910(win, list, button)
 	display := clientDisplayStorageNative
 	size := win.Size()
 	win.SetPos(image.Pt(int(display.width)/2-size.X/2, int(display.height)/2-size.Y/2))
@@ -53,22 +56,26 @@ func openGameConnectionType() {
 	serverOptionEvent(list, 0x4013, 0, 0)
 }
 
-func sizeGameConnectionType(win, list, button *gui.Window) {
+// sizeGameConnectionType_49C910 fits the connection labels and list caption.
+// GAME.EXE PE32 file offset 0x09C910.
+func sizeGameConnectionType_49C910(win, list, button *gui.Window) {
 	render := GetClient().R2()
 	font := render.GetFonts().AsFont(list.DrawData().FontC())
 	height := 5*(int(render.FontHeight(font))+1) + 2
-	var width int
+	var widestLabel int
 	for i := range gameConnectionTypes {
-		text := alloc.GoString16(gameConnectionTypeText(i))
-		width = max(width, render.GetStringSizeWrapped(font, text, 0).X)
+		size, _ := measureWrappedTextNative_43F840(render, font, gameConnectionTypeText(i), 0, noxrender.TextPlain)
+		widestLabel = max(widestLabel, size.X)
 	}
-	titleWidth := render.GetStringSizeWrapped(font, list.DrawData().Text(), 0).X
-	list.SetSize(image.Pt(max(width+7, titleWidth), height))
+	captionSize, _ := measureWrappedTextNative_43F840(render, font, list.DrawData().TextUTF16(), 0, noxrender.TextPlain)
+	list.SetSize(image.Pt(max(widestLabel+7, captionSize.X), height))
 	win.SetSize(list.Size().Add(image.Pt(80, 80)))
 	button.SetPos(list.End().Add(image.Pt(-button.Size().X, 10)))
 }
 
-func gameConnectionTypeEvent(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+// gameConnectionTypeEvent_49CA60 handles the first-host dialog controls.
+// GAME.EXE PE32 file offset 0x09CA60.
+func gameConnectionTypeEvent_49CA60(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 	if event.EventCode() != 0x4007 {
 		return gui.RawEventResp(1)
 	}
@@ -81,7 +88,7 @@ func handleGameConnectionTypeEvent(control *gui.Window) int {
 		return 1
 	}
 	Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
-	win := gameSetupWindows.connection
+	win := gameSetupWindows.connectionDialog_7131E8
 	if win == nil || control.ID() != gameConnectionTypeAcceptID {
 		return 1
 	}

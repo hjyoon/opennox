@@ -56,11 +56,11 @@ func FinishPlayerMapLoad_4DD180(playerIndex int32) int {
 		resetHiddenQuestRankMode_4D9E70(int(playerIndex))
 	}
 	if playerIndex == server.HostPlayerIndex && noxflags.HasGame(noxflags.GameModeChat) {
-		if gameSetupWindows.connection == nil && gameSetupWindows.help == nil {
+		if gameSetupWindows.connectionDialog_7131E8 == nil && gameSetupWindows.help == nil {
 			if ServerConnectionType_5D53A0() == 0 && usesInternetServerControls() {
-				openGameConnectionType()
+				openGameConnectionType_49C820()
 			}
-			if gameSetupWindows.connection == nil {
+			if gameSetupWindows.connectionDialog_7131E8 == nil {
 				if Get_nox_server_sanctuaryHelp_54276() == 1 {
 					showClientGameHelp()
 				} else if ServerOptionsOpen_459DA0() == 0 {

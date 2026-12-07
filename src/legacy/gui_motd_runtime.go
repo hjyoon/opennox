@@ -15,7 +15,8 @@ import (
 const ClientMOTDRequestedOffset_69E068 = 0x69E068 - 0x5D4594
 
 type gameSetupWindowSlots struct {
-	help, connection *gui.Window
+	help                    *gui.Window
+	connectionDialog_7131E8 *gui.Window // GAME.EXE 0049C834 stores the active connection dialog.
 }
 
 var gameSetupWindows, _ = alloc.New(gameSetupWindowSlots{})
@@ -112,7 +113,7 @@ func ShowClientMOTD_4467F0() {
 	}
 	root, list := motdRoot, motdList
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) && root != nil && list != nil &&
-		root.GetFlags().IsHidden() && HasModalDialog_44A4A0() == 0 && gameSetupWindows.help == nil && gameSetupWindows.connection == nil {
+		root.GetFlags().IsHidden() && HasModalDialog_44A4A0() == 0 && gameSetupWindows.help == nil && gameSetupWindows.connectionDialog_7131E8 == nil {
 		root.ShowModal()
 		if other := root.GUI().ChildByID(4100); other != nil {
 			other.ShowModal()

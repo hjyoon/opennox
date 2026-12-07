@@ -4242,6 +4242,27 @@
       "purpose": "Checks the presence of the rank window and a nonzero view number. PE32 file offset 0x0706A0."
     },
     {
+      "name": "drawPotionBottleSlot_471A80",
+      "address": "0x00471A80",
+      "size": 265,
+      "sha256": "5e22aa2a4b285fbd9ea212c49805d19645c26c9dcd2b1078cd105d117993f454",
+      "purpose": "Draws the selected potion and renders its count and binding text from the original WCHAR buffers. PE32 file offset 0x071A80."
+    },
+    {
+      "name": "drawPotionCount_471AF2",
+      "address": "0x00471AF2",
+      "size": 87,
+      "sha256": "36abdd55ceeae0aa8de140955f785e873fc234fe740416df6de1906d8462c9f5",
+      "purpose": "Formats the zero-extended count as a decimal WCHAR string and places it above the binding label. PE32 file offset 0x071AF2."
+    },
+    {
+      "name": "drawPotionBindingLabel_471B49",
+      "address": "0x00471B49",
+      "size": 54,
+      "sha256": "4abf444b415dfba5650fcd59215ff8385c707b8061c6bb65e1eea2e45951d25d",
+      "purpose": "Renders the packed potion record's binding label from 006DE890 plus the record stride. PE32 file offset 0x071B49."
+    },
+    {
       "name": "zoomInMinimap_4724E0",
       "address": "0x004724E0",
       "size": 31,
@@ -7523,6 +7544,41 @@
       "size": 40,
       "sha256": "fe775c0df9bebd43e3179b0661892ec18beb2d9353705269d2a72c6ae139cdf3",
       "purpose": "Scan the transient list by identity up to its live count at 00712C88. PE32 file offset 0x09C538."
+    },
+    {
+      "name": "openGameConnectionType_49C820",
+      "address": "0x0049C820",
+      "size": 238,
+      "sha256": "f3f4578968c9836e141333859863118c557cd8e02d60708d376ab5a6a54251be",
+      "purpose": "Opens the first-time host connection dialog, centers it, and adds the four connection choices. PE32 file offset 0x09C820."
+    },
+    {
+      "name": "sizeGameConnectionType_49C910",
+      "address": "0x0049C910",
+      "size": 335,
+      "sha256": "876add06d17a327c0ea271a07c34a29a53d0bc31ebab0ba38fb103442d7e011b",
+      "purpose": "Fits the dialog and list to the widest caption and aligns the acceptance button. PE32 file offset 0x09C910."
+    },
+    {
+      "name": "measureGameConnectionTypeLabels_49C950",
+      "address": "0x0049C950",
+      "size": 68,
+      "sha256": "1df36e4643f25eced677cd0cc92d1d79c5855ec5488da53f38424dd123c30bb7",
+      "purpose": "Measures the original WCHAR connection labels in the list control's font. PE32 file offset 0x09C950."
+    },
+    {
+      "name": "measureGameConnectionListCaption_49C994",
+      "address": "0x0049C994",
+      "size": 41,
+      "sha256": "36cd160a03425b01f5d64098db422c03783baa6847d7a68036ecb268f54aeaed",
+      "purpose": "Measures the list caption at window offset 0x6C and compares it with the padded row width. PE32 file offset 0x09C994."
+    },
+    {
+      "name": "gameConnectionTypeEvent_49CA60",
+      "address": "0x0049CA60",
+      "size": 209,
+      "sha256": "aec11afb79e1d77cd0802cb228549ec666d82e5a2c3a8005a4ff5f57e0fe5588",
+      "purpose": "Handles the first-host dialog activation and applies the selected connection type and network update rate. PE32 file offset 0x09CA60."
     },
     {
       "name": "callTextRectSmoothing_49D190",
@@ -36871,6 +36927,13 @@
       "purpose": "Ten eight-byte color entries. The rank renderer uses the first byte of the entry selected by the team material. PE32 file offset 0x1AA8B0."
     },
     {
+      "name": "potionCountFormat_5AB648",
+      "address": "0x005AB648",
+      "size": 6,
+      "sha256": "a9edba2fc4741e8db1282ca45156f8cd7d91ab8ab4b6598a1dabd673c17986e1",
+      "purpose": "WCHAR decimal format used by the potion bottle count. PE32 file offset 0x1AB648."
+    },
+    {
       "name": "minimapZoom_5AB6F0",
       "address": "0x005AB6F0",
       "size": 4,
@@ -37345,6 +37408,20 @@
       "size": 12,
       "sha256": "00fbe8b34293f64f5599cb64745ad5de100a612e25c6649d629630fde2579204",
       "purpose": "the original NUL-terminated effect type lookup name HarpoonRope"
+    },
+    {
+      "name": "gameConnectionTypeKeys_5AF440",
+      "address": "0x005AF440",
+      "size": 16,
+      "sha256": "8107c8b31124e439fc842a7f2a92af2d8cff2f89f9dcfaa4e53e030f507def43",
+      "purpose": "Four packed PE32 pointers to the first-host dialog's localization keys. PE32 file offset 0x1AF440."
+    },
+    {
+      "name": "gameConnectionTypeWindowResource_5AF490",
+      "address": "0x005AF490",
+      "size": 13,
+      "sha256": "fe4446d0ec9c3659dff3e65e8ff87e6b51c17b7d20e58d4a99f0f704499f2c05",
+      "purpose": "Original conntype.wnd resource name. PE32 file offset 0x1AF490."
     },
     {
       "name": "class_initial_spell_rows",

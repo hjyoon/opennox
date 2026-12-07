@@ -9,7 +9,6 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 var clientHealthManaImages [10]*noxrender.Image
@@ -67,7 +66,9 @@ func handleClientTubeEvent(event int) int {
 	}
 }
 
-func drawClientBottle(win *gui.Window, _ *gui.WindowData) int {
+// drawPotionBottleSlot_471A80 draws the potion, count, and binding label.
+// GAME.EXE PE32 file offset 0x071A80.
+func drawPotionBottleSlot_471A80(win *gui.Window, _ *gui.WindowData) int {
 	bottleIndex := uintptr(win.WidgetData)
 	itemTypeOffset := quickHealthItemTypeOffset_6DE898 + quickPotionRecordStride_471BBF*bottleIndex
 	pos := win.GlobalPos()
@@ -82,13 +83,17 @@ func drawClientBottle(win *gui.Window, _ *gui.WindowData) int {
 		}
 		renderer.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
 		count := memmap.Uint16(0x5D4594, itemTypeOffset+quickPotionCountAfterType)
-		text := strconv.FormatUint(uint64(count), 10)
+		var digits [5]byte
+		var countText [len(digits) + 1]uint16
+		for i, digit := range strconv.AppendUint(digits[:0], uint64(count), 10) {
+			countText[i] = uint16(digit)
+		}
 		height := renderer.FontHeight(font)
-		renderer.DrawString(font, text, pos.Add(image.Pt(-2, 10-height)))
+		drawStringNative_43F6E0(renderer, font, &countText[0], pos.Add(image.Pt(-2, 10-height)), noxrender.TextPlain)
 	}
-	label := alloc.GoString16(memmap.PtrUint16(0x5D4594, itemTypeOffset-quickPotionLabelBeforeType))
+	bindingLabel := memmap.PtrUint16(0x5D4594, itemTypeOffset-quickPotionLabelBeforeType)
 	height := renderer.FontHeight(font)
-	renderer.DrawString(font, label, pos.Add(image.Pt(-2, 33-height)))
+	drawStringNative_43F6E0(renderer, font, bindingLabel, pos.Add(image.Pt(-2, 33-height)), noxrender.TextPlain)
 	return 1
 }
 

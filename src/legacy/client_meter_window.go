@@ -46,7 +46,7 @@ func newMeterBottle(root *gui.Window, x int32, index int, tooltip string) {
 	createMeterWindow(root, 8, x, 166, 28, 30, index, clientMeterBottleCallbacks,
 		func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			return gui.RawEventResp(handleClientBottleEvent(win, ev.EventCode()))
-		}, drawClientBottle, tooltip)
+		}, drawPotionBottleSlot_471A80, tooltip)
 }
 
 func newMeterTube(panel *gui.Window, x int32, index int, tooltip string) *gui.Window {

@@ -34,7 +34,7 @@ const roundEndOverlayTextUnits = (roundEndOverlayBackgroundsOffset_69A904 - roun
 // progressOverlayVisible_436550 checks the UI blockers and their trailing frame.
 func progressOverlayVisible_436550() bool {
 	overlayRequested := ServerOptionsOpen_459DA0() != 0 || EscapeMenuVisible_446360() != 0 ||
-		gameSetupWindows.connection != nil || gameSetupWindows.help != nil ||
+		gameSetupWindows.connectionDialog_7131E8 != nil || gameSetupWindows.help != nil ||
 		(motdRoot != nil && !motdRoot.GetFlags().IsHidden()) ||
 		rankViewActive_4706A0() != 0 || Nox_gui_console_flagXxx_451410() != 0
 	frame := gameFrame()

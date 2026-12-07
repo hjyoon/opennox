@@ -75,3 +75,21 @@ func (s textRun) String() string {
 	}
 	return s.text
 }
+
+// TrimLeadingUTF16 removes leading characters until the remaining text fits.
+// Bitmap fonts advance by a WCHAR as in GAME.EXE 004883EA.
+func (r *NoxRender) TrimLeadingUTF16(face font.Face, text []uint16, maxWidth int) ([]uint16, int) {
+	face = r.fontOrDefault(face)
+	text = newUTF16TextRun(text).codeUnits
+	width := r.GetStringSizeWrappedUTF16(face, text, 0, TextPlain).X
+	bitmap := bitmapTextFont(face) != nil
+	for len(text) > 0 && width > maxWidth {
+		size := 1
+		if !bitmap && len(text) >= 2 && utf16.DecodeRune(rune(text[0]), rune(text[1])) != utf8.RuneError {
+			size = 2
+		}
+		text = text[size:]
+		width = r.GetStringSizeWrappedUTF16(face, text, 0, TextPlain).X
+	}
+	return text, width
+}

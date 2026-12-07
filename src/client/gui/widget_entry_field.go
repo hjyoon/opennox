@@ -2,16 +2,15 @@ package gui
 
 import (
 	"image"
-	"strings"
 	"unicode"
 	"unicode/utf16"
-	"unicode/utf8"
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
 	noxcolor "github.com/opennox/libs/color"
 
 	"github.com/opennox/opennox/v1/client/input"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -179,6 +178,10 @@ func EntryFieldProcPre(win *Window, ev WindowEvent) WindowEventResp {
 		return RawEventResp(0)
 	case WindowFocus:
 		win.DrawData().SetStateFlags(0x2, bool(ev))
+		if !bool(ev) && d != nil {
+			d.Text[entryFieldTextBlockUnits] = 0
+			d.TextLengths &= 0xffff
+		}
 		if win.GUI().inp != nil {
 			win.GUI().inp.SetTextInput(bool(ev))
 		}
@@ -303,8 +306,8 @@ func EntryFieldProc(win *Window, ev WindowEvent) WindowEventResp {
 	return RawEventResp(0)
 }
 
-// EntryFieldDraw renders both image-backed and color-backed entry fields using
-// the native Window and WindowData layouts.
+// EntryFieldDraw renders the edit field and its caret from their native buffers.
+// GAME.EXE PE32 file offsets 0x088160 and 0x088870.
 func EntryFieldDraw(win *Window, draw *WindowData) int {
 	g := win.GUI()
 	r := g.Render()
@@ -315,15 +318,16 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 	if d == nil {
 		return 1
 	}
+	d.CharacterInputPending = 0
 	pos, sz := win.GlobalPos(), win.Size()
 	flags := win.GetFlags()
 	if flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
-		defer r.SetTextSmooting(false)
 	}
+	defer r.SetTextSmooting(false)
 	font := draw.Font()
 	fh := r.FontHeight(font)
-	x, y, width := pos.X, pos.Y+(sz.Y-fh)/2, sz.X
+	x, y, width := pos.X, pos.Y+sz.Y/2-fh/2, sz.X
 	imageBacked := flags.Has(StatusImage)
 	if imageBacked {
 		img := draw.BackgroundImage()
@@ -333,19 +337,15 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 		if img != nil {
 			r.DrawImage16(img, pos.Add(draw.ImagePoint()))
 		}
-	} else {
-		y = pos.Y + sz.Y/2 - fh/2
 	}
 
 	textColor := draw.TextColor()
 	r.Data().SetTextColor(textColor)
-	if label := draw.Text(); label != "" {
-		bounds := image.Rect(pos.X+2, y, pos.X+sz.X, y+fh)
-		if !imageBacked {
-			bounds.Max = image.Pt(pos.X+2+sz.X, y)
-		}
-		r.DrawStringWrapped(font, label, bounds)
-		labelSpace := r.GetStringSizeWrapped(font, label, 0).X + 6
+	if caption := draw.text[:alloc.StrLenS(draw.text[:])]; len(caption) != 0 {
+		labelPos := image.Pt(pos.X+2, y)
+		bounds := image.Rectangle{Min: labelPos, Max: labelPos.Add(image.Pt(sz.X, 0))}
+		r.DrawStringWrappedUTF16(font, caption, bounds, noxrender.TextPlain)
+		labelSpace := r.GetStringSizeWrappedUTF16(font, caption, 0, noxrender.TextPlain).X + 6
 		x += labelSpace
 		width -= labelSpace
 	}
@@ -374,45 +374,64 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 		}
 	}
 
+	if draw.TextColorVal == 0x80000000 {
+		return 1
+	}
 	x += 5
-	text := alloc.GoString16(&d.Text[0])
-	focused := g.Focused() == win
-	var composition string
-	if focused && g.inp != nil && (g.inp.Language() == 6 || g.inp.Language() == 8) {
-		composition = g.inp.GetTextEditBuf()
-	}
+	block := d.Text[:entryFieldTextBlockUnits]
+	text := block[:alloc.StrLenS(block)]
+	block = d.Text[entryFieldTextBlockUnits:]
+	composition := block[:alloc.StrLenS(block)]
 	if d.MaskText != 0 {
-		text = strings.Repeat("*", utf8.RuneCountInString(text))
-		composition = strings.Repeat("*", utf8.RuneCountInString(composition))
+		var mask [2 * entryFieldTextBlockUnits]uint16
+		for i := range len(text) + len(composition) {
+			mask[i] = '*'
+		}
+		text, composition = mask[:len(text)], mask[len(text):len(text)+len(composition)]
 	}
-	trimWidth := width - 5
-	if !imageBacked && flags.Has(StatusOneLine) && width >= 10 {
-		trimWidth = width
+	focused := g.Focused() == win
+	livePreview := false
+	if focused && g.inp != nil && (g.inp.Language() == 6 || g.inp.Language() == 8) {
+		preview := []rune(g.inp.GetTextEditBuf())
+		livePreview = len(preview) != 0
+		if d.MaskText != 0 {
+			for i := range preview {
+				preview[i] = '*'
+			}
+		}
+		composition = utf16.Encode(preview)
 	}
-	textWidth := r.GetStringSizeWrapped(font, text, 0).X
-	compositionWidth := r.GetStringSizeWrapped(font, composition, 0).X
-	for text != "" && textWidth+compositionWidth+10 > trimWidth {
-		_, n := utf8.DecodeRuneInString(text)
-		text = text[n:]
-		textWidth = r.GetStringSizeWrapped(font, text, 0).X
+	textWidth := r.GetStringSizeWrappedUTF16(font, text, 0, noxrender.TextPlain).X
+	compositionWidth := r.GetStringSizeWrappedUTF16(font, composition, 0, noxrender.TextPlain).X
+	oneLine := flags.Has(StatusOneLine) && (imageBacked || width >= 10)
+	trimWidth := width
+	if livePreview && (imageBacked || !oneLine) {
+		trimWidth -= 5
 	}
-	for composition != "" && compositionWidth+10 > trimWidth {
-		_, n := utf8.DecodeRuneInString(composition)
-		composition = composition[n:]
-		compositionWidth = r.GetStringSizeWrapped(font, composition, 0).X
+	if (oneLine || livePreview) && textWidth+compositionWidth+10 > trimWidth {
+		text, textWidth = r.TrimLeadingUTF16(font, text, trimWidth-compositionWidth-10)
 	}
-	bounds := image.Rect(x, y, pos.X+sz.X-2, y+fh)
-	r.DrawStringWrapped(font, text, bounds)
-	if composition != "" {
-		// GAME.EXE draws the IME preview in purple after the committed text.
-		bounds.Min.X += textWidth
+	if livePreview && compositionWidth+10 > trimWidth {
+		composition, compositionWidth = r.TrimLeadingUTF16(font, composition, trimWidth-10)
+	}
+	textLimit := 0
+	if imageBacked {
+		textLimit = width
+	}
+	textPos := image.Pt(x, y)
+	textBounds := image.Rectangle{Min: textPos, Max: textPos.Add(image.Pt(textLimit, 0))}
+	r.DrawStringWrappedUTF16(font, text, textBounds, noxrender.TextPlain)
+	if len(composition) != 0 {
 		r.Data().SetTextColor(noxcolor.RGB5551Color(192, 0, 192))
-		r.DrawStringWrapped(font, composition, bounds)
+		r.DrawStringWrappedUTF16(font, composition, textBounds.Add(image.Pt(textWidth, 0)), noxrender.TextPlain)
 		r.Data().SetTextColor(textColor)
 	}
 	if focused {
-		cx := x + textWidth + compositionWidth
-		r.DrawRectFilledOpaque(cx, y, 2, fh, textColor)
+		showCaret := g.entryCaretDrawCount_6F7B14&8 != 0
+		g.entryCaretDrawCount_6F7B14++
+		if showCaret {
+			r.DrawRectFilledOpaque(x+textWidth+compositionWidth, y, 2, fh, textColor)
+		}
 	}
 	return 1
 }

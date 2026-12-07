@@ -19,6 +19,8 @@ import (
 
 const entryFieldPE32 = unsafe.Sizeof(uintptr(0)) == 4
 
+const entryCaretDrawCountOffset_6F7B14 = 0x6F7B14 - 0x5D4594
+
 var entryFieldIMEWindow *nox_window
 
 //export nox_xxx_wndEditProc_487D70
@@ -271,9 +273,9 @@ func drawEntryFieldPE32(win *gui.Window, native *C.nox_window_data, imageBacked 
 	nox_xxx_drawSetTextColor_434390(int32(nox_color_rgb_4344A0(192, 0, 192)))
 	nox_xxx_drawStringWrap_43FAF0(font, composition, x+int32(textWidth)+5, y, width, 0)
 	if win.GUI().Focused() == win {
-		blink := memmap.PtrUint8(0x5D4594, 1193344)
-		on := *blink&8 != 0
-		*blink++
+		caretDrawCount := memmap.PtrUint8(0x5D4594, entryCaretDrawCountOffset_6F7B14)
+		on := *caretDrawCount&8 != 0
+		*caretDrawCount++
 		if on {
 			nox_client_drawSetColor_434460(int32(draw.TextColorVal))
 			nox_client_drawRectFilledOpaque_49CE30(x+int32(textWidth+compositionWidth)+5, y, 2, fontHeight)

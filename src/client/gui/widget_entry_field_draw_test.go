@@ -59,6 +59,37 @@ func TestEntryFieldDrawShowsIMEComposition(t *testing.T) {
 	}
 }
 
+func TestEntryFieldCaretFollowsOriginalDrawCounter(t *testing.T) {
+	r := listBoxTestRender(t)
+	f := newEntryTextFixture(t, 0, EntryFieldData{TextCapacity: 16})
+	f.g.r = r
+	draw := f.win.DrawData()
+	draw.SetFont(r.Fonts.FontPtrByName("default"))
+	draw.SetTextColor(color.White)
+	pix := noximage.NewImage16(r.Data().RenderBounds())
+	r.SetPixBuffer(pix)
+	d := entryFieldData(f.win)
+	y := f.win.Size().Y/2 - r.FontHeight(draw.Font())/2
+	for _, tc := range []struct {
+		count uint8
+		ink   uint16
+	}{
+		{0, 0}, {7, 0}, {8, 0x7fff}, {15, 0x7fff}, {16, 0}, {255, 0x7fff},
+	} {
+		clear(pix.Pix)
+		f.g.entryCaretDrawCount_6F7B14 = tc.count
+		d.CharacterInputPending = 1
+		f.win.Draw()
+		if got := pix.Row(y)[5]; got != tc.ink {
+			t.Errorf("counter %d drew caret %#x, want %#x", tc.count, got, tc.ink)
+		}
+		if f.g.entryCaretDrawCount_6F7B14 != tc.count+1 || d.CharacterInputPending != 0 {
+			t.Errorf("counter %d left caret counter %d and input latch %d",
+				tc.count, f.g.entryCaretDrawCount_6F7B14, d.CharacterInputPending)
+		}
+	}
+}
+
 func TestEntryFieldDrawKeepsCaptionOutsideBox(t *testing.T) {
 	r := listBoxTestRender(t)
 	g := New(r)

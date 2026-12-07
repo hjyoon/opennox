@@ -192,6 +192,7 @@ type GUI struct {
 	LeftButtonWindow            *Window // PE32 0x6D8568. GAME.EXE 0046BCB7 records the target for hold and release.
 	ViewportInset_973F40        int     // Set when the world viewport has margins.
 	ViewportMarginsDirty_973F78 int     // Clear the margins on the next world draw.
+	entryCaretDrawCount_6F7B14  uint8   // GAME.EXE 004884B6 and 00488B10 advance the focused edit caret.
 }
 
 func (g *GUI) SetInput(inp *input.Handler) {

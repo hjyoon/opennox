@@ -5173,11 +5173,46 @@
       "purpose": "the exact PE32 entry-field field93 callback, its keyboard and window-event dispatch tables, and alignment through the next draw callback"
     },
     {
+      "name": "drawColorEntryField_488160",
+      "address": "0x00488160",
+      "size": 917,
+      "sha256": "24509f5ba00a49fec27d487ae1f733d2b74bc3102cf85dfe5d7284b558922400",
+      "purpose": "Positions the caption and color-backed edit region, masks committed code units, trims single-line text, and draws the original blinking caret. PE32 file offset 0x088160."
+    },
+    {
+      "name": "maskEntryFieldCodeUnits_488320",
+      "address": "0x00488320",
+      "size": 65,
+      "sha256": "4cd814f1a66f4ba27653ae70cc7fbed2a4e7bb916ab9a598d7f944155abee54b",
+      "purpose": "Measures the committed text in WCHARs and writes one asterisk per unit before drawing the edit field. PE32 file offset 0x088320."
+    },
+    {
+      "name": "trimEntryFieldLeadingCodeUnit_4883DA",
+      "address": "0x004883DA",
+      "size": 56,
+      "sha256": "a4a24d944a775f8b21ab82f7469e51c03c0bdf69aa65cadcfc9caffe072d79cd",
+      "purpose": "Advances the committed string by two bytes and remeasures until the text widths and ten-pixel padding fit. PE32 file offset 0x0883DA."
+    },
+    {
+      "name": "advanceEntryFieldCaretCounter_4884AC",
+      "address": "0x004884AC",
+      "size": 19,
+      "sha256": "50bcb7017a205516da79280be8cf223fb92b15dc7528830b0b4ef2f79a8b252d",
+      "purpose": "Tests bit three of the focused edit field's counter byte at 006F7B14 before incrementing it. PE32 file offset 0x0884AC."
+    },
+    {
       "name": "nox_gui_newEntryField_488500",
       "address": "0x00488500",
       "size": 528,
       "sha256": "aebc854b77fe1539b558be3845c8d30e277fea39c9a60e63d58c2fdebd758170",
       "purpose": "the exact PE32 entry-field constructor used as the comparison anchor for native-width text input and the Quit dialog"
+    },
+    {
+      "name": "clearEntryFieldCompositionOnBlur_488776",
+      "address": "0x00488776",
+      "size": 14,
+      "sha256": "637d2f770aca39015b5436617c4b2de005aff54c516b737d4b5b29c6f2f3e012",
+      "purpose": "Clears the first WCHAR of the IME composition and its high-word length on focus loss. PE32 file offset 0x088776."
     },
     {
       "name": "getEntryFieldData_4887E6",
@@ -5192,6 +5227,20 @@
       "size": 62,
       "sha256": "3e792ff215b13e6803c41f75347cf02ebdec2d9265f515b0ac4fcb5215a6a6d8",
       "purpose": "Copies at most 255 WCHARs into the committed block for message 401Eh. Terminates the block, writes its 16-bit length, and clears the composition start and length. PE32 file offset 0x0887EC."
+    },
+    {
+      "name": "drawImageEntryField_488870",
+      "address": "0x00488870",
+      "size": 739,
+      "sha256": "ec3f9080dd36898d56a70fc2474ea35ca075f1e71f56527d1257cdce932b9bcc",
+      "purpose": "Positions the image-backed edit control, preserving the font height, remaining text width, wide input buffers and native caret phase. PE32 file offset 0x088870."
+    },
+    {
+      "name": "advanceImageEntryFieldCaretCounter_488B06",
+      "address": "0x00488B06",
+      "size": 19,
+      "sha256": "50bcb7017a205516da79280be8cf223fb92b15dc7528830b0b4ef2f79a8b252d",
+      "purpose": "Updates the same focused edit field counter in the image-backed draw path. PE32 file offset 0x088B06."
     },
     {
       "name": "sub_488B60",

@@ -582,11 +582,15 @@ func TestScrollListBoxResizeRelayoutsAndKeepsControlsWorking(t *testing.T) {
 		t.Fatalf("resized slider track = %d, want 60", got)
 	}
 
-	// Exercise the actual button event path after the relayout.
+	// Exercise the actual button path with a stale slider range.
+	sd.Max, sd.PixelsPerValueBits = 1, 0
 	down.DispatchInputEvent(&WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN})
 	down.DispatchInputEvent(&WindowMouseState{State: input.NOX_MOUSE_LEFT_UP})
 	if got := d.ScrollOffset; got != 12 {
 		t.Fatalf("offset after down button = %d, want 12", got)
+	}
+	if sd.Max != 23 || sd.Value != 11 || sd.PixelsPerValueBits == 0 {
+		t.Fatalf("down button left an incorrect slider range or value: %+v", sd)
 	}
 	up.DispatchInputEvent(&WindowMouseState{State: input.NOX_MOUSE_LEFT_DOWN})
 	up.DispatchInputEvent(&WindowMouseState{State: input.NOX_MOUSE_LEFT_UP})
@@ -822,6 +826,29 @@ func TestScrollListBoxTextWheelReachesBottomOfSingleWrappedItem(t *testing.T) {
 	g.FreeDestroyed()
 	if EventRespBool(slider.DispatchInputEvent(AsWindowEvent(int(input.NOX_MOUSE_WHEEL_UP), 0, 0))) {
 		t.Fatal("the scrollbar still forwards wheel input to the destroyed list")
+	}
+}
+
+func TestScrollListBoxUsesNativeHeightByte(t *testing.T) {
+	g := New(nil)
+	t.Cleanup(g.DestroyAll)
+	for _, textOnly := range []bool{false, true} {
+		list := NewScrollListBoxRaw(g, nil, StatusEnabled, 0, 0, 80, 50,
+			&WindowData{Style: StyleScrollListBox}, &ScrollListBoxData{Capacity: 1, LineHeight: 266})
+		if list == nil {
+			t.Fatal("list creation failed")
+		}
+		wantHeight := uint32(10)
+		if textOnly {
+			SetScrollListBoxTextMode(list)
+			wantHeight = 266
+		}
+		AddScrollListBoxLine(list, "first row")
+		data := scrollListBoxData(list)
+		if data.Items.LineHeight != wantHeight || data.ContentHeight != wantHeight+1 {
+			t.Fatalf("text mode %t gave height %d and content %d, want %d and %d",
+				textOnly, data.Items.LineHeight, data.ContentHeight, wantHeight, wantHeight+1)
+		}
 	}
 }
 

@@ -7130,7 +7130,7 @@
       "address": "0x004A2D10",
       "size": 208,
       "sha256": "033539c74550c81f8b896ffc82a256977bd38b6fc9ba826da76b14f209062d9a",
-      "purpose": "the exact PE32 listbox scroll-position clamp, first-visible-row update, slider-range synchronization, and trailing alignment"
+      "purpose": "Adds the signed row delta to the first visible row and bounds the result against the signed item count. A nonzero final argument writes the viewport and sends the thumb its new value. Both modes refresh the slider range and scale. PE32 file offset 0x0A2D10."
     },
     {
       "name": "refreshListBoxSliderScale_4A2D6E",
@@ -7203,6 +7203,13 @@
       "purpose": "Handles the list box destroy message by freeing the rows, the selection array in multiple-selection mode, and the widget data record in that order. PE32 file offset 0x0A3153."
     },
     {
+      "name": "moveListBoxWithHeldArrow_4A3182",
+      "address": "0x004A3182",
+      "size": 92,
+      "sha256": "d3ec9b292186cf0c705af08f8a2420eaed347f42937f902b6e13aff0233bf221",
+      "purpose": "Checks the upper button first and compares the signed offset or viewport edge before moving one row in response to 0x4000. PE32 file offset 0x0A3182."
+    },
+    {
       "name": "resizeListBoxControls_4A31F2",
       "address": "0x004A31F2",
       "size": 165,
@@ -7215,6 +7222,13 @@
       "size": 39,
       "sha256": "99387ed8792bb574f9491fd9d40eea13254f2287cd44a6a2b3eea5279154b0b7",
       "purpose": "Copies the first 63 UTF-16 units to the caption at window offset 0x6C, pads short captions and adds a terminator without moving the scroll controls. PE32 file offset 0x0A3297."
+    },
+    {
+      "name": "moveListBoxWithActivatedArrow_4A32BE",
+      "address": "0x004A32BE",
+      "size": 92,
+      "sha256": "5c89322a81a2801721ea78f4d3aab3fd28d700ea2b97cd6758e90af3a5878a1b",
+      "purpose": "Uses the same signed bounds and button priority for the 0x4007 activation message. PE32 file offset 0x0A32BE."
     },
     {
       "name": "clearScrollListBoxRows_4A332F",
@@ -7333,7 +7347,7 @@
       "address": "0x004A3A70",
       "size": 78,
       "sha256": "2fd3e5fc7b195af6f053152c1f1ac3dc91a771c6abc7a30d3bf1c53dd28710bc",
-      "purpose": "Adds each row height byte at PE32 item offset 0x208 and one pixel of spacing. Updates the cumulative row bottoms and total content height before aligning the viewport. PE32 file offset 0x0A3A70."
+      "purpose": "Adds each row height byte at PE32 item offset 0x208 and one pixel of spacing. Updates the cumulative row bottoms and content height, then calls 004A2D10 with delta zero and viewport alignment enabled. PE32 file offset 0x0A3A70."
     },
     {
       "name": "nox_xxx_wndListBoxAddLine_4A3AC0",
@@ -7348,6 +7362,20 @@
       "size": 85,
       "sha256": "5a567b929642343fcd5c5291f33db0126b02e99d0344678eaeaf516a5275ff50",
       "purpose": "Writes a space for a null text argument. Copies at most 255 UTF-16 words and removes a trailing newline from the stored text. PE32 file offset 0x0A3B26."
+    },
+    {
+      "name": "storeListBoxSingleLineHeight_4A3BAC",
+      "address": "0x004A3BAC",
+      "size": 7,
+      "sha256": "a80cf753774e6557e81f7bec7e331aa20c286463ad1a65360081f4ab457199f8",
+      "purpose": "Stores the low byte of the measured single-line font height at item offset 0x208. PE32 file offset 0x0A3BAC."
+    },
+    {
+      "name": "storeListBoxWrappedHeight_4A3BDE",
+      "address": "0x004A3BDE",
+      "size": 11,
+      "sha256": "92a4ff2eb6be6c38ed2731e44edbbbb9698b3840476f2f5e2f2bcffa5540e29a",
+      "purpose": "Stores the low byte of the wrapped text height in the same item field. PE32 file offset 0x0A3BDE."
     },
     {
       "name": "nox_xxx_wndListBoxAddLine_4A3AC0_padding",

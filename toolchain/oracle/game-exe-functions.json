@@ -19845,11 +19845,11 @@
       "purpose": "Checks the builtin function pointer against the table entries selected by the count at 005C33F0. PE32 file offset 0x108C70."
     },
     {
-      "name": "musicDispatchWord_508C92",
+      "name": "builtinOffsetTableScanWord_508C92",
       "address": "0x00508C92",
       "size": 7,
       "sha256": "7d7065326462f6b607c2bca51332fd412334c7aa764b9c9398b8d8fa7e1a0396",
-      "purpose": "Advances ECX over the map offset builtin table. The qualified music control paths retain the middle bytes of the final pointer at 005C3408. PE32 file offset 0x108C92."
+      "purpose": "Advances ECX to the end of the five-entry map offset builtin table at 005C3408. The qualified music control packets retain its middle bytes, and the MIGRATE and MONITOR predicates return the full word when a handle is unresolved. PE32 file offset 0x108C92."
     },
     {
       "name": "sub_509120",
@@ -23527,6 +23527,20 @@
       "purpose": "the exact nine NOP alignment bytes separating MakeEnemy from the following function at 00516790"
     },
     {
+      "name": "readScriptMigrateSubclassFlag_516790",
+      "address": "0x00516790",
+      "size": 56,
+      "sha256": "f584f8953d0469b0393c156ece501b93c126148676c8e77aca98eb8a2718ae5f",
+      "purpose": "Resolves one script handle, then pushes the raw Object PE32 +0x0C MIGRATE bit (bit 8) for any object class or the preserved dispatcher DWORD in ECX. PE32 file offset 0x116790."
+    },
+    {
+      "name": "pushMissingMigrateObjectDispatchWord_5167B8",
+      "address": "0x005167B8",
+      "size": 16,
+      "sha256": "81dd4867c92788b14b14abb95cd1093c58633e17b7294a4bb1759efe3395a924",
+      "purpose": "Pushes the original saved ECX word for an unresolved object. It is zero from 00508C16 or 005C3408 from the qualified table scan. PE32 file offset 0x1167B8."
+    },
+    {
       "name": "becomeScriptPet_5167D0",
       "address": "0x005167D0",
       "size": 52,
@@ -23539,6 +23553,20 @@
       "size": 52,
       "sha256": "a5821f6d6256dab4b72d45f3cc1a0522bf19fff2392e41bc563ae0eeae5d4e14",
       "purpose": "Looks up the host slot before resolving the target handle. Calls 004E7B60 to remove monitoring and ownership when both units are present. PE32 file offset 0x116810."
+    },
+    {
+      "name": "readScriptMonitorSubclassFlag_516850",
+      "address": "0x00516850",
+      "size": 57,
+      "sha256": "d846405563c1829017edf01f72223bd45f1525909cd5fb7b8a150ea4c86a99be",
+      "purpose": "Resolves one script handle, then pushes the raw Object PE32 +0x0C MONITOR bit (bit 7) for any object class or the preserved dispatcher DWORD in ECX. PE32 file offset 0x116850."
+    },
+    {
+      "name": "pushMissingMonitorObjectDispatchWord_51687A",
+      "address": "0x0051687A",
+      "size": 15,
+      "sha256": "299d7de18482a9c091fdfdcaa74326060bb109b757a84f9175b7482bf4db4376",
+      "purpose": "Pushes the original saved ECX DWORD when the MONITOR check cannot resolve its script handle. PE32 file offset 0x11687A."
     },
     {
       "name": "replaceScriptHostHalberd_516890",
@@ -38045,6 +38073,20 @@
       "size": 4,
       "sha256": "06c4fbe1420d7622c7f5b4a1ebebb8844821dd89c29b37e57959667e7e530532",
       "purpose": "Classic BecomeEnemy slot 183 points to 00516810. PE32 file offset 0x1C3368."
+    },
+    {
+      "name": "scriptMigrateSubclassBuiltinPointer_5C336C",
+      "address": "0x005C336C",
+      "size": 4,
+      "sha256": "7a5b770fab8586e6154b2cf4a16985387be41110448ce763e2028fe59351bf2a",
+      "purpose": "Classic slot 184 points to 00516790. PE32 file offset 0x1C336C."
+    },
+    {
+      "name": "scriptMonitorSubclassBuiltinPointer_5C3370",
+      "address": "0x005C3370",
+      "size": 4,
+      "sha256": "78c37cdc19469d23da6076604a93e174a9789ac789a4eb57fb1da1d5b256e293",
+      "purpose": "Classic slot 185 points to 00516850. PE32 file offset 0x1C3370."
     },
     {
       "name": "scriptSetHalberdBuiltinPointer_5C3374",

@@ -27,18 +27,21 @@ func hasDialogStartCallbackOperand_54297F(builtin asm.Builtin) bool {
 }
 
 func (s *noxScript) callBuiltinNative(builtinIndex asm.Builtin) error {
-	status, ok := noxscript.CallBuiltin(s, builtinIndex)
-	if !ok {
-		status, ok = s.PanicScriptCall(builtinIndex)
-	}
-	if !ok {
-		status, ok = legacy.CallScriptBuiltin(builtinIndex)
-	}
-	if !ok {
-		if builtinIndex < 0 || int(builtinIndex) >= len(noxScriptBuiltins) {
+	var status int
+	if builtinIndex >= 0 && int(builtinIndex) < len(noxScriptBuiltins) && noxScriptBuiltins[builtinIndex] != nil {
+		status = noxScriptBuiltins[builtinIndex](s)
+	} else {
+		var ok bool
+		status, ok = noxscript.CallBuiltin(s, builtinIndex)
+		if !ok {
+			status, ok = s.PanicScriptCall(builtinIndex)
+		}
+		if !ok {
+			status, ok = legacy.CallScriptBuiltin(builtinIndex)
+		}
+		if !ok {
 			return fmt.Errorf("noxscript: invalid builtin index: %d (%x)", builtinIndex, builtinIndex)
 		}
-		status = noxScriptBuiltins[builtinIndex](s)
 	}
 	switch status {
 	case 0:
@@ -50,6 +53,8 @@ func (s *noxScript) callBuiltinNative(builtinIndex asm.Builtin) error {
 	}
 }
 
+// The classic bytecode VM can override generic NoxScript calls with the
+// original operand stack and return-word behavior.
 var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinWallGroupOpen:        openScriptWallGroup_512010,
 	asm.BuiltinWallGroupClose:       closeScriptWallGroup_512100,
@@ -167,6 +172,8 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinMakeEnemy:            makeScriptObjectEnemy_516760,
 	asm.BuiltinBecomePet:            becomeScriptPet_5167D0,
 	asm.BuiltinBecomeEnemy:          releaseScriptPet_516810,
+	asm.BuiltinUnknownb8:            readScriptMigrateSubclassFlag_516790,
+	asm.BuiltinUnknownb9:            readScriptMonitorSubclassFlag_516850,
 	asm.BuiltinSetHalberd:           replaceScriptHostHalberd_516890,
 	asm.BuiltinDeleteObjectTimer:    scheduleScriptObjectDecay_516A50,
 	asm.BuiltinTrapSpells:           setScriptBomberSpells_516B40,
@@ -179,6 +186,18 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinRaiseZombieGroup:     raiseScriptZombieGroup_516D40,
 	asm.BuiltinChangeScore:          changeScriptPlayerScore_516E30,
 	asm.BuiltinGetScore:             readScriptPlayerScore_516EA0,
+}
+
+// builtinOffsetTableScanWord_508C92 returns the original ECX word for
+// builtins outside the map offset table. Unqualified calls enter with zero
+// at 00508C16. Qualified calls enter with the end of the five-entry table
+// at 005C3408. GAME.EXE PE32 file offset 0x108C92.
+func (s *noxScript) builtinOffsetTableScanWord_508C92() uint32 {
+	const classicBuiltinMapOffsetTableEnd_5C3408 = 0x005C3408
+	if s.NameSuff() != "" {
+		return classicBuiltinMapOffsetTableEnd_5C3408
+	}
+	return 0
 }
 
 // GAME.EXE PE32 file offset 0x112320. The seconds word is multiplied by

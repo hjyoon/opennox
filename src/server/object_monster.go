@@ -408,12 +408,12 @@ type MonsterUpdateData struct {
 	Color                         [6]Color3         // 519, 2076
 	ElectricHitTicks              uint8             // PE32 +0x82E. 004E0E88 sets two ticks for the shock animation selected at 00518A23.
 	ElectricHitPadding            uint8             // PE32 +0x82F. Alignment after the shock timer written at 004E0E88.
-	DialogStartFunc               int32             // 524, 2096
-	DialogEndFunc                 int32             // 525, 2100
-	DialogFlags                   byte              // 526, 2104
-	DialogResult                  byte              // 526, 2105
-	DialogPortraitBuf             [30]byte          // PE32 +0x83A. Inline NUL-terminated portrait name copied by 00514E63.
-	DialogPortraitTailWord        uint32            // PE32 +0x858. Tail of the space before the path traversal table. 004FABE3 can read this word.
+	DialogStartFunc               int32             // PE32 +0x830. Written at GAME.EXE 00548CA7.
+	DialogEndFunc                 int32             // PE32 +0x834. Written at GAME.EXE 00548CB4.
+	DialogFlags                   byte              // PE32 +0x838. Written at GAME.EXE 00548CBA.
+	DialogResult                  byte              // PE32 +0x839. Read at GAME.EXE 00548F56.
+	DialogPortraitBuf             [30]byte          // PE32 +0x83A. First 30 bytes of the portrait copied at 00514E63.
+	DialogPortraitTailWord        uint32            // PE32 +0x858. The low two bytes finish the portrait name before two padding bytes.
 	PathTraversalNetCodes         [8]uint32         // PE32 offset 0x85C.
 	PathTraversalCount            byte              // PE32 offset 0x87C.
 	PathTraversalCountPaddingByte byte              // PE32 +0x87D. Alignment after the byte count written at 0050C3C4.
@@ -470,7 +470,8 @@ func (update *MonsterUpdateData) SetAggression(level float32) {
 }
 
 func (ud *MonsterUpdateData) DialogPortrait() string {
-	return alloc.GoStringS(ud.DialogPortraitBuf[:])
+	name := ud.dialogPortraitName_514E63()
+	return alloc.GoStringS(name[:])
 }
 
 func (ud *MonsterUpdateData) HasAction(act ai.ActionType) bool { // nox_xxx_checkMobAction_50A0D0
@@ -588,7 +589,7 @@ func (obj *Object) ScriptCancelDialog() {
 	ud := obj.UpdateDataMonster()
 	ud.DialogStartFunc = -1
 	ud.DialogEndFunc = -1
-	obj.UnsetXStatus(0x10)
+	obj.UnsetXStatus(objectXStatusScriptDialog_548CC0)
 }
 
 func (obj *Object) ScriptSetDialog(flags DialogFlags, start, end int) {
@@ -605,7 +606,7 @@ func (obj *Object) ScriptSetDialog(flags DialogFlags, start, end int) {
 	ud.DialogStartFunc = int32(start)
 	ud.DialogEndFunc = int32(end)
 	ud.DialogFlags = byte(flags)
-	obj.SetXStatus(0x10)
+	obj.SetXStatus(objectXStatusScriptDialog_548CC0)
 }
 
 type DialogAnswer int

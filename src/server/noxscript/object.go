@@ -35,9 +35,9 @@ func init() {
 	Register(asm.BuiltinIsCrown, nsIsCrown)
 	Register(asm.BuiltinSetDialog, nsSetDialog)
 	Register(asm.BuiltinStartDialog, nsStartDialog)
-	Register(asm.BuiltinGetAnswer, nsGetAnswer)
-	Register(asm.BuiltinCancelDialog, nsCancelDialog)
-	Register(asm.BuiltinStoryPic, nsStoryPic)
+	Register(asm.BuiltinGetAnswer, readScriptDialogAnswer_5163C0)
+	Register(asm.BuiltinCancelDialog, clearScriptObjectDialog_514DF0)
+	Register(asm.BuiltinStoryPic, setScriptDialogPortrait_514E30)
 	Register(asm.BuiltinTellStory, nsTellStory)
 	Register(asm.BuiltinSetCallback, nsSetCallback)
 }
@@ -287,7 +287,9 @@ func nsStartDialog(vm VM) int {
 	return 0
 }
 
-func nsGetAnswer(vm VM) int {
+// readScriptDialogAnswer_5163C0 pushes the zero-extended monster answer byte
+// from 00548F40 or zero for an unresolved object. PE32 file offset 0x1163C0.
+func readScriptDialogAnswer_5163C0(vm VM) int {
 	obj := vm.PopObjectNS()
 	var res int32
 	if obj != nil {
@@ -297,7 +299,9 @@ func nsGetAnswer(vm VM) int {
 	return 0
 }
 
-func nsCancelDialog(vm VM) int {
+// clearScriptObjectDialog_514DF0 clears the monster callbacks and status bit
+// at GAME.EXE 00514E16 through 00514E22. PE32 file offset 0x114DF0.
+func clearScriptObjectDialog_514DF0(vm VM) int {
 	obj := vm.PopObjectNS()
 	if obj != nil {
 		vm.NoxScript().CancelDialog(obj)
@@ -305,7 +309,9 @@ func nsCancelDialog(vm VM) int {
 	return 0
 }
 
-func nsStoryPic(vm VM) int {
+// setScriptDialogPortrait_514E30 copies the script portrait name into
+// MonsterUpdateData at PE32 +0x83A. GAME.EXE PE32 file offset 0x114E30.
+func setScriptDialogPortrait_514E30(vm VM) int {
 	name := vm.PopString()
 	obj := vm.PopObjectNS()
 	if obj != nil {

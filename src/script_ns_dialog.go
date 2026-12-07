@@ -10,6 +10,22 @@ import (
 	"github.com/opennox/opennox/v1/server/noxscript"
 )
 
+// configureScriptObjectDialog_514D90 reads the original case-sensitive
+// dialog type and forwards both callback DWORDs. The setter at 00548C80
+// rejects the sentinel -1. GAME.EXE PE32 file offset 0x114D90.
+func configureScriptObjectDialog_514D90(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	endCallback := script.PopI32()
+	startCallback := script.PopI32()
+	dialogTypeSlot := script.PopU32()
+	monsterHandle := script.PopI32()
+	flags := server.ParseClassicDialogFlags_548F70(script.GetString(dialogTypeSlot))
+	if monster := script.ScriptToObject(int(monsterHandle)); monster != nil {
+		monster.ScriptSetDialog(flags, int(startCallback), int(endCallback))
+	}
+	return 0
+}
+
 // setScriptShopkeeperText_516BE0 resolves the merchant before reading the
 // string slot. The setter at 00548FE0 accepts C strings shorter than the shop
 // text field. GAME.EXE PE32 file offset 0x116BE0.

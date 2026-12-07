@@ -22799,6 +22799,34 @@
       "purpose": "Returns the caller's stored script ID DWORD, or zero when the caller pointer is null. PE32 file offset 0x114D60."
     },
     {
+      "name": "configureScriptObjectDialog_514D90",
+      "address": "0x00514D90",
+      "size": 93,
+      "sha256": "7a38a8857cb2e184da48744b7d1db97178582742d500f06ad49fe73e15b457cc",
+      "purpose": "Pops the end and start callback words before the dialog type string slot and the target handle. Looks up the case-sensitive dialog mode before resolving the target object. PE32 file offset 0x114D90."
+    },
+    {
+      "name": "clearScriptObjectDialog_514DF0",
+      "address": "0x00514DF0",
+      "size": 61,
+      "sha256": "d2091526c012a5c2ce59efccff1b8853346bcd4bc0d68111a04a784e1c9640b4",
+      "purpose": "Resolves the target, clears the PE32 +0x830 and +0x834 monster callback indices to -1, then unsets extended status bit 0x10. PE32 file offset 0x114DF0."
+    },
+    {
+      "name": "setScriptDialogPortrait_514E30",
+      "address": "0x00514E30",
+      "size": 86,
+      "sha256": "0fcebd5d696bda8137ae0cbeed143bc6fcd412b46c4cec91d3971546faf784e9",
+      "purpose": "Pops the portrait string slot and target handle. For a resolved monster, copies its bytes through the C terminator at monster update data PE32 +0x83A. PE32 file offset 0x114E30."
+    },
+    {
+      "name": "setDialogPortraitName_514E63",
+      "address": "0x00514E63",
+      "size": 31,
+      "sha256": "1a35d21424349f4f776c466ce1e68a53c23e43e4bc110b8b6484d7f2664c0d75",
+      "purpose": "Adds the PE32 portrait field offset 0x83A to monster update data and copies the portrait name through its terminator. PE32 file offset 0x114E63."
+    },
+    {
       "name": "castScriptSpellObjectToObject_514F10",
       "address": "0x00514F10",
       "size": 164,
@@ -23462,6 +23490,13 @@
       "size": 239,
       "sha256": "61187ee912578f4bef721253370dc1a04af1b1d6130646152e664a8789f1ec1f",
       "purpose": "Resolves the object, compares case-sensitive names across 128-byte rows and tests the first matching subclass bit at Object +0x0C. An unresolved object yields zero. PE32 file offset 0x1162D0."
+    },
+    {
+      "name": "readScriptDialogAnswer_5163C0",
+      "address": "0x005163C0",
+      "size": 64,
+      "sha256": "da51e49c090bd65c67b990eb87671b875b9b5394eed9105082e1128a547dfc93",
+      "purpose": "Resolves the object and pushes the unsigned answer DWORD or zero for a missing handle. PE32 file offset 0x1163C0."
     },
     {
       "name": "requestScriptMusicTrack_516430",
@@ -28973,6 +29008,13 @@
       "purpose": "dispatch collision hits and treat second value 6 as lava by calling the first object's damage callback with null source, null weapon, damage 2, type 12 before requeueing that object, through the next function boundary"
     },
     {
+      "name": "setMonsterScriptDialog_548C80",
+      "address": "0x00548C80",
+      "size": 74,
+      "sha256": "99c22f82fb39874fc3b90722f11a6b5ef31808894a81438f5368338c8a8432bf",
+      "purpose": "Requires a monster and both callback DWORDs to differ from -1. Writes the dwords at +0x830 and +0x834 and the mode byte +0x838, then sets extended status bit 0x10. PE32 file offset 0x148C80."
+    },
+    {
       "name": "nox_xxx_scriptDialog_548D30",
       "address": "0x00548D30",
       "size": 165,
@@ -28985,6 +29027,27 @@
       "size": 11,
       "sha256": "19f3c2045194c5d2e45451e3dfe6a203b5e240aec5a2400a92cdb425c3331137",
       "purpose": "the exact eleven NOP alignment bytes separating dialog completion from shop-dialog startup at 00548DE0"
+    },
+    {
+      "name": "readDialogPacketPortrait_548E83",
+      "address": "0x00548E83",
+      "size": 62,
+      "sha256": "33f17c82ff87bb1424b15d5ff155f6a5385d8306bbbfc680219f5d0cbb194139",
+      "purpose": "Reads the portrait starting at monster update data +0x83A. The name occupies the 32-byte interval between the sound DWORD and the mode byte in MSG_DIALOG. PE32 file offset 0x148E83."
+    },
+    {
+      "name": "getMonsterScriptDialogAnswer_548F40",
+      "address": "0x00548F40",
+      "size": 34,
+      "sha256": "967c5579e732cf7f183b16b1df3671cb4446a57c682a0cd2e78f35401ada9dbc",
+      "purpose": "Reads the unsigned monster update data answer byte at PE32 +0x839, or returns zero for a nonmonster or missing unit. PE32 file offset 0x148F40."
+    },
+    {
+      "name": "ParseClassicDialogFlags_548F70",
+      "address": "0x00548F70",
+      "size": 101,
+      "sha256": "02467192dcfda1bb297fec1b559a9f56175c509206828bbe9657069af56eaf53",
+      "purpose": "Compares the dialog type as a case-sensitive C string against the four pointer and byte records at 005CD118. Returns mode zero on a miss. PE32 file offset 0x148F70."
     },
     {
       "name": "storeShopkeeperDialogueID_548FE0",
@@ -37788,6 +37851,27 @@
       "purpose": "Classic IsCaller slot 125 points to 00514CF0. PE32 file offset 0x1C3280."
     },
     {
+      "name": "scriptSetDialogBuiltinPointer_5C3284",
+      "address": "0x005C3284",
+      "size": 4,
+      "sha256": "2a04b0a5a6838d0b284d248f1a5c5e0c2870f238588d7ae2c2bf4d07baed07db",
+      "purpose": "Classic slot 126 points to 00514D90. PE32 file offset 0x1C3284."
+    },
+    {
+      "name": "scriptCancelDialogBuiltinPointer_5C3288",
+      "address": "0x005C3288",
+      "size": 4,
+      "sha256": "2bd458aacd03ffb4d25b79ef300f03eb416eceab93c0c6b89055edab9a725586",
+      "purpose": "Classic slot 127 points to 00514DF0. PE32 file offset 0x1C3288."
+    },
+    {
+      "name": "scriptStoryPicBuiltinPointer_5C328C",
+      "address": "0x005C328C",
+      "size": 4,
+      "sha256": "994f7e798378483002c33e6a8c01c34da9df1ec75f7361cdfe77cbf24b84a391",
+      "purpose": "Classic slot 128 points to 00514E30. PE32 file offset 0x1C328C."
+    },
+    {
       "name": "castScriptSpellObjectToObjectBuiltinPointer_5C3298",
       "address": "0x005C3298",
       "size": 4,
@@ -38031,6 +38115,13 @@
       "size": 4,
       "sha256": "9b0e501b7eb4cb8a299e6aad711d295fe65e66cff487e82b9ff4be955e10f4ca",
       "purpose": "Classic ChangeGold slot 170 points to 00516160. PE32 file offset 0x1C3334."
+    },
+    {
+      "name": "scriptGetAnswerBuiltinPointer_5C3338",
+      "address": "0x005C3338",
+      "size": 4,
+      "sha256": "b15299e8ec94768c37acf53950477725d50f124fd92e891ef156765b9e97c255",
+      "purpose": "Classic slot 171 points to 005163C0. PE32 file offset 0x1C3338."
     },
     {
       "name": "scriptGiveXpBuiltinPointer_5C333C",
@@ -40898,6 +40989,20 @@
       "sha256": "d1b4c7a7e5f2eca9e3a18e3975a9e5b95b6858d45767eb05c67e0930b29f6ec0",
       "purpose": "Thirteen-byte actual action16..28 switch map for original5471B0;data only.",
       "executable_section": true
+    },
+    {
+      "name": "dialogTypes_5CD118",
+      "address": "0x005CD118",
+      "size": 40,
+      "sha256": "3e61ea6bf31e7d41505f5cf164cf5e7c05330223771b96c7572cf7bc16c4f458",
+      "purpose": "The four dialog type name pointers and mode bytes, followed by a zero pair. PE32 file offset 0x1CD118."
+    },
+    {
+      "name": "classicDialogTypeStrings_5CD140",
+      "address": "0x005CD140",
+      "size": 36,
+      "sha256": "38871665d6553879aa397d95621e1afbec85d2ec1bf4bbea8d7b9d2ebb62b109",
+      "purpose": "Original NUL-terminated case-sensitive mode strings NORMAL, YESNO, NEXT and YESNONEXT. PE32 file offset 0x1CD140."
     },
     {
       "name": "original_Golem_mass_bytes_and_signed_divisor_5CD264",

@@ -1371,8 +1371,7 @@ func (obj *Object) SetDialogPortrait(name string) {
 	if !obj.Class().Has(object.ClassMonster) {
 		return
 	}
-	ud := obj.UpdateDataMonster()
-	alloc.StrCopy(ud.DialogPortraitBuf[:], name)
+	obj.UpdateDataMonster().setDialogPortraitName_514E63(name)
 }
 
 func (obj *Object) CallInit() {

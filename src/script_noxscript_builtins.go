@@ -129,6 +129,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinIsCaller:             isScriptObjectCaller_514CF0,
 	asm.BuiltinGetTrigger:           readScriptTriggerHandle_514D30,
 	asm.BuiltinGetCaller:            readScriptCallerHandle_514D60,
+	asm.BuiltinSetDialog:            configureScriptObjectDialog_514D90,
 
 	asm.BuiltinCastSpellObjectObject:     castScriptSpellObjectToObject_514F10,
 	asm.BuiltinCastSpellObjectLocation:   castScriptSpellObjectToLocation_514FC0,

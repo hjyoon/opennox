@@ -158,14 +158,11 @@ func newGame3Slider(parent *gui.Window, flags gui.StatusFlags, x, y, width, heig
 	}
 	win.CopyDrawData(draw)
 	createGame3SliderThumb(win, flags|0x100, draw)
-	if values.Max == values.Min {
-		values.Max = values.Min + 1
-	}
-	extent := width - 10
+	extent := width
 	if vertical {
-		extent = height - 10
+		extent = height
 	}
-	values.Scale = float32(float64(extent) / float64(values.Max-values.Min))
+	values.Max, values.Scale = gui.InitialSliderRange_4B4F86(values.Min, values.Max, extent)
 	data, free := alloc.New(game3SliderData{})
 	if data == nil {
 		win.Destroy()

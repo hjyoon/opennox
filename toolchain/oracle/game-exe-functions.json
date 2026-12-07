@@ -7462,6 +7462,20 @@
       "purpose": "Selects the horizontal style first, installs the slider callbacks, creates the thumb and copies the 16-byte scalar state record. PE32 file offset 0x0B4EE0."
     },
     {
+      "name": "initializeSliderRange_4B4F86",
+      "address": "0x004B4F86",
+      "size": 78,
+      "sha256": "05e396b67c7563873c94dc05d022cdb72b4ca5173ff36e4fe85f18dece7f6ca5",
+      "purpose": "Increments the maximum word when it equals the minimum, selects the movement-axis extent and stores its x87 ratio in the caller's packed options. PE32 file offset 0x0B4F86."
+    },
+    {
+      "name": "copySliderOptionsToWidget_4B4FD4",
+      "address": "0x004B4FD4",
+      "size": 37,
+      "sha256": "0ae81a04ef41e8d28ab3a477e8d3df5bd2a90a9fc856649c71f9876d9f60a889",
+      "purpose": "Allocates sixteen bytes, copies all four option words including the caller's value, and assigns the resulting pointer to PE32 Window +0x20. PE32 file offset 0x0B4FD4."
+    },
+    {
       "name": "handleHorizontalSliderMessage_4B5010",
       "address": "0x004B5010",
       "size": 396,

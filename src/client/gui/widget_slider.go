@@ -43,14 +43,15 @@ func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, x, y, width, heigh
 		win.Destroy()
 		return nil
 	}
+	extent := width
+	if sliderVertical(win) {
+		extent = height
+	}
+	maximum, scale := InitialSliderRange_4B4F86(int32(options.Min), int32(options.Max), int32(extent))
+	options.Max = uint32(maximum)
+	options.PixelsPerValueBits = math.Float32bits(scale)
 	state, release := newGUIData(g, SliderData{})
 	*state = *options
-	if state.Max == state.Min {
-		state.Max = state.Min + 1
-	}
-	if int32(state.Value) < int32(state.Min) || int32(state.Value) > int32(state.Max) {
-		state.Value = state.Min
-	}
 	win.WidgetData = unsafe.Pointer(state)
 	win.AddCleanup(func() {
 		if win.WidgetData == unsafe.Pointer(state) {
@@ -58,8 +59,22 @@ func NewSliderRaw(g *GUI, parent *Window, status StatusFlags, x, y, width, heigh
 			release()
 		}
 	})
-	sliderRecalculate(win)
+	if sliderUsesLiveThumbTravel(win) {
+		if int32(state.Value) < int32(state.Min) || int32(state.Value) > int32(state.Max) {
+			state.Value = state.Min
+		}
+		sliderRecalculate(win)
+	}
 	return win
+}
+
+// InitialSliderRange_4B4F86 initializes the upper endpoint and stored ratio.
+// GAME.EXE PE32 file offset 0x0B4F86.
+func InitialSliderRange_4B4F86(minimum, maximum, extent int32) (int32, float32) {
+	if maximum == minimum {
+		maximum++
+	}
+	return maximum, sliderRangeScale_4B514C(extent-10, maximum-minimum)
 }
 
 // CreateSliderThumb_4B5640 initializes the child button with the track colors

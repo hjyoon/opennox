@@ -168,3 +168,23 @@ func TestSliderTrackReleaseUsesOriginalCursorAndThumbPositions(t *testing.T) {
 		t.Fatalf("zero-range release placed the thumb at %v, value %d, notification %d", got, sliderData(slider).Value, notified)
 	}
 }
+
+func TestSliderConstructorWritesInitialRangeAndScale(t *testing.T) {
+	g := New(nil)
+	defer func() {
+		g.DestroyAll()
+		g.alloc.Free()
+	}()
+	options := SliderData{Min: 7, Max: 7, Value: 100}
+	slider := NewSliderRaw(g, nil, StatusEnabled, 0, 0, 112, 113, &WindowData{Style: StyleVertSlider}, &options)
+	if slider == nil || slider.LastChild() == nil {
+		t.Fatal("slider or thumb missing")
+	}
+	want := SliderData{Min: 7, Max: 8, Value: 100, PixelsPerValueBits: math.Float32bits(103)}
+	if options != want || *sliderData(slider) != want {
+		t.Fatalf("initial options %+v and slider %+v, want %+v", options, *sliderData(slider), want)
+	}
+	if got := slider.LastChild().Offs(); got != (image.Point{}) {
+		t.Fatalf("initial thumb at %v, want the track origin", got)
+	}
+}

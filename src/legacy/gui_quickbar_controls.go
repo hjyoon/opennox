@@ -11,7 +11,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func quickbarBookVisible() bool {
@@ -26,7 +25,7 @@ func setQuickbarIcons(win *gui.Window, base, lit string) {
 }
 
 func setQuickbarTooltip(win *gui.Window, key string) {
-	win.DrawData().SetTooltip(GetClient().Cli().Strings(), alloc.GoString16(quickbarLocalizedText(key)))
+	win.DrawData().SetTooltipUTF16(GetClient().Cli().Strings(), quickbarLocalizedText(key))
 }
 
 func handleQuickbarBookButton(event uint32) int32 {

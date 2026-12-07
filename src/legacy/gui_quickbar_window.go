@@ -227,7 +227,7 @@ func createQuickbarTrapTray(x, y, fontHeight int32) {
 	quickbarControlStorage.trapVisible = 0
 
 	label := newQuickbarWindow(root, 1032, 20, -7, 110, fontHeight)
-	setQuickbarDraw(label, quickbarWindowABI.trapLabel, drawQuickbarTrapSet)
+	setQuickbarDraw(label, quickbarWindowABI.trapLabel, drawQuickbarTrapSet_45FAC0)
 	newQuickbarArrow(root, quickbarArrowSpec{
 		x: 15, y: 12, width: 10, height: 14, iconX: -55, iconY: -32,
 		image: "QuickBarTrapTrayUpLit", tooltip: "ToolTipPrevTrap", id: 3,
@@ -277,7 +277,7 @@ func createQuickbarLeft(x, y int32, warrior bool) {
 	storeGUIWindowReference(&quickbarControlStorage.title, title)
 	title.DrawData().BgImageHnd = Nox_xxx_gLoadImg("QuickBarTitle").C()
 	label := newQuickbarWindow(title, 8, 115, 6, 101, 14)
-	setQuickbarDraw(label, quickbarWindowABI.spellLabel, drawQuickbarSpellSet)
+	setQuickbarDraw(label, quickbarWindowABI.spellLabel, drawQuickbarSpellSet_45F9B0)
 }
 
 func createQuickbarNuggets(warrior bool) bool {

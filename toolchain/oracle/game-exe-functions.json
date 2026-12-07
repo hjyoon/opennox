@@ -3563,6 +3563,97 @@
       "purpose": "Reads the input sequence and stores it at animation descriptor offset 0x0C for the one-shot page transition. PE32 file offset 0x05B159."
     },
     {
+      "name": "applyTrapActivateTooltip_45E4F1",
+      "address": "0x0045E4F1",
+      "size": 5,
+      "sha256": "08ffb4a81d35683ced0231ae7ea4f7e7a3a48e0e8cfbf30b6138be2f014b0e23",
+      "purpose": "Copies the localized trap activation text into the inline tooltip field. PE32 file offset 0x05E4F1."
+    },
+    {
+      "name": "applyTrapConstructTooltip_45E526",
+      "address": "0x0045E526",
+      "size": 5,
+      "sha256": "66ad510b09058ad82e8021c2edfbcb7f343725afeb23511af72372e262fa69df",
+      "purpose": "Copies the localized trap construction text into the inline tooltip field. PE32 file offset 0x05E526."
+    },
+    {
+      "name": "applySpellBookTooltip_45EA70",
+      "address": "0x0045EA70",
+      "size": 5,
+      "sha256": "db330bdfc51060f27a43b4927960a1a8cfa24c310078ccd95bd319dd146e0164",
+      "purpose": "Sets the localized tooltip on the spellbook button. PE32 file offset 0x05EA70."
+    },
+    {
+      "name": "applyPreviousSpellSetTooltip_45EAFC",
+      "address": "0x0045EAFC",
+      "size": 5,
+      "sha256": "cf30b356ed0e370c2a17bf73ab5997b12f0551c9d937eb40ce071b54bb19cc94",
+      "purpose": "Sets the localized tooltip on the previous spell set button. PE32 file offset 0x05EAFC."
+    },
+    {
+      "name": "applyNextSpellSetTooltip_45EB77",
+      "address": "0x0045EB77",
+      "size": 5,
+      "sha256": "f50b14c92fdee44cf83e8a1b9e393164bd6470f32ac92416735eff8a84b6aefb",
+      "purpose": "Sets the localized tooltip on the next spell set button. PE32 file offset 0x05EB77."
+    },
+    {
+      "name": "applyShowAllSpellSetsTooltip_45EBF4",
+      "address": "0x0045EBF4",
+      "size": 5,
+      "sha256": "40181052472395b04424f3807fc76c3e6ad50712c1d2e5182bccbd388648338b",
+      "purpose": "Sets the localized tooltip on the expand spell sets button. PE32 file offset 0x05EBF4."
+    },
+    {
+      "name": "drawQuickbarSpellSet_45F9B0",
+      "address": "0x0045F9B0",
+      "size": 266,
+      "sha256": "363b840db8ba0b085e7d10e6ff89dff910ce9e72c3269f8dce42070baebe7a26",
+      "purpose": "Formats the one-based spell set from quickbar record +0xC8, measures its WCHAR width and centers the highlighted caption with the font-height correction. PE32 file offset 0x05F9B0."
+    },
+    {
+      "name": "drawQuickbarTrapSet_45FAC0",
+      "address": "0x0045FAC0",
+      "size": 200,
+      "sha256": "580cfc4ef767dea97ac84128bd5ede41d7e20463c3a64976c41713a1ced0e9ce",
+      "purpose": "Formats the one-based trap set from byte 006D43E0 and measures and draws the centered WCHAR caption. PE32 file offset 0x05FAC0."
+    },
+    {
+      "name": "drawMissingAbilityIcon_45FCC1",
+      "address": "0x0045FCC1",
+      "size": 51,
+      "sha256": "76818e96d441621713a898270b51cda176c628a9fdadafb0a23839399ed91668",
+      "purpose": "Prepares the localized missing-image label on the active cooldown state branch. PE32 file offset 0x05FCC1."
+    },
+    {
+      "name": "drawMissingAbilityIcon_45FD0A",
+      "address": "0x0045FD0A",
+      "size": 67,
+      "sha256": "10b94226b341b03de5d73804b2889421b0cbdaad8bf37f2f9700b6d0456b31be",
+      "purpose": "Uses the same default font, white color and WCHAR missing-image text on the other ability branch. PE32 file offset 0x05FD0A."
+    },
+    {
+      "name": "setQuickbarSpellSlotTooltip_45FE81",
+      "address": "0x0045FE81",
+      "size": 22,
+      "sha256": "b9d62b7c820eb9a0e9f36a578e41608f55fff718f9711d3d181d59cc5edf3553",
+      "purpose": "Reads the spell title pointer and copies the raw WCHAR text into the inline tooltip. PE32 file offset 0x05FE81."
+    },
+    {
+      "name": "drawMissingSpellIcon_45FEB0",
+      "address": "0x0045FEB0",
+      "size": 75,
+      "sha256": "507089d28cf2ab9b12ace33b85e8670280ca2dc7c290ddc0535f6b002990308c",
+      "purpose": "Draws the missing-image caption at widget X plus six and Y plus the default font height plus two. PE32 file offset 0x05FEB0."
+    },
+    {
+      "name": "setEmptyQuickbarSpellSlotTooltip_45FFDB",
+      "address": "0x0045FFDB",
+      "size": 30,
+      "sha256": "bb9987be993be7d63ff34d50ee1e9cc006e9df2dc40939462ce2b212342fc7d4",
+      "purpose": "Sets the empty-slot tooltip from the original WCHAR buffer at 006D4A08. PE32 file offset 0x05FFDB."
+    },
+    {
       "name": "sub_4625D0",
       "address": "0x004625D0",
       "size": 232,
@@ -37233,6 +37324,41 @@
       "size": 6,
       "sha256": "be193c67ce8325456a0a3aac26ad5ff63b2a1ecc5530beeb984b8783df7fcacb",
       "purpose": "UTF-16 server name format followed by its wide terminator. PE32 file offset 0x1A7368."
+    },
+    {
+      "name": "spellSetCaptionKey_5A8080",
+      "address": "0x005A8080",
+      "size": 9,
+      "sha256": "f5c2d4c3a72067bf9d87c39429024f53f76c62bf57edd07fb9234b5d47e2283f",
+      "purpose": "NUL-terminated SpellSet caption format key. PE32 file offset 0x1A8080."
+    },
+    {
+      "name": "trapSetCaptionKey_5A80B4",
+      "address": "0x005A80B4",
+      "size": 8,
+      "sha256": "34f28cf1f3ef152241fbe6dff8acf401f2d93ac883cc96793a8206ed93945883",
+      "purpose": "NUL-terminated TrapSet caption format key. PE32 file offset 0x1A80B4."
+    },
+    {
+      "name": "missingAbilityIconKey_5A80E4",
+      "address": "0x005A80E4",
+      "size": 7,
+      "sha256": "e05481f26e1bb6f44cd5aa965c92beae99a8ec0632e4c972a190f3a3021b4ad0",
+      "purpose": "NUL-terminated NoIcon key from the active ability branch. PE32 file offset 0x1A80E4."
+    },
+    {
+      "name": "missingAbilityIconAlternateKey_5A8114",
+      "address": "0x005A8114",
+      "size": 7,
+      "sha256": "e05481f26e1bb6f44cd5aa965c92beae99a8ec0632e4c972a190f3a3021b4ad0",
+      "purpose": "NUL-terminated NoIcon key from the other ability branch. PE32 file offset 0x1A8114."
+    },
+    {
+      "name": "missingSpellIconKey_5A8144",
+      "address": "0x005A8144",
+      "size": 7,
+      "sha256": "e05481f26e1bb6f44cd5aa965c92beae99a8ec0632e4c972a190f3a3021b4ad0",
+      "purpose": "NUL-terminated NoIcon localization key for spell slots. PE32 file offset 0x1A8144."
     },
     {
       "name": "inventoryDollBounds_5A8490",

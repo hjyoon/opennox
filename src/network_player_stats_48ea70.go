@@ -89,7 +89,7 @@ func (c *Client) handlePlayerStatsPacketNative48EA70(data []byte) int {
 		},
 		localPlayer: getCurPlayer,
 		refreshName: func() {
-			legacy.Nox_xxx_j_inventoryNameSignInit_467460()
+			legacy.UpdateInventoryPlayerTitle_4671E0()
 		},
 	})
 }

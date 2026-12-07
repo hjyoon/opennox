@@ -9,7 +9,7 @@ import "C"
 
 //export nox_xxx_inventoryDrawAllMB_463430
 func nox_xxx_inventoryDrawAllMB_463430(win *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(drawInventoryWindow(asWindow(win)))
+	return C.int(drawInventoryWindow_463430(asWindow(win)))
 }
 
 //export nox_xxx_guiDrawInventoryTray_4643B0

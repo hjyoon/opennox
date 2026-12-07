@@ -10,7 +10,6 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -20,7 +19,9 @@ const (
 	inventoryImageSharedKeyMode = 24
 )
 
-func drawInventoryWindow(win *gui.Window) int {
+// drawInventoryWindow_463430 draws the tray and advances its slide animation.
+// GAME.EXE PE32 file offset 0x063430.
+func drawInventoryWindow_463430(win *gui.Window) int {
 	if parent := win.Parent(); parent != nil {
 		parent.SetPos(image.Pt(0, int(int32(legacyWords.inventoryTrayOffsetY_5A83F8))))
 	}
@@ -54,9 +55,7 @@ func drawInventoryWindow(win *gui.Window) int {
 				drawInventoryStats_463880(int(x), int(y))
 				drawInventoryImage(render, inventoryImageIdentifyBase, x, y)
 			}
-			render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
-			text := alloc.GoString16((*uint16)(memmap.PtrOff(0x5D4594, 1062588)))
-			render.DrawStringWrapped(nil, text, image.Rect(int(x+13), int(y+17), int(x+209), int(y+17)))
+			drawInventoryPlayerTitle_4636BB(render, x, y)
 		}
 	}
 	clientInventoryAdvanceAnimation()
@@ -64,6 +63,14 @@ func drawInventoryWindow(win *gui.Window) int {
 		CloseInventoryTray_467C10()
 	}
 	return 1
+}
+
+// drawInventoryPlayerTitle_4636BB draws the original WCHAR caption in a
+// 196-pixel-wide box. GAME.EXE PE32 file offset 0x0636BB.
+func drawInventoryPlayerTitle_4636BB(render Render2, x, y int32) {
+	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
+	title := memmap.PtrUint16(0x5D4594, inventoryPlayerTitleOffset_6D7C50)
+	drawWrappedTextNative_43FAF0(render, nil, title, wrappedTextRect(x+13, y+17, 196, 0), noxrender.TextPlain)
 }
 
 func clientInventoryDrawStatusIcons(render Render2, x, y int32) {

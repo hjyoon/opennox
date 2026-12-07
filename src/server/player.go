@@ -752,7 +752,7 @@ type Player struct {
 	JoinPhase                  byte             // PE32 +0xE5C. 004D23FE resets the phase to 2, and 004DED37 checks it before world updates.
 	_                          [3]byte
 	StatusFlags                uint32 // PE32 offset 3680. Player status word updated at 004174F0 and 00417530.
-	Level                      uint8  // 921, 3684
+	Level                      uint8  // PE32 +0xE64. GAME.EXE 00467223 reads it as a signed byte for the inventory title.
 	_                          [3]byte
 	ObserverMovePressed        uint32      // PE32 offset 3688. Forward input in the current follow-camera batch, set at 004E66A6.
 	ObserverMoveWasPressed     uint32      // PE32 offset 3692. Forward input from the previous processed batch, stored at 004E67EA.

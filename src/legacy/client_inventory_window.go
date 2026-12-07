@@ -51,7 +51,7 @@ func Nox_xxx_wndCreateInventoryMB_465E00() unsafe.Pointer { return newInventoryW
 
 func newInventoryWindow() *gui.Window {
 	loadInventoryImages()
-	Nox_xxx_j_inventoryNameSignInit_467460()
+	UpdateInventoryPlayerTitle_4671E0()
 	front := GetClient()
 	inventorySmallFont_6D8068 = front.R2().GetFonts().FontPtrByName("small")
 	width, height := int(clientDisplayStorageNative.width), int(clientDisplayStorageNative.height)
@@ -89,7 +89,7 @@ func newInventoryWindow() *gui.Window {
 		return nil
 	}
 	setInventoryCallbacks(inventory, abi.panel, inventoryPointerEvent,
-		func(win *gui.Window, _ *gui.WindowData) int { return drawInventoryWindow(win) },
+		func(win *gui.Window, _ *gui.WindowData) int { return drawInventoryWindow_463430(win) },
 		func(_ *gui.Window, _ *gui.WindowData, packed uintptr) { inventoryPanelTooltip(uint32(packed)) },
 	)
 	inventory.DrawData().Style |= 0x100

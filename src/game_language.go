@@ -100,7 +100,7 @@ func (c *Client) setGameLanguage(language string) {
 	legacy.RefreshLocalizedServerOptionLists()
 	legacy.RefreshLocalizedCenterMessages(sm)
 	legacy.RefreshLocalizedBriefing()
-	legacy.Nox_xxx_j_inventoryNameSignInit_467460()
+	legacy.UpdateInventoryPlayerTitle_4671E0()
 	viper.Set(configGameLanguage, language)
 	writeConfigLater()
 	c.Log.Info("changed game language", "language", language)

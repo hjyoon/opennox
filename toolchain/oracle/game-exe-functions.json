@@ -3696,11 +3696,25 @@
       "purpose": "Reads unsigned current and maximum durability words and writes their signed DWORD displays after the optional material factor. PE32 file offset 0x0633B0."
     },
     {
+      "name": "drawInventoryWindow_463430",
+      "address": "0x00463430",
+      "size": 1104,
+      "sha256": "8182a43113b716cde2a9226014911226342e3246ddb413065b989b33b123f931",
+      "purpose": "Moves the tray parent, draws status icons and the selected inventory panel, and advances the tray animation. PE32 file offset 0x063430."
+    },
+    {
       "name": "nox_client_makePlayerStatsDlg_463880_call_46369D",
       "address": "0x0046369D",
       "size": 5,
       "sha256": "43e4b5ea3b122526e5d975db699369ba040377ab05e7ad16efe5df424a3a9113",
       "purpose": "the sole exact decoded direct rel32 call instruction targeting the player-stats renderer at 00463880"
+    },
+    {
+      "name": "drawInventoryPlayerTitle_4636BB",
+      "address": "0x004636BB",
+      "size": 49,
+      "sha256": "fac00c5756dbfe1e7fe65f0598ddd8310d6e56f26e0db7b888f03d9dfc591129",
+      "purpose": "Sets the white caption color and draws the original WCHAR buffer at 006D7C50 with the default font at tray position plus (13,17), width 196 and height zero. PE32 file offset 0x0636BB."
     },
     {
       "name": "sub_4627F0_call_4636F1",
@@ -3878,6 +3892,13 @@
       "purpose": "the exact seven NOP bytes after the current-weapon renderer"
     },
     {
+      "name": "setInventoryQuestLevel_465DE0",
+      "address": "0x00465DE0",
+      "size": 14,
+      "sha256": "46cbb6233ed46cc8e94ff9cc86fb7ba1663ac0cf0975c677631a567536f89371",
+      "purpose": "Stores the quest level DWORD at 006D4A88 and tail calls the inventory caption jump entry. PE32 file offset 0x065DE0."
+    },
+    {
       "name": "nox_xxx_wndCreateInventoryMB_465E00",
       "address": "0x00465E00",
       "size": 947,
@@ -3934,6 +3955,13 @@
       "purpose": "the exact five NOP bytes separating the identify-item icon renderer from inventory image loading"
     },
     {
+      "name": "updateInventoryPlayerTitle_4671E0",
+      "address": "0x004671E0",
+      "size": 215,
+      "sha256": "4eff626680485643aec119dfb2445e2b6f1b3f886260523a217a6c69e63a29fa",
+      "purpose": "Copies the default caption at 006D8090 into 006D7C50. Reads signed Player +0xE64 in ordinary modes or caps the unsigned quest DWORD at ten. Formats the class key and combines the localized rank with the approved name at Player +0x1260. PE32 file offset 0x0671E0."
+    },
+    {
       "name": "setInventoryPlayerEnchantments_467410",
       "address": "0x00467410",
       "size": 10,
@@ -3946,6 +3974,13 @@
       "size": 10,
       "sha256": "cfab91e0bb5502350811a40ad23c37638f1e9c344bcf70e11e4109ce0925c295",
       "purpose": "Stores the original DWORD representation of the armor factor. PE32 file offset 0x067450."
+    },
+    {
+      "name": "jumpToInventoryPlayerTitle_467460",
+      "address": "0x00467460",
+      "size": 5,
+      "sha256": "2d4363b97d19a9d40308a2411a7707e82c9c866aa30abd912faa2ea40ee63122",
+      "purpose": "Preserves the original public jump target for inventory title refresh. PE32 file offset 0x067460."
     },
     {
       "name": "setInventoryStatModifier_467470",
@@ -37184,6 +37219,34 @@
       "size": 6,
       "sha256": "a9edba2fc4741e8db1282ca45156f8cd7d91ab8ab4b6598a1dabd673c17986e1",
       "purpose": "WCHAR decimal format for the current mana value. PE32 file offset 0x1A8DAC."
+    },
+    {
+      "name": "inventoryClassLevelKeyFormat_5A95CC",
+      "address": "0x005A95CC",
+      "size": 16,
+      "sha256": "6747e510d25c6dfad8603d2cdfe4d3f38ec547ba68acaea8af945a66d5728a91",
+      "purpose": "ASCII experience:%s%d format. The class basenames also used by the campaign movie lookup are selected through 0058E310. PE32 file offset 0x1A95CC."
+    },
+    {
+      "name": "inventoryClassLevelStringSource_5A95DC",
+      "address": "0x005A95DC",
+      "size": 34,
+      "sha256": "62ac12ad0110ad0a982de06269c63bc38f0eaee3c8bca7cb9f70021eef105a90",
+      "purpose": "Original source filename passed to the localized class level lookup. PE32 file offset 0x1A95DC."
+    },
+    {
+      "name": "inventoryElaborateNameFormatSource_5A9600",
+      "address": "0x005A9600",
+      "size": 34,
+      "sha256": "62ac12ad0110ad0a982de06269c63bc38f0eaee3c8bca7cb9f70021eef105a90",
+      "purpose": "Original source filename passed to the caption format lookup. PE32 file offset 0x1A9600."
+    },
+    {
+      "name": "inventoryElaborateNameFormatKey_5A9624",
+      "address": "0x005A9624",
+      "size": 20,
+      "sha256": "71ad34b4314554d96dbfcccd7b1e94f62509163a12ac0ee6002fa03112a54118",
+      "purpose": "NUL-terminated localization key for the approved player name and class level caption. PE32 file offset 0x1A9624."
     },
     {
       "name": "wallDirectionNames_5A9E14",

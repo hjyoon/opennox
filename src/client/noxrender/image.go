@@ -125,60 +125,57 @@ func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 	}
 }
 
-func (r *NoxRender) drawRawImage16_4C7860(img Image16, pos image.Point) {
-	data := img.Pixdata()
-	if len(data) < imagePixelHeaderSize {
+// drawRawImage16_4C7860 copies uncompressed 16-bit sprite rows.
+// GAME.EXE PE32 file offset 0x0C7860.
+func (r *NoxRender) drawRawImage16_4C7860(img Image16, position image.Point) {
+	encoded := img.Pixdata()
+	if len(encoded) < imagePixelHeaderSize {
 		return
 	}
-	width := int(int32(binary.LittleEndian.Uint32(data[0:])))
-	height := int(int32(binary.LittleEndian.Uint32(data[4:])))
+	width := int(int32(binary.LittleEndian.Uint32(encoded[0:])))
+	height := int(int32(binary.LittleEndian.Uint32(encoded[4:])))
 	if width <= 0 || height <= 0 {
 		return
 	}
-	data = data[8:]
 
-	originOffsetX := int32(binary.LittleEndian.Uint32(data[0:]))
-	originOffsetY := int32(binary.LittleEndian.Uint32(data[4:]))
-	data = data[8:]
-	pos.X += int(originOffsetX)
-	pos.Y += int(originOffsetY)
+	// PE32 header +0x08 and +0x0C are signed origin offsets.
+	origin := image.Pt(
+		int(int32(position.X)+int32(binary.LittleEndian.Uint32(encoded[8:]))),
+		int(int32(position.Y)+int32(binary.LittleEndian.Uint32(encoded[12:]))),
+	)
+	sourcePixels := encoded[imagePixelHeaderSize:]
 
-	data = data[1:] // unused
-
-	if r.spriteBottomCrop_973F50 != 0 {
-		crop := int(r.spriteBottomCrop_973F50)
-		if crop >= height {
+	if croppedRows := r.spriteBottomCrop_973F50; croppedRows != 0 {
+		if croppedRows >= uint32(height) {
 			return
 		}
-		height -= crop
-		r.croppedSpriteBottom_973F48 = pos.Y + int(height)
+		height -= int(croppedRows)
+		r.croppedSpriteBottom_973F48 = int(int32(origin.Y) + int32(height))
+	}
+	spriteSize := image.Pt(width, height)
+	// GAME.EXE 004C78E6..004C7908 publishes the cropped sprite before clipping.
+	if r.OnImageDrawBounds != nil {
+		r.OnImageDrawBounds(origin, spriteSize)
 	}
 
-	visibleWidth := width
+	visible := image.Rectangle{Min: origin, Max: origin.Add(spriteSize)}
 	if r.p.Clip() {
-		bounds := image.Rectangle{Min: pos, Max: pos.Add(image.Pt(width, height))}
-		visibleBounds := bounds.Intersect(r.p.ImageClipBounds())
-		if visibleBounds.Empty() {
+		visible = visible.Intersect(r.p.ImageClipBounds())
+		if visible.Empty() {
 			return
 		}
-		clippedColumns := visibleBounds.Min.X - bounds.Min.X
-		clippedRows := visibleBounds.Min.Y - bounds.Min.Y
-		visibleWidth = visibleBounds.Dx()
-		height = visibleBounds.Dy()
-		if visibleBounds.Min.X != bounds.Min.X || clippedRows != 0 {
-			pos.X += clippedColumns
-			data = data[width*clippedRows+2*clippedColumns:]
-			pos.Y += clippedRows
-		}
 	}
-	screenX := pos.X
+	clippedColumns := visible.Min.X - origin.X
+	clippedRows := visible.Min.Y - origin.Y
+	// GAME.EXE 004C7979 skips width bytes per clipped top row.
+	firstSourceByte := width*clippedRows + 2*clippedColumns
 	sourceRowBytes := 2 * width
-	pixbuf := r.PixBuffer()
-	destinationStride := pixbuf.Stride
-	for row := 0; row < int(height); row++ {
-		dst := pixbuf.Pix[destinationStride*(pos.Y+row)+screenX:]
-		src := data[sourceRowBytes*row:]
-		copyLittleEndianPixels16(dst[:visibleWidth], src[:visibleWidth*2])
+	visibleWidth := visible.Dx()
+	frame := r.PixBuffer()
+	for row := 0; row < visible.Dy(); row++ {
+		destination := frame.Pix[frame.PixOffset(visible.Min.X, visible.Min.Y+row):]
+		source := sourcePixels[firstSourceByte+sourceRowBytes*row:]
+		copyLittleEndianPixels16(destination[:visibleWidth], source[:2*visibleWidth])
 	}
 }
 

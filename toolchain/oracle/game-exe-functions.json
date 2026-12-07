@@ -4494,6 +4494,13 @@
       "purpose": "Releases cached auxiliary images and the original shared PCX conversion buffers. PE32 file offset 0x07D150."
     },
     {
+      "name": "setSpriteBottomCrop_47D370",
+      "address": "0x0047D370",
+      "size": 16,
+      "sha256": "9ff5a4900a681d4f252c579bd40e0859804e654cf77a56f4652d1902cdc053ab",
+      "purpose": "Stores a nonnegative bottom crop in the sprite renderer word at 00973F50. PE32 file offset 0x07D370."
+    },
+    {
       "name": "nox_input_mouseInit_47D8D0",
       "address": "0x0047D8D0",
       "size": 411,
@@ -8090,6 +8097,48 @@
       "size": 396,
       "sha256": "06935636b704008884f2accc18243c7e15e2ac2b0b67a167f58a9ff8d5400fb4",
       "purpose": "Decodes indices and writes the corresponding red, green and blue bytes from the palette. PE32 file offset 0x0C5D20."
+    },
+    {
+      "name": "drawImage16_4C7670",
+      "address": "0x004C7670",
+      "size": 484,
+      "sha256": "f99a6df828c5b5789773c17aceb183dc5f1d4a2edacac737545794f56d2bbd3a",
+      "purpose": "Dispatches by the low six bits of the sprite type through the inline address table at 004C7838, PE32 file offset 0x0C7838. PE32 file offset 0x0C7670."
+    },
+    {
+      "name": "dispatchUncompressedSprite_4C769A",
+      "address": "0x004C769A",
+      "size": 30,
+      "sha256": "7354f2c96248f17b0af1d29bf0eb48545bdf6b4b2f47c5469b4f1f783b763a23",
+      "purpose": "Binds the original raw row copier at 004C80E0 and calls the uncompressed 16-bit sprite renderer for sprite types 2 and 7. PE32 file offset 0x0C769A."
+    },
+    {
+      "name": "drawRawImage16_4C7860",
+      "address": "0x004C7860",
+      "size": 389,
+      "sha256": "221e4e8bf5099524f02aa979d6fe6ed8598dedd121b338084e344d6e21ae4f6f",
+      "purpose": "Reads the four PE32 sprite header words, applies bottom crop, publishes bounds before clipping and copies visible 16-bit rows. PE32 file offset 0x0C7860."
+    },
+    {
+      "name": "publishRawSpriteDrawBounds_4C78E5",
+      "address": "0x004C78E5",
+      "size": 39,
+      "sha256": "2cb16154d627c5f5ec4c9af45d95f363ea3c33032b57e949efe71030d9f516e4",
+      "purpose": "Writes sprite X to 00973F74, Y to 00973F6C, width to 00973F70 and cropped height to 00973F64 before checking the clipping flag. PE32 file offset 0x0C78E5."
+    },
+    {
+      "name": "advanceClippedRawSpriteSource_4C7949",
+      "address": "0x004C7949",
+      "size": 79,
+      "sha256": "510ccfbd599fd5d846e41e094ee49a937982c1395fd9385c7b89b846ed0764ab",
+      "purpose": "Offsets the first row by one width in bytes for each clipped top row plus two bytes for each clipped left column. PE32 file offset 0x0C7949."
+    },
+    {
+      "name": "copyUncompressedSpriteRow_4C80E0",
+      "address": "0x004C80E0",
+      "size": 66,
+      "sha256": "e290639c199c7e5b5945353fd212fb77be5a8b4b3f6a277aa5ac1c63411388c2",
+      "purpose": "Copies packed pixels in 32-bit pairs with a final 16-bit pixel for odd widths, and advances the source and destination words. PE32 file offset 0x0C80E0."
     },
     {
       "name": "receiveClientInform_4C9BF0",

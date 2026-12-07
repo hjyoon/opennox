@@ -33,6 +33,18 @@ func TestUncompressedImageOriginal4C7860Rows(t *testing.T) {
 						r.SetData(d)
 						r.SetPixBuffer(pix)
 						r.SetSpriteBottomCrop_47D370(int(crop))
+						boundsReported := false
+						r.OnImageDrawBounds = func(origin, croppedSize image.Point) {
+							if boundsReported {
+								t.Fatal("uncompressed sprite reported its bounds twice")
+							}
+							boundsReported = true
+							wantOrigin := pos.Add(image.Pt(1, 2))
+							wantSize := image.Pt(size.X, size.Y-int(crop))
+							if origin != wantOrigin || croppedSize != wantSize {
+								t.Fatalf("reported bounds = %v %v, want %v %v", origin, croppedSize, wantOrigin, wantSize)
+							}
+						}
 						payload := make([]byte, 17+2*size.X*size.Y)
 						binary.LittleEndian.PutUint32(payload, uint32(size.X))
 						binary.LittleEndian.PutUint32(payload[4:], uint32(size.Y))
@@ -52,6 +64,9 @@ func TestUncompressedImageOriginal4C7860Rows(t *testing.T) {
 							}
 						}
 						r.DrawImage16(NewRawImage16(typ, payload), pos)
+						if boundsReported != (int(crop) < size.Y) {
+							t.Fatalf("reported bounds = %t after cropping %d of %d rows", boundsReported, crop, size.Y)
+						}
 						if !slices.Equal(payload, before) || uint16(noxcolor.ToRGBA5551Color(d.Color2())) != 0x001f {
 							t.Fatal("uncompressed drawing changed source bytes or persistent color state")
 						}

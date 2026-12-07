@@ -82,8 +82,9 @@ func sparkExplosionCollideNative4E9AC0(
 				return uint8(obj.ObjClass)
 			},
 			isEnemy: deps.isEnemy,
-			mapPushUnits: func(pos *Object, first, second, force float32, owner *Object, arg6, arg7 int32) {
-				deps.mapPushUnits(&pos.WorldPosition, first, second, force, owner, arg6, arg7)
+			// GAME.EXE 004E9B97 passes both radii and the optional callback to 0052E040.
+			mapPushUnits: func(pos *Object, outerRadius, innerRadius, force float32, owner *Object, beforeForceCallback, callbackArg int32) {
+				deps.mapPushUnits(&pos.WorldPosition, outerRadius, innerRadius, force, owner, beforeForceCallback, callbackArg)
 			},
 			targetDamage: func(target, parent, source *Object, damage int32, damageType uint32) int32 {
 				return deps.targetDamage(target, parent, source, damage, object.DamageType(damageType))

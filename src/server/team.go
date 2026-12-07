@@ -556,14 +556,16 @@ func (t *ObjectTeam) C() unsafe.Pointer {
 	return unsafe.Pointer(t)
 }
 
-func (t *ObjectTeam) SameAs(t2 *ObjectTeam) bool { // nox_xxx_servCompareTeams_419150
-	if t == nil || t2 == nil {
+// SameAs compares the two nonzero membership IDs as GAME.EXE does at PE32
+// file offset 0x019150.
+func (membership *ObjectTeam) SameAs(otherMembership *ObjectTeam) bool {
+	if membership == nil || otherMembership == nil {
 		return false
 	}
-	if t.ID == 0 || t2.ID == 0 {
+	if membership.ID == 0 || otherMembership.ID == 0 {
 		return false
 	}
-	return t.ID == t2.ID
+	return membership.ID == otherMembership.ID
 }
 
 type TeamID byte

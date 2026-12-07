@@ -154,11 +154,11 @@ var boomCollideCall4E9770 = func(source, target *server.Object, collision unsafe
 			},
 			MapPushUnits: func(
 				pos *types.Pointf,
-				first, second, force float32,
+				outerRadius, innerRadius, force float32,
 				source *server.Object,
-				arg6, arg7 int32,
+				beforeForceCallback, callbackArg int32,
 			) {
-				Nox_xxx_mapPushUnitsAroundPtr52E040(pos, first, second, force, source, int(arg6), int(arg7))
+				Nox_xxx_mapPushUnitsAroundPtr52E040(pos, outerRadius, innerRadius, force, source, int(beforeForceCallback), int(callbackArg))
 			},
 			DelayedDelete:   srv.DelayedDelete,
 			InversionEffect: InversionEffectPointer4E03D0(),
@@ -504,11 +504,11 @@ var sparkExplosionCollideCall4E9AC0 = func(source, target *server.Object, collis
 			},
 			MapPushUnits: func(
 				pos *types.Pointf,
-				first, second, force float32,
+				outerRadius, innerRadius, force float32,
 				source *server.Object,
-				arg6, arg7 int32,
+				beforeForceCallback, callbackArg int32,
 			) {
-				Nox_xxx_mapPushUnitsAroundPtr52E040(pos, first, second, force, source, int(arg6), int(arg7))
+				Nox_xxx_mapPushUnitsAroundPtr52E040(pos, outerRadius, innerRadius, force, source, int(beforeForceCallback), int(callbackArg))
 			},
 			MapDamageUnits: func(
 				pos types.Pointf,

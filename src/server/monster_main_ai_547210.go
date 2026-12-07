@@ -36,7 +36,7 @@ type MonsterMainRuntime547210 struct {
 	TileAt             func(pos types.Pointf) int
 	SearchEdible       func(unit *Object, radius float32) *Object
 	SearchWeapon       func(unit *Object, radius float32) *Object
-	PlaceInventory     func(owner, item *Object, arg3, arg4 int) bool
+	PlaceInventory     func(owner, item *Object, reportPickup, reportEquip int) bool // GAME.EXE 00547BC5 calls 004F36F0.
 	UseByNetCode       func(owner, item *Object) int32
 	Distance           func(unit, target *Object) float64
 	CastSpell          func(id int32, unit *Object, arg *SpellAcceptArg)

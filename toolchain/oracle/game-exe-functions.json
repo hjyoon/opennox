@@ -9261,6 +9261,13 @@
       "purpose": "the complete BubbleDraw callback with deadline-triggered decay, glow/center drawing, byte countdowns and phases, signed-byte height oscillation, and deletion at zero radius or negative signed-word height"
     },
     {
+      "name": "resolveVisiblePlayerMembership_4B82F1",
+      "address": "0x004B82F1",
+      "size": 64,
+      "sha256": "14fb19954d69612a3cd518e0f6c80d7617e953c8e7096a7f26f3dc07ec0dafb3",
+      "purpose": "Looks up the viewing player's membership with the local network code and the drawn player's membership with the drawable network code, then checks whether both IDs name the same team. PE32 file offset 0x0B82F1."
+    },
+    {
       "name": "drawCharacterArmorLayers_4B8960",
       "address": "0x004B8960",
       "size": 830,
@@ -28145,6 +28152,20 @@
       "size": 5,
       "sha256": "bea622e803da2b94effbbc4dda33fbd80acc0bc66058f7dbcc28f8cb3231ec16",
       "purpose": "the exact decoded direct rel32 call at 0052DF6E targeting buff application at 004FF380"
+    },
+    {
+      "name": "mapPushUnitsAround_52E040",
+      "address": "0x0052E040",
+      "size": 156,
+      "sha256": "5e103c6143e14b68b215504f629a698f3d25d150ef9544e6ba77560c72e4034c",
+      "purpose": "Builds the push bounds and carries the outer and inner radii, force, source, callback and callback argument into the unit enumeration. PE32 file offset 0x12E040."
+    },
+    {
+      "name": "invokeMapPushBeforeForceCallback_52E1C1",
+      "address": "0x0052E1C1",
+      "size": 12,
+      "sha256": "cc3137f013dc7ab75880a6054e6f7b1844ece38807794cd39b655b9d6a7f2397",
+      "purpose": "Forwards the enumerated unit, distance and callback argument to the optional hook before the force is applied. PE32 file offset 0x12E1C1."
     },
     {
       "name": "original_complete_drain_mana_update_52e210",

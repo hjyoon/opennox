@@ -190,10 +190,11 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 		if pl.StatusFlags&0x1 != 0 {
 			return 1
 		}
-		if t1 := nox_xxx_objGetTeamByNetCode_418C80(legacy.ClientPlayerNetCode()); t1 != nil {
-			if t2 := nox_xxx_objGetTeamByNetCode_418C80(int(dr.NetCode32)); t2 != nil {
-				sameTeam = t1.SameAs(t2)
-				tm = c.Server.Teams.ByID(t2.ID)
+		// GAME.EXE looks up the viewer at 004B82F2 and the drawn player at 004B8307.
+		if viewerMembership := nox_xxx_objGetTeamByNetCode_418C80(legacy.ClientPlayerNetCode()); viewerMembership != nil {
+			if drawnPlayerMembership := nox_xxx_objGetTeamByNetCode_418C80(int(dr.NetCode32)); drawnPlayerMembership != nil {
+				sameTeam = viewerMembership.SameAs(drawnPlayerMembership)
+				tm = c.Server.Teams.ByID(drawnPlayerMembership.ID)
 			}
 		}
 	}

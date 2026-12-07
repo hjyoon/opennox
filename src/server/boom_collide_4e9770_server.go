@@ -168,8 +168,9 @@ func boomCollideNative4E9770(
 		loadPushRange: func() float32 {
 			return deps.balance.PushRange
 		},
-		mapPushUnits: func(pos *Object, first, second, force float32, source *Object, arg6, arg7 int32) {
-			deps.mapPushUnits(&pos.WorldPosition, first, second, force, source, arg6, arg7)
+		// GAME.EXE 004E9989 passes both radii and the optional callback to 0052E040.
+		mapPushUnits: func(pos *Object, outerRadius, innerRadius, force float32, source *Object, beforeForceCallback, callbackArg int32) {
+			deps.mapPushUnits(&pos.WorldPosition, outerRadius, innerRadius, force, source, beforeForceCallback, callbackArg)
 		},
 		delayedDelete: deps.delayedDelete,
 	})

@@ -446,23 +446,42 @@ func scrollListBoxApplyScroll(d *ScrollListBoxData, off int, updateSlider bool) 
 	}
 }
 
-func scrollListBoxScrollLines(win *Window, lines int) {
+// scrollListBoxStepRows_4A2D10 makes the new first row begin at the top of
+// the viewport. GAME.EXE PE32 file offset 0x0A2D10.
+func scrollListBoxStepRows_4A2D10(win *Window, step int) {
 	d := scrollListBoxData(win)
-	if d == nil || d.ItemCount == 0 {
+	items := scrollListBoxItems(d)
+	if len(items) == 0 || d.ItemCount == 0 {
 		return
 	}
-	items := scrollListBoxItems(d)
-	cur := 0
-	for cur < int(d.ItemCount) && int(items[cur].ContentBottom) <= int(d.ScrollOffset) {
-		cur++
+	items = items[:min(int(d.ItemCount), len(items))]
+	row := int(FirstVisibleListRow_4A4800(d))
+	row = min(max(row+step, 0), len(items)-1)
+	offset := 0
+	if row > 0 {
+		offset = int(items[row-1].ContentBottom) + 1
 	}
-	cur = min(max(cur+lines, 0), int(d.ItemCount)-1)
-	off := 0
-	if cur > 0 {
-		off = int(items[cur-1].ContentBottom) + 1
+	scrollListBoxApplyScroll(d, offset, true)
+}
+
+// FirstVisibleListRow_4A4800 returns row zero when the stored offset
+// reaches the end of the list. GAME.EXE PE32 file offset 0x0A4800.
+func FirstVisibleListRow_4A4800(list *ScrollListBoxData) int32 {
+	if list == nil {
+		return 0
 	}
-	// GAME.EXE 4A2D10 aligns wheel and arrow steps to the start of a row.
-	scrollListBoxApplyScroll(d, off, true)
+	items := scrollListBoxItems(list)
+	rowCount := int(list.ItemCount)
+	if rowCount > len(items) {
+		return 0
+	}
+	offset := int32(int16(list.ScrollOffset))
+	for row := range rowCount {
+		if int32(items[row].ContentBottom) > offset {
+			return int32(row)
+		}
+	}
+	return 0
 }
 
 // Move by a rendered line even when a single item wraps across the viewport.
@@ -548,7 +567,7 @@ func scrollListBoxAddLine(win *Window, str string, colorArg int) bool {
 	if d.KeepInsertedLineVisible != 0 {
 		for int(item.ContentBottom) >= int(d.ScrollOffset)+int(d.ViewportHeight) {
 			old := d.ScrollOffset
-			scrollListBoxScrollLines(win, 1)
+			scrollListBoxStepRows_4A2D10(win, 1)
 			if old == d.ScrollOffset {
 				break
 			}
@@ -621,9 +640,9 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	case EventControlHeld, EventControlActivated:
 		ptr := windowEventArg1Pointer(e, eventArg)
 		if ptr != nil && ptr == d.ScrollUpButton && d.ScrollOffset > 0 {
-			scrollListBoxScrollLines(win, -1)
+			scrollListBoxStepRows_4A2D10(win, -1)
 		} else if ptr != nil && ptr == d.ScrollDownButton && int(d.ScrollOffset)+int(d.ViewportHeight) <= int(d.ContentHeight) {
-			scrollListBoxScrollLines(win, 1)
+			scrollListBoxStepRows_4A2D10(win, 1)
 		}
 	case 0x4004:
 		scrollListBoxLayoutControls(win, image.Pt(int(eventArg), int(eventDetail)))
@@ -730,28 +749,69 @@ func ScrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 	return scrollListBoxProcPre(win, e)
 }
 
-func scrollListBoxMoveSelection(win *Window, delta int) {
-	d := scrollListBoxData(win)
-	if d == nil || d.MultiSelect != 0 || d.ItemCount == 0 {
+// moveSingleListBoxSelection_4A2956 handles the two arrow and wheel directions
+// in the original single-selection procedure. PE32 file offset 0x0A2956.
+func moveSingleListBoxSelection_4A2956(win *Window, d *ScrollListBoxData, step int) {
+	items := scrollListBoxItems(d)
+	rowCount := min(int(d.ItemCount), len(items))
+	if rowCount == 0 {
 		return
 	}
 	previous := scrollListBoxSelection(win)
-	ind := 0
+	row := 0
 	if previous >= 0 {
-		ind = min(max(previous+delta, 0), int(d.ItemCount)-1)
+		row = min(max(previous+step, 0), rowCount-1)
 	}
-	scrollListBoxSetSelection(win, ind)
-	offset := int(d.ScrollOffset)
-	bottom := int(scrollListBoxItems(d)[ind].ContentBottom)
+	scrollListBoxSetSelection(win, row)
+	offset := int32(int16(d.ScrollOffset))
+	bottom := int32(items[row].ContentBottom)
 	switch {
 	case previous < 0:
-		scrollListBoxScrollLines(win, 0)
-	case ind < previous && bottom < offset:
-		scrollListBoxScrollLines(win, -1)
-	case ind > previous && bottom > offset+int(d.ViewportHeight):
-		scrollListBoxScrollLines(win, 1)
+		scrollListBoxStepRows_4A2D10(win, 0)
+	case row < previous && bottom < offset:
+		scrollListBoxStepRows_4A2D10(win, -1)
+	case row > previous && bottom > offset+int32(int16(d.ViewportHeight)):
+		scrollListBoxStepRows_4A2D10(win, 1)
 	}
-	scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventListSelection, win.C(), uintptr(ind)))
+	scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventListSelection, win.C(), uintptr(row)))
+}
+
+// handleScrollListBoxKey_4A290A shares Tab handling with the multiple-selection
+// path at 004A2E0A. The single-selection path also accepts navigation and
+// reports the selected row on Return or Space release.
+func handleScrollListBoxKey_4A290A(win *Window, d *ScrollListBoxData, key WindowKeyPress, textOnly bool) WindowEventResp {
+	if key.Key == keybind.KeyTab || (textOnly && !key.Pressed) {
+		return RawEventResp(1)
+	}
+	if !textOnly && d.MultiSelect != 0 {
+		return RawEventResp(0)
+	}
+	switch key.Key {
+	case keybind.KeyUp, keybind.KeyDown:
+		if key.Pressed {
+			step := -1
+			if key.Key == keybind.KeyDown {
+				step = 1
+			}
+			if textOnly {
+				scrollListBoxScrollText(win, d, step)
+			} else {
+				moveSingleListBoxSelection_4A2956(win, d, step)
+			}
+		}
+		return RawEventResp(1)
+	case keybind.KeyEnter, keybind.KeySpace:
+		if !key.Pressed {
+			row := scrollListBoxSelection(win)
+			scrollListBoxNotifyOwner(win, AsWindowPointerEvent(EventListSelection, win.C(), uintptr(row)))
+		}
+		return RawEventResp(1)
+	case keybind.KeyLeft, keybind.KeyRight:
+		if !textOnly {
+			return RawEventResp(1)
+		}
+	}
+	return RawEventResp(0)
 }
 
 func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
@@ -801,10 +861,10 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 			}
 			for range min(steps, rows) {
 				if d.MultiSelect == 0 {
-					scrollListBoxMoveSelection(win, step)
-				} else if (step < 0 && d.ScrollUpButton != nil && d.ScrollOffset > 0) ||
-					(step > 0 && d.ScrollDownButton != nil && int(d.ScrollOffset)+int(d.ViewportHeight) <= int(d.ContentHeight)) {
-					scrollListBoxScrollLines(win, step)
+					moveSingleListBoxSelection_4A2956(win, d, step)
+				} else if offset := int32(int16(d.ScrollOffset)); (step < 0 && d.ScrollUpButton != nil && offset > 0) ||
+					(step > 0 && d.ScrollDownButton != nil && offset+int32(int16(d.ViewportHeight)) <= int32(d.ContentHeight)) {
+					scrollListBoxStepRows_4A2D10(win, step)
 				}
 			}
 			return RawEventResp(1)
@@ -814,24 +874,7 @@ func scrollListBoxProc(win *Window, e WindowEvent) WindowEventResp {
 			return RawEventResp(1)
 		}
 	case WindowKeyPress:
-		if !e.Pressed {
-			return RawEventResp(1)
-		}
-		switch e.Key {
-		case keybind.KeyUp, keybind.KeyDown:
-			step := -1
-			if e.Key == keybind.KeyDown {
-				step = 1
-			}
-			if textOnly {
-				scrollListBoxScrollText(win, d, step)
-			} else {
-				scrollListBoxMoveSelection(win, step)
-			}
-			return RawEventResp(1)
-		case keybind.KeyTab, keybind.KeyEnter, keybind.KeySpace:
-			return RawEventResp(1)
-		}
+		return handleScrollListBoxKey_4A290A(win, d, e, textOnly)
 	}
 	return RawEventResp(0)
 }

@@ -7063,6 +7063,41 @@
       "purpose": "the exact PE32 single-selection listbox field93 callback, its mouse and keyboard dispatch tables, and alignment through the shared scroll helper"
     },
     {
+      "name": "dispatchSingleListBoxKey_4A290A",
+      "address": "0x004A290A",
+      "size": 33,
+      "sha256": "f7888260e8303bef3ff56e01d04c2554f825099b2dd0c5b50e18a9835a31921d",
+      "purpose": "Uses the original DirectInput key word to dispatch list navigation and activation. PE32 file offset 0x0A290A."
+    },
+    {
+      "name": "activateSingleListBoxSelection_4A292B",
+      "address": "0x004A292B",
+      "size": 43,
+      "sha256": "fed486bcc4d2b78979ffecb44a1d815d09be18e330dcbfae2f68cf01e22b86f3",
+      "purpose": "On Return or Space release, sends the current selection and list window to the draw owner. PE32 file offset 0x0A292B."
+    },
+    {
+      "name": "moveSingleListBoxSelection_4A2956",
+      "address": "0x004A2956",
+      "size": 70,
+      "sha256": "d804cab2c7f584c2525f1e440a4f76541387ddba45d67718b735b073a5c167c0",
+      "purpose": "Handles one arrow or wheel step and initializes the first selected row when the current selection is negative one. PE32 file offset 0x0A2956."
+    },
+    {
+      "name": "consumeListBoxNavigationKeys_4A299C",
+      "address": "0x004A299C",
+      "size": 60,
+      "sha256": "3cd60f78ca6182b663dffb9156b9bbc9f5e290157fd6616ad89967c518a860f0",
+      "purpose": "Consumes Tab, Left and Right while the called navigation stubs return without changing focus. PE32 file offset 0x0A299C."
+    },
+    {
+      "name": "keepListBoxSelectionInView_4A29D8",
+      "address": "0x004A29D8",
+      "size": 122,
+      "sha256": "c3bdece3a16c60b2f32ad82dbc4797d7275295d6cb0bcbd58731bf9a24927a29",
+      "purpose": "Applies the selected row bounds, performs a row scroll when the selection crosses the viewport edge, and notifies the owner. PE32 file offset 0x0A29D8."
+    },
+    {
       "name": "selectSingleListBoxRowAtPointer_4A2A52",
       "address": "0x004A2A52",
       "size": 218,
@@ -7098,6 +7133,13 @@
       "purpose": "the exact PE32 multi-selection listbox field93 callback, its mouse and keyboard dispatch tables, and alignment through the selected-index removal helper"
     },
     {
+      "name": "dispatchMultipleListBoxKey_4A2E0A",
+      "address": "0x004A2E0A",
+      "size": 41,
+      "sha256": "3c6b7c73ac68f87aa590f7908634dd45c055ada1dc47cb13fc922688c0661482",
+      "purpose": "Consumes Tab in a multiple-selection list and returns zero for other key transitions. PE32 file offset 0x0A2E0A."
+    },
+    {
       "name": "toggleMultipleListBoxRowsAtPointer_4A2E33",
       "address": "0x004A2E33",
       "size": 260,
@@ -7110,6 +7152,13 @@
       "size": 164,
       "sha256": "4509bd7e6b3a251d1deb25591469e789f0f7de2c067a3d02069d53e13fd4f4a4",
       "purpose": "Sends the hit row, or a negative one for a miss, to the draw owner using 0x4011. PE32 file offset 0x0A2F37."
+    },
+    {
+      "name": "scrollMultipleListBoxWithWheel_4A2FDB",
+      "address": "0x004A2FDB",
+      "size": 84,
+      "sha256": "3521169cad1d1c44fcc7e21a8232205b7a3d816186f131b05d6ffdab53d62781",
+      "purpose": "Scrolls a multiple-selection list while the directional button exists and the content permits that direction. PE32 file offset 0x0A2FDB."
     },
     {
       "name": "sendMultipleListBoxHeld_4A302F",
@@ -7194,6 +7243,13 @@
       "size": 8,
       "sha256": "9e8376b4aa602de084708bf231f7ab5bd700e3d623bcf47a3851ce49cbe46f08",
       "purpose": "the exact eight NOP alignment bytes after the PE32 scroll-list constructor"
+    },
+    {
+      "name": "firstVisibleListRow_4A4800",
+      "address": "0x004A4800",
+      "size": 52,
+      "sha256": "38c16a32bfb59bd626a47dd0f3cbdfdcbca38c61273087a7cd7113e83793d315",
+      "purpose": "Scans cumulative row bottoms against the sign-extended PE32 scroll offset. The default row index is zero. PE32 file offset 0x0A4800."
     },
     {
       "name": "sub_5007E0_call_4A4845",

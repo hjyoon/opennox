@@ -3,8 +3,11 @@ package gui
 import (
 	"image"
 	"math"
+	"slices"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/libs/client/keybind"
 
 	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -85,6 +88,60 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 	}
 	win.Destroy()
 	g.FreeDestroyed()
+}
+
+func TestScrollListBoxKeyboardSelectionAndActivation(t *testing.T) {
+	g := New(nil)
+	defer g.alloc.Free()
+	var changes []int
+	owner := g.NewWindowRaw(nil, StatusEnabled, 0, 0, 300, 200, func(_ *Window, e WindowEvent) WindowEventResp {
+		if e.EventCode() == EventListSelection {
+			_, row := e.EventArgsC()
+			changes = append(changes, int(row))
+		}
+		return RawEventResp(0)
+	})
+	newList := func(multi uint32) *Window {
+		draw := WindowData{Window: owner, Style: StyleScrollListBox}
+		list := NewScrollListBoxRaw(g, owner, StatusEnabled, 5, 5, 80, 16, &draw, &ScrollListBoxData{
+			Capacity: 3, LineHeight: 10, MultiSelect: multi,
+		})
+		if list == nil {
+			t.Fatal("list box creation failed")
+		}
+		AddScrollListBoxLine(list, "one")
+		AddScrollListBoxLine(list, "two")
+		return list
+	}
+	single, multi := newList(0), newList(1)
+	defer func() {
+		owner.Destroy()
+		g.FreeDestroyed()
+	}()
+	check := func(list *Window, key keybind.Key, pressed, handled bool, want ...int) {
+		t.Helper()
+		changes = changes[:0]
+		if got := EventRespBool(list.DispatchInputEvent(WindowKeyPress{Key: key, Pressed: pressed})); got != handled {
+			t.Fatalf("key %d pressed=%t handled=%t, want %t", key, pressed, got, handled)
+		}
+		if !slices.Equal(changes, want) {
+			t.Fatalf("key %d pressed=%t sent %v, want %v", key, pressed, changes, want)
+		}
+	}
+	check(single, keybind.KeyEnter, true, true)
+	check(single, keybind.KeyEnter, false, true, -1)
+	scrollListBoxData(single).ScrollOffset = 4
+	check(single, keybind.KeyDown, true, true, 0)
+	if offset := scrollListBoxData(single).ScrollOffset; offset != 0 {
+		t.Fatalf("first selection scroll offset = %d, want aligned offset 0", offset)
+	}
+	check(single, keybind.KeySpace, true, true)
+	check(single, keybind.KeySpace, false, true, 0)
+	check(single, keybind.KeyLeft, true, true)
+	check(single, keybind.KeyA, false, false)
+	check(multi, keybind.KeyTab, true, true)
+	check(multi, keybind.KeyDown, true, false)
+	check(multi, keybind.KeyEnter, false, false)
 }
 
 func TestSliderNativeRangeAndThumb(t *testing.T) {

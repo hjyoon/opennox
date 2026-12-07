@@ -244,7 +244,7 @@ func (p *inputBindingPanel) handleBindingListEvent(scrollOwner *gui.Window, even
 		}
 	case gui.EventSliderChanged:
 		gui.ScrollListBoxProcPre(scrollOwner, gui.AsWindowEvent(int(eventCode), valueWord, detailWord))
-		firstVisibleRow := uintptr(firstVisibleListRow_4A4800(inputBindingList(scrollOwner)))
+		firstVisibleRow := uintptr(gui.FirstVisibleListRow_4A4800(inputBindingList(scrollOwner)))
 		for _, column := range p.listColumns() {
 			dispatchBindingMessage(column, gui.EventListScrollToRow, firstVisibleRow, 0)
 		}
@@ -586,26 +586,6 @@ func scrollListItems(list *gui.ScrollListBoxData) []gui.ScrollListBoxItem {
 		return nil
 	}
 	return unsafe.Slice(list.Items, int(list.Capacity))
-}
-
-// firstVisibleListRow_4A4800 reads the cumulative item bottoms and the current
-// scroll offset. GAME.EXE PE32 file offset 0x0A4800.
-func firstVisibleListRow_4A4800(list *gui.ScrollListBoxData) int32 {
-	if list == nil || list.Items == nil {
-		return 0
-	}
-	items := scrollListItems(list)
-	// Valid list state has populated<=capacity; malformed metadata is rejected
-	// before a slice can escape the native item allocation.
-	if int(list.ItemCount) > len(items) {
-		return 0
-	}
-	for rowIndex := 0; rowIndex < int(list.ItemCount); rowIndex++ {
-		if items[rowIndex].ContentBottom > uint32(list.ScrollOffset) {
-			return int32(rowIndex)
-		}
-	}
-	return 0
 }
 
 func GameInputActionList_716EA8() *gui.Window {

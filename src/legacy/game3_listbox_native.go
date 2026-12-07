@@ -21,12 +21,12 @@ func game3ListData(w *C.nox_window) *gui.ScrollListBoxData {
 
 //export nox_xxx_wndListBoxFirstVisible
 func nox_xxx_wndListBoxFirstVisible(w *C.nox_window) C.int {
-	return C.int(firstVisibleListRow_4A4800(game3ListData(w)))
+	return C.int(gui.FirstVisibleListRow_4A4800(game3ListData(w)))
 }
 
 //export sub_4A4800
 func sub_4A4800(d *C.nox_const_scroll_list_data) C.int {
-	return C.int(firstVisibleListRow_4A4800((*gui.ScrollListBoxData)(unsafe.Pointer(d))))
+	return C.int(gui.FirstVisibleListRow_4A4800((*gui.ScrollListBoxData)(unsafe.Pointer(d))))
 }
 
 //export nox_xxx_wndListBox_4A2D10
@@ -35,7 +35,7 @@ func nox_xxx_wndListBox_4A2D10(w *C.nox_window, delta, update C.int) C.int {
 	if d == nil || d.Items == nil || d.ItemCount > d.Capacity {
 		return 0
 	}
-	first := firstVisibleListRow_4A4800(d) + int32(delta)
+	first := gui.FirstVisibleListRow_4A4800(d) + int32(delta)
 	if first < 0 {
 		first = 0
 	} else if first >= int32(d.ItemCount) {

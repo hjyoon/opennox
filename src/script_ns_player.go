@@ -174,16 +174,17 @@ func (s noxScriptNS) ImmediateBlind() {
 }
 
 func (s noxScriptNS) EndGame(class player.Class) {
-	noxScriptEndGame(int(class))
+	endCampaign_578C90(int32(class))
 }
 
 func (s noxScriptNS) StartupScreen(which int) {
-	noxScriptStartupScreen(which)
+	legacy.PrepareScriptStartupScreen_516600()
+	queueScriptChapterFade_5165D0(uint32(which))
 }
 
 func (s noxScriptNS) DeathScreen(which int) {
 	*memmap.PtrUint32(0x5D4594, legacy.ChapterEndTransitionFlagOffset_81B124) = 0
-	fadeForScriptStartupScreen_5165D0(which)
+	queueScriptChapterFade_5165D0(uint32(which))
 }
 
 func (s noxScriptNS) OnPlayerJoin(fnc ns.PlayerJoinFunc) {

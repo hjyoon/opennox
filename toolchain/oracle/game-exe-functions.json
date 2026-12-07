@@ -2464,6 +2464,13 @@
       "purpose": "the exact six NOP bytes separating escape-menu visibility control from the function at 00445FF0"
     },
     {
+      "name": "requestClientQuit_4460C0",
+      "address": "0x004460C0",
+      "size": 126,
+      "sha256": "8e2ccd8c9d1a6697adae0f2003d979bbebe23459dd284bc317565d06593c9390",
+      "purpose": "Selects quest shutdown saves or records the normal client shutdown request. PE32 file offset 0x0460C0."
+    },
+    {
       "name": "sub_509CB0_call_446278",
       "address": "0x00446278",
       "size": 5,
@@ -9226,6 +9233,13 @@
       "purpose": "Builds the 68-byte opcode 0xD5 action-one payload with the key and 16-bit entry type and queues it for the recipient. PE32 file offset 0x0D9440."
     },
     {
+      "name": "sendChapterEndPacket_4D9560",
+      "address": "0x004D9560",
+      "size": 53,
+      "sha256": "b29f6031124e60c38a281b9898c55a564058a1d38d109ffe3d154a3775a18c03",
+      "purpose": "Queues D6, the low screen index byte, and a flag set only for transition DWORD one. PE32 file offset 0x0D9560."
+    },
+    {
       "name": "clearPlayerScriptMessages_4D9760",
       "address": "0x004D9760",
       "size": 56,
@@ -9462,6 +9476,20 @@
       "size": 6,
       "sha256": "104ab346603b04c7a12261eaa0c1b3d32dfb37f21dc416a6a15b3e687c09cadf",
       "purpose": "Read the next script object ID at 005B82A0. The map loader discards this result."
+    },
+    {
+      "name": "setCoopSaveSlotName_4DB130",
+      "address": "0x004DB130",
+      "size": 41,
+      "sha256": "78b38588d54ef7ba717b10115039458df67f570a26f65d55fe9bf959d076b122",
+      "purpose": "Copies the zero-terminated save slot name to 00750B20. PE32 file offset 0x0DB130."
+    },
+    {
+      "name": "setCoopSaveRequest_4DB170",
+      "address": "0x004DB170",
+      "size": 64,
+      "sha256": "6655eb825b7c1c46e563868670a06c149ffff7b5792a43f6d1ce94332c49c2f4",
+      "purpose": "Records whether a save was requested, the exit object, frame, delay and whether an exit was supplied. PE32 file offset 0x0DB170."
     },
     {
       "name": "original_solo_map_restore_pending_4DB240",
@@ -23674,6 +23702,13 @@
       "purpose": "Resolves the object and pushes the unsigned answer DWORD or zero for a missing handle. PE32 file offset 0x1163C0."
     },
     {
+      "name": "queueClassicCoopAutosave_516400",
+      "address": "0x00516400",
+      "size": 44,
+      "sha256": "01aa6e47fe62ccfc829e97cf07e3a349629a65f05429404c3353f27f2436915a",
+      "purpose": "Selects AUTOSAVE and schedules a save in cooperative campaign mode. PE32 file offset 0x116400."
+    },
+    {
       "name": "requestScriptMusicTrack_516430",
       "address": "0x00516430",
       "size": 106,
@@ -23700,6 +23735,34 @@
       "size": 72,
       "sha256": "f1cbc5528d80b428ce399c4c31b99ac8bd0cd6bf4f9f22e793d63cc912c7dca3",
       "purpose": "Requests track zero directly in co-op or broadcasts opcode E5 with the track byte explicitly zeroed. PE32 file offset 0x116520."
+    },
+    {
+      "name": "finishChapter_516570",
+      "address": "0x00516570",
+      "size": 94,
+      "sha256": "9cb3a621ca0802be74d12eb371303e92f3e2984ee2f852c34099b0dfb883ca86",
+      "purpose": "Follows the player-unit chain, prefers the controlling host and forwards the original screen byte and transition word. PE32 file offset 0x116570."
+    },
+    {
+      "name": "queueScriptChapterFade_5165D0",
+      "address": "0x005165D0",
+      "size": 36,
+      "sha256": "cb8482ee585913261e7de932ae7a157622ca8209da4b7a53bc6f97d523482e2a",
+      "purpose": "Stores the decremented selector DWORD, pauses cooperative play and requests a 25-frame menu fade. PE32 file offset 0x1165D0."
+    },
+    {
+      "name": "startClassicChapterScreen_516600",
+      "address": "0x00516600",
+      "size": 125,
+      "sha256": "1256843cebc21b05283710874fc0a2b90c3914446bb1b926105c6ab87ece2a3b",
+      "purpose": "Clears the host journal entries selected by mask 0xE, schedules all carried keys for deletion and pops the screen selector after setting the transition flag. PE32 file offset 0x116600."
+    },
+    {
+      "name": "startClassicDeathScreen_516680",
+      "address": "0x00516680",
+      "size": 18,
+      "sha256": "ed5b2b50c1705a5550f660859de7986abebdb124bc364dac542ca02746e93682",
+      "purpose": "Clears the transition DWORD before popping the death screen selector. PE32 file offset 0x116680."
     },
     {
       "name": "nox_script_IsTalking_5166A0",
@@ -24043,6 +24106,13 @@
       "size": 35,
       "sha256": "e5e13f822703d29b3a30826c07cb9d77b112520071c03799e8285b41f480e30c",
       "purpose": "Uses 00502670 to apply callback 00516D00 to raw object-group leaves. PE32 file offset 0x116D40."
+    },
+    {
+      "name": "endClassicCampaign_516E10",
+      "address": "0x00516E10",
+      "size": 17,
+      "sha256": "73c26ade871c40b70198b253000fad0bc3daea30802e0b5d11b9c22d2dd9e076",
+      "purpose": "Passes the complete script stack DWORD to the campaign-end routine. PE32 file offset 0x116E10."
     },
     {
       "name": "changeScriptPlayerScore_516E30",
@@ -29995,6 +30065,13 @@
       "purpose": "Returns bit 15 to select static or dynamic drawable lookup. PE32 file offset 0x178B70."
     },
     {
+      "name": "endCampaign_578C90",
+      "address": "0x00578C90",
+      "size": 55,
+      "sha256": "28d84426c5a2c3b065429f37ce38ac11eb0f16f813f149e1831e2349c22049a7",
+      "purpose": "Stores the campaign index, sets the bit from the x86 AL shift and requests shutdown after changing screen and HUD state. PE32 file offset 0x178C90."
+    },
+    {
       "name": "firstPublishedWaypoint_579860",
       "address": "0x00579860",
       "size": 6,
@@ -30427,6 +30504,13 @@
       "size": 69,
       "sha256": "68d30fc475e613759156d9e073b57b7fe9e16297c3db6b8f7b84b7fad4c48ae0",
       "purpose": "Complete original5238A0 packet body excluding trailing NOPs: both actual419A90 conversions, opcodeA1, position-pointer forwarding and variant, with only523030 network service checked/stubbed. Four CW modes and39 input pairs retained."
+    },
+    {
+      "name": "removeJournalEntriesByTypeMask_4277B0",
+      "address": "0x004277B0",
+      "size": 108,
+      "sha256": "63e04d4bc32e7b938945c2f8555cbe2685c6b7d3b72201cbd1b8b5121b64c32d",
+      "purpose": "Unlinks player journal entries whose original WORD types intersect the requested mask. PE32 file offset 0x0277B0."
     },
     {
       "name": "intersectOverlappingLines_4278B0",
@@ -31631,6 +31715,13 @@
       "size": 72,
       "sha256": "a1a42edb1e60064bc021310a2424ef14b2ea7cd235d5f60e4225062a52e7e2aa",
       "purpose": "Source-lessELECTRIC9/AIRBORNE_ELECTRIC17 usesoriginaldirectedscaleproduct/F32spill/carry/Quest. Shared4E2220 armorservice nowtests Materiallowbyte atoriginal+24 independentlyfromSubClass+12, preservesequipment/Material7/specialcoefficient/linkedlookup and directedbinary32additions; correctedscaleadmissionaffectsallcallers, while nonnilsource damageprefix rounding remainsoutside thisport. Completeoriginalroot2368B/armor117B/material72B/armorgetter43B/lookup28B/carry131B/converter17B/Quest7B/possession35B/buff35B, initializedMaterial7descriptorinput; coldnamedresolver/actualarmorwear/DefaultHP andmode servicesexcluded, noFPreturn/arithmetic/conversion substitutes.5376primary+36historicalcontexts x4FPcontrols, actualstartup0xe3f. Nativebefore4256mismatchleaves/1120controls, corrected5377newidentities; both useidentical4byteoriginalcoefficient0x3e19999a initialized/restored onlyinnewunit-testprocess. BeforeV2/afterV1 had448wrongconstantinputs, explicitlyexcludedandpreserved; superseded4444 countunused. Full C-owned target/update/PlayerInfo/HP/item/init/definition/effectframes at explicit>4GiB addresses preserve nonoutputs. Noalias/nonfinite/coldcache/allstockarmorstate orfullWindowsHP/audio/campaign/generalAI/overall100 certificate. Twelveoldscalarrows andfourlive-updateleaves correctedindependently, oldactions/inputs/callbacks/assertions retained; liveupdateeffect at original4E1DF7 declared asnumericboundary, notoriginalGo callbackreachability. Allninecells/18stockmaps/optionalfeatures/native/transitive/UI/audio/peer/stability remainopen."
+    },
+    {
+      "name": "clearCoopPause_413960",
+      "address": "0x00413960",
+      "size": 26,
+      "sha256": "4c06933abdf46a3207db6c16d2683d0d7cae8ca5c5a90ecd65d0e42ac42a1b66",
+      "purpose": "Zeroes the timed-pause deadline before clearing cooperative pause. PE32 file offset 0x013960."
     },
     {
       "name": "skipAudioDefinitions_414D40",
@@ -38481,11 +38572,25 @@
       "purpose": "Classic HasSubclass slot 173 points to 005162D0. PE32 file offset 0x1C3340."
     },
     {
+      "name": "classicAutoSaveSlot_5C3344",
+      "address": "0x005C3344",
+      "size": 4,
+      "sha256": "663f4a024800b79018de4c7b7fe74abb2b239cefb06020a40cde5e3fdbe54271",
+      "purpose": "Classic builtin slot 174 selects AutoSave at 00516400. PE32 file offset 0x1C3344."
+    },
+    {
       "name": "classicMusicSlot_005C3348",
       "address": "0x005C3348",
       "size": 4,
       "sha256": "2aa59c2baa5bade873c0c9876aeb3b389ffb1f50f0c617d6ff24f14f0e7080ce",
       "purpose": "Classic builtin slot 175, the entry pointer for Music at 00516430. PE32 file offset 0x1C3348."
+    },
+    {
+      "name": "classicStartupScreenSlot_5C334C",
+      "address": "0x005C334C",
+      "size": 4,
+      "sha256": "306c6fadef8503aae53b31a37840e85f3b838c7452cff4e2785ee1377b228735",
+      "purpose": "Classic builtin slot 176 selects StartupScreen at 00516600. PE32 file offset 0x1C334C."
     },
     {
       "name": "nox_script_IsTalking_5166A0_builtin_slot",
@@ -38556,6 +38661,13 @@
       "size": 4,
       "sha256": "dfb5073967a000824093a9f13ceabcdf8fa8f16b429f7c5093bc2041066a131f",
       "purpose": "Classic SetHalberd slot 186 points to 00516890. PE32 file offset 0x1C3374."
+    },
+    {
+      "name": "classicDeathScreenSlot_5C3378",
+      "address": "0x005C3378",
+      "size": 4,
+      "sha256": "99abfeb349cb5ffa5c9924e21e1fab0c1ed4e4f6fa5b0470198808f97fed40f3",
+      "purpose": "Classic builtin slot 187 selects DeathScreen at 00516680. PE32 file offset 0x1C3378."
     },
     {
       "name": "scriptFrozenBuiltinPointer_5C337C",
@@ -38675,6 +38787,13 @@
       "size": 4,
       "sha256": "0d34b94247dd8d2105e4624ce7b6886ebf7ca876dd9bedb8e6be698c90e05105",
       "purpose": "Classic builtin slot 204, the entry pointer for MusicEvent at 00516520. PE32 file offset 0x1C33BC."
+    },
+    {
+      "name": "classicEndGameSlot_5C33C8",
+      "address": "0x005C33C8",
+      "size": 4,
+      "sha256": "311db2e8835036fe70355c461101cfa41438bcf60a6b46787e82a3b0ec8daef3",
+      "purpose": "Classic builtin slot 207 selects EndGame at 00516E10. PE32 file offset 0x1C33C8."
     },
     {
       "name": "scriptImmediateBlindBuiltinPointer_5C33CC",
@@ -38836,6 +38955,13 @@
       "size": 78,
       "sha256": "acfce8ec138ebdc1c075fc8db2d1db00ea2fd38e13cf05c7ddc414f0cf4c08ef",
       "purpose": "The six world effect type names and Pixie missile name, including their NUL separators. PE32 file offset 0x1C35CC."
+    },
+    {
+      "name": "classicAutosaveSlotName_5C361C",
+      "address": "0x005C361C",
+      "size": 9,
+      "sha256": "560e007942fdb4b649c3740bbafdc74848610ad149fe0cdab5b06bc97104079d",
+      "purpose": "Zero-terminated AUTOSAVE slot name read by 00516411. PE32 file offset 0x1C361C."
     },
     {
       "name": "scriptHalberdUpgradeTypeNames_5C3628",
@@ -41097,6 +41223,13 @@
       "size": 28,
       "sha256": "d51a55560581c4262c3dfc2d3e69a5771362410ba7892e3cacbf136b0ba08686",
       "purpose": "the exact NUL-terminated QuestGameStartingExtraLives balance key read after zero-life statistics, player reset, and the Quest penalty dispatcher"
+    },
+    {
+      "name": "endingCampaignIndex_5D304C",
+      "address": "0x005D304C",
+      "size": 4,
+      "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
+      "purpose": "Initial campaign-ending index, minus one. The complete index is stored by 00578C98. PE32 file offset 0x1D304C."
     },
     {
       "name": "potion_player_class_multiplier_defaults",

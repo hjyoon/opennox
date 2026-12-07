@@ -18,7 +18,7 @@ func init() {
 	Register(asm.BuiltinEndGame, nsEndGame)
 	Register(asm.BuiltinImmediateBlind, showScriptBlackScreen_516C20)
 	Register(asm.BuiltinWideScreen, nsWideScreen)
-	Register(asm.BuiltinAutoSave, nsAutoSave)
+	Register(asm.BuiltinAutoSave, queueClassicCoopAutosave_516400)
 	Register(asm.BuiltinDeathScreen, nsDeathScreen)
 	Register(asm.BuiltinStartupScreen, nsStartupScreen)
 	Register(asm.BuiltinBlind, fadeScriptScreenToBlack_515220)
@@ -108,7 +108,9 @@ func nsWideScreen(s VM) int {
 	return 0
 }
 
-func nsAutoSave(s VM) int {
+// queueClassicCoopAutosave_516400 requests the AUTOSAVE slot when
+// cooperative mode is active. GAME.EXE PE32 file offset 0x116400.
+func queueClassicCoopAutosave_516400(s VM) int {
 	s.NoxScript().AutoSave()
 	return 0
 }

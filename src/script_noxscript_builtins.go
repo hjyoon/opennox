@@ -173,6 +173,8 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinIsAttackedBy:         isScriptObjectHostileTo_5161C0,
 	asm.BuiltinHasClass:             hasScriptObjectClass_516210,
 	asm.BuiltinHasSubclass:          hasScriptObjectSubclass_5162D0,
+	asm.BuiltinStartupScreen:        startClassicChapterScreen_516600,
+	asm.BuiltinDeathScreen:          startClassicDeathScreen_516680,
 	asm.BuiltinMakeFriendly:         makeScriptObjectFriendly_516720,
 	asm.BuiltinMakeEnemy:            makeScriptObjectEnemy_516760,
 	asm.BuiltinBecomePet:            becomeScriptPet_5167D0,
@@ -190,6 +192,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinZombieGroupStayDown:  keepScriptMonsterGroupDown_516CB0,
 	asm.BuiltinRaiseZombie:          raiseScriptZombie_516CE0,
 	asm.BuiltinRaiseZombieGroup:     raiseScriptZombieGroup_516D40,
+	asm.BuiltinEndGame:              endClassicCampaign_516E10,
 	asm.BuiltinChangeScore:          changeScriptPlayerScore_516E30,
 	asm.BuiltinGetScore:             readScriptPlayerScore_516EA0,
 }

@@ -107,26 +107,47 @@ func (s *noxScript) ScriptToObject(scriptHandle int) *server.Object {
 	return nil
 }
 
-func noxScriptEndGame(campaignIndex int) {
-	endingCampaignIndex_5D304C = campaignIndex
-	campaignProgressFlags_83AB90 |= 1 << campaignIndex
+// endClassicCampaign_516E10 forwards the original campaign DWORD.
+// GAME.EXE PE32 file offset 0x116E10.
+func endClassicCampaign_516E10(vm noxscript.VM) int {
+	endCampaign_578C90(vm.PopI32())
+	return 0
+}
+
+// endCampaign_578C90 stores the complete index and applies the x86 byte
+// shift with a five-bit count before starting the final screen.
+// GAME.EXE PE32 file offset 0x178C90.
+func endCampaign_578C90(campaignIndex int32) {
+	endingCampaignIndex_5D304C = int(campaignIndex)
+	campaignProgressFlags_83AB90 |= byte(1) << (uint32(campaignIndex) & 31)
 	noxClient.showBlackScreen_44E0B0(true)
 	clearCoopPause_413960()
 	setInGameHUDHidden_477530(false)
 	requestClientQuit_4460C0()
 }
 
-func noxScriptStartupScreen(screenNumber int) {
+// startClassicChapterScreen_516600 prepares the host's journal and keys
+// before the screen selector is popped. GAME.EXE PE32 file offset 0x116600.
+func startClassicChapterScreen_516600(vm noxscript.VM) int {
 	legacy.PrepareScriptStartupScreen_516600()
-	fadeForScriptStartupScreen_5165D0(screenNumber)
+	queueScriptChapterFade_5165D0(vm.PopU32())
+	return 0
 }
 
-func fadeForScriptStartupScreen_5165D0(screenNumber int) {
-	*memmap.PtrUint32(0x5D4594, legacy.ChapterEndScreenIndexOffset_81B120) = uint32(screenNumber - 1)
+// startClassicDeathScreen_516680 clears the transition word first.
+// GAME.EXE PE32 file offset 0x116680.
+func startClassicDeathScreen_516680(vm noxscript.VM) int {
+	*memmap.PtrUint32(0x5D4594, legacy.ChapterEndTransitionFlagOffset_81B124) = 0
+	queueScriptChapterFade_5165D0(vm.PopU32())
+	return 0
+}
+
+// queueScriptChapterFade_5165D0 decrements the one-based selector as a
+// DWORD and starts a 25-frame menu fade. PE32 file offset 0x1165D0.
+func queueScriptChapterFade_5165D0(screenNumber uint32) {
+	*memmap.PtrUint32(0x5D4594, legacy.ChapterEndScreenIndexOffset_81B120) = screenNumber - 1
 	setCoopPaused_413A00(1)
-	noxClient.r.FadeInScreen(25, true, func() {
-		legacy.FinishChapter_516570()
-	})
+	noxClient.r.FadeInScreen(25, true, legacy.FinishChapter_516570)
 }
 
 func mergeMapScriptFiles_541670(previousPath, currentPath, destinationPath *byte) int {

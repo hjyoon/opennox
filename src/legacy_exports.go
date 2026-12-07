@@ -146,7 +146,7 @@ func init() {
 	legacy.Nox_xxx_cursorSetDraggedItem_477690 = nox_xxx_cursorSetDraggedItem_477690
 	legacy.Nox_xxx_cursorResetDraggedItem_4776A0 = nox_xxx_cursorResetDraggedItem_4776A0
 	legacy.CancelInventoryAndSpellDrag_478000 = cancelInventoryAndSpellDrag_478000
-	legacy.Nox_xxx_GetEndgameDialog = nox_xxx_GetEndgameDialog
+	legacy.Nox_xxx_GetEndgameDialog = campaignEndingNarration_578D80
 	legacy.GameGetPlayState = gameGetPlayState
 	legacy.GodModeController4EF500 = serverSetGod4EF500
 	legacy.Nox_xxx_serverHost_43B4D0 = nox_xxx_serverHost_43B4D0

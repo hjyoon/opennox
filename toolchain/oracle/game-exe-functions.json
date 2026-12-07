@@ -30079,11 +30079,53 @@
       "purpose": "Returns bit 15 to select static or dynamic drawable lookup. PE32 file offset 0x178B70."
     },
     {
+      "name": "showEndingBriefing_578C60",
+      "address": "0x00578C60",
+      "size": 37,
+      "sha256": "98b443c4e9d3921232d5b75857867cfd1990bb2c91ab734718860ff839a73372",
+      "purpose": "Creates the briefing window, opens briefing 255 and hides the main menu when creation succeeds. PE32 file offset 0x178C60."
+    },
+    {
       "name": "endCampaign_578C90",
       "address": "0x00578C90",
       "size": 55,
       "sha256": "28d84426c5a2c3b065429f37ce38ac11eb0f16f813f149e1831e2349c22049a7",
       "purpose": "Stores the campaign index, sets the bit from the x86 AL shift and requests shutdown after changing screen and HUD state. PE32 file offset 0x178C90."
+    },
+    {
+      "name": "playCampaignEndingMovie_578CD0",
+      "address": "0x00578CD0",
+      "size": 164,
+      "sha256": "3125fe181024459f1593422849878c9ec91d64972f227e38a2501bd3bf8ca8e3",
+      "purpose": "Uses the ending DWORD to look up the exact VQA name, schedules the ending briefing on completion, and opens the briefing immediately when the movie file is absent. PE32 file offset 0x178CD0."
+    },
+    {
+      "name": "campaignEndingNarration_578D80",
+      "address": "0x00578D80",
+      "size": 94,
+      "sha256": "5ad285648a3a551450770127cef0e38d3f1785579e44da250fba5216e627fd8a",
+      "purpose": "Selects one of the two narration filenames for the completed campaign according to which other campaign completion bits remain clear. PE32 file offset 0x178D80."
+    },
+    {
+      "name": "setCampaignProgressFlags_578DE0",
+      "address": "0x00578DE0",
+      "size": 10,
+      "sha256": "51082fa3f8a4161998b6534b453bd526ccd07714ce645985e5b8179a6177ff9d",
+      "purpose": "Writes the low argument byte to 0083AB90. PE32 file offset 0x178DE0."
+    },
+    {
+      "name": "getCampaignProgressFlags_578DF0",
+      "address": "0x00578DF0",
+      "size": 6,
+      "sha256": "876dc50689dd2f249def933c8d0263cc1ceb725d897ccc4c3a18e91c2e6ed8fe",
+      "purpose": "Returns the progress byte in AL from 0083AB90. PE32 file offset 0x178DF0."
+    },
+    {
+      "name": "clearEndingCampaignIndex_578E00",
+      "address": "0x00578E00",
+      "size": 11,
+      "sha256": "ee9ebccc8c42ec627460470984b387fad21149c2a06e8487315c77e2117588fb",
+      "purpose": "Resets the ending index DWORD at 005D304C to minus one. PE32 file offset 0x178E00."
     },
     {
       "name": "firstPublishedWaypoint_579860",
@@ -34244,6 +34286,34 @@
       "size": 20,
       "sha256": "c57eb13c451fd70b4da1a401f42e3cea48ff23b3fbac4501db36d8090e37afd1",
       "purpose": "the exact NUL-terminated thing.db:LesserHeal key referenced by item-enchantment GUI table record 5"
+    },
+    {
+      "name": "campaignEndingMovieTitles_58E310",
+      "address": "0x0058E310",
+      "size": 12,
+      "sha256": "cbc66dcd95fc4cd06a0f10cfc11df293afd0378026ccdd07ee4553fd99c62647",
+      "purpose": "Original pointers to the three campaign movie basenames in the order Warrior, Wizard, Conjurer. PE32 file offset 0x18E310."
+    },
+    {
+      "name": "warriorCampaignMovieTitle_58E904",
+      "address": "0x0058E904",
+      "size": 8,
+      "sha256": "f5f905d2569da93e266eb416d31f86efb61231a7d658f59b367673bc3bfdf30f",
+      "purpose": "Zero-terminated Warrior basename. PE32 file offset 0x18E904."
+    },
+    {
+      "name": "wizardCampaignMovieTitle_58E90C",
+      "address": "0x0058E90C",
+      "size": 7,
+      "sha256": "2357fe9ec8ca6e9d6d364ae60558409734818b88c71097d3e4cde0f7e6477cbb",
+      "purpose": "Zero-terminated Wizard basename. PE32 file offset 0x18E90C."
+    },
+    {
+      "name": "conjurerCampaignMovieTitle_58E914",
+      "address": "0x0058E914",
+      "size": 9,
+      "sha256": "0e75456a872f935f0fa02b9d59478fffad9344996543f0cf200da665a12710e8",
+      "purpose": "Zero-terminated Conjurer basename. PE32 file offset 0x18E914."
     },
     {
       "name": "item_enchantment_gui_source_58ECD4",
@@ -41272,6 +41342,55 @@
       "size": 4,
       "sha256": "ad95131bc0b799c0b1af477fb14fcf26a6a9f76079e48bf090acb7e8367bfd0e",
       "purpose": "Initial campaign-ending index, minus one. The complete index is stored by 00578C98. PE32 file offset 0x1D304C."
+    },
+    {
+      "name": "campaignMovieExtension_5D3050",
+      "address": "0x005D3050",
+      "size": 5,
+      "sha256": "6217bf3b2ffd5ec369dcee273acff9a1c6e75ce1ed86858123822de04aa0256b",
+      "purpose": "Zero-terminated extension appended by the campaign ending movie routine. PE32 file offset 0x1D3050."
+    },
+    {
+      "name": "warriorEndingNarrationFirst_5D3058",
+      "address": "0x005D3058",
+      "size": 13,
+      "sha256": "16fc444bca52a6bc07a76236e4e619c450f76a9a932b61c9d0a5198d65c19efd",
+      "purpose": "Warrior ending narration when the Wizard campaign is unfinished. PE32 file offset 0x1D3058."
+    },
+    {
+      "name": "warriorEndingNarrationSecond_5D3068",
+      "address": "0x005D3068",
+      "size": 13,
+      "sha256": "d9b71aa94c728dcbb508695a9af9495c5c74f2c52cba1fdabb3be6eb4e1bfffe",
+      "purpose": "Warrior ending narration when only the Conjurer campaign remains. PE32 file offset 0x1D3068."
+    },
+    {
+      "name": "wizardEndingNarrationFirst_5D3078",
+      "address": "0x005D3078",
+      "size": 13,
+      "sha256": "5c52086c26ebd7a073adc005242ba8c285947ca38e28f96db0628d0f431d6a0e",
+      "purpose": "Wizard ending narration when the Warrior campaign is unfinished. PE32 file offset 0x1D3078."
+    },
+    {
+      "name": "wizardEndingNarrationSecond_5D3088",
+      "address": "0x005D3088",
+      "size": 13,
+      "sha256": "7e6cfd9c1317357a949a3b80102569989b8f1775db91300549c118da7af20d52",
+      "purpose": "Wizard ending narration when only the Conjurer campaign remains. PE32 file offset 0x1D3088."
+    },
+    {
+      "name": "conjurerEndingNarrationFirst_5D3098",
+      "address": "0x005D3098",
+      "size": 13,
+      "sha256": "e97ae11f3821afa7899ca6bc7bc30607a0baabd7bbd41bbb5874ba0fabf2466f",
+      "purpose": "Conjurer ending narration when the Wizard campaign is unfinished. PE32 file offset 0x1D3098."
+    },
+    {
+      "name": "conjurerEndingNarrationSecond_5D30A8",
+      "address": "0x005D30A8",
+      "size": 13,
+      "sha256": "adffd7148146351e242ee6e2be46ee5801b22aa53396812c04b2e292274da035",
+      "purpose": "Conjurer ending narration when only the Warrior campaign remains. PE32 file offset 0x1D30A8."
     },
     {
       "name": "potion_player_class_multiplier_defaults",

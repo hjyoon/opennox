@@ -21,6 +21,7 @@ import (
 	"github.com/opennox/libs/log"
 	"github.com/opennox/libs/noxnet/netxfer"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/script"
 	"github.com/opennox/libs/types"
 
@@ -39,6 +40,22 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+const (
+	campaignWarriorComplete       byte = 1 << player.Warrior
+	campaignWizardComplete        byte = 1 << player.Wizard
+	campaignConjurerComplete      byte = 1 << player.Conjurer
+	campaignIntroMoviesSeen       byte = 0x80
+	campaignMovieExtension_5D3050      = ".vqa"
+)
+
+// campaignEndingMovieTitles_58E310 follows the three PE32 pointers at file
+// offset 0x18E310, in the order indexed by the campaign-ending word.
+var campaignEndingMovieTitles_58E310 = [...]string{
+	player.Warrior:  "Warrior",
+	player.Wizard:   "Wizard",
+	player.Conjurer: "Conjurer",
+}
 
 var (
 	useXWIS                      = true
@@ -138,61 +155,73 @@ func queueMovieFile_4B0300(path string) {
 	}
 }
 
+// clearEndingCampaignIndex_578E00 resets the movie selector to minus one.
+// GAME.EXE PE32 file offset 0x178E00.
 func clearEndingCampaignIndex_578E00() {
 	endingCampaignIndex_5D304C = -1
 }
 
+// getCampaignProgressFlags_578DF0 reads the progress byte at 0083AB90.
+// GAME.EXE PE32 file offset 0x178DF0.
 func getCampaignProgressFlags_578DF0() byte {
 	return campaignProgressFlags_83AB90
 }
 
+// setCampaignProgressFlags_578DE0 stores the progress byte at 0083AB90.
+// GAME.EXE PE32 file offset 0x178DE0.
 func setCampaignProgressFlags_578DE0(flags byte) {
 	campaignProgressFlags_83AB90 = flags
 }
-func nox_xxx_GetEndgameDialog() string {
-	if endingCampaignIndex_5D304C == 0 {
-		if campaignProgressFlags_83AB90&2 == 0 {
+
+// campaignEndingNarration_578D80 selects the first unfinished campaign's
+// narration in the order for the current ending. GAME.EXE PE32 offset 0x178D80.
+func campaignEndingNarration_578D80() string {
+	switch endingCampaignIndex_5D304C {
+	case int(player.Warrior):
+		if campaignProgressFlags_83AB90&campaignWizardComplete == 0 {
 			return "gmcap14e.wav"
 		}
-		if campaignProgressFlags_83AB90&4 == 0 {
+		if campaignProgressFlags_83AB90&campaignConjurerComplete == 0 {
 			return "gmcap13e.wav"
 		}
-	} else if endingCampaignIndex_5D304C == 1 {
-		if campaignProgressFlags_83AB90&1 == 0 {
+	case int(player.Wizard):
+		if campaignProgressFlags_83AB90&campaignWarriorComplete == 0 {
 			return "gmcap17e.wav"
 		}
-		if campaignProgressFlags_83AB90&4 == 0 {
+		if campaignProgressFlags_83AB90&campaignConjurerComplete == 0 {
 			return "gmcap18e.wav"
 		}
-	} else if endingCampaignIndex_5D304C == 2 {
-		if campaignProgressFlags_83AB90&2 == 0 {
+	case int(player.Conjurer):
+		if campaignProgressFlags_83AB90&campaignWizardComplete == 0 {
 			return "gmcap16e.wav"
 		}
-		if campaignProgressFlags_83AB90&1 == 0 {
+		if campaignProgressFlags_83AB90&campaignWarriorComplete == 0 {
 			return "gmcap15e.wav"
 		}
 	}
 	return ""
 }
 
+// playCampaignEndingMovie_578CD0 queues the selected movie with an ending
+// briefing callback. GAME.EXE PE32 file offset 0x178CD0.
 func playCampaignEndingMovie_578CD0() {
-	if endingCampaignIndex_5D304C != -1 {
-		names := []string{
-			"warrior", "wizard", "conjurer",
+	if endingCampaignIndex_5D304C == -1 {
+		return
+	}
+	movieFilename := campaignEndingMovieTitles_58E310[endingCampaignIndex_5D304C] + campaignMovieExtension_5D3050
+	if path, ok := findMovieFile_4CB230(movieFilename); ok {
+		queueMovieFile_4B0300(path)
+		setMovieCompletionCallback_4B0640(showEndingBriefing_578C60)
+		if err := noxClient.DrawGeneral(true); err != nil {
+			videoLog.Println(err)
 		}
-		name := names[endingCampaignIndex_5D304C] + ".vqa"
-		if path, ok := findMovieFile_4CB230(name); ok {
-			queueMovieFile_4B0300(path)
-			setMovieCompletionCallback_4B0640(showEndingBriefing_578C60)
-			if err := noxClient.DrawGeneral(true); err != nil {
-				videoLog.Println(err)
-			}
-		} else {
-			showEndingBriefing_578C60()
-		}
+	} else {
+		showEndingBriefing_578C60()
 	}
 }
 
+// showEndingBriefing_578C60 opens briefing 255 and hides the main menu.
+// GAME.EXE PE32 file offset 0x178C60.
 func showEndingBriefing_578C60() {
 	if legacy.CreateBriefingWindow_44E560() != nil {
 		legacy.Nox_client_lockScreenBriefing_450160(255, 1, 0)
@@ -224,7 +253,7 @@ func nox_game_rollLogoAndStart_4AB1F0() bool {
 }
 
 func nox_game_rollIntroAndStart_4AB170() {
-	if getCampaignProgressFlags_578DF0()&0x80 != 0 || noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
+	if getCampaignProgressFlags_578DF0()&campaignIntroMoviesSeen != 0 || noxflags.HasGame(noxflags.GameWOLDirectLaunch) {
 		nox_game_rollNoxLogoAndStart_4AB0F0()
 		return
 	}
@@ -238,7 +267,7 @@ func nox_game_rollIntroAndStart_4AB170() {
 	if err := noxClient.DrawGeneral(true); err != nil {
 		videoLog.Println(err)
 	}
-	setCampaignProgressFlags_578DE0(getCampaignProgressFlags_578DF0() | 0x80)
+	setCampaignProgressFlags_578DE0(getCampaignProgressFlags_578DF0() | campaignIntroMoviesSeen)
 }
 
 func nox_game_rollNoxLogoAndStart_4AB0F0() {

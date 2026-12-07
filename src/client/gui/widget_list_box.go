@@ -1231,47 +1231,64 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 		data.SetClip(enabled)
 		data.SetImageClipBounds(clip)
 		data.SetPrimitiveClipBounds(clip2)
+		r.SetTextSmooting(false)
 	}()
 	if d.OwnsScrollbar != 0 {
 		w -= 10
 	}
 	if win.Flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
-		defer r.SetTextSmooting(false)
 	}
-	if win.Flags.Has(StatusImage) {
-		img := draw.BackgroundImage()
+	textOnly := scrollListBoxIsText(win)
+	imageBacked := win.Flags.Has(StatusImage)
+	if imageBacked {
+		// 004A4032 selects the background sprite from the enabled state.
+		background := draw.BgImageHnd
 		if !win.Flags.IsEnabled() {
-			img = draw.DisabledImage()
+			background = draw.DisImageHnd
 		}
-		if img != nil {
-			r.DrawImage16(img, pos.Add(draw.ImagePoint()))
+		if img := r.GetBag().AsImage(background); img != nil {
+			backgroundPos := pos
+			if textOnly {
+				backgroundPos = backgroundPos.Add(draw.ImagePoint())
+			}
+			r.DrawImage16(img, backgroundPos)
 		}
 	}
 	top := pos.Y
 	font := draw.Font()
 	if title := draw.Text(); title != "" {
-		data.SetTextColor(draw.TextColor())
-		r.DrawStringWrapped(font, title, image.Rect(pos.X+1, top, pos.X+w+1, top+r.FontHeight(font)))
-		titleH := r.FontHeight(font) + 1
-		top += titleH
-		h -= titleH
+		fontHeight := r.FontHeight(font)
+		drawHeight := fontHeight
+		if imageBacked && !textOnly {
+			// 004A4085 gives the image title an unrestricted text height.
+			drawHeight = 0
+		}
+		data.SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
+		titlePos := pos.Add(image.Pt(1, 0))
+		r.DrawStringWrapped(font, title, image.Rectangle{Min: titlePos, Max: titlePos.Add(image.Pt(w, drawHeight))})
+		top += fontHeight + 1
+		h -= fontHeight + 1
 	}
-	if !win.Flags.Has(StatusImage) {
-		bg := draw.BackgroundColor()
+	border := draw.EnColorVal
+	if !imageBacked {
+		// 004A3D1E applies the focus border only to an enabled plain list.
+		background := draw.BgColorVal
 		if !win.Flags.IsEnabled() {
-			bg = draw.DisabledColor()
+			background = draw.DisColorVal
+		} else if draw.StateFlags&0x2 != 0 {
+			border = draw.HlColorVal
 		}
-		if _, _, _, a := bg.RGBA(); a != 0 {
-			r.DrawRectFilledOpaque(pos.X, top, w, h, bg)
+		if background != noxcolor.Transparent32RGBA5551 {
+			fill := noxcolor.RGBA5551(background)
+			data.SetColor2(fill)
+			r.DrawRectFilledOpaque(pos.X, top, w, h, fill)
 		}
 	}
-	border := draw.EnabledColor()
-	if draw.StateFlags&0x2 != 0 {
-		border = draw.HighlightColor()
-	}
-	if _, _, _, a := border.RGBA(); a != 0 {
-		r.DrawBorder(pos.X, top, w, h, border)
+	if border != noxcolor.Transparent32RGBA5551 {
+		outline := noxcolor.RGBA5551(border)
+		data.SetColor2(outline)
+		r.DrawBorder(pos.X, top, w, h, outline)
 	}
 	// 004A3DA1/004A40F1 clip the rows to fixed content bounds, not
 	// to the scrolled row positions. Empty intersections leave the caller
@@ -1281,7 +1298,6 @@ func scrollListBoxDraw(win *Window, draw *WindowData) int {
 		data.SetImageClipBounds(content)
 		data.SetPrimitiveClipBounds(image.Rectangle{Min: content.Min, Max: content.Max.Sub(image.Pt(1, 1))})
 	}
-	textOnly := scrollListBoxIsText(win)
 	items := scrollListBoxItems(d)
 	for i := 0; i < int(d.ItemCount); i++ {
 		item := &items[i]

@@ -7406,6 +7406,20 @@
       "purpose": "the exact PE32 listbox renderer without a background image, including title/scrollbar content bounds, clip save/setup/restore, and clipped row text and selection backgrounds"
     },
     {
+      "name": "drawPlainListBoxCaption_4A3CD7",
+      "address": "0x004A3CD7",
+      "size": 71,
+      "sha256": "fa7eac3da4740c4a94f239f16a8393f9a43b60bf8ac4b2a0ad2d8ecb58444fae",
+      "purpose": "Draws the caption with one font height and moves the row-area origin down by the font height plus one. PE32 file offset 0x0A3CD7."
+    },
+    {
+      "name": "drawPlainListBoxFrame_4A3D1E",
+      "address": "0x004A3D1E",
+      "size": 115,
+      "sha256": "4e81270294997dd5d2005ebc49375ad40691119189593c03c8f6edb53e079773",
+      "purpose": "Uses the background color or disabled fill. The focus color replaces the outline for enabled lists. Tests the original packed transparency word before each primitive. PE32 file offset 0x0A3D1E."
+    },
+    {
       "name": "nox_xxx_wndListboxDrawNoImage_4A3C50_padding",
       "address": "0x004A3FBF",
       "size": 1,
@@ -7418,6 +7432,20 @@
       "size": 847,
       "sha256": "51f6613a0f7a4d8dc6d82425eca5a3ed678493c1a92e8529365b1214b93ceafa",
       "purpose": "the exact PE32 listbox renderer with a background image, including title/scrollbar content bounds and clip save/setup/restore for scrolled item text"
+    },
+    {
+      "name": "drawListBoxBackgroundSprite_4A4032",
+      "address": "0x004A4032",
+      "size": 38,
+      "sha256": "04e6261dce86830edd692f316875de5eb0be919f2042b71bacd3459a0431e5e6",
+      "purpose": "Picks the background or disabled sprite and sends the absolute window position to the image renderer. PE32 file offset 0x0A4032."
+    },
+    {
+      "name": "drawImageListBoxTitleAndBorder_4A4058",
+      "address": "0x004A4058",
+      "size": 137,
+      "sha256": "47b4bcacd7458177d75eb72ddf4dc3671f85079ff8242cfb0ce8b72ab737e1bf",
+      "purpose": "Draws the caption with unrestricted wrap height and lowers the row area by the font height plus one. Uses the enabled color word for the outline. PE32 file offset 0x0A4058."
     },
     {
       "name": "nox_xxx_wndListboxDrawWithImage_4A3FC0_padding",

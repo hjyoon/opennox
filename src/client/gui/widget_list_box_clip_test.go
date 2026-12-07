@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/noximage"
 	"golang.org/x/image/font/gofont/goregular"
@@ -42,6 +43,46 @@ func listBoxTestRender(t *testing.T) *noxrender.NoxRender {
 	data.SetPrimitiveClipBounds(image.Rect(1, 1, 318, 158))
 	r.SetData(data)
 	return r
+}
+
+func TestScrollListBoxFrameColorsOnFocus(t *testing.T) {
+	render := listBoxTestRender(t)
+	g := New(render)
+	t.Cleanup(g.DestroyAll)
+	for _, tc := range []struct {
+		name   string
+		status StatusFlags
+		border uint16
+		fill   uint16
+	}{
+		{"active plain", StatusEnabled, 0x7fe0, 0x03e0},
+		{"disabled plain", 0, 0x001f, 0x7c00},
+		{"active image", StatusEnabled | StatusImage, 0x001f, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			draw := WindowData{
+				Style: StyleScrollListBox, StateFlags: 0x2,
+				BgColorVal: 0x03e003e0, DisColorVal: 0x7c007c00,
+				EnColorVal: 0x001f001f, HlColorVal: 0x7fe07fe0,
+			}
+			list := NewScrollListBoxRaw(g, nil, tc.status, 10, 10, 90, 30, &draw, &ScrollListBoxData{})
+			if list == nil {
+				t.Fatal("list creation failed")
+			}
+			frame := noximage.NewImage16(render.Data().RenderBounds())
+			render.SetPixBuffer(frame)
+			list.Draw()
+			if got := frame.Pix[frame.PixOffset(20, 10)]; got != tc.border {
+				t.Fatalf("border pixel = %#x, want %#x", got, tc.border)
+			}
+			if got := frame.Pix[frame.PixOffset(20, 20)]; got != tc.fill {
+				t.Fatalf("interior pixel = %#x, want %#x", got, tc.fill)
+			}
+			if got := render.Data().Color2(); got != noxcolor.RGBA5551(tc.border) {
+				t.Fatalf("final primitive color = %v, want %#x", got, tc.border)
+			}
+		})
+	}
 }
 
 func TestScrollListBoxDrawClipsRows(t *testing.T) {

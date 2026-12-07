@@ -48,7 +48,7 @@ type ScrollListBoxData struct {
 	ContentHeight           uint32             // 10, 40; total content height
 	ItemCount               uint16             // 11, 44; number of populated items
 	InsertIndex             uint16             // 11, 46; insertion position
-	SelectedIndices         *uint32            // 12, 48; selected indices for multiselect
+	SelectedIndices         *uint32            // 12, 48; selected indices, terminated by a negative PE32 word
 	ViewportHeight          uint16             // 13, 52; viewport height
 	ScrollOffset            uint16             // 13, 54; scroll offset
 }
@@ -109,7 +109,9 @@ func NewScrollListBoxRaw(g *GUI, parent *Window, status StatusFlags, px, py, w, 
 	d.ViewportHeight = uint16(max(h-scrollListBoxTitleHeight(win), 0))
 	d.ScrollOffset = 0
 	if d.MultiSelect != 0 && d.Capacity != 0 {
-		selected, _ := makeGUIData(g, []uint32(nil), int(d.Capacity))
+		// The selection query at 004A3990 exposes a terminated array. Reserve
+		// its final word even when every row is selected by 004A37BD.
+		selected, _ := makeGUIData(g, []uint32(nil), int(d.Capacity)+1)
 		for i := range selected {
 			selected[i] = ^uint32(0)
 		}
@@ -770,12 +772,28 @@ func releaseScrollListBoxStorage_4A3153(win *Window) {
 	alloc.FreePtr(unsafe.Pointer(data))
 }
 
-func selectableListBoxRow(list *ScrollListBoxData, row int) *ScrollListBoxItem {
+func listBoxItemAtIndex(list *ScrollListBoxData, row int) *ScrollListBoxItem {
 	items := scrollListBoxItems(list)
-	if row < 0 || row >= min(int(list.ItemCount), len(items)) || items[row].Text[0] == 0 {
+	if row < 0 || row >= min(int(list.ItemCount), len(items)) {
 		return nil
 	}
 	return &items[row]
+}
+
+func selectableListBoxRow(list *ScrollListBoxData, row int) *ScrollListBoxItem {
+	item := listBoxItemAtIndex(list, row)
+	if item == nil || item.Text[0] == 0 {
+		return nil
+	}
+	return item
+}
+
+// replaceListBoxItemText_4A371C stores the original UTF-16 words in the row
+// buffer at PE32 item offset 0x04. GAME.EXE PE32 file offset 0x0A371C.
+func replaceListBoxItemText_4A371C(item *ScrollListBoxItem, source *uint16) {
+	length := alloc.StrLenN(source, len(item.Text)-1)
+	copy(item.Text[:length], unsafe.Slice(source, length))
+	clear(item.Text[length:])
 }
 
 // selectListBoxRow_4A37E3 handles the selection message, including the row
@@ -898,7 +916,7 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		selectListBoxRow_4A37E3(win, d, int(int32(eventArg)))
 	case EventListGetSelection:
 		if d.MultiSelect != 0 {
-			return RawEventResp(uintptr(unsafe.Pointer(d.SelectedIndices)))
+			return windowPointerResp{address: unsafe.Pointer(d.SelectedIndices)}
 		}
 		return RawEventResp(uintptr(selectedListBoxRow(win, d)))
 	case EventListToggleSelection:
@@ -911,14 +929,12 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 			}
 		}
 	case EventListGetItemText:
-		ind := int(eventArg)
-		if ind >= 0 && ind < int(d.ItemCount) {
-			return RawEventResp(uintptr(unsafe.Pointer(&scrollListBoxItems(d)[ind].Text[0])))
+		if item := listBoxItemAtIndex(d, int(int32(eventArg))); item != nil {
+			return windowPointerResp{address: unsafe.Pointer(&item.Text[0])}
 		}
 	case EventListSetItemText:
-		ind := int(eventDetail)
-		if ind >= 0 && ind < int(d.ItemCount) {
-			alloc.StrCopyZero16(scrollListBoxItems(d)[ind].Text[:], alloc.GoString16((*uint16)(windowEventArg1Pointer(e, eventArg))))
+		if item := listBoxItemAtIndex(d, int(int32(eventDetail))); item != nil {
+			replaceListBoxItemText_4A371C(item, (*uint16)(windowEventArg1Pointer(e, eventArg)))
 		}
 	case EventListSetScrollUpButton:
 		d.ScrollUpButton = windowEventArg1Pointer(e, eventArg)

@@ -78,6 +78,17 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 	if got := alloc.GoString16(&scrollListBoxItems(d)[1].Text[0]); got != "gamma" {
 		t.Fatalf("updated item text = %q, want gamma", got)
 	}
+	shorter := [...]uint16{'A', 0xd800, 0}
+	win.DispatchWindowMessage(AsWindowPointerEvent(EventListSetItemText, unsafe.Pointer(&shorter[0]), 1))
+	rowText := &scrollListBoxItems(d)[1].Text
+	if rowText[0] != shorter[0] || rowText[1] != shorter[1] {
+		t.Fatalf("row buffer changed the original UTF-16 words: %04x", rowText[:2])
+	}
+	for _, word := range rowText[2:] {
+		if word != 0 {
+			t.Fatalf("shorter replacement left a nonzero padding word %04x", word)
+		}
+	}
 	win.DispatchWindowMessage(AsWindowEvent(0x400E, 0, 0))
 	if d.ItemCount != 1 {
 		t.Fatalf("line count after delete = %d, want 1", d.ItemCount)
@@ -88,6 +99,29 @@ func TestScrollListBoxNativeEvents(t *testing.T) {
 	}
 	win.Destroy()
 	g.FreeDestroyed()
+}
+
+func TestScrollListBoxFullSelectionHasTerminator(t *testing.T) {
+	g := NewHigh(nil)
+	t.Cleanup(g.DestroyAll)
+	list := NewScrollListBoxRaw(g, nil, StatusEnabled, 0, 0, 120, 48,
+		&WindowData{Style: StyleScrollListBox}, &ScrollListBoxData{Capacity: 2, LineHeight: 10, MultiSelect: 1})
+	if list == nil {
+		t.Fatal("list box creation failed")
+	}
+	AddScrollListBoxLine(list, "one")
+	AddScrollListBoxLine(list, "two")
+	list.DispatchWindowMessage(AsWindowEvent(EventListToggleSelection, 1, 0))
+	list.DispatchWindowMessage(AsWindowEvent(EventListToggleSelection, 0, 0))
+	response := list.DispatchWindowMessage(AsWindowEvent(EventListGetSelection, 0, 0))
+	pointer := EventRespPtr(response)
+	if pointer == nil || uintptr(pointer) != response.EventRespC() {
+		t.Fatalf("list selection pointer %p changed across the native response", pointer)
+	}
+	selection := unsafe.Slice((*uint32)(pointer), 3)
+	if !slices.Equal(selection, []uint32{1, 0, ^uint32(0)}) {
+		t.Fatalf("full selection buffer = %v, want two rows followed by a negative terminator", selection)
+	}
 }
 
 func TestScrollListBoxOverwriteTrimsItsOwnRows(t *testing.T) {

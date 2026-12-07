@@ -105,7 +105,10 @@ func EventRespPtr(r WindowEventResp) unsafe.Pointer {
 	if r == nil {
 		return nil
 	}
-	return unsafe.Pointer(r.EventRespC())
+	if pointer, ok := r.(windowPointerResp); ok {
+		return pointer.address
+	}
+	return alloc.PointerFromNativeWord(r.EventRespC())
 }
 
 type WindowEvent interface {
@@ -327,4 +330,12 @@ type RawEventResp uintptr
 
 func (r RawEventResp) EventRespC() uintptr {
 	return uintptr(r)
+}
+
+type windowPointerResp struct {
+	address unsafe.Pointer
+}
+
+func (r windowPointerResp) EventRespC() uintptr {
+	return uintptr(r.address)
 }

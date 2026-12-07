@@ -7224,6 +7224,20 @@
       "purpose": "Clamps the signed insertion argument between zero and the row count and stores the result at PE32 list offset 0x2E. PE32 file offset 0x0A36B7."
     },
     {
+      "name": "getListBoxItemText_4A3702",
+      "address": "0x004A3702",
+      "size": 26,
+      "sha256": "14f4b5beaf5814cb9d79eca7f20c0c9eacc6b1484ab18c761dbcbf49635c9c2b",
+      "purpose": "Returns the text address at byte 4 of the indexed 524-byte PE32 row record. PE32 file offset 0x0A3702."
+    },
+    {
+      "name": "replaceListBoxItemText_4A371C",
+      "address": "0x004A371C",
+      "size": 76,
+      "sha256": "b06aa72b843339d7181731baeab5d12134fbc451bb1be5f23383c1e0ebb212d0",
+      "purpose": "Copies up to 255 UTF-16 words into the indexed row, pads shorter values with zero words, and terminates the text. PE32 file offset 0x0A371C."
+    },
+    {
       "name": "toggleListBoxSelectionMessage_4A3768",
       "address": "0x004A3768",
       "size": 123,
@@ -7327,6 +7341,13 @@
       "size": 1256,
       "sha256": "bd6856950bfe08227e00d967a56a519dcaa43dcc8f6be67076ec49d1e6efa73d",
       "purpose": "the exact PE32 scroll-list constructor used as the comparison anchor for native-width list storage and NoxWorld result UI"
+    },
+    {
+      "name": "initializeListBoxSelectionStorage_4A4442",
+      "address": "0x004A4442",
+      "size": 112,
+      "sha256": "1b5dd82d6ee8731b9768278fa1b5b91dc10f125b171c4c8e5227926334f166da",
+      "purpose": "Initializes the scalar selection or the multiple-selection array of negative PE32 words. The add-selection branch at 004A37BD appends a negative terminator after the last selected row. PE32 file offset 0x0A4442."
     },
     {
       "name": "nox_gui_newScrollListBox_4A4310_padding",

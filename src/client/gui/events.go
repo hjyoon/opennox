@@ -21,6 +21,7 @@ const (
 const (
 	EventControlHeld         = 0x4000 // 004A8580 reports a held left button.
 	EventControlFocusChanged = 0x4003 // 004887B0 forwards the focus word and control ID.
+	EventWindowResized       = 0x4004 // 0046AB55 sends the new width and height.
 	EventControlMouseEnter   = 0x4005 // 004A8522 reports mouse entry.
 	EventControlMouseLeave   = 0x4006 // 004A8560 reports mouse exit.
 	EventControlActivated    = 0x4007 // 004A85B3 reports activation.

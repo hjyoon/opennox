@@ -379,8 +379,8 @@ func handleSliderWindowMessage_4B5010(win *Window, event WindowEvent) WindowEven
 		SetSliderValue_4B5167(win, sliderVertical(win), sliderUsesLiveThumbTravel(win), int32(firstWord))
 	case EventSliderSetRange:
 		SetSliderRange_4B5124(win, sliderVertical(win), sliderUsesLiveThumbTravel(win), int32(firstWord), int32(secondWord))
-	case 0x4004:
-		// sub_46AB20 updates the bounds before this notification. Recompute the
+	case EventWindowResized:
+		// SetSize updates the bounds before this notification. Recompute the
 		// scale so resized tracks keep mapping their full range to both ends.
 		sliderRecalculate(win)
 	}

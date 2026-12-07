@@ -538,16 +538,15 @@ func (win *Window) SetPos(pos image.Point) {
 	win.fixCoords()
 }
 
-// SetSize is the native-width equivalent of sub_46AB20. It updates the
-// window bounds before delivering the resize event so widget callbacks can
-// lay out their children against the new dimensions.
+// SetSize updates the bounds before delivering the resize event.
+// GAME.EXE 0046AB20, PE32 file offset 0x06AB20.
 func (win *Window) SetSize(size image.Point) int {
 	if win.isNilOrDead() {
 		return -2
 	}
 	win.SizeVal = size
 	win.SetEnd(win.Offs().Add(size))
-	win.DispatchWindowMessage(AsWindowEvent(0x4004, uintptr(size.X), uintptr(size.Y)))
+	win.DispatchWindowMessage(AsWindowEvent(EventWindowResized, uintptr(size.X), uintptr(size.Y)))
 	return 0
 }
 

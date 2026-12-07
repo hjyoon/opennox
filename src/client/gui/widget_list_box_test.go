@@ -602,6 +602,51 @@ func TestScrollListBoxResizeRelayoutsAndKeepsControlsWorking(t *testing.T) {
 	g.FreeDestroyed()
 }
 
+func TestScrollListBoxTitleAndImageControlGeometry(t *testing.T) {
+	render := listBoxTestRender(t)
+	g := New(render)
+	defer g.alloc.Free()
+	draw := WindowData{Style: StyleScrollListBox}
+	draw.SetFont(render.Fonts.FontPtrByName("default"))
+	list := NewScrollListBoxRaw(g, nil, StatusEnabled|StatusImage, 13, 19, 119, 51, &draw, &ScrollListBoxData{
+		OwnsScrollbar: 1,
+	})
+	if list == nil {
+		t.Fatal("list creation failed")
+	}
+	defer func() {
+		list.Destroy()
+		g.FreeDestroyed()
+	}()
+	state := scrollListBoxData(list)
+	up := scrollListBoxWindow(state.ScrollUpButton)
+	down := scrollListBoxWindow(state.ScrollDownButton)
+	slider := scrollListBoxWindow(state.ScrollSlider)
+	geometry := func() [4]image.Point {
+		return [4]image.Point{up.Offs(), down.Offs(), slider.Offs(), slider.Size()}
+	}
+	before := geometry()
+	beforeHeight := state.ViewportHeight
+	caption := [...]uint16{0xD801, 'T', 0}
+	list.DispatchWindowMessage(AsWindowPointerEvent(EventStaticTextSetText, unsafe.Pointer(&caption[0]), 0))
+	if got := list.DrawData().text; got != [64]uint16{0xD801, 'T'} {
+		t.Fatalf("caption units = %x", got)
+	}
+	if geometry() != before || state.ViewportHeight != beforeHeight {
+		t.Fatal("setting the ordinary list caption changed its geometry")
+	}
+
+	list.SetSize(image.Pt(150, 90))
+	want := [4]image.Point{{140, 0}, {140, 77}, {141, 13}, {9, 70}}
+	if got := geometry(); got != want {
+		t.Fatalf("resized controls = %v, want %v", got, want)
+	}
+	fontHeight := render.FontHeight(list.DrawData().Font())
+	if got := int(state.ViewportHeight); got != 90-fontHeight {
+		t.Fatalf("resized viewport height = %d, want %d", got, 90-fontHeight)
+	}
+}
+
 func TestScrollListBoxMouseWheel(t *testing.T) {
 	g := New(nil)
 	defer g.alloc.Free()

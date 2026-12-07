@@ -204,35 +204,55 @@ func scrollListBoxInitControls(g *GUI, win *Window, status StatusFlags, w, h int
 	return true
 }
 
-func scrollListBoxLayoutControls(win *Window, size image.Point) {
-	d := scrollListBoxData(win)
-	if d == nil {
-		return
+// resizeListBoxControls_4A31F2 anchors the scroll controls to the right edge
+// and sizes the track using the thumb height. GAME.EXE PE32 file offset 0x0A31F2.
+func resizeListBoxControls_4A31F2(win *Window, list *ScrollListBoxData, size image.Point) {
+	titleHeight := scrollListBoxTitleHeight(win)
+	controlsTop := 0
+	viewportHeight := size.Y - max(titleHeight-1, 0)
+	textOnly := scrollListBoxIsText(win)
+	if textOnly {
+		// OpenNox text viewports reserve their title padding above the controls.
+		controlsTop = titleHeight
+		viewportHeight = size.Y - titleHeight
 	}
-	titleH := scrollListBoxTitleHeight(win)
-	innerH := max(size.Y-titleH, 0)
 
-	up := scrollListBoxWindow(d.ScrollUpButton)
-	down := scrollListBoxWindow(d.ScrollDownButton)
-	slider := scrollListBoxWindow(d.ScrollSlider)
-	if up != nil {
-		up.SetPos(image.Pt(size.X-up.Size().X, titleH))
+	upHeight, downHeight := 0, 0
+	if up := scrollListBoxWindow(list.ScrollUpButton); up != nil {
+		upSize := up.Size()
+		upHeight = upSize.Y
+		up.SetPos(image.Pt(size.X-upSize.X, controlsTop))
 	}
-	if down != nil {
-		down.SetPos(image.Pt(size.X-down.Size().X, titleH+max(innerH-down.Size().Y, 0)))
-	}
-	if slider != nil {
-		upH, downH := 0, 0
-		if up != nil {
-			upH = up.Size().Y
+	if down := scrollListBoxWindow(list.ScrollDownButton); down != nil {
+		downSize := down.Size()
+		downHeight = downSize.Y
+		bottomY := size.Y - downHeight
+		if textOnly {
+			bottomY = max(bottomY, controlsTop)
 		}
-		if down != nil {
-			downH = down.Size().Y
-		}
-		slider.SetPos(image.Pt(size.X-slider.Size().X, titleH+upH))
-		slider.SetSize(image.Pt(slider.Size().X, max(innerH-upH-downH, 0)))
+		down.SetPos(image.Pt(size.X-downSize.X, bottomY))
 	}
-	d.ViewportHeight = uint16(min(max(innerH, 0), int(^uint16(0))))
+	if slider := scrollListBoxWindow(list.ScrollSlider); slider != nil {
+		sliderWidth := slider.Size().X
+		trackHeight := size.Y - controlsTop - upHeight - downHeight
+		if thumb := slider.LastChild(); thumb != nil && !textOnly {
+			trackHeight = size.Y - 2*thumb.Size().Y
+		}
+		slider.SetPos(image.Pt(size.X-sliderWidth, controlsTop+upHeight))
+		slider.SetSize(image.Pt(sliderWidth, max(trackHeight, 0)))
+	}
+	list.ViewportHeight = uint16(min(max(viewportHeight, 0), int(^uint16(0))))
+}
+
+// setListBoxTitle_4A3297 copies the caption at PE32 Window offset 0x6C.
+// GAME.EXE PE32 file offset 0x0A3297.
+func setListBoxTitle_4A3297(win *Window, source *uint16) {
+	caption := &win.DrawData().text
+	limit := len(caption) - 1
+	length := alloc.StrLenN(source, limit)
+	copy(caption[:length], unsafe.Slice(source, length))
+	clear(caption[length:limit])
+	caption[length] = 0
 }
 
 func scrollListBoxData(win *Window) *ScrollListBoxData {
@@ -326,7 +346,7 @@ func scrollListBoxSetSelection(win *Window, ind int) {
 }
 
 func scrollListBoxTitleHeight(win *Window) int {
-	if win == nil || win.DrawData().Text() == "" || win.GUI().Render() == nil {
+	if win == nil || win.DrawData().text[0] == 0 || win.GUI().Render() == nil {
 		return 0
 	}
 	return win.GUI().Render().FontHeight(win.DrawData().Font()) + 1
@@ -870,9 +890,11 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		scrollListBoxNotifyOwner(win, AsWindowEvent(EventControlFocusChanged, eventArg, uintptr(win.ID())))
 		return RawEventResp(1)
 	case *StaticTextSetText:
-		win.DrawData().SetText(e.Str)
-		scrollListBoxLayoutControls(win, win.Size())
-		reflowScrollListBox_4A3A70(win, false)
+		setListBoxTitle_4A3297(win, e.cStr())
+		if scrollListBoxIsText(win) {
+			resizeListBoxControls_4A31F2(win, d, win.Size())
+			reflowScrollListBox_4A3A70(win, false)
+		}
 		return RawEventResp(0)
 	}
 	switch e.EventCode() {
@@ -883,8 +905,9 @@ func scrollListBoxProcPre(win *Window, e WindowEvent) WindowEventResp {
 		} else if ptr != nil && ptr == d.ScrollDownButton && int(d.ScrollOffset)+int(d.ViewportHeight) <= int(d.ContentHeight) {
 			scrollListBoxStepRows_4A2D10(win, 1)
 		}
-	case 0x4004:
-		scrollListBoxLayoutControls(win, image.Pt(int(eventArg), int(eventDetail)))
+	case EventWindowResized:
+		size := image.Pt(int(int32(eventArg)), int(int32(eventDetail)))
+		resizeListBoxControls_4A31F2(win, d, size)
 		reflowScrollListBox_4A3A70(win, false)
 	case EventSliderChanged:
 		if slider := scrollListBoxWindow(d.ScrollSlider); slider != nil {

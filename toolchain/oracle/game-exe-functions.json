@@ -3626,6 +3626,13 @@
       "purpose": "Orders the signed start and end coordinates for each axis. PE32 file offset 0x06A9F0."
     },
     {
+      "name": "setWindowSize_46AB20",
+      "address": "0x0046AB20",
+      "size": 65,
+      "sha256": "f6fcad189424687bbe5273f9d4ab3eec5649b8dd5ef5b6088e06bf4c30eb993f",
+      "purpose": "Stores the signed size and end coordinates before sending the new width and height as message 0x4004. Returns -2 for a missing window. PE32 file offset 0x06AB20."
+    },
+    {
       "name": "storeWindowBackgroundColor_46AFE0",
       "address": "0x0046AFE0",
       "size": 24,
@@ -7187,6 +7194,20 @@
       "size": 47,
       "sha256": "b9982ca08fb1851f4a9467f92f9e849e24e84cea39bebf1d7c38444fa4aefed3",
       "purpose": "Handles the list box destroy message by freeing the rows, the selection array in multiple-selection mode, and the widget data record in that order. PE32 file offset 0x0A3153."
+    },
+    {
+      "name": "resizeListBoxControls_4A31F2",
+      "address": "0x004A31F2",
+      "size": 165,
+      "sha256": "d9036e479e7e9a3fbd5454fd6f9de1ae32aa1e25e2f88bcf701e148574ba79ce",
+      "purpose": "Anchors the two arrows and the vertical track to the right edge. The track starts below the upper arrow and subtracts twice the thumb height. A title subtracts its font height from the viewport word. PE32 file offset 0x0A31F2."
+    },
+    {
+      "name": "setListBoxTitle_4A3297",
+      "address": "0x004A3297",
+      "size": 39,
+      "sha256": "99387ed8792bb574f9491fd9d40eea13254f2287cd44a6a2b3eea5279154b0b7",
+      "purpose": "Copies the first 63 UTF-16 units to the caption at window offset 0x6C, pads short captions and adds a terminator without moving the scroll controls. PE32 file offset 0x0A3297."
     },
     {
       "name": "clearScrollListBoxRows_4A332F",

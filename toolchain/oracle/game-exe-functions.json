@@ -21917,6 +21917,13 @@
       "purpose": "Repeats the x87 duration calculation for the entire group before traversing its members. PE32 file offset 0x11341D."
     },
     {
+      "name": "readScriptHostHandle_513460",
+      "address": "0x00513460",
+      "size": 47,
+      "sha256": "e3b795a09e0d43e5944fe0b0c6a0997713ed42d172c6d770681cfc10658d1a55",
+      "purpose": "Looks up player slot 31 with 00417090 and pushes the unit script ID at Object +0x2C, or zero when the player record's unit pointer is null. PE32 file offset 0x113460."
+    },
+    {
       "name": "lookupObjectHandle_513490",
       "address": "0x00513490",
       "size": 146,
@@ -22897,6 +22904,20 @@
       "purpose": "the exact nine NOP alignment bytes separating MakeEnemy from the following function at 00516790"
     },
     {
+      "name": "becomeScriptPet_5167D0",
+      "address": "0x005167D0",
+      "size": 52,
+      "sha256": "b5b8ba25401093caf0b351debf032a480ae018658e63cf67d11878b701d1748d",
+      "purpose": "Looks up the host slot before resolving the target handle. Uses the live Player +0x808 unit pointer for the 004E7B00 monitoring and ownership service. PE32 file offset 0x1167D0."
+    },
+    {
+      "name": "releaseScriptPet_516810",
+      "address": "0x00516810",
+      "size": 52,
+      "sha256": "a5821f6d6256dab4b72d45f3cc1a0522bf19fff2392e41bc563ae0eeae5d4e14",
+      "purpose": "Looks up the host slot before resolving the target handle. Calls 004E7B60 to remove monitoring and ownership when both units are present. PE32 file offset 0x116810."
+    },
+    {
       "name": "nox_xxx_playerRespawnItem_4EF750_call_5168F7",
       "address": "0x005168F7",
       "size": 5,
@@ -22958,6 +22979,13 @@
       "size": 47,
       "sha256": "f23292d324f8b46fbd55e278e0c3145bf5a9350b984254888c8da213f5f5359b",
       "purpose": "Pops the string slot and resolves the actor. Reads the C string pointer only for a resolved actor and passes it to 00548FE0. PE32 file offset 0x116BE0."
+    },
+    {
+      "name": "isScriptObjectSummoned_516C30",
+      "address": "0x00516C30",
+      "size": 58,
+      "sha256": "887bf8d66181f95ed63196d9a438eb2d2f22caa708b57d63be5a139ccb248236",
+      "purpose": "Resolves the handle and checks the Monster class before pushing bit 7 of the update-data status DWORD at +0x5A0. PE32 file offset 0x116C30."
     },
     {
       "name": "keepScriptMonsterDown_516C70",
@@ -36297,6 +36325,13 @@
       "purpose": "Classic builtin slot 58 points to 005133B0. PE32 file offset 0x1C3174."
     },
     {
+      "name": "scriptHostHandleBuiltinPointer_5C3178",
+      "address": "0x005C3178",
+      "size": 4,
+      "sha256": "7a5048b804679ce2f52e0f5a5fbb7ca46e3e436d3d3b30e0fee49f2529a4588f",
+      "purpose": "Classic GetHost slot 59 points to 00513460. PE32 file offset 0x1C3178."
+    },
+    {
       "name": "objectBuiltinDispatchEntry_5C317C",
       "address": "0x005C317C",
       "size": 4,
@@ -36752,6 +36787,34 @@
       "purpose": "the exact builtin table slot for opcode 178 containing the PE32 IsTalking entrypoint 0x005166A0"
     },
     {
+      "name": "scriptMakeFriendlyBuiltinPointer_5C335C",
+      "address": "0x005C335C",
+      "size": 4,
+      "sha256": "a02dbfd3ca7d4caf06ba029913be642b63d9b4003d89524adea3f4da75446a9a",
+      "purpose": "Classic MakeFriendly slot 180 points to 00516720. PE32 file offset 0x1C335C."
+    },
+    {
+      "name": "scriptMakeEnemyBuiltinPointer_5C3360",
+      "address": "0x005C3360",
+      "size": 4,
+      "sha256": "eca9064830a6db4baa9ce5091ee2d9b5eb5b8036d6291c5ba8ebba212f423b6e",
+      "purpose": "Classic MakeEnemy slot 181 points to 00516760. PE32 file offset 0x1C3360."
+    },
+    {
+      "name": "scriptBecomePetBuiltinPointer_5C3364",
+      "address": "0x005C3364",
+      "size": 4,
+      "sha256": "e1a54c24f331d1201b18f1fd32a993ecfe12390d4c8b6f7e4bdf49233bdfb4a9",
+      "purpose": "Classic BecomePet slot 182 points to 005167D0. PE32 file offset 0x1C3364."
+    },
+    {
+      "name": "scriptBecomeEnemyBuiltinPointer_5C3368",
+      "address": "0x005C3368",
+      "size": 4,
+      "sha256": "06c4fbe1420d7622c7f5b4a1ebebb8844821dd89c29b37e57959667e7e530532",
+      "purpose": "Classic BecomeEnemy slot 183 points to 00516810. PE32 file offset 0x1C3368."
+    },
+    {
       "name": "setScriptBomberSpellsBuiltinPointer_5C338C",
       "address": "0x005C338C",
       "size": 4,
@@ -36771,6 +36834,13 @@
       "size": 4,
       "sha256": "0767c9880f956ebf79baecd927fd1716138a825b4745fee69db572f51a933680",
       "purpose": "Classic builtin slot 195 points to 00516BE0. PE32 file offset 0x1C3398."
+    },
+    {
+      "name": "scriptIsSummonedBuiltinPointer_5C33A0",
+      "address": "0x005C33A0",
+      "size": 4,
+      "sha256": "5906c9953d5baab105848b0f2705636d80786dce5ca1f4b304aa92d89993a359",
+      "purpose": "Classic IsSummoned slot 197 points to 00516C30. PE32 file offset 0x1C33A0."
     },
     {
       "name": "keepScriptMonsterDownBuiltinPointer_5C33A4",

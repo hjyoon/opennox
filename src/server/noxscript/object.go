@@ -14,10 +14,6 @@ import (
 func init() {
 	Register(asm.BuiltinGetTrigger, nsGetTrigger)
 	Register(asm.BuiltinGetCaller, nsGetCaller)
-	Register(asm.BuiltinMakeFriendly, nsMakeFriendly)
-	Register(asm.BuiltinMakeEnemy, nsMakeEnemy)
-	Register(asm.BuiltinBecomePet, nsBecomePet)
-	Register(asm.BuiltinBecomeEnemy, nsBecomeEnemy)
 	Register(asm.BuiltinIsTrigger, nsIsTrigger)
 	Register(asm.BuiltinIsCaller, nsIsCaller)
 	Register(asm.BuiltinObject, lookupObjectHandle_513490)
@@ -57,7 +53,6 @@ func init() {
 	Register(asm.BuiltinHasItem, hasItem)
 	Register(asm.BuiltinGetHolder, nsGetHolder)
 	Register(asm.BuiltinGetElevatorStatus, nsGetElevatorStat)
-	Register(asm.BuiltinGetHost, nsGetHost)
 	Register(asm.BuiltinClearMessages, nsClearMessages)
 	Register(asm.BuiltinChat, nsChat)
 	Register(asm.BuiltinChatTimer, nsChatTimerFrames)
@@ -66,7 +61,6 @@ func init() {
 	Register(asm.BuiltinDestroyEveryChat, nsDestroyEveryChat)
 	Register(asm.BuiltinIsGameBall, nsIsGameBall)
 	Register(asm.BuiltinIsCrown, nsIsCrown)
-	Register(asm.BuiltinIsSummoned, nsIsSummoned)
 	Register(asm.BuiltinGetGold, nsGetGold)
 	Register(asm.BuiltinChangeGold, nsChangeGold)
 	Register(asm.BuiltinSetDialog, nsSetDialog)
@@ -94,34 +88,6 @@ func nsGetTrigger(vm VM) int {
 
 func nsGetCaller(vm VM) int {
 	vm.PushHandleNS(vm.NoxScript().GetCaller())
-	return 0
-}
-
-func nsMakeFriendly(vm VM) int {
-	if obj := vm.PopObjectNS(); obj != nil {
-		vm.NoxScript().MakeFriendly(obj)
-	}
-	return 0
-}
-
-func nsMakeEnemy(vm VM) int {
-	if obj := vm.PopObjectNS(); obj != nil {
-		vm.NoxScript().MakeEnemy(obj)
-	}
-	return 0
-}
-
-func nsBecomePet(vm VM) int {
-	if obj := vm.PopObjectNS(); obj != nil {
-		vm.NoxScript().BecomePet(obj)
-	}
-	return 0
-}
-
-func nsBecomeEnemy(vm VM) int {
-	if obj := vm.PopObjectNS(); obj != nil {
-		vm.NoxScript().BecomeEnemy(obj)
-	}
 	return 0
 }
 
@@ -486,15 +452,6 @@ func nsIsLocked(s VM) int {
 	return 0
 }
 
-func nsGetHost(s VM) int {
-	if u := s.NoxScript().GetHost(); u != nil {
-		s.PushI32(int32(u.ScriptID()))
-	} else {
-		s.PushI32(0)
-	}
-	return 0
-}
-
 func nsClearMessages(s VM) int {
 	if pl := s.PopObjectNS(); pl != nil {
 		s.NoxScript().ClearMessages(pl)
@@ -553,13 +510,6 @@ func nsIsGameBall(vm VM) int {
 func nsIsCrown(vm VM) int {
 	obj := vm.PopObjectNS()
 	ok := obj != nil && vm.NoxScript().IsCrown(obj)
-	vm.PushBool(ok)
-	return 0
-}
-
-func nsIsSummoned(vm VM) int {
-	obj := vm.PopObjectNS()
-	ok := obj != nil && vm.NoxScript().IsSummoned(obj)
 	vm.PushBool(ok)
 	return 0
 }

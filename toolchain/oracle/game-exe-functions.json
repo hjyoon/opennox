@@ -8960,6 +8960,20 @@
       "purpose": "the exact decoded direct rel32 call instruction targeting player status assignment at 004174F0"
     },
     {
+      "name": "addPlayerScore_4D8E90",
+      "address": "0x004D8E90",
+      "size": 35,
+      "sha256": "9b915ec9a1b303325cfe4ac2aab96462350d3f2c61d8007298bcc20b81359c9f",
+      "purpose": "Adds the score delta DWORD to Player +0x858 when the object has the Player class. PE32 file offset 0x0D8E90."
+    },
+    {
+      "name": "subtractPlayerScore_4D8EC0",
+      "address": "0x004D8EC0",
+      "size": 35,
+      "sha256": "fc4de0c945ddb11f24d2cfe7b873296708fd6927067bacc659fdf855db37c288",
+      "purpose": "Subtracts the score delta DWORD from Player +0x858 when the object has the Player class. PE32 file offset 0x0D8EC0."
+    },
+    {
       "name": "nox_xxx_netReportLesson_4D8EF0",
       "address": "0x004D8EF0",
       "size": 84,
@@ -23072,6 +23086,20 @@
       "purpose": "Uses 00502670 to apply callback 00516D00 to raw object-group leaves. PE32 file offset 0x116D40."
     },
     {
+      "name": "changeScriptPlayerScore_516E30",
+      "address": "0x00516E30",
+      "size": 109,
+      "sha256": "c3e6aa107b1d05445c7dbfc41918752793ca682e005e5150c82dbb0fa9b52b55",
+      "purpose": "Resolves the player and selects signed addition or subtraction. Looks up the byte team ID including zero and reports the team score before the player score. PE32 file offset 0x116E30."
+    },
+    {
+      "name": "readScriptPlayerScore_516EA0",
+      "address": "0x00516EA0",
+      "size": 58,
+      "sha256": "612669230f2fea2bb0fee09ad04bda629db3edb6a71be82bcb31b5b3e036b91f",
+      "purpose": "Resolves the player, reads the score DWORD at Player +0x858 and pushes zero when the handle has no player object. PE32 file offset 0x116EA0."
+    },
+    {
       "name": "nox_xxx_allocPendingOwnsArray_516EE0",
       "address": "0x00516EE0",
       "size": 45,
@@ -36946,6 +36974,20 @@
       "size": 4,
       "sha256": "6ce7c6b3e3a8c8dd216e9061ab0fdc26fbf5eff54f63adbc656653a34d8952d3",
       "purpose": "Classic builtin slot 201 points to 00516D40. PE32 file offset 0x1C33B0."
+    },
+    {
+      "name": "scriptChangeScoreBuiltinPointer_5C33D0",
+      "address": "0x005C33D0",
+      "size": 4,
+      "sha256": "8cd6d58e180b1bea3b0a52bdb6fd96977fdbb683982792594c10554e77601aaf",
+      "purpose": "Classic ChangeScore slot 209 points to 00516E30. PE32 file offset 0x1C33D0."
+    },
+    {
+      "name": "scriptGetScoreBuiltinPointer_5C33D4",
+      "address": "0x005C33D4",
+      "size": 4,
+      "sha256": "f716137d661ff6623b1db2519cd6e234f7714d811ae95b15195f60ca286ee09a",
+      "purpose": "Classic GetScore slot 210 points to 00516EA0. PE32 file offset 0x1C33D4."
     },
     {
       "name": "scriptPositionOffsetBuiltinTable_5C33F0",

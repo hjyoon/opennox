@@ -18,8 +18,6 @@ func init() {
 
 	Register(asm.BuiltinEndGame, nsEndGame)
 	Register(asm.BuiltinImmediateBlind, nsImmediateBlind)
-	Register(asm.BuiltinChangeScore, nsChangeScore)
-	Register(asm.BuiltinGetScore, nsGetScore)
 	Register(asm.BuiltinWideScreen, nsWideScreen)
 	Register(asm.BuiltinAutoSave, nsAutoSave)
 	Register(asm.BuiltinDeathScreen, nsDeathScreen)
@@ -108,27 +106,6 @@ func nsEndGame(s VM) int {
 
 func nsImmediateBlind(s VM) int {
 	s.NoxScript().ImmediateBlind()
-	return 0
-}
-
-func nsChangeScore(s VM) int {
-	val := int(s.PopU32())
-	u := s.PopObjectNS()
-	if u == nil {
-		return 0
-	}
-	u.ChangeScore(val)
-	return 0
-}
-
-func nsGetScore(s VM) int {
-	u := s.PopObjectNS()
-	if u == nil {
-		s.PushU32(0)
-		return 0
-	}
-	v := u.GetScore()
-	s.PushI32(int32(v))
 	return 0
 }
 

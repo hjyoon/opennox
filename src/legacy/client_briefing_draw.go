@@ -7,6 +7,7 @@ import (
 
 	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -22,7 +23,7 @@ func briefingLocalizedText(key string) *uint16 {
 func briefingMeasure(font unsafe.Pointer, text *uint16) (int32, int32) {
 	renderer := GetClient().R2()
 	face := renderer.GetFonts().AsFont(font)
-	size, _ := measureWrappedTextNative_43F840(renderer, face, text, 0, renderer.GetStringSizeWrapped)
+	size, _ := measureWrappedTextNative_43F840(renderer, face, text, 0, noxrender.TextPlain)
 	return int32(size.X), int32(size.Y)
 }
 
@@ -32,13 +33,13 @@ func setBriefingTextColor(color uint32) {
 
 func drawBriefingText(font unsafe.Pointer, text *uint16, x, y int32) int32 {
 	renderer := GetClient().R2()
-	return int32(renderer.DrawString(renderer.GetFonts().AsFont(font), alloc.GoString16(text), image.Pt(int(x), int(y))))
+	return drawStringNative_43F6E0(renderer, renderer.GetFonts().AsFont(font), text, image.Pt(int(x), int(y)), noxrender.TextPlain)
 }
 
 func drawBriefingWrappedText(font unsafe.Pointer, text *uint16, x, y, width, height int32) int32 {
 	renderer := GetClient().R2()
 	face := renderer.GetFonts().AsFont(font)
-	return drawWrappedTextNative_43FAF0(renderer, face, text, wrappedTextRect(x, y, width, height), renderer.DrawStringWrapped)
+	return drawWrappedTextNative_43FAF0(renderer, face, text, wrappedTextRect(x, y, width, height), noxrender.TextPlain)
 }
 
 func formatBriefingText(dst, format *uint16, values ...formatValue) {

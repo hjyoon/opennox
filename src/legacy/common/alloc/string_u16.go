@@ -51,14 +51,14 @@ func InternCString16(s string) *uint16 {
 	return p
 }
 
+// String16Units views the code units before the first NUL in a native wide string.
+func String16Units(p *uint16) []uint16 {
+	return unsafe.Slice(p, StrLen(p))
+}
+
 // GoString16 is similar to GoString, but accepts a UTF16 string (*wchar_t).
 func GoString16(p *uint16) string {
-	if p == nil {
-		return ""
-	}
-	n := StrLen(p)
-	arr := unsafe.Slice(p, n)
-	return string(utf16.Decode(arr))
+	return string(utf16.Decode(String16Units(p)))
 }
 
 // GoString16S is similar to GoWString16, but accepts a slice and finds a null terminator there.

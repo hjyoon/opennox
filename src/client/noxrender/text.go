@@ -267,58 +267,62 @@ func (r *NoxRender) GetBag() *RenderSprites {
 	return &r.Bag
 }
 
-func (r *NoxRender) DrawString(font font.Face, str string, pos image.Point) int { // nox_xxx_drawString_43F6E0
-	if !r.p.ShouldDrawText() {
-		return pos.X
-	}
-	font = r.fontOrDefault(font)
-	if font == nil {
-		return pos.X
-	}
-	r.text.lineOriginX = pos.X
-	return r.drawStringLine(font, str, pos)
+type TextStyle uint8
+
+const (
+	TextPlain TextStyle = iota
+	TextHighlight
+	TextBold
+)
+
+func (r *NoxRender) DrawString(face font.Face, text string, pos image.Point) int {
+	return r.drawSingleLineText_43F6E0(face, textRun{text: text}, pos, TextPlain)
 }
 
-func (r *NoxRender) DrawStringStyle(font font.Face, str string, pos image.Point) int { // nox_xxx_drawStringStyle_43F7B0
-	if !r.p.ShouldDrawText() {
-		return pos.X
-	}
-	font = r.fontOrDefault(font)
-	if font == nil {
-		return pos.X
-	}
-	r.text.lineOriginX = pos.X
-	if !r.text.useBold {
-		return r.drawStringLine(font, str, pos)
-	}
-	r.text.extraGlyphAdvance = 1
-	r.drawStringLine(font, str, pos)
-	x := r.drawStringLine(font, str, pos.Add(image.Point{X: 1}))
-	r.text.extraGlyphAdvance = 0
-	return x
+func (r *NoxRender) DrawStringStyle(face font.Face, text string, pos image.Point) int {
+	return r.drawSingleLineText_43F6E0(face, textRun{text: text}, pos, TextBold)
 }
 
-func (r *NoxRender) DrawStringHL(font font.Face, str string, pos image.Point) int { // nox_draw_drawStringHL_43F730
+func (r *NoxRender) DrawStringHL(face font.Face, text string, pos image.Point) int {
+	return r.drawSingleLineText_43F6E0(face, textRun{text: text}, pos, TextHighlight)
+}
+
+// DrawStringUTF16 draws the original wide buffer, including individual code units in a bitmap font.
+func (r *NoxRender) DrawStringUTF16(face font.Face, text []uint16, pos image.Point, style TextStyle) int {
+	return r.drawSingleLineText_43F6E0(face, newUTF16TextRun(text), pos, style)
+}
+
+// drawSingleLineText_43F6E0 preserves the common origin for tab stops in both passes.
+// GAME.EXE PE32 file offsets 0x03F6E0, 0x03F730 and 0x03F7B0.
+func (r *NoxRender) drawSingleLineText_43F6E0(face font.Face, run textRun, pos image.Point, style TextStyle) int {
 	if !r.p.ShouldDrawText() {
 		return pos.X
 	}
-	font = r.fontOrDefault(font)
-	if font == nil {
+	face = r.fontOrDefault(face)
+	if face == nil {
 		return pos.X
 	}
+	run = run.forFont(face)
 	r.text.lineOriginX = pos.X
-	old := r.p.TextColor()
-	r.p.SetTextColor(r.p.Color())
-	r.drawStringLine(font, str, pos.Add(image.Point{X: 1, Y: 1}))
-	r.p.SetTextColor(old)
-	return r.drawStringLine(font, str, pos)
+	switch style {
+	case TextHighlight:
+		old := r.p.TextColor()
+		r.p.SetTextColor(r.p.Color())
+		r.drawTextRun(face, run, pos.Add(image.Pt(1, 1)), true)
+		r.p.SetTextColor(old)
+	case TextBold:
+		if r.text.useBold {
+			r.text.extraGlyphAdvance = 1
+			r.drawTextRun(face, run, pos, true)
+			end := r.drawTextRun(face, run, pos.Add(image.Pt(1, 0)), true)
+			r.text.extraGlyphAdvance = 0
+			return end
+		}
+	}
+	return r.drawTextRun(face, run, pos, true)
 }
 
 var lineBreakRemover = strings.NewReplacer("\n", "", "\r", "")
-
-func (r *NoxRender) drawStringLine(font font.Face, str string, pos image.Point) int {
-	return r.drawTextRun(font, newTextRun(font, lineBreakRemover.Replace(str)), pos)
-}
 
 // nextTextTabOffset follows the signed remainder in both GAME.EXE glyph
 // renderers at PE32 file offsets 0x03FEC1 and 0x040391.
@@ -330,12 +334,9 @@ func nextTextTabOffset(offset, tabWidth int) int {
 	return next - next%tabWidth
 }
 
-func (r *NoxRender) drawTextRun(fnt font.Face, run textRun, pos image.Point) int {
-	if fnt == nil {
-		return pos.X
-	}
+func (r *NoxRender) drawTextRun(fnt font.Face, run textRun, pos image.Point, singleLine bool) int {
 	if bitmap := bitmapTextFont(fnt); bitmap != nil {
-		return r.drawBitmapText_4407F0(bitmap, run, pos)
+		return r.drawBitmapText_4407F0(bitmap, run, pos, singleLine)
 	}
 	dy := fnt.Metrics().CapHeight.Round()
 	r.text.face.f = fnt
@@ -343,6 +344,9 @@ func (r *NoxRender) drawTextRun(fnt font.Face, run textRun, pos image.Point) int
 	r.text.dst.Image16 = *r.pix.SubImage(r.p.ImageClipBounds())
 	r.text.Dot = fixed.P(pos.X, pos.Y+dy)
 	s := run.text
+	if singleLine {
+		s = lineBreakRemover.Replace(s)
+	}
 	for {
 		text, rest, hasTab := strings.Cut(s, "\t")
 		r.text.DrawString(text)
@@ -359,19 +363,48 @@ func (r *NoxRender) drawTextRun(fnt font.Face, run textRun, pos image.Point) int
 // DrawStringWrapped paints the original wrapped lines and returns the last pen X.
 // GAME.EXE 0043FAF0, PE32 file offset 0x03FAF0.
 func (r *NoxRender) DrawStringWrapped(face font.Face, text string, rect image.Rectangle) int {
+	return r.drawWrappedText(face, textRun{text: text}, rect, TextPlain)
+}
+
+// DrawStringWrappedUTF16 wraps the original wide buffer at bitmap code unit boundaries.
+func (r *NoxRender) DrawStringWrappedUTF16(face font.Face, text []uint16, rect image.Rectangle, style TextStyle) int {
+	return r.drawWrappedText(face, newUTF16TextRun(text), rect, style)
+}
+
+func (r *NoxRender) drawWrappedText(face font.Face, run textRun, rect image.Rectangle, style TextStyle) int {
 	if !r.p.ShouldDrawText() {
 		return rect.Min.X
 	}
 	face = r.fontOrDefault(face)
-	if face == nil || text == "" {
+	if face == nil || run.length() == 0 {
 		return rect.Min.X
 	}
+	run = run.forFont(face)
+	switch style {
+	case TextHighlight:
+		old := r.p.TextColor()
+		r.p.SetTextColor(r.p.Color())
+		r.drawWrappedTextRun_43FAF0(face, run, rect.Add(image.Pt(1, 1)))
+		r.p.SetTextColor(old)
+	case TextBold:
+		if r.text.useBold {
+			r.text.extraGlyphAdvance = 1
+			r.drawWrappedTextRun_43FAF0(face, run, rect)
+			end := r.drawWrappedTextRun_43FAF0(face, run, rect.Add(image.Pt(1, 0)))
+			r.text.extraGlyphAdvance = 0
+			return end
+		}
+	}
+	return r.drawWrappedTextRun_43FAF0(face, run, rect)
+}
+
+func (r *NoxRender) drawWrappedTextRun_43FAF0(face font.Face, run textRun, rect image.Rectangle) int {
 	r.text.lineOriginX = rect.Min.X
 	penX := rect.Min.X
-	_, complete := r.layoutWrappedText_43F840(face, newTextRun(face, text), rect.Dx(), rect.Dy(), func(line textRun, lineY int) {
+	_, complete := r.layoutWrappedText_43F840(face, run, rect.Dx(), rect.Dy(), func(line textRun, lineY int) {
 		penX = rect.Min.X
 		if line.length() != 0 {
-			penX = r.drawTextRun(face, line, rect.Min.Add(image.Pt(0, lineY)))
+			penX = r.drawTextRun(face, line, rect.Min.Add(image.Pt(0, lineY)), false)
 		}
 	})
 	if !complete {
@@ -383,14 +416,7 @@ func (r *NoxRender) DrawStringWrapped(face font.Face, text string, rect image.Re
 // DrawStringWrappedHL paints the highlight offset by one pixel in each axis.
 // GAME.EXE 0043FD00, PE32 file offset 0x03FD00.
 func (r *NoxRender) DrawStringWrappedHL(face font.Face, text string, rect image.Rectangle) int {
-	if !r.p.ShouldDrawText() {
-		return rect.Min.X
-	}
-	old := r.p.TextColor()
-	r.p.SetTextColor(r.p.Color())
-	r.DrawStringWrapped(face, text, rect.Add(image.Pt(1, 1)))
-	r.p.SetTextColor(old)
-	return r.DrawStringWrapped(face, text, rect)
+	return r.drawWrappedText(face, textRun{text: text}, rect, TextHighlight)
 }
 
 func (r *NoxRender) wrappedGlyphAdvance(face font.Face, char rune) (int, bool) {
@@ -466,17 +492,7 @@ func (r *NoxRender) layoutWrappedText_43F840(face font.Face, text textRun, maxWi
 // DrawStringWrappedStyle applies the two original bold passes with the same bounds.
 // GAME.EXE 0043FD80, PE32 file offset 0x03FD80.
 func (r *NoxRender) DrawStringWrappedStyle(face font.Face, text string, rect image.Rectangle) int {
-	if !r.p.ShouldDrawText() {
-		return rect.Min.X
-	}
-	if !r.text.useBold {
-		return r.DrawStringWrapped(face, text, rect)
-	}
-	r.text.extraGlyphAdvance = 1
-	r.DrawStringWrapped(face, text, rect)
-	x := r.DrawStringWrapped(face, text, rect.Add(image.Pt(1, 0)))
-	r.text.extraGlyphAdvance = 0
-	return x
+	return r.drawWrappedText(face, textRun{text: text}, rect, TextBold)
 }
 
 func (r *NoxRender) SplitStringWrapped(face font.Face, text string, maxWidth int) []string {
@@ -485,7 +501,7 @@ func (r *NoxRender) SplitStringWrapped(face font.Face, text string, maxWidth int
 		return nil
 	}
 	var lines []string
-	r.layoutWrappedText_43F840(face, newTextRun(face, text), maxWidth, 0, func(line textRun, _ int) {
+	r.layoutWrappedText_43F840(face, (textRun{text: text}).forFont(face), maxWidth, 0, func(line textRun, _ int) {
 		lines = append(lines, line.String())
 	})
 	if len(lines) != 0 && lines[len(lines)-1] == "" {
@@ -497,24 +513,34 @@ func (r *NoxRender) SplitStringWrapped(face font.Face, text string, maxWidth int
 // GetStringSizeWrapped measures the original wrapped text bounds.
 // GAME.EXE 0043F840, PE32 file offset 0x03F840.
 func (r *NoxRender) GetStringSizeWrapped(face font.Face, text string, maxWidth int) image.Point {
+	return r.measureWrappedText(face, textRun{text: text}, maxWidth, TextPlain)
+}
+
+// GetStringSizeWrappedUTF16 measures a wide buffer with the same code units used to draw it.
+func (r *NoxRender) GetStringSizeWrappedUTF16(face font.Face, text []uint16, maxWidth int, style TextStyle) image.Point {
+	return r.measureWrappedText(face, newUTF16TextRun(text), maxWidth, style)
+}
+
+func (r *NoxRender) measureWrappedText(face font.Face, run textRun, maxWidth int, style TextStyle) image.Point {
 	face = r.fontOrDefault(face)
 	if face == nil {
 		return image.Point{}
 	}
-	size, _ := r.layoutWrappedText_43F840(face, newTextRun(face, text), maxWidth, 0, nil)
+	bold := style == TextBold && r.text.useBold
+	if bold {
+		r.text.extraGlyphAdvance = 1
+	}
+	size, _ := r.layoutWrappedText_43F840(face, run.forFont(face), maxWidth, 0, nil)
+	if bold {
+		r.text.extraGlyphAdvance = 0
+	}
 	return size
 }
 
 // GetStringSizeWrappedStyle includes the extra glyph spacing for bold text.
 // GAME.EXE 0043FA80, PE32 file offset 0x03FA80.
 func (r *NoxRender) GetStringSizeWrappedStyle(face font.Face, text string, maxWidth int) image.Point {
-	if !r.text.useBold {
-		return r.GetStringSizeWrapped(face, text, maxWidth)
-	}
-	r.text.extraGlyphAdvance = 1
-	size := r.GetStringSizeWrapped(face, text, maxWidth)
-	r.text.extraGlyphAdvance = 0
-	return size
+	return r.measureWrappedText(face, textRun{text: text}, maxWidth, TextBold)
 }
 
 type renderFace struct {

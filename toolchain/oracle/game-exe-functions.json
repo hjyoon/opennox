@@ -2429,6 +2429,27 @@
       "purpose": "Reads the old smoothing word and stores the new setting for the bitmap glyph renderer. PE32 file offset 0x03F670."
     },
     {
+      "name": "drawSingleLineText_43F6E0",
+      "address": "0x0043F6E0",
+      "size": 66,
+      "sha256": "7e2dc0fc2f58bcc9a027d5b055bfae9ce908fdcc459ac7891f2c96bb95d9e79f",
+      "purpose": "Returns the caller's left coordinate when text drawing is disabled, or zero without a resolved font. With a font, passes the original wide buffer to 004407F0. PE32 file offset 0x03F6E0."
+    },
+    {
+      "name": "drawSingleLineHighlight_43F730",
+      "address": "0x0043F730",
+      "size": 127,
+      "sha256": "4008d157939b11a5275a39e6b4971a17adc85ea5033d4736f35c9e51699e73d2",
+      "purpose": "Uses the same tab origin for the offset highlight pass and main pass, restores the text color, and returns the main pen coordinate. PE32 file offset 0x03F730."
+    },
+    {
+      "name": "drawSingleLineStyle_43F7B0",
+      "address": "0x0043F7B0",
+      "size": 141,
+      "sha256": "444dd9c94108f393127e72303cb3fdae11d20940a3d318ef31e37b726b89e77e",
+      "purpose": "When bold is enabled, sets glyph spacing to two for both passes, advances the second origin horizontally, and restores normal spacing after the draw. PE32 file offset 0x03F7B0."
+    },
+    {
       "name": "measureWrappedText_43F840",
       "address": "0x0043F840",
       "size": 374,

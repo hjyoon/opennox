@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -287,7 +288,7 @@ func layoutClientBriefingText(textWin *gui.Window, credits bool) {
 	text := (*gui.StaticTextData)(textWin.WidgetData).Text
 	renderer := GetClient().R2()
 	font := textWin.DrawData().Font()
-	textSize, _ := measureWrappedTextNative_43F840(renderer, font, text, 480, renderer.GetStringSizeWrapped)
+	textSize, _ := measureWrappedTextNative_43F840(renderer, font, text, 480, noxrender.TextPlain)
 	textHeight := textSize.Y
 	textWin.SetSize(image.Pt(640, textHeight))
 	stopY := memmap.PtrInt32(0x5D4594, briefingScrollStopYOffset_69F4C4)

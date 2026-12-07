@@ -348,7 +348,7 @@ func nox_draw_setTabWidth_43FE20(width32 int32) int32 {
 func nox_xxx_drawGetStringSize_43F840(fontHandle unsafe.Pointer, text *C.nox_draw_const_wchar2, widthOut, heightOut *C.int, wrapWidth32 int32) int32 {
 	r := GetClient().R2()
 	face := r.GetFonts().AsFont(fontHandle)
-	size, status := measureWrappedTextNative_43F840(r, face, (*uint16)(unsafe.Pointer(text)), int(wrapWidth32), r.GetStringSizeWrapped)
+	size, status := measureWrappedTextNative_43F840(r, face, (*uint16)(unsafe.Pointer(text)), int(wrapWidth32), noxrender.TextPlain)
 	if widthOut != nil {
 		*widthOut = C.int(size.X)
 	}
@@ -362,7 +362,7 @@ func nox_xxx_drawGetStringSize_43F840(fontHandle unsafe.Pointer, text *C.nox_dra
 func nox_xxx_bookGetStringSize_43FA80(fontHandle unsafe.Pointer, text *wchar2_t, widthOut, heightOut *C.int, wrapWidth32 int32) int32 {
 	r := GetClient().R2()
 	face := r.GetFonts().AsFont(fontHandle)
-	size, status := measureWrappedTextNative_43F840(r, face, (*uint16)(unsafe.Pointer(text)), int(wrapWidth32), r.GetStringSizeWrappedStyle)
+	size, status := measureWrappedTextNative_43F840(r, face, (*uint16)(unsafe.Pointer(text)), int(wrapWidth32), noxrender.TextBold)
 	if widthOut != nil {
 		*widthOut = C.int(size.X)
 	}
@@ -377,7 +377,7 @@ func nox_xxx_drawString_43F6E0(fontHandle unsafe.Pointer, text *wchar2_t, left32
 	left := int(left32)
 	top := int(top32)
 	r := GetClient().R2()
-	return int32(r.DrawString(r.GetFonts().AsFont(fontHandle), GoWString(text), image.Point{X: left, Y: top}))
+	return drawStringNative_43F6E0(r, r.GetFonts().AsFont(fontHandle), (*uint16)(unsafe.Pointer(text)), image.Pt(left, top), noxrender.TextPlain)
 }
 
 //export nox_draw_drawStringHL_43F730
@@ -385,28 +385,28 @@ func nox_draw_drawStringHL_43F730(fontHandle unsafe.Pointer, text *wchar2_t, lef
 	left := int(left32)
 	top := int(top32)
 	r := GetClient().R2()
-	return int32(r.DrawStringHL(r.GetFonts().AsFont(fontHandle), GoWString(text), image.Point{X: left, Y: top}))
+	return drawStringNative_43F6E0(r, r.GetFonts().AsFont(fontHandle), (*uint16)(unsafe.Pointer(text)), image.Pt(left, top), noxrender.TextHighlight)
 }
 
 //export nox_xxx_drawStringWrap_43FAF0
 func nox_xxx_drawStringWrap_43FAF0(fontHandle unsafe.Pointer, text *wchar2_t, left32, top32, width32, height32 int32) int32 {
 	r := GetClient().R2()
 	face := r.GetFonts().AsFont(fontHandle)
-	return drawWrappedTextNative_43FAF0(r, face, (*uint16)(unsafe.Pointer(text)), wrappedTextRect(left32, top32, width32, height32), r.DrawStringWrapped)
+	return drawWrappedTextNative_43FAF0(r, face, (*uint16)(unsafe.Pointer(text)), wrappedTextRect(left32, top32, width32, height32), noxrender.TextPlain)
 }
 
 //export nox_xxx_drawStringWrapHL_43FD00
 func nox_xxx_drawStringWrapHL_43FD00(fontHandle unsafe.Pointer, text *wchar2_t, left32, top32, width32, height32 int32) int32 {
 	r := GetClient().R2()
 	face := r.GetFonts().AsFont(fontHandle)
-	return drawWrappedTextNative_43FAF0(r, face, (*uint16)(unsafe.Pointer(text)), wrappedTextRect(left32, top32, width32, height32), r.DrawStringWrappedHL)
+	return drawWrappedTextNative_43FAF0(r, face, (*uint16)(unsafe.Pointer(text)), wrappedTextRect(left32, top32, width32, height32), noxrender.TextHighlight)
 }
 
 //export nox_xxx_bookDrawString_43FA80_43FD80
 func nox_xxx_bookDrawString_43FA80_43FD80(fontHandle unsafe.Pointer, text *wchar2_t, left32, top32, width32, height32 int32) int32 {
 	r := GetClient().R2()
 	face := r.GetFonts().AsFont(fontHandle)
-	return drawWrappedTextNative_43FAF0(r, face, (*uint16)(unsafe.Pointer(text)), wrappedTextRect(left32, top32, width32, height32), r.DrawStringWrappedStyle)
+	return drawWrappedTextNative_43FAF0(r, face, (*uint16)(unsafe.Pointer(text)), wrappedTextRect(left32, top32, width32, height32), noxrender.TextBold)
 }
 
 //export nox_xxx_drawStringStyle_43F7B0
@@ -414,7 +414,7 @@ func nox_xxx_drawStringStyle_43F7B0(fontHandle unsafe.Pointer, text *wchar2_t, l
 	left := int(left32)
 	top := int(top32)
 	r := GetClient().R2()
-	return int32(r.DrawStringStyle(r.GetFonts().AsFont(fontHandle), GoWString(text), image.Point{X: left, Y: top}))
+	return drawStringNative_43F6E0(r, r.GetFonts().AsFont(fontHandle), (*uint16)(unsafe.Pointer(text)), image.Pt(left, top), noxrender.TextBold)
 }
 
 //export nox_video_drawAnimatedImageOrCursorAt_4BE6D0

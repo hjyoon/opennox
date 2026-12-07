@@ -53,7 +53,7 @@ func localizeBitmapFont_43F5A3(face *noxfont.Font, language int) font.Face {
 
 // drawBitmapText_4407F0 walks the glyphs of a bitmap font.
 // GAME.EXE PE32 file offset 0x0407F0.
-func (r *NoxRender) drawBitmapText_4407F0(face *noxfont.Font, text textRun, pos image.Point) int {
+func (r *NoxRender) drawBitmapText_4407F0(face *noxfont.Font, text textRun, pos image.Point, singleLine bool) int {
 	pix := r.PixBuffer()
 	clip := pix.Rect
 	if r.Data().Clip() {
@@ -67,6 +67,10 @@ func (r *NoxRender) drawBitmapText_4407F0(face *noxfont.Font, text textRun, pos 
 		switch char {
 		case 0:
 			return pos.X
+		case '\r', '\n':
+			if singleLine {
+				continue
+			}
 		case '\t':
 			originX := r.text.lineOriginX
 			pos.X = originX + nextTextTabOffset(pos.X-originX, r.text.tabWidth)

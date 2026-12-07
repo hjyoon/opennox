@@ -1,6 +1,7 @@
 package noxrender
 
 import (
+	"slices"
 	"unicode/utf16"
 	"unicode/utf8"
 
@@ -12,17 +13,31 @@ type textRun struct {
 	codeUnits []uint16
 }
 
+func newUTF16TextRun(codeUnits []uint16) textRun {
+	if end := slices.Index(codeUnits, 0); end >= 0 {
+		codeUnits = codeUnits[:end]
+	}
+	return textRun{codeUnits: codeUnits}
+}
+
 // GAME.EXE 004407F5 reads one WCHAR at a time. Keep code unit boundaries
 // available for the bitmap layout when a character uses a surrogate pair.
-func newTextRun(face font.Face, text string) textRun {
-	if bitmapTextFont(face) != nil {
-		for _, char := range text {
-			if char > 0xffff {
-				return textRun{codeUnits: utf16.Encode([]rune(text))}
-			}
+func (s textRun) forFont(face font.Face) textRun {
+	if bitmapTextFont(face) == nil {
+		if s.codeUnits != nil {
+			return textRun{text: s.String()}
+		}
+		return s
+	}
+	if s.codeUnits != nil {
+		return s
+	}
+	for _, char := range s.text {
+		if char > 0xffff {
+			return textRun{codeUnits: utf16.Encode([]rune(s.text))}
 		}
 	}
-	return textRun{text: text}
+	return s
 }
 
 func (s textRun) length() int {

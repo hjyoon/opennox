@@ -238,7 +238,7 @@ func drawShopInstructions(x, y int32, text **uint16, key string, white bool) int
 		return 0
 	}
 	inside := wrappedTextRect(int32(origin.X)+8, int32(origin.Y)+8, int32(size.X)-16, int32(size.Y)-16)
-	return int(drawWrappedTextNative_43FAF0(render, nil, *text, inside, render.DrawStringWrapped))
+	return int(drawWrappedTextNative_43FAF0(render, nil, *text, inside, noxrender.TextPlain))
 }
 
 func drawShopStock() int32 {

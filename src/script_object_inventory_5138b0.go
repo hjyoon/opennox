@@ -1,6 +1,9 @@
 package opennox
 
 import (
+	"github.com/opennox/libs/object"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server/noxscript"
 )
@@ -43,6 +46,52 @@ func readScriptItemHolder_513960(vm noxscript.VM) int {
 		holderID = int32(item.InvHolder.ScriptID())
 	}
 	script.PushI32(holderID)
+	return 0
+}
+
+type scriptPickupTypeIndices struct {
+	goldTypeIndex_81B140           uint32 // GAME.EXE 005139B8 stores the Gold type.
+	questGoldPileTypeIndex_81B144  uint32 // GAME.EXE 005139C7 stores the QuestGoldPile type.
+	questGoldChestTypeIndex_81B148 uint32 // GAME.EXE 005139D4 stores the QuestGoldChest type.
+}
+
+// pickUpScriptInventoryItem_5139A0 primes the type indices before popping
+// the operands. It resolves the holder first and pushes the whole result
+// from 004F36F0. GAME.EXE PE32 file offset 0x1139A0.
+func pickUpScriptInventoryItem_5139A0(vm noxscript.VM) int {
+	script := vm.(*noxScript)
+	world := script.s
+	pickupTypes := &script.pickupTypes
+	if pickupTypes.goldTypeIndex_81B140 == 0 {
+		pickupTypes.goldTypeIndex_81B140 = uint32(world.Types.IndByID("Gold"))
+		pickupTypes.questGoldPileTypeIndex_81B144 = uint32(world.Types.IndByID("QuestGoldPile"))
+		pickupTypes.questGoldChestTypeIndex_81B148 = uint32(world.Types.IndByID("QuestGoldChest"))
+	}
+	itemHandle := int(script.PopI32())
+	holder := script.PopObject()
+	item := script.ScriptToObject(itemHandle)
+	if holder == nil || item == nil {
+		script.PushI32(0)
+		return 0
+	}
+
+	if noxflags.HasGame(noxflags.GameModeCoop) && holder.Class().Has(object.ClassPlayer) {
+		legacy.ResetCoopPickupForNewFrame_513A27(world.Frame())
+		// 00513A6F reads the holder's type at Object +0x04.
+		holderType := uint32(holder.TypeInd)
+		if holderType != pickupTypes.goldTypeIndex_81B140 &&
+			holderType != pickupTypes.questGoldPileTypeIndex_81B144 &&
+			holderType != pickupTypes.questGoldChestTypeIndex_81B148 {
+			legacy.EnforcePlayerCarryLimit_513B00(holder, item)
+		}
+	}
+	result := placeInventoryItemRaw_4F36F0(world, holder, item, 1, 1)
+	// Pickup callbacks can change the class, mode or item's type.
+	if result == 1 && holder.Class().Has(object.ClassPlayer) && noxflags.HasGame(noxflags.GameModeCoop) &&
+		uint32(item.TypeInd) != pickupTypes.goldTypeIndex_81B140 {
+		legacy.IncrementCoopPickupCount_81B134()
+	}
+	script.PushI32(result)
 	return 0
 }
 

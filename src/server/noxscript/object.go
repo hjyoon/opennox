@@ -27,7 +27,6 @@ func init() {
 	Register(asm.BuiltinLookAtDirection, lookScriptObjectInDirection_512560)
 	Register(asm.BuiltinDelete, deleteScriptObject_5128B0)
 	Register(asm.BuiltinFrozen, setScriptObjectFrozen_516920)
-	Register(asm.BuiltinPickup, nsPickup)
 	Register(asm.BuiltinGoBackHome, nsReturn)
 	Register(asm.BuiltinCreatureIdle, idleScriptObject_515800)
 	Register(asm.BuiltinWander, wanderScriptObject_512910)
@@ -218,17 +217,6 @@ func setScriptObjectFrozen_516920(vm VM) int {
 	freezeWord := vm.PopU32()
 	if target := vm.PopObjectNS(); target != nil {
 		target.Freeze(freezeWord == 1)
-	}
-	return 0
-}
-
-func nsPickup(s VM) int {
-	item := s.PopObjectNS()
-	picker := s.PopObjectNS()
-	if picker != nil {
-		s.PushBool(picker.Pickup(item))
-	} else {
-		s.PushBool(false)
 	}
 	return 0
 }

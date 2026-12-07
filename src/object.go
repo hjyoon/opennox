@@ -1134,11 +1134,7 @@ func (obj *Object) DoPickup(item *server.Object) bool {
 	goldChest := s.Types.GoldChestID()
 	isPlayerInCoop := noxflags.HasGame(noxflags.GameModeCoop) && obj.Class().Has(object.ClassPlayer)
 	if isPlayerInCoop {
-		if f := s.Frame(); *memmap.PtrUint32(0x5D4594, legacy.CoopPickupFrameOffset_81B130) != f {
-			*memmap.PtrUint32(0x5D4594, legacy.CoopPickupFrameOffset_81B130) = f
-			legacy.SetCoopPickupCount_81B134(0)
-			legacy.SetCoopCarryLimitWarned_81B138(0)
-		}
+		legacy.ResetCoopPickupForNewFrame_513A27(s.Frame())
 		if typ := int(it.TypeInd); typ != gold && typ != goldPile && typ != goldChest {
 			legacy.EnforcePlayerCarryLimit_513B00(obj.SObj(), it)
 		}

@@ -41,9 +41,22 @@ func inventoryCapacity(thingType uint32, incoming int32) int32 {
 // counters cleared together by GAME.EXE 00511E85.
 const CoopPickupFrameOffset_81B130 = uintptr(2386844)
 
+// ResetCoopPickupForNewFrame_513A27 starts a new per-frame pickup count and
+// warning. GAME.EXE PE32 file offset 0x113A27.
+func ResetCoopPickupForNewFrame_513A27(frame uint32) {
+	pickupFrame := memmap.PtrUint32(0x5D4594, CoopPickupFrameOffset_81B130)
+	if *pickupFrame != frame {
+		*pickupFrame = frame
+		SetCoopPickupCount_81B134(0)
+		SetCoopCarryLimitWarned_81B138(0)
+	}
+}
+
+const coopCarryLimitGlyphTypeOffset_81B13C = uintptr(2386856)
+
 func EnforcePlayerCarryLimit_513B00(owner, item *server.Object) {
 	s := GetServer().S()
-	glyph := memmap.PtrUint32(0x5D4594, 2386856)
+	glyph := memmap.PtrUint32(0x5D4594, coopCarryLimitGlyphTypeOffset_81B13C)
 	if *glyph == 0 {
 		*glyph = uint32(s.Types.IndByID("Glyph"))
 	}

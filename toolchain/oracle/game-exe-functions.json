@@ -22148,6 +22148,20 @@
       "purpose": "Resolves the item and pushes the script ID from its inventory holder at Object +0x1EC. PE32 file offset 0x113960."
     },
     {
+      "name": "pickUpScriptInventoryItem_5139A0",
+      "address": "0x005139A0",
+      "size": 343,
+      "sha256": "7dbf3fd6cc4aaa323bc11ea20af7332315e9f80781a76075d1e2e47cde4434e5",
+      "purpose": "Primes three original type words, resolves holder before item, gates cooperative carry by the holder type and pushes the full inventory-placement result. PE32 file offset 0x1139A0."
+    },
+    {
+      "name": "resetCoopPickupForNewFrame_513A27",
+      "address": "0x00513A27",
+      "size": 40,
+      "sha256": "d380d6b3ed3bfc6030ce5859bc6f7978c36ef2467e9a3409c4151a22e0b6ff12",
+      "purpose": "Compares the current game frame in 0084EA04 with the pickup frame and resets the count and warning at 0081B130 through 0081B138 on a change. PE32 file offset 0x113A27."
+    },
+    {
       "name": "nox_xxx_inventoryServPlace_4F36F0_call_513A97",
       "address": "0x00513A97",
       "size": 5,
@@ -36738,6 +36752,13 @@
       "purpose": "Classic GetHolder slot 76 points to 00513960. PE32 file offset 0x1C31BC."
     },
     {
+      "name": "scriptPickupBuiltinPointer_5C31C0",
+      "address": "0x005C31C0",
+      "size": 4,
+      "sha256": "5d3e292766e86c4cb31b5d689db6d2bf77e89e80b6ad7e6fb0e9aaf5bfb0364c",
+      "purpose": "Classic Pickup slot 77 points to 005139A0. PE32 file offset 0x1C31C0."
+    },
+    {
       "name": "scriptDropBuiltinPointer_5C31C4",
       "address": "0x005C31C4",
       "size": 4,
@@ -37366,6 +37387,41 @@
       "size": 6,
       "sha256": "f3e70ff07347f9234f5f43960bfed20f7603b83d2c115aba3dc40fc7f472c4cd",
       "purpose": "NUL-terminated Mover object type name referenced by 005130E1. PE32 file offset 0x1C34E8."
+    },
+    {
+      "name": "scriptPickupGoldTypeName_5C34F0",
+      "address": "0x005C34F0",
+      "size": 5,
+      "sha256": "bdd6553fd15214d5cad67f73f56ae6978bc1a25e4590c50ebfa24ce279406c99",
+      "purpose": "Name resolved at 005139AE for the script Gold type word. PE32 file offset 0x1C34F0."
+    },
+    {
+      "name": "scriptPickupQuestGoldPileTypeName_5C34F8",
+      "address": "0x005C34F8",
+      "size": 14,
+      "sha256": "4e86d7b5c94e1016577c25ccc225a34e0b52abf0e8cb5c8a45437b37cbe6cee5",
+      "purpose": "Name resolved at 005139BD for the script QuestGoldPile type word. PE32 file offset 0x1C34F8."
+    },
+    {
+      "name": "scriptPickupQuestGoldChestTypeName_5C3508",
+      "address": "0x005C3508",
+      "size": 15,
+      "sha256": "1aa4ab5df8c7fc0f9b97b0fd91cc1b529110df572078ee87692393177f3df0e9",
+      "purpose": "Name resolved at 005139CC for the script QuestGoldChest type word. PE32 file offset 0x1C3508."
+    },
+    {
+      "name": "scriptCarryLimitGlyphTypeName_5C3518",
+      "address": "0x005C3518",
+      "size": 6,
+      "sha256": "009325f16df1c34c06ffe940bef2e363e42f94c43bd30f6216756ef804939ee4",
+      "purpose": "Name resolved at 00513B11 to exclude glyphs when the carry helper selects an item to drop. PE32 file offset 0x1C3518."
+    },
+    {
+      "name": "scriptCarryLimitWarningMessage_5C3520",
+      "address": "0x005C3520",
+      "size": 25,
+      "sha256": "d2c981a7871cbeb17809803cc07e40b8e1e6d98500e119eb508ea64ef6bfabdf",
+      "purpose": "Localized primary message ID issued once per frame when the carry helper forces a drop. PE32 file offset 0x1C3520."
     },
     {
       "name": "scriptEffectNamePrefix_5C3564",

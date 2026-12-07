@@ -50,6 +50,7 @@ var _ noxscript.VM = (*noxScript)(nil)
 type noxScript struct {
 	s *Server
 	*server.NoxScriptVM
+	pickupTypes scriptPickupTypeIndices
 }
 
 func (s *noxScript) Init(srv *Server) {

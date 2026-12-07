@@ -7,5 +7,5 @@ func (s NoxScriptNS) ClearMessages(pl ns.Obj) {
 		return
 	}
 	u := nsToObj(pl)
-	s.s.Nox_xxx_netScriptMessageKill_4D9760(u)
+	s.s.ClearPlayerScriptMessages_4D9760(u)
 }

@@ -563,14 +563,20 @@ func (s *Server) ReportPlayerScore_4D8EF0(unit *Object) {
 	s.QueueSequencedImportantPacket_4E5390(ImportantBroadcastRecipient, packet[:], nil, 1)
 }
 
-func (s *Server) Nox_xxx_netScriptMessageKill_4D9760(u *Object) {
-	if !u.Class().Has(object.ClassPlayer) {
+// ClearPlayerScriptMessages_4D9760 sends the message-clear opcode to the
+// controlling player's slot. GAME.EXE PE32 file offset 0x0D9760.
+func (s *Server) ClearPlayerScriptMessages_4D9760(unit *Object) {
+	if !unit.Class().Has(object.ClassPlayer) {
 		return
 	}
-	pl := u.ControllingPlayer()
-	var buf [1]byte
-	buf[0] = byte(netmsg.MSG_MESSAGES_KILL)
-	s.QueueUnsequencedImportantPacket_4E5420(pl.Index(), buf[:1], nil, 1)
+	player := unit.ControllingPlayer()
+	packet := [1]byte{byte(netmsg.MSG_MESSAGES_KILL)}
+	s.QueueUnsequencedImportantPacket_4E5420(player.Index(), packet[:], nil, 1)
+}
+
+// Deprecated: Use ClearPlayerScriptMessages_4D9760.
+func (s *Server) Nox_xxx_netScriptMessageKill_4D9760(unit *Object) {
+	s.ClearPlayerScriptMessages_4D9760(unit)
 }
 
 func (s *Server) Nox_xxx_netKillChat_528D00(who *Object) {

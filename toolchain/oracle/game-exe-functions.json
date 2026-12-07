@@ -8995,6 +8995,13 @@
       "purpose": "encode opcode 104, the low unit code word, the speed binary32 bits, and the trailing status byte into the exact reliable eight-byte player-speed report"
     },
     {
+      "name": "clearPlayerScriptMessages_4D9760",
+      "address": "0x004D9760",
+      "size": 56,
+      "sha256": "1693946f18f0cd0a79bc104e83b1675865a013e816139c1cf76b7fec47432e81",
+      "purpose": "Checks the Player class and queues the single 0xCB byte as an unsequenced important packet to the controlling player's slot. PE32 file offset 0x0D9760."
+    },
+    {
       "name": "nox_xxx_playerReportAnything_armor_delta_4D992A",
       "address": "0x004D992A",
       "size": 67,
@@ -22232,6 +22239,34 @@
       "purpose": "the exact decoded direct rel32 call from ResetQuestStatus, which discards the deletion routine's residual return register before returning zero"
     },
     {
+      "name": "isScriptObjectTrigger_514CB0",
+      "address": "0x00514CB0",
+      "size": 59,
+      "sha256": "09306338764097b6d4c6287ada330d4ca5468c50bdfc3f45312540a1206d10a9",
+      "purpose": "Resolves the operand and compares its script ID DWORD at +0x2C with the ID on the trigger pointer at 00979724. PE32 file offset 0x114CB0."
+    },
+    {
+      "name": "isScriptObjectCaller_514CF0",
+      "address": "0x00514CF0",
+      "size": 59,
+      "sha256": "f55a401131d9c09d9da8c40a76a228127136c63dcbbd0cebee3bb5fb3d00aa26",
+      "purpose": "Resolves the operand and compares its script ID DWORD at +0x2C with the ID on the caller pointer at 00979720. PE32 file offset 0x114CF0."
+    },
+    {
+      "name": "readScriptTriggerHandle_514D30",
+      "address": "0x00514D30",
+      "size": 36,
+      "sha256": "b47d7ae1bee8942648d75f5eec074a318724c91e59fc230da576fcf2946994fc",
+      "purpose": "Returns the trigger's stored script ID DWORD, or zero when the trigger pointer is null. PE32 file offset 0x114D30."
+    },
+    {
+      "name": "readScriptCallerHandle_514D60",
+      "address": "0x00514D60",
+      "size": 36,
+      "sha256": "400faadca423d8cf571301faebe35c73cc465f2c332352b9adb377d640f86f6e",
+      "purpose": "Returns the caller's stored script ID DWORD, or zero when the caller pointer is null. PE32 file offset 0x114D60."
+    },
+    {
       "name": "castScriptSpellObjectToObject_514F10",
       "address": "0x00514F10",
       "size": 164,
@@ -22972,6 +23007,13 @@
       "size": 18,
       "sha256": "4ca48b8558898f6106dbd706a185925492f1339bb3343a17ee0b44d77f174a11",
       "purpose": "Requires a resolved object with the Monster class and the Bomber subclass bit before evaluating spell names. PE32 file offset 0x116B69."
+    },
+    {
+      "name": "clearScriptPlayerMessages_516BC0",
+      "address": "0x00516BC0",
+      "size": 30,
+      "sha256": "73d855e4a5cd636b8f41f2bb31cb2a9f8a2cd27af91399c93e43da7a3246c4c0",
+      "purpose": "Resolves one object handle and calls the message-clear service at 004D9760 when the object is present. PE32 file offset 0x116BC0."
     },
     {
       "name": "setScriptShopkeeperText_516BE0",
@@ -36563,6 +36605,20 @@
       "purpose": "Classic builtin slot 113 contains the PE32 entry at 005149E0. PE32 file offset 0x1C3250."
     },
     {
+      "name": "scriptIsTriggerBuiltinPointer_5C327C",
+      "address": "0x005C327C",
+      "size": 4,
+      "sha256": "e81c493319e2198c792473f15850849d1d8b44138ce640d3f6434dda6fa8ba9f",
+      "purpose": "Classic IsTrigger slot 124 points to 00514CB0. PE32 file offset 0x1C327C."
+    },
+    {
+      "name": "scriptIsCallerBuiltinPointer_5C3280",
+      "address": "0x005C3280",
+      "size": 4,
+      "sha256": "b391245fb45fc41f95955ae35c38730769a2f096d3b6ad73ff80f479149efe1b",
+      "purpose": "Classic IsCaller slot 125 points to 00514CF0. PE32 file offset 0x1C3280."
+    },
+    {
       "name": "castScriptSpellObjectToObjectBuiltinPointer_5C3298",
       "address": "0x005C3298",
       "size": 4,
@@ -36787,6 +36843,20 @@
       "purpose": "the exact builtin table slot for opcode 178 containing the PE32 IsTalking entrypoint 0x005166A0"
     },
     {
+      "name": "scriptGetTriggerBuiltinPointer_5C3354",
+      "address": "0x005C3354",
+      "size": 4,
+      "sha256": "f4e65d1edf192af95f3891b5d59ebcdc891559b3eb32e23201e961142f538624",
+      "purpose": "Classic GetTrigger slot 178 points to 00514D30. PE32 file offset 0x1C3354."
+    },
+    {
+      "name": "scriptGetCallerBuiltinPointer_5C3358",
+      "address": "0x005C3358",
+      "size": 4,
+      "sha256": "f5c771c9f3f837eda989c12a7f77e0f732f4579fd87d81a914e4bd3a69ad2218",
+      "purpose": "Classic GetCaller slot 179 points to 00514D60. PE32 file offset 0x1C3358."
+    },
+    {
       "name": "scriptMakeFriendlyBuiltinPointer_5C335C",
       "address": "0x005C335C",
       "size": 4,
@@ -36827,6 +36897,13 @@
       "size": 4,
       "sha256": "9ad7708c15a7e2ca082812b241d4278f7d878eaa5a2338c0401f82fdc7b53cd2",
       "purpose": "the exact builtin table slot for opcode 193 containing the PE32 PlayerIsTrading entrypoint 0x005166E0"
+    },
+    {
+      "name": "scriptClearMessagesBuiltinPointer_5C3394",
+      "address": "0x005C3394",
+      "size": 4,
+      "sha256": "47331ec4707db9c5933e326d77e2fffa6b45c1ad17dfe00c8950cbeb0d8b047f",
+      "purpose": "Classic ClearMessages slot 194 points to 00516BC0. PE32 file offset 0x1C3394."
     },
     {
       "name": "setScriptShopkeeperTextBuiltinPointer_5C3398",

@@ -12,10 +12,6 @@ import (
 )
 
 func init() {
-	Register(asm.BuiltinGetTrigger, nsGetTrigger)
-	Register(asm.BuiltinGetCaller, nsGetCaller)
-	Register(asm.BuiltinIsTrigger, nsIsTrigger)
-	Register(asm.BuiltinIsCaller, nsIsCaller)
 	Register(asm.BuiltinObject, lookupObjectHandle_513490)
 	Register(asm.BuiltinCreateObject, nsCreateObject)
 	Register(asm.BuiltinGetObjectX, readScriptObjectX_513530)
@@ -53,7 +49,6 @@ func init() {
 	Register(asm.BuiltinHasItem, hasItem)
 	Register(asm.BuiltinGetHolder, nsGetHolder)
 	Register(asm.BuiltinGetElevatorStatus, nsGetElevatorStat)
-	Register(asm.BuiltinClearMessages, nsClearMessages)
 	Register(asm.BuiltinChat, nsChat)
 	Register(asm.BuiltinChatTimer, nsChatTimerFrames)
 	Register(asm.BuiltinChatTimerSeconds, nsChatTimerSeconds)
@@ -78,36 +73,6 @@ func nsGiveXp(s VM) int {
 	if obj != nil {
 		obj.GiveXp(xp)
 	}
-	return 0
-}
-
-func nsGetTrigger(vm VM) int {
-	vm.PushHandleNS(vm.NoxScript().GetTrigger())
-	return 0
-}
-
-func nsGetCaller(vm VM) int {
-	vm.PushHandleNS(vm.NoxScript().GetCaller())
-	return 0
-}
-
-func nsIsTrigger(vm VM) int {
-	obj := vm.PopObjectNS()
-	if obj == nil {
-		vm.PushBool(false)
-		return 0
-	}
-	vm.PushBool(vm.NoxScript().IsTrigger(obj))
-	return 0
-}
-
-func nsIsCaller(vm VM) int {
-	obj := vm.PopObjectNS()
-	if obj == nil {
-		vm.PushBool(false)
-		return 0
-	}
-	vm.PushBool(vm.NoxScript().IsCaller(obj))
 	return 0
 }
 
@@ -448,13 +413,6 @@ func nsIsLocked(s VM) int {
 		s.PushBool(obj.IsLocked())
 	} else {
 		s.PushBool(false)
-	}
-	return 0
-}
-
-func nsClearMessages(s VM) int {
-	if pl := s.PopObjectNS(); pl != nil {
-		s.NoxScript().ClearMessages(pl)
 	}
 	return 0
 }

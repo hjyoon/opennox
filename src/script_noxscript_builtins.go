@@ -94,6 +94,10 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinIsOwnedByAny:         isScriptObjectOwnedByAny_5146B0,
 	asm.BuiltinGroupIsOwnedByAny:    isScriptObjectGroupOwnedByAny_514730,
 	asm.BuiltinClearOwner:           clearScriptObjectOwner_5147E0,
+	asm.BuiltinIsTrigger:            isScriptObjectTrigger_514CB0,
+	asm.BuiltinIsCaller:             isScriptObjectCaller_514CF0,
+	asm.BuiltinGetTrigger:           readScriptTriggerHandle_514D30,
+	asm.BuiltinGetCaller:            readScriptCallerHandle_514D60,
 
 	asm.BuiltinCastSpellObjectObject:     castScriptSpellObjectToObject_514F10,
 	asm.BuiltinCastSpellObjectLocation:   castScriptSpellObjectToLocation_514FC0,
@@ -130,6 +134,7 @@ var noxScriptBuiltins = [asm.BuiltinGetScore + 1]noxscript.Builtin{
 	asm.BuiltinBecomePet:            becomeScriptPet_5167D0,
 	asm.BuiltinBecomeEnemy:          releaseScriptPet_516810,
 	asm.BuiltinTrapSpells:           setScriptBomberSpells_516B40,
+	asm.BuiltinClearMessages:        clearScriptPlayerMessages_516BC0,
 	asm.BuiltinSetShopkeeperText:    setScriptShopkeeperText_516BE0,
 	asm.BuiltinIsSummoned:           isScriptObjectSummoned_516C30,
 	asm.BuiltinZombieStayDown:       keepScriptMonsterDown_516C70,

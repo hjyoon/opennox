@@ -23,11 +23,12 @@ type directExperienceGrantHooks4EF3A0[O, U, P, M any] struct {
 	syncLevel           func(O)
 }
 
-// GAME.EXE uses its inherited 53-bit, toward-zero control word for the
-// addition and the binary32 Experience store. Keep both boundaries explicit.
-//
-//go:noinline
-func directExperienceAdd64_4EF3A0(a, b float64) float64 { return experienceAdd53TowardZero(a, b) }
+// addDirectExperience_4EF3AD adds to the loaded award using the binary32
+// memory operand at PE32 object +0x1C. FLD quiets the award first. FADDS
+// applies the x87 NaN rules to the stored experience as it reads it.
+func addDirectExperience_4EF3AD(award, experience float32) float64 {
+	return objectForceAdd53_52DF80(float64(award), objectForceMemory32_52DF80(experience))
+}
 
 //go:noinline
 func directExperienceSpill32_4EF3A0(value float64) float32 { return experienceSpill32TowardZero(value) }
@@ -61,10 +62,7 @@ func directExperienceGrant4EF3A0[O, U, P, M any](
 	unit := hooks.loadUnitArg()
 	awardForProtection := hooks.loadAwardArg()
 	experience := hooks.loadExperience(unit)
-	newExperience := directExperienceAdd64_4EF3A0(
-		float64(awardForSum),
-		float64(experience),
-	)
+	newExperience := addDirectExperience_4EF3AD(awardForSum, experience)
 	update := hooks.loadUpdateData(unit)
 	hooks.storeExperience(unit, directExperienceSpill32_4EF3A0(newExperience))
 	player := hooks.loadPlayer(update)

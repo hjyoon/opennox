@@ -8862,6 +8862,13 @@
       "purpose": "complete original camper update interval, including enabled-option prefix, binary32 cached-position sampling, unspilled gameplay x87 distance, C0-only comparison, strict unsigned sample/fade gates and audio774/interesting-marker transitions"
     },
     {
+      "name": "reportPlayerExperience_4D81A0",
+      "address": "0x004D81A0",
+      "size": 76,
+      "sha256": "8154bb1fb260b35593644eec2bffd652abe22c41404b59348cb5a986e74a0550",
+      "purpose": "Checks player class, truncates the stored binary32 experience to a signed qword, and queues its low DWORD with opcode 0x6E for the player. PE32 file offset 0x0D81A0."
+    },
+    {
       "name": "nox_xxx_netReportPlrStatus_4D8270",
       "address": "0x004D8270",
       "size": 60,
@@ -12962,6 +12969,13 @@
       "size": 106,
       "sha256": "54921e7ae975ad6d13766866e34d0f54b0cd1cc773853d3ed5c85a397a2cc891",
       "purpose": "add the original binary32 award to live experience with one x87-rounded store, protect through cached UpdateData and Player, report experience, truncate a reloaded award to the low dword of a signed qword, emit the gainpoints line message, then synchronize level through one decoded direct caller"
+    },
+    {
+      "name": "addDirectExperience_4EF3AD",
+      "address": "0x004EF3AD",
+      "size": 13,
+      "sha256": "db695ad5807fd96483f923b18df40b91e234ca869e740869e1e5f2e7a4c226e1",
+      "purpose": "Adds the original binary32 memory operand to the loaded award under gameplay x87 control, caches UpdateData and spills the rounded experience to object offset +0x1C. PE32 file offset 0x0EF3AD."
     },
     {
       "name": "nox_xxx_plyrGiveExp_4EF3A0_exp_level_padding",
@@ -23035,6 +23049,13 @@
       "size": 40,
       "sha256": "f8b257e7c363e40e622e56ebc51fb2cff396753b37fc74a3a5d376bfa1c35000",
       "purpose": "Pops the signed gold delta and the object handle. Forwards a resolved object to 004FA620. PE32 file offset 0x116160."
+    },
+    {
+      "name": "grantScriptExperience_516190",
+      "address": "0x00516190",
+      "size": 40,
+      "sha256": "7be0401d86cabaa42117449b2413784a1e65f9dde30707ca923ebc58ee66b982",
+      "purpose": "Pops the raw binary32 award before resolving its recipient, calls the direct experience service for a resolved object, and leaves no result on the script stack. PE32 file offset 0x116190."
     },
     {
       "name": "nox_xxx_plyrGiveExp_4EF3A0_exp_level_call_5161AC",
@@ -37233,6 +37254,13 @@
       "size": 4,
       "sha256": "9b0e501b7eb4cb8a299e6aad711d295fe65e66cff487e82b9ff4be955e10f4ca",
       "purpose": "Classic ChangeGold slot 170 points to 00516160. PE32 file offset 0x1C3334."
+    },
+    {
+      "name": "scriptGiveXpBuiltinPointer_5C333C",
+      "address": "0x005C333C",
+      "size": 4,
+      "sha256": "09492958227cf785fbebed3c7d431e4e953e04cbc956234c73f5a0e98cb9fefa",
+      "purpose": "Classic GiveXp slot 172 points to 00516190. PE32 file offset 0x1C333C."
     },
     {
       "name": "scriptHasSubclassBuiltinPointer_5C3340",

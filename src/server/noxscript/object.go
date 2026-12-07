@@ -23,7 +23,7 @@ func init() {
 	Register(asm.BuiltinObjectToggle, toggleScriptObject_5127F0)
 	Register(asm.BuiltinCurrentHealth, readScriptCurrentHealth_513D70)
 	Register(asm.BuiltinMaxHealth, readScriptMaximumHealth_513DB0)
-	Register(asm.BuiltinGiveXp, nsGiveXp)
+	Register(asm.BuiltinGiveXp, grantScriptExperience_516190)
 	Register(asm.BuiltinLookAtDirection, lookScriptObjectInDirection_512560)
 	Register(asm.BuiltinDelete, deleteScriptObject_5128B0)
 	Register(asm.BuiltinFrozen, setScriptObjectFrozen_516920)
@@ -47,11 +47,12 @@ func init() {
 	Register(asm.BuiltinSetCallback, nsSetCallback)
 }
 
-func nsGiveXp(s VM) int {
-	xp := s.PopF32()
-	obj := s.PopObjectNS()
-	if obj != nil {
-		obj.GiveXp(xp)
+// grantScriptExperience_516190 preserves the binary32 award word while
+// resolving its recipient. GAME.EXE PE32 file offset 0x116190.
+func grantScriptExperience_516190(vm VM) int {
+	award := vm.PopF32()
+	if recipient := vm.PopObjectNS(); recipient != nil {
+		recipient.GiveXp(award)
 	}
 	return 0
 }

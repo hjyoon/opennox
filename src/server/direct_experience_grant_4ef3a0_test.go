@@ -264,6 +264,26 @@ func TestDirectExperienceGrant4EF3A0AdditionSpillsOnce(t *testing.T) {
 		{name: "overflow", experience: math.MaxFloat32, award: math.MaxFloat32, wantBits: 0x7f7fffff},
 		{name: "negative zeros", experience: math.Float32frombits(0x80000000), award: math.Float32frombits(0x80000000), wantBits: 0x80000000},
 		{name: "cancellation", experience: -2.5, award: 2.5, wantBits: 0},
+		// These words were captured at the 004EF3B7 experience store.
+		{name: "opposite infinities", experience: float32(math.Inf(1)), award: float32(math.Inf(-1)), wantBits: 0xffc00000},
+		{
+			name:       "signaling experience with quiet award",
+			experience: math.Float32frombits(0x7fbfffff),
+			award:      math.Float32frombits(0x7fc00000),
+			wantBits:   0x7fc00000,
+		},
+		{
+			name:       "equal payloads with opposite signs",
+			experience: math.Float32frombits(0x7fc00123),
+			award:      math.Float32frombits(0xffc00123),
+			wantBits:   0x7fc00123,
+		},
+		{
+			name:       "signaling award is quieted on load",
+			experience: math.Float32frombits(0x7f800001),
+			award:      math.Float32frombits(0xffa00123),
+			wantBits:   0xffe00123,
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

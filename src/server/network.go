@@ -993,15 +993,19 @@ func (s *Server) ReportObjectPoison_4D7F40(recipient, poisonedObject *Object, po
 	buf[3] = uint8(poisonState)
 	return s.QueueUnsequencedImportantPacket_4E5420(int(update.Player.PlayerInd), buf[:4], nil, 1)
 }
-func (s *Server) NetReportExperience(u *Object) { // sub_4D81A0
-	if !u.Class().Has(object.ClassPlayer) {
+
+// NetReportExperience queues the original player experience packet from
+// GAME.EXE 004D81A0, PE32 file offset 0x0D81A0.
+func (s *Server) NetReportExperience(recipient *Object) {
+	if !recipient.Class().Has(object.ClassPlayer) {
 		return
 	}
-	ud := u.UpdateDataPlayer()
-	var buf [5]byte
-	buf[0] = byte(netmsg.MSG_REPORT_EXPERIENCE)
-	binary.LittleEndian.PutUint32(buf[1:], uint32(x87TruncSignedQwordLow566DCC(float64(u.Experience))))
-	s.QueueUnsequencedImportantPacket_4E5420(int(ud.Player.PlayerInd), buf[:5], nil, 1)
+	var packet [5]byte
+	packet[0] = byte(netmsg.MSG_REPORT_EXPERIENCE)
+	experienceWord := x87TruncSignedQwordLow566DCC(float64(recipient.Experience))
+	update := recipient.UpdateDataPlayer()
+	binary.LittleEndian.PutUint32(packet[1:], uint32(experienceWord))
+	s.QueueUnsequencedImportantPacket_4E5420(int(update.Player.PlayerInd), packet[:], nil, 1)
 }
 func (s *Server) NetReportAnimFrame_4D81F0(recipient int, obj *Object) int {
 	var buf [7]byte

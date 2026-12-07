@@ -133,7 +133,7 @@ type clientMapDownload struct {
 	httpResult                  <-chan error
 	useUDPTransfer              bool
 	udpReceiver                 *maps.NativeDownloader // Owns the file, byte count and pending blocks used at 004AB7C0.
-	dialog_748288               *gui.Window            // GAME.EXE 004CC930 destroys the download window.
+	progressDialog_748288       *gui.Window            // GAME.EXE 004CC930 destroys the download window.
 	callbacks                   struct {
 		setMapFilename  func(filename string)
 		sendCancelMap   func() int
@@ -163,7 +163,9 @@ func (c *clientMapDownload) setCanLoadDownloadedMap_4AB570(canLoad bool) {
 	c.canLoadDownloadedMap_5B1514 = canLoad
 }
 
-func (c *clientMapDownload) cancelUDPMapDownload() {
+// cancelUDPMapDownload_4ABA90 notifies the host and retires the active
+// archive and receiver state. GAME.EXE PE32 file offset 0x0ABA90.
+func (c *clientMapDownload) cancelUDPMapDownload_4ABA90() {
 	if c.udpReceiver.DownloadOK() {
 		c.callbacks.sendCancelMap()
 		c.udpReceiver.CancelAndCleanup()
@@ -247,7 +249,7 @@ func (c *clientMapDownload) writeMapDownloadBlock_4AB7C0(blockNumber uint, paylo
 // showMapDownloadProgress_4CC900 writes the progress control in mapdnld.wnd.
 // GAME.EXE PE32 file offset 0xCC900.
 func (c *clientMapDownload) showMapDownloadProgress_4CC900(percent int) int {
-	progress := c.dialog_748288.ChildByID(mapDownloadProgressControlID)
+	progress := c.progressDialog_748288.ChildByID(mapDownloadProgressControlID)
 	return gui.EventRespInt(progress.DispatchWindowMessage(gui.AsWindowEvent(mapDownloadProgressMessage, uintptr(uint8(percent)), 0)))
 }
 
@@ -269,7 +271,7 @@ func (c *clientMapDownload) receiveMapDownloadAbort_492A1D(packet []byte) int {
 func (c *clientMapDownload) Cancel() {
 	c.log.Info("map download cancelled")
 	if c.useUDPTransfer {
-		c.cancelUDPMapDownload()
+		c.cancelUDPMapDownload_4ABA90()
 		return
 	}
 	c.setDownloadInProgress_4AB560(false)
@@ -283,39 +285,41 @@ func (c *clientMapDownload) Cancel() {
 	}
 }
 
-func (c *clientMapDownload) closeAndCancelDownload(fallbackMapFilename string) {
-	c.closeMapDownloadDialog_4CC930()
-	c.Cancel()
-	c.callbacks.setMapFilename(fallbackMapFilename)
+// finishDownloadCancellation_4CC86B clears the two loop control words and
+// the pending map flags. GAME.EXE PE32 offsets 0x0CC86B and 0x0CC8D6.
+func (c *clientMapDownload) finishDownloadCancellation_4CC86B() {
 	c.setDownloadInProgress_4AB560(false)
 	c.setCanLoadDownloadedMap_4AB570(false)
+	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 }
 
+// closeMapDownloadDialog_4CC930 destroys the dialog and clears its owner.
+// GAME.EXE PE32 file offset 0x0CC930.
 func (c *clientMapDownload) closeMapDownloadDialog_4CC930() {
-	if c.dialog_748288 != nil {
-		c.dialog_748288.Destroy()
-	}
-	c.dialog_748288 = nil
+	c.progressDialog_748288.Destroy()
+	c.progressDialog_748288 = nil
 }
 
+// ShowMapDownloadDialog_4CC770 installs the modal progress window.
+// GAME.EXE PE32 file offset 0x0CC770.
 func (c *Client) ShowMapDownloadDialog_4CC770() {
-	dialog := newWindowFromFile(c.GUI, "mapdnld.wnd", c.handleMapDownloadMessage_4CC890)
-	c.mapsend.dialog_748288 = dialog
+	dialog := newWindowFromFile(c.GUI, mapDownloadDialogFilename_5B4DDC, c.handleMapDownloadMessage_4CC890)
+	c.mapsend.progressDialog_748288 = dialog
 	dialog.SetAllFuncs(c.handleMapDownloadInput_4CC830, nil, nil)
-	mode := c.videoGetGameMode()
-	x, y := mode.X, mode.Y
-	max := videoGetMaxSize()
-	if x > max.X {
-		x = max.X
-	}
-	if y > max.Y {
-		y = max.Y
-	}
-	dialog.SetPos(image.Point{X: (x - 1024) / 2, Y: (y - 768) / 2})
+	dialog.SetPos(mapDownloadDialogPosition_4CC7C4(c.videoGetGameMode(), videoGetMaxSize()))
 	dialog.ShowModal()
 }
 
+// mapDownloadDialogPosition_4CC7C4 clamps the mode to the display bounds
+// and centers the 1024x768 layout using signed PE32 arithmetic.
+func mapDownloadDialogPosition_4CC7C4(gameMode, displayLimit image.Point) image.Point {
+	width := min(int32(gameMode.X), int32(displayLimit.X))
+	height := min(int32(gameMode.Y), int32(displayLimit.Y))
+	return image.Pt(int((width-1024)/2), int((height-768)/2))
+}
+
 const (
+	mapDownloadDialogFilename_5B4DDC      = "mapdnld.wnd"
 	mapDownloadEscapeMapPathOffset_74828C = 0x74828C - 0x5D4594 // GAME.EXE 004CC85C.
 	mapDownloadButtonMapPathOffset_748290 = 0x748290 - 0x5D4594 // GAME.EXE 004CC8CC.
 	mapDownloadCancelButtonID             = 1601
@@ -323,22 +327,28 @@ const (
 	mapDownloadProgressMessage            = 0x4020 // GAME.EXE 004CC91D.
 )
 
+// handleMapDownloadInput_4CC830 restores the fallback map before canceling
+// the transfer on Escape. GAME.EXE PE32 file offset 0x0CC830.
 func (c *Client) handleMapDownloadInput_4CC830(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-	ekey, ok := ev.(gui.WindowKeyPress)
-	if !ok {
+	if ev == nil || uint32(ev.EventCode()) != gui.EventKeyPress {
 		return nil
 	}
-	if ekey.Key != keybind.KeyEsc {
+	keyWord, pressWord := ev.EventArgsC()
+	if uint32(keyWord) != uint32(keybind.KeyEsc) {
 		return nil
 	}
-	if ekey.Pressed {
+	if uint32(pressWord) == gui.KeyPressWord {
 		clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
-		c.mapsend.closeAndCancelDownload(memmap.String(0x5D4594, mapDownloadEscapeMapPathOffset_74828C))
-		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+		c.mapsend.closeMapDownloadDialog_4CC930()
+		c.mapsend.callbacks.setMapFilename(memmap.String(0x5D4594, mapDownloadEscapeMapPathOffset_74828C))
+		c.mapsend.Cancel()
+		c.mapsend.finishDownloadCancellation_4CC86B()
 	}
 	return gui.RawEventResp(1)
 }
 
+// handleMapDownloadMessage_4CC890 cancels the transfer before restoring the
+// fallback map when control 1601 is activated. GAME.EXE PE32 offset 0x0CC890.
 func (c *Client) handleMapDownloadMessage_4CC890(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	switch ev := ev.(type) {
 	case *WindowControlActivated:
@@ -347,8 +357,10 @@ func (c *Client) handleMapDownloadMessage_4CC890(_ *gui.Window, ev gui.WindowEve
 		if id != mapDownloadCancelButtonID {
 			return nil
 		}
-		c.mapsend.closeAndCancelDownload(memmap.String(0x5D4594, mapDownloadButtonMapPathOffset_748290))
-		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+		c.mapsend.closeMapDownloadDialog_4CC930()
+		c.mapsend.Cancel()
+		c.mapsend.callbacks.setMapFilename(memmap.String(0x5D4594, mapDownloadButtonMapPathOffset_748290))
+		c.mapsend.finishDownloadCancellation_4CC86B()
 		return gui.RawEventResp(1)
 	}
 	return nil

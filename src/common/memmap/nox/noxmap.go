@@ -1050,7 +1050,9 @@ var noxMemmap = []struct {
 	{0x5D4594, 0x748260 - 0x5D4594, 4, "legalSplashWindow_748260"},          // 0x748260
 	{0x5D4594, 0x748264 - 0x5D4594, 32, "legalExecutableVersionText_748264"}, // 0x748264
 	{0x5D4594, 0x748284 - 0x5D4594, 2, "legalSplashFramesRemaining_748284"}, // 0x748284
-	{0x5D4594, 1522932, 4, "dword_5d4594_1522932"},                 // 0x748288
+	{0x5D4594, 0x748288 - 0x5D4594, 4, "mapDownloadProgressDialog_748288"},  // 0x748288
+	{0x5D4594, 0x74828C - 0x5D4594, 4, "mapDownloadEscapeMapPath_74828C"},   // 0x74828C
+	{0x5D4594, 0x748290 - 0x5D4594, 4, "mapDownloadButtonMapPath_748290"},   // 0x748290
 	{0x5D4594, 1522956, 4, "dword_5d4594_1522956"},                 // 0x7482A0
 	{0x5D4594, 1522968, 4, "dword_5d4594_1522968"},                 // 0x7482AC
 	{0x5D4594, 1523024, 4, "dword_5d4594_1523024"},                 // 0x7482E4

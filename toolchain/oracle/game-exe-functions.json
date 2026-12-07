@@ -7231,6 +7231,13 @@
       "purpose": "Pops the startup state, then plays WWLogo.vqa before the intro stage when the file exists and direct launch is clear. PE32 file offset 0x0AB1F0."
     },
     {
+      "name": "cancelUDPMapDownload_4ABA90",
+      "address": "0x004ABA90",
+      "size": 52,
+      "sha256": "cdfebbfcdff78db3873da62b6ff205526416d95275d792b21555362b0223fb04",
+      "purpose": "Sends the cancel notice when the UDP transfer is active, then retires its archive and receiver state. PE32 file offset 0x0ABA90."
+    },
+    {
       "name": "loadClientMap_4AC2B0",
       "address": "0x004AC2B0",
       "size": 860,
@@ -8209,6 +8216,55 @@
       "size": 118,
       "sha256": "e943f03592195c472574e83e08d6104d88bcf6074dbb07a39898974da799bf4d",
       "purpose": "Decrements the signed 16-bit frame count, enters the menu on a negative result, reveals prompt 9910 below 270, and draws the trademark text. PE32 file offset 0x0CC6F0."
+    },
+    {
+      "name": "showMapDownloadDialog_4CC770",
+      "address": "0x004CC770",
+      "size": 179,
+      "sha256": "4ab040f32ef311fe0c4d1338ec712756c546f1297a00b7f2680ebdf034b6d802",
+      "purpose": "Installs the progress dialog and moves it to the center of the capped game video mode. PE32 file offset 0x0CC770."
+    },
+    {
+      "name": "mapDownloadDialogPosition_4CC7C4",
+      "address": "0x004CC7C4",
+      "size": 63,
+      "sha256": "998d23da640ba7e711e0b46d6e4a0928d7d5b17f16e09cdfd7c329a27ae72b1a",
+      "purpose": "Clamps signed dimensions to the display limit and uses signed division to center the 1024x768 dialog. PE32 file offset 0x0CC7C4."
+    },
+    {
+      "name": "handleMapDownloadInput_4CC830",
+      "address": "0x004CC830",
+      "size": 92,
+      "sha256": "d7ca0a3620f2d1d7a1c496ae7625df1ce5e570292a51edd1ed779fb124dc689f",
+      "purpose": "On Escape pressed, plays the fizzle, closes the dialog, restores the Escape fallback map, cancels transfer and clears pending state. PE32 file offset 0x0CC830."
+    },
+    {
+      "name": "finishDownloadCancellation_4CC86B",
+      "address": "0x004CC86B",
+      "size": 27,
+      "sha256": "9a23d53df0830ec62a442617f342e5dc8293fa7f953b39181e5d992f26459b21",
+      "purpose": "Zeroes the two download status words and clears game flag mask 0x00900000. PE32 file offset 0x0CC86B."
+    },
+    {
+      "name": "handleMapDownloadMessage_4CC890",
+      "address": "0x004CC890",
+      "size": 103,
+      "sha256": "0a7050f714e7eb5d06b895e73696ac6c7e0ef6887512cffb1d1ed28941e54f31",
+      "purpose": "Plays the button sound on activation. Control 1601 closes the dialog, cancels transfer, restores the cancel-button fallback map, and clears pending state. PE32 file offset 0x0CC890."
+    },
+    {
+      "name": "showMapDownloadProgress_4CC900",
+      "address": "0x004CC900",
+      "size": 44,
+      "sha256": "8a8ce2857048eb22b9caa16de03bb088e81c704419b3910eb6d29be7d636cd54",
+      "purpose": "Sends the low percentage byte in message 0x4020 to control 1603 and returns the dispatch result. PE32 file offset 0x0CC900."
+    },
+    {
+      "name": "closeMapDownloadDialog_4CC930",
+      "address": "0x004CC930",
+      "size": 29,
+      "sha256": "41f4ea1a4d95a07c82d36df569c1788a23f4ffdc43783606c0005ad784a467d0",
+      "purpose": "Destroys the attached dialog when present and zeroes its pointer at 00748288. PE32 file offset 0x0CC930."
     },
     {
       "name": "original_mana_bomb_charge_4CCAC0",
@@ -35847,6 +35903,13 @@
       "size": 6,
       "sha256": "1763cb24acb37764a1aad4fb4880ce253a3a212c323b335d875207702f739a55",
       "purpose": "UTF-16 trademark label drawn over the legal splash. PE32 file offset 0x1B4DD4."
+    },
+    {
+      "name": "mapDownloadDialogFilename_5B4DDC",
+      "address": "0x005B4DDC",
+      "size": 12,
+      "sha256": "89e5d0dc5b0142d158af6f638878dbad0278a809594e11f40470daaca9b469e9",
+      "purpose": "Original mapdnld.wnd filename plus its terminating zero. PE32 file offset 0x1B4DDC."
     },
     {
       "name": "server_map_path_literals_5B5CBC",

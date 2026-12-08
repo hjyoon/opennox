@@ -24,6 +24,21 @@ For a list of new features see [this page](https://opennox.github.io/docs/openno
 
 With both `lang/en/nox.csf` and `lang/ko/nox.csf` in the Nox data directory, Options offers English and Korean. English is the default. The display language changes when you select it.
 
+### Reporting a problem
+
+Portable bundles can include the [diagnostic launchers](./scripts/portable) alongside the game executables. Extract the portable bundle and open `OpenNox-Diagnostics.command` on macOS, `OpenNox-Diagnostics.bat` on Windows, or `OpenNox-Diagnostics.sh` on Linux. Reproduce the problem and close the game. The launcher shows the path to `opennox-diagnostics.zip`. Review the report before sharing it with the steps to reproduce the problem. For a hang, the session folder shown by the launcher already contains the logs written so far.
+
+The report includes the build, OS, exit status, selected video and timing settings, and the game and process logs. The launcher prints a separate startup log if the game executable cannot be opened. For an existing installation, place `-diagnostics` before the ordinary arguments to the OpenNox executable.
+
+Standard runs write `logs/sessions/run-*/opennox.log` next to the executable. Each session keeps two four-MiB log segments and the five most recent completed sessions are retained. `-logs DIRECTORY` selects an explicit log directory. The diagnostics launcher enables mouse timing and reports frame intervals of 40 ms or longer. To enable the same measurements in a standard run, set this in `opennox.yml`.
+
+```yaml
+diagnostics:
+  enabled: true
+```
+
+Use `-mouse-timing=false` or `-frame-timing=0` to disable the corresponding measurement for a run.
+
 ## Download OpenNox
 
 <a href="https://github.com/opennox/opennox/releases"><img alt="OpenNox releases" src="https://img.shields.io/github/downloads/opennox/opennox/total?style=flat&label=releases"></a>

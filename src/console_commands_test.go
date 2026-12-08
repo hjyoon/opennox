@@ -279,7 +279,7 @@ func TestConsoleLogFileStopAndMMX(t *testing.T) {
 	if !consoleCommandTestExec(c, `LOG FILE "`+path+`"`) || !noxflags.HasEngine(noxflags.EngineLogToFile) {
 		t.Fatal("file logging not enabled")
 	}
-	_, _ = logBuf.WriteString("new log\n")
+	_, _ = (fileLogWriter{}).Write([]byte("new log\n"))
 	noxflags.SetEngine(noxflags.EngineLogToConsole)
 	if !consoleCommandTestExec(c, "LOG STOP") || logFile != nil || noxflags.HasEngine(noxflags.EngineLogToFile|noxflags.EngineLogToConsole) {
 		t.Fatal("log stop failed")

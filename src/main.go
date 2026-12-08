@@ -12,6 +12,7 @@ import (
 	"os"
 	"runtime"
 	"strings"
+	"time"
 
 	"github.com/opennox/libs/platform"
 	"github.com/prometheus/client_golang/prometheus"
@@ -31,6 +32,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/serial"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/diagnostics"
 	"github.com/opennox/opennox/v1/internal/version"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -41,6 +43,7 @@ import (
 func init() {
 	http.Handle("/metrics", promhttp.Handler())
 	viper.SetDefault(configManualSpellCastDelay, 0.5)
+	viper.SetDefault(configDiagnosticsEnabled, false)
 	promauto.NewCounterVec(prometheus.CounterOpts{
 		Name: "opennox_version",
 		Help: "OpenNox version",
@@ -51,6 +54,7 @@ func init() {
 
 const (
 	configManualSpellCastDelay = "extensions.spells.manual_cast.timeout"
+	configDiagnosticsEnabled   = "diagnostics.enabled"
 	disableMMXOffset_699164    = 0x699164 - 0x5D4594 // Read by GAME.EXE 00430D40.
 )
 
@@ -126,18 +130,21 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		return errors.New("-frame-timing must be zero or a positive duration")
 	}
 	log := log.NewSlog(slog.Default())
-	if !env.IsE2E() {
-		logDir := *fLogs
-		if logDir == "" {
-			logDir = defaultLogDir()
-		}
-		if err := writeLogsToDir(logDir); err != nil {
-			slog.Warn("cannot persist logs", "dir", logDir, "err", err)
+	reportDir := os.Getenv(diagnostics.SessionDirEnv)
+	if !env.IsE2E() || reportDir != "" {
+		if path, finish, err := openRuntimeLog(*fLogs, reportDir); err != nil {
+			slog.Warn("cannot persist logs", "err", err)
 		} else {
-			slog.Info("writing logs to", "dir", logDir)
+			slog.Info("writing logs to", "path", path)
+			defer func() {
+				if gerr != nil {
+					slog.Error("OpenNox stopped", "err", gerr)
+				}
+				finish()
+			}()
 		}
-		defer closeLog()
-	} else {
+	}
+	if env.IsE2E() {
 		e2eInit()
 		defer e2eStop()
 	}
@@ -168,6 +175,42 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	}
 	if err := readConfig(*fConfig); err != nil {
 		return fmt.Errorf("cannot read config: %w", err)
+	}
+	if reportDir != "" || viper.GetBool(configDiagnosticsEnabled) {
+		frameSet, mouseSet := false, false
+		flags.Visit(func(f *flag.Flag) {
+			frameSet = frameSet || f.Name == "frame-timing"
+			mouseSet = mouseSet || f.Name == "mouse-timing"
+		})
+		if !frameSet {
+			*fFrameTiming = 40 * time.Millisecond
+		}
+		if !mouseSet {
+			*fMouseTiming = true
+		}
+		log.Info("diagnostic timing enabled", "slow_frame", *fFrameTiming, "mouse", *fMouseTiming)
+	}
+	if reportDir != "" {
+		mode := "configured"
+		switch {
+		case *fFullScreen:
+			mode = "fullscreen"
+		case *fSWindow:
+			mode = "small window"
+		case *fWindow:
+			mode = "windowed"
+		}
+		language := languageEnglish
+		if strings.EqualFold(strings.TrimSpace(viper.GetString(configGameLanguage)), languageKorean) {
+			language = languageKorean
+		}
+		if err := diagnostics.SaveSettings(reportDir, diagnostics.Settings{
+			VideoWidth: viper.GetInt(configVideoWidth), VideoHeight: viper.GetInt(configVideoHeight),
+			DisplayMode: mode, Language: language, AudioDisabled: *fNoAudio || *fSafe || *fServer,
+			MouseTiming: *fMouseTiming, SlowFrameMillis: fFrameTiming.Milliseconds(),
+		}); err != nil {
+			log.Warn("cannot persist diagnostic settings", "err", err)
+		}
 	}
 	defer maybeWriteConfig()
 	if cur := viper.GetString(configNoxSerial); cur == "" {

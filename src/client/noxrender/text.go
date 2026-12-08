@@ -46,41 +46,35 @@ type RenderFonts struct {
 }
 
 func (r *RenderFonts) Load(lang int) error {
-	return r.LoadWithDefaultBitmap(lang, "")
-}
-
-// LoadWithDefaultBitmap uses a separate English FNT for the default slot.
-// An empty path uses the regular font catalog for every slot.
-func (r *RenderFonts) LoadWithDefaultBitmap(lang int, defaultBitmap string) error {
-	faces := make([]font.Face, len(noxFontFiles))
 	bitmapFaces := make(map[string]*localizedBitmapFont)
-	for i := range noxFontFiles {
-		entry := &noxFontFiles[i]
+	return r.loadCatalog(func(entry *fontFile) (font.Face, error) {
 		filename := entry.File
 		if (lang == bitmapFontKorean || lang == bitmapFontChinese) && entry.FileAlt != "" {
 			filename = entry.FileAlt
 		}
-		var face font.Face
-		var err error
-		if defaultBitmap != "" && entry.Name == noxfont.DefaultName {
-			face, err = readBitmapFont(defaultBitmap)
-		} else {
-			if loaded := bitmapFaces[filename]; loaded != nil {
-				faces[i] = loaded
-				continue
-			}
-			face, err = loadFont(datapath.Data(filename), entry.Size, lang)
+		if loaded := bitmapFaces[filename]; loaded != nil {
+			return loaded, nil
 		}
+		face, err := loadFont(datapath.Data(filename), entry.Size, lang)
+		if bitmap, ok := face.(*localizedBitmapFont); ok {
+			bitmapFaces[filename] = bitmap
+		}
+		return face, err
+	})
+}
+
+func (r *RenderFonts) loadCatalog(loadFace func(*fontFile) (font.Face, error)) error {
+	faces := make([]font.Face, len(noxFontFiles))
+	for i := range noxFontFiles {
+		entry := &noxFontFiles[i]
+		face, err := loadFace(entry)
 		if err != nil {
 			for _, loaded := range faces[:i] {
 				loaded.Close()
 			}
-			return fmt.Errorf("cannot load font: %w", err)
+			return fmt.Errorf("cannot load %s font: %w", entry.Name, err)
 		}
 		faces[i] = face
-		if bitmap, ok := face.(*localizedBitmapFont); ok {
-			bitmapFaces[filename] = bitmap
-		}
 	}
 
 	previous := r.byPtr
@@ -269,8 +263,8 @@ func (r *NoxRender) FontHeight(fnt font.Face) int {
 	if fnt == nil {
 		return 0
 	}
-	if bitmap, ok := fnt.(*localizedBitmapFont); ok {
-		return bitmap.lineHeight
+	if bitmap, ok := fnt.(interface{ bitmapLineHeight() int }); ok {
+		return bitmap.bitmapLineHeight()
 	}
 	return fnt.Metrics().CapHeight.Round()
 }

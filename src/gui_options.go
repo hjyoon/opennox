@@ -240,7 +240,7 @@ func (c *Client) addOptionsLanguage(root *gui.Window) {
 		b := NewRadioButton(c.GUI, root, opt.id, left+4+i*width/2, top+22, width/2-4, 16, group, opt.label)
 		if opt.language == languageKorean {
 			b.SetLocalizedText(func() string {
-				if c.language.originalEnglishFontLoaded {
+				if c.language.loadedFont == gameFontOriginal {
 					return "Korean"
 				}
 				return opt.label
@@ -282,9 +282,9 @@ func (c *Client) addOptionsEnglishFont(root *gui.Window) {
 		draw := button.DrawData()
 		draw.Window = root // Share the Options activation handler with the Language controls.
 		draw.SetFont(c.r.Fonts.FontPtrByName(noxfont.SmallName))
-		draw.SetStateFlags(4, option.original == c.language.originalEnglishFontLoaded)
+		draw.SetStateFlags(4, option.original == (c.language.loadedFont == gameFontOriginal))
 		button.SetDraw(func(win *gui.Window, draw *gui.WindowData) int {
-			draw.SetStateFlags(4, option.original == c.language.originalEnglishFontLoaded)
+			draw.SetStateFlags(4, option.original == (c.language.loadedFont == gameFontOriginal))
 			return gui.RadioButtonDrawImageNative(win, draw)
 		})
 	}

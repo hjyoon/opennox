@@ -68,8 +68,9 @@ func (d *ScrollListBoxData) CWidgetData() unsafe.Pointer {
 }
 
 type scrollListBoxExt struct {
-	selection int
-	textOnly  bool
+	selection     int
+	textOnly      bool
+	minLineHeight int
 }
 
 type ScrollListBoxAssets struct {
@@ -86,6 +87,7 @@ func NewScrollListBoxRaw(g *GUI, parent *Window, status StatusFlags, x, y, width
 	if g == nil || draw == nil || options == nil || !draw.Style.IsScrollListBox() {
 		return nil
 	}
+	minLineHeight := max(int(int16(options.LineHeight)), 1)
 	fontHeight := 0
 	if render := g.Render(); render != nil {
 		fontHeight = render.FontHeight(render.Fonts.AsFont(draw.FontC()))
@@ -134,7 +136,7 @@ func NewScrollListBoxRaw(g *GUI, parent *Window, status StatusFlags, x, y, width
 		list.SelectedIndices = &selected[0]
 	}
 	win.WidgetData = unsafe.Pointer(list)
-	scrollListBoxExts[win] = &scrollListBoxExt{selection: -1}
+	scrollListBoxExts[win] = &scrollListBoxExt{selection: -1, minLineHeight: minLineHeight}
 	win.AddCleanup(func() { releaseScrollListBoxStorage_4A3153(win) })
 	if list.OwnsScrollbar != 0 {
 		var assets ScrollListBoxAssets
@@ -658,6 +660,70 @@ func reflowScrollListBox_4A3A70(win *Window, alignToRow bool) {
 	scrollListBoxSetScroll(win, int(list.ScrollOffset))
 }
 
+// RefreshFontLayout remeasures existing rows after the renderer replaces its fonts.
+func (g *GUI) RefreshFontLayout() {
+	r := g.Render()
+	if r == nil {
+		return
+	}
+	for win, ext := range scrollListBoxExts {
+		if win.isNilOrDead() || win.GUI() != g {
+			continue
+		}
+		list := scrollListBoxData(win)
+		if list == nil {
+			continue
+		}
+		textOnly := ext.textOnly
+		followEnd := textOnly && list.KeepInsertedLineVisible != 0 && int(list.ScrollOffset) >= scrollListBoxMaxOffset(list)
+		face := win.DrawData().Font()
+		fontHeight := r.FontHeight(face)
+		list.LineHeight = uint16(max(ext.minLineHeight, fontHeight, 1))
+		wrapWidth := scrollListBoxWrapWidth(win, list)
+		items := scrollListBoxItems(list)
+		for i := range min(int(list.ItemCount), len(items)) {
+			item := &items[i]
+			height := fontHeight
+			if !win.Flags.Has(StatusOneLine) {
+				height = r.GetStringSizeWrappedUTF16(face, item.Text[:], wrapWidth, noxrender.TextPlain).Y
+				if textOnly {
+					height = max(height, int(list.LineHeight))
+				}
+			}
+			setScrollListBoxItemHeight(item, height, textOnly)
+		}
+		if list.OwnsScrollbar != 0 {
+			resizeListBoxControls_4A31F2(win, list, win.Size())
+		} else {
+			padding := scrollListBoxTitleHeight(win)
+			if !textOnly {
+				padding = max(padding-1, 0)
+			}
+			list.ViewportHeight = uint16(min(max(win.Size().Y-padding, 0), int(^uint16(0))))
+		}
+		reflowScrollListBox_4A3A70(win, false)
+		if followEnd {
+			scrollListBoxSetScroll(win, scrollListBoxMaxOffset(list))
+		}
+	}
+}
+
+func scrollListBoxWrapWidth(win *Window, list *ScrollListBoxData) int {
+	width := win.Size().X - 7
+	if list.OwnsScrollbar != 0 {
+		width -= 10
+	}
+	return max(width, 1)
+}
+
+func setScrollListBoxItemHeight(item *ScrollListBoxItem, height int, textOnly bool) {
+	if textOnly {
+		item.LineHeight = uint32(max(height, 1))
+	} else {
+		item.LineHeight = item.LineHeight&^0xff | uint32(uint8(height))
+	}
+}
+
 func insertScrollListBoxLine_4A34B8(win *Window, text string, colorIndex int) bool {
 	return insertScrollListBoxRow_4A34B8(win, &text, nil, colorIndex)
 }
@@ -736,11 +802,7 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 	height := int(list.LineHeight)
 	if r := win.GUI().Render(); r != nil {
 		face := win.DrawData().Font()
-		wrapWidth := win.Size().X - 7
-		if list.OwnsScrollbar != 0 {
-			wrapWidth -= 10
-		}
-		wrapWidth = max(wrapWidth, 1)
+		wrapWidth := scrollListBoxWrapWidth(win, list)
 		switch {
 		case win.Flags.Has(StatusOneLine):
 			height = r.FontHeight(face)
@@ -753,11 +815,7 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 			height = max(height, r.GetStringSizeWrapped(face, wrappedText, wrapWidth).Y)
 		}
 	}
-	if textOnly {
-		item.LineHeight = uint32(max(height, 1))
-	} else {
-		item.LineHeight = item.LineHeight&^0xff | uint32(uint8(height))
-	}
+	setScrollListBoxItemHeight(item, height, textOnly)
 	reflowScrollListBox_4A3A70(win, !textOnly)
 	if textOnly {
 		if followEnd {

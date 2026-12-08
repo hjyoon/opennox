@@ -18,6 +18,7 @@ import (
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/strman"
 	"github.com/spf13/viper"
+	"golang.org/x/image/math/fixed"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
@@ -151,9 +152,17 @@ func TestOptionsEnglishFontRoundTrip(t *testing.T) {
 	for name, height := range map[string]int{
 		"default.fnt": 13, "large.fnt": 15, "small.fnt": 9, "number.fnt": 6, originalEnglishFontFile: 10,
 	} {
+		pixels := make([]byte, height)
+		mask := byte(0x20)
+		if name == "default.fnt" {
+			mask = 0x90
+		}
+		for row := range pixels {
+			pixels[row] = mask
+		}
 		face := &noxfont.Font{Inline: true, Ranges: []noxfont.Range{{
-			StartChar: 'A', EndChar: 'A', Glyphs: []*noxfont.Bitmap{
-				{Rect: image.Rect(0, 0, 4, height), Stride: 1, Pix: make([]byte, height)},
+			StartChar: '0', EndChar: '0', Glyphs: []*noxfont.Bitmap{
+				{Rect: image.Rect(0, 0, 4, height), Stride: 1, Pix: pixels},
 			},
 		}}}
 		data, err := face.Encode()
@@ -187,28 +196,54 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 		t.Fatal(err)
 	}
 	handle := c.r.Fonts.FontPtrByName(noxfont.DefaultName)
-	checkFont := func(height int) {
+	var list *gui.Window
+	checkFonts := func(want gameFontSelection) {
 		t.Helper()
-		face := c.r.Fonts.DefaultFont()
-		if got := face.Metrics().CapHeight.Round(); got != height || c.r.Fonts.AsFont(handle) != face {
-			t.Fatalf("default font height = %d, want %d with the original GUI handle", got, height)
+		if c.language.loadedFont != want || c.r.Fonts.AsFont(handle) != c.r.Fonts.DefaultFont() {
+			t.Fatalf("font selection = %d, want %d with the stable default handle", c.language.loadedFont, want)
 		}
-		if got := c.r.Fonts.FontByName(noxfont.LargeName).Metrics().CapHeight.Round(); got != 13 {
-			t.Fatalf("large font height = %d, want the standard catalog height", got)
+		heights := [4]int{13, 15, 9, 6}
+		if want == gameFontOriginal {
+			heights[0] = 10
+		} else if want == gameFontLanguageDefault {
+			heights[1] = 13
+		}
+		for i, slot := range []string{noxfont.DefaultName, noxfont.LargeName, noxfont.SmallName, noxfont.NumbersName} {
+			face := c.r.Fonts.FontByName(slot)
+			if got, height := face.Metrics().CapHeight.Round(), heights[i]; got != height {
+				t.Fatalf("%s height = %d, want %d", slot, got, height)
+			}
+			_, mask, origin, _, ok := face.Glyph(fixed.P(0, heights[i]), '0')
+			if !ok {
+				t.Fatalf("%s lost the digit glyph", slot)
+			}
+			_, _, _, alpha := mask.At(origin.X, origin.Y).RGBA()
+			fromGulim := want == gameFontGulim || (want == gameFontLanguageDefault && i < 2)
+			if (alpha != 0) != fromGulim {
+				t.Errorf("%s uses the wrong digit bitmap for font selection %d", slot, want)
+			}
+		}
+		if list != nil {
+			face := list.DrawData().Font()
+			height := c.r.FontHeight(face)
+			data := (*gui.ScrollListBoxData)(list.WidgetData)
+			if got, expected := data.ContentHeight, uint32(2*(height+1)); got != expected {
+				t.Errorf("existing list rows have height %d, want %d after the font change", got, expected)
+			}
 		}
 	}
 	if phase == "english-font-load" {
-		checkFont(10)
+		checkFonts(gameFontOriginal)
 		if err := os.WriteFile(originalEnglishFontFile, []byte("invalid font"), 0600); err != nil {
 			t.Fatal(err)
 		}
 		if err := c.loadGameFonts(); err != nil {
 			t.Fatal("invalid optional font prevented standard font startup:", err)
 		}
-		checkFont(13)
+		checkFonts(gameFontGulim)
 		return
 	}
-	checkFont(13)
+	checkFonts(gameFontGulim)
 	root := c.GUI.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 423, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if ev.EventCode() != gui.EventControlActivated {
 			return nil
@@ -220,6 +255,13 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 	root.SetID(guiIDOptionsRoot)
 	c.addOptionsLanguage(root)
 	c.addOptionsEnglishFont(root)
+	draw, freeDraw := gui.NewWindowData()
+	defer freeDraw()
+	draw.Style = gui.StyleScrollListBox
+	draw.SetFont(c.r.Fonts.FontPtrByName(noxfont.LargeName))
+	list = gui.NewScrollListBoxRaw(c.GUI, root, gui.StatusEnabled|gui.StatusOneLine, 20, 20, 100, 60, draw, &gui.ScrollListBoxData{Capacity: 4})
+	gui.AddScrollListBoxLine(list, "000")
+	gui.AddScrollListBoxLine(list, "0")
 	click := func(id uint) {
 		t.Helper()
 		button := root.ChildByID(id)
@@ -230,12 +272,12 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 		button.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: pos})
 	}
 	click(guiIDEnglishFontOriginal)
-	checkFont(10)
+	checkFonts(gameFontOriginal)
 	if label := root.ChildByID(guiIDLanguageKorean).DrawData().Text(); label != "Korean" {
 		t.Fatalf("Korean option in the original English font = %q, want Korean", label)
 	}
 	click(guiIDLanguageKorean)
-	checkFont(13)
+	checkFonts(gameFontLanguageDefault)
 	if label := root.ChildByID(guiIDLanguageKorean).DrawData().Text(); label != "한국어" {
 		t.Fatalf("Korean option in the Korean font = %q, want 한국어", label)
 	}
@@ -243,11 +285,11 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 		t.Fatal("the English font is selectable in Korean")
 	}
 	click(guiIDLanguageEnglish)
-	checkFont(10)
+	checkFonts(gameFontOriginal)
 	click(guiIDEnglishFontOpenNox)
-	checkFont(13)
+	checkFonts(gameFontGulim)
 	click(guiIDEnglishFontOriginal)
-	checkFont(10)
+	checkFonts(gameFontOriginal)
 	maybeWriteConfig()
 }
 

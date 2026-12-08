@@ -505,9 +505,6 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	noxServer.NetXfer.Reset(common.MaxPlayers)
 	noxServer.NetXfer.OnReceive(xferDataCallback)
 	legacy.InitStartupPauseState_4134D0()
-	if v := noxClient.Strings().Lang(); v == 6 || v == 8 {
-		noxClient.r.SetBold(false)
-	}
 	legacy.RegisterPauseFocusCallbacks_413920()
 	initScreenParticles_431390()
 	mainloopNoSkip = *fNoSkip

@@ -25,13 +25,15 @@ func TestOptionsInGame4ADF30NativeExtensionDispatch(t *testing.T) {
 		}
 	}
 
-	oldExtension, oldSound := Nox_gui_menu_proc_ext, ClientPlaySoundSpecial
+	oldExtension, oldSound, oldFullscreen := Nox_gui_menu_proc_ext, ClientPlaySoundSpecial, Nox_video_setFullScreen
 	t.Cleanup(func() {
-		Nox_gui_menu_proc_ext, ClientPlaySoundSpecial = oldExtension, oldSound
+		Nox_gui_menu_proc_ext, ClientPlaySoundSpecial, Nox_video_setFullScreen = oldExtension, oldSound, oldFullscreen
 	})
 	var ids []int
 	var sounds []sound.ID
 	var result int32
+	windowMode := -1
+	Nox_video_setFullScreen = func(mode int) { windowMode = mode }
 	Nox_gui_menu_proc_ext = func(id int) int {
 		ids = append(ids, id)
 		return int(result)
@@ -47,7 +49,7 @@ func TestOptionsInGame4ADF30NativeExtensionDispatch(t *testing.T) {
 			Event: 0x4007, Arg1: uintptr(control.C()), Arg2: ^uintptr(0),
 		}))
 	}
-	for id := 380; id <= 389; id++ {
+	for _, id := range []int{321, 322, 323, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389} {
 		control.SetID(uint(id))
 		for _, value := range []int32{math.MinInt32, -1, 0, 1, math.MaxInt32} {
 			result = value
@@ -60,13 +62,22 @@ func TestOptionsInGame4ADF30NativeExtensionDispatch(t *testing.T) {
 			}
 		}
 	}
-	// These old controls are outside the PE32 in-game click switch's actions.
-	// Keep its default sound/return instead of sending them to the extension.
-	for _, id := range []uint{0, 310, 320, 321, 322, 323, 330, 331, 332, 333, 334, 379, math.MaxUint32} {
-		control.SetID(id)
+	// Other controls use the native sound and window-mode dispatch.
+	for _, check := range []struct {
+		id   uint
+		mode int
+	}{
+		{0, -1}, {310, -1}, {320, -1}, {330, -1},
+		{331, 0}, {332, 1}, {333, 1}, {334, 0}, {379, -1}, {math.MaxUint32, -1},
+	} {
+		control.SetID(check.id)
 		ids, sounds = nil, nil
+		windowMode = -1
 		if got := click(); got != 1 || len(ids) != 0 || len(sounds) != 1 || sounds[0] != sound.SoundShellClick {
-			t.Fatalf("legacy id=%d: return=%d extension=%v sounds=%v", id, got, ids, sounds)
+			t.Fatalf("legacy id=%d: return=%d extension=%v sounds=%v", check.id, got, ids, sounds)
+		}
+		if windowMode != check.mode {
+			t.Errorf("legacy id=%d: fullscreen callback = %d, want %d", check.id, windowMode, check.mode)
 		}
 	}
 	for _, event := range []int{1, 2, 21, 23, 0x4000, 0x4006, 0x4008, 0x400a} {

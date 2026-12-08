@@ -106,6 +106,15 @@ func shellMenuOptionsEvent(event int, a, b uintptr) int32 {
 	return handleShellMenuOptions(event, sender, b)
 }
 
+const (
+	OptionsResolutionFirstID = 321 // 640 X 480 in Options.wnd.
+	OptionsResolutionLastID  = 323 // 1024 X 768 in Options.wnd.
+)
+
+func isOptionsResolutionID(id int32) bool {
+	return id >= OptionsResolutionFirstID && id <= OptionsResolutionLastID
+}
+
 func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 	switch event {
 	case 16389:
@@ -113,7 +122,7 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 		return 1
 	case 16391:
 		id := int32(sender.ID())
-		if id >= 380 {
+		if isOptionsResolutionID(id) || id >= 380 {
 			return int32(Nox_gui_menu_proc_ext(int(id)))
 		}
 		switch id {

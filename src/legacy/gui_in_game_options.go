@@ -131,6 +131,9 @@ func Nox_game_initOptionsInGame_4ADAD0() int {
 	Nox_video_setMenuOptions(root)
 	syncOptionsWindowMode(root)
 	for id := uint(320); id <= 330; id++ {
+		if isOptionsResolutionID(int32(id)) {
+			continue
+		}
 		if win := root.ChildByID(id); win != nil && win.DrawData().StateFlags&4 == 0 {
 			win.Flags &^= gui.StatusEnabled
 		}
@@ -167,7 +170,7 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 		return 1
 	case 16391:
 		id := int32(sender.ID())
-		if id >= 380 {
+		if isOptionsResolutionID(id) || id >= 380 {
 			return int32(Nox_gui_menu_proc_ext(int(id)))
 		}
 		switch id {

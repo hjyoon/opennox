@@ -44,7 +44,7 @@ func (a *optionsAudit) root() *gui.Window {
 func (a *optionsAudit) checkVideoLabelColors() {
 	root := a.root()
 	canvas := noxPixBuffer.img
-	for _, id := range []uint{320, guiIDMenuExt, 331, 332} {
+	for _, id := range []uint{320, legacy.OptionsResolutionFirstID, 331, 332} {
 		win := root.ChildByID(id)
 		if win == nil || win.GetFlags().IsHidden() {
 			a.check(false, fmt.Sprintf("video label %d is visible", id), "")
@@ -402,11 +402,8 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 			a.check(live == before, fmt.Sprintf("video %d restored by click", id), fmt.Sprintf("live=%t original=%t", live, before))
 		})
 	}
-	for i, res := range getResolutionOptions() {
-		if res == (image.Point{}) {
-			continue
-		}
-		id := uint(guiIDMenuExt + i)
+	for i, res := range originalResolutionOptions {
+		id := uint(legacy.OptionsResolutionFirstID + i)
 		a.click(sc, id)
 		sc.add(0, "", func() {
 			win := a.root().ChildByID(id)
@@ -438,7 +435,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 			exclusive := optionsAuditEnabled(peer) && peer.DrawData().StateFlags&4 == 0
 			a.check(nox_video_getFullScreen() == want && selected && exclusive, fmt.Sprintf("window mode %d", id),
 				fmt.Sprintf("got=%d want=%d selected=%t exclusive=%t", nox_video_getFullScreen(), want, selected, exclusive))
-			lastResolutionID := uint(guiIDMenuExt + len(getResolutionOptions()) - 1)
+			lastResolutionID := uint(legacy.OptionsResolutionLastID)
 			resolution := a.root().ChildByID(lastResolutionID)
 			a.check(resolution != nil && resolution.DrawData().StateFlags&4 != 0, "window mode preserves resolution selection", fmt.Sprintf("mode=%d resolution=%d", want, lastResolutionID))
 			var section cfg.Section
@@ -450,15 +447,15 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 	}
 	if mode == 1 {
 		a.click(sc, 332)
-		a.click(sc, guiIDMenuExt)
+		a.click(sc, legacy.OptionsResolutionFirstID)
 		sc.add(0, "audit live fullscreen resolution", func() {
 			a.check(noxClient.Win.IsFullScreen(), "fullscreen stays active during resolution change", "")
-			a.gameResolution(getResolutionOptions()[0], gamePlayer, guiIDMenuExt)
+			a.gameResolution(originalResolutionOptions[0], gamePlayer, legacy.OptionsResolutionFirstID)
 		})
 		a.click(sc, 331)
 		sc.add(0, "audit live return to windowed mode", func() {
 			a.check(!noxClient.Win.IsFullScreen(), "return to windowed after fullscreen resolution", "")
-			a.gameResolution(getResolutionOptions()[0], gamePlayer, 331)
+			a.gameResolution(originalResolutionOptions[0], gamePlayer, 331)
 			a.checkVideoLabelColors()
 		})
 	}

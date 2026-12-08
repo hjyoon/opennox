@@ -2,7 +2,6 @@ package opennox
 
 import (
 	"bytes"
-	"fmt"
 	"image"
 	"image/color"
 	"math"
@@ -49,6 +48,9 @@ func init() {
 }
 
 var (
+	// GAME.EXE 004AAC37, 004AAC50 and 004AAC69 handle the three Options.wnd buttons.
+	originalResolutionOptions = [...]image.Point{{640, 480}, {800, 600}, {1024, 768}}
+
 	guiOptionsRes = image.Point{
 		X: noxDefaultWidth,
 		Y: noxDefaultHeight,
@@ -98,16 +100,14 @@ func getResolutionOptions() []image.Point {
 
 func nox_video_setMenuOptions(root *gui.Window) {
 	mode := noxClient.videoGetGameMode()
-	for i, res := range getResolutionOptions() {
-		if res == (image.Point{}) {
-			continue
+	for i, res := range originalResolutionOptions {
+		if button := root.ChildByID(uint(legacy.OptionsResolutionFirstID + i)); button != nil {
+			button.DrawData().SetStateFlags(4, res == mode)
 		}
-		id := uint(guiIDMenuExt + i)
-		if res == mode {
-			root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(0x4008, 0, 0))
-			storeOptionsResolution(mode)
-			return
-		}
+	}
+	// A saved custom mode still applies even when it has no preset button.
+	if mode.X > 0 && mode.Y > 0 {
+		storeOptionsResolution(mode)
 	}
 }
 
@@ -121,6 +121,20 @@ func storeOptionsResolution(res image.Point) {
 	writeConfigLater()
 }
 
+func optionsResolutionForID(id int) image.Point {
+	if id >= legacy.OptionsResolutionFirstID && id <= legacy.OptionsResolutionLastID {
+		return originalResolutionOptions[id-legacy.OptionsResolutionFirstID]
+	}
+	// Preserve the existing OpenNox extension IDs for programmatic callers.
+	if id >= guiIDMenuExt {
+		index := id - guiIDMenuExt
+		if modes := getResolutionOptions(); index < len(modes) {
+			return modes[index]
+		}
+	}
+	return image.Point{}
+}
+
 func nox_gui_menu_proc_ext(id int) int {
 	switch id {
 	case guiIDLanguageEnglish:
@@ -132,15 +146,11 @@ func nox_gui_menu_proc_ext(id int) int {
 	case guiIDEnglishFontOriginal:
 		noxClient.setOriginalEnglishFont(true)
 	default:
-		opts := getResolutionOptions()
-		if id >= guiIDMenuExt && id < guiIDMenuExt+len(opts) {
-			res := opts[id-guiIDMenuExt]
-			if res != (image.Point{}) {
-				if noxClient.canApplyGameVideoMode() {
-					noxClient.pendingGameVideoMode = res
-				} else {
-					storeOptionsResolution(res)
-				}
+		if res := optionsResolutionForID(id); res != (image.Point{}) {
+			if noxClient.canApplyGameVideoMode() {
+				noxClient.pendingGameVideoMode = res
+			} else {
+				storeOptionsResolution(res)
 			}
 		}
 	}
@@ -158,34 +168,6 @@ func guiParseHook(name string, win *gui.Window) {
 
 func guiEnhanceOptions(root *gui.Window) {
 	c := noxClient
-	small := c.r.Fonts.FontPtrByName(noxfont.SmallName)
-	// change resolution options to a new ones
-	// if you decide to change these, check carefully in other places, especially in C
-	resOpts := getResolutionOptions()
-	// exactly 3 options in the menu (321-323)
-	for i := 0; i < 3; i++ {
-		if w := root.ChildByID(uint(321 + i)); w != nil {
-			w.Hide()
-		}
-	}
-	// add new resolution options
-	const (
-		resRows   = 5
-		resHeight = 12
-		resWidth  = 70
-	)
-	for i, res := range resOpts {
-		if res == (image.Point{}) {
-			continue
-		}
-		xi := i / resRows
-		yi := i % resRows
-		text := fmt.Sprintf("%4dx%d", res.X, res.Y)
-		b := NewRadioButton(c.GUI, root, uint(guiIDMenuExt+i), 112+resWidth*xi, 135+resHeight*yi, resWidth, resHeight, 1, text)
-		draw := b.DrawData()
-		draw.SetFont(small)
-		draw.SetImagePoint(image.Point{Y: -2})
-	}
 
 	// replace 8bit/16bit switch with window/fullscreen
 	if w := root.ChildByID(331); w != nil { // 8bit

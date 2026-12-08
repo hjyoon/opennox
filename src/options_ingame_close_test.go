@@ -31,7 +31,7 @@ import (
 // No replacement constructor, option handler or video-mode hook is installed.
 // Every case runs in a fresh subprocess and writes only its temporary cwd.
 func TestOptionsInGameClose(t *testing.T) {
-	for _, phase := range []string{"ingame-save", "ingame-cancel", "ingame-hidden", "ingame-e2e", "ingame-live-resolution"} {
+	for _, phase := range []string{"ingame-save", "ingame-cancel", "ingame-hidden", "ingame-e2e", "ingame-live-resolution", "ingame-custom-resolution"} {
 		t.Run(phase, func(t *testing.T) {
 			runOptionsConfigChild(t, t.TempDir(), phase, 0)
 		})
@@ -42,18 +42,23 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 	t.Helper()
 	strMan = c.Strings()
 	openedSize := image.Pt(800, 600)
+	if phase == "ingame-custom-resolution" {
+		openedSize = image.Pt(928, 522)
+	}
 	c.videoSetGameMode(openedSize)
 	c.Win.SetWindowedSize(openedSize, true)
 	guiOptionsRes = image.Pt(640, 480) // A stale pending value before construction.
 	if err := os.Mkdir("window", 0o700); err != nil {
 		t.Fatal(err)
 	}
-	// Only independently generated geometry/control IDs, not stock window data,
-	// images or fonts. The actual parser enhancement creates extended radios.
+	// The resolution controls use the stock IDs and geometry in this generated WND.
 	var layout strings.Builder
 	layout.WriteString("WINDOW\n300 0 0 640 423 USER;\nSTATUS = ENABLED+NOFOCUS;\nCHILD\n")
-	for _, id := range []int{310, 311, 312, 313, 314, 320, 321, 322, 323, 330, 331, 332, 333, 334, 341, 361, 362, 363, 371} {
+	for _, id := range []int{310, 311, 312, 313, 314, 320, 330, 331, 332, 333, 334, 341, 361, 362, 363, 371} {
 		fmt.Fprintf(&layout, "WINDOW\n%d 0 0 20 20 USER;\nSTATUS = ENABLED+NOFOCUS;\nEND\n", id)
+	}
+	for i := range originalResolutionOptions {
+		fmt.Fprintf(&layout, "WINDOW\n%d 112 %d 140 16 RADIOBUTTON;\nSTATUS = ENABLED+NOFOCUS;\nGROUP = 1;\nEND\n", legacy.OptionsResolutionFirstID+i, 133+16*i)
 	}
 	for id := 351; id <= 353; id++ {
 		fmt.Fprintf(&layout, "WINDOW\n%d 0 0 140 20 HORZSLIDER;\nSTATUS = ENABLED+NOFOCUS;\nDATA = 0 100;\nEND\n", id)
@@ -78,6 +83,15 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 	}
 	if guiOptionsRes != openedSize || viper.GetInt(configVideoWidth) != openedSize.X || viper.GetInt(configVideoHeight) != openedSize.Y {
 		t.Fatal("actual constructor did not synchronize the displayed and pending resolution")
+	}
+	for i, res := range originalResolutionOptions {
+		button := root.ChildByID(uint(legacy.OptionsResolutionFirstID + i))
+		if button == nil || !button.GetFlags().IsEnabled() || button.GetFlags().IsHidden() {
+			t.Fatalf("original resolution button %v is unavailable in-game", res)
+		}
+		if got := button.DrawData().StateFlags&4 != 0; got != (res == openedSize) {
+			t.Errorf("resolution %v selected = %t with game resolution %v", res, got, openedSize)
+		}
 	}
 	for _, ptr := range []unsafe.Pointer{root.C(), root.ChildByID(351).C(), root.ChildByID(351).LastChild().C(), quit.C()} {
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(ptr) <= math.MaxUint32 {
@@ -109,7 +123,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		c.r.Data().SetLightColor(light)
 		root.Show()
 		writeSentinel()
-		control := root.ChildByID(guiIDMenuExt)
+		control := root.ChildByID(legacy.OptionsResolutionFirstID)
 		root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(control.C())})
 		if c.pendingGameVideoMode != initial || noxPixBuffer.img.Size() != openedSize {
 			t.Fatal("selection did not queue the resize for the frame boundary")
@@ -136,7 +150,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		}
 		return
 	}
-	if phase == "ingame-save" {
+	if phase == "ingame-save" || phase == "ingame-custom-resolution" {
 		// Do not change the selected radio: Close must keep the opened size,
 		// not apply the deliberately stale pre-constructor pending value.
 		root.Show()
@@ -159,14 +173,15 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		if err != nil || len(file.Sections) != 2 {
 			t.Fatalf("unchanged-resolution Close wrote invalid config: %v", err)
 		}
-		if mode, ok := file.Sections[0].Get("VideoMode"); !ok || mode != "800 600 16" {
-			t.Fatalf("unchanged-resolution Close wrote %q present=%t", mode, ok)
+		wantMode := fmt.Sprintf("%d %d 16", openedSize.X, openedSize.Y)
+		if mode, ok := file.Sections[0].Get("VideoMode"); !ok || mode != wantMode {
+			t.Fatalf("unchanged-resolution Close wrote %q, want %q", mode, wantMode)
+		}
+		if phase == "ingame-custom-resolution" {
+			return
 		}
 	}
-	for index, res := range getResolutionOptions() {
-		if res == (image.Point{}) {
-			continue
-		}
+	for index, res := range originalResolutionOptions {
 		// API staging: reopening the real constructor-owned root is intentional;
 		// mouse routing, draw-buffer rebuild and game-loop resize are separate.
 		root.Show()
@@ -177,7 +192,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		c.UpdateFullScreen(-2) // Live borderless, different from the save checkpoint.
 		g_fullscreen_cfg = -3
 		writeSentinel()
-		control := root.ChildByID(uint(guiIDMenuExt + index))
+		control := root.ChildByID(uint(legacy.OptionsResolutionFirstID + index))
 		if control == nil {
 			t.Fatalf("constructor did not create resolution %d", index)
 		}

@@ -32,7 +32,7 @@ func TestNetworkGauntletRespawnOrderAndReload51BAD0(t *testing.T) {
 			events = append(events, "flags:"+unit)
 			return networkGauntletDeadFlag51BAD0
 		},
-		clearField137: func(update string) {
+		clearQuestEliminationFrame: func(update string) {
 			events = append(events, "clear:"+update)
 		},
 		respawn: func(unit string) {
@@ -66,13 +66,13 @@ func TestNetworkGauntletRespawnGuards51BAD0(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			events := make([]string, 0, 4)
 			hooks := networkGauntletHooks51BAD0[string, int, int]{
-				loadSubtype:    func() uint8 { events = append(events, "subtype"); return 3 },
-				loadPlayer:     func(int) int { events = append(events, "player"); return 1 },
-				loadPlayerUnit: func(int) string { events = append(events, "unit"); return tc.unit },
-				loadFlags:      func(string) uint32 { events = append(events, "flags"); return tc.flags },
-				clearField137:  func(int) { t.Fatal("guard cleared Field137") },
-				respawn:        func(string) { t.Fatal("guard respawned") },
-				exit:           func(string) { t.Fatal("guard exited") },
+				loadSubtype:                func() uint8 { events = append(events, "subtype"); return 3 },
+				loadPlayer:                 func(int) int { events = append(events, "player"); return 1 },
+				loadPlayerUnit:             func(int) string { events = append(events, "unit"); return tc.unit },
+				loadFlags:                  func(string) uint32 { events = append(events, "flags"); return tc.flags },
+				clearQuestEliminationFrame: func(int) { t.Fatal("guard cleared the Quest elimination frame") },
+				respawn:                    func(string) { t.Fatal("guard respawned") },
+				exit:                       func(string) { t.Fatal("guard exited") },
 			}
 			if got := networkGauntlet51BAD0("packet-unit", 1, hooks); got != 2 {
 				t.Fatalf("consumed = %d, want 2", got)
@@ -103,9 +103,9 @@ func TestNetworkGauntletExitAndInvalid51BAD0(t *testing.T) {
 					t.Fatal("non-respawn subtype loaded unit")
 					return ""
 				},
-				loadFlags:     func(string) uint32 { t.Fatal("non-respawn subtype loaded flags"); return 0 },
-				clearField137: func(int) { t.Fatal("non-respawn subtype cleared Field137") },
-				respawn:       func(string) { t.Fatal("non-respawn subtype respawned") },
+				loadFlags:                  func(string) uint32 { t.Fatal("non-respawn subtype loaded flags"); return 0 },
+				clearQuestEliminationFrame: func(int) { t.Fatal("non-respawn subtype cleared the Quest elimination frame") },
+				respawn:                    func(string) { t.Fatal("non-respawn subtype respawned") },
 				exit: func(unit string) {
 					exits++
 					if unit != "packet-unit" {

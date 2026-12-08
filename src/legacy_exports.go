@@ -128,7 +128,7 @@ func init() {
 	legacy.Nox_video_getCutSize_4766D0 = nox_video_getCutSize_4766D0
 	legacy.Nox_video_setCutSize_4766A0 = nox_video_setCutSize_4766A0
 	legacy.Nox_video_setGammaSlider = nox_video_setGammaSlider
-	legacy.Sub_43BE50_get_video_mode_id = sub_43BE50_get_video_mode_id
+	legacy.Sub_43BE50_get_video_mode_id = currentVideoModeID_43BE50
 	legacy.Get_video_mode_string = get_video_mode_string
 	legacy.Nox_getBackbufWidth = nox_getBackbufWidth
 	legacy.Nox_getBackbufHeight = nox_getBackbufHeight

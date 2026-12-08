@@ -53,7 +53,7 @@ func prepareWOLServerPosting_43AA70() *byte {
 		settings.CurrentPlayerCount--
 		settings.MaxPlayerCount--
 	}
-	mode := Sub_43BE50_get_video_mode_id()
+	mode := CurrentVideoModeID_43BE50()
 	binary.LittleEndian.PutUint32(record[48:], legacyProtocolVersion)
 	// GAME.EXE 0043AB94 retains the resolution limit bit before inserting the current mode.
 	settings.DisplayModeAndFlags = settings.DisplayModeAndFlags&server.ServerLimitMaxRes | server.ServerFlags2(mode)

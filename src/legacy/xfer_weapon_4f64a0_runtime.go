@@ -219,7 +219,7 @@ func weaponXferNative4F64A0(
 			storeHealthMaximum: func(health *server.HealthData, value uint16) {
 				health.Max = value
 			},
-			storeHealthField2: func(health *server.HealthData, value uint16) {
+			storeHealthBaseline: func(health *server.HealthData, value uint16) {
 				health.Baseline = value
 			},
 			loadUpdateData: func(object *server.Object) *server.WeaponArmorUpdateData {

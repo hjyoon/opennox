@@ -19,7 +19,7 @@ func gameSettingsDefaultWord4161E0(service int, arg int32) uint32 {
 	case gameSettingsHeadless4161E0:
 		return uint32(bool2int(noxflags.HasEngine(noxflags.EngineFlag(arg))))
 	case gameSettingsVideo4161E0:
-		return uint32(Sub_43BE50_get_video_mode_id())
+		return uint32(CurrentVideoModeID_43BE50())
 	case gameSettingsFlags4161E0:
 		return uint32(noxflags.GetGame())
 	case gameSettingsGameData4161E0:

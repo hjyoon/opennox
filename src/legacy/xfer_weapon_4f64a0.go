@@ -47,19 +47,19 @@ type weaponXferDeps4F64A0[
 	storeChargeValue   func(U, int32)
 	gameFlag4096       func() bool
 
-	unitGetHP          func(O) uint16
-	rwWord             func(uint16) uint16
-	loadHealthData     func(O) H
-	loadHealthMaximum  func(H) uint16
-	switchToSolo       func() int32
-	notMultiplayer     func() int32
-	anyTrackedPlayers  func() int32
-	unitSetHP          func(O, uint16)
-	loadTypeIndex      func(O) uint16
-	projectileClass    func(uint16) P
-	loadProjectileHP   func(P) uint16
-	storeHealthMaximum func(H, uint16)
-	storeHealthField2  func(H, uint16)
+	unitGetHP           func(O) uint16
+	rwWord              func(uint16) uint16
+	loadHealthData      func(O) H
+	loadHealthMaximum   func(H) uint16
+	switchToSolo        func() int32
+	notMultiplayer      func() int32
+	anyTrackedPlayers   func() int32
+	unitSetHP           func(O, uint16)
+	loadTypeIndex       func(O) uint16
+	projectileClass     func(uint16) P
+	loadProjectileHP    func(P) uint16
+	storeHealthMaximum  func(H, uint16)
+	storeHealthBaseline func(H, uint16) // GAME.EXE 004F67C6 writes HealthData +0x02.
 
 	loadUpdateData    func(O) W
 	rwResaleFlags     func(W)
@@ -209,8 +209,8 @@ func weaponXfer4F64A0[
 					deps.storeHealthMaximum(health, maximum)
 
 					health = deps.loadHealthData(object)
-					field2 := deps.loadProjectileHP(projectile)
-					deps.storeHealthField2(health, field2)
+					baselineHP := deps.loadProjectileHP(projectile)
+					deps.storeHealthBaseline(health, baselineHP)
 
 					deps.unitSetHP(object, deps.loadProjectileHP(projectile))
 				}

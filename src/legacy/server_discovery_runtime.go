@@ -39,7 +39,7 @@ func serverDiscoveryInfo554040(token uint32) *discover.MsgServerInfo {
 		flags = flags&^uint32(noxflags.GameModeChat) | uint32(noxflags.GameModeQuest)
 		stage = uint16(Nox_game_getQuestStage_4E3CC0())
 	}
-	video := byte(Sub_43BE50_get_video_mode_id())
+	video := byte(CurrentVideoModeID_43BE50())
 	mapName := GoStringP(currentMapNamePtr_409B40())
 	return newServerDiscoveryInfo554040(settings, game, byte(players), byte(maxPlayers),
 		name, mapName, flags, stage, video, token)

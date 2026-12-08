@@ -40,7 +40,7 @@ type playerMakeDefItemsHooks4EF7D0[O, U, P, I, H, M comparable] struct {
 	storeQuestWarpGate         func(U, O)
 	storeSlowStacks            func(O, uint8)
 	storeDamageCarryBits       func(U, uint32)
-	storeUpdateField19         func(U, uint16)
+	storeHealthSampleCooldown  func(U, uint16) // GAME.EXE 004EF833 clears PlayerUpdateData +0x4E.
 	storeHealthCursor          func(U, uint16)
 	loadHealthData             func(O) H
 	loadHealthCurrent          func(H) uint16
@@ -49,7 +49,7 @@ type playerMakeDefItemsHooks4EF7D0[O, U, P, I, H, M comparable] struct {
 	storeObjectFlags           func(O, uint32)
 	setPlayerState             func(O, PlayerState)
 	clearBuffs                 func(O)
-	storeUpdateField47         func(U, uint8)
+	storeBookCastInProgress    func(U, uint8) // GAME.EXE 004EF872 clears PlayerUpdateData +0xBC.
 	storeSpellCastStartFrame   func(U, uint32)
 	storePreparedSpell         func(U, int, uint32)
 	storePreparedSpellCountLow func(U, uint8)
@@ -117,7 +117,7 @@ func playerMakeDefItems4EF7D0[O, U, P, I, H, M comparable](
 	h.storeQuestWarpGate(update, zeroObject)
 	h.storeSlowStacks(unit, 0)
 	h.storeDamageCarryBits(update, 0)
-	h.storeUpdateField19(update, 0)
+	h.storeHealthSampleCooldown(update, 0)
 	h.storeHealthCursor(update, 0)
 	for i := 0; i < 32; i++ {
 		health := h.loadHealthData(unit)
@@ -128,7 +128,7 @@ func playerMakeDefItems4EF7D0[O, U, P, I, H, M comparable](
 	h.storeObjectFlags(unit, flags&playerMakeDefItemsObjectFlagMask4EF7D0)
 	h.setPlayerState(unit, PlayerStateIdle)
 	h.clearBuffs(unit)
-	h.storeUpdateField47(update, 0)
+	h.storeBookCastInProgress(update, 0)
 	h.storeSpellCastStartFrame(update, 0)
 	for i := 0; i < 5; i++ {
 		h.storePreparedSpell(update, i, 0)

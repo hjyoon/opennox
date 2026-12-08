@@ -100,7 +100,7 @@ func playerMakeDefItemsNative4EF7D0(
 		storeDamageCarryBits: func(update *PlayerUpdateData, value uint32) {
 			update.DamageCarryBits = value
 		},
-		storeUpdateField19: func(update *PlayerUpdateData, value uint16) {
+		storeHealthSampleCooldown: func(update *PlayerUpdateData, value uint16) {
 			update.HealthSampleCooldown = value
 		},
 		storeHealthCursor: func(update *PlayerUpdateData, value uint16) {
@@ -123,7 +123,7 @@ func playerMakeDefItemsNative4EF7D0(
 		},
 		setPlayerState: deps.setPlayerState,
 		clearBuffs:     deps.clearBuffs,
-		storeUpdateField47: func(update *PlayerUpdateData, value uint8) {
+		storeBookCastInProgress: func(update *PlayerUpdateData, value uint8) {
 			update.BookCastInProgress = value
 		},
 		storeSpellCastStartFrame: func(update *PlayerUpdateData, value uint32) {

@@ -27,8 +27,8 @@ type inventoryDetachHooks4ED0C0[O comparable, U, P any] struct {
 	gameFlag           func(uint32) uint32
 
 	loadUpdatePlayer  func(U) P
-	loadPlayerField4  func(P) uint32
-	storePlayerField4 func(P, uint32)
+	loadWeaponEquip   func(P) uint32  // GAME.EXE 004ED13A reads Player +0x04.
+	storeWeaponEquip  func(P, uint32) // GAME.EXE 004ED143 writes Player +0x04.
 	netReportDequip   func(uint8, O)
 	dequipArmor       func(O, O, int32, int32)
 	dequipWeapon      func(O, O, int32, int32)
@@ -99,9 +99,9 @@ func detachInventory4ED0C0[O comparable, U, P any](
 		if hooks.loadObjectClass(item)&inventoryDetachFlagClass4ED0C0 != 0 &&
 			hooks.gameFlag(inventoryDetachOnlineFlag4ED0C0) != 0 {
 			player := hooks.loadUpdatePlayer(update)
-			field4 := hooks.loadPlayerField4(player) &^ uint32(1)
+			weaponEquipMask := hooks.loadWeaponEquip(player) &^ uint32(1)
 			reportDequip := report == 1
-			hooks.storePlayerField4(player, field4)
+			hooks.storeWeaponEquip(player, weaponEquipMask)
 			if reportDequip {
 				hooks.netReportDequip(255, item)
 			}

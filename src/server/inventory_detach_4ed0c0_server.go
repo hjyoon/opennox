@@ -57,10 +57,10 @@ func detachInventoryNative4ED0C0(
 		loadUpdatePlayer: func(update *PlayerUpdateData) *Player {
 			return update.Player
 		},
-		loadPlayerField4: func(player *Player) uint32 {
+		loadWeaponEquip: func(player *Player) uint32 {
 			return player.WeaponEquip
 		},
-		storePlayerField4: func(player *Player, value uint32) {
+		storeWeaponEquip: func(player *Player, value uint32) {
 			player.WeaponEquip = value
 		},
 		netReportDequip: deps.netReportDequip,

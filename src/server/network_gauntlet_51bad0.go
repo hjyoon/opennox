@@ -8,18 +8,18 @@ const (
 )
 
 type networkGauntletHooks51BAD0[O comparable, U, P any] struct {
-	loadSubtype    func() uint8
-	loadPlayer     func(U) P
-	loadPlayerUnit func(P) O
-	loadFlags      func(O) uint32
-	clearField137  func(U)
-	respawn        func(O)
-	exit           func(O)
+	loadSubtype                func() uint8
+	loadPlayer                 func(U) P
+	loadPlayerUnit             func(P) O
+	loadFlags                  func(O) uint32
+	clearQuestEliminationFrame func(U) // GAME.EXE 0051CE28 clears PlayerUpdateData +0x224.
+	respawn                    func(O)
+	exit                       func(O)
 }
 
 // networkGauntlet51BAD0 preserves GAME.EXE 0051CDFD..0051CE43. The Player
 // pointer is cached once, while PlayerUnit is deliberately loaded again after
-// Field137 is cleared and immediately before the respawn call.
+// QuestEliminationFrame is cleared and immediately before the respawn call.
 func networkGauntlet51BAD0[O comparable, U, P any](
 	unit O,
 	update U,
@@ -36,7 +36,7 @@ func networkGauntlet51BAD0[O comparable, U, P any](
 		if hooks.loadFlags(respawnUnit)&networkGauntletDeadFlag51BAD0 == 0 {
 			return networkGauntletPacketSize51BAD0
 		}
-		hooks.clearField137(update)
+		hooks.clearQuestEliminationFrame(update)
 		hooks.respawn(hooks.loadPlayerUnit(player))
 	case networkGauntletExit51BAD0:
 		hooks.exit(unit)

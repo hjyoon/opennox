@@ -16,9 +16,9 @@ type armorXferTestModifierData4F6860 struct {
 }
 
 type armorXferTestHealth4F6860 struct {
-	current uint16
-	field2  uint16
-	maximum uint16
+	current  uint16
+	baseline uint16
+	maximum  uint16
 }
 
 type armorXferTestArmor4F6860 struct {
@@ -26,7 +26,7 @@ type armorXferTestArmor4F6860 struct {
 }
 
 type armorXferTestUpdate4F6860 struct {
-	field4 uint32
+	resaleFlags uint32
 }
 
 type armorXferTestObject4F6860 struct {
@@ -305,8 +305,8 @@ func (w *armorXferTestWorld4F6860) deps() armorXferDeps4F6860[
 			health.maximum = value
 			w.event(fmt.Sprintf("store-health-maximum:%d", value))
 		},
-		storeHealthField2: func(health *armorXferTestHealth4F6860, value uint16) {
-			health.field2 = value
+		storeHealthBaseline: func(health *armorXferTestHealth4F6860, value uint16) {
+			health.baseline = value
 			w.event(fmt.Sprintf("store-health-field2:%d", value))
 		},
 		rwDummyByte: func() {
@@ -322,7 +322,7 @@ func (w *armorXferTestWorld4F6860) deps() armorXferDeps4F6860[
 		rwResaleFlags: func(update *armorXferTestUpdate4F6860) {
 			w.updateTransfers++
 			w.event("rw-update-field4")
-			_ = update.field4
+			_ = update.resaleFlags
 		},
 		transferInventory: func(version uint16, object *armorXferTestObject4F6860, count int32) int32 {
 			w.inventoryCalls = append(w.inventoryCalls, armorXferTestInventoryCall4F6860{
@@ -484,9 +484,9 @@ func TestArmorXfer4F6860HPClampAndShortCircuit(t *testing.T) {
 }
 
 func TestArmorXfer4F6860HPFallbackUsesLiveHealthAndArmorLoads(t *testing.T) {
-	h0 := &armorXferTestHealth4F6860{current: 17, field2: 2, maximum: 50}
-	h1 := &armorXferTestHealth4F6860{field2: 11, maximum: 12}
-	h2 := &armorXferTestHealth4F6860{field2: 21, maximum: 22}
+	h0 := &armorXferTestHealth4F6860{current: 17, baseline: 2, maximum: 50}
+	h1 := &armorXferTestHealth4F6860{baseline: 11, maximum: 12}
+	h2 := &armorXferTestHealth4F6860{baseline: 21, maximum: 22}
 	armor := &armorXferTestArmor4F6860{hp: 70}
 	object := newArmorXferTestObject4F6860()
 	object.health = h0
@@ -505,8 +505,8 @@ func TestArmorXfer4F6860HPFallbackUsesLiveHealthAndArmorLoads(t *testing.T) {
 	if got := armorXfer4F6860(object, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if h0.maximum != 50 || h0.field2 != 2 || h1.maximum != 70 || h1.field2 != 11 ||
-		h2.maximum != 22 || h2.field2 != 71 || !reflect.DeepEqual(object.setHP, []uint16{72}) {
+	if h0.maximum != 50 || h0.baseline != 2 || h1.maximum != 70 || h1.baseline != 11 ||
+		h2.maximum != 22 || h2.baseline != 71 || !reflect.DeepEqual(object.setHP, []uint16{72}) {
 		t.Fatalf("healths/setHP = h0:%+v h1:%+v h2:%+v set:%v, want live 70/71/72 stores",
 			*h0, *h1, *h2, object.setHP)
 	}

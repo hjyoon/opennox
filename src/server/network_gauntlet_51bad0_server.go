@@ -33,7 +33,7 @@ func (s *Server) NetworkGauntlet51BAD0(
 		loadFlags: func(unit *Object) uint32 {
 			return uint32(unit.ObjFlags)
 		},
-		clearField137: func(update *PlayerUpdateData) {
+		clearQuestEliminationFrame: func(update *PlayerUpdateData) {
 			update.QuestEliminationFrame = 0
 		},
 		respawn: runtime.Respawn,

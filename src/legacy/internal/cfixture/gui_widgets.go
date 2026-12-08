@@ -175,12 +175,12 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 )
 
-func EditEventCallbackC(win *gui.Window, event int, a3, a4 uintptr) int {
-	return int(C.nox_test_edit_event_callback((*C.nox_window)(win.C()), C.int(event), C.uintptr_t(a3), C.uintptr_t(a4)))
+func EditEventCallbackC(win *gui.Window, event int, eventData, eventValue uintptr) int {
+	return int(C.nox_test_edit_event_callback((*C.nox_window)(win.C()), C.int(event), C.uintptr_t(eventData), C.uintptr_t(eventValue)))
 }
 
-func EditPreCallbackC(win *gui.Window, event int, a3, a4 uintptr) uintptr {
-	return uintptr(C.nox_test_edit_pre_callback((*C.nox_window)(win.C()), C.uint(event), C.uintptr_t(a3), C.uintptr_t(a4)))
+func EditPreCallbackC(win *gui.Window, event int, eventData, eventValue uintptr) uintptr {
+	return uintptr(C.nox_test_edit_pre_callback((*C.nox_window)(win.C()), C.uint(event), C.uintptr_t(eventData), C.uintptr_t(eventValue)))
 }
 
 func EditDrawCallbackC(win *gui.Window) int {
@@ -223,49 +223,49 @@ func WindowCallbackStateC(win *gui.Window) uint32 {
 	return uint32((*C.nox_window)(win.C()).field_92)
 }
 
-func ListBoxEventCallbackC(win *gui.Window, multi bool, event int, a3, a4 uintptr) int {
+func ListBoxEventCallbackC(win *gui.Window, multi bool, event int, eventData, eventValue uintptr) int {
 	var cmulti C.int
 	if multi {
 		cmulti = 1
 	}
-	return int(C.nox_test_listbox_event_callback((*C.nox_window)(win.C()), cmulti, C.int(event), C.uintptr_t(a3), C.uintptr_t(a4)))
+	return int(C.nox_test_listbox_event_callback((*C.nox_window)(win.C()), cmulti, C.int(event), C.uintptr_t(eventData), C.uintptr_t(eventValue)))
 }
 
-func ListBoxPreCallbackC(win *gui.Window, event int, a3, a4 uintptr) uintptr {
-	return uintptr(C.nox_test_listbox_pre_callback((*C.nox_window)(win.C()), C.uint(event), C.uintptr_t(a3), C.uintptr_t(a4)))
+func ListBoxPreCallbackC(win *gui.Window, event int, eventData, eventValue uintptr) uintptr {
+	return uintptr(C.nox_test_listbox_pre_callback((*C.nox_window)(win.C()), C.uint(event), C.uintptr_t(eventData), C.uintptr_t(eventValue)))
 }
 
 func ListBoxInitCallbackC(win *gui.Window) {
 	C.nox_test_listbox_init_callback((*C.nox_window)(win.C()))
 }
 
-func InputConfigListCallbackC(win *gui.Window, shell bool, event int, a3, a4 uintptr) int {
+func InputConfigListCallbackC(win *gui.Window, shell bool, event int, eventData, eventValue uintptr) int {
 	var cshell C.int
 	if shell {
 		cshell = 1
 	}
 	return int(C.nox_test_input_config_list_callback(
-		(*C.nox_window)(win.C()), cshell, C.int(event), C.uintptr_t(a3), C.uintptr_t(a4),
+		(*C.nox_window)(win.C()), cshell, C.int(event), C.uintptr_t(eventData), C.uintptr_t(eventValue),
 	))
 }
 
-func InputConfigControlCallbackC(win *gui.Window, shell bool, event int, a3, a4 uintptr) int {
+func InputConfigControlCallbackC(win *gui.Window, shell bool, event int, eventData, eventValue uintptr) int {
 	var cshell C.int
 	if shell {
 		cshell = 1
 	}
 	return int(C.nox_test_input_config_control_callback(
-		(*C.nox_window)(win.C()), cshell, C.int(event), C.uintptr_t(a3), C.uintptr_t(a4),
+		(*C.nox_window)(win.C()), cshell, C.int(event), C.uintptr_t(eventData), C.uintptr_t(eventValue),
 	))
 }
 
-func InputConfigRootCallbackC(win *gui.Window, shell bool, event int, a3, a4 uintptr) int {
+func InputConfigRootCallbackC(win *gui.Window, shell bool, event int, eventData, eventValue uintptr) int {
 	var cshell C.int
 	if shell {
 		cshell = 1
 	}
 	return int(C.nox_test_input_config_root_callback(
-		(*C.nox_window)(win.C()), cshell, C.int(event), C.uintptr_t(a3), C.uintptr_t(a4),
+		(*C.nox_window)(win.C()), cshell, C.int(event), C.uintptr_t(eventData), C.uintptr_t(eventValue),
 	))
 }
 

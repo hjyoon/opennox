@@ -81,13 +81,15 @@ import "C"
 
 import "unsafe"
 
-func ItemAmountNativeLayout() (attrsSize, attrsField, modifiers, fieldLow, fieldHigh, callbackSize uintptr) {
+func ItemAmountNativeLayout() (attrsSize, packedChargesOffset, modifiersOffset, currentChargesOffset, maxChargesOffset, callbackSize uintptr) {
 	return C.item_amount_attrs_size, C.item_amount_attrs_field, C.item_amount_drawable_modifiers,
 		C.item_amount_drawable_field_low, C.item_amount_drawable_field_high, C.item_amount_callback_size
 }
 
-func ItemAmountAttrsContract(modifiers *[4]byte, field16 uint32) bool {
-	return C.item_amount_attrs_contract((*C.uint8_t)(unsafe.Pointer(&modifiers[0])), C.uint32_t(field16)) != 0
+// ItemAmountAttrsContract checks the charge word copied by GAME.EXE 004C0489
+// from the PE32 modifier attributes at +0x10.
+func ItemAmountAttrsContract(modifiers *[4]byte, packedCharges uint32) bool {
+	return C.item_amount_attrs_contract((*C.uint8_t)(unsafe.Pointer(&modifiers[0])), C.uint32_t(packedCharges)) != 0
 }
 
 func ItemAmountCallbacks() (accept, cancel unsafe.Pointer) {

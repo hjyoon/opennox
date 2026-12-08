@@ -7,10 +7,10 @@ import (
 )
 
 type unitHPSetOnMaxTestHealth4EE6F0 struct {
-	name    string
-	current uint16
-	field2  uint16
-	maximum uint16
+	name     string
+	current  uint16
+	baseline uint16
+	maximum  uint16
 }
 
 type unitHPSetOnMaxTestObject4EE6F0 struct {
@@ -85,9 +85,9 @@ func (w *unitHPSetOnMaxTestWorld4EE6F0) hooks() unitHPSetOnMaxHooks4EE6F0[
 			}
 			return value
 		},
-		storeField2: func(health *unitHPSetOnMaxTestHealth4EE6F0, value uint16) {
+		storeBaseline: func(health *unitHPSetOnMaxTestHealth4EE6F0, value uint16) {
 			w.event("field2:%s<-%d", unitHPSetOnMaxHealthName4EE6F0(health), value)
-			health.field2 = value
+			health.baseline = value
 			if w.afterStore != nil {
 				w.afterStore(w)
 			}
@@ -103,7 +103,7 @@ func (w *unitHPSetOnMaxTestWorld4EE6F0) hooks() unitHPSetOnMaxHooks4EE6F0[
 }
 
 func newUnitHPSetOnMaxWorld4EE6F0() *unitHPSetOnMaxTestWorld4EE6F0 {
-	health := &unitHPSetOnMaxTestHealth4EE6F0{name: "entry", current: 7, field2: 8, maximum: 100}
+	health := &unitHPSetOnMaxTestHealth4EE6F0{name: "entry", current: 7, baseline: 8, maximum: 100}
 	return &unitHPSetOnMaxTestWorld4EE6F0{
 		unit: &unitHPSetOnMaxTestObject4EE6F0{name: "unit", health: health},
 	}
@@ -155,7 +155,7 @@ func TestUnitHPSetOnMax4EE6F0EntryGatesAndZeroMaximum(t *testing.T) {
 func TestUnitHPSetOnMax4EE6F0CachesMaximumAndReloadsHealth(t *testing.T) {
 	w := newUnitHPSetOnMaxWorld4EE6F0()
 	entry := w.unit.health
-	live := &unitHPSetOnMaxTestHealth4EE6F0{name: "live", current: 37, field2: 9, maximum: 200}
+	live := &unitHPSetOnMaxTestHealth4EE6F0{name: "live", current: 37, baseline: 9, maximum: 200}
 	w.afterMaximum = func(w *unitHPSetOnMaxTestWorld4EE6F0) {
 		entry.maximum = 65535
 	}
@@ -167,7 +167,7 @@ func TestUnitHPSetOnMax4EE6F0CachesMaximumAndReloadsHealth(t *testing.T) {
 		"arg:unit", "health:unit=entry", "max:entry=100", "set:unit=100",
 		"health:unit=live", "cur:live", "field2:live<-37", "class:unit=0x0",
 	})
-	if entry.current != 100 || entry.field2 != 8 || live.field2 != 37 {
+	if entry.current != 100 || entry.baseline != 8 || live.baseline != 37 {
 		t.Fatalf("entry=%+v live=%+v", *entry, *live)
 	}
 }
@@ -185,8 +185,8 @@ func TestUnitHPSetOnMax4EE6F0CachesCurrentBeforeStore(t *testing.T) {
 		"arg:unit", "health:unit=entry", "max:entry=100", "set:unit=100",
 		"health:unit=entry", "cur:entry", "field2:entry<-100", "class:unit=0x2", "inform:unit",
 	})
-	if w.unit.health.current != 12 || w.unit.health.field2 != 100 {
-		t.Fatalf("health = %+v, want current 12 and cached Field2 100", *w.unit.health)
+	if w.unit.health.current != 12 || w.unit.health.baseline != 100 {
+		t.Fatalf("health = %+v, want current 12 and cached baseline 100", *w.unit.health)
 	}
 }
 

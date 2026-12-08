@@ -22,9 +22,9 @@ type weaponXferTestUse4F64A0 struct {
 }
 
 type weaponXferTestHealth4F64A0 struct {
-	current uint16
-	field2  uint16
-	maximum uint16
+	current  uint16
+	baseline uint16
+	maximum  uint16
 }
 
 type weaponXferTestProjectile4F64A0 struct {
@@ -32,7 +32,7 @@ type weaponXferTestProjectile4F64A0 struct {
 }
 
 type weaponXferTestUpdate4F64A0 struct {
-	field4 int32
+	resaleFlags int32
 }
 
 type weaponXferTestObject4F64A0 struct {
@@ -384,8 +384,8 @@ func (w *weaponXferTestWorld4F64A0) deps() weaponXferDeps4F64A0[
 			health.maximum = value
 			w.event(fmt.Sprintf("store-health-maximum:%d", value))
 		},
-		storeHealthField2: func(health *weaponXferTestHealth4F64A0, value uint16) {
-			health.field2 = value
+		storeHealthBaseline: func(health *weaponXferTestHealth4F64A0, value uint16) {
+			health.baseline = value
 			w.event(fmt.Sprintf("store-health-field2:%d", value))
 		},
 		loadUpdateData: func(object *weaponXferTestObject4F64A0) *weaponXferTestUpdate4F64A0 {
@@ -397,7 +397,7 @@ func (w *weaponXferTestWorld4F64A0) deps() weaponXferDeps4F64A0[
 		rwResaleFlags: func(update *weaponXferTestUpdate4F64A0) {
 			w.updateTransfers++
 			w.event("rw-update-field4")
-			update.field4++
+			update.resaleFlags++
 		},
 		transferInventory: func(version uint16, object *weaponXferTestObject4F64A0, count int32) int32 {
 			w.inventoryCalls = append(w.inventoryCalls, weaponXferTestInventoryCall4F64A0{
@@ -647,9 +647,9 @@ func TestWeaponXfer4F64A0HPClampAndShortCircuit(t *testing.T) {
 }
 
 func TestWeaponXfer4F64A0HPFallbackUsesLiveHealthAndProjectileLoads(t *testing.T) {
-	h0 := &weaponXferTestHealth4F64A0{current: 17, field2: 2, maximum: 50}
-	h1 := &weaponXferTestHealth4F64A0{field2: 11, maximum: 12}
-	h2 := &weaponXferTestHealth4F64A0{field2: 21, maximum: 22}
+	h0 := &weaponXferTestHealth4F64A0{current: 17, baseline: 2, maximum: 50}
+	h1 := &weaponXferTestHealth4F64A0{baseline: 11, maximum: 12}
+	h2 := &weaponXferTestHealth4F64A0{baseline: 21, maximum: 22}
 	projectile := &weaponXferTestProjectile4F64A0{hp: 70}
 	object := newWeaponXferTestObject4F64A0()
 	object.health = h0
@@ -672,8 +672,8 @@ func TestWeaponXfer4F64A0HPFallbackUsesLiveHealthAndProjectileLoads(t *testing.T
 	if got := weaponXfer4F64A0(object, w.deps()); got != 1 {
 		t.Fatalf("result = %d, want 1", got)
 	}
-	if h0.maximum != 50 || h0.field2 != 2 || h1.maximum != 70 || h1.field2 != 11 ||
-		h2.maximum != 22 || h2.field2 != 71 || !reflect.DeepEqual(object.setHP, []uint16{72}) {
+	if h0.maximum != 50 || h0.baseline != 2 || h1.maximum != 70 || h1.baseline != 11 ||
+		h2.maximum != 22 || h2.baseline != 71 || !reflect.DeepEqual(object.setHP, []uint16{72}) {
 		t.Fatalf("healths/setHP = h0:%+v h1:%+v h2:%+v set:%v, want live 70/71/72 stores",
 			*h0, *h1, *h2, object.setHP)
 	}

@@ -119,7 +119,7 @@ func nox_video_setGammaSlider(v int) {
 	setGammaSliderOpts(v)
 }
 
-func sub_43BE50_get_video_mode_id() int {
+func currentVideoModeID_43BE50() int {
 	return videoModeID()
 }
 

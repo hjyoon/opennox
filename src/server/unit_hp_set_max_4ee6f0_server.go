@@ -27,7 +27,7 @@ func unitHPSetOnMaxNative4EE6F0(unit *Object, deps unitHPSetOnMaxNativeDeps4EE6F
 		loadCurrent: func(health *HealthData) uint16 {
 			return health.Cur
 		},
-		storeField2: func(health *HealthData, value uint16) {
+		storeBaseline: func(health *HealthData, value uint16) {
 			health.Baseline = value
 		},
 		loadClassLow: func(unit *Object) uint8 {
@@ -37,7 +37,7 @@ func unitHPSetOnMaxNative4EE6F0(unit *Object, deps unitHPSetOnMaxNativeDeps4EE6F
 	})
 }
 
-// UnitHPSetOnMax4EE6F0 restores maximum HP, synchronizes Field2 from the live
+// UnitHPSetOnMax4EE6F0 restores maximum HP, synchronizes Baseline from the live
 // HealthData record, and reports live Monster HP through native-width objects.
 func (s *Server) UnitHPSetOnMax4EE6F0(unit *Object, runtime UnitHPSetOnMaxRuntime4EE6F0) {
 	unitHPSetOnMaxNative4EE6F0(unit, unitHPSetOnMaxNativeDeps4EE6F0{

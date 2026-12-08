@@ -29,20 +29,20 @@ type armorXferDeps4F6860[
 	modifierByID              func(int32) M
 	applyModifiers            func(O, [4]M, uint32)
 
-	unitGetHP          func(O) uint16
-	rwWord             func(uint16) uint16
-	loadHealthData     func(O) H
-	loadHealthMaximum  func(H) uint16
-	switchToSolo       func() int32
-	notMultiplayer     func() int32
-	gameFlag4096       func() bool
-	anyTrackedPlayers  func() int32
-	unitSetHP          func(O, uint16)
-	loadTypeIndex      func(O) uint16
-	armorClass         func(uint16) A
-	loadArmorHP        func(A) uint16
-	storeHealthMaximum func(H, uint16)
-	storeHealthField2  func(H, uint16)
+	unitGetHP           func(O) uint16
+	rwWord              func(uint16) uint16
+	loadHealthData      func(O) H
+	loadHealthMaximum   func(H) uint16
+	switchToSolo        func() int32
+	notMultiplayer      func() int32
+	gameFlag4096        func() bool
+	anyTrackedPlayers   func() int32
+	unitSetHP           func(O, uint16)
+	loadTypeIndex       func(O) uint16
+	armorClass          func(uint16) A
+	loadArmorHP         func(A) uint16
+	storeHealthMaximum  func(H, uint16)
+	storeHealthBaseline func(H, uint16) // GAME.EXE 004F6A82 writes HealthData +0x02.
 
 	rwDummyByte       func()
 	loadUpdateData    func(O) W
@@ -141,8 +141,8 @@ func armorXfer4F6860[
 					deps.storeHealthMaximum(health, maximum)
 
 					health = deps.loadHealthData(object)
-					field2 := deps.loadArmorHP(armor)
-					deps.storeHealthField2(health, field2)
+					baselineHP := deps.loadArmorHP(armor)
+					deps.storeHealthBaseline(health, baselineHP)
 
 					deps.unitSetHP(object, deps.loadArmorHP(armor))
 				}

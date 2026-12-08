@@ -7,11 +7,11 @@ import (
 )
 
 type inventoryDetachTestPlayer4ED0C0 struct {
-	name       string
-	field4     uint32
-	index      uint8
-	protect    uint32
-	overweight uint32
+	name        string
+	weaponEquip uint32
+	index       uint8
+	protect     uint32
+	overweight  uint32
 }
 
 type inventoryDetachTestUpdate4ED0C0 struct {
@@ -128,13 +128,13 @@ func (w *inventoryDetachTestWorld4ED0C0) hooks() inventoryDetachHooks4ED0C0[
 			w.event("player:" + inventoryDetachUpdateName4ED0C0(update))
 			return update.player
 		},
-		loadPlayerField4: func(player *inventoryDetachTestPlayer4ED0C0) uint32 {
+		loadWeaponEquip: func(player *inventoryDetachTestPlayer4ED0C0) uint32 {
 			w.event("player-field4:" + inventoryDetachPlayerName4ED0C0(player))
-			return player.field4
+			return player.weaponEquip
 		},
-		storePlayerField4: func(player *inventoryDetachTestPlayer4ED0C0, value uint32) {
+		storeWeaponEquip: func(player *inventoryDetachTestPlayer4ED0C0, value uint32) {
 			w.event("store-player-field4:" + player.name + ":" + inventoryDetachUint4ED0C0(value))
-			player.field4 = value
+			player.weaponEquip = value
 		},
 		netReportDequip: func(index uint8, item *inventoryDetachTestObject4ED0C0) {
 			w.event("net-dequip:" + inventoryDetachUint4ED0C0(uint32(index)) + ":" + item.name)
@@ -247,7 +247,7 @@ func inventoryDetachInt4ED0C0(value int32) string {
 }
 
 func newInventoryDetachFullTrace4ED0C0() (*inventoryDetachTestWorld4ED0C0, []string) {
-	equipPlayer := &inventoryDetachTestPlayer4ED0C0{name: "equip-player", field4: 7}
+	equipPlayer := &inventoryDetachTestPlayer4ED0C0{name: "equip-player", weaponEquip: 7}
 	dropPlayer := &inventoryDetachTestPlayer4ED0C0{name: "drop-player", index: 9}
 	protectPlayer := &inventoryDetachTestPlayer4ED0C0{name: "protect-player", protect: 77}
 	weightPlayer := &inventoryDetachTestPlayer4ED0C0{name: "weight-player"}
@@ -392,7 +392,7 @@ func TestInventoryDetach4ED0C0NilArgumentOrder(t *testing.T) {
 }
 
 func TestInventoryDetach4ED0C0SuppressedPlayerReport(t *testing.T) {
-	player := &inventoryDetachTestPlayer4ED0C0{name: "player", field4: 3}
+	player := &inventoryDetachTestPlayer4ED0C0{name: "player", weaponEquip: 3}
 	update := &inventoryDetachTestUpdate4ED0C0{name: "update", player: player}
 	owner := &inventoryDetachTestObject4ED0C0{
 		name:   "owner",
@@ -408,8 +408,8 @@ func TestInventoryDetach4ED0C0SuppressedPlayerReport(t *testing.T) {
 		gameFlags:      map[uint32]uint32{inventoryDetachOnlineFlag4ED0C0: 1},
 	}
 	detachInventory4ED0C0(w.hooks())
-	if player.field4 != 2 {
-		t.Fatalf("player field4 = %#x, want 2", player.field4)
+	if player.weaponEquip != 2 {
+		t.Fatalf("player weapon equip mask = %#x, want 2", player.weaponEquip)
 	}
 	for _, event := range w.events {
 		if event == "net-dequip:255:item" {

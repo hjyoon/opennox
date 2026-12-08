@@ -179,7 +179,7 @@ func armorXferNative4F6860(
 			storeHealthMaximum: func(health *server.HealthData, value uint16) {
 				health.Max = value
 			},
-			storeHealthField2: func(health *server.HealthData, value uint16) {
+			storeHealthBaseline: func(health *server.HealthData, value uint16) {
 				health.Baseline = value
 			},
 			rwDummyByte: func() {

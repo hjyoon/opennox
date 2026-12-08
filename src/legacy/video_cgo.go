@@ -26,7 +26,7 @@ func nox_video_setCutSize_4766A0(v_cgo int32) { v := int(v_cgo); Nox_video_setCu
 func nox_video_setGammaSlider(v_cgo int32) { v := int(v_cgo); Nox_video_setGammaSlider(v) }
 
 //export sub_43BE50_get_video_mode_id
-func sub_43BE50_get_video_mode_id() int32 { return int32(Sub_43BE50_get_video_mode_id()) }
+func sub_43BE50_get_video_mode_id() int32 { return int32(CurrentVideoModeID_43BE50()) }
 
 //export get_video_mode_string
 func get_video_mode_string(id_cgo int32) *wchar2_t {

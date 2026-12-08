@@ -119,7 +119,7 @@ func specialDeathActualFixture54E460(t *testing.T) (out [4]*server.Object) {
 		}
 		t.Cleanup(func() { s.Objs.FreeObject(u) })
 		u.ObjFlags, u.ObjClass, u.WorldPosition = 0x11223300, object.ClassMonster, types.Ptf(300+float32(i), 320+float32(i))
-		u.Field27, u.Field29 = -1.25, 0x3fa00000+uint32(i)
+		u.VerticalSpeed, u.BounceScaleBits = -1.25, 0x3fa00000+uint32(i)
 		units = append(units, u)
 		if i < 4 {
 			out[i] = u

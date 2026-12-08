@@ -11,7 +11,7 @@ func nox_xxx_playerReportAnything_4D9900(unit *nox_object_t) {
 	if obj == nil || uint8(obj.ObjClass)&0x04 == 0 {
 		return
 	}
-	playerObjectSendRuntimeNative518C30().Self(obj)
+	playerObjectSendRuntimeNative518C30().ReportSelf(obj)
 }
 
 //export sub_4D9DF0

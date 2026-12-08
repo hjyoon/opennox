@@ -57,7 +57,7 @@ func TestPlayerAttackBowShoot2_539D80CachedAmmoLivePlayerAndMotion(t *testing.T)
 								return projectile
 							},
 							CreateAt: func(v, u *server.Object, pos types.Pointf) {
-								if v != projectile || u != owner || pos != types.Ptf(107.5, 197.5) || (*server.ArrowCollideData)(v.CollideData).Owner != owner {
+								if v != projectile || u != owner || pos != types.Ptf(107.5, 197.5) || (*server.ArrowCollideData)(v.CollideData).FiringOwner != owner {
 									t.Fatal("owner must be written before creation")
 								}
 								owner.FacingDirection = 300
@@ -169,7 +169,7 @@ func TestPlayerAttackBow538960NativeShots(t *testing.T) {
 				WeaponInventoryFlags: func(v *server.Object) uint32 { return uint32(v.ObjSubClass) }, QuestMode: func() bool { return false },
 				Trace: func(types.Pointf, types.Pointf, server.MapTraceFlags) bool { return true }, NewObject: func(string) *server.Object { return projectile },
 				CreateAt: func(v, u *server.Object, _ types.Pointf) {
-					created = v == projectile && u == owner && (*server.ArrowCollideData)(v.CollideData).Owner == owner
+					created = v == projectile && u == owner && (*server.ArrowCollideData)(v.CollideData).FiringOwner == owner
 				}, ApplyModifierAttrs: func(*server.Object, *server.ModifierInitData) {}, AudioEvent: func(sound.ID, *server.Object) {},
 			}, Direction: func(server.Dir16) types.Pointf { return types.Ptf(1, 0) }, ReportCharges: func(_ uint8, v *server.Object, charge, _ uint8) { reported = v == quiver && charge == 1 }}
 			old := playerAttackBowRuntimeFactory538960

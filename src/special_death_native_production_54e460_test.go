@@ -193,7 +193,7 @@ func TestSpecialDeathActualCProduction54E460(t *testing.T) {
 		if entry == 1 {
 			want := table[(11+pieces-1-i)%12]
 			mass := map[string]float32{"BigRock": 1, "MediumRock": 3, "SmallRock": 5}[want]
-			if name != want || !o.Flags().Has(object.FlagBouncy) || o.Field29 != math.Float32bits(mass) || o.Field27 < -2 || o.Field27 > 0 || o.Elevation < 10 || o.Elevation > 70 {
+			if name != want || !o.Flags().Has(object.FlagBouncy) || o.BounceScaleBits != math.Float32bits(mass) || o.VerticalSpeed < -2 || o.VerticalSpeed > 0 || o.Elevation < 10 || o.Elevation > 70 {
 				t.Fatal("actual packed name/mass sequence and native motion", i, name, want)
 			}
 		} else if entry != 2 || name != "DestroyedGenerator" || o.WorldPosition != unit.WorldPosition {

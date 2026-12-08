@@ -43,8 +43,8 @@ func golemActualConstructorFixture549E90(t *testing.T) (*server.Server, *server.
 		}
 		obj.WorldPosition = types.Ptf(7, 8)
 		obj.ObjFlags = 0x10203040
-		obj.Field27 = -1.25
-		obj.Field29 = math.Float32bits(3)
+		obj.VerticalSpeed = -1.25
+		obj.BounceScaleBits = math.Float32bits(3)
 		data, _ := alloc.MallocHigh(8)
 		obj.UseData.SetPtr(data)
 		before := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(obj)), int(unsafe.Sizeof(*obj))))

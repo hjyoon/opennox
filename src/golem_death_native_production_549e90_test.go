@@ -142,8 +142,8 @@ func TestGolemDeathActualCProduction549E90(t *testing.T) {
 		if !mech {
 			mass = map[string]float32{"BigRock": 1, "MediumRock": 3, "SmallRock": 5}[name]
 		}
-		if mass == 0 || o.Field29 != math.Float32bits(mass) || o.Field27 < -2 || o.Field27 > 0 || o.Elevation < 10 || o.Elevation > 70 {
-			t.Fatal("actual native motion/mass/raise", name, o.Field29, o.Field27, o.Elevation)
+		if mass == 0 || o.BounceScaleBits != math.Float32bits(mass) || o.VerticalSpeed < -2 || o.VerticalSpeed > 0 || o.Elevation < 10 || o.Elevation > 70 {
+			t.Fatal("actual native motion/mass/raise", name, o.BounceScaleBits, o.VerticalSpeed, o.Elevation)
 		}
 		if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(o)) <= math.MaxUint32 {
 			t.Fatal("constructor pointer below4GiB")

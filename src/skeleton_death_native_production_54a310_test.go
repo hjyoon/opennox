@@ -148,7 +148,7 @@ func TestSkeletonDeathActualCProduction54A310(t *testing.T) {
 			items++
 		}
 		if obj.ObjectTypeC().ID() == "Skull" || obj.ObjectTypeC().ID() == "ArmBone" || obj.ObjectTypeC().ID() == "LegBone" {
-			if !obj.Flags().Has(object.FlagBouncy) || obj.Field29 != math.Float32bits(4) || obj.Field27 < -2 || obj.Field27 > 0 {
+			if !obj.Flags().Has(object.FlagBouncy) || obj.BounceScaleBits != math.Float32bits(4) || obj.VerticalSpeed < -2 || obj.VerticalSpeed > 0 {
 				t.Fatal("native debris motion")
 			}
 		}

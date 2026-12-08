@@ -88,7 +88,7 @@ func TestBasicSenderOrdinaryBindings5187E0(t *testing.T) {
 						case 1:
 							got = int(legacy.NetSendSimpleObject5188A0(3, unit))
 						case 2:
-							got = int(s.ObjectDispatchRuntimeNative519410().Simple(3, unit))
+							got = int(s.ObjectDispatchRuntimeNative519410().SendSimple(3, unit))
 						}
 					} else {
 						switch path {
@@ -97,7 +97,7 @@ func TestBasicSenderOrdinaryBindings5187E0(t *testing.T) {
 						case 1:
 							got = int(legacy.NetSendPhantomObject5187E0(3, unit))
 						case 2:
-							got = int(s.ObjectDispatchRuntimeNative519410().Phantom(3, unit))
+							got = int(s.ObjectDispatchRuntimeNative519410().SendPhantom(3, unit))
 						}
 					}
 					want := []byte{48, byte(tc.code), byte(tc.code >> 8), 73, 0, 0, 1, 0x85, 0xff, 0x40, tc.frame}
@@ -121,7 +121,7 @@ func TestBasicSenderOrdinaryMissingGeneratorCache5188A0(t *testing.T) {
 	s, unit, _, hp := basicSenderProductionFixture5187E0(t)
 	*hp = server.HealthData{Cur: 199}
 	*unit = server.Object{ObjClass: object.ClassSimple | object.ClassMonsterGenerator, TypeInd: 73, NetCode: 0x2345, HealthData: hp, DamageFrame: 97}
-	if s.ObjectDispatchRuntimeNative519410().Simple(3, unit) != 1 {
+	if s.ObjectDispatchRuntimeNative519410().SendSimple(3, unit) != 1 {
 		t.Fatal("existing ordinary missing-cache policy")
 	}
 	packet := s.NetList.CopyPacketsB(3)

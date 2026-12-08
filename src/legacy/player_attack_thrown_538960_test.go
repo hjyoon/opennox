@@ -166,7 +166,7 @@ func newPlayerAttackThrownFixture538960(t *testing.T, flag object.WeaponClass) *
 			if projectile != f.projectile || owner != f.owner || pos != wantSpawn {
 				t.Fatalf("throw creation = %p/%p/%v", projectile, owner, pos)
 			}
-			if flag == object.WeaponShuriken && f.arrow.Owner != owner {
+			if flag == object.WeaponShuriken && f.arrow.FiringOwner != owner {
 				t.Fatal("shuriken collision owner was not stored before creation")
 			}
 			projectile.ObjOwner, projectile.WorldPosition = owner, pos
@@ -319,7 +319,7 @@ func TestPlayerAttackThrown538960NativeShurikenCachesAmmoAndUpdate(t *testing.T)
 		t.Fatalf("native shuriken launch = %d, want 1", got)
 	}
 	if f.ammo.RemainingCharges != 19 || replacementAmmo.RemainingCharges != 88 || f.update.AnimationFrame != 2 ||
-		decoyUpdate.AnimationFrame != 42 || decoyUpdate.NextAttackFrame != 123 || f.update.NextAttackFrame != 6 || f.arrow.Owner != f.owner {
+		decoyUpdate.AnimationFrame != 42 || decoyUpdate.NextAttackFrame != 123 || f.update.NextAttackFrame != 6 || f.arrow.FiringOwner != f.owner {
 		t.Fatalf("cached shuriken ammo/frame = %+v / %+v / %d / %d", *f.ammo, *replacementAmmo, f.update.AnimationFrame, decoyUpdate.AnimationFrame)
 	}
 	if want := []string{"trace", "new", "create", "attrs", "audio", "charges"}; !reflect.DeepEqual(f.order, want) {

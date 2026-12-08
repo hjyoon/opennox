@@ -47,7 +47,7 @@ func TestPlayerSelfReportNativeCABI4D9900(t *testing.T) {
 	old := playerObjectSendRuntimeNative518C30
 	t.Cleanup(func() { playerObjectSendRuntimeNative518C30 = old })
 	playerObjectSendRuntimeNative518C30 = func() server.PlayerObjectSendRuntime518C30 {
-		return server.PlayerObjectSendRuntime518C30{Self: func(obj *server.Object) {
+		return server.PlayerObjectSendRuntime518C30{ReportSelf: func(obj *server.Object) {
 			calls++
 			got = obj
 		}}

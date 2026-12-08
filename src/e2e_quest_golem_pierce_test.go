@@ -9,7 +9,7 @@ import (
 )
 
 func TestE2EQuestGolemPierceSample(t *testing.T) {
-	arrow := e2eQuestGolemArrow{typeInd: 529, firstFrame: 102, lastFrame: 105, otherDamage: 3}
+	arrow := e2eQuestGolemArrow{typeInd: 529, firstFrame: 102, lastFrame: 105, nonCoopDamage: 3}
 	check := func(a e2eQuestGolemArrow, known bool, typ uint16,
 		frame, start, previous, hit, damage uint32, before, after uint16,
 	) bool {
@@ -45,11 +45,11 @@ func TestE2EQuestGolemPierceSample(t *testing.T) {
 			}
 		})
 	}
-	arrow.otherDamage = 0
+	arrow.nonCoopDamage = 0
 	if check(arrow, true, 529, 107, 100, 104, 106, 3, 450, 447) {
 		t.Fatal("zero-damage stock data was accepted")
 	}
-	arrow.otherDamage, arrow.firstFrame = 3, 106
+	arrow.nonCoopDamage, arrow.firstFrame = 3, 106
 	if check(arrow, true, 529, 107, 100, 104, 106, 3, 450, 447) {
 		t.Fatal("reversed live sighting interval was accepted")
 	}

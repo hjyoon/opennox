@@ -107,7 +107,7 @@ func TestObjectSpecialOrdinaryBindings527E50(t *testing.T) {
 							got = 1
 						}
 					case 3:
-						got = int32(s.ObjectDispatchRuntimeNative519410().Special(r, unit))
+						got = int32(s.ObjectDispatchRuntimeNative519410().SendSpecialReports(r, unit))
 					}
 					if path != 0 && got != wantReturn {
 						t.Fatal("root return", got, wantReturn)

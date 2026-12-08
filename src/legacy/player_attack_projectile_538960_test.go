@@ -357,8 +357,8 @@ func TestPlayerAttackExport538960LaunchesNPCBowAndCrossbowWithNativePointers(t *
 				t.Fatalf("%s launch = type:%q audio:%d trace:%d create:%v attrs:%v",
 					tc.name, gotType, gotAudio, traceFlags, created, attributes)
 			}
-			if collide.Owner != unit {
-				t.Fatalf("%s projectile owner = %p, want %p", tc.name, collide.Owner, unit)
+			if collide.FiringOwner != unit {
+				t.Fatalf("%s projectile owner = %p, want %p", tc.name, collide.FiringOwner, unit)
 			}
 			if quiverAmmo.RemainingCharges != 5 {
 				t.Fatalf("%s NPC quiver charge = %d, want unchanged 5", tc.name, quiverAmmo.RemainingCharges)
@@ -488,10 +488,10 @@ func TestPlayerAttackExport538960LaunchesNPCFanChakramAndEquipsNextWithNativePoi
 	if got := playerAttackNativeEntry538960(unit); got != 1 {
 		t.Fatalf("fan chakram attack result = %d, want active frame", got)
 	}
-	if traceFlags != server.MapTraceFlags(4) || collide.Owner != unit ||
+	if traceFlags != server.MapTraceFlags(4) || collide.FiringOwner != unit ||
 		deleted != weapon || equipped != next || ammo.RemainingCharges != 0 || audio != sound.ID(891) {
 		t.Fatalf("fan chakram result = trace:%d owner:%p delete:%p equip:%p charge:%d audio:%d",
-			traceFlags, collide.Owner, deleted, equipped, ammo.RemainingCharges, audio)
+			traceFlags, collide.FiringOwner, deleted, equipped, ammo.RemainingCharges, audio)
 	}
 	if update.AnimationFrame != 2 || update.SpellSummonZombieFlags != 0x77889901 {
 		t.Fatalf("fan chakram stored frame/unrelated = %d/%#x, want 2/unchanged", update.AnimationFrame, update.SpellSummonZombieFlags)

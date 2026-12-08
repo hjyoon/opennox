@@ -125,7 +125,7 @@ func TestForceOfNaturePublicCNativeComposition52EF30(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	s.Types.ByID("DeathBall").Speed = 5.125
+	s.Types.ByID("DeathBall").InitialMovementSpeed = 5.125
 	if !s.Objs.InitHigh(16) {
 		t.Fatal("native objects")
 	}

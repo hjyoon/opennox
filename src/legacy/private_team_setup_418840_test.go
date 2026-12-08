@@ -147,7 +147,7 @@ func TestPrivateTeamSetup418840CABI(t *testing.T) {
 			}
 
 			rt := teamEntriesDefaults417CF0
-			rt.Prepare = func(team *server.Team) {
+			rt.AddRosterTeam = func(team *server.Team) {
 				index := int(team.ID()) - 1
 				record := records[index]
 				var want [22]uint16

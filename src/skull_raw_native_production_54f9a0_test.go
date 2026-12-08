@@ -108,7 +108,7 @@ func TestSkullRawActualCProduction54F9A0(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	s.Types.ByID("MercArcherArrow").Speed = 1.25
+	s.Types.ByID("MercArcherArrow").InitialMovementSpeed = 1.25
 	source := s.NewObjectByTypeID("ArrowTrap1")
 	target := s.NewObjectByTypeID("ArrowTrap2")
 	if source == nil || target == nil || source.UpdateData == nil || target.UpdateData == nil {

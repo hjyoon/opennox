@@ -169,7 +169,7 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 				if o != projectile || source != owner {
 					t.Fatalf("create projectile=%p owner=%p", o, source)
 				}
-				events = append(events, []any{"create", bits(position.X), bits(position.Y), objRole(arrow.Owner)})
+				events = append(events, []any{"create", bits(position.X), bits(position.Y), objRole(arrow.FiringOwner)})
 				if in.Mutation == "create-changes-facing" {
 					owner.FacingDirection = 0xfffe
 				}
@@ -269,7 +269,7 @@ func checkBowStock539BD0(t *testing.T, in bowStockInput539BD0, want bowStockOutp
 	if !bytes.Equal(gotTrace, want.Events) {
 		t.Fatalf("events %s; original %s", gotTrace, want.Events)
 	}
-	gotArrow := bowStockArrow539BD0{Owner: objRole(arrow.Owner),
+	gotArrow := bowStockArrow539BD0{Owner: objRole(arrow.FiringOwner),
 		Velocity:  [2]uint32{bits(projectile.HorizontalVelocity.X), bits(projectile.HorizontalVelocity.Y)},
 		Direction: uint32(projectile.FacingDirection) | uint32(projectile.NextFacingDirection)<<16,
 		Speed:     bits(projectile.MovementSpeed), Recoil: slices.Index(modRefs, arrowAttrs.Modifiers[3])}

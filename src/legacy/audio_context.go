@@ -17,6 +17,9 @@ const (
 
 var audioGlobalOwner *audioGlobalNative
 
+// StopNativeAudioEffects stops Go mixer voices outside the original context.
+var StopNativeAudioEffects func()
+
 func releasePlaybackAudioContext_431270() {
 	if context := audioPointers.playbackContext_6991F4; context != nil {
 		destroyAudioContext_487680(context)
@@ -25,8 +28,12 @@ func releasePlaybackAudioContext_431270() {
 }
 
 func stopPlaybackAudioVoices_431290() {
+	// GAME.EXE PE32 file offset 0x031290 stops all gameplay playback voices.
 	if context := audioPointers.playbackContext_6991F4; context != nil {
 		stopAudioVoicesByKind_487970(context, -1)
+	}
+	if StopNativeAudioEffects != nil {
+		StopNativeAudioEffects()
 	}
 }
 

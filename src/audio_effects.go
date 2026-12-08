@@ -209,6 +209,19 @@ func (s *nativeAudioEffectsState) close() {
 	}
 }
 
+func (s *nativeAudioEffectsState) stopPlayback() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, voice := range s.voices {
+		voice.Init()
+	}
+	clear(s.events)
+	s.events = s.events[:0]
+	clear(s.voicePriorities)
+	// The audio timer still runs while the world is hidden by a briefing.
+	clear(s.ambient)
+}
+
 func (s *nativeAudioEffectsState) resetDefs() {
 	legacy.Game2AudioResetDefinitions()
 	s.mu.Lock()

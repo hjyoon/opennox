@@ -9,12 +9,16 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/opennox/libs/object"
+	"github.com/timshannon/go-openal/openal"
+
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
@@ -71,8 +75,12 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	*fx = timer.TimerGroup{}
 	fx.Timers[0].SetRaw(VolumeMax)
-	listener := plasmaNativeAllocation531580[client.Drawable](t)
-	a, b := plasmaNativeAllocation531580[client.Drawable](t), plasmaNativeAllocation531580[client.Drawable](t)
+	listener, freeListener := alloc.NewHigh(client.Drawable{})
+	t.Cleanup(freeListener)
+	a, freeA := alloc.NewHigh(client.Drawable{})
+	t.Cleanup(freeA)
+	b, freeB := alloc.NewHigh(client.Drawable{})
+	t.Cleanup(freeB)
 	for _, dr := range []*client.Drawable{a, b} {
 		dr.AmbientLoopSoundID = uint32(sound.SoundLoopAmbBrook2)
 		dr.ObjFlags = object.Flags(0x1000000)
@@ -131,6 +139,71 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	if nativeAudioFX.ambient[b] == nil {
 		t.Fatal("reloaded bank has no owner")
 	}
+	{
+		delay := def
+		delay.playbackFlags |= sound.EventUseSampleDelay
+		delay.delayMin = 60000
+		a.WorldPosition = b.WorldPosition
+		a.AmbientLoopSoundID = uint32(sound.SoundLoopAmbBrook3)
+		nativeAudioFX.defs[a.AmbientLoopSoundID] = delay
+		update(a)
+		if loop := nativeAudioFX.ambient[a]; loop == nil || loop.event != nil || loop.until <= timer.PlatformTicks() {
+			t.Fatal("background sound did not wait for its sample delay")
+		}
+
+		// Briefing narration uses a separate sample. The gameplay stop must
+		// leave playback outside the FX pool running.
+		narration := driver.AllocateSample()
+		if narration == 0 {
+			t.Fatal("allocate narration sample")
+		}
+		narration.Init()
+		narration.SetType(5, 0)
+		narration.SetADPCMBlockSize(entry.adpcmBlockSize)
+		narration.SetPlaybackRate(int(entry.sampleRate))
+		ready := narration.BufferReady()
+		if ready < 0 {
+			t.Fatal("narration sample has no ready buffer")
+		}
+		narration.LoadBuffer(uint32(ready), entry.data)
+		narrationSource := openal.Source(*narration.GetSource())
+		playing := func() bool {
+			for _, voice := range nativeAudioFX.voices {
+				if openal.Source(*voice.GetSource()).State() != openal.Playing {
+					return false
+				}
+			}
+			return narrationSource.State() == openal.Playing
+		}
+		for deadline := time.Now().Add(time.Second); time.Now().Before(deadline); {
+			ail.Serve()
+			if playing() {
+				break
+			}
+			time.Sleep(2 * time.Millisecond)
+		}
+		if !playing() {
+			t.Fatal("gameplay, background and separate narration samples did not reach OpenAL playback")
+		}
+
+		legacy.StopPlaybackAudioVoices_431290()
+		for _, voice := range nativeAudioFX.voices {
+			if voice.Status() == 4 || openal.Source(*voice.GetSource()).BuffersQueued() != 0 {
+				t.Fatal("briefing's gameplay stop retained a playing or queued FX sample")
+			}
+		}
+		if len(nativeAudioFX.events) != 0 || len(nativeAudioFX.ambient) != 0 {
+			t.Fatal("briefing's gameplay stop retained FX events or scheduled background loops")
+		}
+		if narrationSource.State() != openal.Playing || legacy.EffectsAudioEnabled_453070() != 1 {
+			t.Fatal("briefing's gameplay stop interrupted separate narration or changed the FX setting")
+		}
+		narration.Release()
+		update(b)
+		if loop := nativeAudioFX.ambient[b]; loop == nil || loop.event == nil {
+			t.Fatal("a fresh background event could not start after the stop")
+		}
+	}
 	legacy.DisableEffectsAudio_453050()
 	update(b)
 	if len(nativeAudioFX.ambient) != 0 {
@@ -140,5 +213,5 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	if len(nativeAudioFX.events) != 0 || len(nativeAudioFX.ambient) != 0 || driver.PlaybackStats().SampleSources != 0 {
 		t.Fatal("closed driver retained voices/events/owners")
 	}
-	t.Logf("actual native pool: gameplay stealing, same-sound replacement, stale-owner deletion, definition reload, mute and close verified")
+	t.Logf("actual native pool: gameplay stealing, same-sound replacement, stale-owner deletion, definition reload, briefing stop, mute and close verified")
 }

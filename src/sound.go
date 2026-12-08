@@ -10,6 +10,7 @@ import (
 
 func init() {
 	legacy.ClientPlaySoundSpecial = clientPlaySoundSpecialNative
+	legacy.StopNativeAudioEffects = nativeAudioFX.stopPlayback
 }
 
 func clientPlaySoundSpecial(soundID sound.ID, volume int) {

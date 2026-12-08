@@ -193,15 +193,9 @@ func (win *Window) processMouseButtonEvent(ev *sdl.MouseButtonEvent) {
 		win.inputEvent(&seat.MouseMoveEvent{Pos: image.Pt(int(ev.X), int(ev.Y))})
 	}
 	buttonEvent := seat.MouseButtonEvent{
-		Button:  button,
-		Pressed: ev.State == sdl.PRESSED,
-	}
-	if win.mouseTiming && ev.Timestamp != 0 {
-		// SDL2 timestamps and GetTicks share the same wrapping millisecond clock.
-		now := time.Now()
-		if age := int32(sdl.GetTicks() - ev.Timestamp); age >= 0 {
-			buttonEvent.Timestamp = now.Add(-time.Duration(age) * time.Millisecond)
-		}
+		Button:    button,
+		Pressed:   ev.State == sdl.PRESSED,
+		Timestamp: win.mouseEventTime(ev.Timestamp),
 	}
 	if trace := win.nativeMouseTrace; trace != nil {
 		buttonEvent.NativeTiming = trace.sdlEvent(button, buttonEvent.Pressed)
@@ -217,10 +211,23 @@ func (win *Window) WarpMouse(pos image.Point) {
 
 func (win *Window) processMotionEvent(ev *sdl.MouseMotionEvent) {
 	win.inputEvent(&seat.MouseMoveEvent{
-		Relative: win.rel,
-		Pos:      image.Point{X: int(ev.X), Y: int(ev.Y)},
-		Rel:      types.Pointf{X: float32(ev.XRel), Y: float32(ev.YRel)},
+		Relative:  win.rel,
+		Pos:       image.Point{X: int(ev.X), Y: int(ev.Y)},
+		Rel:       types.Pointf{X: float32(ev.XRel), Y: float32(ev.YRel)},
+		Timestamp: win.mouseEventTime(ev.Timestamp),
 	})
+}
+
+func (win *Window) mouseEventTime(timestamp uint32) time.Time {
+	if !win.mouseTiming || timestamp == 0 {
+		return time.Time{}
+	}
+	// SDL2 timestamps and GetTicks share the same wrapping millisecond clock.
+	now := time.Now()
+	if age := int32(sdl.GetTicks() - timestamp); age >= 0 {
+		return now.Add(-time.Duration(age) * time.Millisecond)
+	}
+	return time.Time{}
 }
 
 func (win *Window) processWheelEvent(ev *sdl.MouseWheelEvent) {

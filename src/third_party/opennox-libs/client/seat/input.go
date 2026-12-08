@@ -45,6 +45,8 @@ type MouseMoveEvent struct {
 	Relative bool
 	Pos      image.Point
 	Rel      types.Pointf
+	// Timestamp is the seat's event time, when available for input diagnostics.
+	Timestamp time.Time
 }
 
 func (e *MouseMoveEvent) isInputEvent() {}

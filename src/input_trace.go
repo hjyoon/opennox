@@ -26,6 +26,10 @@ type mouseInputTrace struct {
 	results []inputtrace.Event
 	drawn   int
 
+	drawnMotionID     uint64
+	pendingMotionID   uint64
+	submittedMotionID uint64
+
 	pendingControls [ctrlEventCap]uint64
 	prepared        []inputtrace.ControlMark
 
@@ -105,10 +109,15 @@ func (t *mouseInputTrace) trackFrameAfter(event inputtrace.Event) {
 }
 
 func (t *mouseInputTrace) frameSubmitted(frame uint32) {
-	if t.drawn == 0 {
+	if t.drawn == 0 && t.pendingMotionID == 0 {
 		return
 	}
 	now := time.Now()
+	if id := t.pendingMotionID; id != 0 {
+		t.Record(inputtrace.Event{Stage: "cursor_frame_submitted", MotionID: id, Frame: frame, At: now})
+		t.submittedMotionID = id
+		t.pendingMotionID = 0
+	}
 	for _, event := range t.results[:t.drawn] {
 		event.Detail, event.Stage = event.Stage, "frame_submitted"
 		event.Frame, event.At = frame, now
@@ -116,6 +125,18 @@ func (t *mouseInputTrace) frameSubmitted(frame uint32) {
 	}
 	t.results = t.results[:copy(t.results, t.results[t.drawn:])]
 	t.drawn = 0
+}
+
+func (t *mouseInputTrace) cursorDrawn(id uint64, frame uint32) {
+	t.pendingMotionID = 0
+	if id <= t.submittedMotionID {
+		return
+	}
+	t.pendingMotionID = id
+	if id > t.drawnMotionID {
+		t.drawnMotionID = id
+		t.Record(inputtrace.Event{Stage: "cursor_drawn", MotionID: id, Frame: frame})
+	}
 }
 
 func (t *mouseInputTrace) animationDrawn(animation uint32, sprite int, frame uint32) {
@@ -134,6 +155,7 @@ func (t *mouseInputTrace) reset() {
 	clear(t.pickups)
 	t.results = t.results[:0]
 	t.drawn, t.sawAnimation = 0, false
+	t.pendingMotionID = 0
 	clear(t.pendingControls[:])
 	t.prepared = t.prepared[:0]
 }

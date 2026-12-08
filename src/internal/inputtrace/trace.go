@@ -23,6 +23,8 @@ type ControlMark struct {
 type Event struct {
 	Stage     string    `json:"stage"`
 	ID        uint64    `json:"id,omitempty"`
+	MotionID  uint64    `json:"motion_id,omitempty"`
+	PressID   uint64    `json:"press_id,omitempty"`
 	ElapsedUS int64     `json:"elapsed_us"`
 	Button    string    `json:"button,omitempty"`
 	Edge      string    `json:"edge,omitempty"`

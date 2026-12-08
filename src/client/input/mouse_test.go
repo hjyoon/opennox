@@ -7,6 +7,7 @@ import (
 	"io"
 	"log/slog"
 	"testing"
+	"time"
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
@@ -368,6 +369,52 @@ func TestMouseTraceDoesNotAttributeCoalescedClicksToControls(t *testing.T) {
 	require.Equal(t, []string{"queued", "coalesced_world_tap"}, stages[3])
 	require.Equal(t, []string{"queued", "coalesced_world_tap"}, stages[4])
 	require.Equal(t, []string{"queued", "applied", "cursor_consumed"}, stages[5])
+}
+
+func TestMouseMotionTraceRecordsArrivalBeforeItCanPassAClick(t *testing.T) {
+	st := seatheadless.New(image.Pt(640, 480))
+	t.Cleanup(func() { _ = st.Close() })
+	h := New(slog.Default(), st, false, 0)
+	h.SetDrawWinSize(image.Pt(640, 480))
+	out := new(mouseTraceBuffer)
+	trace := inputtrace.New(out)
+	t.Cleanup(func() { _ = trace.Close() })
+	h.SetMouseTrace(trace)
+
+	at, after := image.Pt(220, 250), image.Pt(420, 180)
+	st.QueueInput(
+		&seat.MouseMoveEvent{Pos: at},
+		&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true},
+		&seat.MouseMoveEvent{Pos: after, Timestamp: time.Now()},
+	)
+	h.Tick()
+	require.Equal(t, at, h.GetMousePos())
+	require.Equal(t, uint64(1), h.MouseMotionID())
+	require.Equal(t, uint64(1), h.MouseEdgeID(seat.MouseButtonLeft))
+	h.Tick()
+	require.Equal(t, after, h.GetMousePos())
+	require.Equal(t, uint64(2), h.MouseMotionID())
+	require.NoError(t, trace.Close())
+
+	var motion, readPress []string
+	dec := json.NewDecoder(out)
+	for {
+		var e inputtrace.Event
+		err := dec.Decode(&e)
+		if err == io.EOF {
+			break
+		}
+		require.NoError(t, err)
+		if e.MotionID == 2 {
+			require.Equal(t, uint64(1), e.PressID)
+			motion = append(motion, e.Stage)
+		}
+		if e.MotionID == 2 || e.ID == 1 && e.Stage == "applied" {
+			readPress = append(readPress, e.Stage)
+		}
+	}
+	require.Equal(t, []string{"motion_sdl_event", "motion_queued", "motion_applied"}, motion)
+	require.Equal(t, []string{"motion_sdl_event", "motion_queued", "applied", "motion_applied"}, readPress)
 }
 
 func TestWorldTapRetainsInterleavedWheelAndHeldPress(t *testing.T) {

@@ -104,13 +104,13 @@ func (c *Client) clientDraw() bool {
 }
 
 func (c *Client) copyPixBuffer() {
-	copyVideoBackBuffer(c.Win.TryCopyBuffer)
+	c.copyGameFrame(nil, nil)
 }
 
 func (c *Client) copyGameFrame(timing *render.PresentationTiming, beforePresent func()) {
 	trace := c.mouseInputTrace
-	if timing == nil && beforePresent == nil && (trace == nil || trace.drawn == 0) {
-		c.copyPixBuffer()
+	if timing == nil && beforePresent == nil && (trace == nil || trace.drawn == 0 && trace.pendingMotionID == 0) {
+		copyVideoBackBuffer(c.Win.TryCopyBuffer)
 		return
 	}
 	copyVideoBackBuffer(func(img *noximage.Image16) bool {

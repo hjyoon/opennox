@@ -801,6 +801,9 @@ func (c *Client) nox_client_drawCursorAndTooltips_477830() {
 		}
 	}
 	c.nox_video_cursorDrawImpl_477A30(mpos)
+	if trace := c.mouseInputTrace; trace != nil {
+		trace.cursorDrawn(c.Inp.MouseMotionID(), c.srv.Frame())
+	}
 	c.drawCursorTooltip_477932(mpos)
 }
 

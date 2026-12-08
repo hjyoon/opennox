@@ -126,6 +126,7 @@ type noxMouseEvent struct {
 	Wheel   int
 	Pressed bool
 	timing  *mouseEdgeTiming
+	motion  *mouseMotionTiming
 }
 
 type mouseEdgeTiming struct {
@@ -166,10 +167,14 @@ type mouseHandler struct {
 
 	queue []noxMouseEvent // written and consumed on the seat's input thread
 
-	timing      bool
-	edgeID      uint64
-	trace       *inputtrace.Recorder
-	appliedEdge [MouseButtonCount]uint64
+	timing          bool
+	edgeID          uint64
+	trace           *inputtrace.Recorder
+	appliedEdge     [MouseButtonCount]uint64
+	motionID        uint64
+	lastPress       uint64
+	recentMotion    *mouseMotionTiming
+	appliedMotionID uint64
 
 	wheelRemainder float64
 	wheelEvents    int
@@ -183,11 +188,18 @@ func (h *mouseHandler) MouseMove(ev *seat.MouseMoveEvent) {
 	} else {
 		h.pos = types.Point2f(ev.Pos)
 	}
-	h.pushEvent(noxMouseEvent{
-		Type:  noxMouseEventMotion,
-		Pos:   h.win.toDrawSpace(h.pos.Point()),
-		Wheel: 0,
-	})
+	event := noxMouseEvent{
+		Type: noxMouseEventMotion,
+		Pos:  h.win.toDrawSpace(h.pos.Point()),
+	}
+	if h.trace != nil {
+		h.motionID++
+		event.motion = &mouseMotionTiming{
+			id: h.motionID, pressID: h.lastPress, queued: time.Now(), source: ev.Timestamp,
+		}
+		h.recentMotion = event.motion
+	}
+	h.pushEvent(event)
 }
 
 func toMouseBtn(v seat.MouseButton) MouseButton {
@@ -223,6 +235,9 @@ func (h *mouseHandler) MouseButton(ev *seat.MouseButtonEvent) {
 		h.edgeID++
 		now := time.Now()
 		edge.timing = &mouseEdgeTiming{id: h.edgeID, queued: now}
+		if h.trace != nil && ev.Pressed {
+			h.lastPress = h.edgeID
+		}
 		attrs := []any{"id", h.edgeID, "button", MouseButton(typ - noxMouseEventLeft), "pressed", ev.Pressed}
 		if !ev.Timestamp.IsZero() {
 			attrs = append(attrs, "sdl_to_queue", now.Sub(ev.Timestamp))
@@ -407,6 +422,7 @@ func (h *mouseHandler) GetMouseWheel() int {
 
 func (h *mouseHandler) ChangeMousePos(p image.Point, isAbs bool) image.Point {
 	h.changeMousePos(p, isAbs)
+	h.appliedMotionID = 0
 	pos := h.win.toWindowSpace(h.cur.pos)
 	// Relative movement, button and wheel events also use this position.
 	h.pos = types.Point2f(pos)
@@ -450,6 +466,8 @@ func (h *mouseHandler) noxResetMouseBuffer(inputTick uint) {
 			h.traceMouseEdge(edge, inputTick, "discarded_on_reset")
 		}
 		h.appliedEdge = [MouseButtonCount]uint64{}
+		h.recentMotion = nil
+		h.appliedMotionID, h.lastPress = 0, 0
 	}
 	h.queue = h.queue[:0]
 	h.wheelRemainder = 0
@@ -598,12 +616,19 @@ func (h *mouseHandler) coalesceWorldLeftTaps(sameActionAt func(image.Point) bool
 	if lastRelease < 0 {
 		return
 	}
+	pos := h.queue[lastRelease].Pos
+	var motion *mouseMotionTiming
 	for _, event := range h.queue[:lastRelease+1] {
 		h.logMouseEdgeRead(event, h.processedTick_699158)
 		h.traceMouseEdge(event, h.processedTick_699158, "coalesced_world_tap")
+		if event.Pos != pos {
+			motion = nil
+		} else if event.motion != nil {
+			motion = event.motion
+		}
 	}
 	// Carry the latest position forward even when no other input follows.
-	h.queue[lastRelease] = noxMouseEvent{Type: noxMouseEventMotion, Pos: h.queue[lastRelease].Pos}
+	h.queue[lastRelease] = noxMouseEvent{Type: noxMouseEventMotion, Pos: pos, motion: motion}
 	h.queue = slices.Delete(h.queue, 0, lastRelease)
 }
 
@@ -757,11 +782,15 @@ func (h *mouseHandler) readMouseEvents_4306A0(inputTick uint, savePreviousState 
 	}
 	batch := h.queue[:n]
 	h.queue = h.queue[n:]
+	oldPosition := h.cur.pos
 	var before [MouseButtonCount]noxMouseBtnInt
 	if h.trace != nil {
 		before = h.cur.btn
 	}
 	h.applyMouseEvents_4302A0(inputTick, n, savePreviousState)
+	if h.trace != nil {
+		h.traceMotionBatch(batch, oldPosition, inputTick)
+	}
 	if h.timing {
 		for _, e := range batch {
 			h.logMouseEdgeRead(e, inputTick)

@@ -147,8 +147,9 @@ func TestOptionsLanguageRoundTrip(t *testing.T) {
 
 func TestOptionsEnglishFontRoundTrip(t *testing.T) {
 	dir := t.TempDir()
-	writeLanguageFixture(t, filepath.Join(dir, "lang", "en", "nox.csf.json"), "Options")
-	writeLanguageFixture(t, filepath.Join(dir, "lang", "ko", "nox.csf.json"), "옵션")
+	livesHeading := strman.Entry{ID: "guirank.c:LivesHeading", Vals: []strman.Variant{{Str: "000000"}}}
+	writeLanguageFixture(t, filepath.Join(dir, "lang", "en", "nox.csf.json"), "Options", livesHeading)
+	writeLanguageFixture(t, filepath.Join(dir, "lang", "ko", "nox.csf.json"), "옵션", livesHeading)
 	for name, height := range map[string]int{
 		"default.fnt": 13, "large.fnt": 15, "small.fnt": 9, "number.fnt": 6, originalEnglishFontFile: 10,
 	} {
@@ -157,12 +158,16 @@ func TestOptionsEnglishFontRoundTrip(t *testing.T) {
 		if name == "default.fnt" {
 			mask = 0x90
 		}
+		width := 4
+		if name == originalEnglishFontFile {
+			width = 3
+		}
 		for row := range pixels {
 			pixels[row] = mask
 		}
 		face := &noxfont.Font{Inline: true, Ranges: []noxfont.Range{{
 			StartChar: '0', EndChar: '0', Glyphs: []*noxfont.Bitmap{
-				{Rect: image.Rect(0, 0, 4, height), Stride: 1, Pix: pixels},
+				{Rect: image.Rect(0, 0, width, height), Stride: 1, Pix: pixels},
 			},
 		}}}
 		data, err := face.Encode()
@@ -197,6 +202,7 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 	}
 	handle := c.r.Fonts.FontPtrByName(noxfont.DefaultName)
 	var list *gui.Window
+	var rankRoot *gui.Window
 	checkFonts := func(original bool) {
 		t.Helper()
 		if c.language.originalEnglishFontLoaded != original || c.r.Fonts.AsFont(handle) != c.r.Fonts.DefaultFont() {
@@ -238,6 +244,9 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 				t.Errorf("existing list rows have height %d, want %d after the font change", got, expected)
 			}
 		}
+		if rankRoot != nil {
+			checkQuestRankFontLayout(t, c, rankRoot)
+		}
 	}
 	if phase == "english-font-load" {
 		checkFonts(true)
@@ -249,6 +258,11 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 		}
 		checkFonts(false)
 		return
+	}
+	legacy.Nox_xxx_guiDrawRank_46E870()
+	rankRoot = legacy.RankWindow_6DE794()
+	if rankRoot == nil {
+		t.Fatal("rank window was not created")
 	}
 	checkFonts(false)
 	root := c.GUI.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 423, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
@@ -298,6 +312,37 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 	click(guiIDEnglishFontOriginal)
 	checkFonts(true)
 	maybeWriteConfig()
+}
+
+func checkQuestRankFontLayout(t *testing.T, c *Client, root *gui.Window) {
+	t.Helper()
+	const rankBase = 0x5D4594
+	height := c.r.FontHeight(nil)
+	if got := legacy.RankWindow_6DE794(); got != root || root.GlobalPos() != image.Pt(0, height+40) {
+		t.Fatalf("rank root = %p at %v, want %p at (0,%d)", got, root.GlobalPos(), root, height+40)
+	}
+	if stage := legacy.PlayerRankLabel_6DE7C8(); stage.Offs().Y != height || stage.Size().Y != height+1 {
+		t.Errorf("stage label has y=%d height=%d, want %d/%d", stage.Offs().Y, stage.Size().Y, height, height+1)
+	}
+	// Lives is the third column on both pages. The fixture glyph changes width
+	// as well as height, so a layout cached at startup fails in both directions.
+	livesWidth := c.r.GetStringSizeWrapped(nil, "000000", 0).X + 7
+	listHeight := 439 - height - 2*(height+1)
+	for page := range 2 {
+		container := legacy.Get_nox_rank_window(0x6DE798 - rankBase + 4*page)
+		lives := legacy.Get_nox_rank_window(0x6DE7B0 - rankBase + 4*page)
+		if container.Offs().Y != 3*height+1 || lives.Offs().Y != 2*height || lives.Size() != image.Pt(livesWidth, listHeight) {
+			t.Errorf("page %d y=%d, Lives y=%d size=%v, want %d, %d, (%d,%d)",
+				page, container.Offs().Y, lives.Offs().Y, lives.Size(), 3*height+1, 2*height, livesWidth, listHeight)
+		}
+		for _, list := range []*gui.Window{container, lives} {
+			data := (*gui.ScrollListBoxData)(list.WidgetData)
+			if data.LineHeight != uint16(height+1) || data.ViewportHeight != uint16(listHeight) {
+				t.Errorf("page %d list line/viewport = %d/%d, want %d/%d",
+					page, data.LineHeight, data.ViewportHeight, height+1, listHeight)
+			}
+		}
+	}
 }
 
 func gameplayControlModeEntries(language string) []strman.Entry {

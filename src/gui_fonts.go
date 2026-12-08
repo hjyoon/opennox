@@ -68,6 +68,7 @@ func (c *Client) setOriginalEnglishFont(original bool) {
 			return
 		}
 		c.GUI.RefreshLocalizedText()
+		legacy.RefreshRankWindowLayout()
 	} else if original == c.language.preferOriginalEnglishFont {
 		return
 	}

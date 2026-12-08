@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"fmt"
+	"image"
 	"math"
 	"unsafe"
 
@@ -55,6 +56,23 @@ var (
 
 var clientRankWindows [1 + (rankLessonLimitWindowOffset_6DE7D4-rankFirstPageWindowOffset_6DE798)/rankWindowSlotSizePE32]*gui.Window
 var clientRankClassNames [3]*uint16
+
+type rankWindowLayout struct {
+	fontHeight int
+	origin     image.Point
+	pages      [rankPageCount]image.Rectangle
+	columns    [rankColumnCount]image.Rectangle
+	labelSize  image.Point
+	labels     [4]rankLabelLayout
+}
+
+type rankLabelLayout struct {
+	offset     int
+	y          int
+	color      uint32
+	textID     string
+	sourceLine int32
+}
 
 func clientRankWindow(offset int) *gui.Window {
 	if offset < rankFirstPageWindowOffset_6DE798 || offset > rankLessonLimitWindowOffset_6DE7D4 {
@@ -114,15 +132,9 @@ func createRankWindow_46E870() *gui.Window {
 	activeRankView_6DE7DC = RankViewClosed
 	rankViewBeforeRoundEnd_5AA904 = rankViewWithoutSavedPage
 	loadRankClassNames_46F030()
+	layout := measureRankWindowLayout()
 	g := GetClient().Cli().GUI
-	render := GetClient().R2()
-	height := render.FontHeight(render.GetFonts().AsFont(nil))
-	columns := clientRankMeasureColumns()
-	var width int
-	for _, value := range columns {
-		width += int(value)
-	}
-	root := g.NewWindowRaw(nil, 1560, 0, height+40, 1, 1, nil)
+	root := g.NewWindowRaw(nil, 1560, layout.origin.X, layout.origin.Y, 1, 1, nil)
 	rankRootWindow_6DE794 = root
 	clear(clientRankWindows[:])
 	if root == nil {
@@ -141,44 +153,95 @@ func createRankWindow_46E870() *gui.Window {
 	clientRankSetTransparentColors(&draw)
 	text := memmap.PtrUint16(rankStateBase, rankEmptyWindowTextOffset_6DE7EC)
 	draw.SetTextUTF16(text)
-	options := gui.ScrollListBoxData{Capacity: 64, LineHeight: uint16(height + 1), OverwriteWhenFull: 1}
-	listHeight := 439 - height - 2*(height+1)
-	for page := range rankPageCount {
-		container := Nox_gui_newScrollListBox_4A4310(root, 1088, page*width, 3*height+1, width, listHeight, &draw, &options)
+	options := gui.ScrollListBoxData{Capacity: 64, LineHeight: uint16(layout.fontHeight + 1), OverwriteWhenFull: 1}
+	newList := func(parent *gui.Window, bounds image.Rectangle) *gui.Window {
+		return Nox_gui_newScrollListBox_4A4310(parent, 1088, bounds.Min.X, bounds.Min.Y, bounds.Dx(), bounds.Dy(), &draw, &options)
+	}
+	for page, bounds := range layout.pages {
+		container := newList(root, bounds)
 		clientRankStoreWindow(rankFirstPageWindowOffset_6DE798+page*rankWindowSlotSizePE32, container)
-		var x int
-		for column, span := range columns {
-			win := Nox_gui_newScrollListBox_4A4310(container, 1088, x, 2*height, int(span), listHeight, &draw, &options)
-			clientRankStoreWindow(rankColumnWindowOffset(page, column), win)
-			x += int(span)
+		for column, bounds := range layout.columns {
+			clientRankStoreWindow(rankColumnWindowOffset(page, column), newList(container, bounds))
 		}
 		container.SetMessageProcC(clientRankProc.list)
-		for column := range columns {
+		for column := range layout.columns {
 			clientRankWindow(rankColumnWindowOffset(page, column)).SetParent(container)
 		}
 	}
 	draw.Style = gui.StyleStaticText
 	textData := gui.StaticTextData{}
-	labels := []struct {
-		offset int
-		y      int
-		color  uint32
-		id     string
-		line   int32
-	}{
-		{playerRankLabelOffset_6DE7C8, height, clientRenderColors.yellow, "yourrank", 1772},
-		{rankLessonLimitWindowOffset_6DE7D4, 2 * height, clientRenderColors.white, "WindowDir:Empty", 1782},
-		{rankTimeRemainingWindowOffset_6DE7D0, 3 * height, uint32(memmap.Uint32(0x85B3FC, 940)), "WindowDir:Empty", 1790},
-		{rankTitleWindowOffset_6DE7CC, 0, uint32(worldWordStorage.clientHighlightColor_853BAC), "TeamPlayerRank", 1798},
-	}
-	for _, label := range labels {
+	for _, label := range layout.labels {
 		draw.TextColorVal = label.color
-		textData.Text = clientRankLocalized(label.id, label.line)
-		win := g.NewStaticTextRaw(root, 1088, 0, label.y, width, height+1, &draw, &textData)
+		textData.Text = clientRankLocalized(label.textID, label.sourceLine)
+		win := g.NewStaticTextRaw(root, 1088, 0, label.y, layout.labelSize.X, layout.labelSize.Y, &draw, &textData)
 		clientRankStoreWindow(label.offset, win)
 	}
 	rankRefreshPending_5AA900 = 1
 	return root
+}
+
+// GAME.EXE 0046EB80 and 0046EC3B lay out the rank widgets using DEFAULT's
+// height from 0046E88C. Measure again when a live font or language changes.
+func measureRankWindowLayout() rankWindowLayout {
+	height := GetClient().R2().FontHeight(nil)
+	listHeight := 439 - height - 2*(height+1)
+	layout := rankWindowLayout{
+		fontHeight: height,
+		origin:     image.Pt(0, height+40),
+	}
+	width := 0
+	for column, span := range clientRankMeasureColumns() {
+		layout.columns[column] = image.Rect(width, 2*height, width+int(span), 2*height+listHeight)
+		width += int(span)
+	}
+	pageY := 3*height + 1
+	for page := range layout.pages {
+		layout.pages[page] = image.Rect(page*width, pageY, (page+1)*width, pageY+listHeight)
+	}
+	layout.labelSize = image.Pt(width, height+1)
+	layout.labels = [...]rankLabelLayout{
+		{playerRankLabelOffset_6DE7C8, height, clientRenderColors.yellow, "yourrank", 1772},
+		{rankLessonLimitWindowOffset_6DE7D4, 2 * height, clientRenderColors.white, "WindowDir:Empty", 1782},
+		{rankTimeRemainingWindowOffset_6DE7D0, 3 * height, memmap.Uint32(0x85B3FC, 940), "WindowDir:Empty", 1790},
+		{rankTitleWindowOffset_6DE7CC, 0, worldWordStorage.clientHighlightColor_853BAC, "TeamPlayerRank", 1798},
+	}
+	return layout
+}
+
+// RefreshRankWindowLayout updates the live widgets after a font or locale change.
+func RefreshRankWindowLayout() {
+	root := rankRootWindow_6DE794
+	if root == nil {
+		return
+	}
+	loadRankClassNames_46F030()
+	layout := measureRankWindowLayout()
+	root.SetPos(layout.origin)
+	resizeList := func(offset int, bounds image.Rectangle) {
+		win := clientRankWindow(offset)
+		if win == nil || win.WidgetData == nil {
+			return
+		}
+		win.SetPos(bounds.Min)
+		win.SetSize(bounds.Size())
+		list := (*gui.ScrollListBoxData)(win.WidgetData)
+		list.LineHeight = uint16(layout.fontHeight + 1)
+		// The page containers have no caption or scrollbar, and their
+		// custom window procedure ignores the resize message.
+		list.ViewportHeight = uint16(bounds.Dy())
+	}
+	for page, bounds := range layout.pages {
+		resizeList(rankFirstPageWindowOffset_6DE798+page*rankWindowSlotSizePE32, bounds)
+		for column, bounds := range layout.columns {
+			resizeList(rankColumnWindowOffset(page, column), bounds)
+		}
+	}
+	for _, label := range layout.labels {
+		win := clientRankWindow(label.offset)
+		win.SetPos(image.Pt(0, label.y))
+		win.SetSize(layout.labelSize)
+	}
+	rankRefreshPending_5AA900 = 1
 }
 
 func clientRankSetTransparentColors(draw *gui.WindowData) {

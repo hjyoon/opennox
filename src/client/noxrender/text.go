@@ -46,6 +46,12 @@ type RenderFonts struct {
 }
 
 func (r *RenderFonts) Load(lang int) error {
+	return r.LoadWithDefaultBitmap(lang, "")
+}
+
+// LoadWithDefaultBitmap uses a separate English FNT for the default slot.
+// An empty path uses the regular font catalog for every slot.
+func (r *RenderFonts) LoadWithDefaultBitmap(lang int, defaultBitmap string) error {
 	faces := make([]font.Face, len(noxFontFiles))
 	bitmapFaces := make(map[string]*localizedBitmapFont)
 	for i := range noxFontFiles {
@@ -54,11 +60,17 @@ func (r *RenderFonts) Load(lang int) error {
 		if (lang == bitmapFontKorean || lang == bitmapFontChinese) && entry.FileAlt != "" {
 			filename = entry.FileAlt
 		}
-		if loaded := bitmapFaces[filename]; loaded != nil {
-			faces[i] = loaded
-			continue
+		var face font.Face
+		var err error
+		if defaultBitmap != "" && entry.Name == noxfont.DefaultName {
+			face, err = readBitmapFont(defaultBitmap)
+		} else {
+			if loaded := bitmapFaces[filename]; loaded != nil {
+				faces[i] = loaded
+				continue
+			}
+			face, err = loadFont(datapath.Data(filename), entry.Size, lang)
 		}
-		face, err := loadFont(datapath.Data(filename), entry.Size, lang)
 		if err != nil {
 			for _, loaded := range faces[:i] {
 				loaded.Close()
@@ -171,16 +183,20 @@ func loadFont(path string, pointSize, language int) (font.Face, error) {
 		}
 		return face, nil
 	}
-	f, err = ifs.Open(path + noxfont.Ext)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	fnt, err := noxfont.Decode(f)
+	fnt, err := readBitmapFont(path + noxfont.Ext)
 	if err != nil {
 		return nil, err
 	}
 	return localizeBitmapFont_43F5A3(fnt, language), nil
+}
+
+func readBitmapFont(path string) (*noxfont.Font, error) {
+	f, err := ifs.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return noxfont.Decode(f)
 }
 
 type noxRenderText struct {

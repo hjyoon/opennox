@@ -24,6 +24,8 @@ For a list of new features see [this page](https://opennox.github.io/docs/openno
 
 With both `lang/en/nox.csf` and `lang/ko/nox.csf` in the Nox data directory, Options offers English and Korean. English is the default. The display language changes when you select it.
 
+To use the Windows Nox default font, copy the `default.fnt` next to the Windows installation's `GAME.EXE` to the OpenNox data directory as `default-nox.fnt`. With English selected, choose **Original** or **OpenNox** under **English Font** in Options. The font changes immediately and the choice is saved in `game.english_font`.
+
 ### Reporting a problem
 
 Portable bundles can include the [diagnostic launchers](./scripts/portable) alongside the game executables. Extract the portable bundle and open `OpenNox-Diagnostics.command` on macOS, `OpenNox-Diagnostics.bat` on Windows, or `OpenNox-Diagnostics.sh` on Linux. Reproduce the problem and close the game. The launcher shows the path to `opennox-diagnostics.zip`. Review the report before sharing it with the steps to reproduce the problem. For a hang, the session folder shown by the launcher already contains the logs written so far.

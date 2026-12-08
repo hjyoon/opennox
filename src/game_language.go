@@ -22,9 +22,16 @@ const (
 type gameLanguage struct {
 	active          string
 	english, korean *strman.StringManager
+
+	preferOriginalEnglishFont bool
+	originalEnglishFontLoaded bool
 }
 
 func (l gameLanguage) canSelect() bool { return l.english != nil && l.korean != nil }
+
+func (l gameLanguage) isEnglish(legacyLanguage int) bool {
+	return l.active == languageEnglish || (l.active == "" && legacyLanguage == 0)
+}
 
 func loadGameLanguage(sm *strman.StringManager, dataDir, preference string, log *slog.Logger) (gameLanguage, error) {
 	preference = strings.ToLower(strings.TrimSpace(preference))
@@ -75,12 +82,15 @@ func (c *Client) setGameLanguage(language string) {
 	}
 	sm := c.Strings()
 	lang, oldLang := text.Lang(), sm.Lang()
-	if lang != oldLang {
-		if err := c.r.Fonts.Load(lang); err != nil {
+	english := language == languageEnglish
+	originalFont := english && c.language.preferOriginalEnglishFont
+	if lang != oldLang || originalFont != c.language.originalEnglishFontLoaded {
+		if err := c.loadPreferredGameFonts(lang, english); err != nil {
 			c.Log.Error("cannot change game language", "language", language, "err", err)
 			return
 		}
-		c.resetLegacyFontSlots_43F1C0()
+	}
+	if lang != oldLang {
 		c.r.SetBold(lang != 6 && lang != 8)
 		if c.Inp != nil {
 			c.Inp.SetLanguage(lang)
@@ -88,6 +98,7 @@ func (c *Client) setGameLanguage(language string) {
 	}
 	sm.ReplaceWith(text)
 	c.language.active = language
+	c.syncOptionsEnglishFontVisibility()
 	c.Things.RefreshLocalizedText()
 	c.srv.RefreshLocalizedText()
 	legacy.RefreshLocalizedEquipmentTitles()

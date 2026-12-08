@@ -254,6 +254,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	}
 	maybeWriteConfig()
 	languagePreference := viper.GetString(configGameLanguage)
+	preferOriginalEnglishFont := strings.EqualFold(strings.TrimSpace(viper.GetString(configEnglishFont)), englishFontOriginal)
 	if env.IsE2E() {
 		viper.Reset() // defaults only
 		serial.SetSerial(serial.Generate())
@@ -278,6 +279,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	if err != nil {
 		return fmt.Errorf("failed to load strings file: %w", err)
 	}
+	noxClient.language.preferOriginalEnglishFont = preferOriginalEnglishFont
 	if !*fServer && !*fNoDraw {
 		err = noxClient.initSeat(image.Point{X: noxDefaultWidth, Y: noxDefaultHeight})
 		if err != nil {

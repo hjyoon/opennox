@@ -133,6 +133,10 @@ func TestOptionsConfigChild(t *testing.T) {
 		testOptionsLanguageConfig(t, c, phase)
 		return
 	}
+	if strings.HasPrefix(phase, "english-font-") {
+		testOptionsEnglishFontConfig(t, c, phase)
+		return
+	}
 	if strings.HasPrefix(phase, "video-apply") {
 		testOptionsVideoApply(t, c, sc, phase)
 		return

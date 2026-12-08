@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"fmt"
 	"image"
+	"image/color"
 	"math"
 	"strings"
 	"unsafe"
@@ -22,11 +23,16 @@ import (
 )
 
 const (
-	guiIDMenuExt         = 380
-	guiIDLanguageEnglish = 390
-	guiIDLanguageKorean  = 391
-	guiIDLanguageTitle   = 392
-	guiIDLanguagePanel   = 394
+	guiIDOptionsRoot         = 300
+	guiIDMenuExt             = 380
+	guiIDLanguageEnglish     = 390
+	guiIDLanguageKorean      = 391
+	guiIDLanguageTitle       = 392
+	guiIDLanguagePanel       = 394
+	guiIDEnglishFontTitle    = 395
+	guiIDEnglishFontOpenNox  = 396
+	guiIDEnglishFontOriginal = 397
+	guiIDEnglishFontPanel    = 398
 
 	configVideoWidth  = "video.size.width"
 	configVideoHeight = "video.size.height"
@@ -121,6 +127,10 @@ func nox_gui_menu_proc_ext(id int) int {
 		noxClient.setGameLanguage(languageEnglish)
 	case guiIDLanguageKorean:
 		noxClient.setGameLanguage(languageKorean)
+	case guiIDEnglishFontOpenNox:
+		noxClient.setOriginalEnglishFont(false)
+	case guiIDEnglishFontOriginal:
+		noxClient.setOriginalEnglishFont(true)
 	default:
 		opts := getResolutionOptions()
 		if id >= guiIDMenuExt && id < guiIDMenuExt+len(opts) {
@@ -201,6 +211,7 @@ func guiEnhanceOptions(root *gui.Window) {
 	NewHorizontalSlider(root, 318, 120, 274, 120, 16, 1, 100).
 		DispatchWindowMessage(gui.AsWindowEvent(0x400A, uintptr((math.Log10(float64(noxClient.GetSensitivity()))+1.0)*50), 0))
 	c.addOptionsLanguage(root)
+	c.addOptionsEnglishFont(root)
 }
 
 func (c *Client) addOptionsLanguage(root *gui.Window) {
@@ -227,6 +238,14 @@ func (c *Client) addOptionsLanguage(root *gui.Window) {
 		{guiIDLanguageKorean, languageKorean, "한국어"},
 	} {
 		b := NewRadioButton(c.GUI, root, opt.id, left+4+i*width/2, top+22, width/2-4, 16, group, opt.label)
+		if opt.language == languageKorean {
+			b.SetLocalizedText(func() string {
+				if c.language.originalEnglishFontLoaded {
+					return "Korean"
+				}
+				return opt.label
+			})
+		}
 		draw := b.DrawData()
 		draw.SetFont(font)
 		draw.SetStateFlags(4, opt.language == c.language.active)
@@ -237,20 +256,71 @@ func (c *Client) addOptionsLanguage(root *gui.Window) {
 		})
 	}
 	// Children draw from newest to oldest, so add the backdrop last.
-	panel := c.GUI.NewWindowRaw(root, gui.StatusBorder|gui.StatusNoFocus, left, top, width, height, nil)
-	panel.SetID(guiIDLanguagePanel)
+	c.addOptionsPanel(root, guiIDLanguagePanel, image.Rect(left, top, left+width, top+height), 0)
+}
+
+func (c *Client) addOptionsEnglishFont(root *gui.Window) {
+	if !hasOriginalEnglishFont() {
+		return
+	}
+	const width = 140
+	panel := c.addOptionsPanel(root, guiIDEnglishFontPanel, image.Rect(475, 350, 475+width, 392), gui.StatusEnabled)
+	panel.SetHidden(!c.language.isEnglish(c.Strings().Lang()))
+	title := c.GUI.NewStaticText(panel, guiIDEnglishFontTitle, 0, 4, width, 14, true, false, "English Font")
+	title.DrawData().SetFont(c.r.Fonts.FontPtrByName(noxfont.DefaultName))
+	title.DrawData().SetTextColor(root.DrawData().TextColor())
+	title.DrawData().SetBackgroundColor(color.Transparent)
+	for i, option := range []struct {
+		id       uint
+		label    string
+		original bool
+	}{
+		{guiIDEnglishFontOpenNox, "OpenNox", false},
+		{guiIDEnglishFontOriginal, "Original", true},
+	} {
+		button := NewRadioButton(c.GUI, panel, option.id, 4+i*width/2, 22, width/2-4, 16, 5, option.label)
+		draw := button.DrawData()
+		draw.Window = root // Share the Options activation handler with the Language controls.
+		draw.SetFont(c.r.Fonts.FontPtrByName(noxfont.SmallName))
+		draw.SetStateFlags(4, option.original == c.language.originalEnglishFontLoaded)
+		button.SetDraw(func(win *gui.Window, draw *gui.WindowData) int {
+			draw.SetStateFlags(4, option.original == c.language.originalEnglishFontLoaded)
+			return gui.RadioButtonDrawImageNative(win, draw)
+		})
+	}
+}
+
+func (c *Client) syncOptionsEnglishFontVisibility() {
+	hidden := !c.language.isEnglish(c.Strings().Lang())
+	for root := c.GUI.Last(); root != nil; root = root.Prev() {
+		if root.ID() != guiIDOptionsRoot {
+			continue
+		}
+		for panel := root.LastChild(); panel != nil; panel = panel.Prev() {
+			if panel.ID() == guiIDEnglishFontPanel {
+				panel.SetHidden(hidden)
+				break
+			}
+		}
+	}
+}
+
+func (c *Client) addOptionsPanel(root *gui.Window, id uint, bounds image.Rectangle, flags gui.StatusFlags) *gui.Window {
+	panel := c.GUI.NewWindowRaw(root, flags|gui.StatusBorder|gui.StatusNoFocus, bounds.Min.X, bounds.Min.Y, bounds.Dx(), bounds.Dy(), nil)
+	panel.SetID(id)
 	panel.DrawData().Style = gui.StyleUserWindow
 	panel.DrawData().SetBackgroundColor(nox_color_black_2650656)
-	if frame := optionsLanguageFrame(root.DrawData(), panel.Size()); frame != nil {
+	if frame := optionsPanelFrame(root.DrawData(), panel.Size()); frame != nil {
 		panel.Flags &^= gui.StatusBorder
 		panel.SetDraw(func(win *gui.Window, _ *gui.WindowData) int {
 			c.r.DrawImage16(frame, win.GlobalPos())
 			return 1
 		})
 	}
+	return panel
 }
 
-func optionsLanguageFrame(options *gui.WindowData, panelSize image.Point) noxrender.Image16 {
+func optionsPanelFrame(options *gui.WindowData, panelSize image.Point) noxrender.Image16 {
 	background := options.BackgroundImage()
 	if background == nil {
 		return nil

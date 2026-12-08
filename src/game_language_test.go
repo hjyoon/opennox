@@ -5,22 +5,28 @@ package opennox
 import (
 	"encoding/json"
 	"fmt"
+	"image"
 	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/opennox/libs/datapath"
+	"github.com/opennox/libs/noxfont"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/strman"
 	"github.com/spf13/viper"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -136,6 +142,113 @@ func TestOptionsLanguageRoundTrip(t *testing.T) {
 	for _, phase := range []string{"language-save", "language-revert", "language-load"} {
 		runOptionsConfigChild(t, dir, phase, 0)
 	}
+}
+
+func TestOptionsEnglishFontRoundTrip(t *testing.T) {
+	dir := t.TempDir()
+	writeLanguageFixture(t, filepath.Join(dir, "lang", "en", "nox.csf.json"), "Options")
+	writeLanguageFixture(t, filepath.Join(dir, "lang", "ko", "nox.csf.json"), "옵션")
+	for name, height := range map[string]int{
+		"default.fnt": 13, "large.fnt": 15, "small.fnt": 9, "number.fnt": 6, originalEnglishFontFile: 10,
+	} {
+		face := &noxfont.Font{Inline: true, Ranges: []noxfont.Range{{
+			StartChar: 'A', EndChar: 'A', Glyphs: []*noxfont.Bitmap{
+				{Rect: image.Rect(0, 0, 4, height), Stride: 1, Pix: make([]byte, height)},
+			},
+		}}}
+		data, err := face.Encode()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), data, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	runOptionsConfigChild(t, dir, "english-font-save", 0)
+	runOptionsConfigChild(t, dir, "english-font-load", 0)
+}
+
+func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
+	t.Helper()
+	datapath.SetData(".")
+	handles.InitHigh()
+	t.Cleanup(handles.Release)
+	t.Cleanup(c.r.Fonts.Free)
+	if err := readConfig("opennox.yml"); err != nil {
+		t.Fatal(err)
+	}
+	lang, err := loadGameLanguage(c.Strings(), ".", viper.GetString(configGameLanguage), c.Log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c.language = lang
+	c.language.preferOriginalEnglishFont = viper.GetString(configEnglishFont) == englishFontOriginal
+	if err := c.loadGameFonts(); err != nil {
+		t.Fatal(err)
+	}
+	handle := c.r.Fonts.FontPtrByName(noxfont.DefaultName)
+	checkFont := func(height int) {
+		t.Helper()
+		face := c.r.Fonts.DefaultFont()
+		if got := face.Metrics().CapHeight.Round(); got != height || c.r.Fonts.AsFont(handle) != face {
+			t.Fatalf("default font height = %d, want %d with the original GUI handle", got, height)
+		}
+		if got := c.r.Fonts.FontByName(noxfont.LargeName).Metrics().CapHeight.Round(); got != 13 {
+			t.Fatalf("large font height = %d, want the standard catalog height", got)
+		}
+	}
+	if phase == "english-font-load" {
+		checkFont(10)
+		if err := os.WriteFile(originalEnglishFontFile, []byte("invalid font"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if err := c.loadGameFonts(); err != nil {
+			t.Fatal("invalid optional font prevented standard font startup:", err)
+		}
+		checkFont(13)
+		return
+	}
+	checkFont(13)
+	root := c.GUI.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 423, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+		if ev.EventCode() != gui.EventControlActivated {
+			return nil
+		}
+		word, _ := ev.EventArgsC()
+		control := legacy.AsWindowP(alloc.PointerFromNativeWord(word))
+		return gui.RawEventResp(nox_gui_menu_proc_ext(int(control.ID())))
+	})
+	root.SetID(guiIDOptionsRoot)
+	c.addOptionsLanguage(root)
+	c.addOptionsEnglishFont(root)
+	click := func(id uint) {
+		t.Helper()
+		button := root.ChildByID(id)
+		pos := button.GlobalPos().Add(button.Size().Div(2))
+		if root.ChildByPos(pos) != button {
+			t.Fatalf("option %d is not mouse-accessible", id)
+		}
+		button.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: pos})
+	}
+	click(guiIDEnglishFontOriginal)
+	checkFont(10)
+	if label := root.ChildByID(guiIDLanguageKorean).DrawData().Text(); label != "Korean" {
+		t.Fatalf("Korean option in the original English font = %q, want Korean", label)
+	}
+	click(guiIDLanguageKorean)
+	checkFont(13)
+	if label := root.ChildByID(guiIDLanguageKorean).DrawData().Text(); label != "한국어" {
+		t.Fatalf("Korean option in the Korean font = %q, want 한국어", label)
+	}
+	if !root.ChildByID(guiIDEnglishFontPanel).GetFlags().IsHidden() {
+		t.Fatal("the English font is selectable in Korean")
+	}
+	click(guiIDLanguageEnglish)
+	checkFont(10)
+	click(guiIDEnglishFontOpenNox)
+	checkFont(13)
+	click(guiIDEnglishFontOriginal)
+	checkFont(10)
+	maybeWriteConfig()
 }
 
 func gameplayControlModeEntries(language string) []strman.Entry {

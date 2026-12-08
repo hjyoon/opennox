@@ -266,7 +266,7 @@ func (c *Client) addOptionsEnglishFont(root *gui.Window) {
 	const width = 140
 	panel := c.addOptionsPanel(root, guiIDEnglishFontPanel, image.Rect(475, 350, 475+width, 392), gui.StatusEnabled)
 	panel.SetHidden(!c.language.isEnglish(c.Strings().Lang()))
-	title := c.GUI.NewStaticText(panel, guiIDEnglishFontTitle, 0, 4, width, 14, true, false, "English Font")
+	title := c.GUI.NewStaticText(panel, guiIDEnglishFontTitle, 0, 4, width, 14, true, false, "Font")
 	title.DrawData().SetFont(c.r.Fonts.FontPtrByName(noxfont.DefaultName))
 	title.DrawData().SetTextColor(root.DrawData().TextColor())
 	title.DrawData().SetBackgroundColor(color.Transparent)
@@ -275,8 +275,8 @@ func (c *Client) addOptionsEnglishFont(root *gui.Window) {
 		label    string
 		original bool
 	}{
-		{guiIDEnglishFontOpenNox, "OpenNox", false},
 		{guiIDEnglishFontOriginal, "Original", true},
+		{guiIDEnglishFontOpenNox, "Gulim", false},
 	} {
 		button := NewRadioButton(c.GUI, panel, option.id, 4+i*width/2, 22, width/2-4, 16, 5, option.label)
 		draw := button.DrawData()

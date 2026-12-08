@@ -24,7 +24,7 @@ type gameLanguage struct {
 	english, korean *strman.StringManager
 
 	preferOriginalEnglishFont bool
-	loadedFont                gameFontSelection
+	originalEnglishFontLoaded bool
 }
 
 func (l gameLanguage) canSelect() bool { return l.english != nil && l.korean != nil }
@@ -82,9 +82,10 @@ func (c *Client) setGameLanguage(language string) {
 	}
 	sm := c.Strings()
 	lang, oldLang := text.Lang(), sm.Lang()
-	selection := c.preferredGameFont(language == languageEnglish)
-	if lang != oldLang || selection != c.language.loadedFont {
-		if err := c.loadPreferredGameFonts(lang, selection); err != nil {
+	english := language == languageEnglish
+	originalFont := english && c.language.preferOriginalEnglishFont
+	if lang != oldLang || originalFont != c.language.originalEnglishFontLoaded {
+		if err := c.loadPreferredGameFonts(lang, english); err != nil {
 			c.Log.Error("cannot change game language", "language", language, "err", err)
 			return
 		}

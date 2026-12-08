@@ -24,7 +24,7 @@ For a list of new features see [this page](https://opennox.github.io/docs/openno
 
 With both `lang/en/nox.csf` and `lang/ko/nox.csf` in the Nox data directory, Options offers English and Korean. English is the default. The display language changes when you select it.
 
-To use the Windows Nox default font, copy the `default.fnt` next to the Windows installation's `GAME.EXE` to the OpenNox data directory as `default-nox.fnt`. With English selected, choose **Original** or **Gulim** under **Font** in Options. The choice applies immediately to regular, large, small, and numeric text and is saved in `game.english_font`.
+To use the Windows Nox default font, copy the `default.fnt` next to the Windows installation's `GAME.EXE` to the OpenNox data directory as `default-nox.fnt`. With English selected, choose **Original** for the four Windows Nox bitmap fonts or **Gulim** for the standard OpenNox font catalog. The setting takes effect immediately and is saved in `game.english_font`.
 
 ### Reporting a problem
 

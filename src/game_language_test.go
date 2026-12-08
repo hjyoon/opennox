@@ -197,30 +197,37 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 	}
 	handle := c.r.Fonts.FontPtrByName(noxfont.DefaultName)
 	var list *gui.Window
-	checkFonts := func(want gameFontSelection) {
+	checkFonts := func(original bool) {
 		t.Helper()
-		if c.language.loadedFont != want || c.r.Fonts.AsFont(handle) != c.r.Fonts.DefaultFont() {
-			t.Fatalf("font selection = %d, want %d with the stable default handle", c.language.loadedFont, want)
+		if c.language.originalEnglishFontLoaded != original || c.r.Fonts.AsFont(handle) != c.r.Fonts.DefaultFont() {
+			t.Fatalf("original English font loaded = %t, want %t with the stable default handle", c.language.originalEnglishFontLoaded, original)
 		}
-		heights := [4]int{13, 15, 9, 6}
-		if want == gameFontOriginal {
-			heights[0] = 10
-		} else if want == gameFontLanguageDefault {
-			heights[1] = 13
+		glyphHeights := [4]int{13, 13, 9, 6}
+		linePadding := 1 // Both portable CSFs use legacy language code 8.
+		if original {
+			glyphHeights[0], glyphHeights[1] = 10, 15
+			linePadding = 0
+		}
+		if shared := c.r.Fonts.FontByName(noxfont.LargeName) == c.r.Fonts.DefaultFont(); shared == original {
+			t.Errorf("large and default slots share one face = %t with Original selected = %t", shared, original)
 		}
 		for i, slot := range []string{noxfont.DefaultName, noxfont.LargeName, noxfont.SmallName, noxfont.NumbersName} {
 			face := c.r.Fonts.FontByName(slot)
-			if got, height := face.Metrics().CapHeight.Round(), heights[i]; got != height {
+			height := glyphHeights[i]
+			if got := face.Metrics().CapHeight.Round(); got != height {
 				t.Fatalf("%s height = %d, want %d", slot, got, height)
 			}
-			_, mask, origin, _, ok := face.Glyph(fixed.P(0, heights[i]), '0')
+			if got := c.r.FontHeight(face); got != height+linePadding {
+				t.Errorf("%s line height = %d, want %d", slot, got, height+linePadding)
+			}
+			_, mask, origin, _, ok := face.Glyph(fixed.P(0, height), '0')
 			if !ok {
 				t.Fatalf("%s lost the digit glyph", slot)
 			}
 			_, _, _, alpha := mask.At(origin.X, origin.Y).RGBA()
-			fromGulim := want == gameFontGulim || (want == gameFontLanguageDefault && i < 2)
-			if (alpha != 0) != fromGulim {
-				t.Errorf("%s uses the wrong digit bitmap for font selection %d", slot, want)
+			fromDefault := !original && i < 2
+			if (alpha != 0) != fromDefault {
+				t.Errorf("%s uses the wrong digit bitmap with Original selected = %t", slot, original)
 			}
 		}
 		if list != nil {
@@ -233,17 +240,17 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 		}
 	}
 	if phase == "english-font-load" {
-		checkFonts(gameFontOriginal)
+		checkFonts(true)
 		if err := os.WriteFile(originalEnglishFontFile, []byte("invalid font"), 0600); err != nil {
 			t.Fatal(err)
 		}
 		if err := c.loadGameFonts(); err != nil {
 			t.Fatal("invalid optional font prevented standard font startup:", err)
 		}
-		checkFonts(gameFontGulim)
+		checkFonts(false)
 		return
 	}
-	checkFonts(gameFontGulim)
+	checkFonts(false)
 	root := c.GUI.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 423, func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		if ev.EventCode() != gui.EventControlActivated {
 			return nil
@@ -272,12 +279,12 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 		button.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: pos})
 	}
 	click(guiIDEnglishFontOriginal)
-	checkFonts(gameFontOriginal)
+	checkFonts(true)
 	if label := root.ChildByID(guiIDLanguageKorean).DrawData().Text(); label != "Korean" {
 		t.Fatalf("Korean option in the original English font = %q, want Korean", label)
 	}
 	click(guiIDLanguageKorean)
-	checkFonts(gameFontLanguageDefault)
+	checkFonts(false)
 	if label := root.ChildByID(guiIDLanguageKorean).DrawData().Text(); label != "한국어" {
 		t.Fatalf("Korean option in the Korean font = %q, want 한국어", label)
 	}
@@ -285,11 +292,11 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 		t.Fatal("the English font is selectable in Korean")
 	}
 	click(guiIDLanguageEnglish)
-	checkFonts(gameFontOriginal)
+	checkFonts(true)
 	click(guiIDEnglishFontOpenNox)
-	checkFonts(gameFontGulim)
+	checkFonts(false)
 	click(guiIDEnglishFontOriginal)
-	checkFonts(gameFontOriginal)
+	checkFonts(true)
 	maybeWriteConfig()
 }
 

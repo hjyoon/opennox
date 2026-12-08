@@ -63,6 +63,16 @@ func (r *RenderFonts) Load(lang int) error {
 	})
 }
 
+// LoadEnglishOriginal uses the English GAME.EXE catalog at 0059DFA0.
+func (r *RenderFonts) LoadEnglishOriginal(defaultPath string) error {
+	return r.loadCatalog(func(entry *fontFile) (font.Face, error) {
+		if entry.Name == noxfont.DefaultName {
+			return readBitmapFont(defaultPath)
+		}
+		return readBitmapFont(datapath.Data(entry.File + noxfont.Ext))
+	})
+}
+
 func (r *RenderFonts) loadCatalog(loadFace func(*fontFile) (font.Face, error)) error {
 	faces := make([]font.Face, len(noxFontFiles))
 	for i := range noxFontFiles {
@@ -263,8 +273,8 @@ func (r *NoxRender) FontHeight(fnt font.Face) int {
 	if fnt == nil {
 		return 0
 	}
-	if bitmap, ok := fnt.(interface{ bitmapLineHeight() int }); ok {
-		return bitmap.bitmapLineHeight()
+	if bitmap, ok := fnt.(*localizedBitmapFont); ok {
+		return bitmap.lineHeight
 	}
 	return fnt.Metrics().CapHeight.Round()
 }

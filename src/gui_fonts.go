@@ -16,14 +16,6 @@ const (
 	originalEnglishFontFile = "default-nox.fnt"
 )
 
-type gameFontSelection uint8
-
-const (
-	gameFontLanguageDefault gameFontSelection = iota
-	gameFontGulim
-	gameFontOriginal
-)
-
 func hasOriginalEnglishFont() bool {
 	info, err := ifs.Stat(datapath.Data(originalEnglishFontFile))
 	return err == nil && info.Mode().IsRegular()
@@ -31,55 +23,34 @@ func hasOriginalEnglishFont() bool {
 
 func (c *Client) loadGameFonts() error {
 	lang := c.Strings().Lang()
-	return c.loadPreferredGameFonts(lang, c.preferredGameFont(c.language.isEnglish(lang)))
+	return c.loadPreferredGameFonts(lang, c.language.isEnglish(lang))
 }
 
-func (c *Client) preferredGameFont(english bool) gameFontSelection {
-	if !english || !hasOriginalEnglishFont() {
-		return gameFontLanguageDefault
-	}
-	if c.language.preferOriginalEnglishFont {
-		return gameFontOriginal
-	}
-	return gameFontGulim
-}
-
-func (c *Client) loadPreferredGameFonts(lang int, selection gameFontSelection) error {
-	if selection == gameFontOriginal {
-		if err := c.applyGameFonts(lang, gameFontOriginal); err == nil {
+func (c *Client) loadPreferredGameFonts(lang int, english bool) error {
+	if english && c.language.preferOriginalEnglishFont {
+		if err := c.applyGameFonts(lang, true); err == nil {
 			return nil
 		} else {
 			c.Log.Warn("cannot load original English fonts", "err", err)
 		}
-		selection = gameFontGulim
 	}
-	if selection == gameFontGulim {
-		if err := c.applyGameFonts(lang, gameFontGulim); err == nil {
-			return nil
-		} else {
-			c.Log.Warn("cannot load Gulim fonts", "err", err)
-		}
-	}
-	return c.applyGameFonts(lang, gameFontLanguageDefault)
+	return c.applyGameFonts(lang, false)
 }
 
-func (c *Client) applyGameFonts(lang int, selection gameFontSelection) error {
+func (c *Client) applyGameFonts(lang int, original bool) error {
 	var err error
-	switch selection {
-	case gameFontOriginal:
+	if original {
 		err = c.r.Fonts.LoadEnglishOriginal(datapath.Data(originalEnglishFontFile))
-	case gameFontGulim:
-		err = c.r.Fonts.LoadEnglishGulim(lang)
-	default:
+	} else {
 		err = c.r.Fonts.Load(lang)
 	}
 	if err != nil {
 		return err
 	}
-	changed := c.language.loadedFont != selection
-	c.language.loadedFont = selection
+	changed := c.language.originalEnglishFontLoaded != original
+	c.language.originalEnglishFontLoaded = original
 	c.resetLegacyFontSlots_43F1C0()
-	c.r.SetBold(selection == gameFontOriginal || (lang != 6 && lang != 8))
+	c.r.SetBold(original || (lang != 6 && lang != 8))
 	if changed {
 		c.GUI.RefreshFontLayout()
 	}
@@ -91,12 +62,8 @@ func (c *Client) setOriginalEnglishFont(original bool) {
 	if !c.language.isEnglish(lang) {
 		return
 	}
-	selection, choice := gameFontGulim, englishFontOpenNox
-	if original {
-		selection, choice = gameFontOriginal, englishFontOriginal
-	}
-	if c.language.loadedFont != selection {
-		if err := c.applyGameFonts(lang, selection); err != nil {
+	if c.language.originalEnglishFontLoaded != original {
+		if err := c.applyGameFonts(lang, original); err != nil {
 			c.Log.Error("cannot change English font", "err", err)
 			return
 		}
@@ -105,6 +72,10 @@ func (c *Client) setOriginalEnglishFont(original bool) {
 		return
 	}
 	c.language.preferOriginalEnglishFont = original
+	choice := englishFontOpenNox
+	if original {
+		choice = englishFontOriginal
+	}
 	viper.Set(configEnglishFont, choice)
 	writeConfigLater()
 	c.Log.Info("changed English font", "font", choice)

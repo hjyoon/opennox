@@ -19,16 +19,15 @@ type localizedBitmapFont struct {
 	lineHeight int // Original font record offset 28. Glyph height is stored separately at offset 8.
 }
 
-func (f *localizedBitmapFont) bitmapLineHeight() int { return f.lineHeight }
-
-type bitmapFontFace interface {
-	font.Face
-	Rune(rune) *noxfont.Bitmap
-}
-
-func bitmapTextFont(face font.Face) bitmapFontFace {
-	bitmap, _ := face.(bitmapFontFace)
-	return bitmap
+func bitmapTextFont(face font.Face) *noxfont.Font {
+	switch face := face.(type) {
+	case *noxfont.Font:
+		return face
+	case *localizedBitmapFont:
+		return face.Font
+	default:
+		return nil
+	}
 }
 
 // localizeBitmapFont_43F5A3 applies the language-specific FNT line and space metrics.
@@ -54,7 +53,7 @@ func localizeBitmapFont_43F5A3(face *noxfont.Font, language int) font.Face {
 
 // drawBitmapText_4407F0 walks the glyphs of a bitmap font.
 // GAME.EXE PE32 file offset 0x0407F0.
-func (r *NoxRender) drawBitmapText_4407F0(face bitmapFontFace, text textRun, pos image.Point, singleLine bool) int {
+func (r *NoxRender) drawBitmapText_4407F0(face *noxfont.Font, text textRun, pos image.Point, singleLine bool) int {
 	pix := r.PixBuffer()
 	clip := pix.Rect
 	if r.Data().Clip() {

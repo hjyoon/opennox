@@ -10,6 +10,7 @@ import (
 	"net/http"
 	_ "net/http/pprof"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"time"
@@ -33,6 +34,7 @@ import (
 	"github.com/opennox/opennox/v1/common/serial"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/diagnostics"
+	"github.com/opennox/opennox/v1/internal/inputtrace"
 	"github.com/opennox/opennox/v1/internal/version"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -122,7 +124,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		fLogs       = flags.String("logs", "", "directory for logs")
 	)
 	fFrameTiming := flags.Duration("frame-timing", 0, "log slow in-game frame intervals and timing summaries (e.g. 40ms, 0 disables)")
-	fMouseTiming := flags.Bool("mouse-timing", false, "log mouse button input and dispatch timing")
+	fMouseTiming := flags.Bool("mouse-timing", false, "record mouse input, controls and frame timing")
 	if err := flags.Parse(args[1:]); err != nil {
 		return err
 	}
@@ -131,10 +133,12 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	}
 	log := log.NewSlog(slog.Default())
 	reportDir := os.Getenv(diagnostics.SessionDirEnv)
+	var runtimeLogPath string
 	if !env.IsE2E() || reportDir != "" {
 		if path, finish, err := openRuntimeLog(*fLogs, reportDir); err != nil {
 			slog.Warn("cannot persist logs", "err", err)
 		} else {
+			runtimeLogPath = path
 			slog.Info("writing logs to", "path", path)
 			defer func() {
 				if gerr != nil {
@@ -281,6 +285,27 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		}
 		if *fMouseTiming && noxClient.Inp != nil {
 			noxClient.Inp.EnableMouseTiming()
+			if runtimeLogPath != "" {
+				path := filepath.Join(filepath.Dir(runtimeLogPath), inputtrace.Filename)
+				out, err := diagnostics.OpenLog(path)
+				if errors.Is(err, os.ErrExist) && reportDir == "" {
+					// An explicit -logs directory can be reused between runs.
+					path = filepath.Join(filepath.Dir(path), time.Now().UTC().Format("20060102T150405.000000000Z")+"-"+inputtrace.Filename)
+					out, err = diagnostics.OpenLog(path)
+				}
+				if err != nil {
+					log.Warn("cannot record input trace", "err", err)
+				} else {
+					trace := inputtrace.New(out)
+					noxClient.startMouseInputTrace(trace)
+					log.Info("writing input trace", "path", path)
+					defer func() {
+						if err := trace.Close(); err != nil {
+							log.Warn("cannot close input trace", "err", err)
+						}
+					}()
+				}
+			}
 		}
 		if *fFrameTiming > 0 {
 			noxClient.frameTiming = newFrameTiming(log.Logger, *fFrameTiming)

@@ -44,12 +44,16 @@ func clientInventoryReportPickup(op netmsg.Op, code uint32, data []byte) {
 		}
 	}
 	thing := binary.LittleEndian.Uint16(data[3:5])
-	if !pickupInventoryItem(code, uint32(thing), &attrs) {
+	applied := pickupInventoryItem(code, uint32(thing), &attrs)
+	if applied {
+		selectPickedUpWeaponAndShield(code, uint32(thing))
+	} else {
 		delete(pendingAlternateWeaponPickups, code)
 		reportInventoryPickupFailure(uint16(code))
-		return
 	}
-	selectPickedUpWeaponAndShield(code, uint32(thing))
+	if observe, ok := GetClient().(interface{ ObserveInventoryPickup(uint32, bool) }); ok {
+		observe.ObserveInventoryPickup(code, applied)
+	}
 }
 
 func clientInventoryReportBook(rawCode uint16, entryID byte) {

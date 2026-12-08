@@ -11,6 +11,8 @@ import (
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/internal/inputtrace"
 )
 
 const mouseEventBuf = 256
@@ -164,8 +166,10 @@ type mouseHandler struct {
 
 	queue []noxMouseEvent // written and consumed on the seat's input thread
 
-	timing bool
-	edgeID uint64
+	timing      bool
+	edgeID      uint64
+	trace       *inputtrace.Recorder
+	appliedEdge [MouseButtonCount]uint64
 
 	wheelRemainder float64
 	wheelEvents    int
@@ -224,6 +228,9 @@ func (h *mouseHandler) MouseButton(ev *seat.MouseButtonEvent) {
 			attrs = append(attrs, "sdl_to_queue", now.Sub(ev.Timestamp))
 		}
 		h.log.Debug("mouse edge queued", attrs...)
+		if h.trace != nil {
+			h.traceMouseSource(edge, ev, now)
+		}
 	}
 	h.pushEvent(edge)
 }
@@ -232,6 +239,47 @@ func (h *mouseHandler) logMouseEdgeRead(edge noxMouseEvent, seq uint) {
 	if edge.timing != nil {
 		h.log.Debug("mouse edge read", "id", edge.timing.id, "tick", seq,
 			"queue_wait", time.Since(edge.timing.queued))
+	}
+}
+
+func (h *mouseHandler) traceMouseSource(edge noxMouseEvent, ev *seat.MouseButtonEvent, now time.Time) {
+	record := mouseTraceEvent(edge, 0, "sdl_event")
+	if !ev.Timestamp.IsZero() {
+		record.At = ev.Timestamp
+		h.trace.Record(record)
+	}
+	record.Stage, record.At = "queued", now
+	h.trace.Record(record)
+	// SDL may associate an AppKit sample after it finishes the poll batch.
+	if ev.NativeTiming != nil {
+		ev.NativeTiming.Resolve = func(at, dispatch time.Time) {
+			if at.IsZero() {
+				h.traceMouseEdge(edge, 0, "appkit_unmatched")
+				return
+			}
+			event := mouseTraceEvent(edge, 0, "appkit_event")
+			event.At = at
+			h.trace.Record(event)
+			event.Stage, event.At = "appkit_dispatch", dispatch
+			h.trace.Record(event)
+		}
+	}
+}
+
+func mouseTraceEvent(edge noxMouseEvent, tick uint, stage string) inputtrace.Event {
+	direction := "up"
+	if edge.Pressed {
+		direction = "down"
+	}
+	return inputtrace.Event{
+		Stage: stage, ID: edge.timing.id, Tick: tick,
+		Button: MouseButton(edge.Type - noxMouseEventLeft).String(), Edge: direction,
+	}
+}
+
+func (h *mouseHandler) traceMouseEdge(edge noxMouseEvent, tick uint, stage string) {
+	if h.trace != nil && edge.timing != nil {
+		h.trace.Record(mouseTraceEvent(edge, tick, stage))
 	}
 }
 
@@ -272,13 +320,18 @@ func (h *mouseHandler) GetMouseState(btn seat.MouseButton) MouseStateCode {
 }
 
 func (h *mouseHandler) SetMouseState(btn seat.MouseButton, st MouseStateCode) {
-	cur := &h.cur.btn[toMouseBtn(btn)]
+	i := toMouseBtn(btn)
+	cur := &h.cur.btn[i]
 	if h.timing && cur.state != 0 {
 		button, state := cur.state.Split()
 		if state != NOX_MOUSE_PRESSED {
 			h.log.Debug("mouse edge dispatched", "button", button, "state", state,
 				"tick", h.processedTick_699158, "consumed", st == 0)
 		}
+	}
+	if id := h.appliedEdge[i]; id != 0 && st != cur.state {
+		h.trace.Record(inputtrace.Event{Stage: "cursor_consumed", ID: id, Tick: h.processedTick_699158})
+		h.appliedEdge[i] = 0
 	}
 	cur.state = st
 }
@@ -392,6 +445,12 @@ func (h *mouseHandler) noxResetMouseBuffer(inputTick uint) {
 	if h.timing && h.hasPendingControls() {
 		h.log.Debug("pending mouse input reset", "tick", inputTick, "events", len(h.queue))
 	}
+	if h.trace != nil {
+		for _, edge := range h.queue {
+			h.traceMouseEdge(edge, inputTick, "discarded_on_reset")
+		}
+		h.appliedEdge = [MouseButtonCount]uint64{}
+	}
 	h.queue = h.queue[:0]
 	h.wheelRemainder = 0
 	h.wheelEvents = 0
@@ -481,6 +540,10 @@ func (h *mouseHandler) applyQueuedMouseRelease(btn MouseButton) bool {
 		h.nox_client_mouseBtnStateApply(h.processedTick_699158, &state, pos, btn)
 		h.prev.btn[btn] = *cur
 		h.logMouseEdgeRead(event, h.processedTick_699158)
+		h.traceMouseEdge(event, h.processedTick_699158, "applied")
+		if h.trace != nil && event.timing != nil {
+			h.appliedEdge[btn] = event.timing.id
+		}
 		h.queue = h.queue[:copy(h.queue, h.queue[i+1:])]
 		return true
 	}
@@ -504,6 +567,7 @@ func (h *mouseHandler) completeWorldLeftTap() bool {
 		press.pressed = false
 		h.prev.btn[NOX_MOUSE_LEFT] = *press
 		h.logMouseEdgeRead(event, h.processedTick_699158)
+		h.traceMouseEdge(event, h.processedTick_699158, "world_release_completed")
 		h.queue = slices.Delete(h.queue, i, i+1)
 		return true
 	}
@@ -536,6 +600,7 @@ func (h *mouseHandler) coalesceWorldLeftTaps(sameActionAt func(image.Point) bool
 	}
 	for _, event := range h.queue[:lastRelease+1] {
 		h.logMouseEdgeRead(event, h.processedTick_699158)
+		h.traceMouseEdge(event, h.processedTick_699158, "coalesced_world_tap")
 	}
 	// Carry the latest position forward even when no other input follows.
 	h.queue[lastRelease] = noxMouseEvent{Type: noxMouseEventMotion, Pos: h.queue[lastRelease].Pos}
@@ -588,6 +653,9 @@ func (h *mouseHandler) GetDistSlow() bool {
 
 func (h *mouseHandler) applyMouseEvents_4302A0(inputTick uint, eventCount int, savePreviousState bool) {
 	if h.processedTick_699158 != inputTick {
+		if h.trace != nil {
+			h.appliedEdge = [MouseButtonCount]uint64{}
+		}
 		h.cur.btn[NOX_MOUSE_LEFT].state = 0
 		h.cur.btn[NOX_MOUSE_RIGHT].state = 0
 		h.cur.btn[NOX_MOUSE_MIDDLE].state = 0
@@ -689,10 +757,24 @@ func (h *mouseHandler) readMouseEvents_4306A0(inputTick uint, savePreviousState 
 	}
 	batch := h.queue[:n]
 	h.queue = h.queue[n:]
+	var before [MouseButtonCount]noxMouseBtnInt
+	if h.trace != nil {
+		before = h.cur.btn
+	}
 	h.applyMouseEvents_4302A0(inputTick, n, savePreviousState)
 	if h.timing {
 		for _, e := range batch {
 			h.logMouseEdgeRead(e, inputTick)
+			if h.trace == nil || e.timing == nil {
+				continue
+			}
+			btn := e.Type - noxMouseEventLeft
+			stage := "ignored_edge"
+			if before[btn].pressed != e.Pressed && h.cur.btn[btn].pressed == e.Pressed {
+				h.appliedEdge[btn] = e.timing.id
+				stage = "applied"
+			}
+			h.traceMouseEdge(e, inputTick, stage)
 		}
 	}
 	h.queue = append(batch[:0], h.queue...)

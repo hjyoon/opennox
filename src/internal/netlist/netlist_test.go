@@ -2,9 +2,11 @@ package netlist
 
 import (
 	"bytes"
+	"slices"
 	"testing"
 
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/inputtrace"
 )
 
 func TestCopyPacketsAReusesBackingBuffer(t *testing.T) {
@@ -121,5 +123,40 @@ func TestCopyPacketsAIntoPacksAndClearsTheClientQueue(t *testing.T) {
 		if list.ByInd(ind, Kind0).Count() != 0 || list.buffersList[Kind0+1][ind].cur != 0 {
 			t.Fatal("client send list or its backing storage retained the batch")
 		}
+	}
+}
+
+func TestTracedPlayerInputMarksFollowBytesAndQueueLifetime(t *testing.T) {
+	const ind = ntype.PlayerInd(hostIndex)
+	list := New()
+	list.Init()
+	t.Cleanup(list.Free)
+
+	prefix, first, second := []byte{1, 2, 3}, []byte{4, 5, 6}, []byte{7, 8}
+	marks := []inputtrace.ControlMark{{Offset: 1, ID: 10}}
+	if !list.AddToMsgListCli(ind, Kind0, prefix) ||
+		!list.AddTracedPlayerInput(ind, first, marks) {
+		t.Fatal("could not fill the send queue")
+	}
+	marks[0] = inputtrace.ControlMark{Offset: 0, ID: 11}
+	if !list.AddTracedPlayerInput(ind, second, marks) {
+		t.Fatal("could not queue the second control")
+	}
+	list.HandlePacketsAWithTrace(ind, Kind0, func(data []byte, got []inputtrace.ControlMark) {
+		if want := slices.Concat(prefix, first, second); !bytes.Equal(data, want) {
+			t.Fatalf("trace metadata changed the wire bytes: %v, want %v", data, want)
+		}
+		want := []inputtrace.ControlMark{{Offset: 4, ID: 10}, {Offset: 6, ID: 11}}
+		if !slices.Equal(got, want) {
+			t.Fatalf("trace marks = %v, want %v", got, want)
+		}
+	})
+	if !list.AddToMsgListCli(ind, Kind0, second) {
+		t.Fatal("could not enqueue after host receive")
+	}
+	var scratch PacketBuffer
+	data, got := list.CopyPacketsAIntoWithTrace(ind, Kind0, &scratch)
+	if len(got) != 0 || !bytes.Equal(data, second) {
+		t.Fatalf("reused queue retained trace state: bytes=%v trace=%v", data, got)
 	}
 }

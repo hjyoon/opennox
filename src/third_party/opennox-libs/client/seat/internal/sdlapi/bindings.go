@@ -51,6 +51,7 @@ var sdl struct {
 	StartTextInput        func()
 	StopTextInput         func()
 	PollEvent             func(unsafe.Pointer) int32
+	HasEvents             func(uint32, uint32) int32
 	GetTicks              func() uint32
 	GetModState           func() int32
 	GetClipboardText      func() *byte

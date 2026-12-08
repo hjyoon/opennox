@@ -71,11 +71,16 @@ type Window struct {
 	pendingSize      image.Point
 	pendingResizable *bool
 	mouseTiming      bool
+	nativeMouseTrace *nativeMouseTrace
 }
 
 func (win *Window) Close() error {
 	if win.win == nil {
 		return nil
+	}
+	if win.nativeMouseTrace != nil {
+		win.nativeMouseTrace.remove()
+		win.nativeMouseTrace = nil
 	}
 	win.gl.Close()
 	win.glContext.release(sdl.GLDeleteContext)

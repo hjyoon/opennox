@@ -13,6 +13,7 @@ import (
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/player"
 
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -167,6 +168,17 @@ func (c *Client) clientSendInput(pli ntype.PlayerInd) bool {
 	if len(packets) == 0 {
 		return true
 	}
+	if trace := c.mouseInputTrace; trace != nil && len(trace.prepared) != 0 {
+		ok := c.srv.NetList.AddTracedPlayerInput(pli, packets, trace.prepared)
+		stage := "control_send_queue_rejected"
+		if ok {
+			stage = "control_send_queued"
+		}
+		for _, mark := range trace.prepared {
+			trace.recordControl(stage, mark.ID, c.srv.Frame(), player.CtrlCode(packets[mark.Offset]), "")
+		}
+		return ok
+	}
 	return c.srv.NetList.AddToMsgListCli(pli, netlist.Kind0, packets)
 }
 
@@ -225,12 +237,23 @@ func netSendGauntlet() {
 
 func (s *Server) nox_xxx_netSendBySock_40EE10(conn *netstr.Conn, ind ntype.PlayerInd, kind netlist.Kind) {
 	var scratch netlist.PacketBuffer
-	data := s.NetList.CopyPacketsAInto(ind, kind, &scratch)
+	data, marks := s.NetList.CopyPacketsAIntoWithTrace(ind, kind, &scratch)
 	if len(data) == 0 {
 		return
 	}
-	conn.SendUnreliable(data, false)
-	conn.Flush()
+	_, queueErr := conn.SendUnreliable(data, false)
+	flushErr := conn.Flush()
+	if len(marks) != 0 && noxClient != nil && noxClient.mouseInputTrace != nil {
+		stage := "control_transport_flushed"
+		if queueErr != nil {
+			stage = "control_transport_rejected"
+		} else if flushErr != nil {
+			stage = "control_transport_flush_failed"
+		}
+		for _, mark := range marks {
+			noxClient.mouseInputTrace.recordControl(stage, mark.ID, s.Frame(), player.CtrlCode(data[mark.Offset]), "")
+		}
+	}
 }
 
 func firstAllowedUser_4168E0() unsafe.Pointer {

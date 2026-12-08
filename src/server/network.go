@@ -337,6 +337,12 @@ func (s *Server) OnPacketOpSub(pli ntype.PlayerInd, op netmsg.Op, data []byte, p
 }
 
 func (s *Server) receivePlayerInput_51A960(sourcePlayer *Player, packet []byte) (int, error) {
+	return s.ReceivePlayerInputWithTrace(sourcePlayer, packet, nil)
+}
+
+// ReceivePlayerInputWithTrace uses the original decoder and accepts optional
+// Go-side IDs for controls admitted to the local host's queue.
+func (s *Server) ReceivePlayerInputWithTrace(sourcePlayer *Player, packet []byte, mark func(int, player.CtrlCode) uint64) (int, error) {
 	if len(packet) == 0 {
 		return 0, io.ErrUnexpectedEOF
 	}
@@ -352,7 +358,18 @@ func (s *Server) receivePlayerInput_51A960(sourcePlayer *Player, packet []byte) 
 	if err != nil {
 		return 0, err
 	}
-	s.Players.Control.Player(sourcePlayer.Index()).Append(controls)
+	queue := s.Players.Control.Player(sourcePlayer.Index())
+	start := queue.queuedCount
+	queue.Append(controls)
+	if mark != nil && queue.queuedCount == start+len(controls) {
+		offset := 1 // Skip the length byte in packet.
+		for i, control := range controls {
+			if id := mark(offset, control.Code); id != 0 {
+				queue.markTrace(start+i, id)
+			}
+			offset += playerInputRecordHeaderSize + control.Code.DataSize()
+		}
+	}
 	return 1 + bodyLength, nil
 }
 

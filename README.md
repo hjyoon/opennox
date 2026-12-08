@@ -30,6 +30,8 @@ Portable bundles can include the [diagnostic launchers](./scripts/portable) alon
 
 The report includes the build, OS, exit status, selected video and timing settings, and the game and process logs. The launcher prints a separate startup log if the game executable cannot be opened. For an existing installation, place `-diagnostics` before the ordinary arguments to the OpenNox executable.
 
+`input-trace.jsonl` follows mouse button edges from the platform event and input queue through control delivery. It links local host attack and movement results and inventory pickup reports to the first submitted scene after the result. On macOS, AppKit timing is included when the native and SDL event batch can be matched. Joined games record transport submission and changes to the local player animation. Times use a common monotonic clock, in microseconds, and a frame submission measures the application's presentation call.
+
 Standard runs write `logs/sessions/run-*/opennox.log` next to the executable. Each session keeps two four-MiB log segments and the five most recent completed sessions are retained. `-logs DIRECTORY` selects an explicit log directory. The diagnostics launcher enables mouse timing and reports frame intervals of 40 ms or longer. To enable the same measurements in a standard run, set this in `opennox.yml`.
 
 ```yaml

@@ -37,6 +37,7 @@ type playerControlQueue struct {
 	events      [playerControlQueueCapacity]PlayerCtrl // GAME.EXE 0081B958, stride 0xC00 per player.
 	readIndex   int                                    // GAME.EXE 0081B858, a DWORD per player.
 	queuedCount int                                    // GAME.EXE 0081B8D8, a DWORD per player.
+	traceIDs    *[playerControlQueueCapacity]uint64    // Optional Go-only metadata.
 }
 
 // Append implements the queue insertion in GAME.EXE 0051A9B4–0051A9F7.
@@ -46,7 +47,27 @@ func (queue *playerControlQueue) Append(controls []PlayerCtrl) {
 		return
 	}
 	queue.queuedCount += copy(queue.events[startIndex:], controls)
+	if queue.traceIDs != nil {
+		clear(queue.traceIDs[startIndex:queue.queuedCount])
+	}
 	queue.retainNewestDirectionalControls_51AA20()
+}
+
+func (queue *playerControlQueue) markTrace(index int, id uint64) {
+	if queue.traceIDs == nil {
+		queue.traceIDs = new([playerControlQueueCapacity]uint64)
+	}
+	queue.traceIDs[index] = id
+}
+
+// TakeTraceID transfers the current active record's diagnostic ID once.
+func (queue *playerControlQueue) TakeTraceID() uint64 {
+	if queue.traceIDs == nil {
+		return 0
+	}
+	id := queue.traceIDs[queue.readIndex]
+	queue.traceIDs[queue.readIndex] = 0
+	return id
 }
 
 // retainNewestDirectionalControls_51AA20 keeps the latest active forward, left and right inputs.

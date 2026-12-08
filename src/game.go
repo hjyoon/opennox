@@ -32,6 +32,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/internal/inputtrace"
 	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/internal/netstr"
@@ -1521,6 +1522,9 @@ func destroyGameplayWindows_473840() {
 	legacy.DismissClientGameHelp_49C7A0()
 	legacy.Nox_xxx_guiServerOptionsHide_4597E0(1)
 	legacy.ResetClientInventory_467980()
+	if trace := noxClient.mouseInputTrace; trace != nil {
+		trace.reset()
+	}
 	noxClient.GUI.DestroyAll()
 	renderGUIEnabled_59ABBC = renderGUIPreference_59ABC0
 }
@@ -1541,9 +1545,9 @@ func (s *Server) receiveHostClientPackets_4DEB50() {
 		s.playReplayFrame_4D3580(false)
 		s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
 	} else if !isDedicatedServer {
-		s.NetList.HandlePacketsA(server.HostPlayerIndex, netlist.Kind0, func(data []byte) {
+		s.NetList.HandlePacketsAWithTrace(server.HostPlayerIndex, netlist.Kind0, func(data []byte, marks []inputtrace.ControlMark) {
 			// The original parser refreshes the host's last packet frame even for an empty queue.
-			s.processClientPacket_51BAD0(server.HostPlayerIndex, data)
+			s.processClientPacketWithTrace(server.HostPlayerIndex, data, marks)
 		})
 	}
 }

@@ -124,6 +124,9 @@ func (c *Client) runClientFrame_435F80() bool {
 		legacy.Nox_xxx_cliToggleObsWindow_4357A0()
 	}
 	c.drawClientScene_436100()
+	if trace := c.mouseInputTrace; trace != nil {
+		trace.drawn = len(trace.results)
+	}
 	c.deleteOffscreenDrawables_49BB40()
 	c.deleteExpiredDrawables_49BA70()
 	c.maybeScreenshot()

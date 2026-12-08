@@ -1,9 +1,12 @@
 package netlist
 
 import (
+	"slices"
+
 	"github.com/opennox/libs/common"
 
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/inputtrace"
 )
 
 const (
@@ -170,6 +173,22 @@ func (s *List) AddToMsgListCli(ind ntype.PlayerInd, kind Kind, buf []byte) bool 
 	return true
 }
 
+// AddTracedPlayerInput queues the same wire bytes as AddToMsgListCli.
+// Only the local Go message list owns the trace marks.
+func (s *List) AddTracedPlayerInput(ind ntype.PlayerInd, buf []byte, marks []inputtrace.ControlMark) bool {
+	if !s.AddToMsgListCli(ind, Kind0, buf) {
+		return false
+	}
+	if len(buf) != 0 && len(marks) != 0 {
+		list := s.ByInd(ind, Kind0)
+		if list.inputMarks == nil {
+			list.inputMarks = make(map[*netListItem][]inputtrace.ControlMark)
+		}
+		list.inputMarks[list.last] = slices.Clone(marks)
+	}
+	return true
+}
+
 func (s *List) CopyPacketsA(ind ntype.PlayerInd, kind Kind) []byte {
 	return s.CopyPacketsAInto(ind, kind, new(PacketBuffer))
 }
@@ -177,41 +196,48 @@ func (s *List) CopyPacketsA(ind ntype.PlayerInd, kind Kind) []byte {
 // CopyPacketsAInto copies and clears the packet list using the caller's buffer.
 // The result is valid until that buffer is reused.
 func (s *List) CopyPacketsAInto(ind ntype.PlayerInd, kind Kind, dst *PacketBuffer) []byte {
-	list := s.ByInd(ind, kind)
-	defer s.ResetByInd(ind, kind)
+	data, _ := s.CopyPacketsAIntoWithTrace(ind, kind, dst)
+	return data
+}
 
-	out := dst[:0]
-	for {
-		buf := list.Get()
-		if len(buf) == 0 {
-			return out
-		} else if len(out)+len(buf) > cap(out) {
-			// TODO: is it okay that it discards data?
-			return out
-		}
-		out = append(out, buf...)
-	}
+func (s *List) CopyPacketsAIntoWithTrace(ind ntype.PlayerInd, kind Kind, dst *PacketBuffer) ([]byte, []inputtrace.ControlMark) {
+	defer s.ResetByInd(ind, kind)
+	return s.ByInd(ind, kind).drain(dst[:0])
 }
 
 func (s *List) HandlePacketsA(ind ntype.PlayerInd, kind Kind, fnc func(data []byte)) {
-	list := s.ByInd(ind, kind)
+	s.HandlePacketsAWithTrace(ind, kind, func(data []byte, _ []inputtrace.ControlMark) {
+		fnc(data)
+	})
+}
 
-	out := make([]byte, bufSize)
-	out = out[:0]
+func (s *List) HandlePacketsAWithTrace(ind ntype.PlayerInd, kind Kind, fnc func([]byte, []inputtrace.ControlMark)) {
+	out, marks := s.ByInd(ind, kind).drain(make([]byte, 0, bufSize))
+	fnc(out, marks)
+	s.ResetByInd(ind, kind)
+}
+
+func (l *MsgList) drain(out []byte) ([]byte, []inputtrace.ControlMark) {
+	var marks []inputtrace.ControlMark
 	for {
-		buf := list.Get()
+		var inputMarks []inputtrace.ControlMark
+		if l != nil && l.inputMarks != nil {
+			inputMarks = l.inputMarks[l.first]
+		}
+		buf := l.Get()
 		if len(buf) == 0 {
 			break
 		} else if len(out)+len(buf) > cap(out) {
 			// TODO: is it okay that it discards data?
 			break
 		}
+		for _, mark := range inputMarks {
+			mark.Offset += len(out)
+			marks = append(marks, mark)
+		}
 		out = append(out, buf...)
 	}
-
-	fnc(out)
-
-	s.ResetByInd(ind, kind)
+	return out, marks
 }
 
 func (s *List) CopyPacketsB(ind ntype.PlayerInd) []byte {
@@ -319,10 +345,11 @@ type netListItem struct {
 }
 
 type MsgList struct {
-	first *netListItem
-	last  *netListItem
-	count int
-	size  int
+	first      *netListItem
+	last       *netListItem
+	count      int
+	size       int
+	inputMarks map[*netListItem][]inputtrace.ControlMark
 }
 
 func (l *MsgList) Free() {
@@ -372,6 +399,9 @@ func (l *MsgList) Get() []byte {
 	}
 
 	buf := item.buf
+	if l.inputMarks != nil {
+		delete(l.inputMarks, item)
+	}
 	l.freeItem(item)
 	return buf
 }

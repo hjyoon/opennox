@@ -102,6 +102,11 @@ type textEditingExtEvent struct {
 	Start, Length             int32
 }
 
+// HasQueuedMouseButtons checks the SDL queue without pumping native events.
+func HasQueuedMouseButtons() bool {
+	return sdl.HasEvents(MOUSEBUTTONDOWN, MOUSEBUTTONUP) != 0
+}
+
 func PollEvent() any {
 	// SDL2 writes a 56-byte union. Align it for the native uint64 fields and
 	// pointers even on 32-bit Go targets.

@@ -15,6 +15,8 @@ import (
 	"runtime"
 	"runtime/debug"
 	"time"
+
+	"github.com/opennox/opennox/v1/internal/inputtrace"
 )
 
 type Settings struct {
@@ -141,7 +143,10 @@ func archiveReport(dir, base string) (string, error) {
 	defer tmp.Close()
 	archive := zip.NewWriter(tmp)
 	home, _ := os.UserHomeDir()
-	for _, name := range []string{"report.json", "settings.json", "process.log.1", "process.log", "opennox.log.1", "opennox.log"} {
+	for _, name := range []string{
+		"report.json", "settings.json", "process.log.1", "process.log", "opennox.log.1", "opennox.log",
+		inputtrace.Filename + ".1", inputtrace.Filename,
+	} {
 		data, err := os.ReadFile(filepath.Join(dir, name))
 		if os.IsNotExist(err) && name != "report.json" {
 			continue

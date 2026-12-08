@@ -11,11 +11,13 @@ import (
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
+	noxplayer "github.com/opennox/libs/player"
 	"github.com/opennox/libs/strman"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/inputtrace"
 	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -25,6 +27,10 @@ import (
 // processClientPacket_51BAD0 dispatches input from a client, the local host or
 // the replay stream. GAME.EXE PE32 file offset 0x11BAD0.
 func (s *Server) processClientPacket_51BAD0(playerIndex ntype.PlayerInd, packet []byte) bool {
+	return s.processClientPacketWithTrace(playerIndex, packet, nil)
+}
+
+func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packet []byte, marks []inputtrace.ControlMark) bool {
 	player := s.Players.ByInd(playerIndex)
 	if len(packet) == 0 {
 		if player != nil {
@@ -58,9 +64,31 @@ func (s *Server) processClientPacket_51BAD0(playerIndex ntype.PlayerInd, packet 
 	if unit == nil {
 		return true
 	}
+	streamSize := len(packet)
 	for len(packet) > 0 {
 		opcode = netmsg.Op(packet[0])
-		consumed, ok := s.onPacketOp(playerIndex, opcode, packet, player, unit)
+		var consumed int
+		var ok bool
+		if opcode == netmsg.MSG_PLAYER_INPUT && len(marks) != 0 && noxClient != nil && noxClient.mouseInputTrace != nil {
+			trace := noxClient.mouseInputTrace
+			packetStart := streamSize - len(packet)
+			n, err := s.Server.ReceivePlayerInputWithTrace(player, packet[1:], func(offset int, code noxplayer.CtrlCode) uint64 {
+				offset += packetStart + 1 // Account for the opcode.
+				for len(marks) != 0 && marks[0].Offset < offset {
+					marks = marks[1:]
+				}
+				if len(marks) == 0 || marks[0].Offset != offset {
+					return 0
+				}
+				id := marks[0].ID
+				marks = marks[1:]
+				trace.recordControl("control_host_queued", id, s.Frame(), code, "")
+				return id
+			})
+			consumed, ok = 1+n, err == nil
+		} else {
+			consumed, ok = s.onPacketOp(playerIndex, opcode, packet, player, unit)
+		}
 		if !ok {
 			netstr.Log.Printf("SERVER: ERR: op=%d (%s) [%d:???]\n%02x %x", int(opcode), opcode.String(), opcode.Len(), packet[0], packet[1:])
 			return false

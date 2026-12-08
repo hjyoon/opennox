@@ -1,7 +1,10 @@
 package input
 
 import (
+	"bytes"
+	"encoding/json"
 	"image"
+	"io"
 	"log/slog"
 	"testing"
 
@@ -11,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	seatheadless "github.com/opennox/opennox/v1/client/seat/headless"
+	"github.com/opennox/opennox/v1/internal/inputtrace"
 )
 
 type mouseWarpSeat struct {
@@ -308,6 +312,62 @@ func TestWorldAttackBurstPreservesNextTargetAndControl(t *testing.T) {
 	h.Tick()
 	require.Equal(t, item.Add(image.Pt(1, 0)), h.GetMousePos())
 	require.Equal(t, NOX_MOUSE_RIGHT_DOWN, h.GetMouseState(seat.MouseButtonRight))
+}
+
+type mouseTraceBuffer struct{ bytes.Buffer }
+
+func (*mouseTraceBuffer) Close() error { return nil }
+
+func TestMouseTraceDoesNotAttributeCoalescedClicksToControls(t *testing.T) {
+	st := seatheadless.New(image.Pt(640, 480))
+	t.Cleanup(func() { _ = st.Close() })
+	h := New(slog.Default(), st, false, 0)
+	h.SetDrawWinSize(image.Pt(640, 480))
+	out := new(mouseTraceBuffer)
+	trace := inputtrace.New(out)
+	t.Cleanup(func() {
+		if trace != nil {
+			_ = trace.Close()
+		}
+	})
+	h.SetMouseTrace(trace)
+	first, next := image.Pt(210, 260), image.Pt(280, 200)
+	for _, pos := range []image.Point{first, first, next} {
+		st.QueueInput(
+			&seat.MouseMoveEvent{Pos: pos},
+			&seat.MouseButtonEvent{Button: seat.MouseButtonLeft, Pressed: true},
+			&seat.MouseButtonEvent{Button: seat.MouseButtonLeft},
+		)
+	}
+	h.Tick()
+	require.Equal(t, uint64(1), h.MouseEdgeID(seat.MouseButtonLeft))
+	require.True(t, h.CompleteWorldLeftTap())
+	h.CoalesceWorldLeftTaps(func(pos image.Point) bool { return pos == first })
+	require.Equal(t, uint64(1), h.MouseEdgeID(seat.MouseButtonLeft))
+	h.Tick()
+	require.Equal(t, uint64(5), h.MouseEdgeID(seat.MouseButtonLeft))
+	h.SetMouseState(seat.MouseButtonLeft, 0)
+	require.Zero(t, h.MouseEdgeID(seat.MouseButtonLeft))
+	err := trace.Close()
+	trace = nil
+	require.NoError(t, err)
+
+	stages := make(map[uint64][]string)
+	records := json.NewDecoder(out)
+	for {
+		var e inputtrace.Event
+		err := records.Decode(&e)
+		if err == io.EOF {
+			break
+		}
+		require.NoError(t, err)
+		stages[e.ID] = append(stages[e.ID], e.Stage)
+	}
+	require.Equal(t, []string{"queued", "applied"}, stages[1])
+	require.Equal(t, []string{"queued", "world_release_completed"}, stages[2])
+	require.Equal(t, []string{"queued", "coalesced_world_tap"}, stages[3])
+	require.Equal(t, []string{"queued", "coalesced_world_tap"}, stages[4])
+	require.Equal(t, []string{"queued", "applied", "cursor_consumed"}, stages[5])
 }
 
 func TestWorldTapRetainsInterleavedWheelAndHeldPress(t *testing.T) {

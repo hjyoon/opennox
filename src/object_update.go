@@ -492,6 +492,8 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 				unit.NextFacingDirection = server.Dir16(event.Uint16())
 			}
 		case player.CCMoveForward, player.CCMoveBackward, player.CCMoveLeft, player.CCMoveRight:
+			id := controls.TakeTraceID()
+			result := ""
 			if legacy.PlayerCanMove_4F9BC0(unit) != 0 {
 				s.Spells.Dur.SpellDurationCancelSelected4FEE90(unit)
 				if !s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityBerserk) &&
@@ -520,14 +522,28 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 							update.MovementFlags |= 0x2
 						}
 						unit.StateFrame = s.Frame()
+						result = "movement_applied"
 					}
 				}
 			}
+			s.observeMouseControl(id, event.Code, result)
 		case player.CCAction:
+			id := controls.TakeTraceID()
+			result := ""
 			if legacy.PlayerCanAttack_4F9C40(unit) != 0 {
 				if !noxflags.HasGame(noxflags.GameModeChat) && legacy.ReleaseHeldGameBall_4F7DF0(unit) == 0 {
+					setState := nox_xxx_playerSetState_4FA020
+					if id != 0 {
+						setState = func(unit *server.Object, state server.PlayerState) bool {
+							ok := nox_xxx_playerSetState_4FA020(unit, state)
+							if ok && state == server.PlayerStateAttack {
+								result = "attack_state_accepted"
+							}
+							return ok
+						}
+					}
 					s.PlayerInputAttack4F9C70(unit, server.PlayerInputAttackRuntime4F9C70{
-						SetState: nox_xxx_playerSetState_4FA020,
+						SetState: setState,
 						BuffOff: func(unit *server.Object, buff int32) int32 {
 							return s.SpellBuffOff4FF5B0(unit, buff, server.SpellBuffOffRuntime4FF5B0{
 								ResetPlayerProtection: func(player *server.Player, flags uint32) {
@@ -541,6 +557,7 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 					nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
 				}
 			}
+			s.observeMouseControl(id, event.Code, result)
 		case player.CCJump:
 			if legacy.PlayerCanMove_4F9BC0(unit) == 0 || s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityBerserk) ||
 				s.Abils.IsAbilityEffectActive(unit, server.AbilityWarcry) {

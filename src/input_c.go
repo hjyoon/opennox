@@ -390,7 +390,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 				}
 				pickupButton := legacy.PickupMouseButton_430AF0()
 				if mouseStates[pickupButton] == legacy.PickupMouseDownCode_430B00() {
-					legacy.RequestItemPickup_46C140(target)
+					c.requestMousePickup(pickupButton, target)
 					mouseStates[pickupButton] = 0
 				}
 			}

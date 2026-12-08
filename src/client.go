@@ -68,6 +68,7 @@ type Client struct {
 	audioUpdateInProgress_6991F8  bool
 	lastAudioUpdateTicks_699200   uint64
 	frameTiming                   *frameTiming
+	mouseInputTrace               *mouseInputTrace
 	hostFramePacing               localHostFramePacing
 	joinedFrameDeadline           time.Duration
 	joinedDrawStarted             time.Duration

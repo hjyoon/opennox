@@ -22,6 +22,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/inputtrace"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -85,6 +86,7 @@ type CtrlEventHandler struct {
 	joystickBindingsBlocked_68BB00 bool
 	frameControlFlags_68C724       uint32 // Movement modifiers at 0042D754 and spell pattern completion at 0042DD0B.
 	preparedInputPackets           []byte // Complete MSG_PLAYER_INPUT envelopes. PE32 006896D0 holds the records.
+	mouseTrace                     *mouseInputTrace
 }
 
 // Reset clears the control queue indices and binding list from GAME.EXE 0042CD90.
@@ -95,6 +97,10 @@ func (c *CtrlEventHandler) Reset() {
 	c.pendingReadIndex = 0
 	c.recentControlCount = 0
 	c.historyReadIndex = 0
+	if trace := c.mouseTrace; trace != nil {
+		clear(trace.pendingControls[:])
+		trace.prepared = trace.prepared[:0]
+	}
 }
 
 func (c *CtrlEventHandler) buildPlayerControls_42D6B0(mousePosition image.Point, activeBindings *CtrlEventBinding) {
@@ -172,7 +178,7 @@ func (c *CtrlEventHandler) enqueueBoundControls_42D6B0(activeBindings *CtrlEvent
 				default:
 					newMousePress := cl.Inp.GetMouseState(seat.MouseButtonLeft) == input.NOX_MOUSE_LEFT_DOWN &&
 						slices.Contains(binding.keys, keybind.KeyLeftMouse)
-					c.enqueueControl(player.CCAction, 0, newMousePress)
+					c.queueMouseControl(player.CCAction, 0, newMousePress, c.mouseBindingEdge(binding))
 				}
 			case keybind.EventMoveForward:
 				var flags uint32
@@ -180,7 +186,7 @@ func (c *CtrlEventHandler) enqueueBoundControls_42D6B0(activeBindings *CtrlEvent
 				if c.frameControlFlags_68C724&0x8 != 0 {
 					flags |= 0x2
 				}
-				c.queueControl_42E670(player.CCMoveForward, flags)
+				c.queueMouseControl(player.CCMoveForward, flags, false, c.mouseBindingEdge(binding))
 			case keybind.EventMoveBackward, keybind.EventMoveLeft, keybind.EventMoveRight:
 				var code player.CtrlCode
 				switch event {
@@ -198,7 +204,7 @@ func (c *CtrlEventHandler) enqueueBoundControls_42D6B0(activeBindings *CtrlEvent
 				if c.frameControlFlags_68C724&0x8 != 0 {
 					flags |= 0x2
 				}
-				c.queueControl_42E670(code, flags)
+				c.queueMouseControl(code, flags, false, c.mouseBindingEdge(binding))
 			case keybind.EventJump:
 				c.queueControl_42E670(player.CCJump, 0)
 			case keybind.EventToggleInventory:
@@ -698,6 +704,9 @@ func (c *CtrlEventHandler) enqueueControl(code player.CtrlCode, data uint32, new
 			newMousePress: newMousePress,
 			PlayerCtrl:    server.PlayerCtrl{Code: code, Data: data, Active: true},
 		}
+		if trace := c.mouseTrace; trace != nil {
+			trace.pendingControls[writeIndex] = 0
+		}
 		c.pendingWriteIndex = writeIndex + 1
 		if noxflags.HasGame(noxflags.GameHost) {
 			c.pendingWriteIndex %= cap(c.pendingControls)
@@ -843,13 +852,32 @@ func writeConfigHotkeys(sect *cfg.Section) {
 func (c *CtrlEventHandler) preparePlayerInputPackets_42D510() {
 	packets := c.preparedInputPackets[:0]
 	packetStart := -1
-	appendRecord := func(event *queuedControlEvent) {
+	trace := c.mouseTrace
+	if trace != nil {
+		trace.prepared = trace.prepared[:0]
+	}
+	appendRecord := func(index int) {
+		event := &c.pendingControls[index]
+		if !event.Active {
+			if trace != nil {
+				if id := trace.pendingControls[index]; id != 0 {
+					trace.recordControl("control_suppressed", id, noxServer.Frame(), event.Code, "")
+				}
+			}
+			return
+		}
 		dataSize := event.Code.DataSize()
 		// The wire length is one byte. Split only between complete records;
 		// keep all envelopes together so the sender can enqueue them atomically.
 		if packetStart < 0 || len(packets)-packetStart-2+4+dataSize > 255 {
 			packetStart = len(packets)
 			packets = append(packets, byte(netmsg.MSG_PLAYER_INPUT), 0)
+		}
+		if trace != nil {
+			if id := trace.pendingControls[index]; id != 0 {
+				trace.prepared = append(trace.prepared, inputtrace.ControlMark{Offset: len(packets), ID: id})
+				trace.recordControl("control_encoded", id, noxServer.Frame(), event.Code, "")
+			}
 		}
 		packets = append(packets, byte(event.Code), 0, 0, 0)
 		if dataSize != 0 {
@@ -867,20 +895,13 @@ func (c *CtrlEventHandler) preparePlayerInputPackets_42D510() {
 			if event.inputTick > now+50 {
 				break
 			}
-			if !event.Active {
-				continue
-			}
-			appendRecord(event)
+			appendRecord(i)
 		}
 		// Leave the first not-yet-due event and its tail queued for a later frame.
 		c.pendingReadIndex = i
 	} else {
 		for i := 0; i < c.pendingWriteIndex; i++ {
-			event := &c.pendingControls[i]
-			if !event.Active {
-				continue
-			}
-			appendRecord(event)
+			appendRecord(i)
 		}
 	}
 	c.preparedInputPackets = packets

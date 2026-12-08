@@ -7,6 +7,8 @@ import (
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
 	noxlog "github.com/opennox/libs/log"
+
+	"github.com/opennox/opennox/v1/internal/inputtrace"
 )
 
 type Sequencer interface {
@@ -45,6 +47,26 @@ func (h *Handler) EnableMouseTiming() {
 	if source, ok := h.inp.(interface{ EnableMouseTiming() }); ok {
 		source.EnableMouseTiming()
 	}
+}
+
+// SetMouseTrace links mouse button edges to the optional diagnostics recorder.
+func (h *Handler) SetMouseTrace(trace *inputtrace.Recorder) {
+	h.m.trace = trace
+	h.EnableMouseTiming()
+	if source, ok := h.inp.(interface{ EnableNativeMouseTiming() }); ok {
+		source.EnableNativeMouseTiming()
+	}
+}
+
+// MouseEdgeID returns the current fresh, applied edge. A held button has no ID.
+func (h *Handler) MouseEdgeID(btn seat.MouseButton) uint64 {
+	if h.m.trace == nil {
+		return 0
+	}
+	if i := toMouseBtn(btn); i >= 0 {
+		return h.m.appliedEdge[i]
+	}
+	return 0
 }
 
 // NextEventSeq implements Sequencer.

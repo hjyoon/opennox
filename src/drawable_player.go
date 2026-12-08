@@ -217,6 +217,9 @@ func (c *Client) DrawPlayer(vp *noxrender.Viewport, dr *client.Drawable) int {
 		return 0
 	}
 	legacy.Nox_xxx_drawObject_4C4770_draw(vp, dr, bodyImage)
+	if trace := c.mouseInputTrace; trace != nil && int(dr.NetCode32) == legacy.ClientPlayerNetCode() {
+		trace.animationDrawn(dr.AnimationState, frameIndex, c.srv.Frame())
+	}
 	c.DrawArmorAndWeapon(vp, dr, pl, animation, frameIndex)
 	for i := range colors {
 		c.r.Data().SetMaterial(i+1, nox_color_white_2523948)

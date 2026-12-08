@@ -39,9 +39,16 @@ func (win *Window) SetTextInput(enable bool) {
 }
 
 func (win *Window) InputTick() {
+	trace := win.nativeMouseTrace
+	if trace != nil {
+		trace.begin(sdl.HasQueuedMouseButtons())
+	}
 	for {
 		switch ev := sdl.PollEvent().(type) {
 		case nil:
+			if trace != nil {
+				trace.finish()
+			}
 			// SDL has processed any window-manager state changes in this batch.
 			win.applyWindowedChanges()
 			return
@@ -195,6 +202,9 @@ func (win *Window) processMouseButtonEvent(ev *sdl.MouseButtonEvent) {
 		if age := int32(sdl.GetTicks() - ev.Timestamp); age >= 0 {
 			buttonEvent.Timestamp = now.Add(-time.Duration(age) * time.Millisecond)
 		}
+	}
+	if trace := win.nativeMouseTrace; trace != nil {
+		buttonEvent.NativeTiming = trace.sdlEvent(button, buttonEvent.Pressed)
 	}
 	win.inputEvent(&buttonEvent)
 }

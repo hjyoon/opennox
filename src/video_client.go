@@ -108,12 +108,17 @@ func (c *Client) copyPixBuffer() {
 }
 
 func (c *Client) copyGameFrame(timing *render.PresentationTiming, beforePresent func()) {
-	if timing == nil && beforePresent == nil {
+	trace := c.mouseInputTrace
+	if timing == nil && beforePresent == nil && (trace == nil || trace.drawn == 0) {
 		c.copyPixBuffer()
 		return
 	}
 	copyVideoBackBuffer(func(img *noximage.Image16) bool {
-		return c.Win.TryCopyBufferScheduled(img, timing, beforePresent)
+		ok := c.Win.TryCopyBufferScheduled(img, timing, beforePresent)
+		if ok && img != nil && trace != nil {
+			trace.frameSubmitted(c.srv.Frame())
+		}
+		return ok
 	})
 }
 

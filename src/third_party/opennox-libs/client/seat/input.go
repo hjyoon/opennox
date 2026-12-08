@@ -56,6 +56,15 @@ type MouseButtonEvent struct {
 	Pressed bool
 	// Timestamp is the seat's event time, when available for input diagnostics.
 	Timestamp time.Time
+	// NativeTiming is set only while native diagnostics are enabled.
+	NativeTiming *NativeMouseTiming
+}
+
+// NativeMouseTiming pairs one seat event with a native sample. The seat
+// resolves the association after the poll, once the entire batch is known.
+type NativeMouseTiming struct {
+	// Resolve receives zero times when the seat cannot match the event.
+	Resolve func(eventAt, dispatchAt time.Time)
 }
 
 func (e *MouseButtonEvent) isInputEvent() {}

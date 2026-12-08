@@ -11,6 +11,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/opennox/opennox/v1/internal/inputtrace"
 )
 
 func TestLogRetainsTwoSegments(t *testing.T) {
@@ -86,9 +88,11 @@ func TestReportCollectsFailedChild(t *testing.T) {
 		t.Fatalf("child exit = %d, error = %v, status = %q", code, err, status.String())
 	}
 	files := readTestReport(t, root)
-	if len(files) != 4 || !strings.Contains(files["process.log"], "early startup error") ||
+	if len(files) != 6 || !strings.Contains(files["process.log"], "early startup error") ||
 		!strings.Contains(files["process.log"], "standard output") ||
-		!strings.Contains(files["opennox.log"], "user=[redacted]") {
+		!strings.Contains(files["opennox.log"], "user=[redacted]") ||
+		!strings.Contains(files[inputtrace.Filename], `"stage":"trace_end"`) ||
+		!strings.Contains(files[inputtrace.Filename+".1"], `"stage":"queued"`) {
 		t.Fatalf("unexpected report files: %v", files)
 	}
 	for name, content := range files {
@@ -114,6 +118,19 @@ func TestDiagnosticsChildProcess(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(dir, "opennox.yml"), []byte("private-test-config"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(dir, inputtrace.Filename)
+	if err := os.WriteFile(path+".1", []byte("{\"stage\":\"queued\",\"id\":1}\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	traceFile, err := OpenLog(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	trace := inputtrace.New(traceFile)
+	trace.Record(inputtrace.Event{Stage: "applied", ID: 1})
+	if err := trace.Close(); err != nil {
 		t.Fatal(err)
 	}
 	fmt.Fprintln(os.Stdout, "standard output")

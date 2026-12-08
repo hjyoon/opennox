@@ -64,7 +64,7 @@ func sub_4BDFD0() C.int { return C.int(openServerPerformanceOptions_4BDFD0()) }
 func sub_4BE120(ptr unsafe.Pointer) C.int { return C.int(refreshServerPerformance(ptr)) }
 
 //export sub_4BE320
-func sub_4BE320(_ *nox_window, _ C.int, _, _ C.uintptr_t) C.int {
+func sub_4BE320(win *nox_window, event C.int, eventData, eventValue C.uintptr_t) C.int {
 	return 1
 }
 

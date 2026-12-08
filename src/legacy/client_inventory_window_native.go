@@ -53,7 +53,7 @@ func sub_466220(_ *C.nox_window, event C.int, senderWord, sliderValue C.uintptr_
 }
 
 //export sub_466550
-func sub_466550(_ *C.nox_window, event C.int, _, _ C.uintptr_t) C.int {
+func sub_466550(win *C.nox_window, event C.int, eventData, eventValue C.uintptr_t) C.int {
 	return C.int(handleInventoryToggle(int(event)))
 }
 

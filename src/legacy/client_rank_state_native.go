@@ -8,10 +8,12 @@ package legacy
 import "C"
 
 //export sub_46F060
-func sub_46F060(_ *C.nox_window, _ C.int, _, _ C.uintptr_t) C.int { return 0 }
+func sub_46F060(win *C.nox_window, event C.int, eventData, eventValue C.uintptr_t) C.int { return 0 }
 
 //export nox_xxx_Proc_46F070
-func nox_xxx_Proc_46F070(_ *C.nox_window, _ C.int, _, _ C.uintptr_t) C.int { return 0 }
+func nox_xxx_Proc_46F070(win *C.nox_window, event C.int, eventData, eventValue C.uintptr_t) C.int {
+	return 0
+}
 
 //export sub_46FAE0
 func sub_46FAE0() {

@@ -93,7 +93,14 @@ func showWestwoodOnline() bool {
 	draw := *login.DrawData()
 	draw.Window = root
 	draw.SetTooltip(strMan, "")
-	guest := gui.NewButtonRaw(root.GUI(), root, login.GetFlags(), pos.X, pos.Y+30, size.X, size.Y, &draw)
+	// Use the wide stock button from wolopt.wnd so Original fits on one line.
+	const guestWidth = 95
+	highlight := loadNamedImage_42F970("UIButtonXlgLit")
+	draw.SetBackgroundImage(loadNamedImage_42F970("UIButtonXlg"))
+	draw.SetDisabledImage(loadNamedImage_42F970("UIButtonXlgDis"))
+	draw.SetHighlightImage(highlight)
+	draw.SetSelectedImage(highlight)
+	guest := gui.NewButtonRaw(root.GUI(), root, login.GetFlags(), pos.X+(size.X-guestWidth)/2, pos.Y+30, guestWidth, size.Y, &draw)
 	guest.SetID(westwoodGuestLogin)
 	guest.SetLocalizedText(func() string { return noxClient.language.text("Guest Login", "게스트 로그인") })
 	st.profiles, _ = loadWestwoodProfiles(st.profilePath)

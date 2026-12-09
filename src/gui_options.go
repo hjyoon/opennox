@@ -193,7 +193,7 @@ func guiEnhanceOptions(root *gui.Window) {
 
 func (c *Client) addOptionsDisplayControls(root *gui.Window) {
 	// Keep the stock Game Window Size and Color controls in their original positions.
-	panel := c.addOptionsPanel(root, guiIDOptionsDisplayPanel, image.Rect(106, 387, 466, 420), gui.StatusEnabled, color.Transparent)
+	panel := c.addOptionsPanel(root, guiIDOptionsDisplayPanel, image.Rect(106, 387, 466, 420), gui.StatusEnabled)
 	const (
 		windowModeWidth = 104
 		windowModeGroup = 6
@@ -214,7 +214,6 @@ func (c *Client) addOptionsDisplayControls(root *gui.Window) {
 		label.DrawData().SetFont(font)
 		label.DrawData().SetTextColor(root.DrawData().TextColor())
 		label.DrawData().SetBackgroundColor(color.Transparent)
-		label.SetDraw(gui.DrawStaticTextWithTextOutline)
 
 		slider := NewHorizontalSlider(panel, opt.slider, left+8, 17, columnWidth-16, 10, opt.minimum, optionsSliderMax)
 		slider.DrawData().SetBackgroundColor(color.Transparent)
@@ -237,7 +236,6 @@ func (c *Client) addOptionsDisplayControls(root *gui.Window) {
 		button.SetLocalizedText(func() string { return c.language.text(option.english, option.korean) })
 		button.DrawData().SetFont(modeFont)
 		button.DrawData().Window = root
-		button.SetDraw(gui.DrawRadioButtonWithTextOutline)
 	}
 }
 
@@ -283,7 +281,7 @@ func (c *Client) addOptionsLanguage(root *gui.Window) {
 		})
 	}
 	// Children draw from newest to oldest, so add the backdrop last.
-	c.addOptionsPanel(root, guiIDLanguagePanel, image.Rect(left, top, left+width, top+height), 0, nox_color_black_2650656)
+	c.addOptionsPanel(root, guiIDLanguagePanel, image.Rect(left, top, left+width, top+height), 0)
 }
 
 func (c *Client) addOptionsEnglishFont(root *gui.Window) {
@@ -291,13 +289,12 @@ func (c *Client) addOptionsEnglishFont(root *gui.Window) {
 		return
 	}
 	const width = 140
-	panel := c.addOptionsPanel(root, guiIDEnglishFontPanel, image.Rect(475, 350, 475+width, 392), gui.StatusEnabled, color.Transparent)
+	panel := c.addOptionsPanel(root, guiIDEnglishFontPanel, image.Rect(475, 350, 475+width, 392), gui.StatusEnabled)
 	panel.SetHidden(!c.language.isEnglish(c.Strings().Lang()))
 	title := c.GUI.NewStaticText(panel, guiIDEnglishFontTitle, 0, 4, width, 14, true, false, "Font")
 	title.DrawData().SetFont(c.r.Fonts.FontPtrByName(noxfont.DefaultName))
 	title.DrawData().SetTextColor(root.DrawData().TextColor())
 	title.DrawData().SetBackgroundColor(color.Transparent)
-	title.SetDraw(gui.DrawStaticTextWithTextOutline)
 	for i, option := range []struct {
 		id       uint
 		label    string
@@ -313,7 +310,7 @@ func (c *Client) addOptionsEnglishFont(root *gui.Window) {
 		draw.SetStateFlags(4, option.original == c.language.originalEnglishFontLoaded)
 		button.SetDraw(func(win *gui.Window, draw *gui.WindowData) int {
 			draw.SetStateFlags(4, option.original == c.language.originalEnglishFontLoaded)
-			return gui.DrawRadioButtonWithTextOutline(win, draw)
+			return gui.RadioButtonDrawImageNative(win, draw)
 		})
 	}
 }
@@ -333,26 +330,34 @@ func (c *Client) syncOptionsEnglishFontVisibility() {
 	}
 }
 
-func (c *Client) addOptionsPanel(root *gui.Window, id uint, bounds image.Rectangle, flags gui.StatusFlags, backgroundColor color.Color) *gui.Window {
+func (c *Client) addOptionsPanel(root *gui.Window, id uint, bounds image.Rectangle, flags gui.StatusFlags) *gui.Window {
 	panel := c.GUI.NewWindowRaw(root, flags|gui.StatusNoFocus, bounds.Min.X, bounds.Min.Y, bounds.Dx(), bounds.Dy(), nil)
 	panel.SetID(id)
 	draw, free := gui.NewWindowData()
 	defer free()
 	draw.Style = gui.StyleUserWindow
-	draw.SetBackgroundColor(backgroundColor)
 	panel.CopyDrawData(draw)
 	options := root.DrawData()
-	_, _, _, alpha := backgroundColor.RGBA()
-	if frame := optionsPanelFrame(options.BackgroundImage(), options.ImagePoint(), panel.Size(), alpha == 0); frame != nil {
-		panel.SetDraw(func(win *gui.Window, _ *gui.WindowData) int {
-			c.r.DrawImage16(frame, win.GlobalPos())
-			return 1
-		})
-	}
+	frame := optionsPanelFrame(options.BackgroundImage(), options.ImagePoint(), panel.Size())
+	panel.SetDraw(func(win *gui.Window, _ *gui.WindowData) int {
+		pos := win.GlobalPos()
+		if frame != nil {
+			c.r.DrawImage16(frame, pos)
+		} else {
+			interior := optionsPanelInterior(image.Rectangle{Min: pos, Max: pos.Add(win.Size())})
+			c.r.DrawRectFilledOpaque(interior.Min.X, interior.Min.Y, interior.Dx(), interior.Dy(), nox_color_black_2650656)
+		}
+		return 1
+	})
 	return panel
 }
 
-func optionsPanelFrame(background *noxrender.Image, imageOffset, panelSize image.Point, transparentBackground bool) noxrender.Image16 {
+func optionsPanelInterior(bounds image.Rectangle) image.Rectangle {
+	// The black recess of OptionsBG's Screen Resolution frame is at (112,115)–(252,195).
+	return image.Rectangle{Min: bounds.Min.Add(image.Pt(5, 4)), Max: bounds.Max.Sub(image.Pt(5, 7))}
+}
+
+func optionsPanelFrame(background *noxrender.Image, imageOffset, panelSize image.Point) noxrender.Image16 {
 	if background == nil {
 		return nil
 	}
@@ -368,24 +373,27 @@ func optionsPanelFrame(background *noxrender.Image, imageOffset, panelSize image
 	}
 	const edge = 8
 	frame := image.NewRGBA(image.Rectangle{Max: panelSize})
+	interior := optionsPanelInterior(frame.Bounds())
+	draw.Draw(frame, interior, image.Black, image.Point{}, draw.Src)
 	srcX := [4]int{source.Min.X, source.Min.X + edge, source.Max.X - edge, source.Max.X}
 	srcY := [4]int{source.Min.Y, source.Min.Y + edge, source.Max.Y - edge, source.Max.Y}
 	dstX := [4]int{0, edge, panelSize.X - edge, panelSize.X}
 	dstY := [4]int{0, edge, panelSize.Y - edge, panelSize.Y}
 	for y := range 3 {
 		for x := range 3 {
-			if transparentBackground && x == 1 && y == 1 {
+			if x == 1 && y == 1 {
 				continue
 			}
 			src := image.Rect(srcX[x], srcY[y], srcX[x+1], srcY[y+1])
 			dst := image.Rect(dstX[x], dstY[y], dstX[x+1], dstY[y+1])
-			draw.NearestNeighbor.Scale(frame, dst, art.Image, src, draw.Src, nil)
+			draw.NearestNeighbor.Scale(frame, dst, art.Image, src, draw.Over, nil)
 		}
 	}
-	if transparentBackground {
-		// The bevel slices include a few pixels of the original black backing.
-		for i := 0; i < len(frame.Pix); i += 4 {
-			if frame.Pix[i]|frame.Pix[i+1]|frame.Pix[i+2] == 0 {
+	// Remove black from the stock crop outside the recessed area.
+	for y := range panelSize.Y {
+		for x := range panelSize.X {
+			i := frame.PixOffset(x, y)
+			if frame.Pix[i]|frame.Pix[i+1]|frame.Pix[i+2] == 0 && !image.Pt(x, y).In(interior) {
 				frame.Pix[i+3] = 0
 			}
 		}

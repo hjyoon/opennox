@@ -159,7 +159,7 @@ func radioButtonCentered(win *Window) bool {
 
 // drawRadioButtonCaption_4A88FD keeps the inline caption and its smoothing state.
 // GAME.EXE PE32 file offsets 0x0A88FD and 0x0A8AC1.
-func drawRadioButtonCaption_4A88FD(win *Window, draw *WindowData, imageMode, textOutline bool) {
+func drawRadioButtonCaption_4A88FD(win *Window, draw *WindowData, imageMode bool) {
 	r := win.GUI().Render()
 	if win.Flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
@@ -181,15 +181,8 @@ func drawRadioButtonCaption_4A88FD(win *Window, draw *WindowData, imageMode, tex
 	} else {
 		labelPosition = image.Pt(pos.X+18, pos.Y+win.SizeVal.Y/2-fontHeight/2)
 	}
-	label := image.Rectangle{Min: labelPosition, Max: labelPosition.Add(image.Pt(win.SizeVal.X, 0))}
-	if textOutline {
-		r.Data().SetTextColor(noxcolor.RGB5551Color(0, 0, 0))
-		for _, offset := range [...]image.Point{{-1, 0}, {1, 0}, {0, -1}, {0, 1}} {
-			r.DrawStringWrappedUTF16(face, text, label.Add(offset), noxrender.TextPlain)
-		}
-	}
 	r.Data().SetTextColor(noxcolor.RGBA5551(draw.TextColorVal))
-	r.DrawStringWrappedUTF16(face, text, label, noxrender.TextPlain)
+	r.DrawStringWrappedUTF16(face, text, image.Rectangle{Min: labelPosition, Max: labelPosition.Add(image.Pt(win.SizeVal.X, 0))}, noxrender.TextPlain)
 }
 
 // drawRadioButtonWithoutImage_4A8820 draws the radio box and caption.
@@ -218,21 +211,13 @@ func drawRadioButtonWithoutImage_4A8820(win *Window, draw *WindowData) int {
 			r.DrawRectFilledOpaque(box.X+1, box.Y+1, 8, 8, selectedCl)
 		}
 	}
-	drawRadioButtonCaption_4A88FD(win, draw, false, false)
+	drawRadioButtonCaption_4A88FD(win, draw, false)
 	return 1
 }
 
 // drawRadioButtonWithImage_4A8A20 draws the radio sprites and caption.
 // GAME.EXE PE32 file offset 0x0A8A20.
 func drawRadioButtonWithImage_4A8A20(win *Window, draw *WindowData) int {
-	return drawRadioButtonImage(win, draw, false)
-}
-
-func DrawRadioButtonWithTextOutline(win *Window, draw *WindowData) int {
-	return drawRadioButtonImage(win, draw, true)
-}
-
-func drawRadioButtonImage(win *Window, draw *WindowData, textOutline bool) int {
 	r := win.GUI().Render()
 	fg := r.Bag.AsImage(draw.EnImageHnd)
 	bg := r.Bag.AsImage(draw.BgImageHnd)
@@ -254,6 +239,6 @@ func drawRadioButtonImage(win *Window, draw *WindowData, textOutline bool) int {
 	} else if fg != nil {
 		r.DrawImage16(fg, pos)
 	}
-	drawRadioButtonCaption_4A88FD(win, draw, true, textOutline)
+	drawRadioButtonCaption_4A88FD(win, draw, true)
 	return 1
 }

@@ -184,14 +184,6 @@ func handleStaticTextInput_489420(_ *Window, e WindowEvent) WindowEventResp {
 // StaticTextDrawNoImage draws a plain static text frame and its label.
 // GAME.EXE 00488D00, PE32 file offset 0x088D00.
 func StaticTextDrawNoImage(win *Window, draw *WindowData) int {
-	return drawStaticTextNoImage(win, draw, false)
-}
-
-func DrawStaticTextWithTextOutline(win *Window, draw *WindowData) int {
-	return drawStaticTextNoImage(win, draw, true)
-}
-
-func drawStaticTextNoImage(win *Window, draw *WindowData, textOutline bool) int {
 	r := win.GUI().Render()
 	defer r.SetTextSmooting(false)
 	if win.GetFlags().Has(StatusSmoothText) {
@@ -224,10 +216,6 @@ func drawStaticTextNoImage(win *Window, draw *WindowData, textOutline bool) int 
 	if draw.StateFlags&0x4 != 0 {
 		glowColor = noxcolor.RGBA5551(draw.SelColorVal)
 	}
-	if textOutline {
-		glowColor = noxcolor.RGB5551Color(0, 0, 0)
-	}
-	glow := data.Glow != 0 || textOutline
 	r.Data().SetTextColor(textColor)
 	// 00488E11 passes the borrowed WCHAR buffer directly to the renderer.
 	text := alloc.String16Units(data.Text)
@@ -244,7 +232,7 @@ func drawStaticTextNoImage(win *Window, draw *WindowData, textOutline bool) int 
 				line := text[:end]
 				lineSize := r.GetStringSizeWrappedUTF16(face, line, size.X, noxrender.TextPlain)
 				linePos := pos.Add(image.Pt((size.X-lineSize.X)/2, 0))
-				drawStaticTextLabel(r, face, line, linePos, size.X, textColor, glowColor, glow)
+				drawStaticTextLabel(r, face, line, linePos, size.X, textColor, glowColor, data.Glow != 0)
 				if end == len(text) {
 					break
 				}
@@ -255,7 +243,7 @@ func drawStaticTextNoImage(win *Window, draw *WindowData, textOutline bool) int 
 		}
 		pos.X += (size.X - textSize.X) / 2
 	}
-	drawStaticTextLabel(r, face, text, pos, size.X, textColor, glowColor, glow)
+	drawStaticTextLabel(r, face, text, pos, size.X, textColor, glowColor, data.Glow != 0)
 	return 1
 }
 

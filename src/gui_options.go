@@ -215,11 +215,13 @@ func (c *Client) addOptionsDisplayControls(root *gui.Window) {
 		label.DrawData().SetTextColor(root.DrawData().TextColor())
 		label.DrawData().SetBackgroundColor(color.Transparent)
 
-		slider := NewHorizontalSlider(panel, opt.slider, left+8, 18, columnWidth-16, 12, opt.minimum, optionsSliderMax)
+		slider := NewHorizontalSlider(panel, opt.slider, left+8, 17, columnWidth-16, 10, opt.minimum, optionsSliderMax)
+		slider.DrawData().SetBackgroundColor(color.Transparent)
 		slider.DrawData().Window = root
 		// A resized thumb uses the slider's actual travel and both range endpoints.
 		slider.LastChild().SetSize(image.Pt(12, slider.Size().Y))
 	}
+	modeFont := c.r.Fonts.FontPtrByName(noxfont.DefaultName)
 	for i, option := range []struct {
 		id              uint
 		english, korean string
@@ -230,9 +232,9 @@ func (c *Client) addOptionsDisplayControls(root *gui.Window) {
 		if root.LastChild().ChildByID(option.id) != nil {
 			continue
 		}
-		button := NewRadioButton(c.GUI, panel, option.id, 2*columnWidth+4, 1+i*16, windowModeWidth-8, 16, windowModeGroup, "")
+		button := NewRadioButton(c.GUI, panel, option.id, 2*columnWidth+4, 3+i*12, windowModeWidth-8, 12, windowModeGroup, "")
 		button.SetLocalizedText(func() string { return c.language.text(option.english, option.korean) })
-		button.DrawData().SetFont(font)
+		button.DrawData().SetFont(modeFont)
 		button.DrawData().Window = root
 	}
 }
@@ -329,12 +331,12 @@ func (c *Client) syncOptionsEnglishFontVisibility() {
 }
 
 func (c *Client) addOptionsPanel(root *gui.Window, id uint, bounds image.Rectangle, flags gui.StatusFlags) *gui.Window {
-	panel := c.GUI.NewWindowRaw(root, flags|gui.StatusBorder|gui.StatusNoFocus, bounds.Min.X, bounds.Min.Y, bounds.Dx(), bounds.Dy(), nil)
+	panel := c.GUI.NewWindowRaw(root, flags|gui.StatusNoFocus, bounds.Min.X, bounds.Min.Y, bounds.Dx(), bounds.Dy(), nil)
 	panel.SetID(id)
 	panel.DrawData().Style = gui.StyleUserWindow
 	panel.DrawData().SetBackgroundColor(nox_color_black_2650656)
-	if frame := optionsPanelFrame(root.DrawData(), panel.Size()); frame != nil {
-		panel.Flags &^= gui.StatusBorder
+	options := root.DrawData()
+	if frame := optionsPanelFrame(options.BackgroundImage(), options.ImagePoint(), panel.Size()); frame != nil {
 		panel.SetDraw(func(win *gui.Window, _ *gui.WindowData) int {
 			c.r.DrawImage16(frame, win.GlobalPos())
 			return 1
@@ -343,8 +345,7 @@ func (c *Client) addOptionsPanel(root *gui.Window, id uint, bounds image.Rectang
 	return panel
 }
 
-func optionsPanelFrame(options *gui.WindowData, panelSize image.Point) noxrender.Image16 {
-	background := options.BackgroundImage()
+func optionsPanelFrame(background *noxrender.Image, imageOffset, panelSize image.Point) noxrender.Image16 {
 	if background == nil {
 		return nil
 	}
@@ -352,18 +353,18 @@ func optionsPanelFrame(options *gui.WindowData, panelSize image.Point) noxrender
 	if err != nil {
 		return nil
 	}
-	// Screen Resolution frame in the stock OptionsBG artwork.
-	source := image.Rect(106, 109, 257, 204).Sub(options.ImagePoint().Add(art.Point))
+	// Match the sprite renderer's signed origin when locating the Screen Resolution frame.
+	artOrigin := image.Pt(int(int32(art.Point.X)), int(int32(art.Point.Y)))
+	source := image.Rect(107, 111, 257, 202).Sub(imageOffset.Add(artOrigin))
 	if !source.In(art.Bounds()) {
 		return nil
 	}
-	const edge, outset = 8, 3
-	size := panelSize.Add(image.Pt(2*outset, 2*outset))
-	frame := image.NewRGBA(image.Rectangle{Max: size})
+	const edge = 8
+	frame := image.NewRGBA(image.Rectangle{Max: panelSize})
 	srcX := [4]int{source.Min.X, source.Min.X + edge, source.Max.X - edge, source.Max.X}
 	srcY := [4]int{source.Min.Y, source.Min.Y + edge, source.Max.Y - edge, source.Max.Y}
-	dstX := [4]int{0, edge, size.X - edge, size.X}
-	dstY := [4]int{0, edge, size.Y - edge, size.Y}
+	dstX := [4]int{0, edge, panelSize.X - edge, panelSize.X}
+	dstY := [4]int{0, edge, panelSize.Y - edge, panelSize.Y}
 	for y := range 3 {
 		for x := range 3 {
 			src := image.Rect(srcX[x], srcY[y], srcX[x+1], srcY[y+1])
@@ -373,7 +374,7 @@ func optionsPanelFrame(options *gui.WindowData, panelSize image.Point) noxrender
 	}
 	return noxrender.NewRawImage16(3, pcx.Encode(&pcx.Image{
 		Image:     frame,
-		ImageMeta: pcx.ImageMeta{Type: 3, Point: image.Pt(-outset, -outset)},
+		ImageMeta: pcx.ImageMeta{Type: 3},
 	}))
 }
 

@@ -7,7 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
-func (st *westwoodOnlineScreen) showLoginProgress() *gui.Window {
+func (st *westwoodOnlineScreen) showLoginProgress(checkForUpdates bool) *gui.Window {
 	// GAME.EXE 467F30 opens wolProg.wnd over the login screen's right panel.
 	win := nox_new_window_from_file("wolProg.wnd", nil)
 	if win == nil {
@@ -19,7 +19,11 @@ func (st *westwoodOnlineScreen) showLoginProgress() *gui.Window {
 		win.Destroy()
 		return nil
 	}
-	showWestwoodProgressStage(update)
+	if checkForUpdates {
+		showWestwoodProgressStage(update)
+	} else {
+		update.Hide()
+	}
 	win.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		switch ev := ev.(type) {
 		case gui.WindowFocus:

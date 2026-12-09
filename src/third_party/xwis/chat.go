@@ -53,7 +53,7 @@ type ChatSnapshot struct {
 	Messages  []ChatMessage
 }
 
-// Chat returns the channel controller for an account connection.
+// Chat returns the channel controller for a lobby connection.
 func (c *Client) Chat() *Chat { return c.chat }
 
 // SetLocale applies the country chosen in the Westwood Online locale dialog.

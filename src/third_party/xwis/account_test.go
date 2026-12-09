@@ -106,3 +106,50 @@ func TestAccountLoginHandshake(t *testing.T) {
 		})
 	}
 }
+
+func TestGuestLobbyLoginUsesProbeCredentials(t *testing.T) {
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	defer listener.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+
+	const guest = "probe1234"
+	wire := make(chan string, 1)
+	serverErr := make(chan error, 1)
+	go func() {
+		peer, err := listener.Accept()
+		if err != nil {
+			serverErr <- err
+			return
+		}
+		defer peer.Close()
+		deadline, _ := ctx.Deadline()
+		_ = peer.SetDeadline(deadline)
+		reader := bufio.NewReader(peer)
+		var lines strings.Builder
+		for range 5 {
+			line, err := reader.ReadString('\n')
+			if err != nil {
+				serverErr <- err
+				return
+			}
+			lines.WriteString(line)
+		}
+		wire <- lines.String()
+		_, err = fmt.Fprint(peer, ":wol 372 probe1234 :- Welcome, guest\r\n:wol 376 probe1234 :End of MOTD\r\n")
+		serverErr <- err
+	}()
+
+	client, err := NewGuestLobbyClient(ctx, listener.Addr().String(), guest)
+	require.NoError(t, err)
+	defer client.Close()
+	require.NoError(t, <-serverErr)
+	request := <-wire
+	require.Contains(t, request, "NICK "+guest+"\n")
+	require.Contains(t, request, "apgar "+guest+" 0\n")
+	require.NotNil(t, client.Chat())
+	require.Equal(t, []string{"Welcome, guest"}, client.MessageOfTheDay())
+	_, err = NewGuestLobbyClient(ctx, listener.Addr().String(), "TestNox")
+	require.ErrorIs(t, err, ErrLoginRejected)
+}

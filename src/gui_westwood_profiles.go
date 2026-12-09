@@ -16,7 +16,7 @@ const westwoodProfileLimit = 128
 
 type westwoodProfile struct {
 	Name  string `json:"name"`
-	Token string `json:"apgar"`
+	Token string `json:"apgar"` // Empty for a temporary guest login.
 }
 
 type westwoodProfiles struct {

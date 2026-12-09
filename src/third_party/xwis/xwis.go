@@ -166,7 +166,7 @@ func NewClientWithAddress(ctx context.Context, addr, login, pass string) (*Clien
 	return newClient(ctx, addr, login, pass, false)
 }
 
-func newClient(ctx context.Context, addr, login, pass string, account bool) (*Client, error) {
+func newClient(ctx context.Context, addr, login, pass string, lobby bool) (*Client, error) {
 	host, _, err := net.SplitHostPort(addr)
 	if err != nil {
 		return nil, err
@@ -184,11 +184,11 @@ func newClient(ctx context.Context, addr, login, pass string, account bool) (*Cl
 		stop:  make(chan struct{}),
 		done:  make(chan struct{}),
 	}
-	if account {
+	if lobby {
 		c.chat = &Chat{client: c}
 	}
 	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
-	err = c.handshake(ctx, host, pass, account)
+	err = c.handshake(ctx, host, pass, lobby)
 	stop()
 	if ctx.Err() != nil {
 		err = ctx.Err()
@@ -250,7 +250,7 @@ func (s *readStream) Close() error {
 type Client struct {
 	addr  string
 	login string
-	motd  []string // set during account login
+	motd  []string // set during lobby login
 	mu    sync.Mutex
 	c     net.Conn
 	w     *writer
@@ -392,7 +392,7 @@ func getDeadline(ctx context.Context) time.Time {
 	return deadline
 }
 
-func (c *Client) handshake(ctx context.Context, host, pass string, account bool) error {
+func (c *Client) handshake(ctx context.Context, host, pass string, lobby bool) error {
 	const (
 		versCheck = false
 		setCP     = false
@@ -445,7 +445,7 @@ func (c *Client) handshake(ctx context.Context, host, pass string, account bool)
 	defer c.c.SetReadDeadline(time.Time{})
 
 	// login itself
-	if account {
+	if lobby {
 		return c.waitForLogin()
 	}
 	if _, err := c.r.WaitFor(ctx, "376"); err != nil {

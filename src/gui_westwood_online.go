@@ -23,6 +23,7 @@ const (
 	westwoodRegister    = 1705
 	westwoodOnlineLogin = 1706
 	westwoodLoginList   = 1708
+	westwoodGuestLogin  = 1712
 	westwoodSavedMask   = "********"
 )
 
@@ -82,11 +83,19 @@ func showWestwoodOnline() bool {
 		listServers:  xwis.ListLobbyServers,
 		authenticate: authenticateWestwoodLogin,
 	}
+	login := root.ChildByID(westwoodOnlineLogin)
 	if st.name == nil || st.password == nil || st.save == nil || st.list == nil ||
-		root.ChildByID(westwoodRegister) == nil || root.ChildByID(westwoodOnlineLogin) == nil || root.ShowModal() != 0 {
+		root.ChildByID(westwoodRegister) == nil || login == nil || root.ShowModal() != 0 {
 		root.Destroy()
 		return false
 	}
+	pos, size := login.Offs(), login.Size()
+	draw := *login.DrawData()
+	draw.Window = root
+	draw.SetTooltip(strMan, "")
+	guest := gui.NewButtonRaw(root.GUI(), root, login.GetFlags(), pos.X, pos.Y+30, size.X, size.Y, &draw)
+	guest.SetID(westwoodGuestLogin)
+	guest.SetLocalizedText(func() string { return noxClient.language.text("Guest Login", "게스트 로그인") })
 	st.profiles, _ = loadWestwoodProfiles(st.profilePath)
 	westwoodScrollbar(root, st.list, 1710, 1711, 1709)
 	st.refreshLogins()
@@ -129,6 +138,8 @@ func (st *westwoodOnlineScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Wind
 			st.showRegistration()
 		case westwoodOnlineLogin:
 			st.login()
+		case westwoodGuestLogin:
+			st.loginAsGuest()
 		case westwoodSaveLogin:
 			// The checkbox toggles its bit after notifying its owner.
 			if st.save.DrawData().StateFlags&4 != 0 && st.selected.Name != "" {
@@ -214,26 +225,37 @@ func (st *westwoodOnlineScreen) login() {
 	}
 	save := st.save.DrawData().StateFlags&4 != 0
 	st.withCountry(func() {
-		st.startLogin(profile, func(result westwoodLoginResult) {
+		st.startLogin(profile, "", func(result westwoodLoginResult) {
 			st.profiles.remember(profile, save)
 			st.saveProfiles()
-			transferred := false
-			if !st.slideOut(func() {
-				transferred = true
-				if !openWestwoodLobby(profile, st.profiles, st.profilePath, result.client) {
-					closeWestwoodAccount(result.client)
-					showWestwoodOnline()
-				}
-			}) {
-				closeWestwoodAccount(result.client)
-				return
-			}
-			st.root.AddCleanup(func() {
-				if !transferred {
-					closeWestwoodAccount(result.client)
-				}
-			})
+			st.enterLobby(profile, result.client)
 		})
+	})
+}
+
+func (st *westwoodOnlineScreen) loginAsGuest() {
+	profile := westwoodProfile{Name: xwis.NewGuestLogin()}
+	st.startLogin(profile, xwis.DefaultAddress, func(result westwoodLoginResult) {
+		st.enterLobby(profile, result.client)
+	})
+}
+
+func (st *westwoodOnlineScreen) enterLobby(profile westwoodProfile, cli *xwis.Client) {
+	transferred := false
+	if !st.slideOut(func() {
+		transferred = true
+		if !openWestwoodLobby(profile, st.profiles, st.profilePath, cli) {
+			closeWestwoodAccount(cli)
+			showWestwoodOnline()
+		}
+	}) {
+		closeWestwoodAccount(cli)
+		return
+	}
+	st.root.AddCleanup(func() {
+		if !transferred {
+			closeWestwoodAccount(cli)
+		}
 	})
 }
 
@@ -253,7 +275,7 @@ func westwoodLoginErrorID(err error) strman.ID {
 	}
 }
 
-func (st *westwoodOnlineScreen) startLogin(profile westwoodProfile, done func(westwoodLoginResult)) {
+func (st *westwoodOnlineScreen) startLogin(profile westwoodProfile, address string, done func(westwoodLoginResult)) {
 	if st.attempt != nil {
 		return
 	}
@@ -284,8 +306,12 @@ func (st *westwoodOnlineScreen) startLogin(profile westwoodProfile, done func(we
 			st.message(st.root, westwoodLoginErrorID(result.err))
 		}
 	}
+	attempt.progress = st.showLoginProgress(address == "")
+	if address != "" {
+		attempt.connect(address)
+		return
+	}
 	// GAME.EXE 41D530 requests the directory before 41DBE4 opens servlist.wnd.
-	attempt.progress = st.showLoginProgress()
 	if attempt.progress == nil {
 		showLegacyProgress("WolProg.wnd:Checkingforupdates")
 	}
@@ -395,7 +421,13 @@ func requestWestwoodLogin(request func(context.Context) westwoodLoginResult) (co
 }
 
 func authenticateWestwoodLogin(ctx context.Context, addr string, profile westwoodProfile, country int, options westwoodChatOptions) westwoodLoginResult {
-	cli, err := xwis.NewAccountClientWithAddress(ctx, addr, profile.Name, profile.Token)
+	var cli *xwis.Client
+	var err error
+	if profile.Token == "" {
+		cli, err = xwis.NewGuestLobbyClient(ctx, addr, profile.Name)
+	} else {
+		cli, err = xwis.NewAccountClientWithAddress(ctx, addr, profile.Name, profile.Token)
+	}
 	if err != nil {
 		return westwoodLoginResult{err: err}
 	}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 )
 
@@ -69,7 +70,19 @@ func NewAccountClientWithAddress(ctx context.Context, addr, login, token string)
 	return newClient(ctx, addr, login, token, true)
 }
 
-// MessageOfTheDay returns the server notice received during account login.
+// NewGuestLobbyClient opens a chat session using a name from NewGuestLogin.
+func NewGuestLobbyClient(ctx context.Context, addr, login string) (*Client, error) {
+	suffix, ok := strings.CutPrefix(login, "probe")
+	if !ok || len(suffix) != 4 {
+		return nil, ErrLoginRejected
+	}
+	if _, err := strconv.ParseUint(suffix, 16, 16); err != nil {
+		return nil, ErrLoginRejected
+	}
+	return newClient(ctx, addr, login, login, true)
+}
+
+// MessageOfTheDay returns the server notice received during lobby login.
 func (c *Client) MessageOfTheDay() []string {
 	return slices.Clone(c.motd)
 }

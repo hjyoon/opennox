@@ -74,7 +74,7 @@ type Client struct {
 	joinedDrawStarted             time.Duration
 	joinedDrawDeadline            time.Time
 	joinedPresentation            joinedPresentationPacing
-	endingCreditsPresentDeadline  time.Time
+	creditsPresentDeadline        time.Time
 	pendingGameVideoMode          image.Point
 	language                      gameLanguage
 	frameCallbackActive_699144    bool // Global cleared by GAME.EXE 00430215 and 00435FE7.

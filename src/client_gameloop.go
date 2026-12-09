@@ -183,8 +183,8 @@ func (c *Client) mainloopDrawAndPresent() {
 }
 
 const (
-	endingCreditsFPS           = 240
-	endingCreditsFrameInterval = (time.Second + endingCreditsFPS - 1) / endingCreditsFPS
+	creditsFPS           = 144
+	creditsFrameInterval = (time.Second + creditsFPS - 1) / creditsFPS
 )
 
 func (c *Client) presentGameFrame() {
@@ -198,15 +198,17 @@ func (c *Client) presentGameFrame() {
 		c.frameTiming.reset()
 		timing = nil
 	}
-	if legacy.BriefingMode_450570() == legacy.BriefingModeCredits && legacy.BriefingActive_450560() != 0 {
+	menuCreditsActive := winCreditsNative != nil && c.GUI.Captured() == winCreditsNative
+	endingCreditsActive := legacy.BriefingMode_450570() == legacy.BriefingModeCredits && legacy.BriefingActive_450560() != 0
+	if menuCreditsActive || endingCreditsActive {
 		c.copyGameFrame(presentation, func() {
 			// Start each interval at submission so a late frame cannot cause a burst.
-			c.srv.WaitForDraw(time.Until(c.endingCreditsPresentDeadline))
-			c.endingCreditsPresentDeadline = time.Now().Add(endingCreditsFrameInterval)
+			c.srv.WaitForDraw(time.Until(c.creditsPresentDeadline))
+			c.creditsPresentDeadline = time.Now().Add(creditsFrameInterval)
 		})
 		return
 	}
-	c.endingCreditsPresentDeadline = time.Time{}
+	c.creditsPresentDeadline = time.Time{}
 
 	joined := &c.joinedPresentation
 	if mainloopContinue && !joined.deadline.IsZero() && c.usesJoinedFramePacing() && c.canAdvanceJoinedFrame() {

@@ -126,7 +126,7 @@ func (st *westwoodOnlineScreen) proc(_ *gui.Window, ev gui.WindowEvent) gui.Wind
 	case *WindowControlActivated:
 		switch ev.Control.ID() {
 		case westwoodRegister:
-			st.withCountry(st.showRegistration)
+			st.showRegistration()
 		case westwoodOnlineLogin:
 			st.login()
 		case westwoodSaveLogin:
@@ -214,7 +214,7 @@ func (st *westwoodOnlineScreen) login() {
 	}
 	save := st.save.DrawData().StateFlags&4 != 0
 	st.withCountry(func() {
-		st.startLogin(st.root, profile, func(result westwoodLoginResult) {
+		st.startLogin(profile, func(result westwoodLoginResult) {
 			st.profiles.remember(profile, save)
 			st.saveProfiles()
 			transferred := false
@@ -242,13 +242,24 @@ func (st *westwoodOnlineScreen) message(parent *gui.Window, id strman.ID) {
 		strMan.GetStringInFile(id, "wollogin.c"), gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
 }
 
-func (st *westwoodOnlineScreen) startLogin(parent *gui.Window, profile westwoodProfile, done func(westwoodLoginResult)) {
+func westwoodLoginErrorID(err error) strman.ID {
+	switch {
+	case errors.Is(err, xwis.ErrNicknameInUse):
+		return "Wol.c:NickInUse"
+	case errors.Is(err, xwis.ErrLoginRejected):
+		return "Wol.c:InvalidPass"
+	default:
+		return "Wol.c:Connectionerror"
+	}
+}
+
+func (st *westwoodOnlineScreen) startLogin(profile westwoodProfile, done func(westwoodLoginResult)) {
 	if st.attempt != nil {
 		return
 	}
 	attempt := &westwoodLoginAttempt{}
 	showLegacyProgress := func(id strman.ID) {
-		NewDialogWindow(parent, "", strMan.GetStringInFile(id, "wollogin.c"),
+		NewDialogWindow(st.root, "", strMan.GetStringInFile(id, "wollogin.c"),
 			gui.DialogCancelButton|gui.DialogCloseOnResponse, nil, st.cancelLogin)
 		attempt.legacyDialog = activeModalDialog_69F0A4
 	}
@@ -261,20 +272,17 @@ func (st *westwoodOnlineScreen) startLogin(parent *gui.Window, profile westwoodP
 		} else {
 			showLegacyProgress("WolProg.wnd:Connecting")
 		}
-		attempt.cancel, attempt.result = requestWestwoodLogin(st.authenticate, addr, profile, st.profiles.Country, st.profiles.Chat)
+		authenticate, country, options := st.authenticate, st.profiles.Country, st.profiles.Chat
+		attempt.cancel, attempt.result = requestWestwoodLogin(func(ctx context.Context) westwoodLoginResult {
+			return authenticate(ctx, addr, profile, country, options)
+		})
 	}
 	attempt.finish = func(result westwoodLoginResult) {
 		if result.err == nil {
 			done(result)
-		} else if errors.Is(result.err, xwis.ErrLoginRejected) {
-			st.message(parent, "Wol.c:InvalidPass")
 		} else {
-			st.message(parent, "Wol.c:Connectionerror")
+			st.message(st.root, westwoodLoginErrorID(result.err))
 		}
-	}
-	if parent != st.root {
-		attempt.connect(xwis.DefaultAddress)
-		return
 	}
 	// GAME.EXE 41D530 requests the directory before 41DBE4 opens servlist.wnd.
 	attempt.progress = st.showLoginProgress()
@@ -368,12 +376,12 @@ func (st *westwoodOnlineScreen) finishLogin(attempt *westwoodLoginAttempt, resul
 	attempt.finish(result)
 }
 
-func requestWestwoodLogin(authenticate westwoodAuthenticator, addr string, profile westwoodProfile, country int, options westwoodChatOptions) (context.CancelFunc, <-chan westwoodLoginResult) {
+func requestWestwoodLogin(request func(context.Context) westwoodLoginResult) (context.CancelFunc, <-chan westwoodLoginResult) {
 	ctx, cancel := context.WithCancel(context.Background())
 	result := make(chan westwoodLoginResult)
 	go func() {
 		attemptCtx, stop := context.WithTimeout(ctx, 12*time.Second)
-		reply := authenticate(attemptCtx, addr, profile, country, options)
+		reply := request(attemptCtx)
 		stop()
 		select {
 		case result <- reply:
@@ -444,12 +452,12 @@ func backFromWestwoodOnline() {
 	if st == nil || hasModalDialog_44A4A0() {
 		return
 	}
-	if st.attempt != nil {
-		st.cancelLogin()
+	if st.dialog != nil {
+		st.dialog.DispatchInputEvent(gui.WindowKeyPress{Key: keybind.KeyEsc, Pressed: true})
 		return
 	}
-	if st.dialog != nil {
-		st.closeAccountDialog()
+	if st.attempt != nil {
+		st.cancelLogin()
 		return
 	}
 	st.slideOut(func() {

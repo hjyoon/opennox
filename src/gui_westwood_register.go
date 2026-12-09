@@ -1,9 +1,15 @@
 package opennox
 
 import (
+	"context"
+	"errors"
 	"image"
+	"net"
 	"sort"
+	"strconv"
+	"time"
 
+	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/xwis"
 
@@ -90,80 +96,307 @@ func newWestwoodCountryDialog(close func(), choose func(int)) *gui.Window {
 	return dialog
 }
 
+const (
+	registrationOK          = 1752
+	registrationBack        = 1753
+	registrationMessagePane = 1754
+	registrationAgePane     = 1755
+	registrationAccountPane = 1756
+	registrationMonth       = 1758
+	registrationDay         = 1759
+	registrationYear        = 1760
+	registrationEmail       = 1761
+	registrationName        = 1762
+	registrationPassword    = 1763
+	registrationVerify      = 1764
+	registrationParentEmail = 1765
+	registrationNewsletter  = 1766
+	registrationShareInfo   = 1767
+	registrationMessage     = 1768
+)
+
+// Registration stages in GAME.EXE 00468649 and 004684C0.
+type westwoodRegistrationStage uint8
+
+const (
+	registrationAge westwoodRegistrationStage = iota
+	registrationAccount
+	registrationAgeError
+	registrationAccountError
+	registrationConsent
+	registrationComplete
+)
+
+type westwoodRegistration struct {
+	online           *westwoodOnlineScreen
+	window           *gui.Window
+	stage            westwoodRegistrationStage
+	needsParentEmail bool
+}
+
 func (st *westwoodOnlineScreen) showRegistration() {
-	const (
-		regOK       = 1752
-		regBack     = 1753
-		regAge      = 1755
-		regAccount  = 1756
-		regName     = 1762
-		regPassword = 1763
-		regVerify   = 1764
-	)
-	dialog := nox_new_window_from_file("wolreg.wnd", nil)
-	if dialog == nil {
+	// GAME.EXE 0044AD5E opens the right-hand registration panel at 004683B0.
+	window := newWestwoodModal("wolreg.wnd", registrationOK, registrationBack,
+		registrationMessagePane, registrationAgePane, registrationAccountPane, registrationMessage,
+		registrationEmail, registrationMonth, registrationDay, registrationYear,
+		registrationName, registrationPassword, registrationVerify, registrationParentEmail,
+		registrationNewsletter, registrationShareInfo)
+	if window == nil {
 		st.message(st.root, "Wol.c:Unknownerror")
 		return
 	}
-	name, password, verify := dialog.ChildByID(regName), dialog.ChildByID(regPassword), dialog.ChildByID(regVerify)
-	if name == nil || password == nil || verify == nil || dialog.ShowModal() != 0 || dialog.StackPush() != 0 {
-		dialog.Destroy()
-		st.message(st.root, "Wol.c:Unknownerror")
-		return
+	reg := &westwoodRegistration{online: st, window: window}
+	st.dialog = window
+	st.root.SetEnabled(false)
+	setOptionsBackEnabled_4A1BE0(0)
+
+	window.SetInputProc(reg.key)
+	window.SetMessageProc(reg.proc)
+	window.ChildByID(registrationAgePane).SetMessageProc(reg.proc)
+	window.ChildByID(registrationAccountPane).SetMessageProc(reg.proc)
+	for _, id := range []uint{registrationNewsletter, registrationShareInfo} {
+		check := window.ChildByID(id).DrawData()
+		check.SetStateFlags(4, true)
+		check.SetTooltip(strMan, noxClient.language.text(
+			"Preference for the former Westwood Online service.",
+			"이전 Westwood Online 서비스의 설정입니다."))
 	}
-	// XWIS creates a Nox nickname on first successful login. Use the stock
-	// nickname form, with no email, date-of-birth or marketing fields.
-	dialog.ChildByID(regAge).Hide()
-	dialog.ChildByID(regAccount).Show()
-	dialog.ChildByID(1766).Hide()
-	dialog.ChildByID(1767).Hide()
-	gui.SetEntryFieldValue(name, gui.EntryFieldValue(st.name))
+	for _, id := range []uint{registrationEmail, registrationMonth, registrationDay, registrationYear, registrationParentEmail} {
+		window.ChildByID(id).DrawData().SetTooltip(strMan, noxClient.language.text(
+			"Used in this form only.",
+			"이 등록 화면에서만 사용합니다."))
+	}
+	email, month := window.ChildByID(registrationEmail), window.ChildByID(registrationMonth)
+	day, year := window.ChildByID(registrationDay), window.ChildByID(registrationYear)
+	email.SetInputProc(westwoodEntryKeys(month))
+	month.SetInputProc(westwoodEntryKeys(day))
+	day.SetInputProc(westwoodEntryKeys(year))
+	year.SetInputProc(westwoodEntryKeys(email))
+	name, password := window.ChildByID(registrationName), window.ChildByID(registrationPassword)
+	verify, parent := window.ChildByID(registrationVerify), window.ChildByID(registrationParentEmail)
 	name.SetInputProc(westwoodEntryKeys(password))
 	password.SetInputProc(westwoodEntryKeys(verify))
-	verify.SetInputProc(westwoodEntryKeys(name))
-	st.dialog = dialog
-	dialog.SetInputProc(st.key)
-	dialog.SetMessageProc(func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
-		if st.attempt != nil || hasModalDialog_44A4A0() {
+	parent.SetInputProc(westwoodEntryKeys(name))
+	reg.setStage(registrationAge)
+}
+
+// GAME.EXE 004685D0 dispatches OK and Back within wolreg.wnd.
+func (reg *westwoodRegistration) proc(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	switch ev := ev.(type) {
+	case gui.WindowFocus:
+		return gui.RawEventResp(1)
+	case *WindowControlMouseEnter:
+		clientPlaySoundSpecial(sound.SoundShellSelect, 100)
+		return gui.RawEventResp(1)
+	case *WindowControlActivated:
+		if reg.online.attempt != nil || hasModalDialog_44A4A0() {
 			return nil
 		}
-		switch ev := ev.(type) {
-		case *WindowControlMouseEnter:
-			clientPlaySoundSpecial(sound.SoundShellSelect, 100)
-		case *WindowControlActivated:
-			switch ev.Control.ID() {
-			case regBack:
-				st.closeAccountDialog()
-			case regOK:
-				nick := gui.EntryFieldValue(name)
-				cleartext := gui.EntryFieldValue(password)
-				token, ok := xwis.PasswordToken(cleartext)
-				switch {
-				case !xwis.ValidLoginName(nick):
-					st.message(dialog, "Wolreg.c:ErrNoNick")
-				case !(nick[0] >= 'a' && nick[0] <= 'z' || nick[0] >= 'A' && nick[0] <= 'Z'):
-					st.message(dialog, "Wolreg.c:ErrNickFirstLetter")
-				case !ok:
-					st.message(dialog, "Wolreg.c:ErrPasswordLength")
-				case cleartext != gui.EntryFieldValue(verify):
-					st.message(dialog, "Wolreg.c:ErrPassDontMatch")
-				default:
-					profile := westwoodProfile{Name: nick, Token: token}
-					st.startLogin(dialog, profile, func(result westwoodLoginResult) {
-						closeWestwoodAccount(result.client)
-						st.closeAccountDialog()
-						st.selectLogin(profile)
-						st.save.DrawData().SetStateFlags(4, false)
-					})
-				}
-			default:
-				return nil
+		clientPlaySoundSpecial(sound.SoundShellClick, 100)
+		switch ev.Control.ID() {
+		case registrationBack:
+			reg.back()
+		case registrationOK:
+			switch reg.stage {
+			case registrationAge:
+				reg.submitAge()
+			case registrationAccount:
+				reg.submitAccount()
+			case registrationComplete:
+				reg.close()
+				reg.online.refreshLogins()
 			}
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
 		}
-		return nil
+		return gui.RawEventResp(1)
+	}
+	return nil
+}
+
+func (reg *westwoodRegistration) key(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
+	if key, ok := ev.(gui.WindowKeyPress); ok && key.Key == keybind.KeyEsc {
+		if key.Pressed && !hasModalDialog_44A4A0() {
+			clientPlaySoundSpecial(sound.SoundShellClick, 100)
+			reg.back()
+		}
+		return gui.RawEventResp(1)
+	}
+	return nil
+}
+
+func (reg *westwoodRegistration) back() {
+	if reg.online.attempt != nil {
+		reg.online.cancelLogin()
+		reg.window.SetEnabled(true)
+	}
+	switch reg.stage {
+	case registrationAge, registrationConsent:
+		reg.close()
+	case registrationAccount, registrationAgeError:
+		reg.setStage(registrationAge)
+	case registrationAccountError:
+		reg.setStage(registrationAccount)
+	}
+}
+
+func (reg *westwoodRegistration) close() {
+	reg.online.closeAccountDialog()
+	reg.online.root.SetEnabled(true)
+	setOptionsBackEnabled_4A1BE0(1)
+	setOptionsButtonEnabled_4A1A40(0)
+}
+
+func (reg *westwoodRegistration) setStage(stage westwoodRegistrationStage) {
+	reg.stage = stage
+	win := reg.window
+	win.ChildByID(registrationAgePane).SetHidden(stage != registrationAge)
+	win.ChildByID(registrationAccountPane).SetHidden(stage != registrationAccount)
+	win.ChildByID(registrationMessagePane).SetHidden(stage == registrationAge || stage == registrationAccount)
+	win.ChildByID(registrationOK).SetEnabled(stage != registrationConsent)
+	switch stage {
+	case registrationAge:
+		win.ChildByID(registrationEmail).Focus()
+	case registrationAccount:
+		name, parent := win.ChildByID(registrationName), win.ChildByID(registrationParentEmail)
+		parent.SetHidden(!reg.needsParentEmail)
+		next := name
+		if reg.needsParentEmail {
+			next = parent
+		}
+		win.ChildByID(registrationVerify).SetInputProc(westwoodEntryKeys(next))
+		name.Focus()
+	default:
+		win.Focus()
+	}
+}
+
+// GAME.EXE 00468840 displays validation and server responses in the same panel.
+func (reg *westwoodRegistration) showMessage(stage westwoodRegistrationStage, text func() string) {
+	reg.window.ChildByID(registrationMessage).SetLocalizedText(text)
+	reg.setStage(stage)
+}
+
+func westwoodRegistrationError(id strman.ID) string {
+	return strMan.GetStringInFile(id, "wolreg.c") + " " + strMan.GetStringInFile("TryAgain", "wolreg.c")
+}
+
+func westwoodRegistrationResponseID(err error) strman.ID {
+	var netError net.Error
+	switch {
+	case errors.Is(err, xwis.ErrLoginRejected):
+		return westwoodLoginErrorID(err)
+	case errors.As(err, &netError) && netError.Timeout():
+		return "Wolstate.c:Timeout"
+	default:
+		return "Wolstate.c:NetError"
+	}
+}
+
+func (reg *westwoodRegistration) submitAge() {
+	win := reg.window
+	age, fieldError := validateWestwoodBirthdate(time.Now(),
+		gui.EntryFieldValue(win.ChildByID(registrationEmail)),
+		gui.EntryFieldValue(win.ChildByID(registrationMonth)),
+		gui.EntryFieldValue(win.ChildByID(registrationDay)),
+		gui.EntryFieldValue(win.ChildByID(registrationYear)))
+	switch {
+	case fieldError != "":
+		reg.showMessage(registrationAgeError, func() string { return westwoodRegistrationError(fieldError) })
+	case age < 13:
+		// The former consent service at GAME.EXE 004687A5 has no XWIS equivalent.
+		reg.showMessage(registrationConsent, func() string {
+			return noxClient.language.text(
+				"Westwood Online's parental consent service is unavailable. Press Back to return to Login.",
+				"Westwood Online 보호자 동의 서비스를 이용할 수 없습니다. 뒤로 가기를 눌러 로그인 화면으로 돌아가세요.")
+		})
+	default:
+		reg.needsParentEmail = age < 18
+		reg.setStage(registrationAccount)
+	}
+}
+
+// GAME.EXE 00468BB0 checks the year length, email and date fields before
+// requesting an age check. XWIS only uses the nickname and password token.
+func validateWestwoodBirthdate(now time.Time, email, month, day, year string) (int, strman.ID) {
+	const invalidDate = "Wolreg.c:ErrAge"
+	if len(year) != 4 {
+		return 0, invalidDate
+	}
+	if email == "" {
+		return 0, "Wolreg.c:ErrEmail"
+	}
+	m, _ := strconv.Atoi(month)
+	d, _ := strconv.Atoi(day)
+	y, _ := strconv.Atoi(year)
+	birth := time.Date(y, time.Month(m), d, 0, 0, 0, 0, time.UTC)
+	if y < 1 || int(birth.Month()) != m || birth.Day() != d {
+		return 0, invalidDate
+	}
+	age := now.Year() - y
+	if now.Month() < birth.Month() || (now.Month() == birth.Month() && now.Day() < d) {
+		age--
+	}
+	if age < 0 {
+		return 0, invalidDate
+	}
+	return age, ""
+}
+
+// GAME.EXE 00468890 validates the fields before submitting a nickname.
+func (reg *westwoodRegistration) submitAccount() {
+	win := reg.window
+	name := gui.EntryFieldValue(win.ChildByID(registrationName))
+	password := gui.EntryFieldValue(win.ChildByID(registrationPassword))
+	token, validPassword := xwis.PasswordToken(password)
+	var fieldError strman.ID
+	switch {
+	case !xwis.ValidLoginName(name):
+		fieldError = "Wolreg.c:ErrNoNick"
+	case name[0] >= '1' && name[0] <= '9': // GAME.EXE 00468A00
+		fieldError = "Wolreg.c:ErrNickFirstLetter"
+	case !validPassword:
+		fieldError = "Wolreg.c:ErrPasswordLength"
+	case password != gui.EntryFieldValue(win.ChildByID(registrationVerify)):
+		fieldError = "Wolreg.c:ErrPassDontMatch"
+	case reg.needsParentEmail && gui.EntryFieldValue(win.ChildByID(registrationParentEmail)) == "":
+		fieldError = "Wolreg.c:ErrNeedParentsEmail"
+	}
+	if fieldError != "" {
+		reg.showMessage(registrationAccountError, func() string { return westwoodRegistrationError(fieldError) })
+		return
+	}
+	profile := westwoodProfile{Name: name, Token: token}
+	win.SetEnabled(false)
+	win.Focus()
+	cancel, result := requestWestwoodLogin(func(ctx context.Context) westwoodLoginResult {
+		// XWIS accepts a new nickname through the account login handshake.
+		client, err := xwis.NewAccountClient(ctx, profile.Name, profile.Token)
+		if client != nil {
+			_ = client.Close()
+		}
+		return westwoodLoginResult{err: err}
 	})
-	name.Focus()
+	reg.online.attempt = &westwoodLoginAttempt{
+		cancel: cancel,
+		result: result,
+		finish: func(result westwoodLoginResult) {
+			win.SetEnabled(true)
+			if result.err != nil {
+				id := westwoodRegistrationResponseID(result.err)
+				reg.showMessage(registrationAccountError, func() string {
+					return strMan.GetStringInFile(id, "wolreg.c")
+				})
+				return
+			}
+			// The original success callback at 0040DDD1 saves the login before OK.
+			reg.online.profiles.remember(profile, true)
+			reg.online.saveProfiles()
+			reg.showMessage(registrationComplete, func() string {
+				return noxClient.language.text(
+					"XWIS accepted your login name and password.",
+					"XWIS가 로그인 이름과 비밀번호를 확인했습니다.")
+			})
+		},
+	}
 }
 
 func (st *westwoodOnlineScreen) closeAccountDialog() {

@@ -3,11 +3,15 @@ package xwis
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 )
 
 var ErrLoginRejected = errors.New("XWIS rejected the login")
+
+// ErrNicknameInUse is the IRC 433 response. It also matches ErrLoginRejected.
+var ErrNicknameInUse = fmt.Errorf("%w: nickname in use", ErrLoginRejected)
 
 const passwordAlphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789./"
 
@@ -94,7 +98,9 @@ func (c *Client) waitForLogin() error {
 			return nil
 		case "422":
 			return nil
-		case "431", "432", "433", "436", "451", "464", "465", "ERROR":
+		case "433":
+			return ErrNicknameInUse
+		case "431", "432", "436", "451", "464", "465", "ERROR":
 			return ErrLoginRejected
 		case "372", "375", "377", "NOTICE":
 			if reply.Command == "372" || reply.Command == "NOTICE" {

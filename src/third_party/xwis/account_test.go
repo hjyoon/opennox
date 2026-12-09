@@ -3,6 +3,7 @@ package xwis
 import (
 	"bufio"
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"strings"
@@ -34,6 +35,7 @@ func TestAccountLoginHandshake(t *testing.T) {
 		name, reply string
 		wantMOTD    []string
 		wantError   bool
+		nickInUse   bool
 	}{
 		{
 			name: "success with XWIS welcome text",
@@ -63,6 +65,7 @@ func TestAccountLoginHandshake(t *testing.T) {
 			name:      "nick already in use",
 			reply:     ":wol 433 * TestNox :Nick in use\r\n",
 			wantError: true,
+			nickInUse: true,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -94,6 +97,7 @@ func TestAccountLoginHandshake(t *testing.T) {
 			} else {
 				require.NoError(t, err)
 			}
+			require.Equal(t, tc.nickInUse, errors.Is(err, ErrNicknameInUse))
 			require.Equal(t, tc.wantMOTD, c.MessageOfTheDay())
 			request := <-seen
 			require.Contains(t, request, "NICK TestNox\n")

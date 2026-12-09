@@ -58,6 +58,7 @@ func closeInGameOptions(skip bool) bool {
 func showInGameOptions() int32 {
 	SetCoopPaused_413A00(1)
 	inGameOptionsWindows.root.ShowModal()
+	Nox_video_setMenuOptions(inGameOptionsWindows.root)
 	syncOptionsWindowMode(inGameOptionsWindows.root)
 	GetClient().GUIAdvVideoOptsLoad()
 	id := uint(311)
@@ -258,9 +259,9 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 			} else if MusicEnabled_43DC30() == 1 {
 				game3IngameOptionsToggle(inGameOptionsWindows.audioChecks[2])
 			}
-		case 316:
+		case OptionsGammaSliderID:
 			Nox_video_setGammaSlider(int(value))
-		case 318:
+		case OptionsSensitivitySliderID:
 			GetClient().SetSensitivity(float32(math.Pow(10, float64(float32(value)/50-1))))
 		}
 	}

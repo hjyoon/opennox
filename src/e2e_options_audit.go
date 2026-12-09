@@ -44,7 +44,7 @@ func (a *optionsAudit) root() *gui.Window {
 func (a *optionsAudit) checkVideoLabelColors() {
 	root := a.root()
 	canvas := noxPixBuffer.img
-	for _, id := range []uint{320, legacy.OptionsResolutionFirstID, 331, 332} {
+	for _, id := range []uint{310, 320, legacy.OptionsResolutionFirstID, 331, 332, guiIDGammaLabel, guiIDSensitivityLabel} {
 		win := root.ChildByID(id)
 		if win == nil || win.GetFlags().IsHidden() {
 			a.check(false, fmt.Sprintf("video label %d is visible", id), "")
@@ -294,16 +294,20 @@ func (a *optionsAudit) slider(sc *e2eScenario, id uint, fraction float64) {
 		}
 		data := (*gui.SliderData)(win.WidgetData)
 		want := float64(data.Min) + fraction*float64(data.Max-data.Min)
-		a.check(math.Abs(float64(data.Value)-want) <= float64(data.Max-data.Min)/60+1,
+		tolerance := float64(data.Max-data.Min)/60 + 1
+		if (id == legacy.OptionsGammaSliderID || id == legacy.OptionsSensitivitySliderID) && (fraction == 0 || fraction == 1) {
+			tolerance = 0
+		}
+		a.check(math.Abs(float64(data.Value)-want) <= tolerance,
 			fmt.Sprintf("slider %d input", id), fmt.Sprintf("range=%d..%d value=%d want=%.2f", data.Min, data.Max, data.Value, want))
 		switch id {
-		case 316:
+		case legacy.OptionsGammaSliderID:
 			want := gammaMin + (gammaMax-gammaMin)*float32(data.Value)/100
 			a.check(math.Abs(float64(getGamma()-want)) < 0.0001, "gamma applied", fmt.Sprintf("got=%g want=%g", getGamma(), want))
 			a.check(getGammaSlider() == int(data.Value), "gamma restores slider position", fmt.Sprintf("actual=%d want=%d", getGammaSlider(), data.Value))
 			a.check(math.Abs(viper.GetFloat64(configVideoGamma)-float64(getGamma())) < 0.0001,
 				"gamma persistence value", fmt.Sprintf("yaml=%g live=%g", viper.GetFloat64(configVideoGamma), getGamma()))
-		case 318:
+		case legacy.OptionsSensitivitySliderID:
 			want := float32(math.Pow(10, float64(data.Value)/50-1))
 			a.check(math.Abs(float64(noxClient.GetSensitivity()-want)) < 0.0001,
 				"sensitivity applied", fmt.Sprintf("got=%g want=%g", noxClient.GetSensitivity(), want))
@@ -460,7 +464,30 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		})
 	}
 	sc.Screen(fmt.Sprintf("options audit resolution selection mode %d", mode))
-	for _, id := range []uint{316, 318, 351, 352, 353} {
+	for i, percent := range []int{65, 75, 85, 100} {
+		id := uint(311 + i)
+		a.click(sc, id)
+		sc.add(0, "", func() {
+			selected := true
+			for other := uint(311); other <= 314; other++ {
+				button := a.root().ChildByID(other)
+				selected = selected && optionsAuditEnabled(button) && (button.DrawData().StateFlags&4 != 0) == (other == id)
+			}
+			cut := nox_video_getCutSize()
+			var section cfg.Section
+			writeConfigLegacyMain(&section)
+			stored := sectionValueOptionsAudit(section, "VideoSize")
+			a.check(selected && cut == percent && stored == fmt.Sprint(percent), fmt.Sprintf("game window size %d%%", percent),
+				fmt.Sprintf("selected=%t live=%d saved=%q", selected, cut, stored))
+			if mode == 1 {
+				size := noxPixBuffer.img.Size()
+				want := image.Pt((size.X-percent*size.X/100)/2&^3, (size.Y-percent*size.Y/100)/2)
+				got := noxClient.Viewport().Screen.Min
+				a.check(got == want, "game window size updates the view", fmt.Sprintf("origin=%v want=%v", got, want))
+			}
+		})
+	}
+	for _, id := range []uint{legacy.OptionsGammaSliderID, legacy.OptionsSensitivitySliderID, 351, 352, 353} {
 		for _, value := range []float64{0, .5, 1, .3} {
 			a.slider(sc, id, value)
 		}

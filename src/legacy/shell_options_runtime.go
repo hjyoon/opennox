@@ -109,6 +109,9 @@ func shellMenuOptionsEvent(event int, a, b uintptr) int32 {
 const (
 	OptionsResolutionFirstID = 321 // 640 X 480 in Options.wnd.
 	OptionsResolutionLastID  = 323 // 1024 X 768 in Options.wnd.
+
+	OptionsGammaSliderID       = 316 // OpenNox extension.
+	OptionsSensitivitySliderID = 318 // OpenNox extension.
 )
 
 func isOptionsResolutionID(id int32) bool {
@@ -212,9 +215,9 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 			if (arg != 0 && MusicEnabled_43DC30() == 0) || (arg == 0 && MusicEnabled_43DC30() == 1) {
 				game3IngameOptionsToggle(optionsAudioChecks[2])
 			}
-		case 316:
+		case OptionsGammaSliderID:
 			Nox_video_setGammaSlider(int(value))
-		case 318:
+		case OptionsSensitivitySliderID:
 			GetClient().SetSensitivity(float32(math.Pow(10, float64(float32(value)/50-1))))
 		}
 	}

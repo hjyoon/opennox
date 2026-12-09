@@ -23,6 +23,9 @@ import (
 
 const (
 	guiIDOptionsRoot         = 300
+	guiIDGammaLabel          = 315
+	guiIDSensitivityLabel    = 317
+	guiIDOptionsSlidersPanel = 319
 	guiIDMenuExt             = 380
 	guiIDLanguageEnglish     = 390
 	guiIDLanguageKorean      = 391
@@ -32,6 +35,9 @@ const (
 	guiIDEnglishFontOpenNox  = 396
 	guiIDEnglishFontOriginal = 397
 	guiIDEnglishFontPanel    = 398
+
+	optionsSensitivityMin = 1
+	optionsSliderMax      = 100
 
 	configVideoWidth  = "video.size.width"
 	configVideoHeight = "video.size.height"
@@ -109,6 +115,18 @@ func nox_video_setMenuOptions(root *gui.Window) {
 	if mode.X > 0 && mode.Y > 0 {
 		storeOptionsResolution(mode)
 	}
+	if slider := root.ChildByID(legacy.OptionsGammaSliderID); slider != nil {
+		slider.DispatchWindowMessage(gui.AsWindowEvent(gui.EventSliderSetValue, uintptr(getGammaSlider()), 0))
+	}
+	if slider := root.ChildByID(legacy.OptionsSensitivitySliderID); slider != nil {
+		sensitivity := float64(noxClient.GetSensitivity())
+		if !(sensitivity > 0) {
+			sensitivity = 1
+		}
+		position := math.Round(50 * (math.Log10(sensitivity) + 1))
+		position = min(max(position, optionsSensitivityMin), optionsSliderMax)
+		slider.DispatchWindowMessage(gui.AsWindowEvent(gui.EventSliderSetValue, uintptr(position), 0))
+	}
 }
 
 func storeOptionsResolution(res image.Point) {
@@ -179,21 +197,36 @@ func guiEnhanceOptions(root *gui.Window) {
 		w.Show() // keep enabled even in-game
 	}
 
-	// hide window size selection
-	for i := uint(0); i < 5; i++ { // 310-314
-		root.ChildByID(310 + i).Hide()
-	}
-	// add gamma and sensitivity sliders instead
-	c.GUI.NewStaticText(root, 315, 112, 220, 140, 16, true, false, "").
-		SetLocalizedText(func() string { return c.language.text("Gamma", "감마") })
-	NewHorizontalSlider(root, 316, 120, 236, 120, 16, 0, 100).
-		DispatchWindowMessage(gui.AsWindowEvent(0x400A, uintptr(getGammaSlider()), 0))
-	c.GUI.NewStaticText(root, 317, 112, 258, 140, 16, true, false, "").
-		SetLocalizedText(func() string { return c.language.text("Sensitivity", "마우스 감도") })
-	NewHorizontalSlider(root, 318, 120, 274, 120, 16, 1, 100).
-		DispatchWindowMessage(gui.AsWindowEvent(0x400A, uintptr((math.Log10(float64(noxClient.GetSensitivity()))+1.0)*50), 0))
+	c.addOptionsSliders(root)
 	c.addOptionsLanguage(root)
 	c.addOptionsEnglishFont(root)
+}
+
+func (c *Client) addOptionsSliders(root *gui.Window) {
+	// The original Game Window Size controls occupy IDs 310–314 at y=220–301.
+	// Place the OpenNox sliders below the original controls and Input Config.
+	panel := c.addOptionsPanel(root, guiIDOptionsSlidersPanel, image.Rect(106, 387, 466, 420), gui.StatusEnabled)
+	columnWidth := panel.Size().X / 2
+	for i, opt := range []struct {
+		label, slider   uint
+		english, korean string
+		minimum         int
+	}{
+		{guiIDGammaLabel, legacy.OptionsGammaSliderID, "Gamma", "감마", 0},
+		{guiIDSensitivityLabel, legacy.OptionsSensitivitySliderID, "Sensitivity", "마우스 감도", optionsSensitivityMin},
+	} {
+		left := i * columnWidth
+		label := c.GUI.NewStaticText(panel, opt.label, left, 3, columnWidth, 15, true, false, "")
+		label.SetLocalizedText(func() string { return c.language.text(opt.english, opt.korean) })
+		label.DrawData().SetFont(c.r.Fonts.FontPtrByName(noxfont.LargeName))
+		label.DrawData().SetTextColor(root.DrawData().TextColor())
+		label.DrawData().SetBackgroundColor(color.Transparent)
+
+		slider := NewHorizontalSlider(panel, opt.slider, left+14, 18, columnWidth-28, 12, opt.minimum, optionsSliderMax)
+		slider.DrawData().Window = root
+		// A resized thumb uses the slider's actual travel and both range endpoints.
+		slider.LastChild().SetSize(image.Pt(12, slider.Size().Y))
+	}
 }
 
 func (c *Client) addOptionsLanguage(root *gui.Window) {

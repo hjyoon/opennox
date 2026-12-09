@@ -168,7 +168,7 @@ func TestOptionsConfigChild(t *testing.T) {
 	windowMode := []int{-3, -1, -2}[seedWindowMode]
 	seed := fmt.Sprintf("Version = 65540\nGamma = 37\nVideoSize = 83\nInputSensitivity = 1.75\nFullscreen = %d\nStretched = %d\nFXVolume = 4096\nDialogVolume = 8192\nMusicVolume = 16384\n", seedWindowMode, variant&1)
 	seed += "ConnectionType = 2\nInternetUpdateRate = 4\n"
-	for _, key := range []string{"SoftShadowEdge", "TranslucentConsole", "RenderGlow", "FadeObjects", "DrawFrontWalls", "TranslucentFrontWalls", "HighResFrontWalls", "HighResFloors", "LockHighResFloors", "TexturedFloors", "RenderGUI"} {
+	for _, key := range []string{"SoftShadowEdge", "TranslucentConsole", "RenderGlow", "FadeObjects", "DrawFrontWalls", "TranslucentFrontWalls", "HighResFrontWalls", "HighResFloors", "LockHighResFloors", "TexturedFloors", "RenderGUI", "RenderBubbles"} {
 		seed += fmt.Sprintf("%s = %d\n", key, variant&1)
 	}
 	seed += "---\nMousePickup = Right\nF9 = Jump\nF12 = ToggleInventory\nF10 + F11 = ToggleMap + MapZoomIn\n"
@@ -462,7 +462,7 @@ func TestOptionsConfigChild(t *testing.T) {
 			t.Fatalf("fresh volume %d = %d, want %d", i, got, want)
 		}
 	}
-	for _, id := range []uint{2012, 2014, 2015, 2016, 2020, 2021, 2022, 2031, 2032, 2033, 2040} {
+	for _, id := range []uint{2012, 2014, 2015, 2016, 2020, 2021, 2022, 2031, 2032, 2033, 2040, 2041} {
 		if optionsAuditVideoValue(id) != (variant&1 != 0) {
 			t.Fatalf("fresh video option %d did not round trip", id)
 		}
@@ -489,7 +489,7 @@ func TestOptionsConfigChild(t *testing.T) {
 				t.Fatalf("input Reset changed volume %d", i)
 			}
 		}
-		for _, id := range []uint{2012, 2014, 2015, 2016, 2020, 2021, 2022, 2031, 2032, 2033, 2040} {
+		for _, id := range []uint{2012, 2014, 2015, 2016, 2020, 2021, 2022, 2031, 2032, 2033, 2040, 2041} {
 			if optionsAuditVideoValue(id) != (variant&1 != 0) {
 				t.Fatalf("input Reset changed video option %d", id)
 			}

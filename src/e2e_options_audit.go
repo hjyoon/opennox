@@ -69,6 +69,30 @@ func (a *optionsAudit) checkVideoLabelColors() {
 	}
 }
 
+func (a *optionsAudit) checkAdvancedVideoLayout() {
+	root := a.root()
+	stock := root.ChildByID(2000)
+	a.check(stock != nil && stock.Offs() == image.Pt(280, 38) && stock.Size() == image.Pt(184, 315),
+		"original video options frame", fmt.Sprintf("window=%p", stock))
+	for row, id := range []uint{2010, 2012, 2014, 2015, 2016, 2017, 2020, 2021, 2022, 2031, 2032, 2033, 2041, 2040} {
+		win := root.ChildByID(id)
+		originalRow := win != nil && win.Parent() == stock && win.Offs() == image.Pt(3, 3+20*row) &&
+			win.Size() == image.Pt(184, 15) && win.DrawData().Style.Has(gui.StyleCheckBox)
+		a.check(originalRow && !win.GetFlags().IsHidden(), fmt.Sprintf("original video options row %d", id), fmt.Sprintf("row=%d", row+1))
+	}
+	auto := root.ChildByID(legacy.OptionsAutoConfigID)
+	a.check(optionsAuditEnabled(auto) && auto.Parent() == stock && auto.Offs() == image.Pt(45, 285) && auto.Size() == image.Pt(95, 20),
+		"original Auto Config placement", fmt.Sprintf("window=%p", auto))
+	directDraw := root.ChildByID(unlockSurfaceCheckboxID)
+	a.check(directDraw != nil && !directDraw.GetFlags().IsEnabled(), "DirectDraw checkbox disabled", "")
+
+	extras := root.ChildByID(guiIDOpenNoxVideoPanel)
+	for _, id := range []uint{smoothImageCheckboxID, stretchImageCheckboxID, noSoftLightCheckboxID} {
+		win := root.ChildByID(id)
+		a.check(optionsAuditEnabled(win) && win.Parent() == extras, fmt.Sprintf("OpenNox video option %d placement", id), fmt.Sprintf("window=%p", win))
+	}
+}
+
 func optionsAuditEnabled(win *gui.Window) bool {
 	for cur := win; cur != nil; cur = cur.Parent() {
 		if !cur.GetFlags().Has(gui.StatusEnabled) || cur.GetFlags().Has(gui.StatusHidden|gui.StatusDestroyed) {
@@ -120,6 +144,8 @@ func optionsAuditLegacyVideoKey(id uint) string {
 		return "TexturedFloors"
 	case 2040:
 		return "RenderGUI"
+	case 2041:
+		return "RenderBubbles"
 	default:
 		return ""
 	}
@@ -206,6 +232,8 @@ func optionsAuditVideoValue(id uint) bool {
 		return noxflags.HasEngine(noxflags.EngineNoSoftLights)
 	case 2040:
 		return renderGUIEnabled_59ABBC
+	case 2041:
+		return legacy.Get_nox_client_renderBubbles_80844() != 0
 	}
 	panic(fmt.Sprintf("unknown option %d", id))
 }
@@ -349,6 +377,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		gamePlayer = noxClient.ClientPlayerUnit()
 		a.check(root != nil && optionsAuditEnabled(root), "root available", fmt.Sprintf("window=%p state=%d", root, noxClient.GameGetStateCode()))
 		a.checkVideoLabelColors()
+		a.checkAdvancedVideoLayout()
 		e2eLog.Printf("OPTIONS AUDIT NOTE: audio validation checks requested volume and mute flags, not audible playback; mock AIL timers and buffers are inactive")
 		for id := uint(351); id <= 353; id++ {
 			win := root.ChildByID(id)
@@ -364,7 +393,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 				fmt.Sprintf("volume %d initialized", id), fmt.Sprintf("range=%d..%d value=%d timer=%d checked=%t enabled=%t", data.Min, data.Max, data.Value, vol, checked, enabled))
 		}
 	})
-	ids := []uint{2051, 2050, 2012, 2014, 2015, 2016, 2017, 2020, 2021, 2022, 2031, 2032, 2033, 2052, 2040}
+	ids := []uint{2051, 2050, 2012, 2014, 2015, 2016, 2017, 2020, 2021, 2022, 2031, 2032, 2033, 2041, 2040, 2052}
 	for _, id := range ids {
 		var before bool
 		sc.add(0, "", func() {
@@ -518,6 +547,32 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		a.click(sc, id)
 	}
 	sc.Screen(fmt.Sprintf("options audit controls mode %d", mode))
+	var extensions [3]bool
+	extensionIDs := [3]uint{smoothImageCheckboxID, stretchImageCheckboxID, noSoftLightCheckboxID}
+	a.click(sc, 311)
+	sc.add(0, "", func() {
+		for i, id := range extensionIDs {
+			extensions[i] = optionsAuditVideoValue(id)
+		}
+	})
+	a.click(sc, legacy.OptionsAutoConfigID)
+	sc.add(0, "", func() {
+		root := a.root()
+		cut := nox_video_getCutSize()
+		full := root.ChildByID(314)
+		a.check(cut == 100 && full != nil && full.DrawData().StateFlags&4 != 0,
+			"Auto Config applies the 100% game window", fmt.Sprintf("size=%d", cut))
+		for _, id := range []uint{renderBubblesCheckboxID, renderGUICheckboxID} {
+			win := root.ChildByID(id)
+			a.check(optionsAuditVideoValue(id) && win != nil && win.DrawData().StateFlags&4 != 0,
+				fmt.Sprintf("Auto Config enables option %d", id), "")
+		}
+		for i, id := range extensionIDs {
+			win := root.ChildByID(id)
+			a.check(optionsAuditVideoValue(id) == extensions[i] && win != nil && (win.DrawData().StateFlags&4 != 0) == extensions[i],
+				fmt.Sprintf("Auto Config retains OpenNox option %d", id), "")
+		}
+	})
 	a.click(sc, 341)
 	sc.Wait(100, "")
 	sc.add(0, "", func() {

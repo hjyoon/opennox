@@ -118,8 +118,9 @@ const (
 	OptionsFullscreenID      = 333 // OpenNox extension.
 	OptionsWindowedID        = 334 // OpenNox extension.
 
-	OptionsGammaSliderID       = 316 // OpenNox extension.
-	OptionsSensitivitySliderID = 318 // OpenNox extension.
+	OptionsGammaSliderID       = 316  // OpenNox extension.
+	OptionsSensitivitySliderID = 318  // OpenNox extension.
+	OptionsAutoConfigID        = 2099 // Auto Config in AdVidOpt.wnd.
 )
 
 func isOptionsResolutionID(id int32) bool {
@@ -133,10 +134,13 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 		return 1
 	case 16391:
 		id := int32(sender.ID())
-		if isOptionsResolutionID(id) || id >= 380 {
+		if isOptionsResolutionID(id) || (id >= 380 && id != OptionsAutoConfigID) {
 			return int32(Nox_gui_menu_proc_ext(int(id)))
 		}
 		switch id {
+		case OptionsAutoConfigID:
+			// GAME.EXE 004AAD73 refreshes the radios after Auto Config.
+			initShellOptionsVideo()
 		case 311:
 			Nox_video_setCutSize_4766A0(65)
 		case 312:

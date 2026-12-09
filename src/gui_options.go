@@ -35,6 +35,11 @@ const (
 	guiIDEnglishFontOpenNox  = 396
 	guiIDEnglishFontOriginal = 397
 	guiIDEnglishFontPanel    = 398
+	guiIDOpenNoxVideoPanel   = 399
+
+	optionsRightPanelLeft   = 475
+	optionsRightPanelWidth  = 140
+	optionsRightPanelHeight = 42
 
 	optionsSensitivityMin = 1
 	optionsSliderMax      = 100
@@ -244,10 +249,10 @@ func (c *Client) addOptionsLanguage(root *gui.Window) {
 		return
 	}
 	const (
-		left   = 475
-		top    = 302
-		width  = 140
-		height = 42
+		left   = optionsRightPanelLeft
+		top    = 336
+		width  = optionsRightPanelWidth
+		height = optionsRightPanelHeight
 		group  = 4
 	)
 	font := c.r.Fonts.FontPtrByName(noxfont.DefaultName)
@@ -288,8 +293,12 @@ func (c *Client) addOptionsEnglishFont(root *gui.Window) {
 	if !hasOriginalEnglishFont() {
 		return
 	}
-	const width = 140
-	panel := c.addOptionsPanel(root, guiIDEnglishFontPanel, image.Rect(475, 350, 475+width, 392), gui.StatusEnabled)
+	const (
+		left  = optionsRightPanelLeft
+		top   = 380
+		width = optionsRightPanelWidth
+	)
+	panel := c.addOptionsPanel(root, guiIDEnglishFontPanel, image.Rect(left, top, left+width, top+optionsRightPanelHeight), gui.StatusEnabled)
 	panel.SetHidden(!c.language.isEnglish(c.Strings().Lang()))
 	title := c.GUI.NewStaticText(panel, guiIDEnglishFontTitle, 0, 4, width, 14, true, false, "Font")
 	title.DrawData().SetFont(c.r.Fonts.FontPtrByName(noxfont.DefaultName))

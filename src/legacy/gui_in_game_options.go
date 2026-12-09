@@ -57,9 +57,17 @@ func closeInGameOptions(skip bool) bool {
 
 func showInGameOptions() int32 {
 	SetCoopPaused_413A00(1)
-	inGameOptionsWindows.root.ShowModal()
-	Nox_video_setMenuOptions(inGameOptionsWindows.root)
-	syncOptionsDisplayMode(inGameOptionsWindows.root)
+	root := inGameOptionsWindows.root
+	root.ShowModal()
+	syncInGameVideoOptions(root)
+	previous := GetClient().R2().TabWidth()
+	GetClient().R2().SetTabWidth(15)
+	return int32(previous)
+}
+
+func syncInGameVideoOptions(root *gui.Window) {
+	Nox_video_setMenuOptions(root)
+	syncOptionsDisplayMode(root)
 	GetClient().GUIAdvVideoOptsLoad()
 	id := uint(311)
 	cut := int32(Nox_video_getCutSize_4766D0())
@@ -71,10 +79,7 @@ func showInGameOptions() int32 {
 	case cut > 69:
 		id = 312
 	}
-	inGameOptionsWindows.root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(16392, 0, 0))
-	previous := GetClient().R2().TabWidth()
-	GetClient().R2().SetTabWidth(15)
-	return int32(previous)
+	root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(gui.EventRadioButtonSelect, 0, 0))
 }
 
 func game3IngameOptionsSlider(w *gui.Window, state unsafe.Pointer, normal, lit noxrender.ImageHandle) bool {
@@ -171,10 +176,12 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 		return 1
 	case 16391:
 		id := int32(sender.ID())
-		if isOptionsResolutionID(id) || id >= 380 {
+		if isOptionsResolutionID(id) || (id >= 380 && id != OptionsAutoConfigID) {
 			return int32(Nox_gui_menu_proc_ext(int(id)))
 		}
 		switch id {
+		case OptionsAutoConfigID:
+			syncInGameVideoOptions(inGameOptionsWindows.root)
 		case 311:
 			Nox_draw_setCutSize_476700(65, 0)
 		case 312:

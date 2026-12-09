@@ -85,7 +85,7 @@ func TestOptionsAuditLegacyVideoPersistenceScope(t *testing.T) {
 		2012: "SoftShadowEdge", 2014: "TranslucentConsole", 2015: "RenderGlow",
 		2016: "FadeObjects", 2020: "DrawFrontWalls", 2021: "TranslucentFrontWalls",
 		2022: "HighResFrontWalls", 2031: "HighResFloors", 2032: "LockHighResFloors",
-		2033: "TexturedFloors", 2040: "RenderGUI",
+		2033: "TexturedFloors", 2040: "RenderGUI", 2041: "RenderBubbles",
 	} {
 		if got := optionsAuditLegacyVideoKey(id); got != want {
 			t.Errorf("video %d: legacy key=%q, want %q", id, got, want)

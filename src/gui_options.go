@@ -304,6 +304,17 @@ func (c *Client) addOptionsEnglishFont(root *gui.Window) {
 	title.DrawData().SetFont(c.r.Fonts.FontPtrByName(noxfont.DefaultName))
 	title.DrawData().SetTextColor(root.DrawData().TextColor())
 	title.DrawData().SetBackgroundColor(color.Transparent)
+	// The Gulim caption keeps its standard face as the active catalog changes.
+	labelLanguage := c.Strings().Lang()
+	if english := c.language.english; english != nil {
+		labelLanguage = english.Lang()
+	}
+	gulimLabelFont, err := noxrender.LoadStandardSmallFont(labelLanguage)
+	if err != nil {
+		c.Log.Warn("cannot load Gulim label font", "err", err)
+	} else {
+		panel.AddCleanup(func() { _ = gulimLabelFont.Close() })
+	}
 	for i, option := range []struct {
 		id       uint
 		label    string
@@ -319,6 +330,9 @@ func (c *Client) addOptionsEnglishFont(root *gui.Window) {
 		draw.SetStateFlags(4, option.original == c.language.originalEnglishFontLoaded)
 		button.SetDraw(func(win *gui.Window, draw *gui.WindowData) int {
 			draw.SetStateFlags(4, option.original == c.language.originalEnglishFontLoaded)
+			if !option.original && gulimLabelFont != nil {
+				return gui.RadioButtonDrawImageWithFont(win, draw, gulimLabelFont)
+			}
 			return gui.RadioButtonDrawImageNative(win, draw)
 		})
 	}

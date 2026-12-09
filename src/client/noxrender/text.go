@@ -31,12 +31,14 @@ type fontFile struct {
 	handle  unsafe.Pointer // Opaque counterpart of the font pointer at PE32 catalog entry offset 8.
 }
 
+const smallFontSize = 9
+
 // GAME.EXE selects the catalog at 0059DFA0 or 0059DFE0 before loading the faces.
 var noxFontFiles = []fontFile{
 	{Name: noxfont.DefaultName, File: noxfont.DefaultFile, Size: 10},
 	{Name: noxfont.LargeName, File: noxfont.LargeFile, FileAlt: noxfont.DefaultFile, Size: 16},
 	{Name: noxfont.NumbersName, File: noxfont.NumbersFile, Size: 7},
-	{Name: noxfont.SmallName, File: noxfont.SmallFile, Size: 9},
+	{Name: noxfont.SmallName, File: noxfont.SmallFile, Size: smallFontSize},
 }
 
 type RenderFonts struct {
@@ -161,6 +163,12 @@ func (r *RenderFonts) FontPtrByName(name string) unsafe.Pointer {
 		return nil
 	}
 	return f.handle
+}
+
+// LoadStandardSmallFont loads the standard small face independently of the
+// active catalog. The caller owns the returned face.
+func LoadStandardSmallFont(language int) (font.Face, error) {
+	return loadFont(datapath.Data(noxfont.SmallFile), smallFontSize, language)
 }
 
 func loadFont(path string, pointSize, language int) (font.Face, error) {

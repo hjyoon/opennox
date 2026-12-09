@@ -6,6 +6,7 @@ import (
 
 	"github.com/opennox/libs/client/keybind"
 	noxcolor "github.com/opennox/libs/color"
+	"golang.org/x/image/font"
 
 	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -159,7 +160,7 @@ func radioButtonCentered(win *Window) bool {
 
 // drawRadioButtonCaption_4A88FD keeps the inline caption and its smoothing state.
 // GAME.EXE PE32 file offsets 0x0A88FD and 0x0A8AC1.
-func drawRadioButtonCaption_4A88FD(win *Window, draw *WindowData, imageMode bool) {
+func drawRadioButtonCaption_4A88FD(win *Window, draw *WindowData, face font.Face, imageMode bool) {
 	r := win.GUI().Render()
 	if win.Flags.Has(StatusSmoothText) {
 		r.SetTextSmooting(true)
@@ -168,7 +169,9 @@ func drawRadioButtonCaption_4A88FD(win *Window, draw *WindowData, imageMode bool
 	if draw.TextColorVal == noxcolor.Transparent32RGBA5551 {
 		return
 	}
-	face := draw.Font()
+	if face == nil {
+		face = draw.Font()
+	}
 	text := draw.text[:]
 	pos := win.GlobalPos()
 	fontHeight := r.FontHeight(face)
@@ -211,13 +214,18 @@ func drawRadioButtonWithoutImage_4A8820(win *Window, draw *WindowData) int {
 			r.DrawRectFilledOpaque(box.X+1, box.Y+1, 8, 8, selectedCl)
 		}
 	}
-	drawRadioButtonCaption_4A88FD(win, draw, false)
+	drawRadioButtonCaption_4A88FD(win, draw, nil, false)
 	return 1
 }
 
 // drawRadioButtonWithImage_4A8A20 draws the radio sprites and caption.
 // GAME.EXE PE32 file offset 0x0A8A20.
 func drawRadioButtonWithImage_4A8A20(win *Window, draw *WindowData) int {
+	return RadioButtonDrawImageWithFont(win, draw, nil)
+}
+
+// RadioButtonDrawImageWithFont uses the window's configured face when face is nil.
+func RadioButtonDrawImageWithFont(win *Window, draw *WindowData, face font.Face) int {
 	r := win.GUI().Render()
 	fg := r.Bag.AsImage(draw.EnImageHnd)
 	bg := r.Bag.AsImage(draw.BgImageHnd)
@@ -239,6 +247,6 @@ func drawRadioButtonWithImage_4A8A20(win *Window, draw *WindowData) int {
 	} else if fg != nil {
 		r.DrawImage16(fg, pos)
 	}
-	drawRadioButtonCaption_4A88FD(win, draw, true)
+	drawRadioButtonCaption_4A88FD(win, draw, face, true)
 	return 1
 }

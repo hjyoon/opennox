@@ -41,7 +41,8 @@ type LobbyServer struct {
 	Name string
 }
 
-func randomLogin() string {
+// NewGuestLogin generates a temporary XWIS login name.
+func NewGuestLogin() string {
 	return fmt.Sprintf("probe%04x", rand.IntN(0x10000))
 }
 
@@ -57,7 +58,7 @@ func ListLobbyServers(ctx context.Context) ([]LobbyServer, error) {
 	stop := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stop()
 
-	name := randomLogin()
+	name := NewGuestLogin()
 	servers, err := listLobbyServers(ctx, conn, name)
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
@@ -154,7 +155,7 @@ func NewClient(ctx context.Context, login, pass string) (*Client, error) {
 
 func NewClientWithAddress(ctx context.Context, addr, login, pass string) (*Client, error) {
 	if login == "" {
-		login = randomLogin()
+		login = NewGuestLogin()
 	}
 	if pass == "" {
 		pass = login

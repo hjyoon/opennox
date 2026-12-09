@@ -802,6 +802,10 @@ func CONNECT_OR_HOST() error {
 	popts.Info = *info
 
 	if noxflags.HasGame(noxflags.GameHost) {
+		// Put the same guest name in the host's MSG_NEW_PLAYER as in XWIS.
+		if guestLogin := noxServer.srvReg.srv.GuestLogin(); guestLogin != "" {
+			popts.WOLLoginName = guestLogin
+		}
 		if err := noxServer.syncReplayPlayerOptions_4D3860(&popts); err != nil {
 			CONNECT_RESULT_FAIL(err)
 			return fmt.Errorf("sync replay player options: %w", err)

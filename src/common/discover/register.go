@@ -46,6 +46,9 @@ func NewServerWithXWISClient(info GameInfo, account *xwis.Client) *RegServer {
 		xwis:  make(chan struct{}, 1),
 		cur:   info,
 	}
+	if account == nil {
+		s.guestLogin = xwis.NewGuestLogin()
+	}
 	s.wg.Go(func() error {
 		ticker := time.NewTicker(lobbyInterval)
 		defer ticker.Stop()
@@ -78,8 +81,18 @@ type RegServer struct {
 	ticks chan time.Time
 	xwis  chan struct{}
 
+	guestLogin string // Kept for the lifetime of the registration, including reconnects.
+
 	mu  sync.RWMutex
 	cur GameInfo
+}
+
+// GuestLogin returns the temporary username used to publish a game without an account.
+func (s *RegServer) GuestLogin() string {
+	if s == nil {
+		return ""
+	}
+	return s.guestLogin
 }
 
 func (s *RegServer) Update(info GameInfo) {
@@ -165,7 +178,7 @@ func (s *RegServer) publishXWISGame(ctx context.Context, cli *xwis.Client) error
 	if cli == nil {
 		login, cancel := context.WithTimeout(ctx, xwisPublishTimeout)
 		var err error
-		cli, err = xwis.NewClient(login, "", "")
+		cli, err = xwis.NewClient(login, s.guestLogin, "")
 		cancel()
 		if err != nil {
 			return err

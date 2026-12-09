@@ -192,36 +192,39 @@ func guiEnhanceOptions(root *gui.Window) {
 }
 
 func (c *Client) addOptionsDisplayControls(root *gui.Window) {
-	// Keep the stock Game Window Size and Color controls in their original positions.
-	panel := c.addOptionsPanel(root, guiIDOptionsDisplayPanel, image.Rect(106, 387, 466, 420), gui.StatusEnabled)
+	// OptionsBG ends at y=422 and the OptionsBackBG artwork starts at y=435.
+	bounds := image.Rect(85, 422, 555, 435)
+	if size := root.Size(); size.Y < bounds.Max.Y {
+		root.SetSize(image.Pt(size.X, bounds.Max.Y))
+	}
+	panel := c.addOptionsPanel(root, guiIDOptionsDisplayPanel, bounds, gui.StatusEnabled)
 	const (
-		windowModeWidth = 104
 		windowModeGroup = 6
+		windowModeWidth = 76
+		sliderWidth     = 72
 	)
-	columnWidth := (panel.Size().X - windowModeWidth) / 2
-	font := c.r.Fonts.FontPtrByName(noxfont.LargeName)
-	for i, opt := range []struct {
+	font := c.r.Fonts.FontPtrByName(noxfont.DefaultName)
+	for _, opt := range []struct {
 		label, slider   uint
 		english, korean string
+		x, labelWidth   int
 		minimum         int
 	}{
-		{guiIDGammaLabel, legacy.OptionsGammaSliderID, "Gamma", "감마", 0},
-		{guiIDSensitivityLabel, legacy.OptionsSensitivitySliderID, "Sensitivity", "마우스 감도", optionsSensitivityMin},
+		{guiIDGammaLabel, legacy.OptionsGammaSliderID, "Gamma", "감마", 8, 49, 0},
+		{guiIDSensitivityLabel, legacy.OptionsSensitivitySliderID, "Sensitivity", "마우스 감도", 140, 85, optionsSensitivityMin},
 	} {
-		left := i * columnWidth
-		label := c.GUI.NewStaticText(panel, opt.label, left, 3, columnWidth, 15, true, false, "")
+		label := c.GUI.NewStaticText(panel, opt.label, opt.x, 0, opt.labelWidth, panel.Size().Y, true, false, "")
 		label.SetLocalizedText(func() string { return c.language.text(opt.english, opt.korean) })
 		label.DrawData().SetFont(font)
 		label.DrawData().SetTextColor(root.DrawData().TextColor())
 		label.DrawData().SetBackgroundColor(color.Transparent)
 
-		slider := NewHorizontalSlider(panel, opt.slider, left+8, 17, columnWidth-16, 10, opt.minimum, optionsSliderMax)
+		slider := NewHorizontalSlider(panel, opt.slider, opt.x+opt.labelWidth+2, 2, sliderWidth, 9, opt.minimum, optionsSliderMax)
 		slider.DrawData().SetBackgroundColor(color.Transparent)
 		slider.DrawData().Window = root
 		// A resized thumb uses the slider's actual travel and both range endpoints.
 		slider.LastChild().SetSize(image.Pt(12, slider.Size().Y))
 	}
-	modeFont := c.r.Fonts.FontPtrByName(noxfont.DefaultName)
 	for i, option := range []struct {
 		id              uint
 		english, korean string
@@ -232,9 +235,9 @@ func (c *Client) addOptionsDisplayControls(root *gui.Window) {
 		if root.LastChild().ChildByID(option.id) != nil {
 			continue
 		}
-		button := NewRadioButton(c.GUI, panel, option.id, 2*columnWidth+4, 3+i*12, windowModeWidth-8, 12, windowModeGroup, "")
+		button := NewRadioButton(c.GUI, panel, option.id, 310+i*windowModeWidth, 1, windowModeWidth, 11, windowModeGroup, "")
 		button.SetLocalizedText(func() string { return c.language.text(option.english, option.korean) })
-		button.DrawData().SetFont(modeFont)
+		button.DrawData().SetFont(font)
 		button.DrawData().Window = root
 	}
 }
@@ -288,13 +291,15 @@ func (c *Client) addOptionsEnglishFont(root *gui.Window) {
 	if !hasOriginalEnglishFont() {
 		return
 	}
-	const width = 140
-	panel := c.addOptionsPanel(root, guiIDEnglishFontPanel, image.Rect(475, 350, 475+width, 392), gui.StatusEnabled)
+	// Leave the right-hand trim and the bottom rail of OptionsBG visible.
+	bounds := image.Rect(480, 350, 615, 386)
+	panel := c.addOptionsPanel(root, guiIDEnglishFontPanel, bounds, gui.StatusEnabled)
 	panel.SetHidden(!c.language.isEnglish(c.Strings().Lang()))
-	title := c.GUI.NewStaticText(panel, guiIDEnglishFontTitle, 0, 4, width, 14, true, false, "Font")
+	title := c.GUI.NewStaticText(panel, guiIDEnglishFontTitle, 0, 2, bounds.Dx(), 14, true, false, "Font")
 	title.DrawData().SetFont(c.r.Fonts.FontPtrByName(noxfont.DefaultName))
 	title.DrawData().SetTextColor(root.DrawData().TextColor())
 	title.DrawData().SetBackgroundColor(color.Transparent)
+	buttonWidth := (bounds.Dx() - 8) / 2
 	for i, option := range []struct {
 		id       uint
 		label    string
@@ -303,7 +308,7 @@ func (c *Client) addOptionsEnglishFont(root *gui.Window) {
 		{guiIDEnglishFontOriginal, "Original", true},
 		{guiIDEnglishFontOpenNox, "Gulim", false},
 	} {
-		button := NewRadioButton(c.GUI, panel, option.id, 4+i*width/2, 22, width/2-4, 16, 5, option.label)
+		button := NewRadioButton(c.GUI, panel, option.id, 4+i*buttonWidth, 16, buttonWidth, 16, 5, option.label)
 		draw := button.DrawData()
 		draw.Window = root // Share the Options activation handler with the Language controls.
 		draw.SetFont(c.r.Fonts.FontPtrByName(noxfont.SmallName))
@@ -364,7 +369,8 @@ func optionsPanelFrame(background *noxrender.Image, imageOffset, panelSize image
 	srcX := [4]int{source.Min.X, source.Min.X + edge, source.Max.X - edge, source.Max.X}
 	srcY := [4]int{source.Min.Y, source.Min.Y + edge, source.Max.Y - edge, source.Max.Y}
 	dstX := [4]int{0, edge, panelSize.X - edge, panelSize.X}
-	dstY := [4]int{0, edge, panelSize.Y - edge, panelSize.Y}
+	verticalEdge := min(edge, panelSize.Y/4)
+	dstY := [4]int{0, verticalEdge, panelSize.Y - verticalEdge, panelSize.Y}
 	for y := range 3 {
 		for x := range 3 {
 			src := image.Rect(srcX[x], srcY[y], srcX[x+1], srcY[y+1])

@@ -28,7 +28,7 @@ func TestOptionsPanelFrameFitsItsWindow(t *testing.T) {
 	}))
 	t.Cleanup(background.Free)
 
-	for _, size := range []image.Point{{360, 33}, {140, 42}} {
+	for _, size := range []image.Point{{470, 13}, {135, 36}, {140, 42}} {
 		sprite := optionsPanelFrame(background, imageOffset, size)
 		if sprite == nil {
 			t.Fatalf("missing Options frame for %v", size)

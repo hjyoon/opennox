@@ -136,7 +136,7 @@ var legacyWords = struct {
 	nox_server_sendMotd_108752          legacyUint32
 	lobbyServerResultCount_69B584       legacyUint32
 	lightningMaxSubdivisions_5B2828     legacyUint32
-	nox_xxx_normalWndBits_587000_172880 legacyUint32
+	optionsRequestedDisplayDepth_5B1350 legacyUint32 // GAME.EXE 004AAC82 and 004AAC91 store the requested color depth.
 	nextMapPolygonVertexIndex_595BC4    legacyUint32 // GAME.EXE 00420D34 advances the vertex allocation limit.
 	summonCommandPopupWidth_5B4084      legacyUint32 // GAME.EXE 004C25D7 stores the padded width of the longest command label.
 	doubleOneBits_583978                legacyUint64
@@ -155,7 +155,7 @@ var legacyWords = struct {
 	nox_server_sanctuaryHelp_54276:      0x1,
 	nox_server_sendMotd_108752:          0x1,
 	lightningMaxSubdivisions_5B2828:     0x8,
-	nox_xxx_normalWndBits_587000_172880: 0x8,
+	optionsRequestedDisplayDepth_5B1350: 0x8,
 	nextMapPolygonVertexIndex_595BC4:    0x1,
 	summonCommandPopupWidth_5B4084:      0x32,
 	doubleOneBits_583978:                0x3ff0000000000000,

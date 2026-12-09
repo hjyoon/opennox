@@ -60,17 +60,21 @@ func OptionsReturnNull4AA6B0(_ *gui.Window) {}
 
 func OptionsInitVideo4AA6B0() { initShellOptionsVideo() }
 
-func syncOptionsWindowMode(root *gui.Window) {
-	id, alternate := uint(331), uint(334)
+func syncOptionsDisplayMode(root *gui.Window) {
+	// GAME.EXE 004AAAE1 and 004ADDB5 select the current color depth.
+	// GAME.EXE 004AAB18 checks 8-bit availability. The Go renderer uses 16-bit pixels.
+	legacyWords.optionsRequestedDisplayDepth_5B1350 = 16
+	if button := root.ChildByID(OptionsColor8BitID); button != nil {
+		button.DrawData().SetStateFlags(4, false)
+		button.SetEnabled(false)
+	}
+	root.ChildByID(OptionsColor16BitID).DispatchWindowMessage(gui.AsWindowEvent(gui.EventRadioButtonSelect, 0, 0))
+
+	id := uint(OptionsWindowedID)
 	if Nox_video_getFullScreen() != 0 {
-		id, alternate = 332, 333
+		id = OptionsFullscreenID
 	}
-	win := root.ChildByID(id)
-	if win == nil {
-		win = root.ChildByID(alternate)
-	}
-	// Display the current mode using the radio's silent selection event.
-	win.DispatchWindowMessage(gui.AsWindowEvent(16392, 0, 0))
+	root.ChildByID(id).DispatchWindowMessage(gui.AsWindowEvent(gui.EventRadioButtonSelect, 0, 0))
 }
 
 func initShellOptionsVideo() uintptr {
@@ -78,7 +82,7 @@ func initShellOptionsVideo() uintptr {
 		return 0
 	}
 	Nox_video_setMenuOptions(shellOptionsRoot_7141AC)
-	syncOptionsWindowMode(shellOptionsRoot_7141AC)
+	syncOptionsDisplayMode(shellOptionsRoot_7141AC)
 	cut := int32(Nox_video_getCutSize_4766D0())
 	*memmap.PtrUint32(0x587000, 172884) = uint32(cut)
 	var id uint
@@ -109,6 +113,10 @@ func shellMenuOptionsEvent(event int, a, b uintptr) int32 {
 const (
 	OptionsResolutionFirstID = 321 // 640 X 480 in Options.wnd.
 	OptionsResolutionLastID  = 323 // 1024 X 768 in Options.wnd.
+	OptionsColor8BitID       = 331 // 8 Bit Color in Options.wnd.
+	OptionsColor16BitID      = 332 // 16 Bit Color in Options.wnd.
+	OptionsFullscreenID      = 333 // OpenNox extension.
+	OptionsWindowedID        = 334 // OpenNox extension.
 
 	OptionsGammaSliderID       = 316 // OpenNox extension.
 	OptionsSensitivitySliderID = 318 // OpenNox extension.
@@ -137,15 +145,9 @@ func handleShellMenuOptions(event int, sender *gui.Window, arg uintptr) int32 {
 			Nox_video_setCutSize_4766A0(85)
 		case 314:
 			Nox_video_setCutSize_4766A0(100)
-		case 332:
-			legacyWords.nox_xxx_normalWndBits_587000_172880 = 16
+		case OptionsFullscreenID:
 			Nox_video_setFullScreen(1)
-		case 333:
-			Nox_video_setFullScreen(1)
-		case 331:
-			legacyWords.nox_xxx_normalWndBits_587000_172880 = 8
-			Nox_video_setFullScreen(0)
-		case 334:
+		case OptionsWindowedID:
 			Nox_video_setFullScreen(0)
 		case 341:
 			StartOptionsMenuSlideOut_4AA9C0()

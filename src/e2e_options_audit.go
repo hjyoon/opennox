@@ -44,7 +44,10 @@ func (a *optionsAudit) root() *gui.Window {
 func (a *optionsAudit) checkVideoLabelColors() {
 	root := a.root()
 	canvas := noxPixBuffer.img
-	for _, id := range []uint{310, 320, legacy.OptionsResolutionFirstID, 331, 332, guiIDGammaLabel, guiIDSensitivityLabel} {
+	for _, id := range []uint{
+		310, 320, legacy.OptionsResolutionFirstID, legacy.OptionsColor8BitID, legacy.OptionsColor16BitID,
+		guiIDGammaLabel, guiIDSensitivityLabel, legacy.OptionsWindowedID, legacy.OptionsFullscreenID,
+	} {
 		win := root.ChildByID(id)
 		if win == nil || win.GetFlags().IsHidden() {
 			a.check(false, fmt.Sprintf("video label %d is visible", id), "")
@@ -429,16 +432,25 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		writeConfigLegacyMain(&section)
 		savedWindowMode = sectionValueOptionsAudit(section, "Fullscreen")
 	})
-	for _, id := range []uint{331, 332, 331} {
+	for _, fullscreen := range []bool{false, true, false} {
+		id, peerID := uint(legacy.OptionsWindowedID), uint(legacy.OptionsFullscreenID)
+		if fullscreen {
+			id, peerID = peerID, id
+		}
 		a.click(sc, id)
 		sc.add(0, "", func() {
-			want := int(id - 331)
+			want := bool2int(fullscreen)
 			win := a.root().ChildByID(id)
-			peer := a.root().ChildByID(331 + 332 - id)
+			peer := a.root().ChildByID(peerID)
 			selected := optionsAuditEnabled(win) && win.DrawData().StateFlags&4 != 0
 			exclusive := optionsAuditEnabled(peer) && peer.DrawData().StateFlags&4 == 0
 			a.check(nox_video_getFullScreen() == want && selected && exclusive, fmt.Sprintf("window mode %d", id),
 				fmt.Sprintf("got=%d want=%d selected=%t exclusive=%t", nox_video_getFullScreen(), want, selected, exclusive))
+			color8 := a.root().ChildByID(legacy.OptionsColor8BitID)
+			color16 := a.root().ChildByID(legacy.OptionsColor16BitID)
+			a.check(color8 != nil && !color8.GetFlags().IsHidden() && !color8.GetFlags().IsEnabled() &&
+				color8.DrawData().StateFlags&4 == 0 && optionsAuditEnabled(color16) && color16.DrawData().StateFlags&4 != 0,
+				"window mode keeps the available 16-bit color depth selected", fmt.Sprintf("mode=%d", want))
 			lastResolutionID := uint(legacy.OptionsResolutionLastID)
 			resolution := a.root().ChildByID(lastResolutionID)
 			a.check(resolution != nil && resolution.DrawData().StateFlags&4 != 0, "window mode preserves resolution selection", fmt.Sprintf("mode=%d resolution=%d", want, lastResolutionID))
@@ -450,16 +462,16 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 		})
 	}
 	if mode == 1 {
-		a.click(sc, 332)
+		a.click(sc, legacy.OptionsFullscreenID)
 		a.click(sc, legacy.OptionsResolutionFirstID)
 		sc.add(0, "audit live fullscreen resolution", func() {
 			a.check(noxClient.Win.IsFullScreen(), "fullscreen stays active during resolution change", "")
 			a.gameResolution(originalResolutionOptions[0], gamePlayer, legacy.OptionsResolutionFirstID)
 		})
-		a.click(sc, 331)
+		a.click(sc, legacy.OptionsWindowedID)
 		sc.add(0, "audit live return to windowed mode", func() {
 			a.check(!noxClient.Win.IsFullScreen(), "return to windowed after fullscreen resolution", "")
-			a.gameResolution(originalResolutionOptions[0], gamePlayer, 331)
+			a.gameResolution(originalResolutionOptions[0], gamePlayer, legacy.OptionsWindowedID)
 			a.checkVideoLabelColors()
 		})
 	}

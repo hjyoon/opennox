@@ -25,7 +25,7 @@ const (
 	guiIDOptionsRoot         = 300
 	guiIDGammaLabel          = 315
 	guiIDSensitivityLabel    = 317
-	guiIDOptionsSlidersPanel = 319
+	guiIDOptionsDisplayPanel = 319
 	guiIDMenuExt             = 380
 	guiIDLanguageEnglish     = 390
 	guiIDLanguageKorean      = 391
@@ -186,27 +186,20 @@ func guiParseHook(name string, win *gui.Window) {
 
 func guiEnhanceOptions(root *gui.Window) {
 	c := noxClient
-
-	// replace 8bit/16bit switch with window/fullscreen
-	if w := root.ChildByID(331); w != nil { // 8bit
-		w.SetLocalizedText(func() string { return "\t" + c.language.text("Windowed", "창 모드") })
-		w.Show() // keep enabled even in-game
-	}
-	if w := root.ChildByID(332); w != nil { // 16bit
-		w.SetLocalizedText(func() string { return "\t" + c.language.text("Fullscreen", "전체 화면") })
-		w.Show() // keep enabled even in-game
-	}
-
-	c.addOptionsSliders(root)
+	c.addOptionsDisplayControls(root)
 	c.addOptionsLanguage(root)
 	c.addOptionsEnglishFont(root)
 }
 
-func (c *Client) addOptionsSliders(root *gui.Window) {
-	// The original Game Window Size controls occupy IDs 310–314 at y=220–301.
-	// Place the OpenNox sliders below the original controls and Input Config.
-	panel := c.addOptionsPanel(root, guiIDOptionsSlidersPanel, image.Rect(106, 387, 466, 420), gui.StatusEnabled)
-	columnWidth := panel.Size().X / 2
+func (c *Client) addOptionsDisplayControls(root *gui.Window) {
+	// Keep the stock Game Window Size and Color controls in their original positions.
+	panel := c.addOptionsPanel(root, guiIDOptionsDisplayPanel, image.Rect(106, 387, 466, 420), gui.StatusEnabled)
+	const (
+		windowModeWidth = 104
+		windowModeGroup = 6
+	)
+	columnWidth := (panel.Size().X - windowModeWidth) / 2
+	font := c.r.Fonts.FontPtrByName(noxfont.LargeName)
 	for i, opt := range []struct {
 		label, slider   uint
 		english, korean string
@@ -218,14 +211,29 @@ func (c *Client) addOptionsSliders(root *gui.Window) {
 		left := i * columnWidth
 		label := c.GUI.NewStaticText(panel, opt.label, left, 3, columnWidth, 15, true, false, "")
 		label.SetLocalizedText(func() string { return c.language.text(opt.english, opt.korean) })
-		label.DrawData().SetFont(c.r.Fonts.FontPtrByName(noxfont.LargeName))
+		label.DrawData().SetFont(font)
 		label.DrawData().SetTextColor(root.DrawData().TextColor())
 		label.DrawData().SetBackgroundColor(color.Transparent)
 
-		slider := NewHorizontalSlider(panel, opt.slider, left+14, 18, columnWidth-28, 12, opt.minimum, optionsSliderMax)
+		slider := NewHorizontalSlider(panel, opt.slider, left+8, 18, columnWidth-16, 12, opt.minimum, optionsSliderMax)
 		slider.DrawData().Window = root
 		// A resized thumb uses the slider's actual travel and both range endpoints.
 		slider.LastChild().SetSize(image.Pt(12, slider.Size().Y))
+	}
+	for i, option := range []struct {
+		id              uint
+		english, korean string
+	}{
+		{legacy.OptionsWindowedID, "Windowed", "창 모드"},
+		{legacy.OptionsFullscreenID, "Fullscreen", "전체 화면"},
+	} {
+		if root.LastChild().ChildByID(option.id) != nil {
+			continue
+		}
+		button := NewRadioButton(c.GUI, panel, option.id, 2*columnWidth+4, 1+i*16, windowModeWidth-8, 16, windowModeGroup, "")
+		button.SetLocalizedText(func() string { return c.language.text(option.english, option.korean) })
+		button.DrawData().SetFont(font)
+		button.DrawData().Window = root
 	}
 }
 

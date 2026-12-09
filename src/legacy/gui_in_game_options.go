@@ -59,7 +59,7 @@ func showInGameOptions() int32 {
 	SetCoopPaused_413A00(1)
 	inGameOptionsWindows.root.ShowModal()
 	Nox_video_setMenuOptions(inGameOptionsWindows.root)
-	syncOptionsWindowMode(inGameOptionsWindows.root)
+	syncOptionsDisplayMode(inGameOptionsWindows.root)
 	GetClient().GUIAdvVideoOptsLoad()
 	id := uint(311)
 	cut := int32(Nox_video_getCutSize_4766D0())
@@ -130,7 +130,7 @@ func Nox_game_initOptionsInGame_4ADAD0() int {
 		}
 	}
 	Nox_video_setMenuOptions(root)
-	syncOptionsWindowMode(root)
+	syncOptionsDisplayMode(root)
 	for id := uint(320); id <= 330; id++ {
 		if isOptionsResolutionID(int32(id)) {
 			continue
@@ -183,9 +183,9 @@ func handleInGameOptions(event int, sender *gui.Window, arg uintptr) int32 {
 			Nox_draw_setCutSize_476700(85, 0)
 		case 314:
 			Nox_draw_setCutSize_476700(100, 0)
-		case 331, 334:
+		case OptionsWindowedID:
 			Nox_video_setFullScreen(0)
-		case 332, 333:
+		case OptionsFullscreenID:
 			Nox_video_setFullScreen(1)
 		case 341:
 			closeInGameOptions(false)

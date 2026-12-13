@@ -73,7 +73,7 @@ func (a *serverAbilities) playerAbilityRuntimeTick4FBEE0() {
 			a.reportActiveState_4D8150(unit, ability, active != 0)
 		},
 		setPlayerState: func(unit *server.Object, state uint8) {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerState(state))
+			setPlayerState_4FA020(unit, server.PlayerState(state))
 		},
 		freeExec: func(exec *server.ExecAbilityClass) {
 			*exec = server.ExecAbilityClass{}

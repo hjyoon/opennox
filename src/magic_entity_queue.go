@@ -85,7 +85,7 @@ func (s *Server) SpellBookInsert4FE340(
 			},
 			CountSlaves: legacy.Nox_xxx_unitCountSlaves_4E7CF0,
 			SetPlayerState: func(unit *server.Object, state server.PlayerState) {
-				_ = nox_xxx_playerSetState_4FA020(unit, state)
+				_ = setPlayerState_4FA020(unit, state)
 			},
 			LoadAllocator: func() server.SpellBookInsertAllocator4FE340 {
 				allocator := spellGesturePool_753918
@@ -113,7 +113,7 @@ func (s *Server) SpellGestureCancel4FE680(source *server.Object, radius float32)
 		radius,
 		server.SpellGestureCancelRuntime4FE680{
 			SetPlayerState: func(object *server.Object, state server.PlayerState) {
-				_ = nox_xxx_playerSetState_4FA020(object, state)
+				_ = setPlayerState_4FA020(object, state)
 			},
 			LoadHead: func() *server.MagicEntityClass {
 				return spellGestureQueueHead_75391C

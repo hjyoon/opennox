@@ -39,7 +39,7 @@ func (sp *spellsDuration) plasmaRuntime531580() server.SpellPlasmaRuntime531580 
 		},
 		Audio: func(id uint16, target *server.Object) { sp.s.Audio.EventObj(sound.ID(id), target, 0, 0) },
 		SetPlayerState: func(caster *server.Object, state server.PlayerState) {
-			_ = nox_xxx_playerSetState_4FA020(caster, state)
+			_ = setPlayerState_4FA020(caster, state)
 		},
 		ReportCharges: func(update *server.PlayerUpdateData, wand *server.Object, charge, max uint8) {
 			legacy.Nox_xxx_netReportCharges_4D82B0(update.Player.PlayerInd, wand, charge, max)

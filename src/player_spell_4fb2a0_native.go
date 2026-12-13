@@ -156,7 +156,7 @@ func (s *Server) playerSpellDeps4FB2A0() playerSpellNativeDeps4FB2A0 {
 			rechargePlayerMana_4FD030(unit, int(mana))
 		},
 		setState: func(unit *server.Object, state server.PlayerState) {
-			nox_xxx_playerSetState_4FA020(unit, state)
+			setPlayerState_4FA020(unit, state)
 		},
 		unknownMessage: func() string {
 			return s.Strings().GetStringInFile("SpellUnknown", "plyrspel.c")

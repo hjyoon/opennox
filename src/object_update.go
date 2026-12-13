@@ -102,7 +102,7 @@ func updatePlayer_4F8100(unit *server.Object) {
 		s.processPlayerControls_4F8100(unit, runMovement, movedThisTick)
 	}
 	if unit.HasEnchant(server.ENCHANT_RUN) && update.State != server.PlayerStateAttack {
-		nox_xxx_playerSetState_4FA020(unit, server.PlayerStateRun)
+		setPlayerState_4FA020(unit, server.PlayerStateRun)
 	}
 	s.questCheckSecretAreaNative421C70(unit)
 	s.abilities.harpoon.updatePlayer4F8100(unit, update)
@@ -203,10 +203,10 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 	case server.PlayerStateAttack:
 		if legacy.UpdateWeaponAttack_538960(unit) == 0 {
 			if playerData.WeaponEquip&4 != 0 {
-				nox_xxx_playerSetState_4FA020(unit, server.PlayerStateBowRecovery)
+				setPlayerState_4FA020(unit, server.PlayerStateBowRecovery)
 				unit.StateFrame = s.Frame()
 			} else {
-				nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+				setPlayerState_4FA020(unit, server.PlayerStateIdle)
 				playerData.UnarmedAttackAnimationWord &^= 0xff
 			}
 		}
@@ -220,7 +220,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		return runMovement, movedThisTick, true
 	case server.PlayerStateDying:
 		if (int(s.Frame()) - int(unit.StateFrame)) > int(s.TickRate()) {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateDead)
+			setPlayerState_4FA020(unit, server.PlayerStateDead)
 			update.MovementFlags &^= 0x20
 			unit.StateFrame = s.Frame()
 			unit.ObjFlags |= object.FlagShort | object.FlagAllowOverlap
@@ -299,7 +299,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		}
 		if jumpFrame >= frameCount {
 			// stop hovering after a jump?
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateWalk)
+			setPlayerState_4FA020(unit, server.PlayerStateWalk)
 			unit.ObjFlags &= 0xFFFFBFFF
 			unit.StateFrame = s.Frame()
 		}
@@ -308,27 +308,27 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 	case server.PlayerStateIdle:
 		unit.ObjFlags &= 0xFFFFBFFE
 		if legacy.HasCurrentPlayerWaypoint_4F9A80(unit) != 0 {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateWalk)
+			setPlayerState_4FA020(unit, server.PlayerStateWalk)
 		}
 		if noxflags.HasGame(noxflags.GameModeChat) || (playerData.ArmorEquip&0x3000000 == 0) || legacy.Nox_xxx_monsterTestBlockShield_533E70(unit) == 0 &&
 			(int(s.Frame())-int(unit.StateFrame)) <= int(s.TickRate())/4 {
 			return runMovement, movedThisTick, true
 		}
-		nox_xxx_playerSetState_4FA020(unit, server.PlayerStateRaiseShield)
+		setPlayerState_4FA020(unit, server.PlayerStateRaiseShield)
 		update.AnimationFrame = 0
 		return runMovement, movedThisTick, true
 	case server.PlayerStateBowRecovery:
 		frameCount, _ := s.PlayerAnimFrames(33)
 		update.AnimationFrame = uint8(frameCount - 1)
 		if int(s.Frame())-int(unit.StateFrame) > int(s.TickRate()) {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 		return runMovement, movedThisTick, true
 	case server.PlayerStateRaiseShield:
 		frameCount, frameDelay := s.PlayerAnimFrames(40)
 		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
 		if int(update.AnimationFrame) >= frameCount {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateShieldRaised)
+			setPlayerState_4FA020(unit, server.PlayerStateShieldRaised)
 			update.AnimationFrame = uint8(frameCount - 1)
 		}
 		return runMovement, movedThisTick, true
@@ -344,7 +344,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		} else {
 			if loweringFrame <= 0 {
 				loweringFrame = 0
-				nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+				setPlayerState_4FA020(unit, server.PlayerStateIdle)
 			}
 			update.AnimationFrame = uint8(loweringFrame)
 		}
@@ -353,28 +353,28 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		frameCount, frameDelay := s.PlayerAnimFrames(48)
 		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
 		if int(update.AnimationFrame) >= frameCount {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 		return runMovement, movedThisTick, true
 	case server.PlayerStateGreatSwordBlockRight:
 		frameCount, frameDelay := s.PlayerAnimFrames(49)
 		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
 		if int(update.AnimationFrame) >= frameCount {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 		return runMovement, movedThisTick, true
 	case server.PlayerStateGreatSwordParry:
 		frameCount, frameDelay := s.PlayerAnimFrames(47)
 		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
 		if int(update.AnimationFrame) >= frameCount {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 		return runMovement, movedThisTick, true
 	case server.PlayerStateStaffBlock:
 		frameCount, frameDelay := s.PlayerAnimFrames(30)
 		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
 		if int(update.AnimationFrame) >= frameCount {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 		return runMovement, movedThisTick, true
 	case server.PlayerStateChannelWeaponSpell:
@@ -385,35 +385,35 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		frameCount, frameDelay := s.PlayerAnimFrames(50)
 		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
 		if int(update.AnimationFrame) >= frameCount {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 		return runMovement, movedThisTick, true
 	case server.PlayerStateTalk:
 		frameCount, frameDelay := s.PlayerAnimFrames(19)
 		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
 		if int(update.AnimationFrame) >= frameCount {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 		return runMovement, movedThisTick, true
 	case server.PlayerStateShakeFist:
 		frameCount, frameDelay := s.PlayerAnimFrames(20)
 		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
 		if int(update.AnimationFrame) >= frameCount {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 		return runMovement, movedThisTick, true
 	case server.PlayerStateLaugh:
 		frameCount, frameDelay := s.PlayerAnimFrames(15)
 		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
 		if int(update.AnimationFrame) >= frameCount {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 		return runMovement, movedThisTick, true
 	case server.PlayerStatePointStart:
 		frameCount, frameDelay := s.PlayerAnimFrames(16)
 		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
 		if int(update.AnimationFrame) >= frameCount/2 {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStatePoint)
+			setPlayerState_4FA020(unit, server.PlayerStatePoint)
 			update.AnimationFrame = uint8(frameCount / 2)
 		}
 		return runMovement, movedThisTick, true
@@ -421,7 +421,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		frameCount, _ := s.PlayerAnimFrames(16)
 		update.AnimationFrame = uint8(frameCount / 2)
 		if (int(s.Frame()) - int(unit.StateFrame)) > 0x14 {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStatePointEnd)
+			setPlayerState_4FA020(unit, server.PlayerStatePointEnd)
 			update.AnimationFrame = uint8(frameCount / 2)
 		}
 		return runMovement, movedThisTick, true
@@ -429,14 +429,14 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		frameCount, frameDelay := s.PlayerAnimFrames(16)
 		update.AnimationFrame = uint8(frameCount/2 + (int(s.Frame())-int(unit.StateFrame))/(frameDelay+1))
 		if int(update.AnimationFrame) >= frameCount {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 		return runMovement, movedThisTick, true
 	case server.PlayerStateRecoil:
 		frameCount, frameDelay := s.PlayerAnimFrames(52)
 		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
 		if int(update.AnimationFrame) >= frameCount {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 			update.RecoilStartFrame = 0
 		}
 		return runMovement, movedThisTick, true
@@ -444,7 +444,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		frameCount, _ := s.PlayerAnimFrames(54)
 		update.AnimationFrame = uint8(frameCount / 2)
 		if (int(s.Frame()) - int(unit.StateFrame)) > 0x14 {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateHarpoonRecovery)
+			setPlayerState_4FA020(unit, server.PlayerStateHarpoonRecovery)
 			update.AnimationFrame = uint8(frameCount / 2)
 		}
 		return runMovement, movedThisTick, true
@@ -452,7 +452,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		frameCount, frameDelay := s.PlayerAnimFrames(54)
 		update.AnimationFrame = uint8(frameCount/2 + (int(s.Frame())-int(unit.StateFrame))/(frameDelay+1))
 		if int(update.AnimationFrame) >= frameCount {
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 		return runMovement, movedThisTick, true
 	}
@@ -467,7 +467,7 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 		goto finishControls
 	}
 	if (update.State == server.PlayerStateWalk || update.State == server.PlayerStateRun) && legacy.HasCurrentPlayerWaypoint_4F9A80(unit) == 0 {
-		nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+		setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		unit.StateFrame = s.Frame()
 	}
 	update.MovementFlags &^= 0x2 | 0x4 | 0x8 | 0x10
@@ -494,12 +494,12 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 				if !s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityBerserk) &&
 					(update.State != server.PlayerStateAttack || (playerData.WeaponEquip&0x47F0000 != 0) && s.PlayerActionState4FA2B0(unit) != 29) {
 					if update.State == server.PlayerStateShieldRaised {
-						nox_xxx_playerSetState_4FA020(unit, server.PlayerStateLowerShield)
+						setPlayerState_4FA020(unit, server.PlayerStateLowerShield)
 					} else {
 						if runMovement {
-							nox_xxx_playerSetState_4FA020(unit, server.PlayerStateRun)
+							setPlayerState_4FA020(unit, server.PlayerStateRun)
 						} else {
-							nox_xxx_playerSetState_4FA020(unit, server.PlayerStateWalk)
+							setPlayerState_4FA020(unit, server.PlayerStateWalk)
 						}
 						if event.Uint8()&2 != 0 {
 							update.MovementFlags |= 0x1
@@ -527,10 +527,10 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 			result := ""
 			if legacy.PlayerCanAttack_4F9C40(unit) != 0 {
 				if !noxflags.HasGame(noxflags.GameModeChat) && legacy.ReleaseHeldGameBall_4F7DF0(unit) == 0 {
-					setState := nox_xxx_playerSetState_4FA020
+					setState := setPlayerState_4FA020
 					if id != 0 {
 						setState = func(unit *server.Object, state server.PlayerState) bool {
-							ok := nox_xxx_playerSetState_4FA020(unit, state)
+							ok := setPlayerState_4FA020(unit, state)
 							if ok && state == server.PlayerStateAttack {
 								result = "attack_state_accepted"
 							}
@@ -549,7 +549,7 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 					})
 				}
 				if update.State == server.PlayerStateChannelSpell {
-					nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+					setPlayerState_4FA020(unit, server.PlayerStateIdle)
 				}
 			}
 			s.observeMouseControl(id, event.Code, result)
@@ -571,7 +571,7 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 					unit.NextFacingDirection = s.PlayerConfusedDirection4F7A40(unit)
 				}
 				unit.ObjFlags |= 0x4000
-				nox_xxx_playerSetState_4FA020(unit, server.PlayerStateJump)
+				setPlayerState_4FA020(unit, server.PlayerStateJump)
 				unit.StateFrame = s.Frame()
 				return
 			}
@@ -583,7 +583,7 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 			// every phoneme press
 			unit.PlayerActionPhoneme(event.Code, resetCountdownPerPhoneme)
 		case player.CCSpellPatternEnd:
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 			if !noxflags.HasGame(noxflags.GameModeChat) {
 				if update.SpellCastStartFrame != 0 {
 					s.PlayerSpell(unit)
@@ -594,7 +594,7 @@ func (s *Server) processPlayerControls_4F8100(unit *server.Object, runMovement, 
 				}
 			}
 		case player.CCCastQueuedSpell:
-			nox_xxx_playerSetState_4FA020(unit, server.PlayerStateIdle)
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 			if !noxflags.HasGame(noxflags.GameModeChat) {
 				if update.SpellCastStartFrame != 0 {
 					s.PlayerSpell(unit)

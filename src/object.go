@@ -1324,15 +1324,17 @@ func (obj *Object) SetShopText(id strman.ID) {
 	obj.SObj().SetShopText(id)
 }
 
-func nox_xxx_playerSetState_4FA020(unit *server.Object, nextState server.PlayerState) bool {
-	s := noxServer
+// setPlayerState_4FA020 applies the original player state transition.
+// GAME.EXE 004FA020, PE32 file offset 0x0FA020.
+func setPlayerState_4FA020(playerUnit *server.Object, nextState server.PlayerState) bool {
+	gameServer := noxServer
 	accepted := true
-	update := unit.UpdateDataPlayer()
-	if unit.Flags().Has(object.FlagDead) && nextState != server.PlayerStateDying && nextState != server.PlayerStateDead {
+	playerUpdate := playerUnit.UpdateDataPlayer()
+	if playerUnit.Flags().Has(object.FlagDead) && nextState != server.PlayerStateDying && nextState != server.PlayerStateDead {
 		return false
 	}
-	if !noxflags.HasGame(2048) {
-		if unit.Flags().Has(object.FlagAirborne) {
+	if !noxflags.HasGame(noxflags.GameModeCoop) {
+		if playerUnit.Flags().Has(object.FlagAirborne) {
 			if nextState == server.PlayerStateRecoil {
 				return false
 			}
@@ -1340,70 +1342,70 @@ func nox_xxx_playerSetState_4FA020(unit *server.Object, nextState server.PlayerS
 	}
 	switch nextState {
 	case server.PlayerStateTalk, server.PlayerStateShakeFist, server.PlayerStateLaugh, server.PlayerStatePointStart, server.PlayerStatePoint, server.PlayerStatePointEnd:
-		if s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityBerserk) {
+		if gameServer.Abils.HasAbilityExecution_4FC250(playerUnit, server.AbilityBerserk) {
 			return false
 		}
-		if update.State == server.PlayerStateJump {
+		if playerUpdate.State == server.PlayerStateJump {
 			return false
 		}
 	}
-	if update.State == server.PlayerStateAttack {
+	if playerUpdate.State == server.PlayerStateAttack {
 		if nextState == server.PlayerStateAttack {
 			goto checkAttackDeadline
 		}
-		if s.Abils.IsAbilityEffectActive(unit, server.AbilityWarcry) && nextState != server.PlayerStateDead && nextState != server.PlayerStateDying {
+		if gameServer.Abils.IsAbilityEffectActive(playerUnit, server.AbilityWarcry) && nextState != server.PlayerStateDead && nextState != server.PlayerStateDying {
 			return false
 		}
 	}
 	if nextState != server.PlayerStateAttack {
-		*(*uint8)(unsafe.Pointer(&update.Player.UnarmedAttackAnimationWord)) = 0
+		*(*uint8)(unsafe.Pointer(&playerUpdate.Player.UnarmedAttackAnimationWord)) = 0
 		switch nextState {
 		case server.PlayerStateDying, server.PlayerStateDead:
-			update.ElectricZapFrames = 0
-			update.RecoilStartFrame = 0
+			playerUpdate.ElectricZapFrames = 0
+			playerUpdate.RecoilStartFrame = 0
 		case server.PlayerStateShakeFist:
-			if update.State != nextState {
-				s.Audio.EventObj(sound.SoundTauntShakeFist, unit, 0, 0)
+			if playerUpdate.State != nextState {
+				gameServer.Audio.EventObj(sound.SoundTauntShakeFist, playerUnit, 0, 0)
 			}
 		case server.PlayerStateLaugh:
-			if update.State != nextState {
-				s.Audio.EventObj(sound.SoundTauntLaugh, unit, 0, 0)
+			if playerUpdate.State != nextState {
+				gameServer.Audio.EventObj(sound.SoundTauntLaugh, playerUnit, 0, 0)
 			}
 		case server.PlayerStatePoint:
-			if update.State != nextState {
-				s.Audio.EventObj(sound.SoundTauntPoint, unit, 0, 0)
+			if playerUpdate.State != nextState {
+				gameServer.Audio.EventObj(sound.SoundTauntPoint, playerUnit, 0, 0)
 			}
 		}
 		goto applyState
 	}
 checkAttackDeadline:
-	if update.NextAttackFrame <= s.Frame() {
-		playerInfo := update.Player
-		update.NextAttackFrame = 0
+	if playerUpdate.NextAttackFrame <= gameServer.Frame() {
+		playerInfo := playerUpdate.Player
+		playerUpdate.NextAttackFrame = 0
 		if playerInfo.WeaponEquip != 0 {
 			*(*uint8)(unsafe.Pointer(&playerInfo.UnarmedAttackAnimationWord)) = 0
 		} else {
-			*(*uint8)(unsafe.Pointer(&playerInfo.UnarmedAttackAnimationWord)) = uint8(int8(s.Rand.Logic.IntClamp(23, 24)))
-			if update.Player.PlayerClass() == player.Warrior && s.Rand.Logic.IntClamp(0, 100) > 75 {
+			*(*uint8)(unsafe.Pointer(&playerInfo.UnarmedAttackAnimationWord)) = uint8(int8(gameServer.Rand.Logic.IntClamp(23, 24)))
+			if playerUpdate.Player.PlayerClass() == player.Warrior && gameServer.Rand.Logic.IntClamp(0, 100) > 75 {
 				*(*uint8)(unsafe.Pointer(&playerInfo.UnarmedAttackAnimationWord)) = 25
 			}
-			asObjectS(unit).DisableEnchant(server.ENCHANT_INVISIBLE)
-			asObjectS(unit).DisableEnchant(server.ENCHANT_INVULNERABLE)
-			s.Spells.Dur.CancelFor(spell.SPELL_OVAL_SHIELD, unit)
+			asObjectS(playerUnit).DisableEnchant(server.ENCHANT_INVISIBLE)
+			asObjectS(playerUnit).DisableEnchant(server.ENCHANT_INVULNERABLE)
+			gameServer.Spells.Dur.CancelFor(spell.SPELL_OVAL_SHIELD, playerUnit)
 		}
 	} else {
 		accepted = false
-		nextState = update.State
+		nextState = playerUpdate.State
 	}
 applyState:
-	if update.State != nextState {
-		update.PreviousState = update.State
-		update.State = nextState
-		unit.StateFrame = s.Frame()
-		update.AnimationFrame = 0
+	if playerUpdate.State != nextState {
+		playerUpdate.PreviousState = playerUpdate.State
+		playerUpdate.State = nextState
+		playerUnit.StateFrame = gameServer.Frame()
+		playerUpdate.AnimationFrame = 0
 	}
 	if nextState == server.PlayerStateRecoil {
-		update.RecoilStartFrame = s.Frame()
+		playerUpdate.RecoilStartFrame = gameServer.Frame()
 	}
 	return accepted
 }

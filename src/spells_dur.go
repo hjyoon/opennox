@@ -53,7 +53,7 @@ func (sp *spellsDuration) destroyDurSpell(spl *server.DurSpell) {
 	sp.SpellsDuration.SpellDurationDestroy4FEDA0(spl, server.SpellDurationDestroyRuntime4FEDA0{
 		CallDestroy: sp.callDestroy4FEDA0,
 		SetPlayerState: func(unit *server.Object, state server.PlayerState) {
-			_ = nox_xxx_playerSetState_4FA020(unit, state)
+			_ = setPlayerState_4FA020(unit, state)
 		},
 	})
 	delete(sp.durationRayTargets, spl)
@@ -454,7 +454,7 @@ func (sp *spellsDuration) forceOfNatureRuntime52EF30() server.SpellForceOfNature
 		CurrentFrame: sp.s.Frame,
 		TraceRay:     sp.s.S().MapTraceRay,
 		SetPlayerState: func(unit *server.Object, state server.PlayerState) {
-			_ = nox_xxx_playerSetState_4FA020(unit, state)
+			_ = setPlayerState_4FA020(unit, state)
 		},
 		EventObj: func(unit *server.Object) {
 			sp.s.Audio.EventObj(sound.ID(38), unit, 0, 0)
@@ -589,7 +589,7 @@ func (sp *spellsDuration) chainLightningRuntime52F820() server.SpellChainLightni
 			return uint16(world.Spells.DefByInd(spell.SPELL_CHAIN_LIGHTNING).GetCastSound())
 		},
 		SetPlayerState: func(caster *server.Object, state server.PlayerState) {
-			_ = nox_xxx_playerSetState_4FA020(caster, state)
+			_ = setPlayerState_4FA020(caster, state)
 		},
 		ManaSub: func(caster *server.Object, amount int32) {
 			legacy.Nox_xxx_playerManaSub_4EEBF0(caster, int(amount))
@@ -658,7 +658,7 @@ func (sp *spellsDuration) energyBoltRuntime52E820() server.SpellEnergyBoltRuntim
 			return uint16(world.Spells.DefByInd(spell.SPELL_LIGHTNING).GetCastSound())
 		},
 		SetPlayerState: func(caster *server.Object, state server.PlayerState) {
-			_ = nox_xxx_playerSetState_4FA020(caster, state)
+			_ = setPlayerState_4FA020(caster, state)
 		},
 		ManaSub: func(caster *server.Object, amount int32) {
 			legacy.Nox_xxx_playerManaSub_4EEBF0(caster, int(amount))

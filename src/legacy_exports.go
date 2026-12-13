@@ -339,7 +339,7 @@ func init() {
 	legacy.SendServerPlayerSave_41CC00 = sendServerPlayerSave_41CC00
 	legacy.SendMOTDToPlayer_4DD140 = sendMOTDToPlayer_4DD140
 	legacy.SelectMapgenWallDefinition_526CA0 = selectMapgenWallDefinition_526CA0
-	legacy.Nox_xxx_playerSetState_4FA020 = nox_xxx_playerSetState_4FA020
+	legacy.Nox_xxx_playerSetState_4FA020 = setPlayerState_4FA020
 	legacy.ApplySavedWallDirections_5004D0 = func() {
 		noxServer.spells.walls.applyWallDirectionsForSave_5004D0()
 	}

@@ -17,7 +17,7 @@ func nox_xxx_warriorTreadLightly_5400B0(u *server.Object, dur int) {
 	s := noxServer
 	if ud := u.UpdateDataPlayer(); ud != nil {
 		if ud.State == server.PlayerStateRun {
-			nox_xxx_playerSetState_4FA020(u, server.PlayerStateIdle)
+			setPlayerState_4FA020(u, server.PlayerStateIdle)
 		}
 		asObjectS(u).ApplyEnchant(server.ENCHANT_SNEAK, dur, int(ud.Player.SpellLvl[server.AbilityTreadLightly]))
 		s.abilities.reportActiveState_4D8150(u, server.AbilityTreadLightly, true)

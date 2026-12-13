@@ -38,7 +38,7 @@ func (a *abilityHarpoon) Free() {
 }
 
 func (a *abilityHarpoon) activate_540070(owner *server.Object) {
-	nox_xxx_playerSetState_4FA020(owner, server.PlayerStateHarpoonThrow)
+	setPlayerState_4FA020(owner, server.PlayerStateHarpoonThrow)
 	if owner == nil {
 		return
 	}

@@ -10,10 +10,17 @@ import (
 	"github.com/opennox/opennox/v1/common/unit/ai"
 )
 
+const (
+	// GAME.EXE PE32 file offset 0x132415 stores the selected object at 00833C20.
+	monsterMeleeSelectedBlockerOffset_833C20 = 0x833C20 - 0x5D4594
+	// GAME.EXE PE32 file offset 0x13241F stores its float32 distance at 00833C24.
+	monsterMeleeBlockerDistanceOffset_833C24 = 0x833C24 - 0x5D4594
+)
+
 func MonsterMeleeGlobalState532390() MonsterMeleeBlockerState532390 {
 	return MonsterMeleeBlockerState532390{
-		Selected: memmap.PtrPtr(0x5d4594, 2487948),
-		Distance: memmap.PtrFloat32(0x5d4594, 2487952),
+		Selected: memmap.PtrPtr(0x5D4594, monsterMeleeSelectedBlockerOffset_833C20),
+		Distance: memmap.PtrFloat32(0x5D4594, monsterMeleeBlockerDistanceOffset_833C24),
 	}
 }
 

@@ -1253,7 +1253,7 @@ var noxMemmap = []struct {
 	{0x5D4594, 2487908, 4, "nox_xxx_lightningTarget_5d4594_2487908"},                // 0x833BF8
 	{0x5D4594, 2487912, 4, "nox_xxx_lightningClosestTargetDistance_5d4594_2487912"}, // 0x833BFC
 	{0x5D4594, 2487932, 4, "dword_5d4594_2487932"},                                  // 0x833C10
-	{0x5D4594, 2487948, 4, "dword_5d4594_2487948"},                                  // 0x833C20
+	{0x5D4594, 2487948, 4, "monsterMeleeSelectedBlocker_833C20"},                    // 0x833C20
 	{0x5D4594, 2487980, 4, "enemySearchBestDistanceScore_833C40"},                   // 0x833C40
 	{0x5D4594, 2487984, 4, "enemySearchBestTarget_833C44"},                          // 0x833C44
 	{0x5D4594, 2487992, 4, "enemySearchRequireForwardCone_833C4C"},                  // 0x833C4C

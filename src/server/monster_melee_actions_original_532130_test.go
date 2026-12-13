@@ -186,6 +186,10 @@ func meleeNewFixture532130(t *testing.T) *meleeFixture532130 {
 	f.strikeToken = meleeAlloc532130[uint32](t, f)
 	f.selected = memmap.PtrPtr(0x5d4594, 2487948)
 	f.distance = memmap.PtrFloat32(0x5d4594, 2487952)
+	state := MonsterMeleeGlobalState532390()
+	if state.Selected != f.selected || state.Distance != f.distance {
+		t.Fatalf("melee state slots = %p/%p, want PE32 00833C20/00833C24 at %p/%p", state.Selected, state.Distance, f.selected, f.distance)
+	}
 	f.global = unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(f.distance), -68)), 136)
 	oldGlobal := append([]byte(nil), f.global...)
 	if unsafe.Sizeof(uintptr(0)) == 4 {

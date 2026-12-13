@@ -500,7 +500,7 @@ func TestRawDefaultDamageNativeRowWorker4E0B30(t *testing.T) {
 }
 
 const rddNativePCScriptSHA4E0B30 = "77af0d9a237aae54b0b28daa8efc7c200f15744d6514ed916d8d9dc25502eb88"
-const rddNativePCContractSHA4E0B30 = "1cea26bfef3dc42c43485bd13f5f08117ef1fbb0cd50bc31ccd76dc0f934bab1"
+const rddNativePCContractSHA4E0B30 = "0317fbc4472a337d27eaf462c0e1326c4e833b8aee37792de783c370d14fa410"
 
 // Run the separately sealed standalone decoder only AFTER an actual native
 // fault child has exited. All paths are absolute, no original row/output is an

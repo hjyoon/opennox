@@ -19,7 +19,7 @@ import (
 	"strings"
 )
 
-const requiredGoVersion = "go1.27.4"
+const requiredGoVersion = "go1.27.5"
 
 var writeFiles = flag.Bool("w", false, "rewrite files in place")
 

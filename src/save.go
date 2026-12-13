@@ -3,6 +3,7 @@ package opennox
 import (
 	"encoding/binary"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -100,18 +101,51 @@ func deleteSaveDir(name string, rmdir bool) error {
 	return nil
 }
 
-func copySaveDir(from, to string) error {
-	fromDir := datapath.Save(from)
-	if err := deleteSaveDir(to, true); err != nil {
-		return err
+// copySaveSlot_4DC100 replaces a save slot once its player and map files have been copied.
+// GAME.EXE VA 0x4DC100, PE32 file offset 0x0DC100.
+func copySaveSlot_4DC100(from, to string) error {
+	saveRoot := datapath.Save()
+	fromPath, toPath := datapath.Save(from), datapath.Save(to)
+	if filepath.Dir(fromPath) != saveRoot || filepath.Dir(toPath) != saveRoot {
+		return fmt.Errorf("invalid save slot %q or %q: %w", from, to, os.ErrInvalid)
 	}
-	toDir, err := makeSaveDir(to)
+	fromDir, toDir := ifs.Normalize(fromPath), ifs.Normalize(toPath)
+	staging, err := os.MkdirTemp(ifs.Normalize(saveRoot), ".opennox-save-")
 	if err != nil {
 		return err
 	}
-	// TODO: this should actually only copy the player file and map dirs; we just copy the whole dir instead
-	//       implement it properly later, if it makes any difference
-	return ifs.CopyDir(fromDir, toDir)
+	keepBackup := false
+	defer func() {
+		if !keepBackup {
+			if err := os.RemoveAll(staging); err != nil {
+				saveLog.Printf("remove save staging directory %q: %v", staging, err)
+			}
+		}
+	}()
+
+	prepared := filepath.Join(staging, "new")
+	if err := os.Mkdir(prepared, 0777); err != nil {
+		return err
+	}
+	if err := ifs.CopyDir(fromDir, prepared); err != nil {
+		return err
+	}
+
+	previous := filepath.Join(staging, "previous")
+	moveErr := os.Rename(toDir, previous)
+	if moveErr != nil && !errors.Is(moveErr, os.ErrNotExist) {
+		return moveErr
+	}
+	if err := os.Rename(prepared, toDir); err != nil {
+		if moveErr == nil {
+			if restoreErr := os.Rename(previous, toDir); restoreErr != nil {
+				keepBackup = true
+				return errors.Join(err, fmt.Errorf("restore save slot from %q: %w", previous, restoreErr))
+			}
+		}
+		return err
+	}
+	return nil
 }
 
 func nox_client_checkSaveMapExistsTmp(name string) (string, error) {
@@ -515,7 +549,7 @@ func loadCoopGame(name string) bool {
 	}
 	s := noxServer
 	s.deleteMapUnitsAndCoopPixies_4DB9C0()
-	if name != common.SaveTmp && copySaveDir(name, common.SaveTmp) != nil {
+	if name != common.SaveTmp && copySaveSlot_4DC100(name, common.SaveTmp) != nil {
 		return false
 	}
 	path := datapath.Save(common.SaveTmp, common.PlayerFile)
@@ -959,7 +993,7 @@ func saveCoopGame(name string) bool {
 	}
 	if name != common.SaveTmp {
 		legacy.PrintLocalizedToPlayers("SaveGame.c:AutoSaveComplete")
-		if err := copySaveDir(common.SaveTmp, name); err != nil {
+		if err := copySaveSlot_4DC100(common.SaveTmp, name); err != nil {
 			saveLog.Printf("failed to copy save file: %v", err)
 			return false
 		}

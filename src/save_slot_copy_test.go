@@ -1,0 +1,108 @@
+package opennox
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/opennox/libs/common"
+	"github.com/opennox/libs/datapath"
+	"github.com/opennox/libs/ifs"
+)
+
+func TestCopySaveSlot4DC100(t *testing.T) {
+	previousData := datapath.Data()
+	datapath.SetData(t.TempDir())
+	t.Cleanup(func() { datapath.SetData(previousData) })
+	saveRoot := datapath.Data("Save")
+	if err := os.Mkdir(saveRoot, 0755); err != nil {
+		t.Fatal(err)
+	}
+
+	write := func(t *testing.T, path, content string) {
+		t.Helper()
+		path = ifs.Normalize(path)
+		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(content), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	requireContents := func(t *testing.T, path, want string) {
+		t.Helper()
+		got, err := os.ReadFile(ifs.Normalize(path))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != want {
+			t.Errorf("%s = %q, want %q", path, got, want)
+		}
+	}
+	requireCleanStaging := func(t *testing.T) {
+		t.Helper()
+		entries, err := os.ReadDir(saveRoot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range entries {
+			if strings.HasPrefix(entry.Name(), ".opennox-save-") {
+				t.Errorf("save staging directory remains: %s", entry.Name())
+			}
+		}
+	}
+
+	player := datapath.Save("campaign", common.PlayerFile)
+	mapFile := datapath.Save("campaign", "war01a", "war01a.map")
+	write(t, player, "initial player")
+	write(t, mapFile, "initial map")
+
+	t.Run("missing source preserves slot", func(t *testing.T) {
+		err := copySaveSlot_4DC100("missing", "campaign")
+		if !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("copy from missing slot = %v", err)
+		}
+		requireContents(t, player, "initial player")
+		requireContents(t, mapFile, "initial map")
+		requireCleanStaging(t)
+	})
+	t.Run("failed child copy preserves slot", func(t *testing.T) {
+		broken := datapath.Save("broken", "z.map")
+		write(t, datapath.Save("broken", common.PlayerFile), "partial copy")
+		if err := os.Symlink("missing.map", ifs.Normalize(broken)); err != nil {
+			t.Skipf("cannot create dangling symlink: %v", err)
+		}
+		err := copySaveSlot_4DC100("broken", "campaign")
+		if !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("copy with missing file = %v", err)
+		}
+		requireContents(t, player, "initial player")
+		requireContents(t, mapFile, "initial map")
+		requireCleanStaging(t)
+	})
+	t.Run("complete copy replaces slot", func(t *testing.T) {
+		sourcePlayer := datapath.Save("working", common.PlayerFile)
+		sourceMap := datapath.Save("working", "war02a", "war02a.map")
+		write(t, sourcePlayer, "new player\x00\xff")
+		write(t, sourceMap, "new map\x00\xff")
+		if err := copySaveSlot_4DC100("working", "campaign"); err != nil {
+			t.Fatal(err)
+		}
+		requireContents(t, player, "new player\x00\xff")
+		requireContents(t, datapath.Save("campaign", "war02a", "war02a.map"), "new map\x00\xff")
+		requireContents(t, sourcePlayer, "new player\x00\xff")
+		if _, err := ifs.Stat(mapFile); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("stale map stat = %v", err)
+		}
+		requireCleanStaging(t)
+	})
+	t.Run("creates a new slot", func(t *testing.T) {
+		if err := copySaveSlot_4DC100("working", "new-slot"); err != nil {
+			t.Fatal(err)
+		}
+		requireContents(t, datapath.Save("new-slot", common.PlayerFile), "new player\x00\xff")
+		requireCleanStaging(t)
+	})
+}

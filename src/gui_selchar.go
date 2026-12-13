@@ -709,7 +709,7 @@ func handleCharacterSelection_4A5710(window *gui.Window, event gui.WindowEvent) 
 			saveName := datapath.SaveNameFromPath(savePath)
 			saveLog.Printf("loading slot %d: %q (%q, %q)", slotIndex, saveName, savePath, alloc.GoStringS(save.MapNameBuf[:]))
 			var loadedSave server.SaveGameInfo
-			if (!noxflags.HasGame(noxflags.GameModeCoop) || copySaveDir(saveName, common.SaveTmp) == nil) && legacy.ReadPlayerSavePreview_41A000(save.Path(), &loadedSave) != 0 {
+			if (!noxflags.HasGame(noxflags.GameModeCoop) || copySaveSlot_4DC100(saveName, common.SaveTmp) == nil) && legacy.ReadPlayerSavePreview_41A000(save.Path(), &loadedSave) != 0 {
 
 				currentSave := clientCurSave()
 				*currentSave = loadedSave

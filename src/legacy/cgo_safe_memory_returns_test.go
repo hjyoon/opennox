@@ -1,4 +1,4 @@
-//go:build safe
+//go:build cgo && safe
 
 package legacy
 

@@ -1,10 +1,12 @@
 package blobs
 
 import (
+	"bytes"
 	"go/ast"
+	"go/format"
 	"go/parser"
 	"go/token"
-	"os/exec"
+	"os"
 	"strconv"
 )
 
@@ -170,7 +172,14 @@ func (vs *blobAccessVisitor) getStatic(n ast.Node) (*AddrPos, *StringPos) {
 }
 
 func goFormat(path string) error {
-	cmd := exec.Command("go", "fmt", path)
-	cmd.Dir = Path()
-	return cmd.Run()
+	filename := Path(path)
+	source, err := os.ReadFile(filename)
+	if err != nil {
+		return err
+	}
+	formatted, err := format.Source(source)
+	if err != nil || bytes.Equal(source, formatted) {
+		return err
+	}
+	return os.WriteFile(filename, formatted, 0644)
 }

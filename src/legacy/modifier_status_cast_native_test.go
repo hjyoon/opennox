@@ -1,3 +1,5 @@
+//go:build cgo
+
 package legacy
 
 import (
@@ -11,6 +13,7 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -109,15 +112,6 @@ func TestModifierStatusCastOriginalNativeC(t *testing.T) {
 			}
 		})
 	}
-}
-
-func modifierStatusPlayerUpdates(t *testing.T) (*server.PlayerUpdateData, *server.PlayerUpdateData) {
-	t.Helper()
-	player := selfWeaponElectricNativeAlloc(t, server.Player{PlayerInd: 254})
-	livePlayer := selfWeaponElectricNativeAlloc(t, server.Player{PlayerInd: 130})
-	update := selfWeaponElectricNativeAlloc(t, server.PlayerUpdateData{Player: player})
-	liveUpdate := selfWeaponElectricNativeAlloc(t, server.PlayerUpdateData{Player: livePlayer})
-	return update, liveUpdate
 }
 
 // Keep the actual enchantment-slot gate, registered callback,

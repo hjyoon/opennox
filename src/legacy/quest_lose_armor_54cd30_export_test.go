@@ -1,3 +1,5 @@
+//go:build cgo
+
 package legacy
 
 import (
@@ -7,21 +9,10 @@ import (
 
 	"github.com/opennox/libs/prand"
 	"github.com/opennox/libs/strman"
+
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
-
-type questLoseArmorLegacyServer54CD30 struct {
-	Server
-	native  *server.Server
-	deleted *server.Object
-	deletes int
-}
-
-func (s *questLoseArmorLegacyServer54CD30) S() *server.Server { return s.native }
-func (s *questLoseArmorLegacyServer54CD30) DelayedDelete(item *server.Object) {
-	s.deleted, s.deletes = item, s.deletes+1
-}
 
 func TestQuestLoseArmor54CD30NativeCGoRoundTrip(t *testing.T) {
 	s := server.NewHigh(nil, nil, strman.New())

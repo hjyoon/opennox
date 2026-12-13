@@ -1,3 +1,5 @@
+//go:build cgo
+
 package legacy
 
 import (
@@ -9,17 +11,9 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/things"
 	"github.com/opennox/libs/types"
-	"github.com/opennox/opennox/v1/legacy/common/alloc"
+
 	"github.com/opennox/opennox/v1/server"
 )
-
-func selfWeaponElectricNativeAlloc[T comparable](t *testing.T, value T) *T {
-	t.Helper()
-	p, free := alloc.NewHigh(value)
-	*p = value
-	t.Cleanup(free)
-	return p
-}
 
 // Actual C dispatch, registered PlayerDamage, electric scale, DefaultDamage
 // and UnitSetHP. No damage or HP callback is replaced. The original raw8,

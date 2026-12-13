@@ -1,8 +1,9 @@
+//go:build cgo
+
 package legacy
 
 import (
 	"fmt"
-	"image"
 	"math"
 	"runtime"
 	"testing"
@@ -17,25 +18,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
-
-type playerAttackLegacyServer538960 struct {
-	Server
-	srv                *server.Server
-	wallDamageCalls    int
-	wallDamageAttacker *server.Object
-}
-
-func (s *playerAttackLegacyServer538960) S() *server.Server {
-	return s.srv
-}
-
-func (s *playerAttackLegacyServer538960) DamageWallsInArea_534FC0(
-	_ image.Rectangle, _ types.Pointf, _ float32, _ int, _ object.DamageType, who *server.Object,
-) bool {
-	s.wallDamageCalls++
-	s.wallDamageAttacker = who
-	return false
-}
 
 func TestPlayerAttackExport538960KeepsNativePointerWidth(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) != 8 {

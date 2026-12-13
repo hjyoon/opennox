@@ -1,3 +1,5 @@
+//go:build cgo
+
 package legacy
 
 import (
@@ -13,15 +15,6 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/server"
 )
-
-type itemDurabilityLegacyServer4E1560 struct {
-	Server
-	srv *server.Server
-}
-
-func (s *itemDurabilityLegacyServer4E1560) S() *server.Server {
-	return s.srv
-}
 
 func TestPlayerDamageWeaponEntry4E1560KeepsNativePointers(t *testing.T) {
 	var (

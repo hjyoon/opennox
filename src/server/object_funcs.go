@@ -290,11 +290,10 @@ func (s *serverObjects) validateObjectUpdateData(obj *Object, callback unsafe.Po
 	if !registered || size < layout.size {
 		return fmt.Errorf("update %q requires %d bytes of update data, has %d", layout.name, layout.size, size)
 	}
-	if owned, ok := s.instanceAllocations[obj]; ok && layout.record != nil {
-		if obj.UpdateData != owned.update {
-			return fmt.Errorf("update %q requires its instance's %v record", layout.name, layout.record)
-		}
-		if owned.updateRecord != layout.record {
+	// The allocator supplies the size of a borrowed record. The pool supplies
+	// the record type when the live pointer still refers to its own clone.
+	if layout.record != nil {
+		if owned, ok := s.instanceAllocations[obj]; ok && obj.UpdateData == owned.update && owned.updateRecord != layout.record {
 			return fmt.Errorf("update %q requires %v, instance was created with %v", layout.name, layout.record, owned.updateRecord)
 		}
 	}

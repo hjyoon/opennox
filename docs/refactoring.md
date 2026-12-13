@@ -36,6 +36,19 @@ Use parameter and local names that describe their roles, such as `caster` and
 Keep existing `//export` and callback table entries bound to their original ABI
 symbols and addresses when their Go implementations are renamed.
 
+## Go regression tests
+
+Use the pinned Go toolchain to run the regression suite without a C toolchain.
+
+```sh
+CGO_ENABLED=0 ./scripts/go.sh -C src test -short ./...
+```
+
+Tests that call a C fixture or C entry point use the `cgo` build constraint.
+Shared Go fixtures and Go regression checks can run in both builds. Use the
+prepared runner with `CGO_ENABLED=1` when checking the C entry points against
+the original game.
+
 ## Native fault comparisons on macOS
 
 The ARM64 fault verifier reads both the Mach-O symbol table and the Go function

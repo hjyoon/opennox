@@ -1,3 +1,5 @@
+//go:build cgo
+
 package legacy
 
 import (
@@ -11,15 +13,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/server"
 )
-
-type netClientSendTestServer struct {
-	Server
-	srv *server.Server
-}
-
-func (s *netClientSendTestServer) S() *server.Server {
-	return s.srv
-}
 
 func TestImportantPacketUnsequencedWrapperMatchesGAMEEXEContract(t *testing.T) {
 	handles.InitHigh()

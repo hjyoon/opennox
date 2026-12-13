@@ -152,20 +152,20 @@ def prepare_for_suite(repo, go, report, environment=None):
     query_env = dict(env, GOTOOLCHAIN='local', GOENV='off')
     facts = json.loads(subprocess.check_output([str(go), 'env', '-json', 'GOVERSION', 'GOOS', 'GOARCH', 'CGO_ENABLED', 'CC'],
                                                cwd=repo/'src', env=query_env, text=True, timeout=30))
-    if (facts['GOOS'], facts['GOARCH']) != ('darwin', 'arm64'):
+    if (facts['GOOS'], facts['GOARCH'], facts['CGO_ENABLED']) != ('darwin', 'arm64', '1'):
         return dict(applicable=False, environment={}, target_facts=facts,
-                    reason='Four fixture Go files select darwin && arm64; no tests weakened or skipped')
+                    reason='The native fixture requires Darwin ARM64 with cgo enabled')
     present = [name for name in SOURCES if (repo/name).exists()]
     if not present:
         return dict(applicable=False, environment={}, target_facts=facts,
                     reason='This source revision predates the fixture; no fixture test exists')
     assert set(present) == set(SOURCES), 'Incomplete source installation; never hide fixture tests'
     assert platform.system() == 'Darwin' and platform.machine() == 'arm64', 'Native execution target/host required'
-    assert facts['CGO_ENABLED'] == '1'
     assert facts['GOVERSION'] == (repo/'toolchain/go-version.txt').read_text().strip()
     for name in SOURCES:
         if name.endswith('.go'):
-            assert (repo/name).read_bytes().startswith(b'//go:build darwin && arm64\n\n')
+            tags = (b'//go:build darwin && arm64\n\n', b'//go:build cgo && darwin && arm64\n\n')
+            assert (repo/name).read_bytes().startswith(tags), name
     source_facts = {name: record(repo/name) for name in SOURCES}
     report.mkdir(parents=True, exist_ok=True)
     folder, artifacts = report/'default-damage-initial-worker-build', report/'initial-artifacts'

@@ -10,7 +10,7 @@ var playerBotCreateOriginalFields4FA700 = []struct {
 	{"CurrentPolygonID", 0, 4},
 	{"DamageCarryBits", 4, 4},
 	{"DetailedPathCount", 8, 4},
-	{"Path", 12, 256},
+	{"DetailedPathPoints", 12, 256},
 	{"DetailedPathIndex", 268, 4},
 	{"DetailedPathTarget", 272, 8},
 	{"DetailedPathFrame", 280, 4},

@@ -70,11 +70,11 @@ func playerMarkerMovableCases(t *testing.T) []playerMarkerMovableOriginalCase {
 func TestPlayerMarkerMovableNativeLayoutCABI(t *testing.T) {
 	layout := playerMarkerMovableLayoutC()
 	playerType := reflect.TypeOf(server.Player{})
-	local, ok := playerType.FieldByName("field3660")
+	local, ok := playerType.FieldByName("localPolygonID")
 	if !ok {
 		t.Fatal("Player local polygon field missing")
 	}
-	current, ok := playerType.FieldByName("field3664")
+	current, ok := playerType.FieldByName("currentPolygonID")
 	if !ok {
 		t.Fatal("Player current polygon field missing")
 	}

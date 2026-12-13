@@ -68,7 +68,8 @@ func TestOptionsInGame4ADF30NativeExtensionDispatch(t *testing.T) {
 		mode int
 	}{
 		{0, -1}, {310, -1}, {320, -1}, {330, -1},
-		{331, 0}, {332, 1}, {333, 1}, {334, 0}, {379, -1}, {math.MaxUint32, -1},
+		{OptionsColor8BitID, -1}, {OptionsColor16BitID, -1},
+		{OptionsFullscreenID, 1}, {OptionsWindowedID, 0}, {379, -1}, {math.MaxUint32, -1},
 	} {
 		control.SetID(check.id)
 		ids, sounds = nil, nil

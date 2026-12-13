@@ -24,6 +24,7 @@ type objectInstanceAllocations struct {
 	extendedMap unsafe.Pointer
 	init        unsafe.Pointer
 	collide     unsafe.Pointer
+	use         UseDataPtr
 	update      unsafe.Pointer
 }
 
@@ -34,7 +35,10 @@ func (owned objectInstanceAllocations) release(obj *Object) {
 			alloc.FreePtr(data)
 		}
 	}
-	obj.UseData.Free()
+	// 004E3979 releases the use record before the update record. The live
+	// field can hold a borrowed pointer independently of the owned record.
+	owned.use.Free()
+	obj.UseData.Ptr = nil
 	if owned.update != nil {
 		alloc.FreePtr(owned.update)
 	}
@@ -143,9 +147,10 @@ func (s *serverObjects) initializeObjectInstance_4E348F(
 	obj.CollideData = owned.collide
 	obj.Xfer = template.Xfer
 	obj.Use = template.Use
-	if !s.cloneObjectTypeBlock(&obj.UseData.Ptr, template.UseData.Ptr, template.UseDataSize) {
+	if !s.cloneObjectTypeBlock(&owned.use.Ptr, template.UseData.Ptr, template.UseDataSize) {
 		return false
 	}
+	obj.UseData = owned.use
 	obj.Update = template.Update
 	if !s.cloneObjectTypeBlock(&owned.update, template.UpdateData, template.UpdateDataSize) {
 		return false

@@ -204,7 +204,6 @@ func TestRewardSpellBookServerUsesLogicRNGSpellRegistryAndObjectFactory4F09F0(t 
 	if index, want := srv.Rand.Logic.Index(), (beforeRNG+1)%4096; index != want {
 		t.Fatalf("logic RNG index = %d, want %d after one explicit-selection draw", index, want)
 	}
-	got.UseData.Free()
 }
 
 func TestRewardSpellBookNativeFaultBoundaries4F09F0(t *testing.T) {

@@ -45,8 +45,9 @@ func golemActualConstructorFixture549E90(t *testing.T) (*server.Server, *server.
 		obj.ObjFlags = 0x10203040
 		obj.VerticalSpeed = -1.25
 		obj.BounceScaleBits = math.Float32bits(3)
-		data, _ := alloc.MallocHigh(8)
-		obj.UseData.SetPtr(data)
+		data, freeData := alloc.MallocHigh(8)
+		t.Cleanup(freeData)
+		obj.UseData.Ptr = data
 		before := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(obj)), int(unsafe.Sizeof(*obj))))
 		pointers, words := golemOriginalControl549E90(obj)
 		if pointers != [4]uintptr{uintptr(unsafe.Pointer(obj)), uintptr(data), uintptr(obj.UpdateData), uintptr(unsafe.Pointer(&obj.WorldPosition))} || words != [5]uint32{math.Float32bits(7), math.Float32bits(8), 0x10203040, math.Float32bits(-1.25), math.Float32bits(3)} {

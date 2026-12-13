@@ -70,10 +70,15 @@ func TestObjectTemplateAllocationsReleased_4E38A0(t *testing.T) {
 	borrowed, _ := alloc.New(byte(0))
 	borrowedPtr := unsafe.Pointer(borrowed)
 	obj.UpdateData = borrowedPtr
+	borrowedUse, _ := alloc.New([2]PotionUseData{})
+	obj.UseData.Ptr = borrowedUse[1].UseDataPtr()
 	s.Objs.FreeObject(obj)
 	checkReleased(buffers)
 	if !alloc.TryFreePtr(borrowedPtr) {
 		t.Error("releasing the object also released its borrowed update record")
+	}
+	if !alloc.TryFreePtr(unsafe.Pointer(borrowedUse)) {
+		t.Error("releasing the object also released its borrowed use record")
 	}
 
 	reused := s.Objs.NewObject(template)
@@ -83,6 +88,50 @@ func TestObjectTemplateAllocationsReleased_4E38A0(t *testing.T) {
 	buffers = checkInstance(reused)
 	s.Objs.FreeObjects()
 	checkReleased(buffers)
+}
+
+func TestObjectUseDataReplacementReleasesOwnedRecords(t *testing.T) {
+	s := New(nil, nil, strman.New())
+	t.Cleanup(s.Close)
+	if !s.Objs.Init(1) {
+		t.Fatal("allocate object slot")
+	}
+	template := &PotionUseData{Value: 10}
+	obj := s.Objs.NewObject(&ObjectType{
+		UseData:     UseDataPtr{Ptr: template.UseDataPtr()},
+		UseDataSize: unsafe.Sizeof(*template),
+	})
+	if obj == nil {
+		t.Fatal("create object with a use data template")
+	}
+	clone := obj.UseData.Ptr
+	borrowed, _ := alloc.New(PotionUseData{})
+	obj.UseData.Ptr = borrowed.UseDataPtr()
+
+	replacement, _ := alloc.New(PotionUseData{})
+	*replacement = PotionUseData{Value: 25}
+	obj.SetUse(nil, replacement)
+	if obj.UseDataPotion() != replacement || obj.UseDataPotion().Value != 25 {
+		t.Fatal("replacement is absent from the live object")
+	}
+	if alloc.TryFreePtr(clone) {
+		t.Error("replacing the use record left the original clone allocated")
+	}
+	if !alloc.TryFreePtr(borrowed.UseDataPtr()) {
+		t.Error("replacing the use record released borrowed data")
+	}
+	obj.SetUse(nil, replacement)
+	obj.SetUse(nil, nil)
+	if obj.UseData.Ptr != nil || alloc.TryFreePtr(replacement.UseDataPtr()) {
+		t.Error("clearing the use record left a live pointer or allocation")
+	}
+
+	final, _ := alloc.New(PotionUseData{})
+	obj.SetUse(nil, final)
+	s.Objs.FreeObjects()
+	if alloc.TryFreePtr(final.UseDataPtr()) {
+		t.Error("closing the pool left the transferred use record allocated")
+	}
 }
 
 func TestObjectConstructionReturnsSlotForIncompleteTemplate_4E3470(t *testing.T) {

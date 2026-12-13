@@ -1051,9 +1051,20 @@ func (obj *Object) UpdateDataObelisk() *ObeliskUpdateData {
 	return updateDataAs[ObeliskUpdateData](obj)
 }
 
-func (obj *Object) SetUse(cfnc unsafe.Pointer, data UseData) {
-	obj.Use.Ptr = cfnc
+// SetUse transfers ownership of an allocator-backed use record to the object.
+// Update the pool's ownership record when a script replaces a template clone.
+func (obj *Object) SetUse(callback unsafe.Pointer, data UseData) {
+	if s := obj.Server(); s != nil {
+		if owned, ok := s.Objs.instanceAllocations[obj]; ok {
+			owned.use.Set(data)
+			s.Objs.instanceAllocations[obj] = owned
+			obj.UseData = owned.use
+			obj.Use.Ptr = callback
+			return
+		}
+	}
 	obj.UseData.Set(data)
+	obj.Use.Ptr = callback
 }
 
 func (obj *Object) UseDataCast() *CastUseData {

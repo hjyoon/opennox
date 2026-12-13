@@ -47,8 +47,9 @@ func skeletonActualConstructorFixture54A310(t *testing.T) (*server.Server, *serv
 			t.Fatal("actual C constructor", index)
 		}
 		obj.WorldPosition = types.Ptf(7, 8)
-		data, _ := alloc.MallocHigh(8)
-		obj.UseData.SetPtr(data)
+		data, freeData := alloc.MallocHigh(8)
+		t.Cleanup(freeData)
+		obj.UseData.Ptr = data
 		before := bytes.Clone(unsafe.Slice((*byte)(unsafe.Pointer(obj)), int(unsafe.Sizeof(*obj))))
 		pointers, words := skeletonOriginalControl54A310(obj)
 		if pointers != [3]uintptr{uintptr(unsafe.Pointer(obj)), uintptr(data), uintptr(unsafe.Pointer(&obj.WorldPosition))} || words != [2]uint32{math.Float32bits(7), math.Float32bits(8)} {

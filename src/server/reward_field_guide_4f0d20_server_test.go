@@ -158,7 +158,6 @@ func TestRewardFieldGuideServerUsesLogicRNGAndObjectFactory4F0D20(t *testing.T) 
 	if index, want := srv.Rand.Logic.Index(), (beforeRNG+1)%4096; index != want {
 		t.Fatalf("logic RNG index = %d, want %d after one explicit-selection draw", index, want)
 	}
-	got.UseData.Free()
 }
 
 func TestRewardFieldGuideNativeFaultBoundaries4F0D20(t *testing.T) {

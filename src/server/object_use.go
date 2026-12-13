@@ -36,6 +36,8 @@ type UseDataPtr struct {
 	Ptr unsafe.Pointer
 }
 
+// Free releases an owned use record. A live Object's field is a view of its
+// instance data. The object pool releases that object's allocation.
 func (p *UseDataPtr) Free() {
 	if p.Ptr != nil {
 		alloc.FreePtr(p.Ptr)
@@ -56,14 +58,10 @@ func (p *UseDataPtr) SetPtr(ptr unsafe.Pointer) {
 
 func (p *UseDataPtr) Set(data UseData) {
 	if data == nil {
-		p.Free()
+		p.SetPtr(nil)
 		return
 	}
-	ptr := data.UseDataPtr()
-	if p.Ptr != ptr {
-		p.Free()
-	}
-	p.Ptr = ptr
+	p.SetPtr(data.UseDataPtr())
 }
 
 func (p UseDataPtr) AsCast() *CastUseData {

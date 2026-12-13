@@ -1,0 +1,56 @@
+# The Warrior's first level-up also opens the Berserker Charge reward.
+map-profile: campaign1to3
+steps:
+  - action: slow
+    dur: 1ms
+  - action: click
+    dt: 30
+    x: 320
+    y: 240
+    name: skip startup movie
+  - action: wait
+    dt: 600
+    name: wait for main menu
+  - action: interact
+    x: 448
+    y: 168
+    name: open solo campaign
+  - action: wait
+    dt: 500
+    name: wait for class selection
+  - action: click
+    x: 256
+    y: 208
+    name: select Warrior
+  - action: wait
+    dt: 60
+    name: wait for class details
+  - action: click
+    x: 512
+    y: 656
+    name: accept Warrior class
+  - action: wait
+    dt: 700
+    name: wait for color selection
+  - action: click
+    x: 352
+    y: 608
+    name: accept Warrior color
+  - action: wait
+    dt: 1000
+    name: wait for chapter one briefing
+  - action: click
+    x: 512
+    y: 384
+    name: dismiss chapter one briefing
+  - action: wait
+    dt: 620
+    name: settle after the map transition
+  - action: click-npc-dialog-done
+    name: dismiss the opening dialog
+  - action: check-level-up-controls
+    dt: 60
+    text: ability-reward
+    name: verify Escape and autosave shortcuts during the Berserker Charge reward
+  - action: quit
+    dt: 1

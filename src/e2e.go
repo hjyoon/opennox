@@ -9578,6 +9578,9 @@ func (sc *e2eScenario) Load(path string) {
 		case "check-award-frame-pacing":
 			sc.Wait(dt, "")
 			sc.CheckAwardFramePacing(l.Name)
+		case "check-level-up-controls":
+			sc.Wait(dt, "")
+			sc.CheckLevelUpControls(l.Text == "ability-reward")
 		case "check-ai-script-slot-reuse":
 			sc.Wait(dt, "")
 			sc.CheckAIScriptSlotReuse(l.Text, l.Name)

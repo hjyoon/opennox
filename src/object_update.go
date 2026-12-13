@@ -128,13 +128,8 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 			return runMovement, movedThisTick, true
 		}
 		movedThisTick = true
-		cursorDelta := playerData.CursorPos().Sub(unit.Pos())
-		dx := float64(cursorDelta.X)
-		dy := float64(cursorDelta.Y)
-		runMovement = false
-		const runCursorDist = 100
-		if !(update.State != server.PlayerStateRun && (dy*dy+dx*dx <= runCursorDist*runCursorDist) || s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityTreadLightly)) {
-			// switch from walking to running
+		if (update.State == server.PlayerStateRun || cursorBeyondRunDistance_4F8C4B(playerData.CursorVec, unit.Pos())) &&
+			!s.Abils.HasAbilityExecution_4FC250(unit, server.AbilityTreadLightly) {
 			runMovement = true
 			unit.MovementSpeed *= 2
 			frameCount, frameDelay := s.PlayerAnimFrames(6)

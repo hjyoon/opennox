@@ -4,7 +4,6 @@ import (
 	"bufio"
 	"encoding/binary"
 	"image"
-	"math"
 	"slices"
 	"strings"
 	"unsafe"
@@ -126,7 +125,6 @@ func (c *CtrlEventHandler) buildPlayerControls_42D6B0(mousePosition image.Point,
 }
 
 func (c *CtrlEventHandler) enqueuePlayerOrientation_42D6B0(mousePosition image.Point) {
-	// calculates player orientation
 	x := mousePosition.X
 	y := mousePosition.Y
 	if highlighted := legacy.HighlightedDrawable_476F80(); highlighted != nil {
@@ -135,23 +133,8 @@ func (c *CtrlEventHandler) enqueuePlayerOrientation_42D6B0(mousePosition image.P
 	viewportSize := videoGetWindowSize()
 	relativeX := x - viewportSize.X/2
 	relativeY := y - viewportSize.Y/2
-	radians := math.Atan2(float64(relativeY), float64(relativeX))
-
-	// TODO: support gamepad again
-	//if inpHandler.Gamepad().InRelative() {
-	//	p := inpHandler.Gamepad().StickRel().Posf()
-	//	radians = math.Atan2(float64(p.Y), float64(p.X))
-	//}
-
-	// represent as integer
-	direction := int((radians+2*math.Pi)*128.0/math.Pi + 0.5)
-	if direction < 0 {
-		direction += int((uint(255-direction) >> 8) << 8)
-	}
-	if direction >= 256 {
-		direction -= int((uint(direction) >> 8) << 8)
-	}
-	c.playerOrientation = uint32(direction)
+	// TODO: Support gamepad aiming again.
+	c.playerOrientation = uint32(playerCursorDirection_42DC88(relativeX, relativeY))
 	c.queueControl_42E670(player.CCOrientation, c.playerOrientation)
 }
 

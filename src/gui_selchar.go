@@ -723,8 +723,7 @@ func handleCharacterSelection_4A5710(window *gui.Window, event gui.WindowEvent) 
 					noxServer.setCurrentMapFilename_409D70("con01a.map")
 				}
 				if noxflags.HasGame(noxflags.GameModeCoop) {
-					setRestoreSoloMapPending_4DB220(1)
-					setUseSoloSaveMap_4DB230(1)
+					beginSoloMapRestore()
 					mapName := alloc.GoStringS(save.MapNameBuf[:])
 					mapFileName := fmt.Sprintf("%s.map", mapName)
 					mapPath, err := nox_client_checkSaveMapExistsTmp(mapFileName)
@@ -1005,21 +1004,6 @@ func finishBriefingPlayback_450580() {
 	legacy.SetBriefingNarrationEnabled_69F48C(0)
 	*memmap.PtrUint32(0x5D4594, legacy.BriefingPlaybackStartedAtOffset_69F4D0) = 0
 	*memmap.PtrUint32(0x5D4594, legacy.BriefingPlaybackStartedAtOffset_69F4D0+4) = 0
-}
-
-func setCoopSaveRequest_4DB170(requested bool, exit unsafe.Pointer, delayFrames int) {
-	coopSaveDelayFrames_751F68 = uint32(delayFrames)
-	coopSaveRequestFrame_751F64 = noxServer.Frame()
-	coopSaveExit_751F60 = exit
-	coopSaveRequested_751F5C = requested
-	legacy.SetMapRestoreMigrationCleanup_751F6C(bool2int(exit != nil))
-	if !requested {
-		setCoopSaveHeaderBit8_4DCBD0(0)
-	}
-}
-
-func setCoopSaveHeaderBit8_4DCBD0(value int) {
-	*memmap.PtrUint32(0x5D4594, coopSaveHeaderBit8Offset_751F58) = uint32(value)
 }
 
 func destroyCampaignSaveWindow_46CCB0() {

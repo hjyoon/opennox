@@ -66,8 +66,6 @@ var (
 	queuedMoviePaths_714A58      [2]string
 	endingCampaignIndex_5D304C   = -1 // GAME.EXE 0x578C98 selects the ending's campaign.
 	campaignProgressFlags_83AB90 byte // GAME.EXE 0x578C9E reads the completion and intro bits.
-	useSoloSaveMap_751F48        bool // GAME.EXE 0x4DB234 selects the saved solo map path.
-	restoreSoloMap_751F44        bool // GAME.EXE 0x4DB224 sets the solo restoration flag.
 	defaultChatMap               string
 )
 
@@ -769,10 +767,6 @@ func serverCmdLoadMap(name string) {
 	execServerCmd("load " + name)
 }
 
-func getSoloSaveMapPath_4DB260() string {
-	return soloSaveMapPath_75132C
-}
-
 func nox_client_getChatMap_49FF40() string {
 	return defaultChatMap
 }
@@ -927,67 +921,6 @@ func activeGameSettingsRecord_4165B0() *server.Settings2 {
 func selectGameSettingsRecord_4165D0(index int) *server.Settings2 {
 	setActiveGameSettingsIndex_62F17C(index)
 	return gameSettingsRecord_416590(index)
-}
-
-func setUseSoloSaveMap_4DB230(enabled int) {
-	useSoloSaveMap_751F48 = enabled != 0
-}
-
-func useSoloSaveMap_4DB250() bool {
-	return useSoloSaveMap_751F48
-}
-
-func setRestoreSoloMapPending_4DB220(pending int) {
-	restoreSoloMap_751F44 = pending != 0
-}
-
-func restoreSoloMap_4DB240() bool {
-	return restoreSoloMap_751F44
-}
-
-func (s *Server) runCoopSaveOnTick_4D2580() {
-	host := s.Players.ByInd(server.HostPlayerIndex)
-	if host == nil {
-		return
-	}
-	unit := host.PlayerUnit
-	if unit == nil || canSaveOrUseCoopExit_4DCC10(unit) != 1 {
-		return
-	}
-	saved := false
-	dead := unit.Flags().Has(object.FlagDead)
-	if !dead {
-		s.scriptOnEvent(script.EventMapShutdown)
-		noxflags.SetGame(noxflags.GameMapIOInProgress)
-		saved = saveCoopGame(coopSaveSlotName_750B20)
-		noxflags.UnsetGame(noxflags.GameMapIOInProgress)
-		if !saved && noxflags.HasGame(noxflags.GameClient) {
-			errorTitle := strMan.GetStringInFile("GUISave.c:SaveErrorTitle", "C:\\NoxPost\\src\\Server\\System\\server.c")
-			NewDialogWindow(nil, errorTitle, errorTitle, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
-		}
-	}
-	exit := coopSaveExit_4DB1C0()
-	exitData := exitCollideData4DB600(exit)
-	if dead || !saved {
-		if exitData != nil && !saved {
-			asObjectS(unit).SetPos(types.Pointf{X: exitData.DestinationX, Y: exitData.DestinationY})
-		}
-	} else if exitData != nil {
-		nextMap := string(exitData.MapName[:])
-		if i := strings.IndexByte(nextMap, 0); i >= 0 {
-			nextMap = nextMap[:i]
-		}
-		savedMapPath, err := nox_client_checkSaveMapExistsTmp(nextMap)
-		if err == nil && savedMapPath != "" {
-			setRestoreSoloMapPending_4DB220(1)
-			setUseSoloSaveMap_4DB230(1)
-			setSoloSaveMapPath_4DB270(savedMapPath)
-		} else {
-			gameLog.Println("check tmp map exists:", err)
-		}
-		s.SwitchMap(nextMap)
-	}
-	setCoopSaveRequest_4DB170(false, exit, 0)
 }
 
 func (s *Server) performPendingMapTransition_4D2877() bool {

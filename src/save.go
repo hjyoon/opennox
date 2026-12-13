@@ -16,9 +16,11 @@ import (
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/noxnet/netxfer"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/script"
 	"github.com/opennox/libs/types"
 	crypt "github.com/opennox/noxcrypt"
 
+	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
@@ -40,20 +42,28 @@ const (
 )
 
 var (
-	questShutdownAfterSaveTransfers_751F38 = false        // GAME.EXE 0x4DCD56 starts waiting for saves before shutdown.
-	coopExitMigrationPending_751F4C        = false        // GAME.EXE 0x4DCBF4 stores the cooperative exit migration flag.
-	questHostWasClosedBeforeSaving_751F3C  = false        // GAME.EXE 0x4DCD4C records the host's closed state.
-	questQuitSaveRequested_69DF30          = false        // GAME.EXE 0x4460A4 records the client's quit save request.
-	shutdownRequested_69DF38               = false        // GAME.EXE 0x446145 requests shutdown.
-	coopSaveRequested_751F5C               = false        // GAME.EXE 0x4DB19B records the request.
-	coopSaveExit_751F60                    unsafe.Pointer // GAME.EXE 0x4DB18E stores the exit object.
-	serverQuitPendingAcks_69DF2C           = 0            // GAME.EXE 0x446076 records each acknowledgement.
-	coopSaveDelayFrames_751F68             uint32         // GAME.EXE 0x4DB179 stores the frame delay.
-	quitStartFrame_69DF3C                  uint32         // GAME.EXE 0x44623F starts the quit wait at the current frame.
-	coopSaveRequestFrame_751F64            uint32         // GAME.EXE 0x4DB185 stores the request frame.
-	soloSaveMapPath_75132C                 string         // GAME.EXE 0x4DB285 copies the solo map path here.
-	coopSaveSlotName_750B20                string         // GAME.EXE 0x4DB145 copies the save slot name here.
+	questShutdownAfterSaveTransfers_751F38 = false // GAME.EXE 0x4DCD56 starts waiting for saves before shutdown.
+	coopExitMigrationPending_751F4C        = false // GAME.EXE 0x4DCBF4 stores the cooperative exit migration flag.
+	questHostWasClosedBeforeSaving_751F3C  = false // GAME.EXE 0x4DCD4C records the host's closed state.
+	questQuitSaveRequested_69DF30          = false // GAME.EXE 0x4460A4 records the client's quit save request.
+	shutdownRequested_69DF38               = false // GAME.EXE 0x446145 requests shutdown.
+	serverQuitPendingAcks_69DF2C           = 0     // GAME.EXE 0x446076 records each acknowledgement.
+	quitStartFrame_69DF3C                  uint32  // GAME.EXE 0x44623F starts the quit wait at the current frame.
 )
+
+var coopSave struct {
+	slotName     string         // GAME.EXE VA 0x750B20, written at PE32 file offset 0x0DB145.
+	requested    bool           // GAME.EXE VA 0x751F5C, written at PE32 file offset 0x0DB19B.
+	exit         *server.Object // GAME.EXE VA 0x751F60, written at PE32 file offset 0x0DB18E.
+	requestFrame uint32         // GAME.EXE VA 0x751F64, written at PE32 file offset 0x0DB185.
+	delayFrames  uint32         // GAME.EXE VA 0x751F68, written at PE32 file offset 0x0DB179.
+}
+
+var soloMapRestore struct {
+	pending     bool   // GAME.EXE VA 0x751F44, written at PE32 file offset 0x0DB224.
+	useSavedMap bool   // GAME.EXE VA 0x751F48, written at PE32 file offset 0x0DB234.
+	path        string // GAME.EXE VA 0x75132C, written at PE32 file offset 0x0DB285.
+}
 
 func clientLoadCoopGame(name string) bool {
 	legacy.SetCoopLoadPending_4DCC70(1)
@@ -205,30 +215,43 @@ func clientSavePlayerChar(path string, data []byte) int {
 }
 
 func resetCoopSaveState_4DB100() {
-	coopSaveRequested_751F5C = false
-	coopSaveExit_751F60 = nil
+	coopSave.requested = false
+	coopSave.exit = nil
 	legacy.SetMapRestoreMigrationCleanup_751F6C(0)
 	coopExitMigrationPending_751F4C = false
-	coopSaveDelayFrames_751F68 = 0
-	coopSaveRequestFrame_751F64 = 0
+	coopSave.delayFrames = 0
+	coopSave.requestFrame = 0
 	*memmap.PtrUint32(0x5D4594, legacy.CoopLoadPendingOffset_751F54) = 0
 	*memmap.PtrUint32(0x5D4594, legacy.LastCoopLoadFrameOffset_751F50) = 0
 }
 
+// setCoopSaveRequest_4DB170 records the delay, current frame and exit before
+// publishing the request. GAME.EXE PE32 file offset 0x0DB170.
+func setCoopSaveRequest_4DB170(requested bool, exit *server.Object, delayFrames int) {
+	coopSave.delayFrames = uint32(delayFrames)
+	coopSave.requestFrame = noxServer.Frame()
+	coopSave.exit = exit
+	coopSave.requested = requested
+	legacy.SetMapRestoreMigrationCleanup_751F6C(bool2int(exit != nil))
+	if !requested {
+		setCoopSaveHeaderBit8_4DCBD0(0)
+	}
+}
+
+func setCoopSaveHeaderBit8_4DCBD0(value int) {
+	*memmap.PtrUint32(0x5D4594, coopSaveHeaderBit8Offset_751F58) = uint32(value)
+}
+
 func coopSaveRequested_4DB1B0() bool {
-	return coopSaveRequested_751F5C
+	return coopSave.requested
 }
 
 func coopSaveBusy_4DCC90() int {
-	busy := 1
-	if !coopSaveRequested_751F5C {
-		busy = bool2int(coopSaveDelayFrames_751F68 != 0)
-	}
-	return busy
+	return bool2int(coopSave.requested || coopSave.delayFrames != 0)
 }
 
-func coopSaveExit_4DB1C0() unsafe.Pointer {
-	return coopSaveExit_751F60
+func coopSaveExit_4DB1C0() *server.Object {
+	return coopSave.exit
 }
 
 func setCoopExitMigrationPending_4DCBF0(pending int) {
@@ -334,7 +357,7 @@ func characterSaveTransferPending_419EE0(playerIndex ntype.PlayerInd) bool {
 
 func canSaveOrUseCoopExit_4DCC10(unit *server.Object) int {
 	allowed := true
-	if coopSaveDelayFrames_751F68 != 0 && coopSaveDelayFrames_751F68+coopSaveRequestFrame_751F64 > unit.Server().Frame() {
+	if coopSave.delayFrames != 0 && coopSave.delayFrames+coopSave.requestFrame > unit.Server().Frame() {
 		allowed = false
 	}
 	if (*server.PlayerUpdateData)(unit.UpdateData).DialogWith != nil {
@@ -503,8 +526,7 @@ func loadCoopGame(name string) bool {
 	firstScriptID, _ := readFirstSaveScriptObjectID_41D090(path)
 	s.Objs.SetFirstObjectScriptID(server.ObjectScriptID(firstScriptID))
 	s.Objs.ResetObjectScriptIDs()
-	setRestoreSoloMapPending_4DB220(1)
-	setUseSoloSaveMap_4DB230(1)
+	beginSoloMapRestore()
 	if legacy.LoadServerPlayerSave_41A2E0(path, server.HostPlayerIndex) == 0 {
 		return false
 	}
@@ -514,7 +536,7 @@ func loadCoopGame(name string) bool {
 	host.Name()
 	mapName := host.SaveName()
 	s.setCurrentMapFilename_409D70(mapName + ".map")
-	soloSaveMapPath_75132C = datapath.Save(common.SaveTmp, mapName, mapName+".map")
+	setSoloSaveMapPath_4DB270(datapath.Save(common.SaveTmp, mapName, mapName+".map"))
 	s.SwitchMap(mapName + ".map")
 	noxClient.showBlackScreen_44E0B0(false)
 	if legacy.LoadClientPlayerSave_41A480(path) == 0 {
@@ -527,8 +549,33 @@ func loadCoopGame(name string) bool {
 	return true
 }
 
+func beginSoloMapRestore() {
+	setRestoreSoloMapPending_4DB220(1)
+	setUseSoloSaveMap_4DB230(1)
+}
+
+func setRestoreSoloMapPending_4DB220(pending int) {
+	soloMapRestore.pending = pending != 0
+}
+
+func setUseSoloSaveMap_4DB230(enabled int) {
+	soloMapRestore.useSavedMap = enabled != 0
+}
+
+func restoreSoloMap_4DB240() bool {
+	return soloMapRestore.pending
+}
+
+func useSoloSaveMap_4DB250() bool {
+	return soloMapRestore.useSavedMap
+}
+
+func getSoloSaveMapPath_4DB260() string {
+	return soloMapRestore.path
+}
+
 func setSoloSaveMapPath_4DB270(path string) {
-	soloSaveMapPath_75132C = path
+	soloMapRestore.path = path
 }
 
 func beginQuestShutdownSaves_4DCD40() {
@@ -801,7 +848,7 @@ func campaignStageForSave_450750() byte {
 }
 
 func setCoopSaveSlotName_4DB130(name string) {
-	coopSaveSlotName_750B20 = name
+	coopSave.slotName = name
 }
 
 func SaveCoop(name string) {
@@ -811,6 +858,50 @@ func SaveCoop(name string) {
 func SaveCoopX(name string, delayFrames int) {
 	setCoopSaveSlotName_4DB130(name)
 	setCoopSaveRequest_4DB170(true, nil, delayFrames)
+}
+
+// processCoopSaveRequest_4D2B6B runs the cooperative save phase of the
+// server tick. GAME.EXE PE32 file offsets 0x0D2B6B through 0x0D2CDA.
+func (s *Server) processCoopSaveRequest_4D2B6B() {
+	host := s.Players.ByInd(server.HostPlayerIndex)
+	if host == nil {
+		return
+	}
+	unit := host.PlayerUnit
+	if unit == nil || canSaveOrUseCoopExit_4DCC10(unit) != 1 {
+		return
+	}
+	saved := false
+	if !unit.Flags().Has(object.FlagDead) {
+		s.scriptOnEvent(script.EventMapShutdown)
+		noxflags.SetGame(noxflags.GameMapIOInProgress)
+		// 004D2BFF reads the active slot after the MapShutdown callbacks.
+		saved = saveCoopGame(coopSave.slotName)
+		noxflags.UnsetGame(noxflags.GameMapIOInProgress)
+		if !saved && noxflags.HasGame(noxflags.GameClient) {
+			errorTitle := strMan.GetStringInFile("GUISave.c:SaveErrorTitle", "C:\\NoxPost\\src\\Server\\System\\server.c")
+			NewDialogWindow(nil, errorTitle, errorTitle, gui.DialogOKButton|gui.DialogCloseOnResponse, nil, nil)
+		}
+	}
+	// 004D2C6A reads the live exit after the save and its callbacks.
+	exit := coopSaveExit_4DB1C0()
+	if exitData := exitCollideData4DB600(exit); exitData != nil {
+		if saved {
+			nextMap, _, _ := strings.Cut(string(exitData.MapName[:]), "\x00")
+			savedMapPath, err := nox_client_checkSaveMapExistsTmp(nextMap)
+			if err == nil && savedMapPath != "" {
+				beginSoloMapRestore()
+				setSoloSaveMapPath_4DB270(savedMapPath)
+			} else {
+				gameLog.Println("check tmp map exists:", err)
+			}
+			s.SwitchMap(nextMap)
+		} else {
+			asObjectS(unit).SetPos(types.Pointf{X: exitData.DestinationX, Y: exitData.DestinationY})
+		}
+	}
+	// 004D2CD5 clears the request and retains the exit for post-load cleanup.
+	setCoopSaveRequest_4DB170(false, exit, 0)
 }
 
 func saveCoopGame(name string) bool {
@@ -847,7 +938,7 @@ func saveCoopGame(name string) bool {
 		saveLog.Printf("cannot create save dir: %v", err)
 		return false
 	}
-	if !createSavePlayerLocation_4DB600(coopSaveExit_751F60) {
+	if !createSavePlayerLocation_4DB600(coopSaveExit_4DB1C0()) {
 		return false
 	}
 	mname = s.getServerMap()
@@ -873,12 +964,12 @@ func saveCoopGame(name string) bool {
 			return false
 		}
 	}
-	coopSaveDelayFrames_751F68 = 0
-	coopSaveRequestFrame_751F64 = 0
+	coopSave.delayFrames = 0
+	coopSave.requestFrame = 0
 	return true
 }
 
-func createSavePlayerLocation_4DB600(exit unsafe.Pointer) bool {
+func createSavePlayerLocation_4DB600(exit *server.Object) bool {
 	s := noxServer
 	host := s.Players.ByInd(server.HostPlayerIndex)
 	if host == nil {
@@ -917,9 +1008,9 @@ func createSavePlayerLocation_4DB600(exit unsafe.Pointer) bool {
 	return true
 }
 
-func exitCollideData4DB600(ptr unsafe.Pointer) *server.ExitCollideData {
-	if ptr == nil {
+func exitCollideData4DB600(exit *server.Object) *server.ExitCollideData {
+	if exit == nil {
 		return nil
 	}
-	return (*server.ExitCollideData)((*server.Object)(ptr).CollideData)
+	return (*server.ExitCollideData)(exit.CollideData)
 }

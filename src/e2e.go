@@ -471,7 +471,7 @@ func e2eExitWithDestination() *server.Object {
 		if obj.Xfer != legacy.Get_nox_xxx_XFerExit_4F4B90() || obj.CollideData == nil {
 			continue
 		}
-		data := exitCollideData4DB600(unsafe.Pointer(obj))
+		data := exitCollideData4DB600(obj)
 		if data.DestinationX != 0 || data.DestinationY != 0 {
 			return obj
 		}
@@ -497,11 +497,11 @@ func (sc *e2eScenario) AssertNativeExitSaveLocation(name string) {
 				before[obj] = struct{}{}
 			}
 		}
-		if !createSavePlayerLocation_4DB600(unsafe.Pointer(exit)) {
+		if !createSavePlayerLocation_4DB600(exit) {
 			e2eError(fmt.Errorf("exit save location: creation failed for exit %p", exit))
 			return
 		}
-		data := exitCollideData4DB600(unsafe.Pointer(exit))
+		data := exitCollideData4DB600(exit)
 		want := types.Pointf{X: data.DestinationX, Y: data.DestinationY}
 		for obj := noxServer.Objs.First(); obj != nil; obj = obj.Next() {
 			if typ := obj.ObjectTypeC(); typ != nil && typ.ID() == "SaveGameLocation" {
@@ -527,9 +527,9 @@ func (sc *e2eScenario) AssertNativeExitCoopSave(name string) {
 			e2eError(fmt.Errorf("exit coop save: map %q has no loaded exit with a destination", noxServer.getServerMap()))
 			return
 		}
-		previousExit := coopSaveExit_751F60
-		coopSaveExit_751F60 = unsafe.Pointer(exit)
-		defer func() { coopSaveExit_751F60 = previousExit }()
+		previousExit := coopSave.exit
+		coopSave.exit = exit
+		defer func() { coopSave.exit = previousExit }()
 		mapIOWasInProgress := noxflags.HasGame(noxflags.GameMapIOInProgress)
 		noxflags.SetGame(noxflags.GameMapIOInProgress)
 		defer func() {
@@ -552,9 +552,9 @@ func (sc *e2eScenario) AssertNativeExitCoopSave(name string) {
 				return
 			}
 		}
+		exitData := exitCollideData4DB600(exit)
 		e2eLog.Printf("EXIT COOP SAVE: map=%q exit=%p destination=(%.3f,%.3f)", mapName, exit,
-			exitCollideData4DB600(unsafe.Pointer(exit)).DestinationX,
-			exitCollideData4DB600(unsafe.Pointer(exit)).DestinationY)
+			exitData.DestinationX, exitData.DestinationY)
 	})
 }
 

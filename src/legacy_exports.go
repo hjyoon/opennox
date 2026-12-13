@@ -235,7 +235,7 @@ func init() {
 	legacy.CoopSaveRequested_4DB1B0 = coopSaveRequested_4DB1B0
 	legacy.TryPickupItem_51BAD0 = tryPickupItem_51BAD0
 	legacy.CoopSaveBusy_4DCC90 = coopSaveBusy_4DCC90
-	legacy.CoopSaveExit_4DB1C0 = coopSaveExit_4DB1C0
+	legacy.CoopSaveExit_4DB1C0 = func() unsafe.Pointer { return unsafe.Pointer(coopSaveExit_4DB1C0()) }
 	legacy.SetCoopExitMigrationPending_4DCBF0 = setCoopExitMigrationPending_4DCBF0
 	legacy.ShutdownRequested_446180 = shutdownRequested_446180
 	legacy.CanSaveOrUseCoopExit_4DCC10 = canSaveOrUseCoopExit_4DCC10
@@ -307,7 +307,9 @@ func init() {
 	legacy.ShowCharacterSelection_4A4DB0 = showCharacterSelectionLegacy_4A4DB0
 	legacy.ShowCampaignSaveWindow_46D580 = showCampaignSaveWindow_46D580
 	legacy.FinishBriefingPlayback_450580 = finishBriefingPlayback_450580
-	legacy.SetCoopSaveRequest_4DB170 = setCoopSaveRequest_4DB170
+	legacy.SetCoopSaveRequest_4DB170 = func(requested bool, exit unsafe.Pointer, delayFrames int) {
+		setCoopSaveRequest_4DB170(requested, (*server.Object)(exit), delayFrames)
+	}
 	legacy.SetCoopSaveSlotName_4DB130 = setCoopSaveSlotName_4DB130
 	legacy.Nox_xxx_harpoonBreakForPlr_537520 = breakPlayerHarpoon_537520
 	legacy.Nox_xxx_collideHarpoon_4EB6A0 = collideHarpoonBolt_4EB6A0

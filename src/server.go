@@ -393,7 +393,7 @@ func (s *Server) finishServerTick_4D2B4D() {
 		legacy.RunReplayObjectChecksumPass_4E76C0()
 	}
 	if coopSaveRequested_4DB1B0() {
-		s.runCoopSaveOnTick_4D2580()
+		s.processCoopSaveRequest_4D2B6B()
 	}
 	updateTimedCoopPause_4139C0()
 	if isShutdownRequested() {
@@ -1161,10 +1161,10 @@ func resetQuestAndCoopSaveState_4DB0A0() {
 	pendingQuestHostSavePath_75172C = ""
 	questShutdownAfterSaveTransfers_751F38 = false
 	questHostWasClosedBeforeSaving_751F3C = false
-	coopSaveRequested_751F5C = false
-	coopSaveExit_751F60 = nil
-	coopSaveRequestFrame_751F64 = 0
-	coopSaveDelayFrames_751F68 = 0
+	coopSave.requested = false
+	coopSave.exit = nil
+	coopSave.requestFrame = 0
+	coopSave.delayFrames = 0
 	legacy.SetMapRestoreMigrationCleanup_751F6C(0)
 	setSoloQuestSavedStage_4DCE60(0)
 	noxServer.quest.mapName = ""

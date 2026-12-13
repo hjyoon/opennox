@@ -12,13 +12,13 @@ func TestExitCollideData4DB600NativeObjectLayout(t *testing.T) {
 		t.Fatalf("nil exit object: got %p", got)
 	}
 	exit := &server.Object{}
-	if got := exitCollideData4DB600(unsafe.Pointer(exit)); got != nil {
+	if got := exitCollideData4DB600(exit); got != nil {
 		t.Fatalf("exit object without collide data: got %p", got)
 	}
 	data := &server.ExitCollideData{DestinationX: 123, DestinationY: 456}
 	copy(data.MapName[:], "Wiz01b.map")
 	exit.CollideData = unsafe.Pointer(data)
-	if got := exitCollideData4DB600(unsafe.Pointer(exit)); got != data {
+	if got := exitCollideData4DB600(exit); got != data {
 		t.Fatalf("exit collide data: got %p, want %p", got, data)
 	}
 }

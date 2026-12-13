@@ -1275,7 +1275,7 @@ func changeClientMap_43DEB0() error {
 		gameLog.Printf("nox_xxx_gameChangeMap_43DEB0: %q", mapFilename)
 		expectedCRC := currentMapCRC_409B00()
 		mapPath := mapFilename
-		useRemoteMapCache := !useSoloSaveMap_751F48 && !noxflags.HasGame(noxflags.GameHost)
+		useRemoteMapCache := !useSoloSaveMap_4DB250() && !noxflags.HasGame(noxflags.GameHost)
 		var mapStatus int
 		if useRemoteMapCache {
 			filename := remoteMapFilename(mapFilename)

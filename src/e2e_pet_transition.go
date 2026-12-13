@@ -236,7 +236,7 @@ func (sc *e2eScenario) enterPetTransitionExit(mapID, name string, contact bool, 
 				if obj.Xfer != legacy.Get_nox_xxx_XFerExit_4F4B90() || obj.CollideData == nil {
 					continue
 				}
-				data := exitCollideData4DB600(obj.CObj())
+				data := exitCollideData4DB600(obj)
 				destination := string(data.MapName[:])
 				if i := strings.IndexByte(destination, 0); i >= 0 {
 					destination = destination[:i]
@@ -253,7 +253,7 @@ func (sc *e2eScenario) enterPetTransitionExit(mapID, name string, contact bool, 
 			e2eError(fmt.Errorf("pet transition: player/exit(%q)/summons unavailable: %p/%p/%d", mapID, host, exit, len(e2eTransitionPets.pets)))
 			return
 		}
-		data := exitCollideData4DB600(exit.CObj())
+		data := exitCollideData4DB600(exit)
 		target := string(data.MapName[:])
 		if i := strings.IndexByte(target, 0); i >= 0 {
 			target = target[:i]

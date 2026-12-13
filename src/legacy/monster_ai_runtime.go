@@ -167,13 +167,19 @@ func UpdateMonsterSight_5281F0(monster *server.Object) {
 		return
 	}
 	idleScanDelay := 5 * world.TickRate()
-	nearestEnemyDistance := world.NearestEnemyDistance_5336D0(monster)
-	update.NearestEnemyDistanceBits = math.Float32bits(float32(nearestEnemyDistance))
+	// 00528475 stores the distance as binary32 for both checks and the delay.
+	nearestEnemyDistance := storeFloat32TowardZero(world.NearestEnemyDistance_5336D0(monster))
+	update.NearestEnemyDistanceBits = math.Float32bits(nearestEnemyDistance)
 	switch {
-	case nearestEnemyDistance < 0:
+	case !(nearestEnemyDistance >= 0): // 00528492 tests x87 C0, including unordered.
 		update.NextEnemyScanFrame = frame + idleScanDelay
-	case nearestEnemyDistance > float64(sightRange):
-		update.NextEnemyScanFrame = frame + uint32((nearestEnemyDistance-float64(sightRange))*float64(idleScanDelay)/(1000.0-float64(sightRange))) + 10
+	case nearestEnemyDistance > sightRange:
+		// 005284D2 through 005284F2 use the stored distance and a signed frame count.
+		distanceBeyondSight := addFloat64TowardZero(float64(nearestEnemyDistance), -float64(sightRange))
+		scaled := mulFloat64TowardZero(distanceBeyondSight, float64(int32(idleScanDelay)))
+		searchSpan := addFloat64TowardZero(1000, -float64(sightRange))
+		delay := divFloat64TowardZero(scaled, searchSpan)
+		update.NextEnemyScanFrame = frame + uint32(x87TruncQwordLow(delay)) + 10
 	default:
 		update.NextEnemyScanFrame = frame + uint32(world.Rand.Logic.IntClamp(5, 10))
 	}

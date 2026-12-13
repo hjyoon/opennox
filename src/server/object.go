@@ -1724,15 +1724,15 @@ func (s *Server) NearestEnemyDistance_5336D0(searcher *Object) float64 {
 		noEnemyDistance_583094 = -1.0
 	)
 	var (
-		nearestEnemy           *Object                    // PE32 00833C44, saved at 00533774.
-		nearestDistanceSquared = float32(math.MaxFloat32) // PE32 00833C40, saved at 0053376E.
+		nearestEnemy           *Object          // PE32 00833C44, saved at 00533774.
+		nearestDistanceSquared = float32(1.0e8) // PE32 00833C40, initialized at 005336ED.
 	)
 	s.Map.EachObjInCircle(searcher.Pos(), searchRadius_5336E7, func(candidate *Object) bool {
 		if candidate.Class().HasAny(object.MaskUnits) && s.IsEnemyTo(searcher, candidate) && !candidate.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
-			delta := searcher.Pos().Sub(candidate.Pos())
-			distanceSquared := delta.X*delta.X + delta.Y*delta.Y
-			if distanceSquared < nearestDistanceSquared {
-				nearestDistanceSquared = distanceSquared
+			distanceSquared := pointDistanceSquared53(searcher.Pos(), candidate.Pos())
+			// 00533761 compares before the binary32 store and tests x87 C0.
+			if !(distanceSquared >= float64(nearestDistanceSquared)) {
+				nearestDistanceSquared = pointOnLineSpill57C8A0(distanceSquared)
 				nearestEnemy = candidate
 			}
 		}
@@ -1741,7 +1741,7 @@ func (s *Server) NearestEnemyDistance_5336D0(searcher *Object) float64 {
 	if nearestEnemy == nil {
 		return noEnemyDistance_583094
 	}
-	return math.Sqrt(float64(nearestDistanceSquared))
+	return monsterMoveForceSqrtChop53_50D50C(float64(nearestDistanceSquared))
 }
 
 func (obj *Object) GetOwnerUnit() *Object {

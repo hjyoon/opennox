@@ -1,8 +1,6 @@
 package server
 
 import (
-	"math"
-
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
 
@@ -258,13 +256,13 @@ func (s *Server) EnemyAggroXxx(searcher *Object, searchRadius, initialDistanceSc
 
 func (s *Server) findVisibleEnemyInCircle_533460(searcher *Object, searchRadius, initialDistanceScore float32) *Object {
 	const (
-		distanceBias_583B28   = 0.001 // GAME.EXE 005334E3 biases the distance before normalization.
-		forwardDotMin_58350C  = 0.5   // GAME.EXE 0053351D compares the facing dot product.
-		villainDistanceFactor = 3     // The reciprocal at 00583BF4 weights ENCHANT_VILLAIN targets.
-		requireForwardCone    = false // Entries 00533570 and 005335D0 clear the PE32 flag at 00833C4C.
+		distanceBias_583B28  = float64(float32(0.001))     // GAME.EXE 005334E3.
+		villainWeight_583BF4 = float64(float32(1.0 / 3.0)) // GAME.EXE 0053353D.
 	)
+	add, mul, spill := pointOnLineAddChop53_57C8A0, pointOnLineMulChop53_57C8A0, pointOnLineSpill57C8A0
 	var bestTarget *Object                    // PE32 00833C44, saved at 00533556.
 	bestDistanceScore := initialDistanceScore // PE32 00833C40, saved at 00533550.
+	// Both original search entries clear the facing requirement at 00833C4C.
 	s.Map.EachObjInCircle(searcher.Pos(), searchRadius, func(candidate *Object) bool {
 		if candidate == searcher {
 			return true
@@ -281,18 +279,19 @@ func (s *Server) findVisibleEnemyInCircle_533460(searcher *Object, searchRadius,
 		if !s.CanInteract(searcher, candidate, 0) {
 			return true
 		}
-		targetDelta := candidate.Pos().Sub(searcher.Pos())
-		distance := float32(math.Sqrt(float64(targetDelta.X*targetDelta.X+targetDelta.Y*targetDelta.Y)) + distanceBias_583B28)
-		facing := searcher.FacingDirection.Vec()
-		if !requireForwardCone || targetDelta.Y/distance*facing.Y+targetDelta.X/distance*facing.X > forwardDotMin_58350C {
-			distanceScore := distance
-			if candidate.HasEnchant(ENCHANT_VILLAIN) {
-				distanceScore /= villainDistanceFactor
-			}
-			if distanceScore < bestDistanceScore {
-				bestDistanceScore = distanceScore
-				bestTarget = candidate
-			}
+		// 005334BD stores X. 005334C7 keeps Y in the FPU and also stores a copy.
+		deltaX := float64(spill(add(float64(candidate.WorldPosition.X), -float64(searcher.WorldPosition.X))))
+		deltaY := add(float64(candidate.WorldPosition.Y), -float64(searcher.WorldPosition.Y))
+		distanceSquared := add(mul(deltaY, float64(spill(deltaY))), mul(deltaX, deltaX))
+		distance := float64(spill(monsterMoveForceSqrtChop53_50D50C(distanceSquared))) // 00419AF0.
+		distanceScore := float64(spill(add(distance, distanceBias_583B28)))
+		if candidate.HasEnchant(ENCHANT_VILLAIN) {
+			distanceScore = mul(distanceScore, villainWeight_583BF4)
+		}
+		// 00533543 compares the retained score before storing the new bound.
+		if !(distanceScore >= float64(bestDistanceScore)) {
+			bestDistanceScore = spill(distanceScore)
+			bestTarget = candidate
 		}
 		return true
 	})

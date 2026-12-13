@@ -1,171 +1,203 @@
 package opennox
 
 import (
-	"bytes"
-	"encoding/json"
-	"go/ast"
-	"go/parser"
-	"go/token"
+	"fmt"
 	"os"
 	"os/exec"
-	"path/filepath"
-	"reflect"
-	"runtime"
+	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/opennox/libs/console"
+	"github.com/opennox/libs/datapath"
+	"github.com/opennox/libs/maps"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
 )
 
-// Compile the actual full function body, with bounded service receipts. The
-// headless campaign scenario separately exercises real F1/Enter, map loading,
-// real summon/charm completion, ownership, HP and native client drawables.
+type mapLoadCompanionCase struct {
+	name              string
+	mapName           string
+	game              noxflags.GameFlag
+	mode              mapModeFlags
+	teams             int
+	force             bool
+	pending           bool
+	missingMetadata   bool
+	missingMap        bool
+	wantError         string
+	wantRelocation    bool
+	wantTeamCreations int
+}
+
 func TestMapLoadCompanionRepositionContract(t *testing.T) {
-	source, err := os.ReadFile("parsecmd_maps.go")
-	if err != nil {
-		t.Fatal(err)
-	}
-	fset := token.NewFileSet()
-	file, err := parser.ParseFile(fset, "parsecmd_maps.go", source, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var body []byte
-	for _, decl := range file.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "noxLoadMap" {
-			if body != nil || fn.Recv != nil || fn.Body == nil {
-				t.Fatal("ambiguous loader body")
-			}
-			body = source[fset.Position(fn.Pos()).Offset:fset.Position(fn.End()).Offset]
-		}
-	}
-	fixture, err := os.ReadFile("testdata/map_load_companion_fixture.go.txt")
-	if err != nil {
-		t.Fatal(err)
-	}
-	const marker = "// PRODUCTION_NOX_LOAD_MAP"
-	if body == nil || bytes.Count(fixture, []byte(marker)) != 1 {
-		t.Fatal("missing full production body or marker")
-	}
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "main.go"), bytes.Replace(fixture, []byte(marker), body, 1), 0600); err != nil {
-		t.Fatal(err)
-	}
-	binary := filepath.Join(dir, "map-load-companions")
-	if runtime.GOOS == "windows" {
-		binary += ".exe"
-	}
-	cmd := exec.Command(filepath.Join(runtime.GOROOT(), "bin", "go"), "build", "-p=2", "-o", binary, "main.go")
-	cmd.Dir = dir
-	cmd.Env = append(os.Environ(), "GO111MODULE=off")
-	if output, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("compile unchanged loader body: %v\n%s", err, output)
-	}
-	type input struct {
-		Name                                  string
-		Game, Mode                            uint32
-		Force, CheckError, StatError, Pending bool
-		Teams                                 int
-	}
-	type result struct {
-		Error   string
-		Pending bool
-		Busy    int
-		Map     string
-		Calls   []string
-	}
-	tests := []struct {
-		name             string
-		in               input
-		queued, relocate bool
-		errorPart        string
-		teams            bool
-	}{
-		{"solo-fresh", input{Name: "con02a", Game: 0x800, Mode: 0x200}, true, true, "", false},
-		{"solo-extension", input{Name: "con02a.map", Game: 0x800, Mode: 0x200}, true, true, "", false},
-		{"solo-existing-pending", input{Name: "con02a", Game: 0x800, Mode: 0x200, Pending: true}, true, true, "", false},
-		{"solo-forced-non-solo", input{Name: "estate", Game: 0x800, Mode: 0x100, Force: true}, true, true, "", false},
-		{"solo-generated", input{Name: "#generated", Game: 0x800, Mode: 0x200}, true, true, "", false},
-		{"solo-unknown-game-flags", input{Name: "con02a", Game: 0x1800803, Mode: 0x200}, true, true, "", false},
-		{"quest-matching", input{Name: "quest", Game: 0x3000, Mode: 0x1000}, true, false, "", false},
-		{"quest-forced-solo", input{Name: "con02a", Game: 0x3000, Mode: 0x200, Force: true}, true, false, "", false},
-		{"quest-existing-pending", input{Name: "quest", Game: 0x3000, Mode: 0x1000, Pending: true}, true, false, "", false},
-		{"online-coop-bit", input{Name: "quest", Game: 0x3800, Mode: 0x1000}, true, false, "", false},
-		{"ctf-matching", input{Name: "estate", Game: 0x2020, Mode: 0x20}, true, false, "", false},
-		{"online-forced-empty-mode", input{Name: "estate", Game: 0x2020, Mode: 0, Force: true}, true, false, "", false},
-		{"chat-two-teams", input{Name: "estate", Game: 0x2080, Mode: 0x20, Teams: 2}, true, false, "", false},
-		{"chat-create-teams", input{Name: "estate", Game: 0x2080, Mode: 0x40, Teams: 1}, true, false, "", true},
-		{"chat-no-team-mode", input{Name: "estate", Game: 0x2080, Mode: 0x100}, true, false, "", false},
-		{"solo-reject-non-solo", input{Name: "estate", Game: 0x800, Mode: 0x100}, false, false, "non-Solo", false},
-		{"solo-reject-pending-preserved", input{Name: "estate", Game: 0x800, Mode: 0x100, Pending: true}, false, false, "non-Solo", false},
-		{"quest-reject-solo", input{Name: "con02a", Game: 0x3000, Mode: 0x200}, false, false, "Solo", false},
-		{"online-reject-zero", input{Name: "estate", Game: 0x2020, Mode: 0}, false, false, "Solo", false},
-		{"online-reject-mismatch", input{Name: "estate", Game: 0x2020, Mode: 0x40}, false, false, "different mode", false},
-		{"invalid-file", input{Name: "missing", Game: 0x800, Mode: 0x200, CheckError: true}, false, false, "checking map", false},
-		{"invalid-file-pending-preserved", input{Name: "missing", Game: 0x800, Mode: 0x200, CheckError: true, Pending: true}, false, false, "checking map", false},
-		{"inaccessible-file", input{Name: "missing", Game: 0x800, Mode: 0x200, StatError: true}, false, false, "Cannot access", false},
-		{"inaccessible-forced-file", input{Name: "missing", Game: 0x800, Mode: 0x100, Force: true, StatError: true, Pending: true}, false, false, "Cannot access", false},
-	}
-	for _, tc := range tests {
+	const childCase = "OPENNOX_TEST_MAP_LOAD_COMPANION_CASE"
+	const verified = "linked map load contract verified"
+	solo := noxflags.GameModeCoop
+	quest := noxflags.GameOnline | noxflags.GameModeQuest
+	ctf := noxflags.GameOnline | noxflags.GameModeCTF
+	chat := noxflags.GameOnline | noxflags.GameModeChat
+	soloWithSessionFlags := solo | noxflags.GameHost | noxflags.GameClient |
+		noxflags.GameWOLOfficialSession | noxflags.GameMapChangePending
+	for _, tc := range []mapLoadCompanionCase{
+		{name: "solo-fresh", mapName: "con02a", game: solo, mode: mapModeCampaign, wantRelocation: true},
+		{name: "solo-extension", mapName: "con02a.map", game: solo, mode: mapModeCampaign, wantRelocation: true},
+		{name: "solo-existing-pending", mapName: "con02a", game: solo, mode: mapModeCampaign, pending: true, wantRelocation: true},
+		{name: "solo-forced-non-solo", mapName: "estate", game: solo, mode: mapModeArena, force: true, wantRelocation: true},
+		{name: "solo-generated", mapName: "#generated", game: solo, mode: mapModeCampaign, wantRelocation: true},
+		{name: "solo-extra-game-flags", mapName: "con02a", game: soloWithSessionFlags, mode: mapModeCampaign, wantRelocation: true},
+		{name: "quest-matching", mapName: "quest", game: quest, mode: mapModeQuest},
+		{name: "quest-forced-solo", mapName: "con02a", game: quest, mode: mapModeCampaign, force: true},
+		{name: "quest-existing-pending", mapName: "quest", game: quest, mode: mapModeQuest, pending: true},
+		{name: "online-coop-bit", mapName: "quest", game: quest | solo, mode: mapModeQuest},
+		{name: "ctf-matching", mapName: "estate", game: ctf, mode: mapModeCTF},
+		{name: "online-forced-empty-mode", mapName: "estate", game: ctf, force: true},
+		{name: "chat-two-teams", mapName: "estate", game: chat, mode: mapModeCTF, teams: 2},
+		{name: "chat-create-teams", mapName: "estate", game: chat, mode: mapModeFlagBall, teams: 1, wantTeamCreations: 2},
+		{name: "chat-no-team-mode", mapName: "estate", game: chat, mode: mapModeArena},
+		{name: "solo-reject-non-solo", mapName: "estate", game: solo, mode: mapModeArena, wantError: "non-Solo"},
+		{name: "solo-reject-pending-preserved", mapName: "estate", game: solo, mode: mapModeArena, pending: true, wantError: "non-Solo"},
+		{name: "quest-reject-solo", mapName: "con02a", game: quest, mode: mapModeCampaign, wantError: "to Solo"},
+		{name: "online-reject-zero", mapName: "estate", game: ctf, wantError: "to Solo"},
+		{name: "online-reject-mismatch", mapName: "estate", game: ctf, mode: mapModeFlagBall, wantError: "different mode"},
+		{name: "invalid-file", mapName: "missing", game: solo, missingMetadata: true, wantError: "checking map"},
+		{name: "invalid-file-pending-preserved", mapName: "missing", game: solo, missingMetadata: true, pending: true, wantError: "checking map"},
+		{name: "inaccessible-file", mapName: "missing.map", game: solo, mode: mapModeCampaign, missingMap: true, wantError: "Cannot access"},
+		{name: "inaccessible-forced-file", mapName: "missing.map", game: solo, mode: mapModeArena, force: true, missingMap: true, pending: true, wantError: "Cannot access"},
+	} {
 		t.Run(tc.name, func(t *testing.T) {
-			data, err := json.Marshal(tc.in)
-			if err != nil {
-				t.Fatal(err)
-			}
-			cmd := exec.Command(binary)
-			cmd.Stdin = bytes.NewReader(data)
-			output, err := cmd.CombinedOutput()
-			if err != nil {
-				t.Fatalf("native loader fixture: %v\n%s", err, output)
-			}
-			var got result
-			if err := json.Unmarshal(output, &got); err != nil {
-				t.Fatalf("receipt: %v %s", err, output)
-			}
-			if (got.Error == "") != tc.queued || tc.errorPart != "" && !strings.Contains(got.Error, tc.errorPart) {
-				t.Errorf("error=%q want=%q queued=%t", got.Error, tc.errorPart, tc.queued)
-			}
-			wantPending := tc.in.Pending || tc.relocate
-			if got.Pending != wantPending {
-				t.Errorf("companion relocation pending=%t want=%t at accepted cheat-load", got.Pending, wantPending)
-			}
-			busy := 0
-			wantMap := ""
-			if tc.queued {
-				busy = 1
-				wantMap = tc.in.Name
-				if !strings.HasSuffix(wantMap, ".map") {
-					wantMap += ".map"
+			// Each case uses the linked loader with fresh legacy globals, including the
+			// console, map metadata, and WOL state.
+			if os.Getenv(childCase) != tc.name {
+				cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestMapLoadCompanionRepositionContract$/^"+regexp.QuoteMeta(tc.name)+"$", "-test.count=1", "-test.v")
+				cmd.Env = append(os.Environ(), childCase+"="+tc.name)
+				output, err := cmd.CombinedOutput()
+				if err != nil || !strings.Contains(string(output), verified) {
+					t.Fatalf("linked map loader: %v\n%s", err, output)
 				}
+				return
 			}
-			if got.Busy != busy || got.Map != wantMap {
-				t.Errorf("busy/map=%d/%q want=%d/%q", got.Busy, got.Map, busy, wantMap)
-			}
-			var effects []string
-			for _, v := range got.Calls {
-				if v == "busy" || v == "relocate" || v == "queue" || v == "pause" || v == "create-teams" {
-					effects = append(effects, v)
-				}
-			}
-			var want []string
-			if tc.teams {
-				want = append(want, "create-teams")
-			}
-			if tc.queued {
-				want = append(want, "busy")
-				if tc.relocate {
-					want = append(want, "relocate")
-				}
-				want = append(want, "queue", "pause")
-			}
-			if !reflect.DeepEqual(effects, want) {
-				t.Errorf("transition service order=%v want=%v", effects, want)
-			}
-			if strings.HasPrefix(tc.in.Name, "#") {
-				for _, v := range got.Calls {
-					if strings.HasPrefix(v, "check:") || strings.HasPrefix(v, "stat:") {
-						t.Errorf("generated map touched disk: %s", v)
-					}
-				}
-			}
+			runMapLoadCompanionCase(t, tc)
+			t.Log(verified)
 		})
 	}
+}
+
+func runMapLoadCompanionCase(t *testing.T, tc mapLoadCompanionCase) {
+	t.Helper()
+	legacy.InitBlobData()
+	datapath.SetData(t.TempDir())
+	noxflags.ResetGame()
+	noxflags.SetGame(tc.game)
+	legacy.SetCoopLoadPending_4DCC70(0)
+	setCoopExitMigrationPending_4DCBF0(bool2int(tc.pending))
+
+	const previousMap = "previous.map"
+	legacy.SetCurrentMapFilename_409D70(previousMap)
+	writeCatalogTestMap(t, "previous", &maps.MapInfo{Format: 2, Flags: uint32(mapModeCampaign)})
+	writeMapLoadCompanionFixture(t, tc)
+
+	wantPending := tc.pending || tc.wantRelocation
+	wantTeams := tc.teams + tc.wantTeamCreations
+	var aborts, teamCreations int
+	printer := mapLoadTestPrinter(func(message string) {
+		if !strings.Contains(message, "downloadaborted") {
+			return
+		}
+		// SwitchMap aborts the old transfer after setting the transition flag and
+		// before publishing the new filename or requesting a WOL listing update.
+		aborts++
+		if busy, transition := legacy.CoopLoadPending_4DCC80(), legacy.MapTransitionPending_74E680(); busy != 1 || transition != 1 {
+			t.Errorf("load/transition at transfer abort = %d/%d, want 1/1", busy, transition)
+		}
+		if coopExitMigrationPending_751F4C != wantPending {
+			t.Errorf("companion relocation at transfer abort = %t, want %t", coopExitMigrationPending_751F4C, wantPending)
+		}
+		if mapName, listing := legacy.CurrentMapFilename_409B30(), legacy.WOLGameListingUpdatePending_416650(); mapName != previousMap || listing != 0 {
+			t.Errorf("map/listing at transfer abort = %q/%d, want %q/0", mapName, listing, previousMap)
+		}
+	})
+	noxServer = &Server{Server: server.New(nil, printer, strMan)}
+	t.Cleanup(noxServer.Close)
+	mapConsole := console.New(printer)
+	legacy.GetConsole = func() *console.Console { return mapConsole }
+	noxServer.CurrentMapFilename_409B30 = legacy.CurrentMapFilename_409B30
+	for range tc.teams {
+		noxServer.Teams.Create(0)
+	}
+	noxServer.Teams.OnCreateOrRemove(func() {
+		teamCreations++
+		if legacy.CoopLoadPending_4DCC80() != 0 || legacy.MapTransitionPending_74E680() != 0 {
+			t.Error("team creation began after the load was queued")
+		}
+	})
+	noxServer.MapSend.SetMapFile(datapath.Maps("previous", previousMap))
+	noxServer.MapSend.StartSendShared(0)
+	if noxServer.MapSend.Active() != 1 {
+		t.Fatal("failed to schedule the previous map transfer")
+	}
+
+	err := noxLoadMap(tc.mapName, mapLoadOptions{Force: tc.force})
+	queued := tc.wantError == ""
+	if queued && err != nil || !queued && (err == nil || !strings.Contains(err.Error(), tc.wantError)) {
+		t.Fatalf("map load error = %v, want %q", err, tc.wantError)
+	}
+	wantMap := previousMap
+	if queued {
+		wantMap = strings.TrimSuffix(tc.mapName, maps.Ext) + maps.Ext
+	}
+	if name := legacy.CurrentMapFilename_409B30(); name != wantMap {
+		t.Errorf("map filename = %q, want %q", name, wantMap)
+	}
+	wantFlag := bool2int(queued)
+	if busy, transition, listing := legacy.CoopLoadPending_4DCC80(), legacy.MapTransitionPending_74E680(), legacy.WOLGameListingUpdatePending_416650(); busy != wantFlag || transition != wantFlag || listing != wantFlag {
+		t.Errorf("load/transition/listing = %d/%d/%d, want %d for each", busy, transition, listing, wantFlag)
+	}
+	if aborts != wantFlag || noxServer.MapSend.Active() != 1-wantFlag {
+		t.Errorf("map transfer aborts/active = %d/%d, want %d/%d", aborts, noxServer.MapSend.Active(), wantFlag, 1-wantFlag)
+	}
+	if coopExitMigrationPending_751F4C != wantPending {
+		t.Errorf("companion relocation pending = %t, want %t", coopExitMigrationPending_751F4C, wantPending)
+	}
+	if teamCreations != tc.wantTeamCreations || noxServer.Teams.Count() != wantTeams {
+		t.Errorf("team creations/count = %d/%d, want %d/%d", teamCreations, noxServer.Teams.Count(), tc.wantTeamCreations, wantTeams)
+	}
+}
+
+func writeMapLoadCompanionFixture(t *testing.T, tc mapLoadCompanionCase) {
+	t.Helper()
+	if strings.HasPrefix(tc.mapName, "#") {
+		*memmap.PtrUint32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) = uint32(tc.mode)
+		return
+	}
+	if tc.missingMetadata {
+		return
+	}
+	info := &maps.MapInfo{Format: 2, Flags: uint32(tc.mode)}
+	writeCatalogTestMap(t, tc.mapName, info)
+	if name, ok := strings.CutSuffix(tc.mapName, maps.Ext); ok && !tc.missingMap {
+		// The metadata reader appends the extension to the raw argument. The
+		// access check and the transition use the supplied filename.
+		data, err := os.ReadFile(datapath.Maps(tc.mapName, tc.mapName+maps.Ext))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(datapath.Maps(tc.mapName, tc.mapName), data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		writeCatalogTestMap(t, name, info)
+	}
+}
+
+type mapLoadTestPrinter func(string)
+
+func (p mapLoadTestPrinter) Print(_ console.Color, text string) {
+	p(text)
+}
+
+func (p mapLoadTestPrinter) Printf(_ console.Color, format string, args ...any) {
+	p(fmt.Sprintf(format, args...))
 }

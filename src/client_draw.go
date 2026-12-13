@@ -86,7 +86,7 @@ func (c *Client) runClientFrame_435F80() bool {
 		startShutdown_446190()
 	}
 	if c.keyBindingsCheckActive() == 0 && !noxflags.HasGame(noxflags.GameRoundEnded) {
-		nox_xxx_setContinueMenuOrHost_43DDD0(0)
+		setMenuOrHostLoopEnabled_43DDD0(0)
 		return false
 	}
 	legacy.SyncClientHUDVisibility_437100()

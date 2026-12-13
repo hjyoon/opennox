@@ -104,7 +104,7 @@ func finishCharacterSelectionSlideOut_4A50D0() int {
 		return 1
 	}
 	if true {
-		nox_xxx_serverHost_43B4D0()
+		startHostOrJoinFromLobby_43B4D0()
 		return 1
 	}
 	if false {

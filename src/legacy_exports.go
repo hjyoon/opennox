@@ -77,7 +77,7 @@ func init() {
 	legacy.WriteMapSections_426E20 = writeMapSections_426E20
 	legacy.NetworkLogPrint = networkLogPrint
 	legacy.ClientSetServerHost = clientSetServerHost
-	legacy.Nox_client_joinGame_438A90 = nox_client_joinGame_438A90
+	legacy.Nox_client_joinGame_438A90 = requestLobbyJoin_438A90
 	legacy.Nox_xxx_moveUpdateSpecial_517970 = func(obj *server.Object) {
 		noxServer.reindexObjectAfterMovement_517970(obj)
 	}
@@ -149,7 +149,7 @@ func init() {
 	legacy.Nox_xxx_GetEndgameDialog = campaignEndingNarration_578D80
 	legacy.GameGetPlayState = gameGetPlayState
 	legacy.GodModeController4EF500 = serverSetGod4EF500
-	legacy.Nox_xxx_serverHost_43B4D0 = nox_xxx_serverHost_43B4D0
+	legacy.Nox_xxx_serverHost_43B4D0 = startHostOrJoinFromLobby_43B4D0
 	legacy.Nox_xxx_netServerCmd_440950 = nox_xxx_netServerCmd_440950
 	legacy.ExecConsoleCmd = execConsoleCmd
 	legacy.UseSoloSaveMap_4DB250 = useSoloSaveMap_4DB250

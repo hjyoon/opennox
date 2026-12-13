@@ -411,7 +411,7 @@ func menuAnimationState_43BE30() int {
 }
 
 func confirmMainMenuQuit_4A19D0() {
-	nox_xxx_setContinueMenuOrHost_43DDD0(0)
+	setMenuOrHostLoopEnabled_43DDD0(0)
 	menuShellActive_69B5B0 = 0
 }
 
@@ -496,8 +496,8 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 				legacy.SetQuickbarRestorePending_461440(0)
 				startMainMenuSlideOut_4A1D40()
 				legacy.Nox_xxx_cliSetMinimapZoom_472520(1110)
-				if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
-					nox_xxx_setContinueMenuOrHost_43DDD0(0)
+				if loadServerStartupData_4D1630() == 0 {
+					setMenuOrHostLoopEnabled_43DDD0(0)
 					menuShellActive_69B5B0 = 0
 					return nil
 				}
@@ -537,8 +537,8 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 			}
 			legacy.SetFloatingPlayerTubesVisible_470AA0(0)
 			legacy.Nox_xxx_cliSetMinimapZoom_472520(2300)
-			if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
-				nox_xxx_setContinueMenuOrHost_43DDD0(0)
+			if loadServerStartupData_4D1630() == 0 {
+				setMenuOrHostLoopEnabled_43DDD0(0)
 				menuShellActive_69B5B0 = 0
 				return nil
 			}
@@ -580,8 +580,8 @@ func handleMainMenuEvent_4A1DC0(window *gui.Window, ev gui.WindowEvent) gui.Wind
 				toggleMinimap_473610()
 			}
 			legacy.SetQuickbarRestorePending_461440(0)
-			if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
-				nox_xxx_setContinueMenuOrHost_43DDD0(0)
+			if loadServerStartupData_4D1630() == 0 {
+				setMenuOrHostLoopEnabled_43DDD0(0)
 				menuShellActive_69B5B0 = 0
 				return nil
 			}

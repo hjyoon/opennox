@@ -28,14 +28,14 @@ func TestGraphicalHostUsesMultiplayerSpellPermissions(t *testing.T) {
 		if !ok {
 			return true
 		}
-		if fn, ok := call.Fun.(*ast.Ident); ok && fn.Name == "nox_xxx_parseGamedataBinPre_4D1630" {
+		if fn, ok := call.Fun.(*ast.Ident); ok && fn.Name == "loadServerStartupData_4D1630" {
 			boundary = call.Pos()
 		}
 		fn, ok := call.Fun.(*ast.SelectorExpr)
 		if !ok {
 			return true
 		}
-		if fn.Sel.Name == "nox_xxx_parseGamedataBinPre_4D1630" {
+		if fn.Sel.Name == "loadServerStartupData_4D1630" {
 			boundary = call.Pos()
 		}
 		pkg, ok := fn.X.(*ast.Ident)

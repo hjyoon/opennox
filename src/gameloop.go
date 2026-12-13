@@ -34,7 +34,7 @@ var (
 	g_v20                               bool
 	gameConnectionAccepted_4017F5       bool   // GAME.EXE keeps the accepted connection in ESI.
 	mainloopContinue                    = true // nox_continue_mainloop_93196
-	continueMenuOrHost                  = true // nox_game_continueMenuOrHost_93200
+	menuOrHostLoopEnabled_59DC10        = true // GAME.EXE VA 0x59DC10, PE32 file offset 0x19DC10.
 	initialGameplayStateSwitched_611CE0 bool   // GAME.EXE 00413809 sets the one-time transition gate.
 	mainloopStopError                   bool
 	mainloopNoSkip                      bool
@@ -58,11 +58,13 @@ func nox_client_getBriefDuration() int {
 	return 15000
 }
 
-func nox_xxx_setContinueMenuOrHost_43DDD0(v int) {
+// setMenuOrHostLoopEnabled_43DDD0 controls whether the outer loop returns to
+// the menu or starts another host session. GAME.EXE PE32 file offset 0x03DDD0.
+func setMenuOrHostLoopEnabled_43DDD0(enabled int) {
 	if debugMainloop {
-		log.Println("nox_xxx_setContinueMenuOrHost_43DDD0 =", v)
+		log.Println("setMenuOrHostLoopEnabled_43DDD0 =", enabled)
 	}
-	continueMenuOrHost = v != 0
+	menuOrHostLoopEnabled_59DC10 = enabled != 0
 }
 
 func setEnableFrameLimit(enable bool) {
@@ -79,7 +81,7 @@ func nox_game_exit_xxx_43DE60() {
 
 func nox_game_exit_xxx2() {
 	noxTelnet.stop()
-	nox_xxx_setContinueMenuOrHost_43DDD0(0)
+	setMenuOrHostLoopEnabled_43DDD0(0)
 	nox_game_exit_xxx_43DE60()
 }
 
@@ -405,7 +407,7 @@ func (c *Client) mainloop_43E290(exitPath bool) {
 	}
 	mainloopStopError = false
 	mainloopContinue = true
-	continueMenuOrHost = true
+	menuOrHostLoopEnabled_59DC10 = true
 	c.hostFramePacing = localHostFramePacing{}
 	c.joinedFrameDeadline = 0
 	c.joinedDrawStarted = 0
@@ -446,7 +448,7 @@ mainloop:
 				log.Println(err)
 				// map error
 				mainloopContinue = false
-				continueMenuOrHost = false
+				menuOrHostLoopEnabled_59DC10 = false
 				if debugMainloop {
 					log.Println("mapDownloadLoop exit")
 				}
@@ -462,7 +464,7 @@ mainloop:
 					continue mainloop
 				}
 				mainloopContinue = false
-				continueMenuOrHost = false
+				menuOrHostLoopEnabled_59DC10 = false
 				if debugMainloop {
 					log.Println("nox_xxx_gameChangeMap_43DEB0 exit")
 				}
@@ -505,7 +507,7 @@ mainloop:
 			timing.reset()
 		}
 		if !exitPath {
-			if !continueMenuOrHost || mainloopStopError {
+			if !menuOrHostLoopEnabled_59DC10 || mainloopStopError {
 				cleanup()
 				nox_exit(0)
 			}
@@ -554,7 +556,7 @@ func (s *Server) mainloopPre(readyOnly bool) {
 
 func (s *Server) MainLoop() error {
 	return s.runDedicatedServer(dedicatedServerStartup{
-		loadGameData: nox_xxx_parseGamedataBinPre_4D1630,
+		loadGameData: loadServerStartupData_4D1630,
 		startSession: s.startServerSession_4D1660,
 		loadFirstMap: s.loadFirstServerMap_4D17F0,
 	})
@@ -628,7 +630,7 @@ func mainloopConnectOrHost() (again bool, _ error) {
 			return false, err
 		}
 	}
-	if !nox_xxx_clientResetSpriteAndGui_4357D0(mainloopNoSkip) {
+	if !initializeClientSession_4357D0(mainloopNoSkip) {
 		return false, nil
 	}
 	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasGame(noxflags.GameMapGeneration) && noxflags.HasEngine(noxflags.EngineGenerateMapAtStartup) {
@@ -640,7 +642,7 @@ func mainloopConnectOrHost() (again bool, _ error) {
 		noxServer.releaseMapgenStaging_4D3C30()
 		noxflags.UnsetGame(noxflags.GameMapGeneration)
 	}
-	err := CONNECT_OR_HOST()
+	err := establishGameSession_435A10()
 	return true, err
 }
 
@@ -671,7 +673,7 @@ func mainloopReset() error {
 		noxServer.closeServerSession_4D3200()
 	}
 	if noxflags.HasGame(noxflags.GameClient) {
-		setupClientSession_437190()
+		releaseClientSession_437190()
 	}
 	clearInputSlotFrames_416190()
 	if noxflags.HasEngine(noxflags.EngineGameLoopMemdump) {
@@ -693,18 +695,22 @@ func (c *Client) switchInitialGameplayState_413800() {
 	}
 }
 
-// GAME.EXE 00435835 clears the scene-skip gate read by 00436132.
-const hostSceneSkipEnabledOffset_59BEDC = 0x59BEDC - 0x587000
+const (
+	clientDefaultNameOffset_69A6A4    = 0x69A6A4 - 0x5D4594 // GAME.EXE 004357FD selects the random name destination.
+	hostSceneSkipEnabledOffset_59BEDC = 0x59BEDC - 0x587000 // GAME.EXE 00435835 clears the gate read by 00436132.
+)
 
-func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
+// initializeClientSession_4357D0 resets the player binding and prepares the
+// HUD and network queues. GAME.EXE PE32 file offset 0x0357D0.
+func initializeClientSession_4357D0(disableSceneSkip bool) bool {
 	c := noxClient
 	c.Log.Info("reset client state")
 	legacy.ClientSetPlayerNetCode(0)
 	c.setClientPlayerUnit(nil)
 	setCurPlayer(nil)
 	// TODO: size is a guess
-	alloc.StrCopy(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 811280)), 1024), legacy.Nox_xxx_getRandomName_4358A0())
-	if noSkip {
+	alloc.StrCopy(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, clientDefaultNameOffset_69A6A4)), 1024), legacy.Nox_xxx_getRandomName_4358A0())
+	if disableSceneSkip {
 		*memmap.PtrUint32(0x587000, hostSceneSkipEnabledOffset_59BEDC) = 0
 	}
 	*memmap.PtrUint32(0x5D4594, legacy.ClientHUDVisibilityAppliedOffset_69A5CC) = uint32(bool2int(renderGUIEnabled_59ABBC))
@@ -712,7 +718,7 @@ func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
 	if !noxflags.HasGame(noxflags.GameHost) {
 		noxServer.Players.ResetAll()
 	}
-	if !nox_xxx_chatInit_48D7D0() {
+	if !allocateClientChatBubbles_48D7D0() {
 		return false
 	}
 	legacy.ResetImportantRateControls_4E4EF0()
@@ -724,8 +730,9 @@ func nox_xxx_clientResetSpriteAndGui_4357D0(noSkip bool) bool {
 	return true
 }
 
-// ----- (0048D7D0) --------------------------------------------------------
-func nox_xxx_chatInit_48D7D0() bool {
+// allocateClientChatBubbles_48D7D0 creates the 64-slot chat bubble pool.
+// GAME.EXE PE32 file offset 0x08D7D0.
+func allocateClientChatBubbles_48D7D0() bool {
 	legacy.SetChatBubbleAllocator_6F8AC8(alloc.NewClass("Chat", legacy.ChatBubbleSize(), 64).UPtr())
 	return legacy.ChatBubbleAllocator_6F8AC8() != nil
 }
@@ -758,7 +765,7 @@ func (c *Client) cmainLoop() {
 			return
 		}
 	}
-	if !nox_xxx_cliWaitForJoinData_43BFE0() {
+	if !beginClientMenuWait_43BFE0() {
 		return
 	}
 	if g_v20 {
@@ -772,60 +779,62 @@ func (c *Client) cmainLoop() {
 // GAME.EXE 00435B52 copies the WOL team name into the client acceptance payload.
 const wolPrivateTeamNameOffset_85DC97 = 10395
 
-func CONNECT_OR_HOST() error {
+// establishGameSession_435A10 prepares the player options and either adds the
+// local host or connects to a remote host. GAME.EXE PE32 file offset 0x035A10.
+func establishGameSession_435A10() error {
 	if debugMainloop {
-		log.Println("CONNECT_OR_HOST")
+		log.Println("establishGameSession_435A10")
 		defer func() {
-			log.Printf("CONNECT_OR_HOST exit (%s -> %s)\n", caller(1), caller(2))
+			log.Printf("establishGameSession_435A10 exit (%s -> %s)\n", caller(1), caller(2))
 		}()
 	}
-	mode := noxClient.videoGetGameMode()
-	save := clientCurSave()
-	info := legacy.ClientHostProfile_431770()
-	ci := &save.Player
-	info.SetName(ci.Name())
-	info.SetPlayerClass(ci.PlayerClass())
-	info.SetIsFemale(ci.IsFemaleVal)
-	info.Colors.Skin = ci.SkinColor
-	info.Colors.Hair = ci.HairColor
-	info.Colors.Mustache = ci.MustacheColor
-	info.Colors.Goatee = ci.GoateeColor
-	info.Colors.Beard = ci.BeardColor
-	info.Colors.Pants = ci.PantsColor
-	info.Colors.Shirt1 = ci.Shirt1Color
-	info.Colors.Shirt2 = ci.Shirt2Color
-	info.Colors.Shoes1 = ci.Shoes1Color
-	info.Colors.Shoes2 = ci.Shoes2Color
+	screenSize := noxClient.videoGetGameMode()
+	characterSave := clientCurSave()
+	connectionProfile := legacy.ClientHostProfile_431770()
+	character := &characterSave.Player
+	connectionProfile.SetName(character.Name())
+	connectionProfile.SetPlayerClass(character.PlayerClass())
+	connectionProfile.SetIsFemale(character.IsFemaleVal)
+	connectionProfile.Colors.Skin = character.SkinColor
+	connectionProfile.Colors.Hair = character.HairColor
+	connectionProfile.Colors.Mustache = character.MustacheColor
+	connectionProfile.Colors.Goatee = character.GoateeColor
+	connectionProfile.Colors.Beard = character.BeardColor
+	connectionProfile.Colors.Pants = character.PantsColor
+	connectionProfile.Colors.Shirt1 = character.Shirt1Color
+	connectionProfile.Colors.Shirt2 = character.Shirt2Color
+	connectionProfile.Colors.Shoes1 = character.Shoes1Color
+	connectionProfile.Colors.Shoes2 = character.Shoes2Color
 	legacy.InitClientSequenceQueue_48D740()
 
-	var popts PlayerOpts
-	popts.Screen = mode
-	if s, ok := serial.Serial(); ok {
-		popts.Serial = s
+	var playerOptions PlayerOpts
+	playerOptions.Screen = screenSize
+	if serialNumber, ok := serial.Serial(); ok {
+		playerOptions.Serial = serialNumber
 	}
-	popts.JoinFlags = byte(bool2int(!hasSoloCampaignMaps_40ABD0()))
-	if save.Flags&0x4 != 0 {
-		popts.JoinFlags |= 0x80
+	playerOptions.JoinFlags = byte(bool2int(!hasSoloCampaignMaps_40ABD0()))
+	if characterSave.Flags&0x4 != 0 {
+		playerOptions.JoinFlags |= 0x80
 	}
-	popts.PrivateTeamName = memmap.String(0x85B3FC, wolPrivateTeamNameOffset_85DC97)
-	popts.WOLLoginName = legacy.WOLLoginName_41FA40()
+	playerOptions.PrivateTeamName = memmap.String(0x85B3FC, wolPrivateTeamNameOffset_85DC97)
+	playerOptions.WOLLoginName = legacy.WOLLoginName_41FA40()
 	if lobby := winWestwoodLobby; noxServer.Announce && lobby != nil {
-		popts.WOLLoginName = lobby.profile.Name
+		playerOptions.WOLLoginName = lobby.profile.Name
 	}
-	popts.PrivateTeamID = int(legacy.WOLPrivateTeamID_85DC54())
-	popts.Info = *info
+	playerOptions.PrivateTeamID = int(legacy.WOLPrivateTeamID_85DC54())
+	playerOptions.Info = *connectionProfile
 
 	if noxflags.HasGame(noxflags.GameHost) {
 		// Put the same guest name in the host's MSG_NEW_PLAYER as in XWIS.
 		if guestLogin := noxServer.srvReg.srv.GuestLogin(); guestLogin != "" {
-			popts.WOLLoginName = guestLogin
+			playerOptions.WOLLoginName = guestLogin
 		}
-		if err := noxServer.syncReplayPlayerOptions_4D3860(&popts); err != nil {
-			CONNECT_RESULT_FAIL(err)
+		if err := noxServer.syncReplayPlayerOptions_4D3860(&playerOptions); err != nil {
+			handleGameConnectionFailure_401822(err)
 			return fmt.Errorf("sync replay player options: %w", err)
 		}
 		if !isDedicatedServer {
-			legacy.ClientSetPlayerNetCode(noxServer.newPlayer(server.HostPlayerIndex, &popts))
+			legacy.ClientSetPlayerNetCode(noxServer.newPlayer(server.HostPlayerIndex, &playerOptions))
 		}
 		setVersionCode(NOX_CLIENT_VERS_CODE)
 		if !isDedicatedServer {
@@ -835,8 +844,8 @@ func CONNECT_OR_HOST() error {
 	} else {
 		host := clientGetServerHost()
 		port := legacy.SelectedLobbyPort_43B320()
-		if err := CONNECT_SERVER(host, port, &popts); err != nil {
-			CONNECT_RESULT_FAIL(err)
+		if err := connectToGameServer_43C7B0(host, port, &playerOptions); err != nil {
+			handleGameConnectionFailure_401822(err)
 			return fmt.Errorf("connect to server failed: %w", err)
 		}
 	}
@@ -846,16 +855,18 @@ func CONNECT_OR_HOST() error {
 	return nil
 }
 
-func CONNECT_SERVER(host string, port int, opts *PlayerOpts) error {
+// connectToGameServer_43C7B0 opens the game stream after the lobby accepts a
+// join. GAME.EXE PE32 file offset 0x03C7B0.
+func connectToGameServer_43C7B0(host string, port int, playerOptions *PlayerOpts) error {
 	c := noxClient
 	s := noxServer
 	if debugMainloop {
-		log.Println("CONNECT_SERVER", host, port)
+		log.Println("connectToGameServer_43C7B0", host, port)
 		defer func() {
-			log.Printf("CONNECT_SERVER exit (%s -> %s)\n", caller(1), caller(2))
+			log.Printf("connectToGameServer_43C7B0 exit (%s -> %s)\n", caller(1), caller(2))
 		}()
 	}
-	narg := &netstr.Options{
+	streamOptions := &netstr.Options{
 		BufferSize: 2048,
 		Port:       port,
 		OnReceive:  receiveServerStreamDatagram_43C860,
@@ -866,13 +877,13 @@ func CONNECT_SERVER(host string, port int, opts *PlayerOpts) error {
 	disconnectIndicatorActive_69B7EC = false
 	disconnectDialogActive_69B7F0 = false
 	s.SetUpdateFunc2(s.checkPingLimits)
-	conn, err := s.NetStr.NewClient(narg)
+	conn, err := s.NetStr.NewClient(streamOptions)
 	if err != nil {
 		return err
 	}
 	c.Conn = conn
 
-	if err := conn.Dial(host, port, clientNetworkPort_40A420(), opts); err != nil {
+	if err := conn.Dial(host, port, clientNetworkPort_40A420(), playerOptions); err != nil {
 		return err
 	}
 
@@ -891,8 +902,8 @@ func CONNECT_SERVER(host string, port int, opts *PlayerOpts) error {
 		return err
 	}
 
-	if vers := getVersionCode(); vers != NOX_CLIENT_VERS_CODE {
-		err := fmt.Errorf("invalid client version: %x", int(vers))
+	if protocolVersion := getVersionCode(); protocolVersion != NOX_CLIENT_VERS_CODE {
+		err := fmt.Errorf("invalid client version: %x", int(protocolVersion))
 		log.Println(err)
 		return netstr.NewConnectErr(-20, err)
 	}
@@ -903,15 +914,17 @@ func CONNECT_SERVER(host string, port int, opts *PlayerOpts) error {
 	return nil
 }
 
-func CONNECT_RESULT_FAIL(err error) {
-	errcode := 0
-	if e, ok := err.(*netstr.ConnectFailErr); ok {
-		errcode = e.Code
+// handleGameConnectionFailure_401822 releases the partial session and shows
+// its connection error. GAME.EXE PE32 file offset 0x001822.
+func handleGameConnectionFailure_401822(err error) {
+	errorCode := 0
+	if connectFailure, ok := err.(*netstr.ConnectFailErr); ok {
+		errorCode = connectFailure.Code
 	}
 	if debugMainloop {
-		log.Printf("CONNECT_RESULT_FAIL %d (%s)\n", errcode, caller(1))
+		log.Printf("handleGameConnectionFailure_401822 %d (%s)\n", errorCode, caller(1))
 		defer func() {
-			log.Printf("CONNECT_RESULT_FAIL exit (%s -> %s)\n", caller(1), caller(2))
+			log.Printf("handleGameConnectionFailure_401822 exit (%s -> %s)\n", caller(1), caller(2))
 		}()
 	}
 	noxflags.UnsetGame(noxflags.GameMapDownloadPending)
@@ -920,21 +933,23 @@ func CONNECT_RESULT_FAIL(err error) {
 		noxServer.closeServerSession_4D3200()
 	}
 	if noxflags.HasGame(noxflags.GameClient) {
-		setupClientSession_437190()
+		releaseClientSession_437190()
 	}
 	clearInputSlotFrames_416190()
 	if noxflags.HasEngine(noxflags.EngineGameLoopMemdump) {
 		legacy.Nox_xxx_gameLoopMemDump_413E30()
 	}
-	nox_client_showConnError_43D0A0(errcode)
+	showConnectionError_43D0A0(errorCode)
 	return
 }
 
-func nox_client_showConnError_43D0A0(errcode int) {
+// showConnectionError_43D0A0 selects the localized connection error dialog.
+// GAME.EXE PE32 file offset 0x03D0A0.
+func showConnectionError_43D0A0(errorCode int) {
 	const strfile = "netclint.c"
 	title := strMan.GetStringInFile("ConnectionError", strfile)
 	var desc string
-	switch errcode + 23 {
+	switch errorCode + 23 {
 	case 0:
 		desc = strMan.GetStringInFile("ConnectAckTimeout", strfile)
 	case 1:
@@ -1040,23 +1055,19 @@ func publishPendingServerSettings_43E3B5() {
 	}
 }
 
-func nox_xxx_cliWaitForJoinData_43BFE0() bool {
+// GAME.EXE 0043BFF1 reads this one-shot flag before switching the client state.
+const skipClientMenuStateSwitchOffset_59D6C0 = 0x59D6C0 - 0x587000
+
+// beginClientMenuWait_43BFE0 installs the menu tick and disables the game
+// draw callback. GAME.EXE PE32 file offset 0x03BFE0.
+func beginClientMenuWait_43BFE0() bool {
 	if debugMainloop {
-		log.Println("gameStateFunc = nox_xxx_gameStateWait_43C020")
+		log.Println("gameStateFunc = tickClientMenuWait_43C020")
 	}
-	noxServer.SetUpdateFunc(func() bool {
-		noxServer.IncFrame()
-		if menuShellActive_69B5B0 != 0 {
-			return true
-		}
-		if !isDedicatedServer {
-			noxClient.r.ClearScreen(color.Black)
-		}
-		return false
-	})
+	noxServer.SetUpdateFunc(tickClientMenuWait_43C020)
 	noxClient.SetDrawFunc(nil)
-	if memmap.Uint32(0x587000, 91840) != 0 {
-		*memmap.PtrUint32(0x587000, 91840) = 0
+	if memmap.Uint32(0x587000, skipClientMenuStateSwitchOffset_59D6C0) != 0 {
+		*memmap.PtrUint32(0x587000, skipClientMenuStateSwitchOffset_59D6C0) = 0
 		menuShellActive_69B5B0 = 1
 		return true
 	}
@@ -1067,7 +1078,22 @@ func nox_xxx_cliWaitForJoinData_43BFE0() bool {
 	return true
 }
 
-func setupClientSession_437190() {
+// tickClientMenuWait_43C020 advances frames until the menu closes.
+// GAME.EXE PE32 file offset 0x03C020.
+func tickClientMenuWait_43C020() bool {
+	noxServer.IncFrame()
+	if menuShellActive_69B5B0 != 0 {
+		return true
+	}
+	if !isDedicatedServer {
+		noxClient.r.ClearScreen(color.Black)
+	}
+	return false
+}
+
+// releaseClientSession_437190 clears connection and presentation state on
+// return to the menu. GAME.EXE PE32 file offset 0x037190.
+func releaseClientSession_437190() {
 	c := noxClient
 	legacy.ClearClientStatusAnimations_473960()
 	noxServer.Players.ResetAll()

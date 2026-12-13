@@ -271,7 +271,7 @@ func playNoxLogoAtStartup_4AB0F0() {
 		return
 	}
 	if !showLegalSplash_4CC4E0() {
-		nox_xxx_setContinueMenuOrHost_43DDD0(0)
+		setMenuOrHostLoopEnabled_43DDD0(0)
 		menuShellActive_69B5B0 = 0
 	}
 }
@@ -289,7 +289,9 @@ func playStartupMovie(filename string, escapeOnly bool, onComplete func()) bool 
 	return true
 }
 
-func nox_xxx_parseGamedataBinPre_4D1630() int {
+// loadServerStartupData_4D1630 loads balance, abilities, class stats and
+// monster definitions. GAME.EXE PE32 file offset 0x0D1630.
+func loadServerStartupData_4D1630() int {
 	s := noxServer
 	if err := s.Balance.Read(); err != nil {
 		return 0
@@ -328,12 +330,12 @@ func startServer() bool {
 	}
 	legacy.Nox_xxx_cliSetMinimapZoom_472520(2300)
 	legacy.ResetInternetGameFlag_43AF50()
-	if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
-		nox_xxx_setContinueMenuOrHost_43DDD0(0)
+	if loadServerStartupData_4D1630() == 0 {
+		setMenuOrHostLoopEnabled_43DDD0(0)
 		menuShellActive_69B5B0 = 0
 		return false
 	}
-	nox_xxx_serverHost_43B4D0()
+	startHostOrJoinFromLobby_43B4D0()
 	return true
 }
 
@@ -366,11 +368,12 @@ type srvReg struct {
 	srv *discover.RegServer
 }
 
-func nox_xxx_serverHost_43B4D0() {
-	isHost := legacy.LobbyHostSelectionActive_69B55C() != 0
-	gameLog.Println("host:", isHost)
-	if isHost {
-		// host
+// startHostOrJoinFromLobby_43B4D0 dispatches the lobby selection after player
+// setup. GAME.EXE PE32 file offset 0x03B4D0.
+func startHostOrJoinFromLobby_43B4D0() {
+	hostSelected := legacy.LobbyHostSelectionActive_69B55C() != 0
+	gameLog.Println("host:", hostSelected)
+	if hostSelected {
 		if strings.TrimSpace(noxServer.getServerName()) == "" {
 			// The stock default.cfg supplies User_Game for a new host.
 			legacy.SetServerName_40A440("User Game")
@@ -380,17 +383,16 @@ func nox_xxx_serverHost_43B4D0() {
 		destroyMenuShell_4A24A0()
 		noxServer.ai.setSoundFadeCutoff_501AC0(0)
 	} else {
-		// join
 		legacy.ShowWOLConnectingDialog_43B630()
 		if noxWorldSelected != nil && legacy.LobbyJoinRequestPending_43B6D0() != 0 {
 			// The native browser owns password and Cancel while it is hidden.
 			modalDialogConfirm_69F0A0 = noxWorldJoinDialogOK
 			modalDialogCancel_69F09C = noxWorldJoinDialogCancel
 		}
-		nox_client_createSockAndJoin_43B440()
+		joinSelectedLobbyServer_43B440()
 	}
 	legacy.ClearLobbyMapGeometry_49FF20()
-	if isHost {
+	if hostSelected {
 		noxServer.maybeRegisterGameOnline()
 	} else {
 		noxServer.maybeStopRegister()
@@ -946,7 +948,7 @@ func (s *Server) performPendingMapTransition_4D2877() bool {
 		legacy.PrintToPlayers(fmt.Sprintf(format, mapName))
 		//v36 := strMan.GetStringInFile("Error", "C:\\NoxPost\\src\\Server\\System\\server.c")
 		//v15 := strMan.GetStringInFile("MapCorrupt", "C:\\NoxPost\\src\\Server\\System\\server.c")
-		nox_xxx_setContinueMenuOrHost_43DDD0(0)
+		setMenuOrHostLoopEnabled_43DDD0(0)
 		return false
 	}
 	mapCRC := currentMapCRC_409B00()

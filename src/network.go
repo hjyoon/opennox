@@ -97,42 +97,48 @@ func convSendToServerErr(n int, err error) int {
 	return n
 }
 
-func nox_client_createSockAndJoin_43B440() error {
-	return nox_client_joinGame()
+// joinSelectedLobbyServer_43B440 starts the lobby join for the selected entry.
+// GAME.EXE PE32 file offset 0x03B440.
+func joinSelectedLobbyServer_43B440() error {
+	return sendSelectedLobbyJoinRequest()
 }
 
-func nox_client_joinGame_438A90() int {
-	if err := nox_client_joinGame(); err != nil {
+// requestLobbyJoin_438A90 adapts the join result to the original return value.
+// GAME.EXE PE32 file offset 0x038A90.
+func requestLobbyJoin_438A90() int {
+	if err := sendSelectedLobbyJoinRequest(); err != nil {
 		return convSendToServerErr(0, err)
 	}
 	return 1
 }
 
-func nox_client_joinGame() error {
-	endianess := binary.LittleEndian
-	buf, freeBuf := alloc.Make([]byte{}, 100)
-	defer freeBuf()
-	if s, ok := serial.Serial(); ok {
-		copy(buf[56:], s)
-	}
-	save := clientCurSave()
-	ci := &save.Player
-	alloc.StrCopy16B(buf[4:54], ci.Name())
-	buf[54] = byte(ci.PlayerClass())
-	buf[55] = save.PlayerLevel
-	endianess.PutUint32(buf[80:], uint32(NOX_CLIENT_VERS_CODE))
-	endianess.PutUint32(buf[84:], uint32(legacy.WOLPrivateTeamID_85DC54()))
+// GAME.EXE 00438B2D reads the name copied into the lobby join packet.
+const lobbyJoinNameOffset_85DC64 = 0x85DC64 - 0x85B3FC
 
-	copy(buf[88:98], alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, 10344))))
-	buf[98] = byte(bool2int(!hasSoloCampaignMaps_40ABD0()))
+func sendSelectedLobbyJoinRequest() error {
+	packet, freePacket := alloc.Make([]byte{}, 100)
+	defer freePacket()
+	if serialNumber, ok := serial.Serial(); ok {
+		copy(packet[56:], serialNumber)
+	}
+	characterSave := clientCurSave()
+	character := &characterSave.Player
+	alloc.StrCopy16B(packet[4:54], character.Name())
+	packet[54] = byte(character.PlayerClass())
+	packet[55] = characterSave.PlayerLevel
+	binary.LittleEndian.PutUint32(packet[80:], uint32(NOX_CLIENT_VERS_CODE))
+	binary.LittleEndian.PutUint32(packet[84:], uint32(legacy.WOLPrivateTeamID_85DC54()))
+
+	copy(packet[88:98], alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, lobbyJoinNameOffset_85DC64))))
+	packet[98] = byte(bool2int(!hasSoloCampaignMaps_40ABD0()))
 
 	legacy.SetClientJoinState_43AF90(legacy.LobbyJoinWaitingForReply)
 	legacy.SetLobbyConnectDeadline_69B500(platformTicks() + 20000)
 
-	addr := legacy.SelectedLobbyIPv4_43B300()
-	port := legacy.SelectedLobbyPort_43B320()
-	netstr.Log.Printf("join server: %s:%d", addr.String(), port)
-	_, err := sendJoinGame(netip.AddrPortFrom(addr, uint16(port)), buf)
+	serverIP := legacy.SelectedLobbyIPv4_43B300()
+	serverPort := legacy.SelectedLobbyPort_43B320()
+	netstr.Log.Printf("join server: %s:%d", serverIP.String(), serverPort)
+	_, err := sendJoinGame(netip.AddrPortFrom(serverIP, uint16(serverPort)), packet)
 	return err
 }
 

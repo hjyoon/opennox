@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"reflect"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -23,11 +24,12 @@ var (
 	}
 	updateFuncs       = make(map[string]objectDefFunc)
 	updateParseFuncs  = make(map[string]ObjectParseFunc)
-	updateDataLayouts = make(map[unsafe.Pointer]objectUpdateDataLayout)
+	updateDataLayouts = make(map[unsafe.Pointer]objectCallbackDataLayout)
 	collideFuncs      = make(map[string]objectDefFunc)
 	collideParseFuncs = make(map[string]ObjectParseFunc)
 	useFuncs          = make(map[string]objectDefFunc)
 	useParseFuncs     = make(map[string]ObjectParseFunc)
+	useDataLayouts    = make(map[unsafe.Pointer]objectCallbackDataLayout)
 	damageFuncs       = make(map[string]unsafe.Pointer)
 	damageSoundFuncs  = make(map[string]unsafe.Pointer)
 	deathFuncs        = make(map[string]objectDefFunc)
@@ -179,13 +181,14 @@ func RegisterObjectUpdate(name string, fnc unsafe.Pointer, sz uintptr) {
 	}
 	updateFuncs[name] = objectDefFunc{Func: fnc, DataSize: sz}
 	if fnc != nil && sz != 0 {
-		updateDataLayouts[fnc] = objectUpdateDataLayout{name: name, size: sz}
+		updateDataLayouts[fnc] = objectCallbackDataLayout{name: name, size: sz}
 	}
 }
 
-type objectUpdateDataLayout struct {
-	name string
-	size uintptr
+type objectCallbackDataLayout struct {
+	name   string
+	size   uintptr
+	record reflect.Type
 }
 
 // UpdateFunc is the native-width counterpart of a thing.bin update callback.
@@ -221,6 +224,13 @@ func RegisterObjectUpdateGo(name string, cfnc unsafe.Pointer, fnc UpdateFunc, sz
 	BindObjectUpdateAddressGo(cfnc, fnc)
 }
 
+// RegisterObjectUpdateRecordGo links a thing.bin update to its Go record type.
+func RegisterObjectUpdateRecordGo[T any](name string, address unsafe.Pointer, fnc UpdateFunc) {
+	record := reflect.TypeFor[T]()
+	RegisterObjectUpdateGo(name, address, fnc, record.Size())
+	updateDataLayouts[address] = objectCallbackDataLayout{name: name, size: record.Size(), record: record}
+}
+
 // BindObjectUpdateGo selects a native handler for an update that legacy has
 // already registered. This lets the outer server supply runtime dependencies
 // without changing the callback address stored in thing.bin objects.
@@ -241,7 +251,14 @@ func BindObjectUpdateAddressGo(address unsafe.Pointer, fnc UpdateFunc) {
 // update. Its address is assigned to live objects outside the thing.bin parser.
 func BindObjectUpdateAddressWithDataGo(name string, address unsafe.Pointer, fnc UpdateFunc, size uintptr) {
 	BindObjectUpdateAddressGo(address, fnc)
-	updateDataLayouts[address] = objectUpdateDataLayout{name: name, size: size}
+	updateDataLayouts[address] = objectCallbackDataLayout{name: name, size: size}
+}
+
+// BindObjectUpdateRecordGo links a runtime callback to the record it reuses.
+func BindObjectUpdateRecordGo[T any](name string, address unsafe.Pointer, fnc UpdateFunc) {
+	record := reflect.TypeFor[T]()
+	BindObjectUpdateAddressWithDataGo(name, address, fnc, record.Size())
+	updateDataLayouts[address] = objectCallbackDataLayout{name: name, size: record.Size(), record: record}
 }
 
 // CallObjectUpdate dispatches restored handlers without re-entering C.
@@ -264,11 +281,8 @@ func validateObjectUpdateBinding(address unsafe.Pointer) error {
 	return fmt.Errorf("update %q has no native Go binding", objectUpdateName(address))
 }
 
-func validateLiveObjectUpdate(obj *Object) error {
-	if err := validateObjectUpdateBinding(obj.Update); err != nil {
-		return err
-	}
-	layout, ok := updateDataLayouts[obj.Update]
+func (s *serverObjects) validateObjectUpdateData(obj *Object, callback unsafe.Pointer) error {
+	layout, ok := updateDataLayouts[callback]
 	if !ok {
 		return nil
 	}
@@ -276,7 +290,22 @@ func validateLiveObjectUpdate(obj *Object) error {
 	if !registered || size < layout.size {
 		return fmt.Errorf("update %q requires %d bytes of update data, has %d", layout.name, layout.size, size)
 	}
+	if owned, ok := s.instanceAllocations[obj]; ok && layout.record != nil {
+		if obj.UpdateData != owned.update {
+			return fmt.Errorf("update %q requires its instance's %v record", layout.name, layout.record)
+		}
+		if owned.updateRecord != layout.record {
+			return fmt.Errorf("update %q requires %v, instance was created with %v", layout.name, layout.record, owned.updateRecord)
+		}
+	}
 	return nil
+}
+
+func (s *serverObjects) validateLiveObjectUpdate(obj *Object) error {
+	if err := validateObjectUpdateBinding(obj.Update); err != nil {
+		return err
+	}
+	return s.validateObjectUpdateData(obj, obj.Update)
 }
 
 // CheckMapObjectUpdateBindings checks the live update identities and their
@@ -287,7 +316,7 @@ func (s *Server) CheckMapObjectUpdateBindings() error {
 			if obj.Flags().Has(object.FlagDestroyed) {
 				continue
 			}
-			if err := validateLiveObjectUpdate(obj); err != nil {
+			if err := s.Objs.validateLiveObjectUpdate(obj); err != nil {
 				if typ := s.Types.ByInd(int(obj.TypeInd)); typ != nil {
 					return fmt.Errorf("object %q (script ID %d): %w", typ.ID(), obj.ScriptIDVal, err)
 				}
@@ -385,6 +414,34 @@ func RegisterObjectUse(name string, cfnc unsafe.Pointer, fnc UseFunc, sz uintptr
 	}
 	useFuncs[name] = objectDefFunc{Func: cfnc, DataSize: sz}
 	objUse.Register(cfnc, fnc)
+}
+
+// RegisterObjectUseRecordGo uses the same record type for archive sizing and
+// for Go replacements of the use data on a live instance.
+func RegisterObjectUseRecordGo[T any, P interface {
+	*T
+	UseData
+}](name string, address unsafe.Pointer, fnc UseFunc) {
+	record := reflect.TypeFor[T]()
+	RegisterObjectUse(name, address, fnc, record.Size())
+	useDataLayouts[address] = objectCallbackDataLayout{name: name, size: record.Size(), record: record}
+}
+
+func checkObjectUseReplacement(callback unsafe.Pointer, data UseData) unsafe.Pointer {
+	layout, checked := useDataLayouts[callback]
+	if checked && reflect.TypeOf(data) != reflect.PointerTo(layout.record) {
+		panic(fmt.Errorf("use %q requires *%v, got %T", layout.name, layout.record, data))
+	}
+	if data == nil {
+		return nil
+	}
+	ptr := data.UseDataPtr()
+	if checked {
+		if size, owned := alloc.AllocationSize(ptr); !owned || size < layout.size {
+			panic(fmt.Errorf("use %q requires an owned %d-byte record, has %d", layout.name, layout.size, size))
+		}
+	}
+	return ptr
 }
 
 func RegisterObjectUseParse(name string, fnc ObjectParseFunc) {

@@ -100,9 +100,9 @@ func GlyphDetonateUpdatePointer_538280() unsafe.Pointer {
 }
 
 func init() {
-	server.RegisterObjectUpdateGo("PlayerUpdate", objectUpdateIDs.Player, func(obj *server.Object) {
+	server.RegisterObjectUpdateRecordGo[server.PlayerUpdateData]("PlayerUpdate", objectUpdateIDs.Player, func(obj *server.Object) {
 		UpdatePlayer_4F8100(obj)
-	}, unsafe.Sizeof(server.PlayerUpdateData{}))
+	})
 	server.RegisterObjectUpdateGo("ProjectileUpdate", objectUpdateIDs.Projectile, func(obj *server.Object) {
 		UpdateProjectileLifetime_53AC10(obj)
 	}, 0)
@@ -116,9 +116,9 @@ func init() {
 	}, unsafe.Sizeof(server.PushUpdateData53B030{}))
 	server.RegisterObjectUpdateGo("TriggerUpdate", objectUpdateIDs.Trigger, func(obj *server.Object) { updateTrigger53B1B0(obj) }, unsafe.Sizeof(server.TriggerUpdateData{}))
 	server.RegisterObjectUpdateGo("ToggleUpdate", objectUpdateIDs.Toggle, func(obj *server.Object) { updateToggle53B060(obj) }, 60)
-	server.RegisterObjectUpdateGo("MonsterUpdate", objectUpdateIDs.Monster, func(obj *server.Object) {
+	server.RegisterObjectUpdateRecordGo[server.MonsterUpdateData]("MonsterUpdate", objectUpdateIDs.Monster, func(obj *server.Object) {
 		Nox_xxx_unitUpdateMonster_50A5C0(obj)
-	}, unsafe.Sizeof(server.MonsterUpdateData{}))
+	})
 	server.RegisterObjectUpdateGo("LoopAndDamageUpdate", objectUpdateIDs.LoopAndDamage, server.LoopAndDamageUpdate53B300, 16)
 	server.RegisterObjectUpdateGo("ElevatorUpdate", objectUpdateIDs.Elevator, updateElevator53B5D0, unsafe.Sizeof(server.ElevatorUpdateData{}))
 	server.RegisterObjectUpdateGo("ElevatorShaftUpdate", objectUpdateIDs.ElevatorShaft, func(obj *server.Object) { updateElevatorShaft53B380(obj) }, unsafe.Sizeof(server.ElevatorShaftUpdateData{}))

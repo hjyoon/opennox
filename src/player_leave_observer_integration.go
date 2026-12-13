@@ -22,7 +22,7 @@ func (s *Server) playerLeaveObserver_4E6AA0(player *server.Player) {
 		disableEnchant: legacy.Nox_xxx_spellBuffOff_4FF5B0,
 		setPlayerUpdate: func(unit *server.Object) {
 			_ = updatePlayer_4F8100
-			unit.Update = legacy.Get_nox_xxx_updatePlayer_4F8100()
+			unit.SetUpdate(legacy.Get_nox_xxx_updatePlayer_4F8100())
 		},
 		markUpdate: func(unit *server.Object) {
 			unit.RefreshObjectFriendList_4E8020()

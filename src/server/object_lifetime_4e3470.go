@@ -2,6 +2,7 @@ package server
 
 import (
 	"math"
+	"reflect"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -19,13 +20,14 @@ const (
 // Keep the base addresses separately from fields that can be rebound.
 // The type retains ownership of DeathData.
 type objectInstanceAllocations struct {
-	mapID       unsafe.Pointer
-	health      unsafe.Pointer
-	extendedMap unsafe.Pointer
-	init        unsafe.Pointer
-	collide     unsafe.Pointer
-	use         UseDataPtr
-	update      unsafe.Pointer
+	mapID        unsafe.Pointer
+	health       unsafe.Pointer
+	extendedMap  unsafe.Pointer
+	init         unsafe.Pointer
+	collide      unsafe.Pointer
+	use          UseDataPtr
+	update       unsafe.Pointer
+	updateRecord reflect.Type
 }
 
 func (owned objectInstanceAllocations) release(obj *Object) {
@@ -155,6 +157,7 @@ func (s *serverObjects) initializeObjectInstance_4E348F(
 	if !s.cloneObjectTypeBlock(&owned.update, template.UpdateData, template.UpdateDataSize) {
 		return false
 	}
+	owned.updateRecord = updateDataLayouts[template.Update].record
 	obj.UpdateData = owned.update
 	obj.Pickup = template.Pickup
 	obj.Drop = template.Drop

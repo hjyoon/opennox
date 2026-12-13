@@ -36,49 +36,49 @@ var (
 )
 
 func init() {
-	server.RegisterObjectUse("ConsumeUse", objectUseIDs.Consume, func(obj, obj2 *server.Object) bool {
+	server.RegisterObjectUseRecordGo[server.ConsumeUseData]("ConsumeUse", objectUseIDs.Consume, func(obj, obj2 *server.Object) bool {
 		return Nox_xxx_useConsume_53EE10(obj, obj2)
-	}, unsafe.Sizeof(server.ConsumeUseData{}))
-	server.RegisterObjectUse("ConsumeConfuseUse", objectUseIDs.ConsumeConfuse, func(obj, obj2 *server.Object) bool {
+	})
+	server.RegisterObjectUseRecordGo[server.ConsumeUseData]("ConsumeConfuseUse", objectUseIDs.ConsumeConfuse, func(obj, obj2 *server.Object) bool {
 		return Nox_xxx_useCiderConfuse_53EF00(obj, obj2)
-	}, unsafe.Sizeof(server.ConsumeUseData{}))
-	server.RegisterObjectUse("CastUse", objectUseIDs.Cast, func(obj, obj2 *server.Object) bool {
+	})
+	server.RegisterObjectUseRecordGo[server.CastUseData]("CastUse", objectUseIDs.Cast, func(obj, obj2 *server.Object) bool {
 		return Nox_xxx_useCast_53ED90(obj, obj2)
-	}, unsafe.Sizeof(server.CastUseData{}))
-	server.RegisterObjectUse("EnchantUse", objectUseIDs.Enchant, func(obj, obj2 *server.Object) bool {
+	})
+	server.RegisterObjectUseRecordGo[server.EnchantUseData]("EnchantUse", objectUseIDs.Enchant, func(obj, obj2 *server.Object) bool {
 		return Nox_xxx_useEnchant_53ED60(obj, obj2)
-	}, unsafe.Sizeof(server.EnchantUseData{}))
+	})
 	server.RegisterObjectUse("MushroomUse", objectUseIDs.Mushroom, func(obj, obj2 *server.Object) bool {
 		return Nox_xxx_useMushroom_53ECE0(obj, obj2)
 	}, 0)
-	server.RegisterObjectUse("PotionUse", objectUseIDs.Potion, func(obj, obj2 *server.Object) bool {
+	server.RegisterObjectUseRecordGo[server.PotionUseData]("PotionUse", objectUseIDs.Potion, func(obj, obj2 *server.Object) bool {
 		return Nox_xxx_usePotion_53EF70(obj, obj2)
-	}, unsafe.Sizeof(server.PotionUseData{}))
+	})
 
 	server.RegisterObjectUse("FireWandUse", objectUseIDs.FireWand, func(owner, wand *server.Object) bool {
 		return Nox_xxx_useFireWand_53F670(owner, wand)
 	}, 0)
-	server.RegisterObjectUse("ReadUse", objectUseIDs.Read, func(owner, readable *server.Object) bool {
+	server.RegisterObjectUseRecordGo[server.ReadableUseData]("ReadUse", objectUseIDs.Read, func(owner, readable *server.Object) bool {
 		return useReadLegacy53F7C0(owner, readable) != 0
-	}, unsafe.Sizeof(server.ReadableUseData{}))
-	server.RegisterObjectUse("WarpReadUse", objectUseIDs.WarpRead, func(owner, readable *server.Object) bool {
+	})
+	server.RegisterObjectUseRecordGo[server.ReadableUseData]("WarpReadUse", objectUseIDs.WarpRead, func(owner, readable *server.Object) bool {
 		return useWarpReadLegacy53F830(owner, readable) != 0
-	}, unsafe.Sizeof(server.ReadableUseData{}))
-	server.RegisterObjectUse("WandUse", objectUseIDs.Wand, func(owner, wand *server.Object) bool {
+	})
+	server.RegisterObjectUseRecordGo[server.WandUseData]("WandUse", objectUseIDs.Wand, func(owner, wand *server.Object) bool {
 		return Nox_xxx_useWand_53F290(owner, wand)
-	}, unsafe.Sizeof(server.WandUseData{}))
-	server.RegisterObjectUse("WandCastUse", objectUseIDs.WandCast, func(owner, wand *server.Object) bool {
+	})
+	server.RegisterObjectUseRecordGo[server.WandUseData]("WandCastUse", objectUseIDs.WandCast, func(owner, wand *server.Object) bool {
 		return Nox_xxx_useWandCast_53F4F0(owner, wand)
-	}, unsafe.Sizeof(server.WandUseData{}))
-	server.RegisterObjectUse("SpellRewardUse", objectUseIDs.SpellReward, func(owner, item *server.Object) bool {
+	})
+	server.RegisterObjectUseRecordGo[server.SpellRewardUseData]("SpellRewardUse", objectUseIDs.SpellReward, func(owner, item *server.Object) bool {
 		return useSpellRewardLegacy53F9E0(owner, item) != 0
-	}, unsafe.Sizeof(server.SpellRewardUseData{}))
-	server.RegisterObjectUse("AbilityRewardUse", objectUseIDs.AbilityReward, func(owner, item *server.Object) bool {
+	})
+	server.RegisterObjectUseRecordGo[server.AbilityRewardUseData]("AbilityRewardUse", objectUseIDs.AbilityReward, func(owner, item *server.Object) bool {
 		return useAbilityRewardLegacy53FAE0(owner, item) != 0
-	}, unsafe.Sizeof(server.AbilityRewardUseData{}))
-	server.RegisterObjectUse("FieldGuideUse", objectUseIDs.FieldGuide, func(owner, item *server.Object) bool {
+	})
+	server.RegisterObjectUseRecordGo[server.FieldGuideUseData]("FieldGuideUse", objectUseIDs.FieldGuide, func(owner, item *server.Object) bool {
 		return useFieldGuideLegacy53F930(owner, item) != 0
-	}, unsafe.Sizeof(server.FieldGuideUseData{}))
+	})
 
 	server.RegisterObjectUseParse("WandUse", objectUseWandParser(parseWandUse536260))
 	server.RegisterObjectUseParse("WandCastUse", objectUseWandParser(parseWandCast5361B0))

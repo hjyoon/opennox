@@ -1051,19 +1051,32 @@ func (obj *Object) UpdateDataObelisk() *ObeliskUpdateData {
 	return updateDataAs[ObeliskUpdateData](obj)
 }
 
+// SetUpdate switches an instance's callback while keeping its update record.
+// The raw bot morph entries temporarily project the linked monster record
+// without changing this callback.
+func (obj *Object) SetUpdate(callback unsafe.Pointer) {
+	if s := obj.Server(); s != nil {
+		if err := s.Objs.validateObjectUpdateData(obj, callback); err != nil {
+			panic(err)
+		}
+	}
+	obj.Update = callback
+}
+
 // SetUse transfers ownership of an allocator-backed use record to the object.
 // Update the pool's ownership record when a script replaces a template clone.
 func (obj *Object) SetUse(callback unsafe.Pointer, data UseData) {
+	ptr := checkObjectUseReplacement(callback, data)
 	if s := obj.Server(); s != nil {
 		if owned, ok := s.Objs.instanceAllocations[obj]; ok {
-			owned.use.Set(data)
+			owned.use.SetPtr(ptr)
 			s.Objs.instanceAllocations[obj] = owned
 			obj.UseData = owned.use
 			obj.Use.Ptr = callback
 			return
 		}
 	}
-	obj.UseData.Set(data)
+	obj.UseData.SetPtr(ptr)
 	obj.Use.Ptr = callback
 }
 

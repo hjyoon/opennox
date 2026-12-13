@@ -61,7 +61,7 @@ func (s *Server) enterObserverMode_4E6860(player *server.Player, showJumpPrompt,
 		removeSpawned:        legacy.Nox_xxx_playerRemoveSpawnedStuff_4E5AD0,
 		setObserverUpdate: func(unit *server.Object) {
 			_ = updatePlayerObserver_4E62F0
-			unit.Update = legacy.Get_nox_xxx_updatePlayerObserver_4E62F0()
+			unit.SetUpdate(legacy.Get_nox_xxx_updatePlayerObserver_4E62F0())
 		},
 		resetCamping: s.ResetPlayerCamping_4D7E50,
 	})

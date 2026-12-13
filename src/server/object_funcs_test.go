@@ -8,6 +8,8 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/things"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -133,6 +135,99 @@ func TestCheckMapObjectUpdateBindingsChecksLiveDataSize(t *testing.T) {
 	obj.UpdateData = nil
 	if err := s.CheckMapObjectUpdateBindings(); err == nil {
 		t.Fatal("accepted a live callback with missing update data")
+	}
+}
+
+func TestObjectUpdateRebindingChecksRecordType(t *testing.T) {
+	const name = "TestPlayerUpdateRecord"
+	var player, observer, monster byte
+	playerCallback, observerCallback, monsterCallback := unsafe.Pointer(&player), unsafe.Pointer(&observer), unsafe.Pointer(&monster)
+	// A wrong record that passes the size check makes the distinction observable.
+	type differentRecord [unsafe.Sizeof(PlayerUpdateData{})]byte
+	RegisterObjectUpdateRecordGo[PlayerUpdateData](name, playerCallback, func(*Object) {})
+	BindObjectUpdateRecordGo[PlayerUpdateData]("TestObserverUpdateRecord", observerCallback, func(*Object) {})
+	BindObjectUpdateRecordGo[differentRecord]("TestDifferentUpdateRecord", monsterCallback, func(*Object) {})
+	t.Cleanup(func() {
+		delete(updateFuncs, name)
+		delete(updateDataLayouts, playerCallback)
+		delete(updateDataLayouts, observerCallback)
+		delete(updateDataLayouts, monsterCallback)
+	})
+
+	s := New(nil, nil, strman.New())
+	t.Cleanup(s.Close)
+	if !s.Objs.Init(1) {
+		t.Fatal("allocate object slot")
+	}
+	var template ObjectType
+	if err := template.parseUpdate_536620(&things.ProcFunc{Name: name}); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(template.freeUpdateData)
+	unit := s.Objs.NewObject(&template)
+	if unit == nil {
+		t.Fatal("create unit with player record")
+	}
+	data := unit.UpdateData
+	s.Objs.Pending = unit
+	t.Cleanup(func() {
+		s.Objs.Pending = nil
+		s.Objs.FreeObject(unit)
+	})
+
+	unit.SetUpdate(observerCallback)
+	if unit.Update != observerCallback || unit.UpdateData != data {
+		t.Fatal("observer update did not retain the player record")
+	}
+	if err := s.CheckMapObjectUpdateBindings(); err != nil {
+		t.Fatal(err)
+	}
+	t.Run("rebind", func(t *testing.T) {
+		defer func() {
+			if got := recover(); !strings.Contains(fmt.Sprint(got), "instance was created with server.PlayerUpdateData") {
+				t.Fatalf("wrong update record panic = %v", got)
+			}
+		}()
+		unit.SetUpdate(monsterCallback)
+	})
+	if unit.Update != observerCallback || unit.UpdateData != data {
+		t.Fatal("rejected update changed the live binding")
+	}
+
+	unit.Update = monsterCallback // Raw ABI writes are checked at the map boundary.
+	if err := s.CheckMapObjectUpdateBindings(); err == nil || !strings.Contains(err.Error(), "instance was created with server.PlayerUpdateData") {
+		t.Fatalf("wrong update record at map load: %v", err)
+	}
+}
+
+func TestObjectUseReplacementRejectsDifferentEqualSizedRecord(t *testing.T) {
+	const name = "TestSpellRewardUseRecord"
+	callback := unsafe.Pointer(new(byte))
+	RegisterObjectUseRecordGo[SpellRewardUseData](name, callback, func(*Object, *Object) bool { return true })
+	t.Cleanup(func() {
+		delete(useFuncs, name)
+		delete(useDataLayouts, callback)
+	})
+	spell, _ := alloc.New(SpellRewardUseData{})
+	ability, freeAbility := alloc.New(AbilityRewardUseData{})
+	t.Cleanup(freeAbility)
+	var item Object
+	item.SetUse(callback, spell)
+	t.Cleanup(func() { item.SetUse(nil, nil) })
+
+	t.Run("replace", func(t *testing.T) {
+		defer func() {
+			if got := recover(); !strings.Contains(fmt.Sprint(got), "requires *server.SpellRewardUseData, got *server.AbilityRewardUseData") {
+				t.Fatalf("wrong use record panic = %v", got)
+			}
+		}()
+		item.SetUse(callback, ability)
+	})
+	if item.Use.Ptr != callback || item.UseDataSpellReward() != spell {
+		t.Fatal("rejected use record changed the live binding")
+	}
+	if _, ok := alloc.AllocationSize(spell.UseDataPtr()); !ok {
+		t.Fatal("rejected replacement released the current use record")
 	}
 }
 

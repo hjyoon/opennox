@@ -156,7 +156,7 @@ func clearCreatureObservation_4DDEF0(playerUnit *server.Object) {
 	if observer.StatusFlags&server.PlayerStatusObservingCreature != 0 {
 		legacy.Nox_xxx_playerUnsetStatus_417530(observer, server.PlayerStatusObservingCreature)
 		playerCameraUnlock_4E6040(playerUnit)
-		playerUnit.Update = legacy.Get_nox_xxx_updatePlayer_4F8100()
+		playerUnit.SetUpdate(legacy.Get_nox_xxx_updatePlayer_4F8100())
 	}
 }
 
@@ -446,7 +446,7 @@ func startCreatureObservation_4DDE80(playerUnit, creature *server.Object) {
 	legacy.SetPlayerStatus_4174F0(entryUpdate.Player, server.PlayerStatusObservingCreature)
 	playerCameraUnlock_4E6040(playerUnit)
 	togglePlayerCameraTarget_4E6060(playerUnit, creature)
-	playerUnit.Update = legacy.Get_nox_xxx_updatePlayerObserver_4E62F0()
+	playerUnit.SetUpdate(legacy.Get_nox_xxx_updatePlayerObserver_4E62F0())
 }
 
 func (s *Server) retargetObserversWatchingObject_4E60A0(departingTarget *server.Object) {

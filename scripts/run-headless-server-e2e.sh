@@ -88,7 +88,6 @@ done < <(find -H "$data_dir/maps" -mindepth 1 -maxdepth 1 -print0)
 
 base_url="http://127.0.0.1:$server_port"
 metrics_url="http://127.0.0.1:$metrics_port/metrics"
-startup_name="E2E startup"
 # This token authorizes only this isolated test server; it is not a user secret.
 test_token="opennox-e2e-local-$$-$RANDOM"
 server_log="$output_dir/server.log"
@@ -110,6 +109,7 @@ if curl --silent --max-time 1 "$base_url/api/v0/game/info" >/dev/null 2>&1 \
 	echo "error: test ports already have an HTTP service; choose unused ports" >&2
 	exit 1
 fi
+startup_name="E2E startup"
 (
 	cd "$runtime_data_dir"
 	exec env -u NOX_DATA \

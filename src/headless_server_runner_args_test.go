@@ -13,12 +13,12 @@ import (
 // Execute the actual launch subshell with an argv-only executable. This is
 // a shell argument/quoting check; the official server E2E separately checks
 // the real engine's maps, counters, authenticated commands and process exit.
-func TestHeadlessServerRunnerDisablesDefaultCLIMapLoad(t *testing.T) {
+func TestHeadlessServerRunnerSetsNameWithoutLoadingDefaultMap(t *testing.T) {
 	source, err := os.ReadFile("../scripts/run-headless-server-e2e.sh")
 	if err != nil {
 		t.Fatal(err)
 	}
-	begin := "(\n\tcd \"$runtime_data_dir\"\n"
+	begin := "\nstartup_name="
 	end := "\n) >\"$server_log\" 2>&1 &"
 	text := string(source)
 	if strings.Count(text, begin) != 1 || strings.Count(text, end) != 1 {
@@ -57,13 +57,13 @@ func TestHeadlessServerRunnerDisablesDefaultCLIMapLoad(t *testing.T) {
 		got = append(got, string(part))
 	}
 	want := []string{"-config", filepath.Join(data, "opennox.yml"), "-data", data,
-		"-port", "52940", "-autoexec", "", "-pprof", "127.0.0.1:52941", "-noaudio"}
+		"-port", "52940", "-autoexec", "set name E2E startup", "-pprof", "127.0.0.1:52941", "-noaudio"}
 	if len(got) == len(want) {
 		// Bash appends /opennox.yml to a native Windows directory. Compare
 		// only path spellings canonically; all flags and argv boundaries stay exact.
 		got[1], got[3] = filepath.Clean(got[1]), filepath.Clean(got[3])
 	}
 	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("isolated map-transition launch argv=%q, want %q; CLI startup load must be explicitly disabled", got, want)
+		t.Fatalf("isolated map-transition launch argv = %q, want %q", got, want)
 	}
 }

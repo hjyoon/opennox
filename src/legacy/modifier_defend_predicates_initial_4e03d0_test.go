@@ -278,7 +278,7 @@ func (m *modifierPredicateMemory4E03D0) checkInitial(row modifierPredicateInitia
 
 func TestModifierDefendPredicatesNativeLayout4E03D0(t *testing.T) {
 	e, o, d := server.ModifierEff{}, server.Object{}, server.ModifierInitData{}
-	index, ok := reflect.TypeOf(e).FieldByName("ind4")
+	index, ok := reflect.TypeOf(e).FieldByName("index")
 	if !ok || index.Type.Kind() != reflect.Uint32 {
 		t.Fatal("modifier index DWORD")
 	}

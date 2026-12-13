@@ -7,6 +7,7 @@ package legacy
 #include <string.h>
 
 #include "GAME4.h"
+#include "mapgen_allocation.h"
 #include "memmap.h"
 
 
@@ -117,7 +118,7 @@ static nox_test_map_temp_lists_503f40_result nox_test_map_temp_lists_503f40(void
 		result.waypoint_payload_preserved_ok =
 			retained_waypoint->ind == 303 && retained_waypoint->pos.field_0 == 6.5f &&
 			retained_waypoint->pos.field_4 == 7.75f;
-		free(retained_waypoint);
+		nox_mapgen_release_memory(retained_waypoint);
 	}
 
 	uint32_t kind_bits = 1;

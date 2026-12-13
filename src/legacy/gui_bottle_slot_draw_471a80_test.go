@@ -7,23 +7,30 @@ import (
 	"image"
 	"image/color"
 	"math"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strconv"
 	"testing"
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/datapath"
+	"github.com/opennox/libs/noxfont"
 	"golang.org/x/image/font"
+	"golang.org/x/image/font/gofont/goregular"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 	"github.com/opennox/opennox/v1/legacy/internal/cfixture"
 )
 
 func bottleSlotDrawC471A80(win *gui.Window, words [13]uint32, slot int, count uint16,
 	callback, mutateViewport bool, newCount int, binding [4]uint16) [30]int64 {
-	return cfixture.BottleSlotDrawC471A80(win, unsafe.Pointer(quickPotionDrawables), unsafe.Sizeof(quickPotionDrawables[0]), &meterState.font,
+	return cfixture.BottleSlotDrawC471A80(win, unsafe.Pointer(quickPotionDrawables), unsafe.Sizeof(quickPotionDrawables[0]), &clientTubeState.font,
 		words, slot, count, callback, mutateViewport, newCount, binding)
 }
 
@@ -36,14 +43,14 @@ type bottleSlotText471A80 struct {
 type bottleSlotRender471A80 struct {
 	Render2
 	data        *noxrender.RenderData
-	fonts       noxrender.RenderFonts
+	fonts       *noxrender.RenderFonts
 	height      int
 	heightCalls int
 	texts       []bottleSlotText471A80
 }
 
 func (r *bottleSlotRender471A80) Data() *noxrender.RenderData      { return r.data }
-func (r *bottleSlotRender471A80) GetFonts() *noxrender.RenderFonts { return &r.fonts }
+func (r *bottleSlotRender471A80) GetFonts() *noxrender.RenderFonts { return r.fonts }
 func (r *bottleSlotRender471A80) FontHeight(font.Face) int {
 	r.heightCalls++
 	return r.height
@@ -62,11 +69,38 @@ type bottleSlotClient471A80 struct {
 func (c *bottleSlotClient471A80) Cli() *client.Client { return c.cli }
 func (c *bottleSlotClient471A80) R2() Render2         { return c.render }
 
-func newBottleSlotFixture471A80(t *testing.T, slot int, size image.Point) (*gui.Window, *bottleSlotRender471A80, image.Point) {
+func loadBottleSlotTestFonts(t *testing.T) *noxrender.RenderFonts {
+	t.Helper()
+	dir := t.TempDir()
+	for _, name := range []string{noxfont.DefaultFile, noxfont.LargeFile, noxfont.NumbersFile, noxfont.SmallFile} {
+		if err := os.WriteFile(filepath.Join(dir, name+".ttf"), goregular.TTF, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	oldData := datapath.Data()
+	if !datapath.Found() {
+		oldData = ""
+	}
+	datapath.SetData(dir)
+	defer datapath.SetData(oldData)
+	handles.InitHigh()
+	t.Cleanup(handles.Release)
+	fonts := new(noxrender.RenderFonts)
+	if err := fonts.Load(0); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(fonts.Free)
+	oldTextFlag := noxflags.GetEngine() & noxflags.EngineNoTextRendering
+	noxflags.UnsetEngine(noxflags.EngineNoTextRendering)
+	t.Cleanup(func() { noxflags.SetEngine(oldTextFlag) })
+	return fonts
+}
+
+func newBottleSlotFixture471A80(t *testing.T, fonts *noxrender.RenderFonts, slot int, size image.Point) (*gui.Window, *bottleSlotRender471A80, image.Point) {
 	t.Helper()
 	g := gui.NewHigh(nil)
 	data, free := noxrender.NewRenderDataHigh()
-	r := &bottleSlotRender471A80{data: data, height: 10}
+	r := &bottleSlotRender471A80{data: data, fonts: fonts, height: 10}
 	c := &bottleSlotClient471A80{cli: &client.Client{GUI: g}, render: r}
 	oldClient := GetClient
 	GetClient = func() Client { return c }
@@ -118,9 +152,10 @@ func checkBottleSlotViewport471A80(t *testing.T, out [30]int64, words [13]uint32
 }
 
 func TestBottleSlotCViewport471A80(t *testing.T) {
+	fonts := loadBottleSlotTestFonts(t)
 	for slot, name := range []string{"health", "mana", "antidote"} {
 		t.Run(name, func(t *testing.T) {
-			win, r, pos := newBottleSlotFixture471A80(t, slot, image.Pt(1024, 768))
+			win, r, pos := newBottleSlotFixture471A80(t, fonts, slot, image.Pt(1024, 768))
 			for _, tc := range []struct {
 				name  string
 				words [13]uint32
@@ -153,6 +188,7 @@ func TestBottleSlotCViewport471A80(t *testing.T) {
 }
 
 func TestBottleSlotCCountAndBinding471A80(t *testing.T) {
+	fonts := loadBottleSlotTestFonts(t)
 	for slot, name := range []string{"health", "mana", "antidote"} {
 		for _, tc := range []struct {
 			name     string
@@ -170,7 +206,7 @@ func TestBottleSlotCCountAndBinding471A80(t *testing.T) {
 			{"zero_count_after_callback_empty_binding", 3, true, 0, 16, [4]uint16{}, ""},
 		} {
 			t.Run(fmt.Sprintf("%s/%s", name, tc.name), func(t *testing.T) {
-				win, r, pos := newBottleSlotFixture471A80(t, slot, image.Pt(640, 480))
+				win, r, pos := newBottleSlotFixture471A80(t, fonts, slot, image.Pt(640, 480))
 				r.height = tc.height
 				r.data.SetTextColor(color.RGBA{R: 4, G: 8, B: 12, A: 255})
 				oldColor := r.data.TextColor()
@@ -218,9 +254,10 @@ func TestBottleSlotCCountAndBinding471A80(t *testing.T) {
 }
 
 func TestBottleSlotCBorrowedViewportIsolation471A80(t *testing.T) {
+	fonts := loadBottleSlotTestFonts(t)
 	for slot, name := range []string{"health", "mana", "antidote"} {
 		t.Run(name, func(t *testing.T) {
-			win, _, _ := newBottleSlotFixture471A80(t, slot, image.Pt(1024, 768))
+			win, _, _ := newBottleSlotFixture471A80(t, fonts, slot, image.Pt(1024, 768))
 			words := [13]uint32{0, 0, 1024, 768, 0, 0, 0, 0, 1024, 768}
 			out := bottleSlotDrawC471A80(win, words, slot, 1, true, true, -1, [4]uint16{'P', 'G', 'D'})
 			checkBottleSlotRecords471A80(t, out)

@@ -316,6 +316,19 @@ static int game3_ref_nox_xxx_wndScrollBoxDraw_4B4BA0(nox_window* win, int ev, ui
 	}
 }
 
+static float game3_ref_slider_range_scale(int travel, int range) {
+	if (range == 0) {
+		return 0;
+	}
+	double quotient = (double)travel / (double)range;
+	float scale = (float)quotient;
+	// GAME.EXE 004B5150 and 004B5496 store the x87 result toward zero.
+	if (fabs((double)scale) > fabs(quotient)) {
+		scale = nextafterf(scale, 0);
+	}
+	return scale;
+}
+
 static int game3_ref_sub_4B5010(nox_window* win, int ev, uintptr_t a3, uintptr_t a4) {
 	nox_slider_data_4B4860* data = win ? win->widget_data : 0;
 	if (!win) {
@@ -342,7 +355,7 @@ static int game3_ref_sub_4B5010(nox_window* win, int ev, uintptr_t a3, uintptr_t
 		data->max = (int)a4;
 		data->value = data->min;
 		int range = data->max - data->min;
-		data->scale = range ? (float)(win->width - 10) / (float)range : 0;
+		data->scale = game3_ref_slider_range_scale(win->width - 10, range);
 		nox_window_setPos_46A9B0(win->field_100, 0, 0);
 		return 0;
 	}
@@ -355,7 +368,8 @@ static int game3_ref_sub_4B5010(nox_window* win, int ev, uintptr_t a3, uintptr_t
 			nox_window_setPos_46A9B0(win->field_100, 0, 0);
 			data->value = data->min;
 		} else if (cursor_x < (int)(left + win->width)) {
-			int value = data->scale ? (int)((double)(cursor_x - (int)left) / data->scale) : data->min;
+			// The low DWORD of FISTP at 00566DE5 is zero for an infinite or NaN quotient.
+			int value = data->scale ? (int)((double)(cursor_x - (int)left) / data->scale) : 0;
 			if (value > data->max) {
 				value = data->max;
 			}
@@ -406,7 +420,7 @@ static int game3_ref_nox_xxx_wndScrollBoxProc_4B5320(nox_window* win, int ev, ui
 		data->max = (int)a4;
 		data->value = data->min;
 		int range = data->max - data->min;
-		data->scale = range ? (float)(win->height - 10) / (float)range : 0;
+		data->scale = game3_ref_slider_range_scale(win->height - 10, range);
 		nox_window_setPos_46A9B0(win->field_100, 0, (int)((double)range * data->scale));
 		return 0;
 	}

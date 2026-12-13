@@ -119,15 +119,18 @@ func (f *tooltipFixture4BF050) modifier(primary, secondary, identify string) *se
 	f.t.Helper()
 	m, free := alloc.NewHigh(server.ModifierEff{})
 	f.t.Cleanup(free)
-	// Test-only native metadata access: the production function uses typed
-	// accessors, never these PE32 offsets or reflection.
-	for name, value := range map[string]string{"desc8": primary, "secdesc12": secondary, "identdesc16": identify} {
-		field, ok := reflect.TypeOf(*m).FieldByName(name)
-		if !ok {
-			f.t.Fatal("modifier description metadata missing")
-		}
-		*(**uint16)(unsafe.Add(m.C(), field.Offset)) = alloc.InternCString16(value)
-	}
+	// Native layout of the original modifier record prefix. The description
+	// slots are at +8, +12 and +16 in PE32 and widen with host pointers.
+	descriptions := (*struct {
+		_                    *byte
+		_                    uint32
+		description          *uint16
+		secondaryDescription *uint16
+		identifyDescription  *uint16
+	})(m.C())
+	descriptions.description = alloc.InternCString16(primary)
+	descriptions.secondaryDescription = alloc.InternCString16(secondary)
+	descriptions.identifyDescription = alloc.InternCString16(identify)
 	return m
 }
 

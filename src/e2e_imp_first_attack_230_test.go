@@ -63,13 +63,18 @@ func TestE2EImpFirstAttackScenario230(t *testing.T) {
 	}
 	seen := make(map[string]bool)
 	for _, step := range file.Steps {
-		if step.Action == "check-ai-first-attack" {
+		switch step.Action {
+		case "check-ai-first-attack":
 			if !strings.HasPrefix(step.Text, "Imp/") || seen[step.Text] {
 				t.Fatalf("unexpected/repeated Imp mode %q", step.Text)
 			}
 			seen[step.Text] = true
-		}
-		if step.Action != "slow" && step.Action != "wait" && step.Action != "click" && step.Action != "check-ai-first-attack" && step.Action != "quit" {
+		case "open-multiplayer":
+			if len(seen) != 0 {
+				t.Fatal("connection setup ran after the Imp checks began")
+			}
+		case "slow", "wait", "click", "quit":
+		default:
 			t.Fatalf("scenario injects non-input action %q", step.Action)
 		}
 	}

@@ -77,7 +77,7 @@ func TestPickupAmmo4F3B00NativeLayouts(t *testing.T) {
 }
 
 func TestPickupAmmoNative4F3B00UsesNativePointersAndCachedData(t *testing.T) {
-	mods := [4]*ModifierEff{&ModifierEff{}, nil, &ModifierEff{}, &ModifierEff{}}
+	mods := [4]*ModifierEff{{}, nil, {}, {}}
 	itemInit := &ModifierInitData{Modifiers: mods}
 	candidateInit := &ModifierInitData{Modifiers: mods}
 	itemUse := &AmmoUseData{CapacityOrReloadCount: 50, RemainingCharges: 250, InfiniteAmmo: 0xff}

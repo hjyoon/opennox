@@ -563,9 +563,9 @@ func TestShopDefinitionMatchesItem5103F0(t *testing.T) {
 		t.Fatal("modifier ID seven was not encodable")
 	}
 	attrs := &ModifierInitData{Modifiers: [4]*ModifierEff{
-		&ModifierEff{index: 0},
+		{index: 0},
 		nil,
-		&ModifierEff{index: 7},
+		{index: 7},
 		nil,
 	}}
 	weapon := &Object{TypeInd: 11, ObjClass: object.ClassWeapon, InitData: unsafe.Pointer(attrs)}

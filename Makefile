@@ -4,7 +4,7 @@ NOX_ORACLE_MANIFEST ?= toolchain/oracle/nox-2023-1003-01.json
 NOX_CODE_MANIFEST ?= toolchain/oracle/game-exe-functions.json
 LOCAL_TEST_PYTHON ?= python3
 
-.PHONY: oracle-verify oracle-code-verify oracle-test test-linux-pie test-linux-386 test-linux-arm64 test-darwin-amd64 test-darwin-amd64-server test-darwin-arm64 test-darwin-arm64-server build-darwin-arm64
+.PHONY: oracle-verify oracle-code-verify oracle-test test-linux-pie test-linux-386 test-linux-arm64 test-darwin-amd64 test-darwin-amd64-server test-darwin-arm64 test-darwin-arm64-server build-darwin-arm64 format-go
 
 # Linux non-PIE executables may place the C heap below 4 GiB. The native-width
 # CGo tests intentionally require high addresses, so run their full gate as PIE.
@@ -70,6 +70,10 @@ oracle-test: oracle-code-verify
 
 format:
 	clang-format --verbose --style=file -i ./src/*.c ./src/*.h ./src/*/*.c ./src/*/*.h ./src/*/*/*.c ./src/*/*/*.h  ./src/*/*/*/*.c ./src/*/*/*/*.h
+
+format-go:
+	@go_root=$$(./scripts/go.sh env GOROOT) && \
+		git ls-files -z -- 'src/*.go' ':!:**/testdata/**' | xargs -0 "$$go_root/bin/gofmt" -s -w
 
 build-server:
 	cd ./src; \

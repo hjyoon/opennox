@@ -12,7 +12,6 @@ package legacy
 #include "common__magic__speltree.h"
 */
 import "C"
-import ()
 
 type nox_render_data_t = C.nox_render_data_t
 

@@ -54,7 +54,7 @@ func thingInputs411540() []thingInput411540 {
 	}
 	for _, start := range []int{0, 1} {
 		prefix := func() thingWire411540 { return bytes.Repeat([]byte{0x93}, start) }
-		for _, title := range [][]byte{nil, []byte("STONE"), bytes.Repeat([]byte{'X'}, 31), []byte{'A', 0, 'B'}} {
+		for _, title := range [][]byte{nil, []byte("STONE"), bytes.Repeat([]byte{'X'}, 31), {'A', 0, 'B'}} {
 			w := prefix()
 			w.word(0x11223344)
 			w.str(title)

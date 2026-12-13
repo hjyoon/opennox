@@ -48,8 +48,6 @@ void nox_xxx_drawObject_4C4770_draw(nox_draw_viewport_t* vp, nox_drawable* dr, v
 */
 import "C"
 
-import ()
-
 var rayDrawIDs = rayDrawIdentities{
 	lightning: C.nox_thing_lightning_draw,
 	chain:     C.nox_thing_chain_lightning_bolt_draw,

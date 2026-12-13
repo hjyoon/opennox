@@ -12,9 +12,7 @@ import (
 	noxcolor "github.com/opennox/libs/color"
 )
 
-var (
-	endiness = binary.LittleEndian
-)
+var byteOrder = binary.LittleEndian
 
 // PlaceholderPalette is a placeholder palette used by PCX sprite decoder for different materials.
 // It is set mostly to allow encoding PCX images directly to a pair of PNG images.
@@ -95,22 +93,22 @@ func readSpriteHeader(r io.Reader, typ byte) (*ImageMeta, image.Point, error) {
 	if err != nil {
 		return nil, image.Point{}, err
 	}
-	width := int(endiness.Uint32(b[0:]))
-	height := int(endiness.Uint32(b[4:]))
-	offsX := int(endiness.Uint32(b[8:]))
-	offsY := int(endiness.Uint32(b[12:]))
+	width := int(byteOrder.Uint32(b[0:]))
+	height := int(byteOrder.Uint32(b[4:]))
+	offsX := int(byteOrder.Uint32(b[8:]))
+	offsY := int(byteOrder.Uint32(b[12:]))
 	offs := image.Pt(offsX, offsY)
 	// one byte ignored
 	if width <= 0 || width > 1024 || height <= 0 || height > 1024 {
 		return nil, image.Point{}, fmt.Errorf("invalid image size: %dx%d", width, height)
 	}
 	return &ImageMeta{
-			Type:  typ,
-			Point: offs,
-		}, image.Point{
-			X: width,
-			Y: height,
-		}, nil
+		Type:  typ,
+		Point: offs,
+	}, image.Point{
+		X: width,
+		Y: height,
+	}, nil
 }
 
 func readSprite(r io.Reader, typ byte) (*Image, error) {
@@ -164,7 +162,7 @@ func readSprite(r io.Reader, typ byte) (*Image, error) {
 						return img, err
 					}
 					for i := 0; i < dx; i++ {
-						cl := noxcolor.RGB565(endiness.Uint16(buf[2*i:]))
+						cl := noxcolor.RGB565(byteOrder.Uint16(buf[2*i:]))
 						rgba.SetNRGBA(x+i, y, cl.ColorNRGBA())
 					}
 				default:
@@ -179,7 +177,7 @@ func readSprite(r io.Reader, typ byte) (*Image, error) {
 						return img, err
 					}
 					for i := 0; i < dx; i++ {
-						cl := noxcolor.RGB555(endiness.Uint16(buf[2*i:]))
+						cl := noxcolor.RGB555(byteOrder.Uint16(buf[2*i:]))
 						rgba.SetNRGBA(x+i, y, cl.ColorNRGBA())
 					}
 				case 4:
@@ -205,7 +203,7 @@ func readSprite(r io.Reader, typ byte) (*Image, error) {
 						return img, err
 					}
 					for i := 0; i < dx; i++ {
-						cl := noxcolor.RGBA4444(endiness.Uint16(buf[2*i:]))
+						cl := noxcolor.RGBA4444(byteOrder.Uint16(buf[2*i:]))
 						rgba.SetNRGBA(x+i, y, cl.ColorNRGBA())
 					}
 				case 6:
@@ -240,7 +238,7 @@ func readSprite2(r io.Reader, typ byte) (*Image, error) {
 			return img, err
 		}
 		for x := 0; x < width; x++ {
-			cl := noxcolor.RGBA5551(endiness.Uint16(buf[2*x:]))
+			cl := noxcolor.RGBA5551(byteOrder.Uint16(buf[2*x:]))
 			rgba.SetNRGBA(x, y, cl.ColorNRGBA())
 		}
 	}
@@ -302,10 +300,10 @@ func Encode(img *Image) []byte {
 	width := rect.Dx()
 	height := rect.Dy()
 	data := make([]byte, 17+width*height*4+2)
-	endiness.PutUint32(data[0:], uint32(width))
-	endiness.PutUint32(data[4:], uint32(height))
-	endiness.PutUint32(data[8:], uint32(int32(img.Point.X)))
-	endiness.PutUint32(data[12:], uint32(int32(img.Point.Y)))
+	byteOrder.PutUint32(data[0:], uint32(width))
+	byteOrder.PutUint32(data[4:], uint32(height))
+	byteOrder.PutUint32(data[8:], uint32(int32(img.Point.X)))
+	byteOrder.PutUint32(data[12:], uint32(int32(img.Point.Y)))
 	if img.Type == 0 {
 		data[16] = 0x3
 	} else {
@@ -341,7 +339,7 @@ func Encode(img *Image) []byte {
 		ni = len(pixdata) - 1
 	}
 	addRGB15 := func(p noxcolor.RGB555) {
-		endiness.PutUint16(pbuf[:], uint16(p))
+		byteOrder.PutUint16(pbuf[:], uint16(p))
 		if pmode == modeRGB15 {
 			if n := pixdata[ni]; n < pixMax {
 				pixdata[ni]++
@@ -354,7 +352,7 @@ func Encode(img *Image) []byte {
 		ni = len(pixdata) - 3
 	}
 	addRGBA16 := func(p noxcolor.RGBA4444) {
-		endiness.PutUint16(pbuf[:], uint16(p))
+		byteOrder.PutUint16(pbuf[:], uint16(p))
 		if pmode == modeRGBA16 {
 			if n := pixdata[ni]; n < pixMax {
 				pixdata[ni]++

@@ -188,7 +188,7 @@ func TestPlayerReset4EFF10NativeStateAndLivePlayers(t *testing.T) {
 }
 
 func TestPlayerReset4EFF10NativeHasNoEntryPointerGuards(t *testing.T) {
-	for _, unit := range []*Object{nil, &Object{}} {
+	for _, unit := range []*Object{nil, {}} {
 		func() {
 			defer func() {
 				if recover() == nil {

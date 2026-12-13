@@ -13,8 +13,6 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const ()
-
 //export nox_xxx_cliShowHideTubes_470AA0
 func nox_xxx_cliShowHideTubes_470AA0(visible C.int) {
 	SetFloatingPlayerTubesVisible_470AA0(int32(visible))

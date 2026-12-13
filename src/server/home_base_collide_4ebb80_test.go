@@ -418,7 +418,7 @@ func TestHomeBaseCollide4EBB80SecondTraversalIsLive(t *testing.T) {
 		startType:    9,
 		teams: map[uint8]*homeBaseTestTeam4EBB80{
 			1: team,
-			2: &homeBaseTestTeam4EBB80{name: "other"},
+			2: {name: "other"},
 		},
 		first:        oldMarker,
 		randomResult: 0,

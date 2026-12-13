@@ -8,8 +8,6 @@ package legacy
 */
 import "C"
 
-import ()
-
 //export sub_425E90
 func sub_425E90(player *C.nox_playerInfo, value C.char) C.int {
 	return C.int(updateStatsPlayerByte(asPlayerS(player), byte(value), statsDisconnectReasonOffset_666DE5))

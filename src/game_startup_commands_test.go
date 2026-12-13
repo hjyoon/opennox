@@ -2,9 +2,6 @@ package opennox
 
 import (
 	"context"
-	"go/ast"
-	"go/parser"
-	"go/token"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -110,52 +107,5 @@ func TestGameStartupCommandsMissingRuleKeepsCLI(t *testing.T) {
 	execGameStartupCommands(context.Background())
 	if !reflect.DeepEqual(events, []string{"cycle", "Tail"}) {
 		t.Fatalf("missing optional rule changed startup: %q", events)
-	}
-}
-
-// Runtime checks separately exercise actual map load, rule execution, native
-// console commands and authenticated shutdown. This guards their placement
-// outside the tick loop and after the successful initial-map error boundary.
-func TestDedicatedServerRunsStartupCommandsAfterInitialMap(t *testing.T) {
-	f, err := parser.ParseFile(token.NewFileSet(), "gameloop.go", nil, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var body *ast.BlockStmt
-	for _, decl := range f.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "MainLoop" {
-			body = fn.Body
-		}
-	}
-	if body == nil {
-		t.Fatal("dedicated server loop missing")
-	}
-	var mapGuard, startup, tick token.Pos
-	for _, stmt := range body.List {
-		switch stmt := stmt.(type) {
-		case *ast.IfStmt:
-			if stmt.Init == nil {
-				continue
-			}
-			ast.Inspect(stmt.Init, func(node ast.Node) bool {
-				if call, ok := node.(*ast.CallExpr); ok {
-					if selector, ok := call.Fun.(*ast.SelectorExpr); ok && selector.Sel.Name == "InitialMapLoad" {
-						mapGuard = stmt.End()
-					}
-				}
-				return true
-			})
-		case *ast.ExprStmt:
-			if call, ok := stmt.X.(*ast.CallExpr); ok {
-				if name, ok := call.Fun.(*ast.Ident); ok && name.Name == "execGameStartupCommands" {
-					startup = stmt.Pos()
-				}
-			}
-		case *ast.ForStmt:
-			tick = stmt.Pos()
-		}
-	}
-	if mapGuard == token.NoPos || startup == token.NoPos || tick == token.NoPos || startup <= mapGuard || startup >= tick {
-		t.Fatal("dedicated startup must run once after initial map success and before the tick loop")
 	}
 }

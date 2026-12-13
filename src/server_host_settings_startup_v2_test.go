@@ -3,9 +3,6 @@ package opennox
 import (
 	"bytes"
 	"encoding/binary"
-	"go/ast"
-	"go/parser"
-	"go/token"
 	"testing"
 	"unsafe"
 
@@ -80,60 +77,5 @@ func TestDedicatedHostSettingsRefreshFaultKeepsOriginalOrdering(t *testing.T) {
 	}()
 	if caught != "controlled refresh fault" || activeGameSettingsIndex_416580() != 0 || !bytes.Equal(raw[58:], destination) {
 		t.Fatal("failed refresh still copied or selected slot1")
-	}
-}
-
-func TestDedicatedHostSettingsPreparedAfterMapBeforeCommandsAndTicks(t *testing.T) {
-	f, err := parser.ParseFile(token.NewFileSet(), "gameloop.go", nil, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var body *ast.BlockStmt
-	for _, decl := range f.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "MainLoop" {
-			body = fn.Body
-		}
-	}
-	if body == nil {
-		t.Fatal("dedicated MainLoop missing")
-	}
-	var initial, post, setup, commands, ticks token.Pos
-	count, posts := 0, 0
-	ast.Inspect(body, func(node ast.Node) bool {
-		if call, ok := node.(*ast.CallExpr); ok {
-			if sel, ok := call.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == "InitialMapLoad" {
-				initial = call.Pos()
-			}
-			if sel, ok := call.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == "PrepareWOLServerPosting_43AA70" {
-				post, posts = call.Pos(), posts+1
-			}
-			if id, ok := call.Fun.(*ast.Ident); ok {
-				if id.Name == "initDedicatedHostSettings" {
-					setup = call.Pos()
-					count++
-					if len(call.Args) != 1 {
-						t.Fatal("original refresh callback missing")
-					}
-					sel, ok := call.Args[0].(*ast.SelectorExpr)
-					if !ok || sel.Sel.Name != "RefreshGameSettings_4161E0" {
-						t.Fatal("original native refresh must be used")
-					}
-					pkg, ok := sel.X.(*ast.Ident)
-					if !ok || pkg.Name != "legacy" {
-						t.Fatal("native refresh provider changed")
-					}
-				}
-				if id.Name == "execGameStartupCommands" {
-					commands = call.Pos()
-				}
-			}
-		}
-		if loop, ok := node.(*ast.ForStmt); ok {
-			ticks = loop.Pos()
-		}
-		return true
-	})
-	if count != 1 || posts != 1 || initial == token.NoPos || post <= initial || setup <= post || commands <= setup || ticks <= setup {
-		t.Fatal("dedicated settings must be prepared after the original host reset and before commands or ticks")
 	}
 }

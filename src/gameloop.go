@@ -553,6 +553,20 @@ func (s *Server) mainloopPre(readyOnly bool) {
 }
 
 func (s *Server) MainLoop() error {
+	return s.runDedicatedServer(dedicatedServerStartup{
+		loadGameData: nox_xxx_parseGamedataBinPre_4D1630,
+		startSession: s.startServerSession_4D1660,
+		loadFirstMap: s.loadFirstServerMap_4D17F0,
+	})
+}
+
+type dedicatedServerStartup struct {
+	loadGameData func() int
+	startSession func() error
+	loadFirstMap func() error
+}
+
+func (s *Server) runDedicatedServer(startup dedicatedServerStartup) error {
 	noxflags.SetGame(noxflags.GameHost)
 	noxflags.SetGame(noxflags.GameOnline)
 	// Match startServer so ordinary multiplayer spells/abilities are awarded.
@@ -563,18 +577,18 @@ func (s *Server) MainLoop() error {
 	setVersionCode(NOX_CLIENT_VERS_CODE)
 	// RunServerArgs bypasses the menu/startServer path. Initialize the same
 	// balance, class stats, abilities and monster data before accepting players.
-	if nox_xxx_parseGamedataBinPre_4D1630() == 0 {
+	if startup.loadGameData() == 0 {
 		return errors.New("failed to initialize dedicated-server game data")
 	}
 	s.Rand.Reset()
 	s.SetInitialFrame()
-	if err := s.startServerSession_4D1660(); err != nil {
+	if err := startup.startSession(); err != nil {
 		return err
 	}
 	//if err := initGameSession435CC0(); err != nil {
 	//	return err
 	//}
-	if err := s.loadFirstServerMap_4D17F0(); err != nil {
+	if err := startup.loadFirstMap(); err != nil {
 		return err
 	}
 	legacy.PrepareWOLServerPosting_43AA70()

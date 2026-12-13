@@ -88,6 +88,7 @@ done < <(find -H "$data_dir/maps" -mindepth 1 -maxdepth 1 -print0)
 
 base_url="http://127.0.0.1:$server_port"
 metrics_url="http://127.0.0.1:$metrics_port/metrics"
+startup_name="E2E startup"
 # This token authorizes only this isolated test server; it is not a user secret.
 test_token="opennox-e2e-local-$$-$RANDOM"
 server_log="$output_dir/server.log"
@@ -117,7 +118,7 @@ fi
 		NOX_XWIS=false NOX_NET_NAT=false NOX_API_TOKEN="$test_token" \
 		"$server_binary" -config "$runtime_data_dir/opennox.yml" \
 		-data "$runtime_data_dir" -port "$server_port" \
-		-autoexec "" \
+		-autoexec "set name $startup_name" \
 		-pprof "127.0.0.1:$metrics_port" -noaudio
 ) >"$server_log" 2>&1 &
 server_pid=$!
@@ -125,15 +126,15 @@ echo "server runtime data: $runtime_data_dir"
 echo "server log: $server_log"
 
 assert_map() {
-	local expected_map="$1" expected_mode="$2" game_info attempt
+	local expected_map="$1" expected_mode="$2" expected_name="${3:-}" game_info attempt
 	for ((attempt = 0; attempt < 150; attempt++)); do
 		if ! kill -0 "$server_pid" 2>/dev/null; then
 			echo "error: server exited before $expected_map was ready" >&2
 			return 1
 		fi
 		if game_info="$(curl --fail --silent --max-time 1 "$base_url/api/v0/game/info")" \
-			&& jq -e --arg map "$expected_map" --arg mode "$expected_mode" \
-			'.map == $map and .mode == $mode and .players.cur == 0 and .players.max == 32' \
+			&& jq -e --arg map "$expected_map" --arg mode "$expected_mode" --arg name "$expected_name" \
+				'.map == $map and .mode == $mode and ($name == "" or .name == $name) and .players.cur == 0 and .players.max == 32' \
 			<<<"$game_info" >/dev/null; then
 			echo "game info: $game_info"
 			return 0
@@ -176,7 +177,7 @@ post_api() {
 		-H "X-Token: $test_token" --data "$2" "$base_url/api/v0/game/$1"
 }
 
-assert_map so_beach chat
+assert_map so_beach chat "$startup_name"
 assert_loop_progress
 assert_map_played so_beach 1
 post_api map estate

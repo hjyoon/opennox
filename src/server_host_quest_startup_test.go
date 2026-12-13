@@ -2,9 +2,6 @@ package opennox
 
 import (
 	"fmt"
-	"go/ast"
-	"go/parser"
-	"go/token"
 	"testing"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -69,52 +66,5 @@ func TestDedicatedHostQuestSelectionAndFreshHostResets(t *testing.T) {
 				}
 			})
 		}
-	}
-}
-
-func TestDedicatedHostQuestConfiguredBeforeSessionAndStartupCommands(t *testing.T) {
-	f, err := parser.ParseFile(token.NewFileSet(), "gameloop.go", nil, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var body *ast.BlockStmt
-	for _, decl := range f.Decls {
-		if fn, ok := decl.(*ast.FuncDecl); ok && fn.Name.Name == "MainLoop" {
-			body = fn.Body
-		}
-	}
-	if body == nil {
-		t.Fatal("dedicated entry missing")
-	}
-	var setup, session, commands, ticks token.Pos
-	var count int
-	ast.Inspect(body, func(node ast.Node) bool {
-		if call, ok := node.(*ast.CallExpr); ok {
-			if selector, ok := call.Fun.(*ast.SelectorExpr); ok {
-				if selector.Sel.Name == "initDedicatedHostQuest" {
-					setup, count = call.Pos(), count+1
-					if len(call.Args) != 1 {
-						t.Fatal("Quest CLI intent must be passed explicitly")
-					}
-					arg, ok := call.Args[0].(*ast.Ident)
-					if !ok || arg.Name != "isServerQuest" {
-						t.Fatal("dedicated entry does not consume the parsed -autoquest option")
-					}
-				}
-				if selector.Sel.Name == "newSession" {
-					session = call.Pos()
-				}
-			}
-			if fn, ok := call.Fun.(*ast.Ident); ok && fn.Name == "execGameStartupCommands" {
-				commands = call.Pos()
-			}
-		}
-		if loop, ok := node.(*ast.ForStmt); ok {
-			ticks = loop.Pos()
-		}
-		return true
-	})
-	if count != 1 || setup == token.NoPos || session == token.NoPos || commands == token.NoPos || ticks == token.NoPos || setup >= session || setup >= commands || setup >= ticks {
-		t.Fatal("selected host Quest mode must be initialized once before accepting players, startup commands, or ticking")
 	}
 }

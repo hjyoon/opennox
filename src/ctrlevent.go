@@ -566,39 +566,42 @@ func (c *CtrlEventHandler) dispatchLocalControls_42DE76() {
 				clientPlaySoundSpecial(sound.SoundShellClick, 100)
 			}
 			event.Active = false
-		case player.CCAutoSave:
-			if noxflags.HasGame(noxflags.GameModeCoop) {
-				if legacy.CanStartCoopSaveLoad_4DCCB0() != 0 {
-					clientPlaySoundSpecial(sound.SoundShellClick, 100)
-					SaveCoop(common.SaveAuto)
-				} else {
-					clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
-				}
-			}
-			event.Active = false
-		case player.CCAutoLoad:
-			if noxflags.HasGame(noxflags.GameModeCoop) {
-				if legacy.CanStartCoopSaveLoad_4DCCB0() != 0 {
-					clientPlaySoundSpecial(sound.SoundShellClick, 100)
-					setCoopPaused_413A00(1)
-					message := strMan.GetStringInFile("GUIQuit.c:ReallyLoadMessage", "Ctrlevnt.c")
-					title := strMan.GetStringInFile("SelChar.c:LoadLabel", "Ctrlevnt.c")
-					NewDialogWindow(nil, title, message, gui.DialogYesButton|gui.DialogNoButton|gui.DialogCloseOnResponse, func() {
-						setCoopPaused_413A00(0)
-						clientLoadCoopGame(common.SaveAuto)
-					}, func() {
-						setCoopPaused_413A00(0)
-					})
-				} else {
-					clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
-				}
-			}
+		case player.CCAutoSave, player.CCAutoLoad:
+			handleCoopAutosaveControl_42E282(event.Code)
 			event.Active = false
 		case player.CCScreenShot:
 			makeScreenshot()
 			event.Active = false
 		}
 	}
+}
+
+// handleCoopAutosaveControl_42E282 shares the checks from the GAME.EXE F2 and
+// F4 cases at 0042E282 and 0042E2D2 (PE32 file offsets 0x02E282 and 0x02E2D2).
+func handleCoopAutosaveControl_42E282(code player.CtrlCode) {
+	if !noxflags.HasGame(noxflags.GameModeCoop) {
+		return
+	}
+	if legacy.CanStartCoopSaveLoad_4DCCB0() == 0 {
+		clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
+		return
+	}
+	clientPlaySoundSpecial(sound.SoundShellClick, 100)
+	if code == player.CCAutoSave {
+		SaveCoop(common.SaveAuto)
+		return
+	}
+	setCoopPaused_413A00(1)
+	message := strMan.GetStringInFile("GUIQuit.c:ReallyLoadMessage", "Ctrlevnt.c")
+	title := strMan.GetStringInFile("SelChar.c:LoadLabel", "Ctrlevnt.c")
+	NewDialogWindow(nil, title, message, gui.DialogYesButton|gui.DialogNoButton|gui.DialogCloseOnResponse, func() {
+		// 0042E600 resumes the current game before loading the autosave.
+		setCoopPaused_413A00(0)
+		clientLoadCoopGame(common.SaveAuto)
+	}, func() {
+		// 0042E620 resumes the current game when the user cancels.
+		setCoopPaused_413A00(0)
+	})
 }
 
 func clientToggleRank() {

@@ -157,7 +157,7 @@ func (a *abilityHarpoon) Update(bolt *server.Object) {
 			bolt.HorizontalVelocity = towardTarget.Normalize().Mul(bolt.MovementSpeed)
 		}
 	}
-	distance := nox_xxx_calcDistance_4E6C00(bolt, owner)
+	distance := distanceBetweenObjects_4E6C00(bolt, owner)
 	if target := update.HarpoonTarget; target != nil {
 		if distance > a.maxTetherDistance {
 			a.breakForOwner(owner, true)

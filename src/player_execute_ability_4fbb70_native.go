@@ -168,7 +168,7 @@ func (a *serverAbilities) playerExecuteAbility4FBB70(unit *server.Object, abilit
 		storeExecHead: func(exec *server.ExecAbilityClass) {
 			a.s.Abils.SetExecHead(exec)
 		},
-		invoke: a.nox_xxx_playerInvokeAbility_4FBAF0,
+		invoke: a.invokeWarriorAbility_4FBAF0,
 		loadSound: func(ability server.Ability, slot int32) int32 {
 			return int32(a.sound(ability, int(slot)))
 		},

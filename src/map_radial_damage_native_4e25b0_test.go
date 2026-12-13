@@ -79,11 +79,11 @@ func TestMapRadialDamageNative4E25B0RealMapTraceAndCallback(t *testing.T) {
 					t.Cleanup(s.Walls.Free)
 					s.Map.Init()
 					t.Cleanup(s.Map.Free)
-					old, oldGet, oldFlag := noxServer, legacy.GetServer, doDamageWalls
+					old, oldGet, oldFlag := noxServer, legacy.GetServer, wallDamageEnabled_5B8198
 					noxServer = s
 					legacy.GetServer = func() legacy.Server { return s }
-					doDamageWalls = false
-					t.Cleanup(func() { noxServer = old; legacy.GetServer = oldGet; doDamageWalls = oldFlag })
+					wallDamageEnabled_5B8198 = false
+					t.Cleanup(func() { noxServer = old; legacy.GetServer = oldGet; wallDamageEnabled_5B8198 = oldFlag })
 					source := s.Objs.NewObject(&server.ObjectType{})
 					source.WorldPosition = scenario.center
 					callback := radialdamage.RadialDamageCapturePointer4E25B0(shift)
@@ -121,8 +121,8 @@ func TestMapRadialDamageNative4E25B0RealMapTraceAndCallback(t *testing.T) {
 					if shift && mode != "value" {
 						wantCount = 1
 					}
-					if count != wantCount || damage != want || typ != 7 || gotSource != source || weapon != nil || (target != targets[0] && target != targets[1]) || !doDamageWalls {
-						t.Fatalf("actual map/trace/C callback = count%d damage%d type%d target%p source%p weapon%p flag%t", count, damage, typ, target, gotSource, weapon, doDamageWalls)
+					if count != wantCount || damage != want || typ != 7 || gotSource != source || weapon != nil || (target != targets[0] && target != targets[1]) || !wallDamageEnabled_5B8198 {
+						t.Fatalf("actual map/trace/C callback = count%d damage%d type%d target%p source%p weapon%p flag%t", count, damage, typ, target, gotSource, weapon, wallDamageEnabled_5B8198)
 					}
 					if shift && source.WorldPosition != (types.Ptf(500, 500)) {
 						t.Fatal("actual C callback did not mutate center")

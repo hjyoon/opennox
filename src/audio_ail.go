@@ -250,7 +250,8 @@ func applyAudioVoiceMix_43F060(voicePtr unsafe.Pointer) int {
 	return 0
 }
 
-func nox_xxx_parseSoundSetBin_424170(path string) error {
+// GAME.EXE VA 0x424170, PE32 file offset 0x024170.
+func loadSoundSet_424170(path string) error {
 	if legacy.Nox_xxx_parseSoundSetBin_424170(path) == 0 {
 		return fmt.Errorf("failed to load sounds")
 	}

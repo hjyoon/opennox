@@ -135,7 +135,7 @@ func (c *Client) DrawMonster(viewport *noxrender.Viewport, drawable *client.Draw
 		c.r.Data().SetColorization_434600(0)
 	}
 	var monsterTeam *server.Team
-	if teamLink := nox_xxx_objGetTeamByNetCode_418C80(int(drawable.NetCode32)); teamLink != nil {
+	if teamLink := teamMembershipByNetCode_418C80(int(drawable.NetCode32)); teamLink != nil {
 		monsterTeam = c.Server.Teams.ByID(teamLink.ID)
 	}
 	c.DrawObjectName(viewport, drawable, monsterTeam, "")

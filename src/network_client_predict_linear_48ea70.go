@@ -62,7 +62,7 @@ func handleClientPredictLinearNative48EA70(data []byte, hooks clientPredictLinea
 	// creating this short-lived predicted drawable.
 	dr := hooks.create(
 		int(state.TypeID),
-		nox_xxx_netClearHighBit_578B30(state.Code),
+		netCodeWithoutHighBit_578B30(state.Code),
 		state.Pos.X,
 		state.Pos.Y,
 	)

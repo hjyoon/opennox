@@ -73,8 +73,9 @@ func (c *Client) keyBindingsCheckActive() int {
 	return 1
 }
 
-func nox_xxx_pointInRect_4281F0(p image.Point, r image.Rectangle) bool {
-	return p.In(r)
+// GAME.EXE VA 0x4281F0, PE32 file offset 0x0281F0.
+func pointInRect_4281F0(point image.Point, bounds image.Rectangle) bool {
+	return point.In(bounds)
 }
 
 func setWindowText_46AEE0(window *gui.Window, text string) {

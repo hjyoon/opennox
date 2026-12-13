@@ -14,6 +14,9 @@ import (
 // GAME.EXE 0046063E records the input tick used by the targeting icons at 0045F91B.
 const spellTargetInversionTickOffset_6D4928 = 1049492
 
+// GAME.EXE tests the queued spell at VA 0x6D4300 and PE32 file offset 0x05D9C0.
+const PendingQuickbarSpellOffset_6D4300 = 0x6D4300 - 0x5D4594
+
 func storeLastQuickbarButton(index int32) {
 	*memmap.PtrUint32(0x587000, 133484) = uint32(index)
 	*memmap.PtrUint32(0x5D4594, 1049540) = gameFrame()
@@ -53,10 +56,10 @@ func sendQuickbarSpells(ids unsafe.Pointer, count int32, flag byte) int32 {
 }
 
 func Nox_xxx_guiSpellTargetClickCheckSend_45DBB0() {
-	p := memmap.PtrUint32(0x5D4594, 1047916)
-	if *p != 0 {
-		sendQuickbarSpells(unsafe.Pointer(p), 1, memmap.Uint8(0x5D4594, 1047924))
-		*p = 0
+	pendingSpell := memmap.PtrUint32(0x5D4594, PendingQuickbarSpellOffset_6D4300)
+	if *pendingSpell != 0 {
+		sendQuickbarSpells(unsafe.Pointer(pendingSpell), 1, memmap.Uint8(0x5D4594, 1047924))
+		*pendingSpell = 0
 	}
 }
 
@@ -141,7 +144,7 @@ func Nox_client_buildTrap_45E040() {
 	*memmap.PtrUint8(0x5D4594, 1049488) = 0
 	spells[count] = trapSpell
 	sendQuickbarSpells(unsafe.Pointer(&spells[0]), int32(count+1), memmap.Uint8(0x5D4594, 1047924))
-	*memmap.PtrUint32(0x5D4594, 1047916) = 0
+	*memmap.PtrUint32(0x5D4594, PendingQuickbarSpellOffset_6D4300) = 0
 	*memmap.PtrUint32(0x5D4594, 1049480) = 0
 }
 

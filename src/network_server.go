@@ -245,7 +245,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		}
 		// team message
 		netcode := int(msg.NetCode)
-		tm := nox_xxx_objGetTeamByNetCode_418C80(netcode)
+		tm := teamMembershipByNetCode_418C80(netcode)
 		if tm == nil || !tm.Has() {
 			return msz, true
 		}
@@ -308,7 +308,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			return 0, false
 		}
 		wtext = wtext[:2*sz]
-		nox_xxx_serverHandleClientConsole_443E90(pl, data[1], alloc.GoString16B(wtext))
+		handleRemoteConsoleCommand_443E90(pl, data[1], alloc.GoString16B(wtext))
 		return 5 + 2*sz, true
 	case netmsg.MSG_IMPORTANT_ACK:
 		if len(data) < 5 {
@@ -361,7 +361,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 				return 10, true
 			}
 			if !noxflags.HasGame(noxflags.GameModeChat) {
-				pos := s.nox_xxx_mapFindPlayerStart_4F7AB0(u2)
+				pos := s.findPlayerStartPosition_4F7AB0(u2)
 				asObjectS(u2).SetPos(pos)
 			}
 			ti := server.TeamID(binary.LittleEndian.Uint32(data[2:]))

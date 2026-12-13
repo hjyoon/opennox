@@ -113,9 +113,9 @@ func TestManaBombPublicCNativeComposition530F90(t *testing.T) {
 	t.Cleanup(handles.Release)
 	s := NewServer(nil, nil, strman.New())
 	t.Cleanup(s.Close)
-	oldServer, oldGet, oldWalls := noxServer, legacy.GetServer, doDamageWalls
+	oldServer, oldGet, oldWalls := noxServer, legacy.GetServer, wallDamageEnabled_5B8198
 	noxServer, legacy.GetServer = s, func() legacy.Server { return s }
-	t.Cleanup(func() { noxServer, legacy.GetServer, doDamageWalls = oldServer, oldGet, oldWalls })
+	t.Cleanup(func() { noxServer, legacy.GetServer, wallDamageEnabled_5B8198 = oldServer, oldGet, oldWalls })
 	oldFlags, oldEngine := noxflags.GetGame(), noxflags.GetEngine()
 	noxflags.UnsetGame(oldFlags)
 	noxflags.UnsetEngine(noxflags.EngineGodMode)

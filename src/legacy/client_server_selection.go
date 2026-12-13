@@ -223,8 +223,8 @@ func SetLobbyRefreshDeadline_69B570(deadline uint64)      { lobbyRefreshDeadline
 func SetLobbyJoinError_69B36C(code int)                   { lobbyJoinError_69B36C = uint32(code) }
 
 // The original join state word lives at 0x69B368.
-func ClientJoinState_43AF80() int         { return int(int32(clientUIWords.network_state)) }
-func SetClientJoinState_43AF90(state int) { clientUIWords.network_state = uint32(state) }
+func ClientJoinState_43AF80() int         { return int(int32(clientUIWords.lobbyJoinState_69B368)) }
+func SetClientJoinState_43AF90(state int) { clientUIWords.lobbyJoinState_69B368 = uint32(state) }
 
 // ClientHostProfile_431770 returns the packed profile at GAME.EXE 00699698.
 // The pointer accessor is at PE32 file offset 0x031770.

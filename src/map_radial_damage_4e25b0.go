@@ -11,8 +11,8 @@ import (
 // MapDamageUnitsAroundNative4E25B0 is the pointer-preserving C/Go engine entry.
 func (s *Server) MapDamageUnitsAroundNative4E25B0(center *types.Pointf, outer, inner float32, damage int32, typ object.DamageType, source, excluded *server.Object) {
 	server.MapRadialDamageRaw4E25B0(center, outer, inner, damage, typ, source, excluded, server.MapRadialDamageRuntime4E25B0{
-		DamageSource:      func() bool { return doDamageWalls },
-		ResetDamageSource: func() { doDamageWalls = true },
+		DamageSource:      func() bool { return wallDamageEnabled_5B8198 },
+		ResetDamageSource: func() { wallDamageEnabled_5B8198 = true },
 		EachInRect: func(rect *types.Rectf, context *server.MapRadialDamageContext4E25B0, callback func(*server.Object, *server.MapRadialDamageContext4E25B0)) {
 			s.Map.EachObjInRect(*rect, func(target *server.Object) bool {
 				callback(target, context)

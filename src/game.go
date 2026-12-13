@@ -1059,7 +1059,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.Nox_xxx_guiSummonCreatureLoad_4C1D80() == 0 {
 		return errors.New("nox_xxx_guiSummonCreatureLoad_4C1D80 failed")
 	}
-	if nox_xxx_wndLoadQuitMenu_445790() == 0 {
+	if loadEscapeMenu_445790() == 0 {
 		return errors.New("nox_xxx_wndLoadQuitMenu_445790 failed")
 	}
 	if legacy.CreateDisconnectWindows_4AB260() == 0 {
@@ -1088,7 +1088,8 @@ func nox_game_guiInit_473680() error {
 	return nil
 }
 
-func (s *Server) nox_xxx_mapFindPlayerStart_4F7AB0(playerUnit *server.Object) types.Pointf {
+// GAME.EXE VA 0x4F7AB0, PE32 file offset 0x0F7AB0.
+func (s *Server) findPlayerStartPosition_4F7AB0(playerUnit *server.Object) types.Pointf {
 	return s.Server.MapFindPlayerStart4F7AB0(playerUnit)
 }
 
@@ -1215,7 +1216,7 @@ func (s *Server) loadSelectedServerMap_4D1943() error {
 func (s *Server) respawnPlayersForMap_4D1A9A() {
 	for playerUnit := s.Players.FirstUnit(); playerUnit != nil; playerUnit = s.NextPlayerUnit4DA7F0(playerUnit) {
 		s.PlayerRespawnStateReset4EF660(playerUnit)
-		spawnPosition := s.nox_xxx_mapFindPlayerStart_4F7AB0(playerUnit)
+		spawnPosition := s.findPlayerStartPosition_4F7AB0(playerUnit)
 		if noxflags.HasGame(noxflags.GameModeChat) && s.Teams.Count() != 0 &&
 			!noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) && !noxflags.HasGame(noxflags.GameClanLadder) {
 			if team := playerUnit.Team(); team != nil && team.ChatSpawnFlag != nil {
@@ -1422,18 +1423,21 @@ func (s *Server) clearPlayerMapReadyStatus_417160() {
 	}
 }
 
-func nox_xxx_calcDistance_4E6C00(obj1, obj2 server.Obj) float32 {
-	return legacy.ObjectDistance_4E6C00(server.ToObject(obj1), server.ToObject(obj2))
+// GAME.EXE VA 0x4E6C00, PE32 file offset 0x0E6C00.
+func distanceBetweenObjects_4E6C00(first, second server.Obj) float32 {
+	return legacy.ObjectDistance_4E6C00(server.ToObject(first), server.ToObject(second))
 }
 
-var doDamageWalls = true
+// GAME.EXE VA 0x5B8198, PE32 file offset 0x1B8198.
+var wallDamageEnabled_5B8198 = true
 
-func nox_xxx_gameSetWallsDamage_4E25A0(enabled int) {
-	doDamageWalls = enabled != 0
+// GAME.EXE VA 0x4E25A0, PE32 file offset 0x0E25A0.
+func setWallDamageEnabled_4E25A0(enabled int) {
+	wallDamageEnabled_5B8198 = enabled != 0
 }
 
 func (s *Server) Nox_xxx_mapDamageUnitsAround(center types.Pointf, outerRadius, innerRadius float32, damage int, damageType object.DamageType, source *server.Object, excluded server.Obj, damageWalls bool) {
-	doDamageWalls = damageWalls
+	wallDamageEnabled_5B8198 = damageWalls
 	s.MapDamageUnitsAroundNative4E25B0(&center, outerRadius, innerRadius, int32(damage), damageType, source, server.ToObject(excluded))
 }
 

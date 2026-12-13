@@ -97,7 +97,7 @@ func updatePlayer_4F8100(unit *server.Object) {
 		s.PlayerSpell(unit) // (manual?) spell casting
 		update.SpellCastStartFrame = 0
 	}
-	s.nox_xxx_playerInventory_4F8420(unit)
+	s.enforcePlayerCarryCapacity_4F8420(unit)
 	if runMovement, movedThisTick, processControls := s.updatePlayerActionState_4F8100(unit); processControls {
 		s.processPlayerControls_4F8100(unit, runMovement, movedThisTick)
 	}
@@ -631,8 +631,9 @@ func recordPlayerAttribution_4E7540(source, target server.Obj) {
 	legacy.RecordPlayerAttribution_4E7540(server.ToObject(source), server.ToObject(target))
 }
 
-func (s *Server) nox_xxx_playerInventory_4F8420(u *server.Object) {
-	s.PlayerInventoryStrength4F8420(u, server.PlayerInventoryStrengthRuntime4F8420{
+// GAME.EXE VA 0x4F8420, PE32 file offset 0x0F8420.
+func (s *Server) enforcePlayerCarryCapacity_4F8420(unit *server.Object) {
+	s.PlayerInventoryStrength4F8420(unit, server.PlayerInventoryStrengthRuntime4F8420{
 		ForceDrop: func(owner, item *server.Object) int32 {
 			return int32(legacy.Nox_xxx_invForceDropItem_4ED930(owner, item))
 		},
@@ -890,7 +891,7 @@ func updatePlayerObserver_4E62F0(playerUnit *server.Object) {
 			legacy.LeaveObserverMode_4E6AA0(observer)
 			playerCameraUnlock_4E6040(unit.SObj())
 			if !noxflags.HasGame(noxflags.GameModeQuest) {
-				spawnPos := s.nox_xxx_mapFindPlayerStart_4F7AB0(observer.PlayerUnit)
+				spawnPos := s.findPlayerStartPosition_4F7AB0(observer.PlayerUnit)
 				asObjectS(observer.PlayerUnit).SetPos(spawnPos)
 			}
 			control.Active = false

@@ -50,8 +50,9 @@ func clearInputSlotFrames_416190() {
 	keybindEventFrames = make(map[keybind.Event]uint32)
 }
 
-func nox_xxx_guiSpellTest_45D9C0() bool {
-	return memmap.Uint32(0x5D4594, 1047916) != 0
+// GAME.EXE VA 0x45D9C0, PE32 file offset 0x05D9C0.
+func hasPendingQuickbarCast_45D9C0() bool {
+	return memmap.Uint32(0x5D4594, legacy.PendingQuickbarSpellOffset_6D4300) != 0
 }
 
 func legacyInputSlotElapsed_4160F0(slot byte, frames uint32) bool {
@@ -86,7 +87,8 @@ var keybindTitles struct {
 	byTitle map[string]keybind.Key
 }
 
-func nox_xxx_keybind_nameByTitle_42E960(title string) keybind.Key {
+// GAME.EXE VA 0x42E960, PE32 file offset 0x02E960.
+func keyByLocalizedTitle_42E960(title string) keybind.Key {
 	keybindTitles.Lock()
 	defer keybindTitles.Unlock()
 	if keybindTitles.byTitle == nil {
@@ -98,7 +100,8 @@ func nox_xxx_keybind_nameByTitle_42E960(title string) keybind.Key {
 	return keybindTitles.byTitle[title]
 }
 
-func nox_xxx_bindevent_bindNameByTitle_42EA40(title string) *keybind.BindEvent {
+// GAME.EXE VA 0x42EA40, PE32 file offset 0x02EA40.
+func bindingEventByLocalizedTitle_42EA40(title string) *keybind.BindEvent {
 	return keyBinding.EventByTitle(title)
 }
 
@@ -154,11 +157,11 @@ func refreshInputBindingLists(scrollOwner, actionLabels, primaryKeys, secondaryK
 func (c *Client) checkClientInactivityTimeout_4308A0() {
 	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) && c.Inp.SeqDelay() > 2700 {
 		if !noxflags.HasGame(noxflags.GameHost) {
-			nox_xxx_netServerCmd_440950(0, alloc.GoString16((*uint16)(memmap.PtrOff(0x587000, 80784))))
+			sendServerConsoleCommand_440950(0, alloc.GoString16((*uint16)(memmap.PtrOff(0x587000, 80784))))
 			return
 		}
 		if p := getCurPlayer(); p != nil {
-			nox_xxx_serverHandleClientConsole_443E90(p, 0, alloc.GoString16((*uint16)(memmap.PtrOff(0x587000, 80792))))
+			handleRemoteConsoleCommand_443E90(p, 0, alloc.GoString16((*uint16)(memmap.PtrOff(0x587000, 80792))))
 		}
 	}
 }
@@ -284,7 +287,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 	if legacy.Nox_xxx_playerAnimCheck_4372B0() != 0 {
 		return
 	}
-	if nox_xxx_checkGameFlagPause_413A50() {
+	if isGamePaused_413A50() {
 		return
 	}
 	if inGameHUDHidden_477600() != 0 {
@@ -304,7 +307,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 	}
 	completedLeftTap := false
 	if pointerInWorld && mouseStates[input.NOX_MOUSE_LEFT] == int(input.NOX_MOUSE_LEFT_DOWN) &&
-		c.ClientPlayerUnit() != nil && c.dragndropGetItem() == nil {
+		c.ClientPlayerUnit() != nil && c.draggedInventoryItem() == nil {
 		completedLeftTap = c.Inp.CompleteWorldLeftTap()
 	}
 	// A press and its pointer movement can arrive in the same input batch.
@@ -364,7 +367,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 		deltaX := cameraCenter.X - targetPosition.X
 		deltaY := cameraCenter.Y - targetPosition.Y
 		distanceSquared := deltaX*deltaX + deltaY*deltaY
-		if !target.Class().Has(object.ClassPickup) || c.dragndropGetItem() != nil {
+		if !target.Class().Has(object.ClassPickup) || c.draggedInventoryItem() != nil {
 			if distanceSquared < worldCursorNPCInteractionRange_46C068*worldCursorNPCInteractionRange_46C068 {
 				if localPlayer := getCurPlayer(); localPlayer != nil {
 					if localPlayer.StatusFlags&worldCursorNPCBlockedStatus_46C07F == 0 && legacy.ShopWindowActive_478030() == 0 {

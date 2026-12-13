@@ -24,7 +24,7 @@ func dispelMissile_52BC90(missile *server.Object) {
 	case s.Types.MagicID():
 		obj.Delete()
 	case s.Types.DeathBallID():
-		nox_xxx_deathBallCreateFragments_52BD30(missile)
+		spawnDeathBallFragments_52BD30(missile)
 		obj.Delete()
 	default:
 		missile.CallCollide(0, 0)

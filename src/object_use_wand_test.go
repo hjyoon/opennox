@@ -23,7 +23,7 @@ func TestWandUseConsumeCharge53F290(t *testing.T) {
 }
 
 func TestWandUse53F290AllowsMissingUseData(t *testing.T) {
-	if !nox_xxx_useLesserFireballStaff_53F290(new(server.Object), new(server.Object)) {
+	if !useProjectileWand_53F290(new(server.Object), new(server.Object)) {
 		t.Fatal("missing use data result = false, want true")
 	}
 }

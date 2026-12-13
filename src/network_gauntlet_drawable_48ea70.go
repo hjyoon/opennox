@@ -115,6 +115,6 @@ func (c *Client) handleGauntletPacketNative48EA70(data []byte) (int, bool) {
 		loadString: func(key, source string) string {
 			return c.Strings().GetStringInFile(strman.ID(key), source)
 		},
-		print: nox_xxx_printCentered_445490,
+		print: printCenteredMessage_445490,
 	})
 }

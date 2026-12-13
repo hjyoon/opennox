@@ -358,9 +358,9 @@ func godModeCommandRuntime4EF500(c *console.Console) server.GodModeCommandRuntim
 
 func serverSetGod4EF500(value uint32) {
 	noxServer.GodModeController4EF500(value, server.GodModeControllerRuntime4EF500{
-		AwardScrolls:   nox_xxx_spellAwardAll1_4EFD80,
-		AwardSpells:    nox_xxx_spellAwardAll2_4EFC80,
-		AwardAbilities: nox_xxx_spellAwardAll3_4EFE10,
+		AwardScrolls:   awardAllBeastGuides_4EFD80,
+		AwardSpells:    awardAllSpells_4EFC80,
+		AwardAbilities: awardAllWarriorAbilities_4EFE10,
 	})
 }
 

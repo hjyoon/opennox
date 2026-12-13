@@ -68,7 +68,7 @@ func sub_467470(index C.int, value C.float) C.int {
 
 //export sub_467490
 func sub_467490(value C.int) C.int {
-	clientUIWords.player_gold = uint32(value)
+	clientUIWords.localPlayerGold_6D7C2C = uint32(value)
 	return value
 }
 

@@ -557,8 +557,9 @@ func (obj *Object) CountInventoryWithType(typ int32) int32 {
 	return obj.SObj().CountInventoryWithType(typ)
 }
 
-func nox_xxx_inventoryCountObjects_4E7D30(owner *server.Object, typeInd int32) int32 {
-	return owner.CountInventoryWithType(typeInd)
+// GAME.EXE VA 0x4E7D30, PE32 file offset 0x0E7D30.
+func countInventoryObjectsByType_4E7D30(owner *server.Object, typeIndex int32) int32 {
+	return owner.CountInventoryWithType(typeIndex)
 }
 
 func (obj *Object) Inventory() []*server.Object {
@@ -851,7 +852,7 @@ func (obj *Object) CallUpdate() {
 func (obj *Object) CallXfer(transferContext unsafe.Pointer) error {
 	switch obj.Xfer {
 	case unsafe.Pointer(legacy.Get_nox_xxx_XFerDefault_4F49A0()):
-		return nox_xxx_XFerDefault4F49A0(cryptfile.Global(), obj.SObj(), transferContext)
+		return transferDefaultObject_4F49A0(cryptfile.Global(), obj.SObj(), transferContext)
 	}
 	return obj.SObj().CallXfer(transferContext)
 }

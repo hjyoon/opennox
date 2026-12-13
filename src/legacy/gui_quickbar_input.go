@@ -363,10 +363,11 @@ func localQuickbarPlayerHasFlag(flags uint32) bool {
 }
 
 func queueQuickbarCast(id int32, immediate bool) int32 {
-	if *game2BookU(1047916) != 0 {
+	pendingSpell := game2BookU(PendingQuickbarSpellOffset_6D4300)
+	if *pendingSpell != 0 {
 		return 0
 	}
-	*game2BookU(1047916) = uint32(id)
+	*pendingSpell = uint32(id)
 	*memmap.PtrUint8(0x5D4594, 1047920) = 0
 	MarkLegacyInputSlotFrame_4160D0(5)
 	if !immediate {

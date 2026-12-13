@@ -444,7 +444,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		return fmt.Errorf("cannot find maps: %w", err)
 	}
 	keyBinding = keybind.New(noxClient.Strings())
-	nox_xxx_mapSetDataDefault_416500()
+	resetServerSettingsDefaults_416500()
 	if err := readLegacyConfig_4317B0("nox.cfg", false); err != nil {
 		return fmt.Errorf("failed to load config file: %w", err)
 	}
@@ -484,7 +484,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	if nox_audio_initall(nox_enable_audio) == 0 && nox_enable_audio != 0 {
 		return fmt.Errorf("failed to init audio")
 	}
-	if err := nox_xxx_loadAllBinFiles_415470(); err != nil {
+	if err := loadGameDataFiles_415470(); err != nil {
 		thingsLog.Println(err)
 		return fmt.Errorf("failed to load bin files: %w", err)
 	}
@@ -554,16 +554,17 @@ func nox_exit(exitCode int) {
 	panic(ErrExit(exitCode))
 }
 
-func nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode(w, h, d *int) {
+// GAME.EXE VA 0x43BEB0, PE32 file offset 0x03BEB0.
+func queryGameVideoMode_43BEB0(width, height, depth *int) {
 	mode := noxClient.videoGetGameMode()
-	if w != nil {
-		*w = mode.X
+	if width != nil {
+		*width = mode.X
 	}
-	if h != nil {
-		*h = mode.Y
+	if height != nil {
+		*height = mode.Y
 	}
-	if d != nil {
-		*d = 16
+	if depth != nil {
+		*depth = 16
 	}
 }
 

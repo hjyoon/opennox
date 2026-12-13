@@ -104,7 +104,7 @@ func openShopBuy(point ntype.Point32) {
 	if cell.count == 0 {
 		return
 	}
-	gold, quantity := clientUIWords.player_gold, cell.count
+	gold, quantity := clientUIWords.localPlayerGold_6D7C2C, cell.count
 	if gold < quantity*cell.price {
 		quantity = gold / cell.price
 	}
@@ -178,7 +178,7 @@ func openShopSell(code uint32, price int32) int32 {
 
 func openShopRepair(code, price uint32) {
 	pos := GetClient().GetMousePos()
-	gold := clientUIWords.player_gold
+	gold := clientUIWords.localPlayerGold_6D7C2C
 	if legacyWords.shopRepairDialogActive_6E0910 == 1 {
 		return
 	}

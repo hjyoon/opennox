@@ -13,7 +13,8 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 )
 
-func nox_xxx_wndLoadQuitMenu_445790() int {
+// GAME.EXE VA 0x445790, PE32 file offset 0x045790.
+func loadEscapeMenu_445790() int {
 	win := newWindowFromFile(noxClient.GUI, "QuitMenu.wnd", legacy.EscapeMenuButton)
 	if win == nil {
 		return 0

@@ -38,9 +38,10 @@ func wandUseConsumeCharge53F290(owner, wand *server.Object, data *server.WandUse
 	}
 }
 
-// nox_xxx_useLesserFireballStaff_53F290 restores WandUse without converting
+// useProjectileWand_53F290 restores WandUse without converting
 // the owner, wand, UseData, or newly-created projectile pointers to ABI32.
-func nox_xxx_useLesserFireballStaff_53F290(owner, wand *server.Object) bool {
+// GAME.EXE VA 0x53F290, PE32 file offset 0x13F290.
+func useProjectileWand_53F290(owner, wand *server.Object) bool {
 	data := wand.UseData.AsWand()
 	if data == nil {
 		return true
@@ -74,9 +75,10 @@ func nox_xxx_useLesserFireballStaff_53F290(owner, wand *server.Object) bool {
 	return true
 }
 
-// nox_xxx_useWandCastSpell_53F4F0 restores WandCastUse with a native
+// castSpellFromWand_53F4F0 restores WandCastUse with a native
 // SpellAcceptArg. In particular, CursorTarget remains a full-width Object pointer.
-func nox_xxx_useWandCastSpell_53F4F0(owner, wand *server.Object) bool {
+// GAME.EXE VA 0x53F4F0, PE32 file offset 0x13F4F0.
+func castSpellFromWand_53F4F0(owner, wand *server.Object) bool {
 	data := wand.UseData.AsWand()
 	s := noxServer
 	if data.MaxCharge != 0 && data.Charge == 0 {
@@ -106,9 +108,10 @@ func nox_xxx_useWandCastSpell_53F4F0(owner, wand *server.Object) bool {
 	return true
 }
 
-// nox_xxx_useFireWand_53F670 restores FireWandUse. Its particle bridge only
+// useFireWand_53F670 restores FireWandUse. Its particle bridge only
 // carries primitive values; neither object pointer enters the legacy body.
-func nox_xxx_useFireWand_53F670(owner, wand *server.Object) bool {
+// GAME.EXE VA 0x53F670, PE32 file offset 0x13F670.
+func useFireWand_53F670(owner, wand *server.Object) bool {
 	s := noxServer
 	direction := owner.FacingDirection.Vec()
 	position := owner.WorldPosition.Add(direction.Mul(owner.Shape.Circle.Radius * 1.5))

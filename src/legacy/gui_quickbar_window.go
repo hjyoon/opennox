@@ -333,7 +333,7 @@ func updateQuickbarBounds(x, y int32) {
 }
 
 func createQuickbarWindows() bool {
-	*memmap.PtrUint32(0x5D4594, 1047916) = 0
+	*memmap.PtrUint32(0x5D4594, PendingQuickbarSpellOffset_6D4300) = 0
 	*memmap.PtrUint8(0x5D4594, 1047920) = 0
 	ClearLegacyInputSlotFrame_416170(5)
 	*memmap.PtrUint32(0x5D4594, 1047924) = 0

@@ -214,11 +214,11 @@ func handleGameExPacket_10002680(conn net.PacketConn, packet []byte, from netip.
 		}
 	case 5:
 		if legacy.GameExFlags_98085A()&legacy.GameExExtensionMessages != 0 {
-			nox_xxx_printCentered_445490(alloc.GoStringS(payload))
+			printCenteredMessage_445490(alloc.GoStringS(payload))
 			clientPlaySoundSpecial(sound.SoundManaClick, 100)
 		}
 	case 7:
-		nox_xxx_printCentered_445490(alloc.GoStringS(payload))
+		printCenteredMessage_445490(alloc.GoStringS(payload))
 		clientPlaySoundSpecial(sound.SoundManaClick, 100)
 	case 8:
 		if noxflags.HasGame(noxflags.GameHost) && legacy.GameExFlags_98085A()&legacy.GameExExtensionMessages != 0 {
@@ -324,7 +324,7 @@ func gameexOnKeyboardPress(key keybind.Key) {
 	}
 	if key == keybind.KeyF8 { // TODO: should be configurable, or actually just set defaults and remove this window
 		if !noxflags.HasGame(noxflags.GameHost) {
-			nox_xxx_printCentered_445490("only server can change these options")
+			printCenteredMessage_445490("only server can change these options")
 			clientPlaySoundSpecial(sound.SoundPermanentFizzle, 100)
 			return
 		}

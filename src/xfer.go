@@ -45,14 +45,16 @@ func writeMapObjectAndInventory_51DF90(mapFile *cryptfile.CryptFile, savedObject
 	return 1
 }
 
-func nox_xxx_XFerDefault4F49A0(cf *cryptfile.CryptFile, object *server.Object, _ unsafe.Pointer) error {
-	if legacy.Nox_xxx_XFerDefaultNative4F49A0(cf, object) == 0 {
+// GAME.EXE VA 0x4F49A0, PE32 file offset 0x0F49A0.
+func transferDefaultObject_4F49A0(file *cryptfile.CryptFile, mapObject *server.Object, _ unsafe.Pointer) error {
+	if legacy.Nox_xxx_XFerDefaultNative4F49A0(file, mapObject) == 0 {
 		return errors.New("default xfer failed")
 	}
 	return nil
 }
 
-func nox_xxx_XFer_ReadShopItem_52A840(itemRecord unsafe.Pointer, recordVersion int) {
+// GAME.EXE VA 0x52A840, PE32 file offset 0x12A840.
+func readShopItem_52A840(itemRecord unsafe.Pointer, recordVersion int) {
 	s := noxServer
 	cf := cryptfile.Global()
 	if recordVersion < 50 {
@@ -101,7 +103,8 @@ func nox_xxx_XFer_ReadShopItem_52A840(itemRecord unsafe.Pointer, recordVersion i
 	*(*unsafe.Pointer)(unsafe.Add(itemRecord, shopItemModifiersOffset52A840+12)) = modifiers[3].C()
 }
 
-func nox_xxx_XFer_WriteShopItem_52A5F0(itemRecord unsafe.Pointer) {
+// GAME.EXE VA 0x52A5F0, PE32 file offset 0x12A5F0.
+func writeShopItem_52A5F0(itemRecord unsafe.Pointer) {
 	cf := cryptfile.Global()
 	cf.WriteU8(*(*uint8)(unsafe.Add(itemRecord, shopItemCountOffset52A840)))
 	itemType := noxServer.Types.ByInd(int(*(*int32)(unsafe.Add(itemRecord, shopItemTypeIndexOffset52A840))))

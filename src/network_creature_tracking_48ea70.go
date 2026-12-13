@@ -55,10 +55,10 @@ func decodeCreatureAcquireState48EA70(data []byte) (creatureAcquireState48EA70, 
 	return creatureAcquireState48EA70{
 		creatureReference48EA70: creatureReference48EA70{
 			RawCode:        rawCode,
-			NormalizedCode: nox_xxx_netClearHighBit_578B30(rawCode),
-			TypeID:         nox_xxx_netClearHighBit_578B30(rawType),
+			NormalizedCode: netCodeWithoutHighBit_578B30(rawCode),
+			TypeID:         netCodeWithoutHighBit_578B30(rawType),
 		},
-		Silent: nox_xxx_netTestHighBit_578B70(rawType),
+		Silent: netCodeHasHighBit_578B70(rawType),
 	}, true
 }
 
@@ -69,7 +69,7 @@ func decodeCreatureReference48EA70(data []byte, size int) (creatureReference48EA
 	rawCode := binary.LittleEndian.Uint16(data[1:3])
 	state := creatureReference48EA70{
 		RawCode:        rawCode,
-		NormalizedCode: nox_xxx_netClearHighBit_578B30(rawCode),
+		NormalizedCode: netCodeWithoutHighBit_578B30(rawCode),
 	}
 	if size >= 5 {
 		state.TypeID = binary.LittleEndian.Uint16(data[3:5])
@@ -90,7 +90,7 @@ func decodeInterestingIDState48EA70(data []byte) (interestingIDState48EA70, bool
 }
 
 func lookupCreatureDrawableNative48EA70(ref creatureReference48EA70, hooks creatureTrackingHooks48EA70) *client.Drawable {
-	if nox_xxx_netTestHighBit_578B70(ref.RawCode) {
+	if netCodeHasHighBit_578B70(ref.RawCode) {
 		return hooks.byStatic(ref.NormalizedCode)
 	}
 	return hooks.byDynamic(ref.NormalizedCode)
@@ -124,7 +124,7 @@ func handleCreatureLose_491800(data []byte, hooks creatureTrackingHooks48EA70) i
 	if !hooks.connected() {
 		return creatureLosePacketSize48EA70
 	}
-	hooks.summonLose(state.NormalizedCode, nox_xxx_netTestHighBit_578B70(state.RawCode))
+	hooks.summonLose(state.NormalizedCode, netCodeHasHighBit_578B70(state.RawCode))
 	hooks.monitorRemove(state.NormalizedCode) // GAME.EXE 0049182F clears the code before unregistering it.
 	// GAME.EXE clears the high bit in the packet before this lookup, so lose
 	// notifications always address the dynamic drawable namespace.

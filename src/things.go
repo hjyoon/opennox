@@ -59,8 +59,9 @@ func closeThings() {
 	noxLoadedThings = nil
 }
 
-func nox_xxx_loadAllBinFiles_415470() error {
-	if err := nox_xxx_parseSoundSetBin_424170("soundset.bin"); err != nil {
+// GAME.EXE VA 0x415470, PE32 file offset 0x015470.
+func loadGameDataFiles_415470() error {
+	if err := loadSoundSet_424170("soundset.bin"); err != nil {
 		return err
 	}
 	buf, freeBuf := alloc.Make([]byte{}, 256*1024)

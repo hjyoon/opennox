@@ -103,7 +103,7 @@ func drawInventoryAlternateWeapon(win *gui.Window) int {
 func drawInventoryTray(x, y int32) int32 {
 	render := GetClient().R2()
 	drawInventoryImage(render, inventoryImageSpecialTray, x, y)
-	gold := strconv.Itoa(int(int32(clientUIWords.player_gold)))
+	gold := strconv.Itoa(int(int32(clientUIWords.localPlayerGold_6D7C2C)))
 	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.yellow))
 	font := render.GetFonts().AsFont(inventorySmallFont_6D8068)
 	width := int32(render.GetStringSizeWrapped(font, gold, 0).X)

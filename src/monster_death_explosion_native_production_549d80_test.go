@@ -120,15 +120,15 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 	}
 	s := NewServer(nil, nil, strman.New())
 	t.Cleanup(s.Close)
-	oldServer, oldGet, oldFlags, oldWallDamage := noxServer, legacy.GetServer, noxflags.GetGame(), doDamageWalls
+	oldServer, oldGet, oldFlags, oldWallDamage := noxServer, legacy.GetServer, noxflags.GetGame(), wallDamageEnabled_5B8198
 	noxServer, legacy.GetServer = s, func() legacy.Server { return s }
 	noxflags.ResetGame()
 	if coop {
 		noxflags.SetGame(noxflags.GameModeCoop)
 	}
-	doDamageWalls = false
+	wallDamageEnabled_5B8198 = false
 	t.Cleanup(func() {
-		noxServer, legacy.GetServer, doDamageWalls = oldServer, oldGet, oldWallDamage
+		noxServer, legacy.GetServer, wallDamageEnabled_5B8198 = oldServer, oldGet, oldWallDamage
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
 	})
@@ -221,7 +221,7 @@ func TestMonsterDeathExplosionActualCProduction549D80(t *testing.T) {
 		target.MovementForce = types.Pointf{}
 	}
 	target.Damage = radialdamage.RadialDamageCapturePointer4E25B0(live)
-	doDamageWalls = false
+	wallDamageEnabled_5B8198 = false
 	newPos := unit.WorldPosition
 	if live {
 		newPos = types.Ptf(500, 500)

@@ -63,7 +63,8 @@ func tryUseCurePoisonPotion53EF70[O comparable](
 	return true
 }
 
-func nox_xxx_useConsume_53EE10(obj, item *server.Object) bool {
+// GAME.EXE VA 0x53EE10, PE32 file offset 0x13EE10.
+func consumeFood_53EE10(user, item *server.Object) bool {
 	s := noxServer
 	if !item.Class().Has(object.ClassFood) {
 		return true
@@ -71,44 +72,45 @@ func nox_xxx_useConsume_53EE10(obj, item *server.Object) bool {
 	if item.SubClass().AsFood().Has(object.FoodPotion) {
 		return true
 	}
-	if obj.HealthData == nil || item.UseData.Ptr == nil {
+	if user.HealthData == nil || item.UseData.Ptr == nil {
 		return true
 	}
-	if obj.HealthData.Cur >= obj.HealthData.Max {
+	if user.HealthData.Cur >= user.HealthData.Max {
 		return true
 	}
 	use := item.UseDataConsume()
 	dhp := int(use.Value)
-	legacy.AdjustUnitHP_4EE460(obj, dhp)
-	if obj.Class().Has(object.ClassPlayer) {
-		ud := obj.UpdateDataPlayer()
+	legacy.AdjustUnitHP_4EE460(user, dhp)
+	if user.Class().Has(object.ClassPlayer) {
+		ud := user.UpdateDataPlayer()
 		if ud.Player.Info().IsFemale() {
 			if item.SubClass().AsFood().Has(object.FoodSimple) {
-				s.Audio.EventObj(sound.SoundHumanFemaleEatFood, obj, 0, 0)
+				s.Audio.EventObj(sound.SoundHumanFemaleEatFood, user, 0, 0)
 			} else if item.SubClass().AsFood().Has(object.FoodApple) {
-				s.Audio.EventObj(sound.SoundHumanFemaleEatApple, obj, 0, 0)
+				s.Audio.EventObj(sound.SoundHumanFemaleEatApple, user, 0, 0)
 			} else if item.SubClass().AsFood().Has(object.FoodJug) {
-				s.Audio.EventObj(sound.SoundHumanFemaleDrinkJug, obj, 0, 0)
+				s.Audio.EventObj(sound.SoundHumanFemaleDrinkJug, user, 0, 0)
 			}
 		} else {
 			if item.SubClass().AsFood().Has(object.FoodSimple) {
-				s.Audio.EventObj(sound.SoundHumanMaleEatFood, obj, 0, 0)
+				s.Audio.EventObj(sound.SoundHumanMaleEatFood, user, 0, 0)
 			} else if item.SubClass().AsFood().Has(object.FoodApple) {
-				s.Audio.EventObj(sound.SoundHumanMaleEatApple, obj, 0, 0)
+				s.Audio.EventObj(sound.SoundHumanMaleEatApple, user, 0, 0)
 			} else if item.SubClass().AsFood().Has(object.FoodJug) {
-				s.Audio.EventObj(sound.SoundHumanMaleDrinkJug, obj, 0, 0)
+				s.Audio.EventObj(sound.SoundHumanMaleDrinkJug, user, 0, 0)
 			}
 		}
 	} else {
-		s.Audio.EventObj(sound.SoundMonsterEatFood, obj, 0, 0)
+		s.Audio.EventObj(sound.SoundMonsterEatFood, user, 0, 0)
 	}
 	s.DelayedDelete(item)
 	return true
 }
 
-func nox_xxx_useMushroom_53ECE0(obj, item *server.Object) bool {
+// GAME.EXE VA 0x53ECE0, PE32 file offset 0x13ECE0.
+func useMushroom_53ECE0(user, item *server.Object) bool {
 	s := noxServer
-	return useMushroom53ECE0(obj, item, mushroomUseHooks53ECE0[*server.Object, *server.Object]{
+	return useMushroom53ECE0(user, item, mushroomUseHooks53ECE0[*server.Object, *server.Object]{
 		loadPoison: func(owner *server.Object) uint8 {
 			return owner.PoisonLevel
 		},
@@ -129,84 +131,88 @@ func nox_xxx_useMushroom_53ECE0(obj, item *server.Object) bool {
 	})
 }
 
-func nox_xxx_useCiderConfuse_53EF00(obj, item *server.Object) bool {
+// GAME.EXE VA 0x53EF00, PE32 file offset 0x13EF00.
+func drinkConfusingCider_53EF00(user, item *server.Object) bool {
 	s := noxServer
-	if obj == nil || item == nil || obj.HealthData == nil {
+	if user == nil || item == nil || user.HealthData == nil {
 		return true
 	}
-	legacy.Nox_xxx_buffApplyTo_4FF380(obj, server.ENCHANT_CONFUSED, int(s.SecToFrames(5)), 4)
-	s.NetPriMsgToPlayer(obj, "Use.c:CiderConfuse", 0)
-	ok := nox_xxx_useConsume_53EE10(obj, item)
+	legacy.Nox_xxx_buffApplyTo_4FF380(user, server.ENCHANT_CONFUSED, int(s.SecToFrames(5)), 4)
+	s.NetPriMsgToPlayer(user, "Use.c:CiderConfuse", 0)
+	ok := consumeFood_53EE10(user, item)
 	if ok {
 		s.DelayedDelete(item)
 	}
 	return ok
 }
 
-func nox_xxx_useEnchant_53ED60(obj, item *server.Object) bool {
+// GAME.EXE VA 0x53ED60, PE32 file offset 0x13ED60.
+func useEnchantItem_53ED60(user, item *server.Object) bool {
 	s := noxServer
 	if use := item.UseDataEnchant(); use != nil {
 		ench := server.EnchantID(use.Enchant)
 		dur := int(use.Dur)
-		legacy.Nox_xxx_buffApplyTo_4FF380(obj, ench, dur, 5)
+		legacy.Nox_xxx_buffApplyTo_4FF380(user, ench, dur, 5)
 	}
 	s.DelayedDelete(item)
 	return true
 }
 
-func nox_xxx_useCast_53ED90(obj, item *server.Object) bool {
+// GAME.EXE VA 0x53ED90, PE32 file offset 0x13ED90.
+func useSpellCastingItem_53ED90(user, item *server.Object) bool {
 	s := noxServer
 	if use := item.UseDataCast(); use != nil {
 		var pos types.Pointf
-		if obj.Class().Has(object.ClassPlayer) {
-			ud := obj.UpdateDataPlayer()
+		if user.Class().Has(object.ClassPlayer) {
+			ud := user.UpdateDataPlayer()
 			pos = types.Point2f(ud.Player.CursorVec)
 		} else {
-			pos = obj.WorldPosition
+			pos = user.WorldPosition
 		}
 		s.Nox_xxx_spellAccept4FD400(spell.ID(use.Spell), item, item, item, &server.SpellAcceptArg{
-			Obj: obj, Pos: pos,
+			Obj: user, Pos: pos,
 		}, 4)
 	}
 	s.DelayedDelete(item)
 	return true
 }
 
-func nox_xxx_usePotion_53EF70(obj, potion *server.Object) bool {
+// GAME.EXE VA 0x53EF70, PE32 file offset 0x13EF70.
+func drinkPotion_53EF70(user, potion *server.Object) bool {
 	s := noxServer
-	if obj.Class().Has(object.ClassPlayer) && obj.Flags().Has(object.FlagDead) {
+	if user.Class().Has(object.ClassPlayer) && user.Flags().Has(object.FlagDead) {
 		return false
 	}
 	consumed := false
 	use := potion.UseDataPotion()
-	if use != nil && potion.SubClass().AsFood().Has(object.FoodHealthPotion) && obj.HealthData != nil && obj.HealthData.Cur < obj.HealthData.Max {
+	if use != nil && potion.SubClass().AsFood().Has(object.FoodHealthPotion) && user.HealthData != nil && user.HealthData.Cur < user.HealthData.Max {
 		dhp := int(use.Value)
-		if obj.Class().Has(object.ClassPlayer) {
-			ud := obj.UpdateDataPlayer()
+		if user.Class().Has(object.ClassPlayer) {
+			ud := user.UpdateDataPlayer()
 			if mult := s.Players.ClassStatsMult(ud.Player.PlayerClass()); mult != nil {
 				dhp = int(float64(dhp) * float64(mult.Health))
 			}
 		}
-		legacy.AdjustUnitHP_4EE460(obj, dhp)
-		s.Audio.EventObj(sound.SoundRestoreHealth, obj, 0, 0)
+		legacy.AdjustUnitHP_4EE460(user, dhp)
+		s.Audio.EventObj(sound.SoundRestoreHealth, user, 0, 0)
 		consumed = true
 	}
-	if use != nil && potion.SubClass().AsFood().Has(object.FoodManaPotion) && obj.Class().Has(object.ClassPlayer) {
-		ud := obj.UpdateDataPlayer()
+	if use != nil && potion.SubClass().AsFood().Has(object.FoodManaPotion) && user.Class().Has(object.ClassPlayer) {
+		ud := user.UpdateDataPlayer()
 		if ud.ManaCur < ud.ManaMax {
 			dmp := int(use.Value)
 			if mult := s.Players.ClassStatsMult(ud.Player.PlayerClass()); mult != nil {
 				dmp = int(float64(dmp) * float64(mult.Mana))
 			}
-			legacy.Nox_xxx_playerManaAdd_4EEB80(obj, dmp)
-			s.Audio.EventObj(sound.SoundRestoreMana, obj, 0, 0)
+			legacy.Nox_xxx_playerManaAdd_4EEB80(user, dmp)
+			s.Audio.EventObj(sound.SoundRestoreMana, user, 0, 0)
 			consumed = true
 		}
 	}
 	if tryUseCurePoisonPotion53EF70(
-		obj,
+		user,
 		potion.SubClass().AsFood().Has(object.FoodCurePoisonPotion),
-		obj.Class().Has(object.ClassPlayer),
+		user.Class().Has(object.ClassPlayer),
 		curePoisonPotionHooks53EF70[*server.Object]{
 			loadPoison: func(owner *server.Object) uint8 {
 				return owner.PoisonLevel
@@ -236,15 +242,15 @@ func nox_xxx_usePotion_53EF70(obj, potion *server.Object) bool {
 		{object.FoodVampirismPotion, server.ENCHANT_VAMPIRISM},
 	} {
 		if potion.SubClass().AsFood().Has(t.SubClass) {
-			legacy.Nox_xxx_buffApplyTo_4FF380(obj, t.Enchant, int(s.SecToFrames(120)), 3)
+			legacy.Nox_xxx_buffApplyTo_4FF380(user, t.Enchant, int(s.SecToFrames(120)), 3)
 			consumed = true
 		}
 	}
 	if use != nil && potion.SubClass().AsFood().Has(object.FoodShieldPotion) {
 		lvl := int(use.Value)
-		s.Nox_xxx_spellAccept4FD400(spell.SPELL_SHIELD, obj, obj, obj, &server.SpellAcceptArg{
-			Obj: obj,
-			Pos: obj.WorldPosition,
+		s.Nox_xxx_spellAccept4FD400(spell.SPELL_SHIELD, user, user, user, &server.SpellAcceptArg{
+			Obj: user,
+			Pos: user.WorldPosition,
 		}, lvl)
 		consumed = true
 	}

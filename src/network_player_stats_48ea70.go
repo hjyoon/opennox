@@ -38,7 +38,7 @@ func decodePlayerStatsState48EA70(data []byte) (playerStatsState48EA70, bool) {
 	rawCode := binary.LittleEndian.Uint16(data[1:3])
 	return playerStatsState48EA70{
 		RawNetCode: rawCode,
-		NetCode:    nox_xxx_netClearHighBit_578B30(rawCode),
+		NetCode:    netCodeWithoutHighBit_578B30(rawCode),
 		HealthMax:  binary.LittleEndian.Uint16(data[3:5]),
 		ManaMax:    binary.LittleEndian.Uint16(data[5:7]),
 		Capacity:   binary.LittleEndian.Uint16(data[7:9]),

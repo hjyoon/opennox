@@ -45,16 +45,16 @@ func castGlyph_537FA0(spellID spell.ID, _, owner, castingObject *server.Object, 
 			s.DelayedDelete(glyph)
 			return 0
 		}
-		if !nox_xxx_checkSummonedCreaturesLimit_500D70(owner, 5) {
+		if !canSummonCreature_500D70(owner, 5) {
 			s.DelayedDelete(glyph)
 			return 0
 		}
 		pos := s.RandomReachablePointAround(50.0, castingObject.Pos())
 		var bomb *server.Object
 		if owner != nil {
-			bomb = nox_xxx_unitDoSummonAt_5016C0(int32(s.Types.BomberID()), &pos, owner, uint8(owner.FacingDirection))
+			bomb = summonCreatureAt_5016C0(int32(s.Types.BomberID()), &pos, owner, uint8(owner.FacingDirection))
 		} else {
-			bomb = nox_xxx_unitDoSummonAt_5016C0(int32(s.Types.BomberID()), &pos, nil, 0)
+			bomb = summonCreatureAt_5016C0(int32(s.Types.BomberID()), &pos, nil, 0)
 		}
 		if bomb != nil {
 			legacy.PutInventoryItem_4F3070(bomb, glyph, 1)
@@ -304,7 +304,7 @@ func nox_bomberDead_54A150(u *server.Object) int {
 		it.NextFacingDirection = u.FacingDirection
 		triggerGlyph_537C10(it, ud.BombCollideTarget)
 	} else {
-		s.Nox_xxx_mapDamageUnitsAround(u.Pos(), 50.0, 30.0, 10, object.DamageExplosion, u, nil, doDamageWalls)
+		s.Nox_xxx_mapDamageUnitsAround(u.Pos(), 50.0, 30.0, 10, object.DamageExplosion, u, nil, wallDamageEnabled_5B8198)
 		legacy.Nox_xxx_mapPushUnitsAround_52E040(u.Pos(), 50.0, 30.0, 30.0, u, 0, 0)
 	}
 	return 1

@@ -52,6 +52,6 @@ func (c *Client) SpellResult4FB0B0(status uint32) bool {
 		loadString: func(key, source string) string {
 			return c.Strings().GetStringInFile(strman.ID(key), source)
 		},
-		printCentered: nox_xxx_printCentered_445490,
+		printCentered: printCenteredMessage_445490,
 	})
 }

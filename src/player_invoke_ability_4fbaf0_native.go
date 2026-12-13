@@ -41,18 +41,19 @@ func playerInvokeAbilityNative4FBAF0(
 	})
 }
 
-// nox_xxx_playerInvokeAbility_4FBAF0 is the active native-width replacement
+// invokeWarriorAbility_4FBAF0 is the active native-width replacement
 // for GAME.EXE 004FBAF0. Its sole original caller is already owned by Do, so
 // this leaf needs no public C ABI.
+// GAME.EXE VA 0x4FBAF0, PE32 file offset 0x0FBAF0.
 //
 //go:noinline
-func (a *serverAbilities) nox_xxx_playerInvokeAbility_4FBAF0(unit *server.Object, ability server.Ability) {
+func (a *serverAbilities) invokeWarriorAbility_4FBAF0(unit *server.Object, ability server.Ability) {
 	playerInvokeAbilityNative4FBAF0(unit, ability, playerInvokeAbilityNativeDeps4FBAF0{
-		berserk:      nox_xxx_warriorBerserker_53FEB0,
-		warcry:       nox_xxx_warriorWarcry_53FF40,
+		berserk:      activateBerserkerCharge_53FEB0,
+		warcry:       activateWarCry_53FF40,
 		harpoon:      a.harpoon.activate_540070,
 		loadDuration: a.activeDurationFrames,
-		treadLightly: nox_xxx_warriorTreadLightly_5400B0,
-		infravis:     nox_xxx_warriorInfravis_540110,
+		treadLightly: activateTreadLightly_5400B0,
+		infravis:     activateInfravision_540110,
 	})
 }

@@ -614,7 +614,7 @@ func (c *Client) canSeeInvisibleCreatureEffects_474B40(drawable *client.Drawable
 		drawable,
 		c.ClientPlayerUnit(),
 		legacy.ClientPlayerNetCode(),
-		nox_xxx_objGetTeamByNetCode_418C80,
+		teamMembershipByNetCode_418C80,
 	)
 }
 
@@ -642,10 +642,10 @@ func (c *Client) drawCreatureBackEffects_4746C0(viewport *noxrender.Viewport, dr
 	if drawable.HasEnchant(server.ENCHANT_ANCHORED) {
 		c.r.DrawGlow_4B6720(viewport.ToScreenPos(drawable.Pos()), nox_color_blue_2650684, 30, 31)
 	}
-	if drawable.HasEnchant(server.ENCHANT_HASTED) && !nox_xxx_checkGameFlagPause_413A50() {
+	if drawable.HasEnchant(server.ENCHANT_HASTED) && !isGamePaused_413A50() {
 		c.spawnHasteBubbles_474744(drawable)
 	}
-	if drawable.HasEnchant(server.ENCHANT_RUN) && !nox_xxx_checkGameFlagPause_413A50() {
+	if drawable.HasEnchant(server.ENCHANT_RUN) && !isGamePaused_413A50() {
 		c.spawnRunBubbles_4748E9(drawable)
 	}
 	c.drawProtectionEnchantments_474A6E(viewport, drawable, true)
@@ -671,13 +671,13 @@ func (c *Client) drawCreatureFrontEffects_474E60(viewport *noxrender.Viewport, d
 		drawable.HasEnchant(server.ENCHANT_ANTI_MAGIC) || drawable.HasEnchant(server.ENCHANT_CHARMING) {
 		c.drawOverheadStatus_474F0B(viewport, drawable)
 	}
-	if drawable.HasEnchant(server.ENCHANT_SLOWED) && !nox_xxx_checkGameFlagPause_413A50() {
+	if drawable.HasEnchant(server.ENCHANT_SLOWED) && !isGamePaused_413A50() {
 		c.spawnSlowBubbles_474FEF(drawable)
 	}
-	if drawable.HasEnchant(server.ENCHANT_INFRAVISION) && !nox_xxx_checkGameFlagPause_413A50() {
+	if drawable.HasEnchant(server.ENCHANT_INFRAVISION) && !isGamePaused_413A50() {
 		c.spawnInfravisionBubble_475109(drawable)
 	}
-	if drawable.HasEnchant(server.ENCHANT_VAMPIRISM) && !nox_xxx_checkGameFlagPause_413A50() {
+	if drawable.HasEnchant(server.ENCHANT_VAMPIRISM) && !isGamePaused_413A50() {
 		c.drawVampirismSparks_47524E(viewport, drawable)
 	}
 	c.drawProtectionEnchantments_474A6E(viewport, drawable, false)

@@ -9,7 +9,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func nox_xxx_warriorWarcry_53FF40(u *server.Object) {
+// GAME.EXE VA 0x53FF40, PE32 file offset 0x13FF40.
+func activateWarCry_53FF40(u *server.Object) {
 	if u == nil {
 		return
 	}

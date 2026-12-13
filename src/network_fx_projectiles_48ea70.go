@@ -216,7 +216,7 @@ func (c *Client) handleSentryRayFXPacketNative48EA70(data []byte) int {
 			return player.WorldPosition, true
 		},
 		playSound: clientPlaySoundSpecial,
-		paused:    nox_xxx_checkGameFlagPause_413A50,
+		paused:    isGamePaused_413A50,
 		typeID: func() int {
 			return resolvePointSpriteFXTypeNative48EA70(
 				&c.fxPointSparkTypes[3], "VioletSpark", c.Things.IndByID,

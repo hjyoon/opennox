@@ -263,7 +263,7 @@ func (sp *spellsDuration) blinkRuntime530310() server.SpellBlinkRuntime530310 {
 			return sp.s.Balance.FloatInd("TeleportDelay", int(int32(levelIndex)))
 		},
 		Waypoint:        world.SelectTeleportWaypoint_579F00,
-		PlayerStart:     sp.s.nox_xxx_mapFindPlayerStart_4F7AB0,
+		PlayerStart:     sp.s.findPlayerStartPosition_4F7AB0,
 		RandomReachable: world.RandomReachablePointAround,
 		NewObject:       world.NewObjectByTypeID,
 		WakeType:        memmap.PtrUint32(0x5D4594, 2487916),
@@ -535,7 +535,7 @@ func (sp *spellsDuration) manaBombRuntime530F90() server.SpellManaBombRuntime530
 		},
 		BuffOff: legacy.Nox_xxx_spellBuffOff_4FF5B0,
 		BeginDamage: func() {
-			nox_xxx_gameSetWallsDamage_4E25A0(1)
+			setWallDamageEnabled_4E25A0(1)
 		},
 		DamageAround: func(pos types.Pointf, outer, inner float32, damage int, caster *server.Object) {
 			sp.s.MapDamageUnitsAroundNative4E25B0(&pos, outer, inner, int32(damage), object.DamageType(15), caster, nil)

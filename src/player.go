@@ -365,10 +365,10 @@ func (s *Server) newPlayer(playerIndex ntype.PlayerInd, opts *PlayerOpts) int {
 		if p, ok := s.ChooseQuestJoinSpawn_4E8210(punit); ok {
 			start = p
 		} else {
-			start = s.nox_xxx_mapFindPlayerStart_4F7AB0(punit)
+			start = s.findPlayerStartPosition_4F7AB0(punit)
 		}
 	} else {
-		start = s.nox_xxx_mapFindPlayerStart_4F7AB0(punit)
+		start = s.findPlayerStartPosition_4F7AB0(punit)
 	}
 	asObjectS(punit).SetPos(start)
 	pl.ResetPolygonTracking_422140()

@@ -28,8 +28,9 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func nox_xxx_netOnPacketRecvCli_48EA70(ind ntype.PlayerInd, buf *byte, sz int) int {
-	return noxClient.receiveClientDatagram_48EA70(ind, unsafe.Slice(buf, sz))
+// GAME.EXE VA 0x48EA70, PE32 file offset 0x08EA70.
+func dispatchClientDatagram_48EA70(senderIndex ntype.PlayerInd, packet *byte, length int) int {
+	return noxClient.receiveClientDatagram_48EA70(senderIndex, unsafe.Slice(packet, length))
 }
 
 // receiveLocalPlayerJoinIdentity_48F664 handles MSG_JOIN_DATA at PE32 file offset 0x8F664.
@@ -39,7 +40,7 @@ func (c *Client) receiveLocalPlayerJoinIdentity_48F664(packet []byte) int {
 	if err != nil {
 		return -1
 	}
-	playerNetCode := nox_xxx_netClearHighBit_578B30(uint16(joinIdentity.NetCode))
+	playerNetCode := netCodeWithoutHighBit_578B30(uint16(joinIdentity.NetCode))
 	legacy.ClientSetPlayerNetCode(int(playerNetCode))
 	if player := c.srv.Players.NewRaw(int(playerNetCode)); player != nil {
 		c.Log.Info("setting player", "netcode", playerNetCode)
@@ -66,7 +67,7 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 	if len(packet) < server.NewPlayerPacketSize {
 		return -1
 	}
-	playerNetCode := nox_xxx_netClearHighBit_578B30(binary.LittleEndian.Uint16(packet[server.NewPlayerNetCodeOffset:]))
+	playerNetCode := netCodeWithoutHighBit_578B30(binary.LittleEndian.Uint16(packet[server.NewPlayerNetCodeOffset:]))
 	player := c.srv.Players.NewRaw(int(playerNetCode))
 	if player == nil {
 		return server.NewPlayerPacketSize
@@ -95,7 +96,7 @@ func (c *Client) receiveNewPlayerAnnouncement_491D3C(packet []byte) int {
 	legacy.AddServerAccessUser_455920(&player.NameFinal[0])
 	if gameGetPlayState() == 3 {
 		format := c.Strings().GetStringInFile("PlayerJoined", "cdecode.c")
-		nox_xxx_printCentered_445490(fmt.Sprintf(format, player.Name()))
+		printCenteredMessage_445490(fmt.Sprintf(format, player.Name()))
 	}
 	if uint32(playerNetCode) == uint32(legacy.ClientPlayerNetCode()) && alloc.GoString16(&clientPlayerInfo().NameBuf[0]) != player.Name() {
 		legacy.SetClientNameChangeNoticePending_6F9854(1)
@@ -212,7 +213,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 			return 3
 		}
 
-		playerID := nox_xxx_netClearHighBit_578B30(binary.LittleEndian.Uint16(data[1:]))
+		playerID := netCodeWithoutHighBit_578B30(binary.LittleEndian.Uint16(data[1:]))
 		pl := c.srv.Players.ByID(int(playerID))
 		var msg string
 		if pl != nil {
@@ -222,7 +223,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 			msg = fmt.Sprintf(format, pl.Name())
 
 			pl.Active = 0
-			tobj := nox_xxx_objGetTeamByNetCode_418C80(int(playerID))
+			tobj := teamMembershipByNetCode_418C80(int(playerID))
 			if tobj != nil && tobj.Has() {
 				legacy.Nox_xxx_netChangeTeamMb_419570(tobj, uint32(playerID))
 			}
@@ -230,7 +231,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 			msg = c.Strings().GetStringInFile("UnknownLeft", "cdecode.c")
 		}
 		if gameGetPlayState() == 3 {
-			nox_xxx_printCentered_445490(msg)
+			printCenteredMessage_445490(msg)
 		}
 		return 3
 	case netmsg.MSG_REPORT_SPELL_START:
@@ -368,7 +369,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		}
 		pl := c.Server.Players.ByID(int(netcode))
 		if pl != nil { // From player
-			if !nox_xxx_playerCantTalkMB_57A160(pl) {
+			if !playerChatBlocked_57A160(pl) {
 				c.Printf(console.ColorYellow, "%s> %s", pl.Name(), text)
 				legacy.CreateChatBubbleUTF16_48D880(data, &units[0])
 			}

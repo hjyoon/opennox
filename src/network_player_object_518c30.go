@@ -65,7 +65,7 @@ func (c *Client) handlePlayerObjectPacketNative518C30(data []byte) int {
 		if dr != nil {
 			applyPlayerObjectVisualState518C30(dr, state, c.srv.Frame())
 		}
-		if nox_xxx_netClearHighBit_578B30(code) == uint16(legacy.ClientPlayerNetCode()) && legacyInputSlotFrameDiffers_416120(8) {
+		if netCodeWithoutHighBit_578B30(code) == uint16(legacy.ClientPlayerNetCode()) && legacyInputSlotFrameDiffers_416120(8) {
 			updateCameraCenter_435600(int(state.X), int(state.Y))
 		}
 		return playerObjectPacketSize

@@ -155,17 +155,18 @@ func sendServerPassword(addr netip.AddrPort, data []byte) (int, error) {
 	return sendToServer(addr, data)
 }
 
-func nox_xxx_netClientSendSocial(recipient int, emote byte, relatedObject *server.Object, removeIfDisconnected int) {
+func sendSocialGesture(recipient int, emote byte, relatedObject *server.Object, removeIfDisconnected int) {
 	var buf [2]byte
 	buf[0] = byte(netmsg.MSG_SOCIAL)
 	buf[1] = emote
-	nox_xxx_netClientSend2_4E53C0(recipient, buf[:], relatedObject, removeIfDisconnected)
+	queueImportantGamePacket_4E53C0(recipient, buf[:], relatedObject, removeIfDisconnected)
 }
 
-func nox_xxx_netClientSend2_4E53C0(
-	recipient int, buf []byte, relatedObject *server.Object, removeIfDisconnected int,
+// GAME.EXE VA 0x4E53C0, PE32 file offset 0x0E53C0.
+func queueImportantGamePacket_4E53C0(
+	recipient int, packet []byte, relatedObject *server.Object, removeIfDisconnected int,
 ) int {
-	return legacy.Nox_xxx_netClientSend2_4E53C0(recipient, buf, relatedObject, removeIfDisconnected)
+	return legacy.Nox_xxx_netClientSend2_4E53C0(recipient, packet, relatedObject, removeIfDisconnected)
 }
 
 func (c *Client) clientSendInput(pli ntype.PlayerInd) bool {
@@ -227,7 +228,8 @@ func (s *Server) openGameListener_4DEBC0(ctx context.Context, port int) error {
 	return s.Listen(ctx, options)
 }
 
-func nox_xxx_servNetInitialPackets_552A80_discover(src, dst []byte) int {
+// GAME.EXE VA 0x552A80, PE32 file offset 0x152A80.
+func buildDiscoveryReply_552A80(src, dst []byte) int {
 	// received a lobby info request from the client
 	// send server info packet
 	return legacy.MakeServerDiscoveryResponse_554040(src, dst)
@@ -237,10 +239,11 @@ func netSendGauntlet() {
 	var buf [2]byte
 	buf[0] = byte(netmsg.MSG_GAUNTLET)
 	buf[1] = 27
-	nox_xxx_netClientSend2_4E53C0(server.HostPlayerIndex, buf[:2], nil, 0)
+	queueImportantGamePacket_4E53C0(server.HostPlayerIndex, buf[:2], nil, 0)
 }
 
-func (s *Server) nox_xxx_netSendBySock_40EE10(conn *netstr.Conn, ind ntype.PlayerInd, kind netlist.Kind) {
+// GAME.EXE VA 0x40EE10, PE32 file offset 0x00EE10.
+func (s *Server) flushQueuedGamePackets_40EE10(conn *netstr.Conn, ind ntype.PlayerInd, kind netlist.Kind) {
 	var scratch netlist.PacketBuffer
 	data, marks := s.NetList.CopyPacketsAIntoWithTrace(ind, kind, &scratch)
 	if len(data) == 0 {
@@ -433,11 +436,15 @@ func setCurPlayer(p *Player) {
 	legacy.SetLocalClientPlayer_853BB0(p)
 }
 
-func nox_xxx_netTestHighBit_578B70(v uint16) bool    { return (v>>15)&1 != 0 }
-func nox_xxx_netClearHighBit_578B30(v uint16) uint16 { return v & 0x7FFF }
+// GAME.EXE VA 0x578B70, PE32 file offset 0x178B70.
+func netCodeHasHighBit_578B70(code uint16) bool { return (code>>15)&1 != 0 }
 
-func nox_xxx_playerCantTalkMB_57A160(pl *server.Player) bool {
-	return server.PlayerCantTalkNative57A160(pl)
+// GAME.EXE VA 0x578B30, PE32 file offset 0x178B30.
+func netCodeWithoutHighBit_578B30(code uint16) uint16 { return code & 0x7FFF }
+
+// GAME.EXE VA 0x57A160, PE32 file offset 0x17A160.
+func playerChatBlocked_57A160(player *server.Player) bool {
+	return server.PlayerCantTalkNative57A160(player)
 }
 
 // GAME.EXE 004DDB40 (PE32 file offset 0xDDB40) sends a joining player's initial state.

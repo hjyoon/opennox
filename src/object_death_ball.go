@@ -12,7 +12,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func nox_xxx_updateDeathBall_53D080(obj *server.Object) {
+// GAME.EXE VA 0x53D080, PE32 file offset 0x13D080.
+func updateDeathBall_53D080(obj *server.Object) {
 	sobj := asObjectS(obj)
 	s := sobj.getServer()
 	df := s.Frame() - obj.LifetimeStartFrame
@@ -46,16 +47,17 @@ func nox_xxx_updateDeathBall_53D080(obj *server.Object) {
 		r1 := float32(s.Balance.Float("DeathBallOutRadius"))
 		r2 := float32(s.Balance.Float("DeathBallInRadius"))
 		dmg := int(s.Balance.Float("DeathBallNearbyDamage"))
-		s.Nox_xxx_mapDamageUnitsAround(obj.WorldPosition, r1, r2, dmg, object.DamageCrush, obj, nil, doDamageWalls)
+		s.Nox_xxx_mapDamageUnitsAround(obj.WorldPosition, r1, r2, dmg, object.DamageCrush, obj, nil, wallDamageEnabled_5B8198)
 	}
 	if df > s.SecToFrames(4) {
 		sobj.Delete()
 	}
 }
 
-func nox_xxx_collideDeathBall_4E9E90(ball *server.Object, targ *server.Object, pos *types.Pointf) {
+// GAME.EXE VA 0x4E9E90, PE32 file offset 0x0E9E90.
+func collideDeathBall_4E9E90(ball *server.Object, target *server.Object, contact *types.Pointf) {
 	s := noxServer
-	s.S().DeathBallCollide4E9E90(ball, targ, pos, server.DeathBallCollideRuntime4E9E90{
+	s.S().DeathBallCollide4E9E90(ball, target, contact, server.DeathBallCollideRuntime4E9E90{
 		TraceReady: legacy.ProjectileWallTraceReady_833EC0,
 		TracePoint: func() *ntype.Point32 {
 			return memmap.PtrT[ntype.Point32](0x5D4594, legacy.ProjectileWallTraceGridOffset_833EB8)
@@ -66,16 +68,17 @@ func nox_xxx_collideDeathBall_4E9E90(ball *server.Object, targ *server.Object, p
 	})
 }
 
-func nox_xxx_deathBallCreateFragments_52BD30(obj *server.Object) {
-	s := asObjectS(obj).getServer()
+// GAME.EXE VA 0x52BD30, PE32 file offset 0x12BD30.
+func spawnDeathBallFragments_52BD30(ball *server.Object) {
+	s := asObjectS(ball).getServer()
 	for i := 0; i < 3; i++ {
-		fr := s.NewObjectByTypeID("DeathBallFragment")
-		if fr != nil {
-			s.CreateObjectAt(fr, obj.ObjOwner, obj.WorldPosition)
-			fr.FacingDirection = server.Dir16(s.Rand.Logic.IntClamp(0, math.MaxUint8))
-			cos, sin := server.SinCosDir(byte(fr.FacingDirection))
-			fr.HorizontalVelocity.X = cos * fr.MovementSpeed
-			fr.HorizontalVelocity.Y = sin * fr.MovementSpeed
+		fragment := s.NewObjectByTypeID("DeathBallFragment")
+		if fragment != nil {
+			s.CreateObjectAt(fragment, ball.ObjOwner, ball.WorldPosition)
+			fragment.FacingDirection = server.Dir16(s.Rand.Logic.IntClamp(0, math.MaxUint8))
+			cos, sin := server.SinCosDir(byte(fragment.FacingDirection))
+			fragment.HorizontalVelocity.X = cos * fragment.MovementSpeed
+			fragment.HorizontalVelocity.Y = sin * fragment.MovementSpeed
 		}
 	}
 }

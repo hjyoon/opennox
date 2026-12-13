@@ -31,7 +31,7 @@ func init() {
 	legacy.Nox_game_exit_xxx2 = nox_game_exit_xxx2
 	legacy.ShowRoundEndRankView_470510 = showRoundEndRankView_470510
 	legacy.CycleRankView_4703F0 = cycleRankView_4703F0
-	legacy.Nox_xxx_cliDrawConnectedLoop_43B360 = nox_xxx_cliDrawConnectedLoop_43B360
+	legacy.Nox_xxx_cliDrawConnectedLoop_43B360 = finishLobbyGameJoin_43B360
 	legacy.Nox_client_guiXxxDestroy_4A24A0 = destroyMenuShell_4A24A0
 	legacy.RequestClientQuit_4460C0 = requestClientQuit_4460C0
 	legacy.CreateMenuSlideAnimation_43C5B0 = createMenuSlideAnimation_43C5B0
@@ -88,14 +88,14 @@ func init() {
 	legacy.MatchTimerExpired_40A1A0 = matchTimerExpired_40A1A0
 	legacy.PlatformTicks = platformTicks
 	legacy.Nox_ticks_reset_416D40 = nox_ticks_reset_416D40
-	legacy.Nox_xxx_spellAwardAll1_4EFD80 = nox_xxx_spellAwardAll1_4EFD80
-	legacy.Nox_xxx_spellAwardAll2_4EFC80 = nox_xxx_spellAwardAll2_4EFC80
-	legacy.Nox_xxx_spellAwardAll3_4EFE10 = nox_xxx_spellAwardAll3_4EFE10
-	legacy.Nox_xxx_spellTitle_424930 = nox_xxx_spellTitle_424930
-	legacy.Nox_xxx_spellDescription_424A30 = nox_xxx_spellDescription_424A30
-	legacy.Nox_xxx_spellIcon_424A90 = nox_xxx_spellIcon_424A90
-	legacy.Nox_xxx_spellIconHighlight_424AB0 = nox_xxx_spellIconHighlight_424AB0
-	legacy.Nox_xxx_castSpellByUser_4FDD20 = nox_xxx_castSpellByUser_4FDD20
+	legacy.Nox_xxx_spellAwardAll1_4EFD80 = awardAllBeastGuides_4EFD80
+	legacy.Nox_xxx_spellAwardAll2_4EFC80 = awardAllSpells_4EFC80
+	legacy.Nox_xxx_spellAwardAll3_4EFE10 = awardAllWarriorAbilities_4EFE10
+	legacy.Nox_xxx_spellTitle_424930 = spellTitle_424930
+	legacy.Nox_xxx_spellDescription_424A30 = spellDescription_424A30
+	legacy.Nox_xxx_spellIcon_424A90 = spellIcon_424A90
+	legacy.Nox_xxx_spellIconHighlight_424AB0 = spellEnabledIcon_424AB0
+	legacy.Nox_xxx_castSpellByUser_4FDD20 = castUserSpell_4FDD20
 	legacy.Nox_xxx_createSpellFly_4FDDA0 = func(source, target *server.Object, spellID spell.ID) *server.Object {
 		return noxServer.CreateSpellProjectile4FDDA0(source, target, spellID)
 	}
@@ -118,7 +118,7 @@ func init() {
 		noxServer.spells.duration.process4FEEF0()
 	}
 	legacy.Nox_exit = nox_exit
-	legacy.Nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode = nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode
+	legacy.Nox_xxx_gameGetScreenBoundaries_43BEB0_get_video_mode = queryGameVideoMode_43BEB0
 	legacy.StartOptionsMenuSlideOut_4AA9C0 = startOptionsMenuSlideOut_4AA9C0
 	legacy.Nox_server_questNextStageThreshold_4D74F0 = nox_server_questNextStageThreshold_4D74F0
 	legacy.SoloQuestSelectionWord_4D6F30 = soloQuestSelectionWord_4D6F30
@@ -140,24 +140,24 @@ func init() {
 	legacy.Nox_getBackbufferPitch = nox_getBackbufferPitch
 	legacy.Nox_client_clearScreen_440900 = nox_client_clearScreen_440900
 	legacy.Nox_draw_setCutSize_476700 = nox_draw_setCutSize_476700
-	legacy.Nox_xxx_bookSaveSpellForDragDrop_477640 = nox_xxx_bookSaveSpellForDragDrop_477640
-	legacy.Nox_xxx_bookSpellDnDclear_477660 = nox_xxx_bookSpellDnDclear_477660
-	legacy.Nox_xxx_bookGetSpellDnDType_477670 = nox_xxx_bookGetSpellDnDType_477670
-	legacy.Nox_xxx_cursorSetDraggedItem_477690 = nox_xxx_cursorSetDraggedItem_477690
-	legacy.Nox_xxx_cursorResetDraggedItem_4776A0 = nox_xxx_cursorResetDraggedItem_4776A0
+	legacy.Nox_xxx_bookSaveSpellForDragDrop_477640 = storeDraggedSpell_477640
+	legacy.Nox_xxx_bookSpellDnDclear_477660 = clearDraggedSpell_477660
+	legacy.Nox_xxx_bookGetSpellDnDType_477670 = draggedSpellKind_477670
+	legacy.Nox_xxx_cursorSetDraggedItem_477690 = setDraggedInventoryItem_477690
+	legacy.Nox_xxx_cursorResetDraggedItem_4776A0 = clearDraggedInventoryItem_4776A0
 	legacy.CancelInventoryAndSpellDrag_478000 = cancelInventoryAndSpellDrag_478000
 	legacy.Nox_xxx_GetEndgameDialog = campaignEndingNarration_578D80
 	legacy.GameGetPlayState = gameGetPlayState
 	legacy.GodModeController4EF500 = serverSetGod4EF500
 	legacy.Nox_xxx_serverHost_43B4D0 = startHostOrJoinFromLobby_43B4D0
-	legacy.Nox_xxx_netServerCmd_440950 = nox_xxx_netServerCmd_440950
+	legacy.Nox_xxx_netServerCmd_440950 = sendServerConsoleCommand_440950
 	legacy.ExecConsoleCmd = execConsoleCmd
 	legacy.UseSoloSaveMap_4DB250 = useSoloSaveMap_4DB250
 	legacy.SetRestoreSoloMapPending_4DB220 = setRestoreSoloMapPending_4DB220
 	legacy.RestoreSoloMapPending_4DB240 = restoreSoloMap_4DB240
-	legacy.Nox_xxx_gameSetWallsDamage_4E25A0 = nox_xxx_gameSetWallsDamage_4E25A0
+	legacy.Nox_xxx_gameSetWallsDamage_4E25A0 = setWallDamageEnabled_4E25A0
 	legacy.GetDoDamageWalls = func() bool {
-		return doDamageWalls
+		return wallDamageEnabled_5B8198
 	}
 	legacy.Nox_video_inFadeTransition_44E0D0 = nox_video_inFadeTransition_44E0D0
 	legacy.BackFromServerBrowser_4373A0 = backFromServerBrowser_4373A0
@@ -179,21 +179,21 @@ func init() {
 	legacy.AudioBankRemainingNative = audioBankRemainingNative
 	legacy.Nox_xxx_updateSprings_5113A0 = updateSprings_5113A0
 	legacy.CountOwnedObjectsOfType_4E7C80 = countOwnedObjectsOfType_4E7C80
-	legacy.Nox_xxx_inventoryCountObjects_4E7D30 = nox_xxx_inventoryCountObjects_4E7D30
+	legacy.Nox_xxx_inventoryCountObjects_4E7D30 = countInventoryObjectsByType_4E7D30
 	legacy.UpdatePlayer_4F8100 = updatePlayer_4F8100
 	legacy.Nox_xxx_updatePixie_53CD20 = updatePixie_53CD20
 	legacy.Nox_xxx_updatePlayerObserver_4E62F0 = updatePlayerObserver_4E62F0
 	legacy.UpdateProjectileLifetime_53AC10 = updateProjectileLifetime_53AC10
-	legacy.Nox_xxx_updateDeathBall_53D080 = nox_xxx_updateDeathBall_53D080
-	legacy.Nox_xxx_collideDeathBall_4E9E90 = nox_xxx_collideDeathBall_4E9E90
+	legacy.Nox_xxx_updateDeathBall_53D080 = updateDeathBall_53D080
+	legacy.Nox_xxx_collideDeathBall_4E9E90 = collideDeathBall_4E9E90
 	legacy.CastCounterspell_52BBB0 = castCounterspell_52BBB0
 	legacy.ReflectSpellMissile_52BE40 = reflectSpellMissile_52BE40
 	legacy.HasModalDialog_44A4A0 = hasModalDialogLegacy_44A4A0
 	legacy.Nox_script_shouldReadMoreXxx = hasTrailingBuiltinCallbackOperand_542904
 	legacy.Nox_script_shouldReadEvenMoreXxx = hasDialogStartCallbackOperand_54297F
 	legacy.SaveMapObjectAndInventory_51DF90 = writeMapObjectAndInventory_51DF90
-	legacy.Nox_xxx_XFer_ReadShopItem_52A840 = nox_xxx_XFer_ReadShopItem_52A840
-	legacy.Nox_xxx_XFer_WriteShopItem_52A5F0 = nox_xxx_XFer_WriteShopItem_52A5F0
+	legacy.Nox_xxx_XFer_ReadShopItem_52A840 = readShopItem_52A840
+	legacy.Nox_xxx_XFer_WriteShopItem_52A5F0 = writeShopItem_52A5F0
 	legacy.QueueCoopAbility_4FC670 = queueCoopAbility_4FC670
 	legacy.ExecutePlayerAbility_4FBB70 = executePlayerAbility_4FBB70
 	legacy.ResetUnitAbility_4FC0B0 = resetUnitAbility_4FC0B0
@@ -246,8 +246,8 @@ func init() {
 	legacy.LegacyInputSlotFrameDiffers_416120 = legacyInputSlotFrameDiffers_416120
 	legacy.ClearLegacyInputSlotFrame_416170 = clearLegacyInputSlotFrame_416170
 	legacy.SetLegacyInputSlotFrame_416150 = setLegacyInputSlotFrame_416150
-	legacy.Nox_xxx_keybind_nameByTitle_42E960 = nox_xxx_keybind_nameByTitle_42E960
-	legacy.Nox_xxx_bindevent_bindNameByTitle_42EA40 = nox_xxx_bindevent_bindNameByTitle_42EA40
+	legacy.Nox_xxx_keybind_nameByTitle_42E960 = keyByLocalizedTitle_42E960
+	legacy.Nox_xxx_bindevent_bindNameByTitle_42EA40 = bindingEventByLocalizedTitle_42EA40
 	legacy.RefreshGameInputBindingLists_4C3B70 = refreshGameInputBindingLists_4C3B70
 	legacy.RefreshMenuInputBindingLists_4CBBF0 = refreshMenuInputBindingLists_4CBBF0
 	legacy.ResetClientInput_430140 = resetClientInput_430140
@@ -286,15 +286,15 @@ func init() {
 	legacy.PickupSpellBook_4F3C60 = pickupSpellBook_4F3C60
 	legacy.PickupAbilityBook_4F3CE0 = pickupAbilityBook_4F3CE0
 	legacy.PlayerClassCanUseItem_57B3D0 = playerClassCanUseItem_57B3D0
-	legacy.Nox_xxx_useMushroom_53ECE0 = nox_xxx_useMushroom_53ECE0
-	legacy.Nox_xxx_useCiderConfuse_53EF00 = nox_xxx_useCiderConfuse_53EF00
-	legacy.Nox_xxx_useEnchant_53ED60 = nox_xxx_useEnchant_53ED60
-	legacy.Nox_xxx_useCast_53ED90 = nox_xxx_useCast_53ED90
-	legacy.Nox_xxx_useConsume_53EE10 = nox_xxx_useConsume_53EE10
-	legacy.Nox_xxx_usePotion_53EF70 = nox_xxx_usePotion_53EF70
-	legacy.Nox_xxx_useWand_53F290 = nox_xxx_useLesserFireballStaff_53F290
-	legacy.Nox_xxx_useWandCast_53F4F0 = nox_xxx_useWandCastSpell_53F4F0
-	legacy.Nox_xxx_useFireWand_53F670 = nox_xxx_useFireWand_53F670
+	legacy.Nox_xxx_useMushroom_53ECE0 = useMushroom_53ECE0
+	legacy.Nox_xxx_useCiderConfuse_53EF00 = drinkConfusingCider_53EF00
+	legacy.Nox_xxx_useEnchant_53ED60 = useEnchantItem_53ED60
+	legacy.Nox_xxx_useCast_53ED90 = useSpellCastingItem_53ED90
+	legacy.Nox_xxx_useConsume_53EE10 = consumeFood_53EE10
+	legacy.Nox_xxx_usePotion_53EF70 = drinkPotion_53EF70
+	legacy.Nox_xxx_useWand_53F290 = useProjectileWand_53F290
+	legacy.Nox_xxx_useWandCast_53F4F0 = castSpellFromWand_53F4F0
+	legacy.Nox_xxx_useFireWand_53F670 = useFireWand_53F670
 	legacy.ItemAllowedClassMask_57B370 = itemAllowedClassMask_57B370
 	legacy.SetOptionsBackEnabled_4A1BE0 = setOptionsBackEnabled_4A1BE0
 	legacy.ChangeWOLState_41E300 = changeWOLState_41E300
@@ -319,7 +319,7 @@ func init() {
 		return noxServer.SendPlayerStatMultipliers_4D9C20(playerUnit)
 	}
 	legacy.PlayerLatency_554240 = playerLatency_554240
-	legacy.Nox_xxx_netOnPacketRecvCli_48EA70 = nox_xxx_netOnPacketRecvCli_48EA70
+	legacy.Nox_xxx_netOnPacketRecvCli_48EA70 = dispatchClientDatagram_48EA70
 	legacy.DecodeNativeClientPacket = func(op netmsg.Op, data []byte) int {
 		if noxClient != nil {
 			if used, handled := noxClient.handleNativeClientPacket(op, data); handled {
@@ -331,8 +331,8 @@ func init() {
 	legacy.ClientConnectionResponsive_43C6E0 = clientConnectionResponsive_43C6E0
 	legacy.FinishClientTimestampResync_43CF40 = dismissClientDisconnectDialog_43CF40
 	legacy.RequestClientTimestampResync_43CF70 = openClientDisconnectDialog_43CF70
-	legacy.Nox_xxx_checkSummonedCreaturesLimit_500D70 = nox_xxx_checkSummonedCreaturesLimit_500D70
-	legacy.Nox_xxx_unitDoSummonAt_5016C0 = nox_xxx_unitDoSummonAt_5016C0
+	legacy.Nox_xxx_checkSummonedCreaturesLimit_500D70 = canSummonCreature_500D70
+	legacy.Nox_xxx_unitDoSummonAt_5016C0 = summonCreatureAt_5016C0
 	legacy.DetonateGlyphOnUpdate_538280 = detonateGlyphOnUpdate_538280
 	legacy.ExpireSpellProjectile_4E71F0 = expireSpellProjectile_4E71F0
 	legacy.Nox_bomberDead_54A150 = nox_bomberDead_54A150

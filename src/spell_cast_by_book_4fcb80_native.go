@@ -245,11 +245,12 @@ func spellCastByBookNative4FCB80(deps spellCastByBookNativeDeps4FCB80) {
 	spellCastByBook4FCB80(spellCastByBookNativeHooks4FCB80(deps))
 }
 
-// nox_xxx_spellCastByBook_4FCB80 is the sole active native-width spell-book
+// processSpellGestureQueue_4FCB80 is the sole active native-width spell-book
 // queue processor. The obsolete PE32 C body and CGo entrypoint are absent.
+// GAME.EXE VA 0x4FCB80, PE32 file offset 0x0FCB80.
 //
 //go:noinline
-func nox_xxx_spellCastByBook_4FCB80() {
+func processSpellGestureQueue_4FCB80() {
 	s := noxServer
 	spellCastByBookNative4FCB80(spellCastByBookNativeDeps4FCB80{
 		loadHead: func() *server.MagicEntityClass {

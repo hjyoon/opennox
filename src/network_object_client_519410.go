@@ -103,7 +103,7 @@ func (c *Client) handleComplexObjectPacketNative519410(data []byte) int {
 		if dr := c.CreateNetworkDrawable_48E970(int(state.TypeID), state.Code, int(state.X), int(state.Y)); dr != nil {
 			applyComplexObjectVisualState519410(dr, state, c.srv.Frame())
 		}
-		if nox_xxx_netClearHighBit_578B30(state.Code) == uint16(legacy.ClientPlayerNetCode()) && legacyInputSlotFrameDiffers_416120(9) {
+		if netCodeWithoutHighBit_578B30(state.Code) == uint16(legacy.ClientPlayerNetCode()) && legacyInputSlotFrameDiffers_416120(9) {
 			updateCameraCenter_435600(int(state.X), int(state.Y))
 		}
 		return 11

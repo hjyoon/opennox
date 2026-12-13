@@ -13,16 +13,18 @@ var (
 	cheatSummonNoLimit = false
 )
 
-func nox_xxx_checkSummonedCreaturesLimit_500D70(u *server.Object, ind int32) bool {
+// GAME.EXE VA 0x500D70, PE32 file offset 0x100D70.
+func canSummonCreature_500D70(u *server.Object, ind int32) bool {
 	if cheatSummonNoLimit {
 		return true
 	}
 	return server.CheckSummonedCreaturesLimit500D70(u, ind, func(index int32) int32 {
-		return int32(nox_xxx_guideGetUnitSize_427460(int(index)))
+		return int32(creatureGuideSize_427460(int(index)))
 	})
 }
 
-func nox_xxx_guideGetUnitSize_427460(ind int) int {
+// GAME.EXE VA 0x427460, PE32 file offset 0x027460.
+func creatureGuideSize_427460(ind int) int {
 	return int(memmap.Uint8(0x5D4594, 740100+28*uintptr(ind)))
 }
 
@@ -47,7 +49,8 @@ func summonUnitRuntime5016C0(s *Server) server.SummonUnitRuntime5016C0 {
 	}
 }
 
-func nox_xxx_unitDoSummonAt_5016C0(typID int32, pos *types.Pointf, owner *server.Object, dir uint8) *server.Object {
+// GAME.EXE VA 0x5016C0, PE32 file offset 0x1016C0.
+func summonCreatureAt_5016C0(typID int32, pos *types.Pointf, owner *server.Object, dir uint8) *server.Object {
 	s := noxServer
 	return s.Server.SummonUnitAt5016C0(typID, pos, owner, dir, summonUnitRuntime5016C0(s))
 }

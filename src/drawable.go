@@ -15,7 +15,7 @@ import (
 )
 
 func (c *Client) CreateNetworkDrawable_48E970(typeID int, code uint16, x, y int) *client.Drawable {
-	netcode := nox_xxx_netClearHighBit_578B30(code)
+	netcode := netCodeWithoutHighBit_578B30(code)
 	dr := c.Objs.ByNetCode(code)
 	if dr != nil {
 		c.SetDrawablePosition_49AA90(dr, x, y)
@@ -150,7 +150,7 @@ func (c *Client) DestroyDrawable(code uint16) {
 	if hasSelfRemovingAnimation48EA70(dr, legacy.Get_nox_thing_animate_draw(), animateDrawKindNative48EA70) {
 		return
 	}
-	if !nox_xxx_netTestHighBit_578B70(code) {
+	if !netCodeHasHighBit_578B70(code) {
 		c.DeleteDrawable_45A4E0(dr)
 	} else {
 		c.DeactivateDrawable_45A9A0(dr)
@@ -379,7 +379,7 @@ func (c *Client) updateAmbientLoopDrawables_45AB40() {
 // updateClientDrawables_49BD70 saves the next drawable before invoking callbacks.
 // GAME.EXE starts at PE32 file offset 0x09BD70.
 func (c *Client) updateClientDrawables_49BD70(viewport *noxrender.Viewport) {
-	if nox_xxx_checkGameFlagPause_413A50() {
+	if isGamePaused_413A50() {
 		return
 	}
 	var next *client.Drawable

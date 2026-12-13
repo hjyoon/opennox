@@ -203,11 +203,11 @@ func (c *CtrlEventHandler) enqueueBoundControls_42D6B0(activeBindings *CtrlEvent
 			case keybind.EventToggleConsole:
 				c.queueControl_42E670(player.CCToggleConsole, 0)
 			case keybind.EventIncreaseWindowSize:
-				if !nox_xxx_checkGameFlagPause_413A50() {
+				if !isGamePaused_413A50() {
 					c.queueControl_42E670(player.CCIncreaseWindowSize, 0)
 				}
 			case keybind.EventDecreaseWindowSize:
-				if !nox_xxx_checkGameFlagPause_413A50() {
+				if !isGamePaused_413A50() {
 					c.queueControl_42E670(player.CCDecreaseWindowSize, 0)
 				}
 			case keybind.EventIncreaseGamma:
@@ -217,48 +217,48 @@ func (c *CtrlEventHandler) enqueueBoundControls_42D6B0(activeBindings *CtrlEvent
 			case keybind.EventToggleMap:
 				c.queueControl_42E670(player.CCReadMap, 0)
 			case keybind.EventCastQueued:
-				if !nox_xxx_guiSpellTest_45D9C0() {
+				if !hasPendingQuickbarCast_45D9C0() {
 					targ := legacy.HighlightedDrawableNetCode_476F40()
 					c.queueUnpausedPlayerControl_42E780(player.CCCastQueuedSpell, targ)
 				}
 			case keybind.EventPhonemeUN:
-				if !nox_xxx_guiSpellTest_45D9C0() {
+				if !hasPendingQuickbarCast_45D9C0() {
 					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureUp, 0)
 				}
 			case keybind.EventPhonemeZO:
-				if !nox_xxx_guiSpellTest_45D9C0() {
+				if !hasPendingQuickbarCast_45D9C0() {
 					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureDown, 0)
 				}
 			case keybind.EventPhonemeET:
-				if !nox_xxx_guiSpellTest_45D9C0() {
+				if !hasPendingQuickbarCast_45D9C0() {
 					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureLeft, 0)
 				}
 			case keybind.EventPhonemeCHA:
-				if !nox_xxx_guiSpellTest_45D9C0() {
+				if !hasPendingQuickbarCast_45D9C0() {
 					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureRight, 0)
 				}
 			case keybind.EventPhonemeIN:
-				if !nox_xxx_guiSpellTest_45D9C0() {
+				if !hasPendingQuickbarCast_45D9C0() {
 					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureUpperRight, 0)
 				}
 			case keybind.EventPhonemeKA:
-				if !nox_xxx_guiSpellTest_45D9C0() {
+				if !hasPendingQuickbarCast_45D9C0() {
 					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureUpperLeft, 0)
 				}
 			case keybind.EventPhonemeDO:
-				if !nox_xxx_guiSpellTest_45D9C0() {
+				if !hasPendingQuickbarCast_45D9C0() {
 					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureLowerRight, 0)
 				}
 			case keybind.EventPhonemeRO:
-				if !nox_xxx_guiSpellTest_45D9C0() {
+				if !hasPendingQuickbarCast_45D9C0() {
 					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureLowerLeft, 0)
 				}
 			case keybind.EventSpellEnd:
-				if !nox_xxx_guiSpellTest_45D9C0() {
+				if !hasPendingQuickbarCast_45D9C0() {
 					c.queueUnpausedPlayerControl_42E780(player.CCSpellPatternEnd, 0)
 				}
 			case keybind.EventCastRecent:
-				if !nox_xxx_guiSpellTest_45D9C0() {
+				if !hasPendingQuickbarCast_45D9C0() {
 					targ := legacy.HighlightedDrawableNetCode_476F40()
 					c.queueUnpausedPlayerControl_42E780(player.CCCastMostRecentSpell, targ)
 				}
@@ -333,7 +333,7 @@ func (c *CtrlEventHandler) enqueueBoundControls_42D6B0(activeBindings *CtrlEvent
 					c.queueControl_42E670(player.CCToggleRank, 0)
 				}
 			case keybind.EventToggleNetstat:
-				if !nox_xxx_checkGameFlagPause_413A50() {
+				if !isGamePaused_413A50() {
 					c.queueControl_42E670(player.CCToggleNetstat, 0)
 				}
 			case keybind.EventToggleGUI:
@@ -544,11 +544,11 @@ func (c *CtrlEventHandler) dispatchLocalControls_42DE76() {
 			}
 			event.Active = false
 		case player.CCLaugh:
-			nox_xxx_netClientSendSocial(server.HostPlayerIndex, 1, nil, 1)
+			sendSocialGesture(server.HostPlayerIndex, 1, nil, 1)
 		case player.CCTaunt:
-			nox_xxx_netClientSendSocial(server.HostPlayerIndex, 2, nil, 1)
+			sendSocialGesture(server.HostPlayerIndex, 2, nil, 1)
 		case player.CCPoint:
-			nox_xxx_netClientSendSocial(server.HostPlayerIndex, 4, nil, 1)
+			sendSocialGesture(server.HostPlayerIndex, 4, nil, 1)
 		case player.CCInvertSpellTarget:
 			legacy.MarkSpellTargetInversion_460630()
 			event.Active = false
@@ -702,7 +702,7 @@ func (c *CtrlEventHandler) enqueueControl(code player.CtrlCode, data uint32, new
 
 func (c *CtrlEventHandler) queueUnpausedPlayerControl_42E780(code player.CtrlCode, data uint32) {
 	if unit := noxClient.ClientPlayerUnit(); unit != nil && !unit.Flags().Has(object.FlagNoUpdate) {
-		if !nox_xxx_checkGameFlagPause_413A50() {
+		if !isGamePaused_413A50() {
 			c.queueControl_42E670(code, data)
 		}
 	}

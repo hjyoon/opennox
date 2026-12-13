@@ -126,7 +126,7 @@ func clientInventoryReportPacket(op netmsg.Op, data []byte) int {
 	case netmsg.MSG_REPORT_ARMOR_VALUE:
 		*memmap.PtrUint32(0x5D4594, inventoryArmorFactorOffset_6D7C28) = binary.LittleEndian.Uint32(data[1:5])
 	case netmsg.MSG_REPORT_GOLD:
-		clientUIWords.player_gold = binary.LittleEndian.Uint32(data[1:5])
+		clientUIWords.localPlayerGold_6D7C2C = binary.LittleEndian.Uint32(data[1:5])
 	case netmsg.MSG_REPORT_PICKUP, netmsg.MSG_REPORT_MODIFIABLE_PICKUP:
 		clientInventoryReportPickup(op, objectCode, data)
 	case netmsg.MSG_REPORT_DROP:

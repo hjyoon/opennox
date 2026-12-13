@@ -62,7 +62,7 @@ func resetClientInventory_467980() int32 {
 	*memmap.PtrUint32(0x5D4594, inventoryPlayerEnchantmentsOffset_6D7C20) = 0
 	*memmap.PtrUint32(0x5D4594, InventoryExperienceOffset_6D7C24) = 0
 	*memmap.PtrUint32(0x5D4594, inventoryArmorFactorOffset_6D7C28) = 0
-	clientUIWords.player_gold = 0
+	clientUIWords.localPlayerGold_6D7C2C = 0
 	refreshQuickPotionItems()
 	legacyWords.inventoryTrayOffsetY_5A83F8 = ^legacyUint32(224) // -225, the closed tray offset.
 	*memmap.PtrUint8(0x5D4594, inventoryAnimationStateOffset_6D4AA0) = 0

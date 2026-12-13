@@ -27,7 +27,7 @@ func init() {
 				s := strMan.GetStringInFile("RemoteExec", "parsecmd.c")
 				c.Printf(console.ColorRed, s, cur)
 			}
-			nox_xxx_netServerCmd_440950(1, cur)
+			sendServerConsoleCommand_440950(1, cur)
 			return true
 		},
 	})
@@ -40,7 +40,7 @@ func init() {
 				return false
 			}
 			cmd := strings.Join(tokens, " ")
-			nox_xxx_netServerCmd_440950(5, cmd)
+			sendServerConsoleCommand_440950(5, cmd)
 			return true
 		},
 	})
@@ -52,9 +52,9 @@ func init() {
 			cmd := strings.Join(tokens, " ")
 			if noxflags.HasGame(noxflags.GameHost) {
 				pl := clientPlayer()
-				nox_xxx_serverHandleClientConsole_443E90(pl, 4, cmd)
+				handleRemoteConsoleCommand_443E90(pl, 4, cmd)
 			} else {
-				nox_xxx_netServerCmd_440950(4, cmd)
+				sendServerConsoleCommand_440950(4, cmd)
 			}
 			return true
 		},
@@ -68,7 +68,7 @@ func init() {
 				return false
 			}
 			text := strings.TrimPrefix(console.CurCommand(ctx), "say ")
-			nox_xxx_cmdSayDo_46A4B0(text, 0)
+			sendChatMessage_46A4B0(text, 0)
 			return true
 		},
 	})
@@ -83,7 +83,7 @@ func init() {
 				c.Print(console.ColorRed, str)
 			} else if console.IsClient(ctx) {
 				s := strings.TrimPrefix(console.CurCommand(ctx), "sysop ")
-				nox_xxx_netServerCmd_440950(2, s)
+				sendServerConsoleCommand_440950(2, s)
 			}
 			return true
 		},

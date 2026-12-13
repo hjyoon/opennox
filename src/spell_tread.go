@@ -7,20 +7,21 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func nox_xxx_warriorTreadLightly_5400B0(u *server.Object, dur int) {
-	if u == nil {
+// GAME.EXE VA 0x5400B0, PE32 file offset 0x1400B0.
+func activateTreadLightly_5400B0(unit *server.Object, duration int) {
+	if unit == nil {
 		return
 	}
-	if !u.Class().Has(object.ClassPlayer) {
+	if !unit.Class().Has(object.ClassPlayer) {
 		return
 	}
 	s := noxServer
-	if ud := u.UpdateDataPlayer(); ud != nil {
-		if ud.State == server.PlayerStateRun {
-			setPlayerState_4FA020(u, server.PlayerStateIdle)
+	if update := unit.UpdateDataPlayer(); update != nil {
+		if update.State == server.PlayerStateRun {
+			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
-		asObjectS(u).ApplyEnchant(server.ENCHANT_SNEAK, dur, int(ud.Player.SpellLvl[server.AbilityTreadLightly]))
-		s.abilities.reportActiveState_4D8150(u, server.AbilityTreadLightly, true)
+		asObjectS(unit).ApplyEnchant(server.ENCHANT_SNEAK, duration, int(update.Player.SpellLvl[server.AbilityTreadLightly]))
+		s.abilities.reportActiveState_4D8150(unit, server.AbilityTreadLightly, true)
 		legacy.Nox_xxx_frameCounterSetCopyToNextFrame_5281D0()
 	}
 }

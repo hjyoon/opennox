@@ -83,7 +83,7 @@ func noxLoadMap(name string, opts mapLoadOptions) error {
 			}
 		} else if !ignoreMode && !noxflags.GetGame().Has(mode) {
 			message := strMan.GetStringInFile("NoMapLoadNewMode", "parsecmd.c")
-			nox_xxx_printCentered_445490(message)
+			printCenteredMessage_445490(message)
 			return errors.New("Swithing to a different mode is not allowed")
 		}
 	} else {
@@ -100,7 +100,7 @@ func noxLoadMap(name string, opts mapLoadOptions) error {
 	if fname == "" || fname[0] != '#' {
 		if _, err := ifs.Stat(datapath.Maps(name, fname)); err != nil {
 			str := strMan.GetStringInFile("CannotAccessMap", "parsecmd.c")
-			nox_xxx_printCentered_445490(fmt.Sprintf(str, fname))
+			printCenteredMessage_445490(fmt.Sprintf(str, fname))
 			return fmt.Errorf("Cannot access map %q", fname)
 		}
 	}
@@ -113,6 +113,6 @@ func noxLoadMap(name string, opts mapLoadOptions) error {
 	legacy.RequestWOLGameListingUpdate_41D650()
 	str := strMan.GetStringInFile("maploaded", "parsecmd.c")
 	str = strings.ReplaceAll(str, "%S", "%s")
-	nox_xxx_printCentered_445490(fmt.Sprintf(str, fname))
+	printCenteredMessage_445490(fmt.Sprintf(str, fname))
 	return nil
 }

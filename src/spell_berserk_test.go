@@ -38,7 +38,7 @@ func TestBerserkerConfusionWrapsFacing(t *testing.T) {
 				Buffs:               1 << server.ENCHANT_CONFUSED,
 			}
 			player.PlayerUnit = unit
-			nox_xxx_warriorBerserker_53FEB0(unit)
+			activateBerserkerCharge_53FEB0(unit)
 			if unit.FacingDirection != tc.direction || unit.NextFacingDirection != tc.want || update.State != server.PlayerState1 {
 				t.Fatalf("Berserker facing = %d -> %d (state %d), want %d -> %d", unit.FacingDirection, unit.NextFacingDirection, update.State, tc.direction, tc.want)
 			}

@@ -49,8 +49,8 @@ func decodeObjectOutOfSightState48EA70(data []byte) (objectOutOfSightState48EA70
 // called by GAME.EXE at 0048F86D and 0048F874. The wire code carries both the
 // namespace bit and the drawable ID.
 func findObjectOutOfSightDrawable48EA70(first *client.Drawable, wireCode uint16) *client.Drawable {
-	wantStatic := nox_xxx_netTestHighBit_578B70(wireCode)
-	wantID := uint32(nox_xxx_netClearHighBit_578B30(wireCode))
+	wantStatic := netCodeHasHighBit_578B70(wireCode)
+	wantID := uint32(netCodeWithoutHighBit_578B30(wireCode))
 	for drawable := first; drawable != nil; drawable = drawable.NextDrawable {
 		isStatic := drawable.Class().HasAny(object.ClassClientPersist | object.ClassImmobile)
 		if isStatic == wantStatic && drawable.NetCode32 == wantID {
@@ -88,7 +88,7 @@ func handleObjectOutOfSightNative48EA70(data []byte, hooks objectOutOfSightHooks
 	if dr == hooks.localDrawable() {
 		return 3
 	}
-	if nox_xxx_netTestHighBit_578B70(state.WireCode) {
+	if netCodeHasHighBit_578B70(state.WireCode) {
 		hooks.deactivate(dr)
 	} else {
 		hooks.deleteDrawable(dr)
@@ -124,7 +124,7 @@ func handleObjectInShadowsNative48EA70(data []byte, hooks objectInShadowsHooks48
 	if hasSelfRemovingAnimation48EA70(dr, hooks.animateDrawFunc, hooks.animationKind) || dr == hooks.localDrawable() {
 		return 3
 	}
-	if nox_xxx_netTestHighBit_578B70(state.WireCode) {
+	if netCodeHasHighBit_578B70(state.WireCode) {
 		hooks.deactivate(dr)
 	} else {
 		hooks.deleteDrawable(dr)

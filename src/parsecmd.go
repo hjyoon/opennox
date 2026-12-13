@@ -58,9 +58,9 @@ var (
 			s := c.Strings().GetStringInFile("processingobs", "parsecmd.c")
 			c.Print(console.ColorRed, s)
 			if noxflags.HasGame(noxflags.GameHost) {
-				nox_xxx_serverHandleClientConsole_443E90(clientPlayer(), 0, cur)
+				handleRemoteConsoleCommand_443E90(clientPlayer(), 0, cur)
 			} else {
-				nox_xxx_netServerCmd_440950(0, cur)
+				sendServerConsoleCommand_440950(0, cur)
 			}
 			return true
 		}},

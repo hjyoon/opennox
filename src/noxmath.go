@@ -2,8 +2,8 @@ package opennox
 
 import "image"
 
-func nox_xxx_math_roundDirI16(v int16) uint16 {
-	return uint16(uint8(v))
+func wrapDirectionIndex(direction int16) uint16 {
+	return uint16(uint8(direction))
 }
 
 // sincosTable16 assumes circle radius of 16, and expects an angle in range [0,256).

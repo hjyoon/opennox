@@ -22,7 +22,8 @@ var noxCursors struct {
 	Caution    *legacy.ImageRef
 }
 
-func nox_xxx_cursorLoadAll_477710() {
+// GAME.EXE VA 0x477710, PE32 file offset 0x077710.
+func loadCursorImages_477710() {
 	p := &noxCursors
 	if p.Select != nil {
 		return

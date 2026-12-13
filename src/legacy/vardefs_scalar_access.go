@@ -100,7 +100,7 @@ func FadeObjects_59ABC4() int {
 }
 
 func Get_nox_client_renderBubbles_80844() int {
-	return int(clientUIWords.render_bubbles)
+	return int(clientUIWords.renderMeterBubbles_59ABCC)
 }
 
 func Get_nox_server_sanctuaryHelp_54276() int {
@@ -359,7 +359,7 @@ func SetFadeObjects_59ABC4(v int) {
 }
 
 func Set_nox_client_renderBubbles_80844(v int) {
-	clientUIWords.render_bubbles = uint32(v)
+	clientUIWords.renderMeterBubbles_59ABCC = uint32(v)
 }
 
 func Set_nox_server_sanctuaryHelp_54276(v int) {
@@ -422,7 +422,7 @@ func ImportantRecipientMaskPtr_85B404() *uint32 {
 }
 
 func SetNPCDialogActive_6E6A54(active int) {
-	clientUIWords.dialog_active = uint32(active)
+	clientUIWords.npcDialogActive_6E6A54 = uint32(active)
 }
 
 func ClientHighlightColor_853BAC() uint32 {

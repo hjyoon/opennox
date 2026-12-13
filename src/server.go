@@ -46,7 +46,8 @@ func init() {
 	}
 }
 
-func nox_xxx_checkGameFlagPause_413A50() bool {
+// GAME.EXE VA 0x413A50, PE32 file offset 0x013A50.
+func isGamePaused_413A50() bool {
 	return noxflags.HasGame(noxflags.GamePause)
 }
 
@@ -69,7 +70,7 @@ func NewServer(log *slog.Logger, pr console.Printer, sm *strman.StringManager) *
 	s.Server.ExtServer = unsafe.Pointer(s)
 	s.Server.CurrentMapFilename_409B30 = legacy.CurrentMapFilename_409B30
 	s.NetSendPacketXxx = legacy.QueueImportantPacket_4E5030
-	s.NetStr.OnDiscover = nox_xxx_servNetInitialPackets_552A80_discover
+	s.NetStr.OnDiscover = buildDiscoveryReply_552A80
 	s.NetStr.OnExtPacket = handleGameExPacket_10002680
 	s.NetStr.GetMaxPlayers = func() int {
 		return s.getServerMaxPlayers()
@@ -217,7 +218,12 @@ func (s *Server) commitUnitMovementAndTickStatuses_51B43F() {
 	}
 }
 
-func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
+// GAME.EXE stores the last latency report tick at VA 0x74E728 using the
+// two DWORD stores at PE32 file offsets 0x0D2F81 and 0x0D2F87.
+const lastLatencyReportTickOffset_74E728 = 0x74E728 - 0x5D4594
+
+// GAME.EXE VA 0x4D2DA0, PE32 file offset 0x0D2DA0.
+func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 	if legacy.WOLReconnectScheduled_655510() == 1 && s.Frame() == uint32(legacy.WOLReconnectAttemptFrame_655518()) {
 		legacy.AttemptWOLReconnect_41E390()
 	}
@@ -270,9 +276,10 @@ func (s *Server) nox_xxx_updateServer_4D2DA0(ticks uint64) {
 		s.NetPrintCompToAll(int(*(*uint32)(unsafe.Pointer(&settings.LatencyCompensationMode))))
 		legacy.SetLatencyCompensationReportPending_40A6A0(0)
 	}
-	if (ticks - *memmap.PtrUint64(0x5D4594, 1548692)) > 0x1F4 {
+	lastLatencyReportMillis := memmap.PtrUint64(0x5D4594, lastLatencyReportTickOffset_74E728)
+	if nowMillis-*lastLatencyReportMillis > 500 {
 		legacy.Nox_xxx_netReportAllLatency_4D3050()
-		*memmap.PtrUint64(0x5D4594, 1548692) = ticks
+		*lastLatencyReportMillis = nowMillis
 	}
 	if noxflags.HasGame(noxflags.GameModeChat) && legacy.PrivateChatTeamsEnabled_40A740() == 0 && s.Teams.Count() != 0 && !noxflags.HasGamePlay(noxflags.GameplayAutoAssignTeams) {
 		legacy.AssignPlayersToNearestChatTeam_4183C0()
@@ -322,20 +329,20 @@ func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) 
 	}
 	if noxflags.HasGame(noxflags.GameSuddenDeath) || s.matchCountdownOverride_5D539C {
 		message := s.Strings().GetStringInFile("NotInSuddenDeath", "settings.c")
-		nox_xxx_printCentered_445490(message)
+		printCenteredMessage_445490(message)
 		return
 	}
 	legacy.MarkServerSettingsDirty_40A670()
 	if nox_client_isConnected() {
 		if minutes == 0 {
 			message := s.Strings().GetStringInFile("parsecmd.c:timedisabled", "settings.c")
-			nox_xxx_printCentered_445490(message)
+			printCenteredMessage_445490(message)
 		} else {
 			message := s.Strings().GetStringInFile("parsecmd.c:timeset", "settings.c")
-			nox_xxx_printCentered_445490(fmt.Sprintf(message, minutes))
+			printCenteredMessage_445490(fmt.Sprintf(message, minutes))
 			if legacy.HasMatchOpponents_40A8A0() == 0 {
 				message := s.Strings().GetStringInFile("TimeLimitDeferred", "settings.c")
-				nox_xxx_printCentered_445490(message)
+				printCenteredMessage_445490(message)
 			}
 		}
 	}
@@ -344,7 +351,7 @@ func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) 
 }
 
 func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
-	s.nox_xxx_updateServer_4D2DA0(tickTime)
+	s.updateServerMatch_4D2DA0(tickTime)
 	s.ReceiveClientDatagrams_4DEB30()
 	s.receiveHostClientPackets_4DEB50()
 	if !mainloopContinue {
@@ -361,7 +368,7 @@ func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {
 			})
 			legacy.RefreshQuestDifficulty_4E4170()
 		}
-		nox_xxx_spellBookReact_4FCB70()
+		tickSpellCasting_4FCB70()
 		s.abilities.Update()
 		s.noxScript.ActRun()
 		s.ScriptTick()

@@ -50,7 +50,7 @@ func sub_43AF80() C.int { return C.int(ClientJoinState_43AF80()) }
 func sub_4611A0() C.int { return C.int(quickbarControls.targeting_ability) }
 
 //export sub_4674A0
-func sub_4674A0() C.int { return C.int(clientUIWords.player_gold) }
+func sub_4674A0() C.int { return C.int(clientUIWords.localPlayerGold_6D7C2C) }
 
 //export sub_4675B0
 func sub_4675B0() C.int { return C.int(inventoryState.mode) }
@@ -68,7 +68,7 @@ func sub_478030() C.int { return C.int(clientUIWords.shopActive_6E0914) }
 func sub_479590() C.int { return C.int(clientUIWords.shopMode_6E0918) }
 
 //export sub_47A260
-func sub_47A260() C.int { return C.int(clientUIWords.dialog_active) }
+func sub_47A260() C.int { return C.int(clientUIWords.npcDialogActive_6E6A54) }
 
 //export sub_50FD20
 func sub_50FD20(ptr unsafe.Pointer, owner *C.nox_object_t) C.int {

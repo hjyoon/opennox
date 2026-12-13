@@ -106,6 +106,6 @@ func openClientDisconnectDialog_43CF70() {
 	if localPlayer := getCurPlayer(); localPlayer != nil {
 		legacy.SetPlayerStatus_4174F0(localPlayer, server.PlayerStatusFullTimestampPending)
 		request := [...]byte{byte(netmsg.MSG_NEED_TIMESTAMP)}
-		nox_xxx_netClientSend2_4E53C0(server.HostPlayerIndex, request[:], nil, 1)
+		queueImportantGamePacket_4E53C0(server.HostPlayerIndex, request[:], nil, 1)
 	}
 }

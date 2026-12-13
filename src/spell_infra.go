@@ -13,16 +13,17 @@ func castInfravision(spellID spell.ID, _, _, _ *server.Object, args *server.Spel
 	})
 }
 
-func nox_xxx_warriorInfravis_540110(u *server.Object, dur int) {
-	if u == nil {
+// GAME.EXE VA 0x540110, PE32 file offset 0x140110.
+func activateInfravision_540110(unit *server.Object, duration int) {
+	if unit == nil {
 		return
 	}
-	if !u.Class().Has(object.ClassPlayer) {
+	if !unit.Class().Has(object.ClassPlayer) {
 		return
 	}
 	s := noxServer
-	if ud := u.UpdateDataPlayer(); ud != nil {
-		asObjectS(u).ApplyEnchant(server.ENCHANT_INFRAVISION, dur, int(ud.Player.SpellLvl[server.AbilityInfravis]))
-		s.abilities.reportActiveState_4D8150(u, server.AbilityInfravis, true)
+	if update := unit.UpdateDataPlayer(); update != nil {
+		asObjectS(unit).ApplyEnchant(server.ENCHANT_INFRAVISION, duration, int(update.Player.SpellLvl[server.AbilityInfravis]))
+		s.abilities.reportActiveState_4D8150(unit, server.AbilityInfravis, true)
 	}
 }

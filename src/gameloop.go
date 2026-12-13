@@ -31,7 +31,7 @@ import (
 
 var (
 	debugMainloop                       = os.Getenv("NOX_DEBUG_MAINLOOP") == "true"
-	g_v20                               bool
+	scriptMusicScopePushed              bool
 	gameConnectionAccepted_4017F5       bool   // GAME.EXE keeps the accepted connection in ESI.
 	mainloopContinue                    = true // nox_continue_mainloop_93196
 	menuOrHostLoopEnabled_59DC10        = true // GAME.EXE VA 0x59DC10, PE32 file offset 0x19DC10.
@@ -614,7 +614,7 @@ func (s *Server) runDedicatedServer(startup dedicatedServerStartup) error {
 func mainloopConnectOrHost() (again bool, _ error) {
 	legacy.PushScriptMusicScope_43DB60()
 	legacy.QueueMusicStop_43D990()
-	g_v20 = true
+	scriptMusicScopePushed = true
 	serviceAudioDuringBlockingWork_43F140(800)
 	noxServer.Rand.Reset()
 	noxServer.SetInitialFrame()
@@ -768,9 +768,9 @@ func (c *Client) cmainLoop() {
 	if !beginClientMenuWait_43BFE0() {
 		return
 	}
-	if g_v20 {
+	if scriptMusicScopePushed {
 		legacy.PopScriptMusicScope_43DBA0()
-		g_v20 = false
+		scriptMusicScopePushed = false
 	}
 	serviceDigitalAudio_43F1A0()
 	c.mainloop_43E290(false)
@@ -894,7 +894,7 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 	setMapAnnouncementFrame_40A360(0)
 
 	if err := conn.DialWait(10*time.Second, func() {
-		s.nox_xxx_netSendBySock_40EE10(conn.Conn, server.HostPlayerIndex, netlist.Kind0)
+		s.flushQueuedGamePackets_40EE10(conn.Conn, server.HostPlayerIndex, netlist.Kind0)
 	}, func() bool {
 		return mapAnnouncementFrame_40A370() != 0
 	}); err != nil {
@@ -1220,14 +1220,16 @@ func (c *Client) teardownClientSession_435EB0() {
 	gameSetPlayState(2)
 }
 
-func nox_xxx_printCentered_445490(str string) {
+// GAME.EXE VA 0x445490, PE32 file offset 0x045490.
+func printCenteredMessage_445490(str string) {
 	if len(str) == 0 {
 		return
 	}
 	legacy.Nox_xxx_printCentered_445490(str)
 }
 
-func nox_xxx_cliDrawConnectedLoop_43B360() int {
+// GAME.EXE VA 0x43B360, PE32 file offset 0x03B360.
+func finishLobbyGameJoin_43B360() int {
 	noxflags.SetGame(noxflags.GameLobbySession)
 	noxflags.UnsetGame(noxflags.GameHost)
 	serverHost := alloc.GoString((*byte)(unsafe.Add(legacy.GetSelectedLobbyServer_69B3B4(), 12)))

@@ -94,10 +94,10 @@ func (c *Client) loadVerifiedClientMap_43DF12(mapPath string) error {
 	if mapModeFlags(legacy.CurrentMapMetadata_974880().ModeFlags())&mapModeChat != 0 {
 		const source = `C:\NoxPost\src\Client\System\gameloop.c`
 		enteredChatMessage := c.Strings().GetStringInFile("cdecode.c:EnterChat", source)
-		nox_xxx_printCentered_445490(enteredChatMessage)
+		printCenteredMessage_445490(enteredChatMessage)
 		chatKey := c.ctrl.BindingTitle_42E8E0(8, 1)
 		chatKeyFormat := c.Strings().GetStringInFile("cdecode.c:KeyToChat", source)
-		nox_xxx_printCentered_445490(fmt.Sprintf(chatKeyFormat, chatKey))
+		printCenteredMessage_445490(fmt.Sprintf(chatKeyFormat, chatKey))
 	}
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) {
 		c.Log.Info("fade due to map change")

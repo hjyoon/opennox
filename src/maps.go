@@ -761,7 +761,8 @@ func (s *Server) FreeMapStaging_503F40() {
 	s.ResetMapStaging_5028E0()
 }
 
-func nox_xxx_mapSetDataDefault_416500() {
+// GAME.EXE VA 0x416500, PE32 file offset 0x016500.
+func resetServerSettingsDefaults_416500() {
 	// Clear the packed records at 0062F048 using their PE32 stride.
 	var emptySettings [server.SettingsRecordSizePE32]byte
 	*(*[server.SettingsRecordSizePE32]byte)(unsafe.Pointer(gameSettingsRecord_416590(server.GameSettingsLiveRecordIndex))) = emptySettings

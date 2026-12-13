@@ -6,7 +6,8 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func nox_xxx_objGetTeamByNetCode_418C80(code int) *server.ObjectTeam {
+// GAME.EXE VA 0x418C80, PE32 file offset 0x018C80.
+func teamMembershipByNetCode_418C80(code int) *server.ObjectTeam {
 	if noxflags.HasGame(noxflags.GameHost) {
 		p := noxServer.getObjectFromNetCode(code)
 		if p != nil {
@@ -24,7 +25,7 @@ func nox_xxx_objGetTeamByNetCode_418C80(code int) *server.ObjectTeam {
 func (s *Server) createCoopTeam() {
 	noxflags.SetGame(noxflags.GameModeCoopTeam)
 	t := s.Teams.GetOrCreate(1)
-	if localMembership := nox_xxx_objGetTeamByNetCode_418C80(legacy.ClientPlayerNetCode()); localMembership != nil {
+	if localMembership := teamMembershipByNetCode_418C80(legacy.ClientPlayerNetCode()); localMembership != nil {
 		legacy.Nox_xxx_createAtImpl_4191D0(t.ID(), localMembership, 0, legacy.ClientPlayerNetCode(), 0)
 	}
 	if t != nil {
@@ -43,7 +44,7 @@ func (s *Server) TeamRemove(t *server.Team, netUpd bool) {
 		s.NetTeamRemove(t)
 	}
 	for pl := s.Players.First(); pl != nil; pl = s.Players.Next(pl) {
-		objt := nox_xxx_objGetTeamByNetCode_418C80(pl.NetCode())
+		objt := teamMembershipByNetCode_418C80(pl.NetCode())
 		if objt != nil && objt.ID == t.ID() {
 			legacy.DetachTeamMember_418E40(t, objt)
 		}

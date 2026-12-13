@@ -57,7 +57,7 @@ func updateFireballDrawable4CCE70(ball *client.Drawable, power int, hooks fireba
 
 func (c *Client) updateFireballDrawable4CCE70(ball *client.Drawable, power int) int {
 	return updateFireballDrawable4CCE70(ball, power, fireballDrawableHooks4CCEA0{
-		paused: nox_xxx_checkGameFlagPause_413A50,
+		paused: isGamePaused_413A50,
 		typeID: c.Things.IndByID,
 		random: c.srv.Rand.Other.Int,
 		frame:  c.srv.Frame,

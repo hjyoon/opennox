@@ -47,7 +47,7 @@ func createNPCDialogWindow() bool {
 	}
 	root.AddCleanup(func() {
 		if npcDialogWindow_6E6A58 == root {
-			npcDialogWindow_6E6A58, clientUIWords.dialog_active = nil, 0
+			npcDialogWindow_6E6A58, clientUIWords.npcDialogActive_6E6A54 = nil, 0
 		}
 	})
 	if npcDialogProcC != nil {
@@ -78,7 +78,7 @@ func createNPCDialogWindow() bool {
 	done.SetDraw(drawNPCDialogDone)
 	root.SetEnabled(false)
 	root.Hide()
-	clientUIWords.dialog_active = 0
+	clientUIWords.npcDialogActive_6E6A54 = 0
 	return true
 }
 
@@ -109,7 +109,7 @@ func drawNPCDialogBackground(_ *gui.Window, draw *gui.WindowData) int {
 
 func destroyNPCDialogWindow() {
 	destroyClientWindow(npcDialogWindow_6E6A58)
-	npcDialogWindow_6E6A58, clientUIWords.dialog_active = nil, 0
+	npcDialogWindow_6E6A58, clientUIWords.npcDialogActive_6E6A54 = nil, 0
 }
 
 func npcDialogRuntime479B00() gui.NPCDialogRuntime479B00 {

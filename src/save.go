@@ -207,7 +207,7 @@ func clientSavePlayerChar(path string, data []byte) int {
 	if !noxflags.HasGame(noxflags.GameHost) && len(data) < expSize {
 		str := strMan.GetStringInFile("Wol.c:WolApierror", "XferPlyr.c")
 		noxConsole.Print(console.ColorBlue, str)
-		nox_xxx_printCentered_445490(str)
+		printCenteredMessage_445490(str)
 		saveLog.Printf("SavePlayerOnClient: Error - character file too small %q (%d vs %d)\n", path, len(data), expSize)
 		return 0
 	}

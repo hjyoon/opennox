@@ -64,7 +64,7 @@ func (c *Client) DrawNPC(vp *noxrender.Viewport, dr *client.Drawable) int {
 		c.DrawWeapon(vp, dr, npc.WeaponEquipMask, &npc.WeaponSlots, animation, frameIndex)
 	}
 	var team *server.Team
-	if membership := nox_xxx_objGetTeamByNetCode_418C80(int(dr.NetCode32)); membership != nil {
+	if membership := teamMembershipByNetCode_418C80(int(dr.NetCode32)); membership != nil {
 		team = c.Server.Teams.ByID(membership.ID)
 	}
 	c.DrawObjectName(vp, dr, team, "")

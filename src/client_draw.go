@@ -151,7 +151,7 @@ func (c *Client) drawClientScene_436100() {
 	}
 	if !c.usesLocalHostPacing() && memmap.Uint32(0x587000, hostSceneSkipEnabledOffset_59BEDC) != 0 && !sceneClockReset &&
 		noxflags.HasGame(noxflags.GameHost) && nox_ticks_getNext() < 0 && menuShellActive_69B5B0 == 0 &&
-		!nox_xxx_checkGameFlagPause_413A50() && !noxflags.HasEngine(noxflags.EngineNoRendering) {
+		!isGamePaused_413A50() && !noxflags.HasEngine(noxflags.EngineNoRendering) {
 		noxflags.SetEngine(noxflags.EnginePause)
 		return
 	}

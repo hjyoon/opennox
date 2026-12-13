@@ -36,7 +36,8 @@ const phonemeLeafNativeSize = 40 + 10*(unsafe.Sizeof(uintptr(0))-4)
 
 var _ = [1]struct{}{}[phonemeLeafNativeSize-unsafe.Sizeof(server.PhonemeLeaf{})]
 
-func nox_xxx_spellAwardAll1_4EFD80(p *server.Player) {
+// GAME.EXE VA 0x4EFD80, PE32 file offset 0x0EFD80.
+func awardAllBeastGuides_4EFD80(p *server.Player) {
 	noxServer.BeastScrollAwardAll4EFD80(p, server.BeastScrollAwardAllRuntime4EFD80{
 		ResetProtection: func(token uint32, value int32) {
 			legacy.Nox_xxx_playerResetProtectionCRC_56F7D0(token, int(value))
@@ -54,7 +55,8 @@ func nox_xxx_spellAwardAll1_4EFD80(p *server.Player) {
 	})
 }
 
-func nox_xxx_spellAwardAll2_4EFC80(p *server.Player) {
+// GAME.EXE VA 0x4EFC80, PE32 file offset 0x0EFC80.
+func awardAllSpells_4EFC80(p *server.Player) {
 	noxServer.SpellAwardAll4EFC80(p, server.SpellAwardAllRuntime4EFC80{
 		ResetProtection: func(token uint32, value int32) {
 			legacy.Nox_xxx_playerResetProtectionCRC_56F7D0(token, int(value))
@@ -81,7 +83,8 @@ func nox_xxx_spellAwardAll2_4EFC80(p *server.Player) {
 	})
 }
 
-func nox_xxx_spellAwardAll3_4EFE10(p *server.Player) {
+// GAME.EXE VA 0x4EFE10, PE32 file offset 0x0EFE10.
+func awardAllWarriorAbilities_4EFE10(p *server.Player) {
 	noxServer.WarriorAbilityAwardAll4EFE10(p, server.WarriorAbilityAwardAllRuntime4EFE10{
 		AwardProtection: func(token uint32, index, level int32) {
 			legacy.Nox_xxx_playerAwardSpellProtectionCRC_56FCE0(token, int(index), int(level))
@@ -115,7 +118,8 @@ func (s *Server) SpellGrantToPlayer4FB550(
 	)
 }
 
-func nox_xxx_spellTitle_424930(ind int) (string, bool) {
+// GAME.EXE VA 0x424930, PE32 file offset 0x024930.
+func spellTitle_424930(ind int) (string, bool) {
 	sp := noxServer.Spells.DefByInd(spell.ID(ind))
 	if sp == nil || !sp.IsValid() {
 		return "", false
@@ -123,7 +127,8 @@ func nox_xxx_spellTitle_424930(ind int) (string, bool) {
 	return sp.Title, true
 }
 
-func nox_xxx_spellDescription_424A30(ind int) (string, bool) {
+// GAME.EXE VA 0x424A30, PE32 file offset 0x024A30.
+func spellDescription_424A30(ind int) (string, bool) {
 	sp := noxServer.Spells.DefByInd(spell.ID(ind))
 	if sp == nil {
 		return "", false
@@ -131,7 +136,8 @@ func nox_xxx_spellDescription_424A30(ind int) (string, bool) {
 	return sp.Desc, true
 }
 
-func nox_xxx_spellIcon_424A90(ind int) unsafe.Pointer {
+// GAME.EXE VA 0x424A90, PE32 file offset 0x024A90.
+func spellIcon_424A90(ind int) unsafe.Pointer {
 	sp := noxServer.Spells.DefByInd(spell.ID(ind))
 	if sp == nil {
 		return nil
@@ -139,7 +145,8 @@ func nox_xxx_spellIcon_424A90(ind int) unsafe.Pointer {
 	return unsafe.Pointer(((*noxrender.Image)(sp.Icon)).C())
 }
 
-func nox_xxx_spellIconHighlight_424AB0(ind int) unsafe.Pointer {
+// GAME.EXE VA 0x424AB0, PE32 file offset 0x024AB0.
+func spellEnabledIcon_424AB0(ind int) unsafe.Pointer {
 	sp := noxServer.Spells.DefByInd(spell.ID(ind))
 	if sp == nil {
 		return nil
@@ -222,9 +229,10 @@ func serverSetAllWarriorAbilities(p *Player, enable bool, max int) {
 	}
 }
 
-func nox_xxx_spellBookReact_4FCB70() {
+// GAME.EXE VA 0x4FCB70, PE32 file offset 0x0FCB70.
+func tickSpellCasting_4FCB70() {
 	spellBookReact4FCB70(
-		nox_xxx_spellCastByBook_4FCB80,
+		processSpellGestureQueue_4FCB80,
 		noxServer.spells.duration.process4FEEF0,
 	)
 }
@@ -545,7 +553,8 @@ func (s *Server) spellAcceptDuration4FD400(
 	return spellAcceptBool4FD400(s.spells.duration.New(spellID, source, owner, castingObject, arg, level, create, update, destroy, timeout))
 }
 
-func nox_xxx_castSpellByUser_4FDD20(spellID int32, caster *server.Object, arg *server.SpellAcceptArg) int32 {
+// GAME.EXE VA 0x4FDD20, PE32 file offset 0x0FDD20.
+func castUserSpell_4FDD20(spellID int32, caster *server.Object, arg *server.SpellAcceptArg) int32 {
 	return noxServer.CastSpellByUser4FDD20(spell.ID(spellID), caster, arg)
 }
 

@@ -28,6 +28,9 @@ func (r *Funcs[F]) Lookup(cfnc unsafe.Pointer) (F, bool) {
 	return fnc, ok
 }
 
+// HasFallback reports whether an unregistered address can be wrapped on call.
+func (r *Funcs[F]) HasFallback() bool { return r.wrap != nil }
+
 func (r *Funcs[F]) Get(cfnc unsafe.Pointer) F {
 	if cfnc == nil {
 		var zero F

@@ -1235,6 +1235,9 @@ func (s *Server) loadNextServerMap_4D1860() error {
 			s.SendQuestSilverKeySharing_4D7280(255, s.Doors.QuestSilverKeySharing_4D72C0())
 		}
 	}
+	if err := s.CheckMapObjectUpdateBindings(); err != nil {
+		return fmt.Errorf("map %q: %w", s.getServerMap(), err)
+	}
 	return nil
 }
 

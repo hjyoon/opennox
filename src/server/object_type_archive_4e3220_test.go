@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"math"
+	"strings"
 	"testing"
 	"unsafe"
 
@@ -72,6 +73,39 @@ func TestReadObjectTypeRecordDiscardsUnterminatedDefinition(t *testing.T) {
 	}
 	if ind := definitions.IndByID("Retried"); ind != 1 {
 		t.Fatalf("retried index = %d, want 1", ind)
+	}
+}
+
+func TestCheckTypesValidatesArchiveUpdateBindings(t *testing.T) {
+	const unboundName = "ArchiveUnboundUpdateFixture"
+	RegisterObjectUpdate(unboundName, unsafe.Pointer(new(byte)), 0)
+	t.Cleanup(func() { delete(updateFuncs, unboundName) })
+
+	var s Server
+	s.Types.init(slog.Default())
+	s.Types.Free()
+	t.Cleanup(s.Types.Free)
+	load := func(name, update string) {
+		t.Helper()
+		record := append(objectTypeRecordText(name, "UPDATE = "+update), 0)
+		if err := s.Types.ReadObjectTypeRecord(objectTypeRecordFile(t, record)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	load("ArchiveNoUpdate", "WeaponArmorUpdate")
+	load("ArchiveBoundUpdate", "HomingProjectileUpdate")
+	if err := s.CheckTypes(); err != nil {
+		t.Fatalf("valid archive: %v", err)
+	}
+
+	load("ArchiveUnboundType", unboundName)
+	err := s.CheckTypes()
+	if objUpdate.HasFallback() {
+		if err != nil {
+			t.Fatalf("archive with a foreign update fallback: %v", err)
+		}
+	} else if err == nil || !strings.Contains(err.Error(), `object type "ArchiveUnboundType": update "ArchiveUnboundUpdateFixture" has no native Go binding`) {
+		t.Fatalf("archive with an unbound native update: %v", err)
 	}
 }
 

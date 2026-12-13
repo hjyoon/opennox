@@ -798,6 +798,11 @@ func (s *serverObjTypes) checkTypes() error {
 	if err := s.checkObjectTypeCollisionSizes_4E3110(); err != nil {
 		return err
 	}
+	for typ := s.first; typ != nil; typ = typ.next {
+		if err := validateObjectUpdateBinding(typ.Update); err != nil {
+			return fmt.Errorf("object type %q: %w", typ.ID(), err)
+		}
+	}
 	s.protectTypeCheck()
 	return nil
 }

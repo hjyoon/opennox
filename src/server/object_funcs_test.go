@@ -3,8 +3,11 @@ package server
 import (
 	"bytes"
 	"fmt"
+	"strings"
 	"testing"
 	"unsafe"
+
+	"github.com/opennox/libs/object"
 )
 
 func TestObjectCreateHandlerReturnsExactRegistration(t *testing.T) {
@@ -62,6 +65,42 @@ func TestObjectUpdateHandlerReturnsExactRegistration(t *testing.T) {
 	}
 	if gotPtr, gotSize, ok := ObjectUpdateHandler(name + "Missing"); ok || gotPtr != nil || gotSize != 0 {
 		t.Fatalf("missing ObjectUpdateHandler = %p/%d/%t, want nil/0/false", gotPtr, gotSize, ok)
+	}
+}
+
+func TestCheckMapObjectUpdateBindingsUsesLiveCallbacks(t *testing.T) {
+	const name = "MapUnboundUpdateFixture"
+	unbound := unsafe.Pointer(new(byte))
+	RegisterObjectUpdate(name, unbound, 0)
+	t.Cleanup(func() { delete(updateFuncs, name) })
+
+	var s Server
+	for _, tc := range []struct {
+		name string
+		head **Object
+	}{
+		{"world", &s.Objs.List},
+		{"pending", &s.Objs.Pending},
+		{"missile", &s.Objs.MissileList},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			obj := &Object{Update: unbound, ObjFlags: object.FlagDestroyed, TypeInd: 12, ScriptIDVal: 44}
+			*tc.head = &Object{Update: updateFuncs["HomingProjectileUpdate"].Func, ObjNext: obj}
+			t.Cleanup(func() { *tc.head = nil })
+			if err := s.CheckMapObjectUpdateBindings(); err != nil {
+				t.Fatalf("bound and destroyed objects: %v", err)
+			}
+
+			obj.ObjFlags = 0
+			err := s.CheckMapObjectUpdateBindings()
+			if objUpdate.HasFallback() {
+				if err != nil {
+					t.Fatalf("object with a foreign update fallback: %v", err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), `object type 12 (script ID 44): update "MapUnboundUpdateFixture" has no native Go binding`) {
+				t.Fatalf("active object with an unbound native update: %v", err)
+			}
+		})
 	}
 }
 

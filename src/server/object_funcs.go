@@ -236,6 +236,36 @@ func CallObjectUpdate(fnc unsafe.Pointer, obj *Object) {
 	objUpdate.Get(fnc)(obj)
 }
 
+func validateObjectUpdateBinding(address unsafe.Pointer) error {
+	if address == nil {
+		return nil
+	}
+	update, registered := objUpdate.Lookup(address)
+	if update != nil || (!registered && objUpdate.HasFallback()) {
+		return nil
+	}
+	return fmt.Errorf("update %q has no native Go binding", objectUpdateName(address))
+}
+
+// CheckMapObjectUpdateBindings checks the update identities after map loading
+// and player/companion restoration have selected the live callbacks.
+func (s *Server) CheckMapObjectUpdateBindings() error {
+	for _, head := range [...]*Object{s.Objs.First(), s.Objs.FirstPending(), s.Objs.MissileList} {
+		for obj := head; obj != nil; obj = obj.Next() {
+			if obj.Flags().Has(object.FlagDestroyed) {
+				continue
+			}
+			if err := validateObjectUpdateBinding(obj.Update); err != nil {
+				if typ := s.Types.ByInd(int(obj.TypeInd)); typ != nil {
+					return fmt.Errorf("object %q (script ID %d): %w", typ.ID(), obj.ScriptIDVal, err)
+				}
+				return fmt.Errorf("object type %d (script ID %d): %w", obj.TypeInd, obj.ScriptIDVal, err)
+			}
+		}
+	}
+	return nil
+}
+
 // ObjectUpdateHandler returns the exact registered update callback and data
 // size for name. This exposes the native contract selected while loading a
 // thing.bin object type without invoking the callback.

@@ -106,60 +106,57 @@ func init() {
 	server.RegisterObjectUpdateGo("ProjectileUpdate", objectUpdateIDs.Projectile, func(obj *server.Object) {
 		UpdateProjectileLifetime_53AC10(obj)
 	}, 0)
-	server.RegisterObjectUpdateGo("SpellProjectileUpdate", objectUpdateIDs.SpellProjectile, spellProjectileUpdateCall53B940, unsafe.Sizeof(server.SpellProjectileUpdateData{}))
-	server.RegisterObjectUpdateGo("AntiSpellProjectileUpdate", objectUpdateIDs.AntiSpellProjectile, antiSpellProjectileUpdateCall53BB00, unsafe.Sizeof(server.MissileUpdateData{}))
-	server.RegisterObjectUpdateGo("DoorUpdate", objectUpdateIDs.Door, doorUpdateCall53AC50, unsafe.Sizeof(server.DoorUpdateData{}))
-	server.RegisterObjectUpdateGo("SparkUpdate", objectUpdateIDs.Spark, sparkUpdateCall53ADC0, unsafe.Sizeof(server.SparkUpdateData{}))
+	server.RegisterObjectUpdateRecordGo[server.SpellProjectileUpdateData]("SpellProjectileUpdate", objectUpdateIDs.SpellProjectile, spellProjectileUpdateCall53B940)
+	server.RegisterObjectUpdateRecordGo[server.MissileUpdateData]("AntiSpellProjectileUpdate", objectUpdateIDs.AntiSpellProjectile, antiSpellProjectileUpdateCall53BB00)
+	server.RegisterObjectUpdateRecordGo[server.DoorUpdateData]("DoorUpdate", objectUpdateIDs.Door, doorUpdateCall53AC50)
+	server.RegisterObjectUpdateRecordGo[server.SparkUpdateData]("SparkUpdate", objectUpdateIDs.Spark, sparkUpdateCall53ADC0)
 	server.RegisterObjectUpdateGo("ProjectileTrailUpdate", objectUpdateIDs.ProjectileTrail, projectileTrailUpdateCall53AEC0, 0)
-	server.RegisterObjectUpdateGo("PushUpdate", objectUpdateIDs.Push, func(obj *server.Object) {
+	server.RegisterObjectUpdateRecordGo[server.PushUpdateData53B030]("PushUpdate", objectUpdateIDs.Push, func(obj *server.Object) {
 		pushUpdateCall53B030(obj)
-	}, unsafe.Sizeof(server.PushUpdateData53B030{}))
-	server.RegisterObjectUpdateGo("TriggerUpdate", objectUpdateIDs.Trigger, func(obj *server.Object) { updateTrigger53B1B0(obj) }, unsafe.Sizeof(server.TriggerUpdateData{}))
+	})
+	server.RegisterObjectUpdateRecordGo[server.TriggerUpdateData]("TriggerUpdate", objectUpdateIDs.Trigger, func(obj *server.Object) { updateTrigger53B1B0(obj) })
 	server.RegisterObjectUpdateGo("ToggleUpdate", objectUpdateIDs.Toggle, func(obj *server.Object) { updateToggle53B060(obj) }, 60)
 	server.RegisterObjectUpdateRecordGo[server.MonsterUpdateData]("MonsterUpdate", objectUpdateIDs.Monster, func(obj *server.Object) {
 		Nox_xxx_unitUpdateMonster_50A5C0(obj)
 	})
 	server.RegisterObjectUpdateGo("LoopAndDamageUpdate", objectUpdateIDs.LoopAndDamage, server.LoopAndDamageUpdate53B300, 16)
-	server.RegisterObjectUpdateGo("ElevatorUpdate", objectUpdateIDs.Elevator, updateElevator53B5D0, unsafe.Sizeof(server.ElevatorUpdateData{}))
-	server.RegisterObjectUpdateGo("ElevatorShaftUpdate", objectUpdateIDs.ElevatorShaft, func(obj *server.Object) { updateElevatorShaft53B380(obj) }, unsafe.Sizeof(server.ElevatorShaftUpdateData{}))
+	server.RegisterObjectUpdateRecordGo[server.ElevatorUpdateData]("ElevatorUpdate", objectUpdateIDs.Elevator, updateElevator53B5D0)
+	server.RegisterObjectUpdateRecordGo[server.ElevatorShaftUpdateData]("ElevatorShaftUpdate", objectUpdateIDs.ElevatorShaft, func(obj *server.Object) { updateElevatorShaft53B380(obj) })
 	server.RegisterObjectUpdateGo(
 		"PhantomPlayerUpdate",
 		objectUpdateIDs.PhantomPlayer,
 		func(obj *server.Object) { phantomPlayerUpdateCall53B860(obj) },
 		0, // GAME.EXE registration at 005C90F8 declares zero template bytes.
 	)
-	server.RegisterObjectUpdateGo("ObeliskUpdate", objectUpdateIDs.Obelisk, obeliskUpdateCall53C580, unsafe.Sizeof(server.ObeliskUpdateData{}))
-	server.RegisterObjectUpdateGo(
+	server.RegisterObjectUpdateRecordGo[server.ObeliskUpdateData]("ObeliskUpdate", objectUpdateIDs.Obelisk, obeliskUpdateCall53C580)
+	server.RegisterObjectUpdateRecordGo[server.LifetimeUpdateData53B8F0](
 		"LifetimeUpdate",
 		objectUpdateIDs.Lifetime,
 		func(obj *server.Object) { lifetimeUpdateCall53B8F0(obj) },
-		unsafe.Sizeof(server.LifetimeUpdateData53B8F0{}),
 	)
-	server.RegisterObjectUpdateGo("MagicMissileUpdate", objectUpdateIDs.MagicMissile, magicMissileUpdateCall53BDA0, unsafe.Sizeof(server.MissileUpdateData{}))
-	server.RegisterObjectUpdateGo("PixieUpdate", objectUpdateIDs.Pixie, func(obj *server.Object) {
+	server.RegisterObjectUpdateRecordGo[server.MissileUpdateData]("MagicMissileUpdate", objectUpdateIDs.MagicMissile, magicMissileUpdateCall53BDA0)
+	server.RegisterObjectUpdateRecordGo[server.PixieUpdateData]("PixieUpdate", objectUpdateIDs.Pixie, func(obj *server.Object) {
 		Nox_xxx_updatePixie_53CD20(obj)
-	}, unsafe.Sizeof(server.PixieUpdateData{}))
-	server.RegisterObjectUpdateGo(
+	})
+	server.RegisterObjectUpdateRecordGo[server.SkullUpdateData](
 		"SkullUpdate",
 		objectUpdateIDs.Skull,
 		func(obj *server.Object) { skullUpdateCall54F9A0(obj) },
-		unsafe.Sizeof(server.SkullUpdateData{}),
 	)
-	server.RegisterObjectUpdateGo("PentagramUpdate", objectUpdateIDs.Pentagram, func(obj *server.Object) {
+	server.RegisterObjectUpdateRecordGo[server.PentagramUpdateData]("PentagramUpdate", objectUpdateIDs.Pentagram, func(obj *server.Object) {
 		teleportPentagramUpdateCall53BEF0(obj)
-	}, unsafe.Sizeof(server.PentagramUpdateData{}))
-	server.RegisterObjectUpdateGo("InvisiblePentagramUpdate", objectUpdateIDs.InvisiblePentagram, func(obj *server.Object) {
+	})
+	server.RegisterObjectUpdateRecordGo[server.PentagramUpdateData]("InvisiblePentagramUpdate", objectUpdateIDs.InvisiblePentagram, func(obj *server.Object) {
 		invisiblePentagramUpdateCall53C0C0(obj)
-	}, unsafe.Sizeof(server.PentagramUpdateData{}))
+	})
 	server.RegisterObjectUpdateGo("SwitchUpdate", objectUpdateIDs.Switch, func(obj *server.Object) { updateSwitch53B320(obj) }, 0)
 	server.RegisterObjectUpdateGo("BlowUpdate", objectUpdateIDs.Blow, func(obj *server.Object) {
 		blowUpdateCall53C160(obj)
 	}, 0)
-	server.RegisterObjectUpdateGo(
+	server.RegisterObjectUpdateRecordGo[server.MoverUpdateData](
 		"MoverUpdate",
 		objectUpdateIDs.Mover,
 		func(obj *server.Object) { moverUpdateCall54F740(obj) },
-		unsafe.Sizeof(server.MoverUpdateData{}),
 	)
 	server.RegisterObjectUpdateGo("BlackPowderBarrelUpdate", objectUpdateIDs.BlackPowderBarrel, func(obj *server.Object) {
 		blackPowderBarrelUpdateCall53C9A0(obj)
@@ -185,32 +182,30 @@ func init() {
 	server.RegisterObjectUpdateGo("MoonglowUpdate", objectUpdateIDs.Moonglow, func(obj *server.Object) {
 		moonglowUpdateCall53D270(obj)
 	}, 0)
-	server.RegisterObjectUpdateGo("SentryGlobeUpdate", objectUpdateIDs.SentryGlobe, func(obj *server.Object) {
+	server.RegisterObjectUpdateRecordGo[server.SentryUpdateData]("SentryGlobeUpdate", objectUpdateIDs.SentryGlobe, func(obj *server.Object) {
 		sentryGlobeUpdateCall510E60(obj)
-	}, unsafe.Sizeof(server.SentryUpdateData{}))
+	})
 	server.RegisterObjectUpdateGo("TelekinesisUpdate", objectUpdateIDs.Telekinesis, func(obj *server.Object) {
 		telekinesisUpdateCall53D330(obj)
 	}, 0)
-	server.RegisterObjectUpdateGo("FistUpdate", objectUpdateIDs.Fist, func(obj *server.Object) {
+	server.RegisterObjectUpdateRecordGo[server.FistUpdateData]("FistUpdate", objectUpdateIDs.Fist, func(obj *server.Object) {
 		fistUpdateCall53D400(obj)
-	}, unsafe.Sizeof(server.FistUpdateData{}))
-	server.RegisterObjectUpdateGo("MeteorShowerUpdate", objectUpdateIDs.MeteorShower, func(obj *server.Object) {
+	})
+	server.RegisterObjectUpdateRecordGo[server.MeteorUpdateData]("MeteorShowerUpdate", objectUpdateIDs.MeteorShower, func(obj *server.Object) {
 		meteorShowerUpdateCall53D5A0(obj)
-	}, unsafe.Sizeof(server.MeteorUpdateData{}))
-	server.RegisterObjectUpdateGo("MeteorUpdate", objectUpdateIDs.Meteor, func(obj *server.Object) {
+	})
+	server.RegisterObjectUpdateRecordGo[server.MeteorUpdateData]("MeteorUpdate", objectUpdateIDs.Meteor, func(obj *server.Object) {
 		meteorUpdateCall53D6E0(obj)
-	}, unsafe.Sizeof(server.MeteorUpdateData{}))
-	server.RegisterObjectUpdateGo(
+	})
+	server.RegisterObjectUpdateRecordGo[server.ToxicCloudUpdateData](
 		"ToxicCloudUpdate",
 		objectUpdateIDs.ToxicCloud,
 		func(obj *server.Object) { toxicCloudUpdateCall53D850(obj) },
-		unsafe.Sizeof(server.ToxicCloudUpdateData{}),
 	)
-	server.RegisterObjectUpdateGo(
+	server.RegisterObjectUpdateRecordGo[server.ToxicCloudUpdateData](
 		"SmallToxicCloudUpdate",
 		objectUpdateIDs.SmallToxicCloud,
 		func(obj *server.Object) { smallToxicCloudUpdateCall53D960(obj) },
-		unsafe.Sizeof(server.ToxicCloudUpdateData{}),
 	)
 	server.RegisterObjectUpdateGo("ArachnaphobiaUpdate", objectUpdateIDs.Arachnaphobia, func(obj *server.Object) {
 		arachnaphobiaUpdateCall53DA60(obj)
@@ -227,42 +222,37 @@ func init() {
 	server.RegisterObjectUpdateGo("BreakAndRemoveUpdate", objectUpdateIDs.BreakAndRemove, func(obj *server.Object) {
 		breakAndRemoveUpdateCall53DC30(obj)
 	}, 0)
-	server.RegisterObjectUpdateGo(
+	server.RegisterObjectUpdateRecordGo[server.ChakramUpdateData](
 		"ChakramInMotionUpdate",
 		objectUpdateIDs.ChakramInMotion,
 		func(obj *server.Object) { chakramInMotionUpdateCall53DCC0(obj) },
-		unsafe.Sizeof(server.ChakramUpdateData{}),
 	)
-	server.RegisterObjectUpdateGo(
+	server.RegisterObjectUpdateRecordGo[server.FlagUpdateData4EA490](
 		"FlagUpdate",
 		objectUpdateIDs.Flag,
 		func(obj *server.Object) { _ = flagUpdateCall53DDF0(obj) },
-		unsafe.Sizeof(server.FlagUpdateData4EA490{}),
 	)
 	server.RegisterObjectUpdateGo("TrapDoorUpdate", objectUpdateIDs.TrapDoor, updateTrapDoor53DE80, 0)
-	server.RegisterObjectUpdateGo(
+	server.RegisterObjectUpdateRecordGo[server.GameBallUpdateData4EA800](
 		"BallUpdate",
 		objectUpdateIDs.Ball,
 		func(obj *server.Object) { gameBallUpdateCall53DF40(obj) },
-		unsafe.Sizeof(server.GameBallUpdateData4EA800{}),
 	)
-	server.RegisterObjectUpdateGo(
+	server.RegisterObjectUpdateRecordGo[server.CrownUpdateData](
 		"CrownUpdate",
 		objectUpdateIDs.Crown,
 		func(obj *server.Object) { crownUpdateCall53E1D0(obj) },
-		unsafe.Sizeof(server.CrownUpdateData{}),
 	)
 	server.RegisterObjectUpdateGo("UndeadKillerUpdate", objectUpdateIDs.UndeadKiller, func(obj *server.Object) {
 		undeadKillerUpdateCall53E190(obj)
 	}, 0)
-	server.RegisterObjectUpdateGo("HarpoonUpdate", objectUpdateIDs.Harpoon, func(obj *server.Object) {
+	server.RegisterObjectUpdateRecordGo[server.HarpoonBoltUpdateData]("HarpoonUpdate", objectUpdateIDs.Harpoon, func(obj *server.Object) {
 		Nox_xxx_updateHarpoon_54F380(obj)
-	}, unsafe.Sizeof(server.HarpoonBoltUpdateData{}))
-	server.RegisterObjectUpdateGo(
+	})
+	server.RegisterObjectUpdateRecordGo[server.MonsterGenUpdateData](
 		"MonsterGeneratorUpdate",
 		objectUpdateIDs.MonsterGenerator,
 		func(obj *server.Object) { monsterGeneratorUpdateCall54E930(obj) },
-		unsafe.Sizeof(server.MonsterGenUpdateData{}),
 	)
 
 	// Chain reactions assign this callback directly to nearby glyphs.

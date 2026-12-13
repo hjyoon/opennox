@@ -91,8 +91,7 @@ func wolConfirmLegacyDialog() {
 		port := C.uint16_t(nox_client_getServerPort_43B320())
 		address := int32(nox_client_getServerAddr_43B300())
 		sub_5550D0(address, port, (*C.char)(unsafe.Pointer(&packet[0])))
-		sub_43AF90(3)
-		SetLobbyConnectDeadline_69B500(PlatformTicks() + lobbyConnectTimeoutMillis)
+		AwaitLobbyJoinReply()
 		sub_449EA0(0)
 	case 10:
 		sub_449E30(wolWindowString("Finding", 2209))

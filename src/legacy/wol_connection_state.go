@@ -22,6 +22,22 @@ func wolWindowVisible(win *gui.Window) bool {
 	return win != nil && !win.GetFlags().IsHidden()
 }
 
+// AwaitLobbyJoinReply starts the reply window after a request or password.
+func AwaitLobbyJoinReply() {
+	SetClientJoinState_43AF90(LobbyJoinWaitingForReply)
+	restartLobbyJoinReplyDeadline()
+}
+
+func restartLobbyJoinReplyDeadline() {
+	SetLobbyConnectDeadline_69B500(PlatformTicks() + lobbyConnectTimeoutMillis)
+}
+
+// ResetLobbyJoin returns to browsing and closes the join packet gate.
+func ResetLobbyJoin() {
+	SetLobbyJoinPending_69B558(0)
+	SetClientJoinState_43AF90(LobbyJoinBrowsing)
+}
+
 // UpdateServerBrowserConnection_438770 advances discovery and join states.
 // GAME.EXE PE32 file offset 0x38770.
 func UpdateServerBrowserConnection_438770() bool {
@@ -49,7 +65,7 @@ func UpdateServerBrowserConnection_438770() bool {
 	case LobbyJoinShowConnectionTest:
 		SetClientJoinState_43AF90(LobbyJoinWaitingForReply)
 		SetModalDialogText_449E30(wolConnectionText("TestCon"))
-		SetLobbyConnectDeadline_69B500(PlatformTicks() + lobbyConnectTimeoutMillis)
+		restartLobbyJoinReplyDeadline()
 	case LobbyJoinShowPasswordPrompt:
 		SetModalDialogTitle_449E00(wolConnectionText("Password"))
 		SetModalDialogText_449E30(wolConnectionText("PasswordRequired"))

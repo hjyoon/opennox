@@ -40,8 +40,7 @@ func noxWorldJoinDialogOK() {
 		*(*uint16)(unsafe.Pointer(&buf[20])) = 0
 		addr := netip.AddrPortFrom(legacy.SelectedLobbyIPv4_43B300(), uint16(legacy.SelectedLobbyPort_43B320()))
 		_, _ = sendServerPassword(addr, buf)
-		legacy.SetClientJoinState_43AF90(legacy.LobbyJoinWaitingForReply)
-		legacy.SetLobbyConnectDeadline_69B500(platformTicks() + 20000)
+		legacy.AwaitLobbyJoinReply()
 		setModalDialogFlags_449EA0(0)
 	case legacy.LobbyJoinResultShown:
 		noxWorldJoinDialogCancel()
@@ -50,8 +49,7 @@ func noxWorldJoinDialogOK() {
 
 func noxWorldJoinDialogCancel() {
 	// GAME.EXE 43A07B closes the dialog and returns to the browser.
-	legacy.SetLobbyJoinPending_69B558(0)
-	legacy.SetClientJoinState_43AF90(legacy.LobbyJoinBrowsing)
+	legacy.ResetLobbyJoin()
 	dismissActiveDialog_44A400()
 	showServerBrowser_4379F0()
 }

@@ -38,7 +38,7 @@ func TestNativeNoxWorldJoin(t *testing.T) {
 		testNativeNoxWorldJoinChild(t, mode)
 		return
 	}
-	for _, mode := range []string{"pending", "accepted", "password", "error", "timeout", "timeout-rollover", "retry", "retry-rollover", "inactive", "foreign", "nonblocking"} {
+	for _, mode := range []string{"pending", "accepted", "password", "error", "timeout", "timeout-rollover", "retry", "retry-rollover", "cancel-retry", "inactive", "foreign", "nonblocking"} {
 		t.Run(mode, func(t *testing.T) {
 			cmd := exec.Command(os.Args[0], "-test.run=^TestNativeNoxWorldJoin$", "-test.v")
 			cmd.Env = append(os.Environ(), noxWorldJoinChild+"="+mode)
@@ -50,6 +50,18 @@ func TestNativeNoxWorldJoin(t *testing.T) {
 				t.Fatalf("missing completed join receipt: %s", out)
 			}
 		})
+	}
+}
+
+func TestCloseClientConnectionBeforeStreamExists(t *testing.T) {
+	mask := legacy.ImportantRecipientMaskPtr_85B404()
+	previous := *mask
+	t.Cleanup(func() { *mask = previous })
+	*mask = 1 << 31
+	c := &Client{Client: &client.Client{}}
+	c.closeClientConnection_43CC80()
+	if *mask != 0 {
+		t.Fatalf("important recipient mask after closing failed join = %#x", *mask)
 	}
 }
 
@@ -208,6 +220,20 @@ func testNativeNoxWorldJoinChild(t *testing.T, mode string) {
 		now++
 		if !s.Update2() || attempts != 1 {
 			t.Fatal("retry did not run after original one-second delay")
+		}
+	case "cancel-retry":
+		serverBrowserWindow_69B518 = g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 100, 60, nil)
+		noxWorldJoinDialogCancel()
+		receive(netmsg.MSG_SERVER_JOIN_OK)
+		if !s.Update2() || legacy.ClientJoinState_43AF80() != legacy.LobbyJoinBrowsing ||
+			legacy.LobbyJoinRequestPending_43B6D0() != 0 || noxClient.DrawFunc != nil {
+			t.Fatal("cancelled join accepted a delayed approval")
+		}
+		startNoxWorldJoin()
+		legacy.AwaitLobbyJoinReply()
+		receive(netmsg.MSG_SERVER_JOIN_OK)
+		if !s.Update2() || legacy.ClientJoinState_43AF80() != legacy.LobbyJoinResultShown || noxClient.DrawFunc == nil {
+			t.Fatal("fresh join after cancel did not accept approval")
 		}
 	case "inactive":
 		legacy.SetLobbyJoinPending_69B558(0)

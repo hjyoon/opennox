@@ -998,8 +998,7 @@ func showServerBrowser_4379F0() int {
 		return 1
 	}
 
-	legacy.SetLobbyJoinPending_69B558(0)
-	legacy.SetClientJoinState_43AF90(legacy.LobbyJoinBrowsing)
+	legacy.ResetLobbyJoin()
 	if serverBrowserWindow_69B518 != nil && !serverBrowserWindow_69B518.GetFlags().Has(gui.StatusDestroyed) {
 		serverBrowserWindow_69B518.ShowModal()
 		if st := noxWorldNative; st == nil || st.anim == nil {
@@ -1192,8 +1191,7 @@ func closeNoxWorldToPreviousMenu() {
 		}
 	}
 	closeNoxWorldNativeState()
-	legacy.SetLobbyJoinPending_69B558(0)
-	legacy.SetClientJoinState_43AF90(legacy.LobbyJoinBrowsing)
+	legacy.ResetLobbyJoin()
 	if serverBrowserWindow_69B518 != nil {
 		serverBrowserWindow_69B518.Destroy()
 		serverBrowserWindow_69B518 = nil

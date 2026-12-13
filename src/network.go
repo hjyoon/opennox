@@ -132,8 +132,7 @@ func sendSelectedLobbyJoinRequest() error {
 	copy(packet[88:98], alloc.GoString((*byte)(memmap.PtrOff(0x85B3FC, lobbyJoinNameOffset_85DC64))))
 	packet[98] = byte(bool2int(!hasSoloCampaignMaps_40ABD0()))
 
-	legacy.SetClientJoinState_43AF90(legacy.LobbyJoinWaitingForReply)
-	legacy.SetLobbyConnectDeadline_69B500(platformTicks() + 20000)
+	legacy.AwaitLobbyJoinReply()
 
 	serverIP := legacy.SelectedLobbyIPv4_43B300()
 	serverPort := legacy.SelectedLobbyPort_43B320()
@@ -395,8 +394,11 @@ func playerLatency_554240(playerIndex ntype.PlayerInd) int {
 	return int(inputLatencyCompensation_42E630())
 }
 
-func closeClientConnection_43CC80() {
-	noxClient.Conn.SendClientClose()
+// GAME.EXE VA 0x43CC80, PE32 file offset 0x03CC80.
+func (c *Client) closeClientConnection_43CC80() {
+	if c.Conn != nil {
+		c.Conn.SendClientClose()
+	}
 	legacy.SetImportantRecipientMask_85B404(0)
 }
 

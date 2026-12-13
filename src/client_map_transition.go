@@ -1,0 +1,203 @@
+package opennox
+
+import (
+	"errors"
+	"fmt"
+	"image/color"
+
+	"github.com/opennox/opennox/v1/client/gui"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
+)
+
+var ErrMapDownload = errors.New("map download started")
+
+// changeClientMap_43DEB0 validates and loads the announced map or begins a
+// transfer. GAME.EXE PE32 file offset 0x3DEB0.
+func (c *Client) changeClientMap_43DEB0() error {
+	if noxflags.HasGame(noxflags.GameMapChangePending) {
+		if err := c.loadAnnouncedClientMap_43DECE(); err != nil {
+			return err
+		}
+	}
+	if noxflags.HasGame(noxflags.GameMapDownloadPending) {
+		c.beginClientMapDownload_4AB5E0()
+		return ErrMapDownload
+	}
+	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+	return nil
+}
+
+// loadAnnouncedClientMap_43DECE checks local availability and advances the map
+// handoff. GAME.EXE PE32 file offset 0x03DECE.
+func (c *Client) loadAnnouncedClientMap_43DECE() error {
+	c.Nox_client_setCursorType(gui.CursorBusy)
+	mapFilename := clientMapFilenameForLoad_43DED8()
+	gameLog.Printf("nox_xxx_gameChangeMap_43DEB0: %q", mapFilename)
+	expectedCRC := currentMapCRC_409B00()
+	mapPath := mapFilename
+	useRemoteMapCache := !useSoloSaveMap_4DB250() && !noxflags.HasGame(noxflags.GameHost)
+	var mapStatus int
+	if useRemoteMapCache {
+		filename := remoteMapFilename(mapFilename)
+		if filename == "" {
+			return errors.New("empty remote map name")
+		}
+		mapPath = remoteMapPath(filename)
+		mapStatus = remoteClientMapStatus_43DEF6(mapPath, expectedCRC)
+	} else {
+		mapStatus = legacy.ValidateMapCRC_4CF470(mapPath, expectedCRC)
+	}
+	if mapStatus&legacy.MapFileOpened == 0 {
+		gameLog.Printf("nox_xxx_mapValidateMB_4CF470: invalid or missing map file: %q", mapFilename)
+	}
+	if mapStatus&legacy.MapFileCRCMatches == 0 {
+		gameLog.Printf("nox_xxx_mapValidateMB_4CF470: CRC check failed: %q (expected: 0x%x)", mapFilename, expectedCRC)
+	}
+	gameLog.Println("nox_xxx_mapValidateMB_4CF470:", uint32(mapStatus))
+
+	if mapStatus&validLocalMapStatus_43DF00 == validLocalMapStatus_43DF00 {
+		return c.loadVerifiedClientMap_43DF12(mapPath)
+	}
+	if !noxflags.HasGame(noxflags.GameHost) {
+		if mapStatus&legacy.MapFileReadOnly != 0 && mapStatus&legacy.MapFileCRCMatches == 0 {
+			c.showMapOverwriteWarning_43E05B(mapPath)
+		} else {
+			noxflags.SetGame(noxflags.GameMapDownloadPending)
+		}
+		return nil
+	}
+	if !isDedicatedServer {
+		legacy.FinishPlayerMapLoad_4DD180(server.HostPlayerIndex)
+	}
+	if !noxflags.HasEngine(noxflags.EngineNoRendering) {
+		legacy.SetWorldDrawSuppressed_85B7C4(1)
+		c.r.FadeClearScreen(true, color.Black)
+	}
+	return nil
+}
+
+// loadVerifiedClientMap_43DF12 installs a checked map before notifying the
+// host and restoring play. GAME.EXE PE32 file offset 0x03DF12.
+func (c *Client) loadVerifiedClientMap_43DF12(mapPath string) error {
+	serviceAudioDuringBlockingWork_43F140(500)
+	err := loadClientMap_4AC2B0(mapPath)
+	serviceDigitalAudio_43F1A0() // GAME.EXE 0043DF27 services audio after the load.
+	if err != nil {
+		err = fmt.Errorf("change map failed: %w", err)
+		gameLog.Println("client read map:", err)
+		c.MarkDrawableLoadError_4356E0()
+		return err
+	}
+	c.completeClientMapLoad_43DF4B()
+	if mapModeFlags(legacy.CurrentMapMetadata_974880().ModeFlags())&mapModeChat != 0 {
+		const source = `C:\NoxPost\src\Client\System\gameloop.c`
+		enteredChatMessage := c.Strings().GetStringInFile("cdecode.c:EnterChat", source)
+		nox_xxx_printCentered_445490(enteredChatMessage)
+		chatKey := c.ctrl.BindingTitle_42E8E0(8, 1)
+		chatKeyFormat := c.Strings().GetStringInFile("cdecode.c:KeyToChat", source)
+		nox_xxx_printCentered_445490(fmt.Sprintf(chatKeyFormat, chatKey))
+	}
+	if !noxflags.HasEngine(noxflags.EngineNoRendering) {
+		c.Log.Info("fade due to map change")
+		legacy.SetWorldDrawSuppressed_85B7C4(1)
+		c.r.FadeClearScreen(true, color.Black)
+	}
+	return nil
+}
+
+// completeClientMapLoad_43DF4B marks a loaded map ready on both load paths.
+// GAME.EXE PE32 file offset 0x03DF4B.
+func (c *Client) completeClientMapLoad_43DF4B() {
+	if noxflags.HasGame(noxflags.GameHost) {
+		legacy.FinishPlayerMapLoad_4DD180(server.HostPlayerIndex)
+	} else {
+		c.SendClientMapReady_43C9F0()
+	}
+	setClientConnected_43C720(true)
+}
+
+// showMapOverwriteWarning_43E05B asks before replacing a read-only map with a
+// different CRC. GAME.EXE PE32 file offset 0x3E05B.
+func (c *Client) showMapOverwriteWarning_43E05B(mapPath string) {
+	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+	setInGameHUDHidden_477530(true)
+	legacy.Nox_xxx_gui_43E1A0(1)
+	const sourceFile = "C:\\NoxPost\\src\\Client\\System\\gameloop.c"
+	overwriteMessage := c.Strings().GetStringInFile("OverwriteReadOnly", sourceFile)
+	warningTitle := c.Strings().GetStringInFile("Warning", sourceFile)
+	NewDialogWindow(nil, warningTitle, overwriteMessage, gui.DialogYesButton|gui.DialogNoButton, func() {
+		confirmMapOverwrite_43E230(mapPath)
+	}, cancelMapOverwrite_43E200)
+}
+
+// confirmMapOverwrite_43E230 grants write access, then starts the transfer.
+// GAME.EXE PE32 file offset 0x3E230.
+func confirmMapOverwrite_43E230(mapPath string) {
+	setInGameHUDHidden_477530(false)
+	if err := makeMapFilesWritable_43E230(mapPath); err != nil {
+		gameLog.Println("cannot make map files writable:", err)
+		cancelMapOverwrite_43E200()
+		return
+	}
+	noxflags.SetGame(noxflags.GameMapDownloadPending)
+	dismissActiveDialog_44A400()
+}
+
+// cancelMapOverwrite_43E200 dismisses the warning and leaves the game.
+// GAME.EXE PE32 file offset 0x3E200.
+func cancelMapOverwrite_43E200() {
+	setInGameHUDHidden_477530(false)
+	legacy.Nox_xxx_gui_43E1A0(0)
+	nox_game_exit_xxx2()
+	dismissActiveDialog_44A400()
+}
+
+// finishClientMapDownload_4AB6C5 exits the transfer dialog and loads the
+// downloaded map. GAME.EXE 004AB6C5 (PE32 file offset 0xAB6C5) closes the
+// dialog and 0043E011 runs the transfer before loading the map.
+func (c *Client) finishClientMapDownload_4AB6C5() int {
+	c.mapsend.closeMapDownloadDialog_4CC930()
+	if c.mapsend.canLoadDownloadedMap_5B1514 {
+		if mode := c.videoGetGameMode(); mode.X == 0 || mode.Y == 0 {
+			mode.X = noxDefaultWidth
+			mode.Y = noxDefaultHeight
+			videoUpdateGameMode(mode)
+		}
+	}
+
+	if !c.mapsend.canLoadDownloadedMap_5B1514 {
+		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+		return 0
+	}
+	legacy.Nox_xxx_gui_43E1A0(0)
+	if !noxflags.HasEngine(noxflags.EngineNoRendering) {
+		c.Log.Info("fade after map download")
+		legacy.SetWorldDrawSuppressed_85B7C4(1)
+		c.r.FadeClearScreen(true, color.Black)
+	}
+	fname := remoteMapFilename(legacy.CurrentMapFilename_409B30())
+	path := remoteMapPath(fname)
+	crc := currentMapCRC_409B00()
+	var err error
+	if fname == "" {
+		err = errors.New("empty remote map name")
+	} else if c.mapsend.useUDPTransfer {
+		err = restoreMapFromNXZ(path, crc)
+	} else {
+		err = checkMapFileCRC(path, crc)
+	}
+	if err == nil {
+		err = loadClientMap_4AC2B0(path)
+	}
+	if err != nil {
+		gameLog.Println("read downloaded map:", err)
+		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+		c.MarkDrawableLoadError_4356E0()
+		return 0
+	}
+	c.completeClientMapLoad_43DF4B()
+	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
+	return 1
+}

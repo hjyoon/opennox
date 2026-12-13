@@ -36,6 +36,28 @@ Use parameter and local names that describe their roles, such as `caster` and
 Keep existing `//export` and callback table entries bound to their original ABI
 symbols and addresses when their Go implementations are renamed.
 
+## Native fault comparisons on macOS
+
+The ARM64 fault verifier reads both the Mach-O symbol table and the Go function
+table from the actual test executable. The prepared runner keeps these symbols
+and sets up the standalone worker. Use it for a focused check.
+
+```sh
+CGO_ENABLED=1 python3 scripts/run-prepared-go-tests.py --label damage-word-fault -- \
+  -count=1 -run '^TestRawDefaultDamageOrderedWordFault4E0B30$' ./legacy
+```
+
+Each original damage corpus runs 2,076 supervised children. Run each backend
+with its own artifact directory and sufficient time for the full corpus.
+
+```sh
+for backend in Go C; do
+  CGO_ENABLED=1 python3 scripts/run-prepared-go-tests.py --label "damage-$backend" \
+    --test-timeout-seconds 2100 --suite-timeout-seconds 2400 -- \
+    -count=1 -timeout=30m -run "^TestRawDefaultDamageNative${backend}Original4E0B30$" ./legacy
+done
+```
+
 ## Changes of the variable types
 
 ### Changing the function argument type

@@ -41,6 +41,7 @@ func rddNativeOriginalCorpus4E0B30(t *testing.T, backend string) {
 		t.Logf("RAW_DEFAULT_DAMAGE_NATIVE_ORIGINAL_BEFORE backend=%s actual_C_transport=true native_engine_leaves=0", backend)
 		return
 	}
+	requireRawDefaultDamageNativeSymbols4E0B30(t)
 	b, e := rddOpenBundle4E0B30()
 	if e != nil {
 		t.Fatal(e)

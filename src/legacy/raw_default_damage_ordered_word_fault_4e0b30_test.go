@@ -18,6 +18,7 @@ func TestRawDefaultDamageOrderedWordFault4E0B30(t *testing.T) {
 	if rddNativeAdapterPhaseGate4E0B30(t) {
 		t.Fatal("ordered WORD comparison requires the compiled native root")
 	}
+	requireRawDefaultDamageNativeSymbols4E0B30(t)
 	root, err := rddNativeArtifactsRoot4E0B30()
 	if err != nil {
 		t.Fatal(err)

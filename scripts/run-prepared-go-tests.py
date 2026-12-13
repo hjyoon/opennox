@@ -175,7 +175,8 @@ def preserve_package_mains(report, expected):
     return errors
 
 
-def run_with_isolated_main_names(repo, go, report, arguments, environment, admission):
+def run_with_isolated_main_names(repo, go, report, arguments, environment, admission,
+                                 suite_timeout_seconds, test_timeout_seconds):
     helper = load_script(repo/'scripts/prepare-default-damage-initial-worker.py', 'initial_worker_setup')
     setup = helper.prepare_for_suite(repo, go, report, environment)
     environment.update(setup['environment'])
@@ -183,6 +184,7 @@ def run_with_isolated_main_names(repo, go, report, arguments, environment, admis
     exec_argument = central.go_exec_argument([
         sys.executable, str(repo/'scripts/run-prepared-package-test.py'),
         '--report', str(report), '--admission', str(report/'prepared-entry-package-admission.json'),
+        '--timeout-seconds', str(test_timeout_seconds),
     ])
     # Its test-result cache key includes the complete exec-command arguments,
     # including this unique report path; no cached main can replace this run.
@@ -192,12 +194,14 @@ def run_with_isolated_main_names(repo, go, report, arguments, environment, admis
     command = [str(go), 'test', '-work', '-o='+os.devnull, '-json', '-exec='+exec_argument, *arguments]
     save(report/'test-command.json', dict(command=command, cwd=str(repo/'src'),
          initial_worker_setup=setup, admission=admission, expected_package_executables=admission['expected_mains'],
+         suite_timeout_seconds=suite_timeout_seconds, test_timeout_seconds=test_timeout_seconds,
          scope_remains_one_original_Go_invocation=True, binary_basename_collisions_isolated_by_package=True))
     supervisor = load_script(repo/'scripts/run-preserved-go-test.py', 'unchanged_Go_driver_supervisor')
     os.environ.clear(); os.environ.update(environment)
     os.chdir(repo/'src')
     with (report/'test.jsonl').open('xb') as out, (report/'test.stderr.log').open('xb') as err:
-        code = supervisor.run(report, command, 2400, 30, retain_binary=False, stdout=out, stderr=err)
+        code = supervisor.run(report, command, suite_timeout_seconds, 30,
+                              retain_binary=False, stdout=out, stderr=err)
     with (report/'test.exit').open('x') as f:
         f.write(str(code)+'\n')
     errors = preserve_package_mains(report, admission['expected_test_package_identities'])
@@ -211,6 +215,8 @@ def main():
     parser.add_argument('--go', type=Path)
     parser.add_argument('--label', default='local-tests')
     parser.add_argument('--expected-mains', type=int)
+    parser.add_argument('--suite-timeout-seconds', type=float, default=2400)
+    parser.add_argument('--test-timeout-seconds', type=float, default=1320)
     parser.add_argument('--isolate-main-names', action='store_true',
                         help='Retain duplicate package basenames separately; one unchanged Go invocation')
     parser.add_argument('arguments', nargs=argparse.REMAINDER)
@@ -266,7 +272,9 @@ def main():
         assert len(expected) == args.expected_mains, (len(expected), args.expected_mains)
     central = repo/'scripts/run-bounded-go-test-suite.py'
     command = [sys.executable, str(central), '--go', str(go), '--report', str(report),
-               '--test-output', str(output), '--expected-mains', str(len(expected)), '--', *arguments]
+               '--test-output', str(output), '--expected-mains', str(len(expected)),
+               '--suite-timeout-seconds', str(args.suite_timeout_seconds),
+               '--test-timeout-seconds', str(args.test_timeout_seconds), '--', *arguments]
     admitted_packages = {str(Path(p['Dir']).resolve()): p['ImportPath'] for p in package_rows if p['ImportPath'] in expected}
     assert len(admitted_packages) == len(expected), 'Distinct package directories required for pre-exec admission'
     admission = dict(target_facts=facts,
@@ -280,7 +288,8 @@ def main():
     save(report/'prepared-entry-package-admission.json', admission)
     print(json.dumps(dict(prepared_local_test_report=str(report), expected_mains=len(expected))), flush=True)
     if args.isolate_main_names:
-        return run_with_isolated_main_names(repo, str(go), report, arguments, environment, admission)
+        return run_with_isolated_main_names(repo, str(go), report, arguments, environment, admission,
+                                            args.suite_timeout_seconds, args.test_timeout_seconds)
     os.chdir(repo/'src')
     os.execve(sys.executable, command, environment)
 

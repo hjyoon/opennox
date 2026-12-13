@@ -5,6 +5,7 @@ package legacy
 import (
 	"compress/gzip"
 	"context"
+	"debug/macho"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -134,6 +135,27 @@ type rddNativeChildSeal4E0B30 struct {
 
 var rddNativeSealMu4E0B30 sync.Mutex
 var rddNativeSeals4E0B30 = map[string]rddNativeChildSeal4E0B30{}
+
+func requireRawDefaultDamageNativeSymbols4E0B30(t *testing.T) {
+	t.Helper()
+	path, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	binary, err := macho.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer binary.Close()
+	if binary.Symtab != nil {
+		for _, symbol := range binary.Symtab.Syms {
+			if symbol.Name == "runtime.text" || symbol.Name == "_runtime.text" {
+				return
+			}
+		}
+	}
+	t.Fatal("native fault PC comparison requires a symbolized test executable. Run scripts/run-prepared-go-tests.py or pass go test -o and supply the prepared worker environment")
+}
 
 func rddNativeChildSealForRoot4E0B30(root, executable string) (rddNativeChildSeal4E0B30, error) {
 	rddNativeSealMu4E0B30.Lock()

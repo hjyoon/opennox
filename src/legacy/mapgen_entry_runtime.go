@@ -13,7 +13,6 @@ import (
 )
 
 const (
-	mapgenMetadataBytes                  = 0x5B8
 	mapgenSavedWorldObjectsOffset_74EFE0 = 0x74EFE0 - 0x5D4594
 	mapgenMaxAttempts                    = 100       // GAME.EXE 004D432A and 004D5F3D.
 	mapgenObjectScriptSuffix_5B7632      = `\nc.obj` // Suffix of the format at 005B7630.
@@ -53,9 +52,9 @@ func finalizeMapgenObjectScript_4D4376(allowMissing bool) bool {
 	return ifs.Rename(mergedScript, objectScript) == nil
 }
 
-func clearGeneratedMapMetadata_4D4357() []byte {
-	metadata := memmap.Slice(0x973F18, MapMetadataOffset_974880)[:mapgenMetadataBytes]
-	clear(metadata)
+func clearGeneratedMapMetadata_4D4357() *MapMetadataRecord {
+	metadata := CurrentMapMetadata_974880()
+	*metadata = MapMetadataRecord{}
 	return metadata
 }
 
@@ -72,7 +71,7 @@ func generateServerMap_4D4320(generateAttempt func() int) int {
 	for object := GetServer().S().Objs.First(); object != nil; object = object.Next() {
 		object.ScriptIDVal = 0
 	}
-	Nox_xxx_mapGenMakeInfo_4D5DB0(unsafe.Pointer(&metadata[0]))
+	Nox_xxx_mapGenMakeInfo_4D5DB0(unsafe.Pointer(metadata))
 	areaName := alloc.GoString(mapgenAreaName_5B74E4())
 	// GAME.EXE 004D4446 and 004D4474 use the path formats at 005B764C and 005B7658.
 	directory := datapath.Data() + `\Maps\$` + areaName
@@ -95,7 +94,7 @@ func generateMapInMemory_4D5F30(generateAttempt func() int) int {
 	if !retryMapGeneration_4D435B(generateAttempt) || !finalizeMapgenObjectScript_4D4376(false) {
 		return 0
 	}
-	Nox_xxx_mapGenMakeInfo_4D5DB0(unsafe.Pointer(&metadata[0]))
+	Nox_xxx_mapGenMakeInfo_4D5DB0(unsafe.Pointer(metadata))
 	noxflags.UnsetGame(noxflags.GameMapGeneration)
 	return 1
 }

@@ -3,7 +3,6 @@ package legacy
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -35,9 +34,10 @@ func AddLoadedMapToCatalog_4D08DF(mapName string) {
 	InitMapListEntry_425770(entry)
 	alloc.StrCopyZero(entry.Name[:], mapName)
 	entry.Available = 1
-	entry.MapModeFlags = memmap.Uint32(0x973F18, MapMetadataModeFlagsOffset_974DF0)
-	entry.MaxRecommendedPlayers = memmap.Uint8(0x973F18, MapMetadataMaxPlayersOffset_974DF5)
-	entry.MinRecommendedPlayers = memmap.Uint8(0x973F18, MapMetadataMinPlayersOffset_974DF4)
+	metadata := CurrentMapMetadata_974880()
+	entry.MapModeFlags = metadata.ModeFlags()
+	entry.MaxRecommendedPlayers = metadata[mapMetadataMaxPlayersFieldOffset]
+	entry.MinRecommendedPlayers = metadata[mapMetadataMinPlayersFieldOffset]
 	InsertMapListEntry_4D0760(entry)
 }
 

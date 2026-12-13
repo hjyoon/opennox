@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"encoding/binary"
 	"fmt"
 	"io"
 
@@ -11,14 +12,34 @@ import (
 )
 
 const (
-	MapMetadataOffset_974880               = 2408
-	MapMetadataModeFlagsFieldOffset_4CFFA4 = 0x570
-	mapMetadataMinPlayersFieldOffset       = 0x574
-	mapMetadataMaxPlayersFieldOffset       = 0x575
-	MapMetadataModeFlagsOffset_974DF0      = MapMetadataOffset_974880 + MapMetadataModeFlagsFieldOffset_4CFFA4
-	MapMetadataMinPlayersOffset_974DF4     = MapMetadataOffset_974880 + mapMetadataMinPlayersFieldOffset
-	MapMetadataMaxPlayersOffset_974DF5     = MapMetadataOffset_974880 + mapMetadataMaxPlayersFieldOffset
+	MapMetadataOffset_974880                 = 0x974880 - 0x973F18
+	MapMetadataModeFlagsFieldOffset_4CFFA4   = 0x570
+	mapMetadataMinPlayersFieldOffset         = 0x574
+	mapMetadataMaxPlayersFieldOffset         = 0x575
+	mapMetadataQuestIntroFieldOffset         = 0x576 // 00974DF6, PE32 file offset 0x2A824.
+	mapMetadataQuestGraphicsFieldOffset      = 0x596 // 00974E16, PE32 file offset 0x2A868.
+	mapMetadataQuestNameSize                 = 32
+	mapMetadataFieldsSize                    = mapMetadataQuestGraphicsFieldOffset + mapMetadataQuestNameSize
+	MapMetadataModeFlagsOffset_974DF0        = MapMetadataOffset_974880 + MapMetadataModeFlagsFieldOffset_4CFFA4
+	MapMetadataMinPlayersOffset_974DF4       = MapMetadataOffset_974880 + mapMetadataMinPlayersFieldOffset
+	MapMetadataMaxPlayersOffset_974DF5       = MapMetadataOffset_974880 + mapMetadataMaxPlayersFieldOffset
+	mapMetadataIntroFallbackOffset_689594    = 0x689594 - 0x5D4594
+	mapMetadataGraphicsFallbackOffset_689598 = 0x689598 - 0x5D4594
 )
+
+// MapMetadataRecord is MapInfo at GAME.EXE 00974880. The switch at 004D2450
+// copies 0x16E DWORDs at PE32 file offsets 0xD2473 and 0xD24D5.
+// The MapInfo parser at 0042A6E0 uses fields through +0x5B5 before the padding.
+type MapMetadataRecord [0x5B8]byte
+
+func CurrentMapMetadata_974880() *MapMetadataRecord {
+	return (*MapMetadataRecord)(memmap.Slice(0x973F18, MapMetadataOffset_974880))
+}
+
+// ModeFlags reads the DWORD at 00974DF0. GAME.EXE PE32 file offset 0xCFFA4.
+func (metadata *MapMetadataRecord) ModeFlags() uint32 {
+	return binary.LittleEndian.Uint32(metadata[MapMetadataModeFlagsFieldOffset_4CFFA4:])
+}
 
 func mapSectionTransfer(cf *cryptfile.CryptFile, field []byte) error {
 	if cf.ReadOnly() {
@@ -60,7 +81,7 @@ func mapRWMetadata(cf *cryptfile.CryptFile) error {
 	if version > 3 {
 		return fmt.Errorf("unsupported map metadata version %d", version)
 	}
-	dst := memmap.PtrT[[1462]byte](0x973F18, MapMetadataOffset_974880)
+	dst := (*[mapMetadataFieldsSize]byte)(CurrentMapMetadata_974880()[:])
 	buf := *dst
 	if version >= 1 {
 		offset := 0
@@ -81,11 +102,11 @@ func mapRWMetadata(cf *cryptfile.CryptFile) error {
 		}
 	}
 	if version < 3 {
-		buf[1398] = memmap.Uint8(0x5D4594, 741376)
-		buf[1430] = memmap.Uint8(0x5D4594, 741380)
+		buf[mapMetadataQuestIntroFieldOffset] = memmap.Uint8(0x5D4594, mapMetadataIntroFallbackOffset_689594)
+		buf[mapMetadataQuestGraphicsFieldOffset] = memmap.Uint8(0x5D4594, mapMetadataGraphicsFallbackOffset_689598)
 	} else {
-		for _, offset := range [...]int{1398, 1430} {
-			if err := mapMetadataName(cf, buf[offset:offset+32]); err != nil {
+		for _, offset := range [...]int{mapMetadataQuestIntroFieldOffset, mapMetadataQuestGraphicsFieldOffset} {
+			if err := mapMetadataName(cf, buf[offset:offset+mapMetadataQuestNameSize]); err != nil {
 				return err
 			}
 		}

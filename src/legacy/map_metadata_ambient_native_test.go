@@ -12,7 +12,7 @@ import (
 )
 
 func TestMapMetadataNativeVersionsRetainLegacyFields(t *testing.T) {
-	metadata := memmap.PtrT[[1462]byte](0x973F18, MapMetadataOffset_974880)
+	metadata := (*[0x5B8]byte)(memmap.Slice(0x973F18, 0x974880-0x973F18))
 	fallback1, fallback2 := memmap.PtrUint8(0x5D4594, 741376), memmap.PtrUint8(0x5D4594, 741380)
 	original, old1, old2 := *metadata, *fallback1, *fallback2
 	t.Cleanup(func() { *metadata, *fallback1, *fallback2 = original, old1, old2 })
@@ -21,6 +21,7 @@ func TestMapMetadataNativeVersionsRetainLegacyFields(t *testing.T) {
 		for i := range metadata {
 			metadata[i] = 0x93
 		}
+		metadata[0x5B6], metadata[0x5B7] = 0xA4, 0x5C
 		want := *metadata
 		wire := binary.LittleEndian.AppendUint16(nil, version)
 		if version >= 1 {

@@ -553,7 +553,7 @@ func refreshClientMapDisplay_4AC584() {
 		noxClient.preloadLocalPlayerSprites(localPlayer)
 	}
 	setUseSoloSaveMap_4DB230(0)
-	loadedMapModes := mapModeFlags(memmap.Uint32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0))
+	loadedMapModes := mapModeFlags(legacy.CurrentMapMetadata_974880().ModeFlags())
 	if loadedMapModes&mapModeChat != 0 {
 		if legacy.QuickbarRestorePending_461450() == 1 {
 			legacy.RestoreQuickbarBackup_461400()

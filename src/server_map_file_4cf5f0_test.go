@@ -1,10 +1,10 @@
 package opennox
 
 import (
+	"encoding/binary"
 	"os"
 	"path/filepath"
 	"testing"
-	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
@@ -52,7 +52,7 @@ func TestServerMapArchivePathForDottedDirectory(t *testing.T) {
 }
 
 func TestMapModeFlagsUsePE32WidthAndFallbackOrder(t *testing.T) {
-	const modeField = legacy.MapMetadataModeFlagsFieldOffset_4CFFA4 / 4
+	const modeField = 0x570
 	for _, test := range []struct {
 		mapModes  uint32
 		gameModes noxflags.GameFlag
@@ -63,9 +63,9 @@ func TestMapModeFlagsUsePE32WidthAndFallbackOrder(t *testing.T) {
 		{0x00000007, noxflags.GameModeCoopTeam | noxflags.GameModeQuest | noxflags.GameModeArena, noxflags.GameModeArena},
 		{0x00000001, noxflags.GameModeCoopTeam, noxflags.GameModeChat},
 	} {
-		var metadata [modeField + 1]uint32
-		metadata[modeField] = test.mapModes
-		if got := mapMetadataGameFlags_4CFFA0(unsafe.Pointer(&metadata[0])); got != test.gameModes {
+		var metadata legacy.MapMetadataRecord
+		binary.LittleEndian.PutUint32(metadata[modeField:], test.mapModes)
+		if got := mapMetadataGameFlags_4CFFA0(&metadata); got != test.gameModes {
 			t.Errorf("metadata flags %#08x became %#x, want %#x", test.mapModes, got, test.gameModes)
 		}
 		if got := mapTypeFlagsToGameFlags_4CFF50(int(test.mapModes)); got != test.gameModes {

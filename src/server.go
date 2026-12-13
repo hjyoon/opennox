@@ -935,12 +935,12 @@ func (s *Server) applyLoadedServerMapRules_4CF8E0(mapPath string) {
 	}
 }
 
+// SwitchMap probes the next map while preserving the current MapInfo record.
+// GAME.EXE PE32 file offset 0xD2450.
 func (s *Server) SwitchMap(mapPath string) {
 	gameLog.Printf("switch map: %q", mapPath)
-	currentMetadata := unsafe.Slice((*byte)(memmap.PtrOff(0x973F18, legacy.MapMetadataOffset_974880)), 1464)
-
-	var previousMetadata [1464]byte
-	copy(previousMetadata[:], currentMetadata)
+	currentMetadata := legacy.CurrentMapMetadata_974880()
+	previousMetadata := *currentMetadata
 
 	mapLookupName := mapPath
 	if ext := filepath.Ext(mapPath); ext != "" {
@@ -948,8 +948,8 @@ func (s *Server) SwitchMap(mapPath string) {
 	}
 	mapLookupName = strings.ToLower(mapLookupName)
 	_ = readNamedMapMetadata_4CFE10(mapLookupName)
-	legacy.SetQuestDefaultItemFlags_4CFDF0(int(memmap.Uint32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0)))
-	copy(currentMetadata, previousMetadata[:])
+	legacy.SetQuestDefaultItemFlags_4CFDF0(int(currentMetadata.ModeFlags()))
+	*currentMetadata = previousMetadata
 	legacy.SetMapTransitionPending_74E680(1)
 	nextMapPath := mapPath
 	if i := strings.IndexByte(mapPath, ':'); i >= 0 {
@@ -1035,24 +1035,22 @@ func mapTypeFlagsToGameFlags_4CFF50(rawMapModes int) noxflags.GameFlag {
 
 // mapMetadataGameFlags_4CFFA0 translates the flags in the MapInfo record.
 // GAME.EXE PE32 file offset 0xCFFA0.
-func mapMetadataGameFlags_4CFFA0(mapMetadata unsafe.Pointer) noxflags.GameFlag {
-	mapModes := *(*mapModeFlags)(unsafe.Add(mapMetadata, legacy.MapMetadataModeFlagsFieldOffset_4CFFA4))
-	return mapTypeFlagsToGameFlags_4CFF50(int(mapModes))
+func mapMetadataGameFlags_4CFFA0(mapMetadata *legacy.MapMetadataRecord) noxflags.GameFlag {
+	return mapTypeFlagsToGameFlags_4CFF50(int(mapMetadata.ModeFlags()))
 }
 
 // applyServerMapMode_4CF990 selects the live mode after refreshing the map
 // metadata. GAME.EXE PE32 file offset 0xCF990.
 func (s *Server) applyServerMapMode_4CF990() {
 	settings := activeGameSettingsRecord_4165B0()
-	mapMetadata := memmap.PtrOff(0x973F18, legacy.MapMetadataOffset_974880)
-	loadedMapModes := (*mapModeFlags)(unsafe.Add(mapMetadata, legacy.MapMetadataModeFlagsFieldOffset_4CFFA4))
+	mapMetadata := legacy.CurrentMapMetadata_974880()
 	if noxflags.HasGame(noxflags.GameModeElimination) &&
-		(*loadedMapModes&mapModeChat != 0 || !noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeElimination)) {
+		(mapModeFlags(mapMetadata.ModeFlags())&mapModeChat != 0 || !noxflags.GameFlag(settings.GameFlags).Has(noxflags.GameModeElimination)) {
 		legacy.SetServerNoRespawnRule_40A5E0(0)
 	}
 	legacy.HideCTFHUD_455C10()
 	legacy.HideFlagBallHUD_456050()
-	if noxflags.HasGame(noxflags.GameModeQuest) && *loadedMapModes&mapModeChat != 0 {
+	if noxflags.HasGame(noxflags.GameModeQuest) && mapModeFlags(mapMetadata.ModeFlags())&mapModeChat != 0 {
 		s.restoreSavedPlayerStats_4D6B10(true)
 		s.TeamsRemoveActive(true)
 	}
@@ -1067,7 +1065,7 @@ func (s *Server) applyServerMapMode_4CF990() {
 		}
 		return
 	}
-	mapModes := *loadedMapModes
+	mapModes := mapModeFlags(mapMetadata.ModeFlags())
 	switch {
 	case mapModes&mapModeCampaign != 0:
 		gameLog.Println("setting coop mode")

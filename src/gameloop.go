@@ -1310,7 +1310,7 @@ func changeClientMap_43DEB0() error {
 				c.SendClientMapReady_43C9F0()
 			}
 			setClientConnected_43C720(true)
-			if memmap.Int32(0x973F18, legacy.MapMetadataModeFlagsOffset_974DF0) < 0 {
+			if mapModeFlags(legacy.CurrentMapMetadata_974880().ModeFlags())&mapModeChat != 0 {
 				enteredChatMessage := c.Strings().GetStringInFile("cdecode.c:EnterChat", "C:\\NoxPost\\src\\Client\\System\\gameloop.c")
 				nox_xxx_printCentered_445490(enteredChatMessage)
 				chatKey := c.ctrl.BindingTitle_42E8E0(8, 1)

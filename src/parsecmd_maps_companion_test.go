@@ -33,6 +33,8 @@ type mapLoadCompanionCase struct {
 	wantTeamCreations int
 }
 
+const mapLoadExtensionProbeModes = mapModeQuest | mapModeChat
+
 func TestMapLoadCompanionRepositionContract(t *testing.T) {
 	const childCase = "OPENNOX_TEST_MAP_LOAD_COMPANION_CASE"
 	const verified = "linked map load contract verified"
@@ -119,6 +121,16 @@ func runMapLoadCompanionCase(t *testing.T, tc mapLoadCompanionCase) {
 		if mapName, listing := legacy.CurrentMapFilename_409B30(), legacy.WOLGameListingUpdatePending_416650(); mapName != previousMap || listing != 0 {
 			t.Errorf("map/listing at transfer abort = %q/%d, want %q/0", mapName, listing, previousMap)
 		}
+		wantQuestDefaultItemFlags := tc.mode
+		if strings.HasSuffix(tc.mapName, maps.Ext) {
+			wantQuestDefaultItemFlags = mapLoadExtensionProbeModes
+		}
+		if got := memmap.Uint32(0x5D4594, 0x748314-0x5D4594); got != uint32(wantQuestDefaultItemFlags) {
+			t.Errorf("quest default item flags at transfer abort = %#x, want %#x", got, wantQuestDefaultItemFlags)
+		}
+		if got := memmap.Uint32(0x973F18, 0x974DF0-0x973F18); got != uint32(tc.mode) {
+			t.Errorf("restored MapInfo flags at transfer abort = %#x, want %#x", got, tc.mode)
+		}
 	})
 	noxServer = &Server{Server: server.New(nil, printer, strMan)}
 	t.Cleanup(noxServer.Close)
@@ -188,7 +200,9 @@ func writeMapLoadCompanionFixture(t *testing.T, tc mapLoadCompanionCase) {
 		if err := os.WriteFile(datapath.Maps(tc.mapName, tc.mapName), data, 0o600); err != nil {
 			t.Fatal(err)
 		}
-		writeCatalogTestMap(t, name, info)
+		// SwitchMap probes the extension-stripped name and restores the metadata
+		// read above. Different flags let the observer tell these records apart.
+		writeCatalogTestMap(t, name, &maps.MapInfo{Format: 2, Flags: uint32(mapLoadExtensionProbeModes)})
 	}
 }
 

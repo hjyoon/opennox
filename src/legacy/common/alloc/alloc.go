@@ -127,6 +127,14 @@ func AdoptCAllocation(ptr unsafe.Pointer, size uintptr) {
 	allocs[ptr] = size
 }
 
+// AllocationSize reports the requested size of a live allocation at its base.
+func AllocationSize(ptr unsafe.Pointer) (uintptr, bool) {
+	allocMu.Lock()
+	size, ok := allocs[ptr]
+	allocMu.Unlock()
+	return size, ok
+}
+
 func FreePtr(ptr unsafe.Pointer) {
 	if !TryFreePtr(ptr) {
 		panic("incorrect free")

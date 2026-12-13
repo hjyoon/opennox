@@ -9,6 +9,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/common/ccall"
 )
 
@@ -22,6 +23,7 @@ var (
 	}
 	updateFuncs       = make(map[string]objectDefFunc)
 	updateParseFuncs  = make(map[string]ObjectParseFunc)
+	updateDataLayouts = make(map[unsafe.Pointer]objectUpdateDataLayout)
 	collideFuncs      = make(map[string]objectDefFunc)
 	collideParseFuncs = make(map[string]ObjectParseFunc)
 	useFuncs          = make(map[string]objectDefFunc)
@@ -176,6 +178,14 @@ func RegisterObjectUpdate(name string, fnc unsafe.Pointer, sz uintptr) {
 		panic("already registered")
 	}
 	updateFuncs[name] = objectDefFunc{Func: fnc, DataSize: sz}
+	if fnc != nil && sz != 0 {
+		updateDataLayouts[fnc] = objectUpdateDataLayout{name: name, size: sz}
+	}
+}
+
+type objectUpdateDataLayout struct {
+	name string
+	size uintptr
 }
 
 // UpdateFunc is the native-width counterpart of a thing.bin update callback.
@@ -227,6 +237,13 @@ func BindObjectUpdateAddressGo(address unsafe.Pointer, fnc UpdateFunc) {
 	objUpdate.Register(address, fnc)
 }
 
+// BindObjectUpdateAddressWithDataGo records the data layout of a runtime-only
+// update. Its address is assigned to live objects outside the thing.bin parser.
+func BindObjectUpdateAddressWithDataGo(name string, address unsafe.Pointer, fnc UpdateFunc, size uintptr) {
+	BindObjectUpdateAddressGo(address, fnc)
+	updateDataLayouts[address] = objectUpdateDataLayout{name: name, size: size}
+}
+
 // CallObjectUpdate dispatches restored handlers without re-entering C.
 // Unrestored handlers retain the original indirect C callback path.
 func CallObjectUpdate(fnc unsafe.Pointer, obj *Object) {
@@ -247,15 +264,30 @@ func validateObjectUpdateBinding(address unsafe.Pointer) error {
 	return fmt.Errorf("update %q has no native Go binding", objectUpdateName(address))
 }
 
-// CheckMapObjectUpdateBindings checks the update identities after map loading
-// and player/companion restoration have selected the live callbacks.
+func validateLiveObjectUpdate(obj *Object) error {
+	if err := validateObjectUpdateBinding(obj.Update); err != nil {
+		return err
+	}
+	layout, ok := updateDataLayouts[obj.Update]
+	if !ok {
+		return nil
+	}
+	size, registered := alloc.AllocationSize(obj.UpdateData)
+	if !registered || size < layout.size {
+		return fmt.Errorf("update %q requires %d bytes of update data, has %d", layout.name, layout.size, size)
+	}
+	return nil
+}
+
+// CheckMapObjectUpdateBindings checks the live update identities and their
+// storage after map loading and player/companion restoration.
 func (s *Server) CheckMapObjectUpdateBindings() error {
 	for _, head := range [...]*Object{s.Objs.First(), s.Objs.FirstPending(), s.Objs.MissileList} {
 		for obj := head; obj != nil; obj = obj.Next() {
 			if obj.Flags().Has(object.FlagDestroyed) {
 				continue
 			}
-			if err := validateObjectUpdateBinding(obj.Update); err != nil {
+			if err := validateLiveObjectUpdate(obj); err != nil {
 				if typ := s.Types.ByInd(int(obj.TypeInd)); typ != nil {
 					return fmt.Errorf("object %q (script ID %d): %w", typ.ID(), obj.ScriptIDVal, err)
 				}

@@ -186,6 +186,9 @@ func (s *serverObjects) cloneObjectTypeBlock(destination *unsafe.Pointer, source
 	if source == nil || size > math.MaxInt {
 		return false
 	}
+	if sizeAllocated, known := alloc.AllocationSize(source); known && sizeAllocated < size {
+		return false
+	}
 	data := s.allocateObjectBlock_4E3566(size)
 	if data == nil {
 		return false

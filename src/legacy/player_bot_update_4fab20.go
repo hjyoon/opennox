@@ -71,12 +71,12 @@ func Get_nox_xxx_updatePlayerMonsterBot_4FAB20() unsafe.Pointer {
 }
 
 func init() {
-	server.BindObjectUpdateAddressGo(playerBotUpdateID, func(unit *server.Object) {
+	server.BindObjectUpdateAddressWithDataGo("PlayerBotUpdate", playerBotUpdateID, func(unit *server.Object) {
 		updatePlayerBot4FAB20(unit)
-	})
-	server.BindObjectUpdateAddressGo(playerObserverUpdateID, func(unit *server.Object) {
+	}, unsafe.Sizeof(server.PlayerUpdateData{}))
+	server.BindObjectUpdateAddressWithDataGo("PlayerObserverUpdate", playerObserverUpdateID, func(unit *server.Object) {
 		Nox_xxx_updatePlayerObserver_4E62F0(unit)
-	})
+	}, unsafe.Sizeof(server.PlayerUpdateData{}))
 }
 
 func updatePlayerBot4FAB20(unit *server.Object) uint32 {

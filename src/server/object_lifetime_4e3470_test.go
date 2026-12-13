@@ -141,9 +141,16 @@ func TestObjectConstructionReturnsSlotForIncompleteTemplate_4E3470(t *testing.T)
 		t.Fatal("allocate object slot")
 	}
 	s.Objs.SetLastObjectScriptID(13)
-	incomplete := &ObjectType{health: &HealthData{Cur: 3}, InitDataSize: 8}
-	if got := s.Objs.NewObject(incomplete); got != nil {
-		t.Fatalf("created object from incomplete template: %v", got)
+	short, free := alloc.New(uint32(0))
+	t.Cleanup(free)
+	for _, incomplete := range []*ObjectType{
+		{health: &HealthData{Cur: 3}, InitDataSize: 8},
+		{InitData: unsafe.Pointer(short), InitDataSize: 8},
+		{UpdateData: unsafe.Pointer(short), UpdateDataSize: 8},
+	} {
+		if got := s.Objs.NewObject(incomplete); got != nil {
+			t.Fatalf("created object from incomplete template: %v", got)
+		}
 	}
 	if s.Objs.Alive != 0 || s.Objs.Created != 0 || s.Objs.LastObjectScriptID() != 13 {
 		t.Fatal("failed creation changed the live count or next script ID")

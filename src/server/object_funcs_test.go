@@ -8,6 +8,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 func TestObjectCreateHandlerReturnsExactRegistration(t *testing.T) {
@@ -73,6 +74,8 @@ func TestCheckMapObjectUpdateBindingsUsesLiveCallbacks(t *testing.T) {
 	unbound := unsafe.Pointer(new(byte))
 	RegisterObjectUpdate(name, unbound, 0)
 	t.Cleanup(func() { delete(updateFuncs, name) })
+	updateData, free := alloc.New(uint32(0))
+	t.Cleanup(free)
 
 	var s Server
 	for _, tc := range []struct {
@@ -85,7 +88,11 @@ func TestCheckMapObjectUpdateBindingsUsesLiveCallbacks(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			obj := &Object{Update: unbound, ObjFlags: object.FlagDestroyed, TypeInd: 12, ScriptIDVal: 44}
-			*tc.head = &Object{Update: updateFuncs["HomingProjectileUpdate"].Func, ObjNext: obj}
+			*tc.head = &Object{
+				Update:     updateFuncs["HomingProjectileUpdate"].Func,
+				UpdateData: unsafe.Pointer(updateData),
+				ObjNext:    obj,
+			}
 			t.Cleanup(func() { *tc.head = nil })
 			if err := s.CheckMapObjectUpdateBindings(); err != nil {
 				t.Fatalf("bound and destroyed objects: %v", err)
@@ -101,6 +108,31 @@ func TestCheckMapObjectUpdateBindingsUsesLiveCallbacks(t *testing.T) {
 				t.Fatalf("active object with an unbound native update: %v", err)
 			}
 		})
+	}
+}
+
+func TestCheckMapObjectUpdateBindingsChecksLiveDataSize(t *testing.T) {
+	const name = "HomingProjectileUpdate"
+	callback := updateFuncs[name].Func
+	full, freeFull := alloc.New(uint32(0))
+	t.Cleanup(freeFull)
+	short, freeShort := alloc.New(uint16(0))
+	t.Cleanup(freeShort)
+
+	var s Server
+	obj := &Object{Update: callback, UpdateData: unsafe.Pointer(full), ScriptIDVal: 13}
+	s.Objs.Pending = obj
+	if err := s.CheckMapObjectUpdateBindings(); err != nil {
+		t.Fatalf("valid update storage: %v", err)
+	}
+	obj.UpdateData = unsafe.Pointer(short)
+	err := s.CheckMapObjectUpdateBindings()
+	if err == nil || !strings.Contains(err.Error(), `update "HomingProjectileUpdate" requires 4 bytes of update data, has 2`) {
+		t.Fatalf("short update storage: %v", err)
+	}
+	obj.UpdateData = nil
+	if err := s.CheckMapObjectUpdateBindings(); err == nil {
+		t.Fatal("accepted a live callback with missing update data")
 	}
 }
 

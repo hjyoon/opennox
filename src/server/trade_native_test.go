@@ -1405,6 +1405,37 @@ func TestSellShopItemsByTypeNative510D10StopsWithoutCompletionSound(t *testing.T
 	}
 }
 
+func TestSellShopItemsByType510D10PricesAndCreditsAfterRemoval(t *testing.T) {
+	merchantInit := &ShopkeeperInitData{SellMultiplier: 1}
+	merchant := &Object{ObjClass: object.ClassMonster, InitData: unsafe.Pointer(merchantInit)}
+	entryPlayer := &Player{GoldVal: 3}
+	livePlayer := &Player{GoldVal: 5}
+	update := &PlayerUpdateData{Player: entryPlayer}
+	item := &Object{TypeInd: 7, Worth: 20}
+	unit := &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), InvFirstItem: item}
+	s := &Server{}
+	session := s.NewShopSessionNative50E8F0(unit, merchant)
+	t.Cleanup(func() { s.ReleaseTradeSessionNative510000(session) })
+
+	var reported *Player
+	sold := s.SellShopItemsByTypeNative510D10(unit, session, item.TypeInd, 1, ShopSellRuntime5109C0{
+		DetachInventory: func(owner, item *Object) {
+			owner.InvFirstItem = nil
+		},
+		DelayedDelete: func(item *Object) {
+			item.Worth = 25
+			update.Player = livePlayer
+		},
+		ReportGold: func(player *Player, _ *Object) {
+			reported = player
+		},
+	})
+	if sold != 1 || entryPlayer.GoldVal != 3 || livePlayer.GoldVal != 30 || reported != livePlayer {
+		t.Fatalf("sold %d, balances %d/%d, report %p, want 1, 3/30, %p",
+			sold, entryPlayer.GoldVal, livePlayer.GoldVal, reported, livePlayer)
+	}
+}
+
 func TestShopRepairQuoteAndCompletion5108D0(t *testing.T) {
 	idata, freeShop := alloc.NewHigh(ShopkeeperInitData{})
 	defer freeShop()

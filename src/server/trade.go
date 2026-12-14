@@ -1105,19 +1105,31 @@ func (s *Server) SellShopItem510BE0(
 	if result != ShopSellQuoted5109C0 {
 		return result, word
 	}
-	allocation := s.tradeNative.sessions[session]
-	if allocation == nil || runtime.DetachInventory == nil || runtime.DelayedDelete == nil {
+	if !s.IsTradeSessionNative(session) || runtime.DetachInventory == nil || runtime.DelayedDelete == nil {
 		return ShopSellUnsupported5109C0, 0
 	}
+	if !s.settleShopSaleItem_510D5B(playerUnit, update, session, item, runtime) {
+		return ShopSellUnsupported5109C0, 0
+	}
+	if runtime.PlaySellSound != nil {
+		return ShopSellComplete5109C0, runtime.PlaySellSound(playerUnit)
+	}
+	return ShopSellComplete5109C0, 0
+}
+
+// GAME.EXE computes the final sale price after detaching and scheduling
+// deletion at 00510CB5/00510D5B (PE32 offsets 0x110CB5/0x110D5B).
+func (s *Server) settleShopSaleItem_510D5B(playerUnit *Object, reportUpdate *PlayerUpdateData, session *TradeSession, item *Object, runtime ShopSellRuntime5109C0) bool {
+	allocation := s.tradeNative.sessions[session]
 	cost, ok := s.shopInventoryItemCost50E3D0(session, item, shopPriceSell50E3D0, 0)
 	if !ok {
-		return ShopSellUnsupported5109C0, 0
+		return false
 	}
 	// Keep the admitted price if a callback closes or reuses the session.
 	// A live session prices the item after the detach and delayed deletion.
 	runtime.DetachInventory(playerUnit, item)
 	runtime.DelayedDelete(item)
-	if s.tradeNative.sessions[session] == allocation {
+	if allocation != nil && s.tradeNative.sessions[session] == allocation {
 		if live, ok := s.shopInventoryItemCost50E3D0(session, item, shopPriceSell50E3D0, 0); ok {
 			cost = live
 		}
@@ -1128,11 +1140,8 @@ func (s *Server) SellShopItem510BE0(
 			runtime.ProtectGold(player.ProtPlayerGold, int32(cost))
 		}
 	}
-	reportShopGold4D8870(update, playerUnit, runtime.ReportGold)
-	if runtime.PlaySellSound != nil {
-		return ShopSellComplete5109C0, runtime.PlaySellSound(playerUnit)
-	}
-	return ShopSellComplete5109C0, 0
+	reportShopGold4D8870(reportUpdate, playerUnit, runtime.ReportGold)
+	return true
 }
 
 // SellShopItemsByTypeNative510D10 restores the C9/19 bulk-sale path. GAME.EXE
@@ -1150,10 +1159,11 @@ func (s *Server) SellShopItemsByTypeNative510D10(
 	if session == nil || !s.IsTradeSessionNative(session) || count == 0 {
 		return 0
 	}
-	player, ok := shopPlayer5108D0(playerUnit)
+	_, ok := shopPlayer5108D0(playerUnit)
 	if !ok || runtime.DetachInventory == nil || runtime.DelayedDelete == nil {
 		return 0
 	}
+	reportUpdate := (*PlayerUpdateData)(playerUnit.UpdateData)
 	sold := 0
 	for sold < int(count) {
 		var item *Object
@@ -1163,21 +1173,8 @@ func (s *Server) SellShopItemsByTypeNative510D10(
 				break
 			}
 		}
-		if item == nil {
+		if item == nil || !s.settleShopSaleItem_510D5B(playerUnit, reportUpdate, session, item, runtime) {
 			return sold
-		}
-		cost, ok := s.shopInventoryItemCost50E3D0(session, item, shopPriceSell50E3D0, 0)
-		if !ok {
-			return sold
-		}
-		runtime.DetachInventory(playerUnit, item)
-		runtime.DelayedDelete(item)
-		player.GoldVal += cost
-		if runtime.ProtectGold != nil {
-			runtime.ProtectGold(player.ProtPlayerGold, int32(cost))
-		}
-		if runtime.ReportGold != nil {
-			runtime.ReportGold(player, playerUnit)
 		}
 		sold++
 	}

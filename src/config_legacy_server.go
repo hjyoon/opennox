@@ -98,31 +98,13 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 		}
 	case "LessonLimit":
-		modeCount := len(configLimitModeOrder_59AD48)
-		limitFields := strings.SplitN(kv.Value, ",", modeCount)
-		if len(limitFields) != modeCount {
-			return fmt.Errorf("invalid lessons value: %q", kv.Value)
-		}
-		for modeIndex, field := range limitFields {
-			scoreLimit, err := strconv.Atoi(field)
-			if err != nil {
-				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-			}
-			legacy.SetGameModeScoreLimit_409FB0(uint16(configLimitModeOrder_59AD48[modeIndex]), uint16(scoreLimit))
-		}
+		return applyLegacyModeLimits_432D10(kv, "lessons", func(mode uint32, limit int) {
+			legacy.SetGameModeScoreLimit_409FB0(uint16(mode), uint16(limit))
+		})
 	case "TimeLimit":
-		modeCount := len(configLimitModeOrder_59AD48)
-		limitFields := strings.SplitN(kv.Value, ",", modeCount)
-		if len(limitFields) != modeCount {
-			return fmt.Errorf("invalid time limit value: %q", kv.Value)
-		}
-		for modeIndex, field := range limitFields {
-			timeLimit, err := strconv.Atoi(field)
-			if err != nil {
-				return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-			}
-			noxServer.SetGameModeTimeLimitMinutes_40A040(int(configLimitModeOrder_59AD48[modeIndex]), timeLimit)
-		}
+		return applyLegacyModeLimits_432D10(kv, "time limit", func(mode uint32, limit int) {
+			noxServer.SetGameModeTimeLimitMinutes_40A040(int(mode), limit)
+		})
 	case "PlayerSkeletons":
 		v, err := strconv.Atoi(kv.Value)
 		if err != nil {
@@ -275,16 +257,42 @@ func applyLegacyServerSetting_431890(kv cfg.KeyValue) error {
 		}
 		legacy.SetQuestKickVoteMinimum_5BF268(v)
 	default:
-		for _, ci := range configMapCycleKeys {
-			if ci.Name == kv.Key {
-				v, err := strconv.Atoi(kv.Value)
-				if err != nil {
-					return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
-				}
-				legacy.SetMapCycleIndex_4D0DC0(ci.Flags, v)
-				break
-			}
+		return applyLegacyMapCycleIndex_432C70(kv)
+	}
+	return nil
+}
+
+// GAME.EXE 00432C70 (PE32 0x032C70) applies the mode's parsed index at 00432C9B.
+func applyLegacyMapCycleIndex_432C70(kv cfg.KeyValue) error {
+	for _, mode := range configMapCycleKeys {
+		if mode.Name != kv.Key {
+			continue
 		}
+		index, err := strconv.Atoi(kv.Value)
+		if err != nil {
+			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
+		}
+		legacy.SetMapCycleIndex_4D0DC0(mode.Flags, index)
+		return nil
+	}
+	return nil
+}
+
+// GAME.EXE 00432D10 and 00432D80 (PE32 0x032D10 and 0x032D80) apply
+// each supplied token in table order, leaving the remaining modes alone.
+func applyLegacyModeLimits_432D10(kv cfg.KeyValue, limitName string, apply func(uint32, int)) error {
+	if kv.Value == "" {
+		return fmt.Errorf("invalid %s value: %q", limitName, kv.Value)
+	}
+	// Preserve the validated prefix on a bad field. Extra values stay in the
+	// final field and fail conversion without indexing beyond the mode table.
+	fields := strings.SplitN(kv.Value, ",", len(configLimitModeOrder_59AD48))
+	for modeIndex, field := range fields {
+		limit, err := strconv.Atoi(strings.Trim(field, " \t\r\n\v\f"))
+		if err != nil {
+			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
+		}
+		apply(configLimitModeOrder_59AD48[modeIndex], limit)
 	}
 	return nil
 }

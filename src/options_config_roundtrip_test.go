@@ -26,6 +26,7 @@ import (
 	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/client/render"
 	"github.com/opennox/opennox/v1/client/seat/headless"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/timer"
 	"github.com/opennox/opennox/v1/server"
@@ -57,6 +58,10 @@ func TestOptionsConfigFallbackAndGuards(t *testing.T) {
 			runOptionsConfigChild(t, t.TempDir(), phase, 0)
 		})
 	}
+}
+
+func TestOptionsConfigLegacyModeLimits(t *testing.T) {
+	runOptionsConfigChild(t, t.TempDir(), "legacy-mode-limits", 0)
 }
 
 func TestOptionsConfigStockDefaultReset(t *testing.T) {
@@ -131,6 +136,10 @@ func TestOptionsConfigChild(t *testing.T) {
 	c.videoSetGameMode(image.Pt(640, 480))
 	if phase == "ordered-settings" {
 		testLegacyConfigSettingOrder(t)
+		return
+	}
+	if phase == "legacy-mode-limits" {
+		testLegacyConfigModeLimits(t)
 		return
 	}
 	if strings.HasPrefix(phase, "language-") {
@@ -540,6 +549,55 @@ RestrictedPing = 258 1027
 	const malformed = "Gamma = 41\nRestrictedPing = broken\nGamma = 45\n"
 	if err := parseLegacyConfig(strings.NewReader(malformed), false); err == nil || legacyGamma != 41 {
 		t.Fatalf("parse did not stop at the invalid server entry: error=%v gamma=%d", err, legacyGamma)
+	}
+}
+
+func testLegacyConfigModeLimits(t *testing.T) {
+	t.Helper()
+	const seed = "LessonLimit = 15,20,25,30,35\nTimeLimit = 10,11,12,13,14\n"
+	if err := parseLegacyConfig(strings.NewReader(seed), false); err != nil {
+		t.Fatal(err)
+	}
+	const update = `MapCycle = -1
+DeathmatchMapCycleIndex = 1
+HighlanderMapCycleIndex = 2
+CaptureMapCycleIndex = 3
+FlagballMapCycleIndex = 4
+KingOfTheRealmMapCylceIndex = 5
+QuestMapCycleIndex = 6
+LessonLimit = 45, 50
+TimeLimit = 17, 257
+`
+	start := platformTicks()
+	if err := parseLegacyConfig(strings.NewReader(update), false); err != nil {
+		t.Fatal(err)
+	}
+	finish := platformTicks()
+	deadline := memmap.Uint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320)
+	if deadline < start+60_000 || deadline > finish+60_000 {
+		t.Fatalf("time limit deadline delta = %d ms, want 1 minute", deadline-start)
+	}
+	var saved cfg.Section
+	writeConfigLegacyMain(&saved)
+	for key, want := range map[string]string{
+		"LessonLimit": "45,50,25,30,35", "TimeLimit": "17,1,12,13,14", "MapCycle": "1",
+		"DeathmatchMapCycleIndex": "1", "HighlanderMapCycleIndex": "2", "CaptureMapCycleIndex": "3",
+		"FlagballMapCycleIndex": "4", "KingOfTheRealmMapCylceIndex": "5", "QuestMapCycleIndex": "6",
+	} {
+		if got, _ := saved.Get(key); got != want {
+			t.Errorf("saved %s = %q, want %q", key, got, want)
+		}
+	}
+	for _, test := range []struct{ value, want string }{
+		{"55,bad,1,2,3", "55,50,25,30,35"},
+		{"60,61,62,63,64,65", "60,61,62,63,35"},
+	} {
+		if err := parseLegacyConfig(strings.NewReader("LessonLimit = "+test.value+"\n"), false); err == nil {
+			t.Errorf("accepted invalid LessonLimit %q", test.value)
+		}
+		if got := formatLegacyConfigScoreLimits_4337B0(); got != test.want {
+			t.Errorf("after %q: scores = %q, want %q", test.value, got, test.want)
+		}
 	}
 }
 

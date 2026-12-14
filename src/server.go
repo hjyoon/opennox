@@ -324,7 +324,9 @@ func (s *Server) StartMatchCountdownOverride_40A2A0(seconds int, noticeKey strma
 func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) {
 	modeRuleIndex := legacy.GameModeRuleIndex_409A70(modeFlags)
 	limitOffset := legacy.GameModeTimeLimitMinutesOffset_5D5340 + uintptr(modeRuleIndex)
-	if memmap.Uint8(0x5D4594, limitOffset) == byte(minutes) {
+	// 0040A04C loads the byte; 0040A0A1 and 0040A11F use it for text and timing.
+	limitMinutes := uint8(minutes)
+	if memmap.Uint8(0x5D4594, limitOffset) == limitMinutes {
 		return
 	}
 	if noxflags.HasGame(noxflags.GameSuddenDeath) || s.matchCountdownOverride_5D539C {
@@ -334,20 +336,20 @@ func (s *Server) SetGameModeTimeLimitMinutes_40A040(modeFlags int, minutes int) 
 	}
 	legacy.MarkServerSettingsDirty_40A670()
 	if nox_client_isConnected() {
-		if minutes == 0 {
+		if limitMinutes == 0 {
 			message := s.Strings().GetStringInFile("parsecmd.c:timedisabled", "settings.c")
 			printCenteredMessage_445490(message)
 		} else {
 			message := s.Strings().GetStringInFile("parsecmd.c:timeset", "settings.c")
-			printCenteredMessage_445490(fmt.Sprintf(message, minutes))
+			printCenteredMessage_445490(fmt.Sprintf(message, limitMinutes))
 			if legacy.HasMatchOpponents_40A8A0() == 0 {
 				message := s.Strings().GetStringInFile("TimeLimitDeferred", "settings.c")
 				printCenteredMessage_445490(message)
 			}
 		}
 	}
-	*memmap.PtrUint8(0x5D4594, limitOffset) = byte(minutes)
-	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320) = platformTicks() + 60_000*uint64(minutes)
+	*memmap.PtrUint8(0x5D4594, limitOffset) = limitMinutes
+	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320) = platformTicks() + 60_000*uint64(limitMinutes)
 }
 
 func (s *Server) tickRunningMatch_4D2A43(tickTime uint64) bool {

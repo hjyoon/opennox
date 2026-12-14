@@ -36,6 +36,9 @@ Use parameter and local names that describe their roles, such as `caster` and
 Keep existing `//export` and callback table entries bound to their original ABI
 symbols and addresses when their Go implementations are renamed.
 
+Record confirmed behavior differences and their resolution in the
+[original Nox behavior record](original-differences.md).
+
 ## Go regression tests
 
 Use the pinned Go toolchain to run the regression suite without a C toolchain.

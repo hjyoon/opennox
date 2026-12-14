@@ -167,6 +167,8 @@ NOX_TEST_OPENAL=true ../scripts/go.sh test ./legacy/client/audio/ail -run '^Test
 ## Contributing
 Read [CONTRIBUTING](CONTRIBUTING.md)!
 
+The [original Nox behavior record](docs/original-differences.md) tracks confirmed differences, fixes, and open comparisons against `GAME.EXE`.
+
 ## Legal
 
 <a href="https://www.gnu.org/licenses/gpl-3.0.en.html"><img alt="OpenNox license" src="https://img.shields.io/github/license/opennox/opennox?style=flat"></a>

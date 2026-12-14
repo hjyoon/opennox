@@ -106,9 +106,6 @@ func (sc *e2eScenario) Load(path string) {
 		case "check-multiplayer-chat-exchange":
 			sc.Wait(dt, "")
 			sc.CheckMultiplayerChatExchange(l.Role, l.Name)
-		case "assert-item-amount-icon":
-			sc.Wait(dt, "")
-			sc.AssertItemAmountIcon(l.Item, l.Name)
 		case "check-trap-quickbar-icons":
 			sc.Wait(dt, "")
 			sc.CheckTrapQuickbarIcons(l.Name)
@@ -121,9 +118,6 @@ func (sc *e2eScenario) Load(path string) {
 		case "check-level-up-controls":
 			sc.Wait(dt, "")
 			sc.CheckLevelUpControls(l.Text == "ability-reward")
-		case "check-ai-script-slot-reuse":
-			sc.Wait(dt, "")
-			sc.CheckAIScriptSlotReuse(l.Text, l.Name)
 		case "check-quickbar-buff-cast":
 			sc.Wait(dt, "")
 			sc.CheckQuickbarBuffCast(spell.ID(l.Spell), l.AwardMessageVariant, l.CastMessageVariants, l.Name)
@@ -323,15 +317,6 @@ func (sc *e2eScenario) Load(path string) {
 		case "check-ambient-audio":
 			sc.Wait(dt, "")
 			sc.CheckAmbientAudio(l.Mode, l.Name)
-		case "check-shop-audio":
-			sc.Wait(dt, "")
-			sc.CheckShopAudio(l.Mode, l.Count, l.Text, l.Name)
-		case "open-peer-shop":
-			sc.Wait(dt, "")
-			sc.OpenPeerShop(l.Item, l.Name)
-		case "assert-peer-player-gold":
-			sc.Wait(dt, "")
-			sc.AssertPeerPlayerGold(l.Gold, l.Name)
 		case "check-door-audio":
 			sc.Wait(dt, "")
 			sc.CheckDoorAudio(l.Name)
@@ -395,57 +380,6 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.Melee(l.Ang, l.Name)
-		case "switch-map":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.SwitchMap(l.Map, l.Name)
-		case "enter-quest-exit":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.EnterQuestExit(l.Name)
-		case "assert-quest-stage":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertQuestStage(l.Count, l.Map, l.Name)
-		case "observe-quest-map-selection":
-			sc.Wait(dt, "")
-			sc.ObserveQuestMapSelection(l.Name)
-		case "assert-quest-selected-map":
-			sc.Wait(dt, "")
-			sc.AssertQuestSelectedMap(l.Count, l.Name)
-		case "capture-quest-map-audit-frame":
-			sc.Wait(dt, "")
-			sc.CaptureQuestMapAuditFrame(l.Name)
-		case "walk-quest":
-			sc.WalkQuest(l.Ang, dt, l.Name)
-		case "assert-quest-minion":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertQuestMinion(l.Creature, l.Count, l.Name)
-		case "assert-quest-generators":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertQuestGenerators(l.Count, l.Name)
-		case "check-quest-minion-combat":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckQuestMinionCombat(l.Creature, l.Name)
-		case "check-quest-player-deaths":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckQuestPlayerDeaths(l.Name)
-		case "check-quest-golem-pierce":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckQuestGolemPierce(l.Count, l.Name)
 		case "set-objective-game-mode":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -511,11 +445,6 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.ClickObserverMode(l.Name)
-		case "wait-map":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.WaitMap(l.Map, l.Name)
 		case "assert-manual-chat-spawn":
 			sc.AssertManualChatSpawn(l.Name)
 		case "wait-client-connected":
@@ -543,51 +472,6 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.RunCon02aCharmWolfSetpiece(l.Name)
-		case "create-transition-summons":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CreateTransitionSummons(l.Name)
-		case "create-transition-spell-pets":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CreateTransitionSpellPets(l.Name)
-		case "create-transition-pixies":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CreateTransitionPixies(l.Name)
-		case "enter-pet-transition-exit":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.EnterPetTransitionExit(l.Map, l.Name)
-		case "contact-pet-transition-exit":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.ContactPetTransitionExit(l.Map, l.Name)
-		case "assert-transition-summons":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertTransitionSummons(l.Name)
-		case "capture-campaign-pet-save":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CaptureCampaignPetSave(l.Name)
-		case "assert-campaign-pets-reloaded":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertCampaignPetsReloaded(l.Name)
-		case "assert-quest-transition-pets-removed":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertQuestTransitionPetsRemoved(l.Name)
 		case "run-war01a-wizard-setpiece":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -680,16 +564,6 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.AssertPlayerFlameDamage(l.Name)
-		case "arm-monster-food-consumption":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.ArmMonsterFoodConsumption(l.Creature, l.Item, l.Name)
-		case "assert-monster-food-consumed":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertMonsterFoodConsumed(l.Name)
 		case "arm-player-hud-bars":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -806,26 +680,6 @@ func (sc *e2eScenario) Load(path string) {
 		case "check-spike-switch-visual":
 			sc.Wait(dt, "")
 			sc.CheckSpikeSwitchVisual(l.Name)
-		case "check-ai-first-attack":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckAIFirstAttack(l.Text, l.Name)
-		case "check-ai-sustained-attack":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckAISustainedAttack(l.Text, l.Name)
-		case "check-npc-attack-animation":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckNPCAttackAnimation(l.Item, l.Name)
-		case "check-npc-incoming-attack":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckNPCIncomingAttack(l.Item, l.Name)
 		case "check-player-bow":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -836,26 +690,6 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.CheckPlayerPlasma(l.Name)
-		case "check-charm-effect":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckCharmEffect(l.Name)
-		case "check-shop-movement":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckShopMovement(false, true, l.Name)
-		case "check-arena-shop-movement":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckShopMovement(false, false, l.Name)
-		case "check-dialog-movement":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckShopMovement(true, true, l.Name)
 		case "check-raw-regeneration-native":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -866,36 +700,6 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.CheckModifierPredicatesNative(l.Text, l.Name)
-		case "check-ai-inversion":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckAIInversion(l.Text, l.Name)
-		case "check-ai-fear":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckAIFear(l.Text, l.Name)
-		case "check-ai-blink":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckAIBlink(l.Text, l.Name)
-		case "check-ai-retreat":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckAIRetreat(l.Text, l.Name)
-		case "check-ai-retreat-food":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckAIRetreatFood(l.Text, l.Name)
-		case "check-ai-retreat-periodic-food":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckAIRetreatPeriodicFood(l.Text, l.Name)
 		case "check-fireball-unit-damage":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -1547,61 +1351,6 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.AssertInventoryItemHealth(l.Item, l.Health, l.Full, l.Name)
-		case "set-player-gold":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.SetPlayerGold(l.Gold, l.Name)
-		case "assert-player-gold":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertPlayerGold(l.Gold, l.Name)
-		case "assert-item-amount":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertItemAmount(l.Amount, l.Max, l.Price, l.Name)
-		case "assert-item-amount-closed":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertItemAmountClosed(l.Name)
-		case "assert-shop-sale-rejection":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertShopSaleRejection(l.Text, l.Name)
-		case "check-p2p-trade-preview":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CheckP2PTradePreview(l.Name)
-		case "open-shop-fixture":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.OpenShopFixture(l.Item, l.Count, l.Price, l.Name)
-		case "close-shop-fixture":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CloseShopFixture(l.Name)
-		case "open-server-shop-fixture":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.OpenServerShopFixture(l.Item, l.Count, l.Name)
-		case "assert-map-shopkeeper-field-guide":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertMapShopkeeperFieldGuide(l.Item, l.Creature, l.Name, l.Count)
-		case "open-map-shopkeeper":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.OpenMapShopkeeper(l.Item, l.Name)
 		case "acquire-field-guide-fixture":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -1622,36 +1371,11 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.CloseFieldGuideReward(l.Name)
-		case "assert-server-shop":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertServerShop(l.Active, l.Item, l.Count, l.Name)
-		case "assert-server-shop-field-guide":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertServerShopFieldGuide(l.Creature, l.Count, l.Name)
-		case "click-shop-field-guide":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.ClickShopFieldGuide(l.Creature, l.Name)
-		case "assert-shop-field-guide-purchased":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertShopFieldGuidePurchased(l.Creature, l.Name)
 		case "assert-field-guide-learned":
 			if dt != 0 {
 				sc.Wait(dt, "")
 			}
 			sc.AssertFieldGuideLearned(l.Creature, l.Name)
-		case "assert-shop":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertShop(l.Active, l.Mode, l.Count, l.Name)
 		case "cast":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -1765,6 +1489,9 @@ func (sc *e2eScenario) Load(path string) {
 				panic("unsupported type: " + ev.Type)
 			}
 		default:
+			if sc.scheduleMapTransitionStep(l, dt) || sc.scheduleAIStep(l, dt) || sc.scheduleShopStep(l, dt) {
+				continue
+			}
 			panic("unsupported type: " + l.Action)
 		}
 	}

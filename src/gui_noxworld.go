@@ -738,6 +738,8 @@ func (st *noxWorldNativeState) freeAnimation() {
 	st.anim = nil
 }
 
+// startRefresh follows the list reset and wait dialog from GAME.EXE 004378B0
+// (PE32 file offset 0x0378B0) before launching OpenNox discovery.
 func (st *noxWorldNativeState) startRefresh() {
 	if st == nil {
 		return
@@ -779,8 +781,8 @@ func (st *noxWorldNativeState) startRefresh() {
 }
 
 func (st *noxWorldNativeState) autoRefreshDue(now uint64) bool {
-	// GAME.EXE 43898A only polls discovery in the list view, with no server
-	// info popup or pending join/host selection.
+	// GAME.EXE 00438977 (PE32 0x038977) checks the list windows and pending
+	// selections. The deadline check at 00438A01 is strict.
 	return st.nextRefresh != 0 && now > st.nextRefresh && st.cancel == nil && !st.refreshDeferred &&
 		!st.root.GetFlags().IsHidden() && st.list != nil && !st.list.GetFlags().IsHidden() &&
 		(st.info == nil || st.info.GetFlags().IsHidden()) &&
@@ -795,6 +797,7 @@ func (st *noxWorldNativeState) closeRefreshDialog() {
 	st.refreshDrawPending = false
 }
 
+// noxWorldPoll advances the browser from GAME.EXE 00438770 (PE32 0x038770).
 func noxWorldPoll() bool {
 	st := noxWorldNative
 	if st == nil {
@@ -819,6 +822,11 @@ func noxWorldPoll() bool {
 		}
 		return true
 	}
+	st.pollDiscovery()
+	return true
+}
+
+func (st *noxWorldNativeState) pollDiscovery() {
 	if st.refreshDeferred && !hasModalDialog_44A4A0() {
 		st.startRefresh()
 	}
@@ -826,37 +834,40 @@ func noxWorldPoll() bool {
 		// Client.Update draws immediately after this poll. Keep the dialog
 		// through that draw even if discovery completed in the opening frame.
 		st.refreshDrawPending = false
-		return true
+		return
 	}
 	for {
 		select {
-		case res := <-st.results:
-			if res.generation != st.generation {
-				continue
+		case result := <-st.results:
+			if result.generation == st.generation {
+				st.applyDiscoveryResult(result)
 			}
-			if st.cancel != nil {
-				st.cancel()
-				st.cancel = nil
-			}
-			st.closeRefreshDialog()
-			if res.err != nil && !isCtxTimeout(res.err) {
-				noxlog.WithSystem(noxClient.Log, "discover").Warn("server refresh failed", "err", res.err)
-			}
-			servers := slices.DeleteFunc(res.servers, func(srv discover.Server) bool {
-				return !noxWorldServerPassesFilter(srv)
-			})
-			st.rows = noxWorldServerRows(servers, noxWorldLocalizedString)
-			noxWorldSortRows(st.rows, st.sorting)
-			st.renderRows()
-			st.setStatus(noxWorldLocalizedString("ListJoinServer"))
-			noxlog.WithSystem(noxClient.Log, "discover").Info("native server list updated", "servers", len(st.rows))
 		default:
 			if st.autoRefreshDue(platformTicks()) {
 				st.startRefresh()
 			}
-			return true
+			return
 		}
 	}
+}
+
+func (st *noxWorldNativeState) applyDiscoveryResult(result noxWorldDiscoveryResult) {
+	if st.cancel != nil {
+		st.cancel()
+		st.cancel = nil
+	}
+	st.closeRefreshDialog()
+	if result.err != nil && !isCtxTimeout(result.err) {
+		noxlog.WithSystem(noxClient.Log, "discover").Warn("server refresh failed", "err", result.err)
+	}
+	servers := slices.DeleteFunc(result.servers, func(srv discover.Server) bool {
+		return !noxWorldServerPassesFilter(srv)
+	})
+	st.rows = noxWorldServerRows(servers, noxWorldLocalizedString)
+	noxWorldSortRows(st.rows, st.sorting)
+	st.renderRows()
+	st.setStatus(noxWorldLocalizedString("ListJoinServer"))
+	noxlog.WithSystem(noxClient.Log, "discover").Info("native server list updated", "servers", len(st.rows))
 }
 
 func closeNoxWorldNativeState() {

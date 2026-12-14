@@ -28,6 +28,7 @@ import (
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/cnxz"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func remoteMapFilename(name string) string {
@@ -129,8 +130,7 @@ type clientMapDownload struct {
 	log                         *slog.Logger
 	downloadInProgress_5B1510   bool // GAME.EXE 004AB564 writes it and 004AB6B8 checks it.
 	canLoadDownloadedMap_5B1514 bool // GAME.EXE 004AB574 writes it and 004AB6CA checks it.
-	cancelHTTP                  func()
-	httpResult                  <-chan error
+	httpTransfer                *clientHTTPMapTransfer
 	useUDPTransfer              bool
 	udpReceiver                 *maps.NativeDownloader // Owns the file, byte count and pending blocks used at 004AB7C0.
 	progressDialog_748288       *gui.Window            // GAME.EXE 004CC930 destroys the download window.
@@ -139,6 +139,77 @@ type clientMapDownload struct {
 		sendCancelMap   func() int
 		sendReceivedMap func() int
 	}
+}
+
+type clientHTTPMapTransfer struct {
+	cancel context.CancelFunc
+	done   <-chan error
+}
+
+func (c *Client) beginMapDownloadTransport() {
+	port := server.InferHTTPPort(legacy.SelectedLobbyPort_43B320())
+	address := fmt.Sprintf("%s:%d", clientGetServerHost(), port)
+	name := strings.TrimSuffix(remoteMapFilename(clientMapFilenameForLoad_43DED8()), maps.Ext)
+	c.mapsend.startHTTPMapDownload(c.Log, address, datapath.Data(maps.Dir), name)
+}
+
+func (c *clientMapDownload) startHTTPMapDownload(clientLog *slog.Logger, address, mapDir, name string) {
+	c.cancelHTTPMapDownload()
+	ctx, cancel := context.WithCancel(context.Background())
+	c.log.Info("checking map download API on server", "addr", address)
+	cli, err := maps.NewClient(ctx, clientLog, address)
+	if err != nil {
+		if errors.Is(err, maps.ErrAPIUnsupported) {
+			c.log.Info("map API check", "err", err)
+		} else {
+			c.log.Warn("cannot check map API", "err", err)
+		}
+		cancel()
+		c.useUDPTransfer = true
+		return
+	}
+	c.log.Info("map API supported")
+	c.useUDPTransfer = false
+	done := make(chan error, 1)
+	c.httpTransfer = &clientHTTPMapTransfer{cancel: cancel, done: done}
+	log := c.log
+	log.Info("download start", "proto", "http", "name", name)
+	go func() {
+		err := cli.DownloadMap(ctx, mapDir, name)
+		_ = cli.Close()
+		if err != nil {
+			log.Error("download failed", "err", err)
+		} else {
+			log.Info("download complete")
+		}
+		done <- err
+	}()
+}
+
+func (c *clientMapDownload) pollHTTPMapDownload() (done bool, err error) {
+	transfer := c.httpTransfer
+	if transfer == nil {
+		return false, nil
+	}
+	select {
+	case err := <-transfer.done:
+		transfer.cancel()
+		c.httpTransfer = nil
+		return true, err
+	default:
+		return false, nil
+	}
+}
+
+func (c *clientMapDownload) cancelHTTPMapDownload() {
+	transfer := c.httpTransfer
+	if transfer == nil {
+		return
+	}
+	c.httpTransfer = nil
+	transfer.cancel()
+	// Retire the writer before another transfer can use the same map path.
+	<-transfer.done
 }
 
 func (c *clientMapDownload) Init(client *Client) {
@@ -275,14 +346,7 @@ func (c *clientMapDownload) Cancel() {
 		return
 	}
 	c.setDownloadInProgress_4AB560(false)
-	if c.cancelHTTP != nil {
-		c.cancelHTTP()
-		c.cancelHTTP = nil
-		if err := <-c.httpResult; err != nil && err != context.Canceled {
-			c.log.Error("map download failed", "err", err)
-		}
-		c.httpResult = nil
-	}
+	c.cancelHTTPMapDownload()
 }
 
 // finishDownloadCancellation_4CC86B clears the two loop control words and

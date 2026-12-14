@@ -159,6 +159,7 @@ func cancelMapOverwrite_43E200() {
 // dialog and 0043E011 runs the transfer before loading the map.
 func (c *Client) finishClientMapDownload_4AB6C5() int {
 	c.mapsend.closeMapDownloadDialog_4CC930()
+	c.mapsend.cancelHTTPMapDownload()
 	if c.mapsend.canLoadDownloadedMap_5B1514 {
 		if mode := c.videoGetGameMode(); mode.X == 0 || mode.Y == 0 {
 			mode.X = noxDefaultWidth

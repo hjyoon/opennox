@@ -145,7 +145,7 @@ func (c *Client) DownloadMap(ctx context.Context, dest string, name string) erro
 		}
 		defer func() {
 			_ = tmp.Close()
-			//_ = os.Remove(tmp.Name())
+			_ = os.Remove(tmp.Name())
 		}()
 		sz, err := io.Copy(tmp, r)
 		if err != nil {

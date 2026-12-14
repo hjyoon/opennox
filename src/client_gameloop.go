@@ -3,17 +3,12 @@
 package opennox
 
 import (
-	"context"
 	"errors"
-	"fmt"
 	"image"
 	"math"
-	"strings"
 	"time"
 
 	"github.com/opennox/libs/client/seat"
-	"github.com/opennox/libs/datapath"
-	"github.com/opennox/libs/maps"
 	"github.com/opennox/libs/platform"
 
 	"github.com/opennox/opennox/v1/client/gui"
@@ -24,7 +19,6 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
-	"github.com/opennox/opennox/v1/server"
 )
 
 func (c *Client) drawAndPresent() {
@@ -74,42 +68,7 @@ func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 	processClientNetworkFrame_43CCA0()
 
 	if firstFrame {
-		ctx, cancel := context.WithCancel(context.Background())
-
-		hport := server.InferHTTPPort(legacy.SelectedLobbyPort_43B320())
-		srv := fmt.Sprintf("%s:%d", clientGetServerHost(), hport)
-		c.mapsend.log.Info("checking map download API on server", "addr", srv)
-		cli, err := maps.NewClient(ctx, c.Log, srv)
-		if err != nil {
-			if err == maps.ErrAPIUnsupported {
-				c.mapsend.log.Info("map API check", "err", err)
-			} else {
-				c.mapsend.log.Warn("cannot check map API", "err", err)
-			}
-			cancel()
-			c.mapsend.useUDPTransfer = true
-		} else {
-			c.mapsend.log.Info("map API supported")
-			errc := make(chan error, 1)
-			c.mapsend.cancelHTTP = cancel
-			c.mapsend.httpResult = errc
-			c.mapsend.useUDPTransfer = false
-
-			name := strings.TrimSuffix(remoteMapFilename(clientMapFilenameForLoad_43DED8()), maps.Ext)
-			c.mapsend.log.Info("download start", "proto", "http", "name", name)
-			go func() {
-				defer cli.Close()
-				defer close(errc)
-
-				err := cli.DownloadMap(ctx, datapath.Data(maps.Dir), name)
-				if err != nil {
-					c.mapsend.log.Error("download failed", "err", err)
-					errc <- err
-				} else {
-					c.mapsend.log.Info("download complete")
-				}
-			}()
-		}
+		c.beginMapDownloadTransport()
 	}
 
 	if c.mapsend.useUDPTransfer {
@@ -120,22 +79,18 @@ func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 		if c.srv.Frame()%mapDownloadKeepAliveDivisor_4AB67D != 0 {
 			c.Nox_xxx_netKeepAliveSocket_43CA20()
 		}
-	} else {
-		select {
-		case err := <-c.mapsend.httpResult:
-			c.mapsend.setDownloadInProgress_4AB560(false)
-			if err != nil {
-				c.mapsend.setCanLoadDownloadedMap_4AB570(false)
-				return true, err
-			}
-			c.mapsend.setCanLoadDownloadedMap_4AB570(true)
-			c.mapsend.showMapDownloadProgress_4CC900(100)
-			if c.finishClientMapDownload_4AB6C5() == 0 {
-				return true, errors.New("map download failed")
-			}
-			return true, nil
-		default:
+	} else if done, err := c.mapsend.pollHTTPMapDownload(); done {
+		c.mapsend.setDownloadInProgress_4AB560(false)
+		if err != nil {
+			c.mapsend.setCanLoadDownloadedMap_4AB570(false)
+			return true, err
 		}
+		c.mapsend.setCanLoadDownloadedMap_4AB570(true)
+		c.mapsend.showMapDownloadProgress_4CC900(100)
+		if c.finishClientMapDownload_4AB6C5() == 0 {
+			return true, errors.New("map download failed")
+		}
+		return true, nil
 	}
 	if !c.mapsend.Downloading() {
 		if c.finishClientMapDownload_4AB6C5() == 0 {

@@ -43,10 +43,10 @@ func TestE2EScreenReferenceMatchesLoadedText(t *testing.T) {
 		if err := strings.ReadJSON(path); err != nil {
 			t.Fatal(err)
 		}
-		if got, err := references.expectedFrame("opening", strings); got != test.want || (err != nil) != test.unrecognized {
+		if got, err := references.expectedFrame("opening", strings, e2eScreenEnvironment{}); got != test.want || (err != nil) != test.unrecognized {
 			t.Errorf("reference for %q = %q, %v, want %q with unrecognized=%t", test.text, got, err, test.want, test.unrecognized)
 		}
-		if got, err := references.expectedFrame("other frame", strings); got != "" || err != nil {
+		if got, err := references.expectedFrame("other frame", strings, e2eScreenEnvironment{}); got != "" || err != nil {
 			t.Errorf("unlisted frame = %q, %v", got, err)
 		}
 	}
@@ -59,6 +59,38 @@ func TestE2EScreenDigestUsesOnlyVisibleRows(t *testing.T) {
 	parent.SetNRGBA(3, 1, color.NRGBA{R: 1, A: 255})
 	if got := e2eScreenDigest(sub); got != want {
 		t.Errorf("crop digest = %x, want %x", got, want)
+	}
+}
+
+func TestE2EScreenReferencePrefersMatchingEnvironment(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "strings.json")
+	if err := os.WriteFile(path, []byte(`{"lang":8,"entries":[{"id":"Briefing:Title","vals":[{"str":"Intro"}]}]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	messages := strman.New()
+	if err := messages.ReadJSON(path); err != nil {
+		t.Fatal(err)
+	}
+	base := e2eScreenReference{
+		TextID:     "Briefing:Title",
+		TextSHA256: fmt.Sprintf("%x", sha256.Sum256([]byte("Intro"))),
+		Frames:     map[string]string{"opening": "text-only hash"},
+	}
+	specific := base
+	environment := e2eScreenEnvironment{Map: "bludeath", Width: 1024, Height: 768, Language: 8}
+	specific.Environment = &environment
+	specific.Frames = map[string]string{"opening": "environment hash"}
+	references := e2eScreenReferences{&base, &specific}
+	if got, err := references.expectedFrame("opening", messages, environment); got != "environment hash" || err != nil {
+		t.Fatalf("specific reference = %q, %v", got, err)
+	}
+	changedFont := environment
+	changedFont.OriginalEnglishFont = true
+	if got, err := references.expectedFrame("opening", messages, changedFont); got != "text-only hash" || err != nil {
+		t.Fatalf("reference for a different font = %q, %v", got, err)
+	}
+	if got, err := (e2eScreenReferences{&specific}).expectedFrame("opening", messages, changedFont); got != "" || err == nil {
+		t.Fatalf("specific reference accepted a different font: %q, %v", got, err)
 	}
 }
 

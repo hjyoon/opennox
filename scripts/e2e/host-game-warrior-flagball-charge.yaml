@@ -14,6 +14,19 @@ screen-references:
       "charge an enemy GameBall carrier attempt 1 dropped ball": c5515f80da7d6490c1e0d6d61c32d17b993fdab2bc40c71f13229b3d80fbdc47
       "charge an enemy GameBall carrier attempt 2 dropped ball": bd4a222088ee07ec10b4c5906660cefeb31f3e2505f252970682c835c8cc1384
       "FlagBall charge ready": 464df11578f226a4cf7f767456095eb0b341fd839274a58d8c49661d007b1e50
+  # OpenNox software-renderer reference captured in this environment.
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: flagball
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+    frames:
+      "charge an enemy GameBall carrier attempt 1 dropped ball": 416d756aa1bf0050302326f093e9e2faf3a66024857a377a45e618d0a44a4e68
+      "charge an enemy GameBall carrier attempt 2 dropped ball": 5d22dfe132100c869741c8c03136c658edc75bf552b9d348616dc28d288e1ade
+      "FlagBall charge ready": 46e61a599b4898a216386ff28e497d22e3852eb18fb1e4b9238014c718ddf320
 
 steps:
   - action: slow

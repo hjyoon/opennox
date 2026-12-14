@@ -58,6 +58,11 @@ preserves the captured PNG. Pixel mismatches report the map, simulation frame,
 canvas size, language and English font selection for comparing equivalent
 captures.
 
+A screen reference can also specify an `environment` with `map`, `width`,
+`height`, `language`, and `original-english-font`. Matching environment
+references take priority over text-only references. `SCREEN CAPTURE` in the
+headless log records those inputs, the simulation frame, and the pixel digest.
+
 ## Native fault comparisons on macOS
 
 The ARM64 fault verifier reads both the Mach-O symbol table and the Go function

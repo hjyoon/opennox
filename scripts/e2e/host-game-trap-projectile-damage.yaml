@@ -1,4 +1,5 @@
 # Actual stock-direction SkullUpdate launches and Polyp contact, three victims.
+map-profile: arena-fortress
 steps:
   - action: slow
     dur: 5ms

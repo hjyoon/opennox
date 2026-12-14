@@ -12,6 +12,19 @@ screen-references:
       "host game inventory open": f13a2f33bdbcfc866c9d456213fef15a488602033972ad4f1ea5f1f16c140f91
       "host game inventory dragging": 4af10d80046443f423ca65e90e1e688e245f370bc446c9035f6dd55b90a570ff
       "host game inventory dropped": dfac652560485edf4cdcf070666c90b5004ec950d4b750cffb63e7a6a8ed501b
+  # OpenNox software-renderer reference captured in this environment.
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: bludeath
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+    frames:
+      "host game inventory open": c5c9680ba80e6fd6fdec1809a6bb0d4fba71c412bfad47ec135585d7fa3d0726
+      "host game inventory dragging": 28c83712fa25c7f61e75a46fe16ba0173da6747535ed6745437bc370a39f56ed
+      "host game inventory dropped": da8d14bd9ee6a00e02f0ce51bffe961daf785b44197adec315e2831bc7f9c93e
 
 steps:
   - action: slow

@@ -29,7 +29,7 @@ fi
 scenario_map_profile="$(awk '/^map-profile:[[:space:]]*/ { sub(/^[^:]*:[[:space:]]*/, ""); sub(/[[:space:]]*(#.*)?$/, ""); print; exit }' "$scenario")"
 map_profile="${NOX_E2E_MAP_PROFILE:-${scenario_map_profile:-all}}"
 case "$map_profile" in
-all|arena-fortress|arena-lod|arena-stock|campaign1to3|quest-stock) ;;
+all|arena-fortress|arena-lod|arena-stock|campaign1to3|quest-stock|quest-golem) ;;
 *) echo "error: unknown E2E map profile: $map_profile" >&2; exit 2 ;;
 esac
 seat_backend="${NOX_E2E_SEAT:-headless}"
@@ -154,6 +154,12 @@ while IFS= read -r -d '' source_map_path; do
 	quest-stock)
 		case "$(printf '%s' "$map_name" | tr '[:upper:]' '[:lower:]')" in
 		g_castld|g_castle|g_cryptd|g_crypts|g_foresd|g_forest|g_lotd|g_lotdd|g_lava|g_mines|g_swamp|g_templd|g_temple|so_lod|so_beach) ;;
+		*) continue ;;
+		esac
+		;;
+	quest-golem)
+		case "$(printf '%s' "$map_name" | tr '[:upper:]' '[:lower:]')" in
+		g_lotdd|so_lod|so_beach) ;;
 		*) continue ;;
 		esac
 		;;

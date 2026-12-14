@@ -2,19 +2,22 @@
 # Five real Quest exits reach stage 6. Place only the player;
 # observe native AI, live owned GolemArrow, PIERCE HP loss and client display.
 # No monster, damage, health, armor, spell, packet or UI-state injection.
-# Stock selector sequence with the original monster WAIT draws.
-map-profile: quest-stock
+# The fixture exposes a single stock Quest map. The twenty-stage map-oracle
+# scenario separately covers rotation across the full stock map set.
+map-profile: quest-golem
 screen-references:
+  # OpenNox software-renderer reference captured in this environment.
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: g_lotdd
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
     frames:
-      "Quest sequence stage 5 score": f6c65886b87d9f29d13c44ea07aa672ab5cd7d572a4e1babd2b135d08544d54f
-      "Quest FlyingGolem real PIERCE health and damage display": dff8c66106c09652ef837f3a420f98cfab3ad6964b71793f749b0f88f22609b0
-  - text-id: Briefing:WarriorChapterBegin1
-    text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
-    frames:
-      "Quest sequence stage 5 score": 1ae2813d8e394d8a713d06d00338f3b977ea540c3354143a45de0fd0ad4e0388
-      "Quest FlyingGolem real PIERCE health and damage display": 265f64b12d4a3319bec88dc912f6af6dcf26ea09358647c18162e004498d3a8d
+      "Quest sequence stage 5 score": a67106373d2f0469dd49da07c446b87781601ad2f29cbb0e0dc50dc750fd75d3
+      "Quest FlyingGolem real PIERCE health and damage display": dd7a1975d71217d8d4c360ac2a19c6b73d1e0ef60fdb6a8a696d40738c306694
 
 steps:
   - action: slow
@@ -64,7 +67,7 @@ steps:
     dt: 530
   - action: assert-quest-stage
     count: 1
-    map: g_templd
+    map: g_lotdd
     name: initial Quest stage playable
   - action: enter-quest-exit
     name: golem sequence stage 1 exit
@@ -74,7 +77,7 @@ steps:
     name: dismiss golem sequence stage 2 briefing
   - action: assert-quest-stage
     count: 2
-    map: g_castld
+    map: g_lotdd
     name: golem sequence stage 2 playable
   - action: walk-quest
     ang: 1
@@ -88,7 +91,7 @@ steps:
     name: dismiss golem sequence stage 3 briefing
   - action: assert-quest-stage
     count: 3
-    map: g_mines
+    map: g_lotdd
     name: golem sequence stage 3 playable
   - action: walk-quest
     ang: 0.5
@@ -102,7 +105,7 @@ steps:
     name: dismiss golem sequence stage 4 briefing
   - action: assert-quest-stage
     count: 4
-    map: g_crypts
+    map: g_lotdd
     name: golem sequence stage 4 playable
   - action: walk-quest
     ang: 1
@@ -118,7 +121,7 @@ steps:
     name: dismiss golem sequence stage 5 briefing
   - action: assert-quest-stage
     count: 5
-    map: g_forest
+    map: g_lotdd
     name: golem sequence stage 5 playable
   - action: walk-quest
     ang: 0.5

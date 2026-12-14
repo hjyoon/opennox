@@ -95,7 +95,17 @@ func (sc *e2eScenario) Screen(name string) {
 				e2eLog.Println(err)
 			}
 		}
-		want, err := sc.screenReferences.expectedFrame(name, noxServer.Strings())
+		environment := e2eScreenEnvironment{
+			Map:                 e2eMapBaseName(legacy.CurrentMapFilename_409B30()),
+			Width:               img.Rect.Dx(),
+			Height:              img.Rect.Dy(),
+			Language:            noxServer.Strings().Lang(),
+			OriginalEnglishFont: noxClient.language.originalEnglishFontLoaded,
+		}
+		hash := e2eScreenDigest(img)
+		e2eLog.Printf("SCREEN CAPTURE: name=%q sha256=%s map=%q frame=%d size=%dx%d language=%d original-english-font=%t",
+			name, hash, environment.Map, noxServer.Frame(), environment.Width, environment.Height, environment.Language, environment.OriginalEnglishFont)
+		want, err := sc.screenReferences.expectedFrame(name, noxServer.Strings(), environment)
 		if err != nil {
 			if writeErr := os.WriteFile(gotName, ibuf.Bytes(), 0644); writeErr != nil {
 				panic(writeErr)
@@ -104,12 +114,12 @@ func (sc *e2eScenario) Screen(name string) {
 			return
 		}
 		if want != "" {
-			if got := e2eScreenDigest(img); got != want {
+			if hash != want {
 				if err := os.WriteFile(gotName, ibuf.Bytes(), 0644); err != nil {
 					panic(err)
 				}
 				e2eError(fmt.Errorf("screen %q pixel SHA-256 %s differs from reference %s (map %q, frame %d, size %v, language %d, original English font %t, %s)",
-					name, got, want, legacy.CurrentMapFilename_409B30(), noxServer.Frame(), img.Rect.Size(),
+					name, hash, want, legacy.CurrentMapFilename_409B30(), noxServer.Frame(), img.Rect.Size(),
 					noxServer.Strings().Lang(), noxClient.language.originalEnglishFontLoaded, gotName))
 				return
 			}

@@ -9,6 +9,17 @@ screen-references:
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
     frames:
       "campaign pets before autosave reload": e82d5114149ddd010b6f004495620d9f8a9ff905d85c004169aea7dd35e82e40
+  # OpenNox software-renderer reference captured in this environment.
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: con02a
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+    frames:
+      "campaign pets before autosave reload": 42b1cb3901e4c422503597cc8fcd5306eee78e4b18d9bc467b8799889246fb38
 
 steps:
   - action: slow

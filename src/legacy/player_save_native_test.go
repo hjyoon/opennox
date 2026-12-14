@@ -785,6 +785,68 @@ func TestPlayerSpellbookReadNative41B660RestoresWarriorAbility(t *testing.T) {
 	}
 }
 
+func TestPlayerSpellbookReadNative41B660RechecksLiveQuestMode(t *testing.T) {
+	payload := writePlayerSaveTestPayload(t, func(cf *cryptfile.CryptFile) error {
+		if err := cf.WriteU16(3); err != nil {
+			return err
+		}
+		if err := cf.WriteU8(1); err != nil {
+			return err
+		}
+		if err := cf.WriteU8(2); err != nil {
+			return err
+		}
+		if err := playerSaveWriteName41B420(cf, "SPELL_FIREBALL"); err != nil {
+			return err
+		}
+		if err := cf.WriteU32(3); err != nil {
+			return err
+		}
+		if err := playerSaveWriteName41B420(cf, "SPELL_SHOCK"); err != nil {
+			return err
+		}
+		return cf.WriteU32(4)
+	})
+	player := &server.Player{}
+	player.Info().SetPlayerClass(1)
+	unit := &server.Object{NetCode: 125}
+	quest := false
+	var events []string
+	readPlayerSaveTestPayload(t, payload, func(cf *cryptfile.CryptFile) error {
+		err := playerSpellbookReadNative41B660(cf, unit, playerSpellbookReadHooks41B660{
+			playerByID: func(uint32) *server.Player { return player },
+			coopMode: func() bool {
+				events = append(events, "coop")
+				return true
+			},
+			questMode: func() bool {
+				events = append(events, fmt.Sprintf("quest:%t", quest))
+				return quest
+			},
+			spellByName: func(name string) int {
+				events = append(events, "lookup:"+name)
+				return 27
+			},
+			questSpellAllowed: func(int) bool {
+				t.Fatal("invalid Quest level reached spell admission")
+				return false
+			},
+			grantSpell: func(_ *server.Object, spellID int, level int32) {
+				events = append(events, fmt.Sprintf("grant:%d:%d", spellID, level))
+				quest = true
+			},
+		})
+		if err == nil || err.Error() != `spellbook[1] "SPELL_SHOCK" level 4 exceeds Quest level 3` {
+			t.Errorf("second spell read error = %v, want Quest level rejection", err)
+		}
+		return nil
+	})
+	want := []string{"coop", "quest:false", "quest:false", "lookup:SPELL_FIREBALL", "grant:27:3", "quest:true"}
+	if !reflect.DeepEqual(events, want) {
+		t.Fatalf("original spellbook load order = %v, want %v", events, want)
+	}
+}
+
 func TestPlayerEnchantmentReadNative41B9C0RestoresWarriorStateAtNativeWidth(t *testing.T) {
 	const enchantName = "ENCHANT_SHIELD"
 	payload := writePlayerSaveTestPayload(t, func(cf *cryptfile.CryptFile) error {
@@ -902,10 +964,10 @@ func TestPlayerEnchantmentReadNative41B9C0RestoresWarriorStateAtNativeWidth(t *t
 		t.Fatalf("shield state = active %t, power %d; want active power 3", unit.HasEnchant(server.ENCHANT_SHIELD), unit.BuffsPower[server.ENCHANT_SHIELD])
 	}
 	if unit.BuffsDur[server.ENCHANT_SHIELD] != 30 {
-		t.Fatalf("shield duration = %d, want first gameFPS value 30", unit.BuffsDur[server.ENCHANT_SHIELD])
+		t.Fatalf("shield duration = %d, want gameFPS value 30", unit.BuffsDur[server.ENCHANT_SHIELD])
 	}
 	wantEvents := []string{
-		"clear-player", "clear-duration", "apply:26:3", "fps:30", "fps:31", "shield:77",
+		"clear-player", "clear-duration", "apply:26:3", "fps:30", "shield:77",
 		"stop", "execute:4", "duration:4:123",
 		"cooldown:2:20", "report:2", "cooldown:3:0",
 		"cooldown:4:40", "report:4", "cooldown:5:50", "report:5",

@@ -375,6 +375,15 @@ func playerStatusReadNative41AA30(cf *cryptfile.CryptFile, unit *server.Object, 
 	if !h.coopMode() {
 		return fmt.Errorf("cooperative status payload outside cooperative mode")
 	}
+	if err := h.restorePlayerVitals_41AAE2(cf, unit); err != nil {
+		return err
+	}
+	return h.restorePlayerEffectsAndDirection_41AB83(cf, unit, update, version)
+}
+
+// GAME.EXE 0041AAE2 (PE32 0x01AAE2) through 0041AB6E restores the maxima and
+// stages current HP and mana. Keep each value's effects before the next read.
+func (h *playerStatusReadHooks41AA30) restorePlayerVitals_41AAE2(cf *cryptfile.CryptFile, unit *server.Object) error {
 	maximumHP, err := cf.ReadU16()
 	if err != nil {
 		return err
@@ -401,7 +410,14 @@ func playerStatusReadNative41AA30(cf *cryptfile.CryptFile, unit *server.Object, 
 		return err
 	}
 	h.storeCurrentMana(currentMana)
+	return nil
+}
 
+// GAME.EXE 0041AB83 (PE32 0x01AB83) reads poison before the remaining
+// state. Version 2 adds the facing WORD after the experience report.
+func (h *playerStatusReadHooks41AA30) restorePlayerEffectsAndDirection_41AB83(
+	cf *cryptfile.CryptFile, unit *server.Object, update *server.PlayerUpdateData, version int16,
+) error {
 	poison, err := cf.ReadU8()
 	if err != nil {
 		return err
@@ -1202,8 +1218,7 @@ func playerSpellbookReadNative41B660(cf *cryptfile.CryptFile, unit *server.Objec
 	if present == 0 {
 		return nil
 	}
-	coop, quest := h.coopMode(), h.questMode()
-	if !coop && !quest {
+	if !h.coopMode() && !h.questMode() {
 		return fmt.Errorf("spellbook section requires cooperative or quest mode")
 	}
 	count, err := cf.ReadU8()
@@ -1214,38 +1229,50 @@ func playerSpellbookReadNative41B660(cf *cryptfile.CryptFile, unit *server.Objec
 		return fmt.Errorf("spellbook count %d exceeds 137", count)
 	}
 	for index := 0; index < int(count); index++ {
-		nameLen, err := cf.ReadU8()
+		name, level, err := readPlayerSpellbookEntry_41B89C(cf, version, index)
 		if err != nil {
-			return fmt.Errorf("spellbook[%d] name length: %w", index, err)
+			return err
 		}
-		name := make([]byte, int(nameLen))
-		if err := playerAttribReadExact41A590(cf, name); err != nil {
-			return fmt.Errorf("spellbook[%d] name: %w", index, err)
-		}
-		level := int32(3)
-		if version >= 2 {
-			rawLevel, err := cf.ReadU32()
-			if err != nil {
-				return fmt.Errorf("spellbook[%d] level: %w", index, err)
-			}
-			level = int32(rawLevel)
-		}
-		if quest && level > 3 && byte(player.PlayerClass()) != 0 {
+		// GAME.EXE 0041B8F8 and 0041B91D query Quest separately for
+		// each record, including after earlier spell or ability callbacks.
+		if h.questMode() && level > 3 && byte(player.PlayerClass()) != 0 {
 			return fmt.Errorf("spellbook[%d] %q level %d exceeds Quest level 3", index, name, level)
 		}
-		if quest && byte(player.PlayerClass()) != 0 {
-			spellID := h.spellByName(string(name))
+		if h.questMode() && byte(player.PlayerClass()) != 0 {
+			spellID := h.spellByName(name)
 			if !h.questSpellAllowed(spellID) {
 				return fmt.Errorf("spellbook[%d] %q is not valid in quest mode", index, name)
 			}
 		}
 		if version < 3 || byte(player.PlayerClass()) != 0 {
-			h.grantSpell(unit, h.spellByName(string(name)), level)
+			h.grantSpell(unit, h.spellByName(name), level)
 		} else {
-			h.awardAbility(unit, h.abilityByName(string(name)))
+			h.awardAbility(unit, h.abilityByName(name))
 		}
 	}
 	return nil
+}
+
+// GAME.EXE 0041B89C (PE32 0x01B89C) reads the name and the versioned
+// level. Versions before 2 use the original default level of three.
+func readPlayerSpellbookEntry_41B89C(cf *cryptfile.CryptFile, version int16, index int) (string, int32, error) {
+	nameLen, err := cf.ReadU8()
+	if err != nil {
+		return "", 0, fmt.Errorf("spellbook[%d] name length: %w", index, err)
+	}
+	name := make([]byte, int(nameLen))
+	if err := playerAttribReadExact41A590(cf, name); err != nil {
+		return "", 0, fmt.Errorf("spellbook[%d] name: %w", index, err)
+	}
+	level := int32(3)
+	if version >= 2 {
+		rawLevel, err := cf.ReadU32()
+		if err != nil {
+			return "", 0, fmt.Errorf("spellbook[%d] level: %w", index, err)
+		}
+		level = int32(rawLevel)
+	}
+	return string(name), level, nil
 }
 
 func playerSpellByName41B660(name string) int {
@@ -1371,47 +1398,8 @@ func playerEnchantmentReadNative41B9C0(cf *cryptfile.CryptFile, unit *server.Obj
 		if !h.coopMode() {
 			return fmt.Errorf("enchantment section requires cooperative mode")
 		}
-		count, err := cf.ReadU8()
-		if err != nil {
+		if err := h.restorePlayerEnchantments_41BB7B(cf, unit, version); err != nil {
 			return err
-		}
-		for index := 0; index < int(count); index++ {
-			nameLen, err := cf.ReadU8()
-			if err != nil {
-				return fmt.Errorf("enchantment[%d] name length: %w", index, err)
-			}
-			name := make([]byte, int(nameLen))
-			if err := playerAttribReadExact41A590(cf, name); err != nil {
-				return fmt.Errorf("enchantment[%d] name: %w", index, err)
-			}
-			enchant, ok := h.parseEnchant(string(name))
-			if !ok || enchant >= 32 {
-				return fmt.Errorf("enchantment[%d] %q is unknown", index, name)
-			}
-			duration, err := cf.ReadU16()
-			if err != nil {
-				return fmt.Errorf("enchantment[%d] duration: %w", index, err)
-			}
-			power := byte(2)
-			if version >= 2 {
-				power, err = cf.ReadU8()
-				if err != nil {
-					return fmt.Errorf("enchantment[%d] power: %w", index, err)
-				}
-			}
-			h.applyEnchant(unit, enchant, power)
-			if duration == 0 {
-				duration = uint16(h.gameFPS())
-				_ = h.gameFPS() // GAME.EXE performs the second, otherwise-unused call.
-			}
-			unit.BuffsDur[enchant] = duration
-			if enchant == server.ENCHANT_SHIELD && version >= 3 {
-				health, err := cf.ReadU32()
-				if err != nil {
-					return fmt.Errorf("enchantment[%d] shield health: %w", index, err)
-				}
-				h.setShieldHealth(unit, health)
-			}
 		}
 		if version >= 5 {
 			if update == nil || update.Player == nil {
@@ -1430,6 +1418,54 @@ func playerEnchantmentReadNative41B9C0(cf *cryptfile.CryptFile, unit *server.Obj
 		}
 		if update.Player.PlayerClass() == 0 {
 			return playerEnchantmentReadAbilityState41B9C0(cf, unit, h)
+		}
+	}
+	return nil
+}
+
+// GAME.EXE 0041BB7B (PE32 0x01BB7B) reads and applies one enchantment
+// at a time. The version-3 Shield health DWORD follows the buff and duration.
+func (h *playerEnchantmentReadHooks41B9C0) restorePlayerEnchantments_41BB7B(cf *cryptfile.CryptFile, unit *server.Object, version int16) error {
+	count, err := cf.ReadU8()
+	if err != nil {
+		return err
+	}
+	for index := 0; index < int(count); index++ {
+		nameLen, err := cf.ReadU8()
+		if err != nil {
+			return fmt.Errorf("enchantment[%d] name length: %w", index, err)
+		}
+		name := make([]byte, int(nameLen))
+		if err := playerAttribReadExact41A590(cf, name); err != nil {
+			return fmt.Errorf("enchantment[%d] name: %w", index, err)
+		}
+		enchant, ok := h.parseEnchant(string(name))
+		if !ok || enchant >= 32 {
+			return fmt.Errorf("enchantment[%d] %q is unknown", index, name)
+		}
+		duration, err := cf.ReadU16()
+		if err != nil {
+			return fmt.Errorf("enchantment[%d] duration: %w", index, err)
+		}
+		power := byte(2)
+		if version >= 2 {
+			power, err = cf.ReadU8()
+			if err != nil {
+				return fmt.Errorf("enchantment[%d] power: %w", index, err)
+			}
+		}
+		h.applyEnchant(unit, enchant, power)
+		if duration == 0 {
+			// 0041BC3B reads FPS once after applying the buff.
+			duration = uint16(h.gameFPS())
+		}
+		unit.BuffsDur[enchant] = duration
+		if enchant == server.ENCHANT_SHIELD && version >= 3 {
+			health, err := cf.ReadU32()
+			if err != nil {
+				return fmt.Errorf("enchantment[%d] shield health: %w", index, err)
+			}
+			h.setShieldHealth(unit, health)
 		}
 	}
 	return nil

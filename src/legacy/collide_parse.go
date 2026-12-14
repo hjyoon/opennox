@@ -36,6 +36,16 @@ func objectCollideParser[T any](parse func(*byte, *T) bool) server.ObjectParseFu
 	}
 }
 
+func registerParsedObjectCollide[T any](name string, address unsafe.Pointer, collide server.CollideFunc, parse func(*byte, *T) bool) {
+	var record T
+	server.RegisterObjectCollideGo(name, address, collide, unsafe.Sizeof(record))
+	server.RegisterObjectCollideParse(name, objectCollideParser(parse))
+}
+
+func parseProjectileCollideRecord(args *byte, record *server.ProjectileCollideData) bool {
+	return parseCollideDecimal(args, &record.Damage)
+}
+
 func parseCollideDecimal(args *byte, data *int32) bool {
 	if value, ok := server.ParseCRTDecimal32(alloc.GoString(args)); ok {
 		*data = value

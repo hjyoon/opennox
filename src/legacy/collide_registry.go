@@ -79,21 +79,21 @@ func init() {
 		},
 		0,
 	)
-	server.RegisterObjectCollideGo(
+	registerParsedObjectCollide(
 		"ProjectileCollide",
 		objectCollideIDs.Projectile,
 		func(projectile, other *server.Object, collision unsafe.Pointer) {
 			projectileCollideCall4E87B0(projectile, other, collision)
 		},
-		unsafe.Sizeof(server.ProjectileCollideData{}),
+		parseProjectileCollideRecord,
 	)
-	server.RegisterObjectCollideGo(
+	registerParsedObjectCollide(
 		"ProjectileSparkCollide",
 		objectCollideIDs.ProjectileSpark,
 		func(projectile, other *server.Object, collision unsafe.Pointer) {
 			projectileSparkCollideCall4E8880(projectile, other, collision)
 		},
-		unsafe.Sizeof(server.ProjectileCollideData{}),
+		parseProjectileCollideRecord,
 	)
 	server.RegisterObjectCollideGo(
 		"DoorCollide",
@@ -119,21 +119,21 @@ func init() {
 		},
 		unsafe.Sizeof(server.ExitCollideData{}),
 	)
-	server.RegisterObjectCollideGo(
+	registerParsedObjectCollide(
 		"DamageCollide",
 		objectCollideIDs.Damage,
 		func(source, target *server.Object, collision unsafe.Pointer) {
 			damageCollideCall4E9430(source, target, collision)
 		},
-		unsafe.Sizeof(server.DamageCollideData{}),
+		parseCollideDamage,
 	)
-	server.RegisterObjectCollideGo(
+	registerParsedObjectCollide(
 		"ManaDrainCollide",
 		objectCollideIDs.ManaDrain,
 		func(source, target *server.Object, collision unsafe.Pointer) {
 			manaDrainCollideCall4E9490(source, target, collision)
 		},
-		unsafe.Sizeof(server.ManaDrainCollideData{}),
+		parseCollideManaDrain,
 	)
 	server.RegisterObjectCollideGo(
 		"BombCollide",
@@ -143,13 +143,13 @@ func init() {
 		},
 		unsafe.Sizeof(server.BombCollideData{}),
 	)
-	server.RegisterObjectCollideGo(
+	registerParsedObjectCollide(
 		"SparkExplosionCollide",
 		objectCollideIDs.SparkExplosion,
 		func(source, target *server.Object, collision unsafe.Pointer) {
 			sparkExplosionCollideCall4E9AC0(source, target, collision)
 		},
-		unsafe.Sizeof(server.SparkExplosionCollideData{}),
+		parseCollideSpark,
 	)
 	server.RegisterObjectCollideGo(
 		"ChestCollide",
@@ -159,29 +159,29 @@ func init() {
 		},
 		0,
 	)
-	server.RegisterObjectCollideGo(
+	registerParsedObjectCollide(
 		"WallReflectCollide",
 		objectCollideIDs.WallReflect,
 		func(source, target *server.Object, collision unsafe.Pointer) {
 			wallReflectCollideCall4E9D80(source, target, collision)
 		},
-		unsafe.Sizeof(server.ProjectileCollideData{}),
+		parseProjectileCollideRecord,
 	)
-	server.RegisterObjectCollideGo(
+	registerParsedObjectCollide(
 		"WallReflectSparkCollide",
 		objectCollideIDs.WallReflectSpark,
 		func(source, target *server.Object, collision unsafe.Pointer) {
 			wallReflectSparkCollideCall4EA200(source, target, collision)
 		},
-		unsafe.Sizeof(server.ProjectileCollideData{}),
+		parseProjectileCollideRecord,
 	)
-	server.RegisterObjectCollideGo(
+	registerParsedObjectCollide(
 		"PixieCollide",
 		objectCollideIDs.Pixie,
 		func(source, target *server.Object, collision unsafe.Pointer) {
 			pixieCollideCall4EA080(source, target, collision)
 		},
-		unsafe.Sizeof(server.ProjectileCollideData{}),
+		parseProjectileCollideRecord,
 	)
 	server.RegisterObjectCollideGo(
 		"OwnCollide",
@@ -207,13 +207,13 @@ func init() {
 		},
 		0,
 	)
-	server.RegisterObjectCollideGo(
+	registerParsedObjectCollide(
 		"AudioEventCollide",
 		objectCollideIDs.AudioEvent,
 		func(source, target *server.Object, collision unsafe.Pointer) {
 			audioEventCollideCall4EAAD0(source, target, collision)
 		},
-		unsafe.Sizeof(server.AudioEventCollideData{}),
+		parseCollideAudioEvent,
 	)
 	server.RegisterObjectCollideGo(
 		"TriggerCollide",
@@ -353,13 +353,13 @@ func init() {
 		},
 		unsafe.Sizeof(server.ArrowCollideData{}),
 	)
-	server.RegisterObjectCollideGo(
+	registerParsedObjectCollide(
 		"MonsterArrowCollide",
 		objectCollideIDs.MonsterArrow,
 		func(source, target *server.Object, collision unsafe.Pointer) {
 			monsterArrowCollideCall4EB800(source, target, collision)
 		},
-		unsafe.Sizeof(server.MonsterArrowCollideData{}),
+		parseCollideMonsterArrow,
 	)
 	server.RegisterObjectCollideGo(
 		"BearTrapCollide",
@@ -417,13 +417,13 @@ func init() {
 		},
 		unsafe.Sizeof(server.UndeadKillerCollideData{}),
 	)
-	server.RegisterObjectCollideGo(
+	registerParsedObjectCollide(
 		"YellowStarShotCollide",
 		objectCollideIDs.YellowStarShot,
 		func(source, target *server.Object, collision unsafe.Pointer) {
 			yellowStarShotCollideCall4E9E50(source, target, collision)
 		},
-		unsafe.Sizeof(server.ProjectileCollideData{}),
+		parseProjectileCollideRecord,
 	)
 	server.RegisterObjectCollideGo(
 		"MimicCollide",
@@ -465,21 +465,6 @@ func init() {
 		},
 		0,
 	)
-
-	server.RegisterObjectCollideParse("ProjectileCollide", objectCollideParser(parseCollideDecimal))
-	server.RegisterObjectCollideParse("ProjectileSparkCollide", objectCollideParser(parseCollideDecimal))
-	server.RegisterObjectCollideParse("DamageCollide", objectCollideParser(parseCollideDamage))
-	server.RegisterObjectCollideParse("ManaDrainCollide", objectCollideParser(parseCollideManaDrain))
-	server.RegisterObjectCollideParse(
-		"SparkExplosionCollide",
-		objectCollideParser(parseCollideSpark),
-	)
-	server.RegisterObjectCollideParse("WallReflectCollide", objectCollideParser(parseCollideDecimal))
-	server.RegisterObjectCollideParse("WallReflectSparkCollide", objectCollideParser(parseCollideDecimal))
-	server.RegisterObjectCollideParse("PixieCollide", objectCollideParser(parseCollideDecimal))
-	server.RegisterObjectCollideParse("AudioEventCollide", objectCollideParser(parseCollideAudioEvent))
-	server.RegisterObjectCollideParse("MonsterArrowCollide", objectCollideParser(parseCollideMonsterArrow))
-	server.RegisterObjectCollideParse("YellowStarShotCollide", objectCollideParser(parseCollideDecimal))
 }
 
 func collideNoop(*server.Object, *server.Object, unsafe.Pointer) {}

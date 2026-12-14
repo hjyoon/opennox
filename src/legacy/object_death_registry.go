@@ -51,12 +51,12 @@ func init() {
 	server.RegisterObjectDeathGo("BarrelDie", objectDeathIDs.Barrel, func(obj *server.Object) {
 		barrelDieCall54DFA0(obj)
 	}, 0)
-	server.RegisterObjectDeathGo("CreateObjectDie", objectDeathIDs.CreateObject, func(source *server.Object) {
+	registerParsedObjectDeath("CreateObjectDie", objectDeathIDs.CreateObject, func(source *server.Object) {
 		createObjectDieCall54E010(source)
-	}, unsafe.Sizeof(server.CreateSpawnObjectDeathData54E010{}))
-	server.RegisterObjectDeathGo("SpawnObjectDie", objectDeathIDs.SpawnObject, func(source *server.Object) {
+	}, parseObjectDeathText)
+	registerParsedObjectDeath("SpawnObjectDie", objectDeathIDs.SpawnObject, func(source *server.Object) {
 		spawnObjectDieCall54E070(source)
-	}, unsafe.Sizeof(server.CreateSpawnObjectDeathData54E010{}))
+	}, parseObjectDeathText)
 	server.RegisterObjectDeathGo("PolypDie", objectDeathIDs.Polyp, func(source *server.Object) {
 		polypDieCall54CB10(source)
 	}, 0)
@@ -74,9 +74,6 @@ func init() {
 	server.RegisterObjectDeathGo("MonsterGeneratorDie", objectDeathIDs.MonsterGenerator, func(source *server.Object) {
 		monsterGeneratorDieCall54E630(source)
 	}, 0)
-
-	server.RegisterObjectDeathParse("CreateObjectDie", parseObjectDeathData)
-	server.RegisterObjectDeathParse("SpawnObjectDie", parseObjectDeathData)
 }
 
 func createSpawnObjectDeathRuntime54E010() server.CreateSpawnObjectDeathRuntime54E010 {
@@ -357,10 +354,14 @@ func scanThingWord(args string) (word, rest string) {
 	return args, ""
 }
 
-func parseObjectDeathData(obj *server.ObjectType, args []string) error {
-	text, _, _ := strings.Cut(strings.Join(args, " "), "\x00")
-	parseObjectDeathText(text, (*server.CreateSpawnObjectDeathData54E010)(obj.DeathData))
-	return nil
+func registerParsedObjectDeath[T any](name string, address unsafe.Pointer, death server.DeathFunc, parse func(string, *T)) {
+	var record T
+	server.RegisterObjectDeathGo(name, address, death, unsafe.Sizeof(record))
+	server.RegisterObjectDeathParse(name, func(obj *server.ObjectType, args []string) error {
+		text, _, _ := strings.Cut(strings.Join(args, " "), "\x00")
+		parse(text, (*T)(obj.DeathData))
+		return nil
+	})
 }
 
 func parseObjectDeathText(text string, data *server.CreateSpawnObjectDeathData54E010) {

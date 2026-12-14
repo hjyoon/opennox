@@ -25,18 +25,19 @@ func TestCollideParsersLoadNativeObjectRecords(t *testing.T) {
 		})
 		return srv.Types.ByID(id), err
 	}
+	readProjectile := func(p unsafe.Pointer) any { return *(*server.ProjectileCollideData)(p) }
 	for _, test := range []struct {
 		name string
 		args []string
 		read func(unsafe.Pointer) any
 		want any
 	}{
-		{"ProjectileCollide", []string{"\t-42tail"}, func(p unsafe.Pointer) any {
-			return *(*server.ProjectileCollideData)(p)
-		}, server.ProjectileCollideData{Damage: -42}},
-		{"WallReflectCollide", []string{"not-decimal"}, func(p unsafe.Pointer) any {
-			return *(*int32)(p)
-		}, int32(0)},
+		{"ProjectileCollide", []string{"\t-42tail"}, readProjectile, server.ProjectileCollideData{Damage: -42}},
+		{"ProjectileSparkCollide", []string{"15"}, readProjectile, server.ProjectileCollideData{Damage: 15}},
+		{"WallReflectCollide", []string{"not-decimal"}, readProjectile, server.ProjectileCollideData{}},
+		{"WallReflectSparkCollide", []string{"25"}, readProjectile, server.ProjectileCollideData{Damage: 25}},
+		{"PixieCollide", []string{"30"}, readProjectile, server.ProjectileCollideData{Damage: 30}},
+		{"YellowStarShotCollide", []string{"35"}, readProjectile, server.ProjectileCollideData{Damage: 35}},
 		{"AudioEventCollide", []string{"\tHasteOn", "ignored"}, func(p unsafe.Pointer) any {
 			return *(*server.AudioEventCollideData)(p)
 		}, server.AudioEventCollideData{Sound: uint32(sound.SoundHasteOn)}},
@@ -58,6 +59,9 @@ func TestCollideParsersLoadNativeObjectRecords(t *testing.T) {
 			if err != nil || obj == nil || obj.CollideData == nil {
 				t.Fatalf("object %v parse error %v", obj, err)
 			}
+			if wantSize := reflect.TypeOf(test.want).Size(); obj.CollideDataSize != wantSize {
+				t.Fatalf("collide data size %d, want %d", obj.CollideDataSize, wantSize)
+			}
 			if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(obj.CollideData) <= math.MaxUint32 {
 				t.Fatal("native collide data did not exercise a pointer above 4 GiB")
 			}
@@ -70,6 +74,37 @@ func TestCollideParsersLoadNativeObjectRecords(t *testing.T) {
 		if _, err := load("DamageCollide", args); err == nil || !strings.Contains(err.Error(), "cannot parse collide data") {
 			t.Errorf("invalid original damage type %q returned %v", args, err)
 		}
+	}
+}
+
+func TestCreateSpawnDeathParsersLoadNativeRecords(t *testing.T) {
+	srv := server.NewHigh(nil, nil, strman.New())
+	t.Cleanup(srv.Close)
+	srv.FreeObjectTypes()
+	t.Cleanup(srv.FreeObjectTypes)
+	for _, name := range []string{"CreateObjectDie", "SpawnObjectDie"} {
+		t.Run(name, func(t *testing.T) {
+			_, size, registered := server.ObjectDeathHandler(name)
+			if !registered || size != 132 {
+				t.Fatalf("death record registered=%t size=%d, want 132 bytes", registered, size)
+			}
+			id := "DeathParserFixture" + name
+			if err := srv.Types.ReadObjectType(&things.Thing{
+				Name: id, OnDie: &things.ProcFunc{Name: name, Args: []string{"Wolf", "HasteOn"}},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			obj := srv.Types.ByID(id)
+			if obj == nil || obj.DeathData == nil {
+				t.Fatal("missing death record")
+			}
+			var want server.CreateSpawnObjectDeathData54E010
+			copy(want.TypeID[:], "Wolf")
+			want.Sound = uint32(sound.SoundHasteOn)
+			if got := *(*server.CreateSpawnObjectDeathData54E010)(obj.DeathData); got != want {
+				t.Fatalf("death record %+v, want %+v", got, want)
+			}
+		})
 	}
 }
 

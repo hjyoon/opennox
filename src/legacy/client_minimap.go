@@ -181,7 +181,7 @@ func drawMinimapDot_473570(x, y, radiusBonus int32) {
 }
 
 func drawMinimapAndMessageLines_4738E0() int32 {
-	if Get_nox_client_gui_flag_1556112() == 1 {
+	if QuestStartOverlayActive_750424() == 1 {
 		return 1
 	}
 	if memmap.Uint32(0x5D4594, MinimapFlagsOffset_6E007C)&MinimapVisibleFlag != 0 {

@@ -259,7 +259,7 @@ func (c *Client) drawWorldScene_475810(viewport *noxrender.Viewport) {
 	if c.ClientPlayerUnit().HasEnchant(server.ENCHANT_BLINDED) || legacy.WorldDrawSuppressed_85B7C4() != 0 {
 		worldDrawSuppressed = true
 	}
-	if legacy.Get_nox_client_gui_flag_1556112() != 0 || worldDrawSuppressed {
+	if legacy.QuestStartOverlayActive_750424() != 0 || worldDrawSuppressed {
 		renderer.ClearScreen(color.Black)
 		renderer.SetFullRenderClip_437290()
 		c.GUI.ViewportMarginsDirty_973F78 = 1

@@ -210,9 +210,14 @@ func MapTransitionPending_74E680() int {
 	return int(legacyWords.mapTransitionPending_74E680)
 }
 
-func Get_nox_client_gui_flag_1556112() int {
-	return int(legacyWords.nox_client_gui_flag_1556112)
+// QuestStartOverlayActive_750424 is the original screen flag read by the
+// GUI, minimap and world draws at 0043E70F, 004738E0 and 004759E5.
+func QuestStartOverlayActive_750424() int {
+	return int(legacyWords.questStartOverlayActive_750424)
 }
+
+// Deprecated: Use QuestStartOverlayActive_750424.
+func Get_nox_client_gui_flag_1556112() int { return QuestStartOverlayActive_750424() }
 
 func SetScriptWideStringCount_75AE20(count int) {
 	worldWordStorage.scriptWideStringCount_75AE20 = uint32(count)
@@ -298,9 +303,14 @@ func SetMapTransitionPending_74E680(pending int) {
 	legacyWords.mapTransitionPending_74E680 = legacyUint32(pending)
 }
 
-func Set_nox_client_gui_flag_1556112(v int) {
-	legacyWords.nox_client_gui_flag_1556112 = legacyUint32(v)
+// SetQuestStartOverlayActive_750424 sets the full DWORD used at Quest start
+// (PE32 0x0D7082) and cleared during its result and briefing packets.
+func SetQuestStartOverlayActive_750424(active int) {
+	legacyWords.questStartOverlayActive_750424 = legacyUint32(active)
 }
+
+// Deprecated: Use SetQuestStartOverlayActive_750424.
+func Set_nox_client_gui_flag_1556112(active int) { SetQuestStartOverlayActive_750424(active) }
 
 func SetFloorBufferWorldX_973CB8(v int) {
 	legacyWords.floorBufferWorldX_973CB8 = legacyUint32(v)

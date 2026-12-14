@@ -107,7 +107,7 @@ func (c *Client) mainloopDrawAndPresent() {
 		drawStarted = time.Now()
 	}
 	drawViewportChatBubbles_437180()
-	if legacy.Get_nox_client_gui_flag_1556112() == 0 {
+	if legacy.QuestStartOverlayActive_750424() == 0 {
 		c.GUI.Draw() // Draw game windows
 	}
 	c.DrawSparks()

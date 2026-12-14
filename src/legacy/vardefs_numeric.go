@@ -129,7 +129,7 @@ var legacyWords = struct {
 	wolLostConnectionNotice_69F0D4      legacyUint32 // GAME.EXE 0044A8F6 selects woldisc.c:LostConnection when the word is 1.
 	briefingNarrationEnabled_69F48C     legacyUint32
 	briefingSaveWindowOpened_69F4AC     legacyUint32 // GAME.EXE 0044E873 records that the briefing already opened the save window.
-	nox_client_gui_flag_1556112         legacyUint32
+	questStartOverlayActive_750424      legacyUint32 // GAME.EXE 004D7082 sets the original DWORD at 0x750424.
 	worldDrawSuppressed_85B7C4          legacyUint32 // GAME.EXE 0044E011 sets the flag after the screen darkens.
 	serverConnectionType_5D53A0         legacyUint32
 	nox_server_sanctuaryHelp_54276      legacyUint32

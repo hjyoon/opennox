@@ -49,7 +49,7 @@ func clientQuestPacket(data []byte) int {
 				questStartBriefingCall450A30(packet, 1)
 			}
 		}
-		Set_nox_client_gui_flag_1556112(0)
+		SetQuestStartOverlayActive_750424(0)
 		return size
 	}
 	if !connected {

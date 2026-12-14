@@ -565,7 +565,7 @@ func initGameSession435CC0() error {
 	legacy.ResetSpellFlashCounters_45DB90()
 	legacy.SetQuestSaveTransferStatus_41D1A0(0)
 	legacy.ResetRoundEndDisplayTimer_435570()
-	legacy.Set_nox_client_gui_flag_1556112(0)
+	legacy.SetQuestStartOverlayActive_750424(0)
 
 	c.Objs.Init(5000)
 

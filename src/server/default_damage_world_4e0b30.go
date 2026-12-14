@@ -198,6 +198,98 @@ func (s *Server) DefaultDamageFieldGuide4E0B30(source, target *Object, damage in
 	return int32(value)
 }
 
+// applyHitEffects_4E0E8F records the hit and applies equipped-item effects
+// before sound and health processing. GAME.EXE PE32 offsets 0x0E0E8F–0x0E0FF4.
+// Keep the caller's damage word for the later Shield reduction.
+func (runtime *DefaultDamageWorldRuntime4E0B30) applyHitEffects_4E0E8F(
+	target, source, weapon *Object, damage *int32, damageType object.DamageType,
+	sourceLessLava bool, currentFrame func() uint32,
+) {
+	if source == nil {
+		target.DamageOrigin = types.Pointf{}
+	} else if weapon != nil {
+		if weapon.Class().HasAny(object.ClassWeapon | object.ClassWand) {
+			target.DamageOrigin = source.PreviousPosition
+		} else {
+			target.DamageOrigin = weapon.PreviousPosition
+		}
+	} else {
+		target.DamageOrigin = source.PreviousPosition
+	}
+	// 004E0ED4 tests only the MONSTER class, not the scripted-NPC subclass.
+	// A distinct weapon records its type before BuffOff and the injured latch.
+	if source != nil && target.Class().Has(object.ClassMonster) {
+		if weapon != nil && weapon != source {
+			update := target.UpdateDataMonster()
+			update.LastHitKind = 1
+			update.LastHitCode = uint32(weapon.TypeInd)
+		} else if weapon == nil && (damageType == object.DamageClaw || damageType == object.DamageCrush) {
+			update := target.UpdateDataMonster()
+			update.LastHitKind = 1
+			update.LastHitCode = uint32(source.TypeInd)
+		}
+	}
+	if (source != nil || sourceLessLava) && runtime.BuffOff != nil {
+		// GAME.EXE calls BuffOff even when the target is already visible.
+		runtime.BuffOff(target, defaultDamageInvisibleEnchant4E0B30)
+	}
+	// 004E0F5D reloads class/subclass after the callbacks above. Ordinary
+	// monsters do not enter 004E1320; players and NPC-subclass monsters do.
+	if target.Class().Has(object.ClassPlayer) ||
+		(target.Class().Has(object.ClassMonster) && uint32(target.SubClass())&0x10 != 0) {
+		ItemDefendEffects4E1320(target, source, weapon, damage, int32(damageType), ItemDefendEffectsRuntime4E1320{
+			ApplyDefend: func(modifier *ModifierEff, item, owner, weapon, attacker *Object, context *[2]int32) {
+				// A callback may introduce an unported live function after
+				// admission. Do not enter ABI32 or alter its damage word; report
+				// it at use and continue visiting supported later slots/items.
+				if runtime.CanApplyLateDefend == nil || runtime.ApplyLateDefend == nil || !runtime.CanApplyLateDefend(modifier) {
+					if runtime.Unsupported != nil {
+						runtime.Unsupported("unsupported live late equipped-item defend effect", owner, attacker, weapon, context[0], object.DamageType(context[1]))
+					}
+					return
+				}
+				context[0] = runtime.ApplyLateDefend(modifier, item, owner, weapon, attacker, context[0], object.DamageType(context[1]))
+			},
+		})
+	}
+	if weapon != nil {
+		target.DamageSource = weapon
+	} else {
+		target.DamageSource = source
+	}
+	// 004E0F91/004E0FAA reload class/update after late Defend; the entry
+	// latch reset must not retain a stale Monster update for these stores.
+	injuredMonster := target.Class().Has(object.ClassMonster)
+	target.DamageType = uint32(damageType)
+	// 004E0F9A is after late Defend and before the injured/update stores;
+	// pre-Damage, sound and Shield must not replay this timestamp.
+	target.DamageFrame = currentFrame()
+	if injuredMonster {
+		update := target.UpdateDataMonster()
+		update.StatusFlags |= object.MonStatusInjured
+		if update.LastHitKind == 0 {
+			update.LastHitKind = 2
+			update.LastHitCode = uint32(damageType)
+		}
+	}
+	// 004E0FD9/004E0FDD use the live weapon class after the attribution and
+	// injured-latch stores. The helper caches only its native init base and
+	// reloads each later slot/function after the preceding callback returns.
+	if weapon != nil && weapon.Class().HasAny(object.ClassWeapon|object.ClassWand) {
+		ItemPreDamage4E13B0(target, source, weapon, damage, ItemPreDamageRuntime4E13B0{
+			ApplyPreDamage: func(modifier *ModifierEff, attackingWeapon, attacker, owner *Object, damageWord *int32) {
+				if runtime.CanApplyPreDamage == nil || runtime.ApplyPreDamage == nil || !runtime.CanApplyPreDamage(modifier) {
+					if runtime.Unsupported != nil {
+						runtime.Unsupported("unsupported live weapon pre-damage effect", owner, attacker, attackingWeapon, *damageWord, damageType)
+					}
+					return
+				}
+				runtime.ApplyPreDamage(modifier, attackingWeapon, attacker, owner, damageWord)
+			},
+		})
+	}
+}
+
 // DefaultDamageWorld4E0B30 restores the unmodified world-object damage branch,
 // player melee and unarmed electric spells against ordinary monsters, monster
 // and source-less scripted BLADE/electric damage against ordinary monsters,
@@ -892,89 +984,7 @@ func DefaultDamageWorld4E0B30(
 		}
 	}
 	damage = runtime.applyElementalProtection4E0B30(target, damage, fireProtected, electricProtected, currentFrame)
-	if source == nil {
-		target.DamageOrigin = types.Pointf{}
-	} else if weapon != nil {
-		if weapon.Class().HasAny(object.ClassWeapon | object.ClassWand) {
-			target.DamageOrigin = source.PreviousPosition
-		} else {
-			target.DamageOrigin = weapon.PreviousPosition
-		}
-	} else {
-		target.DamageOrigin = source.PreviousPosition
-	}
-	// 004E0ED4 tests only the MONSTER class, not the scripted-NPC subclass.
-	// A distinct weapon records its type before BuffOff and the injured latch.
-	if source != nil && target.Class().Has(object.ClassMonster) {
-		if weapon != nil && weapon != source {
-			update := target.UpdateDataMonster()
-			update.LastHitKind = 1
-			update.LastHitCode = uint32(weapon.TypeInd)
-		} else if weapon == nil && (typ == object.DamageClaw || typ == object.DamageCrush) {
-			update := target.UpdateDataMonster()
-			update.LastHitKind = 1
-			update.LastHitCode = uint32(source.TypeInd)
-		}
-	}
-	if (source != nil || sourceLessLava) && runtime.BuffOff != nil {
-		// GAME.EXE calls BuffOff even when INVSIBILITY is not currently set.
-		runtime.BuffOff(target, defaultDamageInvisibleEnchant4E0B30)
-	}
-	// 004E0F5D reloads class/subclass after the callbacks above. Ordinary
-	// monsters do not enter 004E1320; players and NPC-subclass monsters do.
-	if target.Class().Has(object.ClassPlayer) ||
-		(target.Class().Has(object.ClassMonster) && uint32(target.SubClass())&0x10 != 0) {
-		ItemDefendEffects4E1320(target, source, weapon, &damage, int32(typ), ItemDefendEffectsRuntime4E1320{
-			ApplyDefend: func(modifier *ModifierEff, item, owner, weapon, attacker *Object, context *[2]int32) {
-				// A callback may introduce an unported live function after
-				// admission. Do not enter ABI32 or alter its damage word; report
-				// it at use and continue visiting supported later slots/items.
-				if runtime.CanApplyLateDefend == nil || runtime.ApplyLateDefend == nil || !runtime.CanApplyLateDefend(modifier) {
-					if runtime.Unsupported != nil {
-						runtime.Unsupported("unsupported live late equipped-item defend effect", owner, attacker, weapon, context[0], object.DamageType(context[1]))
-					}
-					return
-				}
-				context[0] = runtime.ApplyLateDefend(modifier, item, owner, weapon, attacker, context[0], object.DamageType(context[1]))
-			},
-		})
-	}
-	if weapon != nil {
-		target.DamageSource = weapon
-	} else {
-		target.DamageSource = source
-	}
-	// 004E0F91/004E0FAA reload class/update after late Defend; the entry
-	// latch reset must not retain a stale Monster update for these stores.
-	injuredMonster := target.Class().Has(object.ClassMonster)
-	target.DamageType = uint32(typ)
-	// 004E0F9A is after late Defend and before the injured/update stores;
-	// pre-Damage, sound and Shield must not replay this timestamp.
-	target.DamageFrame = currentFrame()
-	if injuredMonster {
-		update := target.UpdateDataMonster()
-		update.StatusFlags |= object.MonStatusInjured
-		if update.LastHitKind == 0 {
-			update.LastHitKind = 2
-			update.LastHitCode = uint32(typ)
-		}
-	}
-	// 004E0FD9/004E0FDD use the live weapon class after the attribution and
-	// injured-latch stores. The helper caches only its native init base and
-	// reloads each later slot/function after the preceding callback returns.
-	if weapon != nil && weapon.Class().HasAny(object.ClassWeapon|object.ClassWand) {
-		ItemPreDamage4E13B0(target, source, weapon, &damage, ItemPreDamageRuntime4E13B0{
-			ApplyPreDamage: func(modifier *ModifierEff, w, attacker, owner *Object, d *int32) {
-				if runtime.CanApplyPreDamage == nil || runtime.ApplyPreDamage == nil || !runtime.CanApplyPreDamage(modifier) {
-					if runtime.Unsupported != nil {
-						runtime.Unsupported("unsupported live weapon pre-damage effect", owner, attacker, w, *d, typ)
-					}
-					return
-				}
-				runtime.ApplyPreDamage(modifier, w, attacker, owner, d)
-			},
-		})
-	}
+	runtime.applyHitEffects_4E0E8F(target, source, weapon, &damage, typ, sourceLessLava, currentFrame)
 
 	suppressDamageSound := target == weapon && target.Class().HasAny(object.ClassWeapon|object.ClassWand)
 	if !suppressDamageSound && source != nil && source.Class().Has(object.ClassMonster) &&

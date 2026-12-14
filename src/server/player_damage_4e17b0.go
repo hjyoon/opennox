@@ -313,20 +313,14 @@ func playerDamageRound4E17B0(value float32) int32 {
 	return int32(math.RoundToEven(float64(value)))
 }
 
-// applyFireProtectionFallback4E17B0 keeps the rounding used by partial
-// runtimes that handle lava without invoking DefaultDamage.
+// applyFireProtectionFallback4E17B0 applies the original protection calculation
+// for partial runtimes that handle lava without invoking DefaultDamage.
 func (runtime *PlayerDamageRuntime4E17B0) applyFireProtectionFallback4E17B0(target *Object, effective int32, frame uint32) int32 {
 	protectionValue := runtime.FireProtection(target)
 	if protectionValue != 0 && byte(frame)&3 == 0 && runtime.Audio != nil {
 		runtime.Audio(104, target)
 	}
-	protection := float32(protectionValue)
-	scaled := float32((1.0 - float64(protection)) * float64(effective))
-	effective = playerDamageRound4E17B0(scaled)
-	if effective == 0 {
-		effective = 1
-	}
-	return effective
+	return defaultDamageScaleProtection4E0B30(protectionValue, effective)
 }
 
 func playerDamageOwnsType4E17B0(owner *Object, typeInd uint16) bool {

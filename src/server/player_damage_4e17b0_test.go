@@ -98,8 +98,9 @@ func TestPlayerDamageNative4E17B0SourceLessLava(t *testing.T) {
 	if handled, result := PlayerDamageNative4E17B0(target, nil, nil, 5, object.DamageLava, runtime); !handled || !result {
 		t.Fatalf("source-less LAVA = handled:%t result:%t", handled, result)
 	}
-	if len(damages) != 1 || damages[0] != 2 {
-		t.Fatalf("LAVA damages = %v, want [2]", damages)
+	// Quest scales the hit to 2. Original fire protection truncates 1.5 to 1.
+	if len(damages) != 1 || damages[0] != 1 {
+		t.Fatalf("LAVA damages = %v, want [1]", damages)
 	}
 	wantEvents := []string{"quest-scale", "fire-protection", "fire-sound", "buff-off", "damage-sound"}
 	if !reflect.DeepEqual(events, wantEvents) {
@@ -313,7 +314,7 @@ func TestPlayerDamageNative4E17B0RejectsUnsupportedArmorModifierBeforeMutation(t
 	}
 }
 
-func TestPlayerDamageNative4E17B0LavaUsesBinary64BeforeFloatSpill(t *testing.T) {
+func TestPlayerDamageNative4E17B0LavaFallbackUsesOriginalProtectionScaling(t *testing.T) {
 	target, _, sound := playerDamageFixture4E17B0(t)
 	target.UpdateDataPlayer().ArmorAbsorptionBits = 0
 	var damages []int32
@@ -323,8 +324,8 @@ func TestPlayerDamageNative4E17B0LavaUsesBinary64BeforeFloatSpill(t *testing.T) 
 	if handled, result := PlayerDamageNative4E17B0(target, nil, nil, 5413, object.DamageLava, runtime); !handled || !result {
 		t.Fatalf("source-less LAVA = handled:%t result:%t", handled, result)
 	}
-	if !reflect.DeepEqual(damages, []int32{4780}) {
-		t.Fatalf("binary64 LAVA damages = %v, want [4780]", damages)
+	if !reflect.DeepEqual(damages, []int32{4779}) {
+		t.Fatalf("LAVA fallback damages = %v, want [4779] from 004E0B30", damages)
 	}
 }
 

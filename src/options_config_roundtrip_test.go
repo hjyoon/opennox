@@ -558,6 +558,17 @@ func testLegacyConfigModeLimits(t *testing.T) {
 	if err := parseLegacyConfig(strings.NewReader(seed), false); err != nil {
 		t.Fatal(err)
 	}
+	// The stock INI handlers stop the list at the first space or tab.
+	const spaced = "LessonLimit = 45, 50\nTimeLimit = 17,\t257\n"
+	if err := parseLegacyConfig(strings.NewReader(spaced), false); err != nil {
+		t.Fatal(err)
+	}
+	if got := formatLegacyConfigScoreLimits_4337B0(); got != "45,20,25,30,35" {
+		t.Fatalf("scores before the first space = %q", got)
+	}
+	if got := formatLegacyConfigTimeLimits_433820(); got != "17,11,12,13,14" {
+		t.Fatalf("time limits before the first tab = %q", got)
+	}
 	const update = `MapCycle = -1
 DeathmatchMapCycleIndex = 1
 HighlanderMapCycleIndex = 2
@@ -565,8 +576,8 @@ CaptureMapCycleIndex = 3
 FlagballMapCycleIndex = 4
 KingOfTheRealmMapCylceIndex = 5
 QuestMapCycleIndex = 6
-LessonLimit = 45, 50
-TimeLimit = 17, 257
+LessonLimit = 45,50
+TimeLimit = 17,257
 `
 	start := platformTicks()
 	if err := parseLegacyConfig(strings.NewReader(update), false); err != nil {

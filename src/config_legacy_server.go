@@ -281,14 +281,21 @@ func applyLegacyMapCycleIndex_432C70(kv cfg.KeyValue) error {
 // GAME.EXE 00432D10 and 00432D80 (PE32 0x032D10 and 0x032D80) apply
 // each supplied token in table order, leaving the remaining modes alone.
 func applyLegacyModeLimits_432D10(kv cfg.KeyValue, limitName string, apply func(uint32, int)) error {
-	if kv.Value == "" {
+	// The first two strtok calls consume "=" and one whitespace-delimited
+	// token. Then the comma tokenizer ignores any trailing delimiters.
+	value := kv.Value
+	if end := strings.IndexAny(value, " \r\t\n"); end >= 0 {
+		value = value[:end]
+	}
+	value = strings.TrimRight(value, ",")
+	if value == "" {
 		return fmt.Errorf("invalid %s value: %q", limitName, kv.Value)
 	}
 	// Preserve the validated prefix on a bad field. Extra values stay in the
 	// final field and fail conversion without indexing beyond the mode table.
-	fields := strings.SplitN(kv.Value, ",", len(configLimitModeOrder_59AD48))
+	fields := strings.SplitN(value, ",", len(configLimitModeOrder_59AD48))
 	for modeIndex, field := range fields {
-		limit, err := strconv.Atoi(strings.Trim(field, " \t\r\n\v\f"))
+		limit, err := strconv.Atoi(field)
 		if err != nil {
 			return fmt.Errorf("cannot parse %s: %w", kv.Key, err)
 		}

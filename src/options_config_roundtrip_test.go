@@ -52,7 +52,7 @@ func TestOptionsConfigDiskRoundTrip(t *testing.T) {
 }
 
 func TestOptionsConfigFallbackAndGuards(t *testing.T) {
-	for _, phase := range []string{"fallback", "missing", "malformed", "readonly", "e2e"} {
+	for _, phase := range []string{"fallback", "missing", "malformed", "ordered-settings", "readonly", "e2e"} {
 		t.Run(phase, func(t *testing.T) {
 			runOptionsConfigChild(t, t.TempDir(), phase, 0)
 		})
@@ -129,6 +129,10 @@ func TestOptionsConfigChild(t *testing.T) {
 	c.Inp = input.New(c.Log, sc, false, 0)
 	keyBinding = keybind.New(s.Strings())
 	c.videoSetGameMode(image.Pt(640, 480))
+	if phase == "ordered-settings" {
+		testLegacyConfigSettingOrder(t)
+		return
+	}
 	if strings.HasPrefix(phase, "language-") {
 		testOptionsLanguageConfig(t, c, phase)
 		return
@@ -500,6 +504,42 @@ func TestOptionsConfigChild(t *testing.T) {
 		read("nox.cfg", true) // Cancel/reload restores the prior disk bindings.
 		checkKey(bindings(), "F9", "Jump")
 		checkKey(bindings(), "F12", "ToggleInventory")
+	}
+}
+
+func testLegacyConfigSettingOrder(t *testing.T) {
+	t.Helper()
+	const settingsFile = `Version = 65536
+Gamma = 31
+ServerName = NoxWorld
+Version = 65540
+Gamma = 37
+LatencyCompensation = 3 258
+RestrictedPing = 258 1027
+`
+	if err := parseLegacyConfig(strings.NewReader(settingsFile), false); err != nil {
+		t.Fatal(err)
+	}
+	if name := noxServer.getServerName(); name != "User Game" || legacyGamma != 37 {
+		t.Fatalf("settings applied out of file order: server name=%q gamma=%d", name, legacyGamma)
+	}
+	settings := getServerSettings()
+	if settings.LatencyCompensationDelay != [4]byte{2, 1} ||
+		settings.RestrictedPingMin != [2]byte{2, 1} || settings.RestrictedPingMax != [2]byte{3, 4} {
+		t.Fatalf("settings record contains unexpected bytes: delay=%x ping=%x/%x",
+			settings.LatencyCompensationDelay, settings.RestrictedPingMin, settings.RestrictedPingMax)
+	}
+	var saved cfg.Section
+	writeConfigLegacyMain(&saved)
+	if delay, _ := saved.Get("LatencyCompensation"); delay != "3 258" {
+		t.Fatalf("saved LatencyCompensation = %q", delay)
+	}
+	if ping, _ := saved.Get("RestrictedPing"); ping != "258 1027" {
+		t.Fatalf("saved RestrictedPing = %q", ping)
+	}
+	const malformed = "Gamma = 41\nRestrictedPing = broken\nGamma = 45\n"
+	if err := parseLegacyConfig(strings.NewReader(malformed), false); err == nil || legacyGamma != 41 {
+		t.Fatalf("parse did not stop at the invalid server entry: error=%v gamma=%d", err, legacyGamma)
 	}
 }
 

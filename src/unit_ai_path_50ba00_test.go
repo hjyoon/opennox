@@ -1,11 +1,14 @@
 package opennox
 
 import (
+	"image"
 	"math"
+	"slices"
 	"testing"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/ntype"
@@ -111,6 +114,60 @@ func TestAIPathSearch50BA00UsesNativeEightNeighborTable(t *testing.T) {
 	}
 	if pathNeighborOffsets_5C02E8 != want {
 		t.Fatalf("AI path neighbor offsets = %v, want %v", pathNeighborOffsets_5C02E8, want)
+	}
+}
+
+func TestAIPathSearch50BA00BlockedStartAndDiagonalWall(t *testing.T) {
+	s := &Server{Server: server.New(nil, nil, strman.New())}
+	t.Cleanup(s.Close)
+	if s.Walls.Init() == 0 {
+		t.Fatal("cannot initialize the wall grid")
+	}
+	t.Cleanup(s.Walls.Free)
+	s.AI.Paths.Init(s.Server)
+	t.Cleanup(s.AI.Paths.Free)
+	s.Rand.Logic.Reset(93)
+
+	origin := types.Ptf(195.5, 195.5)
+	target := types.Ptf(264.5, 241.5)
+	update := new(server.MonsterUpdateData)
+	creature := &server.Object{
+		ObjClass: object.ClassMonster, ObjFlags: object.FlagAirborne,
+		WorldPosition: origin, UpdateData: unsafe.Pointer(update),
+	}
+	s.AI.Paths.MapIndex(8, 8).Flags = server.AIIndexOccupiedTall
+	wall := s.Walls.CreateAtGrid(image.Pt(8, 9))
+	if wall == nil {
+		t.Fatal("cannot create diagonal wall")
+	}
+	wall.Direction = 2
+	var visited []image.Point
+	s.searchCreaturePath_50BA00(false, creature, &origin, &target, func(_ *server.Object, x, y int) bool {
+		visited = append(visited, image.Pt(x, y))
+		return x >= 9
+	}, 10)
+	wantPath := []types.Pointf{
+		types.Ptf(204.7, 195.5), types.Ptf(227.7, 204.7), types.Ptf(250.7, 227.7), target,
+	}
+	if got := s.AI.Paths.WorkingPathPoints_50CB10(); !slices.Equal(got, wantPath) {
+		t.Fatalf("path = %v, want %v", got, wantPath)
+	}
+	if result, index := s.AI.Paths.ReadDetailedSearchResult_50CAF0(), s.Rand.Logic.Index(); result != server.DetailedPathComplete || index != 107 {
+		t.Fatalf("result = %d, random index = %d, want complete at index 107", result, index)
+	}
+	wantVisits := []image.Point{
+		image.Pt(8, 8), image.Pt(6, 7), image.Pt(6, 9), image.Pt(6, 8), image.Pt(8, 6),
+		image.Pt(7, 6), image.Pt(9, 6), image.Pt(10, 7), image.Pt(10, 8), image.Pt(10, 9),
+		image.Pt(10, 6), image.Pt(6, 6), image.Pt(6, 6), image.Pt(10, 6), image.Pt(10, 9),
+		image.Pt(10, 8), image.Pt(10, 7), image.Pt(9, 6), image.Pt(7, 6), image.Pt(8, 6),
+		image.Pt(6, 8), image.Pt(6, 9), image.Pt(6, 7), image.Pt(11, 7), image.Pt(9, 5),
+		image.Pt(11, 5), image.Pt(11, 6), image.Pt(10, 5), image.Pt(10, 10), image.Pt(9, 10),
+		image.Pt(11, 8), image.Pt(11, 9), image.Pt(8, 5), image.Pt(12, 10), image.Pt(12, 8),
+		image.Pt(12, 9), image.Pt(12, 7), image.Pt(8, 10), image.Pt(9, 11), image.Pt(10, 11),
+		image.Pt(8, 11),
+	}
+	if !slices.Equal(visited, wantVisits) {
+		t.Fatalf("predicate visits = %v, want %v", visited, wantVisits)
 	}
 }
 

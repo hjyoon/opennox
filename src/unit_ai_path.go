@@ -17,26 +17,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+// searchCreaturePath_50BA00 builds the detailed path in visit order.
+// GAME.EXE PE32 file offset 0x10BA00.
 func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *server.Object, origin *types.Pointf, targetPosition *types.Pointf, acceptCell func(creature *server.Object, x, y int) bool, maxDepth int32) {
 	var (
-		movingObject         *server.Object
-		lastAccepted         *server.AIVisitNode
-		southWall            int32
-		otherDiagonalWall    int32
-		diagonalWallMatches  bool
-		westWall             int32
-		southWallForWestStep int32
-		eastWall             int32
-		northWall            int32
-		foundPassableCell    int32
-		foundAcceptedCell    int32
 		bestNode             *server.AIVisitNode
 		traversalDestination [2]uint16
-		nextFrontier         *server.AIVisitNode
 	)
-	bestNode = nil
-	foundPassableCell = 0
-	foundAcceptedCell = 0
 	var bestDistanceSquared int32
 	if searchAwayFromTarget {
 		bestDistanceSquared = 0
@@ -48,7 +35,7 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 	s.AI.Paths.MaybeIndexObjects()
 	startCell := s.aiPathGridCell50BA00(origin)
 	s.adjustPathStartFromWall_50C8D0(creature, &startCell)
-	startCellBlocked := bool2int(!s.AI.Paths.PathCellIsPassable_50B8A0(creature, int(startCell.X), int(startCell.Y)))
+	startCellBlocked := !s.AI.Paths.PathCellIsPassable_50B8A0(creature, int(startCell.X), int(startCell.Y))
 	startCellRejected := false
 	if acceptCell != nil && !acceptCell(creature, int(startCell.X), int(startCell.Y)) {
 		startCellRejected = true
@@ -75,7 +62,8 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 	for depth := int32(0); ; {
 		currentNode := frontier
 		frontier = nil
-		nextFrontier = nil
+		var nextFrontier *server.AIVisitNode
+		var foundPassableCell, foundAcceptedCell bool
 		if currentNode == nil {
 			goto trimFrontier
 		}
@@ -93,7 +81,7 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 					bestNode = currentNode
 					bestDistanceSquared = distanceSquared
 				}
-				if startCellBlocked == 0 && !startCellRejected && currentX == targetX && currentY == targetY {
+				if !startCellBlocked && !startCellRejected && currentX == targetX && currentY == targetY {
 					s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathComplete
 					s.AI.Paths.ReconstructPath_50C320(creature, currentNode, targetPosition)
 					return
@@ -119,105 +107,43 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 					if s.MapTraceObstacles(creature, currentCellCenter, exactTarget) {
 						if creature.ObjFlags&0x4000 != 0 {
 							if s.MapTraceRayAt(currentCellCenter, exactTarget, nil, nil, server.MapTraceIncludeDoors|server.MapTraceIgnoreWindows) {
-								movingObject = creature
 								goto enqueueNeighbor
 							}
 						} else {
 							if s.MapTraceRayAt(currentCellCenter, exactTarget, nil, nil, server.MapTraceIncludeDoors) {
-								movingObject = creature
 								goto enqueueNeighbor
 							}
 						}
 					}
 				}
-				if directionIndex < 4 {
-					movingObject = creature
-				} else {
-					doorMask := aiPathDoorDirectionMask50BA00(creature)
-					s.Doors.SetKeyHolder(creature)
-					switch directionIndex {
-					case 4:
-						southWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)+1), doorMask)))
-						if southWall != 1 && southWall != 6 && southWall != 10 && southWall != 9 && southWall != math.MaxUint8 {
-							continue
-						}
-						otherDiagonalWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX)+1, int(currentNode.CellY)), doorMask)))
-						if otherDiagonalWall == 1 || otherDiagonalWall == 4 || otherDiagonalWall == 7 {
-							// nop
-						} else {
-							diagonalWallMatches = otherDiagonalWall == 8
-							if !diagonalWallMatches && otherDiagonalWall != math.MaxUint8 {
-								continue
-							}
-						}
-					case 5:
-						westWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX)-1, int(currentNode.CellY)), doorMask)))
-						if westWall != 1 && westWall != 6 && westWall != 10 && westWall != 9 && westWall != math.MaxUint8 {
-							continue
-						}
-						otherDiagonalWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)-1), doorMask)))
-						if otherDiagonalWall == 1 || otherDiagonalWall == 4 || otherDiagonalWall == 7 {
-							// nop
-						} else {
-							diagonalWallMatches = otherDiagonalWall == 8
-							if !diagonalWallMatches && otherDiagonalWall != math.MaxUint8 {
-								continue
-							}
-						}
-					case 6:
-						southWallForWestStep = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)+1), doorMask)))
-						if southWallForWestStep != 0 && southWallForWestStep != 5 && southWallForWestStep != 9 && southWallForWestStep != 8 && southWallForWestStep != math.MaxUint8 {
-							continue
-						}
-						otherDiagonalWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX)-1, int(currentNode.CellY)), doorMask)))
-						if otherDiagonalWall == 0 || otherDiagonalWall == 3 || otherDiagonalWall == 10 {
-							// nop
-						} else {
-							diagonalWallMatches = otherDiagonalWall == 7
-							if !diagonalWallMatches && otherDiagonalWall != math.MaxUint8 {
-								continue
-							}
-						}
-					case 7:
-						eastWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX)+1, int(currentNode.CellY)), doorMask)))
-						if eastWall != 0 && eastWall != 5 && eastWall != 9 && eastWall != 8 && eastWall != math.MaxUint8 {
-							continue
-						}
-						northWall = int32(uint8(s.WallDirectionAt_57B500(image.Pt(int(currentNode.CellX), int(currentNode.CellY)-1), doorMask)))
-						if northWall != 0 && northWall != 3 && northWall != 10 && northWall != 7 && northWall != math.MaxUint8 {
-							continue
-						}
-					}
-					movingObject = creature
-					if s.AI.Paths.CellHasStaticObstacle_50B950(creature, int(currentNode.CellX), int(neighborOffset.Y)+int(currentNode.CellY)) || s.AI.Paths.CellHasStaticObstacle_50B950(creature, int(neighborOffset.X)+int(currentNode.CellX), int(currentNode.CellY)) {
-						continue
-					}
+				if directionIndex >= 4 && !s.canCrossPathDiagonal_50BE56(creature, image.Pt(int(currentX), int(currentY)), neighborOffset, directionIndex) {
+					continue
 				}
-				if s.pathWallBlocksCell_50B870(movingObject, int(neighborX), int(neighborY)) {
+				if s.pathWallBlocksCell_50B870(creature, int(neighborX), int(neighborY)) {
 					continue
 				}
 				// The two original callers push targetCell equality as an extra cdecl
 				// argument, but GAME.EXE 0050C830 never reads it.
-				if pathCellTerrainAllowed_50C830(movingObject, neighborX, neighborY) == 0 {
+				if pathCellTerrainAllowed_50C830(creature, neighborX, neighborY) == 0 {
 					continue
 				}
-				if startCellBlocked != 0 {
-					passable := s.AI.Paths.PathCellIsPassable_50B8A0(movingObject, int(neighborX), int(neighborY))
+				if startCellBlocked {
+					passable := s.AI.Paths.PathCellIsPassable_50B8A0(creature, int(neighborX), int(neighborY))
 					if passable {
-						foundPassableCell = 1
-					} else if !s.AI.Paths.CellHasStaticObstacle_50B950(movingObject, int(currentNode.CellX), int(currentNode.CellY)) && s.AI.Paths.CellHasStaticObstacle_50B950(movingObject, int(neighborX), int(neighborY)) { // TODO: why condition is asymmetric?
+						foundPassableCell = true
+					} else if !s.AI.Paths.CellHasStaticObstacle_50B950(creature, int(currentNode.CellX), int(currentNode.CellY)) && s.AI.Paths.CellHasStaticObstacle_50B950(creature, int(neighborX), int(neighborY)) { // TODO: why condition is asymmetric?
 						continue
 					}
 				} else {
-					passable := s.AI.Paths.PathCellIsPassable_50B8A0(movingObject, int(neighborX), int(neighborY))
+					passable := s.AI.Paths.PathCellIsPassable_50B8A0(creature, int(neighborX), int(neighborY))
 					if !passable {
 						continue
 					}
 					if acceptCell != nil {
-						accepted := acceptCell(movingObject, int(neighborX), int(neighborY))
+						accepted := acceptCell(creature, int(neighborX), int(neighborY))
 						if startCellRejected {
 							if accepted {
-								foundAcceptedCell = 1
+								foundAcceptedCell = true
 							}
 						} else if !accepted {
 							continue
@@ -228,10 +154,10 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 				neighbor := s.AI.Paths.NewVisitNode()
 				if neighbor == nil {
 					if noxflags.HasEngine(noxflags.EngineShowAI) {
-						ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search storage\n", s.Frame(), movingObject, movingObject.NetCode)
+						ai.Log.Printf("%d: %s(#%d), buildPath: Exhausted search storage\n", s.Frame(), creature, creature.NetCode)
 					}
 					s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathRetry
-					s.AI.Paths.ReconstructPath_50C320(movingObject, bestNode, nil)
+					s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
 					return
 				}
 				neighbor.CellX = uint16(int16(neighborX))
@@ -264,49 +190,15 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 		}
 		frontier = nextFrontier
 	trimFrontier:
-		lastAccepted = nil
-		if foundPassableCell != 0 {
-			candidate := frontier
-			if frontier != nil {
-				for {
-					nextCandidate := candidate.Next
-					if s.AI.Paths.PathCellIsPassable_50B8A0(creature, int(candidate.CellX), int(candidate.CellY)) {
-						lastAccepted = candidate
-					} else if lastAccepted != nil {
-						lastAccepted.Next = candidate.Next
-					} else {
-						frontier = candidate.Next
-					}
-					candidate = nextCandidate
-					if nextCandidate == nil {
-						break
-					}
-				}
-				lastAccepted = nil
-			}
-			startCellBlocked = 0
-			foundPassableCell = 0
+		if foundPassableCell {
+			frontier = filterAIPathFrontier_50BDFA(frontier, creature, s.AI.Paths.PathCellIsPassable_50B8A0)
+			startCellBlocked = false
+			foundPassableCell = false
 		}
-		if foundAcceptedCell != 0 {
-			candidate := frontier
-			if frontier != nil {
-				for {
-					nextCandidate := candidate.Next
-					if acceptCell(creature, int(candidate.CellX), int(candidate.CellY)) {
-						lastAccepted = candidate
-					} else if lastAccepted != nil {
-						lastAccepted.Next = candidate.Next
-					} else {
-						frontier = candidate.Next
-					}
-					candidate = nextCandidate
-					if nextCandidate == nil {
-						break
-					}
-				}
-			}
+		if foundAcceptedCell {
+			frontier = filterAIPathFrontier_50BDFA(frontier, creature, acceptCell)
 			startCellRejected = false
-			foundAcceptedCell = 0
+			foundAcceptedCell = false
 		}
 		if frontier == nil {
 			break
@@ -326,6 +218,59 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 	}
 	s.AI.Paths.DetailedSearchResult_75AE74 = server.DetailedPathFallback
 	s.AI.Paths.ReconstructPath_50C320(creature, bestNode, nil)
+}
+
+// canCrossPathDiagonal_50BE56 checks the two adjoining walls in their
+// direction-specific order, then tests occupancy along Y and X. GAME.EXE
+// 0050BE56–0050C095, PE32 file offsets 0x10BE56–0x10C095.
+func (s *Server) canCrossPathDiagonal_50BE56(creature *server.Object, cell image.Point, offset ntype.Point32, directionIndex int) bool {
+	vertical := cell.Add(image.Pt(0, int(offset.Y)))
+	horizontal := cell.Add(image.Pt(int(offset.X), 0))
+	first, second := vertical, horizontal
+	if directionIndex == 5 || directionIndex == 7 {
+		first, second = horizontal, vertical
+	}
+
+	doorMask := aiPathDoorDirectionMask50BA00(creature)
+	s.Doors.SetKeyHolder(creature)
+	firstWall := uint8(s.WallDirectionAt_57B500(first, doorMask))
+	if directionIndex < 6 {
+		if firstWall != 1 && firstWall != 6 && firstWall != 10 && firstWall != 9 && firstWall != math.MaxUint8 {
+			return false
+		}
+		secondWall := uint8(s.WallDirectionAt_57B500(second, doorMask))
+		if secondWall != 1 && secondWall != 4 && secondWall != 7 && secondWall != 8 && secondWall != math.MaxUint8 {
+			return false
+		}
+	} else {
+		if firstWall != 0 && firstWall != 5 && firstWall != 9 && firstWall != 8 && firstWall != math.MaxUint8 {
+			return false
+		}
+		secondWall := uint8(s.WallDirectionAt_57B500(second, doorMask))
+		if secondWall != 0 && secondWall != 3 && secondWall != 10 && secondWall != 7 && secondWall != math.MaxUint8 {
+			return false
+		}
+	}
+	return !s.AI.Paths.CellHasStaticObstacle_50B950(creature, vertical.X, vertical.Y) &&
+		!s.AI.Paths.CellHasStaticObstacle_50B950(creature, horizontal.X, horizontal.Y)
+}
+
+// filterAIPathFrontier_50BDFA preserves traversal order through the list.
+// GAME.EXE 0050BDFA and 0050C1B6 keep the next visit before the predicate.
+func filterAIPathFrontier_50BDFA(frontier *server.AIVisitNode, creature *server.Object, acceptCell func(*server.Object, int, int) bool) *server.AIVisitNode {
+	var lastAccepted *server.AIVisitNode
+	for candidate := frontier; candidate != nil; {
+		next := candidate.Next
+		if acceptCell(creature, int(candidate.CellX), int(candidate.CellY)) {
+			lastAccepted = candidate
+		} else if lastAccepted != nil {
+			lastAccepted.Next = candidate.Next
+		} else {
+			frontier = candidate.Next
+		}
+		candidate = next
+	}
+	return frontier
 }
 
 // aiPathGridCell50BA00 preserves the two FLD/FMUL/FSTP/00419A70 sequences at

@@ -406,74 +406,75 @@ func spellAcceptBool4FD400(ok bool) int32 {
 	return 0
 }
 
-func (s *Server) spellAcceptDuration4FD400(
-	spellID spell.ID,
-	source, owner, castingObject *server.Object,
-	arg *server.SpellAcceptArg,
-	castLevel int32,
-	timeout uint32,
-) int32 {
-	level := int(castLevel)
-	var create, update, destroy unsafe.Pointer
+type durationSpellCallbacks struct {
+	create  unsafe.Pointer
+	update  unsafe.Pointer
+	destroy unsafe.Pointer
+}
+
+// durationSpellCallbacksFor_4FD400 resolves the callback arguments selected
+// by GAME.EXE 004FD400 (PE32 0x0FD400). Resolve identities at cast time.
+func durationSpellCallbacksFor_4FD400(spellID spell.ID) (durationSpellCallbacks, bool) {
+	var callbacks durationSpellCallbacks
 	switch spellID {
 	case spell.SPELL_BLINK:
-		create, update =
+		callbacks.create, callbacks.update =
 			legacy.SpellBlinkCreatePointer_530310(),
 			legacy.SpellBlinkUpdatePointer_530380()
 	case spell.SPELL_CHANNEL_LIFE:
-		update = legacy.SpellChannelLifeUpdatePointer_52F460()
+		callbacks.update = legacy.SpellChannelLifeUpdatePointer_52F460()
 	case spell.SPELL_CHARM:
-		create, update, destroy =
+		callbacks.create, callbacks.update, callbacks.destroy =
 			legacy.SpellCharmCreatePointer_5011F0(),
 			legacy.SpellCharmUpdatePointer_5013E0(),
 			legacy.SpellCharmDestroyPointer_501690()
 	case spell.SPELL_TURN_UNDEAD:
-		create, update, destroy =
+		callbacks.create, callbacks.update, callbacks.destroy =
 			legacy.SpellTurnUndeadCreatePointer_531310(),
 			legacy.SpellTurnUndeadUpdatePointer_531410(),
 			legacy.SpellTurnUndeadDestroyPointer_531420()
 	case spell.SPELL_DRAIN_MANA:
-		update = legacy.SpellDrainManaUpdatePointer_52E210()
+		callbacks.update = legacy.SpellDrainManaUpdatePointer_52E210()
 	case spell.SPELL_LIGHTNING:
-		create, update, destroy =
+		callbacks.create, callbacks.update, callbacks.destroy =
 			legacy.SpellLightningCreatePointer_52E820(),
 			legacy.SpellLightningUpdatePointer_52E850(),
 			legacy.SpellLightningDestroyPointer_52ED30()
 	case spell.SPELL_FIREWALK:
-		update = legacy.SpellFirewalkUpdatePointer_52ED40()
+		callbacks.update = legacy.SpellFirewalkUpdatePointer_52ED40()
 	case spell.SPELL_FORCE_OF_NATURE:
-		create, update, destroy =
+		callbacks.create, callbacks.update, callbacks.destroy =
 			legacy.SpellForceOfNatureCreatePointer_52EF30(),
 			legacy.SpellForceOfNatureUpdatePointer_52EFD0(),
 			legacy.SpellForceOfNatureDestroyPointer_52F1D0()
 	case spell.SPELL_GREATER_HEAL:
-		create, update =
+		callbacks.create, callbacks.update =
 			legacy.SpellGreaterHealCreatePointer_52F220(),
 			legacy.SpellGreaterHealUpdatePointer_52F2E0()
 	case spell.SPELL_CHAIN_LIGHTNING:
-		create, update, destroy =
+		callbacks.create, callbacks.update, callbacks.destroy =
 			legacy.SpellChainLightningCreatePointer_52F820(),
 			legacy.SpellChainLightningUpdatePointer_52F8A0(),
 			legacy.SpellChainLightningDestroyPointer_530100()
 	case spell.SPELL_SHIELD:
-		create, update, destroy =
+		callbacks.create, callbacks.update, callbacks.destroy =
 			legacy.SpellShieldCreatePointer_52F5A0(),
 			legacy.SpellShieldUpdatePointer_52F650(),
 			legacy.SpellShieldDestroyPointer_52F670()
 	case spell.SPELL_MOONGLOW:
-		create, destroy = legacy.SpellMoonglowCreatePointer_531A00(), legacy.SpellMoonglowDestroyPointer_531AF0()
+		callbacks.create, callbacks.destroy = legacy.SpellMoonglowCreatePointer_531A00(), legacy.SpellMoonglowDestroyPointer_531AF0()
 	case spell.SPELL_MANA_BOMB:
-		create, update, destroy =
+		callbacks.create, callbacks.update, callbacks.destroy =
 			legacy.SpellManaBombCreatePointer_530F90(),
 			legacy.SpellManaBombUpdatePointer_5310C0(),
 			legacy.SpellManaBombDestroyPointer_531290()
 	case spell.SPELL_PLASMA:
-		create, update, destroy =
+		callbacks.create, callbacks.update, callbacks.destroy =
 			legacy.SpellPlasmaCreatePointer_531580(),
 			legacy.SpellPlasmaUpdatePointer_531600(),
 			legacy.SpellPlasmaDestroyPointer_5319E0()
 	case spell.SPELL_OVAL_SHIELD:
-		create, update, destroy =
+		callbacks.create, callbacks.update, callbacks.destroy =
 			legacy.SpellOvalShieldCreatePointer_531490(),
 			legacy.SpellOvalShieldUpdatePointer_5314F0(),
 			legacy.SpellOvalShieldDestroyPointer_531560()
@@ -516,41 +517,58 @@ func (s *Server) spellAcceptDuration4FD400(
 		spell.SPELL_SUMMON_LICH,
 		spell.SPELL_SUMMON_DRYAD,
 		spell.SPELL_SUMMON_URCHIN_SHAMAN:
-		create, update, destroy =
+		callbacks.create, callbacks.update, callbacks.destroy =
 			legacy.SpellSummonCreatePointer_500DA0(),
 			legacy.SpellSummonUpdatePointer_5010D0(),
 			legacy.SpellSummonDestroyPointer_5011C0()
 	case spell.SPELL_SWAP:
-		create, update =
+		callbacks.create, callbacks.update =
 			legacy.SpellSwapCreatePointer_530CA0(),
 			legacy.SpellSwapUpdatePointer_530D30()
 	case spell.SPELL_TAG:
-		create, update, destroy =
+		callbacks.create, callbacks.update, callbacks.destroy =
 			legacy.SpellTagCreatePointer_530160(),
 			legacy.SpellTagUpdatePointer_530250(),
 			legacy.SpellTagDestroyPointer_530270()
 	case spell.SPELL_TELEPORT_OTHER_TO_MARK_1, spell.SPELL_TELEPORT_OTHER_TO_MARK_2, spell.SPELL_TELEPORT_OTHER_TO_MARK_3, spell.SPELL_TELEPORT_OTHER_TO_MARK_4,
 		spell.SPELL_TELEPORT_TO_MARK_1, spell.SPELL_TELEPORT_TO_MARK_2, spell.SPELL_TELEPORT_TO_MARK_3, spell.SPELL_TELEPORT_TO_MARK_4:
-		create, update =
+		callbacks.create, callbacks.update =
 			legacy.SpellTeleportToMarkCreatePointer_5305D0(),
 			legacy.SpellTeleportToMarkUpdatePointer_530650()
 	case spell.SPELL_TELEPORT_POP:
-		create, update =
+		callbacks.create, callbacks.update =
 			legacy.SpellTeleportPopCreatePointer_530820(),
 			legacy.SpellTeleportPopUpdatePointer_530880()
 	case spell.SPELL_TELEPORT_TO_TARGET:
-		create, update =
+		callbacks.create, callbacks.update =
 			legacy.SpellTeleportToTargetCreatePointer_530A30(),
 			legacy.SpellTeleportToTargetUpdatePointer_530B70()
 	case spell.SPELL_WALL:
-		create, update, destroy =
+		callbacks.create, callbacks.update, callbacks.destroy =
 			legacy.SpellWallCreatePointer_4FFA90(),
 			legacy.SpellWallUpdatePointer_500070(),
 			legacy.SpellWallDestroyPointer_500080()
 	default:
+		return durationSpellCallbacks{}, false
+	}
+	return callbacks, true
+}
+
+func (s *Server) spellAcceptDuration4FD400(
+	spellID spell.ID,
+	source, owner, castingObject *server.Object,
+	arg *server.SpellAcceptArg,
+	castLevel int32,
+	timeout uint32,
+) int32 {
+	callbacks, ok := durationSpellCallbacksFor_4FD400(spellID)
+	if !ok {
 		return 1
 	}
-	return spellAcceptBool4FD400(s.spells.duration.New(spellID, source, owner, castingObject, arg, level, create, update, destroy, timeout))
+	return spellAcceptBool4FD400(s.spells.duration.New(
+		spellID, source, owner, castingObject, arg, int(castLevel),
+		callbacks.create, callbacks.update, callbacks.destroy, timeout,
+	))
 }
 
 // GAME.EXE VA 0x4FDD20, PE32 file offset 0x0FDD20.

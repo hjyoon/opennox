@@ -230,7 +230,7 @@ func init() {
 	legacy.ApplyFireRingModifier_4E05B0 = applyFireRingModifier_4E05B0
 	legacy.ApplyBlueFireRingModifier_4E05F0 = applyBlueFireRingModifier_4E05F0
 	legacy.ObjectTypeHasIcon_4E3B80 = objectTypeHasIcon_4E3B80
-	legacy.Nox_savegame_rm = deleteSaveDir
+	legacy.Nox_savegame_rm = deleteCoopSaveSlot_4DBE10
 	legacy.Nox_client_countPlayerFiles04_4DC7D0 = nox_client_countPlayerFiles04_4DC7D0
 	legacy.CoopSaveRequested_4DB1B0 = coopSaveRequested_4DB1B0
 	legacy.TryPickupItem_51BAD0 = tryPickupItem_51BAD0

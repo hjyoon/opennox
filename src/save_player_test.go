@@ -1,14 +1,47 @@
 package opennox
 
 import (
+	"bytes"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
 
+	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/strman"
+	crypt "github.com/opennox/noxcrypt"
 
+	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestWriteReceivedCharacterBodyKeepsFullTransfer41C996(t *testing.T) {
+	previousData := datapath.Data()
+	datapath.SetData(t.TempDir())
+	t.Cleanup(func() { datapath.SetData(previousData) })
+
+	// This would become one byte using the original length WORD.
+	want := make([]byte, 65_537)
+	for i := range want {
+		want[i] = byte(i) ^ 0xa5
+	}
+	path := datapath.Save("player.plr")
+	if !writeReceivedCharacterBody_41C996(path, want) {
+		t.Fatal("character body write failed")
+	}
+	file, err := binfile.BinfileOpen(path, binfile.ReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	if err := file.SetKey(crypt.SaveKey); err != nil {
+		t.Fatal(err)
+	}
+	got := make([]byte, len(want))
+	if n, err := io.ReadFull(file, got); err != nil || !bytes.Equal(got, want) {
+		t.Fatalf("received character body read %d bytes: %v", n, err)
+	}
+}
 
 func TestSavePlayerServerValidatesBindingBeforeOpening41A140(t *testing.T) {
 	previous := noxServer

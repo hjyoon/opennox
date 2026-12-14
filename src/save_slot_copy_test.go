@@ -10,6 +10,8 @@ import (
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
+
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 func TestCopySaveSlot4DC100(t *testing.T) {
@@ -104,5 +106,74 @@ func TestCopySaveSlot4DC100(t *testing.T) {
 		}
 		requireContents(t, datapath.Save("new-slot", common.PlayerFile), "new player\x00\xff")
 		requireCleanStaging(t)
+	})
+}
+
+func TestDeleteCoopSaveSlotMatchesOriginalScope4DBE10(t *testing.T) {
+	previousData := datapath.Data()
+	datapath.SetData(t.TempDir())
+	t.Cleanup(func() { datapath.SetData(previousData) })
+
+	t.Run("ordinary campaign slot is removed", func(t *testing.T) {
+		slot := datapath.Save("ordinary")
+		for _, name := range []string{"Player.plr", "war01a/war01a.map", "war01a/war01a.nxz"} {
+			file := filepath.Join(slot, filepath.FromSlash(name))
+			if err := os.MkdirAll(filepath.Dir(file), 0755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(file, []byte(name), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := deleteCoopSaveSlot_4DBE10("ordinary", true); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := os.Stat(slot); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("ordinary slot remains: %v", err)
+		}
+	})
+	t.Run("top level extras and nested directories survive", func(t *testing.T) {
+		slot := datapath.Save("mixed")
+		for _, name := range []string{"PLAYER.PLR", "notes.txt", "war02a/old.map", "war02a/nested/copy.map", "war01a/war01a.map"} {
+			file := filepath.Join(slot, filepath.FromSlash(name))
+			if err := os.MkdirAll(filepath.Dir(file), 0755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(file, []byte(name), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		// The root directory stays nonempty, just as with RemoveDirectoryA.
+		_ = deleteCoopSaveSlot_4DBE10("mixed", true)
+		for _, name := range []string{"PLAYER.PLR", "war02a/old.map", "war01a"} {
+			if _, err := os.Stat(filepath.Join(slot, filepath.FromSlash(name))); !errors.Is(err, os.ErrNotExist) {
+				t.Errorf("%s was not removed: %v", name, err)
+			}
+		}
+		for _, name := range []string{"notes.txt", "war02a/nested/copy.map"} {
+			got, err := os.ReadFile(filepath.Join(slot, filepath.FromSlash(name)))
+			if err != nil || string(got) != name {
+				t.Errorf("%s = %q, %v", name, got, err)
+			}
+		}
+	})
+	t.Run("legacy cleanup can keep the slot directory", func(t *testing.T) {
+		slot := datapath.Save("working")
+		if err := os.MkdirAll(slot, 0755); err != nil {
+			t.Fatal(err)
+		}
+		playerFile := filepath.Join(slot, common.PlayerFile)
+		if err := os.WriteFile(playerFile, []byte("previous player"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if err := legacy.Nox_savegame_rm("working", false); err != nil {
+			t.Fatal(err)
+		}
+		if dir, err := os.Stat(slot); err != nil || !dir.IsDir() {
+			t.Fatalf("slot was removed: %v", err)
+		}
+		if _, err := os.Stat(playerFile); !errors.Is(err, os.ErrNotExist) {
+			t.Errorf("Player.plr was not removed: %v", err)
+		}
 	})
 }

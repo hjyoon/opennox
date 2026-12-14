@@ -3,6 +3,7 @@ package opennox
 import (
 	"errors"
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -81,20 +82,63 @@ func makeSaveDir(name string) (string, error) {
 	return dir, err
 }
 
-func deleteSaveDir(name string, rmdir bool) error {
-	if name == "" {
+// GAME.EXE 004DBE10 (PE32 0x0DBE10) removes Player.plr first, then the
+// direct files in each map directory before trying to remove the slot.
+func deleteCoopSaveSlot_4DBE10(name string, removeSlot bool) error {
+	saveDir := ifs.Normalize(datapath.Save())
+	slotPath := ifs.Normalize(datapath.Save(name))
+	if filepath.Dir(slotPath) != saveDir {
 		return nil
 	}
-	saveDir := datapath.Save(name)
-	if err := ifs.RemoveAll(saveDir); err != nil {
+	saves, err := os.OpenRoot(saveDir)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
+		}
 		return err
 	}
-	// TODO: this should actually only remove the player file and map dirs; we just remove the whole dir instead
-	//       implement it properly later, if it makes any difference
-	if !rmdir {
-		if err := ifs.Mkdir(saveDir); err != nil {
-			return err
+	defer saves.Close()
+
+	slotName := filepath.Base(slotPath)
+	info, err := saves.Lstat(slotName)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil
 		}
+		return err
+	}
+	if !info.IsDir() {
+		// Preserve unlinking a slot symlink without visiting its target.
+		if removeSlot && info.Mode()&os.ModeSymlink != 0 {
+			return saves.Remove(slotName)
+		}
+		return nil
+	}
+	slot, err := saves.OpenRoot(slotName)
+	if err != nil {
+		return err
+	}
+	playerFile := filepath.Base(ifs.Normalize(filepath.Join(slotPath, common.PlayerFile)))
+	if player, err := slot.Lstat(playerFile); err == nil && !player.IsDir() {
+		_ = slot.Remove(playerFile)
+	}
+	directories, _ := fs.ReadDir(slot.FS(), ".")
+	for _, directory := range directories {
+		if !directory.IsDir() {
+			continue
+		}
+		mapName := directory.Name()
+		files, _ := fs.ReadDir(slot.FS(), mapName)
+		for _, file := range files {
+			if !file.IsDir() {
+				_ = slot.Remove(filepath.Join(mapName, file.Name()))
+			}
+		}
+		_ = slot.Remove(mapName)
+	}
+	_ = slot.Close()
+	if removeSlot {
+		return saves.Remove(slotName)
 	}
 	return nil
 }
@@ -200,32 +244,22 @@ func readPlayerSaveFlagByte_41A000(path string) byte {
 	return save[0]
 }
 
-func clientSavePlayerChar(path string, data []byte) int {
-	const expSize = 216 // TODO: limit was *getMemIntPtr(0x587000, 55984) == 700, see #304
-	if !noxflags.HasGame(noxflags.GameHost) && len(data) < expSize {
+// GAME.EXE 0041C8F0 (PE32 0x01C8F0) writes the server's sections before
+// appending client state at 0041CA4E.
+func saveReceivedCharacter_41C8F0(path string, serverSections []byte) int {
+	// Original 0041C90C uses 700 bytes. Keep the #304 fix for shorter
+	// character transfers that a joined player's manual save can receive.
+	const minimumRemoteSaveBytes = 216
+	if !noxflags.HasGame(noxflags.GameHost) && len(serverSections) < minimumRemoteSaveBytes {
 		str := strMan.GetStringInFile("Wol.c:WolApierror", "XferPlyr.c")
 		noxConsole.Print(console.ColorBlue, str)
 		printCenteredMessage_445490(str)
-		saveLog.Printf("SavePlayerOnClient: Error - character file too small %q (%d vs %d)\n", path, len(data), expSize)
+		saveLog.Printf("SavePlayerOnClient: Error - character file too small %q (%d vs %d)\n", path, len(serverSections), minimumRemoteSaveBytes)
 		return 0
 	}
-
-	ifs.MkdirAll(datapath.Save())
-
-	f, err := binfile.BinfileOpen(path, binfile.WriteOnly)
-	if err != nil {
-		saveLog.Printf("SavePlayerOnClient: Unable to open file %q\n", path)
+	if !writeReceivedCharacterBody_41C996(path, serverSections) {
 		return 0
 	}
-	if err := f.SetKey(crypt.SaveKey); err != nil {
-		_ = f.Close()
-		saveLog.Printf("SavePlayerOnClient: Unable to key file %q: %v\n", path, err)
-		return 0
-	}
-	if len(data) != 0 {
-		f.Write(data)
-	}
-	f.Close()
 
 	save := clientCurSave()
 	if noxflags.HasGame(noxflags.GameModeQuest) {
@@ -244,6 +278,27 @@ func clientSavePlayerChar(path string, data []byte) int {
 		legacy.PrintCenteredMessage_445490(notice, savedNoticeID)
 	}
 	return 1
+}
+
+// GAME.EXE 0041C996 (PE32 0x01C996) opens and keys the file. OpenNox
+// writes the full received body so the legacy low WORD at 0041C9FB
+// cannot truncate a transfer before appending the client sections.
+func writeReceivedCharacterBody_41C996(path string, serverSections []byte) bool {
+	ifs.MkdirAll(datapath.Save())
+	f, err := binfile.BinfileOpen(path, binfile.WriteOnly)
+	if err != nil {
+		saveLog.Printf("SavePlayerOnClient: Unable to open file %q\n", path)
+		return false
+	}
+	defer f.Close()
+	if err := f.SetKey(crypt.SaveKey); err != nil {
+		saveLog.Printf("SavePlayerOnClient: Unable to key file %q: %v\n", path, err)
+		return false
+	}
+	if len(serverSections) != 0 {
+		f.Write(serverSections)
+	}
+	return true
 }
 
 func resetCoopSaveState_4DB100() {
@@ -461,7 +516,7 @@ func handleReceivedTransfer_40AF90(ind ntype.PlayerInd, data netxfer.Data) {
 		setIncomingTransferBuffer_446520(1, data.Data)
 	case server.NetXferSavedata:
 		path := clientCurSave().Path()
-		clientSavePlayerChar(path, data.Data)
+		saveReceivedCharacter_41C8F0(path, data.Data)
 		if noxflags.HasGame(noxflags.GameModeQuest) {
 			if questQuitSaveRequested_4460B0() {
 				requestShutdown_446140()

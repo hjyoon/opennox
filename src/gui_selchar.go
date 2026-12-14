@@ -455,7 +455,7 @@ func saveMatchesSelectedMode_4A5690(sv *server.SaveGameInfo) int {
 
 func deleteSelectedSave_4A5C70() {
 	if noxflags.HasGame(noxflags.GameModeCoop) {
-		deleteSaveDir(saveNamePendingDeletion_7139FC, true)
+		_ = deleteCoopSaveSlot_4DBE10(saveNamePendingDeletion_7139FC, true)
 	} else {
 		slotIndex := memmap.Uint32(0x5D4594, characterDeleteSlotOffset_713A10)
 		path := characterSelectionSaves_713A18[slotIndex].Path()

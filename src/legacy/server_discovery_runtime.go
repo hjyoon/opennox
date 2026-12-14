@@ -4,23 +4,20 @@ import (
 	"encoding/binary"
 	"math"
 
-	"github.com/opennox/libs/noxnet/discover"
-	"github.com/opennox/libs/noxnet/netmsg"
+	wire "github.com/opennox/libs/noxnet/discover"
 
+	"github.com/opennox/opennox/v1/common/discover"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
 
 const (
-	serverDiscoveryHeaderSize  = 3
-	serverDiscoveryMapOffset   = 10
-	serverDiscoveryMapSize     = 9
 	serverDiscoveryTokenOffset = 8
 	serverDiscoveryRequestSize = serverDiscoveryTokenOffset + 4
 )
 
-func serverDiscoveryInfo554040(token uint32) *discover.MsgServerInfo {
+func serverDiscoveryInfo554040(token uint32) *wire.MsgServerInfo {
 	settings := (*server.Settings)(serverSettingsAddress_416640())
 	game := (*server.Settings2)(gameSettingsRecordPointer_416590(0))
 	if WOLServerRecordReady_43AF30() == 0 || SoloQuestSelectionWord_4D6F30() != 0 {
@@ -47,8 +44,8 @@ func serverDiscoveryInfo554040(token uint32) *discover.MsgServerInfo {
 
 func newServerDiscoveryInfo554040(settings *server.Settings, game *server.Settings2,
 	players, maxPlayers byte, name, mapName string, flags uint32, stage uint16, video byte, token uint32,
-) *discover.MsgServerInfo {
-	msg := &discover.MsgServerInfo{
+) *wire.MsgServerInfo {
+	msg := &wire.MsgServerInfo{
 		PlayersCur: players,
 		PlayersMax: maxPlayers,
 		MapName:    mapName,
@@ -58,38 +55,21 @@ func newServerDiscoveryInfo554040(settings *server.Settings, game *server.Settin
 		Token:      token,
 		ServerName: name,
 	}
-	msg.Unk2[0] = settings.ExperienceLimits & 15
-	msg.Unk2[1] = settings.ExperienceLimits >> 4
-	// The map name starts where the fourth weapon byte would land.
-	copy(msg.Unk2[2:], game.AllowedWeaponMask[:3])
-	msg.Unk19[0] = byte(settings.AccessFlags & server.ServerClosed)
-	binary.LittleEndian.PutUint32(msg.Unk19[3:], settings.ProtocolVersion)
-	binary.LittleEndian.PutUint16(msg.Unk27[:], uint16(flags>>16))
-	binary.LittleEndian.PutUint32(msg.Unk29[:], game.AllowedArmorMask)
-	copy(msg.Unk29[4:6], settings.RestrictedPingMin[:])
-	copy(msg.Unk29[6:8], settings.RestrictedPingMax[:])
-	binary.LittleEndian.PutUint32(msg.Unk37[:], settings.PackedMapPosition)
-	for i, spells := range game.AllowedSpellMask.Words {
-		binary.LittleEndian.PutUint32(msg.Unk45[4*i:], spells)
+	rules := discover.ServerInfoRules{
+		ExperienceLimits:  settings.ExperienceLimits,
+		AllowedWeapons:    game.AllowedWeaponMask,
+		ClosedStatus:      byte(settings.AccessFlags & server.ServerClosed),
+		ProtocolVersion:   settings.ProtocolVersion,
+		HighGameFlags:     uint16(flags >> 16),
+		AllowedArmor:      game.AllowedArmorMask,
+		RestrictedPingMin: settings.RestrictedPingMin,
+		RestrictedPingMax: settings.RestrictedPingMax,
+		PackedMapPosition: settings.PackedMapPosition,
+		AllowedSpells:     game.AllowedSpellMask.Words,
+		QuestStage:        stage,
 	}
-	binary.LittleEndian.PutUint16(msg.Unk65[:], stage)
+	rules.SetWireFields_554040(msg)
 	return msg
-}
-
-func encodeServerDiscovery554040(dst []byte, info *discover.MsgServerInfo) int {
-	if info == nil || len(dst) < serverDiscoveryHeaderSize+info.EncodeSize() {
-		return 0
-	}
-	length, err := info.Encode(dst[serverDiscoveryHeaderSize:])
-	if err != nil {
-		return 0
-	}
-	// The original also used the ninth map byte when the name filled the field.
-	copy(dst[serverDiscoveryMapOffset:serverDiscoveryMapOffset+serverDiscoveryMapSize], info.MapName)
-	dst[0] = 0
-	dst[1] = 0
-	dst[2] = byte(netmsg.MSG_SERVER_INFO)
-	return serverDiscoveryHeaderSize + length
 }
 
 func MakeServerDiscoveryResponse_554040(request, response []byte) int {
@@ -97,7 +77,7 @@ func MakeServerDiscoveryResponse_554040(request, response []byte) int {
 		return 0
 	}
 	token := binary.LittleEndian.Uint32(request[serverDiscoveryTokenOffset:])
-	return encodeServerDiscovery554040(response, serverDiscoveryInfo554040(token))
+	return discover.EncodeServerInfo_554040(response, serverDiscoveryInfo554040(token))
 }
 
 // MinimumRemotePlayerLatency_554290 selects the smallest positive remote latency.

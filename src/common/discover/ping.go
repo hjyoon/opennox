@@ -248,24 +248,19 @@ func decodeGameInfo(buf []byte) *discover.MsgServerInfo {
 func convGameInfo(addr netip.AddrPort, m *discover.MsgServerInfo, buf []byte) *Server {
 	name := m.ServerName
 	mname := m.MapName
-	status := buf[20] | buf[21]
+	filter, protocol := readServerFilter_437703(m, buf)
 	access := lobby.AccessOpen
-	if status&0x10 != 0 {
+	if filter.Status&0x10 != 0 {
 		access = lobby.AccessClosed
-	} else if status&0x20 != 0 {
+	} else if filter.Status&0x20 != 0 {
 		access = lobby.AccessPassword
 	}
 	flags := noxflags.GameFlag(m.Flags)
 	var q *lobby.QuestInfo
 	if flags.Has(noxflags.GameModeQuest) {
-		q = &lobby.QuestInfo{Stage: int(binary.LittleEndian.Uint16(buf[68:]))}
+		q = &lobby.QuestInfo{Stage: int(binary.LittleEndian.Uint16(buf[serverInfoQuestStageOffset:]))}
 	}
-	protocol := binary.LittleEndian.Uint32(m.Unk19[3:7]) // datagram bytes 24..27
-	filter := &ServerFilterInfo{Status: status, Resolution: m.Status1, Flags: m.Flags, MapName: mname, Spells: m.Unk45}
-	// GAME.EXE 437703 copies all four bytes, including the first map-name byte.
-	copy(filter.Weapons[:], buf[7:11])
-	copy(filter.Armor[:], m.Unk29[:4])
-	return &Server{IP: addr.Addr(), ProtocolVersion: &protocol, FilterInfo: filter, Game: lobby.Game{
+	return &Server{IP: addr.Addr(), ProtocolVersion: &protocol, FilterInfo: &filter, Game: lobby.Game{
 		Name:    name,
 		Address: addr.Addr().String(),
 		Port:    int(addr.Port()),
@@ -275,8 +270,8 @@ func convGameInfo(addr netip.AddrPort, m *discover.MsgServerInfo, buf []byte) *S
 		Vers:    "", // The UDP protocol version is not a product version string.
 		Res:     lobby.Resolution{},
 		Players: lobby.PlayersInfo{
-			Cur: int(buf[3]),
-			Max: int(buf[4]),
+			Cur: int(buf[serverInfoCurrentPlayersOffset]),
+			Max: int(buf[serverInfoMaxPlayersOffset]),
 		},
 		Quest: q,
 	}}

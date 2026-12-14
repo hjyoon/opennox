@@ -10,6 +10,8 @@ import "C"
 import (
 	"encoding/binary"
 	"unsafe"
+
+	"github.com/opennox/opennox/v1/common/discover"
 )
 
 //export nox_server_makeServerInfoPacket_554040
@@ -22,8 +24,8 @@ func nox_server_makeServerInfoPacket_554040(src *C.nox_cgo_const_char, size C.in
 	if info == nil {
 		return 0
 	}
-	output := unsafe.Slice((*byte)(unsafe.Pointer(dst)), serverDiscoveryHeaderSize+info.EncodeSize())
-	return C.uint(encodeServerDiscovery554040(output, info))
+	output := unsafe.Slice((*byte)(unsafe.Pointer(dst)), discover.ServerInfoHeaderSize+info.EncodeSize())
+	return C.uint(discover.EncodeServerInfo_554040(output, info))
 }
 
 //export sub_554290

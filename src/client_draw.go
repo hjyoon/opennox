@@ -207,7 +207,7 @@ func (c *Client) drawClientScene_436100() {
 func expireRoundEndDisplay_43638E() {
 	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		roundEndElapsedMillis := platformTicks() - memmap.Uint64(0x5D4594, legacy.RoundEndDisplayStartTicksOffset_69A918)
-		if roundEndElapsedMillis > 10_000 && !noxflags.HasGame(noxflags.GameHost) {
+		if roundEndElapsedMillis > roundEndDelayMillis && !noxflags.HasGame(noxflags.GameHost) {
 			noxflags.UnsetGame(noxflags.GameRoundEnded)
 		}
 	}

@@ -761,6 +761,18 @@ func reportShopGold4D8870(update *PlayerUpdateData, owner *Object, report func(*
 	}
 }
 
+// shopPurchaseItem_510258 chooses the stock item or a Quest-persistent
+// copy. GAME.EXE PE32 offsets 0x110258 (single) and 0x1107AC (quantity).
+func (runtime *ShopBuyRuntime5100C0) shopPurchaseItem_510258(stock *Object) (*Object, bool) {
+	if runtime.QuestPersistent == nil || !runtime.QuestPersistent(stock) {
+		return stock, false
+	}
+	if runtime.ClonePersistent == nil {
+		return nil, true
+	}
+	return runtime.ClonePersistent(stock), true
+}
+
 // BuyShopItemNative5100C0 restores the single-item purchase path from
 // GAME.EXE 005100C0, including Quest-persistent gem/Ankh cloning and the
 // original food, extra-life, and Force-of-Nature inventory limits. Every
@@ -795,16 +807,9 @@ func (s *Server) BuyShopItemNative5100C0(
 		return result
 	}
 
-	purchased := item
-	persistent := runtime.QuestPersistent != nil && runtime.QuestPersistent(item)
-	if persistent {
-		if runtime.ClonePersistent == nil {
-			return ShopBuyUnsupported5100C0
-		}
-		purchased = runtime.ClonePersistent(item)
-		if purchased == nil {
-			return ShopBuyUnsupported5100C0
-		}
+	purchased, persistent := runtime.shopPurchaseItem_510258(item)
+	if purchased == nil {
+		return ShopBuyUnsupported5100C0
 	}
 	if purchased.Class().HasAny(object.ClassFood|object.ClassInfoBook) || purchased.Pickup.Ptr == nil {
 		if runtime.PutInventory == nil {
@@ -902,16 +907,9 @@ func (s *Server) BuyShopItemsByType510640(
 			return purchasedCount, word
 		}
 
-		purchased := item
-		persistent := runtime.QuestPersistent != nil && runtime.QuestPersistent(item)
-		if persistent {
-			if runtime.ClonePersistent == nil {
-				return purchasedCount, 0
-			}
-			purchased = runtime.ClonePersistent(item)
-			if purchased == nil {
-				return purchasedCount, 0
-			}
+		purchased, persistent := runtime.shopPurchaseItem_510258(item)
+		if purchased == nil {
+			return purchasedCount, 0
 		}
 		if purchased.Pickup.Ptr != nil {
 			if runtime.CallPickup == nil {
@@ -1299,6 +1297,17 @@ func (s *Server) RepairShopItem510AE0(
 		return ShopRepairUnsupported5108D0, 0
 	}
 	subtractShopGold4FA5D0(playerUnit, cost, runtime.ProtectGold)
+	runtime.restoreShopItemCondition_510B44(item, update)
+	reportShopGold4D8870(update, playerUnit, runtime.ReportGold)
+	if runtime.PlayRepairSound != nil {
+		return ShopRepairComplete5108D0, runtime.PlayRepairSound(playerUnit)
+	}
+	return ShopRepairComplete5108D0, 0
+}
+
+// GAME.EXE 00510B44, PE32 file offset 0x110B44. Restore durability and
+// recharge eligible wands at this point in the paid repair.
+func (runtime *ShopRepairRuntime5108D0) restoreShopItemCondition_510B44(item *Object, update *PlayerUpdateData) {
 	if health := item.HealthData; health != nil {
 		runtime.SetHealth(item, health.Max)
 		if runtime.ReportHealth != nil && update.Player != nil {
@@ -1310,11 +1319,6 @@ func (s *Server) RepairShopItem510AE0(
 			runtime.ReportCharges(update.Player, item, wand.Charge, wand.MaxCharge)
 		}
 	}
-	reportShopGold4D8870(update, playerUnit, runtime.ReportGold)
-	if runtime.PlayRepairSound != nil {
-		return ShopRepairComplete5108D0, runtime.PlayRepairSound(playerUnit)
-	}
-	return ShopRepairComplete5108D0, 0
 }
 
 func (s *Server) shopItemBuyCost50E3D0(session *TradeSession, item *Object) (uint32, bool) {

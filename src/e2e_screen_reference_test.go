@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"image"
+	"image/color"
 	"os"
 	"path/filepath"
 	"testing"
@@ -26,12 +27,13 @@ func TestE2EScreenReferenceMatchesLoadedText(t *testing.T) {
 	}
 	path := filepath.Join(t.TempDir(), "strings.json")
 	for _, test := range []struct {
-		text string
-		want string
+		text         string
+		want         string
+		unrecognized bool
 	}{
-		{"Intro", "English frame hash"},
-		{"소개", "Korean frame hash"},
-		{"Introduction", ""},
+		{"Intro", "English frame hash", false},
+		{"소개", "Korean frame hash", false},
+		{"Introduction", "", true},
 	} {
 		if err := os.WriteFile(path, []byte(fmt.Sprintf(
 			`{"lang":8,"entries":[{"id":"Briefing:Title","vals":[{"str":%q}]}]}`, test.text)), 0600); err != nil {
@@ -41,12 +43,22 @@ func TestE2EScreenReferenceMatchesLoadedText(t *testing.T) {
 		if err := strings.ReadJSON(path); err != nil {
 			t.Fatal(err)
 		}
-		if got := references.expectedFrame("opening", strings); got != test.want {
-			t.Errorf("reference for %q = %q, want %q", test.text, got, test.want)
+		if got, err := references.expectedFrame("opening", strings); got != test.want || (err != nil) != test.unrecognized {
+			t.Errorf("reference for %q = %q, %v, want %q with unrecognized=%t", test.text, got, err, test.want, test.unrecognized)
 		}
-		if got := references.expectedFrame("other frame", strings); got != "" {
-			t.Errorf("unlisted frame uses reference %q", got)
+		if got, err := references.expectedFrame("other frame", strings); got != "" || err != nil {
+			t.Errorf("unlisted frame = %q, %v", got, err)
 		}
+	}
+}
+
+func TestE2EScreenDigestUsesOnlyVisibleRows(t *testing.T) {
+	parent := image.NewNRGBA(image.Rect(0, 0, 4, 4))
+	sub := parent.SubImage(image.Rect(1, 1, 3, 3)).(*image.NRGBA)
+	want := e2eScreenDigest(image.NewNRGBA(image.Rect(0, 0, 2, 2)))
+	parent.SetNRGBA(3, 1, color.NRGBA{R: 1, A: 255})
+	if got := e2eScreenDigest(sub); got != want {
+		t.Errorf("crop digest = %x, want %x", got, want)
 	}
 }
 

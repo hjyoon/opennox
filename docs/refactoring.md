@@ -49,6 +49,12 @@ Shared Go fixtures and Go regression checks can run in both builds. Use the
 prepared runner with `CGO_ENABLED=1` when checking the C entry points against
 the original game.
 
+For a scene with text-specific screen references, the headless test requires
+a reference whose text digest matches the loaded game data. A mismatch
+preserves the captured PNG. Pixel mismatches report the map, simulation frame,
+canvas size, language and English font selection for comparing equivalent
+captures.
+
 ## Native fault comparisons on macOS
 
 The ARM64 fault verifier reads both the Mach-O symbol table and the Go function

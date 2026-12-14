@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"fmt"
 	"image"
 
 	"github.com/opennox/libs/strman"
@@ -17,28 +18,26 @@ type e2eScreenReference struct {
 
 type e2eScreenReferences []*e2eScreenReference
 
-func (refs e2eScreenReferences) expectedFrame(name string, strings *strman.StringManager) string {
+func (refs e2eScreenReferences) expectedFrame(name string, messages *strman.StringManager) (string, error) {
+	hasReference := false
 	for _, ref := range refs {
-		if digest := ref.expectedFrame(name, strings); digest != "" {
-			return digest
+		if ref == nil || ref.Frames[name] == "" {
+			continue
+		}
+		hasReference = true
+		entry, ok := messages.Get(ref.TextID)
+		if !ok || len(entry.Vals) != 1 {
+			continue
+		}
+		digest := sha256.Sum256([]byte(entry.Vals[0].Str))
+		if hex.EncodeToString(digest[:]) == ref.TextSHA256 {
+			return ref.Frames[name], nil
 		}
 	}
-	return ""
-}
-
-func (r *e2eScreenReference) expectedFrame(name string, strings *strman.StringManager) string {
-	if r == nil || r.Frames[name] == "" {
-		return ""
+	if hasReference {
+		return "", fmt.Errorf("screen %q has no reference for the loaded game text (language %d)", name, messages.Lang())
 	}
-	entry, ok := strings.Get(r.TextID)
-	if !ok || len(entry.Vals) != 1 {
-		return ""
-	}
-	digest := sha256.Sum256([]byte(entry.Vals[0].Str))
-	if hex.EncodeToString(digest[:]) == r.TextSHA256 {
-		return r.Frames[name]
-	}
-	return ""
+	return "", nil
 }
 
 func e2eScreenDigest(frame *image.NRGBA) string {
@@ -47,6 +46,10 @@ func e2eScreenDigest(frame *image.NRGBA) string {
 	binary.LittleEndian.PutUint32(dimensions[4:], uint32(frame.Rect.Dy()))
 	digest := sha256.New()
 	digest.Write(dimensions[:])
-	digest.Write(frame.Pix)
+	rowWidth := frame.Rect.Dx() * 4
+	for y := range frame.Rect.Dy() {
+		start := y * frame.Stride
+		digest.Write(frame.Pix[start : start+rowWidth])
+	}
 	return hex.EncodeToString(digest.Sum(nil))
 }

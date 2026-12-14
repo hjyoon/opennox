@@ -9428,12 +9428,22 @@ func (sc *e2eScenario) Screen(name string) {
 				e2eLog.Println(err)
 			}
 		}
-		if want := sc.screenReferences.expectedFrame(name, noxServer.Strings()); want != "" {
+		want, err := sc.screenReferences.expectedFrame(name, noxServer.Strings())
+		if err != nil {
+			if writeErr := os.WriteFile(gotName, ibuf.Bytes(), 0644); writeErr != nil {
+				panic(writeErr)
+			}
+			e2eError(fmt.Errorf("%w (%s)", err, gotName))
+			return
+		}
+		if want != "" {
 			if got := e2eScreenDigest(img); got != want {
 				if err := os.WriteFile(gotName, ibuf.Bytes(), 0644); err != nil {
 					panic(err)
 				}
-				e2eError(fmt.Errorf("screen %q pixel SHA-256 %s differs from reference %s (%s)", name, got, want, gotName))
+				e2eError(fmt.Errorf("screen %q pixel SHA-256 %s differs from reference %s (map %q, frame %d, size %v, language %d, original English font %t, %s)",
+					name, got, want, legacy.CurrentMapFilename_409B30(), noxServer.Frame(), img.Rect.Size(),
+					noxServer.Strings().Lang(), noxClient.language.originalEnglishFontLoaded, gotName))
 				return
 			}
 			e2eLog.Printf("SCREEN MATCH: %s", name)
@@ -9443,6 +9453,13 @@ func (sc *e2eScenario) Screen(name string) {
 			exp, err := png.Decode(bytes.NewReader(data))
 			if err != nil {
 				panic(err)
+			}
+			if exp.Bounds().Size() != img.Bounds().Size() {
+				if err := os.WriteFile(gotName, ibuf.Bytes(), 0644); err != nil {
+					panic(err)
+				}
+				e2eError(fmt.Errorf("screen %q size %v differs from %v in %s (%s)", name, img.Bounds().Size(), exp.Bounds().Size(), fname+".png", gotName))
+				return
 			}
 			var edata []byte
 			switch exp := exp.(type) {

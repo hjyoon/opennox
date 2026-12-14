@@ -398,144 +398,156 @@ func mainloopStop() {
 	mainloopStopError = true
 }
 
-func (c *Client) mainloop_43E290(exitPath bool) {
+type clientLoopPhase uint8
+
+const (
+	clientLoopMenu clientLoopPhase = iota
+	clientLoopGame
+)
+
+func (c *Client) mainloop_43E290() {
 	if debugMainloop {
 		log.Printf("mainloop_43E290 (%s)\n", caller(1))
 		defer func() {
 			log.Printf("mainloop_43E290 exit (%s -> %s)\n", caller(1), caller(2))
 		}()
 	}
+	phase := clientLoopMenu
+	timing := c.beginClientLoopPhase()
+	for mainloopContinue && !mainloopStopError {
+		if c.runClientFrame(timing) {
+			continue
+		}
+		if timing != nil {
+			timing.reset()
+		}
+
+		if phase == clientLoopGame {
+			if debugMainloop {
+				log.Println("MAINLOOP_EXIT")
+			}
+			if err := mainloopReset(); err != nil {
+				log.Println("mainloopReset:", err)
+				continue
+			}
+			if c.prepareClientMenuLoop() {
+				phase = clientLoopMenu
+				timing = c.beginClientLoopPhase()
+			}
+			continue
+		}
+
+		if !menuOrHostLoopEnabled_59DC10 || mainloopStopError {
+			cleanup()
+			nox_exit(0)
+		}
+		again, err := mainloopConnectOrHost()
+		if err != nil {
+			log.Println(err)
+			if again && c.prepareClientMenuLoop() {
+				timing = c.beginClientLoopPhase()
+			}
+			continue
+		}
+		if again {
+			phase = clientLoopGame
+			timing = c.beginClientLoopPhase()
+		}
+	}
+}
+
+func (c *Client) beginClientLoopPhase() *frameTiming {
 	mainloopStopError = false
 	mainloopContinue = true
 	menuOrHostLoopEnabled_59DC10 = true
-	c.hostFramePacing = localHostFramePacing{}
-	c.joinedFrameDeadline = 0
-	c.joinedDrawStarted = 0
-	c.joinedDrawDeadline = time.Time{}
-	c.joinedPresentation = joinedPresentationPacing{}
+	c.resetClientFramePacing()
 	c.pendingGameVideoMode = image.Point{}
 	timing := c.frameTiming
 	if timing != nil {
 		timing.reset()
 	}
 	c.srv.mainloopInit()
-
-	// XXX
 	c.mapsend.setDownloadInProgress_4AB560(false)
+	return timing
+}
 
-mainloop:
-	for mainloopContinue && !mainloopStopError {
-		var serverStarted time.Time
-		if timing != nil {
-			timing.current = frameTimingStages{started: time.Now()}
-		}
-		// Paced play already services loop hooks and UDP between frames.
-		readyOnly := c.usesLocalHostPacing() || c.usesJoinedFramePacing() && c.canAdvanceJoinedFrame()
-		c.srv.mainloopPre(readyOnly)
+func (c *Client) resetClientFramePacing() {
+	c.hostFramePacing = localHostFramePacing{}
+	c.joinedFrameDeadline = 0
+	c.joinedDrawStarted = 0
+	c.joinedDrawDeadline = time.Time{}
+	c.joinedPresentation = joinedPresentationPacing{}
+}
 
-		if c.mapsend.Downloading() {
-			if timing != nil {
-				timing.reset()
-			}
-			c.hostFramePacing = localHostFramePacing{}
-			c.joinedFrameDeadline = 0
-			c.joinedDrawStarted = 0
-			c.joinedDrawDeadline = time.Time{}
-			c.joinedPresentation = joinedPresentationPacing{}
-			if done, err := c.pollMapDownload_4AB609(false); !done {
-				continue mainloop
-			} else if err != nil {
-				log.Println(err)
-				// map error
-				mainloopContinue = false
-				menuOrHostLoopEnabled_59DC10 = false
-				if debugMainloop {
-					log.Println("mapDownloadLoop exit")
-				}
-				goto MAINLOOP_EXIT
-			}
-		} else {
-			if err := c.changeClientMap_43DEB0(); err != nil {
-				if err != ErrMapDownload {
-					gameLog.Println("change game map:", err)
-				}
-				// XXX
-				if c.mapsend.Downloading() {
-					continue mainloop
-				}
-				mainloopContinue = false
-				menuOrHostLoopEnabled_59DC10 = false
-				if debugMainloop {
-					log.Println("nox_xxx_gameChangeMap_43DEB0 exit")
-				}
-				goto MAINLOOP_EXIT
-			}
-		}
-		c.prepareFrameLimit()
-		c.processInput()
-		if err := c.applyPendingGameVideoMode(); err != nil {
-			videoLog.Printf("cannot restore game resolution: %v", err)
-			mainloopStopError = true
-			goto MAINLOOP_EXIT
-		}
-		c.switchInitialGameplayState_413800()
+// runClientFrame advances the current phase. GAME.EXE validates the announced
+// map at PE32 file offset 0x03E2D3 before processing the frame input.
+func (c *Client) runClientFrame(timing *frameTiming) bool {
+	if timing != nil {
+		timing.current = frameTimingStages{started: time.Now()}
+	}
+	// Paced play already services loop hooks and UDP between frames.
+	readyOnly := c.usesLocalHostPacing() || c.usesJoinedFramePacing() && c.canAdvanceJoinedFrame()
+	c.srv.mainloopPre(readyOnly)
 
-		if timing != nil {
-			if c.frameTimingActive() {
-				serverStarted = time.Now()
-			} else {
-				timing.reset()
-			}
-		}
-		if !c.srv.Update() {
-			goto MAINLOOP_EXIT
-		}
-		if !serverStarted.IsZero() {
-			timing.current.serverUpdate = time.Since(serverStarted)
-		}
-		if !c.Update() {
-			goto MAINLOOP_EXIT
-		}
-
-		c.mainloopFrameLimit()
-		if mainloopContinue && !mainloopStopError {
-			// unwind the stack and continue the mainloop
-			continue mainloop
-		}
-	MAINLOOP_EXIT:
+	if c.mapsend.Downloading() {
 		if timing != nil {
 			timing.reset()
 		}
-		if !exitPath {
-			if !menuOrHostLoopEnabled_59DC10 || mainloopStopError {
-				cleanup()
-				nox_exit(0)
+		c.resetClientFramePacing()
+		if done, err := c.pollMapDownload_4AB609(false); !done {
+			return true
+		} else if err != nil {
+			log.Println(err)
+			mainloopContinue = false
+			menuOrHostLoopEnabled_59DC10 = false
+			if debugMainloop {
+				log.Println("mapDownloadLoop exit")
 			}
-			// repeat
-			again, err := mainloopConnectOrHost()
-			if err != nil {
-				log.Println(err)
-				if again {
-					c.cmainLoop()
-				}
-				continue mainloop
-			}
-			if again {
-				c.mainloop_43E290(true)
-			}
-			continue mainloop
+			return false
 		}
+	} else if err := c.changeClientMap_43DEB0(); err != nil {
+		if err != ErrMapDownload {
+			gameLog.Println("change game map:", err)
+		}
+		if c.mapsend.Downloading() {
+			return true
+		}
+		mainloopContinue = false
+		menuOrHostLoopEnabled_59DC10 = false
 		if debugMainloop {
-			log.Println("MAINLOOP_EXIT")
+			log.Println("nox_xxx_gameChangeMap_43DEB0 exit")
 		}
-		if err := mainloopReset(); err != nil {
-			log.Println("mainloopReset:", err)
-			continue mainloop
-		}
-		// repeat
-		c.cmainLoop()
-		continue mainloop
+		return false
 	}
+	c.prepareFrameLimit()
+	c.processInput()
+	if err := c.applyPendingGameVideoMode(); err != nil {
+		videoLog.Printf("cannot restore game resolution: %v", err)
+		mainloopStopError = true
+		return false
+	}
+	c.switchInitialGameplayState_413800()
+
+	var serverStarted time.Time
+	if timing != nil {
+		if c.frameTimingActive() {
+			serverStarted = time.Now()
+		} else {
+			timing.reset()
+		}
+	}
+	if !c.srv.Update() {
+		return false
+	}
+	if !serverStarted.IsZero() {
+		timing.current.serverUpdate = time.Since(serverStarted)
+	}
+	if !c.Update() {
+		return false
+	}
+
+	c.mainloopFrameLimit()
+	return mainloopContinue && !mainloopStopError
 }
 
 func (s *Server) mainloopInit() {
@@ -759,21 +771,25 @@ func (c *Client) cmainLoop() {
 			log.Printf("cmainLoop exit (%s -> %s)\n", caller(1), caller(2))
 		}()
 	}
+	if c.prepareClientMenuLoop() {
+		c.mainloop_43E290()
+	}
+}
+
+func (c *Client) prepareClientMenuLoop() bool {
 	serviceAudioDuringBlockingWork_43F140(300)
-	if !isDedicatedServer {
-		if !noxClient.initializeClientPresentation_43C060() {
-			return
-		}
+	if !isDedicatedServer && !c.initializeClientPresentation_43C060() {
+		return false
 	}
 	if !beginClientMenuWait_43BFE0() {
-		return
+		return false
 	}
 	if scriptMusicScopePushed {
 		legacy.PopScriptMusicScope_43DBA0()
 		scriptMusicScopePushed = false
 	}
 	serviceDigitalAudio_43F1A0()
-	c.mainloop_43E290(false)
+	return true
 }
 
 // GAME.EXE 00435B52 copies the WOL team name into the client acceptance payload.

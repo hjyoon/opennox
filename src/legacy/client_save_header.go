@@ -16,7 +16,7 @@ const (
 	savePreviewFileNameDefaultOffset_655304 = 527728 // GAME.EXE 0x41A006 reads the default first byte of the file name.
 )
 const (
-	clientSaveSectionCount              = 3
+	clientSaveSectionCount              = len(clientSaveSections)
 	clientSaveSectionTableOffset_594A80 = 55936 // GAME.EXE 0x41A505 starts the table here.
 	clientSaveSectionDescriptorSize     = 12    // PE32 label +0, section ID +4, transfer function +8.
 	clientSaveInfoSectionID             = 1

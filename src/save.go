@@ -1,10 +1,8 @@
 package opennox
 
 import (
-	"encoding/binary"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -663,37 +661,6 @@ func markQuestDisconnectAfterSave_4D7960(playerIndex int) {
 	*memmap.PtrUint32(0x5D4594, legacy.QuestDisconnectAfterSaveOffset_7504E0) |= 1 << playerIndex
 }
 
-var serverSaveSections = []struct {
-	name      string
-	sectionID int
-	transfer  func(cf *cryptfile.CryptFile, u *server.Object, pinfo *server.PlayerInfo) error
-}{
-	{"Attrib Data", 2, legacy.TransferSaveAttributes_41A590},
-	{"Status Data", 3, legacy.TransferSaveStatus_41AA30},
-	{"Inventory Data", 4, legacy.TransferSaveInventory_41AC30},
-	{"FieldGuide Data", 8, legacy.TransferSaveCreatureGuide_41B420},
-	{"Spellbook Data", 5, legacy.TransferSaveSpellbook_41B660},
-	{"Enchantment Data", 6, legacy.TransferSaveEnchantments_41B9C0},
-	{"Journal Data", 9, legacy.TransferSaveJournal_41BEC0},
-	{"Game Data", 10, legacy.TransferSaveGameData_41C080},
-	{"PAD_DATA", 11, func(cf *cryptfile.CryptFile, _ *server.Object, _ *server.PlayerInfo) error {
-		if cf.ReadWriteAlign() == 0 {
-			return errors.New("alignment failed")
-		}
-		return nil
-	}},
-}
-
-var clientSaveSections = []struct {
-	name      string
-	sectionID int
-	transfer  func(cf *cryptfile.CryptFile) error
-}{
-	{"GUI Data", 7, legacy.TransferSaveQuickbar_41C280},
-	{"File Info Data", 1, legacy.TransferSaveFileInfo_41C3B0},
-	{"Music Data", 12, legacy.SaveMusicSection_41C780},
-}
-
 func serverPlayerSaveBufferSize_41CC50(path string) int64 {
 	f, err := binfile.BinfileOpen(path, binfile.ReadOnly)
 	if err != nil {
@@ -705,36 +672,7 @@ func serverPlayerSaveBufferSize_41CC50(path string) int64 {
 		networkLogPrintf("computeServerPlayerDataBufferSize: Can't key file '%s': %v\n", path, err)
 		return 0
 	}
-	wireSize := int64(0)
-	var word [4]byte
-	for {
-		_, err := io.ReadFull(f, word[:4])
-		if err != nil {
-			break
-		}
-		sectionID := int(binary.LittleEndian.Uint32(word[:4]))
-		if sectionID == 0 {
-			wireSize += 4
-			break
-		}
-		lengthStart, _ := f.Seek(0, io.SeekCurrent)
-
-		_, err = f.ReadAligned(word[:4])
-		if err != nil {
-			break
-		}
-		sectionSize := int64(binary.LittleEndian.Uint32(word[:4]))
-		payloadStart, _ := f.Seek(0, io.SeekCurrent)
-		headerSize := payloadStart - lengthStart
-		for _, sec := range serverSaveSections {
-			if sectionID == sec.sectionID {
-				wireSize += sectionSize + headerSize + 4
-				break
-			}
-		}
-		f.FileSeek(sectionSize, io.SeekCurrent)
-	}
-	return wireSize
+	return legacy.CountServerPlayerSaveWireBytes_41CC9F(f)
 }
 
 // savePlayerServerData_41A140 validates the player before creating the save.
@@ -758,15 +696,9 @@ func savePlayerServerData_41A140(path string, playerIndex ntype.PlayerInd) bool 
 	}
 	defer cf.Close() // GAME.EXE 0041A1F7 closes the file before returning success.
 
-	for _, section := range serverSaveSections {
-		cf.WriteU32(uint32(section.sectionID))
-		cf.SectionStart()
-		err := section.transfer(cf, unit, info)
-		cf.SectionEnd()
-		if err != nil {
-			networkLogPrintf("SavePlayerData: Error saving player data '%s': %v\n", section.name, err)
-			return false
-		}
+	if section, err := legacy.WriteServerPlayerSaveSections_41A1BE(cf, unit, info); err != nil {
+		networkLogPrintf("SavePlayerData: Error saving player data '%s': %v\n", section, err)
+		return false
 	}
 	return true
 }
@@ -785,15 +717,9 @@ func savePlayerClientData_41A230(path string) bool {
 		legacy.FinishBookRewardAnimation_45D870()
 	}
 
-	for _, section := range clientSaveSections {
-		cf.WriteU32(uint32(section.sectionID))
-		cf.SectionStart()
-		err := section.transfer(cf)
-		cf.SectionEnd()
-		if err != nil {
-			networkLogPrintf("SavePlayerDataClient: Error saving player data '%s': %v\n", section.name, err)
-			return false
-		}
+	if section, err := legacy.AppendClientPlayerSaveSections_41A286(cf); err != nil {
+		networkLogPrintf("SavePlayerDataClient: Error saving player data '%s': %v\n", section, err)
+		return false
 	}
 	cf.WriteU32(0) // GAME.EXE 0041A2C1 writes the section terminator.
 	return true

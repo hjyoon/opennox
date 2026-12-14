@@ -20,53 +20,20 @@ const (
 	playerSaveManaOffset_6552E8   = 527700 // GAME.EXE 0x41A367 stores mana used by the restore pass.
 )
 
-type serverPlayerSaveReader func(*cryptfile.CryptFile, *server.Object, *server.PlayerInfo) error
-
-var serverPlayerSaveReaders = map[uint32]serverPlayerSaveReader{
-	2: playerAttribReadRuntime41A590,
-	3: func(cf *cryptfile.CryptFile, unit *server.Object, _ *server.PlayerInfo) error {
-		return playerStatusReadRuntime41AA30(cf, unit)
-	},
-	4: func(cf *cryptfile.CryptFile, unit *server.Object, _ *server.PlayerInfo) error {
-		return playerInventoryReadRuntime41AC30(cf, unit)
-	},
-	5: func(cf *cryptfile.CryptFile, unit *server.Object, _ *server.PlayerInfo) error {
-		return playerSpellbookReadRuntime41B660(cf, unit)
-	},
-	6: func(cf *cryptfile.CryptFile, unit *server.Object, _ *server.PlayerInfo) error {
-		return playerEnchantmentReadRuntime41B9C0(cf, unit)
-	},
-	8: func(cf *cryptfile.CryptFile, unit *server.Object, _ *server.PlayerInfo) error {
-		return playerFieldbookReadRuntime41B420(cf, unit)
-	},
-	9: func(cf *cryptfile.CryptFile, unit *server.Object, _ *server.PlayerInfo) error {
-		return playerJournalReadRuntime41BEC0(cf, unit)
-	},
-	0x0a: func(cf *cryptfile.CryptFile, unit *server.Object, _ *server.PlayerInfo) error {
-		return playerGameReadRuntime41C080(cf, unit)
-	},
-	0x0b: func(cf *cryptfile.CryptFile, _ *server.Object, _ *server.PlayerInfo) error {
-		if cf.ReadWriteAlign() == 0 {
-			return io.ErrUnexpectedEOF
-		}
-		return nil
-	},
-}
-
 func readServerPlayerSave(cf *cryptfile.CryptFile, unit *server.Object, info *server.PlayerInfo) error {
 	for {
 		id, size, err := readSaveSectionHeader(cf)
 		if err != nil || id == 0 {
 			return err
 		}
-		reader, known := serverPlayerSaveReaders[id]
-		if !known {
+		section := findServerSaveSection(id)
+		if section == nil {
 			if err := cf.Seek(size, io.SeekCurrent); err != nil {
 				return err
 			}
 			continue
 		}
-		if err := reader(cf, unit, info); err != nil {
+		if err := section.read(cf, unit, info); err != nil {
 			return fmt.Errorf("read player save section %d", id)
 		}
 	}
@@ -115,6 +82,64 @@ func loadServerPlayerSave(path string, index int32) error {
 	return nil
 }
 
+type playerSaveWireHeader struct {
+	id           uint32
+	payloadBytes uint32
+	lengthStart  int64
+	payloadStart int64
+}
+
+// Both wire paths read the ID from the stream, then align to the next cipher
+// block for the section length. The 0041CC50 size pass uses positions on a
+// best-effort basis. The copy pass requires valid positions to slice the data.
+func readPlayerSaveWireHeader(f *binfile.Binfile, checkOffsets bool) (playerSaveWireHeader, error) {
+	var header playerSaveWireHeader
+	var word [4]byte
+	if _, err := io.ReadFull(f, word[:]); err != nil {
+		return header, err
+	}
+	header.id = binary.LittleEndian.Uint32(word[:])
+	if header.id == 0 {
+		return header, nil
+	}
+	start, err := f.Seek(0, io.SeekCurrent)
+	if err != nil && checkOffsets {
+		return header, err
+	}
+	if n, err := f.ReadAligned(word[:]); err != nil {
+		return header, err
+	} else if n != len(word) && checkOffsets {
+		return header, io.ErrUnexpectedEOF
+	}
+	end, err := f.Seek(0, io.SeekCurrent)
+	if err != nil && checkOffsets {
+		return header, err
+	}
+	header.lengthStart, header.payloadStart = start, end
+	header.payloadBytes = binary.LittleEndian.Uint32(word[:])
+	return header, nil
+}
+
+// CountServerPlayerSaveWireBytes_41CC9F measures the original server section
+// span after the file was opened and keyed. GAME.EXE PE32 file offset 0x1CC9F.
+func CountServerPlayerSaveWireBytes_41CC9F(f *binfile.Binfile) int64 {
+	var size int64
+	for {
+		header, err := readPlayerSaveWireHeader(f, false)
+		if err != nil {
+			return size
+		}
+		if header.id == 0 {
+			return size + 4
+		}
+		payloadBytes := int64(header.payloadBytes)
+		if findServerSaveSection(header.id) != nil {
+			size += 4 + header.payloadStart - header.lengthStart + payloadBytes
+		}
+		_ = f.FileSeek(payloadBytes, io.SeekCurrent)
+	}
+}
+
 func serverPlayerSaveWire(path string) ([]byte, error) {
 	f, err := binfile.BinfileOpen(path, binfile.ReadOnly)
 	if err != nil {
@@ -128,44 +153,31 @@ func serverPlayerSaveWire(path string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	var word [4]byte
 	var wire []byte
 	for {
-		if _, err := io.ReadFull(f, word[:]); err != nil {
+		header, err := readPlayerSaveWireHeader(f, true)
+		if err != nil {
 			return nil, err
 		}
-		id := binary.LittleEndian.Uint32(word[:])
-		if id == 0 {
+		if header.id == 0 {
 			return binary.LittleEndian.AppendUint32(wire, 0), nil
 		}
-		start, err := f.Seek(0, io.SeekCurrent)
-		if err != nil {
-			return nil, err
+		size := int64(int32(header.payloadBytes))
+		lengthHeaderBytes := header.payloadStart - header.lengthStart
+		if size < 0 || size > stat.Size()-header.payloadStart || lengthHeaderBytes < 4 {
+			return nil, fmt.Errorf("invalid player save section %d length %d", header.id, size)
 		}
-		if n, err := f.ReadAligned(word[:]); err != nil {
-			return nil, err
-		} else if n != len(word) {
-			return nil, io.ErrUnexpectedEOF
-		}
-		end, err := f.Seek(0, io.SeekCurrent)
-		if err != nil {
-			return nil, err
-		}
-		size := int64(int32(binary.LittleEndian.Uint32(word[:])))
-		if size < 0 || size > stat.Size()-end || end-start < 4 {
-			return nil, fmt.Errorf("invalid player save section %d length %d", id, size)
-		}
-		if _, keep := serverPlayerSaveReaders[id]; !keep {
+		if findServerSaveSection(header.id) == nil {
 			if err := f.FileSeek(size, io.SeekCurrent); err != nil {
 				return nil, err
 			}
 			continue
 		}
-		header, offset := int(end-start), len(wire)
-		wire = append(wire, make([]byte, header+4+int(size))...)
-		binary.LittleEndian.PutUint32(wire[offset:], id)
-		binary.LittleEndian.PutUint32(wire[offset+header-4:], uint32(size))
-		if _, err := io.ReadFull(f, wire[offset+header+4:]); err != nil {
+		lengthBytes, offset := int(lengthHeaderBytes), len(wire)
+		wire = append(wire, make([]byte, lengthBytes+4+int(size))...)
+		binary.LittleEndian.PutUint32(wire[offset:], header.id)
+		binary.LittleEndian.PutUint32(wire[offset+lengthBytes-4:], uint32(size))
+		if _, err := io.ReadFull(f, wire[offset+lengthBytes+4:]); err != nil {
 			return nil, err
 		}
 	}

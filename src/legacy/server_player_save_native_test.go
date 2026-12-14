@@ -7,6 +7,7 @@ import (
 
 	crypt "github.com/opennox/noxcrypt"
 
+	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 )
 
@@ -57,5 +58,16 @@ func TestServerPlayerSaveWirePreservesAlignedSections(t *testing.T) {
 	}
 	if !bytes.Equal(got, want[:]) {
 		t.Fatalf("legacy save transfer = %x, want %x", got, want)
+	}
+	f, err := binfile.BinfileOpen(path, binfile.ReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	if err := f.SetKey(crypt.SaveKey); err != nil {
+		t.Fatal(err)
+	}
+	if size := CountServerPlayerSaveWireBytes_41CC9F(f); size != int64(len(want)) {
+		t.Fatalf("server wire count = %d, want %d", size, len(want))
 	}
 }

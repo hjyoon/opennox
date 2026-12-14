@@ -71,7 +71,7 @@ func monsterRWActionPath529CE0(cf *cryptfile.CryptFile, path []types.Pointf) err
 	return nil
 }
 
-func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, refs *server.MonsterActionRefs, clampOnWrite bool) error {
+func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, refs *server.MonsterActionRefs) error {
 	ud := obj.UpdateDataMonster()
 	version, err := monsterRWU16(cf, monsterActionXferVersion529CE0)
 	if err != nil {
@@ -94,27 +94,24 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 		}
 	}
 
-	frame := obj.Server().Frame()
-	storedFrame, err := monsterRWU32(cf, frame)
+	storedFrame, err := monsterRWU32(cf, obj.Server().Frame())
 	if err != nil {
 		return fmt.Errorf("action frame: %w", err)
 	}
-	delta := int32(frame - storedFrame)
-	// The original C entry also clamps live deadlines after writing them.
-	clampDeadlines := cf.ReadOnly() || clampOnWrite
+	delta := int32(obj.Server().Frame() - storedFrame)
 	if _, err = monsterRWU32(cf, 0); err != nil {
 		return fmt.Errorf("action scratch: %w", err)
 	}
 	if err := monsterXferActionPathState529CE0(cf, obj, ud, delta); err != nil {
 		return err
 	}
-	if err := monsterXferActionMotionState529CE0(cf, ud, version, delta, clampDeadlines); err != nil {
+	if err := monsterXferActionMotionState529CE0(cf, ud, version, delta); err != nil {
 		return err
 	}
 	if err := monsterXferActionStack529CE0(cf, ud, refs, delta); err != nil {
 		return err
 	}
-	if err := monsterXferActionTargets529CE0(cf, ud, refs, delta, clampDeadlines); err != nil {
+	if err := monsterXferActionTargets529CE0(cf, ud, refs, delta); err != nil {
 		return err
 	}
 	if err := monsterXferActionDialog529CE0(cf, ud); err != nil {
@@ -123,7 +120,7 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 	if version < 4 {
 		return nil
 	}
-	return monsterXferActionDataV4Tail529CE0(cf, obj, refs, delta, clampDeadlines)
+	return monsterXferActionDataV4Tail529CE0(cf, obj, refs, delta)
 }
 
 func monsterXferActionPathState529CE0(cf *cryptfile.CryptFile, obj *server.Object, ud *server.MonsterUpdateData, delta int32) error {
@@ -189,7 +186,7 @@ func monsterXferActionPathState529CE0(cf *cryptfile.CryptFile, obj *server.Objec
 	return nil
 }
 
-func monsterXferActionMotionState529CE0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, version uint16, delta int32, clampDeadlines bool) error {
+func monsterXferActionMotionState529CE0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, version uint16, delta int32) error {
 	soundName := ""
 	if !cf.ReadOnly() {
 		soundName = sound.ID(ud.HeardSoundID).String()
@@ -245,10 +242,9 @@ func monsterXferActionMotionState529CE0(cf *cryptfile.CryptFile, ud *server.Mons
 	if ud.PathRetryFrame, err = monsterRWU32(cf, ud.PathRetryFrame); err != nil {
 		return fmt.Errorf("field135: %w", err)
 	}
-	if clampDeadlines {
-		ud.NextEnemySightSoundFrame = monsterShiftFrame528DB0(ud.NextEnemySightSoundFrame, delta)
-		ud.PathRetryFrame = monsterShiftFrame528DB0(ud.PathRetryFrame, delta)
-	}
+	// GAME.EXE 0052A012 and 0052A019 adjust the live fields after both transfers.
+	ud.NextEnemySightSoundFrame = monsterShiftFrame528DB0(ud.NextEnemySightSoundFrame, delta)
+	ud.PathRetryFrame = monsterShiftFrame528DB0(ud.PathRetryFrame, delta)
 	return nil
 }
 
@@ -269,7 +265,7 @@ func monsterXferActionStack529CE0(cf *cryptfile.CryptFile, ud *server.MonsterUpd
 	return nil
 }
 
-func monsterXferActionTargets529CE0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, refs *server.MonsterActionRefs, delta int32, clampDeadlines bool) error {
+func monsterXferActionTargets529CE0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, refs *server.MonsterActionRefs, delta int32) error {
 	var err error
 	if ud.SightTargetCount, err = monsterRWU8(cf, ud.SightTargetCount); err != nil {
 		return fmt.Errorf("seen-enemy count: %w", err)
@@ -305,9 +301,7 @@ func monsterXferActionTargets529CE0(cf *cryptfile.CryptFile, ud *server.MonsterU
 	if ud.LastEnemyScanFrame, err = monsterRWU32(cf, ud.LastEnemyScanFrame); err != nil {
 		return fmt.Errorf("field301: %w", err)
 	}
-	if clampDeadlines {
-		ud.LastEnemyScanFrame = monsterShiftFrame528DB0(ud.LastEnemyScanFrame, delta)
-	}
+	ud.LastEnemyScanFrame = monsterShiftFrame528DB0(ud.LastEnemyScanFrame, delta)
 	return nil
 }
 
@@ -467,7 +461,7 @@ func monsterXferAIStackItem52A440(cf *cryptfile.CryptFile, item *server.AIStackI
 	return nil
 }
 
-func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Object, refs *server.MonsterActionRefs, delta int32, clampDeadlines bool) error {
+func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Object, refs *server.MonsterActionRefs, delta int32) error {
 	ud := obj.UpdateDataMonster()
 	var err error
 	for _, it := range []struct {
@@ -515,7 +509,7 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 		if *it.p, err = monsterRWU32(cf, *it.p); err != nil {
 			return fmt.Errorf("%s: %w", it.name, err)
 		}
-		if clampDeadlines && it.frame {
+		if it.frame {
 			*it.p = monsterShiftFrame528DB0(*it.p, delta)
 		}
 	}
@@ -538,13 +532,11 @@ func monsterXferActionDataV4Tail529CE0(cf *cryptfile.CryptFile, obj *server.Obje
 	if ud.NextEnemyScanFrame, err = monsterRWU32(cf, ud.NextEnemyScanFrame); err != nil {
 		return fmt.Errorf("field302: %w", err)
 	}
+	ud.NextEnemyScanFrame = monsterShiftFrame528DB0(ud.NextEnemyScanFrame, delta)
 	if ud.LastSightTraceFrame, err = monsterRWU32(cf, ud.LastSightTraceFrame); err != nil {
 		return fmt.Errorf("field303: %w", err)
 	}
-	if clampDeadlines {
-		ud.NextEnemyScanFrame = monsterShiftFrame528DB0(ud.NextEnemyScanFrame, delta)
-		ud.LastSightTraceFrame = monsterShiftFrame528DB0(ud.LastSightTraceFrame, delta)
-	}
+	ud.LastSightTraceFrame = monsterShiftFrame528DB0(ud.LastSightTraceFrame, delta)
 	preferred := int32(0)
 	if !cf.ReadOnly() && ud.PreferredEnemy != nil {
 		preferred = ud.PreferredEnemy.ScriptIDVal

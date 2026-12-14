@@ -89,7 +89,7 @@ func TestMonsterActionDataLegacyVersionAlignment(t *testing.T) {
 			*update = server.MonsterUpdateData{AIStackIndex: -1}
 			obj.Server().SetFrame(row.loadFrame)
 			var refs server.MonsterActionRefs
-			if err := monsterXferActionData529CE0(cf, obj, &refs, false); err != nil {
+			if err := monsterXferActionData529CE0(cf, obj, &refs); err != nil {
 				t.Fatal(err)
 			}
 			if got, err := cf.ReadU8(); err != nil || got != 0x5a {
@@ -122,45 +122,60 @@ func TestMonsterActionDataV4WriteBoundaries(t *testing.T) {
 		{"two points", 2, "d3e1ddce683f9296b97d27736e0f84d34808ae640cc6d8114b1ba8c211635d32"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			for _, clampOnWrite := range []bool{false, true} {
-				filename := filepath.Join(t.TempDir(), "action-data.bin")
-				cf, err := cryptfile.OpenFile(filename, cryptfile.WriteOnly, crypt.MapKey)
-				if err != nil {
-					t.Fatal(err)
-				}
-				t.Cleanup(func() { _ = cf.Close() })
-				crcOffset, err := cf.ReserveChecksumBlock_4268E0()
-				if err != nil {
-					t.Fatal(err)
-				}
-				*update = server.MonsterUpdateData{AIStackIndex: -1, DetailedPathCount: tc.points, Stamina: 38}
-				update.DetailedPathPoints[0] = types.Ptf(17.5, -4.25)
-				update.DetailedPathPoints[1] = types.Ptf(64, 2)
-				var refs server.MonsterActionRefs
-				if err := monsterXferActionData529CE0(cf, obj, &refs, clampOnWrite); err != nil {
-					t.Fatal(err)
-				}
-				if err := cf.WriteChecksum_4268F0(crcOffset); err != nil {
-					t.Fatal(err)
-				}
-				if err := cf.Close(); err != nil {
-					t.Fatal(err)
-				}
-				wire, err := os.ReadFile(filename)
-				if err != nil {
-					t.Fatal(err)
-				}
-				digest := sha256.Sum256(wire)
-				if hex.EncodeToString(digest[:]) != tc.sha {
-					t.Fatalf("clamp=%t record and CRC SHA-256=%x, want %s", clampOnWrite, digest, tc.sha)
-				}
-				var wantFrame uint32
-				if clampOnWrite {
-					wantFrame = 1
-				}
-				if update.PathRetryFrame != wantFrame || update.NextEnemySightSoundFrame != wantFrame {
-					t.Fatalf("clamp=%t live deadlines=%d/%d, want %d", clampOnWrite,
-						update.PathRetryFrame, update.NextEnemySightSoundFrame, wantFrame)
+			filename := filepath.Join(t.TempDir(), "action-data.bin")
+			cf, err := cryptfile.OpenFile(filename, cryptfile.WriteOnly, crypt.MapKey)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = cf.Close() })
+			crcOffset, err := cf.ReserveChecksumBlock_4268E0()
+			if err != nil {
+				t.Fatal(err)
+			}
+			*update = server.MonsterUpdateData{AIStackIndex: -1, DetailedPathCount: tc.points, Stamina: 38}
+			update.DetailedPathPoints[0] = types.Ptf(17.5, -4.25)
+			update.DetailedPathPoints[1] = types.Ptf(64, 2)
+			var refs server.MonsterActionRefs
+			if err := monsterXferActionData529CE0(cf, obj, &refs); err != nil {
+				t.Fatal(err)
+			}
+			if err := cf.WriteChecksum_4268F0(crcOffset); err != nil {
+				t.Fatal(err)
+			}
+			if err := cf.Close(); err != nil {
+				t.Fatal(err)
+			}
+			wire, err := os.ReadFile(filename)
+			if err != nil {
+				t.Fatal(err)
+			}
+			digest := sha256.Sum256(wire)
+			if hex.EncodeToString(digest[:]) != tc.sha {
+				t.Fatalf("record and CRC SHA-256=%x, want %s", digest, tc.sha)
+			}
+			liveFrames := []struct {
+				name      string
+				got, want uint32
+			}{
+				{"next sight sound", update.NextEnemySightSoundFrame, 1},
+				{"path retry", update.PathRetryFrame, 1},
+				{"last enemy scan", update.LastEnemyScanFrame, 1},
+				{"next enemy scan", update.NextEnemyScanFrame, 1},
+				{"last sight trace", update.LastSightTraceFrame, 1},
+				{"move attempt", update.MoveAttemptFrame, 1},
+				{"next attack", update.NextAttackFrame, 1},
+				{"handled damage", update.HandledDamageFrame, 1},
+				{"pending hit", update.PendingHitFrame, 1},
+				{"idle sound", update.IdleSoundFrameOrAction, 1},
+				{"next hurt sound", update.NextHurtSoundFrame, 1},
+				{"action reset", update.ActionResetFrame, 1},
+				{"detailed path", update.DetailedPathFrame, 0},
+				{"heard sound", update.HeardSoundFrame, 0},
+				{"move progress", update.MoveProgressFrame, 0},
+			}
+			for _, live := range liveFrames {
+				if live.got != live.want {
+					t.Errorf("%s frame after saving = %d, want %d", live.name, live.got, live.want)
 				}
 			}
 		})

@@ -161,7 +161,7 @@ func xferMonsterNative528DB0(cf *cryptfile.CryptFile, obj *server.Object) error 
 		return err
 	}
 	if version >= 41 {
-		if err := monsterXferActionData529CE0(cf, obj, refs, false); err != nil {
+		if err := monsterXferActionData529CE0(cf, obj, refs); err != nil {
 			return err
 		}
 	}

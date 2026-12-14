@@ -67,7 +67,7 @@ func xferNPCNative52ADE0(cf *cryptfile.CryptFile, obj *server.Object) error {
 
 	refs := new(server.MonsterActionRefs)
 	if version >= 41 {
-		if err := monsterXferActionData529CE0(cf, obj, refs, false); err != nil {
+		if err := monsterXferActionData529CE0(cf, obj, refs); err != nil {
 			return err
 		}
 	}

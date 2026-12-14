@@ -39,7 +39,7 @@ func nox_xxx_XFer_ActionData_529CE0(objC *nox_object_t) C.int {
 		obj.TakeMonsterActionRefs()
 	}
 	refs := new(server.MonsterActionRefs)
-	if err := monsterXferActionData529CE0(cf, obj, refs, true); err != nil {
+	if err := monsterXferActionData529CE0(cf, obj, refs); err != nil {
 		mapLog.Printf("nox_xxx_XFer_ActionData_529CE0: %v", err)
 		return 0
 	}

@@ -158,6 +158,12 @@ func RegisterObjectInitGo(name string, cfnc unsafe.Pointer, fnc InitFunc, sz uin
 	objInit.Register(cfnc, fnc)
 }
 
+// RegisterObjectInitRecordGo links a thing.bin initializer name to its Go
+// record size. Two names can share the callback and have different records.
+func RegisterObjectInitRecordGo[T any](name string, address unsafe.Pointer, fnc InitFunc) {
+	RegisterObjectInitGo(name, address, fnc, reflect.TypeFor[T]().Size())
+}
+
 // CallObjectInit dispatches restored handlers without sending a native-width
 // Object through a legacy PE32 callback. Unrestored handlers retain the
 // original indirect C callback path.

@@ -78,16 +78,16 @@ func init() {
 	server.RegisterObjectInitGo("MonsterGeneratorInit", objectCreationIDs.initMonsterGenerator, func(obj *server.Object) {
 		_ = monsterGeneratorInitCall4F0590(obj, questGeneratorGroupWord_51A930)
 	}, 0)
-	server.RegisterObjectInitGo("ShopkeeperInit", objectCreationIDs.initMonster, monsterInit, unsafe.Sizeof(server.ShopkeeperInitData{}))
-	server.RegisterObjectInitGo("SkullInit", objectCreationIDs.initSkull, func(obj *server.Object) {
+	server.RegisterObjectInitRecordGo[server.ShopkeeperInitData]("ShopkeeperInit", objectCreationIDs.initMonster, monsterInit)
+	server.RegisterObjectInitRecordGo[server.DirectionInitData]("SkullInit", objectCreationIDs.initSkull, func(obj *server.Object) {
 		_ = skullInitCall4F0450(obj)
-	}, unsafe.Sizeof(server.DirectionInitData{}))
-	server.RegisterObjectInitGo("DirectionInit", objectCreationIDs.initDirection, func(obj *server.Object) {
+	})
+	server.RegisterObjectInitRecordGo[server.DirectionInitData]("DirectionInit", objectCreationIDs.initDirection, func(obj *server.Object) {
 		_ = directionInitCall4F0490(obj)
-	}, unsafe.Sizeof(server.DirectionInitData{}))
-	server.RegisterObjectInitGo("GoldInit", objectCreationIDs.initGold, func(obj *server.Object) {
+	})
+	server.RegisterObjectInitRecordGo[server.GoldInitData]("GoldInit", objectCreationIDs.initGold, func(obj *server.Object) {
 		_ = goldInitCall4F04B0(obj)
-	}, unsafe.Sizeof(server.GoldInitData{}))
+	})
 }
 
 func Get_nox_xxx_unitInitGold_4F04B0() unsafe.Pointer {

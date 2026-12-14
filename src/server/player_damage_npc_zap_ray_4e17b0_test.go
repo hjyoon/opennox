@@ -93,7 +93,7 @@ func TestPlayerDamageNPCZapRaySignedQuest4E17B0(t *testing.T) {
 						r.QuestDamageScale = func() float32 { events = append(events, "scale"); return scale }
 						wantDamage := raw
 						if scale >= 0 {
-							wantDamage = int32(math.RoundToEven(float64(float32(float64(scale) * float64(raw)))))
+							wantDamage = int32(float64(scale) * float64(raw))
 							if raw > 0 && wantDamage < 1 {
 								wantDamage = 1
 							}
@@ -175,7 +175,7 @@ func TestPlayerDamageNPCZapRayCachedLivePrefix4E17B0(t *testing.T) {
 				r.QuestMode = func() bool { events = append(events, "quest"); return true }
 				r.QuestDamageScale = func() float32 { events = append(events, "scale"); mutate("scale"); return 0.5 }
 				r.DefaultDamage = func(got, attacker, attack *Object, d int32, typ object.DamageType) bool {
-					if got != target || attacker != source || attack != ray || d != 10 || typ != object.DamageZapRay || target.UpdateDataMonster() != live || *live != liveBefore {
+					if got != target || attacker != source || attack != ray || d != 9 || typ != object.DamageZapRay || target.UpdateDataMonster() != live || *live != liveBefore {
 						t.Fatal("NPC ray default must retain the untouched replacement update")
 					}
 					events = append(events, "default")

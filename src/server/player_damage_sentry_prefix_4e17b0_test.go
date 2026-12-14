@@ -309,7 +309,7 @@ func TestPlayerDamageSentryPrefixLiveModes4E17B0(t *testing.T) {
 				}
 				wantHP, wantScale := int32(19), 0
 				if mode == "quest" {
-					wantHP, wantScale = 5, 1
+					wantHP, wantScale = 4, 1 // 004E2063 truncates 19 * 0.25.
 				}
 				if mode == "god" || mode == "friendly" {
 					wantHP = -1

@@ -84,8 +84,8 @@ func TestPlayerDamagePlayerZapRaySignedQuest4E17B0(t *testing.T) {
 							r.QuestDamageScale = func() float32 { events = append(events, "scale"); return scale }
 							wantDamage := raw
 							if scale != -1 {
-								// GAME.EXE spills the product to binary32, then uses FISTP.
-								wantDamage = int32(math.RoundToEven(float64(float32(float64(scale) * float64(raw)))))
+								// The stock startup FISTP truncates this exactly representable product.
+								wantDamage = int32(float64(scale) * float64(raw))
 								if raw > 0 && wantDamage < 1 {
 									wantDamage = 1
 								}
@@ -187,7 +187,7 @@ func TestPlayerDamagePlayerZapRayCachedLive4E17B0(t *testing.T) {
 					calls := 0
 					r.DefaultDamage = func(v, a, w *Object, d int32, typ object.DamageType) bool {
 						calls++
-						if v != target || a != source || w != ray || d != 10 || typ != object.DamageZapRay {
+						if v != target || a != source || w != ray || d != 9 || typ != object.DamageZapRay {
 							t.Fatal("cached/live default arguments")
 						}
 						return true

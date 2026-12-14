@@ -37,7 +37,7 @@ func e2ePoisonRequireRawDamageType(t *testing.T, expr ast.Expr) {
 }
 
 func TestE2EPlayerPoisonDamageUsesRawDWORD(t *testing.T) {
-	file, err := parser.ParseFile(token.NewFileSet(), "e2e.go", nil, 0)
+	file, err := parser.ParseFile(token.NewFileSet(), "e2e_player_hud.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)
 	}

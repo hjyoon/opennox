@@ -145,49 +145,9 @@ func (c *CtrlEventHandler) enqueueBoundControls_42D6B0(activeBindings *CtrlEvent
 		for _, event := range binding.events {
 			switch event {
 			case keybind.EventAction:
-				cl := noxClient
-				switch cl.Nox_client_getCursorType() {
-				case gui.CursorShop:
-					shopkeeper := legacy.CursorInteractionTarget_476F90()
-					legacy.Nox_xxx_clientTrade_42E850(shopkeeper)
-				case gui.CursorTalk:
-					speaker := legacy.CursorInteractionTarget_476F90()
-					if speaker.XStatus()&0x10 != 0 {
-						legacy.Nox_xxx_clientTalk_42E7B0(speaker)
-					}
-				case gui.CursorUse:
-					target := legacy.CursorInteractionTarget_476F90()
-					legacy.Nox_xxx_clientCollideOrUse_42E810(target)
-				default:
-					newMousePress := cl.Inp.GetMouseState(seat.MouseButtonLeft) == input.NOX_MOUSE_LEFT_DOWN &&
-						slices.Contains(binding.keys, keybind.KeyLeftMouse)
-					c.queueMouseControl(player.CCAction, 0, newMousePress, c.mouseBindingEdge(binding))
-				}
-			case keybind.EventMoveForward:
-				var flags uint32
-				flags |= 0x1
-				if c.frameControlFlags_68C724&0x8 != 0 {
-					flags |= 0x2
-				}
-				c.queueMouseControl(player.CCMoveForward, flags, false, c.mouseBindingEdge(binding))
-			case keybind.EventMoveBackward, keybind.EventMoveLeft, keybind.EventMoveRight:
-				var code player.CtrlCode
-				switch event {
-				case keybind.EventMoveBackward:
-					code = player.CCMoveBackward
-				case keybind.EventMoveLeft:
-					code = player.CCMoveLeft
-				case keybind.EventMoveRight:
-					code = player.CCMoveRight
-				}
-				var flags uint32
-				if c.frameControlFlags_68C724&0x1 != 0 {
-					flags |= 0x1
-				}
-				if c.frameControlFlags_68C724&0x8 != 0 {
-					flags |= 0x2
-				}
-				c.queueMouseControl(code, flags, false, c.mouseBindingEdge(binding))
+				c.enqueueBoundCursorAction_42D7D4(binding)
+			case keybind.EventMoveForward, keybind.EventMoveBackward, keybind.EventMoveLeft, keybind.EventMoveRight:
+				c.enqueueBoundMovement_42D754(binding, event)
 			case keybind.EventJump:
 				c.queueControl_42E670(player.CCJump, 0)
 			case keybind.EventToggleInventory:
@@ -222,41 +182,23 @@ func (c *CtrlEventHandler) enqueueBoundControls_42D6B0(activeBindings *CtrlEvent
 					c.queueUnpausedPlayerControl_42E780(player.CCCastQueuedSpell, targ)
 				}
 			case keybind.EventPhonemeUN:
-				if !hasPendingQuickbarCast_45D9C0() {
-					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureUp, 0)
-				}
+				c.enqueueBoundSpellPattern_42D886(player.CCSpellGestureUp)
 			case keybind.EventPhonemeZO:
-				if !hasPendingQuickbarCast_45D9C0() {
-					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureDown, 0)
-				}
+				c.enqueueBoundSpellPattern_42D886(player.CCSpellGestureDown)
 			case keybind.EventPhonemeET:
-				if !hasPendingQuickbarCast_45D9C0() {
-					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureLeft, 0)
-				}
+				c.enqueueBoundSpellPattern_42D886(player.CCSpellGestureLeft)
 			case keybind.EventPhonemeCHA:
-				if !hasPendingQuickbarCast_45D9C0() {
-					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureRight, 0)
-				}
+				c.enqueueBoundSpellPattern_42D886(player.CCSpellGestureRight)
 			case keybind.EventPhonemeIN:
-				if !hasPendingQuickbarCast_45D9C0() {
-					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureUpperRight, 0)
-				}
+				c.enqueueBoundSpellPattern_42D886(player.CCSpellGestureUpperRight)
 			case keybind.EventPhonemeKA:
-				if !hasPendingQuickbarCast_45D9C0() {
-					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureUpperLeft, 0)
-				}
+				c.enqueueBoundSpellPattern_42D886(player.CCSpellGestureUpperLeft)
 			case keybind.EventPhonemeDO:
-				if !hasPendingQuickbarCast_45D9C0() {
-					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureLowerRight, 0)
-				}
+				c.enqueueBoundSpellPattern_42D886(player.CCSpellGestureLowerRight)
 			case keybind.EventPhonemeRO:
-				if !hasPendingQuickbarCast_45D9C0() {
-					c.queueUnpausedPlayerControl_42E780(player.CCSpellGestureLowerLeft, 0)
-				}
+				c.enqueueBoundSpellPattern_42D886(player.CCSpellGestureLowerLeft)
 			case keybind.EventSpellEnd:
-				if !hasPendingQuickbarCast_45D9C0() {
-					c.queueUnpausedPlayerControl_42E780(player.CCSpellPatternEnd, 0)
-				}
+				c.enqueueBoundSpellPattern_42D886(player.CCSpellPatternEnd)
 			case keybind.EventCastRecent:
 				if !hasPendingQuickbarCast_45D9C0() {
 					targ := legacy.HighlightedDrawableNetCode_476F40()
@@ -378,6 +320,61 @@ func (c *CtrlEventHandler) enqueueBoundControls_42D6B0(activeBindings *CtrlEvent
 	}
 }
 
+// GAME.EXE 0042D754 (PE32 0x02D754) always sets the walk/run bit for
+// forward movement. The other directions read it from the frame's modifiers.
+func (c *CtrlEventHandler) enqueueBoundMovement_42D754(binding *CtrlEventBinding, event keybind.Event) {
+	var code player.CtrlCode
+	switch event {
+	case keybind.EventMoveForward:
+		code = player.CCMoveForward
+	case keybind.EventMoveBackward:
+		code = player.CCMoveBackward
+	case keybind.EventMoveLeft:
+		code = player.CCMoveLeft
+	case keybind.EventMoveRight:
+		code = player.CCMoveRight
+	}
+	var flags uint32
+	if event == keybind.EventMoveForward || c.frameControlFlags_68C724&0x1 != 0 {
+		flags |= 0x1
+	}
+	if c.frameControlFlags_68C724&0x8 != 0 {
+		flags |= 0x2
+	}
+	c.queueMouseControl(code, flags, false, c.mouseBindingEdge(binding))
+}
+
+// GAME.EXE 0042D7D4 (PE32 0x02D7D4) uses the cursor to choose the immediate
+// shop, talk or use action, or queues a regular gameplay action.
+func (c *CtrlEventHandler) enqueueBoundCursorAction_42D7D4(binding *CtrlEventBinding) {
+	cl := noxClient
+	switch cl.Nox_client_getCursorType() {
+	case gui.CursorShop:
+		shopkeeper := legacy.CursorInteractionTarget_476F90()
+		legacy.Nox_xxx_clientTrade_42E850(shopkeeper)
+	case gui.CursorTalk:
+		speaker := legacy.CursorInteractionTarget_476F90()
+		if speaker.XStatus()&0x10 != 0 {
+			legacy.Nox_xxx_clientTalk_42E7B0(speaker)
+		}
+	case gui.CursorUse:
+		target := legacy.CursorInteractionTarget_476F90()
+		legacy.Nox_xxx_clientCollideOrUse_42E810(target)
+	default:
+		newMousePress := cl.Inp.GetMouseState(seat.MouseButtonLeft) == input.NOX_MOUSE_LEFT_DOWN &&
+			slices.Contains(binding.keys, keybind.KeyLeftMouse)
+		c.queueMouseControl(player.CCAction, 0, newMousePress, c.mouseBindingEdge(binding))
+	}
+}
+
+// GAME.EXE 0042D886 (PE32 0x02D886) guards each gesture and terminator
+// before appending that control to the queue at its binding's position.
+func (c *CtrlEventHandler) enqueueBoundSpellPattern_42D886(code player.CtrlCode) {
+	if !hasPendingQuickbarCast_45D9C0() {
+		c.queueUnpausedPlayerControl_42E780(code, 0)
+	}
+}
+
 func clientAcceptTradeOrDrop() {
 	dialog := legacy.Get_nox_gui_itemAmount_dialog_1319228()
 	if dialog == nil {
@@ -420,159 +417,134 @@ func (c *CtrlEventHandler) dispatchLocalControls_42DE76() {
 		if !event.Active {
 			continue
 		}
-		switch event.Code {
-		case player.CCSpellGestureUp: // un
-			if !noxflags.HasGame(noxflags.GameModeChat) {
-				clientPlaySoundSpecial(sound.SoundSpellPhonemeUp, 100)
-				recordPhonemeFlashFrame_476E00(1)
-			}
-		case player.CCSpellGestureDown: // zo
-			if !noxflags.HasGame(noxflags.GameModeChat) {
-				clientPlaySoundSpecial(sound.SoundSpellPhonemeDown, 100)
-				recordPhonemeFlashFrame_476E00(6)
-			}
-		case player.CCSpellGestureLeft: // et
-			if !noxflags.HasGame(noxflags.GameModeChat) {
-				clientPlaySoundSpecial(sound.SoundSpellPhonemeLeft, 100)
-				recordPhonemeFlashFrame_476E00(3)
-			}
-		case player.CCSpellGestureRight: // cha
-			if !noxflags.HasGame(noxflags.GameModeChat) {
-				clientPlaySoundSpecial(sound.SoundSpellPhonemeRight, 100)
-				recordPhonemeFlashFrame_476E00(4)
-			}
-		case player.CCSpellGestureUpperRight: // in
-			if !noxflags.HasGame(noxflags.GameModeChat) {
-				clientPlaySoundSpecial(sound.SoundSpellPhonemeUpRight, 100)
-				recordPhonemeFlashFrame_476E00(2)
-			}
-		case player.CCSpellGestureUpperLeft: // ka
-			if !noxflags.HasGame(noxflags.GameModeChat) {
-				clientPlaySoundSpecial(sound.SoundSpellPhonemeUpLeft, 100)
-				recordPhonemeFlashFrame_476E00(0)
-			}
-		case player.CCSpellGestureLowerRight: // do
-			if !noxflags.HasGame(noxflags.GameModeChat) {
-				clientPlaySoundSpecial(sound.SoundSpellPhonemeDownRight, 100)
-				recordPhonemeFlashFrame_476E00(7)
-			}
-		case player.CCSpellGestureLowerLeft: // ro
-			if !noxflags.HasGame(noxflags.GameModeChat) {
-				clientPlaySoundSpecial(sound.SoundSpellPhonemeDownLeft, 100)
-				recordPhonemeFlashFrame_476E00(5)
-			}
-		case player.CCChat:
-			legacy.Nox_client_chatStart_46A430(0)
-			event.Active = false
-		case player.CCTeamChat:
-			legacy.Nox_client_chatStart_46A430(1)
-			event.Active = false
-		case player.CCReadSpellbook:
-			legacy.Nox_client_toggleSpellbook_45AC70()
-			event.Active = false
-		case player.CCToggleConsole:
-			guiCon.Toggle()
-			event.Active = false
-		case player.CCIncreaseWindowSize:
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-			noxClient.increaseViewport_4766E0()
-			event.Active = false
-		case player.CCDecreaseWindowSize:
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-			noxClient.decreaseViewport_4766F0()
-			event.Active = false
-		case player.CCIncreaseGamma:
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-			updateGamma(1)
-			event.Active = false
-		case player.CCDecreaseGamma:
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-			updateGamma(-1)
-			event.Active = false
-		case player.CCQuit:
-			requestClientQuit_4460C0()
-			event.Active = false
-		case player.CCQuitMenu:
-			if legacy.BriefingActive_450560() != 0 {
-				showCampaignSaveWindow_46D580()
-			} else {
-				legacy.SetDeferredEscapeRequest_42EB90(1)
-			}
-			event.Active = false
-		case player.CCReadMap:
-			toggleMinimap_473610()
-			event.Active = false
-		case player.CCInventory:
-			legacy.Nox_client_toggleInventory_467C60()
-			event.Active = false
-		case player.CCCastSpell1, player.CCCastSpell2, player.CCCastSpell3, player.CCCastSpell4, player.CCCastSpell5:
-			legacy.Nox_client_invokeSpellSlot_45DA50(int(event.Code - player.CCCastSpell1))
-			event.Active = false
-		case player.CCMapZoomIn:
-			legacy.Nox_client_mapZoomIn_4724E0()
-			event.Active = false
-		case player.CCMapZoomOut:
-			legacy.Nox_client_mapZoomOut_472500()
-			event.Active = false
-		case player.CCNextWeapon:
-			legacy.SwapAlternateEquipment_4672C0()
-			event.Active = false
-		case player.CCQuickHealthPotion:
-			legacy.Nox_client_quickHealthPotion_472220()
-			event.Active = false
-		case player.CCQuickManaPotion:
-			legacy.Nox_client_quickManaPotion_472240()
-			event.Active = false
-		case player.CCQuickCurePoisonPotion:
-			legacy.Nox_client_quickCurePoisonPotion_472260()
-			event.Active = false
-		case player.CCNextSpellSet:
-			legacy.Nox_client_spellSetNext_4604F0()
-			event.Active = false
-		case player.CCPreviousSpellSet:
-			legacy.Nox_client_spellSetPrev_460540()
-			event.Active = false
-		case player.CCSelectSpellSet:
-			legacy.Nox_client_spellSetSelect_460590()
-			event.Active = false
-		case player.CCBuildTrap:
-			legacy.Nox_client_buildTrap_45E040()
-			event.Active = false
-		case player.CCServerOptions:
-			if !(noxflags.HasGame(noxflags.GameRoundEnded) || !noxflags.HasGame(noxflags.GameOnline)) {
-				legacy.Nox_xxx_guiServerOptsLoad_457500()
-			}
-			event.Active = false
-		case player.CCLaugh:
-			sendSocialGesture(server.HostPlayerIndex, 1, nil, 1)
-		case player.CCTaunt:
-			sendSocialGesture(server.HostPlayerIndex, 2, nil, 1)
-		case player.CCPoint:
-			sendSocialGesture(server.HostPlayerIndex, 4, nil, 1)
-		case player.CCInvertSpellTarget:
-			legacy.MarkSpellTargetInversion_460630()
-			event.Active = false
-		case player.CCToggleRank:
-			clientToggleRank()
-			event.Active = false
-		case player.CCToggleNetstat:
-			noxClient.guiFPS.toggleFPSCounter_470A60()
-			clientPlaySoundSpecial(sound.SoundShellClick, 100)
-			event.Active = false
-		case player.CCToggleGUI:
-			if !noxflags.HasEngine(noxflags.EngineNoRendering) {
-				renderGUIEnabled_59ABBC = !renderGUIEnabled_59ABBC
-				renderGUIPreference_59ABC0 = renderGUIEnabled_59ABBC
-				clientPlaySoundSpecial(sound.SoundShellClick, 100)
-			}
-			event.Active = false
-		case player.CCAutoSave, player.CCAutoLoad:
-			handleCoopAutosaveControl_42E282(event.Code)
-			event.Active = false
-		case player.CCScreenShot:
-			makeScreenshot()
-			event.Active = false
+		applyLocalControl_42DED9(event)
+	}
+}
+
+// The GAME.EXE 0042DED9 dispatch (PE32 0x02DED9) leaves network controls
+// queued. Local-only controls clear the active slot after their effects.
+func applyLocalControl_42DED9(event *queuedControlEvent) {
+	switch event.Code {
+	case player.CCSpellGestureUp: // un
+		playControlPhoneme_42DEF2(sound.SoundSpellPhonemeUp, 1)
+		return
+	case player.CCSpellGestureDown: // zo
+		playControlPhoneme_42DEF2(sound.SoundSpellPhonemeDown, 6)
+		return
+	case player.CCSpellGestureLeft: // et
+		playControlPhoneme_42DEF2(sound.SoundSpellPhonemeLeft, 3)
+		return
+	case player.CCSpellGestureRight: // cha
+		playControlPhoneme_42DEF2(sound.SoundSpellPhonemeRight, 4)
+		return
+	case player.CCSpellGestureUpperRight: // in
+		playControlPhoneme_42DEF2(sound.SoundSpellPhonemeUpRight, 2)
+		return
+	case player.CCSpellGestureUpperLeft: // ka
+		playControlPhoneme_42DEF2(sound.SoundSpellPhonemeUpLeft, 0)
+		return
+	case player.CCSpellGestureLowerRight: // do
+		playControlPhoneme_42DEF2(sound.SoundSpellPhonemeDownRight, 7)
+		return
+	case player.CCSpellGestureLowerLeft: // ro
+		playControlPhoneme_42DEF2(sound.SoundSpellPhonemeDownLeft, 5)
+		return
+	case player.CCChat:
+		legacy.Nox_client_chatStart_46A430(0)
+	case player.CCTeamChat:
+		legacy.Nox_client_chatStart_46A430(1)
+	case player.CCReadSpellbook:
+		legacy.Nox_client_toggleSpellbook_45AC70()
+	case player.CCToggleConsole:
+		guiCon.Toggle()
+	case player.CCIncreaseWindowSize:
+		clientPlaySoundSpecial(sound.SoundShellClick, 100)
+		noxClient.increaseViewport_4766E0()
+	case player.CCDecreaseWindowSize:
+		clientPlaySoundSpecial(sound.SoundShellClick, 100)
+		noxClient.decreaseViewport_4766F0()
+	case player.CCIncreaseGamma:
+		clientPlaySoundSpecial(sound.SoundShellClick, 100)
+		updateGamma(1)
+	case player.CCDecreaseGamma:
+		clientPlaySoundSpecial(sound.SoundShellClick, 100)
+		updateGamma(-1)
+	case player.CCQuit:
+		requestClientQuit_4460C0()
+	case player.CCQuitMenu:
+		if legacy.BriefingActive_450560() != 0 {
+			showCampaignSaveWindow_46D580()
+		} else {
+			legacy.SetDeferredEscapeRequest_42EB90(1)
 		}
+	case player.CCReadMap:
+		toggleMinimap_473610()
+	case player.CCInventory:
+		legacy.Nox_client_toggleInventory_467C60()
+	case player.CCCastSpell1, player.CCCastSpell2, player.CCCastSpell3, player.CCCastSpell4, player.CCCastSpell5:
+		legacy.Nox_client_invokeSpellSlot_45DA50(int(event.Code - player.CCCastSpell1))
+	case player.CCMapZoomIn:
+		legacy.Nox_client_mapZoomIn_4724E0()
+	case player.CCMapZoomOut:
+		legacy.Nox_client_mapZoomOut_472500()
+	case player.CCNextWeapon:
+		legacy.SwapAlternateEquipment_4672C0()
+	case player.CCQuickHealthPotion:
+		legacy.Nox_client_quickHealthPotion_472220()
+	case player.CCQuickManaPotion:
+		legacy.Nox_client_quickManaPotion_472240()
+	case player.CCQuickCurePoisonPotion:
+		legacy.Nox_client_quickCurePoisonPotion_472260()
+	case player.CCNextSpellSet:
+		legacy.Nox_client_spellSetNext_4604F0()
+	case player.CCPreviousSpellSet:
+		legacy.Nox_client_spellSetPrev_460540()
+	case player.CCSelectSpellSet:
+		legacy.Nox_client_spellSetSelect_460590()
+	case player.CCBuildTrap:
+		legacy.Nox_client_buildTrap_45E040()
+	case player.CCServerOptions:
+		if !(noxflags.HasGame(noxflags.GameRoundEnded) || !noxflags.HasGame(noxflags.GameOnline)) {
+			legacy.Nox_xxx_guiServerOptsLoad_457500()
+		}
+	case player.CCLaugh:
+		sendSocialGesture(server.HostPlayerIndex, 1, nil, 1)
+		return
+	case player.CCTaunt:
+		sendSocialGesture(server.HostPlayerIndex, 2, nil, 1)
+		return
+	case player.CCPoint:
+		sendSocialGesture(server.HostPlayerIndex, 4, nil, 1)
+		return
+	case player.CCInvertSpellTarget:
+		legacy.MarkSpellTargetInversion_460630()
+	case player.CCToggleRank:
+		clientToggleRank()
+	case player.CCToggleNetstat:
+		noxClient.guiFPS.toggleFPSCounter_470A60()
+		clientPlaySoundSpecial(sound.SoundShellClick, 100)
+	case player.CCToggleGUI:
+		if !noxflags.HasEngine(noxflags.EngineNoRendering) {
+			renderGUIEnabled_59ABBC = !renderGUIEnabled_59ABBC
+			renderGUIPreference_59ABC0 = renderGUIEnabled_59ABBC
+			clientPlaySoundSpecial(sound.SoundShellClick, 100)
+		}
+	case player.CCAutoSave, player.CCAutoLoad:
+		handleCoopAutosaveControl_42E282(event.Code)
+	case player.CCScreenShot:
+		makeScreenshot()
+	default:
+		return
+	}
+	event.Active = false
+}
+
+// Each original phoneme handler starting at 0042DEF2 (PE32 0x02DEF2)
+// plays its sound before flashing the matching rune outside Chat.
+func playControlPhoneme_42DEF2(soundID sound.ID, runeIndex int) {
+	if !noxflags.HasGame(noxflags.GameModeChat) {
+		clientPlaySoundSpecial(soundID, 100)
+		recordPhonemeFlashFrame_476E00(runeIndex)
 	}
 }
 

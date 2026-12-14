@@ -401,7 +401,7 @@ func TestPlayerDamageImpactPrefixBlockUnusedTail4E17B0(t *testing.T) {
 
 func TestPlayerDamageImpactPrefixReflect4E17B0(t *testing.T) {
 	bitePrefixCases4E17B0(t, func(t *testing.T, observe bool) {
-		modes := []string{"front", "rear", "missing-effect", "live-class"}
+		modes := []string{"front", "rear", "quest-rear", "missing-effect", "live-class"}
 		if observe {
 			modes = append(modes, "enable", "disable")
 		}
@@ -409,6 +409,15 @@ func TestPlayerDamageImpactPrefixReflect4E17B0(t *testing.T) {
 			t.Run(mode, func(t *testing.T) {
 				target, source, missile, cached, r := impactPrefixFixture4E17B0(t, observe)
 				target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
+				rearHit := mode == "rear" || mode == "quest-rear"
+				inQuest := mode == "quest-rear"
+				scale := float32(1)
+				if inQuest {
+					scale = .5
+					r.QuestMode = func() bool { return true }
+					r.QuestDamageScale = func() float32 { return scale }
+				}
+				original := physicalOriginal4E17B0(t, object.DamageImpact, true, 5, .25, .125, inQuest, scale)
 				if mode == "enable" {
 					target.Buffs = 0
 				}
@@ -439,7 +448,7 @@ func TestPlayerDamageImpactPrefixReflect4E17B0(t *testing.T) {
 							t.Fatal("Reflect facing ran before entry clear")
 						}
 						events = append(events, "reflect-facing")
-						return mode != "rear"
+						return !rearHit
 					}
 					if pos != missile.PreviousPosition || cached.LastHitKind != 1 || cached.LastHitCode != 801 {
 						t.Fatal("ordinary facing lost distinct projectile attribution")
@@ -482,8 +491,8 @@ func TestPlayerDamageImpactPrefixReflect4E17B0(t *testing.T) {
 					r.ProjectileReflect = nil
 				}
 				r.DamageClear = func(obj *Object, amount int32) {
-					if obj != target || amount != 4 {
-						t.Fatal("wrong unblocked HP argument")
+					if obj != target || amount != original.Damage {
+						t.Fatalf("unblocked damage=%d, want %d", amount, original.Damage)
 					}
 					events = append(events, "hp")
 				}
@@ -499,12 +508,12 @@ func TestPlayerDamageImpactPrefixReflect4E17B0(t *testing.T) {
 					if h || result || reason != "unsupported live possessed player record" {
 						t.Fatalf("ObserveClear guard=%t/%t reason=%q", h, result, reason)
 					}
-				} else if mode == "rear" || mode == "disable" || mode == "live-class" {
-					if mode == "rear" {
+				} else if rearHit || mode == "disable" || mode == "live-class" {
+					if rearHit {
 						want = append(want, "reflect-facing")
 					}
 					want = append(want, "excluded", "ordinary-facing", "hp")
-					marker, markerType, carry = 1, 801, -0.125
+					marker, markerType, carry = 1, 801, math.Float32frombits(original.Carry)
 					if !h || !result || reason != "" {
 						t.Fatalf("unblocked=%t/%t reason=%q", h, result, reason)
 					}

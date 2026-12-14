@@ -313,6 +313,17 @@ func playerDamageRound4E17B0(value float32) int32 {
 	return int32(math.RoundToEven(float64(value)))
 }
 
+// GAME.EXE 004E2052 (PE32 0x0E2052) multiplies under the startup x87
+// control word, spills to binary32, then converts the signed damage.
+func scalePlayerDamageForQuest_4E2052(damage int32, scale float32) int32 {
+	product := experienceMul53TowardZero(float64(scale), float64(damage))
+	scaled := netFXTruncateSignedDWORD419A70(experienceSpill32TowardZero(product))
+	if damage > 0 && scaled < 1 {
+		return 1
+	}
+	return scaled
+}
+
 // applyFireProtectionFallback4E17B0 applies the original protection calculation
 // for partial runtimes that handle lava without invoking DefaultDamage.
 func (runtime *PlayerDamageRuntime4E17B0) applyFireProtectionFallback4E17B0(target *Object, effective int32, frame uint32) int32 {
@@ -1206,9 +1217,11 @@ func PlayerDamageNative4E17B0(
 	if nativePrefixHit && runtime.QuestDamageScale == nil && runtime.QuestMode != nil && runtime.QuestMode() {
 		return playerDamageUnsupported4E17B0(runtime, "missing quest damage service", target, source, weapon, damage, typ)
 	}
-	shielded := !poison && target.HasEnchant(playerDamageShieldEnchant4E17B0) &&
+	// Admission checks availability. The actual Shield decision is made
+	// after every live hit callback at 004E11BF.
+	shieldNeedsService := !poison && target.HasEnchant(playerDamageShieldEnchant4E17B0) &&
 		(typ != object.DamageManaBomb || source != target)
-	if shielded && runtime.ShieldReduce == nil {
+	if shieldNeedsService && runtime.ShieldReduce == nil {
 		return playerDamageUnsupported4E17B0(runtime, "missing Shield reduction service", target, source, weapon, damage, typ)
 	}
 	if target.DamageSound != nil && target.DamageSound != runtime.PlayerDamageSoundC {
@@ -1249,24 +1262,19 @@ func PlayerDamageNative4E17B0(
 		// independently of the cached marker/update used by the prefix.
 		armorValue, carryUpdate = pierceArmorValue, target.UpdateDataPlayer()
 	}
-	effective := damage
-	remaining := damage
-	accumulated := math.Float32frombits(carryUpdate.DamageCarryBits)
+	effective, remaining := damage, damage
 	var physicalCarry float32
-	startupPhysical := playerCharge || bite
 	armorReduced := bite || missileImpact || playerCharge
 	if armorReduced {
+		carry := math.Float32frombits(carryUpdate.DamageCarryBits)
+		var armoredDamage float32
 		if playerCharge {
-			armored := playerDamageCrushAmount4E17B0(armorValue, damage)
-			effective, physicalCarry = playerDamagePhysicalCarry4E17B0(armored, accumulated)
-		} else if bite {
-			armored := playerDamageFullArmorAmount4E17B0(armorValue, damage)
-			effective, physicalCarry = playerDamagePhysicalCarry4E17B0(armored, accumulated)
+			armoredDamage = playerDamageCrushAmount4E17B0(armorValue, damage)
 		} else {
-			armored := float32((1.0 - float64(armorValue)) * float64(damage))
-			accumulated = armored + accumulated
-			effective = playerDamageRound4E17B0(accumulated)
+			// BITE and IMPACT both use the case at 004E1F84 (PE32 0x0E1F84).
+			armoredDamage = playerDamageFullArmorAmount4E17B0(armorValue, damage)
 		}
+		effective, physicalCarry = playerDamagePhysicalCarry4E17B0(armoredDamage, carry)
 		remaining = damage - effective
 	}
 	damageItems := !poison
@@ -1278,7 +1286,7 @@ func PlayerDamageNative4E17B0(
 	if damageItems && !playerDamageArmorReady4E17B0(target, runtime) {
 		return playerDamageUnsupported4E17B0(runtime, "armor durability callback", target, source, weapon, damage, typ)
 	}
-	if effective == 0 && (!startupPhysical || damage > 0) {
+	if effective == 0 && damage > 0 {
 		effective = 1
 	}
 	if runtime.DamageClear == nil || (!poison && !flame && runtime.BuffOff == nil) {
@@ -1318,11 +1326,7 @@ func PlayerDamageNative4E17B0(
 		}
 	}
 	if armorReduced {
-		if startupPhysical {
-			carryUpdate.DamageCarryBits = math.Float32bits(physicalCarry)
-		} else {
-			carryUpdate.DamageCarryBits = math.Float32bits(accumulated - float32(playerDamageRound4E17B0(accumulated)))
-		}
+		carryUpdate.DamageCarryBits = math.Float32bits(physicalCarry)
 	}
 	if damageItems {
 		playerDamageApplyArmor4E17B0(target, source, weapon, remaining, typ, runtime)
@@ -1343,17 +1347,7 @@ func PlayerDamageNative4E17B0(
 		}
 	}
 	if quest {
-		before := effective
-		if startupPhysical {
-			scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(runtime.QuestDamageScale()), float64(effective)))
-			effective = netFXTruncateSignedDWORD419A70(scaled)
-		} else {
-			scaled := float32(float64(runtime.QuestDamageScale()) * float64(effective))
-			effective = playerDamageRound4E17B0(scaled)
-		}
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, runtime.QuestDamageScale())
 	}
 	if playerCharge && !runtime.GameplayFlag1() {
 		owner := source.FindOwnerChainPlayer()
@@ -1427,54 +1421,5 @@ func PlayerDamageNative4E17B0(
 			runtime.Audio, runtime.BalanceFloatInd, runtime.AdjustHP, runtime.VampirismFX,
 		)
 	}
-	// A newly installed live Defend can raise damage above the drop threshold
-	// even when admission saw no effect. Do not silently skip the required
-	// service or enter its source-less fault after the already-executed prefix.
-	if effective >= 30 && target.OwnedFirst != nil {
-		if runtime.GameBallType == 0 {
-			return playerDamageUnsupported4E17B0(runtime, "unsupported live GameBall type", target, source, weapon, effective, typ)
-		}
-		if playerDamageOwnsType4E17B0(target, runtime.GameBallType) {
-			if runtime.GameBallOnDamage == nil {
-				return playerDamageUnsupported4E17B0(runtime, "unsupported live GameBall drop", target, source, weapon, effective, typ)
-			}
-			if source == nil {
-				return playerDamageUnsupported4E17B0(runtime, "unsupported live source-less GameBall drop", target, source, weapon, effective, typ)
-			}
-		}
-	}
-	if runtime.GameBallOnDamage != nil {
-		runtime.GameBallOnDamage(source, target, effective)
-	}
-	if bite || missileImpact {
-		MonsterHitLatch532880(source, func() uint32 { return frame })
-	}
-	if playerCharge && effective >= 20 && target.Class().Has(object.ClassPlayer) {
-		// DefaultDamage's 004E1136/004E1147 reload class/update/state after
-		// Defend, sound, Vampirism and GameBall. Entry state is not a hurt gate.
-		if target.UpdateData == nil {
-			reason := "unsupported live player charge hurt record"
-			return playerDamageUnsupported4E17B0(runtime, reason, target, source, weapon, effective, typ)
-		}
-		state := target.UpdateDataPlayer().State
-		if state != PlayerStateAttack && state != PlayerStateRaiseShield {
-			if runtime.PlayerSetState == nil {
-				reason := "missing live player charge hurt-state service"
-				return playerDamageUnsupported4E17B0(runtime, reason, target, source, weapon, effective, typ)
-			}
-			runtime.PlayerSetState(target, PlayerStateRecoil)
-		}
-	}
-	if shielded {
-		shieldSource := weapon
-		if shieldSource == nil {
-			shieldSource = source
-		}
-		runtime.ShieldReduce(target, &effective, typ, shieldSource)
-		if effective == 0 {
-			return true, false
-		}
-	}
-	runtime.DamageClear(target, effective)
-	return true, true
+	return runtime.finishPlayerDamage_4E1131(target, source, weapon, &effective, typ, frame, bite || missileImpact, playerCharge)
 }

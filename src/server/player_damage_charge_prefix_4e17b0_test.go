@@ -543,6 +543,58 @@ func TestPlayerDamageChargePrefixLiveHurt4E17B0(t *testing.T) {
 	})
 }
 
+func TestPlayerDamageChargeReadsLiveShield4E11BF(t *testing.T) {
+	for _, test := range []struct {
+		name          string
+		initial, live bool
+		remainder     int32
+		wantHP        int32
+	}{
+		{"installed", false, true, 7, 7},
+		{"removed", true, false, 0, 15},
+		{"full absorption", false, true, 0, -1},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			target, source, cached, r := chargePrefixFixture4E17B0(t, false)
+			cached.ArmorAbsorptionBits = 0
+			if test.initial {
+				target.Buffs |= 1 << playerDamageShieldEnchant4E17B0
+			}
+			var events []string
+			r.GameBallOnDamage = func(attacker, victim *Object, damage int32) {
+				if attacker != source || victim != target || damage != 15 {
+					t.Fatalf("GameBall received unexpected damage %d", damage)
+				}
+				events = append(events, "game-ball")
+				target.Buffs ^= 1 << playerDamageShieldEnchant4E17B0
+			}
+			r.ShieldReduce = func(victim *Object, damage *int32, typ object.DamageType, attack *Object) {
+				if victim != target || attack != source || *damage != 15 || typ != object.DamageCrush {
+					t.Fatal("unexpected Shield reduction arguments")
+				}
+				events = append(events, "shield")
+				*damage = test.remainder
+			}
+			hpDamage := int32(-1)
+			r.DamageClear = func(_ *Object, damage int32) {
+				events = append(events, "hp")
+				hpDamage = damage
+			}
+			handled, result := PlayerDamageNative4E17B0(target, source, source, 15, object.DamageCrush, r)
+			wantEvents := []string{"game-ball"}
+			if test.live {
+				wantEvents = append(wantEvents, "shield")
+			}
+			if test.wantHP >= 0 {
+				wantEvents = append(wantEvents, "hp")
+			}
+			if !handled || result != (test.wantHP >= 0) || hpDamage != test.wantHP || !reflect.DeepEqual(events, wantEvents) {
+				t.Fatalf("handled=%t result=%t damage=%d events=%v, want damage=%d events=%v", handled, result, hpDamage, events, test.wantHP, wantEvents)
+			}
+		})
+	}
+}
+
 func TestPlayerDamageChargePrefixLateHurtService4E17B0(t *testing.T) {
 	bitePrefixCases4E17B0(t, func(t *testing.T, observe bool) {
 		target, source, cached, r := chargePrefixFixture4E17B0(t, observe)

@@ -452,10 +452,15 @@ func TestPlayerDamageNative4E17B0MonsterMissileImpact(t *testing.T) {
 	if handled, result := PlayerDamageNative4E17B0(target, source, missile, 15, object.DamageImpact, runtime); !handled || !result {
 		t.Fatalf("monster missile IMPACT = handled:%t result:%t", handled, result)
 	}
-	if !reflect.DeepEqual(damages, []int32{12}) || target.HealthData.Cur != 8 {
-		t.Fatalf("missile damage = calls:%v health:%d, want [12]/8", damages, target.HealthData.Cur)
+	// The original DAMAGE_IMPACT path at 004E1F84 and 004E20F0 truncates
+	// the binary32 result of 15 * (1 - float32(0.2)) to 11.
+	if !reflect.DeepEqual(damages, []int32{11}) || target.HealthData.Cur != 9 {
+		t.Fatalf("missile damage = calls:%v health:%d, want [11]/9", damages, target.HealthData.Cur)
 	}
 	update := target.UpdateDataPlayer()
+	if update.DamageCarryBits != 0x3f7ffff0 {
+		t.Fatalf("missile carry = %08x, want original 3f7ffff0", update.DamageCarryBits)
+	}
 	if update.LastHitKind != 1 || update.LastHitCode != uint32(missile.TypeInd) ||
 		target.DamageOrigin != missile.PreviousPosition || target.DamageSource != missile ||
 		target.DamageType != uint32(object.DamageImpact) || target.DamageFrame != 700 {

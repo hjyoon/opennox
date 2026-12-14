@@ -285,14 +285,3 @@ func playerDamageNPCZapRay_4E18D1(
 	}
 	return true, runtime.DefaultDamage(target, source, weapon, effective, typ)
 }
-
-// GAME.EXE 004E2052 (PE32 0x0E2052) multiplies under the startup x87
-// control word, spills to binary32, then converts the signed damage.
-func scalePlayerDamageForQuest_4E2052(damage int32, scale float32) int32 {
-	product := experienceMul53TowardZero(float64(scale), float64(damage))
-	scaled := netFXTruncateSignedDWORD419A70(experienceSpill32TowardZero(product))
-	if damage > 0 && scaled < 1 {
-		return 1
-	}
-	return scaled
-}

@@ -54,6 +54,9 @@ func TestPlayerDamageNative4E17B0OrderedArmorCallers(t *testing.T) {
 				weapon, marker, markerType = source, 0, 77
 				original := selfStrikeOriginal4E17B0(t, false, true, tc.typ, 3, .5, .25, false, 1)
 				residual, portion = math.Float32frombits(original.Carry), float32(original.Armor)*.5
+			case object.DamageImpact:
+				original := physicalOriginal4E17B0(t, tc.typ, true, 3, .5, .25, false, 1)
+				residual, portion = math.Float32frombits(original.Carry), float32(original.Armor)*.5
 			case object.DamageCrush:
 				weapon, marker, markerType, residual, portion = source, 0, 77, 0.5, 0.5
 			}

@@ -1,8 +1,6 @@
 package opennox
 
 import (
-	"context"
-	"fmt"
 	"image"
 	"os"
 	"time"
@@ -13,10 +11,8 @@ import (
 	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/strman"
-	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
-	"github.com/opennox/xwis"
 )
 
 type e2eFileYML struct {
@@ -100,12 +96,6 @@ func (sc *e2eScenario) Load(path string) {
 		case "check-console-commands":
 			sc.Wait(dt, "")
 			sc.CheckConsoleCommands(l.Name)
-		case "check-multiplayer-chat":
-			sc.Wait(dt, "")
-			sc.CheckMultiplayerChat(l.Role, l.Name)
-		case "check-multiplayer-chat-exchange":
-			sc.Wait(dt, "")
-			sc.CheckMultiplayerChatExchange(l.Role, l.Name)
 		case "check-trap-quickbar-icons":
 			sc.Wait(dt, "")
 			sc.CheckTrapQuickbarIcons(l.Name)
@@ -130,9 +120,6 @@ func (sc *e2eScenario) Load(path string) {
 		case "check-warrior-ability":
 			sc.Wait(dt, "")
 			sc.CheckWarriorAbility(server.Ability(l.Spell), l.Name, l.Text)
-		case "check-manual-save-load":
-			sc.Wait(dt, "")
-			sc.CheckManualSaveLoad(l.Slot, l.Name)
 		case "audit-client-options":
 			sc.Wait(dt, "")
 			sc.AuditClientOptions(l.Mode, l.Name)
@@ -142,12 +129,6 @@ func (sc *e2eScenario) Load(path string) {
 		case "click-main-options-back":
 			sc.Wait(dt, "")
 			sc.ClickMainOptionsBack4AA6B0(l.Name)
-		case "select-manual-campaign-save":
-			sc.Wait(dt, "")
-			sc.SelectManualCampaignSave(l.Slot, l.Name)
-		case "assert-manual-save-restored":
-			sc.Wait(dt, "")
-			sc.AssertManualSaveRestored(l.Name)
 		case "check-warrior-charge-collision":
 			sc.Wait(dt, "")
 			sc.CheckWarriorChargeCollision(l.Text, l.Name)
@@ -205,38 +186,6 @@ func (sc *e2eScenario) Load(path string) {
 		case "click-item-description-scroll":
 			sc.Wait(dt, "")
 			sc.ClickItemDescriptionScroll(l.Name)
-		case "open-multiplayer":
-			sc.Wait(dt, "")
-			sc.ClickLeft(l.X, l.Y, l.Name)
-			sc.addWhen(0, "wait for connection selector", 120, func() bool {
-				st := winConnection4AA270
-				return st != nil && st.top.State() == gui.AnimInDone && st.bottom.State() == gui.AnimInDone
-			}, nil)
-			sc.ClickSlowLeft(512, 318, "choose Westwood Online")
-			sc.addWhen(0, "wait for Westwood Online login screen", 120, func() bool {
-				return winWestwoodOnline != nil && winWestwoodOnline.anim.State() == gui.AnimInDone
-			}, func() {
-				st := winWestwoodOnline
-				st.profiles.Country = 1
-				gui.SetEntryFieldValue(st.name, "TestNox")
-				gui.SetEntryFieldValue(st.password, "Fixture1")
-				st.listServers = func(context.Context) ([]xwis.LobbyServer, error) {
-					return []xwis.LobbyServer{{Name: "XWIS", Addr: xwis.DefaultAddress}}, nil
-				}
-				st.authenticate = func(context.Context, string, westwoodProfile, int, westwoodChatOptions) westwoodLoginResult {
-					return westwoodLoginResult{}
-				}
-			})
-			sc.ClickSlowLeft(202, 624, "log in to Westwood Online")
-			sc.addWhen(0, "wait for the Westwood Online server list", 120, func() bool {
-				st := winWestwoodOnline
-				return st != nil && st.attempt != nil && st.attempt.serverList != nil
-			}, nil)
-			sc.ClickSlowLeft(381, 519, "confirm the XWIS server")
-			sc.addWhen(0, "wait for Westwood Online lobby", 120, func() bool {
-				return winWestwoodLobby != nil && winWestwoodLobby.anim.State() == gui.AnimInDone
-			}, nil)
-			sc.ClickSlowLeft(851, 699, "open the online server list")
 		case "click":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -355,11 +304,6 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.Screen(l.Name)
-		case "assert-coop-autosave-selected":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertCoopAutosaveSelected(l.Map, l.Class, l.Name)
 		case "esc":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -380,16 +324,6 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.Melee(l.Ang, l.Name)
-		case "set-objective-game-mode":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.SetObjectiveGameMode(l.GameMode, l.Name)
-		case "assert-objective-game-mode":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertObjectiveGameMode(l.GameMode, l.Name)
 		case "reset-flagball":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -400,21 +334,6 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.ApproachFlagball(l.Name)
-		case "join-objective-team":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.JoinObjectiveTeam(l.Name)
-		case "create-objective-teams":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.CreateObjectiveTeams(l.Name)
-		case "reset-objective-teams":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.ResetObjectiveTeams(l.Name)
 		case "assert-flagball-carried":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -447,16 +366,6 @@ func (sc *e2eScenario) Load(path string) {
 			sc.ClickObserverMode(l.Name)
 		case "assert-manual-chat-spawn":
 			sc.AssertManualChatSpawn(l.Name)
-		case "wait-client-connected":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.WaitClientConnected(l.Name)
-		case "wait-forced-coop-autosave":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.WaitForcedCoopAutosave(l.Name)
 		case "call-noxscript-function":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -1068,14 +977,6 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.AssertPolygons(l.Name)
-		case "assert-host-server-name":
-			sc.add(dt, l.Name, func() {
-				text := gui.EntryFieldValue(noxClient.GUI.ChildByID(10101))
-				name := noxServer.getServerName()
-				if text != l.Text || name != l.Text {
-					e2eError(fmt.Errorf("host server name: entry=%q live=%q, want %q", text, name, l.Text))
-				}
-			})
 		case "arm-advanced-server-options":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -1236,26 +1137,11 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.WaitDeathScreen(l.Name)
-		case "click-save-load":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.ClickSaveLoad(l.Name)
 		case "click-dialog-yes":
 			if dt != 0 {
 				sc.Wait(dt, "")
 			}
 			sc.ClickDialogYes(l.Name)
-		case "wait-player-reloaded":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.WaitPlayerReloaded(l.Name)
-		case "assert-player-moved-after-reload":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertPlayerMovedAfterReload(l.Name)
 		case "grant-item":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -1439,16 +1325,6 @@ func (sc *e2eScenario) Load(path string) {
 				sc.Wait(dt, "")
 			}
 			sc.AssertQuickbarSpell(l.Spell, l.Slot, l.Name)
-		case "assert-native-exit-save-location":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertNativeExitSaveLocation(l.Name)
-		case "assert-native-exit-coop-save":
-			if dt != 0 {
-				sc.Wait(dt, "")
-			}
-			sc.AssertNativeExitCoopSave(l.Name)
 		case "assert-last-spell-slot":
 			if dt != 0 {
 				sc.Wait(dt, "")
@@ -1489,7 +1365,9 @@ func (sc *e2eScenario) Load(path string) {
 				panic("unsupported type: " + ev.Type)
 			}
 		default:
-			if sc.scheduleMapTransitionStep(l, dt) || sc.scheduleAIStep(l, dt) || sc.scheduleShopStep(l, dt) {
+			if sc.scheduleMapTransitionStep(l, dt) || sc.scheduleAIStep(l, dt) ||
+				sc.scheduleShopStep(l, dt) || sc.scheduleSaveLoadStep(l, dt) ||
+				sc.scheduleMultiplayerStep(l, dt) {
 				continue
 			}
 			panic("unsupported type: " + l.Action)

@@ -10,6 +10,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -33,10 +34,12 @@ const (
 	questMapExtensionOffset_5B5E00    = 0x5B5E00 - 0x587000
 )
 
+// GAME.EXE 004D0C92 (PE32 0x0D0C92) compares each header in the C locale.
 func mapCycleSectionMode_4D0C80(line string) int32 {
+	headerKey := legacycrt.ASCIINameKey_407B00(line)
 	for mode := 0; mode < mapCycleModes; mode++ {
 		sectionName := *memmap.PtrPtr(0x587000, mapCycleSectionNamesOffset_5B5D58+mapCycleModeRecordSize*uintptr(mode))
-		if sectionName != nil && strings.EqualFold(alloc.GoString((*byte)(sectionName)), line) {
+		if sectionName != nil && legacycrt.ASCIINameKey_407B00(alloc.GoString((*byte)(sectionName))) == headerKey {
 			return int32(mode)
 		}
 	}

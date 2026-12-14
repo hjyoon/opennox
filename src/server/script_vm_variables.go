@@ -159,6 +159,60 @@ func (s *NoxScriptVM) scriptVariableWriteTarget_5077F7(functionIndex int, refere
 	return s.scriptVariableWordInScope(functionIndex, reference, wordOffset, trigger)
 }
 
+// GAME.EXE PE32 0x1077F7 stores integers and string slots. The float branch
+// at 0x107865 stores through x87 for local and global variables and copies
+// the raw DWORD for object variables. Both paths push the original operand.
+func (s *NoxScriptVM) assignClassicVariable_5077F7(op asm.Op, functionIndex int, trigger *Object) {
+	value := s.PopU32()
+	reference := s.popScriptVariableReference()
+	if target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger); target != nil {
+		storedWord := value
+		if op == asm.OpStoreFloat && !reference.isObjectVariable() {
+			storedWord = scriptFloatLoadWord_50749A(value)
+		}
+		*target = storedWord
+	}
+	s.PushU32(value)
+}
+
+// GAME.EXE PE32 0x1078E3 starts the integer addition assignment. The other
+// integer assignments follow the same operand and variable-reference order.
+func (s *NoxScriptVM) updateClassicIntegerVariable_5078E3(op asm.Op, functionIndex int, trigger *Object) {
+	right := s.PopI32()
+	reference := s.popScriptVariableReference()
+	var result int32
+	if target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger); target != nil {
+		result = classicScriptIntegerArithmetic_507310(op, int32(*target), right)
+		*target = uint32(result)
+	}
+	s.PushI32(result)
+}
+
+// GAME.EXE PE32 0x107986 starts float addition assignment. Push the stored
+// binary32 result, as in the other arithmetic assignment opcodes.
+func (s *NoxScriptVM) updateClassicFloatVariable_507986(op asm.Op, functionIndex int, trigger *Object) {
+	rightWord := s.PopU32()
+	reference := s.popScriptVariableReference()
+	var result uint32
+	if target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger); target != nil {
+		result = scriptFloatArithmeticWord_50758D(op, *target, rightWord)
+		*target = result
+	}
+	s.PushU32(result)
+}
+
+// GAME.EXE PE32 0x1079EE appends the suffix and pushes the new string slot.
+func (s *NoxScriptVM) appendClassicStringVariable_5079EE(functionIndex int, trigger *Object) {
+	suffix := s.PopString()
+	reference := s.popScriptVariableReference()
+	var result uint32
+	if target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger); target != nil {
+		result = s.NewString(s.GetString(*target) + suffix)
+		*target = result
+	}
+	s.PushU32(result)
+}
+
 // indexScriptVariable_5087B1 emits the indexed value or reference before
 // telling the interpreter whether to continue. The original int read uses
 // a strict upper bound, while 00508879 and 00508904 admit the end index.

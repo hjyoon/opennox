@@ -143,3 +143,50 @@ func TestClassicCompoundAssignmentKeepsPE32ResultWord(t *testing.T) {
 		})
 	}
 }
+
+func TestClassicFloatAssignmentPushesOriginalWord(t *testing.T) {
+	const signalingNaN = 0x7f812345
+	for _, tc := range []struct {
+		name         string
+		selector     uint32
+		offset       uint32
+		localStored  uint32
+		globalStored uint32
+		objectStored uint32
+	}{
+		{"local x87 store", 0, 0, 0x7fc12345, 0, 0},
+		{"global x87 store", 1, 0, 0, 0x7fc12345, 0},
+		{"object DWORD store", 0, 0xffffffff, 0, 0, signalingNaN},
+		{"missing local word", 0, 1, 0, 0, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			vm := new(NoxScriptVM)
+			function := scriptCallbackFunc502490("float assignment", 1,
+				uint32(asm.OpPushInt), tc.selector,
+				uint32(asm.OpPushInt), tc.offset,
+				uint32(asm.OpPushInt), signalingNaN,
+				uint32(asm.OpStoreFloat),
+				uint32(asm.OpReturn),
+			)
+			function.Values = make([]uint32, 1)
+			vm.vm.funcs = []ScriptFunc{
+				{FuncDef: asm.FuncDef{VarsSz: 2}},
+				{Values: make([]uint32, 1)},
+				function,
+			}
+			objectWords := [2]uint32{}
+			trigger := &Object{ScriptVars: unsafe.Pointer(&objectWords[0])}
+			if err := vm.CallByIndex(2, nil, trigger); err != nil {
+				t.Fatal(err)
+			}
+			if got := vm.PopU32(); got != signalingNaN {
+				t.Fatalf("assignment result = %08x, want raw %08x", got, signalingNaN)
+			}
+			if local, global, stored := function.Values[0], vm.vm.funcs[1].Values[0], objectWords[1]; local != tc.localStored ||
+				global != tc.globalStored || stored != tc.objectStored {
+				t.Fatalf("local, global, object = %08x, %08x, %08x, want %08x, %08x, %08x",
+					local, global, stored, tc.localStored, tc.globalStored, tc.objectStored)
+			}
+		})
+	}
+}

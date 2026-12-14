@@ -125,8 +125,7 @@ scriptInstructions:
 			s.pushDeclaredVariableReference_5074B3(functionIndex, globalSelector, variableIndex)
 			continue
 		case asm.OpPushInt, asm.OpPushString:
-			v := readInt()
-			s.PushI32(v)
+			s.PushI32(readInt())
 			continue
 		case asm.OpPushFloat: // GAME.EXE 00507551 loads and stores the immediate through x87.
 			s.PushU32(scriptFloatLoadWord_50749A(readInstructionWord()))
@@ -158,60 +157,18 @@ scriptInstructions:
 				remainingCode = function.Code[instructionIndex:]
 			}
 			continue
-		case asm.OpStoreInt, asm.OpStoreString:
-			value := s.PopU32()
-			reference := s.popScriptVariableReference()
-			if target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger); target != nil {
-				*target = value
-			}
-			s.PushU32(value)
-			continue
-		case asm.OpStoreFloat:
-			value := s.PopU32()
-			reference := s.popScriptVariableReference()
-			if target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger); target != nil {
-				if reference.isObjectVariable() {
-					*target = value // 005078D4 copies the DWORD in the object branch.
-				} else {
-					*target = scriptFloatLoadWord_50749A(value) // 0050788D and 005078B0 store through x87.
-				}
-			}
-			s.PushU32(value)
+		case asm.OpStoreInt, asm.OpStoreFloat, asm.OpStoreString:
+			s.assignClassicVariable_5077F7(op, functionIndex, trigger)
 			continue
 		case asm.OpStoreIntMul, asm.OpStoreIntDiv, asm.OpStoreIntAdd, asm.OpStoreIntSub, asm.OpStoreIntMod,
 			asm.OpStoreIntLSh, asm.OpStoreIntRSh, asm.OpStoreIntAnd, asm.OpStoreIntOr, asm.OpStoreIntXOr:
-			rhs := s.PopI32()
-			reference := s.popScriptVariableReference()
-			target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger)
-			if target != nil {
-				lhs := classicScriptIntegerArithmetic_507310(op, int32(*target), rhs)
-				*target = uint32(lhs)
-				s.PushI32(lhs)
-			} else {
-				s.PushI32(0)
-			}
+			s.updateClassicIntegerVariable_5078E3(op, functionIndex, trigger)
 			continue
 		case asm.OpStoreFloatMul, asm.OpStoreFloatDiv, asm.OpStoreFloatAdd, asm.OpStoreFloatSub:
-			rightWord := s.PopU32()
-			reference := s.popScriptVariableReference()
-			target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger)
-			if target != nil {
-				*target = scriptFloatArithmeticWord_50758D(op, *target, rightWord)
-				s.PushU32(*target)
-			} else {
-				s.PushU32(0)
-			}
+			s.updateClassicFloatVariable_507986(op, functionIndex, trigger)
 			continue
-		case asm.OpStoreStringAdd: // GAME.EXE 005079EE.
-			suffix := s.PopString()
-			reference := s.popScriptVariableReference()
-			target := s.scriptVariableWriteTarget_5077F7(functionIndex, reference, trigger)
-			if target != nil {
-				*target = s.NewString(s.GetString(*target) + suffix)
-				s.PushU32(*target)
-			} else {
-				s.PushU32(0)
-			}
+		case asm.OpStoreStringAdd:
+			s.appendClassicStringVariable_5079EE(functionIndex, trigger)
 			continue
 		case asm.OpIntEq:
 			rhs := s.PopI32()

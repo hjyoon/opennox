@@ -84,9 +84,15 @@ func SwapAlternateEquipment_4672C0() {
 		}
 		return
 	}
+	swapSingleAlternateWeapon_46732F(alternateCell, alternate, current[inventoryWeaponHand], player.WeaponEquip, quiver)
+}
 
+// GAME.EXE 0046732F–004673E6 (PE32 0x06732F–0x0673E6) uses the
+// secondary inventory cell to reload a quiver or dequip and equip a weapon.
+func swapSingleAlternateWeapon_46732F(alternateCell *inventoryCell, alternate *client.Drawable, equippedCode, weaponEquip uint32, quiver bool) {
 	if alternate != nil {
-		if alternateCell.codes[0] == current[inventoryWeaponHand] {
+		// The alternate loadout extension permits retaining the same weapon.
+		if alternateCell.codes[0] == equippedCode {
 			return
 		}
 		if quiver {
@@ -97,7 +103,7 @@ func SwapAlternateEquipment_4672C0() {
 			return
 		}
 	}
-	if equipped := inventoryEquippedWeapon(player.WeaponEquip); equipped != nil {
+	if equipped := inventoryEquippedWeapon(weaponEquip); equipped != nil {
 		inventoryDequipForAlternate(equipped)
 		return
 	}
@@ -108,6 +114,8 @@ func SwapAlternateEquipment_4672C0() {
 	}
 }
 
+// GAME.EXE 00467363 (PE32 0x067363) records the item before requesting
+// removal. The client's dequip report uses that item to continue the swap.
 func inventoryDequipForAlternate(equipped *client.Drawable) {
 	weaponAwaitingDequip_6D7BF0 = equipped
 	sendInventoryItem(netmsg.MSG_TRY_DEQUIP, equipped)

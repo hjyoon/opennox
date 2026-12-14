@@ -211,21 +211,28 @@ func UpdateInventoryAlternateHands() {
 	current := inventoryCurrentHandCodes()
 	op, code, done := swap.next(current, time.Now())
 	if code != 0 {
-		if item := findClientInventoryDrawable(code); item != nil {
-			original := item.NetCode32
-			item.NetCode32 = code
-			sent := sendInventoryItem(op, item) != 0
-			item.NetCode32 = original
-			if sent {
-				return
-			}
+		if sendInventoryHandSwapRequest(op, code) {
+			return
 		}
-		done = true
-	}
-	if !done {
+	} else if !done {
 		return
 	}
+	commitInventoryHandSwap(swap, current)
+}
 
+func sendInventoryHandSwapRequest(op netmsg.Op, code uint32) bool {
+	item := findClientInventoryDrawable(code)
+	if item == nil {
+		return false
+	}
+	originalCode := item.NetCode32
+	item.NetCode32 = code
+	sent := sendInventoryItem(op, item) != 0
+	item.NetCode32 = originalCode
+	return sent
+}
+
+func commitInventoryHandSwap(swap *inventoryHandSwap, current inventoryHandCodes) {
 	inventoryAlternateHands.pending = nil
 	lostReturnWeapon := false
 	if swap.changed(inventoryWeaponHand, current) {

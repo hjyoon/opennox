@@ -115,11 +115,11 @@ func init() {
 		pushUpdateCall53B030(obj)
 	})
 	server.RegisterObjectUpdateRecordGo[server.TriggerUpdateData]("TriggerUpdate", objectUpdateIDs.Trigger, func(obj *server.Object) { updateTrigger53B1B0(obj) })
-	server.RegisterObjectUpdateGo("ToggleUpdate", objectUpdateIDs.Toggle, func(obj *server.Object) { updateToggle53B060(obj) }, 60)
+	registerParsedObjectUpdate("ToggleUpdate", objectUpdateIDs.Toggle, func(obj *server.Object) { updateToggle53B060(obj) }, parseUpdateTrigger)
 	server.RegisterObjectUpdateRecordGo[server.MonsterUpdateData]("MonsterUpdate", objectUpdateIDs.Monster, func(obj *server.Object) {
 		Nox_xxx_unitUpdateMonster_50A5C0(obj)
 	})
-	server.RegisterObjectUpdateGo("LoopAndDamageUpdate", objectUpdateIDs.LoopAndDamage, server.LoopAndDamageUpdate53B300, 16)
+	registerParsedObjectUpdate("LoopAndDamageUpdate", objectUpdateIDs.LoopAndDamage, server.LoopAndDamageUpdate53B300, parseLoopAndDamageUpdateRecord)
 	server.RegisterObjectUpdateRecordGo[server.ElevatorUpdateData]("ElevatorUpdate", objectUpdateIDs.Elevator, updateElevator53B5D0)
 	server.RegisterObjectUpdateRecordGo[server.ElevatorShaftUpdateData]("ElevatorShaftUpdate", objectUpdateIDs.ElevatorShaft, func(obj *server.Object) { updateElevatorShaft53B380(obj) })
 	server.RegisterObjectUpdateGo(
@@ -262,8 +262,6 @@ func init() {
 
 	server.RegisterObjectUpdateParse("PushUpdate", objectUpdateParser(parseUpdatePush))
 	server.RegisterObjectUpdateParse("TriggerUpdate", objectUpdateParser(parseUpdateTrigger))
-	server.RegisterObjectUpdateParse("ToggleUpdate", objectUpdateParser(parseUpdateTrigger))
-	server.RegisterObjectUpdateParse("LoopAndDamageUpdate", objectUpdateParser(parseUpdateLoopDamage))
 	server.RegisterObjectUpdateParse("LifetimeUpdate", objectUpdateParser(parseUpdateLifetime))
 	server.RegisterObjectUpdateParse("SkullUpdate", objectUpdateParser(parseUpdateSkull))
 }

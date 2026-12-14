@@ -41,9 +41,9 @@ func TestObjectUpdateParsersLoadNativeRecords(t *testing.T) {
 	if !math.Signbit(float64(push.Radius)) || !math.Signbit(float64(push.RadiusCopy)) || push.Force != 2.75 {
 		t.Fatalf("push record = %+v", push)
 	}
-	damage := (*[3]int32)(load("LoopAndDamageUpdate", "\t-3+17", "19tail"))
-	if *damage != [3]int32{-3, 17, 19} {
-		t.Fatalf("loop-and-damage record = %v", *damage)
+	damage := (*server.LoopAndDamageUpdateData53B300)(load("LoopAndDamageUpdate", "\t-3+17", "19tail"))
+	if damage.Arguments != [3]int32{-3, 17, 19} {
+		t.Fatalf("loop-and-damage record arguments = %v", damage.Arguments)
 	}
 	lifetime := (*server.LifetimeUpdateData53B8F0)(load("LifetimeUpdate", "  +280suffix"))
 	if lifetime.Duration != 280 {

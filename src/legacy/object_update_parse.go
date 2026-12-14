@@ -18,6 +18,12 @@ func objectUpdateParser[T any](parse func(*byte, *T)) server.ObjectParseFunc {
 	}
 }
 
+func registerParsedObjectUpdate[T any](name string, address unsafe.Pointer, update server.UpdateFunc, parse func(*byte, *T)) {
+	var record T
+	server.RegisterObjectUpdateGo(name, address, update, unsafe.Sizeof(record))
+	server.RegisterObjectUpdateParse(name, objectUpdateParser(parse))
+}
+
 func parseUpdateSkull(args *byte, data *server.SkullUpdateData) {
 	if name, _ := scanThingWord(alloc.GoString(args)); name != "" {
 		alloc.StrCopyZero(data.ProjectileName[:], name)
@@ -33,6 +39,10 @@ func parseUpdatePush(args *byte, data *server.PushUpdateData53B030) {
 		}
 	}
 	data.RadiusCopy = data.Radius
+}
+
+func parseLoopAndDamageUpdateRecord(args *byte, record *server.LoopAndDamageUpdateData53B300) {
+	parseUpdateLoopDamage(args, &record.Arguments)
 }
 
 func parseUpdateLoopDamage(args *byte, data *[3]int32) {

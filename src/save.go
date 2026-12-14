@@ -235,7 +235,7 @@ func clientSavePlayerChar(path string, data []byte) int {
 	} else {
 		save.Stage = 0
 	}
-	if !savePlayerClientData(path) {
+	if !savePlayerClientData_41A230(path) {
 		networkLogPrint("SavePlayerOnClient: Unable to save client data to file\n")
 		return 0
 	}
@@ -621,7 +621,7 @@ func beginQuestShutdownSaves_4DCD40() {
 		update := unit.UpdateDataPlayer()
 		player := update.Player
 		if player.QuestParticipation != 0 && update.QuestSavePending != 1 {
-			if savePlayerServerData(path, player.PlayerIndex()) {
+			if savePlayerServerData_41A140(path, player.PlayerIndex()) {
 				sendPlayerSaveToClient_41CFA0(path, player.PlayerIndex())
 			}
 			ifs.Remove(path)
@@ -647,7 +647,7 @@ func saveAndDisconnectQuestPlayer_4DCFB0(playerUnit *server.Object) {
 		}
 		tempPath := datapath.Save("_temp_.dat")
 		disconnectAfterSave := true
-		if savePlayerServerData(tempPath, player.PlayerIndex()) {
+		if savePlayerServerData_41A140(tempPath, player.PlayerIndex()) {
 			disconnectAfterSave = sendPlayerSaveToClient_41CFA0(tempPath, player.PlayerIndex())
 		}
 		ifs.Remove(tempPath)
@@ -737,35 +737,9 @@ func serverPlayerSaveBufferSize_41CC50(path string) int64 {
 	return wireSize
 }
 
-func savePlayerData(path string, playerIndex ntype.PlayerInd) bool {
-	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.SaveKey)
-	if err != nil {
-		networkLogPrintf("SavePlayerData: Can't open file '%s': %v\n", path, err)
-		return false
-	}
-	defer cf.Close()
-
-	if !savePlayerServerDataTo(cf, playerIndex) {
-		return false
-	}
-	if !savePlayerClientDataTo(cf) {
-		return false
-	}
-	return true
-}
-
-func savePlayerServerData(path string, playerIndex ntype.PlayerInd) bool {
-	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.SaveKey)
-	if err != nil {
-		networkLogPrintf("SavePlayerData: Can't open file '%s': %v\n", path, err)
-		return false
-	}
-	defer cf.Close()
-
-	return savePlayerServerDataTo(cf, playerIndex)
-}
-
-func savePlayerServerDataTo(cf *cryptfile.CryptFile, playerIndex ntype.PlayerInd) bool {
+// savePlayerServerData_41A140 validates the player before creating the save.
+// GAME.EXE PE32 file offset 0x1A140.
+func savePlayerServerData_41A140(path string, playerIndex ntype.PlayerInd) bool {
 	s := noxServer
 	player := s.Players.ByInd(playerIndex)
 	if player == nil {
@@ -777,6 +751,12 @@ func savePlayerServerDataTo(cf *cryptfile.CryptFile, playerIndex ntype.PlayerInd
 		return false
 	}
 	info := player.Info()
+	cf, err := cryptfile.OpenFile(path, cryptfile.WriteOnly, crypt.SaveKey)
+	if err != nil {
+		networkLogPrintf("SavePlayerData: Can't open file '%s': %v\n", path, err)
+		return false
+	}
+	defer cf.Close() // GAME.EXE 0041A1F7 closes the file before returning success.
 
 	for _, section := range serverSaveSections {
 		cf.WriteU32(uint32(section.sectionID))
@@ -791,7 +771,9 @@ func savePlayerServerDataTo(cf *cryptfile.CryptFile, playerIndex ntype.PlayerInd
 	return true
 }
 
-func savePlayerClientData(path string) bool {
+// savePlayerClientData_41A230 appends the client sections to a server save.
+// GAME.EXE PE32 file offset 0x1A230.
+func savePlayerClientData_41A230(path string) bool {
 	cf, err := cryptfile.OpenFile(path, cryptfile.Append, crypt.SaveKey)
 	if err != nil {
 		networkLogPrintf("SavePlayerDataClient: Can't open file '%s': %v\n", path, err)
@@ -799,10 +781,6 @@ func savePlayerClientData(path string) bool {
 	}
 	defer cf.Close()
 
-	return savePlayerClientDataTo(cf)
-}
-
-func savePlayerClientDataTo(cf *cryptfile.CryptFile) bool {
 	if legacy.BookRewardActive_45D9B0() != 0 {
 		legacy.FinishBookRewardAnimation_45D870()
 	}
@@ -817,7 +795,7 @@ func savePlayerClientDataTo(cf *cryptfile.CryptFile) bool {
 			return false
 		}
 	}
-	cf.WriteU32(0) // TODO: is it required?
+	cf.WriteU32(0) // GAME.EXE 0041A2C1 writes the section terminator.
 	return true
 }
 
@@ -988,7 +966,9 @@ func saveCoopGame(name string) bool {
 		save.Flags |= 8
 	}
 	save.Stage = campaignStageForSave_450750()
-	if !savePlayerData(ppath, pl.PlayerIndex()) {
+	// GAME.EXE 004DB4B0 creates and closes the server save. The call at
+	// 004DB4C1 reopens it for append after the server write succeeds.
+	if !savePlayerServerData_41A140(ppath, pl.PlayerIndex()) || !savePlayerClientData_41A230(ppath) {
 		return false
 	}
 	if name != common.SaveTmp {

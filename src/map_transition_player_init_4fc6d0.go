@@ -59,7 +59,7 @@ func (s *Server) mapTransitionPlayerInit4FC6D0() {
 		},
 
 		SavePlayerData: func(path string, index uint8) int32 {
-			return int32(bool2int(savePlayerServerData(path, ntype.PlayerInd(index))))
+			return int32(bool2int(savePlayerServerData_41A140(path, ntype.PlayerInd(index))))
 		},
 		PreparePlayerData: func(index uint8) int32 {
 			return int32(bool2int(characterSaveTransferPending_419EE0(ntype.PlayerInd(index))))

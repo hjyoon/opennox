@@ -6,8 +6,6 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/console"
-	"github.com/opennox/libs/datapath"
-	"github.com/opennox/libs/ifs"
 	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
@@ -64,6 +62,8 @@ func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packe
 	if unit == nil {
 		return true
 	}
+	// GAME.EXE 0051BB8F reads the player's update record before dispatch.
+	packetUpdate := unit.UpdateDataPlayer()
 	streamSize := len(packet)
 	for len(packet) > 0 {
 		opcode = netmsg.Op(packet[0])
@@ -87,7 +87,7 @@ func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packe
 			})
 			consumed, ok = 1+n, err == nil
 		} else {
-			consumed, ok = s.onPacketOp(playerIndex, opcode, packet, player, unit)
+			consumed, ok = s.onPacketOp(playerIndex, opcode, packet, player, unit, packetUpdate)
 		}
 		if !ok {
 			netstr.Log.Printf("SERVER: ERR: op=%d (%s) [%d:???]\n%02x %x", int(opcode), opcode.String(), opcode.Len(), packet[0], packet[1:])
@@ -105,7 +105,7 @@ func (s *Server) processClientPacketWithTrace(playerIndex ntype.PlayerInd, packe
 	return true
 }
 
-func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *server.Player, u *server.Object) (int, bool) {
+func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *server.Player, u *server.Object, packetUpdate *server.PlayerUpdateData) (int, bool) {
 	if n, ok, err := s.Server.OnPacketOpSub(pli, op, data, pl, u); err != nil {
 		return n, false
 	} else if ok {
@@ -318,27 +318,10 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		legacy.Nox_net_importantACK_4E55A0(pl.PlayerIndex(), id)
 		return 5, true
 	case netmsg.MSG_REQUEST_MAP:
-		// GAME.EXE 0051C545, PE32 file offset 0x11C545.
-		s.PlayerGoObserver(pl, true, true)
-		if playerUnit := pl.PlayerUnit; playerUnit != nil {
-			legacy.RemoveObjectTeamMembership_419570(playerUnit.TeamPtr(), pl.NetCodeVal)
-		}
-		s.MapSend.StartSendShared(pl.PlayerIndex())
+		s.beginRequestedMapTransfer_51C545(pl)
 		return 1, true
 	case netmsg.MSG_REQUEST_SAVE_PLAYER:
-		if len(data) < 3 {
-			return 0, false
-		}
-		if noxflags.HasGame(noxflags.GameModeQuest) && pl.Index() != server.HostPlayerIndex && pl.IsActive() && u != nil && u.UpdateDataPlayer().QuestSavePending == 1 {
-			s.PlayerDisconnect(pl, server.PlayerDisconnectNormal)
-		} else {
-			fname := datapath.Save("_temp_.dat")
-			defer ifs.Remove(fname)
-			if savePlayerServerData_41A140(fname, pl.PlayerIndex()) {
-				sendPlayerSaveToClient_41CFA0(fname, pl.PlayerIndex())
-			}
-		}
-		return 3, true
+		return s.handlePlayerSaveRequest_51C5BB(data, pl, packetUpdate)
 	case netmsg.MSG_TEAM_MSG:
 		if len(data) < 10 {
 			return 0, false

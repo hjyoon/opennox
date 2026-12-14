@@ -44,7 +44,7 @@ func TestOnPacketTradeDoesNotFallbackToLegacyDecoder51BAD0(t *testing.T) {
 			packet := make([]byte, tc.size)
 			packet[0] = byte(netmsg.MSG_TRADE)
 			packet[1] = tc.subtype
-			if n, valid := s.onPacketOp(0, netmsg.MSG_TRADE, packet, player, unit); n != tc.size || !valid {
+			if n, valid := s.onPacketOp(0, netmsg.MSG_TRADE, packet, player, unit, update); n != tc.size || !valid {
 				t.Fatalf("dispatch = (%d,%t), want (%d,true)", n, valid, tc.size)
 			}
 		})
@@ -74,13 +74,13 @@ func TestOnPacketTradeRejectsMalformedWithoutLegacyDecoder51BAD0(t *testing.T) {
 		{byte(netmsg.MSG_TRADE), 0x10, 0},
 		{byte(netmsg.MSG_TRADE), 0xff},
 	} {
-		if n, valid := s.onPacketOp(0, netmsg.MSG_TRADE, packet, player, unit); n != 0 || valid {
+		if n, valid := s.onPacketOp(0, netmsg.MSG_TRADE, packet, player, unit, update); n != 0 || valid {
 			t.Fatalf("packet %x dispatch = (%d,%t), want (0,false)", packet, n, valid)
 		}
 	}
 
 	unknown := []byte{0xfe}
-	if n, valid := s.onPacketOp(0, netmsg.Op(unknown[0]), unknown, player, unit); n != 0 || valid {
+	if n, valid := s.onPacketOp(0, netmsg.Op(unknown[0]), unknown, player, unit, update); n != 0 || valid {
 		t.Fatalf("unknown opcode dispatch = (%d,%t), want (0,false)", n, valid)
 	}
 }

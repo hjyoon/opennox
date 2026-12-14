@@ -43,11 +43,12 @@ func (s *Server) Game4TradePacketNative(unit *server.Object, packet []byte) int 
 	if unit == nil || unit.UpdateData == nil || len(packet) < 2 || packet[0] != byte(netmsg.MSG_TRADE) {
 		return -1
 	}
-	player := unit.UpdateDataPlayer().Player
+	update := unit.UpdateDataPlayer()
+	player := update.Player
 	if player == nil {
 		return -1
 	}
-	n, ok := s.onPacketOp(ntype.PlayerInd(player.PlayerInd), netmsg.MSG_TRADE, packet, player, unit)
+	n, ok := s.onPacketOp(ntype.PlayerInd(player.PlayerInd), netmsg.MSG_TRADE, packet, player, unit, update)
 	if !ok {
 		return -1
 	}

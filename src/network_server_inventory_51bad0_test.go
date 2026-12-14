@@ -43,7 +43,7 @@ func TestOnPacketInventoryNative51BAD0ConsumesExactPackets(t *testing.T) {
 			if n != tc.size || !handled || !valid {
 				t.Fatalf("dispatch = (%d,%t,%t), want (%d,true,true)", n, handled, valid, tc.size)
 			}
-			if n, valid := s.onPacketOp(0, tc.op, packet, player, unit); n != tc.size || !valid {
+			if n, valid := s.onPacketOp(0, tc.op, packet, player, unit, update); n != tc.size || !valid {
 				t.Fatalf("server dispatch = (%d,%t), want (%d,true)", n, valid, tc.size)
 			}
 		})

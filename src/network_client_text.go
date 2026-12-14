@@ -68,7 +68,7 @@ func (c *Client) receiveClientTextPacket_48EA70(data []byte) int {
 }
 
 // decodeClientTextMessage_491ABE keeps the received WCHARs for the HUD, bubble, and notice.
-// GAME.EXE PE32 file offset 0x091ABE. Go's narrow chat also carries UTF-8 script output.
+// GAME.EXE PE32 file offset 0x091ABE.
 func decodeClientTextMessage_491ABE(msg *noxnet.MsgText, stringManager *strman.StringManager) (string, []uint16, strman.ID) {
 	if msg.Flags.Has(noxnet.TextLocalized) {
 		source := strman.ID(msg.Text())
@@ -79,7 +79,7 @@ func decodeClientTextMessage_491ABE(msg *noxnet.MsgText, stringManager *strman.S
 	if msg.Flags.Has(noxnet.TextTeam) {
 		teamPrefix = stringManager.GetStringInFile("Guirank.c:team", "cdecode.c") + ": "
 	}
-	if msg.Flags.Has(noxnet.TextUTF8) {
+	if msg.Flags.Has(noxnet.TextNarrow) {
 		text := teamPrefix + msg.Text()
 		return text, append(utf16.Encode([]rune(text)), 0), ""
 	}

@@ -3,6 +3,8 @@ package opennox
 import (
 	"encoding/binary"
 	"fmt"
+	"strings"
+	"unicode/utf16"
 	"unsafe"
 
 	"github.com/opennox/libs/console"
@@ -18,6 +20,26 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+// setScriptChatText sends rewritten text using the wide message format that
+// GAME.EXE also reads at 00491B4B. The count includes the final zero word.
+func setScriptChatText(msg *noxnet.MsgText, text string) {
+	text, _, _ = strings.Cut(text, "\x00")
+	units := utf16.Encode([]rune(text))
+	const maxUnits = 254
+	if len(units) > maxUnits {
+		units = units[:maxUnits]
+		if last := units[len(units)-1]; last >= 0xd800 && last <= 0xdbff {
+			units = units[:len(units)-1]
+		}
+	}
+	msg.Flags = noxnet.TextUTF16 | msg.Flags&noxnet.TextTeam
+	msg.Size = byte(len(units) + 1)
+	msg.Data = make([]byte, 2*int(msg.Size))
+	for i, unit := range units {
+		binary.LittleEndian.PutUint16(msg.Data[2*i:], unit)
+	}
+}
 
 // processClientPacket_51BAD0 dispatches input from a client, the local host or
 // the replay stream. GAME.EXE PE32 file offset 0x11BAD0.
@@ -225,9 +247,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 				return msz, true // mute
 			}
 			if text != orig {
-				msg.Flags = noxnet.TextUTF8
-				msg.Data = []byte(text + "\x00")
-				msg.Size = byte(len(text))
+				setScriptChatText(&msg, text)
 			}
 			for it := s.Players.First(); it != nil; it = s.Players.Next(it) {
 				if noxflags.HasGame(noxflags.GameClient) && it.Index() == server.HostPlayerIndex {
@@ -255,9 +275,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			return msz, true // mute
 		}
 		if text != orig {
-			msg.Flags = noxnet.TextUTF8 | noxnet.TextTeam
-			msg.Data = []byte(text + "\x00")
-			msg.Size = byte(len(text))
+			setScriptChatText(&msg, text)
 		}
 		for it := s.Players.First(); it != nil; it = s.Players.Next(it) {
 			uit := it.PlayerUnit

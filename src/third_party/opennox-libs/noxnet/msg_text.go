@@ -3,6 +3,7 @@ package noxnet
 import (
 	"encoding/binary"
 	"io"
+	"unicode/utf8"
 
 	"github.com/opennox/libs/binenc"
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -14,8 +15,10 @@ func init() {
 
 const (
 	TextTeam      = TextFlags(0x1)
-	TextUTF8      = TextFlags(0x2)
-	TextFlag4     = TextFlags(0x2)
+	TextNarrow    = TextFlags(0x2)
+	TextUTF8      = TextNarrow // Older OpenNox builds also used this flag for UTF-8.
+	TextFlag4     = TextNarrow
+	TextUTF16     = TextFlags(0x4)
 	TextLocalized = TextFlags(0x8)
 	TextNotice    = TextFlags(0x10)
 	TextFlag20    = TextFlags(0x20)
@@ -44,12 +47,18 @@ func (*MsgText) NetOp() netmsg.Op {
 }
 
 func (p *MsgText) Text() string {
-	if p.Flags.Has(TextUTF8) || p.Flags.Has(TextLocalized) {
-		data, sz := p.Data, int(p.Size)
-		if len(data) > sz {
-			data = data[:sz]
+	if p.Flags.Has(TextNarrow | TextLocalized) {
+		text := binenc.CString(p.Data[:min(len(p.Data), int(p.Size))])
+		if p.Flags.Has(TextLocalized) || utf8.ValidString(text) {
+			return text
 		}
-		return binenc.CString(data)
+		// GAME.EXE widens each narrow byte in the default C locale. Valid
+		// UTF-8 also remains readable when sent by an older OpenNox server.
+		units := make([]rune, len(text))
+		for i := range units {
+			units[i] = rune(text[i])
+		}
+		return string(units)
 	}
 	// UTF-16
 	data, sz := p.Data, 2*int(p.Size)
@@ -60,7 +69,7 @@ func (p *MsgText) Text() string {
 }
 
 func (p *MsgText) Payload() []byte {
-	if !p.Flags.Has(TextUTF8) && !p.Flags.Has(TextLocalized) {
+	if !p.Flags.Has(TextNarrow | TextLocalized) {
 		i := binenc.CLen16(p.Data)
 		if i+2 < len(p.Data) {
 			return p.Data[i+2:]
@@ -79,7 +88,7 @@ func (p *MsgText) dataSize() int {
 		return len(p.Data)
 	}
 	sz := int(p.Size)
-	if !p.Flags.Has(TextUTF8) && !p.Flags.Has(TextLocalized) {
+	if !p.Flags.Has(TextNarrow | TextLocalized) {
 		sz *= 2
 	}
 	data := p.Data
@@ -120,7 +129,7 @@ func (p *MsgText) Decode(data []byte) (int, error) {
 	p.Dur = binary.LittleEndian.Uint16(data[8:10])
 	data = data[10:]
 	sz := int(p.Size)
-	if !p.Flags.Has(TextUTF8) && !p.Flags.Has(TextLocalized) {
+	if !p.Flags.Has(TextNarrow | TextLocalized) {
 		sz *= 2
 	}
 	if sz > len(data) {

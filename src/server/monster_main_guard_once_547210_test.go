@@ -19,5 +19,5 @@ func TestMonsterMainGuard547210AlreadyProbedPrefixDoesNotRepeat(t *testing.T) {
 			t.Fatal("stable classifier repeated the entry-prefix GUARD query")
 			return nil
 		},
-	}, ai.ACTION_WAIT)
+	})
 }

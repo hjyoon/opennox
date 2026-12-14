@@ -224,6 +224,48 @@ func TestMonsterMainNative547210PassiveAfterConversationCheck(t *testing.T) {
 	}
 }
 
+func TestMonsterMainNative547210ConfusionReadsLiveStack(t *testing.T) {
+	oldFlags := noxflags.GetGame()
+	noxflags.ResetGame()
+	noxflags.SetGame(noxflags.GameModeCoop)
+	t.Cleanup(func() {
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+	})
+
+	for _, tc := range []struct {
+		name                 string
+		cachedHead, liveHead ai.ActionType
+		wantIndex            int8
+	}{
+		{"already confused on live stack", ai.ACTION_WAIT, ai.ACTION_CONFUSED, 0},
+		{"confused only on cached stack", ai.ACTION_CONFUSED, ai.ACTION_WAIT, 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := unitFollowTestServer5158C0(t)
+			unit := passiveMonsterTestObject547210(t)
+			unit.serverHandle = s.handle
+			unit.Buffs = 1<<ENCHANT_CONFUSED | 1<<ENCHANT_ANTI_MAGIC
+			cached := unit.UpdateDataMonster()
+			cached.AIStack[0].Action = uint32(tc.cachedHead)
+			live := *cached
+			live.AIStack[0].Action = uint32(tc.liveHead)
+			if !s.MonsterMainNativeRuntime547210(unit, MonsterMainRuntime547210{
+				GUICursorActive: func() bool {
+					unit.UpdateData = unsafe.Pointer(&live)
+					return true
+				},
+				FindObjectAtCursor: func(*Object) *Object { return nil },
+			}) {
+				t.Fatal("confused monster tick was not handled")
+			}
+			if live.AIStackIndex != tc.wantIndex || live.AIStackHead().Type() != ai.ACTION_CONFUSED {
+				t.Fatalf("live action %v at %d, want CONFUSED at %d", live.AIStackHead().Type(), live.AIStackIndex, tc.wantIndex)
+			}
+		})
+	}
+}
+
 func TestMonsterMainNative547210QuiescentDodgeMonster(t *testing.T) {
 	oldFlags := noxflags.GetGame()
 	noxflags.ResetGame()

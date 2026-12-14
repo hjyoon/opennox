@@ -63,7 +63,7 @@ func TestMonsterMainGuard547210UsesLivePredicatesButCachedStimulusRecord(t *test
 					s.SetFrame(209)
 					return &Object{ObjClass: object.ClassPlayer}
 				},
-			}, ai.ACTION_WAIT)
+			})
 			if (calls == 1) != tc.wantQuery || calls > 1 {
 				t.Fatalf("query count = %d, want query %t", calls, tc.wantQuery)
 			}

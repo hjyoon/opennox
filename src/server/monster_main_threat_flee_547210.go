@@ -39,7 +39,7 @@ func (s *Server) monsterMainThreatFlee547210(unit *Object, update *MonsterUpdate
 	spilledDistance := monsterMoveToRunSpill544440(distance)
 	fleeRange := float64(update.FleeRange)
 	// x87 C0 alone admits unordered values at the outer comparison.
-	if !(distance < fleeRange) && !math.IsNaN(distance) && !math.IsNaN(fleeRange) {
+	if distance >= fleeRange {
 		return false
 	}
 	if update.StatusFlags.Has(object.MonStatusCanCastSpells) && update.SpellBlinkFlags != 0 &&

@@ -82,19 +82,11 @@ func (s *Server) MonsterMainNativeRuntime547210(unit *Object, runtime MonsterMai
 	if s.monsterMainConversation547210(unit, update, runtime) {
 		return true
 	}
-	// 005473EA..0054742A schedules confusion before the inversion probe;
-	// do not return here, since an inversion cast can preempt that action.
-	if unit.HasEnchant(ENCHANT_CONFUSED) && !update.HasAction(ai.ACTION_CONFUSED) {
-		head = unit.MonsterPushAction(ai.DEPENDENCY_IS_ENCHANTED, uint32(ENCHANT_CONFUSED))
-		unit.MonsterPushAction(ai.ACTION_CONFUSED)
-	}
-	if !unit.HasEnchant(ENCHANT_ANTI_MAGIC) && s.MonsterCastInversion5408D0(unit) {
+	head, handled := s.monsterMainReactToEnchantments_5473EA(unit, head, soundSet, runtime)
+	if handled {
 		return true
 	}
-	if monsterMainFear547210(unit, soundSet, runtime) {
-		return true
-	}
-	s.monsterMainGuardEnemyStimulus547210(unit, update, runtime, head.Type())
+	s.monsterMainGuardEnemyStimulus547210(unit, update, runtime)
 	runtime.guardStimulusDone = true
 	// Missing services are not evidence that an optional Blink was skipped.
 	// The production runtime binds both; incomplete callers remain conservative.
@@ -122,6 +114,20 @@ func (s *Server) MonsterMainNativeRuntime547210(unit *Object, runtime MonsterMai
 		return true
 	}
 	return s.monsterMainProgressTail547210(unit, update, head, runtime)
+}
+
+// GAME.EXE 005473EA–005474CE (PE32 0x1473EA–0x1474CE) checks confusion,
+// inversion and fear before Guard. The confusion check reads the live stack
+// through 0050A0D0. Its first push replaces the head retained for later phases.
+func (s *Server) monsterMainReactToEnchantments_5473EA(unit *Object, head *AIStackItem, soundSet unsafe.Pointer, runtime MonsterMainRuntime547210) (*AIStackItem, bool) {
+	if unit.HasEnchant(ENCHANT_CONFUSED) && !unit.UpdateDataMonster().HasAction(ai.ACTION_CONFUSED) {
+		head = unit.MonsterPushAction(ai.DEPENDENCY_IS_ENCHANTED, uint32(ENCHANT_CONFUSED))
+		unit.MonsterPushAction(ai.ACTION_CONFUSED)
+	}
+	if !unit.HasEnchant(ENCHANT_ANTI_MAGIC) && s.MonsterCastInversion5408D0(unit) {
+		return head, true
+	}
+	return head, monsterMainFear547210(unit, soundSet, runtime)
 }
 
 // monsterMainStableWithFood547210 supplies the final periodic food check from
@@ -446,7 +452,7 @@ func (s *Server) monsterMainActiveCombatStable547210(unit *Object, update *Monst
 	}
 
 	head := update.AIStackHead().Type()
-	s.monsterMainGuardEnemyStimulus547210(unit, update, runtime, head)
+	s.monsterMainGuardEnemyStimulus547210(unit, update, runtime)
 	switch head {
 	case ai.ACTION_MOVE_TO, ai.ACTION_FAR_MOVE_TO, ai.ACTION_MOVE_TO_HOME, ai.ACTION_ROAM, ai.ACTION_FLEE:
 		dx := float64(math.Float32frombits(update.MoveProgressXBits)) - float64(unit.WorldPosition.X)
@@ -466,24 +472,24 @@ func (s *Server) monsterMainActiveCombatStable547210(unit *Object, update *Monst
 	}
 }
 
-// monsterMainGuardEnemyStimulus547210 is GAME.EXE 005474EE..00547550.
+// monsterMainGuardEnemyStimulus547210 is GAME.EXE 005474CF–00547566
+// (PE32 0x1474CF–0x147566).
 // A GUARD retained below another action probes for a nearby enemy every 16th
 // frame while FIGHT is absent. A unit result produces the same one-tick
 // stimulus as a real hit and records CurrentEnemy as its source.
-func (s *Server) monsterMainGuardEnemyStimulus547210(unit *Object, update *MonsterUpdateData, runtime MonsterMainRuntime547210, head ai.ActionType) {
+func (s *Server) monsterMainGuardEnemyStimulus547210(unit *Object, update *MonsterUpdateData, runtime MonsterMainRuntime547210) {
 	if runtime.guardStimulusDone || unit == nil || unit.UpdateData == nil || update == nil || byte(s.Frame())&0xf != 0 {
 		return
 	}
-	// 005474CE..00547567 calls the aggression and action services on the live
+	// The original calls the aggression and action services on the live
 	// record, but writes the hit stimulus through MainAI's entry-cached record.
 	live := unit.UpdateDataMonster()
 	liveHead := live.AIStackHead()
 	if liveHead == nil {
 		return
 	}
-	head = liveHead.Type()
 	if !monsterMainCanAcquireEnemy547210(live.Aggression) || !live.HasAction(ai.ACTION_GUARD) ||
-		head == ai.ACTION_GUARD || live.HasAction(ai.ACTION_FIGHT) {
+		liveHead.Type() == ai.ACTION_GUARD || live.HasAction(ai.ACTION_FIGHT) {
 		return
 	}
 	findVisibleEnemy := runtime.EnemyAggro
@@ -494,7 +500,7 @@ func (s *Server) monsterMainGuardEnemyStimulus547210(unit *Object, update *Monst
 	if target := findVisibleEnemy(unit, guardEnemySearchRadius_547522); target != nil && target.ObjClass.HasAny(object.MaskUnits) {
 		update.StatusFlags |= object.MonStatusInjured
 		unit.DamageSource = update.CurrentEnemy
-		unit.DamageType = 11
+		unit.DamageType = uint32(object.DamageImpact)
 		unit.DamageFrame = s.Frame()
 	}
 }
@@ -525,7 +531,7 @@ func (s *Server) monsterMainActiveStable547210(unit *Object, update *MonsterUpda
 	}
 
 	head := update.AIStackHead().Type()
-	s.monsterMainGuardEnemyStimulus547210(unit, update, runtime, head)
+	s.monsterMainGuardEnemyStimulus547210(unit, update, runtime)
 	if update.StatusFlags.Has(object.MonStatusCanCastSpells) && s.monsterMainInversionCanAct547210(unit, update) {
 		return false
 	}

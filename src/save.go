@@ -68,7 +68,7 @@ func clientLoadCoopGame(name string) bool {
 	legacy.SetCoopLoadPending_4DCC70(1)
 	noxflags.SetGame(noxflags.GameMapIOInProgress)
 	serviceAudioDuringBlockingWork_43F140(500)
-	res := loadCoopGame(name)
+	res := loadCoopGame_4DB7E0(name)
 	serviceDigitalAudio_43F1A0()
 	noxflags.UnsetGame(noxflags.GameMapIOInProgress)
 	*memmap.PtrUint32(0x5D4594, legacy.LastCoopLoadFrameOffset_751F50) = noxServer.Frame()
@@ -538,8 +538,10 @@ func closeBookForCoopLoad_4738D0() int {
 	return 1
 }
 
-func loadCoopGame(name string) bool {
-	if name == "" {
+// loadCoopGame_4DB7E0 restores a saved campaign map and its player.
+// GAME.EXE PE32 file offset 0x0DB7E0.
+func loadCoopGame_4DB7E0(slotName string) bool {
+	if slotName == "" {
 		return false
 	}
 	if noxflags.HasGame(noxflags.GameClient) && closeBookForCoopLoad_4738D0() == 0 {
@@ -547,31 +549,43 @@ func loadCoopGame(name string) bool {
 	}
 	s := noxServer
 	s.deleteMapUnitsAndCoopPixies_4DB9C0()
-	if name != common.SaveTmp && copySaveSlot_4DC100(name, common.SaveTmp) != nil {
+	if slotName != common.SaveTmp && copySaveSlot_4DC100(slotName, common.SaveTmp) != nil {
 		return false
 	}
-	path := datapath.Save(common.SaveTmp, common.PlayerFile)
-	if _, err := ifs.Stat(path); os.IsNotExist(err) {
+	playerSavePath := datapath.Save(common.SaveTmp, common.PlayerFile)
+	if _, err := ifs.Stat(playerSavePath); os.IsNotExist(err) {
 		legacy.PrintLocalizedToPlayers("SaveGame.c:AutoSaveNotFound")
 		return false
 	}
-	firstScriptID, _ := readFirstSaveScriptObjectID_41D090(path)
+	if !s.restoreCoopServerPlayer_4DB8BD(playerSavePath) {
+		return false
+	}
+	return s.finishCoopGameLoad_4DB8FD(playerSavePath)
+}
+
+// GAME.EXE 004DB8BD, PE32 file offset 0x0DB8BD. Reserve the saved script
+// IDs and set the restore flags before reading the server sections.
+func (s *Server) restoreCoopServerPlayer_4DB8BD(playerSavePath string) bool {
+	firstScriptID, _ := readFirstSaveScriptObjectID_41D090(playerSavePath)
 	s.Objs.SetFirstObjectScriptID(server.ObjectScriptID(firstScriptID))
 	s.Objs.ResetObjectScriptIDs()
 	beginSoloMapRestore()
-	if legacy.LoadServerPlayerSave_41A2E0(path, server.HostPlayerIndex) == 0 {
-		return false
-	}
+	return legacy.LoadServerPlayerSave_41A2E0(playerSavePath, server.HostPlayerIndex) != 0
+}
+
+// GAME.EXE 004DB8FD, PE32 file offset 0x0DB8FD. Switch to the restored
+// map before applying the client sections and clearing the old messages.
+func (s *Server) finishCoopGameLoad_4DB8FD(playerSavePath string) bool {
 	legacy.Nox_xxx_cliPrepareGameplay1_460E60()
 	legacy.Nox_xxx_cliPrepareGameplay2_4721D0()
 	host := s.Players.ByInd(server.HostPlayerIndex)
-	host.Name()
 	mapName := host.SaveName()
-	s.setCurrentMapFilename_409D70(mapName + ".map")
-	setSoloSaveMapPath_4DB270(datapath.Save(common.SaveTmp, mapName, mapName+".map"))
-	s.SwitchMap(mapName + ".map")
+	mapFile := mapName + ".map"
+	s.setCurrentMapFilename_409D70(mapFile)
+	setSoloSaveMapPath_4DB270(datapath.Save(common.SaveTmp, mapName, mapFile))
+	s.SwitchMap(mapFile)
 	noxClient.showBlackScreen_44E0B0(false)
-	if legacy.LoadClientPlayerSave_41A480(path) == 0 {
+	if legacy.LoadClientPlayerSave_41A480(playerSavePath) == 0 {
 		return false
 	}
 	guiCon.Clear()

@@ -577,6 +577,42 @@ func TestPlayerInventoryReadNative41AC30RejectsQuestItemBeforePlacement(t *testi
 	}
 }
 
+func TestPlayerInventoryReadKeepsAppliedStateOnLateReadFailure41AC30(t *testing.T) {
+	payload := []byte{
+		3, 0, // Version three requires a trap-count byte after the quiver.
+		1,           // Inventory present.
+		77, 0, 0, 0, // Gold.
+		0, 0, 0, 0, // No items.
+		0,          // No equipped items.
+		0, 0, 0, 0, // No secondary weapon.
+		0, 0, 0, 0, // No quiver.
+	}
+	player := &server.Player{GoldVal: 9}
+	update := &server.PlayerUpdateData{Player: player, ActiveGlyphCount: 0x11223308}
+	unit := &server.Object{UpdateData: unsafe.Pointer(update)}
+	selectionCleared := false
+	readPlayerSaveTestPayload(t, payload, func(cf *cryptfile.CryptFile) error {
+		err := playerInventoryReadNative41AC30(cf, unit, playerInventoryReadHooks41AC30{
+			coopMode:    func() bool { return true },
+			questMode:   func() bool { return false },
+			syncLevel:   func(*server.Object) {},
+			protectGold: func(uint32, int32) {},
+			clearClientSelection: func() {
+				selectionCleared = true
+			},
+			notifyLoaded: func(byte) { t.Error("notified client after failed inventory load") },
+		})
+		if err == nil {
+			t.Error("missing trap count was accepted")
+		}
+		return nil
+	})
+	if !selectionCleared || player.GoldVal != 77 || update.ActiveGlyphCount != 0x11223308 {
+		t.Fatalf("partial restore: selection cleared %t, gold %d, traps %#x",
+			selectionCleared, player.GoldVal, update.ActiveGlyphCount)
+	}
+}
+
 func TestPlayerFieldbookReadNative41B420RestoresNamedGuides(t *testing.T) {
 	payload := writePlayerSaveTestPayload(t, func(cf *cryptfile.CryptFile) error {
 		if err := cf.WriteU16(1); err != nil {

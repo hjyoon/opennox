@@ -692,92 +692,11 @@ func playerInventoryReadNative41AC30(cf *cryptfile.CryptFile, unit *server.Objec
 			h.delayedDelete(item)
 			item = next
 		}
-		rawCount, err := cf.ReadU32()
-		if err != nil {
+		if err := h.restoreInventoryItems_41B06C(cf, unit, quest); err != nil {
 			return err
 		}
-		count := int32(rawCount)
-		if quest && count > 2560 {
-			return fmt.Errorf("quest inventory count %d exceeds 2560", count)
-		}
-		for index := int32(0); index < count; index++ {
-			nameLen, err := cf.ReadU8()
-			if err != nil {
-				return fmt.Errorf("inventory[%d] name length: %w", index, err)
-			}
-			name := make([]byte, int(nameLen))
-			if err := playerAttribReadExact41A590(cf, name); err != nil {
-				return fmt.Errorf("inventory[%d] name: %w", index, err)
-			}
-			item := h.newObject(string(name))
-			if item == nil {
-				return fmt.Errorf("inventory[%d] has unknown type %q", index, name)
-			}
-			if err := h.transferItem(item); err != nil {
-				return fmt.Errorf("inventory[%d] %q: %w", index, name, err)
-			}
-			item.WorldPosition = types.Pointf{X: 2944, Y: 2944}
-			if quest && !h.questItemAllowed(item) {
-				return fmt.Errorf("inventory[%d] %q is not valid in quest mode", index, name)
-			}
-			h.placeWorld(item, unit)
-			h.addPending()
-			if !h.placeInventory(unit, item) {
-				if !quest {
-					return fmt.Errorf("inventory[%d] %q could not be placed", index, name)
-				}
-				h.delayedDelete(item)
-			}
-			if !item.Flags().Has(object.FlagPending) && item.Flags().Has(object.FlagEquipped) {
-				h.tryDequip(unit, item)
-			}
-		}
-
-		equippedCount, err := cf.ReadU8()
-		if err != nil {
+		if err := h.restoreInventoryEquipment_41B194(cf, unit, entryUpdate, version, coop); err != nil {
 			return err
-		}
-		for index := 0; index < int(equippedCount); index++ {
-			scriptID, err := cf.ReadU32()
-			if err != nil {
-				return err
-			}
-			playerInventoryFindScriptID41AC30(unit, scriptID, func(item *server.Object) bool {
-				h.tryEquip(unit, item)
-				return true
-			})
-		}
-		if coop {
-			h.clearClientSelection()
-		}
-
-		secondaryID, err := cf.ReadU32()
-		if err != nil {
-			return err
-		}
-		if secondaryID != 0 {
-			playerInventoryFindScriptID41AC30(unit, secondaryID, func(item *server.Object) bool {
-				player := entryUpdate.Player
-				if player != nil {
-					h.reportSecondary(player.PlayerInd, item)
-				}
-				return false
-			})
-		}
-		if version >= 2 {
-			quiverID, err := cf.ReadU32()
-			if err != nil {
-				return err
-			}
-			if quiverID != 0 {
-				playerInventoryFindScriptID41AC30(unit, quiverID, func(item *server.Object) bool {
-					player := entryUpdate.Player
-					if player != nil {
-						h.reportQuiver(player.PlayerInd, item)
-					}
-					return false
-				})
-			}
 		}
 		if quest {
 			for item := unit.InvFirstItem; item != nil; item = item.InvNextItem {
@@ -807,6 +726,104 @@ func playerInventoryReadNative41AC30(cf *cryptfile.CryptFile, unit *server.Objec
 		return fmt.Errorf("player update has no live Player link for inventory notification")
 	}
 	h.notifyLoaded(player.PlayerInd)
+	return nil
+}
+
+// GAME.EXE 0041B06C, PE32 file offset 0x01B06C. Each item is placed
+// as its record is read, so a later error keeps the earlier placements.
+func (h *playerInventoryReadHooks41AC30) restoreInventoryItems_41B06C(cf *cryptfile.CryptFile, unit *server.Object, quest bool) error {
+	rawCount, err := cf.ReadU32()
+	if err != nil {
+		return err
+	}
+	count := int32(rawCount)
+	if quest && count > 2560 {
+		return fmt.Errorf("quest inventory count %d exceeds 2560", count)
+	}
+	for index := int32(0); index < count; index++ {
+		nameLen, err := cf.ReadU8()
+		if err != nil {
+			return fmt.Errorf("inventory[%d] name length: %w", index, err)
+		}
+		name := make([]byte, int(nameLen))
+		if err := playerAttribReadExact41A590(cf, name); err != nil {
+			return fmt.Errorf("inventory[%d] name: %w", index, err)
+		}
+		item := h.newObject(string(name))
+		if item == nil {
+			return fmt.Errorf("inventory[%d] has unknown type %q", index, name)
+		}
+		if err := h.transferItem(item); err != nil {
+			return fmt.Errorf("inventory[%d] %q: %w", index, name, err)
+		}
+		item.WorldPosition = types.Pointf{X: 2944, Y: 2944}
+		if quest && !h.questItemAllowed(item) {
+			return fmt.Errorf("inventory[%d] %q is not valid in quest mode", index, name)
+		}
+		h.placeWorld(item, unit)
+		h.addPending()
+		if !h.placeInventory(unit, item) {
+			if !quest {
+				return fmt.Errorf("inventory[%d] %q could not be placed", index, name)
+			}
+			h.delayedDelete(item)
+		}
+		if !item.Flags().Has(object.FlagPending) && item.Flags().Has(object.FlagEquipped) {
+			h.tryDequip(unit, item)
+		}
+	}
+	return nil
+}
+
+// GAME.EXE 0041B194, PE32 file offset 0x01B194. Replay equipped items
+// before notifying the client about its secondary weapon and quiver.
+func (h *playerInventoryReadHooks41AC30) restoreInventoryEquipment_41B194(cf *cryptfile.CryptFile, unit *server.Object, entryUpdate *server.PlayerUpdateData, version int16, coop bool) error {
+	equippedCount, err := cf.ReadU8()
+	if err != nil {
+		return err
+	}
+	for index := 0; index < int(equippedCount); index++ {
+		scriptID, err := cf.ReadU32()
+		if err != nil {
+			return err
+		}
+		playerInventoryFindScriptID41AC30(unit, scriptID, func(item *server.Object) bool {
+			h.tryEquip(unit, item)
+			return true
+		})
+	}
+	if coop {
+		h.clearClientSelection()
+	}
+
+	secondaryID, err := cf.ReadU32()
+	if err != nil {
+		return err
+	}
+	if secondaryID != 0 {
+		playerInventoryFindScriptID41AC30(unit, secondaryID, func(item *server.Object) bool {
+			player := entryUpdate.Player
+			if player != nil {
+				h.reportSecondary(player.PlayerInd, item)
+			}
+			return false
+		})
+	}
+	if version >= 2 {
+		quiverID, err := cf.ReadU32()
+		if err != nil {
+			return err
+		}
+		if quiverID != 0 {
+			playerInventoryFindScriptID41AC30(unit, quiverID, func(item *server.Object) bool {
+				player := entryUpdate.Player
+				if player != nil {
+					h.reportQuiver(player.PlayerInd, item)
+				}
+				return false
+			})
+		}
+	}
 	return nil
 }
 

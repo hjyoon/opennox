@@ -1,10 +1,15 @@
 package opennox
 
 import (
+	"encoding/binary"
+
 	"github.com/opennox/libs/noxnet"
+	"github.com/opennox/libs/noxnet/netmsg"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -15,12 +20,37 @@ const (
 	shortServerTimestampCycleFrames           = 1 << 16             // GAME.EXE 0048EB75.
 	simulatedTimestampPacketSize              = 5                   // GAME.EXE 0048EC03.
 	rejectedServerTimestampCountOffset_85B474 = 0x85B474 - 0x85B3FC // GAME.EXE 004942B0.
+	importantAcknowledgmentPacketSize_48FA66  = 1 + 4
 )
 
 type clientDatagramTimestamps48EA70 struct {
 	reconstructedFrame uint32 // 0048EA8F initializes this slot and 0048EBA6 updates it.
 	lastShortFrame     uint16 // 0048EB2C saves the timestamp packet read by 0048EBEA.
 	hasShortFrame      bool
+}
+
+// GAME.EXE PE32 0x08FA25 consumes an inline frame on the local host and
+// acknowledges the datagram's reconstructed frame on a remote client.
+func (c *Client) acknowledgeServerImportantPacket_48FA25(sender ntype.PlayerInd, packet []byte, reconstructedFrame uint32) int {
+	packetSize := 1
+	host := noxflags.HasGame(noxflags.GameHost)
+	if host {
+		packetSize = importantAcknowledgmentPacketSize_48FA66
+	}
+	if len(packet) < packetSize {
+		return -1
+	}
+	if nox_client_isConnected() {
+		frame := reconstructedFrame
+		if host {
+			frame = binary.LittleEndian.Uint32(packet[1:])
+		}
+		var acknowledgment [importantAcknowledgmentPacketSize_48FA66]byte
+		acknowledgment[0] = byte(netmsg.MSG_IMPORTANT_ACK)
+		binary.LittleEndian.PutUint32(acknowledgment[1:], frame)
+		c.srv.NetList.AddToMsgListCli(sender, netlist.Kind0, acknowledgment[:])
+	}
+	return packetSize
 }
 
 // receiveFullServerTimestamp_48EADF establishes a new frame and quarter

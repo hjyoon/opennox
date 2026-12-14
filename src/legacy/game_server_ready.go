@@ -32,18 +32,7 @@ func FinishPlayerMapLoad_4DD180(playerIndex int32) int {
 	}
 	world.NeedPlayerStatus4174F0(player, server.PlayerStatusMapReady)
 	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeChat) {
-		if player.PlayerUnit != nil {
-			const invulnerable = int32(server.ENCHANT_INVULNERABLE)
-			spellBuffOffExportImpl4FF5B0(player.PlayerUnit, invulnerable)
-			const arrivalProtectionSeconds = 5
-			arrivalProtectionFrames := int16(arrivalProtectionSeconds * gameFPS())
-			buffApplyExportImpl4FF380(player.PlayerUnit, invulnerable, arrivalProtectionFrames, 5)
-		}
-		for worldObject := world.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
-			if worldObject.Class().Has(object.ClassFlag) {
-				world.Players.MarkMinimapObject_417190(recipientIndex, worldObject, 1)
-			}
-		}
+		applyPlayerMapArrival_4DD1C4(world, player, recipientIndex)
 	}
 	if player.StatusFlags&server.PlayerStatusObserver != 0 && player.PlayerUnit != nil {
 		player.SetViewCenter(player.PlayerUnit.WorldPosition)
@@ -56,18 +45,44 @@ func FinishPlayerMapLoad_4DD180(playerIndex int32) int {
 		resetHiddenQuestRankMode_4D9E70(int(playerIndex))
 	}
 	if playerIndex == server.HostPlayerIndex && noxflags.HasGame(noxflags.GameModeChat) {
-		if gameSetupWindows.connectionDialog_7131E8 == nil && gameSetupWindows.help == nil {
-			if ServerConnectionType_5D53A0() == 0 && usesInternetServerControls() {
-				openGameConnectionType_49C820()
-			}
-			if gameSetupWindows.connectionDialog_7131E8 == nil {
-				if Get_nox_server_sanctuaryHelp_54276() == 1 {
-					showClientGameHelp()
-				} else if ServerOptionsOpen_459DA0() == 0 {
-					openServerOptionsWindow_457500()
-				}
-			}
-		}
+		showReadyChatHostSetup_4DD2A3()
 	}
 	return Nox_xxx_netStatsMultiplier_4D9C20(player.PlayerUnit)
+}
+
+// GAME.EXE PE32 0x0DD1C4 applies arrival protection before marking the flags.
+func applyPlayerMapArrival_4DD1C4(world *server.Server, player *server.Player, recipient ntype.PlayerInd) {
+	if player.PlayerUnit != nil {
+		const invulnerable = int32(server.ENCHANT_INVULNERABLE)
+		spellBuffOffExportImpl4FF5B0(player.PlayerUnit, invulnerable)
+		const arrivalProtectionSeconds = 5
+		arrivalProtectionFrames := int16(arrivalProtectionSeconds * gameFPS())
+		buffApplyExportImpl4FF380(player.PlayerUnit, invulnerable, arrivalProtectionFrames, 5)
+	}
+	for worldObject := world.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+		if worldObject.Class().Has(object.ClassFlag) {
+			world.Players.MarkMinimapObject_417190(recipient, worldObject, 1)
+		}
+	}
+}
+
+// GAME.EXE PE32 0x0DD2A3 chooses the connection dialog, help, or server
+// options in that order for the host in the Chat map.
+func showReadyChatHostSetup_4DD2A3() {
+	if gameSetupWindows.connectionDialog_7131E8 != nil || gameSetupWindows.help != nil {
+		return
+	}
+	if ServerConnectionType_5D53A0() == 0 && usesInternetServerControls() {
+		openGameConnectionType_49C820()
+	}
+	if gameSetupWindows.connectionDialog_7131E8 != nil {
+		return
+	}
+	if Get_nox_server_sanctuaryHelp_54276() == 1 {
+		showClientGameHelp()
+		return
+	}
+	if ServerOptionsOpen_459DA0() == 0 {
+		openServerOptionsWindow_457500()
+	}
 }

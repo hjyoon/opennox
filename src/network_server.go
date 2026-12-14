@@ -147,10 +147,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		}
 		return 2, true
 	case netmsg.MSG_CLIENT_READY:
-		// GAME.EXE 0051C7BA, PE32 file offset 0x11C7BA.
-		s.Log.Info("player ready", "ind", pl.Index(), "name", pl.Name())
-		legacy.FinishPlayerMapLoad_4DD180(int32(pl.Index()))
-		s.SendIncomingExt(pl.PlayerIndex())
+		s.finishRemoteMapLoad_51C7BA(pl)
 		return 1, true
 	case netmsg.MSG_SERVER_QUIT_ACK:
 		acknowledgeServerQuit_446070()
@@ -237,12 +234,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		handleRemoteConsoleCommand_443E90(pl, data[1], alloc.GoString16B(wtext))
 		return 5 + 2*sz, true
 	case netmsg.MSG_IMPORTANT_ACK:
-		if len(data) < 5 {
-			return 0, false
-		}
-		id := binary.LittleEndian.Uint32(data[1:])
-		legacy.Nox_net_importantACK_4E55A0(pl.PlayerIndex(), id)
-		return 5, true
+		return acknowledgeClientImportantFrame_51BC7C(data, pl, packetUpdate)
 	case netmsg.MSG_REQUEST_MAP:
 		s.beginRequestedMapTransfer_51C545(pl)
 		return 1, true
@@ -273,4 +265,27 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 		// unconditional pointer-narrowing prologue.
 		return 0, false
 	}
+}
+
+// GAME.EXE PE32 0x11C7BA marks the player map-ready. The OpenNox object
+// extensions are sent after the original world-state notifications.
+func (s *Server) finishRemoteMapLoad_51C7BA(player *server.Player) {
+	s.Log.Info("player ready", "ind", player.Index(), "name", player.Name())
+	legacy.FinishPlayerMapLoad_4DD180(int32(player.Index()))
+	s.SendIncomingExt(player.PlayerIndex())
+}
+
+// GAME.EXE PE32 0x11BC7C reloads the player from the cached update record
+// for this opcode. A cleared update record uses the admitted datagram player.
+func acknowledgeClientImportantFrame_51BC7C(packet []byte, datagramPlayer *server.Player, packetUpdate *server.PlayerUpdateData) (int, bool) {
+	if len(packet) < importantAcknowledgmentPacketSize_48FA66 {
+		return 0, false
+	}
+	player := datagramPlayer
+	if packetUpdate != nil && packetUpdate.Player != nil {
+		player = packetUpdate.Player
+	}
+	frame := binary.LittleEndian.Uint32(packet[1:])
+	legacy.Nox_net_importantACK_4E55A0(player.PlayerIndex(), frame)
+	return importantAcknowledgmentPacketSize_48FA66, true
 }

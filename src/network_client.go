@@ -16,7 +16,6 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
-	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
@@ -157,26 +156,7 @@ func (c *Client) decodeClientPacket_48EA70(ind ntype.PlayerInd, op netmsg.Op, da
 		}
 		return 14
 	case netmsg.MSG_IMPORTANT:
-		// GAME.EXE 0048FA25, PE32 file offset 0x8FA25.
-		packetSize := 1
-		localHost := noxflags.HasGame(noxflags.GameHost)
-		if localHost {
-			packetSize = 5
-		}
-		if len(data) < packetSize {
-			return -1
-		}
-		if nox_client_isConnected() {
-			frameToAcknowledge := timestamps.reconstructedFrame
-			if localHost {
-				frameToAcknowledge = binary.LittleEndian.Uint32(data[1:])
-			}
-			var acknowledgment [5]byte
-			acknowledgment[0] = byte(netmsg.MSG_IMPORTANT_ACK)
-			binary.LittleEndian.PutUint32(acknowledgment[1:], frameToAcknowledge)
-			c.srv.NetList.AddToMsgListCli(ind, netlist.Kind0, acknowledgment[:])
-		}
-		return packetSize
+		return c.acknowledgeServerImportantPacket_48FA25(ind, data, timestamps.reconstructedFrame)
 	case netmsg.MSG_MAP_SEND_START:
 		return c.mapsend.receiveMapDownloadOffer_4929C4(data)
 	case netmsg.MSG_MAP_SEND_PACKET:

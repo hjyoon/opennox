@@ -1,0 +1,72 @@
+package opennox
+
+import (
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/server"
+)
+
+// updateEliminationMatch_4D2E28 applies the grace-period rules and considers
+// sudden death after the first positive death count. GAME.EXE PE32 0x0D2E28.
+func (s *Server) updateEliminationMatch_4D2E28() {
+	if legacy.EliminationGraceElapsed_40AA00() == 0 {
+		s.eliminationObserverRulesApplied_74E734 = false
+	} else if !s.eliminationObserverRulesApplied_74E734 {
+		s.applyEliminationObserverRules_4D2FF0()
+	}
+	if noxflags.HasGame(noxflags.GameSuddenDeath) || s.matchCountdownOverride_5D539C {
+		return
+	}
+	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
+		// 004D2E82 uses JG on the signed PE32 death count.
+		if int32(player.DeathCount) <= 0 {
+			continue
+		}
+		if legacy.EliminationGraceElapsed_40AA00() != 0 {
+			s.maybeStartEliminationCountdown_4D2EA3()
+		}
+		return
+	}
+}
+
+// GAME.EXE 004D2EA3 and 004D8DF4 apply the same team and individual
+// countdown rules (PE32 0x0D2EA3 and 0x0D8DF4).
+func (s *Server) maybeStartEliminationCountdown_4D2EA3() {
+	if !noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
+		if legacy.CountRoundParticipants_40A770() < legacy.SuddenDeathPlayerThreshold_40AA40() {
+			s.startEliminationCountdown_4D2F19()
+		}
+		return
+	}
+	if int(uint8(s.Teams.Count())) >= legacy.SuddenDeathPlayerThreshold_40AA40() {
+		return
+	}
+	for team := s.Teams.First(); team != nil; team = s.Teams.Next(team) {
+		if legacy.Nox_xxx_countNonEliminatedPlayersInTeam_40A830(team) == 1 {
+			s.startEliminationCountdown_4D2F19()
+			return
+		}
+	}
+}
+
+// Both original branches store the balance value as binary32 before the
+// signed DWORD conversion at 00419A70. The store is at PE32 0x0D2F1E.
+func (s *Server) startEliminationCountdown_4D2F19() {
+	seconds := server.EliminationCountdownSeconds(s.Balance.Float("SuddenDeathCountdown"))
+	s.StartMatchCountdownOverride_40A2A0(seconds, "Settings.c:SuddenDeathImminent")
+}
+
+// applyEliminationObserverRules_4D2FF0 marks observers after the grace period.
+// GAME.EXE 004D2FF0 starts at PE32 file offset 0x0D2FF0.
+func (s *Server) applyEliminationObserverRules_4D2FF0() {
+	if legacy.CheckMatchEntryEligibility_40AA70(nil) != 0 {
+		s.eliminationObserverRulesApplied_74E734 = true
+		return
+	}
+	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
+		if player.StatusFlags&server.PlayerStatusObserver != 0 {
+			legacy.SetPlayerStatus_4174F0(player, server.PlayerStatusRoundEntryRestricted)
+		}
+	}
+	s.eliminationObserverRulesApplied_74E734 = true
+}

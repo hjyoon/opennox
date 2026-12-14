@@ -238,38 +238,7 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 		}
 	}
 	if noxflags.HasGame(noxflags.GameModeElimination) {
-		if legacy.EliminationGraceElapsed_40AA00() != 0 {
-			if !s.eliminationObserverRulesApplied_74E734 {
-				s.applyEliminationObserverRules_4D2FF0()
-			}
-		} else {
-			s.eliminationObserverRulesApplied_74E734 = false
-		}
-		if !noxflags.HasGame(noxflags.GameSuddenDeath) && !s.matchCountdownOverride_5D539C {
-			for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
-				if int(player.DeathCount) > 0 {
-					if legacy.EliminationGraceElapsed_40AA00() == 0 {
-						break
-					}
-					if noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
-						if s.Teams.Count() >= legacy.SuddenDeathPlayerThreshold_40AA40() {
-							break
-						}
-						for team := s.Teams.First(); team != nil; team = s.Teams.Next(team) {
-							if legacy.Nox_xxx_countNonEliminatedPlayersInTeam_40A830(team) == 1 {
-								s.StartMatchCountdownOverride_40A2A0(int(s.Balance.Float("SuddenDeathCountdown")), "Settings.c:SuddenDeathImminent")
-								break
-							}
-						}
-					} else {
-						if legacy.CountRoundParticipants_40A770() < legacy.SuddenDeathPlayerThreshold_40AA40() {
-							s.StartMatchCountdownOverride_40A2A0(int(s.Balance.Float("SuddenDeathCountdown")), "Settings.c:SuddenDeathImminent")
-						}
-					}
-					break
-				}
-			}
-		}
+		s.updateEliminationMatch_4D2E28()
 	}
 	if legacy.LatencyCompensationReportPending_40A6B0() != 0 {
 		settings := getServerSettings()
@@ -293,25 +262,14 @@ func (s *Server) updateServerMatch_4D2DA0(nowMillis uint64) {
 	}
 }
 
-// applyEliminationObserverRules_4D2FF0 marks observers after the grace period.
-// GAME.EXE 004D2FF0 starts at PE32 file offset 0xD2FF0.
-func (s *Server) applyEliminationObserverRules_4D2FF0() {
-	if legacy.CheckMatchEntryEligibility_40AA70(nil) != 0 {
-		s.eliminationObserverRulesApplied_74E734 = true
-		return
-	}
-	for player := s.Players.First(); player != nil; player = s.Players.Next(player) {
-		if player.StatusFlags&server.PlayerStatusObserver != 0 {
-			legacy.SetPlayerStatus_4174F0(player, server.PlayerStatusRoundEntryRestricted)
-		}
-	}
-	s.eliminationObserverRulesApplied_74E734 = true
-}
-
 // StartMatchCountdownOverride_40A2A0 installs a countdown for sudden death or a Quest exit.
 // GAME.EXE 0040A2A0 is at PE32 file offset 0xA2A0.
 func (s *Server) StartMatchCountdownOverride_40A2A0(seconds int, noticeKey strman.ID) {
-	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320) = platformTicks() + 1_000*uint64(seconds)
+	nowMillis := platformTicks()
+	// 0040A2AE multiplies in EAX. CDQ at 0040A2BA sign-extends the result
+	// before adding it to the 64-bit clock.
+	countdownMillis := int32(seconds) * 1_000
+	*memmap.PtrUint64(0x5D4594, legacy.MatchTimerDeadlineMillisOffset_5D5320) = nowMillis + uint64(countdownMillis)
 	legacy.SetMatchTimerEnabled_40A1F0(1)
 	if noticeKey != "" {
 		s.NetPrintLineToAll(noticeKey)

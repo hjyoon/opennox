@@ -147,27 +147,7 @@ func (s *Server) playerIncrementElimDeath4D8D40(playerUnit *server.Object) {
 		return
 	}
 
-	if !noxflags.HasGamePlay(noxflags.GameplayUseTeams) {
-		if legacy.CountRoundParticipants_40A770() >= legacy.SuddenDeathPlayerThreshold_40AA40() {
-			return
-		}
-		s.startEliminationCountdown4D8D40()
-		return
-	}
-	if int(uint8(s.Teams.Count())) >= legacy.SuddenDeathPlayerThreshold_40AA40() {
-		return
-	}
-	for team := s.Teams.First(); team != nil; team = s.Teams.Next(team) {
-		if legacy.Nox_xxx_countNonEliminatedPlayersInTeam_40A830(team) == 1 {
-			s.startEliminationCountdown4D8D40()
-			return
-		}
-	}
-}
-
-func (s *Server) startEliminationCountdown4D8D40() {
-	seconds := server.EliminationCountdownSeconds(s.Balance.Float("SuddenDeathCountdown"))
-	s.StartMatchCountdownOverride_40A2A0(seconds, "Settings.c:SuddenDeathImminent")
+	s.maybeStartEliminationCountdown_4D2EA3()
 }
 
 // PlayerIncrementElimDeath4D8D40 exposes the native-pointer service to the

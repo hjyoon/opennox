@@ -126,11 +126,13 @@ func TestDrawableLightGridUsesSignedMapFields(t *testing.T) {
 		intensity uint32
 		subtract  uint32
 		centerRed int
+		nearRed   int // Fixed-point grid value.
 	}{
-		{"positive", 85, 0x001e0000, 0, 255},
-		{"subtract", 85, 0x001e0000, 1, 0},
-		{"negative radius", 0x80000000, 0x001e0000, 0, 43},
-		{"negative intensity", 85, 0xffe20000, 0, 43},
+		{"positive", 85, 0x001e0000, 0, 255, 0xb7d200},
+		{"subtract", 85, 0x001e0000, 1, 0, 0},
+		{"negative radius", 0x80000000, 0x001e0000, 0, 43, 43 << 16},
+		{"negative intensity", 85, 0xffe20000, 0, 43, 43 << 16},
+		{"radius square wraps", 0x10000, 0x001e0000, 0, 255, 43 << 16},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var cl Client
@@ -152,6 +154,24 @@ func TestDrawableLightGridUsesSignedMapFields(t *testing.T) {
 			if got := cl.tiles.lightGrid_853BC0[12][15]; got != want {
 				t.Fatalf("light center = %+v, want %+v", got, want)
 			}
+			want.R = tc.nearRed
+			if got := cl.tiles.lightGrid_853BC0[13][15]; got != want {
+				t.Fatalf("light next to center = %+v, want %+v", got, want)
+			}
 		})
+	}
+}
+
+func TestLightCellClampsAfterOriginalDWORDWrap_469650(t *testing.T) {
+	var c Client
+	ambient := noxrender.RGB{R: 32 << 16, G: 48 << 16, B: 64 << 16}
+	c.tiles.resetLightGrid(ambient)
+	// The map light block stores full signed channels. GAME.EXE shifts and
+	// adds in 32 bits before clamping each channel to the light grid range.
+	color := noxrender.RGB{R: 0x7FFFFFFF, G: -0x80000000, B: 0x800000}
+	c.accumulateLightCell_4695E0(0, 0, color, 0x10000, false)
+	want := noxrender.RGB{R: 0x1FFF00, G: 0x300000, B: 0}
+	if got := c.tiles.lightGrid_853BC0[0][0]; got != want {
+		t.Errorf("mixed light = %+v, want %+v", got, want)
 	}
 }

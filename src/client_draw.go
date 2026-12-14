@@ -35,9 +35,6 @@ func (c *Client) Nox_drawable_find(worldPoint image.Point, radius int) *client.D
 	return c.Objs.FindNearestVisibleDrawable_49ABF0(worldPoint, radius, c.DrawableInSight_4984B0)
 }
 
-// drawableStatusShinySpot is tested at GAME.EXE 0047464F, 00475D89 and 00475F67.
-const drawableStatusShinySpot = 0x40
-
 // drawPreFloorSprites_4745F0 stamps the visible pre-floor sprites and draws
 // their effects. GAME.EXE PE32 file offset 0x0745F0.
 func (c *Client) drawPreFloorSprites_4745F0(viewport *noxrender.Viewport) {
@@ -57,13 +54,20 @@ func (c *Client) drawPreFloorSprites_4745F0(viewport *noxrender.Viewport) {
 // drawVisibleSpriteEffects_474646 follows the sprite's stamp or draw call.
 // GAME.EXE PE32 file offsets 0x074646 and 0x075F5E.
 func (c *Client) drawVisibleSpriteEffects_474646(viewport *noxrender.Viewport, drawable *client.Drawable) {
-	if drawable.XStatus()&drawableStatusShinySpot != 0 {
-		legacy.DrawShinySpot_4C4F40(viewport, drawable)
-	}
+	drawSpriteShinySpot_47464F(viewport, drawable)
 	c.drawCreatureFrontEffects_474E60(viewport, drawable)
 	legacy.DrawDrawableTrails_495BB0(drawable, viewport)
 	if noxflags.HasEngine(noxflags.EngineShowExtents) {
 		nox_thing_debug_draw(viewport, drawable)
+	}
+}
+
+// GAME.EXE 0047464F, 00475D89 and 00475F67 test bit 0x40 at drawable
+// offset +0x118. The same map and network status bit gates each draw pass.
+func drawSpriteShinySpot_47464F(viewport *noxrender.Viewport, drawable *client.Drawable) {
+	const drawableStatusShinySpot = 0x40
+	if drawable.XStatusFlags&drawableStatusShinySpot != 0 {
+		legacy.DrawShinySpot_4C4F40(viewport, drawable)
 	}
 }
 
@@ -565,9 +569,7 @@ LOOP:
 			nox_thing_debug_draw(vp, dr)
 		}
 		dr.OnVisibleSightBoundary = 0
-		if dr.XStatus()&drawableStatusShinySpot != 0 {
-			legacy.DrawShinySpot_4C4F40(vp, dr)
-		}
+		drawSpriteShinySpot_47464F(vp, dr)
 		c.drawCreatureFrontEffects_474E60(vp, dr)
 		legacy.DrawDrawableTrails_495BB0(dr, vp)
 		if dr.FadingFromSight == 0 && dr.HiddenByServer == 0 {
@@ -749,71 +751,63 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 	if intensityFixed <= int32(lightMinIntensity*0x10000) {
 		return
 	}
-	intensity := int(intensityFixed)
+	gridOrigin := image.Pt(c.tiles.lightGridOriginX_85B7C8, c.tiles.lightGridOriginY_85B7CC)
+	gridOffset := dr.Pos().Sub(gridOrigin)
+	if dr.LightDirectionMode == client.DrawableLightRadialMode {
+		c.accumulateRadialLight_469265(dr, gridOffset, radius, int(intensityFixed))
+		return
+	}
+	c.accumulateDirectionalLight_469421(dr, gridOffset, radius, int(intensityFixed))
+}
+
+// accumulateRadialLight_469265 shades grid cells inside the light's radius.
+// GAME.EXE PE32 file offset 0x069265.
+func (c *Client) accumulateRadialLight_469265(dr *client.Drawable, gridOffset image.Point, radius, intensity int) {
 	cappedIntensity := intensity
 	if max := int(memmap.Int32(0x587000, radialLightMaxIntensityOffset_5A9BF0)); cappedIntensity > max {
 		cappedIntensity = max
 	}
-	pos := dr.Pos()
-	offsetX := pos.X - c.tiles.lightGridOriginX_85B7C8
-	offsetY := pos.Y - c.tiles.lightGridOriginY_85B7CC
-	gridOffset := image.Pt(offsetX, offsetY)
-	if dr.LightDirectionMode == client.DrawableLightRadialMode {
-		radiusSquared := radius * radius
-
-		xmin := (offsetX - radius) / common.GridStep
-		if xmin < 0 {
-			xmin = 0
-		}
-
-		xmax := (offsetX + radius) / common.GridStep
-		if xmax > lightGridW-1 {
-			xmax = lightGridW - 1
-		}
-
-		ymin := (offsetY - radius) / common.GridStep
-		if ymin < 0 {
-			ymin = 0
-		}
-
-		ymax := (offsetY + radius) / common.GridStep
-		if ymax > lightGridH-1 {
-			ymax = lightGridH - 1
-		}
-
-		intensitySquared := (intensity >> 16) * (intensity >> 16)
-		for y := ymin; y <= ymax; y++ {
-			dy := offsetY - common.GridStep*y
-			dy2 := dy * dy
-			for x := xmin; x <= xmax; x++ {
-				dx := offsetX - common.GridStep*x
-				dx2 := dx * dx
-				if distanceSquared := dx2 + dy2; distanceSquared <= radiusSquared {
-					// GAME.EXE 0046937E divides the scaled distance as an unsigned DWORD.
-					scaledDistance := 66 * uint32(distanceSquared) * memmap.Uint32(0x587000, radialLightDistanceScaleOffset_5A9BF4)
-					falloff := int(scaledDistance/uint32(intensitySquared)) + 0x10000
-					attenuatedIntensity := divFixed16_4C1C70(cappedIntensity+radialLightBias_5A9BF8, falloff)
-					if attenuatedIntensity > radialLightBias_5A9BF8 {
-						c.accumulateLightCell_4695E0(x, y, dr.LightColor, 8*(attenuatedIntensity-radialLightBias_5A9BF8), dr.SubtractLight != 0)
-					}
-					offsetX = gridOffset.X
-					offsetY = gridOffset.Y
-				}
+	minColumn := max(0, (gridOffset.X-radius)/common.GridStep)
+	maxColumn := min(lightGridW-1, (gridOffset.X+radius)/common.GridStep)
+	minRow := max(0, (gridOffset.Y-radius)/common.GridStep)
+	maxRow := min(lightGridH-1, (gridOffset.Y+radius)/common.GridStep)
+	// GAME.EXE 00469361 compares the low DWORDs of the squared distances.
+	radiusSquared := uint32(radius * radius)
+	wholeIntensity := uint32(intensity >> 16)
+	intensitySquared := wholeIntensity * wholeIntensity
+	for row := minRow; row <= maxRow; row++ {
+		dy := gridOffset.Y - common.GridStep*row
+		for column := minColumn; column <= maxColumn; column++ {
+			dx := gridOffset.X - common.GridStep*column
+			distanceSquared := uint32(dx*dx + dy*dy)
+			if distanceSquared > radiusSquared {
+				continue
+			}
+			// GAME.EXE 0046937E divides the scaled distance as an unsigned DWORD.
+			scaledDistance := 66 * distanceSquared * memmap.Uint32(0x587000, radialLightDistanceScaleOffset_5A9BF4)
+			falloff := int(scaledDistance/intensitySquared) + 0x10000
+			attenuatedIntensity := divFixed16_4C1C70(cappedIntensity+radialLightBias_5A9BF8, falloff)
+			if attenuatedIntensity > radialLightBias_5A9BF8 {
+				c.accumulateLightCell_4695E0(column, row, dr.LightColor, 8*(attenuatedIntensity-radialLightBias_5A9BF8), dr.SubtractLight != 0)
 			}
 		}
-	} else {
-		coneOrigin := image.Pt(
-			(offsetX<<16)/common.GridStep,
-			(offsetY<<16)/common.GridStep,
-		)
-		radiusFixed := (radius << 16) / common.GridStep
-		axisEnd := coneOrigin.Add(coneLightVector(radiusFixed, dr.LightDir))
-		firstEdgeEnd := coneOrigin.Add(coneLightVector(radiusFixed, dr.LightDir+dr.LightPenumbra))
-		// GAME.EXE 00469520 subtracts the penumbra angle for the opposite edge.
-		secondEdgeEnd := coneOrigin.Add(coneLightVector(radiusFixed, dr.LightDir-dr.LightPenumbra))
-		c.rasterizeLightTriangle_4696B0(coneOrigin, firstEdgeEnd, axisEnd, gridOffset, intensity, dr.LightColor)
-		c.rasterizeLightTriangle_4696B0(coneOrigin, axisEnd, secondEdgeEnd, gridOffset, intensity, dr.LightColor)
 	}
+}
+
+// accumulateDirectionalLight_469421 rasterizes the cone's two halves in order.
+// GAME.EXE PE32 file offset 0x069421.
+func (c *Client) accumulateDirectionalLight_469421(dr *client.Drawable, gridOffset image.Point, radius, intensity int) {
+	coneOrigin := image.Pt(
+		(gridOffset.X<<16)/common.GridStep,
+		(gridOffset.Y<<16)/common.GridStep,
+	)
+	radiusFixed := (radius << 16) / common.GridStep
+	axisEnd := coneOrigin.Add(coneLightVector(radiusFixed, dr.LightDir))
+	firstEdgeEnd := coneOrigin.Add(coneLightVector(radiusFixed, dr.LightDir+dr.LightPenumbra))
+	// GAME.EXE 00469520 subtracts the penumbra angle for the opposite edge.
+	secondEdgeEnd := coneOrigin.Add(coneLightVector(radiusFixed, dr.LightDir-dr.LightPenumbra))
+	c.rasterizeLightTriangle_4696B0(coneOrigin, firstEdgeEnd, axisEnd, gridOffset, intensity, dr.LightColor)
+	c.rasterizeLightTriangle_4696B0(coneOrigin, axisEnd, secondEdgeEnd, gridOffset, intensity, dr.LightColor)
 }
 
 func coneLightVector(radiusFixed int, angle uint16) image.Point {
@@ -827,7 +821,8 @@ func coneLightVector(radiusFixed int, angle uint16) image.Point {
 }
 
 func mulFixed16_4C1C60(lhs, rhs int) int {
-	return int((int64(lhs) * int64(rhs)) >> 16)
+	product := int64(int32(lhs)) * int64(int32(rhs))
+	return int(int32(product >> 16))
 }
 
 func (c *Client) accumulateLightCell_4695E0(column, row int, lightColor noxrender.RGB, intensity int, subtract bool) {
@@ -841,33 +836,12 @@ func (c *Client) accumulateLightCell_4695E0(column, row int, lightColor noxrende
 
 	cell := &c.tiles.lightGrid_853BC0[column][row]
 
-	var mixed noxrender.RGB
-	mixed.R = redDelta + cell.R
-	mixed.G = greenDelta + cell.G
-	mixed.B = blueDelta + cell.B
-
-	if mixed.R <= 0xFF0000 {
-		if mixed.R < 0 {
-			mixed.R = 0
-		}
-	} else {
-		mixed.R = 0xFF0000
+	// GAME.EXE 00469650 adds the channel deltas as signed DWORDs before clipping.
+	*cell = noxrender.RGB{
+		R: min(max(int(int32(redDelta+cell.R)), 0), 0xFF0000),
+		G: min(max(int(int32(greenDelta+cell.G)), 0), 0xFF0000),
+		B: min(max(int(int32(blueDelta+cell.B)), 0), 0xFF0000),
 	}
-	if mixed.G <= 0xFF0000 {
-		if mixed.G < 0 {
-			mixed.G = 0
-		}
-	} else {
-		mixed.G = 0xFF0000
-	}
-	if mixed.B <= 0xFF0000 {
-		if mixed.B < 0 {
-			mixed.B = 0
-		}
-	} else {
-		mixed.B = 0xFF0000
-	}
-	*cell = mixed
 	c.tiles.dirtyLightCols[column] = true
 }
 

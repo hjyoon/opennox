@@ -14,6 +14,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
+	"github.com/opennox/opennox/v1/server"
 )
 
 var (
@@ -52,6 +53,11 @@ func NewClient(log *slog.Logger, pr console.Printer, srv *Server) (*Client, erro
 	return c, nil
 }
 
+type worldDrawDepth[T any] struct {
+	item  T
+	depth int32
+}
+
 type Client struct {
 	*client.Client
 	srv                           *Server
@@ -62,7 +68,8 @@ type Client struct {
 	guiFPS                        guiFPS
 	screenshots                   screenshots
 	tiles                         clientTileData
-	drawDepths                    []int32
+	drawableDepths                []worldDrawDepth[*client.Drawable]
+	wallDepths                    []worldDrawDepth[*server.Wall]
 	info                          clientDrawInfo
 	netPrevMouse                  image.Point
 	audioUpdateInProgress_6991F8  bool

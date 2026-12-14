@@ -84,7 +84,7 @@ func TestDrawableSort476160PreservesNativePointers(t *testing.T) {
 
 	c := &Client{Client: &client.Client{}}
 	c.DrawableQueue = []*client.Drawable{other, dr}
-	c.sortWorldDrawQueues()
+	c.sortWorldDrawQueues_475C0F()
 	if c.DrawableQueue[0] != dr || c.DrawableQueue[1] != other {
 		t.Fatal("special key 14 should sort before ordinary key 15")
 	}

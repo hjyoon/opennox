@@ -6,7 +6,6 @@ import (
 	"image"
 	"math/rand"
 	"slices"
-	"sort"
 	"testing"
 	"unsafe"
 
@@ -18,6 +17,7 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/memmap/nox/blobdata"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -54,15 +54,48 @@ func TestWorldDrawQueueOrder(t *testing.T) {
 			}
 			objects := slices.Clone(c.DrawableQueue)
 			walls := slices.Clone(c.DepthSortedWalls)
-			sort.Slice(objects, func(i, j int) bool {
-				return drawableDepthKey_476160(objects[i], player)-drawableDepthKey_476160(objects[j], player) < 0
+			legacycrt.Sort_56624F(objects, func(a, b **client.Drawable) int {
+				return int(drawableDepthKey_476160(*a, player) - drawableDepthKey_476160(*b, player))
 			})
-			sort.Slice(walls, func(i, j int) bool {
-				return legacy.WallDepthForPlayer_476080(walls[i].C()) < legacy.WallDepthForPlayer_476080(walls[j].C())
+			legacycrt.Sort_56624F(walls, func(a, b **server.Wall) int {
+				return legacy.WallDepthForPlayer_476080((*a).C()) - legacy.WallDepthForPlayer_476080((*b).C())
 			})
-			c.sortWorldDrawQueues()
+			c.sortWorldDrawQueues_475C0F()
 			if !slices.Equal(c.DrawableQueue, objects) || !slices.Equal(c.DepthSortedWalls, walls) {
 				t.Fatalf("draw order changed for %d entries, player=%v", count, player != nil)
+			}
+		}
+	}
+}
+
+func TestWorldDrawQueueOriginalTieOrder(t *testing.T) {
+	if len(memmap.BlobByAddr(0x5D4594).Data) == 0 {
+		blobdata.InitData()
+	}
+	playerSlot := memmap.PtrPtr(0x852978, 8)
+	savedPlayer := *playerSlot
+	*playerSlot = nil
+	t.Cleanup(func() { *playerSlot = savedPlayer })
+
+	// Both orders come from the original CRT called with 00476160 for
+	// drawables and 00476240 for walls. Nine entries exercise its partition.
+	for _, tc := range []struct {
+		depths []int
+		want   []int
+	}{
+		{[]int{10, 10}, []int{1, 0}},
+		{[]int{8, 8, 3, 8, 1, 3, 8, 2, 1}, []int{4, 8, 7, 5, 2, 6, 0, 3, 1}},
+		{[]int{20, 20, 20, 16, 22, 16, 20, 20, 10, 19, 18, 18, 25}, []int{8, 5, 3, 11, 10, 9, 7, 1, 0, 2, 6, 4, 12}},
+	} {
+		c := &Client{Client: &client.Client{}}
+		for i, depth := range tc.depths {
+			c.DrawableQueue = append(c.DrawableQueue, &client.Drawable{WorldPosition: image.Pt(i, depth)})
+			c.DepthSortedWalls = append(c.DepthSortedWalls, &server.Wall{GridX: byte(i), GridY: byte(depth)})
+		}
+		c.sortWorldDrawQueues_475C0F()
+		for i, want := range tc.want {
+			if sprite, wall := c.DrawableQueue[i].WorldPosition.X, int(c.DepthSortedWalls[i].GridX); sprite != want || wall != want {
+				t.Fatalf("depths %v, slot %d: drawable %d, wall %d, want %d", tc.depths, i, sprite, wall, want)
 			}
 		}
 	}

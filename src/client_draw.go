@@ -7,7 +7,6 @@ import (
 	"image/color"
 	"math"
 	"slices"
-	"sort"
 
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/noximage"
@@ -468,48 +467,41 @@ func drawableDepthKey_476160(drawable, localPlayer *client.Drawable) int32 {
 	return doorDrawableDepth_4761B0(drawable, localPlayer)
 }
 
-type drawDepthOrder[T any] struct {
-	items  []T
-	depths []int32
-}
-
-func (s drawDepthOrder[T]) Len() int { return len(s.items) }
-
-func (s drawDepthOrder[T]) Less(i, j int) bool {
-	// The legacy drawable comparator subtracts using signed 32-bit arithmetic.
-	return s.depths[i]-s.depths[j] < 0
-}
-
-func (s drawDepthOrder[T]) Swap(i, j int) {
-	s.items[i], s.items[j] = s.items[j], s.items[i]
-	s.depths[i], s.depths[j] = s.depths[j], s.depths[i]
-}
-
-func (c *Client) sortWorldDrawQueues() {
-	objects, walls := c.DrawableQueue, c.DepthSortedWalls
-	n := max(len(objects), len(walls))
-	if n < 2 {
-		return
-	}
-	c.drawDepths = slices.Grow(c.drawDepths[:0], n)[:n]
-	if len(objects) > 1 {
+// GAME.EXE 00475C0F and 00475C28 (PE32 0x075C0F, 0x075C28) sort
+// drawables and walls with the same CRT routine and separate depth keys.
+func (c *Client) sortWorldDrawQueues_475C0F() {
+	if len(c.DrawableQueue) > 1 {
 		player := c.ClientPlayerUnit()
-		for i, obj := range objects {
-			c.drawDepths[i] = drawableDepthKey_476160(obj, player)
-		}
-		sort.Sort(drawDepthOrder[*client.Drawable]{items: objects, depths: c.drawDepths[:len(objects)]})
+		c.drawableDepths = sortWorldDrawDepths(c.DrawableQueue, c.drawableDepths, func(drawable *client.Drawable) int32 {
+			return drawableDepthKey_476160(drawable, player)
+		})
 	}
-	if len(walls) > 1 {
-		for i, wall := range walls {
-			c.drawDepths[i] = int32(legacy.WallDepthForPlayer_476080(wall.C()))
-		}
-		sort.Sort(drawDepthOrder[*server.Wall]{items: walls, depths: c.drawDepths[:len(walls)]})
+	if len(c.DepthSortedWalls) > 1 {
+		c.wallDepths = sortWorldDrawDepths(c.DepthSortedWalls, c.wallDepths, func(wall *server.Wall) int32 {
+			return int32(legacy.WallDepthForPlayer_476080(wall.C()))
+		})
 	}
+}
+
+func sortWorldDrawDepths[T any](items []T, scratch []worldDrawDepth[T], depth func(T) int32) []worldDrawDepth[T] {
+	entries := slices.Grow(scratch[:0], len(items))[:len(items)]
+	for i, item := range items {
+		entries[i] = worldDrawDepth[T]{item: item, depth: depth(item)}
+	}
+	legacycrt.Sort_56624F(entries, func(left, right *worldDrawDepth[T]) int {
+		// Both original comparators subtract as signed 32-bit integers.
+		return int(left.depth - right.depth)
+	})
+	for i, entry := range entries {
+		items[i] = entry.item
+	}
+	clear(entries)
+	return entries[:0]
 }
 
 func (c *Client) drawDepthSortedWorld_475810(vp *noxrender.Viewport) {
 	const staleCreatureFrames = 5 // GAME.EXE 00475D21 limits remote units without a position update.
-	c.sortWorldDrawQueues()
+	c.sortWorldDrawQueues_475C0F()
 	objects := c.DrawableQueue
 	walls := c.DepthSortedWalls
 	spriteDepthY := math.MaxInt32

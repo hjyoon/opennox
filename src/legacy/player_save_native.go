@@ -668,8 +668,7 @@ func playerInventoryReadNative41AC30(cf *cryptfile.CryptFile, unit *server.Objec
 		return err
 	}
 	if present != 0 {
-		coop, quest := h.coopMode(), h.questMode()
-		if !coop && !quest {
+		if !h.coopMode() && !h.questMode() {
 			return fmt.Errorf("inventory section requires cooperative or quest mode")
 		}
 
@@ -692,13 +691,13 @@ func playerInventoryReadNative41AC30(cf *cryptfile.CryptFile, unit *server.Objec
 			h.delayedDelete(item)
 			item = next
 		}
-		if err := h.restoreInventoryItems_41B06C(cf, unit, quest); err != nil {
+		if err := h.restoreInventoryItems_41B06C(cf, unit); err != nil {
 			return err
 		}
-		if err := h.restoreInventoryEquipment_41B194(cf, unit, entryUpdate, version, coop); err != nil {
+		if err := h.restoreInventoryEquipment_41B194(cf, unit, entryUpdate, version); err != nil {
 			return err
 		}
-		if quest {
+		if h.questMode() { // GAME.EXE 0041B2C2 after equipment callbacks.
 			for item := unit.InvFirstItem; item != nil; item = item.InvNextItem {
 				item.ScriptIDVal = int32(h.nextScriptID())
 				item.Extent = item.NetCode
@@ -712,7 +711,7 @@ func playerInventoryReadNative41AC30(cf *cryptfile.CryptFile, unit *server.Objec
 				return err
 			}
 		}
-		if quest {
+		if h.questMode() { // GAME.EXE 0041B33F after reading the trap count.
 			traps = 0
 		}
 		entryUpdate.ActiveGlyphCount = entryUpdate.ActiveGlyphCount&^uint32(0xff) | uint32(traps)
@@ -731,13 +730,13 @@ func playerInventoryReadNative41AC30(cf *cryptfile.CryptFile, unit *server.Objec
 
 // GAME.EXE 0041B06C, PE32 file offset 0x01B06C. Each item is placed
 // as its record is read, so a later error keeps the earlier placements.
-func (h *playerInventoryReadHooks41AC30) restoreInventoryItems_41B06C(cf *cryptfile.CryptFile, unit *server.Object, quest bool) error {
+func (h *playerInventoryReadHooks41AC30) restoreInventoryItems_41B06C(cf *cryptfile.CryptFile, unit *server.Object) error {
 	rawCount, err := cf.ReadU32()
 	if err != nil {
 		return err
 	}
 	count := int32(rawCount)
-	if quest && count > 2560 {
+	if h.questMode() && count > 2560 {
 		return fmt.Errorf("quest inventory count %d exceeds 2560", count)
 	}
 	for index := int32(0); index < count; index++ {
@@ -757,13 +756,13 @@ func (h *playerInventoryReadHooks41AC30) restoreInventoryItems_41B06C(cf *cryptf
 			return fmt.Errorf("inventory[%d] %q: %w", index, name, err)
 		}
 		item.WorldPosition = types.Pointf{X: 2944, Y: 2944}
-		if quest && !h.questItemAllowed(item) {
+		if h.questMode() && !h.questItemAllowed(item) {
 			return fmt.Errorf("inventory[%d] %q is not valid in quest mode", index, name)
 		}
 		h.placeWorld(item, unit)
 		h.addPending()
 		if !h.placeInventory(unit, item) {
-			if !quest {
+			if !h.questMode() {
 				return fmt.Errorf("inventory[%d] %q could not be placed", index, name)
 			}
 			h.delayedDelete(item)
@@ -777,7 +776,7 @@ func (h *playerInventoryReadHooks41AC30) restoreInventoryItems_41B06C(cf *cryptf
 
 // GAME.EXE 0041B194, PE32 file offset 0x01B194. Replay equipped items
 // before notifying the client about its secondary weapon and quiver.
-func (h *playerInventoryReadHooks41AC30) restoreInventoryEquipment_41B194(cf *cryptfile.CryptFile, unit *server.Object, entryUpdate *server.PlayerUpdateData, version int16, coop bool) error {
+func (h *playerInventoryReadHooks41AC30) restoreInventoryEquipment_41B194(cf *cryptfile.CryptFile, unit *server.Object, entryUpdate *server.PlayerUpdateData, version int16) error {
 	equippedCount, err := cf.ReadU8()
 	if err != nil {
 		return err
@@ -792,7 +791,7 @@ func (h *playerInventoryReadHooks41AC30) restoreInventoryEquipment_41B194(cf *cr
 			return true
 		})
 	}
-	if coop {
+	if h.coopMode() { // GAME.EXE 0041B1F8 after all equip callbacks.
 		h.clearClientSelection()
 	}
 

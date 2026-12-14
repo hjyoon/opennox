@@ -99,6 +99,35 @@ func defaultDamageScaleProtection4E0B30(protection float64, damage int32) int32 
 	return result
 }
 
+func (runtime *DefaultDamageWorldRuntime4E0B30) applyElementalProtection4E0B30(
+	target *Object, damage int32, fireProtected, electricProtected bool, currentFrame func() uint32,
+) int32 {
+	if fireProtected {
+		protectionValue := runtime.FireProtection(target)
+		if protectionValue != 0 && byte(currentFrame())&3 == 0 && runtime.Audio != nil {
+			runtime.Audio(104, target)
+		}
+		damage = defaultDamageScaleProtection4E0B30(protectionValue, damage)
+	}
+	if electricProtected {
+		protectionValue := runtime.ElectricProtection(target)
+		if protectionValue != 0 && byte(currentFrame())&3 == 0 && runtime.Audio != nil {
+			runtime.Audio(108, target)
+		}
+		damage = defaultDamageScaleProtection4E0B30(protectionValue, damage)
+		// 004E0E60 reloads the class after protection/audio. PLAYER wins
+		// over MONSTER, and both branches reload their native update address.
+		class := target.Class()
+		if class.Has(object.ClassPlayer) {
+			// 004E0E6D writes only the low word; the adjacent word is live.
+			target.UpdateDataPlayer().ElectricZapFrames = 2
+		} else if class.Has(object.ClassMonster) && uint32(target.SubClass())&0x10 != 0 {
+			target.UpdateDataMonster().ElectricHitTicks = 2
+		}
+	}
+	return damage
+}
+
 func defaultDamageWeaponPreDamageModifiers4E0B30(weapon *Object) [4]*ModifierEff {
 	if weapon == nil || weapon.InitData == nil ||
 		!weapon.Class().HasAny(object.ClassWeapon|object.ClassWand) {
@@ -862,29 +891,7 @@ func DefaultDamageWorld4E0B30(
 			return defaultDamageUnsupported4E0B30(runtime, "GameBall drop", target, source, weapon, damage, typ)
 		}
 	}
-	if fireProtected {
-		protectionValue := runtime.FireProtection(target)
-		if protectionValue != 0 && byte(currentFrame())&3 == 0 && runtime.Audio != nil {
-			runtime.Audio(104, target)
-		}
-		damage = defaultDamageScaleProtection4E0B30(protectionValue, damage)
-	}
-	if electricProtected {
-		protectionValue := runtime.ElectricProtection(target)
-		if protectionValue != 0 && byte(currentFrame())&3 == 0 && runtime.Audio != nil {
-			runtime.Audio(108, target)
-		}
-		damage = defaultDamageScaleProtection4E0B30(protectionValue, damage)
-		// 004E0E60 reloads the class after protection/audio. PLAYER wins
-		// over MONSTER, and both branches reload their native update address.
-		class := target.Class()
-		if class.Has(object.ClassPlayer) {
-			// 004E0E6D writes only the low word; the adjacent word is live.
-			target.UpdateDataPlayer().ElectricZapFrames = 2
-		} else if class.Has(object.ClassMonster) && uint32(target.SubClass())&0x10 != 0 {
-			target.UpdateDataMonster().ElectricHitTicks = 2
-		}
-	}
+	damage = runtime.applyElementalProtection4E0B30(target, damage, fireProtected, electricProtected, currentFrame)
 	if source == nil {
 		target.DamageOrigin = types.Pointf{}
 	} else if weapon != nil {

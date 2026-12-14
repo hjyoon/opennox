@@ -157,7 +157,7 @@ func cancelMapOverwrite_43E200() {
 // finishClientMapDownload_4AB6C5 exits the transfer dialog and loads the
 // downloaded map. GAME.EXE 004AB6C5 (PE32 file offset 0xAB6C5) closes the
 // dialog and 0043E011 runs the transfer before loading the map.
-func (c *Client) finishClientMapDownload_4AB6C5() int {
+func (c *Client) finishClientMapDownload_4AB6C5() error {
 	c.mapsend.closeMapDownloadDialog_4CC930()
 	c.mapsend.cancelHTTPMapDownload()
 	if c.mapsend.canLoadDownloadedMap_5B1514 {
@@ -170,7 +170,7 @@ func (c *Client) finishClientMapDownload_4AB6C5() int {
 
 	if !c.mapsend.canLoadDownloadedMap_5B1514 {
 		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
-		return 0
+		return errors.New("map download failed")
 	}
 	legacy.Nox_xxx_gui_43E1A0(0)
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) {
@@ -178,17 +178,7 @@ func (c *Client) finishClientMapDownload_4AB6C5() int {
 		legacy.SetWorldDrawSuppressed_85B7C4(1)
 		c.r.FadeClearScreen(true, color.Black)
 	}
-	fname := remoteMapFilename(legacy.CurrentMapFilename_409B30())
-	path := remoteMapPath(fname)
-	crc := currentMapCRC_409B00()
-	var err error
-	if fname == "" {
-		err = errors.New("empty remote map name")
-	} else if c.mapsend.useUDPTransfer {
-		err = restoreMapFromNXZ(path, crc)
-	} else {
-		err = checkMapFileCRC(path, crc)
-	}
+	path, err := c.mapsend.validateDownloadedMap()
 	if err == nil {
 		err = loadClientMap_4AC2B0(path)
 	}
@@ -196,9 +186,9 @@ func (c *Client) finishClientMapDownload_4AB6C5() int {
 		gameLog.Println("read downloaded map:", err)
 		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 		c.MarkDrawableLoadError_4356E0()
-		return 0
+		return errors.New("map download failed")
 	}
 	c.completeClientMapLoad_43DF4B()
 	noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
-	return 1
+	return nil
 }

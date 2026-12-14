@@ -3,7 +3,6 @@
 package opennox
 
 import (
-	"errors"
 	"image"
 	"math"
 	"time"
@@ -57,10 +56,7 @@ const (
 // GAME.EXE PE32 file offset 0xAB609.
 func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 	if !c.mapsend.Downloading() {
-		if c.finishClientMapDownload_4AB6C5() == 0 {
-			return true, errors.New("map download failed")
-		}
-		return true, nil
+		return true, c.finishClientMapDownload_4AB6C5()
 	}
 
 	c.srv.SetRateLimit(mapDownloadFrameRate_4AB609)
@@ -87,16 +83,10 @@ func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 		}
 		c.mapsend.setCanLoadDownloadedMap_4AB570(true)
 		c.mapsend.showMapDownloadProgress_4CC900(100)
-		if c.finishClientMapDownload_4AB6C5() == 0 {
-			return true, errors.New("map download failed")
-		}
-		return true, nil
+		return true, c.finishClientMapDownload_4AB6C5()
 	}
 	if !c.mapsend.Downloading() {
-		if c.finishClientMapDownload_4AB6C5() == 0 {
-			return true, errors.New("map download failed")
-		}
-		return true, nil
+		return true, c.finishClientMapDownload_4AB6C5()
 	}
 
 	c.GUI.Draw()
@@ -104,10 +94,7 @@ func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 	c.copyPixBuffer()
 
 	if !c.mapsend.Downloading() {
-		if c.finishClientMapDownload_4AB6C5() == 0 {
-			return true, errors.New("map download failed")
-		}
-		return true, nil
+		return true, c.finishClientMapDownload_4AB6C5()
 	}
 	// continue
 	return false, nil

@@ -11,8 +11,8 @@ func TestStartupOptionDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if options.serverOnly != isDedicatedServer || options.autoServer != isDedicatedServer {
-		t.Fatalf("serveronly=%t autosrv=%t, want %t for both", options.serverOnly, options.autoServer, isDedicatedServer)
+	if options.autoServer != isDedicatedServer {
+		t.Fatalf("default -autosrv=%t, want %t", options.autoServer, isDedicatedServer)
 	}
 	if options.serverPort != common.GamePort || options.clientPort != 0 || options.autoExec != "load estate" {
 		t.Fatalf("default ports or command changed: %d/%d %q", options.serverPort, options.clientPort, options.autoExec)

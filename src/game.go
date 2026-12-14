@@ -878,6 +878,12 @@ func (s *Server) waitForNextRound_4D26EE(wolListingUpdatePending bool) {
 		legacy.MakePlayerDefaultItems_4EF7D0(playerUnit, 1, 0)
 	}
 	s.ObjectsAddPending()
+	s.selectNextRoundMap_4D2776()
+}
+
+// selectNextRoundMap_4D2776 consumes a requested map or advances the rotation
+// after the player inventory resets. GAME.EXE PE32 file offset 0x0D2776.
+func (s *Server) selectNextRoundMap_4D2776() {
 	if noxflags.HasGame(noxflags.GameModeCoopTeam) {
 		return
 	}
@@ -886,19 +892,26 @@ func (s *Server) waitForNextRound_4D26EE(wolListingUpdatePending bool) {
 		requestedMapPath := legacy.PendingMapStem_409B80() + ".map"
 		s.setCurrentMapFilename_409D70(requestedMapPath)
 		liveSettings.NewGame = 0
-	} else if legacy.MapCycleEnabled_4D0D70() != 0 {
-		legacy.LoadMapCycle_4D0A30()
-		nextMapPath := legacy.NextMapCycleName_4D0CF0()
-		if nextMapPath != "" {
-			currentMapPath := legacy.CurrentMapFilename_409B30()
-			if strings.ToLower(nextMapPath) == strings.ToLower(currentMapPath) {
-				nextMapPath = legacy.NextMapCycleName_4D0CF0()
-			}
-			if nextMapPath != "" {
-				s.setCurrentMapFilename_409D70(nextMapPath)
-			}
-		}
+		return
 	}
+	if legacy.MapCycleEnabled_4D0D70() == 0 {
+		return
+	}
+	legacy.LoadMapCycle_4D0A30()
+	if nextMapPath := nextRoundMapFromCycle_4D281D(); nextMapPath != "" {
+		s.setCurrentMapFilename_409D70(nextMapPath)
+	}
+}
+
+// nextRoundMapFromCycle_4D281D skips one entry if it matches the current map.
+// GAME.EXE PE32 file offset 0x0D281D. The comparison at 004D2833 uses the
+// byte-wise C-locale comparison at 00407B00.
+func nextRoundMapFromCycle_4D281D() string {
+	nextMapPath := legacy.NextMapCycleName_4D0CF0()
+	if nextMapPath != "" && legacycrt.ASCIINameKey_407B00(nextMapPath) == legacycrt.ASCIINameKey_407B00(legacy.CurrentMapFilename_409B30()) {
+		nextMapPath = legacy.NextMapCycleName_4D0CF0()
+	}
+	return nextMapPath
 }
 
 var _ = [1]struct{}{}[20-unsafe.Sizeof(server.Settings3{})]
@@ -1096,24 +1109,7 @@ func (s *Server) findPlayerStartPosition_4F7AB0(playerUnit *server.Object) types
 // loadNextServerMap_4D1860 exits the current map, loads the next one, and
 // restores its players, objectives and saved state. GAME.EXE PE32 offset 0xD1860.
 func (s *Server) loadNextServerMap_4D1860() error {
-	if noxflags.HasGame(noxflags.GameClient) {
-		noxClient.Nox_client_setCursorType(gui.CursorBusy)
-	}
-	legacy.ResetPlayersForMapChange_4D22B0()
-	s.Nox_xxx_netMsgFadeBegin_4D9800(false, true)
-	s.scriptOnEvent(script.EventMapExit)
-	legacy.SetQuestJournalMapName_500510(s.getServerMap())
-	s.resetServerMapState_4D12E0(legacy.MapCleanupPreservePlayerState)
-	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
-		worldObject.ObjFlags |= object.FlagMarked
-	}
-	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
-		missile.ObjFlags |= object.FlagMarked
-	}
-	if noxflags.HasGame(noxflags.GameModeCoop) {
-		s.Spells.EnableAll()
-		s.EnableAllEquipmentTypes_4537F0()
-	}
+	s.prepareServerMapExit_4D1860()
 	if err := s.loadSelectedServerMap_4D1943(); err != nil {
 		// GAME.EXE 004D15F0 records the file load failure before returning.
 		*memmap.PtrUint32(0x5D4594, serverMapLoadFailureOffset_74E67C) = 1
@@ -1135,7 +1131,39 @@ func (s *Server) loadNextServerMap_4D1860() error {
 	s.applyMapDebugObjects_4D1CBF()
 	s.restoreMapEntryState_4D1DD0()
 	s.relocateMigratingMonsters_4D1E75()
+	s.finishLoadedServerMap_4D1F94()
+	if err := s.CheckMapObjectUpdateBindings(); err != nil {
+		return fmt.Errorf("map %q: %w", s.getServerMap(), err)
+	}
+	return nil
+}
 
+// prepareServerMapExit_4D1860 retires the previous map while retaining the
+// player state needed by the next map. GAME.EXE PE32 file offset 0x0D1860.
+func (s *Server) prepareServerMapExit_4D1860() {
+	if noxflags.HasGame(noxflags.GameClient) {
+		noxClient.Nox_client_setCursorType(gui.CursorBusy)
+	}
+	legacy.ResetPlayersForMapChange_4D22B0()
+	s.Nox_xxx_netMsgFadeBegin_4D9800(false, true)
+	s.scriptOnEvent(script.EventMapExit)
+	legacy.SetQuestJournalMapName_500510(s.getServerMap())
+	s.resetServerMapState_4D12E0(legacy.MapCleanupPreservePlayerState)
+	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
+		worldObject.ObjFlags |= object.FlagMarked
+	}
+	for missile := s.Objs.MissileList; missile != nil; missile = missile.Next() {
+		missile.ObjFlags |= object.FlagMarked
+	}
+	if noxflags.HasGame(noxflags.GameModeCoop) {
+		s.Spells.EnableAll()
+		s.EnableAllEquipmentTypes_4537F0()
+	}
+}
+
+// finishLoadedServerMap_4D1F94 clears the transition marks and initializes
+// objectives and timers for the loaded map. GAME.EXE PE32 file offset 0x0D1F94.
+func (s *Server) finishLoadedServerMap_4D1F94() {
 	// 004D1F94 and 004D1FB7 clear the transition mark from both lists.
 	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
 		worldObject.ObjFlags &^= object.FlagMarked
@@ -1171,10 +1199,6 @@ func (s *Server) loadNextServerMap_4D1860() error {
 			s.SendQuestSilverKeySharing_4D7280(255, s.Doors.QuestSilverKeySharing_4D72C0())
 		}
 	}
-	if err := s.CheckMapObjectUpdateBindings(); err != nil {
-		return fmt.Errorf("map %q: %w", s.getServerMap(), err)
-	}
-	return nil
 }
 
 // loadSelectedServerMap_4D1943 selects a solo save or the configured map and

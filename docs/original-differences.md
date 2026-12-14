@@ -206,3 +206,9 @@
 - BluDeath가 없는 로컬 참가자가 HTTP와 레거시 UDP로 각각 내려받아 입장했다. UDP에서 받은 NXZ만 남긴 재접속에서는 저장한 맵을 복원했다. 다운로드 취소·재시도와 NXZ의 CRC 불일치 시 기존 맵 보존을 테스트했다. HTTP의 기존 ZIP 설치·CRC 검사 순서는 N23에 기록했다. `b807abd1d`, [맵 전송](../src/client_maps_download.go), [맵 캐시](../src/client_map_cache.go)
 - 두 리비전에서 방패와 검을 장착하고 MorningStar를 보조 칸에 드래그했다. 첫 V 입력에서 MorningStar만 장착했고, 다음 V 입력에서 검과 방패를 복원했다. 서버 장착 상태와 클라이언트 보조 칸이 리팩토링 전후 일치했다. 채크럼은 투척으로 피해 38을 입힌 뒤 같은 아이템으로 돌아왔다. 같은 무기를 공유하는 조합의 원본 호출 차이는 G31에 기록했다. `45a9c74c0`, [장비 전환](../src/legacy/inventory_alternate_runtime.go), [채크럼](../scripts/e2e/host-warrior-chakram.yaml)
 - Quest 시작 화면 플래그 `0x750424`의 원본 쓰기 `004D7082` (PE32 `0x0D7082`)와 그리기 읽기 3곳을 대조했다. 기존 Go 접근자와 DWORD 폭을 유지했다. macOS arm64에서 서버 객체·플레이어·갱신 데이터의 구조체 크기와 검사 대상 필드 오프셋이 수정 전후 일치했다. `364f0b8f0`, [Quest 플래그 접근자](../src/legacy/vardefs_scalar_access.go)
+
+### 2026-12-15 Elimination·Quest 시작·독·클래식 스크립트·준비 응답·조명 검증
+
+- 기능 리비전 `4d5d630fe`에서 Go 1.27.5, `CGO_ENABLED=0`으로 일반 `-short` 44개와 HD·전용 서버 각 3개 패키지가 통과했다. 이 Mac에서 macOS arm64, Linux amd64, Windows amd64용 일반·HD·전용 서버 9개를 빌드하고 메타데이터의 소스 리비전과 CGo 비활성 상태를 확인했다. 원본 `GAME.EXE`의 코드 5,159구간과 데이터 1,223구간이 매니페스트와 일치했다.
+- Elimination 유예 종료의 610·611프레임 경계와 180초 기본 카운트다운을 확인했다. Quest 시작 후 실제 출구를 다섯 번 사용해 6단계 Golem 관통 세 건과 HUD 기준 화면 두 장을 검증했다. 클래식 스크립트의 Move·Wander 8건과 실제 Quest 20단계 맵 전환도 통과했다. `72c0f67d1`, `ecf02598b`, `d72135c6a`, `2bbe44981`, [Elimination 회귀](../src/server_elimination_test.go), [Quest 맵 전환](../scripts/e2e/host-quest-twenty-stages-map-oracle.yaml)
+- BluDeath가 없는 참가자가 로컬 HTTP에서 맵을 내려받고 UDP로 경기 준비를 완료했다. 호스트와 참가자 각각의 영문·유니코드·키패드·IME 채팅과 전달을 검증했다. 최종 macOS 빌드로 ColorLight의 화면 출력과 인벤토리의 열기·드래그·놓기 기준 PNG를 다시 확인했다. `6a64774cf`, `4d5d630fe`, [ColorLight](../scripts/e2e/host-game-color-light.yaml), [인벤토리](../scripts/e2e/host-game-inventory.yaml)

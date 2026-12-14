@@ -8,9 +8,16 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unsafe"
 
+	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/noxnet"
+	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
+
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestClientTextPacketPreservesWideUnits(t *testing.T) {
@@ -93,5 +100,52 @@ func TestScriptChatRewriteFitsUTF16Size(t *testing.T) {
 		if binary.LittleEndian.Uint16(msg.Data[len(msg.Data)-2:]) != 0 {
 			t.Error("packet lacks a zero terminator")
 		}
+	}
+}
+
+func TestServerChatDispatchKeepsReceivedLength51C337(t *testing.T) {
+	s := NewServer(nil, console.NewMultiPrinter(), strman.New())
+	t.Cleanup(s.Close)
+	previousServer := noxServer
+	noxServer = s
+	addedFlags := noxflags.GameHost &^ noxflags.GetGame()
+	noxflags.SetGame(addedFlags)
+	t.Cleanup(func() {
+		noxServer = previousServer
+		noxflags.UnsetGame(addedFlags)
+	})
+
+	player := &server.Player{}
+	update := &server.PlayerUpdateData{Player: player}
+	unit := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update), NetCode: 7}
+	player.PlayerUnit = unit
+	team := s.Teams.GetOrCreate(1)
+	unit.TeamVal.ID = team.ID()
+	s.Objs.SetObjects(unit)
+	t.Cleanup(func() { s.Objs.SetObjects(nil) })
+
+	var seenTeams []*server.Team
+	s.OnChat(func(team *server.Team, sender *server.Player, senderUnit *server.Object, text string) string {
+		if sender != player || senderUnit != unit || text != "hi" {
+			t.Fatalf("script received sender %p, unit %p, text %q", sender, senderUnit, text)
+		}
+		seenTeams = append(seenTeams, team)
+		return "긴 채팅 메시지"
+	})
+	for _, flags := range []noxnet.TextFlags{noxnet.TextNarrow, noxnet.TextNarrow | noxnet.TextTeam} {
+		message := noxnet.MsgText{NetCode: 7, Flags: flags, Size: 3, Data: []byte("hi\x00")}
+		wire := make([]byte, 2+message.EncodeSize())
+		wire[0] = byte(netmsg.MSG_TEXT_MESSAGE)
+		received, err := message.Encode(wire[1:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		wire[1+received] = byte(netmsg.MSG_KEEP_ALIVE)
+		if n, ok := s.onPacketOp(0, netmsg.MSG_TEXT_MESSAGE, wire, player, unit, update); n != 1+received || !ok {
+			t.Fatalf("flags %#x: consumed %d, ok %t, want %d, true", flags, n, ok, 1+received)
+		}
+	}
+	if !slices.Equal(seenTeams, []*server.Team{nil, team}) {
+		t.Fatalf("script teams %v, want global chat then team %d", seenTeams, team.ID())
 	}
 }

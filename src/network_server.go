@@ -3,12 +3,9 @@ package opennox
 import (
 	"encoding/binary"
 	"fmt"
-	"strings"
-	"unicode/utf16"
 	"unsafe"
 
 	"github.com/opennox/libs/console"
-	"github.com/opennox/libs/noxnet"
 	"github.com/opennox/libs/noxnet/netmsg"
 	noxplayer "github.com/opennox/libs/player"
 
@@ -20,26 +17,6 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
-
-// setScriptChatText sends rewritten text using the wide message format that
-// GAME.EXE also reads at 00491B4B. The count includes the final zero word.
-func setScriptChatText(msg *noxnet.MsgText, text string) {
-	text, _, _ = strings.Cut(text, "\x00")
-	units := utf16.Encode([]rune(text))
-	const maxUnits = 254
-	if len(units) > maxUnits {
-		units = units[:maxUnits]
-		if last := units[len(units)-1]; last >= 0xd800 && last <= 0xdbff {
-			units = units[:len(units)-1]
-		}
-	}
-	msg.Flags = noxnet.TextUTF16 | msg.Flags&noxnet.TextTeam
-	msg.Size = byte(len(units) + 1)
-	msg.Data = make([]byte, 2*int(msg.Size))
-	for i, unit := range units {
-		binary.LittleEndian.PutUint16(msg.Data[2*i:], unit)
-	}
-}
 
 // processClientPacket_51BAD0 dispatches input from a client, the local host or
 // the replay stream. GAME.EXE PE32 file offset 0x11BAD0.
@@ -226,73 +203,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 			},
 		)), true
 	case netmsg.MSG_TEXT_MESSAGE:
-		var msg noxnet.MsgText
-		n, err := msg.Decode(data[1:])
-		if err != nil {
-			return 0, false
-		}
-		text := msg.Text()
-		msz := 1 + n
-		if pl != nil && (pl.StatusFlags>>2)&0x1 != 0 {
-			return msz, true
-		}
-		var pu *server.Object
-		if pl != nil {
-			pu = pl.PlayerUnit
-		}
-		orig := text
-		if !msg.Flags.Has(noxnet.TextTeam) { // global chat
-			text = s.CallOnChat(nil, pl, pu, text)
-			if text == "" {
-				return msz, true // mute
-			}
-			if text != orig {
-				setScriptChatText(&msg, text)
-			}
-			for it := s.Players.First(); it != nil; it = s.Players.Next(it) {
-				if noxflags.HasGame(noxflags.GameClient) && it.Index() == server.HostPlayerIndex {
-					noxClient.HandleMessage(server.HostPlayerIndex, &msg)
-				} else {
-					conn := s.NetStr.ByPlayer(it)
-					conn.SendUnreliableMsg(&msg, false)
-					conn.Flush()
-				}
-			}
-			return msz, true
-		}
-		// team message
-		netcode := int(msg.NetCode)
-		tm := teamMembershipByNetCode_418C80(netcode)
-		if tm == nil || !tm.Has() {
-			return msz, true
-		}
-		tcl := s.Teams.ByID(tm.ID)
-		if tcl == nil {
-			return msz, true
-		}
-		text = s.CallOnChat(tcl, pl, pu, text)
-		if text == "" {
-			return msz, true // mute
-		}
-		if text != orig {
-			setScriptChatText(&msg, text)
-		}
-		for it := s.Players.First(); it != nil; it = s.Players.Next(it) {
-			uit := it.PlayerUnit
-			if uit == nil {
-				continue
-			}
-			if legacy.Nox_xxx_teamCompare2_419180(uit.TeamPtr(), tcl.ID()) != 0 {
-				if noxflags.HasGame(noxflags.GameClient) && int(uit.NetCode) == legacy.ClientPlayerNetCode() {
-					noxClient.HandleMessage(it.PlayerIndex(), &msg)
-				} else {
-					conn := s.NetStr.ByPlayer(it)
-					conn.SendUnreliableMsg(&msg, false)
-					conn.Flush()
-				}
-			}
-		}
-		return msz, true
+		return s.handleChatPacket_51C337(data, pl)
 	case netmsg.MSG_SYSOP_PW:
 		if len(data) < 21 {
 			return 0, false
@@ -338,40 +249,7 @@ func (s *Server) onPacketOp(pli ntype.PlayerInd, op netmsg.Op, data []byte, pl *
 	case netmsg.MSG_REQUEST_SAVE_PLAYER:
 		return s.handlePlayerSaveRequest_51C5BB(data, pl, packetUpdate)
 	case netmsg.MSG_TEAM_MSG:
-		if len(data) < 10 {
-			return 0, false
-		}
-		switch data[1] {
-		case 10:
-			ti := server.TeamID(binary.LittleEndian.Uint32(data[2:]))
-			tm := s.Teams.ByID(ti)
-			if tm == nil {
-				return 10, true
-			}
-			netcode := int(binary.LittleEndian.Uint16(data[6:]))
-			obj := s.getObjectFromNetCode(netcode)
-			legacy.Nox_xxx_createAtImpl_4191D0(tm.ID(), obj.TeamPtr(), 1, netcode, 1)
-			return 10, true
-		case 11:
-			netcode := int(binary.LittleEndian.Uint16(data[6:]))
-			u2 := s.getObjectFromNetCode(netcode)
-			if u2 == nil {
-				return 10, true
-			}
-			if !noxflags.HasGame(noxflags.GameModeChat) {
-				pos := s.findPlayerStartPosition_4F7AB0(u2)
-				asObjectS(u2).SetPos(pos)
-			}
-			ti := server.TeamID(binary.LittleEndian.Uint32(data[2:]))
-			tm := s.Teams.ByID(ti)
-			if tm == nil {
-				return 10, true
-			}
-			legacy.ChangeTeamMembership_4196D0(unsafe.Pointer(u2.TeamPtr()), tm.C(), netcode, 1)
-			return 10, true
-		default:
-			return 0, false
-		}
+		return s.handleTeamPacket_51C7D1(data)
 	case netmsg.MSG_SOCIAL:
 		if len(data) < 2 {
 			return 0, false

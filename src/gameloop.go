@@ -11,7 +11,6 @@ import (
 	"runtime"
 	"strings"
 	"time"
-	"unsafe"
 
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/env"
@@ -811,6 +810,29 @@ func establishGameSession_435A10() error {
 			log.Printf("establishGameSession_435A10 exit (%s -> %s)\n", caller(1), caller(2))
 		}()
 	}
+	playerOptions := prepareGameSessionPlayerOptions_435A28()
+	if noxflags.HasGame(noxflags.GameHost) {
+		if err := startLocalHostSession_435BCF(&playerOptions); err != nil {
+			handleGameConnectionFailure_401822(err)
+			return fmt.Errorf("sync replay player options: %w", err)
+		}
+	} else {
+		host := clientGetServerHost()
+		port := legacy.SelectedLobbyPort_43B320()
+		if err := noxClient.connectToGameServer_43C7B0(host, port, &playerOptions); err != nil {
+			handleGameConnectionFailure_401822(err)
+			return fmt.Errorf("connect to server failed: %w", err)
+		}
+	}
+	if err := enterConnectedGameplay_4017F5(); err != nil {
+		return fmt.Errorf("connect result: %w", err)
+	}
+	return nil
+}
+
+// GAME.EXE 00435A28 (PE32 0x035A28) builds the common player options
+// before branching to the local host or opening the remote connection.
+func prepareGameSessionPlayerOptions_435A28() PlayerOpts {
 	screenSize := noxClient.videoGetGameMode()
 	characterSave := clientCurSave()
 	connectionProfile := legacy.ClientHostProfile_431770()
@@ -846,35 +868,27 @@ func establishGameSession_435A10() error {
 	}
 	playerOptions.PrivateTeamID = int(legacy.WOLPrivateTeamID_85DC54())
 	playerOptions.Info = *connectionProfile
+	return playerOptions
+}
 
-	if noxflags.HasGame(noxflags.GameHost) {
-		// Put the same guest name in the host's MSG_NEW_PLAYER as in XWIS.
-		if guestLogin := noxServer.srvReg.srv.GuestLogin(); guestLogin != "" {
-			playerOptions.WOLLoginName = guestLogin
-		}
-		if err := noxServer.syncReplayPlayerOptions_4D3860(&playerOptions); err != nil {
-			handleGameConnectionFailure_401822(err)
-			return fmt.Errorf("sync replay player options: %w", err)
-		}
-		if !isDedicatedServer {
-			legacy.ClientSetPlayerNetCode(noxServer.newPlayer(server.HostPlayerIndex, &playerOptions))
-		}
-		setVersionCode(NOX_CLIENT_VERS_CODE)
-		if !isDedicatedServer {
-			noxClient.nox_netlist_receiveCli_494E90()
-		}
-		gameSetPlayState(2)
-	} else {
-		host := clientGetServerHost()
-		port := legacy.SelectedLobbyPort_43B320()
-		if err := noxClient.connectToGameServer_43C7B0(host, port, &playerOptions); err != nil {
-			handleGameConnectionFailure_401822(err)
-			return fmt.Errorf("connect to server failed: %w", err)
-		}
+// GAME.EXE 00435BCF (PE32 0x035BCF) synchronizes the local player's
+// options before creating that player and processing the initial packets.
+func startLocalHostSession_435BCF(playerOptions *PlayerOpts) error {
+	// Put the same guest name in the host's MSG_NEW_PLAYER as in XWIS.
+	if guestLogin := noxServer.srvReg.srv.GuestLogin(); guestLogin != "" {
+		playerOptions.WOLLoginName = guestLogin
 	}
-	if err := enterConnectedGameplay_4017F5(); err != nil {
-		return fmt.Errorf("connect result: %w", err)
+	if err := noxServer.syncReplayPlayerOptions_4D3860(playerOptions); err != nil {
+		return err
 	}
+	if !isDedicatedServer {
+		legacy.ClientSetPlayerNetCode(noxServer.newPlayer(server.HostPlayerIndex, playerOptions))
+	}
+	setVersionCode(NOX_CLIENT_VERS_CODE)
+	if !isDedicatedServer {
+		noxClient.nox_netlist_receiveCli_494E90()
+	}
+	gameSetPlayState(2)
 	return nil
 }
 
@@ -908,19 +922,7 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 	if err := conn.Dial(host, port, clientNetworkPort_40A420(), playerOptions); err != nil {
 		return err
 	}
-
-	if !noxflags.HasGame(noxflags.GameHost) {
-		*legacy.ImportantRecipientMaskPtr_85B404() |= 0x80000000
-	}
-	s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
-	legacy.SetLastGameSettingsFrame_40A340(0)
-	setMapAnnouncementFrame_40A360(0)
-
-	if err := conn.DialWait(10*time.Second, func() {
-		s.flushQueuedGamePackets_40EE10(conn.Conn, server.HostPlayerIndex, netlist.Kind0)
-	}, func() bool {
-		return mapAnnouncementFrame_40A370() != 0
-	}); err != nil {
+	if err := s.waitForInitialServerMap_435C5D(conn); err != nil {
 		return err
 	}
 
@@ -934,6 +936,23 @@ func (c *Client) connectToGameServer_43C7B0(host string, port int, playerOptions
 		s.TeamsReset()
 	}
 	return nil
+}
+
+// GAME.EXE 00435C5D (PE32 0x035C5D) resets host-packet state and the
+// map announcement frame before waiting for the new connection's map.
+func (s *Server) waitForInitialServerMap_435C5D(conn *netstr.Client) error {
+	if !noxflags.HasGame(noxflags.GameHost) {
+		*legacy.ImportantRecipientMaskPtr_85B404() |= 0x80000000
+	}
+	s.NetList.ResetByInd(server.HostPlayerIndex, netlist.Kind0)
+	legacy.SetLastGameSettingsFrame_40A340(0)
+	setMapAnnouncementFrame_40A360(0)
+
+	return conn.DialWait(10*time.Second, func() {
+		s.flushQueuedGamePackets_40EE10(conn.Conn, server.HostPlayerIndex, netlist.Kind0)
+	}, func() bool {
+		return mapAnnouncementFrame_40A370() != 0
+	})
 }
 
 // handleGameConnectionFailure_401822 releases the partial session and shows
@@ -1116,6 +1135,18 @@ func tickClientMenuWait_43C020() bool {
 // releaseClientSession_437190 clears connection and presentation state on
 // return to the menu. GAME.EXE PE32 file offset 0x037190.
 func (c *Client) releaseClientSession_437190() {
+	c.clearClientSessionPresentation_43719F()
+	c.clearClientSessionNetwork_4371CC()
+	legacy.RemoveActiveTeams_417CF0()
+	legacy.ClientSetPlayerNetCode(0)
+	c.setClientPlayerUnit(nil)
+	setCurPlayer(nil)
+	noxWorldClearSelectedServer()
+}
+
+// GAME.EXE 0043719F–004371C7 (PE32 0x03719F–0x0371C7) releases
+// presentation and roster state before closing the client connection.
+func (c *Client) clearClientSessionPresentation_43719F() {
 	legacy.ClearClientStatusAnimations_473960()
 	c.srv.Players.ResetAll()
 	legacy.DestroyCTFHUD_455EE0()
@@ -1125,6 +1156,11 @@ func (c *Client) releaseClientSession_437190() {
 	resetRankView_470550()
 	c.GUI.DestroyAll()
 	c.r.FadeDisable()
+}
+
+// GAME.EXE 004371CC–00437224 (PE32 0x0371CC–0x037224) releases the
+// connection and its queues with separate reads of the current host flag.
+func (c *Client) clearClientSessionNetwork_4371CC() {
 	if !noxflags.HasGame(noxflags.GameHost) {
 		c.closeClientConnection_43CC80()
 	}
@@ -1139,11 +1175,6 @@ func (c *Client) releaseClientSession_437190() {
 	if !noxflags.HasGame(noxflags.GameHost) {
 		c.srv.NetList.ResetAll()
 	}
-	legacy.RemoveActiveTeams_417CF0()
-	legacy.ClientSetPlayerNetCode(0)
-	c.setClientPlayerUnit(nil)
-	setCurPlayer(nil)
-	noxWorldClearSelectedServer()
 }
 
 func showRoundEndRankView_470510() {
@@ -1256,7 +1287,8 @@ func printCenteredMessage_445490(str string) {
 func finishLobbyGameJoin_43B360() int {
 	noxflags.SetGame(noxflags.GameLobbySession)
 	noxflags.UnsetGame(noxflags.GameHost)
-	serverHost := alloc.GoString((*byte)(unsafe.Add(legacy.GetSelectedLobbyServer_69B3B4(), 12)))
+	serverForEndpoint := (*legacy.Nox_gui_server_ent_t)(legacy.GetSelectedLobbyServer_69B3B4())
+	serverHost := alloc.GoString(&serverForEndpoint.IPv4AddressText[0])
 	if serverHost == "" {
 		clientSetServerHost("localhost")
 	} else {

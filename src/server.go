@@ -189,32 +189,9 @@ func (s *Server) resolveQueuedObjectCollisions_511850() {
 func (s *Server) commitUnitMovementAndTickStatuses_51B43F() {
 	for obj := s.Objs.UpdatableList; obj != nil; obj = obj.UpdatableNext {
 		obj.CommitMovementAndRefreshSpeed_51B453()
-		if (obj.SlowStacks != 0 || obj.PoisonLevel != 0) && int16(obj.StatusTimer) > 0 {
-			obj.StatusTimer--
-			if obj.StatusTimer == 0 {
-				if obj.SlowStacks != 0 {
-					obj.SlowStacks--
-				}
-				if obj.PoisonLevel != 0 && !obj.Flags().Has(object.FlagDead) {
-					legacy.UpdatePoison_4EE8F0(obj, 1)
-				}
-				obj.StatusTimer = 1000
-			}
-		}
+		tickSlowAndPoisonDecay_51B4DD(obj)
 		legacy.UpdateUnitBuffs_4FF620(obj)
-		if poisonLevel := obj.PoisonLevel; poisonLevel != 0 {
-			if h := obj.HealthData; h != nil && h.Max > 0 && h.Cur > 0 {
-				dmg := 1
-				if noxflags.HasGame(noxflags.GameModeQuest) {
-					dmg += 1
-				}
-				if h.PoisonAppliedFrame == 0 || (noxServer.Frame()-h.PoisonAppliedFrame) > 60 {
-					if poisonLevel > 8 || noxServer.Frame()%uint32(128>>(poisonLevel-1)) == 0 {
-						obj.CallDamage(nil, nil, dmg, object.DamagePoison)
-					}
-				}
-			}
-		}
+		s.applyPoisonTickDamage_51B546(obj)
 	}
 }
 

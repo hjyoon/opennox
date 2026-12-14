@@ -768,7 +768,7 @@ func DefaultDamageWorld4E0B30(
 	if monsterUpdate != nil {
 		// GAME.EXE rejects type 5 for poison-immune subclass 0x200 before
 		// health, defense callbacks or attribution are touched.
-		if sourceLessMonsterPoison && uint32(target.SubClass())&0x200 != 0 {
+		if sourceLessMonsterPoison && target.SubClass().AsMonster().Has(object.MonsterImmunePoison) {
 			return true
 		}
 		if target.HealthData == nil && !sourceLessMonster && !unitSelfFire && !armedExplosion && !armedElectric && !dispelUndead && !cloudPoison && !worldFlame && !casterImpact && !monsterWorldLava && !(worldProjectile && typ == object.DamageFlame) {
@@ -833,7 +833,7 @@ func DefaultDamageWorld4E0B30(
 	// not bypass retaliation, and owned-monster immunity needs no HP services.
 	if target.Class().Has(object.ClassMonster) {
 		subclass := uint32(target.SubClass())
-		if (nonItem || unitSelfRaw) && typ == object.DamagePoison && subclass&0x200 != 0 {
+		if (nonItem || unitSelfRaw) && typ == object.DamagePoison && object.MonsterClass(subclass).Has(object.MonsterImmunePoison) {
 			return true
 		}
 		if nonItem {
@@ -878,7 +878,7 @@ func DefaultDamageWorld4E0B30(
 		// 004E0D20 reloads class/subclass AFTER Shock. Normally a pure
 		// cloud cannot retaliate, but an enemy callback can change its class.
 		// Poison immunity exits before health, invisibility, Defend or HP.
-		if target.Class().Has(object.ClassMonster) && uint32(target.SubClass())&0x200 != 0 {
+		if target.Class().Has(object.ClassMonster) && target.SubClass().AsMonster().Has(object.MonsterImmunePoison) {
 			return true
 		}
 		if target.HealthData == nil {

@@ -4,9 +4,54 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
+
+// GAME.EXE PE32 0x11B4DD decrements a signed timer shared by slow and
+// poison. The expiry restores the interval after removing the stacks.
+func tickSlowAndPoisonDecay_51B4DD(unit *server.Object) {
+	if (unit.SlowStacks == 0 && unit.PoisonLevel == 0) || int16(unit.StatusTimer) <= 0 {
+		return
+	}
+	unit.StatusTimer--
+	if unit.StatusTimer != 0 {
+		return
+	}
+	if unit.SlowStacks != 0 {
+		unit.SlowStacks--
+	}
+	if unit.PoisonLevel != 0 && !unit.Flags().Has(object.FlagDead) {
+		legacy.UpdatePoison_4EE8F0(unit, 1)
+	}
+	unit.StatusTimer = 1000
+}
+
+// GAME.EXE PE32 0x11B546 begins this pass after buff updates. The sample at
+// 0051B57D supplies both the grace-period and damage-interval checks.
+func (s *Server) applyPoisonTickDamage_51B546(unit *server.Object) {
+	if unit.PoisonLevel == 0 {
+		return
+	}
+	health := unit.HealthData
+	if health == nil || health.Max == 0 || health.Cur == 0 {
+		return
+	}
+	damage := 1
+	if noxflags.HasGame(noxflags.GameModeQuest) {
+		damage++
+	}
+	frame := s.Frame()
+	if applied := unit.HealthData.PoisonAppliedFrame; applied != 0 && frame-applied <= 60 {
+		return
+	}
+	level := unit.PoisonLevel
+	if level <= 8 && frame%uint32(128>>(level-1)) != 0 {
+		return
+	}
+	unit.CallDamage(nil, nil, damage, object.DamagePoison)
+}
 
 // applyPlayerEquipmentAndUpdateCursorTargets_51B107 walks the live player
 // list. GAME.EXE PE32 offset 0x11B107, with the update record cached at 0051B114.

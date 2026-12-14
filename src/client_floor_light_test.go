@@ -4,6 +4,7 @@ package opennox
 
 import (
 	"image"
+	"log/slog"
 	"slices"
 	"testing"
 
@@ -147,6 +148,62 @@ func TestSolidFloorScanlineAcrossBufferWrap(t *testing.T) {
 			if pixel != untouched {
 				t.Fatalf("changed pixel outside the visible floor at row %d", row)
 			}
+		}
+	}
+}
+
+func TestTexturedFloorLowResolutionRepeatsVisibleSpans482305(t *testing.T) {
+	worldX, worldY := legacy.FloorBufferWorldX_973CB8(), legacy.FloorBufferWorldY_973CBC()
+	wrapX, wrapY := legacy.FloorBufferWrapX_973CC8(), legacy.FloorBufferWrapY_973CCC()
+	highRes := legacy.Get_nox_client_highResFloors_154952()
+	addedFlags := noxflags.EngineNoSoftLights &^ noxflags.GetEngine()
+	noxflags.SetEngine(addedFlags)
+	t.Cleanup(func() {
+		legacy.SetFloorBufferWorldX_973CB8(worldX)
+		legacy.SetFloorBufferWorldY_973CBC(worldY)
+		legacy.SetFloorBufferWrapX_973CC8(wrapX)
+		legacy.SetFloorBufferWrapY_973CCC(wrapY)
+		legacy.Set_nox_client_highResFloors_154952(highRes)
+		noxflags.UnsetEngine(addedFlags)
+	})
+	legacy.SetFloorBufferWorldX_973CB8(0)
+	legacy.SetFloorBufferWorldY_973CBC(0)
+	legacy.SetFloorBufferWrapX_973CC8(0)
+	legacy.SetFloorBufferWrapY_973CCC(0)
+
+	const untouched uint16 = 0xdead
+	canvas := noximage.NewImage16(image.Rect(0, 0, 6, 2))
+	render := noxrender.NewRender(slog.Default(), nil)
+	render.SetPixBuffer(canvas)
+	c := &Client{r: NewNoxRender(render)}
+	c.tiles.floorBufferPixelWidth_973CA4 = 6
+	c.tiles.floorBufferPixelHeight_973CAC = 2
+	c.tiles.floorBufferByteStride_973CA8 = 12
+	c.tiles.floorPixels = []uint16{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}
+	c.tiles.sightLastScanline_973A20 = 2
+	for row := 0; row < 2; row++ {
+		c.tiles.sightScanlineCrossingCounts_956A00[row] = 4
+		c.tiles.sightScanlineCrossings_957820[row].crossingX = [sightCrossingsPerRow]int{1, 3, 4, 5}
+	}
+
+	firstRow := []uint16{untouched, 2, 3, untouched, 5, untouched}
+	for _, tc := range []struct {
+		highRes int
+		want    []uint16
+	}{
+		{0, firstRow},
+		{1, []uint16{untouched, 8, 9, untouched, 11, untouched}},
+	} {
+		for i := range canvas.Pix {
+			canvas.Pix[i] = untouched
+		}
+		legacy.Set_nox_client_highResFloors_154952(tc.highRes)
+		c.drawTexturedFloor_482305(image.Point{})
+		if got := canvas.Row(0); !slices.Equal(got, firstRow) {
+			t.Fatalf("high-res %d: first row %04x, want %04x", tc.highRes, got, firstRow)
+		}
+		if got := canvas.Row(1); !slices.Equal(got, tc.want) {
+			t.Fatalf("high-res %d: second row %04x, want %04x", tc.highRes, got, tc.want)
 		}
 	}
 }

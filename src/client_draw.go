@@ -10,6 +10,7 @@ import (
 	"sort"
 
 	"github.com/opennox/libs/common"
+	"github.com/opennox/libs/noximage"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/things"
 	"github.com/opennox/libs/wall"
@@ -1240,27 +1241,39 @@ func (c *Client) drawTexturedFloor_482305(worldOrigin image.Point) {
 				worldPixel.X = spanLeft + worldOrigin.X
 				lightColumn := (worldPixel.X - lightOriginX) / common.GridStep
 				if softLights {
-					rampLimitX := spanRight + worldOrigin.X + common.GridStep
-					for column, rampX := lightColumn, lightOriginX+common.GridStep*lightColumn; rampX < rampLimitX; column, rampX = column+1, rampX+common.GridStep {
-						if c.tiles.floorLightRamps_84EB20[column].row != lightRow {
-							c.updateFloorLightRamp_4814F0(image.Pt(column, lightRow))
-						}
-					}
+					c.updateFloorSpanLightRamps_482469(lightColumn, lightRow, lightOriginX, spanRight+worldOrigin.X)
 				}
 				destinationStart := pixels.PixOffset(spanLeft, screenY)
 				c.drawTexturedFloorSpan_480950(worldPixel, lightColumn, rowInLightCell, spanRight-spanLeft, lightMask, pixels.Pix[destinationStart:])
 			}
 		} else {
-			for crossing := 0; crossing < crossingCount; crossing += 2 {
-				spanLeft, spanRight := crossings[crossing], crossings[crossing+1]
-				spanWidth := spanRight - spanLeft
-				destinationStart := pixels.PixOffset(spanLeft, screenY)
-				previousRowStart := pixels.PixOffset(spanLeft, screenY-1)
-				copy(pixels.Pix[destinationStart:destinationStart+spanWidth], pixels.Pix[previousRowStart:previousRowStart+spanWidth])
-			}
+			copyPreviousFloorSpans_4823CC(pixels, screenY, crossings, crossingCount)
 		}
 		rowInLightCell++
 		worldPixel.Y++
+	}
+}
+
+// GAME.EXE 00482469, PE32 file offset 0x082469. The ramp just past the
+// span is needed to interpolate the pixels in the last cell.
+func (c *Client) updateFloorSpanLightRamps_482469(firstColumn, lightRow, lightOriginX, worldRight int) {
+	rampLimitX := worldRight + common.GridStep
+	for column, rampX := firstColumn, lightOriginX+common.GridStep*firstColumn; rampX < rampLimitX; column, rampX = column+1, rampX+common.GridStep {
+		if c.tiles.floorLightRamps_84EB20[column].row != lightRow {
+			c.updateFloorLightRamp_4814F0(image.Pt(column, lightRow))
+		}
+	}
+}
+
+// GAME.EXE 004823CC, PE32 file offset 0x0823CC. Alternate low-resolution
+// rows reuse the preceding row only inside the current visible spans.
+func copyPreviousFloorSpans_4823CC(pixels *noximage.Image16, screenY int, crossings *[sightCrossingsPerRow]int, crossingCount int) {
+	for crossing := 0; crossing < crossingCount; crossing += 2 {
+		spanLeft, spanRight := crossings[crossing], crossings[crossing+1]
+		spanWidth := spanRight - spanLeft
+		destinationStart := pixels.PixOffset(spanLeft, screenY)
+		previousRowStart := pixels.PixOffset(spanLeft, screenY-1)
+		copy(pixels.Pix[destinationStart:destinationStart+spanWidth], pixels.Pix[previousRowStart:previousRowStart+spanWidth])
 	}
 }
 

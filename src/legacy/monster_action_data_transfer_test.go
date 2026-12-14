@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"crypto/sha256"
 	"encoding/hex"
 	"os"
 	"path/filepath"
@@ -11,10 +12,37 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/things"
+	"github.com/opennox/libs/types"
+	crypt "github.com/opennox/noxcrypt"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func newMonsterActionDataTestObject(t *testing.T) (*server.Object, *server.MonsterUpdateData) {
+	t.Helper()
+	oldData := datapath.Data()
+	datapath.SetData(t.TempDir())
+	t.Cleanup(func() { datapath.SetData(oldData) })
+	srv := server.NewHigh(nil, nil, strman.New())
+	t.Cleanup(srv.Close)
+	if !srv.Objs.InitHigh(8) {
+		t.Fatal("init object allocator")
+	}
+	t.Cleanup(srv.Objs.FreeObjects)
+	srv.FreeObjectTypes()
+	t.Cleanup(srv.FreeObjectTypes)
+	if err := srv.Types.ReadObjectType(&things.Thing{Name: "TestActionData"}); err != nil {
+		t.Fatal(err)
+	}
+	obj := srv.Objs.NewObject(srv.Types.ByID("TestActionData"))
+	obj.ObjClass = object.ClassMonster
+	update, release := alloc.New(server.MonsterUpdateData{})
+	t.Cleanup(release)
+	obj.UpdateData = unsafe.Pointer(update)
+	return obj, update
+}
 
 func TestMonsterActionDataLegacyVersionAlignment(t *testing.T) {
 	// These records come from the stock 529CE0 execution with the
@@ -42,25 +70,7 @@ func TestMonsterActionDataLegacyVersionAlignment(t *testing.T) {
 			deadlines: [3]uint32{0x00000001, 0x4ef50885, 0x76b03f8c},
 		},
 	}
-	oldData := datapath.Data()
-	datapath.SetData(t.TempDir())
-	t.Cleanup(func() { datapath.SetData(oldData) })
-	srv := server.NewHigh(nil, nil, strman.New())
-	t.Cleanup(srv.Close)
-	if !srv.Objs.InitHigh(8) {
-		t.Fatal("init object allocator")
-	}
-	t.Cleanup(srv.Objs.FreeObjects)
-	srv.FreeObjectTypes()
-	t.Cleanup(srv.FreeObjectTypes)
-	if err := srv.Types.ReadObjectType(&things.Thing{Name: "TestActionData"}); err != nil {
-		t.Fatal(err)
-	}
-	obj := srv.Objs.NewObject(srv.Types.ByID("TestActionData"))
-	obj.ObjClass = object.ClassMonster
-	update, release := alloc.New(server.MonsterUpdateData{})
-	t.Cleanup(release)
-	obj.UpdateData = unsafe.Pointer(update)
+	obj, update := newMonsterActionDataTestObject(t)
 	for _, row := range cases {
 		t.Run(row.name, func(t *testing.T) {
 			stream, err := hex.DecodeString(row.wire)
@@ -77,7 +87,7 @@ func TestMonsterActionDataLegacyVersionAlignment(t *testing.T) {
 			}
 			defer cf.Close()
 			*update = server.MonsterUpdateData{AIStackIndex: -1}
-			srv.SetFrame(row.loadFrame)
+			obj.Server().SetFrame(row.loadFrame)
 			var refs server.MonsterActionRefs
 			if err := monsterXferActionData529CE0(cf, obj, &refs, false); err != nil {
 				t.Fatal(err)
@@ -87,6 +97,71 @@ func TestMonsterActionDataLegacyVersionAlignment(t *testing.T) {
 			}
 			if got := [3]uint32{update.DetailedPathFrame, update.MoveProgressFrame, update.PathRetryFrame}; got != row.deadlines {
 				t.Fatalf("deadlines = %08x; want %08x", got, row.deadlines)
+			}
+		})
+	}
+}
+
+func TestMonsterActionDataV4WriteBoundaries(t *testing.T) {
+	obj, update := newMonsterActionDataTestObject(t)
+	obj.Server().SetFrame(321)
+	oldFlags := noxflags.GetGame()
+	noxflags.SetGame(noxflags.GameHost)
+	noxflags.UnsetGame(noxflags.GameMapGeneration)
+	t.Cleanup(func() {
+		noxflags.ResetGame()
+		noxflags.SetGame(oldFlags)
+	})
+
+	for _, tc := range []struct {
+		name   string
+		points uint32
+		sha    string
+	}{
+		{"empty path", 0, "d06b8ad532a93affb8c02c914648493a473dd89f5fced9acc3ddfc39a2ad51f1"},
+		{"two points", 2, "d3e1ddce683f9296b97d27736e0f84d34808ae640cc6d8114b1ba8c211635d32"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, clampOnWrite := range []bool{false, true} {
+				filename := filepath.Join(t.TempDir(), "action-data.bin")
+				cf, err := cryptfile.OpenFile(filename, cryptfile.WriteOnly, crypt.MapKey)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() { _ = cf.Close() })
+				crcOffset, err := cf.ReserveChecksumBlock_4268E0()
+				if err != nil {
+					t.Fatal(err)
+				}
+				*update = server.MonsterUpdateData{AIStackIndex: -1, DetailedPathCount: tc.points, Stamina: 38}
+				update.DetailedPathPoints[0] = types.Ptf(17.5, -4.25)
+				update.DetailedPathPoints[1] = types.Ptf(64, 2)
+				var refs server.MonsterActionRefs
+				if err := monsterXferActionData529CE0(cf, obj, &refs, clampOnWrite); err != nil {
+					t.Fatal(err)
+				}
+				if err := cf.WriteChecksum_4268F0(crcOffset); err != nil {
+					t.Fatal(err)
+				}
+				if err := cf.Close(); err != nil {
+					t.Fatal(err)
+				}
+				wire, err := os.ReadFile(filename)
+				if err != nil {
+					t.Fatal(err)
+				}
+				digest := sha256.Sum256(wire)
+				if hex.EncodeToString(digest[:]) != tc.sha {
+					t.Fatalf("clamp=%t record and CRC SHA-256=%x, want %s", clampOnWrite, digest, tc.sha)
+				}
+				var wantFrame uint32
+				if clampOnWrite {
+					wantFrame = 1
+				}
+				if update.PathRetryFrame != wantFrame || update.NextEnemySightSoundFrame != wantFrame {
+					t.Fatalf("clamp=%t live deadlines=%d/%d, want %d", clampOnWrite,
+						update.PathRetryFrame, update.NextEnemySightSoundFrame, wantFrame)
+				}
 			}
 		})
 	}

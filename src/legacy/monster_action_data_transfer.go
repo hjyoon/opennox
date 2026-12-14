@@ -105,6 +105,29 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 	if _, err = monsterRWU32(cf, 0); err != nil {
 		return fmt.Errorf("action scratch: %w", err)
 	}
+	if err := monsterXferActionPathState529CE0(cf, obj, ud, delta); err != nil {
+		return err
+	}
+	if err := monsterXferActionMotionState529CE0(cf, ud, version, delta, clampDeadlines); err != nil {
+		return err
+	}
+	if err := monsterXferActionStack529CE0(cf, ud, refs, delta); err != nil {
+		return err
+	}
+	if err := monsterXferActionTargets529CE0(cf, ud, refs, delta, clampDeadlines); err != nil {
+		return err
+	}
+	if err := monsterXferActionDialog529CE0(cf, ud); err != nil {
+		return err
+	}
+	if version < 4 {
+		return nil
+	}
+	return monsterXferActionDataV4Tail529CE0(cf, obj, refs, delta, clampDeadlines)
+}
+
+func monsterXferActionPathState529CE0(cf *cryptfile.CryptFile, obj *server.Object, ud *server.MonsterUpdateData, delta int32) error {
+	var err error
 	if ud.DetailedPathCount, err = monsterRWU32(cf, ud.DetailedPathCount); err != nil {
 		return fmt.Errorf("path count: %w", err)
 	}
@@ -163,11 +186,15 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 	if err := monsterRWActionFloatPair529CE0(cf, &ud.HomePosition.X, &ud.HomePosition.Y); err != nil {
 		return fmt.Errorf("pos95: %w", err)
 	}
+	return nil
+}
+
+func monsterXferActionMotionState529CE0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, version uint16, delta int32, clampDeadlines bool) error {
 	soundName := ""
 	if !cf.ReadOnly() {
 		soundName = sound.ID(ud.HeardSoundID).String()
 	}
-	soundName, err = monsterRWString8(cf, soundName)
+	soundName, err := monsterRWString8(cf, soundName)
 	if err != nil {
 		return fmt.Errorf("sound: %w", err)
 	}
@@ -222,6 +249,10 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 		ud.NextEnemySightSoundFrame = monsterShiftFrame528DB0(ud.NextEnemySightSoundFrame, delta)
 		ud.PathRetryFrame = monsterShiftFrame528DB0(ud.PathRetryFrame, delta)
 	}
+	return nil
+}
+
+func monsterXferActionStack529CE0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, refs *server.MonsterActionRefs, delta int32) error {
 	stackInd, err := monsterRWU8(cf, byte(ud.AIStackIndex))
 	if err != nil {
 		return fmt.Errorf("AI stack index: %w", err)
@@ -235,7 +266,11 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 			return fmt.Errorf("AI stack[%d]: %w", i, err)
 		}
 	}
+	return nil
+}
 
+func monsterXferActionTargets529CE0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData, refs *server.MonsterActionRefs, delta int32, clampDeadlines bool) error {
+	var err error
 	if ud.SightTargetCount, err = monsterRWU8(cf, ud.SightTargetCount); err != nil {
 		return fmt.Errorf("seen-enemy count: %w", err)
 	}
@@ -273,6 +308,11 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 	if clampDeadlines {
 		ud.LastEnemyScanFrame = monsterShiftFrame528DB0(ud.LastEnemyScanFrame, delta)
 	}
+	return nil
+}
+
+func monsterXferActionDialog529CE0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData) error {
+	var err error
 	if ud.DialogStartFunc, err = monsterRWI32(cf, ud.DialogStartFunc); err != nil {
 		return fmt.Errorf("dialog start: %w", err)
 	}
@@ -295,10 +335,7 @@ func monsterXferActionData529CE0(cf *cryptfile.CryptFile, obj *server.Object, re
 	if cf.ReadOnly() {
 		setCStringBytes528DB0(ud.DialogPortraitBuf[:], portrait)
 	}
-	if version < 4 {
-		return nil
-	}
-	return monsterXferActionDataV4Tail529CE0(cf, obj, refs, delta, clampDeadlines)
+	return nil
 }
 
 func monsterXferAIStackItem52A440(cf *cryptfile.CryptFile, item *server.AIStackItem, objectIDs *[2]int32, waypointIDs *[2]uint32, delta int32) error {

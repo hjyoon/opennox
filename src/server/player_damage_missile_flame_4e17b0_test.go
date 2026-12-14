@@ -41,7 +41,11 @@ func TestPlayerDamageNative4E17B0NPCMissileFlameArmor(t *testing.T) {
 					}
 					r := damageFlameRuntime4E17B0(t, protection)
 					damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
-					r.GodMode = func() bool { t.Fatal("NPC queried player GodMode"); return true }
+					godModeReads := 0
+					r.GodMode = func() bool {
+						godModeReads++
+						return true
+					}
 					if h, result := PlayerDamageNative4E17B0(target, source, weapon, 9, object.DamageFlame, r); !h || !result {
 						t.Fatalf("handled=%t result=%t", h, result)
 					}
@@ -50,9 +54,9 @@ func TestPlayerDamageNative4E17B0NPCMissileFlameArmor(t *testing.T) {
 					if splash {
 						wantMarker, wantKind = 2, 1
 					}
-					if target.HealthData.Cur != wantHP || armor.HealthData.Cur != 16 || marker != wantMarker || kind != wantKind ||
+					if godModeReads != 1 || target.HealthData.Cur != wantHP || armor.HealthData.Cur != 16 || marker != wantMarker || kind != wantKind ||
 						carry != 0.4 || target.DamageSource != missile || target.DamageOrigin != missile.PreviousPosition || target.DamageType != 1 || target.DamageFrame != 1400 {
-						t.Fatalf("HP=%d armor=%d marker=%d/%d carry=%g source=%p", target.HealthData.Cur, armor.HealthData.Cur, marker, kind, carry, target.DamageSource)
+						t.Fatalf("GodMode reads=%d HP=%d armor=%d marker=%d/%d carry=%g source=%p", godModeReads, target.HealthData.Cur, armor.HealthData.Cur, marker, kind, carry, target.DamageSource)
 					}
 					if !target.UpdateDataMonster().StatusFlags.Has(object.MonStatusInjured | object.MonStatusOnFire) {
 						t.Fatal("missing injured/fire status")
@@ -72,25 +76,26 @@ func TestPlayerDamageNative4E17B0NPCMissileFlameLiveQuestOrder(t *testing.T) {
 	var events []string
 	wear := r.DamageArmor
 	r.DamageArmor = func(item, s, w *Object, amount int32, typ object.DamageType) bool {
-		if amount != 9 || target.UpdateDataMonster().LastHitKind != 1 {
+		if amount != 7 || target.UpdateDataMonster().LastHitKind != 1 {
 			t.Fatal("raw wear/marker prefix changed")
 		}
 		events = append(events, "armor")
 		quest = true
 		return wear(item, s, w, amount, typ)
 	}
+	r.GodMode = func() bool { events = append(events, "god"); return true }
 	r.QuestMode = func() bool { events = append(events, "quest"); return quest }
 	r.QuestDamageScale = func() float32 { events = append(events, "scale"); return 0.5 }
 	damage := r.DefaultDamage
 	r.DefaultDamage = func(v, s, w *Object, amount int32, typ object.DamageType) bool {
-		if amount != 4 {
-			t.Fatalf("Quest rounded FLAME=%d", amount)
+		if amount != 3 {
+			t.Fatalf("original Quest FLAME truncates 7 × 0.5 to 3: got %d", amount)
 		}
 		events = append(events, "default")
 		return damage(v, s, w, amount, typ)
 	}
-	if h, result := PlayerDamageNative4E17B0(target, source, weapon, 9, object.DamageFlame, r); !h || !result ||
-		target.HealthData.Cur != 196 || !slices.Equal(events, []string{"armor", "quest", "scale", "default"}) {
+	if h, result := PlayerDamageNative4E17B0(target, source, weapon, 7, object.DamageFlame, r); !h || !result ||
+		target.HealthData.Cur != 197 || !slices.Equal(events, []string{"armor", "god", "quest", "scale", "default"}) {
 		t.Fatalf("HP=%d events=%v", target.HealthData.Cur, events)
 	}
 }

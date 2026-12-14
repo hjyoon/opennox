@@ -61,3 +61,21 @@ func TestPlayerDamagePiercePrefixLiveTail4E17B0(t *testing.T) {
 		}
 	})
 }
+
+func TestPlayerDamagePierceGodModeReadsLiveClass4E2025(t *testing.T) {
+	target, source, arrow, r, _ := playerDamagePierceFixture4E17B0(t, false)
+	target.UpdateDataPlayer().ArmorAbsorptionBits = math.Float32bits(0.25)
+	r.GodMode = func() bool {
+		target.ObjClass = object.ClassMonster
+		return true
+	}
+	forwarded := int32(0)
+	r.DefaultDamage = func(_, _, _ *Object, damage int32, _ object.DamageType) bool {
+		forwarded = damage
+		return true
+	}
+	handled, result := PlayerDamageNative4E17B0(target, source, arrow, 8, object.DamageImpale, r)
+	if !handled || !result || forwarded != 6 {
+		t.Fatalf("PIERCE after class change: handled=%t result=%t damage=%d", handled, result, forwarded)
+	}
+}

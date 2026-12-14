@@ -264,7 +264,7 @@ func TestPlayerDamagePossessionPierceSignedDamage4E17B0(t *testing.T) {
 			armor, carry, remain float32
 		}{
 			{"positive", 5, 4, 0.25, 0.5, 0.25},
-			{"zero flushes live carry", 0, 1, 0.25, 0.75, -0.25},
+			{"zero keeps a fractional live carry", 0, 0, 0.25, 0.75, 0.75},
 			{"negative", -3, -2, 0.25, 0.25, 0},
 			{"negative is not minimum one", -1, 0, 1, 0, 0},
 		} {

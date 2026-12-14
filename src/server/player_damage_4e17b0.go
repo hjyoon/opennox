@@ -874,10 +874,11 @@ func playerDamageMissilePierce4E17B0(
 		// That prefix requires its own ordered native slice.
 		return playerDamageUnsupported4E17B0(runtime, "possessed player missile PIERCE", target, source, weapon, damage, typ)
 	}
-	scaled := float32((1.0 - float64(armorValue)) * float64(damage))
+	// GAME.EXE 004E1F84/004E20F0 (PE32 0x0E1F84/0x0E20F0)
+	// spill the armored amount, then consume the live carry toward zero.
+	scaled := playerDamageFullArmorAmount4E17B0(armorValue, damage)
 	live := target.UpdateDataPlayer()
-	accumulated := scaled + math.Float32frombits(live.DamageCarryBits)
-	effective := playerDamageRound4E17B0(accumulated)
+	effective, carry := playerDamagePhysicalCarry4E17B0(scaled, math.Float32frombits(live.DamageCarryBits))
 	remaining := damage - effective
 	if !playerDamageArmorReady4E17B0(target, runtime) {
 		return playerDamageUnsupported4E17B0(runtime, "armor durability callback", target, source, weapon, damage, typ)
@@ -887,7 +888,7 @@ func playerDamageMissilePierce4E17B0(
 		update.LastHitKind = 1
 		update.LastHitCode = uint32(weapon.TypeInd)
 	}
-	live.DamageCarryBits = math.Float32bits(accumulated - float32(effective))
+	live.DamageCarryBits = math.Float32bits(carry)
 	playerDamageApplyArmor4E17B0(target, source, weapon, remaining, typ, runtime)
 	if update.LastHitKind == 0 {
 		update.LastHitKind = 2
@@ -896,18 +897,15 @@ func playerDamageMissilePierce4E17B0(
 	if damage > 0 && effective == 0 {
 		effective = 1
 	}
-	if runtime.GodMode != nil && runtime.GodMode() {
+	// 004E2025 tests GodMode before reading the live player class.
+	if runtime.GodMode != nil && runtime.GodMode() && target.Class().Has(object.ClassPlayer) {
 		return true, true
 	}
 	if runtime.QuestMode != nil && runtime.QuestMode() {
 		if runtime.QuestDamageScale == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing live quest damage service", target, source, weapon, damage, typ)
 		}
-		before := effective
-		effective = playerDamageRound4E17B0(float32(float64(runtime.QuestDamageScale()) * float64(effective)))
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, runtime.QuestDamageScale())
 	}
 	return true, runtime.DefaultDamage(target, source, weapon, effective, typ)
 }

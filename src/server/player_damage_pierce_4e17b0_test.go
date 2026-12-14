@@ -44,7 +44,9 @@ func TestPlayerDamageNative4E17B0MissilePierceFractionalCarry(t *testing.T) {
 		update := target.UpdateDataPlayer()
 		update.ArmorAbsorptionBits = math.Float32bits(0.25)
 		update.ElectricZapFrames = 0x1234
-		for i, carry := range []float32{0.25, 0.5, -0.25} {
+		// 004E1F84 spills 2.25 and 004E20F0 truncates the accumulated
+		// damage. The fraction reaches a whole point on the fourth hit.
+		for i, carry := range []float32{0.25, 0.5, 0.75, 0} {
 			if h, result := PlayerDamageNative4E17B0(target, source, arrow, 3, object.DamageImpale, r); !h || !result {
 				t.Fatalf("PIERCE %d = %t/%t", i, h, result)
 			}
@@ -52,7 +54,7 @@ func TestPlayerDamageNative4E17B0MissilePierceFractionalCarry(t *testing.T) {
 				t.Fatalf("PIERCE %d carry=%g marker=%#x/%d", i, math.Float32frombits(update.DamageCarryBits), update.LastHitCode, update.LastHitKind)
 			}
 		}
-		if !reflect.DeepEqual(*damages, []int32{2, 2, 3}) || target.HealthData.Cur != 13 || update.ElectricZapFrames != 0x1234 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 || target.DamageOrigin != source.PreviousPosition {
+		if !reflect.DeepEqual(*damages, []int32{2, 2, 2, 3}) || target.HealthData.Cur != 11 || update.ElectricZapFrames != 0x1234 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 || target.DamageOrigin != source.PreviousPosition {
 			t.Fatalf("PIERCE damage=%v HP=%d source=%p", *damages, target.HealthData.Cur, target.DamageSource)
 		}
 	})
@@ -62,11 +64,15 @@ func TestPlayerDamageNative4E17B0PiercePureMissileStillAdmitted(t *testing.T) {
 	playerDamagePierceSources4E17B0(t, func(t *testing.T, playerSource bool) {
 		target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
 		arrow.ObjClass = object.ClassMissile
-		if h, result := PlayerDamageNative4E17B0(target, source, arrow, 3, object.DamageImpale, r); !h || !result {
+		update := target.UpdateDataPlayer()
+		update.ArmorAbsorptionBits = math.Float32bits(0.2)
+		if h, result := PlayerDamageNative4E17B0(target, source, arrow, 15, object.DamageImpale, r); !h || !result {
 			t.Fatalf("pure-missile PIERCE = %t/%t", h, result)
 		}
-		if !reflect.DeepEqual(*damages, []int32{3}) || target.HealthData.Cur != 17 || target.DamageOrigin != arrow.PreviousPosition {
-			t.Fatal("pure-missile PIERCE or its previous-position contract regressed")
+		if !reflect.DeepEqual(*damages, []int32{11}) || target.HealthData.Cur != 9 ||
+			update.DamageCarryBits != 0x3f7ffff0 || target.DamageOrigin != arrow.PreviousPosition {
+			t.Fatalf("pure-missile PIERCE damage=%v HP=%d carry=%08x origin=%v",
+				*damages, target.HealthData.Cur, update.DamageCarryBits, target.DamageOrigin)
 		}
 	})
 }
@@ -156,7 +162,7 @@ func TestPlayerDamageNative4E17B0PierceMinimumAndQuest(t *testing.T) {
 		}{
 			{"minimum", 1, 1, 1, 1},
 			{"Quest minimum", 1, 0, 1, 1},
-			{"Quest scaling after armor", 0.25, 0.5, 5, 2},
+			{"Quest scaling after armor", 0.25, 0.5, 5, 1},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
@@ -236,7 +242,7 @@ func TestPlayerDamageNative4E17B0PierceReflectShield(t *testing.T) {
 					if !reflect.DeepEqual(events, []string{"reflect", "clear", "owner", "audio"}) || len(*damages) != 0 || target.HealthData.Cur != 20 || target.UpdateDataPlayer().LastHitKind != 0 || target.UpdateDataPlayer().DamageCarryBits != 0 {
 						t.Fatalf("reflection events=%v damage=%v", events, *damages)
 					}
-				} else if len(events) != 0 || !reflect.DeepEqual(*damages, []int32{3}) || target.HealthData.Cur != 17 {
+				} else if len(events) != 0 || !reflect.DeepEqual(*damages, []int32{2}) || target.HealthData.Cur != 18 {
 					t.Fatalf("behind events=%v damage=%v", events, *damages)
 				}
 			})
@@ -330,16 +336,18 @@ func TestPlayerDamageNative4E17B0PierceSignedDamage(t *testing.T) {
 			armor, carry, questScale float32
 			wantDamage               int32
 			wantCarry                float32
+			absorbed                 int32
 			wantWear                 int32
 		}{
-			{"zero", 0, 0.25, 0, 1, 0, 0, 0},
-			{"zero with positive carry", 0, 0.25, 0.75, 1, 1, -0.25, 0},
-			{"zero with negative carry wears armor", 0, 0.25, -0.75, 1, -1, 0.25, 1},
-			{"negative", -3, 0.25, 0, 1, -2, -0.25, 0},
-			{"negative with live carry", -3, 0.25, 0.25, 1, -2, 0, 0},
-			{"negative fully absorbed is not minimum one", -1, 1, 0, 1, 0, 0, 0},
-			{"negative Quest rounds to negative", -3, 0.25, 0, 0.5, -1, -0.25, 0},
-			{"negative Quest rounds to zero", -3, 0.25, 0, 0, 0, -0.25, 0},
+			{"zero", 0, 0.25, 0, 1, 0, 0, 0, 0},
+			{"zero with positive carry", 0, 0.25, 0.75, 1, 0, 0.75, 0, 0},
+			{"zero with negative fraction", 0, 0.25, -0.75, 1, 0, -0.75, 0, 0},
+			{"zero with negative whole carry wears armor", 0, 0.25, -1.25, 1, -1, -0.25, 1, 1},
+			{"negative", -3, 0.25, 0, 1, -2, -0.25, -1, 0},
+			{"negative with live carry", -3, 0.25, 0.25, 1, -2, 0, -1, 0},
+			{"negative fully absorbed", -1, 1, 0, 1, 0, 0, -1, 0},
+			{"negative Quest stays negative", -3, 0.25, 0, 0.5, -1, -0.25, -1, 0},
+			{"negative Quest becomes zero", -3, 0.25, 0, 0, 0, -0.25, -1, 0},
 		} {
 			t.Run(tc.name, func(t *testing.T) {
 				target, source, arrow, r, damages := playerDamagePierceFixture4E17B0(t, playerSource)
@@ -364,8 +372,7 @@ func TestPlayerDamageNative4E17B0PierceSignedDamage(t *testing.T) {
 				if h, result := PlayerDamageNative4E17B0(target, source, arrow, tc.damage, object.DamageImpale, r); !h || !result {
 					t.Fatalf("signed PIERCE = %t/%t", h, result)
 				}
-				absorbed := tc.damage - playerDamageRound4E17B0(float32((1-float64(tc.armor))*float64(tc.damage))+tc.carry)
-				_, wantItemCarryBits := itemDurabilityHistoricalExpected(t, float32(absorbed), 0.125)
+				_, wantItemCarryBits := itemDurabilityHistoricalExpected(t, float32(tc.absorbed), 0.125)
 				if !reflect.DeepEqual(*damages, []int32{tc.wantDamage}) || target.HealthData.Cur != uint16(20-tc.wantDamage) ||
 					update.DamageCarryBits != math.Float32bits(tc.wantCarry) || itemUpdate.DurabilityCarryBits != wantItemCarryBits || armor.HealthData.Cur != uint16(10-tc.wantWear) || len(wears) != int(tc.wantWear) ||
 					update.LastHitKind != 1 || update.LastHitCode != 529 || target.DamageSource != arrow || target.DamageType != 3 || target.DamageFrame != 700 {

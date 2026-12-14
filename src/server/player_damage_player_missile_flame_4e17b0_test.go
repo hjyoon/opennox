@@ -55,7 +55,7 @@ func TestPlayerDamageNative4E17B0PlayerMissileFlameQuestBeforeResistance(t *test
 	r.QuestMode = func() bool { return true }
 	r.QuestDamageScale = func() float32 { return 0.5 }
 	if h, result := PlayerDamageNative4E17B0(target, source, weapon, 11, object.DamageFlame, r); !h || !result ||
-		target.HealthData.Cur != 197 || armor.HealthData.Cur != 14 {
+		target.HealthData.Cur != 198 || armor.HealthData.Cur != 14 {
 		t.Fatalf("Quest/resistance order: HP=%d armor=%d", target.HealthData.Cur, armor.HealthData.Cur)
 	}
 }

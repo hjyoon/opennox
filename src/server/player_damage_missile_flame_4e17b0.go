@@ -48,9 +48,8 @@ func playerDamageMissileFlameTail4E17B0(
 	if *marker == 0 {
 		*marker, *markerType = 2, uint32(typ)
 	}
-	// 004E2025 tests the live PLAYER class after armor callbacks. NPCs
-	// must not inherit the player's GodMode exemption.
-	if target.Class().Has(object.ClassPlayer) && runtime.GodMode != nil && runtime.GodMode() {
+	// 004E2025 reads GodMode after wear, then tests the live player class.
+	if runtime.GodMode != nil && runtime.GodMode() && target.Class().Has(object.ClassPlayer) {
 		return true, true
 	}
 	effective := damage
@@ -60,10 +59,7 @@ func playerDamageMissileFlameTail4E17B0(
 		if runtime.QuestDamageScale == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing live missile FLAME quest scale", target, source, weapon, damage, typ)
 		}
-		effective = playerDamageRound4E17B0(float32(float64(runtime.QuestDamageScale()) * float64(damage)))
-		if damage > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(damage, runtime.QuestDamageScale())
 	}
 	return true, runtime.DefaultDamage(target, source, weapon, effective, typ)
 }

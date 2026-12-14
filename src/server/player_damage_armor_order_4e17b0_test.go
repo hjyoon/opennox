@@ -40,7 +40,10 @@ func TestPlayerDamageNative4E17B0OrderedArmorCallers(t *testing.T) {
 			residual, portion := float32(-0.25), float32(0.5)
 			switch tc.typ {
 			case object.DamageImpale:
-				if !tc.player {
+				if tc.player {
+					// Original 004E20F0 yields one damage and a .75 carry.
+					residual, portion = .75, 1
+				} else {
 					original := npcPhysicalOriginal4E17B0(t, "ordered-armor", 3, .5, .25)
 					residual, portion = math.Float32frombits(original.Carry), float32(original.Wear)*.5
 				}

@@ -205,7 +205,7 @@ func (s *Server) switchQuestIfRequested4D6FD0() {
 		return
 	}
 	mapName := s.getQuestMapName()
-	s.setupQuestGame()
+	s.setupQuestGame_4D6C70()
 	var mapFile string
 	if mapName != "" {
 		mapFile = mapName + ".map"
@@ -218,7 +218,9 @@ func (s *Server) switchQuestIfRequested4D6FD0() {
 	serverSetOpen()
 }
 
-func (s *Server) setupQuestGame() {
+// setupQuestGame_4D6C70 resets the current roster, prepares each player,
+// and establishes their Quest team. GAME.EXE PE32 file offset 0x0D6C70.
+func (s *Server) setupQuestGame_4D6C70() {
 	noxflags.UnsetGame(noxflags.GameModeMask)
 	noxflags.SetGame(noxflags.GameModeQuest)
 	if !soloQuestSelected_4D6F30() {
@@ -228,73 +230,90 @@ func (s *Server) setupQuestGame() {
 	noxflags.UnsetEngine(noxflags.EngineAdmin)
 	noxflags.UnsetGame(noxflags.GameNotQuest)
 	legacy.SendQuestStartNotice_4D9CF0(255)
-	for _, u := range s.Players.ListUnits() {
-		u.ControllingPlayer().QuestParticipation = 0
+	for unit := s.Players.FirstUnit(); unit != nil; unit = s.NextPlayerUnit4DA7F0(unit) {
+		unit.ControllingPlayer().QuestParticipation = 0
 	}
-
-	for _, u := range s.Players.ListUnits() {
-		legacy.ResetQuestPlayerStats_4D6000(u)
-		pl := u.ControllingPlayer()
-		if noxflags.HasGame(noxflags.GameHost) && noxflags.HasEngine(noxflags.EngineNoRendering) {
-			if pl.Index() == server.HostPlayerIndex {
-				pl.QuestParticipation = 0
-			} else {
-				pl.QuestParticipation = legacy.QuestCanJoin_4E4100()
-			}
-		} else {
-			pl.QuestParticipation = legacy.QuestCanJoin_4E4100()
-		}
-		if pl.QuestParticipation == 1 {
-			legacy.SendQuestParticipant_4D9D20(255, u)
-		}
-		legacy.InitPlayerUnit_4EFE80(u)
-		asObjectS(u).AddGold(-int(pl.GoldVal))
-
-		var next *server.Object
-		for it := u.FirstItem(); it != nil; it = next {
-			next = it.NextItem()
-			if it.Class().HasAny(object.ClassWeapon) {
-				if it.SubClass()&0x8200 != 0 {
-					asObjectS(it).Delete()
-				}
-			} else {
-				if it.Class().HasAny(object.ClassArmor) && s.Armor.ArmorEquipBitForTypeIndex_415D10(int(it.TypeInd))&0x405 == 0 {
-					asObjectS(it).Delete()
-				}
-			}
-		}
-		switch pl.PlayerClass() {
-		case player.Warrior:
-			legacy.CreatePlayerInventoryItem_4EF750(u, "Sword", nil, 1, 1)
-		case player.Wizard:
-			item := legacy.CreatePlayerInventoryItem_4EF750(u, "SulphorousFlareWand", nil, 1, 1)
-
-			opt, freeOpt := alloc.New(server.ModifierInitData{})
-			mod := s.Modif.ModifierEffectIndexByName_413290("Replenishment1")
-			opt.Modifiers[2] = s.Modif.ModifierEffectByIndex_413330(mod)
-			legacy.Nox_xxx_modifSetItemAttrs_4E4990(item, opt)
-			freeOpt()
-		case player.Conjurer:
-			legacy.CreatePlayerInventoryItem_4EF750(u, "Bow", nil, 1, 1)
-		}
-		if pl.QuestParticipation == 0 {
-			s.PlayerGoObserver(pl, false, false)
-		}
+	for unit := s.Players.FirstUnit(); unit != nil; unit = s.NextPlayerUnit4DA7F0(unit) {
+		s.prepareQuestParticipant_4D6D06(unit)
 	}
-	s.TeamsRemoveActive(true)
-	t := s.Teams.Create(0)
-	t.ColorInd = server.TeamOrange
-	if title := s.Teams.TeamTitle(server.TeamOrange); title != "" {
-		t.SetNameAndMode_418800(title, 1)
-	}
-	legacy.SendTeamDescriptor_4184D0(t.C())
-	for _, u := range s.Players.ListUnits() {
-		if u.ControllingPlayer().QuestParticipation == 1 {
-			legacy.Nox_xxx_createAtImpl_4191D0(t.ID(), u.TeamPtr(), 1, int(u.NetCode), 0)
-		}
-	}
+	s.createQuestTeam_4D6E8C()
 	s.Players.SaveStatMultipliers()
 	resetPlayerStatMultipliers_4D6A60()
+}
+
+// GAME.EXE 004D6D0B caches the update record and reloads its player after
+// service calls. The caller finds the next active unit at PE32 0x0D6E7A.
+func (s *Server) prepareQuestParticipant_4D6D06(unit *server.Object) {
+	legacy.ResetQuestPlayerStats_4D6000(unit)
+	update := unit.UpdateDataPlayer()
+	if noxflags.HasGame(noxflags.GameHost) && noxflags.HasEngine(noxflags.EngineNoRendering) &&
+		update.Player.Index() == server.HostPlayerIndex {
+		update.Player.QuestParticipation = 0
+	} else {
+		participation := legacy.QuestCanJoin_4E4100()
+		update.Player.QuestParticipation = participation
+	}
+	if update.Player.QuestParticipation == 1 {
+		legacy.SendQuestParticipant_4D9D20(255, unit)
+	}
+	legacy.InitPlayerUnit_4EFE80(unit)
+	legacy.Nox_xxx_playerSubGold_4FA5D0(unit, int(update.Player.GoldVal))
+	s.pruneQuestStartInventory_4D6D8A(unit)
+	s.giveQuestStartingWeapon_4D6DDD(unit, update.Player.PlayerClass())
+	if player := update.Player; player.QuestParticipation == 0 {
+		s.PlayerGoObserver(player, false, false)
+	}
+}
+
+// GAME.EXE 004D6D9A reads the next inventory link before deleting an item.
+func (s *Server) pruneQuestStartInventory_4D6D8A(unit *server.Object) {
+	const retainedArmorEquipMask_4D6DC7 = 0x405
+	var next *server.Object
+	for item := unit.FirstItem(); item != nil; item = next {
+		next = item.NextItem()
+		class := item.Class()
+		switch {
+		case class.Has(object.ClassWeapon):
+			if item.SubClass().AsWeapon().HasAny(object.WeaponLongSword | object.WeaponStaff) {
+				asObjectS(item).Delete()
+			}
+		case class.Has(object.ClassArmor):
+			if s.Armor.ArmorEquipBitForTypeIndex_415D10(int(item.TypeInd))&retainedArmorEquipMask_4D6DC7 == 0 {
+				asObjectS(item).Delete()
+			}
+		}
+	}
+}
+
+func (s *Server) giveQuestStartingWeapon_4D6DDD(unit *server.Object, class player.Class) {
+	switch class {
+	case player.Warrior:
+		legacy.CreatePlayerInventoryItem_4EF750(unit, "Sword", nil, 1, 1)
+	case player.Wizard:
+		item := legacy.CreatePlayerInventoryItem_4EF750(unit, "SulphorousFlareWand", nil, 1, 1)
+		modifiers, freeModifiers := alloc.New(server.ModifierInitData{})
+		replenishment := s.Modif.ModifierEffectIndexByName_413290("Replenishment1")
+		modifiers.Modifiers[2] = s.Modif.ModifierEffectByIndex_413330(replenishment)
+		legacy.Nox_xxx_modifSetItemAttrs_4E4990(item, modifiers)
+		freeModifiers()
+	case player.Conjurer:
+		legacy.CreatePlayerInventoryItem_4EF750(unit, "Bow", nil, 1, 1)
+	}
+}
+
+func (s *Server) createQuestTeam_4D6E8C() {
+	s.TeamsRemoveActive(true)
+	team := s.Teams.Create(0)
+	team.ColorInd = server.TeamOrange
+	if title := s.Teams.TeamTitle(server.TeamOrange); title != "" {
+		team.SetNameAndMode_418800(title, 1)
+	}
+	legacy.SendTeamDescriptor_4184D0(team.C())
+	for unit := s.Players.FirstUnit(); unit != nil; unit = s.NextPlayerUnit4DA7F0(unit) {
+		if unit.ControllingPlayer().QuestParticipation == 1 {
+			legacy.Nox_xxx_createAtImpl_4191D0(team.ID(), unit.TeamPtr(), 1, int(unit.NetCode), 0)
+		}
+	}
 }
 
 func (s *Server) setQuestStartDelay_4D6FB0(frames int) {

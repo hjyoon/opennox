@@ -1045,7 +1045,7 @@ func (s *Server) applyServerMapMode_4CF990() {
 		noxflags.UnsetGame(noxflags.GameModeMask)
 		noxflags.SetGame(noxflags.GameModeQuest)
 		if wasChat {
-			s.setupQuestGame()
+			s.setupQuestGame_4D6C70()
 		}
 	case mapModes&mapModeChat != 0:
 		gameLog.Println("setting chat mode")

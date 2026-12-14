@@ -103,14 +103,20 @@ func Nox_xxx_countObserverPlayers_425BF0() int {
 	}
 	return count
 }
-func Nox_xxx_getRandomName_4358A0() string {
+
+// GAME.EXE 004358A6 loads the count of names in the original list.
+const randomClientNameCountOffset_69B348 = 0x69B348 - 0x5D4594
+
+// RandomClientName_4358A0 selects from the original 33 names, each at most
+// eight bytes before its NUL. GAME.EXE PE32 file offset 0x0358A0.
+func RandomClientName_4358A0() string {
 	names := [...]string{
 		"Dweezle", "Glork", "Floogle", "Goombah", "Kraun", "Kloog", "Zurg", "Darg",
 		"Arfingle", "Buurl", "Gurgin", "Grok", "Hurlong", "Luric", "Lupis", "Mallik",
 		"Thrall", "Norwood", "Nulik", "Orin", "Olaf", "Orguk", "Pervis", "Paavik",
 		"Qix", "Xevin", "Xurcon", "Markoan", "Yuric", "Yoovis", "Yalek", "Zug", "Zivik",
 	}
-	count := memmap.PtrUint32(0x5D4594, 814516)
+	count := memmap.PtrUint32(0x5D4594, randomClientNameCountOffset_69B348)
 	if *count == 0 || *count > uint32(len(names)) {
 		*count = uint32(len(names))
 	}

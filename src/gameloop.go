@@ -712,6 +712,14 @@ const (
 	hostSceneSkipEnabledOffset_59BEDC = 0x59BEDC - 0x587000 // GAME.EXE 00435835 clears the gate read by 00436132.
 )
 
+// storeClientDefaultName_4357FD copies one NUL-terminated name into the
+// original data slot. GAME.EXE PE32 file offset 0x0357FD.
+func storeClientDefaultName_4357FD(name string) {
+	name, _, _ = strings.Cut(name, "\x00")
+	destination := memmap.Slice(0x5D4594, clientDefaultNameOffset_69A6A4)[:len(name)+1]
+	alloc.StrCopy(destination, name)
+}
+
 // initializeClientSession_4357D0 resets the player binding and prepares the
 // HUD and network queues. GAME.EXE PE32 file offset 0x0357D0.
 func initializeClientSession_4357D0(disableSceneSkip bool) bool {
@@ -720,8 +728,7 @@ func initializeClientSession_4357D0(disableSceneSkip bool) bool {
 	legacy.ClientSetPlayerNetCode(0)
 	c.setClientPlayerUnit(nil)
 	setCurPlayer(nil)
-	// TODO: size is a guess
-	alloc.StrCopy(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, clientDefaultNameOffset_69A6A4)), 1024), legacy.Nox_xxx_getRandomName_4358A0())
+	storeClientDefaultName_4357FD(legacy.RandomClientName_4358A0())
 	if disableSceneSkip {
 		*memmap.PtrUint32(0x587000, hostSceneSkipEnabledOffset_59BEDC) = 0
 	}

@@ -2,16 +2,13 @@ package opennox
 
 import (
 	"errors"
-	"flag"
 	"fmt"
 	"image"
-	"image/color"
 	"log/slog"
 	"net/http"
 	_ "net/http/pprof"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"time"
 
@@ -84,58 +81,15 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 			// ok
 		}
 	}()
-	flags := flag.NewFlagSet("", flag.ContinueOnError)
-	// TODO: add missing flag descriptions
-	rconDefHost := ""
-	if env.IsDevMode() {
-		rconDefHost = rconDefaultHost
-	}
-	var (
-		fConfig     = flags.String("config", "", "use specified config file")
-		fData       = flags.String("data", "", "explicitly set Nox data dir")
-		fServer     = flags.Bool("serveronly", isDedicatedServer, "run the server only")
-		fWindow     = flags.Bool("window", false, "window")
-		fSWindow    = flags.Bool("swindow", false, "swindow")
-		fFullScreen = flags.Bool("fullscreen", false, "fullscreen")
-		fMinimize   = flags.Bool("minimize", false, "minimize")
-		fNoLimit    = flags.Bool("nolimit", false, "nolimit")
-		fDrop       = flags.Int("drop", 0, "drop given percent of network packets")
-		fNoText     = flags.Bool("notext", false, "notext")
-		fLock       = flags.Bool("lock", false, "lock")
-		fSafe       = flags.Bool("safe", false, "run in safe mode")
-		fNoAudio    = flags.Bool("noaudio", false, "disable audio")
-		fNoMMX      = flags.Bool("noMMX", false, "noMMX")
-		fNoThreads  = flags.Bool("nothread", false, "nothread")
-		fNoFloor    = flags.Bool("noFloor", false, "noFloor")
-		fNoDraw     = flags.Bool("noDraw", false, "noDraw")
-		fPort       = flags.Int("port", common.GamePort, "server port number to use")
-		fClientPort = flags.Int("clientport", 0, "clientport")
-		fNoSoft     = flags.Bool("nosoft", false, "nosoft")
-		fNoSkip     = flags.Bool("noskip", false, "noskip")
-		// TODO: replace with -serveronly once we figure out all the details
-		fAutoServer = flags.Bool("autosrv", isDedicatedServer, "automatically start the server")
-		fAutoQuest  = flags.Bool("autoquest", false, "automatically start the quest game")
-		fAutoExec   = flags.String("autoexec", "load estate", "run the specified command at server startup")
-		fRecord     = flags.String("record", "", "record the game to a given file")
-		fReplay     = flags.String("replay", "", "replay game recording from a given file")
-		fPProf      = flags.String("pprof", "", "enable pprof")
-		fRcon       = flags.String("rcon", rconDefHost, "enable remote console")
-		fRconPass   = flags.String("rcon-pass", "", "remote console password")
-		fLogs       = flags.String("logs", "", "directory for logs")
-	)
-	fFrameTiming := flags.Duration("frame-timing", 0, "log slow in-game frame intervals and timing summaries (e.g. 40ms, 0 disables)")
-	fMouseTiming := flags.Bool("mouse-timing", false, "record mouse input, controls and frame timing")
-	if err := flags.Parse(args[1:]); err != nil {
+	options, err := parseStartupOptions(args)
+	if err != nil {
 		return err
-	}
-	if *fFrameTiming < 0 {
-		return errors.New("-frame-timing must be zero or a positive duration")
 	}
 	log := log.NewSlog(slog.Default())
 	reportDir := os.Getenv(diagnostics.SessionDirEnv)
 	var runtimeLogPath string
 	if !env.IsE2E() || reportDir != "" {
-		if path, finish, err := openRuntimeLog(*fLogs, reportDir); err != nil {
+		if path, finish, err := openRuntimeLog(options.logsDir, reportDir); err != nil {
 			slog.Warn("cannot persist logs", "err", err)
 		} else {
 			runtimeLogPath = path
@@ -159,9 +113,9 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	if !isDedicatedServer {
 		go version.Latest() // prefetch
 	}
-	if env.IsDevMode() || version.IsDev() || env.IsE2E() || *fPProf != "" {
+	if env.IsDevMode() || version.IsDev() || env.IsE2E() || options.pprofHost != "" {
 		go func() {
-			host := *fPProf
+			host := options.pprofHost
 			if host == "" {
 				host = "127.0.0.1:6060"
 			}
@@ -172,36 +126,30 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		}()
 	}
 	noxServer = NewServer(log.Logger, noxConsole, strMan)
-	var err error
 	noxClient, err = NewClient(log.Logger, noxConsole, noxServer)
 	if err != nil {
 		return err
 	}
-	if err := readConfig(*fConfig); err != nil {
+	if err := readConfig(options.configFile); err != nil {
 		return fmt.Errorf("cannot read config: %w", err)
 	}
 	if reportDir != "" || viper.GetBool(configDiagnosticsEnabled) {
-		frameSet, mouseSet := false, false
-		flags.Visit(func(f *flag.Flag) {
-			frameSet = frameSet || f.Name == "frame-timing"
-			mouseSet = mouseSet || f.Name == "mouse-timing"
-		})
-		if !frameSet {
-			*fFrameTiming = 40 * time.Millisecond
+		if !options.frameTimingSet {
+			options.frameTiming = 40 * time.Millisecond
 		}
-		if !mouseSet {
-			*fMouseTiming = true
+		if !options.mouseTimingSet {
+			options.mouseTiming = true
 		}
-		log.Info("diagnostic timing enabled", "slow_frame", *fFrameTiming, "mouse", *fMouseTiming)
+		log.Info("diagnostic timing enabled", "slow_frame", options.frameTiming, "mouse", options.mouseTiming)
 	}
 	if reportDir != "" {
 		mode := "configured"
 		switch {
-		case *fFullScreen:
+		case options.fullscreen:
 			mode = "fullscreen"
-		case *fSWindow:
+		case options.smallWindow:
 			mode = "small window"
-		case *fWindow:
+		case options.window:
 			mode = "windowed"
 		}
 		language := languageEnglish
@@ -210,8 +158,8 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		}
 		if err := diagnostics.SaveSettings(reportDir, diagnostics.Settings{
 			VideoWidth: viper.GetInt(configVideoWidth), VideoHeight: viper.GetInt(configVideoHeight),
-			DisplayMode: mode, Language: language, AudioDisabled: *fNoAudio || *fSafe || *fServer,
-			MouseTiming: *fMouseTiming, SlowFrameMillis: fFrameTiming.Milliseconds(),
+			DisplayMode: mode, Language: language, AudioDisabled: options.noAudio || options.safeMode || options.serverOnly,
+			MouseTiming: options.mouseTiming, SlowFrameMillis: options.frameTiming.Milliseconds(),
 		}); err != nil {
 			log.Warn("cannot persist diagnostic settings", "err", err)
 		}
@@ -223,34 +171,11 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		writeConfigLater()
 	}
 	if env.IsE2E() {
-		*fNoLimit = e2eFrameLimitDisabled(*fNoLimit)
+		options.noFrameLimit = e2eFrameLimitDisabled(options.noFrameLimit)
 		mainloopHook = e2eRun
 	}
-	if path := *fData; path != "" {
-		datapath.SetData(path)
-	} else if path = os.Getenv("NOX_DATA"); path != "" {
-		datapath.SetData(path)
-	} else if path = viper.GetString(configNoxDataPath); path != "" {
-		datapath.SetData(resolveGameDataPath(configPath, path))
-		if saved := gameDataPathForConfig(configPath, path); saved != path {
-			viper.Set(configNoxDataPath, saved)
-			writeConfigLater()
-		}
-	} else {
-		path = datapath.FindData()
-		if path == "" {
-			err := errors.New("cannot find Nox data dir")
-			datapath.Log.Println(err)
-			if runtime.GOOS == "windows" {
-				errorMessage("Nox game data directory not found. Please install Nox from Origin or GoG.\nIf the problem persists, please check https://opennox.github.io/opennox-docs/opennox/install/windows/index.html")
-			} else {
-				errorMessage("Nox game data directory not found. Please install Nox from GoG (via Lutris or Heroic).\nIf the problem persists, please check https://opennox.github.io/opennox-docs/opennox/install/linux/index.html")
-			}
-			return err
-		}
-		datapath.SetData(path)
-		viper.Set(configNoxDataPath, gameDataPathForConfig(configPath, datapath.Data()))
-		writeConfigLater()
+	if err := selectStartupDataPath(options.dataPath); err != nil {
+		return err
 	}
 	maybeWriteConfig()
 	languagePreference := viper.GetString(configGameLanguage)
@@ -272,20 +197,20 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		return err
 	}
 	legacy.InitBlobData()
-	isServer = *fAutoServer
-	isServerQuest = *fAutoQuest
-	serverExec = strings.Split(*fAutoExec, ";")
+	isServer = options.autoServer
+	isServerQuest = options.autoQuest
+	serverExec = strings.Split(options.autoExec, ";")
 	noxClient.language, err = loadGameLanguage(noxServer.Strings(), datapath.Data(), languagePreference, log.Logger)
 	if err != nil {
 		return fmt.Errorf("failed to load strings file: %w", err)
 	}
 	noxClient.language.preferOriginalEnglishFont = preferOriginalEnglishFont
-	if !*fServer && !*fNoDraw {
+	if !options.serverOnly && !options.noDraw {
 		err = noxClient.initSeat(image.Point{X: noxDefaultWidth, Y: noxDefaultHeight})
 		if err != nil {
 			return err
 		}
-		if *fMouseTiming && noxClient.Inp != nil {
+		if options.mouseTiming && noxClient.Inp != nil {
 			noxClient.Inp.EnableMouseTiming()
 			if runtimeLogPath != "" {
 				path := filepath.Join(filepath.Dir(runtimeLogPath), inputtrace.Filename)
@@ -309,8 +234,8 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 				}
 			}
 		}
-		if *fFrameTiming > 0 {
-			noxClient.frameTiming = newFrameTiming(log.Logger, *fFrameTiming)
+		if options.frameTiming > 0 {
+			noxClient.frameTiming = newFrameTiming(log.Logger, options.frameTiming)
 			defer noxClient.frameTiming.close()
 		}
 		graphicsOwner := noxClient
@@ -320,20 +245,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 			}
 		}()
 	}
-	if *fWindow {
-		smallWindowMode_699178 = false
-		noxClient.UpdateFullScreen(-3)
-	}
-	if *fSWindow {
-		smallWindowMode_699178 = true
-		noxClient.UpdateFullScreen(-3)
-	}
-	if *fFullScreen {
-		noxClient.UpdateFullScreen(-1)
-	}
-	if *fMinimize {
-		*memmap.PtrUint32(0x5D4594, 805864) = 1
-	}
+	applyStartupWindowOptions(options)
 
 	legacy.SetWorldDrawSuppressed_85B7C4(0)
 	if !isDedicatedServer {
@@ -368,25 +280,25 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	noxClient.SetDrawFunc(nil)
 	noxServer.SetUpdateFunc2(nil)
 	noxflags.SetGame(noxflags.GameModeArena)
-	if *fNoLimit {
+	if options.noFrameLimit {
 		useFrameLimit = false
 	}
-	if *fServer {
+	if options.serverOnly {
 		nox_enable_audio = 0
 		noxflags.SetEngine(noxflags.EngineNoRendering |
 			noxflags.EngineNoTextRendering |
 			noxflags.EngineNoFloorRendering)
 	}
-	if v := *fDrop; v != 0 {
+	if v := options.packetDrop; v != 0 {
 		noxServer.NetStr.PacketDrop = v
 	}
-	if *fNoText {
+	if options.noText {
 		noxflags.SetEngine(noxflags.EngineNoTextRendering)
 	}
-	if *fLock {
+	if options.lockResolution {
 		noxflags.SetEngine(noxflags.EngineLockResolution)
 	}
-	if *fSafe {
+	if options.safeMode {
 		noxflags.UnsetEngine(noxflags.EngineSoftShadowEdge)
 		noxflags.SetEngine(noxflags.EngineWindowed)
 		nox_enable_audio = 0
@@ -400,35 +312,35 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		noxClient.videoSetGameMode(mode)
 		videoSetMenuMode(mode)
 	}
-	if *fNoAudio {
+	if options.noAudio {
 		nox_enable_audio = 0
 	}
-	if *fNoMMX {
+	if options.noMMX {
 		*memmap.PtrUint32(0x5D4594, disableMMXOffset_699164) = 1
 	}
-	if *fNoThreads {
+	if options.noThreads {
 		nox_enable_threads = false
 	}
-	if *fNoFloor {
+	if options.noFloor {
 		noxflags.SetEngine(noxflags.EngineNoFloorRendering)
 	}
-	if *fNoDraw {
+	if options.noDraw {
 		noxflags.SetEngine(noxflags.EngineNoRendering)
 	}
-	if v := *fPort; v > 0 {
+	if v := options.serverPort; v > 0 {
 		noxServer.SetServerPort(v)
 	}
-	if v := *fClientPort; v > 0 {
+	if v := options.clientPort; v > 0 {
 		setClientNetworkPort_40A410(v)
 	}
-	if *fNoSoft {
+	if options.noSoftLights {
 		noxflags.SetEngine(noxflags.EngineNoSoftLights)
 	}
-	if fname := *fRecord; fname != "" {
+	if fname := options.recordFile; fname != "" {
 		if err := noxServer.startReplayRecording_4D3370(fname); err != nil {
 			return err
 		}
-	} else if fname = *fReplay; fname != "" {
+	} else if fname = options.replayFile; fname != "" {
 		if err := noxServer.openReplayPlayback_4D34C0(fname); err != nil {
 			return err
 		}
@@ -465,24 +377,8 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	legacy.Nox_xxx_loadModifyers_4158C0()
 	initConsole(noxServer.Strings())
 	legacy.InitRemoteConsoleGrants_4D11A0()
-	if !isDedicatedServer {
-		videoResizeView(image.Point{})
-		if err := noxClient.gameResetVideoMode(true, true); err != nil {
-			return fmt.Errorf("failed to update video mode: %w", err)
-		}
-		noxClient.r.ClearScreen(color.Black)
-	} else {
-		enableGUIDrawing(false)
-		videoInitStub()
-	}
-	if err := noxClient.r.Bag.ReadVideoBag(); err != nil {
+	if err := loadStartupMedia(); err != nil {
 		return err
-	}
-	if legacy.InitTextInputHelper_431370() == 0 {
-		return fmt.Errorf("failed to initialize text input helper")
-	}
-	if nox_audio_initall(nox_enable_audio) == 0 && nox_enable_audio != 0 {
-		return fmt.Errorf("failed to init audio")
 	}
 	if err := loadGameDataFiles_415470(); err != nil {
 		thingsLog.Println(err)
@@ -507,11 +403,11 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	legacy.InitStartupPauseState_4134D0()
 	legacy.RegisterPauseFocusCallbacks_413920()
 	initScreenParticles_431390()
-	mainloopNoSkip = *fNoSkip
-	if host := *fRcon; host != "" {
+	mainloopNoSkip = options.noFrameSkip
+	if host := options.rconHost; host != "" {
 		rconLog.Println("starting rcon at", host)
 		rcon, err := NewRemoteConsole(host, execConsoleCmdAuthed, RconOptions{
-			Pass: *fRconPass,
+			Pass: options.rconPass,
 		})
 		if err != nil {
 			if !env.IsDevMode() {

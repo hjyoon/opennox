@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"image"
-	"math"
 	"unsafe"
 
 	spelllib "github.com/opennox/libs/spell"
@@ -69,22 +68,22 @@ func applyClientSpellReward(id, level, notify, extra int32) {
 	} else if notify != 0 {
 		if page := game2BookFind(id, 137); page != 137 {
 			game2BookNotify(id, page)
-			notifyBookReward(2, id, extra)
+			notifyBookReward_499CF0(bookSpellReward, id, extra)
 		}
 	}
 }
 
-func setBookRewardPage(kind uintptr, id int32, position image.Point) uintptr {
+func setBookRewardPage_45D200(kind bookRewardKind, id int32, position image.Point) uintptr {
 	Nox_xxx_bookShowMB_45AD70(1)
 	bookWindowStorage.list.SetPos(position)
 	count := 0
 	switch kind {
-	case 2, 4:
+	case bookSpellReward, bookGuideReward:
 		count = 137
-	case 3:
+	case bookAbilityReward:
 		count = 6
 	default:
-		return kind
+		return uintptr(kind)
 	}
 	page := game2BookFind(id, count)
 	if page != count {
@@ -105,7 +104,7 @@ func notifyClientAbilityReward(id int32, notify uintptr, extra int32) {
 		if page := game2BookFind(id, 6); page != 6 {
 			game2BookNotify(id, page)
 			if extra != 0 {
-				notifyBookReward(3, id, extra)
+				notifyBookReward_499CF0(bookAbilityReward, id, extra)
 			}
 		}
 	}
@@ -168,14 +167,16 @@ func disableClientBookAbility(id int32) int32 {
 	return sortBookEntries(int32(player.PlayerClass()))
 }
 
-func startBookQuickbarReward(kind, id int32) {
+// startBookQuickbarReward_45D570 opens the reward effect once a slot is found.
+// GAME.EXE PE32 file offset 0x05D570.
+func startBookQuickbarReward_45D570(kind bookRewardKind, id int32) {
 	state := clientBookStateStorage
 	if state.rewardActive == 1 {
 		return
 	}
 	closeQuickbar()
 	*game2BookU(bookRewardSavedQuickbarRowOffset_6D3DE8) = uint32(quickbarRow())
-	if kind == 2 && bookSpellHasFlags(id, 0x15000) {
+	if kind == bookSpellReward && bookSpellHasFlags(id, 0x15000) {
 		return
 	}
 	if quickbarHasSpell(id) == 1 {
@@ -183,9 +184,9 @@ func startBookQuickbarReward(kind, id int32) {
 	}
 	var slot int32
 	switch kind {
-	case 2, 4:
+	case bookSpellReward, bookGuideReward:
 		slot = findFirstQuickbarSlot()
-	case 3:
+	case bookAbilityReward:
 		slot = findEmptyCurrentQuickbarSlot()
 	default:
 		return
@@ -195,76 +196,70 @@ func startBookQuickbarReward(kind, id int32) {
 		return
 	}
 	state.rewardActive = 1
-	state.pageMode = 1
-	state.guideMode = 1
-	if kind == 2 || kind == 3 {
-		state.pageMode = 0
-		state.guideMode = 0
-	}
-	coordinates := memmap.PtrT[[2]uint32](0x5D4594, bookRewardOriginOffset_6D3ED0)
+	pageMode := uint32(bool2int(kind == bookGuideReward))
+	state.pageMode, state.guideMode = pageMode, pageMode
+	origin := memmap.PtrT[rayPoint](0x5D4594, bookRewardOriginOffset_6D3ED0)
 	if icon := bookDetailStorage.pageIcon; icon != nil {
 		pos := icon.GlobalPos()
-		coordinates[0], coordinates[1] = uint32(pos.X), uint32(pos.Y)
+		origin.x, origin.y = int32(pos.X), int32(pos.Y)
 	}
-	x, y := int32(coordinates[0]), int32(coordinates[1])
-	state.rewardXBits, state.rewardYBits = math.Float32bits(float32(x)), math.Float32bits(float32(y))
-	bookDetailStorage.reward.SetPos(image.Pt(int(x), int(y)))
-	writeQuickbarButtonPosition(slot, memmap.PtrT[[2]uint32](0x5D4594, bookRewardTargetXOffset_6D3E20))
-	first := rayPoint{x: 400, y: -500}
-	second := rayPoint{x: 350, y: 400}
+	start := *origin
+	state.rewardPosition = types.Pointf{X: float32(start.x), Y: float32(start.y)}
+	bookDetailStorage.reward.SetPos(image.Pt(int(start.x), int(start.y)))
+	route := bookRewardRoute_6D3E20()
+	writeQuickbarButtonPosition(slot, &route.target)
+	startTangent := rayPoint{x: 400, y: -500}
+	endTangent := rayPoint{x: 350, y: 400}
 	state.rewardID = uint32(id)
-	state.rewardAbility = 0
-	if kind == 3 {
-		state.rewardAbility = 1
-	}
-	*game2BookU(bookRewardKindOffset_6D3E28) = uint32(kind)
+	state.rewardAbility = uint32(bool2int(kind == bookAbilityReward))
+	route.kind = uint32(kind)
 	Nox_client_setRenderGUI(1)
-	*game2BookU(bookRewardPathLengthOffset_6D3E2C) = 0
-	samplePlasmaSpline_4BEDE0(*memmap.PtrT[rayPoint](0x5D4594, bookRewardOriginOffset_6D3ED0), *memmap.PtrT[rayPoint](0x5D4594, bookRewardTargetXOffset_6D3E20), first, second, 19, 0,
-		func(from, to *rayPoint) { storeBookRewardPathSegment(from, to) })
+	route.segmentCount = 0
+	samplePlasmaSpline_4BEDE0(*origin, route.target, startTangent, endTangent, 19, 0,
+		func(from, to *rayPoint) { storeBookRewardPathSegment_45D7D0(from, to) })
 	*game2BookU(bookRewardPathSegmentOffset_6D3DF8) = 0
-	state.rewardVelocity[0] = float32(*memmap.PtrFloat32(0x5D4594, bookRewardPathPointsOffset_6D3E30+8) - *memmap.PtrFloat32(0x5D4594, bookRewardPathPointsOffset_6D3E30))
-	state.rewardVelocity[1] = float32(*memmap.PtrFloat32(0x5D4594, bookRewardPathPointsOffset_6D3E30+12) - *memmap.PtrFloat32(0x5D4594, bookRewardPathPointsOffset_6D3E30+4))
-	server.NormalizeVector509F20((*types.Pointf)(unsafe.Pointer(&state.rewardVelocity)))
-	scale := float64(10)
-	if clientDisplayStorageNative.width < 1000 {
-		scale = 8
-		if clientDisplayStorageNative.width < 750 {
-			scale = 6
-		}
-	}
-	state.rewardVelocity[0] = float32(float64(state.rewardVelocity[0]) * scale)
-	state.rewardVelocity[1] = float32(float64(state.rewardVelocity[1]) * scale)
+	originPoint, nextPoint := bookRewardPathPoint_6D3E30(0), bookRewardPathPoint_6D3E30(1)
+	state.rewardVelocity.X = float32(nextPoint.X - originPoint.X)
+	state.rewardVelocity.Y = float32(nextPoint.Y - originPoint.Y)
+	server.NormalizeVector509F20(&state.rewardVelocity)
+	speed := float64(bookRewardSpeedForWidth(clientDisplayStorageNative.width))
+	state.rewardVelocity.X = float32(float64(state.rewardVelocity.X) * speed)
+	state.rewardVelocity.Y = float32(float64(state.rewardVelocity.Y) * speed)
 	bookDetailStorage.reward.Show()
 	bookDetailStorage.reward.ShowModal()
-	if noxflags.HasGame(noxflags.GameFlag(2048)) {
-		pauseFXStartCall57AF30(nil, kind)
+	if noxflags.HasGame(noxflags.GameModeCoop) {
+		pauseFXStartCall57AF30(nil, int32(kind))
 	}
 	state.rewardStartTick_6D3E0C = uint32(GetClient().GetInputSeq())
-	if !noxflags.HasGame(noxflags.GameFlag(2048)) || EscapeMenuVisible_446360() == 1 || CoopSaveRequested_4DB1B0() {
+	if !noxflags.HasGame(noxflags.GameModeCoop) || EscapeMenuVisible_446360() == 1 || CoopSaveRequested_4DB1B0() {
 		FinishBookRewardAnimation_45D870()
 	}
 }
 
-func storeBookRewardPathSegment(a, b *rayPoint) int32 {
-	result := *game2BookU(bookRewardPathLengthOffset_6D3E2C)
-	if int32(result) < 20 {
-		result++
-		// GAME.EXE stores two endpoints eight bytes apart using the new count.
-		// Index 1 starts at 006D3E30, just after the kind and length words.
-		*memmap.PtrFloat32(0x5D4594, bookRewardKindOffset_6D3E28+8*uintptr(result)) = float32(a.x)
-		*memmap.PtrFloat32(0x5D4594, bookRewardPathLengthOffset_6D3E2C+8*uintptr(result)) = float32(a.y)
-		*memmap.PtrFloat32(0x5D4594, bookRewardPathPointsOffset_6D3E30+8*uintptr(result)) = float32(b.x)
-		last := float32(b.y)
-		*game2BookU(bookRewardPathLengthOffset_6D3E2C) = result
-		*memmap.PtrFloat32(0x5D4594, bookRewardPathPointsOffset_6D3E30+4+8*uintptr(result)) = last
+// storeBookRewardPathSegment_45D7D0 appends two overlapping path endpoints.
+// GAME.EXE PE32 file offset 0x05D7D0.
+func storeBookRewardPathSegment_45D7D0(from, to *rayPoint) int32 {
+	route := bookRewardRoute_6D3E20()
+	count := route.segmentCount
+	if int32(count) < bookRewardMaxSegments {
+		count++
+		// GAME.EXE indexes from the kind word for the first endpoint and
+		// from the point table for the second endpoint.
+		start := memmap.PtrT[types.Pointf](0x5D4594, bookRewardKindOffset_6D3E28+bookRewardPointStride*uintptr(count))
+		start.X = float32(from.x)
+		start.Y = float32(from.y)
+		end := bookRewardPathPoint_6D3E30(uintptr(count))
+		end.X = float32(to.x)
+		endY := float32(to.y)
+		route.segmentCount = count
+		end.Y = endY
 	}
-	return int32(result)
+	return int32(count)
 }
 
 const lastBookRewardInputTickOffset_6FD974 = 1217504 // GAME.EXE 00499D2A stores the effect's input tick.
 
-func notifyBookReward(kind uintptr, id, extra int32) {
+func notifyBookReward_499CF0(kind bookRewardKind, id, extra int32) {
 	last := memmap.PtrUint32(0x5D4594, lastBookRewardInputTickOffset_6FD974)
 	if noxflags.HasGame(noxflags.GameModeCoop) && uint32(GetClient().GetInputSeq())-*last < 2 {
 		return
@@ -272,21 +267,21 @@ func notifyBookReward(kind uintptr, id, extra int32) {
 	*last = uint32(GetClient().GetInputSeq())
 	color := int32(2)
 	switch kind {
-	case 2:
+	case bookSpellReward:
 		color = 0
-	case 3:
+	case bookAbilityReward:
 		color = 3
 	}
 	x, y := int32(5), clientDisplayStorageNative.height/3
-	setBookRewardPage(kind, id, image.Pt(int(x), int(y)))
+	setBookRewardPage_45D200(kind, id, image.Pt(int(x), int(y)))
 	emitBookRewardEdge(color, x, y, 271, 166, 1, 1)
 	emitBookRewardEdge(color, x, y, 135, 166, 2, 1)
 	emitBookRewardEdge(color, x, y+166, 135, 166, 2, 1)
 	emitBookRewardEdge(color, x+271, y, 271, 166, 1, 2)
 	emitBookRewardEdge(color, x+135, y, 135, 166, 2, 2)
 	emitBookRewardEdge(color, x+135, y+166, 135, 166, 2, 2)
-	if kind != 4 && extra == 1 {
-		startBookQuickbarReward(int32(kind), id)
+	if kind != bookGuideReward && extra == 1 {
+		startBookQuickbarReward_45D570(bookRewardKind(uint32(kind)), id)
 	}
 }
 
@@ -335,7 +330,7 @@ var clientGuideRewardCall45D140 = func(guide, notify int32) {
 				openBook(int32(value))
 			},
 			showGuideReward: func(guide int) {
-				notifyBookReward(4, int32(guide), 0)
+				notifyBookReward_499CF0(bookGuideReward, int32(guide), 0)
 			},
 		},
 	)

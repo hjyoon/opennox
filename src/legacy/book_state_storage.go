@@ -1,8 +1,11 @@
 package legacy
 
 import (
+	"github.com/opennox/libs/types"
+
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -10,20 +13,42 @@ const (
 	bookRewardSavedQuickbarRowOffset_6D3DE8 = 1046612
 	bookRewardPathSegmentOffset_6D3DF8      = 1046628
 	bookRewardTargetXOffset_6D3E20          = 1046668
-	bookRewardTargetYOffset_6D3E24          = 1046672
 	bookRewardKindOffset_6D3E28             = 1046676
-	bookRewardPathLengthOffset_6D3E2C       = 1046680
 	bookRewardPathPointsOffset_6D3E30       = 1046684
 	bookRewardOriginOffset_6D3ED0           = 1046844
+	bookRewardMaxSegments                   = 20
+	bookRewardPointStride                   = 8
 )
+
+type bookRewardKind uintptr
+
+const (
+	bookSpellReward   bookRewardKind = 2
+	bookAbilityReward bookRewardKind = 3
+	bookGuideReward   bookRewardKind = 4
+)
+
+type bookRewardRoute struct {
+	target       rayPoint // PE32 006D3E20 and 006D3E24.
+	kind         uint32   // PE32 006D3E28.
+	segmentCount uint32   // PE32 006D3E2C.
+}
+
+func bookRewardRoute_6D3E20() *bookRewardRoute {
+	return memmap.PtrT[bookRewardRoute](0x5D4594, bookRewardTargetXOffset_6D3E20)
+}
+
+func bookRewardPathPoint_6D3E30(index uintptr) *types.Pointf {
+	// Point 20 shares the origin coordinates at 006D3ED0 in GAME.EXE.
+	return memmap.PtrT[types.Pointf](0x5D4594, bookRewardPathPointsOffset_6D3E30+bookRewardPointStride*index)
+}
 
 type clientBookState struct {
 	playerWord             uintptr
-	rewardVelocity         [2]float32 // PE32 006D3DF0 and 006D3DF4. Step per draw.
-	rewardXBits            uint32     // PE32 006D3E00. Current X stored as binary32.
-	rewardYBits            uint32     // PE32 006D3E04. Current Y stored as binary32.
-	rewardStartTick_6D3E0C uint32     // GAME.EXE 0045D796 stores the input tick from 00430B40.
-	rewardAbility          uint32     // PE32 006D3E10. Set for ability rewards at 0045D6AD.
+	rewardVelocity         types.Pointf // PE32 006D3DF0 and 006D3DF4. Step per draw.
+	rewardPosition         types.Pointf // PE32 006D3E00 and 006D3E04. Current binary32 coordinates.
+	rewardStartTick_6D3E0C uint32       // GAME.EXE 0045D796 stores the input tick from 00430B40.
+	rewardAbility          uint32       // PE32 006D3E10. Set for ability rewards at 0045D6AD.
 	lineHeight             uint32
 	rewardSlot             uint32 // PE32 006D3ED8. Destination quickbar slot.
 	openRequested          uint32 // PE32 006D3EE4. Read by 0045D500.

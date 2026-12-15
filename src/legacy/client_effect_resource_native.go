@@ -27,7 +27,7 @@ func nox_xxx_drawShield_499810(view *nox_draw_viewport_t, drawable *nox_drawable
 
 //export nox_xxx_bookRewardCli_499CF0
 func nox_xxx_bookRewardCli_499CF0(kind C.uintptr_t, id, extra C.int) {
-	notifyBookReward(uintptr(kind), int32(id), int32(extra))
+	notifyBookReward_499CF0(bookRewardKind(kind), int32(id), int32(extra))
 }
 
 //export sub_499F60

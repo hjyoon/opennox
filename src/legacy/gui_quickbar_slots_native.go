@@ -41,7 +41,7 @@ func nox_xxx_buttonHaveSpellInBarMB_4612D0(id C.int) C.int {
 
 //export nox_xxx_buttonSetImgMB_461320
 func nox_xxx_buttonSetImgMB_461320(slot C.int, dst *C.uint32_t) {
-	writeQuickbarButtonPosition(int32(slot), (*[2]uint32)(unsafe.Pointer(dst)))
+	writeQuickbarButtonPosition(int32(slot), (*rayPoint)(unsafe.Pointer(dst)))
 }
 
 //export sub_461360

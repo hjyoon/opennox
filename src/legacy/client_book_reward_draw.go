@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"image"
-	"unsafe"
 
 	"github.com/opennox/libs/types"
 
@@ -26,38 +25,43 @@ func burstBookReward(color, x, y int32) {
 	clientBookStateStorage.rewardStartTick_6D3E0C = 0
 }
 
-func advanceBookReward(x, y *float32) {
+// GAME.EXE 0045D716 and 0045CA96 (PE32 0x05D716 and 0x05CA96) choose by width.
+func bookRewardSpeedForWidth(width int32) float32 {
+	switch {
+	case width >= 1000:
+		return 10
+	case width >= 750:
+		return 8
+	default:
+		return 6
+	}
+}
+
+func advanceBookReward(position *types.Pointf) {
 	velocity := &clientBookStateStorage.rewardVelocity
-	*x += velocity[0]
-	*y += velocity[1]
-	if float64(*x) >= float64(memmap.Int32(0x5D4594, bookRewardTargetXOffset_6D3E20)) &&
-		float64(*y) >= float64(memmap.Int32(0x5D4594, bookRewardTargetYOffset_6D3E24)) {
+	position.X += velocity.X
+	position.Y += velocity.Y
+	route := bookRewardRoute_6D3E20()
+	if float64(position.X) >= float64(route.target.x) && float64(position.Y) >= float64(route.target.y) {
 		completeBookReward()
 		return
 	}
 	segment := memmap.PtrUint32(0x5D4594, bookRewardPathSegmentOffset_6D3DF8)
-	offset := 8 * uintptr(*segment)
-	if !(*x > float32(memmap.Float32(0x5D4594, bookRewardPathPointsOffset_6D3E30+8+offset))) {
+	if !(position.X > bookRewardPathPoint_6D3E30(uintptr(*segment)+1).X) {
 		return
 	}
 	*segment++
-	if int32(*segment) >= memmap.Int32(0x5D4594, bookRewardPathLengthOffset_6D3E2C) {
+	if int32(*segment) >= int32(route.segmentCount) {
 		completeBookReward()
 		return
 	}
-	offset = 8 * uintptr(*segment)
-	velocity[0] = float32(memmap.Float32(0x5D4594, bookRewardPathPointsOffset_6D3E30+8+offset) - memmap.Float32(0x5D4594, bookRewardPathPointsOffset_6D3E30+offset))
-	velocity[1] = float32(memmap.Float32(0x5D4594, bookRewardPathPointsOffset_6D3E30+12+offset) - memmap.Float32(0x5D4594, bookRewardPathPointsOffset_6D3E30+4+offset))
-	server.NormalizeVector509F20((*types.Pointf)(unsafe.Pointer(velocity)))
-	speed := float32(10)
-	if clientDisplayStorageNative.width < 1000 {
-		speed = 8
-		if clientDisplayStorageNative.width < 750 {
-			speed = 6
-		}
-	}
-	velocity[0] *= speed
-	velocity[1] *= speed
+	current, next := bookRewardPathPoint_6D3E30(uintptr(*segment)), bookRewardPathPoint_6D3E30(uintptr(*segment)+1)
+	velocity.X = float32(next.X - current.X)
+	velocity.Y = float32(next.Y - current.Y)
+	server.NormalizeVector509F20(velocity)
+	speed := bookRewardSpeedForWidth(clientDisplayStorageNative.width)
+	velocity.X *= speed
+	velocity.Y *= speed
 }
 
 func drawBookReward(win *gui.Window, _ *gui.WindowData) int {
@@ -93,11 +97,10 @@ func drawBookReward(win *gui.Window, _ *gui.WindowData) int {
 	}
 	render := GetClient().R2()
 	render.DrawImageAt(render.GetBag().AsImage(icon), pos)
-	px := (*float32)(unsafe.Pointer(&clientBookStateStorage.rewardXBits))
-	py := (*float32)(unsafe.Pointer(&clientBookStateStorage.rewardYBits))
-	advanceBookReward(px, py)
-	posY := server.X87TruncateSignedDWORD419A70(*py)
-	posX := server.X87TruncateSignedDWORD419A70(*px)
+	position := &clientBookStateStorage.rewardPosition
+	advanceBookReward(position)
+	posY := server.X87TruncateSignedDWORD419A70(position.Y)
+	posX := server.X87TruncateSignedDWORD419A70(position.X)
 	win.SetPos(image.Pt(int(posX), int(posY)))
 	return 1
 }

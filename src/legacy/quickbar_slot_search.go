@@ -59,13 +59,13 @@ func quickbarHasSpell(id int32) int32 {
 	return 0
 }
 
-func writeQuickbarButtonPosition(slot int32, dst *[2]uint32) {
+func writeQuickbarButtonPosition(slot int32, dst *rayPoint) {
 	if dst == nil {
 		return
 	}
 	if win := quickbarButton(mainQuickbarData_5A7968(), slot); win != nil {
 		pos := win.GlobalPos()
-		dst[0], dst[1] = uint32(pos.X), uint32(pos.Y)
+		dst.x, dst.y = int32(pos.X), int32(pos.Y)
 	}
 }
 

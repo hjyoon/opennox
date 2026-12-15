@@ -34,7 +34,7 @@ func DismissBookReward_45D810() {
 	bookDetailStorage.reward.Hide()
 	state.rewardStartTick_6D3E0C = 0
 	setQuickbarRow(memmap.Int32(0x5D4594, bookRewardSavedQuickbarRowOffset_6D3DE8))
-	if noxflags.HasGame(noxflags.GameFlag(2048)) {
+	if noxflags.HasGame(noxflags.GameModeCoop) {
 		pauseFXFinishCall57B0A0()
 		SetCoopPaused_413A00(0)
 	}

@@ -1,19 +1,16 @@
 package legacy
 
-import (
-	"math"
-
-	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/server"
-)
+import "github.com/opennox/opennox/v1/server"
 
 func completeBookReward() {
-	kind := uintptr(memmap.Uint32(0x5D4594, bookRewardKindOffset_6D3E28))
+	kind := uintptr(bookRewardRoute_6D3E20().kind)
 	state := clientBookStateStorage
 	quickbarInsertBook45DBE0(kind, int32(state.rewardID), int32(state.rewardSlot))
 	DismissBookReward_45D810()
 }
 
+// FinishBookRewardAnimation_45D870 sends the reward to the quickbar.
+// GAME.EXE PE32 file offset 0x05D870.
 func FinishBookRewardAnimation_45D870() {
 	state := clientBookStateStorage
 	if state.rewardActive == 0 {
@@ -23,10 +20,11 @@ func FinishBookRewardAnimation_45D870() {
 	if state.rewardAbility == 1 {
 		color = 3
 	}
-	x := server.X87TruncateSignedDWORD419A70(math.Float32frombits(state.rewardXBits))
-	y := server.X87TruncateSignedDWORD419A70(math.Float32frombits(state.rewardYBits))
-	dx := (memmap.Int32(0x5D4594, bookRewardTargetXOffset_6D3E20) - x) / 50
-	dy := (memmap.Int32(0x5D4594, bookRewardTargetYOffset_6D3E24) - y) / 50
+	x := server.X87TruncateSignedDWORD419A70(state.rewardPosition.X)
+	y := server.X87TruncateSignedDWORD419A70(state.rewardPosition.Y)
+	target := &bookRewardRoute_6D3E20().target
+	dx := (target.x - x) / 50
+	dy := (target.y - y) / 50
 	for range 50 {
 		radius := commonRandomIntMinMax(3, 4)
 		particleY := y - commonRandomIntMinMax(0, 30)

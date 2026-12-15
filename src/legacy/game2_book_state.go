@@ -17,7 +17,7 @@ func nox_xxx_netSpellRewardCli_45CFE0(id, level, notify, extra C.int) {
 
 //export nox_xxx_bookSetForward_45D200
 func nox_xxx_bookSetForward_45D200(kind C.uintptr_t, id C.int, position *C.int2) C.uintptr_t {
-	return C.uintptr_t(setBookRewardPage(uintptr(kind), int32(id), image.Pt(int(position.field_0), int(position.field_4))))
+	return C.uintptr_t(setBookRewardPage_45D200(bookRewardKind(kind), int32(id), image.Pt(int(position.field_0), int(position.field_4))))
 }
 
 //export nox_xxx_abilityReward_45D290
@@ -54,12 +54,12 @@ func sub_45D550(position *C.uint32_t) C.int {
 
 //export nox_xxx_bookFillAll_45D570
 func nox_xxx_bookFillAll_45D570(kind, id C.int) {
-	startBookQuickbarReward(int32(kind), int32(id))
+	startBookQuickbarReward_45D570(bookRewardKind(uint32(kind)), int32(id))
 }
 
 //export sub_45D7D0
 func sub_45D7D0(a, b *C.int) C.int {
-	return C.int(storeBookRewardPathSegment((*rayPoint)(unsafe.Pointer(a)), (*rayPoint)(unsafe.Pointer(b))))
+	return C.int(storeBookRewardPathSegment_45D7D0((*rayPoint)(unsafe.Pointer(a)), (*rayPoint)(unsafe.Pointer(b))))
 }
 
 //export sub_45D810

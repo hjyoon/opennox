@@ -102,11 +102,11 @@ func clientRankObjectiveLabel(objective int32, color *byte) *uint16 {
 func clientRankDisplayQuest() byte {
 	clearRankListRows_46DB80()
 	clientRankAddHeadings(0, 0)
-	count := memmap.Uint8(rankStateBase, rankPlayerCountOffset_6DE7D9)
+	count := memmap.PtrUint8(rankStateBase, rankPlayerCountOffset_6DE7D9)
 	displayRow := int32(1)
-	local := uint32(ClientPlayerNetCode())
-	for i := range count {
-		row := clientRankPlayerAt(i)
+	var playerIndex byte
+	for ; playerIndex < *count; playerIndex++ {
+		row := clientRankPlayerAt(playerIndex)
 		player := lookupPlayerByNetCode417040(row.NetCode)
 		if player == nil || player.QuestParticipation == 0 {
 			continue
@@ -118,17 +118,17 @@ func clientRankDisplayQuest() byte {
 				color = rankTeamRowColor_46FEB0(rankTeamRowIndex_46FE60(int32(row.TeamID)))
 			}
 		}
-		if row.NetCode == local {
+		if row.NetCode == uint32(ClientPlayerNetCode()) {
 			rankHighlightLine_5AA908 = math.MaxUint32
-			if data := clientRankList(rankNameColumnWindowOffset_6DE7A0); data != nil {
-				rankHighlightLine_5AA908 = uint32(data.InsertIndex)
+			if line, ok := clientRankInsertionRow(rankNameColumnWindowOffset_6DE7A0); ok {
+				rankHighlightLine_5AA908 = uint32(line)
 			}
 			*memmap.PtrUint32(rankStateBase, rankHighlightPageOffset_6DE378) = 0
 		}
 		clientRankWriteWideCell(rankNameColumnWindowOffset_6DE7A0, color, (*uint16)(&row.DisplayName[0]))
 		clientRankWriteNumberCell(rankClassColumnWindowOffset_6DE7B0, color, int32(uint8(player.QuestClientRank)), "")
 		health := int32(uint8(player.TeamHealthReportWord))
-		if row.NetCode == local {
+		if row.NetCode == uint32(ClientPlayerNetCode()) {
 			health = 0
 			if total := int32(clientTubeMeters[0].maximum); total > 0 {
 				health = server.X87TruncateSignedDWORD419A70(float32(float64(int32(clientTubeMeters[0].current)) / float64(total) * 100))
@@ -151,7 +151,7 @@ func clientRankDisplayQuest() byte {
 		displayRow++
 	}
 	rankRefreshPending_5AA900 = 1
-	return byte(count)
+	return playerIndex
 }
 
 func clientRankDrawQuestKeys(row int32, keys [2]byte) {

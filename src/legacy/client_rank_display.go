@@ -16,6 +16,7 @@ const (
 	rankHighlightPageOffset_6DE378    = 0x6DE378 - rankStateBase // 0046FAE3 loads the page containing the local player.
 	rankFormattedCellOffset_6DE37C    = 0x6DE37C - rankStateBase // UTF-16 scratch for dispatching formatted cells.
 	rankLastRefreshFrameOffset_6DE7E0 = 0x6DE7E0 - rankStateBase // 0046F19F stores the sampled game frame.
+	rankPlayersPerPage                = 16                       // 0046F458 and 0046F45B select the second page.
 )
 
 // GAME.EXE 0046F080 (PE32 file offset 0x6F080) refreshes and draws the current view.
@@ -53,7 +54,7 @@ func drawRankView_46F080(win *gui.Window, draw *gui.WindowData) int32 {
 		clearRankListRows_46DB80()
 		refreshClientRankRows_46DCC0()
 		rankRefreshPending_5AA900 = 0
-		clientRankFillDisplay(int(activeRankView_6DE7DC), scoreLimit)
+		fillClientRankView_46F1BC(scoreLimit)
 		updateRankTimeRemaining_46FC50()
 		updateRankLessonLimit_46FD80()
 	}
@@ -63,7 +64,9 @@ func drawRankView_46F080(win *gui.Window, draw *gui.WindowData) int32 {
 	return 1
 }
 
-func clientRankFillDisplay(mode int, limit int32) {
+// GAME.EXE 0046F1BC (PE32 0x06F1BC) resolves the local player and team after
+// refreshing the ranked rows and before building the window contents.
+func fillClientRankView_46F1BC(limit int32) {
 	local := uint32(ClientPlayerNetCode())
 	var team *server.Team
 	if member := teamObjectByNetCode418C80(local); member != nil {
@@ -71,30 +74,44 @@ func clientRankFillDisplay(mode int, limit int32) {
 	}
 	player := LocalClientPlayer_853BB0()
 	showRank := player != nil && !clientRankObserver(player)
+	fillClientRankColumns_46F204(limit)
+	updateClientRankTitleAndPosition_46F66A(team, showRank)
+}
+
+// GAME.EXE 0046F204–0046F665 (PE32 0x06F204–0x06F665) writes the team rows
+// before reading the left column's insertion row for the second page.
+func fillClientRankColumns_46F204(limit int32) {
 	teamCount := memmap.Uint8(rankStateBase, rankTeamCountOffset_6DE7D8)
+	mode := activeRankView_6DE7DC
 	if teamCount != 0 && (mode == RankViewTeamsAndPlayers || mode == RankViewTeams) {
-		clientRankDisplayTeams(teamCount)
+		clientRankDisplayTeams_46F224()
 	}
-	secondPagePadding := clientRankListRows(rankNameColumnWindowOffset_6DE7A0)
+	secondPagePadding, _ := clientRankInsertionRow(rankNameColumnWindowOffset_6DE7A0)
 	playerCount := memmap.Uint8(rankStateBase, rankPlayerCountOffset_6DE7D9)
+	mode = activeRankView_6DE7DC
 	if playerCount != 0 && (mode == RankViewTeamsAndPlayers || mode == RankViewTopThree || mode == RankViewLadder) {
 		clientRankAddHeadings(0, 0)
-		if mode == RankViewTopThree {
+		// 0046F406 samples the mode and roster count after the heading events.
+		playerCount = memmap.Uint8(rankStateBase, rankPlayerCountOffset_6DE7D9)
+		if activeRankView_6DE7DC == RankViewTopThree {
 			playerCount = min(playerCount, 3)
 		}
 		for i := range playerCount {
-			page := int32(i >> 4)
-			if i == 16 {
-				clientRankAddHeadings(1, int32(secondPagePadding))
+			if i == rankPlayersPerPage {
+				clientRankAddHeadings(1, secondPagePadding)
 			}
-			clientRankDisplayPlayer(mode, limit, int(page), clientRankPlayerAt(i), local)
+			clientRankDisplayPlayer_46F46E(limit, int(i)/rankPlayersPerPage, clientRankPlayerAt(i))
 		}
 	} else if mode == RankViewQuest {
 		clientRankDisplayQuest()
 	}
+}
 
+// GAME.EXE 0046F66A–0046F8A9 (PE32 0x06F66A–0x06F8A9) updates the title
+// and the local rank or stage after the columns have been populated.
+func updateClientRankTitleAndPosition_46F66A(team *server.Team, showRank bool) {
 	title := clientRankStockText(147724)
-	switch mode {
+	switch activeRankView_6DE7DC {
 	case RankViewQuest:
 		title = clientRankLocalized("Noxworld.c:Quest", 1487)
 	case RankViewTeamsAndPlayers:
@@ -109,7 +126,7 @@ func clientRankFillDisplay(mode int, limit int32) {
 	}
 	label := memmap.PtrT[[256]uint16](rankStateBase, rankPositionTextOffset_6DDA78)
 	if !noxflags.HasGame(noxflags.GameHost) || !noxflags.HasEngine(noxflags.EngineNoRendering) {
-		switch mode {
+		switch activeRankView_6DE7DC {
 		case RankViewQuest:
 			text := alloc.GoString16(clientRankLocalized("Noxworld.c:Stage", 1499))
 			alloc.StrCopyZero16(label[:], fmt.Sprintf("%s %d", text, int32(memmap.Uint32(0x5D4594, questBriefingStageOffset_69F968))))
@@ -137,25 +154,27 @@ func clientRankFillDisplay(mode int, limit int32) {
 	clientRankSetText(clientRankWindow(rankTitleWindowOffset_6DE7CC), title)
 }
 
-func clientRankListRows(offset int) uint16 {
+func clientRankInsertionRow(offset int) (int32, bool) {
 	if list := clientRankList(offset); list != nil {
-		return uint16(list.InsertIndex)
+		// 0046F3D4, 0046F517 and 0047006E sign-extend the PE32 WORD at +0x2E.
+		return int32(int16(list.InsertIndex)), true
 	}
-	return 0
+	return 0, false
 }
 
 func clientRankSetText(win *gui.Window, text *uint16) uintptr {
 	return clientRankDispatchRow(win, 16385, text, 0)
 }
 
-func clientRankDisplayTeams(count byte) {
+func clientRankDisplayTeams_46F224() {
 	clientRankAddLabel(clientRankWindow(rankNameColumnWindowOffset_6DE7A0), 9, (*uint16)(clientRankLocalized("team", 1338)))
 	clientRankAddLabel(clientRankWindow(rankMarkerColumnWindowOffset_6DE7A8), 9, (*uint16)(clientRankStockText(146512)))
 	clientRankAddLabel(clientRankWindow(rankClassColumnWindowOffset_6DE7B0), 9, (*uint16)(clientRankStockText(146516)))
 	clientRankAddLabel(clientRankWindow(rankScoreColumnWindowOffset_6DE7B8), 9, (*uint16)(clientRankLocalized("score", 1341)))
 	clientRankAddLabel(clientRankWindow(rankPingColumnWindowOffset_6DE7C0), 9, (*uint16)(clientRankStockText(146564)))
 	color := byte(9)
-	for i := range count {
+	count := memmap.PtrUint8(rankStateBase, rankTeamCountOffset_6DE7D8)
+	for i := byte(0); i < *count; i++ {
 		row := clientRankTeamAt(i)
 		color = rankTeamRowColor_46FEB0(byte(i))
 		clientRankWriteWideCell(rankNameColumnWindowOffset_6DE7A0, color, (*uint16)(&row.DisplayName[0]))
@@ -169,7 +188,7 @@ func clientRankDisplayTeams(count byte) {
 	}
 }
 
-func clientRankDisplayPlayer(mode int, limit int32, page int, row *clientRankPlayerRow, local uint32) {
+func clientRankDisplayPlayer_46F46E(limit int32, page int, row *clientRankPlayerRow) {
 	start := rankColumnWindowOffset(page, 0)
 	score := int32(row.Score)
 	overLimit := noxflags.HasGame(noxflags.GameModeElimination) && limit > 0 && score >= limit
@@ -188,19 +207,21 @@ func clientRankDisplayPlayer(mode int, limit int32, page int, row *clientRankPla
 			}
 		}
 	}
-	if row.NetCode == local {
-		rankHighlightLine_5AA908 = uint32(clientRankListRows(start))
+	if row.NetCode == uint32(ClientPlayerNetCode()) {
+		line, _ := clientRankInsertionRow(start)
+		rankHighlightLine_5AA908 = uint32(line)
 		*memmap.PtrUint32(rankStateBase, rankHighlightPageOffset_6DE378) = uint32(page)
 	}
 	clientRankWriteWideCell(start, color, (*uint16)(&row.DisplayName[0]))
 	clientRankWriteWideCell(start+16, color, clientRankClassName(uint32(row.PlayerClass)))
-	if mode != RankViewLadder || score > 0 {
+	score = int32(row.Score)
+	if activeRankView_6DE7DC != RankViewLadder || score > 0 {
 		clientRankWriteNumberCell(start+24, color, score, "")
 	} else {
 		clientRankWriteWideCell(start+24, color, clientRankStockText(146640))
 	}
 	clientRankWriteNumberCell(start+32, color, int32(row.LatencyMillis), "")
-	if mode == RankViewLadder {
+	if activeRankView_6DE7DC == RankViewLadder {
 		if player := lookupPlayerByNetCode417040(row.NetCode); player != nil {
 			buf := memmap.PtrT[[512]uint16](rankStateBase, rankFormattedCellOffset_6DE37C)
 			name := player.WOLLoginNameBuf[:alloc.StrLenS(player.WOLLoginNameBuf[:])]

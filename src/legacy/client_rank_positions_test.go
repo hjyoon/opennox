@@ -1,12 +1,18 @@
 package legacy
 
 import (
+	"bytes"
+	"math"
 	"testing"
+	"unsafe"
+
+	"github.com/opennox/libs/strman"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
+	"github.com/opennox/opennox/v1/server"
 )
 
 func TestClientRankPositionsUseSignedScores(t *testing.T) {
@@ -75,5 +81,86 @@ func TestRankPageInputPreservesColumnFlags(t *testing.T) {
 				t.Errorf("column flags on page %d = %v, want %v", page, got, columnFlags[page])
 			}
 		}
+	}
+}
+
+func TestRankColumnsUseSignedInsertionRowAndLiveView_46F3CB(t *testing.T) {
+	handles.InitHigh()
+	ui := gui.NewHigh(nil)
+	t.Cleanup(ui.DestroyAll)
+	world := server.NewHigh(nil, nil, strman.New())
+	t.Cleanup(world.Close)
+	oldServer, oldWindows, oldMode := GetServer, clientRankWindows, activeRankView_6DE7DC
+	GetServer = func() Server { return clientInformTestServer{core: world} }
+	clientRankWindows = [len(clientRankWindows)]*gui.Window{}
+	oldLocal, oldHighlight := ClientPlayerNetCode(), rankHighlightLine_5AA908
+	t.Cleanup(func() {
+		GetServer, clientRankWindows, activeRankView_6DE7DC = oldServer, oldWindows, oldMode
+		ClientSetPlayerNetCode(oldLocal)
+		rankHighlightLine_5AA908 = oldHighlight
+	})
+	const playerCount = rankPlayersPerPage + 1
+	for _, region := range [][]byte{
+		memmap.Slice(rankStateBase, rankPlayerRowsOffset_6DD078)[:playerCount*80],
+		memmap.Slice(rankStateBase, rankTeamCountOffset_6DE7D8)[:2],
+		memmap.Slice(rankStateBase, rankHighlightPageOffset_6DE378)[:4+1024],
+	} {
+		old := bytes.Clone(region)
+		t.Cleanup(func() { copy(region, old) })
+	}
+	*memmap.PtrUint8(rankStateBase, rankTeamCountOffset_6DE7D8) = 0
+	count := memmap.PtrUint8(rankStateBase, rankPlayerCountOffset_6DE7D9)
+	highlightPage := memmap.PtrUint32(rankStateBase, rankHighlightPageOffset_6DE378)
+	ClientSetPlayerNetCode(playerCount)
+	for index := range playerCount {
+		*clientRankPlayerAt(byte(index)) = clientRankPlayerRow{NetCode: uint32(index + 1), TeamID: -1}
+	}
+
+	for _, tc := range []struct {
+		name      string
+		leftRow   uint16
+		rightRow  uint16
+		onHeading func()
+		wantRows  [rankPageCount]int
+		wantLine  int32
+	}{
+		{name: "seventeenth player", leftRow: 2, wantRows: [2]int{17, 4}, wantLine: 3},
+		{name: "signed insertion rows", leftRow: 0xffff, rightRow: 0xfffd, wantRows: [2]int{17, 2}, wantLine: -2},
+		{name: "headings can change view and count", onHeading: func() {
+			activeRankView_6DE7DC, *count = RankViewTopThree, 2
+		}, wantRows: [2]int{3, 0}, wantLine: -1},
+		{name: "top three limit after headings", onHeading: func() {
+			activeRankView_6DE7DC = RankViewTopThree
+		}, wantRows: [2]int{4, 0}, wantLine: -1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			*count, activeRankView_6DE7DC = playerCount, RankViewTeamsAndPlayers
+			rankHighlightLine_5AA908 = math.MaxUint32
+			*highlightPage = 0
+			var rows [rankPageCount]int
+			for page, insertionRow := range [rankPageCount]uint16{tc.leftRow, tc.rightRow} {
+				win := ui.NewWindowRaw(nil, 0, 0, 0, 80, 80, nil)
+				data := &gui.ScrollListBoxData{InsertIndex: insertionRow}
+				win.WidgetData = unsafe.Pointer(data)
+				win.SetMessageProc(func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+					if event.EventCode() == gui.EventListAddText {
+						rows[page]++
+						data.InsertIndex++
+						if page == 0 && rows[page] == 1 && tc.onHeading != nil {
+							tc.onHeading()
+						}
+					}
+					return nil
+				})
+				clientRankStoreWindow(rankColumnWindowOffset(page, 0), win)
+			}
+			fillClientRankColumns_46F204(0)
+			if rows != tc.wantRows || int32(rankHighlightLine_5AA908) != tc.wantLine {
+				t.Fatalf("rows = %v, highlight = %d, want %v at %d", rows, int32(rankHighlightLine_5AA908), tc.wantRows, tc.wantLine)
+			}
+			if rows[1] != 0 && *highlightPage != 1 {
+				t.Fatalf("highlight page = %d, want 1", *highlightPage)
+			}
+		})
 	}
 }

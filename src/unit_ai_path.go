@@ -3,8 +3,8 @@ package opennox
 import (
 	"image"
 	"math"
-	"unsafe"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 	"github.com/opennox/libs/wall"
 
@@ -127,11 +127,13 @@ func (s *Server) searchCreaturePath_50BA00(searchAwayFromTarget bool, creature *
 				if pathCellTerrainAllowed_50C830(creature, neighborX, neighborY) == 0 {
 					continue
 				}
+				// GAME.EXE 0050C121–0050C13E (PE32 0x10C121–0x10C13E)
+				// rejects entering a static obstacle from a cell without one.
 				if startCellBlocked {
 					passable := s.AI.Paths.PathCellIsPassable_50B8A0(creature, int(neighborX), int(neighborY))
 					if passable {
 						foundPassableCell = true
-					} else if !s.AI.Paths.CellHasStaticObstacle_50B950(creature, int(currentNode.CellX), int(currentNode.CellY)) && s.AI.Paths.CellHasStaticObstacle_50B950(creature, int(neighborX), int(neighborY)) { // TODO: why condition is asymmetric?
+					} else if !s.AI.Paths.CellHasStaticObstacle_50B950(creature, int(currentNode.CellX), int(currentNode.CellY)) && s.AI.Paths.CellHasStaticObstacle_50B950(creature, int(neighborX), int(neighborY)) {
 						continue
 					}
 				} else {
@@ -378,84 +380,58 @@ func (s *Server) FindReachableWaypoint_50CB20(creature *server.Object, origin *t
 func (s *Server) pathWallBlocksCell_50B870(creature *server.Object, x, y int) bool {
 	return s.pathBlockingWallDirection_57B630(creature, x, y) != -1
 }
+
+// pathBlockingWallDirection_57B630 returns the original signed direction byte.
+// GAME.EXE PE32 0x17B630. Direction -1 allows the search to continue.
 func (s *Server) pathBlockingWallDirection_57B630(creature *server.Object, x, y int) int8 {
-	if x < 0 || x >= 256 || y < 0 || y >= 256 {
+	if x < 0 || x >= server.WallGridSize || y < 0 || y >= server.WallGridSize {
 		return -1
 	}
-	wl := s.Walls.GetWallAtGridIncludingDoors_4105E0(image.Pt(x, y))
-	if wl == nil {
+	tile := s.Walls.GetWallAtGridIncludingDoors_4105E0(image.Pt(x, y))
+	if tile == nil {
 		return -1
 	}
-	if wl.WallFlags.Has(wall.FlagDoor) {
-		door := asObject(wl.ServerAttachment).SObj()
-		if door != nil {
-			ud := door.UpdateData
-			currentDirection := *(*uint32)(unsafe.Add(ud, 12))
-			if currentDirection == *(*uint32)(unsafe.Add(ud, 4)) {
-				doorDeltaX := memmap.Int32(0x587000, uintptr(currentDirection)*8+client.DoorDirectionVectorsOffset_5B6E58)
-				doorDeltaY := memmap.Int32(0x587000, uintptr(currentDirection)*8+client.DoorDirectionVectorsOffset_5B6E58+4)
-				if doorDeltaX > 0 {
-					if doorDeltaY > 0 {
-						if door.ObjOwner != nil {
-							if s.Rand.Logic.IntClamp(0, 100) >= 50 {
-								return 1
-							}
-						} else {
-							if int32(*(*uint8)(unsafe.Add(ud, 1))) != 0 && s.DoorCheckKey(creature, door) == nil {
-								return 1
-							}
-						}
-						return -1
-					} else if doorDeltaY < 0 {
-						if door.ObjOwner != nil {
-							if s.Rand.Logic.IntClamp(0, 100) >= 50 {
-								return 0
-							}
-						} else {
-							if int32(*(*uint8)(unsafe.Add(ud, 1))) != 0 && s.DoorCheckKey(creature, door) == nil {
-								return 0
-							}
-						}
-						return -1
-					}
-				} else if doorDeltaX < 0 {
-					if doorDeltaY < 0 {
-						if door.ObjOwner != nil {
-							if s.Rand.Logic.IntClamp(0, 100) >= 50 {
-								return 1
-							}
-						} else {
-							if int32(*(*uint8)(unsafe.Add(ud, 1))) != 0 && s.DoorCheckKey(creature, door) == nil {
-								return 1
-							}
-						}
-						return -1
-					} else if doorDeltaY > 0 {
-						if door.ObjOwner != nil {
-							if s.Rand.Logic.IntClamp(0, 100) >= 50 {
-								return 0
-							}
-						} else {
-							if int32(*(*uint8)(unsafe.Add(ud, 1))) != 0 && s.DoorCheckKey(creature, door) == nil {
-								return 0
-							}
-						}
-						return -1
-					}
-				}
-			}
+	if !tile.WallFlags.Has(wall.FlagDoor) {
+		if creature.ObjFlags.Has(object.FlagAirborne) && tile.WallFlags.Has(wall.FlagWindow) {
+			return -1
 		}
-	} else if (creature.ObjFlags&0x4000) == 0 || !wl.WallFlags.Has(wall.FlagWindow) {
-		if !wl.WallFlags.Has(wall.FlagSecret) {
-			return int8(wl.Direction)
+		if !tile.WallFlags.Has(wall.FlagSecret) {
+			return int8(tile.Direction)
 		}
-		secret := wl.Secret()
-		if secret != nil && secret.Flags&server.SecretWallFlagOpensOnTouch == 0 && secret.SlideProgress <= server.SecretWallBlockingProgress {
-			return int8(wl.Direction)
+		if secret := tile.Secret(); secret != nil && secret.Flags&server.SecretWallFlagOpensOnTouch == 0 && secret.SlideProgress <= server.SecretWallBlockingProgress {
+			return int8(tile.Direction)
 		}
+		return -1
+	}
+
+	door := tile.Door()
+	if door == nil {
+		return -1
+	}
+	update := door.UpdateDataDoor()
+	if update.CurrentDirection != update.TargetDirection {
+		return -1
+	}
+	offset := client.DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(uint32(update.CurrentDirection))
+	dx := memmap.Int32(0x587000, offset)
+	dy := memmap.Int32(0x587000, offset+4)
+	if dx == 0 || dy == 0 {
+		return -1
+	}
+	direction := int8(0)
+	if (dx < 0) == (dy < 0) {
+		direction = 1
+	}
+	if door.ObjOwner != nil {
+		if s.Rand.Logic.IntClamp(0, 100) >= 50 {
+			return direction
+		}
+	} else if update.LockCode != 0 && s.DoorCheckKey(creature, door) == nil {
+		return direction
 	}
 	return -1
 }
+
 func (s *Server) adjustPathStartFromWall_50C8D0(obj *server.Object, gpos *ntype.Point32) {
 	if s.pathWallBlocksCell_50B870(obj, int(gpos.X), int(gpos.Y)) {
 		aiPathPreCheckWallStep50C8D0(obj, gpos)

@@ -118,6 +118,7 @@ func e2eQuestLifeHUD(unit *server.Object, clientPlayer *server.Player, clientCod
 
 type e2eQuestDeathFixture struct {
 	combat                   e2eQuestCombatFixture
+	mapName                  string
 	before, dead             e2eQuestDeathState
 	cycle                    int
 	keepaliveFrame           uint32
@@ -133,8 +134,19 @@ func (f *e2eQuestDeathFixture) hasNaturalDamageEvidence() bool {
 }
 
 func (f *e2eQuestDeathFixture) prepare() {
-	f.combat = e2eQuestCombatFixture{typeID: "Necromancer", previousTarget: f.combat.target}
-	if err := f.combat.prepare(); err != nil {
+	f.mapName = "g_forest"
+	if e2eQuestSelectedMaps4D0F60.armed {
+		selectedMap, err := e2eQuestSelectedMapForStage(5)
+		if err != nil {
+			e2eError(err)
+			return
+		}
+		f.mapName = selectedMap
+	}
+	f.combat = e2eQuestCombatFixture{
+		typeID: "Necromancer", previousTarget: f.combat.target, approachWithinSight: true,
+	}
+	if err := f.combat.prepare(f.mapName); err != nil {
 		e2eError(err)
 		return
 	}
@@ -279,7 +291,7 @@ func (f *e2eQuestDeathFixture) respawnMouse() {
 
 func (f *e2eQuestDeathFixture) respawned() bool {
 	state, err := e2eReadQuestPlayer()
-	if err != nil || state.validate(5, "g_forest") != nil {
+	if err != nil || state.validate(5, f.mapName) != nil {
 		return false
 	}
 	if noxServer.Players.HostUnit() != f.combat.unit {

@@ -124,13 +124,20 @@ func (sc *e2eScenario) ObserveQuestMapSelection(name string) {
 	})
 }
 
+func e2eQuestSelectedMapForStage(stage int) (string, error) {
+	if !e2eQuestSelectedMaps4D0F60.armed || stage <= 0 || len(e2eQuestSelectedMaps4D0F60.maps) != stage {
+		return "", fmt.Errorf("Quest stage %d lacks exactly %d verified selections: got %d", stage, stage, len(e2eQuestSelectedMaps4D0F60.maps))
+	}
+	return e2eQuestSelectedMaps4D0F60.maps[stage-1], nil
+}
+
 func (sc *e2eScenario) AssertQuestSelectedMap(stage int, name string) {
 	sc.add(0, name, func() {
-		if !e2eQuestSelectedMaps4D0F60.armed || stage <= 0 || len(e2eQuestSelectedMaps4D0F60.maps) != stage {
-			e2eError(fmt.Errorf("Quest stage %d lacks exactly %d verified selections: got %d", stage, stage, len(e2eQuestSelectedMaps4D0F60.maps)))
+		mapName, err := e2eQuestSelectedMapForStage(stage)
+		if err != nil {
+			e2eError(err)
 			return
 		}
-		mapName := e2eQuestSelectedMaps4D0F60.maps[stage-1]
 		state, err := e2eReadQuestPlayer()
 		if err == nil {
 			err = state.validate(stage, mapName)

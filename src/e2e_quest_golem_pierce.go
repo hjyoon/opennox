@@ -86,7 +86,7 @@ func (f *e2eQuestGolemPierceFixture) prepare() {
 		}) {
 			continue
 		}
-		if pos, ok := e2eQuestApproachPosition(unit, obj); ok {
+		if pos, ok := e2eQuestApproachPosition(unit, obj, e2eQuestApproachRange); ok {
 			position, generator = pos, obj
 			break
 		}

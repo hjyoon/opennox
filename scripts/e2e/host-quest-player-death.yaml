@@ -6,9 +6,11 @@
 # and capture the result window before the real Continue input.
 # Observe native client/server identity and the real HUD DWORD without writes:
 # initial 2, deaths 1/0/0 (server reset is deferred), respawns 1/0/2.
-# Stock selector sequence with the original monster WAIT draws.
+# Verify every map chosen by the stock selector, including its random draws.
 map-profile: quest-stock
 steps:
+  - action: observe-quest-map-selection
+    name: observe original native Quest map selections
   - action: slow
     dur: 1ms
   - action: click
@@ -54,9 +56,8 @@ steps:
     name: dismiss Quest guide
   - action: wait
     dt: 530
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 1
-    map: g_templd
     name: initial Quest stage playable
   - action: enter-quest-exit
     name: combat sequence stage 1 exit
@@ -64,9 +65,8 @@ steps:
     dt: 400
   - action: click-chapter-briefing
     name: dismiss combat sequence stage 2 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 2
-    map: g_castld
     name: combat sequence stage 2 playable
   - action: walk-quest
     ang: 1
@@ -78,9 +78,8 @@ steps:
     dt: 400
   - action: click-chapter-briefing
     name: dismiss combat sequence stage 3 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 3
-    map: g_mines
     name: combat sequence stage 3 playable
   - action: walk-quest
     ang: 0.5
@@ -92,9 +91,8 @@ steps:
     dt: 400
   - action: click-chapter-briefing
     name: dismiss combat sequence stage 4 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 4
-    map: g_crypts
     name: combat sequence stage 4 playable
   - action: walk-quest
     ang: 1
@@ -108,9 +106,8 @@ steps:
     name: Quest player death stage 5 score
   - action: click-chapter-briefing
     name: dismiss combat sequence stage 5 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 5
-    map: g_forest
     name: combat sequence stage 5 playable
   - action: assert-quest-minion
     creature: Necromancer

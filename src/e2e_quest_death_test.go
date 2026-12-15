@@ -204,8 +204,10 @@ func TestE2EQuestDeathScenarioDoesNotInjectOutcome(t *testing.T) {
 		t.Fatal(err)
 	}
 	scenario := string(raw)
-	if strings.Count(scenario, "action: enter-quest-exit") != 4 || strings.Count(scenario, "action: check-quest-player-deaths") != 1 || !strings.Contains(scenario, "creature: Necromancer") || !strings.Contains(scenario, "map: g_forest") {
-		t.Fatal("Quest death requires stock menus, four real exits and a generated Necromancer")
+	if strings.Count(scenario, "action: enter-quest-exit") != 4 || strings.Count(scenario, "action: check-quest-player-deaths") != 1 ||
+		strings.Count(scenario, "action: observe-quest-map-selection") != 1 || strings.Count(scenario, "action: assert-quest-selected-map") != 5 ||
+		!strings.Contains(scenario, "creature: Necromancer") {
+		t.Fatal("Quest death requires stock menus, five verified maps, four real exits and a generated Necromancer")
 	}
 	for _, action := range []string{"spawn-monster", "set-monster-health", "damage-monster", "call-noxscript-function", "switch-map", "damage-player", "set-player-health", "set-player-lives"} {
 		if strings.Contains(scenario, "action: "+action) {

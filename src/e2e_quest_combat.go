@@ -21,6 +21,7 @@ type e2eQuestCombatFixture struct {
 	previousTarget               *server.Object
 	typeID                       string
 	lastReachable                bool
+	approachWithinSight          bool
 	playerHP, targetHP           uint16
 	incoming, outgoing, dead     bool
 	clientIncoming, clientDamage bool
@@ -47,11 +48,16 @@ func e2eQuestCombatAttributedTo(source, unit *server.Object) bool {
 	return e2eObjectInWorld(source) && source.ObjOwner == unit
 }
 
-func e2eQuestApproachPosition(unit, target *server.Object) (types.Pointf, bool) {
+const e2eQuestApproachRange = 192
+
+func e2eQuestApproachPosition(unit, target *server.Object, maxDistance float32) (types.Pointf, bool) {
 	radius := unit.Shape.Circle.Radius
 	var best types.Pointf
 	fewest := math.MaxInt
-	for _, distance := range []float32{64, 96, 128, 160, 192} {
+	for _, distance := range []float32{64, 96, 128, 160, e2eQuestApproachRange} {
+		if distance > maxDistance {
+			break
+		}
 		for direction := 0; direction < 256; direction += 8 {
 			cosine, sine := server.SinCosDir(byte(direction))
 			pos := target.WorldPosition.Add(types.Ptf(distance*cosine, distance*sine))
@@ -103,10 +109,10 @@ func e2eQuestPlacePlayer(unit *server.Object, pos types.Pointf) {
 	legacy.QueueObjectCollision_537610(unit)
 }
 
-func (f *e2eQuestCombatFixture) prepare() error {
+func (f *e2eQuestCombatFixture) prepare(mapName string) error {
 	state, err := e2eReadQuestPlayer()
 	if err == nil {
-		err = state.validate(5, "g_forest")
+		err = state.validate(5, mapName)
 	}
 	if err != nil || f.typeID != "Necromancer" && f.typeID != "Hecubah" {
 		return fmt.Errorf("Quest combat setup: type=%q state=%+v error=%v", f.typeID, state, err)
@@ -119,7 +125,11 @@ func (f *e2eQuestCombatFixture) prepare() error {
 			obj.HealthData.Cur == 0 || obj.Flags().HasAny(object.FlagDead|object.FlagDestroyed) {
 			continue
 		}
-		if candidate, ok := e2eQuestApproachPosition(f.unit, obj); ok {
+		maxDistance := float32(e2eQuestApproachRange)
+		if f.approachWithinSight {
+			maxDistance = min(maxDistance, obj.UpdateDataMonster().SightRange)
+		}
+		if candidate, ok := e2eQuestApproachPosition(f.unit, obj, maxDistance); ok {
 			pos, found, f.target = candidate, true, obj
 			if !f.lastReachable {
 				break
@@ -256,7 +266,7 @@ func (f *e2eQuestCombatFixture) fight() bool {
 func (sc *e2eScenario) CheckQuestMinionCombat(typeID, name string) {
 	f := &e2eQuestCombatFixture{typeID: typeID, lastReachable: true}
 	sc.add(0, name+" place only player beside stock minion", func() {
-		if err := f.prepare(); err != nil {
+		if err := f.prepare("g_forest"); err != nil {
 			e2eError(err)
 		}
 	})

@@ -17,24 +17,24 @@ import (
 // queued controls only when the state permits it.
 func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovement, movedThisTick, processControls bool) {
 	update := unit.UpdateDataPlayer()
-	playerData := update.Player
 	switch update.State {
 	case server.PlayerStateWalk, server.PlayerStateRun:
-		runMovement, movedThisTick = s.advancePlayerMovement_4F8BC6(unit, update, playerData)
+		runMovement, movedThisTick = s.advancePlayerMovement_4F8BC6(unit, update, update.Player)
 		return runMovement, movedThisTick, true
 	case server.PlayerStateAttack:
 		if legacy.UpdateWeaponAttack_538960(unit) == 0 {
-			if playerData.WeaponEquip&4 != 0 {
+			// 004F8818 and 004F8847 reload the player after each callback.
+			if update.Player.WeaponEquip&uint32(object.WeaponBow) != 0 {
 				setPlayerState_4FA020(unit, server.PlayerStateBowRecovery)
 				unit.StateFrame = s.Frame()
 			} else {
 				setPlayerState_4FA020(unit, server.PlayerStateIdle)
-				playerData.UnarmedAttackAnimationWord &^= 0xff
+				update.Player.UnarmedAttackAnimationWord &^= 0xff
 			}
 		}
 	case server.PlayerStateCastSpell:
 		frameCount, frameDelay := s.PlayerAnimFrames(server.PlayerAnimCastSpell)
-		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		update.AnimationFrame = uint8(s.playerActionAnimationFrame_4F8746(unit, frameDelay))
 		if int(update.AnimationFrame) >= frameCount {
 			update.AnimationFrame = uint8(frameCount - 1)
 		}
@@ -42,19 +42,20 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		s.advanceDyingPlayer_4F8FA3(unit, update)
 		return false, false, false
 	case server.PlayerStateDead:
-		runMovement, processControls = s.advanceDeadPlayer_4F904E(unit, playerData)
+		runMovement, processControls = s.advanceDeadPlayer_4F904E(unit, update.Player)
 		return runMovement, false, processControls
 	case server.PlayerStateChannelSpell:
 		update.AnimationFrame = 0
 	case server.PlayerStateJump:
-		return s.advancePlayerJump_4F923E(unit, update), false, false
+		s.advancePlayerJump_4F923E(unit)
+		return false, false, false
 	case server.PlayerStateIdle:
 		unit.ObjFlags &^= object.FlagBelow | object.FlagAirborne
 		if legacy.HasCurrentPlayerWaypoint_4F9A80(unit) != 0 {
 			setPlayerState_4FA020(unit, server.PlayerStateWalk)
 		}
-		if noxflags.HasGame(noxflags.GameModeChat) || (playerData.ArmorEquip&0x3000000 == 0) || legacy.Nox_xxx_monsterTestBlockShield_533E70(unit) == 0 &&
-			(int(s.Frame())-int(unit.StateFrame)) <= int(s.TickRate())/4 {
+		if noxflags.HasGame(noxflags.GameModeChat) || (update.Player.ArmorEquip&0x3000000 == 0) || legacy.Nox_xxx_monsterTestBlockShield_533E70(unit) == 0 &&
+			s.Frame()-unit.StateFrame <= s.TickRate()/4 {
 			return false, false, true
 		}
 		setPlayerState_4FA020(unit, server.PlayerStateRaiseShield)
@@ -62,12 +63,12 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 	case server.PlayerStateBowRecovery:
 		frameCount, _ := s.PlayerAnimFrames(server.PlayerAnimShootBow)
 		update.AnimationFrame = uint8(frameCount - 1)
-		if int(s.Frame())-int(unit.StateFrame) > int(s.TickRate()) {
+		if s.Frame()-unit.StateFrame > s.TickRate() {
 			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 	case server.PlayerStateRaiseShield:
 		frameCount, frameDelay := s.PlayerAnimFrames(server.PlayerAnimRaiseShield)
-		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		update.AnimationFrame = uint8(s.playerActionAnimationFrame_4F8746(unit, frameDelay))
 		if int(update.AnimationFrame) >= frameCount {
 			setPlayerState_4FA020(unit, server.PlayerStateShieldRaised)
 			update.AnimationFrame = uint8(frameCount - 1)
@@ -77,8 +78,9 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		update.AnimationFrame = uint8(frameCount - 1)
 	case server.PlayerStateLowerShield:
 		frameCount, frameDelay := s.PlayerAnimFrames(server.PlayerAnimRaiseShield)
-		loweringFrame := frameCount - (int(s.Frame())-int(unit.StateFrame))/(frameDelay+1)
-		if loweringFrame >= frameCount {
+		// The unsigned DIV at 004F87CF feeds a signed DWORD subtraction and comparison.
+		loweringFrame := int32(frameCount) - int32(s.playerActionAnimationFrame_4F8746(unit, frameDelay))
+		if loweringFrame >= int32(frameCount) {
 			update.AnimationFrame = uint8(frameCount - 1)
 		} else {
 			if loweringFrame <= 0 {
@@ -108,7 +110,7 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 		s.advancePlayerAnimationToIdle_4F8460(unit, update, server.PlayerAnimLaugh)
 	case server.PlayerStatePointStart:
 		frameCount, frameDelay := s.PlayerAnimFrames(server.PlayerAnimPoint)
-		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		update.AnimationFrame = uint8(s.playerActionAnimationFrame_4F8746(unit, frameDelay))
 		if int(update.AnimationFrame) >= frameCount/2 {
 			setPlayerState_4FA020(unit, server.PlayerStatePoint)
 			update.AnimationFrame = uint8(frameCount / 2)
@@ -116,19 +118,19 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 	case server.PlayerStatePoint:
 		frameCount, _ := s.PlayerAnimFrames(server.PlayerAnimPoint)
 		update.AnimationFrame = uint8(frameCount / 2)
-		if (int(s.Frame()) - int(unit.StateFrame)) > 0x14 {
+		if s.Frame()-unit.StateFrame > 20 {
 			setPlayerState_4FA020(unit, server.PlayerStatePointEnd)
 			update.AnimationFrame = uint8(frameCount / 2)
 		}
 	case server.PlayerStatePointEnd:
 		frameCount, frameDelay := s.PlayerAnimFrames(server.PlayerAnimPoint)
-		update.AnimationFrame = uint8(frameCount/2 + (int(s.Frame())-int(unit.StateFrame))/(frameDelay+1))
+		update.AnimationFrame = uint8(frameCount/2) + uint8(s.playerActionAnimationFrame_4F8746(unit, frameDelay))
 		if int(update.AnimationFrame) >= frameCount {
 			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 	case server.PlayerStateRecoil:
 		frameCount, frameDelay := s.PlayerAnimFrames(server.PlayerAnimRecoil)
-		update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+		update.AnimationFrame = uint8(s.playerActionAnimationFrame_4F8746(unit, frameDelay))
 		if int(update.AnimationFrame) >= frameCount {
 			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 			update.RecoilStartFrame = 0
@@ -136,18 +138,25 @@ func (s *Server) updatePlayerActionState_4F8100(unit *server.Object) (runMovemen
 	case server.PlayerStateHarpoonThrow:
 		frameCount, _ := s.PlayerAnimFrames(server.PlayerAnimHarpoonThrow)
 		update.AnimationFrame = uint8(frameCount / 2)
-		if (int(s.Frame()) - int(unit.StateFrame)) > 0x14 {
+		if s.Frame()-unit.StateFrame > 20 {
 			setPlayerState_4FA020(unit, server.PlayerStateHarpoonRecovery)
 			update.AnimationFrame = uint8(frameCount / 2)
 		}
 	case server.PlayerStateHarpoonRecovery:
 		frameCount, frameDelay := s.PlayerAnimFrames(server.PlayerAnimHarpoonThrow)
-		update.AnimationFrame = uint8(frameCount/2 + (int(s.Frame())-int(unit.StateFrame))/(frameDelay+1))
+		update.AnimationFrame = uint8(frameCount/2) + uint8(s.playerActionAnimationFrame_4F8746(unit, frameDelay))
 		if int(update.AnimationFrame) >= frameCount {
 			setPlayerState_4FA020(unit, server.PlayerStateIdle)
 		}
 	}
 	return false, false, true
+}
+
+// GAME.EXE 004F8746 and the other state branches subtract and divide as
+// unsigned DWORDs. Each state applies its own byte or signed DWORD comparison.
+func (s *Server) playerActionAnimationFrame_4F8746(unit *server.Object, frameDelay int) uint32 {
+	elapsedFrames := s.Frame() - unit.StateFrame
+	return elapsedFrames / (uint32(frameDelay) + 1)
 }
 
 // advancePlayerMovement_4F8BC6 follows the walk/run entry at PE32 offset 0x0F8BC6.
@@ -230,7 +239,7 @@ func (s *Server) playPlayerFootstep_4F8460(unit *server.Object, running bool) {
 
 func (s *Server) advancePlayerAnimationToIdle_4F8460(unit *server.Object, update *server.PlayerUpdateData, animation int) {
 	frameCount, frameDelay := s.PlayerAnimFrames(animation)
-	update.AnimationFrame = uint8((int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1))
+	update.AnimationFrame = uint8(s.playerActionAnimationFrame_4F8746(unit, frameDelay))
 	if int(update.AnimationFrame) >= frameCount {
 		setPlayerState_4FA020(unit, server.PlayerStateIdle)
 	}
@@ -238,7 +247,7 @@ func (s *Server) advancePlayerAnimationToIdle_4F8460(unit *server.Object, update
 
 // advanceDyingPlayer_4F8FA3 advances the death animation at PE32 offset 0x0F8FA3.
 func (s *Server) advanceDyingPlayer_4F8FA3(unit *server.Object, update *server.PlayerUpdateData) {
-	if (int(s.Frame()) - int(unit.StateFrame)) > int(s.TickRate()) {
+	if s.Frame()-unit.StateFrame > s.TickRate() {
 		setPlayerState_4FA020(unit, server.PlayerStateDead)
 		update.MovementFlags &^= 0x20
 		unit.StateFrame = s.Frame()
@@ -253,12 +262,11 @@ func (s *Server) advanceDyingPlayer_4F8FA3(unit *server.Object, update *server.P
 
 // advanceDeadPlayer_4F904E handles respawn and spectator selection at PE32 offset 0x0F904E.
 func (s *Server) advanceDeadPlayer_4F904E(unit *server.Object, playerData *server.Player) (runMovement, processControls bool) {
-	if (int(s.Frame()) - int(unit.StateFrame)) <= int(s.TickRate())/2 {
+	if s.Frame()-unit.StateFrame <= s.TickRate()/2 {
 		return runMovement, false
 	}
-	eliminationDeathLimit := int(legacy.GameModeScoreLimit_40A020(1024))
-	if !noxflags.HasGame(noxflags.GameModeElimination) || (eliminationDeathLimit <= 0) || (int(playerData.DeathCount) < eliminationDeathLimit) {
-		if noxflags.HasGame(noxflags.GameOnline) && (playerData.StatusFlags&1 == 0) {
+	if !playerReachedEliminationDeathLimit_4F906B(playerData) {
+		if noxflags.HasGame(noxflags.GameOnline) && playerData.StatusFlags&server.PlayerStatusObserver == 0 {
 			controls := s.Players.Control.Player(playerData.Index())
 			for event := controls.First(); event != nil; event = controls.Next() {
 				if event.Code == player.CCAction {
@@ -274,41 +282,50 @@ func (s *Server) advanceDeadPlayer_4F904E(unit *server.Object, playerData *serve
 		legacy.Nox_xxx_playerRespawn_4F7EF0(unit)
 		return runMovement, true
 	}
-	if playerData.StatusFlags&1 != 0 {
+	if playerData.StatusFlags&server.PlayerStatusObserver != 0 {
 		runMovement = playerData.CameraTarget() != nil
-		playerData.CameraUnlock()
-		for _, candidateUnit := range s.Players.ListUnits() {
-			candidatePlayer := s.Players.ByID(int(candidateUnit.NetCode))
-			if !candidateUnit.Flags().Has(object.FlagDead) && candidatePlayer.StatusFlags&server.PlayerStatusObserver == 0 {
-				playerData.CameraToggle(candidateUnit)
-			}
-		}
+		playerCameraUnlock_4E6040(unit)
+		s.selectEliminationCameraTargets_4F90F0(unit)
 	} else {
 		legacy.SetPlayerStatus_4174F0(playerData, server.PlayerStatusEliminated)
-		s.PlayerGoObserver(playerData, false, false)
-		playerData.CameraUnlock()
+		s.PlayerGoObserver(unit.ControllingPlayer(), false, false)
+		playerCameraUnlock_4E6040(unit)
 		s.retargetObserversWatchingObject_4E60A0(unit)
 		if s.PlayerFollowLastTarget4F9E10(unit, server.PlayerFollowLastTargetRuntime4F9E10{
 			CameraFollow: togglePlayerCameraTarget_4E6060,
 		}) == 0 {
-			for _, candidateUnit := range s.Players.ListUnits() {
-				candidatePlayer := s.Players.ByID(int(candidateUnit.NetCode))
-				if !candidateUnit.Flags().Has(object.FlagDead) && (candidatePlayer.StatusFlags&1 == 0) {
-					playerData.CameraToggle(candidateUnit)
-				}
-			}
+			s.selectEliminationCameraTargets_4F90F0(unit)
 		}
 	}
 	return runMovement, false
 }
 
+// GAME.EXE 004F909C sign-extends the WORD limit before the signed death count comparison.
+func playerReachedEliminationDeathLimit_4F906B(playerData *server.Player) bool {
+	if !noxflags.HasGame(noxflags.GameModeElimination) {
+		return false
+	}
+	deathLimit := int32(legacy.GameModeScoreLimit_40A020(uint16(noxflags.GameModeElimination)))
+	return deathLimit > 0 && int32(playerData.DeathCount) >= deathLimit
+}
+
+// The camera callback precedes the next live player lookup at 004F912A and 004F918D.
+func (s *Server) selectEliminationCameraTargets_4F90F0(observer *server.Object) {
+	for candidate := s.Players.FirstUnit(); candidate != nil; candidate = s.NextPlayerUnit4DA7F0(candidate) {
+		playerData := s.Players.ByID(int(candidate.NetCode))
+		if !candidate.Flags().Has(object.FlagDead) && playerData.StatusFlags&server.PlayerStatusObserver == 0 {
+			togglePlayerCameraTarget_4E6060(observer, candidate)
+		}
+	}
+}
+
 // advancePlayerJump_4F923E advances the jump state at PE32 offset 0x0F923E.
-func (s *Server) advancePlayerJump_4F923E(unit *server.Object, update *server.PlayerUpdateData) bool {
+func (s *Server) advancePlayerJump_4F923E(unit *server.Object) {
 	frameCount, frameDelay := s.PlayerAnimFrames(server.PlayerAnimJump)
-	jumpFrame := (int(s.Frame()) - int(unit.StateFrame)) / (frameDelay + 1)
+	jumpFrame := s.playerActionAnimationFrame_4F8746(unit, frameDelay)
 
 	harpooned := false
-	for _, candidateUnit := range s.Players.ListUnits() {
+	for candidateUnit := s.Players.FirstUnit(); candidateUnit != nil; candidateUnit = s.NextPlayerUnit4DA7F0(candidateUnit) {
 		candidateUpdate := candidateUnit.UpdateDataPlayer()
 		if candidateUpdate.HarpoonTarget == unit {
 			harpooned = true
@@ -318,11 +335,10 @@ func (s *Server) advancePlayerJump_4F923E(unit *server.Object, update *server.Pl
 	if !harpooned {
 		unit.MovementForce = unit.FacingDirection.Vec().Mul(2 * unit.MovementSpeed)
 	}
-	if jumpFrame >= frameCount {
-		// stop hovering after a jump?
+	// GAME.EXE 004F92B7 compares the full quotient as a signed DWORD.
+	if int32(jumpFrame) >= int32(frameCount) {
 		setPlayerState_4FA020(unit, server.PlayerStateWalk)
 		unit.ObjFlags &^= object.FlagAirborne
 		unit.StateFrame = s.Frame()
 	}
-	return frameDelay != 0
 }

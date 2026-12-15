@@ -1,5 +1,11 @@
 package server
 
+import "github.com/opennox/libs/object"
+
+// The low-byte mask at GAME.EXE 004EC65A (PE32 0x0EC65A) selects Quiver
+// and FanChakram, both backed by AmmoUse. WeaponShuriken is the FanChakram bit.
+const respawnAmmoWeaponMask = uint8(object.WeaponQuiver | object.WeaponShuriken)
+
 // RespawnAddHooks4EC5E0 separates the pointer-width-independent GAME.EXE
 // contract from the legacy allocator, object, record, and list storage.
 type RespawnAddHooks4EC5E0[O any, R comparable, A any, U any] struct {
@@ -18,8 +24,9 @@ type RespawnAddHooks4EC5E0[O any, R comparable, A any, U any] struct {
 	LoadClass                      func(O) uint32
 	CopyModifierAttrs              func(R, O)
 	WeaponEquipFlags               func(O) uint32
-	LoadUseData                    func(O) U
-	LoadUseByte                    func(U, uint32) uint8
+	LoadAmmoData                   func(O) U
+	LoadAmmoRemainingCharges       func(U) uint8
+	LoadAmmoCapacityOrReloadCount  func(U) uint8
 	StoreRemainingAmmoCharges      func(R, uint8)
 	StoreAmmoCapacityOrReloadCount func(R, uint8)
 	LoadHead                       func() R
@@ -57,11 +64,11 @@ func RespawnAdd4EC5E0[O any, R comparable, A any, U any](obj O, hooks RespawnAdd
 	}
 	if hooks.LoadClass(obj)&0x01000000 != 0 {
 		flags := hooks.WeaponEquipFlags(obj)
-		if uint8(flags)&0x82 != 0 {
-			useData := hooks.LoadUseData(obj)
-			remainingAmmoCharges := hooks.LoadUseByte(useData, 1)
+		if uint8(flags)&respawnAmmoWeaponMask != 0 {
+			ammo := hooks.LoadAmmoData(obj)
+			remainingAmmoCharges := hooks.LoadAmmoRemainingCharges(ammo)
 			hooks.StoreRemainingAmmoCharges(rec, remainingAmmoCharges)
-			ammoCapacityOrReloadCount := hooks.LoadUseByte(useData, 0)
+			ammoCapacityOrReloadCount := hooks.LoadAmmoCapacityOrReloadCount(ammo)
 			hooks.StoreAmmoCapacityOrReloadCount(rec, ammoCapacityOrReloadCount)
 		}
 	}

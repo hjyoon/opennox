@@ -1,8 +1,6 @@
 package legacy
 
 import (
-	"unsafe"
-
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/types"
 
@@ -10,36 +8,6 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/server"
 )
-
-// Keep the historical local name for the scheduler tests while sharing the
-// canonical fixed-width WandUse/WandCastUse record with WeaponXfer.
-type respawnRechargeData4EC720 = server.WandUseData
-
-// respawnRechargeItem4EC720 is the pointer-width-independent specialization
-// of nox_xxx_rechargeItem_53C520 used by the scheduler. Its return value is
-// retained for differential tests even though sub_4EC720 ignores it.
-func respawnRechargeItem4EC720(obj *server.Object, amount uint32) bool {
-	data := (*respawnRechargeData4EC720)(obj.UseData.Ptr)
-	if data == nil {
-		return false
-	}
-	progress := int32(data.Progress)
-	if progress >= 100 {
-		return false
-	}
-	progress += int32(amount)
-	if progress < 100 {
-		data.Progress = uint32(progress)
-	} else {
-		data.Progress = 100
-	}
-	charge := int32(data.Progress) * int32(data.MaxCharge) / 100
-	if charge == int32(data.Charge) {
-		return false
-	}
-	data.Charge = uint8(charge)
-	return true
-}
 
 type respawnSchedulerRuntime4EC720 struct {
 	LookupTypeByName   func(string) uint32
@@ -70,7 +38,7 @@ func respawnSchedulerStoreCrown4EC720(value uint32) {
 
 func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 	server.RespawnScheduler4EC720(server.RespawnSchedulerHooks4EC720[
-		*server.Object, *respawnRecord4EC5E0, unsafe.Pointer, *server.HealthData,
+		*server.Object, *respawnRecord4EC5E0, *server.AmmoUseData, *server.HealthData,
 	]{
 		LoadCrown:                respawnSchedulerLoadCrown4EC720,
 		LookupTypeByName:         runtime.LookupTypeByName,
@@ -138,11 +106,14 @@ func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 		LoadObjectY: func(obj *server.Object) float32 {
 			return obj.WorldPosition.Y
 		},
-		LoadUseData: func(obj *server.Object) unsafe.Pointer {
-			return obj.UseData.Ptr
+		LoadAmmoData: func(obj *server.Object) *server.AmmoUseData {
+			return obj.UseData.AsAmmo()
 		},
-		StoreUseByte: func(data unsafe.Pointer, index uint32, value uint8) {
-			*(*uint8)(unsafe.Add(data, uintptr(index))) = value
+		StoreAmmoRemainingCharges: func(ammo *server.AmmoUseData, value uint8) {
+			ammo.RemainingCharges = value
+		},
+		StoreAmmoCapacityOrReloadCount: func(ammo *server.AmmoUseData, value uint8) {
+			ammo.CapacityOrReloadCount = value
 		},
 		LoadHealthData: func(obj *server.Object) *server.HealthData {
 			return obj.HealthData
@@ -172,7 +143,7 @@ func respawnSchedulerNative4EC720(runtime respawnSchedulerRuntime4EC720) {
 			runtime.MoveTo(obj, types.Pointf{X: rec.X, Y: rec.Y})
 		},
 		Recharge: func(obj *server.Object, amount uint32) {
-			respawnRechargeItem4EC720(obj, amount)
+			server.ObeliskRechargeItem53C520(obj, int32(amount))
 		},
 		WeaponEquipFlags: runtime.WeaponEquipFlags,
 		SetHP:            runtime.SetHP,

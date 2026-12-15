@@ -34,13 +34,12 @@ func TestNoxXxxRespawnAdd4EC5E0NativeRecord(t *testing.T) {
 	defer freeModifier()
 	attrs, freeAttrs := alloc.NewHigh(server.ModifierInitData{})
 	defer freeAttrs()
-	useData, freeUseData := alloc.NewHigh([2]uint8{})
+	useData, freeUseData := alloc.NewHigh([3]uint8{})
 	defer freeUseData()
+	*useData = [3]uint8{0x34, 0x56, 1}
 
 	attrs.Modifiers[0] = modifier
 	attrs.TrailingWord = 0x89abcdef
-	useData[0] = 0x34
-	useData[1] = 0x56
 	obj.TypeInd = 0xfedc
 	obj.ObjClass = 0x01001000
 	obj.WorldPosition.X = math.Float32frombits(0x7fa54321)

@@ -15,22 +15,22 @@ import (
 )
 
 func TestRespawnRechargeItem4EC720FixedPayload(t *testing.T) {
-	if got := unsafe.Sizeof(respawnRechargeData4EC720{}); got != 116 {
+	if got := unsafe.Sizeof(server.WandUseData{}); got != 116 {
 		t.Fatalf("payload size = %d, want 116", got)
 	}
-	if got := unsafe.Offsetof(respawnRechargeData4EC720{}.Charge); got != 108 {
+	if got := unsafe.Offsetof(server.WandUseData{}.Charge); got != 108 {
 		t.Fatalf("charge offset = %d, want 108", got)
 	}
-	if got := unsafe.Offsetof(respawnRechargeData4EC720{}.MaxCharge); got != 109 {
+	if got := unsafe.Offsetof(server.WandUseData{}.MaxCharge); got != 109 {
 		t.Fatalf("max charge offset = %d, want 109", got)
 	}
-	if got := unsafe.Offsetof(respawnRechargeData4EC720{}.Progress); got != 112 {
+	if got := unsafe.Offsetof(server.WandUseData{}.Progress); got != 112 {
 		t.Fatalf("progress offset = %d, want 112", got)
 	}
 
 	tests := []struct {
 		name         string
-		data         *respawnRechargeData4EC720
+		data         *server.WandUseData
 		amount       uint32
 		wantChanged  bool
 		wantProgress uint32
@@ -39,14 +39,14 @@ func TestRespawnRechargeItem4EC720FixedPayload(t *testing.T) {
 		{name: "nil-use-data", data: nil, amount: 100},
 		{
 			name:         "already-full",
-			data:         &respawnRechargeData4EC720{Progress: 100, Charge: 3, MaxCharge: 9},
+			data:         &server.WandUseData{Progress: 100, Charge: 3, MaxCharge: 9},
 			amount:       100,
 			wantProgress: 100,
 			wantCharge:   3,
 		},
 		{
 			name:         "partial-progress-and-charge-change",
-			data:         &respawnRechargeData4EC720{Progress: 10, MaxCharge: 9},
+			data:         &server.WandUseData{Progress: 10, MaxCharge: 9},
 			amount:       20,
 			wantChanged:  true,
 			wantProgress: 30,
@@ -54,14 +54,14 @@ func TestRespawnRechargeItem4EC720FixedPayload(t *testing.T) {
 		},
 		{
 			name:         "progress-changes-with-same-charge",
-			data:         &respawnRechargeData4EC720{Progress: 20, Charge: 2, MaxCharge: 10},
+			data:         &server.WandUseData{Progress: 20, Charge: 2, MaxCharge: 10},
 			amount:       5,
 			wantProgress: 25,
 			wantCharge:   2,
 		},
 		{
 			name:         "caps-at-one-hundred",
-			data:         &respawnRechargeData4EC720{Progress: 95, Charge: 6, MaxCharge: 7},
+			data:         &server.WandUseData{Progress: 95, Charge: 6, MaxCharge: 7},
 			amount:       10,
 			wantChanged:  true,
 			wantProgress: 100,
@@ -69,7 +69,7 @@ func TestRespawnRechargeItem4EC720FixedPayload(t *testing.T) {
 		},
 		{
 			name:         "signed-negative-progress",
-			data:         &respawnRechargeData4EC720{Progress: 0xffffffff, MaxCharge: 10},
+			data:         &server.WandUseData{Progress: 0xffffffff, MaxCharge: 10},
 			amount:       100,
 			wantChanged:  true,
 			wantProgress: 99,
@@ -82,7 +82,7 @@ func TestRespawnRechargeItem4EC720FixedPayload(t *testing.T) {
 			if tc.data != nil {
 				obj.UseData.Ptr = unsafe.Pointer(tc.data)
 			}
-			changed := respawnRechargeItem4EC720(obj, tc.amount)
+			changed := server.ObeliskRechargeItem53C520(obj, int32(tc.amount))
 			if changed != tc.wantChanged {
 				t.Fatalf("changed = %v, want %v", changed, tc.wantChanged)
 			}
@@ -117,8 +117,9 @@ func TestRespawnSchedulerNative4EC720DueRecord(t *testing.T) {
 		defer freeOld()
 		newObj, freeNew := alloc.NewHigh(server.Object{})
 		defer freeNew()
-		useData, freeUseData := alloc.NewHigh([2]uint8{})
+		useData, freeUseData := alloc.NewHigh([3]uint8{})
 		defer freeUseData()
+		useData[2] = 1
 
 		rec.TypeInd = 7
 		rec.Object = oldObj
@@ -220,6 +221,9 @@ func TestRespawnSchedulerNative4EC720DueRecord(t *testing.T) {
 		if useData[1] != rec.RemainingAmmoCharges || useData[0] != rec.AmmoCapacityOrReloadCount {
 			t.Fatalf("new charges = (%#x, %#x), want (%#x, %#x)", useData[1], useData[0], rec.RemainingAmmoCharges, rec.AmmoCapacityOrReloadCount)
 		}
+		if useData[2] != 1 {
+			t.Fatalf("respawn changed InfiniteAmmo to %d", useData[2])
+		}
 	})
 }
 
@@ -229,7 +233,7 @@ func TestRespawnSchedulerNative4EC720RestoresMovedWand(t *testing.T) {
 		defer freeRec()
 		obj, freeObj := alloc.NewHigh(server.Object{})
 		defer freeObj()
-		data, freeData := alloc.NewHigh(respawnRechargeData4EC720{})
+		data, freeData := alloc.NewHigh(server.WandUseData{})
 		defer freeData()
 		health, freeHealth := alloc.NewHigh(server.HealthData{})
 		defer freeHealth()

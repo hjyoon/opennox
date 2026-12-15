@@ -20,7 +20,7 @@ func storeItemRespawnRegistration_4EC5E0(value uint32) {
 // native list representation consumed by the adjacent legacy routines.
 func Nox_xxx_respawnAdd_4EC5E0(obj *server.Object) {
 	server.RespawnAdd4EC5E0(obj, server.RespawnAddHooks4EC5E0[
-		*server.Object, *respawnRecord4EC5E0, unsafe.Pointer, unsafe.Pointer,
+		*server.Object, *respawnRecord4EC5E0, unsafe.Pointer, *server.AmmoUseData,
 	]{
 		LoadRegistrationEnabled: loadItemRespawnRegistration_4EC5E0,
 		LoadAllocator:           respawnAllocatorLoad4ECA60,
@@ -65,11 +65,14 @@ func Nox_xxx_respawnAdd_4EC5E0(obj *server.Object) {
 			rec.Attrs.TrailingWord = src.TrailingWord
 		},
 		WeaponEquipFlags: objectNPCWeaponEquipFlags,
-		LoadUseData: func(obj *server.Object) unsafe.Pointer {
-			return obj.UseData.Ptr
+		LoadAmmoData: func(obj *server.Object) *server.AmmoUseData {
+			return obj.UseData.AsAmmo()
 		},
-		LoadUseByte: func(data unsafe.Pointer, index uint32) uint8 {
-			return *(*uint8)(unsafe.Add(data, uintptr(index)))
+		LoadAmmoRemainingCharges: func(ammo *server.AmmoUseData) uint8 {
+			return ammo.RemainingCharges
+		},
+		LoadAmmoCapacityOrReloadCount: func(ammo *server.AmmoUseData) uint8 {
+			return ammo.CapacityOrReloadCount
 		},
 		StoreRemainingAmmoCharges: func(rec *respawnRecord4EC5E0, value uint8) {
 			rec.RemainingAmmoCharges = value

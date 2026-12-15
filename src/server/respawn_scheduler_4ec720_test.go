@@ -439,12 +439,15 @@ func TestRespawnRestoreMovedObject4EC720LiveObjectOrder(t *testing.T) {
 			events = append(events, "load-charge1")
 			return 11
 		},
-		LoadUseData: func(obj int) int {
+		LoadAmmoData: func(obj int) int {
 			events = append(events, fmt.Sprintf("load-use:%d", obj))
 			return 500 + obj
 		},
-		StoreUseByte: func(use int, index uint32, value uint8) {
-			events = append(events, fmt.Sprintf("store-use:%d:%d:%d", use, index, value))
+		StoreAmmoRemainingCharges: func(use int, value uint8) {
+			events = append(events, fmt.Sprintf("store-use:%d:1:%d", use, value))
+		},
+		StoreAmmoCapacityOrReloadCount: func(use int, value uint8) {
+			events = append(events, fmt.Sprintf("store-use:%d:0:%d", use, value))
 		},
 		LoadAmmoCapacityOrReloadCount: func(int) uint8 {
 			events = append(events, "load-charge0")
@@ -554,14 +557,17 @@ func TestRespawnScheduler4EC720DuePathOrderAndLiveNext(t *testing.T) {
 			events = append(events, fmt.Sprintf("weapon-flags:%d", obj))
 			return 0x82
 		},
-		LoadUseData: func(obj int) int {
+		LoadAmmoData: func(obj int) int {
 			events = append(events, fmt.Sprintf("load-use:%d", obj))
 			return 90
 		},
 		LoadRemainingAmmoCharges:      func(int) uint8 { events = append(events, "load-charge1"); return 12 },
 		LoadAmmoCapacityOrReloadCount: func(int) uint8 { events = append(events, "load-charge0"); return 11 },
-		StoreUseByte: func(use int, index uint32, value uint8) {
-			events = append(events, fmt.Sprintf("store-use:%d:%d:%d", use, index, value))
+		StoreAmmoRemainingCharges: func(use int, value uint8) {
+			events = append(events, fmt.Sprintf("store-use:%d:1:%d", use, value))
+		},
+		StoreAmmoCapacityOrReloadCount: func(use int, value uint8) {
+			events = append(events, fmt.Sprintf("store-use:%d:0:%d", use, value))
 		},
 		AudioOnObject: func(code uint32, obj int) {
 			events = append(events, fmt.Sprintf("audio-object:%d:%d", code, obj))

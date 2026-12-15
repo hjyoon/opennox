@@ -5,55 +5,56 @@ package server
 // The numerous narrow hooks are intentional: callbacks in the original code
 // can mutate live object and record fields between adjacent reads.
 type RespawnSchedulerHooks4EC720[O comparable, R comparable, U any, H comparable] struct {
-	LoadCrown                     func() uint32
-	LookupTypeByName              func(string) uint32
-	StoreCrown                    func(uint32)
-	GameFlagsCheck                func(uint32) uint32
-	LoadHead                      func() R
-	StoreRegistrationEnabled      func(uint32)
-	LoadPending                   func(R) uint32
-	StorePending                  func(R, uint32)
-	LoadRespawnAt                 func(R) uint32
-	StoreRespawnAt                func(R, uint32)
-	LoadObject                    func(R) O
-	StoreObject                   func(R, O)
-	LoadNext                      func(R) R
-	LoadRecordTypeInd             func(R) uint32
-	LoadRecordX                   func(R) float32
-	LoadRecordY                   func(R) float32
-	LoadDirection                 func(R) uint16
-	LoadRemainingAmmoCharges      func(R) uint8
-	LoadAmmoCapacityOrReloadCount func(R) uint8
-	LoadObjectTypeInd             func(O) uint16
-	LoadClass                     func(O) uint32
-	LoadFlags                     func(O) uint32
-	LoadInvHolder                 func(O) O
-	LoadLifetimeStartFrame        func(O) uint32
-	LoadObjectX                   func(O) float32
-	LoadObjectY                   func(O) float32
-	LoadUseData                   func(O) U
-	StoreUseByte                  func(U, uint32, uint8)
-	LoadHealthData                func(O) H
-	LoadHealthMax                 func(H) uint16
-	UnitDefAllowed                func(uint32) bool
-	NewObjectByTypeInd            func(uint32) O
-	SpecialModeCheck              func(uint32) uint32
-	LoadFPS                       func() uint32
-	LoadFrame                     func() uint32
-	PointFXAtObject               func(uint32, O)
-	PointFXAtRecord               func(uint32, R)
-	AudioAtObjectPosition         func(uint32, O)
-	AudioAtRecordPosition         func(uint32, R)
-	AudioOnObject                 func(uint32, O)
-	MoveToRecord                  func(O, R)
-	Recharge                      func(O, uint32)
-	WeaponEquipFlags              func(O) uint32
-	SetHP                         func(O, uint16)
-	CreateAt                      func(O, O, float32, float32)
-	StoreDirection1               func(O, uint16)
-	StoreDirection2               func(O, uint16)
-	CopyModifierAttrs             func(O, R)
-	DelayedDelete                 func(O)
+	LoadCrown                      func() uint32
+	LookupTypeByName               func(string) uint32
+	StoreCrown                     func(uint32)
+	GameFlagsCheck                 func(uint32) uint32
+	LoadHead                       func() R
+	StoreRegistrationEnabled       func(uint32)
+	LoadPending                    func(R) uint32
+	StorePending                   func(R, uint32)
+	LoadRespawnAt                  func(R) uint32
+	StoreRespawnAt                 func(R, uint32)
+	LoadObject                     func(R) O
+	StoreObject                    func(R, O)
+	LoadNext                       func(R) R
+	LoadRecordTypeInd              func(R) uint32
+	LoadRecordX                    func(R) float32
+	LoadRecordY                    func(R) float32
+	LoadDirection                  func(R) uint16
+	LoadRemainingAmmoCharges       func(R) uint8
+	LoadAmmoCapacityOrReloadCount  func(R) uint8
+	LoadObjectTypeInd              func(O) uint16
+	LoadClass                      func(O) uint32
+	LoadFlags                      func(O) uint32
+	LoadInvHolder                  func(O) O
+	LoadLifetimeStartFrame         func(O) uint32
+	LoadObjectX                    func(O) float32
+	LoadObjectY                    func(O) float32
+	LoadAmmoData                   func(O) U
+	StoreAmmoRemainingCharges      func(U, uint8)
+	StoreAmmoCapacityOrReloadCount func(U, uint8)
+	LoadHealthData                 func(O) H
+	LoadHealthMax                  func(H) uint16
+	UnitDefAllowed                 func(uint32) bool
+	NewObjectByTypeInd             func(uint32) O
+	SpecialModeCheck               func(uint32) uint32
+	LoadFPS                        func() uint32
+	LoadFrame                      func() uint32
+	PointFXAtObject                func(uint32, O)
+	PointFXAtRecord                func(uint32, R)
+	AudioAtObjectPosition          func(uint32, O)
+	AudioAtRecordPosition          func(uint32, R)
+	AudioOnObject                  func(uint32, O)
+	MoveToRecord                   func(O, R)
+	Recharge                       func(O, uint32)
+	WeaponEquipFlags               func(O) uint32
+	SetHP                          func(O, uint16)
+	CreateAt                       func(O, O, float32, float32)
+	StoreDirection1                func(O, uint16)
+	StoreDirection2                func(O, uint16)
+	CopyModifierAttrs              func(O, R)
+	DelayedDelete                  func(O)
 }
 
 func respawnSchedule4EC720[O comparable, R comparable, U any, H comparable](
@@ -63,6 +64,16 @@ func respawnSchedule4EC720[O comparable, R comparable, U any, H comparable](
 	fps := hooks.LoadFPS()
 	frame := hooks.LoadFrame()
 	hooks.StoreRespawnAt(rec, frame+30*fps)
+}
+
+// Both GAME.EXE 004EC87A and 004EC9C1 (PE32 0x0EC87A and 0x0EC9C1)
+// restore the remaining charge first, then reload and apply the capacity.
+func restoreRespawnAmmo[O comparable, R comparable, U any, H comparable](
+	rec R, ammo U, remaining uint8, hooks RespawnSchedulerHooks4EC720[O, R, U, H],
+) {
+	hooks.StoreAmmoRemainingCharges(ammo, remaining)
+	capacity := hooks.LoadAmmoCapacityOrReloadCount(rec)
+	hooks.StoreAmmoCapacityOrReloadCount(ammo, capacity)
 }
 
 func respawnRestoreMovedObject4EC720[O comparable, R comparable, U any, H comparable](
@@ -101,13 +112,11 @@ func respawnRestoreMovedObject4EC720[O comparable, R comparable, U any, H compar
 	if class&0x00001000 != 0 {
 		hooks.Recharge(obj, 100)
 	} else if class&0x01000000 != 0 {
-		if uint8(hooks.WeaponEquipFlags(obj))&0x82 != 0 {
+		if uint8(hooks.WeaponEquipFlags(obj))&respawnAmmoWeaponMask != 0 {
 			obj = hooks.LoadObject(rec)
 			remainingAmmoCharges := hooks.LoadRemainingAmmoCharges(rec)
-			useData := hooks.LoadUseData(obj)
-			hooks.StoreUseByte(useData, 1, remainingAmmoCharges)
-			ammoCapacityOrReloadCount := hooks.LoadAmmoCapacityOrReloadCount(rec)
-			hooks.StoreUseByte(useData, 0, ammoCapacityOrReloadCount)
+			ammo := hooks.LoadAmmoData(obj)
+			restoreRespawnAmmo(rec, ammo, remainingAmmoCharges, hooks)
 		}
 	}
 
@@ -241,12 +250,10 @@ func RespawnScheduler4EC720[O comparable, R comparable, U any, H comparable](
 						hooks.CopyModifierAttrs(newObj, rec)
 					}
 					if hooks.LoadClass(newObj)&0x01000000 != 0 {
-						if uint8(hooks.WeaponEquipFlags(newObj))&0x82 != 0 {
-							useData := hooks.LoadUseData(newObj)
+						if uint8(hooks.WeaponEquipFlags(newObj))&respawnAmmoWeaponMask != 0 {
+							ammo := hooks.LoadAmmoData(newObj)
 							remainingAmmoCharges := hooks.LoadRemainingAmmoCharges(rec)
-							hooks.StoreUseByte(useData, 1, remainingAmmoCharges)
-							ammoCapacityOrReloadCount := hooks.LoadAmmoCapacityOrReloadCount(rec)
-							hooks.StoreUseByte(useData, 0, ammoCapacityOrReloadCount)
+							restoreRespawnAmmo(rec, ammo, remainingAmmoCharges, hooks)
 						}
 					}
 					hooks.AudioOnObject(283, newObj)

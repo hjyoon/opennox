@@ -143,16 +143,23 @@ func TestRespawnAdd4EC5E0OrderAndLiveReloads(t *testing.T) {
 			useData = "live-use"
 			return 0x80000082
 		},
-		LoadUseData: func(*respawnAddObject4EC5E0) string {
+		LoadAmmoData: func(*respawnAddObject4EC5E0) string {
 			events = append(events, "load-use-data:"+useData)
 			return useData
 		},
-		LoadUseByte: func(gotUse string, index uint32) uint8 {
-			events = append(events, "load-use-byte")
+		LoadAmmoRemainingCharges: func(gotUse string) uint8 {
+			events = append(events, "load-charge-1")
 			if gotUse != "live-use" {
 				t.Fatalf("use data = %q, want live-use", gotUse)
 			}
-			return map[uint32]uint8{0: 0x10, 1: 0x11}[index]
+			return 0x11
+		},
+		LoadAmmoCapacityOrReloadCount: func(gotUse string) uint8 {
+			events = append(events, "load-charge-0")
+			if gotUse != "live-use" {
+				t.Fatalf("use data = %q, want live-use", gotUse)
+			}
+			return 0x10
 		},
 		StoreRemainingAmmoCharges: func(gotRec int, value uint8) {
 			events = append(events, "store-charge-1")
@@ -205,7 +212,7 @@ func TestRespawnAdd4EC5E0OrderAndLiveReloads(t *testing.T) {
 		"load-type:object", "store-object", "store-type",
 		"load-x", "store-x", "load-y", "store-y", "load-direction", "store-direction",
 		"load-class", "copy-attrs", "load-class", "weapon-flags",
-		"load-use-data:live-use", "load-use-byte", "store-charge-1", "load-use-byte", "store-charge-0",
+		"load-use-data:live-use", "load-charge-1", "store-charge-1", "load-charge-0", "store-charge-0",
 		"store-prev", "load-head", "store-next", "load-head", "store-prev", "store-head",
 	}
 	if !reflect.DeepEqual(events, want) {

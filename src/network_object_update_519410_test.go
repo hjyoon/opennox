@@ -566,6 +566,46 @@ func TestPlayerMapTracksObjectNative519410CircularList(t *testing.T) {
 	}
 }
 
+func TestOrdinaryObjectDispatchTracksByOriginalPlayerSlot_4173F8(t *testing.T) {
+	s := &Server{Server: server.New(nil, nil, strMan)}
+	t.Cleanup(s.Server.Close)
+	s.NetList.Init()
+	t.Cleanup(s.NetList.Free)
+	if s.Walls.Init() == 0 {
+		t.Fatal("initialize empty wall grid")
+	}
+	t.Cleanup(s.Walls.Free)
+
+	const recipientIndex = 3
+	const recipientBit = 1 << recipientIndex
+	unit := &server.Object{
+		ObjClass:        object.ClassSimple,
+		TypeInd:         37,
+		NetCode:         0x2345,
+		PendingSyncMask: recipientBit,
+		WorldPosition:   types.Ptf(80, 80),
+	}
+	track := &server.MinimapItem{Object: unit}
+	track.Next = track
+	s.Players.ByIndRaw(recipientIndex).MinimapTrackHead = track
+	// 004173F8 reads the list from the indexed slot. The update record
+	// supplies a separate player record for the ray's camera position.
+	viewPlayer := &server.Player{PlayerInd: recipientIndex, ViewCenterPos: types.Ptf(-1000, 64)}
+	update := &server.PlayerUpdateData{Player: viewPlayer}
+	recipient := &server.Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
+
+	if !s.sendWorldObjectToPlayer_519410(recipient, unit) {
+		t.Fatal("indexed minimap target was omitted from the ordinary send queue")
+	}
+	want := []byte{47, 0x45, 0x23, 37, 0, 80, 0, 80, 0}
+	if got := s.NetList.CopyPacketsB(recipientIndex); !reflect.DeepEqual(got, want) {
+		t.Fatalf("simple object packet = % x, want % x", got, want)
+	}
+	if unit.KnownPlayerMask != recipientBit || unit.PendingSyncMask != 0 {
+		t.Fatalf("seen/pending masks = %#x/%#x", unit.KnownPlayerMask, unit.PendingSyncMask)
+	}
+}
+
 func TestNetTrackedObjectRefreshDueNative519710(t *testing.T) {
 	if netTrackedObjectRefreshDueNative519710(100, 80, 0) {
 		t.Fatal("zero tracked objects requested a refresh")

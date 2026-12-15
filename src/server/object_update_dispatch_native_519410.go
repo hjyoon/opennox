@@ -53,28 +53,10 @@ func ObjectDispatchNative519410(recipient, worldObject *Object, runtime ObjectDi
 		runtime.HasOwner(worldObject, recipient) == 0 && runtime.HasGameFlag(uint32(noxflags.GameModeCoopTeam)) == 0 {
 		return 0, false
 	}
-	// 005194D6 reloads Player from the cached update. 005194DC through
-	// 00519502 copy the four ray coordinates before the minimap and ray calls.
-	recipientPlayer := recipientUpdate.Player
-	sightEndpoints := [4]uint32{
-		math.Float32bits(recipientPlayer.ViewCenterPos.X), math.Float32bits(recipientPlayer.ViewCenterPos.Y),
-		math.Float32bits(worldObject.WorldPosition.X), math.Float32bits(worldObject.WorldPosition.Y),
-	}
-	// EAX retains the class word or the last visibility result at 00519575.
-	visibilityWord := uint32(worldObject.ObjClass)
-	canSeeObject := object.Class(visibilityWord).HasAny(ObjectMapSyncClasses)
-	if !canSeeObject {
-		visibilityWord = runtime.MinimapTracks(recipientIndex, worldObject)
-		canSeeObject = visibilityWord != 0
-		if !canSeeObject {
-			const sightTraceFlags = MapTraceIncludeDoors | MapTraceIgnoreWindows | MapTraceSightBlockingWallsOnly
-			visibilityWord = runtime.TraceSightRay(sightEndpoints, 0, 0, int32(sightTraceFlags))
-			canSeeObject = visibilityWord != 0
-		}
-	}
-	if !canSeeObject {
+	visibilityWord := objectVisibilityWord_5194D6(recipientUpdate, recipientIndex, worldObject, runtime)
+	if visibilityWord == 0 {
 		if worldObject.KnownPlayerMask&recipientBit == 0 {
-			return byte(visibilityWord), false
+			return 0, false
 		}
 		if worldObject.ObjClass.HasAny(object.MaskUnits) {
 			runtime.SendOutOfSight(recipientIndex, worldObject)
@@ -92,22 +74,7 @@ func ObjectDispatchNative519410(recipient, worldObject *Object, runtime ObjectDi
 	} else if reportFlags := worldObject.RecipientSyncFlags[recipientIndex]; reportFlags&ObjectSyncBaselineMask != 0 {
 		worldObject.RecipientSyncFlags[recipientIndex] = reportFlags | (reportFlags&ObjectSyncBaselineMask)<<ObjectSyncPendingShift
 	}
-	var sendResult uint32
-	class := worldObject.ObjClass
-	switch {
-	case class.Has(object.ClassImmobile):
-		sendResult = runtime.SendImmobileState(recipient, recipientIndex, worldObject)
-	case class.Has(object.ClassComplex) && class.Has(object.ClassMonster):
-		sendResult = runtime.SendComplexMonster(recipientIndex, worldObject, 1)
-	case class.Has(object.ClassComplex) && class.Has(object.ClassPlayer):
-		sendResult = runtime.SendPlayer(recipient, worldObject, 1, 1)
-	case class.Has(object.ClassComplex):
-		sendResult = runtime.SendPhantom(recipientIndex, worldObject)
-	case class.Has(object.ClassSimple):
-		sendResult = runtime.SendSimple(recipientIndex, worldObject)
-	default:
-		worldObject.PendingSyncMask = 0
-	}
+	sendResult := sendVisibleObjectState_5195A5(recipient, recipientIndex, worldObject, runtime)
 	resultByte = byte(runtime.SendSpecialReports(recipient, worldObject))
 	if sendResult != 0 {
 		worldObject.PendingSyncMask &^= recipientBit
@@ -115,4 +82,43 @@ func ObjectDispatchNative519410(recipient, worldObject *Object, runtime ObjectDi
 		resultByte = byte(worldObject.KnownPlayerMask)
 	}
 	return resultByte, sendResult != 0
+}
+
+// GAME.EXE 005194D6 reloads the recipient from the cached update and saves
+// the ray endpoints before the minimap lookup. PE32 file offset 0x1194D6.
+func objectVisibilityWord_5194D6(recipientUpdate *PlayerUpdateData, recipientIndex int32, worldObject *Object, runtime ObjectDispatchNativeRuntime519410) uint32 {
+	recipient := recipientUpdate.Player
+	sightEndpoints := [4]uint32{
+		math.Float32bits(recipient.ViewCenterPos.X), math.Float32bits(recipient.ViewCenterPos.Y),
+		math.Float32bits(worldObject.WorldPosition.X), math.Float32bits(worldObject.WorldPosition.Y),
+	}
+	class := worldObject.ObjClass
+	if class.HasAny(ObjectMapSyncClasses) {
+		return uint32(class)
+	}
+	if tracked := runtime.MinimapTracks(recipientIndex, worldObject); tracked != 0 {
+		return tracked
+	}
+	const sightTraceFlags = MapTraceIncludeDoors | MapTraceIgnoreWindows | MapTraceSightBlockingWallsOnly
+	return runtime.TraceSightRay(sightEndpoints, 0, 0, int32(sightTraceFlags))
+}
+
+// GAME.EXE 005195A5 chooses the sender from the current class word.
+// PE32 file offset 0x1195A5.
+func sendVisibleObjectState_5195A5(recipient *Object, recipientIndex int32, worldObject *Object, runtime ObjectDispatchNativeRuntime519410) uint32 {
+	class := worldObject.ObjClass
+	switch {
+	case class.Has(object.ClassImmobile):
+		return runtime.SendImmobileState(recipient, recipientIndex, worldObject)
+	case class.Has(object.ClassComplex) && class.Has(object.ClassMonster):
+		return runtime.SendComplexMonster(recipientIndex, worldObject, 1)
+	case class.Has(object.ClassComplex) && class.Has(object.ClassPlayer):
+		return runtime.SendPlayer(recipient, worldObject, 1, 1)
+	case class.Has(object.ClassComplex):
+		return runtime.SendPhantom(recipientIndex, worldObject)
+	case class.Has(object.ClassSimple):
+		return runtime.SendSimple(recipientIndex, worldObject)
+	}
+	worldObject.PendingSyncMask = 0
+	return 0
 }

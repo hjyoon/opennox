@@ -496,12 +496,6 @@ func (s *Server) sendWorldObjectToPlayer_519410(recipientUnit, worldObject *serv
 		}
 		return 0
 	}
-	runtime.MinimapTracks = func(_ int32, worldObject *server.Object) uint32 {
-		if playerMapTracksObjectNative519410(recipientPlayer, worldObject) {
-			return 1
-		}
-		return 0
-	}
 	_, sent := server.ObjectDispatchNative519410(recipientUnit, worldObject, runtime)
 	return sent
 }

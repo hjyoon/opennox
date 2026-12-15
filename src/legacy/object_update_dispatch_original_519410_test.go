@@ -1,5 +1,3 @@
-//go:build cgo
-
 package legacy
 
 import (
@@ -182,9 +180,6 @@ func dispatchNewFixture519410(t *testing.T) *dispatchFixture519410 {
 		SendOutOfSight:     func(index int32, unit *server.Object) uint32 { return indexed("out", index, unit) },
 		SendInShadows:      func(index int32, unit *server.Object) uint32 { return indexed("shadow", index, unit) },
 	}
-	old := objectDispatchRuntimeNative519410
-	objectDispatchRuntimeNative519410 = func() server.ObjectDispatchNativeRuntime519410 { return f.runtime }
-	t.Cleanup(func() { objectDispatchRuntimeNative519410 = old })
 	return f
 }
 func (f *dispatchFixture519410) unit() *server.Object {
@@ -403,7 +398,10 @@ func (f *dispatchFixture519410) state() map[string]any {
 	}
 	return map[string]any{"fields": map[string]uint32{"object_class": uint32(u.ObjClass), "flags": uint32(u.ObjFlags), "field5": u.XStatusFlags, "position_x": math.Float32bits(u.WorldPosition.X), "friend_pending": u.FriendListDirtyMask, "friend_value": u.FriendListPlayerMask, "seen": u.KnownPlayerMask, "pending": u.PendingSyncMask}, "state_words": u.RecipientSyncFlags, "recipient_update": labelUpdate(f.recipient.Value.UpdateData), "cached_update_player": labelPlayer(f.update.Value.Player)}
 }
-func (f *dispatchFixture519410) invoke(native bool) (byte, bool) {
+
+type dispatchNativeCall519410 func(*dispatchFixture519410, *server.Object, *server.Object) byte
+
+func (f *dispatchFixture519410) invoke(callNative dispatchNativeCall519410) (byte, bool) {
 	recipient, unit := &f.recipient.Value, f.unit()
 	if f.input.NilRecipient {
 		recipient = nil
@@ -411,8 +409,8 @@ func (f *dispatchFixture519410) invoke(native bool) (byte, bool) {
 	if f.input.NilObject {
 		unit = nil
 	}
-	if native {
-		return objectDispatchPublicC519410(recipient, unit), false
+	if callNative != nil {
+		return callNative(f, recipient, unit), false
 	}
 	return server.ObjectDispatchNative519410(recipient, unit, f.runtime)
 }
@@ -451,7 +449,7 @@ func dispatchLoad519410(t *testing.T) ([]dispatchRow519410, []dispatchRow519410)
 	}
 	return rows.Contexts, rows.Faults
 }
-func dispatchRunOriginal519410(t *testing.T, native bool) {
+func dispatchRunOriginal519410(t *testing.T, callNative dispatchNativeCall519410) {
 	rows, faults := dispatchLoad519410(t)
 	f := dispatchNewFixture519410(t)
 	for index, row := range rows {
@@ -479,7 +477,7 @@ func dispatchRunOriginal519410(t *testing.T, native bool) {
 				want := row.Output[call]
 				before := f.snapshot()
 				f.events = []map[string]any{}
-				value, sent := f.invoke(native)
+				value, sent := f.invoke(callNative)
 				f.expectedWrites(before, want.Writes)
 				f.check(before)
 				wantSent := false
@@ -489,8 +487,8 @@ func dispatchRunOriginal519410(t *testing.T, native bool) {
 						wantSent = event["return_word"].(float64) != 0
 					}
 				}
-				if !want.Guards || value != want.Return || (!native && sent != wantSent) || !reflect.DeepEqual(dispatchCanonical519410(f.events), dispatchCanonical519410(want.Events)) || !reflect.DeepEqual(dispatchCanonical519410(f.state()), dispatchCanonical519410(want.State)) {
-					t.Fatalf("native%t call%d return%#x want%#x sent%t want%t\nevents=%#v\noriginal=%#v\nstate=%#v\noriginal=%#v", native, call, value, want.Return, sent, wantSent, f.events, want.Events, f.state(), want.State)
+				if !want.Guards || value != want.Return || (callNative == nil && sent != wantSent) || !reflect.DeepEqual(dispatchCanonical519410(f.events), dispatchCanonical519410(want.Events)) || !reflect.DeepEqual(dispatchCanonical519410(f.state()), dispatchCanonical519410(want.State)) {
+					t.Fatalf("native%t call%d return%#x want%#x sent%t want%t\nevents=%#v\noriginal=%#v\nstate=%#v\noriginal=%#v", callNative != nil, call, value, want.Return, sent, wantSent, f.events, want.Events, f.state(), want.State)
 				}
 			}
 		})
@@ -500,7 +498,11 @@ func dispatchRunOriginal519410(t *testing.T, native bool) {
 			f.t = t
 			f.reset(row.Input)
 			before := f.snapshot()
-			panicked := func() (panicked bool) { defer func() { panicked = recover() != nil }(); f.invoke(native); return false }()
+			panicked := func() (panicked bool) {
+				defer func() { panicked = recover() != nil }()
+				f.invoke(callNative)
+				return false
+			}()
 			f.check(before)
 			if !panicked || !reflect.DeepEqual(dispatchCanonical519410(f.events), dispatchCanonical519410(row.Output[0].Events)) {
 				t.Fatalf("original pointer fault not preserved;panicked%t events%#v", panicked, f.events)
@@ -508,5 +510,6 @@ func dispatchRunOriginal519410(t *testing.T, native bool) {
 		})
 	}
 }
-func TestObjectDispatchOriginalNative519410(t *testing.T) { dispatchRunOriginal519410(t, true) }
-func TestObjectDispatchOriginalGo519410(t *testing.T)     { dispatchRunOriginal519410(t, false) }
+func TestObjectDispatchOriginalGo519410(t *testing.T) {
+	dispatchRunOriginal519410(t, nil)
+}

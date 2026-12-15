@@ -27,7 +27,9 @@ func (s *Server) ObjectDispatchRuntimeNative519410() server.ObjectDispatchNative
 		HasOwner:    func(worldObject, recipient *server.Object) uint32 { return boolWord(worldObject.HasOwner(recipient)) },
 		HasGameFlag: func(gameFlag uint32) uint32 { return boolWord(noxflags.HasGame(noxflags.GameFlag(gameFlag))) },
 		MinimapTracks: func(recipientIndex int32, worldObject *server.Object) uint32 {
-			return boolWord(s.Players.ByIndRaw(ntype.PlayerInd(recipientIndex)).MinimapTracks(worldObject))
+			// GAME.EXE 004173F8 reads the tracked-object list from the indexed slot.
+			recipient := s.Players.ByIndRaw(ntype.PlayerInd(recipientIndex))
+			return boolWord(playerMapTracksObjectNative519410(recipient, worldObject))
 		},
 		TraceSightRay: func(endpoints [4]uint32, _, _ int32, traceFlags int32) uint32 {
 			viewCenter := types.Pointf{X: math.Float32frombits(endpoints[0]), Y: math.Float32frombits(endpoints[1])}

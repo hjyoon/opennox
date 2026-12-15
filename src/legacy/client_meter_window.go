@@ -35,6 +35,9 @@ const (
 	panelManaTube
 	floatingHealthTube
 	floatingManaTube
+	equippedWeaponTube
+	weaponChargesTube
+	weaponChargeLabel
 )
 
 type clientMeterCallbacks struct {
@@ -172,9 +175,9 @@ func initClientMeterColors() {
 	health, mana := &clientTubeMeters[panelHealthTube], &clientTubeMeters[panelManaTube]
 	health.color, health.shadow = red, darkRed
 	mana.color, mana.shadow = meterRGB(0, 0, 255), meterRGB(0, 0, 100)
-	for i := 4; i <= 6; i++ {
+	for i := equippedWeaponTube; i <= weaponChargeLabel; i++ {
 		level := int32(255)
-		if i == 4 {
+		if i == equippedWeaponTube {
 			level = 240
 		}
 		meter := &clientTubeMeters[i]

@@ -129,7 +129,7 @@ func sub_467870(column, row C.int) *C.char {
 
 //export sub_4678D0
 func sub_4678D0() *C.nox_drawable {
-	return (*C.nox_drawable)(inventoryEquippedDurability().C())
+	return (*C.nox_drawable)(inventoryEquippedDurability_4678D0().C())
 }
 
 //export sub_467930

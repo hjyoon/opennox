@@ -59,7 +59,7 @@ func nox_client_guiHealthManaState(index C.int, state *C.nox_client_gui_health_m
 
 //export sub_4710B0
 func sub_4710B0() C.int {
-	return C.int(equippedWeaponMeterTooltip())
+	return C.int(equippedWeaponMeterTooltip_4710B0())
 }
 
 //export sub_471160

@@ -43,7 +43,7 @@ func InventoryDrawWeapon(alternate bool) bool {
 		win := inventoryWindowOwner.weapon
 		return win != nil && drawInventoryAlternateWeapon(win) != 0
 	}
-	win := clientTubeMeters[4].win
+	win := clientTubeMeters[equippedWeaponTube].win
 	return win != nil && drawInventoryCurrentWeapon(win) != 0
 }
 

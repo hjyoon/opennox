@@ -15,7 +15,7 @@ func meterWindowPosition(win *C.nox_window) (C.int, C.int) {
 
 //export sub_470F40_draw
 func sub_470F40_draw(win *C.nox_window, _ *C.nox_window_data) C.int {
-	return C.int(drawEquippedWeaponMeter(asWindow(win), nil))
+	return C.int(drawEquippedWeaponMeter_470F40(asWindow(win), nil))
 }
 
 //export sub_471250

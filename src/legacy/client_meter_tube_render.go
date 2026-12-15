@@ -113,10 +113,10 @@ func handleClientBottleEvent(win *gui.Window, event int) int {
 	}
 }
 
-// GAME.EXE 00471C7F and 00471DED (PE32 0x071C7F, 0x071DED) divide signed
-// DWORDs after multiplying by the height. The callers handle zero maximums.
-func (meter *clientTubeRecord) fillHeight(height int32) int32 {
-	scaledCurrent := height * int32(meter.current)
+// GAME.EXE 00470FB8, 00471C7F and 00471DED divide signed DWORDs after
+// scaling. The callers handle zero maximums.
+func (meter *clientTubeRecord) scaledFill(scale int32) int32 {
+	scaledCurrent := scale * int32(meter.current)
 	maximum := int32(meter.maximum)
 	if scaledCurrent == math.MinInt32 && maximum == -1 {
 		// This malformed meter drew empty before the signed divide was restored.
@@ -140,7 +140,7 @@ func drawClientFloatingMeter(win *gui.Window, _ *gui.WindowData) int {
 	}
 	var fill int32
 	if meter.maximum != 0 {
-		fill = meter.fillHeight(48)
+		fill = meter.scaledFill(48)
 	}
 	setMeterColor(clientRenderColors.black)
 	drawMeterRect(int32(x), int32(y), 2, 48)
@@ -257,7 +257,7 @@ func drawClientTube(win *gui.Window, _ *gui.WindowData) int {
 		renderer.DrawRectFilledAlpha(int(left), int(top), 15, 125)
 		return 1
 	}
-	level := meter.fillHeight(125)
+	level := meter.scaledFill(125)
 	surface := top + 125 - level
 	renderer.DrawRectFilledAlpha(int(left), int(top), 15, int(125-level))
 	setMeterColor(meter.color)

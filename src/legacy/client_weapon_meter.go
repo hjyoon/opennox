@@ -7,6 +7,7 @@ import (
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
+	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
@@ -17,27 +18,36 @@ import (
 var weaponMeterEventC, weaponMeterDrawC, weaponMeterTooltipC unsafe.Pointer
 var weaponChargeDrawC, weaponChargeNumberDrawC unsafe.Pointer
 
+const (
+	weaponMeterFullTurn                     = 256
+	equippedWeaponTooltipOffset_6DEF14      = 0x6DEF14 - 0x5D4594
+	quiverTooltipTypeOffset_6DFFF8          = 0x6DFFF8 - 0x5D4594
+	criticalWeaponDurabilityOffset_5839D8   = 0x5839D8 - 0x581450
+	criticalWeaponWarningColorOffset_85B7A8 = 0x85B7A8 - 0x85B3FC
+)
+
 func initEquippedWeaponMeter(parent *gui.Window, x, y, width, height int32) {
 	procedures := clientMeterCallbacks{weaponMeterEventC, weaponMeterDrawC}
-	win := createMeterWindow(parent, 0x408, x, y, width, height, 4, procedures, equippedWeaponMeterEvent, drawEquippedWeaponMeter, "")
-	storeGUIWindowReference(&clientTubeMeters[4].win, win)
+	win := createMeterWindow(parent, gui.StatusEnabled|gui.StatusNoFocus, x, y, width, height, equippedWeaponTube,
+		procedures, equippedWeaponMeterEvent, drawEquippedWeaponMeter_470F40, "")
+	storeGUIWindowReference(&clientTubeMeters[equippedWeaponTube].win, win)
 	if win == nil {
 		return
 	}
 	if weaponMeterTooltipC != nil {
 		win.SetTooltipFunc(weaponMeterTooltipC)
 	} else {
-		win.SetTooltip(func(*gui.Window, *gui.WindowData, uintptr) { equippedWeaponMeterTooltip() })
+		win.SetTooltip(func(*gui.Window, *gui.WindowData, uintptr) { equippedWeaponMeterTooltip_4710B0() })
 	}
 }
 
 func initWeaponCharges(parent *gui.Window, x, y, width, height int32) bool {
-	charges := createMeterWindow(parent, 1032, x, y, width, height, 5,
+	charges := createMeterWindow(parent, gui.StatusEnabled|gui.StatusNoFocus, x, y, width, height, weaponChargesTube,
 		clientMeterCallbacks{draw: weaponChargeDrawC}, nil, drawWeaponCharges_471250, "ToolTipCharges")
-	storeGUIWindowReference(&clientTubeMeters[5].win, charges)
-	number := createMeterWindow(parent, 1032, x-17, y-15, 15, 15, 6,
+	storeGUIWindowReference(&clientTubeMeters[weaponChargesTube].win, charges)
+	number := createMeterWindow(parent, gui.StatusEnabled|gui.StatusNoFocus, x-17, y-15, 15, 15, weaponChargeLabel,
 		clientMeterCallbacks{draw: weaponChargeNumberDrawC}, nil, drawWeaponChargeNumber, "ToolTipCharges")
-	storeGUIWindowReference(&clientTubeMeters[6].win, number)
+	storeGUIWindowReference(&clientTubeMeters[weaponChargeLabel].win, number)
 	return charges != nil
 }
 
@@ -57,16 +67,16 @@ func handleEquippedWeaponMeter(event int) int32 {
 	}
 }
 
-func equippedWeaponMeterTooltip() int32 {
+func equippedWeaponMeterTooltip_4710B0() int32 {
 	current := inventoryEquippedWeaponDrawable()
 	if current == nil {
 		SetCursorTooltipUTF16_4776B0(loadLocalizedString("ToolTipCurWeapon", clientMeterSource))
 		return 1
 	}
-	text := memmap.PtrUint16(0x5D4594, 1091968)
+	text := memmap.PtrUint16(0x5D4594, equippedWeaponTooltipOffset_6DEF14)
 	copyLegacyWide(text, inventoryAskInfoWide(current))
-	if current.ObjSubClass&0xc != 0 {
-		quiverType := memmap.PtrUint32(0x5D4594, 1096292)
+	if current.ObjSubClass.AsWeapon().HasAny(object.WeaponBow | object.WeaponCrossbow) {
+		quiverType := memmap.PtrUint32(0x5D4594, quiverTooltipTypeOffset_6DFFF8)
 		if *quiverType == 0 {
 			*quiverType = uint32(GetServer().S().Types.IndByID("Quiver"))
 		}
@@ -79,7 +89,7 @@ func equippedWeaponMeterTooltip() int32 {
 	return 1
 }
 
-func inventoryEquippedDurability() *client.Drawable {
+func inventoryEquippedDurability_4678D0() *client.Drawable {
 	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return nil
@@ -92,35 +102,40 @@ func inventoryEquippedDurability() *client.Drawable {
 	return nil
 }
 
-func drawEquippedWeaponMeter(win *gui.Window, _ *gui.WindowData) int {
+func drawEquippedWeaponMeter_470F40(win *gui.Window, _ *gui.WindowData) int {
 	meter := &clientTubeMeters[uintptr(win.WidgetData)]
 	pos, size := win.GlobalPos(), win.Size()
 	x, y, w, h := int32(pos.X), int32(pos.Y), int32(size.X), int32(size.Y)
+	hasCapacity := meter.maximum != 0
+	var angle int32
+	if hasCapacity {
+		// 00470FB4 scales the DWORD by 256 before the signed divide at 00470FB8.
+		angle = meter.scaledFill(weaponMeterFullTurn)
+	}
 	meter.shadow = meter.color
-	if meter.maximum == 0 {
+	if !hasCapacity {
 		return drawInventoryCurrentWeapon(win)
 	}
-	progress := int32((meter.current << 8) / meter.maximum)
-	dial := true
-	if progress >= 256 {
-		dial = false
-		progress = 1
-		if weapon := inventoryEquippedDurability(); weapon != nil {
+	drawSector := true
+	if angle >= weaponMeterFullTurn {
+		drawSector = false
+		angle = 1
+		if weapon := inventoryEquippedDurability_4678D0(); weapon != nil {
 			current, maximum := float64(weapon.ItemDurability), float64(weapon.ItemMaxDurability)
-			if current < maximum*memmap.Float64(0x581450, 9608) {
-				meter.shadow = memmap.Uint32(0x85B3FC, 940)
-				dial = true
+			if current < maximum*memmap.Float64(0x581450, criticalWeaponDurabilityOffset_5839D8) {
+				meter.shadow = memmap.Uint32(0x85B3FC, criticalWeaponWarningColorOffset_85B7A8)
+				drawSector = true
 			} else if current < maximum*math.Float64frombits(uint64(legacyWords.doubleHalfBits_583998)) {
 				meter.shadow = clientRenderColors.yellow
-				dial = true
+				drawSector = true
 			}
 		}
 	}
-	if dial {
+	if drawSector {
 		render := GetClient().R2()
 		render.Data().SetAlphaEnabled(true)
 		render.Data().SetAlpha(0x40)
-		render.DrawCircleSegment(int(x+w/2), int(y+h/2), int(w/2), int(progress), noxcolor.RGBA5551(meter.shadow))
+		render.DrawCircleSegment(int(x+w/2), int(y+h/2), int(w/2), int(angle), noxcolor.RGBA5551(meter.shadow))
 		render.Data().SetAlphaEnabled(false)
 	}
 	return drawInventoryCurrentWeapon(win)

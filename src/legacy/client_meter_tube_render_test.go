@@ -12,10 +12,12 @@ import (
 
 type clientMeterWindowTestClient struct {
 	Client
-	front *client.Client
+	front  *client.Client
+	render Render2
 }
 
 func (c clientMeterWindowTestClient) Cli() *client.Client { return c.front }
+func (c clientMeterWindowTestClient) R2() Render2         { return c.render }
 
 func TestClientMeterWindowKeepsPE32WidgetIndex(t *testing.T) {
 	windows := gui.NewHigh(nil)
@@ -75,7 +77,7 @@ func TestClientTubeSignedFillHeight(t *testing.T) {
 		{-1 << 31, -1, 0, 0},
 	} {
 		meter := clientTubeRecord{current: uint32(tc.current), maximum: uint32(tc.maximum)}
-		if bar, tube := meter.fillHeight(48), meter.fillHeight(125); bar != tc.bar || tube != tc.tube {
+		if bar, tube := meter.scaledFill(48), meter.scaledFill(125); bar != tc.bar || tube != tc.tube {
 			t.Errorf("current=%d maximum=%d: bar, tube = %d, %d, want %d, %d",
 				tc.current, tc.maximum, bar, tube, tc.bar, tc.tube)
 		}
@@ -84,7 +86,7 @@ func TestClientTubeSignedFillHeight(t *testing.T) {
 
 func TestFloatingMeterKeepsEmptyFillOnDivisionOverflow(t *testing.T) {
 	meter := clientTubeRecord{current: 1 << 27, maximum: ^uint32(0)}
-	if got := meter.fillHeight(48); got != 0 {
+	if got := meter.scaledFill(48); got != 0 {
 		t.Errorf("floating meter fill = %d, want an empty meter after overflow", got)
 	}
 }

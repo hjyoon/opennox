@@ -467,56 +467,68 @@ func pollQuestShutdownSaves_4DCE00() {
 }
 
 func xferDataCallback(conn server.XferConn, data netxfer.Data) {
-	ind := conn.Conn.Player()
-	handleReceivedTransfer_40AF90(ind, data)
+	handleReceivedTransfer_40AF90(conn.Conn.Player(), data)
 }
 
-func handleReceivedTransfer_40AF90(ind ntype.PlayerInd, data netxfer.Data) {
+// handleReceivedTransfer_40AF90 dispatches completed transfers at GAME.EXE
+// 0040AF90 (PE32 0x00AF90). OpenNox also accepts its own extended transfers.
+func handleReceivedTransfer_40AF90(playerIndex ntype.PlayerInd, data netxfer.Data) {
 	s := noxServer
-	if s.NetXferHandle(ind, data) {
+	if s.NetXferHandle(playerIndex, data) {
 		return
 	}
 	switch data.Action {
 	case server.NetXferMOTD:
 		legacy.StoreIncomingTransferBuffer_446520(legacy.ClientMOTDTransferSlot, data.Data)
 	case server.NetXferSavedata:
-		path := clientCurSave().Path()
-		saveReceivedCharacter_41C8F0(path, data.Data)
-		if noxflags.HasGame(noxflags.GameModeQuest) {
-			if questQuitSaveRequested_4460B0() {
-				requestShutdown_446140()
-			} else {
-				netSendGauntlet()
-			}
-		} else if quitWaitActive_446030() && serverQuitAcksReceived_446090() {
-			nox_game_exit_xxx2()
-			clearQuitStartFrame_446060()
-		}
+		receiveCharacterSaveOnClient_40AFD3(data.Data)
 	case server.NetXferSaveServer:
-		path := datapath.Save("_temp_.dat")
-		if writeReceivedPlayerSave_41CD70(path, data.Data) {
-			if s.questModeSelected_4D6F50() && ind == server.HostPlayerIndex {
-				setPendingQuestHostSavePath_4DCEE0(path)
-			} else {
-				res := legacy.LoadServerPlayerSave_41A2E0(path, ind)
-				if noxflags.HasGame(noxflags.GameModeQuest) {
-					if res != 0 {
-						if pl := s.Players.ByInd(ind); pl != nil {
-							if u := pl.PlayerUnit; u != nil {
-								ud := u.UpdateDataPlayer()
-								ud.QuestSavePending = 0
-							}
-						}
-					} else {
-						s.PlayerDisconnectByInd(ind, 4)
-					}
-				}
-				ifs.Remove(path)
-			}
-		} else if noxflags.HasGame(noxflags.GameModeQuest) && ind != server.HostPlayerIndex {
-			s.PlayerDisconnectByInd(ind, 4)
+		s.receiveCharacterSaveOnServer_40B052(playerIndex, data.Data)
+	}
+}
+
+// GAME.EXE 0040AFE8 (PE32 0x00AFE8) starts the save completion handshake
+// after the write attempt, including when the local write failed.
+func receiveCharacterSaveOnClient_40AFD3(data []byte) {
+	saveReceivedCharacter_41C8F0(clientCurSave().Path(), data)
+	if noxflags.HasGame(noxflags.GameModeQuest) {
+		if questQuitSaveRequested_4460B0() {
+			requestShutdown_446140()
+		} else {
+			netSendGauntlet()
+		}
+	} else if quitWaitActive_446030() && serverQuitAcksReceived_446090() {
+		nox_game_exit_xxx2()
+		clearQuitStartFrame_446060()
+	}
+}
+
+// GAME.EXE 0040B052–0040B146 (PE32 0x00B052–0x00B146) stages the
+// save. A selected Quest host keeps the file until the ready check at 004DCF20.
+func (s *Server) receiveCharacterSaveOnServer_40B052(playerIndex ntype.PlayerInd, data []byte) {
+	path := datapath.Save("_temp_.dat")
+	if !writeReceivedPlayerSave_41CD70(path, data) {
+		if noxflags.HasGame(noxflags.GameModeQuest) && playerIndex != server.HostPlayerIndex {
+			s.PlayerDisconnectByInd(playerIndex, server.PlayerDisconnectKicked)
+		}
+		return
+	}
+	if s.questModeSelected_4D6F50() && playerIndex == server.HostPlayerIndex {
+		setPendingQuestHostSavePath_4DCEE0(path)
+		return
+	}
+
+	loaded := legacy.LoadServerPlayerSave_41A2E0(path, playerIndex)
+	// The original reads the live Quest flag after the restore call.
+	if noxflags.HasGame(noxflags.GameModeQuest) {
+		if loaded == 0 {
+			s.PlayerDisconnectByInd(playerIndex, server.PlayerDisconnectKicked)
+		} else if player := s.Players.ByInd(playerIndex); player != nil && player.PlayerUnit != nil {
+			// GAME.EXE 0040B12A writes the DWORD at PE32 update offset 0x228.
+			player.PlayerUnit.UpdateDataPlayer().QuestSavePending = 0
 		}
 	}
+	ifs.Remove(path)
 }
 
 func writeReceivedPlayerSave_41CD70(path string, data []byte) bool {

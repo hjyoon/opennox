@@ -208,7 +208,6 @@ func triggerGlyph_537C10(glyph, explicitTarget *server.Object) {
 			}
 		}
 	}
-	castArg := &glyphData.SpellArg
 	if explicitTarget != nil {
 		glyphData.SpellArg.Obj = explicitTarget
 	} else {
@@ -226,20 +225,17 @@ func triggerGlyph_537C10(glyph, explicitTarget *server.Object) {
 		})
 	}
 
-	for i := 0; i < int(glyphData.SpellsCnt); i++ {
-		spellID := spell.ID(glyphData.Spells[i])
-		if (!s.Spells.HasFlags(spellID, things.SpellFlagUnk1) || explicitTarget != nil) && s.SpellPrecheck4FD0E0(owner, spellID) == 0 {
-			if owner.Class().Has(object.ClassPlayer) {
-				level := int(s.Server.SpellPower4FE7B0(spellID, owner))
-				s.Nox_xxx_spellAccept4FD400(spellID, owner, owner, glyph, castArg, level)
-			} else {
-				s.Nox_xxx_spellAccept4FD400(spellID, owner, owner, glyph, castArg, 2)
-			}
-		}
-	}
+	castStoredGlyphSpells_537CDC(glyph, owner, glyphData, explicitTarget != nil, glyphSpellCallbacks{
+		hasFlags: s.Spells.HasFlags,
+		precheck: s.SpellPrecheck4FD0E0,
+		power:    s.Server.SpellPower4FE7B0,
+		cast:     s.Nox_xxx_spellAccept4FD400,
+	})
+	// GAME.EXE 00537D5B–00537DA8 (PE32 0x137D5B–0x137DA8) passes the live
+	// position to each effect and reads it again for the chain rectangle.
+	s.SendPointFX_522FF0(netmsg.MSG_FX_BLUE_SPARKS, glyph.Pos())
+	s.Audio.EventPos(sound.SoundGlyphDetonate, glyph.Pos(), 0, 0)
 	pos := glyph.Pos()
-	s.SendPointFX_522FF0(netmsg.MSG_FX_BLUE_SPARKS, pos)
-	s.Audio.EventPos(sound.SoundGlyphDetonate, pos, 0, 0)
 	const dist = 100
 	rect := types.RectFromPointsf(pos.Sub(types.Ptf(dist, dist)), pos.Add(types.Ptf(dist, dist)))
 	s.Map.EachObjInRect(rect, func(it *server.Object) bool {
@@ -253,6 +249,31 @@ func triggerGlyph_537C10(glyph, explicitTarget *server.Object) {
 		}
 		return true
 	})
+}
+
+type glyphSpellCallbacks struct {
+	hasFlags func(spell.ID, things.SpellFlags) bool
+	precheck func(*server.Object, spell.ID) int32
+	power    func(spell.ID, *server.Object) int32
+	cast     func(spell.ID, *server.Object, *server.Object, *server.Object, *server.SpellAcceptArg, int) bool
+}
+
+// GAME.EXE 00537CDC–00537D59 (PE32 0x137CDC–0x137D59) reloads the
+// low byte of the count after each slot and the spell ID between callbacks.
+func castStoredGlyphSpells_537CDC(glyph, owner *server.Object, data *server.GlyphInitData, hasExplicitTarget bool, callbacks glyphSpellCallbacks) {
+	for i := 0; i < int(uint8(data.SpellsCnt)); i++ {
+		if callbacks.hasFlags(spell.ID(data.Spells[i]), things.SpellFlagUnk1) && !hasExplicitTarget {
+			continue
+		}
+		if callbacks.precheck(owner, spell.ID(data.Spells[i])) != 0 {
+			continue
+		}
+		level := 2
+		if owner.Class().Has(object.ClassPlayer) {
+			level = int(callbacks.power(spell.ID(data.Spells[i]), owner))
+		}
+		callbacks.cast(spell.ID(data.Spells[i]), owner, owner, glyph, &data.SpellArg, level)
+	}
 }
 
 type trapSearchArg = targetSearchArg4E6EA0[*server.Object]
@@ -283,29 +304,29 @@ func expireSpellProjectile_4E71F0(projectile *server.Object) {
 	spellProjectileExpireObject4E71F0(projectile, findNearestSpellTarget_4E6EA0, s.Nox_xxx_spellAccept4FD400, s.DelayedDelete)
 }
 
-func nox_bomberDead_54A150(u *server.Object) int {
+func handleBomberDeath_54A150(bomber *server.Object) int {
 	s := noxServer
-	ud := u.UpdateDataMonster()
-	s.SendPointFX_522FF0(netmsg.MSG_FX_EXPLOSION, u.Pos())
-	s.Audio.EventObj(sound.SoundBomberDie, u, 0, 0)
+	update := bomber.UpdateDataMonster()
+	s.SendPointFX_522FF0(netmsg.MSG_FX_EXPLOSION, bomber.Pos())
+	s.Audio.EventObj(sound.SoundBomberDie, bomber, 0, 0)
 
-	if it := u.FirstItem(); it != nil {
-		// TODO: this assumes inventory of exactly 1 item, which is a trap
-		//       instead, should scan for all traps, check the type of it, etc
-		idata := it.InitDataGlyph()
-		owner := it.ObjOwner
-		legacy.DetachInventoryItem_4ED0C0(u, it)
-		s.ObjSetOwner(owner, it)
-		idata.SpellArg.Obj = nil
-		idata.SpellArg.Pos = u.Pos()
-		it.WorldPosition = u.WorldPosition
-		it.NextPosition = u.NextPosition
-		it.FacingDirection = u.FacingDirection
-		it.NextFacingDirection = u.FacingDirection
-		triggerGlyph_537C10(it, ud.BombCollideTarget)
-	} else {
-		s.Nox_xxx_mapDamageUnitsAround(u.Pos(), 50.0, 30.0, 10, object.DamageExplosion, u, nil, wallDamageEnabled_5B8198)
-		legacy.Nox_xxx_mapPushUnitsAround_52E040(u.Pos(), 50.0, 30.0, 30.0, u, 0, 0)
+	// GAME.EXE 0054A17F (PE32 0x14A17F) reads the head item after the effects.
+	glyph := bomber.FirstItem()
+	if glyph == nil {
+		s.Nox_xxx_mapDamageUnitsAround(bomber.Pos(), 50.0, 30.0, 10, object.DamageExplosion, bomber, nil, wallDamageEnabled_5B8198)
+		legacy.Nox_xxx_mapPushUnitsAround_52E040(bomber.Pos(), 50.0, 30.0, 30.0, bomber, 0, 0)
+		return 1
 	}
+	owner := glyph.ObjOwner
+	data := glyph.InitDataGlyph()
+	legacy.DetachInventoryItem_4ED0C0(bomber, glyph)
+	s.ObjSetOwner(owner, glyph)
+	data.SpellArg.Pos = bomber.Pos()
+	data.SpellArg.Obj = nil
+	glyph.NextFacingDirection = bomber.FacingDirection
+	glyph.FacingDirection = bomber.FacingDirection
+	glyph.NextPosition = bomber.NextPosition
+	glyph.WorldPosition = bomber.WorldPosition
+	triggerGlyph_537C10(glyph, update.BombCollideTarget)
 	return 1
 }

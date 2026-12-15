@@ -109,10 +109,9 @@ func mapgenPlaceSuccessCalls503B30(withLoad, withScript bool) []string {
 
 func TestMapgenPlacePipeline503B30PreservesSuccessOrderAndArguments(t *testing.T) {
 	geometry := mapgenPlaceGeometry503B30{
-		bounds:   [4]int32{-12, 34, 567, 890},
-		delta:    [2]int32{111, -222},
-		wallSize: [2]uint32{19, 23},
-		wallSpan: [2]float32{437, 529},
+		bounds:     [4]int32{-12, 34, 567, 890},
+		delta:      [2]int32{111, -222},
+		wallOrigin: stagedMapWallOriginPE32{grid: [2]uint32{19, 23}, world: [2]float32{437, 529}},
 	}
 	for _, tc := range []struct {
 		name          string

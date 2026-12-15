@@ -45,7 +45,7 @@ func mapStageFloorTile(x, y int32, kind byte) *mapStagedFloorTile {
 		entry.prev.next = entry
 	}
 	mapStaging.tileHead = entry
-	*memmap.PtrUint32(0x5D4594, 1599560)++
+	*memmap.PtrUint32(0x5D4594, stagedMapFloorTileCountOffset_75ADDC)++
 	entry.kind = kind
 	// GAME.EXE stores and reloads the rounded Y product before adding 23.
 	tileX := int64(x) * 46

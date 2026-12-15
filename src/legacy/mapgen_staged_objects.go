@@ -3,7 +3,6 @@ package legacy
 import (
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -30,10 +29,8 @@ func positionMapgenStagedObject(object *server.Object, out *mapgenWorldPoint) bo
 	if mapStaging.loadedArchiveIndex != mapArchive.selectedArchiveIndex || int32(mapStaging.loadedArchiveIndex) == -1 || mapStaging.placementFlag == 1 {
 		return false
 	}
-	origin := mapgenWorldPoint{
-		x: float32(memmap.Int32(0x5D4594, 1599508)),
-		y: float32(memmap.Int32(0x5D4594, 1599512)),
-	}
+	corners := stagedMapBounds_75ADA0()
+	origin := mapgenWorldPoint{x: float32(corners[2]), y: float32(corners[3])}
 	var fixedOrigin, fixedPosition mapgenWorldPoint
 	mapgenInvertWorldCoords(&origin, &fixedOrigin)
 	mapgenInvertWorldCoords((*mapgenWorldPoint)(unsafe.Pointer(&object.WorldPosition)), &fixedPosition)

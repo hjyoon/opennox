@@ -693,70 +693,11 @@ func transferServerMapObjectData_504CF0(mapFile *cryptfile.CryptFile, region *nt
 }
 
 func (s *Server) ResetMapStaging_5028E0() {
-	legacy.SetLoadedMapgenArchiveIndex_75AD8C(math.MaxUint32)
-	*memmap.PtrUint32(0x5D4594, 1599572) = math.MaxUint32
-	legacy.SetMapStagingPlacementFlag_75AD88(0)
-	legacy.SetStagedMapObjectHead_75ADC8(nil)
-	*memmap.PtrUint32(0x5D4594, 1599544) = 0
-	legacy.SetStagedMapWallHead_75ADC0(nil)
-	*memmap.PtrUint32(0x5D4594, 1599536) = 0
-	legacy.SetStagedMapFloorTileHead_75ADD8(nil)
-	*memmap.PtrUint32(0x5D4594, 1599560) = 0
-	legacy.SetStagedMapWaypointHead_75ADD0(nil)
-	*memmap.PtrUint32(0x5D4594, 1599552) = 0
-	s.MapGroups.StagedGroups = nil
-	*memmap.PtrUint32(0x5D4594, 1599568) = 0
-	*memmap.PtrUint32(0x5D4594, 1599484) = 0
-	*memmap.PtrUint32(0x5D4594, 1599488) = 0
-	*memmap.PtrUint32(0x5D4594, 1599492) = 0
-	*memmap.PtrUint32(0x5D4594, 1599496) = 0
-	alloc.Memset(memmap.PtrOff(0x5D4594, 1599500), 0, 32)
-	if legacy.GetMapgenArchivePathBuffer_75ADF8() == nil {
-		p, _ := alloc.Malloc(2048)
-		legacy.SetMapgenArchivePathBuffer_75ADF8(p)
-	}
-	if legacy.GetMapgenStagingPathBuffer_75ADFC() == nil {
-		p, _ := alloc.Malloc(2048)
-		legacy.SetMapgenStagingPathBuffer_75ADFC(p)
-	}
+	legacy.ResetMapStaging_5028E0(&s.MapGroups)
 }
 
 func (s *Server) FreeMapStaging_503F40() {
-	{
-		var next unsafe.Pointer
-		for node := legacy.GetStagedMapObjectHead_75ADC8(); node != nil; node = next {
-			next = legacy.MapObjectListNodeNext5048A0(node)
-			if legacy.GetMapStagingPlacementFlag_75AD88() == 0 {
-				s.Objs.FreeObject(legacy.MapObjectListNodeObject5048A0(node))
-			}
-			legacy.FreeMapObjectListNode5048A0(node)
-		}
-		legacy.SetStagedMapObjectHead_75ADC8(nil)
-	}
-
-	freePayloads := legacy.GetMapStagingPlacementFlag_75AD88() == 0
-	legacy.FreeMapgenWaypointList503F40(freePayloads)
-	legacy.FreeMapgenTileList503F40()
-	legacy.FreeMapgenWallList503F40(freePayloads)
-
-	{
-		var next *server.MapGroupRef
-		for it := s.MapGroups.StagedGroups; it != nil; it = next {
-			next = it.Next
-			if legacy.GetMapStagingPlacementFlag_75AD88() == 0 {
-				var next2 *server.MapGroupItem
-				for it2 := it.Group.Items; it2 != nil; it2 = next2 {
-					next2 = it2.NextItem
-					s.MapGroups.AllocItem.FreeObjectFirst(it2)
-				}
-				s.MapGroups.AllocGroup.FreeObjectFirst(it.Group)
-			}
-			alloc.Free(it)
-		}
-	}
-	*memmap.PtrUint32(0x5D4594, 1599568) = 0
-	s.MapGroups.StagedGroups = nil
-	s.ResetMapStaging_5028E0()
+	legacy.FreeMapStaging_503F40(s.Server)
 }
 
 // GAME.EXE VA 0x416500, PE32 file offset 0x016500.

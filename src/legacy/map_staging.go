@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/types"
@@ -11,6 +12,36 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+const (
+	stagedMapWallOriginOffset_75AD90        = 0x75AD90 - 0x5D4594
+	stagedMapBoundsOffset_75ADA0            = 0x75ADA0 - 0x5D4594
+	stagedMapWallResetWordOffset_75ADC4     = 0x75ADC4 - 0x5D4594
+	stagedMapObjectResetWordOffset_75ADCC   = 0x75ADCC - 0x5D4594
+	stagedMapWaypointResetWordOffset_75ADD4 = 0x75ADD4 - 0x5D4594
+	stagedMapFloorTileCountOffset_75ADDC    = 0x75ADDC - 0x5D4594
+	stagedMapGroupResetWordOffset_75ADE4    = 0x75ADE4 - 0x5D4594
+	stagedMapLoadSentinelOffset_75ADE8      = 0x75ADE8 - 0x5D4594
+)
+
+type stagedMapWallOriginPE32 struct {
+	grid  [2]uint32  // 0075AD90 and 0075AD94, copied from the map wall header.
+	world [2]float32 // 0075AD98 and 0075AD9C, converted using the wall grid step.
+}
+
+func stagedMapWallOrigin_75AD90() *stagedMapWallOriginPE32 {
+	return memmap.PtrT[stagedMapWallOriginPE32](0x5D4594, stagedMapWallOriginOffset_75AD90)
+}
+
+// stagedMapBounds_75ADA0 holds the top, left, right and bottom coordinate pairs.
+func stagedMapBounds_75ADA0() *[8]int32 {
+	return memmap.PtrT[[8]int32](0x5D4594, stagedMapBoundsOffset_75ADA0)
+}
+
+func resetStagedMapLoadSentinel_75ADE8() {
+	// GAME.EXE 005028EC and 0050385E both store -1 in this word.
+	*memmap.PtrUint32(0x5D4594, stagedMapLoadSentinelOffset_75ADE8) = math.MaxUint32
+}
 
 type mapStagingState struct {
 	loadedArchiveIndex uint32              // GAME.EXE 0075AD8C. The loaded archive record index, reset at 005028E7.
@@ -41,6 +72,70 @@ type mapStagedWaypoint struct {
 
 // Archive and list pointers are shared with the C ABI on cgo builds.
 var mapStaging, _ = alloc.New(mapStagingState{})
+
+// ResetMapStaging_5028E0 clears the staging slots and lazily creates the two
+// path buffers. GAME.EXE PE32 file offset 0x1028E0.
+func ResetMapStaging_5028E0(groups *server.ServerMapGroups) {
+	mapStaging.loadedArchiveIndex = math.MaxUint32
+	resetStagedMapLoadSentinel_75ADE8()
+	mapStaging.placementFlag = 0
+	mapStaging.objectHead = nil
+	*memmap.PtrUint32(0x5D4594, stagedMapObjectResetWordOffset_75ADCC) = 0
+	mapStaging.wallHead = nil
+	*memmap.PtrUint32(0x5D4594, stagedMapWallResetWordOffset_75ADC4) = 0
+	mapStaging.tileHead = nil
+	*memmap.PtrUint32(0x5D4594, stagedMapFloorTileCountOffset_75ADDC) = 0
+	mapStaging.waypointHead = nil
+	*memmap.PtrUint32(0x5D4594, stagedMapWaypointResetWordOffset_75ADD4) = 0
+	groups.StagedGroups = nil
+	*memmap.PtrUint32(0x5D4594, stagedMapGroupResetWordOffset_75ADE4) = 0
+	*stagedMapWallOrigin_75AD90() = stagedMapWallOriginPE32{}
+	*stagedMapBounds_75ADA0() = [8]int32{}
+	if mapStaging.archivePath == nil {
+		mapStaging.archivePath, _ = alloc.Malloc(mapgenPathBufferSize503140)
+	}
+	if mapStaging.stagingPath == nil {
+		mapStaging.stagingPath, _ = alloc.Malloc(mapgenPathBufferSize503140)
+	}
+}
+
+func mapStagingOwnsPayloads() bool { return mapStaging.placementFlag == 0 }
+
+// FreeMapStaging_503F40 visits each list in the original order. GAME.EXE
+// PE32 file offset 0x103F40. Ownership is read again for each entry.
+func FreeMapStaging_503F40(srv *server.Server) {
+	for node := mapStaging.objectHead; node != nil; {
+		next := node.next
+		if mapStagingOwnsPayloads() {
+			srv.Objs.FreeObject(node.object)
+		}
+		game4SupportFree(unsafe.Pointer(node))
+		node = next
+	}
+	mapStaging.objectHead = nil
+
+	freeMapgenWaypointList_503F73(mapStagingOwnsPayloads)
+	FreeMapgenTileList503F40()
+	freeMapgenWallList_503FE2(mapStagingOwnsPayloads)
+
+	groups := &srv.MapGroups
+	for groupRef := groups.StagedGroups; groupRef != nil; {
+		next := groupRef.Next
+		if mapStagingOwnsPayloads() {
+			for item := groupRef.Group.Items; item != nil; {
+				nextItem := item.NextItem
+				groups.AllocItem.FreeObjectFirst(item)
+				item = nextItem
+			}
+			groups.AllocGroup.FreeObjectFirst(groupRef.Group)
+		}
+		alloc.Free(groupRef)
+		groupRef = next
+	}
+	*memmap.PtrUint32(0x5D4594, stagedMapGroupResetWordOffset_75ADE4) = 0
+	groups.StagedGroups = nil
+	ResetMapStaging_5028E0(groups)
+}
 
 func mapObjectListAdd5048A0(object *server.Object) unsafe.Pointer {
 	node := (*mapStagedObject)(game4SupportAllocate(1, unsafe.Sizeof(mapStagedObject{})))
@@ -130,9 +225,13 @@ func mapStageWaypoint(index int32, pos types.Pointf) *mapStagedWaypoint {
 }
 
 func FreeMapgenWaypointList503F40(freePayloads bool) {
+	freeMapgenWaypointList_503F73(func() bool { return freePayloads })
+}
+
+func freeMapgenWaypointList_503F73(freePayloads func() bool) {
 	for node := mapStaging.waypointHead; node != nil; {
 		next := node.next
-		if freePayloads && node.waypoint != nil {
+		if freePayloads() && node.waypoint != nil {
 			game4SupportFree(unsafe.Pointer(node.waypoint))
 		}
 		game4SupportFree(unsafe.Pointer(node))
@@ -142,10 +241,14 @@ func FreeMapgenWaypointList503F40(freePayloads bool) {
 }
 
 func FreeMapgenWallList503F40(freePayloads bool) {
+	freeMapgenWallList_503FE2(func() bool { return freePayloads })
+}
+
+func freeMapgenWallList_503FE2(freePayloads func() bool) {
 	for node := mapStaging.wallHead; node != nil; {
 		next := node.next
 		if node.wall != nil {
-			if freePayloads && node.wall.WallFlags&wall.FlagSecret != 0 {
+			if freePayloads() && node.wall.WallFlags&wall.FlagSecret != 0 {
 				game4SupportFree(node.wall.ServerAttachment)
 			}
 			game4SupportFree(unsafe.Pointer(node.wall))

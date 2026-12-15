@@ -6,7 +6,6 @@ import (
 	"io"
 	"unsafe"
 
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/binfile"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
@@ -209,9 +208,7 @@ func mapgenLoadCurrent503830() bool {
 		corners[index] = int32(value)
 	}
 	mapgenOrderCorners503830(&corners)
-	for i, value := range corners {
-		*memmap.PtrUint32(0x5D4594, uintptr(1599500+4*i)) = uint32(value)
-	}
+	*stagedMapBounds_75ADA0() = corners
 	bounds := mapgenBounds503830(&corners)
 
 	cf.SetXOR(true)

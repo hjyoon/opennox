@@ -16,10 +16,9 @@ type mapgenPlacePoint503B30 struct {
 }
 
 type mapgenPlaceGeometry503B30 struct {
-	bounds   [4]int32
-	delta    [2]int32
-	wallSize [2]uint32
-	wallSpan [2]float32
+	bounds     [4]int32
+	delta      [2]int32
+	wallOrigin stagedMapWallOriginPE32
 }
 
 type mapgenPlaceDeps503B30 struct {
@@ -106,21 +105,21 @@ func mapgenPlaceRuntimeGeometry503B30(
 	var bounds [4]int32
 	var corners [8]int32
 	buildMapgenPlaceBounds(&mapgenWorldPoint{x: at.x, y: at.y}, &mapgenWorldPoint{x: fixed.x, y: fixed.y}, record, &corners, &bounds)
+	stagedBounds := stagedMapBounds_75ADA0()
 	delta := [2]int32{
-		mapgenPlaceOffset(fixed.x, memmap.Int32(0x5D4594, 1599508)),
-		mapgenPlaceOffset(fixed.y, memmap.Int32(0x5D4594, 1599512)),
+		mapgenPlaceOffset(fixed.x, stagedBounds[2]),
+		mapgenPlaceOffset(fixed.y, stagedBounds[3]),
 	}
-	wallSize := [2]uint32{
-		*memmap.PtrUint32(0x5D4594, 739980),
-		*memmap.PtrUint32(0x5D4594, 739984),
+	wallOrigin := [2]uint32{
+		memmap.Uint32(0x5D4594, mapWallOriginXOffset_689020),
+		memmap.Uint32(0x5D4594, mapWallOriginYOffset_689024),
 	}
 	return mapgenPlaceGeometry503B30{
-		bounds:   bounds,
-		delta:    delta,
-		wallSize: wallSize,
-		wallSpan: [2]float32{
-			mapgenWallSpan(wallSize[0]),
-			mapgenWallSpan(wallSize[1]),
+		bounds: bounds,
+		delta:  delta,
+		wallOrigin: stagedMapWallOriginPE32{
+			grid:  wallOrigin,
+			world: [2]float32{mapgenWallSpan(wallOrigin[0]), mapgenWallSpan(wallOrigin[1])},
 		},
 	}, true
 }
@@ -161,10 +160,7 @@ func mapgenPlaceRuntimeDeps503B30() mapgenPlaceDeps503B30 {
 		},
 		geometry: mapgenPlaceRuntimeGeometry503B30,
 		storeGeometry: func(geometry mapgenPlaceGeometry503B30) {
-			*memmap.PtrUint32(0x5D4594, 1599484) = geometry.wallSize[0]
-			*memmap.PtrUint32(0x5D4594, 1599488) = geometry.wallSize[1]
-			*memmap.PtrFloat32(0x5D4594, 1599492) = geometry.wallSpan[0]
-			*memmap.PtrFloat32(0x5D4594, 1599496) = geometry.wallSpan[1]
+			*stagedMapWallOrigin_75AD90() = geometry.wallOrigin
 		},
 		placeTiles: func(delta [2]int32) bool {
 			return placeMapgenStagedTiles(delta[0], delta[1]) != 0

@@ -52,8 +52,8 @@ func (s *nativeAudioEffectsState) playPanned(id sound.ID, requestedVolume, pan, 
 	priority := int(def.voicePriorityClass) + priorityBonus
 	played := false
 	for _, sample := range samples {
-		if s.playSamplePannedLocked(id, def, sample, requestedVolume, pan, priority, pitch) {
-			s.trackAudioEventVoiceLocked(event)
+		if voice := s.playSamplePannedLocked(id, def, sample, requestedVolume, pan, priority, pitch); voice != 0 {
+			s.trackAudioEventVoiceLocked(event, voice)
 			played = true
 		}
 	}

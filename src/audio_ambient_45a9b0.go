@@ -296,10 +296,11 @@ func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLo
 		return
 	}
 	event := &nativeAudioEffectEvent{id: loop.id, bank: s.bank, volume: gain}
-	if !s.playSamplePannedLocked(loop.id, def, entry.name, loop.volume, loop.pan, int(def.voicePriorityClass), s.playbackPitchLocked(def)) {
+	voice := s.playSamplePannedLocked(loop.id, def, entry.name, loop.volume, loop.pan, int(def.voicePriorityClass), s.playbackPitchLocked(def))
+	if voice == 0 {
 		return
 	}
-	s.trackAudioEventVoiceLocked(event)
+	s.trackAudioEventVoiceLocked(event, voice)
 	index := s.audioEventInsertionLocked(loop.id, def, gain)
 	s.events = append(s.events, nil)
 	copy(s.events[index+1:], s.events[index:])

@@ -21,24 +21,26 @@ func nativeAudioSamplePan(pan int) int {
 	return (127 * (pan*8192/50 + 8192)) >> 14
 }
 
-func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativeSoundDef, sample string, requestedVolume, pan, priority, pitch int) bool {
+// The caller receives the voice that accepted the buffer. GAME.EXE 00452580
+// likewise records the handle returned by 00452810 on the event.
+func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativeSoundDef, sample string, requestedVolume, pan, priority, pitch int) ail.Sample {
 	entry := s.bank.entries[strings.ToLower(sample)]
 	if entry == nil || len(entry.data) == 0 {
 		if audioEffectsDebug {
 			audioEffectsLog.Printf("sound %s references missing sample %q", id, sample)
 		}
-		return false
+		return 0
 	}
 	if entry.formatFlags&sound.BankFormatADPCM == 0 || entry.adpcmBlockSize == 0 {
 		if audioEffectsDebug {
 			audioEffectsLog.Printf("sound %s sample %q is not supported ADPCM", id, sample)
 		}
-		return false
+		return 0
 	}
 
 	voice := s.takeVoiceLocked(priority)
 	if voice == 0 {
-		return false
+		return 0
 	}
 	voice.Init()
 	format := int32(ail.SampleFormatMonoADPCM)
@@ -65,7 +67,7 @@ func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativ
 	voice.SetVolume(volume)
 	ready := voice.BufferReady()
 	if ready < 0 {
-		return false
+		return 0
 	}
 	// Retain the original event gain for live mixing, even after a zero gain.
 	voice.SetUserData(eventVolume)
@@ -73,5 +75,5 @@ func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativ
 	if audioEffectsDebug {
 		audioEffectsLog.Printf("playing %s via %s (%d bytes, %d Hz)", id, entry.name, len(entry.data), rate)
 	}
-	return true
+	return voice
 }

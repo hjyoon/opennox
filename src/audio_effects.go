@@ -513,12 +513,12 @@ func (s *nativeAudioEffectsState) play(id sound.ID, requestedVolume int) bool {
 }
 
 func (s *nativeAudioEffectsState) playSampleLocked(id sound.ID, def *nativeSoundDef, sample string, requestedVolume int) bool {
-	return s.playSamplePannedLocked(id, def, sample, requestedVolume, 0, int(def.voicePriorityClass), s.playbackPitchLocked(def))
+	return s.playSamplePannedLocked(id, def, sample, requestedVolume, 0, int(def.voicePriorityClass), s.playbackPitchLocked(def)) != 0
 }
 
 func (s *nativeAudioEffectsState) takeVoiceLocked(priority int) ail.Sample {
-	// Use a free voice first. GAME.EXE 00452810 otherwise selects the quietest
-	// voice in the lowest priority category, up to the requested category.
+	// Walk the OpenAL pool from the next allocation position. Prefer a free
+	// voice, then the lowest admissible priority and gain.
 	selected := -1
 	lowestPriority, lowestGain := priority, ^uint32(0)
 	for i := 0; i < len(s.voices); i++ {

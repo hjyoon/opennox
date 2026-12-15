@@ -100,9 +100,7 @@ func (s *nativeAudioEffectsState) admitAudioEventLocked(id sound.ID, def *native
 	return true
 }
 
-func (s *nativeAudioEffectsState) trackAudioEventVoiceLocked(event *nativeAudioEffectEvent) {
-	// takeVoiceLocked leaves next immediately after the selected voice.
-	voice := s.voices[(s.next+len(s.voices)-1)%len(s.voices)]
+func (s *nativeAudioEffectsState) trackAudioEventVoiceLocked(event *nativeAudioEffectEvent, voice ail.Sample) {
 	remove := func(voices []ail.Sample) []ail.Sample {
 		kept := voices[:0]
 		for _, old := range voices {

@@ -114,19 +114,6 @@ func finishCharacterSelectionSlideOut_4A50D0() int {
 	return 1
 }
 
-func loadScreenParticlePalette_4313E0() {
-	*memmap.PtrUint32(0x5D4594, 806012) = nox_color_rgb_4344A0(255, 255, 200)
-	*memmap.PtrUint32(0x5D4594, 806004) = nox_color_rgb_4344A0(50, 150, 255)
-	*memmap.PtrUint32(0x5D4594, 806036) = nox_color_rgb_4344A0(200, 255, 255)
-	*memmap.PtrUint32(0x5D4594, 806024) = nox_color_rgb_4344A0(255, 200, 100)
-	*memmap.PtrUint32(0x5D4594, 806040) = nox_color_rgb_4344A0(200, 255, 200)
-	*memmap.PtrUint32(0x5D4594, 806020) = nox_color_rgb_4344A0(255, 255, 0)
-	*memmap.PtrUint32(0x5D4594, 806028) = nox_color_rgb_4344A0(0, 0, 255)
-	*memmap.PtrUint32(0x5D4594, 806016) = nox_color_rgb_4344A0(128, 128, 255)
-	*memmap.PtrUint32(0x5D4594, 806008) = nox_color_rgb_4344A0(255, 128, 64)
-	*memmap.PtrUint32(0x5D4594, 806032) = nox_color_rgb_4344A0(0, 255, 0)
-}
-
 func initScreenParticles_431390() {
 	if legacy.ScreenParticlePool_699230() == nil {
 		legacy.SetScreenParticlePool_699230(alloc.NewClass("ScreenParticles", unsafe.Sizeof(legacy.ScreenParticle{}), 2000).UPtr())
@@ -152,7 +139,7 @@ func resetScreenParticles_431510() {
 	}
 	legacy.SetScreenParticleHead_699234(nil)
 	legacy.SetScreenParticleTail_699238(nil)
-	loadScreenParticlePalette_4313E0()
+	legacy.LoadScreenParticlePalette_4313E0()
 }
 
 func continueOnlineCharacterSelection_43B670() {

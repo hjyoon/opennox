@@ -55,13 +55,48 @@ func SpawnScreenParticle_431540(paletteIndex, x, y, velocityX, velocityY, vertic
 		byte(radiusPixels), byte(resizeInterval), byte(resizeMode), byte(trailSpawnFlags))
 }
 
-// Glow and core palette slots relative to 0x5D4594, indexed by the original color selector.
-var screenParticlePaletteOffsets = [...][2]uintptr{
-	{806016, 806036}, // 00699214, 00699228.
-	{806028, 806004}, // 00699220, 00699208.
-	{806032, 806040}, // 00699224, 0069922C.
-	{806020, 806012}, // 00699218, 00699210.
-	{806008, 806024}, // 0069920C, 0069921C.
+const (
+	screenParticleBlueCoreOffset_699208   = 0x699208 - 0x5D4594
+	screenParticleOrangeGlowOffset_69920C = 0x69920C - 0x5D4594
+	screenParticleYellowCoreOffset_699210 = 0x699210 - 0x5D4594
+	screenParticleVioletGlowOffset_699214 = 0x699214 - 0x5D4594
+	screenParticleYellowGlowOffset_699218 = 0x699218 - 0x5D4594
+	screenParticleOrangeCoreOffset_69921C = 0x69921C - 0x5D4594
+	screenParticleBlueGlowOffset_699220   = 0x699220 - 0x5D4594
+	screenParticleGreenGlowOffset_699224  = 0x699224 - 0x5D4594
+	screenParticleVioletCoreOffset_699228 = 0x699228 - 0x5D4594
+	screenParticleGreenCoreOffset_69922C  = 0x69922C - 0x5D4594
+)
+
+// LoadScreenParticlePalette_4313E0 writes the palette in PE32 store order.
+// GAME.EXE file offset 0x0313E0.
+func LoadScreenParticlePalette_4313E0() {
+	for _, slot := range [...]struct {
+		offset           uintptr
+		red, green, blue byte
+	}{
+		{screenParticleYellowCoreOffset_699210, 255, 255, 200},
+		{screenParticleBlueCoreOffset_699208, 50, 150, 255},
+		{screenParticleVioletCoreOffset_699228, 200, 255, 255},
+		{screenParticleOrangeCoreOffset_69921C, 255, 200, 100},
+		{screenParticleGreenCoreOffset_69922C, 200, 255, 200},
+		{screenParticleYellowGlowOffset_699218, 255, 255, 0},
+		{screenParticleBlueGlowOffset_699220, 0, 0, 255},
+		{screenParticleVioletGlowOffset_699214, 128, 128, 255},
+		{screenParticleOrangeGlowOffset_69920C, 255, 128, 64},
+		{screenParticleGreenGlowOffset_699224, 0, 255, 0},
+	} {
+		*memmap.PtrUint32(0x5D4594, slot.offset) = noxcolor.RGB5551Color(slot.red, slot.green, slot.blue).Color32()
+	}
+}
+
+// The five selectors follow the PE32 jump table at 00431660.
+var screenParticlePaletteOffsets = [...]struct{ glow, core uintptr }{
+	{screenParticleVioletGlowOffset_699214, screenParticleVioletCoreOffset_699228},
+	{screenParticleBlueGlowOffset_699220, screenParticleBlueCoreOffset_699208},
+	{screenParticleGreenGlowOffset_699224, screenParticleGreenCoreOffset_69922C},
+	{screenParticleYellowGlowOffset_699218, screenParticleYellowCoreOffset_699210},
+	{screenParticleOrangeGlowOffset_69920C, screenParticleOrangeCoreOffset_69921C},
 }
 
 func createScreenParticle_431540(paletteIndex, x, y, velocityX, velocityY, verticalAccel int32, radiusPixels, resizeInterval, resizeMode, trailSpawnFlags byte) *ScreenParticle {
@@ -69,6 +104,10 @@ func createScreenParticle_431540(paletteIndex, x, y, velocityX, velocityY, verti
 	if pool == nil || paletteIndex < 0 || int(paletteIndex) >= len(screenParticlePaletteOffsets) {
 		return nil
 	}
+	// GAME.EXE 00431565–004315A3 reads both colors before the call at 004315AA.
+	palette := screenParticlePaletteOffsets[paletteIndex]
+	glowColor := memmap.Uint32(0x5D4594, palette.glow)
+	coreColor := memmap.Uint32(0x5D4594, palette.core)
 	particle := (*ScreenParticle)(pool.NewObject())
 	if particle == nil {
 		particle = screenParticles.tail_699238
@@ -77,10 +116,9 @@ func createScreenParticle_431540(paletteIndex, x, y, velocityX, velocityY, verti
 		}
 		unlinkScreenParticle_4316C0(particle)
 	}
-	palette := screenParticlePaletteOffsets[paletteIndex]
 	particle.PaletteIndex = uint32(paletteIndex)
-	particle.GlowColor = uint32(*memmap.PtrUint32(0x5D4594, palette[0]))
-	particle.CoreColor = uint32(*memmap.PtrUint32(0x5D4594, palette[1]))
+	particle.GlowColor = glowColor
+	particle.CoreColor = coreColor
 	particle.VelocityXFixed, particle.VelocityYFixed = uint32(velocityX)<<16, uint32(velocityY)<<16
 	particle.PositionXFixed, particle.PositionYFixed = uint32(x)<<16, uint32(y)<<16
 	particle.TrailSpawnFlags = particle.TrailSpawnFlags&^0xff | uint32(byte(trailSpawnFlags))

@@ -22,7 +22,7 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 	datapath.SetData(dir)
 	t.Cleanup(func() { datapath.SetData(oldRoot) })
 	p := filepath.Join(dir, "mapcycle.txt")
-	wire := "unchecked.map\r\nGood.map\r\nWrong.map\r\nModeB\r\nMissing.map\r\nOther.map\r\nIncomplete.map"
+	wire := "unchecked.map\r\nGood.map\r\nWrong.map\r\nModeB\r\nMissing.map\r\nOther.map\r\nFinal.map"
 	if err := os.WriteFile(p, []byte(wire), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +56,7 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 		switch name {
 		case "Good":
 			*mapFlags = 0x10
-		case "Wrong", "Other":
+		case "Wrong", "Other", "Final":
 			*mapFlags = 0x40
 		default:
 			return os.ErrNotExist
@@ -68,7 +68,7 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 	if ret := nox_xxx_loadMapCycle_4D0A30(); ret != nil || *enabled != 1 {
 		t.Fatalf("mapcycle returned %p, enable word %d", ret, *enabled)
 	}
-	if !slices.Equal(visits, []string{"Good", "Wrong", "Missing", "Other"}) {
+	if !slices.Equal(visits, []string{"Good", "Wrong", "Missing", "Other", "Final"}) {
 		t.Fatalf("validated map names = %q", visits)
 	}
 	for _, tc := range []struct {
@@ -76,9 +76,9 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 		want []string
 	}{
 		{1, []string{"unchecked.map", "Good.map"}},
-		{2, []string{"Other.map"}},
+		{2, []string{"Other.map", "Final.map"}},
 	} {
-		if count := *mapCycleEntryCount(tc.mode); int(count) != len(tc.want) {
+		if count := mapCycleRotation_74E620().counts[tc.mode]; int(count) != len(tc.want) {
 			t.Fatalf("mode %d count = %d, want %d", tc.mode, count, len(tc.want))
 		}
 		for n, name := range tc.want {
@@ -92,8 +92,8 @@ func TestMapCycleNativePreservesFirstLineAndPerModeChecks(t *testing.T) {
 		t.Fatal(err)
 	}
 	nox_xxx_loadMapCycle_4D0A30()
-	if *enabled != 0 || *mapCycleEntryCount(1) != 0 || *mapCycleEntryCount(2) != 0 {
-		t.Fatalf("missing cycle kept mode %d and counts %d, %d", *enabled, *mapCycleEntryCount(1), *mapCycleEntryCount(2))
+	if rotation := mapCycleRotation_74E620(); *enabled != 0 || rotation.counts[1] != 0 || rotation.counts[2] != 0 {
+		t.Fatalf("missing cycle kept mode %d and counts %d, %d", *enabled, rotation.counts[1], rotation.counts[2])
 	}
 }
 

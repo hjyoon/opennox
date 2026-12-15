@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"bytes"
+	"io"
 	"strings"
 
 	"github.com/opennox/libs/datapath"
@@ -20,10 +21,10 @@ const (
 	mapCycleModes      = 6   // GAME.EXE 004D0A3A clears six mode counts.
 	mapCycleMapLimit   = 25  // GAME.EXE 004D0B7B caps each mode at 25 maps.
 	mapCycleRecordSize = 128 // GAME.EXE 004D0C0E indexes the name slots in bytes.
+	mapCycleLineLimit  = 126 // GAME.EXE 004D0ACD supplies a 127-byte fgets buffer.
 	mapCyclePathSize   = 1024
 
 	mapCycleCountsOffset_74E620  = 0x74E620 - 0x5D4594
-	mapCycleIndicesOffset_74E638 = 0x74E638 - 0x5D4594
 	mapCycleEnabledOffset_74E658 = 0x74E658 - 0x5D4594
 	mapCycleEntriesOffset_749B20 = 0x749B20 - 0x5D4594
 	mapCyclePathOffset_748720    = 0x748720 - 0x5D4594
@@ -46,25 +47,34 @@ func mapCycleSectionMode_4D0C80(line string) int32 {
 	return -1
 }
 
-func mapCycleEntryCount(mode int32) *uint32 {
-	return memmap.PtrUint32(0x5d4594, mapCycleCountsOffset_74E620+4*uintptr(mode))
+type mapCycleRotation struct {
+	counts      [mapCycleModes]int32 // PE32 0074E620 (+0x00).
+	nextIndices [mapCycleModes]int32 // PE32 0074E638 (+0x18).
+}
+
+func mapCycleRotation_74E620() *mapCycleRotation {
+	return memmap.PtrT[mapCycleRotation](0x5D4594, mapCycleCountsOffset_74E620)
+}
+
+func mapCycleSlot_749B20(mode, index int32) *[mapCycleRecordSize]byte {
+	slot := uint32(mode*mapCycleMapLimit + index)
+	offset := mapCycleEntriesOffset_749B20 + mapCycleRecordSize*uintptr(slot)
+	return memmap.PtrT[[mapCycleRecordSize]byte](0x5D4594, offset)
 }
 
 func appendMapCycleEntry(mode int32, name string) {
-	count := mapCycleEntryCount(mode)
-	offset := mapCycleEntriesOffset_749B20 + mapCycleRecordSize*uintptr(uint32(mode)*mapCycleMapLimit+*count)
-	alloc.StrCopyZero(memmap.Slice(0x5d4594, offset)[:mapCycleRecordSize], name)
-	*count = *count + 1
+	count := &mapCycleRotation_74E620().counts[mode]
+	slot := mapCycleSlot_749B20(mode, *count)
+	alloc.StrCopyZero(slot[:], name)
+	*count++
 }
 
 func readMapCycleLine(file *binfile.File) (string, bool) {
-	raw, err := file.ReadString()
-	if err != nil {
+	raw, err := file.ReadStringLimit(mapCycleLineLimit)
+	// GAME.EXE's fgets returns the final chunk when EOF follows its bytes.
+	if err != nil && (err != io.EOF || len(raw) == 0) {
 		return "", false
 	}
-	// The previous fgets copied at most 126 bytes and accepted only lines
-	// completed before EOF. The original trims CR and LF at the first break.
-	raw = raw[:min(len(raw), 126)]
 	if end := bytes.IndexAny(raw, "\x00\r\n"); end >= 0 {
 		raw = raw[:end]
 	}
@@ -72,7 +82,8 @@ func readMapCycleLine(file *binfile.File) (string, bool) {
 }
 
 func LoadMapCycle_4D0A30() {
-	clear(memmap.Slice(0x5d4594, mapCycleCountsOffset_74E620)[:4*mapCycleModes])
+	rotation := mapCycleRotation_74E620()
+	clear(rotation.counts[:])
 	path := memmap.Slice(0x5d4594, mapCyclePathOffset_748720)[:mapCyclePathSize]
 	alloc.StrCopyZero(path, datapath.Data()+"\\mapcycle.txt")
 	input, err := ifs.Open(alloc.GoStringS(path))
@@ -96,7 +107,7 @@ func LoadMapCycle_4D0A30() {
 			mode = next
 			continue
 		}
-		if line == "" || int32(*mapCycleEntryCount(mode)) >= mapCycleMapLimit {
+		if line == "" || rotation.counts[mode] >= mapCycleMapLimit {
 			continue
 		}
 		gameModeFlags := mapCycleModeFlags_4D0C70(mode)
@@ -128,19 +139,20 @@ func setMapCycleEnabled_4D0D90(value int32) int32 {
 }
 
 func ClearMapCycle_4D0DA0() {
-	clear(memmap.Slice(0x5d4594, mapCycleIndicesOffset_74E638)[:4*mapCycleModes])
-	clear(memmap.Slice(0x5d4594, mapCycleCountsOffset_74E620)[:4*mapCycleModes])
+	rotation := mapCycleRotation_74E620()
+	clear(rotation.nextIndices[:])
+	clear(rotation.counts[:])
 }
 
 func setMapCycleIndex_4D0DC0(gameFlags, nextMapIndex int32) int32 {
 	mode := mapCycleModeByFlags_4D0D50(gameFlags)
-	*memmap.PtrUint32(0x5d4594, mapCycleIndicesOffset_74E638+4*uintptr(mode)) = uint32(nextMapIndex)
+	mapCycleRotation_74E620().nextIndices[mode] = nextMapIndex
 	return mode
 }
 
 func mapCycleIndex_4D0DE0(gameFlags int32) int32 {
 	mode := mapCycleModeByFlags_4D0D50(gameFlags)
-	return int32(memmap.Uint32(0x5d4594, mapCycleIndicesOffset_74E638+4*uintptr(mode)))
+	return mapCycleRotation_74E620().nextIndices[mode]
 }
 
 func buildQuestMapPool_4D0E00() int32 {
@@ -189,17 +201,19 @@ func ResetQuestMapHistory_4D0F30() {
 
 func nextMapCycleEntry_4D0CF0() *byte {
 	mode := mapCycleModeByFlags_4D0D50(int32(noxflags.GetGame()))
-	count := *mapCycleEntryCount(mode)
+	rotation := mapCycleRotation_74E620()
+	count := rotation.counts[mode]
 	if count == 0 {
 		return nil
 	}
-	index := memmap.PtrUint32(0x5D4594, mapCycleIndicesOffset_74E638+4*uintptr(mode))
-	if int32(*index) > int32(count) {
+	index := &rotation.nextIndices[mode]
+	// GAME.EXE 004D0D1A accepts equality and 004D0D32 uses signed IDIV.
+	if *index > count {
 		*index = 0
 	}
-	offset := mapCycleEntriesOffset_749B20 + mapCycleRecordSize*uintptr(*index+uint32(mode)*mapCycleMapLimit)
+	selected := *index
 	*index = (*index + 1) % count
-	return (*byte)(memmap.PtrOff(0x5D4594, offset))
+	return &mapCycleSlot_749B20(mode, selected)[0]
 }
 
 func checkMapFile4CFE10(name string) bool {

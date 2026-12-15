@@ -16,7 +16,7 @@ import (
 
 var (
 	createFuncs    = make(map[string]unsafe.Pointer)
-	initFuncs      = make(map[string]objectDefFunc)
+	initFuncs      = make(map[string]objectInitDefinition)
 	initParseFuncs = map[string]ObjectParseFunc{
 		"SkullInit":     objectDirectionInitParse,
 		"DirectionInit": objectDirectionInitParse,
@@ -70,8 +70,8 @@ func init() {
 	RegisterObjectCreateGo("PlayerCreate", unsafe.Pointer(&playerCreateToken_54CA40), playerCreate_54CA40)
 
 	RegisterObjectInit("NoInit", nil, 0)
-	RegisterObjectInit("RewardMarkerInit", nil, unsafe.Sizeof(RewardMarkerInitData{}))
-	RegisterObjectInit("AnkhInit", nil, unsafe.Sizeof(AnkhInitData{}))
+	registerObjectInitRecord[RewardMarkerInitData]("RewardMarkerInit", nil)
+	registerObjectInitRecord[AnkhInitData]("AnkhInit", nil)
 
 	RegisterObjectUpdate("NoUpdate", nil, 0)
 	RegisterObjectUpdateGo("HomingProjectileUpdate", unsafe.Pointer(&homingProjectileUpdateToken_53AC00), homingProjectileUpdate_53AC00, 4)
@@ -137,11 +137,34 @@ func ObjectCreateHandler(name string) (unsafe.Pointer, bool) {
 	return fnc, ok
 }
 
-func RegisterObjectInit(name string, fnc unsafe.Pointer, sz uintptr) {
+// objectInitDefinition describes a named GAME.EXE table row at 005C9AD8.
+// MonsterInit and ShopkeeperInit share 004F0040 and have different data.
+type objectInitDefinition struct {
+	callback unsafe.Pointer
+	record   reflect.Type
+	rawSize  uintptr
+}
+
+func (d objectInitDefinition) dataSize() uintptr {
+	if d.record != nil {
+		return d.record.Size()
+	}
+	return d.rawSize
+}
+
+func registerObjectInitDefinition(name string, def objectInitDefinition) {
 	if _, ok := initFuncs[name]; ok {
 		panic("already registered")
 	}
-	initFuncs[name] = objectDefFunc{Func: fnc, DataSize: sz}
+	initFuncs[name] = def
+}
+
+func RegisterObjectInit(name string, fnc unsafe.Pointer, sz uintptr) {
+	registerObjectInitDefinition(name, objectInitDefinition{callback: fnc, rawSize: sz})
+}
+
+func registerObjectInitRecord[T any](name string, address unsafe.Pointer) {
+	registerObjectInitDefinition(name, objectInitDefinition{callback: address, record: reflect.TypeFor[T]()})
 }
 
 // InitFunc is the native-width counterpart of a thing.bin initialization
@@ -158,10 +181,10 @@ func RegisterObjectInitGo(name string, cfnc unsafe.Pointer, fnc InitFunc, sz uin
 	objInit.Register(cfnc, fnc)
 }
 
-// RegisterObjectInitRecordGo links a thing.bin initializer name to its Go
-// record size. Two names can share the callback and have different records.
+// RegisterObjectInitRecordGo keeps record typing on the thing.bin name.
 func RegisterObjectInitRecordGo[T any](name string, address unsafe.Pointer, fnc InitFunc) {
-	RegisterObjectInitGo(name, address, fnc, reflect.TypeFor[T]().Size())
+	registerObjectInitRecord[T](name, address)
+	objInit.Register(address, fnc)
 }
 
 // CallObjectInit dispatches restored handlers without sending a native-width
@@ -178,7 +201,7 @@ func CallObjectInit(fnc unsafe.Pointer, obj *Object) {
 // named thing.bin initialization handler.
 func ObjectInitHandler(name string) (unsafe.Pointer, uintptr, bool) {
 	def, ok := initFuncs[name]
-	return def.Func, def.DataSize, ok
+	return def.callback, def.dataSize(), ok
 }
 
 func RegisterObjectUpdate(name string, fnc unsafe.Pointer, sz uintptr) {

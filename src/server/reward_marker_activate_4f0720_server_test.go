@@ -40,8 +40,8 @@ func TestRewardMarkerActivate4F0720NativeLayoutAndRegistration(t *testing.T) {
 	if !ok {
 		t.Fatal("RewardMarkerInit is not registered")
 	}
-	if def.Func != nil || def.DataSize != unsafe.Sizeof(RewardMarkerInitData{}) || def.DataSize != 220 {
-		t.Fatalf("RewardMarkerInit registration = func %p/size %d", def.Func, def.DataSize)
+	if def.callback != nil || def.dataSize() != 220 {
+		t.Fatalf("RewardMarkerInit registration = func %p/size %d", def.callback, def.dataSize())
 	}
 }
 

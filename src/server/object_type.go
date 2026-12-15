@@ -1109,17 +1109,17 @@ func (t *ObjectType) parseInit_536930(d *things.ProcFunc) error {
 		// TODO: add "unknown" init as a nop init types (similar to NoInit)
 		return nil
 	}
-	t.Init = def.Func
+	t.Init = def.callback
 	if t.InitData != nil {
 		alloc.FreePtr(t.InitData)
 	}
 	t.InitData = nil
-	t.InitDataSize = def.DataSize
-	if def.DataSize == 0 {
+	t.InitDataSize = def.dataSize()
+	if t.InitDataSize == 0 {
 		// GAME.EXE 005369D5 bypasses both allocation and parsing.
 		return nil
 	}
-	t.InitData, _ = serverNativeMalloc(t.s != nil && t.s.highAddresses, def.DataSize)
+	t.InitData, _ = serverNativeMalloc(t.s != nil && t.s.highAddresses, t.InitDataSize)
 	if parse, ok := initParseFuncs[d.Name]; ok {
 		if err := parse(t, d.Args); err != nil {
 			return err

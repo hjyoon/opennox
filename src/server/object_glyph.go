@@ -1,9 +1,7 @@
 package server
 
-import "unsafe"
-
 func init() {
-	RegisterObjectInit("GlyphInit", nil, unsafe.Sizeof(GlyphInitData{}))
+	registerObjectInitRecord[GlyphInitData]("GlyphInit", nil)
 }
 
 type GlyphInitData struct {

@@ -4,6 +4,10 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/things"
+
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -25,5 +29,45 @@ func TestObjectInitRegistrationSizesByName(t *testing.T) {
 		if !ok || address != tc.address || size != tc.size {
 			t.Errorf("%s = %p/%d/%t, want %p/%d/true", tc.name, address, size, ok, tc.address, tc.size)
 		}
+	}
+}
+
+func TestNamedObjectInitRowsPreserveInstanceOwnership(t *testing.T) {
+	world := server.New(nil, nil, strman.New())
+	t.Cleanup(world.Close)
+	world.FreeObjectTypes()
+	t.Cleanup(world.FreeObjectTypes)
+	if !world.Objs.Init(2) {
+		t.Fatal("allocate object pool")
+	}
+	t.Cleanup(world.Objs.FreeObjects)
+	for _, name := range []string{"ShopkeeperInit", "MonsterInit"} {
+		if err := world.Types.ReadObjectType(&things.Thing{Name: name, OnInit: &things.ProcFunc{Name: name}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	shopType, monsterType := world.Types.ByID("ShopkeeperInit"), world.Types.ByID("MonsterInit")
+	if shopType.Init != monsterType.Init || shopType.Init != objectCreationIDs.initMonster ||
+		shopType.InitDataSize != 1724 || shopType.InitData == nil ||
+		monsterType.InitDataSize != 0 || monsterType.InitData != nil {
+		t.Fatal("archive INIT row lost its own data layout")
+	}
+	template := (*server.ShopkeeperInitData)(shopType.InitData)
+	template.SellMultiplier = 0.625
+	shop, monster := world.Objs.NewObject(shopType), world.Objs.NewObject(monsterType)
+	if shop == nil || monster == nil || shop.Init != monster.Init || monster.InitData != nil || shop.InitData == nil {
+		t.Fatal("instance did not inherit its named INIT row")
+	}
+	record := shop.InitDataShopkeeper()
+	if record == template || record.SellMultiplier != template.SellMultiplier {
+		t.Fatal("shop does not own a copy of its fixed-width record")
+	}
+	owned := shop.InitData
+	world.Objs.FreeObject(shop)
+	if _, live := alloc.AllocationSize(owned); live {
+		t.Fatal("the instance INIT record survived release")
+	}
+	if _, live := alloc.AllocationSize(shopType.InitData); !live {
+		t.Fatal("releasing the instance freed the type's INIT record")
 	}
 }

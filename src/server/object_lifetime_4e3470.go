@@ -137,6 +137,32 @@ func (s *serverObjects) initializeObjectInstance_4E348F(
 		*obj.HealthData = *health
 	}
 
+	if !s.copyObjectCallbackBlocks_4E358D(obj, template, owned) {
+		return false
+	}
+	obj.Pickup = template.Pickup
+	obj.Drop = template.Drop
+	obj.Damage = template.Damage
+	obj.DamageSound = template.DamageSound
+	obj.Death = template.Death
+	obj.DeathData = template.DeathData
+	obj.ScriptPickup.Func = -1
+	obj.NetCode = netCode // 004E3732 restores the pool's code before Create.
+
+	if noxflags.HasGame(noxflags.GameMapEditor|noxflags.GameMapGeneration) &&
+		(obj.Class().HasAny(extendedMapDataClasses) || obj.Weight != 0xff ||
+			(s.XFerInvLight != nil && obj.Xfer == s.XFerInvLight)) {
+		owned.extendedMap = s.allocateObjectBlock_4E3566(extendedMapDataSize_4E375F)
+		if owned.extendedMap == nil {
+			return false
+		}
+		obj.ExtendedMapData = owned.extendedMap
+	}
+	return true
+}
+
+// GAME.EXE 004E358D, PE32 file offset 0x0E358D, starts with the INIT callback.
+func (s *serverObjects) copyObjectCallbackBlocks_4E358D(obj *Object, template *ObjectType, owned *objectInstanceAllocations) bool {
 	obj.Init = template.Init
 	if !s.cloneObjectTypeBlock(&owned.init, template.InitData, template.InitDataSize) {
 		return false
@@ -159,24 +185,6 @@ func (s *serverObjects) initializeObjectInstance_4E348F(
 	}
 	owned.updateRecord = updateDataLayouts[template.Update].record
 	obj.UpdateData = owned.update
-	obj.Pickup = template.Pickup
-	obj.Drop = template.Drop
-	obj.Damage = template.Damage
-	obj.DamageSound = template.DamageSound
-	obj.Death = template.Death
-	obj.DeathData = template.DeathData
-	obj.ScriptPickup.Func = -1
-	obj.NetCode = netCode // 004E3732 restores the pool's code before Create.
-
-	if noxflags.HasGame(noxflags.GameMapEditor|noxflags.GameMapGeneration) &&
-		(obj.Class().HasAny(extendedMapDataClasses) || obj.Weight != 0xff ||
-			(s.XFerInvLight != nil && obj.Xfer == s.XFerInvLight)) {
-		owned.extendedMap = s.allocateObjectBlock_4E3566(extendedMapDataSize_4E375F)
-		if owned.extendedMap == nil {
-			return false
-		}
-		obj.ExtendedMapData = owned.extendedMap
-	}
 	return true
 }
 

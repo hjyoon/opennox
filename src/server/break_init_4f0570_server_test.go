@@ -130,7 +130,7 @@ func TestBreakInitParse536910NilObjectTypeFaults(t *testing.T) {
 func TestObjectTypeParseInitSkipsBreakParserWithZeroDataSize(t *testing.T) {
 	const name = "BreakInit"
 	oldDef, hadDef := initFuncs[name]
-	initFuncs[name] = objectDefFunc{DataSize: 0}
+	initFuncs[name] = objectInitDefinition{}
 	t.Cleanup(func() {
 		if hadDef {
 			initFuncs[name] = oldDef

@@ -18,7 +18,7 @@ import (
 )
 
 func init() {
-	RegisterObjectInit("ModifierInit", nil, unsafe.Sizeof(ModifierInitData{}))
+	registerObjectInitRecord[ModifierInitData]("ModifierInit", nil)
 }
 
 type ModifierInitData struct {

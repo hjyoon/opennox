@@ -116,7 +116,7 @@ func (s *Server) RewardContainerProcess4F1F20(runtime RewardContainerRuntime4F1F
 			return uint32(s.Types.IndByID(name))
 		},
 		firstObject:     s.Objs.First,
-		chestInit:       initFuncs["ChestInit"].Func,
+		chestInit:       initFuncs["ChestInit"].callback,
 		newObject:       s.NewObjectByTypeID,
 		randomReachable: s.RandomReachablePointAroundInto4ED970,
 		runtime:         runtime,

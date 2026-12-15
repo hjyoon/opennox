@@ -104,8 +104,8 @@ func TestAnkhInitRegistrationUsesNativeFixedRecordSize(t *testing.T) {
 	if !ok {
 		t.Fatal("AnkhInit is not registered")
 	}
-	if def.Func != nil || def.DataSize != unsafe.Sizeof(AnkhInitData{}) || def.DataSize != 5124 {
-		t.Fatalf("AnkhInit registration = func %p/size %d", def.Func, def.DataSize)
+	if def.callback != nil || def.dataSize() != 5124 {
+		t.Fatalf("AnkhInit registration = func %p/size %d", def.callback, def.dataSize())
 	}
 }
 

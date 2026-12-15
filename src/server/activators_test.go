@@ -101,6 +101,73 @@ func TestLoadActivatorsRejectsATruncatedRecordBeforeScheduling(t *testing.T) {
 	}
 }
 
+func TestLoadActivatorsReadsTheFrameForEachRestoredTimer_51B02D(t *testing.T) {
+	payload := binary.LittleEndian.AppendUint16(nil, 1)
+	for _, word := range []uint32{100, 2, 140, 1, 0, 0, 0, 160, 2, 0, 0, 0} {
+		payload = binary.LittleEndian.AppendUint32(payload, word)
+	}
+	file := openPlainScriptDataForTest(t, payload)
+	var queue serverActivators
+	frames := []uint32{1000, 1010}
+	if err := queue.readTimers_51AF80(func() uint32 {
+		if len(frames) == 0 {
+			t.Fatal("timer restore read the frame more than once per record")
+		}
+		frame := frames[0]
+		frames = frames[1:]
+		return frame
+	}, file); err != nil {
+		t.Fatal(err)
+	}
+	var deadlines []uint32
+	for timer := queue.firstTimer_833958; timer != nil; timer = timer.nextTimer {
+		deadlines = append(deadlines, timer.deadlineFrame)
+	}
+	if want := []uint32{1040, 1070}; len(frames) != 0 || !slices.Equal(deadlines, want) {
+		t.Fatalf("restored deadlines = %v with %d unread clock values, want %v", deadlines, len(frames), want)
+	}
+}
+
+func TestMapScriptDataRollsBackGlobalsOnTruncatedTimers_50502F(t *testing.T) {
+	payload := binary.LittleEndian.AppendUint16(nil, 1)
+	payload = append(payload, 1)
+	payload = binary.LittleEndian.AppendUint32(payload, 99)
+	payload = binary.LittleEndian.AppendUint16(payload, 1)
+	// The first timer is complete. The second record is missing its caller.
+	for _, word := range []uint32{100, 2, 140, 1, 0, 0, 0, 160, 2, 0, 0} {
+		payload = binary.LittleEndian.AppendUint32(payload, word)
+	}
+	file := openPlainScriptDataForTest(t, payload)
+	s := new(Server)
+	s.SetFrame(1000)
+	s.NoxScriptVM.vm.funcs = []ScriptFunc{{}, {Values: []uint32{77}}}
+	s.NewTimer(5, 3, 0)
+	first := s.Activators.firstTimer_833958
+	if err := s.readMapScriptData_504F90(file); err == nil {
+		t.Fatal("loaded ScriptData with an incomplete timer record")
+	}
+	if got := s.NoxScriptVM.vm.funcs[1].Values[0]; got != 77 {
+		t.Fatalf("global word after failed restore = %d, want 77", got)
+	}
+	if s.Activators.firstTimer_833958 != first || first.nextTimer != nil || s.Activators.lastTimerID_5C4BC4 != first.timerID {
+		t.Fatal("failed restore changed the live timer list or its counter")
+	}
+}
+
+func openPlainScriptDataForTest(t *testing.T, payload []byte) *cryptfile.CryptFile {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "script-data.dat")
+	if err := os.WriteFile(path, payload, 0600); err != nil {
+		t.Fatal(err)
+	}
+	file, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, -1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { file.Close() })
+	return file
+}
+
 func TestMapScriptDataChecksumsGlobalsAsOneItem(t *testing.T) {
 	oldFlags := noxflags.GetGame()
 	t.Cleanup(func() {

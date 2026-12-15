@@ -180,7 +180,7 @@ func readScriptDataWord(cf *cryptfile.CryptFile) (uint32, error) {
 }
 
 // GAME.EXE 0051AF80, PE32 file offset 0x11AF80.
-func (s *serverActivators) readTimers_51AF80(currentFrame uint32, cf *cryptfile.CryptFile) error {
+func (s *serverActivators) readTimers_51AF80(currentFrame func() uint32, cf *cryptfile.CryptFile) error {
 	version, err := cf.ReadU16()
 	if err != nil {
 		return err
@@ -208,9 +208,10 @@ func (s *serverActivators) readTimers_51AF80(currentFrame uint32, cf *cryptfile.
 			}
 			words[field] = word
 		}
+		deadline := currentFrame() - savedFrame + words[0] // GAME.EXE 0051B02D reads the frame for each timer.
 		lastTimerID = nextScriptTimerID_51AD20(lastTimerID)
 		timer := &scriptTimer{
-			deadlineFrame:        currentFrame - savedFrame + words[0],
+			deadlineFrame:        deadline,
 			timerID:              lastTimerID,
 			args:                 ActivatorArgs{Callback: int(int32(words[1])), Arg: words[2]},
 			savedTriggerScriptID: words[3],
@@ -265,5 +266,5 @@ func (s *Server) SaveActivators(cf *cryptfile.CryptFile) error {
 }
 
 func (s *Server) LoadActivators(cf *cryptfile.CryptFile) error {
-	return s.Activators.readTimers_51AF80(s.Frame(), cf)
+	return s.Activators.readTimers_51AF80(s.Frame, cf)
 }

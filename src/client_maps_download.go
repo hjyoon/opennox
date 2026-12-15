@@ -93,6 +93,11 @@ func (c *clientMapDownload) pollHTTPMapDownload() (done bool, err error) {
 	case err := <-transfer.done:
 		transfer.cancel()
 		c.httpTransfer = nil
+		c.setDownloadInProgress_4AB560(false)
+		c.setCanLoadDownloadedMap_4AB570(err == nil)
+		if err == nil {
+			c.showMapDownloadProgress_4CC900(100)
+		}
 		return true, err
 	default:
 		return false, nil

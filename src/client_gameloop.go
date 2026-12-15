@@ -75,20 +75,20 @@ func (c *Client) pollMapDownload_4AB609(firstFrame bool) (bool, error) {
 		if c.srv.Frame()%mapDownloadKeepAliveDivisor_4AB67D != 0 {
 			c.Nox_xxx_netKeepAliveSocket_43CA20()
 		}
-	} else if done, err := c.mapsend.pollHTTPMapDownload(); done {
-		c.mapsend.setDownloadInProgress_4AB560(false)
-		if err != nil {
-			c.mapsend.setCanLoadDownloadedMap_4AB570(false)
-			return true, err
+	} else {
+		if done, err := c.mapsend.pollHTTPMapDownload(); done {
+			if err != nil {
+				return true, err
+			}
+			return true, c.finishClientMapDownload_4AB6C5()
 		}
-		c.mapsend.setCanLoadDownloadedMap_4AB570(true)
-		c.mapsend.showMapDownloadProgress_4CC900(100)
-		return true, c.finishClientMapDownload_4AB6C5()
-	}
-	if !c.mapsend.Downloading() {
-		return true, c.finishClientMapDownload_4AB6C5()
+		if !c.mapsend.Downloading() {
+			return true, c.finishClientMapDownload_4AB6C5()
+		}
 	}
 
+	// GAME.EXE 004AB68D draws the last UDP iteration before 004AB6B8
+	// reads the download flag changed by incoming packets.
 	c.GUI.Draw()
 	c.nox_client_drawCursorAndTooltips_477830()
 	c.copyPixBuffer()

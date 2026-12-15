@@ -172,6 +172,12 @@ func (c *Client) finishClientMapDownload_4AB6C5() error {
 		noxflags.UnsetGame(noxflags.GameMapDownloadPending | noxflags.GameMapChangePending)
 		return errors.New("map download failed")
 	}
+	return c.loadDownloadedClientMap_43E011()
+}
+
+// loadDownloadedClientMap_43E011 installs the downloaded map before sending
+// the same ready response used when loading a map from disk.
+func (c *Client) loadDownloadedClientMap_43E011() error {
 	legacy.Nox_xxx_gui_43E1A0(0)
 	if !noxflags.HasEngine(noxflags.EngineNoRendering) {
 		c.Log.Info("fade after map download")

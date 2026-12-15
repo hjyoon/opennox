@@ -100,8 +100,13 @@ func TestHTTPMapDownloadFailureCancelAndRetry(t *testing.T) {
 	}
 
 	download.startHTTPMapDownload(log, address, mapDir, mapName)
+	download.setDownloadInProgress_4AB560(true)
+	download.setCanLoadDownloadedMap_4AB570(true)
 	if err := waitForHTTPMapDownload(t, download); !errors.Is(err, zip.ErrFormat) {
 		t.Fatalf("first transfer error = %v, want invalid ZIP", err)
+	}
+	if download.Downloading() || download.canLoadDownloadedMap_5B1514 {
+		t.Fatal("failed HTTP transfer did not clear the download and load flags")
 	}
 	checkMap(previousMap)
 	checkArchivesGone()
@@ -128,8 +133,12 @@ func TestHTTPMapDownloadFailureCancelAndRetry(t *testing.T) {
 	checkArchivesGone()
 
 	download.startHTTPMapDownload(log, address, mapDir, mapName)
+	download.setDownloadInProgress_4AB560(true)
 	if err := waitForHTTPMapDownload(t, download); err != nil {
 		t.Fatalf("retry failed: %v", err)
+	}
+	if download.Downloading() || !download.canLoadDownloadedMap_5B1514 {
+		t.Fatal("successful HTTP transfer did not enable the map handoff")
 	}
 	checkMap(downloadedMap)
 	checkArchivesGone()

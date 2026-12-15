@@ -158,9 +158,11 @@ func initClientMeterColors() {
 		meter := &clientTubeMeters[i]
 		meter.color, meter.shadow = meterRGB(level, 0, level), meterRGB(50, 0, 50)
 	}
-	for row := range uintptr(64) {
-		*memmap.PtrUint32(0x5D4594, 1093196+24*row) = 0
-		*memmap.PtrUint32(0x5D4594, 1094732+24*row) = 0
+	bubbles := clientTubeBubbles_6DF3D0()
+	for i := range bubbles[0] {
+		// GAME.EXE 00470BFC and 00470C06 clear the paired active words.
+		bubbles[0][i].active = 0
+		bubbles[1][i].active = 0
 	}
 }
 

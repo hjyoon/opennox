@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"image"
+	"math"
 	"strconv"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -112,6 +113,19 @@ func handleClientBottleEvent(win *gui.Window, event int) int {
 	}
 }
 
+// GAME.EXE 00471C7F and 00471DED (PE32 0x071C7F, 0x071DED) divide signed
+// DWORDs after multiplying by the height. The callers handle zero maximums.
+func (meter *clientTubeRecord) fillHeight(height int32) int32 {
+	scaledCurrent := height * int32(meter.current)
+	maximum := int32(meter.maximum)
+	if scaledCurrent == math.MinInt32 && maximum == -1 {
+		// This malformed meter drew empty before the signed divide was restored.
+		return 0
+	}
+	return scaledCurrent / maximum
+}
+
+// drawClientFloatingMeter draws the center-screen bar (PE32 0x071C00).
 func drawClientFloatingMeter(win *gui.Window, _ *gui.WindowData) int {
 	index := uintptr(win.WidgetData)
 	meter := &clientTubeMeters[index]
@@ -126,7 +140,7 @@ func drawClientFloatingMeter(win *gui.Window, _ *gui.WindowData) int {
 	}
 	var fill int32
 	if meter.maximum != 0 {
-		fill = int32(48 * meter.current / meter.maximum)
+		fill = meter.fillHeight(48)
 	}
 	setMeterColor(clientRenderColors.black)
 	drawMeterRect(int32(x), int32(y), 2, 48)
@@ -144,15 +158,21 @@ func drawClientFloatingMeter(win *gui.Window, _ *gui.WindowData) int {
 }
 
 type clientMeterBubble struct {
-	x, y   int32
-	size   int32
-	speed  int32
-	active uint32
-	color  uint32
+	x      int32  // PE32 +0x00.
+	y      int32  // PE32 +0x04, in sixteenths of a pixel.
+	size   int32  // PE32 +0x08.
+	speed  int32  // PE32 +0x0C, in sixteenths of a pixel per draw.
+	active uint32 // PE32 +0x10.
+	color  uint32 // PE32 +0x14.
+}
+
+// The two consecutive tables at 006DF3D0 each occupy 0x600 bytes in PE32.
+func clientTubeBubbles_6DF3D0() *[2][64]clientMeterBubble {
+	return memmap.PtrT[[2][64]clientMeterBubble](0x5D4594, 0x6DF3D0-0x5D4594)
 }
 
 func clientMeterDrawBubbles(index int, left, top, level int32, color uint32) {
-	bubbles := memmap.PtrT[[64]clientMeterBubble](0x5D4594, 1093180+1536*uintptr(index))
+	bubbles := &clientTubeBubbles_6DF3D0()[index]
 	for i := range bubbles {
 		b := &bubbles[i]
 		if b.active == 0 {
@@ -219,6 +239,7 @@ func clientMeterDrawHealthIcon() {
 	clientMeterRoot.DrawData().SetBackgroundImage(clientHealthManaImages[index])
 }
 
+// drawClientTube draws the lower HUD tube (PE32 0x071D10).
 func drawClientTube(win *gui.Window, _ *gui.WindowData) int {
 	index := int(uintptr(win.WidgetData))
 	meter := &clientTubeMeters[index]
@@ -236,7 +257,7 @@ func drawClientTube(win *gui.Window, _ *gui.WindowData) int {
 		renderer.DrawRectFilledAlpha(int(left), int(top), 15, 125)
 		return 1
 	}
-	level := int32(125 * meter.current / meter.maximum)
+	level := meter.fillHeight(125)
 	surface := top + 125 - level
 	renderer.DrawRectFilledAlpha(int(left), int(top), 15, int(125-level))
 	setMeterColor(meter.color)

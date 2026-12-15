@@ -176,3 +176,56 @@ func TestAudioEventObjNative501960ReturnsLiveHead(t *testing.T) {
 		t.Fatalf("exhausted event pool returned %#x, head %p", got, audio.head)
 	}
 }
+
+func TestGameplayAudioInvokesHearingBeforePublication(t *testing.T) {
+	oldFlags := noxflags.GetGame()
+	noxflags.ResetGame()
+	t.Cleanup(func() { noxflags.ResetGame(); noxflags.SetGame(oldFlags) })
+
+	const id = sound.SoundNoCanDo
+	pos := types.Ptf(17, 23)
+	source := &Object{WorldPosition: pos}
+	for _, tc := range []struct {
+		name    string
+		source  *Object
+		publish func(*serverAudio, int)
+	}{
+		{"object", source, func(audio *serverAudio, kind int) { audio.EventObj(id, source, kind, 0) }},
+		{"position", nil, func(audio *serverAudio, kind int) { audio.EventPos(id, pos, kind, 0) }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			audio := &serverAudio{alloc: alloc.NewClassT("AudEvent", AudioEvent{}, 2), inAudio: true}
+			t.Cleanup(audio.alloc.Free)
+			audio.bySound[id].SampleReferenceCount = 1
+			var callbackHeads []*AudioEvent
+			var observerHeads []*AudioEvent
+			audio.SetMonsterHearing(func(gotID sound.ID, obj *Object, at types.Pointf) {
+				if gotID != id || obj != tc.source || at != pos {
+					t.Fatalf("hearing got sound=%d source=%p position=%v", gotID, obj, at)
+				}
+				callbackHeads = append(callbackHeads, audio.head)
+			})
+			audio.OnSound(func(sound.ID, int, *Object, types.Pointf) {
+				observerHeads = append(observerHeads, audio.head)
+			})
+
+			tc.publish(audio, 2)
+			first := audio.head
+			if first == nil || first.Kind != 2 || len(callbackHeads) != 0 {
+				t.Fatal("player-scoped sound must publish without invoking hearing")
+			}
+			tc.publish(audio, 0)
+			second := audio.head
+			if second == nil || second == first || second.nextQueuedEvent != first || !reflect.DeepEqual(callbackHeads, []*AudioEvent{first}) {
+				t.Fatal("hearing must see the previous head before the ordinary event is linked")
+			}
+			tc.publish(audio, 0)
+			if audio.head != second || len(callbackHeads) != 1 {
+				t.Fatal("exhausted playback pool must leave the queue and hearing untouched")
+			}
+			if !reflect.DeepEqual(observerHeads, []*AudioEvent{first, second, second}) {
+				t.Fatal("ordinary Go sound observers must retain their post-insertion notifications")
+			}
+		})
+	}
+}

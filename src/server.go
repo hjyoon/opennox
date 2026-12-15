@@ -27,7 +27,6 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
-	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy"
@@ -620,11 +619,7 @@ func (s *Server) startServerSession_4D1660() error {
 	legacy.ResetImportantRateControls_4E4EF0()
 	legacy.ResetImportantSendCounters_4E4ED0()
 	s.Audio.Init(s.Server)
-	s.Audio.OnSound(func(id sound.ID, kind int, source *server.Object, position types.Pointf) {
-		if kind != 2 {
-			s.ai.enqueueMonsterSound_50CD40(id, source, position)
-		}
-	})
+	s.Audio.SetMonsterHearing(s.ai.enqueueMonsterSound_50CD40)
 	if err := s.loadServerThings_4E2B60(); err != nil {
 		return err
 	}

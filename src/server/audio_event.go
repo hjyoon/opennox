@@ -27,6 +27,14 @@ type audioEventPos struct {
 
 type OnSoundFunc func(id sound.ID, kind int, obj *Object, pos types.Pointf)
 
+type audioEventDispatch uint8
+
+const (
+	dispatchGameplayAudio audioEventDispatch = iota
+	dispatchNativeAudio
+	replayDeferredAudio
+)
+
 type serverAudio struct {
 	s          *Server
 	alloc      alloc.ClassT[AudioEvent]
@@ -35,6 +43,7 @@ type serverAudio struct {
 	bySound    [1024]serverSoundDescriptor
 	bitmap     soundBitmap501E80
 	onSound    []OnSoundFunc
+	onHearing  func(sound.ID, *Object, types.Pointf)
 	delayedObj []audioEventObj
 	delayedPos []audioEventPos
 	// inAudio indicates that the server is currently accepting audio events.
@@ -89,6 +98,7 @@ func (s *serverAudio) Free() {
 		s.alloc.Free()
 		s.head = nil
 		s.onSound = nil
+		s.onHearing = nil
 		s.inAudio = false
 		s.delayedObj = nil
 		s.delayedPos = nil
@@ -99,19 +109,25 @@ func (s *serverAudio) Free() {
 func (s *serverAudio) Reset() {
 	s.resetAudioEvents502100()
 	s.inAudio = true
-	// Replay events queued outside the audio loop.
+	// Go callers can submit sounds before the first collection. Keep the
+	// deferred replay's notification order when flushing that queue.
 	for _, a := range s.delayedObj {
-		s.EventObj(a.ID, a.Obj, a.Kind, a.Code)
+		s.enqueueObjectAudio_501960(a.ID, a.Obj, a.Kind, a.Code, replayDeferredAudio)
 	}
 	s.delayedObj = s.delayedObj[:0]
 	for _, a := range s.delayedPos {
-		s.EventPos(a.ID, a.Pos, a.Kind, a.Code)
+		s.enqueuePositionAudio_501A30(a.ID, a.Pos, a.Kind, a.Code, replayDeferredAudio)
 	}
 	s.delayedPos = s.delayedPos[:0]
 }
 
 func (s *serverAudio) OnSound(fnc OnSoundFunc) {
 	s.onSound = append(s.onSound, fnc)
+}
+
+// SetMonsterHearing binds GAME.EXE 0050CD40 independently of Go sound observers.
+func (s *serverAudio) SetMonsterHearing(fnc func(sound.ID, *Object, types.Pointf)) {
+	s.onHearing = fnc
 }
 
 func (s *serverAudio) HearingFlags_501900(id sound.ID) int {
@@ -139,7 +155,7 @@ func (s *serverAudio) PerListenerLimit(id sound.ID) int {
 	return s.bySound[id].PerListenerLimit
 }
 
-func (s *serverAudio) enqueueObjectAudio_501960(id sound.ID, obj *Object, kind int, code uint32, native bool) uintptr {
+func (s *serverAudio) enqueueObjectAudio_501960(id sound.ID, obj *Object, kind int, code uint32, dispatch audioEventDispatch) uintptr {
 	if noxflags.HasGame(noxflags.GameMapCleanup) {
 		return 1
 	}
@@ -164,26 +180,13 @@ func (s *serverAudio) enqueueObjectAudio_501960(id sound.ID, obj *Object, kind i
 		p.Pos = obj.Pos()
 		p.Kind = kind
 		p.Code = code
-		if native && kind != 2 {
-			s.notifyObjectSound(id, obj, kind)
-		}
-		previous = s.head
-		p.nextQueuedEvent = previous
-		s.head = p
+		previous = s.linkAudioEvent_501A1D(p, obj, dispatch)
 	}
-	if !native {
-		s.notifyObjectSound(id, obj, kind)
-	}
+	s.notifyGoSoundAfterLink(dispatch, id, kind, obj, types.Pointf{})
 	return uintptr(unsafe.Pointer(previous))
 }
 
-func (s *serverAudio) notifyObjectSound(id sound.ID, obj *Object, kind int) {
-	for _, fnc := range s.onSound {
-		fnc(id, kind, obj, obj.Pos())
-	}
-}
-
-func (s *serverAudio) enqueuePositionAudio_501A30(id sound.ID, pos types.Pointf, kind int, code uint32, native bool) {
+func (s *serverAudio) enqueuePositionAudio_501A30(id sound.ID, pos types.Pointf, kind int, code uint32, dispatch audioEventDispatch) {
 	if noxflags.HasGame(noxflags.GameMapCleanup) {
 		return
 	}
@@ -196,20 +199,50 @@ func (s *serverAudio) enqueuePositionAudio_501A30(id sound.ID, pos types.Pointf,
 		event.Obj = nil
 		event.Kind = kind
 		event.Code = code
-		if native && kind != 2 {
-			s.notifyPositionSound(id, pos, kind)
-		}
-		event.nextQueuedEvent = s.head
-		s.head = event
+		s.linkAudioEvent_501A1D(event, nil, dispatch)
 	}
-	if !native {
-		s.notifyPositionSound(id, pos, kind)
+	s.notifyGoSoundAfterLink(dispatch, id, kind, nil, pos)
+}
+
+// GAME.EXE 00501A15 and 00501A9D call hearing before linking an allocated event.
+func (s *serverAudio) linkAudioEvent_501A1D(event *AudioEvent, source *Object, dispatch audioEventDispatch) *AudioEvent {
+	if dispatch != replayDeferredAudio && event.Kind != 2 {
+		s.notifyMonsterHearing(event.Sound, source, event.Pos)
+		if dispatch == dispatchNativeAudio {
+			s.notifySoundObservers(event.Sound, event.Kind, source, event.Pos)
+		}
+	}
+	previous := s.head
+	event.nextQueuedEvent = previous
+	s.head = event
+	return previous
+}
+
+func (s *serverAudio) notifyGoSoundAfterLink(dispatch audioEventDispatch, id sound.ID, kind int, obj *Object, pos types.Pointf) {
+	if dispatch == dispatchNativeAudio {
+		return
+	}
+	if dispatch == replayDeferredAudio && kind != 2 {
+		s.notifyMonsterHearing(id, obj, pos)
+	}
+	s.notifySoundObservers(id, kind, obj, pos)
+}
+
+func (s *serverAudio) notifyMonsterHearing(id sound.ID, obj *Object, pos types.Pointf) {
+	if s.onHearing != nil {
+		if obj != nil {
+			pos = obj.Pos()
+		}
+		s.onHearing(id, obj, pos)
 	}
 }
 
-func (s *serverAudio) notifyPositionSound(id sound.ID, pos types.Pointf, kind int) {
+func (s *serverAudio) notifySoundObservers(id sound.ID, kind int, obj *Object, pos types.Pointf) {
 	for _, fnc := range s.onSound {
-		fnc(id, kind, nil, pos)
+		if obj != nil {
+			pos = obj.Pos()
+		}
+		fnc(id, kind, obj, pos)
 	}
 }
 
@@ -227,20 +260,20 @@ func (s *serverAudio) EventObj(id sound.ID, iobj Obj, kind int, code uint32) {
 		})
 		return
 	}
-	s.enqueueObjectAudio_501960(id, obj, kind, code, false)
+	s.enqueueObjectAudio_501960(id, obj, kind, code, dispatchGameplayAudio)
 }
 
 // EventObjNative501960 inserts immediately and returns the previous event
 // from the server's audio pool, or the original scalar on an early exit.
 // The pool owns that address until the next audio reset.
 func (s *serverAudio) EventObjNative501960(id sound.ID, obj *Object, kind int, code uint32) uintptr {
-	return s.enqueueObjectAudio_501960(id, obj, kind, code, true)
+	return s.enqueueObjectAudio_501960(id, obj, kind, code, dispatchNativeAudio)
 }
 
 // EventPosNative501A30 allocates immediately and invokes hearing before
 // linking the new event. GAME.EXE PE32 file offset 0x101A30.
 func (s *serverAudio) EventPosNative501A30(id sound.ID, pos types.Pointf, kind int, code uint32) {
-	s.enqueuePositionAudio_501A30(id, pos, kind, code, true)
+	s.enqueuePositionAudio_501A30(id, pos, kind, code, dispatchNativeAudio)
 }
 
 func (s *serverAudio) EventPos(id sound.ID, pos types.Pointf, kind int, code uint32) {
@@ -250,5 +283,5 @@ func (s *serverAudio) EventPos(id sound.ID, pos types.Pointf, kind int, code uin
 		})
 		return
 	}
-	s.enqueuePositionAudio_501A30(id, pos, kind, code, false)
+	s.enqueuePositionAudio_501A30(id, pos, kind, code, dispatchGameplayAudio)
 }

@@ -1,5 +1,39 @@
 map-profile: arena-stock
 screen-references:
+# Stock BluDeath reference captures with the bundled English and Korean text.
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: bludeath
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+    frames:
+      "host game server shop": 6a1b3e073ec621c84b6e39644e5bebdf22c31aa5eb39bd78796357d121f975c5
+      "host game server shop buy mode": 871b8119d9d1904220a7a06c13eb2c6842b1bf846426c32ebd69aa8a1c5938e0
+      "host game server shop purchased": 18da28bf4520b975c03b41f7a9aed8b995f34c1b1fb280f387d97ddd77bebd6a
+      "host game server shop sell quote": c7ebadf2b809e1f08406e8a303961ed3810f639f4383b50dfdf8f3ecfbe9bac3
+      "host game server shop sold": 38326d4ccfae4904385ab5772025cd85a8573f2919612fdabbc50d8dcee658af
+      "host game server shop repair quote": 6d4367037f243520e87649a5f3bd2e9e4940482707c04e32b8c5d059476942f8
+      "host game server shop repaired": d6a0747c7be7528a4e9f4a49af3a459c18e88508caa5e94c908e65003bddbe33
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
+    environment:
+      map: bludeath
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+    frames:
+      "host game server shop": 830f7bd620ec3a4495e3a030e656abce88f9e95ea771616b78cfdee88718c1e8
+      "host game server shop buy mode": ebf90f914928ba8bc0e8f1d6e95d96cf34496f9a95d5bcb93856cea50f8e330c
+      "host game server shop purchased": 908daed1dba53a0bce2aaa46288fdbc1ac7ce2d827588e82f02cac5e67987cf2
+      "host game server shop sell quote": 60829c17c156993f3be3af6232e7d5f5af00b476ba83d5c698b8d0675c540048
+      "host game server shop sold": 8593144ffa2128898f7a9409a442bd01b179e974f645e08e8f5c8c3141180e38
+      "host game server shop repair quote": 0822f865657e2c2f42f38765268e02f74cc99526bb6eeb4137b73a35ffc38f6c
+      "host game server shop repaired": 946d394c613c9c4c0d9bb6dddb2bd50ca3b98a68e30eeb840b3f8313d99cd50a
+# Earlier text-only references.
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     frames:

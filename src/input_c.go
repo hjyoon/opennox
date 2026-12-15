@@ -497,7 +497,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 	var pointerWindow *gui.Window
 	var childUnderCursor *gui.Window
 	showWorldTooltip := false
-	endWindowDrag := 0
+	releasePressedWindow := false
 
 	mousePos := c.Inp.GetMousePos()
 	wheelDelta := c.Inp.MouseWheelDelta()
@@ -508,96 +508,29 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 		c.Nox_client_setCursorType(gui.CursorMoveArrow)
 	}
 	if c.GUI.Captured() != nil {
-		c.Nox_client_setCursorType(gui.CursorSelect)
-		c.GUI.LeftButtonWindow = nil
-		child := c.GUI.Captured().ChildByPos(mousePos)
-		pointerWindow = child
-		for btn, state := range mouseStates {
-			if state == 0 {
-				if btn == int(input.NOX_MOUSE_LEFT) && c.Inp.IsMousePressed(seat.MouseButtonLeft) {
-					child.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mousePos})
-				}
-				continue
-			}
-			event := &gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos, Wheel: wheelDelta}
-			if child == nil {
-				if gui.EventRespBool(c.GUI.Captured().DispatchInputEvent(event)) {
-					mouseStates[btn] = 0
-				}
-				continue
-			}
-			for window := child; window != nil; window = window.Parent() {
-				if gui.EventRespBool(window.DispatchInputEvent(event)) {
-					mouseStates[btn] = 0
-					break
-				}
-				if window == c.GUI.Captured() {
-					break
-				}
-			}
-		}
+		pointerWindow = c.dispatchCapturedMouse_46B7CD(mouseStates, mousePos, wheelDelta)
 	} else if c.GUI.LeftButtonWindow != nil {
 		c.Nox_client_setCursorType(gui.CursorSelect)
 		switch input.MouseStateCode(mouseStates[input.NOX_MOUSE_LEFT]) {
 		case 0, input.NOX_MOUSE_LEFT_PRESSED:
-			if c.GUI.LeftButtonWindow.Flags.Has(4) && legacy.BookRewardActive_45D9B0() == 0 {
-				mouseDelta := c.Inp.GetMouseRel()
-				windowOffset := c.GUI.LeftButtonWindow.Offs()
-				windowEnd := c.GUI.LeftButtonWindow.End()
-				if parent := c.GUI.LeftButtonWindow.Parent(); parent != nil {
-					parentSize := parent.Size()
-					if windowOffset.X+mouseDelta.X >= 0 {
-						if mouseDelta.X+windowEnd.X > parentSize.X {
-							mouseDelta.X = parentSize.X - windowEnd.X
-						}
-						pointerWindow = nil
-					} else {
-						mouseDelta.X = -windowOffset.X
-					}
-					if windowOffset.Y+mouseDelta.Y >= 0 {
-						if mouseDelta.Y+windowEnd.Y > parentSize.Y {
-							mouseDelta.Y = parentSize.Y - windowEnd.Y
-						}
-					} else {
-						mouseDelta.Y = -windowOffset.Y
-					}
-				}
-				windowOffset = windowOffset.Add(mouseDelta)
-				if windowOffset.X < 0 {
-					windowOffset.X = 0
-				}
-				if windowOffset.Y < 0 {
-					windowOffset.Y = 0
-				}
-				c.GUI.LeftButtonWindow.SetOffs(windowOffset)
-
-				videoSize := videoGetWindowSize()
-				windowSize := c.GUI.LeftButtonWindow.Size()
-				windowEnd = windowOffset.Add(windowSize)
-				if windowEnd.X > videoSize.X {
-					windowEnd.X = videoSize.X
-				}
-				if windowEnd.Y > videoSize.Y {
-					windowEnd.Y = videoSize.Y
-				}
-				c.GUI.LeftButtonWindow.SetEnd(windowEnd)
-				c.GUI.LeftButtonWindow.SetOffs(windowEnd.Sub(windowSize))
+			if c.GUI.LeftButtonWindow.Flags.Has(gui.StatusDraggable) && legacy.BookRewardActive_45D9B0() == 0 {
+				movePressedWindow_46B8BA(c.GUI.LeftButtonWindow, c.Inp.GetMouseRel())
 			}
 			c.GUI.LeftButtonWindow.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mousePos})
 			mouseStates[input.NOX_MOUSE_LEFT] = 0
 		case input.NOX_MOUSE_LEFT_DRAG_END:
-			c.GUI.LeftButtonWindow.Flags &= 0xFFFFFFFE
+			c.GUI.LeftButtonWindow.Flags &^= gui.StatusActive
 			if c.GUI.LeftButtonWindow.ChildByPos(mousePos) != nil {
 				c.GUI.LeftButtonWindow.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mousePos})
-			} else if c.GUI.LeftButtonWindow.Flags.Has(4) {
+			} else if c.GUI.LeftButtonWindow.Flags.Has(gui.StatusDraggable) {
 				c.GUI.LeftButtonWindow.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_DRAG_END, Pos: mousePos})
 			}
-			endWindowDrag = 1
+			releasePressedWindow = true
 			mouseStates[input.NOX_MOUSE_LEFT] = 0
 		case input.NOX_MOUSE_LEFT_UP:
 			c.GUI.LeftButtonWindow.Focus()
 			c.GUI.LeftButtonWindow.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: mousePos})
-			endWindowDrag = 1
+			releasePressedWindow = true
 			mouseStates[input.NOX_MOUSE_LEFT] = 0
 		default:
 			mouseStates[input.NOX_MOUSE_LEFT] = 0
@@ -674,34 +607,7 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 			pointerWindow = nil
 		} else {
 			c.Nox_client_setCursorType(gui.CursorSelect)
-			for i, state := range mouseStates {
-				if state == 0 {
-					continue
-				}
-				eventWindow := pointerWindow
-				event := &gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos, Wheel: wheelDelta}
-				// TODO: looks similar to Window.Focus, but doesn't check flags and uses different global
-				if gui.EventRespBool(eventWindow.DispatchInputEvent(event)) {
-					if i == 0 && mouseStates[0] == 5 {
-						c.GUI.LeftButtonWindow = eventWindow
-					}
-					mouseStates[i] = 0
-				} else {
-					for {
-						eventWindow = eventWindow.Parent()
-						if eventWindow == nil {
-							break
-						}
-						if gui.EventRespBool(eventWindow.DispatchInputEvent(event)) {
-							if i == 0 && mouseStates[0] == 5 {
-								c.GUI.LeftButtonWindow = eventWindow
-							}
-							mouseStates[i] = 0
-							break
-						}
-					}
-				}
-			}
+			c.dispatchWindowMouse_46BC6A(pointerWindow, mouseStates, mousePos, wheelDelta)
 		}
 	resolveTooltip:
 		// GAME.EXE 0046BCD3 keeps the first tooltip candidate through
@@ -739,7 +645,90 @@ func (c *Client) dispatchCursorInput(mouseStates *[4]int) {
 	}
 	pointerInWorld := pointerWindow == nil && c.GUI.StackHead() == nil && c.GUI.Captured() == nil && c.GUI.LeftButtonWindow == nil
 	c.updateWorldCursor_46B740(showWorldTooltip, pointerInWorld, mouseStates[:])
-	if endWindowDrag == 1 {
+	if releasePressedWindow {
 		c.GUI.LeftButtonWindow = nil
+	}
+}
+
+// dispatchCapturedMouse_46B7CD uses the live capture slot after each callback.
+// GAME.EXE 0046B81F reads it again before following the parent pointer.
+func (c *Client) dispatchCapturedMouse_46B7CD(mouseStates *[4]int, mousePos image.Point, wheelDelta int) *gui.Window {
+	c.Nox_client_setCursorType(gui.CursorSelect)
+	c.GUI.LeftButtonWindow = nil
+	child := c.GUI.Captured().ChildByPos(mousePos)
+	for button, state := range mouseStates {
+		if state == 0 {
+			if button == int(input.NOX_MOUSE_LEFT) && c.Inp.IsMousePressed(seat.MouseButtonLeft) {
+				child.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_PRESSED, Pos: mousePos})
+			}
+			continue
+		}
+		event := &gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos, Wheel: wheelDelta}
+		if child == nil {
+			if gui.EventRespBool(c.GUI.Captured().DispatchInputEvent(event)) {
+				mouseStates[button] = 0
+			}
+			continue
+		}
+		for window := child; window != nil; window = window.Parent() {
+			if gui.EventRespBool(window.DispatchInputEvent(event)) {
+				mouseStates[button] = 0
+				break
+			}
+			if window == c.GUI.Captured() {
+				break
+			}
+		}
+	}
+	return child
+}
+
+// movePressedWindow_46B8BA applies parent bounds before screen bounds.
+func movePressedWindow_46B8BA(window *gui.Window, delta image.Point) {
+	offset, end := window.Offs(), window.End()
+	if parent := window.Parent(); parent != nil {
+		size := parent.Size()
+		if offset.X+delta.X < 0 {
+			delta.X = -offset.X
+		} else if delta.X+end.X > size.X {
+			delta.X = size.X - end.X
+		}
+		if offset.Y+delta.Y < 0 {
+			delta.Y = -offset.Y
+		} else if delta.Y+end.Y > size.Y {
+			delta.Y = size.Y - end.Y
+		}
+	}
+	offset = offset.Add(delta)
+	offset.X = max(offset.X, 0)
+	offset.Y = max(offset.Y, 0)
+	window.SetOffs(offset)
+
+	videoSize := videoGetWindowSize()
+	windowSize := window.Size()
+	end = offset.Add(windowSize)
+	end.X = min(end.X, videoSize.X)
+	end.Y = min(end.Y, videoSize.Y)
+	window.SetEnd(end)
+	window.SetOffs(end.Sub(windowSize))
+}
+
+// dispatchWindowMouse_46BC6A gives each event to the first accepting window.
+// GAME.EXE 0046BCB7 assigns the owner of a left press before clearing the event.
+func (c *Client) dispatchWindowMouse_46BC6A(pointerWindow *gui.Window, mouseStates *[4]int, mousePos image.Point, wheelDelta int) {
+	for button, state := range mouseStates {
+		if state == 0 {
+			continue
+		}
+		event := &gui.WindowMouseState{State: input.MouseStateCode(state), Pos: mousePos, Wheel: wheelDelta}
+		for window := pointerWindow; window != nil; window = window.Parent() {
+			if gui.EventRespBool(window.DispatchInputEvent(event)) {
+				if button == int(input.NOX_MOUSE_LEFT) && input.MouseStateCode(mouseStates[button]) == input.NOX_MOUSE_LEFT_DOWN {
+					c.GUI.LeftButtonWindow = window
+				}
+				mouseStates[button] = 0
+				break
+			}
+		}
 	}
 }

@@ -30,6 +30,77 @@ func TestMenuClickCompletesInTheFrameThatPollsBothEdges(t *testing.T) {
 	}
 }
 
+func TestCursorMouseDispatchPreservesLiveCaptureBoundary_46B81F(t *testing.T) {
+	for _, tc := range []struct {
+		name          string
+		capture       bool
+		changeCapture bool
+		consume       bool
+	}{
+		{name: "ordinary click reaches the first accepting parent", consume: true},
+		{name: "captured click stops before the outer parent", capture: true},
+		{name: "capture change is visible before visiting the next parent", capture: true, changeCapture: true, consume: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			size := image.Pt(640, 480)
+			screen := seatheadless.New(size)
+			t.Cleanup(func() { _ = screen.Close() })
+			inp := input.New(slog.Default(), screen, false, 0)
+			inp.SetDrawWinSize(size)
+			mouse := image.Pt(20, 20)
+			inp.ChangeMousePos(mouse, true)
+			g := gui.New(nil)
+			t.Cleanup(g.DestroyAll)
+			c := &Client{Client: &client.Client{GUI: g, Inp: inp}}
+
+			outer := g.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 160, 160, nil)
+			capture := g.NewWindowRaw(outer, gui.StatusEnabled, 5, 5, 60, 60, nil)
+			leaf := g.NewWindowRaw(capture, gui.StatusEnabled, 5, 5, 40, 40, nil)
+			other := g.NewWindowRaw(nil, gui.StatusEnabled, 200, 200, 40, 40, nil)
+			if tc.capture && !capture.Capture(true) {
+				t.Fatal("set initial mouse capture")
+			}
+			var callbacks []*gui.Window
+			for _, win := range []*gui.Window{leaf, capture, outer, other} {
+				win.SetInputProc(func(window *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+					click, ok := event.(*gui.WindowMouseState)
+					if !ok || click.State != input.NOX_MOUSE_LEFT_DOWN {
+						return nil
+					}
+					if click.Pos != mouse {
+						t.Fatalf("click position = %v, want %v", click.Pos, mouse)
+					}
+					callbacks = append(callbacks, window)
+					if tc.changeCapture && window == leaf {
+						capture.Capture(false)
+						if !other.Capture(true) {
+							t.Fatal("change capture during the leaf callback")
+						}
+					}
+					return gui.RawEventResp(bool2int(window == outer))
+				})
+			}
+			states := [4]int{input.NOX_MOUSE_LEFT: int(input.NOX_MOUSE_LEFT_DOWN)}
+			c.dispatchCursorInput(&states)
+
+			wantCallbacks := []*gui.Window{leaf, capture}
+			wantState := int(input.NOX_MOUSE_LEFT_DOWN)
+			if tc.consume {
+				wantCallbacks = append(wantCallbacks, outer)
+				wantState = 0
+			}
+			var wantPressed *gui.Window
+			if !tc.capture {
+				wantPressed = outer
+			}
+			if !slices.Equal(callbacks, wantCallbacks) || states[input.NOX_MOUSE_LEFT] != wantState || g.LeftButtonWindow != wantPressed {
+				t.Fatalf("callbacks = %p, state = %d, pressed = %p, want %p, %d, %p",
+					callbacks, states[input.NOX_MOUSE_LEFT], g.LeftButtonWindow, wantCallbacks, wantState, wantPressed)
+			}
+		})
+	}
+}
+
 func TestCursorTooltipKeepsFirstWindowCandidate(t *testing.T) {
 	for _, layer := range []gui.StatusFlags{gui.StatusAbove, 0, gui.StatusBelow} {
 		for _, mode := range []string{"static", "callback"} {

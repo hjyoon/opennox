@@ -35,30 +35,37 @@ func (s *Server) createCoopTeam() {
 	noxflags.UnsetGamePlay(noxflags.GameplayTeamDamage)
 }
 
-func (s *Server) TeamRemove(t *server.Team, netUpd bool) {
+// TeamRemove follows GAME.EXE 00418F20 (PE32 0x018F20). The roster callback
+// sees the retired slot and the reduced active-team count.
+func (s *Server) TeamRemove(t *server.Team, notifyClients bool) {
 	if t == nil || s.Teams.ByID(t.ID()) == nil {
 		return
 	}
 	name := t.Name()
-	if noxflags.HasGame(noxflags.GameHost) && netUpd {
+	if noxflags.HasGame(noxflags.GameHost) && notifyClients {
 		s.NetTeamRemove(t)
 	}
-	for pl := s.Players.First(); pl != nil; pl = s.Players.Next(pl) {
-		objt := teamMembershipByNetCode_418C80(pl.NetCode())
-		if objt != nil && objt.ID == t.ID() {
-			legacy.DetachTeamMember_418E40(t, objt)
-		}
-	}
-	s.Teams.DetachAllObjects(t)
-	s.Teams.SetTeamFlag(t, nil)
-	t.Reset()
-	s.Teams.ActiveCnt--
+	s.detachPlayersFromRemovedTeam_418F93(t)
+	s.Teams.RetireTeam_418FD4(t)
 	s.Teams.HookCreateOrRemove()
 	if noxflags.HasGame(noxflags.GameHost) {
 		legacy.RemoveServerRosterTeam_456EA0(name)
 	}
 }
 
+// GAME.EXE 00418F93–00418FD2 (PE32 0x018F93–0x018FD2) resolves the
+// membership of each live player before clearing the team record.
+func (s *Server) detachPlayersFromRemovedTeam_418F93(t *server.Team) {
+	for pl := s.Players.First(); pl != nil; pl = s.Players.Next(pl) {
+		member := teamMembershipByNetCode_418C80(pl.NetCode())
+		if member != nil && member.ID == t.ID() {
+			legacy.DetachTeamMember_418E40(t, member)
+		}
+	}
+}
+
+// TeamsRemoveActive scans the current slots and then optionally broadcasts
+// the reset from GAME.EXE 00419030 (PE32 0x019030).
 func (s *Server) TeamsRemoveActive(notifyReset bool) int {
 	noxflags.UnsetGamePlay(noxflags.GameplayUseTeams)
 	for i := 1; i < len(s.Teams.Arr); i++ {
@@ -70,6 +77,6 @@ func (s *Server) TeamsRemoveActive(notifyReset bool) int {
 	if !notifyReset {
 		return 0
 	}
-	legacy.ResetServerRosterTeams_456FA0() // TODO: GUI callback?
+	legacy.ResetServerRosterTeams_456FA0()
 	return s.SendTeamPacket(0x07)
 }

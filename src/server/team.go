@@ -348,18 +348,32 @@ func (s *serverTeams) DetachAllObjects(tm *Team) {
 	if tm == nil {
 		return
 	}
-	s.ensureMembership()
+	s.releaseTeamMemberLinks(tm, true)
+	tm.memberHeadPE32 = 0
+	tm.memberCount = 0
+}
+
+// RetireTeam_418FD4 drops the removed team's member list at GAME.EXE 00418FD4
+// (PE32 0x018FD4). Remaining map objects keep their serialized team ID.
+func (s *serverTeams) RetireTeam_418FD4(tm *Team) {
+	s.releaseTeamMemberLinks(tm, false)
+	s.SetTeamFlag(tm, nil)
+	tm.Reset()
+	s.ActiveCnt--
+}
+
+func (s *serverTeams) releaseTeamMemberLinks(tm *Team, clearMembership bool) {
 	for value := range s.members[tm] {
 		delete(s.membership, value)
 		delete(s.memberNext, value)
 		delete(s.memberPrev, value)
-		value.NextMemberPE32 = 0
-		value.ID = 0
+		if clearMembership {
+			value.NextMemberPE32 = 0
+			value.ID = 0
+		}
 	}
 	delete(s.members, tm)
 	delete(s.memberHeads, tm)
-	tm.memberHeadPE32 = 0
-	tm.memberCount = 0
 }
 
 func (s *serverTeams) GetTeamColor(t *Team) color.Color {

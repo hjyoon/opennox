@@ -38,8 +38,8 @@ func (c *clientDrawInfo) Free() {
 
 func (c *Client) DrawSpinningSkull(vp *noxrender.Viewport, dr *client.Drawable) {
 	var vp2 noxrender.Viewport
-	vp2.Screen.Max = videoGetWindowSize()
-	vp2.Size = videoGetWindowSize()
+	vp2.Screen.Max = videoCanvasSize()
+	vp2.Size = videoCanvasSize()
 	obj := c.info.skull
 	if obj == nil {
 		obj = c.NewDrawableForThing_45A240(c.Things.TypeByID("SpinningSkull").Index())
@@ -56,8 +56,8 @@ func (c *Client) DrawSpinningSkull(vp *noxrender.Viewport, dr *client.Drawable) 
 
 func (c *Client) DrawSpinningCrown(vp *noxrender.Viewport, dr *client.Drawable) {
 	var vp2 noxrender.Viewport
-	vp2.Screen.Max = videoGetWindowSize()
-	vp2.Size = videoGetWindowSize()
+	vp2.Screen.Max = videoCanvasSize()
+	vp2.Size = videoCanvasSize()
 	obj := c.info.crown
 	if obj == nil {
 		obj = c.NewDrawableForThing_45A240(c.Things.TypeByID("SpinningCrown").Index())
@@ -74,8 +74,8 @@ func (c *Client) DrawSpinningCrown(vp *noxrender.Viewport, dr *client.Drawable) 
 
 func (c *Client) DrawFlagOn(vp *noxrender.Viewport, dr *client.Drawable, weapons *server.EquipWeaponData) {
 	var vp2 noxrender.Viewport
-	vp2.Screen.Max = videoGetWindowSize()
-	vp2.Size = videoGetWindowSize()
+	vp2.Screen.Max = videoCanvasSize()
+	vp2.Size = videoCanvasSize()
 	obj := c.info.flag
 	if obj == nil {
 		obj = c.NewDrawableForThing_45A240(c.Things.TypeByID("Flag").Index())

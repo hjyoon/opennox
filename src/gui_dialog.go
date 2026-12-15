@@ -117,7 +117,7 @@ func newDialogWindow_449A10(owner *gui.Window, title string, body gui.WindowEven
 	dialog.SetParent(nil)
 	dialog.ShowModal()
 	dialog.StackPush()
-	viewportSize := videoGetWindowSize()
+	viewportSize := videoCanvasSize()
 	dialogSize := dialog.Size()
 	dialog.SetPos(image.Pt((viewportSize.X-dialogSize.X)/2, (viewportSize.Y-dialogSize.Y)/2))
 	setModalDialogFlags_449EA0(flags)
@@ -202,7 +202,7 @@ func setModalDialogFlags_449EA0(flags gui.DialogFlags) {
 		end := activeModalDialog_69F0A4.End()
 		noxClient.SetMouseBounds(image.Rect(off.X, off.Y, end.X, end.Y))
 	} else {
-		sz := videoGetWindowSize()
+		sz := videoCanvasSize()
 		noxClient.SetMouseBounds(image.Rect(0, 0, sz.X-1, sz.Y-1))
 	}
 	*memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4) = uint32(flags)
@@ -362,7 +362,7 @@ func showNPCDialog_479D30(title string, voiceSound sound.ID, portraitName string
 	c := noxClient
 	root := legacy.NPCDialogWindow_6E6A58()
 	legacy.HideEscapeMenu_445C20()
-	root.SetPos(videoGetWindowSize().Sub(root.Size()))
+	root.SetPos(videoCanvasSize().Sub(root.Size()))
 	portrait := loadNamedImage_42F970(portraitName)
 	root.ChildByID(3905).DrawData().SetBackgroundImage(portrait)
 	root.ChildByID(3910).DispatchWindowMessage(&gui.StaticTextSetText{Str: title})

@@ -129,7 +129,7 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 	OnPixBufferResize(c.Inp.SetDrawWinSize)
 	resizes := 0
 	OnPixBufferResize(func(image.Point) { resizes++ })
-	c.videoSetGameMode(menu)
+	c.setConfiguredGameResolution(menu)
 	if err := c.gameResetVideoMode(true, true); err != nil {
 		t.Fatal(err)
 	}
@@ -174,7 +174,7 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 			label := fmt.Sprintf("mode %d size %v", windowMode, size)
 			before, beforeResize := noxPixBuffer.img, resizes
 			videoUpdateGameMode(size)
-			if c.videoGetGameMode() != size || sc.ScreenSize() != menuWindow || g_fullscreen_cfg != windowMode {
+			if c.configuredGameResolution() != size || sc.ScreenSize() != menuWindow || g_fullscreen_cfg != windowMode {
 				t.Fatalf("%s: staged option changed the menu window or failed to save the game mode", label)
 			}
 			// Shell options stage the game resolution; the menu canvas remains
@@ -221,7 +221,7 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 			if err := gameUpdateVideoMode(true); err != nil {
 				t.Fatal(err)
 			}
-			if c.videoGetGameMode() != size || sc.ScreenSize() != gameWindow {
+			if c.configuredGameResolution() != size || sc.ScreenSize() != gameWindow {
 				t.Fatalf("%s: menu return changed the window size or saved game resolution", label)
 			}
 			menuWindow = gameWindow

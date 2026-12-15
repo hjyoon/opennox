@@ -37,7 +37,7 @@ func (c *guiFPS) initGuiFPS(r *noxrender.NoxRender, g *gui.GUI) int {
 	c.win.SetDraw(func(win *gui.Window, draw *gui.WindowData) int {
 		return c.guiDrawFPS(r, win, draw)
 	})
-	c.win.SetPos(image.Pt(121, videoGetWindowSize().Y-c.win.Size().Y-5))
+	c.win.SetPos(image.Pt(121, videoCanvasSize().Y-c.win.Size().Y-5))
 	c.win.AnchorToCanvas(gui.CanvasStart, gui.CanvasEnd)
 	c.updateFPSCounterVisibility_4706C0(0)
 	return 1

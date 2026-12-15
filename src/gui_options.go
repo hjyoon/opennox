@@ -110,7 +110,7 @@ func getResolutionOptions() []image.Point {
 }
 
 func nox_video_setMenuOptions(root *gui.Window) {
-	mode := noxClient.videoGetGameMode()
+	mode := noxClient.configuredGameResolution()
 	for i, res := range originalResolutionOptions {
 		if button := root.ChildByID(uint(legacy.OptionsResolutionFirstID + i)); button != nil {
 			button.DrawData().SetStateFlags(4, res == mode)
@@ -170,8 +170,8 @@ func nox_gui_menu_proc_ext(id int) int {
 		noxClient.setOriginalEnglishFont(true)
 	default:
 		if res := optionsResolutionForID(id); res != (image.Point{}) {
-			if noxClient.canApplyGameVideoMode() {
-				noxClient.pendingGameVideoMode = res
+			if noxClient.canApplyGameResolution() {
+				noxClient.pendingGameResolution = res
 			} else {
 				storeOptionsResolution(res)
 			}

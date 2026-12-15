@@ -15,11 +15,18 @@ var (
 	Log = log.New("render")
 )
 
+const (
+	legacyWindowModeUnset      = -4
+	legacyWindowModeWindowed   = -3
+	legacyWindowModeBorderless = -2
+	legacyWindowModeFullscreen = -1
+)
+
 func New(sc seat.Screen) (*Renderer, error) {
 	sz := sc.ScreenSize()
 	r := &Renderer{
 		sc:                sc,
-		fullscreen:        -4, // unset
+		windowMode:        legacyWindowModeUnset,
 		filtering:         true,
 		windowedResizable: true,
 	}
@@ -39,7 +46,7 @@ type Renderer struct {
 	backbuf     seat.Surface
 	backbufFilt bool
 	view        image.Rectangle
-	fullscreen  int
+	windowMode  int  // The signed value persisted by the legacy configuration.
 	borderless  bool // only used for toggle
 	filtering   bool
 	stretch     bool
@@ -48,8 +55,8 @@ type Renderer struct {
 	onResize    []func(view image.Rectangle)
 	buf         *noximage.Image16
 
-	windowedSize      image.Point
-	windowedResizable bool
+	windowedTargetSize image.Point // Requested window size in logical units.
+	windowedResizable  bool
 }
 
 // Ticks returns the number of present ticks since the last Reset or Init.
@@ -265,18 +272,25 @@ func (r *Renderer) setViewport(ratio float32) image.Rectangle {
 	return image.Rect(vpx, vpy, vpx+vpw, vpy+vph)
 }
 
-// IsFullScreen checks if the renderer's window is set to fullscreen mode.
-func (r *Renderer) IsFullScreen() bool {
-	switch r.fullscreen {
-	case -1, 1, -2, 2:
-		return true
+func screenModeForLegacyWindowMode(mode int) seat.ScreenMode {
+	switch mode {
+	case legacyWindowModeFullscreen, 1:
+		return seat.Fullscreen
+	case legacyWindowModeBorderless, 2:
+		return seat.Borderless
+	default:
+		return seat.Windowed
 	}
-	return false
+}
+
+// IsFullScreen reports the renderer's requested fullscreen or borderless mode.
+func (r *Renderer) IsFullScreen() bool {
+	return screenModeForLegacyWindowMode(r.windowMode) != seat.Windowed
 }
 
 // WindowMode returns the current window/fullscreen mode for the renderer's screen.
 func (r *Renderer) WindowMode() int {
-	return r.fullscreen
+	return r.windowMode
 }
 
 // SetWindowedSize configures the size and resize policy used in windowed mode.
@@ -285,61 +299,51 @@ func (r *Renderer) SetWindowedSize(sz image.Point, resizable bool) {
 	if r.closed {
 		return
 	}
-	r.windowedSize = sz
+	r.windowedTargetSize = sz
 	r.windowedResizable = resizable
 	if sz == (image.Point{}) {
 		r.sc.ResizeScreen(sz)
 	}
-	r.applyWindowedSize(true)
+	r.applyWindowedPolicy(true)
 }
 
-func (r *Renderer) applyWindowedSize(resize bool) {
+func (r *Renderer) applyWindowedPolicy(resize bool) {
 	if r.IsFullScreen() {
 		return
 	}
 	if sc, ok := r.sc.(seat.WindowResizeControl); ok {
 		sc.SetWindowResizable(r.windowedResizable)
 	}
-	if resize && r.windowedSize != (image.Point{}) {
-		r.sc.ResizeScreen(r.windowedSize)
+	if resize && r.windowedTargetSize != (image.Point{}) {
+		r.sc.ResizeScreen(r.windowedTargetSize)
 	}
 }
 
 // SetWindowMode updates the window/fullscreen mode for the renderer's screen.
 func (r *Renderer) SetWindowMode(mode int) {
 	wasFullscreen := r.IsFullScreen()
-	switch mode {
-	case -1, 1:
-		// Normal fullscreen
-		r.sc.SetScreenMode(seat.Fullscreen)
-	case -2, 2:
-		// Borderless fullscreen
-		r.sc.SetScreenMode(seat.Borderless)
-	default:
-		// Windowed
-		r.sc.SetScreenMode(seat.Windowed)
-	}
-	r.fullscreen = mode
-	r.applyWindowedSize(wasFullscreen)
+	r.sc.SetScreenMode(screenModeForLegacyWindowMode(mode))
+	r.windowMode = mode
+	r.applyWindowedPolicy(wasFullscreen)
 }
 
 // ToggleWindowMode switches window/fullscreen mode for the renderer's screen.
 func (r *Renderer) ToggleWindowMode() {
-	switch r.fullscreen {
-	case -1, 1:
+	switch screenModeForLegacyWindowMode(r.windowMode) {
+	case seat.Fullscreen:
 		// Normal fullscreen -> Windowed
 		r.borderless = false
-		r.SetWindowMode(-3)
-	case -2, 2:
+		r.SetWindowMode(legacyWindowModeWindowed)
+	case seat.Borderless:
 		// Borderless fullscreen -> Windowed
 		r.borderless = true
-		r.SetWindowMode(-3)
+		r.SetWindowMode(legacyWindowModeWindowed)
 	default:
 		// Windowed -> last fullscreen
 		if r.borderless {
-			r.SetWindowMode(-2)
+			r.SetWindowMode(legacyWindowModeBorderless)
 		} else {
-			r.SetWindowMode(-1)
+			r.SetWindowMode(legacyWindowModeFullscreen)
 		}
 	}
 }

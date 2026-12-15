@@ -208,7 +208,7 @@ func (c *Client) waitForPresentation(delay time.Duration, timing *frameTimingSta
 
 func (c *Client) DrawSparks() {
 	if menuShellActive_69B5B0 != 0 {
-		sz := videoGetWindowSize()
+		sz := videoCanvasSize()
 		vp, rdrFree := alloc.New(noxrender.Viewport{})
 		defer rdrFree()
 		vp.Screen.Min = image.Pt(0, 0)

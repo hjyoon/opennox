@@ -309,7 +309,7 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 			X: noxDefaultWidth,
 			Y: noxDefaultHeight,
 		}
-		noxClient.videoSetGameMode(mode)
+		noxClient.setConfiguredGameResolution(mode)
 		videoSetMenuMode(mode)
 	}
 	if options.noAudio {
@@ -361,9 +361,9 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 		return fmt.Errorf("failed to load config file: %w", err)
 	}
 	if env.IsE2E() {
-		noxClient.videoSetGameMode(image.Point{X: 1024, Y: 768})
+		noxClient.setConfiguredGameResolution(image.Point{X: 1024, Y: 768})
 	} else {
-		noxClient.videoSetGameMode(image.Point{
+		noxClient.setConfiguredGameResolution(image.Point{
 			X: viper.GetInt(configVideoWidth),
 			Y: viper.GetInt(configVideoHeight),
 		})
@@ -452,7 +452,7 @@ func nox_exit(exitCode int) {
 
 // GAME.EXE VA 0x43BEB0, PE32 file offset 0x03BEB0.
 func queryGameVideoMode_43BEB0(width, height, depth *int) {
-	mode := noxClient.videoGetGameMode()
+	mode := noxClient.configuredGameResolution()
 	if width != nil {
 		*width = mode.X
 	}
@@ -465,7 +465,7 @@ func queryGameVideoMode_43BEB0(width, height, depth *int) {
 }
 
 func videoUpdateGameMode(mode image.Point) {
-	noxClient.videoSetGameMode(mode)
+	noxClient.setConfiguredGameResolution(mode)
 	changeWindowedOrFullscreen()
 }
 

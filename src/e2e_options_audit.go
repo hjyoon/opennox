@@ -242,7 +242,7 @@ func (a *optionsAudit) gameResolution(want image.Point, player *client.Drawable,
 	canvas := noxPixBuffer.img.Size()
 	view := noxClient.Viewport().Screen
 	root := a.root()
-	a.check(canvas == want && videoGetWindowSize() == want && noxClient.videoGetGameMode() == want &&
+	a.check(canvas == want && videoCanvasSize() == want && noxClient.configuredGameResolution() == want &&
 		!view.Empty() && view.In(image.Rectangle{Max: want}) && noxClient.ClientPlayerUnit() == player && nox_client_isConnected(),
 		"resolution applied to the running game", fmt.Sprintf("canvas=%v view=%v want=%v connected=%t", canvas, view, want, nox_client_isConnected()))
 	a.check(optionsAuditEnabled(root) && root.GlobalPos().X == (want.X-root.Size().X)/2,
@@ -600,7 +600,7 @@ func (sc *e2eScenario) AuditClientOptions(mode int, name string) {
 			writeConfigLegacyMain(&section)
 			// E2E intentionally suppresses actual resolution changes in the
 			// legacy close path. Do not turn that guard into a false failure.
-			e2eLog.Printf("OPTIONS AUDIT NOTE: mode=%d resolution on return actual=%v requested=%v legacy=%q; E2E resolution application and disk writes are suppressed", a.mode, noxClient.videoGetGameMode(), guiOptionsRes, sectionValueOptionsAudit(section, "VideoMode"))
+			e2eLog.Printf("OPTIONS AUDIT NOTE: mode=%d resolution on return actual=%v requested=%v legacy=%q; E2E resolution application and disk writes are suppressed", a.mode, noxClient.configuredGameResolution(), guiOptionsRes, sectionValueOptionsAudit(section, "VideoMode"))
 		})
 		sc.Screen("options audit Back returned to menu")
 	} else {

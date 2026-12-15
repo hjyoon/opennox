@@ -704,7 +704,7 @@ func movePressedWindow_46B8BA(window *gui.Window, delta image.Point) {
 	offset.Y = max(offset.Y, 0)
 	window.SetOffs(offset)
 
-	videoSize := videoGetWindowSize()
+	videoSize := videoCanvasSize()
 	windowSize := window.Size()
 	end = offset.Add(windowSize)
 	end.X = min(end.X, videoSize.X)

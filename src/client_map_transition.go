@@ -161,7 +161,7 @@ func (c *Client) finishClientMapDownload_4AB6C5() error {
 	c.mapsend.closeMapDownloadDialog_4CC930()
 	c.mapsend.cancelHTTPMapDownload()
 	if c.mapsend.canLoadDownloadedMap_5B1514 {
-		if mode := c.videoGetGameMode(); mode.X == 0 || mode.Y == 0 {
+		if mode := c.configuredGameResolution(); mode.X == 0 || mode.Y == 0 {
 			mode.X = noxDefaultWidth
 			mode.Y = noxDefaultHeight
 			videoUpdateGameMode(mode)

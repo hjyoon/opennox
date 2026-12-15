@@ -49,7 +49,7 @@ func TestScheduledPresentationWaitsAfterPreparingTheCanvas(t *testing.T) {
 
 func TestWindowedSizeFollowsGameTransitions(t *testing.T) {
 	menu, game, display := image.Pt(640, 480), image.Pt(1024, 768), image.Pt(1920, 1080)
-	for _, fullscreen := range []int{-1, -2} {
+	for _, fullscreen := range []int{-1, -2, 1, 2} {
 		sc := &windowedTestSeat{Seat: headless.New(menu), resizable: true}
 		r, err := New(sc)
 		if err != nil {
@@ -65,6 +65,9 @@ func TestWindowedSizeFollowsGameTransitions(t *testing.T) {
 		r.SetWindowedSize(image.Point{}, true)
 		check(menu, true)
 		r.SetWindowMode(fullscreen)
+		if r.WindowMode() != fullscreen || !r.IsFullScreen() {
+			t.Fatalf("legacy window mode %d was not retained", fullscreen)
+		}
 		sc.ResizeScreen(display)
 		r.SetWindowedSize(game, true)
 		check(display, true)

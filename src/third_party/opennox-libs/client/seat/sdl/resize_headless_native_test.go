@@ -244,7 +244,7 @@ func testSDLResizeNativeHeadless(t *testing.T, name string) {
 
 func testSDLDeferredWindowResize(t *testing.T, w *Window, nativeWindow *native.Window) {
 	t.Helper()
-	w.mode = seat.Windowed
+	w.requestedMode = seat.Windowed
 	nativeWindow.Show()
 	if err := nativeWindow.SetFullscreen(uint32(native.WINDOW_FULLSCREEN_DESKTOP)); err != nil {
 		t.Fatal(err)

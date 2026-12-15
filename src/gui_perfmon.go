@@ -18,7 +18,7 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 	if !m.enabled {
 		return
 	}
-	wsz := videoGetWindowSize()
+	wsz := videoCanvasSize()
 	x := wsz.X - 177
 	y := wsz.Y - 80
 	if m.cnt >= m.nextCnt {
@@ -86,7 +86,7 @@ func (c *Client) DrawPerfmon(m *Perfmon) {
 }
 
 func (c *Client) drawBandwidth(m *Perfmon) {
-	wsz := videoGetWindowSize()
+	wsz := videoCanvasSize()
 	str := c.Strings().GetStringInFile("Bandwidth", "client.c")
 	th := wsz.Y - (perfmonSz + 1) - c.r.FontHeight(nil)
 	c.r.Data().SetTextColor(nox_color_white_2523948)
@@ -113,7 +113,7 @@ func (c *Client) drawBandwidth(m *Perfmon) {
 }
 
 func (c *Client) drawPing(m *Perfmon) {
-	wsz := videoGetWindowSize()
+	wsz := videoCanvasSize()
 
 	th := wsz.Y - 80 - c.r.FontHeight(nil)
 	str := c.Strings().GetStringInFile("Ping", "client.c")
@@ -149,7 +149,7 @@ func (c *Client) drawPing(m *Perfmon) {
 }
 
 func (c *Client) drawProfile(m *Perfmon) {
-	wsz := videoGetWindowSize()
+	wsz := videoCanvasSize()
 
 	th := 2*perfmonSz - c.r.FontHeight(nil)
 	str := c.Strings().GetStringInFile("CSTiming", "client.c")
@@ -189,7 +189,7 @@ func (c *Client) drawProfile(m *Perfmon) {
 }
 
 func (c *Client) drawFPS(m *Perfmon) {
-	wsz := videoGetWindowSize()
+	wsz := videoCanvasSize()
 
 	c.r.Data().SetTextColor(nox_color_white_2523948)
 	str := c.Strings().GetStringInFile("FPS", "client.c")

@@ -82,7 +82,7 @@ type Client struct {
 	joinedDrawDeadline            time.Time
 	joinedPresentation            joinedPresentationPacing
 	creditsPresentDeadline        time.Time
-	pendingGameVideoMode          image.Point
+	pendingGameResolution         image.Point
 	language                      gameLanguage
 	frameCallbackActive_699144    bool // Global cleared by GAME.EXE 00430215 and 00435FE7.
 	draggedSpellID_6E037C         uint32

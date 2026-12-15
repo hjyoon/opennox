@@ -42,7 +42,7 @@ func New(log *slog.Logger, title string, sz image.Point) (*Window, error) {
 	}
 	h := &Window{
 		log: log,
-		win: win, prevSz: sz,
+		win: win, restoreWindowSize: sz,
 	}
 	h.SetScreenMode(seat.Windowed)
 	if err := h.initGL(); err != nil {
@@ -54,24 +54,24 @@ func New(log *slog.Logger, title string, sz image.Point) (*Window, error) {
 }
 
 type Window struct {
-	log       *slog.Logger
-	win       *sdl.Window
-	gl        opengl.Window
-	glContext glContextOwner
-	prevPos   image.Point
-	prevSz    image.Point
-	drawSz    image.Point
-	textInp   bool
-	mode      seat.ScreenMode
-	rel       bool
-	mpos      image.Point
-	onResize  []func(sz image.Point)
-	onInput   []func(ev seat.InputEvent)
+	log                   *slog.Logger
+	win                   *sdl.Window
+	gl                    opengl.Window
+	glContext             glContextOwner
+	restoreWindowPosition image.Point
+	restoreWindowSize     image.Point
+	lastDrawableSize      image.Point
+	textInp               bool
+	requestedMode         seat.ScreenMode // Set by OpenNox. SDL reports fullscreen and maximized flags independently.
+	rel                   bool
+	mpos                  image.Point
+	onResize              []func(sz image.Point)
+	onInput               []func(ev seat.InputEvent)
 
-	pendingSize      image.Point
-	pendingResizable *bool
-	mouseTiming      bool
-	nativeMouseTrace *nativeMouseTrace
+	pendingLogicalSize image.Point
+	pendingResizable   *bool
+	mouseTiming        bool
+	nativeMouseTrace   *nativeMouseTrace
 }
 
 func (win *Window) Close() error {
@@ -144,7 +144,7 @@ func (win *Window) ScreenMaxSize() image.Point {
 	}
 }
 
-func (win *Window) setSize(sz image.Point) {
+func (win *Window) setLogicalSize(sz image.Point) {
 	win.log.Info("window", "size", sz)
 	win.win.SetSize(int32(sz.X), int32(sz.Y))
 }
@@ -155,18 +155,18 @@ func (win *Window) center() {
 
 func (win *Window) ResizeScreen(sz image.Point) {
 	if sz == (image.Point{}) {
-		win.pendingSize = image.Point{}
+		win.pendingLogicalSize = image.Point{}
 		return
 	}
-	if win.mode != seat.Windowed {
+	if win.requestedMode != seat.Windowed {
 		return
 	}
-	win.pendingSize = sz
+	win.pendingLogicalSize = sz
 	win.applyWindowedChanges()
 }
 
 func (win *Window) SetWindowResizable(resizable bool) {
-	if win.mode != seat.Windowed {
+	if win.requestedMode != seat.Windowed {
 		return
 	}
 	win.pendingResizable = &resizable
@@ -174,11 +174,11 @@ func (win *Window) SetWindowResizable(resizable bool) {
 }
 
 func (win *Window) applyWindowedChanges() {
-	if win.win == nil || win.mode != seat.Windowed ||
-		(win.pendingSize == (image.Point{}) && win.pendingResizable == nil) {
+	if win.win == nil || win.requestedMode != seat.Windowed ||
+		(win.pendingLogicalSize == (image.Point{}) && win.pendingResizable == nil) {
 		return
 	}
-	// The window manager can enter fullscreen without calling SetScreenMode.
+	// SDL can report an externally managed fullscreen or maximized window.
 	if win.win.GetFlags()&(sdl.WINDOW_FULLSCREEN|sdl.WINDOW_MAXIMIZED) != 0 {
 		return
 	}
@@ -186,12 +186,12 @@ func (win *Window) applyWindowedChanges() {
 		win.pendingResizable = nil
 		win.win.SetResizable(*resizable)
 	}
-	if sz := win.pendingSize; sz != (image.Point{}) {
-		win.pendingSize = image.Point{}
+	if sz := win.pendingLogicalSize; sz != (image.Point{}) {
+		win.pendingLogicalSize = image.Point{}
 		if sz != win.LogicalSize() {
-			win.setSize(sz)
+			win.setLogicalSize(sz)
 		}
-		win.prevSz = sz
+		win.restoreWindowSize = sz
 	}
 }
 
@@ -205,22 +205,22 @@ func (win *Window) setRelative(rel bool) {
 }
 
 func (win *Window) SetScreenMode(mode seat.ScreenMode) {
-	if win.mode == mode {
+	if win.requestedMode == mode {
 		return
 	}
-	if win.mode == seat.Windowed {
+	if win.requestedMode == seat.Windowed {
 		// preserve size and pos, so we can restore them later
-		win.prevSz = win.LogicalSize()
-		win.prevPos = win.screenPos()
+		win.restoreWindowSize = win.LogicalSize()
+		win.restoreWindowPosition = win.screenPos()
 	}
 	switch mode {
 	case seat.Windowed:
 		win.win.SetFullscreen(0)
 		win.win.SetResizable(true)
 		win.win.SetBordered(true)
-		win.setSize(win.prevSz)
-		if win.prevPos != (image.Point{}) {
-			win.win.SetPosition(int32(win.prevPos.X), int32(win.prevPos.Y))
+		win.setLogicalSize(win.restoreWindowSize)
+		if win.restoreWindowPosition != (image.Point{}) {
+			win.win.SetPosition(int32(win.restoreWindowPosition.X), int32(win.restoreWindowPosition.Y))
 		} else {
 			win.center()
 		}
@@ -233,7 +233,7 @@ func (win *Window) SetScreenMode(mode seat.ScreenMode) {
 	case seat.Fullscreen:
 		win.win.SetResizable(false)
 		win.win.SetBordered(false)
-		win.setSize(win.ScreenMaxSize())
+		win.setLogicalSize(win.ScreenMaxSize())
 		win.win.SetFullscreen(uint32(sdl.WINDOW_FULLSCREEN_DESKTOP))
 		sdl.ShowCursor(sdl.DISABLE)
 		win.setRelative(true)
@@ -241,12 +241,12 @@ func (win *Window) SetScreenMode(mode seat.ScreenMode) {
 		win.win.SetFullscreen(0)
 		win.win.SetResizable(false)
 		win.win.SetBordered(true)
-		win.setSize(win.ScreenMaxSize())
+		win.setLogicalSize(win.ScreenMaxSize())
 		win.center()
 		sdl.ShowCursor(sdl.DISABLE)
 		win.setRelative(false)
 	}
-	win.mode = mode
+	win.requestedMode = mode
 }
 
 // SetGamma sets screen gamma parameter.
@@ -256,7 +256,7 @@ func (win *Window) SetGamma(v float32) {
 
 func (win *Window) OnScreenResize(fnc func(sz image.Point)) {
 	if len(win.onResize) == 0 && win.win != nil {
-		win.drawSz = win.ScreenSize()
+		win.lastDrawableSize = win.ScreenSize()
 	}
 	win.onResize = append(win.onResize, fnc)
 }
@@ -268,10 +268,10 @@ func (win *Window) notifyScreenResize() {
 	// Event data is in logical window units; consumers render in drawable
 	// pixels, which can differ on a Retina display. Sample the current size.
 	sz := win.ScreenSize()
-	if sz.X <= 0 || sz.Y <= 0 || sz == win.drawSz {
+	if sz.X <= 0 || sz.Y <= 0 || sz == win.lastDrawableSize {
 		return
 	}
-	win.drawSz = sz
+	win.lastDrawableSize = sz
 	callbacks := append([]func(image.Point){}, win.onResize...)
 	for _, fnc := range callbacks {
 		fnc(sz)

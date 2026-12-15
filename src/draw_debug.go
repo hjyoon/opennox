@@ -218,7 +218,7 @@ func drawDebugAI_476270(vp *noxrender.Viewport) {
 	lp := vp.ToScreenPos(last.Point())
 	r.DrawBorder(lp.X-2, lp.Y-2, 5, 5, nox_color_white_2523948)
 
-	vsz := videoGetWindowSize()
+	vsz := videoCanvasSize()
 	xmin := int(float32(vp.World.Min.X/common.GridStep) + 0.5)
 	ymin := int(float32(vp.World.Min.Y/common.GridStep) + 0.5)
 	xmax := int(float32((vp.World.Min.X+vsz.X)/common.GridStep) + 0.5)

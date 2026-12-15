@@ -135,23 +135,23 @@ func (c *Client) resetRenderer(sz image.Point, init bool) error {
 }
 
 func (c *Client) gameResetVideoMode(inMenu, force bool) error {
-	var mode image.Point
+	var resolution image.Point
 	if inMenu {
 		if debugMainloop {
 			videoLog.Printf("gameUpdateVideoMode: menu (%s)", caller(1))
 		}
-		mode = videoGetMenuMode()
+		resolution = videoGetMenuMode()
 	} else {
 		if debugMainloop {
 			videoLog.Printf("gameUpdateVideoMode: game (%s)", caller(1))
 		}
-		mode = c.videoGetGameMode()
+		resolution = c.configuredGameResolution()
 	}
-	videoLog.Printf("mode switch: %+v (menu: %v)", mode, inMenu)
-	videoResizeView(mode)
-	mode = videoGetWindowSize()
-	if force || mode != noxPixBuffer.img.Size() {
-		if err := recreateBuffersAndTarget(mode); err != nil {
+	videoLog.Printf("mode switch: %+v (menu: %v)", resolution, inMenu)
+	setClampedVideoCanvasSize(resolution)
+	canvasSize := videoCanvasSize()
+	if force || canvasSize != noxPixBuffer.img.Size() {
+		if err := recreateBuffersAndTarget(canvasSize); err != nil {
 			return err
 		}
 		c.initializeDefaultRenderPalette_4A96C0()
@@ -159,11 +159,11 @@ func (c *Client) gameResetVideoMode(inMenu, force bool) error {
 	}
 	if c.Win != nil {
 		// The menu canvas scales to the window, which starts at 640x480.
-		windowedSize := mode
+		windowedTargetSize := canvasSize
 		if inMenu {
-			windowedSize = image.Point{}
+			windowedTargetSize = image.Point{}
 		}
-		c.Win.SetWindowedSize(windowedSize, true)
+		c.Win.SetWindowedSize(windowedTargetSize, true)
 	}
 	return nil
 }

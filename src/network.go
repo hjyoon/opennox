@@ -539,7 +539,7 @@ func sendMatchTimerStatus_4D8F50(recipient ntype.PlayerInd, enabled int) {
 func (s *Server) netSendAudioEvent(u *server.Object, ev *server.AudioEvent, perc int32) bool {
 	return s.Server.SendAudioEvent501FD0(u, ev, perc, server.AudioEventPacketRuntime501FD0{
 		WindowWidth: func() int32 {
-			return int32(videoGetWindowSize().X)
+			return int32(videoCanvasSize().X)
 		},
 	})
 }

@@ -133,7 +133,7 @@ func TestOptionsConfigChild(t *testing.T) {
 	}
 	c.Inp = input.New(c.Log, sc, false, 0)
 	keyBinding = keybind.New(s.Strings())
-	c.videoSetGameMode(image.Pt(640, 480))
+	c.setConfiguredGameResolution(image.Pt(640, 480))
 	if phase == "ordered-settings" {
 		testLegacyConfigSettingOrder(t)
 		return
@@ -325,7 +325,7 @@ func TestOptionsConfigChild(t *testing.T) {
 		if got := animation.StartSlideOut(); got != 1 {
 			t.Fatalf("C options close returned %d", got)
 		}
-		if sc.ScreenSize() != image.Pt(640, 480) || c.videoGetGameMode() != image.Pt(640, 480) {
+		if sc.ScreenSize() != image.Pt(640, 480) || c.configuredGameResolution() != image.Pt(640, 480) {
 			t.Fatal("E2E options close applied the pending resolution")
 		}
 		if animation.State() != gui.AnimOut || gui.AnimGlobalState() != gui.AnimOut {
@@ -418,13 +418,13 @@ func TestOptionsConfigChild(t *testing.T) {
 		// animation callback with resolution changes and disk writes enabled.
 		menuWindow := image.Pt(900, 700)
 		sc.ResizeScreen(menuWindow)
-		if c.videoGetGameMode() != image.Pt(640, 480) {
+		if c.configuredGameResolution() != image.Pt(640, 480) {
 			t.Fatal("game resolution changed before options close/apply")
 		}
 		if got := animation.StartSlideOut(); got != 1 {
 			t.Fatalf("C options close returned %d", got)
 		}
-		if sc.ScreenSize() != menuWindow || c.videoGetGameMode() != guiOptionsRes || c.GetWindowMode() != windowMode || g_fullscreen_cfg != windowMode {
+		if sc.ScreenSize() != menuWindow || c.configuredGameResolution() != guiOptionsRes || c.GetWindowMode() != windowMode || g_fullscreen_cfg != windowMode {
 			t.Fatal("options close did not save the game resolution while retaining the menu window")
 		}
 		if animation.State() != gui.AnimOut || gui.AnimGlobalState() != gui.AnimOut {
@@ -466,7 +466,7 @@ func TestOptionsConfigChild(t *testing.T) {
 	c.Win.SetStretched(viper.GetBool(configVideoStretch))
 	c.Win.SetFiltering(viper.GetBool(configVideoFiltering))
 	videoUpdateGameMode(image.Pt(viper.GetInt(configVideoWidth), viper.GetInt(configVideoHeight)))
-	if !c.GetStretch() || c.GetFiltering() || c.videoGetGameMode() != image.Pt(800, 600) || sc.ScreenSize() != image.Pt(640, 480) || viper.GetString("options_test_unrelated") != "preserved" || configDirty {
+	if !c.GetStretch() || c.GetFiltering() || c.configuredGameResolution() != image.Pt(800, 600) || sc.ScreenSize() != image.Pt(640, 480) || viper.GetString("options_test_unrelated") != "preserved" || configDirty {
 		t.Fatal("fresh process did not restore YAML settings/size or modified unrelated data")
 	}
 	if getGammaSlider() != 73 || getGamma() != gammaMin+(gammaMax-gammaMin)*0.73 || legacyGamma != 37 || nox_video_getCutSize() != 83 || c.GetSensitivity() != 1.75 || c.GetWindowMode() != windowMode {

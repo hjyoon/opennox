@@ -37,7 +37,7 @@ func testOptionsVideoApply(t *testing.T, c *Client, sc *headless.Seat, phase str
 			continue
 		}
 		for _, mode := range []int{-3, -1, -2} {
-			c.videoSetGameMode(initial)
+			c.setConfiguredGameResolution(initial)
 			c.UpdateFullScreen(-3)
 			c.Win.SetWindowedSize(image.Point{}, true)
 			sc.ResizeScreen(menuWindow)
@@ -49,8 +49,8 @@ func testOptionsVideoApply(t *testing.T, c *Client, sc *headless.Seat, phase str
 			if phase == "video-apply-e2e" {
 				wantSize, wantCheckpoint = initial, 99
 			}
-			if sc.ScreenSize() != menuWindow || c.videoGetGameMode() != wantSize || g_fullscreen_cfg != wantCheckpoint || c.GetWindowMode() != mode {
-				t.Fatalf("%s resolution %d mode %d: seat=%v game=%v checkpoint=%d live=%d; want %v/%v/%d", phase, index, mode, sc.ScreenSize(), c.videoGetGameMode(), g_fullscreen_cfg, c.GetWindowMode(), menuWindow, wantSize, wantCheckpoint)
+			if sc.ScreenSize() != menuWindow || c.configuredGameResolution() != wantSize || g_fullscreen_cfg != wantCheckpoint || c.GetWindowMode() != mode {
+				t.Fatalf("%s resolution %d mode %d: seat=%v game=%v checkpoint=%d live=%d; want %v/%v/%d", phase, index, mode, sc.ScreenSize(), c.configuredGameResolution(), g_fullscreen_cfg, c.GetWindowMode(), menuWindow, wantSize, wantCheckpoint)
 			}
 		}
 	}

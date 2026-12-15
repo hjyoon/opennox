@@ -163,7 +163,7 @@ func applyStartupWindowOptions(options startupOptions) {
 
 func loadStartupMedia() error {
 	if !isDedicatedServer {
-		videoResizeView(image.Point{})
+		setClampedVideoCanvasSize(image.Point{})
 		if err := noxClient.gameResetVideoMode(true, true); err != nil {
 			return fmt.Errorf("failed to update video mode: %w", err)
 		}

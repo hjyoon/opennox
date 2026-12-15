@@ -279,7 +279,7 @@ func (c *Client) ShowMapDownloadDialog_4CC770() {
 	dialog := newWindowFromFile(c.GUI, mapDownloadDialogFilename_5B4DDC, c.handleMapDownloadMessage_4CC890)
 	c.mapsend.progressDialog_748288 = dialog
 	dialog.SetAllFuncs(c.handleMapDownloadInput_4CC830, nil, nil)
-	dialog.SetPos(mapDownloadDialogPosition_4CC7C4(c.videoGetGameMode(), videoGetMaxSize()))
+	dialog.SetPos(mapDownloadDialogPosition_4CC7C4(c.configuredGameResolution(), videoGetMaxSize()))
 	dialog.ShowModal()
 }
 

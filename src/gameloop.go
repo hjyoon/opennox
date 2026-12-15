@@ -460,7 +460,7 @@ func (c *Client) beginClientLoopPhase() *frameTiming {
 	mainloopContinue = true
 	menuOrHostLoopEnabled_59DC10 = true
 	c.resetClientFramePacing()
-	c.pendingGameVideoMode = image.Point{}
+	c.pendingGameResolution = image.Point{}
 	timing := c.frameTiming
 	if timing != nil {
 		timing.reset()
@@ -520,7 +520,7 @@ func (c *Client) runClientFrame(timing *frameTiming) bool {
 	}
 	c.prepareFrameLimit()
 	c.processInput()
-	if err := c.applyPendingGameVideoMode(); err != nil {
+	if err := c.applyPendingGameResolution(); err != nil {
 		videoLog.Printf("cannot restore game resolution: %v", err)
 		mainloopStopError = true
 		return false
@@ -833,7 +833,7 @@ func establishGameSession_435A10() error {
 // GAME.EXE 00435A28 (PE32 0x035A28) builds the common player options
 // before branching to the local host or opening the remote connection.
 func prepareGameSessionPlayerOptions_435A28() PlayerOpts {
-	screenSize := noxClient.videoGetGameMode()
+	screenSize := noxClient.configuredGameResolution()
 	characterSave := clientCurSave()
 	connectionProfile := legacy.ClientHostProfile_431770()
 	character := &characterSave.Player
@@ -1045,7 +1045,7 @@ func enterConnectedGameplay_4017F5() error {
 		noxClient.SetDrawFunc(nil)
 	} else {
 		if !noxflags.HasGame(noxflags.GameMapDownloadPending) {
-			if mode := noxClient.videoGetGameMode(); mode.X == 0 || mode.Y == 0 {
+			if mode := noxClient.configuredGameResolution(); mode.X == 0 || mode.Y == 0 {
 				mode.X = noxDefaultWidth
 				mode.Y = noxDefaultHeight
 				videoUpdateGameMode(mode)

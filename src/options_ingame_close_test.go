@@ -46,7 +46,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 	if phase == "ingame-custom-resolution" {
 		openedSize = image.Pt(928, 522)
 	}
-	c.videoSetGameMode(openedSize)
+	c.setConfiguredGameResolution(openedSize)
 	c.Win.SetWindowedSize(openedSize, true)
 	guiOptionsRes = image.Pt(640, 480) // A stale pending value before construction.
 	if err := os.Mkdir("window", 0o700); err != nil {
@@ -143,17 +143,17 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		}
 		control := root.ChildByID(legacy.OptionsResolutionFirstID)
 		root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(control.C())})
-		if c.pendingGameVideoMode != initial || noxPixBuffer.img.Size() != openedSize {
+		if c.pendingGameResolution != initial || noxPixBuffer.img.Size() != openedSize {
 			t.Fatal("selection did not queue the resize for the frame boundary")
 		}
-		if err := c.applyPendingGameVideoMode(); err != nil {
+		if err := c.applyPendingGameResolution(); err != nil {
 			t.Fatal(err)
 		}
 		if rollback {
-			if !slices.Equal(resetSizes, []image.Point{initial, openedSize}) || c.pendingGameVideoMode != (image.Point{}) {
-				t.Fatalf("resize attempts = %v, queued mode = %v", resetSizes, c.pendingGameVideoMode)
+			if !slices.Equal(resetSizes, []image.Point{initial, openedSize}) || c.pendingGameResolution != (image.Point{}) {
+				t.Fatalf("resize attempts = %v, queued mode = %v", resetSizes, c.pendingGameResolution)
 			}
-			if noxPixBuffer.img.Size() != openedSize || sc.ScreenSize() != openedSize || c.videoGetGameMode() != openedSize ||
+			if noxPixBuffer.img.Size() != openedSize || sc.ScreenSize() != openedSize || c.configuredGameResolution() != openedSize ||
 				root.GetFlags().IsHidden() || nox_video_getCutSize() != cut || c.r.Data().GetLightColor() != light {
 				t.Fatal("failed resolution change did not restore the original view")
 			}
@@ -166,7 +166,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 			}
 			return
 		}
-		if noxPixBuffer.img.Size() != initial || sc.ScreenSize() != initial || c.videoGetGameMode() != initial || root.GetFlags().IsHidden() {
+		if noxPixBuffer.img.Size() != initial || sc.ScreenSize() != initial || c.configuredGameResolution() != initial || root.GetFlags().IsHidden() {
 			t.Fatal("the new canvas and window must be active while Options is open")
 		}
 		if got := c.r.Data().GetLightColor(); got != light {
@@ -197,8 +197,8 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		if got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(close.C())})); got != 1 {
 			t.Fatalf("unchanged-resolution C Close returned %d", got)
 		}
-		if sc.ScreenSize() != openedSize || c.videoGetGameMode() != openedSize || g_fullscreen_cfg != -2 || !root.GetFlags().IsHidden() {
-			t.Fatalf("unchanged-resolution Close changed the size or missed its checkpoint: seat=%v game=%v checkpoint=%d", sc.ScreenSize(), c.videoGetGameMode(), g_fullscreen_cfg)
+		if sc.ScreenSize() != openedSize || c.configuredGameResolution() != openedSize || g_fullscreen_cfg != -2 || !root.GetFlags().IsHidden() {
+			t.Fatalf("unchanged-resolution Close changed the size or missed its checkpoint: seat=%v game=%v checkpoint=%d", sc.ScreenSize(), c.configuredGameResolution(), g_fullscreen_cfg)
 		}
 		data, err := os.ReadFile("nox.cfg")
 		if err != nil {
@@ -221,7 +221,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		// mouse routing, draw-buffer rebuild and game-loop resize are separate.
 		root.Show()
 		quit.Show()
-		c.videoSetGameMode(initial)
+		c.setConfiguredGameResolution(initial)
 		c.UpdateFullScreen(-3)
 		c.Win.SetWindowedSize(initial, true)
 		c.UpdateFullScreen(-2) // Live borderless, different from the save checkpoint.
@@ -237,7 +237,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		if guiOptionsRes != res || viper.GetInt(configVideoWidth) != res.X || viper.GetInt(configVideoHeight) != res.Y {
 			t.Fatalf("C selection %d did not reach the real configuration handler", index)
 		}
-		if sc.ScreenSize() != initial || c.videoGetGameMode() != initial || g_fullscreen_cfg != -3 {
+		if sc.ScreenSize() != initial || c.configuredGameResolution() != initial || g_fullscreen_cfg != -3 {
 			t.Fatal("resolution selection applied before options close")
 		}
 		switch phase {
@@ -259,8 +259,8 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		if phase == "ingame-save" {
 			wantMode, wantCheckpoint = res, -2
 		}
-		if got := sc.ScreenSize(); got != initial || c.videoGetGameMode() != wantMode || g_fullscreen_cfg != wantCheckpoint {
-			t.Errorf("%s resolution %d: seat=%v game=%v checkpoint=%d; want %v/%v/%d", phase, index, got, c.videoGetGameMode(), g_fullscreen_cfg, initial, wantMode, wantCheckpoint)
+		if got := sc.ScreenSize(); got != initial || c.configuredGameResolution() != wantMode || g_fullscreen_cfg != wantCheckpoint {
+			t.Errorf("%s resolution %d: seat=%v game=%v checkpoint=%d; want %v/%v/%d", phase, index, got, c.configuredGameResolution(), g_fullscreen_cfg, initial, wantMode, wantCheckpoint)
 		}
 		data, err := os.ReadFile("nox.cfg")
 		if err != nil {

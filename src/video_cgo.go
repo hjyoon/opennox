@@ -47,8 +47,8 @@ const (
 )
 
 var (
-	nox_win_width                  int = noxDefaultWidth
-	nox_win_height                 int = noxDefaultHeight
+	nox_win_width                  int = noxDefaultWidth  // PE32 009756CC, current canvas width.
+	nox_win_height                 int = noxDefaultHeight // PE32 00975D24, current canvas height.
 	smallWindowMode_699178         bool
 	nox_enable_threads             = true
 	noxPixBuffer                   videoPixelBuffers
@@ -57,8 +57,8 @@ var (
 	movieCompletionCallback_714A48 func()
 	softwareCursorVisible_6F7C5C   bool
 
-	nox_win_width_game  = noxDefaultWidth
-	nox_win_height_game = noxDefaultHeight
+	configuredGameWidth_59D684  = noxDefaultWidth  // Read by GAME.EXE 0043BEB8.
+	configuredGameHeight_59D688 = noxDefaultHeight // Read by GAME.EXE 0043BEC8.
 
 	nox_color_black_2650656  = noxcolor.RGB5551Color(0, 0, 0)
 	nox_color_white_2523948  = noxcolor.RGB5551Color(255, 255, 255)
@@ -97,14 +97,15 @@ func OnPixBufferResize(fnc func(sz image.Point)) {
 	noxPixBuffer.onResize = append(noxPixBuffer.onResize, fnc)
 }
 
-func videoGetWindowSize() image.Point {
+// videoCanvasSize is the current game or menu canvas in game pixels.
+func videoCanvasSize() image.Point {
 	return image.Point{
 		X: nox_win_width,
 		Y: nox_win_height,
 	}
 }
 
-func videoSetWindowSize(sz image.Point) {
+func setVideoCanvasSize(sz image.Point) {
 	legacy.Set_nox_win_width(sz.X)
 	legacy.Set_nox_win_height(sz.Y)
 	nox_win_width = sz.X
@@ -153,16 +154,17 @@ func setVideoMaxSize_430C30(width, height int) {
 	videoSetMaxSize(image.Point{X: width, Y: height})
 }
 
-func (c *Client) videoGetGameMode() image.Point {
+// configuredGameResolution is the selected resolution for gameplay.
+func (c *Client) configuredGameResolution() image.Point {
 	return image.Point{
-		X: nox_win_width_game,
-		Y: nox_win_height_game,
+		X: configuredGameWidth_59D684,
+		Y: configuredGameHeight_59D688,
 	}
 }
 
-func (c *Client) videoSetGameMode(mode image.Point) {
-	nox_win_width_game = mode.X
-	nox_win_height_game = mode.Y
+func (c *Client) setConfiguredGameResolution(mode image.Point) {
+	configuredGameWidth_59D684 = mode.X
+	configuredGameHeight_59D688 = mode.Y
 }
 
 func nox_video_setBackBufferCopyFunc_4AD100() error {
@@ -335,7 +337,7 @@ func recreateRenderTarget(sz image.Point) error {
 	previousCursor := c.Nox_client_getCursorType()
 	c.Nox_client_setCursorType(gui.CursorSelect)
 	wasCursorVisible := setSoftwareCursorVisible_48B3E0(false)
-	if err := videoInit(videoGetWindowSize(), int(flags)); err != nil {
+	if err := videoInit(videoCanvasSize(), int(flags)); err != nil {
 		errorTitle := c.Strings().GetStringInFile("result:ERROR", "C:\\NoxPost\\src\\Client\\Io\\Win95\\dxvideo.c")
 		drawWarning := c.Strings().GetStringInFile("gfxDdraw.c:DXWarning", "C:\\NoxPost\\src\\Client\\Io\\Win95\\dxvideo.c")
 		// TODO: show OS modal message

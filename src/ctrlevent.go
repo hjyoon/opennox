@@ -130,7 +130,7 @@ func (c *CtrlEventHandler) enqueuePlayerOrientation_42D6B0(mousePosition image.P
 	if highlighted := legacy.HighlightedDrawable_476F80(); highlighted != nil {
 		y = viewportWorldToScreenY_4739D0(highlighted.Pos().Y)
 	}
-	viewportSize := videoGetWindowSize()
+	viewportSize := videoCanvasSize()
 	relativeX := x - viewportSize.X/2
 	relativeY := y - viewportSize.Y/2
 	// TODO: Support gamepad aiming again.

@@ -332,7 +332,7 @@ func writeConfigLegacyMain(sect *cfg.Section) {
 }
 
 func writeLegacyDisplayConfig(sect *cfg.Section) {
-	mode := noxClient.videoGetGameMode()
+	mode := noxClient.configuredGameResolution()
 	sect.Set("VideoMode", fmt.Sprintf("%d %d 16", mode.X, mode.Y))
 	sect.Set("Stretched", strconv.Itoa(g_scaled_cfg))
 	sect.Set("Fullscreen", strconv.Itoa(g_fullscreen_cfg))

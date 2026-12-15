@@ -38,7 +38,7 @@ func loadEscapeMenu_445790() int {
 		}
 		win.SetPos(image.Pt((canvas.X-sz.X)/2, y))
 	}
-	layout(image.Point{}, videoGetWindowSize())
+	layout(image.Point{}, videoCanvasSize())
 	win.OnCanvasResize(layout)
 	legacy.ToggleEscapeMenu_445C40()
 	serverQuitPendingAcks_69DF2C = 0

@@ -91,7 +91,7 @@ func init() {
 }
 
 func videoModeID() int {
-	mode := noxClient.videoGetGameMode()
+	mode := noxClient.configuredGameResolution()
 	for i, res := range noxVideoModes {
 		if mode == res {
 			return i
@@ -143,7 +143,7 @@ func videoGetMaxSize() image.Point {
 	return noxVideoMax
 }
 
-func videoResizeView(mode image.Point) {
+func setClampedVideoCanvasSize(mode image.Point) {
 	max := videoGetMaxSize()
 	if mode.X > max.X {
 		mode.X = max.X
@@ -151,7 +151,7 @@ func videoResizeView(mode image.Point) {
 	if mode.Y > max.Y {
 		mode.Y = max.Y
 	}
-	videoSetWindowSize(mode)
+	setVideoCanvasSize(mode)
 }
 
 func changeWindowedOrFullscreen() {

@@ -435,7 +435,7 @@ func (s *Server) getGameInfo() xwisInfoShort {
 	}
 	res := videoGetMaxSize()
 	if !isDedicatedServer {
-		res = noxClient.videoGetGameMode()
+		res = noxClient.configuredGameResolution()
 	}
 	return xwisInfoShort{
 		Port:       s.ServerPort(),
@@ -621,7 +621,7 @@ func initGameSession435CC0() error {
 	c.SetDrawFunc(c.clientDraw)
 	gameSetPlayState(3)
 	c.Objs.LoadError = false
-	sz := videoGetWindowSize()
+	sz := videoCanvasSize()
 	vp := c.Viewport()
 	vp.Screen = image.Rect(0, 0, sz.X-1, sz.Y-1)
 	vp.Size = sz
@@ -975,7 +975,7 @@ func nox_game_guiInit_473680() error {
 	if legacy.Nox_xxx_cliPrepareGameplay1_460E60() == 0 {
 		return errors.New("nox_xxx_cliPrepareGameplay1_460E60 failed")
 	}
-	vsz := videoGetWindowSize()
+	vsz := videoCanvasSize()
 	consoleRoot := guiCon.Init(vsz)
 	if consoleRoot == nil {
 		return errors.New("nox_gui_console_Create_450C70 failed")

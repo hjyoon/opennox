@@ -41,7 +41,8 @@ func (world *Server) MonsterSelectEnemy528610(monster *Object) {
 	update := monster.UpdateDataMonster()
 	update.CurrentEnemy = nil
 	bestDistanceSquared := float32(100000000)
-	for _, target := range update.SightTargets[:update.SightTargetCount_528560()] {
+	for targetIndex := 0; targetIndex < update.SightTargetCount_528560(); targetIndex++ {
+		target := update.SightTargets[targetIndex]
 		if target == nil {
 			continue
 		}
@@ -49,7 +50,15 @@ func (world *Server) MonsterSelectEnemy528610(monster *Object) {
 			update.CurrentEnemy = target
 			return
 		}
-		if !world.IsEnemyTo(monster, target) || ObjectKillableNative528190(target) == 0 {
+		if !world.IsEnemyTo(monster, target) {
+			continue
+		}
+		target = update.SightTargets[targetIndex] // GAME.EXE 00528660.
+		if target == nil || ObjectKillableNative528190(target) == 0 {
+			continue
+		}
+		target = update.SightTargets[targetIndex] // GAME.EXE 0052866F.
+		if target == nil {
 			continue
 		}
 		distanceSquared := pointDistanceSquared53(target.WorldPosition, monster.WorldPosition)

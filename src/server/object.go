@@ -1639,6 +1639,8 @@ func (s *Server) IsEnemyTo(observer, target *Object) bool {
 			return false
 		}
 	}
+	// GAME.EXE 00533264 resolves both owner chains after the Charming and
+	// observer gates. The effective controllers determine team affiliation.
 	observerController := observer.FindOwnerChainPlayer()
 	targetController := target.FindOwnerChainPlayer()
 	if observerController == targetController {

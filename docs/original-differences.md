@@ -222,3 +222,11 @@
 - 기능 리비전 `4d5d630fe`에서 Go 1.27.5, `CGO_ENABLED=0`으로 일반 `-short` 44개와 HD·전용 서버 각 3개 패키지가 통과했다. 이 Mac에서 macOS arm64, Linux amd64, Windows amd64용 일반·HD·전용 서버 9개를 빌드하고 메타데이터의 소스 리비전과 CGo 비활성 상태를 확인했다. 원본 `GAME.EXE`의 코드 5,159구간과 데이터 1,223구간이 매니페스트와 일치했다.
 - Elimination 유예 종료의 610·611프레임 경계와 180초 기본 카운트다운을 확인했다. Quest 시작 후 실제 출구를 다섯 번 사용해 6단계 Golem 관통 세 건과 HUD 기준 화면 두 장을 검증했다. 클래식 스크립트의 Move·Wander 8건과 실제 Quest 20단계 맵 전환도 통과했다. `72c0f67d1`, `ecf02598b`, `d72135c6a`, `2bbe44981`, [Elimination 회귀](../src/server_elimination_test.go), [Quest 맵 전환](../scripts/e2e/host-quest-twenty-stages-map-oracle.yaml)
 - BluDeath가 없는 참가자가 로컬 HTTP에서 맵을 내려받고 UDP로 경기 준비를 완료했다. 호스트와 참가자 각각의 영문·유니코드·키패드·IME 채팅과 전달을 검증했다. 최종 macOS 빌드로 ColorLight의 화면 출력과 인벤토리의 열기·드래그·놓기 기준 PNG를 다시 확인했다. `6a64774cf`, `4d5d630fe`, [ColorLight](../scripts/e2e/host-game-color-light.yaml), [인벤토리](../scripts/e2e/host-game-inventory.yaml)
+
+### 2026-12-15 상태 전이·Quest 저장·GUI·객체 동기화·스크립트·시야 검증
+
+- 소스 리비전 `436fbedaf`에서 Go 1.27.5, `CGO_ENABLED=0`으로 일반 `-short` 44개 패키지와 HD·전용 서버 각 3개 패키지가 통과했다. 이 Mac에서 macOS arm64, Linux amd64, Windows amd64용 일반·HD·전용 서버 9개를 빌드하고 소스 리비전과 CGo 비활성 상태를 확인했다. 원본 `GAME.EXE` 코드 5,159구간과 데이터 1,223구간이 매니페스트와 일치했다.
+- 실제 활 발사와 전사 능력 5종, Solo Quest 시작과 호스트의 다음 단계 입장, Options 291개 검사와 서버 고급 설정을 실행했다. 종료 알림을 복원하면서 저장 메뉴 테스트 두 곳의 조회 대역을 각 하위 테스트가 끝날 때 해제했다. `a887a56d0`, `95a360289`, `253829e6f`, `a0dd44026`, `436fbedaf`
+- 객체 복제의 원본 조건 5,918건을 Pure Go에서 실행했다. 두 로컬 프로세스에서 BluDeath 다운로드, UDP 경기 준비와 양쪽 채팅을 검증했다. War01a 승강기의 오르기와 내리기도 실행했다. `9b9027d7e`
+- 클래식 Move·Wander 8건과 호스트 전투의 `PlayerDeath` 이벤트를 확인했다. 고정 맵을 요구하는 Quest 사망 시나리오는 G41의 1단계 맵에서 중단됐다. 별도 Quest 1단계 `g_cryptd`에 스파이더를 배치하고 일반 공격으로 체력이 450에서 0까지 감소하는 경로를 양쪽 빌드에서 실행했다. `PlayerDeath`와 서버·클라이언트 사망 상태가 두 빌드 모두 2,853프레임에 확인됐다. `56cadb15a`, `4eb955f6c`
+- 선제공격 16건에서 피해·시점·획득·공격 상태를 이전 빌드와 대조했다. 실제 Charm은 45프레임에 소유권을 이전했다. Quest가 2단계로 갈 때 소환물 5마리가 정리됐고, 캠페인에서 Wolf 한 마리와 Urchin 두 마리가 자동 저장과 복원을 거쳐 다음 맵으로 이동했다. `4eb955f6c`, [Charm 시전](../scripts/e2e/host-conjurer-charm-effect.yaml), [Quest 정리](../scripts/e2e/host-quest-spell-pet-stage-cleanup.yaml), [자동 저장 복원](../scripts/e2e/solo-conjurer-pet-autosave-load.yaml)

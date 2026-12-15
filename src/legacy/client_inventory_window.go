@@ -282,8 +282,8 @@ func createInventoryIdentifyWindow(parent *gui.Window) bool {
 	win.SetSize(image.Pt(200, 200))
 	win.SetParent(parent)
 	win.SetPos(image.Pt(51, 15))
-	gui.SetScrollListBoxTextMode(win.ChildByID(9156))
-	child := win.ChildByID(9155)
+	gui.SetScrollListBoxTextMode(win.ChildByID(inventoryIdentifyListID))
+	child := win.ChildByID(inventoryIdentifyImageID)
 	if inventoryWindowABI.identifyDraw != nil {
 		child.SetDrawC(inventoryWindowABI.identifyDraw)
 	} else {

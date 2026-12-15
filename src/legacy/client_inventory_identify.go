@@ -32,6 +32,9 @@ const (
 	inventoryCoopBoltDamageKeyOffset_5A89A0    = 0x5A89A0 - 0x587000 // GAME.EXE 00462E0B selects the cooperative bolt damage key.
 
 	inventoryIdentifyTitleUnits = (inventoryIdentifyArrowTypeOffset_6D8070 - inventoryIdentifyTitleOffset_6D7E68) / 2
+	inventoryIdentifyTitleID    = 9151 // GAME.EXE 004629FB locates the title control.
+	inventoryIdentifyImageID    = 9155 // GAME.EXE 00463332 locates the item image.
+	inventoryIdentifyListID     = 9156 // GAME.EXE 00462A17 locates the description list.
 )
 
 type inventoryIdentifyList struct {
@@ -39,7 +42,7 @@ type inventoryIdentifyList struct {
 }
 
 func (list inventoryIdentifyList) add(text *uint16) {
-	list.window.DispatchWindowMessage(gui.AsWindowPointerEvent(16397, unsafe.Pointer(text), ^uintptr(0)))
+	list.window.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventListAddText, unsafe.Pointer(text), ^uintptr(0)))
 }
 
 func (list inventoryIdentifyList) formatted(key string, values ...formatValue) {
@@ -126,19 +129,18 @@ func drawInventoryIdentify_4627F0(left, top int) uintptr {
 		return uintptr(unsafe.Pointer(selected))
 	}
 	inventoryIdentifyLastItem_6D7E64 = selected
-	root := inventoryWindowOwner.identify
 	title := inventoryIdentifyTitleBuffer_6D7E68()
 	if selected == nil {
 		alloc.StrCopyZero16P(title[:], inventoryLocalizedString("thing.db:IdentifyDescription"))
-		list := root.ChildByID(9156)
-		if result := list.DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0)); result != nil {
+		list := inventoryWindowOwner.identify.ChildByID(inventoryIdentifyListID)
+		if result := list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0)); result != nil {
 			return result.EventRespC()
 		}
 		return 0
 	}
 	startIdentifyTitle_4629A4(title, inventoryLocalizedString("IdentifyItem"))
 	var itemName [256]uint16
-	wideName := clientItemTooltipWide_4BF050(selected, clientItemTooltipDepsFactory_4BF050())
+	wideName := clientItemTooltipWide_4BF050(inventoryIdentifyItem_6D7E60, clientItemTooltipDepsFactory_4BF050())
 	copy(itemName[:len(itemName)-1], alloc.String16UnitsN(wideName, len(itemName)-1))
 	pendingName := memmap.PtrUint16(0x5D4594, inventoryIdentifyPendingNameOffset_6D8078)
 	if equalLegacyWide(&itemName[0], pendingName) {
@@ -146,32 +148,54 @@ func drawInventoryIdentify_4627F0(left, top int) uintptr {
 	}
 	titleEnd := alloc.StrLenS(title[:len(title)-1])
 	alloc.StrCopyZero16P(title[titleEnd:], &itemName[0])
-	root.ChildByID(9151).DispatchWindowMessage(gui.AsWindowPointerEvent(16385, unsafe.Pointer(&title[0]), 0))
-	list := root.ChildByID(9156)
-	list.DispatchWindowMessage(gui.AsWindowEvent(16399, 0, 0))
+	inventoryWindowOwner.identify.ChildByID(inventoryIdentifyTitleID).DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventStaticTextSetText, unsafe.Pointer(&title[0]), 0))
+	list := inventoryWindowOwner.identify.ChildByID(inventoryIdentifyListID)
+	list.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
 
 	description := inventoryIdentifyList{window: list}
 	cooperative := noxflags.HasGame(noxflags.GameModeCoop)
+	// 00462A40 and 00462B95 reload the selection after writing to the list.
+	selected = inventoryIdentifyItem_6D7E60
+	if selected == nil {
+		return 0
+	}
 	appendIdentifyDurability_462A31(description, selected, cooperative)
 	description.spacer(inventoryDurabilitySpacerOffset_6D807C)
+	selected = inventoryIdentifyItem_6D7E60
+	if selected == nil {
+		return 0
+	}
 	description.formatted("IdentifyWeight", formatValue{number: int32(selected.Weight)})
 	description.spacer(inventoryWeightSpacerOffset_6D8080)
 
+	selected = inventoryIdentifyItem_6D7E60 // 00462BEE reloads before selecting the equipment details.
+	if selected == nil {
+		return 0
+	}
 	switch {
 	case uint32(selected.ObjClass)&0x2000000 != 0:
 		appendIdentifyArmor_462C05(description, selected)
 	case uint32(selected.ObjClass)&0x1001000 != 0:
 		appendIdentifyWeapon_462CD4(description, selected, cooperative)
 	}
+	selected = inventoryIdentifyItem_6D7E60 // 004630D9 reloads before the enchantment rows.
+	if selected == nil {
+		return 0
+	}
 	appendIdentifyEnchantments_4630D9(description, selected)
-	var imageID uint32
-	if thing := GetClient().Cli().Things.TypeByInd(int(selected.TypeIDVal)); thing != nil {
-		if thing.Desc != nil {
+	if selected = inventoryIdentifyItem_6D7E60; selected != nil {
+		if thing := GetClient().Cli().Things.TypeByInd(int(selected.TypeIDVal)); thing != nil && thing.Desc != nil {
 			description.add(thing.Desc)
 		}
-		imageID = thing.PrettyImage
 	}
-	return uintptr(windowFieldImage(root.ChildByID(9155), alloc.PointerFromNativeWord(uintptr(imageID)), 1))
+	// 0046331A reads the icon's thing type after inserting the description.
+	var imageID uint32
+	if selected = inventoryIdentifyItem_6D7E60; selected != nil {
+		if thing := GetClient().Cli().Things.TypeByInd(int(selected.TypeIDVal)); thing != nil {
+			imageID = thing.PrettyImage
+		}
+	}
+	return uintptr(windowFieldImage(inventoryWindowOwner.identify.ChildByID(inventoryIdentifyImageID), alloc.PointerFromNativeWord(uintptr(imageID)), 1))
 }
 
 func appendIdentifyDurability_462A31(list inventoryIdentifyList, item *client.Drawable, cooperative bool) {

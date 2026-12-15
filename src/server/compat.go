@@ -19,6 +19,11 @@ type SystemTime struct {
 }
 
 func (ts *SystemTime) Time() time.Time {
+	return ts.TimeIn(time.Local)
+}
+
+// TimeIn interprets the stored calendar fields in loc.
+func (ts *SystemTime) TimeIn(loc *time.Location) time.Time {
 	if ts == nil {
 		return time.Time{}
 	}
@@ -26,6 +31,6 @@ func (ts *SystemTime) Time() time.Time {
 		int(ts.Year), time.Month(ts.Month), int(ts.Day),
 		int(ts.Hour), int(ts.Minute), int(ts.Second),
 		int(ts.Milliseconds)*int(time.Millisecond),
-		time.Local,
+		loc,
 	)
 }

@@ -6,7 +6,6 @@ import (
 	"image"
 	"io"
 	"path/filepath"
-	"sort"
 	"strings"
 	"time"
 	"unsafe"
@@ -25,6 +24,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -382,10 +382,8 @@ func populateCharacterSelectionSaves_4A5150() {
 			matchingSaveCount++
 		}
 	}
-	sort.Slice(characterSelectionSaves_713A18[:matchingSaveCount], func(i, j int) bool {
-		sv1, sv2 := &characterSelectionSaves_713A18[i], &characterSelectionSaves_713A18[j]
-		return sv1.Timestamp.Time().After(sv2.Timestamp.Time())
-	})
+	// GAME.EXE 004A53C2 (PE32 0x0A53C2) sorts the matching saves with 0056624F.
+	legacycrt.Sort_56624F(characterSelectionSaves_713A18[:matchingSaveCount], compareCharacterSaveTimestamp_4A4CB0)
 	for i := 0; i < matchingSaveCount; i++ {
 		sv := &characterSelectionSaves_713A18[i]
 		classStrID := strman.ID(fmt.Sprintf("nox.str:%s", saveClasses[sv.Player.PlayerClass()]))
@@ -606,18 +604,40 @@ func saveSlotColorIndex_46CD70(sv *server.SaveGameInfo) int {
 	return bool2int(buf != common.SaveAuto) + (maxSaveSlots - 1)
 }
 
-func newestCampaignSaveSlot_46CDC0(sarr []server.SaveGameInfo) int {
+// compareCharacterSaveTimestamp_4A4CB0 orders by the unsigned SYSTEMTIME words
+// at PE32 record offset 0x4A4, newest first, skipping the day of week.
+// GAME.EXE PE32 file offset 0x0A4CB0.
+func compareCharacterSaveTimestamp_4A4CB0(left, right *server.SaveGameInfo) int {
+	a, b := left.Timestamp, right.Timestamp
+	for _, field := range [...][2]uint16{
+		{a.Year, b.Year},
+		{a.Month, b.Month},
+		{a.Day, b.Day},
+		{a.Hour, b.Hour},
+		{a.Minute, b.Minute},
+		{a.Second, b.Second},
+		{a.Milliseconds, b.Milliseconds},
+	} {
+		if difference := int(field[1]) - int(field[0]); difference != 0 {
+			return difference
+		}
+	}
+	return 0
+}
+
+// newestCampaignSaveSlot_46CDC0 follows SystemTimeToFileTime and CompareFileTime
+// at GAME.EXE 0046CDEE and 0046CE03 (PE32 0x06CDEE and 0x06CE03).
+func newestCampaignSaveSlot_46CDC0(slots []server.SaveGameInfo) int {
 	var (
 		ind    = -1
 		latest time.Time
 	)
-	for i := 0; i < len(sarr); i++ {
-		sv := &sarr[i]
-		spath := alloc.GoStringS(sv.PathBuf[:])
-		if spath == "" {
+	for i := range slots {
+		save := &slots[i]
+		if save.PathBuf[0] == 0 {
 			continue
 		}
-		t := sv.Timestamp.Time()
+		t := save.Timestamp.TimeIn(time.UTC)
 		if ind == -1 || t.After(latest) {
 			ind = i
 			latest = t

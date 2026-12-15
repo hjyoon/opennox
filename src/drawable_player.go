@@ -14,6 +14,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -500,22 +501,26 @@ func (c *Client) drawOtherPlayerHealthBar_4B8EB0(viewport *noxrender.Viewport, d
 	if drawable == nil {
 		return
 	}
-	barTopLeft := viewport.ToScreenPos(drawable.WorldPosition).Add(image.Point{
-		X: int(2 * drawable.Shape.Circle.Radius),
-		Y: -int(drawable.Elevation) - otherPlayerHealthBarHeight_4B8EF3,
-	})
 	const barHeight, barWidth = otherPlayerHealthBarHeight_4B8EF3, otherPlayerHealthBarWidth_4B8F26
-	c.r.DrawRectFilledOpaque(barTopLeft.X, barTopLeft.Y, barWidth, barHeight, nox_color_black_2650656)
+	projected := viewport.ToScreenPos(drawable.Pos())
+	radiusOffset := server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(2 * float64(drawable.Shape.Circle.Radius)))
+	barLeft := int32(projected.X) + radiusOffset
+	barTop := int32(projected.Y) - int32(drawable.Z()) - barHeight // GAME.EXE 004B8EDE sign-extends +0x68.
+	fillHeight := int32(uint16(healthPercent)) * barHeight / teamHealthPercentScale
+	backgroundColor := noxcolor.RGBA5551(legacy.Get_nox_color_black_2650656())
+	c.r.Data().SetColor2(backgroundColor)
+	c.r.DrawRectFilledOpaque(int(barLeft), int(barTop), barWidth, barHeight, backgroundColor)
 	fillColor := noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, defaultRedColorOffset_85B7A8))
 	if poisoned {
-		fillColor = nox_color_green
+		fillColor = noxcolor.RGBA5551(legacy.ClientHighlightColor_853BAC())
 	}
-	fillHeight := healthPercent * barHeight / teamHealthPercentScale
-	c.r.DrawRectFilledOpaque(barTopLeft.X, barTopLeft.Y+barHeight-fillHeight, barWidth, fillHeight, fillColor)
-	outlineColor := nox_color_violet_2598268
+	c.r.Data().SetColor2(fillColor)
+	c.r.DrawRectFilledOpaque(int(barLeft), int(barTop+barHeight-fillHeight), barWidth, int(fillHeight), fillColor)
+	outlineColor := noxcolor.RGBA5551(legacy.Get_nox_color_violet_2598268())
 	if poisoned {
 		outlineColor = noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, defaultDarkGreenColorOffset_85B7D4))
 	}
 	const margin = otherPlayerHealthBarOutlineMargin
-	c.r.DrawBorder(barTopLeft.X-margin, barTopLeft.Y-margin, barWidth+2*margin, barHeight+2*margin, outlineColor)
+	c.r.Data().SetColor2(outlineColor)
+	c.r.DrawBorder(int(barLeft-margin), int(barTop-margin), barWidth+2*margin, barHeight+2*margin, outlineColor)
 }

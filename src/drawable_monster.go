@@ -160,12 +160,20 @@ func (c *Client) DrawMonster(viewport *noxrender.Viewport, drawable *client.Draw
 		}
 		if drawAllyMarker {
 			markerColor := c.Server.Teams.GetTeamColor(viewerTeam)
-			markerWorldPos := drawable.WorldPosition.Add(image.Point{Y: -(int(drawable.Elevation) + int(drawable.ZSizeMax)*2)})
-			c.r.DrawPointRad(viewport.ToScreenPos(markerWorldPos), 3, markerColor)
+			c.r.DrawPointRad(monsterAllyMarkerPosition_4BC428(viewport, drawable), 3, markerColor)
 		}
 	}
 	c.r.Data().SetAlphaEnabled(false)
 	return drawResult
+}
+
+// monsterAllyMarkerPosition_4BC428 subtracts the signed elevation and twice the
+// truncated upper bound. GAME.EXE PE32 file offset 0x0BC428.
+func monsterAllyMarkerPosition_4BC428(viewport *noxrender.Viewport, drawable *client.Drawable) image.Point {
+	pos := viewport.ToScreenPos(drawable.Pos())
+	upperBound := server.X87TruncateSignedDWORD419A70(drawable.ZSizeMax)
+	pos.Y = int(int32(pos.Y) - int32(drawable.Z()) - 2*upperBound)
+	return pos
 }
 
 // advanceMonsterIdleLook_4BC490 follows GAME.EXE at PE32 file offset 0x0BC490.

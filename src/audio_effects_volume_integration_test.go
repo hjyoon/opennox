@@ -124,7 +124,7 @@ func TestNativeAudioEffectsLiveVolumeChild(t *testing.T) {
 	for _, flags := range []uint32{8, 9} {
 		entry.formatFlags = flags
 		for _, startup := range []int{VolumeMax, VolumeMax / 3, 1, 0} {
-			configSetVolume(startup, VolumeFX)
+			setConfiguredVolume_486670(startup, VolumeFX)
 			for _, live := range []int{0, 1, 100, 4850, 8126, 8192, 12000, VolumeMax} {
 				for _, requested := range []int{100, 33, 1} {
 					for _, eventDef := range []uint32{0x4000, 163 * 80, 163 * 255, 1} {
@@ -139,7 +139,7 @@ func TestNativeAudioEffectsLiveVolumeChild(t *testing.T) {
 						if fx.Timers[0].Current != uint32(live)<<16 || fx.Timers[0].Flags&2 == 0 {
 							t.Fatalf("%s: pending raw FX timer was not updated: %+v", name, fx.Timers[0])
 						}
-						if fx.Timers[0].Target != uint32(live)<<16 || configGetVolume(VolumeFX) != startup {
+						if fx.Timers[0].Target != uint32(live)<<16 || configuredVolume_4866A0(VolumeFX) != startup {
 							t.Fatalf("%s: sample submission changed the target or startup scalar", name)
 						}
 						count++

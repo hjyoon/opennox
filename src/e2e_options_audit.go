@@ -314,7 +314,7 @@ func (a *optionsAudit) slider(sc *e2eScenario, id uint, fraction float64) {
 	var startupFX int
 	if id == 351 {
 		sc.add(0, "audit FX startup value before slider", func() {
-			startupFX = configGetVolume(VolumeFX)
+			startupFX = configuredVolume_4866A0(VolumeFX)
 		})
 	}
 	a.dragSlider(sc, id, fraction, func() *gui.Window { return a.root().ChildByID(id) })
@@ -348,13 +348,13 @@ func (a *optionsAudit) slider(sc *e2eScenario, id uint, fraction float64) {
 			// Mock AIL timers do not tick: Target verifies the GUI command,
 			// while Current and physical playback are deliberately not asserted.
 			a.check(data.Min == 0 && data.Max == VolumeMax && target == int(data.Value),
-				fmt.Sprintf("volume %d target applied", ind), fmt.Sprintf("current=%d target=%d startupGain=%d slider=%d max=%d enabled=%t", current, target, configGetVolume(ind), data.Value, data.Max, enabled))
+				fmt.Sprintf("volume %d target applied", ind), fmt.Sprintf("current=%d target=%d startupGain=%d slider=%d max=%d enabled=%t", current, target, configuredVolume_4866A0(ind), data.Value, data.Max, enabled))
 			a.check(enabled == (data.Value != 0), fmt.Sprintf("volume %d zero/enable link", ind), fmt.Sprintf("value=%d enabled=%t", data.Value, enabled))
 			if ind == VolumeFX {
 				// This scalar is the saved startup setting, not live source gain.
 				// The Target/enable checks above observe the GUI command; actual
 				// native source mixing is covered by the OpenAL integration tests.
-				a.check(configGetVolume(VolumeFX) == startupFX, "FX startup value preserved", fmt.Sprintf("before=%d after=%d liveTarget=%d", startupFX, configGetVolume(VolumeFX), target))
+				a.check(configuredVolume_4866A0(VolumeFX) == startupFX, "FX startup value preserved", fmt.Sprintf("before=%d after=%d liveTarget=%d", startupFX, configuredVolume_4866A0(VolumeFX), target))
 			}
 		}
 	})

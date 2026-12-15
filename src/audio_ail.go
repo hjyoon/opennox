@@ -274,17 +274,17 @@ func nox_audio_initall(initializeDevice int) int {
 	(*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C()).Init()
 	legacy.Dialogs.InitDialogAudio_44D810()
 	legacy.MusicModule.InitPlayback_43D8E0()
-	musicVolume := configGetVolume(VolumeMusic)
+	musicVolume := configuredVolume_4866A0(VolumeMusic)
 	if musicVolume == 0 {
 		legacy.DisableMusic_43DC00()
 	}
 	(*timer.Timer)(legacy.MusicVolumeTimers_59DBEC()).SetRaw(uint32(musicVolume))
-	dialogVolume := configGetVolume(VolumeDialog)
+	dialogVolume := configuredVolume_4866A0(VolumeDialog)
 	if dialogVolume == 0 {
 		legacy.DisableDialogAudio_44D960()
 	}
 	(*timer.Timer)(legacy.DialogVolumeTimers_5A4FE4()).SetRaw(uint32(dialogVolume))
-	effectsVolume := configGetVolume(VolumeFX)
+	effectsVolume := configuredVolume_4866A0(VolumeFX)
 	if effectsVolume == 0 {
 		legacy.DisableEffectsAudio_453050()
 	}

@@ -226,7 +226,7 @@ func TestOptionsConfigChild(t *testing.T) {
 			t.Fatal("cannot seed a pending binding")
 		}
 		legacyGamma = 91
-		configSetVolume(17, VolumeFX)
+		setConfiguredVolume_486670(17, VolumeFX)
 		read("default.cfg", true)
 		got := bindings()
 		var want cfg.Section
@@ -261,7 +261,7 @@ func TestOptionsConfigChild(t *testing.T) {
 		for _, kv := range want {
 			checkKey(got, kv.Key, kv.Value)
 		}
-		if legacyGamma != 91 || configGetVolume(VolumeFX) != 17 {
+		if legacyGamma != 91 || configuredVolume_4866A0(VolumeFX) != 17 {
 			t.Fatal("stock input Reset parsed the general section")
 		}
 		if _, err := os.Stat("nox.cfg"); !os.IsNotExist(err) {
@@ -430,7 +430,7 @@ func TestOptionsConfigChild(t *testing.T) {
 		if animation.State() != gui.AnimOut || gui.AnimGlobalState() != gui.AnimOut {
 			t.Fatal("options close did not start the animation")
 		}
-		if configGetVolume(VolumeFX) != 4096 || configGetVolume(VolumeDialog) != 8192 || configGetVolume(VolumeMusic) != VolumeMax {
+		if configuredVolume_4866A0(VolumeFX) != 4096 || configuredVolume_4866A0(VolumeDialog) != 8192 || configuredVolume_4866A0(VolumeMusic) != VolumeMax {
 			t.Fatal("saving changed the startup volume scalars")
 		}
 	}
@@ -473,7 +473,7 @@ func TestOptionsConfigChild(t *testing.T) {
 		t.Fatalf("legacy/YAML options did not load: gamma=%v legacy=%d cut=%d sensitivity=%v fullscreen=%d", getGamma(), legacyGamma, nox_video_getCutSize(), c.GetSensitivity(), c.GetWindowMode())
 	}
 	for i, want := range wantVolume {
-		if got := configGetVolume(VolumeControl(i)); got != want {
+		if got := configuredVolume_4866A0(VolumeControl(i)); got != want {
 			t.Fatalf("fresh volume %d = %d, want %d", i, got, want)
 		}
 	}
@@ -496,11 +496,11 @@ func TestOptionsConfigChild(t *testing.T) {
 		if _, ok := reset.Get("F9"); ok {
 			t.Fatal("Reset retained a previous binding")
 		}
-		if legacyGamma != 37 || configGetVolume(VolumeFX) != wantVolume[0] || c.GetSensitivity() != 1.75 || !c.GetStretch() || configDirty {
+		if legacyGamma != 37 || configuredVolume_4866A0(VolumeFX) != wantVolume[0] || c.GetSensitivity() != 1.75 || !c.GetStretch() || configDirty {
 			t.Fatal("input Reset changed unrelated options")
 		}
 		for i, want := range wantVolume {
-			if configGetVolume(VolumeControl(i)) != want {
+			if configuredVolume_4866A0(VolumeControl(i)) != want {
 				t.Fatalf("input Reset changed volume %d", i)
 			}
 		}
@@ -547,6 +547,24 @@ RestrictedPing = 258 1027
 	}
 	if ping, _ := saved.Get("RestrictedPing"); ping != "258 1027" {
 		t.Fatalf("saved RestrictedPing = %q", ping)
+	}
+	const audioSettings = "FXVolume = -1\nDialogVolume = +8192suffix\nMusicVolume = 16385\nGamma = 43\n"
+	if err := parseLegacyConfig(strings.NewReader(audioSettings), false); err != nil {
+		t.Fatal(err)
+	}
+	if actual := [3]int{configuredVolume_4866A0(VolumeFX), configuredVolume_4866A0(VolumeDialog), configuredVolume_4866A0(VolumeMusic)}; actual != [3]int{0, 8192, VolumeMax} || legacyGamma != 43 {
+		t.Fatalf("legacy audio settings = %v, following Gamma = %d", actual, legacyGamma)
+	}
+	const audioBoundaries = "FXVolume = muted\nDialogVolume = 2147483648\nMusicVolume = 4294967299\n"
+	if err := parseLegacyConfig(strings.NewReader(audioBoundaries), false); err != nil {
+		t.Fatal(err)
+	}
+	if actual := [3]int{configuredVolume_4866A0(VolumeFX), configuredVolume_4866A0(VolumeDialog), configuredVolume_4866A0(VolumeMusic)}; actual != [3]int{0, 0, 3} {
+		t.Fatalf("legacy audio settings with boundary values = %v", actual)
+	}
+	const missingVolume = "Gamma = 42\nFXVolume =\nGamma = 45\n"
+	if err := parseLegacyConfig(strings.NewReader(missingVolume), false); err == nil || legacyGamma != 42 {
+		t.Fatalf("parse did not stop at the missing audio value: error=%v gamma=%d", err, legacyGamma)
 	}
 	const malformed = "Gamma = 41\nRestrictedPing = broken\nGamma = 45\n"
 	if err := parseLegacyConfig(strings.NewReader(malformed), false); err == nil || legacyGamma != 41 {

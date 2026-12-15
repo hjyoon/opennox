@@ -154,7 +154,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 			t.Fatal("actual Options checkbox did not set the live FX enabled flag")
 		}
 	}
-	configSetVolume(0, VolumeFX)
+	setConfiguredVolume_486670(0, VolumeFX)
 	// Begin the matrix with a free voice after the higher-priority A7 check.
 	voice.Init()
 	timestamps := clientDatagramTimestamps48EA70{0x12345678, 0x9876, true}
@@ -203,7 +203,7 @@ func checkNativeNetworkAudioCases48EA70(t *testing.T, c *Client, driver ail.Driv
 				if got, ok := voice.UserData().(uint32); !ok || got != event || voice.BufferReady() != 1 || voice.Status() != 4 {
 					t.Fatalf("%s flags=%d pan=%d: wrong event metadata or no submitted buffer: saved=%v want=%d stats=%+v", op, flags, pan, voice.UserData(), event, driver.PlaybackStats())
 				}
-				if timestamps != previousTimestamps || configGetVolume(VolumeFX) != 0 {
+				if timestamps != previousTimestamps || configuredVolume_4866A0(VolumeFX) != 0 {
 					t.Fatal("audio packet changed timestamps or startup FX configuration")
 				}
 				if err := openal.Err(); err != nil {

@@ -93,7 +93,7 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	*fx = timer.TimerGroup{}
 	fx.Timers[0].SetRaw(VolumeMax)
-	configSetVolume(1, VolumeFX) // A deliberately different startup value.
+	setConfiguredVolume_486670(1, VolumeFX) // A deliberately different startup value.
 	for i, volume := range []uint32{0x4000, 163 * 255, 0} {
 		def := defaultNativeSoundDef()
 		def.enabled, def.volume, def.sampleIDs = true, volume, []string{"silence"}
@@ -195,7 +195,7 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 			t.Fatal("actual C FX slider returned the wrong result")
 		}
 		drive("C slider/live mix", func() bool { return fx.Timers[0].Current == uint32(live)<<16 && checkGains(live, 0) })
-		if configGetVolume(VolumeFX) != 1 {
+		if configuredVolume_4866A0(VolumeFX) != 1 {
 			t.Fatal("live FX service rewrote the startup setting")
 		}
 	}

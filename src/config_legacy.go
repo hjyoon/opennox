@@ -102,9 +102,9 @@ func parseLegacyConfig(r io.Reader, bindingsOnly bool) error {
 }
 
 func parseLegacyConfigSettings_431890(sect cfg.Section) error {
-	configSetVolume(VolumeMax, VolumeFX)
-	configSetVolume(VolumeMax, VolumeDialog)
-	configSetVolume(VolumeMax, VolumeMusic)
+	setConfiguredVolume_486670(VolumeMax, VolumeFX)
+	setConfiguredVolume_486670(VolumeMax, VolumeDialog)
+	setConfiguredVolume_486670(VolumeMax, VolumeMusic)
 	for _, kv := range sect {
 		if err := applyLegacyClientSetting_431890(kv); err != nil {
 			return err
@@ -159,11 +159,11 @@ func applyLegacyClientSetting_431890(kv cfg.KeyValue) error {
 		legacyGamma2Set = true
 		legacyGamma2 = gammaGain
 	case "FXVolume":
-		return applyLegacyAudioVolume(kv, VolumeFX)
+		return applyLegacyAudioVolume_432CB0(kv, VolumeFX)
 	case "DialogVolume":
-		return applyLegacyAudioVolume(kv, VolumeDialog)
+		return applyLegacyAudioVolume_432CB0(kv, VolumeDialog)
 	case "MusicVolume":
-		return applyLegacyAudioVolume(kv, VolumeMusic)
+		return applyLegacyAudioVolume_432CB0(kv, VolumeMusic)
 	case "UnlockSurface":
 		v, err := strconv.Atoi(kv.Value)
 		if err != nil {

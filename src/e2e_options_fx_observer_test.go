@@ -64,7 +64,7 @@ func TestOptionsAuditFXObserverChild(t *testing.T) {
 			for _, live := range []int{1, 4850, 8126, VolumeMax} {
 				for _, fault := range []string{"", "target", "startup"} {
 					t.Run(fmt.Sprintf("mode%d/startup%d/live%d/fault%s", mode, startup, live, fault), func(t *testing.T) {
-						configSetVolume(startup, VolumeFX)
+						setConfiguredVolume_486670(startup, VolumeFX)
 						*fx = timer.TimerGroup{}
 						fx.Timers[0].Current, fx.Timers[0].Target = VolumeMax<<16, uint32(live)<<16
 						*data = gui.SliderData{Min: 0, Max: VolumeMax, Value: uint32(live)}
@@ -79,9 +79,9 @@ func TestOptionsAuditFXObserverChild(t *testing.T) {
 						case "target":
 							fx.Timers[0].Target ^= 256 << 16
 						case "startup":
-							configSetVolume(startup^1, VolumeFX)
+							setConfiguredVolume_486670(startup^1, VolumeFX)
 						}
-						beforeTimer, beforeData, beforeStartup, beforeInput := *fx, *data, configGetVolume(VolumeFX), len(e2e.input)
+						beforeTimer, beforeData, beforeStartup, beforeInput := *fx, *data, configuredVolume_4866A0(VolumeFX), len(e2e.input)
 						sc.steps[len(sc.steps)-1].fnc()
 						wantFailed := 0
 						if fault != "" {
@@ -90,7 +90,7 @@ func TestOptionsAuditFXObserverChild(t *testing.T) {
 						if a.failed != wantFailed || a.passed != 4-wantFailed {
 							t.Fatalf("observer passed=%d failed=%d; want %d/%d without treating startup as live gain", a.passed, a.failed, 4-wantFailed, wantFailed)
 						}
-						if *fx != beforeTimer || *data != beforeData || configGetVolume(VolumeFX) != beforeStartup || len(e2e.input) != beforeInput || legacy.EffectsAudioEnabled_453070() != 1 || g.Focused() != nil {
+						if *fx != beforeTimer || *data != beforeData || configuredVolume_4866A0(VolumeFX) != beforeStartup || len(e2e.input) != beforeInput || legacy.EffectsAudioEnabled_453070() != 1 || g.Focused() != nil {
 							t.Fatal("read-only observer changed settings, timer, widget, queued input, enabled flag or focus")
 						}
 						if current, _, _ := optionsAuditVolume(VolumeFX); current != VolumeMax {

@@ -106,10 +106,10 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 	t.Logf("C Options procedure=%p native root=%p checkbox=%p", legacy.OptionsInGameProc4ADF30(), root, checkbox)
 	toggle := func(t *testing.T) {
 		t.Helper()
-		before, startup := legacy.EffectsAudioEnabled_453070(), configGetVolume(VolumeFX)
+		before, startup := legacy.EffectsAudioEnabled_453070(), configuredVolume_4866A0(VolumeFX)
 		got := gui.EventRespInt(root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(checkbox.C()), Arg2: ^uintptr(0)}))
-		if got != 1 || legacy.EffectsAudioEnabled_453070() != 1-before || configGetVolume(VolumeFX) != startup {
-			t.Fatalf("C checkbox toggle: return=%d enabled=%d previous=%d startup=%d", got, legacy.EffectsAudioEnabled_453070(), before, configGetVolume(VolumeFX))
+		if got != 1 || legacy.EffectsAudioEnabled_453070() != 1-before || configuredVolume_4866A0(VolumeFX) != startup {
+			t.Fatalf("C checkbox toggle: return=%d enabled=%d previous=%d startup=%d", got, legacy.EffectsAudioEnabled_453070(), before, configuredVolume_4866A0(VolumeFX))
 		}
 	}
 	setRaw := func(volume int) {
@@ -133,7 +133,7 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 		}
 	}
 	t.Run("mute-with-nonzero-startup", func(t *testing.T) {
-		configSetVolume(VolumeMax, VolumeFX)
+		setConfiguredVolume_486670(VolumeMax, VolumeFX)
 		setRaw(4850)
 		voice.SetVolume(17)
 		before := source.Getf(openal.AlGain)
@@ -144,7 +144,7 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 		}
 		for _, requested := range []int{1, 33, 100, 101} {
 			if nativeAudioFX.play(sound.SoundShellClick, requested) {
-				t.Errorf("muted FX admitted sound with requested volume %d and startup volume %d", requested, configGetVolume(VolumeFX))
+				t.Errorf("muted FX admitted sound with requested volume %d and startup volume %d", requested, configuredVolume_4866A0(VolumeFX))
 			}
 		}
 		if got := source.Getf(openal.AlGain); got != before || fx.Timers[0].Current != 0 {
@@ -152,7 +152,7 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 		}
 	})
 	t.Run("re-enable-with-zero-startup", func(t *testing.T) {
-		configSetVolume(0, VolumeFX)
+		setConfiguredVolume_486670(0, VolumeFX)
 		setRaw(8126)
 		voice.SetVolume(17)
 		toggle(t)
@@ -166,12 +166,12 @@ func TestNativeAudioEffectsEnabledChild(t *testing.T) {
 		} else {
 			checkGain(t, 8126, 33)
 		}
-		if configGetVolume(VolumeFX) != 0 {
+		if configuredVolume_4866A0(VolumeFX) != 0 {
 			t.Fatal("re-enabling rewrote the startup scalar instead of using live state")
 		}
 	})
 	t.Run("request-guards-and-clamping", func(t *testing.T) {
-		configSetVolume(0, VolumeFX)
+		setConfiguredVolume_486670(0, VolumeFX)
 		setRaw(VolumeMax)
 		for _, requested := range []int{-1, 0} {
 			if nativeAudioFX.play(sound.SoundShellClick, requested) {

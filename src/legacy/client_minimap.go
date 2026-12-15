@@ -35,7 +35,7 @@ func requestWorldWhiteFlash_473920() {
 }
 
 func DrawMinimap4Sprite4725C0(drawable *client.Drawable) {
-	localPlayer := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
+	localPlayer := localPlayerDrawable_852980()
 	if drawable == nil || localPlayer == nil || localPlayer.HasEnchant(server.ENCHANT_BLINDED) {
 		return
 	}
@@ -201,6 +201,16 @@ func (m clientMinimapView) project(worldX, worldY int32) [2]int32 {
 	return [2]int32{100 * (worldX - m.originX) / m.zoom, m.top + 100*(worldY-m.originY)/m.zoom}
 }
 
+// projectMarker_472C8C uses the zoom read after the zone lookup. GAME.EXE
+// 00472C8C and 00472FF3 use the same zoom for both axes of one marker.
+func (m clientMinimapView) projectMarker_472C8C(position image.Point) [2]int32 {
+	// Keep the usable frame scale if a zoom reset occurs during the draw.
+	if zoom := readMinimapZoom_472530(); zoom != 0 {
+		m.zoom = zoom
+	}
+	return m.project(int32(position.X), int32(position.Y))
+}
+
 func (m clientMinimapView) projectDebug(worldX, worldY float32) [2]int32 {
 	return m.project(
 		server.X87TruncateSignedQwordLow_566DCC(float64(worldX)),
@@ -350,38 +360,40 @@ func showGroundCrown_472CF3() bool {
 	return true
 }
 
-func minimapObjectiveTypeIndexes_472BEC() (crown, ball uint32) {
+func cacheMinimapObjectiveTypeIndexes_472BEC() {
 	crownTypeIndex := memmap.PtrUint32(0x5D4594, minimapCrownTypeIndexOffset_6E0004)
 	ballTypeIndex := memmap.PtrUint32(0x5D4594, minimapBallTypeIndexOffset_6E0008)
 	if *crownTypeIndex == 0 {
 		*crownTypeIndex = uint32(GetClient().Cli().Things.IndByID("Crown"))
 		*ballTypeIndex = uint32(GetClient().Cli().Things.IndByID("GameBall"))
 	}
-	return *crownTypeIndex, *ballTypeIndex
 }
 
 // drawTrackedObjects_472C4A walks the marker list read at GAME.EXE 00472C4A
 // (PE32 file offset 0x072C4A).
-func (m clientMinimapView) drawTrackedObjects_472C4A(localPlayer *client.Drawable, crownTypeIndex, ballTypeIndex uint32) {
+func (m clientMinimapView) drawTrackedObjects_472C4A() {
 	const flagWeaponEquipMask = 0x01 // GAME.EXE 00472E5E tests the carried flag bit.
+	crownTypeIndex := memmap.PtrUint32(0x5D4594, minimapCrownTypeIndexOffset_6E0004)
+	ballTypeIndex := memmap.PtrUint32(0x5D4594, minimapBallTypeIndexOffset_6E0008)
 
 	for item := GetClient().Cli().Objs.FirstMinimapDrawable_459EB0(); item != nil; item = item.NextMinimapDrawable_459EC0(item) {
-		position := [2]int32{int32(item.WorldPosition.X), int32(item.WorldPosition.Y)}
+		zonePosition := [2]int32{int32(item.WorldPosition.X), int32(item.WorldPosition.Y)}
 		audioZone := int32(1)
-		if polygon := findMapPolygonAt(&position, 0, false); polygon != nil {
+		if polygon := findMapPolygonAt(&zonePosition, 0, false); polygon != nil {
 			audioZone = int32(polygon.AudioZone)
 		}
 		if audioZone != m.audioZone {
 			continue
 		}
-		at := m.project(position[0], position[1])
+		at := m.projectMarker_472C8C(item.WorldPosition)
 		color := minimapRedColor_85B7A8()
 		if DrawableImmobileMinimapMarker_459DB0(item) != 0 {
 			color = int32(clientRenderColors.blue)
 		}
 		setMinimapColor(color)
+		typeIndex := item.TypeIDVal
 		switch {
-		case item.TypeIDVal == crownTypeIndex:
+		case typeIndex == *crownTypeIndex: // 00472CE2 reads the cache after setting the marker color.
 			if showGroundCrown_472CF3() {
 				setMinimapColor(int32(worldWordStorage.clientHighlightColor_853BAC))
 				if member := teamObjectByNetCode418C80(item.NetCode32); member != nil {
@@ -389,7 +401,7 @@ func (m clientMinimapView) drawTrackedObjects_472C4A(localPlayer *client.Drawabl
 				}
 				drawMinimapCrown_473420(&at)
 			}
-		case item.TypeIDVal == ballTypeIndex:
+		case typeIndex == *ballTypeIndex:
 			member := teamObjectByNetCode418C80(item.NetCode32)
 			if member.Has() {
 				minimapSetTeamColor(int32(member.ID))
@@ -406,7 +418,7 @@ func (m clientMinimapView) drawTrackedObjects_472C4A(localPlayer *client.Drawabl
 		case !item.ObjClass.Has(object.ClassPlayer):
 			drawMinimapDot_473570(at[0], at[1], 0)
 		case !noxflags.HasGame(noxflags.GameModeCTF):
-			if item == localPlayer {
+			if item == localPlayerDrawable_852980() { // 00472EC1.
 				drawMinimapDot_473570(at[0], at[1], 2)
 			} else {
 				drawMinimapDot_473570(at[0], at[1], 0)
@@ -428,27 +440,27 @@ func (m clientMinimapView) drawTrackedObjects_472C4A(localPlayer *client.Drawabl
 	}
 }
 
-func (m clientMinimapView) drawPlayerMarkers_472F0B(local *client.Drawable, localTeam *server.ObjectTeam) {
+func (m clientMinimapView) drawPlayerMarkers_472F0B(localTeam *server.ObjectTeam) {
 	playerColor := int32(worldWordStorage.clientHighlightColor_853BAC)
 	for drawable := GetClient().Cli().Objs.FirstPlayerDrawable_45A000(); drawable != nil; drawable = drawable.NextPlayerDrawable_45A010() {
 		crowned := drawable.HasEnchant(server.ENCHANT_CROWN)
 		member := teamObjectByNetCode418C80(drawable.NetCode32)
 		player := lookupPlayerByNetCode417040(drawable.NetCode32)
 		sameTeam := localTeam.SameAs(member)
-		if !sameTeam && !crowned && drawable != local {
+		if !sameTeam && !crowned && drawable != localPlayerDrawable_852980() { // 00472F93.
 			observer := LocalClientPlayer_853BB0()
 			if observer == nil || observer.StatusFlags&server.PlayerStatusObserver == 0 {
 				continue
 			}
 		}
-		position := [2]int32{int32(drawable.WorldPosition.X), int32(drawable.WorldPosition.Y)}
-		polygon := findMapPolygonAt(&position, 0, false)
+		zonePosition := [2]int32{int32(drawable.WorldPosition.X), int32(drawable.WorldPosition.Y)}
+		polygon := findMapPolygonAt(&zonePosition, 0, false)
 		if player == nil || player.StatusFlags&server.PlayerStatusObserver != 0 || polygon != nil && int32(polygon.AudioZone) != m.audioZone {
 			continue
 		}
-		at := m.project(position[0], position[1])
+		at := m.projectMarker_472C8C(drawable.WorldPosition)
 		color := minimapRedColor_85B7A8()
-		if drawable == local || sameTeam {
+		if drawable == localPlayerDrawable_852980() || sameTeam { // 00473026.
 			color = playerColor
 		}
 		setMinimapColor(color)
@@ -485,10 +497,12 @@ func drawClientMinimap_472600(audioZone int32) int32 {
 	if noxflags.HasEngine(noxflags.EngineShowAI) {
 		view.drawAIDebugOverlay_472A99()
 	}
-	crownTypeIndex, ballTypeIndex := minimapObjectiveTypeIndexes_472BEC()
-	local := AsDrawableP(*memmap.PtrPtr(0x852978, 8))
+	cacheMinimapObjectiveTypeIndexes_472BEC()
 	team := teamObjectByNetCode418C80(clientPlayerNetCode)
-	view.drawTrackedObjects_472C4A(local, crownTypeIndex, ballTypeIndex)
-	view.drawPlayerMarkers_472F0B(local, team)
+	if !team.Has() { // 00472C36 records team membership before the marker lists are drawn.
+		team = nil
+	}
+	view.drawTrackedObjects_472C4A()
+	view.drawPlayerMarkers_472F0B(team)
 	return restoreRenderClip_49F860()
 }

@@ -334,12 +334,12 @@ func updateQuickbarBounds(x, y int32) {
 
 func createQuickbarWindows() bool {
 	*memmap.PtrUint32(0x5D4594, PendingQuickbarSpellOffset_6D4300) = 0
-	*memmap.PtrUint8(0x5D4594, 1047920) = 0
+	*memmap.PtrUint8(0x5D4594, pendingQuickbarSpellByteOffset_6D4304) = 0
 	ClearLegacyInputSlotFrame_416170(5)
-	*memmap.PtrUint32(0x5D4594, 1047924) = 0
+	*memmap.PtrUint32(0x5D4594, pendingQuickbarCastFlagsOffset_6D4308) = 0
 	*memmap.PtrUint32(0x5D4594, quickbarSpellTargetingOffset_6D430C) = 0
-	*memmap.PtrUint32(0x5D4594, 1049480) = 0
-	*memmap.PtrUint8(0x5D4594, 1049488) = 0
+	*memmap.PtrUint32(0x5D4594, quickbarTrapWordOffset_6D491C) = 0
+	*memmap.PtrUint8(0x5D4594, quickbarTrapByteOffset_6D4924) = 0
 	fontHeight := int32(GetClient().R2().FontHeight(nil))
 	x, y := (clientDisplayStorageNative.width-320)/2, clientDisplayStorageNative.height-74
 	updateQuickbarBounds(x, y)

@@ -196,9 +196,8 @@ func quickbarTrapNeedsTarget() bool {
 	if row == nil {
 		return false
 	}
-	for i := 0; i < 3; i++ {
-		spell := *quickbarWordAt(row, uintptr(i*8))
-		if spell != 0 && uint32(GetServer().S().Spells.Flags(spelllib.ID(int32(spell))))&8 == 8 {
+	for _, slot := range row[:quickbarTrapSpellSlots] {
+		if slot.actionID != 0 && uint32(GetServer().S().Spells.Flags(spelllib.ID(int32(slot.actionID))))&8 == 8 {
 			return true
 		}
 	}
@@ -218,7 +217,7 @@ func quickbarDragModeTick() {
 		return
 	}
 	sequence := uint32(GetClient().GetInputSeq())
-	old := memmap.Uint32(0x5D4594, 1049492)
+	old := memmap.Uint32(0x5D4594, spellTargetInversionTickOffset_6D4928)
 	if quickbarControlStorage.expanded != 0 {
 		if old == sequence {
 			return

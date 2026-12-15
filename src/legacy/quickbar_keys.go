@@ -2,24 +2,38 @@ package legacy
 
 import (
 	"encoding/binary"
-	"unsafe"
+
+	"github.com/opennox/libs/noxnet/netmsg"
+	"github.com/opennox/libs/spell"
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
-// GAME.EXE 0046063E records the input tick used by the targeting icons at 0045F91B.
-const spellTargetInversionTickOffset_6D4928 = 1049492
+const (
+	quickbarLastButtonOffset_5A796C       = 0x5A796C - 0x587000 // 0045DADA stores the selected button.
+	quickbarLastPressFrameOffset_6D4958   = 0x6D4958 - 0x5D4594 // 0045DADF stores the press frame.
+	quickbarRepeatedRowOffset_6D4A04      = 0x6D4A04 - 0x5D4594 // 004605C9 advances the selected row on a repeated key.
+	PendingQuickbarSpellOffset_6D4300     = 0x6D4300 - 0x5D4594 // 0045DBB0 reads the queued spell.
+	pendingQuickbarSpellByteOffset_6D4304 = 0x6D4304 - 0x5D4594 // 0045D9E7 clears the byte on queueing.
+	pendingQuickbarCastFlagsOffset_6D4308 = 0x6D4308 - 0x5D4594 // 0045DBB9 loads the flags for the cast.
+	quickbarTrapWordOffset_6D491C         = 0x6D491C - 0x5D4594 // 0045E0FE clears the word after sending the trap.
+	quickbarTrapByteOffset_6D4924         = 0x6D4924 - 0x5D4594 // 0045E0B0 clears the byte before assembling the trap.
+	spellTargetInversionTickOffset_6D4928 = 0x6D4928 - 0x5D4594 // 0046063E records the input tick for the targeting icons.
 
-// GAME.EXE tests the queued spell at VA 0x6D4300 and PE32 file offset 0x05D9C0.
-const PendingQuickbarSpellOffset_6D4300 = 0x6D4300 - 0x5D4594
+	quickbarTrapSpellSlots          = 3
+	quickbarSpellRequestSlots       = 5
+	quickbarSpellRequestFlagsOffset = 1 + 4*quickbarSpellRequestSlots
+)
 
-func storeLastQuickbarButton(index int32) {
-	*memmap.PtrUint32(0x587000, 133484) = uint32(index)
-	*memmap.PtrUint32(0x5D4594, 1049540) = gameFrame()
+func storeLastQuickbarButton_45DAD0(index int32) {
+	frame := gameFrame()
+	*memmap.PtrUint32(0x587000, quickbarLastButtonOffset_5A796C) = uint32(index)
+	*memmap.PtrUint32(0x5D4594, quickbarLastPressFrameOffset_6D4958) = frame
 }
 
 var game2BookCursor = func() int32 { return memmap.Int32(0x5D4594, InGameHUDHiddenOffset_6E0174) }
@@ -28,38 +42,43 @@ var game2BookSend = func(packet []byte) int32 {
 	return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(ntype.PlayerInd(31), netlist.Kind(0), packet)))
 }
 
-func sendQuickbarAbility(id int32) int32 {
+func sendQuickbarAbility_45DAF0(id int32) int32 {
 	if blocked := game2BookCursor(); blocked != 0 {
 		return blocked
 	}
 	if id == 0 {
 		return 0
 	}
-	return game2BookSend([]byte{122, byte(id)})
+	return game2BookSend([]byte{byte(netmsg.MSG_TRY_ABILITY), byte(id)})
 }
 
-func sendQuickbarSpells(ids unsafe.Pointer, count int32, flag byte) int32 {
+func sendQuickbarSpells_45DB20(ids []uint32, castFlags byte) int32 {
 	if blocked := game2BookCursor(); blocked != 0 {
 		return blocked
 	}
-	if *(*uint32)(ids) == 0 {
+	if len(ids) == 0 || ids[0] == 0 {
 		return 0
 	}
-	packet := make([]byte, 22)
-	packet[0] = 121
-	for i := range min(5, int(count)) {
-		id := *(*uint32)(unsafe.Add(ids, 4*i))
-		binary.LittleEndian.PutUint32(packet[1+4*i:], id)
+	return enqueueQuickbarSpellRequest(ids, castFlags)
+}
+
+// enqueueQuickbarSpellRequest encodes the fixed 22-byte packet sent at
+// GAME.EXE 0045DB79 (PE32 0x05DB79).
+func enqueueQuickbarSpellRequest(ids []uint32, castFlags byte) int32 {
+	packet := make([]byte, quickbarSpellRequestFlagsOffset+1)
+	packet[0] = byte(netmsg.MSG_TRY_SPELL)
+	for slot, id := range ids[:min(len(ids), quickbarSpellRequestSlots)] {
+		binary.LittleEndian.PutUint32(packet[1+4*slot:], id)
 	}
-	packet[21] = flag
+	packet[quickbarSpellRequestFlagsOffset] = castFlags
 	return game2BookSend(packet)
 }
 
 func Nox_xxx_guiSpellTargetClickCheckSend_45DBB0() {
-	pendingSpell := memmap.PtrUint32(0x5D4594, PendingQuickbarSpellOffset_6D4300)
-	if *pendingSpell != 0 {
-		sendQuickbarSpells(unsafe.Pointer(pendingSpell), 1, memmap.Uint8(0x5D4594, 1047924))
-		*pendingSpell = 0
+	pending := memmap.PtrT[[1]uint32](0x5D4594, PendingQuickbarSpellOffset_6D4300)
+	if pending[0] != 0 {
+		sendQuickbarSpells_45DB20(pending[:], memmap.Uint8(0x5D4594, pendingQuickbarCastFlagsOffset_6D4308))
+		pending[0] = 0
 	}
 }
 
@@ -73,7 +92,7 @@ func stepQuickbarRow(delta int32) int32 {
 	if paused := int32(PauseFXActive_57AF20()); paused != 0 {
 		return paused
 	}
-	storeLastQuickbarButton(-1)
+	storeLastQuickbarButton_45DAD0(-1)
 	row := int32(quickbarRow()) + delta
 	if delta > 0 && row > 4 {
 		row = 0
@@ -96,20 +115,20 @@ func Nox_client_spellSetSelect_460590() {
 		return
 	}
 	var row uint32
+	repeatedRow := memmap.PtrUint32(0x5D4594, quickbarRepeatedRowOffset_6D4A04)
 	if LegacyInputSlotElapsed_4160F0(7, gameFPS()>>1) {
-		*memmap.PtrUint32(0x5D4594, 1049712) = 0
+		*repeatedRow = 0
 	} else {
-		p := memmap.PtrUint32(0x5D4594, 1049712)
-		*p++
-		row = *p
-		if int32(*p) >= 5 {
+		*repeatedRow += 1
+		row = *repeatedRow
+		if int32(row) >= 5 {
 			row = 4
 		}
 	}
 	*quickbarByteAt(data, quickbarSelectedRowFieldOffset) = byte(row)
 	syncQuickbarSelectedRowPointer(data)
 	MarkLegacyInputSlotFrame_4160D0(7)
-	playQuickbarSound(798, 100)
+	playQuickbarSound(int32(sound.SoundChangeSpellbar), 100)
 	updateQuickbarIcons(data)
 }
 
@@ -124,28 +143,26 @@ func Nox_client_buildTrap_45E040() {
 	if row == nil {
 		return
 	}
-	var spells [4]uint32
-	count := 0
-	for i := range 3 {
-		if id := *quickbarWordAt(row, 8*uintptr(i)); id != 0 {
-			spells[count] = id
-			count++
-		}
-	}
-	const trapSpell = 34
-	if count == 0 {
+	slots := row[:quickbarTrapSpellSlots]
+	if slots[0].actionID == 0 && slots[1].actionID == 0 && slots[2].actionID == 0 {
 		player := (*server.Player)(alloc.PointerFromNativeWord(worldOwnerStorage.localClientPlayerWord_853BB0))
-		if player != nil && player.SpellLvl[trapSpell] != 0 {
-			printLocalizedCenterMessage("TrapError", quickbarStringsFile)
-			Nox_xxx_clientPlaySoundSpecial_452D80(925, 100)
+		if player != nil && player.SpellLvl[spell.SPELL_GLYPH] != 0 {
+			quickbarTrapError("TrapError")
 		}
 		return
 	}
-	*memmap.PtrUint8(0x5D4594, 1049488) = 0
-	spells[count] = trapSpell
-	sendQuickbarSpells(unsafe.Pointer(&spells[0]), int32(count+1), memmap.Uint8(0x5D4594, 1047924))
+	*memmap.PtrUint8(0x5D4594, quickbarTrapByteOffset_6D4924) = 0
+	var spells [quickbarTrapSpellSlots + 1]uint32
+	ids := spells[:0]
+	for _, slot := range slots {
+		if slot.actionID != 0 {
+			ids = append(ids, slot.actionID)
+		}
+	}
+	ids = append(ids, uint32(spell.SPELL_GLYPH))
+	sendQuickbarSpells_45DB20(ids, memmap.Uint8(0x5D4594, pendingQuickbarCastFlagsOffset_6D4308))
 	*memmap.PtrUint32(0x5D4594, PendingQuickbarSpellOffset_6D4300) = 0
-	*memmap.PtrUint32(0x5D4594, 1049480) = 0
+	*memmap.PtrUint32(0x5D4594, quickbarTrapWordOffset_6D491C) = 0
 }
 
 const quickbarStringsFile = "C:\\NoxPost\\src\\Client\\Gui\\guispell.c"

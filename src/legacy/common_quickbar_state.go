@@ -137,12 +137,12 @@ func quickbarSelectedRow(base unsafe.Pointer) unsafe.Pointer {
 	return unsafe.Add(base, 40*uintptr(row))
 }
 
-func quickbarTrapSelectedRow() unsafe.Pointer {
+func quickbarTrapSelectedRow() *[5]quickbarSpellSlot {
 	row := *memmap.PtrUint8(0x5D4594, trapQuickbarSelectedRowOffset_6D43E0)
 	if row >= 3 {
 		return nil
 	}
-	return memmap.PtrOff(0x5D4594, trapQuickbarDataOffset_6D4318+40*uintptr(row))
+	return memmap.PtrT[[5]quickbarSpellSlot](0x5D4594, trapQuickbarDataOffset_6D4318+40*uintptr(row))
 }
 
 type quickbarSpellSlot struct {
@@ -228,7 +228,7 @@ func syncQuickbarSelectedRowPointer(p unsafe.Pointer) {
 }
 func syncTrapQuickbarSelectedRowPointer() {
 	if unsafe.Sizeof(uintptr(0)) == 4 {
-		*memmap.PtrUint32(0x5D4594, trapQuickbarSelectedRowPointerOffset_6D43E4) = uint32(uintptr(quickbarTrapSelectedRow()))
+		*memmap.PtrUint32(0x5D4594, trapQuickbarSelectedRowPointerOffset_6D43E4) = uint32(uintptr(unsafe.Pointer(quickbarTrapSelectedRow())))
 	}
 }
 

@@ -83,7 +83,7 @@ func setQuickbarAbilityCursor(ability int32) int32 {
 	if castImmediately != 0 {
 		quickbarControlStorage.targetingAbility = 0
 		quickbarControlStorage.ability = 0
-		sendQuickbarAbility(ability)
+		sendQuickbarAbility_45DAF0(ability)
 		playQuickbarSound(766, 100)
 		return int32(castImmediately)
 	}
@@ -284,7 +284,7 @@ func g2qStore(slot int32) {
 		h.StoreButton(int32(slot))
 		return
 	}
-	storeLastQuickbarButton(slot)
+	storeLastQuickbarButton_45DAD0(slot)
 }
 func g2qAbility(spell uint32) int32 {
 	if h := game2QuickbarTestHooks; h != nil && h.AbilityCursor != nil {
@@ -368,12 +368,12 @@ func queueQuickbarCast(id int32, immediate bool) int32 {
 		return 0
 	}
 	*pendingSpell = uint32(id)
-	*memmap.PtrUint8(0x5D4594, 1047920) = 0
+	*memmap.PtrUint8(0x5D4594, pendingQuickbarSpellByteOffset_6D4304) = 0
 	MarkLegacyInputSlotFrame_4160D0(5)
 	if !immediate {
 		*game2BookU(quickbarSpellTargetingOffset_6D430C) = 0
 	}
-	*game2BookU(1047924) = uint32(bool2int(immediate))
+	*game2BookU(pendingQuickbarCastFlagsOffset_6D4308) = uint32(bool2int(immediate))
 	return 1
 }
 
@@ -382,7 +382,7 @@ func cancelQuickbarAbilityTarget() int32 {
 	if state.ability == 0 {
 		return 0
 	}
-	result := sendQuickbarAbility(int32(state.ability))
+	result := sendQuickbarAbility_45DAF0(int32(state.ability))
 	state.ability, state.targetingAbility = 0, 0
 	return result
 }

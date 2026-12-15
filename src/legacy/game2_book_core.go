@@ -155,17 +155,27 @@ func nox_client_invokeSpellSlot_45DA50(index C.int) {
 
 //export nox_xxx_clientStoreLastButton_45DAD0
 func nox_xxx_clientStoreLastButton_45DAD0(index C.int) {
-	storeLastQuickbarButton(int32(index))
+	storeLastQuickbarButton_45DAD0(int32(index))
 }
 
 //export nox_xxx_clientSendAbil_45DAF0
 func nox_xxx_clientSendAbil_45DAF0(id C.int) C.int {
-	return C.int(sendQuickbarAbility(int32(id)))
+	return C.int(sendQuickbarAbility_45DAF0(int32(id)))
 }
 
 //export nox_xxx_clientSendSpell_45DB20
 func nox_xxx_clientSendSpell_45DB20(ids *C.char, count C.int, flag C.char) C.int {
-	return C.int(sendQuickbarSpells(unsafe.Pointer(ids), int32(count), byte(flag)))
+	if blocked := game2BookCursor(); blocked != 0 {
+		return C.int(blocked)
+	}
+	firstSpell := (*uint32)(unsafe.Pointer(ids))
+	if *firstSpell == 0 {
+		return 0
+	}
+	// The ABI always checks the first word, even with a nonpositive
+	// count. The packet then contains only zero spell slots in that case.
+	slots := min(quickbarSpellRequestSlots, max(0, int(count)))
+	return C.int(enqueueQuickbarSpellRequest(unsafe.Slice(firstSpell, slots), byte(flag)))
 }
 
 //export sub_45DB90
@@ -186,7 +196,7 @@ func nox_quickbar_selected_row(base unsafe.Pointer) *C.uchar {
 
 //export nox_quickbar_trap_selected_row
 func nox_quickbar_trap_selected_row() *C.uchar {
-	return (*C.uchar)(quickbarTrapSelectedRow())
+	return (*C.uchar)(unsafe.Pointer(quickbarTrapSelectedRow()))
 }
 
 //export nox_quickbar_selected_slot

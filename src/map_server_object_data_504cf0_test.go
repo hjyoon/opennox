@@ -7,12 +7,14 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unsafe"
 
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/things"
 
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
+	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -75,19 +77,38 @@ func TestServerMapObjectDataClosesFileWhenObjectPoolIsFull(t *testing.T) {
 }
 
 func TestServerMapObjectDataRegionUsesPE32Coordinates(t *testing.T) {
-	wideRegion := mapObjectSaveRegion_4280E0{
-		west:  ntype.Point32{Y: math.MinInt32},
-		east:  ntype.Point32{X: math.MaxInt32},
-		south: ntype.Point32{Y: math.MaxInt32},
+	wideRegion := ntype.MapRegionCorners{
+		West:  ntype.Point32{Y: math.MinInt32},
+		East:  ntype.Point32{X: math.MaxInt32},
+		South: ntype.Point32{Y: math.MaxInt32},
 	}
 	if !mapRegionContainsPoint_4280E0(ntype.Point32{Y: math.MaxInt32}, &wideRegion) {
 		t.Error("the original west-edge calculation wraps to -1")
 	}
 	min := ntype.Point32{X: math.MinInt32}
-	singlePoint := mapObjectSaveRegion_4280E0{north: min, west: min, east: min, south: min}
+	singlePoint := ntype.MapRegionCorners{North: min, West: min, East: min, South: min}
 	obj := new(server.Object)
 	obj.WorldPosition.X = 0x1p31
 	if !mapSaveRegionContainsObject_504D52(&singlePoint, obj) {
 		t.Error("the original x87 conversion maps out-of-range input to MinInt32")
+	}
+}
+
+func TestServerMapObjectDataRegionUsesNativePlacementOrigin(t *testing.T) {
+	corners := ntype.MapRegionCorners{
+		North: ntype.Point32{X: 250, Y: 11},
+		West:  ntype.Point32{X: 6500, Y: 22},
+		East:  ntype.Point32{X: -50, Y: 33},
+		South: ntype.Point32{X: 350, Y: 400},
+	}
+	words := [8]int32{250, 11, 6500, 22, -50, 33, 350, 400}
+	if unsafe.Sizeof(corners) != unsafe.Sizeof(words) || *(*[8]int32)(unsafe.Pointer(&corners)) != words {
+		t.Fatal("ObjectData region no longer uses the original eight DWORDs in order")
+	}
+	bounds := legacy.MapRegionBoundsForCorners_428170(&corners)
+	want := [4]int32{0, 11, 5887, 400}
+	if unsafe.Sizeof(bounds) != unsafe.Sizeof(want) || *(*[4]int32)(unsafe.Pointer(&bounds)) != want ||
+		unsafe.Pointer(&bounds.Min) != unsafe.Pointer(&bounds) {
+		t.Fatalf("ObjectData bounds = %v, want %v with the origin at offset zero", bounds, want)
 	}
 }

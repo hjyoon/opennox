@@ -7,6 +7,7 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -73,7 +74,7 @@ func Nox_server_mapRWObjectTOC_428B30(cf *cryptfile.CryptFile, _ unsafe.Pointer)
 // MapRegionBounds_428170 stores signed minX, minY, maxX and maxY in four
 // PE32 DWORDs. GAME.EXE file offset 0x28170.
 func MapRegionBounds_428170(region, bounds unsafe.Pointer) {
-	*(*[4]int32)(bounds) = mapWallRegionBounds_428170((*[8]int32)(region))
+	*(*ntype.MapRegionBounds)(bounds) = MapRegionBoundsForCorners_428170((*ntype.MapRegionCorners)(region))
 }
 
 // CenterDrawableMapCoordinate_51DF2C places a drawable on the half-pixel

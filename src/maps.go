@@ -63,7 +63,9 @@ var (
 			return noxServer.Nox_server_mapRWScriptData_504F90(mapFile, region)
 		}},
 		{Name: "ObjectTOC", Transfer: legacy.Nox_server_mapRWObjectTOC_428B30},
-		{Name: "ObjectData", Transfer: transferServerMapObjectData_504CF0},
+		{Name: "ObjectData", Transfer: func(mapFile *cryptfile.CryptFile, region unsafe.Pointer) error {
+			return transferServerMapObjectData_504CF0(mapFile, (*ntype.MapRegionCorners)(region))
+		}},
 	}
 	mapSectionByName = make(map[string]*mapSection)
 )
@@ -566,10 +568,12 @@ func refreshClientMapDisplay_4AC584() {
 // GAME.EXE 00504EBB reads the type code, aligned payload length and object
 // record. If supplied, regionBounds is the PE32 rectangle from 00428170.
 // PE32 file offset 0x104EBB.
-func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *[4]int32) error {
+func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *ntype.MapRegionBounds) error {
 	s := noxServer
-	transferContext := unsafe.Pointer(regionBounds)
-	placementOrigin := (*ntype.Point32)(transferContext)
+	var placementOrigin *ntype.Point32
+	if regionBounds != nil {
+		placementOrigin = &regionBounds.Min
+	}
 	for typeCode, _ := mapFile.ReadU16(); typeCode != 0; typeCode, _ = mapFile.ReadU16() {
 		_, _ = mapFile.ReadAlignedU32()
 		typeIndex := mapObjectTypeIndexForCode_42C2B0(typeCode)
@@ -583,7 +587,7 @@ func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *
 			closeMapReadStream_4269F0(mapFile)
 			return fmt.Errorf("cannot allocate map object %s", objectType.String())
 		}
-		if err := loadedObject.CallXfer(transferContext); err != nil {
+		if err := loadedObject.CallXfer(unsafe.Pointer(regionBounds)); err != nil {
 			closeMapReadStream_4269F0(mapFile)
 			return fmt.Errorf("xfer decode failed for %s: %w", objectType.String(), err)
 		}
@@ -603,7 +607,7 @@ func readServerMapObjectData_504EBB(mapFile *cryptfile.CryptFile, regionBounds *
 // GAME.EXE 00504D43 writes world objects, missiles, then eligible client
 // drawables, followed by the zero type code at 00504EA6. PE32 file offset
 // 0x104D43.
-func writeServerMapObjectData_504D43(mapFile *cryptfile.CryptFile, saveRegion *mapObjectSaveRegion_4280E0) error {
+func writeServerMapObjectData_504D43(mapFile *cryptfile.CryptFile, saveRegion *ntype.MapRegionCorners) error {
 	s := noxServer
 	for worldObject := s.Objs.First(); worldObject != nil; worldObject = worldObject.Next() {
 		if !mapSaveRegionContainsObject_504D52(saveRegion, worldObject) {
@@ -637,14 +641,7 @@ func writeServerMapObjectData_504D43(mapFile *cryptfile.CryptFile, saveRegion *m
 	return nil
 }
 
-type mapObjectSaveRegion_4280E0 struct {
-	north ntype.Point32 // PE32 +0x00.
-	west  ntype.Point32 // PE32 +0x08.
-	east  ntype.Point32 // PE32 +0x10.
-	south ntype.Point32 // PE32 +0x18.
-}
-
-func mapSaveRegionContainsObject_504D52(region *mapObjectSaveRegion_4280E0, object *server.Object) bool {
+func mapSaveRegionContainsObject_504D52(region *ntype.MapRegionCorners, object *server.Object) bool {
 	if region == nil {
 		return true
 	}
@@ -657,41 +654,42 @@ func mapSaveRegionContainsObject_504D52(region *mapObjectSaveRegion_4280E0, obje
 
 // GAME.EXE PE32 file offset 0x280E0. The sloped bounds use signed DWORD
 // arithmetic, including wrapping at the edge of the PE32 coordinate range.
-func mapRegionContainsPoint_4280E0(position ntype.Point32, region *mapObjectSaveRegion_4280E0) bool {
-	if position.X < region.west.X || position.X > region.east.X ||
-		position.Y < region.north.Y || position.Y > region.south.Y {
+func mapRegionContainsPoint_4280E0(position ntype.Point32, region *ntype.MapRegionCorners) bool {
+	if position.X < region.West.X || position.X > region.East.X ||
+		position.Y < region.North.Y || position.Y > region.South.Y {
 		return false
 	}
-	westBound := region.north.X + region.north.Y - position.Y
-	if position.Y > region.west.Y {
-		westBound = region.west.X + position.Y - region.west.Y
+	westBound := region.North.X + region.North.Y - position.Y
+	if position.Y > region.West.Y {
+		westBound = region.West.X + position.Y - region.West.Y
 	}
 	if position.X < westBound {
 		return false
 	}
-	eastBound := region.north.X + position.Y - region.north.Y
-	if position.Y > region.east.Y {
-		eastBound = region.east.X + region.east.Y - position.Y
+	eastBound := region.North.X + position.Y - region.North.Y
+	if position.Y > region.East.Y {
+		eastBound = region.East.X + region.East.Y - position.Y
 	}
 	return position.X <= eastBound
 }
 
 // transferServerMapObjectData_504CF0 transfers the versioned ObjectData
 // section. GAME.EXE PE32 file offset 0x104CF0.
-func transferServerMapObjectData_504CF0(mapFile *cryptfile.CryptFile, region unsafe.Pointer) error {
+func transferServerMapObjectData_504CF0(mapFile *cryptfile.CryptFile, region *ntype.MapRegionCorners) error {
 	versionWord, _ := mapFile.ReadWriteU16(1)
 	if version := int16(versionWord); version > 1 {
 		return fmt.Errorf("wrong ObjectData version: %d", version)
 	}
-	var regionBounds *[4]int32
+	var bounds ntype.MapRegionBounds
+	var regionBounds *ntype.MapRegionBounds
 	if region != nil {
-		regionBounds = new([4]int32)
-		legacy.MapRegionBounds_428170(region, unsafe.Pointer(regionBounds))
+		bounds = legacy.MapRegionBoundsForCorners_428170(region)
+		regionBounds = &bounds
 	}
 	if mapFile.ReadOnly() {
 		return readServerMapObjectData_504EBB(mapFile, regionBounds)
 	}
-	return writeServerMapObjectData_504D43(mapFile, (*mapObjectSaveRegion_4280E0)(region))
+	return writeServerMapObjectData_504D43(mapFile, region)
 }
 
 func (s *Server) ResetMapStaging_5028E0() {

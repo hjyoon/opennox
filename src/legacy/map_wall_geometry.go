@@ -1,9 +1,12 @@
 package legacy
 
 import (
-	"github.com/opennox/libs/wall"
-	"github.com/opennox/opennox/v1/common/memmap"
+	"unsafe"
 
+	"github.com/opennox/libs/wall"
+
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -42,11 +45,22 @@ func mapWallRegionContains_427F30(worldX, worldY int32, corners *[8]int32) bool 
 // mapWallRegionBounds_428170 returns min X, min Y, max X and max Y.
 // GAME.EXE PE32 file offset 0x28170.
 func mapWallRegionBounds_428170(corners *[8]int32) [4]int32 {
-	return [4]int32{
-		max(0, min(corners[2], corners[4])),
-		max(0, min(corners[1], corners[7])),
-		min(mapWallWorldSize-1, max(corners[2], corners[4])),
-		min(mapWallWorldSize-1, max(corners[1], corners[7])),
+	bounds := MapRegionBoundsForCorners_428170((*ntype.MapRegionCorners)(unsafe.Pointer(corners)))
+	return [4]int32{bounds.Min.X, bounds.Min.Y, bounds.Max.X, bounds.Max.Y}
+}
+
+// MapRegionBoundsForCorners_428170 keeps the original signed coordinate
+// comparisons and the separate minimum and maximum clamps.
+func MapRegionBoundsForCorners_428170(corners *ntype.MapRegionCorners) ntype.MapRegionBounds {
+	return ntype.MapRegionBounds{
+		Min: ntype.Point32{
+			X: max(0, min(corners.West.X, corners.East.X)),
+			Y: max(0, min(corners.North.Y, corners.South.Y)),
+		},
+		Max: ntype.Point32{
+			X: min(mapWallWorldSize-1, max(corners.West.X, corners.East.X)),
+			Y: min(mapWallWorldSize-1, max(corners.North.Y, corners.South.Y)),
+		},
 	}
 }
 

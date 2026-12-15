@@ -13,9 +13,9 @@ func guiBarStateNativeWord(index int) *uint32 {
 	case 1:
 		return &clientTubeState.healthColor
 	case 2:
-		return memmap.PtrUint32(0x5D4594, 1091964)
+		return memmap.PtrUint32(0x5D4594, poisonMeterColorOffset_6DEF10)
 	case 3:
-		return memmap.PtrUint32(0x5D4594, 1092992)
+		return memmap.PtrUint32(0x5D4594, poisonMeterShadowOffset_6DF314)
 	case 4:
 		return &clientTubeMeters[0].current
 	case 5:

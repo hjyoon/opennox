@@ -12,13 +12,13 @@ import (
 var quickPotionDrawables, _ = alloc.New([3]client.Drawable{})
 
 func refreshQuickPotionItems() *client.Drawable {
-	cure, mana := clientTubeState.curePotion, clientTubeState.bluePotion
+	cure, mana := clientTubeState.curePotionType, clientTubeState.bluePotionType
 	*memmap.PtrUint16(0x5D4594, quickCureItemTypeOffset_6DECC8+quickPotionCountAfterType) = quickPotionInventoryCount(cure)
 	*memmap.PtrUint16(0x5D4594, quickManaItemTypeOffset_6DEAB0+quickPotionCountAfterType) = quickPotionInventoryCount(mana)
 
 	healthCount := memmap.PtrUint16(0x5D4594, quickHealthItemTypeOffset_6DE898+quickPotionCountAfterType)
 	var health uint32
-	for _, id := range [...]uint32{memmap.Uint32(0x5D4594, 1096268), clientTubeState.meat, clientTubeState.apple} {
+	for _, id := range [...]uint32{memmap.Uint32(0x5D4594, redPotionTypeOffset_6DFFE0), clientTubeState.meatType, clientTubeState.redAppleType} {
 		*healthCount = quickPotionInventoryCount(id)
 		if *healthCount != 0 {
 			health = id
@@ -34,7 +34,7 @@ func refreshQuickPotionItems() *client.Drawable {
 	if health == 0 {
 		return nil
 	}
-	return &quickPotionDrawables[0]
+	return &quickPotionDrawables[quickHealthPotionSlot]
 }
 
 func quickPotionInventoryCount(typeID uint32) uint16 {

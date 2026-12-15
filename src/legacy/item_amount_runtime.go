@@ -201,10 +201,6 @@ func Nox_gui_itemAmount_init_4BFEF0() int {
 	return 1
 }
 
-func packedGUIViewport(offset uintptr) noxrender.Viewport {
-	return legacyViewportFromWords32(memmap.PtrT[[13]uint32](0x5D4594, offset))
-}
-
 func drawItemAmount(win *gui.Window) int32 {
 	render := GetClient().R2()
 	render.DrawRectFilledAlpha(0, 0, int(clientDisplayStorageNative.width), int(clientDisplayStorageNative.height))

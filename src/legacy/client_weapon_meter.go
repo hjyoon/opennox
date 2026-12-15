@@ -215,7 +215,7 @@ func drawWeaponChargeNumber(win *gui.Window, _ *gui.WindowData) int {
 	text := strconv.Itoa(int(int32(meter.current)))
 	render := GetClient().R2()
 	render.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))
-	font := render.GetFonts().AsFont(clientTubeState.font)
+	font := render.GetFonts().AsFont(clientTubeState.labelFont)
 	width := int32(render.GetStringSizeWrapped(font, text, 0).X)
 	pos := win.GlobalPos()
 	render.DrawString(font, text, image.Pt(int(int32(pos.X)-width/2+8), int(int32(pos.Y)+1)))

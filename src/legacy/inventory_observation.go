@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"image"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
@@ -122,23 +121,10 @@ var (
 	inventoryIdentifyLastItem_6D7E64 *client.Drawable // GAME.EXE 0046299A records the selection displayed in the panel.
 )
 
-func legacyViewportFromWords32(words *[13]uint32) noxrender.Viewport {
-	point := func(i int) image.Point {
-		return image.Pt(int(int32(words[i])), int(int32(words[i+1])))
-	}
-	return noxrender.Viewport{
-		Screen:       image.Rectangle{Min: point(0), Max: point(2)},
-		World:        image.Rectangle{Min: point(4), Max: point(6)},
-		Size:         point(8),
-		ReservedAt28: uint(words[10]),
-		ReservedAt2C: uint(words[11]),
-		CameraShakeY: int(int32(words[12])),
-	}
-}
+const inventoryViewportOffset_6D4A18 = 0x6D4A18 - 0x5D4594
 
 func inventoryViewportNative() *noxrender.Viewport {
-	words := memmap.PtrT[[13]uint32](0x5D4594, 1049732)
-	*clientInventoryViewport = legacyViewportFromWords32(words)
+	*clientInventoryViewport = packedGUIViewport(inventoryViewportOffset_6D4A18)
 	return clientInventoryViewport
 }
 

@@ -7,7 +7,9 @@ import (
 	"slices"
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 )
 
 // DefaultGrayColorOffset_85B7B8 is the PE32 color initialized at GAME.EXE 004A94DA.
@@ -145,10 +147,44 @@ func Set_nox_win_height(v int) {
 	clientDisplayStorageNative.height = int32(v)
 }
 
+type clientOverlayViewport32 struct {
+	screenMin    ntype.Point32 // PE32 +0x00.
+	screenMax    ntype.Point32 // PE32 +0x08.
+	worldMin     ntype.Point32 // PE32 +0x10.
+	worldMax     ntype.Point32 // PE32 +0x18.
+	size         ntype.Point32 // PE32 +0x20.
+	reservedAt28 uint32        // PE32 +0x28.
+	reservedAt2C uint32        // PE32 +0x2C.
+	cameraShakeY int32         // PE32 +0x30.
+}
+
+func clientOverlayViewport(offset uintptr) *clientOverlayViewport32 {
+	return memmap.PtrT[clientOverlayViewport32](0x5D4594, offset)
+}
+
+func initClientOverlayViewport(offset uintptr, size ntype.Point32) {
+	viewport := clientOverlayViewport(offset)
+	viewport.screenMin = ntype.Point32{}
+	viewport.screenMax, viewport.size = size, size
+	viewport.worldMin = ntype.Point32{}
+}
+
 func resizeClientOverlayViewport(offset uintptr, size image.Point) {
-	viewport := memmap.PtrT[[10]uint32](0x5D4594, offset)
-	viewport[2], viewport[3] = uint32(size.X), uint32(size.Y)
-	viewport[8], viewport[9] = uint32(size.X), uint32(size.Y)
+	viewport := clientOverlayViewport(offset)
+	size32 := ntype.Point32{X: int32(size.X), Y: int32(size.Y)}
+	viewport.screenMax, viewport.size = size32, size32
+}
+
+func packedGUIViewport(offset uintptr) noxrender.Viewport {
+	viewport := clientOverlayViewport(offset)
+	return noxrender.Viewport{
+		Screen:       image.Rectangle{Min: viewport.screenMin.Point(), Max: viewport.screenMax.Point()},
+		World:        image.Rectangle{Min: viewport.worldMin.Point(), Max: viewport.worldMax.Point()},
+		Size:         viewport.size.Point(),
+		ReservedAt28: uint(viewport.reservedAt28),
+		ReservedAt2C: uint(viewport.reservedAt2C),
+		CameraShakeY: int(viewport.cameraShakeY),
+	}
 }
 
 func SetFloorBufferCellColumns_973CB0(v int) {

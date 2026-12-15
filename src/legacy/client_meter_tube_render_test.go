@@ -1,10 +1,37 @@
 package legacy
 
 import (
+	"image"
 	"testing"
 
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 )
+
+func TestClientMeterViewport471527PreservesOtherPE32Words(t *testing.T) {
+	const originalViewportOffset = 0x6DEED8 - 0x5D4594
+	words := memmap.PtrT[[13]uint32](0x5D4594, originalViewportOffset)
+	oldWords := *words
+	t.Cleanup(func() { *words = oldWords })
+	*words = [13]uint32{1, 2, 3, 4, 5, 6, 0x80000000, 0xffffffff, 9, 10, 0xffffffff, 0x80000000, 0xfffffffd}
+
+	initClientOverlayViewport(potionBottleViewportOffset_6DEED8, ntype.Point32{X: 640, Y: 480})
+	want := [13]uint32{0, 0, 640, 480, 0, 0, 0x80000000, 0xffffffff, 640, 480, 0xffffffff, 0x80000000, 0xfffffffd}
+	if *words != want {
+		t.Fatalf("original viewport words after initialization = %x, want %x", words, want)
+	}
+	resizeClientOverlayViewport(potionBottleViewportOffset_6DEED8, image.Pt(1024, 768))
+	want[2], want[3], want[8], want[9] = 1024, 768, 1024, 768
+	if *words != want {
+		t.Fatalf("original viewport words after resize = %x, want %x", words, want)
+	}
+	viewport := packedGUIViewport(potionBottleViewportOffset_6DEED8)
+	if viewport.Screen != image.Rect(0, 0, 1024, 768) || viewport.Size != image.Pt(1024, 768) ||
+		viewport.World.Max != image.Pt(-1<<31, -1) || viewport.ReservedAt28 != 0xffffffff ||
+		viewport.ReservedAt2C != 0x80000000 || viewport.CameraShakeY != -3 {
+		t.Fatalf("translated viewport = %+v", viewport)
+	}
+}
 
 func TestClientTubeSignedFillHeight(t *testing.T) {
 	for _, tc := range []struct {
@@ -34,7 +61,8 @@ func TestFloatingMeterKeepsEmptyFillOnDivisionOverflow(t *testing.T) {
 func TestClientMeterInitClearsOriginalBubbleActiveWords(t *testing.T) {
 	const base = 0x6DF3D0 - 0x5D4594
 	records := memmap.PtrT[[2][64][6]uint32](0x5D4594, base)
-	poisonColor, poisonShadow := memmap.PtrUint32(0x5D4594, 1091964), memmap.PtrUint32(0x5D4594, 1092992)
+	poisonColor := memmap.PtrUint32(0x5D4594, poisonMeterColorOffset_6DEF10)
+	poisonShadow := memmap.PtrUint32(0x5D4594, poisonMeterShadowOffset_6DF314)
 	oldRecords, oldState, oldMeters := *records, *clientTubeState, *clientTubeMeters
 	oldPoisonColor, oldPoisonShadow := *poisonColor, *poisonShadow
 	t.Cleanup(func() {

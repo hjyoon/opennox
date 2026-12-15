@@ -74,12 +74,12 @@ func drawPotionBottleSlot_471A80(win *gui.Window, _ *gui.WindowData) int {
 	itemTypeOffset := quickHealthItemTypeOffset_6DE898 + quickPotionRecordStride_471BBF*bottleIndex
 	pos := win.GlobalPos()
 	renderer := GetClient().R2()
-	font := renderer.GetFonts().AsFont(clientTubeState.font)
+	font := renderer.GetFonts().AsFont(clientTubeState.labelFont)
 	if memmap.Uint16(0x5D4594, itemTypeOffset+quickPotionCountAfterType) != 0 {
 		drawable := &quickPotionDrawables[bottleIndex]
 		if drawable.DrawFuncPtr != nil {
 			drawable.WorldPosition = pos.Add(image.Pt(14, 15))
-			viewport := legacyViewportFromWords32(memmap.PtrT[[13]uint32](0x5D4594, 1091908))
+			viewport := packedGUIViewport(potionBottleViewportOffset_6DEED8)
 			drawable.CallDrawUnchecked(&viewport)
 		}
 		renderer.Data().SetTextColor(noxcolor.RGBA5551(clientRenderColors.white))

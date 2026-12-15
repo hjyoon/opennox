@@ -9,7 +9,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/noxrender"
-	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -55,9 +55,7 @@ func newInventoryWindow() *gui.Window {
 	front := GetClient()
 	inventorySmallFont_6D8068 = front.R2().GetFonts().FontPtrByName("small")
 	width, height := int(clientDisplayStorageNative.width), int(clientDisplayStorageNative.height)
-	*memmap.PtrT[[6]uint32](0x5D4594, 1049732) = [6]uint32{0, 0, uint32(width), uint32(height), 0, 0}
-	*memmap.PtrUint32(0x5D4594, 1049764) = uint32(width)
-	*memmap.PtrUint32(0x5D4594, 1049768) = uint32(height)
+	initClientOverlayViewport(inventoryViewportOffset_6D4A18, ntype.Point32{X: int32(width), Y: int32(height)})
 	g := front.Cli().GUI
 	abi := &inventoryWindowABI
 	root := g.NewWindowRaw(nil, 552, 0, 0, 563, 264, nil)
@@ -68,7 +66,7 @@ func newInventoryWindow() *gui.Window {
 	setInventoryCallbacks(root, abi.root, nil, drawBlankInventoryWindow, nil)
 	hover := g.NewWindowRaw(root, 8, 0, 224, width, 40, nil)
 	root.OnCanvasResize(func(_, size image.Point) {
-		resizeClientOverlayViewport(1049732, size)
+		resizeClientOverlayViewport(inventoryViewportOffset_6D4A18, size)
 		hover.SetSize(image.Pt(size.X, 40))
 	})
 	setInventoryCallbacks(hover, abi.hover,

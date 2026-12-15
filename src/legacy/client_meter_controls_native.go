@@ -21,7 +21,7 @@ func nox_xxx_cliShowHideTubes_470AA0(visible C.int) {
 //export nox_xxx_guiHealthManaColorInit_470B00
 func nox_xxx_guiHealthManaColorInit_470B00() *C.uchar {
 	initClientMeterColors()
-	return (*C.uchar)(memmap.PtrOff(0x5D4594, 1096268))
+	return (*C.uchar)(memmap.PtrOff(0x5D4594, redPotionTypeOffset_6DFFE0))
 }
 
 //export sub_470D20

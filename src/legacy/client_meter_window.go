@@ -10,10 +10,32 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
 const clientMeterSource = `C:\NoxPost\src\Client\Gui\guimeter.c`
+
+const (
+	quickHealthPotionDrawableOffset_6DE88C = 0x6DE88C - 0x5D4594 // PE32 drawable pointer cleared at 00471749.
+	potionBottleViewportOffset_6DEED8      = 0x6DEED8 - 0x5D4594 // First viewport word written at 00471527.
+	poisonMeterColorOffset_6DEF10          = 0x6DEF10 - 0x5D4594 // Bright green written at 00470B37.
+	poisonMeterShadowOffset_6DF314         = 0x6DF314 - 0x5D4594 // Dark green written at 00470B47.
+	redPotionTypeOffset_6DFFE0             = 0x6DFFE0 - 0x5D4594 // Guards the type lookups at 00471587.
+)
+
+const (
+	quickHealthPotionSlot = iota
+	quickManaPotionSlot
+	quickCurePotionSlot
+)
+
+const (
+	panelHealthTube = iota
+	panelManaTube
+	floatingHealthTube
+	floatingManaTube
+)
 
 type clientMeterCallbacks struct {
 	event, draw unsafe.Pointer
@@ -38,26 +60,26 @@ func createMeterWindow(parent *gui.Window, flags gui.StatusFlags, x, y, width, h
 		text := loadLocalizedString(tooltip, clientMeterSource)
 		win.DrawData().SetTooltip(front.Strings(), alloc.GoString16(text))
 	}
-	*(*uintptr)(unsafe.Pointer(&win.WidgetData)) = uintptr(index)
+	win.SetUserDataWord(uint32(index))
 	return win
 }
 
 func newMeterBottle(root *gui.Window, x int32, index int, tooltip string) {
-	createMeterWindow(root, 8, x, 166, 28, 30, index, clientMeterBottleCallbacks,
+	createMeterWindow(root, gui.StatusEnabled, x, 166, 28, 30, index, clientMeterBottleCallbacks,
 		func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			return gui.RawEventResp(handleClientBottleEvent(win, ev.EventCode()))
 		}, drawPotionBottleSlot_471A80, tooltip)
 }
 
 func newMeterTube(panel *gui.Window, x int32, index int, tooltip string) *gui.Window {
-	return createMeterWindow(panel, 8, x, 34, 25, 125, index, clientMeterTubeCallbacks,
+	return createMeterWindow(panel, gui.StatusEnabled, x, 34, 25, 125, index, clientMeterTubeCallbacks,
 		func(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 			return gui.RawEventResp(handleClientTubeEvent(ev.EventCode()))
 		}, drawClientTube, tooltip)
 }
 
-func assignMeterPotion(slot int, countOffset, typeOffset uintptr, typeID uint32) {
-	*memmap.PtrUint16(0x5D4594, countOffset) = 0
+func assignMeterPotion(slot int, typeOffset uintptr, typeID uint32) {
+	*memmap.PtrUint16(0x5D4594, typeOffset+quickPotionCountAfterType) = 0
 	front := GetClient().Cli()
 	if thing := front.Things.TypeByInd(int(int32(typeID))); thing != nil {
 		drawable := &quickPotionDrawables[slot]
@@ -68,76 +90,75 @@ func assignMeterPotion(slot int, countOffset, typeOffset uintptr, typeID uint32)
 }
 
 func Nox_xxx_guiHealthManaInit_4714E0() int {
-	p := LocalClientPlayer_853BB0()
-	if p == nil {
+	if LocalClientPlayer_853BB0() == nil {
 		return 0
 	}
 	front := GetClient().Cli()
 	state := clientTubeState
-	state.font = GetClient().R2().GetFonts().FontPtrByName("small")
+	state.labelFont = GetClient().R2().GetFonts().FontPtrByName("small")
 	state.poisoned, state.iconPhase, state.iconTicks = 0, 0, 0
+	initClientOverlayViewport(potionBottleViewportOffset_6DEED8, ntype.Point32{X: clientDisplayStorageNative.width, Y: clientDisplayStorageNative.height})
+	for index := range clientHealthManaImages {
+		clientHealthManaImages[index] = Nox_xxx_gLoadImg("HealthMana" + strconv.Itoa(index+1))
+	}
+	if redPotionType := memmap.PtrUint32(0x5D4594, redPotionTypeOffset_6DFFE0); *redPotionType == 0 {
+		*redPotionType = uint32(front.Things.IndByID("RedPotion"))
+		state.bluePotionType = uint32(front.Things.IndByID("BluePotion"))
+		state.curePotionType = uint32(front.Things.IndByID("CurePoisonPotion"))
+		state.redAppleType = uint32(front.Things.IndByID("RedApple"))
+		state.meatType = uint32(front.Things.IndByID("Meat"))
+	}
+	const panelStyle = gui.StatusEnabled | gui.StatusImage
+	// GAME.EXE 004715DD reloads the canvas dimensions after loading the images and types.
 	width, height := clientDisplayStorageNative.width, clientDisplayStorageNative.height
-	*memmap.PtrT[[6]uint32](0x5D4594, 1091908) = [6]uint32{0, 0, uint32(width), uint32(height), 0, 0}
-	*memmap.PtrUint32(0x5D4594, 1091940) = uint32(width)
-	*memmap.PtrUint32(0x5D4594, 1091944) = uint32(height)
-	for i := range clientHealthManaImages {
-		clientHealthManaImages[i] = Nox_xxx_gLoadImg("HealthMana" + strconv.Itoa(i+1))
-	}
-	if red := memmap.PtrUint32(0x5D4594, 1096268); *red == 0 {
-		*red = uint32(front.Things.IndByID("RedPotion"))
-		state.bluePotion = uint32(front.Things.IndByID("BluePotion"))
-		state.curePotion = uint32(front.Things.IndByID("CurePoisonPotion"))
-		state.apple = uint32(front.Things.IndByID("RedApple"))
-		state.meat = uint32(front.Things.IndByID("Meat"))
-	}
-	root := front.GUI.NewWindowRaw(nil, 136, int(width-91), int(height-201), 91, 201, nil)
+	root := front.GUI.NewWindowRaw(nil, panelStyle, int(width-91), int(height-201), 91, 201, nil)
 	storeGUIWindowReference(&clientMeterRoot, root)
 	if root == nil {
 		return 0
 	}
 	root.AnchorToCanvas(gui.CanvasEnd, gui.CanvasEnd)
-	root.OnCanvasResize(func(_, size image.Point) { resizeClientOverlayViewport(1091908, size) })
+	root.OnCanvasResize(func(_, size image.Point) { resizeClientOverlayViewport(potionBottleViewportOffset_6DEED8, size) })
 	root.DrawData().SetBackgroundImage(clientHealthManaImages[0])
-	newMeterBottle(root, 6, 2, "CurePoisonSlotTT")
-	assignMeterPotion(2, quickCureItemTypeOffset_6DECC8+quickPotionCountAfterType, quickCureItemTypeOffset_6DECC8, state.curePotion)
-	newMeterBottle(root, 34, 0, "HealthSlotTT")
+	newMeterBottle(root, 6, quickCurePotionSlot, "CurePoisonSlotTT")
+	assignMeterPotion(quickCurePotionSlot, quickCureItemTypeOffset_6DECC8, state.curePotionType)
+	newMeterBottle(root, 34, quickHealthPotionSlot, "HealthSlotTT")
 	*memmap.PtrUint16(0x5D4594, quickHealthItemTypeOffset_6DE898+quickPotionCountAfterType) = 0
-	*memmap.PtrUint32(0x5D4594, 1090296) = 0
+	*memmap.PtrUint32(0x5D4594, quickHealthPotionDrawableOffset_6DE88C) = 0
 	*memmap.PtrUint32(0x5D4594, quickHealthItemTypeOffset_6DE898) = 0
 
-	mana := p.PlayerClass() != player.Warrior
+	hasMana := LocalClientPlayer_853BB0().PlayerClass() != player.Warrior
 	parentIcon, poisonIcon := "WarriorHealthTube", "WarriorPoisonTube"
-	floatingFlags := gui.StatusFlags(24)
-	if mana {
-		newMeterBottle(root, 62, 1, "ManaSlotTT")
-		assignMeterPotion(1, quickManaItemTypeOffset_6DEAB0+quickPotionCountAfterType, quickManaItemTypeOffset_6DEAB0, state.bluePotion)
+	floatingHealthFlags := gui.StatusEnabled | gui.StatusHidden
+	if hasMana {
+		newMeterBottle(root, 62, quickManaPotionSlot, "ManaSlotTT")
+		assignMeterPotion(quickManaPotionSlot, quickManaItemTypeOffset_6DEAB0, state.bluePotionType)
 		parentIcon, poisonIcon = "HealthManaTubes", "PoisonTube"
-		floatingFlags = 8
+		floatingHealthFlags = gui.StatusEnabled
 	}
 	clientPoisonTube = Nox_xxx_gLoadImg(poisonIcon)
-	panel := front.GUI.NewWindowRaw(root, 136, 0, 0, 91, 159, nil)
+	panel := front.GUI.NewWindowRaw(root, panelStyle, 0, 0, 91, 159, nil)
 	panel.DrawData().SetBackgroundImage(Nox_xxx_gLoadImg(parentIcon))
-	if mana {
-		storeGUIWindowReference(&clientTubeMeters[1].win, newMeterTube(panel, 60, 1, "ToolTipMana"))
+	if hasMana {
+		storeGUIWindowReference(&clientTubeMeters[panelManaTube].win, newMeterTube(panel, 60, panelManaTube, "ToolTipMana"))
 	} else {
-		clientTubeMeters[1].win = nil
+		clientTubeMeters[panelManaTube].win = nil
 	}
-	storeGUIWindowReference(&clientTubeMeters[0].win, newMeterTube(panel, 34, 0, "ToolTipHealth"))
-	storeGUIWindowReference(&clientTubeMeters[2].win,
-		createMeterWindow(nil, floatingFlags, 0, 0, 0, 0, 0, clientMeterFloatingCallbacks, nil, drawClientFloatingMeter, ""))
-	if mana {
-		storeGUIWindowReference(&clientTubeMeters[3].win,
-			createMeterWindow(nil, 8, 0, 0, 0, 0, 1, clientMeterFloatingCallbacks, nil, drawClientFloatingMeter, ""))
+	storeGUIWindowReference(&clientTubeMeters[panelHealthTube].win, newMeterTube(panel, 34, panelHealthTube, "ToolTipHealth"))
+	storeGUIWindowReference(&clientTubeMeters[floatingHealthTube].win,
+		createMeterWindow(nil, floatingHealthFlags, 0, 0, 0, 0, panelHealthTube, clientMeterFloatingCallbacks, nil, drawClientFloatingMeter, ""))
+	if hasMana {
+		storeGUIWindowReference(&clientTubeMeters[floatingManaTube].win,
+			createMeterWindow(nil, gui.StatusEnabled, 0, 0, 0, 0, panelManaTube, clientMeterFloatingCallbacks, nil, drawClientFloatingMeter, ""))
 		*memmap.PtrUint32(0x5D4594, floatingManaTubeCreatedOffset_6DF3CC) = 1
 	} else {
-		clientTubeMeters[3].win = nil
+		clientTubeMeters[floatingManaTube].win = nil
 	}
 	refreshPotionShortcutLabels_472280()
 	initClientMeterColors()
 	state.barsVisible = uint32(bool2int(noxflags.HasGame(noxflags.GameModeQuest)))
 	if state.barsVisible == 0 {
-		clientTubeMeters[2].win.SetHidden(true)
-		clientTubeMeters[3].win.SetHidden(true)
+		clientTubeMeters[floatingHealthTube].win.SetHidden(true)
+		clientTubeMeters[floatingManaTube].win.SetHidden(true)
 	}
 	return 1
 }
@@ -145,9 +166,9 @@ func Nox_xxx_guiHealthManaInit_4714E0() int {
 func initClientMeterColors() {
 	red, darkRed := meterRGB(255, 0, 0), meterRGB(100, 0, 0)
 	clientTubeState.healthColor, clientTubeState.healthShadow = red, darkRed
-	*memmap.PtrUint32(0x5D4594, 1091964) = meterRGB(0, 255, 0)
-	*memmap.PtrUint32(0x5D4594, 1092992) = meterRGB(0, 100, 0)
-	health, mana := &clientTubeMeters[0], &clientTubeMeters[1]
+	*memmap.PtrUint32(0x5D4594, poisonMeterColorOffset_6DEF10) = meterRGB(0, 255, 0)
+	*memmap.PtrUint32(0x5D4594, poisonMeterShadowOffset_6DF314) = meterRGB(0, 100, 0)
+	health, mana := &clientTubeMeters[panelHealthTube], &clientTubeMeters[panelManaTube]
 	health.color, health.shadow = red, darkRed
 	mana.color, mana.shadow = meterRGB(0, 0, 255), meterRGB(0, 0, 100)
 	for i := 4; i <= 6; i++ {

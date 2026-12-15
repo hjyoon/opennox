@@ -22,6 +22,17 @@ type monsterActionBlockHooks532070 struct {
 	push       func(ai.ActionType, ...any) *AIStackItem
 }
 
+// monsterBlockOperands532070 views the shield-block action's live deadline.
+type monsterBlockOperands532070 AIStackItem
+
+func (a *monsterBlockOperands532070) setDeadline(frame uint32) {
+	a.Args[0] = uintptr(frame) // PE32 +0x04, written at 005320A8.
+}
+
+func (a *monsterBlockOperands532070) deadline() uint32 {
+	return (*AIStackItem)(a).ArgU32(0) // PE32 +0x04, read at 005320B1.
+}
+
 // monsterActionBlockAttack532070 restores GAME.EXE 00532070. The current
 // stack item is intentionally cached across TestShield, while the subclass is
 // read after Pop: both details are observable in the original instruction
@@ -42,12 +53,13 @@ func monsterActionBlockAttack532070(unit *Object, hooks monsterActionBlockHooks5
 }
 
 func monsterActionBlockAttackRaw532070(unit *Object, head *AIStackItem, hooks monsterActionBlockHooks532070) uint8 {
+	block := (*monsterBlockOperands532070)(head)
 	if hooks.testShield(unit) != 0 {
 		halfRate := hooks.tickRate() >> 1
-		head.Args[0] = uintptr(hooks.frame() + halfRate)
+		block.setDeadline(hooks.frame() + halfRate)
 	}
 	frame := hooks.frame()
-	deadline := head.ArgU32(0)
+	deadline := block.deadline()
 	if frame > deadline {
 		hooks.pop()
 		subclass := unit.ObjSubClass

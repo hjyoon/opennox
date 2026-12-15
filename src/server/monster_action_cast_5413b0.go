@@ -14,6 +14,21 @@ type MonsterActionCastRuntime5413B0 struct {
 	RandomFloat func(min, max float32) float64
 }
 
+// monsterCastOperands5413B0 views the live operands of the selected stack item.
+type monsterCastOperands5413B0 AIStackItem
+
+func (a *monsterCastOperands5413B0) spellID() uint32 {
+	return (*AIStackItem)(a).ArgU32(0) // PE32 +0x04, reloaded at 00541446.
+}
+
+func (a *monsterCastOperands5413B0) targetUnit() *Object {
+	return (*AIStackItem)(a).ArgObj(2) // PE32 +0x0C at 00541421.
+}
+
+func (a *monsterCastOperands5413B0) targetPosition() types.Pointf {
+	return (*AIStackItem)(a).ArgPos(2) // PE32 +0x0C and +0x10 at 00541409.
+}
+
 func (s *Server) monsterCastRandomFloat541490(runtime MonsterActionCastRuntime5413B0, min, max float32) float64 {
 	if runtime.RandomFloat != nil {
 		return runtime.RandomFloat(min, max)
@@ -33,7 +48,7 @@ func (s *Server) MonsterActionCast5413B0(unit *Object, mode int, runtime Monster
 	if index < 0 || index >= len(update.AIStack) {
 		return
 	}
-	head := &update.AIStack[index]
+	cast := (*monsterCastOperands5413B0)(&update.AIStack[index])
 	if update.AnimationFrameTicks != 0 || update.MonsterDef == nil {
 		return
 	}
@@ -47,13 +62,13 @@ func (s *Server) MonsterActionCast5413B0(unit *Object, mode int, runtime Monster
 	arg := SpellAcceptArg{}
 	switch mode {
 	case 0:
-		arg.Obj = head.ArgObj(2)
+		arg.Obj = cast.targetUnit()
 		if arg.Obj == nil {
 			return
 		}
 		arg.Pos = s.monsterCastRandomRecoil541490(update, arg.Obj, runtime)
 	case 1:
-		arg.Pos = head.ArgPos(2)
+		arg.Pos = cast.targetPosition()
 	default:
 		return
 	}
@@ -62,7 +77,7 @@ func (s *Server) MonsterActionCast5413B0(unit *Object, mode int, runtime Monster
 	}
 	unit.NextFacingDirection = DirFromVec(arg.Pos.Sub(unit.WorldPosition))
 	if runtime.CastSpell != nil {
-		runtime.CastSpell(int32(head.ArgU32(0)), unit, &arg)
+		runtime.CastSpell(int32(cast.spellID()), unit, &arg)
 	}
 }
 

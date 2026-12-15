@@ -79,6 +79,45 @@ func TestMonsterActionCast5413B0LocationAndGates(t *testing.T) {
 	}
 }
 
+func TestMonsterActionCast5413B0ReadsSpellFromCapturedHeadAfterBuff(t *testing.T) {
+	update := &MonsterUpdateData{
+		AIStackIndex:   0,
+		AnimationFrame: 4,
+		MonsterDef:     &MonsterDef{MissileAttackFrame: 4},
+	}
+	target := types.Ptf(40, 90)
+	update.AIStack[0].SetArgs(uint32(18), 0, target)
+	update.AIStack[1].SetArgs(uint32(25), 0, types.Ptf(1, 2))
+	unit := &Object{ObjClass: object.ClassMonster, UpdateData: unsafe.Pointer(update)}
+	spellWord := uint32(0xfedcba98)
+	var casts int
+	MonsterActionCastNative5413B0(unit, 1, MonsterCastRuntime541300{
+		Buff: func(_ *Object, buff int32) int32 {
+			if buff != 29 {
+				t.Fatalf("buff check = %d, want 29", buff)
+			}
+			update.AIStackIndex = 1
+			update.AIStack[0].SetArgs(spellWord, 0, types.Ptf(80, 170))
+			return 0
+		},
+		Direction: func(_ *Object, pos *types.Pointf) {
+			if *pos != target {
+				t.Fatalf("cast direction target = %v, want %v", *pos, target)
+			}
+		},
+		Cast: func(id int32, caster *Object, arg *SpellAcceptArg) int32 {
+			casts++
+			if id != int32(spellWord) || caster != unit || arg.Obj != nil || arg.Pos != target {
+				t.Fatalf("cast = %d/%p/%+v, want %d/%p/%v", id, caster, arg, int32(spellWord), unit, target)
+			}
+			return 1
+		},
+	})
+	if casts != 1 {
+		t.Fatalf("casts = %d, want 1", casts)
+	}
+}
+
 func TestMonsterActionCast5413B0EarlyFrameSound(t *testing.T) {
 	update := &MonsterUpdateData{
 		AIStackIndex:   0,

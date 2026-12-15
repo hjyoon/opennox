@@ -187,7 +187,7 @@ func (obj *Object) MonsterLookAtDamager() bool {
 
 func (obj *Object) MonsterCancelDurSpell(exp spell.ID) {
 	if act := obj.UpdateDataMonster().AIStackHead(); act.Type() == ai.ACTION_CAST_DURATION_SPELL {
-		if spell.ID(act.ArgU32(0)) == exp {
+		if spell.ID((*monsterCastOperands5413B0)(act).spellID()) == exp {
 			obj.MonsterPopAction()
 		}
 	}

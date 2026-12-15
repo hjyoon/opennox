@@ -633,13 +633,13 @@ func (obj *Object) MonsterCast(spellInd spell.ID, target *Object) {
 	ud := obj.UpdateDataMonster()
 	obj.MonsterPushAction(ai.DEPENDENCY_UNINTERRUPTABLE)
 	sp := s.Spells.DefByInd(spellInd)
+	action := ai.ACTION_CAST_SPELL_ON_OBJECT
 	if sp.Def.Flags.Has(things.SpellDuration) {
 		ts := s.Frame() + uint32(s.Rand.Logic.IntClamp(int(s.TickRate()/2), int(2*s.TickRate())))
 		obj.MonsterPushAction(ai.DEPENDENCY_TIME, ts)
-		obj.MonsterPushAction(ai.ACTION_CAST_DURATION_SPELL, uint32(spellInd), 0, target)
-	} else {
-		obj.MonsterPushAction(ai.ACTION_CAST_SPELL_ON_OBJECT, uint32(spellInd), 0, target)
+		action = ai.ACTION_CAST_DURATION_SPELL
 	}
+	obj.MonsterPushAction(action, uint32(spellInd), 0, target)
 	if target != obj && !obj.MonsterActionIsScheduled(ai.ACTION_FLEE) {
 		if !sp.Def.Flags.Has(things.SpellTargeted) { // TODO: looks like the flag name is incorrect on our side
 			obj.MonsterPushAction(ai.ACTION_FACE_OBJECT, target)

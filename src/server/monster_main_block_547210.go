@@ -43,8 +43,8 @@ func (s *Server) monsterMainBlock547210(unit *Object, update *MonsterUpdateData,
 		head.Type() != ai.ACTION_MISSILE_ATTACK && runtime.TestShield(unit) != 0 {
 		if !unit.UpdateDataMonster().HasAction(ai.ACTION_BLOCK_ATTACK) {
 			s.monsterMainPopAttackActions5471B0(unit)
-			if block := unit.MonsterPushAction(ai.ACTION_BLOCK_ATTACK); block != nil {
-				block.Args[0] = uintptr(s.Frame() + (s.TickRate() >> 1))
+			if block := (*monsterBlockOperands532070)(unit.MonsterPushAction(ai.ACTION_BLOCK_ATTACK)); block != nil {
+				block.setDeadline(s.Frame() + (s.TickRate() >> 1))
 			}
 		}
 		return true

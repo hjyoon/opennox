@@ -40,7 +40,7 @@ func MonsterCastNative541300(id int32, unit *Object, arg *SpellAcceptArg, rt Mon
 // then reloads its spell after recoil and the full-width buff result.
 func MonsterActionCastNative5413B0(unit *Object, mode int32, rt MonsterCastRuntime541300) byte {
 	update := (*MonsterUpdateData)(unit.UpdateData)
-	head := &update.AIStack[int(update.AIStackIndex)]
+	cast := (*monsterCastOperands5413B0)(&update.AIStack[int(update.AIStackIndex)])
 	if ready := update.AnimationFrameTicks; ready != 0 {
 		return ready
 	}
@@ -63,15 +63,15 @@ func MonsterActionCastNative5413B0(unit *Object, mode int32, rt MonsterCastRunti
 		if mode != 1 {
 			return byte(uint32(mode) - 1)
 		}
-		arg.Pos = head.ArgPos(2)
+		arg.Pos = cast.targetPosition()
 	} else {
-		arg.Obj = head.ArgObj(2)
+		arg.Obj = cast.targetUnit()
 		MonsterCastRandomRecoilNative541490(unit, arg.Obj, &arg.Pos, rt)
 	}
 	if result := rt.Buff(unit, 29); result != 0 {
 		return byte(result)
 	}
-	return MonsterCastNative541300(int32(head.ArgU32(0)), unit, &arg, rt)
+	return MonsterCastNative541300(int32(cast.spellID()), unit, &arg, rt)
 }
 
 // MonsterCastRandomRecoilNative541490 preserves every binary32 spill and

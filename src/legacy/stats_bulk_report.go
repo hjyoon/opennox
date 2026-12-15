@@ -17,10 +17,41 @@ const (
 	gameStatsReportFinal   = 2
 
 	gameStatsHeaderOffset_666B48     = 0x666B48 - 0x5D4594
-	gameStatsPlayerCountFieldOffset  = 0x06 // PE32 +0x06. Cleared after the initial report at 0042612E.
-	gameStatsDurationFieldOffset     = 0x1C // PE32 +0x1C. Report tag DURA. Stored at 00426527.
 	gameStatsPairCountOffset_689550  = 0x689550 - 0x5D4594
 	gameStatsPacketSizeOffset_689554 = 0x689554 - 0x5D4594
+)
+
+// Offsets into the packed report header at PE32 00666B48.
+const (
+	gameStatsPlayerCountFieldOffset   = 0x06  // Cleared after the initial report at 0042612E.
+	gameStatsMaxPlayersFieldOffset    = 0x08  // MXPL.
+	gameStatsWOLGameIDFieldOffset     = 0x0C  // IDNO.
+	gameStatsProductSKUFieldOffset    = 0x10  // GSKU.
+	gameStatsGameTypeFieldOffset      = 0x14  // GSTY.
+	gameStatsClanGameFieldOffset      = 0x18  // CLGM.
+	gameStatsTeamCountFieldOffset     = 0x19  // NTMS.
+	gameStatsTournamentFieldOffset    = 0x1A  // TRNY.
+	gameStatsDurationFieldOffset      = 0x1C  // DURA.
+	gameStatsScoreLimitFieldOffset    = 0x20  // LIMT.
+	gameStatsTimeLimitFieldOffset     = 0x24  // TLMT.
+	gameStatsAccessFlagsFieldOffset   = 0x28  // RSTC.
+	gameStatsMinExperienceFieldOffset = 0x2C  // MINE.
+	gameStatsMaxExperienceFieldOffset = 0x30  // MAXE.
+	gameStatsMinPingFieldOffset       = 0x34  // MINP.
+	gameStatsMaxPingFieldOffset       = 0x38  // MAXP.
+	gameStatsVideoModeFieldOffset     = 0x3C  // VIDM.
+	gameStatsVisibilityFieldOffset    = 0x3D  // SVRS.
+	gameStatsRuleCopyFieldOffset      = 0x40  // First spell mask word, SPL1.
+	gameStatsSecondSpellMaskOffset    = 0x44  // SPL2.
+	gameStatsThirdSpellMaskOffset     = 0x48  // SPL3.
+	gameStatsWeaponMaskFieldOffset    = 0x54  // WPN1, WPN2 and WPN3 use the first three bytes.
+	gameStatsArmorMaskFieldOffset     = 0x58  // ARMR.
+	gameStatsSTAFFieldOffset          = 0x5C  // STAF.
+	gameStatsScenarioFieldOffset      = 0x60  // SCEN.
+	gameStatsGameNameFieldOffset      = 0x160 // GNAM.
+	gameStatsResetWordsFieldOffset    = 0x260 // Four DWORDs cleared at 004262FB–0042630F.
+	gameStatsResetTailFieldOffset     = 0x27C // DWORD cleared at 004262F5.
+	gameStatsHeaderSizePE32           = 0x280
 )
 
 type nativeStatsField struct {
@@ -147,11 +178,16 @@ func statsBuildPacket(columns *nativeStatsColumns, header []byte, mode int, pair
 		kind   uint16
 		offset int
 	}{
-		{"MXPL", 6, 8}, {"IDNO", 6, 12}, {"GSKU", 6, 16}, {"GSTY", 6, 20}, {"CLGM", 2, 24},
-		{"LIMT", 6, 32}, {"TLMT", 6, 36}, {"RSTC", 2, 40}, {"MINE", 6, 44}, {"MAXE", 6, 48},
-		{"MINP", 6, 52}, {"MAXP", 6, 56}, {"VIDM", 2, 60}, {"SVRS", 2, 61}, {"NTMS", 2, 25},
-		{"SCEN", 7, 96}, {"GNAM", 7, 352}, {"SPL1", 6, 64}, {"SPL2", 6, 68}, {"SPL3", 6, 72},
-		{"ARMR", 6, 88}, {"WPN1", 2, 84}, {"WPN2", 2, 85}, {"WPN3", 2, 86}, {"STAF", 6, 92},
+		{"MXPL", 6, gameStatsMaxPlayersFieldOffset}, {"IDNO", 6, gameStatsWOLGameIDFieldOffset},
+		{"GSKU", 6, gameStatsProductSKUFieldOffset}, {"GSTY", 6, gameStatsGameTypeFieldOffset}, {"CLGM", 2, gameStatsClanGameFieldOffset},
+		{"LIMT", 6, gameStatsScoreLimitFieldOffset}, {"TLMT", 6, gameStatsTimeLimitFieldOffset}, {"RSTC", 2, gameStatsAccessFlagsFieldOffset},
+		{"MINE", 6, gameStatsMinExperienceFieldOffset}, {"MAXE", 6, gameStatsMaxExperienceFieldOffset},
+		{"MINP", 6, gameStatsMinPingFieldOffset}, {"MAXP", 6, gameStatsMaxPingFieldOffset},
+		{"VIDM", 2, gameStatsVideoModeFieldOffset}, {"SVRS", 2, gameStatsVisibilityFieldOffset}, {"NTMS", 2, gameStatsTeamCountFieldOffset},
+		{"SCEN", 7, gameStatsScenarioFieldOffset}, {"GNAM", 7, gameStatsGameNameFieldOffset},
+		{"SPL1", 6, gameStatsRuleCopyFieldOffset}, {"SPL2", 6, gameStatsSecondSpellMaskOffset}, {"SPL3", 6, gameStatsThirdSpellMaskOffset},
+		{"ARMR", 6, gameStatsArmorMaskFieldOffset}, {"WPN1", 2, gameStatsWeaponMaskFieldOffset},
+		{"WPN2", 2, gameStatsWeaponMaskFieldOffset + 1}, {"WPN3", 2, gameStatsWeaponMaskFieldOffset + 2}, {"STAF", 6, gameStatsSTAFFieldOffset},
 		{"DURA", 6, gameStatsDurationFieldOffset},
 	}
 	for _, field := range fields {
@@ -166,7 +202,7 @@ func statsBuildPacket(columns *nativeStatsColumns, header []byte, mode int, pair
 		}
 	}
 	head = statsFieldUint8(head, "FINI", 1)
-	head = statsFieldUint8(head, "TRNY", header[26])
+	head = statsFieldUint8(head, "TRNY", header[gameStatsTournamentFieldOffset])
 	sequence := memmap.PtrUint32(0x5D4594, 741668)
 	switch mode {
 	case gameStatsReportInitial:

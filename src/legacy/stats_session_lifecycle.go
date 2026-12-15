@@ -8,6 +8,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -55,48 +56,53 @@ func BeginGameStats_426060() {
 	*memmap.PtrUint16(0x5D4594, gameStatsHeaderOffset_666B48+gameStatsPlayerCountFieldOffset) = 0
 }
 
+// fillSessionStatsHeader_426150 prepares the non-Quest online header.
+// GAME.EXE PE32 file offset 0x026150.
 func fillSessionStatsHeader_426150() {
 	if !noxflags.HasGame(noxflags.GameOnline) || noxflags.HasGame(noxflags.GameModeQuest) {
 		return
 	}
-	settings := (*[109]byte)(serverSettingsAddress_416640())
-	data := (*[124]byte)(gameSettingsRecordPointer_416590(0))
-	*memmap.PtrUint16(0x5D4594, gameStatsHeaderOffset_666B48+gameStatsPlayerCountFieldOffset) = uint16(settings[103])
-	*memmap.PtrUint32(0x5D4594, 599484) = uint32(settings[104])
-	*memmap.PtrUint32(0x5D4594, 599488) = binary.LittleEndian.Uint32(settings[40:])
-	*memmap.PtrUint32(0x5D4594, 599492) = wolProductSKU_4200E0()
-	*memmap.PtrUint8(0x5D4594, 599502) = byte(bool2int(data[53]&0xc0 != 0))
-	mode := binary.LittleEndian.Uint16(data[52:])
-	for report, flag := range [...]uint16{0x100, 0x20, 0x40, 0x10, 0x400} {
-		if mode&flag != 0 {
-			// GSTY is a DWORD at byte offset 20 of the packed report header.
-			*memmap.PtrUint32(0x5D4594, 599496) = uint32(report)
+	settings := (*server.Settings)(serverSettingsAddress_416640())
+	game := (*server.Settings2)(gameSettingsRecordPointer_416590(server.GameSettingsLiveRecordIndex))
+	header := memmap.Slice(0x5D4594, gameStatsHeaderOffset_666B48)[:gameStatsHeaderSizePE32]
+	putWord := binary.NativeEndian.PutUint32
+	binary.NativeEndian.PutUint16(header[gameStatsPlayerCountFieldOffset:], uint16(settings.CurrentPlayerCount))
+	putWord(header[gameStatsMaxPlayersFieldOffset:], uint32(settings.MaxPlayerCount))
+	putWord(header[gameStatsWOLGameIDFieldOffset:], settings.WOLGameID)
+	putWord(header[gameStatsProductSKUFieldOffset:], wolProductSKU_4200E0())
+	header[gameStatsTournamentFieldOffset] = byte(bool2int(noxflags.GameFlag(game.GameFlags).Has(noxflags.GameIndividualLadder | noxflags.GameClanLadder)))
+	mode := noxflags.GameFlag(game.GameFlags)
+	for report, flag := range [...]noxflags.GameFlag{
+		noxflags.GameModeArena, noxflags.GameModeCTF, noxflags.GameModeFlagBall, noxflags.GameModeKOTR, noxflags.GameModeElimination,
+	} {
+		if mode.Has(flag) {
+			putWord(header[gameStatsGameTypeFieldOffset:], uint32(report))
 			break
 		}
 	}
-	*memmap.PtrUint8(0x5D4594, 599500) = byte(bool2int(data[53]&0x40 == 0))
-	*memmap.PtrUint32(0x5D4594, 599508) = uint32(binary.LittleEndian.Uint16(data[54:]))
-	*memmap.PtrUint32(0x5D4594, 599512) = uint32(data[56])
-	*memmap.PtrUint8(0x5D4594, 599516) = settings[100]
-	*memmap.PtrUint32(0x5D4594, 599520) = uint32(settings[101] & 0xf)
-	*memmap.PtrUint32(0x5D4594, 599524) = uint32(settings[101] >> 4)
-	*memmap.PtrUint32(0x5D4594, 599528) = uint32(binary.LittleEndian.Uint16(settings[105:]))
-	*memmap.PtrUint32(0x5D4594, 599532) = uint32(binary.LittleEndian.Uint16(settings[107:]))
-	*memmap.PtrUint8(0x5D4594, 599536) = settings[102]
-	*memmap.PtrUint8(0x5D4594, 599537) = settings[100] & 0x30
-	*memmap.PtrUint8(0x5D4594, 599501) = byte(RegisteredTeamCount_417DE0())
-	destination := memmap.PtrT[[16]byte](0x5D4594, 599828)
-	clear(destination[:])
-	copy(destination[:15], data[9:9+alloc.StrLenS(data[9:24])])
-	copy(memmap.PtrT[[100]byte](0x5D4594, 599540)[:], data[24:])
-	*memmap.PtrUint32(0x5D4594, 599564) = binary.LittleEndian.Uint32(data[48:])
-	*memmap.PtrUint32(0x5D4594, 599560) = binary.LittleEndian.Uint32(data[44:])
-	name := memmap.PtrT[[9]byte](0x5D4594, 599572)
-	clear(name[:])
-	copy(name[:8], data[:alloc.StrLenS(data[:8])])
-	for _, address := range [...]uintptr{600112, 600084, 600088, 600092, 600096} {
-		*memmap.PtrUint32(0x5D4594, address) = 0
-	}
+	header[gameStatsClanGameFieldOffset] = byte(bool2int(!noxflags.GameFlag(game.GameFlags).Has(noxflags.GameIndividualLadder)))
+	putWord(header[gameStatsScoreLimitFieldOffset:], uint32(game.ScoreLimit))
+	putWord(header[gameStatsTimeLimitFieldOffset:], uint32(game.TimeLimitMinutes))
+	header[gameStatsAccessFlagsFieldOffset] = byte(settings.AccessFlags)
+	putWord(header[gameStatsMinExperienceFieldOffset:], uint32(settings.ExperienceLimits&0xf))
+	putWord(header[gameStatsMaxExperienceFieldOffset:], uint32(settings.ExperienceLimits>>4))
+	putWord(header[gameStatsMinPingFieldOffset:], uint32(binary.LittleEndian.Uint16(settings.RestrictedPingMin[:])))
+	putWord(header[gameStatsMaxPingFieldOffset:], uint32(binary.LittleEndian.Uint16(settings.RestrictedPingMax[:])))
+	header[gameStatsVideoModeFieldOffset] = byte(settings.DisplayModeAndFlags)
+	header[gameStatsVisibilityFieldOffset] = byte(settings.AccessFlags & (server.ServerClosed | server.ServerPrivate))
+	header[gameStatsTeamCountFieldOffset] = registeredTeamCount_417DE0()
+	statsCopyStringField(header[gameStatsGameNameFieldOffset:][:server.SettingsServerNameSize+1], game.MapAndServerName[server.SettingsMapNameSize:])
+
+	// GAME.EXE 004262CC copies 25 DWORDs from the live rules address, including
+	// bytes after the first 58-byte rules record.
+	const ruleCopySize = 25 * 4
+	rules := unsafe.Slice((*byte)(unsafe.Add(unsafe.Pointer(game), server.SettingsSpellMaskOffset)), ruleCopySize)
+	copy(header[gameStatsRuleCopyFieldOffset:][:ruleCopySize], rules)
+	putWord(header[gameStatsArmorMaskFieldOffset:], game.AllowedArmorMask)
+	putWord(header[gameStatsWeaponMaskFieldOffset:], binary.LittleEndian.Uint32(game.AllowedWeaponMask[:]))
+	statsCopyStringField(header[gameStatsScenarioFieldOffset:][:server.SettingsMapNameSize], game.MapAndServerName[:server.SettingsMapNameSize-1])
+	putWord(header[gameStatsResetTailFieldOffset:], 0)
+	clear(header[gameStatsResetWordsFieldOffset:][:4*4])
 }
 
 func FinishGameStats_4264D0() { finishGameStats_4264D0() }

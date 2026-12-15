@@ -19,9 +19,6 @@ func applyOptionsVideoMode() {
 	}
 	if !env.IsE2E() {
 		videoUpdateGameMode(guiOptionsRes)
-		if noxClient.Win != nil {
-			noxClient.Win.SetWindowedSize(guiOptionsRes, true)
-		}
 	}
 }
 

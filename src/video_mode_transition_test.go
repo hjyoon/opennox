@@ -162,11 +162,11 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 	verify("initial menu", menu)
 	for _, windowMode := range []int{-3, -1, -2} {
 		c.Win.SetWindowMode(windowMode)
-		menuWindow := menu
+		menuWindow := image.Pt(900, 700)
 		if c.Win.IsFullScreen() {
 			menuWindow = image.Pt(1920, 1080)
-			sc.ResizeScreen(menuWindow)
 		}
+		sc.ResizeScreen(menuWindow)
 		for _, size := range getResolutionOptions() {
 			if size == (image.Point{}) {
 				continue
@@ -211,7 +211,8 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 			// A window resize presents the previous canvas, not a new game
 			// resolution. Its letterboxed input must continue to address it.
 			if !c.Win.IsFullScreen() {
-				sc.ResizeScreen(size.Add(image.Pt(200, 100)))
+				gameWindow = size.Add(image.Pt(200, 100))
+				sc.ResizeScreen(gameWindow)
 				if noxPixBuffer.img != before || resizes != beforeResize {
 					t.Fatalf("%s: seat resize recreated the game canvas", label)
 				}
@@ -220,9 +221,10 @@ func TestVideoModeTransitionsHeadlessChild(t *testing.T) {
 			if err := gameUpdateVideoMode(true); err != nil {
 				t.Fatal(err)
 			}
-			if c.videoGetGameMode() != size || sc.ScreenSize() != menuWindow {
-				t.Fatalf("%s: menu return failed to restore its window or retain the game resolution", label)
+			if c.videoGetGameMode() != size || sc.ScreenSize() != gameWindow {
+				t.Fatalf("%s: menu return changed the window size or saved game resolution", label)
 			}
+			menuWindow = gameWindow
 			verify(label+" menu return", menu)
 		}
 	}

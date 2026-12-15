@@ -30,7 +30,7 @@ type Screen interface {
 	ScreenSize() image.Point
 	// ScreenMaxSize returns max size of the screen.
 	ScreenMaxSize() image.Point
-	// ResizeScreen changes the size of the screen.
+	// ResizeScreen changes the size of the screen. A zero size cancels any pending resize.
 	ResizeScreen(sz image.Point)
 	// SetScreenMode changes the screen mode. Fullscreen will maximize the screen to max, while Windowed will return
 	// is back to the previous state.

@@ -141,7 +141,7 @@ func (win *Window) ScreenMaxSize() image.Point {
 }
 
 func (win *Window) ResizeScreen(sz image.Point) {
-	if win.mode != seat.Windowed {
+	if sz == (image.Point{}) || win.mode != seat.Windowed {
 		return
 	}
 	win.log.Info("window resize", "size", sz)

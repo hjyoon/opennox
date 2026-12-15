@@ -62,12 +62,12 @@ func TestWindowedSizeFollowsGameTransitions(t *testing.T) {
 			}
 		}
 
-		r.SetWindowedSize(menu, false)
-		check(menu, false)
+		r.SetWindowedSize(image.Point{}, true)
+		check(menu, true)
 		r.SetWindowMode(fullscreen)
 		sc.ResizeScreen(display)
 		r.SetWindowedSize(game, true)
-		check(display, false)
+		check(display, true)
 		r.ToggleWindowMode()
 		check(game, true)
 
@@ -82,8 +82,15 @@ func TestWindowedSizeFollowsGameTransitions(t *testing.T) {
 		r.SetWindowMode(0)
 		check(game, true)
 
-		r.SetWindowedSize(menu, false)
-		check(menu, false)
+		r.SetWindowedSize(image.Point{}, true)
+		check(game, true)
+		sc.ResizeScreen(manual)
+		r.SetWindowMode(fullscreen)
+		sc.ResizeScreen(display)
+		// Model the seat restoring its previous size during the windowed transition.
+		sc.ResizeScreen(manual)
+		r.SetWindowMode(0)
+		check(manual, true)
 		r.Close()
 		_ = sc.Close()
 	}

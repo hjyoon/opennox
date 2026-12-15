@@ -154,6 +154,10 @@ func (win *Window) center() {
 }
 
 func (win *Window) ResizeScreen(sz image.Point) {
+	if sz == (image.Point{}) {
+		win.pendingSize = image.Point{}
+		return
+	}
 	if win.mode != seat.Windowed {
 		return
 	}

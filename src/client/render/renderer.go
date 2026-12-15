@@ -280,12 +280,16 @@ func (r *Renderer) WindowMode() int {
 }
 
 // SetWindowedSize configures the size and resize policy used in windowed mode.
+// A zero size leaves the size under the window manager's control.
 func (r *Renderer) SetWindowedSize(sz image.Point, resizable bool) {
 	if r.closed {
 		return
 	}
 	r.windowedSize = sz
 	r.windowedResizable = resizable
+	if sz == (image.Point{}) {
+		r.sc.ResizeScreen(sz)
+	}
 	r.applyWindowedSize(true)
 }
 

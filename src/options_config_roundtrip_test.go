@@ -416,13 +416,15 @@ func TestOptionsConfigChild(t *testing.T) {
 		}
 		// Unlike E2E, this isolated API fixture invokes the production C
 		// animation callback with resolution changes and disk writes enabled.
-		if sc.ScreenSize() != image.Pt(640, 480) || c.videoGetGameMode() != image.Pt(640, 480) {
-			t.Fatal("resolution changed before options close/apply")
+		menuWindow := image.Pt(900, 700)
+		sc.ResizeScreen(menuWindow)
+		if c.videoGetGameMode() != image.Pt(640, 480) {
+			t.Fatal("game resolution changed before options close/apply")
 		}
 		if got := animation.StartSlideOut(); got != 1 {
 			t.Fatalf("C options close returned %d", got)
 		}
-		if sc.ScreenSize() != image.Pt(640, 480) || c.videoGetGameMode() != guiOptionsRes || c.GetWindowMode() != windowMode || g_fullscreen_cfg != windowMode {
+		if sc.ScreenSize() != menuWindow || c.videoGetGameMode() != guiOptionsRes || c.GetWindowMode() != windowMode || g_fullscreen_cfg != windowMode {
 			t.Fatal("options close did not save the game resolution while retaining the menu window")
 		}
 		if animation.State() != gui.AnimOut || gui.AnimGlobalState() != gui.AnimOut {

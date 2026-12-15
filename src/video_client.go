@@ -158,7 +158,12 @@ func (c *Client) gameResetVideoMode(inMenu, force bool) error {
 		legacy.RefreshPlayerSpriteColors_461520()
 	}
 	if c.Win != nil {
-		c.Win.SetWindowedSize(mode, !inMenu)
+		// The menu canvas scales to the window, which starts at 640x480.
+		windowedSize := mode
+		if inMenu {
+			windowedSize = image.Point{}
+		}
+		c.Win.SetWindowedSize(windowedSize, true)
 	}
 	return nil
 }

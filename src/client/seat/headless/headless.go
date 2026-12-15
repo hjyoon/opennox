@@ -57,7 +57,7 @@ func (s *Seat) ScreenMaxSize() image.Point {
 
 func (s *Seat) ResizeScreen(sz image.Point) {
 	s.mu.Lock()
-	if s.size == sz {
+	if sz == (image.Point{}) || s.size == sz {
 		s.mu.Unlock()
 		return
 	}

@@ -504,20 +504,18 @@ func sortWorldDrawDepths[T any](items []T, scratch []worldDrawDepth[T], depth fu
 }
 
 func (c *Client) drawDepthSortedWorld_475810(vp *noxrender.Viewport) {
-	const staleCreatureFrames = 5 // GAME.EXE 00475D21 limits remote units without a position update.
 	c.sortWorldDrawQueues_475C0F()
-	objects := c.DrawableQueue
+	sprites := c.DrawableQueue
 	walls := c.DepthSortedWalls
 	spriteDepthY := math.MaxInt32
-	if len(objects) > 0 {
-		spriteDepthY = objects[0].Pos().Y
+	if len(sprites) > 0 {
+		spriteDepthY = sprites[0].Pos().Y
 	}
 	wallDepthY := math.MaxInt32
 	if len(walls) > 0 {
 		wallDepthY = legacy.WallDepthForPlayer_476080(walls[0].C())
 	}
-LOOP:
-	for len(objects) > 0 || len(walls) > 0 {
+	for len(sprites) > 0 || len(walls) > 0 {
 		if spriteDepthY >= wallDepthY {
 			if len(walls) != 0 {
 				legacy.DrawWallSprite_473C10(vp, walls[0])
@@ -530,59 +528,69 @@ LOOP:
 			wallDepthY = math.MaxInt32
 			continue
 		}
-		if len(objects) == 0 {
+		if len(sprites) == 0 {
 			spriteDepthY = math.MaxInt32
 			continue
 		}
-		dr := objects[0]
-		objects = objects[1:]
-		if len(objects) > 0 {
-			spriteDepthY = objects[0].Pos().Y
+		sprite := sprites[0]
+		sprites = sprites[1:]
+		if len(sprites) > 0 {
+			spriteDepthY = sprites[0].Pos().Y
 		} else {
 			spriteDepthY = math.MaxInt32
 		}
-		// Each team has its own crown. GAME.EXE only hides the ground sprite
-		// in free-for-all games when a crown is already held.
-		if dr.TypeIDVal == memmap.Uint32(0x5D4594, crownDrawableTypeIndexOffset_6E0094) && c.srv.Teams.First() == nil {
-			for player := c.Objs.FirstPlayerDrawable_45A000(); player != nil; player = player.NextPlayerDrawable_45A010() {
-				if player.HasEnchant(server.ENCHANT_CROWN) {
-					continue LOOP
-				}
-			}
-		}
-		class := dr.Class()
-		if class.HasAny(object.MaskUnits) && c.srv.Frame()-dr.LastNetworkUpdateFrame > staleCreatureFrames {
-			if class.Has(object.ClassMonster) {
-				animation := dr.AnimationState
-				if animation != uint32(things.MonsterAnimDie) && animation != uint32(things.MonsterAnimDead) {
-					continue
-				}
-			} else if c.ClientPlayerUnit() != dr {
-				continue
-			}
-		}
-		c.drawCreatureBackEffects_4746C0(vp, dr)
-		if c.callDrawableDraw4B6B80(dr, vp) == 0 {
-			continue
-		}
-		if noxflags.HasEngine(noxflags.EngineShowExtents) {
-			nox_thing_debug_draw(vp, dr)
-		}
-		dr.OnVisibleSightBoundary = 0
-		drawSpriteShinySpot_47464F(vp, dr)
-		c.drawCreatureFrontEffects_474E60(vp, dr)
-		legacy.DrawDrawableTrails_495BB0(dr, vp)
-		if dr.FadingFromSight == 0 && dr.HiddenByServer == 0 {
-			dr.LastVisibleDrawFrame = c.srv.Frame()
-		}
-		if legacy.DrawableImmobileMinimapMarker_459DB0(dr) != 0 {
-			c.Objs.AddMinimapMarkerReasons_459DD0(dr, ntype.MinimapMarkerObject)
-		}
-		if dr.Class()&0x20006 != 0 {
-			legacy.DrawHealthChangeIndicators_49A6A0(vp, dr)
+		if c.canDrawDepthSortedSprite_475CC9(sprite) {
+			c.drawDepthSortedSprite_475D4C(vp, sprite)
 		}
 	}
 	c.DrawableQueue = c.DrawableQueue[:0]
+}
+
+// GAME.EXE 00475CC9–00475D46 (PE32 0x075CC9–0x075D46) filters the
+// ground Crown and units without a recent position update.
+func (c *Client) canDrawDepthSortedSprite_475CC9(sprite *client.Drawable) bool {
+	const staleCreatureFrames = 5 // 00475D21 compares the unsigned frame difference.
+	if sprite.TypeIDVal == memmap.Uint32(0x5D4594, crownDrawableTypeIndexOffset_6E0094) && c.srv.Teams.First() == nil {
+		for player := c.Objs.FirstPlayerDrawable_45A000(); player != nil; player = player.NextPlayerDrawable_45A010() {
+			if player.HasEnchant(server.ENCHANT_CROWN) {
+				return false
+			}
+		}
+	}
+	class := sprite.Class()
+	if !class.HasAny(object.MaskUnits) || c.srv.Frame()-sprite.LastNetworkUpdateFrame <= staleCreatureFrames {
+		return true
+	}
+	if class.Has(object.ClassMonster) {
+		animation := sprite.AnimationState
+		return animation == uint32(things.MonsterAnimDie) || animation == uint32(things.MonsterAnimDead)
+	}
+	return c.ClientPlayerUnit() == sprite
+}
+
+// GAME.EXE 00475D4C–00475DEF (PE32 0x075D4C–0x075DEF) draws the sprite and
+// updates the sight boundary, last visible frame, minimap, and health effects.
+func (c *Client) drawDepthSortedSprite_475D4C(vp *noxrender.Viewport, sprite *client.Drawable) {
+	c.drawCreatureBackEffects_4746C0(vp, sprite)
+	if c.callDrawableDraw4B6B80(sprite, vp) == 0 {
+		return
+	}
+	if noxflags.HasEngine(noxflags.EngineShowExtents) {
+		nox_thing_debug_draw(vp, sprite)
+	}
+	sprite.OnVisibleSightBoundary = 0
+	drawSpriteShinySpot_47464F(vp, sprite)
+	c.drawCreatureFrontEffects_474E60(vp, sprite)
+	legacy.DrawDrawableTrails_495BB0(sprite, vp)
+	if sprite.FadingFromSight == 0 && sprite.HiddenByServer == 0 {
+		sprite.LastVisibleDrawFrame = c.srv.Frame()
+	}
+	if legacy.DrawableImmobileMinimapMarker_459DB0(sprite) != 0 {
+		c.Objs.AddMinimapMarkerReasons_459DD0(sprite, ntype.MinimapMarkerObject)
+	}
+	if sprite.Class().HasAny(object.MaskUnits | object.ClassMonsterGenerator) {
+		legacy.DrawHealthChangeIndicators_49A6A0(vp, sprite)
+	}
 }
 
 func (c *Client) buildWorldDrawQueues_4754F0(vp *noxrender.Viewport) {

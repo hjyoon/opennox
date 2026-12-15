@@ -12,6 +12,7 @@ import (
 	"github.com/opennox/libs/console"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
+	"github.com/opennox/libs/things"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -171,6 +172,71 @@ func TestGroundCrownWorldDraw(t *testing.T) {
 			// The world draw pass records its frame after processing the drawable.
 			if drew := crown.LastVisibleDrawFrame == world.Frame(); drew != tc.wantDraw {
 				t.Fatalf("ground crown drawn = %t, want %t", drew, tc.wantDraw)
+			}
+		})
+	}
+}
+
+func TestDepthSortedSpriteVisibilityAndFrame_475CC9(t *testing.T) {
+	const frame = uint32(4)
+	const previousDraw = uint32(17)
+	world := server.New(nil, console.NewMultiPrinter(), strman.New())
+	t.Cleanup(world.Close)
+	world.SetFrame(frame)
+	cl := &Client{Client: &client.Client{}, srv: &Server{Server: world}}
+	previousClient := noxClient
+	noxClient = cl
+	t.Cleanup(func() { noxClient = previousClient })
+	playerSlot := memmap.PtrPtr(0x852978, 8)
+	previousPlayer := *playerSlot
+	t.Cleanup(func() { *playerSlot = previousPlayer })
+
+	for _, tc := range []struct {
+		name      string
+		class     object.Class
+		age       uint32
+		animation uint32
+		local     bool
+		fading    uint32
+		hidden    uint32
+		wantDraw  bool
+	}{
+		{name: "stale scenery", age: 100, wantDraw: true},
+		{name: "remote player at wrapped frame limit", class: object.ClassPlayer, age: 5, wantDraw: true},
+		{name: "stale remote player", class: object.ClassPlayer, age: 6},
+		{name: "stale local player", class: object.ClassPlayer, age: 6, local: true, wantDraw: true},
+		{name: "stale living monster", class: object.ClassMonster, age: 6},
+		{name: "stale dying monster", class: object.ClassMonster, age: 6, animation: uint32(things.MonsterAnimDie), wantDraw: true},
+		{name: "stale dead monster", class: object.ClassMonster, age: 6, animation: uint32(things.MonsterAnimDead), wantDraw: true},
+		{name: "animation comparison uses all 32 bits", class: object.ClassMonster, age: 6, animation: 256 + uint32(things.MonsterAnimDie)},
+		{name: "fading sprite", fading: 1, wantDraw: true},
+		{name: "hidden by server sprite", hidden: 1, wantDraw: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			sprite := &client.Drawable{
+				ObjClass:               tc.class,
+				AnimationState:         tc.animation,
+				LastNetworkUpdateFrame: frame - tc.age,
+				OnVisibleSightBoundary: 1,
+				LastVisibleDrawFrame:   previousDraw,
+				FadingFromSight:        tc.fading,
+				HiddenByServer:         tc.hidden,
+			}
+			cl.setClientPlayerUnit(nil)
+			if tc.local {
+				cl.setClientPlayerUnit(sprite)
+			}
+			cl.DrawableQueue = append(cl.DrawableQueue, sprite)
+			cl.drawDepthSortedWorld_475810(&noxrender.Viewport{})
+			if drew := sprite.OnVisibleSightBoundary == 0; drew != tc.wantDraw {
+				t.Fatalf("sprite drawn = %t, want %t", drew, tc.wantDraw)
+			}
+			wantFrame := previousDraw
+			if tc.wantDraw && tc.fading == 0 && tc.hidden == 0 {
+				wantFrame = frame
+			}
+			if sprite.LastVisibleDrawFrame != wantFrame || len(cl.DrawableQueue) != 0 {
+				t.Fatalf("visible frame = %d (want %d), remaining sprites = %d", sprite.LastVisibleDrawFrame, wantFrame, len(cl.DrawableQueue))
 			}
 		})
 	}

@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-	"unsafe"
 
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/console"
@@ -232,11 +231,9 @@ func nox_client_countPlayerFiles(flag byte) (int, error) {
 }
 
 func readPlayerSaveFlagByte_41A000(path string) byte {
-	path = ifs.Denormalize(path)
-	save, freeSave := alloc.Make([]byte{}, 1280)
-	defer freeSave()
-	legacy.ReadPlayerSavePreview_41A000(path, (*server.SaveGameInfo)(unsafe.Pointer(&save[0])))
-	return save[0]
+	var preview server.SaveGameInfo
+	legacy.ReadPlayerSavePreview_41A000(ifs.Denormalize(path), &preview)
+	return byte(preview.Flags)
 }
 
 // GAME.EXE 0041C8F0 (PE32 0x01C8F0) writes the server's sections before

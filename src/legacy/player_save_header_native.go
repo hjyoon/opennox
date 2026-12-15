@@ -5,16 +5,26 @@ package legacy
 */
 import "C"
 
-import "unsafe"
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/server"
+)
 
 var (
-	_ [packedClientSaveInfoSize - int(C.sizeof_nox_savegame_xxx)]struct{}
-	_ [int(C.sizeof_nox_savegame_xxx) - packedClientSaveInfoSize]struct{}
+	_ [server.SaveGameInfoPE32Size - int(C.sizeof_nox_savegame_xxx)]struct{}
+	_ [int(C.sizeof_nox_savegame_xxx) - server.SaveGameInfoPE32Size]struct{}
 )
 
 //export sub_41A000
 func sub_41A000(path *C.char, output *C.nox_savegame_xxx) C.int {
-	return C.int(bool2int(readPlayerSavePreview(GoString(path), unsafe.Pointer(output)) == nil))
+	var info server.SaveGameInfo
+	packed := (*[server.SaveGameInfoPE32Size]byte)(unsafe.Pointer(output))
+	fields := (*[server.SaveGameInfoPE32Size]byte)(unsafe.Pointer(&info))
+	*fields = *packed
+	err := readPlayerSavePreview_41A000(GoString(path), &info)
+	*packed = *fields
+	return C.int(bool2int(err == nil))
 }
 
 //export nox_xxx_plrLoad_41A480

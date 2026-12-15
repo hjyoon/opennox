@@ -20,7 +20,6 @@ const (
 	clientSaveSectionTableOffset_594A80 = 55936 // GAME.EXE 0x41A505 starts the table here.
 	clientSaveSectionDescriptorSize     = 12    // PE32 label +0, section ID +4, transfer function +8.
 	clientSaveInfoSectionID             = 1
-	packedClientSaveInfoSize            = int(unsafe.Offsetof(server.SaveGameInfo{}.Stage)) + 1
 )
 
 func clientSaveSectionEntry(index int) (id uint32, present bool) {
@@ -45,10 +44,8 @@ func copyClientSavePath(buf []byte, path string) error {
 	return nil
 }
 
-func readPlayerSavePreview(path string, output unsafe.Pointer) error {
-	record := (*[packedClientSaveInfoSize]byte)(output)
-	const fileNameOffset = 1028 // PE32 save info record +0x404.
-	record[fileNameOffset] = memmap.Uint8(0x5D4594, savePreviewFileNameDefaultOffset_655304)
+func readPlayerSavePreview_41A000(path string, output *server.SaveGameInfo) error {
+	output.FileNameBuf[0] = memmap.Uint8(0x5D4594, savePreviewFileNameDefaultOffset_655304)
 	if err := cryptfile.OpenGlobal(path, cryptfile.ReadOnly, crypt.SaveKey); err != nil {
 		return err
 	}
@@ -79,9 +76,9 @@ func readPlayerSavePreview(path string, output unsafe.Pointer) error {
 		} else if err := cf.Seek(size, io.SeekCurrent); err != nil {
 			return err
 		}
-		*record = *(*[packedClientSaveInfoSize]byte)(unsafe.Pointer(&info))
+		*output = info
 	}
-	return copyClientSavePath(record[4:1028], path)
+	return copyClientSavePath(output.PathBuf[:], path)
 }
 
 func loadClientSaveHeader(path string) error {
@@ -125,7 +122,7 @@ func loadClientSaveHeader(path string) error {
 
 func writeClientSaveHeader(input unsafe.Pointer, all bool) error {
 	info := clientSaveFileInfo()
-	*(*[packedClientSaveInfoSize]byte)(unsafe.Pointer(info)) = *(*[packedClientSaveInfoSize]byte)(input)
+	*(*[server.SaveGameInfoPE32Size]byte)(unsafe.Pointer(info)) = *(*[server.SaveGameInfoPE32Size]byte)(input)
 	if err := cryptfile.OpenGlobal(info.Path(), cryptfile.WriteOnly, crypt.SaveKey); err != nil {
 		return err
 	}
@@ -153,7 +150,7 @@ func writeClientSaveHeader(input unsafe.Pointer, all bool) error {
 }
 
 func ReadPlayerSavePreview_41A000(path string, info *server.SaveGameInfo) int {
-	return bool2int(readPlayerSavePreview(path, unsafe.Pointer(info)) == nil)
+	return bool2int(readPlayerSavePreview_41A000(path, info) == nil)
 }
 
 func LoadClientPlayerSave_41A480(path string) int {

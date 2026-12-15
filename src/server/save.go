@@ -45,9 +45,14 @@ func (p *SavePlayerInfo) PlayerClass() player.Class {
 	return player.Class(p.PlayerClassVal)
 }
 
+// SaveGameInfoPE32Size is the packed copy width at GAME.EXE 0041A0C3
+// (PE32 0x01A0C3). Go rounds the memory size of SaveGameInfo up to 1280.
+const SaveGameInfoPE32Size = 0x4FE
+
 var (
-	_ = [1]struct{}{}[1277-unsafe.Offsetof(SaveGameInfo{}.Stage)]
-	_ = [1]struct{}{}[1280-unsafe.Sizeof(SaveGameInfo{})] // FIXME: should be 1278
+	_ [SaveGameInfoPE32Size - int(unsafe.Offsetof(SaveGameInfo{}.Stage)) - 1]struct{}
+	_ [int(unsafe.Offsetof(SaveGameInfo{}.Stage)) + 1 - SaveGameInfoPE32Size]struct{}
+	_ = [1]struct{}{}[1280-unsafe.Sizeof(SaveGameInfo{})]
 )
 
 type SaveGameInfo struct {

@@ -41,3 +41,45 @@ func TestPlayerDisconnectClearsOnlyDepartedPeerSlots4DE7C0(t *testing.T) {
 		}
 	}
 }
+
+func TestPlayerDepartureRefreshesSettingsInOriginalPrimaryMode_4DEA00(t *testing.T) {
+	oldMode, oldInternet := ConnectionMode_43AF70(), InternetGameFlag_85B7B0()
+	t.Cleanup(func() {
+		SetConnectionMode_43AF50(int(oldMode))
+		SetInternetGameFlag_85B7B0(oldInternet)
+	})
+	var region [256]byte
+	var dirty uint32
+	const mapName = "bludeath"
+	mapWord := unsafe.Pointer(alloc.InternCString(mapName))
+	var counted int
+	restore := pushGameSettingsNativeObserver4161E0(&gameSettingsNativeObserver4161E0{
+		Region: unsafe.Pointer(&region[0]),
+		Dirty:  unsafe.Pointer(&dirty),
+		Word: func(service int, _ int32) (uint32, bool) {
+			if service == gameSettingsPlayerCount4161E0 {
+				counted++
+				return 2, true
+			}
+			return 0, true
+		},
+		Fill:   func(int, []byte) bool { return true },
+		String: func(int) (unsafe.Pointer, bool) { return mapWord, true },
+	})
+	t.Cleanup(restore)
+
+	// 004DEA00 reads the primary connection word independently of the WOL
+	// predicate. Give the two words opposite answers to check the gate.
+	SetConnectionMode_43AF50(2)
+	SetInternetGameFlag_85B7B0(1)
+	refreshInternetSettingsAfterDeparture_4DEA00()
+	if counted != 0 || dirty != 0 {
+		t.Fatal("mode 2 refreshed the game settings")
+	}
+	SetConnectionMode_43AF50(1)
+	SetInternetGameFlag_85B7B0(0)
+	refreshInternetSettingsAfterDeparture_4DEA00()
+	if counted != 1 || dirty != 1 || alloc.GoStringS(region[:9]) != mapName {
+		t.Fatalf("mode 1 refreshes=%d dirty=%d published map=%q", counted, dirty, alloc.GoStringS(region[:9]))
+	}
+}

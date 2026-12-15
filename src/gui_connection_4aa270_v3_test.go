@@ -38,7 +38,7 @@ func newConnectionFixture4AA270(t *testing.T) *connectionFixture4AA270 {
 	oldOwner, oldBG := winConnection4AA270, gui.MainBg
 	oldAnim, oldSpeed := gui.AnimGlobalState(), gui.AnimSpeed
 	oldFlags := noxflags.GetGame()
-	oldMode, oldWOL := connectionMode_59C56C, legacy.InternetGameFlag_85B7B0()
+	oldMode, oldWOL := legacy.ConnectionMode_43AF70(), legacy.InternetGameFlag_85B7B0()
 	oldNext := legacy.ShowServerBrowser_4379F0
 	if oldOwner != nil || gui.FindAnimForStateID(connectionState4AA270) != nil {
 		t.Fatal("connection fixture must not replace a live owner")
@@ -66,7 +66,7 @@ func newConnectionFixture4AA270(t *testing.T) *connectionFixture4AA270 {
 		enableOptions: func(v int) { f.events = append(f.events, fmt.Sprintf("options:%d", v)) },
 		setMode: func(v int) {
 			f.events = append(f.events, fmt.Sprintf("mode:%d", v))
-			setConnectionMode_43AF50(v)
+			legacy.SetConnectionMode_43AF50(v)
 		},
 		newWindow:    func() *gui.Window { f.events = append(f.events, "window"); return f.root },
 		setBackLabel: func() { f.events = append(f.events, "back-label") },
@@ -108,7 +108,7 @@ func newConnectionFixture4AA270(t *testing.T) *connectionFixture4AA270 {
 		}
 		f.g.DestroyAll()
 		legacy.ShowServerBrowser_4379F0 = oldNext
-		setConnectionMode_43AF50(int(oldMode))
+		legacy.SetConnectionMode_43AF50(int(oldMode))
 		legacy.SetInternetGameFlag_85B7B0(oldWOL)
 		noxflags.UnsetGame(noxflags.GetGame())
 		noxflags.SetGame(oldFlags)
@@ -227,8 +227,8 @@ func TestConnectionSelector4AA270Modes(t *testing.T) {
 	for _, mode := range []int{0, 1, 2} {
 		t.Run(fmt.Sprint(mode), func(t *testing.T) {
 			newConnectionFixture4AA270(t)
-			setConnectionMode_43AF50(mode)
-			if connectionMode_59C56C != uint32(mode) || legacy.InternetGameFlag_85B7B0() != bool2int(mode == 1) {
+			legacy.SetConnectionMode_43AF50(mode)
+			if legacy.ConnectionMode_43AF70() != uint32(mode) || legacy.InternetGameFlag_85B7B0() != bool2int(mode == 1) {
 				t.Fatal("primary mode and WOL predicate were conflated")
 			}
 		})
@@ -276,7 +276,7 @@ func TestConnectionSelector4AA270AutomaticBranches(t *testing.T) {
 						t.Fatal("LAN should queue the native browser")
 					}
 				}
-				if connectionMode_59C56C != mode || legacy.InternetGameFlag_85B7B0() != 0 || noxflags.HasGame(noxflags.GameWOLOfficialSession) {
+				if legacy.ConnectionMode_43AF70() != mode || legacy.InternetGameFlag_85B7B0() != 0 || noxflags.HasGame(noxflags.GameWOLOfficialSession) {
 					t.Fatal("browser transport mode or flag cleanup differs")
 				}
 				if f.next != 0 {

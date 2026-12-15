@@ -1211,7 +1211,7 @@ func nextRankView(current int, quest, westwood bool) int {
 
 func cycleRankView_4703F0() {
 	// The Go Westwood browser keeps the transport in Network mode.
-	westwood := connectionMode_59C56C != 0 || noxServer.Announce
+	westwood := legacy.ConnectionMode_43AF70() != 0 || noxServer.Announce
 	setRankView(nextRankView(legacy.RankViewMode_6DE7DC(), noxflags.HasGame(noxflags.GameModeQuest), westwood))
 }
 

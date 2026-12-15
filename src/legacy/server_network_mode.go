@@ -1,7 +1,17 @@
 package legacy
 
+// GAME.EXE 0043AF70 reads the primary connection mode at 0059C56C.
+var connectionMode_59C56C uint32 = 2
+
 // GAME.EXE 0043AF50 sets this word when the primary connection mode is 1.
 var internetGameFlag_85B7B0 uint32
+
+func ConnectionMode_43AF70() uint32 { return connectionMode_59C56C }
+
+func SetConnectionMode_43AF50(mode int) {
+	connectionMode_59C56C = uint32(mode)
+	SetInternetGameFlag_85B7B0(bool2int(mode == 1))
+}
 
 func InternetGameFlag_85B7B0() int { return int(internetGameFlag_85B7B0) }
 

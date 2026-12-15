@@ -13,6 +13,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/legacy"
 )
 
 const (
@@ -509,7 +510,7 @@ func backFromWestwoodOnline() {
 }
 
 func openWestwoodOnlineServers() {
-	setConnectionMode_43AF50(0)
+	legacy.SetConnectionMode_43AF50(0)
 	noxServer.Announce = true
 	if showServerBrowser_4379F0() == 0 && !noxClient.GameStateSwitch() {
 		noxClient.GamePopStateUntil(client.StateMainMenu)

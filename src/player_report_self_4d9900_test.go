@@ -66,11 +66,11 @@ func TestPlayerReportSelfNative4D9900RetainsOuterNilAndClassGates(t *testing.T) 
 }
 
 func TestPlayerReportSelfNative4D9900SelectsOriginalVitalsMode(t *testing.T) {
-	oldMode, oldFlags := connectionMode_59C56C, noxflags.GetGame()
+	oldMode, oldFlags := legacy.ConnectionMode_43AF70(), noxflags.GetGame()
 	oldWOL := legacy.InternetGameFlag_85B7B0()
 	noxflags.ResetGame()
 	t.Cleanup(func() {
-		setConnectionMode_43AF50(int(oldMode))
+		legacy.SetConnectionMode_43AF50(int(oldMode))
 		legacy.SetInternetGameFlag_85B7B0(oldWOL)
 		noxflags.ResetGame()
 		noxflags.SetGame(oldFlags)
@@ -101,12 +101,12 @@ func TestPlayerReportSelfNative4D9900SelectsOriginalVitalsMode(t *testing.T) {
 		packets++
 		return -1
 	}
-	setConnectionMode_43AF50(1)
+	legacy.SetConnectionMode_43AF50(1)
 	s.playerReportSelfNative4D9900(unit)
 	if packets != 0 || update.ReportedHealth != 4 {
 		t.Fatalf("mode 1 produced %d packets and cached %d, want zero packets and 4", packets, update.ReportedHealth)
 	}
-	setConnectionMode_43AF50(2)
+	legacy.SetConnectionMode_43AF50(2)
 	s.playerReportSelfNative4D9900(unit)
 	if packets != 1 || update.ReportedHealth != 5 {
 		t.Fatalf("startup mode produced %d packets and cached %d, want one packet and 5", packets, update.ReportedHealth)

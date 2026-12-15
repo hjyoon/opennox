@@ -62,7 +62,7 @@ func createNPCDialogWindow() bool {
 	}
 
 	slider, up, down := root.ChildByID(3904), root.ChildByID(3903), root.ChildByID(3902)
-	list, done := root.ChildByID(3901), root.ChildByID(gui.NPCDialogDoneButtonID)
+	list, done := root.ChildByID(gui.NPCDialogTextListID), root.ChildByID(gui.NPCDialogDoneButtonID)
 	if slider == nil || up == nil || down == nil || done == nil || list == nil || list.WidgetData == nil {
 		destroyClientWindow(root)
 		npcDialogWindow_6E6A58 = nil

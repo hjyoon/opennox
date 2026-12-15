@@ -3,14 +3,17 @@ package opennox
 import (
 	"image"
 	"strings"
+	"unicode/utf16"
 	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/noxfont"
 	"github.com/opennox/libs/strman"
+	"golang.org/x/image/font"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
+	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
@@ -334,8 +337,8 @@ func setModalDialogFont_44A360(useLargeFont int) {
 
 func closeNPCDialog_47A1F0() {
 	root := legacy.NPCDialogWindow_6E6A58()
-	sub := root.ChildByID(3901)
-	sub.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	textList := root.ChildByID(gui.NPCDialogTextListID)
+	textList.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
 	legacy.Nox_xxx_wnd_46ABB0(root, 0)
 	root.SetHidden(true)
 	legacy.Dialogs.ClearDialogRequest_44D8F0()
@@ -425,80 +428,51 @@ func setNPCDialogTextID_47A020(str strman.ID) {
 }
 
 func setNPCDialogText(text string) {
-	c := noxClient
 	root := legacy.NPCDialogWindow_6E6A58()
-	textList := root.ChildByID(3901)
-	textList.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
-	font := textList.DrawData().Font()
-	line := ""
-	listData := textList.WidgetData
-	maxLineWidth := textList.Size().X - 10
-	text = strings.ReplaceAll(text, "\r", "")
-	sourceLines := strings.Split(text, "\n")
-	sourceIndex := -1
-	nextLine := func() (string, bool) {
-		sourceIndex++
-		if sourceIndex >= len(sourceLines) {
-			return "", false
-		}
-		return sourceLines[sourceIndex], true
-	}
-	inputLine, _ := nextLine()
-	currentSourceLine := inputLine
-	wrappedLine := ""
+	textList := root.ChildByID(gui.NPCDialogTextListID)
+	textList.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
+	appendNPCDialogTextRows_47A020(noxClient.r.NoxRender, textList, text)
+}
+
+// appendNPCDialogTextRows_47A020 walks the nonempty CR/LF tokens and dispatches
+// the original wide rows. GAME.EXE PE32 file offset 0x07A020.
+func appendNPCDialogTextRows_47A020(render *noxrender.NoxRender, textList *gui.Window, text string) {
+	const horizontalPadding = 10 // GAME.EXE 0047A069.
+	listData := (*gui.ScrollListBoxData)(textList.WidgetData)
+	maxLineWidth := textList.Size().X - horizontalPadding
+	text, _, _ = strings.Cut(text, "\x00")
+	sourceLines := strings.FieldsFunc(text, func(char rune) bool { return char == '\r' || char == '\n' })
+	var row []uint16
 	addedRows := 0
-	for {
-		if line == "" {
-			line = inputLine
+	for _, sourceLine := range sourceLines {
+		for remaining := utf16.Encode([]rune(sourceLine)); len(remaining) != 0; {
+			end := npcDialogRowEnd_47A0AE(render, textList.DrawData().Font(), remaining, maxLineWidth)
+			row = append(row[:0], remaining[:end]...)
+			row = append(row, 0)
+			remaining = remaining[end:]
+			if len(remaining) != 0 && remaining[0] == ' ' {
+				remaining = remaining[1:]
+			}
+			// 0047A189 reads the signed capacity before each insertion.
+			if addedRows >= int(int16(listData.Capacity)) {
+				return
+			}
+			textList.DispatchWindowMessage(&WindowListAddText{cstr: &row[0], ColorIndex: -1})
+			addedRows++
 		}
-		wrapIndex := len(line)
-		lineWidth := c.r.GetStringSizeWrapped(font, line, 0).X
-		breakSearchStart := wrapIndex
-	findWrap:
-		for lineWidth > maxLineWidth {
-			wrapIndex = breakSearchStart
-			if breakSearchStart == 0 {
-				wrapIndex = c.r.GetStringSizeWrapped(font, line, maxLineWidth).X
-				break
-			}
-			if wrapIndex == len(line) {
-				wrapIndex--
-			}
-			for line[wrapIndex] != ' ' {
-				wrapIndex--
-				if wrapIndex == 0 {
-					break findWrap
-				}
-			}
-			if wrapIndex == 0 {
-				wrapIndex = c.r.GetStringSizeWrapped(font, line, maxLineWidth).X
-				break
-			}
-			breakSearchStart = wrapIndex - 1
-			wrappedLine = line[:wrapIndex]
-			lineWidth = c.r.GetStringSizeWrapped(font, wrappedLine, 0).X
-		}
-		wrappedLine = line[:wrapIndex]
-		line = strings.TrimPrefix(line[wrapIndex:], " ")
-		if addedRows >= int(*(*int16)(listData)) {
-			break
-		}
-		textList.DispatchWindowMessage(&WindowListAddText{Text: wrappedLine, ColorIndex: -1})
-		if len(line) != 0 {
-			inputLine = currentSourceLine
-		} else {
-			var ok bool
-			inputLine, ok = nextLine()
-			if !ok {
-				break
-			}
-			currentSourceLine = inputLine
-			line = inputLine
-		}
-		addedRows++
-		//if inputLine == "" {
-		//	break
-		//}
-		inputLine = currentSourceLine
 	}
+}
+
+// npcDialogRowEnd_47A0AE searches backward for an ASCII space, then falls back
+// to the original WCHAR count. GAME.EXE PE32 file offset 0x07A0AE.
+func npcDialogRowEnd_47A0AE(render *noxrender.NoxRender, face font.Face, text []uint16, maxWidth int) int {
+	if render.GetStringSizeWrappedUTF16(face, text, 0, noxrender.TextPlain).X <= maxWidth {
+		return len(text)
+	}
+	for end := len(text) - 1; end > 0; end-- {
+		if text[end] == ' ' && render.GetStringSizeWrappedUTF16(face, text[:end], 0, noxrender.TextPlain).X <= maxWidth {
+			return end
+		}
+	}
+	return render.FittingTextPrefixUTF16_43F9E0(face, text, maxWidth)
 }

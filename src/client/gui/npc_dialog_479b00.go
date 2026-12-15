@@ -1,6 +1,7 @@
 package gui
 
 const (
+	NPCDialogTextListID     = 3901
 	NPCDialogDoneButtonID   = 3906
 	NPCDialogRepeatButtonID = 3907
 	NPCDialogYesButtonID    = 3908

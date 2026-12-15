@@ -76,6 +76,33 @@ func (s textRun) String() string {
 	return s.text
 }
 
+// FittingTextPrefixUTF16_43F9E0 counts the WCHARs that fit before the pen
+// exceeds maxWidth. GAME.EXE PE32 file offset 0x03F9E0.
+func (r *NoxRender) FittingTextPrefixUTF16_43F9E0(face font.Face, text []uint16, maxWidth int) int {
+	face = r.fontOrDefault(face)
+	if face == nil {
+		return 0
+	}
+	width := 0
+	for i, unit := range text {
+		switch unit {
+		case 0:
+			return i
+		case '\t':
+			width = nextTextTabOffset(width, r.text.tabWidth)
+		case '\r', '\n':
+		default:
+			if advance, found := r.wrappedGlyphAdvance(face, rune(unit)); found {
+				width += advance
+			}
+		}
+		if width > maxWidth {
+			return i
+		}
+	}
+	return len(text)
+}
+
 // TrimLeadingUTF16 removes leading characters until the remaining text fits.
 // Bitmap fonts advance by a WCHAR as in GAME.EXE 004883EA.
 func (r *NoxRender) TrimLeadingUTF16(face font.Face, text []uint16, maxWidth int) ([]uint16, int) {

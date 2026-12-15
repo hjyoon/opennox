@@ -9,14 +9,30 @@ import (
 
 // Offsets in the original 0x973F18 region.
 const (
-	SpriteClipRightOffset_973F24     = 12
-	SpriteClipLeftOffset_973F4C      = 52
-	RecordImagePositionOffset_973F5C = 68 // Read by original 0047D31B before updating the image's position.
-	DrawnImageHeightOffset_973F64    = 76
-	DrawnImageYOffset_973F6C         = 84
-	DrawnImageWidthOffset_973F70     = 88
-	DrawnImageXOffset_973F74         = 92
+	SpriteClipRightOffset_973F24              = 12
+	SpriteClipLeftOffset_973F4C               = 52
+	RecordImagePositionOffset_973F5C          = 68 // Read by original 0047D31B before updating the image's position.
+	DrawnImageHeightOffset_973F64             = 76
+	DrawnImageYOffset_973F6C                  = 84
+	DrawnImageWidthOffset_973F70              = 88
+	DrawnImageXOffset_973F74                  = 92
+	spriteDrawParameterOffset_973F44          = 0x973F44 - 0x973F18 // Written by 0047D3F0.
+	spriteFixedParametersPendingOffset_973F90 = 0x973F90 - 0x973F18 // Set by 0047D420 and cleared after a draw.
 )
+
+func ClearSpriteFixedParametersPending_973F90() {
+	*memmap.PtrUint32(0x973F18, spriteFixedParametersPendingOffset_973F90) = 0
+}
+
+// ResetSpriteDrawParameters_47D200 clears the auxiliary sprite parameters.
+// The six 16.16 inputs follow the order of the setter at GAME.EXE 0047D420.
+func ResetSpriteDrawParameters_47D200() {
+	*memmap.PtrUint32(0x973F18, spriteDrawParameterOffset_973F44) = 0
+	for _, address := range [...]uintptr{0x973F80, 0x973F20, 0x973F3C, 0x973F38, 0x973F7C, 0x973F2C} {
+		*memmap.PtrUint32(0x973F18, address-0x973F18) = 0
+	}
+	ClearSpriteFixedParametersPending_973F90()
+}
 
 // Offsets in the original 0x5D4594 region.
 const (

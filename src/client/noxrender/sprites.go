@@ -45,8 +45,8 @@ type Image struct {
 	nocgo      bool
 	cdata      []byte
 	cfree      func()
-	LastDrawnX uint16 // Original bag image PE32 offset 0x04. Updated at 0047D35F.
-	LastDrawnY uint16 // Original bag image PE32 offset 0x06. Updated at 0047D369.
+	LastDrawnX uint16 // PE32 +0x04. Signed coordinate stored as WORD bits at 0047D35F.
+	LastDrawnY uint16 // PE32 +0x06. Signed coordinate stored as WORD bits at 0047D369.
 }
 
 func (img *Image) C() ImageHandle {

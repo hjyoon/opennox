@@ -551,15 +551,18 @@ func (r *NoxRender) DrawImageAt(img *noxrender.Image, pos image.Point) {
 		legacy.RestoreRenderClip_49F860()
 		legacy.SetHorizontalSpriteClipPending_973F30(0)
 	}
+	recordPosition := memmap.Uint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) != 0
 	r.SetSpriteBottomCrop_47D370(0)
-	*memmap.PtrUint32(0x973F18, 120) = 0
-	if memmap.Uint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) != 0 && img != nil {
-		if memmap.Uint32(0x973F18, legacy.DrawnImageXOffset_973F74) != uint32(img.LastDrawnX) ||
-			memmap.Uint32(0x973F18, legacy.DrawnImageYOffset_973F6C) != uint32(img.LastDrawnY) {
+	legacy.ClearSpriteFixedParametersPending_973F90()
+	if recordPosition && img != nil {
+		// GAME.EXE 0047D33C and 0047D349 sign-extend the saved WORDs.
+		x := memmap.Int32(0x973F18, legacy.DrawnImageXOffset_973F74)
+		if x != int32(int16(img.LastDrawnX)) ||
+			memmap.Int32(0x973F18, legacy.DrawnImageYOffset_973F6C) != int32(int16(img.LastDrawnY)) {
 			noxClient.GUI.ViewportMarginsDirty_973F78 = 1
 		}
-		img.LastDrawnX = uint16(memmap.Uint32(0x973F18, legacy.DrawnImageXOffset_973F74))
-		img.LastDrawnY = uint16(memmap.Uint32(0x973F18, legacy.DrawnImageYOffset_973F6C))
+		img.LastDrawnX = uint16(x)
+		img.LastDrawnY = uint16(memmap.Int32(0x973F18, legacy.DrawnImageYOffset_973F6C))
 	}
 }
 
@@ -569,14 +572,7 @@ func resetSpriteRenderState_47D200() {
 	*memmap.PtrUint32(0x973F18, legacy.SpriteClipRightOffset_973F24) = 0
 	noxClient.r.ResetCroppedSpriteBottom_973F48()
 	legacy.SetHorizontalSpriteClipPending_973F30(0)
-	*memmap.PtrUint32(0x973F18, 44) = 0
-	*memmap.PtrUint32(0x973F18, 104) = 0
-	*memmap.PtrUint32(0x973F18, 8) = 0
-	*memmap.PtrUint32(0x973F18, 36) = 0
-	*memmap.PtrUint32(0x973F18, 32) = 0
-	*memmap.PtrUint32(0x973F18, 100) = 0
-	*memmap.PtrUint32(0x973F18, 20) = 0
-	*memmap.PtrUint32(0x973F18, 120) = 0
+	legacy.ResetSpriteDrawParameters_47D200()
 	*memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C) = 0
 	noxClient.GUI.ViewportMarginsDirty_973F78 = 0
 	noxClient.GUI.ViewportInset_973F40 = 0

@@ -24,6 +24,7 @@ func TestReplayConsoleWriterMatchesGAMEEXE(t *testing.T) {
 	gameServer.SetFrame(41)
 	for _, tc := range []struct{ command, hex string }{
 		// Records produced by GAME.EXE 004D33E0 with the frame set to 41.
+		{"", "2900000003010000000000"},
 		{"show info", "29000000030a000000730068006f007700200069006e0066006f000000"},
 		{"한글😀", "2900000003050000005cd500ae3dd800de0000"},
 	} {

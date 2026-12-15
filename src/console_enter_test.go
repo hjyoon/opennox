@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"bytes"
 	"context"
 	"log/slog"
 	"testing"
@@ -9,10 +10,12 @@ import (
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
 	"github.com/opennox/libs/console"
+	"github.com/opennox/libs/strman"
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/server"
 )
 
 type consoleEntryTestInput struct{}
@@ -84,5 +87,34 @@ func TestConsoleEnterAfterCommittedTextInput(t *testing.T) {
 	win.DispatchInputEvent(gui.WindowKeyPress{Key: keybind.KeyEnter, Pressed: true})
 	if len(calls) != before+1 || calls[before] != "IME commit" {
 		t.Fatal("completed IME composition did not permit the next Enter")
+	}
+
+	con.SetPass("FiXtUrEÄ한")
+	con.wantsPass = true
+	for _, test := range []struct {
+		text   string
+		locked bool
+	}{
+		{text: "fixtureä한", locked: true},
+		{text: "fixtureÄ한", locked: false},
+	} {
+		inp.InputEvent(&seat.TextInputEvent{Text: test.text})
+		win.DispatchInputEvent(gui.WindowKeyPress{Key: keybind.KeyEnter, Pressed: true})
+		if con.wantsPass != test.locked || eventRespStr(win.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))) != "" {
+			t.Fatalf("local console submission for %q had locked=%v or left text in the field", test.text, con.wantsPass)
+		}
+	}
+
+	previousReplay, previousServer := replay, noxServer
+	t.Cleanup(func() { replay, noxServer = previousReplay, previousServer })
+	noxServer = &Server{Server: server.New(nil, nil, strman.New())}
+	t.Cleanup(noxServer.Server.Close)
+	noxServer.SetFrame(41)
+	noxflags.SetEngine(noxflags.EngineReplayWrite)
+	var recording bytes.Buffer
+	replay.recordingWriter = &recording
+	win.DispatchInputEvent(gui.WindowKeyPress{Key: keybind.KeyEnter, Pressed: true})
+	if want := []byte{41, 0, 0, 0, replayOpConsoleCommand, 1, 0, 0, 0, 0, 0}; !bytes.Equal(recording.Bytes(), want) {
+		t.Fatalf("empty submission wrote replay data %x, want %x", recording.Bytes(), want)
 	}
 }

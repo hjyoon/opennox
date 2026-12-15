@@ -39,8 +39,8 @@ func init() {
 	legacy.Nox_client_onClientStatusA = nox_client_onClientStatusA
 	legacy.Nox_client_setRenderGUI = nox_client_setRenderGUI
 	legacy.Nox_client_getRenderGUI = nox_client_getRenderGUI
-	legacy.Nox_gui_console_flagXxx_451410 = nox_gui_console_flagXxx_451410
-	legacy.Nox_gui_console_Hide_4512B0 = nox_gui_console_Hide_4512B0
+	legacy.Nox_gui_console_flagXxx_451410 = guiConsoleVisible_451410
+	legacy.Nox_gui_console_Hide_4512B0 = hideGUIConsole_4512B0
 	legacy.Nox_xxx_gLoadImg = loadNamedImage_42F970
 	legacy.Nox_xxx_gLoadAnim = findImageResource_42FA20
 	legacy.OpenModalDialog_449A10 = NewDialogWindow

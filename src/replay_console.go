@@ -28,7 +28,7 @@ const (
 // NUL (GAME.EXE PE32 file offsets 0x0510AF and 0x0D3436).
 func recordReplayConsoleCommand_4D33E0(command string) {
 	command, _, _ = strings.Cut(command, "\x00")
-	if replay.recordingWriter == nil || command == "" {
+	if replay.recordingWriter == nil {
 		return
 	}
 	words := utf16.Encode([]rune(command))

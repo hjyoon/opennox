@@ -47,11 +47,11 @@ func init() {
 	}
 }
 
-func nox_gui_console_flagXxx_451410() int {
-	return int((^(guiCon.root.GetFlags() >> 4)) & 1)
+func guiConsoleVisible_451410() int {
+	return bool2int(!guiCon.root.GetFlags().Has(gui.StatusHidden))
 }
 
-func nox_gui_console_Hide_4512B0() int {
+func hideGUIConsole_4512B0() int {
 	return bool2int(guiCon.Hide())
 }
 
@@ -127,18 +127,32 @@ func (c *guiConsole) PrintOrError(cl console.Color, str string) {
 }
 
 func (c *guiConsole) Clear() {
-	c.scrollbox.DispatchWindowMessage(gui.AsWindowEvent(0x400F, 0, 0))
+	c.scrollbox.DispatchWindowMessage(gui.AsWindowEvent(gui.EventListClear, 0, 0))
 }
 
-func (c *guiConsole) Init(sz image.Point) *gui.Window {
-	// GAME.EXE 00450C9B and 00450CA1 store the console window dimensions.
-	const (
-		consoleWidthOffset_69FE3C  = 833704
-		consoleHeightOffset_69FE40 = 833708
-	)
-	*memmap.PtrInt32(0x5D4594, consoleWidthOffset_69FE3C) = int32(sz.X) - 1
-	*memmap.PtrInt32(0x5D4594, consoleHeightOffset_69FE40) = int32(sz.Y) / 2
-	c.root = noxClient.GUI.NewWindowRaw(nil, 0x38, 0, 0, sz.X-1, sz.Y/2, nil)
+const (
+	consoleInputHeight                    = 20
+	consolePasswordResetTextOffset_69FE64 = 0x69FE64 - 0x5D4594
+	consoleCommandResetTextOffset_69FE68  = 0x69FE68 - 0x5D4594
+	consoleWindowStringSource             = `C:\NoxPost\src\Client\Gui\guicon.c`
+)
+
+type consoleWindowDimensions struct {
+	width  int32 // PE32 +0x00, set at 00450C9B.
+	height int32 // PE32 +0x04, set at 00450CA1.
+}
+
+func consoleWindowDimensions_69FE3C() *consoleWindowDimensions {
+	return memmap.PtrT[consoleWindowDimensions](0x5D4594, 0x69FE3C-0x5D4594)
+}
+
+func (c *guiConsole) Init(canvas image.Point) *gui.Window {
+	const rootFlags = gui.StatusEnabled | gui.StatusHidden | gui.StatusAbove
+	const listFlags = gui.StatusImage | gui.StatusNoFocus
+	const entryFlags = gui.StatusActive | gui.StatusEnabled | gui.StatusOneLine
+	dimensions := consoleWindowDimensions_69FE3C()
+	dimensions.width, dimensions.height = int32(canvas.X)-1, int32(canvas.Y)/2
+	c.root = noxClient.GUI.NewWindowRaw(nil, rootFlags, 0, 0, int(dimensions.width), int(dimensions.height), nil)
 	c.root.SetAllFuncs(func(win *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 		return nil
 	}, func(win *gui.Window, draw *gui.WindowData) int {
@@ -181,7 +195,7 @@ func (c *guiConsole) Init(sz image.Point) *gui.Window {
 	scrollData.OverwriteWhenFull = 1
 	scrollData.OwnsScrollbar = 1
 	scrollData.MultiSelect = 0
-	c.scrollbox = legacy.Nox_gui_newScrollListBox_4A4310(c.root, 1152, 0, 0, int(memmap.Int32(0x5D4594, 833704)), int(memmap.Int32(0x5D4594, 833708))-20, drawData, scrollData)
+	c.scrollbox = legacy.Nox_gui_newScrollListBox_4A4310(c.root, listFlags, 0, 0, int(dimensions.width), int(dimensions.height)-consoleInputHeight, drawData, scrollData)
 	gui.SetScrollListBoxTextMode(c.scrollbox)
 	drawData.SetDisabledColor(nox_color_gray2)
 	drawData.SetEnabledColor(nox_color_gray2)
@@ -197,21 +211,20 @@ func (c *guiConsole) Init(sz image.Point) *gui.Window {
 	inpData.AlphanumericOnly = 0
 	inpData.DirectKeyInput = 0
 	inpData.TextCapacity = 128
-	inpData.MaxWidth = memmap.Int16(0x5D4594, 833704)
+	inpData.MaxWidth = int16(dimensions.width) // GAME.EXE 00450DA5 reads the low WORD.
 
 	drawData.SetText("")
 	drawData.Style = gui.StyleEntryField
-	c.input = legacy.Nox_gui_newEntryField_488500(c.root, 16393, 0, int(memmap.Int32(0x5D4594, 833708))-20, int(memmap.Int32(0x5D4594, 833704)), 20, drawData, inpData)
+	c.input = legacy.Nox_gui_newEntryField_488500(c.root, entryFlags, 0, int(dimensions.height)-consoleInputHeight, int(dimensions.width), consoleInputHeight, drawData, inpData)
 	c.input.SetInputProc(c.inputProc)
 	root, list, entry := c.root, c.scrollbox, c.input
 	root.OnCanvasResize(func(_, canvas image.Point) {
 		size := image.Pt(canvas.X-1, canvas.Y/2)
-		*memmap.PtrInt32(0x5D4594, 833704) = int32(size.X)
-		*memmap.PtrInt32(0x5D4594, 833708) = int32(size.Y)
+		dimensions.width, dimensions.height = int32(size.X), int32(size.Y)
 		root.SetSize(size)
-		list.SetSize(image.Pt(size.X, size.Y-20))
-		entry.SetPos(image.Pt(0, size.Y-20))
-		entry.SetSize(image.Pt(size.X, 20))
+		list.SetSize(image.Pt(size.X, size.Y-consoleInputHeight))
+		entry.SetPos(image.Pt(0, size.Y-consoleInputHeight))
+		entry.SetSize(image.Pt(size.X, consoleInputHeight))
 		(*gui.EntryFieldData)(entry.WidgetData).MaxWidth = int16(size.X)
 	})
 	c.wantsPass = false
@@ -324,7 +337,7 @@ func (c *guiConsole) Toggle() {
 		noxClient.GUI.Focus(c.input)
 		if c.password != "" {
 			c.Clear()
-			s := c.c.Strings().GetStringInFile("ENTERPASSWORD", "C:\\NoxPost\\src\\Client\\Gui\\guicon.c")
+			s := c.c.Strings().GetStringInFile("ENTERPASSWORD", consoleWindowStringSource)
 			c.c.Print(console.ColorWhite, s)
 			c.wantsPass = true
 		}
@@ -357,7 +370,7 @@ func (c *guiConsole) inputProc(win *gui.Window, ev gui.WindowEvent) gui.WindowEv
 					return gui.RawEventResp(1)
 				}
 				gui.EntryFieldOnChar(win, '\r')
-				c.nox_gui_console_Enter_450FD0()
+				c.submitConsoleEntry_450FD0()
 			}
 			return gui.RawEventResp(1)
 		}
@@ -365,32 +378,53 @@ func (c *guiConsole) inputProc(win *gui.Window, ev gui.WindowEvent) gui.WindowEv
 	return legacy.Nox_xxx_wndEditProc_487D70(win, ev)
 }
 
-func (c *guiConsole) nox_gui_console_Enter_450FD0() {
-	wd := (*gui.EntryFieldData)(c.input.WidgetData)
-	if wd.CharacterInputPending != 0 {
+// GAME.EXE 005684F0 folds ASCII letters when comparing strings in the C locale.
+func consoleUnlockMatches_5684F0(entered, password string) bool {
+	if len(entered) != len(password) {
+		return false
+	}
+	for index := range len(entered) {
+		inputByte, passwordByte := entered[index], password[index]
+		if 'A' <= inputByte && inputByte <= 'Z' {
+			inputByte += 'a' - 'A'
+		}
+		if 'A' <= passwordByte && passwordByte <= 'Z' {
+			passwordByte += 'a' - 'A'
+		}
+		if inputByte != passwordByte {
+			return false
+		}
+	}
+	return true
+}
+
+func (c *guiConsole) submitConsoleEntry_450FD0() {
+	entryState := (*gui.EntryFieldData)(c.input.WidgetData)
+	if entryState.CharacterInputPending != 0 {
 		return
 	}
-	cmd := eventRespStr(c.input.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0)))
+	entry := c.input.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntryGetData, 0, 0))
+	text := eventRespStr(entry)
+	resetTextOffset := uintptr(consoleCommandResetTextOffset_69FE68)
 	if c.wantsPass && c.password != "" {
-		if cmd != c.password {
-			s := strMan.GetStringInFile("INVALIDPASSWORD", "C:\\NoxPost\\src\\Client\\Gui\\guicon.c")
-			c.PrintOrError(console.ColorWhite, s)
-		} else {
+		resetTextOffset = consolePasswordResetTextOffset_69FE64
+		if consoleUnlockMatches_5684F0(text, c.password) {
 			c.wantsPass = false
-			s := strMan.GetStringInFile("ConsoleUnlocked", "C:\\NoxPost\\src\\Client\\Gui\\guicon.c")
-			c.PrintOrError(console.ColorRed, s)
+			c.PrintOrError(console.ColorRed, strMan.GetStringInFile("ConsoleUnlocked", consoleWindowStringSource))
+		} else {
+			c.PrintOrError(console.ColorWhite, strMan.GetStringInFile("INVALIDPASSWORD", consoleWindowStringSource))
 		}
-		c.input.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntrySetText, uintptr(memmap.PtrOff(0x5D4594, 833744)), 0))
-		return
-	}
-	c.Print(console.ColorWhite, "> "+cmd)
-	if cmd != "" {
-		if noxflags.HasEngine(noxflags.EngineReplayWrite) {
-			recordReplayConsoleCommand_4D33E0(cmd)
+	} else {
+		c.Print(console.ColorWhite, "> "+text)
+		if gui.EventRespPtr(entry) != nil {
+			if noxflags.HasEngine(noxflags.EngineReplayWrite) {
+				recordReplayConsoleCommand_4D33E0(text)
+			}
+			execConsoleCmd(context.Background(), text)
 		}
-		execConsoleCmd(context.Background(), cmd)
 	}
-	c.input.DispatchWindowMessage(gui.AsWindowEvent(gui.EventEntrySetText, uintptr(memmap.PtrOff(0x5D4594, 833748)), 0))
+	resetText := memmap.PtrOff(0x5D4594, resetTextOffset)
+	c.input.DispatchWindowMessage(gui.AsWindowPointerEvent(gui.EventEntrySetText, resetText, 0))
 }
 
 func (c *guiConsole) cmdClear(ctx context.Context, _ *console.Console, tokens []string) bool {

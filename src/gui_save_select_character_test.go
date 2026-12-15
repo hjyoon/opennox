@@ -64,6 +64,7 @@ func TestSaveCharacterSelectionRejectsUnavailableSlot(t *testing.T) {
 					}
 					return gui.RawEventResp(uintptr(uint32(int32(tc.index))))
 				})
+				t.Cleanup(func() { list.SetMessageProc(nil) })
 				characterSelectionDetailColumn_713A14 = list
 				if tc.missing {
 					characterSelectionDetailColumn_713A14 = nil

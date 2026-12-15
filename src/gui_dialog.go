@@ -72,6 +72,8 @@ func NewDialogWindow(owner *gui.Window, title string, text string, flags gui.Dia
 // newDialogWindow_449A10 accepts a caption event for an existing native buffer.
 // GAME.EXE PE32 file offset 0x049A10.
 func newDialogWindow_449A10(owner *gui.Window, title string, body gui.WindowEvent, flags gui.DialogFlags, confirm, cancel func()) {
+	// The original saves the language before invoking the previous cancel handler.
+	language := strMan.Lang()
 	dialogGUI := owner.GUI()
 	if dialogGUI == nil {
 		dialogGUI = noxClient.GUI
@@ -94,16 +96,7 @@ func newDialogWindow_449A10(owner *gui.Window, title string, body gui.WindowEven
 		return
 	}
 	*memmap.PtrUint32(0x5D4594, modalDialogFlagsOffset_69F0B4) = 0
-	lang := strMan.Lang()
-	if dialogGUI.Render().FontHeight(nil) > 10 {
-		lang = 2
-	}
-	wfile := "dlg.wnd"
-	_ = lang
-	// TODO: check array at 0x587000, 112976 + 4 * lang
-	//if lang == xxx {
-	//	wfile = "ldlg.wnd"
-	//}
+	wfile := modalDialogResource_449AAE(language, dialogGUI.Render().FontHeight(nil))
 	dialog := newWindowFromFile(dialogGUI, wfile, handleModalDialogEvent_449CA0)
 	activeModalDialog_69F0A4 = dialog
 	if dialog == nil {
@@ -129,6 +122,21 @@ func newDialogWindow_449A10(owner *gui.Window, title string, body gui.WindowEven
 	modalDialogPreviousCapture_69F0B0 = previousCapture
 	if previousCapture != nil {
 		previousCapture.Capture(false)
+	}
+}
+
+// modalDialogResource_449AAE uses the table at GAME.EXE 005A2950 (PE32
+// 0x1A2950). The selector at 00449AA4 (PE32 0x049AA4) forces entry 2
+// when the default font exceeds ten pixels.
+func modalDialogResource_449AAE(language, defaultFontHeight int) string {
+	if defaultFontHeight > 10 {
+		return "ldlg.wnd"
+	}
+	switch language {
+	case 2, 6, 8:
+		return "ldlg.wnd"
+	default:
+		return "dlg.wnd"
 	}
 }
 
@@ -267,29 +275,9 @@ func handleModalDialogEvent_449CA0(window *gui.Window, ev gui.WindowEvent) gui.W
 	case *WindowControlActivated:
 		switch ev.Control.ID() {
 		case guiDialogOKID, guiDialogYesID: // OK or Yes
-			if memmap.Uint8(0x5D4594, modalDialogFlagsOffset_69F0B4)&0x20 != 0 {
-				activeModalDialog_69F0A4.StackPop()
-			}
-			modalDialogOwner_69F0A8.DispatchWindowMessage(ev)
-			if modalDialogConfirm_69F0A0 != nil {
-				modalDialogConfirm_69F0A0()
-			}
-			if memmap.Uint8(0x5D4594, modalDialogFlagsOffset_69F0B4)&0x20 == 0 {
-				return nil
-			}
-			dismissActiveDialog_44A400()
+			dispatchModalDialogChoice(ev, &modalDialogConfirm_69F0A0)
 		case guiDialogCancelID, guiDialogNoID: // Cancel or No
-			if memmap.Uint8(0x5D4594, modalDialogFlagsOffset_69F0B4)&0x20 != 0 {
-				activeModalDialog_69F0A4.StackPop()
-			}
-			modalDialogOwner_69F0A8.DispatchWindowMessage(ev)
-			if modalDialogCancel_69F09C != nil {
-				modalDialogCancel_69F09C()
-			}
-			if memmap.Uint8(0x5D4594, modalDialogFlagsOffset_69F0B4)&0x20 == 0 {
-				return nil
-			}
-			dismissActiveDialog_44A400()
+			dispatchModalDialogChoice(ev, &modalDialogCancel_69F09C)
 		case guiDialogDisconnectID: // Disconnect
 			changeWOLState_41E300(9)
 			lobbyState := legacy.WOLState_41E2F0()
@@ -300,6 +288,22 @@ func handleModalDialogEvent_449CA0(window *gui.Window, ev gui.WindowEvent) gui.W
 			modalDialogOwner_69F0A8.DispatchWindowMessage(ev)
 		}
 		return nil
+	}
+}
+
+// GAME.EXE 00449CDB and 00449D2D (PE32 0x049CDB and 0x049D2D) read
+// the callback after dispatch and the close flag again after the callback.
+func dispatchModalDialogChoice(ev *WindowControlActivated, callback *func()) {
+	flags := memmap.PtrUint8(0x5D4594, modalDialogFlagsOffset_69F0B4)
+	if gui.DialogFlags(*flags).Has(gui.DialogCloseOnResponse) {
+		activeModalDialog_69F0A4.StackPop()
+	}
+	modalDialogOwner_69F0A8.DispatchWindowMessage(ev)
+	if action := *callback; action != nil {
+		action()
+	}
+	if gui.DialogFlags(*flags).Has(gui.DialogCloseOnResponse) {
+		dismissActiveDialog_44A400()
 	}
 }
 

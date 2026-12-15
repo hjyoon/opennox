@@ -12,10 +12,10 @@ type itemEnchantmentTooltipHooks413480 struct {
 
 // itemEnchantmentTooltip413480 reads the live flag bytes in original table
 // order. Only a complete byte match reads the key and calls the string loader.
-func itemEnchantmentTooltip413480(flag byte, h itemEnchantmentTooltipHooks413480) unsafe.Pointer {
-	for i := 0; i < 6; i++ {
-		if h.loadFlag(i) == flag {
-			return h.loadText(h.loadKey(i), itemEnchantmentTooltipSource413480, 2087)
+func itemEnchantmentTooltip413480(flag byte, access itemEnchantmentTooltipHooks413480) unsafe.Pointer {
+	for row := range itemEnchantmentRecordCount {
+		if access.loadFlag(row) == flag {
+			return access.loadText(access.loadKey(row), itemEnchantmentTooltipSource413480, 2087)
 		}
 	}
 	return nil

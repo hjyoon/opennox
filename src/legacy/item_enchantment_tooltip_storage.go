@@ -13,9 +13,9 @@ var itemEnchantmentTooltipLoad413480 = func(key *byte, source string, line int32
 
 func itemEnchantmentTooltipNativeHooks413480() itemEnchantmentTooltipHooks413480 {
 	return itemEnchantmentTooltipHooks413480{
-		loadFlag: func(i int) byte { return memmap.Uint8(0x587000, 27332+20*uintptr(i)) },
-		loadKey: func(i int) *byte {
-			return (*byte)(*memmap.PtrPtr(0x587000, 27344+20*uintptr(i)))
+		loadFlag: itemEnchantmentRecordFlag,
+		loadKey: func(row int) *byte {
+			return (*byte)(*memmap.PtrPtr(0x587000, itemEnchantmentRecordOffset(row)+itemEnchantmentTooltipKeyField))
 		},
 		loadText: itemEnchantmentTooltipLoad413480,
 	}

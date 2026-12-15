@@ -64,7 +64,8 @@ func drawLightningSegment(from, to rayPoint) {
 	if thick {
 		haloColor = memmap.Int32(0x5D4594, lightningSegmentHaloColorOffset_715BEC)
 		haloRadius = 12
-		haloBrightness = int32(memmap.Uint8(0x5D4594, lightningCoreWidthOffset_715BD8)) + 48
+		// GAME.EXE 004BB0AC (PE32 0x0BB0AC) adds 0x30 to AL before widening.
+		haloBrightness = int32(memmap.Uint8(0x5D4594, lightningCoreWidthOffset_715BD8) + 48)
 	}
 	setRayHaloColor(haloColor)
 	setRayParticleRadius(haloRadius)

@@ -4,10 +4,12 @@ import (
 	"fmt"
 	"image"
 	"image/color"
+	"math"
 	"runtime"
 	"slices"
 	"testing"
 
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/legacy/common/alloc/handles"
 )
 
@@ -229,6 +231,78 @@ func TestParticleSweepOriginal4AFD40TypesAfterParticles(t *testing.T) {
 				}
 				if !slices.Equal(trace, want) {
 					t.Fatalf("type table must run after the dynamic particle sweep, frame=%d got=%v want=%v", frame, trace, want)
+				}
+			}
+		})
+	}
+}
+
+func TestParticleEmitterOriginal4AFDC3LimitsAndRelease(t *testing.T) {
+	cases := []struct {
+		name         string
+		countdown    int
+		attempts     int32
+		limit        int
+		wantAttempts int32
+		wantTime     int32
+		wantCall     bool
+		wantActive   [2]bool
+	}{
+		{"not-ready", 2, 0, 5, 0, 2, false, [2]bool{true, true}},
+		{"signed-wrap", 1, math.MaxInt32, 0, math.MinInt32, 7, true, [2]bool{true, true}},
+		{"at-limit", 1, 0, 1, 1, 7, true, [2]bool{true, true}},
+		{"over-limit", 1, 0, 0, 1, 1, false, [2]bool{false, true}},
+		{"declined", 1, 0, 1, 1, 1, true, [2]bool{true, false}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			pfx := particleSweepOwner4AFD40(t)
+			var trace []string
+			first := particleSweepTrace4AFD40(pfx, 0, &trace, nil)
+			second := pfx.allocateParticleSlot_4B01B0()
+			particles := [2]*particleFx{first, second}
+			for _, p := range particles {
+				p.spriteDrawable = &client.Drawable{ParticleEffectHandle: p.handle}
+			}
+			emit := func(it *particleEmitter) bool {
+				trace = append(trace, "emit")
+				if it.spawnCountdown != 1 || it.spawnAttempts != tc.wantAttempts {
+					t.Fatalf("countdown=%d attempts=%d at callback", it.spawnCountdown, it.spawnAttempts)
+				}
+				it.spawnInterval = 7
+				if tc.name == "declined" {
+					it.controller = second
+					return false
+				}
+				return true
+			}
+			if pfx.registerParticleEmitter_4AFCF0(emit, first, tc.countdown, tc.limit) != 1 {
+				t.Fatal("emitter registration failed")
+			}
+			it := first.emitter
+			it.spawnAttempts = tc.attempts
+
+			pfx.Draw()
+
+			wantTrace := []string{"D0", "U0"}
+			if tc.wantCall {
+				wantTrace = append(wantTrace, "emit")
+			}
+			if !slices.Equal(trace, wantTrace) {
+				t.Fatalf("callbacks = %v, want %v", trace, wantTrace)
+			}
+			if it.spawnCountdown != tc.wantTime || it.spawnAttempts != tc.wantAttempts {
+				t.Fatalf("countdown=%d attempts=%d, want %d and %d", it.spawnCountdown, it.spawnAttempts, tc.wantTime, tc.wantAttempts)
+			}
+			emitterActive := tc.wantActive[0] && tc.wantActive[1]
+			if (it.emit != nil) != emitterActive || (it.controller != nil) != emitterActive {
+				t.Fatalf("emitter callback or controller retained incorrectly, active=%t", emitterActive)
+			}
+			for i, p := range particles {
+				active := pfx.particleForHandle(p.handle) == p
+				drawableLinked := p.spriteDrawable.ParticleEffectHandle == p.handle
+				if active != tc.wantActive[i] || drawableLinked != tc.wantActive[i] {
+					t.Errorf("slot %d active=%t drawable linked=%t, want %t", i, active, drawableLinked, tc.wantActive[i])
 				}
 			}
 		})

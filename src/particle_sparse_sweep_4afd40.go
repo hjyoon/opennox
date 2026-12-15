@@ -44,7 +44,7 @@ func particleCallbacksMayMutate4AFD40(p *particleFx, drawPC, updatePC uintptr) b
 	if p.updateFunc != nil && reflect.ValueOf(p.updateFunc).Pointer() != updatePC {
 		return true
 	}
-	if p.flags&8 != 0 || p.drawFunc == nil {
+	if p.flags&particleDrawViaDrawable != 0 || p.drawFunc == nil {
 		return false
 	}
 	if reflect.ValueOf(p.drawFunc).Pointer() != drawPC || p.image != nil || p.rendPart != nil || p.spriteDrawable != nil && p.spriteViewport != nil {
@@ -87,12 +87,7 @@ func (pfx *partFXes) drawSparseParticles4AFD40(after unsafe.Pointer) {
 		if p == nil {
 			continue
 		}
-		if p.flags&8 == 0 && p.drawFunc != nil {
-			p.drawFunc(p)
-		}
-		if p.updateFunc != nil && !p.updateFunc(p) {
-			p.free()
-		}
+		p.drawAndUpdate_4AFD66()
 	}
 }
 
@@ -115,12 +110,7 @@ func (pfx *partFXes) drawNativeParticlesAfter4AFD40(after unsafe.Pointer) {
 	frontier := handles.FrontierPtr()
 	for handle := first; ; handle = unsafe.Add(handle, unsafe.Alignof(uintptr(0))) {
 		if p := pfx.byHandle[handle]; p != nil {
-			if p.flags&8 == 0 && p.drawFunc != nil {
-				p.drawFunc(p)
-			}
-			if p.updateFunc != nil && !p.updateFunc(p) {
-				p.free()
-			}
+			p.drawAndUpdate_4AFD66()
 			if current := handles.FrontierPtr(); current != frontier {
 				frontier, last = current, current
 			}

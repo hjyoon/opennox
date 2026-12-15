@@ -17,7 +17,8 @@ import (
 )
 
 const (
-	particlefxObjName = "Particle"
+	particlefxObjName       = "Particle"
+	particleDrawViaDrawable = 0x08 // PE32 0x0AFD82 tests the low byte at slot +0x38.
 )
 
 type partFXes struct {
@@ -88,6 +89,8 @@ func (p *particleFx) C() unsafe.Pointer {
 	return p.handle
 }
 
+// free clears an active slot and its emitter as in GAME.EXE 004AFA40
+// (PE32 0x0AFA40). Go releases the drawable link only if it still owns it.
 func (p *particleFx) free() {
 	if p == nil {
 		return
@@ -108,10 +111,10 @@ func (p *particleFx) free() {
 // GAME.EXE 004AFCF0 registers a slot and 004AFDC3 starts the emitter sweep.
 type particleEmitter struct {
 	emit           func(emitter *particleEmitter) bool // PE32 +0x00.
-	spawnCountdown int                                 // PE32 +0x04.
-	spawnInterval  int                                 // PE32 +0x08.
-	spawnAttempts  int                                 // PE32 +0x0C.
-	spawnLimit     int                                 // PE32 +0x10.
+	spawnCountdown int32                               // PE32 +0x04.
+	spawnInterval  int32                               // PE32 +0x08.
+	spawnAttempts  int32                               // PE32 +0x0C.
+	spawnLimit     int32                               // PE32 +0x10.
 	controller     *particleFx                         // PE32 +0x14.
 }
 
@@ -136,10 +139,9 @@ func (pfx *partFXes) registerParticleEmitter_4AFCF0(emit func(emitter *particleE
 			controller.emitter = it
 			*it = particleEmitter{
 				emit:           emit,
-				spawnCountdown: interval,
-				spawnInterval:  interval,
-				spawnAttempts:  0,
-				spawnLimit:     limit,
+				spawnCountdown: int32(interval),
+				spawnInterval:  int32(interval),
+				spawnLimit:     int32(limit),
 				controller:     controller,
 			}
 			return 1
@@ -167,16 +169,7 @@ func (pfx *partFXes) Draw() {
 			frontier := handles.FrontierPtr()
 			for handle := first; ; handle = unsafe.Add(handle, unsafe.Alignof(uintptr(0))) {
 				if p := pfx.byHandle[handle]; p != nil {
-					if p.flags&8 == 0 {
-						if p.drawFunc != nil {
-							p.drawFunc(p)
-						}
-					}
-					if p.updateFunc != nil {
-						if !p.updateFunc(p) {
-							p.free()
-						}
-					}
+					p.drawAndUpdate_4AFD66()
 					// 004AFDA3 reloads capacity after callbacks. New tail slots
 					// run now; reactivated slots behind the cursor run next frame.
 					if current := handles.FrontierPtr(); current != frontier {
@@ -193,22 +186,38 @@ func (pfx *partFXes) Draw() {
 			}
 		}
 	}
+	pfx.advanceParticleEmitters_4AFDC3()
+}
+
+// drawAndUpdate_4AFD66 dispatches in GAME.EXE order (PE32 0x0AFD66).
+// A draw callback may replace the current slot's update callback.
+func (p *particleFx) drawAndUpdate_4AFD66() {
+	if p.flags&particleDrawViaDrawable == 0 && p.drawFunc != nil {
+		p.drawFunc(p)
+	}
+	if p.updateFunc != nil && !p.updateFunc(p) {
+		p.free()
+	}
+}
+
+// advanceParticleEmitters_4AFDC3 runs after the particle sweep, even if there
+// are no active slots. GAME.EXE PE32 0x0AFDC3.
+func (pfx *partFXes) advanceParticleEmitters_4AFDC3() {
 	for i := range pfx.emitters {
 		it := &pfx.emitters[i]
-		if it.emit == nil {
+		if it.emit == nil || it.spawnCountdown != 1 {
 			continue
 		}
-		if it.spawnCountdown == 1 {
-			nextAttempt := it.spawnAttempts + 1
-			it.spawnAttempts = nextAttempt
-			if nextAttempt <= it.spawnLimit && it.emit(it) {
-				it.spawnCountdown = it.spawnInterval
-			} else {
-				it.emit = nil
-				it.controller.free()
-				it.controller = nil // TODO: check
-			}
+		// 004AFDE8 increments a DWORD and 004AFDEF compares it as signed.
+		it.spawnAttempts++
+		if it.spawnAttempts <= it.spawnLimit && it.emit(it) {
+			it.spawnCountdown = it.spawnInterval
+			continue
 		}
+		controller := it.controller
+		it.emit = nil
+		controller.free()
+		it.controller = nil
 	}
 }
 
@@ -446,7 +455,7 @@ func (p *particleFx) attachParticleDrawable_4AFE20(typ string) {
 		c.Objs.ScheduleDrawableExpiry_49B950(dr, p.ticksTotal)
 		c.Objs.LinkEvictableDrawable_45A110(dr)
 	}
-	p.flags |= 8
+	p.flags |= particleDrawViaDrawable
 }
 
 func drawParticleDrawable_4AFE80(_ *noxrender.Viewport, dr *client.Drawable) int {

@@ -7,45 +7,60 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func clientQuestSpriteType(offset uintptr, name string) uint32 {
-	slot := memmap.PtrUint32(0x5D4594, offset)
-	if *slot == 0 {
-		*slot = uint32(GetClient().Cli().Things.IndByID(name))
-	}
-	return *slot
-}
+const (
+	questGreenZapTypeOffset_6F989C   = 0x6F989C - 0x5D4594
+	questGreenSparkTypeOffset_6F98A0 = 0x6F98A0 - 0x5D4594
+	questFireBoomTypeOffset_6F98A4   = 0x6F98A4 - 0x5D4594
 
-func clientQuestGreenZap(data []byte) {
-	typeID := clientQuestSpriteType(1200904, "GreenZap")
+	questGreenZapDrawablePhase     = 0 // PE32 drawable +0x1B0, written at 00493DA8.
+	questGreenZapDrawableLifetime  = 1 // PE32 drawable +0x1B1, written at 00493DC8.
+	questGreenZapDrawableEndpoints = 5 // PE32 drawable +0x1B5, written at 00493DB1 and 00493DBC.
+)
+
+// clientQuestGreenZap_493D68 handles Quest subtype 16 at PE32 file offset 0x093D68.
+func clientQuestGreenZap_493D68(packet []byte) {
+	typeSlot := memmap.PtrUint32(0x5D4594, questGreenZapTypeOffset_6F989C)
+	if *typeSlot == 0 {
+		*typeSlot = uint32(GetClient().Cli().Things.IndByID("GreenZap"))
+	}
 	if !Nox_client_isConnected() {
 		return
 	}
-	x := binary.LittleEndian.Uint16(data[6:8])
-	y := binary.LittleEndian.Uint16(data[8:10])
+	typeID := *typeSlot // 00493D8C reloads the cached type after checking the connection.
+	x := binary.LittleEndian.Uint16(packet[6:8])
+	y := binary.LittleEndian.Uint16(packet[8:10])
 	drawable := GetClient().LoadAndLinkDrawable_45A360(int(typeID), image.Pt(int(x), int(y)))
 	if drawable == nil {
 		return
 	}
 	payload := drawableEffectBytes(drawable)
-	payload[0] = 0
-	duration := binary.LittleEndian.Uint16(data[10:12])
-	binary.LittleEndian.PutUint32(payload[1:5], uint32(duration))
-	copy(payload[5:13], data[2:10])
-	GetClient().Cli().Objs.ScheduleDrawableExpiry_49B950(drawable, int(duration))
+	payload[questGreenZapDrawablePhase] = 0
+	copy(payload[questGreenZapDrawableEndpoints:], packet[2:10])
+	lifetime := packet[10:12]
+	binary.LittleEndian.PutUint32(payload[questGreenZapDrawableLifetime:], uint32(binary.LittleEndian.Uint16(lifetime)))
+	GetClient().Cli().Objs.ScheduleDrawableExpiry_49B950(drawable, int(binary.LittleEndian.Uint16(lifetime)))
 }
 
-func clientQuestFireBurst(data []byte) {
-	if memmap.Uint32(0x5D4594, 1200908) == 0 {
-		*memmap.PtrUint32(0x5D4594, 1200908) = uint32(GetClient().Cli().Things.IndByID("GreenSpark"))
-		*memmap.PtrUint32(0x5D4594, 1200912) = uint32(GetClient().Cli().Things.IndByID("FireBoom"))
+func questFireBurstOrigin(packet []byte) image.Point {
+	x := int16(binary.LittleEndian.Uint16(packet[2:4]))
+	y := int16(binary.LittleEndian.Uint16(packet[4:6]))
+	return image.Pt(int(x), int(y))
+}
+
+// clientQuestFireBurst_493E8A handles Quest subtype 25 at PE32 file offset 0x093E8A.
+func clientQuestFireBurst_493E8A(packet []byte) {
+	sparkType := memmap.PtrInt32(0x5D4594, questGreenSparkTypeOffset_6F98A0)
+	boomType := memmap.PtrInt32(0x5D4594, questFireBoomTypeOffset_6F98A4)
+	if *sparkType == 0 {
+		*sparkType = int32(GetClient().Cli().Things.IndByID("GreenSpark"))
+		*boomType = int32(GetClient().Cli().Things.IndByID("FireBoom"))
 	}
-	x := int16(binary.LittleEndian.Uint16(data[2:4]))
-	y := int16(binary.LittleEndian.Uint16(data[4:6]))
-	pos := image.Pt(int(x), int(y))
-	if drawable := GetClient().LoadAndLinkDrawable_45A360(int(memmap.Int32(0x5D4594, 1200912)), pos); drawable != nil {
+	boomOrigin := questFireBurstOrigin(packet)
+	if drawable := GetClient().LoadAndLinkDrawable_45A360(int(*boomType), boomOrigin); drawable != nil {
 		GetClient().Cli().Objs.LinkEvictableDrawable_45A110(drawable)
 	}
 	if Nox_client_isConnected() {
-		spawnQuestBurstSparks(pos, memmap.Int32(0x5D4594, 1200908), data[6])
+		// 00493EE3 reads the coordinates again after creating and linking FireBoom.
+		spawnQuestBurstSparks(questFireBurstOrigin(packet), *sparkType, packet[6])
 	}
 }

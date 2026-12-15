@@ -1,0 +1,105 @@
+package legacy
+
+import (
+	"image"
+	"testing"
+
+	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/server"
+)
+
+type questVisualEffectsTestClient struct {
+	Client
+	game  *client.Client
+	spawn func(int, image.Point) *client.Drawable
+}
+
+func (c *questVisualEffectsTestClient) Cli() *client.Client { return c.game }
+
+func (c *questVisualEffectsTestClient) LoadAndLinkDrawable_45A360(typeID int, position image.Point) *client.Drawable {
+	return c.spawn(typeID, position)
+}
+
+func TestQuestGreenZap493D68ReadsTypeAfterConnectionCheck(t *testing.T) {
+	world := server.NewHigh(nil, nil, strman.New())
+	t.Cleanup(world.Close)
+	world.SetFrame(123)
+	game := client.NewClientHigh(nil, nil, world)
+	t.Cleanup(game.Close)
+	oldClient, oldConnected := GetClient, Nox_client_isConnected
+	typeSlot := memmap.PtrUint32(0x5D4594, 0x6F989C-0x5D4594)
+	oldType := *typeSlot
+	t.Cleanup(func() {
+		GetClient, Nox_client_isConnected = oldClient, oldConnected
+		*typeSlot = oldType
+	})
+	*typeSlot = 106
+	Nox_client_isConnected = func() bool {
+		*typeSlot = 108
+		return true
+	}
+	drawable := new(client.Drawable)
+	payload := drawableEffectBytes(drawable)
+	for i := range payload {
+		payload[i] = 0xAA
+	}
+	spawned := 0
+	receiver := &questVisualEffectsTestClient{game: game, spawn: func(typeID int, position image.Point) *client.Drawable {
+		spawned++
+		if typeID != 108 || position != image.Pt(0xF234, 0x8001) {
+			t.Errorf("GreenZap spawn = (%d, %v), want reloaded type and unsigned endpoint", typeID, position)
+		}
+		return drawable
+	}}
+	GetClient = func() Client { return receiver }
+	packet := []byte{0, 16, 0x34, 0x12, 0x87, 1, 0x34, 0xF2, 1, 0x80, 0xFF, 0xFF}
+	if got := clientQuestPacket(packet); got != len(packet) || spawned != 1 {
+		t.Fatalf("consumed %d bytes, spawned %d drawables", got, spawned)
+	}
+	wantPayload := [20]byte{0, 0xFF, 0xFF, 0, 0, 0x34, 0x12, 0x87, 1, 0x34, 0xF2, 1, 0x80, 0xAA, 0xAA, 0xAA, 0xAA, 0xAA, 0xAA, 0xAA}
+	if *payload != wantPayload || game.Objs.ExpiryHead_712940 != drawable || drawable.ExpiryFrame != 123+0xFFFF {
+		t.Errorf("GreenZap payload = %x, expiry = %d", payload[:], drawable.ExpiryFrame)
+	}
+}
+
+func TestQuestFireBurst493E8AReloadsOriginForSparks(t *testing.T) {
+	oldClient, oldConnected := GetClient, Nox_client_isConnected
+	sparkType := memmap.PtrUint32(0x5D4594, 0x6F98A0-0x5D4594)
+	boomType := memmap.PtrUint32(0x5D4594, 0x6F98A4-0x5D4594)
+	oldSpark, oldBoom := *sparkType, *boomType
+	t.Cleanup(func() {
+		GetClient, Nox_client_isConnected = oldClient, oldConnected
+		*sparkType, *boomType = oldSpark, oldBoom
+	})
+	*sparkType, *boomType = 105, 106
+	packet := []byte{0, 25, 0x0F, 0xFF, 0x01, 0x7D, 0}
+	boom := new(client.Drawable)
+	spawned := 0
+	Nox_client_isConnected = func() bool {
+		if spawned != 1 || !boom.Flags().Has(object.FlagTransient) {
+			t.Error("the boom must be linked before the connection check")
+		}
+		copy(packet[2:6], []byte{3, 0, 0xFA, 0xFF})
+		return true
+	}
+	receiver := &questVisualEffectsTestClient{game: new(client.Client), spawn: func(typeID int, position image.Point) *client.Drawable {
+		spawned++
+		if spawned == 1 {
+			if typeID != 106 || position != image.Pt(-241, 32001) {
+				t.Errorf("FireBoom spawn = (%d, %v)", typeID, position)
+			}
+			return boom
+		}
+		if typeID != 105 || position != image.Pt(3, -6) {
+			t.Errorf("GreenSpark spawn = (%d, %v), want the reloaded signed origin", typeID, position)
+		}
+		return nil
+	}}
+	GetClient = func() Client { return receiver }
+	if got := clientQuestPacket(packet); got != len(packet) || spawned != 11 {
+		t.Fatalf("consumed %d bytes, spawned %d drawables, want 7 and 11", got, spawned)
+	}
+}

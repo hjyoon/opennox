@@ -30,10 +30,10 @@ func clientQuestPacket(data []byte) int {
 		clientQuestAwardNotice(data)
 		return size
 	case 16:
-		clientQuestGreenZap(data)
+		clientQuestGreenZap_493D68(data)
 		return size
 	case 25:
-		clientQuestFireBurst(data)
+		clientQuestFireBurst_493E8A(data)
 		return size
 	}
 	connected := Nox_client_isConnected()

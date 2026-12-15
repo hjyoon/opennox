@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/opennox/libs/script"
 	"github.com/opennox/noxscript/ns/asm"
 )
 
@@ -261,44 +262,106 @@ func TestScriptCallbackRaw502490DrainsFirstDeferredCallback(t *testing.T) {
 	s.vm.funcs = []ScriptFunc{
 		scriptCallbackFunc502490(
 			"outer",
-			0,
+			1,
+			uint32(asm.OpPushInt), 17,
 			uint32(asm.OpCallBuiltin), uint32(asm.BuiltinWall),
-			uint32(asm.OpReturn0),
+			uint32(asm.OpReturn),
 		),
 		scriptCallbackFunc502490(
 			"deferred",
-			0,
+			1,
 			uint32(asm.OpCallBuiltin), uint32(asm.BuiltinWall),
-			uint32(asm.OpReturn0),
+			uint32(asm.OpPushInt), 42,
+			uint32(asm.OpReturn),
 		),
 	}
 	outerCaller := new(Object)
 	deferredCaller := new(Object)
+	deferredTrigger := new(Object)
+	outer := ScriptCallback{Func: 0}
+	deferred := ScriptCallback{Func: 1}
+	out := uint32(0x89abcdef)
 	var events []string
 	s.CallBuiltinNative = func(asm.Builtin) error {
 		switch s.Caller() {
 		case outerCaller:
 			events = append(events, "outer")
+			s.NewString("temporary")
+			if got := s.RunScriptCallback_502490(&deferred, deferredCaller, deferredTrigger, &out); got != &out || out != 0 {
+				t.Fatalf("admitting a deferred script returned %p and %d, want %p and zero", got, out, &out)
+			}
 		case deferredCaller:
 			events = append(events, "deferred")
+			if s.Trigger() != deferredTrigger || s.OperandStackDepth() != 0 || len(s.vm.scriptStringTable_97BB40) != 0 {
+				t.Fatal("deferred script did not receive its own trigger and cleared VM state")
+			}
 		default:
 			t.Fatalf("unexpected caller %p", s.Caller())
 		}
 		return nil
 	}
-	outer := ScriptCallback{Func: 0}
-	deferred := ScriptCallback{Func: 1}
-	s.queueScriptCallback_5025A0(&deferred, deferredCaller, nil)
-	out := uint32(0x89abcdef)
-
-	s.RunScriptCallback_502490(&outer, outerCaller, nil, &out)
+	if got := s.RunScriptCallback_502490(&outer, outerCaller, nil, &out); got != &out {
+		t.Fatalf("result = %p, want shared result word %p", got, &out)
+	}
 	if want := []string{"outer", "deferred"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}
 	if len(s.vm.callbacks) != 0 {
 		t.Fatalf("callback queue length = %d, want zero", len(s.vm.callbacks))
 	}
-	if out != 0 {
-		t.Fatalf("output = %#08x, want zero", out)
+	if out != 42 {
+		t.Fatalf("output = %d, want deferred callback's 42", out)
+	}
+}
+
+func TestScriptCallbackRaw502490DisabledHeadStopsDrain(t *testing.T) {
+	s := new(NoxScriptVM)
+	s.Init(nil)
+	s.vm.funcs = []ScriptFunc{
+		scriptCallbackFunc502490("outer", 1, uint32(asm.OpPushInt), 17, uint32(asm.OpReturn)),
+	}
+	outer := ScriptCallback{Func: 0}
+	oneShot := ScriptCallback{Flags: scriptCallbackOneShot, Func: 0}
+	next := ScriptCallback{Func: 0}
+	out := uint32(0)
+
+	s.PushU32(1)
+	s.RunScriptCallback_502490(&oneShot, nil, nil, &out)
+	s.RunScriptCallback_502490(&next, nil, nil, &out)
+	s.PopU32()
+	got := s.RunScriptCallback_502490(&outer, nil, nil, &out)
+
+	if got != &out || out != 0 {
+		t.Fatalf("result = %p with value %d, want %p with zero", got, out, &out)
+	}
+	if len(s.vm.callbacks) != 2 || s.vm.callbacks[0].Block != &oneShot || s.vm.callbacks[1].Block != &next {
+		t.Fatal("the disabled one-shot head must leave both entries queued")
+	}
+}
+
+func TestScriptEventUsesLiveTableAfterHandler_4F9012(t *testing.T) {
+	s := new(NoxScriptVM)
+	s.Init(nil)
+	handler := []uint32{uint32(asm.OpCallBuiltin), uint32(asm.BuiltinWall), uint32(asm.OpReturn0)}
+	s.vm.funcs = []ScriptFunc{
+		scriptCallbackFunc502490("PlayerDeath initial", 0, handler...),
+		scriptCallbackFunc502490("OtherEvent", 0, handler...),
+	}
+	var calls int
+	s.CallBuiltinNative = func(asm.Builtin) error {
+		calls++
+		if calls == 1 {
+			s.vm.funcs = []ScriptFunc{
+				scriptCallbackFunc502490("OtherEvent", 0, handler...),
+				scriptCallbackFunc502490("PlayerDeath replacement", 0, handler...),
+				scriptCallbackFunc502490("PlayerDeath appended", 0, handler...),
+			}
+		}
+		return nil
+	}
+
+	s.OnEvent(script.EventPlayerDeath)
+	if calls != 3 {
+		t.Fatalf("PlayerDeath calls = %d, want initial, replacement and appended handlers", calls)
 	}
 }

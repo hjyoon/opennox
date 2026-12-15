@@ -18,7 +18,6 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
-	"github.com/opennox/opennox/v1/internal/noxscriptqueue"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
@@ -60,17 +59,7 @@ type nsCallback struct {
 	Fnc  func() error
 }
 
-// GAME.EXE 005025A0 queues three PE32 pointers in records of 12 bytes.
-type noxScriptCallback struct {
-	Block   *ScriptCallback // PE32 +0x00, first entry at 0075AC00.
-	Caller  *Object         // PE32 +0x04, first entry at 0075AC04.
-	Trigger *Object         // PE32 +0x08, first entry at 0075AC08.
-}
-
 const (
-	noxScriptCallbackQueueCap     = noxscriptqueue.Capacity
-	scriptCallbackDisabled        = 0x1 // GAME.EXE 005024A0 skips a disabled callback.
-	scriptCallbackOneShot         = 0x2 // GAME.EXE 005024B4 disables the callback before running it.
 	scriptOperandWordLimit_507235 = 1024
 	scriptStringSlotLimit_512E45  = 1024
 )
@@ -467,39 +456,6 @@ func (s *NoxScriptVM) PopWpGroupNS() ns4.WaypointGroupObj {
 	return nsWpGroup{server: s.s, group: group}
 }
 
-func (s *NoxScriptVM) queueScriptCallback_5025A0(callback *ScriptCallback, caller, trigger *Object) {
-	s.vm.callbacks = noxscriptqueue.Append(s.vm.callbacks, noxScriptCallback{
-		Block: callback, Caller: caller, Trigger: trigger,
-	})
-}
-
-// resetCallbackStrings_502513 releases the temporary suffix before queued
-// callbacks run. GAME.EXE PE32 file offset 0x102513.
-func (s *NoxScriptVM) resetCallbackStrings_502513() {
-	firstTemporarySlot := min(s.vm.loadedStringCount_75AE1C, len(s.vm.scriptStringTable_97BB40))
-	clear(s.vm.scriptStringTable_97BB40[firstTemporarySlot:])
-	s.vm.scriptStringTable_97BB40 = s.vm.scriptStringTable_97BB40[:firstTemporarySlot]
-}
-
-func (s *NoxScriptVM) removeScriptCallback_5025E0(callback *ScriptCallback, caller, trigger *Object) {
-	s.vm.callbacks = noxscriptqueue.Remove(s.vm.callbacks, noxScriptCallback{
-		Block: callback, Caller: caller, Trigger: trigger,
-	})
-}
-
-func (s *NoxScriptVM) OnEvent(event script.EventType) {
-	scripts := s.Funcs()
-	for i := range scripts {
-		sc := &scripts[i]
-		name := sc.Name()
-		if strings.HasPrefix(name, string(event)) {
-			if err := s.CallByIndex(i, nil, nil); err != nil {
-				ScriptLog.Println(err)
-			}
-		}
-	}
-}
-
 // RunFirst initializes the four reserved global words and optionally runs
 // the global initializer. GAME.EXE 00507290, PE32 file offset 0x107290.
 func (s *NoxScriptVM) RunFirst(restoringSoloMap bool) {
@@ -519,52 +475,6 @@ func (s *NoxScriptVM) RunFirst(restoringSoloMap bool) {
 			ScriptLog.Println(err)
 		}
 	}
-}
-
-// RunScriptCallback_502490 executes or queues one NoxScript callback.
-// The original DWORD result lives at 0075ABF8.
-func (s *NoxScriptVM) RunScriptCallback_502490(callback *ScriptCallback, caller, trigger *Object, resultWord *uint32) *uint32 {
-	*resultWord = 0
-	flags := callback.Flags
-	if flags&scriptCallbackDisabled != 0 {
-		return nil
-	}
-	functionIndex := int(callback.Func)
-	if cb, ok := s.virtual.funcs[functionIndex]; ok && cb.Fnc != nil {
-		s.vm.caller = caller
-		s.vm.trigger = trigger
-		if err := cb.Fnc(); err != nil {
-			ScriptLog.Printf("ScriptCallback: %s: %v", cb.Name, err)
-		}
-		*resultWord = 0
-		return resultWord
-	}
-	if functionIndex == -1 {
-		return nil
-	}
-	if flags&scriptCallbackOneShot != 0 {
-		callback.Flags |= scriptCallbackDisabled
-	}
-	if s.OperandStackDepth() != 0 {
-		s.queueScriptCallback_5025A0(callback, caller, trigger)
-		return resultWord
-	}
-	if err := s.CallByIndex(functionIndex, caller, trigger); err != nil {
-		ScriptLog.Println(err)
-	} else {
-		functions := s.Funcs()
-		functionIndex = int(callback.Func)
-		if functionIndex >= 0 && functionIndex < len(functions) && functions[functionIndex].Return != 0 {
-			*resultWord = s.PopU32()
-		}
-	}
-	s.resetCallbackOperands_502520()
-	s.resetCallbackStrings_502513()
-	s.removeScriptCallback_5025E0(callback, caller, trigger)
-	if len(s.vm.callbacks) > 0 {
-		s.RunScriptCallback_502490(s.vm.callbacks[0].Block, s.vm.callbacks[0].Caller, s.vm.callbacks[0].Trigger, resultWord)
-	}
-	return resultWord
 }
 
 func (s *NoxScriptVM) ObjectScriptCallbackName_508CB0(obj *Object, event int) (string, bool) {

@@ -15,7 +15,11 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const monsterXferVersion528DB0 = 64
+const (
+	monsterXferVersion528DB0          = 64
+	shopItemRewardNameVersion52A840   = 47
+	shopItemLegacyPrefixRemoved52A840 = 50
+)
 
 func monsterParseSpellID528DB0(name string) (spell.ID, error) {
 	id := spell.ParseID(name)
@@ -684,7 +688,8 @@ func monsterXferShop528DB0(cf *cryptfile.CryptFile, obj *server.Object, version 
 
 func monsterXferShopItem528DB0(cf *cryptfile.CryptFile, srv *server.Server, item *server.ShopkeeperItemDefinition, version int) error {
 	var err error
-	if version < 50 {
+	if version < shopItemLegacyPrefixRemoved52A840 {
+		// GAME.EXE 0052A85C consumes the legacy word without storing it in the item.
 		if _, err = monsterRWU32(cf, 0); err != nil {
 			return err
 		}
@@ -712,49 +717,9 @@ func monsterXferShopItem528DB0(cf *cryptfile.CryptFile, srv *server.Server, item
 		}
 		item.TypeInd = uint32(typ.Ind())
 	}
-	if version >= 47 {
-		paramName := ""
-		paramPresent := true
-		if !cf.ReadOnly() {
-			paramName, err = monsterShopParamName528DB0(typ, item.Param, func(index uint32) (string, bool) {
-				paramType := srv.Types.ByInd(int(index))
-				if paramType == nil {
-					return "", false
-				}
-				return paramType.ID(), true
-			})
-			if err != nil {
-				return fmt.Errorf("shop parameter: %w", err)
-			}
-			if item.Param == 0 {
-				// A missing field-guide type is a NULL name pointer, but the
-				// spell/ability tables have named invalid sentinels at zero.
-				switch typ.XferFunc() {
-				case Get_nox_xxx_XFerFieldGuide_4F6390():
-					paramPresent = false
-				case Get_nox_xxx_XFerAbilityReward_4F6240():
-					paramName = server.AbilityInvalid.String()
-				default:
-					paramName = spell.SPELL_INVALID.String()
-				}
-			}
-		}
-		paramName, err = monsterRWOptionalString8(cf, paramName, paramPresent)
-		if err != nil {
+	if version >= shopItemRewardNameVersion52A840 {
+		if err := transferMonsterShopReward_52A8C1(cf, srv, item, typ); err != nil {
 			return err
-		}
-		if cf.ReadOnly() {
-			id, e := monsterParseShopParam528DB0(typ, paramName, func(name string) (uint32, bool) {
-				paramType := srv.Types.ByID(name)
-				if paramType == nil {
-					return 0, false
-				}
-				return uint32(paramType.Ind()), true
-			})
-			if e != nil {
-				return fmt.Errorf("shop parameter for %q: %w", typeName, e)
-			}
-			item.Param = id
 		}
 	}
 	for i := range item.ModifierSlots {
@@ -780,6 +745,57 @@ func monsterXferShopItem528DB0(cf *cryptfile.CryptFile, srv *server.Server, item
 		}
 	}
 	return nil
+}
+
+// transferMonsterShopReward_52A8C1 handles the reward before the four modifier
+// slots. GAME.EXE 0052A8F1–0052A8F7 (PE32 0x12A8F1–0x12A8F7) skips the
+// live reward field when the serialized name has zero length. The writer at
+// 0052A637 (PE32 0x12A637) emits a name from the item's transfer kind.
+func transferMonsterShopReward_52A8C1(cf *cryptfile.CryptFile, srv *server.Server, item *server.ShopkeeperItemDefinition, itemType *server.ObjectType) error {
+	if cf.ReadOnly() {
+		rewardName, err := monsterRWString8(cf, "")
+		if err != nil || rewardName == "" {
+			return err
+		}
+		rewardID, err := monsterParseShopParam528DB0(itemType, rewardName, func(name string) (uint32, bool) {
+			rewardType := srv.Types.ByID(name)
+			if rewardType == nil {
+				return 0, false
+			}
+			return uint32(rewardType.Ind()), true
+		})
+		if err != nil {
+			return fmt.Errorf("shop parameter for %q: %w", itemType.ID(), err)
+		}
+		item.Param = rewardID
+		return nil
+	}
+
+	rewardName, err := monsterShopParamName528DB0(itemType, item.Param, func(index uint32) (string, bool) {
+		rewardType := srv.Types.ByInd(int(index))
+		if rewardType == nil {
+			return "", false
+		}
+		return rewardType.ID(), true
+	})
+	if err != nil {
+		return fmt.Errorf("shop parameter: %w", err)
+	}
+	rewardPresent := true
+	if item.Param == 0 {
+		// A missing Field Guide type writes only the length byte.
+		// Spell and ability tables supply a named zero sentinel.
+		switch itemType.XferFunc() {
+		case Get_nox_xxx_XFerFieldGuide_4F6390():
+			rewardPresent = false
+		case Get_nox_xxx_XFerAbilityReward_4F6240():
+			rewardName = server.AbilityInvalid.String()
+		default:
+			rewardName = spell.SPELL_INVALID.String()
+		}
+	}
+	_, err = monsterRWOptionalString8(cf, rewardName, rewardPresent)
+	return err
 }
 
 func monsterXferVoice528DB0(cf *cryptfile.CryptFile, ud *server.MonsterUpdateData) error {

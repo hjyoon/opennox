@@ -15,6 +15,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/datapath"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/things"
 	crypt "github.com/opennox/noxcrypt"
@@ -303,6 +304,65 @@ func TestMonsterShopChecksum237(t *testing.T) {
 				})
 			}
 		}
+	}
+}
+
+func TestMonsterShopItemPreservesRewardWhenNameIsEmpty52A840(t *testing.T) {
+	srv := server.New(nil, nil, strman.New())
+	t.Cleanup(srv.Close)
+	srv.FreeObjectTypes()
+	t.Cleanup(srv.FreeObjectTypes)
+	if err := srv.Types.ReadObjectType(&things.Thing{Name: "Sword"}); err != nil {
+		t.Fatal(err)
+	}
+	const priorReward = 0x123
+	typeIndex := uint32(srv.Types.IndByID("Sword"))
+	cases := []struct {
+		version    int
+		rewardName string
+		wantReward uint32
+	}{
+		{46, "", priorReward},
+		{47, "", priorReward},
+		{49, "", priorReward},
+		{50, "", priorReward},
+		{50, "SPELL_MAGIC_MISSILE", uint32(spell.SPELL_MAGIC_MISSILE)},
+		{50, "SPELL_INVALID", 0},
+	}
+	for _, tc := range cases {
+		t.Run(fmt.Sprintf("version=%d/name=%q", tc.version, tc.rewardName), func(t *testing.T) {
+			var plain []byte
+			if tc.version < 50 {
+				plain = append(plain, 0x78, 0x56, 0x34, 0x12)
+			}
+			plain = append(plain, 3, 5)
+			plain = append(plain, "Sword"...)
+			if tc.version >= 47 {
+				plain = append(plain, byte(len(tc.rewardName)))
+				plain = append(plain, tc.rewardName...)
+			}
+			plain = append(plain, 0, 0, 0, 0, 0x5a)
+			path := filepath.Join(t.TempDir(), "shop-item.bin")
+			if err := os.WriteFile(path, cryptFileWire236(t, plain, crypt.MapKey, false), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			cf, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, crypt.MapKey)
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() { _ = cf.Close() })
+			item := server.ShopkeeperItemDefinition{Param: priorReward, ModifierSlots: [4]uint32{1, 2, 3, 4}}
+			if err := monsterXferShopItem528DB0(cf, srv, &item, tc.version); err != nil {
+				t.Fatal(err)
+			}
+			want := server.ShopkeeperItemDefinition{TypeInd: typeIndex, Count: 3, Param: tc.wantReward}
+			if item != want {
+				t.Fatalf("loaded item = %+v, want %+v", item, want)
+			}
+			if got, err := cf.ReadU8(); err != nil || got != 0x5a {
+				t.Fatalf("sentinel = %x, %v, want 5a", got, err)
+			}
+		})
 	}
 }
 

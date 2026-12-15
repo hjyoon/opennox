@@ -31,7 +31,7 @@ func defaultObjectsVelocityRuntime5118A0() server.ObjectsVelocityRuntime5118A0 {
 		},
 		Tile: tileFromPointNative411160,
 		Collision: func(o *server.Object, kind uintptr, normal *types.Pointf) {
-			addGame5Collision(o, kind, normal)
+			addCollisionRecord_548630(o, nil, collisionContactKind(kind), normal)
 		},
 		Sync:   (*server.Object).NeedSync,
 		Coords: func(o *server.Object) { o.UpdateColliderAtCurrentPosition_4E7290() },

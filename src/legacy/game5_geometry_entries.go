@@ -13,17 +13,13 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func game5WallCollision(obj *server.Object, normal types.Pointf) {
-	Nox_xxx_collSysAddCollision_548630(obj, 0, normal)
-}
-
 //export sub_550580
 func sub_550580(grid *C.int2, raw *nox_object_t) C.int {
-	return C.int(bool2int(GetServer().S().BoxWallAt550580(image.Pt(int(grid.field_0), int(grid.field_4)), asObjectS(raw), collisionSpringNative5488B0, game5WallCollision)))
+	return C.int(bool2int(GetServer().S().BoxWallAt550580(image.Pt(int(grid.field_0), int(grid.field_4)), asObjectS(raw), collisionSpringNative5488B0, addWallCollision)))
 }
 
 func game5BoxWallSegment(first bool, raw *nox_object_t, current, previous *C.float2, bounds *C.float4, line *C.float2, length C.float) C.int {
-	return C.int(bool2int(server.BoxWallSegment550760(first, asObjectS(raw), (*types.Pointf)(unsafe.Pointer(current)), (*types.Pointf)(unsafe.Pointer(previous)), (*[4]float32)(unsafe.Pointer(bounds)), *(*types.Pointf)(unsafe.Pointer(line)), float32(length), collisionSpringNative5488B0, game5WallCollision)))
+	return C.int(bool2int(server.BoxWallSegment550760(first, asObjectS(raw), (*types.Pointf)(unsafe.Pointer(current)), (*types.Pointf)(unsafe.Pointer(previous)), (*[4]float32)(unsafe.Pointer(bounds)), *(*types.Pointf)(unsafe.Pointer(line)), float32(length), collisionSpringNative5488B0, addWallCollision)))
 }
 
 //export sub_550760

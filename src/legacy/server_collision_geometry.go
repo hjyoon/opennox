@@ -11,11 +11,11 @@ import (
 )
 
 func addPairCollision(first, second *server.Object, normal types.Pointf) {
-	Nox_xxx_collSysAddCollision_548630(first, uintptr(second.CObj()), normal)
+	addCollisionRecord_548630(first, second, collisionWallContact, &normal)
 }
 
 func addWallCollision(first *server.Object, impulse types.Pointf) {
-	Nox_xxx_collSysAddCollision_548630(first, 0, impulse)
+	addCollisionRecord_548630(first, nil, collisionWallContact, &impulse)
 }
 
 func collideBoxWithWall(obj *server.Object) {
@@ -76,10 +76,8 @@ func circleCollisionRuntimeNative550D00() server.CircleCollisionRuntime550D00 {
 		Trace: func(first, second types.Pointf) bool {
 			return GetServer().S().MapTraceRay(first, second, 0)
 		},
-		AddCollision: func(first, second *server.Object, normal types.Pointf) {
-			Nox_xxx_collSysAddCollision_548630(first, uintptr(second.CObj()), normal)
-		},
-		Wake: QueueObjectCollision_537610,
+		AddCollision: addPairCollision,
+		Wake:         QueueObjectCollision_537610,
 	}
 }
 
@@ -136,7 +134,7 @@ func circleWallRuntimeNative54FEF0() server.CircleWallRuntime54FEF0 {
 		WallType:     func(pos image.Point, flags byte) int8 { return GetServer().S().WallDirectionAt_57B500(pos, flags) },
 		WallObject:   func(pos image.Point) *server.Wall { return GetServer().S().Walls.GetWallAtGrid(pos) },
 		IsGameBall:   isGameBall550480,
-		AddCollision: func(obj *server.Object, normal types.Pointf) { Nox_xxx_collSysAddCollision_548630(obj, 0, normal) },
+		AddCollision: addWallCollision,
 		OpenSecret:   touchSecretWall548100,
 	}
 }

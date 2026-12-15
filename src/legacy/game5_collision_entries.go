@@ -16,7 +16,7 @@ import (
 
 //export nox_xxx_collSysAddCollision_548630
 func nox_xxx_collSysAddCollision_548630(raw *nox_object_t, word C.uintptr_t, normal *C.float2) {
-	addGame5Collision(asObjectS(raw), uintptr(word), (*types.Pointf)(unsafe.Pointer(normal)))
+	addCollisionFromABI_548630(asObjectS(raw), uintptr(word), (*types.Pointf)(unsafe.Pointer(normal)))
 }
 
 //export nox_xxx_allocHitArray_5486D0

@@ -16,7 +16,8 @@ const (
 	serverSessionLatchOffset_74E670    = 1548508 // GAME.EXE 0x4D1660 clears this word at session initialization.
 	questDefaultItemFlagsOffset_748314 = 1523072 // GAME.EXE 0x4CFDF4 stores the default item flags.
 	crownTypeIndexOffset_748318        = 0x748318 - 0x5D4594
-	ScavengerTreasureGoalOffset_74E684 = 1548528 // GAME.EXE 0x4D1600 reads the configured treasure goal.
+	ScavengerTreasureGoalOffset_74E684 = 1548528             // GAME.EXE 0x4D1600 reads the configured treasure goal.
+	collisionBucketsOffset_83462C      = 0x83462C - 0x5D4594 // GAME.EXE 005486D0 initializes the PE32 collision buckets.
 )
 const DeadWord = 0xacacacac
 
@@ -179,96 +180,107 @@ func removeItemRespawnRecordNative_4EC6A0(worldObject *server.Object) {
 }
 
 func Nox_xxx_collSysAddCollision_548630(first *server.Object, word uintptr, normal types.Pointf) {
-	addGame5Collision(first, word, &normal)
+	addCollisionFromABI_548630(first, word, &normal)
 }
 
-func addGame5Collision(first *server.Object, word uintptr, normal *types.Pointf) {
-	second := game5CollisionPeer(word)
+type collisionContactKind uint32
+
+const (
+	collisionWallContact collisionContactKind = 0 // GAME.EXE 0054875D allows a nil peer through the first callback.
+	collisionLavaContact collisionContactKind = 6 // GAME.EXE 0054878A dispatches the lava hit.
+)
+
+func addCollisionFromABI_548630(first *server.Object, word uintptr, normal *types.Pointf) {
+	if word <= uintptr(collisionLavaContact) {
+		addCollisionRecord_548630(first, nil, collisionContactKind(word), normal)
+		return
+	}
+	peer := (*server.Object)(alloc.PointerFromNativeWord(word))
+	addCollisionRecord_548630(first, peer, collisionWallContact, normal)
+}
+
+// addCollisionRecord_548630 preserves the unordered pair check and prepends to
+// both lists. GAME.EXE 00548630 (PE32 0x148630).
+func addCollisionRecord_548630(first, peer *server.Object, kind collisionContactKind, normal *types.Pointf) {
 	hash := first.NetCode
-	if second != nil {
-		hash += second.NetCode
+	if peer != nil {
+		hash += peer.NetCode
 	}
 	bucket := hash % 256
-	for it := game5Collisions.buckets[bucket]; it != nil; it = it.bucketNext {
-		if it.first == first && it.second == word || uintptr(unsafe.Pointer(it.first)) == word && it.second == uintptr(unsafe.Pointer(first)) {
+	for record := game5Collisions.buckets[bucket]; record != nil; record = record.bucketNext {
+		if record.first == first && record.peer == peer && record.kind == kind ||
+			peer != nil && record.first == peer && record.peer == first {
 			return
 		}
 	}
-	hit := (*game5CollisionHit)(alloc.AsClass(game5Collisions.allocator).NewObject())
+	hit := (*collisionRecord)(alloc.AsClass(game5Collisions.allocator).NewObject())
 	if hit == nil {
 		return
 	}
-	hit.first, hit.second = first, word
-	hit.normal, hit.bucket = *normal, bucket
+	hit.first, hit.peer, hit.kind = first, peer, kind
+	hit.normal = *normal
 	hit.bucketNext, hit.allNext = game5Collisions.buckets[bucket], game5Collisions.head
 	if game5Collisions.owners == nil {
-		game5Collisions.owners = make(map[*game5CollisionHit][2]*server.Object)
+		game5Collisions.owners = make(map[*collisionRecord][2]*server.Object)
 	}
-	game5Collisions.owners[hit] = [2]*server.Object{first, second}
+	game5Collisions.owners[hit] = [2]*server.Object{first, peer}
 	game5Collisions.buckets[bucket], game5Collisions.head = hit, hit
 }
 
 func Nox_xxx_allocHitArray_5486D0() {
 	if game5Collisions.allocator == nil {
-		game5Collisions.allocator = alloc.NewClass("Hit", unsafe.Sizeof(game5CollisionHit{}), 1024).UPtr()
+		game5Collisions.allocator = alloc.NewClass("Hit", unsafe.Sizeof(collisionRecord{}), 1024).UPtr()
 	}
-	game5Collisions.buckets = [256]*game5CollisionHit{}
+	game5Collisions.buckets = [256]*collisionRecord{}
 	game5Collisions.head = nil
 	clear(game5Collisions.owners)
 	alloc.AsClass(game5Collisions.allocator).FreeAllObjects()
-	clear(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, 2490520)), 0x400))
+	clear(unsafe.Slice((*byte)(memmap.PtrOff(0x5D4594, collisionBucketsOffset_83462C)), 0x400))
 	legacyWords.collisionRecordHeadPE32_834A2C = 0
 }
 
 func Nox_xxx_collide_548740() {
 	for hit := game5Collisions.head; hit != nil; hit = hit.allNext {
-		first, second := hit.first, game5CollisionPeer(hit.second)
-		if hit.second > 6 || hit.second == 0 {
-			server.CallObjectCollide(first.Collide, first, second, unsafe.Pointer(&hit.normal))
-			if second != nil {
-				Nox_xxx_collide_4FDF90(first, second)
+		if hit.peer != nil || hit.kind == collisionWallContact {
+			server.CallObjectCollide(hit.first.Collide, hit.first, hit.peer, unsafe.Pointer(&hit.normal))
+			// GAME.EXE 00548770 and 0054877B read the pair after the callback.
+			if hit.peer != nil {
+				Nox_xxx_collide_4FDF90(hit.first, hit.peer)
 			}
 		}
-		if hit.second == 6 {
-			if first.Damage != nil {
-				first.CallDamage(nil, nil, 2, object.DamageType(12))
+		if hit.peer == nil && hit.kind == collisionLavaContact {
+			if hit.first.Damage != nil {
+				hit.first.CallDamage(nil, nil, 2, object.DamageLava)
 			}
-			QueueObjectCollision_537610(first)
-		} else if second != nil {
+			QueueObjectCollision_537610(hit.first)
+		} else if hit.peer != nil {
 			reverse := types.Ptf(-hit.normal.X, -hit.normal.Y)
-			server.CallObjectCollide(second.Collide, second, first, unsafe.Pointer(&reverse))
-			Nox_xxx_collide_4FDF90(second, first)
-			if first.Flags()&8 != 0 {
-				QueueObjectCollision_537610(second)
-			} else if second.Flags()&8 != 0 {
-				QueueObjectCollision_537610(first)
+			server.CallObjectCollide(hit.peer.Collide, hit.peer, hit.first, unsafe.Pointer(&reverse))
+			// 005487D8 reloads the pair for enchantment; 005487E5 and
+			// 005487F6 reload it for the wake checks after enchantment.
+			Nox_xxx_collide_4FDF90(hit.peer, hit.first)
+			if hit.first.Flags().Has(object.FlagAllowOverlap) {
+				QueueObjectCollision_537610(hit.peer)
+			} else if hit.peer.Flags().Has(object.FlagAllowOverlap) {
+				QueueObjectCollision_537610(hit.first)
 			}
 		}
 	}
 }
 
-// Only the second word has the historical mixed domain: 0..6 are collision
-// tokens and larger values are native object addresses. No pointer is narrowed.
-type game5CollisionHit struct {
-	bucketNext, allNext *game5CollisionHit
+type collisionRecord struct {
+	bucketNext, allNext *collisionRecord
 	first               *server.Object
-	second              uintptr
+	peer                *server.Object // Object arm of the original PE32 record word at +0x0C.
 	normal              types.Pointf
-	bucket              uint32
+	kind                collisionContactKind // Contact kind when the peer is nil.
 }
 
 var game5Collisions struct {
 	allocator unsafe.Pointer
-	buckets   [256]*game5CollisionHit
-	head      *game5CollisionHit
-	owners    map[*game5CollisionHit][2]*server.Object
-}
-
-func game5CollisionPeer(word uintptr) *server.Object {
-	if word <= 6 {
-		return nil
-	}
-	return (*server.Object)(alloc.PointerFromNativeWord(word))
+	buckets   [256]*collisionRecord
+	head      *collisionRecord
+	owners    map[*collisionRecord][2]*server.Object // Keep the pair live while the records are in foreign memory.
 }
 
 // RemoveMapCrowns_4CFC30 queues crown deletion in GAME.EXE (PE32 offset 0xCFC30).

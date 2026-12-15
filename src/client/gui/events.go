@@ -234,9 +234,9 @@ type WindowDestroy struct {
 }
 
 func (WindowDestroy) EventCode() int { return 2 }
-func (ev WindowDestroy) EventArgsC() (uintptr, uintptr) {
-	return uintptr(unsafe.Pointer(ev.Targ.C())), 0
-}
+
+// GAME.EXE 0046C272 supplies two zero argument words. The window is the receiver.
+func (WindowDestroy) EventArgsC() (uintptr, uintptr) { return 0, 0 }
 
 var _ WindowEvent = &WindowMouseState{}
 

@@ -284,15 +284,17 @@ func (g *GUI) ChildByID(id uint) *Window {
 	return g.last.ChildByID(id)
 }
 
+// Focus sends the loss notification before offering focus to the window and
+// its parents. GAME.EXE 0046B500, PE32 file offset 0x06B500.
 func (g *GUI) Focus(win *Window) {
 	if g == nil {
 		return
 	}
-	if win != nil && win.GetFlags().Has(0x400) {
+	if win != nil && win.GetFlags().Has(StatusNoFocus) {
 		return
 	}
 	if g.focused != nil && g.focused != win {
-		g.focused.DispatchWindowMessage(WindowFocus(false))
+		g.focused.notifyFocusLost_46B525()
 	}
 	g.focused = win
 	for cur := win; cur != nil; cur = cur.Parent() {
@@ -333,15 +335,17 @@ func (g *GUI) remove(win *Window) {
 	}
 }
 
-func (g *GUI) capture(win *Window) bool {
-	if g.captured != nil || win == nil {
-		return false
+// CaptureWindow_46ADC0 matches the original capture slot operation, including
+// the successful empty request when there is no capture. PE32 offset 0x06ADC0.
+func (g *GUI) CaptureWindow_46ADC0(win *Window) int32 {
+	if g.captured != nil {
+		return -4
 	}
 	g.captured = win
-	return true
+	return 0
 }
 
-func (g *GUI) uncapture(win *Window) {
+func (g *GUI) clearCapture_46ADE0(win *Window) {
 	if g.captured == win {
 		g.captured = nil
 	}
@@ -412,29 +416,13 @@ func (g *GUI) FreeDestroyed() {
 	g.free = nil
 	for win != nil {
 		prev := win.Prev()
-		win.prev = nil
-		if g.captured == win {
-			g.captured = nil
-		}
-		if g.focused == win {
-			g.Focus(nil)
-		}
-		if g.stack != nil && win == g.stack.Win {
-			g.stackPop(g.stack.Win)
-		}
-		if g.HoveredWindow == win {
-			g.HoveredWindow = nil
-		}
-		if g.LeftButtonWindow == win {
-			g.LeftButtonWindow = nil
-		}
-		win.DispatchWindowMessage(WindowDestroy{})
-		destroyAll = win.runCleanups() || destroyAll
+		g.clearWindowInput_46C508(win)
+		destroyAll = win.finishWindowDestroy_46C272() || destroyAll
 		setExt(win, nil)
 		g.alloc.FreeObjectFirst(win)
 		win = prev
 	}
-	if destroyAll && !g.deferDestroyAllFromCleanup() {
+	if destroyAll && !g.deferDestroyAllFromWindowCallback() {
 		g.DestroyAll()
 	}
 }
@@ -448,21 +436,7 @@ func (g *GUI) destroyWindow(win *Window) { // GAME.EXE 0046C4E0
 	}
 	win.Flags |= StatusDestroyed
 
-	if g.captured == win {
-		g.captured = nil
-	}
-	if g.focused == win {
-		g.Focus(nil)
-	}
-	if g.stack != nil && win == g.stack.Win {
-		g.stackPop(g.stack.Win)
-	}
-	if g.HoveredWindow == win {
-		g.HoveredWindow = nil
-	}
-	if g.LeftButtonWindow == win {
-		g.LeftButtonWindow = nil
-	}
+	g.clearWindowInput_46C508(win)
 	child := win.LastChild()
 	for child != nil {
 		previousChild := child.Prev()
@@ -479,8 +453,32 @@ func (g *GUI) destroyWindow(win *Window) { // GAME.EXE 0046C4E0
 	g.free = win
 
 	ext := win.ext()
-	// clear everything except GUI reference
-	*ext = windowExt{GUI: ext.GUI, cleanups: ext.cleanups}
+	// The message procedure and Go cleanups still own the window until it is freed.
+	*ext = windowExt{
+		GUI:               ext.GUI,
+		MessageProc:       ext.MessageProc,
+		initializer:       ext.initializer,
+		cleanups:          ext.cleanups,
+		cleanupDestroyAll: ext.cleanupDestroyAll,
+	}
+}
+
+// GAME.EXE clears these references in the same order during destruction
+// and before freeing a deferred window. PE32 offsets 0x06C508 and 0x06C215.
+func (g *GUI) clearWindowInput_46C508(win *Window) {
+	g.clearCapture_46ADE0(win)
+	if g.focused == win {
+		g.Focus(nil)
+	}
+	if g.stack != nil && g.stack.Win == win {
+		g.stackPop(win)
+	}
+	if g.HoveredWindow == win {
+		g.HoveredWindow = nil
+	}
+	if g.LeftButtonWindow == win {
+		g.LeftButtonWindow = nil
+	}
 }
 
 func (g *GUI) showModal(win *Window) int {
@@ -500,7 +498,7 @@ func (g *GUI) showModal(win *Window) int {
 }
 
 func (g *GUI) DestroyAll() {
-	if g.deferDestroyAllFromCleanup() {
+	if g.deferDestroyAllFromWindowCallback() {
 		return
 	}
 	for {

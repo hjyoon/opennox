@@ -61,6 +61,9 @@ func nox_client_getWin1064916_46C720() *nox_window {
 
 //export nox_xxx_wndSetCaptureMain_46ADC0
 func nox_xxx_wndSetCaptureMain_46ADC0(win *nox_window) int32 {
+	if win == nil {
+		return GetClient().Cli().GUI.CaptureWindow_46ADC0(nil)
+	}
 	if !asWindow(win).Capture(true) {
 		return int32(-4)
 	}

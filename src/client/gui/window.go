@@ -104,7 +104,9 @@ func (win *Window) AddCleanup(f func()) {
 	ext.cleanups = append(ext.cleanups, f)
 }
 
-func (win *Window) runCleanups() bool {
+// GAME.EXE 0046C272 sends the destroy message while the window still belongs
+// to the pool. The Go cleanup callbacks follow the message before recycling.
+func (win *Window) finishWindowDestroy_46C272() bool {
 	ext := win.ext()
 	if ext == nil {
 		return false
@@ -113,16 +115,16 @@ func (win *Window) runCleanups() bool {
 	ext.cleanups = nil
 	ext.cleanupRunning = true
 	defer func() { ext.cleanupRunning = false }()
+	win.callWindowMessageProc_46B490(WindowDestroy{Targ: win}, ext)
 	for _, cleanup := range pending {
 		cleanup()
 	}
 	return ext.cleanupDestroyAll
 }
 
-// A cleanup may reenter DestroyAll while an outer FreeDestroyed still owns a
-// detached queue. Keep the request in Go side storage so neither that queue
-// nor its current window can be recycled by a nested pool-wide free.
-func (g *GUI) deferDestroyAllFromCleanup() bool {
+// A window callback may reenter DestroyAll before the current window has
+// finished destruction. Keep that request until the owned window is released.
+func (g *GUI) deferDestroyAllFromWindowCallback() bool {
 	emu.Lock()
 	defer emu.Unlock()
 	deferred := false
@@ -594,7 +596,22 @@ func (win *Window) DispatchWindowMessage(e WindowEvent) WindowEventResp {
 	if win.isNilOrDead() {
 		return nil
 	}
-	ext := win.ext()
+	return win.callWindowMessageProc_46B490(e, win.ext())
+}
+
+// 0046C500 sets the destroyed flag before 0046B525 delivers the loss of focus.
+func (win *Window) notifyFocusLost_46B525() {
+	if ext := win.ext(); ext != nil && win.Flags.Has(StatusDestroyed) {
+		wasRunning := ext.cleanupRunning
+		ext.cleanupRunning = true
+		defer func() { ext.cleanupRunning = wasRunning }()
+		win.callWindowMessageProc_46B490(WindowFocus(false), ext)
+		return
+	}
+	win.DispatchWindowMessage(WindowFocus(false))
+}
+
+func (win *Window) callWindowMessageProc_46B490(e WindowEvent, ext *windowExt) WindowEventResp {
 	if ext != nil && ext.MessageProc != nil {
 		return ext.MessageProc(win, e)
 	}
@@ -649,10 +666,10 @@ func (win *Window) Capture(enable bool) bool {
 	}
 	g := win.GUI()
 	if !enable {
-		g.uncapture(win)
+		g.clearCapture_46ADE0(win)
 		return true
 	}
-	return g.capture(win)
+	return g.CaptureWindow_46ADC0(win) == 0
 }
 
 func (win *Window) ShowModal() int {

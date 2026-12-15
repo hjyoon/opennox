@@ -196,7 +196,9 @@ func (s *Server) nox_server_questMapNextLevel() {
 	}
 }
 
-func (s *Server) switchQuestIfRequested4D6FD0() {
+// GAME.EXE 004D6FEE retains a pointer to the requested name buffer.
+// The name is read after Quest initialization at PE32 0x0D7005.
+func (s *Server) switchQuestIfRequested_4D6FD0() {
 	if s.quest.questStartDelayFrames == 0 {
 		return
 	}
@@ -204,8 +206,8 @@ func (s *Server) switchQuestIfRequested4D6FD0() {
 	if s.quest.questStartDelayFrames != 0 {
 		return
 	}
-	mapName := s.getQuestMapName()
 	s.setupQuestGame_4D6C70()
+	mapName := s.getQuestMapName()
 	var mapFile string
 	if mapName != "" {
 		mapFile = mapName + ".map"
@@ -354,15 +356,18 @@ func setPendingQuestHostSavePath_4DCEE0(path string) {
 	}
 }
 
-func applyPendingQuestHostSave_4DCF20() {
-	if questHostSavePending_751F40 && noxServer.questStartDelay_4D6FC0() == 0 {
-		if pl := noxServer.Players.ByInd(server.HostPlayerIndex); pl != nil && pl.StatusFlags&0x10 != 0 {
-			path := pendingQuestHostSavePath_75172C
-			legacy.LoadServerPlayerSave_41A2E0(path, server.HostPlayerIndex)
-			questHostSavePending_751F40 = false
-			ifs.Remove(path)
-		}
+// GAME.EXE 004DCF23 resolves the host slot before checking the pending flag,
+// transition delay and readiness. PE32 file offset 0x0DCF20.
+func (s *Server) applyPendingQuestHostSave_4DCF20() {
+	host := s.Players.ByInd(server.HostPlayerIndex)
+	if !questHostSavePending_751F40 || s.questStartDelay_4D6FC0() != 0 || host == nil ||
+		host.StatusFlags&server.PlayerStatusMapReady == 0 {
+		return
 	}
+	path := pendingQuestHostSavePath_75172C
+	legacy.LoadServerPlayerSave_41A2E0(path, server.HostPlayerIndex)
+	questHostSavePending_751F40 = false
+	ifs.Remove(path)
 }
 
 func soloQuestSelectionWord_4D6F30() int {

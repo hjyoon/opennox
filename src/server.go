@@ -364,8 +364,8 @@ func (s *Server) finishServerTick_4D2B4D() {
 		legacy.FinishPauseFX_57B0A0()
 	}
 	if s.questModeSelected_4D6F50() {
-		s.switchQuestIfRequested4D6FD0()
-		applyPendingQuestHostSave_4DCF20()
+		s.switchQuestIfRequested_4D6FD0()
+		s.applyPendingQuestHostSave_4DCF20()
 	}
 }
 

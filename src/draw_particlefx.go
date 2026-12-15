@@ -491,77 +491,73 @@ func (pfx *partFXes) emitFadingParticle_4AF600(t *particleEmitter) bool {
 	return true
 }
 
-func (fx *packetParticleFx) sampleSourcePixels_4AF690(fnc func(pt image.Point)) {
-	pix := fx.img.Pixdata()
-	if len(pix) < 5 {
+// sampleSourcePixels_4AF690 counts the opaque runs, then samples them in row
+// order. GAME.EXE reads four DWORDs and skips one byte at PE32 0x0AF6B2–0x0AF6DB.
+func (fx *packetParticleFx) sampleSourcePixels_4AF690(emit func(image.Point)) {
+	const spriteHeaderBytes = 17
+	pixels := fx.img.Pixdata()
+	if len(pixels) < spriteHeaderBytes {
 		return
 	}
-	w := int(pix[0])
-	h := int(pix[1])
-	xx := fx.pos.X + int(pix[2])
-	yy := fx.pos.Y + int(pix[3])
-	pix = pix[5:]
-	if h == 0 {
+	offset, size, _ := fx.img.Meta()
+	if size.X <= 0 || size.Y <= 0 {
 		return
 	}
+	runs := pixels[spriteHeaderBytes:]
+	var opaquePixels int32
+	if !walkParticleSpriteRuns_4AF6F5(runs, size, func(_, _, count int) {
+		opaquePixels += int32(count)
+	}) {
+		return
+	}
+	originX, originY := int32(fx.pos.X)+int32(offset.X), int32(fx.pos.Y)+int32(offset.Y)
+	requested := int32(fx.cnt)
+	accumulator := requested
+	walkParticleSpriteRuns_4AF6F5(runs, size, func(x, y, count int) {
+		for pixel := range count {
+			accumulator += requested
+			if accumulator >= opaquePixels {
+				accumulator -= opaquePixels
+				emit(image.Pt(int(originX+int32(x+pixel)), int(originY+int32(y))))
+			}
+		}
+	})
+}
 
-	cnt2 := 0
-	buf := pix
-	for j := 0; j < h; j++ {
-		var n int
-		for i := 0; i < w; i += n {
-			n = int(buf[1])
-			op := buf[0] & 0xF
-			buf = buf[2:]
-			switch op {
+// walkParticleSpriteRuns_4AF6F5 follows the run tables at PE32 0x0AF860 and
+// 0x0AF878. Unknown opcodes consume the run length without advancing the
+// sample column. A truncated stream stops before any particles are emitted.
+func walkParticleSpriteRuns_4AF6F5(runs []byte, size image.Point, visit func(x, y, count int)) bool {
+	for y := range size.Y {
+		x := 0
+		for remaining := size.X; remaining > 0; {
+			if len(runs) < 2 {
+				return false
+			}
+			opcode, count := runs[0]&0xF, int(runs[1])
+			runs = runs[2:]
+			remaining -= count
+			var bytesPerPixel int
+			switch opcode {
 			case 1:
-				// nop
-			case 2, 5, 6:
-				cnt2 += n
-				buf = buf[2*n:]
+				x += count
 			case 4:
-				cnt2 += n
-				buf = buf[n:]
-			default:
-				n = 0
+				bytesPerPixel = 1
+			case 2, 5, 6:
+				bytesPerPixel = 2
+			}
+			if bytesPerPixel != 0 {
+				payloadBytes := bytesPerPixel * count
+				if len(runs) < payloadBytes {
+					return false
+				}
+				runs = runs[payloadBytes:]
+				visit(x, y, count)
+				x += count
 			}
 		}
 	}
-	cnt3 := fx.cnt
-
-	buf = pix
-	for j := 0; j < h; j++ {
-		var n int
-		for i := 0; i < w; i += n {
-			n = int(buf[1])
-			op := buf[0] & 0xF
-			buf = buf[2:]
-			switch op {
-			case 1:
-				// nop
-			case 2, 5, 6:
-				for k := 0; k < n; k++ {
-					cnt3 += fx.cnt
-					if cnt3 >= cnt2 {
-						cnt3 -= cnt2
-						fnc(image.Pt(xx+i+k, yy+j))
-					}
-				}
-				buf = buf[2*n:]
-			case 4:
-				for k := 0; k < n; k++ {
-					cnt3 += fx.cnt
-					if cnt3 >= cnt2 {
-						cnt3 -= cnt2
-						fnc(image.Pt(xx+i+k, yy+j))
-					}
-				}
-				buf = buf[n:]
-			default:
-				n = 0
-			}
-		}
-	}
+	return true
 }
 
 type packetParticleFx struct {

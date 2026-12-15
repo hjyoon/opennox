@@ -13,15 +13,23 @@ import (
 )
 
 const (
-	ctfHUDActiveOffset_6D39FC             = 1045608 // GAME.EXE 0x455AE5 sets the Capture the Flag HUD active.
-	ctfTrackedFlagCountOffset_6D3A10      = 1045628 // GAME.EXE 0x455B02 stores the number of flag indicators.
-	ctfFlagStateByTeamIDBaseOffset_6D39FF = 1045611 // GAME.EXE 0x455D8F writes the state using the team ID.
-	ctfFlagStatus1Through4Offset_6D3A00   = 1045612 // GAME.EXE 0x455AC8 clears the first four indicator statuses.
-	ctfFlagStatus5Through8Offset_6D3A04   = 1045616 // GAME.EXE 0x455ACE clears the next four indicator statuses.
-	ctfFlagStatus9Through12Offset_6D3A08  = 1045620 // GAME.EXE 0x455ADA clears four indicator statuses.
-	ctfFlagStatus13Through16Offset_6D3A0C = 1045624 // GAME.EXE 0x455AEF clears the final four indicator statuses.
-	flagBallHUDStatusOffset_6D3A20        = 1045644 // GAME.EXE 0x45614A stores the ball status.
+	ctfHUDStateOffset_6D39FC       = 0x6D39FC - 0x5D4594
+	ctfFlagStateBaseOffset_6D39FF  = 0x6D39FF - 0x5D4594 // Team ID is added directly at GAME.EXE 00455D8F.
+	ctfFlagStatesOffset_6D3A00     = 0x6D3A00 - 0x5D4594 // Indexed by the low byte of the control ID difference.
+	flagBallHUDStatusOffset_6D3A20 = 0x6D3A20 - 0x5D4594 // Written by GAME.EXE 0045614A.
+	ctfFirstFlagControlID          = 8811
+	ctfFlagControlCount            = 16
 )
+
+type ctfHUDState struct {
+	active           uint32                    // PE32 +0x00 (006D39FC), written at 00455AE5.
+	flagStates       [ctfFlagControlCount]byte // PE32 +0x04 (006D3A00), cleared across 00455AC8–00455AEF.
+	trackedFlagCount byte                      // PE32 +0x14 (006D3A10), written at 00455B02.
+}
+
+func ctfHUDState_6D39FC() *ctfHUDState {
+	return memmap.PtrT[ctfHUDState](0x5D4594, ctfHUDStateOffset_6D39FC)
+}
 
 type objectiveHUDDrawIDs struct {
 	ctf, flagball unsafe.Pointer
@@ -37,7 +45,9 @@ func setObjectiveHUDHidden(w *gui.Window, hidden bool) int32 {
 	return 0
 }
 
-func showObjectiveHUD(w *gui.Window, show, active bool) int32 {
+// applyObjectiveHUDVisibility follows GAME.EXE 00455A00 and 00455F10
+// (PE32 0x055A00 and 0x055F10), which hide a visible HUD on a repeated show request.
+func applyObjectiveHUDVisibility(w *gui.Window, show, active bool) int32 {
 	if show && active && gui.StatusFlags(windowFlags46ADA0(w)).IsHidden() {
 		return int32(w.ShowModal())
 	}
@@ -45,18 +55,18 @@ func showObjectiveHUD(w *gui.Window, show, active bool) int32 {
 }
 
 func updateCTFHUDVisibility_455A00(show bool) int32 {
-	return showObjectiveHUD(serverWindows.ctfHUD, show, memmap.Uint32(0x5D4594, ctfHUDActiveOffset_6D39FC) != 0)
+	return applyObjectiveHUDVisibility(serverWindows.ctfHUD, show, ctfHUDState_6D39FC().active != 0)
 }
 
 func hideCTFHUD455C10() int32 {
-	*memmap.PtrUint32(0x5D4594, ctfHUDActiveOffset_6D39FC) = 0
+	ctfHUDState_6D39FC().active = 0
 	return updateCTFHUDVisibility_455A00(false)
 }
 
 func HideCTFHUD_455C10() { hideCTFHUD455C10() }
 
 func updateFlagBallHUDVisibility_455F10(show bool) int32 {
-	return showObjectiveHUD(serverWindows.flagballHUD, show, legacyWords.flagBallHUDActive_6D3A1C != 0)
+	return applyObjectiveHUDVisibility(serverWindows.flagballHUD, show, legacyWords.flagBallHUDActive_6D3A1C != 0)
 }
 
 func hideFlagBallHUD456050() int32 {
@@ -80,7 +90,7 @@ func destroyObjectiveHUD(w *gui.Window) int32 {
 func destroyCTFHUD455EE0() int32 {
 	result := destroyObjectiveHUD(serverWindows.ctfHUD)
 	serverWindows.ctfHUD = nil
-	*memmap.PtrUint32(0x5D4594, ctfHUDActiveOffset_6D39FC) = 0
+	ctfHUDState_6D39FC().active = 0
 	return result
 }
 
@@ -115,24 +125,20 @@ func startCTFHUD455A50(count byte) byte {
 		w = serverWindows.ctfHUD
 	}
 	width, height := objectiveHUDViewportSize()
-	for _, off := range [...]uintptr{ctfFlagStatus1Through4Offset_6D3A00, ctfFlagStatus5Through8Offset_6D3A04, ctfFlagStatus9Through12Offset_6D3A08} {
-		*memmap.PtrUint32(0x5D4594, off) = 0
+	state := ctfHUDState_6D39FC()
+	clear(state.flagStates[:12])
+	state.active = 1
+	clear(state.flagStates[12:])
+	for i := range state.flagStates {
+		setObjectiveHUDHidden(legacyWindowChildByID(w, ctfFirstFlagControlID+int32(i)), true)
 	}
-	*memmap.PtrUint32(0x5D4594, ctfHUDActiveOffset_6D39FC) = 1
-	*memmap.PtrUint32(0x5D4594, ctfFlagStatus13Through16Offset_6D3A0C) = 0
-	for id := int32(8811); id <= 8826; id++ {
-		setObjectiveHUDHidden(legacyWindowChildByID(w, id), true)
-	}
-	countCell := memmap.PtrUint8(0x5D4594, ctfTrackedFlagCountOffset_6D3A10)
-	*countCell = count
+	state.trackedFlagCount = count
 	var last *gui.Window
-	if count != 0 {
-		for i := 0; i < int(*countCell); i++ {
-			last = legacyWindowChildByID(w, int32(i)+8811)
-			setObjectiveHUDHidden(last, false)
-		}
+	for i := 0; i < int(state.trackedFlagCount); i++ {
+		last = legacyWindowChildByID(w, ctfFirstFlagControlID+int32(i))
+		setObjectiveHUDHidden(last, false)
 	}
-	n := int(*countCell)
+	n := int(state.trackedFlagCount)
 	x := width - w.SizeVal.X
 	if n <= 4 {
 		x = width - w.SizeVal.X/2
@@ -142,7 +148,7 @@ func startCTFHUD455A50(count byte) byte {
 	switch {
 	case n <= 4:
 		if last == nil {
-			*memmap.PtrUint32(0x5D4594, ctfHUDActiveOffset_6D39FC) = 0
+			state.active = 0
 			return byte(n)
 		}
 		w.Off.Y = height - 40*n
@@ -194,9 +200,9 @@ func drawObjectiveHUDImage(handle noxrender.ImageHandle, x, y int32) {
 
 func drawCTFHUD455CD0(w *gui.Window, d *gui.WindowData) int {
 	pos := w.GlobalPos()
-	index := uint8(int32(w.ID()) - 8811)
+	index := uint8(int32(w.ID()) - ctfFirstFlagControlID)
 	handle := d.BgImageHnd
-	switch memmap.Uint8(0x5D4594, ctfFlagStatus1Through4Offset_6D3A00+uintptr(index)) {
+	switch memmap.Uint8(0x5D4594, ctfFlagStatesOffset_6D3A00+uintptr(index)) {
 	case server.TeamFlagCarried:
 		handle = d.EnImageHnd
 	case server.TeamFlagDropped:
@@ -220,12 +226,13 @@ func drawFlagBallHUD4560D0(w *gui.Window, d *gui.WindowData) int {
 
 func setObjectiveHUDTeam455E70(index byte) int32 {
 	w := serverWindows.ctfHUD
-	for i := 0; i < int(memmap.Uint8(0x5D4594, ctfTrackedFlagCountOffset_6D3A10)); i++ {
-		if child := legacyWindowChildByID(w, int32(i)+8811); child != nil {
+	state := ctfHUDState_6D39FC()
+	for i := 0; i < int(state.trackedFlagCount); i++ {
+		if child := legacyWindowChildByID(w, ctfFirstFlagControlID+int32(i)); child != nil {
 			child.Flags &^= gui.StatusAbove
 		}
 	}
-	child := legacyWindowChildByID(w, int32(index)+8810)
+	child := legacyWindowChildByID(w, ctfFirstFlagControlID-1+int32(index))
 	if child == nil {
 		return -2
 	}
@@ -254,8 +261,8 @@ func loadCTFHUD455C30() bool {
 		return false
 	}
 	root.AnchorToCanvas(gui.CanvasEnd, gui.CanvasEnd)
-	for id := int32(8811); id <= 8826; id++ {
-		child := legacyWindowChildByID(serverWindows.ctfHUD, id)
+	for i := range ctfFlagControlCount {
+		child := legacyWindowChildByID(serverWindows.ctfHUD, ctfFirstFlagControlID+int32(i))
 		if child == nil {
 			return false
 		}
@@ -289,11 +296,16 @@ func LoadFlagBallHUD_456070() int { return bool2int(loadFlagBallHUD456070()) }
 
 // GAME.EXE 00455D80 (PE32 file offset 0x55D80) sets the flag indicator for a team.
 func setCTFHUDStatus_455D80(teamID, flagState byte) {
-	if teamID > 16 {
+	if teamID > ctfFlagControlCount {
 		return
 	}
-	*memmap.PtrUint8(0x5D4594, ctfFlagStateByTeamIDBaseOffset_6D39FF+uintptr(teamID)) = flagState
-	child := legacyWindowChildByID(serverWindows.ctfHUD, int32(teamID)+8810)
+	if teamID == 0 {
+		// Team zero addresses the high byte of the original active word.
+		*memmap.PtrUint8(0x5D4594, ctfFlagStateBaseOffset_6D39FF) = flagState
+	} else {
+		ctfHUDState_6D39FC().flagStates[teamID-1] = flagState
+	}
+	child := legacyWindowChildByID(serverWindows.ctfHUD, ctfFirstFlagControlID-1+int32(teamID))
 	if child == nil {
 		return
 	}
@@ -314,28 +326,29 @@ func setCTFHUDStatus_455D80(teamID, flagState byte) {
 	setObjectiveHUDTooltip(child, key, clientCTFSource)
 }
 
+var flagBallHUDVisuals_456140 = [...]struct {
+	imageName string
+	tooltip   string
+}{
+	server.GameBallAtHome:        {"BallAtHome", "BallHomeTT"},
+	server.GameBallAway:          {"BallAway", "BallAwayTT"},
+	server.GameBallCarriedByRed:  {"BallRed", "BallRedTT"},
+	server.GameBallCarriedByBlue: {"BallBlue", "BallBlueTT"},
+}
+
 // GAME.EXE 00456140 (PE32 file offset 0x56140) updates the ball indicator.
 func setFlagBallHUDStatus_456140(ballState byte) {
 	*memmap.PtrUint8(0x5D4594, flagBallHUDStatusOffset_6D3A20) = ballState
 	root := serverWindows.flagballHUD
-	if root == nil {
+	if root == nil || int(ballState) >= len(flagBallHUDVisuals_456140) {
 		return
 	}
-	var imageName, tooltip string
-	switch ballState {
-	case server.GameBallAtHome:
-		imageName, tooltip = "BallAtHome", "BallHomeTT"
-	case server.GameBallAway:
-		imageName, tooltip = "BallAway", "BallAwayTT"
-	case server.GameBallCarriedByRed:
-		imageName, tooltip = "BallRed", "BallRedTT"
-	case server.GameBallCarriedByBlue:
-		imageName, tooltip = "BallBlue", "BallBlueTT"
-	default:
+	visual := flagBallHUDVisuals_456140[ballState]
+	if visual.imageName == "" {
 		return
 	}
-	root.DrawData().BgImageHnd = noxrender.ImageHandle(Nox_xxx_gLoadImg(imageName).C())
-	setObjectiveHUDTooltip(root, tooltip, clientFlagBallSource)
+	root.DrawData().BgImageHnd = noxrender.ImageHandle(Nox_xxx_gLoadImg(visual.imageName).C())
+	setObjectiveHUDTooltip(root, visual.tooltip, clientFlagBallSource)
 }
 
 func UpdateCTFHUDVisibility_455A00(show int) { updateCTFHUDVisibility_455A00(int32(show) != 0) }

@@ -19,14 +19,15 @@ type TeamDef struct {
 }
 
 type serverTeams struct {
-	highAddresses bool
-	sm            *strman.StringManager
-	pr            console.Printer
-	defs          map[TeamColor]*TeamDef
-	Arr           []Team
-	freeNative    func()
-	ActiveCnt     int
-	teamFlags     map[*Team]*Object
+	highAddresses       bool
+	sm                  *strman.StringManager
+	pr                  console.Printer
+	defs                map[TeamColor]*TeamDef
+	Arr                 []Team
+	freeNative          func()
+	ActiveCnt           int
+	teamFlags           map[*Team]*Object
+	titlesLoaded_654D64 bool // GAME.EXE 00417C8C tests this latch before reading team titles.
 
 	// Native membership links correspond to GAME.EXE's two PE32 pointer words
 	// at Team +0x2C and ObjectTeam +0x00.
@@ -67,9 +68,9 @@ func (s *serverTeams) init(sm *strman.StringManager, pr console.Printer) {
 		TeamWhite:  {Name: "modifier.db:MaterialTeamWhiteDesc", Color: nox_color_white_2523948},
 		TeamOrange: {Name: "modifier.db:MaterialTeamOrangeDesc", Color: nox_color_orange_2614256},
 	}
-	s.teamsReloadTitles()
-	const teamsMax = 17
-	s.Arr, s.freeNative = serverNativeMake(s.highAddresses, []Team{}, teamsMax)
+	s.reloadTeamTitles_417C94()
+	const teamTableSlots = 17 // GAME.EXE 00417C70 clears 17 records of 80 bytes.
+	s.Arr, s.freeNative = serverNativeMake(s.highAddresses, []Team{}, teamTableSlots)
 	s.teamFlags = make(map[*Team]*Object)
 	s.members = make(map[*Team]map[*ObjectTeam]struct{})
 	s.membership = make(map[*ObjectTeam]*Team)
@@ -91,15 +92,22 @@ func (s *serverTeams) free() {
 	s.Arr = nil
 }
 
-func (s *serverTeams) teamsReloadTitles() {
-	for _, t := range s.defs {
-		t.Title = s.sm.GetStringInFile(t.Name, "team.c")
+func (s *serverTeams) reloadTeamTitles_417C94() {
+	if s.sm == nil {
+		return
 	}
+	for color := TeamNone; color <= TeamOrange; color++ {
+		if team := s.defs[color]; team != nil {
+			team.Title = s.sm.GetStringInFile(team.Name, "team.c")
+		}
+	}
+	// The Go server is constructed before the translation table is loaded.
+	s.titlesLoaded_654D64 = s.sm.Loaded()
 }
 
 // RefreshLocalizedText updates text cached by loaded game definitions.
 func (s *Server) RefreshLocalizedText() {
-	s.Teams.teamsReloadTitles()
+	s.Teams.reloadTeamTitles_417C94()
 	s.Spells.RefreshLocalizedText()
 	s.Modif.RefreshLocalizedText()
 }
@@ -174,6 +182,8 @@ func (s *serverTeams) ByID_418AB0(teamID uint32) *Team {
 	return nil
 }
 
+// Reset clears the roster and its native-width links as in GAME.EXE 00417C60
+// (PE32 0x017C60). The separate count read at 00417DD0 keeps its prior value.
 func (s *serverTeams) Reset() {
 	clear(s.teamFlags)
 	clear(s.members)
@@ -181,17 +191,10 @@ func (s *serverTeams) Reset() {
 	clear(s.memberHeads)
 	clear(s.memberNext)
 	clear(s.memberPrev)
-	for i := 0; i < len(s.Arr); i++ {
-		s.Arr[i] = Team{}
+	clear(s.Arr)
+	if !s.titlesLoaded_654D64 {
+		s.reloadTeamTitles_417C94()
 	}
-	for i := 0; i < len(s.Arr)-1; i++ { // TODO: why -1 ?
-		t := &s.Arr[i]
-		t.IDVal = 0
-		t.ChatSpawnFlag = nil
-		t.kotrFlagPE32 = 0
-		t.privateTeamID = 0
-	}
-	s.teamsReloadTitles()
 }
 
 func (s *serverTeams) ensureMembership() {

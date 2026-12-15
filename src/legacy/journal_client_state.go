@@ -54,6 +54,15 @@ func Nox_xxx_cliBuildJournalString_469BC0() {
 	*memmap.PtrUint32(0x5D4594, journalContentHeightOffset_6D8524) = uint32(max(0, height))
 }
 
+// RefreshLocalizedJournal updates the journal after a live language or font change.
+func RefreshLocalizedJournal() {
+	if LocalClientPlayer_853BB0() == nil {
+		return
+	}
+	Nox_xxx_cliBuildJournalString_469BC0()
+	refreshInventoryJournalScroll()
+}
+
 func journalEntryAddLegacy427500(unit *server.Object, message string, entryType uint16) *server.PlayerJournal {
 	entry := GetServer().S().JournalEntryAdd427500(unit, message, entryType)
 	if entry != nil && unit.ControllingPlayer().PlayerInd == server.HostPlayerIndex {

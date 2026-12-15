@@ -106,6 +106,7 @@ func (c *Client) setGameLanguage(language string) {
 	keybindTitles.Unlock()
 	c.GUI.RefreshLocalizedText()
 	legacy.RefreshRankWindowLayout()
+	legacy.RefreshLocalizedJournal()
 	legacy.RefreshLocalizedServerOptionLists()
 	legacy.RefreshLocalizedCenterMessages(sm)
 	legacy.RefreshLocalizedBriefing()

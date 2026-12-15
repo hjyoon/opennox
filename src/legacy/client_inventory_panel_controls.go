@@ -51,7 +51,7 @@ func handleInventoryPanelControl(event int, control *gui.Window, value uintptr) 
 			syncInventoryPanelScroll(scroll, slider)
 			Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 		case 9105:
-			height := max(0, memmap.Int32(0x5D4594, journalContentHeightOffset_6D8524)-150)
+			height := inventoryJournalScrollLimit()
 			if inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode {
 				return 0
 			}
@@ -83,6 +83,21 @@ func handleInventoryPanelControl(event int, control *gui.Window, value uintptr) 
 		}
 	}
 	return 0
+}
+
+func inventoryJournalScrollLimit() int32 {
+	return max(0, memmap.Int32(0x5D4594, journalContentHeightOffset_6D8524)-clientJournalHeight)
+}
+
+func refreshInventoryJournalScroll() {
+	limit := inventoryJournalScrollLimit()
+	saved := int32(legacyWords.inventorySavedJournalScrollY_6D7C0C)
+	legacyWords.inventorySavedJournalScrollY_6D7C0C = legacyUint32(min(max(0, saved), limit))
+	if memmap.Uint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) == 1 {
+		current := int32(legacyWords.inventoryPanelScrollY_6D7C04)
+		legacyWords.inventoryPanelScrollY_6D7C04 = legacyUint32(min(max(0, current), limit))
+		changeInventoryScrollRange(inventoryWindowOwner.slider, uintptr(limit))
+	}
 }
 
 func changeInventoryScrollRange(win *gui.Window, height uintptr) {

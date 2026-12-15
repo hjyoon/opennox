@@ -148,8 +148,10 @@ func TestOptionsLanguageRoundTrip(t *testing.T) {
 func TestOptionsEnglishFontRoundTrip(t *testing.T) {
 	dir := t.TempDir()
 	livesHeading := strman.Entry{ID: "guirank.c:LivesHeading", Vals: []strman.Variant{{Str: "000000"}}}
-	writeLanguageFixture(t, filepath.Join(dir, "lang", "en", "nox.csf.json"), "Options", livesHeading)
-	writeLanguageFixture(t, filepath.Join(dir, "lang", "ko", "nox.csf.json"), "옵션", livesHeading)
+	writeLanguageFixture(t, filepath.Join(dir, "lang", "en", "nox.csf.json"), "Options", livesHeading,
+		strman.Entry{ID: "Journal:OptionsEntry", Vals: []strman.Variant{{Str: "000000"}}})
+	writeLanguageFixture(t, filepath.Join(dir, "lang", "ko", "nox.csf.json"), "옵션", livesHeading,
+		strman.Entry{ID: "Journal:OptionsEntry", Vals: []strman.Variant{{Str: strings.Repeat("0", 70)}}})
 	for name, height := range map[string]int{
 		"default.fnt": 13, "large.fnt": 15, "small.fnt": 9, "number.fnt": 6, originalEnglishFontFile: 10,
 	} {
@@ -292,13 +294,37 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 		}
 		button.DispatchInputEvent(&gui.WindowMouseState{State: input.NOX_MOUSE_LEFT_UP, Pos: pos})
 	}
+	journalHeight := memmap.PtrInt32(0x5D4594, 0x6D8524-0x5D4594)
+	previousHeight, previousPlayer := *journalHeight, legacy.LocalClientPlayer_853BB0()
+	t.Cleanup(func() {
+		*journalHeight = previousHeight
+		legacy.SetLocalClientPlayer_853BB0(previousPlayer)
+	})
+	local := new(server.Player)
+	for range 8 {
+		entry := &server.PlayerJournal{EntryType: 1, Next: local.Journal}
+		copy(entry.MessageKeyBuf[:], "OptionsEntry")
+		local.Journal = entry
+	}
+	legacy.SetLocalClientPlayer_853BB0(local)
+	legacy.Nox_xxx_cliBuildJournalString_469BC0()
+	checkJournalHeight := func(want int32) {
+		t.Helper()
+		if got := *journalHeight; got != want {
+			t.Errorf("journal height after selecting %s (Original = %t) = %d, want %d",
+				c.language.active, c.language.originalEnglishFontLoaded, got, want)
+		}
+	}
+	checkJournalHeight(210)
 	click(guiIDEnglishFontOriginal)
 	checkFonts(true)
+	checkJournalHeight(150)
 	if label := root.ChildByID(guiIDLanguageKorean).DrawData().Text(); label != "Korean" {
 		t.Fatalf("Korean option in the original English font = %q, want Korean", label)
 	}
 	click(guiIDLanguageKorean)
 	checkFonts(false)
+	checkJournalHeight(434)
 	if label := root.ChildByID(guiIDLanguageKorean).DrawData().Text(); label != "한국어" {
 		t.Fatalf("Korean option in the Korean font = %q, want 한국어", label)
 	}
@@ -307,8 +333,15 @@ func testOptionsEnglishFontConfig(t *testing.T, c *Client, phase string) {
 	}
 	click(guiIDLanguageEnglish)
 	checkFonts(true)
+	checkJournalHeight(150)
 	click(guiIDEnglishFontOpenNox)
 	checkFonts(false)
+	checkJournalHeight(210)
+	// Both translations use the same font catalog in Gulim mode.
+	click(guiIDLanguageKorean)
+	checkJournalHeight(434)
+	click(guiIDLanguageEnglish)
+	checkJournalHeight(210)
 	click(guiIDEnglishFontOriginal)
 	checkFonts(true)
 	maybeWriteConfig()

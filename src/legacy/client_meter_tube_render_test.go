@@ -4,9 +4,40 @@ import (
 	"image"
 	"testing"
 
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 )
+
+type clientMeterWindowTestClient struct {
+	Client
+	front *client.Client
+}
+
+func (c clientMeterWindowTestClient) Cli() *client.Client { return c.front }
+
+func TestClientMeterWindowKeepsPE32WidgetIndex(t *testing.T) {
+	windows := gui.NewHigh(nil)
+	oldClient := GetClient
+	t.Cleanup(func() {
+		windows.DestroyAll()
+		GetClient = oldClient
+	})
+	GetClient = func() Client { return clientMeterWindowTestClient{front: &client.Client{GUI: windows}} }
+	for index := range clientTubeMeters {
+		observed := -1
+		win := createMeterWindow(nil, gui.StatusEnabled, 0, 0, 20, 20, index, clientMeterCallbacks{}, nil,
+			func(win *gui.Window, _ *gui.WindowData) int {
+				observed = int(uintptr(win.WidgetData))
+				return 1
+			}, "")
+		win.Draw()
+		if observed != index {
+			t.Errorf("meter %d draw read widget index %d", index, observed)
+		}
+	}
+}
 
 func TestClientMeterViewport471527PreservesOtherPE32Words(t *testing.T) {
 	const originalViewportOffset = 0x6DEED8 - 0x5D4594

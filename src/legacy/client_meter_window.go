@@ -60,7 +60,8 @@ func createMeterWindow(parent *gui.Window, flags gui.StatusFlags, x, y, width, h
 		text := loadLocalizedString(tooltip, clientMeterSource)
 		win.DrawData().SetTooltip(front.Strings(), alloc.GoString16(text))
 	}
-	win.SetUserDataWord(uint32(index))
+	// GAME.EXE 00471676 stores the meter index in the widget-data word at +0x20.
+	*(*uintptr)(unsafe.Pointer(&win.WidgetData)) = uintptr(index)
 	return win
 }
 

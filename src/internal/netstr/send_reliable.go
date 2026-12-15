@@ -164,7 +164,7 @@ func (ns *reliableSender) remove(prev, it *reliablePacket) {
 
 func (ns *reliableSender) SetCurrent(seq byte) {
 	ns.retry(seq)
-	ns.ackOlder(seq)
+	ns.acknowledgeEarlier_555360(seq)
 }
 
 func (ns *reliableSender) retry(seq byte) {
@@ -175,27 +175,25 @@ func (ns *reliableSender) retry(seq byte) {
 	}
 }
 
-func (ns *reliableSender) ackOlder(seq byte) {
+// acknowledgeEarlier_555360 implements the cumulative mode of the original queue
+// removal routine (GAME.EXE PE32 0x155360). Near wrap it compares signed bytes.
+func (ns *reliableSender) acknowledgeEarlier_555360(seq byte) {
+	signedOrder := seq < 0x20 || seq > 0xe0
 	var (
 		next *reliablePacket
 		prev *reliablePacket
 	)
 	for it := ns.queue; it != nil; it = next {
 		next = it.next
-		// FIXME: condition here looks wrong
-		if seq < 0x20 || seq > 0xE0 {
-			if it.seq >= seq {
-				prev = it
-			} else {
-				ns.remove(prev, it)
-			}
-		} else {
-			if it.seq >= seq {
-				prev = it
-			} else {
-				ns.remove(prev, it)
-			}
+		earlier := it.seq < seq
+		if signedOrder {
+			earlier = int8(it.seq) < int8(seq)
 		}
+		if earlier {
+			ns.remove(prev, it)
+			continue
+		}
+		prev = it
 	}
 }
 

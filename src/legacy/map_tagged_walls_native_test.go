@@ -1,10 +1,9 @@
-//go:build cgo
-
 package legacy
 
 import (
 	"bytes"
 	"encoding/binary"
+	"fmt"
 	"image"
 	"os"
 	"path/filepath"
@@ -15,6 +14,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -31,14 +31,19 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 		noxflags.SetGame(savedFlags)
 	})
 
-	for _, offset := range []uintptr{mapWallOriginXOffset_689020, mapWallOriginYOffset_689024, mapWindowWalls.count, mapBreakableWalls.count, mapBreakableWallID, mapSecretWalls.count, mapSecretWallID} {
+	for _, offset := range []uintptr{mapWallOriginXOffset_689020, mapWallOriginYOffset_689024, mapBreakableWallNextIDOffset_689574, mapSecretWallNextIDOffset_68957C} {
 		field := memmap.PtrUint32(0x5D4594, offset)
 		old := *field
 		t.Cleanup(func() { *field = old })
 	}
+	for _, section := range []mapTaggedWallSection{mapWindowWalls, mapBreakableWalls, mapSecretWalls} {
+		field := memmap.PtrUint16(0x5D4594, section.countOffset)
+		old := *field
+		t.Cleanup(func() { *field = old })
+	}
 	SetMapWallOrigin_426A80(5, 8)
-	nox_xxx_wallBreakableCounterClear_429520()
-	nox_xxx_wallSecretCounterClear_4297B0()
+	*memmap.PtrUint32(0x5D4594, mapBreakableWallNextIDOffset_689574) = 0
+	*memmap.PtrUint32(0x5D4594, mapSecretWallNextIDOffset_68957C) = 0
 	secretHead := (*unsafe.Pointer)(secretWallNativeHeadCell410550())
 	savedHead := *secretHead
 	t.Cleanup(func() { *secretHead = savedHead })
@@ -58,7 +63,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 		b = binary.LittleEndian.AppendUint32(b, uint32(x))
 		return binary.LittleEndian.AppendUint32(b, uint32(y))
 	}
-	read := func(section mapTaggedWallSection, b []byte) {
+	readSection := func(section mapTaggedWallSection, b []byte) error {
 		t.Helper()
 		path := filepath.Join(t.TempDir(), "input.mapsection")
 		if err := os.WriteFile(path, b, 0o600); err != nil {
@@ -69,7 +74,11 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer cf.Close()
-		if err := mapRWTaggedWalls(cf, unsafe.Pointer(&region), section); err != nil {
+		return mapRWTaggedWalls(cf, &region, section)
+	}
+	read := func(section mapTaggedWallSection, b []byte) {
+		t.Helper()
+		if err := readSection(section, b); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -80,7 +89,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := mapRWTaggedWalls(cf, unsafe.Pointer(&region), section); err != nil {
+		if err := mapRWTaggedWalls(cf, &region, section); err != nil {
 			_ = cf.Close()
 			t.Fatal(err)
 		}
@@ -98,6 +107,11 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 
 	center.Variation = 7
 	outside.WallFlags |= wall.FlagWindow | wall.FlagBreakable | wall.FlagSecret
+	truncated := encode(1, 9, 12)
+	binary.LittleEndian.PutUint16(truncated[2:4], 2)
+	if err := readSection(mapWindowWalls, truncated); err == nil || center.WallFlags.Has(wall.FlagWindow) || center.Variation != 7 {
+		t.Fatalf("truncated window section changed a live wall: %v", err)
+	}
 	read(mapWindowWalls, encode(1, 9, 12))
 	if !center.WallFlags.Has(wall.FlagWindow) || center.Variation != 0 {
 		t.Fatal("version 1 window did not clear the mapped wall variation")
@@ -107,7 +121,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 	read(mapBreakableWalls, encode(1, 9, 12))
 	breakable := srv.Walls.FirstBreakable()
 	if !center.WallFlags.Has(wall.FlagBreakable) || center.ReplicationID != 0 ||
-		breakable == nil || breakable.Wall != center || memmap.Uint32(0x5D4594, mapBreakableWallID) != 1 {
+		breakable == nil || breakable.Wall != center || memmap.Uint32(0x5D4594, mapBreakableWallNextIDOffset_689574) != 1 {
 		t.Fatal("breakable counter or server list did not track the mapped wall")
 	}
 	checkWritten(mapBreakableWalls, encode(1, 12, 12))
@@ -119,7 +133,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 		t.Fatal("secret wall was not attached")
 	}
 	t.Cleanup(func() {
-		sub_4107A0(unsafe.Pointer(secret))
+		secretWallRemoveNative4107A0(unsafe.Pointer(secret))
 		center.SetData(nil)
 		if alloc.TryFreePtr(unsafe.Pointer(secret)) {
 			t.Error("secret wall remained allocated after removal")
@@ -128,7 +142,7 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 	want := server.SecretWall{Next: (*server.SecretWall)(savedHead), GridX: 12, GridY: 12, Wall: center, DwellSeconds: openWait,
 		Flags: 8, State: 3, SlideProgress: 23, OpenStateRecipientMask: ^uint32(0)}
 	if *secret != want || *secretHead != unsafe.Pointer(secret) || center.ReplicationID != 0 ||
-		memmap.Uint32(0x5D4594, mapSecretWallID) != 1 {
+		memmap.Uint32(0x5D4594, mapSecretWallNextIDOffset_68957C) != 1 {
 		t.Fatalf("secret wall = %+v, want %+v", *secret, want)
 	}
 	secretV2 := binary.LittleEndian.AppendUint32(encode(2, 12, 12), openWait)
@@ -139,14 +153,57 @@ func TestMapTaggedWallsNativeLegacyRegionAndWireOrder(t *testing.T) {
 
 	temporary, free := alloc.New(server.Wall{})
 	t.Cleanup(free)
-	if err := applyMapTaggedWall(temporary, mapSecretWalls, 2, *secret, true); err != nil {
+	record := mapTaggedWallRecord{
+		position: ntype.Point32{X: 12, Y: 12},
+		secret:   mapSecretWallState{dwellSeconds: openWait, flags: 8, state: server.SecretWallClosing, slideProgress: 17, dwellFramesRemaining: 456, openStateRecipientMask: 7},
+	}
+	if err := record.apply(temporary, mapSecretWalls, 2, true); err != nil {
 		t.Fatal(err)
 	}
 	if *secretHead != unsafe.Pointer(secret) || temporary.Secret() == nil {
 		t.Fatal("temporary secret wall changed the live list")
 	}
+	if staged := temporary.Secret(); staged.State != server.SecretWallClosing || staged.SlideProgress != 17 || staged.DwellFramesRemaining != 456 || staged.OpenStateRecipientMask != 7 {
+		t.Fatalf("temporary secret wall lost stored state: %+v", staged)
+	}
 	if !alloc.TryFreePtr(temporary.ServerAttachment) {
 		t.Error("temporary secret wall is not owned by the shared allocator")
 	}
 	temporary.SetData(nil)
+}
+
+func TestMapTaggedWallsNativeNonPositiveCountLeavesRecordBytes(t *testing.T) {
+	InitBlobData()
+	for _, section := range []mapTaggedWallSection{mapWindowWalls, mapBreakableWalls, mapSecretWalls} {
+		for _, count := range []uint16{0, 0x8000, 0xffff} {
+			t.Run(fmt.Sprintf("%s/%#x", section.flag, count), func(t *testing.T) {
+				slot := memmap.PtrUint16(0x5D4594, section.countOffset)
+				previous := *slot
+				t.Cleanup(func() { *slot = previous })
+
+				const nextSectionWord = 0x78563412
+				data := binary.LittleEndian.AppendUint16(nil, section.version)
+				data = binary.LittleEndian.AppendUint16(data, count)
+				data = binary.LittleEndian.AppendUint32(data, nextSectionWord)
+				path := filepath.Join(t.TempDir(), "section.bin")
+				if err := os.WriteFile(path, data, 0o600); err != nil {
+					t.Fatal(err)
+				}
+				cf, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, -1)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer cf.Close()
+				if err := mapRWTaggedWalls(cf, nil, section); err != nil {
+					t.Fatal(err)
+				}
+				if *slot != count {
+					t.Errorf("raw count = %#x, want %#x", *slot, count)
+				}
+				if word, err := cf.ReadU32(); err != nil || word != nextSectionWord {
+					t.Errorf("next stream word = %#x, error %v", word, err)
+				}
+			})
+		}
+	}
 }

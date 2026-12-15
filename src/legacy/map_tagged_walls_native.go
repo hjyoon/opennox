@@ -3,87 +3,111 @@ package legacy
 import (
 	"encoding/binary"
 	"fmt"
-	"image"
 	"unsafe"
 
 	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/cryptfile"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
 type mapTaggedWallSection struct {
-	flag    wall.Flags
-	version uint16
-	count   uintptr
+	flag        wall.Flags
+	version     uint16
+	countOffset uintptr // WORD counter in the original map loader.
 }
-
-var (
-	mapWindowWalls    = mapTaggedWallSection{wall.FlagWindow, 2, 741336}
-	mapBreakableWalls = mapTaggedWallSection{wall.FlagBreakable, 1, 741340}
-	mapSecretWalls    = mapTaggedWallSection{wall.FlagSecret, 2, 741348}
-)
 
 const (
-	mapBreakableWallID = 741344
-	mapSecretWallID    = 741352
+	mapWindowWallCountOffset_68956C     = 0x68956C - 0x5D4594 // GAME.EXE 0042933F, PE32 0x02933F.
+	mapBreakableWallCountOffset_689570  = 0x689570 - 0x5D4594 // GAME.EXE 004295AE, PE32 0x0295AE.
+	mapBreakableWallNextIDOffset_689574 = 0x689574 - 0x5D4594 // GAME.EXE 0042969D, PE32 0x02969D.
+	mapSecretWallCountOffset_689578     = 0x689578 - 0x5D4594 // GAME.EXE 0042983D, PE32 0x02983D.
+	mapSecretWallNextIDOffset_68957C    = 0x68957C - 0x5D4594 // GAME.EXE 00429989, PE32 0x029989.
 )
 
-func mapTaggedWallOffset(region unsafe.Pointer) (int32, int32) {
+var (
+	mapWindowWalls    = mapTaggedWallSection{wall.FlagWindow, 2, mapWindowWallCountOffset_68956C}
+	mapBreakableWalls = mapTaggedWallSection{wall.FlagBreakable, 1, mapBreakableWallCountOffset_689570}
+	mapSecretWalls    = mapTaggedWallSection{wall.FlagSecret, 2, mapSecretWallCountOffset_689578}
+)
+
+func mapTaggedWallOffset(region *[8]int32) ntype.Point32 {
 	if region == nil {
-		return 0, 0
+		return ntype.Point32{}
 	}
-	bounds := mapWallRegionBounds_428170((*[8]int32)(region))
-	return bounds[0]/wall.GridStep - memmap.Int32(0x5D4594, mapWallOriginXOffset_689020),
-		bounds[1]/wall.GridStep - memmap.Int32(0x5D4594, mapWallOriginYOffset_689024)
+	bounds := mapWallRegionBounds_428170(region)
+	return ntype.Point32{
+		X: bounds[0]/wall.GridStep - memmap.Int32(0x5D4594, mapWallOriginXOffset_689020),
+		Y: bounds[1]/wall.GridStep - memmap.Int32(0x5D4594, mapWallOriginYOffset_689024),
+	}
 }
 
-func mapTaggedWallAt(pos image.Point, temporary bool) *server.Wall {
+func mapTaggedWallAt(pos ntype.Point32, temporary bool) *server.Wall {
 	if temporary {
-		if node := mapStagedWallAt(int32(pos.X), int32(pos.Y)); node != nil {
+		if node := mapStagedWallAt(pos.X, pos.Y); node != nil {
 			return node.wall
 		}
 		return nil
 	}
-	return GetServer().S().Walls.GetWallAtGrid(pos)
+	return GetServer().S().Walls.GetWallAtGrid(pos.Point())
 }
 
-func mapTaggedWallPosition(cf *cryptfile.CryptFile, record *server.SecretWall) error {
+type mapTaggedWallRecord struct {
+	position ntype.Point32
+	secret   mapSecretWallState
+}
+
+// The serialized suffix starts after the 8-byte grid position. GAME.EXE
+// 00429866–004298B0 (PE32 0x029866–0x0298B0) transfers these fields separately.
+type mapSecretWallState struct {
+	dwellSeconds           uint32 // File +0x08, runtime PE32 +0x10.
+	flags                  byte   // File +0x0C, runtime PE32 +0x14.
+	state                  byte   // File +0x0D, runtime PE32 +0x15, v2 onward.
+	slideProgress          byte   // File +0x0E, runtime PE32 +0x16.
+	dwellFramesRemaining   uint32 // File +0x0F, runtime PE32 +0x18.
+	openStateRecipientMask uint32 // File +0x13, runtime PE32 +0x1C.
+}
+
+func (record *mapTaggedWallRecord) transfer(cf *cryptfile.CryptFile, section mapTaggedWallSection, version int16) error {
 	var pos [8]byte
-	binary.LittleEndian.PutUint32(pos[0:4], uint32(record.GridX))
-	binary.LittleEndian.PutUint32(pos[4:8], uint32(record.GridY))
+	binary.LittleEndian.PutUint32(pos[0:4], uint32(record.position.X))
+	binary.LittleEndian.PutUint32(pos[4:8], uint32(record.position.Y))
 	if err := mapSectionTransfer(cf, pos[:]); err != nil {
 		return err
 	}
-	record.GridX = int32(binary.LittleEndian.Uint32(pos[0:4]))
-	record.GridY = int32(binary.LittleEndian.Uint32(pos[4:8]))
+	record.position.X = int32(binary.LittleEndian.Uint32(pos[0:4]))
+	record.position.Y = int32(binary.LittleEndian.Uint32(pos[4:8]))
+	if section.flag == wall.FlagSecret {
+		return record.secret.transfer(cf, version)
+	}
 	return nil
 }
 
-func mapTaggedWallSecretData(cf *cryptfile.CryptFile, version int16, record *server.SecretWall) (err error) {
-	if record.DwellSeconds, err = cf.ReadWriteU32(record.DwellSeconds); err != nil {
+func (state *mapSecretWallState) transfer(cf *cryptfile.CryptFile, version int16) (err error) {
+	if state.dwellSeconds, err = cf.ReadWriteU32(state.dwellSeconds); err != nil {
 		return err
 	}
-	if record.Flags, err = cf.ReadWriteU8(record.Flags); err != nil || version < 2 {
+	if state.flags, err = cf.ReadWriteU8(state.flags); err != nil || version < 2 {
 		return err
 	}
-	if record.State, err = cf.ReadWriteU8(record.State); err != nil {
+	if state.state, err = cf.ReadWriteU8(state.state); err != nil {
 		return err
 	}
-	if record.SlideProgress, err = cf.ReadWriteU8(record.SlideProgress); err != nil {
+	if state.slideProgress, err = cf.ReadWriteU8(state.slideProgress); err != nil {
 		return err
 	}
-	if record.DwellFramesRemaining, err = cf.ReadWriteU32(record.DwellFramesRemaining); err != nil {
+	if state.dwellFramesRemaining, err = cf.ReadWriteU32(state.dwellFramesRemaining); err != nil {
 		return err
 	}
-	record.OpenStateRecipientMask, err = cf.ReadWriteU32(record.OpenStateRecipientMask)
+	state.openStateRecipientMask, err = cf.ReadWriteU32(state.openStateRecipientMask)
 	return err
 }
 
-func applyMapTaggedWall(w *server.Wall, section mapTaggedWallSection, version int16, record server.SecretWall, temporary bool) error {
+func (record *mapTaggedWallRecord) apply(w *server.Wall, section mapTaggedWallSection, version int16, temporary bool) error {
 	switch section.flag {
 	case wall.FlagWindow:
 		w.WallFlags |= wall.FlagWindow
@@ -92,30 +116,39 @@ func applyMapTaggedWall(w *server.Wall, section mapTaggedWallSection, version in
 		}
 	case wall.FlagBreakable:
 		w.WallFlags |= wall.FlagBreakable
-		next := memmap.PtrUint32(0x5D4594, mapBreakableWallID)
+		next := memmap.PtrUint32(0x5D4594, mapBreakableWallNextIDOffset_689574)
 		w.ReplicationID = uint16(*next)
 		*next++
 		if !temporary {
 			GetServer().S().Walls.AddBreakable(w)
 		}
 	case wall.FlagSecret:
-		if record.State == 0 {
-			if record.Flags&server.SecretWallFlagDefaultOpen != 0 {
-				record.State, record.SlideProgress, record.OpenStateRecipientMask = server.SecretWallOpen, server.SecretWallFullyOpenProgress, ^uint32(0)
-			} else {
-				record.State, record.SlideProgress, record.OpenStateRecipientMask = server.SecretWallClosed, 0, 0
-			}
-		}
-		p := alloc.CallocC(1, unsafe.Sizeof(record))
+		p := alloc.CallocC(1, unsafe.Sizeof(server.SecretWall{}))
 		if p == nil {
 			return fmt.Errorf("allocate secret wall at %v", w.GridPos())
 		}
 		secret := (*server.SecretWall)(p)
-		record.Wall = w
-		*secret = record
-		next := memmap.PtrUint32(0x5D4594, mapSecretWallID)
+		*secret = server.SecretWall{
+			GridX:                  record.position.X,
+			GridY:                  record.position.Y,
+			Wall:                   w,
+			DwellSeconds:           record.secret.dwellSeconds,
+			Flags:                  record.secret.flags,
+			State:                  record.secret.state,
+			SlideProgress:          record.secret.slideProgress,
+			DwellFramesRemaining:   record.secret.dwellFramesRemaining,
+			OpenStateRecipientMask: record.secret.openStateRecipientMask,
+		}
+		next := memmap.PtrUint32(0x5D4594, mapSecretWallNextIDOffset_68957C)
 		w.AttachSecret(secret, uint16(*next))
 		*next++
+		if secret.State == 0 {
+			if secret.Flags&server.SecretWallFlagDefaultOpen != 0 {
+				secret.State, secret.SlideProgress, secret.OpenStateRecipientMask = server.SecretWallOpen, server.SecretWallFullyOpenProgress, ^uint32(0)
+			} else {
+				secret.State, secret.SlideProgress, secret.OpenStateRecipientMask = server.SecretWallClosed, 0, 0
+			}
+		}
 		if !temporary {
 			secretWallBlockNative410760(secret)
 		}
@@ -123,35 +156,31 @@ func applyMapTaggedWall(w *server.Wall, section mapTaggedWallSection, version in
 	return nil
 }
 
-func readMapTaggedWalls(cf *cryptfile.CryptFile, region unsafe.Pointer, section mapTaggedWallSection, version int16) error {
-	count, err := cf.ReadU16()
+func readMapTaggedWalls(cf *cryptfile.CryptFile, region *[8]int32, section mapTaggedWallSection, version int16) error {
+	encodedCount, err := cf.ReadU16()
 	if err != nil {
 		return err
 	}
-	*memmap.PtrUint16(0x5D4594, section.count) = count
-	if count == 0 {
+	*memmap.PtrUint16(0x5D4594, section.countOffset) = encodedCount
+	// All three original sections enter the loop only for a positive signed WORD.
+	count := int(int16(encodedCount))
+	if count <= 0 {
 		return nil
 	}
-	// The original processes the first record for any nonzero count and
-	// compares the remaining records against the signed 16-bit count.
-	records := make([]server.SecretWall, max(1, int(int16(count))))
-	dx, dy := mapTaggedWallOffset(region)
+	records := make([]mapTaggedWallRecord, count)
+	offset := mapTaggedWallOffset(region)
 	for i := range records {
 		record := &records[i]
-		if err := mapTaggedWallPosition(cf, record); err != nil {
+		if err := record.transfer(cf, section, version); err != nil {
 			return err
 		}
-		if section.flag == wall.FlagSecret {
-			if err := mapTaggedWallSecretData(cf, version, record); err != nil {
-				return err
-			}
-		}
-		record.GridX, record.GridY = record.GridX+dx, record.GridY+dy
+		record.position.X += offset.X
+		record.position.Y += offset.Y
 	}
 	temporary := noxflags.HasGame(noxflags.GameMapGeneration)
 	for _, record := range records {
-		if w := mapTaggedWallAt(image.Pt(int(record.GridX), int(record.GridY)), temporary); w != nil {
-			if err := applyMapTaggedWall(w, section, version, record, temporary); err != nil {
+		if w := mapTaggedWallAt(record.position, temporary); w != nil {
+			if err := record.apply(w, section, version, temporary); err != nil {
 				return err
 			}
 		}
@@ -159,13 +188,13 @@ func readMapTaggedWalls(cf *cryptfile.CryptFile, region unsafe.Pointer, section 
 	return nil
 }
 
-func writeMapTaggedWalls(cf *cryptfile.CryptFile, region unsafe.Pointer, section mapTaggedWallSection) error {
+func writeMapTaggedWalls(cf *cryptfile.CryptFile, region *[8]int32, section mapTaggedWallSection) error {
 	var walls []*server.Wall
 	GetServer().S().Walls.EachMapWall_410640(func(w *server.Wall) bool {
 		if !w.WallFlags.Has(section.flag) {
 			return true
 		}
-		if region != nil && !mapWallRegionContains_427F30(wall.GridStep*int32(w.GridX), wall.GridStep*int32(w.GridY), (*[8]int32)(region)) {
+		if region != nil && !mapWallRegionContains_427F30(wall.GridStep*int32(w.GridX), wall.GridStep*int32(w.GridY), region) {
 			return true
 		}
 		walls = append(walls, w)
@@ -177,29 +206,31 @@ func writeMapTaggedWalls(cf *cryptfile.CryptFile, region unsafe.Pointer, section
 		}
 	}
 	count := uint16(len(walls))
-	*memmap.PtrUint16(0x5D4594, section.count) = count
+	*memmap.PtrUint16(0x5D4594, section.countOffset) = count
 	if err := cf.WriteU16(count); err != nil {
 		return err
 	}
 	for _, w := range walls {
-		var record server.SecretWall
+		record := mapTaggedWallRecord{position: ntype.Point32{X: int32(w.GridX), Y: int32(w.GridY)}}
 		if section.flag == wall.FlagSecret {
-			record = *w.Secret()
-		}
-		record.GridX, record.GridY = int32(w.GridX), int32(w.GridY)
-		if err := mapTaggedWallPosition(cf, &record); err != nil {
-			return err
-		}
-		if section.flag == wall.FlagSecret {
-			if err := mapTaggedWallSecretData(cf, int16(section.version), &record); err != nil {
-				return err
+			secret := w.Secret()
+			record.secret = mapSecretWallState{
+				dwellSeconds:           secret.DwellSeconds,
+				flags:                  secret.Flags,
+				state:                  secret.State,
+				slideProgress:          secret.SlideProgress,
+				dwellFramesRemaining:   secret.DwellFramesRemaining,
+				openStateRecipientMask: secret.OpenStateRecipientMask,
 			}
+		}
+		if err := record.transfer(cf, section, int16(section.version)); err != nil {
+			return err
 		}
 	}
 	return nil
 }
 
-func mapRWTaggedWalls(cf *cryptfile.CryptFile, region unsafe.Pointer, section mapTaggedWallSection) error {
+func mapRWTaggedWalls(cf *cryptfile.CryptFile, region *[8]int32, section mapTaggedWallSection) error {
 	if cf == nil {
 		cf = cryptfile.Global()
 		if cf == nil {
@@ -220,13 +251,13 @@ func mapRWTaggedWalls(cf *cryptfile.CryptFile, region unsafe.Pointer, section ma
 }
 
 func Nox_server_mapRWSecretWalls_4297C0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
-	return mapRWTaggedWalls(cf, region, mapSecretWalls)
+	return mapRWTaggedWalls(cf, (*[8]int32)(region), mapSecretWalls)
 }
 
 func Nox_server_mapRWDestructableWalls_429530(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
-	return mapRWTaggedWalls(cf, region, mapBreakableWalls)
+	return mapRWTaggedWalls(cf, (*[8]int32)(region), mapBreakableWalls)
 }
 
 func Nox_server_mapRWWindowWalls_4292C0(cf *cryptfile.CryptFile, region unsafe.Pointer) error {
-	return mapRWTaggedWalls(cf, region, mapWindowWalls)
+	return mapRWTaggedWalls(cf, (*[8]int32)(region), mapWindowWalls)
 }

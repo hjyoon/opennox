@@ -278,8 +278,8 @@ func mapRWWallGrid(cf *cryptfile.CryptFile, region *[8]int32) error {
 	if *magicWallTileIndex == 0 {
 		*magicWallTileIndex = byte(GetServer().S().Walls.DefIndByName("MagicWallSystemUseOnly"))
 	}
-	*memmap.PtrUint32(0x5D4594, mapSecretWallID) = 0
-	*memmap.PtrUint32(0x5D4594, mapBreakableWallID) = 0
+	*memmap.PtrUint32(0x5D4594, mapSecretWallNextIDOffset_68957C) = 0
+	*memmap.PtrUint32(0x5D4594, mapBreakableWallNextIDOffset_689574) = 0
 	version, err := cf.ReadWriteU16(7)
 	if err != nil {
 		return err

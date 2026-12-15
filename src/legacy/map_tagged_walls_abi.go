@@ -14,25 +14,25 @@ import (
 
 //export nox_server_mapRWWindowWalls_4292C0
 func nox_server_mapRWWindowWalls_4292C0(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWTaggedWalls(nil, unsafe.Pointer(region), mapWindowWalls) == nil))
+	return C.int(bool2int(mapRWTaggedWalls(nil, (*[8]int32)(unsafe.Pointer(region)), mapWindowWalls) == nil))
 }
 
 //export nox_server_mapRWDestructableWalls_429530
 func nox_server_mapRWDestructableWalls_429530(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWTaggedWalls(nil, unsafe.Pointer(region), mapBreakableWalls) == nil))
+	return C.int(bool2int(mapRWTaggedWalls(nil, (*[8]int32)(unsafe.Pointer(region)), mapBreakableWalls) == nil))
 }
 
 //export nox_server_mapRWSecretWalls_4297C0
 func nox_server_mapRWSecretWalls_4297C0(region *C.uint32_t) C.int {
-	return C.int(bool2int(mapRWTaggedWalls(nil, unsafe.Pointer(region), mapSecretWalls) == nil))
+	return C.int(bool2int(mapRWTaggedWalls(nil, (*[8]int32)(unsafe.Pointer(region)), mapSecretWalls) == nil))
 }
 
 //export nox_xxx_wallBreakableCounterClear_429520
 func nox_xxx_wallBreakableCounterClear_429520() {
-	*memmap.PtrUint32(0x5D4594, mapBreakableWallID) = 0
+	*memmap.PtrUint32(0x5D4594, mapBreakableWallNextIDOffset_689574) = 0
 }
 
 //export nox_xxx_wallSecretCounterClear_4297B0
 func nox_xxx_wallSecretCounterClear_4297B0() {
-	*memmap.PtrUint32(0x5D4594, mapSecretWallID) = 0
+	*memmap.PtrUint32(0x5D4594, mapSecretWallNextIDOffset_68957C) = 0
 }

@@ -25,8 +25,7 @@ const (
 	summonTextOutlineOffset_5B40C8      = 0x5B40C8 - 0x587000 // GAME.EXE 004C2A1D starts iterating the four offsets.
 	summonLastHoverCommandOffset_5B40E8 = 0x5B40E8 - 0x587000 // GAME.EXE 004C28E1 records the hovered command.
 	summonCageBottomImageOffset_716DB8  = 0x716DB8 - 0x5D4594
-	summonCageHiddenYOffset_716DBC      = 0x716DBC - 0x5D4594
-	summonCageShownYOffset_716DC0       = 0x716DC0 - 0x5D4594
+	summonCageSlideLimitsOffset_716DBC  = 0x716DBC - 0x5D4594
 	summonHuntLitImageOffset_716DC4     = 0x716DC4 - 0x5D4594
 	summonHuntImageOffset_716DC8        = 0x716DC8 - 0x5D4594
 	summonGuardLitImageOffset_716DCC    = 0x716DCC - 0x5D4594
@@ -34,7 +33,9 @@ const (
 	summonEscortLitImageOffset_716DD4   = 0x716DD4 - 0x5D4594
 	summonEscortImageOffset_716DD8      = 0x716DD8 - 0x5D4594
 	summonGridHoverMarkerOffset_716E90  = 0x716E90 - 0x5D4594 // GAME.EXE 004C231F checks whether hover cleanup is pending.
+	summonHealthFillColorOffset_85B7A8  = 0x85B7A8 - 0x85B3FC // Read at 004C22AC for an unpoisoned creature.
 	summonMutedColorOffset_85B7B8       = 0x85B7B8 - 0x85B3FC
+	summonPoisonBarColorOffset_85B7D4   = 0x85B7D4 - 0x85B3FC // Read at 004C226B for a poisoned creature.
 	summonCageCanvasRightInset          = 95
 	summonCageHiddenY                   = -145
 	summonCageSlideStep                 = 20
@@ -43,6 +44,15 @@ const (
 	summonGridCellPixels                = 38
 	summonGridCellInset                 = 2
 )
+
+type summonCageSlideLimits struct {
+	hiddenTop int32 // PE32 +0x00 (00716DBC). Read by GAME.EXE 004C2007.
+	shownTop  int32 // PE32 +0x04 (00716DC0). Read by GAME.EXE 004C204B.
+}
+
+func summonCageSlideLimits_716DBC() *summonCageSlideLimits {
+	return memmap.PtrT[summonCageSlideLimits](0x5D4594, summonCageSlideLimitsOffset_716DBC)
+}
 
 const (
 	summonCageRootCallbacks = iota
@@ -193,8 +203,8 @@ func setSummonCommand_4C1CA0(command int32) int32 {
 // PE32 file offset 0x0C1D80. Window and image slots use their PE32 addresses.
 func Nox_xxx_guiSummonCreatureLoad_4C1D80() int {
 	cageLeft, cageTop := clientDisplayStorageNative.width-summonCageCanvasRightInset, int32(summonCageHiddenY)
-	*memmap.PtrInt32(0x5D4594, summonCageShownYOffset_716DC0) = 0
-	*memmap.PtrInt32(0x5D4594, summonCageHiddenYOffset_716DBC) = cageTop
+	limits := summonCageSlideLimits_716DBC()
+	limits.shownTop, limits.hiddenTop = 0, cageTop
 	summonCageX_716DB0, summonCageY_716DB4 = cageLeft, cageTop
 	root := newSummonWindow(nil, gui.StatusEnabled, cageLeft, cageTop, 87, 115)
 	root.AnchorToCanvas(gui.CanvasEnd, gui.CanvasStart)
@@ -276,23 +286,19 @@ func stepSummonCageSlide_4C1FE0(phase byte, cageTop, shownTop, hiddenTop int32) 
 	return phase, cageTop
 }
 
-func updateSummonCage() (cageLeft, cageTop int32) {
-	root, button := summonWindowOwner.root, summonWindowOwner.button
+func updateSummonCagePosition_4C1FEB() {
 	phase := memmap.PtrUint8(0x5D4594, summonCagePhaseOffset_716E84)
 	previousPhase := *phase
-	shownTop := memmap.Int32(0x5D4594, summonCageShownYOffset_716DC0)
-	hiddenTop := memmap.Int32(0x5D4594, summonCageHiddenYOffset_716DBC)
-	nextPhase, cageTop := stepSummonCageSlide_4C1FE0(previousPhase, summonCageY_716DB4, shownTop, hiddenTop)
+	limits := summonCageSlideLimits_716DBC()
+	nextPhase, cageTop := stepSummonCageSlide_4C1FE0(previousPhase, summonCageY_716DB4, limits.shownTop, limits.hiddenTop)
 	summonCageY_716DB4 = cageTop
 	*phase = nextPhase
 	if previousPhase == summonCageClosing && nextPhase == summonCageHidden {
-		root.Hide()
-		button.Hide()
+		summonWindowOwner.root.Hide()
+		summonWindowOwner.button.Hide()
 	}
-	cageLeft = summonCageX_716DB0
-	root.SetPos(image.Pt(int(cageLeft), int(cageTop)))
-	button.SetPos(image.Pt(int(cageLeft+summonOrderButtonOffsetX), int(cageTop+summonOrderButtonOffsetY)))
-	return cageLeft, cageTop
+	summonWindowOwner.root.SetPos(image.Pt(int(summonCageX_716DB0), int(summonCageY_716DB4)))
+	summonWindowOwner.button.SetPos(image.Pt(int(summonCageX_716DB0+summonOrderButtonOffsetX), int(summonCageY_716DB4+summonOrderButtonOffsetY)))
 }
 
 func drawSummonCell(record *summonRecord, gridLeft, gridTop int32) {
@@ -329,14 +335,19 @@ func drawSummonCell(record *summonRecord, gridLeft, gridTop int32) {
 	}
 	const healthBarWidth = 2 // GAME.EXE 004C228F draws along the right edge of the cell.
 	barBackgroundColor := clientRenderColors.violet
-	barFillColor := memmap.Uint32(0x85B3FC, 0x85B7A8-0x85B3FC)
 	if poisonMarker != 0 {
-		barBackgroundColor = memmap.Uint32(0x85B3FC, 0x85B7D4-0x85B3FC)
-		barFillColor = uint32(worldWordStorage.clientHighlightColor_853BAC)
+		barBackgroundColor = memmap.Uint32(0x85B3FC, summonPoisonBarColorOffset_85B7D4)
 	}
 	barLeft := cellLeft + cellWidth - healthBarWidth
 	setMeterColor(barBackgroundColor)
 	drawMeterRect(barLeft, cellTop, healthBarWidth, cellHeight)
+	// 004C22A3 and 004C22AC read the fill color after drawing the background.
+	var barFillColor uint32
+	if poisonMarker != 0 {
+		barFillColor = uint32(worldWordStorage.clientHighlightColor_853BAC)
+	} else {
+		barFillColor = memmap.Uint32(0x85B3FC, summonHealthFillColorOffset_85B7A8)
+	}
 	setMeterColor(barFillColor)
 	drawMeterRect(barLeft, cellTop+cellHeight-fillHeight, healthBarWidth, fillHeight)
 }
@@ -350,18 +361,19 @@ func summonRecordUnder(pointerX, pointerY, gridLeft, gridTop int32) *summonRecor
 }
 
 func drawSummonCage_4C1FE0(win *gui.Window, _ *gui.WindowData) int {
-	mouse := GetClient().GetMousePos()
-	cageLeft, cageTop := updateSummonCage()
+	updateSummonCagePosition_4C1FEB()
 	gridLeft, gridTop := summonWindowPosition(win)
 	summonFontHeight()
 	if img := GetClient().R2().GetBag().AsImage(summonImage(summonCageBottomImageOffset_716DB8)); img != nil {
-		GetClient().R2().DrawImageAt(img, image.Pt(int(cageLeft), int(cageTop)))
+		GetClient().R2().DrawImageAt(img, image.Pt(int(summonCageX_716DB0), int(summonCageY_716DB4)))
 	}
 	for recordIndex := 0; recordIndex < summonRecordCount; recordIndex++ {
 		if record := summonRecordAt(recordIndex); record.activeMarker != 0 {
 			drawSummonCell(record, gridLeft, gridTop)
 		}
 	}
+	// 004C22EB samples the shared mouse coordinates after drawing the creatures.
+	mouse := GetClient().GetMousePos()
 	gridHoverMarker := memmap.PtrUint32(0x5D4594, summonGridHoverMarkerOffset_716E90)
 	overButton := summonWindowContains(summonWindowOwner.button, mouse)
 	if summonWindowContains(win, mouse) || overButton || *gridHoverMarker == 1 {
@@ -378,7 +390,7 @@ func drawSummonCage_4C1FE0(win *gui.Window, _ *gui.WindowData) int {
 			}
 		}
 	}
-	if popup := summonWindowOwner.popup; popup != nil && !summonWindowContains(popup, mouse) {
+	if popup := summonWindowOwner.popup; popup != nil && !summonWindowContains(popup, GetClient().GetMousePos()) {
 		hideSummonPopup_4C2470()
 	}
 	return 1

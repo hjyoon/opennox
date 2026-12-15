@@ -35,14 +35,15 @@ const (
 var (
 	replayLog = log.New("replay")
 	replay    struct {
-		recordingWriter        io.Writer
-		recordingHandle_5B7330 io.Closer // PE32 data file offset 0x1B7330.
-		playbackReader         io.Reader
-		playbackHandle_5B7334  io.Closer // PE32 data file offset 0x1B7334.
-		openError              error
-		playbackOpcode_74E748  byte
-		playbackFrame_74E74C   uint32
-		playbackHeaderReady    bool // The original tracks the frame and opcode separately at 0074E750 and 0074E754.
+		recordingWriter         io.Writer
+		recordingHandle_5B7330  io.Closer // PE32 data file offset 0x1B7330.
+		playbackReader          io.Reader
+		playbackHandle_5B7334   io.Closer // PE32 data file offset 0x1B7334.
+		openError               error
+		playbackOpcode_74E748   byte
+		playbackFrame_74E74C    uint32
+		playbackHeaderReady     bool // The original tracks the frame and opcode separately at 0074E750 and 0074E754.
+		playbackConsoleEncoding replayConsoleEncoding
 	}
 )
 
@@ -75,6 +76,7 @@ func (s *Server) openReplayPlayback_4D34C0(name string) error {
 	replay.playbackReader = f
 	replay.playbackHandle_5B7334 = f
 	replay.playbackHeaderReady = false
+	replay.playbackConsoleEncoding = replayConsoleUnknown
 	replay.playbackFrame_74E74C = 0
 	replay.playbackOpcode_74E748 = 0
 	*memmap.PtrUint32(0x5D4594, replayFrameOffset_74E74C) = 0
@@ -95,21 +97,6 @@ func (s *Server) stopReplayRecording_4D33B0() {
 	}
 	replay.recordingWriter = nil
 	noxflags.UnsetEngine(noxflags.EngineReplayWrite)
-}
-
-// recordReplayConsoleCommand_4D33E0 writes an OpenNox console record.
-// GAME.EXE PE32 file offset 0xD33E0.
-func recordReplayConsoleCommand_4D33E0(command string) {
-	if replay.recordingWriter == nil || len(command) == 0 {
-		return
-	}
-	var recordHeader [9]byte
-	binary.LittleEndian.PutUint32(recordHeader[:4], noxServer.Frame())
-	recordHeader[4] = replayOpConsoleCommand
-	binary.LittleEndian.PutUint32(recordHeader[5:], uint32(len(command)))
-	replay.recordingWriter.Write(recordHeader[:])
-	// OpenNox uses UTF-8. The original writer at 004D3436 counts two bytes per UTF-16 code unit.
-	replay.recordingWriter.Write([]byte(command))
 }
 
 // recordReplayClientPacket_4D3450 writes the frame, player slot and packet.
@@ -137,6 +124,7 @@ func (s *Server) stopReplayPlayback_4D3530() {
 	}
 	replay.playbackReader = nil
 	replay.playbackHeaderReady = false
+	replay.playbackConsoleEncoding = replayConsoleUnknown
 	noxflags.UnsetEngine(noxflags.EngineReplayRead)
 	observer := s.Players.ByID(replayObserverPlayerID)
 	legacy.LeaveObserverMode_4E6AA0(observer)
@@ -302,20 +290,11 @@ func (s *Server) dispatchReplayFrame_4D359E(consolePass bool) error {
 			}
 		case replayOpConsoleCommand:
 			if consolePass {
-				if _, err := io.ReadFull(replay.playbackReader, recordHeader[:4]); err != nil {
-					return fmt.Errorf("cannot cmd header: %w", err)
+				command, err := readReplayConsoleCommand_4D36B3(replay.playbackReader, &replay.playbackConsoleEncoding)
+				if err != nil {
+					return fmt.Errorf("cannot read replay console command: %w", err)
 				}
-				commandSize := int(binary.LittleEndian.Uint32(recordHeader[:4]))
-				if cap(payload) < commandSize {
-					payload = make([]byte, commandSize)
-				} else {
-					payload = payload[:commandSize]
-				}
-				// OpenNox console payloads use UTF-8.
-				if _, err := io.ReadFull(replay.playbackReader, payload); err != nil {
-					return fmt.Errorf("cannot cmd: %w", err)
-				}
-				execConsoleCmd(ctx, string(payload))
+				execConsoleCmd(ctx, command)
 			}
 		case replayOpSessionEnd:
 			if consolePass {

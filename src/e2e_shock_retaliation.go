@@ -13,6 +13,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -21,10 +22,10 @@ func e2eShockRetaliationMode(mode string) bool {
 	return mode == "to-npc" || mode == "to-player"
 }
 
-// The naked stock fixture has no armor/protection modifiers. Independently
-// reproduce the original binary32 spills and nearest/even fractional HP carry.
+// The stock fixture has no armor or protection modifiers. Shock first
+// truncates the balance amount, then the hit incorporates the fractional carry.
 func e2eShockRetaliationAmount(balance float64, carry float32) (uint16, bool) {
-	raw := math.RoundToEven(float64(float32(balance)))
+	raw := math.Trunc(float64(legacycrt.Float32TowardZero(balance)))
 	if math.IsNaN(raw) || math.IsInf(raw, 0) || raw <= 0 || raw > math.MaxUint16 ||
 		math.IsNaN(float64(carry)) || math.IsInf(float64(carry), 0) || math.Abs(float64(carry)) > 0.5 {
 		return 0, false

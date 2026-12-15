@@ -317,7 +317,7 @@ func TestDefaultDamageCasterImpact4E0B30ShockShield(t *testing.T) {
 							t.Fatal("caster Shock balance")
 						}
 						events = append(events, "balance")
-						return 8.5 // The stored binary32 Shock value is rounded by FISTP.
+						return 8.75 // GAME.EXE 004E0CF1 and 00419A70 truncate in the startup x87 mode.
 					}
 					r.CallDamage = func(target, source, weapon *Object, amount int32, typ object.DamageType) bool {
 						if !retaliates || target != a || source != v || weapon != nil || amount != 8 || typ != object.DamageElectric {

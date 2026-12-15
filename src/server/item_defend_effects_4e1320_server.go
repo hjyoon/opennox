@@ -1,11 +1,33 @@
 package server
 
-import "unsafe"
+import (
+	"unsafe"
+
+	"github.com/opennox/libs/object"
+)
 
 // ItemDefendEffectsRuntime4E1320 receives the original two-DWORD context,
 // including its raw signed damage/type bits. Only context[0] is copied back.
 type ItemDefendEffectsRuntime4E1320 struct {
 	ApplyDefend func(*ModifierEff, *Object, *Object, *Object, *Object, *[2]int32)
+}
+
+// liveDamageDefendRuntime_4E1320 is shared by the world and inline player
+// paths. Resolve each reached effect as inventory callbacks can replace it.
+func liveDamageDefendRuntime_4E1320(
+	canApply func(*ModifierEff) bool,
+	apply func(*ModifierEff, *Object, *Object, *Object, *Object, int32, object.DamageType) int32,
+	unsupported func(string, *Object, *Object, *Object, int32, object.DamageType),
+) ItemDefendEffectsRuntime4E1320 {
+	return ItemDefendEffectsRuntime4E1320{ApplyDefend: func(modifier *ModifierEff, item, owner, weapon, attacker *Object, context *[2]int32) {
+		if canApply == nil || apply == nil || !canApply(modifier) {
+			if unsupported != nil {
+				unsupported("unsupported live late equipped-item defend effect", owner, attacker, weapon, context[0], object.DamageType(context[1]))
+			}
+			return
+		}
+		context[0] = apply(modifier, item, owner, weapon, attacker, context[0], object.DamageType(context[1]))
+	}}
 }
 
 func ItemDefendEffects4E1320(target, source, weapon *Object, damage *int32, typ int32, r ItemDefendEffectsRuntime4E1320) int32 {

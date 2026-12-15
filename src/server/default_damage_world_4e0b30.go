@@ -6,6 +6,8 @@ import (
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const (
@@ -237,20 +239,8 @@ func (runtime *DefaultDamageWorldRuntime4E0B30) applyHitEffects_4E0E8F(
 	// monsters do not enter 004E1320; players and NPC-subclass monsters do.
 	if target.Class().Has(object.ClassPlayer) ||
 		(target.Class().Has(object.ClassMonster) && uint32(target.SubClass())&0x10 != 0) {
-		ItemDefendEffects4E1320(target, source, weapon, damage, int32(damageType), ItemDefendEffectsRuntime4E1320{
-			ApplyDefend: func(modifier *ModifierEff, item, owner, weapon, attacker *Object, context *[2]int32) {
-				// A callback may introduce an unported live function after
-				// admission. Do not enter ABI32 or alter its damage word; report
-				// it at use and continue visiting supported later slots/items.
-				if runtime.CanApplyLateDefend == nil || runtime.ApplyLateDefend == nil || !runtime.CanApplyLateDefend(modifier) {
-					if runtime.Unsupported != nil {
-						runtime.Unsupported("unsupported live late equipped-item defend effect", owner, attacker, weapon, context[0], object.DamageType(context[1]))
-					}
-					return
-				}
-				context[0] = runtime.ApplyLateDefend(modifier, item, owner, weapon, attacker, context[0], object.DamageType(context[1]))
-			},
-		})
+		ItemDefendEffects4E1320(target, source, weapon, damage, int32(damageType),
+			liveDamageDefendRuntime_4E1320(runtime.CanApplyLateDefend, runtime.ApplyLateDefend, runtime.Unsupported))
 	}
 	if weapon != nil {
 		target.DamageSource = weapon
@@ -809,25 +799,8 @@ func DefaultDamageWorld4E0B30(
 		return defaultDamageUnsupported4E0B30(runtime, "missing Vampirism service", target, source, weapon, damage, typ)
 	}
 
-	shockRetaliates := source != nil && weapon != nil &&
-		target.HasEnchant(defaultDamageShockEnchant4E0B30) &&
-		source.Class().HasAny(object.ClassPlayer|object.ClassMonster) &&
-		defaultDamageAttackQualifies4E1400(source, weapon)
-	if shockRetaliates {
-		if runtime.Audio == nil || runtime.BuffOff == nil || runtime.BalanceFloatInd == nil ||
-			runtime.CallDamage == nil ||
-			(source.Class().Has(object.ClassPlayer) && runtime.PlayerSetState == nil) {
-			return defaultDamageUnsupported4E0B30(runtime, "missing Shock retaliation service", target, source, weapon, damage, typ)
-		}
-		runtime.Audio(defaultDamageShockSound4E0B30, source)
-		runtime.BuffOff(target, defaultDamageShockEnchant4E0B30)
-		shockDamage := playerCollideRound4E8460(float32(runtime.BalanceFloatInd(
-			defaultDamageShockBalance4E0B30, defaultDamageShockBalanceIndex4E0B30,
-		)))
-		_ = runtime.CallDamage(source, target, nil, shockDamage, object.DamageElectric)
-		if source.Class().Has(object.ClassPlayer) {
-			_ = runtime.PlayerSetState(source, PlayerStateElectricZap)
-		}
+	if !runtime.applyShockRetaliation_4E0C9E(target, source, weapon) {
+		return defaultDamageUnsupported4E0B30(runtime, "missing Shock retaliation service", target, source, weapon, damage, typ)
 	}
 	// Reload the live class/subclass after Shock. Unit self-poison must
 	// not bypass retaliation, and owned-monster immunity needs no HP services.
@@ -986,24 +959,8 @@ func DefaultDamageWorld4E0B30(
 	damage = runtime.applyElementalProtection4E0B30(target, damage, fireProtected, electricProtected, currentFrame)
 	runtime.applyHitEffects_4E0E8F(target, source, weapon, &damage, typ, sourceLessLava, currentFrame)
 
-	suppressDamageSound := target == weapon && target.Class().HasAny(object.ClassWeapon|object.ClassWand)
-	if !suppressDamageSound && source != nil && source.Class().Has(object.ClassMonster) &&
-		source.UpdateData != nil && runtime.MonsterHasHitSound != nil {
-		suppressDamageSound = runtime.MonsterHasHitSound(source)
-	}
-	if !suppressDamageSound {
-		soundSource := source
-		if weapon != nil {
-			soundSource = weapon
-		}
-		// GAME.EXE loads the receiver's callback after protection and modifiers.
-		play, reason := runtime.damageSound(target.DamageSound)
-		if reason != "" {
-			return defaultDamageUnsupported4E0B30(runtime, reason, target, source, weapon, damage, typ)
-		}
-		if play != nil {
-			play(target, soundSource)
-		}
+	if reason := runtime.playWorldDamageSound_4E0FF7(target, source, weapon); reason != "" {
+		return defaultDamageUnsupported4E0B30(runtime, reason, target, source, weapon, damage, typ)
 	}
 	if vampirism {
 		damageApplyVampirism4E0B30(
@@ -1012,4 +969,47 @@ func DefaultDamageWorld4E0B30(
 		)
 	}
 	return runtime.finishWorldDamage_4E1131(target, source, weapon, &damage, typ, currentFrame, playerTail, casterImpact, monsterUpdate != nil)
+}
+
+// applyShockRetaliation_4E0C9E runs before the live immunity and protection checks.
+func (runtime *DefaultDamageWorldRuntime4E0B30) applyShockRetaliation_4E0C9E(target, source, weapon *Object) bool {
+	if source == nil || weapon == nil || !target.HasEnchant(defaultDamageShockEnchant4E0B30) ||
+		!source.Class().HasAny(object.ClassPlayer|object.ClassMonster) || !defaultDamageAttackQualifies4E1400(source, weapon) {
+		return true
+	}
+	if runtime.Audio == nil || runtime.BuffOff == nil || runtime.BalanceFloatInd == nil ||
+		runtime.CallDamage == nil || (source.Class().Has(object.ClassPlayer) && runtime.PlayerSetState == nil) {
+		return false
+	}
+	runtime.Audio(defaultDamageShockSound4E0B30, source)
+	runtime.BuffOff(target, defaultDamageShockEnchant4E0B30)
+	// 004E0CF1 stores binary32 and 00419A70 converts it to a signed DWORD
+	// under the original startup x87 control word.
+	shock := legacycrt.Float32TowardZero(runtime.BalanceFloatInd(defaultDamageShockBalance4E0B30, defaultDamageShockBalanceIndex4E0B30))
+	runtime.CallDamage(source, target, nil, X87TruncateSignedDWORD419A70(shock), object.DamageElectric)
+	if source.Class().Has(object.ClassPlayer) {
+		runtime.PlayerSetState(source, PlayerStateElectricZap)
+	}
+	return true
+}
+
+// playWorldDamageSound_4E0FF7 reads the receiver's callback after protection
+// and item effects. The earlier service check does not select the sound.
+func (runtime *DefaultDamageWorldRuntime4E0B30) playWorldDamageSound_4E0FF7(target, source, weapon *Object) string {
+	if target == weapon && target.Class().HasAny(object.ClassWeapon|object.ClassWand) {
+		return ""
+	}
+	if source != nil && source.Class().Has(object.ClassMonster) && source.UpdateData != nil &&
+		runtime.MonsterHasHitSound != nil && runtime.MonsterHasHitSound(source) {
+		return ""
+	}
+	soundSource := source
+	if weapon != nil {
+		soundSource = weapon
+	}
+	play, reason := runtime.damageSound(target.DamageSound)
+	if reason == "" && play != nil {
+		play(target, soundSource)
+	}
+	return reason
 }

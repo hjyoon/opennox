@@ -1377,20 +1377,8 @@ func PlayerDamageNative4E17B0(
 	// after armor, Quest scaling, attribution position and BuffOff. Recapture
 	// the inventory head now, cache each item's init base, and load slot three
 	// and the next link after callbacks rather than executing an eager plan.
-	ItemDefendEffects4E1320(target, source, weapon, &effective, int32(typ), ItemDefendEffectsRuntime4E1320{
-		ApplyDefend: func(modifier *ModifierEff, item, owner, weapon, attacker *Object, context *[2]int32) {
-			// Earlier armor/BuffOff/Defend callbacks may introduce a new
-			// function after admission. Report it at use without PE32 fallback,
-			// leaving damage unchanged and still visiting supported later slots.
-			if runtime.CanApplyLateDefend == nil || runtime.ApplyLateDefend == nil || !runtime.CanApplyLateDefend(modifier) {
-				if runtime.Unsupported != nil {
-					runtime.Unsupported("unsupported live late equipped-item defend effect", owner, attacker, weapon, context[0], object.DamageType(context[1]))
-				}
-				return
-			}
-			context[0] = runtime.ApplyLateDefend(modifier, item, owner, weapon, attacker, context[0], object.DamageType(context[1]))
-		},
-	})
+	ItemDefendEffects4E1320(target, source, weapon, &effective, int32(typ),
+		liveDamageDefendRuntime_4E1320(runtime.CanApplyLateDefend, runtime.ApplyLateDefend, runtime.Unsupported))
 	target.DamageSource = weapon
 	target.DamageType = uint32(typ)
 	target.DamageFrame = frame

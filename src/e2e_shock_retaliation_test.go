@@ -18,7 +18,7 @@ func TestE2EShockRetaliationAmount(t *testing.T) {
 		carry   float32
 		want    uint16
 		ok      bool
-	}{{8, 0, 8, true}, {8.5, 0, 8, true}, {9.5, 0, 10, true},
+	}{{8, 0, 8, true}, {8.5, 0, 8, true}, {8.99999999, 0, 8, true}, {9.5, 0, 9, true},
 		{8.500000001, 0, 8, true}, {9, 0.5, 10, true}, {9, -0.5, 8, true},
 		{1, -0.5, 1, true}, {0, 0, 0, false}, {-1, 0, 0, false},
 		{math.MaxUint16, 0, math.MaxUint16, true}, {math.MaxUint16, 0.5, 0, false},

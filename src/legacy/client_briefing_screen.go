@@ -17,6 +17,12 @@ import (
 const briefingStringsFile = `C:\NoxPost\src\client\Gui\GUIBrief.c`
 
 const (
+	questBriefingPageScore        = 0x01
+	questBriefingPageStage        = 0x02
+	questBriefingPageInstructions = 0x04
+)
+
+const (
 	// GAME.EXE 00450587 sets this word after stopping the briefing narration.
 	BriefingReadyToFinishOffset_69F97C = 832488
 	// GAME.EXE 00450525 and 0045052A store both clock words.
@@ -230,12 +236,17 @@ func startBriefingPlaybackTimer_450519() {
 	*memmap.PtrUint64(0x5D4594, BriefingPlaybackStartedAtOffset_69F4D0) = PlatformTicks()
 }
 
-// briefingPlaybackCanFinish_44E7D3 checks the display time and the page's
-// completion flag. GAME.EXE PE32 file offset 0x4E7D3.
-func briefingPlaybackCanFinish_44E7D3(flags byte) bool {
+// briefingCompletionPage_44E7D3 reads the live page after the clock and
+// readiness checks. GAME.EXE 0044E800 (PE32 0x04E800) reloads the byte
+// even if it has already been read to choose the renderer.
+func briefingCompletionPage_44E7D3() (flags byte, canFinish bool) {
 	elapsed := PlatformTicks() - memmap.Uint64(0x5D4594, BriefingPlaybackStartedAtOffset_69F4D0)
-	return elapsed > uint64(int32(Nox_client_getBriefDuration())) &&
-		(memmap.Uint32(0x5D4594, BriefingReadyToFinishOffset_69F97C) == 1 || flags&5 == 0)
+	if elapsed <= uint64(int32(Nox_client_getBriefDuration())) {
+		return 0, false
+	}
+	ready := memmap.Uint32(0x5D4594, BriefingReadyToFinishOffset_69F97C) == 1
+	flags = memmap.Uint8(0x5D4594, QuestBriefingPageFlagsOffset_69F96C)
+	return flags, ready || flags&(questBriefingPageScore|questBriefingPageInstructions) == 0
 }
 
 func drawClientBriefing_44E6F0(win *gui.Window, draw *gui.WindowData) int {
@@ -247,33 +258,44 @@ func drawClientBriefing_44E6F0(win *gui.Window, draw *gui.WindowData) int {
 	applyCurrentRenderClip_49F6F0(memmap.Int32(0x5D4594, briefingPanelXOffset_69F4C8), memmap.Int32(0x5D4594, briefingPanelYOffset_69F4CC), 640, 480)
 	flags := memmap.Uint8(0x5D4594, QuestBriefingPageFlagsOffset_69F96C)
 	switch {
-	case flags&1 != 0:
+	case flags&questBriefingPageScore != 0:
 		drawQuestBriefingScore(draw)
-	case flags&2 != 0:
+	case flags&questBriefingPageStage != 0:
 		drawQuestBriefingStage(draw)
-	case flags&4 != 0:
+	case flags&questBriefingPageInstructions != 0:
 		questBriefingDrawCall44F300(win, draw)
 	default:
 		gui.StaticTextDrawNoImage(win, draw)
 	}
 	applyCurrentRenderClip_49F6F0(0, 0, int32(Nox_getBackbufWidth()), int32(Nox_getBackbufHeight()))
-	if int64(*scrollY) <= int64(memmap.Int32(0x5D4594, briefingScrollStopYOffset_69F4C4)) && briefingStorage.readyForDialogEnd == 1 &&
-		!Dialogs.DialogAudioActive_44D930() && briefingPlaybackCanFinish_44E7D3(flags) {
-		if flags&2 != 0 && legacyAddressableWords.questStageEndSoundPending_69F974 != 0 {
-			playQuickbarSound(582, 100)
-		}
-		FinishBriefingPlayback_450580()
-		if briefingStorage.mode != 0 {
-			fadeInAfterBriefing()
-		} else if legacyWords.briefingSaveWindowOpened_69F4AC == 0 {
-			briefingStorage.outer.Capture(false)
-			legacyWords.briefingSaveWindowOpened_69F4AC = 1
-			ShowCampaignSaveWindow_46D580()
-			briefingStorage.outer.SetInputProc(nil)
-		}
-		setBriefingFinishedDraw(win)
-	}
+	finishClientBriefingAfterDraw_44E7A0(win)
 	return 1
+}
+
+// finishClientBriefingAfterDraw_44E7A0 runs after the original clip is restored.
+// GAME.EXE PE32 0x04E7A0.
+func finishClientBriefingAfterDraw_44E7A0(win *gui.Window) {
+	if int64(*briefingScrollY_69F4C0()) > int64(memmap.Int32(0x5D4594, briefingScrollStopYOffset_69F4C4)) ||
+		briefingStorage.readyForDialogEnd != 1 || Dialogs.DialogAudioActive_44D930() {
+		return
+	}
+	flags, canFinish := briefingCompletionPage_44E7D3()
+	if !canFinish {
+		return
+	}
+	if flags&questBriefingPageStage != 0 && legacyAddressableWords.questStageEndSoundPending_69F974 != 0 {
+		playQuickbarSound(582, 100)
+	}
+	FinishBriefingPlayback_450580()
+	if briefingStorage.mode != 0 {
+		fadeInAfterBriefing()
+	} else if legacyWords.briefingSaveWindowOpened_69F4AC == 0 {
+		briefingStorage.outer.Capture(false)
+		legacyWords.briefingSaveWindowOpened_69F4AC = 1
+		ShowCampaignSaveWindow_46D580()
+		briefingStorage.outer.SetInputProc(nil)
+	}
+	setBriefingFinishedDraw(win)
 }
 
 func Nox_client_lockScreenBriefing_450160(screen, mode, flags int) {
@@ -339,14 +361,14 @@ func lockClientBriefing_450160(screen, mode int32, flags byte) int32 {
 		windowFieldImage(panel, loadBriefingImage("GauntletStartMines"), 1)
 		setBriefingText(textWin, memmap.PtrOff(0x5D4594, 832540))
 		switch {
-		case flags&1 != 0:
-			*memmap.PtrUint32(0x5D4594, QuestBriefingPageFlagsOffset_69F96C) = 1
+		case flags&questBriefingPageScore != 0:
+			*memmap.PtrUint32(0x5D4594, QuestBriefingPageFlagsOffset_69F96C) = questBriefingPageScore
 			windowFieldImage(panel, loadBriefingImage("MenuSystemBG"), 1)
-		case flags&4 != 0:
-			*memmap.PtrUint32(0x5D4594, QuestBriefingPageFlagsOffset_69F96C) = 4
+		case flags&questBriefingPageInstructions != 0:
+			*memmap.PtrUint32(0x5D4594, QuestBriefingPageFlagsOffset_69F96C) = questBriefingPageInstructions
 			windowFieldImage(panel, loadBriefingImage("GauntletInstructionBackground"), 1)
 		default:
-			*memmap.PtrUint32(0x5D4594, QuestBriefingPageFlagsOffset_69F96C) = 2
+			*memmap.PtrUint32(0x5D4594, QuestBriefingPageFlagsOffset_69F96C) = questBriefingPageStage
 			windowFieldImage(panel, *memmap.PtrPtr(0x5D4594, questBriefingImageOffset_69F960), 1)
 			if text := *memmap.PtrPtr(0x5D4594, questBriefingTextOffset_69F964); text != nil {
 				setBriefingText(textWin, text)

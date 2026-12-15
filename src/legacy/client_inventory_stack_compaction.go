@@ -1,10 +1,12 @@
 package legacy
 
-import "unsafe"
+import "github.com/opennox/libs/object"
 
-func compactClientInventory() {
-	var ordered [(inventoryRows - 1) * inventoryColumns]*inventoryCell
-	for row := range inventoryRows - 1 {
+// compactClientInventory_461B50 visits bag cells in row order. GAME.EXE
+// 00461B50 (PE32 0x061B50) excludes the reserve row from compaction.
+func compactClientInventory_461B50() {
+	var ordered [inventoryBagRows * inventoryColumns]*inventoryCell
+	for row := range inventoryBagRows {
 		for column := range inventoryColumns {
 			ordered[row*inventoryColumns+column] = saveInventoryCell(row, column)
 		}
@@ -26,40 +28,50 @@ func compactClientInventory() {
 			return
 		}
 		source := ordered[j]
-		appearance := source.drawable
-		if appearance != nil && uint32(appearance.ObjClass)&0x4000000 == 0 && source.count <= inventoryStackMax {
-			codes := source.codes[:]
-			for _, dest := range ordered {
-				if source.count == 0 {
-					break
-				}
-				if dest == source || dest.count == 0 || dest.count >= inventoryStackMax ||
-					dest.drawable == nil || dest.drawable.TypeIDVal != appearance.TypeIDVal {
-					continue
-				}
-				destCodes := dest.codes[:]
-				for source.count > 0 && dest.count < inventoryStackMax {
-					source.count--
-					destCodes[dest.count] = codes[source.count]
-					dest.count++
-				}
-			}
+		if source.drawable != nil && !source.drawable.ObjClass.Has(object.ClassNotStackable) && source.count <= inventoryStackMax {
+			mergeCompactedInventoryStacks_461C37(source, ordered[:])
 			if source.count == 0 {
 				GetClient().FreeDrawable_45A4B0(source.drawable)
 				source.drawable = nil
 				continue
 			}
 		}
-		*target = *source
-		if target.alternate != 0 {
-			storeForeignPointer(unsafe.Pointer(&clientItemStorageNative.secondarySelected), unsafe.Pointer(target))
-		}
-		source.count, source.drawable, source.equipped = 0, nil, 0
+		moveCompactedInventoryCell_461D74(target, source)
 		i++
 	}
 }
 
-func removeInventoryStackEntry(cell *inventoryCell, stackIndex uint32) {
+// GAME.EXE 00461C37–00461D19 (PE32 0x061C37–0x061D19) fills the first
+// eligible destination in each row, taking codes from the end of the source.
+func mergeCompactedInventoryStacks_461C37(source *inventoryCell, ordered []*inventoryCell) {
+	itemType := source.drawable.TypeIDVal
+	for rowStart := 0; rowStart < len(ordered) && source.count != 0; rowStart += inventoryColumns {
+		for _, destination := range ordered[rowStart : rowStart+inventoryColumns] {
+			if destination == source || destination.count == 0 || destination.count >= inventoryStackMax ||
+				destination.drawable == nil || destination.drawable.TypeIDVal != itemType {
+				continue
+			}
+			for source.count != 0 && destination.count < inventoryStackMax {
+				source.count--
+				destination.codes[destination.count] = source.codes[source.count]
+				destination.count++
+			}
+			break
+		}
+	}
+}
+
+// GAME.EXE 00461D74 (PE32 0x061D74) copies the whole cell, then relocates the
+// alternate-cell pointer before clearing the source cell's occupied fields.
+func moveCompactedInventoryCell_461D74(target, source *inventoryCell) {
+	*target = *source
+	if target.alternate != 0 {
+		storeAlternateInventoryCell_6D7BE4(target)
+	}
+	source.count, source.drawable, source.equipped = 0, nil, 0
+}
+
+func removeInventoryStackEntry_461E60(cell *inventoryCell, stackIndex uint32) {
 	if cell == nil || stackIndex >= uint32(cell.count) || cell.count > inventoryStackMax {
 		return
 	}

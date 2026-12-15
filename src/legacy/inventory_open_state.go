@@ -129,7 +129,7 @@ func cancelInventoryDrag() bool {
 	if dragged != nil {
 		column := int32(legacyWords.inventoryClickColumn_6D4A58)
 		row := int32(legacyWords.inventoryClickRow_6D4A5C)
-		if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 && !placeInventoryDrawable(dragged, column, row) {
+		if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 && !placeInventoryDrawable_4649B0(dragged, column, row) {
 			data := inventoryDrawableItemData(dragged)
 			attrs := itemAmountAttributes{
 				modifiers:     [4]unsafe.Pointer{data.EffectivenessModifier, data.MaterialModifier, data.FirstEnchantment, data.SecondEnchantment},

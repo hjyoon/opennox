@@ -4,6 +4,8 @@ import (
 	"encoding/binary"
 	"unsafe"
 
+	"github.com/opennox/libs/object"
+
 	"github.com/opennox/opennox/v1/client"
 )
 
@@ -43,7 +45,7 @@ func setInventoryAlternateItem(cell *inventoryCell, index uint32) int32 {
 	if cell != nil && cell.drawable == nil {
 		cell = nil
 	}
-	storeForeignPointer(unsafe.Pointer(&clientItemStorageNative.secondarySelected), unsafe.Pointer(cell))
+	storeAlternateInventoryCell_6D7BE4(cell)
 	clearInventoryAlternateMarkers()
 	if cell == nil {
 		return reportInventorySecondary(nil)
@@ -100,13 +102,13 @@ func markInventoryEquipped(cell *inventoryCell, code uint32) {
 	}
 }
 
-func placeInventoryDrawable(drawable *client.Drawable, column, row int32) bool {
+func placeInventoryDrawable_4649B0(drawable *client.Drawable, column, row int32) bool {
 	if drawable == nil || inventoryStateBounds464B40(column, row) == 0 {
 		return false
 	}
 	cell := saveInventoryCell(int(row), int(column))
 	count := int(cell.count)
-	if count != 0 && (drawable.ObjClass&0x4000000 != 0 ||
+	if count != 0 && (drawable.ObjClass.Has(object.ClassNotStackable) ||
 		cell.drawable == nil || cell.drawable.TypeIDVal != drawable.TypeIDVal) {
 		return false
 	}

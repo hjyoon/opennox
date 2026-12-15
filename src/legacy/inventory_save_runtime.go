@@ -9,7 +9,8 @@ import (
 )
 
 const (
-	inventoryRows     = 21
+	inventoryBagRows  = 20
+	inventoryRows     = inventoryBagRows + 1
 	inventoryColumns  = 4
 	inventoryStackMax = 32
 )
@@ -34,7 +35,7 @@ func saveInventoryCell(row, column int) *inventoryCell {
 
 func playerInventoryGridCount41AC30() int {
 	var count int
-	for row := range inventoryRows - 1 {
+	for row := range inventoryBagRows {
 		for column := range inventoryColumns {
 			count += int(saveInventoryCell(row, column).count)
 		}
@@ -43,7 +44,7 @@ func playerInventoryGridCount41AC30() int {
 }
 
 func playerInventoryGridCodes41AC30(column, row int) []uint32 {
-	if column < 0 || column >= inventoryColumns || row < 0 || row >= inventoryRows-1 {
+	if column < 0 || column >= inventoryColumns || row < 0 || row >= inventoryBagRows {
 		return nil
 	}
 	cell := saveInventoryCell(row, column)
@@ -57,6 +58,10 @@ func savedAlternateWeaponCell() *inventoryCell {
 	return *(**inventoryCell)(unsafe.Pointer(&clientItemStorageNative.secondarySelected))
 }
 
+func storeAlternateInventoryCell_6D7BE4(cell *inventoryCell) {
+	storeForeignPointer(unsafe.Pointer(&clientItemStorageNative.secondarySelected), unsafe.Pointer(cell))
+}
+
 func playerInventorySelectedCodes41AC30() (secondary, quiver uint32) {
 	if cell := savedAlternateWeaponCell(); cell != nil {
 		secondary = cell.codes[0]
@@ -68,7 +73,7 @@ func clearInventoryAlternateCell() {
 	inventoryAlternateHands.returnWeapon = 0
 	if previous := savedAlternateWeaponCell(); previous != nil {
 		previous.alternate = 0
-		storeForeignPointer(unsafe.Pointer(&clientItemStorageNative.secondarySelected), nil)
+		storeAlternateInventoryCell_6D7BE4(nil)
 	}
 }
 

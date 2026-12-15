@@ -158,19 +158,19 @@ func clientInventoryRelease(screen, local *ntype.Point32) {
 	if !LegacyInputSlotElapsed_4160F0(0, uint32(gameFPS()/3)) && dx*dx+dy*dy < 100 {
 		if inStorage {
 			clientInventoryUseFromCell(dragged, fromColumn, fromRow)
-			placeInventoryDrawable(dragged, fromColumn, fromRow)
+			placeInventoryDrawable_4649B0(dragged, fromColumn, fromRow)
 		}
 		return
 	}
 	if inventoryPointInRect(local, 0x587000, inventoryDollBoundsOffset_5A8490) && memmap.Uint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) == 0 {
 		if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 {
 			sendInventoryItem(netmsg.MSG_TRY_EQUIP, dragged)
-			placeInventoryDrawable(dragged, fromColumn, fromRow)
+			placeInventoryDrawable_4649B0(dragged, fromColumn, fromRow)
 		}
 		return
 	}
 	if !inStorage || clientInventoryIsSpecialThing(dragged.TypeIDVal) {
-		placeInventoryDrawable(dragged, fromColumn, fromRow)
+		placeInventoryDrawable_4649B0(dragged, fromColumn, fromRow)
 		return
 	}
 	column, row := clientInventoryStorageIndex(local)
@@ -190,16 +190,16 @@ func clientInventoryRelease(screen, local *ntype.Point32) {
 		return
 	}
 	source := saveInventoryCell(int(fromRow), int(fromColumn))
-	if source.count != 0 || !placeInventoryDrawable(dragged, column, row) {
-		placeInventoryDrawable(dragged, fromColumn, fromRow)
+	if source.count != 0 || !placeInventoryDrawable_4649B0(dragged, column, row) {
+		placeInventoryDrawable_4649B0(dragged, fromColumn, fromRow)
 		return
 	}
 	Nox_xxx_clientPlaySoundSpecial_452D80(792, 100)
 	if source.alternate != 0 {
 		destination.alternate, source.alternate = source.alternate, 0
-		storeForeignPointer(unsafe.Pointer(&clientItemStorageNative.secondarySelected), unsafe.Pointer(destination))
+		storeAlternateInventoryCell_6D7BE4(destination)
 	}
-	compactClientInventory()
+	compactClientInventory_461B50()
 }
 
 func clientInventoryEquipmentMatches(a, b *client.Drawable) bool {
@@ -265,7 +265,7 @@ func clientInventoryDropOutside(dragged *client.Drawable, screen *ntype.Point32,
 		dropDraggedInventoryItem(world)
 	}
 	if legacyWords.inventoryDraggingEquippedItem_6D4A94 == 0 {
-		placeInventoryDrawable(dragged, column, row)
+		placeInventoryDrawable_4649B0(dragged, column, row)
 	}
 }
 func handleInventoryAlternatePointer(event int, packed uintptr) int32 {
@@ -342,11 +342,11 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 		return true
 	}
 	if (!weapon && !shield) || inventoryAlternateHands.pending != nil {
-		placeInventoryDrawable(dragged, column, row)
+		placeInventoryDrawable_4649B0(dragged, column, row)
 		return true
 	}
 	if shield {
-		if placeInventoryDrawable(dragged, column, row) {
+		if placeInventoryDrawable_4649B0(dragged, column, row) {
 			selectInventoryAlternateShield(dragged.NetCode32)
 		}
 		return true
@@ -354,17 +354,17 @@ func clientInventoryReleaseOnAlternate(dragged *client.Drawable) bool {
 	cell := saveInventoryCell(int(row), int(column))
 	if clientInventoryAmmo(dragged.TypeIDVal) == 2 {
 		if cell.equipped != 0 {
-			placeInventoryDrawable(dragged, column, row)
+			placeInventoryDrawable_4649B0(dragged, column, row)
 			return true
 		}
 		ammo4 := inventoryStateFindType461600(uint32(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(4)))
 		ammo8 := inventoryStateFindType461600(uint32(GetServer().S().Weapons.WeaponTypeIndexForEquipBit_415840(8)))
 		if ammo4 == nil && ammo8 == nil {
-			placeInventoryDrawable(dragged, column, row)
+			placeInventoryDrawable_4649B0(dragged, column, row)
 			return false
 		}
 	}
-	if placeInventoryDrawable(dragged, column, row) {
+	if placeInventoryDrawable_4649B0(dragged, column, row) {
 		selectInventoryAlternateWeapon(cell, uint32(cell.count)-1)
 	}
 	return true
@@ -490,7 +490,7 @@ func updateInventoryDragSprite() {
 		return
 	}
 	dragged.NetCode32 = cell.codes[0]
-	removeInventoryStackEntry(cell, 0)
+	removeInventoryStackEntry_461E60(cell, 0)
 }
 
 func dropDraggedInventoryItem(position image.Point) int32 {
@@ -513,7 +513,7 @@ func keyEquipInventoryItem(column, row int32) bool {
 		return false
 	}
 	sendInventoryItem(netmsg.MSG_TRY_EQUIP, dragged)
-	return placeInventoryDrawable(dragged, column, row)
+	return placeInventoryDrawable_4649B0(dragged, column, row)
 }
 
 func openInventoryIdentify() int32 {

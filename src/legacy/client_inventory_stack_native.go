@@ -53,10 +53,10 @@ func sub_4619F0() *C.char {
 }
 
 //export sub_461B50
-func sub_461B50() { compactClientInventory() }
+func sub_461B50() { compactClientInventory_461B50() }
 
 //export sub_461E60
 func sub_461E60(cell *C.nox_inventory_cell_t, stackIndex C.uint32_t) *C.nox_inventory_cell_t {
-	removeInventoryStackEntry((*inventoryCell)(unsafe.Pointer(cell)), uint32(stackIndex))
+	removeInventoryStackEntry_461E60((*inventoryCell)(unsafe.Pointer(cell)), uint32(stackIndex))
 	return cell
 }

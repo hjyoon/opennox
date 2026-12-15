@@ -143,9 +143,9 @@ func dropClientInventoryCode(code uint32) {
 	}
 	if cell, index := findInventoryCode(code); cell != nil {
 		refresh := cell.drawable != nil && uint32(cell.drawable.ObjClass)&0x10 != 0
-		removeInventoryStackEntry(cell, uint32(index))
+		removeInventoryStackEntry_461E60(cell, uint32(index))
 		cell.equipped = 0
-		compactClientInventory()
+		compactClientInventory_461B50()
 		if drawable := detachEquippedInventoryDrawable(code); drawable != nil {
 			GetClient().FreeDrawable_45A4B0(drawable)
 		}

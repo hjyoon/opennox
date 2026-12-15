@@ -14,7 +14,6 @@ func TestAudioEventOwnsSubmittedVoice_452580(t *testing.T) {
 	current := &nativeAudioEffectEvent{}
 	state := &nativeAudioEffectsState{
 		voices: []ail.Sample{kept, reused, unrelated},
-		next:   0,
 		events: []*nativeAudioEffectEvent{previous, other},
 	}
 

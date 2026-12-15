@@ -247,10 +247,10 @@ func TestNativeAudioEffectsLiveServiceChild(t *testing.T) {
 	if foreignSource.State() != openal.Playing || foreignSource.Getf(openal.AlGain) != float32(23)/127 || foreign.UserData() != uint32(12345) || idle.Status() == 4 || openal.Source(*idle.GetSource()).Getf(openal.AlGain) != float32(19)/127 {
 		t.Fatal("FX service modified a foreign or idle sample")
 	}
-	if !nativeAudioFX.play(sound.ID(1), 33) {
+	reused := nativeAudioFX.playPanned(sound.ID(1), 33, 0, 0)
+	if reused == 0 {
 		t.Fatal("re-enabled FX did not admit a future sound")
 	}
-	reused := nativeAudioFX.voices[(nativeAudioFX.next+len(nativeAudioFX.voices)-1)%len(nativeAudioFX.voices)]
 	if reused.UserData() != uint32(163*33) {
 		t.Fatal("future sound did not replace the chosen voice's original event volume")
 	}

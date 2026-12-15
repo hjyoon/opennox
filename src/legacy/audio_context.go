@@ -408,30 +408,15 @@ func selectAudioVoice_487810(context unsafe.Pointer, kind int32) unsafe.Pointer 
 	if kind == -1 {
 		kind = 1
 	}
-	selectedGain := uint32(0xffffffff)
-	activePriority, idlePriority := int32(127), int32(127)
-	var active, idle *AudioVoiceNative
-	for node := (*AudioContextNative)(context).Voices.first(); node != nil; node = node.next() {
-		voice := (*AudioVoiceNative)(unsafe.Pointer(node))
-		if voice.Kind != int32(kind) {
-			continue
-		}
-		if voice.Flags&audioVoiceOccupiedMask == 0 {
-			return unsafe.Pointer(voice)
-		}
-		if voice.Flags&audioVoicePlaying != 0 {
-			gain := voice.Mixed.Timers[0].Current
-			if voice.Priority < activePriority || voice.Priority == activePriority && gain < selectedGain && selectedGain-gain >= 0x666 {
-				active, activePriority, selectedGain = voice, voice.Priority, gain
+	selected, _ := SelectAudioVoice_487810(func(visit func(*AudioVoiceNative, AudioVoiceCandidate) bool) {
+		for node := (*AudioContextNative)(context).Voices.first(); node != nil; node = node.next() {
+			voice := (*AudioVoiceNative)(unsafe.Pointer(node))
+			if voice.Kind == kind && !visit(voice, audioVoiceCandidate487810(voice.Flags, voice.Priority, voice.Mixed.Timers[0].Current)) {
+				return
 			}
-		} else if voice.Priority < idlePriority {
-			idle, idlePriority = voice, voice.Priority
 		}
-	}
-	if idle != nil && idlePriority <= activePriority {
-		return unsafe.Pointer(idle)
-	}
-	return unsafe.Pointer(active)
+	})
+	return unsafe.Pointer(selected)
 }
 
 func destroyAudioVoicesByKind_487910(context unsafe.Pointer, kind int32) int32 {

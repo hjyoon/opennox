@@ -113,12 +113,7 @@ func startAudioServices() int {
 					voice.Init()
 					continue
 				}
-				mixedVolume := uint64(eventVolume) * uint64(fx.Timers[0].Current>>16) / VolumeMax
-				volume := int(127 * mixedVolume >> 14)
-				if volume > 127 {
-					volume = 127
-				}
-				voice.SetVolume(volume)
+				nativeAudioFX.setAudioVoiceGainLocked(voice, eventVolume, fx.Timers[0].Current>>16)
 			}
 		}
 		nativeAudioFX.mu.Unlock()

@@ -10,7 +10,7 @@ import (
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 )
 
-func e2eObserveShopAudioPacket(netmsg.Op, sound.ID, int, int, bool)            {}
+func e2eObserveShopAudioPacket(netmsg.Op, sound.ID, int, int, ail.Sample)      {}
 func e2eObserveShopAudioVoiceReuseLocked(*nativeAudioEffectsState, ail.Sample) {}
 
 func (sc *e2eScenario) CheckShopAudio(_, _ int, _, name string) {

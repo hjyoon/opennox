@@ -154,15 +154,19 @@ func defaultNativeSoundDef() nativeSoundDef {
 }
 
 type nativeAudioEffectsState struct {
-	mu              sync.Mutex
-	bank            *nativeAudioBank
-	defs            [nativeSoundDefCount]nativeSoundDef
-	voices          []ail.Sample
-	voicePriorities map[ail.Sample]int
-	events          []*nativeAudioEffectEvent
-	ambient         map[*client.Drawable]*nativeAmbientLoop
-	next            int
-	sequence        uint32
+	mu       sync.Mutex
+	bank     *nativeAudioBank
+	defs     [nativeSoundDefCount]nativeSoundDef
+	voices   []ail.Sample
+	voiceMix map[ail.Sample]nativeAudioVoiceMix
+	events   []*nativeAudioEffectEvent
+	ambient  map[*client.Drawable]*nativeAmbientLoop
+	sequence uint32
+}
+
+type nativeAudioVoiceMix struct {
+	priority  int32
+	mixedGain uint32 // Current 16.16 gain, corresponding to the PE32 voice at +0xB4.
 }
 
 func (s *nativeAudioEffectsState) init(driver ail.Driver, base string) error {
@@ -186,7 +190,6 @@ func (s *nativeAudioEffectsState) init(driver ail.Driver, base string) error {
 	s.mu.Lock()
 	s.bank = bank
 	s.voices = voices
-	s.next = 0
 	s.sequence = 0
 	s.resetDefsLocked()
 	s.mu.Unlock()
@@ -198,11 +201,10 @@ func (s *nativeAudioEffectsState) close() {
 	s.mu.Lock()
 	voices := s.voices
 	s.voices = nil
-	s.voicePriorities = nil
+	s.voiceMix = nil
 	s.bank = nil
 	s.events = nil
 	s.ambient = nil
-	s.next = 0
 	s.mu.Unlock()
 	for _, h := range voices {
 		h.Release()
@@ -217,7 +219,7 @@ func (s *nativeAudioEffectsState) stopPlayback() {
 	}
 	clear(s.events)
 	s.events = s.events[:0]
-	clear(s.voicePriorities)
+	clear(s.voiceMix)
 	// The audio timer still runs while the world is hidden by a briefing.
 	clear(s.ambient)
 }
@@ -509,41 +511,24 @@ func (r *nativeAudioDefDecoder) string8() (string, error) {
 }
 
 func (s *nativeAudioEffectsState) play(id sound.ID, requestedVolume int) bool {
-	return s.playPanned(id, requestedVolume, 0, 0)
+	return s.playPanned(id, requestedVolume, 0, 0) != 0
 }
 
 func (s *nativeAudioEffectsState) playSampleLocked(id sound.ID, def *nativeSoundDef, sample string, requestedVolume int) bool {
 	return s.playSamplePannedLocked(id, def, sample, requestedVolume, 0, int(def.voicePriorityClass), s.playbackPitchLocked(def)) != 0
 }
 
-func (s *nativeAudioEffectsState) takeVoiceLocked(priority int) ail.Sample {
-	// Walk the OpenAL pool from the next allocation position. Prefer a free
-	// voice, then the lowest admissible priority and gain.
-	selected := -1
-	lowestPriority, lowestGain := priority, ^uint32(0)
-	for i := 0; i < len(s.voices); i++ {
-		ind := (s.next + i) % len(s.voices)
-		voice := s.voices[ind]
-		if voice.Status() != 4 {
-			selected = ind
-			break
+func (s *nativeAudioEffectsState) selectVoiceLocked(priority int) ail.Sample {
+	return legacy.AcquireAudioVoice_452810(func(visit func(ail.Sample, legacy.AudioVoiceCandidate) bool) {
+		for _, voice := range s.voices {
+			// Submission holds s.mu through the first buffer. The OpenAL path
+			// therefore exposes playing and free voices at allocation time.
+			playing := voice.Status() == 4
+			mix := s.voiceMix[voice]
+			state := legacy.AudioVoiceCandidate{Priority: mix.priority, MixedGain: mix.mixedGain, Playing: playing, Occupied: playing}
+			if !visit(voice, state) {
+				return
+			}
 		}
-		category := s.voicePriorities[voice]
-		gain, _ := voice.UserData().(uint32)
-		if category <= lowestPriority && (selected < 0 || category < lowestPriority || gain < lowestGain) {
-			selected, lowestPriority, lowestGain = ind, category, gain
-		}
-	}
-	if selected < 0 {
-		return 0
-	}
-	voice := s.voices[selected]
-	s.next = (selected + 1) % len(s.voices)
-	if s.voicePriorities == nil {
-		s.voicePriorities = make(map[ail.Sample]int, len(s.voices))
-	}
-	s.voicePriorities[voice] = priority
-	e2eObserveShopAudioVoiceReuseLocked(s, voice)
-	e2eObserveDoorAudioVoiceReuseLocked(s, voice)
-	return voice
+	}, int32(priority))
 }

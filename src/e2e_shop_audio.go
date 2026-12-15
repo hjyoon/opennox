@@ -37,31 +37,30 @@ var e2eShopAudioProbe *e2eShopAudioProbeState
 // This probe reads the source and its hardware counters without replacing
 // audio, callbacks, clocks, sample data or RNG. It works on a remote client
 // without a local HostUnit or server trade session.
-func e2eObserveShopAudioPacket(op netmsg.Op, id sound.ID, volume, pan int, submitted bool) {
+func e2eObserveShopAudioPacket(op netmsg.Op, id sound.ID, volume, pan int, voice ail.Sample) {
 	probe := e2eShopAudioProbe
 	if probe == nil || id != probe.id {
 		return
 	}
-	if op != netmsg.MSG_AUDIO_PLAYER_EVENT || !submitted || volume <= 0 {
-		probe.failure = fmt.Sprintf("shop audio packet=%s submitted=%t volume=%d", op, submitted, volume)
+	if op != netmsg.MSG_AUDIO_PLAYER_EVENT || voice == 0 || volume <= 0 {
+		probe.failure = fmt.Sprintf("shop audio packet=%s submitted=%t volume=%d", op, voice != 0, volume)
 		return
 	}
 	nativeAudioFX.mu.Lock()
 	defer nativeAudioFX.mu.Unlock()
 	def := &nativeAudioFX.defs[id]
+	owned := false
+	for _, event := range nativeAudioFX.events {
+		if event.id == id {
+			for _, candidate := range event.voices {
+				owned = owned || candidate == voice
+			}
+		}
+	}
 	if id == sound.SoundTreasurePickup {
 		if nativeAudioFX.bank == nil || len(nativeAudioFX.voices) == 0 || len(def.sampleIDs) == 0 {
 			probe.failure = "trade coin audio requires the stock effect bank and native voices"
 			return
-		}
-		voice := nativeAudioFX.voices[(nativeAudioFX.next+len(nativeAudioFX.voices)-1)%len(nativeAudioFX.voices)]
-		owned := false
-		for _, event := range nativeAudioFX.events {
-			if event.id == id {
-				for _, candidate := range event.voices {
-					owned = owned || candidate == voice
-				}
-			}
 		}
 		ptr := voice.GetSource()
 		if !owned || ptr == nil {
@@ -93,15 +92,6 @@ func e2eObserveShopAudioPacket(op netmsg.Op, id sound.ID, volume, pan int, submi
 	if blocks != 4 || entry.name != "otrapclk" {
 		probe.failure = fmt.Sprintf("unexpected stock InventoryPickup sample=%q blocks=%d", entry.name, blocks)
 		return
-	}
-	voice := nativeAudioFX.voices[(nativeAudioFX.next+len(nativeAudioFX.voices)-1)%len(nativeAudioFX.voices)]
-	owned := false
-	for _, event := range nativeAudioFX.events {
-		if event.id == id {
-			for _, candidate := range event.voices {
-				owned = owned || candidate == voice
-			}
-		}
 	}
 	ptr := voice.GetSource()
 	if !owned || ptr == nil {

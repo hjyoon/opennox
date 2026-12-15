@@ -11,7 +11,6 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
-	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
@@ -247,10 +246,11 @@ func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLo
 		}
 		if len(event.voices) != 0 {
 			event.volume = gain
+			fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 			for _, voice := range event.voices {
 				voice.SetUserData(gain)
 				voice.SetPan(nativeAudioSamplePan(loop.pan))
-				setNativeAudioVoiceVolume(voice, gain)
+				s.setAudioVoiceGainLocked(voice, gain, fx.Timers[0].Current>>16)
 				// Continuous sequences feed the second AIL buffer ahead of completion;
 				// a moving emitter changes gain/pan without restarting either buffer.
 				if def.playbackFlags&sound.EventUseSampleDelay == 0 && !loop.exhausted {
@@ -275,20 +275,13 @@ func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLo
 	if loop.exhausted || timer.PlatformTicks() < loop.until {
 		return
 	}
-	// Apply the original per-sound limit first: a louder replacement can free
-	// its old voice even when the pool is full. Other background loops yield
-	// a saturated pool to active gameplay effects.
+	// A louder instance can displace the previous event of the same sound.
 	if !s.admitAudioEventLocked(loop.id, def, gain) {
 		return
 	}
-	idle := false
-	for _, voice := range s.voices {
-		if voice.Status() != 4 {
-			idle = true
-			break
-		}
-	}
-	if !idle {
+	priority := int(def.voicePriorityClass)
+	voice := s.selectVoiceLocked(priority)
+	if voice == 0 {
 		return
 	}
 	entry := s.nextAmbientSampleLocked(loop, def)
@@ -296,8 +289,7 @@ func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLo
 		return
 	}
 	event := &nativeAudioEffectEvent{id: loop.id, bank: s.bank, volume: gain}
-	voice := s.playSamplePannedLocked(loop.id, def, entry.name, loop.volume, loop.pan, int(def.voicePriorityClass), s.playbackPitchLocked(def))
-	if voice == 0 {
+	if !s.submitAudioSampleLocked(voice, loop.id, def, entry, loop.volume, loop.pan, priority, s.playbackPitchLocked(def)) {
 		return
 	}
 	s.trackAudioEventVoiceLocked(event, voice)
@@ -307,14 +299,4 @@ func (s *nativeAudioEffectsState) serviceAmbientLoopLocked(loop *nativeAmbientLo
 	s.events[index] = event
 	loop.event, loop.format = event, entry
 	s.serviceAmbientLoopLocked(loop, def)
-}
-
-func setNativeAudioVoiceVolume(voice ail.Sample, gain uint32) {
-	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
-	mixed := uint64(gain) * uint64(fx.Timers[0].Current>>16) / VolumeMax
-	volume := int(uint64(127) * mixed >> 14)
-	if volume > 127 {
-		volume = 127
-	}
-	voice.SetVolume(volume)
 }

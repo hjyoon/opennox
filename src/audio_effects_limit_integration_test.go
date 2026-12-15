@@ -111,11 +111,11 @@ func TestNativeAudioEffectsEventLimitChild(t *testing.T) {
 	t.Run("overweight-repeated-movement", func(t *testing.T) {
 		s := fixture(t, 1, 2, false)
 		before := queued()
-		if !s.playPanned(heavy, 100, -40, 0) || s.voices[0].Status() != 4 {
+		if s.playPanned(heavy, 100, -40, 0) == 0 || s.voices[0].Status() != 4 {
 			t.Fatal("first exertion did not reach a real active source")
 		}
 		for i := 0; i < 120; i++ {
-			if s.playPanned(heavy, 100, 40, 0) {
+			if s.playPanned(heavy, 100, 40, 0) != 0 {
 				t.Fatalf("movement event %d restarted/overlapped the active exertion", i+1)
 			}
 		}

@@ -21,7 +21,7 @@ func TestNativeAudioDefinitionsAudit(t *testing.T) {
 	if err != nil || report.bankSamples != 1 || report.enabledDefinitions != 2 || report.sampleReferences != 2 || report.emptyDefinitions != 1 {
 		t.Fatalf("valid definitions report=%+v err=%v", report, err)
 	}
-	if state.defs[sound.SoundWalkOnStone].volume != 123 || state.sequence != 0 || state.next != 0 {
+	if state.defs[sound.SoundWalkOnStone].volume != 123 || state.sequence != 0 {
 		t.Fatal("audio audit changed definition gain or sample selection")
 	}
 	state.defs[sound.SoundRunOnStone].sampleIDs = []string{"missing"}

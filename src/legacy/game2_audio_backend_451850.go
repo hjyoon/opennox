@@ -439,30 +439,14 @@ func acquireAudioEventVoice_452810(priority int32, repeatFlags int8) *game2Audio
 	if b == nil {
 		return nil
 	}
-	var chosen, pending *game2AudioVoice
-	activePriority, pendingPriority := int32(127), int32(127)
-	level := uint32(0xffffffff)
-	for _, v := range b.Voices {
-		if v.Flags&audioVoiceOccupiedMask == 0 {
-			chosen = v
-			break
-		}
-		if v.Flags&audioVoicePlaying != 0 {
-			if v.Priority < activePriority || (v.Priority == activePriority && v.Mixed.Timers[0].Current < level && level-v.Mixed.Timers[0].Current >= 0x666) {
-				chosen = v
-				activePriority = v.Priority
-				level = v.Mixed.Timers[0].Current
+	chosen := AcquireAudioVoice_452810(func(visit func(*game2AudioVoice, AudioVoiceCandidate) bool) {
+		for _, voice := range b.Voices {
+			if !visit(voice, audioVoiceCandidate487810(voice.Flags, voice.Priority, voice.Mixed.Timers[0].Current)) {
+				return
 			}
 		}
-		if v.Flags&audioVoicePlaying == 0 && v.Priority < pendingPriority {
-			pending = v
-			pendingPriority = v.Priority
-		}
-	}
-	if pending != nil && (chosen == nil || pendingPriority <= activePriority) {
-		chosen = pending
-	}
-	if chosen == nil || chosen.Flags&audioVoiceOccupiedMask != 0 && chosen.Priority > priority {
+	}, priority)
+	if chosen == nil {
 		return nil
 	}
 	game2AudioVoiceStop(chosen)

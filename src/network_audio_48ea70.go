@@ -15,8 +15,8 @@ type audioEventHooks48EA70 struct {
 
 // The original A6/A7 packets are four bytes: opcode, signed pan, and a
 // little-endian word containing a ten-bit sound ID and six-bit half-volume.
-// Admission and distance attenuation remain server-side; both client paths
-// use the initialized native FX bank instead of the dormant PE32 allocator.
+// Admission and distance attenuation remain server-side. Both client packet
+// kinds use the same initialized FX bank and channel selection.
 func handleAudioEventNative48EA70(op netmsg.Op, data []byte, hooks audioEventHooks48EA70) int {
 	if op != netmsg.MSG_AUDIO_EVENT && op != netmsg.MSG_AUDIO_PLAYER_EVENT {
 		return -1
@@ -45,8 +45,9 @@ func (c *Client) handleAudioEventPacketNative48EA70(op netmsg.Op, data []byte) i
 	return handleAudioEventNative48EA70(op, data, audioEventHooks48EA70{
 		connected: nox_client_isConnected,
 		play: func(id sound.ID, volume, pan, priorityBonus int) bool {
-			played := nativeAudioFX.playPanned(id, volume, pan, priorityBonus)
-			e2eObserveShopAudioPacket(op, id, volume, pan, played)
+			voice := nativeAudioFX.playPanned(id, volume, pan, priorityBonus)
+			played := voice != 0
+			e2eObserveShopAudioPacket(op, id, volume, pan, voice)
 			e2eObserveDoorAudioPacket(op, id, volume, played)
 			if audioEffectsDebug {
 				audioEffectsLog.Printf("network %s sound=%s volume=%d pan=%d submitted=%t", op, id, volume, pan, played)

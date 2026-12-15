@@ -74,6 +74,14 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	}
 	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	*fx = timer.TimerGroup{}
+	fx.Timers[0].SetRaw(1)
+	first := nativeAudioFX.playPanned(sound.SoundShellClick, 80, 0, 0)
+	second := nativeAudioFX.playPanned(sound.SoundShellClick, 10, 0, 0)
+	if first == 0 || second == 0 || first == second ||
+		nativeAudioFX.playPanned(sound.SoundShellSelect, 100, 0, 0) != first {
+		t.Fatal("equal post-mix gains did not retain the first native-list candidate")
+	}
+	nativeAudioFX.stopPlayback()
 	fx.Timers[0].SetRaw(VolumeMax)
 	listener, freeListener := alloc.NewHigh(client.Drawable{})
 	t.Cleanup(freeListener)
@@ -86,6 +94,21 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 		dr.ObjFlags = object.Flags(0x1000000)
 	}
 	update := func(dr *client.Drawable) { nativeAudioFX.updateDrawableLoop(dr, listener, 0, 0, 640) }
+	first = nativeAudioFX.playPanned(sound.SoundShellClick, 30, 0, 2)
+	second = nativeAudioFX.playPanned(sound.SoundShellClick, 70, 0, 2)
+	update(a)
+	if first == 0 || second == 0 || nativeAudioFX.ambient[a].event != nil || nativeAudioFX.ambient[a].cycles != 0 {
+		t.Fatal("the saturated pool admitted lower-priority ambient audio or advanced the sequence")
+	}
+	equalPriority := def
+	equalPriority.voicePriorityClass += 2
+	nativeAudioFX.defs[sound.SoundLoopAmbBrook2] = equalPriority
+	update(a)
+	if event := nativeAudioFX.ambient[a].event; event == nil || len(event.voices) != 1 || event.voices[0] != first {
+		t.Fatal("the ambient event did not reuse the quietest equally ranked voice")
+	}
+	nativeAudioFX.stopPlayback()
+	nativeAudioFX.defs[sound.SoundLoopAmbBrook2] = def
 	update(a)
 	owner := nativeAudioFX.ambient[a]
 	if owner == nil || owner.event == nil {
@@ -106,7 +129,6 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 		v.Init()
 	}
 	nativeAudioFX.events = nil
-	nativeAudioFX.next = 0
 	nativeAudioFX.defs[sound.SoundLoopAmbBrook2].maxConcurrentEvents = 1
 	a.WorldPosition = image.Pt(400, 0)
 	update(a)
@@ -118,7 +140,8 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	}
 	// Reuse the freed sample for a gameplay event before unlinking the stale
 	// old owner. It must never stop or retune that new sample generation.
-	if !nativeAudioFX.play(sound.SoundShellClick, 100) {
+	afterReuse := nativeAudioFX.playPanned(sound.SoundShellClick, 100, 0, 0)
+	if afterReuse == 0 {
 		t.Fatal("replacement gameplay event")
 	}
 	nativeAudioFX.stopDrawableLoop(a)
@@ -131,7 +154,7 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	if len(nativeAudioFX.ambient) != 0 || len(current.voices) != 1 || current.voices[0].Status() == 4 {
 		t.Fatal("definition reload retained positional playback")
 	}
-	if nativeAudioFX.voices[0].Status() != 4 {
+	if afterReuse.Status() != 4 {
 		t.Fatal("definition reload stopped unrelated gameplay audio")
 	}
 	nativeAudioFX.defs[sound.SoundLoopAmbBrook2] = def

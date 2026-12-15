@@ -11,7 +11,12 @@ import (
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-var wolServerIcons [2][3][2]*noxrender.Image
+const (
+	wolMapPingThresholdsOffset_59C5BC = 0x59C5BC - 0x587000
+	wolMapPingTierCount               = 3
+)
+
+var wolServerIcons [2][wolMapPingTierCount][2]*noxrender.Image
 var wolMapRowEventC unsafe.Pointer
 
 func wolCopyBytesToWide[T ~uint16](dst []T, src string) *T {
@@ -118,7 +123,18 @@ func wolNodeFromRecord(record *Nox_gui_server_ent_t) *wolServerListNode {
 	return (*wolServerListNode)(unsafe.Add(unsafe.Pointer(record), -int(offset)))
 }
 
-func updateWOLMapRowIcon(record *Nox_gui_server_ent_t) int32 {
+func wolMapPingTier_437327(pingMilliseconds int32) int {
+	thresholds := memmap.PtrT[[wolMapPingTierCount]uint32](0x587000, wolMapPingThresholdsOffset_59C5BC)
+	for tier, upperLimit := range thresholds {
+		// GAME.EXE 0043732F compares the packed latency DWORD as unsigned.
+		if uint32(pingMilliseconds) <= upperLimit {
+			return tier
+		}
+	}
+	return wolMapPingTierCount - 1
+}
+
+func updateWOLMapRowIcon_437320(record *Nox_gui_server_ent_t) int32 {
 	if record == nil {
 		return 0
 	}
@@ -126,10 +142,7 @@ func updateWOLMapRowIcon(record *Nox_gui_server_ent_t) int32 {
 	if row == nil {
 		return 0
 	}
-	tier := 0
-	for tier < 2 && record.PingMilliseconds > memmap.Int32(0x587000, 87484+4*uintptr(tier)) {
-		tier++
-	}
+	tier := wolMapPingTier_437327(record.PingMilliseconds)
 	small := bool2int(LobbySelectedRegion_59C574() == -1)
 	images := wolServerIcons[small][tier]
 	draw := row.DrawData()
@@ -146,7 +159,7 @@ func addWOLServerRow(record *Nox_gui_server_ent_t) {
 	}
 	node := wolNodeFromRecord(record)
 	if node.row != nil {
-		updateWOLMapRowIcon(record)
+		updateWOLMapRowIcon_437320(record)
 		return
 	}
 	row := wolCreateMapRow(record)
@@ -154,7 +167,7 @@ func addWOLServerRow(record *Nox_gui_server_ent_t) {
 		return
 	}
 	node.row = row
-	updateWOLMapRowIcon(record)
+	updateWOLMapRowIcon_437320(record)
 	label := record.ServerName()
 	if label == "" {
 		label = wolRowAddress(record)

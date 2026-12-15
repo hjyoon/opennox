@@ -17,7 +17,7 @@ import (
 
 //export sub_437320
 func sub_437320(record *C.nox_gui_server_ent_t) C.int {
-	return C.int(updateWOLMapRowIcon((*Nox_gui_server_ent_t)(unsafe.Pointer(record))))
+	return C.int(updateWOLMapRowIcon_437320((*Nox_gui_server_ent_t)(unsafe.Pointer(record))))
 }
 
 //export sub_4375C0

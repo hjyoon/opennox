@@ -73,12 +73,14 @@ type guiParser struct {
 		font unsafe.Pointer
 		gui.StyleDefaults
 	}
-	widgets struct {
-		radioButton *gui.RadioButtonData
-		slider      *gui.SliderData
-		scrollBox   *gui.ScrollListBoxData
-		entryField  *gui.EntryFieldData
-		staticText  *gui.StaticTextData
+	// GAME.EXE 004A10A0 (PE32 0x0A10A0) reuses one DATA record per
+	// widget type. Constructors copy the options into their own storage.
+	widgetOptions struct {
+		radioButton gui.RadioButtonData   // Original address 00713268.
+		slider      gui.SliderData        // Original address 00713270.
+		scrollBox   gui.ScrollListBoxData // Original address 007136A0.
+		entryField  gui.EntryFieldData    // Original address 00713280.
+		staticText  gui.StaticTextData    // Original address 00713808.
 	}
 }
 
@@ -312,10 +314,7 @@ func (p *guiParser) parseDataField(typ string, buf string, text *gui.TextSources
 	)
 	switch typ {
 	case "VERTSLIDER", "HORZSLIDER":
-		if p.widgets.slider == nil {
-			p.widgets.slider, _ = alloc.New(gui.SliderData{})
-		}
-		d := p.widgets.slider
+		d := &p.widgetOptions.slider
 		*d = gui.SliderData{}
 		v, buf = gui.ParseNextUintField(buf)
 		d.Min = uint32(v)
@@ -325,10 +324,7 @@ func (p *guiParser) parseDataField(typ string, buf string, text *gui.TextSources
 		d.Value = 0
 		return d, true
 	case "SCROLLLISTBOX":
-		if p.widgets.scrollBox == nil {
-			p.widgets.scrollBox, _ = alloc.New(gui.ScrollListBoxData{})
-		}
-		d := p.widgets.scrollBox
+		d := &p.widgetOptions.scrollBox
 		*d = gui.ScrollListBoxData{}
 		v, buf = gui.ParseNextUintField(buf)
 		d.Capacity = uint16(v)
@@ -346,10 +342,7 @@ func (p *guiParser) parseDataField(typ string, buf string, text *gui.TextSources
 		d.RequireSelection = uint32(v)
 		return d, true
 	case "ENTRYFIELD":
-		if p.widgets.entryField == nil {
-			p.widgets.entryField, _ = alloc.New(gui.EntryFieldData{})
-		}
-		d := p.widgets.entryField
+		d := &p.widgetOptions.entryField
 		*d = gui.EntryFieldData{}
 		v, buf = gui.ParseNextUintField(buf)
 		d.TextCapacity = uint16(v)
@@ -380,10 +373,7 @@ func (p *guiParser) parseDataField(typ string, buf string, text *gui.TextSources
 		}
 		return d, true
 	case "STATICTEXT":
-		if p.widgets.staticText == nil {
-			p.widgets.staticText, _ = alloc.New(gui.StaticTextData{})
-		}
-		d := p.widgets.staticText
+		d := &p.widgetOptions.staticText
 		*d = gui.StaticTextData{}
 		v, buf = gui.ParseNextUintField(buf)
 		d.Center = uint32(bool2int(v != 0))
@@ -394,19 +384,15 @@ func (p *guiParser) parseDataField(typ string, buf string, text *gui.TextSources
 		d.Text = alloc.InternCString16(text.StaticText())
 		return d, true
 	case "RADIOBUTTON":
-		if p.widgets.radioButton == nil {
-			p.widgets.radioButton, _ = alloc.New(gui.RadioButtonData{})
-		}
-		d := p.widgets.radioButton
+		d := &p.widgetOptions.radioButton
 		*d = gui.RadioButtonData{}
-		v, buf = gui.ParseNextUintField(buf)
+		v, _ = gui.ParseNextUintField(buf)
 		d.CenterLabel = uint32(v)
-		// TODO: is this correct?
-		if p.widgets.staticText == nil {
-			p.widgets.staticText, _ = alloc.New(gui.StaticTextData{})
+		// GAME.EXE 004A13A5 (PE32 0x0A13A5) also normalizes the
+		// separate static text record at 0071380C.
+		if p.widgetOptions.staticText.Center != 0 {
+			p.widgetOptions.staticText.Center = 1
 		}
-		d2 := p.widgets.staticText
-		d2.Center = uint32(bool2int(p.widgets.staticText.Center != 0))
 		return d, true
 	}
 	return nil, true

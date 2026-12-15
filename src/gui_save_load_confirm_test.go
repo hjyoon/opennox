@@ -48,6 +48,7 @@ func TestSaveLoadConfirmRejectsUnavailableSlot(t *testing.T) {
 				}
 				return gui.RawEventResp(uintptr(uint32(int32(tc.index))))
 			})
+			t.Cleanup(func() { win.SetMessageProc(nil) })
 			campaignSaveDateColumn_6DCB84 = win
 			if tc.missing {
 				campaignSaveDateColumn_6DCB84 = nil

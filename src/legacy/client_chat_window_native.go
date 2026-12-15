@@ -13,6 +13,8 @@ import "unsafe"
 func init() {
 	clientChatWindowProcC = C.sub_46A820
 	clientChatEntryProcC = C.sub_46A7E0
+	clientChatEntryDrawC_46A5D0 = C.sub_46A5D0
+	registerWindowDraw(clientChatEntryDrawC_46A5D0, sub_46A5D0)
 }
 
 //export nox_client_chat_active_storage

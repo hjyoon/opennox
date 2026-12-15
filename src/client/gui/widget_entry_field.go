@@ -70,6 +70,23 @@ func entryFieldData(win *Window) *EntryFieldData {
 	return (*EntryFieldData)(win.WidgetData)
 }
 
+// EntryFieldIMEPreview returns the live Korean or Chinese composition when
+// the focused field takes its preview from the input handler.
+func EntryFieldIMEPreview(win *Window) (text string, usesPreview bool) {
+	if win == nil {
+		return "", false
+	}
+	g := win.GUI()
+	if g.Focused() != win || g.inp == nil {
+		return "", false
+	}
+	language := g.inp.Language()
+	if language != 6 && language != 8 {
+		return "", false
+	}
+	return g.inp.GetTextEditBuf(), true
+}
+
 func EntryFieldValue(win *Window) string {
 	if d := entryFieldData(win); d != nil {
 		return alloc.GoString16S(d.Text[:])
@@ -391,8 +408,8 @@ func EntryFieldDraw(win *Window, draw *WindowData) int {
 	}
 	focused := g.Focused() == win
 	livePreview := false
-	if focused && g.inp != nil && (g.inp.Language() == 6 || g.inp.Language() == 8) {
-		preview := []rune(g.inp.GetTextEditBuf())
+	if value, usesPreview := EntryFieldIMEPreview(win); usesPreview {
+		preview := []rune(value)
 		livePreview = len(preview) != 0
 		if d.MaskText != 0 {
 			for i := range preview {

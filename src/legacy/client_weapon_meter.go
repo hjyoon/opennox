@@ -33,7 +33,7 @@ func initEquippedWeaponMeter(parent *gui.Window, x, y, width, height int32) {
 
 func initWeaponCharges(parent *gui.Window, x, y, width, height int32) bool {
 	charges := createMeterWindow(parent, 1032, x, y, width, height, 5,
-		clientMeterCallbacks{draw: weaponChargeDrawC}, nil, drawWeaponCharges, "ToolTipCharges")
+		clientMeterCallbacks{draw: weaponChargeDrawC}, nil, drawWeaponCharges_471250, "ToolTipCharges")
 	storeGUIWindowReference(&clientTubeMeters[5].win, charges)
 	number := createMeterWindow(parent, 1032, x-17, y-15, 15, 15, 6,
 		clientMeterCallbacks{draw: weaponChargeNumberDrawC}, nil, drawWeaponChargeNumber, "ToolTipCharges")
@@ -126,23 +126,36 @@ func drawEquippedWeaponMeter(win *gui.Window, _ *gui.WindowData) int {
 	return drawInventoryCurrentWeapon(win)
 }
 
-const meterChargeRows = 61
+const weaponChargeRowCount = 61
 
-func drawMeterChargeRow(render Render2, x, y int, row uintptr) {
-	pos := memmap.PtrT[[3]byte](0x587000, 147904+8*row)
-	render.DrawRectFilledOpaque(x+int(pos[0]), y+int(pos[1]), int(pos[2]), 1, render.Data().Color2())
+type weaponChargeGaugeRow struct {
+	x                 uint8 // PE32 +0x00.
+	y                 uint8 // PE32 +0x01.
+	width             uint8 // PE32 +0x02.
+	_                 uint8
+	lastInputSequence uint32 // PE32 +0x04, compared at GAME.EXE 004713E1.
 }
 
-func drawWeaponCharges(win *gui.Window, _ *gui.WindowData) int {
+func weaponChargeGaugeRows_5AB1C0() *[weaponChargeRowCount]weaponChargeGaugeRow {
+	return memmap.PtrT[[weaponChargeRowCount]weaponChargeGaugeRow](0x587000, 0x5AB1C0-0x587000)
+}
+
+func drawWeaponChargeRow(render Render2, x, y int, row *weaponChargeGaugeRow) {
+	render.DrawRectFilledOpaque(x+int(row.x), y+int(row.y), int(row.width), 1, render.Data().Color2())
+}
+
+// drawWeaponCharges_471250 draws the charge gauge. GAME.EXE PE32 offset 0x071250.
+func drawWeaponCharges_471250(win *gui.Window, _ *gui.WindowData) int {
 	meter := &clientTubeMeters[uintptr(win.WidgetData)]
 	pos := win.GlobalPos()
 	x, y := int(int32(pos.X)), int(int32(pos.Y))
 	render := GetClient().R2()
-	if meter.maximum == 0 {
+	rows := weaponChargeGaugeRows_5AB1C0()
+	if int32(meter.maximum) < 1 {
 		render.Data().SetColor2(noxcolor.RGBA5551(meter.color))
 		render.Data().SetAlphaEnabled(true)
-		for row := range uintptr(meterChargeRows) {
-			drawMeterChargeRow(render, x, y, row)
+		for i := range rows {
+			drawWeaponChargeRow(render, x, y, &rows[i])
 		}
 		render.Data().SetAlphaEnabled(false)
 		return 1
@@ -157,14 +170,14 @@ func drawWeaponCharges(win *gui.Window, _ *gui.WindowData) int {
 	if maximum > 30 {
 		gap = 0
 	}
-	rowsPerCharge := (gap+meterChargeRows)/maximum - gap
-	fraction := float32(float64(gap+meterChargeRows-maximum*((gap+meterChargeRows)/maximum)) / float64(maximum))
+	rowsPerCharge := (gap+weaponChargeRowCount)/maximum - gap
+	fraction := float32(float64(gap+weaponChargeRowCount-maximum*((gap+weaponChargeRowCount)/maximum)) / float64(maximum))
 	phase := float32(0.001)
 	unit := math.Float64frombits(uint64(legacyWords.doubleOneBits_583978))
-	bottom := meterChargeRows - rowsPerCharge
-	for cell := uint32(0); ; cell++ {
+	bottom := weaponChargeRowCount - rowsPerCharge
+	for cell := int32(0); ; cell++ {
 		color := meter.shadow
-		if cell < uint32(meter.current) {
+		if cell < int32(meter.current) {
 			color = meter.color
 		}
 		row, count := bottom, max(1, rowsPerCharge)
@@ -182,15 +195,15 @@ func drawWeaponCharges(win *gui.Window, _ *gui.WindowData) int {
 			count += row
 			row = 0
 		}
-		for end := min(row+count, meterChargeRows); row < end; row++ {
-			last := memmap.PtrUint32(0x587000, 147908+8*uintptr(row))
-			if *last != sequence {
-				drawMeterChargeRow(render, x, y, uintptr(row))
-				*last = sequence
+		for end := min(row+count, weaponChargeRowCount); row < end; row++ {
+			entry := &rows[row]
+			if entry.lastInputSequence != sequence {
+				drawWeaponChargeRow(render, x, y, entry)
+				entry.lastInputSequence = sequence
 			}
 		}
 		render.Data().SetAlphaEnabled(false)
-		if cell+1 >= uint32(meter.maximum) {
+		if cell+1 >= int32(meter.maximum) {
 			break
 		}
 	}

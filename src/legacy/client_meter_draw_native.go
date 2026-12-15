@@ -20,7 +20,7 @@ func sub_470F40_draw(win *C.nox_window, _ *C.nox_window_data) C.int {
 
 //export sub_471250
 func sub_471250(win *C.nox_window, _ *C.nox_window_data) C.int {
-	return C.int(drawWeaponCharges(asWindow(win), nil))
+	return C.int(drawWeaponCharges_471250(asWindow(win), nil))
 }
 
 //export sub_471450

@@ -1170,7 +1170,7 @@ func (c *Client) clearClientSessionNetwork_4371CC() {
 	}
 	c.srv.resetLocalGameSettings_40A380()
 	clientSetServerHost("")
-	freeIncomingTransferBuffer_446580(1)
+	legacy.ReleaseIncomingTransferBuffer_446580(legacy.ClientMOTDTransferSlot)
 	legacy.ReleaseClientSequenceQueue_48D760()
 	if !noxflags.HasGame(noxflags.GameHost) {
 		c.srv.NetList.ResetAll()

@@ -120,7 +120,7 @@ func ShowClientMOTD_4467F0() {
 		}
 		root.Flags |= gui.StatusEnabled
 		list.Flags |= gui.StatusEnabled
-		if p := IncomingTransferBuffer_69E05C(1); p != nil {
+		if p := IncomingTransferBuffer_69E05C(ClientMOTDTransferSlot); p != nil {
 			text := alloc.GoString((*byte)(p))
 			for len(text) != 0 {
 				end := strings.IndexAny(text, "\r\n")

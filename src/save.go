@@ -31,12 +31,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const (
-	pendingCharacterSaveTransfersOffset_6552F8 = 527716 // GAME.EXE 0x419EC2 sets the player bit.
-	incomingTransferLengthOffset_69E054        = 826048 // GAME.EXE 0x44655B stores a payload length.
-	incomingTransferPointerOffset_69E05C       = 826056 // GAME.EXE 0x446546 stores a four-byte pointer slot.
-	incomingTransferReadyOffset_69E064         = 826064 // GAME.EXE 0x446562 marks a payload ready.
-)
+const pendingCharacterSaveTransfersOffset_6552F8 = 527716 // GAME.EXE 0x419EC2 sets the player bit.
 const (
 	coopSaveHeaderBit8Offset_751F58 = 1563076 // GAME.EXE 0x4DB47A reads the word that supplies save header bit 8.
 )
@@ -471,36 +466,6 @@ func pollQuestShutdownSaves_4DCE00() {
 	}
 }
 
-func setIncomingTransferBuffer_446520(index int, data []byte) {
-	freeIncomingTransferBuffer_446580(index)
-	if len(data) == 0 {
-		return
-	}
-	buffer, _ := alloc.Make([]byte{}, len(data))
-	copy(buffer, data)
-	payload := unsafe.Pointer(&buffer[0])
-	legacy.SetIncomingTransferBufferPointer_69E05C(index, payload)
-	*memmap.PtrPtr(0x5D4594, incomingTransferPointerOffset_69E05C+4*uintptr(index)) = payload
-	*memmap.PtrUint32(0x5D4594, incomingTransferLengthOffset_69E054+4*uintptr(index)) = uint32(len(buffer))
-	*memmap.PtrUint32(0x5D4594, incomingTransferReadyOffset_69E064+4*uintptr(index)) = 1
-}
-
-func freeIncomingTransferBuffer_446580(index int) {
-	pointerSlot := memmap.PtrPtr(0x5D4594, incomingTransferPointerOffset_69E05C+4*uintptr(index))
-	payload := legacy.IncomingTransferBuffer_69E05C(index)
-	if payload == nil {
-		payload = *pointerSlot
-	}
-	if payload != nil {
-		alloc.FreePtr(payload)
-	}
-	legacy.SetIncomingTransferBufferPointer_69E05C(index, nil)
-	*pointerSlot = nil
-	*memmap.PtrUint32(0x5D4594, incomingTransferPointerOffset_69E05C+4*uintptr(index)) = 0
-	*memmap.PtrUint32(0x5D4594, incomingTransferLengthOffset_69E054+4*uintptr(index)) = 0
-	*memmap.PtrUint32(0x5D4594, incomingTransferReadyOffset_69E064+4*uintptr(index)) = 0
-}
-
 func xferDataCallback(conn server.XferConn, data netxfer.Data) {
 	ind := conn.Conn.Player()
 	handleReceivedTransfer_40AF90(ind, data)
@@ -513,7 +478,7 @@ func handleReceivedTransfer_40AF90(ind ntype.PlayerInd, data netxfer.Data) {
 	}
 	switch data.Action {
 	case server.NetXferMOTD:
-		setIncomingTransferBuffer_446520(1, data.Data)
+		legacy.StoreIncomingTransferBuffer_446520(legacy.ClientMOTDTransferSlot, data.Data)
 	case server.NetXferSavedata:
 		path := clientCurSave().Path()
 		saveReceivedCharacter_41C8F0(path, data.Data)

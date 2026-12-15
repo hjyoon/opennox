@@ -1,9 +1,6 @@
 package opennox
 
 import (
-	"go/ast"
-	"go/parser"
-	"go/token"
 	"testing"
 	"unsafe"
 
@@ -11,39 +8,14 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func assertPlasmaNativeDispatch(t *testing.T, dispatcher, native string) {
-	t.Helper()
-	f, err := parser.ParseFile(token.NewFileSet(), "spells_dur.go", nil, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	found := false
-	for _, decl := range f.Decls {
-		fn, ok := decl.(*ast.FuncDecl)
-		if !ok || fn.Name.Name != dispatcher {
-			continue
-		}
-		ast.Inspect(fn.Body, func(n ast.Node) bool {
-			if call, ok := n.(*ast.CallExpr); ok {
-				if sel, ok := call.Fun.(*ast.SelectorExpr); ok && sel.Sel.Name == native {
-					found = true
-				}
-			}
-			return true
-		})
-	}
-	if !found {
-		t.Fatalf("%s still sends Plasma's native record through the PE32 C callback; missing %s", dispatcher, native)
-	}
-}
-
 func TestSpellsDurationPlasmaCreateNativeDispatch(t *testing.T) {
-	// Fail safely on the unfixed source, before a SIGSEGV or a cgo Go-pointer
-	// violation can terminate the process. Then exercise the actual dispatcher.
-	assertPlasmaNativeDispatch(t, "callCreate4FEBA0", "SpellPlasmaCreate531580")
+	callback := legacy.SpellPlasmaCreatePointer_531580()
+	if _, ok := durationSpells.create.Lookup(callback); !ok {
+		t.Fatal("missing Go callback for Plasma creation")
+	}
 	sp := &spellsDuration{s: &Server{Server: &server.Server{}}}
 	r := &server.DurSpell{EffectData0: -1, EffectData1: 999, Target: &server.Object{}}
-	if got := sp.callCreate4FEBA0(legacy.SpellPlasmaCreatePointer_531580(), r); got != 0 {
+	if got := sp.callCreate4FEBA0(callback, r); got != 0 {
 		t.Fatal(got)
 	}
 	if r.EffectData0 != 0 || r.EffectData1 != 0 || r.Target != nil {
@@ -52,10 +24,13 @@ func TestSpellsDurationPlasmaCreateNativeDispatch(t *testing.T) {
 }
 
 func TestSpellsDurationPlasmaUpdateNativeDispatch(t *testing.T) {
-	assertPlasmaNativeDispatch(t, "callUpdate4FEEF0", "SpellPlasmaUpdate531600")
+	callback := legacy.SpellPlasmaUpdatePointer_531600()
+	if _, ok := durationSpells.update.Lookup(callback); !ok {
+		t.Fatal("missing Go callback for Plasma update")
+	}
 	sp := &spellsDuration{s: &Server{Server: &server.Server{}}}
 	r := &server.DurSpell{PlasmaRayTargetPE32: 0xabcdef, EffectData0: 0x123456, EffectData1: 0x87654321}
-	if got := sp.callUpdate4FEEF0(legacy.SpellPlasmaUpdatePointer_531600(), r); got != 1 {
+	if got := sp.callUpdate4FEEF0(callback, r); got != 1 {
 		t.Fatal(got)
 	}
 	if r.PlasmaRayTargetPE32 != 0xabcdef || r.EffectData0 != 0x123456 || r.EffectData1 != 0x87654321 {
@@ -64,7 +39,10 @@ func TestSpellsDurationPlasmaUpdateNativeDispatch(t *testing.T) {
 }
 
 func TestSpellsDurationPlasmaDestroyNativeDispatch(t *testing.T) {
-	assertPlasmaNativeDispatch(t, "callDestroy4FEDA0", "SpellPlasmaDestroy5319E0")
+	callback := legacy.SpellPlasmaDestroyPointer_5319E0()
+	if _, ok := durationSpells.destroy.Lookup(callback); !ok {
+		t.Fatal("missing Go callback for Plasma cleanup")
+	}
 	sp := &spellsDuration{s: &Server{Server: &server.Server{}}}
 	r := &server.DurSpell{EffectData0: 0x13579}
 	data := &server.WandUseData{Flags: 0x87654324}
@@ -72,7 +50,7 @@ func TestSpellsDurationPlasmaDestroyNativeDispatch(t *testing.T) {
 	wand.UseData.Ptr = unsafe.Pointer(data)
 	rt := sp.plasmaRuntime531580()
 	rt.StoreWeapon(r, wand)
-	sp.callDestroy4FEDA0(legacy.SpellPlasmaDestroyPointer_5319E0(), r)
+	sp.callDestroy4FEDA0(callback, r)
 	if rt.LoadWeapon(r) != nil || data.Flags != 0x87654320 || r.EffectData0 != 0x13579 {
 		t.Fatal("native destroy lost flags or retained wand")
 	}

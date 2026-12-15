@@ -3,6 +3,7 @@ package opennox
 import (
 	"math"
 	"testing"
+	"unsafe"
 
 	"github.com/opennox/libs/spell"
 
@@ -73,5 +74,35 @@ func TestDurationSpellCallbacks4FD400MatchOriginalRegistration(t *testing.T) {
 		if got, ok := durationSpellCallbacksFor_4FD400(id); ok || got != (durationSpellCallbacks{}) {
 			t.Errorf("selector hole %d: callbacks %+v, found %t", id, got, ok)
 		}
+	}
+}
+
+func TestDurationSpellRegistryUsesOriginalPhases(t *testing.T) {
+	create, update, destroy := make(map[unsafe.Pointer]bool), make(map[unsafe.Pointer]bool), make(map[unsafe.Pointer]bool)
+	if len(durationSpells.casts) != 67 {
+		t.Fatalf("duration spell IDs = %d, want 67", len(durationSpells.casts))
+	}
+	for id, callbacks := range durationSpells.casts {
+		if callbacks.create != nil {
+			_, create[callbacks.create] = durationSpells.create.Lookup(callbacks.create)
+			if !create[callbacks.create] {
+				t.Errorf("spell %d lacks its original create callback", id)
+			}
+		}
+		if callbacks.update != nil {
+			_, update[callbacks.update] = durationSpells.update.Lookup(callbacks.update)
+			if !update[callbacks.update] {
+				t.Errorf("spell %d lacks its original update callback", id)
+			}
+		}
+		if callbacks.destroy != nil {
+			_, destroy[callbacks.destroy] = durationSpells.destroy.Lookup(callbacks.destroy)
+			if !destroy[callbacks.destroy] {
+				t.Errorf("spell %d lacks its original destroy callback", id)
+			}
+		}
+	}
+	if len(create) != 19 || len(update) != 21 || len(destroy) != 13 {
+		t.Fatalf("duration callback identities = %d/%d/%d, want 19/21/13", len(create), len(update), len(destroy))
 	}
 }

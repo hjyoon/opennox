@@ -7,6 +7,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -177,6 +178,13 @@ func useSpellCastingItem_53ED90(user, item *server.Object) bool {
 	return true
 }
 
+// GAME.EXE 0053F008 and 0053F092 spill the scaled amount as binary32
+// before converting it to a signed DWORD in 00419A70.
+func scalePotionUseAmount_53F008(amount int32, multiplier float32) int32 {
+	scaled := legacycrt.Mul53TowardZero(float64(amount), float64(multiplier))
+	return server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(scaled))
+}
+
 // GAME.EXE VA 0x53EF70, PE32 file offset 0x13EF70.
 func drinkPotion_53EF70(user, potion *server.Object) bool {
 	s := noxServer
@@ -185,26 +193,30 @@ func drinkPotion_53EF70(user, potion *server.Object) bool {
 	}
 	consumed := false
 	use := potion.UseDataPotion()
+	// 0053EF87 reads the amount once. Health conversion updates that value
+	// for the mana calculation, and the shield cast uses the last amount.
+	var amount int32
+	if use != nil {
+		amount = use.Value
+	}
 	if use != nil && potion.SubClass().AsFood().Has(object.FoodHealthPotion) && user.HealthData != nil && user.HealthData.Cur < user.HealthData.Max {
-		dhp := int(use.Value)
 		if user.Class().Has(object.ClassPlayer) {
 			ud := user.UpdateDataPlayer()
 			if mult := s.Players.ClassStatsMult(ud.Player.PlayerClass()); mult != nil {
-				dhp = int(float64(dhp) * float64(mult.Health))
+				amount = scalePotionUseAmount_53F008(amount, mult.Health)
 			}
 		}
-		legacy.AdjustUnitHP_4EE460(user, dhp)
+		legacy.AdjustUnitHP_4EE460(user, int(amount))
 		s.Audio.EventObj(sound.SoundRestoreHealth, user, 0, 0)
 		consumed = true
 	}
 	if use != nil && potion.SubClass().AsFood().Has(object.FoodManaPotion) && user.Class().Has(object.ClassPlayer) {
 		ud := user.UpdateDataPlayer()
 		if ud.ManaCur < ud.ManaMax {
-			dmp := int(use.Value)
 			if mult := s.Players.ClassStatsMult(ud.Player.PlayerClass()); mult != nil {
-				dmp = int(float64(dmp) * float64(mult.Mana))
+				amount = scalePotionUseAmount_53F008(amount, mult.Mana)
 			}
-			legacy.Nox_xxx_playerManaAdd_4EEB80(user, dmp)
+			legacy.Nox_xxx_playerManaAdd_4EEB80(user, int(amount))
 			s.Audio.EventObj(sound.SoundRestoreMana, user, 0, 0)
 			consumed = true
 		}
@@ -247,11 +259,10 @@ func drinkPotion_53EF70(user, potion *server.Object) bool {
 		}
 	}
 	if use != nil && potion.SubClass().AsFood().Has(object.FoodShieldPotion) {
-		lvl := int(use.Value)
 		s.Nox_xxx_spellAccept4FD400(spell.SPELL_SHIELD, user, user, user, &server.SpellAcceptArg{
 			Obj: user,
 			Pos: user.WorldPosition,
-		}, lvl)
+		}, int(amount))
 		consumed = true
 	}
 	if consumed {

@@ -183,7 +183,7 @@ func (a *playerMeleeAttack538960) hammer() {
 }
 
 func (a *playerMeleeAttack538960) staff(equipment uint32) int {
-	data := (*server.WandUseData)(a.weapon.UseData.Ptr)
+	data := a.weapon.UseData.AsWand()
 	animation := 29
 	if equipment&0x8000 == 0 {
 		if data == nil {

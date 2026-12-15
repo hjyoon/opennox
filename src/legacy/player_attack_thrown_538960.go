@@ -107,7 +107,7 @@ func playerAttackThrownNative538960(
 	var ammo *server.AmmoUseData
 	if equipment&uint32(object.WeaponChakram) == 0 {
 		flags, name = 4, "FanChakramInMotion"
-		ammo = (*server.AmmoUseData)(weapon.UseData.Ptr) // cached before trace
+		ammo = weapon.UseData.AsAmmo() // cached before trace
 	}
 	if !deps.Trace(from, spawn, flags) {
 		deps.AudioEvent(sound.ID(323), owner)

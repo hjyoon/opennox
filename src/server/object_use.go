@@ -76,6 +76,10 @@ func (p UseDataPtr) AsAmmo() *AmmoUseData {
 	return useDataPtrAs[AmmoUseData](p)
 }
 
+func (p UseDataPtr) AsBow() *BowUseData {
+	return useDataPtrAs[BowUseData](p)
+}
+
 func (p UseDataPtr) AsConsume() *ConsumeUseData {
 	return useDataPtrAs[ConsumeUseData](p)
 }
@@ -129,6 +133,15 @@ type AmmoUseData struct {
 }
 
 func (d *AmmoUseData) UseDataPtr() unsafe.Pointer {
+	return unsafe.Pointer(d)
+}
+
+// BowUseData is the one-byte BowUse record from GAME.EXE 005C8DD8.
+type BowUseData struct {
+	ReloadCount uint8 // PE32 +0x00. Read and decremented in 00539BD0.
+}
+
+func (d *BowUseData) UseDataPtr() unsafe.Pointer {
 	return unsafe.Pointer(d)
 }
 

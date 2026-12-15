@@ -20,7 +20,7 @@ func objectUseWandParser(parse func(func() string, *server.WandUseData) bool) se
 			text = rest
 			return word
 		}
-		if !parse(next, (*server.WandUseData)(objt.UseData.Ptr)) {
+		if !parse(next, objt.UseData.AsWand()) {
 			return fmt.Errorf("cannot parse use data for %q", objt.ID())
 		}
 		return nil

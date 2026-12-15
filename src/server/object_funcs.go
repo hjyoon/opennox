@@ -27,9 +27,6 @@ var (
 	updateDataLayouts = make(map[unsafe.Pointer]objectCallbackDataLayout)
 	collideFuncs      = make(map[string]objectDefFunc)
 	collideParseFuncs = make(map[string]ObjectParseFunc)
-	useFuncs          = make(map[string]objectDefFunc)
-	useParseFuncs     = make(map[string]ObjectParseFunc)
-	useDataLayouts    = make(map[unsafe.Pointer]objectCallbackDataLayout)
 	damageFuncs       = make(map[string]unsafe.Pointer)
 	damageSoundFuncs  = make(map[string]unsafe.Pointer)
 	deathFuncs        = make(map[string]objectDefFunc)
@@ -82,8 +79,8 @@ func init() {
 
 	RegisterObjectCollide("NoCollide", nil, 0)
 
-	RegisterObjectUseC("AmmoUse", nil, unsafe.Sizeof(AmmoUseData{}))
-	RegisterObjectUseC("BowUse", nil, 1)
+	registerObjectUseRecord[AmmoUseData]("AmmoUse", nil)
+	registerObjectUseRecord[BowUseData]("BowUse", nil)
 }
 
 // These four GAME.EXE handlers consist of RET at their PE32 entry. Their
@@ -425,23 +422,51 @@ func (p UseFuncPtr) Get() UseFunc {
 	return objUse.Get(p.Ptr)
 }
 
-type UseFunc func(obj, obj2 *Object) bool
+type UseFunc func(owner, item *Object) bool
 
-var objUse = ccall.NewFuncs(wrapForeignObjectUse)
+var (
+	objUse               = ccall.NewFuncs(wrapForeignObjectUse)
+	useFuncs             = make(map[string]*objectUseDefinition)
+	useParseFuncs        = make(map[string]ObjectParseFunc)
+	useRecordsByCallback = make(map[unsafe.Pointer]*objectUseDefinition)
+)
 
-func RegisterObjectUseC(name string, cfnc unsafe.Pointer, sz uintptr) {
-	if _, ok := useFuncs[name]; ok {
-		panic("already registered")
-	}
-	useFuncs[name] = objectDefFunc{Func: cfnc, DataSize: sz}
+// A USE entry in GAME.EXE 005C8DD8 is selected by name at 005363F0
+// (PE32 0x1363F0). Its callback and data size are separate fields.
+type objectUseDefinition struct {
+	objectDefFunc
+	name   string
+	record reflect.Type
 }
 
-func RegisterObjectUse(name string, cfnc unsafe.Pointer, fnc UseFunc, sz uintptr) {
+func registerObjectUseDefinition(name string, callback unsafe.Pointer, size uintptr, record reflect.Type) *objectUseDefinition {
 	if _, ok := useFuncs[name]; ok {
 		panic("already registered")
 	}
-	useFuncs[name] = objectDefFunc{Func: cfnc, DataSize: sz}
-	objUse.Register(cfnc, fnc)
+	definition := &objectUseDefinition{
+		objectDefFunc: objectDefFunc{Func: callback, DataSize: size},
+		name:          name,
+		record:        record,
+	}
+	useFuncs[name] = definition
+	return definition
+}
+
+func RegisterObjectUseC(name string, address unsafe.Pointer, size uintptr) {
+	registerObjectUseDefinition(name, address, size, nil)
+}
+
+func RegisterObjectUse(name string, address unsafe.Pointer, use UseFunc, size uintptr) {
+	registerObjectUseDefinition(name, address, size, nil)
+	objUse.Register(address, use)
+}
+
+func registerObjectUseRecord[T any, P interface {
+	*T
+	UseData
+}](name string, address unsafe.Pointer) *objectUseDefinition {
+	record := reflect.TypeFor[T]()
+	return registerObjectUseDefinition(name, address, record.Size(), record)
 }
 
 // RegisterObjectUseRecordGo uses the same record type for archive sizing and
@@ -450,23 +475,22 @@ func RegisterObjectUseRecordGo[T any, P interface {
 	*T
 	UseData
 }](name string, address unsafe.Pointer, fnc UseFunc) {
-	record := reflect.TypeFor[T]()
-	RegisterObjectUse(name, address, fnc, record.Size())
-	useDataLayouts[address] = objectCallbackDataLayout{name: name, size: record.Size(), record: record}
+	useRecordsByCallback[address] = registerObjectUseRecord[T, P](name, address)
+	objUse.Register(address, fnc)
 }
 
 func checkObjectUseReplacement(callback unsafe.Pointer, data UseData) unsafe.Pointer {
-	layout, checked := useDataLayouts[callback]
-	if checked && reflect.TypeOf(data) != reflect.PointerTo(layout.record) {
-		panic(fmt.Errorf("use %q requires *%v, got %T", layout.name, layout.record, data))
+	definition, checked := useRecordsByCallback[callback]
+	if checked && reflect.TypeOf(data) != reflect.PointerTo(definition.record) {
+		panic(fmt.Errorf("use %q requires *%v, got %T", definition.name, definition.record, data))
 	}
 	if data == nil {
 		return nil
 	}
 	ptr := data.UseDataPtr()
 	if checked {
-		if size, owned := alloc.AllocationSize(ptr); !owned || size < layout.size {
-			panic(fmt.Errorf("use %q requires an owned %d-byte record, has %d", layout.name, layout.size, size))
+		if size, owned := alloc.AllocationSize(ptr); !owned || size < definition.DataSize {
+			panic(fmt.Errorf("use %q requires an owned %d-byte record, has %d", definition.name, definition.DataSize, size))
 		}
 	}
 	return ptr

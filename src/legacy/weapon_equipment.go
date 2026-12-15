@@ -108,20 +108,20 @@ func playerEquipWeapon53A420(owner, item *server.Object, report int32, playSound
 }
 
 func reportEquippedWeaponCharges(update *server.PlayerUpdateData, item *server.Object, flags uint32) {
-	data := item.UseData.Ptr
-	if data == nil {
+	use := item.UseData
+	if use.Ptr == nil {
 		return
 	}
 	switch {
 	case item.Class().Has(object.ClassWand) && uint32(item.ObjSubClass)&0x47f0000 != 0:
-		wand := (*server.WandUseData)(data)
+		wand := use.AsWand()
 		Nox_xxx_netReportCharges_4D82B0(update.Player.PlayerInd, item, wand.Charge, wand.MaxCharge)
 	case item.Class().Has(object.ClassWeapon):
-		ammo := (*server.AmmoUseData)(data)
-		if flags&0x82 != 0 {
+		if flags&uint32(object.WeaponQuiver|object.WeaponShuriken) != 0 {
+			ammo := use.AsAmmo()
 			Nox_xxx_netReportCharges_4D82B0(update.Player.PlayerInd, item, ammo.RemainingCharges, ammo.CapacityOrReloadCount)
-		} else if flags&0xC != 0 {
-			ammo.CapacityOrReloadCount = 0
+		} else if flags&uint32(object.WeaponBow|object.WeaponCrossbow) != 0 {
+			use.AsBow().ReloadCount = 0
 		}
 	}
 }

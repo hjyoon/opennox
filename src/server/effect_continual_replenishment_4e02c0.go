@@ -19,7 +19,7 @@ func EffectContinualReplenishment4E02C0(
 	class := uint32(item.ObjClass)
 	// Load the pointer before the class gate, without validating or reading
 	// its payload for non-wands, as in the original instructions.
-	data := (*WandUseData)(item.UseData.Ptr)
+	data := item.UseData.AsWand()
 	if class&0x1000 == 0 {
 		return
 	}

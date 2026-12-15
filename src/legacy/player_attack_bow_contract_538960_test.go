@@ -195,8 +195,11 @@ func TestPlayerAttackBowShoot1_539BD0ReloadAndQuest(t *testing.T) {
 				for _, reload := range []int{0, 1} {
 					t.Run(fmt.Sprintf("flags-%d/delay-%d/quest-%t/reload-%d", flag, delay, quest, reload), func(t *testing.T) {
 						owner := &server.Object{ObjClass: object.ClassPlayer}
-						ammo := &server.AmmoUseData{CapacityOrReloadCount: delay}
-						weapon := &server.Object{UseData: server.UseDataPtr{Ptr: unsafe.Pointer(ammo)}}
+						storage := struct {
+							use      server.BowUseData
+							adjacent [2]byte
+						}{server.BowUseData{ReloadCount: delay}, [2]byte{0x32, 0x45}}
+						weapon := &server.Object{UseData: server.UseDataPtr{Ptr: storage.use.UseDataPtr()}}
 						var events []string
 						h := playerAttackBowRuntime538960{playerAttackProjectileRuntime538960: playerAttackProjectileRuntime538960{
 							WeaponInventoryFlags: func(*server.Object) uint32 { return flag }, QuestMode: func() bool { return quest },
@@ -252,8 +255,8 @@ func TestPlayerAttackBowShoot1_539BD0ReloadAndQuest(t *testing.T) {
 						if delay != 0 {
 							wantDelay--
 						}
-						if !slices.Equal(events, want) || ammo.CapacityOrReloadCount != wantDelay {
-							t.Fatalf("events=%v want=%v delay=%d", events, want, ammo.CapacityOrReloadCount)
+						if !slices.Equal(events, want) || storage.use.ReloadCount != wantDelay || storage.adjacent != [2]byte{0x32, 0x45} {
+							t.Fatalf("events=%v want=%v delay=%d adjacent=%x", events, want, storage.use.ReloadCount, storage.adjacent)
 						}
 					})
 				}

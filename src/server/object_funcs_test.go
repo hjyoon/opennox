@@ -206,8 +206,11 @@ func TestObjectUseReplacementRejectsDifferentEqualSizedRecord(t *testing.T) {
 	RegisterObjectUseRecordGo[SpellRewardUseData](name, callback, func(*Object, *Object) bool { return true })
 	t.Cleanup(func() {
 		delete(useFuncs, name)
-		delete(useDataLayouts, callback)
+		delete(useRecordsByCallback, callback)
 	})
+	if useFuncs[name] != useRecordsByCallback[callback] {
+		t.Fatal("archive parsing and live replacement use different definitions")
+	}
 	spell, _ := alloc.New(SpellRewardUseData{})
 	ability, freeAbility := alloc.New(AbilityRewardUseData{})
 	t.Cleanup(freeAbility)
@@ -228,6 +231,25 @@ func TestObjectUseReplacementRejectsDifferentEqualSizedRecord(t *testing.T) {
 	}
 	if _, ok := alloc.AllocationSize(spell.UseDataPtr()); !ok {
 		t.Fatal("rejected replacement released the current use record")
+	}
+}
+
+func TestUseArchiveSeparatesBowAndAmmoRecords_5363F0(t *testing.T) {
+	var definition ObjectType
+	t.Cleanup(func() { definition.UseData.Free() })
+	if err := definition.parseUse_5363F0(&things.ProcFunc{Name: "BowUse"}); err != nil {
+		t.Fatal(err)
+	}
+	if definition.Use.Ptr != nil || definition.UseDataSize != 1 || definition.UseData.AsBow() == nil {
+		t.Fatal("BowUse should allocate only the reload byte and leave the callback empty")
+	}
+	definition.UseData.AsBow().ReloadCount = 2
+	if err := definition.parseUse_5363F0(&things.ProcFunc{Name: "AmmoUse"}); err != nil {
+		t.Fatal(err)
+	}
+	ammo := definition.UseData.AsAmmo()
+	if definition.Use.Ptr != nil || definition.UseDataSize != 3 || ammo == nil || *ammo != (AmmoUseData{}) {
+		t.Fatal("AmmoUse should allocate its own three initialized bytes and leave the callback empty")
 	}
 }
 

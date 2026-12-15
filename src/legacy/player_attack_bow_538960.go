@@ -40,7 +40,7 @@ func playerAttackBowShoot2_539D80(owner, quiver, weapon *server.Object, flags ui
 	radius := owner.Shape.Circle.Radius
 	var ammo *server.AmmoUseData
 	if quiver != nil {
-		ammo = (*server.AmmoUseData)(quiver.UseData.Ptr)
+		ammo = quiver.UseData.AsAmmo()
 	}
 	direction := h.Direction(owner.FacingDirection)
 	from := owner.WorldPosition
@@ -85,8 +85,8 @@ func playerAttackBowShoot2_539D80(owner, quiver, weapon *server.Object, flags ui
 // quiver to auto-equip, and retains the Quest weak-arrow fallback.
 func playerAttackBowShoot1_539BD0(owner, weapon *server.Object, h playerAttackBowRuntime538960) int {
 	flags := h.WeaponInventoryFlags(weapon)
-	ammo := (*server.AmmoUseData)(weapon.UseData.Ptr)
-	if ammo.CapacityOrReloadCount != 0 {
+	bow := weapon.UseData.AsBow()
+	if bow.ReloadCount != 0 {
 		h.Priority(owner, "pattack.c:ReloadingQuiver", 0)
 		if flags == uint32(object.WeaponBow) {
 			if !h.QuestMode() {
@@ -95,15 +95,15 @@ func playerAttackBowShoot1_539BD0(owner, weapon *server.Object, h playerAttackBo
 		} else if flags == uint32(object.WeaponCrossbow) {
 			h.AudioEvent(888, owner)
 		}
-		ammo.CapacityOrReloadCount--
+		bow.ReloadCount--
 		return 0
 	}
 	for quiver := owner.InvFirstItem; quiver != nil; quiver = quiver.InvNextItem {
 		if !quiver.Flags().Has(object.FlagEquipped) || h.WeaponInventoryFlags(quiver) != 2 {
 			continue
 		}
-		use := (*server.AmmoUseData)(quiver.UseData.Ptr)
-		if use.RemainingCharges != 0 || use.InfiniteAmmo == 1 {
+		ammo := quiver.UseData.AsAmmo()
+		if ammo.RemainingCharges != 0 || ammo.InfiniteAmmo == 1 {
 			playerAttackBowShoot2_539D80(owner, quiver, weapon, flags, h)
 			return 1
 		}
@@ -116,7 +116,7 @@ func playerAttackBowShoot1_539BD0(owner, weapon *server.Object, h playerAttackBo
 	}
 	if h.ReloadQuiver(owner) == 1 {
 		h.Priority(owner, "pattack.c:ReloadQuiver", 0)
-		ammo.CapacityOrReloadCount = 0
+		bow.ReloadCount = 0
 	} else if !h.QuestMode() || flags != uint32(object.WeaponBow) {
 		h.Priority(owner, "pattack.c:NoQuiver", 0)
 	}

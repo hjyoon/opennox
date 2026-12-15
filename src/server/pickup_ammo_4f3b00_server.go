@@ -77,7 +77,7 @@ func pickupAmmoNative4F3B00(
 			return (*ModifierInitData)(object.InitData)
 		},
 		loadUseData: func(object *Object) *AmmoUseData {
-			return (*AmmoUseData)(object.UseData.Ptr)
+			return object.UseData.AsAmmo()
 		},
 		loadModifier: func(data *ModifierInitData, index int) *ModifierEff {
 			return data.Modifiers[index]

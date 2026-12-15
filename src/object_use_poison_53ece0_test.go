@@ -3,6 +3,10 @@ package opennox
 import (
 	"reflect"
 	"testing"
+
+	"github.com/opennox/libs/object"
+
+	"github.com/opennox/opennox/v1/server"
 )
 
 type poisonUseTestObject53ECE0 struct {
@@ -10,6 +14,44 @@ type poisonUseTestObject53ECE0 struct {
 	poison   uint8
 	confused bool
 	deleted  bool
+}
+
+func TestDrinkHealthPotion_53EF70DoesNotConsumeAtFullHealth(t *testing.T) {
+	owner := &server.Object{
+		ObjClass:   object.ClassPlayer,
+		HealthData: &server.HealthData{Cur: 100, Max: 100},
+	}
+	data := server.PotionUseData{Value: 50}
+	potion := &server.Object{
+		ObjClass:    object.ClassFood,
+		ObjSubClass: object.SubClass(object.FoodHealthPotion),
+		UseData:     server.UseDataPtr{Ptr: data.UseDataPtr()},
+	}
+	if !drinkPotion_53EF70(owner, potion) || owner.HealthData.Cur != 100 || potion.UseData.AsPotion() != &data {
+		t.Fatal("a health potion changed a full-health player or its use record")
+	}
+	owner.ObjFlags = object.FlagDead
+	if drinkPotion_53EF70(owner, potion) {
+		t.Fatal("a dead player could use a health potion")
+	}
+}
+
+func TestScalePotionUseAmount_53F008(t *testing.T) {
+	for _, tc := range []struct {
+		amount     int32
+		multiplier float32
+		want       int32
+	}{
+		{10, 1.5, 15},
+		{15, 0.5, 7},
+		{10, 0.7, 6},
+		{-15, 0.5, -7},
+		{16777217, 1, 16777216},
+	} {
+		if got := scalePotionUseAmount_53F008(tc.amount, tc.multiplier); got != tc.want {
+			t.Errorf("%d times %g gives %d, want %d", tc.amount, tc.multiplier, got, tc.want)
+		}
+	}
 }
 
 func TestUseMushroom53ECE0PoisonedAndCleanCases(t *testing.T) {

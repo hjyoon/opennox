@@ -55,7 +55,7 @@ func playerInputAttackNative4F9C70(
 			return update.EquippedWeapon
 		},
 		loadWeaponUseData: func(weapon *Object) *WandUseData {
-			return (*WandUseData)(weapon.UseData.Ptr)
+			return weapon.UseData.AsWand()
 		},
 		loadCharge: func(useData *WandUseData) uint8 {
 			return useData.Charge

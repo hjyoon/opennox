@@ -5,8 +5,11 @@ import (
 	"image"
 	"unsafe"
 
+	"github.com/opennox/libs/noxnet/netmsg"
+
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/internal/netlist"
@@ -15,7 +18,21 @@ import (
 
 const (
 	tradeCellSize                    = 50
+	tradeDragOriginOffset_716700     = 0x716700 - 0x5D4594 // Two signed DWORDs stored at 004C0861 and 004C0867.
+	tradeDragSideOffset_716B04       = 0x716B04 - 0x5D4594 // DWORD selected at 004C0692 and cleared at 004C08B6.
 	tradeRemoteNameTextOffset_716938 = 0x716938 - 0x5D4594
+	tradeCancelRequest               = 14
+	tradeRemoveItemRequest           = 16
+	tradeAcceptRequest               = 17
+	tradeLocalClickTimerSlot         = 2
+	tradeRemoteClickTimerSlot        = 3
+)
+
+type tradeDragSide uint32
+
+const (
+	tradeLocalDrag tradeDragSide = iota
+	tradeRemoteDrag
 )
 
 func tradeChildWindow(id uint) *gui.Window {
@@ -23,12 +40,14 @@ func tradeChildWindow(id uint) *gui.Window {
 }
 
 func tradeActionPacket(command byte) int32 {
-	data := [2]byte{0xc9, command}
+	data := [2]byte{byte(netmsg.MSG_TRADE), command}
 	return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(31, netlist.Kind0, data[:])))
 }
 
-func sendTradeItemRemoval(item *client.Drawable) int32 {
-	data := [4]byte{0xc9, 16}
+// sendTradeItemRemoval_4C08E0 sends the selected offer item's original packet.
+// GAME.EXE PE32 file offset 0x0C08E0.
+func sendTradeItemRemoval_4C08E0(item *client.Drawable) int32 {
+	data := [4]byte{byte(netmsg.MSG_TRADE), tradeRemoveItemRequest}
 	binary.LittleEndian.PutUint16(data[2:], uint16(objectFieldDrawableCode578B00(item)))
 	return int32(bool2int(GetServer().S().NetList.AddToMsgListCli(31, netlist.Kind0, data[:])))
 }
@@ -39,6 +58,8 @@ func tradePointInWindow(win *gui.Window, point ntype.Point32) bool {
 	return point.X >= x && point.X <= x+int32(size.X) && point.Y >= y && point.Y <= y+int32(size.Y)
 }
 
+// tradeOfferAtPoint follows the cell search at 004C0910 and 004C11E0
+// (PE32 0x0C0910 and 0x0C11E0). Scan rows left to right over column-major slots.
 func tradeOfferAtPoint(remote bool, point ntype.Point32) *tradeOfferSlot {
 	origin := tradeChildWindow(tradeLocalItemsID + uint(bool2int(remote))).GlobalPos()
 	for row := int32(0); row < 2; row++ {
@@ -57,16 +78,17 @@ func tradePackedPoint(word uintptr) ntype.Point32 {
 	return ntype.Point32{X: int32(uint16(word)), Y: int32(uint32(word) >> 16)}
 }
 
-func handleTradePointer(event int, point ntype.Point32) int {
+// handleTradePointer_4C0630 handles the trade drag. GAME.EXE PE32 offset 0x0C0630.
+func handleTradePointer_4C0630(event int, point ntype.Point32) int {
 	switch event {
-	case 5:
+	case int(input.NOX_MOUSE_LEFT_DOWN):
 		if tradePointInWindow(tradeChildWindow(tradeLocalItemsID), point) {
 			if slot := tradeOfferAtPoint(false, point); slot != nil && slot.itemCount != 0 && slot.displayDrawable != nil {
 				startTradeDrag(slot, point)
 			}
 		}
 		return 1
-	case 6, 7:
+	case int(input.NOX_MOUSE_LEFT_DRAG_END), int(input.NOX_MOUSE_LEFT_UP):
 		if GetClient().Cli().GUI.Captured() == tradeWindow_716D80 {
 			tradeWindow_716D80.Capture(false)
 		}
@@ -81,8 +103,8 @@ func handleTradePointer(event int, point ntype.Point32) int {
 
 func startTradeDrag(slot *tradeOfferSlot, point ntype.Point32) {
 	tradeWindow_716D80.Capture(true)
-	MarkLegacyInputSlotFrame_4160D0(2)
-	*memmap.PtrT[ntype.Point32](0x5D4594, 1319276) = point
+	MarkLegacyInputSlotFrame_4160D0(tradeLocalClickTimerSlot)
+	*memmap.PtrT[ntype.Point32](0x5D4594, tradeDragOriginOffset_716700) = point
 	item := slot.displayDrawable
 	storage := clientItemStorageNative
 	storeForeignPointer(unsafe.Pointer(&storage.tradeDragged), unsafe.Pointer(item))
@@ -94,31 +116,31 @@ func startTradeDrag(slot *tradeOfferSlot, point ntype.Point32) {
 		slot.displayDrawable = nil
 	}
 	storeForeignPointer(unsafe.Pointer(&storage.tradeSource), unsafe.Pointer(slot))
-	*memmap.PtrUint32(0x5D4594, 1320304) = 0
+	*memmap.PtrT[tradeDragSide](0x5D4594, tradeDragSideOffset_716B04) = tradeLocalDrag
 	Nox_xxx_clientPlaySoundSpecial_452D80(791, 100)
 }
 
-func tradeShortClick(point ntype.Point32, key byte) bool {
-	dx := memmap.Int32(0x5D4594, 1319276) - point.X
-	dy := memmap.Int32(0x5D4594, 1319280) - point.Y
-	return !LegacyInputSlotElapsed_4160F0(key, gameFPS()/3) && dx*dx+dy*dy < 100
+func tradeShortClick(point ntype.Point32, timerSlot byte) bool {
+	origin := memmap.PtrT[ntype.Point32](0x5D4594, tradeDragOriginOffset_716700)
+	dx, dy := origin.X-point.X, origin.Y-point.Y
+	return !LegacyInputSlotElapsed_4160F0(timerSlot, gameFPS()/3) && dx*dx+dy*dy < 100
 }
 
 func finishTradeDrag(point ntype.Point32) {
 	storage := clientItemStorageNative
-	item := (*client.Drawable)(storage.tradeDragged)
-	switch memmap.Uint32(0x5D4594, 1320304) {
-	case 0:
-		if !tradePointInWindow(tradeChildWindow(tradeLocalItemsID), point) || tradeShortClick(point, 2) {
-			sendTradeItemRemoval(item)
-		}
-	case 1:
-		if !tradePointInWindow(tradeChildWindow(tradeRemoteItemsID), point) || tradeShortClick(point, 3) {
-			sendTradeItemRemoval(item)
-		}
+	var remove bool
+	switch *memmap.PtrT[tradeDragSide](0x5D4594, tradeDragSideOffset_716B04) {
+	case tradeLocalDrag:
+		remove = !tradePointInWindow(tradeChildWindow(tradeLocalItemsID), point) || tradeShortClick(point, tradeLocalClickTimerSlot)
+	case tradeRemoteDrag:
+		remove = !tradePointInWindow(tradeChildWindow(tradeRemoteItemsID), point) || tradeShortClick(point, tradeRemoteClickTimerSlot)
+	}
+	if remove {
+		// 004C071B and 004C0790 reload the dragged item after the timer check.
+		sendTradeItemRemoval_4C08E0((*client.Drawable)(storage.tradeDragged))
 	}
 	slot := (*tradeOfferSlot)(storage.tradeSource)
-	item = (*client.Drawable)(storage.tradeDragged)
+	item := (*client.Drawable)(storage.tradeDragged)
 	slot.itemNetCodes[slot.itemCount] = item.NetCode32
 	slot.itemCount++
 	if slot.itemCount == 1 {
@@ -129,14 +151,14 @@ func finishTradeDrag(point ntype.Point32) {
 }
 
 func handleTradeButton(event int, control *gui.Window) int {
-	if event == 16391 {
+	if event == gui.EventControlActivated {
 		id := control.ID()
 		Nox_xxx_clientPlaySoundSpecial_452D80(766, 100)
 		switch id {
 		case tradeLocalAcceptID:
-			tradeActionPacket(17)
+			tradeActionPacket(tradeAcceptRequest)
 		case tradeCancelID:
-			tradeActionPacket(14)
+			tradeActionPacket(tradeCancelRequest)
 		}
 	}
 	return 0

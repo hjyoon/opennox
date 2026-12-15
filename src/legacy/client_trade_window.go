@@ -129,7 +129,7 @@ func clientTradeWindowEvent(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventRe
 
 func clientTradeWindowInput(_ *gui.Window, ev gui.WindowEvent) gui.WindowEventResp {
 	packed, _ := ev.EventArgsC()
-	return gui.RawEventResp(handleTradePointer(ev.EventCode(), tradePackedPoint(packed)))
+	return gui.RawEventResp(handleTradePointer_4C0630(ev.EventCode(), tradePackedPoint(packed)))
 }
 
 // drawTradeOfferSlots follows the row-first display traversal in GAME.EXE

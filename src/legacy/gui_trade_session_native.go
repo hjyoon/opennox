@@ -16,19 +16,19 @@ import (
 )
 
 //export nox_xxx_func_4C0610
-func nox_xxx_func_4C0610() C.int { return C.int(tradeActionPacket(14)) }
+func nox_xxx_func_4C0610() C.int { return C.int(tradeActionPacket(tradeCancelRequest)) }
 
 //export nox_xxx_clientTrade_4C0CE0
-func nox_xxx_clientTrade_4C0CE0() C.int { return C.int(tradeActionPacket(17)) }
+func nox_xxx_clientTrade_4C0CE0() C.int { return C.int(tradeActionPacket(tradeAcceptRequest)) }
 
 //export nox_xxx_clientTrade_0_4C08E0
 func nox_xxx_clientTrade_0_4C08E0(drawable *nox_drawable) C.int {
-	return C.int(sendTradeItemRemoval(asDrawable(drawable)))
+	return C.int(sendTradeItemRemoval_4C08E0(asDrawable(drawable)))
 }
 
 //export sub_4C0630
 func sub_4C0630(win *nox_window, event C.int, packed, unused C.uintptr_t) C.int {
-	return C.int(handleTradePointer(int(event), tradePackedPoint(uintptr(packed))))
+	return C.int(handleTradePointer_4C0630(int(event), tradePackedPoint(uintptr(packed))))
 }
 
 //export sub_4C0C90

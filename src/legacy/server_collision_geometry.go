@@ -133,7 +133,7 @@ func circleWallRuntimeNative54FEF0() server.CircleWallRuntime54FEF0 {
 		EdgeMask:     func(index byte) byte { return memmap.Uint8(0x587000, 292496+uintptr(index)) },
 		WallType:     func(pos image.Point, flags byte) int8 { return GetServer().S().WallDirectionAt_57B500(pos, flags) },
 		WallObject:   func(pos image.Point) *server.Wall { return GetServer().S().Walls.GetWallAtGrid(pos) },
-		IsGameBall:   isGameBall550480,
+		IsGameBall:   isGameBall_550480,
 		AddCollision: addWallCollision,
 		OpenSecret:   touchSecretWall548100,
 	}
@@ -174,7 +174,7 @@ func prepareObjectCollision5481C0(obj *server.Object) {
 }
 
 func dispatchObjectCollision548220(candidate, moving *server.Object) {
-	if canObjectsCollide548360(moving, candidate) == 0 {
+	if canObjectsCollide_548360(moving, candidate) == 0 {
 		return
 	}
 	switch {
@@ -211,58 +211,86 @@ func dispatchObjectCollision548220(candidate, moving *server.Object) {
 	}
 }
 
-func canObjectsCollide548360(first, second *server.Object) int32 {
+const (
+	collisionBlackPowderTypeOffset_834624     = 0x834624 - 0x5D4594
+	collisionTelekinesisHandTypeOffset_834628 = 0x834628 - 0x5D4594
+	gameBallTypeOffset_834B20                 = 0x834B20 - 0x5D4594
+	elevatorCollisionTypesOffset_834B24       = 0x834B24 - 0x5D4594
+	elevatorCollisionTypesReadyOffset_834B34  = 0x834B34 - 0x5D4594
+)
+
+func canObjectsCollide_548360(first, second *server.Object) int32 {
+	const (
+		doorPassThroughFlags     = object.FlagBelow | object.FlagAllowOverlap
+		collisionDisabledFlags   = object.FlagDestroyed | object.FlagNoCollide
+		pathTraversalClasses     = object.ClassTransporter | object.ClassHole | object.ClassElevator | object.ClassElevatorShaft
+		lowObjectFlags           = object.FlagBelow | object.FlagShort
+		aboveGroundFlags         = object.FlagAirborne | object.FlagFalling
+		sameClassCollisionExempt = object.ClassDoor | object.ClassElevator | object.ClassElevatorShaft
+	)
 	if legacyWords.collisionTriggerType_834620 == 0 {
 		legacyWords.collisionTriggerType_834620 = legacyUint32(GetServer().S().Types.IndByID("Trigger"))
-		*memmap.PtrUint32(0x5D4594, 2490512) = uint32(GetServer().S().Types.IndByID("BlackPowder"))
-		*memmap.PtrUint32(0x5D4594, 2490516) = uint32(GetServer().S().Types.IndByID("TelekinesisHand"))
+		*memmap.PtrUint32(0x5D4594, collisionBlackPowderTypeOffset_834624) = uint32(GetServer().S().Types.IndByID("BlackPowder"))
+		*memmap.PtrUint32(0x5D4594, collisionTelekinesisHandTypeOffset_834628) = uint32(GetServer().S().Types.IndByID("TelekinesisHand"))
 	}
-	telekinesis := memmap.Uint32(0x5D4594, 2490516)
-	fc, sc := first.Collide, second.Collide
-	pentagram := objectCollideIDs.Pentagram
-	if fc == pentagram && uint32(second.TypeInd) == telekinesis || sc == pentagram && uint32(first.TypeInd) == telekinesis {
+	telekinesisHandType := memmap.Uint32(0x5D4594, collisionTelekinesisHandTypeOffset_834628)
+	firstCollide, secondCollide := first.Collide, second.Collide
+	pentagramCollide := objectCollideIDs.Pentagram
+	if firstCollide == pentagramCollide && uint32(second.TypeInd) == telekinesisHandType ||
+		secondCollide == pentagramCollide && uint32(first.TypeInd) == telekinesisHandType {
 		return 0
 	}
-	fclass, sclass := first.ObjClass, second.ObjClass
-	if fclass&0x80 != 0 && second.Flags()&9 != 0 || sclass&0x80 != 0 && first.Flags()&9 != 0 {
+	firstClass, secondClass := first.ObjClass, second.ObjClass
+	if firstClass.Has(object.ClassDoor) && second.Flags().HasAny(doorPassThroughFlags) ||
+		secondClass.Has(object.ClassDoor) && first.Flags().HasAny(doorPassThroughFlags) {
 		return 0
 	}
-	ff, sf := first.Flags(), second.Flags()
-	if ff&0x60 != 0 || sf&0x60 != 0 || first == second || fc == nil || sc == nil {
+	firstFlags, secondFlags := first.Flags(), second.Flags()
+	if firstFlags.HasAny(collisionDisabledFlags) || secondFlags.HasAny(collisionDisabledFlags) || first == second || firstCollide == nil || secondCollide == nil {
 		return 0
 	}
-	if fclass&2 != 0 && ff&0x4000 != 0 && sclass&0xCC00 != 0 {
+	if firstClass.Has(object.ClassMonster) && firstFlags.Has(object.FlagAirborne) && secondClass.HasAny(pathTraversalClasses) {
 		return monsterPathTraversalContainsObject_5485B0(first, second)
 	}
-	if sclass&2 != 0 && sf&0x4000 != 0 && fclass&0xCC00 != 0 {
+	if secondClass.Has(object.ClassMonster) && secondFlags.Has(object.FlagAirborne) && firstClass.HasAny(pathTraversalClasses) {
 		return monsterPathTraversalContainsObject_5485B0(second, first)
 	}
-	powder := memmap.Uint32(0x5D4594, 2490512)
-	if fclass&0x2000 != 0 && uint32(second.TypeInd) == powder || sclass&0x2000 != 0 && uint32(first.TypeInd) == powder {
+	blackPowderType := memmap.Uint32(0x5D4594, collisionBlackPowderTypeOffset_834624)
+	if firstClass.Has(object.ClassFire) && uint32(second.TypeInd) == blackPowderType ||
+		secondClass.Has(object.ClassFire) && uint32(first.TypeInd) == blackPowderType {
 		return 1
 	}
-	trigger := uint32(legacyWords.collisionTriggerType_834620)
-	if ff&8 != 0 && sf&8 != 0 || fclass&0x80 != 0 && sf&8 != 0 || sclass&0x80 != 0 && ff&8 != 0 ||
-		uint32(first.TypeInd) != trigger && uint32(second.TypeInd) != trigger && (ff&0x11 != 0 && sf&0x24000 != 0 || sf&0x11 != 0 && ff&0x24000 != 0) ||
-		fclass&sclass&0xC080 != 0 || ff&0x400 != 0 && server.UnitsHaveSameTeam4EC520(first, second) {
+	if firstFlags.Has(object.FlagAllowOverlap) && secondFlags.Has(object.FlagAllowOverlap) ||
+		firstClass.Has(object.ClassDoor) && secondFlags.Has(object.FlagAllowOverlap) ||
+		secondClass.Has(object.ClassDoor) && firstFlags.Has(object.FlagAllowOverlap) {
+		return 0
+	}
+	triggerType := uint32(legacyWords.collisionTriggerType_834620)
+	if uint32(first.TypeInd) != triggerType && uint32(second.TypeInd) != triggerType &&
+		(firstFlags.HasAny(lowObjectFlags) && secondFlags.HasAny(aboveGroundFlags) ||
+			secondFlags.HasAny(lowObjectFlags) && firstFlags.HasAny(aboveGroundFlags)) {
+		return 0
+	}
+	if (firstClass & secondClass).HasAny(sameClassCollisionExempt) ||
+		firstFlags.Has(object.FlagNoCollideOwner) && server.UnitsHaveSameTeam4EC520(first, second) {
 		return 0
 	}
 	return 1
 }
 
-func isGameBall550480(obj *server.Object) bool {
-	id := memmap.PtrUint32(0x5D4594, 2491788)
-	if *id == 0 {
-		*id = uint32(GetServer().S().Types.IndByID("GameBall"))
+func isGameBall_550480(obj *server.Object) bool {
+	gameBallType := memmap.PtrUint32(0x5D4594, gameBallTypeOffset_834B20)
+	if *gameBallType == 0 {
+		*gameBallType = uint32(GetServer().S().Types.IndByID("GameBall"))
 	}
-	return uint32(obj.TypeInd) == *id
+	return uint32(obj.TypeInd) == *gameBallType
 }
 
-func initElevatorCollisionTypes551BF0() {
-	for i, name := range [...]string{"SmallFist", "MediumFist", "LargeFist", "Meteor"} {
-		*memmap.PtrUint32(0x5D4594, 2491792+4*uintptr(i)) = uint32(GetServer().S().Types.IndByID(name))
+func initElevatorCollisionTypes_551BF0() {
+	for index, typeName := range [...]string{"SmallFist", "MediumFist", "LargeFist", "Meteor"} {
+		*memmap.PtrUint32(0x5D4594, elevatorCollisionTypesOffset_834B24+4*uintptr(index)) = uint32(GetServer().S().Types.IndByID(typeName))
 	}
-	*memmap.PtrUint32(0x5D4594, 2491808) = 1
+	*memmap.PtrUint32(0x5D4594, elevatorCollisionTypesReadyOffset_834B34) = 1
 }
 
 // monsterPathTraversalContainsObject_5485B0 looks up the candidate netcode

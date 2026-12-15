@@ -4,8 +4,8 @@ import "github.com/opennox/opennox/v1/common/memmap"
 
 // Initialization runs after the collision caller caches its update pointer.
 func elevatorCollisionTypeNative551BF0(name string) int {
-	if memmap.Uint32(0x5D4594, 2491808) == 0 {
-		initElevatorCollisionTypes551BF0()
+	if memmap.Uint32(0x5D4594, elevatorCollisionTypesReadyOffset_834B34) == 0 {
+		initElevatorCollisionTypes_551BF0()
 	}
 	var index uintptr
 	switch name {
@@ -20,5 +20,5 @@ func elevatorCollisionTypeNative551BF0(name string) int {
 	default:
 		panic("unknown elevator collision type")
 	}
-	return int(memmap.Uint32(0x5D4594, 2491792+index*4))
+	return int(memmap.Uint32(0x5D4594, elevatorCollisionTypesOffset_834B24+4*index))
 }

@@ -46,7 +46,7 @@ func sub_548220(candidateRaw, movingRaw *nox_object_t) {
 
 //export sub_548360
 func sub_548360(firstRaw, secondRaw *nox_object_t) C.int {
-	return C.int(canObjectsCollide548360(asObjectS(firstRaw), asObjectS(secondRaw)))
+	return C.int(canObjectsCollide_548360(asObjectS(firstRaw), asObjectS(secondRaw)))
 }
 
 //export sub_548830
@@ -82,10 +82,10 @@ func sub_54E6F0(first, second *nox_object_t) C.int {
 
 //export sub_550480
 func sub_550480(raw *nox_object_t) C.int {
-	return C.int(bool2int(isGameBall550480(asObjectS(raw))))
+	return C.int(bool2int(isGameBall_550480(asObjectS(raw))))
 }
 
 //export sub_551BF0
 func sub_551BF0() {
-	initElevatorCollisionTypes551BF0()
+	initElevatorCollisionTypes_551BF0()
 }

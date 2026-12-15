@@ -21,6 +21,6 @@ func sub_4A4A20(unusedWindow *C.nox_window, event C.int, source *C.nox_window, u
 }
 
 //export sub_4A4B70
-func sub_4A4B70(clearSpells C.int) C.uintptr_t {
-	return C.uintptr_t(classSelectionInitialQuickbar(int32(clearSpells)))
+func sub_4A4B70(clearSlots C.int) C.uintptr_t {
+	return C.uintptr_t(classSelectionInitialQuickbar_4A4B70(int32(clearSlots)))
 }

@@ -12,7 +12,17 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const classSelectionStringsFile = "C:\\NoxPost\\src\\client\\shell\\SelClass.c"
+const (
+	classSelectionStringsFile = "C:\\NoxPost\\src\\client\\shell\\SelClass.c"
+	classQuickbarSeedSlots    = 5
+)
+
+// GAME.EXE 004A4B84 selects one of these packed tables through 005B08AC.
+var classQuickbarSeedTables_5B08AC = [...]struct{ offset, length uintptr }{
+	player.Warrior:  {0x5B0878 - 0x587000, 12},
+	player.Wizard:   {0x5B0884 - 0x587000, 20},
+	player.Conjurer: {0x5B0898 - 0x587000, 20},
+}
 
 type classSelectionIdentities struct {
 	event, draw, startOut, doneOut, color unsafe.Pointer
@@ -117,7 +127,7 @@ func classSelectionHandleEvent(event int, source *gui.Window) int32 {
 		if id == 610 {
 			if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) {
 				quest := *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 || *legacyQuestStateWord(QuestJoinSelectionOffset_750458) != 0
-				classSelectionInitialQuickbar(int32(bool2int(quest)))
+				classSelectionInitialQuickbar_4A4B70(int32(bool2int(quest)))
 			}
 			classSelectionStartOut()
 			classSelectAnimation.AfterSlideOutCallback = classSelectionIDs.color
@@ -129,41 +139,41 @@ func classSelectionHandleEvent(event int, source *gui.Window) int32 {
 	}
 }
 
-func classSelectionInitialQuickbar(clearSpells int32) uintptr {
-	class := uint8(classSelectProfile.PlayerClass())
-	tables := [...]struct{ offset, length uintptr }{
-		{170104, 12}, {170116, 20}, {170136, 20},
-	}
-	if int(class) >= len(tables) {
+// classSelectionInitialQuickbar_4A4B70 starts at PE32 file offset 0x0A4B70.
+func classSelectionInitialQuickbar_4A4B70(clearSlots int32) uintptr {
+	seedClass := classSelectProfile.PlayerClass()
+	if int(seedClass) >= len(classQuickbarSeedTables_5B08AC) {
 		return 0
 	}
-	table := tables[class]
-	rows := memmap.Slice(0x587000, table.offset)[:table.length]
-	count := 0
-	for count*5+5 <= len(rows) && rows[5*count] != 0 {
-		count++
+	table := classQuickbarSeedTables_5B08AC[seedClass]
+	seeds := memmap.Slice(0x587000, table.offset)[:table.length]
+	seedCount := 0
+	for seedCount < len(seeds)/classQuickbarSeedSlots && seeds[seedCount*classQuickbarSeedSlots] != 0 {
+		seedCount++
 	}
-	if count == 0 {
-		return uintptr(class)
+	if seedCount == 0 {
+		return uintptr(seedClass)
 	}
-	row := commonRandomIntMinMax(0, int32(count-1))
-	var spells [5]byte
-	if clearSpells != 1 {
-		copy(spells[:], rows[5*int(row):])
+	seedIndex := commonRandomIntMinMax(0, int32(seedCount-1))
+	selectedSlots := &[classQuickbarSeedSlots]byte{}
+	if clearSlots != 1 {
+		selectedSlots = (*[classQuickbarSeedSlots]byte)(seeds[int(seedIndex)*classQuickbarSeedSlots:])
 	}
-	if class != 0 {
-		for set := range 5 {
-			setQuickbarRow(int32(set))
-			for slot, spell := range spells {
-				quickbarInsertBook45DBE0(2, int32(spell), int32(slot))
+	// The profile is reloaded at 004A4BD0. The seed still comes from the
+	// table selected before the random draw, with each slot read when inserted.
+	if classSelectProfile.PlayerClass() != player.Warrior {
+		for row := range int32(5) {
+			setQuickbarRow(row)
+			for slot := range int32(classQuickbarSeedSlots) {
+				quickbarInsertBook45DBE0(2, int32(selectedSlots[slot]), slot)
 			}
 		}
 		return uintptr(setQuickbarRow(0))
 	}
 	setQuickbarRow(0)
 	var result uintptr
-	for slot, ability := range spells {
-		result = quickbarInsertBook45DBE0(3, int32(ability), int32(slot))
+	for slot := range int32(classQuickbarSeedSlots) {
+		result = quickbarInsertBook45DBE0(3, int32(selectedSlots[slot]), slot)
 	}
 	return result
 }

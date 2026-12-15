@@ -13,6 +13,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -27,7 +28,6 @@ const (
 	cursorTooltipTextOffset_6E0178     = 0x6E0178 - 0x5D4594 // 004776B0 uses this wide string buffer.
 	cursorGlyphAccessTypeOffset_83C878 = 0x83C878 - 0x5D4594 // 0057B416 caches the client type index for the glyph interaction check.
 	pickupGlyphTypeOffset_83C87C       = 0x83C87C - 0x5D4594 // 0057B466 caches the client type index for the pickup indicator.
-	localPlayerDrawableOffset_852980   = 0x852980 - 0x852978 // 0047706E reads the local drawable from this native pointer slot.
 	cursorSearchHalfExtent_476FA0      = 96                  // 00477000 and 00477016 form the world-space search bounds.
 	cursorHoverClasses_4770C9          = object.MaskUnits | object.ClassTrigger | object.ClassImmobile | object.ClassPickup
 )
@@ -62,12 +62,11 @@ func considerCursorDrawable_477050(candidate *client.Drawable, cursorWorld *imag
 	if *polypTypeIndex == 0 {
 		*polypTypeIndex = uint32(GetClient().Cli().Things.IndByID("Polyp"))
 	}
-	localDrawable := AsDrawableP(*memmap.PtrPtr(0x852978, localPlayerDrawableOffset_852980))
-	if candidate == nil || cursorWorld == nil || candidate == localDrawable {
+	if candidate == nil || cursorWorld == nil || candidate == localPlayerDrawable_852980() {
 		return
 	}
 	if candidate.Flags().Has(object.FlagDead) ||
-		(candidate.HasEnchant(server.ENCHANT_INVISIBLE) && !localDrawable.HasEnchant(server.ENCHANT_INFRAVISION)) {
+		(candidate.HasEnchant(server.ENCHANT_INVISIBLE) && !localPlayerDrawable_852980().HasEnchant(server.ENCHANT_INFRAVISION)) {
 		return
 	}
 	drawableClass, drawableSubclass := candidate.Class(), candidate.SubClass()
@@ -80,12 +79,15 @@ func considerCursorDrawable_477050(candidate *client.Drawable, cursorWorld *imag
 	if !GetClient().DrawableInSight_4984B0(candidate) {
 		return
 	}
-	if drawableClass.Has(object.ClassPlayer) {
+	// 004770F1 reads the class after the sight check. 0047711B reads it
+	// again for the immobile and dead-monster checks after the player lookup.
+	if candidate.Class().Has(object.ClassPlayer) {
 		targetPlayer := lookupPlayerByNetCode417040(candidate.NetCode32)
 		if targetPlayer == nil || targetPlayer.StatusFlags&server.PlayerStatusObserver != 0 {
 			return
 		}
 	}
+	drawableClass, drawableSubclass = candidate.Class(), candidate.SubClass()
 	if (drawableClass.Has(object.ClassImmobile) && !drawableSubclass.AsOther().Has(object.OtherUseable)) ||
 		(drawableClass.Has(object.ClassMonster) && candidate.AnimationState == uint32(things.MonsterAnimDead)) {
 		return
@@ -94,12 +96,16 @@ func considerCursorDrawable_477050(candidate *client.Drawable, cursorWorld *imag
 		return
 	}
 
-	candidateDepth := server.X87TruncateSignedDWORD419A70(float32(int16(candidate.Elevation)) + float32(candidate.WorldPosition.Y) + candidate.ZSizeMin)
+	// 0047731A adds elevation, world Y and lower height before storing to float32.
+	groundDepth := float64(int16(candidate.Elevation)) + float64(int32(candidate.WorldPosition.Y))
+	depth := legacycrt.Add53TowardZero(groundDepth, float64(candidate.ZSizeMin))
+	candidateDepth := server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(depth))
 	if highlightDepth := memmap.PtrUint32(0x5D4594, cursorHighlightDepthOffset_6E0148); candidateDepth > int32(*highlightDepth) {
 		*highlightDepth = uint32(candidateDepth)
 		SetCursorHighlight_6E0154(candidate)
 	}
-	if candidateDepth <= int32(legacyWords.cursorInteractionDepth_6E0150) ||
+	if candidate == localPlayerDrawable_852980() || // 00477346 checks the current local drawable again.
+		candidateDepth <= int32(legacyWords.cursorInteractionDepth_6E0150) ||
 		!cursorGlyphInteractionAllowed_57B400(candidate) {
 		return
 	}
@@ -118,27 +124,35 @@ func considerCursorDrawable_477050(candidate *client.Drawable, cursorWorld *imag
 // GAME.EXE 00477140 (PE32 file offset 0x77140) begins the projected shape test in the hover callback.
 func cursorHitsDrawableProjection_477140(drawable *client.Drawable, cursorWorld image.Point) bool {
 	toInt := server.X87TruncateSignedDWORD419A70
-	height := float32(int16(drawable.Elevation))
-	centerX, groundY := int32(drawable.WorldPosition.X), float32(drawable.WorldPosition.Y)
+	elevation := float64(int16(drawable.Elevation))
+	centerX, groundY := int32(drawable.WorldPosition.X), float64(int32(drawable.WorldPosition.Y))
 	cursorX, cursorY := int32(cursorWorld.X), int32(cursorWorld.Y)
-	topY := toInt(groundY - drawable.ZSizeMax - height)
-	bottomY := toInt(groundY - drawable.ZSizeMin - height)
+	projectedY := func(collisionHeight float32) int32 {
+		y := legacycrt.Add53TowardZero(groundY, -float64(collisionHeight))
+		return toInt(legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(y, -elevation)))
+	}
+	topY, bottomY := projectedY(drawable.ZSizeMax), projectedY(drawable.ZSizeMin)
 	switch drawable.Shape.Kind {
 	case server.ShapeKindCircle:
 		radius := drawable.Shape.Circle.Radius
-		horizontalRadius := toInt(radius)
-		if cursorY >= topY && cursorY <= bottomY {
-			return cursorX > centerX-horizontalRadius && cursorX < centerX+horizontalRadius
+		capY := bottomY
+		if cursorY <= bottomY {
+			if cursorY >= topY {
+				horizontalRadius := toInt(radius)
+				return cursorX > centerX-horizontalRadius && cursorX < centerX+horizontalRadius
+			}
+			capY = topY // GAME.EXE 004772D7 selects the upper cap.
 		}
-		deltaX, deltaY := cursorX-centerX, cursorY-bottomY
-		return deltaX*deltaX+deltaY*deltaY < toInt(radius*radius)
+		radiusSquared := legacycrt.Float32TowardZero(float64(radius) * float64(radius)) // 0047729F.
+		deltaX, deltaY := cursorX-centerX, cursorY-capY
+		return deltaX*deltaX+deltaY*deltaY < toInt(radiusSquared)
 	case server.ShapeKindBox:
-		cursor := types.Pointf{X: float32(cursorX), Y: float32(cursorY)}
-		shapeOrigin := types.Pointf{X: float32(drawable.WorldPosition.X), Y: float32(bottomY)}
+		cursor := types.Pointf{X: legacycrt.Float32TowardZero(float64(cursorX)), Y: legacycrt.Float32TowardZero(float64(cursorY))}
+		shapeOrigin := types.Pointf{X: legacycrt.Float32TowardZero(float64(centerX)), Y: legacycrt.Float32TowardZero(float64(bottomY))}
 		if server.MapPointInBox57B850(&shapeOrigin, &drawable.Shape, &cursor) {
 			return true
 		}
-		shapeOrigin.Y = float32(topY)
+		shapeOrigin.Y = legacycrt.Float32TowardZero(float64(topY))
 		if server.MapPointInBox57B850(&shapeOrigin, &drawable.Shape, &cursor) {
 			return true
 		}

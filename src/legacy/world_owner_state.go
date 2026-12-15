@@ -5,9 +5,13 @@ import (
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
+
+// GAME.EXE 0047706E reads the local drawable pointer at 00852980.
+const localPlayerDrawableOffset_852980 = 0x852980 - 0x852978
 
 type worldOwnerState struct {
 	floorTileRows_85B7C0          unsafe.Pointer // GAME.EXE 004D14EC indexes the row pointer table.
@@ -31,6 +35,10 @@ func LocalClientPlayer_853BB0() *server.Player {
 func SetLocalClientPlayer_853BB0(player *server.Player) {
 	localClientPlayer_853BB0.Store(player)
 	worldOwnerStorage.localClientPlayerWord_853BB0 = uintptr(player.C())
+}
+
+func localPlayerDrawable_852980() *client.Drawable {
+	return AsDrawableP(*memmap.PtrPtr(0x852978, localPlayerDrawableOffset_852980))
 }
 
 func quickBarBase45DA50() unsafe.Pointer {

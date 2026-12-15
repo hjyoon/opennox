@@ -35,4 +35,4 @@ func init() {
 }
 
 //export nox_xxx_quickBarCreate_45E190
-func nox_xxx_quickBarCreate_45E190() C.int { return C.int(bool2int(createQuickbarWindows())) }
+func nox_xxx_quickBarCreate_45E190() C.int { return C.int(bool2int(createQuickbarWindows_45E190())) }

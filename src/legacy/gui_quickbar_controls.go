@@ -10,6 +10,7 @@ import (
 	spelllib "github.com/opennox/libs/spell"
 
 	"github.com/opennox/opennox/v1/client/gui"
+	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
@@ -93,47 +94,71 @@ func drawQuickbarKey(win *gui.Window, _ *gui.WindowData) int {
 	return 1
 }
 
-func handleQuickbarArrow(win *gui.Window, event uint32) int32 {
+type quickbarArrowID uint32
+
+const (
+	quickbarPreviousSpellSet quickbarArrowID = iota
+	quickbarNextSpellSet
+	quickbarToggleSpellSets
+	quickbarPreviousTrapSet
+	quickbarNextTrapSet
+	quickbarSpellSetPanel
+)
+
+type quickbarArrowHighlight struct {
+	remainingDraws int32 // PE32 +0x00, 006D49F8.
+	controlID      int32 // PE32 +0x04, 006D49FC.
+}
+
+func quickbarArrowHighlight_6D49F8() *quickbarArrowHighlight {
+	return memmap.PtrT[quickbarArrowHighlight](0x5D4594, 0x6D49F8-0x5D4594)
+}
+
+func handleQuickbarArrow_45F630(win *gui.Window, event uint32) int32 {
 	if win == nil {
 		return 0
 	}
-	control := win.UserDataWord()
-	if !localQuickbarPlayerHasFlag(2) && !inGameOptionsVisible() && !gameInputBindingsVisible_4C4280() {
-		if event == 5 {
-			if control <= 2 && quickbarControlStorage.left != nil {
-				quickbarControlStorage.left.DrawData().BgImageHnd = nil
-			}
-			switch control {
-			case 0:
-				stepQuickbarRow(-1)
-			case 1:
-				stepQuickbarRow(1)
-			case 2:
-				Nox_xxx_quickBarToggle_460920()
-			case 3:
-				quickbarTrapPrev()
-			case 4:
-				quickbarTrapNext()
-			}
-			*memmap.PtrUint32(0x5D4594, 1049700) = 2
-			*memmap.PtrUint32(0x5D4594, 1049704) = control
-		} else if event <= 5 || event > 7 {
-			return 0
+	control := quickbarArrowID(win.UserDataWord())
+	if localQuickbarPlayerHasFlag(2) || inGameOptionsVisible() || gameInputBindingsVisible_4C4280() {
+		return 1
+	}
+	switch input.MouseStateCode(event) {
+	case input.NOX_MOUSE_LEFT_DOWN:
+		if control <= quickbarToggleSpellSets && quickbarControlStorage.left != nil {
+			quickbarControlStorage.left.DrawData().BgImageHnd = nil
 		}
+		switch control {
+		case quickbarPreviousSpellSet:
+			stepQuickbarRow(-1)
+		case quickbarNextSpellSet:
+			stepQuickbarRow(1)
+		case quickbarToggleSpellSets:
+			Nox_xxx_quickBarToggle_460920()
+		case quickbarPreviousTrapSet:
+			quickbarTrapPrev()
+		case quickbarNextTrapSet:
+			quickbarTrapNext()
+		}
+		highlight := quickbarArrowHighlight_6D49F8()
+		highlight.remainingDraws = 2
+		highlight.controlID = int32(control)
+	case input.NOX_MOUSE_LEFT_DRAG_END, input.NOX_MOUSE_LEFT_UP:
+	default:
+		return 0
 	}
 	return 1
 }
 
-func drawQuickbarArrow(win *gui.Window, data *gui.WindowData) int {
+func drawQuickbarArrow_45F6F0(win *gui.Window, _ *gui.WindowData) int {
 	if win == nil {
 		return 0
 	}
-	if data == nil {
-		data = win.DrawData()
-	}
+	controlID := int32(win.UserDataWord())
+	data := win.DrawData()
 	render := GetClient().R2()
 	pos := win.GlobalPos().Add(data.ImgPtVal)
-	if memmap.Int32(0x5D4594, 1049700) <= 0 || memmap.Int32(0x5D4594, 1049704) != int32(win.UserDataWord()) {
+	highlight := quickbarArrowHighlight_6D49F8()
+	if highlight.remainingDraws <= 0 || highlight.controlID != controlID {
 		if data.BgImageHnd != nil {
 			render.DrawImageAt(render.GetBag().AsImage(data.BgImageHnd), pos)
 		}
@@ -141,9 +166,8 @@ func drawQuickbarArrow(win *gui.Window, data *gui.WindowData) int {
 		if data.HlImageHnd != nil {
 			render.DrawImageAt(render.GetBag().AsImage(data.HlImageHnd), pos)
 		}
-		p := memmap.PtrUint32(0x5D4594, 1049700)
-		*p--
-		if *p == 0 && memmap.Uint32(0x5D4594, 1049704) <= 2 && quickbarControlStorage.left != nil {
+		highlight.remainingDraws--
+		if highlight.remainingDraws == 0 && highlight.controlID <= int32(quickbarToggleSpellSets) && quickbarControlStorage.left != nil {
 			draw := quickbarControlStorage.left.DrawData()
 			draw.BgImageHnd = draw.HlImageHnd
 		}

@@ -265,12 +265,12 @@ func sub_45F5D0(win *C.nox_window, unused1 *C.nox_window_data) C.int {
 
 //export nox_xxx_quickbarTrapUpDownProc_45F630
 func nox_xxx_quickbarTrapUpDownProc_45F630(win *C.nox_window, event C.uint) C.int {
-	return C.int(handleQuickbarArrow(asWindow(win), uint32(event)))
+	return C.int(handleQuickbarArrow_45F630(asWindow(win), uint32(event)))
 }
 
 //export nox_xxx_quickbarTrapUpDownDraw_45F6F0
-func nox_xxx_quickbarTrapUpDownDraw_45F6F0(win *C.nox_window, data *C.nox_window_data) C.int {
-	return C.int(drawQuickbarArrow(asWindow(win), asWindowData(data)))
+func nox_xxx_quickbarTrapUpDownDraw_45F6F0(win *C.nox_window, _ *C.nox_window_data) C.int {
+	return C.int(drawQuickbarArrow_45F6F0(asWindow(win), nil))
 }
 
 //export nox_xxx_quickbarTrapButtonProc_45F7A0

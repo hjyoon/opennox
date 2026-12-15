@@ -264,7 +264,7 @@ func g2qPointRect(x, y int32) bool {
 		return h.PointRect(int32(x), int32(y))
 	}
 	point := ntype.Point32{X: x, Y: y}
-	return guiGeometryPointInRect4281F0(&point, memmap.PtrT[[4]int32](0x587000, 133656)) != 0
+	return guiGeometryPointInRect4281F0(&point, quickbarDropBounds_5A7A18()) != 0
 }
 func g2qEventDrop(spell uint32, flag byte, x, y int32, data unsafe.Pointer) uint32 {
 	if h := game2QuickbarTestHooks; h != nil && h.Drop != nil {

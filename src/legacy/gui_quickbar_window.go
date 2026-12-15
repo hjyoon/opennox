@@ -64,7 +64,7 @@ func quickbarSlotEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventRe
 }
 
 func quickbarArrowEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
-	return gui.RawEventResp(handleQuickbarArrow(win, uint32(event.EventCode())))
+	return gui.RawEventResp(handleQuickbarArrow_45F630(win, uint32(event.EventCode())))
 }
 
 func quickbarActivateEvent(win *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
@@ -142,7 +142,7 @@ func Nox_xxx_cliPrepareGameplay1_460E60() int {
 	if quickbarControlStorage.left != nil {
 		DestroyGameplayQuickbar_460D50()
 	}
-	if !createQuickbarWindows() {
+	if !createQuickbarWindows_45E190() {
 		return 0
 	}
 	SetQuickbarVisible_460EA0(Nox_client_getRenderGUI())
@@ -153,7 +153,7 @@ type quickbarArrowSpec struct {
 	x, y, width, height int32
 	iconX, iconY        int32
 	image, tooltip      string
-	id                  uint
+	id                  quickbarArrowID
 }
 
 func newQuickbarArrow(parent *gui.Window, spec quickbarArrowSpec) {
@@ -161,7 +161,7 @@ func newQuickbarArrow(parent *gui.Window, spec quickbarArrowSpec) {
 	windowFieldOffset46AE40(win, spec.iconX, spec.iconY)
 	win.DrawData().BgImageHnd = nil
 	win.DrawData().HlImageHnd = Nox_xxx_gLoadImg(spec.image).C()
-	setQuickbarWindowCallbacks(win, quickbarWindowABI.arrow, quickbarArrowEvent, drawQuickbarArrow, nil)
+	setQuickbarWindowCallbacks(win, quickbarWindowABI.arrow, quickbarArrowEvent, drawQuickbarArrow_45F6F0, nil)
 	win.SetUserDataWord(uint32(spec.id))
 	setQuickbarTooltip(win, spec.tooltip)
 }
@@ -230,11 +230,11 @@ func createQuickbarTrapTray(x, y, fontHeight int32) {
 	setQuickbarDraw(label, quickbarWindowABI.trapLabel, drawQuickbarTrapSet_45FAC0)
 	newQuickbarArrow(root, quickbarArrowSpec{
 		x: 15, y: 12, width: 10, height: 14, iconX: -55, iconY: -32,
-		image: "QuickBarTrapTrayUpLit", tooltip: "ToolTipPrevTrap", id: 3,
+		image: "QuickBarTrapTrayUpLit", tooltip: "ToolTipPrevTrap", id: quickbarPreviousTrapSet,
 	})
 	newQuickbarArrow(root, quickbarArrowSpec{
 		x: 15, y: 32, width: 10, height: 14, iconX: -55, iconY: -52,
-		image: "QuickBarTrapTrayDownLit", tooltip: "ToolTipNextTrap", id: 4,
+		image: "QuickBarTrapTrayDownLit", tooltip: "ToolTipNextTrap", id: quickbarNextTrapSet,
 	})
 }
 
@@ -248,9 +248,9 @@ func createQuickbarLeft(x, y int32, warrior bool) {
 	}
 	setQuickbarIcons(root, icon, icon)
 	if !warrior {
-		root.SetUserDataWord(5)
+		root.SetUserDataWord(uint32(quickbarSpellSetPanel))
 	}
-	setQuickbarWindowCallbacks(root, quickbarWindowCallbacks{event: quickbarWindowABI.frame, draw: quickbarWindowABI.arrow.draw}, quickbarFrameEvent, drawQuickbarArrow, nil)
+	setQuickbarWindowCallbacks(root, quickbarWindowCallbacks{event: quickbarWindowABI.frame, draw: quickbarWindowABI.arrow.draw}, quickbarFrameEvent, drawQuickbarArrow_45F6F0, nil)
 	bookBase := newQuickbarWindow(root, 1160, 0, 9, 29, 30)
 	storeGUIWindowReference(&quickbarControlStorage.bookButton, bookBase)
 	setQuickbarIcons(bookBase, "SpellbookButton", "SpellbookButtonLit")
@@ -262,11 +262,11 @@ func createQuickbarLeft(x, y int32, warrior bool) {
 	}
 	for _, spec := range [...]quickbarArrowSpec{
 		{x: 30, y: 0, width: 15, height: 19, iconX: -29, iconY: -26,
-			image: "QuickBarSpellSetUpLit", tooltip: "ToolTipPrevSpellSet", id: 0},
+			image: "QuickBarSpellSetUpLit", tooltip: "ToolTipPrevSpellSet", id: quickbarPreviousSpellSet},
 		{x: 30, y: 29, width: 15, height: 19, iconX: -29, iconY: -55,
-			image: "QuickBarSpellSetDownLit", tooltip: "ToolTipNextSpellSet", id: 1},
+			image: "QuickBarSpellSetDownLit", tooltip: "ToolTipNextSpellSet", id: quickbarNextSpellSet},
 		{x: 48, y: 16, width: 13, height: 17, iconX: -47, iconY: -42,
-			image: "QuickBarSpellSetMaxLit", tooltip: "ToolTipAllSpellSets", id: 2},
+			image: "QuickBarSpellSetMaxLit", tooltip: "ToolTipAllSpellSets", id: quickbarToggleSpellSets},
 	} {
 		newQuickbarArrow(root, spec)
 	}
@@ -324,15 +324,27 @@ func createQuickbarNuggets(warrior bool) bool {
 	return true
 }
 
-func updateQuickbarBounds(x, y int32) {
-	legacyWords.quickbarOriginX_6D4190, legacyWords.quickbarOriginY_6D4194 = legacyUint32(x), legacyUint32(y)
-	*memmap.PtrUint32(0x587000, 133656) = uint32(x)
-	*memmap.PtrUint32(0x587000, 133660) = uint32(y - 17)
-	*memmap.PtrUint32(0x587000, 133664) = uint32(x + 320)
-	*memmap.PtrUint32(0x587000, 133668) = uint32(y + 74)
+const (
+	quickbarPanelWidth             = 320
+	quickbarPanelHeight            = 74
+	quickbarDropMarginAbovePanel   = 17
+	quickbarLabelFontOffset_6D49E8 = 0x6D49E8 - 0x5D4594
+)
+
+func setQuickbarOrigin_45E1EC(x, y int32) {
+	legacyWords.quickbarOriginX_6D4190 = legacyUint32(x)
+	legacyWords.quickbarOriginY_6D4194 = legacyUint32(y)
 }
 
-func createQuickbarWindows() bool {
+func quickbarDropBounds_5A7A18() *[4]int32 {
+	return memmap.PtrT[[4]int32](0x587000, 0x5A7A18-0x587000)
+}
+
+func updateQuickbarDropBounds_45E212(x, y, canvasHeight int32) {
+	*quickbarDropBounds_5A7A18() = [4]int32{x, y - quickbarDropMarginAbovePanel, x + quickbarPanelWidth, canvasHeight}
+}
+
+func createQuickbarWindows_45E190() bool {
 	*memmap.PtrUint32(0x5D4594, PendingQuickbarSpellOffset_6D4300) = 0
 	*memmap.PtrUint8(0x5D4594, pendingQuickbarSpellByteOffset_6D4304) = 0
 	ClearLegacyInputSlotFrame_416170(5)
@@ -341,12 +353,13 @@ func createQuickbarWindows() bool {
 	*memmap.PtrUint32(0x5D4594, quickbarTrapWordOffset_6D491C) = 0
 	*memmap.PtrUint8(0x5D4594, quickbarTrapByteOffset_6D4924) = 0
 	fontHeight := int32(GetClient().R2().FontHeight(nil))
-	x, y := (clientDisplayStorageNative.width-320)/2, clientDisplayStorageNative.height-74
-	updateQuickbarBounds(x, y)
+	setQuickbarOrigin_45E1EC((clientDisplayStorageNative.width-quickbarPanelWidth)/2, clientDisplayStorageNative.height-quickbarPanelHeight)
 	quickbarControlStorage.font = GetClient().R2().GetFonts().FontPtrByName("small")
 	if unsafe.Sizeof(uintptr(0)) == 4 {
-		*memmap.PtrUint32(0x5D4594, 1049684) = uint32(uintptr(quickbarControlStorage.font))
+		*memmap.PtrUint32(0x5D4594, quickbarLabelFontOffset_6D49E8) = uint32(uintptr(quickbarControlStorage.font))
 	}
+	x, y := int32(legacyWords.quickbarOriginX_6D4190), int32(legacyWords.quickbarOriginY_6D4194)
+	updateQuickbarDropBounds_45E212(x, y, clientDisplayStorageNative.height)
 	player := LocalClientPlayer_853BB0()
 	if player == nil {
 		return false
@@ -359,7 +372,9 @@ func createQuickbarWindows() bool {
 	}
 	newQuickbarRowWindow(mainQuickbarData_5A7968(), x+69, y+32, 5, 0, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: drawC}, quickbarSlotEvent, draw)
 	quickbarRoot(mainQuickbarData_5A7968()).OnCanvasResize(func(previous, size image.Point) {
-		updateQuickbarBounds(int32((size.X-320)/2), int32(size.Y-74))
+		x, y := int32((size.X-quickbarPanelWidth)/2), int32(size.Y-quickbarPanelHeight)
+		setQuickbarOrigin_45E1EC(x, y)
+		updateQuickbarDropBounds_45E212(x, y, int32(size.Y))
 		if !warrior {
 			legacyWords.trapQuickbarTargetY_6D4954 += legacyUint32(size.Y - previous.Y)
 		}

@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"math"
 	"testing"
 
 	"github.com/opennox/opennox/v1/common/memmap"
@@ -14,7 +15,11 @@ func TestPlasmaCurveUsesOriginalForwardDifferenceTable(t *testing.T) {
 
 	steps := memmap.PtrT[[4][4]float32](0x587000, plasmaForwardDifferenceMatrixOffset_5B30EC)
 	oldSteps := *steps
-	t.Cleanup(func() { *steps = oldSteps })
+	oldSquared, oldCubed := legacyWords.plasmaSquaredStepBits_5B3100, legacyWords.plasmaCubicStepBits_5B30FC
+	t.Cleanup(func() {
+		*steps = oldSteps
+		legacyWords.plasmaSquaredStepBits_5B3100, legacyWords.plasmaCubicStepBits_5B30FC = oldSquared, oldCubed
+	})
 	*steps = [4][4]float32{{0, 0, 0, 1}}
 
 	a := plasmaCurvePoint{}
@@ -23,6 +28,14 @@ func TestPlasmaCurveUsesOriginalForwardDifferenceTable(t *testing.T) {
 	d := plasmaCurvePoint{y: -100}
 	x, y := plasmaCurveCoefficients(a, b, c, d)
 	dx, dy := plasmaCurveForwardDeltas(4, x, y)
+	wantSteps := [4][4]float32{{0, 0, 0, 1}, {1.0 / 64, 1.0 / 16, 1.0 / 4, 0}, {6.0 / 64, 2.0 / 16, 0, 0}, {6.0 / 64, 0, 0, 0}}
+	if *steps != wantSteps {
+		t.Fatalf("PE32 forward difference matrix = %v, want %v", *steps, wantSteps)
+	}
+	if uint32(legacyWords.plasmaSquaredStepBits_5B3100) != math.Float32bits(1.0/16) ||
+		uint32(legacyWords.plasmaCubicStepBits_5B30FC) != math.Float32bits(1.0/64) {
+		t.Fatal("PE32 squared and cubed step words do not match the matrix")
+	}
 	want := []plasmaCurvePoint{{x: 15, y: 18}, {x: 50, y: 25},
 		{x: 84, y: 18}, {x: 100}}
 	for i, p := range want {

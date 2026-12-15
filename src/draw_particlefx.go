@@ -603,14 +603,18 @@ func (fx *packetParticleFx) loadSourceImage_4AF8C0() {
 	fx.img = noxClient.r.Bag.AsImage(noxrender.ImageHandle(fx.dr.LastDrawnImage))
 }
 
-// GAME.EXE 004AF890 subtracts the anchor bytes at drawable +0x00 and +0x01.
-// The Go packet path currently subtracts the packed header words.
+// setSourceImagePosition_4AF890 subtracts the anchor bytes at drawable +0x00
+// and +0x01 and the signed offsets at +0x68 and +0x6A. GAME.EXE PE32
+// file offset 0x0AF890.
 func (fx *packetParticleFx) setSourceImagePosition_4AF890() {
 	dr := fx.dr
-	fx.pos = dr.Pos().Sub(image.Pt(
-		int(dr.ImageAnchorAndBoundsFlag),
-		int(dr.ImageBoundsSize)+int(dr.SpriteZOffset)+int(dr.Elevation),
-	))
+	anchor := dr.ImageAnchorAndBoundsFlag
+	anchorX, anchorY := int32(byte(anchor)), int32(byte(anchor>>8))
+	pos := dr.Pos()
+	fx.pos = image.Pt(
+		int(int32(pos.X)-anchorX),
+		int(int32(pos.Y)-anchorY-int32(int16(dr.SpriteZOffset))-int32(dr.Z())),
+	)
 }
 
 func (pfx *partFXes) particleRandU16_48C610() uint16 {

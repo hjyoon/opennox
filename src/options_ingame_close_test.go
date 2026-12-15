@@ -9,6 +9,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"unsafe"
@@ -31,7 +32,7 @@ import (
 // No replacement constructor, option handler or video-mode hook is installed.
 // Every case runs in a fresh subprocess and writes only its temporary cwd.
 func TestOptionsInGameClose(t *testing.T) {
-	for _, phase := range []string{"ingame-save", "ingame-cancel", "ingame-hidden", "ingame-e2e", "ingame-live-resolution", "ingame-custom-resolution"} {
+	for _, phase := range []string{"ingame-save", "ingame-cancel", "ingame-hidden", "ingame-e2e", "ingame-live-resolution", "ingame-video-rollback", "ingame-custom-resolution"} {
 		t.Run(phase, func(t *testing.T) {
 			runOptionsConfigChild(t, t.TempDir(), phase, 0)
 		})
@@ -106,7 +107,7 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 			t.Fatal(err)
 		}
 	}
-	if phase == "ingame-live-resolution" {
+	if rollback := phase == "ingame-video-rollback"; phase == "ingame-live-resolution" || rollback {
 		handles.InitHigh()
 		t.Cleanup(handles.Release)
 		for _, name := range []string{"default", "large", "number", "small"} {
@@ -123,6 +124,23 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		c.r.Data().SetLightColor(light)
 		root.Show()
 		writeSentinel()
+		var resetSizes []image.Point
+		const cut = 80
+		if rollback {
+			c.nox_draw_setCutSize(cut, 0)
+			// The real font loader fails after the new pixel buffer is published.
+			// Make the font valid again when the old size is restored.
+			OnPixBufferResize(func(size image.Point) {
+				resetSizes = append(resetSizes, size)
+				data := goregular.TTF
+				if size == initial {
+					data = []byte("invalid font")
+				}
+				if err := os.WriteFile("default.ttf", data, 0600); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
 		control := root.ChildByID(legacy.OptionsResolutionFirstID)
 		root.DispatchWindowMessage(&gui.RawEvent{Event: 0x4007, Arg1: uintptr(control.C())})
 		if c.pendingGameVideoMode != initial || noxPixBuffer.img.Size() != openedSize {
@@ -130,6 +148,23 @@ func testOptionsInGameClose(t *testing.T, c *Client, sc *headless.Seat, phase st
 		}
 		if err := c.applyPendingGameVideoMode(); err != nil {
 			t.Fatal(err)
+		}
+		if rollback {
+			if !slices.Equal(resetSizes, []image.Point{initial, openedSize}) || c.pendingGameVideoMode != (image.Point{}) {
+				t.Fatalf("resize attempts = %v, queued mode = %v", resetSizes, c.pendingGameVideoMode)
+			}
+			if noxPixBuffer.img.Size() != openedSize || sc.ScreenSize() != openedSize || c.videoGetGameMode() != openedSize ||
+				root.GetFlags().IsHidden() || nox_video_getCutSize() != cut || c.r.Data().GetLightColor() != light {
+				t.Fatal("failed resolution change did not restore the original view")
+			}
+			if control.DrawData().StateFlags&4 != 0 || viper.GetInt(configVideoWidth) != openedSize.X || viper.GetInt(configVideoHeight) != openedSize.Y {
+				t.Fatal("failed resolution change was still selected")
+			}
+			data, err := os.ReadFile("nox.cfg")
+			if err != nil || string(data) != sentinel {
+				t.Fatalf("failed resolution change wrote configuration: %q, %v", data, err)
+			}
+			return
 		}
 		if noxPixBuffer.img.Size() != initial || sc.ScreenSize() != initial || c.videoGetGameMode() != initial || root.GetFlags().IsHidden() {
 			t.Fatal("the new canvas and window must be active while Options is open")

@@ -31,6 +31,14 @@ func (c *Client) canApplyGameVideoMode() bool {
 		!noxflags.HasEngine(noxflags.EngineNoRendering) && !c.mapsend.Downloading()
 }
 
+type gameVideoView struct {
+	size          image.Point
+	cut           int
+	mouse         image.Point
+	options       *gui.Window
+	optionsOrigin image.Point
+}
+
 func (c *Client) applyPendingGameVideoMode() error {
 	mode := c.pendingGameVideoMode
 	c.pendingGameVideoMode = image.Point{}
@@ -47,10 +55,13 @@ func (c *Client) applyPendingGameVideoMode() error {
 	defer func() {
 		c.r.Data().SetLightColor(lightColor)
 	}()
-	cut := nox_video_getCutSize()
-	mouse := c.Inp.GetMousePos()
-	options := c.GUI.ChildByID(300)
-	optionsOrigin := options.GlobalPos()
+	view := gameVideoView{
+		size:    previousSize,
+		cut:     nox_video_getCutSize(),
+		mouse:   c.Inp.GetMousePos(),
+		options: c.GUI.ChildByID(300),
+	}
+	view.optionsOrigin = view.options.GlobalPos()
 	c.videoSetGameMode(mode)
 	if err := c.gameResetVideoMode(false, false); err != nil {
 		videoLog.Printf("cannot apply game resolution %v: %v", mode, err)
@@ -58,31 +69,36 @@ func (c *Client) applyPendingGameVideoMode() error {
 		if restoreErr := c.gameResetVideoMode(false, true); restoreErr != nil {
 			return errors.Join(err, restoreErr)
 		}
-		c.nox_draw_setCutSize(cut, 0)
+		c.nox_draw_setCutSize(view.cut, 0)
 		nox_video_setMenuOptions(c.GUI.ChildByID(300))
 		return nil
 	}
-	size := videoGetWindowSize()
-	if size != previousSize {
-		c.Sight.Free()
-		c.Sight.Init(size.X, size.Y)
-		c.nox_draw_setCutSize(cut, 0)
-		c.GUI.ResizeCanvas(previousSize, size)
-		c.Win.UpdateViewport(size)
-		if options != nil && !options.GetFlags().Has(gui.StatusHidden) {
-			mouse = mouse.Add(options.GlobalPos().Sub(optionsOrigin))
-		}
-		c.Inp.ChangeMousePos(mouse, true)
-		if noxflags.HasGame(noxflags.GameHost) {
-			if player := c.srv.Players.ByInd(server.HostPlayerIndex); player != nil {
-				player.ViewportHalfWidth, player.ViewportHalfHeight = uint16(size.X/2), uint16(size.Y/2)
-			}
-		}
-	}
+	c.resizeGameVideoView(view, videoGetWindowSize())
 	storeOptionsResolution(mode)
 	cfgUpdateFullScreen()
 	if err := writeLegacyConfig_433290("nox.cfg"); err != nil {
 		configLog.Printf("cannot save game resolution: %v", err)
 	}
 	return nil
+}
+
+func (c *Client) resizeGameVideoView(previous gameVideoView, size image.Point) {
+	if size == previous.size {
+		return
+	}
+	c.Sight.Free()
+	c.Sight.Init(size.X, size.Y)
+	c.nox_draw_setCutSize(previous.cut, 0)
+	c.GUI.ResizeCanvas(previous.size, size)
+	c.Win.UpdateViewport(size)
+	mouse := previous.mouse
+	if previous.options != nil && !previous.options.GetFlags().Has(gui.StatusHidden) {
+		mouse = mouse.Add(previous.options.GlobalPos().Sub(previous.optionsOrigin))
+	}
+	c.Inp.ChangeMousePos(mouse, true)
+	if noxflags.HasGame(noxflags.GameHost) {
+		if player := c.srv.Players.ByInd(server.HostPlayerIndex); player != nil {
+			player.ViewportHalfWidth, player.ViewportHalfHeight = uint16(size.X/2), uint16(size.Y/2)
+		}
+	}
 }

@@ -16,8 +16,8 @@ import (
 
 //export nox_client_wall_screen_position_473C10
 func nox_client_wall_screen_position_473C10(viewport *C.wall_const_viewport_t, wallRecord *C.wall_const_byte_t, screenX, screenY *C.int) {
-	wallHeader := unsafe.Slice((*byte)(unsafe.Pointer(wallRecord)), wallDrawHeaderBytes)
-	cellX, cellY := wallCellScreenPosition_473C42(asViewportP(unsafe.Pointer(viewport)), wallHeader[wallDrawGridXOffset], wallHeader[wallDrawGridYOffset])
+	wall := (*server.Wall)(unsafe.Pointer(wallRecord))
+	cellX, cellY := wallCellScreenPosition_473C42(asViewportP(unsafe.Pointer(viewport)), wall.GridX, wall.GridY)
 	*screenX, *screenY = C.int(cellX), C.int(cellY)
 }
 

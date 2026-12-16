@@ -13,15 +13,14 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-func TestWallSort476080UsesNativePlayerPointerAndPosition(t *testing.T) {
-	playerSlot := memmap.PtrPtr(0x852978, 8)
+func TestLocalPlayerDrawableUsesNativePointer_852980(t *testing.T) {
+	playerSlot := memmap.PtrPtr(0x852978, localPlayerDrawableOffset_852980)
 	oldPlayer := *playerSlot
 	t.Cleanup(func() { *playerSlot = oldPlayer })
 
-	wall := [7]byte{0, 0, 0, 0, 0, 5, 6}
 	*playerSlot = nil
-	if got := WallDepthForPlayer_476080(unsafe.Pointer(&wall[0])); got != 149 {
-		t.Fatalf("sort key without player = %d, want 149", got)
+	if got := localPlayerDrawable_852980(); got != nil {
+		t.Fatalf("empty player slot returned %p", got)
 	}
 
 	player := &client.Drawable{WorldPosition: image.Pt(100, 100)}
@@ -33,13 +32,8 @@ func TestWallSort476080UsesNativePlayerPointerAndPosition(t *testing.T) {
 	}
 
 	*playerSlot = unsafe.Pointer(player)
-	if got := WallDepthForPlayer_476080(unsafe.Pointer(&wall[0])); got != 160 {
-		t.Fatalf("sort key at (100,100) = %d, want 160", got)
-	}
-
-	player.WorldPosition = image.Pt(200, 200)
-	if got := WallDepthForPlayer_476080(unsafe.Pointer(&wall[0])); got != 138 {
-		t.Fatalf("sort key at (200,200) = %d, want 138", got)
+	if got := localPlayerDrawable_852980(); got != player {
+		t.Fatalf("player slot returned %p, want %p", got, player)
 	}
 	runtime.KeepAlive(player)
 }

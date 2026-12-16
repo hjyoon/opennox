@@ -6,11 +6,17 @@ package legacy
 */
 import "C"
 
-import "unsafe"
+import (
+	"unsafe"
+
+	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/server"
+)
 
 //export sub_476080
 func sub_476080(wallRecord *C.uchar) C.int {
-	return C.int(WallDepthForPlayer_476080(unsafe.Pointer(wallRecord)))
+	wall := (*server.Wall)(unsafe.Pointer(wallRecord))
+	return C.int(client.WallDepthForPlayer_476080(wall, localPlayerDrawable_852980()))
 }
 
 //export sub_47D380

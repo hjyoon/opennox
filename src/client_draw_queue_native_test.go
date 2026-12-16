@@ -4,6 +4,7 @@ package opennox
 
 import (
 	"image"
+	"math"
 	"math/rand"
 	"slices"
 	"testing"
@@ -60,13 +61,27 @@ func TestWorldDrawQueueOrder(t *testing.T) {
 				return int(drawableDepthKey_476160(*a, player) - drawableDepthKey_476160(*b, player))
 			})
 			legacycrt.Sort_56624F(walls, func(a, b **server.Wall) int {
-				return legacy.WallDepthForPlayer_476080((*a).C()) - legacy.WallDepthForPlayer_476080((*b).C())
+				return int(client.WallDepthForPlayer_476080(*a, player) - client.WallDepthForPlayer_476080(*b, player))
 			})
 			c.sortWorldDrawQueues_475C0F()
 			if !slices.Equal(c.DrawableQueue, objects) || !slices.Equal(c.DepthSortedWalls, walls) {
 				t.Fatalf("draw order changed for %d entries, player=%v", count, player != nil)
 			}
 		}
+	}
+}
+
+func TestNextSpriteDrawYMatchesPE32_475C54(t *testing.T) {
+	if got := nextSpriteDrawY_475C54(nil); got != math.MaxInt32 {
+		t.Fatalf("empty queue depth = %d, want %d", got, math.MaxInt32)
+	}
+	wideY := int64(80) - (1 << 32)
+	sprite := &client.Drawable{
+		WorldPosition: image.Pt(115, int(wideY)),
+		Elevation:     23,
+	}
+	if got := nextSpriteDrawY_475C54([]*client.Drawable{sprite}); got != 80 {
+		t.Fatalf("merge depth = %d, want the original signed Y coordinate 80", got)
 	}
 }
 

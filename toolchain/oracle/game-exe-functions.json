@@ -34048,6 +34048,34 @@
       "purpose": "Sorts sprites and walls separately, then interleaves wall draws and filtered sprite draws by depth. PE32 file offset 0x075BFB."
     },
     {
+      "name": "wallDepthForPlayer_476080",
+      "address": "0x00476080",
+      "size": 217,
+      "sha256": "a2ffff959f69a29bd4cb728c6d9db0df708bc1029be1877cf568dbaf2fb8f32b",
+      "purpose": "Reads the wall direction and coordinates as bytes. The side test uses signed 32-bit arithmetic; other directions or an absent player use the midpoint. Includes the inline orientation jump table at 00476140. PE32 file offset 0x076080."
+    },
+    {
+      "name": "compareDrawableDepth_476160",
+      "address": "0x00476160",
+      "size": 77,
+      "sha256": "da8c144be20339135f96d789c310706c191afbe400960db6bfd29260bb275b67",
+      "purpose": "Subtracts the signed 32-bit sort keys of two sprites, using signed elevation or the door endpoint depth. PE32 file offset 0x076160."
+    },
+    {
+      "name": "doorDrawableDepth_4761B0",
+      "address": "0x004761B0",
+      "size": 133,
+      "sha256": "9eaf8d7a53d51fbaa9acdbf251439313f5d93e7a1887a3c809aaceff69cf97ec",
+      "purpose": "Uses the signed door direction vector, the local-player side, and the two endpoint Y coordinates. PE32 file offset 0x0761B0."
+    },
+    {
+      "name": "compareWallDepth_476240",
+      "address": "0x00476240",
+      "size": 36,
+      "sha256": "01579430972ed0abb0b3c144e6451e51944f55956ce18f85c9cd1363727de4de",
+      "purpose": "Subtracts two wall depth keys for the original CRT sort. PE32 file offset 0x076240."
+    },
+    {
       "name": "drawPreWallSprites_475F10",
       "address": "0x00475F10",
       "size": 204,

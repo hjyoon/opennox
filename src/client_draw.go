@@ -515,8 +515,9 @@ func (c *Client) sortWorldDrawQueues_475C0F() {
 		})
 	}
 	if len(c.DepthSortedWalls) > 1 {
+		player := c.ClientPlayerUnit()
 		c.wallDepths = sortWorldDrawDepths(c.DepthSortedWalls, c.wallDepths, func(wall *server.Wall) int32 {
-			return int32(legacy.WallDepthForPlayer_476080(wall.C()))
+			return client.WallDepthForPlayer_476080(wall, player)
 		})
 	}
 }
@@ -537,42 +538,42 @@ func sortWorldDrawDepths[T any](items []T, scratch []worldDrawDepth[T], depth fu
 	return entries[:0]
 }
 
+// nextSpriteDrawY_475C54 uses the signed PE32 Y coordinate for the merge.
+// Sorting within the sprite queue uses the separate key at 00476160.
+func nextSpriteDrawY_475C54(sprites []*client.Drawable) int32 {
+	if len(sprites) == 0 {
+		return math.MaxInt32
+	}
+	return int32(sprites[0].WorldPosition.Y)
+}
+
+func (c *Client) nextWallDrawY_475C6D(walls []*server.Wall) int32 {
+	if len(walls) == 0 {
+		return math.MaxInt32
+	}
+	// GAME.EXE 00475E38 recomputes the next wall depth after each wall draw.
+	return client.WallDepthForPlayer_476080(walls[0], c.ClientPlayerUnit())
+}
+
 func (c *Client) drawDepthSortedWorld_475810(vp *noxrender.Viewport) {
 	c.sortWorldDrawQueues_475C0F()
 	sprites := c.DrawableQueue
 	walls := c.DepthSortedWalls
-	spriteDepthY := math.MaxInt32
-	if len(sprites) > 0 {
-		spriteDepthY = sprites[0].Pos().Y
-	}
-	wallDepthY := math.MaxInt32
-	if len(walls) > 0 {
-		wallDepthY = legacy.WallDepthForPlayer_476080(walls[0].C())
-	}
+	spriteDepthY := nextSpriteDrawY_475C54(sprites)
+	wallDepthY := c.nextWallDrawY_475C6D(walls)
 	for len(sprites) > 0 || len(walls) > 0 {
+		// GAME.EXE 00475C92 chooses the wall on equal depth.
 		if spriteDepthY >= wallDepthY {
 			if len(walls) != 0 {
 				legacy.DrawWallSprite_473C10(vp, walls[0])
 				walls = walls[1:]
-				if len(walls) != 0 {
-					wallDepthY = legacy.WallDepthForPlayer_476080(walls[0].C())
-					continue
-				}
 			}
-			wallDepthY = math.MaxInt32
-			continue
-		}
-		if len(sprites) == 0 {
-			spriteDepthY = math.MaxInt32
+			wallDepthY = c.nextWallDrawY_475C6D(walls)
 			continue
 		}
 		sprite := sprites[0]
 		sprites = sprites[1:]
-		if len(sprites) > 0 {
-			spriteDepthY = sprites[0].Pos().Y
-		} else {
-			spriteDepthY = math.MaxInt32
-		}
+		spriteDepthY = nextSpriteDrawY_475C54(sprites)
 		if c.canDrawDepthSortedSprite_475CC9(sprite) {
 			c.drawDepthSortedSprite_475D4C(vp, sprite)
 		}

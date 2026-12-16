@@ -1,10 +1,7 @@
-# Supplementary live Quest map-selection audit. The fixed-map twenty-stage
-# scenario and its goldens remain unchanged. A read-only observer captures each
-# actual selector call; an independent signed-DWORD reference verifies its map,
-# exact Logic RNG consumption and unchanged history, Other RNG and frame.
-# All menu inputs, walks, exits, native generator caps and minion assertions
-# retain the existing twenty-stage flow. Frames are diagnostic private PNGs,
-# not replacement screenshot goldens. No map/history/RNG result is supplied.
+# Live Quest selection audit with diagnostic PNGs. This follows the
+# twenty-stage scenario's inputs and checks, with exported screenshots for
+# investigation. The observer checks each selected map, Logic RNG consumption
+# and preservation of history, Other RNG and frame.
 map-profile: quest-stock
 steps:
   - action: observe-quest-map-selection

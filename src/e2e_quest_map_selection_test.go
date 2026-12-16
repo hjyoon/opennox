@@ -211,21 +211,21 @@ func TestQuestMapSelection4D0F60SupplementKeepsExistingFlow(t *testing.T) {
 	}
 	original := read("../scripts/e2e/host-quest-twenty-stages.yaml")
 	supplement := read("../scripts/e2e/host-quest-twenty-stages-map-oracle.yaml")
-	if len(supplement.Steps) != len(original.Steps)+1 || !reflect.DeepEqual(supplement.Steps[0], e2eStepYML{
+	if len(original.Steps) == 0 || len(supplement.Steps) != len(original.Steps) ||
+		original.MapProfile != supplement.MapProfile || !reflect.DeepEqual(original.Steps[0], e2eStepYML{
 		Action: "observe-quest-map-selection", Name: "observe original native Quest map selections",
 	}) {
-		t.Fatal("supplement must arm only the read-only observer before existing startup")
+		t.Fatal("both scenarios must use the same stock map profile and begin with the observer")
 	}
 	stages, captures, walks, exits, generators, minions := 0, 0, 0, 0, 0, 0
 	for index, step := range original.Steps {
 		want := step
 		switch step.Action {
-		case "assert-quest-stage":
+		case "assert-quest-selected-map":
 			stages++
-			if step.Count != stages || step.Map == "" {
-				t.Fatal("existing fixed-map checkpoint changed")
+			if step.Count != stages || step.Map != "" {
+				t.Fatalf("playable stage %d must check the map observed at that selection", stages)
 			}
-			want.Action, want.Map = "assert-quest-selected-map", ""
 		case "screen":
 			captures++
 			want.Action = "capture-quest-map-audit-frame"
@@ -238,7 +238,7 @@ func TestQuestMapSelection4D0F60SupplementKeepsExistingFlow(t *testing.T) {
 		case "assert-quest-minion":
 			minions++
 		}
-		if got := supplement.Steps[index+1]; !reflect.DeepEqual(got, want) {
+		if got := supplement.Steps[index]; !reflect.DeepEqual(got, want) {
 			t.Fatalf("supplement changed existing input/timing/assertion %d: got %+v want %+v", index, got, want)
 		}
 	}

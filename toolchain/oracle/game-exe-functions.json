@@ -10430,6 +10430,20 @@
       "purpose": "Derived radius-conversion prefix of004CCAC0, not a full function: original419D40 loads a binary32 record and419A70 converts it to signed DWORD, retaining integer-indefinite for invalid input under the explicit gameplay chop context. Native balance closure and actual charge are independently tested."
     },
     {
+      "name": "updateMeteorDrawable_4CCD00",
+      "address": "0x004CCD00",
+      "size": 168,
+      "sha256": "26c073fcf8d31e80bcd07a82b7f324f7fe2fa7cd3e17db0f39bf38e95d7cf114",
+      "purpose": "Read the current frame, spill vertical height and speed after each tick, clear a nonpositive or unordered height, and publish the low bits of 00566DCC conversions. PE32 file offset 0x0CCD00."
+    },
+    {
+      "name": "updateFistDrawable_4CCDB0",
+      "address": "0x004CCDB0",
+      "size": 190,
+      "sha256": "9db405405555fbd624470172d15f0e8cd57ed718e5beff8ca8872966420cb568",
+      "purpose": "Advance the vertical motion with the binary32 00583B54 rebound multiplier, compare the wide result before each frame sample, and publish the drawable height and speed. PE32 file offset 0x0CCDB0."
+    },
+    {
       "name": "nox_xxx_colorLightAlterColor_4CE440",
       "address": "0x004CE440",
       "size": 464,
@@ -36309,6 +36323,13 @@
       "size": 8,
       "sha256": "cb529eddce2ef8826d77d57b8acb0f1b648ed6a4b1b5358696939aab6ee2b17c",
       "purpose": "Exact binary64 0.001 multiplied by the table index before FPATAN. PE32 file offset 0x183B38."
+    },
+    {
+      "name": "fistDrawableReboundConstants_583B50",
+      "address": "0x00583B50",
+      "size": 8,
+      "sha256": "cc72a5d445949d9c29a6e736d43f1a52b6c7d9484ef7741776c391d4349c0fb4",
+      "purpose": "The binary32 rebound threshold 0x40000000 and multiplier 0x3DCCCCCD loaded by 004CCDF9 and 004CCE05. PE32 file offset 0x183B50."
     },
     {
       "name": "sentryMapRotationScales_583B60",

@@ -150,12 +150,7 @@ func playerDamageMonsterImpactTail4E17B0(
 		if r.QuestDamageScale == nil {
 			return playerDamageUnsupported4E17B0(r, "missing self-weapon IMPACT live quest service", target, source, weapon, damage, typ)
 		}
-		before := effective
-		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(r.QuestDamageScale()), float64(effective)))
-		effective = X87TruncateSignedDWORD419A70(scaled)
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, r.QuestDamageScale())
 	}
 	return true, r.DefaultDamage(target, source, weapon, effective, typ)
 }

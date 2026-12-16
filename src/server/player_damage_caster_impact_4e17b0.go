@@ -158,12 +158,7 @@ func playerDamageCasterImpact4E17B0(
 		if r.QuestDamageScale == nil {
 			return reject("missing live caster IMPACT Quest scale")
 		}
-		before := effective
-		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(r.QuestDamageScale()), float64(effective)))
-		effective = X87TruncateSignedDWORD419A70(scaled)
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, r.QuestDamageScale())
 	}
 	if r.DefaultDamage == nil {
 		return reject("missing caster IMPACT default damage")

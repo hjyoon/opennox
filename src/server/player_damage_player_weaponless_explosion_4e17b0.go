@@ -189,13 +189,7 @@ func playerDamagePlayerWeaponlessExplosionTail4E17B0(
 		if r.QuestDamageScale == nil {
 			return reject("missing live weapon-less EXPLOSION Quest scale")
 		}
-		before := effective
-		scale := r.QuestDamageScale()
-		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(scale), float64(effective)))
-		effective = X87TruncateSignedDWORD419A70(scaled)
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, r.QuestDamageScale())
 	}
 	if r.DefaultDamage == nil {
 		return reject("missing weapon-less EXPLOSION default damage")

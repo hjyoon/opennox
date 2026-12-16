@@ -93,13 +93,7 @@ func playerDamageNPCWeaponlessExplosion_4E1F84(
 		if runtime.QuestDamageScale == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing live NPC weapon-less EXPLOSION quest scale", target, source, weapon, damage, typ)
 		}
-		before := effective
-		scale := runtime.QuestDamageScale()
-		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(scale), float64(effective)))
-		effective = X87TruncateSignedDWORD419A70(scaled)
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, runtime.QuestDamageScale())
 	}
 	return true, runtime.DefaultDamage(target, source, weapon, effective, typ)
 }

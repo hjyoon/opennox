@@ -160,11 +160,7 @@ func playerDamageWorldFlame4E17B0(
 		if r.QuestDamageScale == nil {
 			return reject("missing world FLAME Quest scale")
 		}
-		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(r.QuestDamageScale()), float64(effective)))
-		effective = X87TruncateSignedDWORD419A70(scaled)
-		if damage > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(damage, r.QuestDamageScale())
 	}
 	if r.DefaultDamage == nil {
 		return reject("missing world FLAME default damage")

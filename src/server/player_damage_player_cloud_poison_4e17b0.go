@@ -142,13 +142,7 @@ func playerDamagePlayerCloudPoison4E17B0(target, source, cloud *Object, damage i
 		if r.QuestDamageScale == nil {
 			return reject("missing player cloud POISON Quest scale")
 		}
-		scale := r.QuestDamageScale()
-		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(scale), float64(effective)))
-		// 004E2063 uses signed FISTP under the startup control word.
-		effective = X87TruncateSignedDWORD419A70(scaled)
-		if damage > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(damage, r.QuestDamageScale())
 	}
 	if r.DefaultDamage == nil {
 		return reject("missing player cloud POISON default service")

@@ -76,13 +76,7 @@ func playerDamageMonsterCloudPoison4E17B0(
 		if runtime.QuestDamageScale == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing NPC cloud POISON quest scale", target, source, cloud, damage, typ)
 		}
-		scale := runtime.QuestDamageScale()
-		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(scale), float64(effective)))
-		// 004E2063 uses signed FISTP under the startup control word.
-		effective = X87TruncateSignedDWORD419A70(scaled)
-		if damage > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(damage, runtime.QuestDamageScale())
 	}
 	if runtime.DefaultDamage == nil {
 		return playerDamageUnsupported4E17B0(runtime, "missing NPC cloud POISON default service", target, source, cloud, damage, typ)

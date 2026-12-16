@@ -500,12 +500,7 @@ func playerDamageMonsterMissilePierce4E17B0(
 		if runtime.QuestDamageScale == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing live quest damage service", target, source, weapon, damage, typ)
 		}
-		before := effective
-		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(runtime.QuestDamageScale()), float64(effective)))
-		effective = X87TruncateSignedDWORD419A70(scaled)
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, runtime.QuestDamageScale())
 	}
 	return true, runtime.DefaultDamage(target, source, weapon, effective, typ)
 }
@@ -767,12 +762,7 @@ func playerDamageMonster4E17B0(
 		if runtime.QuestDamageScale == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing live quest damage service", target, source, weapon, damage, typ)
 		}
-		before := effective
-		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(runtime.QuestDamageScale()), float64(effective)))
-		effective = X87TruncateSignedDWORD419A70(scaled)
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, runtime.QuestDamageScale())
 	}
 	return true, runtime.DefaultDamage(target, source, weapon, effective, typ)
 }
@@ -838,12 +828,7 @@ func playerDamageElectricPlayer4E17B0(
 		if runtime.QuestDamageScale == nil {
 			return playerDamageUnsupported4E17B0(runtime, "missing live quest damage service", target, source, weapon, damage, typ)
 		}
-		before := effective
-		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(runtime.QuestDamageScale()), float64(effective)))
-		effective = X87TruncateSignedDWORD419A70(scaled)
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, runtime.QuestDamageScale())
 	}
 	return true, runtime.DefaultDamage(target, source, weapon, effective, typ)
 }

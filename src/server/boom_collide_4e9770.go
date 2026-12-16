@@ -18,9 +18,6 @@ const (
 	boomCollideScorchType4E9770          = int32(0)
 	boomCollideInnerRadius4E9770         = float32(5)
 	boomCollideVelocityScaleBits4E9770   = uint32(0x3f000000)
-	boomDirectionHalfBits509ED0          = uint32(0x3f000000)
-	boomDirectionScaleBits509ED0         = uint32(0x4222f983)
-	boomDirectionTauBits509ED0           = uint32(0x40c90fdb)
 )
 
 type boomCollideHooks4E9770[O, C, P comparable] struct {
@@ -174,26 +171,4 @@ func boomCollide4E9770[O, C, P comparable](
 	hooks.mapPushUnits(source, pushRange, pushRange, force, source, 0, 0)
 	hooks.audio(boomCollideDetonateAudio4E9770, source, 0, 0)
 	hooks.delayedDelete(source)
-}
-
-// directionFromVector509ED0 restores GAME.EXE 00509ED0. The three constants
-// are loaded from their exact binary32 encodings. The expression is rounded
-// once to binary32 before the default x87 FISTP round-to-nearest-even step;
-// NaN and out-of-range values use x87's integer-indefinite result. Go cannot
-// expose x87's 80-bit intermediate format portably, so float64 is the stable
-// cross-architecture approximation for the pre-spill expression.
-func directionFromVector509ED0(x, y float32) int32 {
-	tau := float64(math.Float32frombits(boomDirectionTauBits509ED0))
-	scale := float64(math.Float32frombits(boomDirectionScaleBits509ED0))
-	half := float64(math.Float32frombits(boomDirectionHalfBits509ED0))
-	value := float32((math.Atan2(float64(y), float64(x))+tau)*scale + half)
-	result := playerCollideRound4E8460(value)
-	if result < 0 {
-		adjust := ((uint32(255) - uint32(result)) >> 8) << 8
-		result = int32(uint32(result) + adjust)
-	}
-	if result >= 256 {
-		result = int32(uint32(result) - 256*(uint32(result)>>8))
-	}
-	return result
 }

@@ -101,6 +101,6 @@ func MonsterCastDirection533CC0(unit *Object, pos *types.Pointf) {
 	if unit != nil {
 		x := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(pos.X), objectForceMemory32_52DF80(unit.WorldPosition.X)))
 		y := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(pos.Y), objectForceMemory32_52DF80(unit.WorldPosition.Y)))
-		unit.NextFacingDirection = directionFromGameplayVector_509ED0(types.Ptf(x, y))
+		unit.NextFacingDirection = DirFromVec(types.Ptf(x, y))
 	}
 }

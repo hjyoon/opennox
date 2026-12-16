@@ -243,7 +243,7 @@ func followMonsterDetailedPath_50D3B0(unit *Object, trace func(types.Pointf, typ
 		float32(monsterMoveToRunSpill544440(monsterMoveToRunAddChop53_544434(float64(to.Y), -float64(from.Y)))),
 	)
 	// 0050D549 calls 00509ED0 in the gameplay x87 rounding mode.
-	direction := directionFromGameplayVector_509ED0(segment)
+	direction := DirFromVec(segment)
 	unit.FacingDirection = direction
 	unit.NextFacingDirection = direction
 	speed := float64(unit.MovementSpeed)

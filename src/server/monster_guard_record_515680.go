@@ -34,7 +34,7 @@ func guardMonsterFromScriptRequest_515680(unit *Object, request *MonsterPatrolRe
 
 	unit.ClearActionStack()
 	if action := unit.MonsterPushAction(ai.ACTION_GUARD); action != nil {
-		direction := directionFromGameplayVector_509ED0(types.Ptf(dx, dy))
+		direction := DirFromVec(types.Ptf(dx, dy))
 		action.SetArgs(request.Origin, uint32(direction))
 	}
 	update.SightRange = request.SightRange

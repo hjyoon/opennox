@@ -409,6 +409,10 @@ func TestDirectionFromVector509ED0CardinalsAndSpecialValues(t *testing.T) {
 		{name: "south", x: 0, y: 1, want: 64},
 		{name: "west", x: -1, y: 0, want: 128},
 		{name: "north", x: 0, y: -1, want: 192},
+		{name: "east northeast", x: 2, y: -1, want: 237},
+		{name: "west southwest", x: -2, y: 1, want: 109},
+		{name: "just below sector 172", x: -8_447_846, y: -15_348_723, want: 171},
+		{name: "just below sector 129", x: math.Float32frombits(0xcb5990a3), y: math.Float32frombits(0xc82ae210), want: 128},
 		{name: "zero", x: 0, y: 0, want: 0},
 		{name: "nan x", x: float32(math.NaN()), y: 1, want: 0},
 		{name: "nan y", x: 1, y: float32(math.NaN()), want: 0},
@@ -426,13 +430,13 @@ func TestDirectionFromVector509ED0CardinalsAndSpecialValues(t *testing.T) {
 }
 
 func TestDirectionFromVector509ED0UsesExactConstantBits(t *testing.T) {
-	if got := math.Float32bits(math.Float32frombits(boomDirectionHalfBits509ED0)); got != 0x3f000000 {
+	if got := math.Float32bits(math.Float32frombits(directionHalfBits509ED0)); got != 0x3f000000 {
 		t.Fatalf("half bits = %08x", got)
 	}
-	if got := math.Float32bits(math.Float32frombits(boomDirectionScaleBits509ED0)); got != 0x4222f983 {
+	if got := math.Float32bits(math.Float32frombits(directionScaleBits509ED0)); got != 0x4222f983 {
 		t.Fatalf("scale bits = %08x", got)
 	}
-	if got := math.Float32bits(math.Float32frombits(boomDirectionTauBits509ED0)); got != 0x40c90fdb {
+	if got := math.Float32bits(math.Float32frombits(directionTauBits509ED0)); got != 0x40c90fdb {
 		t.Fatalf("tau bits = %08x", got)
 	}
 }

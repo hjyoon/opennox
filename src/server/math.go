@@ -3,6 +3,7 @@ package server
 import (
 	"image"
 	"math"
+	"math/big"
 
 	"github.com/opennox/libs/types"
 
@@ -30,9 +31,15 @@ func RoundPos(p types.Pointf) image.Point {
 	return image.Pt(RoundCoord(p.X), RoundCoord(p.Y))
 }
 
-// DirFromVec converts arbitrary vector into angle value which is integer ranged 0-255.
+const (
+	directionHalfBits509ED0  = uint32(0x3f000000)
+	directionScaleBits509ED0 = uint32(0x4222f983)
+	directionTauBits509ED0   = uint32(0x40c90fdb)
+)
+
+// DirFromVec converts a vector to a direction from 0 through 255.
 func DirFromVec(p types.Pointf) Dir16 {
-	return Dir16(uint16(directionFromVector509ED0(p.X, p.Y)))
+	return Dir16(directionFromVector509ED0(p.X, p.Y))
 }
 
 // ScriptSpellAimDirection_514F67 spills each coordinate difference as
@@ -40,18 +47,63 @@ func DirFromVec(p types.Pointf) Dir16 {
 func ScriptSpellAimDirection_514F67(origin, destination types.Pointf) Dir16 {
 	dx := legacycrt.Add53TowardZero(float64(destination.X), -float64(origin.X))
 	dy := legacycrt.Add53TowardZero(float64(destination.Y), -float64(origin.Y))
-	return directionFromGameplayVector_509ED0(types.Ptf(legacycrt.Float32TowardZero(dx), legacycrt.Float32TowardZero(dy)))
+	return DirFromVec(types.Ptf(legacycrt.Float32TowardZero(dx), legacycrt.Float32TowardZero(dy)))
 }
 
-// directionFromGameplayVector_509ED0 uses the gameplay x87 rounding mode
-// for the angle, binary32 spill and signed DWORD conversion. GAME.EXE
-// 00509ED0, PE32 file offset 0x109ED0.
-func directionFromGameplayVector_509ED0(vector types.Pointf) Dir16 {
-	angle := math.Atan2(float64(vector.Y), float64(vector.X))
-	angle = legacycrt.Add53TowardZero(angle, float64(math.Float32frombits(boomDirectionTauBits509ED0)))
-	angle = legacycrt.Mul53TowardZero(angle, float64(math.Float32frombits(boomDirectionScaleBits509ED0)))
-	angle = legacycrt.Add53TowardZero(angle, float64(math.Float32frombits(boomDirectionHalfBits509ED0)))
-	return Dir16(uint8(X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(angle))))
+// directionFromVector509ED0 applies the gameplay rounding mode to the angle
+// scale, binary32 spill and signed DWORD conversion in GAME.EXE 00509ED0.
+func directionFromVector509ED0(x, y float32) int32 {
+	tau := float64(math.Float32frombits(directionTauBits509ED0))
+	scale := float64(math.Float32frombits(directionScaleBits509ED0))
+	half := float64(math.Float32frombits(directionHalfBits509ED0))
+	angle := math.Atan2(float64(y), float64(x))
+	angle = legacycrt.Add53TowardZero(angle, tau)
+	angle = legacycrt.Mul53TowardZero(angle, scale)
+	angle = legacycrt.Add53TowardZero(angle, half)
+
+	boundary := math.Round(angle)
+	if math.Abs(angle-boundary) <= 0x1p-40 {
+		// Atan2's binary64 result can cross a sector boundary before the
+		// original FPATAN result would. Recover the first binary64 sum
+		// whose directed product reaches the boundary, then compare angles.
+		threshold := (boundary - half) / scale
+		if math.FMA(threshold, scale, half-boundary) < 0 {
+			threshold = math.Nextafter(threshold, math.Inf(1))
+		}
+		if directionBoundarySide509ED0(x, y, threshold-tau) < 0 {
+			boundary--
+		}
+		return int32(uint8(int32(boundary)))
+	}
+	return int32(uint8(X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(angle))))
+}
+
+// directionBoundarySide509ED0 compares the vector with the sector boundary
+// using the sign of their cross product. Extra precision keeps the comparison
+// accurate when the angle is too close for binary64 Atan2 to decide the side.
+func directionBoundarySide509ED0(x, y float32, boundary float64) int {
+	precise := func() *big.Float { return new(big.Float).SetPrec(128) }
+	theta := precise().SetFloat64(boundary)
+	negativeSquare := precise().Mul(theta, theta)
+	negativeSquare.Neg(negativeSquare)
+	sineTerm := precise().Set(theta)
+	cosineTerm := precise().SetInt64(1)
+	sine, cosine := precise().Set(sineTerm), precise().Set(cosineTerm)
+	divisor := precise()
+	// The sector angles lie between -pi and pi. Thirty-two terms give
+	// both series a remainder smaller than the working precision.
+	for i := int64(1); i <= 32; i++ {
+		even := 2 * i
+		sineTerm.Mul(sineTerm, negativeSquare)
+		sineTerm.Quo(sineTerm, divisor.SetInt64(even*(even+1)))
+		sine.Add(sine, sineTerm)
+		cosineTerm.Mul(cosineTerm, negativeSquare)
+		cosineTerm.Quo(cosineTerm, divisor.SetInt64(even*(even-1)))
+		cosine.Add(cosine, cosineTerm)
+	}
+	vertical := precise().Mul(cosine, precise().SetFloat64(float64(y)))
+	horizontal := precise().Mul(sine, precise().SetFloat64(float64(x)))
+	return vertical.Cmp(horizontal)
 }
 
 func SinCosDir(d byte) (cos, sin float32) { // 194136, 194140

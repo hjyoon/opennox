@@ -260,10 +260,9 @@ func nox_audio_initall(initializeDevice int) int {
 	if nox_enable_audio == 0 {
 		return 1
 	}
-	if initializeDevice != 0 {
-		if initializeNativeAudioPlayback_4311F0() == 0 {
-			return 0
-		}
+	// GAME.EXE 004310C4 continues at the timer and module setup when there is
+	// no audio device. The playback modules use the absent driver to stay silent.
+	if initializeDevice != 0 && initializeNativeAudioPlayback_4311F0() != 0 {
 		legacy.SetMasterVolumeTimers_59ACE8(unsafe.Pointer(audioMaster))
 		if err := nativeAudioFX.init(digitalAudioDriver_69BAC4, "audio"); err != nil {
 			audioEffectsLog.Printf("cannot initialize effects: %v", err)

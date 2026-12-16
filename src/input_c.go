@@ -153,16 +153,27 @@ func refreshInputBindingLists(scrollOwner, actionLabels, primaryKeys, secondaryK
 	}
 }
 
-// checkClientInactivityTimeout_4308A0 handles the idle-session branch of GAME.EXE 004308A0.
+const (
+	clientInactivityLimitTicks_4308EC    = 2700
+	clientInactivityRemoteCommand_59AB90 = 0x59AB90 - 0x587000 // 00430902 sends the remote timeout command.
+	clientInactivityHostCommand_59AB98   = 0x59AB98 - 0x587000 // 0043091F dispatches it to the local host.
+)
+
+// checkClientInactivityTimeout_4308A0 handles the idle-session branch of GAME.EXE.
+// The PE32 entry starts at file offset 0x0308A0.
 func (c *Client) checkClientInactivityTimeout_4308A0() {
-	if noxflags.HasGame(noxflags.GameOnline) && !noxflags.HasGame(noxflags.GameModeQuest) && c.Inp.SeqDelay() > 2700 {
-		if !noxflags.HasGame(noxflags.GameHost) {
-			sendServerConsoleCommand_440950(0, alloc.GoString16((*uint16)(memmap.PtrOff(0x587000, 80784))))
-			return
-		}
-		if p := getCurPlayer(); p != nil {
-			handleRemoteConsoleCommand_443E90(p, 0, alloc.GoString16((*uint16)(memmap.PtrOff(0x587000, 80792))))
-		}
+	if !noxflags.HasGame(noxflags.GameOnline) || noxflags.HasGame(noxflags.GameModeQuest) ||
+		c.Inp.IdleTicks_4308DE() <= clientInactivityLimitTicks_4308EC {
+		return
+	}
+	if !noxflags.HasGame(noxflags.GameHost) {
+		command := (*uint16)(memmap.PtrOff(0x587000, clientInactivityRemoteCommand_59AB90))
+		sendServerConsoleCommand_440950(0, alloc.GoString16(command))
+		return
+	}
+	if localPlayer := getCurPlayer(); localPlayer != nil {
+		command := (*uint16)(memmap.PtrOff(0x587000, clientInactivityHostCommand_59AB98))
+		handleRemoteConsoleCommand_443E90(localPlayer, 0, alloc.GoString16(command))
 	}
 }
 

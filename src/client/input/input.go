@@ -85,6 +85,12 @@ func (h *Handler) SeqDelay() int {
 	return int(h.inputTick_699148) - int(h.lastInputActivityTick_69914C)
 }
 
+// IdleTicks_4308DE subtracts the PE32 input clocks as unsigned DWORDs.
+// GAME.EXE compares this result at file offset 0x0308EC.
+func (h *Handler) IdleTicks_4308DE() uint32 {
+	return uint32(h.inputTick_699148) - uint32(h.lastInputActivityTick_69914C)
+}
+
 // GetSensitivity returns current mouse sensitivity setting.
 func (h *Handler) GetSensitivity() float32 {
 	return h.m.GetSensitivity()

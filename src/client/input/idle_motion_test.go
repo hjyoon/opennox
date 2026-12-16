@@ -88,16 +88,16 @@ func TestIdleSamePositionMotionUsesNormalHeadlessInput(t *testing.T) {
 	for i := 0; i < 2701; i++ {
 		h.Tick()
 	}
-	if h.SeqDelay() <= 2700 {
-		t.Fatalf("no-input delay=%d, want original idle threshold exceeded", h.SeqDelay())
+	if h.IdleTicks_4308DE() <= 2700 {
+		t.Fatalf("no-input delay=%d, want original idle threshold exceeded", h.IdleTicks_4308DE())
 	}
 	sequence := h.CurrentSeq()
 	// Same canvas cursor position; no button, text, key, reset or direct
 	// sequence write. This is the ordinary event used by the cloud setup.
 	st.QueueInput(&seat.MouseMoveEvent{Pos: h.DrawPosToWindow(position)})
 	h.Tick()
-	if h.SeqDelay() != 1 || h.CurrentSeq() != sequence+1 || h.GetMousePos() != position || h.GetMouseRel() != (image.Point{}) {
-		t.Fatalf("delay=%d sequence=%d/%d cursor=%v/%v relative=%v", h.SeqDelay(), h.CurrentSeq(), sequence+1, h.GetMousePos(), position, h.GetMouseRel())
+	if h.IdleTicks_4308DE() != 1 || h.CurrentSeq() != sequence+1 || h.GetMousePos() != position || h.GetMouseRel() != (image.Point{}) {
+		t.Fatalf("delay=%d sequence=%d/%d cursor=%v/%v relative=%v", h.IdleTicks_4308DE(), h.CurrentSeq(), sequence+1, h.GetMousePos(), position, h.GetMouseRel())
 	}
 	for _, button := range []seat.MouseButton{seat.MouseButtonLeft, seat.MouseButtonRight, seat.MouseButtonMiddle} {
 		if h.IsMousePressed(button) {
@@ -108,7 +108,26 @@ func TestIdleSamePositionMotionUsesNormalHeadlessInput(t *testing.T) {
 		t.Fatalf("motion produced keyboard input: %+v", event)
 	}
 	h.Tick()
-	if h.SeqDelay() != 2 {
-		t.Fatalf("idle delay did not resume normally: %d", h.SeqDelay())
+	if h.IdleTicks_4308DE() != 2 {
+		t.Fatalf("idle delay did not resume normally: %d", h.IdleTicks_4308DE())
+	}
+}
+
+func TestIdleTicks4308DEUsesThePE32InputClock(t *testing.T) {
+	for _, tc := range []struct {
+		now, last uint64
+		elapsed   uint32
+	}{
+		{2799, 100, 2699}, {2800, 100, 2700}, {2801, 100, 2701},
+		{0x0a7c, 0xfffffff0, 2700}, {0x0a7d, 0xfffffff0, 2701},
+		{0x100000001, 0, 1},
+	} {
+		handler := Handler{
+			inputTick_699148:             uint(tc.now),
+			lastInputActivityTick_69914C: uint(tc.last),
+		}
+		if got := handler.IdleTicks_4308DE(); got != tc.elapsed {
+			t.Errorf("ticks now=%#x last=%#x: got %d, want %d", tc.now, tc.last, got, tc.elapsed)
+		}
 	}
 }

@@ -55,10 +55,8 @@ func (rt shopItemCostRuntime50E3D0) isGem(typeInd uint16) bool {
 
 func (s *Server) shopItemCostRuntime50E3D0() shopItemCostRuntime50E3D0 {
 	return shopItemCostRuntime50E3D0{
-		quest: noxflags.HasGame(noxflags.GameModeQuest),
-		balance: func(key string) float32 {
-			return float32(s.Balance.Float(key))
-		},
+		quest:   noxflags.HasGame(noxflags.GameModeQuest),
+		balance: s.Balance.Float32,
 		spellPrice: func(ind uint8) uint16 {
 			return uint16(s.Spells.Price(spell.ID(ind)))
 		},
@@ -215,7 +213,7 @@ func (s *Server) ShopItemCostByModeNative50E3D0(mode int32, session *TradeSessio
 		priceMode = shopPriceSell50E3D0
 	case 2:
 		priceMode = shopPriceRepair50E3D0
-		coefficient = float32(s.Balance.Float("RepairCoefficient"))
+		coefficient = s.Balance.Float32("RepairCoefficient")
 	}
 	cost, ok := shopItemCostNative50E3D0(session, item, priceMode, coefficient, s.shopItemCostRuntime50E3D0())
 	if !ok {

@@ -129,13 +129,13 @@ func (s *Server) CalcClassStats() {
 	// Two binary32 operands have an exact binary64 product. The original
 	// FSTPS stores that product toward zero under its startup control word.
 	scaled := func(key string, mult float32) float32 {
-		return experienceSpill32TowardZero(float64(float32(s.Balance.Float(key))) * float64(mult))
+		return experienceSpill32TowardZero(float64(s.Balance.Float32(key)) * float64(mult))
 	}
 	s.Players.Stats.Base = ClassStats{
-		Health:   float32(s.Balance.Float("BaseHealth")),
-		Mana:     float32(s.Balance.Float("BaseMana")),
-		Speed:    float32(s.Balance.Float("BaseSpeed")),
-		Strength: float32(s.Balance.Float("BaseStrength")),
+		Health:   s.Balance.Float32("BaseHealth"),
+		Mana:     s.Balance.Float32("BaseMana"),
+		Speed:    s.Balance.Float32("BaseSpeed"),
+		Strength: s.Balance.Float32("BaseStrength"),
 	}
 
 	_ = player.Warrior

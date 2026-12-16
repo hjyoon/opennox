@@ -298,7 +298,7 @@ func (s *Server) shopRepairRuntime5108D0() server.ShopRepairRuntime5108D0 {
 
 func (s *Server) shopRepairRuntimeWithSound5108D0(play func(sound.ID, *server.Object, int, uint32) uintptr) server.ShopRepairRuntime5108D0 {
 	return server.ShopRepairRuntime5108D0{
-		RepairCoefficient: float32(s.Server.Balance.Float("RepairCoefficient")),
+		RepairCoefficient: s.Server.Balance.Float32("RepairCoefficient"),
 		SetHealth:         legacy.Nox_xxx_unitSetHP_4E4560,
 		ProtectGold:       legacy.Nox_xxx_protectGoldDelta_56F920,
 		SendQuote:         s.Server.SendShopRepairQuoteNative5108D0,

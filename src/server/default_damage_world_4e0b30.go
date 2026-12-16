@@ -196,8 +196,12 @@ func (s *Server) DefaultDamageFieldGuide4E0B30(source, target *Object, damage in
 	if guide == 0 || update.Player.BeastScrollLvl[guide] == 0 {
 		return damage
 	}
-	value := float32(s.Balance.Float("FieldGuideDamageBonus")*float64(damage) + 0.5)
-	return int32(value)
+	// 004FB075 multiplies signed damage, adds the binary32 half and spills
+	// to binary32 before 00419A70, all under the startup x87 rounding mode.
+	bonus := s.Balance.Float32("FieldGuideDamageBonus")
+	product := experienceMul53TowardZero(float64(bonus), float64(damage))
+	value := experienceSpill32TowardZero(experienceAdd53TowardZero(product, 0.5))
+	return X87TruncateSignedDWORD419A70(value)
 }
 
 // applyHitEffects_4E0E8F records the hit and applies equipped-item effects

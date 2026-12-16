@@ -369,15 +369,23 @@ func (c *Client) queueWorldWalls_475810(vp *noxrender.Viewport, xmin, ymin int) 
 	xend := xmin + vp.Size.X/common.GridStep + 3
 	yend := ymin + vp.Size.Y/common.GridStep + 5
 	c.srv.Walls.EachMapWallInGridRect(image.Rect(xmin, ymin, xend, yend), func(wl *server.Wall) {
-		if c.srv.Walls.DefByInd(int(wl.TileIndex)).Flags&server.WallDefOmitFromRenderQueue != 0 {
-			return
-		}
-		if wl.WallFlags.Has(wall.FlagFront) {
-			c.FrontWalls = append(c.FrontWalls, wl)
-		} else {
-			c.BackWalls = append(c.BackWalls, wl)
-		}
+		c.queueWorldWall_475B3D(wl, c.srv.Walls.DefByInd(int(wl.TileIndex)))
 	})
+}
+
+// queueWorldWall_475B3D applies the definition and layer checks at GAME.EXE
+// 00475B3D. Each wall layer has its own 256-entry limit.
+func (c *Client) queueWorldWall_475B3D(wl *server.Wall, definition *server.WallDef) {
+	if definition.Flags&server.WallDefOmitFromRenderQueue != 0 {
+		return
+	}
+	queue := &c.BackWalls
+	if wl.WallFlags.Has(wall.FlagFront) {
+		queue = &c.FrontWalls
+	}
+	if len(*queue) < client.WallDrawQueueLimit_4754C5 {
+		*queue = append(*queue, wl)
+	}
 }
 
 func (c *Client) nox_client_drawBackWalls(vp *noxrender.Viewport) {
@@ -611,15 +619,21 @@ func (c *Client) buildWorldDrawQueues_4754F0(vp *noxrender.Viewport) {
 // predicates and sight fade. GAME.EXE starts at PE32 file offset 0x075560.
 func (c *Client) queueWorldDrawable_475560(drawable *client.Drawable) {
 	if spriteBackWallQueueNative4756E0(drawable) {
-		c.PreFloorDrawables = append(c.PreFloorDrawables, drawable)
+		if len(c.PreFloorDrawables) < client.LayerDrawableQueueLimit_475577 {
+			c.PreFloorDrawables = append(c.PreFloorDrawables, drawable)
+		}
 		return
 	}
 	if spriteFrontQueueNative475740(drawable) {
-		c.PreWallDrawables = append(c.PreWallDrawables, drawable)
+		if len(c.PreWallDrawables) < client.LayerDrawableQueueLimit_475577 {
+			c.PreWallDrawables = append(c.PreWallDrawables, drawable)
+		}
 		return
 	}
 	if spriteOverlayQueueNative4757A0(drawable) {
-		c.OverlayDrawables = append(c.OverlayDrawables, drawable)
+		if len(c.OverlayDrawables) < client.LayerDrawableQueueLimit_475577 {
+			c.OverlayDrawables = append(c.OverlayDrawables, drawable)
+		}
 		return
 	}
 	if !spriteWorldQueueNative4757D0(drawable) {
@@ -644,7 +658,9 @@ func (c *Client) queueWorldDrawable_475560(drawable *client.Drawable) {
 		drawable.FadingFromSight = 0
 		return
 	}
-	c.DrawableQueue = append(c.DrawableQueue, drawable)
+	if len(c.DrawableQueue) < client.WorldDrawableQueueLimit_4756B4 {
+		c.DrawableQueue = append(c.DrawableQueue, drawable)
+	}
 }
 
 func spriteBackWallQueueNative4756E0(dr *client.Drawable) bool {

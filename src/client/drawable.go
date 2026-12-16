@@ -28,21 +28,20 @@ const (
 const DoorDirectionVectorsOffset_5B6E58 = 0x5B6E58 - 0x587000 // PE32 file offset 0x1B6E58.
 
 const (
-	worldDrawableQueueInitialCapacity = 8192 // GAME.EXE 004756B4 bounds the world queue.
-	layerDrawableQueueInitialCapacity = 512  // GAME.EXE 00475577, 004755AA, and 004755DD bound the other queues.
-
-	noxDrawableWallsCap = 256
+	WorldDrawableQueueLimit_4756B4 = 8192 // GAME.EXE 004756B4 bounds the world sprite queue.
+	LayerDrawableQueueLimit_475577 = 512  // GAME.EXE 00475577, 004755AA, and 004755DD bound the other sprite queues.
+	WallDrawQueueLimit_4754C5      = 256  // GAME.EXE 004754C5, 00475B66, and 00475B8A bound the wall queues.
 )
 
 func (c *Client) InitDrawableLists() {
-	c.DrawableQueue = make([]*Drawable, 0, worldDrawableQueueInitialCapacity)
-	c.PreWallDrawables = make([]*Drawable, 0, layerDrawableQueueInitialCapacity)
-	c.PreFloorDrawables = make([]*Drawable, 0, layerDrawableQueueInitialCapacity)
-	c.OverlayDrawables = make([]*Drawable, 0, layerDrawableQueueInitialCapacity)
+	c.DrawableQueue = make([]*Drawable, 0, WorldDrawableQueueLimit_4756B4)
+	c.PreWallDrawables = make([]*Drawable, 0, LayerDrawableQueueLimit_475577)
+	c.PreFloorDrawables = make([]*Drawable, 0, LayerDrawableQueueLimit_475577)
+	c.OverlayDrawables = make([]*Drawable, 0, LayerDrawableQueueLimit_475577)
 
-	c.BackWalls = make([]*server.Wall, 0, noxDrawableWallsCap)
-	c.FrontWalls = make([]*server.Wall, 0, noxDrawableWallsCap)
-	c.DepthSortedWalls = make([]*server.Wall, 0, noxDrawableWallsCap)
+	c.BackWalls = make([]*server.Wall, 0, WallDrawQueueLimit_4754C5)
+	c.FrontWalls = make([]*server.Wall, 0, WallDrawQueueLimit_4754C5)
+	c.DepthSortedWalls = make([]*server.Wall, 0, WallDrawQueueLimit_4754C5)
 }
 
 func (c *Client) FreeDrawableLists() {
@@ -56,8 +55,11 @@ func (c *Client) FreeDrawableLists() {
 	c.DepthSortedWalls = nil
 }
 
-func (c *Client) AppendDepthSortedWall(p *server.Wall) {
-	c.DepthSortedWalls = append(c.DepthSortedWalls, p)
+// AppendDepthSortedWall retains the first walls admitted by GAME.EXE 004754C0.
+func (c *Client) AppendDepthSortedWall(w *server.Wall) {
+	if len(c.DepthSortedWalls) < WallDrawQueueLimit_4754C5 {
+		c.DepthSortedWalls = append(c.DepthSortedWalls, w)
+	}
 }
 
 // LinkDrawableThing_44D0C0 looks up a thing type, initializes its drawable and

@@ -13,6 +13,7 @@ import (
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
 	"github.com/opennox/libs/things"
+	"github.com/opennox/libs/wall"
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
@@ -127,6 +128,86 @@ func TestSpriteQueuePredicatesNative4756E0(t *testing.T) {
 	dr.ObjFlags = object.Flags(0x1000)
 	if spriteBackWallQueueNative4756E0(dr) || spriteFrontQueueNative475740(dr) || spriteOverlayQueueNative4757A0(dr) || spriteWorldQueueNative4757D0(dr) {
 		t.Fatal("hidden drawable entered a render queue")
+	}
+}
+
+func TestWorldSpriteQueueLimitsMatchGAMEEXE_475560(t *testing.T) {
+	if len(memmap.BlobByAddr(0x5D4594).Data) == 0 {
+		blobdata.InitData()
+	}
+	playerSlot := memmap.PtrPtr(0x852978, 8)
+	previousPlayer := *playerSlot
+	t.Cleanup(func() { *playerSlot = previousPlayer })
+	static := legacy.Get_nox_thing_static_draw()
+	animate := legacy.Get_nox_thing_animate_draw()
+
+	for _, tc := range []struct {
+		name     string
+		limit    int
+		flags    object.Flags
+		callback unsafe.Pointer
+		queue    func(*client.Client) *[]*client.Drawable
+	}{
+		{"pre-floor", 512, object.FlagBelow | object.FlagAirborne | object.FlagNoCollide, static, func(c *client.Client) *[]*client.Drawable { return &c.PreFloorDrawables }},
+		{"pre-wall", 512, object.FlagBelow | object.FlagAirborne | object.FlagNoCollide, animate, func(c *client.Client) *[]*client.Drawable { return &c.PreWallDrawables }},
+		{"overlay", 512, object.FlagAirborne | object.FlagNoCollide, animate, func(c *client.Client) *[]*client.Drawable { return &c.OverlayDrawables }},
+		{"world", 8192, 0, animate, func(c *client.Client) *[]*client.Drawable { return &c.DrawableQueue }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			c := &Client{Client: &client.Client{}}
+			queue := tc.queue(c.Client)
+			*queue = make([]*client.Drawable, tc.limit-1)
+
+			accepted := client.Drawable{ObjFlags: tc.flags, DrawFuncPtr: tc.callback, FadingFromSight: 1}
+			rejected := accepted
+			c.setClientPlayerUnit(&accepted)
+			c.queueWorldDrawable_475560(&accepted)
+			c.setClientPlayerUnit(&rejected)
+			c.queueWorldDrawable_475560(&rejected)
+			if len(*queue) != tc.limit || (*queue)[tc.limit-1] != &accepted {
+				t.Fatalf("queue contains %d sprites, want the first %d in order", len(*queue), tc.limit)
+			}
+			total := len(c.PreFloorDrawables) + len(c.PreWallDrawables) + len(c.OverlayDrawables) + len(c.DrawableQueue)
+			if total != tc.limit {
+				t.Fatal("sprite moved to another queue after its own queue filled")
+			}
+			if tc.flags == 0 && (rejected.PreviouslyVisible != 1 || rejected.FadingFromSight != 0) {
+				t.Fatal("the full world queue skipped updating the sprite's sight state")
+			}
+		})
+	}
+}
+
+func TestWorldWallQueueLimitsMatchGAMEEXE_475B3D(t *testing.T) {
+	const limit = 256
+	c := &Client{Client: &client.Client{}}
+	c.BackWalls = make([]*server.Wall, limit-1)
+	c.FrontWalls = make([]*server.Wall, limit-1)
+	c.DepthSortedWalls = make([]*server.Wall, limit-1)
+
+	wallDefinition := new(server.WallDef)
+	back := &server.Wall{GridX: 9}
+	front := &server.Wall{GridX: 11, WallFlags: wall.FlagFront}
+	depth := &server.Wall{GridX: 13}
+	c.queueWorldWall_475B3D(back, wallDefinition)
+	c.queueWorldWall_475B3D(&server.Wall{GridX: 15}, wallDefinition)
+	c.queueWorldWall_475B3D(front, wallDefinition)
+	c.queueWorldWall_475B3D(&server.Wall{GridX: 17, WallFlags: wall.FlagFront}, wallDefinition)
+	c.AppendDepthSortedWall(depth)
+	c.AppendDepthSortedWall(&server.Wall{GridX: 19})
+
+	for _, tc := range []struct {
+		name string
+		got  []*server.Wall
+		last *server.Wall
+	}{
+		{"back", c.BackWalls, back},
+		{"front", c.FrontWalls, front},
+		{"depth-sorted", c.DepthSortedWalls, depth},
+	} {
+		if len(tc.got) != limit || tc.got[limit-1] != tc.last {
+			t.Errorf("%s queue contains %d walls, want the first %d in order", tc.name, len(tc.got), limit)
+		}
 	}
 }
 

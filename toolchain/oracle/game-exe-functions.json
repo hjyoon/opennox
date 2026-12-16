@@ -33873,6 +33873,20 @@
       "purpose": "Complete original class-stat calculation and actual float getter:458contexts x4FPcontrols=1832root+29312getter calls,75executedentries,oneexcluded declared lookup pointer service. Full332Broot/36Bgetter and16keys/zero constant independently rehashed. OriginalFMUL/FSTPS executes; no FP substitutes. Sixstock-derived/432finiteedges/16missingkeys/4signedzero controls. Default multipliers are declared, not ordinary Solo initialization evidence."
     },
     {
+      "name": "queueWorldWall_475B3D",
+      "address": "0x00475B3D",
+      "size": 105,
+      "sha256": "4f1970b18a86cedb82abffb47388751ffd964f5496340c47c367787e4354bb7b",
+      "purpose": "Reads the wall definition and chooses the front or back queue. Each queue holds the first 256 walls admitted by the draw scan. PE32 file offset 0x075B3D."
+    },
+    {
+      "name": "mergeWorldDrawQueues_475BFB",
+      "address": "0x00475BFB",
+      "size": 588,
+      "sha256": "bec3ff937c92ae8306c9a9a7b5add1c3eb17ce25fccdc9cfe4e27552eb7f53e4",
+      "purpose": "Sorts sprites and walls separately, then interleaves wall draws and filtered sprite draws by depth. PE32 file offset 0x075BFB."
+    },
+    {
       "name": "drawPreWallSprites_475F10",
       "address": "0x00475F10",
       "size": 204,
@@ -35789,6 +35803,20 @@
       "size": 59,
       "sha256": "fe3f9443d75bda1900e59dc95951ec24e5d05a9b500c104f296611b992ad1423",
       "purpose": "Draws in front of the creature when Reflective Shield is active and the facing byte exceeds 2. PE32 file offset 0x075477."
+    },
+    {
+      "name": "appendDepthSortedWall_4754C0",
+      "address": "0x004754C0",
+      "size": 37,
+      "sha256": "6f02d26e03b1e2608de87777d82ea7e217d70c8d9d5a0f37231d5d6aa73f8e89",
+      "purpose": "Adds a sight wall to the depth-sorted queue when fewer than 256 walls are present. PE32 file offset 0x0754C0."
+    },
+    {
+      "name": "queueWorldDrawable_475560",
+      "address": "0x00475560",
+      "size": 369,
+      "sha256": "1adce82acabda21a1e908b57d8bfac4e647fb3ad5265c2fd25c2d31f63140e76",
+      "purpose": "Selects a sprite queue, updates sight state for world sprites and applies the queue limit. PE32 file offset 0x075560."
     },
     {
       "name": "nox_xxx_sprite_4756E0_drawable",

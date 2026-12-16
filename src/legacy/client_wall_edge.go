@@ -55,19 +55,24 @@ func drawGradientWallSprite_480EF0(sprite noxrender.ImageHandle, spriteScreenX, 
 	drawWidth = min(drawWidth-sightSkipColumns, rightClipX-dstScreenX-skipColumns)
 	dstScreenX += sightSkipColumns
 
-	framePitchPixels := int(int32(Nox_getBackbufferPitch())) / 2
-	frameHeight := int(int32(Nox_getBackbufHeight()))
+	frame := videoRasterFrame_973C94
+	if frame == nil {
+		return spriteDataPointer
+	}
+	framePitchPixels := frame.Stride
+	frameHeight := min(frame.Rect.Dy(), int(int32(Nox_getBackbufHeight())))
 	if drawWidth <= 0 || drawHeight <= 0 || dstScreenX < 0 || int(dstScreenX+drawWidth) > framePitchPixels || dstScreenY < 0 ||
-		int(dstScreenY+drawHeight) > frameHeight || videoRows == nil {
+		int(dstScreenY+drawHeight) > frameHeight {
 		return spriteDataPointer
 	}
 
-	frameRows := unsafe.Slice(videoRows, frameHeight)
-	if frameRows[dstScreenY] == nil {
+	frameEnd := min(framePitchPixels*frameHeight, len(frame.Pix))
+	lastPixel := int(dstScreenY+drawHeight-1)*framePitchPixels + int(dstScreenX+drawWidth)
+	if lastPixel > frameEnd {
 		return spriteDataPointer
 	}
-	dstStart := unsafe.Add(unsafe.Pointer(frameRows[dstScreenY]), 2*int(dstScreenX))
-	dstPixels := unsafe.Slice((*uint16)(dstStart), framePitchPixels*(frameHeight-int(dstScreenY))-int(dstScreenX))
+	dstStart := int(dstScreenY)*framePitchPixels + int(dstScreenX)
+	dstPixels := frame.Pix[dstStart:frameEnd]
 	var lightAtColumnZero, lightStepPerColumn [3]uint32
 	for channel := range lightAtColumnZero {
 		startCoefficient := int32(startRGB[channel]) << wallLightFractionBits
@@ -110,13 +115,13 @@ func drawGradientWallSprite_480EF0(sprite noxrender.ImageHandle, spriteScreenX, 
 				endColumn := min(runEndColumn, skipColumns+drawWidth)
 				if runType == wallSpriteLiteralRun {
 					pixelCount := int(endColumn - firstColumn)
-					srcPixels := (*uint16)(unsafe.Pointer(&runData[2*(firstColumn-runStartColumn)]))
+					literalPixels := runData[2*(firstColumn-runStartColumn) : 2*(endColumn-runStartColumn)]
 					light := lightAtColumnZero
 					for channel := range light {
 						light[channel] += uint32(firstColumn) * lightStepPerColumn[channel]
 					}
 					dstColumn := int(firstColumn - skipColumns)
-					shadeWallSpan_480700(dstRow[dstColumn:dstColumn+pixelCount], unsafe.Slice(srcPixels, pixelCount), light, lightStepPerColumn)
+					shadeWallSpan_480700(dstRow[dstColumn:dstColumn+pixelCount], literalPixels, light, lightStepPerColumn)
 					duplicatePixelCount += pixelCount
 				} else if runStartColumn >= skipColumns {
 					// GAME.EXE 00481365 counts the full transparent run in the
@@ -134,20 +139,24 @@ func drawGradientWallSprite_480EF0(sprite noxrender.ImageHandle, spriteScreenX, 
 	return spriteDataPointer
 }
 
-func shadeWallSpan_480700(destination, source []uint16, light, lightStep [3]uint32) {
+func shadeWallSpan_480700(destination []uint16, source []byte, light, lightStep [3]uint32) {
 	// GAME.EXE 00480F2A selects 00480700 on MMX-capable CPUs. Its RGB555
 	// multiplications at 004807C6 and following use the high coefficient byte.
-	shadeWallSpan(destination, source, len(source), light[:], lightStep[:], 0xff00)
+	const coefficientMask = 0xff00
+	for i := range destination {
+		pixel := binary.LittleEndian.Uint16(source[2*i:])
+		destination[i] = noxrender.ShadeRGB555(pixel, light[0]&coefficientMask, light[1]&coefficientMask, light[2]&coefficientMask)
+
+		light[0] += lightStep[0]
+		light[1] += lightStep[1]
+		light[2] += lightStep[2]
+	}
 }
 
 // ShadeWallSpan_480860 shades a wall span and advances the caller's light coefficients.
 func ShadeWallSpan_480860(destination, source []uint16, pixelCount int, light, lightStep []uint32) {
-	shadeWallSpan(destination, source, pixelCount, light, lightStep, ^uint32(0))
-}
-
-func shadeWallSpan(destination, source []uint16, pixelCount int, light, lightStep []uint32, lightMask uint32) {
 	for i := 0; i < pixelCount; i++ {
-		destination[i] = noxrender.ShadeRGB555(source[i], light[0]&lightMask, light[1]&lightMask, light[2]&lightMask)
+		destination[i] = noxrender.ShadeRGB555(source[i], light[0], light[1], light[2])
 
 		light[0] += lightStep[0]
 		light[1] += lightStep[1]

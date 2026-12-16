@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"image"
 	"image/color"
-	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/noximage"
@@ -488,11 +487,7 @@ func publishVideoPixBuffer() {
 	if noxClient != nil && noxClient.r != nil {
 		noxClient.r.SetPixBuffer(noxPixBuffer.img)
 	}
-	var rows unsafe.Pointer
-	if len(noxPixBuffer.rows) != 0 {
-		rows = unsafe.Pointer(&noxPixBuffer.rows[0])
-	}
-	legacy.Set_nox_pixbuffer_rows_3798784(rows)
+	legacy.SetVideoRaster_973C94(noxPixBuffer.img, noxPixBuffer.rows)
 }
 
 func (r *NoxRender) drawSoftwareCursor_48B3F0(img *noxrender.Image, pos image.Point) int {

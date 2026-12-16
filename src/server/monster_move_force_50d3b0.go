@@ -1,6 +1,10 @@
 package server
 
-import "math"
+import (
+	"math"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
+)
 
 // These local operations model precision-53 / ToZero x87 in the original
 // gameplay environment. Finite binary32 path/speed inputs bound the retained
@@ -30,11 +34,6 @@ func monsterMoveForceDivChop53_50D581(a, b float64) float64 {
 	return quotient
 }
 
-//go:noinline
 func monsterMoveForceSqrtChop53_50D50C(value float64) float64 {
-	root := math.Sqrt(value)
-	if math.FMA(root, root, -value) > 0 {
-		return math.Nextafter(root, 0)
-	}
-	return root
+	return legacycrt.Sqrt53TowardZero(value)
 }

@@ -14,6 +14,7 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/types"
+	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -75,6 +76,7 @@ func TestCircleCollisionNativeWallIndexOriginal(t *testing.T) {
 	if len(defs) != 264 || len(tables["wall-edge-masks"]) != 11 {
 		t.Fatal("incomplete sealed wall tables")
 	}
+	rigidNativeTable(t, 0x5D37B8-0x587000, defs)
 	for index := byte(0); index < 11; index++ {
 		d := defs[int(index)*24:][:24]
 		f := func(off int) float32 { return math.Float32frombits(binary.LittleEndian.Uint32(d[off:])) }
@@ -157,5 +159,68 @@ func TestCircleCollisionNativeWallIndexOriginal(t *testing.T) {
 	}
 	if selected != 22 {
 		t.Fatalf("native indexed wall conditions=%d", selected)
+	}
+}
+
+func TestCircleWallNativeReadsLivePE32Rows54FFC0(t *testing.T) {
+	const blob = 0x587000
+	const definition = 0x5D37B8 - blob + 2*24
+	const edgeMask = 0x5CE690 - blob + 2
+	grid := image.Pt(15, 15)
+	for _, firstMutation := range []bool{false, true} {
+		name := "second diagonal after collision"
+		if firstMutation {
+			name = "first diagonal after neighbor query"
+		}
+		t.Run(name, func(t *testing.T) {
+			var row [24]byte
+			row[0], row[12] = 1, 1
+			binary.LittleEndian.PutUint32(row[8:], math.Float32bits(23))
+			binary.LittleEndian.PutUint32(row[20:], math.Float32bits(23))
+			mask := byte(0)
+			if firstMutation {
+				mask = 2
+				row[12] = 0
+			}
+			rigidNativeTable(t, definition, row[:])
+			rigidNativeTable(t, edgeMask, []byte{mask})
+
+			circle := &server.Object{Mass: 1, NextPosition: types.Ptf(356.5, 356.5)}
+			if firstMutation {
+				circle.NextPosition = types.Ptf(346, 346)
+			}
+			circle.Shape.Kind = server.ShapeKindCircle
+			circle.Shape.Circle.Radius = 2
+			r := circleWallRuntimeNative54FEF0()
+			r.WallType = func(pos image.Point, flags byte) int8 {
+				if flags != 0x40 {
+					t.Fatalf("wall query flags = %02X", flags)
+				}
+				switch pos {
+				case grid:
+					return 2
+				case image.Pt(14, 14):
+					if firstMutation {
+						*memmap.PtrFloat32(blob, definition+4) = 18
+						return 0
+					}
+				}
+				t.Fatalf("unexpected wall query at %v", pos)
+				return -1
+			}
+			var collisions int
+			r.AddCollision = func(_ *server.Object, _ types.Pointf) {
+				collisions++
+				*memmap.PtrUint8(blob, definition+12) = 0
+			}
+			collided := server.CircleWallAt54FFC0(grid, circle, r)
+			if firstMutation {
+				if collided || collisions != 0 {
+					t.Fatalf("collision with old first diagonal bounds: %t, %d callbacks", collided, collisions)
+				}
+			} else if !collided || collisions != 1 {
+				t.Fatalf("disabled second diagonal was used: %t, %d callbacks", collided, collisions)
+			}
+		})
 	}
 }

@@ -33,12 +33,14 @@ func CircleWallNearest550280(negativeSlope bool, tileOrigin types.Pointf, minOff
 	add, sub, mul := objectForceAdd53_52DF80, objectForceSub53_52DF80, objectForceMul53_52DF80
 	spill, memory := experienceSpill32TowardZero, objectForceMemory32_52DF80
 	projectionScale := float64(math.Float32frombits(0x3f350481))
-	centerOffsetX := sub(float64(circleCenter.X), memory(tileOrigin.X))
 	centerOffsetY := sub(float64(circleCenter.Y), memory(tileOrigin.Y))
-	projectedOffsetX := mul(mul(add(centerOffsetX, centerOffsetY), projectionScale), projectionScale)
+	var projectedOffsetX float64
 	if negativeSlope {
-		centerOffsetX = sub(memory(circleCenter.X), add(float64(tileOrigin.X), 23))
+		centerOffsetX := sub(memory(circleCenter.X), add(float64(tileOrigin.X), 23))
 		projectedOffsetX = sub(23, mul(sub(mul(centerOffsetY, projectionScale), mul(centerOffsetX, projectionScale)), projectionScale))
+	} else {
+		centerOffsetX := sub(float64(circleCenter.X), memory(tileOrigin.X))
+		projectedOffsetX = mul(mul(add(centerOffsetX, centerOffsetY), projectionScale), projectionScale)
 	}
 	if !(projectedOffsetX >= float64(minOffset)) {
 		if clampMin == 0 {

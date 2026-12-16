@@ -2,6 +2,7 @@ package legacy
 
 import (
 	"image"
+	"unsafe"
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
@@ -81,56 +82,44 @@ func circleCollisionRuntimeNative550D00() server.CircleCollisionRuntime550D00 {
 	}
 }
 
-// The eleven wall definitions read by GAME.EXE at 0x550068.
-var circleWallDefinitions54FFC0 = [...]server.CircleWallDefinition54FFC0{
-	{NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 23},
-	{PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 23},
-	{
-		PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 23,
-		NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 23,
-	},
-	{
-		PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 11.5,
-		NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 23,
-	},
-	{
-		PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 23,
-		NegativeSlopePresent: 1, NegativeSlopeMinOffset: 11.5, NegativeSlopeMaxOffset: 23,
-	},
-	{
-		PositiveSlopePresent: 1, PositiveSlopeMinOffset: 11.5, PositiveSlopeMaxOffset: 23,
-		NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 23,
-	},
-	{
-		PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 23,
-		NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 11.5,
-	},
-	{
-		PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 11.5,
-		NegativeSlopePresent: 1, NegativeSlopeMinOffset: 11.5, NegativeSlopeMaxOffset: 23,
-	},
-	{
-		PositiveSlopePresent: 1, PositiveSlopeMinOffset: 11.5, PositiveSlopeMaxOffset: 23,
-		NegativeSlopePresent: 1, NegativeSlopeMinOffset: 11.5, NegativeSlopeMaxOffset: 23,
-	},
-	{
-		PositiveSlopePresent: 1, PositiveSlopeMinOffset: 11.5, PositiveSlopeMaxOffset: 23,
-		NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 11.5,
-	},
-	{
-		PositiveSlopePresent: 1, PositiveSlopeMaxOffset: 11.5,
-		NegativeSlopePresent: 1, NegativeSlopeMaxOffset: 11.5,
-	},
+const (
+	circleWallDefinitionsOffset_5D37B8 = 0x5D37B8 - 0x587000
+	circleWallEdgeMasksOffset_5CE690   = 0x5CE690 - 0x587000
+	circleWallDefinitionStride         = 0x18
+)
+
+type circleWallDiagonalDefinition struct {
+	present   byte    // PE32 +0x00.
+	minOffset float32 // PE32 +0x04.
+	maxOffset float32 // PE32 +0x08.
 }
 
+type circleWallDefinition struct {
+	positive circleWallDiagonalDefinition // PE32 +0x00, read by GAME.EXE 00550068.
+	negative circleWallDiagonalDefinition // PE32 +0x0C, read by GAME.EXE 00550169.
+}
+
+var (
+	_ [circleWallDefinitionStride]byte = [unsafe.Sizeof(circleWallDefinition{})]byte{}
+	_ [0x0C]byte                       = [unsafe.Offsetof(circleWallDefinition{}.negative)]byte{}
+)
+
 func circleWallDefinitionNative54FFC0(index byte) server.CircleWallDefinition54FFC0 {
-	return circleWallDefinitions54FFC0[index]
+	definition := memmap.PtrT[circleWallDefinition](0x587000, circleWallDefinitionsOffset_5D37B8+circleWallDefinitionStride*uintptr(index))
+	return server.CircleWallDefinition54FFC0{
+		PositiveSlopePresent:   definition.positive.present,
+		PositiveSlopeMinOffset: definition.positive.minOffset,
+		PositiveSlopeMaxOffset: definition.positive.maxOffset,
+		NegativeSlopePresent:   definition.negative.present,
+		NegativeSlopeMinOffset: definition.negative.minOffset,
+		NegativeSlopeMaxOffset: definition.negative.maxOffset,
+	}
 }
 
 func circleWallRuntimeNative54FEF0() server.CircleWallRuntime54FEF0 {
 	return server.CircleWallRuntime54FEF0{
 		Spring: collisionSpringNative5488B0, Definition: circleWallDefinitionNative54FFC0,
-		EdgeMask:     func(index byte) byte { return memmap.Uint8(0x587000, 292496+uintptr(index)) },
+		EdgeMask:     func(index byte) byte { return memmap.Uint8(0x587000, circleWallEdgeMasksOffset_5CE690+uintptr(index)) },
 		WallType:     func(pos image.Point, flags byte) int8 { return GetServer().S().WallDirectionAt_57B500(pos, flags) },
 		WallObject:   func(pos image.Point) *server.Wall { return GetServer().S().Walls.GetWallAtGrid(pos) },
 		IsGameBall:   isGameBall_550480,

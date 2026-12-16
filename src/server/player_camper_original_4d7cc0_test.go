@@ -110,7 +110,7 @@ func TestPlayerCamperOriginal4D7CC0(t *testing.T) {
 					assertQuestPlayerStatePointerAbove32Bits4D79C0(t, name, ptr)
 				}
 			}
-			camper := playerCamper{LastCheck: row.Input.Last, StartTime: row.Input.Start, FadeTime: row.Input.Fade, RadiusSq: float64(math.Float32frombits(row.Input.Radius))}
+			camper := playerCamper{LastCheck: row.Input.Last, StartTime: row.Input.Start, FadeTime: row.Input.Fade, RadiusSq: math.Float32frombits(row.Input.Radius)}
 			frame := row.Input.Frame
 			updateView := func(ud *PlayerUpdateData) playerCamperUpdateView4D7CC0 {
 				info := "alternate"

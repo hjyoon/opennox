@@ -50,14 +50,28 @@ func TestPlayerCamperResetOriginal4D7C60(t *testing.T) {
 			camper := &srv.Players.Camper
 			camper.LastCheck, camper.RadiusSq, camper.StartTime, camper.FadeTime = 0xdeadbeef, 123.5, 0x89abcdef, 0xfedcba98
 			camper.Reset() // Actual public Reset and server balance lookup, no replacement conversion.
-			wantRadius := float64(math.Float32frombits(row.RadiusBits))
-			radiusOK := math.IsNaN(wantRadius) && math.IsNaN(camper.RadiusSq) || math.Float64bits(camper.RadiusSq) == math.Float64bits(wantRadius)
+			wantRadius := math.Float32frombits(row.RadiusBits)
+			radiusOK := math.IsNaN(float64(wantRadius)) && math.IsNaN(float64(camper.RadiusSq)) || math.Float32bits(camper.RadiusSq) == row.RadiusBits
 			if camper.LastCheck != row.LastCheck || !radiusOK || camper.StartTime != row.Start || camper.FadeTime != row.Fade {
-				t.Fatalf("native Reset last=%08x radius=%016x start=%08x fade=%08x; original last=%08x radius=%016x start=%08x fade=%08x", camper.LastCheck, math.Float64bits(camper.RadiusSq), camper.StartTime, camper.FadeTime, row.LastCheck, math.Float64bits(wantRadius), row.Start, row.Fade)
+				t.Fatalf("native Reset last=%08x radius=%08x start=%08x fade=%08x; original last=%08x radius=%08x start=%08x fade=%08x", camper.LastCheck, math.Float32bits(camper.RadiusSq), camper.StartTime, camper.FadeTime, row.LastCheck, row.RadiusBits, row.Start, row.Fade)
 			}
 		})
 	}
 	if selected != 30 {
 		t.Fatalf("selected %d original startup rows", selected)
 	}
+
+	t.Run("balance decimal storage precedes integer conversion", func(t *testing.T) {
+		srv.Balance.file = &balance.File{Global: balance.Config{
+			"camperradiussq":  balance.Float(4.99999999),
+			"camperstarttime": balance.Float(16777219),
+			"camperfadetime":  balance.Float(-16777219),
+		}}
+		camper := &srv.Players.Camper
+		camper.Reset()
+		wantRadius := math.Float32frombits(0x409fffff)
+		if camper.RadiusSq != wantRadius || camper.StartTime != 16777218 || int32(camper.FadeTime) != -16777218 {
+			t.Fatalf("radius=%g start=%d fade=%d", camper.RadiusSq, camper.StartTime, int32(camper.FadeTime))
+		}
+	})
 }

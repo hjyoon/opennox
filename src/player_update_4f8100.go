@@ -1,6 +1,9 @@
 package opennox
 
-import "github.com/opennox/opennox/v1/common/sound"
+import (
+	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
+)
 
 type playerUpdateHurtHooks4F8100[P any] struct {
 	loadPlayer     func() P
@@ -76,7 +79,7 @@ func playerUpdateHarpoon4F8100[T comparable](h playerUpdateHarpoonHooks4F8100[T]
 	target = h.loadTarget()
 	// The x87 result is spilled to m32real immediately after this reload and
 	// before either the destroyed-bit read or the attribution callback.
-	force = float64(float32(force))
+	force = float64(legacycrt.Float32TowardZero(force))
 	if h.destroyed(target) {
 		h.breakOwner()
 		return

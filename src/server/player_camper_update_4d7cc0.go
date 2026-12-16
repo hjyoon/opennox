@@ -41,7 +41,7 @@ func (s *playerCamper) update4D7CC0(r playerCamperRuntime4D7CC0) {
 			if update.Player.StatusFlags&1 == 0 {
 				distance := playerCamperDistance4D7CC0(it.WorldPosition.X, it.WorldPosition.Y, update.CampPreviousXBits, update.CampPreviousYBits)
 				// Original FCOMP tests C0 only: unordered also refreshes.
-				if !(distance >= float64(float32(s.RadiusSq))) {
+				if !(distance >= float64(s.RadiusSq)) {
 					update.CampStationaryFrame = r.frame()
 				}
 				update.CampPreviousXBits = math.Float32bits(it.WorldPosition.X)

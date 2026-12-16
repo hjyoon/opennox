@@ -312,6 +312,7 @@
 | G135 전사 기술의 틱 수, 함정 마나와 Quest 주문서 가격 | 원본 `00424DF0`의 기술 5종과 `004249A0`의 함정 주문 3종은 값을 binary32로 저장한 뒤 signed DWORD로 변환한다. 설정값 16777219는 원본에서 16777218이고, 이전 Go의 직접 변환은 16777219였다. 원본 `00424C40`에서 가격 3과 Quest 배율 1.33333333의 결과는 3이며, 이전 Go의 최근접 저장은 4였다. | 세 원본 루틴을 실행해 기술 틱 값 40건, 함정 비용 12건, 원본·Quest 가격 경계 12건을 대조했다. 개별 변환을 공통 밸런스 조회로 묶었다. BAG의 원본 데이터 폭과 YAML 확장 형식은 C37에 기록했다. [기술 초기화](../src/spells_abil.go) · [함정 비용](../src/server/spells.go) · [밸런스 변환](../src/server/gamedata.go) |
 | G136 Harpoon 거리, Pixie 복귀 대기, Plasma 탐색 대기 | 원본 Harpoon `0054F380`은 밸런스를 binary32로 저장하고, x87 레지스터의 충돌 거리와 부호 없는 경과 틱을 한도에 비교한다. 비행 제한이 90이고 가로·세로 거리가 각각 90·0.015625일 때 원본은 연결을 끊었고 이전 Go는 거리를 90으로 둥글려 유지했다. 원본 Pixie `0053CD45`–`0053CD59`는 초를 먼저 절삭해 2.5초에서 30Hz 기준 60틱을 캐시한다. 이전 Go는 75틱을 캐시했다. 원본 Plasma `004FD78A`–`004FD794`는 저장된 값을 signed QWORD로 절삭하고 하위 DWORD를 사용한다. | 원본 흐름을 복원했다. Harpoon이 초기화·시간·거리·이동 분기에서 선택한 결과와 Pixie·Plasma 각각의 원본 경계 5건을 대조했다. Go 실제 갱신과 시전으로 Harpoon 연결 해제 패킷·삭제, Pixie 캐시 60틱, Plasma 검색 설정 16777219에서 16777218틱을 확인했다. [Harpoon 갱신](../src/spell_harpoon.go) · [Pixie 갱신](../src/object_update.go) · [런타임 회귀](../src/spell_timing_precision_test.go) |
 | G137 Energy Bolt·Drain Mana·Chain Lightning·Mana Bomb의 밸런스 입력 | 원본 `0052EAE1`·`0052E378`·`0052FCC5`는 이미 binary32인 값을 읽은 뒤 이전 틱의 소수 잔여분을 합산한다. 밸런스 1.99999999와 잔여분 0.00000005에서 원본은 이번 틱에 1을 적용했고 이전 Go는 2를 적용했다. 원본 Mana Bomb `00530FBE`·`00530FF2`는 저장된 초기 피해와 Glyph 시간을 절삭한다. 예를 들어 초기값 16777219는 16777218이고 이전 Go의 최근접 저장은 16777220이었다. | 원본 광선 계산 9건과 Mana Bomb 생성 경계를 실행했다. 실제 Go 주문 콜백에 같은 YAML 값을 넣어 피해와 마나 이동, 잔여분, 지속 시간과 피해 누적을 확인했다. 생산 경로는 저장된 스칼라·배열 입력을 공유한다. [지속 주문 연결](../src/spells_dur.go) · [실제 갱신 회귀](../src/spell_channel_balance_test.go) |
+| G138 캠핑 표식과 Harpoon 당기는 힘 | 원본 `004D7C74`는 캠핑 반경의 제곱을 binary32로 캐시하고 `004D7C8B`·`004D7CA6`에서 저장된 틱 값을 signed DWORD로 절삭한다. 이전 Go는 반경을 최근접 변환하고 틱 수는 binary64에서 바로 정수화했다. 원본 `004F83D1`은 당기는 힘을 0 방향으로 저장한다. 값 2.99999999는 부호 반전 뒤 −2.999999761581421이고 이전 Go는 −3을 전달했다. | 원본 초기화 및 힘 전달을 각각 2건과 3건 실행했다. 캠핑 상태가 실제 반경 데이터와 같은 폭을 사용하도록 하고 타이머는 기존 공통 변환을 쓴다. Harpoon의 대상 재조회 및 기여 기록 순서도 검증했다. [캠핑 상태](../src/server/player_camper.go) · [Harpoon 힘](../src/player_update_4f8100.go) |
 
 ## 성능·네트워크 시간·마우스 진단
 
@@ -490,3 +491,7 @@
 ### 2026-12-17 지속 주문의 잔여분과 밸런스 검증
 
 - G137의 Go 1.27.5 `CGO_ENABLED=0` Linux ARM64 게임·서버·레거시 연결의 `-short` 테스트를 통과했다. 헤드리스에서 Chain Lightning의 표적 연결과 피해, Mana Bomb의 충전과 폭발을 확인했다. [Chain Lightning](../scripts/e2e/host-game-chain-lightning.yaml) · [Mana Bomb](../scripts/e2e/host-game-mana-bomb.yaml)
+
+### 2026-12-17 캠핑 표식과 Harpoon 힘 검증
+
+- G138는 같은 환경의 게임·서버·레거시 연결 `-short`를 통과했다. 캠핑 초기화의 기존 원본 표본 30건, 표식 패킷, Harpoon의 두 대상 재조회와 힘 전달을 검증했다. 헤드리스의 플레이어 기술과 NPC Harpoon 시나리오를 다시 통과했다. [캠핑 초기화](../src/server/player_camper_reset_4d7c60_test.go) · [캠핑 표식](../src/server/player_camper_native_4d7cc0_test.go) · [NPC Harpoon](../scripts/e2e/host-warrior-npc-harpoon.yaml)

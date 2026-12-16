@@ -133,7 +133,7 @@ func TestPlayerUpdateHarpoon4F8100ReloadsTargetAroundCallbacks(t *testing.T) {
 		loadForce: func() float64 {
 			calls = append(calls, "force")
 			current = second
-			return math.Float64frombits(0x3ff0000010000000)
+			return 2.99999999
 		},
 		destroyed: func(target *playerUpdateHarpoonTarget4F8100) bool {
 			calls = append(calls, "destroyed:"+target.name)
@@ -168,7 +168,8 @@ func TestPlayerUpdateHarpoon4F8100ReloadsTargetAroundCallbacks(t *testing.T) {
 	if applied != third {
 		t.Fatalf("applied target = %p, want third %p", applied, third)
 	}
-	wantForce := -float64(float32(math.Float64frombits(0x3ff0000010000000)))
+	// GAME.EXE 004F83D1 stores 0x403fffff before reversing the force.
+	wantForce := float64(math.Float32frombits(0xc03fffff))
 	if appliedForce != wantForce {
 		t.Fatalf("applied force = %.17g, want rounded %.17g", appliedForce, wantForce)
 	}

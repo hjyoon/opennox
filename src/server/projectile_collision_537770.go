@@ -117,14 +117,14 @@ func projectileSampleObject54E810[O, U comparable](
 		if subclass&4 != 0 {
 			return
 		}
-		direction := hooks.loadDoorDirection(update)
+		projectileRay := types.Rectf{Min: *previous, Max: *current}
 		position := types.Ptf(hooks.loadPosX(candidate), hooks.loadPosY(candidate))
-		size := hooks.doorSize(byte(direction))
-		doorEnd := position.Add(types.Ptf(float32(size.X), float32(size.Y)))
-		if hooks.lineTrace(
-			types.Rectf{Min: *previous, Max: *current},
-			types.Rectf{Min: position, Max: doorEnd},
-		) {
+		// 0054E8A7 and 0054E8BD read the live direction for each axis.
+		// The endpoint uses the same binary32 stores as the sight corners.
+		offsetX := hooks.doorSize(byte(hooks.loadDoorDirection(update))).X
+		offsetY := hooks.doorSize(byte(hooks.loadDoorDirection(update))).Y
+		doorEnd := offsetSightPoint_53736F(position, float64(offsetX), float64(offsetY))
+		if hooks.lineTrace(projectileRay, types.Rectf{Min: position, Max: doorEnd}) {
 			*current = *previous
 			found = candidate
 		}

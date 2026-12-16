@@ -222,6 +222,8 @@ func TestProjectileSampleObject54E810LastMatchAndDoorRollback(t *testing.T) {
 	current := types.Ptf(10, 12)
 	previous := types.Ptf(2, 3)
 	var intersectSamples []types.Pointf
+	var doorReads []string
+	directionReads := 0
 
 	found := projectileSampleObject54E810(first, &current, &previous, projectileSampleObjectHooks54E810[
 		*projectileTestObject537770,
@@ -240,20 +242,28 @@ func TestProjectileSampleObject54E810LastMatchAndDoorRollback(t *testing.T) {
 		loadDoorUpdate: func(obj *projectileTestObject537770) *projectileTestDoorUpdate537770 {
 			return obj.doorUpdate
 		},
-		loadDoorDirection: func(update *projectileTestDoorUpdate537770) int32 { return update.direction },
-		loadPosX:          func(obj *projectileTestObject537770) float32 { return obj.position.X },
-		loadPosY:          func(obj *projectileTestObject537770) float32 { return obj.position.Y },
-		doorSize: func(direction byte) image.Point {
-			if direction != 4 {
-				t.Fatalf("door direction = %d", direction)
+		loadDoorDirection: func(update *projectileTestDoorUpdate537770) int32 {
+			doorReads = append(doorReads, "direction")
+			directionReads++
+			if directionReads == 2 {
+				update.direction = 8
 			}
-			return image.Pt(5, -7)
+			return update.direction
 		},
+		loadPosX: func(obj *projectileTestObject537770) float32 {
+			doorReads = append(doorReads, "x")
+			return obj.position.X
+		},
+		loadPosY: func(obj *projectileTestObject537770) float32 {
+			doorReads = append(doorReads, "y")
+			return obj.position.Y
+		},
+		doorSize: DoorSize,
 		lineTrace: func(projectile, doorLine types.Rectf) bool {
 			if projectile != (types.Rectf{Min: previous, Max: types.Ptf(10, 12)}) {
 				t.Fatalf("projectile line = %v", projectile)
 			}
-			if doorLine != (types.Rectf{Min: door.position, Max: types.Ptf(25, 23)}) {
+			if doorLine != (types.Rectf{Min: door.position, Max: types.Ptf(20, 7)}) {
 				t.Fatalf("door line = %v", doorLine)
 			}
 			return true
@@ -274,6 +284,43 @@ func TestProjectileSampleObject54E810LastMatchAndDoorRollback(t *testing.T) {
 	wantSamples := []types.Pointf{types.Ptf(10, 12), previous}
 	if !reflect.DeepEqual(intersectSamples, wantSamples) {
 		t.Fatalf("intersection samples = %v, want %v", intersectSamples, wantSamples)
+	}
+	if want := []string{"x", "y", "direction", "direction"}; !reflect.DeepEqual(doorReads, want) {
+		t.Fatalf("door reads = %v, want %v", doorReads, want)
+	}
+}
+
+func TestProjectileSampleObject54E850OriginalDoorRounding(t *testing.T) {
+	for _, tc := range []struct {
+		name                  string
+		hinge, previous, next types.Pointf
+		direction             int32
+		hit                   bool
+	}{
+		{"misses door tip", types.Ptf(63.999996185302734, 320.125), types.Ptf(65, 284.125), types.Ptf(75, 294.125), 5, false},
+		{
+			"strikes door tip", types.Ptf(1023.9999389648438, 2047.9998779296875),
+			types.Ptf(987.9999389648438, 2072.999755859375), types.Ptf(1005.9999389648438, 2058.999755859375), 25, true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			world := newDirectedVisionMap(t)
+			door := &Object{ObjClass: object.ClassDoor, ObjFlags: object.FlagActive, WorldPosition: tc.hinge, NextPosition: tc.hinge}
+			door.UpdateData = unsafe.Pointer(&DoorUpdateData{CurrentDirection: tc.direction})
+			door.Shape.Kind = ShapeKindCircle
+			door.Shape.SetCircleRadius(32)
+			world.Map.AddObjectToIndex(door)
+			previous, current := tc.previous, tc.next
+			missile := &Object{ObjClass: object.ClassMissile}
+			found := world.projectileSampleObjectNative54E810(missile, &current, &previous)
+			wantCurrent := tc.next
+			if tc.hit {
+				wantCurrent = tc.previous
+			}
+			if (found == door) != tc.hit || current != wantCurrent {
+				t.Fatalf("hit=%t current=%v, want hit=%t current=%v", found == door, current, tc.hit, wantCurrent)
+			}
+		})
 	}
 }
 

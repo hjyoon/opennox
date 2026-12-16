@@ -947,63 +947,6 @@ func (s *serverDoors) SetKeyHolder(v *Object) {
 	}
 }
 
-const (
-	wallDirectionIncludeDoors   = 0x10 // GAME.EXE 0057B540 enables door direction checks.
-	WallDirectionIncludeWindows = 0x40 // GAME.EXE 0057B5FA enables directions for windows.
-)
-
-func (s *Server) WallDirectionAt_57B500(pos image.Point, flags byte) int8 {
-	if pos.X < 0 || pos.X >= WallGridSize || pos.Y < 0 || pos.Y >= WallGridSize {
-		return -1
-	}
-	wallTile := s.Walls.GetWallAtGridIncludingDoors_4105E0(pos)
-	if wallTile == nil {
-		return -1
-	}
-	if !wallTile.WallFlags.Has(wall.FlagDoor) {
-		secret := wallTile.Secret()
-		if flags&WallDirectionIncludeWindows == 0 && wallTile.WallFlags.Has(wall.FlagWindow) || secret != nil && secret.SlideProgress > SecretWallBlockingProgress {
-			return -1
-		}
-		return int8(wallTile.Direction)
-	}
-	if flags&wallDirectionIncludeDoors == 0 {
-		return -1
-	}
-	obj := asObjectP(wallTile.ServerAttachment)
-	if obj == nil {
-		return -1
-	}
-	doorUpdate := obj.UpdateData // TODO: which one? door?
-	if flags&0x8 != 0 {
-		if *(*uint8)(unsafe.Add(doorUpdate, 1)) == 0 {
-			return -1
-		}
-		if s.Doors.keyHolderSet && s.DoorCheckKey(s.Doors.keyHolder, obj) != nil {
-			s.Doors.keyHolderSet = false
-			return -1
-		}
-	}
-	if int32(int8(flags)) >= 0 && obj.SubClass().Has(0x4) {
-		return -1
-	}
-	currentAngle := *(*uint32)(unsafe.Add(doorUpdate, 12))
-	if currentAngle != *(*uint32)(unsafe.Add(doorUpdate, 4)) {
-		return -1
-	}
-	doorOffset := DoorSize(byte(currentAngle))
-	if doorOffset.X > 0 && doorOffset.Y > 0 {
-		return 1
-	} else if doorOffset.X < 0 && doorOffset.Y < 0 {
-		return 1
-	} else if doorOffset.X < 0 && doorOffset.Y > 0 {
-		return 0
-	} else if doorOffset.X > 0 && doorOffset.Y < 0 {
-		return 0
-	}
-	return -1
-}
-
 func (s *Server) MapTraceRayThroughNearbyWindows_5374B0(start, end types.Pointf) bool {
 	return s.MapTraceRay(start, end, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows)
 }

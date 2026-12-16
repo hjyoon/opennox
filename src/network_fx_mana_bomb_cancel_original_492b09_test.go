@@ -3,6 +3,7 @@ package opennox
 import (
 	"encoding/binary"
 	"encoding/json"
+	"fmt"
 	"image"
 	"math"
 	"os"
@@ -53,15 +54,8 @@ func TestManaBombCancelOriginal492B09(t *testing.T) {
 	if fixture.SHA != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" || !fixture.Unchanged || len(fixture.Rows) != 32 {
 		t.Fatal("unchanged original cancellation-arm observations")
 	}
-	count := 0
 	for _, row := range fixture.Rows {
-		// Preserve the current nearest-even helper contract. The live network
-		// caller's rounding mode remains outside this service-order checkpoint.
-		if row.FPCW != 0x27f {
-			continue
-		}
-		count++
-		t.Run(row.Input.Name, func(t *testing.T) {
+		t.Run(fmt.Sprintf("%x/%s", row.FPCW, row.Input.Name), func(t *testing.T) {
 			in := row.Input
 			var trace []map[string]any
 			var states []activation
@@ -74,9 +68,17 @@ func TestManaBombCancelOriginal492B09(t *testing.T) {
 					trace = append(trace, map[string]any{"service": "connected", "value": in.Connected})
 					return in.Connected
 				},
-				radius: func() float32 {
+				radius: func() int32 {
 					trace = append(trace, map[string]any{"service": "radius"})
-					return in.Radius
+					switch row.FPCW {
+					case 0x27f:
+						return int32(math.RoundToEven(float64(in.Radius)))
+					case 0xe7f:
+						return manaBombCancelRadius48EA70(float64(in.Radius))
+					default:
+						t.Fatalf("unexpected original x87 control word %#x", row.FPCW)
+						return 0
+					}
 				},
 				typeID: func() int { return 7 }, // same preseeded original type identity
 				random: func(lo, hi int) int {
@@ -162,8 +164,5 @@ func TestManaBombCancelOriginal492B09(t *testing.T) {
 				t.Fatal("original service trace length differs")
 			}
 		})
-	}
-	if count != 16 {
-		t.Fatalf("selected original nearest-mode rows=%d", count)
 	}
 }

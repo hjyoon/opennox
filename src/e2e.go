@@ -4373,7 +4373,7 @@ func (sc *e2eScenario) ManaBombCancel(name string) {
 			e2eError(fmt.Errorf("mana-bomb-cancel client type CyanSpark is unavailable"))
 			return
 		}
-		radius := manaBombCancelFloatToInt48EA70(float32(noxServer.Balance.Float("ManaBombOutRadius")))
+		radius := manaBombCancelRadius48EA70(noxServer.Balance.Float("ManaBombOutRadius"))
 		if radius <= 0 {
 			e2eError(fmt.Errorf("mana-bomb-cancel radius = %d, want positive", radius))
 			return

@@ -3,16 +3,16 @@ package opennox
 import (
 	"encoding/binary"
 	"image"
-	"math"
 
 	"github.com/opennox/opennox/v1/client"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const manaBombCancelSparkCount48EA70 = 150
 
 type manaBombCancelHooks48EA70 struct {
 	connected func() bool
-	radius    func() float32
+	radius    func() int32
 	typeID    func() int
 	random    func(min, max int) int
 	frame     func() uint32
@@ -20,14 +20,10 @@ type manaBombCancelHooks48EA70 struct {
 	activate  func(dr *client.Drawable)
 }
 
-// manaBombCancelFloatToInt48EA70 models nox_float2int at GAME.EXE 00419A70:
-// x87 FISTP under the default round-to-nearest-even mode. Invalid and
-// out-of-range conversions produce the signed integer-indefinite value.
-func manaBombCancelFloatToInt48EA70(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(float64(value)))
+// manaBombCancelRadius48EA70 preserves the binary32 store and signed FISTP
+// in the original receive path under the game's startup rounding mode.
+func manaBombCancelRadius48EA70(balance float64) int32 {
+	return legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(balance))
 }
 
 func resolveManaBombCancelTypeNative48EA70(cache *int, lookup func(string) int) int {
@@ -49,7 +45,7 @@ func handleManaBombCancelNative48EA70(data []byte, hooks manaBombCancelHooks48EA
 		int(int16(binary.LittleEndian.Uint16(data[1:3]))),
 		int(int16(binary.LittleEndian.Uint16(data[3:5]))),
 	)
-	radius := manaBombCancelFloatToInt48EA70(hooks.radius())
+	radius := hooks.radius()
 	// The PE32 routine stores the conversion in unsigned v252 before shifting.
 	innerRadius := int32(uint32(radius) >> 2)
 	typeID := hooks.typeID()
@@ -87,15 +83,8 @@ func handleManaBombCancelNative48EA70(data []byte, hooks manaBombCancelHooks48EA
 func (c *Client) handleManaBombCancelPacketNative48EA70(data []byte) int {
 	return handleManaBombCancelNative48EA70(data, manaBombCancelHooks48EA70{
 		connected: nox_client_isConnected,
-		radius: func() float32 {
-			// Original startup and receive wrapper494E90 retain chop for419A70.
-			// Quantize at the production binding; explicit-nearest core fixtures
-			// continue to describe their independently recorded caller context.
-			value := float32(c.srv.Balance.Float("ManaBombOutRadius"))
-			if math.IsNaN(float64(value)) || value < -2147483648 || value >= 2147483648 {
-				return float32(math.MinInt32)
-			}
-			return float32(int32(value))
+		radius: func() int32 {
+			return manaBombCancelRadius48EA70(c.srv.Balance.Float("ManaBombOutRadius"))
 		},
 		typeID: func() int {
 			return resolveManaBombCancelTypeNative48EA70(

@@ -11,25 +11,26 @@ import (
 	"github.com/opennox/opennox/v1/client"
 )
 
-func TestManaBombCancelFloatToInt48EA70(t *testing.T) {
+func TestManaBombCancelRadius48EA70(t *testing.T) {
 	tests := []struct {
-		value float32
+		value float64
 		want  int32
 	}{
 		{0, 0},
-		{1.5, 2},
+		{1.5, 1},
 		{2.5, 2},
-		{-1.5, -2},
+		{2.99999999, 2},
+		{-1.5, -1},
 		{-2.5, -2},
 		{2147483520, 2147483520},
 		{-2147483648, math.MinInt32},
-		{float32(math.Inf(1)), math.MinInt32},
-		{float32(math.Inf(-1)), math.MinInt32},
-		{float32(math.NaN()), math.MinInt32},
+		{math.Inf(1), math.MinInt32},
+		{math.Inf(-1), math.MinInt32},
+		{math.NaN(), math.MinInt32},
 	}
 	for _, tc := range tests {
 		t.Run(fmt.Sprintf("%v", tc.value), func(t *testing.T) {
-			if got := manaBombCancelFloatToInt48EA70(tc.value); got != tc.want {
+			if got := manaBombCancelRadius48EA70(tc.value); got != tc.want {
 				t.Fatalf("float conversion = %d, want %d", got, tc.want)
 			}
 		})
@@ -73,7 +74,7 @@ func TestHandleManaBombCancelNative48EA70Disconnected(t *testing.T) {
 			calls = append(calls, "connected")
 			return false
 		},
-		radius: func() float32 {
+		radius: func() int32 {
 			calls = append(calls, "radius")
 			return 64
 		},
@@ -113,9 +114,9 @@ func TestHandleManaBombCancelNative48EA70HighAddress(t *testing.T) {
 			calls = append(calls, "connected")
 			return true
 		},
-		radius: func() float32 {
+		radius: func() int32 {
 			calls = append(calls, "radius")
-			return float32(radius)
+			return radius
 		},
 		typeID: func() int {
 			calls = append(calls, "type")
@@ -220,7 +221,7 @@ func TestHandleManaBombCancelNative48EA70NilAndShort(t *testing.T) {
 	randomCalls := 0
 	hooks := manaBombCancelHooks48EA70{
 		connected: func() bool { return true },
-		radius:    func() float32 { return 64 },
+		radius:    func() int32 { return 64 },
 		typeID:    func() int { return 83 },
 		random: func(min, max int) int {
 			randomCalls++

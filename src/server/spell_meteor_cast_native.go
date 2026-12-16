@@ -24,6 +24,7 @@ type MeteorShowerNativeRuntime52D8A0 struct {
 
 // MeteorShowerNative52D8A0 uses native owners, arguments and update/player links.
 // Original startup FISTP truncates signed damage; invalid values yield MinInt32.
+// The original entry uses the aim coordinates without inspecting the aim object.
 func MeteorShowerNative52D8A0(id int32, owner, caster *Object, arg *SpellAcceptArg, level int32, rt MeteorShowerNativeRuntime52D8A0) int32 {
 	if rt.LoadCache() == 0 {
 		rt.StoreCache(rt.LookupType("MeteorShower"))

@@ -33,6 +33,7 @@ type CleansingFlameNativeRuntime52D5C0 struct {
 // CleansingFlameNative52D5C0 restores the original 732-byte cast entry using
 // native owned-list links and a full-width update callback. Each cast owns its
 // local positions/vectors; DWORD cache and timer arithmetic retain wrapping.
+// The recipient receives the priority message, and the caster owns each flame.
 func CleansingFlameNative52D5C0(id int32, second, recipient, caster *Object, level int32, rt CleansingFlameNativeRuntime52D5C0) int32 {
 	if rt.LoadCache(0) == 0 {
 		for slot, name := range [10]string{

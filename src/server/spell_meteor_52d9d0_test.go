@@ -25,27 +25,28 @@ func meteorCastAlloc52D9D0[T comparable](t *testing.T, value T) *T {
 	return ptr
 }
 
-func meteorCastTestDeps52D9D0(t *testing.T, meteor *Object, cache *uint32) meteorCastDeps52D9D0 {
+func meteorCastTestDeps52D9D0(t *testing.T, meteor *Object, cache *uint32) MeteorNativeRuntime52D9D0 {
 	t.Helper()
-	return meteorCastDeps52D9D0{
-		loadCache: func() uint32 { return *cache }, storeCache: func(kind uint32) { *cache = kind },
-		lookupType: func(name string) uint32 {
+	return MeteorNativeRuntime52D9D0{
+		LoadCache:  func() uint32 { return *cache },
+		StoreCache: func(kind uint32) { *cache = kind },
+		LookupType: func(name string) uint32 {
 			if name != "Meteor" {
 				t.Fatalf("lookup=%q", name)
 			}
 			return 7
 		},
-		priorityMsg: func(*Object, string, byte) { t.Fatal("unexpected duplicate message") },
-		hasGameFlag: func(uint32) bool { return false },
-		traceRay:    func(types.Pointf, types.Pointf, MapTraceFlags) bool { return true },
-		newObject:   func(uint32) *Object { return meteor },
-		balance:     func(string, int32) float64 { return 2.5 },
-		createAt:    func(*Object, *Object, types.Pointf) {},
-		raise:       func(got *Object, height float32) { got.Elevation = height },
-		speed:       func(string) float64 { return 0 },
-		castSound:   func(int32) sound.ID { return 123 },
-		audio:       func(sound.ID, types.Pointf, int, uint32) {},
-		inform:      func(uint8, byte, int32) { t.Fatal("unexpected blocked-player message") },
+		PriorityMsg: func(*Object, string, byte) { t.Fatal("unexpected duplicate message") },
+		HasGameFlag: func(uint32) bool { return false },
+		TraceRay:    func(types.Pointf, types.Pointf, MapTraceFlags) bool { return true },
+		NewObject:   func(uint32) *Object { return meteor },
+		Balance:     func(string, int32) float64 { return 2.5 },
+		CreateAt:    func(*Object, *Object, types.Pointf) {},
+		Raise:       func(got *Object, height float32) { got.Elevation = height },
+		Speed:       func(string) float64 { return 0 },
+		CastSound:   func(int32) sound.ID { return 123 },
+		Audio:       func(sound.ID, types.Pointf, int, uint32) {},
+		Inform:      func(uint8, byte, int32) { t.Fatal("unexpected blocked-player message") },
 	}
 }
 
@@ -62,13 +63,13 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 	var cache uint32
 	var events []string
 	h := meteorCastTestDeps52D9D0(t, meteor, &cache)
-	h.loadCache = func() uint32 { events = append(events, "load"); return cache }
-	h.storeCache = func(kind uint32) { events = append(events, "store"); cache = kind }
-	h.lookupType = func(name string) uint32 {
+	h.LoadCache = func() uint32 { events = append(events, "load"); return cache }
+	h.StoreCache = func(kind uint32) { events = append(events, "store"); cache = kind }
+	h.LookupType = func(name string) uint32 {
 		events = append(events, "type:"+name)
 		return 11
 	}
-	h.hasGameFlag = func(flag uint32) bool {
+	h.HasGameFlag = func(flag uint32) bool {
 		events = append(events, "mode")
 		if flag != 2048 {
 			t.Fatalf("mode flag=%#x", flag)
@@ -77,21 +78,21 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 		caster.WorldPosition, arg.Pos = types.Ptf(50, 60), types.Ptf(70, 80)
 		return true
 	}
-	h.traceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
+	h.TraceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
 		events = append(events, "trace")
 		if from != types.Ptf(10, 20) || to != types.Ptf(30, 40) || flags != 9 {
 			t.Fatalf("cached trace=%v/%v/%d", from, to, flags)
 		}
 		return true
 	}
-	h.newObject = func(kind uint32) *Object {
+	h.NewObject = func(kind uint32) *Object {
 		events = append(events, "new")
 		if kind != 77 {
 			t.Fatalf("live allocation cache=%d", kind)
 		}
 		return meteor
 	}
-	h.balance = func(key string, index int32) float64 {
+	h.Balance = func(key string, index int32) float64 {
 		events = append(events, "damage")
 		if key != "MeteorDamage" || index != 2 {
 			t.Fatalf("balance=%q/%d", key, index)
@@ -100,7 +101,7 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 		arg.Pos = types.Ptf(90, 100)
 		return 2.50000001 // Spills to binary32 2.5 before startup truncation.
 	}
-	h.createAt = func(got, by *Object, pos types.Pointf) {
+	h.CreateAt = func(got, by *Object, pos types.Pointf) {
 		events = append(events, "create")
 		if got != meteor || by != owner || by == caster || pos != types.Ptf(90, 100) ||
 			data.Damage != 2 || replacement.Damage != -456 {
@@ -108,14 +109,14 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 		}
 		meteor.XStatusFlags = 0x80000001
 	}
-	h.raise = func(got *Object, height float32) {
+	h.Raise = func(got *Object, height float32) {
 		events = append(events, "raise")
 		if got != meteor || height != 255 || meteor.XStatusFlags != 0x80000021 || meteor.VerticalSpeed != 99 {
 			t.Fatalf("raise=%p/%g flags=%#x velocity=%g", got, height, meteor.XStatusFlags, meteor.VerticalSpeed)
 		}
 		meteor.Elevation = height
 	}
-	h.speed = func(key string) float64 {
+	h.Speed = func(key string) float64 {
 		events = append(events, "speed")
 		if key != "MeteorSpeed" || meteor.Elevation != 255 {
 			t.Fatalf("speed=%q height=%g", key, meteor.Elevation)
@@ -124,7 +125,7 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 		arg.Pos = types.Ptf(110, 120)
 		return 0.123456789
 	}
-	h.castSound = func(id int32) sound.ID {
+	h.CastSound = func(id int32) sound.ID {
 		events = append(events, "cast-sound")
 		if id != 52 || meteor.ObjFlags != 0x40000001 || meteor.BounceScaleBits != 0x12345678 ||
 			math.Float32bits(meteor.VerticalSpeed) != math.Float32bits(float32(-0.123456789)) {
@@ -133,13 +134,13 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 		arg.Pos = types.Ptf(130, 140)
 		return 321
 	}
-	h.audio = func(id sound.ID, pos types.Pointf, kind int, code uint32) {
+	h.Audio = func(id sound.ID, pos types.Pointf, kind int, code uint32) {
 		events = append(events, "audio")
 		if id != 321 || pos != types.Ptf(130, 140) || kind != 0 || code != 0 {
 			t.Fatalf("positional audio=%d/%v/%d/%d", id, pos, kind, code)
 		}
 	}
-	got := meteorCast52D9D0(52, owner, caster, arg, 3, h)
+	got := MeteorNative52D9D0(52, owner, caster, arg, 3, h)
 	want := []string{"load", "type:Meteor", "store", "mode", "trace", "load", "new", "damage", "create", "raise", "speed", "cast-sound", "audio"}
 	if got != 1 || !reflect.DeepEqual(events, want) || owner.OwnedFirst != first || first.OwnedNext != last || arg.Obj != last {
 		t.Fatalf("result/events/list/target=%d/%v/%p/%p/%p", got, events, owner.OwnedFirst, first.OwnedNext, arg.Obj)
@@ -157,15 +158,15 @@ func TestMeteorCastLevelsCacheAndAllocationFailure52D9D0(t *testing.T) {
 				arg := &SpellAcceptArg{Obj: caster, Pos: types.Ptf(1, 2)}
 				before := *arg
 				h := meteorCastTestDeps52D9D0(t, meteor, &cache)
-				h.lookupType = func(string) uint32 { t.Fatal("initialized cache was looked up again"); return 0 }
-				h.traceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
+				h.LookupType = func(string) uint32 { t.Fatal("initialized cache was looked up again"); return 0 }
+				h.TraceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
 					if from != caster.WorldPosition || to != arg.Pos || flags != 73 {
 						t.Fatalf("trace=%v/%v/%d", from, to, flags)
 					}
 					return true
 				}
 				created, audio := 0, 0
-				h.newObject = func(kind uint32) *Object {
+				h.NewObject = func(kind uint32) *Object {
 					if kind != cache {
 						t.Fatalf("allocation kind=%d", kind)
 					}
@@ -174,21 +175,21 @@ func TestMeteorCastLevelsCacheAndAllocationFailure52D9D0(t *testing.T) {
 					}
 					return meteor
 				}
-				h.balance = func(key string, index int32) float64 {
+				h.Balance = func(key string, index int32) float64 {
 					if key != "MeteorDamage" || index != int32(uint32(level)-1) || !allocated {
 						t.Fatalf("damage=%q/%d level=%d", key, index, level)
 					}
 					return 3.5
 				}
-				h.createAt = func(got, by *Object, pos types.Pointf) {
+				h.CreateAt = func(got, by *Object, pos types.Pointf) {
 					created++
 					if got != meteor || by != owner || pos != arg.Pos {
 						t.Fatal("wrong placement or ownership")
 					}
 				}
-				h.speed = func(string) float64 { return 4.5 }
-				h.audio = func(sound.ID, types.Pointf, int, uint32) { audio++ }
-				got := meteorCast52D9D0(52, owner, caster, arg, level, h)
+				h.Speed = func(string) float64 { return 4.5 }
+				h.Audio = func(sound.ID, types.Pointf, int, uint32) { audio++ }
+				got := MeteorNative52D9D0(52, owner, caster, arg, level, h)
 				wantCalls := 0
 				if allocated {
 					wantCalls = 1
@@ -227,8 +228,8 @@ func TestMeteorCastOwnedListAndCachedDWORD52D9D0(t *testing.T) {
 			owner := meteorCastAlloc52D9D0(t, Object{OwnedFirst: first})
 			cache, loads, messages := tc.kind, 0, 0
 			h := meteorCastTestDeps52D9D0(t, nil, &cache)
-			h.loadCache = func() uint32 { loads++; return cache }
-			h.priorityMsg = func(by *Object, text string, value byte) {
+			h.LoadCache = func() uint32 { loads++; return cache }
+			h.PriorityMsg = func(by *Object, text string, value byte) {
 				messages++
 				if by != owner || text != "ExecSpel.c:TooManyMeteors" || value != 0 {
 					t.Fatal("wrong duplicate message")
@@ -241,7 +242,7 @@ func TestMeteorCastOwnedListAndCachedDWORD52D9D0(t *testing.T) {
 			if tc.pos < 0 {
 				caster, arg, want = &Object{}, &SpellAcceptArg{}, 1
 			}
-			got := meteorCast52D9D0(52, owner, caster, arg, 3, h)
+			got := MeteorNative52D9D0(52, owner, caster, arg, 3, h)
 			wantLoads, wantMessages := 1, 1
 			if tc.pos < 0 {
 				wantLoads, wantMessages = 2, 0
@@ -256,16 +257,16 @@ func TestMeteorCastOwnedListAndCachedDWORD52D9D0(t *testing.T) {
 			owner := &Object{OwnedFirst: &Object{TypeInd: uint16(kind)}}
 			cache := uint32(0)
 			h := meteorCastTestDeps52D9D0(t, nil, &cache)
-			h.lookupType = func(string) uint32 { return kind }
-			h.storeCache = func(got uint32) {
+			h.LookupType = func(string) uint32 { return kind }
+			h.StoreCache = func(got uint32) {
 				if got != kind {
 					t.Fatalf("stored kind=%d", got)
 				}
 				cache = 99
 			}
 			messages := 0
-			h.priorityMsg = func(*Object, string, byte) { messages++ }
-			if got := meteorCast52D9D0(52, owner, nil, nil, 3, h); got != 0 || messages != 1 || cache != 99 {
+			h.PriorityMsg = func(*Object, string, byte) { messages++ }
+			if got := MeteorNative52D9D0(52, owner, nil, nil, 3, h); got != 0 || messages != 1 || cache != 99 {
 				t.Fatalf("result/message/cache=%d/%d/%d", got, messages, cache)
 			}
 		})
@@ -288,8 +289,8 @@ func TestMeteorCastBlockedTraceLivePlayer52D9D0(t *testing.T) {
 					before := *arg
 					cache, messages := uint32(11), 0
 					h := meteorCastTestDeps52D9D0(t, nil, &cache)
-					h.hasGameFlag = func(uint32) bool { return coop }
-					h.traceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
+					h.HasGameFlag = func(uint32) bool { return coop }
+					h.TraceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
 						wantFlags := MapTraceFlags(73)
 						if coop {
 							wantFlags = 9
@@ -304,13 +305,13 @@ func TestMeteorCastBlockedTraceLivePlayer52D9D0(t *testing.T) {
 						update.Player = replacement
 						return false
 					}
-					h.inform = func(index uint8, code byte, value int32) {
+					h.Inform = func(index uint8, code byte, value int32) {
 						messages++
 						if index != 255 || code != 0 || value != 2 {
 							t.Fatalf("inform=%d/%d/%d", index, code, value)
 						}
 					}
-					got := meteorCast52D9D0(52, &Object{}, caster, arg, 3, h)
+					got := MeteorNative52D9D0(52, &Object{}, caster, arg, 3, h)
 					wantMessages := 0
 					if afterPlayer {
 						wantMessages = 1
@@ -338,8 +339,8 @@ func TestMeteorCastDamageConversion52D9D0(t *testing.T) {
 			meteor := &Object{UpdateData: unsafe.Pointer(data)}
 			cache := uint32(11)
 			h := meteorCastTestDeps52D9D0(t, meteor, &cache)
-			h.balance = func(string, int32) float64 { return tc.value }
-			if got := meteorCast52D9D0(52, &Object{}, &Object{}, &SpellAcceptArg{}, 3, h); got != 1 ||
+			h.Balance = func(string, int32) float64 { return tc.value }
+			if got := MeteorNative52D9D0(52, &Object{}, &Object{}, &SpellAcceptArg{}, 3, h); got != 1 ||
 				data.Damage != tc.want || math.Float32bits(meteor.VerticalSpeed) != 0x80000000 {
 				t.Fatalf("result/damage/velocity=%d/%d/%#x", got, data.Damage, math.Float32bits(meteor.VerticalSpeed))
 			}
@@ -365,19 +366,19 @@ func TestMeteorCastMissingBindingFaults52D9D0(t *testing.T) {
 				meteor.UpdateData = nil
 			case "player-update", "player":
 				caster.ObjClass = object.ClassPlayer
-				h.traceRay = func(types.Pointf, types.Pointf, MapTraceFlags) bool { return false }
+				h.TraceRay = func(types.Pointf, types.Pointf, MapTraceFlags) bool { return false }
 				if kind == "player" {
 					caster.UpdateData = unsafe.Pointer(&PlayerUpdateData{})
 				}
 			case "create":
-				h.createAt = nil
+				h.CreateAt = nil
 			}
 			defer func() {
 				if recover() == nil {
 					t.Fatalf("missing %s binding silently reported success", kind)
 				}
 			}()
-			meteorCast52D9D0(52, owner, caster, arg, 3, h)
+			MeteorNative52D9D0(52, owner, caster, arg, 3, h)
 		})
 	}
 }

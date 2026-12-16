@@ -33,19 +33,19 @@ func newCleansingFlameWorld52D5C0(t *testing.T) *cleansingFlameWorld52D5C0 {
 	return w
 }
 
-func (w *cleansingFlameWorld52D5C0) hooks() cleansingFlameCastDeps52D5C0 {
-	return cleansingFlameCastDeps52D5C0{
-		loadCache:   func(slot int32) uint32 { return w.cache[slot] },
-		storeCache:  func(slot int32, value uint32) { w.cache[slot] = value },
-		lookupType:  func(string) uint32 { w.t.Fatal("warm cache performed lookup"); return 0 },
-		priorityMsg: func(*Object, string, byte) { w.t.Fatal("no owned unit matched") },
-		hasGameFlag: func(flag uint32) bool {
+func (w *cleansingFlameWorld52D5C0) hooks() CleansingFlameNativeRuntime52D5C0 {
+	return CleansingFlameNativeRuntime52D5C0{
+		LoadCache:   func(slot int32) uint32 { return w.cache[slot] },
+		StoreCache:  func(slot int32, value uint32) { w.cache[slot] = value },
+		LookupType:  func(string) uint32 { w.t.Fatal("warm cache performed lookup"); return 0 },
+		PriorityMsg: func(*Object, string, byte) { w.t.Fatal("no owned unit matched") },
+		HasGameFlag: func(flag uint32) bool {
 			if flag != 2048 {
 				w.t.Fatalf("flag=%d", flag)
 			}
 			return w.coop
 		},
-		random: func(min, max int32) int32 {
+		Random: func(min, max int32) int32 {
 			switch {
 			case min == 0 && max == 1:
 				w.rolls++
@@ -61,7 +61,7 @@ func (w *cleansingFlameWorld52D5C0) hooks() cleansingFlameCastDeps52D5C0 {
 				return 0
 			}
 		},
-		newObject: func(kind uint32) *Object {
+		NewObject: func(kind uint32) *Object {
 			if w.missing {
 				return nil
 			}
@@ -70,47 +70,48 @@ func (w *cleansingFlameWorld52D5C0) hooks() cleansingFlameCastDeps52D5C0 {
 			w.flames = append(w.flames, flame)
 			return flame
 		},
-		directionVector: func(direction int16) types.Pointf {
+		DirectionVector: func(direction int16) types.Pointf {
 			if direction != 64 {
 				w.t.Fatalf("direction=%d", direction)
 			}
 			return types.Ptf(0.5, -0.25)
 		},
-		traceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
+		TraceRay: func(from, to types.Pointf, flags MapTraceFlags) bool {
 			w.traces++
 			if from != types.Ptf(10, 20) || to != types.Ptf(17, 16.5) || flags != 65 {
 				w.t.Fatalf("trace=%v,%v,%d", from, to, flags)
 			}
 			return !w.blocked
 		},
-		createAt: func(flame, owner *Object, point types.Pointf) {
+		CreateAt: func(flame, owner *Object, point types.Pointf) {
 			w.creates++
 			if owner != w.owner || point != types.Ptf(17, 16.5) {
 				w.t.Fatal("wrong owner/position")
 			}
 			flame.WorldPosition = point
 		},
-		delayedDelete: func(flame *Object) {
+		DelayedDelete: func(flame *Object) {
 			w.deletes++
 			if flame != w.flames[len(w.flames)-1] {
 				w.t.Fatal("deletion lost flame pointer")
 			}
 		},
-		fps: func() uint32 { return 30 }, frame: func() uint32 { return 1000 },
-		addUpdatable: func(flame *Object) {
+		Fps:   func() uint32 { return 30 },
+		Frame: func() uint32 { return 1000 },
+		AddUpdatable: func(flame *Object) {
 			w.adds++
 			if flame.NextFacingDirection != 64 || flame.HorizontalVelocity != types.Ptf(2, -1) || flame.StateFrame != 1123 || flame.ReferencePos != w.owner.WorldPosition {
 				w.t.Fatalf("incomplete updatable flame=%+v", flame)
 			}
 		},
-		predictLinear: func(flame *Object) {
+		PredictLinear: func(flame *Object) {
 			w.predictions++
 			if uint32(flame.ObjClass) != 0x40000000 || math.Float32bits(flame.LinearDrag) != 0 {
 				w.t.Fatal("prediction before client-predict class/zero damping")
 			}
 		},
-		castSound: func(int32) sound.ID { return sound.ID(123) },
-		audio: func(id sound.ID, caster *Object, kind int, code uint32) {
+		CastSound: func(int32) sound.ID { return sound.ID(123) },
+		Audio: func(id sound.ID, caster *Object, kind int, code uint32) {
 			w.sounds++
 			if id != 123 || caster != w.owner || kind != 0 || code != 0 {
 				w.t.Fatal("cast audio contract")
@@ -128,7 +129,7 @@ func TestCleansingFlameCast52D5C0All48Attempts(t *testing.T) {
 						t.Run(fmt.Sprintf("id%d/level%d/roll%d/coop%t/%s", id, level, roll, coop, branch), func(t *testing.T) {
 							w := newCleansingFlameWorld52D5C0(t)
 							w.coop, w.powerRoll, w.blocked, w.missing = coop, roll, branch == "blocked", branch == "missing"
-							if got := cleansingFlameCast52D5C0(id, nil, nil, w.owner, level, w.hooks()); got != 1 {
+							if got := CleansingFlameNative52D5C0(id, nil, nil, w.owner, level, w.hooks()); got != 1 {
 								t.Fatalf("result=%d", got)
 							}
 							power := level - roll
@@ -188,7 +189,7 @@ func TestCleansingFlameCast52D5C0CacheAndOwnedGuards(t *testing.T) {
 			second := &Object{OwnedFirst: &Object{TypeInd: 77, OwnedNext: &Object{TypeInd: uint16(300 + slot)}}}
 			before := *second
 			h, lookups, messages := w.hooks(), 0, 0
-			h.lookupType = func(name string) uint32 {
+			h.LookupType = func(name string) uint32 {
 				if name != names[lookups] {
 					t.Fatalf("lookup %d=%q", lookups, name)
 				}
@@ -200,14 +201,14 @@ func TestCleansingFlameCast52D5C0CacheAndOwnedGuards(t *testing.T) {
 				lookups++
 				return uint32(299 + lookups)
 			}
-			h.priorityMsg = func(unit *Object, message string, code byte) {
+			h.PriorityMsg = func(unit *Object, message string, code byte) {
 				messages++
 				if unit != recipient || message != "plyrspel.c:TooManySpells" || code != 0 {
 					t.Fatal("wrong priority-message recipient")
 				}
 			}
-			h.hasGameFlag = func(uint32) bool { t.Fatal("owned rejection reached game flag"); return false }
-			if got := cleansingFlameCast52D5C0(10, second, recipient, nil, 1, h); got != 0 || lookups != 10 || messages != 1 || w.rolls != 0 || w.sounds != 0 || *second != before {
+			h.HasGameFlag = func(uint32) bool { t.Fatal("owned rejection reached game flag"); return false }
+			if got := CleansingFlameNative52D5C0(10, second, recipient, nil, 1, h); got != 0 || lookups != 10 || messages != 1 || w.rolls != 0 || w.sounds != 0 || *second != before {
 				t.Fatalf("owned guard result/lookups/messages=%d/%d/%d", got, lookups, messages)
 			}
 		})
@@ -216,7 +217,7 @@ func TestCleansingFlameCast52D5C0CacheAndOwnedGuards(t *testing.T) {
 	w := newCleansingFlameWorld52D5C0(t)
 	w.cache[0] = 0x1004d
 	second := &Object{OwnedFirst: &Object{TypeInd: 77}}
-	if got := cleansingFlameCast52D5C0(10, second, nil, w.owner, 0, w.hooks()); got != 1 || w.rolls != 48 || len(w.flames) != 0 {
+	if got := CleansingFlameNative52D5C0(10, second, nil, w.owner, 0, w.hooks()); got != 1 || w.rolls != 48 || len(w.flames) != 0 {
 		t.Fatal("high cache DWORD became an owned type match")
 	}
 }
@@ -225,12 +226,12 @@ func TestCleansingFlameCast52D5C0LiveWritesAndCallOrder(t *testing.T) {
 	w := newCleansingFlameWorld52D5C0(t)
 	h := w.hooks()
 	callback := unsafe.Pointer(new(byte))
-	h.updateCallback = callback
+	h.UpdateCallback = callback
 	var events []string
 	rolls := 0
-	h.loadCache = func(slot int32) uint32 { events = append(events, fmt.Sprintf("cache:%d", slot)); return w.cache[slot] }
-	h.hasGameFlag = func(uint32) bool { events = append(events, "flag"); return true }
-	h.random = func(min, max int32) int32 {
+	h.LoadCache = func(slot int32) uint32 { events = append(events, fmt.Sprintf("cache:%d", slot)); return w.cache[slot] }
+	h.HasGameFlag = func(uint32) bool { events = append(events, "flag"); return true }
+	h.Random = func(min, max int32) int32 {
 		if max == 1 {
 			rolls++
 			if rolls > 1 {
@@ -250,16 +251,16 @@ func TestCleansingFlameCast52D5C0LiveWritesAndCallOrder(t *testing.T) {
 		w.owner.WorldPosition = types.Ptf(50, 60)
 		return 20
 	}
-	originalNew := h.newObject
-	h.newObject = func(kind uint32) *Object { events = append(events, "new"); return originalNew(kind) }
-	h.directionVector = func(dir int16) types.Pointf {
+	originalNew := h.NewObject
+	h.NewObject = func(kind uint32) *Object { events = append(events, "new"); return originalNew(kind) }
+	h.DirectionVector = func(dir int16) types.Pointf {
 		events = append(events, "vector")
 		if dir != -1 {
 			t.Fatalf("signed low direction=%d", dir)
 		}
 		return types.Ptf(0.5, -0.25)
 	}
-	h.traceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
+	h.TraceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
 		events = append(events, "trace")
 		if from != types.Ptf(10, 20) || to != types.Ptf(17, 16.5) || flags != 65 {
 			t.Fatal("trace arguments")
@@ -267,20 +268,20 @@ func TestCleansingFlameCast52D5C0LiveWritesAndCallOrder(t *testing.T) {
 		w.owner.WorldPosition = types.Ptf(30, 40)
 		return true
 	}
-	h.createAt = func(flame, owner *Object, point types.Pointf) {
+	h.CreateAt = func(flame, owner *Object, point types.Pointf) {
 		events = append(events, "create")
 		if owner != w.owner || point != types.Ptf(17, 16.5) || flame.FacingDirection != 0xffff {
 			t.Fatal("create snapshot/owner")
 		}
 		flame.FacingDirection = 23
 	}
-	h.fps = func() uint32 { events = append(events, "fps"); return math.MaxUint32 }
-	h.frame = func() uint32 {
+	h.Fps = func() uint32 { events = append(events, "fps"); return math.MaxUint32 }
+	h.Frame = func() uint32 {
 		events = append(events, "frame")
 		w.owner.WorldPosition = types.Ptf(70, 80)
 		return math.MaxUint32 - 10
 	}
-	h.addUpdatable = func(flame *Object) {
+	h.AddUpdatable = func(flame *Object) {
 		events = append(events, "add")
 		if flame.NextFacingDirection != 23 || flame.HorizontalVelocity != types.Ptf(2, -1) || flame.StateFrame != 9 || flame.ReferencePos != types.Ptf(70, 80) || flame.Update != callback {
 			t.Fatalf("post-callback flame=%+v", flame)
@@ -288,26 +289,26 @@ func TestCleansingFlameCast52D5C0LiveWritesAndCallOrder(t *testing.T) {
 		flame.ObjClass = object.ClassPlayer
 		flame.LinearDrag = 999
 	}
-	h.predictLinear = func(flame *Object) {
+	h.PredictLinear = func(flame *Object) {
 		events = append(events, "predict")
 		if flame.ObjClass != object.ClassPlayer|object.Class(0x40000000) || math.Float32bits(flame.LinearDrag) != 0 {
 			t.Fatal("prediction saw cached class/damping")
 		}
 	}
-	h.castSound = func(id int32) sound.ID {
+	h.CastSound = func(id int32) sound.ID {
 		events = append(events, "sound")
 		if id != 10 {
 			t.Fatal("sound id")
 		}
 		return 12
 	}
-	h.audio = func(id sound.ID, owner *Object, kind int, code uint32) {
+	h.Audio = func(id sound.ID, owner *Object, kind int, code uint32) {
 		events = append(events, "audio")
 		if id != 12 || owner != w.owner || kind != 0 || code != 0 {
 			t.Fatal("audio arguments")
 		}
 	}
-	if got := cleansingFlameCast52D5C0(10, nil, nil, w.owner, 1, h); got != 1 || rolls != 48 || len(w.flames) != 1 {
+	if got := CleansingFlameNative52D5C0(10, nil, nil, w.owner, 1, h); got != 1 || rolls != 48 || len(w.flames) != 1 {
 		t.Fatalf("result/rolls/flames=%d/%d/%d", got, rolls, len(w.flames))
 	}
 	want := []string{"cache:0", "flag", "power", "cache:0", "new", "direction", "vector", "trace", "create", "fps", "timer", "frame", "add", "predict", "sound", "audio"}
@@ -321,7 +322,7 @@ func TestCleansingFlameCast52D5C0ZeroCacheMarkerRetries(t *testing.T) {
 	w.cache = [10]uint32{}
 	h := w.hooks()
 	lookups := 0
-	h.lookupType = func(string) uint32 {
+	h.LookupType = func(string) uint32 {
 		slot := lookups % 10
 		lookups++
 		if slot == 0 {
@@ -330,7 +331,7 @@ func TestCleansingFlameCast52D5C0ZeroCacheMarkerRetries(t *testing.T) {
 		return uint32(300 + slot)
 	}
 	for pass := 1; pass <= 2; pass++ {
-		if got := cleansingFlameCast52D5C0(10, nil, nil, w.owner, 0, h); got != 1 || lookups != 10*pass || w.rolls != 48*pass || w.sounds != pass {
+		if got := CleansingFlameNative52D5C0(10, nil, nil, w.owner, 0, h); got != 1 || lookups != 10*pass || w.rolls != 48*pass || w.sounds != pass {
 			t.Fatalf("pass%d result/lookups/rolls/sounds=%d/%d/%d/%d", pass, got, lookups, w.rolls, w.sounds)
 		}
 	}
@@ -342,7 +343,7 @@ func TestCleansingFlameCast52D5C0OwnedTypeSnapshotAndLiveCache(t *testing.T) {
 	second, recipient := &Object{OwnedFirst: owned}, &Object{}
 	h := w.hooks()
 	var slots []int32
-	h.loadCache = func(slot int32) uint32 {
+	h.LoadCache = func(slot int32) uint32 {
 		slots = append(slots, slot)
 		if len(slots) == 2 {
 			// The owned TypeInd is already in ECX, but each cache DWORD
@@ -353,14 +354,14 @@ func TestCleansingFlameCast52D5C0OwnedTypeSnapshotAndLiveCache(t *testing.T) {
 		return w.cache[slot]
 	}
 	messages := 0
-	h.priorityMsg = func(unit *Object, message string, code byte) {
+	h.PriorityMsg = func(unit *Object, message string, code byte) {
 		messages++
 		if unit != recipient || message != "plyrspel.c:TooManySpells" || code != 0 {
 			t.Fatal("live-cache guard recipient")
 		}
 	}
-	h.hasGameFlag = func(uint32) bool { t.Fatal("owned match reached game flag"); return false }
-	if got := cleansingFlameCast52D5C0(10, second, recipient, nil, 1, h); got != 0 || messages != 1 || !reflect.DeepEqual(slots, []int32{0, 0, 1}) {
+	h.HasGameFlag = func(uint32) bool { t.Fatal("owned match reached game flag"); return false }
+	if got := CleansingFlameNative52D5C0(10, second, recipient, nil, 1, h); got != 0 || messages != 1 || !reflect.DeepEqual(slots, []int32{0, 0, 1}) {
 		t.Fatalf("owned snapshot/live-cache result=%d messages=%d slots=%v", got, messages, slots)
 	}
 }
@@ -369,20 +370,20 @@ func TestCleansingFlameCast52D5C0UnclampedWrappedLevel(t *testing.T) {
 	w := newCleansingFlameWorld52D5C0(t)
 	h := w.hooks()
 	w.powerRoll = 1
-	h.loadCache = func(slot int32) uint32 {
+	h.LoadCache = func(slot int32) uint32 {
 		if slot != 0 && slot != math.MaxInt32-1 {
 			t.Fatalf("wrapped slot=%d", slot)
 		}
 		return 300
 	}
-	h.newObject = func(uint32) *Object { return nil }
-	h.audio = func(id sound.ID, caster *Object, kind int, code uint32) {
+	h.NewObject = func(uint32) *Object { return nil }
+	h.Audio = func(id sound.ID, caster *Object, kind int, code uint32) {
 		w.sounds++
 		if id != 123 || caster != nil || kind != 0 || code != 0 {
 			t.Fatal("allocation-free cast did not preserve nil-caster audio")
 		}
 	}
-	if got := cleansingFlameCast52D5C0(10, nil, nil, nil, math.MinInt32, h); got != 1 || w.rolls != 48 || w.sounds != 1 {
+	if got := CleansingFlameNative52D5C0(10, nil, nil, nil, math.MinInt32, h); got != 1 || w.rolls != 48 || w.sounds != 1 {
 		t.Fatal("signed DWORD level subtraction was clamped")
 	}
 }
@@ -425,7 +426,7 @@ func TestCleansingFlameCast52D5C0IndependentChopCoordinates(t *testing.T) {
 		w.owner.Shape.Circle.Radius, w.owner.WorldPosition = casterRadius, types.Ptf(x, y)
 		h := w.hooks()
 		rolls := 0
-		h.random = func(_, max int32) int32 {
+		h.Random = func(_, max int32) int32 {
 			if max == 1 {
 				rolls++
 				if rolls > 1 {
@@ -434,18 +435,18 @@ func TestCleansingFlameCast52D5C0IndependentChopCoordinates(t *testing.T) {
 			}
 			return 0
 		}
-		h.newObject = func(uint32) *Object { obj := new(Object); obj.Shape.Circle.Radius = flameRadius; return obj }
-		h.directionVector = func(int16) types.Pointf { return types.Ptf(cosine, sine) }
+		h.NewObject = func(uint32) *Object { obj := new(Object); obj.Shape.Circle.Radius = flameRadius; return obj }
+		h.DirectionVector = func(int16) types.Pointf { return types.Ptf(cosine, sine) }
 		distance := op(op(float64(flameRadius), float64(casterRadius), false), 4, false)
 		want := types.Ptf(spill(op(op(distance, float64(cosine), true), float64(x), false)), spill(op(op(distance, float64(sine), true), float64(y), false)))
-		h.traceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
+		h.TraceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
 			if from != w.owner.WorldPosition || math.Float32bits(to.X) != math.Float32bits(want.X) || math.Float32bits(to.Y) != math.Float32bits(want.Y) || flags != 65 {
 				t.Fatalf("case%d: coordinate bits=%08x,%08x, want %08x,%08x", i, math.Float32bits(to.X), math.Float32bits(to.Y), math.Float32bits(want.X), math.Float32bits(want.Y))
 			}
 			return false
 		}
-		h.delayedDelete = func(*Object) {}
-		cleansingFlameCast52D5C0(10, nil, nil, w.owner, 1, h)
+		h.DelayedDelete = func(*Object) {}
+		CleansingFlameNative52D5C0(10, nil, nil, w.owner, 1, h)
 		if rolls != 48 {
 			t.Fatalf("reference case%d roll count=%d", i, rolls)
 		}

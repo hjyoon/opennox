@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"encoding/binary"
 	"image"
 
 	"github.com/opennox/libs/common"
@@ -26,11 +27,9 @@ const (
 	wallArrowMinimumClipWidth             = 3                   // GAME.EXE 00473D84 and 00473DF8 check each half.
 )
 
-type wallClipSegmentPE32 struct {
-	startX int32 // PE32 +0x00.
-	startY int32 // PE32 +0x04.
-	endX   int32 // PE32 +0x08.
-	endY   int32 // PE32 +0x0C.
+type wallClipBounds struct {
+	leftX  int32
+	rightX int32
 }
 
 // wallCellScreenPosition_473C42 converts the wall cell origin to screen pixels.
@@ -57,17 +56,16 @@ func DrawWallSprite_473C10(viewport *noxrender.Viewport, wallCell *server.Wall) 
 		(visibleDirection == int32(server.WallDirUp) || visibleDirection == int32(server.WallDirDown)) {
 		spriteDirection += int32(server.WallDirWindowUp - server.WallDirUp)
 	}
-	leftClipX, rightClipX := int32(0), clientDisplayStorageNative.width
+	bounds := wallClipBounds{rightX: clientDisplayStorageNative.width}
 	if memmap.Uint32(0x587000, WallAndDoorSightClippingOffset_59ABA8) != 0 {
 		var visible bool
-		leftClipX, rightClipX, spriteDirection, visible = clipWallSpriteToSight_473CBB(
-			visibleDirection, spriteDirection, cellScreenX, cellScreenY, rightClipX)
+		bounds, spriteDirection, visible = clipWallSpriteToSight_473CBB(
+			visibleDirection, spriteDirection, cellScreenX, cellScreenY, bounds.rightX)
 		if !visible {
 			return
 		}
-		if leftClipX >= rightClipX {
-			wallCell.SightSegments = 0
-			wallCell.WallFlags &^= server.WallFlagDrawThisPass | wall.FlagFront
+		if bounds.leftX >= bounds.rightX {
+			wallCell.ClearDrawPass_4745A5()
 			return
 		}
 	}
@@ -82,31 +80,30 @@ func DrawWallSprite_473C10(viewport *noxrender.Viewport, wallCell *server.Wall) 
 	definition := GetServer().S().Walls.DefByInd(int(wallCell.TileIndex))
 	drawTranslucent := frontWall && allowTranslucentFrontWall && definition.Flags&server.WallDefOmitFromRenderQueue == 0
 
+	front := GetClient()
 	gradientLighting := memmap.Uint32(0x587000, WallGradientLightingOffset_59ABB0) != 0
-	var startRGB, endRGB []uint32
-	var startSample [3]uint32
-	spriteInset := int32(50)
+	var startRGB, endRGB [3]uint32
+	spriteInset := int32(50) // GAME.EXE 00474483 positions a wall with flat lighting.
 	if gradientLighting {
 		startLightPoint, endLightPoint := wallLightSampleEndpoints_47404B(cellWorldOrigin, visibleDirection)
 		// The next sample reuses the lighting sampler's RGB storage.
-		copy(startSample[:], GetClient().SampleWorldLight_469920(startLightPoint))
-		startRGB = startSample[:]
-		endRGB = GetClient().SampleWorldLight_469920(endLightPoint)
-		spriteInset = 51
+		copy(startRGB[:], front.SampleWorldLight_469920(startLightPoint))
+		copy(endRGB[:], front.SampleWorldLight_469920(endLightPoint))
+		spriteInset = 51 // GAME.EXE 00474346 positions a wall with gradient lighting.
 	} else {
-		startRGB = GetClient().SampleWorldLight_469920(cellWorldOrigin.Add(image.Pt(common.GridStep/2, common.GridStep/2)))
+		copy(startRGB[:], front.SampleWorldLight_469920(cellWorldOrigin.Add(image.Pt(common.GridStep/2, common.GridStep/2))))
 	}
 	spriteOffset := definition.DrawOffset(int(spriteDirection), variation, int(spriteVariant))
 	spriteScreenX := cellScreenX + int32(spriteOffset.X) - spriteInset
 	spriteScreenY := cellScreenY - (int32(spriteOffset.Y) + spriteInset + common.GridStep - 1)
-	render := GetClient().R2()
+	render := front.R2()
 	render.Data().SetColorMultiplication_4345F0(1)
 	render.SetColorMultAndIntensityRGB(byte(startRGB[0]), byte(startRGB[1]), byte(startRGB[2]))
 	if gradientLighting && !drawTranslucent {
 		sprite := noxrender.ImageHandle(definition.Sprite(int(spriteDirection), variation, int(spriteVariant)))
-		drawGradientWallSprite_480EF0(sprite, spriteScreenX, spriteScreenY, (*[3]uint32)(startRGB), (*[3]uint32)(endRGB),
-			clientDisplayStorageNative.height, leftClipX, rightClipX, 0)
-	} else if setHorizontalSpriteClip_47D380(leftClipX, rightClipX) {
+		drawGradientWallSprite_480EF0(sprite, spriteScreenX, spriteScreenY, &startRGB, &endRGB,
+			clientDisplayStorageNative.height, bounds.leftX, bounds.rightX, 0)
+	} else if setHorizontalSpriteClip_47D380(bounds.leftX, bounds.rightX) {
 		if drawTranslucent {
 			render.Data().SetAlphaEnabled(true)
 			render.Data().SetAlpha(0x80)
@@ -120,72 +117,78 @@ func DrawWallSprite_473C10(viewport *noxrender.Viewport, wallCell *server.Wall) 
 		}
 	}
 	render.Data().SetColorMultiplication_4345F0(0)
-	wallCell.SightSegments = 0
-	wallCell.WallFlags &^= server.WallFlagDrawThisPass | wall.FlagFront
+	wallCell.ClearDrawPass_4745A5()
 	wallCell.Explored = 1
 }
 
 // wallClipSegmentEndpoints_473CD4 adds the cell origin to a relative segment.
 // GAME.EXE PE32 file offset 0x073CD4.
 func wallClipSegmentEndpoints_473CD4(segmentOffset uintptr, cellScreenX, cellScreenY int32) (image.Point, image.Point) {
-	segment := memmap.PtrT[wallClipSegmentPE32](0x587000, segmentOffset)
-	return image.Pt(int(cellScreenX+segment.startX), int(cellScreenY+segment.startY)),
-		image.Pt(int(cellScreenX+segment.endX), int(cellScreenY+segment.endY))
+	record := memmap.Slice(0x587000, segmentOffset)
+	startX := int32(binary.LittleEndian.Uint32(record[0:4]))
+	startY := int32(binary.LittleEndian.Uint32(record[4:8]))
+	endX := int32(binary.LittleEndian.Uint32(record[8:12]))
+	endY := int32(binary.LittleEndian.Uint32(record[12:16]))
+	return image.Pt(int(cellScreenX+startX), int(cellScreenY+startY)),
+		image.Pt(int(cellScreenX+endX), int(cellScreenY+endY))
 }
 
-func clientWallClipSegment(segmentStart, segmentEnd image.Point, leftClipX, rightClipX int32) (int32, int32, bool) {
-	clippedLeftX, clippedRightX, visible := GetClient().ClipWallSegment(segmentStart, segmentEnd, int(leftClipX), int(rightClipX))
-	return int32(clippedLeftX), int32(clippedRightX), visible
+func clientWallClipSegment(segmentStart, segmentEnd image.Point, bounds wallClipBounds) (wallClipBounds, bool) {
+	left, right, visible := GetClient().ClipWallSegment(segmentStart, segmentEnd, int(bounds.leftX), int(bounds.rightX))
+	return wallClipBounds{leftX: int32(left), rightX: int32(right)}, visible
 }
 
 // clipWallSpriteToSight_473CBB sets the horizontal clip and selects partial
 // arrow sprites when a single segment remains visible. PE32 file offset 0x073CBB.
-func clipWallSpriteToSight_473CBB(visibleDirection, spriteDirection, cellScreenX, cellScreenY, screenWidth int32) (int32, int32, int32, bool) {
+func clipWallSpriteToSight_473CBB(visibleDirection, spriteDirection, cellScreenX, cellScreenY, screenWidth int32) (wallClipBounds, int32, bool) {
 	directionOffset := wallClipSegmentStride * uintptr(visibleDirection)
 	firstStart, firstEnd := wallClipSegmentEndpoints_473CD4(wallFirstClipSegmentOffset_59BDC0+directionOffset, cellScreenX, cellScreenY)
+	screenBounds := wallClipBounds{rightX: screenWidth}
 	switch visibleDirection {
 	case int32(server.WallDirArrowDown), int32(server.WallDirArrowUp):
-		leftClipX, rightClipX, firstVisible := clientWallClipSegment(firstStart, firstEnd, 0, screenWidth)
+		bounds, firstVisible := clientWallClipSegment(firstStart, firstEnd, screenBounds)
 		if !firstVisible {
-			leftClipX = int32(firstEnd.X)
+			bounds.leftX = int32(firstEnd.X)
 		}
 		secondStart, secondEnd := wallClipSegmentEndpoints_473CD4(wallSecondClipSegmentOffset_59BE00+directionOffset, cellScreenX, cellScreenY)
-		leftClipX, rightClipX, secondVisible := clientWallClipSegment(secondStart, secondEnd, leftClipX, rightClipX)
+		bounds, secondVisible := clientWallClipSegment(secondStart, secondEnd, bounds)
 		if !secondVisible {
 			if !firstVisible {
-				return leftClipX, rightClipX, spriteDirection, false
+				return bounds, spriteDirection, false
 			}
-			rightClipX = min(rightClipX, int32(secondStart.X))
+			bounds.rightX = min(bounds.rightX, int32(secondStart.X))
 		}
-		return leftClipX, rightClipX, spriteDirection, true
+		return bounds, spriteDirection, true
 	case int32(server.WallDirArrowLeft), int32(server.WallDirArrowRight):
-		firstLeftX, firstRightX, firstVisible := clientWallClipSegment(firstStart, firstEnd, int32(firstStart.X), int32(firstEnd.X))
-		firstVisible = firstVisible && firstRightX-firstLeftX >= wallArrowMinimumClipWidth
+		firstBounds, firstVisible := clientWallClipSegment(firstStart, firstEnd,
+			wallClipBounds{leftX: int32(firstStart.X), rightX: int32(firstEnd.X)})
+		firstVisible = firstVisible && firstBounds.rightX-firstBounds.leftX >= wallArrowMinimumClipWidth
 		secondStart, secondEnd := wallClipSegmentEndpoints_473CD4(wallSecondClipSegmentOffset_59BE00+directionOffset, cellScreenX, cellScreenY)
 		secondStartX, secondEndX := int32(secondStart.X), int32(secondEnd.X)
-		leftClipX, rightClipX, secondVisible := clientWallClipSegment(secondStart, secondEnd, secondStartX, secondEndX)
-		secondVisible = secondVisible && rightClipX-leftClipX >= wallArrowMinimumClipWidth
+		bounds, secondVisible := clientWallClipSegment(secondStart, secondEnd,
+			wallClipBounds{leftX: secondStartX, rightX: secondEndX})
+		secondVisible = secondVisible && bounds.rightX-bounds.leftX >= wallArrowMinimumClipWidth
 		switch {
 		case firstVisible && secondVisible:
-			leftClipX = min(leftClipX, firstLeftX)
-			rightClipX = max(rightClipX, firstRightX)
-			if leftClipX <= secondStartX {
-				leftClipX = 0
+			bounds.leftX = min(bounds.leftX, firstBounds.leftX)
+			bounds.rightX = max(bounds.rightX, firstBounds.rightX)
+			if bounds.leftX <= secondStartX {
+				bounds.leftX = 0
 			}
-			if rightClipX >= secondEndX {
-				rightClipX = screenWidth
+			if bounds.rightX >= secondEndX {
+				bounds.rightX = screenWidth
 			}
 		case firstVisible:
-			leftClipX, rightClipX = firstLeftX, firstRightX
+			bounds = firstBounds
 			if visibleDirection == int32(server.WallDirArrowLeft) {
 				spriteDirection = int32(server.WallDirUp)
-				if rightClipX == secondEndX {
-					rightClipX = screenWidth
+				if bounds.rightX == secondEndX {
+					bounds.rightX = screenWidth
 				}
 			} else {
 				spriteDirection = int32(server.WallDirDown)
-				if leftClipX == secondStartX {
-					leftClipX = 0
+				if bounds.leftX == secondStartX {
+					bounds.leftX = 0
 				}
 			}
 		case secondVisible:
@@ -193,17 +196,17 @@ func clipWallSpriteToSight_473CBB(visibleDirection, spriteDirection, cellScreenX
 			if visibleDirection != int32(server.WallDirArrowLeft) {
 				spriteDirection = int32(server.WallDirLeftHalfArrowUp)
 			}
-			if leftClipX == secondStartX {
-				leftClipX = 0
+			if bounds.leftX == secondStartX {
+				bounds.leftX = 0
 			}
-			if rightClipX == secondEndX {
-				rightClipX = screenWidth
+			if bounds.rightX == secondEndX {
+				bounds.rightX = screenWidth
 			}
 		}
-		return leftClipX, rightClipX, spriteDirection, firstVisible || secondVisible
+		return bounds, spriteDirection, firstVisible || secondVisible
 	default:
-		leftClipX, rightClipX, visible := clientWallClipSegment(firstStart, firstEnd, 0, screenWidth)
-		return leftClipX, rightClipX, spriteDirection, visible
+		bounds, visible := clientWallClipSegment(firstStart, firstEnd, screenBounds)
+		return bounds, spriteDirection, visible
 	}
 }
 

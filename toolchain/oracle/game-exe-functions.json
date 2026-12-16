@@ -34034,6 +34034,34 @@
       "purpose": "Erases the previous non-threaded software cursor when it extended outside the inset viewport. PE32 file offset 0x077F80."
     },
     {
+      "name": "drawWallSprite_473C10",
+      "address": "0x00473C10",
+      "size": 2520,
+      "sha256": "92ae1c2d29c40daebd557a9ed6a83b593d780de771d22608b85fd48b7dc52d33",
+      "purpose": "Selects the wall sprite and visible spans, samples flat or gradient lighting, draws with the configured wall mode and updates exploration. Includes the light direction jump table at 004745BC. PE32 file offset 0x073C10."
+    },
+    {
+      "name": "configureWallRGB555Renderer_430CC0",
+      "address": "0x00430CC0",
+      "size": 126,
+      "sha256": "22c7e7aefd036ec7fedeecc00c93b36580a08fdd11386ea6e281bf1d7562130e",
+      "purpose": "Installs the RGB555 wall light sampler and gradient wall raster entry points. PE32 file offset 0x030CC0."
+    },
+    {
+      "name": "configureAlternateWallRenderer_430D60",
+      "address": "0x00430D60",
+      "size": 68,
+      "sha256": "bd78b6b87de8662a4f84d1767dd2fd11982c5ccdb0a52cade93fc75292a460de",
+      "purpose": "Installs the alternative legacy wall light and raster routines for the other rendering modes. PE32 file offset 0x030D60."
+    },
+    {
+      "name": "drawAlternateWallSprite_484B70",
+      "address": "0x00484B70",
+      "size": 46,
+      "sha256": "f1b016a9958406899c250ab02670c5031824762a369768bd258636ccf3836e90",
+      "purpose": "Draws a wall through the shared sprite renderer after horizontal clipping. PE32 file offset 0x084B70."
+    },
+    {
       "name": "queueWorldWall_475B3D",
       "address": "0x00475B3D",
       "size": 105,
@@ -36366,6 +36394,20 @@
     }
   ],
   "data": [
+    {
+      "name": "wallSightMaskDirections_5AB774",
+      "address": "0x005AB774",
+      "size": 64,
+      "sha256": "69e35f45fc242878c2f9552c802a4379457e2b831b7660fdaf19d5a5db4787d1",
+      "purpose": "Sixteen signed direction entries used at 00473C7C. Minus one selects the wall record direction. PE32 file offset 0x1AB774."
+    },
+    {
+      "name": "wallSightClipSegments_59BDC0",
+      "address": "0x0059BDC0",
+      "size": 240,
+      "sha256": "0a83d2d858f87e63e10aa17993a40277f9ae626163fdeac8371ec2ca6958cf0c",
+      "purpose": "Fifteen little-endian signed segment endpoint records. The second arrow half starts four records after the first table base. PE32 file offset 0x19BDC0."
+    },
     {
       "name": "poison_activation_percent_scale",
       "address": "0x00582A20",

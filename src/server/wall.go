@@ -788,6 +788,13 @@ type Wall struct {
 	ClientDoorDrawable unsafe.Pointer // PE32 offset 32. Client door drawable.
 }
 
+// ClearDrawPass_4745A5 clears the per-frame wall visibility state at GAME.EXE
+// 004745A5 and 00475EAB. The caller records exploration after a draw.
+func (w *Wall) ClearDrawPass_4745A5() {
+	w.SightSegments = 0
+	w.WallFlags &^= WallFlagDrawThisPass | wall.FlagFront
+}
+
 func (w *Wall) C() unsafe.Pointer {
 	return unsafe.Pointer(w)
 }

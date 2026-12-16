@@ -428,8 +428,7 @@ func (c *Client) nox_client_maybeDrawFrontWalls(vp *noxrender.Viewport) { // nox
 		}
 	} else {
 		for _, wl := range c.FrontWalls {
-			wl.SightSegments = 0
-			wl.WallFlags &^= server.WallFlagDrawThisPass | wall.FlagFront
+			wl.ClearDrawPass_4745A5()
 		}
 	}
 	c.FrontWalls = c.FrontWalls[:0]

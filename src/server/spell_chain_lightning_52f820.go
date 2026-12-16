@@ -9,29 +9,38 @@ import (
 // SpellChainLightningRuntime52F820 supplies the game services used by the
 // three duration callbacks. Object and duration references remain native-width.
 type SpellChainLightningRuntime52F820 struct {
-	Frame           func() uint32
-	TickRate        func() uint32
-	Balance         func(string) float32
-	TargetLimit     func(uint32) uint32
-	ObjectsInCircle func(types.Pointf, float32, func(*Object) bool)
-	CanInteract     func(*Object, *Object) bool
-	IsEnemy         func(*Object, *Object) bool
-	TraceRay        func(types.Pointf, types.Pointf, MapTraceFlags) bool
-	PositionDelta   func(*Object, *types.Pointf) int32
-	CancelSpell     func(int32, *Object)
-	FreeDuration    func(*DurSpell)
-	PrependRay      func(*DurSpell, *Object, *Object)
-	StartRay        func(*DurSpell)
-	StopRay         func(*DurSpell, *Object)
-	PointFX         func(uint8, types.Pointf)
-	Damage          func(*Object, *Object, int32)
-	Audio           func(uint16, *Object)
-	CastSound       func() uint16
-	SetPlayerState  func(*Object, PlayerState)
-	ManaSub         func(*Object, int32)
-	ReportCharges   func(*Object, *Object, uint8, uint8)
-	LoadWeapon      func(*DurSpell) *Object
-	StoreWeapon     func(*DurSpell, *Object)
+	Frame              func() uint32
+	TickRate           func() uint32
+	Balance            func(string) float32
+	TargetLimit        func(uint32) uint32
+	ObjectsInCircle    func(types.Pointf, float32, func(*Object) bool)
+	ObjectsInCirclePtr func(*types.Pointf, float32, func(*Object) bool)
+	CanInteract        func(*Object, *Object) bool
+	IsEnemy            func(*Object, *Object) bool
+	TraceRay           func(types.Pointf, types.Pointf, MapTraceFlags) bool
+	PositionDelta      func(*Object, *types.Pointf) int32
+	CancelSpell        func(int32, *Object)
+	FreeDuration       func(*DurSpell)
+	PrependRay         func(*DurSpell, *Object, *Object)
+	StartRay           func(*DurSpell)
+	StopRay            func(*DurSpell, *Object)
+	PointFX            func(uint8, types.Pointf)
+	Damage             func(*Object, *Object, int32)
+	Audio              func(uint16, *Object)
+	CastSound          func() uint16
+	SetPlayerState     func(*Object, PlayerState)
+	ManaSub            func(*Object, int32)
+	ReportCharges      func(*Object, *Object, uint8, uint8)
+	LoadWeapon         func(*DurSpell) *Object
+	StoreWeapon        func(*DurSpell, *Object)
+}
+
+func (rt *SpellChainLightningRuntime52F820) eachObjectInCircle(center *types.Pointf, radius float32, visit func(*Object) bool) {
+	if rt.ObjectsInCirclePtr != nil {
+		rt.ObjectsInCirclePtr(center, radius, visit)
+		return
+	}
+	rt.ObjectsInCircle(*center, radius, visit)
 }
 
 // EachChainLightningObject52F8A0 uses the same spatial object index as the
@@ -94,9 +103,9 @@ func SpellChainLightningDestroy530100(record *DurSpell, rt SpellChainLightningRu
 	return result
 }
 
-func chainLightningClosest52FF10(center types.Pointf, radius, bestDistanceSquared float32, source, owner *Object, selected []*Object, rt SpellChainLightningRuntime52F820) *Object {
+func chainLightningClosest52FF10(center *types.Pointf, radius, bestDistanceSquared float32, source, owner *Object, selected []*Object, rt SpellChainLightningRuntime52F820) *Object {
 	var best *Object
-	rt.ObjectsInCircle(center, radius, func(target *Object) bool {
+	rt.eachObjectInCircle(center, radius, func(target *Object) bool {
 		if uint32(target.ObjClass)&0x20006 == 0 {
 			return true
 		}
@@ -129,13 +138,16 @@ func chainLightningClosest52FF10(center types.Pointf, radius, bestDistanceSquare
 
 func chainLightningTrapEffect530020(record *DurSpell, radius float32, rt SpellChainLightningRuntime52F820) {
 	owner := record.Caster
-	rt.ObjectsInCircle(record.CastOrigin, radius, func(target *Object) bool {
+	// 0052F8FE saves the trace origin at 00833BA0 before 0052F91C
+	// passes the duration's live center to the spatial query.
+	traceOrigin := record.CastOrigin
+	rt.eachObjectInCircle(&record.CastOrigin, radius, func(target *Object) bool {
 		if target == owner || uint32(target.ObjClass)&6 == 0 || uint32(target.ObjFlags)&0x8020 != 0 ||
 			uint8(target.ObjClass)&2 != 0 && uint32(target.ObjSubClass)&0x8000 != 0 ||
-			owner != nil && !rt.IsEnemy(owner, target) || !rt.TraceRay(record.CastOrigin, target.WorldPosition, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
+			owner != nil && !rt.IsEnemy(owner, target) || !rt.TraceRay(traceOrigin, target.WorldPosition, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
 			return true
 		}
-		damage := spellDurationRoundNearestEven(rt.Balance("LightningGlyphDamage"))
+		damage := netFXTruncateSignedDWORD419A70(rt.Balance("LightningGlyphDamage"))
 		rt.Damage(target, nil, damage)
 		rt.PointFX(129, target.WorldPosition)
 		rt.Audio(rt.CastSound(), target)
@@ -164,7 +176,7 @@ func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLi
 		}
 	}
 	if targets[0] == nil {
-		targets[0] = chainLightningClosest52FF10(record.CastOrigin, radius, radiusSquared, caster, owner, nil, rt)
+		targets[0] = chainLightningClosest52FF10(&record.CastOrigin, radius, radiusSquared, caster, owner, nil, rt)
 	}
 	if targets[0] == nil {
 		return targets
@@ -175,7 +187,7 @@ func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLi
 			return
 		}
 		bounceRadius := experienceSpill32TowardZero(float64(radius) * float64(scale))
-		if target := chainLightningClosest52FF10(source.WorldPosition, bounceRadius, distanceLimitSquared, source, owner, targets[:count], rt); target != nil {
+		if target := chainLightningClosest52FF10(&source.WorldPosition, bounceRadius, distanceLimitSquared, source, owner, targets[:count], rt); target != nil {
 			targets[count] = target
 			count++
 		}
@@ -198,10 +210,15 @@ func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLi
 }
 
 func chainLightningSyncRays52F8A0(record *DurSpell, rt SpellChainLightningRuntime52F820) {
+	// 0052FCCD spills the accumulated damage before FISTP. 0052FCE8
+	// subtracts the converted integer from that same binary32 total.
+	baseDamage := rt.Balance("LightningDamage")
+	previousCarry := math.Float32frombits(uint32(record.EffectData1))
+	damageTotal := experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(baseDamage), objectForceMemory32_52DF80(previousCarry)))
+	damage := netFXTruncateSignedDWORD419A70(damageTotal)
+	carry := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(damageTotal), float64(damage)))
+	record.EffectData1 = uintptr(math.Float32bits(carry))
 	old := record.PreviousRayHead
-	damageFloat := rt.Balance("LightningDamage") + math.Float32frombits(uint32(record.EffectData1))
-	damage := spellDurationRoundNearestEven(damageFloat)
-	record.EffectData1 = uintptr(math.Float32bits(damageFloat - float32(damage)))
 	for ray := record.CurrentRayHead; ray != nil; ray = ray.Next {
 		if old != nil {
 			if old.Target != ray.Target || old.Caster != ray.Caster {

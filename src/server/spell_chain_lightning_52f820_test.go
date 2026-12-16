@@ -131,15 +131,15 @@ func TestSpellChainLightningUpdate52F8A0BounceAndRayReuse(t *testing.T) {
 	if got := SpellChainLightningUpdate52F8A0(record, w.runtime()); got != 0 {
 		t.Fatalf("first update = %d", got)
 	}
-	if record.ExpirationFrame != 1012 || math.Float32frombits(uint32(record.EffectData1)) != -0.5 {
+	if record.ExpirationFrame != 1012 || math.Float32frombits(uint32(record.EffectData1)) != 0.5 {
 		t.Fatalf("frame/carry = %d/%g", record.ExpirationFrame, math.Float32frombits(uint32(record.EffectData1)))
 	}
 	firstEvents := append([]string(nil), w.events...)
 	wantFirst := []string{
 		"ray:caster>first", "ray:first>second", "ray:first>third",
-		"start:first>third", "damage:third:2",
-		"start:first>second", "damage:second:2",
-		"start:caster>first", "damage:first:2",
+		"start:first>third", "damage:third:1",
+		"start:first>second", "damage:second:1",
+		"start:caster>first", "damage:first:1",
 		"audio:78:caster", "audio:78:first",
 	}
 	if !reflect.DeepEqual(firstEvents, wantFirst) {
@@ -150,10 +150,12 @@ func TestSpellChainLightningUpdate52F8A0BounceAndRayReuse(t *testing.T) {
 	if got := SpellChainLightningUpdate52F8A0(record, w.runtime()); got != 0 {
 		t.Fatalf("second update = %d", got)
 	}
-	for _, event := range w.events {
-		if len(event) >= 6 && (event[:6] == "start:" || event[:5] == "stop:") {
-			t.Fatalf("unchanged ray emitted network event: %v", w.events)
-		}
+	wantSecond := []string{
+		"ray:caster>first", "ray:first>second", "ray:first>third",
+		"damage:third:2", "damage:second:2", "damage:first:2",
+	}
+	if !reflect.DeepEqual(w.events, wantSecond) {
+		t.Fatalf("second events = %v, want %v", w.events, wantSecond)
 	}
 	if math.Float32frombits(uint32(record.EffectData1)) != 0 {
 		t.Fatalf("second carry = %g", math.Float32frombits(uint32(record.EffectData1)))
@@ -319,16 +321,20 @@ func TestChainLightningBounces52FA59UseOriginalRadiiAndLastScoreLimit(t *testing
 		targets[i] = &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(x, 0)}
 	}
 	wantRadii := [...]uint32{0x41200000, 0x4117ffff, 0x410fffff, 0x41080000, 0x41000000}
-	wantCenters := [...]float32{0, 1, 1, 9, 4}
+	record := &DurSpell{Caster: caster}
+	wantCenters := [...]*types.Pointf{
+		&record.CastOrigin, &targets[0].WorldPosition, &targets[0].WorldPosition,
+		&targets[1].WorldPosition, &targets[2].WorldPosition,
+	}
 	queries := 0
 	rt := SpellChainLightningRuntime52F820{
-		ObjectsInCircle: func(center types.Pointf, radius float32, visit func(*Object) bool) {
+		ObjectsInCirclePtr: func(center *types.Pointf, radius float32, visit func(*Object) bool) {
 			i := queries
 			queries++
 			if i >= len(targets) {
 				t.Fatalf("unexpected query %d", i)
 			}
-			if center.X != wantCenters[i] || math.Float32bits(radius) != wantRadii[i] {
+			if center != wantCenters[i] || math.Float32bits(radius) != wantRadii[i] {
 				t.Errorf("query %d center = %v, radius bits = %08X", i, center, math.Float32bits(radius))
 			}
 			visit(targets[i])
@@ -341,9 +347,32 @@ func TestChainLightningBounces52FA59UseOriginalRadiiAndLastScoreLimit(t *testing
 			return true
 		},
 	}
-	record := &DurSpell{Caster: caster}
 	if got := chainLightningBuildTargets52F8A0(record, 10, 5, rt); got != targets || queries != len(targets) {
 		t.Fatalf("targets = %v, want %v, queries = %d", got, targets, queries)
+	}
+}
+
+func TestChainLightningSearch52FA59ReadsLiveCenterDuringSpatialQuery(t *testing.T) {
+	world := newDirectedVisionMap(t)
+	first := directedVisionUnit(types.Ptf(1000, 900))
+	later := directedVisionUnit(types.Ptf(1000, 1200))
+	world.Map.AddObjectToIndex(first)
+	world.Map.AddObjectToIndex(later)
+
+	caster := &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(1000, 1120)}
+	record := &DurSpell{Caster: caster, CastOrigin: types.Ptf(1000, 1000)}
+	rt := SpellChainLightningRuntime52F820{
+		ObjectsInCirclePtr: world.Map.EachObjInCirclePtr517F90,
+		IsEnemy:            func(_, _ *Object) bool { return true },
+		CanInteract: func(_, target *Object) bool {
+			if target == first {
+				record.CastOrigin.Y = 900
+			}
+			return true
+		},
+	}
+	if got := chainLightningBuildTargets52F8A0(record, 250, 1, rt)[0]; got != first {
+		t.Fatalf("selected %p, want %p after the live center moved", got, first)
 	}
 }
 
@@ -388,5 +417,86 @@ func TestSpellChainLightningTrap52F8A0DamagesVisibleTargets(t *testing.T) {
 	want := []string{"damage:target:5", "fx:129:20,0", "audio:78:target"}
 	if !reflect.DeepEqual(w.events, want) {
 		t.Fatalf("events = %v, want %v", w.events, want)
+	}
+}
+
+func TestSpellChainLightningGlyph530020UsesSavedTraceOriginAndPE32Damage(t *testing.T) {
+	for _, tc := range []struct {
+		value float32
+		want  int32
+	}{
+		{0, 0}, {0.75, 0}, {1.75, 1}, {2.5, 2}, {-1.75, -1},
+		{-0.75, 0}, {0x1p31, math.MinInt32}, {float32(math.NaN()), math.MinInt32},
+		{float32(math.Inf(1)), math.MinInt32},
+	} {
+		t.Run(fmt.Sprint(tc.value), func(t *testing.T) {
+			w := newChainLightningTestWorld52F820()
+			start := types.Ptf(100, 101)
+			owner := w.object("owner", object.ClassMonster, 120, 121)
+			target := w.object("target", object.ClassMonster, 150, 153)
+			record := &DurSpell{Caster: owner, Spell: 43, GlyphCastMode: 1, CastOrigin: start}
+			rt := w.runtime()
+			w.balances["LightningGlyphDamage"] = tc.value
+			rt.ObjectsInCircle = func(center types.Pointf, radius float32, visit func(*Object) bool) {
+				if center != start || radius != 200 {
+					t.Fatalf("glyph query = %v/%g", center, radius)
+				}
+				record.CastOrigin = types.Ptf(300, 301)
+				visit(target)
+			}
+			rt.TraceRay = func(from, to types.Pointf, flags MapTraceFlags) bool {
+				if from != start || to != types.Ptf(150, 153) || flags != MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows {
+					t.Errorf("glyph trace = %v/%v/%d", from, to, flags)
+				}
+				return true
+			}
+			rt.Damage = func(victim, source *Object, amount int32) {
+				if victim != target || source != nil || amount != tc.want {
+					t.Errorf("glyph damage = %p/%p/%d, want %p/nil/%d", victim, source, amount, target, tc.want)
+				}
+				w.event("damage")
+				target.WorldPosition = types.Ptf(155, 157)
+			}
+			if got := SpellChainLightningUpdate52F8A0(record, rt); got != 1 {
+				t.Fatalf("glyph update = %d", got)
+			}
+			if want := []string{"damage", "fx:129:155,157", "audio:78:target"}; !reflect.DeepEqual(w.events, want) {
+				t.Fatalf("glyph services = %v, want %v", w.events, want)
+			}
+		})
+	}
+}
+
+func TestChainLightningChannel52FCC0UsesPE32DamageAndCarry(t *testing.T) {
+	for _, tc := range []struct {
+		base, carry float32
+		damage      int32
+		remainder   float32
+	}{
+		{1.5, 0, 1, 0.5},
+		{1.5, 0.5, 2, 0},
+		{0.75, 0, 0, 0.75},
+		{-1.75, 0, 0, -0.75},
+		{math.Nextafter32(2, 0), 0x1.8p-24, 1, math.Float32frombits(0x3f7ffffe)},
+	} {
+		t.Run(fmt.Sprintf("%g+%g", tc.base, tc.carry), func(t *testing.T) {
+			w := newChainLightningTestWorld52F820()
+			caster := w.object("caster", object.ClassMonster, 0, 0)
+			target := w.object("target", object.ClassMonster, 20, 0)
+			record := &DurSpell{
+				Caster:         caster,
+				CurrentRayHead: &DurSpell{Caster: caster, Target: target},
+				EffectData1:    uintptr(math.Float32bits(tc.carry)),
+			}
+			w.balances["LightningDamage"] = tc.base
+			chainLightningSyncRays52F8A0(record, w.runtime())
+			want := []string{"start:caster>target"}
+			if tc.damage != 0 {
+				want = append(want, fmt.Sprintf("damage:target:%d", tc.damage))
+			}
+			if !reflect.DeepEqual(w.events, want) || record.EffectData1 != uintptr(math.Float32bits(tc.remainder)) {
+				t.Errorf("services = %v, carry = %08x, want %v and %08x", w.events, record.EffectData1, want, math.Float32bits(tc.remainder))
+			}
+		})
 	}
 }

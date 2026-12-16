@@ -419,8 +419,8 @@ func (sp *spellsDuration) chainLightningRuntime52F820() server.SpellChainLightni
 		Balance: func(key string) float32 {
 			return float32(sp.s.Balance.Float(key))
 		},
-		TargetLimit:     chainLightningTargetLimit_5C691C,
-		ObjectsInCircle: world.EachChainLightningObject52F8A0,
+		TargetLimit:        chainLightningTargetLimit_5C691C,
+		ObjectsInCirclePtr: world.Map.EachObjInCirclePtr517F90,
 		CanInteract: func(source, target *server.Object) bool {
 			return world.CanInteract(source, target, 0)
 		},

@@ -11,12 +11,12 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-type briefingResourceTestServer struct {
+type clientStringsTestServer struct {
 	Server
 	game *server.Server
 }
 
-func (s *briefingResourceTestServer) S() *server.Server { return s.game }
+func (s *clientStringsTestServer) S() *server.Server { return s.game }
 
 func TestBriefingResources44E410ReadClassNameForEachVariant(t *testing.T) {
 	const recordBase = 0x69F4D8 - 0x5D4594
@@ -29,7 +29,7 @@ func TestBriefingResources44E410ReadClassNameForEachVariant(t *testing.T) {
 	t.Cleanup(free)
 	oldServer, oldHooks := GetServer, game2BriefingTestHooks
 	t.Cleanup(func() { GetServer, game2BriefingTestHooks = oldServer, oldHooks })
-	GetServer = func() Server { return &briefingResourceTestServer{game: world} }
+	GetServer = func() Server { return &clientStringsTestServer{game: world} }
 	rememberPointer := func(base, offset uintptr) *unsafe.Pointer {
 		field := memmap.PtrPtr(base, offset)
 		old := *field

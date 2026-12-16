@@ -29,6 +29,9 @@ const (
 	rankColumnWidthsOffset_6DD018        = 0x6DD018 - rankStateBase // 0046E193 reads the first column's width.
 	rankTimeRemainingTextOffset_6DD038   = 0x6DD038 - rankStateBase // 0046FD28 selects the formatted clock text.
 	rankLessonLimitTextOffset_6DCFD8     = 0x6DCFD8 - rankStateBase
+	rankClassNameKeysOffset_5AA90C       = 0x5AA90C - 0x587000 // 0046F033 loads each class's localized name key.
+	rankTimeLabelColorOffset_85B7A8      = 0x85B7A8 - 0x85B3FC // 0046EF59 supplies the timer label color.
+	rankLabelBufferUnits                 = 32
 	rankPageCount                        = 2
 	rankColumnCount                      = 5
 	rankWindowSlotSizePE32               = 4
@@ -55,7 +58,7 @@ var (
 )
 
 var clientRankWindows [1 + (rankLessonLimitWindowOffset_6DE7D4-rankFirstPageWindowOffset_6DE798)/rankWindowSlotSizePE32]*gui.Window
-var clientRankClassNames [3]*uint16
+var clientRankClassNames_6DD02C [3]*uint16 // 0046F04B stores the localized class names.
 
 type rankWindowLayout struct {
 	fontHeight int
@@ -110,8 +113,8 @@ func SetRankPageInputEnabled_4704D1(enabled bool) {
 }
 
 func clientRankClassName(class uint32) *uint16 {
-	if class < uint32(len(clientRankClassNames)) && clientRankClassNames[class] != nil {
-		return clientRankClassNames[class]
+	if class < uint32(len(clientRankClassNames_6DD02C)) && clientRankClassNames_6DD02C[class] != nil {
+		return clientRankClassNames_6DD02C[class]
 	}
 	return clientRankLocalized("InternalError", 1050)
 }
@@ -119,10 +122,10 @@ func clientRankClassName(class uint32) *uint16 {
 func loadRankClassNames_46F030() *uint16 {
 	var name *uint16
 
-	for i := range clientRankClassNames {
-		id := GoStringP(*memmap.PtrPtr(0x587000, 145676+4*uintptr(i)))
+	for class := range clientRankClassNames_6DD02C {
+		id := GoStringP(*memmap.PtrPtr(0x587000, rankClassNameKeysOffset_5AA90C+4*uintptr(class)))
 		name = clientRankLocalized(id, 167)
-		clientRankClassNames[i] = name
+		clientRankClassNames_6DD02C[class] = name
 	}
 	return name
 }
@@ -149,7 +152,7 @@ func createRankWindow_46E870() *gui.Window {
 	root.SetInputProcC(clientRankProc.event)
 	root.SetDrawC(clientRankProc.draw)
 	clientRankSetTransparentColors(root.DrawData())
-	draw := gui.WindowData{Style: 32, TextColorVal: memmap.Uint32(0x85B3FC, 940)}
+	draw := gui.WindowData{Style: 32, TextColorVal: memmap.Uint32(0x85B3FC, rankTimeLabelColorOffset_85B7A8)}
 	clientRankSetTransparentColors(&draw)
 	text := memmap.PtrUint16(rankStateBase, rankEmptyWindowTextOffset_6DE7EC)
 	draw.SetTextUTF16(text)
@@ -202,7 +205,7 @@ func measureRankWindowLayout() rankWindowLayout {
 	layout.labels = [...]rankLabelLayout{
 		{playerRankLabelOffset_6DE7C8, height, clientRenderColors.yellow, "yourrank", 1772},
 		{rankLessonLimitWindowOffset_6DE7D4, 2 * height, clientRenderColors.white, "WindowDir:Empty", 1782},
-		{rankTimeRemainingWindowOffset_6DE7D0, 3 * height, memmap.Uint32(0x85B3FC, 940), "WindowDir:Empty", 1790},
+		{rankTimeRemainingWindowOffset_6DE7D0, 3 * height, memmap.Uint32(0x85B3FC, rankTimeLabelColorOffset_85B7A8), "WindowDir:Empty", 1790},
 		{rankTitleWindowOffset_6DE7CC, 0, worldWordStorage.clientHighlightColor_853BAC, "TeamPlayerRank", 1798},
 	}
 	return layout
@@ -281,25 +284,26 @@ func clientRankMeasureColumns() *[5]int32 {
 
 // GAME.EXE 0046FC50 (PE32 file offset 0x6FC50) refreshes the rank window timer label.
 func updateRankTimeRemaining_46FC50() byte {
-	win := clientRankWindow(rankTimeRemainingWindowOffset_6DE7D0)
-	if win == nil {
+	const labelOffset = rankTimeRemainingWindowOffset_6DE7D0
+	if clientRankWindow(labelOffset) == nil {
 		return 0
 	}
 	if matchTimerEnabledNative_40A220() == 0 || !rankTimeRemainingApplicable() {
-		return byte(clientRankHideLabel(win))
+		return byte(clientRankHideLabel(clientRankWindow(labelOffset)))
 	}
 	if !rankTimeRemainingApplicable() {
 		return 0
 	}
-	if win.GetFlags().IsHidden() {
+	if win := clientRankWindow(labelOffset); win.GetFlags().IsHidden() {
 		win.Show()
 	}
 	remainingMillis := matchTimerRemainingMillisNative_40A230()
 	minutes, seconds := remainingMillis/60_000, remainingMillis%60_000/1_000
 	format := alloc.GoString16(clientRankLocalized("TimeRemaining", 352))
-	textBuffer := memmap.PtrT[[32]uint16](rankStateBase, rankTimeRemainingTextOffset_6DD038)
+	textBuffer := memmap.PtrT[[rankLabelBufferUnits]uint16](rankStateBase, rankTimeRemainingTextOffset_6DD038)
 	alloc.StrCopyZero16(textBuffer[:], fmt.Sprintf(format, minutes, seconds))
-	return byte(clientRankSetText(win, &textBuffer[0]))
+	// 0046FD32 reloads the label after reading the clock and formatting its text.
+	return byte(clientRankSetText(clientRankWindow(labelOffset), &textBuffer[0]))
 }
 
 func rankTimeRemainingApplicable() bool {
@@ -308,25 +312,26 @@ func rankTimeRemainingApplicable() bool {
 
 // GAME.EXE 0046FD80 (PE32 file offset 0x6FD80) updates the lesson-limit label.
 func updateRankLessonLimit_46FD80() int32 {
-	win := clientRankWindow(rankLessonLimitWindowOffset_6DE7D4)
-	if win == nil {
+	const labelOffset = rankLessonLimitWindowOffset_6DE7D4
+	if clientRankWindow(labelOffset) == nil {
 		return 0
 	}
 	if noxflags.HasGame(noxflags.GameModeChat | noxflags.GameModeQuest) {
-		return int32(clientRankHideLabel(win))
+		return clientRankHideLabel(clientRankWindow(labelOffset))
 	}
-	if win.GetFlags().IsHidden() {
+	if win := clientRankWindow(labelOffset); win.GetFlags().IsHidden() {
 		win.Show()
 	}
-	format := alloc.GoString16(clientRankLocalized("LessonLimit", 390))
-	textBuffer := memmap.PtrT[[32]uint16](rankStateBase, rankLessonLimitTextOffset_6DCFD8)
+	// GAME.EXE reads the limit at 0046FDF0 or 0046FE0D before localizing the label.
 	limit := scoreLimitForRoundResult(noxflags.HasGame(noxflags.GameHost))
+	format := alloc.GoString16(clientRankLocalized("LessonLimit", 390))
+	textBuffer := memmap.PtrT[[rankLabelBufferUnits]uint16](rankStateBase, rankLessonLimitTextOffset_6DCFD8)
 	alloc.StrCopyZero16(textBuffer[:], fmt.Sprintf(format, limit))
-	return int32(clientRankSetText(win, &textBuffer[0]))
+	return int32(clientRankSetText(clientRankWindow(labelOffset), &textBuffer[0]))
 }
 
 func clientRankHideLabel(win *gui.Window) int32 {
-	if win.GetFlags().IsHidden() {
+	if win == nil || win.GetFlags().IsHidden() {
 		return 1
 	}
 	win.Hide()

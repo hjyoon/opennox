@@ -1,24 +1,55 @@
 # Real Quest menu -> six consecutive stock stages. Only placement at a loaded
-# exit is a fixture; map/stage flags, minions, rewards, HP, packets and UI state
-# are never injected. count in assert-quest-stage is the expected stage; in
-# assert-quest-minion it is the minimum number of live, native monsters.
-# Stock selector sequence with the original monster WAIT draws.
+# exit is a fixture. Check the live maps and RNG draws against the original
+# selector and read back each loaded map's stock generator caps.
 map-profile: quest-stock
 screen-references:
+  # OpenNox software-renderer references for the verified replay maps.
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: g_castle
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
     frames:
-      "Quest sequence stage 5 score": f6c65886b87d9f29d13c44ea07aa672ab5cd7d572a4e1babd2b135d08544d54f
-      "Quest sequence stage 5 gameplay": 9ec4d054f181a4c2223e9db1fe160dcabfb61395604d87f85a93298e0b285e97
-      "Quest sequence stage 6 gameplay": 13f896b598f7198f4b1e1a1f0a0d74bb8db0e4add0941d01585586248e20e1ff
+      "Quest sequence stage 5 score": aa93c279cfb4bd737163b52589009ec7e6bceccda52bd6d70cadfc013ecc139f
+      "Quest sequence stage 5 gameplay": e1ca40746e4df08c409d2592d9fe7bd227bf9b714c628e0d50a9bbaeac52fe48
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: g_foresd
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+    frames:
+      "Quest sequence stage 6 gameplay": a2118dc42aa57f741498c306ef4d1c7712dc7cb8d810289bc6204a685c32680e
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
+    environment:
+      map: g_castle
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
     frames:
-      "Quest sequence stage 5 score": 1ae2813d8e394d8a713d06d00338f3b977ea540c3354143a45de0fd0ad4e0388
-      "Quest sequence stage 5 gameplay": 1ab17df6db0cc5eb4d85eace027c25213fb5ef30ad450d69d77eca839378b25f
-      "Quest sequence stage 6 gameplay": 7e51ba436b8bb4d306bb063a980313661cb898919d17516f28c9b3d4bae0bc8a
+      "Quest sequence stage 5 score": 64c8e3904123bebe1a392ab9851c85798fef1b9bb293a18a873079c901daa2ac
+      "Quest sequence stage 5 gameplay": 73ab5956a8b7504016e38ca69a82befffc487507399219e592c060be02cdfff8
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
+    environment:
+      map: g_foresd
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+    frames:
+      "Quest sequence stage 6 gameplay": 1250ebf1a5d127613450a7153646d7e619c484303a950522ed77b0e0d975aa48
 
 steps:
+  - action: observe-quest-map-selection
+    name: observe original native Quest map selections
   - action: slow
     dur: 1ms
   - action: click
@@ -64,20 +95,24 @@ steps:
     name: dismiss Quest guide
   - action: wait
     dt: 530
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 1
-    map: g_templd
     name: initial Quest stage playable
+  - action: assert-quest-generators
+    count: 1
+    name: Quest sequence stage 1 stock generator caps
   - action: enter-quest-exit
     name: Quest sequence stage 1 exit
   - action: wait
     dt: 400
   - action: click-chapter-briefing
     name: dismiss Quest sequence stage 2 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 2
-    map: g_castld
     name: Quest sequence stage 2 playable
+  - action: assert-quest-generators
+    count: 2
+    name: Quest sequence stage 2 stock generator caps
   - action: walk-quest
     ang: 1
     dt: 100
@@ -88,10 +123,12 @@ steps:
     dt: 400
   - action: click-chapter-briefing
     name: dismiss Quest sequence stage 3 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 3
-    map: g_mines
     name: Quest sequence stage 3 playable
+  - action: assert-quest-generators
+    count: 3
+    name: Quest sequence stage 3 stock generator caps
   - action: walk-quest
     ang: 0.5
     dt: 100
@@ -102,10 +139,12 @@ steps:
     dt: 400
   - action: click-chapter-briefing
     name: dismiss Quest sequence stage 4 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 4
-    map: g_crypts
     name: Quest sequence stage 4 playable
+  - action: assert-quest-generators
+    count: 4
+    name: Quest sequence stage 4 stock generator caps
   - action: walk-quest
     ang: 1
     dt: 100
@@ -118,10 +157,12 @@ steps:
     name: Quest sequence stage 5 score
   - action: click-chapter-briefing
     name: dismiss Quest sequence stage 5 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 5
-    map: g_forest
     name: Quest sequence stage 5 playable
+  - action: assert-quest-generators
+    count: 5
+    name: Quest sequence stage 5 stock generator caps
   - action: assert-quest-minion
     creature: Hecubah
     count: 1
@@ -142,10 +183,12 @@ steps:
     dt: 400
   - action: click-chapter-briefing
     name: dismiss Quest sequence stage 6 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 6
-    map: g_lotdd
     name: Quest sequence stage 6 playable
+  - action: assert-quest-generators
+    count: 6
+    name: Quest sequence stage 6 stock generator caps
   - action: walk-quest
     ang: 1
     dt: 100

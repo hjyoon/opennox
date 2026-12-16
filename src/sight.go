@@ -19,10 +19,8 @@ func (c *Client) DrawableInSight_4984B0(drawable *client.Drawable) bool {
 	return c.Sight.DrawableBoundsInSight_4984B0(c.Viewport(), drawable)
 }
 
-func (c *Client) drawSightMask_496150() {
-	vertices := c.Sight.SightMaskPolygon_496150()
-	if len(vertices) == 0 {
-		return
-	}
-	c.buildSightScanlines_4C52E0(vertices)
+// rasterizeSightMask_497103 compacts the polygon, then rebuilds the scanlines
+// even for an empty polygon. GAME.EXE PE32 file offset 0x097103.
+func (c *Client) rasterizeSightMask_497103() {
+	c.buildSightScanlines_4C52E0(c.Sight.SightMaskPolygon_496150())
 }

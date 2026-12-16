@@ -258,7 +258,7 @@ func (c *Client) drawWorldScene_475810(viewport *noxrender.Viewport) {
 	firstTileRow := int(viewport.World.Min.Y) / common.GridStep
 	c.DepthSortedWalls = c.DepthSortedWalls[:0]
 	c.BuildSightPolygon_496150(viewport)
-	c.drawSightMask_496150()
+	c.rasterizeSightMask_497103()
 	worldDrawSuppressed := false
 	if c.ClientPlayerUnit().HasEnchant(server.ENCHANT_BLINDED) || legacy.WorldDrawSuppressed_85B7C4() != 0 {
 		worldDrawSuppressed = true
@@ -958,20 +958,24 @@ func (c *Client) buildSightScanlines_4C52E0(vertices []image.Point) {
 		}
 
 		horizontalStep := 1
-		if lowerVertex.X < upperVertex.X {
-			horizontalStep = -1
-		}
-		horizontalExtent := edgeEnd.X - edgeStart.X
+		horizontalExtent := lowerVertex.X - upperVertex.X
 		if horizontalExtent < 0 {
-			horizontalExtent = edgeStart.X - edgeEnd.X
+			horizontalStep = -1
+			horizontalExtent = -horizontalExtent
 		}
 		verticalExtent := lowerVertex.Y - upperVertex.Y
+		// GAME.EXE 004C53E8 subtracts the vertical extent once for each
+		// whole X step. Carry only the remainder between scanlines.
+		wholeStepPerRow := horizontalStep * (horizontalExtent / verticalExtent)
+		remainderPerRow := horizontalExtent % verticalExtent
 		crossingX, edgeError := upperVertex.X, 0
 		for screenRow := upperVertex.Y; screenRow < lowerVertex.Y; screenRow++ {
 			c.insertSightScanlineCrossing_4C5430(crossingX, screenRow)
-			edgeError += horizontalExtent
-			for ; edgeError >= verticalExtent; crossingX += horizontalStep {
+			crossingX += wholeStepPerRow
+			edgeError += remainderPerRow
+			if edgeError >= verticalExtent {
 				edgeError -= verticalExtent
+				crossingX += horizontalStep
 			}
 		}
 	}

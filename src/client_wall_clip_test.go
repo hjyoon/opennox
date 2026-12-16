@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/noximage"
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/legacy"
@@ -85,6 +86,47 @@ func TestClipWallSegmentDoesNotUseLastRowForAnEmptyOutsideRow(t *testing.T) {
 	left, right, visible := c.ClipWallSegment(image.Pt(55, 904), image.Pt(414, 904), 0, 1920)
 	if left != 0 || right != 1920 || visible {
 		t.Fatalf("wall below the sight raster = (%d, %d, %t), want (0, 1920, false)", left, right, visible)
+	}
+}
+
+func TestSightScanlineSlopesMatchGAMEEXE_4C52E0(t *testing.T) {
+	previousHeight := nox_win_height
+	nox_win_height = 8
+	t.Cleanup(func() { nox_win_height = previousHeight })
+
+	vertices := []image.Point{{X: 2, Y: 1}, {X: 14, Y: 4}, {X: 11, Y: 7}, {Y: 4}}
+	var c Client
+	c.buildSightScanlines_4C52E0(vertices)
+
+	want := [][2]int{{2, 2}, {2, 6}, {1, 10}, {0, 14}, {3, 13}, {7, 12}}
+	if first, last := c.tiles.sightFirstScanline_9569EC, c.tiles.sightLastScanline_973A20; first != 1 || last != len(want) {
+		t.Fatalf("occupied rows %d–%d, want 1–%d", first, last, len(want))
+	}
+	for i, expected := range want {
+		y := i + 1
+		count := c.tiles.sightScanlineCrossingCounts_956A00[y]
+		if count != len(expected) {
+			t.Fatalf("row %d: %d crossings, want %d", y, count, len(expected))
+		}
+		if got := [2]int(c.tiles.sightScanlineCrossings_957820[y].crossingX[:count]); got != expected {
+			t.Fatalf("row %d: crossings %v, want %v", y, got, expected)
+		}
+	}
+}
+
+func TestEmptySightPolygonResetsScanlines_497103(t *testing.T) {
+	c := &Client{Client: new(client.Client)}
+	c.tiles.sightFirstScanline_9569EC = 1
+	c.tiles.sightLastScanline_973A20 = 7
+	c.tiles.sightScanlineCrossingCounts_956A00[1] = 2
+
+	c.rasterizeSightMask_497103()
+
+	if first, last := c.tiles.sightFirstScanline_9569EC, c.tiles.sightLastScanline_973A20; first != nox_win_height || last != 0 {
+		t.Fatalf("empty polygon row range %d–%d, want %d–0", first, last, nox_win_height)
+	}
+	if count := c.tiles.sightScanlineCrossingCounts_956A00[1]; count != 0 {
+		t.Fatalf("empty polygon left %d crossings in row 1", count)
 	}
 }
 

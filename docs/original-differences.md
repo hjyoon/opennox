@@ -438,3 +438,5 @@
 ### 2026-12-16 상태 주문·함정·입자 효과 검증
 
 - Shock, 양방향 상태 주문 10개, Charm, 캠페인의 늑대 길들이기, 함정 7종의 피격 21건과 Mana Bomb을 이 Mac의 Docker Desktop 헤드리스 게임에서 검증했다. 원본 `00533CF0`은 NPC 조준 시 다음 방향 필드에 쓰고, 발사 루틴 `004FDE2D`는 현재 방향을 읽는다. 이전 `6e98a728b`와 변경본의 시험은 둘 다 반대 방향을 보고 시작한 NPC의 Confuse 투사체가 시전자에게 튕겨 시간 초과됐다. 시전 전 조준을 시험 준비에 포함한 뒤 10개 주문의 시전, 표시와 자연 만료가 모두 통과했다. [양방향 상태 주문](../scripts/e2e/host-game-mutual-status-spells.yaml) · [함정 피격](../scripts/e2e/host-game-trap-projectile-damage.yaml) · [Mana Bomb](../scripts/e2e/host-game-mana-bomb.yaml)
+- `aea82801d`의 Go 1.27.5, `CGO_ENABLED=0` 검증은 Linux ARM64 기본 `-short` 44개 패키지와 HD·전용 서버 각 3개 패키지, 원본 해시와 일치한 스프라이트 뱅크 검사 1개 패키지를 통과했다. 기본 `-short` 실행에서 최상위 테스트 47건이 실행 조건에 따라 건너뛰어졌다. 같은 코드에서 헤드리스 시나리오 6개를 재실행했다. 일반·HD 클라이언트와 일반·HD 전용 서버를 macOS arm64, Linux amd64, Windows amd64에 각각 빌드해 실행 파일 12개의 Go 버전·대상 플랫폼·CGo 비활성 상태를 확인했다.
+- 이 Mac의 macOS ARM64에서 원본 비교 테스트를 실행해 상태 주문과 피해, 소환 배치와 타이머, 화살 함정, 공통 주문의 틱 수, 레벨업 구체와 소용돌이, Mana Bomb 수신 효과와 위치·광선 효과의 수신자 판정을 확인했다. 실제 `GAME.EXE`의 코드 5,216구간과 데이터 1,232구간은 매니페스트와 일치했다.

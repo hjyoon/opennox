@@ -583,3 +583,9 @@
 - 기능 리비전 `13593839c`의 기본 클라이언트를 Go 1.27.5, `CGO_ENABLED=0`으로 macOS arm64·Linux arm64·Windows amd64용으로 빌드했다. 세 실행 파일의 빌드 메타데이터와 소스 리비전이 일치했고 macOS 단축 테스트 44개 패키지가 통과했다. 원본 `GAME.EXE`의 코드 범위 5,216개와 데이터 범위 1,232개를 검증했다.
 - 여러 벽이 있는 지도에서 원본과 Go에 별도 광선 4,800건을 적용했다. 양쪽에서 같은 2,671건을 차단했고 첫 교차점과 벽 칸이 일치했다. 단일 벽과 투사체의 원본 대조는 G155–G157에 기록했다.
 - macOS에서 Fireball 피해 11건, Lock 1–5레벨 만료, 방향이 다른 비밀 벽 두 곳의 개방·왕복 통과·효과음 이벤트를 확인했다. Fortress 함정 투사체 피해 21건은 macOS와 이 Mac의 Docker Desktop에서 실행한 Linux arm64에서 각각 통과했다. [Fireball](../scripts/e2e/host-game-fireball-unit-damage.yaml) · [Lock](../scripts/e2e/host-game-lock-spell.yaml) · [비밀 벽](../scripts/e2e/host-warrior-secret-wall-touch.yaml) · [함정 투사체](../scripts/e2e/host-game-trap-projectile-damage.yaml)
+
+### 2026-12-17 개체 검색·시야·경유점 검증
+
+- 시야 수정 리비전 `48f48671e`의 Go 1.27.5 `CGO_ENABLED=0` 단축 테스트 44개 패키지가 통과했다. 경유점 수정까지 포함한 리비전 `e58783fe0`에서 서버 단축 테스트와 원본 대조 G158–G160이 통과했다. 최신 코드의 macOS arm64·Linux arm64·Windows amd64 빌드 메타데이터에서 같은 소스 리비전과 CGo 비활성 상태를 확인했다. 원본 `GAME.EXE`의 코드 범위 5,216개와 데이터 범위 1,232개는 매니페스트와 일치했다.
+- 최신 macOS 클라이언트에서 BluDeath·Inferno·Fortress·Oasis의 선제공격을 각각 16건 확인했다. Fortress와 Oasis는 전체 맵 프로필에서 원본 맵으로 전환한 뒤 실행했다. 같은 리비전의 Linux arm64를 이 Mac의 Docker Desktop에서 실행해 BluDeath 16건을 확인했다. 시야 수정 리비전의 macOS에서는 연속 공격 44건과 Fortress 함정 투사체 21건도 통과했다. [선제공격](../scripts/e2e/host-game-ai-first-attack.yaml) · [연속 공격](../scripts/e2e/host-game-ai-sustained-attack.yaml) · [함정 투사체](../scripts/e2e/host-game-trap-projectile-damage.yaml)
+- 최신 macOS·Linux arm64 모두 Quest의 실제 출구 네 곳을 거쳐 5단계 `g_castle`에 도착했다. 네크로맨서가 플레이어를 인식하고 피해를 준 뒤 플레이어의 반격으로 쓰러졌으며, 소지한 `InvulnerabilityPotion`이 떨어졌다. 시나리오의 클라이언트 피해 표시와 화면 기준 검사도 통과했다. [Quest 전투](../scripts/e2e/host-quest-minion-combat.yaml)

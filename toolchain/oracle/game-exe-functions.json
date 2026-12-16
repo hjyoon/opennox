@@ -33887,6 +33887,13 @@
       "purpose": "Blacks out the world or plays a one-frame white flash. Both paths leave the background color black and mark viewport margins dirty. PE32 file offset 0x0759E5."
     },
     {
+      "name": "blendHalfRectangle_49D540",
+      "address": "0x0049D540",
+      "size": 314,
+      "sha256": "800b11da620babc87a748663a021992658c59daff19297f20cc5cb7afc0ba2b9",
+      "purpose": "Blends a partial rectangle at half opacity in the original RGB555 MMX path. The unsigned blue difference contributes an unmasked result. PE32 file offset 0x09D540."
+    },
+    {
       "name": "drawWorldFloor_475AB3",
       "address": "0x00475AB3",
       "size": 26,

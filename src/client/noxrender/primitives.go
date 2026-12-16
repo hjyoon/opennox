@@ -441,18 +441,14 @@ func (r *NoxRender) DrawRectFilledOpaque(x, y, w, h int, cl color.Color) {
 }
 
 func (r *NoxRender) drawRectFilledOpaque(x, y, w, h int, cl color.Color) {
-	d := r.Data()
-	if d.IsAlphaEnabled() {
-		r.drawRectFilledOpaqueOver(x, y, w, h, cl)
-		return
-	}
-	if h <= 0 || w <= 0 {
-		return
-	}
-	c := uint16(noxcolor.ToRGBA5551Color(cl))
 	pix := r.PixBuffer()
 	rect := image.Rectangle{Min: image.Pt(x, y), Max: image.Pt(x+w, y+h)}.Intersect(pix.Rect)
 	if rect.Empty() {
+		return
+	}
+	c := uint16(noxcolor.ToRGBA5551Color(cl))
+	if r.Data().IsAlphaEnabled() {
+		r.blendHalfRectangle_49D540(rect, c)
 		return
 	}
 	first, end := rect.Min.X-pix.Rect.Min.X, rect.Max.X-pix.Rect.Min.X
@@ -461,17 +457,22 @@ func (r *NoxRender) drawRectFilledOpaque(x, y, w, h int, cl color.Color) {
 	}
 }
 
-func (r *NoxRender) drawRectFilledOpaqueOver(x, y, w, h int, cl color.Color) {
-	if w == 0 || h == 0 {
-		return
-	}
+func (r *NoxRender) blendHalfRectangle_49D540(rect image.Rectangle, source uint16) {
+	const redMask, greenMask, blueMask = 0x7c00, 0x03e0, 0x001f
+	sourceRed, sourceGreen := source&redMask, source&greenMask
+	sourceBlue := (source & blueMask) << 3
 	pix := r.PixBuffer()
-	bc := SplitColor(noxcolor.ToRGBA5551Color(cl))
-	for i := 0; i < h; i++ {
-		for j := 0; j < w; j++ {
-			ind := pix.PixOffset(x+j, y+i)
-			c := SplitColor16(pix.Pix[ind])
-			pix.Pix[ind] = c.Over(bc).Make16()
+	first, end := rect.Min.X-pix.Rect.Min.X, rect.Max.X-pix.Rect.Min.X
+	for y := rect.Min.Y; y < rect.Max.Y; y++ {
+		row := pix.Row(y)[first:end]
+		for x, destination := range row {
+			red := ((sourceRed + (destination & redMask)) >> 1) & redMask
+			green := ((sourceGreen + (destination & greenMask)) >> 1) & greenMask
+			destinationBlue := (destination & blueMask) << 3
+			// The RGB555 MMX path shifts a wrapping WORD difference and
+			// ORs the result without masking the blue lane again.
+			blue := (destinationBlue + ((sourceBlue - destinationBlue) >> 1)) >> 3
+			row[x] = red | green | blue
 		}
 	}
 }

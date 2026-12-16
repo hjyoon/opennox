@@ -153,3 +153,26 @@ func TestOpaqueSpansClipToTheVisibleImage(t *testing.T) {
 		})
 	}
 }
+
+func TestHalfRectangleMatchesGAMEEXE_RGB555MMX_49D540(t *testing.T) {
+	const width = 10
+	pix := noximage.NewImage16(image.Rect(0, 0, width, 3))
+	input := []uint16{0x0000, 0x0001, 0x0002, 0x001f, 0x03e0, 0x0c1f, 0x7c00, 0x7fff, 0x8000, 0xffff}
+	want := []uint16{0x09ca, 0x09cb, 0x09cb, 0x19da, 0x0baa, 0x1dda, 0x45ca, 0x57ba, 0x09ca, 0x57ba}
+	for y := 0; y < 3; y++ {
+		copy(pix.Row(y), input)
+	}
+	data := newRenderData(width, 3)
+	data.SetClip(false)
+	data.SetAlphaEnabled(true)
+	data.SetAlpha(96)
+	render := NewRender(slog.Default(), nil)
+	t.Cleanup(render.Part.Free)
+	render.SetData(data)
+	render.SetPixBuffer(pix)
+	render.DrawRectFilledOpaque(-1, 1, width+1, 1, noxcolor.RGBA5551(0x1395))
+
+	require.Equal(t, input, pix.Row(0))
+	require.Equal(t, want, pix.Row(1))
+	require.Equal(t, input, pix.Row(2))
+}

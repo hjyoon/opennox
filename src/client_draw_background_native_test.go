@@ -114,6 +114,7 @@ func TestWorldViewportMatchesGAMEEXE_475810(t *testing.T) {
 		{name: "full", dirty: 1, full: true},
 		{name: "inset clean with alpha", alpha: true},
 		{name: "inset dirty", dirty: 1},
+		{name: "inset dirty with alpha", dirty: 1, alpha: true},
 		{name: "erase previous inset cursor", full: true, previousInset: 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -151,6 +152,9 @@ func TestWorldViewportMatchesGAMEEXE_475810(t *testing.T) {
 					inCursorClear := tc.previousInset != 0 && x >= 32 && y >= 32
 					if inBlackMargin || inCursorClear {
 						want = 0
+						if tc.alpha {
+							want = 0x100f
+						}
 					}
 					border := image.Rect(4, 3, 58, 42)
 					if !tc.full && image.Pt(x, y).In(border) && !image.Pt(x, y).In(border.Inset(1)) {

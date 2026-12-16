@@ -1,8 +1,6 @@
 package opennox
 
 import (
-	"math"
-
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/legacy"
@@ -46,10 +44,8 @@ func (s *Server) GameBallReset417F50(previousBall *server.Object) int {
 	}
 	update := (*server.GameBallUpdateData4EA800)(ball.UpdateData)
 	update.LastActiveMillis = legacy.PlatformTicks()
-	update.PossessionLimitFrames = uint32(int32(math.RoundToEven(float64(float32(
-		srv.Balance.Float("FlagballPossDuration"),
-	)))))
-	update.CarrierClearSpeed = float32(srv.Balance.Float("FlagballResetVel"))
+	update.PossessionLimitFrames = uint32(server.X87TruncateSignedDWORD419A70(srv.Balance.Float32("FlagballPossDuration")))
+	update.CarrierClearSpeed = srv.Balance.Float32("FlagballResetVel")
 
 	for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
 		srv.Players.MarkMinimapObject_417190(player.PlayerIndex(), ball, 1)

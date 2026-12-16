@@ -1,6 +1,6 @@
 package server
 
-import "math"
+import "github.com/opennox/opennox/v1/internal/legacycrt"
 
 const (
 	questExitTimerBalance4E8E60 = "QuestExitTimerStart"
@@ -27,13 +27,13 @@ type questExitCountdownHooks4E8E60[O comparable, U, P any] struct {
 
 // questExitCountdown4E8E60 preserves GAME.EXE 004E8E60. It derives the
 // countdown from the exact-one Quest players and the subset standing in a
-// Quest exit. The balance value is first spilled to binary32, an active timer
-// replaces it with signed milliseconds/1000, and the proportional result is
-// rounded with the original x87 FISTP semantics.
+// Quest exit. An active timer replaces the balance seconds with signed
+// milliseconds/1000. The proportional deduction is spilled to binary32 and
+// truncated in the original gameplay x87 mode.
 func questExitCountdown4E8E60[O comparable, U, P any](
 	hooks questExitCountdownHooks4E8E60[O, U, P],
 ) int32 {
-	seconds := hooks.floatToInt(float32(hooks.balanceFloat(questExitTimerBalance4E8E60)))
+	seconds := hooks.floatToInt(legacycrt.Float32TowardZero(hooks.balanceFloat(questExitTimerBalance4E8E60)))
 	if hooks.matchTimerEnabled() != 0 {
 		seconds = hooks.matchTimerRemainingMillis() / 1000
 	}
@@ -61,9 +61,9 @@ func questExitCountdown4E8E60[O comparable, U, P any](
 		return hooks.setMatchTimerEnabled(0)
 	}
 
-	ratio := questExitDiv64_4E8E60(float64(ready), float64(total))
-	portion := questExitMul64_4E8E60(ratio, float64(seconds))
-	scaled := hooks.floatToInt(float32(portion))
+	ratio := legacycrt.Div53TowardZero(float64(ready), float64(total))
+	portion := legacycrt.Mul53TowardZero(ratio, float64(seconds))
+	scaled := hooks.floatToInt(legacycrt.Float32TowardZero(portion))
 	candidate := seconds - scaled
 	if candidate < seconds {
 		seconds = candidate
@@ -76,23 +76,4 @@ func questExitCountdown4E8E60[O comparable, U, P any](
 
 	hooks.startCountdownOverride(seconds, questExitCountdownID4E8E60)
 	return hooks.sendGauntlet(questExitRecipient4E8E60)
-}
-
-//go:noinline
-func questExitDiv64_4E8E60(left, right float64) float64 {
-	return left / right
-}
-
-//go:noinline
-func questExitMul64_4E8E60(left, right float64) float64 {
-	return left * right
-}
-
-// questExitRound4E8E60 models nox_float2int under the default x87
-// round-to-nearest-even mode. Invalid conversions produce integer-indefinite.
-func questExitRound4E8E60(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(float64(value)))
 }

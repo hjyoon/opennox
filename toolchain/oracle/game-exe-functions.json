@@ -567,6 +567,13 @@
       "purpose": "Clears the score of physical slots 1 through 16 and sends reset operation 9 when hosting. PE32 file offset 0x017D00."
     },
     {
+      "name": "gameBallReset_417F50_timing",
+      "address": "0x0041800E",
+      "size": 37,
+      "sha256": "627f817a608a10e6c1675acfc96b5a48491d4225c7e59e83b96dddb2dcca8c40",
+      "purpose": "read FlagballPossDuration and FlagballResetVel and store the gameplay x87 converted possession limit and reset speed"
+    },
+    {
       "name": "publishTeamDescriptor_4184D0",
       "address": "0x004184D0",
       "size": 222,
@@ -13871,7 +13878,7 @@
       "address": "0x004E8E60",
       "size": 247,
       "sha256": "c8a654d54726bcb0f76b3995549190392b159d2887663ce0453068e7e1f2b863",
-      "purpose": "scale the Quest exit countdown by exact-one Quest players standing in an exit, preserving signed timer truncation, x87 binary32 FISTP boundaries, live player traversal, timer stop/start behavior, and the Gauntlet packet return"
+      "purpose": "scale the Quest exit countdown by exact-one Quest players standing in an exit, preserving signed timer truncation, gameplay x87 division, multiplication and binary32 FISTP boundaries, live player traversal, timer stop/start behavior, and the Gauntlet packet return"
     },
     {
       "name": "nox_server_questMaybeWarp_4E8F60",

@@ -25,7 +25,7 @@ type QuestExitCountdownRuntime4E8E60 struct {
 func questExitCountdownNative4E8E60(deps questExitCountdownNativeDeps4E8E60) int32 {
 	return questExitCountdown4E8E60(questExitCountdownHooks4E8E60[*Object, *PlayerUpdateData, *Player]{
 		balanceFloat:              deps.balanceFloat,
-		floatToInt:                questExitRound4E8E60,
+		floatToInt:                X87TruncateSignedDWORD419A70,
 		matchTimerEnabled:         deps.matchTimerEnabled,
 		matchTimerRemainingMillis: deps.matchTimerRemainingMillis,
 		firstUnit:                 deps.firstUnit,

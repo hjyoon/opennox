@@ -55,8 +55,8 @@ func (s *questExitTestState4E8E60) hooks() questExitCountdownHooks4E8E60[
 			return s.balance
 		},
 		floatToInt: func(value float32) int32 {
-			s.event("round:%08x", math.Float32bits(value))
-			return questExitRound4E8E60(value)
+			s.event("convert:%08x", math.Float32bits(value))
+			return X87TruncateSignedDWORD419A70(value)
 		},
 		matchTimerEnabled: func() int32 {
 			s.event("timer-active")
@@ -128,7 +128,7 @@ func TestQuestExitCountdown4E8E60EmptyStopsAfterBalanceAndTimerRead(t *testing.T
 		t.Fatalf("result = %d, want %d", got, state.stopResult)
 	}
 	want := []string{
-		"balance:QuestExitTimerStart", "round:41480000", "timer-active", "first", "stop:0",
+		"balance:QuestExitTimerStart", "convert:41480000", "timer-active", "first", "stop:0",
 	}
 	if !reflect.DeepEqual(state.events, want) {
 		t.Fatalf("events = %q, want %q", state.events, want)
@@ -144,7 +144,7 @@ func TestQuestExitCountdown4E8E60ActiveTimerUsesSignedTruncation(t *testing.T) {
 		t.Fatalf("result = %d, want -73", got)
 	}
 	want := []string{
-		"balance:QuestExitTimerStart", "round:40f00000", "timer-active", "timer-remaining", "first",
+		"balance:QuestExitTimerStart", "convert:40f00000", "timer-active", "timer-remaining", "first",
 		"update:inactive", "player:inactive", "state:inactive", "next:inactive", "stop:0",
 	}
 	if !reflect.DeepEqual(state.events, want) {
@@ -161,7 +161,7 @@ func TestQuestExitCountdown4E8E60ActiveTimerStartsTruncatedNegativeSecond(t *tes
 		t.Fatalf("result = %d, want 81", got)
 	}
 	wantTail := []string{
-		"round:80000000", "countdown", "start:-1:objcoll.c:ExitCountdown", "send:255",
+		"convert:80000000", "countdown", "start:-1:objcoll.c:ExitCountdown", "send:255",
 	}
 	if got := state.events[len(state.events)-len(wantTail):]; !reflect.DeepEqual(got, wantTail) {
 		t.Fatalf("event tail = %q, want %q", got, wantTail)
@@ -187,11 +187,11 @@ func TestQuestExitCountdown4E8E60ExactStateRatioAndLiveSuccessor(t *testing.T) {
 		t.Fatalf("result = %d, want %d", got, state.sendResult)
 	}
 	want := []string{
-		"balance:QuestExitTimerStart", "round:41200000", "timer-active", "first",
+		"balance:QuestExitTimerStart", "convert:41200000", "timer-active", "first",
 		"update:a", "player:a", "state:a", "exit:a", "next:a",
 		"update:c", "player:c", "state:c", "exit:c", "next:c",
 		"update:d", "player:d", "state:d", "next:d",
-		"round:40a00000", "start:5:objcoll.c:ExitCountdown", "send:255",
+		"convert:40a00000", "start:5:objcoll.c:ExitCountdown", "send:255",
 	}
 	if !reflect.DeepEqual(state.events, want) {
 		t.Fatalf("events = %q, want %q", state.events, want)
@@ -204,7 +204,7 @@ func TestQuestExitCountdown4E8E60ZeroReadyReturnsLiveCountdownResult(t *testing.
 	if got := questExitCountdown4E8E60(state.hooks()); got != -7 {
 		t.Fatalf("result = %d, want -7", got)
 	}
-	wantTail := []string{"round:00000000", "countdown"}
+	wantTail := []string{"convert:00000000", "countdown"}
 	if got := state.events[len(state.events)-len(wantTail):]; !reflect.DeepEqual(got, wantTail) {
 		t.Fatalf("event tail = %q, want %q", got, wantTail)
 	}
@@ -217,30 +217,24 @@ func TestQuestExitCountdown4E8E60ZeroReadyStartsFullTimerWhenIdle(t *testing.T) 
 		t.Fatalf("result = %d, want 27", got)
 	}
 	wantTail := []string{
-		"round:00000000", "countdown", "start:9:objcoll.c:ExitCountdown", "send:255",
+		"convert:00000000", "countdown", "start:9:objcoll.c:ExitCountdown", "send:255",
 	}
 	if got := state.events[len(state.events)-len(wantTail):]; !reflect.DeepEqual(got, wantTail) {
 		t.Fatalf("event tail = %q, want %q", got, wantTail)
 	}
 }
 
-func TestQuestExitCountdown4E8E60RoundMatchesX87FISTP(t *testing.T) {
-	tests := []struct {
-		value float32
-		want  int32
-	}{
-		{0.5, 0}, {1.5, 2}, {2.5, 2}, {-1.5, -2}, {-2.5, -2},
-		{math.Float32frombits(0x4effffff), 2147483520},
-		{math.Float32frombits(0x4f000000), math.MinInt32},
-		{math.Float32frombits(0xcf000000), math.MinInt32},
-		{float32(math.Inf(1)), math.MinInt32},
-		{float32(math.Inf(-1)), math.MinInt32},
-		{float32(math.NaN()), math.MinInt32},
+func TestQuestExitCountdown4E8E60TruncatesProportionalDeduction(t *testing.T) {
+	ready := questExitTestUnit4E8E60("ready", 1, true)
+	ready.next = questExitTestUnit4E8E60("waiting-1", 1, false)
+	ready.next.next = questExitTestUnit4E8E60("waiting-2", 1, false)
+	state := &questExitTestState4E8E60{balance: 720, first: ready, sendResult: 31}
+	if got := questExitCountdown4E8E60(state.hooks()); got != 31 {
+		t.Fatalf("result = %d, want 31", got)
 	}
-	for _, tc := range tests {
-		if got := questExitRound4E8E60(tc.value); got != tc.want {
-			t.Errorf("round(%08x) = %d, want %d", math.Float32bits(tc.value), got, tc.want)
-		}
+	wantTail := []string{"convert:436fffff", "start:481:objcoll.c:ExitCountdown", "send:255"}
+	if got := state.events[len(state.events)-len(wantTail):]; !reflect.DeepEqual(got, wantTail) {
+		t.Fatalf("event tail = %q, want %q", got, wantTail)
 	}
 }
 
@@ -252,7 +246,7 @@ func TestQuestExitCountdown4E8E60InvalidBalanceKeepsWrappingBranch(t *testing.T)
 	if got := questExitCountdown4E8E60(state.hooks()); got != math.MaxInt32 {
 		t.Fatalf("result = %d, want %d", got, int32(math.MaxInt32))
 	}
-	wantTail := []string{"round:cf000000", "countdown"}
+	wantTail := []string{"convert:cf000000", "countdown"}
 	if got := state.events[len(state.events)-len(wantTail):]; !reflect.DeepEqual(got, wantTail) {
 		t.Fatalf("event tail = %q, want %q", got, wantTail)
 	}

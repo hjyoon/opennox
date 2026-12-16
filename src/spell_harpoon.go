@@ -1,10 +1,13 @@
 package opennox
 
 import (
+	"math"
+
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -126,11 +129,12 @@ func (a *abilityHarpoon) Update(bolt *server.Object) {
 		return
 	}
 
-	if a.maxTetherDistance == 0 {
-		a.maxTetherDistance = float32(a.s.Balance.Float("MaxHarpoonDistance"))
-		a.minTetherDistance = float32(a.s.Balance.Float("MinHarpoonDistance"))
-		a.maxFlightDistance = float32(a.s.Balance.Float("MaxHarpoonFlightDistance"))
-		a.maxExistenceFrames = float32(a.s.Balance.Float("MaxHarpoonExistence"))
+	// The 0054F3AF status test reloads on an equal or unordered comparison.
+	if a.maxTetherDistance == 0 || math.IsNaN(float64(a.maxTetherDistance)) {
+		a.maxTetherDistance = a.s.Balance.Float32("MaxHarpoonDistance")
+		a.minTetherDistance = a.s.Balance.Float32("MinHarpoonDistance")
+		a.maxFlightDistance = a.s.Balance.Float32("MaxHarpoonFlightDistance")
+		a.maxExistenceFrames = a.s.Balance.Float32("MaxHarpoonExistence")
 	}
 	owner := bolt.Owner()
 	if owner.Flags().HasAny(object.FlagDestroyed | object.FlagDead) {
@@ -157,27 +161,30 @@ func (a *abilityHarpoon) Update(bolt *server.Object) {
 			bolt.HorizontalVelocity = towardTarget.Normalize().Mul(bolt.MovementSpeed)
 		}
 	}
-	distance := distanceBetweenObjects_4E6C00(bolt, owner)
+	// 0054F51A and 0054F715 compare the x87 collision distance directly.
+	distance := server.ObjectDistance4E6C00(bolt, owner)
 	if target := update.HarpoonTarget; target != nil {
-		if distance > a.maxTetherDistance {
+		if distance > float64(a.maxTetherDistance) {
 			a.breakForOwner(owner, true)
 			return
 		}
-		if distance < a.minTetherDistance {
+		// C0 at 0054F548 is also set for an unordered comparison.
+		if !(distance >= float64(a.minTetherDistance)) {
 			a.breakForOwner(owner, false)
 			return
 		}
 
-		if elapsedFrames := a.s.Frame() - update.HarpoonFirstReportFrame; float32(elapsedFrames) > a.maxExistenceFrames {
+		if elapsedFrames := a.s.Frame() - update.HarpoonFirstReportFrame; float64(elapsedFrames) > float64(a.maxExistenceFrames) {
 			a.breakForOwner(owner, true)
 			return
 		}
 		targetPosition := target.Pos()
 		if a.s.Frame()-update.HarpoonLastMotionCheckFrame > 30 {
 			update.HarpoonLastMotionCheckFrame = a.s.Frame()
-			dx := update.HarpoonSampledTargetX - targetPosition.X
-			dy := update.HarpoonSampledTargetY - targetPosition.Y
-			if dx*dx+dy*dy < 1.0 {
+			dx := legacycrt.Add53TowardZero(float64(update.HarpoonSampledTargetX), -float64(targetPosition.X))
+			dy := legacycrt.Add53TowardZero(float64(update.HarpoonSampledTargetY), -float64(targetPosition.Y))
+			movementSquared := legacycrt.Add53TowardZero(legacycrt.Mul53TowardZero(dx, dx), legacycrt.Mul53TowardZero(dy, dy))
+			if !(movementSquared >= 1) {
 				a.breakForOwner(owner, true)
 				return
 			}
@@ -199,7 +206,7 @@ func (a *abilityHarpoon) Update(bolt *server.Object) {
 		bolt.MovementForce = types.Pointf{}
 		bolt.FacingDirection = target.FacingDirection
 		a.s.reindexObjectAfterMovement_517970(bolt)
-	} else if distance > a.maxFlightDistance {
+	} else if distance > float64(a.maxFlightDistance) {
 		a.breakForOwner(owner, true)
 		return
 	}

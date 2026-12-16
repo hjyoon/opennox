@@ -1377,11 +1377,6 @@ func (s *Server) clearPlayerMapReadyStatus_417160() {
 	}
 }
 
-// GAME.EXE VA 0x4E6C00, PE32 file offset 0x0E6C00.
-func distanceBetweenObjects_4E6C00(first, second server.Obj) float32 {
-	return legacy.ObjectDistance_4E6C00(server.ToObject(first), server.ToObject(second))
-}
-
 // GAME.EXE VA 0x5B8198, PE32 file offset 0x1B8198.
 var wallDamageEnabled_5B8198 = true
 

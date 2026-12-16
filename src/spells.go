@@ -260,7 +260,7 @@ func (s *Server) SpellAccept4FD400(
 			},
 			Instant:    s.spellAcceptInstant4FD400,
 			Duration:   s.spellAcceptDuration4FD400,
-			PlasmaTime: func() float64 { return s.Balance.Float("PlasmaSearchTime") },
+			PlasmaTime: func() float64 { return float64(s.Balance.Float32("PlasmaSearchTime")) },
 		},
 	)
 }

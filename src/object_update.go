@@ -347,8 +347,8 @@ func updatePixie_53CD20(pixie *server.Object) {
 	gameServer := noxServer
 	update := pixie.UpdateDataPixie()
 	if memmap.Uint32(0x5D4594, pixieReturnTimeoutFramesOffset_833F0C) == 0 {
-		returnTimeoutSeconds := s.Balance.Float("PixieReturnTimeout")
-		*memmap.PtrUint32(0x5D4594, pixieReturnTimeoutFramesOffset_833F0C) = s.SecToFramesF(returnTimeoutSeconds)
+		returnTimeoutSeconds := s.Balance.Int32("PixieReturnTimeout")
+		*memmap.PtrUint32(0x5D4594, pixieReturnTimeoutFramesOffset_833F0C) = s.SecToFrames(int(returnTimeoutSeconds))
 	}
 
 	if expirationFrame := update.ExpirationFrame; expirationFrame != 0 && s.Frame() > expirationFrame {

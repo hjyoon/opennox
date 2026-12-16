@@ -5,6 +5,7 @@ import (
 	"math"
 
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const (
@@ -13,38 +14,33 @@ const (
 	questStatsMaxScore4D6540   = uint32(999999999)
 )
 
-// questStatsFloatToInt4D66E0 models nox_float2int's x87 FISTP conversion.
-// The original runtime uses round-to-nearest-even and returns the x87 integer
-// indefinite value for NaN and values outside the signed 32-bit range.
-func questStatsFloatToInt4D66E0(value float32) int32 {
-	v := float64(value)
-	if math.IsNaN(v) || v >= 1<<31 || v < -(1<<31) {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(v))
+func scaledQuestScore4D66E0(score float64, scale float32) uint32 {
+	product := legacycrt.Mul53TowardZero(score, float64(scale))
+	return uint32(X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(product)))
 }
 
-// QuestScore4D66E0 preserves GAME.EXE 004D66E0's binary32 spills while
-// reading the original eight-byte score exponent as a Go float64. This avoids
-// interpreting the Win32 data blob as a 16-byte Darwin/arm64 long double.
+// QuestScore4D66E0 preserves the binary32 spills and weights of GAME.EXE
+// 004D66E0. The stage exponent is the binary64 value from the game image.
 func QuestScore4D66E0(generators, secrets, monsters, stage uint32, exponent float64) uint32 {
-	stageScale := float32(math.Pow(float64(stage), exponent))
-	weighted := float64(generators)*10.0 + float64(secrets)*35.0 + float64(monsters)*0.1
-	score := float32(float64(stageScale) * weighted)
-	return uint32(questStatsFloatToInt4D66E0(score))
+	const monsterWeight = float32(0.1)
+	stageScale := legacycrt.Float32TowardZero(math.Pow(float64(stage), exponent))
+	objectives := float64(generators)*10 + float64(secrets)*35
+	kills := legacycrt.Mul53TowardZero(float64(monsters), float64(monsterWeight))
+	return scaledQuestScore4D66E0(legacycrt.Add53TowardZero(objectives, kills), stageScale)
 }
 
 // QuestPlayerScore4D6540 computes the Quest scoreboard value without routing
 // Object, PlayerUpdateData, or Player pointers through the retained 32-bit C
 // ABI. Unsigned accumulation and binary32 scaling match GAME.EXE 004D6540.
 func (s *Server) QuestPlayerScore4D6540(ind ntype.PlayerInd, exponent float64) uint32 {
+	playersInQuest := s.questPlayerCount4E3CE0()
 	target := s.Players.ByInd(ind)
 	if target == nil || target.QuestParticipation == 0 {
 		return 0
 	}
 
 	var result uint32
-	if s.questPlayerCount4E3CE0() == 1 {
+	if playersInQuest == 1 {
 		result = QuestScore4D66E0(
 			target.questGeneratorsDestroyed,
 			target.questSecretsFound,
@@ -61,6 +57,9 @@ func (s *Server) QuestPlayerScore4D6540(ind ntype.PlayerInd, exponent float64) u
 		)
 		for unit := s.Players.FirstUnit(); unit != nil; unit = s.questNextPlayerUnit4DA7F0(unit) {
 			player := (*PlayerUpdateData)(unit.UpdateData).Player
+			if target.QuestParticipation == 0 {
+				continue
+			}
 			base := QuestScore4D66E0(player.questGeneratorsDestroyed, player.questSecretsFound, 0, player.questScoreStage, exponent)
 			if base > maxBase {
 				maxBase = base
@@ -72,7 +71,7 @@ func (s *Server) QuestPlayerScore4D6540(ind ntype.PlayerInd, exponent float64) u
 		teamScore := QuestScore4D66E0(totalGenerators, totalSecrets, 0, stage, exponent)
 		scale := float32(1)
 		if maxBase > 0 {
-			scale = float32(float64(teamScore) / float64(maxBase))
+			scale = legacycrt.Float32TowardZero(legacycrt.Div53TowardZero(float64(teamScore), float64(maxBase)))
 		}
 		playerScore := QuestScore4D66E0(
 			target.questGeneratorsDestroyed,
@@ -81,7 +80,7 @@ func (s *Server) QuestPlayerScore4D6540(ind ntype.PlayerInd, exponent float64) u
 			target.questScoreStage,
 			exponent,
 		)
-		result = uint32(questStatsFloatToInt4D66E0(float32(float64(playerScore) * float64(scale))))
+		result = scaledQuestScore4D66E0(float64(playerScore), scale)
 	}
 	if result > questStatsMaxScore4D6540 {
 		return questStatsMaxScore4D6540

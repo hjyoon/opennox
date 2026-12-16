@@ -50,7 +50,7 @@ func newQuestStatsServer4D6540(fixtures []questStatsPlayerFixture4D6540) (*Serve
 	return s, updates, units
 }
 
-func TestQuestScore4D66E0PreservesBinary32Rounding(t *testing.T) {
+func TestQuestScore4D66E0PreservesGameplaySpills(t *testing.T) {
 	tests := []struct {
 		name                                 string
 		generators, secrets, monsters, stage uint32
@@ -58,8 +58,9 @@ func TestQuestScore4D66E0PreservesBinary32Rounding(t *testing.T) {
 		want                                 uint32
 	}{
 		{name: "weighted score", generators: 2, secrets: 3, monsters: 4, stage: 5, exponent: 1, want: 627},
-		{name: "half rounds to even zero", monsters: 5, stage: 1, exponent: 1, want: 0},
-		{name: "one and half rounds to even two", monsters: 15, stage: 1, exponent: 1, want: 2},
+		{name: "stock stage exponent", generators: 1, secrets: 2, monsters: 15, stage: 5, exponent: 1.899999976158142, want: 1734},
+		{name: "half truncates to zero", monsters: 5, stage: 1, exponent: 1, want: 0},
+		{name: "one and a half truncates to one", monsters: 15, stage: 1, exponent: 1, want: 1},
 		{name: "x87 indefinite on overflow", generators: math.MaxUint32, stage: math.MaxUint32, exponent: 2, want: 0x80000000},
 	}
 	for _, tc := range tests {
@@ -76,19 +77,19 @@ func TestQuestPlayerScore4D6540SingleAndMultiplayer(t *testing.T) {
 	single, singleUpdates, singleUnits := newQuestStatsServer4D6540([]questStatsPlayerFixture4D6540{
 		{generators: 2, secrets: 1, monsters: 3, stage: 2, state: 1, netCode: 0x12345},
 	})
-	if got := single.QuestPlayerScore4D6540(0, 1); got != 111 {
-		t.Fatalf("single-player score = %d, want 111", got)
+	if got := single.QuestPlayerScore4D6540(0, 1); got != 110 {
+		t.Fatalf("single-player score = %d, want 110", got)
 	}
 
 	multi, multiUpdates, multiUnits := newQuestStatsServer4D6540([]questStatsPlayerFixture4D6540{
 		{generators: 2, secrets: 1, monsters: 3, stage: 2, state: 1, netCode: 0x12345},
 		{generators: 1, secrets: 2, monsters: 4, stage: 3, state: 1, netCode: 0xabcd},
 	})
-	if got := multi.QuestPlayerScore4D6540(0, 1); got != 187 {
-		t.Fatalf("multiplayer score 0 = %d, want 187", got)
+	if got := multi.QuestPlayerScore4D6540(0, 1); got != 185 {
+		t.Fatalf("multiplayer score 0 = %d, want 185", got)
 	}
-	if got := multi.QuestPlayerScore4D6540(1, 1); got != 407 {
-		t.Fatalf("multiplayer score 1 = %d, want 407", got)
+	if got := multi.QuestPlayerScore4D6540(1, 1); got != 406 {
+		t.Fatalf("multiplayer score 1 = %d, want 406", got)
 	}
 	if got := multi.QuestPlayerScore4D6540(ntype.PlayerInd(7), 1); got != 0 {
 		t.Fatalf("missing-player score = %d, want 0", got)
@@ -132,8 +133,8 @@ func TestSendQuestStats4D6770PreservesPointersAndPacket(t *testing.T) {
 		netCode, generators, secrets, bonus, monsters uint16
 		score                                         uint32
 	}{
-		{0x2345, 2, 1, 0x4567, 3, 187},
-		{0xabcd, 1, 2, 0x89ab, 4, 407},
+		{0x2345, 2, 1, 0x4567, 3, 185},
+		{0xabcd, 1, 2, 0x89ab, 4, 406},
 	}
 	for i, entry := range entries {
 		off := 6 + i*14

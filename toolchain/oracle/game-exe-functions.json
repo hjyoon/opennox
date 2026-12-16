@@ -11445,6 +11445,20 @@
       "purpose": "the exact six NOP bytes separating Quest death-stat recording from the next counter helper at 004D6170"
     },
     {
+      "name": "questPlayerScore_4D6540",
+      "address": "0x004D6540",
+      "size": 402,
+      "sha256": "34bf7244bb5a52f364fa57d145a7a3d15374d81e2ac338d9b141febd5f44e810",
+      "purpose": "count the active Quest participants before resolving the target, accumulate team scores, apply the gameplay x87 normalization, and enforce the unsigned scoreboard ceiling"
+    },
+    {
+      "name": "questScore_4D66E0",
+      "address": "0x004D66E0",
+      "size": 135,
+      "sha256": "56f78ac05ca923c9020726bbe005e37ee8ff38f31a5019ced3fa065c95a210ad",
+      "purpose": "apply the stock binary64 stage exponent and binary32 score weights before the gameplay x87 result spill and signed conversion"
+    },
+    {
       "name": "sub_4D6A20",
       "address": "0x004D6A20",
       "size": 49,
@@ -36785,6 +36799,13 @@
       "size": 4,
       "sha256": "9c8c066b02e439e79e2df3726823d47beacb5caeb2f22e976f957a6a30b33073",
       "purpose": "Binary32 35 used at 00539709 and 0053971D to offset the WarHammer impact. PE32 file offset 0x183BB4."
+    },
+    {
+      "name": "questScoreStageExponent_583BB8",
+      "address": "0x00583BB8",
+      "size": 8,
+      "sha256": "c57b1a3fb3e18dbb0d2d5bd29e95e7d713ed8b3c50843fafa89dc2bce7683cda",
+      "purpose": "the original binary64 Quest stage exponent 1.899999976158142 used by 004D66E0"
     },
     {
       "name": "earthquake_camera_attenuation_and_radius",

@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -131,30 +132,37 @@ type rainOrbMoveHooks4B7310 struct {
 	delete    func(*client.Drawable)
 	direction func(types.Pointf) byte
 	sinCos    func(byte) (float32, float32)
-	round     func(float32) int32
+}
+
+func rainOrbDestinationCoordinate4B7310(origin uint32, direction float32) uint16 {
+	offset := float64(direction) * 150
+	position := legacycrt.Add53TowardZero(float64(int32(origin)), offset)
+	return uint16(legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(position)))
 }
 
 func finishRainOrb4B7310(source *client.Drawable, whiteRainOrbType int, hooks rainOrbMoveHooks4B7310) int {
 	effect := source.UnionRainOrb()
+	sourcePosition := source.WorldPosition
+	deltaX := int32(sourcePosition.X) - int32(effect.OriginX)
+	deltaY := int32(sourcePosition.Y) - int32(effect.OriginY)
 	vector := types.Ptf(
-		float32(source.WorldPosition.X-int(int32(effect.OriginX))),
-		float32(source.WorldPosition.Y-int(int32(effect.OriginY))),
+		legacycrt.Float32TowardZero(float64(deltaX)),
+		legacycrt.Float32TowardZero(float64(deltaY)),
 	)
 	direction := hooks.direction(vector)
 	cosine, sine := hooks.sinCos(direction)
-	destination := image.Pt(
-		int(hooks.round(cosine*150+float32(int32(effect.OriginX)))),
-		int(hooks.round(sine*150+float32(int32(effect.OriginY)))),
-	)
+	destinationX := rainOrbDestinationCoordinate4B7310(effect.OriginX, cosine)
+	destinationY := rainOrbDestinationCoordinate4B7310(effect.OriginY, sine)
 	moveType := "BlueMoveOrb"
 	if int(source.TypeIDVal) == whiteRainOrbType {
 		moveType = "WhiteMoveOrb"
 	}
+	typeID := hooks.typeID(moveType)
 	travelSpeed := byte(hooks.random(6, 8))
-	move := hooks.spawn(hooks.typeID(moveType), image.Pt(int(uint16(source.WorldPosition.X)), int(uint16(source.WorldPosition.Y+20))))
+	move := hooks.spawn(typeID, image.Pt(int(uint16(sourcePosition.X)), int(uint16(sourcePosition.Y+20))))
 	if move != nil {
 		moveEffect := move.UnionGlowOrb()
-		moveEffect.DestinationXY = uint32(uint16(destination.X)) | uint32(uint16(destination.Y))<<16
+		moveEffect.DestinationXY = uint32(destinationX) | uint32(destinationY)<<16
 		moveEffect.TravelSpeedWord = moveEffect.TravelSpeedWord&0x00ffffff | uint32(travelSpeed)<<24
 		moveEffect.RadiusAndFade = moveEffect.RadiusAndFade&0xff000000 |
 			uint32(byte(hooks.random(3, 10))) | 1<<8 | 1<<16
@@ -185,7 +193,6 @@ func (c *Client) rainOrbMoveHooks4B7310() rainOrbMoveHooks4B7310 {
 			return byte(server.DirFromVec(vector))
 		},
 		sinCos: server.SinCosDir,
-		round:  manaBombCancelFloatToInt48EA70,
 	}
 }
 

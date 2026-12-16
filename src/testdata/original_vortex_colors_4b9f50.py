@@ -104,6 +104,12 @@ def invalid(_cpu, access, address, length, value, _):
     faults.append(dict(case=case, address=address, size=length, instruction=cpu.reg_read(UC_X86_REG_EIP)))
     return False
 
+cpu.reg_write(UC_X86_REG_FPCW, 0x027f)
+cpu.reg_write(UC_X86_REG_ESP, STACK)
+cpu.emu_start(0x43e2c1, 0x43e2d3, count=5000)
+assert cpu.reg_read(UC_X86_REG_EIP) == 0x43e2d3
+game_fpu_control = cpu.reg_read(UC_X86_REG_FPCW)
+assert game_fpu_control == 0x0e3f
 cpu.hook_add(UC_HOOK_CODE, hook)
 cpu.hook_add(UC_HOOK_MEM_INVALID, invalid)
 cases = []
@@ -115,7 +121,8 @@ for name, values in (
     ("outside", dict(x=300)),
     ("left-boundary", dict(x=88)),
     ("top-boundary", dict(y=208)),
-    ("expiry", dict(z=399, y=663)),
+    ("final-visible-height", dict(z=399, y=663)),
+    ("expiry", dict(z=400, y=664)),
     ("negative-z-wrap", dict(z=65535)),
     ("signed-z-wrap", dict(z=32767, y=33031)),
 ):
@@ -140,13 +147,13 @@ for case, inp in enumerate(cases):
     before_dr = bytes(cpu.mem_read(DR - 16, 544))
     before_vp = bytes(cpu.mem_read(VP - 16, 80))
     events, points, color = [], [], 0x7fff7fff
-    cpu.reg_write(UC_X86_REG_FPCW, 0x037f)
+    cpu.reg_write(UC_X86_REG_FPCW, game_fpu_control)
     cpu.mem_write(STACK, struct.pack("<III", STOP, VP, DR))
     cpu.reg_write(UC_X86_REG_ESP, STACK)
     cpu.emu_start(0x4b9f50, STOP, count=5000)
     returned = cpu.reg_read(UC_X86_REG_EAX)
     assert cpu.reg_read(UC_X86_REG_EIP) == STOP and cpu.reg_read(UC_X86_REG_ESP) == STACK + 4
-    assert returned in (0, 1) and not points and cpu.reg_read(UC_X86_REG_FPCW) == 0x037f
+    assert returned in (0, 1) and not points and cpu.reg_read(UC_X86_REG_FPCW) == game_fpu_control
     after_dr = bytes(cpu.mem_read(DR - 16, 544))
     mutable = {16 + off for off in (104, 105, 448, 450)}
     assert all(a == b for i, (a, b) in enumerate(zip(before_dr, after_dr)) if i not in mutable)
@@ -160,6 +167,6 @@ assert not faults and entries["0x4b9f50"] == len(rows)
 print(json.dumps(dict(original_sha256=hashlib.sha256(pe).hexdigest(),
     functions={hex(at): dict(bytes=n, sha256=hashlib.sha256(sealed[at]).hexdigest()) for at, n in ranges.items()},
     direction_table_sha256=hashlib.sha256(table).hexdigest(), float_constants_hex=float_constants.hex(),
-    viewport=[7, 11, 135, 139, 100, 200], fpu_control=0x037f, rows=rows,
+    viewport=[7, 11, 135, 139, 100, 200], fpu_control=game_fpu_control, rows=rows,
     unhooked_entries=dict(entries), declared_services=dict(services), memory_faults=faults,
-    executable_bytes_unchanged=True, scope="unchanged Vortex/projection/nearest-even conversion with declared RGB5551 and draw/delete services; not original Windows raster/full world"), separators=(",", ":")))
+    executable_bytes_unchanged=True, scope="unchanged Vortex, projection and game startup conversion with declared RGB5551 and draw/delete services"), separators=(",", ":")))

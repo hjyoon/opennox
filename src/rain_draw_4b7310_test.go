@@ -4,7 +4,6 @@ package opennox
 
 import (
 	"image"
-	"math"
 	"testing"
 	"unsafe"
 
@@ -241,13 +240,12 @@ func TestFinishRainOrb4B7310HighAddress(t *testing.T) {
 			}
 			return 0.25, -0.5
 		},
-		round: func(value float32) int32 { return int32(math.RoundToEven(float64(value))) },
 	}
 	if got := finishRainOrb4B7310(source, 77, hooks); got != 0 {
 		t.Fatalf("result = %d, want 0", got)
 	}
 	effect := move.UnionGlowOrb()
-	if effect.DestinationXY != uint32(138)|uint32(125)<<16 || effect.TravelSpeedWord != 0x07aabbcc ||
+	if effect.DestinationXY != uint32(137)|uint32(125)<<16 || effect.TravelSpeedWord != 0x07aabbcc ||
 		effect.RadiusAndFade != 0xdd010109 || randomCalls != 2 || activated != 1 || deleted != 1 {
 		t.Fatalf("move orb not initialized: effect=%+v random=%d activated=%d deleted=%d", effect, randomCalls, activated, deleted)
 	}
@@ -287,7 +285,6 @@ func TestFinishBlueRainOrbDeletesSourceWhenSpawnFails4B7310(t *testing.T) {
 		},
 		direction: func(types.Pointf) byte { return 0 },
 		sinCos:    func(byte) (float32, float32) { return 1, 0 },
-		round:     manaBombCancelFloatToInt48EA70,
 	}
 	finishRainOrb4B7310(source, 77, hooks)
 	if deleted != 1 {

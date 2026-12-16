@@ -10,6 +10,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
@@ -196,8 +197,10 @@ type vortexDrawState4B9F50 struct {
 var vortexGray4B9F50 = nox_color_rgb_4344A0(170, 170, 170)
 
 func vortexRadiusForZ4B9F50(z int16) int {
-	scaled := float32(float64(z) * 0.0024999999 * 50.0)
-	return 50 - int(manaBombCancelFloatToInt48EA70(scaled))
+	const heightScale4BA1DD = float32(0.0025)
+	// Both products are exact at binary64 precision for a signed WORD height.
+	scaled := float64(z) * float64(heightScale4BA1DD) * 50
+	return 50 - int(legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(scaled)))
 }
 
 func vortexDrawStateFor4B9F50(dr *client.Drawable, vp *noxrender.Viewport) vortexDrawState4B9F50 {

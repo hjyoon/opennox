@@ -152,17 +152,23 @@ func TestVortexDrawStateFor4B9F50BoundsAndExpiry(t *testing.T) {
 		World:  image.Rect(-1000, -1000, 1000, 1000),
 	}
 	state := vortexDrawStateFor4B9F50(dr, vp)
-	if !state.inside || state.alive || state.nextAngle != 254 || state.nextZ != 400 {
-		t.Fatalf("expiry state = %+v", state)
+	if !state.inside || !state.alive || state.nextAngle != 254 || state.nextZ != 400 || state.nextRadius != 1 {
+		t.Fatalf("vortex state at height 400 = %+v", state)
 	}
 	applyVortexDrawState4B9F50(dr, state)
-	if effect.OrbitParameters != 254|uint32(byte(0xfe))<<8|50<<16|1<<24 || dr.Elevation != 400 {
+	state = vortexDrawStateFor4B9F50(dr, vp)
+	if !state.inside || state.alive || state.nextZ != 401 {
+		t.Fatalf("vortex expiry state at height 401 = %+v", state)
+	}
+	applyVortexDrawState4B9F50(dr, state)
+	if effect.OrbitParameters != 252|uint32(byte(0xfe))<<8|1<<16|1<<24 || dr.Elevation != 401 {
 		t.Fatalf("expired apply = motion %#x z %d", effect.OrbitParameters, dr.Elevation)
 	}
 
 	vp.Screen = image.Rect(150, 0, 300, 300)
 	vp.World = image.Rect(0, 0, 150, 300)
 	dr.Elevation = 0
+	effect.OrbitParameters = uint32(byte(0xfe))<<8 | 50<<16 | 1<<24
 	state = vortexDrawStateFor4B9F50(dr, vp)
 	if state.inside {
 		t.Fatalf("boundary point unexpectedly inside: %+v", state)

@@ -49,13 +49,15 @@ func TestVortexOriginalColors4B9F50NativeHeadless(t *testing.T) {
 		t.Fatal(err)
 	}
 	var oracle struct {
-		Original string `json:"original_sha256"`
-		Rows     []vortexOriginalRow4B9F50
+		Original   string `json:"original_sha256"`
+		FPUControl uint16 `json:"fpu_control"`
+		Rows       []vortexOriginalRow4B9F50
 	}
 	if err := json.Unmarshal(b, &oracle); err != nil {
 		t.Fatal(err)
 	}
-	if oracle.Original != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" || len(oracle.Rows) != 1030 {
+	if oracle.Original != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" ||
+		oracle.FPUControl != 0x0e3f || len(oracle.Rows) != 1031 {
 		t.Fatal("wrong frozen original transcript")
 	}
 	for index, row := range oracle.Rows {

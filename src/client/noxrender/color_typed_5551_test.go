@@ -34,15 +34,24 @@ func TestRGB5551AlphaLineKeepsFiveBitArithmetic(t *testing.T) {
 		{name: "blue", src: 0x001f, want: 0x001e},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			pix := noximage.NewImage16(image.Rect(0, 0, 2, 1))
-			d := newRenderData(2, 1)
+			pix := noximage.NewImage16(image.Rect(0, 0, 3, 1))
+			d := newRenderData(3, 1)
 			d.SetAlpha(255)
 			r := NewRender(slog.Default(), nil)
 			r.SetData(d)
 			r.SetPixBuffer(pix)
-			r.DrawLineAlpha(image.Pt(0, 0), image.Pt(1, 0), noxcolor.RGBA5551(tc.src))
-			if pix.Pix[0] != tc.want || pix.Pix[1] != 0 {
-				t.Fatalf("pixels=%04x/%04x: want %04x/0000", pix.Pix[0], pix.Pix[1], tc.want)
+			for _, endX := range []int{0, 1, pix.Rect.Max.X} {
+				clear(pix.Pix)
+				r.DrawLineAlpha(image.Point{}, image.Pt(endX, 0), noxcolor.RGBA5551(tc.src))
+				for x, got := range pix.Pix {
+					var want uint16
+					if x <= endX {
+						want = tc.want
+					}
+					if got != want {
+						t.Fatalf("line ending at x=%d: pixel %d = %04x, want %04x", endX, x, got, want)
+					}
+				}
 			}
 		})
 	}

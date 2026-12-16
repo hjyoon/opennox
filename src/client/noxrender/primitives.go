@@ -294,10 +294,16 @@ func (r *NoxRender) DrawLineAlpha(p1, p2 image.Point, cl color.Color) {
 		dy = -1
 		height = -height
 	}
+	// GAME.EXE 0049EC84 and 0049ED6D draw through the terminal point.
+	// Keep that extra sample within the framebuffer when clipping is off.
+	pixelCount := max(width, height)
+	if p2.In(pix.Rect) {
+		pixelCount++
+	}
 	p := p1
 	if width < height {
 		v := 2*width - height
-		for i := 0; i < height; i++ {
+		for range pixelCount {
 			ind := pix.PixOffset(p.X, p.Y)
 			c := SplitColor16(pix.Pix[ind])
 			pix.Pix[ind] = c.OverAlpha(alpha, bc).Make16()
@@ -311,7 +317,7 @@ func (r *NoxRender) DrawLineAlpha(p1, p2 image.Point, cl color.Color) {
 		}
 	} else {
 		v := 2*height - width
-		for i := 0; i < width; i++ {
+		for range pixelCount {
 			ind := pix.PixOffset(p.X, p.Y)
 			c := SplitColor16(pix.Pix[ind])
 			pix.Pix[ind] = c.OverAlpha(alpha, bc).Make16()

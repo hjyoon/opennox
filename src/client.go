@@ -91,8 +91,8 @@ type Client struct {
 	cursorTooltipOffset_6E0388    image.Point
 	cursorDrawOrigin_6E0390       image.Point
 	drawingCursor_973C5C          bool
-	previousQualityViewX_6E0100   int
-	previousQualityViewY_6E0104   int
+	previousQualityViewX_6E0100   int32 // GAME.EXE 0047666B saves the viewport X as a DWORD.
+	previousQualityViewY_6E0104   int32 // GAME.EXE 00476673 saves the viewport Y as a DWORD.
 	savedHighResFloors_6E008C     int
 	savedHighResFrontWalls_6E0090 int
 	fxSmokeBlastSmokeType         int

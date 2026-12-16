@@ -337,16 +337,22 @@ func (c *Client) drawWorldFloor_475AB3(viewport *noxrender.Viewport, floorReady 
 func (c *Client) applyMotionDrawQuality_4765F0(vp *noxrender.Viewport) {
 	c.savedHighResFloors_6E008C = legacy.Get_nox_client_highResFloors_154952()
 	c.savedHighResFrontWalls_6E0090 = legacy.Get_nox_client_highResFrontWalls_80820()
-	if dr := c.ClientPlayerUnit(); dr != nil && !lockHighResFloors_6F7A54 {
-		animationIndex := dr.AnimationState
-		if (animationIndex == server.PlayerAnimJump || animationIndex == server.PlayerAnimRun || animationIndex == server.PlayerAnimBerserkerCharge) &&
-			(vp.World.Min.X-c.previousQualityViewX_6E0100 >= 4 || vp.World.Min.Y-c.previousQualityViewY_6E0104 >= 4) {
+	player := c.ClientPlayerUnit()
+	if player == nil || lockHighResFloors_6F7A54 {
+		return
+	}
+	viewX, viewY := int32(vp.World.Min.X), int32(vp.World.Min.Y)
+	// GAME.EXE 00476642 and 00476647 compare the signed DWORD deltas.
+	deltaX := viewX - c.previousQualityViewX_6E0100
+	deltaY := viewY - c.previousQualityViewY_6E0104
+	switch player.AnimationState {
+	case server.PlayerAnimJump, server.PlayerAnimRun, server.PlayerAnimBerserkerCharge:
+		if deltaX >= 4 || deltaY >= 4 {
 			legacy.Set_nox_client_highResFloors_154952(0)
 			legacy.Set_nox_client_highResFrontWalls_80820(0)
 		}
-		c.previousQualityViewX_6E0100 = vp.World.Min.X
-		c.previousQualityViewY_6E0104 = vp.World.Min.Y
 	}
+	c.previousQualityViewX_6E0100, c.previousQualityViewY_6E0104 = viewX, viewY
 }
 
 func (c *Client) restoreDrawQuality_476680() {

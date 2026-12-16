@@ -34041,6 +34041,27 @@
       "purpose": "Selects the wall sprite and visible spans, samples flat or gradient lighting, draws with the configured wall mode and updates exploration. Includes the light direction jump table at 004745BC. PE32 file offset 0x073C10."
     },
     {
+      "name": "shadeWallSpanMMX_480700",
+      "address": "0x00480700",
+      "size": 347,
+      "sha256": "b7d4b36d395c6579732156b00f695d8bbbe85c09c1ebc2fdd14c04db8f7d43a7",
+      "purpose": "Uses the high byte of each coefficient WORD to shade RGB555 pixels, including the short final group. PE32 file offset 0x080700."
+    },
+    {
+      "name": "shadeWallSpanScalar_480860",
+      "address": "0x00480860",
+      "size": 228,
+      "sha256": "bbed03219784fd6a56a6cf208193ff1aff995b9f09cce34c2eaeea739d212435",
+      "purpose": "Shades the same RGB555 span with the scalar arithmetic and advances the incoming coefficient words. PE32 file offset 0x080860."
+    },
+    {
+      "name": "drawGradientWallSprite_480EF0",
+      "address": "0x00480EF0",
+      "size": 1300,
+      "sha256": "0e0e8543c256cbbd6d2d9ff59e1342059cdad4b8540fb7f2b4b9bb5091222ae3",
+      "purpose": "Reads a type-3 wall image, clips its compressed rows, applies a horizontal light gradient, and copies every other raster row in low-resolution mode. PE32 file offset 0x080EF0."
+    },
+    {
       "name": "configureWallRGB555Renderer_430CC0",
       "address": "0x00430CC0",
       "size": 126,

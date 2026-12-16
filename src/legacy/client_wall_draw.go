@@ -100,9 +100,12 @@ func DrawWallSprite_473C10(viewport *noxrender.Viewport, wallCell *server.Wall) 
 	render.Data().SetColorMultiplication_4345F0(1)
 	render.SetColorMultAndIntensityRGB(byte(startRGB[0]), byte(startRGB[1]), byte(startRGB[2]))
 	if gradientLighting && !drawTranslucent {
-		sprite := noxrender.ImageHandle(definition.Sprite(int(spriteDirection), variation, int(spriteVariant)))
-		drawGradientWallSprite_480EF0(sprite, spriteScreenX, spriteScreenY, &startRGB, &endRGB,
-			clientDisplayStorageNative.height, bounds.leftX, bounds.rightX, 0)
+		handle := noxrender.ImageHandle(definition.Sprite(int(spriteDirection), variation, int(spriteVariant)))
+		sprite := render.GetBag().AsImage(handle)
+		if sprite.Type()&wallSpriteImageTypeMask == wallSpriteGradientImageType {
+			drawGradientWallSprite_480EF0(sprite.Pixdata(), image.Pt(int(spriteScreenX), int(spriteScreenY)), &startRGB, &endRGB,
+				clientDisplayStorageNative.height, bounds.leftX, bounds.rightX, 0)
+		}
 	} else if setHorizontalSpriteClip_47D380(bounds.leftX, bounds.rightX) {
 		if drawTranslucent {
 			render.Data().SetAlphaEnabled(true)

@@ -129,22 +129,10 @@ func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 // prepareSpriteDrawBounds reads, crops and publishes the bounds shared by
 // GAME.EXE 004C7860 and 004C79F0 before applying the renderer's clip rectangle.
 func (r *NoxRender) prepareSpriteDrawBounds(encoded []byte, position image.Point) (origin, size image.Point, ok bool) {
-	if len(encoded) < imagePixelHeaderSize {
+	origin, size, ok = readSpritePixelBounds(encoded, position)
+	if !ok || size.X <= 0 || size.Y <= 0 || r.spriteBottomCrop_973F50 >= uint32(size.Y) {
 		return image.Point{}, image.Point{}, false
 	}
-	size = image.Pt(
-		int(int32(binary.LittleEndian.Uint32(encoded[0:]))),
-		int(int32(binary.LittleEndian.Uint32(encoded[4:]))),
-	)
-	if size.X <= 0 || size.Y <= 0 || r.spriteBottomCrop_973F50 >= uint32(size.Y) {
-		return image.Point{}, image.Point{}, false
-	}
-
-	// PE32 header +0x08 and +0x0C are signed origin offsets.
-	origin = image.Pt(
-		int(int32(position.X)+int32(binary.LittleEndian.Uint32(encoded[8:]))),
-		int(int32(position.Y)+int32(binary.LittleEndian.Uint32(encoded[12:]))),
-	)
 	if croppedRows := r.spriteBottomCrop_973F50; croppedRows != 0 {
 		size.Y -= int(croppedRows)
 		r.croppedSpriteBottom_973F48 = int(int32(origin.Y) + int32(size.Y))
@@ -152,6 +140,24 @@ func (r *NoxRender) prepareSpriteDrawBounds(encoded []byte, position image.Point
 	if r.OnImageDrawBounds != nil {
 		r.OnImageDrawBounds(origin, size)
 	}
+	return origin, size, true
+}
+
+// readSpritePixelBounds reads the signed origin and dimensions shared by the
+// PE32 raw, compressed, and gradient wall image paths.
+func readSpritePixelBounds(encoded []byte, position image.Point) (origin, size image.Point, ok bool) {
+	if len(encoded) < imagePixelHeaderSize {
+		return image.Point{}, image.Point{}, false
+	}
+	size = image.Pt(
+		int(int32(binary.LittleEndian.Uint32(encoded[0:]))),
+		int(int32(binary.LittleEndian.Uint32(encoded[4:]))),
+	)
+	// PE32 header +0x08 and +0x0C are signed origin offsets.
+	origin = image.Pt(
+		int(int32(position.X)+int32(binary.LittleEndian.Uint32(encoded[8:]))),
+		int(int32(position.Y)+int32(binary.LittleEndian.Uint32(encoded[12:]))),
+	)
 	return origin, size, true
 }
 

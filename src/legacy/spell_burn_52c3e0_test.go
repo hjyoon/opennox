@@ -78,23 +78,19 @@ func TestBurnCastNativeMissingFlameAndSharedGlyphCache52C3E0(t *testing.T) {
 				arg, freeArg := alloc.NewHigh(server.SpellAcceptArg{})
 				t.Cleanup(freeArg)
 				*arg = server.SpellAcceptArg{Obj: owner, Pos: types.Ptf(330, 300)}
-				glyphCache := GlyphSpellTypeCache_833B34()
-				retiredGlyph := memmap.PtrUint32(0x5D4594, 2487712)
+				glyphCache := memmap.PtrUint32(0x5D4594, 2487712)
 				flameCache := memmap.PtrUint32(0x5D4594, 2487732)
-				if glyphCache == retiredGlyph {
-					t.Fatal("C-owned Glyph cache incorrectly aliases the retired PE32 blob")
-				}
-				previousGlyph, previousRetired, previousFlame, previousServer := *glyphCache, *retiredGlyph, *flameCache, GetServer
+				previousGlyph, previousFlame, previousServer := *glyphCache, *flameCache, GetServer
 				t.Cleanup(func() {
-					*glyphCache, *retiredGlyph, *flameCache, GetServer = previousGlyph, previousRetired, previousFlame, previousServer
+					*glyphCache, *flameCache, GetServer = previousGlyph, previousFlame, previousServer
 				})
-				*glyphCache, *retiredGlyph, *flameCache = 321, 123, 0xffffffff
+				*glyphCache, *flameCache = 321, 0xffffffff
 				GetServer = func() Server { return &burnCastLegacyServer52C3E0{srv: srv} }
 				beforeOwner, beforeCaster, beforeUpdate, beforeArg := *owner, *caster, *update, *arg
 				if got := CastBurn_52C3E0(spell.SPELL_BURN, nil, owner, caster, arg, level); got != 1 ||
-					*glyphCache != 321 || *retiredGlyph != 123 || *flameCache != 0xffffffff ||
+					*glyphCache != 321 || *flameCache != 0xffffffff ||
 					*owner != beforeOwner || *caster != beforeCaster || *update != beforeUpdate || *arg != beforeArg {
-					t.Fatalf("native missing-flame result/glyph/blob/flame=%d/%08x/%08x/%08x", got, *glyphCache, *retiredGlyph, *flameCache)
+					t.Fatalf("native missing-flame result/glyph/flame=%d/%08x/%08x", got, *glyphCache, *flameCache)
 				}
 			})
 		}

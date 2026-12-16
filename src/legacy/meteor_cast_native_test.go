@@ -311,16 +311,12 @@ func TestMeteorCastNativePublicPointers(t *testing.T) {
 // helpers. No cast result, trace result or owned-list outcome is supplied.
 func TestMeteorCastNativeDefaultBindings(t *testing.T) {
 	showerCache := memmap.PtrUint32(0x5D4594, 2487800)
-	meteorCache := MeteorTypeCache_833B90()
-	retiredCache := retiredMeteorTypeCache52D9D0()
-	if meteorCache == retiredCache {
-		t.Fatal("Meteor cache aliases retired PE32 storage")
-	}
-	oldShower, oldMeteor, oldRetired := *showerCache, *meteorCache, *retiredCache
+	meteorCache := memmap.PtrUint32(0x5D4594, 2487804)
+	oldShower, oldMeteor := *showerCache, *meteorCache
 	oldServer, oldFlags := GetServer, noxflags.GetGame()
 	oldShowerCast, oldMeteorCast := meteorShowerCastCall52D8A0, meteorCastCall52D9D0
 	t.Cleanup(func() {
-		*showerCache, *meteorCache, *retiredCache = oldShower, oldMeteor, oldRetired
+		*showerCache, *meteorCache = oldShower, oldMeteor
 		GetServer = oldServer
 		meteorShowerCastCall52D8A0, meteorCastCall52D9D0 = oldShowerCast, oldMeteorCast
 		noxflags.ResetGame()
@@ -348,7 +344,7 @@ func TestMeteorCastNativeDefaultBindings(t *testing.T) {
 			for match := 0; match < 3; match++ {
 				t.Run(fmt.Sprintf("route%d/place%d/owned%d", route, placement, match), func(t *testing.T) {
 					initial()
-					*showerCache, *meteorCache, *retiredCache = 0xfedc0123, 321, 0xabcdef01
+					*showerCache, *meteorCache = 0xfedc0123, 321
 					a.objects[0].OwnedFirst = a.objects[3]
 					for i := 3; i < 6; i++ {
 						a.objects[i].TypeInd = uint16(91 + i)
@@ -359,7 +355,7 @@ func TestMeteorCastNativeDefaultBindings(t *testing.T) {
 					a.objects[3+match].TypeInd = 321
 					before := bytes.Clone(a.raw)
 					// An owned match precedes all caster/argument reads.
-					if got := meteorCastActualCall(route, 1, 52, nil, a.objects[0], nil, nil, math.MinInt32); got != 0 || !bytes.Equal(a.raw, before) || *meteorCache != 321 || *showerCache != 0xfedc0123 || *retiredCache != 0xabcdef01 {
+					if got := meteorCastActualCall(route, 1, 52, nil, a.objects[0], nil, nil, math.MinInt32); got != 0 || !bytes.Equal(a.raw, before) || *meteorCache != 321 || *showerCache != 0xfedc0123 {
 						t.Fatalf("default owned match result=%d or state changed", got)
 					}
 				})
@@ -371,13 +367,13 @@ func TestMeteorCastNativeDefaultBindings(t *testing.T) {
 							initial()
 							noxflags.ResetGame()
 							noxflags.SetGame(flag)
-							*showerCache, *meteorCache, *retiredCache = kind, kind, 0xabcdef01
+							*showerCache, *meteorCache = kind, kind
 							a.objects[2].WorldPosition = types.Ptf(-100, -200)
 							a.arguments[0].Pos = types.Ptf(30, 40)
 							before := bytes.Clone(a.raw)
 							// Ordinary MapTraceRay rejects an out-of-grid origin.
 							got := meteorCastActualCall(route, root, 52, a.objects[5], a.objects[0], a.objects[2], a.arguments[0], math.MaxInt32)
-							if got != 0 || !bytes.Equal(a.raw, before) || *meteorCache != kind || *showerCache != kind || *retiredCache != 0xabcdef01 || noxflags.GetGame() != flag {
+							if got != 0 || !bytes.Equal(a.raw, before) || *meteorCache != kind || *showerCache != kind || noxflags.GetGame() != flag {
 								t.Fatalf("default blocked cast result=%d or state changed", got)
 							}
 						})

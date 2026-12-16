@@ -20,12 +20,7 @@ type meteorCastLegacyServer52D9D0 struct {
 
 func (s *meteorCastLegacyServer52D9D0) S() *server.Server { return s.srv }
 
-func retiredMeteorTypeCache52D9D0() *uint32 {
-	// These tests compare the retired blob bytes with the live native cache.
-	return (*uint32)(unsafe.Pointer(&memmap.BlobByAddr(0x5D4594).Data[2487804]))
-}
-
-func TestMeteorCastNativeServiceUsesCSharedCache52D9D0(t *testing.T) {
+func TestMeteorCastNativeServiceUsesPE32Cache52D9D0(t *testing.T) {
 	last, freeLast := alloc.NewHigh(server.Object{TypeInd: 321})
 	defer freeLast()
 	first, freeFirst := alloc.NewHigh(server.Object{TypeInd: 99, OwnedNext: last})
@@ -43,14 +38,10 @@ func TestMeteorCastNativeServiceUsesCSharedCache52D9D0(t *testing.T) {
 	*owner = server.Object{OwnedFirst: first}
 	*caster = server.Object{WorldPosition: types.Ptf(10, 20)}
 	*arg = server.SpellAcceptArg{Obj: first, Pos: types.Ptf(30, 40)}
-	cache := MeteorTypeCache_833B90()
-	retired := retiredMeteorTypeCache52D9D0()
-	if cache == retired {
-		t.Fatal("C-owned cache incorrectly aliases the retired PE32 blob")
-	}
-	previousCache, previousRetired, previousServer := *cache, *retired, GetServer
-	t.Cleanup(func() { *cache, *retired, GetServer = previousCache, previousRetired, previousServer })
-	*cache, *retired = 321, 123
+	cache := memmap.PtrUint32(0x5D4594, 2487804)
+	previousCache, previousServer := *cache, GetServer
+	t.Cleanup(func() { *cache, GetServer = previousCache, previousServer })
+	*cache = 321
 	GetServer = func() Server { return &meteorCastLegacyServer52D9D0{srv: new(server.Server)} }
 	if unsafe.Sizeof(uintptr(0)) == 8 {
 		for _, ptr := range []unsafe.Pointer{unsafe.Pointer(first), unsafe.Pointer(last), unsafe.Pointer(owner), unsafe.Pointer(caster), unsafe.Pointer(arg)} {
@@ -63,9 +54,9 @@ func TestMeteorCastNativeServiceUsesCSharedCache52D9D0(t *testing.T) {
 	// The real service must walk both native-width owned links and reject the
 	// duplicate before touching trace/placement services. No outcome is supplied.
 	got := castMeteorNative52D9D0(spell.SPELL_METEOR, first, owner, caster, arg, 3)
-	if got != 0 || *cache != 321 || *retired != 123 || *owner != beforeOwner || *first != beforeFirst ||
+	if got != 0 || *cache != 321 || *owner != beforeOwner || *first != beforeFirst ||
 		*last != beforeLast || *caster != beforeCaster || *arg != beforeArg {
-		t.Fatalf("Meteor native duplicate changed state: result=%d cache=%d blob=%d", got, *cache, *retired)
+		t.Fatalf("Meteor native duplicate changed state: result=%d cache=%d", got, *cache)
 	}
 }
 

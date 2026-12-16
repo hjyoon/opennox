@@ -1,6 +1,9 @@
 package legacy
 
-import "github.com/opennox/opennox/v1/legacy/common/alloc"
+import (
+	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
+)
 
 // Callbacks and fixtures retain addresses in this storage. Each word has PE32 width.
 type legacyAddressableWordState struct {
@@ -21,8 +24,6 @@ type legacyAddressableWordState struct {
 	mapgenSecondPrefabStartYBits_833ADC     uint32 // GAME.EXE 0x525F54 writes the second start's Y coordinate.
 	mapgenThirdPrefabStartXBits_833AE0      uint32 // GAME.EXE 0x526034 writes the third start's X coordinate.
 	mapgenThirdPrefabStartYBits_833AE4      uint32 // GAME.EXE 0x525FF6 writes the third start's Y coordinate.
-	glyphSpellTypeIndex_833B34              uint32 // GAME.EXE 0052C3F9 caches the Glyph type used by Burn and other spells.
-	meteorTypeIndex_833B90                  uint32 // GAME.EXE 0052D9E9 caches the Meteor type.
 	golemDebrisIndex_834A50                 uint32 // GAME.EXE 0054A132 advances the Golem debris sequence.
 	skeletonDebrisIndex_834A58              uint32 // GAME.EXE 0054A72D advances the Skeleton debris sequence.
 	questDiamondTypeIndex_834AB0            uint32 // GAME.EXE 0054D0AF caches the Diamond type for Quest losses.
@@ -73,12 +74,12 @@ var legacyAddressableWords = func() *legacyAddressableWordState {
 	return state
 }()
 
-// GlyphSpellTypeCache_833B34 returns the shared Glyph type word.
+// GlyphSpellTypeCache_833B34 returns the shared Glyph type word written at 0052C3F9.
 func GlyphSpellTypeCache_833B34() *uint32 {
-	return &legacyAddressableWords.glyphSpellTypeIndex_833B34
+	return memmap.PtrUint32(0x5D4594, 0x833B34-0x5D4594)
 }
 
-// MeteorTypeCache_833B90 returns the shared Meteor type word.
+// MeteorTypeCache_833B90 returns the shared Meteor type word written at 0052D9E9.
 func MeteorTypeCache_833B90() *uint32 {
-	return &legacyAddressableWords.meteorTypeIndex_833B90
+	return memmap.PtrUint32(0x5D4594, 0x833B90-0x5D4594)
 }

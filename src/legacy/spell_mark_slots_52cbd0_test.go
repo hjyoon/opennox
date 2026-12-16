@@ -73,15 +73,12 @@ func TestMarkSlotNative52CBD0SharedCacheAndMoveBinding(t *testing.T) {
 						marker.ObjClass = object.ClassImmobile
 					}
 				}
-				cache, retired := GlyphSpellTypeCache_833B34(), memmap.PtrUint32(0x5D4594, 2487712)
-				if cache == retired {
-					t.Fatal("Mark slot must use shared live Glyph cache, not retired PE blob")
-				}
-				previousCache, previousRetired, previousServer, previousMove := *cache, *retired, GetServer, Nox_xxx_unitMove_4E7010
+				cache := memmap.PtrUint32(0x5D4594, 2487712)
+				previousCache, previousServer, previousMove := *cache, GetServer, Nox_xxx_unitMove_4E7010
 				t.Cleanup(func() {
-					*cache, *retired, GetServer, Nox_xxx_unitMove_4E7010 = previousCache, previousRetired, previousServer, previousMove
+					*cache, GetServer, Nox_xxx_unitMove_4E7010 = previousCache, previousServer, previousMove
 				})
-				*cache, *retired = 321, 654
+				*cache = 321
 				srv := new(server.Server)
 				srv.SetFrame(100)
 				GetServer = func() Server { return &markCastLegacyServer52CA80{srv: srv} }
@@ -94,8 +91,8 @@ func TestMarkSlotNative52CBD0SharedCacheAndMoveBinding(t *testing.T) {
 					actual.WorldPosition = point
 				}
 				before := *data
-				if got := CastMarkSlot_52CBD0(spell.ID(46+index), nil, caster, aim, nil, math.MinInt32); got != 1 || *cache != 321 || *retired != 654 {
-					t.Fatalf("result/cache/blob=%d/%d/%d", got, *cache, *retired)
+				if got := CastMarkSlot_52CBD0(spell.ID(46+index), nil, caster, aim, nil, math.MinInt32); got != 1 || *cache != 321 {
+					t.Fatalf("result/cache=%d/%d", got, *cache)
 				}
 				if mode == "monster" || mode == "missing-type" {
 					if calls != 0 || *data != before {

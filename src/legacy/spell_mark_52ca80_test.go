@@ -50,7 +50,7 @@ func TestMarkPublicSelector52CA80KeepsSixArgumentsAndSignedResult(t *testing.T) 
 	}
 }
 
-func TestMarkNative52CA80SharesLiveGlyphCacheNotRetiredBlob(t *testing.T) {
+func TestMarkNative52CA80UsesPE32GlyphCache(t *testing.T) {
 	for _, class := range []object.Class{object.ClassMonster, object.ClassPlayer} {
 		t.Run(fmt.Sprintf("class-%x", uint32(class)), func(t *testing.T) {
 			caster, freeCaster := alloc.NewHigh(server.Object{})
@@ -59,21 +59,18 @@ func TestMarkNative52CA80SharesLiveGlyphCacheNotRetiredBlob(t *testing.T) {
 			t.Cleanup(freeData)
 			*data = server.PlayerUpdateData{TeleportMarkerCharges: 0x10203040}
 			*caster = server.Object{ObjClass: class, UpdateData: unsafe.Pointer(data), WorldPosition: types.Ptf(300, 500)}
-			cache, retired := GlyphSpellTypeCache_833B34(), memmap.PtrUint32(0x5D4594, 2487712)
-			if cache == retired {
-				t.Fatal("live C-owned Glyph cache must not alias the retired PE32 blob")
-			}
-			previousCache, previousRetired, previousServer := *cache, *retired, GetServer
-			t.Cleanup(func() { *cache, *retired, GetServer = previousCache, previousRetired, previousServer })
-			*cache, *retired = 321, 654
+			cache := memmap.PtrUint32(0x5D4594, 2487712)
+			previousCache, previousServer := *cache, GetServer
+			t.Cleanup(func() { *cache, GetServer = previousCache, previousServer })
+			*cache = 321
 			GetServer = func() Server { return &markCastLegacyServer52CA80{srv: new(server.Server)} }
 			beforeCaster, beforeData := *caster, *data
 			// An ordinary unregistered type lookup really returns nil. For
 			// players the original sounds and succeeds without refilling;
 			// non-players must not inspect their update data at all.
 			if got := CastMark_52CA80(spell.SPELL_MARK, nil, caster, nil, nil, math.MinInt32); got != 1 ||
-				*caster != beforeCaster || *data != beforeData || *cache != 321 || *retired != 654 {
-				t.Fatalf("real missing-type result/cache/blob=%d/%d/%d", got, *cache, *retired)
+				*caster != beforeCaster || *data != beforeData || *cache != 321 {
+				t.Fatalf("real missing-type result/cache=%d/%d", got, *cache)
 			}
 		})
 	}

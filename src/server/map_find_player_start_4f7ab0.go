@@ -1,5 +1,7 @@
 package server
 
+import "github.com/opennox/libs/types"
+
 const (
 	mapFindPlayerStartType4F7AB0       = "PlayerStart"
 	mapFindPlayerStartSource4F7AB0     = `C:\NoxPost\src\Server\Object\update\Player.c`
@@ -54,36 +56,6 @@ func mapFindPlayerStartEligible4F7CE0[O comparable](
 		return true
 	}
 	return hooks.teamContains(object, teamID)
-}
-
-// Keep each x87 arithmetic instruction at an explicit binary64 boundary.
-// GAME.EXE runs this code with 53-bit precision control; the noinline helpers
-// also prevent a target compiler from contracting the multiply/add into FMA.
-//
-//go:noinline
-func mapFindPlayerStartSub64_4F7AB0(left, right float64) float64 {
-	return left - right
-}
-
-//go:noinline
-func mapFindPlayerStartMul64_4F7AB0(left, right float64) float64 {
-	return left * right
-}
-
-//go:noinline
-func mapFindPlayerStartAdd64_4F7AB0(left, right float64) float64 {
-	return left + right
-}
-
-// mapFindPlayerStartDistance4F7AB0 models the original x87 expression
-// dy*dy + dx*dx. The caller performs the sole FSTP/F32 rounding when it
-// updates nearest.
-func mapFindPlayerStartDistance4F7AB0(startX, otherX, startY, otherY float32) float64 {
-	dx := mapFindPlayerStartSub64_4F7AB0(float64(startX), float64(otherX))
-	dy := mapFindPlayerStartSub64_4F7AB0(float64(startY), float64(otherY))
-	dySquared := mapFindPlayerStartMul64_4F7AB0(dy, dy)
-	dxSquared := mapFindPlayerStartMul64_4F7AB0(dx, dx)
-	return mapFindPlayerStartAdd64_4F7AB0(dySquared, dxSquared)
 }
 
 // mapFindPlayerStart4F7AB0 preserves GAME.EXE 004F7AB0. In particular, the
@@ -165,13 +137,13 @@ func mapFindPlayerStart4F7AB0[O comparable](
 			otherX := hooks.loadPosX(other)
 			startY := hooks.loadPosY(object)
 			otherY := hooks.loadPosY(other)
-			distance := mapFindPlayerStartDistance4F7AB0(startX, otherX, startY, otherY)
+			distance := pointDistanceSquared53(types.Ptf(startX, startY), types.Ptf(otherX, otherY))
 
 			// FCOM nearest tests C0 only. C0 is set for ordered less-than and
 			// unordered, so NaN replaces nearest; a later finite value also
 			// replaces a NaN nearest.
 			if !(distance >= float64(nearest)) {
-				nearest = float32(distance)
+				nearest = experienceSpill32TowardZero(distance) // GAME.EXE 004F7C1D.
 			}
 			noEnemies = false
 		}

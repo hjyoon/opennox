@@ -384,6 +384,32 @@ func TestMapFindPlayerStart4F7AB0EqualDistanceKeepsFirst(t *testing.T) {
 	}
 }
 
+func TestMapFindPlayerStart4F7AB0SpillsNearestTowardZero(t *testing.T) {
+	x := math.Float32frombits(0x3f7fffff)
+	w := &mapFindPlayerStartTestWorld4F7AB0{
+		cache:   9,
+		objects: []int{2, 3},
+		players: []int{4},
+		values: map[int]*mapFindPlayerStartTestObject4F7AB0{
+			1: {},
+			2: {typeIndex: 9, flags: mapFindPlayerStartEnabled4F7CE0, x: x, y: 0.00016},
+			3: {typeIndex: 9, flags: mapFindPlayerStartEnabled4F7CE0, x: x, y: 0.00022},
+			4: {},
+		},
+		enemy: func(int, int) bool { return true },
+		randomCall: func(int32, int32, string, int32) int32 {
+			t.Fatal("distance selection reached the random fallback")
+			return 0
+		},
+	}
+
+	// The original startup mode stores both distances as 0x3f7ffffe.
+	mapFindPlayerStart4F7AB0(1, w.hooks())
+	if w.output != (types.Pointf{X: x, Y: 0.00016}) {
+		t.Fatalf("output = %+v, want the first start at equal stored distance", w.output)
+	}
+}
+
 func TestMapFindPlayerStart4F7AB0NaNComparisonSemantics(t *testing.T) {
 	t.Run("later finite overwrites NaN nearest", func(t *testing.T) {
 		w := &mapFindPlayerStartTestWorld4F7AB0{

@@ -126,40 +126,54 @@ func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 	}
 }
 
+// prepareSpriteDrawBounds reads, crops and publishes the bounds shared by
+// GAME.EXE 004C7860 and 004C79F0 before applying the renderer's clip rectangle.
+func (r *NoxRender) prepareSpriteDrawBounds(encoded []byte, position image.Point) (origin, size image.Point, ok bool) {
+	if len(encoded) < imagePixelHeaderSize {
+		return image.Point{}, image.Point{}, false
+	}
+	size = image.Pt(
+		int(int32(binary.LittleEndian.Uint32(encoded[0:]))),
+		int(int32(binary.LittleEndian.Uint32(encoded[4:]))),
+	)
+	if size.X <= 0 || size.Y <= 0 || r.spriteBottomCrop_973F50 >= uint32(size.Y) {
+		return image.Point{}, image.Point{}, false
+	}
+
+	// PE32 header +0x08 and +0x0C are signed origin offsets.
+	origin = image.Pt(
+		int(int32(position.X)+int32(binary.LittleEndian.Uint32(encoded[8:]))),
+		int(int32(position.Y)+int32(binary.LittleEndian.Uint32(encoded[12:]))),
+	)
+	if croppedRows := r.spriteBottomCrop_973F50; croppedRows != 0 {
+		size.Y -= int(croppedRows)
+		r.croppedSpriteBottom_973F48 = int(int32(origin.Y) + int32(size.Y))
+	}
+	if r.OnImageDrawBounds != nil {
+		r.OnImageDrawBounds(origin, size)
+	}
+	return origin, size, true
+}
+
+func spriteDrawRect(origin, size image.Point) image.Rectangle {
+	return image.Rectangle{
+		Min: origin,
+		Max: image.Pt(int(int32(origin.X)+int32(size.X)), int(int32(origin.Y)+int32(size.Y))),
+	}
+}
+
 // drawRawImage16_4C7860 copies uncompressed 16-bit sprite rows.
 // GAME.EXE PE32 file offset 0x0C7860.
 func (r *NoxRender) drawRawImage16_4C7860(img Image16, position image.Point) {
 	encoded := img.Pixdata()
-	if len(encoded) < imagePixelHeaderSize {
+	origin, spriteSize, ok := r.prepareSpriteDrawBounds(encoded, position)
+	if !ok {
 		return
 	}
-	width := int(int32(binary.LittleEndian.Uint32(encoded[0:])))
-	height := int(int32(binary.LittleEndian.Uint32(encoded[4:])))
-	if width <= 0 || height <= 0 {
-		return
-	}
-
-	// PE32 header +0x08 and +0x0C are signed origin offsets.
-	origin := image.Pt(
-		int(int32(position.X)+int32(binary.LittleEndian.Uint32(encoded[8:]))),
-		int(int32(position.Y)+int32(binary.LittleEndian.Uint32(encoded[12:]))),
-	)
 	sourcePixels := encoded[imagePixelHeaderSize:]
+	width := spriteSize.X
 
-	if croppedRows := r.spriteBottomCrop_973F50; croppedRows != 0 {
-		if croppedRows >= uint32(height) {
-			return
-		}
-		height -= int(croppedRows)
-		r.croppedSpriteBottom_973F48 = int(int32(origin.Y) + int32(height))
-	}
-	spriteSize := image.Pt(width, height)
-	// GAME.EXE 004C78E6..004C7908 publishes the cropped sprite before clipping.
-	if r.OnImageDrawBounds != nil {
-		r.OnImageDrawBounds(origin, spriteSize)
-	}
-
-	visible := image.Rectangle{Min: origin, Max: origin.Add(spriteSize)}
+	visible := spriteDrawRect(origin, spriteSize)
 	if r.p.Clip() {
 		visible = visible.Intersect(r.p.ImageClipBounds())
 		if visible.Empty() {
@@ -182,38 +196,14 @@ func (r *NoxRender) drawRawImage16_4C7860(img Image16, position image.Point) {
 
 func (r *NoxRender) drawRunLengthImage16_4C79F0(ops *spriteRunDrawers, img Image16, pos image.Point) {
 	encoded := img.Pixdata()
-	if len(encoded) < imagePixelHeaderSize {
+	pos, size, ok := r.prepareSpriteDrawBounds(encoded, pos)
+	if !ok {
 		return
 	}
-
-	width := int(int32(binary.LittleEndian.Uint32(encoded[0:])))
-	height := int(int32(binary.LittleEndian.Uint32(encoded[4:])))
-	if width <= 0 || height <= 0 {
-		return
-	}
-	encoded = encoded[8:]
-
-	originOffsetX := int32(binary.LittleEndian.Uint32(encoded[0:]))
-	originOffsetY := int32(binary.LittleEndian.Uint32(encoded[4:]))
-	encoded = encoded[8:]
-	pos.X += int(originOffsetX)
-	pos.Y += int(originOffsetY)
-
-	encoded = encoded[1:] // unused
-
-	if r.spriteBottomCrop_973F50 != 0 {
-		crop := int(r.spriteBottomCrop_973F50)
-		if crop >= height {
-			return
-		}
-		height -= crop
-		r.croppedSpriteBottom_973F48 = pos.Y + int(height)
-	}
-	if r.OnImageDrawBounds != nil {
-		r.OnImageDrawBounds(pos, image.Point{X: width, Y: height})
-	}
+	width, height := size.X, size.Y
+	encoded = encoded[imagePixelHeaderSize:]
 	if r.p.Clip() {
-		bounds := image.Rectangle{Min: pos, Max: pos.Add(image.Pt(width, height))}
+		bounds := spriteDrawRect(pos, size)
 		visibleBounds := bounds.Intersect(r.p.ImageClipBounds())
 		if visibleBounds.Empty() {
 			return
@@ -225,14 +215,14 @@ func (r *NoxRender) drawRunLengthImage16_4C79F0(ops *spriteRunDrawers, img Image
 	}
 	r.interlacedRowParity_973F68 ^= pos.Y & 0x1
 	pixbuf := r.PixBuffer()
-	stride := pixbuf.Stride
 	for rowOffset := 0; rowOffset < height; rowOffset++ {
-		destinationRow := pixbuf.Pix[stride*(pos.Y+rowOffset)+pos.X:]
+		screenY := pos.Y + rowOffset
+		destinationRow := pixbuf.Pix[pixbuf.PixOffset(pos.X, screenY):]
 		if r.interlacingEnabled_973F94 {
 			r.interlacedRowParity_973F68 ^= 1
 			if r.interlacedRowParity_973F68 != 0 {
 				if rowOffset != 0 {
-					copy(destinationRow[:width], pixbuf.Pix[stride*(pos.Y+rowOffset-1)+pos.X:])
+					copy(destinationRow[:width], pixbuf.Pix[pixbuf.PixOffset(pos.X, screenY-1):])
 				}
 				var ok bool
 				encoded, ok = skipImageRows_4C8040(encoded, width, 1)
@@ -285,23 +275,20 @@ func (r *NoxRender) drawRunLengthImage16_4C79F0(ops *spriteRunDrawers, img Image
 }
 
 func (r *NoxRender) drawClippedImageRuns_4C7C80(ops *spriteRunDrawers, encoded []byte, pos image.Point, width int, clip image.Rectangle) {
-	left := clip.Min.X
-	right := clip.Max.X
-	skippedRows := clip.Min.Y - pos.Y
+	left, right := clip.Min.X, clip.Max.X
+	firstRow := clip.Min.Y
+	skippedRows := firstRow - pos.Y
 	height := clip.Dy()
 	if r.spriteBottomCrop_973F50 != 0 {
+		// 004C7CAD subtracts the crop again after intersecting the
+		// already cropped bounds. 004C7CB7 uses the original top for the result.
 		height -= int(r.spriteBottomCrop_973F50)
 		if height <= 0 {
 			return
 		}
-		r.croppedSpriteBottom_973F48 = pos.Y + height
+		r.croppedSpriteBottom_973F48 = int(int32(pos.Y) + int32(height))
 	}
-	if height == 0 {
-		return
-	}
-	firstRow := pos.Y
 	if skippedRows != 0 {
-		firstRow += skippedRows
 		var ok bool
 		encoded, ok = skipImageRows_4C8040(encoded, width, skippedRows)
 		if !ok {
@@ -310,20 +297,16 @@ func (r *NoxRender) drawClippedImageRuns_4C7C80(ops *spriteRunDrawers, encoded [
 	}
 	r.interlacedRowParity_973F68 ^= firstRow & 0x1
 	pixbuf := r.PixBuffer()
-	stride := pixbuf.Stride
+	visibleWidth := clip.Dx()
 	for rowOffset := 0; rowOffset < height; rowOffset++ {
 		screenY := firstRow + rowOffset
+		rowStart := pixbuf.PixOffset(left, screenY)
 		if r.interlacingEnabled_973F94 {
 			r.interlacedRowParity_973F68 ^= 1
 			if r.interlacedRowParity_973F68 != 0 {
 				if rowOffset != 0 {
-					previousRow := pixbuf.Pix[stride*(screenY-1)+left:]
-					currentRow := pixbuf.Pix[stride*screenY+left:]
-					copyWidth := right - left
-					if copyWidth > width {
-						copyWidth = width
-					}
-					copy(currentRow[:copyWidth], previousRow[:copyWidth])
+					previousRow := pixbuf.Pix[pixbuf.PixOffset(left, screenY-1):]
+					copy(pixbuf.Pix[rowStart:rowStart+visibleWidth], previousRow)
 				}
 				var ok bool
 				encoded, ok = skipImageRows_4C8040(encoded, width, 1)
@@ -333,32 +316,25 @@ func (r *NoxRender) drawClippedImageRuns_4C7C80(ops *spriteRunDrawers, encoded [
 				continue
 			}
 		}
-		if width <= 0 {
-			continue
-		}
-		framebufferRow := pixbuf.Pix[stride*screenY : stride*(screenY+1)]
-		var runPixels int
-		for column := 0; column < width; column += runPixels {
-			if len(encoded) < imageRunHeaderSize {
+		framebufferRow := pixbuf.Pix[rowStart : rowStart+visibleWidth]
+		for column := 0; column < width; {
+			run, next, ok := readImageRun(encoded)
+			if !ok || run.pixelCount > width-column {
 				return
 			}
-			command := encoded[0]
-			runPixels = int(encoded[1])
-			if runPixels == 0 || runPixels > width-column {
-				return
-			}
-			encoded = encoded[imageRunHeaderSize:]
-
-			if command&imageRunCommandMask == imageRunTransparent {
-				continue
-			}
+			source := encoded[imageRunHeaderSize:]
+			encoded = next
+			runLeft := pos.X + column
+			column += run.pixelCount
 
 			var (
 				drawWordRun     drawWordRunFunc
 				drawMaterialRun drawMaterialRunFunc
 				bytesPerPixel   int
 			)
-			switch command & imageRunCommandMask {
+			switch run.command & imageRunCommandMask {
+			case imageRunTransparent:
+				continue
 			case imageRunPackedColor, imageRunPackedColorAlt:
 				drawWordRun = ops.drawPackedColor
 				bytesPerPixel = 2
@@ -371,51 +347,21 @@ func (r *NoxRender) drawClippedImageRuns_4C7C80(ops *spriteRunDrawers, encoded [
 			case imageRunWordExtension:
 				drawWordRun = ops.drawWordExtension
 				bytesPerPixel = 2
-			default:
-				return
 			}
 			if drawMaterialRun == nil && drawWordRun == nil {
 				return
 			}
-			runLeft := pos.X + column
-			runRight := runLeft + runPixels
-			visiblePixels := runPixels
-			if runRight <= left || runLeft >= right {
-				payloadBytes := bytesPerPixel * runPixels
-				if payloadBytes > len(encoded) {
-					return
-				}
-				encoded = encoded[payloadBytes:]
+			visibleLeft := max(left, runLeft)
+			visiblePixels := min(right, runLeft+run.pixelCount) - visibleLeft
+			if visiblePixels <= 0 {
 				continue
 			}
-
-			visibleSource := encoded
-			if runLeft < left {
-				clippedPixels := left - runLeft
-				visiblePixels -= clippedPixels
-				runLeft = left
-				if bytesPerPixel*clippedPixels > len(visibleSource) {
-					return
-				}
-				visibleSource = visibleSource[bytesPerPixel*clippedPixels:]
-			}
-			if runRight > right {
-				clippedPixels := runRight - right
-				visiblePixels -= clippedPixels
-			}
-			visibleDestination := framebufferRow[runLeft:]
+			visibleSource := source[bytesPerPixel*(visibleLeft-runLeft):]
+			visibleDestination := framebufferRow[visibleLeft-left:]
 			if drawMaterialRun != nil {
-				if runPixels > len(encoded) {
-					return
-				}
-				_, _ = drawMaterialRun(visibleDestination, visibleSource, command>>imageRunMaterialShift, visiblePixels)
-				encoded = encoded[runPixels:]
+				_, _ = drawMaterialRun(visibleDestination, visibleSource, run.command>>imageRunMaterialShift, visiblePixels)
 			} else {
-				if 2*runPixels > len(encoded) {
-					return
-				}
 				_, _ = drawWordRun(visibleDestination, visibleSource, visiblePixels)
-				encoded = encoded[2*runPixels:]
 			}
 		}
 	}

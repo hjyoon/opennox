@@ -457,10 +457,7 @@ func (r *NoxRender) ClearScreen(cl color.Color) {
 }
 
 func (r *NoxRender) SetSpriteBottomCrop_47D370(rows int) {
-	if rows < 0 {
-		rows = 0
-	}
-	r.spriteBottomCrop_973F50 = uint32(rows)
+	r.spriteBottomCrop_973F50 = uint32(max(0, int32(rows)))
 }
 
 // SetInterlacing records the row parity and enable flag from GAME.EXE 0047D400.

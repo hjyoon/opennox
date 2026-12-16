@@ -10136,6 +10136,34 @@
       "purpose": "Reads the four PE32 sprite header words, applies bottom crop, publishes bounds before clipping and copies visible 16-bit rows. PE32 file offset 0x0C7860."
     },
     {
+      "name": "drawRunLengthImage16_4C79F0",
+      "address": "0x004C79F0",
+      "size": 644,
+      "sha256": "344933ff2af3fc232753108d8b8d9213353c153fcf1e2d82ad4a389938f12e77",
+      "purpose": "Adds the sprite origin offsets with DWORD arithmetic, publishes bounds after bottom cropping, dispatches partial draws and decodes complete rows. Includes the inline run-command jump table. PE32 file offset 0x0C79F0."
+    },
+    {
+      "name": "drawClippedImageRuns_4C7C80",
+      "address": "0x004C7C80",
+      "size": 956,
+      "sha256": "2b85a162211908c8c90b7fad0a2b5ad9dd2ccafb46b5d24e93467fc788491ce7",
+      "purpose": "Applies bottom crop again after rectangle intersection, skips clipped rows, handles interlacing and clips each run to the visible columns. Includes the inline run-command jump table. PE32 file offset 0x0C7C80."
+    },
+    {
+      "name": "skipImageRows_4C8040",
+      "address": "0x004C8040",
+      "size": 148,
+      "sha256": "8d68839def717816684bf1f8508edefef03c95c773a28ee5b4963d5725dfa763",
+      "purpose": "Advances the encoded stream by complete rows using each run's count and payload width. Includes the inline run-command jump table. PE32 file offset 0x0C8040."
+    },
+    {
+      "name": "setSpriteInterlacing_47D400",
+      "address": "0x0047D400",
+      "size": 23,
+      "sha256": "0b3ed79795c12db70680edb3a8abe652afc45731b09eb5204136aa0009a86dc6",
+      "purpose": "Stores the interlacing enable flag and the low bit of the initial row. PE32 file offset 0x07D400."
+    },
+    {
       "name": "publishRawSpriteDrawBounds_4C78E5",
       "address": "0x004C78E5",
       "size": 39,

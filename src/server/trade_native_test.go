@@ -1093,7 +1093,7 @@ func TestShopBuyLimitViolation5100C0EnforcesQuestForceOfNatureLimit(t *testing.T
 	rejectCalls := 0
 	result, word := shopBuyLimitViolation5100C0(playerUnit, item, &PlayerUpdateData{}, ShopBuyRuntime5100C0{
 		QuestMode:          true,
-		ForceOfNatureLimit: 1,
+		ForceOfNatureLimit: 1.5,
 		ReportMaxForceOfNature: func(got *Object) {
 			maxCalls++
 			if got != playerUnit {

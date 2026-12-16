@@ -84,12 +84,12 @@ func TestQuestInventoryServerUsesNativeObjectLinks4F2C30(t *testing.T) {
 	for index := 0; index < questInventoryPotionTypes4F2C30; index++ {
 		questInventoryServerAddItems4F2C30(owner, uint16(101+index), 9)
 	}
-	questInventoryServerAddItems4F2C30(owner, uint16(101+questInventoryPotionTypes4F2C30), 4)
+	questInventoryServerAddItems4F2C30(owner, uint16(101+questInventoryPotionTypes4F2C30), 3)
 	if unsafe.Sizeof(uintptr(0)) == 8 && uintptr(unsafe.Pointer(owner)) <= math.MaxUint32 {
 		t.Fatalf("owner does not exercise a native high pointer on %s/%s: %p", runtime.GOOS, runtime.GOARCH, owner)
 	}
 	if got := srv.QuestInventoryLimits4F2C30(owner); got != 1 {
-		t.Fatalf("native inventory at rounded boundary = %d, want 1", got)
+		t.Fatalf("native inventory at truncated boundary = %d, want 1", got)
 	}
 	questInventoryServerAddItems4F2C30(owner, 106, 1)
 	if got := srv.QuestInventoryLimits4F2C30(owner); got != 0 {
@@ -97,14 +97,16 @@ func TestQuestInventoryServerUsesNativeObjectLinks4F2C30(t *testing.T) {
 	}
 }
 
-func TestQuestInventoryServerStaffLimitRoundsToEven4F2C30(t *testing.T) {
+func TestQuestInventoryServerStaffLimitTruncates4F2C30(t *testing.T) {
 	for _, test := range []struct {
 		name  string
 		limit float64
 		count int
 		want  int32
 	}{
-		{name: "three point five accepts four", limit: 3.5, count: 4, want: 1},
+		{name: "three point five accepts three", limit: 3.5, count: 3, want: 1},
+		{name: "three point five rejects four", limit: 3.5, count: 4},
+		{name: "binary32 spill below four rejects four", limit: 3.99999998, count: 4},
 		{name: "two point five rejects three", limit: 2.5, count: 3},
 		{name: "invalid rejects zero", limit: math.Inf(1), count: 0},
 	} {

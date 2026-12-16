@@ -22,8 +22,8 @@ func weaponPickup53A720(owner, item *server.Object, reportPickup, reportEquip in
 	world := GetServer().S()
 	if owner.ObjClass.Has(object.ClassPlayer) && noxflags.HasGame(noxflags.GameModeQuest) &&
 		uint32(item.ObjSubClass)&0x200000 != 0 {
-		limit := server.X87TruncateSignedDWORD419A70(float32(world.Balance.Float("ForceOfNatureStaffLimit")))
-		if Nox_xxx_inventoryCountObjects_4E7D30(owner, int32(item.TypeInd)) >= limit {
+		limit := server.X87TruncateSignedDWORD419A70(world.Balance.Float32("ForceOfNatureStaffLimit"))
+		if owner.CountInventoryWithType(int32(item.TypeInd)) >= limit {
 			world.NetPriMsgToPlayer(owner, "pickup.c:MaxSameItem", 0)
 			world.Audio.EventObj(925, owner, 0, 0)
 			return 0

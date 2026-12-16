@@ -51,21 +51,15 @@ func armorCreate54C950[O any, D, H comparable](obj O, hooks armorCreateHooks54C9
 	multiplier := hooks.loadBalance(armorCreateQuestMultiplier54C950)
 	health = hooks.loadHealth(obj)
 	current := hooks.loadCurrent(health)
-	currentScaled := armorCreateScale54C950(current, multiplier)
+	currentScaled := scaledItemAmountFloat32(int32(current), multiplier)
 	currentValue := hooks.floatToInt(currentScaled)
 	health = hooks.loadHealth(obj)
 	hooks.storeCurrent(health, uint16(currentValue))
 
 	health = hooks.loadHealth(obj)
 	maximum := hooks.loadMaximum(health)
-	maximumScaled := armorCreateScale54C950(maximum, multiplier)
+	maximumScaled := scaledItemAmountFloat32(int32(maximum), multiplier)
 	maximumValue := hooks.floatToInt(maximumScaled)
 	health = hooks.loadHealth(obj)
 	hooks.storeMaximum(health, uint16(maximumValue))
-}
-
-// armorCreateScale54C950 models FILD followed by FMULS under the executable's
-// 53-bit x87 precision mode and the single FSTPS spill before nox_float2int.
-func armorCreateScale54C950(value uint16, multiplier float32) float32 {
-	return float32(float64(value) * float64(multiplier))
 }

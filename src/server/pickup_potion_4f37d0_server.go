@@ -1,8 +1,6 @@
 package server
 
 import (
-	"math"
-
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/strman"
@@ -39,25 +37,8 @@ type pickupPotionNativeDeps4F37D0 struct {
 	defaultPickup     func(*Object, *Object, int32, int32) int32
 }
 
-// pickupPotionFloatToInt4F37D0 models GAME.EXE 00419A70's default x87
-// FISTP conversion of the already-rounded float32 argument. Out-of-range and
-// non-finite inputs produce x87's signed 32-bit integer-indefinite value.
-func pickupPotionFloatToInt4F37D0(value float32) int32 {
-	rounded := math.RoundToEven(float64(value))
-	if math.IsNaN(rounded) || rounded < math.MinInt32 || rounded > math.MaxInt32 {
-		return math.MinInt32
-	}
-	return int32(rounded)
-}
-
-// pickupPotionScale4F37D0 preserves the x87 FILD int32, FMUL m32real,
-// FSTP m32real, and FISTP int32 pipeline. Converting the exact operands to
-// float64 before multiplication matches the 53-bit precision used by the
-// original Windows x87 environment; the explicit float32 conversion models
-// its stack spill before round-to-nearest-even integer conversion.
 func pickupPotionScale4F37D0(base int32, multiplier float32) int32 {
-	product := float32(float64(base) * float64(multiplier))
-	return pickupPotionFloatToInt4F37D0(product)
+	return X87TruncateSignedDWORD419A70(scaledItemAmountFloat32(base, multiplier))
 }
 
 func pickupPotionNative4F37D0(

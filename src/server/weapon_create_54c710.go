@@ -1,5 +1,7 @@
 package server
 
+import "github.com/opennox/opennox/v1/internal/legacycrt"
+
 const (
 	weaponCreateQuestFlag54C710 = uint32(0x00001000)
 
@@ -102,13 +104,13 @@ func weaponCreate54C710[O any, D, H comparable, A, E, U any](obj O, hooks weapon
 				multiplier := hooks.loadBalance(weaponCreateDurabilityKey54C710)
 				health = hooks.loadHealth(obj)
 				current := hooks.loadCurrent(health)
-				currentValue := hooks.floatToInt(weaponCreateScale54C710(current, multiplier))
+				currentValue := hooks.floatToInt(scaledItemAmountFloat32(int32(current), multiplier))
 				health = hooks.loadHealth(obj)
 				hooks.storeCurrent(health, uint16(currentValue))
 
 				health = hooks.loadHealth(obj)
 				maximum := hooks.loadMaximum(health)
-				maximumValue := hooks.floatToInt(weaponCreateScale54C710(maximum, multiplier))
+				maximumValue := hooks.floatToInt(scaledItemAmountFloat32(int32(maximum), multiplier))
 				health = hooks.loadHealth(obj)
 				hooks.storeMaximum(health, uint16(maximumValue))
 			}
@@ -162,28 +164,12 @@ func weaponCreate54C710[O any, D, H comparable, A, E, U any](obj O, hooks weapon
 	useData := hooks.loadUseData(obj)
 	multiplier := hooks.loadBalance(weaponCreateStaffChargeKey54C710)
 	if hooks.loadSubclass(obj)&weaponCreateDoubleChargeMask54C710 != 0 {
-		multiplier = weaponCreateDoubleMultiplier54C710(multiplier)
+		multiplier = legacycrt.Float32TowardZero(float64(multiplier) * 2)
 	}
 	maximum := hooks.loadUseByte(useData, weaponCreateWandMaxCharge54C710)
-	maximumValue := hooks.floatToInt(weaponCreateScaleByte54C710(maximum, multiplier))
+	maximumValue := hooks.floatToInt(scaledItemAmountFloat32(int32(maximum), multiplier))
 	hooks.storeUseByte(useData, weaponCreateWandMaxCharge54C710, uint8(maximumValue))
 	current := hooks.loadUseByte(useData, weaponCreateWandCharge54C710)
-	currentValue := hooks.floatToInt(weaponCreateScaleByte54C710(current, multiplier))
+	currentValue := hooks.floatToInt(scaledItemAmountFloat32(int32(current), multiplier))
 	hooks.storeUseByte(useData, weaponCreateWandCharge54C710, uint8(currentValue))
-}
-
-// weaponCreateScale54C710 models FILD/FMULS followed by the executable's
-// binary32 spill before nox_float2int.
-func weaponCreateScale54C710(value uint16, multiplier float32) float32 {
-	return float32(float64(value) * float64(multiplier))
-}
-
-func weaponCreateScaleByte54C710(value uint8, multiplier float32) float32 {
-	return float32(float64(value) * float64(multiplier))
-}
-
-// weaponCreateDoubleMultiplier54C710 models FLD/FADD ST,ST/FSTP for the
-// lightning-staff Quest charge special case.
-func weaponCreateDoubleMultiplier54C710(multiplier float32) float32 {
-	return float32(float64(multiplier) + float64(multiplier))
 }

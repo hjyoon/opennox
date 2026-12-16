@@ -1,9 +1,8 @@
 package server
 
 import (
-	"math"
-
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 type armorCreateNativeDeps54C950 struct {
@@ -43,16 +42,6 @@ func armorCreateNative54C950(obj *Object, deps armorCreateNativeDeps54C950) {
 	})
 }
 
-// armorCreateRoundFloat32ToInt32_54C950 models nox_float2int at 00419A70:
-// x87 FISTP under the default round-to-nearest-even mode. Invalid and
-// out-of-range conversions produce the integer-indefinite INT32_MIN value.
-func armorCreateRoundFloat32ToInt32_54C950(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(float64(value)))
-}
-
 // ArmorCreate54C950 initializes armor durability without sending the live
 // native-width Object, Modifier, or HealthData pointers through the PE32 C
 // callback. The legacy function address remains registered as thing.bin
@@ -69,8 +58,8 @@ func (s *Server) ArmorCreate54C950(obj *Object) {
 			return 0
 		},
 		loadBalance: func(key string) float32 {
-			return float32(s.Balance.Float(key))
+			return legacycrt.Float32TowardZero(s.Balance.Float(key))
 		},
-		floatToInt: armorCreateRoundFloat32ToInt32_54C950,
+		floatToInt: X87TruncateSignedDWORD419A70,
 	})
 }

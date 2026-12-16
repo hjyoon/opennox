@@ -160,7 +160,7 @@ func weaponCreateTestHooksFor54C710(
 				panic("unexpected balance key: " + key)
 			}
 		},
-		floatToInt: armorCreateRoundFloat32ToInt32_54C950,
+		floatToInt: X87TruncateSignedDWORD419A70,
 	}
 }
 
@@ -315,8 +315,8 @@ func TestWeaponCreate54C710ReloadsHealthAtEveryAccess(t *testing.T) {
 	if health[0].current != 7 || health[1].maximum != 9 {
 		t.Fatalf("initial live stores = %d/%d, want 7/9", health[0].current, health[1].maximum)
 	}
-	if health[3].current != 4 || health[5].maximum != 8 {
-		t.Fatalf("scaled live stores = %d/%d, want 4/8", health[3].current, health[5].maximum)
+	if health[3].current != 4 || health[5].maximum != 7 {
+		t.Fatalf("scaled live stores = %d/%d, want 4/7", health[3].current, health[5].maximum)
 	}
 }
 
@@ -347,16 +347,4 @@ func TestWeaponCreate54C710RetainsOriginalUnguardedStores(t *testing.T) {
 		}()
 		weaponCreate54C710(obj, weaponCreateTestHooksFor54C710(obj, nil, cache, false))
 	})
-}
-
-func TestWeaponCreateScale54C710UsesBinary32Results(t *testing.T) {
-	if got := weaponCreateScale54C710(3, 1.5); got != 4.5 {
-		t.Fatalf("durability scale = %v, want 4.5", got)
-	}
-	if got := weaponCreateScaleByte54C710(5, 1.5); got != 7.5 {
-		t.Fatalf("byte scale = %v, want 7.5", got)
-	}
-	if got := weaponCreateDoubleMultiplier54C710(1.5); got != 3 {
-		t.Fatalf("doubled multiplier = %v, want 3", got)
-	}
 }

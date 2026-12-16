@@ -92,7 +92,7 @@ func TestArmorCreateNative54C950UsesNativeObjectAndModifier(t *testing.T) {
 			t.Fatal("non-Quest native path loaded balance")
 			return 0
 		},
-		floatToInt: armorCreateRoundFloat32ToInt32_54C950,
+		floatToInt: X87TruncateSignedDWORD419A70,
 	})
 	if findCalls != 1 || flagCalls != 1 {
 		t.Fatalf("lookup/flag calls = %d/%d, want 1/1", findCalls, flagCalls)
@@ -126,11 +126,11 @@ func TestServerArmorCreate54C950BindsQuestMultiplier(t *testing.T) {
 	noxflags.SetGame(noxflags.GameFlag(armorCreateQuestFlag54C950))
 
 	srv := new(Server)
-	definition := &Modifier{TypeInd: 0x45, Durability: 3}
+	definition := &Modifier{TypeInd: 0x45, Durability: 7}
 	srv.Modif.ArmorDefinitions_611C6C = definition
 	srv.Balance.file = &balance.File{
 		Global: balance.Config{
-			"questdurabilitymultiplier": balance.Float(1.5),
+			"questdurabilitymultiplier": balance.Float(0.5),
 		},
 		Tags: make(map[balance.Tag]balance.Config),
 	}
@@ -138,8 +138,8 @@ func TestServerArmorCreate54C950BindsQuestMultiplier(t *testing.T) {
 	obj := &Object{TypeInd: 0x45, HealthData: health}
 
 	srv.ArmorCreate54C950(obj)
-	if health.Cur != 4 || health.Max != 4 {
-		t.Fatalf("Quest durability = %d/%d, want ties-to-even 4/4", health.Cur, health.Max)
+	if health.Cur != 3 || health.Max != 3 {
+		t.Fatalf("Quest durability = %d/%d, want 3/3", health.Cur, health.Max)
 	}
 	if health.Baseline != 0xaaaa || health.maxHealthPadding != 0xbbbb {
 		t.Fatalf("neighboring fields = %#x/%#x", health.Baseline, health.maxHealthPadding)

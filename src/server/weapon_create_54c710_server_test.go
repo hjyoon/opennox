@@ -141,24 +141,24 @@ func TestWeaponCreateNative54C710UsesNativePointers(t *testing.T) {
 		loadBalance: func(key string) float32 {
 			switch key {
 			case weaponCreateDurabilityKey54C710:
-				return 1.5
+				return 2.5
 			case weaponCreateAmmoQuestKey54C710:
-				return 6.5
+				return 7.5
 			case weaponCreateStaffChargeKey54C710:
-				return 1.5
+				return 1.25
 			default:
 				t.Fatalf("balance key = %q", key)
 				return 0
 			}
 		},
-		floatToInt: armorCreateRoundFloat32ToInt32_54C950,
+		floatToInt: X87TruncateSignedDWORD419A70,
 	})
 
 	if *cache != (weaponCreateTypeCache54C710{heart: 11, wierdling: 12, orb: 13}) {
 		t.Fatalf("type cache = %+v", *cache)
 	}
-	if health.Cur != 4 || health.Max != 4 {
-		t.Fatalf("durability = %d/%d, want 4/4", health.Cur, health.Max)
+	if health.Cur != 7 || health.Max != 7 {
+		t.Fatalf("durability = %d/%d, want 7/7", health.Cur, health.Max)
 	}
 	if health.Baseline != 0x2222 || health.maxHealthPadding != 0x4444 {
 		t.Fatalf("neighboring health fields changed: %+v", health)
@@ -166,11 +166,11 @@ func TestWeaponCreateNative54C710UsesNativePointers(t *testing.T) {
 	if initData.Modifiers[2] != vampirism || initData.Modifiers[3] != lightning || initData.TrailingWord != 0x51515151 {
 		t.Fatalf("modifier init data = %+v", initData)
 	}
-	if raw := (*[116]byte)(unsafe.Pointer(useData)); raw[0] != 6 || raw[1] != 6 || raw[2] != 0 {
-		t.Fatalf("ammo bytes = %v, want [6 6 0]", raw[:3])
+	if raw := (*[116]byte)(unsafe.Pointer(useData)); raw[0] != 7 || raw[1] != 7 || raw[2] != 0 {
+		t.Fatalf("ammo bytes = %v, want [7 7 0]", raw[:3])
 	}
-	if useData.Charge != 9 || useData.MaxCharge != 15 {
-		t.Fatalf("staff charge = %d/%d, want 9/15", useData.Charge, useData.MaxCharge)
+	if useData.Charge != 7 || useData.MaxCharge != 12 {
+		t.Fatalf("staff charge = %d/%d, want 7/12", useData.Charge, useData.MaxCharge)
 	}
 	if obj.TypeInd != 12 || obj.TypeIndexPadding != 0x789a || obj.InitData != unsafe.Pointer(initData) || obj.UseData.Ptr != unsafe.Pointer(useData) {
 		t.Fatalf("neighboring object fields changed")

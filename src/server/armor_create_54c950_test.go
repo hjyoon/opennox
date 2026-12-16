@@ -287,17 +287,17 @@ func TestArmorCreate54C950DoesNotGuardPostGateHealthReload(t *testing.T) {
 	})
 }
 
-func TestArmorCreateRoundFloat32ToInt32_54C950(t *testing.T) {
+func TestX87TruncateSignedDWORD419A70ItemAmounts(t *testing.T) {
 	for _, test := range []struct {
 		name  string
 		value float32
 		want  int32
 	}{
 		{name: "zero", value: 0},
-		{name: "positive tie even", value: 2.5, want: 2},
-		{name: "positive tie odd", value: 3.5, want: 4},
-		{name: "negative tie even", value: -2.5, want: -2},
-		{name: "negative tie odd", value: -3.5, want: -4},
+		{name: "positive 2.5", value: 2.5, want: 2},
+		{name: "positive 3.5", value: 3.5, want: 3},
+		{name: "negative 2.5", value: -2.5, want: -2},
+		{name: "negative 3.5", value: -3.5, want: -3},
 		{name: "largest finite result", value: math.Float32frombits(0x4effffff), want: 2147483520},
 		{name: "positive boundary", value: math.Float32frombits(0x4f000000), want: math.MinInt32},
 		{name: "negative boundary", value: math.Float32frombits(0xcf000000), want: math.MinInt32},
@@ -307,21 +307,19 @@ func TestArmorCreateRoundFloat32ToInt32_54C950(t *testing.T) {
 		{name: "nan", value: float32(math.NaN()), want: math.MinInt32},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			if got := armorCreateRoundFloat32ToInt32_54C950(test.value); got != test.want {
-				t.Fatalf("round(%08x) = %d, want %d", math.Float32bits(test.value), got, test.want)
+			if got := X87TruncateSignedDWORD419A70(test.value); got != test.want {
+				t.Fatalf("truncate(%08x) = %d, want %d", math.Float32bits(test.value), got, test.want)
 			}
 		})
 	}
 }
 
-func TestArmorCreateScale54C950SpillsBinary32(t *testing.T) {
-	if got := armorCreateScale54C950(3, 1.5); got != 4.5 {
+func TestScaledItemAmountFloat32SpillsTowardZero(t *testing.T) {
+	if got := scaledItemAmountFloat32(3, 1.5); got != 4.5 {
 		t.Fatalf("scale = %v, want 4.5", got)
 	}
-	value := uint16(65535)
-	multiplier := math.Float32frombits(0x3f7fffff)
-	want := float32(float64(value) * float64(multiplier))
-	if got := armorCreateScale54C950(value, multiplier); math.Float32bits(got) != math.Float32bits(want) {
-		t.Fatalf("scale bits = %08x, want %08x", math.Float32bits(got), math.Float32bits(want))
+	const want uint32 = 0x477fff01
+	if got := scaledItemAmountFloat32(65535, math.Float32frombits(0x3f800001)); math.Float32bits(got) != want {
+		t.Fatalf("scale bits = %08x, want %08x", math.Float32bits(got), want)
 	}
 }

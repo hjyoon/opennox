@@ -96,19 +96,20 @@ func TestPickupPotion4F37D0NativeLayouts(t *testing.T) {
 	}
 }
 
-func TestPickupPotionScale4F37D0X87Float32AndRoundToEven(t *testing.T) {
+func TestPickupPotionScale4F37D0TruncatesAfterBinary32Spill(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
 		base       int32
 		multiplier float32
 		want       int32
 	}{
-		{name: "positive-half-up-even", base: 3, multiplier: 0.5, want: 2},
-		{name: "positive-half-down-even", base: 5, multiplier: 0.5, want: 2},
-		{name: "negative-half-away-even", base: -3, multiplier: 0.5, want: -2},
-		{name: "negative-half-toward-even", base: -5, multiplier: 0.5, want: -2},
+		{name: "positive-odd-integer", base: 3, multiplier: 0.5, want: 1},
+		{name: "positive-even-integer", base: 5, multiplier: 0.5, want: 2},
+		{name: "negative-odd-integer", base: -3, multiplier: 0.5, want: -1},
+		{name: "negative-even-integer", base: -5, multiplier: 0.5, want: -2},
 		{name: "float32-spill", base: 16_777_217, multiplier: 1, want: 16_777_216},
-		{name: "positive-overflow-indefinite", base: math.MaxInt32, multiplier: 1, want: math.MinInt32},
+		{name: "positive-boundary-spill", base: math.MaxInt32, multiplier: 1, want: 2_147_483_520},
+		{name: "positive-overflow-indefinite", base: math.MaxInt32, multiplier: 2, want: math.MinInt32},
 		{name: "negative-boundary", base: math.MinInt32, multiplier: 1, want: math.MinInt32},
 		{name: "positive-infinity", base: 1, multiplier: float32(math.Inf(1)), want: math.MinInt32},
 		{name: "negative-infinity", base: 1, multiplier: float32(math.Inf(-1)), want: math.MinInt32},
@@ -183,8 +184,8 @@ func TestPickupPotionNative4F37D0UsesNativePointersFieldsAndClassScaling(t *test
 	}
 	deps.addMana = func(got *Object, amount int32) {
 		events = append(events, "mana")
-		if got != owner || amount != 8 {
-			t.Fatalf("mana args = %p/%d, want owner/8", got, amount)
+		if got != owner || amount != 7 {
+			t.Fatalf("mana args = %p/%d, want owner/7", got, amount)
 		}
 	}
 	deps.audio = func(id uint32, got *Object, kind int32, code uint32) {

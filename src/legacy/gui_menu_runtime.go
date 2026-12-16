@@ -13,7 +13,7 @@ func init() {
 		return showOptionsAnimation() != 0
 	})
 	gui.RegisterState(client.StateClassSelect, "ClassSelect", func() bool {
-		return showCharacterClass() != 0
+		return showCharacterClass_4A4840() != 0
 	})
 	gui.RegisterState(client.StateColorSelect, "ColorSelect", func() bool {
 		return showCharacterColor() != 0

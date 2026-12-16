@@ -17,7 +17,7 @@ var classSelectionIDs = classSelectionIdentities{
 
 //export sub_4A4A20
 func sub_4A4A20(unusedWindow *C.nox_window, event C.int, source *C.nox_window, unusedArg C.int) C.int {
-	return C.int(classSelectionHandleEvent(int(event), asWindow(source)))
+	return C.int(handleClassSelectionEvent_4A4A20(int(event), asWindow(source)))
 }
 
 //export sub_4A4B70

@@ -24,11 +24,11 @@ func Get_nox_game_showSelClass_4A4840() unsafe.Pointer {
 }
 
 func init() {
-	gui.RegisterAnimationProcC(Get_nox_game_showSelClass_4A4840(), showCharacterClass)
-	gui.RegisterAnimationProcC(classSelectionIDs.startOut, classSelectionStartOut)
-	gui.RegisterAnimationProcC(classSelectionIDs.doneOut, classSelectionDoneOut)
+	gui.RegisterAnimationProcC(Get_nox_game_showSelClass_4A4840(), showCharacterClass_4A4840)
+	gui.RegisterAnimationProcC(classSelectionIDs.startOut, startClassSelectionSlideOut_4A4970)
+	gui.RegisterAnimationProcC(classSelectionIDs.doneOut, finishClassSelectionSlideOut_4A49A0)
 	gui.RegisterWindowProcC(classSelectionIDs.event, func(_ *gui.Window, event int, first, _ uintptr) uintptr {
-		return uintptr(classSelectionHandleEvent(event, (*gui.Window)(alloc.PointerFromNativeWord(first))))
+		return uintptr(handleClassSelectionEvent_4A4A20(event, (*gui.Window)(alloc.PointerFromNativeWord(first))))
 	})
-	gui.RegisterWindowDrawC(classSelectionIDs.draw, classSelectionDraw)
+	gui.RegisterWindowDrawC(classSelectionIDs.draw, drawClassSelectionChoice_4A49D0)
 }

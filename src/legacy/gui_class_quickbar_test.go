@@ -6,16 +6,66 @@ import (
 
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/prand"
+	"github.com/opennox/libs/strman"
+	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
-type classQuickbarTestServer struct {
+type classSelectionTestServer struct {
 	Server
-	world server.Server
+	world *server.Server
 }
 
-func (s *classQuickbarTestServer) S() *server.Server { return &s.world }
+func (s *classSelectionTestServer) S() *server.Server { return s.world }
+
+func TestClassSelection4A4A20ReadsDescriptionKeyPointer(t *testing.T) {
+	world := server.NewHigh(nil, nil, strman.New())
+	t.Cleanup(world.Close)
+	windows := gui.New(nil)
+	t.Cleanup(windows.DestroyAll)
+	root := windows.NewWindowRaw(nil, gui.StatusEnabled, 0, 0, 640, 480, nil)
+	next := windows.NewWindowRaw(root, 0, 0, 0, 1, 1, nil)
+	description := windows.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 1, 1, nil)
+	description.SetID(605)
+	button := windows.NewWindowRaw(root, gui.StatusEnabled, 0, 0, 1, 1, nil)
+	button.SetID(602)
+	selected := memmap.PtrUint32(0x5D4594, 0x7139F0-0x5D4594)
+	key := memmap.PtrPtr(0x587000, 0x5B08E4-0x587000)
+	inline := memmap.PtrT[[8]byte](0x587000, 0x5B08F4-0x587000)
+	oldSelected, oldKey, oldInline := *selected, *key, *inline
+	oldServer, oldAudio := GetServer, ClientPlaySoundSpecial
+	oldRoot, oldNext, oldProfile := classSelectionWindow_7139EC, classSelectionContinueButton_7139E4, classSelectionProfile_7139E0
+	t.Cleanup(func() {
+		*selected, *key, *inline = oldSelected, oldKey, oldInline
+		GetServer, ClientPlaySoundSpecial = oldServer, oldAudio
+		classSelectionWindow_7139EC, classSelectionContinueButton_7139E4, classSelectionProfile_7139E0 = oldRoot, oldNext, oldProfile
+	})
+	*selected, *key = 601, unsafe.Pointer(alloc.InternCString("fixture:current"))
+	*inline = [8]byte{'o', 'l', 'd', 'k', 'e', 'y'}
+	GetServer = func() Server { return &classSelectionTestServer{world: world} }
+	ClientPlaySoundSpecial = nil
+	classSelectionWindow_7139EC, classSelectionContinueButton_7139E4, classSelectionProfile_7139E0 = root, next, new(server.PlayerInfo)
+	var displayed string
+	description.SetMessageProc(func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+		if event.EventCode() != gui.EventStaticTextSetText {
+			return nil
+		}
+		text, _ := event.EventArgsC()
+		displayed = alloc.GoString16((*uint16)(alloc.PointerFromNativeWord(text)))
+		if *selected != 601 || classSelectionProfile_7139E0.PlayerClass() != player.Wizard {
+			t.Error("profile class changes before the description and selected window ID follows it")
+		}
+		return nil
+	})
+	if got := handleClassSelectionEvent_4A4A20(gui.EventControlMouseEnter, button); got != 1 || *selected != 602 {
+		t.Fatalf("class selection returned %d and selected %d", got, *selected)
+	}
+	if want := "MISSING:'fixture:current'"; displayed != want {
+		t.Fatalf("description = %q, want %q", displayed, want)
+	}
+}
 
 func TestClassInitialQuickbar4A4B70(t *testing.T) {
 	for _, tc := range []struct {
@@ -35,11 +85,11 @@ func TestClassInitialQuickbar4A4B70(t *testing.T) {
 			seedTable := memmap.PtrT[[20]byte](0x587000, 0x5B0884-0x587000)
 			expandedWord := memmap.PtrUint32(0x5D4594, QuickbarExpandedOffset_6D4918)
 			oldSeeds, oldExpandedWord, oldExpanded := *seedTable, *expandedWord, quickbarControlStorage.expanded
-			oldProfile, oldServer, oldHooks := classSelectProfile, GetServer, game2QuickbarTestHooks
+			oldProfile, oldServer, oldHooks := classSelectionProfile_7139E0, GetServer, game2QuickbarTestHooks
 			oldData, oldPlayer := mainQuickbarData_5A7968(), LocalClientPlayer_853BB0()
 			t.Cleanup(func() {
 				*seedTable, *expandedWord, quickbarControlStorage.expanded = oldSeeds, oldExpandedWord, oldExpanded
-				classSelectProfile, GetServer, game2QuickbarTestHooks = oldProfile, oldServer, oldHooks
+				classSelectionProfile_7139E0, GetServer, game2QuickbarTestHooks = oldProfile, oldServer, oldHooks
 				worldOwnerStorage.quickbarData_5A7968 = oldData
 				SetLocalClientPlayer_853BB0(oldPlayer)
 			})
@@ -59,14 +109,14 @@ func TestClassInitialQuickbar4A4B70(t *testing.T) {
 				}
 			}
 			worldOwnerStorage.quickbarData_5A7968 = unsafe.Pointer(data)
-			classSelectProfile = new(server.PlayerInfo)
-			classSelectProfile.SetPlayerClass(player.Wizard)
-			fixture := new(classQuickbarTestServer)
+			classSelectionProfile_7139E0 = new(server.PlayerInfo)
+			classSelectionProfile_7139E0.SetPlayerClass(player.Wizard)
+			fixture := &classSelectionTestServer{world: new(server.Server)}
 			fixture.world.Rand.Other = prand.New(0)
 			GetServer = func() Server {
 				if tc.changeClass {
-					classSelectProfile = new(server.PlayerInfo)
-					classSelectProfile.SetPlayerClass(player.Warrior)
+					classSelectionProfile_7139E0 = new(server.PlayerInfo)
+					classSelectionProfile_7139E0.SetPlayerClass(player.Warrior)
 				}
 				return fixture
 			}

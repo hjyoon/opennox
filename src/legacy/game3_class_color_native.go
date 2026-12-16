@@ -63,17 +63,17 @@ import (
 )
 
 //export nox_game_showSelClass_4A4840
-func nox_game_showSelClass_4A4840() C.int { return C.int(showCharacterClass()) }
+func nox_game_showSelClass_4A4840() C.int { return C.int(showCharacterClass_4A4840()) }
 
 //export sub_4A4970
-func sub_4A4970() C.int { return C.int(classSelectionStartOut()) }
+func sub_4A4970() C.int { return C.int(startClassSelectionSlideOut_4A4970()) }
 
 //export sub_4A49A0
-func sub_4A49A0() C.int { return C.int(classSelectionDoneOut()) }
+func sub_4A49A0() C.int { return C.int(finishClassSelectionSlideOut_4A49A0()) }
 
 //export sub_4A49D0
 func sub_4A49D0(win *C.nox_window, draw *C.nox_window_data) C.int {
-	return C.int(classSelectionDraw(asWindow(win), asWindowData(draw)))
+	return C.int(drawClassSelectionChoice_4A49D0(asWindow(win), asWindowData(draw)))
 }
 
 //export sub_4A5E90

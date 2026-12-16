@@ -2,6 +2,7 @@ package opennox
 
 import (
 	"fmt"
+	"math"
 	"strings"
 
 	"github.com/opennox/libs/object"
@@ -38,9 +39,29 @@ func e2eAIFirstAttackMode(mode string) (kind string, descending, obstacle bool, 
 	return parts[0], descending, obstacle, true
 }
 
-// Only prepares ordinary stock placement. Lane selection uses wall traces and
-// conservative prop bounds, independently of the vision function under test.
+func e2eAIAttackLaneAvoidsLava(from, to types.Pointf, tileAt func(types.Pointf) int) bool {
+	const lavaTileIndex = 6
+	// A floor tile is split into smaller regions by its edges. Sample the
+	// segment between dry endpoints as well as the endpoints themselves.
+	const maxProbeSpacing = 4
+	delta := to.Sub(from)
+	steps := max(1, int(math.Ceil(delta.Len()/maxProbeSpacing)))
+	for i := 0; i <= steps; i++ {
+		point := from.Add(delta.Mul(float32(i) / float32(steps)))
+		if tileAt(point) == lavaTileIndex {
+			return false
+		}
+	}
+	return true
+}
+
+// Choose a stock placement using walls, prop bounds, and floor hazards.
+// The vision and damage paths run once normal gameplay resumes.
 func e2eAIFirstAttackArena(host *server.Object, radius float32, descending bool) (types.Pointf, types.Pointf, error) {
+	laneClear := func(from, to types.Pointf) bool {
+		return e2eWarriorLaneClear(host, from, to) &&
+			e2eAIAttackLaneAvoidsLava(from, to, legacy.Nox_xxx_tileNFromPoint_411160)
+	}
 	delta := types.Ptf(128, 96)
 	if descending {
 		delta.Y = -delta.Y
@@ -54,14 +75,14 @@ func e2eAIFirstAttackArena(host *server.Object, radius float32, descending bool)
 				}
 				from := host.WorldPosition.Add(types.Ptf(float32(x), float32(y)))
 				to := from.Add(delta)
-				if !e2eWarriorLaneClear(host, from, to) || !e2eWarriorLaneClear(host, from.Add(side), to.Add(side)) || !e2eWarriorLaneClear(host, from.Sub(side), to.Sub(side)) {
+				if !laneClear(from, to) || !laneClear(from.Add(side), to.Add(side)) || !laneClear(from.Sub(side), to.Sub(side)) {
 					continue
 				}
 				clear := true
 				for _, center := range []types.Pointf{from, to} {
 					for dir := 0; dir < 256; dir += 16 {
 						cosine, sine := server.SinCosDir(byte(dir))
-						if !e2eWarriorLaneClear(host, center, center.Add(types.Ptf(radius*cosine, radius*sine))) {
+						if !laneClear(center, center.Add(types.Ptf(radius*cosine, radius*sine))) {
 							clear = false
 							break
 						}
@@ -207,7 +228,9 @@ func (f *e2eAIFirstAttackFixture) observe() bool {
 		return false
 	}
 	if !f.acquired || !f.fought || !f.acceptsDamageSource(f.host.DamageSource) || (f.kind == "Urchin" || f.kind == "Imp") && !f.missile {
-		e2eError(fmt.Errorf("unforced AI damage lacks acquisition/combat/source: mode=%s acquired=%t fought=%t missile=%t source=%p/%p", f.mode, f.acquired, f.fought, f.missile, f.host.DamageSource, f.enemy))
+		position := f.host.WorldPosition
+		e2eError(fmt.Errorf("unforced AI damage lacks acquisition/combat/source: mode=%s acquired=%t fought=%t missile=%t source=%p/%p damage-type=%d host-position=%v host-tile=%d",
+			f.mode, f.acquired, f.fought, f.missile, f.host.DamageSource, f.enemy, f.host.DamageType, position, legacy.Nox_xxx_tileNFromPoint_411160(position)))
 		return true
 	}
 	dr := noxClient.Objs.ByNetCode(uint16(noxServer.GetUnitNetCode(f.enemy)))

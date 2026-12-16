@@ -6,9 +6,34 @@ import (
 	"testing"
 	"time"
 
+	"github.com/opennox/libs/types"
 	"github.com/opennox/opennox/v1/server"
 	"gopkg.in/yaml.v2"
 )
+
+func TestE2EAIFirstAttackLaneAvoidsLava(t *testing.T) {
+	tileAt := func(point types.Pointf) int {
+		if 11 <= point.X && point.X <= 17 && point.Y >= 0 {
+			return 6
+		}
+		return 0
+	}
+	for _, tc := range []struct {
+		name     string
+		from, to types.Pointf
+		clear    bool
+	}{
+		{"dry lane", types.Ptf(0, -1), types.Ptf(24, -1), true},
+		{"lava between dry endpoints", types.Ptf(0, 0), types.Ptf(24, 0), false},
+		{"lava at the endpoint", types.Ptf(0, 0), types.Ptf(11, 0), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := e2eAIAttackLaneAvoidsLava(tc.from, tc.to, tileAt); got != tc.clear {
+				t.Fatalf("lane clear = %t, want %t", got, tc.clear)
+			}
+		})
+	}
+}
 
 func TestE2EAIFirstAttackDamageSource(t *testing.T) {
 	enemy, weapon, missile, unrelated := new(server.Object), new(server.Object), new(server.Object), new(server.Object)

@@ -11,29 +11,7 @@ import (
 // GAME.EXE 00417F50 is at PE32 file offset 0x17F50.
 func (s *Server) GameBallReset417F50(previousBall *server.Object) int {
 	srv := s.S()
-	markerType := uint16(srv.Types.IndByID("GameBallStart"))
-	markerCount := 0
-	for obj := srv.Objs.First(); obj != nil; obj = obj.Next() {
-		if obj.TypeInd == markerType {
-			markerCount++
-		}
-	}
-	if markerCount == 0 {
-		return 0
-	}
-
-	selectedMarker := srv.Rand.Logic.IntClamp(0, markerCount-1)
-	var marker *server.Object
-	for obj := srv.Objs.First(); obj != nil; obj = obj.Next() {
-		if obj.TypeInd != markerType {
-			continue
-		}
-		if selectedMarker == 0 {
-			marker = obj
-			break
-		}
-		selectedMarker--
-	}
+	marker := s.gameBallStartMarker_417F50()
 	if marker == nil {
 		return 0
 	}
@@ -60,13 +38,47 @@ func (s *Server) GameBallReset417F50(previousBall *server.Object) int {
 	ball.ExternalAccel.Y = 0
 
 	if previousBall != nil {
-		for player := srv.Players.First(); player != nil; player = srv.Players.Next(player) {
-			if player.CameraTarget() == previousBall {
-				player.CameraUnlock()
-				player.CameraFollow(ball)
-			}
-		}
+		s.retargetGameBallCameras_41807A(previousBall, ball)
 		s.DelayedDelete(previousBall)
 	}
 	return 1
+}
+
+func (s *Server) gameBallStartMarker_417F50() *server.Object {
+	srv := s.S()
+	if s.gameBallStartType_6552BC == 0 {
+		s.gameBallStartType_6552BC = uint32(srv.Types.IndByID("GameBallStart"))
+	}
+	markerType := s.gameBallStartType_6552BC
+	markerCount := 0
+	for obj := srv.Objs.First(); obj != nil; obj = obj.Next() {
+		if uint32(obj.TypeInd) == markerType {
+			markerCount++
+		}
+	}
+	if markerCount == 0 {
+		return nil
+	}
+
+	selectedMarker := srv.Rand.Logic.IntClamp(0, markerCount-1)
+	for obj := srv.Objs.First(); obj != nil; obj = obj.Next() {
+		if uint32(obj.TypeInd) != markerType {
+			continue
+		}
+		if selectedMarker == 0 {
+			return obj
+		}
+		selectedMarker--
+	}
+	return nil
+}
+
+func (s *Server) retargetGameBallCameras_41807A(previousBall, ball *server.Object) {
+	for unit := s.Players.FirstUnit(); unit != nil; unit = s.Players.NextUnit(unit) {
+		player := unit.ControllingPlayer()
+		if player.CameraTarget() == previousBall {
+			player.CameraUnlock()
+			player.CameraFollow(ball)
+		}
+	}
 }

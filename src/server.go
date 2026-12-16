@@ -108,6 +108,7 @@ type Server struct {
 	springs   serverSprings
 
 	mapEntryWaypointName_74E68C string // GAME.EXE stores the name at 0074E68C and the pending flag at 0074E70C.
+	gameBallStartType_6552BC    uint32
 
 	configUnbind []func()
 

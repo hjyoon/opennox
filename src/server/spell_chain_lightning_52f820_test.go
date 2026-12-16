@@ -265,6 +265,118 @@ func TestSpellChainLightningUpdate52F8A0UsesSignedBounceLimit(t *testing.T) {
 	}
 }
 
+func TestChainLightningClosest52FF10UsesPE32ScoreAndCheckOrder(t *testing.T) {
+	for _, scenario := range []string{"score spill", "unordered score", "live flags"} {
+		t.Run(scenario, func(t *testing.T) {
+			caster := &Object{ObjClass: object.ClassMonster}
+			first := &Object{
+				ObjClass:      object.ClassMonster,
+				WorldPosition: types.Ptf(math.Nextafter32(1, 0), 0.0003),
+			}
+			second := &Object{
+				ObjClass:      object.ClassMonster,
+				WorldPosition: types.Ptf(math.Nextafter32(1, 0), 0.00028),
+			}
+			if scenario == "unordered score" {
+				first.WorldPosition.X = float32(math.NaN())
+				second.WorldPosition.X = 0.5
+			}
+			if scenario == "live flags" {
+				first.ObjFlags = 0x20
+				first.WorldPosition = types.Ptf(0.125, 0)
+			}
+			rt := SpellChainLightningRuntime52F820{
+				ObjectsInCircle: func(_ types.Pointf, _ float32, visit func(*Object) bool) {
+					visit(first)
+					if scenario != "unordered score" {
+						visit(second)
+					}
+				},
+				IsEnemy: func(owner, target *Object) bool {
+					if owner != caster {
+						t.Fatal("wrong Chain Lightning owner")
+					}
+					if target == first {
+						target.ObjFlags = 0
+					}
+					return true
+				},
+				CanInteract: func(_, _ *Object) bool { return true },
+			}
+			record := &DurSpell{Caster: caster}
+			if got := chainLightningBuildTargets52F8A0(record, 1, 1, rt)[0]; got != first {
+				t.Fatalf("selected %p, want %p", got, first)
+			}
+		})
+	}
+}
+
+func TestChainLightningBounces52FA59UseOriginalRadiiAndLastScoreLimit(t *testing.T) {
+	caster := &Object{ObjClass: object.ClassMonster}
+	positions := [...]float32{1, 9, 4, 10, 11.875}
+	var targets [5]*Object
+	for i, x := range positions {
+		targets[i] = &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(x, 0)}
+	}
+	wantRadii := [...]uint32{0x41200000, 0x4117ffff, 0x410fffff, 0x41080000, 0x41000000}
+	wantCenters := [...]float32{0, 1, 1, 9, 4}
+	queries := 0
+	rt := SpellChainLightningRuntime52F820{
+		ObjectsInCircle: func(center types.Pointf, radius float32, visit func(*Object) bool) {
+			i := queries
+			queries++
+			if i >= len(targets) {
+				t.Fatalf("unexpected query %d", i)
+			}
+			if center.X != wantCenters[i] || math.Float32bits(radius) != wantRadii[i] {
+				t.Errorf("query %d center = %v, radius bits = %08X", i, center, math.Float32bits(radius))
+			}
+			visit(targets[i])
+		},
+		IsEnemy: func(_, _ *Object) bool { return true },
+		CanInteract: func(_, target *Object) bool {
+			if target == targets[4] {
+				target.WorldPosition.X = 12
+			}
+			return true
+		},
+	}
+	record := &DurSpell{Caster: caster}
+	if got := chainLightningBuildTargets52F8A0(record, 10, 5, rt); got != targets || queries != len(targets) {
+		t.Fatalf("targets = %v, want %v, queries = %d", got, targets, queries)
+	}
+}
+
+func TestChainLightningFallback52FA66UsesLiveCaster(t *testing.T) {
+	caster := &Object{ObjClass: object.ClassPlayer}
+	cursor := &Object{}
+	caster.UpdateData = unsafe.Pointer(&PlayerUpdateData{CursorTarget: cursor})
+	replacement := &Object{WorldPosition: types.Ptf(5, 0)}
+	candidate := &Object{ObjClass: object.ClassMonster, WorldPosition: types.Ptf(12, 0)}
+	record := &DurSpell{Caster: caster}
+	rt := SpellChainLightningRuntime52F820{
+		IsEnemy: func(owner, target *Object) bool {
+			if owner != caster {
+				t.Fatalf("enemy check owner = %p, want %p", owner, caster)
+			}
+			if target == cursor {
+				record.Caster = replacement
+				return false
+			}
+			return true
+		},
+		ObjectsInCircle: func(_ types.Pointf, _ float32, visit func(*Object) bool) {
+			visit(candidate)
+		},
+		CanInteract: func(source, target *Object) bool {
+			return source == replacement && target == candidate
+		},
+	}
+	if got := chainLightningBuildTargets52F8A0(record, 10, 1, rt)[0]; got != candidate {
+		t.Fatalf("selected %p, want %p", got, candidate)
+	}
+}
+
 func TestSpellChainLightningTrap52F8A0DamagesVisibleTargets(t *testing.T) {
 	w := newChainLightningTestWorld52F820()
 	w.object("target", object.ClassMonster, 20, 0)

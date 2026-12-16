@@ -94,16 +94,17 @@ func SpellChainLightningDestroy530100(record *DurSpell, rt SpellChainLightningRu
 	return result
 }
 
-func chainLightningClosest52FF10(center types.Pointf, radius float32, source, owner *Object, selected []*Object, rt SpellChainLightningRuntime52F820) *Object {
-	bestDistance := radius * radius
+func chainLightningClosest52FF10(center types.Pointf, radius, bestDistanceSquared float32, source, owner *Object, selected []*Object, rt SpellChainLightningRuntime52F820) *Object {
 	var best *Object
 	rt.ObjectsInCircle(center, radius, func(target *Object) bool {
-		if target == source || target == owner || uint32(target.ObjClass)&0x20006 == 0 ||
-			uint32(target.ObjFlags)&0x8020 != 0 ||
-			uint8(target.ObjClass)&2 != 0 && uint32(target.ObjSubClass)&0x8000 != 0 {
+		if uint32(target.ObjClass)&0x20006 == 0 {
 			return true
 		}
 		if owner != nil && !rt.IsEnemy(owner, target) {
+			return true
+		}
+		if uint8(target.ObjClass)&2 != 0 && uint32(target.ObjSubClass)&0x8000 != 0 ||
+			uint32(target.ObjFlags)&0x8020 != 0 || target == source || target == owner {
 			return true
 		}
 		for _, previous := range selected {
@@ -114,11 +115,11 @@ func chainLightningClosest52FF10(center types.Pointf, radius float32, source, ow
 		if !rt.CanInteract(source, target) {
 			return true
 		}
-		dx := target.WorldPosition.X - source.WorldPosition.X
-		dy := target.WorldPosition.Y - source.WorldPosition.Y
-		distance := dx*dx + dy*dy
-		if distance < bestDistance {
-			bestDistance = distance
+		distanceSquared := pointDistanceSquared53(target.WorldPosition, source.WorldPosition)
+		// 0052FFAD compares the wide score against the stored binary32 score.
+		// C0 is set on a smaller or unordered result. Only the new score spills.
+		if !(distanceSquared >= float64(bestDistanceSquared)) {
+			bestDistanceSquared = experienceSpill32TowardZero(distanceSquared)
 			best = target
 		}
 		return true
@@ -143,51 +144,55 @@ func chainLightningTrapEffect530020(record *DurSpell, radius float32, rt SpellCh
 }
 
 func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLimit int32, rt SpellChainLightningRuntime52F820) [5]*Object {
-	caster := record.Caster
+	owner := record.Caster
+	caster := owner
+	radiusSquared := experienceSpill32TowardZero(float64(radius) * float64(radius))
 	var targets [5]*Object
 	if uint8(caster.ObjClass)&4 != 0 {
 		if update := caster.UpdateDataPlayer(); update != nil {
-			if cursor := update.CursorTarget; cursor != nil && rt.IsEnemy(caster, cursor) {
-				// 0052FA2F reloads the caster after the enemy check. FCOMP
-				// at 0052FA39 accepts a surface distance within the range,
-				// including unordered comparisons.
-				distanceSource := record.Caster
-				if distanceSource == nil {
-					distanceSource = caster
+			if cursor := update.CursorTarget; cursor != nil {
+				enemy := rt.IsEnemy(caster, cursor)
+				// 0052FA2F and 0052FA66 use the live caster for distance.
+				if liveCaster := record.Caster; liveCaster != nil {
+					caster = liveCaster
 				}
-				if !(ObjectDistance4E6C00(distanceSource, cursor) > float64(radius)) {
+				// FCOMP at 0052FA39 accepts unordered comparisons.
+				if enemy && !(ObjectDistance4E6C00(caster, cursor) > float64(radius)) {
 					targets[0] = cursor
 				}
 			}
 		}
 	}
 	if targets[0] == nil {
-		targets[0] = chainLightningClosest52FF10(record.CastOrigin, radius, caster, caster, nil, rt)
+		targets[0] = chainLightningClosest52FF10(record.CastOrigin, radius, radiusSquared, caster, owner, nil, rt)
 	}
 	if targets[0] == nil {
 		return targets
 	}
 	count := 1
-	search := func(source *Object, scale float32) {
+	search := func(source *Object, scale, distanceLimitSquared float32) {
 		if source == nil || count >= len(targets) {
 			return
 		}
-		if target := chainLightningClosest52FF10(source.WorldPosition, radius*scale, source, caster, targets[:count], rt); target != nil {
+		bounceRadius := experienceSpill32TowardZero(float64(radius) * float64(scale))
+		if target := chainLightningClosest52FF10(source.WorldPosition, bounceRadius, distanceLimitSquared, source, owner, targets[:count], rt); target != nil {
 			targets[count] = target
 			count++
 		}
 	}
 	if targetLimit > 1 {
-		search(targets[0], 0.94999999)
+		search(targets[0], 0.95, radiusSquared)
 	}
 	if targetLimit > 2 {
-		search(targets[0], 0.89999998)
+		search(targets[0], 0.9, radiusSquared)
 	}
 	if targetLimit > 3 && targets[1] != nil {
-		search(targets[1], 0.85000002)
+		search(targets[1], 0.85, radiusSquared)
 	}
 	if targetLimit > 4 && targets[2] != nil {
-		search(targets[2], 0.80000001)
+		// 0052FBB4 squares the stored radius-squared score for the last bounce.
+		lastDistanceLimit := experienceSpill32TowardZero(float64(radiusSquared) * float64(radiusSquared))
+		search(targets[2], 0.8, lastDistanceLimit)
 	}
 	return targets
 }

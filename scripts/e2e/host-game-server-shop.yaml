@@ -1,6 +1,6 @@
 map-profile: arena-stock
 screen-references:
-# Stock BluDeath reference captures with the bundled English and Korean text.
+  # OpenNox software-renderer references with the stock BluDeath map.
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
     environment:
@@ -10,13 +10,13 @@ screen-references:
       language: 8
       original-english-font: false
     frames:
-      "host game server shop": 6a1b3e073ec621c84b6e39644e5bebdf22c31aa5eb39bd78796357d121f975c5
-      "host game server shop buy mode": 871b8119d9d1904220a7a06c13eb2c6842b1bf846426c32ebd69aa8a1c5938e0
-      "host game server shop purchased": 18da28bf4520b975c03b41f7a9aed8b995f34c1b1fb280f387d97ddd77bebd6a
-      "host game server shop sell quote": c7ebadf2b809e1f08406e8a303961ed3810f639f4383b50dfdf8f3ecfbe9bac3
-      "host game server shop sold": 38326d4ccfae4904385ab5772025cd85a8573f2919612fdabbc50d8dcee658af
-      "host game server shop repair quote": 6d4367037f243520e87649a5f3bd2e9e4940482707c04e32b8c5d059476942f8
-      "host game server shop repaired": d6a0747c7be7528a4e9f4a49af3a459c18e88508caa5e94c908e65003bddbe33
+      "host game server shop": 7aee00bfb0e72b657f3c5ad19d1a000c86da7373f647bac09031ef458df15b6c
+      "host game server shop buy mode": 65a36a2aa90abaeb136425c2bf94bb46277c2178a0a78a790b8a803a363bd8e7
+      "host game server shop purchased": 42af72f6e105e82f37e774d78d15fcb5500220b266b3012669276963d1113b48
+      "host game server shop sell quote": 70dfd02f091e76f570e4dfff12786598f2bce6f09101fffab7542b8d5cfee848
+      "host game server shop sold": c96f01f7b5e090ca200a3d483b6ce6f21c0bc61b57e98a27fbd24fec2d883f11
+      "host game server shop repair quote": c95b43a78e2bedb262b535762b8b79f154e22b97ae7ddc69dda2d2bd748ac73f
+      "host game server shop repaired": e021db66d081280f86e31c8034a162a65375549806ea955fc8f0c38509a60a10
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
     environment:
@@ -26,13 +26,13 @@ screen-references:
       language: 8
       original-english-font: false
     frames:
-      "host game server shop": 830f7bd620ec3a4495e3a030e656abce88f9e95ea771616b78cfdee88718c1e8
-      "host game server shop buy mode": ebf90f914928ba8bc0e8f1d6e95d96cf34496f9a95d5bcb93856cea50f8e330c
-      "host game server shop purchased": 908daed1dba53a0bce2aaa46288fdbc1ac7ce2d827588e82f02cac5e67987cf2
-      "host game server shop sell quote": 60829c17c156993f3be3af6232e7d5f5af00b476ba83d5c698b8d0675c540048
-      "host game server shop sold": 8593144ffa2128898f7a9409a442bd01b179e974f645e08e8f5c8c3141180e38
-      "host game server shop repair quote": 0822f865657e2c2f42f38765268e02f74cc99526bb6eeb4137b73a35ffc38f6c
-      "host game server shop repaired": 946d394c613c9c4c0d9bb6dddb2bd50ca3b98a68e30eeb840b3f8313d99cd50a
+      "host game server shop": 8d2f9fc80f8f46836e2aa8e02a3a5a005a0587feb07b8d0be67fcfddede9b1c4
+      "host game server shop buy mode": c235d3f99f80ccd15ad2db965d200bdcca015ed252a39027e91c9e016d0a0896
+      "host game server shop purchased": 5f0846fbcaa8756c3223389c6b3e22acb458af6f2f4c4c92e73e6907b2943b09
+      "host game server shop sell quote": 616f56b19b2377aa1d38c738e9fdf82110346bfff9f0df64d71fb4558638bf92
+      "host game server shop sold": 7be5a5e5d02d05e9cab0f5c3cb23bde0e6b38c29eed9b1a65dbf54e68dbd2c62
+      "host game server shop repair quote": 953882557d68f0f2cf937874ac936798ac3ea54a32e65c2f2db21996075582cd
+      "host game server shop repaired": 553edecec2b69ad4cbe5c07526ac414b20cacebcb1932a2b30878d9bbffa2a7d
 # Earlier text-only references.
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21

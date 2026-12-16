@@ -359,8 +359,8 @@ func (c *Client) SampleWorldLight_469920(p image.Point) []uint32 {
 		return c.tiles.lightsOutBuf
 	}
 
-	x := int(int32(p.X) - int32(c.tiles.lightGridOriginX_85B7C8))
-	y := int(int32(p.Y) - int32(c.tiles.lightGridOriginY_85B7CC))
+	x := int32(p.X) - int32(c.tiles.lightGridOriginX_85B7C8)
+	y := int32(p.Y) - int32(c.tiles.lightGridOriginY_85B7CC)
 
 	column := x / lightGrid
 	row := y / lightGrid
@@ -376,26 +376,19 @@ func (c *Client) SampleWorldLight_469920(p image.Point) []uint32 {
 	bottomLeft := c.tiles.lightGrid_853BC0[column][row+1]
 	bottomRight := c.tiles.lightGrid_853BC0[column+1][row+1]
 
-	var top noxrender.RGB
-	top.R = topLeft.R + offsetX*(topRight.R-topLeft.R)/lightGrid
-	top.G = topLeft.G + offsetX*(topRight.G-topLeft.G)/lightGrid
-	top.B = topLeft.B + offsetX*(topRight.B-topLeft.B)/lightGrid
-
-	var bottom noxrender.RGB
-	bottom.R = bottomLeft.R + offsetX*(bottomRight.R-bottomLeft.R)/lightGrid
-	bottom.G = bottomLeft.G + offsetX*(bottomRight.G-bottomLeft.G)/lightGrid
-	bottom.B = bottomLeft.B + offsetX*(bottomRight.B-bottomLeft.B)/lightGrid
-
-	var result noxrender.RGB
-	result.R = top.R + offsetY*(bottom.R-top.R)/lightGrid
-	result.G = top.G + offsetY*(bottom.G-top.G)/lightGrid
-	result.B = top.B + offsetY*(bottom.B-top.B)/lightGrid
-
 	dst := c.tiles.lightsOutBuf[3:]
-	dst[0] = uint32(result.R >> 16)
-	dst[1] = uint32(result.G >> 16)
-	dst[2] = uint32(result.B >> 16)
+	dst[0] = interpolateWorldLightChannel_469920(topLeft.R, topRight.R, bottomLeft.R, bottomRight.R, offsetX, offsetY)
+	dst[1] = interpolateWorldLightChannel_469920(topLeft.G, topRight.G, bottomLeft.G, bottomRight.G, offsetX, offsetY)
+	dst[2] = interpolateWorldLightChannel_469920(topLeft.B, topRight.B, bottomLeft.B, bottomRight.B, offsetX, offsetY)
 	return dst
+}
+
+// interpolateWorldLightChannel_469920 keeps the original signed DWORD
+// subtraction, multiplication, division, and channel shift.
+func interpolateWorldLightChannel_469920(topLeft, topRight, bottomLeft, bottomRight int, offsetX, offsetY int32) uint32 {
+	top := int32(topLeft) + offsetX*(int32(topRight)-int32(topLeft))/lightGrid
+	bottom := int32(bottomLeft) + offsetX*(int32(bottomRight)-int32(bottomLeft))/lightGrid
+	return uint32((top + offsetY*(bottom-top)/lightGrid) >> 16)
 }
 
 // updateFloorLightRamp_4814F0 interpolates the 23 RGB values between adjacent

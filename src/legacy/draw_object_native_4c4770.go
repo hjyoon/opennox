@@ -57,18 +57,18 @@ func doorSpriteVisibleInSight_4C488E(viewport *noxrender.Viewport, drawable *cli
 	return visible
 }
 
-func spriteWorldLight_4C49F0(drawable *client.Drawable) *[9]byte {
-	var lightRGB unsafe.Pointer
+func spriteWorldLight_4C49F0(drawable *client.Drawable) [3]byte {
 	if (drawable.Class().Has(object.ClassLight) && drawable.Flags().Has(object.FlagEnabled)) ||
 		drawable.Flags().Has(object.FlagSelected) {
-		lightRGB = memmap.PtrOff(0x587000, spriteFullBrightnessRGBOffset_5B4480)
-	} else {
-		worldPos := drawable.Pos()
-		sample := GetClient().SampleWorldLight_469920(image.Pt(int(int32(worldPos.X)), int(int32(worldPos.Y))))
-		lightRGB = unsafe.Pointer(&sample[0])
+		return [3]byte{
+			memmap.Uint8(0x587000, spriteFullBrightnessRGBOffset_5B4480),
+			memmap.Uint8(0x587000, spriteFullBrightnessRGBOffset_5B4480+4),
+			memmap.Uint8(0x587000, spriteFullBrightnessRGBOffset_5B4480+8),
+		}
 	}
 	// GAME.EXE uses the low byte of each of the three PE32 color DWORDs.
-	return (*[9]byte)(lightRGB)
+	sample := GetClient().SampleWorldLight_469920(drawable.Pos())
+	return [3]byte{byte(sample[0]), byte(sample[1]), byte(sample[2])}
 }
 
 func drawObjectSetAlpha(alpha byte) {
@@ -198,7 +198,7 @@ func drawSpriteWithWorldLight_4C4770(vp *noxrender.Viewport, drawable *client.Dr
 		drawObjectSetTint(int32(clientRenderColors.skyBlue))
 	} else {
 		render.Data().SetColorMultiplication_4345F0(1)
-		render.SetColorMultAndIntensityRGB(light[0], light[4], light[8])
+		render.SetColorMultAndIntensityRGB(light[0], light[1], light[2])
 	}
 
 	applySpriteFade_4C4770(vp, drawable)

@@ -4179,6 +4179,13 @@
       "purpose": "Clear transient rays first and duration rays second, before the health indicators and remaining client drawables. PE32 file offset 0x067E6A."
     },
     {
+      "name": "sampleWorldLight_469920",
+      "address": "0x00469920",
+      "size": 615,
+      "sha256": "204870085d4627be5515e9933b664a0dcb6a86f94b987da37991b6583a52409d",
+      "purpose": "Interpolate the four light cells using signed DWORD deltas and products, preserve truncating division, and return a fixed white record outside the sampled grid or with soft lighting disabled. PE32 file offset 0x069920."
+    },
+    {
       "name": "wallDirectionByName_469FB0",
       "address": "0x00469FB0",
       "size": 91,
@@ -37716,6 +37723,13 @@
       "size": 20,
       "sha256": "71ad34b4314554d96dbfcccd7b1e94f62509163a12ac0ee6002fa03112a54118",
       "purpose": "NUL-terminated localization key for the approved player name and class level caption. PE32 file offset 0x1A9624."
+    },
+    {
+      "name": "whiteWorldLightSample_5A9C00",
+      "address": "0x005A9C00",
+      "size": 12,
+      "sha256": "0ef1c3ba1fbbe2f9790017979c56bfc04254429f2a0cc18a02dd6cb333d376ad",
+      "purpose": "Three original white RGB DWORDs returned by 00469B7D. PE32 file offset 0x1A9C00."
     },
     {
       "name": "wallDirectionNames_5A9E14",

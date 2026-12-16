@@ -14,12 +14,21 @@ import (
 	"github.com/opennox/opennox/v1/common/ntype"
 )
 
+const (
+	inventoryPassThroughUpperOffset_5A84C0 = 0x5A84C0 - 0x587000 // Returned by GAME.EXE 004676B0.
+	inventoryPassThroughLowerOffset_5A84D0 = 0x5A84D0 - 0x587000 // Returned by GAME.EXE 004676C0.
+	inventoryDragOriginOffset_6D7C40       = 0x6D7C40 - 0x5D4594 // X at 00464FD5, Y at 00464FDB.
+)
+
 func clientInventoryStorageIndex(point *ntype.Point32) (column, row int32) {
 	return (point.X - 314) / 50, int32((uint32(point.Y) + uint32(legacyWords.inventoryPanelScrollY_6D7C04) - 13) / 50)
 }
 
-func clientInventoryCheckTabs(point *ntype.Point32) bool {
-	return inventoryPointInRect(point, 0x587000, 136384) || inventoryPointInRect(point, 0x587000, 136400)
+// InventoryPassThroughContains checks the two closed rectangles used by
+// GAME.EXE 00464F42 for inventory input and 0046BF5C for the world cursor.
+func InventoryPassThroughContains(point *ntype.Point32) bool {
+	return inventoryPointInRect(point, 0x587000, inventoryPassThroughUpperOffset_5A84C0) ||
+		inventoryPointInRect(point, 0x587000, inventoryPassThroughLowerOffset_5A84D0)
 }
 
 func handleInventoryPointer(event int, packed uintptr) int32 {
@@ -66,7 +75,7 @@ func handleInventoryPointer(event int, packed uintptr) int32 {
 		if Nox_xxx_playerAnimCheck_4372B0() != 0 {
 			return 1
 		}
-		if clientInventoryCheckTabs(&local) {
+		if InventoryPassThroughContains(&local) {
 			return int32(bool2int(inventoryOwner.interactionMode_6D4A9C == inventoryIdentifyMode))
 		}
 		button := inventoryWindowOwner.scrollUp
@@ -105,7 +114,7 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 		if memmap.Uint8(0x5D4594, inventoryStatsPanelOffset_6D4AA2) == 1 && inventoryPointInRect(local, 0x587000, inventoryDollBoundsOffset_5A8490) {
 			return 1
 		}
-		if clientInventoryCheckTabs(local) {
+		if InventoryPassThroughContains(local) {
 			return 0
 		}
 		if memmap.Uint8(0x5D4594, inventoryJournalPanelOffset_6D4AA1) != 0 {
@@ -120,7 +129,7 @@ func clientInventoryPress(local *ntype.Point32) int32 {
 		if dragged := clientInventoryDragged; dragged != nil {
 			Nox_xxx_cursorSetDraggedItem_477690(dragged)
 			MarkLegacyInputSlotFrame_4160D0(0)
-			*memmap.PtrT[ntype.Point32](0x5D4594, 1062572) = *local
+			*memmap.PtrT[ntype.Point32](0x5D4594, inventoryDragOriginOffset_6D7C40) = *local
 			Nox_xxx_clientPlaySoundSpecial_452D80(791, 100)
 		}
 	}
@@ -148,12 +157,12 @@ func clientInventoryRelease(screen, local *ntype.Point32) {
 
 	fromColumn := int32(legacyWords.inventoryClickColumn_6D4A58)
 	fromRow := int32(legacyWords.inventoryClickRow_6D4A5C)
-	if !inventoryPanelContains(screen) || clientInventoryCheckTabs(local) {
+	if !inventoryPanelContains(screen) || InventoryPassThroughContains(local) {
 		clientInventoryDropOutside(dragged, screen, fromColumn, fromRow)
 		return
 	}
-	initial := memmap.PtrT[ntype.Point32](0x5D4594, 1062572)
-	dx, dy := initial.X-local.X, initial.Y-local.Y
+	dragOrigin := memmap.PtrT[ntype.Point32](0x5D4594, inventoryDragOriginOffset_6D7C40)
+	dx, dy := dragOrigin.X-local.X, dragOrigin.Y-local.Y
 	inStorage := inventoryPointInRect(local, 0x587000, inventoryStorageBoundsOffset_5A84A0)
 	if !LegacyInputSlotElapsed_4160F0(0, uint32(gameFPS()/3)) && dx*dx+dy*dy < 100 {
 		if inStorage {

@@ -66,9 +66,9 @@ func SwapAlternateEquipment_4672C0() {
 	if player == nil || playerDrawable.AnimationState == 34 {
 		return
 	}
-	cursor := memmap.PtrT[ntype.Point32](0x5D4594, 1062572)
+	dragOrigin := memmap.PtrT[ntype.Point32](0x5D4594, inventoryDragOriginOffset_6D7C40)
 	bounds := memmap.PtrT[[4]int32](0x587000, inventoryDollBoundsOffset_5A8490)
-	if guiGeometryPointInRect4281F0(cursor, bounds) == 1 {
+	if guiGeometryPointInRect4281F0(dragOrigin, bounds) == 1 {
 		Nox_xxx_cursorSetDraggedItem_477690(nil)
 	}
 	alternateCell := savedAlternateWeaponCell()

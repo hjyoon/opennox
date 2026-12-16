@@ -4,7 +4,6 @@ import (
 	"image"
 	"slices"
 	"sync"
-	"unsafe"
 
 	"github.com/opennox/libs/client/keybind"
 	"github.com/opennox/libs/client/seat"
@@ -14,6 +13,7 @@ import (
 	"github.com/opennox/opennox/v1/client/input"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -259,15 +259,31 @@ func (c *CtrlEventHandler) collectMatchingControlBindings_42D220(inp *input.Hand
 	return matches
 }
 
-func loadRect(p unsafe.Pointer) image.Rectangle {
-	rp := (*[4]int32)(p)
-	return image.Rect(
-		int(rp[0]), int(rp[1]),
-		int(rp[2]), int(rp[3]),
-	)
+// worldCursorWindowHit_46BF0C follows the front-to-back check at PE32 0x06BF0C.
+func worldCursorWindowHit_46BF0C(front, inventory *gui.Window, point image.Point) (inventoryPassThrough, blocksWorldCursor bool) {
+	point32 := ntype.Point32{X: int32(point.X), Y: int32(point.Y)}
+	for window := front; window != nil; window = window.Prev() {
+		if window.Flags.Has(gui.StatusHidden) || !window.PointIn(point) {
+			continue
+		}
+		if window == inventory && legacy.InventoryPassThroughContains(&point32) {
+			return true, false
+		}
+		return false, windowOrAncestorHidden_46C2A0(window) != 1
+	}
+	return false, false
+}
+
+// worldCursorDistanceSquared_46BFC9 uses the signed DWORD result compared at
+// PE32 0x06C000 and 0x06C068. The usable-object path does the same at 0x06BEC9.
+func worldCursorDistanceSquared_46BFC9(camera, target image.Point) int32 {
+	dx := int32(camera.X) - int32(target.X)
+	dy := int32(camera.Y) - int32(target.Y)
+	return dx*dx + dy*dy
 }
 
 const (
+	worldCursorDisabledOffset_6D8580      = 0x6D8580 - 0x5D4594 // GAME.EXE 0046BDAD skips the world cursor when set.
 	worldCursorMimicTypeOffset_6D8584     = 0x6D8584 - 0x5D4594 // GAME.EXE 0046BE71 caches the Mimic type index.
 	worldCursorDialogStatus_46BE4E        = 0x10                // Drawable PE32 +0x118 allows the talk cursor.
 	worldCursorUseBlockedMask_46BE89      = 0x0C                // Drawable PE32 +0x118 blocks the use cursor.
@@ -281,7 +297,7 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 	if gameGetPlayState() != 3 {
 		return
 	}
-	if memmap.Uint32(0x5D4594, 1064940) != 0 {
+	if memmap.Uint32(0x5D4594, worldCursorDisabledOffset_6D8580) != 0 {
 		return
 	}
 	if legacy.Nox_xxx_playerAnimCheck_4372B0() != 0 {
@@ -336,37 +352,13 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 		legacy.DrawableHasActiveSummon_4C3220(target) != 0 ||
 		target.Class().Has(object.ClassMonster) && target.SubClass().AsMonster().Has(object.MonsterShopkeeper) ||
 		target.Class().Has(object.ClassMonster) && target.XStatus()&worldCursorDialogStatus_46BE4E != 0 {
-		inventoryWindow := legacy.InventoryWindow_4676A0()
-		for window := c.GUI.Last(); window != nil; window = window.Prev() {
-			if window.Flags.Has(gui.StatusHidden) {
-				continue
-			}
-			mousePos := c.Inp.GetMousePos()
-			if window.PointIn(mousePos) {
-				if window == inventoryWindow {
-					firstInventoryRect := loadRect(memmap.PtrOff(0x587000, 136384))
-					if mousePos.In(firstInventoryRect) {
-						showWorldTooltip = true
-						break
-					}
-					secondInventoryRect := loadRect(memmap.PtrOff(0x587000, 136400))
-					if mousePos.In(secondInventoryRect) {
-						showWorldTooltip = true
-						break
-					}
-				}
-				if window != nil && windowOrAncestorHidden_46C2A0(window) != 1 {
-					return
-				}
-				break
-			}
+		inventoryPassThrough, blocksWorldCursor := worldCursorWindowHit_46BF0C(c.GUI.Last(), legacy.InventoryWindow_4676A0(), c.Inp.GetMousePos())
+		if blocksWorldCursor {
+			return
 		}
+		showWorldTooltip = showWorldTooltip || inventoryPassThrough
 
-		cameraCenter := c.Viewport().World.Max
-		targetPosition := target.Pos()
-		deltaX := cameraCenter.X - targetPosition.X
-		deltaY := cameraCenter.Y - targetPosition.Y
-		distanceSquared := deltaX*deltaX + deltaY*deltaY
+		distanceSquared := worldCursorDistanceSquared_46BFC9(c.Viewport().World.Max, target.Pos())
 		if !target.Class().Has(object.ClassPickup) || c.draggedInventoryItem() != nil {
 			if distanceSquared < worldCursorNPCInteractionRange_46C068*worldCursorNPCInteractionRange_46C068 {
 				if localPlayer := getCurPlayer(); localPlayer != nil {
@@ -406,11 +398,8 @@ func (c *Client) updateWorldCursor_46B740(showWorldTooltip, pointerInWorld bool,
 		}
 		if target.Class().Has(object.ClassImmobile) && target.SubClass().AsOther().Has(object.OtherUseable) &&
 			target.XStatus()&worldCursorUseBlockedMask_46BE89 == 0 || target.TypeIDVal == mimicTypeIndex && target.AnimationState == 0 {
-			cameraCenter := c.Viewport().World.Max
-			targetPosition := target.Pos()
-			deltaX := cameraCenter.X - targetPosition.X
-			deltaY := cameraCenter.Y - targetPosition.Y
-			if deltaX*deltaX+deltaY*deltaY < worldCursorPickupUseRange_46C000*worldCursorPickupUseRange_46C000 &&
+			distanceSquared := worldCursorDistanceSquared_46BFC9(c.Viewport().World.Max, target.Pos())
+			if distanceSquared < worldCursorPickupUseRange_46C000*worldCursorPickupUseRange_46C000 &&
 				target.Flags().Has(object.FlagEnabled) && target.XStatus()&worldCursorUseBlockedMask_46BE89 == 0 {
 				c.Nox_client_setCursorType(gui.CursorUse)
 			}

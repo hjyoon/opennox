@@ -41,7 +41,7 @@ func spellAwardAllNative4EFC80(player *Player, deps spellAwardAllNativeDeps4EFC8
 		awardProtection: deps.awardProtection,
 		gameFlagsCheck:  deps.gameFlagsCheck,
 		loadPlayerClass: func(player *Player) uint8 {
-			return player.info[66]
+			return player.info.playerClass
 		},
 		loadPlayerUnit: func(player *Player) *Object {
 			return player.PlayerUnit

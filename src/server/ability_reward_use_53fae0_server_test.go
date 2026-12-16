@@ -81,7 +81,7 @@ func TestUseAbilityRewardNative53FAE0PreservesPointersAndScalars(t *testing.T) {
 
 func TestUseAbilityRewardNative53FAE0ClassFailureUsesLiveOwner(t *testing.T) {
 	player := &Player{}
-	player.info[66] = 0xff
+	player.info.playerClass = 0xff
 	update := &PlayerUpdateData{Player: player}
 	owner := &Object{ObjClass: 4, NetCode: 0x10203040, UpdateData: unsafe.Pointer(update)}
 	data := &AbilityRewardUseData{Ability: 2}

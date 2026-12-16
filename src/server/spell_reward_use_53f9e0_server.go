@@ -57,7 +57,7 @@ func useSpellRewardNative53F9E0(
 		},
 		loadPlayerClass: func(player *Player) uint8 {
 			// Direct indexing deliberately faults on nil, matching GAME.EXE.
-			return player.info[66]
+			return player.info.playerClass
 		},
 		loadSpell: func(data *SpellRewardUseData) uint8 {
 			return data.Spell

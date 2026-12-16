@@ -85,6 +85,8 @@ var (
 	_ = [1]struct{}{}[4688-unsafe.Offsetof(Player{}.questScoreStage)]
 	_ = [1]struct{}{}[4692-unsafe.Offsetof(Player{}.questStatsChanged)]
 	_ = [1]struct{}{}[4696-unsafe.Offsetof(Player{}.QuestStage)]
+	_ = [1]struct{}{}[0x1260-unsafe.Offsetof(Player{}.NameFinal)]
+	_ = [1]struct{}{}[0x1298-unsafe.Offsetof(Player{}.SaveNameBuf)]
 	_ = [1]struct{}{}[4792-unsafe.Offsetof(Player{}.QuestParticipation)]
 	_ = [1]struct{}{}[4796-unsafe.Offsetof(Player{}.QuestAnkhs)]
 	_ = [1]struct{}{}[20-unsafe.Sizeof(Player{}.QuestAnkhs)]

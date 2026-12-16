@@ -10,7 +10,7 @@ func questLoseGuideNative54CEE0(unit *Object, deps questLoseGuideNativeDeps54CEE
 	questLoseGuide54CEE0(unit, questLoseGuideHooks54CEE0[*Object, *PlayerUpdateData, *Player]{
 		loadUpdate: func(unit *Object) *PlayerUpdateData { return (*PlayerUpdateData)(unit.UpdateData) },
 		loadPlayer: func(update *PlayerUpdateData) *Player { return update.Player },
-		loadClass:  func(player *Player) uint8 { return player.info[66] },
+		loadClass:  func(player *Player) uint8 { return player.info.playerClass },
 		loadLevel:  func(player *Player, id int32) uint32 { return player.BeastScrollLvl[id] },
 		storeLevel: func(player *Player, id int32, level uint32) { player.BeastScrollLvl[id] = level },
 		eligible:   deps.eligible,

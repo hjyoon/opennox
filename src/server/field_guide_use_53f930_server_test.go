@@ -19,7 +19,7 @@ func defaultFieldGuideUseNativeDeps53F930() fieldGuideUseNativeDeps53F930 {
 
 func TestUseFieldGuideNative53F930PreservesPointersAndScalars(t *testing.T) {
 	player := &Player{}
-	player.info[66] = fieldGuideUseConjurerClass53F930
+	player.info.playerClass = fieldGuideUseConjurerClass53F930
 	update := &PlayerUpdateData{Player: player}
 	owner := &Object{ObjClass: 0xf4, UpdateData: unsafe.Pointer(update)}
 	data := new(FieldGuideUseData)
@@ -89,7 +89,7 @@ func TestUseFieldGuideNative53F930PreservesPointersAndScalars(t *testing.T) {
 
 func TestUseFieldGuideNative53F930UsesLivePlayerForDuplicateGate(t *testing.T) {
 	initial := &Player{}
-	initial.info[66] = fieldGuideUseConjurerClass53F930
+	initial.info.playerClass = fieldGuideUseConjurerClass53F930
 	replacement := &Player{}
 	replacement.BeastScrollLvl[1] = math.MaxUint32
 	update := &PlayerUpdateData{Player: initial}

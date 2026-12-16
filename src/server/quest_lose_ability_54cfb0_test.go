@@ -166,7 +166,7 @@ func TestQuestLoseAbility54CFB0NativeEmptyAndNonWarrior(t *testing.T) {
 	}
 	s.Rand.Logic = nil
 	for _, class := range []uint8{1, 2, 128, 255} {
-		p.info[66] = class
+		p.info.playerClass = class
 		if got := s.QuestLoseAbility54CFB0(u); got != int8(class) {
 			t.Fatalf("class %d result = %d", class, got)
 		}

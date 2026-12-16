@@ -10,7 +10,7 @@ func questLoseSpellNative54CE00(unit *Object, deps questLoseSpellNativeDeps54CE0
 	questLoseSpell54CE00(unit, questLoseSpellHooks54CE00[*Object, *PlayerUpdateData, *Player]{
 		loadUpdate: func(unit *Object) *PlayerUpdateData { return (*PlayerUpdateData)(unit.UpdateData) },
 		loadPlayer: func(update *PlayerUpdateData) *Player { return update.Player },
-		loadClass:  func(player *Player) uint8 { return player.info[66] },
+		loadClass:  func(player *Player) uint8 { return player.info.playerClass },
 		loadLevel:  func(player *Player, id int32) uint32 { return player.SpellLvl[id] },
 		storeLevel: func(player *Player, id int32, level uint32) { player.SpellLvl[id] = level },
 		eligible:   deps.eligible,

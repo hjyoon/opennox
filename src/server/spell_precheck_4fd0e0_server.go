@@ -42,7 +42,7 @@ func spellPrecheckNative4FD0E0(
 		loadPlayerClass: func(player *Player) uint8 {
 			// Access the byte directly: Player.Info and PlayerClass are nil-safe,
 			// while GAME.EXE faults on a nil Player at this exact load.
-			return player.info[66]
+			return player.info.playerClass
 		},
 		checkPlayerSpellClass: deps.checkPlayerSpellClass,
 		summonAllowed:         deps.summonAllowed,

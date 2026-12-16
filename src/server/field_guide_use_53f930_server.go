@@ -58,7 +58,7 @@ func useFieldGuideNative53F930(
 			return update.Player
 		},
 		loadPlayerClass: func(player *Player) uint8 {
-			return player.info[66]
+			return player.info.playerClass
 		},
 		loadGuideLevel: func(player *Player, guide int32) uint32 {
 			return player.BeastScrollLvl[guide]

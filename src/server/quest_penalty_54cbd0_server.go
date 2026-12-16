@@ -20,7 +20,7 @@ func questPenaltyNative54CBD0(unit *Object, deps questPenaltyNativeDeps54CBD0) {
 	questPenalty54CBD0(unit, questPenaltyHooks54CBD0[*Object, *PlayerUpdateData, *Player]{
 		loadUpdate:  func(unit *Object) *PlayerUpdateData { return (*PlayerUpdateData)(unit.UpdateData) },
 		loadPlayer:  func(update *PlayerUpdateData) *Player { return update.Player },
-		loadClass:   func(player *Player) uint8 { return player.info[66] },
+		loadClass:   func(player *Player) uint8 { return player.info.playerClass },
 		getGold:     deps.getGold,
 		subGold:     deps.subGold,
 		loseGems:    deps.loseGems,

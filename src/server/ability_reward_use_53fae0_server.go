@@ -55,7 +55,7 @@ func useAbilityRewardNative53FAE0(
 		},
 		loadPlayerClass: func(player *Player) uint8 {
 			// Direct indexing deliberately faults on nil, matching GAME.EXE.
-			return player.info[66]
+			return player.info.playerClass
 		},
 		primaryMessage: deps.primaryMessage,
 		loadNetCode: func(owner *Object) uint32 {

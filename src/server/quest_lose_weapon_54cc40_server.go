@@ -15,7 +15,7 @@ func (s *Server) QuestLoseWeapon54CC40(unit *Object, classCanUse func(*Object, u
 			return (*ModifierInitData)(item.InitData)
 		},
 		modifier:      func(data *ModifierInitData, slot int) *ModifierEff { return data.Modifiers[slot] },
-		playerClass:   func(update *PlayerUpdateData) uint8 { return update.Player.info[66] },
+		playerClass:   func(update *PlayerUpdateData) uint8 { return update.Player.info.playerClass },
 		classCanUse:   classCanUse,
 		delayedDelete: delayedDelete,
 	})

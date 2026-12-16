@@ -2,7 +2,6 @@ package server
 
 import (
 	"math"
-	"unsafe"
 
 	"github.com/opennox/libs/player"
 
@@ -63,7 +62,7 @@ func playerReadValuesNative4EEDC0(
 			return players.BaseStats()
 		},
 		loadPlayerClass: func(player *Player) uint8 {
-			return uint8(playerReadValuesInfoPtr4EEDC0(player).PlayerClass())
+			return uint8(player.info.PlayerClass())
 		},
 		loadClassStats: func(class uint8) *ClassStats {
 			switch player.Class(class) {
@@ -99,16 +98,16 @@ func playerReadValuesNative4EEDC0(
 			update.ManaCur = value
 		},
 		storeStrength: func(player *Player, value uint32) {
-			playerReadValuesInfoPtr4EEDC0(player).SetStrength(value)
+			player.info.SetStrength(value)
 		},
 		loadStrength: func(player *Player) uint32 {
-			return playerReadValuesInfoPtr4EEDC0(player).Strength()
+			return player.info.Strength()
 		},
 		storeSpeedStat: func(player *Player, value uint32) {
-			playerReadValuesInfoPtr4EEDC0(player).SetSpeedStat(value)
+			player.info.SetSpeedStat(value)
 		},
 		loadSpeedStat: func(player *Player) uint32 {
-			return playerReadValuesInfoPtr4EEDC0(player).SpeedStat()
+			return player.info.SpeedStat()
 		},
 		storeSpeedBase: func(obj *Object, value float32) {
 			obj.BaseMovementSpeed = value
@@ -167,7 +166,7 @@ func playerReadValuesNative4EEDC0(
 			return player.ProtPlayerOrigName
 		},
 		loadName: func(player *Player) *PlayerInfo {
-			return playerReadValuesInfoPtr4EEDC0(player)
+			return &player.info
 		},
 		wideLen:     deps.wideLen,
 		protectName: deps.protectName,
@@ -194,10 +193,6 @@ func playerReadValuesLoadStatNative4EEDC0(stats *ClassStats, stat playerReadValu
 
 func playerReadValuesInitializedPtr4EEDC0(player *Player) *uint8 {
 	return &player.StatsReportPending
-}
-
-func playerReadValuesInfoPtr4EEDC0(player *Player) *PlayerInfo {
-	return (*PlayerInfo)(unsafe.Pointer(&player.info[0]))
 }
 
 // playerReadValuesTruncInt64_4EEDC0 models GAME.EXE 00566DCC, which changes

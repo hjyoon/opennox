@@ -143,7 +143,7 @@ func playerDieNative54D2B0(unit *Object, runtime PlayerDieRuntime54D2B0, competi
 			// 0054D4F2 reloads the cached update's Player before reading
 			// the packed gender byte. The direct read preserves the fault
 			// on an invalid Player binding.
-			female = update.Player.info[playerInfoFemaleFlagOffset_51400F] != 0
+			female = update.Player.info.femaleFlag != 0
 		} else {
 			female = update.Player.Info().IsFemale()
 		}

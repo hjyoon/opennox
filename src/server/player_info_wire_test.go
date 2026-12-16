@@ -2,7 +2,10 @@ package server
 
 import (
 	"bytes"
+	"encoding/binary"
+	"strings"
 	"testing"
+	"unicode/utf16"
 
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/types"
@@ -83,6 +86,51 @@ func TestPlayerInfoWireLayoutAndRoundTrip(t *testing.T) {
 	}
 	if !bytes.Equal(roundTrip, again) {
 		t.Fatal("decoded player info aliases the source wire buffer")
+	}
+}
+
+func TestPlayerInfoPackedNameBoundaries(t *testing.T) {
+	for _, original := range []struct{ name, suffix string }{
+		{"", ""},
+		{"전사🏹", " 31"},
+		{strings.Repeat("A", 24), " 32"},
+		{strings.Repeat("🛡", 12), " 33"},
+		{strings.Repeat("A", 25), "1234"}, // Both packed fields fill their entire storage.
+	} {
+		t.Run(original.name+original.suffix, func(t *testing.T) {
+			var player Player
+			info := player.Info()
+			initial := bytes.Repeat([]byte{0xcc}, PlayerInfoWireSize)
+			if err := info.UnmarshalBinary(initial); err != nil {
+				t.Fatal(err)
+			}
+			info.SetName(original.name)
+			info.SetNameSuff(original.suffix)
+			if info.Name() != original.name || info.NameSuff() != original.suffix {
+				t.Fatalf("name = %q and suffix = %q", info.Name(), info.NameSuff())
+			}
+
+			want := bytes.Clone(initial)
+			for _, field := range []struct {
+				data []byte
+				text string
+			}{{want[:50], original.name}, {want[89:], original.suffix}} {
+				encoded := utf16.Encode([]rune(field.text))
+				if len(encoded) < len(field.data)/2 {
+					encoded = append(encoded, 0)
+				}
+				for i, unit := range encoded {
+					binary.LittleEndian.PutUint16(field.data[2*i:], unit)
+				}
+			}
+			got, err := info.MarshalBinary()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !bytes.Equal(got, want) {
+				t.Fatalf("packed record = % x, want % x", got, want)
+			}
+		})
 	}
 }
 

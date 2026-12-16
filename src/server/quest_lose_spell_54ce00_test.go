@@ -161,7 +161,7 @@ func TestQuestLoseSpell54CE00NativeRNGPacketAndUntouchedFields(t *testing.T) {
 			s.Rand.Logic, s.Rand.Other = prand.New(seed), prand.New(seed+11)
 			otherIndex := s.Rand.Other.Index()
 			p := &Player{PlayerInd: 255, GoldVal: 0xaabbccdd, Level: 9}
-			p.info[66] = class
+			p.info.playerClass = class
 			for i := range p.SpellLvl {
 				p.SpellLvl[i] = uint32(i) | 0x80000000
 			}
@@ -196,7 +196,7 @@ func TestQuestLoseSpell54CE00NativeProtectedEmptyAndOtherClasses(t *testing.T) {
 	s := new(Server)
 	s.Rand.Logic = prand.New(12)
 	p := &Player{}
-	p.info[66] = 1
+	p.info.playerClass = 1
 	for _, id := range []int{0, 9, 27, 34, 41} {
 		p.SpellLvl[id] = math.MaxUint32
 	}
@@ -208,7 +208,7 @@ func TestQuestLoseSpell54CE00NativeProtectedEmptyAndOtherClasses(t *testing.T) {
 	}
 	s.Rand.Logic = nil
 	for _, class := range []uint8{0, 128, 255} {
-		p.info[66] = class
+		p.info.playerClass = class
 		before = *p
 		s.QuestLoseSpell54CE00(u)
 		if *p != before {

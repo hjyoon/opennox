@@ -20,7 +20,7 @@ func defaultSpellRewardUseNativeDeps53F9E0() spellRewardUseNativeDeps53F9E0 {
 
 func TestUseSpellRewardNative53F9E0PreservesPointersAndScalars(t *testing.T) {
 	player := &Player{}
-	player.info[66] = spellRewardUseWarrior53F9E0
+	player.info.playerClass = spellRewardUseWarrior53F9E0
 	update := &PlayerUpdateData{Player: player}
 	owner := &Object{ObjClass: 0xf4, NetCode: 0x89abcdef, UpdateData: unsafe.Pointer(update)}
 	data := &SpellRewardUseData{Spell: 5}
@@ -92,7 +92,7 @@ func TestUseSpellRewardNative53F9E0PreservesPointersAndScalars(t *testing.T) {
 
 func TestUseSpellRewardNative53F9E0ClassFailureUsesLiveOwner(t *testing.T) {
 	player := &Player{}
-	player.info[66] = 0xff
+	player.info.playerClass = 0xff
 	update := &PlayerUpdateData{Player: player}
 	owner := &Object{ObjClass: 4, NetCode: 0x10203040, UpdateData: unsafe.Pointer(update)}
 	data := &SpellRewardUseData{Spell: 2}

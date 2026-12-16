@@ -163,7 +163,7 @@ func TestQuestLoseGuide54CEE0NativeRNGPacketAndUntouchedFields(t *testing.T) {
 		s.Rand.Logic, s.Rand.Other = prand.New(seed), prand.New(seed+11)
 		otherIndex := s.Rand.Other.Index()
 		p := &Player{PlayerInd: 255, GoldVal: 0xaabbccdd, Level: 9}
-		p.info[66] = 2
+		p.info.playerClass = 2
 		for i := range p.BeastScrollLvl {
 			p.BeastScrollLvl[i] = 1
 		}
@@ -199,7 +199,7 @@ func TestQuestLoseGuide54CEE0NativeRNGPacketAndUntouchedFields(t *testing.T) {
 func TestQuestLoseGuide54CEE0NativeRejectedLevelsAndOtherClasses(t *testing.T) {
 	s := new(Server)
 	p := &Player{}
-	p.info[66] = 2
+	p.info.playerClass = 2
 	u := &Object{UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: p})}
 	for _, level := range []uint32{0, 2, 0x80000001, math.MaxUint32} {
 		for i := range p.BeastScrollLvl {
@@ -214,7 +214,7 @@ func TestQuestLoseGuide54CEE0NativeRejectedLevelsAndOtherClasses(t *testing.T) {
 	}
 	s.Rand.Logic = nil
 	for _, class := range []uint8{0, 1, 128, 255} {
-		p.info[66] = class
+		p.info.playerClass = class
 		before := *p
 		s.QuestLoseGuide54CEE0(u)
 		if *p != before {

@@ -722,7 +722,7 @@ type Player struct {
 	HealthReportFrame          uint32 // 544, 2176
 	ManaReportFrame            uint32 // 545, 2180
 	StatsReportPending         byte
-	info                       [97]byte         // PE32 +0x889. GAME.EXE 004DDB1F selects the packed player info for MSG_NEW_PLAYER.
+	info                       PlayerInfo       // PE32 +0x889. GAME.EXE 004DDB1F selects the packed player info for MSG_NEW_PLAYER.
 	TeamHealthReportWord       uint16           // PE32 offset 0x8EA. 004932E7 stores the reported team health percentage in the low byte.
 	CursorVec                  image.Point      // PE32 +0x8EC. 004E66CE and 004E66DA read signed cursor coordinates for camera panning.
 	Colors                     PlayerUnitColors // 573, 2292
@@ -793,8 +793,8 @@ type Player struct {
 
 	QuestStage              uint32     // 1174, 4696; highest Quest stage reached for warp eligibility
 	DefaultItemsInitialized uint32     // PE32 +0x125C. 004D2348 clears the marker. 004EF8F6 checks it, and 004EFC1C sets it after creating default items.
-	NameFinal               [28]uint16 // PE32 +0x1260. GAME.EXE 00491E03 selects the server-approved name destination. TODO: confirm the original capacity.
-	SaveNameBuf             [32]byte   // 1190, 4760; fixed GAME.EXE map-name save buffer
+	NameFinal               [28]uint16 // PE32 +0x1260..+0x1297. GAME.EXE 00491E03 formats the name and suffix here.
+	SaveNameBuf             [32]byte   // PE32 +0x1298. GAME.EXE 0041C10B selects the map-name save buffer.
 	QuestParticipation      uint32     // PE32 offset 4792. Cleared at 004D6CE4 and assigned at 004D6D4D.
 	QuestAnkhs              [5]*Object // 1199, 4796; active Quest Ankh sources
 	QuestClientRank         uint32     // first tail word, low byte is a rank value
@@ -1002,7 +1002,7 @@ func (p *Player) Info() *PlayerInfo {
 	if p == nil {
 		return nil
 	}
-	return (*PlayerInfo)(unsafe.Pointer(&p.info)) // inaccessible due to alignment issues
+	return &p.info
 }
 
 func (p *Player) OrigName() string {
@@ -1148,9 +1148,10 @@ func (p *PlayerUnitColors) Set(c *PlayerColors) {
 
 var (
 	_ = [1]struct{}{}[PlayerInfoWireSize-unsafe.Sizeof(PlayerInfo{})]
-	_ = [1]struct{}{}[0-unsafe.Offsetof(PlayerInfo{}.name)]
+	_ = [1]struct{}{}[1-unsafe.Alignof(PlayerInfo{})]
+	_ = [1]struct{}{}[0-unsafe.Offsetof(PlayerInfo{}.nameUTF16)]
 	_ = [1]struct{}{}[66-unsafe.Offsetof(PlayerInfo{}.playerClass)]
-	_ = [1]struct{}{}[89-unsafe.Offsetof(PlayerInfo{}.nameSuff)]
+	_ = [1]struct{}{}[89-unsafe.Offsetof(PlayerInfo{}.nameSuffixUTF16)]
 )
 
 type PlayerColors struct {
@@ -1166,17 +1167,19 @@ type PlayerColors struct {
 	Shoes2   byte      // 2272 (+87, +19), shoes color 2
 }
 
+const packedPlayerNameUnits = 25
+
 type PlayerInfo struct {
-	name                   [50]byte     // 2185 (+0) // TODO: size is a guess
-	speedStat              [4]byte      // PlayerInfo +0x32, PE32 Player +0x8BB. GAME.EXE 004EEE83 stores the speed stat.
-	strength               [4]byte      // PlayerInfo +0x36, PE32 Player +0x8BF. GAME.EXE 004EEE5E stores strength.
-	maxMana                [4]byte      // PlayerInfo +0x3A, PE32 Player +0x8C3. GAME.EXE 004903E8 stores the reported mana limit.
-	maxHealth              [4]byte      // PlayerInfo +0x3E, PE32 Player +0x8C7. GAME.EXE 004903DE stores the reported health limit.
-	playerClass            byte         // PlayerInfo +0x42, PE32 Player +0x8CB. 004D9C42 selects stat multipliers and 004E5AE7 selects spawn cleanup.
-	femaleFlag             byte         // PlayerInfo +0x43, PE32 Player +0x8CC. GAME.EXE 0051400F reads the raw byte.
-	Colors                 PlayerColors // 2253 (+68)
-	AppearanceReservedByte byte         // PE32 Player +0x8E1, or +0x58 in the packed PlayerInfo record.
-	nameSuff               [8]byte      // 2274 (+89)
+	nameUTF16              [2 * packedPlayerNameUnits]byte // PlayerInfo +0x00, PE32 Player +0x889. GAME.EXE 00491E02 passes this name to the wide formatter.
+	speedStat              [4]byte                         // PlayerInfo +0x32, PE32 Player +0x8BB. GAME.EXE 004EEE83 stores the speed stat.
+	strength               [4]byte                         // PlayerInfo +0x36, PE32 Player +0x8BF. GAME.EXE 004EEE5E stores strength.
+	maxMana                [4]byte                         // PlayerInfo +0x3A, PE32 Player +0x8C3. GAME.EXE 004903E8 stores the reported mana limit.
+	maxHealth              [4]byte                         // PlayerInfo +0x3E, PE32 Player +0x8C7. GAME.EXE 004903DE stores the reported health limit.
+	playerClass            byte                            // PlayerInfo +0x42, PE32 Player +0x8CB. 004D9C42 selects stat multipliers and 004E5AE7 selects spawn cleanup.
+	femaleFlag             byte                            // PlayerInfo +0x43, PE32 Player +0x8CC. GAME.EXE 0051400F reads the raw byte.
+	Colors                 PlayerColors                    // 2253 (+68)
+	AppearanceReservedByte byte                            // PE32 Player +0x8E1, or +0x58 in the packed PlayerInfo record.
+	nameSuffixUTF16        [8]byte                         // PlayerInfo +0x59, PE32 Player +0x8E2. GAME.EXE 004DDA5F formats the duplicate-name suffix here.
 }
 
 // PlayerInfoWireSize is the packed nox_playerInfo2 size used by the original
@@ -1195,7 +1198,7 @@ func (p *PlayerInfo) MarshalBinaryTo(data []byte) error {
 	if len(data) < PlayerInfoWireSize {
 		return fmt.Errorf("cannot marshal player info: buffer too short: %d < %d", len(data), PlayerInfoWireSize)
 	}
-	copy(data[0:50], p.name[:])
+	copy(data[0:50], p.nameUTF16[:])
 	binary.LittleEndian.PutUint32(data[50:54], p.SpeedStat())
 	binary.LittleEndian.PutUint32(data[54:58], p.Strength())
 	binary.LittleEndian.PutUint32(data[58:62], p.MaxMana())
@@ -1213,7 +1216,7 @@ func (p *PlayerInfo) MarshalBinaryTo(data []byte) error {
 	data[86] = p.Colors.Shoes1
 	data[87] = p.Colors.Shoes2
 	data[88] = p.AppearanceReservedByte
-	copy(data[89:97], p.nameSuff[:])
+	copy(data[89:97], p.nameSuffixUTF16[:])
 	return nil
 }
 
@@ -1234,7 +1237,7 @@ func (p *PlayerInfo) UnmarshalBinary(data []byte) error {
 	if len(data) < PlayerInfoWireSize {
 		return fmt.Errorf("cannot unmarshal player info: message too short: %d < %d", len(data), PlayerInfoWireSize)
 	}
-	copy(p.name[:], data[0:50])
+	copy(p.nameUTF16[:], data[0:50])
 	p.SetSpeedStat(binary.LittleEndian.Uint32(data[50:54]))
 	p.SetStrength(binary.LittleEndian.Uint32(data[54:58]))
 	p.SetMaxMana(binary.LittleEndian.Uint32(data[58:62]))
@@ -1252,7 +1255,7 @@ func (p *PlayerInfo) UnmarshalBinary(data []byte) error {
 	p.Colors.Shoes1 = data[86]
 	p.Colors.Shoes2 = data[87]
 	p.AppearanceReservedByte = data[88]
-	copy(p.nameSuff[:], data[89:97])
+	copy(p.nameSuffixUTF16[:], data[89:97])
 	return nil
 }
 
@@ -1287,23 +1290,38 @@ func (p *PlayerInfo) SetIsFemale(v byte) {
 }
 
 func (p *PlayerInfo) Name() string {
-	arr := unsafe.Slice((*uint16)(unsafe.Pointer(&p.name[0])), len(p.name)/2)
-	return alloc.GoString16S(arr[:])
+	return readPackedPlayerName(p.nameUTF16[:])
 }
 
 func (p *PlayerInfo) SetName(v string) {
-	arr := unsafe.Slice((*uint16)(unsafe.Pointer(&p.name[0])), len(p.name)/2)
-	alloc.StrCopy16(arr, v)
+	writePackedPlayerName(p.nameUTF16[:], v)
 }
 
 func (p *PlayerInfo) NameSuff() string {
-	arr := unsafe.Slice((*uint16)(unsafe.Pointer(&p.nameSuff[0])), len(p.nameSuff)/2)
-	return alloc.GoString16S(arr[:])
+	return readPackedPlayerName(p.nameSuffixUTF16[:])
 }
 
 func (p *PlayerInfo) SetNameSuff(v string) {
-	arr := unsafe.Slice((*uint16)(unsafe.Pointer(&p.nameSuff[0])), len(p.nameSuff)/2)
-	alloc.StrCopy16(arr, v)
+	writePackedPlayerName(p.nameSuffixUTF16[:], v)
+}
+
+func readPackedPlayerName(data []byte) string {
+	var buffer [packedPlayerNameUnits]uint16
+	units := buffer[:len(data)/2]
+	for i := range units {
+		units[i] = binary.LittleEndian.Uint16(data[2*i:])
+	}
+	return alloc.GoString16S(units)
+}
+
+func writePackedPlayerName(data []byte, name string) {
+	var buffer [packedPlayerNameUnits]uint16
+	units := buffer[:len(data)/2]
+	count := alloc.StrCopy16(units, name)
+	// Include the terminator when there is room and leave any later bytes intact.
+	for i, unit := range units[:min(count+1, len(units))] {
+		binary.LittleEndian.PutUint16(data[2*i:], unit)
+	}
 }
 
 func (p *PlayerInfo) SpeedStat() uint32 {

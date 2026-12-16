@@ -203,7 +203,7 @@ func exitCollideNative4E9090(
 			return update.Player
 		},
 		loadPlayerClass: func(player *Player) uint8 {
-			return player.info[66]
+			return player.info.playerClass
 		},
 		firstOwned: func(obj *Object) *Object {
 			return obj.OwnedFirst

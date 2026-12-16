@@ -10,12 +10,12 @@ import (
 func TestQuestPenalty54CBD0NativeCachedUpdateAndLateClass(t *testing.T) {
 	for _, class := range []uint8{0, 1, 2, 128, 255} {
 		p := &Player{GoldVal: math.MaxUint32, Level: 9}
-		p.info[66] = 17
+		p.info.playerClass = 17
 		late := &Player{}
-		late.info[66] = class
+		late.info.playerClass = class
 		cached := &PlayerUpdateData{Player: p}
 		other := &Player{GoldVal: 37}
-		other.info[66] = class ^ 1
+		other.info.playerClass = class ^ 1
 		replacement := &PlayerUpdateData{Player: other}
 		u := &Object{UpdateData: unsafe.Pointer(cached), ObjClass: 0xffffffff, Worth: 0xaabbccdd}
 		beforeUnit, beforeCached, beforeReplacement, beforeP, beforeOther, beforeLate := *u, *cached, *replacement, *p, *other, *late
@@ -104,7 +104,7 @@ func TestQuestPenalty54CBD0NativeMissingUpdateAndPlayerFaultAfterFirstArmor(t *t
 func TestQuestPenalty54CBD0NativeRuntimeGoldReadAndRequiredZeroSubtraction(t *testing.T) {
 	for _, gold := range []uint32{0, 1, 0x7fffffff, 0x80000000, math.MaxUint32} {
 		p := &Player{GoldVal: gold}
-		p.info[66] = 255 // All three later learned-item helpers reject this raw byte without RNG.
+		p.info.playerClass = 255 // All three later learned-item helpers reject this raw byte without RNG.
 		u := &Object{ObjClass: 0, UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: p})}
 		var trace []string
 		new(Server).QuestPenalty54CBD0(u, QuestPenaltyRuntime54CBD0{
@@ -123,7 +123,7 @@ func TestQuestPenalty54CBD0NativeRuntimeGoldReadAndRequiredZeroSubtraction(t *te
 		}
 	}
 	p := &Player{}
-	p.info[66] = 255
+	p.info.playerClass = 255
 	u := &Object{UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: p})}
 	defer func() {
 		if recover() == nil {
@@ -137,7 +137,7 @@ func TestQuestPenalty54CBD0NativeRuntimeMissingBindingsFaultPrefix(t *testing.T)
 	for _, missing := range []string{"sub", "gems", "weapon", "armor"} {
 		t.Run(missing, func(t *testing.T) {
 			p := &Player{}
-			p.info[66] = 255
+			p.info.playerClass = 255
 			u := &Object{UpdateData: unsafe.Pointer(&PlayerUpdateData{Player: p})}
 			var trace []string
 			runtime := QuestPenaltyRuntime54CBD0{

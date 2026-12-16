@@ -316,6 +316,7 @@
 | G138 캠핑 표식과 Harpoon 당기는 힘 | 원본 `004D7C74`는 캠핑 반경의 제곱을 binary32로 캐시하고 `004D7C8B`·`004D7CA6`에서 저장된 틱 값을 signed DWORD로 절삭한다. 이전 Go는 반경을 최근접 변환하고 틱 수는 binary64에서 바로 정수화했다. 원본 `004F83D1`은 당기는 힘을 0 방향으로 저장한다. 값 2.99999999는 부호 반전 뒤 −2.999999761581421이고 이전 Go는 −3을 전달했다. | 원본 초기화 및 힘 전달을 각각 2건과 3건 실행했다. 캠핑 상태가 실제 반경 데이터와 같은 폭을 사용하도록 하고 타이머는 기존 공통 변환을 쓴다. Harpoon의 대상 재조회 및 기여 기록 순서도 검증했다. [캠핑 상태](../src/server/player_camper.go) · [Harpoon 힘](../src/player_update_4f8100.go) |
 | G139 Counterspell 범위와 Quest 워프 상한 | 원본 Counterspell `0052BBBF`는 반경을 binary32로 저장하고 `0052BC0B`–`0052BC28`은 좌표 차와 거리의 제곱을 x87에 유지한다. 반경 90에서 가로 좌표 0.9999999403953552와 91은 범위 밖이며 이전 Go는 차를 90으로 저장해 주문을 취소했다. 원본 Quest 워프 상한 `004D2069`–`004D207A`는 signed QWORD의 하위 DWORD를 부호 없이 비교한다. 원본에 상한 4294967553을 넣으면 하위 DWORD가 0이고 단계 1부터 워프를 닫는다. 이전 64비트 Go는 전체 값을 상한으로 비교했다. | 원본 Counterspell 경계 7건과 워프 상한 5건을 실행했다. Go에서는 실제 Counterspell 시전에서 경계 거리, NaN, 지팡이 시전 중 Chain Lightning 예외를 검증했다. 워프 상한은 원본 32비트 비교를 따르고 무한 워프 설정은 C38에 기록했다. [Counterspell](../src/spell_counter.go) · [워프 상한](../src/quest.go) · [회귀 테스트](../src/spell_counter_precision_test.go) |
 | G140 게임 난수와 Quest 목록 초기화 시드 | 원본 `00415F70`은 `time(NULL)`에서 받은 Unix 초로 Logic과 Other 난수 테이블의 시작 위치를 정한다. 이전 일반 실행은 Unix 나노초를 사용했다. 원본 `004D0E07`·`004D0E0D`는 Quest 맵을 수집하기 전에 같은 초 단위 시각으로 별도의 CRT 난수를 다시 시드한다. 이전 Go의 시작 루틴은 Go 플랫폼 난수만 시드했다. | 일반 실행에서 두 초기화를 원본에 맞췄다. 원본 시드 5건에서 테이블 위치 두 개와 첫 CRT 난수 출력을 확인했다. 가상 시계를 쓰는 E2E는 재현용 시드를 사용한다. 실제 E2E가 선택한 20개 맵의 입력을 원본 `004D0F60`에 전달해 맵, Logic 소비량, Other와 목록 이력이 모두 일치함을 확인했다. 해당 시작 상태에서 원본도 `g_cryptd`를 선택했다. [게임 시드](../src/third_party/opennox-libs/platform/hardware.go) · [목록 초기화](../src/legacy/map_cycle.go) · [원본 실행](../src/legacy/testdata/original_quest_rng_4d0e00.py) |
+| G141 플레이어 기본 정보와 확정 이름 | 원본 `00491DEC`–`00491E0F`는 Player `+0x889`에 97바이트의 기본 정보를 복사한다. `00491E10`과 `004DDA78`은 같은 방식으로 이름과 접미사를 `+0x1260`에 이어 붙인다. 다음 저장 맵 이름은 `0041C10B`가 사용하는 `+0x1298`에서 시작한다. | 97바이트 필드를 타입으로 연결하고, 이름 두 필드의 정렬되지 않은 UTF-16 값을 바이트 단위로 읽고 쓴다. 직업과 외형 바이트도 같은 필드로 읽는다. 원본의 클라이언트·서버 서식 호출을 각각 7건 실행했다. 24 UTF-16 코드 유닛의 이름과 3유닛의 접미사는 종결 문자를 포함해 56바이트를 사용했다. OpenNox는 종결 문자가 없는 입력도 선언된 필드 끝까지 읽는다. [플레이어 정보](../src/server/player.go) · [패킷 회귀](../src/server/player_info_wire_test.go) |
 
 ## 성능·네트워크 시간·마우스 진단
 
@@ -515,3 +516,8 @@
 
 - 같은 `G_LOTDD` 자산에서 3652프레임을 비교했다. 반투명 선 끝점을 복원한 `ff356bde6`에서 13픽셀, 원본 RGB555 반투명 사각형을 복원한 `922ee01c7`에서 체력계 395픽셀, 원본 방향 변환을 공유한 `46b93a484`에서 화면 속 Golem 주변 1,432픽셀이 바뀌었다. 세 변경의 픽셀 범위는 서로 겹치지 않았다. G75·G80·G111에 각 원본 루틴의 실행 대조를 기록했다. 마지막 변경 직후의 화면과 현재 OpenNox 화면은 786,432픽셀이 모두 일치했다.
 - 실제 출구 다섯 개를 지나고 관통 피해 세 건과 HUD 체력 422/450을 확인했다. 5단계 점수 화면과 바뀐 피격 화면이 각각 OpenNox 기준 픽셀 해시와 일치했다. 원본과의 픽셀 대조 범위는 위의 개별 루틴이다. [Flying Golem 회귀](../scripts/e2e/host-quest-golem-pierce.yaml)
+
+### 2026-12-17 플레이어 정보 레이아웃 검증
+
+- Go 1.27.5 `CGO_ENABLED=0`으로 Linux ARM64 기본 `-short` 44개 패키지를 통과했다. 임시 공간을 분리한 뒤 메인과 메모리 맵 테스트 실행 파일을 재실행했고, 버전 조회와 대사는 각 의존성을 제공하는 컨테이너에서 실행했다. Linux 386의 서버 패키지도 빌드해 확정 이름과 다음 저장 필드의 PE32 오프셋을 확인했다. [32비트 레이아웃](../src/server/player_camera_layout_32.go)
+- macOS arm64에서 패킷·UTF-16 경계 회귀를 통과했다. 헤드리스에서 F9 순위창의 이름, 전사 기술 5종과 Flying Golem의 관통 3건·HUD·기준 화면 두 장을 확인했다. [순위창](../scripts/e2e/host-game-rank-window.yaml) · [전사 기술](../scripts/e2e/host-game-warrior-abilities.yaml) · [Flying Golem 회귀](../scripts/e2e/host-quest-golem-pierce.yaml)

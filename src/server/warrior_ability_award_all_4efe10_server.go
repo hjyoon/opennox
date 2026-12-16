@@ -24,7 +24,7 @@ func warriorAbilityAwardAllNative4EFE10(player *Player, deps warriorAbilityAward
 			return player
 		},
 		loadPlayerClass: func(player *Player) uint8 {
-			return player.info[66]
+			return player.info.playerClass
 		},
 		loadEngineFlags: deps.loadEngineFlags,
 		storeAbilityLevel: func(player *Player, index int32, value uint32) {

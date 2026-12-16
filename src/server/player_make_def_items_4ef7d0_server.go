@@ -188,7 +188,7 @@ func playerMakeDefItemsNative4EF7D0(
 			return modifier.index
 		},
 		loadPlayerClass: func(player *Player) uint8 {
-			return player.info[66]
+			return player.info.playerClass
 		},
 		loadArmorEquip: func(player *Player) uint32 {
 			return player.ArmorEquip

@@ -75,7 +75,7 @@ func pickupPotionNative4F37D0(
 			loadPlayerClass: func(player *Player) uint8 {
 				// Direct indexing deliberately faults on a nil Player, unlike the
 				// convenience PlayerClass method's nil-to-Warrior behavior.
-				return player.info[66]
+				return player.info.playerClass
 			},
 			playerClassCanUse:   deps.playerClassCanUse,
 			classFailureMessage: deps.classFailure,

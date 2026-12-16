@@ -49,6 +49,11 @@ func (s *serverBalance) Float32(key string) float32 {
 	return legacycrt.Float32TowardZero(s.Float(key))
 }
 
+// Int32 converts the stored balance value through GAME.EXE 00419A70.
+func (s *serverBalance) Int32(key string) int32 {
+	return X87TruncateSignedDWORD419A70(s.Float32(key))
+}
+
 // EliminationCountdownSeconds preserves the binary32 spill followed by the
 // signed DWORD conversion in the original elimination countdown.
 func EliminationCountdownSeconds(value float64) int {

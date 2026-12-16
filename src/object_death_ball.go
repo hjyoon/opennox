@@ -47,7 +47,7 @@ func updateDeathBall_53D080(obj *server.Object) {
 	if elapsed > 10 {
 		outerRadius := s.Balance.Float32("DeathBallOutRadius")
 		innerRadius := s.Balance.Float32("DeathBallInRadius")
-		damage := server.X87TruncateSignedDWORD419A70(s.Balance.Float32("DeathBallNearbyDamage"))
+		damage := s.Balance.Int32("DeathBallNearbyDamage")
 		s.Nox_xxx_mapDamageUnitsAround(obj.WorldPosition, outerRadius, innerRadius, int(damage), object.DamageCrush, obj, nil, wallDamageEnabled_5B8198)
 	}
 	if elapsed > int32(s.SecToFrames(4)) {

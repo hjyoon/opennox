@@ -3,6 +3,7 @@ package opennox
 import (
 	"fmt"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"testing"
@@ -18,6 +19,48 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestWarriorAbilityTimingUsesOriginalStore424DF0(t *testing.T) {
+	s := NewServer(nil, nil, strman.New())
+	t.Cleanup(s.Close)
+	dir, oldData := t.TempDir(), datapath.Data()
+	datapath.SetData(dir)
+	t.Cleanup(func() { datapath.SetData(oldData) })
+	overrides := []byte(`BerserkerChargeDelay: 2.99999999
+BerserkerChargeDuration: -3.99999999
+WarcryDelay: 16777219
+WarCryDuration: 2147483648
+HarpoonDelay: 15.9
+HarpoonDuration: 9.5
+TreadLightlyDelay: 17.5
+TreadLightlyDuration: 10.25
+EyeOfTheWolfDelay: 0
+EyeOfTheWolfDuration: 13.75
+`)
+	if err := os.WriteFile(filepath.Join(dir, "gamedata.yml"), overrides, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Balance.Read(); err != nil {
+		t.Fatal(err)
+	}
+	s.abilities.reloadGamedata()
+	for _, tc := range []struct {
+		ability            server.Ability
+		cooldown, duration int
+	}{
+		{server.AbilityBerserk, 2, -3},
+		{server.AbilityWarcry, 16777218, math.MinInt32},
+		{server.AbilityHarpoon, 15, 9},
+		{server.AbilityTreadLightly, 17, 10},
+		{server.AbilityInfravis, 0, 13},
+	} {
+		def := s.abilities.defs[tc.ability]
+		if def.cooldown != tc.cooldown || def.activeDuration != tc.duration {
+			t.Errorf("ability %v cooldown=%d duration=%d, want %d/%d", tc.ability,
+				def.cooldown, def.activeDuration, tc.cooldown, tc.duration)
+		}
+	}
+}
 
 func TestInstantSpellBalanceUsesOriginalStore(t *testing.T) {
 	s := NewServer(nil, nil, strman.New())

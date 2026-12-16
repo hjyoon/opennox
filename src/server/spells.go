@@ -257,11 +257,11 @@ func (sp *serverSpells) ManaCost(id spell.ID, costType int) int {
 	if costType == 2 {
 		switch id {
 		case spell.SPELL_LIGHTNING:
-			return int(sp.s.Balance.Float("EnergyBoltTrapCost"))
+			return int(sp.s.Balance.Int32("EnergyBoltTrapCost"))
 		case spell.SPELL_CHAIN_LIGHTNING:
-			return int(sp.s.Balance.Float("LightningTrapCost"))
+			return int(sp.s.Balance.Int32("LightningTrapCost"))
 		case spell.SPELL_MANA_BOMB:
-			return int(sp.s.Balance.Float("ManaBombTrapCost"))
+			return int(sp.s.Balance.Int32("ManaBombTrapCost"))
 		}
 	}
 	spl := sp.s.Spells.DefByInd(id)
@@ -303,7 +303,7 @@ func (sp *serverSpells) Price(ind spell.ID) int {
 	// GAME.EXE 00424C40 stores the scaled worth as binary32 before
 	// truncating it to the integer that the merchant price uses.
 	base := experienceSpill32TowardZero(float64(spl.Def.Price))
-	multiplier := float32(sp.s.Balance.Float("QuestSpellWorthMultiplier"))
+	multiplier := sp.s.Balance.Float32("QuestSpellWorthMultiplier")
 	scaled := experienceMul53TowardZero(float64(base), float64(multiplier))
 	return int(X87TruncateSignedDWORD419A70(experienceSpill32TowardZero(scaled)))
 }

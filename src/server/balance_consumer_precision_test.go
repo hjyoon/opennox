@@ -8,8 +8,34 @@ import (
 
 	"github.com/opennox/libs/balance"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/strman"
 )
+
+func TestTrapManaCostsUseOriginalSignedConversion4249A0(t *testing.T) {
+	s := &Server{}
+	spells := serverSpells{s: s}
+	for _, tc := range []struct {
+		value balance.Float
+		want  int
+	}{
+		{2.99999999, 2},
+		{-3.99999999, -3},
+		{16777219, 16777218},
+		{2147483648, math.MinInt32},
+	} {
+		s.Balance.file = &balance.File{Global: balance.Config{
+			"energybolttrapcost": tc.value,
+			"lightningtrapcost":  tc.value,
+			"manabombtrapcost":   tc.value,
+		}}
+		for _, id := range []spell.ID{spell.SPELL_LIGHTNING, spell.SPELL_CHAIN_LIGHTNING, spell.SPELL_MANA_BOMB} {
+			if got := spells.ManaCost(id, 2); got != tc.want {
+				t.Errorf("trap spell %v at %v: mana cost %d, want %d", id, tc.value, got, tc.want)
+			}
+		}
+	}
+}
 
 func TestClassStatsBalanceStore57B200(t *testing.T) {
 	s := new(Server)

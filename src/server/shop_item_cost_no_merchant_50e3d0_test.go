@@ -153,6 +153,11 @@ func TestShopQuestSpellBookPrices424C40(t *testing.T) {
 	if got := s.ShopItemCostByModeNative50E3D0(0, session, book); got != 20 {
 		t.Errorf("Quest spell book sell price = %d, want 20", got)
 	}
+	s.Spells.byID[id].Def.Price = 3
+	s.Balance.file.Global["questspellworthmultiplier"] = balance.Float(1.33333333)
+	if got := s.Spells.Price(id); got != 3 {
+		t.Errorf("Quest spell book with base price 3 = %d, want original 3", got)
+	}
 }
 
 func TestShopItemCostNative50E3D0QuestModifier(t *testing.T) {

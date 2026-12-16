@@ -24,7 +24,7 @@ func castGlyph_537FA0(spellID spell.ID, _, owner, castingObject *server.Object, 
 	}
 	update := owner.UpdateDataPlayer()
 	playerInfo := update.Player
-	maxTraps := server.X87TruncateSignedDWORD419A70(s.Balance.Float32("MaxTrapCount"))
+	maxTraps := s.Balance.Int32("MaxTrapCount")
 	if int32(update.ActiveGlyphCount) >= maxTraps {
 		s.NetInformTextMsg(playerInfo.PlayerIndex(), 0, 5)
 		return 0

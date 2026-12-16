@@ -268,16 +268,16 @@ func (a *serverAbilities) readAbilityDefinition_424F00(file *binfile.MemFile) er
 }
 
 func (a *serverAbilities) reloadGamedata() {
-	a.defs[server.AbilityBerserk].cooldown = int(a.s.Balance.Float("BerserkerChargeDelay"))
-	a.defs[server.AbilityBerserk].activeDuration = int(a.s.Balance.Float("BerserkerChargeDuration"))
-	a.defs[server.AbilityWarcry].cooldown = int(a.s.Balance.Float("WarcryDelay"))
-	a.defs[server.AbilityWarcry].activeDuration = int(a.s.Balance.Float("WarCryDuration"))
-	a.defs[server.AbilityHarpoon].cooldown = int(a.s.Balance.Float("HarpoonDelay"))
-	a.defs[server.AbilityHarpoon].activeDuration = int(a.s.Balance.Float("HarpoonDuration"))
-	a.defs[server.AbilityTreadLightly].cooldown = int(a.s.Balance.Float("TreadLightlyDelay"))
-	a.defs[server.AbilityTreadLightly].activeDuration = int(a.s.Balance.Float("TreadLightlyDuration"))
-	a.defs[server.AbilityInfravis].cooldown = int(a.s.Balance.Float("EyeOfTheWolfDelay"))
-	a.defs[server.AbilityInfravis].activeDuration = int(a.s.Balance.Float("EyeOfTheWolfDuration"))
+	a.defs[server.AbilityBerserk].cooldown = int(a.s.Balance.Int32("BerserkerChargeDelay"))
+	a.defs[server.AbilityBerserk].activeDuration = int(a.s.Balance.Int32("BerserkerChargeDuration"))
+	a.defs[server.AbilityWarcry].cooldown = int(a.s.Balance.Int32("WarcryDelay"))
+	a.defs[server.AbilityWarcry].activeDuration = int(a.s.Balance.Int32("WarCryDuration"))
+	a.defs[server.AbilityHarpoon].cooldown = int(a.s.Balance.Int32("HarpoonDelay"))
+	a.defs[server.AbilityHarpoon].activeDuration = int(a.s.Balance.Int32("HarpoonDuration"))
+	a.defs[server.AbilityTreadLightly].cooldown = int(a.s.Balance.Int32("TreadLightlyDelay"))
+	a.defs[server.AbilityTreadLightly].activeDuration = int(a.s.Balance.Int32("TreadLightlyDuration"))
+	a.defs[server.AbilityInfravis].cooldown = int(a.s.Balance.Int32("EyeOfTheWolfDelay"))
+	a.defs[server.AbilityInfravis].activeDuration = int(a.s.Balance.Int32("EyeOfTheWolfDuration"))
 }
 
 func (a *serverAbilities) sound(ability server.Ability, variant int) sound.ID {

@@ -111,7 +111,7 @@ func (f *e2eFistFixture) prepare() {
 	asObjectS(f.prop).SetMaxHealth(2000)
 	f.health = f.prop.HealthData.Cur
 	balance := noxServer.Balance.FloatInd("FistOfVengeanceDamage", f.level-1)
-	f.damage = int32(math.RoundToEven(float64(float32(balance))))
+	f.damage = server.X87TruncateSignedDWORD419A70(float32(balance))
 	if f.damage <= 0 || f.damage >= int32(f.health) {
 		e2eError(fmt.Errorf("Fist level %d stock damage %g/%d is outside durable fixture health %d", f.level, balance, f.damage, f.health))
 		return

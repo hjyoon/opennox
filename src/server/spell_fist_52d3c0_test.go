@@ -124,7 +124,7 @@ func TestFistCastNativePointersAndLiveOrder52D3C0(t *testing.T) {
 		castAudio: func(id int32, by *Object) {
 			events = append(events, "audio")
 			if id != 29 || by != caster || fist.ObjFlags != 0x40800001 || fist.BounceScaleBits != 0x41100000 ||
-				math.Float32bits(fist.VerticalSpeed) != math.Float32bits(float32(-0.123456789)) {
+				math.Float32bits(fist.VerticalSpeed) != 0xbdfcd6e9 {
 				t.Fatalf("audio state = %d/%p flags=%#x field29=%#x velocity=%g", id, by, fist.ObjFlags, fist.BounceScaleBits, fist.VerticalSpeed)
 			}
 		},
@@ -185,7 +185,8 @@ func TestFistCastLevelsCacheAndAllocationFailure52D3C0(t *testing.T) {
 				if got != 1 || created != allocated || audio != allocated {
 					t.Fatalf("result/create/audio=%d/%t/%t", got, created, audio)
 				}
-				if allocated && (data.Damage != int32(math.RoundToEven(float64(level)*10.5)) || fist.Elevation != 255 ||
+				wantDamage := [...]int32{0, 10, 21, 31, 42, 52}
+				if allocated && (data.Damage != wantDamage[level] || fist.Elevation != 255 ||
 					fist.VerticalSpeed != -4.5 || fist.BounceScaleBits != 0x41100000 || fist.XStatusFlags != 0xa0 || fist.ObjFlags != 0x800020) {
 					t.Fatalf("damage/height/velocity/fields=%d/%g/%g/%#x/%#x/%#x", data.Damage, fist.Elevation, fist.VerticalSpeed, fist.BounceScaleBits, fist.XStatusFlags, fist.ObjFlags)
 				}
@@ -304,9 +305,9 @@ func TestFistCastDamageConversion52D3C0(t *testing.T) {
 		value float64
 		want  int32
 	}{
-		{2.5, 2}, {3.5, 4}, {-2.5, -2}, {2.50000001, 2},
+		{2.5, 2}, {3.5, 3}, {-2.5, -2}, {2.50000001, 2}, {-3.75, -3},
 		{math.NaN(), math.MinInt32}, {math.Inf(1), math.MinInt32}, {math.Inf(-1), math.MinInt32},
-		{2147483647, math.MinInt32}, {-2147483648, math.MinInt32}, {2147483520, 2147483520},
+		{2147483647, 2147483520}, {2147483648, math.MinInt32}, {-2147483648, math.MinInt32},
 	} {
 		t.Run(fmt.Sprint(tc.value), func(t *testing.T) {
 			data := &FistUpdateData{}

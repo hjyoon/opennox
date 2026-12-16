@@ -64,14 +64,15 @@ func fistCast52D3C0(id int32, owner, caster *Object, arg *SpellAcceptArg, level 
 	fist := h.newObject(h.loadCache(level))
 	if fist != nil {
 		data := (*FistUpdateData)(fist.UpdateData)
-		// 0052D534 spills the balance value to binary32 before FISTP.
-		data.Damage = spellDurationRoundNearestEven(float32(h.balance("FistOfVengeanceDamage", level-1)))
+		// 0052D534 stores the balance toward zero before 0052D53B converts it.
+		damage := experienceSpill32TowardZero(h.balance("FistOfVengeanceDamage", level-1))
+		data.Damage = netFXTruncateSignedDWORD419A70(damage)
 		h.createAt(fist, caster, arg.Pos)
 		fist.XStatusFlags |= objectXStatusClientBallistic
 		h.raise(fist, 255)
 		velocity := h.speed("FistSpeed")
 		flags := fist.ObjFlags | object.FlagBouncy
-		fist.VerticalSpeed = float32(-velocity)
+		fist.VerticalSpeed = experienceSpill32TowardZero(-velocity)
 		fist.ObjFlags = flags
 		fist.BounceScaleBits = 0x41100000
 		h.castAudio(id, caster)

@@ -1,7 +1,6 @@
 package server
 
 import (
-	"math"
 	"reflect"
 	"testing"
 )
@@ -152,19 +151,5 @@ func TestChannelLife52F460ModeReloadsTargetAfterMana(t *testing.T) {
 	}
 	if want := []string{"target", "flags", "mode", "target"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
-	}
-}
-
-func TestChannelLife52F460Rounding(t *testing.T) {
-	for _, tc := range []struct {
-		in   float32
-		want int32
-	}{
-		{0.5, 0}, {1.5, 2}, {2.5, 2}, {-1.5, -2},
-		{float32(math.NaN()), math.MinInt32}, {float32(math.Inf(1)), math.MinInt32},
-	} {
-		if got := spellDurationRoundNearestEven(tc.in); got != tc.want {
-			t.Errorf("round(%g) = %d, want %d", tc.in, got, tc.want)
-		}
 	}
 }

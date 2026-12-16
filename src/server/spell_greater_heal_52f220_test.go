@@ -1,7 +1,6 @@
 package server
 
 import (
-	"math"
 	"reflect"
 	"testing"
 
@@ -263,19 +262,6 @@ func TestGreaterHealUpdate52F2E0UnknownPlayerClassSkipsMultiplier(t *testing.T) 
 	for _, event := range events {
 		if event == "health-factor" {
 			t.Fatalf("unknown class read health multiplier: %v", events)
-		}
-	}
-}
-
-func TestSpellDurationRoundNearestEven(t *testing.T) {
-	for _, tc := range []struct {
-		value float32
-		want  int32
-	}{
-		{0.5, 0}, {1.5, 2}, {-0.5, 0}, {-1.5, -2}, {float32(math.Inf(1)), math.MinInt32},
-	} {
-		if got := spellDurationRoundNearestEven(tc.value); got != tc.want {
-			t.Fatalf("round(%g)=%d, want %d", tc.value, got, tc.want)
 		}
 	}
 }

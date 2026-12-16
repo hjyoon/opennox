@@ -104,7 +104,7 @@ func (f *e2eFistUnitFixture) prepareUnits() {
 	}
 	f.health = f.prop.HealthData.Cur
 	balance := noxServer.Balance.FloatInd("FistOfVengeanceDamage", f.level-1)
-	f.damage = int32(math.RoundToEven(float64(float32(balance))))
+	f.damage = server.X87TruncateSignedDWORD419A70(float32(balance))
 	var armor, carry float32
 	if f.fromNPC {
 		ud := f.prop.UpdateDataPlayer()

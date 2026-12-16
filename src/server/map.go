@@ -577,38 +577,6 @@ func offsetSightPoint_53736F(position types.Pointf, offsetX, offsetY float64) ty
 	)
 }
 
-// TraceIntersectsEdge_427980 uses the directed endpoints and separate search bounds of GAME.EXE.
-func TraceIntersectsEdge_427980(segment, edge types.Rectf) bool {
-	segmentBounds, edgeBounds := segment.Canon(), edge.Canon()
-	if segmentBounds.Max.X < edgeBounds.Min.X || segmentBounds.Min.X > edgeBounds.Max.X ||
-		segmentBounds.Max.Y < edgeBounds.Min.Y || segmentBounds.Min.Y > edgeBounds.Max.Y {
-		return false
-	}
-	if segment.Min.Y == segment.Max.Y && edge.Min.Y == edge.Max.Y {
-		return true
-	}
-	segmentDX := segment.Max.X - segment.Min.X
-	segmentDY := segment.Max.Y - segment.Min.Y
-	edgeDX := edge.Max.X - edge.Min.X
-	edgeDY := edge.Max.Y - edge.Min.Y
-	startDeltaX := edge.Min.X - segment.Min.X
-	startDeltaY := edge.Min.Y - segment.Min.Y
-	// Original deltas and final differences are binary32 spills. The x87
-	// products are not individually rounded before their subtraction.
-	edgeOffsetNumerator := float32(float64(startDeltaY)*float64(segmentDX) - float64(startDeltaX)*float64(segmentDY))
-	determinant := float32(float64(edgeDX)*float64(segmentDY) - float64(edgeDY)*float64(segmentDX))
-	segmentOffsetNumerator := float32(float64(startDeltaY)*float64(edgeDX) - float64(startDeltaX)*float64(edgeDY))
-	if edgeOffsetNumerator == 0.0 || determinant == 0.0 || edgeOffsetNumerator < 0.0 && determinant > 0.0 {
-		return false
-	}
-	if float64(edgeOffsetNumerator) > 0.0 && float64(determinant) < 0.0 || fabs(determinant) < fabs(edgeOffsetNumerator) ||
-		segmentOffsetNumerator < 0.0 && float64(determinant) > 0.0 ||
-		segmentOffsetNumerator > 0.0 && float64(determinant) < 0.0 || fabs(determinant) < fabs(segmentOffsetNumerator) {
-		return false
-	}
-	return true
-}
-
 // IntersectLines returns the line intersection when the ordered segments have
 // overlapping bounds. GAME.EXE 0x497180, PE32 file offset 0x097180.
 func IntersectLines(first, second types.Rectf) (types.Pointf, bool) {
@@ -625,15 +593,11 @@ func IntersectLines(first, second types.Rectf) (types.Pointf, bool) {
 // solver at PE32 file offset 0x0278B0. The start Y delta stays in the x87
 // register, as does the determinant for the zero and unordered test.
 func intersectOverlappingLines_4278B0(first, second types.Rectf) (types.Pointf, bool) {
-	storedDelta := func(end, start float32) float64 {
-		delta := legacycrt.Add53TowardZero(float64(end), -float64(start))
-		return float64(legacycrt.Float32TowardZero(delta))
-	}
-	firstDX := storedDelta(first.Max.X, first.Min.X)
-	firstDY := storedDelta(first.Max.Y, first.Min.Y)
-	secondDX := storedDelta(second.Max.X, second.Min.X)
-	secondDY := storedDelta(second.Max.Y, second.Min.Y)
-	startDeltaX := storedDelta(second.Min.X, first.Min.X)
+	firstDX := storedTraceDelta_427AA3(first.Max.X, first.Min.X)
+	firstDY := storedTraceDelta_427AA3(first.Max.Y, first.Min.Y)
+	secondDX := storedTraceDelta_427AA3(second.Max.X, second.Min.X)
+	secondDY := storedTraceDelta_427AA3(second.Max.Y, second.Min.Y)
+	startDeltaX := storedTraceDelta_427AA3(second.Min.X, first.Min.X)
 	startDeltaY := legacycrt.Add53TowardZero(float64(second.Min.Y), -float64(first.Min.Y))
 
 	numerator := legacycrt.Add53TowardZero(legacycrt.Mul53TowardZero(startDeltaY, firstDX), -startDeltaX*firstDY)

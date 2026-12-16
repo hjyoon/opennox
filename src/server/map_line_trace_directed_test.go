@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"math"
 	"testing"
 
 	"github.com/opennox/libs/types"
@@ -80,5 +81,32 @@ func TestLineTraceXxxOriginalCrossProductSpill(t *testing.T) {
 	}
 	if !TraceIntersectsEdge_427980(line, edge) {
 		t.Fatal("original nonzero cross product was rounded into a parallel ray")
+	}
+}
+
+func TestTraceIntersectsEdge427980OriginalDirectionalRounding(t *testing.T) {
+	line := types.Rectf{Min: types.Ptf(1272.8555, 776.18567), Max: types.Ptf(1369.3741, 3521.7559)}
+	edge := types.Rectf{Min: types.Ptf(4206.9033, 1588.4734), Max: types.Ptf(1296.4838, 1448.3164)}
+	// GAME.EXE rejects the first direction and accepts the reversed segment.
+	if TraceIntersectsEdge_427980(line, edge) {
+		t.Fatal("original forward segment misses this edge endpoint")
+	}
+	line.Min, line.Max = line.Max, line.Min
+	if !TraceIntersectsEdge_427980(line, edge) {
+		t.Fatal("original reversed segment intersects this edge endpoint")
+	}
+}
+
+func TestTraceIntersectsEdge427980OriginalUnorderedComparisons(t *testing.T) {
+	unknown := math.Float32frombits(0x7fc12345)
+	line := types.Rectf{Min: types.Ptf(unknown, 20), Max: types.Ptf(75, 50)}
+	edge := types.Rectf{Min: types.Ptf(42, 48), Max: types.Ptf(82, 30)}
+	if TraceIntersectsEdge_427980(line, edge) {
+		t.Fatal("original cross-product checks reject the unordered ray")
+	}
+	edge = types.Rectf{Min: types.Ptf(40, 50), Max: types.Ptf(80, 50)}
+	line.Min.Y = 50
+	if !TraceIntersectsEdge_427980(line, edge) {
+		t.Fatal("original horizontal shortcut accepts these overlapping bounds")
 	}
 }

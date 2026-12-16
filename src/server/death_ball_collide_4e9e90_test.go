@@ -245,7 +245,7 @@ func TestDeathBallCollide4E9E90WallTraceBalanceThenYBeforeX(t *testing.T) {
 				t.Fatalf("round input = %g", value)
 			}
 			point.x = 50
-			return 8
+			return X87TruncateSignedDWORD419A70(value)
 		},
 		loadTraceY: func(got *deathBallTraceTestPoint4E9E90) int32 {
 			events = append(events, "trace-y")
@@ -258,7 +258,7 @@ func TestDeathBallCollide4E9E90WallTraceBalanceThenYBeforeX(t *testing.T) {
 		},
 		damageMap: func(x, y, damage int32, damageType uint32, got *deathBallTestObject4E9E90) {
 			events = append(events, "map")
-			if x != 60 || y != 40 || damage != 8 || damageType != deathBallDamageType4E9E90 || got != source {
+			if x != 60 || y != 40 || damage != 7 || damageType != deathBallDamageType4E9E90 || got != source {
 				t.Fatalf("map = %d/%d/%d/%d/%p", x, y, damage, damageType, got)
 			}
 		},

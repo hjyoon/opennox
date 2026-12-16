@@ -113,7 +113,7 @@ func (s *Server) ProjectileCollide4E87B0(
 			return s.Types.fast.impShot
 		},
 		gameDataFloat: s.Balance.Float,
-		floatToInt:    playerCollideRound4E8460,
+		floatToInt:    X87TruncateSignedDWORD419A70,
 		traceHitPoint: runtime.TraceHitPoint,
 		damageMap:     runtime.DamageMap,
 		delayedDelete: runtime.DelayedDelete,

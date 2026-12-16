@@ -97,7 +97,7 @@ func deathBallNativeDeps4E9E90(
 ) deathBallCollideNativeDeps4E9E90 {
 	return deathBallCollideNativeDeps4E9E90{
 		balanceFloat: s.Balance.Float,
-		floatToInt:   playerCollideRound4E8460,
+		floatToInt:   X87TruncateSignedDWORD419A70,
 		findParent:   (*Object).FindOwnerChainPlayer,
 		targetDamage: func(target, parent, source *Object, damage int32, damageType object.DamageType) int32 {
 			return callObjectDamageNativeResult(

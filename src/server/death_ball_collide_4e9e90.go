@@ -4,6 +4,7 @@ import (
 	"math"
 
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const (
@@ -103,7 +104,7 @@ func deathBallCollide4E9E90[O, C, U, P comparable](
 			return
 		}
 
-		damage := hooks.floatToInt(float32(hooks.balanceFloat(deathBallCollideDamageKey4E9E90)))
+		damage := hooks.floatToInt(legacycrt.Float32TowardZero(hooks.balanceFloat(deathBallCollideDamageKey4E9E90)))
 		parent := hooks.findParent(source)
 		_ = hooks.targetDamage(target, parent, source, damage, deathBallDamageType4E9E90)
 		return
@@ -120,7 +121,7 @@ func deathBallCollide4E9E90[O, C, U, P comparable](
 	if point == zeroPoint {
 		return
 	}
-	damage := hooks.floatToInt(float32(hooks.balanceFloat(deathBallCollideDamageKey4E9E90)))
+	damage := hooks.floatToInt(legacycrt.Float32TowardZero(hooks.balanceFloat(deathBallCollideDamageKey4E9E90)))
 	y := hooks.loadTraceY(point)
 	x := hooks.loadTraceX(point)
 	hooks.damageMap(x, y, damage, deathBallDamageType4E9E90, source)

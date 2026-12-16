@@ -1,5 +1,7 @@
 package server
 
+import "github.com/opennox/opennox/v1/internal/legacycrt"
+
 const (
 	projectileCollideThrowingStoneType4E87B0 = "ThrowingStone"
 	projectileCollideImpShotType4E87B0       = "ImpShot"
@@ -53,9 +55,9 @@ func projectileCollide4E87B0[O, D, P comparable, C any](
 	typeIndex := uint32(hooks.loadType(projectile))
 	var damage int32
 	if typeIndex == throwingStoneType {
-		damage = hooks.floatToInt(float32(hooks.gameDataFloat(projectileCollideUrchinDamage4E87B0)))
+		damage = hooks.floatToInt(legacycrt.Float32TowardZero(hooks.gameDataFloat(projectileCollideUrchinDamage4E87B0)))
 	} else if typeIndex == hooks.loadImpShotType() {
-		damage = hooks.floatToInt(float32(hooks.gameDataFloat(projectileCollideImpShotDamage4E87B0)))
+		damage = hooks.floatToInt(legacycrt.Float32TowardZero(hooks.gameDataFloat(projectileCollideImpShotDamage4E87B0)))
 	} else {
 		damage = hooks.loadDamage(collideData)
 	}

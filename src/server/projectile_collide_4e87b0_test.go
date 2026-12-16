@@ -286,8 +286,9 @@ func TestProjectileCollide4E87B0BalanceOverridesSpillToBinary32(t *testing.T) {
 		impShot       uint32
 		balanceName   string
 		balance       float64
+		wantBits      uint32
 	}{
-		{name: "ThrowingStone", typeIndex: 17, throwingStone: 17, impShot: 19, balanceName: projectileCollideUrchinDamage4E87B0, balance: 16777217.25},
+		{name: "ThrowingStone", typeIndex: 17, throwingStone: 17, impShot: 19, balanceName: projectileCollideUrchinDamage4E87B0, balance: 16777217.25, wantBits: 0x4b800000},
 		{name: "ImpShot", typeIndex: 19, throwingStone: 17, impShot: 19, balanceName: projectileCollideImpShotDamage4E87B0, balance: math.SmallestNonzeroFloat64},
 	}
 	for _, tc := range tests {
@@ -305,8 +306,8 @@ func TestProjectileCollide4E87B0BalanceOverridesSpillToBinary32(t *testing.T) {
 
 			projectileCollide4E87B0(projectile, other, (*uint32)(nil), state.hooks())
 
-			if state.floatInput != float32(tc.balance) {
-				t.Fatalf("float input bits = %#08x, want %#08x", math.Float32bits(state.floatInput), math.Float32bits(float32(tc.balance)))
+			if bits := math.Float32bits(state.floatInput); bits != tc.wantBits {
+				t.Fatalf("float input bits = %#08x, want %#08x", bits, tc.wantBits)
 			}
 			if state.gotDamage != -77 {
 				t.Fatalf("damage = %d, want rounded override -77", state.gotDamage)

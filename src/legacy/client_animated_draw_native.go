@@ -16,7 +16,7 @@ import (
 
 //export nox_thing_animate_draw
 func nox_thing_animate_draw(viewport *C.uint32_t, drawable *C.nox_drawable) C.int {
-	return C.int(drawAnimatedThing(asViewportP(unsafe.Pointer(viewport)), asDrawable(drawable)))
+	return C.int(drawAnimatedSprite_4BBD60(asViewportP(unsafe.Pointer(viewport)), asDrawable(drawable)))
 }
 
 //export nox_things_animate_draw_parse
@@ -26,7 +26,7 @@ func nox_things_animate_draw_parse(thing *C.nox_thing, file *C.nox_memfile, scra
 
 //export nox_thing_cond_animate_draw
 func nox_thing_cond_animate_draw(viewport *C.uint32_t, drawable *C.nox_drawable) C.int {
-	return C.int(drawConditionalThing(asViewportP(unsafe.Pointer(viewport)), asDrawable(drawable)))
+	return C.int(drawConditionalAnimation_4BC930(asViewportP(unsafe.Pointer(viewport)), asDrawable(drawable)))
 }
 
 //export nox_things_cond_animate_draw_parse

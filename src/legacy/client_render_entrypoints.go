@@ -51,7 +51,7 @@ func drawShinySpot_4C4F40(viewport *noxrender.Viewport, drawable *client.Drawabl
 }
 
 func Nox_thing_animate_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
-	return int(drawAnimatedThing(vp, dr))
+	return int(drawAnimatedSprite_4BBD60(vp, dr))
 }
 
 func PlayLowHealthHeartbeat_470DE0() {

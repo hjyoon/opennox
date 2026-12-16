@@ -35756,6 +35756,27 @@
       "purpose": "Adds the viewport screen origin and subtracts the world origin from the input world point. PE32 file offset 0x0739E0."
     },
     {
+      "name": "drawAnimatedSprite_4BBD60",
+      "address": "0x004BBD60",
+      "size": 400,
+      "sha256": "8b990a74b1546611e9fa56608f562ec1e21b2de1a2ea4056ad449dd7ba16cc4d",
+      "purpose": "AnimateDraw body at PE32 offset 0x0BBD60, including signed frame gates, random selection, pending sprite removal and the animation kind read after drawing."
+    },
+    {
+      "name": "animateDrawModeTargets_4BBEF0",
+      "address": "0x004BBEF0",
+      "size": 24,
+      "sha256": "4b97344a5b2e710e5e29f97de99eec3a5fb68dbd41e0e2767066000317d85a0e",
+      "purpose": "Six inline DWORD mode targets in the text section read from 004BBD7A. PE32 file offset 0x0BBEF0."
+    },
+    {
+      "name": "drawConditionalAnimation_4BC930",
+      "address": "0x004BC930",
+      "size": 164,
+      "sha256": "672db074c23afe91d86ed7e606fdb41c549cc77c4fa2bc1ce27e3e8577e297fc",
+      "purpose": "ConditionalAnimateDraw body at PE32 offset 0x0BC930. Selects the object state, reads a signed frame quotient and passes the frame count to the inclusive cosmetic RNG."
+    },
+    {
       "name": "drawQuestDoorLock_4BC9E0",
       "address": "0x004BC9E0",
       "size": 572,

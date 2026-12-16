@@ -3,6 +3,8 @@ package legacy
 import (
 	"unsafe"
 
+	"github.com/opennox/libs/object"
+
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -14,9 +16,9 @@ func init() {
 	client.RegisterDraw("StaticRandomDraw", clientDrawParserIDs.staticRandom, 2, wrapDrawParse(parseStaticRandomDraw))
 	client.BindDrawGo(clientDrawParserIDs.staticRandom, drawStaticRandomThing)
 	client.RegisterDraw("AnimateDraw", clientDrawParserIDs.animate, 3, wrapDrawParse(parseAnimateDraw))
-	client.BindDrawGo(clientDrawParserIDs.animate, drawAnimatedThing)
+	client.BindDrawGo(clientDrawParserIDs.animate, drawAnimatedSprite_4BBD60)
 	client.RegisterDraw("ConditionalAnimateDraw", clientDrawParserIDs.conditional, 4, wrapDrawParse(parseConditionalAnimateDraw))
-	client.BindDrawGo(clientDrawParserIDs.conditional, drawConditionalThing)
+	client.BindDrawGo(clientDrawParserIDs.conditional, drawConditionalAnimation_4BC930)
 	client.RegisterDraw("SlaveDraw", clientDrawParserIDs.slave, 2, wrapDrawParse(parseSlaveDraw))
 	client.BindDrawGo(clientDrawParserIDs.slave, drawStaticRandomThing)
 	client.RegisterDraw("DoorDraw", clientDrawParserIDs.door, 2, wrapDrawParse(parseDoorDraw))
@@ -25,7 +27,7 @@ func init() {
 
 func drawStaticThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
 	data := (*staticDrawRecord)(drawable.DrawData)
-	if data != nil && (drawable.ObjClass&0x40000 == 0 || drawable.ObjFlags&0x1000000 != 0) {
+	if data != nil && (!drawable.Class().Has(object.ClassReadable) || drawable.Flags().Has(object.FlagEnabled)) {
 		drawSpriteWithWorldLight_4C4770(viewport, drawable, data.image)
 	}
 	return 1
@@ -39,7 +41,9 @@ func drawStaticRandomThing(viewport *noxrender.Viewport, drawable *client.Drawab
 	return 1
 }
 
-func drawAnimatedThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
+// drawAnimatedSprite_4BBD60 selects the frame for the original AnimateDraw.
+// GAME.EXE PE32 file offset 0x0BBD60.
+func drawAnimatedSprite_4BBD60(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
 	data := (*animatedDrawRecord)(drawable.DrawData)
 	if data == nil || data.images == nil || data.frameCount == 0 {
 		return 1
@@ -51,31 +55,32 @@ func drawAnimatedThing(viewport *noxrender.Viewport, drawable *client.Drawable) 
 	var frame int32
 	switch kind {
 	case client.AnimOneShot:
-		frame = min(int32((gameFrame()-uint32(drawable.AnimationStartFrame))/delay), count-1)
+		frame = min(int32((gameFrame()-drawable.AnimationStartFrame)/delay), count-1)
 	case client.AnimOneShotRemove:
-		frame = int32((gameFrame() - uint32(drawable.AnimationStartFrame)) / delay)
+		frame = int32((gameFrame() - drawable.AnimationStartFrame) / delay)
 		if frame >= count {
 			GetClient().DeleteDrawable_45A4E0(drawable)
 			return 0
 		}
 	case client.AnimLoop:
-		if drawable.ObjFlags&0x1000000 != 0 {
-			frame = int32((gameFrame()+uint32(drawable.NetCode32))/delay) % count
-		} else if drawable.ObjClass&0x10000000 != 0 {
+		if !drawable.Flags().Has(object.FlagEnabled) {
+			if !drawable.Class().Has(object.ClassFlag) {
+				break
+			}
 			if !noxflags.HasGame(noxflags.GameModeCTF) {
 				return 1
 			}
-			frame = int32((gameFrame()+uint32(drawable.NetCode32))/delay) % count
 		}
+		frame = wrapLegacyAnimationFrame_4BBDEB(int32((gameFrame()+drawable.NetCode32)/delay), count)
 	case client.AnimLoopAndFade:
 		GetClient().R2().Data().SetAlphaEnabled(true)
-		frame = int32((gameFrame() - uint32(drawable.AnimationStartFrame)) / delay)
+		frame = int32((gameFrame() - drawable.AnimationStartFrame) / delay)
 		if frame >= 2*count {
 			GetClient().DeleteDrawable_45A4E0(drawable)
 			return 0
 		}
 		GetClient().R2().Data().SetAlpha(byte(-56 - 200*frame/(2*count)))
-		frame %= count
+		frame = wrapLegacyAnimationFrame_4BBDEB(frame, count)
 	case client.AnimRandom:
 		frame = commonRandomIntMinMax(0, count-1)
 	case client.AnimSlave:
@@ -86,16 +91,19 @@ func drawAnimatedThing(viewport *noxrender.Viewport, drawable *client.Drawable) 
 	if frame >= 0 && frame < count {
 		drawLegacyAnimationFrame(viewport, drawable, data.images, count, frame)
 	}
-	if kind == client.AnimLoopAndFade {
+	// 004BBE0D reads the animation kind again after the sprite draw.
+	if client.AnimKind(data.animationKind) == client.AnimLoopAndFade {
 		GetClient().R2().Data().SetAlphaEnabled(false)
 	}
 	return 1
 }
 
-func drawConditionalThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
+// drawConditionalAnimation_4BC930 selects the enabled or disabled record.
+// GAME.EXE PE32 file offset 0x0BC930.
+func drawConditionalAnimation_4BC930(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
 	data := (*conditionalDrawRecord)(drawable.DrawData)
 	state := 1
-	if drawable.ObjFlags&0x1000000 != 0 {
+	if drawable.Flags().Has(object.FlagEnabled) {
 		state = 0
 	}
 	if data == nil || data.images[state] == nil || data.frameCount[state] == 0 {
@@ -106,9 +114,10 @@ func drawConditionalThing(viewport *noxrender.Viewport, drawable *client.Drawabl
 	switch client.AnimKind(data.animationKind[state]) {
 	case client.AnimLoop:
 		delay := uint32(data.frameDelay[state]) + 1
-		frame = int32((gameFrame()+uint32(drawable.NetCode32))/delay) % count
+		frame = wrapLegacyAnimationFrame_4BBDEB(int32((gameFrame()+drawable.NetCode32)/delay), count)
 	case client.AnimRandom:
-		frame = commonRandomIntMinMax(0, count-1)
+		// 004BC990 passes the frame count as the inclusive upper bound.
+		frame = commonRandomIntMinMax(0, count)
 	case client.AnimSlave:
 		frame = int32(drawable.AnimationFrame)
 	default:
@@ -119,6 +128,15 @@ func drawConditionalThing(viewport *noxrender.Viewport, drawable *client.Drawabl
 	}
 	drawLegacyAnimationFrame(viewport, drawable, data.images[state], count, frame)
 	return 1
+}
+
+// Both 004BBDEB and 004BC9B0 compare the DWORD quotient as a signed frame
+// before taking the remainder.
+func wrapLegacyAnimationFrame_4BBDEB(frame, count int32) int32 {
+	if frame >= count {
+		return frame % count
+	}
+	return frame
 }
 
 func drawLegacyAnimationFrame(viewport *noxrender.Viewport, drawable *client.Drawable, images *noxrender.ImageHandle, count, frame int32) {

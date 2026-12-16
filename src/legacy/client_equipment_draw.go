@@ -43,12 +43,12 @@ func drawArmorThing(viewport *noxrender.Viewport, drawable *client.Drawable) int
 
 func drawAnimatedWeaponThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
 	weaponDrawableMaterials(drawable)
-	return drawAnimatedThing(viewport, drawable)
+	return drawAnimatedSprite_4BBD60(viewport, drawable)
 }
 
 func drawAnimatedArmorThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
 	armorDrawableMaterials(drawable)
-	return drawAnimatedThing(viewport, drawable)
+	return drawAnimatedSprite_4BBD60(viewport, drawable)
 }
 
 func drawBaseThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {

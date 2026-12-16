@@ -1,8 +1,6 @@
 package opennox
 
 import (
-	"math"
-	"time"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -444,58 +442,6 @@ func (obj *Object) MonsterActionReset() {
 	obj.SObj().MonsterActionReset()
 }
 
-func monsterRegenerateHP(u *server.Object) {
-	// TODO: see if player update can share this logic as well
-	if u.HealthData == nil {
-		return
-	}
-	if u.Flags().Has(object.FlagDead) {
-		return
-	}
-	s := u.Server()
-	if int(s.Frame()-u.DamageFrame) <= int(s.SecToFrames(1)) {
-		return
-	}
-	h := u.HealthData
-	if h.Max == 0 || h.Cur >= h.Max {
-		return
-	}
-	ext := u.GetExt()
-	// Classic regen - should heal to max in N min
-	interval := 3 * time.Minute
-	if ext != nil && ext.HealthRegenToMax > 0 {
-		interval = ext.HealthRegenToMax
-	}
-	intervalFr := s.DurToFrames(interval)
-	// Usually the health is low, so we need to heal only 1 HP per N frames.
-	regen := 1
-	eachFrame := uint32(intervalFr / int(h.Max))
-	if eachFrame == 0 {
-		// In other cases do the opposite - heal N HP each frame.
-		eachFrame = 1
-		regen = int(uint32(h.Max) / uint32(intervalFr))
-		if regen == 0 {
-			regen = 1
-		}
-	}
-	if ext != nil && ext.HealthRegenPerFrame >= 0 {
-		// Override per-frame health regen (including zero).
-		// We allow setting float value here, which we cannot save in HealthData.
-		// Instead, we keep float fraction separately and increase regen by 1 once fraction gets integer part.
-		mod, rem := math.Modf(float64(ext.HealthRegenPerFrame))
-		regen = int(mod)
-		if rem != 0 {
-			dhp, drem := math.Modf(float64(ext.HealthFraction) + rem)
-			regen += int(dhp)
-			ext.HealthFraction = float32(drem)
-		}
-		eachFrame = 1 // every frame
-	}
-	if regen != 0 && s.Frame()%eachFrame == 0 {
-		legacy.AdjustUnitHP_4EE460(u, regen)
-	}
-}
-
 // updateMonster_50A5C0 runs the monster tick in GAME.EXE 0050A5C0
 // (PE32 file offset 0x10A5C0). Hearing updates at 0050A603 and sight at 0050A72F.
 func updateMonster_50A5C0(monster *server.Object) {
@@ -530,14 +476,14 @@ func updateMonster_50A5C0(monster *server.Object) {
 				ai.Log.Printf("%d: HP = %d/%d\n", world.Frame(), currentHealth, maximumHealth)
 			}
 		}
-		if pendingHit := update.PendingHitFrame; pendingHit != 0 && int(world.Frame()-pendingHit) >= int(world.SecToFrames(1)) {
+		if pendingHit := update.PendingHitFrame; pendingHit != 0 && world.Frame()-pendingHit >= world.TickRate() {
 			legacy.Nox_xxx_monsterPlayHurtSound_532800(monster)
 			update.PendingHitFrame = 0
 		}
 		legacy.PlayMonsterIdleSound_5469B0(monster)
 	}
 
-	monsterRegenerateHP(monster)
+	monsterRegenerateHP_50A6CA(monster)
 	legacy.UpdateMonsterSight_5281F0(monster)
 	legacy.Nox_xxx_monsterMainAIFn_547210(monster)
 	world.ai.applyMonsterActionDependencies_546A70(monster)

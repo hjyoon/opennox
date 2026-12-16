@@ -432,3 +432,7 @@
 
 - `297b20b77`에서 Go 1.27.5 `CGO_ENABLED=0`으로 이 Mac의 Docker Desktop에서 Linux ARM64 일반 `-short` 44개와 HD·전용 서버 각 3개 패키지를 검증했다. `gamedata.bin`, `video.bag`, `video.idx`의 기준 SHA-256이 일치하는 자료로 렌더 패키지를 별도로 실행했다. 별도의 전체 설치 폴더 시험에서는 `video.bag`와 `ca/ca.map`이 누락됐고, 일부 대사와 맵이 기존 기준과 달랐다.
 - `297b20b77`을 이 Mac에서 macOS arm64, Linux amd64, Windows amd64로 교차 빌드했다. 일반·HD 클라이언트와 일반·HD 전용 서버 12개의 Go 버전·대상 플랫폼·CGo 비활성 상태를 확인했다. Linux ARM64와 이 Mac의 macOS ARM64 네이티브 게임 테스트로 효과음, 구역 전환, 객체 패킷과 이동 예측을 검증했다. 원본 `GAME.EXE`의 코드 5,216구간과 데이터 1,232구간의 SHA-256도 매니페스트와 일치했다.
+
+### 2026-12-16 상태 주문·함정·입자 효과 검증
+
+- Shock, 양방향 상태 주문 10개, Charm, 캠페인의 늑대 길들이기, 함정 7종의 피격 21건과 Mana Bomb을 이 Mac의 Docker Desktop 헤드리스 게임에서 검증했다. 원본 `00533CF0`은 NPC 조준 시 다음 방향 필드에 쓰고, 발사 루틴 `004FDE2D`는 현재 방향을 읽는다. 이전 `6e98a728b`와 변경본의 시험은 둘 다 반대 방향을 보고 시작한 NPC의 Confuse 투사체가 시전자에게 튕겨 시간 초과됐다. 시전 전 조준을 시험 준비에 포함한 뒤 10개 주문의 시전, 표시와 자연 만료가 모두 통과했다. [양방향 상태 주문](../scripts/e2e/host-game-mutual-status-spells.yaml) · [함정 피격](../scripts/e2e/host-game-trap-projectile-damage.yaml) · [Mana Bomb](../scripts/e2e/host-game-mana-bomb.yaml)

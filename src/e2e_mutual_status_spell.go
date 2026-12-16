@@ -210,6 +210,11 @@ func (f *e2eMutualStatusFixture) beginCast() {
 		}
 		f.visual = &e2ePlayerStatusAnimation{kind: f.kind, buff: f.buff, unit: f.target, ref: ref, first: -1}
 	}
+	if f.targeted {
+		// Magic launches from the caster's current facing. The NPC cast frame
+		// only queues a turn, so initialize the facing as part of the setup.
+		f.caster.LookAt(f.target.WorldPosition)
+	}
 	if f.fromNPC {
 		f.npc.MonsterPushAction(ai.ACTION_CAST_SPELL_ON_OBJECT, uint32(f.id), 0, f.target)
 		return
@@ -401,7 +406,7 @@ func (f *e2eMutualStatusFixture) cleanup() {
 	f.host.HorizontalVelocity, f.host.MovementForce, f.host.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 }
 
-// Only placement and waiting AI are setup. The regular spell selector, owned
+// The fixture sets placement, facing and waiting AI. The regular spell selector, owned
 // Magic projectile (when targeted), animation-frame AI, buff packets, pixels
 // and natural expiry remain real. This does not simulate player mana/input.
 func (sc *e2eScenario) CheckMutualStatusSpell(mode, name string) {

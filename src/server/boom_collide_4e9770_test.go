@@ -49,7 +49,7 @@ func (s *boomCollideTestState4E9770) hooks() boomCollideHooks4E9770[string, stri
 		},
 		floatToInt: func(value float32) int32 {
 			s.event("round:" + strconv.FormatFloat(float64(value), 'g', -1, 32))
-			return playerCollideRound4E8460(value)
+			return netFXTruncateSignedDWORD419A70(value)
 		},
 		storeDirectDamage: func(value int32) {
 			s.event("store-direct")

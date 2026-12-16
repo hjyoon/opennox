@@ -18,7 +18,7 @@ func defaultBoomCollideNativeDeps4E9770(balance *boomCollideBalance4E9770) boomC
 	return boomCollideNativeDeps4E9770{
 		balance:        balance,
 		gameDataFloat:  func(string) float64 { return 0 },
-		floatToInt:     playerCollideRound4E8460,
+		floatToInt:     netFXTruncateSignedDWORD419A70,
 		gameFlagsCheck: func(uint32) int32 { return 0 },
 		findParent:     func(obj *Object) *Object { return obj },
 		isEnemy:        func(*Object, *Object) int32 { return 1 },
@@ -45,7 +45,7 @@ func TestBoomCollide4E9770NativeInitializesCacheAndUsesLiveCommonState(t *testin
 	values := map[string]float64{
 		boomCollideDamageBalance4E9770:    11.5,
 		boomCollideSplashBalance4E9770:    22.5,
-		boomCollideRangeBalance4E9770:     33.25,
+		boomCollideRangeBalance4E9770:     0.1,
 		boomCollidePushRangeBalance4E9770: 44.5,
 		boomCollideForceBalance4E9770:     55.75,
 	}
@@ -61,7 +61,7 @@ func TestBoomCollide4E9770NativeInitializesCacheAndUsesLiveCommonState(t *testin
 		events = append(events, "point-fx")
 	}
 	deps.mapDamageUnits = func(pos types.Pointf, radius, inner float32, damage int32, damageType object.DamageType, gotSource, excluded *Object) {
-		if pos != (types.Ptf(10, 20)) || radius != 33.25 || inner != 5 || damage != 22 || damageType != object.DamageExplosion || gotSource != source || excluded != nil {
+		if pos != (types.Ptf(10, 20)) || math.Float32bits(radius) != 0x3dcccccc || inner != 5 || damage != 22 || damageType != object.DamageExplosion || gotSource != source || excluded != nil {
 			t.Fatalf("map damage args = (%v,%g,%g,%d,%v,%p,%p)", pos, radius, inner, damage, damageType, gotSource, excluded)
 		}
 		events = append(events, "map-damage")
@@ -101,7 +101,7 @@ func TestBoomCollide4E9770NativeInitializesCacheAndUsesLiveCommonState(t *testin
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events = %q, want %q", events, wantEvents)
 	}
-	if cache.Ready != 1 || cache.DirectDamage != 12 || cache.SplashDamage != 22 || cache.Range != 33.25 || cache.PushRange != 77.25 || cache.Force != 66.5 {
+	if cache.Ready != 1 || cache.DirectDamage != 11 || cache.SplashDamage != 22 || math.Float32bits(cache.Range) != 0x3dcccccc || cache.PushRange != 77.25 || cache.Force != 66.5 {
 		t.Fatalf("cache = %+v", *cache)
 	}
 }
@@ -222,6 +222,18 @@ func TestBoomCollide4E9770NativeWallReflectDirectionAndMapDamage(t *testing.T) {
 	}
 	if want := Dir16(directionFromVector509ED0(-8, 6)); source.NextFacingDirection != want {
 		t.Fatalf("Direction2 = %d, want %d", source.NextFacingDirection, want)
+	}
+}
+
+func TestBoomCollide4E9770NativeWallStoresSubnormalVelocityTowardZero(t *testing.T) {
+	source := &Object{HorizontalVelocity: types.Ptf(math.Float32frombits(3), math.Float32frombits(1))}
+	normal := types.Ptf(1, -1)
+	cache := &boomCollideBalance4E9770{Ready: 1}
+
+	boomCollideNative4E9770(source, nil, &normal, defaultBoomCollideNativeDeps4E9770(cache))
+
+	if x, y := math.Float32bits(source.HorizontalVelocity.X), math.Float32bits(source.HorizontalVelocity.Y); x != 0 || y != 1 {
+		t.Fatalf("velocity bits = (%#08x, %#08x), want (0, 1)", x, y)
 	}
 }
 

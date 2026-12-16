@@ -1,6 +1,10 @@
 package server
 
-import "math"
+import (
+	"math"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
+)
 
 const (
 	boomCollideDamageBalance4E9770       = "MagicMissileDamage"
@@ -76,13 +80,13 @@ func boomCollide4E9770[O, C, P comparable](
 	hooks boomCollideHooks4E9770[O, C, P],
 ) {
 	if hooks.loadBalanceReady() == 0 {
-		damage := hooks.floatToInt(float32(hooks.gameDataFloat(boomCollideDamageBalance4E9770)))
+		damage := hooks.floatToInt(legacycrt.Float32TowardZero(hooks.gameDataFloat(boomCollideDamageBalance4E9770)))
 		hooks.storeDirectDamage(damage)
-		splash := hooks.floatToInt(float32(hooks.gameDataFloat(boomCollideSplashBalance4E9770)))
+		splash := hooks.floatToInt(legacycrt.Float32TowardZero(hooks.gameDataFloat(boomCollideSplashBalance4E9770)))
 		hooks.storeSplashDamage(splash)
-		hooks.storeRange(float32(hooks.gameDataFloat(boomCollideRangeBalance4E9770)))
-		hooks.storePushRange(float32(hooks.gameDataFloat(boomCollidePushRangeBalance4E9770)))
-		hooks.storeForce(float32(hooks.gameDataFloat(boomCollideForceBalance4E9770)))
+		hooks.storeRange(legacycrt.Float32TowardZero(hooks.gameDataFloat(boomCollideRangeBalance4E9770)))
+		hooks.storePushRange(legacycrt.Float32TowardZero(hooks.gameDataFloat(boomCollidePushRangeBalance4E9770)))
+		hooks.storeForce(legacycrt.Float32TowardZero(hooks.gameDataFloat(boomCollideForceBalance4E9770)))
 		hooks.storeBalanceReady(1)
 	}
 
@@ -136,11 +140,13 @@ func boomCollide4E9770[O, C, P comparable](
 			velocityY := hooks.loadVelocityY(source)
 			direction := hooks.vectorDirection(velocityX, velocityY)
 
-			scale := math.Float32frombits(boomCollideVelocityScaleBits4E9770)
-			halfX := hooks.loadVelocityX(source) * scale
+			// Halving a binary32 value is exact before the x87 store. The
+			// store rounds toward zero when the result is subnormal.
+			scale := float64(math.Float32frombits(boomCollideVelocityScaleBits4E9770))
+			halfX := legacycrt.Float32TowardZero(float64(hooks.loadVelocityX(source)) * scale)
 			hooks.storeNextFacingDirection(source, uint16(direction))
 			hooks.storeVelocityX(source, halfX)
-			halfY := hooks.loadVelocityY(source) * scale
+			halfY := legacycrt.Float32TowardZero(float64(hooks.loadVelocityY(source)) * scale)
 			hooks.storeVelocityY(source, halfY)
 
 			point := hooks.traceHitPoint()

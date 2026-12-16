@@ -186,7 +186,7 @@ func (s *Server) BoomCollide4E9770(
 	boomCollideNative4E9770(source, target, collision, boomCollideNativeDeps4E9770{
 		balance:       &s.boomBalance,
 		gameDataFloat: s.Balance.Float,
-		floatToInt:    playerCollideRound4E8460,
+		floatToInt:    netFXTruncateSignedDWORD419A70,
 		gameFlagsCheck: func(flag uint32) int32 {
 			if noxflags.HasGame(noxflags.GameFlag(flag)) {
 				return 1

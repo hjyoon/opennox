@@ -265,7 +265,7 @@ func TestPlayerKotrPoints54DC40SpillAndIntegerConversion(t *testing.T) {
 		value  float32
 		points uint32
 	}{
-		{0, 0}, {1.5, 2}, {2.5, 2}, {-1.5, 0xfffffffe}, {-2.5, 0xfffffffe},
+		{0, 0}, {1.5, 1}, {2.5, 2}, {-1.5, 0xffffffff}, {-2.5, 0xfffffffe},
 		{2147483648, 0x80000000}, {-2147483648, 0x80000000},
 		{math.MaxFloat32, 0x80000000}, {-math.MaxFloat32, 0x80000000},
 	} {
@@ -349,9 +349,10 @@ func TestPlayerHandleKotrDeath54DC40OriginalTranscript(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	const originalSHA = "a327bdcd44cbed978868f4820e8127616757c524201918c5c133083a630d12ae"
+	// GAME.EXE 0043E2C1 sets the gameplay control word before the replay.
+	const originalSHA = "19e2d529e0472ccb701772ab2f1adf27a93a795ba3eece579d3f342b78b7da47"
 	if cases != 9944 || faults != 224 || fmt.Sprintf("%x", sha256.Sum256(transcript)) != originalSHA {
 		t.Fatalf("original KotR transcript cases=%d faults=%d SHA=%x", cases, faults, sha256.Sum256(transcript))
 	}
-	t.Logf("unchanged PE32 root/scalar/FISTP transcript: cases=%d faults=%d SHA=%s", cases, faults, originalSHA)
+	t.Logf("GAME.EXE gameplay KotR transcript: cases=%d faults=%d SHA=%s", cases, faults, originalSHA)
 }

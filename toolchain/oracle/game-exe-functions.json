@@ -32340,6 +32340,13 @@
       "purpose": "the original PlayerDie suffix after the already sealed drop-all-items call through the next function boundary at 0054D7A0"
     },
     {
+      "name": "nox_xxx_playerHandleKotrDeath_54DC40",
+      "address": "0x0054DC40",
+      "size": 693,
+      "sha256": "9b4cb35a17553ee80f76ca136111197ccd69d916fac33c8d6bb9510c4bac489d",
+      "purpose": "resolve crown and team ownership for King of the Realm deaths and apply the gameplay x87 score conversions, score reports, and crown drops"
+    },
+    {
       "name": "nox_xxx_dieCreateObject_54E010",
       "address": "0x0054E010",
       "size": 82,

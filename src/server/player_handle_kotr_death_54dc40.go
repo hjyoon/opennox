@@ -1,10 +1,11 @@
 package server
 
 import (
-	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"math"
 
 	"github.com/opennox/libs/object"
+	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 // The shared score runtime and these callbacks describe the services called
@@ -18,14 +19,9 @@ type PlayerHandleKotrDeathRuntime54DC40 struct {
 	DropCrowns   func(*Object, *Object)
 }
 
-// The original root spills the balance double to binary32 before calling
-// 00419A70's FISTP, using the game's round-to-nearest-even x87 control mode.
-// Invalid conversions retain the original integer-indefinite DWORD.
+// PlayerKotrPoints54DC40 preserves the signed FISTP result as a DWORD.
 func PlayerKotrPoints54DC40(value float32) uint32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return 0x80000000
-	}
-	return uint32(int32(math.RoundToEven(float64(value))))
+	return uint32(X87TruncateSignedDWORD419A70(value))
 }
 
 // Preserve the NaN payload/sign observed in the original root's FSTPS spill.
@@ -41,7 +37,7 @@ func PlayerKotrSpill54DC40(value float64) float32 {
 		}
 		return math.Float32frombits(uint32(bits>>32)&0x80000000 | 0x7f800000 | payload)
 	}
-	return float32(value)
+	return legacycrt.Float32TowardZero(value)
 }
 
 func PlayerHandleKotrDeath54DC40(victim, killer *Object, rt PlayerHandleKotrDeathRuntime54DC40) {

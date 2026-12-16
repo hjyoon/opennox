@@ -132,7 +132,7 @@ func pixieNativeDeps4EA080(
 		},
 		delayedDelete: runtime.DelayedDelete,
 		wallReflect:   spellProjectileWallReflect57B810,
-		floatToInt:    playerCollideRound4E8460,
+		floatToInt:    X87TruncateSignedDWORD419A70,
 		damageMap:     runtime.DamageMap,
 	}
 }

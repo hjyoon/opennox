@@ -323,13 +323,13 @@ func TestPixieCollide4EA080WallOrderExtendedYAndLiveX(t *testing.T) {
 		}
 		source.velocityX = 1
 		source.newX = 2
-		source.velocityY = math.Float32frombits(0xc09f9db2)
-		source.newY = math.Float32frombits(0x3ce56042)
+		source.velocityY = -0x1p-24
+		source.newY = 23
 		source.data = newData
 	}
 	hooks.vectorDirection = func(got *pixieCollideTestObject4EA080) int32 {
 		events = append(events, "vector")
-		if got != source || got.velocityX != 1 || got.velocityY != math.Float32frombits(0xc09f9db2) {
+		if got != source || got.velocityX != 1 || got.velocityY != -0x1p-24 {
 			t.Fatalf("vector source = %#v", got)
 		}
 		return 0x12345
@@ -354,6 +354,9 @@ func TestPixieCollide4EA080WallOrderExtendedYAndLiveX(t *testing.T) {
 	hooks.loadNewPosY = func(obj *pixieCollideTestObject4EA080) float32 { events = append(events, "new-y"); return obj.newY }
 	hooks.storeNewPosY = func(obj *pixieCollideTestObject4EA080, value float32) {
 		events = append(events, "store-y")
+		if bits := math.Float32bits(value); bits != 0x41b7ffff {
+			t.Fatalf("stored Y bits = %08x, want 41b7ffff", bits)
+		}
 		obj.newY = value
 	}
 	hooks.loadDamage = func(data *pixieCollideTestData4EA080) int32 {
@@ -393,17 +396,11 @@ func TestPixieCollide4EA080WallOrderExtendedYAndLiveX(t *testing.T) {
 	if source.direction2 != 0x2345 || source.newX != 92 {
 		t.Fatalf("direction/new X = %#x/%g", source.direction2, source.newX)
 	}
-	gridInverse := float64(math.Float32frombits(pixieGridInverseBits4EA080))
-	wantInputs := []uint32{
-		0xbe5cd3ec,
-		math.Float32bits(float32(float64(float32(92)) * gridInverse)),
-	}
+	// The original converts the retained Y to grid row 1 even though its
+	// stored binary32 position just below 23 is in row 0.
+	wantInputs := []uint32{0x3f800000, 0x40800000}
 	if !reflect.DeepEqual(inputs, wantInputs) {
 		t.Fatalf("conversion inputs = %#v, want %#v", inputs, wantInputs)
-	}
-	spilledY := float32(source.velocityY + math.Float32frombits(0x3ce56042))
-	if math.Float32bits(float32(float64(spilledY)*gridInverse)) != 0xbe5cd3ed {
-		t.Fatal("test vector no longer distinguishes the original unspilled Y sum")
 	}
 }
 

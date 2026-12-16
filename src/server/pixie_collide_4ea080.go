@@ -1,6 +1,6 @@
 package server
 
-import "math"
+import "github.com/opennox/opennox/v1/internal/legacycrt"
 
 const (
 	pixieTargetClassMask4EA080   = uint32(0x00020006)
@@ -11,7 +11,6 @@ const (
 	pixieDamageAudio4EA080       = uint32(96)
 	pixieReflectAudio4EA080      = uint32(122)
 	pixieDamageType4EA080        = uint32(11)
-	pixieGridInverseBits4EA080   = uint32(0x3d321643)
 )
 
 type pixieCollideHooks4EA080[O, C comparable, D any] struct {
@@ -111,20 +110,20 @@ func pixieCollide4EA080[O, C comparable, D any](
 
 	velocityX := hooks.loadVelocityX(source)
 	oldNewX := hooks.loadNewPosX(source)
-	newXExtended := float64(velocityX) + float64(oldNewX)
-	newX := float32(newXExtended)
+	newX := objectForceAdd53_52DF80(float64(velocityX), objectForceMemory32_52DF80(oldNewX))
 	hooks.storeNextFacingDirection(source, uint16(direction))
-	hooks.storeNewPosX(source, newX)
+	hooks.storeNewPosX(source, legacycrt.Float32TowardZero(newX))
 
 	velocityY := hooks.loadVelocityY(source)
 	oldNewY := hooks.loadNewPosY(source)
-	newYExtended := float64(velocityY) + float64(oldNewY)
-	hooks.storeNewPosY(source, float32(newYExtended))
+	newY := objectForceAdd53_52DF80(float64(velocityY), objectForceMemory32_52DF80(oldNewY))
+	hooks.storeNewPosY(source, legacycrt.Float32TowardZero(newY))
 	damage := hooks.loadDamage(data)
 
-	gridInverse := float64(math.Float32frombits(pixieGridInverseBits4EA080))
-	gridY := hooks.floatToInt(float32(newYExtended * gridInverse))
+	// The FST at 004EA0D2 leaves Y in the x87 register for the grid product.
+	gridYProduct := objectForceMul53_52DF80(newY, float64(wallDamageGridInverse_583A00))
+	gridY := hooks.floatToInt(legacycrt.Float32TowardZero(gridYProduct))
 	liveNewX := hooks.loadNewPosX(source)
-	gridX := hooks.floatToInt(float32(float64(liveNewX) * gridInverse))
+	gridX := hooks.floatToInt(wallDamageGridProduct_583A00(liveNewX))
 	hooks.damageMap(gridX, gridY, damage, pixieDamageType4EA080, source)
 }

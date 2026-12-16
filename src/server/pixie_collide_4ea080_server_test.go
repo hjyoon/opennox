@@ -21,7 +21,7 @@ func defaultPixieCollideNativeDeps4EA080() pixieCollideNativeDeps4EA080 {
 		audio:          func(uint32, *Object) {},
 		delayedDelete:  func(*Object) {},
 		wallReflect:    spellProjectileWallReflect57B810,
-		floatToInt:     playerCollideRound4E8460,
+		floatToInt:     X87TruncateSignedDWORD419A70,
 		damageMap:      func(int32, int32, int32, object.DamageType, *Object) {},
 	}
 }
@@ -297,11 +297,7 @@ func TestPixieCollideNative4EA080WallReflectsAdvancesAndDamagesMap(t *testing.T)
 	if want := Dir16(directionFromVector509ED0(3, 2)); source.NextFacingDirection != want {
 		t.Fatalf("Direction2 = %d, want %d", source.NextFacingDirection, want)
 	}
-	gridInverse := float64(math.Float32frombits(pixieGridInverseBits4EA080))
-	wantInputs := []uint32{
-		math.Float32bits(float32(float64(22) * gridInverse)),
-		math.Float32bits(float32(float64(13) * gridInverse)),
-	}
+	wantInputs := []uint32{0x3f74de9c, 0x3f10b216}
 	if !reflect.DeepEqual(inputs, wantInputs) {
 		t.Fatalf("conversion inputs = %#v, want %#v", inputs, wantInputs)
 	}

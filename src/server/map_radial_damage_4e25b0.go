@@ -54,8 +54,8 @@ func MapRadialDamageRaw4E25B0(center *types.Pointf, outer, inner float32, damage
 	// image.Rect canonicalizes inverted bounds; the original four signed
 	// divisions preserve their order, including invalid FISTP's MinInt32.
 	grid := image.Rectangle{
-		Min: image.Pt(int(netFXTruncateSignedDWORD419A70(rect.Min.X)/23), int(netFXTruncateSignedDWORD419A70(rect.Min.Y)/23)),
-		Max: image.Pt(int(netFXTruncateSignedDWORD419A70(rect.Max.X)/23), int(netFXTruncateSignedDWORD419A70(rect.Max.Y)/23)),
+		Min: image.Pt(int(X87TruncateSignedDWORD419A70(rect.Min.X)/23), int(X87TruncateSignedDWORD419A70(rect.Min.Y)/23)),
+		Max: image.Pt(int(X87TruncateSignedDWORD419A70(rect.Max.X)/23), int(X87TruncateSignedDWORD419A70(rect.Max.Y)/23)),
 	}
 	r.DamageWalls(grid, center, outer, damage, typ, source)
 	r.ResetDamageSource()

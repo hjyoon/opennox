@@ -94,7 +94,7 @@ func defaultDamageScaleProtection4E0B30(protection float64, damage int32) int32 
 	stored := experienceSpill32TowardZero(protection)
 	factor := experienceAdd53TowardZero(1, -float64(stored))
 	scaled := experienceMul53TowardZero(factor, float64(damage))
-	result := netFXTruncateSignedDWORD419A70(experienceSpill32TowardZero(scaled))
+	result := X87TruncateSignedDWORD419A70(experienceSpill32TowardZero(scaled))
 	if result == 0 {
 		return 1
 	}

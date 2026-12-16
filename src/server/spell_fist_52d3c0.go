@@ -66,7 +66,7 @@ func fistCast52D3C0(id int32, owner, caster *Object, arg *SpellAcceptArg, level 
 		data := (*FistUpdateData)(fist.UpdateData)
 		// 0052D534 stores the balance toward zero before 0052D53B converts it.
 		damage := experienceSpill32TowardZero(h.balance("FistOfVengeanceDamage", level-1))
-		data.Damage = netFXTruncateSignedDWORD419A70(damage)
+		data.Damage = X87TruncateSignedDWORD419A70(damage)
 		h.createAt(fist, caster, arg.Pos)
 		fist.XStatusFlags |= objectXStatusClientBallistic
 		h.raise(fist, 255)

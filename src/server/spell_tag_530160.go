@@ -103,7 +103,7 @@ func spellTagServerHooks530160(s *Server) spellTagHooks530160[*DurSpell, *Object
 		loadFrame:   s.Frame,
 		storeFrame:  func(record *DurSpell, frame uint32) { record.ExpirationFrame = frame },
 		loadBalance: s.Balance.Float,
-		floatToInt:  playerReadValuesRound4EEDC0,
+		floatToInt:  X87TruncateSignedDWORD419A70,
 		mark: func(index int32, obj *Object, flags uint32) {
 			s.Players.MarkMinimapObject_417190(ntype.PlayerInd(index), obj, flags)
 		},

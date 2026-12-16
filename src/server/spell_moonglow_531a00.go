@@ -22,7 +22,7 @@ type SpellMoonglowRuntime531A00 struct {
 //
 //go:noinline
 func SpellMoonglowCreate531A00(record *DurSpell, runtime SpellMoonglowRuntime531A00) int32 {
-	duration := int16(playerReadValuesRound4EEDC0(shapeBoxSpill428270(runtime.EnchantmentDuration())))
+	duration := int16(X87TruncateSignedDWORD419A70(shapeBoxSpill428270(runtime.EnchantmentDuration())))
 	target := record.Target
 	if target == nil || uint32(target.ObjFlags)&0x8020 != 0 {
 		return 1

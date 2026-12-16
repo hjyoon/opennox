@@ -734,16 +734,16 @@ func (s *Server) QueuePointFXForVisiblePlayers_523030(effectPosition types.Point
 func (s *Server) SendPointFX_522FF0(opcode netmsg.Op, effectPosition types.Pointf) {
 	var packet [5]byte
 	packet[0] = byte(opcode)
-	binary.LittleEndian.PutUint16(packet[1:], uint16(netFXTruncateSignedDWORD419A70(effectPosition.X)))
-	binary.LittleEndian.PutUint16(packet[3:], uint16(netFXTruncateSignedDWORD419A70(effectPosition.Y)))
+	binary.LittleEndian.PutUint16(packet[1:], uint16(X87TruncateSignedDWORD419A70(effectPosition.X)))
+	binary.LittleEndian.PutUint16(packet[3:], uint16(X87TruncateSignedDWORD419A70(effectPosition.Y)))
 	s.QueuePointFXForVisiblePlayers_523030(effectPosition, packet[:5])
 }
 
 func (s *Server) SendSparkExplosionFX_5231B0(effectPosition types.Pointf, strength byte) {
 	var packet [6]byte
 	packet[0] = byte(netmsg.MSG_FX_SPARK_EXPLOSION)
-	binary.LittleEndian.PutUint16(packet[1:], uint16(netFXTruncateSignedDWORD419A70(effectPosition.X)))
-	binary.LittleEndian.PutUint16(packet[3:], uint16(netFXTruncateSignedDWORD419A70(effectPosition.Y)))
+	binary.LittleEndian.PutUint16(packet[1:], uint16(X87TruncateSignedDWORD419A70(effectPosition.X)))
+	binary.LittleEndian.PutUint16(packet[3:], uint16(X87TruncateSignedDWORD419A70(effectPosition.Y)))
 	packet[5] = strength
 	s.QueuePointFXForVisiblePlayers_523030(effectPosition, packet[:6])
 }

@@ -192,7 +192,7 @@ func playerDamagePlayerWeaponlessExplosionTail4E17B0(
 		before := effective
 		scale := r.QuestDamageScale()
 		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(scale), float64(effective)))
-		effective = netFXTruncateSignedDWORD419A70(scaled)
+		effective = X87TruncateSignedDWORD419A70(scaled)
 		if before > 0 && effective < 1 {
 			effective = 1
 		}

@@ -50,7 +50,7 @@ func skullRawSpill54F9A0(value float64, nearest bool) float32 {
 }
 func skullRawFISTP54F9A0(value float32, nearest bool) int32 {
 	if !nearest {
-		return netFXTruncateSignedDWORD419A70(value)
+		return X87TruncateSignedDWORD419A70(value)
 	}
 	v := math.RoundToEven(float64(value))
 	if math.IsNaN(v) || v < -2147483648 || v >= 2147483648 {

@@ -109,7 +109,7 @@ func spellGreaterHealUpdate52F2E0[Record, Object comparable](record Record, h gr
 			value = shapeBoxSpill428270(experienceMul53TowardZero(float64(value), float64(h.classHealth(class))))
 		}
 	}
-	amount := playerReadValuesRound4EEDC0(value)
+	amount := X87TruncateSignedDWORD419A70(value)
 	h.storeFraction(record, shapeBoxSpill428270(experienceAdd53TowardZero(float64(value), -float64(amount))))
 	h.adjustHP(h.loadTarget(record), amount)
 	h.manaSub(h.loadCaster(record), 1)

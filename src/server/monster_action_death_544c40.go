@@ -210,7 +210,7 @@ func (s *Server) MonsterActionDeadStart544D80(unit *Object, runtime MonsterActio
 		}
 		convert := runtime.ConvertDuration
 		if convert == nil {
-			convert = netFXTruncateSignedDWORD419A70
+			convert = X87TruncateSignedDWORD419A70
 		}
 		minimum := int(convert(runtime.ZombieDeadDuration(0)))
 		maximum := int(convert(runtime.ZombieDeadDuration(1)))

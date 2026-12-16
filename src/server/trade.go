@@ -730,7 +730,7 @@ func shopBuyLimitViolation5100C0(
 		}
 	}
 	if runtime.QuestMode && item.Class().Has(object.ClassWand) && item.SubClass().AsWeapon().Has(object.WeaponStaffForceOfNature) {
-		limit := netFXTruncateSignedDWORD419A70(runtime.ForceOfNatureLimit)
+		limit := X87TruncateSignedDWORD419A70(runtime.ForceOfNatureLimit)
 		if playerUnit.CountInventoryWithType(int32(item.TypeInd)) >= limit {
 			if runtime.ReportMaxForceOfNature != nil {
 				runtime.ReportMaxForceOfNature(playerUnit)

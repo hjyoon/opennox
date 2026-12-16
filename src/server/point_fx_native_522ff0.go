@@ -13,8 +13,8 @@ type PointFXNativeRuntime522FF0 struct {
 }
 
 func pointFXNativeCoordinates522FF0(packet []byte, point *types.Pointf) {
-	binary.LittleEndian.PutUint16(packet[0:2], uint16(netFXTruncateSignedDWORD419A70(point.X)))
-	binary.LittleEndian.PutUint16(packet[2:4], uint16(netFXTruncateSignedDWORD419A70(point.Y)))
+	binary.LittleEndian.PutUint16(packet[0:2], uint16(X87TruncateSignedDWORD419A70(point.X)))
+	binary.LittleEndian.PutUint16(packet[2:4], uint16(X87TruncateSignedDWORD419A70(point.Y)))
 }
 
 func NetSendPointFXNative522FF0(op byte, point *types.Pointf, rt PointFXNativeRuntime522FF0) int32 {

@@ -22,7 +22,7 @@ func (s *Server) questThemeNativeHooks51A1F0(r QuestThemeRuntime51A1F0) questThe
 			// Original 00419D40 returns an FLD-dword value in ST0.
 			return float64(s.Balance.Float32(key))
 		},
-		floatToInt:       netFXTruncateSignedDWORD419A70,
+		floatToInt:       X87TruncateSignedDWORD419A70,
 		hecubahType:      r.HecubahType,
 		necroType:        r.NecroType,
 		storeHecubahType: r.StoreHecubahType,

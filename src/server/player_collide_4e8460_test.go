@@ -398,7 +398,15 @@ func TestPlayerCollide4E8460DeathTransferThresholdAndGuards(t *testing.T) {
 	}
 }
 
-func TestPlayerCollideRound4E8460MatchesX87FISTPDefaultMode(t *testing.T) {
+// Some original-binary fixtures explicitly select the x87 nearest-even mode.
+func playerCollideRound4E8460(value float32) int32 {
+	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
+		return math.MinInt32
+	}
+	return int32(math.RoundToEven(float64(value)))
+}
+
+func TestPlayerCollideRound4E8460MatchesX87FISTPNearestEvenMode(t *testing.T) {
 	tests := []struct {
 		value float32
 		want  int32

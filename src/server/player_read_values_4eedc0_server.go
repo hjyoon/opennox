@@ -75,9 +75,9 @@ func playerReadValuesNative4EEDC0(
 		},
 		loadStat:       playerReadValuesLoadStatNative4EEDC0,
 		gameFlagsCheck: deps.gameFlagsCheck,
-		floatToInt:     playerReadValuesRound4EEDC0,
+		floatToInt:     X87TruncateSignedDWORD419A70,
 		floatToInt16Abs: func(value float32) int16 {
-			return int16(playerReadValuesRound4EEDC0(float32(math.Abs(float64(value)))))
+			return int16(X87TruncateSignedDWORD419A70(float32(math.Abs(float64(value)))))
 		},
 		loadHealthData: func(obj *Object) *HealthData {
 			return obj.HealthData
@@ -198,15 +198,6 @@ func playerReadValuesInitializedPtr4EEDC0(player *Player) *uint8 {
 
 func playerReadValuesInfoPtr4EEDC0(player *Player) *PlayerInfo {
 	return (*PlayerInfo)(unsafe.Pointer(&player.info[0]))
-}
-
-// playerReadValuesRound4EEDC0 models nox_float2int under the original
-// startup toward-zero FISTP mode. Invalid inputs retain integer-indefinite.
-func playerReadValuesRound4EEDC0(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.Trunc(float64(value)))
 }
 
 // playerReadValuesTruncInt64_4EEDC0 models GAME.EXE 00566DCC, which changes

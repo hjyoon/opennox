@@ -72,7 +72,7 @@ func TestQuestShopStockOriginal50E970(t *testing.T) {
 			if len(want) < 4 || want[0].Service != "flags" || want[1].Service != "balance" || want[2].Service != "convert" {
 				t.Fatal("original startup service prefix")
 			}
-			cutoff := netFXTruncateSignedDWORD419A70(math.Float32frombits(in.Cutoff))
+			cutoff := X87TruncateSignedDWORD419A70(math.Float32frombits(in.Cutoff))
 			if in.Profile == "nearest" {
 				cutoff = questShopRoundFloat32ToInt32_50E970(math.Float32frombits(in.Cutoff))
 			}

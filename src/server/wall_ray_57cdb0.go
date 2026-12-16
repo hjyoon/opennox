@@ -2,7 +2,6 @@ package server
 
 import (
 	"image"
-	"math"
 	"math/bits"
 
 	"github.com/opennox/libs/types"
@@ -10,8 +9,8 @@ import (
 
 // WallRayTargetQuadrant57F1D0 classifies the ray end in its 23-unit tile.
 func WallRayTargetQuadrant57F1D0(p types.Pointf) uint8 {
-	x := uint8(wallRayTruncate419A70(p.X) % 23)
-	y := uint8(wallRayTruncate419A70(p.Y) % 23)
+	x := uint8(X87TruncateSignedDWORD419A70(p.X) % 23)
+	y := uint8(X87TruncateSignedDWORD419A70(p.Y) % 23)
 	if x >= 12 {
 		if y >= 12 {
 			return 4
@@ -24,18 +23,11 @@ func WallRayTargetQuadrant57F1D0(p types.Pointf) uint8 {
 	return 2
 }
 
-func wallRayTruncate419A70(v float32) int32 {
-	if !(v >= -2147483648 && v < 2147483648) {
-		return math.MinInt32
-	}
-	return int32(v)
-}
-
 // WallRayRegion57F2A0 classifies the ray origin relative to the hit tile.
 // The C entry retains the high bytes of the original converter result.
 func WallRayRegion57F2A0(p types.Pointf, tileX, tileY int32) int32 {
-	x := wallRayTruncate419A70(pointOnLineSpill57C8A0(pointOnLineAddChop53_57C8A0(float64(p.X), -float64(23*tileX))))
-	y := wallRayTruncate419A70(pointOnLineSpill57C8A0(pointOnLineAddChop53_57C8A0(float64(p.Y), -float64(23*tileY))))
+	x := X87TruncateSignedDWORD419A70(pointOnLineSpill57C8A0(pointOnLineAddChop53_57C8A0(float64(p.X), -float64(23*tileX))))
+	y := X87TruncateSignedDWORD419A70(pointOnLineSpill57C8A0(pointOnLineAddChop53_57C8A0(float64(p.Y), -float64(23*tileY))))
 	word := uint32(y) &^ 0xff
 	if 22-x <= y {
 		word |= 1

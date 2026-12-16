@@ -136,7 +136,7 @@ type meteorUpdateDeps53D6E0 struct {
 }
 
 func meteorFloatToInt53D6E0(value float32) int32 {
-	return netFXTruncateSignedDWORD419A70(value)
+	return X87TruncateSignedDWORD419A70(value)
 }
 
 func meteorUpdateNative53D6E0(source *Object, deps meteorUpdateDeps53D6E0) {

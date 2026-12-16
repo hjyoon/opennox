@@ -44,7 +44,7 @@ func SpellManaBombCreate530F90(record *DurSpell, runtime SpellManaBombRuntime530
 	if runtime.LoadTypeID != nil && runtime.LoadTypeID() == 0 {
 		runtime.StoreTypeID(runtime.NameID("ManaBombCharge"))
 	}
-	record.EffectData0 = playerReadValuesRound4EEDC0(runtime.BalanceLevel("ManaBombInitPower", record.Level-1))
+	record.EffectData0 = X87TruncateSignedDWORD419A70(runtime.BalanceLevel("ManaBombInitPower", record.Level-1))
 	record.EffectData1 = 0
 	if runtime.StoreCharge != nil {
 		runtime.StoreCharge(record, nil)
@@ -52,7 +52,7 @@ func SpellManaBombCreate530F90(record *DurSpell, runtime SpellManaBombRuntime530
 	record.EffectData3 = 0
 	caster := record.Caster
 	if caster != nil && uint8(caster.ObjClass)&4 == 0 || record.GlyphCastMode != 0 {
-		duration := playerReadValuesRound4EEDC0(runtime.Balance("ManaBombGlyphDuration"))
+		duration := X87TruncateSignedDWORD419A70(runtime.Balance("ManaBombGlyphDuration"))
 		record.ExpirationFrame = runtime.Frame() + uint32(duration)
 	} else {
 		for _, buff := range [...]EnchantID{5, 14, 29} {
@@ -120,14 +120,14 @@ func SpellManaBombUpdate5310C0(record *DurSpell, runtime SpellManaBombRuntime530
 		inner := runtime.Balance("ManaBombInRadius")
 		outer := runtime.Balance("ManaBombOutRadius")
 		runtime.DamageAround(position, outer, inner, int(power), owner)
-		runtime.Earthquake(position, int(playerReadValuesRound4EEDC0(runtime.Balance("ManaBombShakeMag"))))
+		runtime.Earthquake(position, int(X87TruncateSignedDWORD419A70(runtime.Balance("ManaBombShakeMag"))))
 		runtime.PointFX(netmsg.Op(129), position)
 		runtime.PointFX(netmsg.Op(154), position)
 		runtime.Audio(record.Caster)
 		record.EffectData3 = 1
 		return 1
 	}
-	record.EffectData0 = power + playerReadValuesRound4EEDC0(runtime.BalanceLevel("ManaBombDeltaPower", record.Level-1))
+	record.EffectData0 = power + X87TruncateSignedDWORD419A70(runtime.BalanceLevel("ManaBombDeltaPower", record.Level-1))
 	if caster = record.Caster; record.GlyphCastMode == 0 && caster != nil && uint8(caster.ObjClass)&4 != 0 {
 		runtime.ManaSub(record.Caster, int32(record.Level))
 	}

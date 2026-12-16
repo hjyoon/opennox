@@ -50,7 +50,7 @@ func (s *Server) UpdateRemotePlayerAudio501CA0(unit *Object, runtime RemotePlaye
 		loadObjectPositionX: func(object *Object) float32 {
 			return object.WorldPosition.X
 		},
-		floatToInt: netFXTruncateSignedDWORD419A70,
+		floatToInt: X87TruncateSignedDWORD419A70,
 		loadObjectPositionY: func(object *Object) float32 {
 			return object.WorldPosition.Y
 		},

@@ -155,7 +155,7 @@ func chainLightningTrapEffect530020(record *DurSpell, radius float32, rt SpellCh
 			owner != nil && !rt.IsEnemy(owner, target) || !rt.TraceRay(traceOrigin, target.WorldPosition, MapTraceIncludeDoors|MapTraceIgnoreNearbyWindows) {
 			return true
 		}
-		damage := netFXTruncateSignedDWORD419A70(rt.Balance("LightningGlyphDamage"))
+		damage := X87TruncateSignedDWORD419A70(rt.Balance("LightningGlyphDamage"))
 		rt.Damage(target, nil, damage)
 		rt.PointFX(129, target.WorldPosition)
 		rt.Audio(rt.CastSound(), target)
@@ -221,7 +221,7 @@ func chainLightningSyncRays52F8A0(record *DurSpell, rt SpellChainLightningRuntim
 	baseDamage := rt.Balance("LightningDamage")
 	previousCarry := math.Float32frombits(uint32(record.EffectData1))
 	damageTotal := experienceSpill32TowardZero(objectForceAdd53_52DF80(float64(baseDamage), objectForceMemory32_52DF80(previousCarry)))
-	damage := netFXTruncateSignedDWORD419A70(damageTotal)
+	damage := X87TruncateSignedDWORD419A70(damageTotal)
 	carry := experienceSpill32TowardZero(objectForceSub53_52DF80(float64(damageTotal), float64(damage)))
 	record.EffectData1 = uintptr(math.Float32bits(carry))
 	old := record.PreviousRayHead
@@ -351,7 +351,7 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 		rt.Audio(78, chainLightningLiveCaster(record, caster))
 		rt.Audio(78, targets[0])
 	}
-	searchTime := netFXTruncateSignedDWORD419A70(rt.Balance("LightningSearchTime"))
+	searchTime := X87TruncateSignedDWORD419A70(rt.Balance("LightningSearchTime"))
 	record.ExpirationFrame = rt.Frame() + uint32(searchTime)
 	return 0
 }

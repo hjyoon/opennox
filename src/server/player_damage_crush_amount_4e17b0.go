@@ -13,7 +13,7 @@ func playerDamageCrushAmount4E17B0(armor float32, damage int32) float32 {
 // the final carry subtraction and binary32 spill.
 func playerDamagePhysicalCarry4E17B0(amount, carry float32) (int32, float32) {
 	accumulated := experienceSpill32TowardZero(experienceAdd53TowardZero(float64(amount), float64(carry)))
-	effective := netFXTruncateSignedDWORD419A70(accumulated)
+	effective := X87TruncateSignedDWORD419A70(accumulated)
 	remaining := experienceSpill32TowardZero(experienceAdd53TowardZero(float64(accumulated), -float64(effective)))
 	return effective, remaining
 }

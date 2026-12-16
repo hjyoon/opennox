@@ -38,7 +38,7 @@ func questMinionHealth51A7A0(base int32, scale float32) (current, maximum uint16
 	if product >= -0x1p63 && product < 0x1p63 {
 		current = uint16(int64(product))
 	}
-	maximum = uint16(netFXTruncateSignedDWORD419A70(legacycrt.Float32TowardZero(product)))
+	maximum = uint16(X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(product)))
 	return current, maximum
 }
 

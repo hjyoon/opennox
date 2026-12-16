@@ -24,7 +24,7 @@ func PlayerDamageCarry4E20F0(target *Object, output *int32, amount float32) {
 	if carry != nil {
 		accumulated = experienceSpill32TowardZero(experienceAdd53TowardZero(float64(amount), float64(math.Float32frombits(*carry))))
 	}
-	effective := netFXTruncateSignedDWORD419A70(accumulated)
+	effective := X87TruncateSignedDWORD419A70(accumulated)
 	*output = effective
 	// The original reloads both class and update after writing the integer
 	// output. Keep the integer exact until the final fractional-carry spill.

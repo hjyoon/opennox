@@ -31,6 +31,12 @@ func RoundPos(p types.Pointf) image.Point {
 	return image.Pt(RoundCoord(p.X), RoundCoord(p.Y))
 }
 
+// X87TruncateSignedDWORD419A70 applies the signed-DWORD FISTP conversion
+// under the original game's startup control word.
+func X87TruncateSignedDWORD419A70(value float32) int32 {
+	return legacycrt.TruncateSignedDWORD(value)
+}
+
 const (
 	directionHalfBits509ED0  = uint32(0x3f000000)
 	directionScaleBits509ED0 = uint32(0x4222f983)

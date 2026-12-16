@@ -317,7 +317,7 @@ func playerDamageRound4E17B0(value float32) int32 {
 // control word, spills to binary32, then converts the signed damage.
 func scalePlayerDamageForQuest_4E2052(damage int32, scale float32) int32 {
 	product := experienceMul53TowardZero(float64(scale), float64(damage))
-	scaled := netFXTruncateSignedDWORD419A70(experienceSpill32TowardZero(product))
+	scaled := X87TruncateSignedDWORD419A70(experienceSpill32TowardZero(product))
 	if damage > 0 && scaled < 1 {
 		return 1
 	}
@@ -506,7 +506,7 @@ func playerDamageMonsterMissilePierce4E17B0(
 		}
 		before := effective
 		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(runtime.QuestDamageScale()), float64(effective)))
-		effective = netFXTruncateSignedDWORD419A70(scaled)
+		effective = X87TruncateSignedDWORD419A70(scaled)
 		if before > 0 && effective < 1 {
 			effective = 1
 		}
@@ -773,7 +773,7 @@ func playerDamageMonster4E17B0(
 		}
 		before := effective
 		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(runtime.QuestDamageScale()), float64(effective)))
-		effective = netFXTruncateSignedDWORD419A70(scaled)
+		effective = X87TruncateSignedDWORD419A70(scaled)
 		if before > 0 && effective < 1 {
 			effective = 1
 		}
@@ -844,7 +844,7 @@ func playerDamageElectricPlayer4E17B0(
 		}
 		before := effective
 		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(runtime.QuestDamageScale()), float64(effective)))
-		effective = netFXTruncateSignedDWORD419A70(scaled)
+		effective = X87TruncateSignedDWORD419A70(scaled)
 		if before > 0 && effective < 1 {
 			effective = 1
 		}

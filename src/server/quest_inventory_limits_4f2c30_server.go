@@ -20,6 +20,6 @@ func (s *Server) QuestInventoryLimits4F2C30(owner *Object) int32 {
 			return owner.CountInventoryWithType(typeID)
 		},
 		loadBalance: s.Balance.Float32,
-		floatToInt:  netFXTruncateSignedDWORD419A70,
+		floatToInt:  X87TruncateSignedDWORD419A70,
 	})
 }

@@ -46,7 +46,7 @@ func (s *Server) SendAudioEvent501FD0(
 		loadPlayerPositionX: func(player *Player) float32 {
 			return player.ViewCenterPos.X
 		},
-		floatToInt:      netFXTruncateSignedDWORD419A70,
+		floatToInt:      X87TruncateSignedDWORD419A70,
 		loadWindowWidth: runtime.WindowWidth,
 		loadPlayerIndex: func(player *Player) uint8 {
 			return player.PlayerInd

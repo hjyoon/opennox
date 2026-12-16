@@ -46,7 +46,7 @@ func audioEventZoneNative501C00(
 		loadPositionX: func(position *types.Pointf) float32 {
 			return position.X
 		},
-		floatToInt: netFXTruncateSignedDWORD419A70,
+		floatToInt: X87TruncateSignedDWORD419A70,
 		loadPositionY: func(position *types.Pointf) float32 {
 			return position.Y
 		},

@@ -18,7 +18,7 @@ func defaultBoomCollideNativeDeps4E9770(balance *boomCollideBalance4E9770) boomC
 	return boomCollideNativeDeps4E9770{
 		balance:        balance,
 		gameDataFloat:  func(string) float64 { return 0 },
-		floatToInt:     netFXTruncateSignedDWORD419A70,
+		floatToInt:     X87TruncateSignedDWORD419A70,
 		gameFlagsCheck: func(uint32) int32 { return 0 },
 		findParent:     func(obj *Object) *Object { return obj },
 		isEnemy:        func(*Object, *Object) int32 { return 1 },

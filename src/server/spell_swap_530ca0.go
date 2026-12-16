@@ -35,7 +35,7 @@ func SpellSwapCreate530CA0(record *DurSpell, rt SpellSwapRuntime530CA0) int32 {
 	}
 	if rt.CoopMode() {
 		delay := rt.TeleportDelay(record.Level - 1)
-		record.ExpirationFrame = rt.Frame() + uint32(playerReadValuesRound4EEDC0(shapeBoxSpill428270(delay)))
+		record.ExpirationFrame = rt.Frame() + uint32(X87TruncateSignedDWORD419A70(shapeBoxSpill428270(delay)))
 	} else {
 		record.ExpirationFrame = rt.Frame() + 1
 	}

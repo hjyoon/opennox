@@ -41,7 +41,7 @@ func (source *Object) PolypDeathNative54CB10(state *PolypDeathState54CB10, rt Po
 		} else {
 			value = poisonGasTrapMultiply4EB910(legacycrt.Float32TowardZero(lifetime), fps)
 		}
-		duration := netFXTruncateSignedDWORD419A70(value)
+		duration := X87TruncateSignedDWORD419A70(value)
 		if rt.RoundToNearest {
 			rounded := math.RoundToEven(float64(value))
 			if math.IsNaN(rounded) || rounded < -2147483648 || rounded >= 2147483648 {

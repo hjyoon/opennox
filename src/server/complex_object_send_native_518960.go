@@ -51,7 +51,7 @@ func ComplexObjectSendNative518960(player int32, unit *Object, report int32, run
 func (s *Server) ComplexObjectPacket518960(unit *Object) (packet [11]byte) {
 	ComplexObjectSendNative518960(0, unit, 0, ComplexObjectSendNativeRuntime518960{
 		UnitCode:   func(unit *Object) uint32 { return uint32(s.GetUnitNetCode(unit)) },
-		FloatToInt: netFXTruncateSignedDWORD419A70,
+		FloatToInt: X87TruncateSignedDWORD419A70,
 		Animation:  s.MonsterAnimationIndex533790,
 		Random:     func(min, max int32) int32 { return int32(s.Rand.Logic.IntClamp(int(min), int(max))) },
 		Frames: func(index int32) (int32, int32) {

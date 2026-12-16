@@ -34,7 +34,7 @@ func itemDurabilityUnsupported4E1560(
 // itemDurabilityRound4E1560 preserves the startup x87 rounding toward zero at
 // the real 00419A70 conversion, including its signed integer-indefinite result.
 func itemDurabilityRound4E1560(value float32) int32 {
-	return netFXTruncateSignedDWORD419A70(value)
+	return X87TruncateSignedDWORD419A70(value)
 }
 
 func itemDurabilityDamage4E1560(

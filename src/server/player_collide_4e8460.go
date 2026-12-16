@@ -1,10 +1,6 @@
 package server
 
-import (
-	"math"
-
-	"github.com/opennox/opennox/v1/internal/legacycrt"
-)
+import "github.com/opennox/opennox/v1/internal/legacycrt"
 
 const (
 	playerCollideBerserkAbility4E8460      = uint32(1)
@@ -177,14 +173,4 @@ transferDeathEnchant:
 	secondRate := hooks.frameRate()
 	hooks.applyEnchant(other, playerCollideDeathEnchant4E8460, uint32(uint16(secondRate*15)), power)
 	hooks.disableEnchant(player, playerCollideDeathEnchant4E8460)
-}
-
-// playerCollideRound4E8460 models the default x87 FISTP rounding mode used by
-// nox_float2int. Invalid and out-of-range inputs produce the integer-indefinite
-// value 0x80000000.
-func playerCollideRound4E8460(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(float64(value)))
 }

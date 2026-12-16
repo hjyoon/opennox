@@ -148,7 +148,7 @@ func shopItemCostNative50E3D0(
 			if rt.quest {
 				key = "DefaultAmmoAmountQuest"
 			}
-			defaultAmount := netFXTruncateSignedDWORD419A70(rt.balanceValue(key))
+			defaultAmount := X87TruncateSignedDWORD419A70(rt.balanceValue(key))
 			if int32(ammo.RemainingCharges) > defaultAmount {
 				perShot := store32(div53(float64(price), float64(defaultAmount)))
 				extra := mul53(float64(int32(ammo.RemainingCharges)-defaultAmount), float64(perShot))
@@ -202,7 +202,7 @@ func shopItemCostNative50E3D0(
 			price = 1
 		}
 	}
-	return netFXTruncateSignedDWORD419A70(price), true
+	return X87TruncateSignedDWORD419A70(price), true
 }
 
 // ShopItemCostByModeNative50E3D0 prices the item for the public C entry and

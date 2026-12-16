@@ -46,7 +46,7 @@ type questHealthScaleHooks4E3DD0[O, D comparable, H, T, U any] struct {
 // signed DWORD conversion toward zero, then retention of the low word.
 func questHealthWord4E3DD0(value float32) uint16 {
 	value = math.Float32frombits(math.Float32bits(value) & 0x7fffffff)
-	return uint16(netFXTruncateSignedDWORD419A70(value))
+	return uint16(X87TruncateSignedDWORD419A70(value))
 }
 
 func questScaledHealth4E3DD0(factor float64, base uint16) uint16 {
@@ -57,7 +57,7 @@ func questScaledHealth4E3DD0(factor float64, base uint16) uint16 {
 // questHealthScale4E3DD0 preserves the whole GAME.EXE 004E3DD0 body. Pointer
 // words are used only for the original short return value, never as addresses.
 func questHealthScale4E3DD0[O, D comparable, H, T, U any](h questHealthScaleHooks4E3DD0[O, D, H, T, U]) int16 {
-	cap := uint16(netFXTruncateSignedDWORD419A70(h.balanceFloat("GeneratorMaxHealth")))
+	cap := uint16(X87TruncateSignedDWORD419A70(h.balanceFloat("GeneratorMaxHealth")))
 	if h.loadReady() == 0 {
 		h.storeCache(questHealthDamageInit4E3DD0, h.balanceFloat("PlayerDamageDiffInit"))
 		h.storeCache(questHealthHealthInit4E3DD0, h.balanceFloat("SystemHealthDiffInit"))

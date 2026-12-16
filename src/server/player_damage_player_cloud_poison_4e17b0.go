@@ -145,7 +145,7 @@ func playerDamagePlayerCloudPoison4E17B0(target, source, cloud *Object, damage i
 		scale := r.QuestDamageScale()
 		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(scale), float64(effective)))
 		// 004E2063 uses signed FISTP under the startup control word.
-		effective = netFXTruncateSignedDWORD419A70(scaled)
+		effective = X87TruncateSignedDWORD419A70(scaled)
 		if damage > 0 && effective < 1 {
 			effective = 1
 		}

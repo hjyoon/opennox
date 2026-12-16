@@ -41,12 +41,7 @@ func spellProjectileUpdate53B940(missile *Object, update *SpellProjectileUpdateD
 	// GAME.EXE spills the balance double to binary32, then FISTP uses the
 	// gameplay PC53/ToZero control word. Do not alter the host FP environment.
 	lifetime := experienceSpill32TowardZero(runtime.Lifetime(lifetimeKey))
-	var lifetimeFrames int32
-	if math.IsNaN(float64(lifetime)) || lifetime >= 2147483648 || lifetime < -2147483648 {
-		lifetimeFrames = math.MinInt32
-	} else {
-		lifetimeFrames = int32(lifetime)
-	}
+	lifetimeFrames := X87TruncateSignedDWORD419A70(lifetime)
 	frame := runtime.Frame()
 	if frame-missile.LifetimeStartFrame > uint32(lifetimeFrames) {
 		runtime.SendPointFX(missile.WorldPosition)

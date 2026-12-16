@@ -40,7 +40,7 @@ func SpellBlinkCreate530310(record *DurSpell, runtime SpellBlinkRuntime530310) i
 	}
 	if runtime.CoopMode() {
 		delay := runtime.TeleportDelay(record.Level - 1)
-		record.ExpirationFrame = runtime.Frame() + uint32(playerReadValuesRound4EEDC0(shapeBoxSpill428270(delay)))
+		record.ExpirationFrame = runtime.Frame() + uint32(X87TruncateSignedDWORD419A70(shapeBoxSpill428270(delay)))
 	} else {
 		record.ExpirationFrame = runtime.Frame() + 1
 	}

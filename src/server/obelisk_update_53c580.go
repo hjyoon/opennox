@@ -78,7 +78,7 @@ func obeliskRechargeRate53C940(item *Object, deps obeliskUpdateNativeDeps53C580)
 	}
 	if item.ObjClass.Has(object.ClassWand) &&
 		item.ObjSubClass.AsWeapon().Has(object.WeaponStaffOblivionOrb) {
-		return netFXTruncateSignedDWORD419A70(deps.balanceFloat("OblivionStaffRechargeRate"))
+		return X87TruncateSignedDWORD419A70(deps.balanceFloat("OblivionStaffRechargeRate"))
 	}
 	attrs := (*ModifierInitData)(item.InitData)
 	if attrs == nil {
@@ -100,7 +100,7 @@ func obeliskQuestManaAmount53C580(pl *Player, deps obeliskUpdateNativeDeps53C580
 	}
 	switch class := pl.PlayerClass(); class {
 	case player.Warrior, player.Wizard, player.Conjurer:
-		amount = int16(netFXTruncateSignedDWORD419A70(deps.questManaMultiplier(class)))
+		amount = int16(X87TruncateSignedDWORD419A70(deps.questManaMultiplier(class)))
 	}
 	return amount
 }

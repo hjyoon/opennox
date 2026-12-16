@@ -46,8 +46,8 @@ func ProjectileTrailUpdateRaw53AEC0(source *Object, h ProjectileTrailRawRuntime5
 		// Steps remain cached, but the original reloads PreviousPosition for each pair.
 		px := experienceSpill32TowardZero(objectForceAdd53_52DF80(objectForceMul53_52DF80(float64(i), objectForceMemory32_52DF80(stepX)), objectForceMemory32_52DF80(source.PreviousPosition.X)))
 		py := experienceSpill32TowardZero(objectForceAdd53_52DF80(objectForceMul53_52DF80(float64(i), objectForceMemory32_52DF80(stepY)), objectForceMemory32_52DF80(source.PreviousPosition.Y)))
-		baseX := experienceSpill32TowardZero(float64(netFXTruncateSignedDWORD419A70(px)))
-		baseY := experienceSpill32TowardZero(float64(netFXTruncateSignedDWORD419A70(py)))
+		baseX := experienceSpill32TowardZero(float64(X87TruncateSignedDWORD419A70(px)))
+		baseY := experienceSpill32TowardZero(float64(X87TruncateSignedDWORD419A70(py)))
 		for j := 0; j < 2; j++ {
 			vy := experienceSpill32TowardZero(h.RandomFloat(-2, 2))
 			vx := experienceSpill32TowardZero(h.RandomFloat(-2, 2))

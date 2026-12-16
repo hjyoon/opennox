@@ -160,7 +160,7 @@ func playerDamageSourceLessSwitch4E17B0(target *Object, damage int32, typ object
 		scale := r.QuestDamageScale()
 		if physical || electric {
 			scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(scale), float64(effective)))
-			effective = netFXTruncateSignedDWORD419A70(scaled)
+			effective = X87TruncateSignedDWORD419A70(scaled)
 		} else {
 			effective = playerDamageRound4E17B0(float32(float64(scale) * float64(effective)))
 		}

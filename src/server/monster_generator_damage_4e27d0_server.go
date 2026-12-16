@@ -21,8 +21,8 @@ func monsterGeneratorDamagePointFXPacket523150(op, subtype byte, pos types.Point
 	var packet [6]byte
 	packet[0] = op
 	packet[1] = subtype
-	binary.LittleEndian.PutUint16(packet[2:4], uint16(netFXTruncateSignedDWORD419A70(pos.X)))
-	binary.LittleEndian.PutUint16(packet[4:6], uint16(netFXTruncateSignedDWORD419A70(pos.Y)))
+	binary.LittleEndian.PutUint16(packet[2:4], uint16(X87TruncateSignedDWORD419A70(pos.X)))
+	binary.LittleEndian.PutUint16(packet[4:6], uint16(X87TruncateSignedDWORD419A70(pos.Y)))
 	return packet
 }
 

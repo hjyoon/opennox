@@ -45,7 +45,7 @@ func MeteorShowerNative52D8A0(id int32, owner, caster *Object, arg *SpellAcceptA
 	if shower != nil {
 		data := (*MeteorUpdateData)(shower.UpdateData)
 		// 0052D974 spills binary32 before the original x87 FISTP conversion.
-		data.Damage = netFXTruncateSignedDWORD419A70(float32(rt.Balance("MeteorDamage", level-1)))
+		data.Damage = X87TruncateSignedDWORD419A70(float32(rt.Balance("MeteorDamage", level-1)))
 		rt.CreateAt(shower, owner, arg.Pos)
 		castSound := rt.CastSound(id)
 		// The original attaches cast audio to the owner, not the caster or
@@ -108,7 +108,7 @@ func MeteorNative52D9D0(id int32, owner, caster *Object, arg *SpellAcceptArg, le
 	if meteor != nil {
 		data := (*MeteorUpdateData)(meteor.UpdateData)
 		// 0052DAE8 spills the balance result to binary32 before FISTP.
-		data.Damage = netFXTruncateSignedDWORD419A70(float32(rt.Balance("MeteorDamage", level-1)))
+		data.Damage = X87TruncateSignedDWORD419A70(float32(rt.Balance("MeteorDamage", level-1)))
 		rt.CreateAt(meteor, owner, arg.Pos)
 		meteor.XStatusFlags |= objectXStatusClientBallistic
 		rt.Raise(meteor, 255)

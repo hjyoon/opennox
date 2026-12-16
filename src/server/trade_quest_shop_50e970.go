@@ -149,7 +149,7 @@ func (s *Server) LoadQuestShopItemsNative50E970(
 	}
 	return loadQuestShopItems50E970(
 		currentStage,
-		netFXTruncateSignedDWORD419A70(runtime.AnkhCutoffStage),
+		X87TruncateSignedDWORD419A70(runtime.AnkhCutoffStage),
 		questShopItemLoadHooks50E970{
 			newObject: s.NewObjectByTypeID,
 			addItem:   addItem,

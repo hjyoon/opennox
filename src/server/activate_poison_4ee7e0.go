@@ -132,5 +132,5 @@ func activatePoisonScaleProtection4EE7E0(protection float64) float32 {
 // activatePoisonRound4EE7E0 models the original startup FISTP toward zero.
 // Invalid and out-of-range inputs produce the integer-indefinite 0x80000000.
 func activatePoisonRound4EE7E0(value float32) int32 {
-	return netFXTruncateSignedDWORD419A70(value)
+	return X87TruncateSignedDWORD419A70(value)
 }

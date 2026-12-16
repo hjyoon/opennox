@@ -52,7 +52,7 @@ func (s *serverBalance) Float32(key string) float32 {
 // EliminationCountdownSeconds preserves the binary32 spill followed by the
 // signed DWORD conversion in the original elimination countdown.
 func EliminationCountdownSeconds(value float64) int {
-	return int(netFXTruncateSignedDWORD419A70(experienceSpill32TowardZero(value)))
+	return int(X87TruncateSignedDWORD419A70(experienceSpill32TowardZero(value)))
 }
 
 func (s *serverBalance) FloatInd(key string, i int) float64 {

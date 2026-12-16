@@ -161,7 +161,7 @@ func playerDamageWorldFlame4E17B0(
 			return reject("missing world FLAME Quest scale")
 		}
 		scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(r.QuestDamageScale()), float64(effective)))
-		effective = netFXTruncateSignedDWORD419A70(scaled)
+		effective = X87TruncateSignedDWORD419A70(scaled)
 		if damage > 0 && effective < 1 {
 			effective = 1
 		}

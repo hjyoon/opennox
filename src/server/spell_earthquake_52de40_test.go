@@ -351,7 +351,7 @@ func TestEarthquakeCast52DE40DWORDLevelsAndJiggle(t *testing.T) {
 		{"nan", float32(math.NaN()), math.MinInt32}, {"infinity", float32(math.Inf(1)), math.MinInt32},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			if got := earthquakeJiggle52DE40(tc.input); got != tc.want {
+			if got := X87TruncateSignedDWORD419A70(tc.input); got != tc.want {
 				t.Fatalf("FISTP=%d want=%d", got, tc.want)
 			}
 		})

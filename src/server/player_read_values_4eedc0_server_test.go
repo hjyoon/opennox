@@ -253,7 +253,7 @@ func TestPlayerReadValues4EEDC0ConversionHelpers(t *testing.T) {
 		{float32(math.Inf(1)), math.MinInt32},
 		{float32(math.NaN()), math.MinInt32},
 	} {
-		if got := playerReadValuesRound4EEDC0(tc.value); got != tc.want {
+		if got := X87TruncateSignedDWORD419A70(tc.value); got != tc.want {
 			t.Errorf("round(%08x) = %d, want %d", math.Float32bits(tc.value), got, tc.want)
 		}
 	}

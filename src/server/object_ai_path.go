@@ -619,25 +619,13 @@ func aiPathHoleDestinationValid50AC20(data uintptr) bool {
 	return data+unsafe.Offsetof(HoleCollideData{}.DestinationX) != 0
 }
 
-// aiPathFloatToInt419A70 models x87 FISTP under the default nearest-even
-// mode. Gameplay path-grid calls use the directed conversion below instead.
-func aiPathFloatToInt419A70(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(float64(value)))
-}
-
 func aiPathGridCell50AFA0(value float32) int32 {
 	// 0043E2C1 selects round-toward-zero before simulation. Both the
 	// reciprocal-product FSTP and 00419A70's FISTP inherit that mode.
 	// Two binary32 factors multiply exactly at precision 53; retain that
 	// product until the directed binary32 spill, including near cell edges.
 	product := monsterMoveToRunSpill544440(float64(value) * float64(aiPathGridInverse50AC20))
-	if math.IsNaN(product) || product >= 2147483648 || product < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(product)
+	return X87TruncateSignedDWORD419A70(float32(product))
 }
 
 // GridCell50B810 converts a world position to the path-grid coordinates used

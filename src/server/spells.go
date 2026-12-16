@@ -305,7 +305,7 @@ func (sp *serverSpells) Price(ind spell.ID) int {
 	base := experienceSpill32TowardZero(float64(spl.Def.Price))
 	multiplier := float32(sp.s.Balance.Float("QuestSpellWorthMultiplier"))
 	scaled := experienceMul53TowardZero(float64(base), float64(multiplier))
-	return int(netFXTruncateSignedDWORD419A70(experienceSpill32TowardZero(scaled)))
+	return int(X87TruncateSignedDWORD419A70(experienceSpill32TowardZero(scaled)))
 }
 
 type ImageLoaderFunc func(ref *things.ImageRef) unsafe.Pointer

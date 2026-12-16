@@ -37,7 +37,7 @@ func damageApplyVampirism4E0B30(
 	power := source.UnitBuffPower4FF570(int32(damageVampirismEnchant4E0B30))
 	coefficient := legacycrt.Float32TowardZero(balanceFloatInd(damageVampirismBalance4E0B30, int(power)-1))
 	product := legacycrt.Mul53TowardZero(float64(coefficient), float64(damage))
-	amount := uint16(netFXTruncateSignedDWORD419A70(legacycrt.Float32TowardZero(product)))
+	amount := uint16(X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(product)))
 	if amount < 1 {
 		amount = 1
 	}

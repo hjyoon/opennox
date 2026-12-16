@@ -59,7 +59,7 @@ type boxWallCollisionHooks5504B0 struct {
 }
 
 func boxWallRound5504B0(value float32) int {
-	return int(netFXTruncateSignedDWORD419A70(value))
+	return int(X87TruncateSignedDWORD419A70(value))
 }
 
 func boxWallGrid5504B0(value float32) int32 {

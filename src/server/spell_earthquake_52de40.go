@@ -1,8 +1,6 @@
 package server
 
 import (
-	"math"
-
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
 
@@ -22,16 +20,6 @@ type earthquakeCastDeps52DE40 struct {
 	castSound  func(int32) sound.ID
 	audio      func(sound.ID, *Object, int, uint32)
 	quake      func(*Object, int32)
-}
-
-// earthquakeJiggle52DE40 models the 00419A70 signed-DWORD FISTP under
-// gameplay's round-toward-zero mode. An invalid conversion stores integer
-// indefinite. Damage instead uses 00566DCC's signed-QWORD/low-DWORD contract.
-func earthquakeJiggle52DE40(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(value)
 }
 
 // earthquakeDamage52DEC0 preserves GAME.EXE 0052DEC0..0052DF3F. Resolve
@@ -70,7 +58,7 @@ func earthquakeCast52DE40(id int32, caster *Object, level int32, h earthquakeCas
 	castSound := h.castSound(id)
 	h.audio(castSound, caster, 0, 0)
 	jiggle := h.indexed("EarthquakeJiggle", level-1)
-	h.quake(caster, earthquakeJiggle52DE40(jiggle))
+	h.quake(caster, X87TruncateSignedDWORD419A70(jiggle))
 	return 1
 }
 

@@ -70,5 +70,5 @@ func poisonGasTrapMultiply4EB910(lifetime float32, fps uint32) float32 {
 
 func poisonGasTrapRound4EB910(value float32) int32 {
 	// Startup FISTP truncates toward zero; invalid inputs yield 0x80000000.
-	return netFXTruncateSignedDWORD419A70(value)
+	return X87TruncateSignedDWORD419A70(value)
 }

@@ -86,7 +86,7 @@ func (w *audioEventPacketWorld501FD0) hooks() audioEventPacketHooks501FD0[uint64
 		},
 		floatToInt: func(value float32) int32 {
 			w.observe(fmt.Sprintf("float-to-int:%g", value))
-			result := netFXTruncateSignedDWORD419A70(value)
+			result := X87TruncateSignedDWORD419A70(value)
 			if w.floatResult != nil {
 				result = *w.floatResult
 			}

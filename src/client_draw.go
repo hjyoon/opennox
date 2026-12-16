@@ -1212,13 +1212,20 @@ func (c *Client) drawTexturedFloor_482305(worldOrigin image.Point) {
 		if highRes || worldPixel.Y&1 == 0 || screenY == 0 {
 			for crossing := 0; crossing < crossingCount; crossing += 2 {
 				spanLeft, spanRight := crossings[crossing], crossings[crossing+1]
+				spanWidth := spanRight - spanLeft
+				if spanWidth == 0 {
+					// The PE32 MMX tail at 00480575 can touch pixels even
+					// when the two sight crossings enclose no visible floor.
+					continue
+				}
 				worldPixel.X = spanLeft + worldOrigin.X
 				lightColumn := (worldPixel.X - lightOriginX) / common.GridStep
 				if softLights {
 					c.updateFloorSpanLightRamps_482469(lightColumn, lightRow, lightOriginX, spanRight+worldOrigin.X)
 				}
 				destinationStart := pixels.PixOffset(spanLeft, screenY)
-				c.drawTexturedFloorSpan_480950(worldPixel, lightColumn, rowInLightCell, spanRight-spanLeft, lightMask, pixels.Pix[destinationStart:])
+				destination := pixels.Pix[destinationStart : destinationStart+spanWidth]
+				c.drawTexturedFloorSpan_480950(worldPixel, lightColumn, rowInLightCell, lightMask, destination)
 			}
 		} else {
 			copyPreviousFloorSpans_4823CC(pixels, screenY, crossings, crossingCount)
@@ -1290,7 +1297,10 @@ func floorLightCoefficientMask_430D40() uint32 {
 
 // drawTexturedFloorSpan_480950 shades a floor span while carrying the light
 // gradient through a source wrap. GAME.EXE PE32 offsets 0x080950 and 0x080BE0.
-func (c *Client) drawTexturedFloorSpan_480950(worldPixel image.Point, lightColumn, rowInLightCell, remainingWidth int, lightMask uint32, destination []uint16) int {
+func (c *Client) drawTexturedFloorSpan_480950(worldPixel image.Point, lightColumn, rowInLightCell int, lightMask uint32, destination []uint16) {
+	if len(destination) == 0 {
+		return
+	}
 	bufferOrigin := image.Pt(legacy.FloorBufferWorldX_973CB8(), legacy.FloorBufferWorldY_973CBC())
 	bufferPosition := worldPixel.Sub(bufferOrigin)
 	// The MMX entry at 00480970 rejects a span whose start is outside the
@@ -1298,38 +1308,30 @@ func (c *Client) drawTexturedFloorSpan_480950(worldPixel image.Point, lightColum
 	if lightMask == floorMMXCoefficientMask &&
 		(uint(bufferPosition.X) >= uint(c.tiles.floorBufferPixelWidth_973CA4) ||
 			uint(bufferPosition.Y) >= uint(c.tiles.floorBufferPixelHeight_973CAC)) {
-		return lightColumn
+		return
 	}
 	materialPixels := c.tiles.floorPixels
 	sourcePixel := c.tiles.floorSpanSourcePixel_482206(bufferPosition)
 	if noxflags.HasEngine(noxflags.EngineNoSoftLights) {
-		c.tiles.copyFloorSpan_48225A(destination[:remainingWidth], sourcePixel)
-		return lightColumn
-	}
-	columnOffset := worldPixel.X - common.GridStep*lightColumn - c.tiles.lightGridOriginX_85B7C8
-	leftColor := c.tiles.floorLightRamps_84EB20[lightColumn].colors[rowInLightCell]
-	rightColor := c.tiles.floorLightRamps_84EB20[lightColumn+1].colors[rowInLightCell]
-	redStep := c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.R-leftColor.R)>>8]
-	greenStep := c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.G-leftColor.G)>>8]
-	blueStep := c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.B-leftColor.B)>>8]
-	var litWidth int
-	if columnOffset <= 0 {
-		litWidth = common.GridStep
-	} else {
-		leftColor.R += columnOffset * redStep
-		leftColor.G += columnOffset * greenStep
-		leftColor.B += columnOffset * blueStep
-		litWidth = common.GridStep - columnOffset
-	}
-	if litWidth > remainingWidth {
-		litWidth = remainingWidth
+		c.tiles.copyFloorSpan_48225A(destination, sourcePixel)
+		return
 	}
 	if uint(sourcePixel) >= uint(len(materialPixels)) {
 		sourcePixel %= len(materialPixels)
 	}
-	for {
-		red, green, blue := uint32(leftColor.R), uint32(leftColor.G), uint32(leftColor.B)
+
+	columnOffset := max(0, worldPixel.X-common.GridStep*lightColumn-c.tiles.lightGridOriginX_85B7C8)
+	for len(destination) > 0 {
+		leftColor := c.tiles.floorLightRamps_84EB20[lightColumn].colors[rowInLightCell]
+		rightColor := c.tiles.floorLightRamps_84EB20[lightColumn+1].colors[rowInLightCell]
+		redStep := c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.R-leftColor.R)>>8]
+		greenStep := c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.G-leftColor.G)>>8]
+		blueStep := c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.B-leftColor.B)>>8]
+		red := uint32(leftColor.R + columnOffset*redStep)
+		green := uint32(leftColor.G + columnOffset*greenStep)
+		blue := uint32(leftColor.B + columnOffset*blueStep)
 		redDelta, greenDelta, blueDelta := uint32(redStep), uint32(greenStep), uint32(blueStep)
+		litWidth := min(len(destination), common.GridStep-columnOffset)
 		// Split the source at the ring boundary to keep all reads inside
 		// the buffer and carry the light gradient into the next chunk.
 		for span := destination[:litWidth]; len(span) > 0; {
@@ -1356,22 +1358,9 @@ func (c *Client) drawTexturedFloorSpan_480950(worldPixel image.Point, lightColum
 			}
 		}
 		destination = destination[litWidth:]
-		remainingWidth -= litWidth
-		if remainingWidth <= 0 {
-			break
-		}
-		litWidth = common.GridStep
-		if remainingWidth < common.GridStep {
-			litWidth = remainingWidth
-		}
 		lightColumn++
-		leftColor = c.tiles.floorLightRamps_84EB20[lightColumn].colors[rowInLightCell]
-		rightColor = c.tiles.floorLightRamps_84EB20[lightColumn+1].colors[rowInLightCell]
-		redStep = c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.R-leftColor.R)>>8]
-		greenStep = c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.G-leftColor.G)>>8]
-		blueStep = c.tiles.floorLightChannelSteps_8529A0[255+(rightColor.B-leftColor.B)>>8]
+		columnOffset = 0
 	}
-	return lightColumn
 }
 
 func (c *Client) rasterizeLightTriangle_4696B0(vertexA, vertexB, vertexC, lightOrigin image.Point, intensity int, lightColor noxrender.RGB) {

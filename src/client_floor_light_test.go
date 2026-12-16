@@ -238,21 +238,21 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 	for _, tc := range []struct {
 		name   string
 		offset int
-		cell   int
 		pixels []uint16
 	}{
-		{"wrap within a light cell", 6, 1, []uint16{0x1025, 0x4800, 0x00c0, 0x001b, 0x4cda, 0x246d, 0x2cb0, 0x1045, 0x4400, 0x0160, 0x0015}},
-		{"span ends at buffer end", 4, 0, []uint16{0x248d, 0x2c90, 0x1026}},
-		{"span stays contiguous", 0, 0, []uint16{0x4400, 0x00e0}},
+		{"wrap within a light cell", 6, []uint16{0x1025, 0x4800, 0x00c0, 0x001b, 0x4cda, 0x246d, 0x2cb0, 0x1045, 0x4400, 0x0160, 0x0015}},
+		{"span ends at buffer end", 4, []uint16{0x248d, 0x2c90, 0x1026}},
+		{"span stays contiguous", 0, []uint16{0x4400, 0x00e0}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			const firstX, sentinel = 20, 0xdead
 			legacy.SetFloorBufferWorldX_973CB8(firstX - tc.offset)
 			out := make([]uint16, len(tc.pixels)+2)
 			out[0], out[len(out)-1] = sentinel, sentinel
-			cell := c.drawTexturedFloorSpan_480950(image.Pt(firstX, 0), 0, row, len(tc.pixels), ^uint32(0), out[1:])
-			if cell != tc.cell || !slices.Equal(out[1:len(out)-1], tc.pixels) {
-				t.Fatalf("lit pixels %04x in cell %d, want %04x in cell %d", out[1:len(out)-1], cell, tc.pixels, tc.cell)
+			span := out[1 : len(out)-1]
+			c.drawTexturedFloorSpan_480950(image.Pt(firstX, 0), 0, row, ^uint32(0), span)
+			if !slices.Equal(span, tc.pixels) {
+				t.Fatalf("lit pixels %04x, want %04x", span, tc.pixels)
 			}
 			if out[0] != sentinel || out[len(out)-1] != sentinel {
 				t.Fatal("drawing changed a pixel outside the destination span")
@@ -268,9 +268,7 @@ func TestLitFloorSpanAcrossBufferWrap(t *testing.T) {
 			c.tiles.floorLightRamps_84EB20[i].colors[row] = light
 		}
 		out := make([]uint16, 11)
-		if cell := c.drawTexturedFloorSpan_480950(image.Pt(firstX, 0), 0, row, len(out), ^uint32(0), out); cell != 1 {
-			t.Fatalf("ended in cell %d, want 1", cell)
-		}
+		c.drawTexturedFloorSpan_480950(image.Pt(firstX, 0), 0, row, ^uint32(0), out)
 		for i, got := range out {
 			pixel := c.tiles.floorPixels[(i+offset)%len(c.tiles.floorPixels)]
 			want := noxrender.ShadeRGB555(pixel, uint32(light.R), uint32(light.G), uint32(light.B))
@@ -343,10 +341,18 @@ func TestFloorLightPixelsMatchGAMEEXERenderModes(t *testing.T) {
 			*disableMMX = tc.disableMMX
 			mask := floorLightCoefficientMask_430D40()
 			var got [16]uint16
-			cell := c.drawTexturedFloorSpan_480950(pos, 17, 3, len(got), mask, got[:])
-			if cell != 18 || got != tc.pixels {
-				t.Fatalf("cell %d, pixels %04x, want cell 18, pixels %04x", cell, got, tc.pixels)
+			c.drawTexturedFloorSpan_480950(pos, 17, 3, mask, got[:])
+			if got != tc.pixels {
+				t.Fatalf("pixels %04x, want %04x", got, tc.pixels)
 			}
+			t.Run("empty span leaves destination untouched", func(t *testing.T) {
+				var uninitialized Client
+				pixel := []uint16{0xdead}
+				uninitialized.drawTexturedFloorSpan_480950(pos, 17, 3, mask, pixel[:0])
+				if pixel[0] != 0xdead {
+					t.Fatalf("pixel = %04x, want dead", pixel[0])
+				}
+			})
 			t.Run("span starts at the right edge", func(t *testing.T) {
 				legacy.SetFloorBufferWorldX_973CB8(pos.X - c.tiles.floorBufferPixelWidth_973CA4)
 				t.Cleanup(func() { legacy.SetFloorBufferWorldX_973CB8(pos.X) })
@@ -355,13 +361,13 @@ func TestFloorLightPixelsMatchGAMEEXERenderModes(t *testing.T) {
 					untouched[i] = 0xdead
 				}
 				got := untouched
-				cell := c.drawTexturedFloorSpan_480950(pos, 17, 3, len(got), mask, got[:])
-				wantCell, want := 18, tc.pixels
+				c.drawTexturedFloorSpan_480950(pos, 17, 3, mask, got[:])
+				want := tc.pixels
 				if tc.disableMMX == 0 {
-					wantCell, want = 17, untouched
+					want = untouched
 				}
-				if cell != wantCell || got != want {
-					t.Fatalf("cell %d, pixels %04x, want cell %d, pixels %04x", cell, got, wantCell, want)
+				if got != want {
+					t.Fatalf("pixels %04x, want %04x", got, want)
 				}
 			})
 		})

@@ -12,7 +12,7 @@ type QuestHecubahSpawnRuntime51A5A0 = QuestNecroSpawnRuntime51A7A0
 func (s *Server) questHecubahSpawnNativeHooks51A5A0(position *types.Pointf, r QuestHecubahSpawnRuntime51A5A0) questHecubahSpawnHooks51A5A0[*Object, *MonsterDef, *MonsterUpdateData, *HealthData, *ObjectType, types.Pointf] {
 	h := questHecubahSpawnHooks51A5A0[*Object, *MonsterDef, *MonsterUpdateData, *HealthData, *ObjectType, types.Pointf]{
 		questNecroSpawnHooks51A7A0: s.questNecroSpawnNativeHooks51A7A0(position, r),
-		balanceFloat:               func(key string) float32 { return float32(s.Balance.Float(key)) },
+		balanceFloat:               s.Balance.Float32,
 	}
 	storeAI := h.storeAI
 	h.storeAI = func(update *MonsterUpdateData, field, value uint32) {

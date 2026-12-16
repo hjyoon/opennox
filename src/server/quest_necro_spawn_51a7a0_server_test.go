@@ -72,7 +72,7 @@ func TestQuestNecroSpawn51A7A0NativePointersAndExactAIFields(t *testing.T) {
 		trace = append(trace, "free")
 	}
 	questNecroSpawn51A7A0(h)
-	if health.Cur != 37 || health.Max != 38 || health.Baseline != 0x1234 || update.MonsterDef != definition ||
+	if health.Cur != 37 || health.Max != 37 || health.Baseline != 0x1234 || update.MonsterDef != definition ||
 		update.InitialAction != 4 || update.SpellInvisibilityFlags != 0x10000000 || update.SpellShieldFlags != 0x10000000 ||
 		math.Float32bits(update.Aggression) != 0x3f547ae1 || update.SpellPower != 1 || update.SpellInversionFlags != 0x08000000 ||
 		update.SpellSlowFlags != 0x20000000 || update.SpellChainLightningFlags != 0x40000000 || update.SpellDeathRayFlags != 1234 || update.SpellAimAccuracy != 0.75 ||

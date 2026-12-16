@@ -31,7 +31,7 @@ func questHecubahTestHooks51A5A0(f *questNecroTest51A7A0) questHecubahSpawnHooks
 func TestQuestHecubahSpawn51A5A0OrderAndEveryFaultPrefix(t *testing.T) {
 	want := []string{
 		"new:Hecubah", "scale", "update", "definition", "quest-health", "hp:37",
-		"health", "max:38", "health", "current", "health", "maximum",
+		"health", "max:37", "health", "current", "health", "maximum",
 		"ai:411:10000000", "ai:423:10000000", "ai:340:00000004", "ai:326:3f547ae1",
 		"ai:510:00000003", "ai:410:08000000", "ai:444:20000000", "ai:388:40000000", "ai:415:40000000",
 		"balance:HecubahQuestSkill", "ai:330:3f59999a", "position", "create:17:23", "new:RewardMarker",
@@ -40,7 +40,7 @@ func TestQuestHecubahSpawn51A5A0OrderAndEveryFaultPrefix(t *testing.T) {
 	}
 	f := newQuestNecroTest51A7A0()
 	questHecubahSpawn51A5A0(questHecubahTestHooks51A5A0(f))
-	if !reflect.DeepEqual(f.trace, want) || f.unit.HealthData.Cur != 37 || f.unit.HealthData.Max != 38 {
+	if !reflect.DeepEqual(f.trace, want) || f.unit.HealthData.Cur != 37 || f.unit.HealthData.Max != 37 {
 		t.Fatalf("trace=%v health=%+v", f.trace, f.unit.HealthData)
 	}
 	for i := range want {

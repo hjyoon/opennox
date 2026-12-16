@@ -107,14 +107,14 @@ func (f *questNecroTest51A7A0) hooks() questNecroSpawnHooks51A7A0[*Object, *Mons
 func TestQuestNecroSpawn51A7A0OrderAndEveryFaultPrefix(t *testing.T) {
 	want := []string{
 		"new:Necromancer", "scale", "update", "definition", "quest-health", "hp:37",
-		"health", "max:38", "health", "current", "health", "maximum",
+		"health", "max:37", "health", "current", "health", "maximum",
 		"ai:340:00000004", "ai:411:10000000", "ai:423:10000000", "ai:326:3f547ae1",
 		"ai:510:00000001", "ai:410:08000000", "ai:444:20000000", "ai:415:40000000",
 		"position", "create:17:23", "new:RewardMarker", "stage", "reward:7", "inventory:0", "free",
 	}
 	f := newQuestNecroTest51A7A0()
 	questNecroSpawn51A7A0(f.hooks())
-	if !reflect.DeepEqual(f.trace, want) || f.unit.HealthData.Cur != 37 || f.unit.HealthData.Max != 38 {
+	if !reflect.DeepEqual(f.trace, want) || f.unit.HealthData.Cur != 37 || f.unit.HealthData.Max != 37 {
 		t.Fatalf("trace=%v health=%+v", f.trace, f.unit.HealthData)
 	}
 	for i := range want {
@@ -206,14 +206,14 @@ func TestQuestMinionHealth51A7A0X87ProductAndSeparateSpill(t *testing.T) {
 		scale            float32
 		current, maximum uint16
 	}{
-		{"nearest even up", 25, 1.5, 37, 38},
-		{"nearest even down", 23, 1.5, 34, 34},
-		{"signed base", -25, 1.5, 65536 - 37, 65536 - 38},
+		{"positive half", 25, 1.5, 37, 37},
+		{"second positive half", 23, 1.5, 34, 34},
+		{"signed base", -25, 1.5, 65536 - 37, 65536 - 37},
 		{"zero", 0, 2, 0, 0},
 		{"word wrap", 65536, 1, 0, 0},
-		{"qword product beyond binary64 precision", math.MaxInt32, 16777218, 65534, 0},
+		{"qword product rounded to 53 bits", math.MaxInt32, 16777218, 65528, 0},
 		{"invalid qword", math.MaxInt32, math.MaxFloat32, 0, 0},
-		{"invalid signed dword spill", math.MaxInt32, 1, 65535, 0},
+		{"spill below signed dword boundary", math.MaxInt32, 1, 65535, 65408},
 		{"positive infinity", 25, float32(math.Inf(1)), 0, 0},
 		{"nan", 25, float32(math.NaN()), 0, 0},
 	} {

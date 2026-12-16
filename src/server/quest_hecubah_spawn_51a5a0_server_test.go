@@ -84,7 +84,7 @@ func TestQuestHecubahSpawn51A5A0NativePointersBalanceAndFourRewards(t *testing.T
 	}
 	questHecubahSpawn51A5A0(h)
 	want := []string{"balance", "create", "stage", "reward", "inventory", "stage", "reward", "inventory", "stage", "reward", "inventory", "stage", "reward", "inventory", "free"}
-	if health.Cur != 37 || health.Max != 38 || health.Baseline != 0x1234 || update.MonsterDef != definition || update.SpellDetectMagicFlags != 0x11223344 ||
+	if health.Cur != 37 || health.Max != 37 || health.Baseline != 0x1234 || update.MonsterDef != definition || update.SpellDetectMagicFlags != 0x11223344 ||
 		update.InitialAction != 4 || update.SpellInvisibilityFlags != 0x10000000 || update.SpellShieldFlags != 0x10000000 ||
 		math.Float32bits(update.Aggression) != 0x3f547ae1 || update.SpellPower != 3 || update.SpellInversionFlags != 0x08000000 ||
 		update.SpellSlowFlags != 0x20000000 || update.SpellChainLightningFlags != 0x40000000 || update.SpellDeathRayFlags != 0x40000000 || math.Float32bits(update.SpellAimAccuracy) != 0x3f59999a ||

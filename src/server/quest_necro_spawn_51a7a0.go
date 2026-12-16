@@ -2,7 +2,8 @@ package server
 
 import (
 	"math"
-	"math/big"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 type questNecroSpawnHooks51A7A0[O, D comparable, U, H, T, P any] struct {
@@ -28,25 +29,16 @@ type questNecroSpawnHooks51A7A0[O, D comparable, U, H, T, P any] struct {
 	freeObject      func(O)
 }
 
-// questMinionHealth51A7A0 preserves the signed FILD-dword times binary32
-// product. Its at-most-55-bit significand is exact in x87, but not necessarily
-// in binary64. Current HP truncates that unspilled product to a signed qword;
-// maximum HP rounds the separate binary32 spill to a signed dword. Both
-// setters retain only the low word; invalid conversions have a zero low word.
+// questMinionHealth51A7A0 uses the startup 53-bit multiply without spilling
+// before the signed QWORD conversion for current HP. Maximum HP converts the
+// separate binary32 spill through 00419A70. Both conversions truncate toward
+// zero, and the setters retain the low word.
 func questMinionHealth51A7A0(base int32, scale float32) (current, maximum uint16) {
-	if math.IsNaN(float64(scale)) || math.IsInf(float64(scale), 0) {
-		return 0, 0
+	product := legacycrt.Mul53TowardZero(float64(base), float64(scale))
+	if product >= -0x1p63 && product < 0x1p63 {
+		current = uint16(int64(product))
 	}
-	var a, b, product big.Float
-	a.SetPrec(64).SetInt64(int64(base))
-	b.SetPrec(64).SetFloat64(float64(scale))
-	product.SetPrec(64).Mul(&a, &b)
-	integer, _ := product.Int(nil)
-	if integer.IsInt64() {
-		current = uint16(integer.Int64())
-	}
-	spilled, _ := product.Float32()
-	maximum = uint16(questInventoryRoundFloat32ToInt32_4F2C30(spilled))
+	maximum = uint16(netFXTruncateSignedDWORD419A70(legacycrt.Float32TowardZero(product)))
 	return current, maximum
 }
 
@@ -55,7 +47,7 @@ func questMinionHealth51A7A0(base int32, scale float32) (current, maximum uint16
 // reloads after HP callbacks, late position read and one stage+2 reward.
 func questNecroSpawn51A7A0[O, D comparable, U, H, T, P any](h questNecroSpawnHooks51A7A0[O, D, U, H, T, P]) {
 	unit := h.newObject("Necromancer")
-	scale := float32(h.healthScale())
+	scale := legacycrt.Float32TowardZero(h.healthScale())
 	var zero O
 	if unit == zero {
 		return

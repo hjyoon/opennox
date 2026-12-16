@@ -1,6 +1,10 @@
 package server
 
-import "math"
+import (
+	"math"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
+)
 
 type questHecubahSpawnHooks51A5A0[O, D comparable, U, H, T, P any] struct {
 	questNecroSpawnHooks51A7A0[O, D, U, H, T, P]
@@ -12,7 +16,7 @@ type questHecubahSpawnHooks51A5A0[O, D comparable, U, H, T, P any] struct {
 // (discarded) balance lookup, and four separately evaluated stage+2 rewards.
 func questHecubahSpawn51A5A0[O, D comparable, U, H, T, P any](h questHecubahSpawnHooks51A5A0[O, D, U, H, T, P]) {
 	unit := h.newObject("Hecubah")
-	scale := float32(h.healthScale())
+	scale := legacycrt.Float32TowardZero(h.healthScale())
 	var zero O
 	if unit == zero {
 		return

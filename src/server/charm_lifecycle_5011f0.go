@@ -4,6 +4,8 @@ import (
 	"math"
 
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const (
@@ -74,14 +76,14 @@ type charmStartHooks5011F0[Record, Object, Update, Player comparable] struct {
 
 // charmStart5011F0 preserves GAME.EXE 005011F0's callback/load order while
 // keeping duration records, objects, updates, and players at native width.
-// The balance results are rounded through binary32 before nox_float2int, and
-// only the low byte of guide size selects one of the three duration tables.
+// The balance results are stored as binary32 toward zero before truncation.
+// Only the low byte of guide size selects one of the three duration tables.
 func charmStart5011F0[Record, Object, Update, Player comparable](
 	record Record,
 	h charmStartHooks5011F0[Record, Object, Update, Player],
 ) int32 {
 	if h.loadRecordFlag(record) != 0 {
-		duration := h.floatToInt(float32(h.balanceFloat(charmConfuseDurationKey5011F0)))
+		duration := h.floatToInt(legacycrt.Float32TowardZero(h.balanceFloat(charmConfuseDurationKey5011F0)))
 		level := h.loadLevel(record)
 		target := h.loadTarget(record)
 		h.buffApply(target, charmConfusedEnchant5011F0, int16(duration), int8(level))
@@ -134,13 +136,13 @@ func charmStart5011F0[Record, Object, Update, Player comparable](
 		switch byte(h.guideSize(guide)) {
 		case 1:
 			selector := int32(h.loadLevel(record) - 1)
-			duration = h.floatToInt(float32(h.balanceFloatInd(charmSmallDurationKey5011F0, selector)))
+			duration = h.floatToInt(legacycrt.Float32TowardZero(h.balanceFloatInd(charmSmallDurationKey5011F0, selector)))
 		case 2:
 			selector := int32(h.loadLevel(record) - 1)
-			duration = h.floatToInt(float32(h.balanceFloatInd(charmMediumDurationKey5011F0, selector)))
+			duration = h.floatToInt(legacycrt.Float32TowardZero(h.balanceFloatInd(charmMediumDurationKey5011F0, selector)))
 		case 4:
 			selector := int32(h.loadLevel(record) - 1)
-			duration = h.floatToInt(float32(h.balanceFloatInd(charmLargeDurationKey5011F0, selector)))
+			duration = h.floatToInt(legacycrt.Float32TowardZero(h.balanceFloatInd(charmLargeDurationKey5011F0, selector)))
 		default:
 			duration = int32(h.recordDword(record))
 		}

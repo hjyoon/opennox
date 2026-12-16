@@ -152,14 +152,14 @@ func TestSummonStart500DA0SuccessOrderPackingAndWrap(t *testing.T) {
 			if key != summonDurationKey500DA0 || selector != 2 {
 				t.Fatalf("balance args = %q/%d", key, selector)
 			}
-			return 19.875
+			return 19.99999999
 		},
 		floatToInt: func(value float32) int32 {
 			observe("float-int")
-			if value != float32(19.875) {
+			if value != float32(19.999998092651367) {
 				t.Fatalf("float conversion input = %v", value)
 			}
-			return 19
+			return X87TruncateSignedDWORD419A70(value)
 		},
 		recordDword: func(got uint64) uint32 {
 			t.Fatal("supported guide size used residual record dword")
@@ -299,15 +299,18 @@ func TestSummonPlacement500F40PlayerClampAndExactTileResult(t *testing.T) {
 	)
 	var destination types.Pointf
 	var tracedFrom, tracedTo types.Pointf
+	origin := types.Ptf(math.Float32frombits(0x454dbfd8), math.Float32frombits(0x456dd0d8))
+	aim := types.Ptf(math.Float32frombits(0x457ba5aa), math.Float32frombits(0x455d1138))
+	clamped := types.Ptf(math.Float32frombits(0x4550af5e), math.Float32frombits(0x456cbe9a))
 	hooks := summonPlacementHooks500F40[uint64, uint64, *types.Pointf, uint64, uint64]{
 		loadCaster: func(uint64) uint64 { return caster },
 		loadClassLowByte: func(uint64) byte {
 			return summonPlayerClass500DA0
 		},
-		loadObjectX: func(uint64) float32 { return 10 },
-		loadObjectY: func(uint64) float32 { return 20 },
-		loadTargetX: func(uint64) float32 { return 110 },
-		loadTargetY: func(uint64) float32 { return 20 },
+		loadObjectX: func(uint64) float32 { return origin.X },
+		loadObjectY: func(uint64) float32 { return origin.Y },
+		loadTargetX: func(uint64) float32 { return aim.X },
+		loadTargetY: func(uint64) float32 { return aim.Y },
 		trace: func(from, to types.Pointf, flags MapTraceFlags) int32 {
 			tracedFrom, tracedTo = from, to
 			if flags != summonTraceFlags500F40 {
@@ -316,8 +319,8 @@ func TestSummonPlacement500F40PlayerClampAndExactTileResult(t *testing.T) {
 			return 1
 		},
 		tileAllow: func(point *types.Pointf) int32 {
-			if *point != (types.Ptf(60, 20)) {
-				t.Fatalf("tile point = %v, want clamped 60/20", *point)
+			if *point != clamped {
+				t.Fatalf("tile point = %v, want %v", *point, clamped)
 			}
 			return 2
 		},
@@ -327,11 +330,11 @@ func TestSummonPlacement500F40PlayerClampAndExactTileResult(t *testing.T) {
 	if got := summonPlacement500F40(record, &destination, hooks); got != 1 {
 		t.Fatalf("result = %d, want exact-tile-non-one success", got)
 	}
-	if tracedFrom != (types.Ptf(10, 20)) || tracedTo != (types.Ptf(60, 20)) {
+	if tracedFrom != origin || tracedTo != clamped {
 		t.Fatalf("trace = %v -> %v", tracedFrom, tracedTo)
 	}
-	if destination != (types.Ptf(60, 20)) {
-		t.Fatalf("destination = %v", destination)
+	if destination != clamped {
+		t.Fatalf("destination = %v, want %v", destination, clamped)
 	}
 }
 

@@ -31,15 +31,16 @@ func TestCharmStart5011F0ConfusePathPreservesNativeIdentityAndNarrowing(t *testi
 			if key != charmConfuseDurationKey5011F0 {
 				t.Fatalf("balance key = %q", key)
 			}
-			return 12345.678901
+			return 74565.99999999
 		},
 		floatToInt: func(value float32) int32 {
 			events = append(events, "float-int")
-			if value != float32(12345.678901) {
+			const want = float32(74565.9921875)
+			if value != want {
 				t.Fatalf("float input bits = %#x, want binary32 spill %#x",
-					math.Float32bits(value), math.Float32bits(float32(12345.678901)))
+					math.Float32bits(value), math.Float32bits(want))
 			}
-			return 0x12345
+			return X87TruncateSignedDWORD419A70(value)
 		},
 		loadLevel: func(got uint64) uint32 {
 			events = append(events, "level")
@@ -269,13 +270,13 @@ func TestCharmStart5011F0SupportedSizeUsesWrappedLevelSelector(t *testing.T) {
 				t.Fatalf("duration key = %q", key)
 			}
 			selector = gotSelector
-			return 9.75
+			return 9.99999999
 		},
 		floatToInt: func(value float32) int32 {
-			if value != float32(9.75) {
+			if value != float32(9.999999046325684) {
 				t.Fatalf("duration input = %v", value)
 			}
-			return 9
+			return X87TruncateSignedDWORD419A70(value)
 		},
 		recordDword: func(uint64) uint32 {
 			t.Fatal("supported guide size used record dword")

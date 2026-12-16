@@ -1,9 +1,9 @@
 package server
 
 import (
-	"math"
-
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const (
@@ -121,11 +121,11 @@ func summonStart500DA0[Record, Object comparable, Update, Player any](
 	var duration int32
 	switch byte(h.guideSize(guide)) {
 	case 1:
-		duration = h.floatToInt(float32(h.balanceFloat(summonDurationKey500DA0, 0)))
+		duration = h.floatToInt(legacycrt.Float32TowardZero(h.balanceFloat(summonDurationKey500DA0, 0)))
 	case 2:
-		duration = h.floatToInt(float32(h.balanceFloat(summonDurationKey500DA0, 1)))
+		duration = h.floatToInt(legacycrt.Float32TowardZero(h.balanceFloat(summonDurationKey500DA0, 1)))
 	case 4:
-		duration = h.floatToInt(float32(h.balanceFloat(summonDurationKey500DA0, 2)))
+		duration = h.floatToInt(legacycrt.Float32TowardZero(h.balanceFloat(summonDurationKey500DA0, 2)))
 	default:
 		duration = int32(h.recordDword(record))
 	}
@@ -182,13 +182,19 @@ func summonPlacement500F40[Record, Object, Destination comparable, Update, Playe
 		toX := h.loadTargetX(record)
 		toY := h.loadTargetY(record)
 
-		dx := float64(toX) - float64(fromX)
-		dy := float32(float64(toY) - float64(fromY))
-		distance := math.Sqrt(dx*dx + float64(dy)*float64(dy))
-		distance32 := float32(distance)
+		dx := legacycrt.Add53TowardZero(float64(toX), -float64(fromX))
+		dy := legacycrt.Add53TowardZero(float64(toY), -float64(fromY))
+		// FSTS at 00500F9E keeps dy on the stack for the first multiply.
+		dy32 := float64(legacycrt.Float32TowardZero(dy))
+		squaredX := legacycrt.Mul53TowardZero(dx, dx)
+		squaredY := legacycrt.Mul53TowardZero(dy, dy32)
+		distance := legacycrt.Sqrt53TowardZero(legacycrt.Add53TowardZero(squaredX, squaredY))
 		if distance > summonPlacementRange500F40 {
-			toX = float32(dx*summonPlacementRange500F40/float64(distance32) + float64(fromX))
-			toY = float32(float64(dy)*summonPlacementRange500F40/float64(distance32) + float64(fromY))
+			distance32 := float64(legacycrt.Float32TowardZero(distance))
+			scaledX := legacycrt.Div53TowardZero(legacycrt.Mul53TowardZero(dx, summonPlacementRange500F40), distance32)
+			scaledY := legacycrt.Div53TowardZero(legacycrt.Mul53TowardZero(dy32, summonPlacementRange500F40), distance32)
+			toX = legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(scaledX, float64(fromX)))
+			toY = legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(scaledY, float64(fromY)))
 		}
 		from := types.Pointf{X: fromX, Y: fromY}
 		to := types.Pointf{X: toX, Y: toY}

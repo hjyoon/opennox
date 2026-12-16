@@ -1,7 +1,6 @@
 package server
 
 import (
-	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/types"
@@ -13,13 +12,6 @@ type AudioEventZoneRuntime501C00 struct {
 	PolygonByID    func(uint32) unsafe.Pointer
 	PolygonAtPoint func([2]int32, uint32) unsafe.Pointer
 	PolygonZone    func(unsafe.Pointer) uint8
-}
-
-func audioEventZoneFloatToInt501C00(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(float64(value)))
 }
 
 func audioEventZoneNative501C00(
@@ -54,7 +46,7 @@ func audioEventZoneNative501C00(
 		loadPositionX: func(position *types.Pointf) float32 {
 			return position.X
 		},
-		floatToInt: audioEventZoneFloatToInt501C00,
+		floatToInt: netFXTruncateSignedDWORD419A70,
 		loadPositionY: func(position *types.Pointf) float32 {
 			return position.Y
 		},

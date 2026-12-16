@@ -4,6 +4,8 @@ import (
 	"math"
 
 	"github.com/opennox/libs/noxnet/netmsg"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const audioEventPacketListKind501FD0 = uint8(1)
@@ -63,8 +65,9 @@ func sendAudioEventPacket501FD0[O, U, P, E comparable](
 
 	player := hooks.loadPlayer(update)
 	listenerX := hooks.loadPlayerPositionX(player)
-	delta := eventX - listenerX
-	distance := hooks.floatToInt(delta)
+	// GAME.EXE 0050200A–00502013 subtracts, spills to binary32, and truncates.
+	delta := legacycrt.Add53TowardZero(float64(eventX), -float64(listenerX))
+	distance := hooks.floatToInt(legacycrt.Float32TowardZero(delta))
 	windowWidth := hooks.loadWindowWidth()
 	halfWidth := windowWidth / 2
 	numerator := distance * int32(50)

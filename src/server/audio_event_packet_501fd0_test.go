@@ -37,13 +37,6 @@ type audioEventPacketWorld501FD0 struct {
 	gotPacket [4]byte
 }
 
-func audioEventPacketTestFloatToInt501FD0(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(float64(value)))
-}
-
 func newAudioEventPacketWorld501FD0() *audioEventPacketWorld501FD0 {
 	return &audioEventPacketWorld501FD0{
 		updates:       map[uint64]uint64{audioPacketUnit501FD0: audioPacketUpdate501FD0},
@@ -93,7 +86,7 @@ func (w *audioEventPacketWorld501FD0) hooks() audioEventPacketHooks501FD0[uint64
 		},
 		floatToInt: func(value float32) int32 {
 			w.observe(fmt.Sprintf("float-to-int:%g", value))
-			result := audioEventPacketTestFloatToInt501FD0(value)
+			result := netFXTruncateSignedDWORD419A70(value)
 			if w.floatResult != nil {
 				result = *w.floatResult
 			}
@@ -141,12 +134,12 @@ func TestSendAudioEventPacket501FD0OrderPacketAndPlayerReload(t *testing.T) {
 		"window-width",
 		"player:0x400000004",
 		"player-index:0x600000006",
-		"enqueue:87:1:a7c8abf6",
+		"enqueue:87:1:a796abf6",
 	}
 	if !reflect.DeepEqual(w.events, wantEvents) {
 		t.Fatalf("events =\n%v\nwant =\n%v", w.events, wantEvents)
 	}
-	if w.gotIndex != 0x87 || w.gotKind != audioEventPacketListKind501FD0 || w.gotPacket != [4]byte{0xa7, 0xc8, 0xab, 0xf6} {
+	if w.gotIndex != 0x87 || w.gotKind != audioEventPacketListKind501FD0 || w.gotPacket != [4]byte{0xa7, 0x96, 0xab, 0xf6} {
 		t.Fatalf("enqueue = index %#x kind %d packet %x", w.gotIndex, w.gotKind, w.gotPacket)
 	}
 }
@@ -160,8 +153,19 @@ func TestSendAudioEventPacket501FD0GenericHandlesAndSignedMovement(t *testing.T)
 	if w.run(0) {
 		t.Fatal("enqueue result = true, want propagated false")
 	}
-	if w.gotPacket != [4]byte{0xa6, 0x38, 0x23, 0x01} {
-		t.Fatalf("packet = %x, want a6382301", w.gotPacket)
+	if w.gotPacket != [4]byte{0xa6, 0x6a, 0x23, 0x01} {
+		t.Fatalf("packet = %x, want a66a2301", w.gotPacket)
+	}
+}
+
+func TestSendAudioEventPacket501FD0RoundsDeltaTowardZeroBeforeTruncating(t *testing.T) {
+	w := newAudioEventPacketWorld501FD0()
+	w.eventX[audioPacketEvent501FD0] = math.Float32frombits(0x419fffff)
+	w.playerX[audioPacketPlayer501FD0] = math.Float32frombits(0xb5ae7ba9)
+	w.windowWidth = 640
+	w.run(0)
+	if got := w.gotPacket[1]; got != 2 {
+		t.Fatalf("pan = %d, want the GAME.EXE byte 2", got)
 	}
 }
 

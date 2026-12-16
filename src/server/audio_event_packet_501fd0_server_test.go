@@ -64,7 +64,7 @@ func TestAudioEventPacketNativeLayout501FD0(t *testing.T) {
 	}
 }
 
-func TestSendAudioEventNative501FD0PreservesPointersRoundingAndReload(t *testing.T) {
+func TestSendAudioEventNative501FD0PreservesPointersTruncationAndReload(t *testing.T) {
 	list := netlist.New()
 	list.Init()
 	defer list.Free()
@@ -114,7 +114,7 @@ func TestSendAudioEventNative501FD0PreservesPointersRoundingAndReload(t *testing
 	if got := list.CopyPacketsA(ntype.PlayerInd(oldPlayer.PlayerInd), netlist.Kind1); len(got) != 0 {
 		t.Fatalf("old player received packet %x", got)
 	}
-	want := []byte{0xa7, 0xc8, 0xab, 0xf6}
+	want := []byte{0xa7, 0x96, 0xab, 0xf6}
 	if got := list.CopyPacketsA(ntype.PlayerInd(newPlayer.PlayerInd), netlist.Kind1); !reflect.DeepEqual(got, want) {
 		t.Fatalf("packet = %x, want %x", got, want)
 	}

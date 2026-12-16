@@ -117,7 +117,7 @@ func TestAudioEventZoneNative501C00MonsterAndFallback(t *testing.T) {
 		},
 	}
 	got := audioEventZoneNative501C00(&position, unit, runtimeHooks)
-	if got != 0xc3 || byID != monsterUpdate.CurrentPolygonID || point != [2]int32{12, -8} || previous != 0 {
+	if got != 0xc3 || byID != monsterUpdate.CurrentPolygonID || point != [2]int32{12, -7} || previous != 0 {
 		t.Fatalf("result/byID/point/previous = %#x/%#x/%v/%#x", got, byID, point, previous)
 	}
 	wantZones := []unsafe.Pointer{unsafe.Pointer(monsterPolygon), unsafe.Pointer(fallbackPolygon)}
@@ -188,24 +188,35 @@ func TestAudioEventZoneNative501C00RetainsOracleFaults(t *testing.T) {
 	})
 }
 
-func TestAudioEventZoneFloatToInt501C00(t *testing.T) {
+func TestAudioEventZoneNative501C00TruncatesCoordinates(t *testing.T) {
 	tests := []struct {
 		value float32
 		want  int32
 	}{
 		{0, 0},
 		{0.5, 0},
-		{1.5, 2},
+		{1.5, 1},
 		{2.5, 2},
-		{-1.5, -2},
+		{-1.5, -1},
 		{float32(math.NaN()), math.MinInt32},
 		{float32(math.Inf(1)), math.MinInt32},
 		{float32(math.Inf(-1)), math.MinInt32},
 		{2147483648, math.MinInt32},
 	}
 	for _, test := range tests {
-		if got := audioEventZoneFloatToInt501C00(test.value); got != test.want {
-			t.Errorf("convert(%v) = %d, want %d", test.value, got, test.want)
+		position := types.Ptf(test.value, test.value)
+		called := false
+		audioEventZoneNative501C00(&position, nil, AudioEventZoneRuntime501C00{
+			PolygonAtPoint: func(point [2]int32, _ uint32) unsafe.Pointer {
+				called = true
+				if want := [2]int32{test.want, test.want}; point != want {
+					t.Errorf("position %v gives point %v, want %v", position, point, want)
+				}
+				return nil
+			},
+		})
+		if !called {
+			t.Errorf("position %v did not reach polygon lookup", position)
 		}
 	}
 }

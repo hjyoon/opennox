@@ -97,6 +97,39 @@ func TestWorldFloorFallbackUsesBackground_475AC8(t *testing.T) {
 	}
 }
 
+func TestSceneWithoutConnectedPlayerSelectsBlack_43635F(t *testing.T) {
+	connected := memmap.PtrUint32(0x5D4594, clientConnectedFlagOffset_69B828)
+	player := memmap.PtrPtr(0x852978, 8)
+	previousConnected, previousPlayer := *connected, *player
+	t.Cleanup(func() { *connected, *player = previousConnected, previousPlayer })
+
+	t.Run("missing player", func(t *testing.T) {
+		c := newWorldBackgroundTestClient(t)
+		*connected, *player = 1, nil
+		c.drawWorldOrBlank_436339(nil)
+		requireSceneBlack(t, c)
+	})
+	t.Run("disconnected", func(t *testing.T) {
+		c := newWorldBackgroundTestClient(t)
+		*connected = 0
+		c.setClientPlayerUnit(new(client.Drawable))
+		c.drawWorldOrBlank_436339(nil)
+		requireSceneBlack(t, c)
+	})
+}
+
+func requireSceneBlack(t *testing.T, c *Client) {
+	t.Helper()
+	if c.r.Data().BgColor() != nox_color_black_2650656 {
+		t.Fatalf("active scene background = %v, want black", c.r.Data().BgColor())
+	}
+	for i, pixel := range c.r.PixBuffer().Pix {
+		if pixel != 0 {
+			t.Fatalf("pixel %d = %#04x, want black", i, pixel)
+		}
+	}
+}
+
 func TestWorldViewportMatchesGAMEEXE_475810(t *testing.T) {
 	crownIndex := memmap.PtrUint32(0x5D4594, crownDrawableTypeIndexOffset_6E0094)
 	recordPosition := memmap.PtrUint32(0x973F18, legacy.RecordImagePositionOffset_973F5C)

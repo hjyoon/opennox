@@ -33873,6 +33873,20 @@
       "purpose": "Complete original class-stat calculation and actual float getter:458contexts x4FPcontrols=1832root+29312getter calls,75executedentries,oneexcluded declared lookup pointer service. Full332Broot/36Bgetter and16keys/zero constant independently rehashed. OriginalFMUL/FSTPS executes; no FP substitutes. Sixstock-derived/432finiteedges/16missingkeys/4signedzero controls. Default multipliers are declared, not ordinary Solo initialization evidence."
     },
     {
+      "name": "drawWorldOrBlank_436339",
+      "address": "0x00436339",
+      "size": 57,
+      "sha256": "ff4a673958280193fa7eab839ba4ab0f1fe90bc22a5f6940ab20ed38c27085e5",
+      "purpose": "Draws the world and minimap for a connected player. Otherwise selects black and clears the screen. PE32 file offset 0x036339."
+    },
+    {
+      "name": "finishSceneViewportRefit_43650E",
+      "address": "0x0043650E",
+      "size": 52,
+      "sha256": "c4bb3862c8441e6411c5f3e2619804a0c60c37191e8255f4d701db7f4e181684",
+      "purpose": "Restores the full viewport boundaries and clears with the current background after a pending viewport refit. PE32 file offset 0x03650E."
+    },
+    {
       "name": "prepareWorldViewport_475810",
       "address": "0x00475810",
       "size": 262,

@@ -4,7 +4,6 @@ package opennox
 
 import (
 	"image"
-	"image/color"
 	"math"
 	"slices"
 
@@ -185,11 +184,8 @@ func (c *Client) drawClientScene_436100() {
 	}
 	if noxflags.HasEngine(noxflags.EngineNoRendering) {
 		legacy.DrawClientProgressOverlay_43625C()
-	} else if c.ClientPlayerUnit() != nil && nox_client_isConnected() {
-		c.drawWorldScene_475810(viewport)
-		legacy.Nox_xxx_drawMinimapAndLines_4738E0()
 	} else {
-		c.r.ClearScreen(color.Black)
+		c.drawWorldOrBlank_436339(viewport)
 	}
 	c.DrawPerfmon(noxPerfmon)
 	if legacy.ClientMapInfoOverlayEnabled_69A914() != 0 {
@@ -199,11 +195,28 @@ func (c *Client) drawClientScene_436100() {
 	if noxflags.HasGame(noxflags.GameRoundEnded) {
 		legacy.DrawRoundEndOverlay_4363E8()
 	}
-	if memmap.Uint32(0x587000, sceneViewportRefitPendingOffset_59BEF0) != 0 {
-		legacy.SetViewportClipBounds_430B50(0, 0, nox_win_width-1, nox_win_height-1)
-		c.r.ClearScreen(color.Black)
-		*memmap.PtrUint32(0x587000, sceneViewportRefitPendingOffset_59BEF0) = 0
+	c.finishSceneViewportRefit_43650E()
+}
+
+func (c *Client) drawWorldOrBlank_436339(viewport *noxrender.Viewport) {
+	if c.ClientPlayerUnit() == nil || !nox_client_isConnected() {
+		data := c.r.Data()
+		data.SetSelectColor(nox_color_black_2650656.Color32())
+		c.r.ClearScreen(data.BgColor())
+		return
 	}
+	c.drawWorldScene_475810(viewport)
+	legacy.Nox_xxx_drawMinimapAndLines_4738E0()
+}
+
+func (c *Client) finishSceneViewportRefit_43650E() {
+	pending := memmap.PtrUint32(0x587000, sceneViewportRefitPendingOffset_59BEF0)
+	if *pending == 0 {
+		return
+	}
+	legacy.SetViewportClipBounds_430B50(0, 0, nox_win_width-1, nox_win_height-1)
+	c.r.ClearScreen(c.r.Data().BgColor())
+	*pending = 0
 }
 
 // expireRoundEndDisplay_43638E closes the joined client's round result after

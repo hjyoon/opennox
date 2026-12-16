@@ -166,11 +166,11 @@ func TestClientPredictLinearPosition4CA540(t *testing.T) {
 		PredictionVelocityYBits: math.Float32bits(-1),
 		PredictionDampingBits:   math.Float32bits(0.25),
 	}
-	if got := clientPredictLinearPosition4CA540(dr, 100); got != image.Pt(102, 199) {
-		t.Fatalf("one-step position = %v, want (102,199)", got)
+	if got := clientPredictLinearPosition4CA540(dr, 100); got != image.Pt(101, 199) {
+		t.Fatalf("one-step position = %v, want (101,199)", got)
 	}
-	if got := clientPredictLinearPosition4CA540(dr, 101); got != image.Pt(103, 199) {
-		t.Fatalf("two-step position = %v, want (103,199)", got)
+	if got := clientPredictLinearPosition4CA540(dr, 101); got != image.Pt(102, 198) {
+		t.Fatalf("two-step position = %v, want (102,198)", got)
 	}
 }
 
@@ -198,15 +198,15 @@ func TestUpdateClientPredictLinearNative4CA540HighAddress(t *testing.T) {
 		},
 		move: func(got *client.Drawable, x, y int) {
 			calls = append(calls, "move")
-			if got != dr || x != 102 || y != 199 {
-				t.Fatalf("move = (%p, %d, %d), want (%p, 102, 199)", got, x, y, dr)
+			if got != dr || x != 101 || y != 199 {
+				t.Fatalf("move = (%p, %d, %d), want (%p, 101, 199)", got, x, y, dr)
 			}
 			got.WorldPosition = image.Pt(x, y)
 		},
 		visible: func(x, y int) int {
 			calls = append(calls, "visible")
-			if x != 22 || y != 29 {
-				t.Fatalf("visibility point = (%d, %d), want (22, 29)", x, y)
+			if x != 21 || y != 29 {
+				t.Fatalf("visibility point = (%d, %d), want (21, 29)", x, y)
 			}
 			return 1
 		},
@@ -242,7 +242,12 @@ func TestUpdateClientPredictLinearNative4CA540Removal(t *testing.T) {
 		t.Fatalf("invisible update = (%d, %d removals), want (0, 1)", got, removed)
 	}
 
-	dr.EffectReferenceX = 0
+	// The stock callback removes this drawable when the Y result below 1 truncates to zero.
+	dr.EffectReferenceX = 1
+	dr.EffectReferenceY = 1
+	dr.PredictionVelocityXBits = math.Float32bits(0.5625)
+	dr.PredictionVelocityYBits = math.Float32bits(-0.5625)
+	dr.PredictionDampingBits = math.Float32bits(0.1875)
 	moveCalls := 0
 	hooks.move = func(*client.Drawable, int, int) { moveCalls++ }
 	hooks.visible = func(int, int) int {

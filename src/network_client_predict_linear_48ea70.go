@@ -8,6 +8,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 )
 
@@ -101,15 +102,6 @@ type clientPredictLinearUpdateHooks4CA540 struct {
 	remove  func(*client.Drawable)
 }
 
-// clientPredictLinearFloatToInt4CA540 models nox_float2int's x87 FISTP
-// conversion under the default round-to-nearest-even mode.
-func clientPredictLinearFloatToInt4CA540(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(float64(value)))
-}
-
 // clientPredictLinearPosition4CA540 reconstructs the predicted position from
 // the packet's initial point on every frame, matching GAME.EXE 004CA540.
 func clientPredictLinearPosition4CA540(dr *client.Drawable, frame uint32) image.Point {
@@ -120,22 +112,22 @@ func clientPredictLinearPosition4CA540(dr *client.Drawable, frame uint32) image.
 
 	steps := frame - dr.AnimationStartFrame + 1
 	for ; steps != 0; steps-- {
-		// The original stores the Y deceleration in a float temporary before
-		// adding it back to the x87 value. Preserve that single-precision step.
-		deltaY := float32(-(velocityY * damping))
-		velocityX -= velocityX * damping
-		velocityY += float64(deltaY)
-		displacementX += velocityX
-		displacementY += velocityY
+		// 004CA59A stores the Y deceleration as binary32 in the startup rounding mode.
+		deltaX := -legacycrt.Mul53TowardZero(velocityX, damping)
+		deltaY := legacycrt.Float32TowardZero(-legacycrt.Mul53TowardZero(velocityY, damping))
+		velocityX = legacycrt.Add53TowardZero(velocityX, deltaX)
+		velocityY = legacycrt.Add53TowardZero(velocityY, float64(deltaY))
+		displacementX = legacycrt.Add53TowardZero(displacementX, velocityX)
+		displacementY = legacycrt.Add53TowardZero(displacementY, velocityY)
 	}
 
-	xValue := float32(float64(int32(dr.EffectReferenceX)) + displacementX)
-	// GAME.EXE rounds the accumulated Y displacement to float before adding
-	// the initial coordinate.
-	yValue := float32(float64(int32(dr.EffectReferenceY)) + float64(float32(displacementY)))
+	// 004CA5B0 stores the Y displacement before 004CA5D3 adds the reference coordinate.
+	storedY := legacycrt.Float32TowardZero(displacementY)
+	x := legacycrt.Add53TowardZero(float64(int32(dr.EffectReferenceX)), displacementX)
+	y := legacycrt.Add53TowardZero(float64(int32(dr.EffectReferenceY)), float64(storedY))
 	return image.Pt(
-		int(clientPredictLinearFloatToInt4CA540(xValue)),
-		int(clientPredictLinearFloatToInt4CA540(yValue)),
+		int(legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(x))),
+		int(legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(y))),
 	)
 }
 

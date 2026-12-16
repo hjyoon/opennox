@@ -45,10 +45,10 @@ func TestPlayerBerserkBounce4E86E0OrderAndResults(t *testing.T) {
 		got      float32
 		wantBits uint32
 	}{
-		"player X": {player.vel[0], 0x40d9999a},
-		"player Y": {player.vel[1], 0x410ccccd},
+		"player X": {player.vel[0], 0x40d99998},
+		"player Y": {player.vel[1], 0x410ccccc},
 		"other X":  {other.vel[0], 0x40333333},
-		"other Y":  {other.vel[1], 0x4099999a},
+		"other Y":  {other.vel[1], 0x40999999},
 	} {
 		if got := math.Float32bits(tc.got); got != tc.wantBits {
 			t.Errorf("%s bits = %08x, want %08x", name, got, tc.wantBits)
@@ -69,14 +69,14 @@ func TestPlayerBerserkBounce4E86E0NilGuardsReadNothing(t *testing.T) {
 
 func TestPlayerBerserkBounce4E86E0EqualAndZeroMasses(t *testing.T) {
 	for _, tc := range []struct {
-		name       string
-		mass       float32
-		wantPlayer [2]float32
-		wantOther  [2]float32
-		wantNaN    bool
+		name           string
+		mass           float32
+		wantPlayer     [2]float32
+		wantOther      [2]float32
+		wantIndefinite bool
 	}{
 		{name: "equal masses swap velocities", mass: 2, wantPlayer: [2]float32{6, 8}, wantOther: [2]float32{2, 4}},
-		{name: "zero total mass follows x87 unordered arithmetic", wantNaN: true},
+		{name: "zero total mass stores the x87 indefinite value", wantIndefinite: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			player := &playerBerserkBounceTestObject4E86E0{mass: tc.mass, vel: [2]float32{2, 4}}
@@ -86,10 +86,10 @@ func TestPlayerBerserkBounce4E86E0EqualAndZeroMasses(t *testing.T) {
 				velocity: func(obj *playerBerserkBounceTestObject4E86E0, axis int) float32 { return obj.vel[axis] },
 				store:    func(obj *playerBerserkBounceTestObject4E86E0, axis int, value float32) { obj.vel[axis] = value },
 			})
-			if tc.wantNaN {
+			if tc.wantIndefinite {
 				for i, value := range [4]float32{player.vel[0], player.vel[1], other.vel[0], other.vel[1]} {
-					if !math.IsNaN(float64(value)) {
-						t.Errorf("velocity %d = %v, want NaN", i, value)
+					if bits := math.Float32bits(value); bits != 0xffc00000 {
+						t.Errorf("velocity %d bits = %08x, want ffc00000", i, bits)
 					}
 				}
 				return

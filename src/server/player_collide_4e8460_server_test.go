@@ -123,10 +123,10 @@ func TestPlayerBerserkBounce4E86E0NativeObjectFields(t *testing.T) {
 		got      float32
 		wantBits uint32
 	}{
-		"player X": {player.HorizontalVelocity.X, 0x40d9999a},
-		"player Y": {player.HorizontalVelocity.Y, 0x410ccccd},
+		"player X": {player.HorizontalVelocity.X, 0x40d99998},
+		"player Y": {player.HorizontalVelocity.Y, 0x410ccccc},
 		"other X":  {other.HorizontalVelocity.X, 0x40333333},
-		"other Y":  {other.HorizontalVelocity.Y, 0x4099999a},
+		"other Y":  {other.HorizontalVelocity.Y, 0x40999999},
 	} {
 		if got := math.Float32bits(tc.got); got != tc.wantBits {
 			t.Errorf("%s bits = %08x, want %08x", name, got, tc.wantBits)

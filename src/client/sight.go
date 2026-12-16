@@ -1794,9 +1794,12 @@ func (c *clientSight) mergeCollinearSightEdges_4989A0() {
 	for vertexIndex := 2; vertexIndex < len(vertices); vertexIndex++ {
 		vertex := vertices[vertexIndex]
 		kind := kinds[vertexIndex]
-		edgeDelta := edgeAnchor.Sub(previousVertex)
-		nextDelta := vertex.Sub(previousVertex)
-		if edgeDelta.X*nextDelta.Y != edgeDelta.Y*nextDelta.X || kind != kinds[retainedIndex] {
+		// GAME.EXE 00498A2A and 00498A33 keep the low DWORD of each product.
+		edgeX := int32(edgeAnchor.X) - int32(previousVertex.X)
+		edgeY := int32(edgeAnchor.Y) - int32(previousVertex.Y)
+		nextX := int32(vertex.X) - int32(previousVertex.X)
+		nextY := int32(vertex.Y) - int32(previousVertex.Y)
+		if edgeX*nextY != edgeY*nextX || kind != kinds[retainedIndex] {
 			retainedIndex++
 			edgeAnchor = previousVertex
 		}

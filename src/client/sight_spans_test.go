@@ -26,6 +26,34 @@ func TestSightSlopeTableMatchesGAMEEXE4CA860(t *testing.T) {
 	}
 }
 
+func TestSightMergePreservesDWORDProductsAndSourceIDs_4989A0(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		kind sightObjKind
+		size int
+	}{
+		{"same edge kind", sightKindViewportRight, 2},
+		{"different edge kind", sightKindDoor, 3},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var sight clientSight
+			sight.appendSightVertex_496F64(image.Point{}, 11, sightKindWall)
+			sight.appendSightVertex_496F64(image.Pt(65536, 0), 22, sightKindViewportRight)
+			end := image.Pt(65536, 65536)
+			sight.appendSightVertex_496F64(end, 33, tc.kind)
+
+			got := sight.SightMaskPolygon_496150()
+			if len(got) != tc.size {
+				t.Fatalf("retained %d points, want %d", len(got), tc.size)
+			}
+			last := tc.size - 1
+			if got[last] != end || sight.sightPointKinds_6FC538[last] != tc.kind || sight.sightPointSourceIDs_6FC938[last] != 33 {
+				t.Fatalf("last point %v, kind %d, source %d", got[last], sight.sightPointKinds_6FC538[last], sight.sightPointSourceIDs_6FC938[last])
+			}
+		})
+	}
+}
+
 func TestSightClipPreservesSignedDWORDProducts(t *testing.T) {
 	// GAME.EXE 0057BA30 sees these endpoints after projecting a box edge.
 	// The product on the right boundary wraps before the signed division.

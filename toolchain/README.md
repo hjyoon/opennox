@@ -1103,7 +1103,7 @@ NOX_E2E_SEAT=headless bash ./scripts/run-headless-gui-e2e.sh \
   /absolute/path/to/nox ./scripts/e2e/solo-conjurer-pet-autosave-load.yaml
 ```
 
-`host-quest-twenty-stages.yaml`은 실제 Warrior Quest 메뉴부터 stock 출구로 1→20단계를 진행한다. 각 단계의 지도·playable player·native 생성기 최대 수, 전환 후 실제 이동 19회, 5/20단계 미니언의 HP와 inventory 연결을 검사한다. 일반·HD headless 모두 제품당 생성기 2,596개 기록과 20단계 강화 경계의 High `8→16`·Normal `5→10`·Low `2→4`·Singular `1→1`을 확인하고 정상 종료했다. player의 출구 배치만 fixture이며 stage·spawn·HP·생성기 cap·UI 해제·이동은 주입하지 않는다. 생성기의 실제 최대 spawn 개체 수·boss 전투/drop·온라인 Quest 소환수 보존·20단계 이후나 SDL/OpenAL 검증은 별도다. 다른 GUI E2E와 동시에 실행하지 않는다.
+`host-quest-twenty-stages.yaml`은 전사 Quest 메뉴에서 시작해 실제 출구로 1단계부터 20단계까지 진행한다. 매 단계에서 맵과 Logic 난수 소비를 원본 맵 선택 루틴과 대조하고, 조작 가능한 플레이어와 생성기 상한을 검사한다. 출구 통과 후 실제 이동 19회와 5·20단계 미니언의 체력과 인벤토리도 확인한다. 영어·한국어 화면 기준은 각 5장이다. 출구에서 플레이어 위치만 테스트가 설정한다. 다른 GUI E2E와 동시에 실행하지 않는다.
 
 ```sh
 NOX_E2E_SEAT=headless bash ./scripts/run-headless-gui-e2e.sh \
@@ -1113,7 +1113,7 @@ NOX_E2E_SEAT=headless NOX_E2E_CLIENT_TARGET=client-hd \
   ./scripts/e2e/host-quest-twenty-stages.yaml
 ```
 
-`host-quest-minion-combat.yaml`은 실제 Quest 메뉴와 네 번의 stock 출구 전환으로 5단계 네크로맨서를 생성한 뒤, 플레이어만 근처에 배치한다. 일반·HD headless에서 원래 AI가 2틱 뒤 적을 감지하고 실제 전기 피해로 player HP `450→397`과 client 피해 표시를 만들었다. 실제 mouse 추적·이동·공격으로 Necromancer HP `100→0`, 사망과 원래 inventory의 CommonSpellBook 필드 방출을 확인했다. 몬스터 생성·AI·aggression·HP·damage·death·보상을 주입하지 않으며 일반 독립 재실행에서도 두 전투 PNG와 기존 단계 결과 PNG가 일치했다. 이는 해당 네크로맨서의 전투 검증이며 Hecubah나 모든 피해 종류, 주변 FlyingGolem의 별도 PIERCE shape guard, 온라인 대전 검증을 포함하지 않는다.
+`host-quest-minion-combat.yaml`은 네 번의 실제 출구 전환을 거쳐 원본 선택과 일치하는 5단계 맵의 네크로맨서를 사용한다. 테스트가 플레이어를 몬스터 근처에 배치하면 AI의 적 탐지와 공격, 클라이언트 피해 표시, 마우스 입력을 통한 처치와 보상 낙하를 차례로 검사한다. 현재 영어·한국어 화면 기준은 `g_castle`의 점수·피격·보상 화면으로 구성된다. 이전 `g_forest`에서 확인한 전투와 현재 결과는 원본 차이 기록에서 확인할 수 있다. [Quest 전투 검증](../docs/original-differences.md#2026-12-17-quest-네크로맨서-전투-검증)
 
 ```sh
 NOX_E2E_SEAT=headless bash ./scripts/run-headless-gui-e2e.sh \

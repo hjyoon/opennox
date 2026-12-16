@@ -151,8 +151,7 @@ func (sc *e2eScenario) AssertQuestSelectedMap(stage int, name string) {
 	})
 }
 
-// CaptureQuestMapAuditFrame keeps diagnostic frames separate from fixed-map
-// screenshot goldens. Playability and native selection are asserted separately.
+// CaptureQuestMapAuditFrame exports a diagnostic image for the selection audit.
 func (sc *e2eScenario) CaptureQuestMapAuditFrame(name string) {
 	sc.add(0, name, func() {
 		path, err := e2eWriteMagicFrame("", noxClient.r.CopyPixBuffer())

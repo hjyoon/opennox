@@ -1,23 +1,38 @@
 # Stock Quest menu and four real exit transitions generate the stage 5 minions.
 # Place only the player beside the existing monster. AI, spells, HP, inventory,
 # damage, death and reward-drop paths are not injected.
-# Stock selector sequence with the original monster WAIT draws.
+# Verify the actual maps against the original selector before combat.
 map-profile: quest-stock
 screen-references:
+  # OpenNox software-renderer references for the verified G_Castle replay.
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: g_castle
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
     frames:
-      "Quest sequence stage 5 score": f6c65886b87d9f29d13c44ea07aa672ab5cd7d572a4e1babd2b135d08544d54f
-      "Quest Necromancer real combat enemy attack": fa638bbbb1cb0594e039698f126c7ed2ff20724da1aa201b686f2371a1d80e41
-      "Quest Necromancer real combat defeated and rewards": 99b1d02f726274b04a071c3fdbaf46f9090a766bff6b8433047f9cacb6334093
+      "Quest sequence stage 5 score": aa93c279cfb4bd737163b52589009ec7e6bceccda52bd6d70cadfc013ecc139f
+      "Quest Necromancer real combat enemy attack": 1fdf88870e458167011a3c4f65d58d0846582e6fe11bbc673390e2d1dfda470f
+      "Quest Necromancer real combat defeated and rewards": 2ab77927168936a3c3a8b9386d9b7b8b5d9ae578df5524ffb3c1bb941d069e98
   - text-id: Briefing:WarriorChapterBegin1
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
+    environment:
+      map: g_castle
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
     frames:
-      "Quest sequence stage 5 score": 1ae2813d8e394d8a713d06d00338f3b977ea540c3354143a45de0fd0ad4e0388
-      "Quest Necromancer real combat enemy attack": c98364b54825c19e83144a18ac07ea21cb4cc0e1048b6bb216637f93316340b1
-      "Quest Necromancer real combat defeated and rewards": 882c61bd796106bab418db1524cbef786e9e03e3700ed0cb10d10adf82c45b9e
+      "Quest sequence stage 5 score": 64c8e3904123bebe1a392ab9851c85798fef1b9bb293a18a873079c901daa2ac
+      "Quest Necromancer real combat enemy attack": 791eb320c85b84769663eb6d868513adb936ee88225238ecf3971ab3d3a3364e
+      "Quest Necromancer real combat defeated and rewards": 2d0e4329b8b0610778d2ddbb3b3c18fb9ee7ddd7bc002a352923670b43d91571
 
 steps:
+  - action: observe-quest-map-selection
+    name: observe original native Quest map selections
   - action: slow
     dur: 1ms
   - action: click
@@ -63,9 +78,8 @@ steps:
     name: dismiss Quest guide
   - action: wait
     dt: 530
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 1
-    map: g_templd
     name: initial Quest stage playable
   - action: enter-quest-exit
     name: combat sequence stage 1 exit
@@ -73,9 +87,8 @@ steps:
     dt: 400
   - action: click-chapter-briefing
     name: dismiss combat sequence stage 2 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 2
-    map: g_castld
     name: combat sequence stage 2 playable
   - action: walk-quest
     ang: 1
@@ -87,9 +100,8 @@ steps:
     dt: 400
   - action: click-chapter-briefing
     name: dismiss combat sequence stage 3 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 3
-    map: g_mines
     name: combat sequence stage 3 playable
   - action: walk-quest
     ang: 0.5
@@ -101,9 +113,8 @@ steps:
     dt: 400
   - action: click-chapter-briefing
     name: dismiss combat sequence stage 4 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 4
-    map: g_crypts
     name: combat sequence stage 4 playable
   - action: walk-quest
     ang: 1
@@ -117,9 +128,8 @@ steps:
     name: Quest sequence stage 5 score
   - action: click-chapter-briefing
     name: dismiss combat sequence stage 5 briefing
-  - action: assert-quest-stage
+  - action: assert-quest-selected-map
     count: 5
-    map: g_forest
     name: combat sequence stage 5 playable
   - action: assert-quest-minion
     creature: Necromancer

@@ -266,7 +266,15 @@ func (f *e2eQuestCombatFixture) fight() bool {
 func (sc *e2eScenario) CheckQuestMinionCombat(typeID, name string) {
 	f := &e2eQuestCombatFixture{typeID: typeID, lastReachable: true}
 	sc.add(0, name+" place only player beside stock minion", func() {
-		if err := f.prepare("g_forest"); err != nil {
+		mapName := "g_forest"
+		var err error
+		if e2eQuestSelectedMaps4D0F60.armed {
+			mapName, err = e2eQuestSelectedMapForStage(5)
+		}
+		if err == nil {
+			err = f.prepare(mapName)
+		}
+		if err != nil {
 			e2eError(err)
 		}
 	})

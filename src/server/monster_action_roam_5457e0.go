@@ -48,7 +48,7 @@ func monsterRoamNextWaypoint545C60(update *MonsterUpdateData, current *Waypoint,
 	return monsterRoamNextWaypointCount545C60(update, current, mask, random, count)
 }
 
-func monsterRoamDeadEnd545BB0(unit *Object, current *Waypoint, mask byte, random func(int, int) int, pop func() int) bool {
+func monsterRoamDeadEnd545BB0(unit *Object, current *Waypoint, random func(int, int) int, pop func() int) bool {
 	update := unit.UpdateDataMonster()
 	head := update.AIStackHead()
 	if head == nil {
@@ -56,7 +56,7 @@ func monsterRoamDeadEnd545BB0(unit *Object, current *Waypoint, mask byte, random
 	}
 	if current == nil {
 		update.DetailedPathCount = 0
-	} else if monsterRoamDeadEndWaypoint545BB0(update, head, current, mask, random) {
+	} else if monsterRoamDeadEndWaypoint545BB0(update, head, current, byte(head.ArgU32(2)), random) {
 		return true
 	}
 	pop()
@@ -89,8 +89,7 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 		return
 	}
 	update := unit.UpdateDataMonster()
-	head := update.AIStackHead()
-	if head == nil || head.Type() != ai.ACTION_ROAM {
+	if update.AIStackHead().Type() != ai.ACTION_ROAM {
 		return
 	}
 
@@ -103,12 +102,18 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 		unit.HasEnchant(ENCHANT_INVISIBLE) && byte(hooks.frame())&0x1f == 0 && hooks.random(0, 100) < 10 {
 		hooks.push(ai.DEPENDENCY_ENEMY_FARTHER_THAN, float32(150))
 		hooks.push(ai.DEPENDENCY_IS_ENCHANTED, uint32(0))
-		hooks.push(ai.ACTION_WAIT, hooks.frame()+hooks.tickRate()*uint32(hooks.random(3, 10)))
+		if wait := hooks.push(ai.ACTION_WAIT); wait != nil {
+			delaySeconds := uint32(hooks.random(3, 10))
+			wait.SetArgs(delaySeconds*hooks.tickRate() + hooks.frame())
+		}
 		return
 	}
 	if unit.Nox_xxx_monsterCanAttackAtWill_534390() {
-		if enemy := update.CurrentEnemy; enemy != nil {
-			hooks.push(ai.ACTION_FIGHT, enemy.WorldPosition, hooks.frame())
+		if update.CurrentEnemy != nil {
+			if fight := hooks.push(ai.ACTION_FIGHT); fight != nil {
+				// 00545906 reloads CurrentEnemy after the action push.
+				fight.SetArgs(update.CurrentEnemy.WorldPosition, hooks.frame())
+			}
 			return
 		}
 		if hooks.interestingSound() != 0 {
@@ -116,6 +121,11 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 		}
 	}
 
+	// 00545937 reads the active waypoint slot after the threat and sound calls.
+	head := update.AIStackHead()
+	if head == nil {
+		return
+	}
 	mask := byte(head.ArgU32(2))
 	waypoint := (*Waypoint)(unsafe.Pointer(head.Args[0]))
 	if !monsterWaypointValid547EE0(waypoint, mask) {
@@ -124,27 +134,32 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 	}
 	if waypoint == nil {
 		waypoint = hooks.nearestWaypoint(unit.WorldPosition, mask)
-		if waypoint == nil && int8(mask) == -128 {
-			waypoint = hooks.fallbackWaypoint(unit, &unit.WorldPosition)
-		}
 		head.Args[0] = uintptr(unsafe.Pointer(waypoint))
+		if waypoint == nil && byte(head.ArgU32(2)) == 0x80 {
+			waypoint = hooks.fallbackWaypoint(unit, &unit.WorldPosition)
+			head.Args[0] = uintptr(unsafe.Pointer(waypoint))
+		}
 		if waypoint == nil {
 			hooks.pop()
-			hooks.push(ai.ACTION_WAIT, hooks.frame()+uint32(hooks.random(int(hooks.tickRate()), 2*int(hooks.tickRate()))))
+			if wait := hooks.push(ai.ACTION_WAIT); wait != nil {
+				tickRate := hooks.tickRate()
+				delay := hooks.random(int(int32(tickRate)), int(int32(2*tickRate)))
+				wait.SetArgs(uint32(delay) + hooks.frame())
+			}
 			return
 		}
 		monsterRoamRecordWaypoint545B00(update, waypoint)
 	}
 
-	delta := waypoint.WorldPosition.Sub(unit.WorldPosition)
-	if float64(delta.X*delta.X+delta.Y*delta.Y) <= 64.0 {
-		if !monsterRoamDeadEnd545BB0(unit, waypoint, mask, hooks.random, hooks.pop) {
+	// 00545A37 tests x87 C0|C3, including unordered, against eight squared.
+	if !(pointDistanceSquared53(waypoint.WorldPosition, unit.WorldPosition) > 64) {
+		if !monsterRoamDeadEnd545BB0(unit, waypoint, hooks.random, hooks.pop) {
 			return
 		}
 		update.DetailedPathFrame = 0
-		waypoint = (*Waypoint)(unsafe.Pointer(head.Args[0]))
 	}
 	if update.DetailedPathCount == 0 {
+		waypoint = (*Waypoint)(unsafe.Pointer(head.Args[0]))
 		hooks.setDetailedPath(unit, &waypoint.WorldPosition)
 	}
 	if update.DetailedPathResult() == DetailedPathFallback {
@@ -153,7 +168,7 @@ func monsterActionRoam5457E0(unit *Object, hooks monsterActionRoamHooks5457E0) {
 			hooks.pop()
 			return
 		}
-		if !monsterRoamDeadEnd545BB0(unit, previous, mask, hooks.random, hooks.pop) {
+		if !monsterRoamDeadEnd545BB0(unit, previous, hooks.random, hooks.pop) {
 			return
 		}
 	}

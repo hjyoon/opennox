@@ -1,5 +1,7 @@
 package server
 
+import "github.com/opennox/opennox/v1/internal/legacycrt"
+
 const (
 	harpoonTargetRejectFlags4EB6A0 = uint32(0x8020)
 	harpoonUnitClassMask4EB6A0     = uint8(0x06)
@@ -70,8 +72,11 @@ func harpoonCollide4EB6A0[O, D comparable](
 	}
 
 	if target == zeroObject {
-		y := hooks.floatToInt(hooks.loadNewPosY(source) * harpoonGridInverse4EB6A0)
-		x := hooks.floatToInt(hooks.loadNewPosX(source) * harpoonGridInverse4EB6A0)
+		// Each binary32 grid product is stored under the gameplay x87 mode
+		// before the signed DWORD conversion at 00419A70.
+		inverse := float64(harpoonGridInverse4EB6A0)
+		y := hooks.floatToInt(legacycrt.Float32TowardZero(float64(hooks.loadNewPosY(source)) * inverse))
+		x := hooks.floatToInt(legacycrt.Float32TowardZero(float64(hooks.loadNewPosX(source)) * inverse))
 		hooks.damageMap(x, y, damage, harpoonDamageType4EB6A0, source)
 		breakBolt()
 		return

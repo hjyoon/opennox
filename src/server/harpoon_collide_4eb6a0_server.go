@@ -1,7 +1,6 @@
 package server
 
 import (
-	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -131,16 +130,6 @@ func harpoonCollideNative4EB6A0(
 	})
 }
 
-// harpoonRoundFloat32ToInt32_4EB6A0 models nox_float2int at 00419A70 under
-// GAME.EXE's default x87 round-to-nearest-even mode. Invalid conversions
-// produce the signed integer-indefinite value 0x80000000.
-func harpoonRoundFloat32ToInt32_4EB6A0(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(float64(value)))
-}
-
 // HarpoonCollide4EB6A0 binds the registered collision callback to native-width
 // Object, PlayerUpdateData and HarpoonCollideData layouts.
 func (s *Server) HarpoonCollide4EB6A0(
@@ -150,8 +139,8 @@ func (s *Server) HarpoonCollide4EB6A0(
 ) {
 	harpoonCollideNative4EB6A0(source, target, collision, harpoonCollideNativeDeps4EB6A0{
 		loadDamage:       runtime.LoadDamage,
-		loadBalance:      func() float32 { return float32(s.Balance.Float("HarpoonDamage")) },
-		floatToInt:       harpoonRoundFloat32ToInt32_4EB6A0,
+		loadBalance:      func() float32 { return s.Balance.Float32("HarpoonDamage") },
+		floatToInt:       X87TruncateSignedDWORD419A70,
 		storeDamage:      runtime.StoreDamage,
 		damageMap:        runtime.DamageMap,
 		disableAbility:   runtime.DisableAbility,

@@ -5,6 +5,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/balance"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 )
@@ -53,7 +54,7 @@ func TestHarpoonCollideNative4EB6A0UsesCachedNativePlayerData(t *testing.T) {
 	harpoonCollideNative4EB6A0(source, target, nil, harpoonCollideNativeDeps4EB6A0{
 		loadDamage:  func() int32 { return 17 },
 		loadBalance: func() float32 { t.Fatal("balance loaded with populated cache"); return 0 },
-		floatToInt:  harpoonRoundFloat32ToInt32_4EB6A0,
+		floatToInt:  X87TruncateSignedDWORD419A70,
 		storeDamage: func(int32) { t.Fatal("damage cache stored") },
 		damageMap: func(int32, int32, int32, object.DamageType, *Object) {
 			t.Fatal("map damaged on target path")
@@ -108,26 +109,31 @@ func TestHarpoonCollideNative4EB6A0UsesCachedNativePlayerData(t *testing.T) {
 	}
 }
 
-func TestHarpoonRoundFloat32ToInt32_4EB6A0(t *testing.T) {
-	tests := []struct {
-		value float32
-		want  int32
-	}{
-		{0.5, 0}, {1.5, 2}, {2.5, 2}, {3.5, 4},
-		{-0.5, 0}, {-1.5, -2}, {-2.5, -2},
-		{math.Float32frombits(0x4effffff), 2147483520},
-		{math.Float32frombits(0x4f000000), math.MinInt32},
-		{math.Float32frombits(0xcf000000), math.MinInt32},
-		{float32(math.Inf(1)), math.MinInt32},
-		{float32(math.Inf(-1)), math.MinInt32},
-		{float32(math.NaN()), math.MinInt32},
-	}
-	for _, tc := range tests {
-		if got := harpoonRoundFloat32ToInt32_4EB6A0(tc.value); got != tc.want {
-			t.Errorf("round(%08x) = %d, want %d", math.Float32bits(tc.value), got, tc.want)
-		}
-	}
+func TestHarpoonCollide4EB6A0GameplayDamageAndWallCell(t *testing.T) {
 	if got := math.Float32bits(harpoonGridInverse4EB6A0); got != 0x3d321643 {
 		t.Fatalf("grid inverse bits = %#x, want 0x3d321643", got)
+	}
+	s := &Server{}
+	s.Balance.file = &balance.File{Global: balance.Config{"harpoondamage": balance.Float(7.5)}}
+	data := &PlayerUpdateData{}
+	owner := &Object{UpdateData: unsafe.Pointer(data)}
+	bolt := &Object{ObjOwner: owner, NextPosition: types.Ptf(math.Nextafter32(23, 0), -80.5)}
+	data.HarpoonBolt = bolt
+	var damage int32
+	var mapCalls int
+	s.HarpoonCollide4EB6A0(bolt, nil, nil, HarpoonCollideRuntime4EB6A0{
+		LoadDamage:  func() int32 { return damage },
+		StoreDamage: func(value int32) { damage = value },
+		DamageMap: func(x, y, hit int32, typ object.DamageType, source *Object) {
+			mapCalls++
+			if x != 0 || y != -3 || hit != 7 || typ != object.DamageImpact || source != bolt {
+				t.Fatalf("wall hit = (%d, %d, %d, %d, %p)", x, y, hit, typ, source)
+			}
+		},
+		DisableAbility: func(*Object, Ability) {},
+		DelayedDelete:  func(*Object) {},
+	})
+	if mapCalls != 1 || damage != 7 || data.HarpoonBolt != nil {
+		t.Fatalf("wall calls = %d, cached damage = %d, active bolt = %p", mapCalls, damage, data.HarpoonBolt)
 	}
 }

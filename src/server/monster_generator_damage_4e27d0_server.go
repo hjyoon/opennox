@@ -2,8 +2,6 @@ package server
 
 import (
 	"encoding/binary"
-	"math"
-	"unsafe"
 
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
@@ -23,83 +21,42 @@ func monsterGeneratorDamagePointFXPacket523150(op, subtype byte, pos types.Point
 	var packet [6]byte
 	packet[0] = op
 	packet[1] = subtype
-	binary.LittleEndian.PutUint16(packet[2:4], uint16(int32(math.RoundToEven(float64(pos.X)))))
-	binary.LittleEndian.PutUint16(packet[4:6], uint16(int32(math.RoundToEven(float64(pos.Y)))))
+	binary.LittleEndian.PutUint16(packet[2:4], uint16(netFXTruncateSignedDWORD419A70(pos.X)))
+	binary.LittleEndian.PutUint16(packet[4:6], uint16(netFXTruncateSignedDWORD419A70(pos.Y)))
 	return packet
 }
 
 // Nox_xxx_netSendPointFx2_523150 restores the fixed six-byte point-effect
 // packet built by GAME.EXE 00523150.
 func (s *Server) Nox_xxx_netSendPointFx2_523150(op, subtype byte, pos types.Pointf) {
-	packet := monsterGeneratorDamagePointFXPacket523150(op, subtype, pos)
-	s.QueuePointFXForVisiblePlayers_523030(pos, packet[:])
+	s.SendMonsterGeneratorDamagePointFX4E27D0(op, subtype, &pos)
 }
 
-func monsterGeneratorDamageNative4E27D0(
-	target, source, weapon *Object,
-	damage int32,
-	typ object.DamageType,
-	runtime MonsterGeneratorDamageRuntime4E27D0,
-) bool {
-	return monsterGeneratorDamage4E27D0(target, source, weapon, damage, typ,
-		monsterGeneratorDamageHooks4E27D0[*Object, *MonsterGenUpdateData, *HealthData]{
-			loadFlags: func(object *Object) uint32 {
-				return uint32(object.ObjFlags)
-			},
-			loadUpdate: func(object *Object) *MonsterGenUpdateData {
-				// GAME.EXE has no class gate before loading offset 748.
-				return (*MonsterGenUpdateData)(object.UpdateData)
-			},
-			frame: runtime.Frame,
-			loadEffectFrame: func(object *Object) uint32 {
-				return object.DamageFrame
-			},
-			loadPosX: func(object *Object) float32 {
-				return object.WorldPosition.X
-			},
-			loadPosY: func(object *Object) float32 {
-				return object.WorldPosition.Y
-			},
-			normalize: chestOpenNormalizeVector509F20,
-			pointFX:   runtime.PointFX,
-			audio:     runtime.Audio,
-			getHP:     UnitGetHP4EE780,
-			defaultDamage: func(target, source, weapon *Object, damage int32, typ object.DamageType) bool {
-				return runtime.Default(target, source, weapon, damage, typ)
-			},
-			scriptDamage: func(update *MonsterGenUpdateData, source, target *Object, event ScriptEventType) {
-				block := (*ScriptCallback)(unsafe.Pointer(&update.ScriptDamageFlags))
-				runtime.Script(block, source, target, event)
-			},
-			loadHealth: func(object *Object) *HealthData {
-				return object.HealthData
-			},
-			loadHealthMax: func(health *HealthData) uint16 {
-				return health.Max
-			},
-			loadHealthCur: func(health *HealthData) uint16 {
-				return health.Cur
-			},
-			loadXStatus: func(object *Object) uint32 {
-				return object.XStatusFlags
-			},
-			setXStatus: func(object *Object, status uint32) {
-				object.SetXStatus(status)
-			},
-			unsetXStatus: func(object *Object, status uint32) {
-				object.UnsetXStatus(status)
-			},
-		},
-	)
-}
-
-// MonsterGeneratorDamage4E27D0 executes the MonsterGeneratorDamage callback
-// without narrowing any Object or update-data pointer to the PE32 ABI.
+// MonsterGeneratorDamage4E27D0 adapts the typed damage contract to the
+// registered callback's native-width implementation.
 func MonsterGeneratorDamage4E27D0(
 	target, source, weapon *Object,
 	damage int32,
 	typ object.DamageType,
 	runtime MonsterGeneratorDamageRuntime4E27D0,
 ) bool {
-	return monsterGeneratorDamageNative4E27D0(target, source, weapon, damage, typ, runtime)
+	return MonsterGeneratorDamageNative4E27D0(target, source, weapon, damage, int32(typ), MonsterGeneratorDamageNativeRuntime4E27D0{
+		Frame: runtime.Frame,
+		PointFX: func(op, subtype byte, point *types.Pointf) {
+			runtime.PointFX(op, subtype, *point)
+		},
+		Audio: func(id int32, target *Object) {
+			runtime.Audio(int(id), target)
+		},
+		GetHP: UnitGetHP4EE780,
+		Default: func(target, source, weapon *Object, damage, typ int32) int32 {
+			if runtime.Default(target, source, weapon, damage, object.DamageType(typ)) {
+				return 1
+			}
+			return 0
+		},
+		Script:      runtime.Script,
+		SetStatus:   (*Object).SetXStatus,
+		UnsetStatus: (*Object).UnsetXStatus,
+	}) != 0
 }

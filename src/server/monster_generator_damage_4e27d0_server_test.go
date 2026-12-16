@@ -13,15 +13,15 @@ import (
 
 func TestMonsterGeneratorDamagePointFXPacket523150(t *testing.T) {
 	packet := monsterGeneratorDamagePointFXPacket523150(0xf0, 26, types.Ptf(2.5, -3.5))
-	want := [6]byte{0xf0, 26, 2, 0, 0xfc, 0xff}
+	want := [6]byte{0xf0, 26, 2, 0, 0xfd, 0xff}
 	if packet != want {
 		t.Fatalf("packet = %v, want %v", packet, want)
 	}
 
 	packet = monsterGeneratorDamagePointFXPacket523150(0x12, 0x34, types.Ptf(3.5, -2.5))
-	want = [6]byte{0x12, 0x34, 4, 0, 0xfe, 0xff}
+	want = [6]byte{0x12, 0x34, 3, 0, 0xfe, 0xff}
 	if packet != want {
-		t.Fatalf("tie-to-even packet = %v, want %v", packet, want)
+		t.Fatalf("packet = %v, want %v", packet, want)
 	}
 }
 
@@ -84,7 +84,7 @@ func TestMonsterGeneratorDamageNativeKeepsHighPointersAndScriptSlot4E27D0(t *tes
 
 func TestMonsterGeneratorDamageNativeBindsStatusMethods4E27D0(t *testing.T) {
 	update := new(MonsterGenUpdateData)
-	health := &HealthData{Cur: 100, Max: 300}
+	health := &HealthData{Cur: 99, Max: 300}
 	target := &Object{
 		ObjClass: object.ClassImmobile, XStatusFlags: 0x100, DamageFrame: 11,
 		UpdateData: unsafe.Pointer(update), HealthData: health,

@@ -1,11 +1,25 @@
 package server
 
 import (
-	"encoding/binary"
 	"math"
 	"unsafe"
 
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+)
+
+const (
+	monsterGeneratorDamageRecentFrames4E27D0 = uint32(20)
+	monsterGeneratorDamageFXPeriod4E27D0     = uint32(30)
+	monsterGeneratorDamageFXOpcode4E27D0     = byte(0xf0)
+	monsterGeneratorDamageFXSubtype4E27D0    = byte(26)
+	monsterGeneratorDamageSound4E27D0        = int32(1001)
+	monsterGeneratorDamageStatusMid4E27D0    = uint32(0x100)
+	monsterGeneratorDamageStatusLow4E27D0    = uint32(0x200)
+
+	monsterGeneratorDamageEpsilonBits4E27D0  = uint32(0x3c23d70a)
+	monsterGeneratorDamageThirdBits4E27D0    = uint32(0x3eaa7efa)
+	monsterGeneratorDamageTwoThirdBits4E27D0 = uint32(0x3f2a7efa)
 )
 
 // MonsterGeneratorDamageNativeRuntime4E27D0 retains the external services of
@@ -21,13 +35,10 @@ type MonsterGeneratorDamageNativeRuntime4E27D0 struct {
 	UnsetStatus func(*Object, uint32)
 }
 
-// SendMonsterGeneratorDamagePointFX4E27D0 retains the existing public C point
-// effect's signed-DWORD truncation. The older typed packet API is independent.
+// SendMonsterGeneratorDamagePointFX4E27D0 sends the original six-byte effect
+// and uses the source position for visibility filtering.
 func (s *Server) SendMonsterGeneratorDamagePointFX4E27D0(op, subtype byte, point *types.Pointf) {
-	var packet [6]byte
-	packet[0], packet[1] = op, subtype
-	binary.LittleEndian.PutUint16(packet[2:4], uint16(netFXTruncateSignedDWORD419A70(point.X)))
-	binary.LittleEndian.PutUint16(packet[4:6], uint16(netFXTruncateSignedDWORD419A70(point.Y)))
+	packet := monsterGeneratorDamagePointFXPacket523150(op, subtype, *point)
 	s.QueuePointFXForVisiblePlayers_523030(*point, packet[:])
 }
 
@@ -50,17 +61,18 @@ func monsterGeneratorNativeThreshold4E27D0(maximum uint16, factor uint32) int32 
 // preserves live health/status reloads across services, and uses gameplay
 // PC53/ToZero for each original operation, binary32 spill and conversion.
 func MonsterGeneratorDamageNative4E27D0(unit, source, weapon *Object, damage, typ int32, rt MonsterGeneratorDamageNativeRuntime4E27D0) int32 {
-	flags := uint32(unit.ObjFlags)
+	const inactive = object.FlagDead | object.FlagDestroyed
+	flags := unit.ObjFlags
 	update := (*MonsterGenUpdateData)(unit.UpdateData)
-	if flags&0x8020 != 0 {
+	if flags&inactive != 0 {
 		return 0
 	}
 	frame := rt.Frame()
-	if frame-unit.DamageFrame > 20 || frame%30 == 0 {
+	if frame-unit.DamageFrame > monsterGeneratorDamageRecentFrames4E27D0 || frame%monsterGeneratorDamageFXPeriod4E27D0 == 0 {
 		if weapon == nil {
-			rt.PointFX(0xf0, 26, &unit.WorldPosition)
+			rt.PointFX(monsterGeneratorDamageFXOpcode4E27D0, monsterGeneratorDamageFXSubtype4E27D0, &unit.WorldPosition)
 		} else {
-			epsilon := float64(math.Float32frombits(0x3c23d70a))
+			epsilon := float64(math.Float32frombits(monsterGeneratorDamageEpsilonBits4E27D0))
 			var point types.Pointf
 			point.X = experienceSpill32TowardZero(objectForceAdd53_52DF80(
 				objectForceSub53_52DF80(float64(weapon.WorldPosition.X), objectForceMemory32_52DF80(unit.WorldPosition.X)), epsilon))
@@ -71,9 +83,9 @@ func MonsterGeneratorDamageNative4E27D0(unit, source, weapon *Object, damage, ty
 				objectForceMul53_52DF80(float64(point.X), 22), objectForceMemory32_52DF80(unit.WorldPosition.X)))
 			point.Y = experienceSpill32TowardZero(objectForceAdd53_52DF80(
 				objectForceMul53_52DF80(float64(point.Y), 22), objectForceMemory32_52DF80(unit.WorldPosition.Y)))
-			rt.PointFX(0xf0, 26, &point)
+			rt.PointFX(monsterGeneratorDamageFXOpcode4E27D0, monsterGeneratorDamageFXSubtype4E27D0, &point)
 		}
-		rt.Audio(1001, unit)
+		rt.Audio(monsterGeneratorDamageSound4E27D0, unit)
 	}
 	oldHP := rt.GetHP(unit)
 	result := rt.Default(unit, source, weapon, damage, typ)
@@ -82,20 +94,20 @@ func MonsterGeneratorDamageNative4E27D0(unit, source, weapon *Object, damage, ty
 		// native event API, which explicitly supplies GeneratorDamage (23).
 		rt.Script((*ScriptCallback)(unsafe.Pointer(&update.ScriptDamageFlags)), source, unit, NoxEventGeneratorDamage)
 	}
-	if uint32(unit.ObjFlags)&0x8020 != 0 {
+	if unit.ObjFlags&inactive != 0 {
 		return result
 	}
 	health := unit.HealthData
 	maximum, current := health.Max, health.Cur
-	if int32(current) <= monsterGeneratorNativeThreshold4E27D0(maximum, 0x3eaa7efa) {
-		if unit.XStatusFlags&0x100 != 0 {
-			rt.UnsetStatus(unit, 0x100)
+	if int32(current) <= monsterGeneratorNativeThreshold4E27D0(maximum, monsterGeneratorDamageThirdBits4E27D0) {
+		if unit.XStatusFlags&monsterGeneratorDamageStatusMid4E27D0 != 0 {
+			rt.UnsetStatus(unit, monsterGeneratorDamageStatusMid4E27D0)
 		}
-		if unit.XStatusFlags&0x200 == 0 {
-			rt.SetStatus(unit, 0x200)
+		if unit.XStatusFlags&monsterGeneratorDamageStatusLow4E27D0 == 0 {
+			rt.SetStatus(unit, monsterGeneratorDamageStatusLow4E27D0)
 		}
-	} else if int32(current) <= monsterGeneratorNativeThreshold4E27D0(unit.HealthData.Max, 0x3f2a7efa) && unit.XStatusFlags&0x100 == 0 {
-		rt.SetStatus(unit, 0x100)
+	} else if int32(current) <= monsterGeneratorNativeThreshold4E27D0(unit.HealthData.Max, monsterGeneratorDamageTwoThirdBits4E27D0) && unit.XStatusFlags&monsterGeneratorDamageStatusMid4E27D0 == 0 {
+		rt.SetStatus(unit, monsterGeneratorDamageStatusMid4E27D0)
 	}
 	return result
 }

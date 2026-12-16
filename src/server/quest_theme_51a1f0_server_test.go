@@ -58,9 +58,9 @@ func TestQuestTheme51A1F0NativeGroupLayoutAndBinary32Balance(t *testing.T) {
 				},
 				SetMinions: func(value int32) { minions = append(minions, value) },
 			})
-			// FLD-dword rounds 255.999999 to 256, then truncation keeps low
-			// byte zero. Native update/creature pointers survive callback changes.
-			if update.MaxActive != 0 || otherUpdate.MaxActive != 171 || unit.TypeInd != 0xABCD || calls != 2 || mapped != 1 ||
+			// The original binary32 store stays below 256. Truncation
+			// yields 255, and the hardcore doubling leaves byte 254.
+			if update.MaxActive != 254 || otherUpdate.MaxActive != 171 || unit.TypeInd != 0xABCD || calls != 2 || mapped != 1 ||
 				!reflect.DeepEqual(minions, []int32{0}) || update.SpawnTemplates[4*group+1] != neighbor ||
 				update.SpawnRate != [3]uint8{11, 22, 33} || update.ActiveCount != 44 || update.LastSpawnAttemptFrame != 0x12345678 {
 				t.Fatalf("native theme changed wrong fields: update=%+v other=%+v type=%x calls=%d/%d minions=%v", update, otherUpdate, unit.TypeInd, calls, mapped, minions)

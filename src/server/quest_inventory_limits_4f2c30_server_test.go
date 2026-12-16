@@ -31,34 +31,6 @@ func questInventoryServerAddItems4F2C30(owner *Object, typeInd uint16, count int
 	}
 }
 
-func TestQuestInventoryRoundFloat32ToInt32_4F2C30(t *testing.T) {
-	for _, test := range []struct {
-		name  string
-		value float32
-		want  int32
-	}{
-		{name: "zero", value: 0},
-		{name: "positive below half", value: 1.49, want: 1},
-		{name: "positive tie even", value: 2.5, want: 2},
-		{name: "positive tie odd", value: 3.5, want: 4},
-		{name: "negative tie even", value: -2.5, want: -2},
-		{name: "negative tie odd", value: -3.5, want: -4},
-		{name: "largest finite result", value: math.Float32frombits(0x4effffff), want: 2147483520},
-		{name: "positive boundary", value: math.Float32frombits(0x4f000000), want: math.MinInt32},
-		{name: "negative boundary", value: math.Float32frombits(0xcf000000), want: math.MinInt32},
-		{name: "negative out of range", value: math.Float32frombits(0xcf000001), want: math.MinInt32},
-		{name: "positive infinity", value: float32(math.Inf(1)), want: math.MinInt32},
-		{name: "negative infinity", value: float32(math.Inf(-1)), want: math.MinInt32},
-		{name: "nan", value: float32(math.NaN()), want: math.MinInt32},
-	} {
-		t.Run(test.name, func(t *testing.T) {
-			if got := questInventoryRoundFloat32ToInt32_4F2C30(test.value); got != test.want {
-				t.Fatalf("round(%08x) = %d, want %d", math.Float32bits(test.value), got, test.want)
-			}
-		})
-	}
-}
-
 func TestQuestInventoryServerNilAndNonPlayerBypass4F2C30(t *testing.T) {
 	srv := new(Server)
 	questInventoryServerAddTypes4F2C30(srv)

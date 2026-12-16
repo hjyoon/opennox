@@ -58,7 +58,7 @@ func (f *questThemeTest51A1F0) hooks(t *testing.T) questThemeHooks51A1F0[int, in
 	return questThemeHooks51A1F0[int, int]{
 		questStage:       func() uint32 { f.record("stage"); return f.stage },
 		balanceFloat:     func(key string) float64 { f.record("balance:" + key); return f.values[key] },
-		floatToInt:       func(v float32) int32 { f.record("round"); return questInventoryRoundFloat32ToInt32_4F2C30(v) },
+		floatToInt:       func(v float32) int32 { f.record("round"); return netFXTruncateSignedDWORD419A70(v) },
 		hecubahType:      func() uint32 { f.record("hec-type"); return f.hec },
 		necroType:        func() uint32 { f.record("nec-type"); return f.nec },
 		storeHecubahType: func(id uint32) { f.record("store-hec"); f.hec = id },

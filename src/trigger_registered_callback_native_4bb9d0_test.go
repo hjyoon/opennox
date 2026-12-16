@@ -234,7 +234,8 @@ func testRegisteredTriggerChild4BB9D0(t *testing.T, name string) {
 		center = image.Pt(-263, -267)
 	case "high-word-origin":
 		if unsafe.Sizeof(uintptr(0)) == 8 {
-			wide := int(uint64(1) << 32)
+			highWord := uint64(1) << 32
+			wide := int(highWord)
 			vp.Screen = image.Rect(wide+7, wide+11, wide+71, wide+75)
 			vp.World = image.Rect(wide+100, wide+200, wide+164, wide+264)
 		}

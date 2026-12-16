@@ -9,14 +9,15 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
 var (
-	cachedPixieTypeID        int // GAME.EXE 0053D029 caches the type for the nearby Pixie query.
-	spellTimeout             uint32
-	resetCountdownPerPhoneme = false
+	nearbyPixieTypeIndex_833F08 uint32 // GAME.EXE 0053D029 caches the type for the nearby Pixie query.
+	spellTimeout                uint32
+	resetCountdownPerPhoneme    = false
 )
 
 func init() {
@@ -361,14 +362,13 @@ func updatePixie_53CD20(pixie *server.Object) {
 			update.Target = nil
 		}
 	}
-	owner := pixie.ObjOwner
 	if pixie.Flags().Has(object.FlagEnabled) {
 		currentFrame := s.Frame()
 		lastTargetSearchFrame := pixie.StateFrame // PE32 +0x88, read at GAME.EXE 0053CDB2.
 		if currentFrame-lastTargetSearchFrame > s.TickRate()/4 {
 			target := s.FindPixieTarget_533570(pixie)
 			update.Target = target
-			if target == owner {
+			if target == pixie.ObjOwner {
 				update.Target = nil
 			}
 			pixie.StateFrame = s.Frame()
@@ -376,47 +376,59 @@ func updatePixie_53CD20(pixie *server.Object) {
 	} else {
 		update.Target = nil
 	}
-	if owner != nil && owner.Class().HasAny(object.ClassPlayer) && owner.Flags().HasAny(object.FlagNoUpdate) {
+	if owner := pixie.ObjOwner; owner != nil && owner.Class().HasAny(object.ClassPlayer) && owner.Flags().HasAny(object.FlagNoUpdate) {
 		update.Target = nil
 	}
 	if target := update.Target; target != nil {
-		server.TurnPixieToward_53CF90(pixie, target.Pos().Sub(pixie.Pos()), 32)
+		steerPixieTowardPosition(pixie, target.Pos(), 32)
 	} else {
-		s.Map.EachMissileInCircle(pixie.WorldPosition, 200.0, func(neighbor *server.Object) bool {
-			if cachedPixieTypeID == 0 {
-				cachedPixieTypeID = noxServer.Types.PixieID()
+		s.Map.EachMissileInCirclePtr518170(&pixie.WorldPosition, 200.0, func(neighbor *server.Object) bool {
+			if nearbyPixieTypeIndex_833F08 == 0 {
+				nearbyPixieTypeIndex_833F08 = uint32(s.Types.IndByID("Pixie"))
 			}
-			if int(neighbor.TypeInd) != cachedPixieTypeID {
+			if uint32(neighbor.TypeInd) != nearbyPixieTypeIndex_833F08 {
 				return true
 			}
 			if neighbor != pixie && pixie.ObjOwner == neighbor.ObjOwner {
-				server.TurnPixieToward_53CF90(pixie, neighbor.Pos().Sub(pixie.Pos()), 16)
+				steerPixieTowardPosition(pixie, neighbor.Pos(), 16)
 			}
 			return true
 		})
-		if owner != nil {
-			pixiePosition, ownerPosition := pixie.Pos(), owner.Pos()
-			if s.MapTraceRayThroughNearbyWindows_5374B0(pixiePosition, ownerPosition) {
-				server.TurnPixieToward_53CF90(pixie, ownerPosition.Sub(pixiePosition), 25)
+		if owner := pixie.ObjOwner; owner != nil {
+			if s.MapTraceRayThroughNearbyWindows_5374B0(pixie.Pos(), owner.Pos()) {
+				steerPixieTowardPosition(pixie, pixie.ObjOwner.Pos(), 25)
 			}
-		} else {
-			pixiePosition, spawnPosition := pixie.Pos(), pixie.ReferencePos
-			if s.MapTraceRayThroughNearbyWindows_5374B0(pixiePosition, spawnPosition) {
-				server.TurnPixieToward_53CF90(pixie, spawnPosition.Sub(pixiePosition), 25)
-			}
+		} else if s.MapTraceRayThroughNearbyWindows_5374B0(pixie.Pos(), pixie.ReferencePos) {
+			steerPixieTowardPosition(pixie, pixie.ReferencePos, 25)
 		}
 	}
+	direction := pixie.NextFacingDirection.Vec()
+	speed := float64(pixie.MovementSpeed)
+	pixie.MovementForce.X = legacycrt.Float32TowardZero(float64(direction.X) * speed) // GAME.EXE 0053CF0B.
 	pixie.LinearDrag = 0.9
-	pixie.MovementForce = pixie.NextFacingDirection.Vec().Mul(pixie.MovementSpeed)
-	if (s.Frame()&8 == 0) && owner != nil {
+	pixie.MovementForce.Y = legacycrt.Float32TowardZero(float64(direction.Y) * speed) // GAME.EXE 0053CF21.
+	// GAME.EXE 0053CF24 skips the owner trace when this phase bit is clear.
+	if s.Frame()&8 == 0 {
+		return
+	}
+	if owner := pixie.ObjOwner; owner != nil {
 		if s.MapTraceVision(pixie, owner) {
 			update.LastOwnerVisibleFrame = s.Frame()
 		}
 		if s.Frame()-update.LastOwnerVisibleFrame > memmap.Uint32(0x5D4594, pixieReturnTimeoutFramesOffset_833F0C) {
-			gameServer.teleportPixieToOwner_4FD050(pixie, owner)
+			gameServer.teleportPixieToOwner_4FD050(pixie, pixie.ObjOwner)
 			update.LastOwnerVisibleFrame = s.Frame()
 		}
 	}
+}
+
+func steerPixieTowardPosition(pixie *server.Object, targetPosition types.Pointf, turnStep int) {
+	// GAME.EXE 0053CE1B and 0053CE28 store the coordinate deltas as DWORDs.
+	delta := types.Ptf(
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(targetPosition.X), -float64(pixie.WorldPosition.X))),
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(targetPosition.Y), -float64(pixie.WorldPosition.Y))),
+	)
+	server.TurnPixieToward_53CF90(pixie, delta, turnStep)
 }
 
 func (s *Server) teleportPixieToOwner_4FD050(pixie *server.Object, owner *server.Object) {
@@ -426,7 +438,7 @@ func (s *Server) teleportPixieToOwner_4FD050(pixie *server.Object, owner *server
 func (s *Server) teleportOwnedPixies_4FD090(owner *server.Object) {
 	s.Server.PixieTeleportAll4FD090(
 		owner,
-		func() uint32 { return uint32(cachedPixieTypeID) },
+		func() uint32 { return memmap.Uint32(0x5D4594, spellRuntimePixieTypeOffset_753920) },
 		s.teleportPixieToOwner_4FD050,
 	)
 }

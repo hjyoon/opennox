@@ -1,8 +1,6 @@
 package server
 
 import (
-	"math"
-
 	"github.com/opennox/libs/types"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
@@ -30,7 +28,8 @@ func (s *Server) FindPixieTarget_533570(pixie *Object) *Object {
 	if !noxflags.HasGame(noxflags.GameModeQuest) {
 		searchRadius = 250.0 // GAME.EXE 0053358A sets the standard radius.
 	}
-	return s.findVisibleEnemyInCircle_533460(pixie, searchRadius, math.MaxFloat32)
+	const initialDistanceScore = 10_000_000 // GAME.EXE 005335A6.
+	return s.findVisibleEnemyInCircle_533460(pixie, searchRadius, initialDistanceScore)
 }
 
 // Deprecated: Use FindPixieTarget_533570.
@@ -40,16 +39,18 @@ func (s *Server) PixieFindTarget(pixie *Object) *Object {
 
 func TurnPixieToward_53CF90(pixie *Object, targetDelta types.Pointf, turnStep int) {
 	directionVector := pixie.NextFacingDirection.Vec()
-	direction := int(pixie.NextFacingDirection)
-	if directionVector.X*targetDelta.Y-directionVector.Y*targetDelta.X >= 0.0 {
-		direction += turnStep
-		for direction >= 256 {
-			direction -= 256
+	// GAME.EXE 0053CFAE compares the x87 cross product before a DWORD store.
+	cross := float64(directionVector.X)*float64(targetDelta.Y) - float64(directionVector.Y)*float64(targetDelta.X)
+	direction := int16(pixie.NextFacingDirection) // GAME.EXE 0053CFCF and 0053CFED store a signed WORD.
+	if cross >= 0 {
+		direction += int16(turnStep)
+		if direction >= 256 {
+			direction &= 0xff
 		}
 	} else {
-		direction -= turnStep
-		for direction < 0 {
-			direction += 256
+		direction -= int16(turnStep)
+		if direction < 0 {
+			direction &= 0xff
 		}
 	}
 	pixie.NextFacingDirection = Dir16(direction)

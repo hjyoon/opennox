@@ -10,8 +10,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const spellRuntimePixieTypeOffset_753920 = 0x753920 - 0x5D4594
+
 var spellRuntimeObjectTypeOffsets4FC9B0 = [...]uintptr{
-	1569676,
+	spellRuntimePixieTypeOffset_753920,
 	1569680,
 	1569684,
 	1569688,
@@ -80,9 +82,6 @@ func (s *Server) initializeSpellRuntime_4FC9B0() int32 {
 			return int32(s.Types.IndByID(name))
 		},
 		storeSpellObjectTypeID: func(index int, value uint32) {
-			if index == 0 {
-				cachedPixieTypeID = int(value)
-			}
 			*memmap.PtrUint32(0x5D4594, spellRuntimeObjectTypeOffsets4FC9B0[index]) = value
 		},
 	})

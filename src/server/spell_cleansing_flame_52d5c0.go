@@ -12,6 +12,8 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
+const cleansingFlameTypeTableOffset_833B64 = 0x833B64 - 0x5D4594 // Five red types followed by five blue types.
+
 type cleansingFlameCastDeps52D5C0 struct {
 	loadCache       func(int32) uint32
 	storeCache      func(int32, uint32)
@@ -34,7 +36,7 @@ type cleansingFlameCastDeps52D5C0 struct {
 }
 
 func cleansingFlameCacheOffset52D5C0(slot int32) uintptr {
-	return uintptr(uint32(2487760) + 4*uint32(slot))
+	return uintptr(cleansingFlameTypeTableOffset_833B64 + 4*uint32(slot))
 }
 
 // cleansingFlameCast52D5C0 restores GAME.EXE 0052D5C0..0052D89B. All

@@ -11,7 +11,7 @@ import (
 	"github.com/opennox/opennox/v1/common/ntype"
 )
 
-const fistCastCacheBase52D3C0 = uintptr(0x5D4594)
+const fistTypeTableOffset_833B4C = 0x833B4C - 0x5D4594 // Initialization marker followed by five projectile types.
 
 type fistCastDeps52D3C0 struct {
 	loadCache   func(int32) uint32
@@ -83,7 +83,7 @@ func fistCast52D3C0(id int32, owner, caster *Object, arg *SpellAcceptArg, level 
 func fistCastCacheOffset52D3C0(slot int32) uintptr {
 	// Preserve the original DWORD index arithmetic, including slot zero's
 	// initialized marker; do not clamp a level to another projectile type.
-	return uintptr(uint32(2487736) + 4*uint32(slot))
+	return uintptr(fistTypeTableOffset_833B4C + 4*uint32(slot))
 }
 
 type FistCastRuntime52D3C0 struct {
@@ -93,10 +93,10 @@ type FistCastRuntime52D3C0 struct {
 func (s *Server) CastFist52D3C0(id int32, _ *Object, owner, caster *Object, arg *SpellAcceptArg, level int32, runtime FistCastRuntime52D3C0) int32 {
 	return fistCast52D3C0(id, owner, caster, arg, level, fistCastDeps52D3C0{
 		loadCache: func(slot int32) uint32 {
-			return memmap.Uint32(fistCastCacheBase52D3C0, fistCastCacheOffset52D3C0(slot))
+			return memmap.Uint32(0x5D4594, fistCastCacheOffset52D3C0(slot))
 		},
 		storeCache: func(slot int32, value uint32) {
-			*memmap.PtrUint32(fistCastCacheBase52D3C0, fistCastCacheOffset52D3C0(slot)) = value
+			*memmap.PtrUint32(0x5D4594, fistCastCacheOffset52D3C0(slot)) = value
 		},
 		lookupType: func(name string) uint32 { return uint32(s.Types.IndByID(name)) },
 		priorityMsg: func(unit *Object, message string, arg byte) {

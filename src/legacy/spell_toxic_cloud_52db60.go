@@ -8,10 +8,12 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const toxicCloudTypeIndexOffset_833B94 = 0x833B94 - 0x5D4594
+
 func castToxicCloudNative52DB60(id spell.ID, second, owner, caster *server.Object, arg *server.SpellAcceptArg, level int) int {
 	outer := GetServer()
 	return int(outer.S().CastToxicCloud52DB60(int32(id), second, owner, caster, arg, int32(level), server.ToxicCloudCastRuntime52DB60{
-		TypeCache: memmap.PtrUint32(0x5D4594, 2487808),
+		TypeCache: memmap.PtrUint32(0x5D4594, toxicCloudTypeIndexOffset_833B94),
 		CreateAt: func(cloud, owner *server.Object, position types.Pointf) {
 			outer.CreateObjectAt(cloud, owner, position)
 		},

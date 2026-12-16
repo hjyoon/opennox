@@ -8,10 +8,7 @@ import (
 	"github.com/opennox/opennox/v1/common/sound"
 )
 
-const (
-	fumbleCastCacheBase52C060   = uintptr(0x5D4594)
-	fumbleCastCacheOffset52C060 = uintptr(2487728)
-)
+const fumbleGameBallTypeIndexOffset_833B44 = 0x833B44 - 0x5D4594
 
 type fumbleCastDeps52C060 struct {
 	forceDrop      func(*Object, *Object) int32
@@ -86,11 +83,11 @@ func (s *Server) CastFumble52C060(id int32, _ *Object, _ *Object, caster *Object
 		forceDrop: runtime.ForceDrop,
 		dropAll:   runtime.DropAll,
 		loadTypeCache: func() uint32 {
-			return memmap.Uint32(fumbleCastCacheBase52C060, fumbleCastCacheOffset52C060)
+			return memmap.Uint32(0x5D4594, fumbleGameBallTypeIndexOffset_833B44)
 		},
 		lookupType: func(name string) uint32 { return uint32(s.Types.IndByID(name)) },
 		storeTypeCache: func(value uint32) {
-			*memmap.PtrUint32(fumbleCastCacheBase52C060, fumbleCastCacheOffset52C060) = value
+			*memmap.PtrUint32(0x5D4594, fumbleGameBallTypeIndexOffset_833B44) = value
 		},
 		applyForce: runtime.ApplyForce,
 		clearOwner: s.ObjClearOwner,

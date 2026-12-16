@@ -368,9 +368,10 @@ func TestFumbleCastServiceFaultPrefixes52C060(t *testing.T) {
 func TestFumbleCastServerNativeCacheOwnerAndEffectAudio52C060(t *testing.T) {
 	// Standalone server tests do not load the legacy C data blobs. Extend only
 	// the test view when another standalone fixture registered a smaller blob.
-	need := int(fumbleCastCacheOffset52C060) + 4
-	if blob := memmap.BlobByAddr(fumbleCastCacheBase52C060); blob == nil {
-		memmap.RegisterBlobData(fumbleCastCacheBase52C060, "fumble_cast_test", make([]byte, need))
+	const blobBase, cacheOffset = 0x5D4594, 2487728
+	need := cacheOffset + 4
+	if blob := memmap.BlobByAddr(blobBase); blob == nil {
+		memmap.RegisterBlobData(blobBase, "fumble_cast_test", make([]byte, need))
 	} else if len(blob.Data) < need {
 		previous := *blob
 		data := make([]byte, need)
@@ -378,7 +379,7 @@ func TestFumbleCastServerNativeCacheOwnerAndEffectAudio52C060(t *testing.T) {
 		blob.Data, blob.Size = data, uintptr(len(data))
 		t.Cleanup(func() { *blob = previous })
 	}
-	cache := memmap.PtrUint32(fumbleCastCacheBase52C060, fumbleCastCacheOffset52C060)
+	cache := memmap.PtrUint32(blobBase, cacheOffset)
 	previous := *cache
 	t.Cleanup(func() { *cache = previous })
 	*cache = 0

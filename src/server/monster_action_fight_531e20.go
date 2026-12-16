@@ -67,7 +67,7 @@ func (s *Server) MonsterActionFightEnd531E90(unit *Object) uint32 {
 type monsterActionFightHooks531EC0 struct {
 	frame          func() uint32
 	tickRate       func() uint32
-	findDeadTarget func(types.Pointf, uint32) bool
+	findDeadTarget func(types.Pointf, *MonsterUpdateData) bool
 	buffSelf       func(*Object) bool
 	castOffensive  func(*Object, *Object) bool
 	castRelated    func(*Object, *Object) bool
@@ -244,7 +244,7 @@ func monsterActionFightResult531EC0(unit *Object, hooks monsterActionFightHooks5
 	if monsterFightHoldPosition534710(unit) {
 		return byte(hooks.pop()), true
 	}
-	if hooks.findDeadTarget != nil && hooks.findDeadTarget(head.ArgPos(0), update.PreviousEnemyNetCode) {
+	if hooks.findDeadTarget != nil && hooks.findDeadTarget(head.ArgPos(0), update) {
 		hooks.pop()
 		mark := update.PreviousEnemyNetCode
 		if update.HeardSourceNetCode == mark {
@@ -255,11 +255,7 @@ func monsterActionFightResult531EC0(unit *Object, hooks monsterActionFightHooks5
 
 	// The original keeps both deltas and squares in the x87 registers.
 	// Its FCOMP checks C0, so less and unordered both end the action.
-	remembered := head.ArgPos(0)
-	dx := monsterMoveToRunAddChop53_544434(float64(remembered.X), -float64(unit.WorldPosition.X))
-	dy := monsterMoveToRunAddChop53_544434(float64(remembered.Y), -float64(unit.WorldPosition.Y))
-	square := monsterMoveToRunAddChop53_544434(monsterMoveToRunSquareChop53_544434(dy), monsterMoveToRunSquareChop53_544434(dx))
-	if !(square >= 64) {
+	if !(pointDistanceSquared53(head.ArgPos(0), unit.WorldPosition) >= 64) {
 		return byte(hooks.pop()), true
 	}
 	hooks.push(ai.DEPENDENCY_NO_VISIBLE_ENEMY)
@@ -300,13 +296,14 @@ func (s *Server) monsterActionFight531EC0(unit *Object, runtime MonsterActionFig
 	return monsterActionFightResult531EC0(unit, monsterActionFightHooks531EC0{
 		frame:    s.Frame,
 		tickRate: s.TickRate,
-		findDeadTarget: func(pos types.Pointf, netCode uint32) bool {
+		findDeadTarget: func(pos types.Pointf, update *MonsterUpdateData) bool {
 			found := false
 			s.Map.EachObjInCircle(pos, 30, func(candidate *Object) bool {
-				if monsterFightDeadTargetMatch532040(candidate, candidate.NetCode, netCode) {
+				if MonsterFightDeadTarget532040(candidate, update) {
 					found = true
-					return false
 				}
+				// GAME.EXE 00517F90 continues marking visited objects after
+				// the corpse callback at 00532040 sets the result.
 				return true
 			})
 			return found

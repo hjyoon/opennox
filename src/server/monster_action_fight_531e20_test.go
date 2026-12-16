@@ -168,11 +168,47 @@ func TestMonsterActionFight531EC0TimeoutAndLostTarget(t *testing.T) {
 	events = nil
 	pushed = nil
 	hooks := fightHooks531EC0(120, &events, &pushed)
-	hooks.findDeadTarget = func(pos types.Pointf, netCode uint32) bool {
-		return pos == (types.Ptf(300, 400)) && netCode == 77
+	hooks.findDeadTarget = func(pos types.Pointf, context *MonsterUpdateData) bool {
+		return pos == (types.Ptf(300, 400)) && context == update && context.PreviousEnemyNetCode == 77
 	}
 	if !monsterActionFight531EC0(unit, hooks) || len(events) != 1 || events[0] != ai.ACTION_INVALID || update.HeardSoundID != 0 {
 		t.Fatalf("lost-target state = %v/%d", events, update.HeardSoundID)
+	}
+}
+
+func TestMonsterActionFight531EC0VisitsPastDeadTarget(t *testing.T) {
+	s := New(nil, nil, nil)
+	t.Cleanup(s.Close)
+	s.Map.Init()
+	t.Cleanup(s.Map.Free)
+	s.Map.rectQueryGenerations[0] = 13
+	s.SetFrame(120)
+	s.SetTickRate(30)
+
+	unit := fightMonsterTestObject531E20(t)
+	unit.serverHandle = s.handle
+	unit.WorldPosition = types.Ptf(100, 100)
+	update := unit.UpdateDataMonster()
+	update.PreviousEnemyNetCode, update.HeardSourceNetCode, update.HeardSoundID = 77, 77, 9
+	other := indexRectProbe_517C10(&s.Map, types.Ptf(318, 401), 4)
+	boundary := indexRectProbe_517C10(&s.Map, types.Ptf(330, 400), 4)
+	corpse := indexRectProbe_517C10(&s.Map, types.Ptf(300, 400), 4)
+	corpse.NetCode = 77
+	corpse.ObjFlags |= object.FlagDead
+
+	result := s.MonsterActionFightResult531EC0(unit, MonsterActionFightRuntime531EC0{
+		Distance: func(*Object, *Object) float64 {
+			t.Fatal("fight selected a live target")
+			return 0
+		},
+	})
+	if result != 77 || update.HeardSoundID != 0 || update.AIStackHead().Type() != ai.ACTION_IDLE {
+		t.Fatalf("fight after corpse = result:%d sound:%d action:%v", result, update.HeardSoundID, update.AIStackHead().Type())
+	}
+	for _, candidate := range []*Object{corpse, boundary, other} {
+		if want := [2]uint32{14, 0}; candidate.RectVisitGenerations != want {
+			t.Errorf("object at %v: visit generations = %v, want %v", candidate.Pos(), candidate.RectVisitGenerations, want)
+		}
 	}
 }
 
@@ -449,7 +485,7 @@ func TestMonsterActionFightStockRetainsDistanceWords(t *testing.T) {
 			var pushed []*AIStackItem
 			hooks := fightHooks531EC0(450, &events, &pushed)
 			if tc.queryResult != nil {
-				hooks.findDeadTarget = func(got types.Pointf, _ uint32) bool {
+				hooks.findDeadTarget = func(got types.Pointf, _ *MonsterUpdateData) bool {
 					if got != tc.remembered {
 						t.Fatalf("initial query position=%v, want %v", got, tc.remembered)
 					}

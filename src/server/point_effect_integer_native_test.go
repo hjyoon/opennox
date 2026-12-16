@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/hex"
 	"encoding/json"
+	"image"
 	"math"
 	"os"
 	"reflect"
@@ -121,5 +122,42 @@ func TestPointEffectOriginal5143F0Native(t *testing.T) {
 	}
 	if selected != 480 {
 		t.Fatalf("selected startup rows=%d", selected)
+	}
+}
+
+func TestPointAndRayEffectsUseOriginalFollowViewport(t *testing.T) {
+	list := netlist.New()
+	list.Init()
+	t.Cleanup(list.Free)
+	s := &Server{NetList: list}
+	s.Players.list = make([]Player, common.MaxPlayers)
+	const index = ntype.PlayerInd(13)
+	p := &s.Players.list[index]
+	p.Active, p.PlayerInd, p.StatusFlags = 1, byte(index), 1
+	p.ViewportHalfWidth, p.ViewportHalfHeight = 320, 240
+	p.CameraFollowTarget = &Object{WorldPosition: types.Ptf(650, math.Float32frombits(0x447fffff))}
+	update := &PlayerUpdateData{Player: p}
+	p.PlayerUnit = &Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)}
+
+	point := []byte{0xaa, 0xfe, 0x91, 0x01, 0x75}
+	bottom := math.Float32frombits(0x44a43fff)
+	s.QueuePointFXForVisiblePlayers_523030(types.Ptf(650, bottom), point)
+	if got := list.CopyPacketsA(index, netlist.Kind1); len(got) != 0 {
+		t.Fatalf("point on the lower edge was queued: %x", got)
+	}
+	s.QueuePointFXForVisiblePlayers_523030(types.Ptf(650, math.Nextafter32(bottom, 0)), point)
+	if got := list.CopyPacketsA(index, netlist.Kind1); !bytes.Equal(got, point) {
+		t.Fatalf("point immediately inside the lower edge = %x, want %x", got, point)
+	}
+
+	list.ResetByInd(index, netlist.Kind1)
+	ray := []byte{0xaa, 1, 2, 3, 4, 5, 6, 7, 8}
+	s.QueueRayFXForVisiblePlayers_523340(image.Pt(278, 1314), image.Pt(1022, 1314), ray)
+	if got := list.CopyPacketsA(index, netlist.Kind1); len(got) != 0 {
+		t.Fatalf("ray below the lower edge was queued: %x", got)
+	}
+	s.QueueRayFXForVisiblePlayers_523340(image.Pt(278, 1313), image.Pt(1022, 1313), ray)
+	if got := list.CopyPacketsA(index, netlist.Kind1); !bytes.Equal(got, ray) {
+		t.Fatalf("ray crossing the view = %x, want %x", got, ray)
 	}
 }

@@ -19,6 +19,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/internal/netlist"
 	"github.com/opennox/opennox/v1/internal/netstr"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
@@ -694,28 +695,38 @@ func (s *Server) SendQuestSilverKeySharing_4D7280(recipient int, enabled bool) i
 	return s.QueueSequencedImportantPacket_4E5390(recipient, buf[:3], nil, 1)
 }
 
+type effectViewport523030 struct {
+	left, top, right, bottom float64
+}
+
+func effectViewportForPlayer523030(unit *Object, player *Player) effectViewport523030 {
+	center := unit.WorldPosition
+	if player.StatusFlags&3 != 0 && player.CameraFollowTarget != nil {
+		center = player.CameraFollowTarget.WorldPosition
+	}
+	x, y := float64(center.X), float64(center.Y)
+	halfWidth, halfHeight := float64(player.ViewportHalfWidth), float64(player.ViewportHalfHeight)
+	const margin = 50 // GAME.EXE 00583A88.
+	left := legacycrt.Add53TowardZero(legacycrt.Add53TowardZero(x, -halfWidth), -margin)
+	top := legacycrt.Add53TowardZero(legacycrt.Add53TowardZero(y, -halfHeight), -margin)
+	// Both original filters retain the right boundary on the x87 stack.
+	right := legacycrt.Add53TowardZero(legacycrt.Add53TowardZero(x, halfWidth), margin)
+	bottom := legacycrt.Add53TowardZero(legacycrt.Add53TowardZero(y, halfHeight), margin)
+	return effectViewport523030{
+		left:   float64(legacycrt.Float32TowardZero(left)),
+		top:    float64(legacycrt.Float32TowardZero(top)),
+		right:  right,
+		bottom: float64(legacycrt.Float32TowardZero(bottom)),
+	}
+}
+
 func (s *Server) QueuePointFXForVisiblePlayers_523030(effectPosition types.Pointf, packet []byte) {
+	x, y := float64(effectPosition.X), float64(effectPosition.Y)
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.Players.NextUnit(unit) {
 		player := unit.UpdateDataPlayer().Player
-		var viewportCenter types.Pointf
-		if player.StatusFlags&0x3 != 0 && player.CameraFollowTarget != nil {
-			viewportCenter = player.CameraFollowTarget.WorldPosition
-		} else {
-			viewportCenter = unit.WorldPosition
-		}
-		// 00583A88 supplies the margin for point and ray effect visibility.
-		halfWidth := float64(player.ViewportHalfWidth)
-		viewLeft := float32(float64(viewportCenter.X) - halfWidth - 50.0)
-		viewRight := halfWidth + float64(viewportCenter.X) + 50.0
-		halfHeight := float64(player.ViewportHalfHeight)
-		if float64(effectPosition.X) > float64(viewLeft) && viewRight > float64(effectPosition.X) {
-			viewTop := float32(float64(viewportCenter.Y) - halfHeight - 50.0)
-			if float64(effectPosition.Y) > float64(viewTop) {
-				viewBottom := float32(halfHeight + float64(viewportCenter.Y) + 50.0)
-				if float64(effectPosition.Y) < float64(viewBottom) {
-					s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, packet)
-				}
-			}
+		view := effectViewportForPlayer523030(unit, player)
+		if x > view.left && x < view.right && y > view.top && y < view.bottom {
+			s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, packet)
 		}
 	}
 }
@@ -782,72 +793,32 @@ func (s *Server) SendRayFX_5232F0(opcode netmsg.Op, from, to image.Point) {
 	s.QueueRayFXForVisiblePlayers_523340(from, to, packet[:9])
 }
 
+func (view effectViewport523030) rayOutcode523340(x, y float64) uint8 {
+	var code uint8
+	if !(x >= view.left) {
+		code = 4
+	} else if x > view.right {
+		code = 8
+	}
+	if !(y >= view.top) {
+		code |= 1
+	} else if y > view.bottom {
+		code |= 2
+	}
+	return code
+}
+
 func (s *Server) QueueRayFXForVisiblePlayers_523340(from, to image.Point, packet []byte) {
-	var rayLeft, rayTop, rayRight, rayBottom int
-	if from.X >= to.X {
-		rayLeft = to.X
-		rayRight = from.X
-	} else {
-		rayLeft = from.X
-		rayRight = to.X
-	}
-	if from.Y >= to.Y {
-		rayTop = to.Y
-		rayBottom = from.Y
-	} else {
-		rayTop = from.Y
-		rayBottom = to.Y
-	}
+	fromX, fromY := float64(from.X), float64(from.Y)
+	toX, toY := float64(to.X), float64(to.Y)
+	rayLeft, rayRight := min(fromX, toX), max(fromX, toX)
+	rayTop, rayBottom := min(fromY, toY), max(fromY, toY)
 	for unit := s.Players.FirstUnit(); unit != nil; unit = s.Players.NextUnit(unit) {
 		player := unit.UpdateDataPlayer().Player
-		var viewportCenter types.Pointf
-		if player.StatusFlags&3 != 0 && player.CameraFollowTarget != nil {
-			viewportCenter = player.CameraFollowTarget.WorldPosition
-		} else {
-			viewportCenter = unit.WorldPosition
-		}
-		halfWidth := float64(player.ViewportHalfWidth)
-		fromOutcode := 0
-		viewLeft := float32(float64(viewportCenter.X) - halfWidth - 50.0)
-		viewRight := halfWidth + float64(viewportCenter.X) + 50.0
-		halfHeight := float64(player.ViewportHalfHeight)
-		viewTop := float32(float64(viewportCenter.Y) - halfHeight - 50.0)
-		viewBottom := float32(halfHeight + float64(viewportCenter.Y) + 50.0)
-		fromX := float64(from.X)
-		if fromX >= float64(viewLeft) {
-			if fromX > viewRight {
-				fromOutcode = 8
-			}
-		} else {
-			fromOutcode = 4
-		}
-		fromY := float64(from.Y)
-		if fromY >= float64(viewTop) {
-			if fromY > float64(viewBottom) {
-				fromOutcode |= 2
-			}
-		} else {
-			fromOutcode |= 1
-		}
-		toX := float64(to.X)
-		toOutcode := 0
-		if toX >= float64(viewLeft) {
-			if toX > viewRight {
-				toOutcode = 8
-			}
-		} else {
-			toOutcode = 4
-		}
-		toY := float64(to.Y)
-		if toY >= float64(viewTop) {
-			if toY > float64(viewBottom) {
-				toOutcode |= 2
-			}
-		} else {
-			toOutcode |= 1
-		}
-		if (int32(uint8(toOutcode))&int32(uint8(fromOutcode))) == 0 && float64(rayLeft) <= viewRight && float64(rayRight) >= float64(viewLeft) && float64(rayTop) <= float64(viewBottom) && float64(rayBottom) >= float64(viewTop) {
-			s.NetList.AddToMsgListCli(player.PlayerIndex(), 1, packet)
+		view := effectViewportForPlayer523030(unit, player)
+		if view.rayOutcode523340(fromX, fromY)&view.rayOutcode523340(toX, toY) == 0 &&
+			rayLeft <= view.right && rayRight >= view.left && rayTop <= view.bottom && rayBottom >= view.top {
+			s.NetList.AddToMsgListCli(player.PlayerIndex(), netlist.Kind1, packet)
 		}
 	}
 }

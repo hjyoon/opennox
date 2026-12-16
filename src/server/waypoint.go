@@ -2,7 +2,6 @@ package server
 
 import (
 	"encoding/json"
-	"image"
 	"strings"
 	"unsafe"
 
@@ -357,41 +356,6 @@ func (s *Server) StageWaypoint_579E90(waypoint *Waypoint) {
 	if noxflags.HasGame(noxflags.GameHost) {
 		s.Map.RegisterWaypointInMap_5179B0(waypoint)
 	}
-}
-
-func (s *Server) FindNearestVisibleWaypoint_518460(pos types.Pointf, linkMask byte, scanLinks bool) *Waypoint {
-	s.WPs.waypointSearchGeneration_81B1A4++
-	s.WPs.nearestWaypointDistance_81B184 = 1000.0
-	var found *Waypoint
-	for r := float32(0.0); r < 1000.0; {
-		x1 := RoundCoord(pos.X - r)
-		y1 := RoundCoord(pos.Y - r)
-		x2 := RoundCoord(pos.X + r)
-		y2 := RoundCoord(pos.Y + r)
-		s.WPs.nearestWaypoint_81B198 = nil
-		s.scanVisibleWaypoints_518550(image.Rect(x1, y1, x2, y2), pos, linkMask, scanLinks)
-		if s.WPs.nearestWaypoint_81B198 != nil {
-			found = s.WPs.nearestWaypoint_81B198
-			r = s.WPs.nearestWaypointDistance_81B184
-		} else {
-			if found != nil {
-				return found
-			}
-			r += 85.0
-		}
-	}
-	return found
-}
-
-func (s *Server) scanVisibleWaypoints_518550(rect image.Rectangle, pos types.Pointf, linkMask byte, scanLinks bool) {
-	s.Map.VisitWaypointsInSearchRect_518550(rect, linkMask, scanLinks, &s.WPs.waypointSearchGeneration_81B1A4, func(it *Waypoint) {
-		if dist := pos.Sub(it.Pos()).Len(); dist < float64(s.WPs.nearestWaypointDistance_81B184) {
-			if s.MapTraceRayAt(pos, it.Pos(), nil, nil, MapTraceIncludeDoors) {
-				s.WPs.nearestWaypoint_81B198 = it
-				s.WPs.nearestWaypointDistance_81B184 = float32(dist)
-			}
-		}
-	})
 }
 
 func (s *Server) SelectTeleportWaypoint_579F00(out *types.Pointf, unit *Object) int {

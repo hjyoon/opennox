@@ -406,26 +406,29 @@ func (s *serverMap) VisitWaypointsInSearchRect_518550(rect image.Rectangle, link
 	for y := rect.Min.Y; y <= rect.Max.Y; y++ {
 		for x := rect.Min.X; x <= rect.Max.X; x++ {
 			p := &s.bucketByPos[x][y]
-			if p.WaypointSearchGeneration != *generation {
-				for it := p.Waypoints; it != nil; it = it.BucketNext {
-					if it.IsEnabled() && it.HasAnyLinkFlag_579EE0(linkMask) {
-						eligibleLinks := 0
-						if scanLinks {
-							for i := 0; i < int(it.LinkCount); i++ {
-								pt := &it.Links[i]
-								wp2 := pt.Waypoint
-								if wp2.IsEnabled() && wp2.HasAnyLinkFlag_579EE0(linkMask) {
-									eligibleLinks++
-								}
-							}
-						}
-						if eligibleLinks != 0 {
-							visit(it)
+			if p.WaypointSearchGeneration == *generation {
+				continue
+			}
+			for it := p.Waypoints; it != nil; it = it.BucketNext {
+				if !it.IsEnabled() || !it.HasAnyLinkFlag_579EE0(linkMask) {
+					continue
+				}
+				// 00518626 goes directly to the candidate test when the
+				// caller requests the waypoint's own link mask only.
+				eligible := !scanLinks
+				if scanLinks {
+					for i := 0; i < int(it.LinkCount); i++ {
+						linked := it.Links[i].Waypoint
+						if linked.IsEnabled() && linked.HasAnyLinkFlag_579EE0(linkMask) {
+							eligible = true
 						}
 					}
 				}
-				s.bucketByPos[x][y].WaypointSearchGeneration = *generation
+				if eligible {
+					visit(it)
+				}
 			}
+			s.bucketByPos[x][y].WaypointSearchGeneration = *generation
 		}
 	}
 }

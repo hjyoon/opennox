@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 // MonsterDeadCallbackKind549D80 identifies the ten monster.bin DEAD_FUNCTION
@@ -218,8 +219,8 @@ func monsterDeadTroll54A270(unit *Object, runtime MonsterDeadCallbackRuntime549D
 	data := (*ToxicCloudUpdateData)(cloud.UpdateData)
 	runtime.CreateObjectAt(cloud, unit, unit.WorldPosition)
 	runtime.Audio(sound.SoundTrollFlatus, unit)
-	lifetime := float32(runtime.BalanceFloat("SmallToxicCloudLifetime"))
-	duration := poisonGasTrapRound4EB910(poisonGasTrapMultiply4EB910(lifetime, runtime.TickRate()))
+	lifetime := legacycrt.Float32TowardZero(runtime.BalanceFloat("SmallToxicCloudLifetime"))
+	duration := toxicCloudLifetime52DB60(lifetime, runtime.TickRate())
 	if data != nil {
 		data.Duration = duration
 	}

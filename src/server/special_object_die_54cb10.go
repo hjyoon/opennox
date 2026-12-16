@@ -10,6 +10,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 // PolypDeathRuntime54CB10 supplies the object lifecycle effects used by
@@ -31,9 +32,8 @@ func PolypDieNative54CB10(source *Object, runtime PolypDeathRuntime54CB10) {
 	if cloud != nil {
 		update := (*ToxicCloudUpdateData)(cloud.UpdateData)
 		runtime.CreateObjectAt(cloud, nil, source.WorldPosition)
-		lifetime := float32(runtime.BalanceFloat(poisonGasTrapLifetime4EB910))
-		duration := poisonGasTrapRound4EB910(poisonGasTrapMultiply4EB910(lifetime, runtime.TickRate()))
-		update.Duration = duration
+		lifetime := legacycrt.Float32TowardZero(runtime.BalanceFloat(poisonGasTrapLifetime4EB910))
+		update.Duration = toxicCloudLifetime52DB60(lifetime, runtime.TickRate())
 	}
 	runtime.Audio(sound.SoundPolypExplode, source)
 	runtime.DelayedDelete(source)

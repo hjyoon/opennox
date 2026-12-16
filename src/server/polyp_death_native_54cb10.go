@@ -4,6 +4,8 @@ import (
 	"math"
 
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 // Keep the original Y-before-X reads across the fault boundary. In
@@ -37,7 +39,7 @@ func (source *Object) PolypDeathNative54CB10(state *PolypDeathState54CB10, rt Po
 		if rt.RoundToNearest {
 			value = float32(lifetime * float64(int32(fps)))
 		} else {
-			value = experienceSpill32TowardZero(experienceMul53TowardZero(lifetime, float64(int32(fps))))
+			value = poisonGasTrapMultiply4EB910(legacycrt.Float32TowardZero(lifetime), fps)
 		}
 		duration := netFXTruncateSignedDWORD419A70(value)
 		if rt.RoundToNearest {

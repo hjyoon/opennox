@@ -310,14 +310,14 @@ func TestMonsterDeadCallbackTroll54A270Cloud(t *testing.T) {
 			if key != "SmallToxicCloudLifetime" {
 				t.Fatalf("balance key = %q", key)
 			}
-			return 1.25
+			return 1.7
 		},
 		TickRate: func() uint32 { return 30 },
 	}
 	if !MonsterDeadCallbackNative549D80(unit, MonsterDeadCallbackTroll54A270, runtime) {
 		t.Fatal("Troll callback was not handled")
 	}
-	if createdOwner != unit || createdPosition != unit.WorldPosition || gotAudio != sound.SoundTrollFlatus || data.Duration != 37 {
+	if createdOwner != unit || createdPosition != unit.WorldPosition || gotAudio != sound.SoundTrollFlatus || data.Duration != 50 {
 		t.Fatalf("cloud = owner:%p pos:%v audio:%d duration:%d", createdOwner, createdPosition, gotAudio, data.Duration)
 	}
 }

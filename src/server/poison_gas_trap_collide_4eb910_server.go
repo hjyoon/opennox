@@ -84,12 +84,10 @@ func poisonGasTrapCollideServerDeps4EB910(
 		createAt: func(obj, owner *Object, pos types.Pointf, _ uint32) {
 			runtime.CreateAt(obj, owner, pos)
 		},
-		loadLifetime: func(key string) float32 {
-			return float32(s.Balance.Float(key))
-		},
-		loadFPS:    s.TickRate,
-		multiply:   poisonGasTrapMultiply4EB910,
-		floatToInt: poisonGasTrapRound4EB910,
+		loadLifetime: s.Balance.Float32,
+		loadFPS:      s.TickRate,
+		multiply:     poisonGasTrapMultiply4EB910,
+		floatToInt:   poisonGasTrapRound4EB910,
 		audio: func(id uint32, obj *Object, kind int32, code uint32) {
 			s.Audio.EventObj(sound.ID(id), obj, int(kind), code)
 		},

@@ -1,8 +1,6 @@
 package server
 
 import (
-	"math"
-
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
 	"github.com/opennox/libs/types"
@@ -27,23 +25,10 @@ type toxicCloudCastDeps52DB60 struct {
 
 // toxicCloudLifetime52DB60 models 0052DC3F FIMUL, the single FSTPS spill,
 // and 00419A70 FISTP. 00419D40 loads a binary32 balance value; FPS is a
-// signed DWORD. Gameplay uses precision 53 and round-toward-zero. Recover
-// only the multiplication residual with FMA, without changing thread state.
+// signed DWORD. The spell, trap and monster death callbacks use the same
+// signed tick-rate multiplication and binary32 store.
 func toxicCloudLifetime52DB60(lifetime float32, fps uint32) int32 {
-	a, b := float64(lifetime), float64(int32(fps))
-	product := float64(a * b)
-	residual := math.FMA(a, b, -product)
-	if product > 0 && residual < 0 || product < 0 && residual > 0 {
-		product = math.Nextafter(product, 0)
-	}
-	value := float32(product)
-	if math.Abs(float64(value)) > math.Abs(product) {
-		value = math.Nextafter32(value, 0)
-	}
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32 // masked x87 invalid conversion's integer indefinite
-	}
-	return int32(value)
+	return poisonGasTrapRound4EB910(poisonGasTrapMultiply4EB910(lifetime, fps))
 }
 
 // toxicCloudCast52DB60 restores GAME.EXE 0052DB60..0052DC78. Owner,
@@ -91,7 +76,7 @@ func (s *Server) CastToxicCloud52DB60(id int32, _ *Object, owner, caster *Object
 		traceRay:   s.MapTraceRay,
 		newObject:  func(kind uint32) *Object { return s.NewObjectByTypeInd(int(int32(kind))) },
 		createAt:   runtime.CreateAt,
-		lifetime:   func(key string) float32 { return float32(s.Balance.Float(key)) },
+		lifetime:   s.Balance.Float32,
 		fps:        s.TickRate,
 		castSound:  func(id int32) sound.ID { return s.Spells.DefByInd(spell.ID(id)).GetCastSound() },
 		audio:      func(id sound.ID, cloud *Object, kind int, code uint32) { s.Audio.EventObj(id, cloud, kind, code) },

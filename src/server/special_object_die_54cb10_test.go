@@ -41,16 +41,16 @@ func TestPolypDieNative54CB10CachesCloudUpdateAndPreservesOrder(t *testing.T) {
 			if key != "ToxicCloudLifetime" {
 				t.Fatalf("balance key = %q", key)
 			}
-			return 2.5
+			return 1.7
 		},
 		TickRate: func() uint32 {
 			events = append(events, "fps")
-			return 3
+			return 30
 		},
 		Audio: func(id sound.ID, got *Object) {
 			events = append(events, "audio")
-			if id != sound.SoundPolypExplode || got != source || update.Duration != 7 {
-				t.Fatalf("audio/state = %d/%p/%d, want PolypExplode/%p/7", id, got, update.Duration, source)
+			if id != sound.SoundPolypExplode || got != source || update.Duration != 50 {
+				t.Fatalf("audio/state = %d/%p/%d, want PolypExplode/%p/50", id, got, update.Duration, source)
 			}
 		},
 		DelayedDelete: func(got *Object) {
@@ -65,8 +65,8 @@ func TestPolypDieNative54CB10CachesCloudUpdateAndPreservesOrder(t *testing.T) {
 	if !slices.Equal(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}
-	if update.Duration != 7 || replacement.Duration != 0 {
-		t.Fatalf("cached/replacement duration = %d/%d, want 7/0", update.Duration, replacement.Duration)
+	if update.Duration != 50 || replacement.Duration != 0 {
+		t.Fatalf("cached/replacement duration = %d/%d, want 50/0", update.Duration, replacement.Duration)
 	}
 }
 

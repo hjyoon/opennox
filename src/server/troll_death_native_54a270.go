@@ -1,8 +1,11 @@
 package server
 
 import (
-	"github.com/opennox/libs/types"
 	"math"
+
+	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 // TrollDeathNative54A270 preserves the unguarded original C contract. The
@@ -29,7 +32,7 @@ func (unit *Object) TrollDeathNative54A270(state *TrollDeathState54A270, rt Trol
 	if rt.RoundToNearest {
 		value = float32(lifetime * float64(int32(fps)))
 	} else {
-		value = experienceSpill32TowardZero(experienceMul53TowardZero(lifetime, float64(int32(fps))))
+		value = poisonGasTrapMultiply4EB910(legacycrt.Float32TowardZero(lifetime), fps)
 	}
 	duration := netFXTruncateSignedDWORD419A70(value)
 	if rt.RoundToNearest {

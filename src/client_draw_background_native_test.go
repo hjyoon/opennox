@@ -59,7 +59,7 @@ func TestWorldBackdropMatchesGAMEEXE_4759E5(t *testing.T) {
 			c := newWorldBackgroundTestClient(t)
 			data := c.r.Data()
 			insetClip := image.Rect(6, 5, 56, 41)
-			c.r.setRenderClipRect_49F6F0(insetClip.Min, insetClip.Size())
+			c.r.Data().SetRenderClipRect_49F6F0(insetClip.Min, insetClip.Size())
 			legacy.SetQuestStartOverlayActive_750424(tc.quest)
 			*pendingFlash = tc.flash
 
@@ -85,7 +85,7 @@ func TestWorldBackdropMatchesGAMEEXE_4759E5(t *testing.T) {
 func TestWorldFloorFallbackUsesBackground_475AC8(t *testing.T) {
 	c := newWorldBackgroundTestClient(t)
 	clip := image.Rect(6, 5, 56, 41)
-	c.r.setRenderClipRect_49F6F0(clip.Min, clip.Size())
+	c.r.Data().SetRenderClipRect_49F6F0(clip.Min, clip.Size())
 	c.drawWorldFloor_475AB3(nil, false)
 	for i, pixel := range c.r.PixBuffer().Pix {
 		if pixel != nox_color_green.Color16() {

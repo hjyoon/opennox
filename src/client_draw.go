@@ -749,7 +749,7 @@ func (c *Client) prepareWorldViewport_475810(vp *noxrender.Viewport) {
 	} else {
 		c.GUI.ViewportInset_973F40 = 0
 	}
-	r.setRenderClipRect_49F6F0(vp.Screen.Min, vp.Size)
+	r.Data().SetRenderClipRect_49F6F0(vp.Screen.Min, vp.Size)
 }
 
 const (

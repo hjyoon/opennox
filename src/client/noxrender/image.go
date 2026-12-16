@@ -155,13 +155,6 @@ func (r *NoxRender) prepareSpriteDrawBounds(encoded []byte, position image.Point
 	return origin, size, true
 }
 
-func spriteDrawRect(origin, size image.Point) image.Rectangle {
-	return image.Rectangle{
-		Min: origin,
-		Max: image.Pt(int(int32(origin.X)+int32(size.X)), int(int32(origin.Y)+int32(size.Y))),
-	}
-}
-
 // drawRawImage16_4C7860 copies uncompressed 16-bit sprite rows.
 // GAME.EXE PE32 file offset 0x0C7860.
 func (r *NoxRender) drawRawImage16_4C7860(img Image16, position image.Point) {
@@ -173,7 +166,7 @@ func (r *NoxRender) drawRawImage16_4C7860(img Image16, position image.Point) {
 	sourcePixels := encoded[imagePixelHeaderSize:]
 	width := spriteSize.X
 
-	visible := spriteDrawRect(origin, spriteSize)
+	visible := renderRectPE32(origin, spriteSize)
 	if r.p.Clip() {
 		visible = visible.Intersect(r.p.ImageClipBounds())
 		if visible.Empty() {
@@ -203,7 +196,7 @@ func (r *NoxRender) drawRunLengthImage16_4C79F0(ops *spriteRunDrawers, img Image
 	width, height := size.X, size.Y
 	encoded = encoded[imagePixelHeaderSize:]
 	if r.p.Clip() {
-		bounds := spriteDrawRect(pos, size)
+		bounds := renderRectPE32(pos, size)
 		visibleBounds := bounds.Intersect(r.p.ImageClipBounds())
 		if visibleBounds.Empty() {
 			return

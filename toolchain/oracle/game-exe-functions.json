@@ -8078,6 +8078,34 @@
       "purpose": "the exact nine NOP bytes after clip rectangle setup"
     },
     {
+      "name": "clipRenderHorizontally_49F780",
+      "address": "0x0049F780",
+      "size": 57,
+      "sha256": "61a90c73e3ae2e4bd1106adf584ff4f457411fc3f19db72611bc020da84da0e3",
+      "purpose": "Restricts the current image clip horizontally and forwards the requested position and signed DWORD extents to 0049F6F0. PE32 file offset 0x09F780."
+    },
+    {
+      "name": "clipRenderToBottom_49F7C0",
+      "address": "0x0049F7C0",
+      "size": 47,
+      "sha256": "39ca0f29809b0ecf166616465becc523b66ab7c3f5cf760e30527f4e9971d698",
+      "purpose": "Caps the image clip's bottom edge and forwards the current left, top, width and reduced height to 0049F6F0. PE32 file offset 0x09F7C0."
+    },
+    {
+      "name": "applyViewportRenderClip_437260",
+      "address": "0x00437260",
+      "size": 35,
+      "sha256": "3c4fdf64f9bead5dac15fc37c8a01e4b3c1f877decc957cc8dd1772e23a3dda3",
+      "purpose": "Applies the current viewport's screen origin and size through the common renderer clip setter. PE32 file offset 0x037260."
+    },
+    {
+      "name": "setFullRenderClip_437290",
+      "address": "0x00437290",
+      "size": 26,
+      "sha256": "eb60071da32c580734b9035c79d294844a5285214d621e30b7ad8a7031181829",
+      "purpose": "Requests a clip rectangle at (0, 0) with the current render surface's width and height. PE32 file offset 0x037290."
+    },
+    {
       "name": "saveRenderClipSnapshot_49F7F0",
       "address": "0x0049F7F0",
       "size": 109,

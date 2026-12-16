@@ -189,6 +189,28 @@ func (p *RenderData) SetRenderBounds(r image.Rectangle) {
 	p.renderBounds = r
 }
 
+// renderRectPE32 adds each origin and extent as a signed DWORD.
+func renderRectPE32(origin, size image.Point) image.Rectangle {
+	x, y := int32(origin.X), int32(origin.Y)
+	return image.Rectangle{
+		Min: image.Pt(int(x), int(y)),
+		Max: image.Pt(int(x+int32(size.X)), int(y+int32(size.Y))),
+	}
+}
+
+// SetRenderClipRect_49F6F0 intersects the requested rectangle with the render bounds.
+// GAME.EXE leaves all clip state intact on an empty intersection.
+func (p *RenderData) SetRenderClipRect_49F6F0(origin, size image.Point) bool {
+	bounds := renderRectPE32(origin, size).Intersect(p.renderBounds)
+	if bounds.Empty() {
+		return false
+	}
+	p.imageClipBounds = bounds
+	bounds.Max = bounds.Max.Sub(image.Pt(1, 1))
+	p.primitiveClipBounds = bounds
+	return true
+}
+
 func (p *RenderData) Reset() {
 	p.useAlpha = 0
 	p.multiplyColor = 0

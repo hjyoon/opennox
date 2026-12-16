@@ -116,7 +116,7 @@ func get_nox_client_texturedFloors_154956() bool {
 
 func applyViewportRenderClip_437260() {
 	vp := noxClient.Viewport()
-	noxClient.r.setRenderClipRect_49F6F0(vp.Screen.Min, vp.Size)
+	noxClient.r.Data().SetRenderClipRect_49F6F0(vp.Screen.Min, vp.Size)
 }
 
 func drawViewportChatBubbles_437180() {
@@ -294,29 +294,15 @@ func (r *NoxRender) SetColorMultAndIntensityRGB(cr, cg, cb byte) byte {
 }
 
 func (r *NoxRender) ClipToCroppedSpriteBottom_49F7C0() {
-	bottom := r.CroppedSpriteBottom_973F48()
-	clipBounds := r.Data().ImageClipBounds()
-	if bottom > clipBounds.Max.Y {
-		bottom = clipBounds.Max.Y
-	}
-	r.setRenderClipRect_49F6F0(clipBounds.Min, image.Pt(clipBounds.Dx(), bottom-clipBounds.Min.Y))
-}
-
-func (r *NoxRender) setRenderClipRect_49F6F0(origin, size image.Point) {
-	requested := image.Rectangle{Min: origin, Max: origin.Add(size)}
 	data := r.Data()
-	rect := requested.Intersect(data.RenderBounds())
-	if !rect.Empty() {
-		data.SetImageClipBounds(rect)
-		rect.Max.X--
-		rect.Max.Y--
-		data.SetPrimitiveClipBounds(rect)
-	}
+	clipBounds := data.ImageClipBounds()
+	bottom := min(r.CroppedSpriteBottom_973F48(), clipBounds.Max.Y)
+	data.SetRenderClipRect_49F6F0(clipBounds.Min, image.Pt(clipBounds.Dx(), bottom-clipBounds.Min.Y))
 }
 
 func (r *NoxRender) SetFullRenderClip_437290() {
 	size := r.PixBufferRect().Size()
-	r.setRenderClipRect_49F6F0(image.Pt(0, 0), size)
+	r.Data().SetRenderClipRect_49F6F0(image.Point{}, size)
 }
 
 type NoxRender struct {

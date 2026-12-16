@@ -102,7 +102,8 @@ func SwapRenderClipFlag_49F6D0(flag int) int {
 }
 
 func applyCurrentRenderClip_49F6F0(x, y, w, h int32) int32 {
-	return int32(bool2int(setRenderClipRect_49F6F0(currentRenderData_973FA8, x, y, w, h)))
+	origin, size := image.Pt(int(x), int(y)), image.Pt(int(w), int(h))
+	return int32(bool2int(currentRenderData_973FA8.SetRenderClipRect_49F6F0(origin, size)))
 }
 
 func clipRenderHorizontally_49F780(left, right int32) int32 {

@@ -43,6 +43,14 @@ func (rt *SpellChainLightningRuntime52F820) eachObjectInCircle(center *types.Poi
 	rt.ObjectsInCircle(*center, radius, visit)
 }
 
+func chainLightningLiveCaster(record *DurSpell, previous *Object) *Object {
+	if caster := record.Caster; caster != nil {
+		return caster
+	}
+	// Keep the last available caster if a service clears the reference.
+	return previous
+}
+
 // EachChainLightningObject52F8A0 uses the same spatial object index as the
 // legacy unitsGetInCircle callback, without passing object pointers through C.
 func (s *Server) EachChainLightningObject52F8A0(pos types.Pointf, radius float32, visit func(*Object) bool) {
@@ -165,9 +173,7 @@ func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLi
 			if cursor := update.CursorTarget; cursor != nil {
 				enemy := rt.IsEnemy(caster, cursor)
 				// 0052FA2F and 0052FA66 use the live caster for distance.
-				if liveCaster := record.Caster; liveCaster != nil {
-					caster = liveCaster
-				}
+				caster = chainLightningLiveCaster(record, caster)
 				// FCOMP at 0052FA39 accepts unordered comparisons.
 				if enemy && !(ObjectDistance4E6C00(caster, cursor) > float64(radius)) {
 					targets[0] = cursor
@@ -261,6 +267,7 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 		chainLightningTrapEffect530020(record, radius, rt)
 		return 1
 	}
+	caster = chainLightningLiveCaster(record, caster)
 	frame := rt.Frame()
 	if uint8(caster.ObjClass)&4 != 0 && UnitCurrentMana_4EEC80(caster) == 0 {
 		return 1
@@ -288,6 +295,7 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 		record.PreviousRayHead = nil
 		return 0
 	}
+	caster = chainLightningLiveCaster(record, caster) // GAME.EXE 0052FC0B.
 	rt.PrependRay(record, caster, targets[0])
 	if targetLimit > 1 && targets[1] != nil {
 		rt.PrependRay(record, targets[0], targets[1])
@@ -314,6 +322,7 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 		}
 	}
 	chainLightningSyncRays52F8A0(record, rt)
+	caster = chainLightningLiveCaster(record, caster) // GAME.EXE 0052FD90.
 	if uint8(caster.ObjClass)&4 != 0 {
 		if wand := rt.LoadWeapon(record); wand != nil {
 			data := wand.UseData.AsWand()
@@ -331,16 +340,18 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 			}
 		} else {
 			rt.SetPlayerState(caster, PlayerStateChannelSpell)
+			caster = chainLightningLiveCaster(record, caster)
 			rt.ManaSub(caster, 1)
-			if UnitCurrentMana_4EEC80(caster) == 0 {
+			if UnitCurrentMana_4EEC80(chainLightningLiveCaster(record, caster)) == 0 {
 				return 1
 			}
 		}
 	}
-	if period := rt.TickRate() / 3; period != 0 && frame%period == 0 {
-		rt.Audio(78, caster)
+	if period := rt.TickRate() / 3; period != 0 && rt.Frame()%period == 0 {
+		rt.Audio(78, chainLightningLiveCaster(record, caster))
 		rt.Audio(78, targets[0])
 	}
-	record.ExpirationFrame = frame + uint32(spellDurationRoundNearestEven(rt.Balance("LightningSearchTime")))
+	searchTime := netFXTruncateSignedDWORD419A70(rt.Balance("LightningSearchTime"))
+	record.ExpirationFrame = rt.Frame() + uint32(searchTime)
 	return 0
 }

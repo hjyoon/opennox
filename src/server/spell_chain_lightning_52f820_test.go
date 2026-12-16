@@ -500,3 +500,41 @@ func TestChainLightningChannel52FCC0UsesPE32DamageAndCarry(t *testing.T) {
 		})
 	}
 }
+
+func TestChainLightningUpdateUsesLiveCasterAndSearchDeadline(t *testing.T) {
+	w := newChainLightningTestWorld52F820()
+	w.frame = 1001
+	caster := w.object("caster", object.ClassMonster, 0, 0)
+	target := w.object("target", object.ClassMonster, 20, 0)
+	raySource := &Object{ObjClass: object.ClassMonster}
+	audioSource := &Object{ObjClass: object.ClassMonster}
+	w.names[raySource], w.names[audioSource] = "ray source", "audio source"
+	record := &DurSpell{Caster: caster, Spell: 43, Level: 1, StartFrame: w.frame}
+	rt := w.runtime()
+	w.balances["LightningDamage"] = 1.75
+	w.balances["LightningSearchTime"] = 1.75
+	rt.CanInteract = func(_, _ *Object) bool {
+		record.Caster = raySource
+		return true
+	}
+	rt.Damage = func(victim, source *Object, amount int32) {
+		if victim != target || source != raySource || amount != 1 {
+			t.Errorf("damage = %p/%p/%d, want %p/%p/1", victim, source, amount, target, raySource)
+		}
+		record.Caster = audioSource
+		w.frame = 1010
+	}
+	rt.Balance = func(key string) float32 {
+		if key == "LightningSearchTime" {
+			w.frame = 2000
+		}
+		return w.balances[key]
+	}
+	if result := SpellChainLightningUpdate52F8A0(record, rt); result != 0 {
+		t.Fatalf("update = %d", result)
+	}
+	want := []string{"ray:ray source>target", "start:ray source>target", "audio:78:audio source", "audio:78:target"}
+	if !reflect.DeepEqual(w.events, want) || record.ExpirationFrame != 2001 {
+		t.Fatalf("services = %v, expiration = %d, want %v and 2001", w.events, record.ExpirationFrame, want)
+	}
+}

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"math"
 	"testing"
 	"unsafe"
 
@@ -76,6 +77,28 @@ func TestMonsterActionMoveTo5443F0ArrivalFacesAndPops(t *testing.T) {
 	monsterActionMoveTo5443F0(unit, hooks)
 	if len(events) != 1 || events[0] != ai.ACTION_INVALID || unit.NextFacingDirection != DirFromVec(types.Ptf(200, 200)) {
 		t.Fatalf("arrival = events %v direction %d", events, unit.NextFacingDirection)
+	}
+}
+
+func TestMonsterActionMoveTo5443F0ArrivalDirectionUsesOriginalCoordinateSpills(t *testing.T) {
+	unit := moveToMonsterTestObject5443F0(t)
+	unit.WorldPosition = types.Ptf(math.Float32frombits(0x3e06dc5d), math.Float32frombits(0x3edff434))
+	destination := types.Ptf(math.Float32frombits(0x401eb9f5), math.Float32frombits(0x40279d14))
+	unit.UpdateDataMonster().AIStackHead().SetArgs(destination, uint32(0))
+	var events []ai.ActionType
+	hooks := moveToHooks5443F0(t, &events)
+	hooks.moveTowardTarget = func(unit *Object, target types.Pointf) bool {
+		return moveMonsterTowardTarget_50D5A0(unit, target, monsterMovementHooks50D5A0{
+			frame: hooks.frame,
+			trace: func(types.Pointf, types.Pointf, MapTraceFlags) bool {
+				t.Fatal("this movement is within the original arrival distance")
+				return false
+			},
+		})
+	}
+	monsterActionMoveTo5443F0(unit, hooks)
+	if len(events) != 1 || events[0] != ai.ACTION_INVALID || unit.NextFacingDirection != 30 {
+		t.Fatalf("arrival = events %v direction %d, want one pop and original direction 30", events, unit.NextFacingDirection)
 	}
 }
 

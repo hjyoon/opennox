@@ -8,6 +8,7 @@ import (
 	"github.com/opennox/libs/object"
 
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const monsterEscortNameSize546600 = 19 * 4
@@ -157,10 +158,11 @@ func monsterActionEscort546430(unit *Object, hooks monsterActionEscortHooks54643
 	if target == nil {
 		return true
 	}
-	dx := float64(unit.WorldPosition.X) - float64(target.WorldPosition.X)
-	dy := float64(unit.WorldPosition.Y) - float64(target.WorldPosition.Y)
-	radius := float64(update.FollowRange) + 30.0
-	if radius*radius >= dx*dx+dy*dy {
+	const escortFollowSlack_583C08 = 30
+	radius := legacycrt.Add53TowardZero(float64(update.FollowRange), escortFollowSlack_583C08)
+	radiusSquared := legacycrt.Mul53TowardZero(radius, radius)
+	// 00546533 compares the x87 radius square against the retained distance square.
+	if radiusSquared >= pointDistanceSquared53(unit.WorldPosition, target.WorldPosition) {
 		if !hooks.canAttackAtWill() || hooks.interestingSound() == 0 {
 			if !hooks.hasAntiMagic() {
 				hooks.healSomeone()

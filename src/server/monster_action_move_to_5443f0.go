@@ -62,7 +62,8 @@ func monsterActionMoveToForAction5443F0(unit *Object, action ai.ActionType, hook
 			waypointSearchFailed = hooks.consumeWaypointSearchFailure()
 		}
 		if result == DetailedPathComplete && !waypointSearchFailed && head.ArgObj(2) == nil {
-			unit.NextFacingDirection = DirFromVec(head.ArgPos(0).Sub(unit.WorldPosition))
+			destination := head.ArgPos(0)
+			MonsterCastDirection533CC0(unit, &destination)
 			hooks.pop()
 		}
 		if retry {

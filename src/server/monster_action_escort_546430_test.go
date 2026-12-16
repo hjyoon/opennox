@@ -258,6 +258,23 @@ func TestMonsterActionEscort546430NearBranches(t *testing.T) {
 		}
 	})
 
+	t.Run("retains-original-rounded-distance", func(t *testing.T) {
+		target := monsterEscortTestTarget546430(t, 190, math.Float32frombits(0x3f800003))
+		unit := monsterEscortTestUnit546430(t, target)
+		unit.WorldPosition = types.Ptf(150, 1)
+		hooks := monsterEscortNoopHooks546430()
+		healed := false
+		hooks.hasAntiMagic = func() bool { return false }
+		hooks.healSomeone = func() int { healed = true; return 0 }
+		hooks.push = func(action ai.ActionType) *AIStackItem {
+			t.Fatalf("GAME.EXE stays within escort range, pushed %v", action)
+			return nil
+		}
+		if !monsterActionEscort546430(unit, hooks) || !healed {
+			t.Fatal("escort did not take the original near branch")
+		}
+	})
+
 	t.Run("aggressive-sound-short-circuits-heal", func(t *testing.T) {
 		unit := monsterEscortTestUnit546430(t, monsterEscortTestTarget546430(t, 40, 0))
 		hooks := monsterEscortNoopHooks546430()

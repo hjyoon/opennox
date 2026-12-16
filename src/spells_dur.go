@@ -367,11 +367,9 @@ func (sp *spellsDuration) manaBombRuntime530F90() server.SpellManaBombRuntime530
 		},
 		Frame:    sp.s.Frame,
 		TickRate: world.TickRate,
-		Balance: func(key string) float32 {
-			return float32(sp.s.Balance.Float(key))
-		},
+		Balance:  sp.s.Balance.Float32,
 		BalanceLevel: func(key string, level uint32) float32 {
-			return float32(sp.s.Balance.FloatInd(key, int(int32(level))))
+			return sp.s.Balance.Float32Ind(key, int(int32(level)))
 		},
 		CreateAt: func(charge, owner *server.Object, point types.Pointf) {
 			sp.s.CreateObjectAt(charge, owner, point)
@@ -414,11 +412,9 @@ func (sp *spellsDuration) manaBombRuntime530F90() server.SpellManaBombRuntime530
 func (sp *spellsDuration) chainLightningRuntime52F820() server.SpellChainLightningRuntime52F820 {
 	world := sp.s.S()
 	return server.SpellChainLightningRuntime52F820{
-		Frame:    sp.s.Frame,
-		TickRate: world.TickRate,
-		Balance: func(key string) float32 {
-			return float32(sp.s.Balance.Float(key))
-		},
+		Frame:              sp.s.Frame,
+		TickRate:           world.TickRate,
+		Balance:            sp.s.Balance.Float32,
 		TargetLimit:        chainLightningTargetLimit_5C691C,
 		ObjectsInCirclePtr: world.Map.EachObjInCirclePtr517F90,
 		CanInteract: func(source, target *server.Object) bool {
@@ -474,17 +470,11 @@ func (sp *spellsDuration) chainLightningRuntime52F820() server.SpellChainLightni
 func (sp *spellsDuration) energyBoltRuntime52E820() server.SpellEnergyBoltRuntime52E820 {
 	world := sp.s.S()
 	return server.SpellEnergyBoltRuntime52E820{
-		Frame:     sp.s.Frame,
-		TickRate:  world.TickRate,
-		Balance64: sp.s.Balance.Float,
-		Balance: func(key string) float32 {
-			return float32(sp.s.Balance.Float(key))
-		},
+		Frame:    sp.s.Frame,
+		TickRate: world.TickRate,
+		Balance:  sp.s.Balance.Float32,
 		BalanceLevel: func(key string, level uint32) float32 {
-			return float32(sp.s.Balance.FloatInd(key, int(int32(level))))
-		},
-		BalanceLevel64: func(key string, level uint32) float64 {
-			return sp.s.Balance.FloatInd(key, int(int32(level)))
+			return sp.s.Balance.Float32Ind(key, int(int32(level)))
 		},
 		RoundTowardZero: true,
 		Selection:       &sp.energyBoltSelection,
@@ -540,17 +530,11 @@ func (sp *spellsDuration) energyBoltRuntime52E820() server.SpellEnergyBoltRuntim
 func (sp *spellsDuration) drainManaRuntime52E210() server.SpellDrainManaRuntime52E210 {
 	world := sp.s.S()
 	return server.SpellDrainManaRuntime52E210{
-		Frame:     sp.s.Frame,
-		TickRate:  world.TickRate,
-		Balance64: sp.s.Balance.Float,
-		Balance: func(key string) float32 {
-			return float32(sp.s.Balance.Float(key))
-		},
+		Frame:    sp.s.Frame,
+		TickRate: world.TickRate,
+		Balance:  sp.s.Balance.Float32,
 		BalanceLevel: func(key string, level uint32) float32 {
-			return float32(sp.s.Balance.FloatInd(key, int(int32(level))))
-		},
-		BalanceLevel64: func(key string, level uint32) float64 {
-			return sp.s.Balance.FloatInd(key, int(int32(level)))
+			return sp.s.Balance.Float32Ind(key, int(int32(level)))
 		},
 		Selection:       &sp.drainManaSelection,
 		RoundTowardZero: true,

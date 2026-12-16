@@ -18,7 +18,7 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-func newSpellTimingTestServer(t *testing.T, gamedata string) *Server {
+func newSpellBalanceTestServer(t *testing.T, gamedata string) *Server {
 	t.Helper()
 	s := NewServer(nil, nil, strman.New())
 	t.Cleanup(s.Close)
@@ -39,7 +39,7 @@ func newSpellTimingTestServer(t *testing.T, gamedata string) *Server {
 }
 
 func TestHarpoonUpdateOriginalDistanceAndTimer54F380(t *testing.T) {
-	s := newSpellTimingTestServer(t, `MaxHarpoonDistance: 89.99999999
+	s := newSpellBalanceTestServer(t, `MaxHarpoonDistance: 89.99999999
 MinHarpoonDistance: 0.99999999
 MaxHarpoonFlightDistance: 90
 MaxHarpoonExistence: 16777216
@@ -110,7 +110,7 @@ MaxHarpoonExistence: 16777216
 }
 
 func TestPixieReturnTimeoutTruncatesSecondsBeforeTicks53CD20(t *testing.T) {
-	s := newSpellTimingTestServer(t, "PixieReturnTimeout: 2.5\n")
+	s := newSpellBalanceTestServer(t, "PixieReturnTimeout: 2.5\n")
 	if !s.Objs.InitHigh(4) {
 		t.Fatal("Pixie object pool")
 	}
@@ -129,7 +129,7 @@ func TestPixieReturnTimeoutTruncatesSecondsBeforeTicks53CD20(t *testing.T) {
 }
 
 func TestPlasmaSearchTimeoutUsesStoredBalance4FD785(t *testing.T) {
-	s := newSpellTimingTestServer(t, "PlasmaSearchTime: 16777219\n")
+	s := newSpellBalanceTestServer(t, "PlasmaSearchTime: 16777219\n")
 	s.spells.duration.Init(s)
 	if !s.Spells.Dur.Init() {
 		t.Fatal("Plasma duration pool")

@@ -71,3 +71,8 @@ func (s *serverBalance) FloatInd(key string, i int) float64 {
 	}
 	return arr[i]
 }
+
+// Float32Ind returns a stored binary32 element as read by GAME.EXE 00419D70.
+func (s *serverBalance) Float32Ind(key string, i int) float32 {
+	return legacycrt.Float32TowardZero(s.FloatInd(key, i))
+}

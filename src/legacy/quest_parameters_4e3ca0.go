@@ -69,10 +69,10 @@ func questDifficultyNative4E3D50() int32 {
 }
 
 func setQuestScale(offset uintptr, value float32, key string) {
-	cap := GetServer().S().Balance.Float(key)
+	cap := GetServer().S().Balance.Float32(key)
 	// FCOMP stores the input bits for less, equal and unordered operands.
-	if float64(value) > cap {
-		value = questParameterStore(cap)
+	if value > cap {
+		value = cap
 	}
 	*memmap.PtrFloat32(questParametersBase, offset) = value
 }

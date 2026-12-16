@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/opennox/libs/platform"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
@@ -395,7 +394,6 @@ func runArgs(args []string, loopFunc func() error) (gerr error) {
 	}
 	legacy.Nox_xxx_initSinCosTables_414C90()
 	legacy.LoadMapCycle_4D0A30()
-	platform.RandSeedTime()
 	legacy.BuildQuestMapHistory_4D0E00()
 	noxServer.NetList.Init()
 	noxServer.NetXfer.Reset(common.MaxPlayers)

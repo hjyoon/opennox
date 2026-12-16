@@ -28,7 +28,8 @@ func (*hardware) Sleep(dt time.Duration) {
 }
 
 func (*hardware) TimeSeed() int64 {
-	return time.Now().UnixNano()
+	// GAME.EXE 00415F70 seeds both game RNG cursors with time(NULL).
+	return time.Now().Unix()
 }
 
 func (p *hardware) RandInt() int {
@@ -40,5 +41,5 @@ func (p *hardware) RandSeed(seed int64) {
 }
 
 func (p *hardware) RandSeedTime() {
-	p.RandSeed(p.TimeSeed())
+	p.RandSeed(time.Now().UnixNano())
 }

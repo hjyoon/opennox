@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io"
 	"strings"
+	"time"
 
 	"github.com/opennox/libs/datapath"
 	"github.com/opennox/libs/ifs"
@@ -156,6 +157,8 @@ func mapCycleIndex_4D0DE0(gameFlags int32) int32 {
 }
 
 func buildQuestMapPool_4D0E00() int32 {
+	// GAME.EXE 004D0E07/004D0E0D calls srand(time(NULL)) before reading the catalog.
+	legacyCRTSeedRand(uint32(time.Now().Unix()))
 	count, _ := questMapHistoryWords_4D0F60()
 	*count = 0
 	suffix := memmap.Slice(0x587000, questMapExtensionOffset_5B5E00)[:5]

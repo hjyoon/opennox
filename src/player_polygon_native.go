@@ -129,8 +129,7 @@ func (s *Server) questCheckSecretAreaNative421C70(unit *server.Object) {
 		return
 	}
 
-	id := polygonIDNative421C70(polygon)
-	if current == id {
+	if current == polygonIDNative421C70(polygon) {
 		return
 	}
 	if current != playerPolygonUninitialized421C70 {
@@ -158,7 +157,8 @@ func (s *Server) questCheckSecretAreaNative421C70(unit *server.Object) {
 		polygon.Words[legacy.MapPolygonVisitedPlayersWord] |= playerBit
 		s.polygonScriptCallbackNative421C70(polygon, legacy.MapPolygonEnterHandlerWord, unit, server.NoxEventPolygonPlayerEnter)
 	}
-	player.SetCurrentPolygonID(id)
+	// 00421E65 rereads the selected polygon after its enter handler returns.
+	player.SetCurrentPolygonID(polygonIDNative421C70(polygon))
 	player.SetAudioZone(polygonAudioZoneNative501C00(polygon))
 }
 

@@ -17,7 +17,7 @@ screen-references:
       original-english-font: false
     frames:
       "Quest sequence stage 5 score": a67106373d2f0469dd49da07c446b87781601ad2f29cbb0e0dc50dc750fd75d3
-      "Quest FlyingGolem real PIERCE health and damage display": dd7a1975d71217d8d4c360ac2a19c6b73d1e0ef60fdb6a8a696d40738c306694
+      "Quest FlyingGolem real PIERCE health and damage display": 061293ffb9a4be94d1b88d33bcc302fcacc09094cf3ea6953e6bf4da6e56adda
 
 steps:
   - action: slow

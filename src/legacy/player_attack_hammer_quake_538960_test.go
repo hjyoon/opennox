@@ -166,7 +166,7 @@ func TestPlayerAttackExport538960NPCWarHammerKeepsQuakePlayersNativeWidth(t *tes
 	runtime.KeepAlive(players)
 }
 
-func TestPlayerAttackExport538960WarHammerRoundsAllStrengthBytes(t *testing.T) {
+func TestPlayerAttackExport538960WarHammerTruncatesAllStrengthBytes(t *testing.T) {
 	if unsafe.Sizeof(uintptr(0)) != 8 {
 		t.Skip("native-width attack routing applies to 64-bit builds")
 	}
@@ -223,11 +223,9 @@ func TestPlayerAttackExport538960WarHammerRoundsAllStrengthBytes(t *testing.T) {
 		if got := playerAttackNativeEntry538960(unit); got != 1 {
 			t.Fatalf("strength %d attack = %d, want active middle frame", strength, got)
 		}
-		// Original 0053976E FMULS -> FSTPS -> 00419A70 FISTPL. The
-		// multiplication is spilled as binary32 before default ties-to-even;
-		// the expected value does not call any production conversion helper.
-		scaled := float32(strength) * float32(0.1)
-		want := []byte{0x97, byte(math.RoundToEven(float64(scaled)))}
+		// The original gameplay conversion yields strength / 10 throughout
+		// this unsigned byte range.
+		want := []byte{0x97, byte(strength / 10)}
 		got := srv.NetList.CopyPacketsA(ntype.PlayerInd(player.PlayerInd), netlist.Kind1)
 		if !bytes.Equal(got, want) {
 			t.Errorf("strength %d quake packet = % x, want % x", strength, got, want)

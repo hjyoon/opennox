@@ -30237,7 +30237,7 @@
       "address": "0x00538960",
       "size": 4642,
       "sha256": "e6b59f144679793825df391d65e710fd6cdb73703b80c2e8045179c6baa13766",
-      "purpose": "the complete original PE32 player-attack interval covering player and morphed-monster setup, animation frames, weapon modifiers, target tracing, damage, sounds, and completion state"
+      "purpose": "Complete PE32 player attack, including setup, animation, weapon modifiers, damage and sound. The WarHammer branch at 00539703 stores projected coordinates and damage in gameplay rounding mode before 00539767 computes the quake strength."
     },
     {
       "name": "nox_xxx_playerAttack_538960_padding",
@@ -36749,7 +36749,14 @@
       "address": "0x00583BB0",
       "size": 4,
       "sha256": "fb360f7241a770dc32cade9a1d1273c92b13bd4959b1c130931312b7fe95e63f",
-      "purpose": "binary32 0.1 added to the x87 projectile-to-target distance in 004E0A70, the Warrior Warcry proximity distance in 004FC4C0, and the Door-normal length in 0057B770; multiplied by Hammer strength and spilled as binary32 before rounding through 00419A70 in attack 00538960"
+      "purpose": "Binary32 0.1 used by projectile distance, Warcry and Door reflection. Hammer scales its strength by this value and truncates the spilled binary32 result with 00419A70 in the gameplay mode."
+    },
+    {
+      "name": "hammerImpactReach_583BB4",
+      "address": "0x00583BB4",
+      "size": 4,
+      "sha256": "9c8c066b02e439e79e2df3726823d47beacb5caeb2f22e976f957a6a30b33073",
+      "purpose": "Binary32 35 used at 00539709 and 0053971D to offset the WarHammer impact. PE32 file offset 0x183BB4."
     },
     {
       "name": "earthquake_camera_attenuation_and_radius",

@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"math"
 	"runtime"
 	"unsafe"
 
@@ -11,6 +10,7 @@ import (
 
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -168,18 +168,35 @@ func (a *playerMeleeAttack538960) hit(damageType uint8, allowOverlapTargets uint
 }
 
 func (a *playerMeleeAttack538960) hammer() {
-	direction := uintptr(194136 + 8*int(int16(a.unit.FacingDirection)))
-	damage := GetServer().S().CalcBoltDamage4EF1E0(a.strength, a.modifier)
+	const hammerDirectionsOffset_5B6658 = 0x5B6658 - 0x587000
+	direction := uintptr(hammerDirectionsOffset_5B6658 + 8*int(int16(a.unit.FacingDirection)))
 	cosine := memmap.Float32(0x587000, direction)
 	sine := memmap.Float32(0x587000, direction+4)
+	impact := hammerImpactPoint_539703(a.unit.WorldPosition, cosine, sine)
+	damage := GetServer().S().CalcBoltDamage4EF1E0(a.strength, a.modifier)
 	traceMeleeAttack538960(server.PlayerAttackData538330{
-		Damage: float32(damage), DamageType: 2, Radius: a.modifier.Range,
-		Owner: a.unit, Position: types.Ptf(a.unit.WorldPosition.X+float32(cosine*35), a.unit.WorldPosition.Y+float32(sine*35)),
+		Damage: legacycrt.Float32TowardZero(damage), DamageType: 2, Radius: a.modifier.Range,
+		Owner: a.unit, Position: impact,
 		AllowOverlapTargets: 1, Weapon: a.weapon, DirectionMask: 1,
 	})
-	magnitude := math.RoundToEven(float64(float32(a.strength) * 0.1))
-	GetServer().S().EarthquakeFromNative4D9110(&a.unit.WorldPosition, int32(magnitude))
+	GetServer().S().EarthquakeFromNative4D9110(&a.unit.WorldPosition, hammerQuakeMagnitude_539767(a.strength))
 	a.sound(882)
+}
+
+// hammerImpactPoint_539703 keeps the direction product and the world position
+// in x87 precision until the coordinate store. PE32 file offset 0x139703.
+func hammerImpactPoint_539703(origin types.Pointf, cosine, sine float32) types.Pointf {
+	const reach = 35 // GAME.EXE binary32 at 00583BB4.
+	x := legacycrt.Add53TowardZero(float64(cosine)*reach, float64(origin.X))
+	y := legacycrt.Add53TowardZero(float64(sine)*reach, float64(origin.Y))
+	return types.Ptf(legacycrt.Float32TowardZero(x), legacycrt.Float32TowardZero(y))
+}
+
+// 00539774 stores the scaled strength as binary32 for the gameplay FISTP.
+func hammerQuakeMagnitude_539767(strength int32) int32 {
+	const scale = float32(0.1) // GAME.EXE binary32 at 00583BB0.
+	scaled := legacycrt.Mul53TowardZero(float64(strength), float64(scale))
+	return server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(scaled))
 }
 
 func (a *playerMeleeAttack538960) staff(equipment uint32) int {

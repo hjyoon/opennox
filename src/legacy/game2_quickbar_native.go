@@ -308,7 +308,7 @@ func nox_xxx_quickbarDrawFn_460000(unused1 *C.nox_window, unused2 *C.nox_window_
 
 //export nox_xxx_quickBarInitWindow_4601F0
 func nox_xxx_quickBarInitWindow_4601F0(data unsafe.Pointer, x, y, count, spacing C.int, proc, draw unsafe.Pointer) C.int {
-	return C.int(newQuickbarRowWindow(data, int32(x), int32(y), int32(count), int32(spacing),
+	return C.int(newQuickbarRowWindow_4601F0(data, int32(x), int32(y), int32(count), int32(spacing),
 		quickbarWindowCallbacks{event: proc, draw: draw}, nil, nil))
 }
 

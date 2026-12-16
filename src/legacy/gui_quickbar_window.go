@@ -102,7 +102,8 @@ func registerQuickbarDragCleanup(win *gui.Window) {
 	})
 }
 
-func newQuickbarRowWindow(data unsafe.Pointer, x, y, count, spacing int32, abi quickbarWindowCallbacks, event gui.WindowFunc, draw gui.WindowDrawFunc) int32 {
+// newQuickbarRowWindow_4601F0 initializes the row at PE32 file offset 0x0601F0.
+func newQuickbarRowWindow_4601F0(data unsafe.Pointer, x, y, count, spacing int32, abi quickbarWindowCallbacks, event gui.WindowFunc, draw gui.WindowDrawFunc) int32 {
 	set := quickbarWindowsFor(data, true)
 	if data == nil || set == nil || count < 0 || count > 5 {
 		return 0
@@ -116,23 +117,23 @@ func newQuickbarRowWindow(data unsafe.Pointer, x, y, count, spacing int32, abi q
 	root.DrawData().BgImageHnd = Nox_xxx_gLoadImg("QuickBarBase").C()
 	windowFieldOffset46AE40(root, -61, -18)
 	setQuickbarWindowCallbacks(root, quickbarWindowCallbacks{event: quickbarWindowABI.frame}, quickbarFrameEvent, nil, nil)
-	bx := spacing + 10
-	for i := range count {
-		win := newQuickbarWindow(root, 1032, bx, 15, 34, 34)
-		set.buttons[i] = win
+	slotX := spacing + 10
+	for slot := range count {
+		win := newQuickbarWindow(root, 1032, slotX, 15, 34, 34)
+		set.buttons[slot] = win
 		if win == nil {
 			return 0
 		}
 		registerQuickbarDragCleanup(win)
 		setQuickbarWindowCallbacks(win, abi, event, draw, nil)
 		if unsafe.Sizeof(uintptr(0)) == 4 {
-			*(*unsafe.Pointer)(unsafe.Add(data, uintptr(212+4*i))) = win.C()
+			*(*unsafe.Pointer)(unsafe.Add(data, quickbarSlotWindowsFieldOffset+4*uintptr(slot))) = win.C()
 			win.SetUserDataWord(uint32(uintptr(data)))
 		}
-		bx += int32(memmap.Uint32(0x587000, 133488+uintptr(4*i)))
+		slotX += memmap.Int32(0x587000, quickbarSlotWidthsOffset_5A7970+4*uintptr(slot))
 	}
 	if unsafe.Sizeof(uintptr(0)) == 4 {
-		*(*unsafe.Pointer)(unsafe.Add(data, 208)) = root.C()
+		*(*unsafe.Pointer)(unsafe.Add(data, quickbarRootWindowFieldOffset)) = root.C()
 		syncQuickbarSelectedRowPointer(data)
 	}
 	return int32(*quickbarByteAt(data, quickbarSelectedRowFieldOffset))
@@ -218,7 +219,7 @@ func createQuickbarRight(x, y int32, player *server.Player, class playerlib.Clas
 
 func createQuickbarTrapTray(x, y, fontHeight int32) {
 	bar := trapQuickbarData_6D4318()
-	newQuickbarRowWindow(bar, x+122, y-17, 3, 21, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: quickbarWindowABI.spell}, quickbarSlotEvent, drawQuickbarSpell)
+	newQuickbarRowWindow_4601F0(bar, x+122, y-17, 3, 21, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: quickbarWindowABI.spell}, quickbarSlotEvent, drawQuickbarSpell)
 	root := quickbarRoot(bar)
 	root.DrawData().BgImageHnd = Nox_xxx_gLoadImg("QuickBarTrapTray").C()
 	windowFieldOffset46AE40(root, -40, -20)
@@ -281,7 +282,7 @@ func createQuickbarLeft(x, y int32, warrior bool) {
 }
 
 func createQuickbarNuggets(warrior bool) bool {
-	prefix, suffix := "QuickBarNugget", memmap.String(0x587000, 134996)
+	prefix, suffix := "QuickBarNugget", memmap.String(0x587000, quickbarNuggetLitSuffixOffset_5A7F54)
 	if warrior {
 		prefix, suffix = "QuickBarWarriorNugget", ""
 	}
@@ -318,17 +319,21 @@ func createQuickbarNuggets(warrior bool) bool {
 			} else {
 				win.Hide()
 			}
-			offset += int32(memmap.Uint32(0x587000, 133488+4*uintptr(slot)))
+			offset += memmap.Int32(0x587000, quickbarSlotWidthsOffset_5A7970+4*uintptr(slot))
 		}
 	}
 	return true
 }
 
 const (
-	quickbarPanelWidth             = 320
-	quickbarPanelHeight            = 74
-	quickbarDropMarginAbovePanel   = 17
-	quickbarLabelFontOffset_6D49E8 = 0x6D49E8 - 0x5D4594
+	quickbarPanelWidth                   = 320
+	quickbarPanelHeight                  = 74
+	quickbarDropMarginAbovePanel         = 17
+	quickbarLabelFontOffset_6D49E8       = 0x6D49E8 - 0x5D4594
+	quickbarSlotWidthsOffset_5A7970      = 0x5A7970 - 0x587000 // 004602BB advances the button X by the current slot's width.
+	quickbarNuggetLitSuffixOffset_5A7F54 = 0x5A7F54 - 0x587000 // 0045ED3B reads the lit image suffix.
+	quickbarRootWindowFieldOffset        = 0xD0                // PE32 row state at 00460220.
+	quickbarSlotWindowsFieldOffset       = 0xD4                // PE32 row state at 00460272.
 )
 
 func setQuickbarOrigin_45E1EC(x, y int32) {
@@ -370,7 +375,7 @@ func createQuickbarWindows_45E190() bool {
 	if warrior {
 		drawC, draw = quickbarWindowABI.ability, drawQuickbarAbility
 	}
-	newQuickbarRowWindow(mainQuickbarData_5A7968(), x+69, y+32, 5, 0, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: drawC}, quickbarSlotEvent, draw)
+	newQuickbarRowWindow_4601F0(mainQuickbarData_5A7968(), x+69, y+32, 5, 0, quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: drawC}, quickbarSlotEvent, draw)
 	quickbarRoot(mainQuickbarData_5A7968()).OnCanvasResize(func(previous, size image.Point) {
 		x, y := int32((size.X-quickbarPanelWidth)/2), int32(size.Y-quickbarPanelHeight)
 		setQuickbarOrigin_45E1EC(x, y)
@@ -381,7 +386,7 @@ func createQuickbarWindows_45E190() bool {
 	})
 	for row := 3; row >= 0; row-- {
 		bar := expandedQuickbarRowData_6D4418(row)
-		newQuickbarRowWindow(bar, x+69, y+32-int32(60*(4-row)), 5, 0,
+		newQuickbarRowWindow_4601F0(bar, x+69, y+32-int32(60*(4-row)), 5, 0,
 			quickbarWindowCallbacks{event: quickbarWindowABI.slot, draw: quickbarWindowABI.spell}, quickbarSlotEvent, drawQuickbarSpell)
 		quickbarRoot(bar).Hide()
 		*quickbarByteAt(bar, quickbarSelectedRowFieldOffset) = 0
@@ -395,13 +400,7 @@ func createQuickbarWindows_45E190() bool {
 	if !createQuickbarNuggets(warrior) {
 		return false
 	}
-	if warrior {
-		for i := uintptr(0); i < 5; i++ {
-			dst := memmap.Slice(0x5D4594, 1047788+24*i)[:24]
-			copy(dst[:20], memmap.Slice(0x587000, 133536+24*i)[:20])
-			clear(dst[20:])
-		}
-	}
+	initializeQuickbarAbilities_45EEAE(warrior)
 	setQuickbarRow(0)
 	return true
 }

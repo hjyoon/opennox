@@ -2,7 +2,6 @@ package opennox
 
 import (
 	"encoding/binary"
-	"math"
 
 	"github.com/opennox/libs/object"
 
@@ -73,26 +72,6 @@ func (c *Client) handlePlayerObjectPacketNative518C30(data []byte) int {
 	updateCameraCenter_435600(int(state.X), int(state.Y))
 	markLegacyInputSlotFrame_4160D0(8)
 	return playerObjectPacketSize
-}
-
-func playerObjectDirection518C30(direction server.Dir16) byte {
-	vec := direction.Vec()
-	x := int(math.RoundToEven(float64(vec.X) * 16))
-	y := int(math.RoundToEven(float64(vec.Y) * 16))
-	axisCell := func(v int) int {
-		if v > 6 {
-			return 1
-		}
-		if v < -6 {
-			return -1
-		}
-		return 0
-	}
-	facingIndex := axisCell(x) + 3*axisCell(y) + drawableFacingCenterIndex
-	if facingIndex >= drawableFacingCenterIndex {
-		facingIndex--
-	}
-	return byte(facingIndex)
 }
 
 // playerReportVitalsNative4D9900 restores the immediate health and mana

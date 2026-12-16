@@ -106,23 +106,6 @@ func TestPlayerAnimationStateNative4FA2B0FixedMappings(t *testing.T) {
 	}
 }
 
-func TestPlayerObjectDirection518C30Cardinals(t *testing.T) {
-	tests := []struct {
-		direction server.Dir16
-		want      byte
-	}{
-		{0, 4},
-		{64, 6},
-		{128, 3},
-		{192, 1},
-	}
-	for _, tc := range tests {
-		if got := playerObjectDirection518C30(tc.direction); got != tc.want {
-			t.Errorf("direction %d mapped to %d, want %d", tc.direction, got, tc.want)
-		}
-	}
-}
-
 func TestPlayerReportSelf518CAFUsesNativeIdentityGate(t *testing.T) {
 	first := new(server.Object)
 	second := new(server.Object)

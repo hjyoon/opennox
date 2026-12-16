@@ -2,7 +2,6 @@ package opennox
 
 import (
 	"encoding/binary"
-	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/noxnet/netmsg"
@@ -193,10 +192,6 @@ func (s *Server) netSendReportNPCNative4D93A0(ind ntype.PlayerInd, obj *server.O
 	}
 }
 
-func objectCoord519410(v float32) uint16 {
-	return uint16(int32(math.RoundToEven(float64(v))))
-}
-
 // healthDeltaPacketNative4D8760 restores the damage-number report shared by
 // the simple, monster and player object update paths. GAME.EXE waits until the
 // damage metadata is at least three frames old, updates the recipient's
@@ -244,31 +239,6 @@ func (s *Server) reportUnitHealthDeltaNative4D8760(player int, obj *server.Objec
 	if ok {
 		s.QueueUnsequencedImportantPacket_4E5420(player, packet[:], nil, 1)
 	}
-}
-
-func (s *Server) simpleObjectPacketNative5188A0(obj *server.Object) [9]byte {
-	var packet [9]byte
-	packet[0] = byte(netmsg.MSG_SIMPLE_OBJ)
-	binary.LittleEndian.PutUint16(packet[1:], uint16(s.GetUnitNetCode(obj)))
-	binary.LittleEndian.PutUint16(packet[3:], obj.TypeInd)
-	binary.LittleEndian.PutUint16(packet[5:], objectCoord519410(obj.WorldPosition.X))
-	binary.LittleEndian.PutUint16(packet[7:], objectCoord519410(obj.WorldPosition.Y))
-	return packet
-}
-
-func (s *Server) phantomObjectPacketNative5187E0(obj *server.Object) [11]byte {
-	var packet [11]byte
-	packet[0] = byte(netmsg.MSG_COMPLEX_OBJ)
-	binary.LittleEndian.PutUint16(packet[1:], uint16(s.GetUnitNetCode(obj)))
-	binary.LittleEndian.PutUint16(packet[3:], obj.TypeInd)
-	binary.LittleEndian.PutUint16(packet[5:], objectCoord519410(obj.WorldPosition.X))
-	binary.LittleEndian.PutUint16(packet[7:], objectCoord519410(obj.WorldPosition.Y))
-	packet[9] = playerObjectDirection518C30(obj.FacingDirection) << 4
-	packet[10] = 0xff
-	if obj.Class().Has(object.ClassMissile) && uint32(obj.SubClass())&0x30 != 0 {
-		packet[10] = byte(uint16(obj.FacingDirection) >> 3)
-	}
-	return packet
 }
 
 func (s *Server) monsterAnimationNative533790(obj *server.Object) byte {

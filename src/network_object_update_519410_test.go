@@ -42,7 +42,7 @@ func TestConsumeObjectSpecialFlags527E50OrderAndClears(t *testing.T) {
 	}
 }
 
-func TestObjectPacketsNative519410UseNamedFields(t *testing.T) {
+func TestBasicObjectSendersUseOriginalCoordinates5187E0(t *testing.T) {
 	obj := &server.Object{
 		TypeInd:         0x1234,
 		ObjClass:        object.ClassSimple,
@@ -51,12 +51,31 @@ func TestObjectPacketsNative519410UseNamedFields(t *testing.T) {
 		FacingDirection: 0,
 	}
 	s := &Server{Server: &server.Server{}}
-	if got, want := s.simpleObjectPacketNative5188A0(obj), [9]byte{47, 0x45, 0x23, 0x34, 0x12, 10, 0, 12, 0}; got != want {
-		t.Fatalf("simple packet = % x, want % x", got, want)
+	rt := s.BasicObjectSendRuntimeNative5187E0()
+	var packet []byte
+	rt.ServerPacket = func(index int32, data []byte) int32 {
+		if index != 5 {
+			t.Fatalf("recipient = %d, want 5", index)
+		}
+		packet = append(packet[:0], data...)
+		return 1
+	}
+	server.SimpleObjectSendNative5188A0(5, obj, rt)
+	if want := []byte{47, 0x45, 0x23, 0x34, 0x12, 10, 0, 11, 0}; !reflect.DeepEqual(packet, want) {
+		t.Fatalf("simple packet = % x, want % x", packet, want)
 	}
 	obj.ObjClass = object.ClassComplex
-	if got, want := s.phantomObjectPacketNative5187E0(obj), [11]byte{48, 0x45, 0x23, 0x34, 0x12, 10, 0, 12, 0, 0x40, 0xff}; got != want {
-		t.Fatalf("phantom packet = % x, want % x", got, want)
+	for _, tc := range []struct {
+		direction server.Dir16
+		facing    byte
+	}{
+		{0, 4}, {64, 6}, {128, 3}, {192, 1},
+	} {
+		obj.FacingDirection = tc.direction
+		server.PhantomObjectSendNative5187E0(5, obj, rt)
+		if want := []byte{48, 0x45, 0x23, 0x34, 0x12, 10, 0, 11, 0, tc.facing << 4, 0xff}; !reflect.DeepEqual(packet, want) {
+			t.Fatalf("phantom packet for direction %d = % x, want % x", tc.direction, packet, want)
+		}
 	}
 }
 

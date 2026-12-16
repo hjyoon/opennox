@@ -57,7 +57,7 @@ func (f *e2eEarthquakeFixture) prepareNPCTarget() {
 		e2eError(fmt.Errorf("NPC Earthquake requires a grounded unenchanted enemy and settled viewport"))
 		return
 	}
-	if radius := float32(noxServer.Balance.Float("EarthquakeRange")); radius <= 64 {
+	if radius := noxServer.Balance.Float32("EarthquakeRange"); radius <= 64 {
 		e2eError(fmt.Errorf("stock EarthquakeRange does not cover the NPC fixture"))
 		return
 	}

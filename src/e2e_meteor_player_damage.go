@@ -93,7 +93,7 @@ func (f *e2eMeteorPlayerFixture) prepare() {
 		e2eError(fmt.Errorf("Meteor NPC power is outside 1..5: %d", c.actualLevel))
 		return
 	}
-	c.damage = int32(math.RoundToEven(float64(float32(noxServer.Balance.FloatInd("MeteorDamage", c.actualLevel-1)))))
+	c.damage = e2eMeteorDamageFromBalance(c.actualLevel)
 	if c.damage <= 0 || c.damage >= 2000 {
 		e2eError(fmt.Errorf("Meteor stock damage is outside durable player health: %d", c.damage))
 		return

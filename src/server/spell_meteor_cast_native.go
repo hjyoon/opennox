@@ -7,7 +7,7 @@ import (
 )
 
 // MeteorShowerNativeRuntime52D8A0 supplies the original cast observation boundaries.
-// Balance carries original binary32 game-data values as float64.
+// Balance also accepts wider overrides from gamedata.yml.
 type MeteorShowerNativeRuntime52D8A0 struct {
 	LoadCache   func() uint32
 	StoreCache  func(uint32)
@@ -45,7 +45,8 @@ func MeteorShowerNative52D8A0(id int32, owner, caster *Object, arg *SpellAcceptA
 	if shower != nil {
 		data := (*MeteorUpdateData)(shower.UpdateData)
 		// 0052D974 spills binary32 before the original x87 FISTP conversion.
-		data.Damage = X87TruncateSignedDWORD419A70(float32(rt.Balance("MeteorDamage", level-1)))
+		damage := experienceSpill32TowardZero(rt.Balance("MeteorDamage", level-1))
+		data.Damage = X87TruncateSignedDWORD419A70(damage)
 		rt.CreateAt(shower, owner, arg.Pos)
 		castSound := rt.CastSound(id)
 		// The original attaches cast audio to the owner, not the caster or
@@ -57,7 +58,7 @@ func MeteorShowerNative52D8A0(id int32, owner, caster *Object, arg *SpellAcceptA
 }
 
 // MeteorNativeRuntime52D9D0 supplies the original cast observation boundaries.
-// Balance and Speed carry original binary32 game-data values as float64.
+// Balance and Speed also accept wider overrides from gamedata.yml.
 type MeteorNativeRuntime52D9D0 struct {
 	LoadCache   func() uint32
 	StoreCache  func(uint32)
@@ -108,11 +109,12 @@ func MeteorNative52D9D0(id int32, owner, caster *Object, arg *SpellAcceptArg, le
 	if meteor != nil {
 		data := (*MeteorUpdateData)(meteor.UpdateData)
 		// 0052DAE8 spills the balance result to binary32 before FISTP.
-		data.Damage = X87TruncateSignedDWORD419A70(float32(rt.Balance("MeteorDamage", level-1)))
+		damage := experienceSpill32TowardZero(rt.Balance("MeteorDamage", level-1))
+		data.Damage = X87TruncateSignedDWORD419A70(damage)
 		rt.CreateAt(meteor, owner, arg.Pos)
 		meteor.XStatusFlags |= objectXStatusClientBallistic
 		rt.Raise(meteor, 255)
-		meteor.VerticalSpeed = float32(-rt.Speed("MeteorSpeed"))
+		meteor.VerticalSpeed = experienceSpill32TowardZero(-rt.Speed("MeteorSpeed"))
 		castSound := rt.CastSound(id)
 		rt.Audio(castSound, arg.Pos, 0, 0)
 	}

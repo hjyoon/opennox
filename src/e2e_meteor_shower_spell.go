@@ -47,7 +47,7 @@ func (f *e2eMeteorShowerFixture) prepare() {
 		e2eError(fmt.Errorf("MeteorShower stock power outside 1..5: %d", f.units.actualLevel))
 		return
 	}
-	f.units.damage = int32(math.RoundToEven(float64(float32(noxServer.Balance.FloatInd("MeteorDamage", f.units.actualLevel-1)))))
+	f.units.damage = e2eMeteorDamageFromBalance(f.units.actualLevel)
 	// A five-second shower has many independently randomized impacts. This
 	// is fixture durability, not an expected or supplied damage/HP result.
 	asObjectS(f.units.target).SetMaxHealth(30000)

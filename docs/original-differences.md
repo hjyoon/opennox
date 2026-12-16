@@ -45,6 +45,7 @@
 | C33 HUD의 초기화 전 최대치와 나눗셈 예외 | 원본 중앙 막대 `00471C7F` (PE32 `0x071C7F`)는 최대치가 0이면 나눗셈 예외를 일으킨다. 오른쪽 물약관은 `00471DB4`에서 최대치 0을 검사하고 배경만 그린다. 두 원본 나눗셈에서 signed DWORD 최솟값을 -1로 나누어도 예외가 발생한다. | 유지. OpenNox는 최대치 0인 중앙 막대와 signed DWORD에 몫을 담을 수 없는 두 경계 입력에서 기존과 같이 빈 상태를 표시한다. 정상·음수 수치의 계산은 U25에 기록했다. [HUD 계산](../src/legacy/client_meter_tube_render.go) |
 | C34 잘못된 캠페인 저장 시각 | 원본 `0046CDEE` (PE32 `0x06CDEE`)는 저장된 `SYSTEMTIME`을 `SystemTimeToFileTime`으로 변환한 뒤 성공 여부를 검사하지 않는다. 잘못된 날짜에서는 API가 실패할 수 있다. | OpenNox의 날짜 정규화를 유지한다. 유효한 필드는 원본과 같이 UTC 시간 축에서 비교한다. [캠페인 슬롯 선택](../src/gui_selchar.go) · [Win32 변환 계약](https://learn.microsoft.com/en-us/windows/win32/api/timezoneapi/nf-timezoneapi-systemtimetofiletime) |
 | C35 충돌 필터의 몬스터 통과 목록 | 원본 `005485B0` (PE32 `0x1485B0`)은 몬스터 상태 `+0x87C`의 BYTE 개수만큼 `+0x85C`부터 DWORD 넷코드를 조회한다. OpenNox는 개체 참조를 확인하고 8개짜리 배열 길이 안에서 조회한다. 정상 개수에서 목록의 첫 일치에 성공을 반환하는 동작은 같다. | 기존 보호 동작. `00548360` (PE32 `0x148360`)의 타입 캐시 주소와 클래스·플래그 판정을 명명했고, 원본 명령과 Pure Go에 같은 개체 쌍 4,096개를 공급해 판정값이 모두 일치했다. [충돌 필터](../src/legacy/server_collision_geometry.go#L222) |
+| C36 밸런스 배열의 음수 인덱스 | 원본 조회 `00419D70`은 배열 길이의 상한을 검사하고, 음수 인덱스는 하한 검사 없이 처리한다. | OpenNox의 기존 범위 검사는 음수 인덱스에 0을 반환한다. 정상 레벨의 요소 선택과 숫자 변환은 G131에서 대조했다. [밸런스 배열 조회](../src/server/gamedata.go) |
 
 ## 사용자 요청으로 유지하는 기능
 
@@ -303,6 +304,7 @@
 | G128 공통 지속형 주문과 Quest Vampirism | Slow `0052C1AD`, Haste `0052C658` 등 13개 시전 경로는 balance 값을 binary32에 저장한 뒤 signed DWORD로 절삭한다. 이전 Go는 binary64에서 바로 정수로 바꿨다. Quest Vampirism `0052C572`–`0052C579`는 먼저 기본 틱을 절삭하고 binary32 배율로 곱한 뒤 다시 저장·절삭한다. 시험 설정 `10.75` 틱과 `0.7` 배율에서 원본은 6틱, 이전 Go는 7틱이었다. | 복원. 원본 실행과 실제 Go 즉시 시전 선택기로 13개 주문과 Quest 배율을 포함한 895건의 결과·효과 슬롯·지속 시간·위력을 대조했다. 이전 지속 시간은 254건에서 달랐다. [공통 지속 시간](../src/spells_buffs.go) · [실제 시전 회귀 검사](../src/spells_buffs_test.go) |
 | G129 위치·광선 효과의 패킷 수신 범위 | 원본 위치 효과 `005230AF`·`005230CD`·`005230DB`와 광선 `005233F4`·`00523412`·`00523420`은 왼쪽·위·아래 경계를 binary32에 0 방향으로 저장하고 오른쪽 경계는 x87 레지스터에서 비교한다. 이전 Go는 세 경계를 최근접 값으로 저장했다. 카메라 Y가 1023.99993896484375, 세로 반폭이 240이면 원본의 아래 경계는 약 1313.99988이다. Y가 1314인 광선은 이전 Go에서 전송됐다. | 복원. 원본과 실제 Go 발송 큐에서 일반 플레이어·관전 카메라를 포함한 위치 효과 520건과 광선 1,891건의 수신자가 일치했다. 이전 산식의 수신자는 각각 27건과 80건에서 달랐다. [수신 범위](../src/server/network.go) · [실제 패킷 큐 회귀 검사](../src/server/point_effect_integer_native_test.go) |
 | G130 근접·투사체·주문의 피해와 Quest 배율 | 원본 `004E1EE8`·`004E1F84`에서 계산한 방어구 흡수 이후 피해는 `004E20F0`에서 이전 소수 잔여분을 더하고 0 방향으로 절삭한다. 4.75는 체력 피해 4와 잔여분 0.75를 만든다. 이전 Go의 일부 경로에서는 피해 5와 잔여분 −0.25가 나왔다. 방어구 마모에도 그 차이가 반영됐다. 원본 `004E2046`은 마모 처리 뒤 Quest 여부를 확인하고 `004E2063`에서 배율을 적용한 피해를 절삭한다. 예를 들어 7에 0.5를 곱하면 3이다. 이전 Go는 일부 경로에서 4로 올리거나 NPC 근접 공격의 Quest 여부를 마모 전에 읽었다. | 복원. 원본 시작 설정으로 `004E17B0`을 실행해 피해·마모 호출에 전달한 값과 소수 잔여분 402건을 기록했다. 과거의 최근접 산식은 110건에서 결과가 달랐다. Go에서는 공격자가 없는 Quest 피해 분기 252건을 실제 피해 디스패처로 돌렸고, 별도로 근접·연속 투사체·방어구 콜백과 마모 도중 Quest 전환을 검증했다. 원본 실행은 방어구 및 체력 처리 함수의 호출 인자까지 관찰했다. [근접 피해](../src/server/player_damage_melee_4e17b0.go) · [원본 실행](../src/server/testdata/original_player_damage_numeric_tail_4e17b0.py) · [Quest 회귀](../src/server/player_damage_physical_original_expect_test.go) |
+| G131 Lesser Heal·Earthquake·Meteor·Death Ray의 밸런스 숫자 | 원본 `00419C8E`–`00419C94`는 텍스트 숫자를 읽고 0 방향으로 binary32에 저장한다. 이전 Go는 `gamedata.yml` 값을 Lesser Heal·Earthquake·Meteor·Meteor Shower에서 최근접 binary32로 저장했고, Death Ray 피해는 binary64에서 바로 정수화했다. 원본은 `2.99999999`의 체력 회복·투사체 피해를 2로, `16777219`의 Death Ray 피해를 16777218로 적용한다. | 원본 저장과 정수 변환을 적용했다. 원본 파서와 변환기에서 십진수 19건을 실행했다. 이전 최근접 저장은 9건에서 binary32 값, 7건에서 signed DWORD 결과가 달랐다. Death Ray 피해를 실어 보내는 원본 범위 함수 `004E2700`과 Go의 즉시 시전 경로에서 중심, 안쪽 경계와 바깥 경계의 세 대상을 대조했다. Go 주문과 YAML의 스칼라·배열 조회도 검증했다. [실제 시전 회귀](../src/spell_balance_precision_test.go) · [Earthquake](../src/server/spell_earthquake_52de40.go) · [Meteor](../src/server/spell_meteor_cast_native.go) |
 
 ## 성능·네트워크 시간·마우스 진단
 
@@ -446,3 +448,9 @@
 
 - 서버의 `00419A70` signed DWORD 변환을 공통화하고 기존 범위 검사와 정수 부정값을 유지했다. Go 1.27.5 `CGO_ENABLED=0`으로 서버·레거시 연결·CRT·게임 패키지의 `-short` 테스트를 통과했다. [공통 변환](../src/server/math.go)
 - G130 변경본으로 같은 Go 도구에서 Linux ARM64 기본 `-short` 44개 패키지와 HD·전용 서버 각 3개 패키지를 통과했다. 이 Mac의 Docker Desktop 헤드리스에서 Fist, Magic Missile, 함정 투사체, NPC 전투, 환경 피해, 플레이어 독, Fireball 시나리오 7개를 실행했다. [함정 투사체](../scripts/e2e/host-game-trap-projectile-damage.yaml) · [환경 피해](../scripts/e2e/host-game-environment-damage.yaml) · [NPC 전투](../scripts/e2e/host-game-npc-combat.yaml)
+
+### 2026-12-16 주문의 밸런스 입력 검증
+
+- Quest 배율을 공통 함수로 옮긴 17개 호출에서 기존 산술 및 보호 조건을 공유했다. 서버와 레거시 연결 패키지의 `-short` 테스트를 통과했다. [Quest 피해 계산](../src/server/player_damage_4e17b0.go)
+- G131의 Go 1.27.5 `CGO_ENABLED=0` 검증은 Linux ARM64 기본 44개 패키지와 HD·전용 서버 각 3개 패키지를 통과했다. 이 Mac의 macOS ARM64에서도 Lesser Heal, Death Ray, Earthquake, Meteor·Meteor Shower와 Quest 피해 회귀를 실행했다. [밸런스 회귀](../src/spell_balance_precision_test.go)
+- 헤드리스 Meteor, Meteor Shower, 플레이어 대상 Meteor, Earthquake와 NPC Earthquake를 실행했다. 별도의 Meteor 실행에서 `gamedata.yml`에 정수 경계 직전 값을 넣어 플레이어 주문 레벨 1–5에서 피해 30·44·59·74·89를 확인했고, NPC의 자연 시전은 30이었다. 서버·클라이언트 체력과 투사체 제거를 확인했다. [Meteor 시나리오](../scripts/e2e/host-game-meteor-spell.yaml) · [NPC Earthquake 시나리오](../scripts/e2e/host-game-npc-earthquake-spell.yaml)

@@ -128,7 +128,7 @@ func TestMeteorCastNativePointersAndLiveOrder52D9D0(t *testing.T) {
 	h.CastSound = func(id int32) sound.ID {
 		events = append(events, "cast-sound")
 		if id != 52 || meteor.ObjFlags != 0x40000001 || meteor.BounceScaleBits != 0x12345678 ||
-			math.Float32bits(meteor.VerticalSpeed) != math.Float32bits(float32(-0.123456789)) {
+			math.Float32bits(meteor.VerticalSpeed) != 0xbdfcd6e9 {
 			t.Fatalf("audio prefix=%d/%#x/%#x/%g", id, meteor.ObjFlags, meteor.BounceScaleBits, meteor.VerticalSpeed)
 		}
 		arg.Pos = types.Ptf(130, 140)
@@ -331,8 +331,9 @@ func TestMeteorCastDamageConversion52D9D0(t *testing.T) {
 		want  int32
 	}{
 		{0, 0}, {2.5, 2}, {3.5, 3}, {-2.5, -2}, {-3.5, -3}, {2.50000001, 2},
+		{2.99999999, 2}, {-2.99999999, -2}, {16777219, 16777218}, {-16777219, -16777218},
 		{math.NaN(), math.MinInt32}, {math.Inf(1), math.MinInt32}, {math.Inf(-1), math.MinInt32},
-		{2147483647, math.MinInt32}, {-2147483648, math.MinInt32}, {2147483520, 2147483520}, {-2147483904, math.MinInt32},
+		{2147483647, 2147483520}, {-2147483648, math.MinInt32}, {2147483520, 2147483520}, {-2147483904, math.MinInt32},
 	} {
 		t.Run(fmt.Sprint(tc.value), func(t *testing.T) {
 			data := &MeteorUpdateData{}
@@ -343,6 +344,29 @@ func TestMeteorCastDamageConversion52D9D0(t *testing.T) {
 			if got := MeteorNative52D9D0(52, &Object{}, &Object{}, &SpellAcceptArg{}, 3, h); got != 1 ||
 				data.Damage != tc.want || math.Float32bits(meteor.VerticalSpeed) != 0x80000000 {
 				t.Fatalf("result/damage/velocity=%d/%d/%#x", got, data.Damage, math.Float32bits(meteor.VerticalSpeed))
+			}
+		})
+	}
+}
+
+func TestMeteorCastSpeedBalanceStore52D9D0(t *testing.T) {
+	for _, tc := range []struct {
+		value float64
+		speed uint32
+	}{
+		{2.99999999, 0xc03fffff},
+		{-2.99999999, 0x403fffff},
+		{.1, 0xbdcccccc},
+		{math.Copysign(0, -1), 0},
+	} {
+		t.Run(fmt.Sprint(tc.value), func(t *testing.T) {
+			meteor := &Object{UpdateData: unsafe.Pointer(&MeteorUpdateData{})}
+			cache := uint32(11)
+			h := meteorCastTestDeps52D9D0(t, meteor, &cache)
+			h.Speed = func(string) float64 { return tc.value }
+			if got := MeteorNative52D9D0(52, &Object{}, &Object{}, &SpellAcceptArg{}, 3, h); got != 1 ||
+				math.Float32bits(meteor.VerticalSpeed) != tc.speed {
+				t.Fatalf("result=%d speed=%08x want=%08x", got, math.Float32bits(meteor.VerticalSpeed), tc.speed)
 			}
 		})
 	}

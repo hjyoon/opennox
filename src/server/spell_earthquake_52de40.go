@@ -70,8 +70,10 @@ func (s *Server) earthquakeCastDeps52DE40(runtime EarthquakeCastRuntime52DE40) e
 	return earthquakeCastDeps52DE40{
 		storeLevel: func(level int32) { *runtime.LevelCache = uint32(level) },
 		loadLevel:  func() int32 { return int32(*runtime.LevelCache) },
-		balance:    func(key string) float32 { return float32(s.Balance.Float(key)) },
-		indexed:    func(key string, index int32) float32 { return float32(s.Balance.FloatInd(key, int(index))) },
+		balance:    s.Balance.Float32,
+		indexed: func(key string, index int32) float32 {
+			return experienceSpill32TowardZero(s.Balance.FloatInd(key, int(index)))
+		},
 		circle: func(caster *Object, radius float32, callback func(*Object)) {
 			s.Map.EachObjInCircle(caster.WorldPosition, radius, func(target *Object) bool {
 				callback(target)

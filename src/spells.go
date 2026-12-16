@@ -304,7 +304,7 @@ func (s *Server) spellAcceptInstant4FD400(
 	case spell.SPELL_DEATH:
 		cast = castDeath
 	case spell.SPELL_DEATH_RAY:
-		cast = castDeathRay
+		cast = castDeathRay_52D1E0
 	case spell.SPELL_DETECT_MAGIC:
 		cast = castDetectMagic
 	case spell.SPELL_DETONATE_GLYPHS:

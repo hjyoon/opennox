@@ -168,7 +168,7 @@ func TestLesserHealPrecisionOriginal52DD50NativeFrames(t *testing.T) {
 						classHealth:   func(class uint8) float32 { return s.Players.ClassStatsMult(playerlib.Class(class)).Health },
 						floatToInt: func(v float32) int32 {
 							events = append(events, lesserHealOriginalEvent{Service: "round", Bits: math.Float32bits(v)})
-							return lesserHealFloatToInt52DD50(v)
+							return server.X87TruncateSignedDWORD419A70(v)
 						},
 						adjustHP: func(p *server.Object, amount int32) {
 							events = append(events, lesserHealOriginalEvent{Service: "adjust_HP", Object: label(p), Amount: amount})

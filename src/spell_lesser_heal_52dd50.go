@@ -1,8 +1,6 @@
 package opennox
 
 import (
-	"math"
-
 	"github.com/opennox/libs/player"
 	"github.com/opennox/libs/spell"
 
@@ -67,16 +65,6 @@ func lesserHeal52DD50[O comparable, A any](
 	return 1
 }
 
-// lesserHealFloatToInt52DD50 models startup x87 FISTP truncation toward
-// zero, with the signed integer-indefinite value for invalid
-// or out-of-range inputs.
-func lesserHealFloatToInt52DD50(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.Trunc(float64(value)))
-}
-
 func castLesserHeal52DD50(
 	spellID spell.ID,
 	second, third, _ *server.Object,
@@ -96,9 +84,7 @@ func castLesserHeal52DD50(
 		refundMana: func(unit *server.Object, amount int) {
 			rechargePlayerMana_4FD030(unit, amount)
 		},
-		balance: func(key string) float32 {
-			return float32(s.Balance.Float(key))
-		},
+		balance: s.Balance.Float32,
 		loadClassLow: func(unit *server.Object) uint8 {
 			return uint8(unit.ObjClass)
 		},
@@ -108,7 +94,7 @@ func castLesserHeal52DD50(
 		classHealth: func(class uint8) float32 {
 			return s.Players.ClassStatsMult(player.Class(class)).Health
 		},
-		floatToInt: lesserHealFloatToInt52DD50,
+		floatToInt: server.X87TruncateSignedDWORD419A70,
 		adjustHP: func(target *server.Object, amount int32) {
 			legacy.AdjustUnitHP_4EE460(target, int(amount))
 		},

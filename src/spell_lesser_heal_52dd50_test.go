@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/opennox/libs/spell"
+	"github.com/opennox/opennox/v1/server"
 )
 
 const (
@@ -65,7 +66,7 @@ func (w *lesserHealTestWorld52DD50) hooks() lesserHealHooks52DD50[uint64, *lesse
 		},
 		floatToInt: func(value float32) int32 {
 			w.events = append(w.events, fmt.Sprintf("round:%g", value))
-			return lesserHealFloatToInt52DD50(value)
+			return server.X87TruncateSignedDWORD419A70(value)
 		},
 		adjustHP: func(obj uint64, amount int32) {
 			w.events = append(w.events, fmt.Sprintf("adjust:%#x:%d", obj, amount))
@@ -157,8 +158,8 @@ func TestLesserHealFloatToInt52DD50(t *testing.T) {
 		{float32(math.Inf(1)), math.MinInt32},
 		{2147483648, math.MinInt32},
 	} {
-		if got := lesserHealFloatToInt52DD50(tc.value); got != tc.want {
-			t.Errorf("lesserHealFloatToInt52DD50(%v) = %d, want %d", tc.value, got, tc.want)
+		if got := server.X87TruncateSignedDWORD419A70(tc.value); got != tc.want {
+			t.Errorf("Lesser Heal conversion of %v = %d, want %d", tc.value, got, tc.want)
 		}
 	}
 }

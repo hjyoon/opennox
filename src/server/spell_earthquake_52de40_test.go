@@ -358,6 +358,34 @@ func TestEarthquakeCast52DE40DWORDLevelsAndJiggle(t *testing.T) {
 	}
 }
 
+func TestEarthquakeCast52DE40BalanceStores(t *testing.T) {
+	s := new(Server)
+	s.Balance.file = &balance.File{Global: balance.Config{
+		"earthquakerange":  balance.Float(99.999999),
+		"earthquakedamage": balance.Array{2.99999999},
+		"earthquakejiggle": balance.Array{-2.99999999},
+	}}
+	var level uint32
+	caster := &Object{}
+	victim := &Object{HealthData: &HealthData{Cur: 10}}
+	h := s.earthquakeCastDeps52DE40(EarthquakeCastRuntime52DE40{LevelCache: &level})
+	h.circle = func(_ *Object, radius float32, visit func(*Object)) {
+		if bits := math.Float32bits(radius); bits != 0x42c7ffff {
+			t.Fatalf("Earthquake radius=%08x want=42c7ffff", bits)
+		}
+		visit(victim)
+	}
+	h.distance = func(*Object, *Object) float64 { return 0 }
+	h.castSound = func(int32) sound.ID { return 0 }
+	h.audio = func(sound.ID, *Object, int, uint32) {}
+	damage, jiggle := int32(-99), int32(-99)
+	h.damage = func(_, _, _ *Object, amount int32, _ object.DamageType) { damage = amount }
+	h.quake = func(_ *Object, amount int32) { jiggle = amount }
+	if got := earthquakeCast52DE40(int32(spell.SPELL_EARTHQUAKE), caster, 1, h); got != 1 || damage != 2 || jiggle != -2 {
+		t.Fatalf("Earthquake result=%d damage=%d jiggle=%d", got, damage, jiggle)
+	}
+}
+
 func TestEarthquakeCast52DE40AllFaultPrefixes(t *testing.T) {
 	want := []string{"store", "range", "circle", "sound", "audio", "indexed", "quake"}
 	for stop := range want {

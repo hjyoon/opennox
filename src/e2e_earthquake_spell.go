@@ -81,7 +81,7 @@ func (f *e2eEarthquakeFixture) prepare() {
 		e2eError(fmt.Errorf("Earthquake requires a grounded enemy and settled viewport"))
 		return
 	}
-	if radius := float32(noxServer.Balance.Float("EarthquakeRange")); radius <= 64 {
+	if radius := noxServer.Balance.Float32("EarthquakeRange"); radius <= 64 {
 		e2eError(fmt.Errorf("stock EarthquakeRange does not cover the fixture"))
 		return
 	}

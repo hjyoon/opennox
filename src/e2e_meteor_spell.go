@@ -12,12 +12,18 @@ import (
 
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
 
 func e2eMeteorMode(level int, mode string) bool {
 	return mode == "player-script" && level >= 1 && level <= 5 || mode == "npc-animated" && level == 0
+}
+
+func e2eMeteorDamageFromBalance(level int) int32 {
+	value := noxServer.Balance.FloatInd("MeteorDamage", level-1)
+	return server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(value))
 }
 
 // Independent calculation of the stock 80/30 radial falloff. This observes the
@@ -127,7 +133,7 @@ func (f *e2eMeteorFixture) prepare() {
 		e2eError(fmt.Errorf("Meteor stock power is outside 1..5: %d", f.actualLevel))
 		return
 	}
-	f.damage = int32(math.RoundToEven(float64(float32(noxServer.Balance.FloatInd("MeteorDamage", f.actualLevel-1)))))
+	f.damage = e2eMeteorDamageFromBalance(f.actualLevel)
 	if f.damage <= 0 || f.damage >= 2000 {
 		e2eError(fmt.Errorf("Meteor stock damage is outside durable health: %d", f.damage))
 		return

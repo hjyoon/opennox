@@ -16,7 +16,8 @@ var (
 	spellDRayVioletSpark int
 )
 
-func castDeathRay(spellID spell.ID, _, owner, castingObject *server.Object, target *server.SpellAcceptArg, lvl int) int {
+// castDeathRay_52D1E0 preserves the signed damage and binary32 radii.
+func castDeathRay_52D1E0(spellID spell.ID, _, owner, castingObject *server.Object, target *server.SpellAcceptArg, _ int) int {
 	s := noxServer
 	if target == nil || castingObject == nil {
 		return 0
@@ -29,10 +30,10 @@ func castDeathRay(spellID spell.ID, _, owner, castingObject *server.Object, targ
 		}
 		return 0
 	}
-	dmg := int(s.Balance.Float("DeathRayDamage"))
-	rin := float32(s.Balance.Float("DeathRayInRadius"))
-	rout := float32(s.Balance.Float("DeathRayOutRadius"))
-	s.Nox_xxx_mapDamageUnitsAround(targetPosition, rout, rin, dmg, object.DamageZapRay, owner, nil, false)
+	damage := server.X87TruncateSignedDWORD419A70(s.Balance.Float32("DeathRayDamage"))
+	innerRadius := s.Balance.Float32("DeathRayInRadius")
+	outerRadius := s.Balance.Float32("DeathRayOutRadius")
+	s.Nox_xxx_mapDamageUnitsAround(targetPosition, outerRadius, innerRadius, int(damage), object.DamageZapRay, owner, nil, false)
 	s.SendRayFX_5232F0(netmsg.MSG_FX_DEATH_RAY, rayOrigin.Point(), targetPosition.Point())
 	snd := s.Spells.DefByInd(spellID).GetCastSound()
 	s.Audio.EventObj(snd, castingObject, 0, 0)

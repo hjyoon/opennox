@@ -316,13 +316,13 @@ func e2eSpellUnitMatrixMarker(u *server.Object) (uint32, uint32, uint32) {
 }
 
 func (f *e2eSpellUnitMatrixFixture) prepareDeathRay() {
-	p := &e2eSpellUnitMatrixRay{damage: int32(noxServer.Balance.Float("DeathRayDamage"))}
+	p := &e2eSpellUnitMatrixRay{damage: server.X87TruncateSignedDWORD419A70(noxServer.Balance.Float32("DeathRayDamage"))}
 	f.ray = p
 	if ext := f.target.GetExt(); f.target.Class().Has(object.ClassMonster) && ext != nil && (ext.HealthRegenToMax > 0 || ext.HealthRegenPerFrame >= 0) {
 		e2eError(fmt.Errorf("spell matrix Death Ray requires the stock regeneration baseline"))
 		return
 	}
-	radius := float32(noxServer.Balance.Float("DeathRayOutRadius"))
+	radius := noxServer.Balance.Float32("DeathRayOutRadius")
 	if p.damage <= 0 || p.damage >= 2000 || radius <= 0 || float64(radius+f.caster.Shape.Circle.Radius) >= f.caster.WorldPosition.Sub(f.target.WorldPosition).Len() {
 		e2eError(fmt.Errorf("spell matrix Death Ray needs positive stock damage and a caster outside its radius: damage=%d radius=%g", p.damage, radius))
 		return

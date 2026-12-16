@@ -236,8 +236,9 @@ func TestMeteorShowerCastDamageConversion52D8A0(t *testing.T) {
 		want  int32
 	}{
 		{0, 0}, {2.5, 2}, {3.5, 3}, {-2.5, -2}, {-3.5, -3}, {2.50000001, 2},
+		{2.99999999, 2}, {-2.99999999, -2}, {16777219, 16777218}, {-16777219, -16777218},
 		{math.NaN(), math.MinInt32}, {math.Inf(1), math.MinInt32}, {math.Inf(-1), math.MinInt32},
-		{2147483647, math.MinInt32}, {-2147483648, math.MinInt32}, {2147483520, 2147483520}, {-2147483904, math.MinInt32},
+		{2147483647, 2147483520}, {-2147483648, math.MinInt32}, {2147483520, 2147483520}, {-2147483904, math.MinInt32},
 	} {
 		t.Run(fmt.Sprint(tc.value), func(t *testing.T) {
 			data := &MeteorUpdateData{}

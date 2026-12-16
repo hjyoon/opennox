@@ -62,6 +62,7 @@ type serverObjTypes struct {
 		observerGameBallType_752944    uint32 // 004E6166, 004E6246 and 004E68F8 initialize this shared observer cache.
 		observerCrownType_752948       uint32 // 004E68DD initializes the crown cache for entering observer mode.
 		spawnedGlyphType_752934        uint32 // 004E5F56 initializes the wizard cleanup cache. 004E5F7A reads it for each owned object.
+		sightTypeIDs_833EA4            sightObjectTypeIDs_536FB0
 		npc                            int
 		bomber                         int
 		glyph                          int

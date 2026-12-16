@@ -77,53 +77,6 @@ func ObjectNetCode(obj *Object) int {
 	return int(ext)
 }
 
-// CanSee checks the perception rules at GAME.EXE 00536FB0.
-func (s *Server) CanSee(observer, target *Object, visibilityFlags int) bool {
-	const (
-		ignoreInvisibility_53700B      = 1
-		invisibleTargetMaxSpeed_5CA8FC = 6
-	)
-	if observer.HasEnchant(ENCHANT_BLINDED) {
-		return false
-	}
-	if visibilityFlags&ignoreInvisibility_53700B == 0 && target.HasEnchant(ENCHANT_INVISIBLE) {
-		if noxflags.HasGame(noxflags.GameModeQuest) {
-			switch int(observer.TypeInd) {
-			case s.Types.HecubahID(), s.Types.NecromancerID():
-				goto checkBomberStealth
-			}
-		} else if observer.HasEnchant(ENCHANT_INFRAVISION) {
-			goto checkBomberStealth
-		}
-		if int(observer.TypeInd) != s.Types.PixieID() || observer.ObjOwner == nil || !observer.ObjOwner.HasEnchant(ENCHANT_INFRAVISION) {
-			if math.Abs(float64(target.HorizontalVelocity.X)) <= invisibleTargetMaxSpeed_5CA8FC && math.Abs(float64(target.HorizontalVelocity.Y)) <= invisibleTargetMaxSpeed_5CA8FC {
-				return false
-			}
-		}
-	}
-checkBomberStealth:
-	visible := true
-	if observer.Class().Has(object.ClassMonster) && observer.SubClass().AsMonster().Has(object.MonsterBomber) {
-		if s.Abils.HasAbilityExecution_4FC250(target, AbilityTreadLightly) {
-			visible = false
-		}
-	}
-	return visible
-}
-
-// CanInteract combines perception and a map sight trace at GAME.EXE 005370E0.
-func (s *Server) CanInteract(observer, target *Object, visibilityFlags int) bool {
-	visible := s.CanSee(observer, target, visibilityFlags)
-	if visible {
-		visible = s.MapTraceVision(observer, target)
-	}
-	return visible
-}
-
-func (s *Server) CanSeeDir(obj, targ *Object) bool {
-	return s.CanInteract(obj, targ, 0) && MonsterSightFacingDot(obj, targ) > 0.5
-}
-
 type serverObjects struct {
 	handle              uintptr
 	alloc               alloc.ClassT[Object] // GAME.EXE 00752064. Pool pointer published at 004E3381.
@@ -1672,18 +1625,6 @@ func (obj *Object) IsAttackedBy(attacker *Object) bool {
 		return false
 	}
 	return obj.Server().IsEnemyTo(obj, attacker)
-}
-
-func (obj *Object) CanSee(obj2 *Object) bool {
-	if obj == nil || obj2 == nil {
-		return false
-	}
-	p1 := obj.Pos()
-	p2 := obj2.Pos()
-	if abs(p1.X-p2.X) > 512.0 || abs(p1.Y-p2.Y) > 512.0 {
-		return false
-	}
-	return obj.Server().CanInteract(obj, obj2, 0)
 }
 
 // MarkObjectsForPlayerResync_4DE4D0 refreshes object visibility after a

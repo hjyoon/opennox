@@ -218,14 +218,14 @@ func TestQuestHealthScale4E3DD0WordConversionAndGeneratorCap(t *testing.T) {
 		cap              float32
 		wantCur, wantMax uint16
 	}{
-		{"ties_even", 2.5, 1, 3, 100, 2, 8},
-		{"negative_fabs", -2.5, 3, 1, 100, 8, 2},
+		{"fractional_products", 2.5, 1, 3, 100, 2, 7},
+		{"negative_fabs", -2.5, 3, 1, 100, 7, 2},
 		{"independent_cap", 2.5, 3, 1, 4, 4, 2},
-		{"cap_round_even", 2.5, 3, 3, 3.5, 4, 4},
+		{"cap_truncates", 2.5, 3, 3, 3.5, 3, 3},
 		{"cap_zero_after_minimum", 0, 3, 3, 0, 0, 0},
 		{"zero_product", 0, 3, 3, 100, 1, 1},
 		{"cap_low_word", 2.5, 3, 3, 65536, 0, 0},
-		{"negative_cap_word", 2.5, 3, 3, -1, 8, 8},
+		{"negative_cap_word", 2.5, 3, 3, -1, 7, 7},
 		{"unsigned_word", 1, 65535, 65535, -1, 65535, 65535},
 		{"wrapped_product", 2, 65535, 65535, -1, 65534, 65534},
 		{"invalid_product", math.Inf(1), 3, 3, 100, 1, 1},
@@ -246,7 +246,7 @@ func TestQuestHealthScale4E3DD0WordConversionAndGeneratorCap(t *testing.T) {
 		value float32
 		want  uint16
 	}{
-		{0.5, 0}, {1.5, 2}, {2.5, 2}, {-3.5, 4}, {65536, 0},
+		{0.5, 0}, {1.5, 1}, {2.5, 2}, {-3.5, 3}, {65536, 0},
 		{2147483648, 0}, {float32(math.NaN()), 0}, {float32(math.Inf(-1)), 0},
 	} {
 		if got := questHealthWord4E3DD0(tc.value); got != tc.want {
@@ -280,7 +280,7 @@ func TestQuestHealthScale4E3DD0GeneratorCachesTypeAndNextButReloadsHealth(t *tes
 	if got := questHealthScale4E3DD0(f.hooks()); uint16(got) != 0x7654 {
 		t.Fatalf("cached successor return=%04x", uint16(got))
 	}
-	if replacement.Cur != 8 || replacement.Max != 8 {
+	if replacement.Cur != 7 || replacement.Max != 7 {
 		t.Fatalf("reloaded health=%+v", replacement)
 	}
 	wantTail := []string{"set:one", "health:one", "max:set", "next:two", "class:two"}
@@ -324,7 +324,7 @@ func TestQuestHealthScale4E3DD0MonsterCachedDefinitionUpdateAndLiveHistory(t *te
 			if got := questHealthScale4E3DD0(f.hooks()); uint16(got) != 0xc3d4 {
 				t.Fatalf("history return=%04x", uint16(got))
 			}
-			if replacementHP.Cur != 4 || replacementHP.Max != 8 || thirdHP.Max != 25 {
+			if replacementHP.Cur != 4 || replacementHP.Max != 7 || thirdHP.Max != 25 {
 				t.Fatalf("hp=%+v third=%+v", replacementHP, thirdHP)
 			}
 			for i, got := range update.history {
@@ -370,10 +370,10 @@ func TestQuestHealthScale4E3DD0ObservableFaultPrefixes(t *testing.T) {
 				}
 				wantCur, wantMax := uint16(3), uint16(3)
 				if completed["set:one"] {
-					wantCur = 8
+					wantCur = 7
 				}
 				if completed["max:set"] {
-					wantMax = 8
+					wantMax = 7
 				}
 				if f.first.health.Cur != wantCur || f.first.health.Max != wantMax {
 					t.Fatalf("partial hp=%+v", f.first.health)
@@ -393,7 +393,7 @@ func TestQuestHealthScale4E3DD0ObservableFaultPrefixes(t *testing.T) {
 				for i, got := range f.first.update.history {
 					want := uint16(999)
 					if completed[fmt.Sprintf("history:%02d", i)] {
-						want = 8
+						want = 7
 					}
 					if got != want {
 						t.Fatalf("partial history[%d]=%d want=%d", i, got, want)

@@ -17,7 +17,7 @@ type QuestHealthScaleRuntime4E3DD0 struct {
 func (s *Server) questHealthScaleNativeHooks4E3DD0(r QuestHealthScaleRuntime4E3DD0) questHealthScaleHooks4E3DD0[*Object, *MonsterDef, *HealthData, *ObjectType, *MonsterUpdateData] {
 	cache := [4]*float32{r.DamageInit, r.HealthInit, r.DamageCoeff, r.HealthCoeff}
 	return questHealthScaleHooks4E3DD0[*Object, *MonsterDef, *HealthData, *ObjectType, *MonsterUpdateData]{
-		balanceFloat: func(key string) float32 { return float32(s.Balance.Float(key)) },
+		balanceFloat: s.Balance.Float32,
 		loadReady:    func() uint32 { return *r.Ready },
 		storeReady:   func(value uint32) { *r.Ready = value },
 		loadCache:    func(index questHealthCache4E3DD0) float32 { return *cache[index] },

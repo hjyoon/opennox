@@ -95,14 +95,14 @@ func TestQuestHealthScale4E3DD0CEntryNativeWorldAndRetainedSetter(t *testing.T) 
 	if got := questHealthScaleCEntry4E3DD0(); uint16(got) != wantReturn {
 		t.Fatalf("short return=%04x want=%04x", uint16(got), wantReturn)
 	}
-	if genHP.Cur != 0 || genHP.Max != 0 || monsterHP.Cur != 8 || monsterHP.Max != 8 {
+	if genHP.Cur != 0 || genHP.Max != 0 || monsterHP.Cur != 7 || monsterHP.Max != 7 {
 		t.Fatalf("scaled health=%+v/%+v", genHP, monsterHP)
 	}
 	if gen.PendingSyncMask != math.MaxUint32 || monster.PendingSyncMask != math.MaxUint32 {
 		t.Fatal("health setter did not mark native objects for synchronization")
 	}
 	for i, value := range update.HealthSamples {
-		if value != 8 {
+		if value != 7 {
 			t.Fatalf("native history[%d]=%d", i, value)
 		}
 	}

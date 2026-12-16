@@ -67,18 +67,18 @@ func TestQuestHealthScale4E3DD0NativeFieldsAndScalarCache(t *testing.T) {
 	if ready != 1 || damageInit != 1.5 || healthInit != 1.5 || damageCoeff != 0.25 || healthCoeff != 1 || damage != 1.75 || factor != 2.5 || writes != 2 {
 		t.Fatalf("cache=%d %v/%v/%v/%v scales=%v/%v writes=%d", ready, damageInit, healthInit, damageCoeff, healthCoeff, damage, factor, writes)
 	}
-	if genHP.Cur != 2 || genHP.Max != 8 || monsterHP.Cur != 8 || monsterHP.Max != 8 || genHP.Baseline != 0x1234 || monsterHP.Baseline != 0xabcd {
+	if genHP.Cur != 2 || genHP.Max != 7 || monsterHP.Cur != 7 || monsterHP.Max != 7 || genHP.Baseline != 0x1234 || monsterHP.Baseline != 0xabcd {
 		t.Fatalf("native hp=%+v/%+v", genHP, monsterHP)
 	}
 	for i, value := range update.HealthSamples {
-		if value != 8 {
+		if value != 7 {
 			t.Fatalf("history[%d]=%d", i, value)
 		}
 	}
 	// The generator is now injured and must not be reset on the next pass.
-	monsterHP.Cur = 7
+	monsterHP.Cur = 6
 	srv.QuestHealthScale4E3DD0(r)
-	if writes != 2 || genHP.Cur != 2 || monsterHP.Cur != 7 {
+	if writes != 2 || genHP.Cur != 2 || monsterHP.Cur != 6 {
 		t.Fatalf("injured actors rescaled: writes=%d", writes)
 	}
 }

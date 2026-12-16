@@ -42,18 +42,22 @@ type questHealthScaleHooks4E3DD0[O, D comparable, H, T, U any] struct {
 	historyEndWord    func(U) uint16
 }
 
-// questHealthWord4E3DD0 models 00419AB0: spill to binary32, FABS, FISTP
-// signed dword (nearest even, INT32_MIN on invalid), then retain only AX.
-// The legacy C helper truncates instead, so this body must not call it.
+// questHealthWord4E3DD0 models 00419AB0: FABS of the spilled binary32,
+// signed DWORD conversion toward zero, then retention of the low word.
 func questHealthWord4E3DD0(value float32) uint16 {
 	value = math.Float32frombits(math.Float32bits(value) & 0x7fffffff)
-	return uint16(questInventoryRoundFloat32ToInt32_4F2C30(value))
+	return uint16(netFXTruncateSignedDWORD419A70(value))
+}
+
+func questScaledHealth4E3DD0(factor float64, base uint16) uint16 {
+	product := objectForceMul53_52DF80(factor, float64(base))
+	return questHealthWord4E3DD0(experienceSpill32TowardZero(product))
 }
 
 // questHealthScale4E3DD0 preserves the whole GAME.EXE 004E3DD0 body. Pointer
 // words are used only for the original short return value, never as addresses.
 func questHealthScale4E3DD0[O, D comparable, H, T, U any](h questHealthScaleHooks4E3DD0[O, D, H, T, U]) int16 {
-	cap := uint16(questInventoryRoundFloat32ToInt32_4F2C30(h.balanceFloat("GeneratorMaxHealth")))
+	cap := uint16(netFXTruncateSignedDWORD419A70(h.balanceFloat("GeneratorMaxHealth")))
 	if h.loadReady() == 0 {
 		h.storeCache(questHealthDamageInit4E3DD0, h.balanceFloat("PlayerDamageDiffInit"))
 		h.storeCache(questHealthHealthInit4E3DD0, h.balanceFloat("SystemHealthDiffInit"))
@@ -87,9 +91,9 @@ func questHealthScale4E3DD0[O, D comparable, H, T, U any](h questHealthScaleHook
 				if result != 0 && result == maximum {
 					typ := h.lookupType(h.loadTypeID(obj))
 					factor := h.healthScale()
-					maximum := questHealthWord4E3DD0(float32(logicRandomFloatMul64_416030(factor, float64(h.loadMaximum(h.loadTypeHealth(typ))))))
+					maximum := questScaledHealth4E3DD0(factor, h.loadMaximum(h.loadTypeHealth(typ)))
 					factor = h.healthScale()
-					current := questHealthWord4E3DD0(float32(logicRandomFloatMul64_416030(factor, float64(h.loadCurrent(h.loadTypeHealth(typ))))))
+					current := questScaledHealth4E3DD0(factor, h.loadCurrent(h.loadTypeHealth(typ)))
 					if current == 0 {
 						current = 1
 					}
@@ -124,9 +128,8 @@ func questHealthScale4E3DD0[O, D comparable, H, T, U any](h questHealthScaleHook
 							result = h.loadMaximum(h.loadTypeHealth(typ))
 						}
 						if h.loadStatusByte(update)&0x80 == 0 {
-							base := float64(float32(result))
-							maximum := questHealthWord4E3DD0(float32(logicRandomFloatMul64_416030(h.healthScale(), base)))
-							current := questHealthWord4E3DD0(float32(logicRandomFloatMul64_416030(h.healthScale(), base)))
+							maximum := questScaledHealth4E3DD0(h.healthScale(), result)
+							current := questScaledHealth4E3DD0(h.healthScale(), result)
 							if current == 0 {
 								current = 1
 							}

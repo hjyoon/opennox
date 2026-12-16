@@ -2,9 +2,10 @@ package opennox
 
 import (
 	"os"
-	"strings"
 	"testing"
 	"time"
+
+	"gopkg.in/yaml.v2"
 
 	"github.com/opennox/opennox/v1/server"
 )
@@ -59,16 +60,35 @@ func TestE2EQuestCombatScenario(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	scenario := string(raw)
-	if strings.Count(scenario, "action: enter-quest-exit") != 4 ||
-		!strings.Contains(scenario, "action: check-quest-minion-combat") ||
-		!strings.Contains(scenario, "creature: Necromancer") ||
-		!strings.Contains(scenario, "map: g_forest") {
-		t.Fatal("combat requires a stock stage 5 minion after four Quest transitions")
+	var scenario e2eFileYML
+	if err := yaml.Unmarshal(raw, &scenario); err != nil {
+		t.Fatal(err)
 	}
-	for _, action := range []string{"spawn-monster", "set-monster-health", "damage-monster", "call-noxscript-function", "switch-map"} {
-		if strings.Contains(scenario, "action: "+action) {
-			t.Fatalf("natural combat scenario injects minion behavior: %s", action)
+	if scenario.MapProfile != "quest-stock" || len(scenario.Steps) == 0 || scenario.Steps[0].Action != "observe-quest-map-selection" {
+		t.Fatal("combat must observe map selection from the full stock Quest pool")
+	}
+	exits, checkedStage, combatChecks := 0, 0, 0
+	for _, step := range scenario.Steps {
+		switch step.Action {
+		case "enter-quest-exit":
+			exits++
+		case "assert-quest-selected-map":
+			if step.Count != checkedStage+1 || step.Count != exits+1 || step.Map != "" {
+				t.Fatalf("unexpected selected-map assertion for stage %d after %d exits", step.Count, exits)
+			}
+			checkedStage = step.Count
+		case "assert-quest-stage":
+			t.Fatal("combat must verify the map selected by the Quest map selector")
+		case "check-quest-minion-combat":
+			if checkedStage != 5 || exits != 4 || step.Creature != "Necromancer" {
+				t.Fatalf("stage %d after %d exits: unexpected encounter %q", checkedStage, exits, step.Creature)
+			}
+			combatChecks++
+		case "spawn-monster", "set-monster-health", "damage-monster", "call-noxscript-function", "switch-map":
+			t.Fatalf("natural combat scenario injects minion behavior: %s", step.Action)
 		}
+	}
+	if exits != 4 || checkedStage != 5 || combatChecks != 1 {
+		t.Fatalf("combat scenario has %d exits, %d checked stages and %d encounters", exits, checkedStage, combatChecks)
 	}
 }

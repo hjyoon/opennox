@@ -142,15 +142,20 @@ func chainLightningTrapEffect530020(record *DurSpell, radius float32, rt SpellCh
 	})
 }
 
-func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLimit uint32, rt SpellChainLightningRuntime52F820) [5]*Object {
+func chainLightningBuildTargets52F8A0(record *DurSpell, radius float32, targetLimit int32, rt SpellChainLightningRuntime52F820) [5]*Object {
 	caster := record.Caster
 	var targets [5]*Object
 	if uint8(caster.ObjClass)&4 != 0 {
 		if update := caster.UpdateDataPlayer(); update != nil {
 			if cursor := update.CursorTarget; cursor != nil && rt.IsEnemy(caster, cursor) {
-				dx := cursor.WorldPosition.X - caster.WorldPosition.X
-				dy := cursor.WorldPosition.Y - caster.WorldPosition.Y
-				if dx*dx+dy*dy <= radius*radius {
+				// 0052FA2F reloads the caster after the enemy check. FCOMP
+				// at 0052FA39 accepts a surface distance within the range,
+				// including unordered comparisons.
+				distanceSource := record.Caster
+				if distanceSource == nil {
+					distanceSource = caster
+				}
+				if !(ObjectDistance4E6C00(distanceSource, cursor) > float64(radius)) {
 					targets[0] = cursor
 				}
 			}
@@ -247,9 +252,9 @@ func SpellChainLightningUpdate52F8A0(record *DurSpell, rt SpellChainLightningRun
 	chainLightningFreeList530100(record.PreviousRayHead, rt)
 	record.PreviousRayHead = record.CurrentRayHead
 	record.CurrentRayHead = nil
-	// GAME.EXE indexes the 1..5 target-count table with the duration
-	// record's spell level (source+8), not with the spell ID (source+4).
-	targetLimit := rt.TargetLimit(record.Level)
+	// 0052F9DB indexes by the duration's spell level. 0052FA97 and the
+	// subsequent bounce gates compare the resulting DWORD as signed.
+	targetLimit := int32(rt.TargetLimit(record.Level))
 	targets := chainLightningBuildTargets52F8A0(record, radius, targetLimit, rt)
 	if targets[0] == nil {
 		for ray := record.PreviousRayHead; ray != nil; ray = ray.Next {

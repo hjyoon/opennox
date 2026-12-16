@@ -201,6 +201,70 @@ func TestSpellChainLightningUpdate52F8A0LimitsTargetsByRecordLevel(t *testing.T)
 	}
 }
 
+func TestChainLightningCursor52FA23UsesCollisionSurfaces(t *testing.T) {
+	for _, tc := range []struct {
+		name            string
+		x, casterRadius float32
+		targetRadius    float32
+		radius          float32
+		enemy, move     bool
+		useCursor       bool
+	}{
+		{"inside center radius", 9, 0, 0, 10, true, false, true},
+		{"both collision surfaces", 15, 4, 3, 10, true, false, true},
+		{"exact surface boundary", 17, 4, 3, 10, true, false, true},
+		{"past surface boundary", math.Nextafter32(17, 18), 4, 3, 10, true, false, false},
+		{"past center boundary", 11, 0, 0, 10, true, false, false},
+		{"friendly cursor", 1, 0, 0, 10, false, false, false},
+		{"caster replaced during enemy check", 15, 0, 0, 10, true, true, true},
+		{"unordered range", 25, 0, 0, float32(math.NaN()), true, false, true},
+		{"negative range", 1, 0, 0, -10, true, false, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			caster := &Object{ObjClass: object.ClassPlayer}
+			caster.Shape.Kind, caster.Shape.Circle.Radius = ShapeKindCircle, tc.casterRadius
+			cursor := &Object{WorldPosition: types.Ptf(tc.x, 0)}
+			cursor.Shape.Kind, cursor.Shape.Circle.Radius = ShapeKindCircle, tc.targetRadius
+			caster.UpdateData = unsafe.Pointer(&PlayerUpdateData{CursorTarget: cursor})
+			record := &DurSpell{Caster: caster}
+			replacement := &Object{WorldPosition: types.Ptf(5, 0)}
+			checked := false
+			runtime := SpellChainLightningRuntime52F820{
+				IsEnemy: func(first, second *Object) bool {
+					if first != caster || second != cursor {
+						t.Fatalf("enemy check received %p and %p", first, second)
+					}
+					checked = true
+					if tc.move {
+						record.Caster = replacement
+					}
+					return tc.enemy
+				},
+				ObjectsInCircle: func(types.Pointf, float32, func(*Object) bool) {},
+			}
+			if got := chainLightningBuildTargets52F8A0(record, tc.radius, 1, runtime)[0]; !checked || (got == cursor) != tc.useCursor {
+				t.Errorf("checked enemy = %t, selected cursor = %t, want true and %t", checked, got == cursor, tc.useCursor)
+			}
+		})
+	}
+}
+
+func TestSpellChainLightningUpdate52F8A0UsesSignedBounceLimit(t *testing.T) {
+	w := newChainLightningTestWorld52F820()
+	caster := w.object("caster", object.ClassMonster, 0, 0)
+	w.object("first", object.ClassMonster, 20, 0)
+	w.object("second", object.ClassMonster, 40, 0)
+	rt := w.runtime()
+	rt.TargetLimit = func(uint32) uint32 { return 0x80000000 }
+	record := &DurSpell{Caster: caster, Spell: 43, Level: 1, StartFrame: w.frame}
+	if got := SpellChainLightningUpdate52F8A0(record, rt); got != 0 {
+		t.Fatalf("update = %d", got)
+	}
+	if head := record.CurrentRayHead; head == nil || head.Next != nil {
+		t.Fatalf("negative PE32 bounce limit created more than the first ray: %v", w.events)
+	}
+}
+
 func TestSpellChainLightningTrap52F8A0DamagesVisibleTargets(t *testing.T) {
 	w := newChainLightningTestWorld52F820()
 	w.object("target", object.ClassMonster, 20, 0)

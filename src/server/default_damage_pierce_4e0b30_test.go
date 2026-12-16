@@ -158,13 +158,13 @@ func TestDefaultDamageWorld4E0B30PiercePlayerDefenseTail(t *testing.T) {
 		return 0.5
 	}
 	r.AdjustHP = func(v *Object, d int32) {
-		if v != source || d != 16 {
+		if v != source || d != 15 {
 			t.Fatal("Vampirism heal")
 		}
 		events = append(events, "heal")
 	}
 	r.VampirismFX = func(_ int, _, _ image.Point, d uint16) {
-		if d != 16 {
+		if d != 15 {
 			t.Fatal("Vampirism FX amount")
 		}
 		events = append(events, "vamp-fx")

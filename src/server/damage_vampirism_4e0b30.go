@@ -4,6 +4,8 @@ import (
 	"image"
 
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const (
@@ -13,13 +15,10 @@ const (
 	damageVampirismEnchant4E0B30 = EnchantID(13)
 )
 
-// damageVampirismPoint4E0B30 preserves the four independent nox_float2int
-// conversions used to build the MSG_FX_VAMP packet in GAME.EXE 004E0B30.
+// damageVampirismPoint4E0B30 preserves the original signed DWORD coordinates
+// before the MSG_FX_VAMP packet retains their low 16 bits.
 func damageVampirismPoint4E0B30(pos types.Pointf) image.Point {
-	return image.Point{
-		X: int(playerCollideRound4E8460(pos.X)),
-		Y: int(playerCollideRound4E8460(pos.Y)),
-	}
+	return netFXPointSignedDWORD419A70(pos)
 }
 
 // damageApplyVampirism4E0B30 restores the Vampirism side effects shared by
@@ -36,8 +35,9 @@ func damageApplyVampirism4E0B30(
 ) {
 	audio(damageVampirismSound4E0B30, weapon)
 	power := source.UnitBuffPower4FF570(int32(damageVampirismEnchant4E0B30))
-	coefficient := balanceFloatInd(damageVampirismBalance4E0B30, int(power)-1)
-	amount := uint16(playerCollideRound4E8460(float32(coefficient * float64(damage))))
+	coefficient := legacycrt.Float32TowardZero(balanceFloatInd(damageVampirismBalance4E0B30, int(power)-1))
+	product := legacycrt.Mul53TowardZero(float64(coefficient), float64(damage))
+	amount := uint16(netFXTruncateSignedDWORD419A70(legacycrt.Float32TowardZero(product)))
 	if amount < 1 {
 		amount = 1
 	}

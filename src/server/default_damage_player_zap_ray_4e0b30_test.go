@@ -240,13 +240,13 @@ func TestDefaultDamageWorld4E0B30PlayerZapRayDefendVampirismShield(t *testing.T)
 						return 0.5
 					}
 					r.AdjustHP = func(got *Object, heal int32) {
-						if got != source || heal != 16 {
-							t.Fatal("Vampirism pre-Shield rounding")
+						if got != source || heal != 15 {
+							t.Fatal("Vampirism pre-Shield truncation")
 						}
 						events = append(events, "heal")
 					}
 					r.VampirismFX = func(id int, _, _ image.Point, amount uint16) {
-						if id != 162 || amount != 16 {
+						if id != 162 || amount != 15 {
 							t.Fatal("Vampirism FX")
 						}
 						events = append(events, "vamp-FX")

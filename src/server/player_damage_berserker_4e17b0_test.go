@@ -123,7 +123,7 @@ func TestPlayerDamageNative4E17B0BerserkerChargeDefenseTail(t *testing.T) {
 		events = append(events, "heal")
 	}
 	runtime.VampirismFX = func(id int, from, to image.Point, amount uint16) {
-		if id != damageVampirismFX4E0B30 || from != image.Pt(30, 32) || to != image.Pt(40, 42) || amount != uint16((original.Damage-10)/2) {
+		if id != damageVampirismFX4E0B30 || from != image.Pt(30, 31) || to != image.Pt(40, 41) || amount != uint16((original.Damage-10)/2) {
 			t.Fatalf("charge Vampirism FX = %d/%v/%v/%d", id, from, to, amount)
 		}
 		events = append(events, "fx")

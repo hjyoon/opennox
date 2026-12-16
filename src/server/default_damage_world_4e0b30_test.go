@@ -1599,17 +1599,17 @@ func TestDefaultDamageWorld4E0B30AppliesVampirismBeforeFieldGuide(t *testing.T) 
 				t.Fatalf("BalanceFloatInd(%q, %d), want (%q, 1)", key, index, damageVampirismBalance4E0B30)
 			}
 			events = append(events, "vampirism-balance")
-			return 0.5
+			return 0.7
 		},
 		AdjustHP: func(got *Object, amount int32) {
-			if got != source || amount != 2 {
-				t.Fatalf("AdjustHP(%p, %d), want (%p, 2)", got, amount, source)
+			if got != source || amount != 3 {
+				t.Fatalf("AdjustHP(%p, %d), want (%p, 3)", got, amount, source)
 			}
 			events = append(events, "vampirism-heal")
 		},
 		VampirismFX: func(id int, gotSource, gotTarget image.Point, amount uint16) {
-			if id != damageVampirismFX4E0B30 || gotSource != (image.Pt(10, 12)) ||
-				gotTarget != (image.Pt(20, 22)) || amount != 2 {
+			if id != damageVampirismFX4E0B30 || gotSource != (image.Pt(10, 11)) ||
+				gotTarget != (image.Pt(20, 21)) || amount != 3 {
 				t.Fatalf("VampirismFX(%d, %v, %v, %d)", id, gotSource, gotTarget, amount)
 			}
 			events = append(events, "vampirism-fx")

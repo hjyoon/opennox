@@ -9,6 +9,7 @@ import (
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -96,8 +97,11 @@ func rawDefaultDamageInvokeService4E0B30(call rawDefaultDamageNativeService4E0B3
 		if world().IsEnemyTo(unit(0), unit(1)) {
 			reply.Word = 1
 		}
-	case 0x4e0cec, 0x4e10b0:
+	case 0x4e0cec:
 		reply = rawDefaultDamageNativeFloatReply4E0B30(world().Balance.FloatInd(a[0].String, int(int32(a[1].Word))))
+	case 0x4e10b0:
+		coefficient := world().Balance.FloatInd(a[0].String, int(int32(a[1].Word)))
+		reply = rawDefaultDamageNativeFloatReply4E0B30(float64(legacycrt.Float32TowardZero(coefficient)))
 	case 0x4e0d9d:
 		reply = rawDefaultDamageNativeFloatReply4E0B30(fireProtectionCall4DFE40(world(), unit(0)))
 	case 0x4e0e06:

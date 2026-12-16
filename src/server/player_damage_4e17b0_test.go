@@ -1385,8 +1385,8 @@ func TestPlayerDamageNative4E17B0AppliesVampirism(t *testing.T) {
 		events = append(events, "vampirism-heal")
 	}
 	runtime.VampirismFX = func(id int, gotSource, gotTarget image.Point, amount uint16) {
-		if id != damageVampirismFX4E0B30 || gotSource != (image.Pt(30, 32)) ||
-			gotTarget != (image.Pt(40, 42)) || amount != 2 {
+		if id != damageVampirismFX4E0B30 || gotSource != (image.Pt(30, 31)) ||
+			gotTarget != (image.Pt(40, 41)) || amount != 2 {
 			t.Fatalf("VampirismFX(%d, %v, %v, %d)", id, gotSource, gotTarget, amount)
 		}
 		events = append(events, "vampirism-fx")

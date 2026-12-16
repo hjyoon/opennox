@@ -202,13 +202,13 @@ func TestDefaultDamageWorld4E0B30ZapRayShieldAndVampirism(t *testing.T) {
 					return 0.5
 				}
 				r.AdjustHP = func(got *Object, d int32) {
-					if got != source || d != 10 {
+					if got != source || d != 9 {
 						t.Fatal("ray Vampirism healing")
 					}
 					events = append(events, "heal")
 				}
 				r.VampirismFX = func(id int, from, to image.Point, amount uint16) {
-					if id != 162 || from != damageVampirismPoint4E0B30(source.WorldPosition) || to != damageVampirismPoint4E0B30(target.WorldPosition) || amount != 10 {
+					if id != 162 || from != damageVampirismPoint4E0B30(source.WorldPosition) || to != damageVampirismPoint4E0B30(target.WorldPosition) || amount != 9 {
 						t.Fatal("ray Vampirism FX")
 					}
 					events = append(events, "fx")

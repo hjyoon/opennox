@@ -334,7 +334,7 @@ func (c *Client) DrawArmorAndWeapon(viewport *noxrender.Viewport, drawable *clie
 
 func (c *Client) DrawArmor(vp *noxrender.Viewport, dr *client.Drawable, equip uint32, earr *server.EquipArmorData, panim *client.PlayerAnimation, fi int) {
 	invul := dr.HasEnchant(server.ENCHANT_INVULNERABLE)
-	cl := nox_color_blue_2650684
+	cl := defaultSkyBlue_85B7D0
 	if c.Server.Frame()%2 != 0 {
 		cl = nox_color_white_2523948
 	}
@@ -466,7 +466,7 @@ func applyArmorMaterials_4B8CA0(equipment *server.EquipArmorData, appearanceBit 
 // visible weapon layer. GAME.EXE 004B8D4B checks enchantment 25 (freeze).
 func (c *Client) DrawWeapon(viewport *noxrender.Viewport, drawable *client.Drawable, weaponMask uint32, weaponSlots *server.EquipWeaponData, animation *client.PlayerAnimation, frameIndex int) {
 	frozen := drawable.HasEnchant(server.ENCHANT_FREEZE)
-	enchantColor := nox_color_blue_2650684
+	enchantColor := defaultSkyBlue_85B7D0
 	if c.Server.Frame()%2 != 0 {
 		enchantColor = nox_color_white_2523948
 	}

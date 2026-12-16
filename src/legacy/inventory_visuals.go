@@ -180,7 +180,7 @@ func drawInventoryTrayCell(render Render2, cell *inventoryCell, x, y int32) {
 	}
 	if drawable.ObjClass&0x13001000 != 0 && item.CurrentCharges >= 0 {
 		text := strconv.Itoa(int(item.CurrentCharges))
-		data.SetTextColor(noxcolor.RGBA5551(clientRenderColors.blue))
+		data.SetTextColor(noxcolor.RGBA5551(clientRenderColors.skyBlue))
 		width := int32(render.GetStringSizeWrapped(font, text, 0).X)
 		render.DrawString(font, text, image.Pt(int(x-width+44), int(y+6)))
 	}

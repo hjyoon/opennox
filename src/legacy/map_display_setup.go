@@ -205,7 +205,15 @@ func Nox_xxx_tileNFromPoint_411160(p types.Pointf) int {
 }
 
 type clientRenderPalette struct {
-	black, white, violet, red, green, cyan, blue, orange, yellow uint32
+	black      uint32 // PE32 0085B7B4, initialized at 004A94B1.
+	white      uint32 // PE32 0083C8C0, initialized at 004A9503.
+	darkRed    uint32 // PE32 0084EB10, initialized at 004A9510.
+	lightRed   uint32 // PE32 0084C9E4, initialized at 004A9542.
+	lightGreen uint32 // PE32 00852990, initialized at 004A9581.
+	blue       uint32 // PE32 0085B470, initialized at 004A95AD.
+	skyBlue    uint32 // PE32 0085B7D0, initialized at 004A95C3.
+	orange     uint32 // PE32 00852984, initialized at 004A95D9.
+	yellow     uint32 // PE32 0084C9E0, initialized at 004A95F2.
 }
 
 var clientRenderColors, _ = alloc.New(clientRenderPalette{})

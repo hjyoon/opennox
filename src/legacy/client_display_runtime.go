@@ -32,23 +32,23 @@ func Get_nox_color_white_2523948() uint32 {
 }
 
 func Get_nox_color_violet_2598268() uint32 {
-	return uint32(clientRenderColors.violet)
+	return uint32(clientRenderColors.darkRed)
 }
 
 func Get_nox_color_red_2589776() uint32 {
-	return uint32(clientRenderColors.red)
+	return uint32(clientRenderColors.lightRed)
 }
 
 func Get_nox_color_green_2614268() uint32 {
-	return uint32(clientRenderColors.green)
+	return uint32(clientRenderColors.lightGreen)
 }
 
 func Get_nox_color_cyan_2649820() uint32 {
-	return uint32(clientRenderColors.cyan)
+	return uint32(clientRenderColors.blue)
 }
 
 func Get_nox_color_blue_2650684() uint32 {
-	return uint32(clientRenderColors.blue)
+	return uint32(clientRenderColors.skyBlue)
 }
 
 func Get_nox_color_orange_2614256() uint32 {
@@ -68,23 +68,23 @@ func Get_nox_color_white_2523948_ptr() *uint32 {
 }
 
 func Get_nox_color_violet_2598268_ptr() *uint32 {
-	return &clientRenderColors.violet
+	return &clientRenderColors.darkRed
 }
 
 func Get_nox_color_red_2589776_ptr() *uint32 {
-	return &clientRenderColors.red
+	return &clientRenderColors.lightRed
 }
 
 func Get_nox_color_green_2614268_ptr() *uint32 {
-	return &clientRenderColors.green
+	return &clientRenderColors.lightGreen
 }
 
 func Get_nox_color_cyan_2649820_ptr() *uint32 {
-	return &clientRenderColors.cyan
+	return &clientRenderColors.blue
 }
 
 func Get_nox_color_blue_2650684_ptr() *uint32 {
-	return &clientRenderColors.blue
+	return &clientRenderColors.skyBlue
 }
 
 func Get_nox_color_orange_2614256_ptr() *uint32 {
@@ -104,23 +104,23 @@ func Set_nox_color_white_2523948(v uint32) {
 }
 
 func Set_nox_color_violet_2598268(v uint32) {
-	clientRenderColors.violet = v
+	clientRenderColors.darkRed = v
 }
 
 func Set_nox_color_red_2589776(v uint32) {
-	clientRenderColors.red = v
+	clientRenderColors.lightRed = v
 }
 
 func Set_nox_color_green_2614268(v uint32) {
-	clientRenderColors.green = v
+	clientRenderColors.lightGreen = v
 }
 
 func Set_nox_color_cyan_2649820(v uint32) {
-	clientRenderColors.cyan = v
+	clientRenderColors.blue = v
 }
 
 func Set_nox_color_blue_2650684(v uint32) {
-	clientRenderColors.blue = v
+	clientRenderColors.skyBlue = v
 }
 
 func Set_nox_color_orange_2614256(v uint32) {

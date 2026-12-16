@@ -62,11 +62,11 @@ var (
 
 	nox_color_black_2650656  = noxcolor.RGB5551Color(0, 0, 0)
 	nox_color_white_2523948  = noxcolor.RGB5551Color(255, 255, 255)
-	nox_color_violet_2598268 = noxcolor.RGB5551Color(100, 0, 0)
-	nox_color_red_2589776    = noxcolor.RGB5551Color(255, 128, 128)
-	nox_color_green_2614268  = noxcolor.RGB5551Color(128, 255, 128)
-	nox_color_cyan_2649820   = noxcolor.RGB5551Color(0, 0, 255)
-	nox_color_blue_2650684   = noxcolor.RGB5551Color(0, 160, 255)
+	defaultDarkRed_84EB10    = noxcolor.RGB5551Color(100, 0, 0)
+	defaultLightRed_84C9E4   = noxcolor.RGB5551Color(255, 128, 128)
+	defaultLightGreen_852990 = noxcolor.RGB5551Color(128, 255, 128)
+	defaultBlue_85B470       = noxcolor.RGB5551Color(0, 0, 255)
+	defaultSkyBlue_85B7D0    = noxcolor.RGB5551Color(0, 160, 255)
 	nox_color_orange_2614256 = noxcolor.RGB5551Color(240, 180, 42)
 	nox_color_yellow_2589772 = noxcolor.RGB5551Color(255, 255, 0)
 	nox_color_gray1          = noxcolor.RGB5551Color(8, 8, 8)
@@ -377,15 +377,15 @@ func initializeDefaultRenderColors_4A94A0() {
 		nox_color_gray2,
 		nox_color_gray3,
 		nox_color_white_2523948,
-		nox_color_violet_2598268,
+		defaultDarkRed_84EB10,
 		nox_color_red,
-		nox_color_red_2589776,
+		defaultLightRed_84C9E4,
 		nox_color_darkGreen,
 		nox_color_green,
-		nox_color_green_2614268,
+		defaultLightGreen_852990,
 		nox_color_darkBlue,
-		nox_color_cyan_2649820,
-		nox_color_blue_2650684,
+		defaultBlue_85B470,
+		defaultSkyBlue_85B7D0,
 		nox_color_orange_2614256,
 		nox_color_yellow_2589772,
 		nox_color_darkYellow,
@@ -670,7 +670,7 @@ func (c *Client) nox_video_cursorDrawImpl_477A30(pos image.Point) {
 		if highlighted := legacy.HighlightedDrawable_476F80(); highlighted != nil {
 			setCursorColorMultiplication_48B680(1)
 			if highlighted.Class()&6 == 0 || legacy.ClientFriendListed_495A80(highlighted.RawNetCode()) != 0 {
-				c.r.SetColorMultAndIntensity(nox_color_blue_2650684)
+				c.r.SetColorMultAndIntensity(defaultSkyBlue_85B7D0)
 			} else {
 				c.r.SetColorMultAndIntensity(nox_color_red)
 			}

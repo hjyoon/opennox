@@ -180,7 +180,7 @@ func (c *Client) drawProfile(m *Perfmon) {
 
 		p1 := image.Pt((i+0)*dx, 3*perfmonSz-m.profClientHist[(j+0)%n])
 		p2 := image.Pt((i+1)*dx, 3*perfmonSz-m.profClientHist[(j+1)%n])
-		c.r.DrawLine(p1, p2, nox_color_blue_2650684)
+		c.r.DrawLine(p1, p2, defaultSkyBlue_85B7D0)
 
 		p1 = image.Pt((i+0)*dx, 3*perfmonSz-m.profServerHist[(j+0)%n])
 		p2 = image.Pt((i+1)*dx, 3*perfmonSz-m.profServerHist[(j+1)%n])

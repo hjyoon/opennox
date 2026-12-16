@@ -81,10 +81,10 @@ func TestDrawNPCPaletteMatchesUnchangedGAMEEXE(t *testing.T) {
 		noxflags.ResetGame()
 		noxflags.SetGame(previousFlags)
 	})
-	previousWhite, previousBlue := nox_color_white_2523948, nox_color_blue_2650684
-	nox_color_white_2523948, nox_color_blue_2650684 = noxcolor.RGBA5551(0x7fff), noxcolor.RGBA5551(0x001f)
+	previousWhite, previousBlue := nox_color_white_2523948, defaultSkyBlue_85B7D0
+	nox_color_white_2523948, defaultSkyBlue_85B7D0 = noxcolor.RGBA5551(0x7fff), noxcolor.RGBA5551(0x001f)
 	t.Cleanup(func() {
-		nox_color_white_2523948, nox_color_blue_2650684 = previousWhite, previousBlue
+		nox_color_white_2523948, defaultSkyBlue_85B7D0 = previousWhite, previousBlue
 	})
 	// No HP-bar state is supplied by this bounded oracle. Preserve the entire
 	// existing ally table instead of leaking fixture state into other tests.

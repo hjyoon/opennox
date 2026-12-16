@@ -636,7 +636,7 @@ func (c *Client) drawCreatureBackEffects_4746C0(viewport *noxrender.Viewport, dr
 		return
 	}
 	if drawable.HasEnchant(server.ENCHANT_ANCHORED) {
-		c.r.DrawGlow_4B6720(viewport.ToScreenPos(drawable.Pos()), nox_color_blue_2650684, 30, 31)
+		c.r.DrawGlow_4B6720(viewport.ToScreenPos(drawable.Pos()), defaultSkyBlue_85B7D0, 30, 31)
 	}
 	if drawable.HasEnchant(server.ENCHANT_HASTED) && !isGamePaused_413A50() {
 		c.spawnHasteBubbles_474744(drawable)
@@ -749,13 +749,13 @@ func (c *Client) bubbleSpawnPosition_4747EE(origin image.Point, horizontalSpread
 // orbits in order. GAME.EXE PE32 file offsets 0x074A6E and 0x075340.
 func (c *Client) drawProtectionEnchantments_474A6E(viewport *noxrender.Viewport, drawable *client.Drawable, back bool) {
 	if drawable.HasEnchant(server.ENCHANT_PROTECT_FROM_FIRE) {
-		c.DrawProtectEffectDefault(viewport, drawable.Pos(), drawable, 0, 0, nox_color_red, nox_color_red_2589776, back)
+		c.DrawProtectEffectDefault(viewport, drawable.Pos(), drawable, 0, 0, nox_color_red, defaultLightRed_84C9E4, back)
 	}
 	if drawable.HasEnchant(server.ENCHANT_PROTECT_FROM_POISON) {
-		c.DrawProtectEffectDefault(viewport, drawable.Pos(), drawable, 85, 1, nox_color_green, nox_color_green_2614268, back)
+		c.DrawProtectEffectDefault(viewport, drawable.Pos(), drawable, 85, 1, nox_color_green, defaultLightGreen_852990, back)
 	}
 	if drawable.HasEnchant(server.ENCHANT_PROTECT_FROM_ELECTRICITY) {
-		c.DrawProtectEffectDefault(viewport, drawable.Pos(), drawable, 170, 2, nox_color_blue_2650684, nox_color_white_2523948, back)
+		c.DrawProtectEffectDefault(viewport, drawable.Pos(), drawable, 170, 2, defaultSkyBlue_85B7D0, nox_color_white_2523948, back)
 	}
 }
 
@@ -779,7 +779,7 @@ func (c *Client) drawOverheadStatus_474F0B(viewport *noxrender.Viewport, drawabl
 	}
 	if drawable.HasEnchant(server.ENCHANT_ANTI_MAGIC) {
 		c.r.Data().SetColorization_434600(1)
-		setPackedColorMultiplierAndIntensity_433E40(nox_color_blue_2650684)
+		setPackedColorMultiplierAndIntensity_433E40(defaultSkyBlue_85B7D0)
 	}
 	c.Nox_video_drawAnimatedImageOrCursorAt(legacy.AsImageRefP(*memmap.PtrPtr(0x5D4594, legacy.ConfusionStatusAnimationOffset_6E009C)), position.Add(image.Pt(-64, -64)))
 	c.r.Data().SetColorization_434600(0)

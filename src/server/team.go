@@ -58,12 +58,12 @@ func (s *serverTeams) init(sm *strman.StringManager, pr console.Printer) {
 	s.pr = pr
 	s.defs = map[TeamColor]*TeamDef{
 		TeamNone:   {Name: "advserv.wnd:None", Color: nox_color_white_2523948},
-		TeamRed:    {Name: "modifier.db:MaterialTeamRedDesc", Color: nox_color_red_2589776},
-		TeamBlue:   {Name: "modifier.db:MaterialTeamBlueDesc", Color: nox_color_blue_2650684},
-		TeamGreen:  {Name: "modifier.db:MaterialTeamGreenDesc", Color: nox_color_green_2614268},
-		TeamCyan:   {Name: "modifier.db:MaterialTeamCyanDesc", Color: nox_color_cyan_2649820},
+		TeamRed:    {Name: "modifier.db:MaterialTeamRedDesc", Color: defaultLightRed_84C9E4},
+		TeamBlue:   {Name: "modifier.db:MaterialTeamBlueDesc", Color: defaultSkyBlue_85B7D0},
+		TeamGreen:  {Name: "modifier.db:MaterialTeamGreenDesc", Color: defaultLightGreen_852990},
+		TeamCyan:   {Name: "modifier.db:MaterialTeamCyanDesc", Color: defaultBlue_85B470},
 		TeamYellow: {Name: "modifier.db:MaterialTeamYellowDesc", Color: nox_color_yellow_2589772},
-		TeamViolet: {Name: "modifier.db:MaterialTeamVioletDesc", Color: nox_color_violet_2598268},
+		TeamViolet: {Name: "modifier.db:MaterialTeamVioletDesc", Color: defaultDarkRed_84EB10},
 		TeamBlack:  {Name: "modifier.db:MaterialTeamBlackDesc", Color: nox_color_black_2650656},
 		TeamWhite:  {Name: "modifier.db:MaterialTeamWhiteDesc", Color: nox_color_white_2523948},
 		TeamOrange: {Name: "modifier.db:MaterialTeamOrangeDesc", Color: nox_color_orange_2614256},

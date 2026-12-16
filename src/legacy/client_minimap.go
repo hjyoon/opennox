@@ -388,7 +388,7 @@ func (m clientMinimapView) drawTrackedObjects_472C4A() {
 		at := m.projectMarker_472C8C(item.WorldPosition)
 		color := minimapRedColor_85B7A8()
 		if DrawableImmobileMinimapMarker_459DB0(item) != 0 {
-			color = int32(clientRenderColors.blue)
+			color = int32(clientRenderColors.skyBlue)
 		}
 		setMinimapColor(color)
 		typeIndex := item.TypeIDVal

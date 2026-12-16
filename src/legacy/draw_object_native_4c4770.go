@@ -195,7 +195,7 @@ func drawSpriteWithWorldLight_4C4770(vp *noxrender.Viewport, drawable *client.Dr
 	if drawable.HasEnchant(server.ENCHANT_FREEZE) ||
 		(drawable.Class().Has(object.ClassMonster) && drawable.Flags().Has(object.FlagSelected) &&
 			!drawable.Flags().HasAny(object.FlagDead|object.FlagDestroyed)) {
-		drawObjectSetTint(int32(clientRenderColors.blue))
+		drawObjectSetTint(int32(clientRenderColors.skyBlue))
 	} else {
 		render.Data().SetColorMultiplication_4345F0(1)
 		render.SetColorMultAndIntensityRGB(light[0], light[4], light[8])
@@ -207,7 +207,7 @@ func drawSpriteWithWorldLight_4C4770(vp *noxrender.Viewport, drawable *client.Dr
 		return
 	}
 	if !drawable.Class().Has(object.ClassPlayer) && drawable.HasEnchant(server.ENCHANT_INVULNERABLE) && !noxflags.HasGame(noxflags.GameModeCoop) {
-		tint := clientRenderColors.blue
+		tint := clientRenderColors.skyBlue
 		if gameFrame()&1 != 0 {
 			tint = clientRenderColors.white
 		}

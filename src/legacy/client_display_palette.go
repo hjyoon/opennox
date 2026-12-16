@@ -24,22 +24,22 @@ const (
 // GAME.EXE 004A9604 through 004A96A4 bind each list color index to a live word.
 func defaultRenderColorWords() [defaultRenderColorCount]*uint32 {
 	return [defaultRenderColorCount]*uint32{
-		&clientRenderColors.black, // 0085B7B4.
+		&clientRenderColors.black,
 		memmap.PtrUint32(0x852978, defaultDarkGrayColorOffset_85297C),
 		memmap.PtrUint32(0x85B3FC, DefaultGrayColorOffset_85B7B8),
 		memmap.PtrUint32(0x5D4594, defaultLightGrayColorOffset_84EA00),
-		&clientRenderColors.white,  // 0083C8C0.
-		&clientRenderColors.violet, // 0084EB10, dark red.
+		&clientRenderColors.white,
+		&clientRenderColors.darkRed,
 		memmap.PtrUint32(0x85B3FC, DefaultRedColorOffset_85B7A8),
-		&clientRenderColors.red, // 0084C9E4, light red.
+		&clientRenderColors.lightRed,
 		memmap.PtrUint32(0x85B3FC, DefaultDarkGreenColorOffset_85B7D4),
 		&worldWordStorage.clientHighlightColor_853BAC,
-		&clientRenderColors.green, // 00852990, light green.
+		&clientRenderColors.lightGreen,
 		memmap.PtrUint32(0x85B3FC, defaultDarkBlueColorOffset_85B7AC),
-		&clientRenderColors.cyan,   // 0085B470, blue.
-		&clientRenderColors.blue,   // 0085B7D0, sky blue.
-		&clientRenderColors.orange, // 00852984.
-		&clientRenderColors.yellow, // 0084C9E0.
+		&clientRenderColors.blue,
+		&clientRenderColors.skyBlue,
+		&clientRenderColors.orange,
+		&clientRenderColors.yellow,
 		memmap.PtrUint32(0x852978, defaultPaleYellowColorOffset_852978),
 	}
 }

@@ -334,7 +334,7 @@ func drawSummonCell(record *summonRecord, gridLeft, gridTop int32) {
 		fillHeight = cellHeight * int32(currentHP) / int32(maximumHP)
 	}
 	const healthBarWidth = 2 // GAME.EXE 004C228F draws along the right edge of the cell.
-	barBackgroundColor := clientRenderColors.violet
+	barBackgroundColor := clientRenderColors.darkRed
 	if poisonMarker != 0 {
 		barBackgroundColor = memmap.Uint32(0x85B3FC, summonPoisonBarColorOffset_85B7D4)
 	}
@@ -505,7 +505,7 @@ func drawSummonCommand_4C27F0(win *gui.Window, _ *gui.WindowData) int {
 			labelColor = clientRenderColors.white
 		}
 	} else if !moveOrder || hasMobileSummon_4C2E00() != 0 {
-		labelColor = clientRenderColors.blue
+		labelColor = clientRenderColors.skyBlue
 	}
 	drawSummonOutlinedText_4C2A00(textLeft, textTop, labelColor, shadowColor, text)
 	return 1

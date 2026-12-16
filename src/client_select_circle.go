@@ -28,7 +28,7 @@ func (c *Client) drawSelection_4773C0(viewport *noxrender.Viewport) {
 	if target.Class().Has(object.MaskUnits) && legacy.ClientFriendListed_495A80(target.NetCode32) == 0 {
 		switch c.srv.Rand.Other.Int(0, 1) {
 		case 0:
-			ringColor = nox_color_violet_2598268
+			ringColor = defaultDarkRed_84EB10
 		case 1:
 			ringColor = nox_color_red
 		}
@@ -37,9 +37,9 @@ func (c *Client) drawSelection_4773C0(viewport *noxrender.Viewport) {
 		case 0:
 			ringColor = nox_color_white_2523948
 		case 1:
-			ringColor = nox_color_blue_2650684
+			ringColor = defaultSkyBlue_85B7D0
 		case 2:
-			ringColor = nox_color_cyan_2649820
+			ringColor = defaultBlue_85B470
 		}
 	}
 	if !target.Class().Has(object.ClassTrigger) {

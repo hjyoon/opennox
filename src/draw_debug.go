@@ -201,7 +201,7 @@ func drawDebugAI_476270(vp *noxrender.Viewport) {
 			if i == selectedPoint {
 				cl = nox_color_red
 			} else if arr[i].X < 0.0 || arr[i].Y < 0.0 {
-				cl = nox_color_blue_2650684
+				cl = defaultSkyBlue_85B7D0
 			} else {
 				cl = nox_color_yellow_2589772
 			}

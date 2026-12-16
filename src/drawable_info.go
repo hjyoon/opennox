@@ -100,7 +100,7 @@ func (c *Client) DrawFlagOn(vp *noxrender.Viewport, dr *client.Drawable, weapons
 
 func (c *Client) EnchantColorize(dr *client.Drawable, poison bool, colors []noxcolor.RGBA5551) {
 	if dr.HasEnchant(server.ENCHANT_INVULNERABLE) {
-		cl := nox_color_blue_2650684
+		cl := defaultSkyBlue_85B7D0
 		if c.Server.Frame()%2 != 0 {
 			cl = nox_color_white_2523948
 		}
@@ -108,7 +108,7 @@ func (c *Client) EnchantColorize(dr *client.Drawable, poison bool, colors []noxc
 			colors[i] = cl
 		}
 	} else if dr.HasEnchant(server.ENCHANT_FREEZE) {
-		cl := nox_color_blue_2650684
+		cl := defaultSkyBlue_85B7D0
 		for i := range colors {
 			colors[i] = cl
 		}

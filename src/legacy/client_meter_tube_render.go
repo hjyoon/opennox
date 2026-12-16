@@ -146,7 +146,7 @@ func drawClientFloatingMeter(win *gui.Window, _ *gui.WindowData) int {
 	drawMeterRect(int32(x), int32(y), 2, 48)
 	setMeterColor(meter.color)
 	drawMeterRect(int32(x), int32(y-fill+48), 2, int32(fill))
-	border := int32(clientRenderColors.violet)
+	border := int32(clientRenderColors.darkRed)
 	if index != 0 {
 		border = memmap.Int32(0x85B3FC, 944)
 	} else if clientTubeState.poisoned != 0 {

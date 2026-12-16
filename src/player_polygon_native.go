@@ -1,7 +1,6 @@
 package opennox
 
 import (
-	"math"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -10,6 +9,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -21,10 +21,13 @@ const (
 )
 
 func polygonFloatToIntNative4217B0(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(float64(value)))
+	return legacycrt.TruncateSignedDWORD(value)
+}
+
+func playerPolygonPositionUnchanged421C70(current, previous types.Pointf) bool {
+	// Both FCOMP instructions test C3, which is set for equal and unordered.
+	return !(current.X < previous.X || current.X > previous.X ||
+		current.Y < previous.Y || current.Y > previous.Y)
 }
 
 func polygonByIDNative4214A0(id uint32) *legacy.Nox_player_polygon_check_data {
@@ -105,7 +108,7 @@ func (s *Server) questCheckSecretAreaNative421C70(unit *server.Object) {
 			polygon = polygonByIDNative4214A0(id)
 		}
 	} else {
-		if current != playerPolygonUninitialized421C70 && unit.WorldPosition == unit.PreviousPosition {
+		if current != playerPolygonUninitialized421C70 && playerPolygonPositionUnchanged421C70(unit.WorldPosition, unit.PreviousPosition) {
 			return
 		}
 		polygon = polygonAtPointNative4217B0(unit.WorldPosition, current)

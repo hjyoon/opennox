@@ -17,6 +17,7 @@ import (
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
@@ -189,11 +190,17 @@ func (s *Server) nox_server_questMapNextLevel() {
 	legacy.RecordQuestMapUse_4D10F0(name)
 	legacy.SetQuestWarpEnabled_4D7520(1)
 	if !questLevelWarpInfinite {
-		cutoff := uint(s.Balance.Float("WarpGateCutoffStage"))
-		if uint(s.nox_game_getQuestStage_4E3CC0()) >= cutoff {
+		cutoff := s.Balance.Float32("WarpGateCutoffStage")
+		if questWarpCutoffReached_4D2075(uint32(s.nox_game_getQuestStage_4E3CC0()), cutoff) {
 			legacy.SetQuestWarpEnabled_4D7520(0)
 		}
 	}
+}
+
+// 004D2069 passes the stored cutoff to the signed QWORD conversion.
+// 004D2075–004D2077 compares the low DWORD as unsigned.
+func questWarpCutoffReached_4D2075(stage uint32, cutoff float32) bool {
+	return stage >= uint32(legacycrt.TruncateSignedQWORDLow(float64(cutoff)))
 }
 
 // GAME.EXE 004D6FEE retains a pointer to the requested name buffer.

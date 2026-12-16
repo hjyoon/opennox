@@ -7,6 +7,7 @@ import (
 	"github.com/opennox/libs/things"
 
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -37,9 +38,10 @@ func dispelMissile_52BC90(missile *server.Object) {
 // GAME.EXE 0052BBD2 uses the fourth argument's PE32 position at +0x38.
 func castCounterspell_52BBB0(spellID spell.ID, source, owner, castingObject *server.Object, arg *server.SpellAcceptArg, level int) int {
 	s := noxServer
-	radius := s.Balance.Float("CounterspellRange")
+	radius := s.Balance.Float32("CounterspellRange")
+	radiusSquared := float64(radius) * float64(radius)
 	def := s.Spells.DefByInd(spellID)
-	s.Map.EachMissileInCircle(castingObject.WorldPosition, float32(radius), func(missile *server.Object) bool {
+	s.Map.EachMissileInCircle(castingObject.WorldPosition, radius, func(missile *server.Object) bool {
 		dispelMissile_52BC90(missile)
 		return true
 	})
@@ -47,14 +49,16 @@ func castCounterspell_52BBB0(spellID spell.ID, source, owner, castingObject *ser
 		durationSpell := spell.ID(record.Spell)
 		if s.Spells.HasFlags(durationSpell, things.SpellCanCounter) &&
 			(record.StateFlags&server.DurationSpellCastFromWand == 0 || durationSpell == spell.SPELL_CHAIN_LIGHTNING) {
-			dx := float64(record.CastOrigin.X - castingObject.WorldPosition.X)
-			dy := float64(record.CastOrigin.Y - castingObject.WorldPosition.Y)
-			if dy*dy+dx*dx <= radius*radius {
+			// 0052BC0B–0052BC28 retains the coordinate differences and squared distance in x87.
+			dx := legacycrt.Add53TowardZero(float64(record.CastOrigin.X), -float64(castingObject.WorldPosition.X))
+			dy := legacycrt.Add53TowardZero(float64(record.CastOrigin.Y), -float64(castingObject.WorldPosition.Y))
+			square := legacycrt.Add53TowardZero(legacycrt.Mul53TowardZero(dy, dy), legacycrt.Mul53TowardZero(dx, dx))
+			if square <= radiusSquared {
 				s.Spells.Dur.CancelSpell(record)
 			}
 		}
 	}
-	s.Map.EachObjInCircle(castingObject.WorldPosition, float32(radius), func(target *server.Object) bool {
+	s.Map.EachObjInCircle(castingObject.WorldPosition, radius, func(target *server.Object) bool {
 		sentDispelEffect := false
 		if target != castingObject && target.ObjFlags&(object.FlagDestroyed|object.FlagDead) == 0 {
 			for enc := server.EnchantID(0); enc < 32; enc++ {

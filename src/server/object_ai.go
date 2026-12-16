@@ -193,51 +193,6 @@ func (obj *Object) MonsterCancelDurSpell(exp spell.ID) {
 	}
 }
 
-func (obj *Object) ReactToRecentDamage_545E60() int {
-	s := obj.Server()
-
-	update := obj.UpdateDataMonster()
-	damageFrame := obj.DamageFrame
-	if update.HandledDamageFrame >= damageFrame || s.Frame()-damageFrame >= s.SecToFrames(10) {
-		return 0
-	}
-	update.HandledDamageFrame = damageFrame
-	if obj.DamageSource != nil {
-		if attacker := obj.DamageSource.GetOwnerUnit(); attacker != nil {
-			if !s.IsEnemyTo(obj, attacker) {
-				return 0
-			}
-			canInteract := s.CanInteract(obj, attacker, 0)
-			if s.IsPlant(obj) {
-				if !canInteract {
-					return 0
-				}
-				obj.MonsterPushAction(ai.DEPENDENCY_ENEMY_CLOSER_THAN, float32(update.SightRange)*1.05)
-			} else {
-				obj.MonsterPushAction(ai.DEPENDENCY_UNDER_ATTACK, s.Frame())
-			}
-			obj.MonsterPushAction(ai.ACTION_FIGHT, attacker.Pos(), s.Frame())
-			if !canInteract {
-				obj.MonsterPushAction(ai.DEPENDENCY_NO_VISIBLE_ENEMY)
-				if obj.Nox_xxx_monsterCanAttackAtWill_534390() {
-					obj.MonsterPushAction(ai.DEPENDENCY_NO_INTERESTING_SOUND)
-				}
-				obj.MonsterPushAction(ai.ACTION_MOVE_TO, attacker.Pos(), 0)
-			}
-			return 1
-		}
-	}
-	if !obj.UpdateDataMonster().HasAction(ai.ACTION_ROAM) {
-		obj.MonsterPushAction(ai.DEPENDENCY_TIME, s.SecToFrames(5))
-		obj.MonsterPushAction(ai.DEPENDENCY_NO_VISIBLE_ENEMY)
-		if obj.Nox_xxx_monsterCanAttackAtWill_534390() {
-			obj.MonsterPushAction(ai.DEPENDENCY_NO_INTERESTING_SOUND)
-		}
-		obj.MonsterPushAction(ai.ACTION_ROAM, 0, 0, -128)
-	}
-	return 0
-}
-
 // FindVisibleEnemy_5335D0 uses the search radius as the initial distance score.
 // GAME.EXE 005335F1 stores this bound before the circular map query.
 func (s *Server) FindVisibleEnemy_5335D0(searcher *Object, searchRadius float32) *Object {

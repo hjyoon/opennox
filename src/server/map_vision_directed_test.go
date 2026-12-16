@@ -26,6 +26,31 @@ func directedVisionUnit(pos types.Pointf) *Object {
 	return u
 }
 
+func TestMapTraceVision537110VisitsLaterCandidatesAfterOcclusion(t *testing.T) {
+	s := newDirectedVisionMap(t)
+	s.Map.rectQueryGenerations[0] = 13
+	// Register these circles in the order used by the original run. The
+	// blocker occupies the first candidate-list position along the scan.
+	far := indexRectProbe_517C10(&s.Map, types.Ptf(396.6, 393.04), 3)
+	observer := indexRectProbe_517C10(&s.Map, types.Ptf(270, 280), 4)
+	target := indexRectProbe_517C10(&s.Map, types.Ptf(425, 437), 4)
+	blocker := indexRectProbe_517C10(&s.Map, types.Ptf(293.25, 303.55), 6)
+	middle := indexRectProbe_517C10(&s.Map, types.Ptf(346.4, 355.36), 4)
+	objects := []*Object{far, observer, target, blocker, middle}
+	for _, obj := range objects {
+		obj.ObjFlags |= object.FlagShadow
+	}
+
+	if s.MapTraceVision(observer, target) {
+		t.Fatal("vision passed through the first circle")
+	}
+	for _, obj := range objects {
+		if want := [2]uint32{14, 0}; obj.RectVisitGenerations != want {
+			t.Errorf("object at %v: generations=%v want=%v", obj.Pos(), obj.RectVisitGenerations, want)
+		}
+	}
+}
+
 func TestMapTraceVisionDoorCoordinateSpills(t *testing.T) {
 	// These positions cross binary32 precision boundaries when the door
 	// offsets are applied. The expected words are from GAME.EXE.

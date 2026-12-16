@@ -348,8 +348,8 @@ func TestDeathBallDoorReflect57B770RepresentativeBits(t *testing.T) {
 		wantX     uint32
 		wantY     uint32
 	}{
-		{velocityX: 3, velocityY: 4, normalX: 0, normalY: 32, wantX: 0x403ece3c, wantY: 0xc07e6850},
-		{velocityX: -7.25, velocityY: 1.5, normalX: 23, normalY: -23, wantX: 0x3fbed32a, wantY: 0xc0e6947e},
+		{velocityX: 3, velocityY: 4, normalX: 0, normalY: 32, wantX: 0x403ece3b, wantY: 0xc07e684f},
+		{velocityX: -7.25, velocityY: 1.5, normalX: 23, normalY: -23, wantX: 0x3fbed32e, wantY: 0xc0e6947c},
 		{velocityX: math.Float32frombits(0x80000000), velocityY: 0, normalX: 0, normalY: 0, wantX: 0x80000000, wantY: 0},
 	}
 	for _, tc := range tests {

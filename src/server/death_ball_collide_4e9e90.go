@@ -41,24 +41,6 @@ type deathBallCollideHooks4E9E90[O, C, U, P comparable] struct {
 	damageMap         func(int32, int32, int32, uint32, O)
 }
 
-// Keep the Win32 x87 53-bit precision boundaries explicit and prevent a
-// target compiler from contracting multiply-plus-add sequences to FMA.
-//
-//go:noinline
-func deathBallAdd64(a, b float64) float64 { return a + b }
-
-//go:noinline
-func deathBallSub64(a, b float64) float64 { return a - b }
-
-//go:noinline
-func deathBallMul64(a, b float64) float64 { return a * b }
-
-//go:noinline
-func deathBallDiv64(a, b float64) float64 { return a / b }
-
-//go:noinline
-func deathBallSqrt64(value float64) float64 { return math.Sqrt(value) }
-
 // deathBallCollide4E9E90 preserves GAME.EXE 004E9E90. The target class is
 // the first object field observed. Door collisions copy both previous-position
 // words before any live position reload, construct the original table normal,
@@ -81,17 +63,18 @@ func deathBallCollide4E9E90[O, C, U, P comparable](
 			hooks.storeNewY(source, previousY)
 
 			targetX := hooks.loadPosX(target)
-			deltaX := deathBallSub64(float64(targetX), float64(hooks.loadPrevX(source)))
+			deltaX := objectForceSub53_52DF80(float64(targetX), objectForceMemory32_52DF80(hooks.loadPrevX(source)))
 			targetY := hooks.loadPosY(target)
 			directionY := hooks.loadDoorDirection(update)
-			deltaY := deathBallSub64(float64(targetY), float64(hooks.loadPrevY(source)))
+			deltaY := objectForceSub53_52DF80(float64(targetY), objectForceMemory32_52DF80(hooks.loadPrevY(source)))
 
-			normalX := float32(-float64(hooks.loadDirectionY(directionY)))
+			normalX := legacycrt.Float32TowardZero(-float64(hooks.loadDirectionY(directionY)))
 			directionX := hooks.loadDoorDirection(update)
-			normalY := float32(hooks.loadDirectionX(directionX))
-			dot := deathBallAdd64(
-				deathBallMul64(float64(normalY), deltaY),
-				deathBallMul64(float64(normalX), deltaX),
+			wideNormalY := float64(hooks.loadDirectionX(directionX))
+			normalY := legacycrt.Float32TowardZero(wideNormalY)
+			dot := objectForceAdd53_52DF80(
+				objectForceMul53_52DF80(wideNormalY, deltaY),
+				objectForceMul53_52DF80(float64(normalX), deltaX),
 			)
 			// GAME.EXE negates only for an ordered, strict positive result.
 			// Equal, negative, and unordered values keep the original normal.
@@ -144,56 +127,51 @@ type deathBallDoorReflectHooks57B770[V comparable] struct {
 	storeVelocityY func(V, float32)
 }
 
-// deathBallDoorReflectCore57B770 preserves GAME.EXE 0057B770. Inputs are
-// binary32, intermediate x87 operations use the executable's 53-bit precision
-// mode, and the four explicit local FSTP sites are represented by float32
-// conversions. Velocity is reloaded in X,Y,Y,X order and stored X before Y.
+// deathBallDoorReflectCore57B770 uses the gameplay x87 precision and store
+// boundaries of GAME.EXE 0057B770. It reloads velocity in X,Y,Y,X order
+// and stores X before Y.
 func deathBallDoorReflectCore57B770[V comparable](
 	velocity V,
 	normalX, normalY float32,
 	hooks deathBallDoorReflectHooks57B770[V],
 ) {
-	nx := float64(normalX)
-	ny := float64(normalY)
-	lengthSquared := deathBallAdd64(deathBallMul64(nx, nx), deathBallMul64(ny, ny))
-	denominator := deathBallAdd64(
-		deathBallSqrt64(lengthSquared),
+	memory := objectForceMemory32_52DF80
+	add, sub := objectForceAdd53_52DF80, objectForceSub53_52DF80
+	mul, div := objectForceMul53_52DF80, objectForceDiv53_52DF80
+	spill := legacycrt.Float32TowardZero
+	nx, ny := float64(normalX), float64(normalY)
+	nxMem, nyMem := memory(normalX), memory(normalY)
+	lengthSquared := add(mul(nx, nx), mul(ny, ny))
+	denominator := add(
+		monsterMoveForceSqrtChop53_50D50C(lengthSquared),
 		float64(math.Float32frombits(deathBallReflectEpsilonBits57B770)),
 	)
 
 	velocityXForParallel := hooks.loadVelocityX(velocity)
 	velocityYForParallel := hooks.loadVelocityY(velocity)
-	parallel := deathBallDiv64(
-		deathBallAdd64(
-			deathBallMul64(float64(velocityXForParallel), nx),
-			deathBallMul64(float64(velocityYForParallel), ny),
+	parallel := div(
+		add(
+			mul(float64(velocityXForParallel), nxMem),
+			mul(float64(velocityYForParallel), nyMem),
 		),
 		denominator,
 	)
 	negativeY := -ny
 	velocityYForOrthogonal := hooks.loadVelocityY(velocity)
 	velocityXForOrthogonal := hooks.loadVelocityX(velocity)
-	orthogonal := float32(deathBallDiv64(
-		deathBallAdd64(
-			deathBallMul64(nx, float64(velocityYForOrthogonal)),
-			deathBallMul64(negativeY, float64(velocityXForOrthogonal)),
+	orthogonal := spill(div(
+		add(
+			mul(nx, memory(velocityYForOrthogonal)),
+			mul(negativeY, memory(velocityXForOrthogonal)),
 		),
 		denominator,
 	))
-	parallelX := float32(deathBallDiv64(deathBallMul64(parallel, nx), denominator))
-	parallelY := float32(deathBallDiv64(deathBallMul64(parallel, ny), denominator))
-	orthogonalX := float32(deathBallDiv64(
-		deathBallMul64(float64(orthogonal), negativeY),
-		denominator,
-	))
-	orthogonalY := deathBallDiv64(
-		deathBallMul64(float64(orthogonal), nx),
-		denominator,
-	)
-	resultX := float32(deathBallSub64(float64(orthogonalX), float64(parallelX)))
-	resultY := float32(deathBallSub64(orthogonalY, float64(parallelY)))
-	hooks.storeVelocityX(velocity, resultX)
-	hooks.storeVelocityY(velocity, resultY)
+	parallelX := spill(div(mul(parallel, nxMem), denominator))
+	parallelY := spill(div(mul(parallel, nyMem), denominator))
+	orthogonalX := spill(div(mul(float64(orthogonal), negativeY), denominator))
+	orthogonalY := div(mul(float64(orthogonal), nxMem), denominator)
+	hooks.storeVelocityX(velocity, spill(sub(float64(orthogonalX), memory(parallelX))))
+	hooks.storeVelocityY(velocity, spill(sub(orthogonalY, memory(parallelY))))
 }
 
 func deathBallDoorReflect57B770(velocityX, velocityY, normalX, normalY float32) (float32, float32) {

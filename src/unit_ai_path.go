@@ -12,6 +12,7 @@ import (
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -437,16 +438,16 @@ func (s *Server) adjustPathStartFromWall_50C8D0(obj *server.Object, gpos *ntype.
 
 // aiPathPreCheckWallStep50C8D0 preserves the asymmetric x87 spill sequence in
 // GAME.EXE 0050C8F5..0050C986. The X cell center and delta remain in the x87
-// stack, while the Y center and delta are each stored through binary32 before
-// the dominant-axis comparison. FCOMPP selects X for both a strict
-// abs(Y)<abs(X) result and an unordered comparison. The following FCOMPS
+// stack, while the Y center and delta are each stored through binary32 with
+// round-toward-zero. FCOMPP selects X for a strict abs(Y)<abs(X) result and
+// an unordered comparison. The following FCOMPS
 // increments only for a strictly positive selected delta, so zero and NaN
 // both decrement.
 func aiPathPreCheckWallStep50C8D0(obj *server.Object, gpos *ntype.Point32) {
 	centerX := float64(gpos.X)*23.0 + 11.5
-	centerY := float32(float64(gpos.Y)*23.0 + 11.5)
-	dx := float64(obj.WorldPosition.X) - centerX
-	dy := float32(float64(obj.WorldPosition.Y) - float64(centerY))
+	centerY := legacycrt.Float32TowardZero(float64(gpos.Y)*23.0 + 11.5)
+	dx := legacycrt.Add53TowardZero(float64(obj.WorldPosition.X), -centerX)
+	dy := legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(float64(obj.WorldPosition.Y), -float64(centerY)))
 
 	useX := math.IsNaN(dx) || math.IsNaN(float64(dy)) || math.Abs(float64(dy)) < math.Abs(dx)
 	if useX {

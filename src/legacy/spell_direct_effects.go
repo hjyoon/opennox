@@ -1,12 +1,14 @@
 package legacy
 
 import (
-	"math"
-
+	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/spell"
 
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
 )
+
+const shieldUnavailableFlags52F5A0 = object.FlagDead | object.FlagDestroyed
 
 type shieldNativeDeps52F5A0 struct {
 	balance func(string, int) float64
@@ -15,30 +17,31 @@ type shieldNativeDeps52F5A0 struct {
 	off     func(*server.Object, int) int
 }
 
-func shieldRoundNative52F5A0(value float64) int32 {
-	if math.IsNaN(value) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(value))
+// GAME.EXE 0052F5FE and 0052F635 store the balance value as binary32 before
+// using the gameplay FISTP conversion.
+func shieldBalanceValue52F5A0(value float64) int32 {
+	return server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(value))
 }
 
 func shieldCreateNative52F5A0(sp *server.DurSpell, deps shieldNativeDeps52F5A0) int {
 	target := sp.Target
-	if target == nil || target.ObjFlags&0x8020 != 0 ||
-		target.ObjClass&2 != 0 && target.ObjSubClass&4 != 0 ||
-		target.ObjClass&6 == 0 {
+	if target == nil || target.Flags().HasAny(shieldUnavailableFlags52F5A0) ||
+		target.Class().Has(object.ClassMonster) && target.SubClass().AsMonster().Has(object.MonsterLarge) ||
+		!target.Class().HasAny(object.MaskUnits) {
 		return 1
 	}
-	level := int(sp.Level)
-	duration := shieldRoundNative52F5A0(deps.balance("ShieldDuration", level-1))
-	deps.apply(target, 26, int16(duration), byte(sp.Level))
-	sp.ExpirationFrame = uint32(duration) + deps.frame()
-	sp.EffectData0 = shieldRoundNative52F5A0(deps.balance("ShieldHealth", level-1))
+	duration := shieldBalanceValue52F5A0(deps.balance("ShieldDuration", int(int32(sp.Level-1))))
+	power := byte(sp.Level)
+	deps.apply(sp.Target, int(server.ENCHANT_SHIELD), int16(duration), power)
+	frame := deps.frame()
+	healthIndex := int(int32(sp.Level - 1))
+	sp.ExpirationFrame = frame + uint32(duration)
+	sp.EffectData0 = shieldBalanceValue52F5A0(deps.balance("ShieldHealth", healthIndex))
 	return 0
 }
 
 func shieldUpdateNative52F650(sp *server.DurSpell) int {
-	if sp.Target == nil || sp.Target.ObjFlags&0x8020 != 0 {
+	if sp.Target == nil || sp.Target.Flags().HasAny(shieldUnavailableFlags52F5A0) {
 		return 1
 	}
 	return 0
@@ -48,7 +51,7 @@ func shieldDestroyNative52F670(sp *server.DurSpell, deps shieldNativeDeps52F5A0)
 	if sp.Target == nil {
 		return 0
 	}
-	return deps.off(sp.Target, 26)
+	return deps.off(sp.Target, int(server.ENCHANT_SHIELD))
 }
 
 func shieldNativeDeps() shieldNativeDeps52F5A0 {

@@ -12149,7 +12149,7 @@
       "address": "0x004DF360",
       "size": 90,
       "sha256": "249f1a2c1b4d1e72baab984fb59413620208acd6f8f25517e63c5dc83b4aab09",
-      "purpose": "send the exact nine-byte MSG_SIMPLE_OBJ packet with type, unit code and x87-rounded coordinates through the sequenced important-packet sender"
+      "purpose": "Send the nine-byte MSG_SIMPLE_OBJ packet with type, unit code and coordinates truncated in the gameplay x87 mode through the sequenced important-packet sender."
     },
     {
       "name": "nox_xxx_netSendSimpleObject2_4DF360_padding",
@@ -28707,6 +28707,13 @@
       "purpose": "the exact decoded direct rel32 call that applies one damage in the continuing ChannelLife branch"
     },
     {
+      "name": "createShield_52F5A0",
+      "address": "0x0052F5A0",
+      "size": 172,
+      "sha256": "5f801aab8cde6a7fa4c4fa9b20d879916fbf60e694c987cfbc8bd1c572b01e67",
+      "purpose": "Complete Shield creation at PE32 offset 0x12F5A0. Spills duration and health to binary32, truncates with 00419A70 and re-reads the target, level and gameplay frame around the services."
+    },
+    {
       "name": "nox_xxx_buffApplyTo_4FF380_call_52F617",
       "address": "0x0052F617",
       "size": 5,
@@ -36471,6 +36478,13 @@
     }
   ],
   "data": [
+    {
+      "name": "shieldBalanceKeys_5C6A48",
+      "address": "0x005C6A48",
+      "size": 32,
+      "sha256": "ae21f0e0efe25a6543b24d4d308b84c66013e89926d103de4b0188985fccffdb",
+      "purpose": "ShieldDuration and ShieldHealth balance keys and padding read by 0052F5A0. PE32 file offset 0x1C6A48."
+    },
     {
       "name": "wallSightMaskDirections_5AB774",
       "address": "0x005AB774",

@@ -17,8 +17,8 @@ func (s *Server) MapTraceRayAt(start, end types.Pointf, outPos *types.Pointf, ou
 		return false
 	}
 	traceCell := func(cell image.Point) bool {
-		intersections := s.traceWallCell_57C9A0(cell, start, end, flags)
-		if len(intersections) == 0 {
+		var intersections [2]types.Pointf
+		if s.traceWallCell_57C9A0(cell, start, end, &intersections, flags) == 0 {
 			return false
 		}
 		if outPos != nil {

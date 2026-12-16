@@ -584,59 +584,6 @@ func updateMonster_50A5C0(monster *server.Object) {
 	}
 }
 
-type AIActionIdle struct{}
-
-func (AIActionIdle) Type() ai.ActionType {
-	return ai.ACTION_IDLE
-}
-func (AIActionIdle) Start(obj *server.Object) {
-	u := asObjectS(obj)
-	s := u.Server()
-	ud := u.UpdateDataMonster()
-	cur := ud.AIStackHead()
-	cur.Args[0] = uintptr(s.Frame())
-}
-func (AIActionIdle) End(_ *server.Object)    {}
-func (AIActionIdle) Cancel(_ *server.Object) {}
-
-func (AIActionIdle) Update(u *server.Object) {
-	s := asObjectS(u).getServer()
-	ud := u.UpdateDataMonster()
-	// GAME.EXE 00546873 sign-extends the map's delay and compares all 32
-	// bits of the elapsed frame count.
-	elapsed := s.Frame() - ud.AIStackHead().ArgU32(0)
-	if int32(elapsed) == int32(int16(ud.IdleCallbackDelayFrames)) {
-		s.noxScript.ScriptCallback(&ud.ScriptLookingForEnemy, nil, u, server.NoxEventMonsterIdle)
-	}
-	if u.Flags().Has(object.FlagEnabled) && (u.HasModerateAggression_5343C0() || u.Nox_xxx_monsterCanAttackAtWill_534390()) {
-		if enemy := asObjectS(ud.CurrentEnemy); enemy != nil {
-			u.MonsterPushAction(ai.ACTION_FIGHT, enemy.Pos(), s.Frame())
-			return
-		}
-		if legacy.MonsterInvestigateSound_5466F0(u) != 0 {
-			return
-		}
-	}
-	if !u.Flags().Has(object.FlagEnabled) || u.HasLowAggression_534440() || u.ReactToRecentDamage_545E60() == 0 {
-		if s.IsMimic(u) {
-			if !u.HasEnchant(server.ENCHANT_ANTI_MAGIC) {
-				legacy.Nox_xxx_mobHealSomeone_5411A0(u)
-			}
-		} else {
-			if u.MonsterLookAtDamager() {
-				return
-			}
-			if s.Frame()-ud.ActionResetFrame <= s.TickRate()/2 || u.WorldPosition == u.PreviousPosition {
-				if !u.HasEnchant(server.ENCHANT_ANTI_MAGIC) {
-					legacy.Nox_xxx_mobHealSomeone_5411A0(u)
-				}
-			} else {
-				u.MonsterPushAction(ai.ACTION_FACE_LOCATION, u.PreviousPosition)
-			}
-		}
-	}
-}
-
 type AIActionCastOnObj struct{}
 
 func (AIActionCastOnObj) Type() ai.ActionType {

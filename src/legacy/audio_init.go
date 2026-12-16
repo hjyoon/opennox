@@ -11,22 +11,52 @@ import (
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
+const (
+	dialogAudioDataOffset_69F320   = 0x69F320 - 0x5D4594
+	musicVolumeTimersOffset_69BA08 = 0x69BA08 - 0x5D4594
+)
+
+type dialogAudioData struct {
+	playingVolume uint32           // PE32 0069F320, volume of the active stream.
+	_             [12]byte         // PE32 0069F324–0069F32F.
+	fadeTimers    timer.TimerGroup // PE32 0069F330, initialized by 0044D83D.
+	_             [8]byte          // PE32 0069F390–0069F397.
+	volumeTimers  timer.TimerGroup // PE32 0069F398, read by the mixer at 0044D5C9.
+	_             uint32           // PE32 0069F3F8, owned by clientAudioStorage.
+	startupWord   uint32           // PE32 0069F3FC, cleared at 0044D87D.
+}
+
+var (
+	_ [0x10]byte = [unsafe.Offsetof(dialogAudioData{}.fadeTimers)]byte{}
+	_ [0x78]byte = [unsafe.Offsetof(dialogAudioData{}.volumeTimers)]byte{}
+	_ [0xDC]byte = [unsafe.Offsetof(dialogAudioData{}.startupWord)]byte{}
+)
+
+func dialogAudioData_69F320() *dialogAudioData {
+	return memmap.PtrT[dialogAudioData](0x5D4594, dialogAudioDataOffset_69F320)
+}
+
 var (
 	Dialogs                         *dialog.Dialog
 	dialogUsingCDInstallPath_5A4FE8 uint32 = 1
 )
 
 func initDialog() {
-	Dialogs = dialog.NewDialog(
+	data := dialogAudioData_69F320()
+	d := dialog.NewDialog(
 		"dialog",
 		&briefingStorage.dialogEnabled_5A4FE0,
-		&clientAudioStorage.dialogPlaybackPhase_69F324, &clientAudioStorage.dialogMusicPauseHeld_69F400, &dialogUsingCDInstallPath_5A4FE8, &clientAudioStorage.dialogInitialized_69F3F8, &dialogAudioDriver_69F408,
-		memmap.PtrUint32(0x5D4594, 830860),
+		&clientAudioStorage.dialogPlaybackPhase_69F324,
+		&clientAudioStorage.dialogMusicPauseHeld_69F400,
+		&dialogUsingCDInstallPath_5A4FE8,
+		&clientAudioStorage.dialogInitialized_69F3F8,
+		&dialogAudioDriver_69F408,
+		&data.playingVolume,
 		func() *strman.StringManager {
 			return GetServer().S().Strings()
 		},
-		memmap.PtrT[timer.TimerGroup](0x5D4594, 830876),
-		memmap.PtrT[timer.TimerGroup](0x5D4594, 830980),
+		&data.fadeTimers,
+		&data.volumeTimers,
 		(*timer.TimerGroup)(audioPointers.masterVolumeTimers_59ACE8),
 		(*timer.TimerGroup)(audioPointers.dialogVolumeTimers_5A4FE4),
 		LegacyCDInstallPath_413890,
@@ -42,34 +72,29 @@ func initDialog() {
 		SetDialogInitWord_69F3FC,
 		func() uint32 { return uint32(MusicUsingCDInstallPath_59DBE8()) },
 	)
+	d.BindVolumeTimerSlots(
+		(**timer.TimerGroup)(unsafe.Pointer(&audioPointers.masterVolumeTimers_59ACE8)),
+		(**timer.TimerGroup)(unsafe.Pointer(&audioPointers.dialogVolumeTimers_5A4FE4)),
+	)
+	Dialogs = d
 }
 
 func SetDialogInitWord_69F3FC(v uint32) {
-	*memmap.PtrUint32(0x5D4594, 831080) = v
+	dialogAudioData_69F320().startupWord = v
 }
 
 func initMusic() {
-	var (
-		musicStackDepth_69BA84    *uint32            = &clientAudioStorage.musicStackDepth_69BA84
-		musicScopeDepth_69BA88    *uint32            = &clientAudioStorage.musicScopeDepth_69BA88
-		musicEnabled_59DBE4       *uint32            = &clientAudioStorage.musicEnabled_59DBE4
-		usingCDInstallPath_59DBE8 *uint32            = &clientAudioStorage.musicUsingCDInstallPath_59DBE8
-		initialized_69BA68        *uint32            = &clientAudioStorage.musicInitialized_69BA68
-		musicVolumeTimers_69BA08  *timer.TimerGroup  = memmap.PtrT[timer.TimerGroup](0x5d4594, 816244)
-		masterVolumeTimers_59ACE8 **timer.TimerGroup = (**timer.TimerGroup)(unsafe.Pointer(&audioPointers.masterVolumeTimers_59ACE8))
-		playbackPhase_69BA70      *uint32            = &clientAudioStorage.musicPlaybackPhase_69BA70
-	)
 	MusicModule = music.NewModule(
 		"music",
-		musicStackDepth_69BA84,
-		musicScopeDepth_69BA88,
+		&clientAudioStorage.musicStackDepth_69BA84,
+		&clientAudioStorage.musicScopeDepth_69BA88,
 		&musicAudioDriver,
-		musicEnabled_59DBE4,
-		usingCDInstallPath_59DBE8,
-		initialized_69BA68,
-		musicVolumeTimers_69BA08,
-		masterVolumeTimers_59ACE8,
-		playbackPhase_69BA70,
+		&clientAudioStorage.musicEnabled_59DBE4,
+		&clientAudioStorage.musicUsingCDInstallPath_59DBE8,
+		&clientAudioStorage.musicInitialized_69BA68,
+		memmap.PtrT[timer.TimerGroup](0x5D4594, musicVolumeTimersOffset_69BA08),
+		(**timer.TimerGroup)(unsafe.Pointer(&audioPointers.masterVolumeTimers_59ACE8)),
+		&clientAudioStorage.musicPlaybackPhase_69BA70,
 		func() ail.Driver {
 			drv := DigitalAudioDriver_43F130()
 			setMusicAudioDriver(drv)

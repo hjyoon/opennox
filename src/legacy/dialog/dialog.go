@@ -39,8 +39,8 @@ func NewDialog(
 		getStrings:                 getStrings,
 		fadeTimers_69F330:          fadeTimers_69F330,
 		volumeTimers_69F398:        volumeTimers_69F398,
-		masterVolumeTimers_59ACE8:  masterVolumeTimers_59ACE8,
-		volumeControlTimers_5A4FE4: volumeControlTimers_5A4FE4,
+		masterVolumeTimers_59ACE8:  &masterVolumeTimers_59ACE8,
+		volumeControlTimers_5A4FE4: &volumeControlTimers_5A4FE4,
 		cdInstallDir:               cdInstallDir,
 		playingVolume_69F320:       playingVolume_69F320,
 
@@ -68,8 +68,8 @@ type Dialog struct {
 	audioDriver_69F408         *ail.Driver
 	fadeTimers_69F330          *timer.TimerGroup
 	volumeTimers_69F398        *timer.TimerGroup
-	masterVolumeTimers_59ACE8  *timer.TimerGroup
-	volumeControlTimers_5A4FE4 *timer.TimerGroup
+	masterVolumeTimers_59ACE8  **timer.TimerGroup
+	volumeControlTimers_5A4FE4 **timer.TimerGroup
 	getStrings                 func() *strman.StringManager
 	cdInstallDir               func() string // Original CD install directory provider.
 	playingVolume_69F320       *uint32
@@ -110,6 +110,13 @@ func (d *Dialog) GetStream() ail.Stream {
 
 func (d *Dialog) SetStream(stream ail.Stream) {
 	d.stream_69F404 = stream
+}
+
+// BindVolumeTimerSlots supplies the live timer references loaded by GAME.EXE
+// at 0044D571, 0044D5E2 and 0044D606.
+func (d *Dialog) BindVolumeTimerSlots(master, control **timer.TimerGroup) {
+	d.masterVolumeTimers_59ACE8 = master
+	d.volumeControlTimers_5A4FE4 = control
 }
 
 func (d *Dialog) getDriver() ail.Driver {
@@ -163,7 +170,7 @@ func (d *Dialog) ClearDialogRequest_44D8F0() {
 
 func (d *Dialog) ApplyDialogVolume_44D5C0(stream ail.Stream, dialogVolume int) {
 	if stream != 0 {
-		outputVolume := (d.masterVolumeTimers_59ACE8.Timers[0].Current >> 16) *
+		outputVolume := ((*d.masterVolumeTimers_59ACE8).Timers[0].Current >> 16) *
 			((d.fadeTimers_69F330.Timers[0].Current >> 16) *
 				((d.volumeTimers_69F398.Timers[0].Current >> 16) *
 					uint32(dialogVolume) /
@@ -171,7 +178,7 @@ func (d *Dialog) ApplyDialogVolume_44D5C0(stream ail.Stream, dialogVolume int) {
 				0x4000) /
 			0x4000
 		d.fadeTimers_69F330.Timers[0].Flags &= 0xFFFFFFFD
-		d.volumeControlTimers_5A4FE4.Timers[0].Flags &= 0xFFFFFFFD
+		(*d.volumeControlTimers_5A4FE4).Timers[0].Flags &= 0xFFFFFFFD
 		stream.SetVolume(int(127 * outputVolume / 100))
 	}
 }
@@ -231,7 +238,7 @@ func (d *Dialog) UpdateDialogAudio_44D3A0() {
 	}
 	d.volumeTimers_69F398.Update()
 	d.fadeTimers_69F330.Update()
-	if previousStream != 0 && (d.masterVolumeTimers_59ACE8.Timers[0].Flags&2 != 0 || d.fadeTimers_69F330.Timers[0].Flags&2 != 0 || d.volumeTimers_69F398.Timers[0].Flags&2 != 0) {
+	if previousStream != 0 && ((*d.masterVolumeTimers_59ACE8).Timers[0].Flags&2 != 0 || d.fadeTimers_69F330.Timers[0].Flags&2 != 0 || d.volumeTimers_69F398.Timers[0].Flags&2 != 0) {
 		d.ApplyDialogVolume_44D5C0(previousStream, int(*d.playingVolume_69F320))
 	}
 }

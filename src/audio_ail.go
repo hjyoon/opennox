@@ -253,6 +253,9 @@ func loadSoundSet_424170(path string) error {
 	return nil
 }
 
+// GAME.EXE 004310EB initializes the default master timer at 00699190.
+const initialMasterVolumeTimersOffset_699190 = 0x699190 - 0x5D4594
+
 func nox_audio_initall(initializeDevice int) int {
 	if nox_enable_audio == 0 {
 		return 1
@@ -268,7 +271,7 @@ func nox_audio_initall(initializeDevice int) int {
 			return 0
 		}
 	}
-	(*timer.TimerGroup)(memmap.PtrOff(0x5D4594, 805884)).Init()
+	memmap.PtrT[timer.TimerGroup](0x5D4594, initialMasterVolumeTimersOffset_699190).Init()
 	(*timer.TimerGroup)(legacy.MusicVolumeTimers_59DBEC()).Init()
 	(*timer.TimerGroup)(legacy.DialogVolumeTimers_5A4FE4()).Init()
 	(*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C()).Init()

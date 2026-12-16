@@ -51,6 +51,8 @@ func TestPlayerDamageNative4E17B0OrderedArmorCallers(t *testing.T) {
 				weapon, marker, markerType, residual, portion = source, 0, 77, .75, 1.5
 			case object.DamageBlade:
 				weapon.ObjClass = object.ClassWeapon
+				original := physicalOriginal4E17B0(t, tc.typ, tc.player, 3, .5, .25, false, 1)
+				residual, portion = math.Float32frombits(original.Carry), float32(original.Armor)*.5
 			case object.DamageLava:
 				source, weapon, marker, markerType, residual, portion = nil, nil, 0, 77, 0.25, 1.5
 			case object.DamageBite:
@@ -199,15 +201,15 @@ func TestPlayerDamageNative4E17B0ZeroSignedAndNoHealthArmor(t *testing.T) {
 	for _, player := range []bool{false, true} {
 		for _, tc := range []struct {
 			name                    string
-			damage, hp, wear        int32
+			damage, wear            int32
 			armor, carry, wantCarry float32
-			portion, hpCarry        float32
+			portion                 float32
 			noHealth                bool
 		}{
 			{name: "zero flushes carry", armor: 0.5, carry: 0.75, wear: 0, wantCarry: 0.75},
-			{name: "negative portion updates carry", damage: -3, hp: -2, armor: 0.5, carry: 0.1, portion: -0.5, wantCarry: math.Float32frombits(0xbecccccc), hpCarry: 0.5},
+			{name: "negative portion updates carry", damage: -3, armor: 0.5, carry: 0.1, portion: -1, wantCarry: -0.9},
 			{name: "zero denominator preserves NaN", carry: 0.75, portion: float32(math.NaN()), wantCarry: float32(math.NaN())},
-			{name: "no health still looks up armor", damage: 3, hp: 2, armor: 0.5, portion: 0.5, hpCarry: -0.5, noHealth: true},
+			{name: "no health still looks up armor", damage: 3, armor: 0.5, noHealth: true},
 		} {
 			t.Run(fmt.Sprintf("player-%t/%s", player, tc.name), func(t *testing.T) {
 				target := damageMeleeUnitFixture4E17B0(t, player)
@@ -222,10 +224,11 @@ func TestPlayerDamageNative4E17B0ZeroSignedAndNoHealthArmor(t *testing.T) {
 					item.HealthData, item.InitData, item.UpdateData, item.Damage = nil, nil, nil, nil
 				}
 				r := damageMeleeRuntimeFixture4E17B0(t)
+				original := physicalOriginal4E17B0(t, object.DamageBlade, player, tc.damage, tc.armor, 0, false, 1)
 				var events []string
 				r.ItemArmorValue = func(got *Object) float32 {
 					marker, markerType, carry := damageMeleeMarker4E17B0(target)
-					if got != item || marker != 1 || markerType != 701 || carry != tc.hpCarry {
+					if got != item || marker != 1 || markerType != 701 || math.Float32bits(carry) != original.Carry {
 						t.Fatal("zero/signed/no-health lookup preceded the native prefix")
 					}
 					events = append(events, "lookup")
@@ -256,8 +259,8 @@ func TestPlayerDamageNative4E17B0ZeroSignedAndNoHealthArmor(t *testing.T) {
 					events = append(events, "report")
 				}
 				r.DefaultDamage = func(got, attacker, effective *Object, hp int32, typ object.DamageType) bool {
-					if got != target || attacker != source || effective != weapon || hp != tc.hp || typ != object.DamageBlade {
-						t.Fatalf("signed HP damage=%d, want %d", hp, tc.hp)
+					if got != target || attacker != source || effective != weapon || hp != original.Damage || typ != object.DamageBlade {
+						t.Fatalf("signed HP damage=%d, want %d", hp, original.Damage)
 					}
 					events = append(events, "default")
 					return true
@@ -310,7 +313,8 @@ func TestPlayerDamageNative4E17B0LiveArmorCallbackFailsClosed(t *testing.T) {
 		return false
 	}
 	r.Unsupported = func(reason string, owner, attacker, effective *Object, remaining int32, typ object.DamageType) {
-		if reason != "unsupported live armor damage callback" || owner != target || attacker != source || effective != weapon || remaining != 1 || typ != object.DamageBlade {
+		original := physicalOriginal4E17B0(t, object.DamageBlade, true, 3, .5, 0, false, 1)
+		if reason != "unsupported live armor damage callback" || owner != target || attacker != source || effective != weapon || remaining != original.Armor || typ != object.DamageBlade {
 			t.Fatal("live rejection context")
 		}
 		events = append(events, "reject")

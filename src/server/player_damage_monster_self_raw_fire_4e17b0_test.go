@@ -93,8 +93,14 @@ func TestPlayerDamageMonsterSelfRawFireMatchesGAMEEXE4E17B0(t *testing.T) {
 			if len(row.Wear) != 0 {
 				wantWear = max(int32(row.Wear[0]), 0)
 			}
-			if !h || ok != (row.Return != 0) || calls != 1 || uint32(forward) != row.Forward || marker != row.Marker || kind != row.Kind || math.Float32bits(carry) != row.Carry || wear != wantWear || reason != "" {
-				t.Fatalf("handled/result=%t/%t forward=%d/%d calls=%d marker=%d/%d carry=%g/%g wear=%d/%d reason=%s", h, ok, forward, int32(row.Forward), calls, marker, kind, carry, math.Float32frombits(row.Carry), wear, wantWear, reason)
+			wantDamage, wantCarry := int32(row.Forward), row.Carry
+			if row.Type == object.DamageExplosion {
+				// The earlier actor probe uses nearest rounding for this tail.
+				original := physicalOriginal4E17B0(t, row.Type, row.Player, row.Raw, .5, .25, false, 1)
+				wantDamage, wantCarry, wantWear = original.Damage, original.Carry, max(original.Armor, 0)
+			}
+			if !h || ok != (row.Return != 0) || calls != 1 || forward != wantDamage || marker != row.Marker || kind != row.Kind || math.Float32bits(carry) != wantCarry || wear != wantWear || reason != "" {
+				t.Fatalf("handled/result=%t/%t forward=%d/%d calls=%d marker=%d/%d carry=%g/%g wear=%d/%d reason=%s", h, ok, forward, wantDamage, calls, marker, kind, carry, math.Float32frombits(wantCarry), wear, wantWear, reason)
 			}
 		})
 	}
@@ -202,8 +208,13 @@ func TestPlayerDamageMonsterSelfRawFireFrontReflectMatchesGAMEEXE4E17B0(t *testi
 			if reflect && front && row.Type == object.DamageZapRay {
 				wantExclusions = 0
 			}
-			if !h || ok != (row.Return != 0) || fmt.Sprint(forward) != fmt.Sprint(row.Forward) || marker != row.Marker || kind != row.Kind || math.Float32bits(carry) != row.Carry || fmt.Sprint(trace) != fmt.Sprint(wantTrace) || exclusions != wantExclusions {
-				t.Fatalf("raw front/Reflect=%t/%t forward=%v/%v marker=%d/%d trace=%v/%v exclusions=%d/%d", h, ok, forward, row.Forward, marker, kind, trace, wantTrace, exclusions, wantExclusions)
+			wantDamage, wantCarry := row.Forward, row.Carry
+			if row.Type == object.DamageExplosion {
+				original := physicalOriginal4E17B0(t, row.Type, row.Player, 9, .5, .25, false, 1)
+				wantDamage, wantCarry = []uint32{uint32(original.Damage)}, original.Carry
+			}
+			if !h || ok != (row.Return != 0) || fmt.Sprint(forward) != fmt.Sprint(wantDamage) || marker != row.Marker || kind != row.Kind || math.Float32bits(carry) != wantCarry || fmt.Sprint(trace) != fmt.Sprint(wantTrace) || exclusions != wantExclusions {
+				t.Fatalf("raw front/Reflect=%t/%t forward=%v/%v marker=%d/%d trace=%v/%v exclusions=%d/%d", h, ok, forward, wantDamage, marker, kind, trace, wantTrace, exclusions, wantExclusions)
 			}
 		})
 	}

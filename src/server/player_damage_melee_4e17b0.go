@@ -327,8 +327,8 @@ func PlayerDamageMeleeNative4E17B0(
 		playerDamageMeleeApplyBlock4E17B0(block, target, source, weapon, damage, typ, player, r)
 		return true, false
 	}
-	quest := !hasPlayerPrefix && r.QuestMode != nil && r.QuestMode()
-	if r.DefaultDamage == nil || (quest && r.QuestDamageScale == nil) {
+	if r.DefaultDamage == nil ||
+		(!hasPlayerPrefix && r.QuestDamageScale == nil && r.QuestMode != nil && r.QuestMode()) {
 		return playerDamageUnsupported4E17B0(r, "missing melee damage tail service", target, source, weapon, damage, typ)
 	}
 	if hasPlayerPrefix {
@@ -341,13 +341,8 @@ func PlayerDamageMeleeNative4E17B0(
 		// 004E20F0 uses the live update, not the prefix marker's base.
 		carry = &target.UpdateDataPlayer().DamageCarryBits
 	}
-	absorption := float64(armorValue)
-	if typ == object.DamageCrush {
-		absorption *= 0.5
-	}
-	scaled := float32((1.0 - absorption) * float64(damage))
-	accumulated := scaled + math.Float32frombits(*carry)
-	effective := playerDamageRound4E17B0(accumulated)
+	scaled := playerDamageArmorAmount4E17B0(typ, armorValue, damage)
+	effective, remainder := playerDamagePhysicalCarry4E17B0(scaled, math.Float32frombits(*carry))
 	remaining := damage - effective
 	if !hasPlayerPrefix && !playerDamageArmorReady4E17B0(target, r) {
 		return playerDamageUnsupported4E17B0(r, "melee armor durability callback", target, source, weapon, damage, typ)
@@ -362,7 +357,7 @@ func PlayerDamageMeleeNative4E17B0(
 		}
 		*markerType = uint32(attack.TypeInd)
 	}
-	*carry = math.Float32bits(accumulated - float32(effective))
+	*carry = math.Float32bits(remainder)
 	playerDamageApplyArmor4E17B0(target, source, weapon, remaining, typ, r)
 	if *marker == 0 {
 		*marker, *markerType = 2, uint32(typ)
@@ -370,30 +365,16 @@ func PlayerDamageMeleeNative4E17B0(
 	if damage > 0 && effective == 0 {
 		effective = 1
 	}
-	god := false
-	if hasPlayerPrefix {
-		// 004E2025 reads GodMode before 004E202E's live class test.
-		god = r.GodMode != nil && r.GodMode() && target.Class().Has(object.ClassPlayer)
-	} else {
-		god = player && r.GodMode != nil && r.GodMode()
-	}
-	if god {
+	// 004E2025 reads GodMode before 004E202E's live class test.
+	if r.GodMode != nil && r.GodMode() && target.Class().Has(object.ClassPlayer) {
 		return true, true
 	}
-	if hasPlayerPrefix {
-		// 004E2046 observes Quest only after armor, fallback/minimum and
-		// GodMode. A wear callback may have changed the mode meanwhile.
-		quest = r.QuestMode != nil && r.QuestMode()
-		if quest && r.QuestDamageScale == nil {
+	// 004E2046 observes Quest after armor, the damage minimum and GodMode.
+	if r.QuestMode != nil && r.QuestMode() {
+		if r.QuestDamageScale == nil {
 			return playerDamageUnsupported4E17B0(r, "missing live quest damage service", target, source, weapon, damage, typ)
 		}
-	}
-	if quest {
-		before := effective
-		effective = playerDamageRound4E17B0(float32(float64(r.QuestDamageScale()) * float64(effective)))
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, r.QuestDamageScale())
 	}
 	return true, r.DefaultDamage(target, source, weapon, effective, typ)
 }

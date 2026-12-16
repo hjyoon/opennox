@@ -1,5 +1,14 @@
 package server
 
+import "github.com/opennox/libs/object"
+
+func playerDamageArmorAmount4E17B0(typ object.DamageType, armor float32, damage int32) float32 {
+	if typ == object.DamageCrush {
+		return playerDamageCrushAmount4E17B0(armor, damage)
+	}
+	return playerDamageFullArmorAmount4E17B0(armor, damage)
+}
+
 // 004E1EE8 multiplies cached absorption by one half at PC53 before the
 // subtraction, damage multiplication and binary32 store, all toward zero.
 func playerDamageCrushAmount4E17B0(armor float32, damage int32) float32 {

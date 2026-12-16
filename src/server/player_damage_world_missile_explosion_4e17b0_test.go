@@ -146,7 +146,11 @@ func TestPlayerDamageWorldMagicMissile4E17B0ArmorAndHP(t *testing.T) {
 					return DefaultDamageWorld4E0B30(v, a, w, d, typ, world)
 				}
 				before := *w
-				for hit, hp := range []uint16{195, 191, 186} {
+				initialCarry, hp, armorHP := float32(.25), uint16(200), uint16(25)
+				for hit := range 3 {
+					original := physicalOriginal4E17B0(t, object.DamageExplosion, player, 9, .5, initialCarry, false, 1)
+					hp -= uint16(original.Damage)
+					armorHP -= uint16(original.Armor)
 					if h, ok := PlayerDamageNative4E17B0(v, a, w, 9, object.DamageExplosion, r); !h || !ok || v.HealthData.Cur != hp {
 						t.Fatalf("hit=%d handled/result=%t/%t HP=%d want=%d", hit, h, ok, v.HealthData.Cur, hp)
 					}
@@ -155,13 +159,14 @@ func TestPlayerDamageWorldMagicMissile4E17B0ArmorAndHP(t *testing.T) {
 					if owner == "terminal" {
 						wantMarker, wantKind = 2, 7
 					}
-					if marker != wantMarker || kind != wantKind || carry != []float32{-.25, .25, -.25}[hit] ||
+					if marker != wantMarker || kind != wantKind || math.Float32bits(carry) != original.Carry ||
 						v.DamageSource != w || v.DamageOrigin != w.PreviousPosition || v.DamageType != 7 || *w != before {
 						t.Fatalf("attribution=%p marker=%d/%d carry=%g", v.DamageSource, marker, kind, carry)
 					}
+					initialCarry = math.Float32frombits(original.Carry)
 				}
-				if armor.HealthData.Cur != 12 {
-					t.Fatalf("armor HP=%d want=12", armor.HealthData.Cur)
+				if armor.HealthData.Cur != armorHP {
+					t.Fatalf("armor HP=%d want=%d", armor.HealthData.Cur, armorHP)
 				}
 			})
 		}

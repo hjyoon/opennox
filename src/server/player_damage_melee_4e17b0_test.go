@@ -104,17 +104,14 @@ func TestPlayerDamageMeleeNative4E17B0ArmoredMatrix(t *testing.T) {
 					if handled, result := PlayerDamageMeleeNative4E17B0(target, source, weapon, 9, attack.typ, r); !handled || !result {
 						t.Fatalf("handled=%t result=%t", handled, result)
 					}
-					wantDamage, wantCarry := uint16(5), float32(-0.1)
-					if attack.typ == object.DamageCrush {
-						wantDamage, wantCarry = 7, 0.15
-					}
+					original := physicalOriginal4E17B0(t, attack.typ, toPlayer, 9, .5, .4, false, 1)
 					marker, markerType, carry := damageMeleeMarker4E17B0(target)
 					wantType := uint32(777)
 					if weapon == nil {
 						wantType = uint32(source.TypeInd)
 					}
-					if target.HealthData.Cur != 200-wantDamage || armor.HealthData.Cur != 25-(9-wantDamage) ||
-						marker != 1 || markerType != wantType || math.Abs(float64(carry-wantCarry)) > 1e-6 {
+					if target.HealthData.Cur != 200-uint16(original.Damage) || armor.HealthData.Cur != 25-uint16(original.Armor) ||
+						marker != 1 || markerType != wantType || math.Float32bits(carry) != original.Carry {
 						t.Fatalf("HP=%d armor=%d marker=%d/%d carry=%g", target.HealthData.Cur, armor.HealthData.Cur, marker, markerType, carry)
 					}
 					if math.Abs(float64(*(*float32)(armor.UpdateData)-0.4)) > 1e-6 {
@@ -138,11 +135,12 @@ func TestPlayerDamageMeleeNative4E17B0ArmorPrefixOrder(t *testing.T) {
 			r := damageMeleeRuntimeFixture4E17B0(t)
 			damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
 			var events []string
+			original := physicalOriginal4E17B0(t, object.DamageBlade, player, 9, .5, .4, false, 1)
 			r.CanApplyArmorDefend = func(m *ModifierEff) bool { return m == modifier }
 			r.ApplyArmorDefend = func(m *ModifierEff, item, owner, effective, attacker *Object, amount *float32) bool {
 				marker, markerType, carry := damageMeleeMarker4E17B0(target)
 				if m != modifier || item != armor || owner != target || effective != weapon || attacker != source ||
-					*amount != 4 || marker != 1 || markerType != 333 || math.Abs(float64(carry+0.1)) > 1e-6 {
+					*amount != float32(original.Armor) || marker != 1 || markerType != 333 || math.Float32bits(carry) != original.Carry {
 					t.Fatalf("armor modifier preceded native hit/carry stores: marker=%d/%d carry=%g amount=%g", marker, markerType, carry, *amount)
 				}
 				events = append(events, "armor-defend")
@@ -164,7 +162,7 @@ func TestPlayerDamageMeleeNative4E17B0ArmorPrefixOrder(t *testing.T) {
 				events = append(events, "armor-report")
 			}
 			r.DefaultDamage = func(owner, attacker, effective *Object, amount int32, typ object.DamageType) bool {
-				if owner != target || attacker != source || effective != weapon || amount != 5 || typ != object.DamageBlade {
+				if owner != target || attacker != source || effective != weapon || amount != original.Damage || typ != object.DamageBlade {
 					t.Fatal("bad default damage")
 				}
 				events = append(events, "default")
@@ -185,7 +183,7 @@ func TestPlayerDamageMeleeNative4E17B0ArmorPrefixOrder(t *testing.T) {
 	}
 }
 
-func TestPlayerDamageMeleeNative4E17B0RoundAndGodQuest(t *testing.T) {
+func TestPlayerDamageMeleeNative4E17B0CarryAndGodQuest(t *testing.T) {
 	for _, tc := range []struct {
 		name               string
 		player, god, quest bool
@@ -193,7 +191,7 @@ func TestPlayerDamageMeleeNative4E17B0RoundAndGodQuest(t *testing.T) {
 	}{
 		{"player", true, false, false, 7}, {"NPC", false, false, false, 7},
 		{"player GodMode", true, true, false, 0}, {"NPC ignores GodMode", false, true, false, 7},
-		{"Quest tie rounds even", true, false, true, 4},
+		{"Quest truncates half", true, false, true, 3},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			target := damageMeleeUnitFixture4E17B0(t, tc.player)
@@ -237,6 +235,38 @@ func TestPlayerDamageMeleeNative4E17B0RoundAndGodQuest(t *testing.T) {
 		if !slices.Equal(amounts, []int32{1, 1}) || armor.HealthData.Cur != 22 {
 			t.Fatalf("minimum damage/carry=%v armor=%d", amounts, armor.HealthData.Cur)
 		}
+	}
+}
+
+func TestPlayerDamageMeleeNPCReadsQuestAfterArmor4E17B0(t *testing.T) {
+	target := damageMeleeUnitFixture4E17B0(t, false)
+	source := damageMeleeUnitFixture4E17B0(t, true)
+	armor := damageMeleeArmorFixture4E17B0(target, .5, .4)
+	original := physicalOriginal4E17B0(t, object.DamageCrush, false, 9, .5, .4, true, .5)
+	r := damageMeleeRuntimeFixture4E17B0(t)
+	damageMeleeArmorRuntime4E17B0(&r, armor, .5)
+	quest := false
+	var events []string
+	r.DamageArmor = func(item, attacker, weapon *Object, wear int32, typ object.DamageType) bool {
+		if item != armor || attacker != source || weapon != nil || wear != original.Armor || typ != object.DamageCrush {
+			t.Fatal("armor callback received the wrong hit")
+		}
+		quest = true
+		events = append(events, "armor")
+		return true
+	}
+	r.QuestMode = func() bool { events = append(events, "quest"); return quest }
+	r.QuestDamageScale = func() float32 { return .5 }
+	r.DefaultDamage = func(v, attacker, weapon *Object, damage int32, typ object.DamageType) bool {
+		if v != target || attacker != source || weapon != nil || damage != original.Damage || typ != object.DamageCrush {
+			t.Fatalf("damage=%d want=%d", damage, original.Damage)
+		}
+		events = append(events, "damage")
+		return true
+	}
+	handled, result := PlayerDamageNative4E17B0(target, source, nil, 9, object.DamageCrush, r)
+	if !handled || !result || !slices.Equal(events, []string{"armor", "quest", "damage"}) {
+		t.Fatalf("handled=%t result=%t events=%v", handled, result, events)
 	}
 }
 

@@ -197,18 +197,10 @@ func TestPlayerDamageNormalMeleeBlockPrefix4E17B0(t *testing.T) {
 						return false
 					}
 					r.QuestDamageScale = func() float32 { t.Fatal("inactive Quest scaled damage"); return 0 }
-					absorption := float64(0.25)
-					if kind.typ == object.DamageCrush {
-						absorption *= 0.5
-					}
-					accumulated := float32((1-absorption)*float64(damage)) + 0.125
-					effective := playerDamageRound4E17B0(accumulated)
-					carry := math.Float32bits(accumulated - float32(effective))
-					if damage > 0 && effective == 0 {
-						effective = 1
-					}
+					original := physicalOriginal4E17B0(t, kind.typ, true, damage, .25, .125, false, 1)
+					carry := original.Carry
 					r.DefaultDamage = func(v, a, w *Object, d int32, typ object.DamageType) bool {
-						if tc.blocked || v != target || a != source || w != weapon || d != effective || typ != kind.typ {
+						if tc.blocked || v != target || a != source || w != weapon || d != original.Damage || typ != kind.typ {
 							t.Fatal("block/unblocked DefaultDamage arguments")
 						}
 						events = append(events, "default")
@@ -341,14 +333,9 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 						return true
 					}
 					r.Melee.DamageBlockWeapon = r.DamageBlockItem
-					absorption := float64(0.25)
-					if kind.typ == object.DamageCrush {
-						absorption *= 0.5
-					}
-					accumulated := float32((1-absorption)*5) + 0.5
-					effective := playerDamageRound4E17B0(accumulated)
+					original := physicalOriginal4E17B0(t, kind.typ, true, 5, .25, .5, false, 1)
 					r.DefaultDamage = func(v, a, w *Object, d int32, typ object.DamageType) bool {
-						if change != "replacement rear" || v != target || a != source || w != weapon || d != effective || typ != kind.typ {
+						if change != "replacement rear" || v != target || a != source || w != weapon || d != original.Damage || typ != kind.typ {
 							t.Fatal("live block tail arguments/record guard")
 						}
 						defaultCalls++
@@ -361,7 +348,7 @@ func TestPlayerDamageNormalMeleeBlockPrefixLive4E17B0(t *testing.T) {
 							t.Fatalf("live block=%t/%t wear=%d default=%d reason=%q", h, result, wear, defaultCalls, reason)
 						}
 					} else if change == "replacement rear" {
-						if !h || !result || wear != 0 || defaultCalls != 1 || reason != "" || live.DamageCarryBits != math.Float32bits(accumulated-float32(effective)) {
+						if !h || !result || wear != 0 || defaultCalls != 1 || reason != "" || live.DamageCarryBits != original.Carry {
 							t.Fatalf("live rear=%t/%t wear=%d default=%d reason=%q", h, result, wear, defaultCalls, reason)
 						}
 					} else if h || result || wear != 0 || defaultCalls != 0 || reason == "" {
@@ -424,14 +411,9 @@ func TestPlayerDamageNormalMeleeBlockPrefixTail4E17B0(t *testing.T) {
 					return false // Rear damage must enter the ordinary armor/tail.
 				}
 				r.Audio = func(int, *Object) { t.Fatal("rear melee reached block effects") }
-				absorption := float64(0.5)
-				if kind.typ == object.DamageCrush {
-					absorption *= 0.5
-				}
-				accumulated := float32((1-absorption)*float64(tc.damage)) + math.Float32frombits(ud.DamageCarryBits)
-				effective := playerDamageRound4E17B0(accumulated)
-				carry := math.Float32bits(accumulated - float32(effective))
-				wear := float32(tc.damage - effective)
+				initialCarry := math.Float32frombits(ud.DamageCarryBits)
+				original := physicalOriginal4E17B0(t, kind.typ, true, tc.damage, .5, initialCarry, tc.quest, .5)
+				carry, wear := original.Carry, float32(original.Armor)
 				liveQuest := false
 				r.CanApplyArmorDefend = func(m *ModifierEff) bool { return m == modifier }
 				r.ApplyArmorDefend = func(m *ModifierEff, v, owner, w, a *Object, d *float32) bool {
@@ -458,19 +440,9 @@ func TestPlayerDamageNormalMeleeBlockPrefixTail4E17B0(t *testing.T) {
 				}
 				r.QuestMode = func() bool { events = append(events, "Quest"); return liveQuest }
 				r.QuestDamageScale = func() float32 { events = append(events, "scale"); return 0.5 }
-				if tc.damage > 0 && effective == 0 {
-					effective = 1
-				}
 				god := tc.god && tc.dropPlayer == ""
-				if tc.quest && !god {
-					before := effective
-					effective = playerDamageRound4E17B0(float32(float64(effective) * 0.5))
-					if before > 0 && effective < 1 {
-						effective = 1
-					}
-				}
 				r.DefaultDamage = func(v, a, w *Object, d int32, typ object.DamageType) bool {
-					if v != target || a != source || w != weapon || d != effective || typ != kind.typ {
+					if v != target || a != source || w != weapon || d != original.Damage || typ != kind.typ {
 						t.Fatal("equipped late Quest/God tail arguments")
 					}
 					events = append(events, "default")

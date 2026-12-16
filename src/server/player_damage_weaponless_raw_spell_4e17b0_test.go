@@ -2,7 +2,6 @@ package server
 
 import (
 	"fmt"
-	"math"
 	"slices"
 	"testing"
 	"unsafe"
@@ -138,10 +137,7 @@ func TestPlayerDamageNative4E17B0WeaponlessRawSpellSignedQuestAndGod(t *testing.
 								t.Fatalf("GodMode calls/events=%d/%v", calls, events)
 							}
 						} else {
-							want := int32(math.RoundToEven(float64(float32(float64(raw) * .5))))
-							if raw > 0 && want < 1 {
-								want = 1
-							}
+							want := physicalOriginal4E17B0(t, typ, to == "player", raw, .25, .125, true, .5).Damage
 							if calls != 1 || got != want || !slices.Equal(events, []string{"god", "quest", "scale", "default"}) {
 								t.Fatalf("raw scaled=%d want %d events=%v", got, want, events)
 							}

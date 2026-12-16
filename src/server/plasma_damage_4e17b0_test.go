@@ -2,7 +2,6 @@ package server
 
 import (
 	"fmt"
-	"math"
 	"slices"
 	"testing"
 	"unsafe"
@@ -183,10 +182,7 @@ func TestPlasmaDamageNative4E17B0SignedQuestAndGod(t *testing.T) {
 							t.Fatal("GodMode still damaged player")
 						}
 					} else {
-						want := int32(math.RoundToEven(float64(raw) * .5))
-						if raw > 0 && want < 1 {
-							want = 1
-						}
+						want := physicalOriginal4E17B0(t, object.DamagePlasma, to == "player", raw, .25, .125, true, .5).Damage
 						if calls != 1 || damage != want {
 							t.Fatalf("calls/raw=%d/%d want=%d", calls, damage, want)
 						}

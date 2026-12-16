@@ -309,10 +309,6 @@ func playerDamageUnsupported4E17B0(
 	return false, false
 }
 
-func playerDamageRound4E17B0(value float32) int32 {
-	return int32(math.RoundToEven(float64(value)))
-}
-
 // GAME.EXE 004E2052 (PE32 0x0E2052) multiplies under the startup x87
 // control word, spills to binary32, then converts the signed damage.
 func scalePlayerDamageForQuest_4E2052(damage int32, scale float32) int32 {

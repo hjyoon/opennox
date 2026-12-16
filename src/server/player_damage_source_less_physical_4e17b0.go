@@ -118,12 +118,7 @@ func playerDamageSourceLessSwitch4E17B0(target *Object, damage int32, typ object
 			}
 			scaled = experienceSpill32TowardZero(experienceMul53TowardZero(float64(r.ElectricArmorScale(target)), float64(damage)))
 		} else {
-			factor := float64(record.absorption)
-			if typ == object.DamageCrush {
-				factor = experienceMul53TowardZero(factor, .5)
-			}
-			factor = experienceAdd53TowardZero(1, -factor)
-			scaled = experienceSpill32TowardZero(experienceMul53TowardZero(factor, float64(damage)))
+			scaled = playerDamageArmorAmount4E17B0(typ, record.absorption, damage)
 		}
 		// 004E20F0 reloads the update AFTER electric scaling returns.
 		carry := record.carry()
@@ -156,17 +151,7 @@ func playerDamageSourceLessSwitch4E17B0(target *Object, damage int32, typ object
 		if r.QuestDamageScale == nil {
 			return reject("missing source-less physical Quest scale")
 		}
-		before := effective
-		scale := r.QuestDamageScale()
-		if physical || electric {
-			scaled := experienceSpill32TowardZero(experienceMul53TowardZero(float64(scale), float64(effective)))
-			effective = X87TruncateSignedDWORD419A70(scaled)
-		} else {
-			effective = playerDamageRound4E17B0(float32(float64(scale) * float64(effective)))
-		}
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, r.QuestDamageScale())
 	}
 	return true, r.DefaultDamage(target, nil, nil, effective, typ)
 }

@@ -108,11 +108,10 @@ func TestPlayerDamageImpactPrefixOrder4E17B0(t *testing.T) {
 							}
 							events = append(events, "buff")
 						}
-						accumulated := float32(0.75*float64(raw)) + 0.5
-						effective := playerDamageRound4E17B0(accumulated)
+						original := physicalOriginal4E17B0(t, object.DamageImpact, true, raw, .25, .5, false, 1)
 						r.DamageClear = func(obj *Object, amount int32) {
-							if obj != target || amount != effective {
-								t.Fatalf("HP argument=%d, want %d", amount, effective)
+							if obj != target || amount != original.Damage {
+								t.Fatalf("HP argument=%d, want %d", amount, original.Damage)
 							}
 							events = append(events, "hp")
 						}
@@ -125,14 +124,14 @@ func TestPlayerDamageImpactPrefixOrder4E17B0(t *testing.T) {
 						if facing != "excluded" {
 							want = append(want, "direction")
 						}
-						carry := accumulated - float32(effective)
+						carry := original.Carry
 						if blocked {
 							want = append(want, "block-admission", "block-audio", "reflect", "clear-owner", "set-owner", "block-percent", "block-wear")
-							carry = 0.5
+							carry = math.Float32bits(0.5)
 						} else {
 							want = append(want, "god", "quest", "buff", "hp")
 						}
-						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != 1 || cached.LastHitCode != 888 || cached.DamageCarryBits != math.Float32bits(carry) || *target.HealthData != (HealthData{Cur: 200, Baseline: 200, Max: 200}) {
+						if !h || result == blocked || !reflect.DeepEqual(events, want) || cached.LastHitKind != 1 || cached.LastHitCode != 888 || cached.DamageCarryBits != carry || *target.HealthData != (HealthData{Cur: 200, Baseline: 200, Max: 200}) {
 							t.Fatalf("IMPACT order=%t/%t events=%v want=%v marker=%d/%d carry=%g", h, result, events, want, cached.LastHitKind, cached.LastHitCode, math.Float32frombits(cached.DamageCarryBits))
 						}
 					})

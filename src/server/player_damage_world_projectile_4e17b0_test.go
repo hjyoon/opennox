@@ -26,13 +26,8 @@ func TestPlayerDamageNative4E17B0WorldProjectiles(t *testing.T) {
 					return DefaultDamageWorld4E0B30(v, a, w, d, k, world)
 				}
 				h, ok := PlayerDamageNative4E17B0(v, a, w, 9, tc.typ, r)
-				wantHP, wantArmor := uint16(195), uint16(21)
-				if tc.typ == object.DamageCrush {
-					wantHP, wantArmor = 193, 23
-				}
-				if tc.typ == object.DamageFlame {
-					wantHP, wantArmor = 191, 16
-				}
+				original := physicalOriginal4E17B0(t, tc.typ, player, 9, .5, .4, false, 1)
+				wantHP, wantArmor := 200-uint16(original.Damage), 25-uint16(original.Armor)
 				if !h || !ok || v.HealthData.Cur != wantHP || armor.HealthData.Cur != wantArmor || reason != "" {
 					t.Fatalf("world entry %t/%t HP=%d/%d armor=%d/%d unsupported=%q", h, ok, v.HealthData.Cur, wantHP, armor.HealthData.Cur, wantArmor, reason)
 				}
@@ -40,15 +35,8 @@ func TestPlayerDamageNative4E17B0WorldProjectiles(t *testing.T) {
 				if marker != 1 || kind != uint32(m.TypeInd) || v.DamageSource != m {
 					t.Fatalf("world marker=%d/%d", marker, kind)
 				}
-				wantCarry := float32(-0.1)
-				if tc.typ == object.DamageCrush {
-					wantCarry = float32(0.15)
-				}
-				if tc.typ == object.DamageFlame {
-					wantCarry = 0.4
-				}
-				if math.Abs(float64(carry-wantCarry)) > 0.000001 {
-					t.Fatalf("carry=%g want=%g", carry, wantCarry)
+				if math.Float32bits(carry) != original.Carry {
+					t.Fatalf("carry=%g want=%g", carry, math.Float32frombits(original.Carry))
 				}
 			})
 		}

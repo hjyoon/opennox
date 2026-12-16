@@ -122,7 +122,7 @@ func TestPlayerDamageSimpleCrushNative4E17B0GodModeQuestAndCoop(t *testing.T) {
 				case "quest":
 					r.QuestMode = func() bool { return true }
 					r.QuestDamageScale = func() float32 { return 0.5 }
-					wantHP = 196 // 7*0.5 rounds to even 4, after armor/carry.
+					wantHP = 197 // 7*0.5 truncates to 3 after armor and carry.
 				case "coop-owned":
 					source.ObjOwner = target
 					r.CoopMode = func() bool { return true }

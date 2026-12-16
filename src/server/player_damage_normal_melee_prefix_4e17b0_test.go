@@ -62,18 +62,9 @@ func TestPlayerDamageNormalMeleePrefix4E17B0(t *testing.T) {
 						return defense != "rear"
 					}
 					r.ProjectileReflect = func(*Object, *Object) { t.Fatal("ordinary melee/SIMPLE is not reflected") }
-					absorption := float64(0.25)
-					if kind.typ == object.DamageCrush {
-						absorption *= 0.5
-					}
-					accumulated := float32((1-absorption)*float64(damage)) + 0.125
-					effective := playerDamageRound4E17B0(accumulated)
-					wantCarry := math.Float32bits(accumulated - float32(effective))
-					if damage > 0 && effective == 0 {
-						effective = 1
-					}
+					original := physicalOriginal4E17B0(t, kind.typ, true, damage, .25, .125, false, 1)
 					r.DefaultDamage = func(v, a, w *Object, d int32, typ object.DamageType) bool {
-						if v != target || a != source || w != weapon || d != effective || typ != kind.typ {
+						if v != target || a != source || w != weapon || d != original.Damage || typ != kind.typ {
 							t.Fatal("normal melee tail arguments")
 						}
 						events = append(events, "default")
@@ -87,7 +78,7 @@ func TestPlayerDamageNormalMeleePrefix4E17B0(t *testing.T) {
 						marker, markerType = 9, 321
 					}
 					want = append(want, "default")
-					if !h || !result || !slices.Equal(events, want) || ud.DamageCarryBits != wantCarry || ud.LastHitKind != marker || ud.LastHitCode != markerType || target.HealthData.Cur != 200 {
+					if !h || !result || !slices.Equal(events, want) || ud.DamageCarryBits != original.Carry || ud.LastHitKind != marker || ud.LastHitCode != markerType || target.HealthData.Cur != 200 {
 						t.Fatalf("prefix=%t/%t carry=%g marker=%d/%d events=%v want=%v", h, result, math.Float32frombits(ud.DamageCarryBits), ud.LastHitKind, ud.LastHitCode, events, want)
 					}
 				})
@@ -131,15 +122,10 @@ func TestPlayerDamageNormalMeleePrefixLive4E17B0(t *testing.T) {
 						}
 						return false
 					}
-					absorption := float64(0.25)
-					if kind.typ == object.DamageCrush {
-						absorption *= 0.5
-					}
-					accumulated := float32((1-absorption)*5) + 0.5
-					effective := playerDamageRound4E17B0(accumulated)
+					original := physicalOriginal4E17B0(t, kind.typ, true, 5, .25, .5, false, 1)
 					calls, reason := 0, ""
 					r.DefaultDamage = func(v, a, w *Object, d int32, typ object.DamageType) bool {
-						if change != "replacement" || v != target || a != source || w != weapon || d != effective || typ != kind.typ {
+						if change != "replacement" || v != target || a != source || w != weapon || d != original.Damage || typ != kind.typ {
 							t.Fatal("invalid live record reached the tail, or cached armor/live carry was lost")
 						}
 						calls++
@@ -148,7 +134,7 @@ func TestPlayerDamageNormalMeleePrefixLive4E17B0(t *testing.T) {
 					r.Unsupported = func(why string, _, _, _ *Object, _ int32, _ object.DamageType) { reason = why }
 					h, result := PlayerDamageNative4E17B0(target, source, weapon, 5, kind.typ, r)
 					if change == "replacement" {
-						if !h || !result || calls != 1 || reason != "" || live.DamageCarryBits != math.Float32bits(accumulated-float32(effective)) || live.LastHitKind != 31 || live.LastHitCode != 33 {
+						if !h || !result || calls != 1 || reason != "" || live.DamageCarryBits != original.Carry || live.LastHitKind != 31 || live.LastHitCode != 33 {
 							t.Fatalf("live replacement=%t/%t calls=%d reason=%q carry=%g", h, result, calls, reason, math.Float32frombits(live.DamageCarryBits))
 						}
 					} else if h || result || calls != 0 || reason == "" || target.HealthData.Cur != 200 {
@@ -194,14 +180,9 @@ func TestPlayerDamageNormalMeleePrefixTail4E17B0(t *testing.T) {
 				damageMeleeArmorRuntime4E17B0(&r, armor, 0.5)
 				r.BlockSourceExcluded, r.BlockSourceOnlyExcluded = func(*Object) bool { return false }, func(*Object) bool { return false }
 				r.BlockDirection = func(*Object, types.Pointf) bool { ud.LastHitKind, ud.LastHitCode = 9, 321; return false }
-				absorption := float64(0.5)
-				if kind.typ == object.DamageCrush {
-					absorption *= 0.5
-				}
-				accumulated := float32((1-absorption)*float64(tc.damage)) + math.Float32frombits(ud.DamageCarryBits)
-				effective := playerDamageRound4E17B0(accumulated)
-				carry := math.Float32bits(accumulated - float32(effective))
-				wear := float32(tc.damage - effective)
+				initialCarry := math.Float32frombits(ud.DamageCarryBits)
+				original := physicalOriginal4E17B0(t, kind.typ, true, tc.damage, .5, initialCarry, tc.quest, .5)
+				carry, wear := original.Carry, float32(original.Armor)
 				var events []string
 				liveQuest := false
 				r.CanApplyArmorDefend = func(m *ModifierEff) bool { return m == modifier }
@@ -229,19 +210,9 @@ func TestPlayerDamageNormalMeleePrefixTail4E17B0(t *testing.T) {
 				}
 				r.QuestMode = func() bool { events = append(events, "Quest"); return liveQuest }
 				r.QuestDamageScale = func() float32 { events = append(events, "scale"); return 0.5 }
-				if tc.damage > 0 && effective == 0 {
-					effective = 1
-				}
 				god := tc.god && tc.dropPlayer == ""
-				if tc.quest && !god {
-					before := effective
-					effective = playerDamageRound4E17B0(float32(float64(effective) * 0.5))
-					if before > 0 && effective < 1 {
-						effective = 1
-					}
-				}
 				r.DefaultDamage = func(v, a, w *Object, d int32, typ object.DamageType) bool {
-					if v != target || a != source || w != weapon || d != effective || typ != kind.typ {
+					if v != target || a != source || w != weapon || d != original.Damage || typ != kind.typ {
 						t.Fatal("late Quest/God tail arguments")
 					}
 					events = append(events, "default")

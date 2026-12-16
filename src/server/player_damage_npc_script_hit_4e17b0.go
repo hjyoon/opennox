@@ -1,10 +1,6 @@
 package server
 
-import (
-	"math"
-
-	"github.com/opennox/libs/object"
-)
+import "github.com/opennox/libs/object"
 
 // Stock scripts also send source-less CRUSH and BITE to NPC PlayerDamage.
 // 004E19CE bypasses facing/Reflect/equipment defenses without an attacker.
@@ -24,15 +20,8 @@ func playerDamageNPCScriptHit4E17B0(
 	if !liveNPC() || !playerDamageArmorReady4E17B0(target, r) || !liveNPC() {
 		return reject("unsupported NPC scripted hit armor record")
 	}
-	factor := float64(absorption)
-	if typ == object.DamageCrush {
-		factor *= .5
-	}
-	carry := &target.UpdateDataMonster().DamageCarryBits
-	scaled := float32((1 - factor) * float64(damage))
-	accumulated := scaled + math.Float32frombits(*carry)
-	effective := playerDamageRound4E17B0(accumulated)
-	*carry = math.Float32bits(accumulated - float32(effective))
+	var effective int32
+	PlayerDamageCarry4E20F0(target, &effective, playerDamageArmorAmount4E17B0(typ, absorption, damage))
 	playerDamageApplyArmor4E17B0(target, nil, nil, damage-effective, typ, r)
 	if !liveNPC() {
 		return reject("unsupported live NPC scripted hit marker record")
@@ -50,11 +39,7 @@ func playerDamageNPCScriptHit4E17B0(
 		if r.QuestDamageScale == nil {
 			return reject("missing NPC scripted hit Quest scale")
 		}
-		before := effective
-		effective = playerDamageRound4E17B0(float32(float64(r.QuestDamageScale()) * float64(effective)))
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, r.QuestDamageScale())
 	}
 	if r.DefaultDamage == nil {
 		return reject("missing NPC scripted hit default damage")

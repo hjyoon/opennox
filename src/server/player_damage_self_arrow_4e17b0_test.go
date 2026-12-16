@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"math"
 	"testing"
 	"unsafe"
 
@@ -41,18 +42,23 @@ func TestPlayerDamageSelfArrow4E17B0ArmorAndDefaultHP(t *testing.T) {
 					return DefaultDamageWorld4E0B30(v, a, w, d, k, world)
 				}
 				before := *w
-				for hit, hp := range []uint16{198, 196, 193} {
+				initialCarry, hp, armorHP := float32(0), uint16(200), uint16(25)
+				for hit := range 3 {
+					original := physicalOriginal4E17B0(t, object.DamageImpale, player, 3, .25, initialCarry, false, 1)
+					hp -= uint16(original.Damage)
+					armorHP -= uint16(original.Armor)
 					if h, ok := PlayerDamageNative4E17B0(v, w, w, 3, object.DamageImpale, r); !h || !ok || v.HealthData.Cur != hp {
 						t.Fatalf("self-arrow hit=%d handled/result=%t/%t HP=%d want=%d", hit, h, ok, v.HealthData.Cur, hp)
 					}
 					marker, kind, carry := damageMeleeMarker4E17B0(v)
-					if marker != 2 || kind != 3 || carry != []float32{0.25, 0.5, -0.25}[hit] ||
+					if marker != 2 || kind != 3 || math.Float32bits(carry) != original.Carry ||
 						v.DamageSource != w || v.DamageOrigin != w.PreviousPosition || v.DamageType != 3 || *w != before {
 						t.Fatalf("self-arrow marker=%d/%d carry=%g", marker, kind, carry)
 					}
+					initialCarry = math.Float32frombits(original.Carry)
 				}
-				if armor.HealthData.Cur != 23 {
-					t.Fatalf("armor HP=%d want=23", armor.HealthData.Cur)
+				if armor.HealthData.Cur != armorHP {
+					t.Fatalf("armor HP=%d want=%d", armor.HealthData.Cur, armorHP)
 				}
 			})
 		}

@@ -19,12 +19,7 @@ func playerDamageMonsterPoison4E17B0(
 	update.LastHitKind = 2
 	update.LastHitCode = uint32(object.DamagePoison)
 	if quest {
-		before := damage
-		// GAME.EXE spills the binary64 product to binary32 before FISTP.
-		damage = playerDamageRound4E17B0(float32(float64(runtime.QuestDamageScale()) * float64(damage)))
-		if before > 0 && damage < 1 {
-			damage = 1
-		}
+		damage = scalePlayerDamageForQuest_4E2052(damage, runtime.QuestDamageScale())
 	}
 	return true, runtime.DefaultDamage(target, nil, nil, damage, object.DamagePoison)
 }

@@ -174,19 +174,7 @@ func playerDamageWorldProjectile4E17B0(
 	if !raw && typ != object.DamageFlame && typ != object.DamageLava {
 		// Cases 3/7 use full armor; case 2 uses HALF armor. FLAME/LAVA
 		// wear armor but bypass HP absorption and fractional carry.
-		scale := float64(absorption)
-		if typ == object.DamageCrush {
-			scale *= 0.5
-		}
-		var carry *uint32
-		if player {
-			carry = &target.UpdateDataPlayer().DamageCarryBits
-		} else {
-			carry = &target.UpdateDataMonster().DamageCarryBits
-		}
-		accumulated := float32((1.0-scale)*float64(damage)) + math.Float32frombits(*carry)
-		effective = playerDamageRound4E17B0(accumulated)
-		*carry = math.Float32bits(accumulated - float32(effective))
+		PlayerDamageCarry4E20F0(target, &effective, playerDamageArmorAmount4E17B0(typ, absorption, damage))
 		wear = damage - effective
 	}
 	if !raw {
@@ -210,11 +198,7 @@ func playerDamageWorldProjectile4E17B0(
 		if r.QuestDamageScale == nil {
 			return reject("missing live world projectile Quest scale")
 		}
-		before := effective
-		effective = playerDamageRound4E17B0(float32(float64(r.QuestDamageScale()) * float64(effective)))
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, r.QuestDamageScale())
 	}
 	if r.DefaultDamage == nil {
 		return reject("missing world projectile default damage")

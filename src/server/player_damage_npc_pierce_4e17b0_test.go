@@ -157,8 +157,7 @@ func TestPlayerDamageNPCPierce4E17B0ArmorBeforeQuestAndMinimum(t *testing.T) {
 					if h, result := PlayerDamageNative4E17B0(target, source, arrow, tc.damage, object.DamageImpale, r); !h || result {
 						t.Fatalf("result propagation=%t/%t", h, result)
 					}
-					unscaled := playerDamageRound4E17B0(float32((1-float64(tc.armor))*float64(tc.damage)) + tc.carry)
-					_, wantItemCarryBits := itemDurabilityHistoricalExpected(t, float32(tc.damage-unscaled), 0.25)
+					_, wantItemCarryBits := itemDurabilityHistoricalExpected(t, float32(tc.wear), 0.25)
 					wantEvents := []string{"quest", "HP"}
 					if tc.wear > 0 {
 						wantEvents = []string{"armor", "quest", "HP"}

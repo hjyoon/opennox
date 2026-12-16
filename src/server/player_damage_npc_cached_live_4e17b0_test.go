@@ -188,7 +188,7 @@ func TestPlayerDamageNPCCachedLive4E17B0QuestAfterWear(t *testing.T) {
 						want = physicalOriginal4E17B0(t, object.DamageCrush, false, 4, .5, 0, entering, scale).Damage
 					}
 					if entering && typ != object.DamageCrush {
-						want = playerDamageRound4E17B0(float32(want) * 0.5)
+						want = 1
 					}
 					if v != target || a != source || w != source || d != want || gotType != typ {
 						t.Fatalf("live Quest damage=%d, want %d", d, want)

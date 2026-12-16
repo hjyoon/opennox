@@ -29,38 +29,16 @@ func TestPlayerDamageWorldProjectile4E17B0SignedCasesAndLateQuest(t *testing.T) 
 					r.QuestMode = func() bool { return quest }
 					r.QuestDamageScale = func() float32 { return 0.5 }
 					r.DefaultDamage = func(_, _, _ *Object, d int32, k object.DamageType) bool { got = d; return true }
-					before := damage
-					wantCarry := float32(0.4)
-					if tc.typ != object.DamageFlame {
-						scale := 0.5
-						if tc.typ == object.DamageCrush {
-							scale = 0.25
-						}
-						acc := float32((1-scale)*float64(damage)) + float32(0.4)
-						before = playerDamageRound4E17B0(acc)
-						wantCarry = acc - float32(before)
-					}
-					wantWear := damage - before
-					if tc.typ == object.DamageFlame {
-						wantWear = damage
-					}
-					want := before
-					if damage > 0 && want == 0 {
-						want = 1
-					}
-					if wantWear > 0 {
-						prior := want
-						want = playerDamageRound4E17B0(float32(float64(want) * 0.5))
-						if prior > 0 && want < 1 {
-							want = 1
-						}
+					original := physicalOriginal4E17B0(t, tc.typ, player, damage, .5, .4, false, .5)
+					if original.Armor > 0 {
+						original = physicalOriginal4E17B0(t, tc.typ, player, damage, .5, .4, true, .5)
 					}
 					if h, ok := PlayerDamageNative4E17B0(v, a, w, damage, tc.typ, r); !h || !ok {
 						t.Fatal("signed projectile rejected")
 					}
 					_, _, carry := damageMeleeMarker4E17B0(v)
-					if got != want || carry != wantCarry || (wantWear > 0 && wear != wantWear) {
-						t.Fatalf("HP input=%d/%d wear=%d/%d carry=%g/%g", got, want, wear, wantWear, carry, wantCarry)
+					if got != original.Damage || math.Float32bits(carry) != original.Carry || (original.Armor > 0 && wear != original.Armor) {
+						t.Fatalf("HP input=%d/%d wear=%d/%d carry=%g/%g", got, original.Damage, wear, original.Armor, carry, math.Float32frombits(original.Carry))
 					}
 				})
 			}

@@ -213,11 +213,8 @@ func playerDamageSpellMissileImpactTail4E17B0(
 	if !playerDamageArmorReady4E17B0(target, r) {
 		return reject("unsupported spell-missile IMPACT armor durability")
 	}
-	scaled := float32((1.0 - float64(absorption)) * float64(damage))
-	live := target.UpdateDataPlayer()
-	accumulated := scaled + math.Float32frombits(live.DamageCarryBits)
-	effective := playerDamageRound4E17B0(accumulated)
-	live.DamageCarryBits = math.Float32bits(accumulated - float32(effective))
+	var effective int32
+	PlayerDamageCarry4E20F0(target, &effective, playerDamageFullArmorAmount4E17B0(absorption, damage))
 	playerDamageApplyArmor4E17B0(target, source, weapon, damage-effective, typ, r)
 	if target.Class().Has(object.ClassPlayer) {
 		if update.LastHitKind == 0 {
@@ -236,11 +233,7 @@ func playerDamageSpellMissileImpactTail4E17B0(
 		if r.QuestDamageScale == nil {
 			return reject("missing live spell-missile IMPACT Quest scale")
 		}
-		before := effective
-		effective = playerDamageRound4E17B0(float32(float64(r.QuestDamageScale()) * float64(effective)))
-		if before > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, r.QuestDamageScale())
 	}
 	if r.DefaultDamage == nil {
 		return reject("missing spell-missile IMPACT default damage")

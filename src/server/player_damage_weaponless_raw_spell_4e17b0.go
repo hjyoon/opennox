@@ -190,10 +190,7 @@ func playerDamageWeaponlessRawSpell4E17B0(
 		if r.QuestDamageScale == nil {
 			return reject("missing raw spell Quest scale")
 		}
-		effective = playerDamageRound4E17B0(float32(float64(r.QuestDamageScale()) * float64(effective)))
-		if damage > 0 && effective < 1 {
-			effective = 1
-		}
+		effective = scalePlayerDamageForQuest_4E2052(effective, r.QuestDamageScale())
 	}
 	if r.DefaultDamage == nil {
 		return reject("missing raw spell default damage")

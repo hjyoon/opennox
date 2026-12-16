@@ -17,13 +17,13 @@ func TestPlayerDamageNative4E17B0MonsterPoisonSkipsEquipment(t *testing.T) {
 		amount int32
 		quest  bool
 		scale  float32
-		want   int32
-	}{{-3, false, 0, -3}, {0, false, 0, 0}, {1, false, 0, 1}, {9, false, 0, 9},
-		{-3, true, 0.25, -1}, {0, true, 0.25, 0}, {1, true, 0.25, 1}, {9, true, 0.5, 4}} {
+	}{{-3, false, 0}, {0, false, 0}, {1, false, 0}, {9, false, 0},
+		{-3, true, 0.25}, {0, true, 0.25}, {1, true, 0.25}, {9, true, 0.5}} {
 		t.Run(fmt.Sprintf("damage-%d/quest-%t", tc.amount, tc.quest), func(t *testing.T) {
 			target := defaultDamagePoisonFixture4E0B30(t, 0x11012)
 			update := target.UpdateDataMonster()
 			update.ArmorAbsorptionBits = math.Float32bits(0.9)
+			original := physicalOriginal4E17B0(t, object.DamagePoison, false, tc.amount, .9, .25, tc.quest, tc.scale)
 			update.ArmorEquipFlags = 0x3000000
 			update.AIStack[0].Action = 21
 			target.Buffs |= 1 << playerDamageReflectEnchant4E17B0
@@ -56,7 +56,7 @@ func TestPlayerDamageNative4E17B0MonsterPoisonSkipsEquipment(t *testing.T) {
 					return false
 				},
 				DefaultDamage: func(got, source, weapon *Object, damage int32, typ object.DamageType) bool {
-					if got != target || source != nil || weapon != nil || damage != tc.want || typ != object.DamagePoison || update.LastHitKind != 2 || update.LastHitCode != 5 {
+					if got != target || source != nil || weapon != nil || damage != original.Damage || typ != object.DamagePoison || update.LastHitKind != 2 || update.LastHitCode != 5 {
 						t.Fatalf("poison default args damage=%d marker=%#x/%d", damage, update.LastHitCode, update.LastHitKind)
 					}
 					events = append(events, "default")
@@ -73,7 +73,7 @@ func TestPlayerDamageNative4E17B0MonsterPoisonSkipsEquipment(t *testing.T) {
 			if tc.quest {
 				wantEvents = []string{"quest", "default"}
 			}
-			if !slices.Equal(events, wantEvents) || update.DamageCarryBits != math.Float32bits(0.25) || update.ArmorAbsorptionBits != math.Float32bits(0.9) || *carry != 0.4 || armor.HealthData.Cur != 10 || target.HealthData.Cur != 20 {
+			if !slices.Equal(events, wantEvents) || update.DamageCarryBits != original.Carry || update.ArmorAbsorptionBits != math.Float32bits(0.9) || *carry != 0.4 || armor.HealthData.Cur != 10 || target.HealthData.Cur != 20 {
 				t.Fatalf("poison affected armor/carry or order: %v", events)
 			}
 		})

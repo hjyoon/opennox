@@ -14,18 +14,18 @@ import (
 func TestPlayerDamageSpellMissileImpact4E17B0(t *testing.T) {
 	for _, owner := range []string{"self", "player", "NPC"} {
 		for _, tc := range []struct {
-			name               string
-			raw, effective     int32
-			armor, carry, next float32
+			name         string
+			raw          int32
+			armor, carry float32
 		}{
-			{"raw-8", 8, 8, 0, 0, 0},
-			{"armored-8", 8, 6, .25, .25, .25},
-			{"positive-minimum", 1, 1, .5, 0, .5},
-			{"tie-even-down", 5, 2, .5, 0, .5},
-			{"tie-even-up", 3, 2, .5, 0, -.5},
-			{"raw-zero", 0, 0, .25, .25, .25},
-			{"negative", -3, -2, .25, .25, 0},
-			{"negative-tie", -5, -2, .5, 0, -.5},
+			{"raw-8", 8, 0, 0},
+			{"armored-8", 8, .25, .25},
+			{"positive-minimum", 1, .5, 0},
+			{"positive-even-half", 5, .5, 0},
+			{"positive-odd-half", 3, .5, 0},
+			{"raw-zero", 0, .25, .25},
+			{"negative", -3, .25, .25},
+			{"negative-half", -5, .5, 0},
 		} {
 			for _, tailResult := range []bool{false, true} {
 				t.Run(fmt.Sprintf("%s/%s/default-%t", owner, tc.name, tailResult), func(t *testing.T) {
@@ -55,10 +55,11 @@ func TestPlayerDamageSpellMissileImpact4E17B0(t *testing.T) {
 					r.QuestMode = func() bool { events = append(events, "Quest"); return false }
 					r.FireProtection = func(*Object) float64 { t.Fatal("IMPACT fire protection"); return 0 }
 					r.ElectricArmorScale = func(*Object) float32 { t.Fatal("IMPACT electric protection"); return 0 }
+					original := physicalOriginal4E17B0(t, object.DamageImpact, true, tc.raw, tc.armor, tc.carry, false, 1)
 					r.DefaultDamage = func(target, source, weapon *Object, amount int32, typ object.DamageType) bool {
-						if target != v || source != a || weapon != w || amount != tc.effective || typ != object.DamageImpact ||
-							ud.DamageCarryBits != math.Float32bits(tc.next) {
-							t.Fatalf("switch tail amount=%d want=%d carry=%g want=%g", amount, tc.effective, math.Float32frombits(ud.DamageCarryBits), tc.next)
+						if target != v || source != a || weapon != w || amount != original.Damage || typ != object.DamageImpact ||
+							ud.DamageCarryBits != original.Carry {
+							t.Fatalf("switch tail amount=%d want=%d carry=%g want=%g", amount, original.Damage, math.Float32frombits(ud.DamageCarryBits), math.Float32frombits(original.Carry))
 						}
 						if a == w {
 							if ud.LastHitKind != 2 || ud.LastHitCode != 11 {

@@ -47,15 +47,16 @@ func TestReplaceHeardSound50CEE3(t *testing.T) {
 	}
 }
 
-func TestMonsterHearingPolygonCoordinateRounding50CF10(t *testing.T) {
+func TestMonsterHearingPolygonCoordinateTruncation50CF10(t *testing.T) {
 	tests := []struct {
 		value float32
 		want  int32
 	}{
 		{value: 10.5, want: 10},
-		{value: 11.5, want: 12},
+		{value: 11.5, want: 11},
 		{value: -10.5, want: -10},
-		{value: -11.5, want: -12},
+		{value: -11.5, want: -11},
+		{value: 121.9, want: 121},
 	}
 	for _, tc := range tests {
 		if got := polygonFloatToIntNative4217B0(tc.value); got != tc.want {

@@ -6,10 +6,12 @@ import (
 	"unsafe"
 
 	playerlib "github.com/opennox/libs/player"
+	spelllib "github.com/opennox/libs/spell"
 
 	"github.com/opennox/opennox/v1/client/gui"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -167,8 +169,16 @@ func newQuickbarArrow(parent *gui.Window, spec quickbarArrowSpec) {
 	setQuickbarTooltip(win, spec.tooltip)
 }
 
-func createQuickbarRight(x, y int32, player *server.Player, class playerlib.Class) {
-	warrior := class == playerlib.Warrior
+func quickbarConstructionPlayer(initial *server.Player) *server.Player {
+	if current := LocalClientPlayer_853BB0(); current != nil {
+		return current
+	}
+	return initial
+}
+
+func createQuickbarRight(x, y int32, initial *server.Player) {
+	// GAME.EXE 0045E2D6 selects the window style before creating the controls.
+	warrior := quickbarConstructionPlayer(initial).PlayerClass() == playerlib.Warrior
 	style := gui.StatusFlags(1160)
 	if warrior {
 		style = 1672
@@ -178,23 +188,26 @@ func createQuickbarRight(x, y int32, player *server.Player, class playerlib.Clas
 	windowFieldOffset46AE40(root, -263, 0)
 	legacyWords.trapQuickbarTargetY_6D4954 = legacyUint32(y)
 	setQuickbarWindowCallbacks(root, quickbarWindowCallbacks{event: quickbarWindowABI.frame}, quickbarFrameEvent, nil, nil)
-	if warrior {
-		setQuickbarIcons(root, "QuickBarWarriorRight", "QuickBarWarriorRight")
-		return
+	var activate, construct *gui.Window
+	if !warrior {
+		activate = newQuickbarWindow(root, 1032, 9, 33, 32, 32)
+		storeGUIWindowReference(&quickbarControlStorage.trapActivate, activate)
+		registerQuickbarDragCleanup(activate)
+		setQuickbarWindowCallbacks(activate, quickbarWindowABI.activate, quickbarActivateEvent, drawQuickbarTrapActivate, nil)
+		construct = newQuickbarWindow(root, 1160, 0, 19, 12, 12)
+		storeGUIWindowReference(&quickbarControlStorage.trapConstruct, construct)
+		setQuickbarWindowCallbacks(construct, quickbarWindowCallbacks{event: quickbarWindowABI.construct}, quickbarConstructEvent, nil, nil)
+		windowFieldOffset46AE40(construct, -265, -23)
+		setQuickbarIcons(construct, "QuickBarTrapButton", "QuickBarTrapButtonLit")
 	}
 
-	activate := newQuickbarWindow(root, 1032, 9, 33, 32, 32)
-	storeGUIWindowReference(&quickbarControlStorage.trapActivate, activate)
-	registerQuickbarDragCleanup(activate)
-	setQuickbarWindowCallbacks(activate, quickbarWindowABI.activate, quickbarActivateEvent, drawQuickbarTrapActivate, nil)
-	construct := newQuickbarWindow(root, 1160, 0, 19, 12, 12)
-	storeGUIWindowReference(&quickbarControlStorage.trapConstruct, construct)
-	setQuickbarWindowCallbacks(construct, quickbarWindowCallbacks{event: quickbarWindowABI.construct}, quickbarConstructEvent, nil, nil)
-	windowFieldOffset46AE40(construct, -265, -23)
-	setQuickbarIcons(construct, "QuickBarTrapButton", "QuickBarTrapButtonLit")
-
+	// GAME.EXE 0045E42F rereads the player before selecting art and checking Glyph.
+	current := quickbarConstructionPlayer(initial)
 	var icon, tooltip string
-	switch class {
+	switch current.PlayerClass() {
+	case playerlib.Warrior:
+		setQuickbarIcons(root, "QuickBarWarriorRight", "QuickBarWarriorRight")
+		return
 	case playerlib.Wizard:
 		icon, tooltip = "QuickBarTrap", "ToolTipLayTrap"
 	case playerlib.Conjurer:
@@ -202,19 +215,23 @@ func createQuickbarRight(x, y int32, player *server.Player, class playerlib.Clas
 	default:
 		return
 	}
-	if player.SpellLvl[34] == 0 && (!noxflags.HasGame(noxflags.GameOnline) ||
+	if current.SpellLvl[spelllib.SPELL_GLYPH] == 0 && (!noxflags.HasGame(noxflags.GameOnline) ||
 		noxflags.HasGame(noxflags.GameModeQuest) || *legacyQuestStateWord(QuestModeSelectionOffset_750454) != 0 || *legacyQuestStateWord(QuestJoinSelectionOffset_750458) != 0) {
 		setQuickbarIcons(root, "QuickBarWarriorRight", "QuickBarWarriorRight")
-		activate.Flags &^= 8
-		construct.Flags &^= 8
-		setQuickbarDraw(construct, quickbarWindowABI.blankDraw, drawBlankQuickbarWindow)
+		if construct != nil {
+			activate.Flags &^= gui.StatusEnabled
+			construct.Flags &^= gui.StatusEnabled
+			setQuickbarDraw(construct, quickbarWindowABI.blankDraw, drawBlankQuickbarWindow)
+		}
 		return
 	}
 	setQuickbarIcons(root, icon, icon+"Hit")
-	setQuickbarTooltip(activate, tooltip)
-	activate.Flags |= 8
-	setQuickbarTooltip(construct, "ToolTipTrapConstruct")
-	construct.Flags |= 8
+	if construct != nil {
+		setQuickbarTooltip(activate, tooltip)
+		activate.Flags |= gui.StatusEnabled
+		setQuickbarTooltip(construct, "ToolTipTrapConstruct")
+		construct.Flags |= gui.StatusEnabled
+	}
 }
 
 func createQuickbarTrapTray(x, y, fontHeight int32) {
@@ -223,7 +240,7 @@ func createQuickbarTrapTray(x, y, fontHeight int32) {
 	root := quickbarRoot(bar)
 	root.DrawData().BgImageHnd = Nox_xxx_gLoadImg("QuickBarTrapTray").C()
 	windowFieldOffset46AE40(root, -40, -20)
-	*memmap.PtrUint8(0x5D4594, 1048192) |= 1
+	*memmap.PtrUint32(0x5D4594, quickbarTrapTrayFlagsOffset_6D4414) |= trapQuickbarTrayInitialized
 	root.Hide()
 	quickbarControlStorage.trapVisible = 0
 
@@ -239,7 +256,7 @@ func createQuickbarTrapTray(x, y, fontHeight int32) {
 	})
 }
 
-func createQuickbarLeft(x, y int32, warrior bool) {
+func createQuickbarLeft(x, y int32, warrior bool, initial *server.Player) {
 	root := newQuickbarRoot(1032, x-1, y+26, 61, 48)
 	storeGUIWindowReference(&quickbarControlStorage.left, root)
 	windowFieldOffset46AE40(root, 1, -26)
@@ -258,7 +275,8 @@ func createQuickbarLeft(x, y int32, warrior bool) {
 	book := newQuickbarWindow(bookBase, 1064, 1, 2, 28, 28)
 	setQuickbarWindowCallbacks(book, quickbarWindowABI.book, quickbarBookEvent, drawBlankQuickbarWindow, quickbarBookHover)
 	setQuickbarTooltip(book, "OpenSpellBookTT")
-	if warrior {
+	// GAME.EXE 0045EA75 tests the class again after the spellbook tooltip.
+	if quickbarConstructionPlayer(initial).PlayerClass() == playerlib.Warrior {
 		return
 	}
 	for _, spec := range [...]quickbarArrowSpec{
@@ -281,11 +299,21 @@ func createQuickbarLeft(x, y int32, warrior bool) {
 	setQuickbarDraw(label, quickbarWindowABI.spellLabel, drawQuickbarSpellSet_45F9B0)
 }
 
-func createQuickbarNuggets(warrior bool) bool {
-	prefix, suffix := "QuickBarNugget", memmap.String(0x587000, quickbarNuggetLitSuffixOffset_5A7F54)
+func setQuickbarNuggetIcons_45ECFE(win *gui.Window, slot int32, warrior bool) {
 	if warrior {
-		prefix, suffix = "QuickBarWarriorNugget", ""
+		name := fmt.Sprintf("QuickBarWarriorNugget%d", slot+1)
+		setQuickbarIcons(win, name, name)
+		return
 	}
+	name := fmt.Sprintf("QuickBarNugget%d", slot+1)
+	draw := win.DrawData()
+	draw.BgImageHnd = Nox_xxx_gLoadImg(name).C()
+	// GAME.EXE 0045ED3B reads the four-byte suffix after loading the base image.
+	suffix := memmap.PtrT[[4]byte](0x587000, quickbarNuggetLitSuffixOffset_5A7F54)
+	draw.HlImageHnd = Nox_xxx_gLoadImg(name + alloc.GoStringS(suffix[:])).C()
+}
+
+func createQuickbarNuggets(initial *server.Player) bool {
 	for rowIndex := range 5 {
 		bar := expandedQuickbarRowData_6D4418(rowIndex)
 		root := quickbarRoot(bar)
@@ -294,28 +322,24 @@ func createQuickbarNuggets(warrior bool) bool {
 		}
 		x, y := int32(root.Offs().X)+10, int32(root.Offs().Y)+5
 		offset := int32(0)
-		for slot := range 5 {
-			index := int32(0)
-			if rowIndex == 4 {
-				index = int32(slot)
-			}
+		for slot := range int32(5) {
 			win := newQuickbarRoot(1160, x+offset, y, 30, 10)
-			image := fmt.Sprintf("%s%d", prefix, index+1)
-			setQuickbarIcons(win, image, image+suffix)
+			setQuickbarNuggetIcons_45ECFE(win, slot, quickbarConstructionPlayer(initial).PlayerClass() == playerlib.Warrior)
 			windowFieldOffset46AE40(win, -70-offset, -23)
 			setQuickbarWindowCallbacks(win, quickbarWindowCallbacks{event: quickbarWindowABI.frame}, quickbarFrameEvent, nil, nil)
 			quickbarWindowsFor(bar, true).nuggets[slot] = win
-			updateQuickbarIcon(index, bar)
-			if !warrior {
+			updateQuickbarIcon(slot, bar)
+			// GAME.EXE 0045EDC1 reads the class again after refreshing the highlight.
+			if quickbarConstructionPlayer(initial).PlayerClass() != playerlib.Warrior {
 				child := newQuickbarWindow(win, 1032, 12, 0, 10, 10)
 				setQuickbarWindowCallbacks(child, quickbarWindowABI.nugget, quickbarNuggetEvent, drawBlankQuickbarWindow, quickbarNuggetHover)
-				child.SetUserDataWord(uint32(index) | uint32(rowIndex)<<16)
+				child.SetUserDataWord(uint32(slot) | uint32(rowIndex)<<16)
 				quickbarWindowsFor(bar, true).nuggetChildren[slot] = child
 			}
 			if rowIndex == 4 {
 				key := newQuickbarWindow(win, 1032, 13, 39, 10, 10)
 				setQuickbarDraw(key, quickbarWindowABI.key, drawQuickbarKey)
-				key.SetUserDataWord(uint32(index))
+				key.SetUserDataWord(uint32(slot))
 			} else {
 				win.Hide()
 			}
@@ -330,6 +354,8 @@ const (
 	quickbarPanelHeight                  = 74
 	quickbarDropMarginAbovePanel         = 17
 	quickbarLabelFontOffset_6D49E8       = 0x6D49E8 - 0x5D4594
+	quickbarTrapTrayFlagsOffset_6D4414   = 0x6D4414 - 0x5D4594 // 0045E794 stores the trap tray flags.
+	trapQuickbarTrayInitialized          = 1
 	quickbarSlotWidthsOffset_5A7970      = 0x5A7970 - 0x587000 // 004602BB advances the button X by the current slot's width.
 	quickbarNuggetLitSuffixOffset_5A7F54 = 0x5A7F54 - 0x587000 // 0045ED3B reads the lit image suffix.
 	quickbarRootWindowFieldOffset        = 0xD0                // PE32 row state at 00460220.
@@ -369,8 +395,7 @@ func createQuickbarWindows_45E190() bool {
 	if player == nil {
 		return false
 	}
-	class := player.PlayerClass()
-	warrior := class == playerlib.Warrior
+	warrior := player.PlayerClass() == playerlib.Warrior
 	drawC, draw := quickbarWindowABI.spell, drawQuickbarSpell
 	if warrior {
 		drawC, draw = quickbarWindowABI.ability, drawQuickbarAbility
@@ -392,12 +417,14 @@ func createQuickbarWindows_45E190() bool {
 		*quickbarByteAt(bar, quickbarSelectedRowFieldOffset) = 0
 		syncQuickbarSelectedRowPointer(bar)
 	}
-	createQuickbarRight(x, y, player, class)
-	if !warrior {
+	createQuickbarRight(x, y, player)
+	// GAME.EXE 0045E71F uses the current class for the trap tray and left base.
+	warriorAtTray := quickbarConstructionPlayer(player).PlayerClass() == playerlib.Warrior
+	if !warriorAtTray {
 		createQuickbarTrapTray(x, y, fontHeight)
 	}
-	createQuickbarLeft(x, y, warrior)
-	if !createQuickbarNuggets(warrior) {
+	createQuickbarLeft(x, y, warriorAtTray, player)
+	if !createQuickbarNuggets(player) {
 		return false
 	}
 	initializeQuickbarAbilities_45EEAE(warrior)

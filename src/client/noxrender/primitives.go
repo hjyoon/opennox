@@ -526,11 +526,13 @@ func (r *NoxRender) DrawPoint(pos image.Point, rad int, cl color.Color) {
 	}
 }
 
-func (r *NoxRender) drawCircleWith(cx, cy, rad int, pixel func(x, y int)) {
-	pixel(cx+rad, cy)
-	pixel(cx-rad, cy)
-	pixel(cx, cy+rad)
-	pixel(cx, cy-rad)
+func (r *NoxRender) drawCircleWith(cx, cy, rad, cardinalPasses int, pixel func(x, y int)) {
+	for range cardinalPasses {
+		pixel(cx+rad, cy)
+		pixel(cx-rad, cy)
+		pixel(cx, cy+rad)
+		pixel(cx, cy-rad)
+	}
 	if rad <= 0 {
 		return
 	}
@@ -567,14 +569,14 @@ func (r *NoxRender) DrawCircleOpaque(cx, cy, rad int, cl color.Color) {
 	cl16 := noxcolor.ToRGBA5551Color(cl)
 	if d.Clip() && r.circleClipped(cx, cy, rad) {
 		clip := d.ImageClipBounds()
-		r.drawCircleWith(cx, cy, rad, func(x, y int) {
+		r.drawCircleWith(cx, cy, rad, 1, func(x, y int) {
 			if !image.Pt(x, y).In(clip) {
 				return
 			}
 			pix.SetRGBA5551(x, y, cl16)
 		})
 	} else {
-		r.drawCircleWith(cx, cy, rad, func(x, y int) {
+		r.drawCircleWith(cx, cy, rad, 1, func(x, y int) {
 			pix.SetRGBA5551(x, y, cl16)
 		})
 	}
@@ -588,7 +590,9 @@ func (r *NoxRender) DrawCircleAlpha(cx, cy, rad int, cl color.Color) {
 	if d.Clip() && r.circleClipped(cx, cy, rad) {
 		clip = d.ImageClipBounds()
 	}
-	r.drawCircleWith(cx, cy, rad, func(x, y int) {
+	// The original RGB555 alpha paths at 004B2480 and 004B3450
+	// blend the four cardinal points twice.
+	r.drawCircleWith(cx, cy, rad, 2, func(x, y int) {
 		if !image.Pt(x, y).In(clip) {
 			return
 		}

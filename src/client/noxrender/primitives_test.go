@@ -74,6 +74,42 @@ func TestDrawCircle(t *testing.T) {
 	require.NoError(t, err)
 }
 
+func TestAlphaCircleOriginalCardinalPixels(t *testing.T) {
+	const (
+		size            = 16
+		red             = noxcolor.RGBA5551(0x7c00)
+		quarterRed      = uint16(0x1c00)
+		twiceBlendedRed = uint16(0x3400)
+	)
+	for _, tc := range []struct {
+		name string
+		clip image.Rectangle
+		left uint16
+	}{
+		{name: "contained", clip: image.Rect(0, 0, size, size), left: twiceBlendedRed},
+		{name: "clipped", clip: image.Rect(4, 3, size, size)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			frame := noximage.NewImage16(image.Rect(0, 0, size, size))
+			data := newRenderData(size, size)
+			data.SetClip(true)
+			data.SetImageClipBounds(tc.clip)
+			data.SetAlphaEnabled(true)
+			data.SetAlpha(128)
+			render := NewRender(nil, nil)
+			t.Cleanup(render.Part.Free)
+			render.SetData(data)
+			render.SetPixBuffer(frame)
+			render.DrawCircle(6, 6, 4, red)
+
+			require.Equal(t, twiceBlendedRed, frame.Pix[frame.PixOffset(10, 6)])
+			require.Equal(t, twiceBlendedRed, frame.Pix[frame.PixOffset(6, 10)])
+			require.Equal(t, quarterRed, frame.Pix[frame.PixOffset(10, 7)])
+			require.Equal(t, tc.left, frame.Pix[frame.PixOffset(2, 6)])
+		})
+	}
+}
+
 func TestDrawLines(t *testing.T) {
 	sz := image.Pt(100, 100)
 	d := newRenderData(sz.X, sz.Y)

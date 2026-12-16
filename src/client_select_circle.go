@@ -7,6 +7,7 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -54,20 +55,23 @@ func (c *Client) drawSelectionRing_477470(viewport *noxrender.Viewport, ringColo
 	if target == nil {
 		return
 	}
-	ringRadius := selectionRingClearance_47748B
+	ringRadius := int32(selectionRingClearance_47748B)
 	switch target.Shape.Kind {
 	case server.ShapeKindCircle:
-		ringRadius += int(target.Shape.Circle.Radius)
+		ringRadius += server.X87TruncateSignedDWORD419A70(target.Shape.Circle.Radius)
 	case server.ShapeKindBox:
-		ringRadius += int(target.Shape.Box.Height+target.Shape.Box.Width) / 2
+		dimensions := legacycrt.Add53TowardZero(float64(target.Shape.Box.Height), float64(target.Shape.Box.Width))
+		ringRadius += server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(dimensions)) / 2
 	}
 	screenCenter := viewport.ToScreenPos(target.WorldPosition)
+	// 004774CD through 004774DE translate the center with DWORD arithmetic.
+	screenX, screenY := int(int32(screenCenter.X)), int(int32(screenCenter.Y))
 	drawState := c.r.Data()
 	drawState.SetColor2(ringColor)
 	drawState.SetAlphaEnabled(true)
 	drawState.SetAlpha(selectionRingEdgeAlpha_4774EC)
-	c.r.DrawCircle(screenCenter.X, screenCenter.Y, ringRadius-1, ringColor)
-	c.r.DrawCircle(screenCenter.X, screenCenter.Y, ringRadius+1, ringColor)
+	c.r.DrawCircle(screenX, screenY, int(ringRadius-1), ringColor)
+	c.r.DrawCircle(screenX, screenY, int(ringRadius+1), ringColor)
 	drawState.SetAlphaEnabled(false)
-	c.r.DrawCircle(screenCenter.X, screenCenter.Y, ringRadius, ringColor)
+	c.r.DrawCircle(screenX, screenY, int(ringRadius), ringColor)
 }

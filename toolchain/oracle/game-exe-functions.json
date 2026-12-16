@@ -10059,6 +10059,48 @@
       "purpose": "Emits the ground trace, raised beam and border strokes with the original colors, alpha and orientation. PE32 file offset 0x0C51D0."
     },
     {
+      "name": "drawSelection_4773C0",
+      "address": "0x004773C0",
+      "size": 170,
+      "sha256": "baa15aedd4954d994f5f6cbb60c259e67688690066f58c60ba22a84b7f9f1f38",
+      "purpose": "Tests the highlighted object's class and friend status, chooses a palette color and omits the circle for triggers after consuming a random value. PE32 file offset 0x0773C0."
+    },
+    {
+      "name": "drawSelectionRing_477470",
+      "address": "0x00477470",
+      "size": 179,
+      "sha256": "42251c1e7c5de63d4a5e507155a20bf0c4938029b6d538240ac50b44eb8e6870",
+      "purpose": "Derives the radius from the shape with the startup x87 mode, translates the center with DWORD arithmetic and draws two alpha edges before the opaque center ring. PE32 file offset 0x077470."
+    },
+    {
+      "name": "installCircleRasterizers_4B0B30",
+      "address": "0x004B0B30",
+      "size": 65,
+      "sha256": "3e6bd54ce3daa5099f57f04d2c3b05c23ac5bfafba7309d1a520f7454a597107",
+      "purpose": "Installs the opaque and alpha circle functions for the current indexed or RGB555 pixel format. PE32 file offset 0x0B0B30."
+    },
+    {
+      "name": "drawCircle_4B0B90",
+      "address": "0x004B0B90",
+      "size": 47,
+      "sha256": "2de5f337275738a27f51d629232ba252d3d0107823006a9f424d9763562ffcdc",
+      "purpose": "Dispatches the circle to the active alpha or opaque rasterizer. PE32 file offset 0x0B0B90."
+    },
+    {
+      "name": "drawAlphaCircleRGB555_4B2480",
+      "address": "0x004B2480",
+      "size": 4040,
+      "sha256": "ded4264ac24c54052dfa734129ce2e92418342ebc994fa3db83adf7de2fe6296",
+      "purpose": "Blends the RGB555 circle with fixed quarter-channel differences and visits its cardinal points twice. Selects 004B3450 when the circle needs clipping. PE32 file offset 0x0B2480."
+    },
+    {
+      "name": "drawClippedAlphaCircleRGB555_4B3450",
+      "address": "0x004B3450",
+      "size": 5123,
+      "sha256": "c00758f7ae871a1b2919d134a3eb908d9c250dfc1c1430d9dacc7799f5fed008",
+      "purpose": "Uses the half-open image clip to bound the RGB555 alpha circle and preserves its repeated cardinal writes. PE32 file offset 0x0B3450."
+    },
+    {
       "name": "buildSightScanlines_4C52E0",
       "address": "0x004C52E0",
       "size": 330,

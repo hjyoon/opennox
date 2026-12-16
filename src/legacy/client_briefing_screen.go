@@ -20,6 +20,23 @@ const (
 	questBriefingPageScore        = 0x01
 	questBriefingPageStage        = 0x02
 	questBriefingPageInstructions = 0x04
+	briefingScreenQuest           = 254
+	briefingScreenCredits         = 255
+)
+
+const (
+	briefingClassNamesOffset_5A5040       = 0x5A5040 - 0x587000 // 0044E45E and 0044E4B2 read each variant's class name.
+	briefingCreditsImageOffset_69F4B4     = 0x69F4B4 - 0x5D4594 // 0044E53F stores the credits image.
+	briefingCreditsTextOffset_69F4B8      = 0x69F4B8 - 0x5D4594 // 0044E54C stores the credits text.
+	briefingChapterTableOffset_69F4D8     = 0x69F4D8 - 0x5D4594 // 0044E4A1 begins the class and chapter table.
+	questBriefingDefaultTextOffset_69F9B0 = 0x69F9B0 - 0x5D4594 // 00450291 passes this text before choosing a Quest page.
+	briefingChaptersPerClass              = 11
+	briefingClassCount                    = 3
+	briefingChapterRecordSize             = 0x20 // Two consecutive PE32 briefing variants.
+	briefingVariantSize                   = 0x10
+	briefingVariantTextField              = 0x04
+	briefingTextNarrationPathField        = 0x04 // Relative to the text pointer at variant +0x04.
+	briefingVariantMusicTrackField        = 0x0C
 )
 
 const (
@@ -60,44 +77,53 @@ func loadBriefingImage(name string) unsafe.Pointer {
 	return unsafe.Pointer(Nox_xxx_gLoadImg(name).C())
 }
 
-func loadBriefingTextVariant(key string, offset uintptr) *uint16 {
+func loadBriefingTextVariant(key string, textOffset uintptr) *uint16 {
 	variant, _ := GetServer().S().Strings().GetVariantInFile(strman.ID(key), briefingStringsFile)
 	text := alloc.InternCString16(variant.Str)
-	*memmap.PtrPtr(0x5D4594, offset) = unsafe.Pointer(text)
-	*memmap.PtrPtr(0x5D4594, offset+4) = unsafe.Pointer(alloc.InternCString(variant.Str2))
+	*memmap.PtrPtr(0x5D4594, textOffset) = unsafe.Pointer(text)
+	*memmap.PtrPtr(0x5D4594, textOffset+briefingTextNarrationPathField) = unsafe.Pointer(alloc.InternCString(variant.Str2))
 	return text
 }
 
-func loadChapterBriefing(name string, offset uintptr, sound uint32, loadArt bool) {
+func loadChapterBriefing(name string, variantOffset uintptr, musicTrack uint32, loadArt bool) {
 	if loadArt {
-		*memmap.PtrPtr(0x5D4594, offset) = loadBriefingImage(name)
+		*memmap.PtrPtr(0x5D4594, variantOffset) = loadBriefingImage(name)
 	}
-	loadBriefingTextVariant("Briefing:"+name, offset+4)
+	loadBriefingTextVariant("Briefing:"+name, variantOffset+briefingVariantTextField)
 	if loadArt {
-		*memmap.PtrUint32(0x5D4594, offset+12) = sound
+		*memmap.PtrUint32(0x5D4594, variantOffset+briefingVariantMusicTrackField) = musicTrack
 	}
 }
 
-func loadBriefingResources(loadArt bool) *uint16 {
-	for chapter := 1; chapter <= 11; chapter++ {
-		for class := range 3 {
-			className := alloc.GoString((*byte)(*memmap.PtrPtr(0x587000, 122944+4*uintptr(class))))
-			sound := uint32(chapter + 2)
+func briefingChapterOffset(class, chapterIndex int32) uintptr {
+	return briefingChapterTableOffset_69F4D8 + uintptr(briefingChapterRecordSize*(briefingChaptersPerClass*class+chapterIndex))
+}
+
+func briefingClassName_44E45E(class int32) string {
+	name := memmap.PtrPtr(0x587000, briefingClassNamesOffset_5A5040+4*uintptr(class))
+	return alloc.GoString((*byte)(*name))
+}
+
+// loadBriefingResources_44E410 reads the chapter records at PE32 file offset 0x04E410.
+func loadBriefingResources_44E410(loadArt bool) *uint16 {
+	for chapter := int32(1); chapter <= briefingChaptersPerClass; chapter++ {
+		for class := range int32(briefingClassCount) {
+			musicTrack := uint32(chapter + 2)
 			switch chapter {
 			case 1:
-				sound = 1
+				musicTrack = 1
 			case 2:
-				sound = [...]uint32{4, 2, 3}[class]
+				musicTrack = [...]uint32{4, 2, 3}[class]
 			}
-			offset := 831300 + 32*uintptr(11*class+chapter-1)
-			loadChapterBriefing(fmt.Sprintf("%sChapterBegin%d", className, chapter), offset, sound, loadArt)
-			loadChapterBriefing(fmt.Sprintf("%sChapterLoss%d", className, chapter), offset+16, sound, loadArt)
+			offset := briefingChapterOffset(class, chapter-1)
+			loadChapterBriefing(fmt.Sprintf("%sChapterBegin%d", briefingClassName_44E45E(class), chapter), offset, musicTrack, loadArt)
+			loadChapterBriefing(fmt.Sprintf("%sChapterLoss%d", briefingClassName_44E45E(class), chapter), offset+briefingVariantSize, musicTrack, loadArt)
 		}
 	}
 	if loadArt {
-		*memmap.PtrPtr(0x5D4594, 831264) = loadBriefingImage("CreditsImage")
+		*memmap.PtrPtr(0x5D4594, briefingCreditsImageOffset_69F4B4) = loadBriefingImage("CreditsImage")
 	}
-	return loadBriefingTextVariant("Nox:Credits", 831268)
+	return loadBriefingTextVariant("Nox:Credits", briefingCreditsTextOffset_69F4B8)
 }
 
 // RefreshLocalizedBriefing updates the cached chapters and the open campaign page.
@@ -106,7 +132,7 @@ func RefreshLocalizedBriefing() {
 	if state.panel == nil {
 		return
 	}
-	loadBriefingResources(false)
+	loadBriefingResources_44E410(false)
 	if state.active == 0 || state.textSlot == 0 {
 		return
 	}
@@ -116,7 +142,7 @@ func RefreshLocalizedBriefing() {
 	}
 	setBriefingText(textWin, *memmap.PtrPtr(0x5D4594, state.textSlot))
 	if state.mode != BriefingModeCredits {
-		state.dialogPath = (*byte)(*memmap.PtrPtr(0x5D4594, state.textSlot+4))
+		state.dialogPath = (*byte)(*memmap.PtrPtr(0x5D4594, state.textSlot+briefingTextNarrationPathField))
 	}
 	layoutClientBriefingText(textWin, state.mode == BriefingModeCredits)
 }
@@ -164,7 +190,7 @@ func createClientBriefing() *gui.Window {
 		panel.SetPos(pos)
 	})
 	setBriefingDraw(legacyWindowChildByID(panel, 1010))
-	loadBriefingResources(true)
+	loadBriefingResources_44E410(true)
 	return outer
 }
 
@@ -345,9 +371,9 @@ func lockClientBriefing_450160(screen, mode int32, flags byte) int32 {
 	state.mode = uint32(mode)
 	var musicTrack uint32
 	switch screen {
-	case 255:
+	case briefingScreenCredits:
 		windowFieldImage(panel, nil, 1)
-		state.textSlot = 831268
+		state.textSlot = briefingCreditsTextOffset_69F4B8
 		setBriefingText(textWin, *memmap.PtrPtr(0x5D4594, state.textSlot))
 		textWin.Flags &^= 0x2000
 		state.dialogPath = nil
@@ -356,10 +382,10 @@ func lockClientBriefing_450160(screen, mode int32, flags byte) int32 {
 		}
 		musicTrack = 24
 		state.mode = BriefingModeCredits
-	case 254:
+	case briefingScreenQuest:
 		currentMapFilenamePtr_409B30()
 		windowFieldImage(panel, loadBriefingImage("GauntletStartMines"), 1)
-		setBriefingText(textWin, memmap.PtrOff(0x5D4594, 832540))
+		setBriefingText(textWin, memmap.PtrOff(0x5D4594, questBriefingDefaultTextOffset_69F9B0))
 		switch {
 		case flags&questBriefingPageScore != 0:
 			*memmap.PtrUint32(0x5D4594, QuestBriefingPageFlagsOffset_69F96C) = questBriefingPageScore
@@ -381,28 +407,27 @@ func lockClientBriefing_450160(screen, mode int32, flags byte) int32 {
 		state.readyForDialogEnd = 1
 		legacyWords.briefingNarrationEnabled_69F48C = 0
 	default:
-		offset := uintptr(32 * (screen + class + 10*class))
-		base := uintptr(831300)
+		variantOffset := briefingChapterOffset(class, screen)
 		if mode == 0 {
-			base = 831316
+			variantOffset += briefingVariantSize
 		}
-		windowFieldImage(panel, *memmap.PtrPtr(0x5D4594, base+offset), 1)
-		state.textSlot = base + 4 + offset
+		windowFieldImage(panel, *memmap.PtrPtr(0x5D4594, variantOffset), 1)
+		state.textSlot = variantOffset + briefingVariantTextField
 		setBriefingText(textWin, *memmap.PtrPtr(0x5D4594, state.textSlot))
-		state.dialogPath = (*byte)(*memmap.PtrPtr(0x5D4594, state.textSlot+4))
-		musicTrack = memmap.Uint32(0x5D4594, base+12+offset)
+		state.dialogPath = (*byte)(*memmap.PtrPtr(0x5D4594, state.textSlot+briefingTextNarrationPathField))
+		musicTrack = memmap.Uint32(0x5D4594, variantOffset+briefingVariantMusicTrackField)
 	}
-	layoutClientBriefingText(textWin, screen == 255)
-	if screen == 255 {
+	layoutClientBriefingText(textWin, screen == briefingScreenCredits)
+	if screen == briefingScreenCredits {
 		legacyAddressableWords.briefingScrollYBits_69F4C0 = 1140457472
 	}
 	stopPlaybackAudioVoices_431290()
 	legacyWords.briefingNarrationEnabled_69F48C = 0
-	if mode != 0 || screen == 255 {
-		if screen != 254 {
+	if mode != 0 || screen == briefingScreenCredits {
+		if screen != briefingScreenQuest {
 			legacyWords.briefingNarrationEnabled_69F48C = 1
 		}
-	} else if screen != 254 {
+	} else if screen != briefingScreenQuest {
 		seen := player.ChapterLossSeen(int(screen))
 		if *seen != 0 {
 			outer.Capture(false)

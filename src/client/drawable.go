@@ -23,10 +23,6 @@ const (
 	drawableFallbackCoordinate = 50
 )
 
-// DoorDirectionVectorsOffset_5B6E58 locates the signed X/Y pairs indexed by the
-// doorway angle at GAME.EXE 004BCD38 and 004984F8.
-const DoorDirectionVectorsOffset_5B6E58 = 0x5B6E58 - 0x587000 // PE32 file offset 0x1B6E58.
-
 const (
 	WorldDrawableQueueLimit_4756B4 = 8192 // GAME.EXE 004756B4 bounds the world sprite queue.
 	LayerDrawableQueueLimit_475577 = 512  // GAME.EXE 00475577, 004755AA, and 004755DD bound the other sprite queues.

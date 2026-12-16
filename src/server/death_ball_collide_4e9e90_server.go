@@ -67,17 +67,13 @@ func deathBallCollideNative4E9E90(
 		loadDoorDirection: func(update *DoorUpdateData) int32 {
 			return update.CurrentDirection
 		},
-		loadDirectionY: func(direction int32) int32 {
-			return deathBallDoorDirection4E9E90(direction).y
-		},
-		loadDirectionX: func(direction int32) int32 {
-			return deathBallDoorDirection4E9E90(direction).x
-		},
-		doorReflect:  deps.doorReflect,
-		audio:        deps.audio,
-		balanceFloat: deps.balanceFloat,
-		floatToInt:   deps.floatToInt,
-		findParent:   deps.findParent,
+		loadDirectionY: DoorDirectionY,
+		loadDirectionX: DoorDirectionX,
+		doorReflect:    deps.doorReflect,
+		audio:          deps.audio,
+		balanceFloat:   deps.balanceFloat,
+		floatToInt:     deps.floatToInt,
+		findParent:     deps.findParent,
 		targetDamage: func(target, parent, source *Object, damage int32, damageType uint32) int32 {
 			return deps.targetDamage(target, parent, source, damage, object.DamageType(damageType))
 		},

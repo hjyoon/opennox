@@ -10,7 +10,6 @@ import (
 
 	"github.com/opennox/opennox/v1/client"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/ntype"
 	"github.com/opennox/opennox/v1/common/unit/ai"
 	"github.com/opennox/opennox/v1/legacy"
@@ -412,9 +411,7 @@ func (s *Server) pathBlockingWallDirection_57B630(creature *server.Object, x, y 
 	if update.CurrentDirection != update.TargetDirection {
 		return -1
 	}
-	offset := client.DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(uint32(update.CurrentDirection))
-	dx := memmap.Int32(0x587000, offset)
-	dy := memmap.Int32(0x587000, offset+4)
+	dx, dy := client.DoorDirectionVector_5B6E58(uint32(update.CurrentDirection))
 	if dx == 0 || dy == 0 {
 		return -1
 	}

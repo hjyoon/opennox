@@ -5,6 +5,8 @@ import (
 	"math"
 	"reflect"
 	"testing"
+
+	"github.com/opennox/opennox/v1/common/ntype"
 )
 
 type deathBallTestObject4E9E90 struct {
@@ -307,19 +309,22 @@ func TestDeathBallTraceHitResult537760ReadyGate(t *testing.T) {
 }
 
 func TestDeathBallDoorDirection4E9E90ExactTableAndBounds(t *testing.T) {
-	want := [...]deathBallDirection4E9E90{
-		{x: -23, y: -23}, {x: -18, y: -27}, {x: -12, y: -30}, {x: -6, y: -31},
-		{x: 0, y: -32}, {x: 6, y: -31}, {x: 12, y: -30}, {x: 18, y: -27},
-		{x: 23, y: -23}, {x: 27, y: -18}, {x: 30, y: -12}, {x: 31, y: -6},
-		{x: 32, y: 0}, {x: 31, y: 6}, {x: 30, y: 12}, {x: 27, y: 18},
-		{x: 23, y: 23}, {x: 18, y: 27}, {x: 12, y: 30}, {x: 6, y: 31},
-		{x: 0, y: 32}, {x: -6, y: 31}, {x: -12, y: 30}, {x: -18, y: 27},
-		{x: -23, y: 23}, {x: -27, y: 18}, {x: -30, y: 12}, {x: -31, y: 6},
-		{x: -32, y: 0}, {x: -31, y: -6}, {x: -30, y: -12}, {x: -27, y: -18},
+	want := [...]ntype.Point32{
+		{X: -23, Y: -23}, {X: -18, Y: -27}, {X: -12, Y: -30}, {X: -6, Y: -31},
+		{X: 0, Y: -32}, {X: 6, Y: -31}, {X: 12, Y: -30}, {X: 18, Y: -27},
+		{X: 23, Y: -23}, {X: 27, Y: -18}, {X: 30, Y: -12}, {X: 31, Y: -6},
+		{X: 32, Y: 0}, {X: 31, Y: 6}, {X: 30, Y: 12}, {X: 27, Y: 18},
+		{X: 23, Y: 23}, {X: 18, Y: 27}, {X: 12, Y: 30}, {X: 6, Y: 31},
+		{X: 0, Y: 32}, {X: -6, Y: 31}, {X: -12, Y: 30}, {X: -18, Y: 27},
+		{X: -23, Y: 23}, {X: -27, Y: 18}, {X: -30, Y: 12}, {X: -31, Y: 6},
+		{X: -32, Y: 0}, {X: -31, Y: -6}, {X: -30, Y: -12}, {X: -27, Y: -18},
 	}
 	for i, expected := range want {
 		if got := deathBallDoorDirection4E9E90(int32(i)); got != expected {
 			t.Fatalf("direction %d = %#v, want %#v", i, got, expected)
+		}
+		if got := DoorSize(byte(i)); got != expected.Point() {
+			t.Fatalf("door offset %d = %v, want %v", i, got, expected.Point())
 		}
 	}
 	for _, invalid := range []int32{-1, 32, math.MaxInt32} {

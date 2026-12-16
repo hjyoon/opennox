@@ -283,8 +283,7 @@ func (m clientMinimapView) drawExploredDoor_47289B(tile *server.Wall) {
 		return
 	}
 	at := m.project(int32(door.WorldPosition.X), int32(door.WorldPosition.Y))
-	vectorOffset := client.DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(door.AngleOrIdleState)
-	dx, dy := memmap.Int32(0x587000, vectorOffset), memmap.Int32(0x587000, vectorOffset+4)
+	dx, dy := client.DoorDirectionVector_5B6E58(uint32(door.AngleOrIdleState))
 	setMinimapColor(minimapRedColor_85B7A8())
 	addMinimapPoint(at[0], at[1])
 	GetClient().R2().AddPointRel(image.Pt(int(100*dx/m.zoom), int(100*dy/m.zoom)))

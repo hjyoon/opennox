@@ -297,9 +297,9 @@ func readClientMapObjectPayload(typeIndex int32, kind clientMapObjectKind, servi
 				wallDirection = stream.uint32()
 			}
 			drawable.AngleOrIdleState = byte(direction)
-			wallVectorOffset := client.DoorDirectionVectorsOffset_5B6E58 + 8*wallDirection
-			wallX := int32(drawable.WorldPosition.X) + memmap.Int32(0x587000, uintptr(wallVectorOffset))/2
-			wallY := int32(drawable.WorldPosition.Y) + memmap.Int32(0x587000, uintptr(wallVectorOffset+4))/2
+			dx, dy := client.DoorDirectionVector_5B6E58(wallDirection)
+			wallX := int32(drawable.WorldPosition.X) + dx/2
+			wallY := int32(drawable.WorldPosition.Y) + dy/2
 			services.attachToWall(drawable, wallX/23, wallY/23)
 		case drawable.ObjClass.Has(object.ClassTrigger):
 			width, height := float32(int32(stream.uint32())), float32(int32(stream.uint32()))

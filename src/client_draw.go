@@ -471,9 +471,7 @@ func (c *Client) drawOverlaySprites_475FE0(viewport *noxrender.Viewport) {
 // side the local player occupies. GAME.EXE uses the midpoint with no player.
 // PE32 file offset 0x0761B0.
 func doorDrawableDepth_4761B0(door, localPlayer *client.Drawable) int32 {
-	directionOffset := uintptr(door.AngleOrIdleState) * 8
-	directionX := memmap.Int32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+directionOffset)
-	directionY := memmap.Int32(0x587000, client.DoorDirectionVectorsOffset_5B6E58+4+directionOffset)
+	directionX, directionY := client.DoorDirectionVector_5B6E58(uint32(door.AngleOrIdleState))
 	doorY := int32(door.WorldPosition.Y)
 	if localPlayer == nil {
 		return doorY + directionY/2

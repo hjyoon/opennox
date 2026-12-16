@@ -51,8 +51,8 @@ func nox_thing_debug_draw(vp *noxrender.Viewport, dr *client.Drawable) int {
 	if dr.Class()&0x80 != 0 {
 		y1 := p.Y - int(dr.ZSizeMin)
 		y2 := p.Y - int(dr.ZSizeMax)
-		directionOffset := client.DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(dr.AngleOrIdleState)
-		doorVector := image.Pt(int(memmap.Int32(0x587000, directionOffset)), int(memmap.Int32(0x587000, directionOffset+4)))
+		dx, dy := client.DoorDirectionVector_5B6E58(uint32(dr.AngleOrIdleState))
+		doorVector := image.Pt(int(dx), int(dy))
 		r.DrawVector(
 			image.Pt(p.X, y1),
 			doorVector,

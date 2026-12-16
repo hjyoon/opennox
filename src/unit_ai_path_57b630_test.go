@@ -71,6 +71,15 @@ func TestAIPathWall57B630DoorAndWindowBoundaries(t *testing.T) {
 			require.Equal(t, direction, s.pathBlockingWallDirection_57B630(creature, pos.X, pos.Y))
 			require.Equal(t, 93, s.Rand.Logic.Index())
 
+			// The scaled DWORD index at 0057B69A wraps to the same vector.
+			for _, offset := range []uint32{0x20000000, 0x80000000, 0xc0000000} {
+				aliased := int32(uint32(angle) + offset)
+				update.CurrentDirection, update.TargetDirection = aliased, aliased
+				require.Equal(t, direction, s.pathBlockingWallDirection_57B630(creature, pos.X, pos.Y), "direction %#x", uint32(aliased))
+				require.Equal(t, 93, s.Rand.Logic.Index())
+			}
+			update.CurrentDirection, update.TargetDirection = angle, angle
+
 			update.LockCode = 0
 			require.Equal(t, int8(-1), s.pathBlockingWallDirection_57B630(creature, pos.X, pos.Y))
 			door.ObjOwner = creature

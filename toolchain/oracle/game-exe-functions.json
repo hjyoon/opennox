@@ -35756,6 +35756,27 @@
       "purpose": "Adds the viewport screen origin and subtracts the world origin from the input world point. PE32 file offset 0x0739E0."
     },
     {
+      "name": "drawQuestDoorLock_4BC9E0",
+      "address": "0x004BC9E0",
+      "size": 572,
+      "sha256": "9821d934a02ee2834b8d8a0dba1f0ce0d121d285ab2b1f925259245e579aa8ee",
+      "purpose": "Complete DoorDraw body at PE32 offset 0x0BC9E0. Draws the direction frame, gates the overlay on Quest and state 1, caches four images, samples world light and re-reads the angle before drawing the lock."
+    },
+    {
+      "name": "doorSpriteSightClip_4C488E",
+      "address": "0x004C488E",
+      "size": 354,
+      "sha256": "ebb316fcc78c1941126b8f9945cfbdce87a11053052a6bb6b5a245572ad1766f",
+      "purpose": "Door-only sight branch at PE32 offset 0x0C488E. Probes ordered midpoint offsets on the selected axis, biases both endpoints together and then clips the segment."
+    },
+    {
+      "name": "pathBlockingWallDirection_57B630",
+      "address": "0x0057B630",
+      "size": 307,
+      "sha256": "0c1fcf394f5adc6eb40d9718faadb07bc2a92c6eb36115e57f14960cf700bd12",
+      "purpose": "Complete path-wall direction routine at PE32 offset 0x17B630. A stationary door indexes the shared signed vector table with a scaled DWORD before the owner and key checks."
+    },
+    {
       "name": "drawPreFloorSprites_4745F0",
       "address": "0x004745F0",
       "size": 208,
@@ -38677,6 +38698,13 @@
       "purpose": "the exact NUL-terminated MGenDraw.c source-file string passed with line 86 to the inclusive generator random frame helper"
     },
     {
+      "name": "questDoorLockImageNames_5B29C0",
+      "address": "0x005B29C0",
+      "size": 72,
+      "sha256": "56cfe0a98807b612afa6a2fa6ebd7bc49d4446e90d37fcca5c5b63d97585566b",
+      "purpose": "NUL-terminated Silver SW, Silver SE, Gold SW and Gold SE image names and their alignment padding used by 004BCA3A through 004BCA6F. PE32 file offset 0x1B29C0."
+    },
+    {
       "name": "item_tooltip_keys_paths_spaces_and_formats_4BF050",
       "address": "0x005B312C",
       "size": 436,
@@ -38954,7 +38982,7 @@
       "address": "0x005B6E58",
       "size": 256,
       "sha256": "2af255bdffa4216aec0971c2e063069cb80ac06450c431aac1d85d9770a7455b",
-      "purpose": "32 signed int32 X/Y direction pairs indexed from the current door direction by 004E9E90 and by the door occluder at 004974B0"
+      "purpose": "32 signed int32 X/Y direction pairs used by door drawing, sight, map-wall attachment, pathfinding at 0057B630 and DeathBall collision at 004E9E90. PE32 file offset 0x1B6E58."
     },
     {
       "name": "defaultFirstMap_5B6F64",

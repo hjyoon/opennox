@@ -21,6 +21,13 @@ type randomDrawRecord struct {
 	count  byte
 }
 
+func (data *randomDrawRecord) frameImage(index uint32) (noxrender.ImageHandle, bool) {
+	if data == nil || data.images == nil || index >= uint32(data.count) {
+		return nil, false
+	}
+	return unsafe.Slice(data.images, int(data.count))[index], true
+}
+
 type animatedDrawRecord struct {
 	size                   uint32
 	images                 *noxrender.ImageHandle

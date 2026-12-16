@@ -465,8 +465,8 @@ func (c *clientSight) projectSightSpan_49642C(viewport *noxrender.Viewport, span
 	case sightKindDoor:
 		door := span.Drawable
 		hinge := door.WorldPosition
-		directionOffset := DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(door.AngleOrIdleState)
-		tip := hinge.Add(image.Pt(int(memmap.Int32(0x587000, directionOffset)), int(memmap.Int32(0x587000, directionOffset+4))))
+		dx, dy := DoorDirectionVector_5B6E58(uint32(door.AngleOrIdleState))
+		tip := hinge.Add(image.Pt(int(dx), int(dy)))
 		return projectSightSpanOntoSegment(viewCenter, span, types.Rectf{Min: types.Point2f(hinge), Max: types.Point2f(tip)})
 	case sightKindCircle:
 		center := span.Drawable.WorldPosition
@@ -647,9 +647,9 @@ func (c *clientSight) DrawableBoundsInSight_4984B0(viewport *noxrender.Viewport,
 		if drawable.SubClass()&4 == 0 {
 			return drawable.OnVisibleSightBoundary != 0
 		}
-		directionOffset := DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(drawable.AngleOrIdleState)
-		worldAnchor.X += int(memmap.Int32(0x587000, directionOffset) / 2)
-		worldAnchor.Y += int(memmap.Int32(0x587000, directionOffset+4) / 2)
+		dx, dy := DoorDirectionVector_5B6E58(uint32(drawable.AngleOrIdleState))
+		worldAnchor.X += int(dx / 2)
+		worldAnchor.Y += int(dy / 2)
 	}
 	if drawable.Flags().Has(object.FlagShadow) {
 		return drawable.OnVisibleSightBoundary != 0
@@ -1144,9 +1144,7 @@ func (c *clientSight) addDoorOccluder_4974B0(door *Drawable) {
 	span.SpanVisible = 1
 	span.Kind = sightKindDoor
 	span.Drawable = door
-	directionOffset := DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(door.AngleOrIdleState)
-	directionX := memmap.Int32(0x587000, directionOffset)
-	directionY := memmap.Int32(0x587000, directionOffset+4)
+	directionX, directionY := DoorDirectionVector_5B6E58(uint32(door.AngleOrIdleState))
 	hingeX := int32(door.WorldPosition.X) - int32(c.sightViewCenter_6FD938.X)
 	hingeY := int32(door.WorldPosition.Y) - int32(c.sightViewCenter_6FD938.Y)
 	centerDeltaX := float64(-hingeX - directionX/2)

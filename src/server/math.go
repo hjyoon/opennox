@@ -77,10 +77,6 @@ func directionVectorComponent_5B6658(index int32) float32 {
 	return memmap.Float32(blob, offset)
 }
 
-func DoorSize(dir byte) image.Point {
-	return doorWallTable[dir]
-}
-
 func pointDistanceSquared53(a, b types.Pointf) float64 {
 	add, mul := pointOnLineAddChop53_57C8A0, pointOnLineMulChop53_57C8A0
 	dx := add(float64(a.X), -float64(b.X))
@@ -92,17 +88,6 @@ func PointOnTheLine(start, end, point types.Pointf) (projection types.Pointf, in
 	segment := types.Rectf{Min: start, Max: end}
 	inside = PointOnTheLineInto(&segment, point, &projection)
 	return projection, inside
-}
-
-var doorWallTable = []image.Point{
-	{X: -23, Y: -23}, {X: -18, Y: -27}, {X: -12, Y: -30}, {X: -6, Y: -31},
-	{X: 0, Y: -32}, {X: 6, Y: -31}, {X: 12, Y: -30}, {X: 18, Y: -27},
-	{X: 23, Y: -23}, {X: 27, Y: -18}, {X: 30, Y: -12}, {X: 31, Y: -6},
-	{X: 32, Y: 0}, {X: 31, Y: 6}, {X: 30, Y: 12}, {X: 27, Y: 18},
-	{X: 23, Y: 23}, {X: 18, Y: 27}, {X: 12, Y: 30}, {X: 6, Y: 31},
-	{X: 0, Y: 32}, {X: -6, Y: 31}, {X: -12, Y: 30}, {X: -18, Y: 27},
-	{X: -23, Y: 23}, {X: -27, Y: 18}, {X: -30, Y: 12}, {X: -31, Y: 6},
-	{X: -32, Y: 0}, {X: -31, Y: -6}, {X: -30, Y: -12}, {X: -27, Y: -18},
 }
 
 var sincosDirTable = [][2]float32{

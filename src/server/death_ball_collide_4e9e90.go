@@ -1,6 +1,10 @@
 package server
 
-import "math"
+import (
+	"math"
+
+	"github.com/opennox/opennox/v1/common/ntype"
+)
 
 const (
 	deathBallDoorClassMask4E9E90      = uint8(0x80)
@@ -9,7 +13,6 @@ const (
 	deathBallDoorReflectAudio4E9E90   = uint32(283)
 	deathBallCollideDamageKey4E9E90   = "DeathBallCollideDamage"
 	deathBallReflectEpsilonBits57B770 = uint32(0x3dcccccd)
-	deathBallDoorDirectionCount4E9E90 = int32(32)
 )
 
 type deathBallCollideHooks4E9E90[O, C, U, P comparable] struct {
@@ -211,38 +214,21 @@ func deathBallDoorReflect57B770(velocityX, velocityY, normalX, normalY float32) 
 	return velocity.x, velocity.y
 }
 
-type deathBallDirection4E9E90 struct {
-	x int32
-	y int32
-}
-
-// Exact signed int32 pairs from GAME.EXE 005B6E58..005B6F57.
-var deathBallDoorDirections4E9E90 = [...]deathBallDirection4E9E90{
-	{x: -23, y: -23}, {x: -18, y: -27}, {x: -12, y: -30}, {x: -6, y: -31},
-	{x: 0, y: -32}, {x: 6, y: -31}, {x: 12, y: -30}, {x: 18, y: -27},
-	{x: 23, y: -23}, {x: 27, y: -18}, {x: 30, y: -12}, {x: 31, y: -6},
-	{x: 32, y: 0}, {x: 31, y: 6}, {x: 30, y: 12}, {x: 27, y: 18},
-	{x: 23, y: 23}, {x: 18, y: 27}, {x: 12, y: 30}, {x: 6, y: 31},
-	{x: 0, y: 32}, {x: -6, y: 31}, {x: -12, y: 30}, {x: -18, y: 27},
-	{x: -23, y: 23}, {x: -27, y: 18}, {x: -30, y: 12}, {x: -31, y: 6},
-	{x: -32, y: 0}, {x: -31, y: -6}, {x: -30, y: -12}, {x: -27, y: -18},
-}
-
-func deathBallDoorDirection4E9E90(direction int32) deathBallDirection4E9E90 {
-	if direction < 0 || direction >= deathBallDoorDirectionCount4E9E90 {
+func deathBallDoorDirection4E9E90(direction int32) ntype.Point32 {
+	if direction < 0 || direction >= int32(len(doorDirectionVectors_5B6E58)) {
 		panic("DeathBall Door direction is outside the original 0..31 table")
 	}
-	return deathBallDoorDirections4E9E90[direction]
+	return doorDirectionVectors_5B6E58[direction]
 }
 
 // DoorDirectionX exposes the native signed X component shared by Door
 // transfer and DeathBall collision handling.
 func DoorDirectionX(direction int32) int32 {
-	return deathBallDoorDirection4E9E90(direction).x
+	return deathBallDoorDirection4E9E90(direction).X
 }
 
 // DoorDirectionY exposes the native signed Y component shared by Door
 // transfer and DeathBall collision handling.
 func DoorDirectionY(direction int32) int32 {
-	return deathBallDoorDirection4E9E90(direction).y
+	return deathBallDoorDirection4E9E90(direction).Y
 }

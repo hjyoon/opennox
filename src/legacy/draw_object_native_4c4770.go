@@ -34,9 +34,8 @@ func doorSpriteVisibleInSight_4C488E(viewport *noxrender.Viewport, drawable *cli
 	hingeX := int32(viewport.Screen.Min.X) + viewportRelativeWorldX
 	hingeY := int32(viewport.Screen.Min.Y) + int32(drawable.Pos().Y) - int32(viewport.World.Min.Y)
 	doorDirection := drawable.AngleOrIdleState
-	directionVectorOffset := client.DoorDirectionVectorsOffset_5B6E58 + 8*uintptr(doorDirection)
-	tipX := hingeX + memmap.Int32(0x587000, directionVectorOffset)
-	tipY := hingeY + memmap.Int32(0x587000, directionVectorOffset+4)
+	dx, dy := client.DoorDirectionVector_5B6E58(uint32(doorDirection))
+	tipX, tipY := hingeX+dx, hingeY+dy
 	midpointX, midpointY := (hingeX+tipX)>>1, (hingeY+tipY)>>1
 	if doorDirection != 0 && doorDirection < 24 && (doorDirection < 8 || doorDirection > 16) {
 		if probeX := int(midpointX - sightProbeDistance); front.SightScanlineIntersects_4C5630(probeX, probeX, int(midpointY)) != 0 {

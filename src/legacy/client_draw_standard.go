@@ -1,7 +1,6 @@
 package legacy
 
 import (
-	"image"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
@@ -34,9 +33,8 @@ func drawStaticThing(viewport *noxrender.Viewport, drawable *client.Drawable) in
 
 func drawStaticRandomThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
 	data := (*randomDrawRecord)(drawable.DrawData)
-	if data != nil && data.images != nil && drawable.AnimationFrame < uint32(data.count) {
-		image := unsafe.Slice(data.images, int(data.count))[drawable.AnimationFrame]
-		drawSpriteWithWorldLight_4C4770(viewport, drawable, image)
+	if sprite, ok := data.frameImage(drawable.AnimationFrame); ok {
+		drawSpriteWithWorldLight_4C4770(viewport, drawable, sprite)
 	}
 	return 1
 }
@@ -120,59 +118,6 @@ func drawConditionalThing(viewport *noxrender.Viewport, drawable *client.Drawabl
 		return 0
 	}
 	drawLegacyAnimationFrame(viewport, drawable, data.images[state], count, frame)
-	return 1
-}
-
-// drawDoor_4BC9E0 draws the direction frame and its lock overlay in Quest.
-// GAME.EXE PE32 file offset 0x0BC9E0.
-func drawDoor_4BC9E0(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
-	directionFrame := drawable.AngleOrIdleState
-	if doorFrames := (*randomDrawRecord)(drawable.DrawData); doorFrames != nil && doorFrames.images != nil && directionFrame < doorFrames.count {
-		doorSprite := unsafe.Slice(doorFrames.images, int(doorFrames.count))[directionFrame]
-		drawSpriteWithWorldLight_4C4770(viewport, drawable, doorSprite)
-	}
-	lockOverlay := drawable.UnionDoor()
-	if !noxflags.HasGame(noxflags.GameModeQuest) || lockOverlay.LockOverlayState != 1 {
-		return 1
-	}
-	if lockOverlay.SilverLockSEImage == nil {
-		lockOverlay.SilverLockSWImage = Nox_xxx_gLoadImg("DoorLockSilverSW").C()
-		lockOverlay.SilverLockSEImage = Nox_xxx_gLoadImg("DoorLockSilverSE").C()
-		lockOverlay.GoldLockSWImage = Nox_xxx_gLoadImg("DoorLockGoldSW").C()
-		lockOverlay.GoldLockSEImage = Nox_xxx_gLoadImg("DoorLockGoldSE").C()
-	}
-	doorWorldPosition := image.Pt(int(int32(drawable.WorldPosition.X)), int(int32(drawable.WorldPosition.Y)))
-	doorScreenPosition := viewport.ToScreenPos(doorWorldPosition)
-	// GAME.EXE 004BCA95 and 004BCA98 apply the lock image's base anchor.
-	lockScreenX, lockScreenY := int32(doorScreenPosition.X)-64, int32(doorScreenPosition.Y)-79
-	lockLight := GetClient().SampleWorldLight_469920(doorWorldPosition)
-	render := GetClient().R2()
-	render.Data().SetColorMultiplication_4345F0(1)
-	render.SetColorMultAndIntensityRGB(byte(lockLight[0]), byte(lockLight[1]), byte(lockLight[2]))
-
-	// GAME.EXE 004BCAC2 reads the direction after drawing and sampling light.
-	var useSouthwestLockSprite bool
-	switch drawable.AngleOrIdleState {
-	case 0:
-		lockScreenX, lockScreenY, useSouthwestLockSprite = lockScreenX-15, lockScreenY-20, true
-	case 8:
-		lockScreenX, lockScreenY = lockScreenX+15, lockScreenY-20
-	case 16:
-		lockScreenX, lockScreenY, useSouthwestLockSprite = lockScreenX+8, lockScreenY+2, true
-	default:
-		lockScreenX, lockScreenY = lockScreenX-8, lockScreenY+2
-	}
-	lockSprite := lockOverlay.GoldLockSEImage
-	if useSouthwestLockSprite {
-		lockSprite = lockOverlay.GoldLockSWImage
-	}
-	if lockOverlay.LockKind == 1 {
-		lockSprite = lockOverlay.SilverLockSEImage
-		if useSouthwestLockSprite {
-			lockSprite = lockOverlay.SilverLockSWImage
-		}
-	}
-	render.DrawImageAt(render.GetBag().AsImage(lockSprite), image.Pt(int(lockScreenX), int(lockScreenY)))
 	return 1
 }
 

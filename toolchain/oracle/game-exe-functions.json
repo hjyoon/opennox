@@ -33873,6 +33873,34 @@
       "purpose": "Complete original class-stat calculation and actual float getter:458contexts x4FPcontrols=1832root+29312getter calls,75executedentries,oneexcluded declared lookup pointer service. Full332Broot/36Bgetter and16keys/zero constant independently rehashed. OriginalFMUL/FSTPS executes; no FP substitutes. Sixstock-derived/432finiteedges/16missingkeys/4signedzero controls. Default multipliers are declared, not ordinary Solo initialization evidence."
     },
     {
+      "name": "prepareWorldViewport_475810",
+      "address": "0x00475810",
+      "size": 262,
+      "sha256": "b8b1b7eb386b72038d72ed896a078f9d4a3ba44c611188f654ec444fb6a53707",
+      "purpose": "Draws dirty viewport margins and the opaque gray border, then applies the viewport clip. PE32 file offset 0x075810."
+    },
+    {
+      "name": "drawWorldBackground_4759E5",
+      "address": "0x004759E5",
+      "size": 123,
+      "sha256": "37c5ae2bbed7191bea1a0e8b232a04a78735bf5d219f38e6a919a3d96249ad44",
+      "purpose": "Blacks out the world or plays a one-frame white flash. Both paths leave the background color black and mark viewport margins dirty. PE32 file offset 0x0759E5."
+    },
+    {
+      "name": "drawWorldFloor_475AB3",
+      "address": "0x00475AB3",
+      "size": 26,
+      "sha256": "4e5ad97ecbe014a1aead62aed218848d2eed0a1b0b76abe4d1fe048105defda9",
+      "purpose": "Draws the floor and its sight mask, or clears to the current background. PE32 file offset 0x075AB3."
+    },
+    {
+      "name": "clearCursorOutsideViewport_477F80",
+      "address": "0x00477F80",
+      "size": 112,
+      "sha256": "eba0ec0becde43b8543a46ddec27578b3be8e49ad379abf2480709896624cad2",
+      "purpose": "Erases the previous non-threaded software cursor when it extended outside the inset viewport. PE32 file offset 0x077F80."
+    },
+    {
       "name": "queueWorldWall_475B3D",
       "address": "0x00475B3D",
       "size": 105,

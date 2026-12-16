@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"image"
-	"image/color"
 
 	noxcolor "github.com/opennox/libs/color"
 	"github.com/opennox/libs/noximage"
@@ -797,12 +796,12 @@ func (c *Client) drawCursorTooltip_477932(mousePosition image.Point) {
 	}
 }
 
-func (c *Client) clearCursorOutsideViewport_477F80() {
+func (c *Client) clearCursorOutsideViewport_477F80(vp *noxrender.Viewport) {
 	if c.GUI.ViewportInset_973F40 != 0 {
-		vp := c.Viewport()
 		if c.cursorDrawOrigin_6E0390.X < vp.Screen.Min.X || c.cursorDrawOrigin_6E0390.X+cursorSize >= vp.Screen.Max.X ||
 			c.cursorDrawOrigin_6E0390.Y < vp.Screen.Min.Y || c.cursorDrawOrigin_6E0390.Y+cursorSize >= vp.Screen.Max.Y {
-			c.r.DrawRectFilledOpaque(c.cursorDrawOrigin_6E0390.X+cursorSize/2, c.cursorDrawOrigin_6E0390.Y+cursorSize/2, cursorSize, cursorSize, color.Black)
+			c.r.Data().SetColor2(nox_color_black_2650656)
+			c.r.DrawRectFilledOpaque(c.cursorDrawOrigin_6E0390.X+cursorSize/2, c.cursorDrawOrigin_6E0390.Y+cursorSize/2, cursorSize, cursorSize, nox_color_black_2650656)
 		}
 	}
 }

@@ -175,7 +175,7 @@ func spellBookInsertServerDeps4FE340(
 		checkSummoned: runtime.CheckSummoned,
 		countSlaves:   runtime.CountSlaves,
 		balanceFloat: func(key string) float64 {
-			return s.Balance.Float(key)
+			return float64(s.Balance.Float32(key))
 		},
 		spellPrecheck: func(unit *Object, spellID int32) int32 {
 			return s.SpellPrecheck4FD0E0(unit, spell.ID(spellID))

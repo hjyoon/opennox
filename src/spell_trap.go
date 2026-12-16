@@ -12,6 +12,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -23,7 +24,8 @@ func castGlyph_537FA0(spellID spell.ID, _, owner, castingObject *server.Object, 
 	}
 	update := owner.UpdateDataPlayer()
 	playerInfo := update.Player
-	if int(update.ActiveGlyphCount) >= int(s.Balance.Float("MaxTrapCount")) {
+	maxTraps := server.X87TruncateSignedDWORD419A70(s.Balance.Float32("MaxTrapCount"))
+	if int32(update.ActiveGlyphCount) >= maxTraps {
 		s.NetInformTextMsg(playerInfo.PlayerIndex(), 0, 5)
 		return 0
 	}
@@ -40,7 +42,7 @@ func castGlyph_537FA0(spellID spell.ID, _, owner, castingObject *server.Object, 
 		snd := s.Spells.DefByInd(spellID).GetCastSound()
 		s.Audio.EventObj(snd, castingObject, 0, 0)
 	} else {
-		if countBombers(owner) >= int(s.Balance.Float("MaxBomberCount")) {
+		if !bomberCountBelowLimit_538070(int32(countBombers(owner)), s.Balance.Float32("MaxBomberCount")) {
 			s.NetInformTextMsg(playerInfo.PlayerIndex(), 0, 5)
 			s.DelayedDelete(glyph)
 			return 0
@@ -138,6 +140,11 @@ func (s *Server) replaceBomberGlyph_516A80(bomber *server.Object, spellSlots []s
 	legacy.PutInventoryItem_4F3070(bomber, glyph, 1)
 }
 
+// 00538063 stores the signed count as binary32 for the comparison at 00538070.
+func bomberCountBelowLimit_538070(count int32, limit float32) bool {
+	return legacycrt.Float32TowardZero(float64(count)) < limit
+}
+
 func countBombers(u *server.Object) int {
 	cnt := 0
 	for it := u.FirstOwned(); it != nil; it = it.NextOwned() {
@@ -211,7 +218,7 @@ func triggerGlyph_537C10(glyph, explicitTarget *server.Object) {
 	if explicitTarget != nil {
 		glyphData.SpellArg.Obj = explicitTarget
 	} else {
-		searchRadius := float32(s.Balance.Float("GlyphRange"))
+		searchRadius := s.Balance.Float32("GlyphRange")
 		glyphData.SpellArg.Obj = findNearestSpellTarget_4E6EA0(glyph, searchRadius, &trapSearchArg{
 			DirectionMask:      15,
 			RequireInteraction: 1,

@@ -8,6 +8,7 @@ import (
 
 	"github.com/opennox/libs/balance"
 	"github.com/opennox/libs/object"
+	"github.com/opennox/libs/strman"
 )
 
 func TestClassStatsBalanceStore57B200(t *testing.T) {
@@ -23,6 +24,41 @@ func TestClassStatsBalanceStore57B200(t *testing.T) {
 	warrior := math.Float32bits(s.Players.Stats.Warrior.Health)
 	if base != 0x403fffff || warrior != 0x410fffff {
 		t.Fatalf("base=%08x warrior=%08x want=403fffff/410fffff", base, warrior)
+	}
+}
+
+func TestGeneratorObeliskAndSpellBookBalanceStores(t *testing.T) {
+	s := NewHigh(nil, nil, strman.New())
+	t.Cleanup(s.Close)
+	s.Balance.file = &balance.File{Global: balance.Config{
+		"questhardcorestage":             balance.Float(2.99999999),
+		"questhardcorespawnrateincrease": balance.Float(2.99999999),
+		"questhardcorespawncap":          balance.Float(99.999999),
+		"spawnratehighvalue":             balance.Float(2.99999999),
+		"spawnratenormalvalue":           balance.Float(7.9),
+		"oblivionstaffrechargerate":      balance.Float(2.99999999),
+		"maxtrapcount":                   balance.Float(16777219),
+		"maxbombercount":                 balance.Float(2.25),
+	}}
+	var generator monsterGeneratorState54E930
+	monsterGeneratorLoadBalance54E930(&generator, s.monsterGeneratorNativeDeps54E930(MonsterGeneratorRuntime54E930{
+		FloatToInt: X87TruncateSignedDWORD419A70,
+	}))
+	// The balance decimal inputs are stored at 00419C94 before these consumers.
+	if generator.hardcoreStage != 2 || generator.hardcoreRateIncrease != 2 ||
+		math.Float32bits(generator.hardcoreSpawnCap) != 0x42c7ffff || generator.spawnRates != [5]uint32{2, 7} {
+		t.Fatalf("generator stage=%d increment=%d cap=%08x rates=%v", generator.hardcoreStage,
+			generator.hardcoreRateIncrease, math.Float32bits(generator.hardcoreSpawnCap), generator.spawnRates)
+	}
+	staff := &Object{ObjClass: object.ClassWand, ObjSubClass: object.SubClass(object.WeaponStaffOblivionOrb)}
+	if got := obeliskRechargeRate53C940(staff, obeliskUpdateServerDeps53C580(s, ObeliskUpdateRuntime53C580{})); got != 2 {
+		t.Fatalf("Oblivion Staff recharge rate=%d want=2", got)
+	}
+	book := spellBookInsertServerDeps4FE340(s, SpellBookInsertRuntime4FE340{})
+	traps := x87TruncSignedQwordLow566DCC(book.balanceFloat(spellBookInsertMaxTrapKey4FE340))
+	bombers := x87TruncSignedQwordLow566DCC(book.balanceFloat(spellBookInsertMaxBomberKey4FE340))
+	if traps != 16777218 || bombers != 2 {
+		t.Fatalf("spell book caps traps=%d bombers=%d want=16777218/2", traps, bombers)
 	}
 }
 

@@ -232,9 +232,7 @@ func obeliskUpdateServerDeps53C580(
 		tickRate:        s.TickRate,
 		questMode:       func() bool { return noxflags.HasGame(noxflags.GameModeQuest) },
 		onlineMode:      func() bool { return noxflags.HasGame(noxflags.GameOnline) },
-		balanceFloat: func(name string) float32 {
-			return float32(s.Balance.Float(name))
-		},
+		balanceFloat:    s.Balance.Float32,
 		questManaMultiplier: func(class player.Class) float32 {
 			stats := s.Players.ClassStatsMult(class)
 			if stats == nil {

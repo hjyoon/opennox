@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"math"
 	"testing"
 
 	"github.com/opennox/libs/object"
@@ -11,6 +12,28 @@ import (
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
+
+func TestBomberCountBelowOriginalCastLimit538070(t *testing.T) {
+	// The signed-DWORD count and binary32 limit were compared by GAME.EXE
+	// 00538063–0053807C with the startup x87 control word.
+	for _, tc := range []struct {
+		limit float32
+		want  [4]bool
+	}{
+		{0, [4]bool{}},
+		{2, [4]bool{true, true, false, false}},
+		{2.25, [4]bool{true, true, true, false}},
+		{math.Float32frombits(0x403fffff), [4]bool{true, true, true, false}},
+		{3, [4]bool{true, true, true, false}},
+		{float32(math.NaN()), [4]bool{}},
+	} {
+		for count, allowed := range tc.want {
+			if got := bomberCountBelowLimit_538070(int32(count), tc.limit); got != allowed {
+				t.Errorf("Bomber count=%d cap=%g: allowed=%t want=%t", count, tc.limit, got, allowed)
+			}
+		}
+	}
+}
 
 func TestGlyphChainUpdateDispatch(t *testing.T) {
 	detonate := legacy.DetonateGlyphOnUpdate_538280

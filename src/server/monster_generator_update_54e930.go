@@ -86,13 +86,11 @@ func (s *Server) monsterGeneratorNativeDeps54E930(
 	runtime MonsterGeneratorRuntime54E930,
 ) monsterGeneratorNativeDeps54E930 {
 	return monsterGeneratorNativeDeps54E930{
-		questStage: runtime.QuestStage,
-		questGroup: runtime.QuestGroup,
-		balanceFloat: func(name string) float32 {
-			return float32(s.Balance.Float(name))
-		},
-		floatToInt: runtime.FloatToInt,
-		frame:      s.Frame,
+		questStage:   runtime.QuestStage,
+		questGroup:   runtime.QuestGroup,
+		balanceFloat: s.Balance.Float32,
+		floatToInt:   runtime.FloatToInt,
+		frame:        s.Frame,
 		needSync: func(obj *Object) {
 			obj.NeedSync()
 		},

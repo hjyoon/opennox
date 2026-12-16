@@ -15,6 +15,29 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+const (
+	durationObjectTypesOffset_833C00        = 0x833C00 - 0x5D4594
+	chainLightningTargetLimitsOffset_5C691C = 0x5C691C - 0x587000
+)
+
+type durationObjectTypeCache struct {
+	teleportWake      uint32 // PE32 00833C00, cached by 00530576.
+	manaBombCharge    uint32 // PE32 00833C04, written at 00530FAF and read at 0053108E.
+	turnUndeadCreate  uint32 // PE32 00833C08, read for each projectile at 00531375.
+	turnUndeadDestroy uint32 // PE32 00833C0C, read during cleanup at 0053144C.
+}
+
+var _ [0x10]byte = [unsafe.Sizeof(durationObjectTypeCache{})]byte{}
+
+func durationObjectTypes_833C00() *durationObjectTypeCache {
+	return memmap.PtrT[durationObjectTypeCache](0x5D4594, durationObjectTypesOffset_833C00)
+}
+
+// GAME.EXE 0052F9DB indexes the live DWORD table by spell level.
+func chainLightningTargetLimit_5C691C(level uint32) uint32 {
+	return memmap.Uint32(0x587000, chainLightningTargetLimitsOffset_5C691C+uintptr(4*level))
+}
+
 type spellsDuration struct {
 	s *Server
 	*server.SpellsDuration
@@ -102,7 +125,7 @@ func (sp *spellsDuration) blinkRuntime530310() server.SpellBlinkRuntime530310 {
 		PlayerStart:     sp.s.findPlayerStartPosition_4F7AB0,
 		RandomReachable: world.RandomReachablePointAround,
 		NewObject:       world.NewObjectByTypeID,
-		WakeType:        memmap.PtrUint32(0x5D4594, 2487916),
+		WakeType:        &durationObjectTypes_833C00().teleportWake,
 		LookupType:      func(name string) uint32 { return uint32(world.Types.IndByID(name)) },
 		NewTypedObject:  func(kind uint32) *server.Object { return world.NewObjectByTypeInd(int(int32(kind))) },
 		CreateAt: func(object, owner *server.Object, point types.Pointf) {
@@ -243,12 +266,13 @@ func (sp *spellsDuration) teleportToMarkRuntime5305D0() server.SpellTeleportToMa
 
 func (sp *spellsDuration) turnUndeadRuntime531310() server.SpellTurnUndeadRuntime531310 {
 	world := sp.s.S()
+	objectTypes := durationObjectTypes_833C00()
 	return server.SpellTurnUndeadRuntime531310{
 		KillPoints: func(levelIndex uint32) float64 {
 			return sp.s.Balance.FloatInd("TurnUndeadKillPoints", int(int32(levelIndex)))
 		},
-		CreateType:  memmap.PtrUint32(0x5D4594, 2487924),
-		DestroyType: memmap.PtrUint32(0x5D4594, 2487928),
+		CreateType:  &objectTypes.turnUndeadCreate,
+		DestroyType: &objectTypes.turnUndeadDestroy,
 		NewObject: func(kind uint32) *server.Object {
 			return world.NewObjectByTypeInd(int(int32(kind)))
 		},
@@ -332,10 +356,10 @@ func (sp *spellsDuration) manaBombRuntime530F90() server.SpellManaBombRuntime530
 	world := sp.s.S()
 	return server.SpellManaBombRuntime530F90{
 		LoadTypeID: func() uint32 {
-			return *memmap.PtrUint32(0x5D4594, 2487920)
+			return durationObjectTypes_833C00().manaBombCharge
 		},
 		StoreTypeID: func(id uint32) {
-			*memmap.PtrUint32(0x5D4594, 2487920) = id
+			durationObjectTypes_833C00().manaBombCharge = id
 		},
 		NameID: func(name string) uint32 { return uint32(world.Types.IndByID(name)) },
 		AllocateCharge: func(id uint32) *server.Object {
@@ -395,9 +419,7 @@ func (sp *spellsDuration) chainLightningRuntime52F820() server.SpellChainLightni
 		Balance: func(key string) float32 {
 			return float32(sp.s.Balance.Float(key))
 		},
-		TargetLimit: func(level uint32) uint32 {
-			return memmap.Uint32(0x587000, 260380+uintptr(4*level))
-		},
+		TargetLimit:     chainLightningTargetLimit_5C691C,
 		ObjectsInCircle: world.EachChainLightningObject52F8A0,
 		CanInteract: func(source, target *server.Object) bool {
 			return world.CanInteract(source, target, 0)

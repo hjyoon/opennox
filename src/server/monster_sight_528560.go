@@ -147,6 +147,7 @@ func (update *MonsterUpdateData) RemoveSightTargetAt_528560(targetIndex int) (*O
 		}
 	}
 	copy(update.SightTargets[targetIndex:targetCount-1], update.SightTargets[targetIndex+1:targetCount])
+	// Release the Go reference in the slot beyond the active list.
 	update.SightTargets[targetCount-1] = nil
 	update.SightTargetCount = uint8(targetCount - 1)
 	return removed, true

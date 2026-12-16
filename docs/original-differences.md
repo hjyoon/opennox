@@ -51,6 +51,7 @@
 | C39 Pixie의 범위를 벗어난 방향 값 | 원본 `0053CEFF`·`0053CF9E`는 부호 있는 WORD 전체로 256개 방향 벡터 표를 조회한다. 방향 값이 0~255를 벗어나면 표 밖을 읽는다. | OpenNox의 기존 `Dir16.Vec`는 하위 8비트로 표 안을 조회한다. 정상 방향과 정상 회전은 G144에서 대조했다. [Pixie 방향 처리](../src/server/spell_pixie.go) |
 | C40 몬스터의 높은 최대 체력과 스크립트 회복률 | 기본 회복 시간의 프레임 수가 양수이고 최대 체력이 그보다 크면, 원본은 프레임 수를 최대 체력으로 나눈 몫 0을 `0050A71D`의 제수로 사용한다. 30Hz에서 최대 체력 12,000인 몬스터로 원본의 나눗셈 예외를 확인했다. 같은 입력에서 OpenNox는 체력 10을 12로 올린다. | 이 조건에서 OpenNox는 매 프레임 여러 점을 회복하는 기존 보호를 적용한다. 스크립트가 지정한 회복 시간과 프레임당 회복률의 소수 누적도 유지했다. [회복 처리](../src/unit_ai_recovery_50a6ca.go) · [회귀 테스트](../src/unit_ai_recovery_50a6ca_test.go) |
 | C41 투사체가 검사하는 문 방향의 유효 범위 | 원본 `0054E8AA`·`0054E8C6`은 방향 DWORD를 그대로 사용한다. 32와 256을 공급한 원본 시험에서는 32개 방향 표 다음의 데이터가 오프셋으로 사용됐다. | OpenNox의 기존 조회는 방향을 byte로 변환한 뒤 32개 Go 배열에 접근한다. 32는 배열 범위를 벗어나고 256은 방향 0이 된다. 정상 방향 0–31의 끝점과 충돌은 G154에서 대조했다. [문 방향 표](../src/server/door_types.go) · [투사체 검사](../src/server/projectile_collision_537770.go) |
+| C42 시야 목록을 줄인 뒤의 비활성 슬롯 | 원본 `005285DB`–`005285FF`는 시야 목록 개수를 줄이고 뒤 항목을 당긴 뒤, 새 개수 범위 밖의 마지막 포인터를 남긴다. 세 항목 중 가운데 항목을 제거하면 활성 목록은 `[A, C]`이고 다음 슬롯에도 C가 남는다. | 기존 OpenNox는 비활성 슬롯을 비워 불필요한 Go 객체 참조를 해제한다. 원본 명령과 Go에서 첫·가운데·마지막 항목을 제거했을 때 활성 목록과 직전 적 넷코드가 일치했다. 원본은 목록을 줄이기 전에 시야 상실 콜백을 호출했다. [시야 목록](../src/server/monster_sight_528560.go) · [목록 회귀](../src/server/monster_sight_528560_test.go) |
 
 ## 사용자 요청으로 유지하는 기능
 
@@ -562,3 +563,8 @@
 
 - 기능 리비전 `68cf2c061`의 Go 1.27.5 Pure Go 클라이언트는 macOS arm64, Linux arm64, Windows amd64 빌드 메타데이터 검사를 통과했다. macOS의 `-short` 44개 패키지와 헤드리스 연속 공격 44건, NPC·Troll 청각 반응 10건, 소환술사 캠페인의 Charm과 소환물 맵 전환, Quest 5단계의 실제 네크로맨서 전투를 확인했다. Linux arm64는 이 Mac의 Docker Desktop에서 BluDeath 선제공격 16건을 실행했다. [연속 공격](../scripts/e2e/host-game-ai-sustained-attack.yaml) · [청각 반응](../scripts/e2e/host-game-ai-hearing.yaml) · [소환물 맵 전환](../scripts/e2e/solo-conjurer-pet-map-transition.yaml) · [Charm](../scripts/e2e/solo-conjurer-chapter2-charm-wolf.yaml) · [Quest 전투](../scripts/e2e/host-quest-minion-combat.yaml)
 - Inferno에서는 원래 배치에서 Troll이 전투에 진입한 뒤 플레이어 좌표 `(1305.7682, 1687.1304)`가 타일 6에 들어가 `DamageLava` 12번 피해가 발생했다. 원본 `00511AB0`–`00511ABB`도 `00411160`의 타일 6 결과를 용암 충돌로 보낸다. 헤드리스 선제공격 검색에서 용암을 지나는 후보를 제외하고 실패 로그에 피해 유형과 타일을 추가했다. BluDeath·Inferno·Fortress·Oasis에서 Spider·Troll·Urchin·NPC의 선제공격이 맵마다 16건씩 통과했다. BluDeath 이외의 맵은 첫 선제공격 검사 앞에 `switch-map`·`wait-map`을 삽입해 진입을 확인했다. [배치 처리](../src/e2e_ai_first_attack.go) · [선제공격 시나리오](../scripts/e2e/host-game-ai-first-attack.yaml)
+
+### 2026-12-17 사격·시야·문 충돌 검증
+
+- 기능 리비전 `d745d932b`를 Go 1.27.5, `CGO_ENABLED=0`으로 macOS arm64·Linux arm64·Windows amd64에서 사용할 클라이언트로 빌드하고 소스 리비전과 빌드 메타데이터를 확인했다. macOS 단축 테스트 44개 패키지가 통과했다. 같은 원본 `GAME.EXE`의 코드 범위 5,216개와 데이터 범위 1,232개가 매니페스트와 일치했다.
+- macOS에서 BluDeath·Inferno·Fortress·Oasis의 선제공격을 각 16건, BluDeath의 연속 공격을 44건 확인했다. Fireball 피해 11건, Lock 주문 1–5레벨의 만료, Quest 5단계 네크로맨서의 실제 공격과 플레이어 피해가 통과했다. 함정 투사체 피해는 macOS와 이 Mac의 Docker Desktop에서 실행한 Linux arm64에서 각각 21건 통과했다. [선제공격](../scripts/e2e/host-game-ai-first-attack.yaml) · [연속 공격](../scripts/e2e/host-game-ai-sustained-attack.yaml) · [Fireball](../scripts/e2e/host-game-fireball-unit-damage.yaml) · [Lock](../scripts/e2e/host-game-lock-spell.yaml) · [Quest](../scripts/e2e/host-quest-minion-combat.yaml) · [함정 투사체](../scripts/e2e/host-game-trap-projectile-damage.yaml)

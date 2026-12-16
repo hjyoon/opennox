@@ -90,10 +90,7 @@ func (box *ShapeBox) traceEdges_50B6CE(center types.Pointf) [4]types.Rectf {
 func (s *Server) MapTraceObstacles(source *Object, rayStart, rayEnd types.Pointf) bool {
 	return mapTraceObstacles_50B580(source, rayStart, rayEnd, mapTraceObstaclesHooks50B580{
 		eachObject: func(bounds types.Rectf, visit func(*Object)) {
-			s.Map.EachObjInRect(bounds, func(candidate *Object) bool {
-				visit(candidate)
-				return true
-			})
+			s.Map.VisitObjectsInRect_517C10(&bounds, visit)
 		},
 		isEnemy:     s.IsEnemyTo,
 		pointOnLine: PointOnTheLine,

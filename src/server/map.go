@@ -317,57 +317,6 @@ func (s *serverMap) AddObjectToIndex(obj *Object) {
 	obj.ObjFlags |= object.FlagPartitioned
 }
 
-// EachObjInRect visits intersecting objects once per query. GAME.EXE PE32 file offset 0x117C10.
-func (s *serverMap) EachObjInRect(rect types.Rectf, visit func(obj *Object) bool) {
-	if s.rectQueryDepthIndex >= 1 {
-		return
-	}
-	if visit == nil {
-		return
-	}
-	s.rectQueryDepthIndex++
-	s.rectQueryGenerations[s.rectQueryDepthIndex]++
-	defer func() {
-		s.rectQueryDepthIndex--
-	}()
-	sx := RoundCoord(rect.Min.X)
-	sy := RoundCoord(rect.Min.Y)
-	ex := RoundCoord(rect.Max.X)
-	ey := RoundCoord(rect.Max.Y)
-	if sx < 0 {
-		sx = 0
-	}
-	if ex >= s.indexSize {
-		ex = s.indexSize - 1
-	}
-	if sy < 0 {
-		sy = 0
-	}
-	if ey >= s.indexSize {
-		ey = s.indexSize - 1
-	}
-	for y := sy; y <= ey; y++ {
-		for x := sx; x <= ex; x++ {
-			bucket := &s.bucketByPos[x][y]
-			for entry := bucket.OverlapNodes; entry != nil; entry = entry.Next {
-				obj := entry.Object
-				objectGeneration := &obj.RectVisitGenerations[s.rectQueryDepthIndex]
-				queryGeneration := s.rectQueryGenerations[s.rectQueryDepthIndex]
-				if *objectGeneration == queryGeneration {
-					continue
-				}
-				*objectGeneration = queryGeneration
-				if obj.CollisionBoundsMin.X < rect.Max.X && obj.CollisionBoundsMax.X > rect.Min.X &&
-					obj.CollisionBoundsMin.Y < rect.Max.Y && obj.CollisionBoundsMax.Y > rect.Min.Y {
-					if !visit(obj) {
-						return
-					}
-				}
-			}
-		}
-	}
-}
-
 func (s *serverMap) EachObjInCircle(pos types.Pointf, r float32, fnc func(it *Object) bool) {
 	s.EachObjInCirclePtr517F90(&pos, r, fnc)
 }

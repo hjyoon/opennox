@@ -180,6 +180,7 @@ type GUI struct {
 	borders       Borders
 	alloc         alloc.ClassT[Window]
 	highAddresses bool
+	listBoxColor  func(int) (uint32, bool)
 
 	captured *Window
 	stack    *windowRef
@@ -203,6 +204,10 @@ func (g *GUI) SetInput(inp *input.Handler) {
 
 func (g *GUI) SetBorders(b Borders) {
 	g.borders = b
+}
+
+func (g *GUI) SetListBoxColorLookup(lookup func(int) (uint32, bool)) {
+	g.listBoxColor = lookup
 }
 
 func (g *GUI) Render() *noxrender.NoxRender {

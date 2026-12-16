@@ -796,7 +796,11 @@ func insertScrollListBoxRow_4A34B8(win *Window, goText *string, source *uint16, 
 		storeInsertedListBoxText_4A3B43(item, goText, source)
 	}
 	item.TextColor = win.DrawData().TextColorVal
-	if colorIndex >= 0 && colorIndex < len(scrollListBoxColors) {
+	if lookup := win.GUI().listBoxColor; lookup != nil {
+		if color, ok := lookup(colorIndex); ok {
+			item.TextColor = color
+		}
+	} else if colorIndex >= 0 && colorIndex < len(scrollListBoxColors) {
 		item.TextColor = scrollListBoxColors[colorIndex].Color32()
 	}
 	height := int(list.LineHeight)

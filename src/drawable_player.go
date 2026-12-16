@@ -510,7 +510,7 @@ func (c *Client) drawOtherPlayerHealthBar_4B8EB0(viewport *noxrender.Viewport, d
 	backgroundColor := noxcolor.RGBA5551(legacy.Get_nox_color_black_2650656())
 	c.r.Data().SetColor2(backgroundColor)
 	c.r.DrawRectFilledOpaque(int(barLeft), int(barTop), barWidth, barHeight, backgroundColor)
-	fillColor := noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, defaultRedColorOffset_85B7A8))
+	fillColor := noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, legacy.DefaultRedColorOffset_85B7A8))
 	if poisoned {
 		fillColor = noxcolor.RGBA5551(legacy.ClientHighlightColor_853BAC())
 	}
@@ -518,7 +518,7 @@ func (c *Client) drawOtherPlayerHealthBar_4B8EB0(viewport *noxrender.Viewport, d
 	c.r.DrawRectFilledOpaque(int(barLeft), int(barTop+barHeight-fillHeight), barWidth, int(fillHeight), fillColor)
 	outlineColor := noxcolor.RGBA5551(legacy.Get_nox_color_violet_2598268())
 	if poisoned {
-		outlineColor = noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, defaultDarkGreenColorOffset_85B7D4))
+		outlineColor = noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, legacy.DefaultDarkGreenColorOffset_85B7D4))
 	}
 	const margin = otherPlayerHealthBarOutlineMargin
 	c.r.Data().SetColor2(outlineColor)

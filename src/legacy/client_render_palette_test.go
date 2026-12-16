@@ -42,7 +42,7 @@ func TestLegacyRenderPaletteNativeStorage(t *testing.T) {
 		if got := cfixture.Game2ReferenceColor(slot.index); got != want[i] {
 			t.Errorf("C color %d = %#x, want %#x", slot.index, got, want[i])
 		}
-		if got := g2ServerPlayerColor(slot.index); got != want[i] {
+		if got := serverRosterRowColor_457208(slot.index); got != want[i] {
 			t.Errorf("Go color %d = %#x, want %#x", slot.index, got, want[i])
 		}
 	}

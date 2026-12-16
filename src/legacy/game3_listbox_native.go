@@ -8,7 +8,6 @@ import "C"
 
 import (
 	"github.com/opennox/opennox/v1/client/gui"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"unsafe"
 )
 
@@ -87,46 +86,6 @@ func nox_xxx_wndListBox_4A3A70(w *C.nox_window) C.int {
 	return nox_xxx_wndListBox_4A2D10(w, 0, 1)
 }
 
-func game3ListColor(i int32) uint32 {
-	switch i {
-	case 0:
-		return uint32(renderPalette.black)
-	case 1:
-		return *memmap.PtrUint32(0x852978, 4)
-	case 2:
-		return *memmap.PtrUint32(0x85B3FC, 956)
-	case 3:
-		return *memmap.PtrUint32(0x5D4594, 2597996)
-	case 4:
-		return uint32(renderPalette.white)
-	case 5:
-		return uint32(renderPalette.violet)
-	case 6:
-		return *memmap.PtrUint32(0x85B3FC, 940)
-	case 7:
-		return uint32(renderPalette.red)
-	case 8:
-		return *memmap.PtrUint32(0x85B3FC, 984)
-	case 9:
-		return uint32(worldWordStorage.clientHighlightColor_853BAC)
-	case 10:
-		return uint32(renderPalette.green)
-	case 11:
-		return *memmap.PtrUint32(0x85B3FC, 944)
-	case 12:
-		return uint32(renderPalette.cyan)
-	case 13:
-		return uint32(renderPalette.blue)
-	case 14:
-		return uint32(renderPalette.orange)
-	case 15:
-		return uint32(renderPalette.yellow)
-	case 16:
-		return *memmap.PtrUint32(0x852978, 0)
-	}
-	return 0
-}
-
 //export nox_xxx_wndListBoxAddLine_4A3AC0
 func nox_xxx_wndListBoxAddLine_4A3AC0(text *C.wchar2_t, color C.int, w *C.nox_window) C.int {
 	d := game3ListData(w)
@@ -135,8 +94,8 @@ func nox_xxx_wndListBoxAddLine_4A3AC0(text *C.wchar2_t, color C.int, w *C.nox_wi
 	}
 	item := &scrollListItems(d)[d.InsertIndex]
 	item.TextColor = uint32(w.draw_data.text_color)
-	if color >= 0 && color < 17 {
-		item.TextColor = game3ListColor(int32(color))
+	if packed, ok := DefaultListBoxColor_85B480(int(color)); ok {
+		item.TextColor = packed
 	}
 	if text == nil {
 		item.Text[0] = 32

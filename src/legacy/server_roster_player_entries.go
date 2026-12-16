@@ -31,7 +31,7 @@ func addServerRosterPlayer_457140(netCode uint32, name *uint16) int32 {
 	accessListNativeAppend416720(&serverRoster.players, &entry.link)
 	copyLegacyWide(&entry.playerName[0], name)
 	entry.netCode = netCode
-	return int32(ownedServerWindowText(list, 16397, unsafe.Pointer(name), 3))
+	return int32(ownedServerWindowText(list, 16397, unsafe.Pointer(name), serverRosterUnassignedRowColorIndex))
 }
 
 func RemoveServerRosterPlayer_456DF0(netCode int) {

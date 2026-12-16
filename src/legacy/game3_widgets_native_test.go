@@ -90,7 +90,8 @@ func TestGame3ListBoxNativeCReferences(t *testing.T) {
 		}
 	}
 	for i := -2; i <= 18; i++ {
-		if got, want := game3ListColor(int32(i)), cfixture.Game3WidgetReferenceColor(i); got != want {
+		got, _ := DefaultListBoxColor_85B480(i)
+		if want := cfixture.Game3WidgetReferenceColor(i); got != want {
 			t.Fatalf("palette %d native=%08x C=%08x", i, got, want)
 		}
 	}

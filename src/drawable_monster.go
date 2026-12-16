@@ -256,7 +256,7 @@ func (c *Client) drawMonsterHealthBar_4BC080(viewport *noxrender.Viewport, drawa
 	backgroundColor := noxcolor.RGBA5551(legacy.Get_nox_color_black_2650656())
 	c.r.Data().SetColor2(backgroundColor)
 	c.r.DrawRectFilledOpaque(int(barLeft), int(barTop), monsterHealthBarWidth_4BC133, int(barHeight), backgroundColor)
-	fillColor := noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, defaultRedColorOffset_85B7A8))
+	fillColor := noxcolor.RGBA5551(memmap.Uint32(0x85B3FC, legacy.DefaultRedColorOffset_85B7A8))
 	if poisoned {
 		fillColor = noxcolor.RGBA5551(legacy.ClientHighlightColor_853BAC())
 	}

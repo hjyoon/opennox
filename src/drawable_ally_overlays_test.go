@@ -24,7 +24,7 @@ func TestOtherPlayerHealthBar4B8EB0SignedElevation(t *testing.T) {
 	data.SetPrimitiveClipBounds(bounds)
 	data.SetRenderBounds(bounds)
 	front := &Client{r: &NoxRender{NoxRender: render}}
-	redSlot := memmap.PtrUint32(0x85B3FC, defaultRedColorOffset_85B7A8)
+	redSlot := memmap.PtrUint32(0x85B3FC, legacy.DefaultRedColorOffset_85B7A8)
 	oldRed, oldHighlight := *redSlot, legacy.ClientHighlightColor_853BAC()
 	t.Cleanup(func() {
 		*redSlot = oldRed

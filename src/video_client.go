@@ -170,6 +170,7 @@ func (c *Client) gameResetVideoMode(inMenu, force bool) error {
 
 func (c *Client) initializeDefaultRenderPalette_4A96C0() {
 	initializeDefaultRenderColors_4A94A0()
+	c.GUI.SetListBoxColorLookup(legacy.DefaultListBoxColor_85B480)
 	for materialIndex := 0; materialIndex < 6; materialIndex++ {
 		c.r.Data().SetMaterial(materialIndex, color.White)
 	}

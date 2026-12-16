@@ -12,8 +12,15 @@ import (
 
 const (
 	serverPlayersStringsFile                = "C:\\NoxPost\\src\\client\\Gui\\ServOpts\\playrlst.c"
-	serverRosterTeamColorTableOffset_5A67C8 = 128968
+	serverRosterTeamColorTableOffset_5A67C8 = 0x5A67C8 - 0x587000
+	serverRosterTeamColorCount              = 10
+	serverRosterUnassignedRowColorIndex     = 3
 )
+
+type serverRosterTeamColorEntry struct {
+	rowColorIndex byte // PE32 +0x00, read by 00457131.
+	_             [7]byte
+}
 
 // GAME.EXE 0045724B allocates the 0x48-byte PE32 roster record.
 type serverRosterTeamEntry struct {
@@ -40,9 +47,10 @@ func serverRosterTeamByName_418A40(name *uint16) *server.Team {
 
 func serverRosterTeamColor_457120(team *server.Team) byte {
 	if team == nil {
-		return 3
+		return serverRosterUnassignedRowColorIndex
 	}
-	return memmap.Uint8(0x587000, serverRosterTeamColorTableOffset_5A67C8+8*uintptr(team.ColorInd%10))
+	palette := memmap.PtrT[[serverRosterTeamColorCount]serverRosterTeamColorEntry](0x587000, serverRosterTeamColorTableOffset_5A67C8)
+	return palette[team.ColorInd%serverRosterTeamColorCount].rowColorIndex
 }
 
 func addServerRosterTeam_457230(name *uint16) uintptr {
@@ -167,56 +175,22 @@ func colorServerRosterPlayer_4571A0(playerNetCode, teamID uint32) int {
 	if data == nil || data.Items == nil || index < 0 || index >= int(data.ItemCount) {
 		return 0
 	}
-	color := 3
+	color := serverRosterUnassignedRowColorIndex
 	if teamID != 0 {
 		for node := accessListNativeNext416720(&serverRoster.teams); node != nil; node = accessListNativeNext416720(node) {
 			if team := (*serverRosterTeamEntry)(unsafe.Pointer(node)); team.teamID == teamID {
 				color = int(team.rowColorIndex)
-				break
 			}
 		}
 	}
-	g2ServerItems(data)[index].TextColor = g2ServerPlayerColor(color)
+	g2ServerItems(data)[index].TextColor = serverRosterRowColor_457208(color)
 	return 1
 }
 
-func g2ServerPlayerColor(index int) uint32 {
-	switch index {
-	case 0:
-		return uint32(clientRenderColors.black)
-	case 1:
-		return memmap.Uint32(0x852978, 4)
-	case 2:
-		return memmap.Uint32(0x85B3FC, 956)
-	case 3:
-		return memmap.Uint32(0x5D4594, 2597996)
-	case 4:
-		return uint32(clientRenderColors.white)
-	case 5:
-		return uint32(clientRenderColors.violet)
-	case 6:
-		return memmap.Uint32(0x85B3FC, 940)
-	case 7:
-		return uint32(clientRenderColors.red)
-	case 8:
-		return memmap.Uint32(0x85B3FC, 984)
-	case 9:
-		return uint32(worldWordStorage.clientHighlightColor_853BAC)
-	case 10:
-		return uint32(clientRenderColors.green)
-	case 11:
-		return memmap.Uint32(0x85B3FC, 944)
-	case 12:
-		return uint32(clientRenderColors.cyan)
-	case 13:
-		return uint32(clientRenderColors.blue)
-	case 14:
-		return uint32(clientRenderColors.orange)
-	case 15:
-		return uint32(clientRenderColors.yellow)
-	case 16:
-		return memmap.Uint32(0x852978, 0)
-	default:
-		return memmap.Uint32(0x5D4594, 2597996)
+func serverRosterRowColor_457208(index int) uint32 {
+	if color, ok := DefaultListBoxColor_85B480(index); ok {
+		return color
 	}
+	color, _ := DefaultListBoxColor_85B480(serverRosterUnassignedRowColorIndex)
+	return color
 }

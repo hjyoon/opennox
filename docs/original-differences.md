@@ -425,5 +425,5 @@
 
 ### 2026-12-16 효과음·구역 전환 검증
 
-- `4de62ca57`에서 Go 1.27.5 `CGO_ENABLED=0`으로 이 Mac의 Docker Desktop에서 Linux ARM64 일반 `-short` 44개와 HD·전용 서버 각 3개 패키지를 검증했다. `gamedata.bin`, `video.bag`, `video.idx`의 기준 SHA-256이 일치하는 자료로 렌더 패키지를 별도로 실행했다. 별도의 전체 설치 폴더 시험에서는 `video.bag`와 `ca/ca.map`이 누락됐고, 일부 대사와 맵이 기존 기준과 달랐다.
-- `4de62ca57`을 이 Mac에서 macOS arm64, Linux amd64, Windows amd64로 교차 빌드했다. 일반·HD 클라이언트와 일반·HD 전용 서버 12개의 Go 버전·대상 플랫폼·CGo 비활성 상태를 확인했다. 후속 N33·N34 코드는 Linux ARM64와 이 Mac의 macOS ARM64 네이티브 게임 테스트로 효과음, 구역 전환, 객체 패킷과 이동 예측을 다시 검증했다.
+- `297b20b77`에서 Go 1.27.5 `CGO_ENABLED=0`으로 이 Mac의 Docker Desktop에서 Linux ARM64 일반 `-short` 44개와 HD·전용 서버 각 3개 패키지를 검증했다. `gamedata.bin`, `video.bag`, `video.idx`의 기준 SHA-256이 일치하는 자료로 렌더 패키지를 별도로 실행했다. 별도의 전체 설치 폴더 시험에서는 `video.bag`와 `ca/ca.map`이 누락됐고, 일부 대사와 맵이 기존 기준과 달랐다.
+- `297b20b77`을 이 Mac에서 macOS arm64, Linux amd64, Windows amd64로 교차 빌드했다. 일반·HD 클라이언트와 일반·HD 전용 서버 12개의 Go 버전·대상 플랫폼·CGo 비활성 상태를 확인했다. Linux ARM64와 이 Mac의 macOS ARM64 네이티브 게임 테스트로 효과음, 구역 전환, 객체 패킷과 이동 예측을 검증했다. 원본 `GAME.EXE`의 코드 5,216구간과 데이터 1,232구간의 SHA-256도 매니페스트와 일치했다.

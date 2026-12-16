@@ -55,7 +55,8 @@ func NewRawImage16(imageType int, data []byte) Image16 {
 	return &rawImage{imageType: imageType, data: data}
 }
 
-// DrawImage16 selects the pixel operations from the scalar dispatcher at GAME.EXE 004C7670.
+// DrawImage16 selects the RGB555 operations from GAME.EXE 004C7670,
+// the dispatcher installed by 0047D217 on MMX-capable systems.
 func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 	if img == nil {
 		return
@@ -109,7 +110,7 @@ func (r *NoxRender) DrawImage16(img Image16, pos image.Point) {
 					ops.drawPackedColor = pixOpSrc
 					ops.drawMaterialIntensity = r.pixOpSrcIndexed
 				} else if alpha == 0x80 {
-					ops.drawPackedColor = r.pixOpOverAlpha50
+					ops.drawPackedColor = r.blendHalfSpriteRun_4C8570
 					ops.drawMaterialIntensity = r.pixOpOverAlpha50Indexed
 				} else {
 					ops.drawPackedColor = r.pixOpOverAlpha
@@ -574,12 +575,8 @@ func (r *NoxRender) pixOpSrcMultiply(dst []uint16, src []byte, pixelCount int) (
 	return rest, tail
 }
 
-func (r *NoxRender) pixOpOverAlpha50(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
-	return r.blendWordRun(dst, src, pixelCount, func(destinationPixel uint16, sourcePixel uint16) uint16 {
-		destinationColor := SplitColor16(destinationPixel)
-		sourceColor := SplitColor16(sourcePixel)
-		return destinationColor.Over(sourceColor).Make16()
-	})
+func (r *NoxRender) blendHalfSpriteRun_4C8570(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {
+	return r.blendWordRun(dst, src, pixelCount, blendHalfRGB555MMX)
 }
 
 func (r *NoxRender) pixOpOverAlpha(dst []uint16, src []byte, pixelCount int) (_ []uint16, _ []byte) {

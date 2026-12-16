@@ -10101,6 +10101,20 @@
       "purpose": "Decodes indices and writes the corresponding red, green and blue bytes from the palette. PE32 file offset 0x0C5D20."
     },
     {
+      "name": "dispatchRGB16SpritesByMMX_47D20F",
+      "address": "0x0047D20F",
+      "size": 32,
+      "sha256": "f43b5ae2700b0bf4c83e0aef939127e9cbe9fb50ffdb0edf6859efa008146284",
+      "purpose": "Installs the original MMX or scalar 16-bit sprite dispatcher according to the CPU capability flag. PE32 file offset 0x07D20F."
+    },
+    {
+      "name": "blendHalfSpriteRun_4C8570",
+      "address": "0x004C8570",
+      "size": 306,
+      "sha256": "a95533453f88063853c7ed268072ea72cbd578c365a9be0d0099a3a809b722b6",
+      "purpose": "Blends RGB555 runs for sprite commands 2 and 7 at half alpha with no color multiplier. Uses a wrapping WORD blue delta and an unmasked blue output. PE32 file offset 0x0C8570."
+    },
+    {
       "name": "drawImage16_4C7670",
       "address": "0x004C7670",
       "size": 484,

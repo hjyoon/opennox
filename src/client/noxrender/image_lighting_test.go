@@ -9,6 +9,34 @@ import (
 	"github.com/opennox/libs/noximage"
 )
 
+func TestPackedHalfAlphaSpriteMatchesGAMEEXE_4C8570(t *testing.T) {
+	const width = 7
+	pixels := noximage.NewImage16(image.Rect(0, 0, width+2, 1))
+	copy(pixels.Pix, []uint16{0xa001, 0x001f, 0x0001, 0x001f, 0x7fff, 0x0000, 0x0000, 0x0002, 0xb002})
+	state := newRenderData(width+2, 1)
+	state.SetAlphaEnabled(true)
+	state.SetAlpha(128)
+	render := NewRender(nil, nil)
+	t.Cleanup(render.Part.Free)
+	render.SetData(state)
+	render.SetPixBuffer(pixels)
+
+	encoded := make([]byte, imagePixelHeaderSize)
+	binary.LittleEndian.PutUint32(encoded, width)
+	binary.LittleEndian.PutUint32(encoded[4:], 1)
+	encoded = append(encoded, imageRunPackedColor, 2, 0, 0, 0, 0)
+	encoded = append(encoded, imageRunPackedColorAlt, 5)
+	for _, pixel := range []uint16{0x1395, 0x1395, 0x1395, 0x0c1f, 0x0001} {
+		encoded = binary.LittleEndian.AppendUint16(encoded, pixel)
+	}
+	render.DrawImage16(NewRawImage16(4, encoded), image.Pt(1, 0))
+
+	want := []uint16{0xa001, 0x100f, 0x1000, 0x19da, 0x57ba, 0x09ca, 0x040f, 0x1001, 0xb002}
+	if !slices.Equal(pixels.Pix, want) {
+		t.Fatalf("sprite RGB555 pixels = %04x, want original %04x", pixels.Pix, want)
+	}
+}
+
 func TestSpriteLightingMatchesGAMEEXE(t *testing.T) {
 	for _, test := range []struct {
 		name       string

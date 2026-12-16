@@ -37,6 +37,19 @@ func ShadeRGB555(pixel uint16, red, green, blue uint32) uint16 {
 	return uint16(r | g | b)
 }
 
+// blendHalfRGB555MMX matches the unmodulated half blend in GAME.EXE
+// 0049D540 and 004C8570. Both OR the blue lane into the output without
+// masking it after the logical shift of a wrapping WORD difference.
+func blendHalfRGB555MMX(destination, source uint16) uint16 {
+	const redMask, greenMask, blueMask = 0x7c00, 0x03e0, 0x001f
+	red := (((source & redMask) + (destination & redMask)) >> 1) & redMask
+	green := (((source & greenMask) + (destination & greenMask)) >> 1) & greenMask
+	sourceBlue := (source & blueMask) << 3
+	destinationBlue := (destination & blueMask) << 3
+	blue := (destinationBlue + ((sourceBlue - destinationBlue) >> 1)) >> 3
+	return red | green | blue
+}
+
 func SplitColor4444(v uint16) (c Color16, a uint16) {
 	cl := noxcolor.RGBA4444(v).ColorNRGBA()
 	c.R = uint16(cl.R)

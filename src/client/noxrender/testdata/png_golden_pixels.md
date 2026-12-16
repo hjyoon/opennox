@@ -28,3 +28,12 @@ This covers the half-alpha material operation at `004C94D0` and the
 RGBA4444 alpha operation at `004C97F0`. The reference comparison matched
 all 1,236,940 framebuffer pixels. These cases use the MD5 keys of the
 matched Go 1.27.4 PNGs.
+
+The 26 updated unmodulated half-alpha cases use RGB555 pixels from the
+MMX dispatcher at `004C7670` and its packed-color operation at `004C8570`.
+The original executed with the same encoded `video.bag` images, positions,
+materials, backgrounds and alpha values. All 30 half-alpha cases matched
+across 1,865,896 framebuffer pixels. All nine blend settings also matched
+for these same images, totaling 270 draws and 16,793,064 framebuffer
+pixels. The 26 changed cases use the PNG MD5 keys and canonical pixel
+digests of the matching Go 1.27.5 renders.

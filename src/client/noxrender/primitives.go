@@ -458,21 +458,12 @@ func (r *NoxRender) drawRectFilledOpaque(x, y, w, h int, cl color.Color) {
 }
 
 func (r *NoxRender) blendHalfRectangle_49D540(rect image.Rectangle, source uint16) {
-	const redMask, greenMask, blueMask = 0x7c00, 0x03e0, 0x001f
-	sourceRed, sourceGreen := source&redMask, source&greenMask
-	sourceBlue := (source & blueMask) << 3
 	pix := r.PixBuffer()
 	first, end := rect.Min.X-pix.Rect.Min.X, rect.Max.X-pix.Rect.Min.X
 	for y := rect.Min.Y; y < rect.Max.Y; y++ {
 		row := pix.Row(y)[first:end]
 		for x, destination := range row {
-			red := ((sourceRed + (destination & redMask)) >> 1) & redMask
-			green := ((sourceGreen + (destination & greenMask)) >> 1) & greenMask
-			destinationBlue := (destination & blueMask) << 3
-			// The RGB555 MMX path shifts a wrapping WORD difference and
-			// ORs the result without masking the blue lane again.
-			blue := (destinationBlue + ((sourceBlue - destinationBlue) >> 1)) >> 3
-			row[x] = red | green | blue
+			row[x] = blendHalfRGB555MMX(destination, source)
 		}
 	}
 }

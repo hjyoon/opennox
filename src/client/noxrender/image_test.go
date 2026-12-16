@@ -67,7 +67,7 @@ var drawCases = []struct {
 	{image: "APA00001", typ: 4, exp: []string{
 		"b0986ab5abb96327e61b51b5f463e9a7",
 		"b0986ab5abb96327e61b51b5f463e9a7",
-		"af632036e3b488c17b12f26b664acc96",
+		"c1d8a6306bc9017368db72dc8bd52f42",
 		"ce999e49b83889cdfc7e72846be9e111",
 		"cf36a4a0af8b7a850321ca8fc9a028f5",
 		"87098cdbbb1fba4ee85e4972a84b7000",
@@ -81,7 +81,7 @@ var drawCases = []struct {
 	{image: "Bsumon06", typ: 3, exp: []string{
 		"9eabb0cec4ee3841d84566dd8206e265",
 		"9eabb0cec4ee3841d84566dd8206e265",
-		"d303599a27abd90068f5f2e65444196e",
+		"428d9710ef45a4f3fbde55c71ed81727",
 		"00f55e67b57d113d4973c3bfaffb894e",
 		"0ddcd0c455a9b9693af5b132ce724b7e",
 		"11c1203c9626815fde394c42694b1ca0",
@@ -103,7 +103,7 @@ var drawCases = []struct {
 	{image: "EPD00004", typ: 5, exp: []string{
 		"dbe3e3b6116f29757a69ecd879fcb768",
 		"2b2da6902026462ac9b9834ada3c403f",
-		"e6d0c080e7b9143fc88494ecc80720de",
+		"c12414cbc0101569be5559adb09dc034",
 		"a8e34b876ebce1bed8815d50036f6038",
 		"8bc1826384a69754385ce1422280ebd8",
 		"4d51b96f4631abeb31ed92ec2a67cd05",
@@ -114,7 +114,7 @@ var drawCases = []struct {
 	{image: "EPSN0005", typ: 5, exp: []string{
 		"fb3f0639f9d63d0e56627f0f301422f3",
 		"4ab19dd2b7616c5fa36efc97480851fe",
-		"aff199f6c4d865abb772351e24e07256",
+		"ad1c19211fd5bb888dd29bf4e24f7c9d",
 		"a79f3d3d1614853d2ac0704b1275e360",
 		"694db198a07f658da280e8fde8f4dc03",
 		"c0617ff336813b4ea8d059f0498e2ade",
@@ -147,7 +147,7 @@ var drawCases = []struct {
 	{image: "GHDIE003", typ: 5, exp: []string{
 		"c5d6b9bfd1057cea9ed7eee0264bc96b",
 		"37daf0a11a961648083b567b4f7a5621",
-		"5a44a7cf2428c400dce2a54ae3f05b29",
+		"dac3bb104dcd65e849eefc380e2ccb9d",
 		"7a3d92e66d0f20e0780d656a41e0a781",
 		"f83afbc6b168eae1913777dea3cb6298",
 		"840683001490a0a671c8ca006e8329c8",
@@ -158,7 +158,7 @@ var drawCases = []struct {
 	{image: "hdg000v1", typ: 3, exp: []string{
 		"f8f2f5e8cba8fd52c680ee53aad072ad",
 		"f8f2f5e8cba8fd52c680ee53aad072ad",
-		"d8ccf8cb2b6a880a83eea6c53a4532a5",
+		"7290d6a0411cee9b0ead4cb75b9349bd",
 		"7170ab399717f281117e969c2e2f8935",
 		"6e2c2c413b33f8d4d8636e16c8cae478",
 		"289018d87428a172a0aa6e2de1f787bb",
@@ -169,7 +169,7 @@ var drawCases = []struct {
 	{image: "Mgrdy31", typ: 3, exp: []string{
 		"76290f904d302c4b30e2bdc761a04dfa",
 		"76290f904d302c4b30e2bdc761a04dfa",
-		"c008fcf18ac1be9bc77c72b456aec3b1",
+		"f370f3a8864a7cb73501a6f82f82e78b",
 		"7d11360e978ec2284909f899908b6982",
 		"4a2837956d2e9fe2e0548cf1af2c1a40",
 		"3267919c4528ab32fd9cc52bdb984f72",
@@ -180,7 +180,7 @@ var drawCases = []struct {
 	{image: "MNLoadr1", typ: 3, exp: []string{
 		"0a61078a45e47888cb47ae85057e195d",
 		"0a61078a45e47888cb47ae85057e195d",
-		"f897c1e1dac6020cbb4706d2c0101690",
+		"48b02773d01deed3143d39ec4088070c",
 		"380e630255dc20ec04be861adcd8f1af",
 		"f149fc2244e99d9b39f6792ac6ffc0eb",
 		"fa95207009d5b83876056117f6d88bf8",
@@ -191,7 +191,7 @@ var drawCases = []struct {
 	{image: "NFTK0181", typ: 4, exp: []string{
 		"6de944c2a44e097a9d32772e5f742a57",
 		"6de944c2a44e097a9d32772e5f742a57",
-		"1be122ade9a68030f20b6ed158178b83",
+		"fde827b88d58286399a46ede34c1f5db",
 		"d649aadc8fa30d0a24f0afd6ae7bb960",
 		"e83f6bd916ad481f673c8497a7c4245b",
 		"979a4c9df3690f80995d4349789349ab",
@@ -207,7 +207,7 @@ var drawCases = []struct {
 	{image: "NHDT0013", typ: 5, exp: []string{
 		"b651bddfc0df20a2864acf883b844f44",
 		"943fcbe205741d513a572785f200fbe6",
-		"6851a1a4526a0b4668fac7144bbcecd5",
+		"6ce0ef74cd9be8bf10ccb39b412cf87c",
 		"fe32fe3fd7f43147eb6abe484b786fa7",
 		"5feece65af223a19de468c8cd26ead55",
 		"f010e4f25d489da1b2bad13a8c4ba4d5",
@@ -218,7 +218,7 @@ var drawCases = []struct {
 	{image: "NHDT0163", typ: 5, exp: []string{
 		"1997520c0af7a6e3ac948f6f1ab30c9d",
 		"9e78c3e9295ab4ce0d336730b4c52a6b",
-		"7eaa33bf63008a24d41e2d6e304b8e79",
+		"dcbb922e95a43f53d1e8f43c1fb8c3a2",
 		"db49bc0ba5c3f69c11156b1dbe2a79ee",
 		"af5ad68b08b9e721f78f61816bb58cb3",
 		"68bf743646a44e8088b9c46e3375be74",
@@ -229,7 +229,7 @@ var drawCases = []struct {
 	{image: "OGMM0001", typ: 5, exp: []string{
 		"383f18bace01670a656d5db90346a8ce",
 		"3c96c9445ab2593bace2d6916b9ec8dd",
-		"f60671aee93fc77ab5562ed54e566202",
+		"390411c5db180a23aef686a23ae1a2e0",
 		"bc59fbfb1cb68896a4df1aed97aa9eca",
 		"3d2c3493a27f4187c63ee999b1f41923",
 		"e03b49d86331cb1dcfc48cc09d22c3ca",
@@ -251,7 +251,7 @@ var drawCases = []struct {
 	{image: "OICS0001", typ: 3, exp: []string{
 		"f030d9fa82ddbfa88c4cc31f52416125",
 		"f030d9fa82ddbfa88c4cc31f52416125",
-		"6a6abb4b1fffc3d8b803c12ce1ebfa42",
+		"84a25b78c48acceb92079e6a4c92d8f2",
 		"e77d7850fa18ca17ed481d5f2acd922c",
 		"546d9a2ffc1ac9bf47f5f6cf78048e31",
 		"f8c6ca659bb8cb0f7f191c975d3ea7cd",
@@ -262,7 +262,7 @@ var drawCases = []struct {
 	{image: "OIX00002", typ: 5, exp: []string{
 		"45e7ad1197e84c3d7f0f15deb573fd36",
 		"557bd70beacb08a60ada0132fc4bf561",
-		"6ece04f3ebd5c1cff6837c3f6b64948f",
+		"d25796a29d0ea31db918d6aa16f6fb4f",
 		"f7c34a4d28765c39b1f3718480601b83",
 		"1c7c056fbc0f7e2f14b0e19a1f4fa3e0",
 		"8bd8209adb007a1ae9cd279e64ed2a2b",
@@ -273,7 +273,7 @@ var drawCases = []struct {
 	{image: "PGWBD001", typ: 3, exp: []string{
 		"7b0891245d5df7460733895625ebe621",
 		"7b0891245d5df7460733895625ebe621",
-		"f808e6c4c8ba8534729b958879380c1a",
+		"b9ebd4d04c2c0e38b2660ac7ff23447a",
 		"719c9b1daa74e50d714e218c8548d252",
 		"48da9cc2b440a77f0bd3fcac31fe6de7",
 		"55aa7486c849f97260ad8ae13b9b379d",
@@ -284,7 +284,7 @@ var drawCases = []struct {
 	{image: "PKA00002", typ: 4, exp: []string{
 		"5031462ad86f772dce6a2a2e29dc3a3d",
 		"5031462ad86f772dce6a2a2e29dc3a3d",
-		"313ae234fbfd8146ecd067523f9cb6c3",
+		"c0e85915bff75f12bc893354a3c5eaa1",
 		"179d7cc285ae6d8c30ec5ec54d06ff1a",
 		"527388f37613040064e4516646006148",
 		"6f85b5988c1af58c67c123597bea74c9",
@@ -299,7 +299,7 @@ var drawCases = []struct {
 	{image: "PQMMGBA0", typ: 3, exp: []string{
 		"7aaabc3e6c0c4f29e95e3f686c5191dc",
 		"7aaabc3e6c0c4f29e95e3f686c5191dc",
-		"1f48909bb95f2f9fb36364c55caa95ed",
+		"3346b16086804f28e590f3deac7e00f6",
 		"4214acd36144768a04cfcbc4e8260f66",
 		"71828e433536332709cdf67073241485",
 		"4c234ba6e83aad636d358ecb823baac5",
@@ -310,7 +310,7 @@ var drawCases = []struct {
 	{image: "QFER0002", typ: 5, exp: []string{
 		"cd98becff59f78904b9f027a36646bb6",
 		"13755b197a101caeae2c35ee7fb96998",
-		"df58d074acbe39ea254d458da0f53a13",
+		"484e1aca321c0ec3815757ff71108f54",
 		"da4eb6a045251585a259cad621eb4dda",
 		"baf0a95c852bb8f303b7fc10aab72904",
 		"5f9475ead61f88f484ffbb634a0e5089",
@@ -321,7 +321,7 @@ var drawCases = []struct {
 	{image: "UCU00000", typ: 3, exp: []string{
 		"ea02eee7ca690a3d0643b52d27509944",
 		"ea02eee7ca690a3d0643b52d27509944",
-		"89176e9fb293e497e207eaaec31d2db2",
+		"fe847cd951e934973ee557b458d149a9",
 		"ccf4463461cbbe0d17468c1212139615",
 		"da4813f38b3e53427be4d1086c0ff677",
 		"9be3a38e6b3ac4663e298f9b921aa7a4",
@@ -332,7 +332,7 @@ var drawCases = []struct {
 	{image: "UPACM001", typ: 4, exp: []string{
 		"7e73fb7146ff89157940fcea86276082",
 		"7e73fb7146ff89157940fcea86276082",
-		"7793332676a1817227328887351b720a",
+		"5eeccc0bc963dab40981f44db25fa65f",
 		"401eff92739de9e82f23c2bf22e9ed31",
 		"6c8386876f19d3370ad389272a1b8ada",
 		"883f13c557fce3dc31887ab27a08220c",
@@ -348,7 +348,7 @@ var drawCases = []struct {
 	{image: "UPALA001", typ: 4, exp: []string{
 		"1bbd16ef42c82a9a844c4e4fc5c840e7",
 		"1bbd16ef42c82a9a844c4e4fc5c840e7",
-		"70c5b83dc3c8a31845bb124e2176a318",
+		"b1dad3769b564a592fa397fcb10332a1",
 		"21fa74e2be0efce1ca7f2b514ff8b3f9",
 		"674f9c768eaba22cfd8b9a88d9848a6c",
 		"6d7a574befc603664a9e85c5dd24a5e8",
@@ -364,7 +364,7 @@ var drawCases = []struct {
 	{image: "UPBH0001", typ: 4, exp: []string{
 		"26fee38fc6c225980353886462e10cfe",
 		"26fee38fc6c225980353886462e10cfe",
-		"fdfcca0a029b0bd9467a3aa5f8a8cffd",
+		"8375d2a8d53a5cbbadbe427ae78f5f7b",
 		"fb74072a84ffe3d5e8b9f5aaf7561122",
 		"d76389681a72693ae5b14828bbccc3c5",
 		"cdb820697546908c0345cc06c06c8779",
@@ -381,7 +381,7 @@ var drawCases = []struct {
 	{image: "WAZWD002", typ: 3, exp: []string{
 		"b6fcca4f3a15e082ddd3428bd29c584c",
 		"b6fcca4f3a15e082ddd3428bd29c584c",
-		"029bd6ca15a42ccf35970264ccd146bb",
+		"7f7c1d1fbac4ff5b59723653d998950e",
 		"66926fe56521cfbac39be700891aad25",
 		"66da687be67aabb50173c38d41bb44c7",
 		"b821407a3549a6645d00a87b397697a0",
@@ -392,7 +392,7 @@ var drawCases = []struct {
 	{image: "XABALA55", typ: 4, exp: []string{
 		"a4bb6ed8695192c88875f6f704c8ce4a",
 		"a4bb6ed8695192c88875f6f704c8ce4a",
-		"ec01eaa031a93ac2c4406b277a5ad8d6",
+		"8c747342bc47691901b2209d8e84fe87",
 		"184aef6ffac8d85a053a2aa676ce3093",
 		"e7c4f4b8c486ef05349e467be894bbeb",
 		"9fa60eef1cad1ce35c1e3bd93782f9cf",
@@ -408,7 +408,7 @@ var drawCases = []struct {
 	{image: "XICWR050", typ: 4, exp: []string{
 		"9217b4f1ffeab95a36b24401b454a721",
 		"9217b4f1ffeab95a36b24401b454a721",
-		"96990e546c8f8c19df32671ec0e674c3",
+		"05eeab34adc6ecda49a5604b9e74c5ca",
 		"a4715635facc1c0e5007b0c674c00948",
 		"b6b51e0dbd2ab4c416d025bd4822c5f4",
 		"9dd219e094b7241c27c55e0701b67594",
@@ -424,7 +424,7 @@ var drawCases = []struct {
 	{image: "XSTAFN93", typ: 3, exp: []string{
 		"2a67ba304ea8554c9e6e23ffe3190729",
 		"2a67ba304ea8554c9e6e23ffe3190729",
-		"795bc11b7011db8a9fd13472857e87c1",
+		"baebb86cb657a7ef6dd53633d3a85347",
 		"79a90f968610a2d467b4d2265ef67d8b",
 		"fa712540b6e40034a8463179d4c46272",
 		"39828ad113ffda232e6c015ded1cd509",

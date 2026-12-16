@@ -3,6 +3,7 @@ package server
 import (
 	"image"
 	"math"
+	"unsafe"
 
 	"github.com/opennox/libs/types"
 
@@ -10,22 +11,37 @@ import (
 )
 
 const (
-	boxWallGridScale5504B0 = float32(0.043478262)
-	boxWallGridStep5504B0  = float32(23.0)
-	boxWallSqrtHalf5504B0  = float32(0.70710677)
-	boxWallHalfStep5504B0  = float32(16.263456)
-	boxWallSpring5504B0    = float32(100.0)
+	boxWallGridScale5504B0          = float32(0.043478262)
+	boxWallGridStep5504B0           = float32(23.0)
+	boxWallSqrtHalf5504B0           = float32(0.70710677)
+	boxWallHalfStep5504B0           = float32(16.263456)
+	boxWallSpring5504B0             = float32(100.0)
+	boxWallDefinitionsOffset_5CE6A8 = 0x5CE6A8 - 0x587000
+	boxWallDefinitionStride         = 0x18
 )
 
-type boxWallDef5504B0 struct {
-	firstEnabled  byte
-	firstMask     byte
-	firstOffset   float32
-	firstLength   float32
-	secondEnabled byte
-	secondMask    byte
-	secondOffset  float32
-	secondLength  float32
+// Both wall segments use the rotated coordinates set up by GAME.EXE 005505B3.
+type boxWallSegmentDefinition struct {
+	enabled           byte    // PE32 +0x00.
+	excludedQuadrants byte    // PE32 +0x01.
+	_                 [2]byte // PE32 +0x02, padding.
+	startOffset       float32 // PE32 +0x04, added along the segment's axis.
+	length            float32 // PE32 +0x08.
+}
+
+type boxWallDefinition struct {
+	vertical   boxWallSegmentDefinition // PE32 +0x00, used by 00550A10.
+	horizontal boxWallSegmentDefinition // PE32 +0x0C, used by 00550760.
+}
+
+var (
+	_ [boxWallDefinitionStride]byte = [unsafe.Sizeof(boxWallDefinition{})]byte{}
+	_ [0x0C]byte                    = [unsafe.Offsetof(boxWallDefinition{}.horizontal)]byte{}
+)
+
+// GAME.EXE 005505F1 uses the wall direction as the 24-byte table index.
+func boxWallDefinition_5CE6A8(direction byte) *boxWallDefinition {
+	return memmap.PtrT[boxWallDefinition](0x587000, boxWallDefinitionsOffset_5CE6A8+uintptr(direction)*boxWallDefinitionStride)
 }
 
 type boxWallBounds5504B0 struct {
@@ -38,7 +54,6 @@ type boxWallBounds5504B0 struct {
 type boxWallCollisionHooks5504B0 struct {
 	spring       func() float32
 	wallType     func(image.Point, byte) int8
-	wallDef      func(byte) boxWallDef5504B0
 	addCollision func(*Object, types.Pointf)
 	openSecret   func(image.Point, *Object)
 }
@@ -236,21 +251,20 @@ func boxWallCollisionAt550580(grid image.Point, obj *Object, hooks boxWallCollis
 	wall := types.Ptf(spill(mul(add(wallY, wallX), k)), spill(mul(sub(wallY, wallX), k)))
 	quadrant := boxWallQuadrant550CB0(current, wall)
 	collided := false
-	def := hooks.wallDef(byte(wallType))
-	if def.firstEnabled != 0 && quadrant&def.firstMask == 0 {
+	definition := boxWallDefinition_5CE6A8(byte(wallType))
+	if definition.vertical.enabled != 0 && quadrant&definition.vertical.excludedQuadrants == 0 {
 		line := types.Ptf(
 			spill(add(float64(wall.X), float64(boxWallHalfStep5504B0))),
-			spill(add(sub(float64(wall.Y), float64(boxWallHalfStep5504B0)), memory(def.firstOffset))),
+			spill(add(sub(float64(wall.Y), float64(boxWallHalfStep5504B0)), memory(definition.vertical.startOffset))),
 		)
-		if boxWallCollisionFirst550A10(obj, &current, &previous, &bounds, line, def.firstLength, hooks.spring, hooks.addCollision) {
+		if boxWallCollisionFirst550A10(obj, &current, &previous, &bounds, line, definition.vertical.length, hooks.spring, hooks.addCollision) {
 			collided = true
 		}
 	}
-	// Collision services may update the live wall definition before side two.
-	def = hooks.wallDef(byte(wallType))
-	if def.secondEnabled != 0 && quadrant&def.secondMask == 0 {
-		line := types.Ptf(spill(add(float64(wall.X), memory(def.secondOffset))), wall.Y)
-		if boxWallCollisionSecond550760(obj, &current, &previous, &bounds, line, def.secondLength, hooks.spring, hooks.addCollision) {
+	// 005506F6 reads the horizontal segment after any vertical collision callbacks.
+	if definition.horizontal.enabled != 0 && quadrant&definition.horizontal.excludedQuadrants == 0 {
+		line := types.Ptf(spill(add(float64(wall.X), memory(definition.horizontal.startOffset))), wall.Y)
+		if boxWallCollisionSecond550760(obj, &current, &previous, &bounds, line, definition.horizontal.length, hooks.spring, hooks.addCollision) {
 			collided = true
 		}
 	}
@@ -281,21 +295,8 @@ func boxWallCollision5504B0(obj *Object, hooks boxWallCollisionHooks5504B0) {
 // server wall lookup and the legacy collision queue callbacks.
 func (s *Server) BoxWallCollision5504B0(obj *Object, spring func() float32, addCollision func(*Object, types.Pointf), openSecret func(image.Point, *Object)) {
 	boxWallCollision5504B0(obj, boxWallCollisionHooks5504B0{
-		spring:   spring,
-		wallType: s.WallDirectionAt_57B500,
-		wallDef: func(wallType byte) boxWallDef5504B0 {
-			offset := uintptr(wallType) * 24
-			return boxWallDef5504B0{
-				firstEnabled:  memmap.Uint8(0x587000, 292520+offset),
-				firstMask:     memmap.Uint8(0x587000, 292521+offset),
-				firstOffset:   memmap.Float32(0x587000, 292524+offset),
-				firstLength:   memmap.Float32(0x587000, 292528+offset),
-				secondEnabled: memmap.Uint8(0x587000, 292532+offset),
-				secondMask:    memmap.Uint8(0x587000, 292533+offset),
-				secondOffset:  memmap.Float32(0x587000, 292536+offset),
-				secondLength:  memmap.Float32(0x587000, 292540+offset),
-			}
-		},
+		spring:       spring,
+		wallType:     s.WallDirectionAt_57B500,
 		addCollision: addCollision,
 		openSecret:   openSecret,
 	})

@@ -5,23 +5,15 @@ import (
 	"unsafe"
 
 	"github.com/opennox/libs/types"
-	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 // These entries share the already restored numeric kernels with the ordinary
 // collision path. The four-float bounds retain their in-place ABI layout.
 func (s *Server) BoxWallAt550580(grid image.Point, obj *Object, coefficient func() float32, addCollision func(*Object, types.Pointf)) bool {
 	return boxWallCollisionAt550580(grid, obj, boxWallCollisionHooks5504B0{
-		spring: coefficient, wallType: s.WallDirectionAt_57B500,
-		wallDef: func(kind byte) boxWallDef5504B0 {
-			off := uintptr(kind) * 24
-			return boxWallDef5504B0{
-				firstEnabled: memmap.Uint8(0x587000, 292520+off), firstMask: memmap.Uint8(0x587000, 292521+off),
-				firstOffset: memmap.Float32(0x587000, 292524+off), firstLength: memmap.Float32(0x587000, 292528+off),
-				secondEnabled: memmap.Uint8(0x587000, 292532+off), secondMask: memmap.Uint8(0x587000, 292533+off),
-				secondOffset: memmap.Float32(0x587000, 292536+off), secondLength: memmap.Float32(0x587000, 292540+off),
-			}
-		}, addCollision: addCollision,
+		spring:       coefficient,
+		wallType:     s.WallDirectionAt_57B500,
+		addCollision: addCollision,
 	})
 }
 

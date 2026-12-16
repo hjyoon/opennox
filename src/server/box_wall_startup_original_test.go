@@ -86,28 +86,25 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 	if fixture.SHA != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" || !fixture.Unchanged || fixture.CW != 0xe3f || fixture.Contexts != 591 || len(fixture.Rows) != 1182 || len(fixture.Faults) != 0 {
 		t.Fatal("incomplete unchanged original box/wall observations")
 	}
-	if native {
-		// Standalone server tests initialize the sealed stock definitions in the
-		// real memory table, then restore every byte. World lookup stays real.
-		const base, offset, need = 0x587000, 292520, 292520 + 11*24
-		if blob := memmap.BlobByAddr(base); blob == nil {
-			memmap.RegisterBlobData(base, "box_wall_original_test", make([]byte, need))
-		} else if len(blob.Data) < need {
-			previous := *blob
-			data := make([]byte, need)
-			copy(data, blob.Data)
-			blob.Data, blob.Size = data, uintptr(len(data))
-			t.Cleanup(func() { *blob = previous })
-		}
-		table := memmap.Slice(base, offset)[:11*24]
-		previous := bytes.Clone(table)
-		t.Cleanup(func() { copy(table, previous) })
-		defs, err := hex.DecodeString(fixture.Definitions)
-		if err != nil {
-			t.Fatal(err)
-		}
-		copy(table, defs)
+	// Replay the stock table in its live PE32 location, including cases that
+	// change the horizontal segment during the vertical collision callback.
+	const base, offset, size = 0x587000, 0x5CE6A8 - 0x587000, 11 * 24
+	stockDefinitions, err := hex.DecodeString(fixture.Definitions)
+	if err != nil || len(stockDefinitions) != size {
+		t.Fatal("invalid original wall definitions")
 	}
+	if blob := memmap.BlobByAddr(base); blob == nil {
+		memmap.RegisterBlobData(base, "box_wall_original_test", make([]byte, offset+size))
+	} else if len(blob.Data) < offset+size {
+		previous := *blob
+		data := make([]byte, offset+size)
+		copy(data, blob.Data)
+		blob.Data, blob.Size = data, uintptr(len(data))
+		t.Cleanup(func() { *blob = previous })
+	}
+	definitions := memmap.Slice(base, offset)[:size]
+	previous := bytes.Clone(definitions)
+	t.Cleanup(func() { copy(definitions, previous) })
 	point := func(w [2]uint32) types.Pointf {
 		return types.Ptf(math.Float32frombits(w[0]), math.Float32frombits(w[1]))
 	}
@@ -123,6 +120,7 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 		selected++
 		t.Run(row.Input.Name, func(t *testing.T) {
 			i := row.Input
+			copy(definitions, stockDefinitions)
 			obj, free := alloc.NewHigh(Object{})
 			t.Cleanup(free)
 			if unsafe.Sizeof(uintptr(0)) > 4 && uintptr(unsafe.Pointer(obj)) <= math.MaxUint32 {
@@ -149,10 +147,6 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 			write32(unsafe.Pointer(&obj.Mass), row.Mass)
 			write32(unsafe.Pointer(&obj.Shape.Box.Width), row.Size[0])
 			write32(unsafe.Pointer(&obj.Shape.Box.Height), row.Size[1])
-			defs, err := hex.DecodeString(fixture.Definitions)
-			if err != nil || len(defs) != 11*24 {
-				t.Fatal("invalid original wall definitions")
-			}
 			events := make([]boxWallOriginalEvent5504B0, 0)
 			state := func(service string) boxWallOriginalEvent5504B0 {
 				return boxWallOriginalEvent5504B0{Service: service, New: bits(obj.NextPosition), Velocity: bits(obj.HorizontalVelocity), Accumulator: bits(obj.ExternalAccel)}
@@ -171,11 +165,6 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 					}
 					return -1
 				},
-				wallDef: func(typ byte) boxWallDef5504B0 {
-					d := defs[int(typ)*24:][:24]
-					f := func(off int) float32 { return math.Float32frombits(binary.LittleEndian.Uint32(d[off:])) }
-					return boxWallDef5504B0{firstEnabled: d[0], firstMask: d[1], firstOffset: f(4), firstLength: f(8), secondEnabled: d[12], secondMask: d[13], secondOffset: f(16), secondLength: f(20)}
-				},
 				addCollision: func(got *Object, impulse types.Pointf) {
 					if got != obj {
 						t.Fatal("collision object changed")
@@ -192,7 +181,7 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 						obj.Shape.Box.Height = 14
 					}
 					if collisions == 1 && i.Mutation == 2 {
-						defs[int(i.WallType)*24+12] = 0
+						definitions[int(i.WallType)*24+12] = 0
 					}
 				},
 				openSecret: func(grid image.Point, got *Object) {
@@ -224,10 +213,6 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 				if w.GridPos() != image.Pt(i.Grid[0], i.Grid[1]) || s.WallDirectionAt_57B500(w.GridPos(), 0x40) != int8(i.WallType) {
 					t.Fatal("real wall lookup did not resolve stock definition")
 				}
-				if !bytes.Equal(memmap.Slice(0x587000, 292520)[:11*24], defs) {
-					t.Fatal("live stock definition table changed during fixture setup")
-				}
-				t.Logf("real indexed wall=%v type=%d first=%d len=%08x second=%d len=%08x bounds=%v..%v grid=%d..%d", w.GridPos(), w.Direction, memmap.Uint8(0x587000, 292520+uintptr(i.WallType)*24), math.Float32bits(memmap.Float32(0x587000, 292528+uintptr(i.WallType)*24)), memmap.Uint8(0x587000, 292532+uintptr(i.WallType)*24), math.Float32bits(memmap.Float32(0x587000, 292540+uintptr(i.WallType)*24)), obj.CollisionBoundsMin, obj.CollisionBoundsMax, boxWallGrid5504B0(obj.CollisionBoundsMin.X), boxWallGrid5504B0(obj.CollisionBoundsMax.X))
 				wantEvents = make([]boxWallOriginalEvent5504B0, 0)
 				for _, event := range row.Events {
 					if event.Service != "wall" {
@@ -240,8 +225,8 @@ func testBoxWall5504B0Original(t *testing.T, native bool) {
 			} else {
 				boxWallCollision5504B0(obj, h)
 			}
-			if !row.Preserved || !bytes.Equal(raw(), expected) || !reflect.DeepEqual(events, wantEvents) || hex.EncodeToString(defs) != row.Definitions {
-				t.Fatalf("native new/velocity/accumulator=%08x/%08x/%08x original=%08x/%08x/%08x; bytes preserved=%t; events=%+v original=%+v; definitions preserved=%t", bits(obj.NextPosition), bits(obj.HorizontalVelocity), bits(obj.ExternalAccel), row.New, row.Velocity, row.Accumulator, bytes.Equal(raw(), expected), events, row.Events, hex.EncodeToString(defs) == row.Definitions)
+			if !row.Preserved || !bytes.Equal(raw(), expected) || !reflect.DeepEqual(events, wantEvents) || hex.EncodeToString(definitions) != row.Definitions {
+				t.Fatalf("native new/velocity/accumulator=%08x/%08x/%08x original=%08x/%08x/%08x; bytes preserved=%t; events=%+v original=%+v; definitions preserved=%t", bits(obj.NextPosition), bits(obj.HorizontalVelocity), bits(obj.ExternalAccel), row.New, row.Velocity, row.Accumulator, bytes.Equal(raw(), expected), events, row.Events, hex.EncodeToString(definitions) == row.Definitions)
 			}
 		})
 	}

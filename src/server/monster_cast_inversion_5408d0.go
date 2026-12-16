@@ -55,7 +55,7 @@ func MonsterCastInversionNative5408D0(unit *Object, h MonsterCastInversionRuntim
 		return false
 	}
 	h.StoreThreat(0)
-	radius := pointOnLineSpill57C8A0(h.Balance("InversionRange") * 0.5)
+	radius := monsterInversionSearchRadius_540945(h.Balance("InversionRange"))
 	h.EachMissile(unit.WorldPosition, radius, func(missile *Object) bool {
 		monsterUnitIsMagicMissile540B60(missile, unit, h.StoreThreat)
 		return true
@@ -91,6 +91,12 @@ func (s *Server) MonsterCastInversion5408D0(unit *Object) bool {
 
 func storeMonsterInversionThreat5408D0(value uint32) {
 	*memmap.PtrUint32(0x5D4594, 2489156) = value
+}
+
+// GAME.EXE 00540945 halves the stored binary32 range and spills it again.
+func monsterInversionSearchRadius_540945(balanceRange float64) float32 {
+	storedRange := experienceSpill32TowardZero(balanceRange)
+	return experienceSpill32TowardZero(float64(storedRange) * 0.5)
 }
 
 func MonsterInversionMissile540B60(missile, target *Object) *Object {

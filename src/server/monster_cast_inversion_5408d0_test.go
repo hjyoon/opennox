@@ -108,6 +108,30 @@ func TestMonsterCastInversion5408D0ExactCallOrderAndFullSpellSpan(t *testing.T) 
 	}
 }
 
+func TestMonsterCastInversion5408D0OriginalBalanceRadius(t *testing.T) {
+	for _, tc := range []struct {
+		value float64
+		bits  uint32
+	}{
+		{99.999999, 0x4247ffff},
+		{100, 0x42480000},
+		{math.SmallestNonzeroFloat32, 0},
+		{6e38, 0x7effffff},
+	} {
+		w := newMonsterInversionTestWorld5408D0(t)
+		rt := w.hooks(t)
+		rt.Balance = func(string) float64 { return tc.value }
+		rt.EachMissile = func(_ types.Pointf, radius float32, _ func(*Object) bool) {
+			if got := math.Float32bits(radius); got != tc.bits {
+				t.Errorf("InversionRange %g produced radius bits %08x, want %08x", tc.value, got, tc.bits)
+			}
+		}
+		if MonsterCastInversionNative5408D0(w.unit, rt) {
+			t.Fatal("inversion scheduled without a missile")
+		}
+	}
+}
+
 func TestMonsterCastInversion5408D0CachedUpdateLiveBoundsAndPostRNGFrame(t *testing.T) {
 	w := newMonsterInversionTestWorld5408D0(t)
 	replacement := new(MonsterUpdateData)

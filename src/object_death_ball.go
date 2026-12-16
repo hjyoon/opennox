@@ -16,11 +16,12 @@ import (
 func updateDeathBall_53D080(obj *server.Object) {
 	sobj := asObjectS(obj)
 	s := sobj.getServer()
-	df := s.Frame() - obj.LifetimeStartFrame
+	// 0053D0F5 and 0053D154 compare the wrapped frame difference as signed.
+	elapsed := int32(s.Frame() - obj.LifetimeStartFrame)
 	if s.Frame()%(s.TickRate()/3) != 0 {
 		found := false
-		r := float32(s.Balance.Float("DeathBallCancelRange"))
-		s.Map.EachMissileInCircle(obj.WorldPosition, r, func(it *server.Object) bool {
+		cancelRange := s.Balance.Float32("DeathBallCancelRange")
+		s.Map.EachMissileInCircle(obj.WorldPosition, cancelRange, func(it *server.Object) bool {
 			if it == obj {
 				return true
 			}
@@ -43,13 +44,13 @@ func updateDeathBall_53D080(obj *server.Object) {
 			sobj.Delete()
 		}
 	}
-	if df > 10 {
-		r1 := float32(s.Balance.Float("DeathBallOutRadius"))
-		r2 := float32(s.Balance.Float("DeathBallInRadius"))
-		dmg := int(s.Balance.Float("DeathBallNearbyDamage"))
-		s.Nox_xxx_mapDamageUnitsAround(obj.WorldPosition, r1, r2, dmg, object.DamageCrush, obj, nil, wallDamageEnabled_5B8198)
+	if elapsed > 10 {
+		outerRadius := s.Balance.Float32("DeathBallOutRadius")
+		innerRadius := s.Balance.Float32("DeathBallInRadius")
+		damage := server.X87TruncateSignedDWORD419A70(s.Balance.Float32("DeathBallNearbyDamage"))
+		s.Nox_xxx_mapDamageUnitsAround(obj.WorldPosition, outerRadius, innerRadius, int(damage), object.DamageCrush, obj, nil, wallDamageEnabled_5B8198)
 	}
-	if df > s.SecToFrames(4) {
+	if elapsed > int32(s.SecToFrames(4)) {
 		sobj.Delete()
 	}
 }

@@ -474,7 +474,7 @@ func (s *Server) loadShopItemsNative50E970(session *server.TradeSession) bool {
 	if noxflags.HasGame(noxflags.GameModeQuest) {
 		_, complete := s.Server.LoadQuestShopItemsNative50E970(session, server.QuestShopItemLoadRuntime50E970{
 			CurrentQuestStage: func() int32 { return int32(s.nox_game_getQuestStage_4E3CC0()) },
-			AnkhCutoffStage:   float32(s.Server.Balance.Float("ShopAnkhCutoffStage")),
+			AnkhCutoffStage:   s.Server.Balance.Float32("ShopAnkhCutoffStage"),
 			DelayedDelete:     s.DelayedDelete,
 		})
 		return complete

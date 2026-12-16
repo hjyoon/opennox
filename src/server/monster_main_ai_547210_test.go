@@ -7,6 +7,7 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/balance"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
 
@@ -1153,6 +1154,7 @@ func TestMonsterMainNative547210LowAggressionRandomWalk(t *testing.T) {
 func TestMonsterMainInversionThreat547210(t *testing.T) {
 	s := new(Server)
 	s.Map.Init()
+	t.Cleanup(s.Map.Free)
 	unit := passiveMonsterTestObject547210(t)
 	unit.WorldPosition = types.Ptf(100, 100)
 
@@ -1174,8 +1176,16 @@ func TestMonsterMainInversionThreat547210(t *testing.T) {
 	if s.monsterMainInversionThreat547210(unit, 50) {
 		t.Fatal("non-magic, wrong-target, or out-of-range missile triggered inversion")
 	}
+	s.Balance.file = &balance.File{Global: balance.Config{"inversionrange": balance.Float(99.999999)}}
+	update := unit.UpdateDataMonster()
+	update.StatusFlags |= object.MonStatusCanCastSpells
+	// GAME.EXE 00540945/0054094E produce 0x4247ffff, just below 50.
+	addMissile(types.Ptf(150, 100), object.MissileMagic, unit)
+	if s.monsterMainInversionCanAct547210(unit, update) {
+		t.Fatal("the outside-edge missile was admitted by rounding the radius to 50")
+	}
 	addMissile(types.Ptf(110, 110), object.MissileMagic, unit)
-	if !s.monsterMainInversionThreat547210(unit, 50) {
+	if !s.monsterMainInversionCanAct547210(unit, update) {
 		t.Fatal("targeted magic missile did not trigger inversion")
 	}
 }

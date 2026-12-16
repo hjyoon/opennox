@@ -618,7 +618,7 @@ func (s *Server) monsterMainPassiveCasterNoop547210(unit *Object, update *Monste
 
 // monsterMainInversionCanAct547210 implements the guards and missile query at
 // GAME.EXE 005408D0. A matching missile is enough to reject the no-op path;
-// the spell-selection portion is intentionally left to the remaining port.
+// the regular update selects a spell and schedules the cast.
 func (s *Server) monsterMainInversionCanAct547210(unit *Object, update *MonsterUpdateData) bool {
 	if !unit.ObjFlags.Has(object.FlagEnabled) ||
 		!update.StatusFlags.Has(object.MonStatusCanCastSpells) ||
@@ -635,7 +635,8 @@ func (s *Server) monsterMainInversionCanAct547210(unit *Object, update *MonsterU
 	if s.Balance.file == nil {
 		return true
 	}
-	return s.monsterMainInversionThreat547210(unit, float32(s.Balance.Float("InversionRange")*0.5))
+	radius := monsterInversionSearchRadius_540945(s.Balance.Float("InversionRange"))
+	return s.monsterMainInversionThreat547210(unit, radius)
 }
 
 func (s *Server) monsterMainInversionThreat547210(unit *Object, radius float32) bool {

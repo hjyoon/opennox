@@ -94,7 +94,7 @@ func playerDieQuestTestFixture54D2B0(t *testing.T, trace *[]string, failAt int) 
 			}
 			return 3.5
 		},
-		floatToInt:         func(value float32) int32 { hit("convert"); return playerUnitInitFloatToInt4EFE80(value) },
+		floatToInt:         func(value float32) int32 { hit("convert"); return X87TruncateSignedDWORD419A70(value) },
 		loadExtraLivesByte: func(update *playerDieQuestTestUpdate54D2B0) uint8 { hit("life-byte"); return uint8(update.lives) },
 		storeRespawnMarker: func(update *playerDieQuestTestUpdate54D2B0, index, value uint8) {
 			hit("marker")
@@ -117,7 +117,7 @@ func TestPlayerDieQuest54D2B0ZeroLivesExactOrderPacketAndResult(t *testing.T) {
 	if !reflect.DeepEqual(trace, playerDieQuestZeroTrace54D2B0) || got.kind != playerDieQuestPlayerReturn54D2B0 || got.player != p || got.recorded != nil {
 		t.Fatalf("trace/result = %v/%+v", trace, got)
 	}
-	if u.update.frame != 0xaabbccdd || u.update.lives != 4 || u.update.markers[255] != 4 {
+	if u.update.frame != 0xaabbccdd || u.update.lives != 3 || u.update.markers[255] != 3 {
 		t.Fatalf("final update = %+v", u.update)
 	}
 }
@@ -197,7 +197,7 @@ func TestPlayerDieQuest54D2B0LiveLinksAndCachedPacketPlayer(t *testing.T) {
 	}
 	h.balanceFloat = func(string) float32 { return 257.5 }
 	h.storeExtraLives = func(update *playerDieQuestTestUpdate54D2B0, lives uint32) {
-		if update != entry || lives != 258 {
+		if update != entry || lives != 257 {
 			t.Fatalf("cached life store = %p/%d", update, lives)
 		}
 		update.lives = lives
@@ -221,8 +221,8 @@ func TestPlayerDieQuest54D2B0Binary32ConversionAndByteNarrowing(t *testing.T) {
 		value float32
 		want  uint32
 	}{
-		{0, 0}, {0.5, 0}, {1.5, 2}, {2.5, 2}, {3.5, 4}, {-0.5, 0}, {-1.5, 0xfffffffe},
-		{-2.5, 0xfffffffe}, {-3.5, 0xfffffffc}, {255.5, 256}, {256.5, 256}, {257.5, 258},
+		{0, 0}, {0.5, 0}, {1.5, 1}, {2.5, 2}, {3.5, 3}, {-0.5, 0}, {-1.5, 0xffffffff},
+		{-2.5, 0xfffffffe}, {-3.5, 0xfffffffd}, {255.5, 255}, {256.5, 256}, {257.5, 257},
 		{math.MaxFloat32, 0x80000000}, {-math.MaxFloat32, 0x80000000}, {2147483520, 0x7fffff80},
 		{2147483648, 0x80000000}, {-2147483648, 0x80000000}, {float32(math.NaN()), 0x80000000},
 		{float32(math.Inf(1)), 0x80000000}, {float32(math.Inf(-1)), 0x80000000},
@@ -255,7 +255,7 @@ func TestPlayerDieQuest54D2B0CallbackFaultPrefixes(t *testing.T) {
 			}
 			wantLives := uint32(0)
 			if fault > 16 {
-				wantLives = 4
+				wantLives = 3
 			}
 			if u.update.frame != wantFrame || u.update.lives != wantLives || u.update.markers != [256]byte{} {
 				t.Fatalf("partial state = %+v", u.update)

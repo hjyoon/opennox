@@ -4,7 +4,6 @@ import (
 	"unsafe"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 type weaponCreateNativeDeps54C710 struct {
@@ -121,9 +120,7 @@ func (s *Server) WeaponCreate54C710(obj *Object) {
 			}
 			return 0
 		},
-		loadBalance: func(key string) float32 {
-			return legacycrt.Float32TowardZero(s.Balance.Float(key))
-		},
-		floatToInt: X87TruncateSignedDWORD419A70,
+		loadBalance: s.Balance.Float32,
+		floatToInt:  X87TruncateSignedDWORD419A70,
 	})
 }

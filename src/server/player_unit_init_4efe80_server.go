@@ -1,9 +1,6 @@
 package server
 
-import (
-	"math"
-	"unsafe"
-)
+import "unsafe"
 
 // PlayerUnitInitRuntime4EFE80 supplies services that remain owned by the
 // legacy runtime. Object, UpdateData, and Player pointers remain native-width;
@@ -53,16 +50,6 @@ func playerUnitInitSubGoldNative4EFE80(
 	protect(player.ProtPlayerGold, int32(uint32(0)-amount))
 }
 
-// playerUnitInitFloatToInt4EFE80 models nox_float2int at GAME.EXE 00419A70:
-// x87 FISTP under the default round-to-nearest-even mode. Invalid and
-// out-of-range conversions return the signed integer-indefinite value.
-func playerUnitInitFloatToInt4EFE80(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(float64(value)))
-}
-
 func playerUnitInitNative4EFE80(unit *Object, runtime PlayerUnitInitRuntime4EFE80) uint8 {
 	return playerUnitInit4EFE80(playerUnitInitHooks4EFE80[
 		*Object,
@@ -87,7 +74,7 @@ func playerUnitInitNative4EFE80(unit *Object, runtime PlayerUnitInitRuntime4EFE8
 		awardWarriorAbilities: runtime.AwardWarriorAbilities,
 		gameFlag:              runtime.GameFlag,
 		balanceFloat:          runtime.BalanceFloat,
-		floatToInt:            playerUnitInitFloatToInt4EFE80,
+		floatToInt:            X87TruncateSignedDWORD419A70,
 		storeExtraLives: func(update *PlayerUpdateData, value int32) {
 			update.ExtraLives = uint32(value)
 		},

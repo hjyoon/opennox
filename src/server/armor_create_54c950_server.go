@@ -1,9 +1,6 @@
 package server
 
-import (
-	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/internal/legacycrt"
-)
+import noxflags "github.com/opennox/opennox/v1/common/flags"
 
 type armorCreateNativeDeps54C950 struct {
 	findDefinition func(uint16) *Modifier
@@ -57,9 +54,7 @@ func (s *Server) ArmorCreate54C950(obj *Object) {
 			}
 			return 0
 		},
-		loadBalance: func(key string) float32 {
-			return legacycrt.Float32TowardZero(s.Balance.Float(key))
-		},
-		floatToInt: X87TruncateSignedDWORD419A70,
+		loadBalance: s.Balance.Float32,
+		floatToInt:  X87TruncateSignedDWORD419A70,
 	})
 }

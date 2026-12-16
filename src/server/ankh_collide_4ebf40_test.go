@@ -230,7 +230,7 @@ func (s *ankhTestState4EBF40) hooks() ankhCollideHooks4EBF40[
 			return s.balance
 		},
 		floatToInt: func(value float32) int32 {
-			result := ankhRoundFloat32ToInt32_4EBF40(value)
+			result := X87TruncateSignedDWORD419A70(value)
 			s.add("float-to-int:%g=%d", value, result)
 			return result
 		},
@@ -564,7 +564,7 @@ func TestAnkhCollide4EBF40MaximumUsesSignedCountAndMessage(t *testing.T) {
 		t.Fatal("signed maximum branch unexpectedly awarded")
 	}
 	want := []string{
-		"balance:MaxExtraLives=-1.5", "float-to-int:-1.5=-2", "extra:update=-1",
+		"balance:MaxExtraLives=-1.5", "float-to-int:-1.5=-1", "extra:update=-1",
 		"ticks:2501", "feedback:1000",
 		"message:target:pickup.c:MaxTradableAnkhsReached:0",
 		"audio:925:target:0:0", "ticks:9000", "store-feedback:9000",
@@ -581,25 +581,5 @@ func TestAnkhCollide4EBF40MaximumUsesSignedCountAndMessage(t *testing.T) {
 	}
 	if got := state.events[start : start+len(want)]; !reflect.DeepEqual(got, want) {
 		t.Fatalf("maximum sequence = %#v, want %#v", got, want)
-	}
-}
-
-func TestAnkhRoundFloat32ToInt324EBF40(t *testing.T) {
-	tests := []struct {
-		value float32
-		want  int32
-	}{
-		{value: 1.5, want: 2},
-		{value: 2.5, want: 2},
-		{value: -1.5, want: -2},
-		{value: -2.5, want: -2},
-		{value: float32(math.NaN()), want: math.MinInt32},
-		{value: 2147483648, want: math.MinInt32},
-		{value: float32(math.Inf(-1)), want: math.MinInt32},
-	}
-	for _, tc := range tests {
-		if got := ankhRoundFloat32ToInt32_4EBF40(tc.value); got != tc.want {
-			t.Errorf("round(%v) = %d, want %d", tc.value, got, tc.want)
-		}
 	}
 }

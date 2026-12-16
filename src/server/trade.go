@@ -718,7 +718,7 @@ func shopBuyLimitViolation5100C0(
 		}
 	}
 	if runtime.ItemIsAnkhTradable != nil && runtime.ItemIsAnkhTradable(item) {
-		limit := questInventoryRoundFloat32ToInt32_4F2C30(runtime.MaxExtraLives)
+		limit := X87TruncateSignedDWORD419A70(runtime.MaxExtraLives)
 		if int32(update.ExtraLives) >= limit {
 			if runtime.ReportMaxTradableAnkh != nil {
 				runtime.ReportMaxTradableAnkh(playerUnit)

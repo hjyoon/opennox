@@ -20,7 +20,7 @@ func defaultAnkhCollideNativeDeps4EBF40() ankhCollideNativeDeps4EBF40 {
 		loadResetName:        func() string { return "" },
 		loadResetSerialFirst: func() uint8 { return 0 },
 		loadBalance:          func(string) float32 { return 1 },
-		floatToInt:           ankhRoundFloat32ToInt32_4EBF40,
+		floatToInt:           X87TruncateSignedDWORD419A70,
 		newObject:            func(string) *Object { return nil },
 		callPickup:           func(*Object, *Object, int32, uint32) {},
 		audio:                func(uint32, *Object, int32, int32) {},
@@ -257,7 +257,7 @@ func TestAnkhCollide4EBF40ServerDepsBindClockResetAndPointFX(t *testing.T) {
 	if deps.loadFrame() != 0xfedcba98 || deps.loadFPS() != 73 ||
 		deps.ticks() != 0x0123456789abcdef || deps.loadFeedbackTicks() != 0xfedcba9876543210 ||
 		deps.loadResetName() != "reset" || deps.loadResetSerialFirst() != 0x7f ||
-		deps.floatToInt(2.5) != 2 || deps.pointFX(55, &position) != 0x89abcdef {
+		deps.floatToInt(3.5) != 3 || deps.pointFX(55, &position) != 0x89abcdef {
 		t.Fatal("server dependency binding mismatch")
 	}
 	deps.storeFeedbackTicks(0x1122334455667788)

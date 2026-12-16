@@ -1,7 +1,5 @@
 package server
 
-import "math"
-
 const (
 	ankhPlayerClassLow4EBF40          = uint8(0x04)
 	ankhPlayerSlotCount4EBF40         = 5
@@ -191,14 +189,4 @@ func ankhCollide4EBF40[O comparable, D, U, P, C any](
 	if next >= ankhHistoryCount4EBF40 {
 		hooks.storeNextIndex(data, 0)
 	}
-}
-
-// ankhRoundFloat32ToInt32_4EBF40 models nox_float2int at 00419A70 under
-// GAME.EXE's default x87 round-to-nearest-even mode. Invalid conversions
-// produce the signed integer-indefinite value 0x80000000.
-func ankhRoundFloat32ToInt32_4EBF40(value float32) int32 {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int32(math.RoundToEven(float64(value)))
 }

@@ -6,6 +6,7 @@ import (
 	"github.com/opennox/libs/log"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 var (
@@ -41,6 +42,11 @@ func (s *serverBalance) Tag() balance.Tag {
 func (s *serverBalance) Float(key string) float64 {
 	tag := s.Tag()
 	return s.file.FloatDef(tag, key, 0)
+}
+
+// Float32 returns a balance value as stored by the original gameplay FSTP.
+func (s *serverBalance) Float32(key string) float32 {
+	return legacycrt.Float32TowardZero(s.Float(key))
 }
 
 // EliminationCountdownSeconds preserves the binary32 spill followed by the

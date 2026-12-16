@@ -28,11 +28,7 @@ func playerUnitInitRuntime4EFE80() server.PlayerUnitInitRuntime4EFE80 {
 			}
 			return 0
 		},
-		BalanceFloat: func(key string) float32 {
-			// 004EFE80 spills the x87 result to a binary32 stack slot before
-			// calling nox_float2int.
-			return float32(s.Balance.Float(key))
-		},
+		BalanceFloat: s.Balance.Float32,
 		MakeDefaultItems: func(unit *server.Object, restoreStats, keepItems int32) uint8 {
 			return playerMakeDefItemsCall4EF7D0(unit, restoreStats, keepItems)
 		},

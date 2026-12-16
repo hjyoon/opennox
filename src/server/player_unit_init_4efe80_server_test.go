@@ -135,7 +135,7 @@ func TestPlayerUnitInitNative4EFE80BindsCachedUpdateAndLivePlayers(t *testing.T)
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events = %v, want %v", events, wantEvents)
 	}
-	if cached.ExtraLives != 0xfffffffe || replacement.ExtraLives != 77 {
+	if cached.ExtraLives != 0xffffffff || replacement.ExtraLives != 77 {
 		t.Fatalf("cached/replacement ExtraLives = %#x/%#x", cached.ExtraLives, replacement.ExtraLives)
 	}
 }
@@ -235,33 +235,6 @@ func TestPlayerUnitInitSubGoldNative4EFE80UsesUnsignedClampAndDelta(t *testing.T
 			})
 			if calls != 1 || player.GoldVal != test.wantGold {
 				t.Fatalf("calls/gold = %d/%#x, want 1/%#x", calls, player.GoldVal, test.wantGold)
-			}
-		})
-	}
-}
-
-func TestPlayerUnitInitFloatToInt4EFE80MatchesX87FISTP(t *testing.T) {
-	tests := []struct {
-		name  string
-		value float32
-		want  int32
-	}{
-		{name: "positive half even", value: 2.5, want: 2},
-		{name: "positive half odd", value: 3.5, want: 4},
-		{name: "negative half even", value: -2.5, want: -2},
-		{name: "negative half odd", value: -3.5, want: -4},
-		{name: "positive limit", value: math.Float32frombits(0x4effffff), want: 2147483520},
-		{name: "negative limit", value: -2147483648, want: math.MinInt32},
-		{name: "positive overflow", value: 2147483648, want: math.MinInt32},
-		{name: "negative overflow", value: math.Float32frombits(0xcf000001), want: math.MinInt32},
-		{name: "positive infinity", value: float32(math.Inf(1)), want: math.MinInt32},
-		{name: "negative infinity", value: float32(math.Inf(-1)), want: math.MinInt32},
-		{name: "nan", value: math.Float32frombits(0x7fc12345), want: math.MinInt32},
-	}
-	for _, test := range tests {
-		t.Run(test.name, func(t *testing.T) {
-			if got := playerUnitInitFloatToInt4EFE80(test.value); got != test.want {
-				t.Fatalf("conversion(%08x) = %#x, want %#x", math.Float32bits(test.value), got, test.want)
 			}
 		})
 	}

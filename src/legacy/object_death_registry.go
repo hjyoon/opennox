@@ -318,9 +318,7 @@ var playerDieCall54D2B0 = func(unit *server.Object) {
 			Penalty: func(unit *server.Object) {
 				questPenalty54CBD0(unit)
 			},
-			BalanceFloat: func(key string) float32 {
-				return float32(s.Balance.Float(key))
-			},
+			BalanceFloat: s.Balance.Float32,
 		},
 		Unsupported: func(reason string, obj *server.Object) {
 			if s.Log != nil {

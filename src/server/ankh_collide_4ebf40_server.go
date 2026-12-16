@@ -187,11 +187,9 @@ func ankhCollideServerDeps4EBF40(
 		storeFeedbackTicks:   runtime.StoreFeedbackTicks,
 		loadResetName:        runtime.LoadResetName,
 		loadResetSerialFirst: runtime.LoadResetSerialFirst,
-		loadBalance: func(key string) float32 {
-			return float32(s.Balance.Float(key))
-		},
-		floatToInt: ankhRoundFloat32ToInt32_4EBF40,
-		newObject:  s.NewObjectByTypeID,
+		loadBalance:          s.Balance.Float32,
+		floatToInt:           X87TruncateSignedDWORD419A70,
+		newObject:            s.NewObjectByTypeID,
 		callPickup: func(who, item *Object, first int32, second uint32) {
 			_ = item.CallPickup(who, int(first), int(second))
 		},

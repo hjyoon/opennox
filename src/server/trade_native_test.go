@@ -991,7 +991,7 @@ func TestBuyShopItemsByTypeNative510640ClonesQuestAnkhAndStopsAtLimit(t *testing
 	idata.BuyMultiplier = 1
 	merchant := nativeTradeTestValue(t, Object{ObjClass: object.ClassMonster, InitData: unsafe.Pointer(idata)})
 	player := nativeTradeTestValue(t, Player{GoldVal: 100, ProtPlayerGold: 0x12345678})
-	update := nativeTradeTestValue(t, PlayerUpdateData{Player: player, ExtraLives: 1})
+	update := nativeTradeTestValue(t, PlayerUpdateData{Player: player, ExtraLives: 2})
 	playerUnit := nativeTradeTestValue(t, Object{ObjClass: object.ClassPlayer, UpdateData: unsafe.Pointer(update)})
 	s := &Server{tradeNative: serverTradeNativeState{highAddresses: true}}
 	session := s.NewShopSessionNative50E8F0(playerUnit, merchant)
@@ -1005,7 +1005,7 @@ func TestBuyShopItemsByTypeNative510640ClonesQuestAnkhAndStopsAtLimit(t *testing
 	clones := 0
 	runtime := ShopBuyRuntime5100C0{
 		QuestMode:          true,
-		MaxExtraLives:      2,
+		MaxExtraLives:      3.5,
 		ForceOfNatureLimit: 1,
 		QuestPersistent: func(item *Object) bool {
 			return item == original
@@ -1065,8 +1065,8 @@ func TestBuyShopItemsByTypeNative510640ClonesQuestAnkhAndStopsAtLimit(t *testing
 	if want := []string{"pickup", "protect", "gold", "max-ankh", "reject"}; !reflect.DeepEqual(events, want) {
 		t.Fatalf("events = %v, want %v", events, want)
 	}
-	if clones != 1 || update.ExtraLives != 2 || player.GoldVal != 90 {
-		t.Fatalf("Quest state = clones %d lives %d gold %d, want 1/2/90", clones, update.ExtraLives, player.GoldVal)
+	if clones != 1 || update.ExtraLives != 3 || player.GoldVal != 90 {
+		t.Fatalf("Quest state = clones %d lives %d gold %d, want 1/3/90", clones, update.ExtraLives, player.GoldVal)
 	}
 	if session.ShopItems != node || node.Item != original || idata.Items[0].Count != 2 {
 		t.Fatalf("persistent shop state = head %p item %p definition count %d", session.ShopItems, node.Item, idata.Items[0].Count)

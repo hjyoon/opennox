@@ -44,7 +44,7 @@ func playerDieQuestNative54D2B0(unit *Object, update *PlayerUpdateData, runtime 
 		resetPlayer:        func(unit *Object) { runtime.Quest.ResetPlayer(unit) },
 		penalty:            func(unit *Object) { runtime.Quest.Penalty(unit) },
 		balanceFloat:       func(key string) float32 { return runtime.Quest.BalanceFloat(key) },
-		floatToInt:         playerUnitInitFloatToInt4EFE80,
+		floatToInt:         X87TruncateSignedDWORD419A70,
 		loadExtraLivesByte: func(update *PlayerUpdateData) uint8 { return uint8(update.ExtraLives) },
 		storeRespawnMarker: func(update *PlayerUpdateData, index, value uint8) { update.ReportedQuestExtraLives[index] = value },
 	})

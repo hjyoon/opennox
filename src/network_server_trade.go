@@ -179,7 +179,7 @@ func (s *Server) shopBuyRuntimeWithSound5100C0(play func(sound.ID, *server.Objec
 	return server.ShopBuyRuntime5100C0{
 		ExpandedFoodLimit:  noxflags.HasGame(noxflags.GameModeQuest | noxflags.GameModeCoop),
 		QuestMode:          quest,
-		MaxExtraLives:      float32(s.Server.Balance.Float("MaxExtraLives")),
+		MaxExtraLives:      s.Server.Balance.Float32("MaxExtraLives"),
 		ForceOfNatureLimit: float32(s.Server.Balance.Float("ForceOfNatureStaffLimit")),
 		QuestPersistent: func(item *server.Object) bool {
 			if !quest {

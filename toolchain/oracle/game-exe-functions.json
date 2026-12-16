@@ -14480,7 +14480,7 @@
       "address": "0x004EBF40",
       "size": 840,
       "sha256": "27be828e24a07b2627605d65cd796c85faa23038af8e5577995b8513490c902d",
-      "purpose": "preserve AnkhCollide's source InitData cache before target guards, five-slot scan, all 64 fixed-width identity records, unsigned strict 240-FPS expiration with ordered reset stores, exact-history duplicate insertion, strict 1500-millisecond feedback throttle, signed extra-life maximum with x87 nearest-even conversion, nil-tolerant award path, callback ordering, live Player and ring-index reloads, and unread collision pointer"
+      "purpose": "preserve AnkhCollide's source InitData cache before target guards, five-slot scan, all 64 fixed-width identity records, unsigned strict 240-FPS expiration with ordered reset stores, exact-history duplicate insertion, strict 1500-millisecond feedback throttle, signed extra-life maximum with the gameplay x87 truncation, nil-tolerant award path, callback ordering, live Player and ring-index reloads, and unread collision pointer"
     },
     {
       "name": "nox_xxx_collideAnkhQuest_4EBF40_padding",
@@ -39479,7 +39479,7 @@
       "address": "0x005B9130",
       "size": 14,
       "sha256": "91046d19ee5d240f980b6bd3054bac86fe9842d09c75be54c77107a171525ce2",
-      "purpose": "the exact NUL-terminated MaxExtraLives balance key converted with the original x87 nearest-even rule by AnkhCollide"
+      "purpose": "the exact NUL-terminated MaxExtraLives balance key converted with the original gameplay x87 truncation by AnkhCollide"
     },
     {
       "name": "ankh_maximum_reached_priority_message",

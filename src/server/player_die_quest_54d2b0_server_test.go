@@ -148,7 +148,7 @@ func TestPlayerDieQuestNative54D2B0NativeZeroLifeLinksAndReturn(t *testing.T) {
 	}
 	r.Quest.BalanceFloat = func(string) float32 { return 257.5 }
 	got := playerDieQuestNative54D2B0(unit, entry, r)
-	if got.kind != playerDieQuestPlayerReturn54D2B0 || got.player != final || entry.ExtraLives != 258 || entry.ReportedQuestExtraLives[31] != 2 || live.ExtraLives != 77 || live.ManaCur != 55 || packetPlayer.questScoreStage != 0x1122def0 {
+	if got.kind != playerDieQuestPlayerReturn54D2B0 || got.player != final || entry.ExtraLives != 257 || entry.ReportedQuestExtraLives[31] != 1 || live.ExtraLives != 77 || live.ManaCur != 55 || packetPlayer.questScoreStage != 0x1122def0 {
 		t.Fatalf("native result/cached stores = %+v/%+v/%+v", got, entry, live)
 	}
 }

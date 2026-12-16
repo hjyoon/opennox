@@ -279,8 +279,8 @@ func playerAttribReadRuntime41A590(cf *cryptfile.CryptFile, unit *server.Object,
 			}
 		},
 		maxExtraLives: func() int32 {
-			value := GetServer().S().Balance.Float("MaxExtraLives")
-			return server.X87TruncateSignedDWORD419A70(float32(value))
+			value := GetServer().S().Balance.Float32("MaxExtraLives")
+			return server.X87TruncateSignedDWORD419A70(value)
 		},
 		resetQuest: ResetQuestPlayerStats_4D6000,
 		sendQuestStage: func(player *server.Player) {

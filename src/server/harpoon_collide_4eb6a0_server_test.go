@@ -110,7 +110,7 @@ func TestHarpoonCollideNative4EB6A0UsesCachedNativePlayerData(t *testing.T) {
 }
 
 func TestHarpoonCollide4EB6A0GameplayDamageAndWallCell(t *testing.T) {
-	if got := math.Float32bits(harpoonGridInverse4EB6A0); got != 0x3d321643 {
+	if got := math.Float32bits(wallDamageGridInverse_583A00); got != 0x3d321643 {
 		t.Fatalf("grid inverse bits = %#x, want 0x3d321643", got)
 	}
 	s := &Server{}

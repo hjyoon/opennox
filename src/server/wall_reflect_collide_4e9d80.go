@@ -1,13 +1,10 @@
 package server
 
-import "math"
-
 const (
-	wallReflectQuestFlag4E9D80       = uint32(0x1000)
-	wallReflectDamageType4E9D80      = uint32(11)
-	wallReflectGridInverseBits4E9D80 = uint32(0x3d321643)
-	yellowStarSuppressFXFlag4E9E50   = uint32(0x4)
-	yellowStarPointFX4E9E50          = uint32(136)
+	wallReflectQuestFlag4E9D80     = uint32(0x1000)
+	wallReflectDamageType4E9D80    = uint32(11)
+	yellowStarSuppressFXFlag4E9E50 = uint32(0x4)
+	yellowStarPointFX4E9E50        = uint32(136)
 )
 
 type wallReflectCollideHooks4E9D80[O, D, F comparable, C any] struct {
@@ -66,10 +63,9 @@ func wallReflectCollide4E9D80[O, D, F comparable, C any](
 	hooks.wallReflect(collision, source)
 	y := hooks.loadNewPosY(source)
 	damage := hooks.loadDamage(data)
-	gridInverse := math.Float32frombits(wallReflectGridInverseBits4E9D80)
-	gridY := hooks.floatToInt(y * gridInverse)
+	gridY := hooks.floatToInt(wallDamageGridProduct_583A00(y))
 	x := hooks.loadNewPosX(source)
-	gridX := hooks.floatToInt(x * gridInverse)
+	gridX := hooks.floatToInt(wallDamageGridProduct_583A00(x))
 	hooks.damageMap(gridX, gridY, damage, wallReflectDamageType4E9D80, source)
 }
 

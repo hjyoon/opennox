@@ -64,7 +64,7 @@ func (s *Server) ProjectileSparkCollide4E8880(
 	runtime ProjectileSparkCollideRuntime4E8880,
 ) {
 	projectileSparkCollideNative4E8880(projectile, other, collision, projectileSparkCollideNativeDeps4E8880{
-		floatToInt:    playerCollideRound4E8460,
+		floatToInt:    X87TruncateSignedDWORD419A70,
 		damageMap:     runtime.DamageMap,
 		delayedDelete: runtime.DelayedDelete,
 	})

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"math"
 	"testing"
 	"unsafe"
 
@@ -10,22 +11,22 @@ import (
 
 func TestProjectileSparkCollide4E8880NativeMapFieldsAndLayout(t *testing.T) {
 	data := &ProjectileCollideData{Damage: -31, Reserved04: 0x12345678}
-	projectile := &Object{NextPosition: types.Ptf(69, -46), CollideData: unsafe.Pointer(data)}
+	position := types.Ptf(math.Nextafter32(23, 0), -80.5)
+	projectile := &Object{NextPosition: position, CollideData: unsafe.Pointer(data)}
 	collision := uint32(0x7fa12345)
 	var gotMap [4]int32
 	var gotSource *Object
 	var deleted []*Object
 
-	projectileSparkCollideNative4E8880(projectile, nil, unsafe.Pointer(&collision), projectileSparkCollideNativeDeps4E8880{
-		floatToInt: playerCollideRound4E8460,
-		damageMap: func(x, y, damage int32, damageType object.DamageType, source *Object) {
+	new(Server).ProjectileSparkCollide4E8880(projectile, nil, unsafe.Pointer(&collision), ProjectileSparkCollideRuntime4E8880{
+		DamageMap: func(x, y, damage int32, damageType object.DamageType, source *Object) {
 			gotMap = [4]int32{x, y, damage, int32(damageType)}
 			gotSource = source
 		},
-		delayedDelete: func(obj *Object) { deleted = append(deleted, obj) },
+		DelayedDelete: func(obj *Object) { deleted = append(deleted, obj) },
 	})
 
-	if gotMap != [4]int32{3, -2, -31, int32(object.DamageImpact)} {
+	if gotMap != [4]int32{0, -3, -31, int32(object.DamageImpact)} {
 		t.Fatalf("map args = %v", gotMap)
 	}
 	if gotSource != projectile {
@@ -34,7 +35,7 @@ func TestProjectileSparkCollide4E8880NativeMapFieldsAndLayout(t *testing.T) {
 	if len(deleted) != 1 || deleted[0] != projectile {
 		t.Fatalf("deleted = %v, want projectile once", deleted)
 	}
-	if collision != 0x7fa12345 || data.Reserved04 != 0x12345678 || projectile.NextPosition != types.Ptf(69, -46) {
+	if collision != 0x7fa12345 || data.Reserved04 != 0x12345678 || projectile.NextPosition != position {
 		t.Fatal("ignored collision, collide-data field, or position changed")
 	}
 

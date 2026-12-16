@@ -1,12 +1,9 @@
 package server
 
-import "math"
-
 const (
-	deathBallFragmentDamage4E9FE0          = int32(20)
-	deathBallFragmentDamageType4E9FE0      = uint32(2)
-	deathBallFragmentWallAudio4E9FE0       = uint32(37)
-	deathBallFragmentGridInverseBits4E9FE0 = uint32(0x3d321643)
+	deathBallFragmentDamage4E9FE0     = int32(20)
+	deathBallFragmentDamageType4E9FE0 = uint32(2)
+	deathBallFragmentWallAudio4E9FE0  = uint32(37)
 )
 
 type deathBallFragmentCollideHooks4E9FE0[O, C comparable] struct {
@@ -50,11 +47,10 @@ func deathBallFragmentCollide4E9FE0[O, C comparable](
 		hooks.wallReflect(collision, source)
 		hooks.audio(deathBallFragmentWallAudio4E9FE0, source)
 
-		gridInverse := math.Float32frombits(deathBallFragmentGridInverseBits4E9FE0)
 		y := hooks.loadNewPosY(source)
-		gridY := hooks.floatToInt(y * gridInverse)
+		gridY := hooks.floatToInt(wallDamageGridProduct_583A00(y))
 		x := hooks.loadNewPosX(source)
-		gridX := hooks.floatToInt(x * gridInverse)
+		gridX := hooks.floatToInt(wallDamageGridProduct_583A00(x))
 		hooks.damageMap(
 			gridX,
 			gridY,

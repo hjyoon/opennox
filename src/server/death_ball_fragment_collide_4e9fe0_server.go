@@ -76,7 +76,7 @@ func deathBallFragmentNativeDeps4E9FE0(
 		audio: func(id uint32, obj *Object) {
 			s.Audio.EventObj(sound.ID(id), obj, 0, 0)
 		},
-		floatToInt:    playerCollideRound4E8460,
+		floatToInt:    X87TruncateSignedDWORD419A70,
 		damageMap:     runtime.DamageMap,
 		delayedDelete: runtime.DelayedDelete,
 	}

@@ -152,11 +152,7 @@ func TestDeathBallFragmentCollide4E9FE0WallOrderLiveCoordinatesAndNoDelete(t *te
 	if !reflect.DeepEqual(events, wantEvents) {
 		t.Fatalf("events = %v, want %v", events, wantEvents)
 	}
-	gridInverse := math.Float32frombits(deathBallFragmentGridInverseBits4E9FE0)
-	wantInputs := []uint32{
-		math.Float32bits(float32(69) * gridInverse),
-		math.Float32bits(float32(92) * gridInverse),
-	}
+	wantInputs := []uint32{0x40400000, 0x40800000}
 	if !reflect.DeepEqual(inputs, wantInputs) {
 		t.Fatalf("conversion inputs = %#v, want %#v", inputs, wantInputs)
 	}

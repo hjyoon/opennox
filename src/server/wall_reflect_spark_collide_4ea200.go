@@ -1,11 +1,6 @@
 package server
 
-import "math"
-
-const (
-	wallReflectSparkDamageType4EA200      = uint32(11)
-	wallReflectSparkGridInverseBits4EA200 = uint32(0x3d321643)
-)
+const wallReflectSparkDamageType4EA200 = uint32(11)
 
 type wallReflectSparkCollideHooks4EA200[O, C comparable, D any] struct {
 	loadCollideData func(O) D
@@ -68,9 +63,8 @@ func wallReflectSparkCollide4EA200[O, C comparable, D any](
 
 	y := hooks.loadNewPosY(source)
 	damage := hooks.loadDamage(data)
-	gridInverse := math.Float32frombits(wallReflectSparkGridInverseBits4EA200)
-	gridY := hooks.floatToInt(y * gridInverse)
+	gridY := hooks.floatToInt(wallDamageGridProduct_583A00(y))
 	x := hooks.loadNewPosX(source)
-	gridX := hooks.floatToInt(x * gridInverse)
+	gridX := hooks.floatToInt(wallDamageGridProduct_583A00(x))
 	hooks.damageMap(gridX, gridY, damage, wallReflectSparkDamageType4EA200, source)
 }

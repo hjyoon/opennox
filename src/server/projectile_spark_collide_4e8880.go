@@ -1,11 +1,6 @@
 package server
 
-import "math"
-
-const (
-	projectileSparkDamageType4E8880      = uint32(11)
-	projectileSparkGridInverseBits4E8880 = uint32(0x3d321643)
-)
+const projectileSparkDamageType4E8880 = uint32(11)
 
 type projectileSparkCollideHooks4E8880[O comparable, C any] struct {
 	loadCollideData func(O) C
@@ -42,10 +37,9 @@ func projectileSparkCollide4E8880[O comparable, C, D any](
 
 	y := hooks.loadNewPosY(projectile)
 	damage := hooks.loadDamage(collideData)
-	gridInverse := math.Float32frombits(projectileSparkGridInverseBits4E8880)
-	gridY := hooks.floatToInt(y * gridInverse)
+	gridY := hooks.floatToInt(wallDamageGridProduct_583A00(y))
 	x := hooks.loadNewPosX(projectile)
-	gridX := hooks.floatToInt(x * gridInverse)
+	gridX := hooks.floatToInt(wallDamageGridProduct_583A00(x))
 	hooks.damageMap(gridX, gridY, damage, projectileSparkDamageType4E8880, projectile)
 	hooks.delayedDelete(projectile)
 }

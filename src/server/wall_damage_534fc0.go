@@ -6,7 +6,17 @@ import (
 	"github.com/opennox/libs/common"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/types"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
+
+const wallDamageGridInverse_583A00 = float32(1.0 / common.GridStep)
+
+// wallDamageGridProduct_583A00 retains the exact product of two binary32
+// operands until the gameplay FSTP before the 00419A70 conversion.
+func wallDamageGridProduct_583A00(position float32) float32 {
+	return legacycrt.Float32TowardZero(float64(position) * float64(wallDamageGridInverse_583A00))
+}
 
 // WallDamageTargetLimit_5351A8 is the original 32-cell stack buffer limit.
 const WallDamageTargetLimit_5351A8 = 32

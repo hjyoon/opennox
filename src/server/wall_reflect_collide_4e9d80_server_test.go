@@ -106,7 +106,7 @@ func TestWallReflectCollideNative4E9D80CachedDataAndCallbackIdentity(t *testing.
 func TestWallReflectCollideNative4E9D80WallFields(t *testing.T) {
 	data := &ProjectileCollideData{Damage: 17, Reserved04: -1}
 	source := &Object{
-		NextPosition:       types.Ptf(-69, 46),
+		NextPosition:       types.Ptf(-80.5, 22.999998),
 		HorizontalVelocity: types.Ptf(2, 3),
 		CollideData:        unsafe.Pointer(data),
 	}
@@ -114,20 +114,18 @@ func TestWallReflectCollideNative4E9D80WallFields(t *testing.T) {
 	var gotMap [4]int32
 	var gotSource *Object
 
-	wallReflectCollideNative4E9D80(source, nil, collision, wallReflectCollideNativeDeps4E9D80{
-		wallReflect: spellProjectileWallReflect57B810,
-		floatToInt:  playerCollideRound4E8460,
-		damageMap: func(x, y, damage int32, damageType object.DamageType, got *Object) {
+	new(Server).WallReflectCollide4E9D80(source, nil, collision, WallReflectCollideRuntime4E9D80{
+		DamageMap: func(x, y, damage int32, damageType object.DamageType, got *Object) {
 			gotMap = [4]int32{x, y, damage, int32(damageType)}
 			gotSource = got
 		},
-		delayedDelete: func(*Object) { t.Fatal("wall branch deleted source") },
+		DelayedDelete: func(*Object) { t.Fatal("wall branch deleted source") },
 	})
 
 	if source.HorizontalVelocity != (types.Pointf{X: -3, Y: -2}) {
 		t.Fatalf("velocity = %#v, want {-3 -2}", source.HorizontalVelocity)
 	}
-	if gotMap != [4]int32{-3, 2, 17, int32(object.DamageImpact)} || gotSource != source {
+	if gotMap != [4]int32{-3, 0, 17, int32(object.DamageImpact)} || gotSource != source {
 		t.Fatalf("map = %v/%p", gotMap, gotSource)
 	}
 }

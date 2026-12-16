@@ -264,11 +264,7 @@ func TestWallReflectSparkCollide4EA200WallOrderCachedDataAndLiveX(t *testing.T) 
 	if source.velocityX != 11 || source.velocityY != -7 {
 		t.Fatalf("velocity = {%v %v}, want {11 -7}", source.velocityX, source.velocityY)
 	}
-	gridInverse := math.Float32frombits(wallReflectSparkGridInverseBits4EA200)
-	wantInputs := []uint32{
-		math.Float32bits(float32(46) * gridInverse),
-		math.Float32bits(float32(92) * gridInverse),
-	}
+	wantInputs := []uint32{0x40000000, 0x40800000}
 	if !reflect.DeepEqual(inputs, wantInputs) {
 		t.Fatalf("round inputs = %#v, want %#v", inputs, wantInputs)
 	}

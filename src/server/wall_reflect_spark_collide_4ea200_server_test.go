@@ -15,7 +15,7 @@ func defaultWallReflectSparkNativeDeps4EA200() wallReflectSparkCollideNativeDeps
 		findParent:    func(obj *Object) *Object { return obj.ObjOwner },
 		targetDamage:  func(*Object, *Object, *Object, int32, object.DamageType) int32 { return 0 },
 		delayedDelete: func(*Object) {},
-		floatToInt:    playerCollideRound4E8460,
+		floatToInt:    X87TruncateSignedDWORD419A70,
 		damageMap:     func(int32, int32, int32, object.DamageType, *Object) {},
 	}
 }
@@ -127,11 +127,7 @@ func TestWallReflectSparkCollideNative4EA200WallReflectsAndUsesLiveX(t *testing.
 	if source.HorizontalVelocity != (types.Pointf{X: 11, Y: -7}) {
 		t.Fatalf("velocity = %v, want {11 -7}", source.HorizontalVelocity)
 	}
-	gridInverse := math.Float32frombits(wallReflectSparkGridInverseBits4EA200)
-	wantInputs := []uint32{
-		math.Float32bits(float32(46) * gridInverse),
-		math.Float32bits(float32(92) * gridInverse),
-	}
+	wantInputs := []uint32{0x40000000, 0x40800000}
 	if !reflect.DeepEqual(inputs, wantInputs) {
 		t.Fatalf("round inputs = %#v, want %#v", inputs, wantInputs)
 	}

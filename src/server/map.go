@@ -523,18 +523,11 @@ func (s *Server) MapTraceVision(observer, target *Object) bool {
 				return false
 			}
 		case ShapeKindBox:
-			p := candidate.Pos()
-			box := &candidate.Shape.Box
-			north := offsetSightPoint_53736F(p, float64(box.NorthX), float64(box.NorthY))
-			west := offsetSightPoint_53736F(p, float64(box.WestX), float64(box.WestY))
-			east := offsetSightPoint_53736F(p, float64(box.EastX), float64(box.EastY))
-			south := offsetSightPoint_53736F(p, float64(box.SouthX), float64(box.SouthY))
-			if TraceIntersectsEdge_427980(line, types.Rectf{Min: north, Max: west}) ||
-				TraceIntersectsEdge_427980(line, types.Rectf{Min: north, Max: east}) ||
-				TraceIntersectsEdge_427980(line, types.Rectf{Min: south, Max: east}) ||
-				TraceIntersectsEdge_427980(line, types.Rectf{Min: south, Max: west}) {
-				clear = false
-				return false
+			for _, edge := range candidate.Shape.Box.traceEdges_50B6CE(candidate.Pos()) {
+				if TraceIntersectsEdge_427980(line, edge) {
+					clear = false
+					return false
+				}
 			}
 		}
 		return true

@@ -61,25 +61,7 @@ func mapTraceObstacles_50B580(source *Object, rayStart, rayEnd types.Pointf, hoo
 				pathClear = false
 			}
 		case ShapeKindBox:
-			edges := [...]types.Rectf{
-				{
-					Min: candidateCenter.Add(types.Ptf(shape.Box.NorthX, shape.Box.NorthY)),
-					Max: candidateCenter.Add(types.Ptf(shape.Box.WestX, shape.Box.WestY)),
-				},
-				{
-					Min: candidateCenter.Add(types.Ptf(shape.Box.NorthX, shape.Box.NorthY)),
-					Max: candidateCenter.Add(types.Ptf(shape.Box.EastX, shape.Box.EastY)),
-				},
-				{
-					Min: candidateCenter.Add(types.Ptf(shape.Box.SouthX, shape.Box.SouthY)),
-					Max: candidateCenter.Add(types.Ptf(shape.Box.EastX, shape.Box.EastY)),
-				},
-				{
-					Min: candidateCenter.Add(types.Ptf(shape.Box.SouthX, shape.Box.SouthY)),
-					Max: candidateCenter.Add(types.Ptf(shape.Box.WestX, shape.Box.WestY)),
-				},
-			}
-			for _, edge := range edges {
+			for _, edge := range shape.Box.traceEdges_50B6CE(candidateCenter) {
 				if hooks.lineTrace(ray, edge) {
 					pathClear = false
 					break
@@ -88,6 +70,21 @@ func mapTraceObstacles_50B580(source *Object, rayStart, rayEnd types.Pointf, hoo
 		}
 	})
 	return pathClear
+}
+
+// traceEdges_50B6CE uses the shared corner stores and edge order at GAME.EXE
+// 0050B6CE and 0053736F. All four corners are stored before the first trace.
+func (box *ShapeBox) traceEdges_50B6CE(center types.Pointf) [4]types.Rectf {
+	north := offsetSightPoint_53736F(center, float64(box.NorthX), float64(box.NorthY))
+	west := offsetSightPoint_53736F(center, float64(box.WestX), float64(box.WestY))
+	east := offsetSightPoint_53736F(center, float64(box.EastX), float64(box.EastY))
+	south := offsetSightPoint_53736F(center, float64(box.SouthX), float64(box.SouthY))
+	return [4]types.Rectf{
+		{Min: north, Max: west},
+		{Min: north, Max: east},
+		{Min: south, Max: east},
+		{Min: south, Max: west},
+	}
 }
 
 func (s *Server) MapTraceObstacles(source *Object, rayStart, rayEnd types.Pointf) bool {

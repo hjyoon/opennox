@@ -58,3 +58,37 @@ func TestMapTraceObstaclesDirectedIndexedGeometry(t *testing.T) {
 		}
 	}
 }
+
+func TestMapTraceObstacles50B580UsesOriginalBoxCorners(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		width     float32
+		from, to  types.Pointf
+		wantClear bool
+	}{
+		{"north corner blocks", 16, types.Ptf(280, 395.6864013671875), types.Ptf(320, 421.6864013671875), false},
+		{"south corner is clear", 30, types.Ptf(284.94964599609375, 449.2633056640625), types.Ptf(324.94964599609375, 423.2633056640625), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			world := newDirectedVisionMap(t)
+			center := types.Ptf(300, 420)
+			box := &Object{
+				ObjClass: object.ClassObstacle | object.ClassImmobile, ObjFlags: object.FlagActive | object.FlagShadow,
+				WorldPosition: center, NextPosition: center,
+			}
+			box.Shape.Kind = ShapeKindBox
+			box.Shape.Box.Width, box.Shape.Box.Height = tc.width, 16
+			box.Shape.Box.Calc()
+			world.Map.AddObjectToIndex(box)
+			for _, line := range []types.Rectf{{Min: tc.from, Max: tc.to}, {Min: tc.to, Max: tc.from}} {
+				observer, target := directedVisionUnit(line.Min), directedVisionUnit(line.Max)
+				if got := world.MapTraceObstacles(observer, line.Min, line.Max); got != tc.wantClear {
+					t.Errorf("ranged path from %v to %v clear = %t, want %t", line.Min, line.Max, got, tc.wantClear)
+				}
+				if got := world.MapTraceVision(observer, target); got != tc.wantClear {
+					t.Errorf("sight from %v to %v clear = %t, want %t", line.Min, line.Max, got, tc.wantClear)
+				}
+			}
+		})
+	}
+}

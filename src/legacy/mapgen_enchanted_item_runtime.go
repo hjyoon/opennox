@@ -47,7 +47,7 @@ func mapgenEnchantedItemAttrs(entry *mapgenItemSetEntry) server.ModifierInitData
 		}
 		selected := rollMapgenRange(0, legacyInt32(count-1))
 		modifier := (*byte)(unsafe.Add(list, int(selected)*len(mapgenItemModifierName{})))
-		if !mapgenTileNamesEqual("none", alloc.GoString(modifier)) {
+		if !equalMapgenResourceNames_407B00("none", alloc.GoString(modifier)) {
 			modifiers := &GetServer().S().Modif
 			id := int32(modifiers.ModifierEffectIndexByName_413290(alloc.GoString(modifier)))
 			attrs.Modifiers[index] = modifiers.ModifierEffectByIndex_413330(int(id))

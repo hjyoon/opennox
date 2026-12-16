@@ -8,7 +8,47 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 )
 
-const mapgenWallCoordinateScale = 0x1.642c86p-5
+const (
+	mapgenWallCoordinateScale    = 0x1.642c86p-5
+	mapgenWallBrushOffset_97CB84 = 0x97CB84 - mapgenTileStateBase
+	mapgenNoWallTile             = 0xff
+)
+
+// GAME.EXE 004D3A56 through 004D3A62 reset these three PE32 DWORDs.
+type mapgenWallBrush struct {
+	tileIndex uint32 // 0097CB84, read as a DWORD at 00526E60 and a byte at 00526F16.
+	direction uint32 // 0097CB88, set at 00526D5D.
+	variation uint32 // 0097CB8C, read at 00526F4C when repetition is off.
+}
+
+var _ [12]byte = [unsafe.Sizeof(mapgenWallBrush{})]byte{}
+
+func mapgenWallBrush_97CB84() *mapgenWallBrush {
+	return memmap.PtrT[mapgenWallBrush](mapgenTileStateBase, mapgenWallBrushOffset_97CB84)
+}
+
+// SelectMapgenWallDefinition_526CA0 uses the last matching wall definition.
+// GAME.EXE PE32 file offset 0x125CA0.
+func SelectMapgenWallDefinition_526CA0(name string) int {
+	brush := mapgenWallBrush_97CB84()
+	definitions := GetServer().S().Walls.Defs()
+	found := false
+	for index := range definitions {
+		if equalMapgenResourceNames_407B00(definitions[index].Name(), name) {
+			brush.tileIndex = uint32(index)
+			found = true
+		}
+	}
+	if equalMapgenResourceNames_407B00(name, "NONE") {
+		brush.tileIndex = mapgenNoWallTile
+		return 1
+	}
+	if found {
+		return 1
+	}
+	brush.tileIndex = 0
+	return 0
+}
 
 func setMapgenWallMergeMode(mode legacyInt32) legacyInt32 {
 	if mode != 0 && mode != 1 {
@@ -18,13 +58,13 @@ func setMapgenWallMergeMode(mode legacyInt32) legacyInt32 {
 	return 1
 }
 
-func selectMapgenWallDirection(direction legacyInt32) legacyInt32 {
-	selected := memmap.PtrUint32(0x973F18, 35952)
+func selectMapgenWallDirection_526D50(direction legacyInt32) legacyInt32 {
+	brush := mapgenWallBrush_97CB84()
 	if direction < 0 || direction >= 15 {
-		*selected = 0
+		brush.direction = 0
 		return 0
 	}
-	*selected = uint32(direction)
+	brush.direction = uint32(direction)
 	return 1
 }
 
@@ -44,13 +84,13 @@ func mapgenWalkWallStrip(point [2]float32, count int32, axis int, visit func([2]
 
 func mapgenPlaceWallStrip(pos *mapgenWaypointPoint, count legacyInt32, axis int) legacyInt32 {
 	point := [2]float32{float32(pos.x), float32(pos.y)}
-	result := selectMapgenWallDirection(legacyInt32(axis))
+	result := selectMapgenWallDirection_526D50(legacyInt32(axis))
 	if axis == 0 {
 		result = count
 	}
 	mapgenWalkWallStrip(point, int32(count), axis, func(at [2]float32) {
 		point := mapgenWaypointPoint{x: mapgenDecorFloat(at[0]), y: mapgenDecorFloat(at[1])}
-		result = placeMapgenWall(&point.x)
+		result = placeMapgenWall_526E60(&point.x)
 	})
 	return result
 }
@@ -100,8 +140,12 @@ func removeMapgenWall(pos *mapgenWaypointPoint) legacyInt32 {
 	GetServer().S().Walls.DeleteAtGrid(image.Pt(int(x), int(y)))
 	return 1
 }
-func placeMapgenWall(position *mapgenDecorFloat) legacyInt32 {
-	if memmap.Uint32(0x973F18, 35948) == 255 {
+
+// placeMapgenWall_526E60 places the current brush on an even grid cell.
+// GAME.EXE PE32 file offset 0x125E60.
+func placeMapgenWall_526E60(position *mapgenDecorFloat) legacyInt32 {
+	brush := mapgenWallBrush_97CB84()
+	if brush.tileIndex == mapgenNoWallTile {
 		return 1
 	}
 	var fixed mapgenWorldPoint
@@ -123,26 +167,34 @@ func placeMapgenWall(position *mapgenDecorFloat) legacyInt32 {
 		}
 	}
 
-	target.TileIndex = memmap.Uint8(0x973F18, 35948)
-	direction := memmap.Uint8(0x973F18, 35952)
+	target.TileIndex = byte(brush.tileIndex)
+	direction := byte(brush.direction)
 	if exists && mapArchive.mergeWalls == 1 {
 		direction = WallMergeDirections(direction, target.Direction)
 	}
 	target.Direction = direction
 
 	definition := walls.DefByInd(int(target.TileIndex))
-	variation := memmap.Uint8(0x973F18, 35956)
-	if mapArchive.repeatWalls != 0 {
-		variation = 0
-		if period := definition.VariationPeriod; period != 0 {
-			variation = target.GridX % period
+	var variation byte
+	if mapArchive.repeatWalls == 0 {
+		variation = byte(brush.variation)
+	} else if period := definition.VariationPeriod; period != 0 {
+		column := byte(x) // 00526F3C uses the input grid column for a new wall.
+		if exists {
+			column = target.GridX // 00526FD5 reads the column already stored on the wall.
 		}
-	}
-	if variation >= definition.Variations(int(direction), 0) {
-		variation = 0
+		variation = column % period
 	}
 	target.Variation = variation
-	target.WallFlags = wall.Flag8
+	if !exists {
+		target.WallFlags = wall.Flag8 // 00526F62 sets flags before checking the variant count.
+	}
+	if target.Variation >= definition.Variations(int(direction), 0) {
+		target.Variation = 0
+	}
+	if exists {
+		target.WallFlags = wall.Flag8 // 00527016 sets flags after checking the variant count.
+	}
 	return 1
 }
 func mapgenWallJunction(raw *mapgenDecorFloat) legacyInt32 {
@@ -166,8 +218,8 @@ func mapgenWallJunction(raw *mapgenDecorFloat) legacyInt32 {
 	}
 	directions := [...]legacyInt32{-1, -1, -1, 1, -1, 10, 9, 6, -1, 7, 8, 4, 0, 3, 5, 2}
 	if direction := directions[mask]; direction >= 0 {
-		selectMapgenWallDirection(direction)
-		return placeMapgenWall(raw)
+		selectMapgenWallDirection_526D50(direction)
+		return placeMapgenWall_526E60(raw)
 	}
 	return mask - 3
 }

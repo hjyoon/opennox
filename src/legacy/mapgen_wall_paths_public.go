@@ -18,7 +18,7 @@ func sub_526C80(mode C.int) C.int {
 
 //export sub_526D50
 func sub_526D50(direction C.int) C.int {
-	return selectMapgenWallDirection(direction)
+	return selectMapgenWallDirection_526D50(direction)
 }
 
 //export sub_524500

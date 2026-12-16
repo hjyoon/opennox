@@ -8,7 +8,10 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
-const mapgenPreservedWallFlags = 0x8c
+const (
+	mapgenPreservedWallFlags                  = 0x8c
+	mapgenWallMaskDirectionTableOffset_5C544C = 0x5C544C - 0x587000
+)
 
 type mapgenWallRebuildAccess struct {
 	floorLayers func(x, y int32) (first, second int32)
@@ -153,12 +156,14 @@ func mapgenWallRebuildProductionAccess() mapgenWallRebuildAccess {
 	walls := &GetServer().S().Walls
 	return mapgenWallRebuildAccess{
 		floorLayers: mapgenFloorWallLayers,
-		direction:   func(mask int) uint32 { return *memmap.PtrUint32(0x587000, 255052+4*uintptr(mask)) },
-		style:       func() uint32 { return *memmap.PtrUint32(0x973F18, 35948) },
-		lookup:      walls.GetWallAtGrid,
-		create:      walls.CreateAtGrid,
-		remove:      walls.DeleteAtGrid,
-		release:     func(data unsafe.Pointer) { secretWallRemoveNative4107A0(data) },
+		direction: func(mask int) uint32 {
+			return memmap.Uint32(0x587000, mapgenWallMaskDirectionTableOffset_5C544C+4*uintptr(mask))
+		},
+		style:   func() uint32 { return mapgenWallBrush_97CB84().tileIndex },
+		lookup:  walls.GetWallAtGrid,
+		create:  walls.CreateAtGrid,
+		remove:  walls.DeleteAtGrid,
+		release: func(data unsafe.Pointer) { secretWallRemoveNative4107A0(data) },
 		variations: func(tile byte) byte {
 			if def := walls.DefByInd(int(tile)); def != nil {
 				return def.VariationPeriod

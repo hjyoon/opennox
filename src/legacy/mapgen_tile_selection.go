@@ -14,7 +14,8 @@ const (
 	mapgenVariantModeOffset_97CB64  = 35916
 )
 
-func mapgenTileNamesEqual(a, b string) bool {
+// equalMapgenResourceNames_407B00 matches the original C-locale byte comparison.
+func equalMapgenResourceNames_407B00(a, b string) bool {
 	if len(a) != len(b) {
 		return false
 	}
@@ -43,12 +44,12 @@ func selectMapgenTileByName_51D4D0(name *byte) int32 {
 	matched := false
 	for i := range floorTileStorage.definitions {
 		def := &floorTileStorage.definitions[i]
-		if mapgenTileNamesEqual(def.Name(), text) {
+		if equalMapgenResourceNames_407B00(def.Name(), text) {
 			*selected = uint32(i)
 			matched = true
 		}
 	}
-	if mapgenTileNamesEqual(text, "NONE") {
+	if equalMapgenResourceNames_407B00(text, "NONE") {
 		*selected = 255
 		return 1
 	}

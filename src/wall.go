@@ -2,8 +2,6 @@ package opennox
 
 import (
 	"image"
-	"math"
-	"strings"
 	"unsafe"
 
 	"github.com/opennox/libs/object"
@@ -12,33 +10,9 @@ import (
 	"github.com/opennox/libs/wall"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
-	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
-
-func selectMapgenWallDefinition_526CA0(wallName string) int {
-	s := noxServer
-	wallName = strings.ToUpper(wallName)
-	found := false
-	wdefs := s.Walls.Defs()
-	for i := range wdefs {
-		definitionName := strings.ToUpper(wdefs[i].Name())
-		if definitionName == wallName {
-			*memmap.PtrUint32(0x973F18, 35948) = uint32(i)
-			found = true
-		}
-	}
-	if wallName == "NONE" {
-		*memmap.PtrUint32(0x973F18, 35948) = math.MaxUint8
-		return 1
-	}
-	if found {
-		return 1
-	}
-	*memmap.PtrUint32(0x973F18, 35948) = 0
-	return 0
-}
 
 func asWallS(p *server.Wall) *Wall {
 	return (*Wall)(unsafe.Pointer(p))

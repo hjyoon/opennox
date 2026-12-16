@@ -133,7 +133,6 @@ var (
 	Nox_xxx_unitUpdateMonster_50A5C0                      func(monster *server.Object)
 	Nox_xxx_monsterCreateFn_54C480                        func(u *server.Object)
 	Nox_client_setVersion_409AE0                          func(v uint32)
-	SelectMapgenWallDefinition_526CA0                     func(definitionName string) int
 	ApplySavedWallDirections_5004D0                       func()
 	ApplyMagicWallDirections_5004F0                       func()
 	ClearMagicWallRecipientBits_4FF990                    func(recipientMask uint32)

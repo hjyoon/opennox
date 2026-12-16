@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/memmap"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -84,15 +85,22 @@ func drawObjectSetTint(color int32) {
 	render.SetColorMultAndIntensityRGB(byte(c.R), byte(c.G), byte(c.B))
 }
 
+// spriteFadeAlpha_4C4AE8 preserves the unsigned frame difference and signed
+// tick rate. The x87 rounds each instruction toward zero before 00566DCC.
+func spriteFadeAlpha_4C4AE8(elapsedFrames uint32, ticksPerSecond int32) byte {
+	elapsed := legacycrt.Div53TowardZero(float64(elapsedFrames), float64(ticksPerSecond))
+	remaining := legacycrt.Add53TowardZero(1, -elapsed)
+	if !(remaining >= 0) {
+		remaining = float64(float32(0.001)) // GAME.EXE 00583B28.
+	}
+	alpha := legacycrt.Mul53TowardZero(remaining, 255)
+	return byte(legacyDoubleToInt(alpha))
+}
+
 func applySpriteFade_4C4770(vp *noxrender.Viewport, drawable *client.Drawable) {
 	ghost := drawable.ThingTypeIndex() == uint32(legacyWords.drawGhostType_716FC4)
 	if drawable.FadingFromSight != 0 {
-		// GAME.EXE 004C4AD8 selects this path, using the time since the last visible draw.
-		remainingFade := 1 - float64(gameFrame()-drawable.LastVisibleDrawFrame)/float64(int32(gameFPS()))
-		if remainingFade < 0 {
-			remainingFade = 0.001
-		}
-		alpha := byte(remainingFade * 255)
+		alpha := spriteFadeAlpha_4C4AE8(gameFrame()-drawable.LastVisibleDrawFrame, int32(gameFPS()))
 		if ghost {
 			alpha = min(alpha, ghostVisibility4C4EC0(vp, drawable))
 		} else if drawable.Flags().Has(object.FlagTranslucent) {

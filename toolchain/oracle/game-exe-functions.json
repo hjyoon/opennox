@@ -9975,6 +9975,13 @@
       "purpose": "Continues through the visible samples, then uses the first hidden column to tighten the right clipping bound. PE32 file offset 0x0C46F0."
     },
     {
+      "name": "applySpriteFade_4C4AD8",
+      "address": "0x004C4AD8",
+      "size": 259,
+      "sha256": "e3d034dcd0578dcd9bd309fee80d5d90c5483c2914849718f96df53c2547a55c",
+      "purpose": "Load unsigned elapsed frames and a signed tick rate, compute and truncate the x87 alpha, and apply the Ghost cap or translucent half alpha. PE32 file offset 0x0C4AD8."
+    },
+    {
       "name": "drawShinySpot_4C4F40",
       "address": "0x004C4F40",
       "size": 141,
@@ -36204,6 +36211,13 @@
       "size": 4,
       "sha256": "33c86b7eb6485a2f13d022d664d231c2a64cff5ec356230fad4dd46d25d9fd96",
       "purpose": "Original binary32 57.5 lower limit used before integer map-region coordinate conversion. PE32 file offset 0x1834C8."
+    },
+    {
+      "name": "spriteFadeAlphaScale_583508",
+      "address": "0x00583508",
+      "size": 4,
+      "sha256": "270696d298cc689d8e5bd75897918aa617a25a5030ccae98017053dddd974995",
+      "purpose": "The binary32 scale used by 004C4B2F before the signed QWORD truncation. PE32 file offset 0x183508."
     },
     {
       "name": "boom_direction_constants",

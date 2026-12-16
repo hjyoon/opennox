@@ -18,14 +18,14 @@ func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 	source := &Object{
 		TypeInd:         21,
 		ObjFlags:        object.FlagEnabled,
-		WorldPosition:   types.Ptf(100, 200),
+		WorldPosition:   types.Ptf(-59.46, -21.13),
 		FacingDirection: 37,
 		UpdateData:      unsafe.Pointer(update),
 	}
-	source.Shape.Circle.Radius = 6
+	source.Shape.Circle.Radius = 3.9
 	target := &Object{ObjClass: object.ClassPlayer}
 	projectileData := &MonsterArrowCollideData{CoopDamage: -1, NonCoopDamage: -2}
-	projectile := &Object{MovementSpeed: 7.25, CollideData: unsafe.Pointer(projectileData)}
+	projectile := &Object{MovementSpeed: 78.25, CollideData: unsafe.Pointer(projectileData)}
 
 	var gotRect types.Rectf
 	var gotType int
@@ -64,6 +64,7 @@ func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 		},
 		createAt: func(object, owner *Object, position types.Pointf) {
 			gotObject, gotOwner, gotPosition = object, owner, position
+			source.FacingDirection = 74
 		},
 		balanceFloat: func(name string) float64 {
 			if name != "ArrowTrapDamage" {
@@ -71,7 +72,6 @@ func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 			}
 			return 13.5
 		},
-		floatToInt: playerCollideRound4E8460,
 		arrowTrapFX: func(position types.Pointf, variant byte) {
 			gotFXPosition, gotFXVariant = position, variant
 		},
@@ -89,30 +89,26 @@ func TestSkullUpdateNative54F9A0ScansFiresAndCreatesProjectile(t *testing.T) {
 	if update.Enabled != 1 || update.TargetReady != 1 || update.ScanDelay != 29 || update.FireDelay != 29 {
 		t.Fatalf("update state = %+v", update)
 	}
-	wantRect := types.Rectf{Min: types.Ptf(-250, -150), Max: types.Ptf(450, 550)}
+	wantRect := types.Rectf{
+		Min: types.Ptf(math.Float32frombits(0xc3ccbae1), math.Float32frombits(0xc3b990a3)),
+		Max: types.Ptf(math.Float32frombits(0x4391451e), math.Float32frombits(0x43a46f5c)),
+	}
 	if gotRect != wantRect {
 		t.Fatalf("scan rect = %+v, want %+v", gotRect, wantRect)
 	}
 	if gotType != 77 || gotObject != projectile || gotOwner != source {
 		t.Fatalf("create = type:%d object:%p owner:%p", gotType, gotObject, gotOwner)
 	}
-	cosine, sine := SinCosDir(byte(source.FacingDirection))
-	wantPosition := types.Ptf(
-		float32(10*float64(cosine)+100),
-		float32(10*float64(sine)+200),
-	)
+	wantPosition := types.Ptf(math.Float32frombits(0xc25a660f), math.Float32frombits(0xc16e6ed9))
 	if gotPosition != wantPosition {
 		t.Fatalf("projectile position = %+v, want %+v", gotPosition, wantPosition)
 	}
-	wantVelocity := types.Ptf(
-		float32(float64(cosine)*7.25),
-		float32(float64(sine)*7.25),
-	)
-	if projectile.HorizontalVelocity != wantVelocity || projectile.FacingDirection != 37 || projectile.NextFacingDirection != 37 {
+	wantVelocity := types.Ptf(math.Float32frombits(0xc1981b08), math.Float32frombits(0x4297cf55))
+	if projectile.HorizontalVelocity != wantVelocity || projectile.FacingDirection != 74 || projectile.NextFacingDirection != 74 {
 		t.Fatalf("projectile velocity/directions = %+v/%d/%d", projectile.HorizontalVelocity, projectile.FacingDirection, projectile.NextFacingDirection)
 	}
-	if projectileData.CoopDamage != 14 || projectileData.NonCoopDamage != 14 {
-		t.Fatalf("projectile damage = %+v, want 14/14", projectileData)
+	if projectileData.CoopDamage != 13 || projectileData.NonCoopDamage != 13 {
+		t.Fatalf("projectile damage = %+v, want 13/13", projectileData)
 	}
 	if gotFXPosition != source.WorldPosition || gotFXVariant != 1 {
 		t.Fatalf("arrow trap FX = %+v/%d", gotFXPosition, gotFXVariant)

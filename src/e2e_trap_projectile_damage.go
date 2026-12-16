@@ -321,7 +321,7 @@ func (f *e2eTrapProjectileFixture) begin() {
 	f.raw, f.typ = 96, object.DamageFlame
 	switch f.kind {
 	case "ArrowTrap1", "ArrowTrap2":
-		f.raw, f.typ = int32(math.RoundToEven(noxServer.Balance.Float("ArrowTrapDamage"))), object.DamageImpale
+		f.raw, f.typ = server.X87TruncateSignedDWORD419A70(noxServer.Balance.Float32("ArrowTrapDamage")), object.DamageImpale
 	case "chapter8-tower":
 		f.raw, f.typ = int32(math.RoundToEven(noxServer.Balance.Float("DeathBallCollideDamage"))), object.DamageCrush
 	case "Polyp":

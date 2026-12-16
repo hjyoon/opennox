@@ -6,6 +6,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 )
 
 const skullUpdateScanRadius54F9A0 = float32(350)
@@ -27,17 +28,23 @@ type skullUpdateNativeDeps54F9A0 struct {
 	newObject    func(int) *Object
 	createAt     func(object, owner *Object, position types.Pointf)
 	balanceFloat func(string) float64
-	floatToInt   func(float32) int32
 	arrowTrapFX  func(types.Pointf, byte)
 	audioEvent   func(sound.ID, *Object)
 }
 
 func skullUpdateTargetReachable54FC50(source *Object, deps skullUpdateNativeDeps54F9A0) bool {
 	position := source.WorldPosition
-	radius := skullUpdateScanRadius54F9A0
+	x, y := float64(position.X), float64(position.Y)
+	radius := float64(skullUpdateScanRadius54F9A0)
 	rect := types.Rectf{
-		Min: types.Ptf(position.X-radius, position.Y-radius),
-		Max: types.Ptf(position.X+radius, position.Y+radius),
+		Min: types.Ptf(
+			legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(x, -radius)),
+			legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(y, -radius)),
+		),
+		Max: types.Ptf(
+			legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(x, radius)),
+			legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(y, radius)),
+		),
 	}
 	found := false
 	deps.eachInRect(rect, func(candidate *Object) bool {
@@ -58,12 +65,15 @@ func skullUpdateTargetReachable54FC50(source *Object, deps skullUpdateNativeDeps
 }
 
 func skullCreateArrowTrapProjectile54FA80(source *Object, projectileType uint32, deps skullUpdateNativeDeps54F9A0) {
-	direction := byte(source.FacingDirection)
-	cosine, sine := SinCosDir(direction)
-	distance := float64(source.Shape.Circle.Radius) + 4.0
+	direction := int32(int16(source.FacingDirection)) * 2
+	cosine := float64(directionVectorComponent_5B6658(direction))
+	sine := float64(directionVectorComponent_5B6658(direction + 1))
+	distance := legacycrt.Add53TowardZero(float64(source.Shape.Circle.Radius), 4)
+	offsetX := legacycrt.Mul53TowardZero(distance, cosine)
+	offsetY := legacycrt.Mul53TowardZero(distance, sine)
 	position := types.Ptf(
-		float32(distance*float64(cosine)+float64(source.WorldPosition.X)),
-		float32(distance*float64(sine)+float64(source.WorldPosition.Y)),
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(offsetX, float64(source.WorldPosition.X))),
+		legacycrt.Float32TowardZero(legacycrt.Add53TowardZero(offsetY, float64(source.WorldPosition.Y))),
 	)
 
 	projectile := deps.newObject(int(int32(projectileType)))
@@ -73,15 +83,20 @@ func skullCreateArrowTrapProjectile54FA80(source *Object, projectileType uint32,
 	deps.createAt(projectile, source, position)
 	projectile.FacingDirection = source.FacingDirection
 	projectile.NextFacingDirection = source.FacingDirection
-	projectile.HorizontalVelocity.X = float32(float64(cosine) * float64(projectile.MovementSpeed))
-	projectile.HorizontalVelocity.Y = float32(float64(sine) * float64(projectile.MovementSpeed))
+	// The original reads the live source direction after creating the arrow.
+	direction = int32(int16(source.FacingDirection)) * 2
+	cosine = float64(directionVectorComponent_5B6658(direction))
+	sine = float64(directionVectorComponent_5B6658(direction + 1))
+	speed := float64(projectile.MovementSpeed)
+	projectile.HorizontalVelocity.X = legacycrt.Float32TowardZero(legacycrt.Mul53TowardZero(cosine, speed))
+	projectile.HorizontalVelocity.Y = legacycrt.Float32TowardZero(legacycrt.Mul53TowardZero(sine, speed))
 
 	mercArcherArrow := uint32(int32(deps.typeByName("MercArcherArrow")))
 	arrowTrap1 := uint32(int32(deps.typeByName("ArrowTrap1")))
 	arrowTrap2 := uint32(int32(deps.typeByName("ArrowTrap2")))
 	if uint32(source.TypeInd) == arrowTrap1 || uint32(source.TypeInd) == arrowTrap2 {
 		data := (*MonsterArrowCollideData)(projectile.CollideData)
-		damage := deps.floatToInt(float32(deps.balanceFloat("ArrowTrapDamage")))
+		damage := X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(deps.balanceFloat("ArrowTrapDamage")))
 		data.CoopDamage = damage
 		data.NonCoopDamage = damage
 	}
@@ -163,7 +178,6 @@ func (s *Server) SkullUpdate54F9A0(source *Object, runtime SkullUpdateRuntime54F
 		balanceFloat: func(name string) float64 {
 			return s.Balance.Float(name)
 		},
-		floatToInt: playerCollideRound4E8460,
 		arrowTrapFX: func(position types.Pointf, variant byte) {
 			packet := skullArrowTrapFXPacket5238A0(position, variant)
 			s.QueuePointFXForVisiblePlayers_523030(position, packet[:])

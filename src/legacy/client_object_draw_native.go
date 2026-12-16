@@ -32,7 +32,7 @@ func nox_thing_maiden_draw(view *C.uint32_t, drawable *C.nox_drawable) C.int {
 
 //export nox_thing_trigger_draw
 func nox_thing_trigger_draw(view *C.nox_draw_viewport_t, drawable *C.nox_drawable) C.int {
-	return C.int(drawTriggerThing(asViewport(view), asDrawable(drawable)))
+	return C.int(drawTriggerOutline_4BB9D0(asViewport(view), asDrawable(drawable)))
 }
 
 //export nox_thing_weapon_draw

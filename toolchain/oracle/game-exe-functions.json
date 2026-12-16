@@ -35756,6 +35756,20 @@
       "purpose": "Adds the viewport screen origin and subtracts the world origin from the input world point. PE32 file offset 0x0739E0."
     },
     {
+      "name": "drawTriggerOutline_4BB9D0",
+      "address": "0x004BB9D0",
+      "size": 339,
+      "sha256": "8e9eb871993c3d74a39cd6955037b55bf228296a7dc342938e46ed3d7a0ffe95",
+      "purpose": "Complete TriggerDraw body at PE32 offset 0x0BB9D0. Uses gameplay startup FISTP at 00419A70, signed DWORD screen positions, black color and four alpha-blended edges."
+    },
+    {
+      "name": "drawPressurePlateOutline_4BBB30",
+      "address": "0x004BBB30",
+      "size": 504,
+      "sha256": "ab498ba330038e5d8ac268f6c6d8d94b10b5ee77dfda4be07487f2b5a8f32659",
+      "purpose": "Complete PressurePlateDraw body at PE32 offset 0x0BBB30. Uses the same startup FISTP position conversion and two color passes, offsetting the second by one pixel."
+    },
+    {
       "name": "drawAnimatedSprite_4BBD60",
       "address": "0x004BBD60",
       "size": 400,

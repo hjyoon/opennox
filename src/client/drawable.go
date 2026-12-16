@@ -1013,6 +1013,23 @@ func (s *Drawable) SetPos(p image.Point) {
 	s.WorldPosition = p
 }
 
+// ScreenBoxCorners projects the outline used by GAME.EXE 004BB9D0 and
+// 004BBB30. Each corner offset goes through the startup FISTP at 00419A70
+// before signed-DWORD screen arithmetic.
+func (s *Drawable) ScreenBoxCorners(viewport *noxrender.Viewport) (north, west, east, south image.Point) {
+	center := viewport.ToScreenPos(s.WorldPosition)
+	centerX, centerY := int32(center.X), int32(center.Y)
+	project := func(x, y float32) image.Point {
+		return image.Pt(
+			int(centerX+server.X87TruncateSignedDWORD419A70(x)),
+			int(centerY+server.X87TruncateSignedDWORD419A70(y)),
+		)
+	}
+	box := &s.Shape.Box
+	return project(box.NorthX, box.NorthY), project(box.WestX, box.WestY),
+		project(box.EastX, box.EastY), project(box.SouthX, box.SouthY)
+}
+
 func (s *Drawable) PreviousPosition() image.Point {
 	return image.Point{
 		X: int(s.PreviousPositionX),

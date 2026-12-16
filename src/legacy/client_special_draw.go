@@ -2,7 +2,6 @@ package legacy
 
 import (
 	"image"
-	"math"
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -21,7 +20,7 @@ func init() {
 	client.RegisterDraw("MonsterGeneratorDraw", clientSpecialDrawIDs.generator, 4, wrapDrawParse(parseConditionalAnimateDraw))
 	client.BindDrawGo(clientSpecialDrawIDs.generator, DrawMonsterGenerator4BC750)
 	client.RegisterDraw("TriggerDraw", clientSpecialDrawIDs.trigger, 0, nil)
-	client.BindDrawGo(clientSpecialDrawIDs.trigger, drawTriggerThing)
+	client.BindDrawGo(clientSpecialDrawIDs.trigger, drawTriggerOutline_4BB9D0)
 	client.BindDrawGo(clientSpecialDrawIDs.maiden, drawMaidenThing)
 	client.RegisterDraw("DrainManaDraw", clientSpecialDrawIDs.drainMana, 0, nil)
 	client.BindDrawGo(clientSpecialDrawIDs.drainMana, func(*noxrender.Viewport, *client.Drawable) int32 { return 1 })
@@ -53,14 +52,10 @@ func drawMaidenThing(viewport *noxrender.Viewport, drawable *client.Drawable) in
 	return int32(Nox_thing_monster_draw(viewport, drawable))
 }
 
-func drawTriggerThing(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
-	screenCenterX := int32(viewport.Screen.Min.X) - int32(viewport.World.Min.X) + int32(drawable.WorldPosition.X)
-	screenCenterY := int32(viewport.Screen.Min.Y) - int32(viewport.World.Min.Y) + int32(drawable.WorldPosition.Y)
-	box := &drawable.Shape.Box
-	north := image.Pt(int(triggerDrawCoordinate(screenCenterX, box.NorthX)), int(triggerDrawCoordinate(screenCenterY, box.NorthY)))
-	south := image.Pt(int(triggerDrawCoordinate(screenCenterX, box.SouthX)), int(triggerDrawCoordinate(screenCenterY, box.SouthY)))
-	west := image.Pt(int(triggerDrawCoordinate(screenCenterX, box.WestX)), int(triggerDrawCoordinate(screenCenterY, box.WestY)))
-	east := image.Pt(int(triggerDrawCoordinate(screenCenterX, box.EastX)), int(triggerDrawCoordinate(screenCenterY, box.EastY)))
+// drawTriggerOutline_4BB9D0 draws the four box edges in their original order.
+// GAME.EXE PE32 file offset 0x0BB9D0.
+func drawTriggerOutline_4BB9D0(viewport *noxrender.Viewport, drawable *client.Drawable) int32 {
+	north, west, east, south := drawable.ScreenBoxCorners(viewport)
 
 	render := GetClient().R2()
 	render.Data().SetColor2(noxcolor.RGBA5551(int(int32(clientRenderColors.black))))
@@ -77,14 +72,6 @@ func drawTriggerThing(viewport *noxrender.Viewport, drawable *client.Drawable) i
 func setMaterialRGB4340A0(data *noxrender.RenderData, ind, r, g, b int32) int32 {
 	expand := memmap.Uint32(0x973F18, 2376) != 0
 	return data.SetMaterialRGBWithExpansion(int(ind), int(r), int(g), int(b), expand)
-}
-
-func triggerDrawCoordinate(origin int32, offset float32) int32 {
-	rounded := math.RoundToEven(float64(offset))
-	if math.IsNaN(rounded) || rounded >= 1<<31 || rounded < -1<<31 {
-		return origin + math.MinInt32
-	}
-	return origin + int32(rounded)
 }
 
 func Get_nox_thing_monster_gen_draw() unsafe.Pointer {

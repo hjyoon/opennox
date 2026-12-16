@@ -119,19 +119,25 @@ func TestPressurePlateDrawState4BBB30HighAddress(t *testing.T) {
 	}
 }
 
-func TestPressurePlateFloatToInt4BBB30(t *testing.T) {
+func TestPressurePlateOutlineTruncatesOffsets4BBB30(t *testing.T) {
+	drawable := &client.Drawable{}
+	drawable.UnionPlateColors().PrimaryRGBAndSecondaryRed = 1
+	viewport := &noxrender.Viewport{}
 	tests := []struct {
 		value float32
 		want  int
 	}{
-		{1.5, 2},
+		{1.5, 1},
 		{2.5, 2},
-		{-1.5, -2},
+		{-1.5, -1},
 		{-2.5, -2},
 	}
 	for _, tc := range tests {
-		if got := pressurePlateFloatToInt4BBB30(tc.value); got != tc.want {
-			t.Fatalf("round(%v) = %d, want %d", tc.value, got, tc.want)
+		drawable.Shape.Box.NorthX, drawable.Shape.Box.NorthY = tc.value, -tc.value
+		state := pressurePlateDrawStateFor4BBB30(drawable, viewport)
+		want := image.Pt(tc.want, -tc.want)
+		if got := state.lines[0][0].from; got != want {
+			t.Fatalf("outline corner (%v, %v) = %v, want %v", tc.value, -tc.value, got, want)
 		}
 	}
 }

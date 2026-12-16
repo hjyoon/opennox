@@ -4,7 +4,6 @@ package opennox
 
 import (
 	"image"
-	"math"
 	"unsafe"
 
 	noxcolor "github.com/opennox/libs/color"
@@ -112,13 +111,6 @@ type pressurePlateDrawState4BBB30 struct {
 	lines   [2][4]indicatorLine4B9790
 }
 
-func pressurePlateFloatToInt4BBB30(value float32) int {
-	if math.IsNaN(float64(value)) || value >= 2147483648 || value < -2147483648 {
-		return math.MinInt32
-	}
-	return int(math.RoundToEven(float64(value)))
-}
-
 func pressurePlateAddPoint4BBB30(base, off image.Point) image.Point {
 	// Original ADD/LEA endpoints wrap as signed dwords, including the
 	// one-pixel second layer. Pointer widths remain native throughout.
@@ -142,12 +134,7 @@ func pressurePlateDrawStateFor4BBB30(dr *client.Drawable, vp *noxrender.Viewport
 		return state
 	}
 
-	screenCenter := vp.ToScreenPos(dr.WorldPosition)
-	box := &dr.Shape.Box
-	north := pressurePlateAddPoint4BBB30(screenCenter, image.Pt(pressurePlateFloatToInt4BBB30(box.NorthX), pressurePlateFloatToInt4BBB30(box.NorthY)))
-	south := pressurePlateAddPoint4BBB30(screenCenter, image.Pt(pressurePlateFloatToInt4BBB30(box.SouthX), pressurePlateFloatToInt4BBB30(box.SouthY)))
-	west := pressurePlateAddPoint4BBB30(screenCenter, image.Pt(pressurePlateFloatToInt4BBB30(box.WestX), pressurePlateFloatToInt4BBB30(box.WestY)))
-	east := pressurePlateAddPoint4BBB30(screenCenter, image.Pt(pressurePlateFloatToInt4BBB30(box.EastX), pressurePlateFloatToInt4BBB30(box.EastY)))
+	north, west, east, south := dr.ScreenBoxCorners(vp)
 	for layer := range state.lines {
 		off := image.Pt(layer, 0)
 		state.lines[layer] = [4]indicatorLine4B9790{

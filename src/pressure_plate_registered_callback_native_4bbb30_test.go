@@ -56,14 +56,14 @@ func loadPressurePlateOriginal4BBB30(t *testing.T) pressurePlateOriginalOracle4B
 	if err != nil {
 		t.Fatal(err)
 	}
-	if fmt.Sprintf("%x", sha256.Sum256(b)) != "6719ed3780dd3916136bc13e0d4f77f19a12f07778b6e29b106902efe0a4b05a" {
+	if fmt.Sprintf("%x", sha256.Sum256(b)) != "068d22a1fc50217f27ef055a18b67eba9aa4fd9c44c688d71d4cf869320d9a2c" {
 		t.Fatal("frozen unhooked original transcript changed")
 	}
 	var out pressurePlateOriginalOracle4BBB30
 	if err := json.Unmarshal(b, &out); err != nil {
 		t.Fatal(err)
 	}
-	if out.PE != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" || out.Control != 0x037f || len(out.Rows) != 72 || out.Entries["0x4bbb30"] != 72 || out.Entries["0x419a70"] != 504 || len(out.Faults) != 0 {
+	if out.PE != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" || out.Control != 0x0e3f || len(out.Rows) != 72 || out.Entries["0x4bbb30"] != 72 || out.Entries["0x419a70"] != 504 || len(out.Faults) != 0 {
 		t.Fatal("wrong original pressure-plate execution")
 	}
 	for _, row := range out.Rows {

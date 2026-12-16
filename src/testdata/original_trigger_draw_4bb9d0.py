@@ -31,7 +31,12 @@ ranges = {0x4bb9d0: 339, 0x419a70: 17}
 sealed = {at: bytes(cpu.mem_read(at, length)) for at, length in ranges.items()}
 assert hashlib.sha256(sealed[0x4bb9d0]).hexdigest() == "8e9eb871993c3d74a39cd6955037b55bf228296a7dc342938e46ed3d7a0ffe95"
 assert hashlib.sha256(sealed[0x419a70]).hexdigest() == "10e536e2a987ea0fe14c91f007b2d5361cd87d4f0ca4cf5385fc82e53913d186"
-cpu.reg_write(UC_X86_REG_FPCW, 0x037f)
+# Start at the CRT's double-precision setting and execute the game setup.
+cpu.reg_write(UC_X86_REG_FPCW, 0x027f)
+cpu.reg_write(UC_X86_REG_ESP, STACK)
+cpu.emu_start(0x43e2c1, 0x43e2d3, count=5000)
+startup_control_word = cpu.reg_read(UC_X86_REG_FPCW)
+assert startup_control_word == 0x0e3f and cpu.reg_read(UC_X86_REG_ESP) == STACK
 entries, services = collections.Counter(), collections.Counter()
 points, lines, events, faults = [], [], [], []
 
@@ -125,7 +130,7 @@ for shape, fields in shapes:
         assert cpu.reg_read(UC_X86_REG_EIP) == STOP and cpu.reg_read(UC_X86_REG_ESP) == STACK + 4
         assert cpu.reg_read(UC_X86_REG_EAX) == 1 and len(lines) == 4 and not points
         assert events == [["color", 0], ["alpha", 1], ["line"], ["line"], ["line"], ["line"], ["alpha", 0]]
-        assert cpu.reg_read(UC_X86_REG_FPCW) == 0x037f
+        assert cpu.reg_read(UC_X86_REG_FPCW) == startup_control_word
         assert all(bytes(cpu.mem_read(at, length)) == sealed[at] for at, length in ranges.items())
         assert get(0x85b7b4) == 0
         assert all(bytes(cpu.mem_read(at - 16, len(data))) == data for at, data in immutable.items())
@@ -134,7 +139,7 @@ assert not faults and entries == {"0x4bb9d0": 27, "0x419a70": 216}
 assert services == {"color": 27, "alpha": 54, "point": 216, "line": 108}
 print(json.dumps(dict(original_sha256=hashlib.sha256(pe).hexdigest(),
                       functions={hex(at): dict(bytes=length, sha256=hashlib.sha256(sealed[at]).hexdigest()) for at, length in ranges.items()},
-                      x87_control_word=0x037f, rows=rows,
+                      x87_control_word=startup_control_word, rows=rows,
                       unhooked_entries=dict(entries), declared_services=dict(services),
                       memory_faults=faults, executable_bytes_unchanged=True,
-                      scope="unchanged original trigger and x87 nearest-even conversion, signed-dword endpoints and color/alpha/point/line order; declared services, not original Windows raster/full world"), separators=(",", ":")))
+                      scope="original gameplay startup x87 mode, trigger endpoints and color/alpha/point/line order with rendering service stubs"), separators=(",", ":")))

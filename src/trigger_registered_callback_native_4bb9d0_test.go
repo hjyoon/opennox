@@ -54,14 +54,14 @@ func loadTriggerOriginal4BB9D0(t *testing.T) triggerOriginalOracle4BB9D0 {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if fmt.Sprintf("%x", sha256.Sum256(b)) != "1c0814c0dbf8b9515f5d19ab14639a319c07ba22398d011edbcb8f588570e3c4" {
+	if fmt.Sprintf("%x", sha256.Sum256(b)) != "a0a54ae3d9e86cfdab560c63e3c31b5be4c7f85c6410af5748de352e5e158b51" {
 		t.Fatal("frozen original trigger transcript changed")
 	}
 	var out triggerOriginalOracle4BB9D0
 	if err := json.Unmarshal(b, &out); err != nil {
 		t.Fatal(err)
 	}
-	if out.PE != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" || out.Control != 0x037f || len(out.Rows) != 27 || out.Entries["0x4bb9d0"] != 27 || out.Entries["0x419a70"] != 216 || len(out.Faults) != 0 {
+	if out.PE != "0040e2c0683b4d73a5fb976e400d5087dca680df2b195c9e27f8edbda2d4974a" || out.Control != 0x0e3f || len(out.Rows) != 27 || out.Entries["0x4bb9d0"] != 27 || out.Entries["0x419a70"] != 216 || len(out.Faults) != 0 {
 		t.Fatal("wrong original trigger execution")
 	}
 	for _, row := range out.Rows {

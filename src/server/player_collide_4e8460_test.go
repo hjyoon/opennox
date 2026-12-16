@@ -110,7 +110,7 @@ func (s *playerCollideTestState4E8460) hooks() playerCollideHooks4E8460[
 		},
 		floatToInt: func(value float32) int32 {
 			s.event("round:%08x", math.Float32bits(value))
-			return playerCollideRound4E8460(value)
+			return X87TruncateSignedDWORD419A70(value)
 		},
 		bounce: func(player, other *playerCollideTestObject4E8460) {
 			s.event("bounce:%s:%s", player.name, other.name)
@@ -198,7 +198,7 @@ func TestPlayerCollide4E8460PlayerHitMovesAndTransfersDeathEnchant(t *testing.T)
 	state := &playerCollideTestState4E8460{
 		ability: 1,
 		balances: map[string]float64{
-			"BerserkerDamage":       12.5,
+			"BerserkerDamage":       13.5,
 			"BerserkerStunDuration": 7.5,
 			"BerserkerPainRatio":    0.5,
 		},
@@ -209,8 +209,8 @@ func TestPlayerCollide4E8460PlayerHitMovesAndTransfersDeathEnchant(t *testing.T)
 	want := []string{
 		"ability:player:1", "class:other", "health:other", "health-current:other", "flags-low:other",
 		"set-state:player:13", "earthquake:player:10", "disable-ability:player:1",
-		"balance:BerserkerDamage", "round:41480000", "class:other", "bounce:player:other",
-		"parent:player", "damage:other:parent:player:12:2", "class:other", "move:player",
+		"balance:BerserkerDamage", "round:41580000", "class:other", "bounce:player:other",
+		"parent:player", "damage:other:parent:player:13:2", "class:other", "move:player",
 		"class:other", "flags:other",
 		"has-enchant:player:16", "enchant-timer:player:16", "frame-rate",
 		"enchant-power:player:16", "frame-rate", "apply:other:16:465:171", "disable-enchant:player:16",
@@ -248,7 +248,7 @@ func TestPlayerCollide4E8460NonUnitHitStunsAndClearsPain(t *testing.T) {
 		"flags-low:other", "set-state:player:13", "earthquake:player:10", "disable-ability:player:1",
 		"balance:BerserkerDamage", "round:41480000", "class:other", "bounce:player:other",
 		"parent:player", "damage:other:parent:player:12:2", "class:other",
-		"balance:BerserkerStunDuration", "round:478000c0", "apply:player:5:2:5",
+		"balance:BerserkerStunDuration", "round:478000c0", "apply:player:5:1:5",
 		"balance:BerserkerPainRatio", "health:player", "health-current:player", "round:40200000",
 		"damage-clear:player:2", "move:player", "class:other",
 	}
@@ -259,8 +259,8 @@ func TestPlayerCollide4E8460NonUnitHitStunsAndClearsPain(t *testing.T) {
 
 func TestPlayerCollide4E8460WallImpactOrderAndGridConversion(t *testing.T) {
 	player := &playerCollideTestObject4E8460{
-		name: "player", newX: 23, newY: 46,
-		health: &playerCollideTestHealth4E8460{name: "player", current: 1, maximum: 1},
+		name: "player", newX: math.Nextafter32(23, 0), newY: 80.5,
+		health: &playerCollideTestHealth4E8460{name: "player", current: 150, maximum: 150},
 		wall:   &playerCollideTestWall4E8460{name: "wall", tile: 9},
 	}
 	state := &playerCollideTestState4E8460{
@@ -268,17 +268,17 @@ func TestPlayerCollide4E8460WallImpactOrderAndGridConversion(t *testing.T) {
 		wallFlags: 5,
 		balances: map[string]float64{
 			"BerserkerStunDuration": 1.5,
-			"BerserkerPainRatio":    0,
+			"BerserkerPainRatio":    float64(math.Float32frombits(0x3e4ccccc)),
 		},
 	}
 	playerCollide4E8460(player, (*playerCollideTestObject4E8460)(nil), (*uint32)(nil), state.hooks())
 	want := []string{
 		"ability:player:1", "set-state:player:13", "earthquake:player:10", "disable-ability:player:1",
 		"collision-wall:player", "wall-tile:wall", "wall-flags:9", "audio:171:player:0:0",
-		"balance:BerserkerStunDuration", "round:3fc00000", "apply:player:5:2:5",
-		"new-y:player", "round:40000000", "new-x:player", "round:3f800000",
-		"damage-map:1:2:100:2:player", "balance:BerserkerPainRatio", "health:player",
-		"health-current:player", "round:00000000", "damage-clear:player:1", "move:player",
+		"balance:BerserkerStunDuration", "round:3fc00000", "apply:player:5:1:5",
+		"new-y:player", "round:40600000", "new-x:player", "round:3f7ffffe",
+		"damage-map:0:3:100:2:player", "balance:BerserkerPainRatio", "health:player",
+		"health-current:player", "round:41efffff", "damage-clear:player:29", "move:player",
 	}
 	if !reflect.DeepEqual(state.events, want) {
 		t.Fatalf("events =\n%q\nwant\n%q", state.events, want)

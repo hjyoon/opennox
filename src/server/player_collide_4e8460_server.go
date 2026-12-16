@@ -139,7 +139,7 @@ func (s *Server) PlayerCollide4E8460(
 		earthquake:     s.Nox_xxx_earthquakeSend_4D9110,
 		disableAbility: runtime.DisableAbility,
 		balanceFloat:   s.Balance.Float,
-		floatToInt:     playerCollideRound4E8460,
+		floatToInt:     X87TruncateSignedDWORD419A70,
 		findParent:     (*Object).FindOwnerChainPlayer,
 		damage: func(target, source, attacker *Object, damage int32, damageType object.DamageType) {
 			target.CallDamage(source, attacker, int(damage), damageType)

@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/libs/types"
 
 	"github.com/opennox/opennox/v1/common/ntype"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -105,7 +106,8 @@ func (f *e2eWarriorChargeCollision) prepare() {
 		f.health = target.HealthData.Cur
 		armor := math.Float32frombits(target.UpdateDataMonster().ArmorAbsorptionBits)
 		carry := math.Float32frombits(target.UpdateDataMonster().DamageCarryBits)
-		amount := float32((1 - float64(armor)*0.5) * float64(int32(math.RoundToEven(noxServer.Balance.Float("BerserkerDamage")))))
+		chargeDamage := server.X87TruncateSignedDWORD419A70(noxServer.Balance.Float32("BerserkerDamage"))
+		amount := float32((1 - float64(armor)*0.5) * float64(chargeDamage))
 		f.expectedDamage = uint16(max(1, int32(math.RoundToEven(float64(amount+carry)))))
 		e2eLog.Printf("CHARGE NPC FIXTURE: unit=%p update=%p callback=%p class=%#x subclass=%#x HP=%d armor=%g expected=%d pos=%v",
 			target, target.UpdateData, target.Damage, uint32(target.Class()), uint32(target.SubClass()), f.health, armor, f.expectedDamage, aim)
@@ -159,7 +161,9 @@ func (f *e2eWarriorChargeCollision) prepare() {
 	unit.HorizontalVelocity, unit.MovementForce, unit.ExternalAccel = types.Pointf{}, types.Pointf{}, types.Pointf{}
 	f.origin, f.targetOrigin, f.playerHealth = unit.WorldPosition, aim, unit.HealthData.Cur
 	if f.wall != nil {
-		f.expectedDamage = uint16(max(1, int32(math.RoundToEven(float64(float32(noxServer.Balance.Float("BerserkerPainRatio")*float64(f.playerHealth)))))))
+		balanceRatio := noxServer.Balance.Float("BerserkerPainRatio")
+		pain := legacycrt.Mul53TowardZero(balanceRatio, float64(f.playerHealth))
+		f.expectedDamage = uint16(max(1, server.X87TruncateSignedDWORD419A70(legacycrt.Float32TowardZero(pain))))
 		e2eLog.Printf("CHARGE WALL FIXTURE: wall=%p grid=%v tile=%d flags=%#x HP=%d expected=%d from=%v aim=%v", f.wall, f.wall.GridPos(), f.wall.TileIndex,
 			noxServer.Walls.DefByInd(int(f.wall.TileIndex)).Flags, f.playerHealth, f.expectedDamage, pos, aim)
 	}

@@ -1,6 +1,10 @@
 package server
 
-import "math"
+import (
+	"math"
+
+	"github.com/opennox/opennox/v1/internal/legacycrt"
+)
 
 const (
 	playerCollideBerserkAbility4E8460      = uint32(1)
@@ -20,7 +24,6 @@ const (
 	playerCollideMapDamage4E8460           = int32(100)
 	playerCollideMapDamageType4E8460       = uint32(2)
 	playerCollideMeleeDamageType4E8460     = uint32(2)
-	playerCollideGridInverseBits4E8460     = uint32(0x3d321643)
 )
 
 type playerCollideHooks4E8460[O, H, W comparable, P any] struct {
@@ -113,7 +116,7 @@ func playerCollide4E8460[O, H, W comparable, P any](
 			hooks.disableAbility(player, playerCollideBerserkAbility4E8460)
 
 			if other != zeroObject {
-				damage := hooks.floatToInt(float32(hooks.balanceFloat("BerserkerDamage")))
+				damage := hooks.floatToInt(legacycrt.Float32TowardZero(hooks.balanceFloat("BerserkerDamage")))
 				if hooks.class(other)&playerCollideMassBypassClass4E8460 == 0 {
 					hooks.bounce(player, other)
 				}
@@ -123,7 +126,7 @@ func playerCollide4E8460[O, H, W comparable, P any](
 					hooks.move(player)
 					goto transferDeathEnchant
 				}
-				duration := hooks.floatToInt(float32(hooks.balanceFloat("BerserkerStunDuration")))
+				duration := hooks.floatToInt(legacycrt.Float32TowardZero(hooks.balanceFloat("BerserkerStunDuration")))
 				hooks.applyEnchant(player, playerCollideHeldEnchant4E8460, uint32(uint16(duration)), 5)
 			} else {
 				wall := hooks.collisionWall(player)
@@ -135,18 +138,18 @@ func playerCollide4E8460[O, H, W comparable, P any](
 					}
 				}
 				hooks.audio(playerCollideBerserkerCrashSound4E8460, player, 0, 0)
-				duration := hooks.floatToInt(float32(hooks.balanceFloat("BerserkerStunDuration")))
+				duration := hooks.floatToInt(legacycrt.Float32TowardZero(hooks.balanceFloat("BerserkerStunDuration")))
 				hooks.applyEnchant(player, playerCollideHeldEnchant4E8460, uint32(uint16(duration)), 5)
 
-				gridInverse := math.Float32frombits(playerCollideGridInverseBits4E8460)
-				y := hooks.floatToInt(hooks.newPosY(player) * gridInverse)
-				x := hooks.floatToInt(hooks.newPosX(player) * gridInverse)
+				y := hooks.floatToInt(wallDamageGridProduct_583A00(hooks.newPosY(player)))
+				x := hooks.floatToInt(wallDamageGridProduct_583A00(hooks.newPosX(player)))
 				hooks.damageMap(x, y, playerCollideMapDamage4E8460, playerCollideMapDamageType4E8460, player)
 			}
 
 			ratio := hooks.balanceFloat("BerserkerPainRatio")
 			health := hooks.health(player)
-			pain := hooks.floatToInt(float32(ratio * float64(hooks.healthCurrent(health))))
+			painAmount := legacycrt.Mul53TowardZero(ratio, float64(hooks.healthCurrent(health)))
+			pain := hooks.floatToInt(legacycrt.Float32TowardZero(painAmount))
 			if pain < 1 {
 				pain = 1
 			}

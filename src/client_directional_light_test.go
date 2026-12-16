@@ -162,6 +162,61 @@ func TestDrawableLightGridUsesSignedMapFields(t *testing.T) {
 	}
 }
 
+func TestDrawableFlickerUsesOriginalRadiusAndRandomOrder_469140(t *testing.T) {
+	for offset, value := range map[uintptr]int32{
+		radialLightMaxIntensityOffset_5A9BF0:  0x1f0000,
+		radialLightDistanceScaleOffset_5A9BF4: 961,
+	} {
+		slot := memmap.PtrInt32(0x587000, offset)
+		previous := *slot
+		*slot = value
+		t.Cleanup(func() { *slot = previous })
+	}
+	ambient := noxrender.RGB{R: 3 << 16, G: 11 << 16, B: 25 << 16}
+	for _, tc := range []struct {
+		name              string
+		intensity         int32
+		wantIndex         int
+		wantFirstInnerRed int
+	}{
+		// At table index 4095, GAME.EXE adds 221 and clips the radius
+		// at 3228. Rounding the argument to nearest would reach 3229.
+		{"radius spill", 58860559, 0, 15662848},
+		{"negative with nonzero divisor", -0x40001, 0, ambient.R},
+		{"negative with zero divisor", -0x40000, 4095, ambient.R},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			rng := prand.New(4095)
+			var cl Client
+			cl.srv = &Server{Server: new(server.Server)}
+			cl.srv.Rand.Other = rng
+			cl.tiles.resetLightGrid(ambient)
+			drawable := &client.Drawable{
+				WorldPosition:         image.Pt(3229, 0),
+				ObjClass:              object.ClassLight,
+				ObjFlags:              object.FlagActive | object.FlagEnabled | object.FlagFlicker,
+				LightRadius:           20,
+				LightIntensityFixed16: uint32(tc.intensity),
+				LightDirectionMode:    client.DrawableLightRadialMode,
+			}
+			drawable.SetLightColor(255, 0, 0)
+			cl.addDrawableLight_469140(drawable)
+
+			if got := rng.Index(); got != tc.wantIndex {
+				t.Errorf("Other index = %d, want %d", got, tc.wantIndex)
+			}
+			if got := cl.tiles.lightGrid_853BC0[0][0]; got != ambient {
+				t.Errorf("outer cell = %+v, want %+v", got, ambient)
+			}
+			wantInner := ambient
+			wantInner.R = tc.wantFirstInnerRed
+			if got := cl.tiles.lightGrid_853BC0[1][0]; got != wantInner {
+				t.Errorf("first inner cell = %+v, want %+v", got, wantInner)
+			}
+		})
+	}
+}
+
 func TestLightCellClampsAfterOriginalDWORDWrap_469650(t *testing.T) {
 	var c Client
 	ambient := noxrender.RGB{R: 32 << 16, G: 48 << 16, B: 64 << 16}

@@ -799,9 +799,14 @@ func (c *Client) addDrawableLight_469140(dr *client.Drawable) {
 	// radius and 16.16 intensity as signed values.
 	intensityFixed := int32(dr.LightIntensityFixed16)
 	radius := int(int32(dr.LightRadius))
-	if dr.Flags().Has(object.FlagFlicker) && intensityFixed >= 0 {
-		intensityFixed += int32(c.srv.Rand.Other.Int(0, int(intensityFixed>>18))) << 16
-		radius = client.LightRadius(float32(intensityFixed) / 0x10000)
+	if dr.Flags().Has(object.FlagFlicker) {
+		maximumFlicker := int(intensityFixed >> 18)
+		if maximumFlicker == -1 {
+			return // A zero divisor at GAME.EXE 00416022 would fault.
+		}
+		intensityFixed += int32(c.srv.Rand.Other.Int(0, maximumFlicker)) << 16
+		// GAME.EXE 004691ED stores this radius argument in binary32 toward zero.
+		radius = client.LightRadius(legacycrt.Float32TowardZero(float64(intensityFixed) / 0x10000))
 	}
 	if intensityFixed <= int32(lightMinIntensity*0x10000) {
 		return

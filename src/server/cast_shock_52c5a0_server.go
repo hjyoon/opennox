@@ -24,7 +24,7 @@ func CastShock52C5A0(caster, context *Object, arg *SpellAcceptArg, power int32, 
 		typeIndex:      func(unit *Object) uint16 { return unit.TypeInd },
 		balance:        r.BalanceFloat,
 		balanceIndex:   r.BalanceFloatInd,
-		floatToInt:     aiPathFloatToInt419A70,
+		floatToInt:     X87TruncateSignedDWORD419A70,
 		damage: func(target, source, weapon *Object, damage, typ int32) bool {
 			return objDamage.Get(target.Damage)(target, source, weapon, damage, object.DamageType(typ))
 		},

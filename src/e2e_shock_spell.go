@@ -19,6 +19,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -34,14 +35,13 @@ func e2eShockMode(level int, mode string) bool {
 	}
 }
 
-// The original stores a binary32 spill rounded to nearest/even in a WORD.
-// Keep this expectation independent of the production conversion helper.
+// The original stores the binary32 balance as a truncated frame count.
 func e2eShockDuration(balance float64) (uint32, bool) {
-	rounded := math.RoundToEven(float64(float32(balance)))
-	if math.IsNaN(rounded) || math.IsInf(rounded, 0) || rounded < 25 || rounded > 2900 {
+	frames := legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(balance))
+	if frames < 25 || frames > 2900 {
 		return 0, false
 	}
-	return uint32(uint16(int16(rounded))), true
+	return uint32(frames), true
 }
 
 func e2eShockWhitePixel(pix *noximage.Image16, point image.Point, view image.Rectangle) bool {
@@ -153,12 +153,12 @@ func (f *e2eShockFixture) prepare() {
 			f.power = uint32(noxServer.Server.SpellPower4FE7B0(spell.SPELL_SHOCK, f.caster))
 		}
 		value := noxServer.Balance.FloatInd("ShockTrapDamage", int(f.power)-1)
-		rounded := math.RoundToEven(float64(float32(value)))
-		if rounded <= 0 || rounded >= float64(f.target.HealthData.Cur) {
-			e2eError(fmt.Errorf("Shock stock Glyph damage is not a survivable fixture: damage=%g HP=%d", rounded, f.target.HealthData.Cur))
+		damage := legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(value))
+		if damage <= 0 || damage >= int32(f.target.HealthData.Cur) {
+			e2eError(fmt.Errorf("Shock stock Glyph damage is not a survivable fixture: damage=%d HP=%d", damage, f.target.HealthData.Cur))
 			return
 		}
-		f.damage = uint16(rounded)
+		f.damage = uint16(damage)
 	}
 	noxServer.Audio.OnSound(func(id sound.ID, kind int, owner *server.Object, pos types.Pointf) {
 		if !f.active {

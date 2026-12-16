@@ -61,7 +61,7 @@ func TestE2EMutualStatusIndependentMechanics(t *testing.T) {
 		buff            server.EnchantID
 		dur             uint16
 	}{
-		{"confused", false, false, 30, 89.5, server.ENCHANT_CONFUSED, 90},
+		{"confused", false, false, 30, 89.5, server.ENCHANT_CONFUSED, 89},
 		{"stun", true, false, 30, 60.5, server.ENCHANT_HELD, 60},
 		{"stun", true, true, 1, 60.5, server.ENCHANT_SLOWED, 60},
 		{"stun", false, false, 15, 60, server.ENCHANT_HELD, 60},

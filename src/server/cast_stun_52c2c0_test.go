@@ -43,7 +43,7 @@ func TestCastStun52C2C0ExactTraceAndCachedTarget(t *testing.T) {
 				},
 				floatToInt: func(value float32) int32 {
 					trace = append(trace, fmt.Sprintf("convert:%g", value))
-					return aiPathFloatToInt419A70(value)
+					return X87TruncateSignedDWORD419A70(value)
 				},
 				classLow: func(unit uint64) uint8 {
 					trace = append(trace, fmt.Sprintf("class:%x", unit))
@@ -65,7 +65,7 @@ func TestCastStun52C2C0ExactTraceAndCachedTarget(t *testing.T) {
 			if tc.read != "" {
 				want = append(want, tc.read+":9999aaaabbbbcccc")
 			}
-			want = append(want, fmt.Sprintf("apply:9999aaaabbbbcccc/%d/-32768/-128", tc.buff), "target:dddd111122223333", "attribute:1111222233334444/dddd111122223333")
+			want = append(want, fmt.Sprintf("apply:9999aaaabbbbcccc/%d/32767/-128", tc.buff), "target:dddd111122223333", "attribute:1111222233334444/dddd111122223333")
 			if !reflect.DeepEqual(trace, want) {
 				t.Fatalf("trace = %v, want %v", trace, want)
 			}
@@ -88,8 +88,8 @@ func TestCastStun52C2C0Binary32RoundingAndFixedWidths(t *testing.T) {
 		duration  int16
 		wantPower int8
 	}{
-		{2.50000001, 0x180, 2, -128}, {3.5, 255, 4, -1}, {-2.5, -129, -2, 127},
-		{32767.5, math.MaxInt32, math.MinInt16, -1}, {65535, math.MinInt32, -1, 0},
+		{2.99999999, 0x180, 2, -128}, {3.5, 255, 3, -1}, {-2.99999999, -129, -2, 127},
+		{32767.5, math.MaxInt32, math.MaxInt16, -1}, {65535, math.MinInt32, -1, 0},
 		{math.NaN(), 1, 0, 1}, {math.Inf(1), 1, 0, 1}, {math.Inf(-1), 1, 0, 1},
 		{2147483648, 1, 0, 1}, {-2147483648, 1, 0, 1},
 	} {
@@ -97,7 +97,7 @@ func TestCastStun52C2C0Binary32RoundingAndFixedWidths(t *testing.T) {
 			applyCalls, attributeCalls := 0, 0
 			h := castStunHooks52C2C0[uint64]{
 				target: func() uint64 { return 0x1111222233334444 }, balance: func(string) float64 { return tc.value },
-				floatToInt: aiPathFloatToInt419A70, classLow: func(uint64) uint8 { return 0 },
+				floatToInt: X87TruncateSignedDWORD419A70, classLow: func(uint64) uint8 { return 0 },
 				apply: func(_ uint64, buff int32, duration int16, power int8) {
 					applyCalls++
 					if buff != 5 || duration != tc.duration || power != tc.wantPower {

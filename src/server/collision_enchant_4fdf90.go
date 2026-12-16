@@ -1,5 +1,7 @@
 package server
 
+import "github.com/opennox/opennox/v1/internal/legacycrt"
+
 const (
 	collisionEnchantInvisible4FDF90          = uint32(0)
 	collisionEnchantShock4FDF90              = uint32(22)
@@ -13,11 +15,6 @@ const (
 	collisionEnchantShockDamageType4FDF90    = uint32(9)
 	collisionEnchantShockDamageBalance4FDF90 = "ShockDamage"
 )
-
-//go:noinline
-func collisionEnchantSpillFloat32_4FDF90(value float64) float32 {
-	return float32(value)
-}
 
 type collisionEnchantHooks4FDF90[O any] struct {
 	loadSourceArg func() O
@@ -46,8 +43,8 @@ type collisionEnchantHooks4FDF90[O any] struct {
 //
 // The Shock power byte is zero-extended before subtracting one. Shock audio
 // and removal precede the indexed balance lookup, whose binary64 result is
-// explicitly spilled to binary32 before the x87-compatible integer
-// conversion. The target damage callback is always dispatched; the original
+// spilled to binary32 before truncating it in the game's startup x87 mode.
+// The target damage callback is always dispatched; the original
 // indirect call has no nil-function guard.
 //
 // Target class and flags are loaded live in the later hostile-unit and
@@ -65,7 +62,7 @@ func collisionEnchant4FDF90[O any](hooks collisionEnchantHooks4FDF90[O]) {
 		power := int32(hooks.loadShockPower(source)) - 1
 		hooks.audio(collisionEnchantShockAudio4FDF90, source, 0, 0)
 		hooks.disableEnchant(source, collisionEnchantShock4FDF90)
-		damageFloat := collisionEnchantSpillFloat32_4FDF90(
+		damageFloat := legacycrt.Float32TowardZero(
 			hooks.balanceFloatTable(collisionEnchantShockDamageBalance4FDF90, power),
 		)
 		damage := hooks.floatToInt(damageFloat)

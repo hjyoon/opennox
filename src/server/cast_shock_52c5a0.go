@@ -1,5 +1,7 @@
 package server
 
+import "github.com/opennox/opennox/v1/internal/legacycrt"
+
 const (
 	shockGlyphName52C5A0      = "Glyph"
 	shockTrapDamageKey52C5A0  = "ShockTrapDamage"
@@ -26,7 +28,7 @@ type castShockHooks52C5A0[O comparable] struct {
 // before testing the fourth argument's zero-extended type word. A matching
 // Glyph calls the live target's damage handler with the third argument twice;
 // other contexts apply SHOCK. Both balance values spill to binary32 before
-// nearest-even conversion, and both branches reload the target afterwards.
+// the startup FISTP truncation, and both branches reload the target afterwards.
 // Damage rejection does not change the canonical success result.
 func castShock52C5A0[O comparable](caster, context O, power int32, h castShockHooks52C5A0[O]) int32 {
 	var nilObject O
@@ -39,10 +41,10 @@ func castShock52C5A0[O comparable](caster, context O, power int32, h castShockHo
 		h.storeGlyphType(glyph)
 	}
 	if context != nilObject && uint32(h.typeIndex(context)) == glyph {
-		damage := h.floatToInt(float32(h.balanceIndex(shockTrapDamageKey52C5A0, power-1)))
+		damage := h.floatToInt(legacycrt.Float32TowardZero(h.balanceIndex(shockTrapDamageKey52C5A0, power-1)))
 		h.damage(h.target(), caster, caster, damage, shockElectricDamage52C5A0)
 	} else {
-		duration := h.floatToInt(float32(h.balance(shockDurationKey52C5A0)))
+		duration := h.floatToInt(legacycrt.Float32TowardZero(h.balance(shockDurationKey52C5A0)))
 		h.apply(h.target(), shockBuff52C5A0, int16(duration), int8(power))
 	}
 	return 1

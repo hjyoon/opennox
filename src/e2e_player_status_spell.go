@@ -53,8 +53,8 @@ func (sc *e2eScenario) CheckPlayerStatusSpell(kind, name string) {
 			e2eError(fmt.Errorf("status spell %s has unexpected actual player class %s", kind, class))
 			return 0
 		}
-		balance := noxServer.Balance.Float(key)
-		want := uint16(int16(lesserHealFloatToInt52DD50(float32(balance))))
+		balance := noxServer.Balance.Float32(key)
+		want := uint16(server.X87TruncateSignedDWORD419A70(balance))
 		if want <= 24 || want > 2900 {
 			e2eError(fmt.Errorf("stock status duration is outside the bounded visual scenario: key=%s balance=%g timer=%d", key, balance, want))
 			return 0

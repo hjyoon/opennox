@@ -42,8 +42,8 @@ func (w *shockTestWorld52C5A0) hooks() castShockHooks52C5A0[uint64] {
 			return w.value
 		},
 		floatToInt: func(value float32) int32 {
-			w.observe(fmt.Sprintf("round:%g", value))
-			return aiPathFloatToInt419A70(value)
+			w.observe(fmt.Sprintf("convert:%g", value))
+			return X87TruncateSignedDWORD419A70(value)
 		},
 		damage: func(unit, source, weapon uint64, damage, typ int32) bool {
 			w.observe(fmt.Sprintf("damage:%x:%x:%x:%d:%d", unit, source, weapon, damage, typ))
@@ -67,9 +67,9 @@ func TestCastShock52C5A0ExactBranchesAndTrace(t *testing.T) {
 			}
 			want := []string{"target:7fd4c759db90", "cache:0", "lookup:Glyph", "store:8123"}
 			if trap {
-				want = append(want, "type:7fd4c75743d0", "table:ShockTrapDamage:383", "round:32767.5", "target:7fd4c759db90", "damage:7fd4c759db90:7fd4c759df40:7fd4c759df40:32768:9")
+				want = append(want, "type:7fd4c75743d0", "table:ShockTrapDamage:383", "convert:32767.5", "target:7fd4c759db90", "damage:7fd4c759db90:7fd4c759df40:7fd4c759df40:32767:9")
 			} else {
-				want = append(want, "balance:ShockEnchantDuration", "round:32767.5", "target:7fd4c759db90", "apply:7fd4c759db90:22:-32768:-128")
+				want = append(want, "balance:ShockEnchantDuration", "convert:32767.5", "target:7fd4c759db90", "apply:7fd4c759db90:22:32767:-128")
 			}
 			if !reflect.DeepEqual(w.events, want) {
 				t.Fatalf("events=%q want=%q", w.events, want)
@@ -189,10 +189,10 @@ func TestCastShock52C5A0ReloadAfterCallbacksAndNoPostEffectRead(t *testing.T) {
 func TestCastShock52C5A0RoundingAndSignedBoundaries(t *testing.T) {
 	for _, tc := range []struct {
 		value   float64
-		rounded int32
+		integer int32
 	}{
-		{2.50000001, 2}, {3.5, 4}, {-2.5, -2}, {32767.5, 32768}, {65535, 65535},
-		{65535.5, 65536}, {2147483647, math.MinInt32}, {-2147483648, math.MinInt32},
+		{2.99999999, 2}, {3.5, 3}, {-2.99999999, -2}, {32767.5, 32767}, {65535, 65535},
+		{65535.5, 65535}, {2147483647, 2147483520}, {-2147483648, math.MinInt32},
 		{math.NaN(), math.MinInt32}, {math.Inf(1), math.MinInt32}, {math.Inf(-1), math.MinInt32},
 	} {
 		for _, trap := range []bool{false, true} {
@@ -200,13 +200,13 @@ func TestCastShock52C5A0RoundingAndSignedBoundaries(t *testing.T) {
 				w := &shockTestWorld52C5A0{target: shockTargetTest52C5A0, cache: 17, contextType: 17, value: tc.value}
 				h := w.hooks()
 				h.damage = func(_ uint64, _, _ uint64, value, typ int32) bool {
-					if value != tc.rounded || typ != 9 {
+					if value != tc.integer || typ != 9 {
 						t.Fatalf("damage=%d/%d", value, typ)
 					}
 					return false
 				}
 				h.apply = func(_ uint64, _ int32, value int16, power int8) {
-					if value != int16(tc.rounded) || power != -1 {
+					if value != int16(tc.integer) || power != -1 {
 						t.Fatalf("buff=%d/%d", value, power)
 					}
 				}

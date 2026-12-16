@@ -26,7 +26,7 @@ func TestCastStunNative52C2C0PlayerLinksAndMass(t *testing.T) {
 	} {
 		t.Run(fmt.Sprintf("class=%x/player=%d/mass=%g", tc.class, tc.playerClass, tc.mass), func(t *testing.T) {
 			s := &Server{}
-			s.Balance.file = &balance.File{Global: balance.Config{"stunenchantduration": balance.Float(2.50000001)}}
+			s.Balance.file = &balance.File{Global: balance.Config{"stunenchantduration": balance.Float(2.99999999)}}
 			source, target, reloaded := new(Object), new(Object), new(Object)
 			p, update := new(Player), new(PlayerUpdateData)
 			p.Info().playerClass, update.Player = tc.playerClass, p

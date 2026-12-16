@@ -20,7 +20,7 @@ func TestCastConfuse52C1E0ExactTraceAndLiveTargets(t *testing.T) {
 		},
 		floatToInt: func(value float32) int32 {
 			trace = append(trace, fmt.Sprintf("convert:%g", value))
-			return aiPathFloatToInt419A70(value)
+			return X87TruncateSignedDWORD419A70(value)
 		},
 		apply: func(unit uint64, buff int32, duration int16, power int8) {
 			trace = append(trace, fmt.Sprintf("apply:%x/%d/%d/%d", unit, buff, duration, power))
@@ -33,7 +33,7 @@ func TestCastConfuse52C1E0ExactTraceAndLiveTargets(t *testing.T) {
 	}
 	want := []string{
 		"target:5555666677778888", "balance:ConfuseEnchantDuration", "convert:32767.5",
-		"target:9999aaaabbbbcccc", "apply:9999aaaabbbbcccc/3/-32768/-128",
+		"target:9999aaaabbbbcccc", "apply:9999aaaabbbbcccc/3/32767/-128",
 		"target:dddd111122223333", "attribute:1111222233334444/dddd111122223333",
 	}
 	if !reflect.DeepEqual(trace, want) {
@@ -52,7 +52,7 @@ func TestCastConfuse52C1E0NilGateAndLiveNilReloads(t *testing.T) {
 			h := castConfuseHooks52C1E0[uint64]{
 				target:     func() uint64 { return target },
 				balance:    func(key string) float64 { balanceCalls++; target = 0; return 2.5 },
-				floatToInt: aiPathFloatToInt419A70,
+				floatToInt: X87TruncateSignedDWORD419A70,
 				apply: func(unit uint64, buff int32, duration int16, power int8) {
 					applyCalls++
 					if unit != 0 || buff != 3 || duration != 2 || power != 1 {
@@ -84,15 +84,15 @@ func TestCastConfuse52C1E0Binary32RoundingAndFixedWidthBoundaries(t *testing.T) 
 		duration  int16
 		wantPower int8
 	}{
-		{2.50000001, 0x180, 2, -128}, {3.5, 255, 4, -1}, {-2.5, -129, -2, 127},
-		{32767.5, math.MaxInt32, math.MinInt16, -1}, {65535, math.MinInt32, -1, 0},
+		{2.99999999, 0x180, 2, -128}, {3.5, 255, 3, -1}, {-2.99999999, -129, -2, 127},
+		{32767.5, math.MaxInt32, math.MaxInt16, -1}, {65535, math.MinInt32, -1, 0},
 		{math.NaN(), 1, 0, 1}, {math.Inf(1), 1, 0, 1}, {math.Inf(-1), 1, 0, 1},
 		{2147483648, 1, 0, 1}, {-2147483648, 1, 0, 1},
 	} {
 		t.Run(fmt.Sprintf("%g/%d", tc.value, tc.power), func(t *testing.T) {
 			h := castConfuseHooks52C1E0[uint64]{
 				target:  func() uint64 { return 0x1111222233334444 },
-				balance: func(string) float64 { return tc.value }, floatToInt: aiPathFloatToInt419A70,
+				balance: func(string) float64 { return tc.value }, floatToInt: X87TruncateSignedDWORD419A70,
 				apply: func(_ uint64, _ int32, duration int16, power int8) {
 					if duration != tc.duration || power != tc.wantPower {
 						t.Fatalf("duration/power = %d/%d, want %d/%d", duration, power, tc.duration, tc.wantPower)

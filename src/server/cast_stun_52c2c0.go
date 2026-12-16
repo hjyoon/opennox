@@ -1,5 +1,7 @@
 package server
 
+import "github.com/opennox/opennox/v1/internal/legacycrt"
+
 const stunDurationKey52C2C0 = "StunEnchantDuration"
 
 type castStunHooks52C2C0[O comparable] struct {
@@ -18,13 +20,13 @@ type castStunHooks52C2C0[O comparable] struct {
 // select HELD. Only non-player monsters read Mass (PE32 Object+120);
 // strictly greater than 15 selects SLOWED; unordered comparisons select HELD.
 // The target is cached for these reads and application, then reloaded for
-// attribution. Duration spills to binary32 before 00419A70 rounds it.
+// attribution. Duration spills to binary32 before 00419A70 truncates it.
 func castStun52C2C0[O comparable](caster O, power int32, h castStunHooks52C2C0[O]) int32 {
 	var nilObject O
 	if h.target() == nilObject {
 		return 0
 	}
-	duration := h.floatToInt(float32(h.balance(stunDurationKey52C2C0)))
+	duration := h.floatToInt(legacycrt.Float32TowardZero(h.balance(stunDurationKey52C2C0)))
 	target := h.target()
 	class := h.classLow(target)
 	buff := int32(5)

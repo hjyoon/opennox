@@ -7,7 +7,10 @@ import (
 	"testing"
 	"unsafe"
 
+	"github.com/opennox/libs/balance"
 	"github.com/opennox/libs/object"
+
+	"github.com/opennox/opennox/v1/common/sound"
 )
 
 func TestCollisionEnchantNative4FDF90PreservesPointersFieldsAndLiveDamageSlot(t *testing.T) {
@@ -60,10 +63,10 @@ func TestCollisionEnchantNative4FDF90PreservesPointersFieldsAndLiveDamageSlot(t 
 				t.Fatalf("balance args = %q/%d, want %q/-1", key, index, collisionEnchantShockDamageBalance4FDF90)
 			}
 			events = append(events, "balance")
-			return 16_777_217
+			return 16_777_219
 		},
 		floatToInt: func(value float32) int32 {
-			if got := math.Float32bits(value); got != math.Float32bits(16_777_216) {
+			if got := math.Float32bits(value); got != math.Float32bits(16_777_218) {
 				t.Fatalf("damage float bits = %08x, want binary32 spill", got)
 			}
 			events = append(events, "float-to-int")
@@ -118,6 +121,33 @@ func TestCollisionEnchantNative4FDF90PreservesPointersFieldsAndLiveDamageSlot(t 
 	runtime.KeepAlive(liveDamage)
 }
 
+func TestCollisionEnchant4FDF90TruncatesContactDamage(t *testing.T) {
+	s := new(Server)
+	s.Balance.file = &balance.File{Global: balance.Config{"shockdamage": balance.Array{8.99999999}}}
+	s.Types.fast.enemyPlantType_833E54 = 11
+	s.Types.fast.enemyPolypType_833E58 = 12
+	source := &Object{ObjClass: object.ClassPlayer, Buffs: uint32(1) << ENCHANT_SHOCK}
+	source.BuffsPower[ENCHANT_SHOCK] = 1
+	target := &Object{ObjClass: object.ClassMonster, TypeInd: 12, UpdateData: unsafe.Pointer(new(MonsterUpdateData))}
+	target.Damage = unsafe.Pointer(new(byte))
+	var damageCalls int
+	objDamage.Register(target.Damage, func(gotTarget, gotSource, weapon *Object, damage int32, kind object.DamageType) bool {
+		damageCalls++
+		if gotTarget != target || gotSource != source || weapon != source || damage != 8 || kind != object.DamageElectric {
+			t.Fatalf("contact damage: target=%p source=%p weapon=%p amount=%d type=%v", gotTarget, gotSource, weapon, damage, kind)
+		}
+		return true
+	})
+	s.CollisionEnchant4FDF90(source, target, CollisionEnchantRuntime4FDF90{
+		DisableEnchant: func(unit *Object, enchant EnchantID) {
+			unit.Buffs &^= uint32(1) << enchant
+		},
+	})
+	if damageCalls != 1 || source.HasEnchant(ENCHANT_SHOCK) || len(s.Audio.delayedObj) != 1 || s.Audio.delayedObj[0].ID != sound.ID(collisionEnchantShockAudio4FDF90) {
+		t.Fatalf("contact effects: damage calls=%d buffs=%x audio=%v", damageCalls, source.Buffs, s.Audio.delayedObj)
+	}
+}
+
 func TestCollisionEnchantNative4FDF90DamageDispatchHasNoNilGuard(t *testing.T) {
 	source := &Object{Buffs: uint32(1) << ENCHANT_SHOCK}
 	target := &Object{ObjClass: object.ClassMonster}
@@ -132,7 +162,7 @@ func TestCollisionEnchantNative4FDF90DamageDispatchHasNoNilGuard(t *testing.T) {
 		audio:             func(int32, *Object, int32, uint32) {},
 		disableEnchant:    func(*Object, EnchantID) {},
 		balanceFloatTable: func(string, int32) float64 { return 1 },
-		floatToInt:        playerCollideRound4E8460,
+		floatToInt:        X87TruncateSignedDWORD419A70,
 		callDamage:        collisionEnchantCallDamage4FDF90,
 		unitsOnSameTeam:   func(*Object, *Object) bool { t.Fatal("continued after nil damage fault"); return false },
 	})

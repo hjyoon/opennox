@@ -113,7 +113,7 @@ func (s *Server) CollisionEnchant4FDF90(
 		balanceFloatTable: func(key string, index int32) float64 {
 			return s.Balance.FloatInd(key, int(index))
 		},
-		floatToInt:      playerCollideRound4E8460,
+		floatToInt:      X87TruncateSignedDWORD419A70,
 		callDamage:      collisionEnchantCallDamage4FDF90,
 		unitsOnSameTeam: UnitsHaveSameTeam4EC520,
 	})

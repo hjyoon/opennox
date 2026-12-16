@@ -20,6 +20,7 @@ import (
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/common/unit/ai"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/server"
 )
@@ -49,17 +50,17 @@ func e2eMutualStatusMode(mode string) (kind string, id spell.ID, fromNPC, ok boo
 
 // Expected mechanics are independent of the live caster's result: Stun on a
 // Warrior or a monster heavier than 15 slows; other units are held. Confuse
-// and Stun spill/round their balance durations; Slow truncates instead.
+// and Stun store their balance durations as binary32 before truncating to frames.
 func e2eMutualStatusExpected(kind string, isPlayer, warrior bool, mass float32, balance float64, tickRate int) (server.EnchantID, uint16) {
 	switch kind {
 	case "confused":
-		return server.ENCHANT_CONFUSED, uint16(int16(int32(math.RoundToEven(float64(float32(balance))))))
+		return server.ENCHANT_CONFUSED, uint16(legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(balance)))
 	case "stun":
 		buff := server.ENCHANT_HELD
 		if isPlayer && warrior || !isPlayer && mass > 15 {
 			buff = server.ENCHANT_SLOWED
 		}
-		return buff, uint16(int16(int32(math.RoundToEven(float64(float32(balance))))))
+		return buff, uint16(legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(balance)))
 	case "slow":
 		return server.ENCHANT_SLOWED, uint16(int(balance))
 	case "freeze":

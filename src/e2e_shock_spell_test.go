@@ -30,7 +30,7 @@ func TestE2EShockDuration(t *testing.T) {
 		value float64
 		want  uint32
 		ok    bool
-	}{{24, 0, false}, {25, 25, true}, {25.5, 26, true}, {26.5, 26, true},
+	}{{24, 0, false}, {25, 25, true}, {25.5, 25, true}, {26.5, 26, true},
 		{26.500000001, 26, true}, {2900, 2900, true}, {2901, 0, false},
 		{65536 + 300, 0, false}, {math.NaN(), 0, false}, {math.Inf(1), 0, false}} {
 		if got, ok := e2eShockDuration(tc.value); got != tc.want || ok != tc.ok {

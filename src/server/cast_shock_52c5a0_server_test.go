@@ -13,7 +13,7 @@ import (
 func TestCastShockNative52C5A0BalanceAndLiveDamageRegistry(t *testing.T) {
 	s := new(Server)
 	s.Balance.file = &balance.File{Global: balance.Config{
-		"shocktrapdamage": balance.Array{1, 2.50000001, 3},
+		"shocktrapdamage": balance.Array{1, 2.99999999, 3},
 	}}
 	cache := uint32(0)
 	owner, caster, context := new(Object), new(Object), new(Object)
@@ -85,7 +85,7 @@ func TestCastShockNative52C5A0BuffWidthsAndWholeDwordCache(t *testing.T) {
 		},
 		BuffApply: func(unit *Object, buff int32, duration int16, power int8) {
 			calls++
-			if unit != live || buff != 22 || duration != math.MinInt16 || power != -128 {
+			if unit != live || buff != 22 || duration != math.MaxInt16 || power != -128 {
 				t.Fatalf("buff=%p/%d/%d/%d", unit, buff, duration, power)
 			}
 			arg.Obj = nil

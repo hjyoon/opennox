@@ -12,7 +12,7 @@ func (s *Server) CastStun52C2C0(caster *Object, arg *SpellAcceptArg, power int32
 	return castStun52C2C0(caster, power, castStunHooks52C2C0[*Object]{
 		target:      func() *Object { return arg.Obj },
 		balance:     s.Balance.Float,
-		floatToInt:  aiPathFloatToInt419A70,
+		floatToInt:  X87TruncateSignedDWORD419A70,
 		classLow:    func(unit *Object) uint8 { return uint8(unit.ObjClass) },
 		playerClass: func(unit *Object) uint8 { return (*PlayerUpdateData)(unit.UpdateData).Player.Info().playerClass },
 		mass:        func(unit *Object) float32 { return unit.Mass },

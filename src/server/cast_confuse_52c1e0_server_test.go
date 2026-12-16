@@ -11,7 +11,7 @@ import (
 
 func TestCastConfuseNative52C1E0BalanceSpillAndLiveObjectPointers(t *testing.T) {
 	s := &Server{}
-	s.Balance.file = &balance.File{Global: balance.Config{"confuseenchantduration": balance.Float(2.50000001)}}
+	s.Balance.file = &balance.File{Global: balance.Config{"confuseenchantduration": balance.Float(2.99999999)}}
 	source, target, reloaded := new(Object), new(Object), new(Object)
 	arg := &SpellAcceptArg{Obj: target, Pos: types.Pointf{X: -4.5, Y: 10.25}}
 	if unsafe.Sizeof(uintptr(0)) > 4 {

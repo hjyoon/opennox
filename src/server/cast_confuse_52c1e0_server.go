@@ -11,7 +11,7 @@ func (s *Server) CastConfuse52C1E0(caster *Object, arg *SpellAcceptArg, power in
 	return castConfuse52C1E0(caster, power, castConfuseHooks52C1E0[*Object]{
 		target:      func() *Object { return arg.Obj },
 		balance:     s.Balance.Float,
-		floatToInt:  aiPathFloatToInt419A70,
+		floatToInt:  X87TruncateSignedDWORD419A70,
 		apply:       r.BuffApply,
 		attribution: r.Attribution,
 	})

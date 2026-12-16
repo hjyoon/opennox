@@ -45,31 +45,39 @@ func TestMonsterBuildWaypointPath547F70PreservesFrontierOrder(t *testing.T) {
 }
 
 func TestMonsterBuildWaypointPath547F70CapsOriginalOverflow(t *testing.T) {
-	const nodes = 18
-	waypoints := make([]Waypoint, nodes)
-	for i := range waypoints {
-		waypoints[i].Flags = 1
-		waypoints[i].LinkFlags = 0x80
-		if i != 0 {
-			connectMoveWaypoints50D2A0(&waypoints[i-1], &waypoints[i])
-		}
-	}
-	guard := moveWaypoint50D2A0(types.Ptf(-1, -1))
-	bounded := struct {
-		out   [16]*Waypoint
-		guard *Waypoint
-	}{guard: guard}
-	count, status := buildWaypointRoute_547F70(&waypoints[0], &waypoints[nodes-1], bounded.out[:], 0x80)
-	if count != len(bounded.out) || status != monsterWaypointPathTooLong547F70 {
-		t.Fatalf("long path result = %d/%d, want %d/too-long", count, status, len(bounded.out))
-	}
-	if bounded.guard != guard {
-		t.Fatalf("output overflow changed guard to %p", bounded.guard)
-	}
-	for i := range bounded.out {
-		if bounded.out[i] != &waypoints[i] {
-			t.Fatalf("path[%d] = %p, want %p", i, bounded.out[i], &waypoints[i])
-		}
+	for _, tc := range []struct {
+		name       string
+		nodes      int
+		firstPoint int
+	}{
+		{"output capacity", 18, 0},
+		{"full history", 256, 0},
+		{"truncated history", 257, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			waypoints := make([]Waypoint, tc.nodes)
+			for i := range waypoints {
+				waypoints[i].Flags = 1
+				waypoints[i].LinkFlags = 0x80
+				if i != 0 {
+					connectMoveWaypoints50D2A0(&waypoints[i-1], &waypoints[i])
+				}
+			}
+			guard := moveWaypoint50D2A0(types.Ptf(-1, -1))
+			bounded := [17]*Waypoint{16: guard}
+			count, status := buildWaypointRoute_547F70(&waypoints[0], &waypoints[tc.nodes-1], bounded[:16:16], 0x80)
+			if count != 16 || status != monsterWaypointPathTooLong547F70 {
+				t.Fatalf("long path result = %d/%d, want 16/too-long", count, status)
+			}
+			if bounded[16] != guard {
+				t.Fatalf("output overflow changed guard to %p", bounded[16])
+			}
+			for i, waypoint := range bounded[:16] {
+				if want := &waypoints[tc.firstPoint+i]; waypoint != want {
+					t.Fatalf("path[%d] = %p, want %p", i, waypoint, want)
+				}
+			}
+		})
 	}
 }
 
@@ -143,7 +151,7 @@ func TestMonsterAdvanceWaypointPath50D2E0(t *testing.T) {
 	second := moveWaypoint50D2A0(types.Ptf(40, 50))
 	update.Waypoints[0], update.Waypoints[1] = first, second
 	update.WaypointCount = 2
-	update.DetailedPathCount = 0
+	coarse, spare := types.Ptf(44, 55), types.Ptf(80, 80)
 	setCalls, moveCalls := 0, 0
 	hooks := monsterMovementHooks50D5A0{
 		setDetailedPath: func(got *Object, pos *types.Pointf) {
@@ -151,19 +159,27 @@ func TestMonsterAdvanceWaypointPath50D2E0(t *testing.T) {
 			if got != unit || pos != &second.WorldPosition {
 				t.Fatalf("detailed target = %p/%p, want %p/%p", got, pos, unit, &second.WorldPosition)
 			}
-			update.DetailedPathCount = 1
-			update.DetailedPathStatus = 0
+			update.DetailedPathCount = 31
+			update.DetailedPathPoints[30] = coarse
+			update.DetailedPathPoints[31] = spare
+			update.SetDetailedPathResult(DetailedPathComplete)
 		},
 		followDetailedPath: func(got *Object) bool {
 			moveCalls++
-			return false
+			return followMonsterDetailedPath_50D3B0(got, func(_ types.Pointf, to types.Pointf, _ MapTraceFlags) bool {
+				if to == spare || to == coarse {
+					t.Fatalf("path follower traced %v instead of the exact waypoint", to)
+				}
+				return to == second.WorldPosition
+			})
 		},
 	}
 	if advanceMonsterWaypointRoute_50D2E0(unit, hooks) {
 		t.Fatal("unfinished route reported completion")
 	}
-	if update.WaypointIndex != 1 || setCalls != 1 || moveCalls != 1 || update.DetailedPathPoints[1] != second.WorldPosition {
-		t.Fatalf("advance state = index:%d set:%d move:%d append:%v", update.WaypointIndex, setCalls, moveCalls, update.DetailedPathPoints[1])
+	if update.WaypointIndex != 1 || setCalls != 1 || moveCalls != 1 || update.DetailedPathIndex != 30 ||
+		update.DetailedPathPoints[30] != second.WorldPosition || update.DetailedPathPoints[31] != spare {
+		t.Fatalf("advance state = index:%d set:%d move:%d selected:%d last:%v spare:%v", update.WaypointIndex, setCalls, moveCalls, update.DetailedPathIndex, update.DetailedPathPoints[30], update.DetailedPathPoints[31])
 	}
 
 	unit.WorldPosition = second.WorldPosition

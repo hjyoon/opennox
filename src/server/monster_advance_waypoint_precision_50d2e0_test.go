@@ -86,7 +86,7 @@ func TestMonsterAdvanceWaypoint50D2E0NativeOriginalPrecision(t *testing.T) {
 						}
 						wantUpdate.DetailedPathCount = 1
 						if outcome.status == 0 {
-							wantUpdate.DetailedPathPoints[1] = wantPoint.WorldPosition
+							wantUpdate.DetailedPathPoints[0] = wantPoint.WorldPosition
 						}
 						wantComplete = outcome.move && outcome.status == 2
 					}

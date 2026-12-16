@@ -52,15 +52,9 @@ func monsterSetMovePathAssertRefresh50D5A0(t *testing.T, unit *Object, update *M
 	beforeUnit := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(unit), unsafe.Sizeof(*unit))
 	wantUpdate := *update
 	wantWaypoint := monsterMoveSelectionBytes50D3B0(unsafe.Pointer(waypoint), unsafe.Sizeof(*waypoint))
-	if !direct {
-		if wantRefresh {
-			wantUpdate.WaypointCount, wantUpdate.WaypointIndex = 0, 0
-			wantUpdate.WaypointTargetXBits, wantUpdate.WaypointTargetYBits = math.Float32bits(target.X), math.Float32bits(target.Y)
-		} else {
-			// The unchanged 0050D2E0 appends its detailed-path target when
-			// the low status byte is zero, even if its hook leaves count zero.
-			wantUpdate.DetailedPathPoints[0] = waypoint.WorldPosition
-		}
+	if !direct && wantRefresh {
+		wantUpdate.WaypointCount, wantUpdate.WaypointIndex = 0, 0
+		wantUpdate.WaypointTargetXBits, wantUpdate.WaypointTargetYBits = math.Float32bits(target.X), math.Float32bits(target.Y)
 	}
 	traces, finds, detailed, moves, statusCalls := 0, 0, 0, 0, 0
 	complete := moveMonsterTowardTarget_50D5A0(unit, target, monsterMovementHooks50D5A0{

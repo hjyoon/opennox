@@ -5,6 +5,7 @@ import (
 	"github.com/opennox/libs/spell"
 
 	noxflags "github.com/opennox/opennox/v1/common/flags"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/server"
 )
 
@@ -31,10 +32,14 @@ func castBuffSpell(spellID spell.ID, enc server.EnchantID, lvl int, targ *server
 	}
 	dur := opts.Dur
 	if opts.DurOpt != "" {
-		dur = int(s.Balance.Float(opts.DurOpt))
+		dur = int(legacycrt.TruncateSignedDWORD(s.Balance.Float32(opts.DurOpt)))
 	}
 	if opts.DurOptMulQuest != "" && noxflags.HasGame(noxflags.GameModeQuest) {
-		dur = int(float64(dur) * s.Balance.Float(opts.DurOptMulQuest))
+		// GAME.EXE 0052C572 multiplies the truncated base by a binary32
+		// coefficient. The product is stored as binary32 before FISTP.
+		multiplier := float64(s.Balance.Float32(opts.DurOptMulQuest))
+		product := legacycrt.Mul53TowardZero(float64(dur), multiplier)
+		dur = int(legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(product)))
 	}
 	if opts.DurInSec {
 		dur *= int(s.TickRate())

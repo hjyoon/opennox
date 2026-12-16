@@ -62,7 +62,7 @@ func e2eMutualStatusExpected(kind string, isPlayer, warrior bool, mass float32, 
 		}
 		return buff, uint16(legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(balance)))
 	case "slow":
-		return server.ENCHANT_SLOWED, uint16(int(balance))
+		return server.ENCHANT_SLOWED, uint16(legacycrt.TruncateSignedDWORD(legacycrt.Float32TowardZero(balance)))
 	case "freeze":
 		return server.ENCHANT_FREEZE, uint16(4 * tickRate)
 	case "blind":

@@ -573,3 +573,9 @@
 
 - 기능 리비전 `d745d932b`를 Go 1.27.5, `CGO_ENABLED=0`으로 macOS arm64·Linux arm64·Windows amd64에서 사용할 클라이언트로 빌드하고 소스 리비전과 빌드 메타데이터를 확인했다. macOS 단축 테스트 44개 패키지가 통과했다. 같은 원본 `GAME.EXE`의 코드 범위 5,216개와 데이터 범위 1,232개가 매니페스트와 일치했다.
 - macOS에서 BluDeath·Inferno·Fortress·Oasis의 선제공격을 각 16건, BluDeath의 연속 공격을 44건 확인했다. Fireball 피해 11건, Lock 주문 1–5레벨의 만료, Quest 5단계 네크로맨서의 실제 공격과 플레이어 피해가 통과했다. 함정 투사체 피해는 macOS와 이 Mac의 Docker Desktop에서 실행한 Linux arm64에서 각각 21건 통과했다. [선제공격](../scripts/e2e/host-game-ai-first-attack.yaml) · [연속 공격](../scripts/e2e/host-game-ai-sustained-attack.yaml) · [Fireball](../scripts/e2e/host-game-fireball-unit-damage.yaml) · [Lock](../scripts/e2e/host-game-lock-spell.yaml) · [Quest](../scripts/e2e/host-quest-minion-combat.yaml) · [함정 투사체](../scripts/e2e/host-game-trap-projectile-damage.yaml)
+
+### 2026-12-17 벽 광선과 투사체 충돌 검증
+
+- 기능 리비전 `13593839c`의 기본 클라이언트를 Go 1.27.5, `CGO_ENABLED=0`으로 macOS arm64·Linux arm64·Windows amd64용으로 빌드했다. 세 실행 파일의 빌드 메타데이터와 소스 리비전이 일치했고 macOS 단축 테스트 44개 패키지가 통과했다. 원본 `GAME.EXE`의 코드 범위 5,216개와 데이터 범위 1,232개를 검증했다.
+- 여러 벽이 있는 지도에서 원본과 Go에 별도 광선 4,800건을 적용했다. 양쪽에서 같은 2,671건을 차단했고 첫 교차점과 벽 칸이 일치했다. 단일 벽과 투사체의 원본 대조는 G155–G157에 기록했다.
+- macOS에서 Fireball 피해 11건, Lock 1–5레벨 만료, 방향이 다른 비밀 벽 두 곳의 개방·왕복 통과·효과음 이벤트를 확인했다. Fortress 함정 투사체 피해 21건은 macOS와 이 Mac의 Docker Desktop에서 실행한 Linux arm64에서 각각 통과했다. [Fireball](../scripts/e2e/host-game-fireball-unit-damage.yaml) · [Lock](../scripts/e2e/host-game-lock-spell.yaml) · [비밀 벽](../scripts/e2e/host-warrior-secret-wall-touch.yaml) · [함정 투사체](../scripts/e2e/host-game-trap-projectile-damage.yaml)

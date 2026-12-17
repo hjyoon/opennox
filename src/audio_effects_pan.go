@@ -7,16 +7,9 @@ import (
 	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
-// nativeAudioSamplePan preserves GAME.EXE 00452FA0's signed, truncated
-// -50..50 to 0..16384 conversion followed by 0043F060's 0..127 sample scale.
-// A centered UI effect retains the previous native sample pan of 63.
-func nativeAudioSamplePan(pan int) int {
-	if pan < -50 {
-		pan = -50
-	} else if pan > 50 {
-		pan = 50
-	}
-	return (127 * (pan*8192/50 + 8192)) >> 14
+// GAME.EXE 0043F060 converts the current event pan to the sample's 0..127 scale.
+func nativeAudioSamplePan(pan uint32) int {
+	return int(127 * pan >> 14)
 }
 
 // The caller receives the voice that accepted the buffer. GAME.EXE 00452580
@@ -45,7 +38,7 @@ func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativ
 
 func (s *nativeAudioEffectsState) submitAudioSampleLocked(voice ail.Sample, id sound.ID, def *nativeSoundDef, entry *nativeAudioBankEntry, requestedVolume, pan, priority, pitch int) bool {
 	s.resetAudioVoiceLocked(voice, priority, false)
-	return s.submitPreparedAudioSampleLocked(voice, id, entry, nativeAudioEventGain_452F10(requestedVolume, def.volume), pan, pitch)
+	return s.submitPreparedAudioSampleLocked(voice, id, entry, nativeAudioEventGain_452F10(requestedVolume, def.volume), sound.EventPan_452FA0(pan), pitch)
 }
 
 func (s *nativeAudioEffectsState) resetAudioVoiceLocked(voice ail.Sample, priority int, reserved bool) {
@@ -58,10 +51,11 @@ func (s *nativeAudioEffectsState) resetAudioVoiceLocked(voice ail.Sample, priori
 	s.voiceMix[voice] = nativeAudioVoiceMix{
 		priority: int32(priority), reserved: reserved,
 		mixedGain: VolumeMax << 16, // Sample.Init restores unity gain.
+		samplePan: 63,              // Sample.Init centers the voice.
 	}
 }
 
-func (s *nativeAudioEffectsState) submitPreparedAudioSampleLocked(voice ail.Sample, id sound.ID, entry *nativeAudioBankEntry, gain uint32, pan, pitch int) bool {
+func (s *nativeAudioEffectsState) submitPreparedAudioSampleLocked(voice ail.Sample, id sound.ID, entry *nativeAudioBankEntry, gain, pan uint32, pitch int) bool {
 	format := int32(ail.SampleFormatMonoADPCM)
 	if entry.formatFlags&sound.BankFormatStereo != 0 {
 		format = ail.SampleFormatStereoADPCM
@@ -82,12 +76,24 @@ func (s *nativeAudioEffectsState) submitPreparedAudioSampleLocked(voice ail.Samp
 	return true
 }
 
-func (s *nativeAudioEffectsState) applyAudioEventMixLocked(voice ail.Sample, gain uint32, pan int) {
+func (s *nativeAudioEffectsState) applyAudioEventMixLocked(voice ail.Sample, gain, pan uint32) {
 	fx := (*timer.TimerGroup)(legacy.EffectsVolumeTimers_5A601C())
 	fx.Update()
-	voice.SetPan(nativeAudioSamplePan(pan))
+	s.setAudioVoicePanLocked(voice, pan)
 	voice.SetUserData(gain)
 	s.setAudioVoiceGainLocked(voice, gain, fx.Timers[0].Current>>16)
+}
+
+func (s *nativeAudioEffectsState) setAudioVoicePanLocked(voice ail.Sample, pan uint32) {
+	samplePan := nativeAudioSamplePan(pan)
+	if mix, ok := s.voiceMix[voice]; ok {
+		if mix.samplePan == samplePan {
+			return
+		}
+		mix.samplePan = samplePan
+		s.voiceMix[voice] = mix
+	}
+	voice.SetPan(samplePan)
 }
 
 func nativeAudioEventGain_452F10(requestedVolume int, definitionVolume uint32) uint32 {

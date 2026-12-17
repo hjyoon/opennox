@@ -10,7 +10,6 @@ import (
 
 type nativeAudioSequence struct {
 	def              nativeSoundDef
-	pan              int
 	priority, pitch  int
 	resumeAfter      uint64
 	shuffle          []string
@@ -154,6 +153,7 @@ func (s *nativeAudioEffectsState) serviceAudioEventsLocked() {
 	}
 	now := timer.PlatformTicks()
 	for _, event := range s.events {
+		event.updateAmbientMix()
 		if event.phase == audioEventPlaying && !s.refillPlayingAudioEventLocked(event, now) {
 			s.finishAudioEventLocked(event, event.voices[0].Status() == 4)
 		}
@@ -179,7 +179,12 @@ func (s *nativeAudioEffectsState) serviceAudioEventsLocked() {
 				s.finishAudioEventLocked(event, true)
 			}
 		case audioEventPlaying:
-			s.setAudioVoiceGainLocked(event.voices[0], event.volume, fx.Timers[0].Current>>16)
+			voice := event.voices[0]
+			if event.ambientMix != nil {
+				voice.SetUserData(event.volume)
+				s.setAudioVoicePanLocked(voice, event.pan)
+			}
+			s.setAudioVoiceGainLocked(voice, event.volume, fx.Timers[0].Current>>16)
 		}
 	}
 	s.pruneAudioEventsLocked()
@@ -234,7 +239,7 @@ func (s *nativeAudioEffectsState) submitAudioSequenceSampleLocked(event *nativeA
 	if seq.format != nil {
 		s.resetAudioVoiceLocked(voice, seq.priority, true)
 	}
-	if !s.submitPreparedAudioSampleLocked(voice, event.id, entry, event.volume, seq.pan, seq.pitch) {
+	if !s.submitPreparedAudioSampleLocked(voice, event.id, entry, event.volume, event.pan, seq.pitch) {
 		return false
 	}
 	seq.format = entry

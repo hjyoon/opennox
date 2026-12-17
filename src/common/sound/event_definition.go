@@ -22,6 +22,11 @@ func EventRanksBefore_451BE0(level, otherLevel, definitionVolume, flags uint32, 
 	return otherAwaitingVoice != (flags&EventPreferNewAtSimilarVolume != 0)
 }
 
+// EventPan_452FA0 converts the signed pan to the event timer's 0..16384 scale.
+func EventPan_452FA0(pan int) uint32 {
+	return uint32(min(50, max(-50, pan))*8192/50 + 8192)
+}
+
 // Hearing flags occupy PE32 server descriptor offset +0x04.
 const (
 	HearingFromFriendlySources   = 0x10 // GAME.EXE 0050CF7D accepts a friendly source.

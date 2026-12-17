@@ -54,6 +54,9 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	legacy.InitBlobData()
+	previousTicks, ticks := timer.PlatformTicks, uint64(1000)
+	timer.PlatformTicks = func() uint64 { return ticks }
+	defer func() { timer.PlatformTicks = previousTicks }()
 	handles.InitHigh()
 	defer handles.Release()
 	srv := NewServer(nil, nil, strman.New())
@@ -63,7 +66,7 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	oldClient, oldGet, oldWidth := noxClient, legacy.GetClient, nox_win_width
 	noxClient, legacy.GetClient, nox_win_width = c, func() legacy.Client { return c }, 640
 	defer func() { noxClient, legacy.GetClient, nox_win_width = oldClient, oldGet, oldWidth }()
-	*c.Viewport() = noxrender.Viewport{Screen: image.Rect(0, 0, 640, 480), World: image.Rect(0, 0, 640, 480), Size: image.Pt(640, 480)}
+	*c.Viewport() = noxrender.Viewport{Screen: image.Rect(0, 0, 640, 480), World: image.Rect(320, 0, 960, 480), Size: image.Pt(640, 480)}
 	driver := ail.WaveOutOpen()
 	if driver == 0 {
 		t.Fatal("real OpenAL device unavailable")
@@ -125,16 +128,30 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	al := openal.Source(*voice.GetSource())
 	initial := driver.PlaybackStats().SampleBuffersQueued
 	initialGain := al.Getf(openal.AlGain)
-	source.WorldPosition = image.Pt(160, 200)
+	source.WorldPosition = image.Pt(480, 200)
 	legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
+	nativeAudioFX.serviceAudioEvents()
 	if voice.Status() != 4 || driver.PlaybackStats().SampleBuffersQueued != initial {
 		t.Fatal("moving an emitter restarted its buffer")
 	}
-	if gain := al.Getf(openal.AlGain); gain <= 0 || gain >= initialGain {
-		t.Fatal("moving emitter did not update distance gain")
+	if x, _, _ := al.Get3f(openal.AlPosition); al.Getf(openal.AlGain) != initialGain || x != 0 {
+		t.Fatalf("moving an emitter jumped from gain %g and center pan to gain %g and x=%g", initialGain, al.Getf(openal.AlGain), x)
+	}
+	ticks += 34
+	nativeAudioFX.serviceAudioEvents()
+	// GAME.EXE's level and pan timers reach 15579 and 8749 after 34ms.
+	if got, want := al.Getf(openal.AlGain), float32(120)/127; got != want {
+		t.Fatalf("moving emitter gain after 34ms = %g, want %g", got, want)
+	}
+	if x, _, _ := al.Get3f(openal.AlPosition); x != float32(67-63)/64 {
+		t.Fatalf("moving emitter pan after 34ms: x=%g, want sample pan 67", x)
+	}
+	if voice.Status() != 4 || driver.PlaybackStats().SampleBuffersQueued != initial {
+		t.Fatal("position interpolation restarted the playing buffer")
 	}
 	until = time.Now().Add(550 * time.Millisecond)
 	for time.Now().Before(until) {
+		ticks += 2
 		legacy.UpdateDrawableAudioLoop_45A9B0(source, listener)
 		nativeAudioFX.serviceAudioEvents()
 		ail.Serve()
@@ -172,6 +189,8 @@ func TestNativeAmbientPublicCPlayback45A9B0(t *testing.T) {
 	secondGain := secondEvent.volume
 	second.WorldPosition = image.Pt(500, 200)
 	c.updateAmbientLoopDrawables_45AB40()
+	ticks += 100
+	nativeAudioFX.serviceAudioEvents()
 	if nativeAudioFX.ambient[source] != firstEvent || nativeAudioFX.ambient[second] != secondEvent ||
 		secondVoice.Status() != 4 || secondEvent.volume == 0 || secondEvent.volume >= secondGain {
 		t.Fatal("updating nearby emitters did not attenuate the moved emitter in place")

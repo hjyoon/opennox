@@ -24,9 +24,11 @@ type nativeAudioEffectEvent struct {
 	id           sound.ID
 	bank         *nativeAudioBank
 	volume       uint32
+	pan          uint32 // High word of the event's pan timer, 0..16384.
 	voices       []ail.Sample
 	sequence     *nativeAudioSequence
 	ambientOwner *client.Drawable
+	ambientMix   *nativeAmbientMix
 	phase        nativeAudioEventPhase
 	nextRanked   *nativeAudioEffectEvent
 }

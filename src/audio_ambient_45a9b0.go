@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/opennox/v1/client/noxrender"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
+	"github.com/opennox/opennox/v1/legacy/timer"
 )
 
 func init() {
@@ -24,6 +25,35 @@ func init() {
 		}
 		vp := noxClient.Viewport()
 		nativeAudioFX.updateDrawableLoop(source, listener, vp.Screen.Min.X, vp.World.Min.X, nox_win_width)
+	}
+}
+
+type nativeAmbientMix struct {
+	gain, pan timer.Timer
+}
+
+func (event *nativeAudioEffectEvent) setAmbientMixTargets(gain, pan uint32) {
+	if event.ambientMix == nil {
+		// GAME.EXE 0045AAF6 sets the initial gain immediately. The pan
+		// written at 0045AB01 becomes current at the next frame update.
+		event.ambientMix = &nativeAmbientMix{}
+		event.ambientMix.gain.Init(int32(gain))
+		event.ambientMix.pan.Init(VolumeMax / 2)
+		event.ambientMix.pan.SetRaw(pan)
+		event.pan = VolumeMax / 2
+		return
+	}
+	// GAME.EXE 00452F50 and 00452FE0 interpolate toward a moved source.
+	event.ambientMix.pan.SetInterp(pan)
+	event.ambientMix.gain.SetInterp(gain)
+}
+
+func (event *nativeAudioEffectEvent) updateAmbientMix() {
+	if mix := event.ambientMix; mix != nil {
+		mix.gain.Update()
+		mix.pan.Update()
+		event.volume = mix.gain.Current >> 16
+		event.pan = mix.pan.Current >> 16
 	}
 }
 
@@ -129,16 +159,13 @@ func (s *nativeAudioEffectsState) updateDrawableLoopLocked(source, listener *cli
 				s.ambient = make(map[*client.Drawable]*nativeAudioEffectEvent)
 			}
 			event.ambientOwner = source
+			event.setAmbientMixTargets(event.volume, event.pan)
 			s.ambient[source] = event
 		}
 		return
 	}
 
-	event.sequence.pan = int(pan)
-	event.volume = nativeAudioEventGain_452F10(int(volume), def.volume)
-	if len(event.voices) != 0 {
-		s.applyAudioEventMixLocked(event.voices[0], event.volume, event.sequence.pan)
-	}
+	event.setAmbientMixTargets(nativeAudioEventGain_452F10(int(volume), def.volume), sound.EventPan_452FA0(int(pan)))
 }
 
 func (s *nativeAudioEffectsState) stopAmbientOwnerLocked(source *client.Drawable) {

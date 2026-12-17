@@ -176,6 +176,7 @@ type nativeAudioEffectsState struct {
 type nativeAudioVoiceMix struct {
 	priority  int32
 	mixedGain uint32 // Current 16.16 gain, corresponding to the PE32 voice at +0xB4.
+	samplePan int
 	reserved  bool
 }
 

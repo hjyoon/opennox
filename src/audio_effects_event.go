@@ -43,7 +43,8 @@ func (s *nativeAudioEffectsState) allocateAudioEventLocked(id sound.ID, def *nat
 	}
 	event := &nativeAudioEffectEvent{
 		id: id, bank: s.bank, volume: nativeAudioEventGain_452F10(requestedVolume, def.volume),
-		sequence: &nativeAudioSequence{def: *def, pan: pan, priority: int(def.voicePriorityClass) + priorityBonus},
+		pan:      sound.EventPan_452FA0(pan),
+		sequence: &nativeAudioSequence{def: *def, priority: int(def.voicePriorityClass) + priorityBonus},
 	}
 	s.appendAudioEventLocked(event)
 	return event
@@ -64,7 +65,7 @@ func (s *nativeAudioEffectsState) prepareAudioEventVoiceLocked(event *nativeAudi
 		event.phase = audioEventWaiting
 		seq.resumeAfter = now + delay
 	}
-	s.applyAudioEventMixLocked(voice, event.volume, seq.pan)
+	s.applyAudioEventMixLocked(voice, event.volume, event.pan)
 	return true
 }
 

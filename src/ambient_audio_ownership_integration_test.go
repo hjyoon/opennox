@@ -49,6 +49,9 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	legacy.InitBlobData()
+	previousTicks, ticks := timer.PlatformTicks, uint64(1000)
+	timer.PlatformTicks = func() uint64 { return ticks }
+	defer func() { timer.PlatformTicks = previousTicks }()
 	handles.InitHigh()
 	defer handles.Release()
 	driver := ail.WaveOutOpen()
@@ -139,9 +142,17 @@ func TestNativeAmbientVoiceOwnership45A9B0(t *testing.T) {
 	}
 	nativeAudioFX.stopPlayback()
 	nativeAudioFX.defs[sound.SoundLoopAmbBrook2].maxConcurrentEvents = 1
-	a.WorldPosition = image.Pt(400, 0)
+	a.WorldPosition = image.Pt(0, 0)
+	b.WorldPosition = image.Pt(150, 0)
 	update(a)
 	old := nativeAudioFX.ambient[a]
+	a.WorldPosition = image.Pt(400, 0)
+	update(a)
+	update(b)
+	if nativeAudioFX.ambient[a] != old || nativeAudioFX.ambient[b] != nil {
+		t.Fatal("ambient rank used the moved emitter's target gain before interpolation")
+	}
+	ticks += 500
 	update(b)
 	current := nativeAudioFX.ambient[b]
 	if current == nil || current == old || len(current.voices) != 1 {

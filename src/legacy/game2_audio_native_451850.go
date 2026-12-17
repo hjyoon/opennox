@@ -562,12 +562,7 @@ func game2AudioVolume452F10(e *game2AudioEvent, volume int32) uint32 {
 	return (uint32(163) * uint32(volume) * (d.volume().Current >> 16)) >> 14
 }
 func game2AudioPan452FA0(pan int32) int32 {
-	if pan < -50 {
-		pan = -50
-	} else if pan > 50 {
-		pan = 50
-	}
-	return pan*8192/50 + 8192
+	return int32(sound.EventPan_452FA0(int(pan)))
 }
 func game2AudioVolume452EE0(e *game2AudioEvent, v int32) int32 {
 	e.Group.Timers[0].SetRaw(game2AudioVolume452F10(e, v))

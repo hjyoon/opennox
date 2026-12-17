@@ -7728,6 +7728,13 @@
       "purpose": "Visit the cells intersecting the search square and consider visible drawables only. Compare signed DWORD squared distances against both the radius and an initial limit of 999999999, keeping the first result on ties. PE32 file offset 0x09ABF0."
     },
     {
+      "name": "showQuestGameOverResults_49B4B0",
+      "address": "0x0049B4B0",
+      "size": 502,
+      "sha256": "7b2d72341c7cace17e485bcbe51a9e44b7243037e3bbe713a879dc031dfe7f60",
+      "purpose": "Show and populate the live Quest result window, then store and return the same game frame."
+    },
+    {
       "name": "sub_49B6E0",
       "address": "0x0049B6E0",
       "size": 190,

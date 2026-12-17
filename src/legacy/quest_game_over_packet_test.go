@@ -65,13 +65,21 @@ func TestQuestGameOverWindowPacket(t *testing.T) {
 	binary.LittleEndian.PutUint16(packet[6:8], 1)
 	binary.LittleEndian.PutUint16(packet[8:10], 999)
 	wantPacket := packet
-	for _, route := range []string{"legacy ABI", "Go client"} {
+	for _, route := range []string{"legacy ABI", "Go client", "window replaced during callbacks"} {
 		t.Run(route, func(t *testing.T) {
 			root := cli.GUI.NewWindowRaw(nil, gui.StatusHidden, 19, 29, 421, 251, nil)
-			*questGameOverTimerRootSlot49B6E0() = root
+			rootSlot := questGameOverTimerRootSlot49B6E0()
+			*rootSlot = root
+			positionRoot, laterTextRoot := root, root
+			shownFrame := uint32(43211)
+			if route == "window replaced during callbacks" {
+				positionRoot = cli.GUI.NewWindowRaw(nil, 0, 71, 83, 421, 251, nil)
+				laterTextRoot = cli.GUI.NewWindowRaw(nil, 0, 91, 93, 421, 251, nil)
+				shownFrame = 0xFFFFFFFF
+			}
 			start := g2ServerWord(1303456)
 			*start = 7
-			frame := uint32(43210)
+			frame := shownFrame - 1
 			gameFrameHook = func() uint32 {
 				frame++
 				return frame
@@ -82,10 +90,17 @@ func TestQuestGameOverWindowPacket(t *testing.T) {
 			}
 			var got []row
 			want := []row{{10710, "발생기 65535"}, {10705, "현재"}, {10706, "기록"}, {10707, "비밀 32768"}, {10708, "처치 1"}, {10711, "계속 %"}}
-			for _, count := range want {
-				window := cli.GUI.NewWindowRaw(root, 0, 0, 0, 10, 10, func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
+			for i, count := range want {
+				parent := laterTextRoot
+				if i == 0 {
+					parent = positionRoot
+				}
+				window := cli.GUI.NewWindowRaw(parent, 0, 0, 0, 10, 10, func(_ *gui.Window, event gui.WindowEvent) gui.WindowEventResp {
 					if text, ok := event.(*gui.StaticTextSetText); ok {
 						got = append(got, row{count.id, text.Str})
+						if i == 0 {
+							*rootSlot = laterTextRoot
+						}
 					}
 					return gui.RawEventResp(0)
 				})
@@ -100,20 +115,29 @@ func TestQuestGameOverWindowPacket(t *testing.T) {
 				if root.GetFlags().IsHidden() || !root.GetFlags().IsEnabled() || root.GlobalPos() != image.Pt(19, 29) {
 					t.Fatal("window must be shown and enabled before the sound, with positioning still pending")
 				}
+				*rootSlot = positionRoot
 			}
-			var used int
-			if route == "legacy ABI" {
+			used := len(packet)
+			switch route {
+			case "legacy ABI":
 				used = int(cfixture.Game2PacketBridgeFixture(0, int32(op), unsafe.Pointer(&packet[0]), int32(len(packet)), true))
-			} else {
+			case "Go client":
 				used = Nox_xxx_netOnPacketRecvCli_48EA70_switch(0, op, packet[:])
+			case "window replaced during callbacks":
+				if got := uint32(showQuestGameOverResults_49B4B0(&packet[0])); got != shownFrame {
+					t.Fatalf("returned frame = %#x, want %#x", got, shownFrame)
+				}
 			}
 			if used != len(packet) || !bytes.Equal(packet[:], wantPacket[:]) {
 				t.Fatalf("consumed %d bytes with payload %x", used, packet)
 			}
-			if pos := root.GlobalPos(); pos != image.Pt(302, 259) {
+			if pos := positionRoot.GlobalPos(); pos != image.Pt(302, 259) {
 				t.Fatalf("centered position %v", pos)
 			}
-			if !reflect.DeepEqual(got, want) || !reflect.DeepEqual(audio, [][2]int{{1007, 100}}) || *start != 43212 || frame != 43212 {
+			if positionRoot != root && root.GlobalPos() != image.Pt(19, 29) {
+				t.Fatalf("entry window was repositioned to %v", root.GlobalPos())
+			}
+			if !reflect.DeepEqual(got, want) || !reflect.DeepEqual(audio, [][2]int{{1007, 100}}) || *start != shownFrame || frame != shownFrame {
 				t.Fatalf("rows=%v, audio=%v, timer start=%d, frame=%d", got, audio, *start, frame)
 			}
 		})

@@ -85,12 +85,11 @@ func hideQuestGameOverWindow_49B6B0() {
 }
 
 func showQuestGameOverResults_49B4B0(resultPacket *byte) int32 {
-	window := questGameOverWindow_712930
-	window.Show()
-	window.SetEnabled(true)
+	questGameOverWindow_712930.Show()
+	questGameOverWindow_712930.SetEnabled(true)
 	Nox_xxx_clientPlaySoundSpecial_452D80(1007, 100)
-	size, display := window.Size(), clientDisplayStorageNative
-	window.SetPos(image.Pt(int(display.width/2-int32(size.X)/2), int(display.height/2-int32(size.Y)/2)))
+	size, display := questGameOverWindow_712930.Size(), clientDisplayStorageNative
+	questGameOverWindow_712930.SetPos(image.Pt(int(display.width/2-int32(size.X)/2), int(display.height/2-int32(size.Y)/2)))
 	packet := unsafe.Slice(resultPacket, 8)
 	counts := [...]struct {
 		stringKey  string
@@ -119,9 +118,10 @@ func showQuestGameOverResults_49B4B0(resultPacket *byte) int32 {
 		{10708, questGameOverKillsTextOffset_712530},
 		{10711, questGameOverTotalScoreTextOffset_712830},
 	} {
-		ownedServerWindowText(legacyWindowChildByID(window, int32(text.childID)), 16385, memmap.PtrOff(0x5D4594, text.textOffset), 0)
+		child := legacyWindowChildByID(questGameOverWindow_712930, int32(text.childID))
+		ownedServerWindowText(child, 16385, memmap.PtrOff(0x5D4594, text.textOffset), 0)
 	}
-	result := int32(gameFrame())
-	*memmap.PtrUint32(0x5D4594, questGameOverShownFrameOffset_712934) = gameFrame()
-	return result
+	shownFrame := gameFrame()
+	*memmap.PtrUint32(0x5D4594, questGameOverShownFrameOffset_712934) = shownFrame
+	return int32(shownFrame)
 }

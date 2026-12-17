@@ -2,12 +2,13 @@ package opennox
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/opennox/libs/noxnet/netmsg"
 	"github.com/opennox/libs/object"
 	"github.com/opennox/libs/strman"
-	"github.com/opennox/libs/things"
 
+	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/client/noxrender"
 	noxflags "github.com/opennox/opennox/v1/common/flags"
 	"github.com/opennox/opennox/v1/common/sound"
@@ -119,6 +120,7 @@ func (a *serverAbilities) abilityIDByName_424D80(name string) server.Ability {
 	if len(a.byName) == 0 {
 		panic("not initialized yet")
 	}
+	name, _, _ = strings.Cut(name, "\x00")
 	return a.byName[name]
 }
 
@@ -176,7 +178,8 @@ func (a *serverAbilities) reportAbilityReset_4D80C0(unit *server.Object, ability
 	}
 }
 
-func (a *serverAbilities) readAbilityDefinitions(file *binfile.MemFile) error {
+// GAME.EXE 00415750 reads the ABIL count and stops at the first failed record.
+func (a *serverAbilities) readAbilityDefinitions_415750(file *binfile.MemFile) error {
 	definitionCount := int(file.ReadI32())
 	if definitionCount <= 0 {
 		return nil
@@ -189,20 +192,7 @@ func (a *serverAbilities) readAbilityDefinitions(file *binfile.MemFile) error {
 	return nil
 }
 
-func readAbilityImageReference(file *binfile.MemFile) (*things.ImageRef, error) {
-	imageIndex := file.ReadI32()
-	ref := &things.ImageRef{BagIndex: int(imageIndex)}
-	if imageIndex == -1 {
-		ref.ExternalType = int(file.ReadU8())
-		var err error
-		ref.ExternalName, err = file.ReadString8()
-		if err != nil {
-			return nil, fmt.Errorf("cannot read image ref: %w", err)
-		}
-	}
-	return ref, nil
-}
-
+// GAME.EXE 00424F00 loads the archive fields and preserves the timers at +0x1C and +0x20.
 func (a *serverAbilities) readAbilityDefinition_424F00(file *binfile.MemFile) error {
 	name, err := file.ReadString8()
 	if err != nil {
@@ -213,54 +203,36 @@ func (a *serverAbilities) readAbilityDefinition_424F00(file *binfile.MemFile) er
 		return fmt.Errorf("unsupported ability: %q", name)
 	}
 	def := &a.defs[ability]
-	*def = AbilityDef{}
 	def.flags = int(file.ReadI8())
-	ref, err := readAbilityImageReference(file)
-	if err != nil {
-		return fmt.Errorf("cannot read ability: %w", err)
-	}
-	if noxflags.HasGame(noxflags.GameClient) {
-		def.normalIcon = noxClient.r.Bag.ThingsImageRef(ref)
-	}
-	ref, err = readAbilityImageReference(file)
-	if err != nil {
-		return fmt.Errorf("cannot read ability: %w", err)
-	}
-	if noxflags.HasGame(noxflags.GameClient) {
-		def.highlightedIcon = noxClient.r.Bag.ThingsImageRef(ref)
-	}
-	ref, err = readAbilityImageReference(file)
-	if err != nil {
-		return fmt.Errorf("cannot read ability: %w", err)
-	}
-	if noxflags.HasGame(noxflags.GameClient) {
-		def.alternateIcon = noxClient.r.Bag.ThingsImageRef(ref)
+	for _, icon := range [...]**noxrender.Image{&def.normalIcon, &def.highlightedIcon, &def.alternateIcon} {
+		imageIndex, imageType, imageName, err := client.ReadDrawImageReference_44BCAC(file)
+		if err != nil {
+			return fmt.Errorf("cannot read ability icon: %w", err)
+		}
+		*icon = nil
+		if noxflags.HasGame(noxflags.GameClient) {
+			*icon = noxClient.r.Bag.ImageRef(imageIndex, imageType, imageName)
+		}
 	}
 	nameID, err := file.ReadString8()
 	if err != nil {
 		return fmt.Errorf("cannot read ability name: %w", err)
 	}
+	nameID, _, _ = strings.Cut(nameID, "\x00")
 	def.nameID = strman.ID(nameID)
 	descriptionID, err := file.ReadString16()
 	if err != nil {
-		return fmt.Errorf("cannot read ability name: %w", err)
+		return fmt.Errorf("cannot read ability description: %w", err)
 	}
+	descriptionID, _, _ = strings.Cut(descriptionID, "\x00")
 	def.descID = strman.ID(descriptionID)
-	soundName, err := file.ReadString8()
-	if err != nil {
-		return fmt.Errorf("cannot read ability sound: %w", err)
+	for _, cue := range [...]*sound.ID{&def.invokeSound, &def.activationSound, &def.deactivationSound} {
+		soundName, err := file.ReadString8()
+		if err != nil {
+			return fmt.Errorf("cannot read ability sound: %w", err)
+		}
+		*cue = sound.ByLegacyName_40AF50(soundName)
 	}
-	def.invokeSound = sound.ByName(soundName)
-	soundName, err = file.ReadString8()
-	if err != nil {
-		return fmt.Errorf("cannot read ability sound: %w", err)
-	}
-	def.activationSound = sound.ByName(soundName)
-	soundName, err = file.ReadString8()
-	if err != nil {
-		return fmt.Errorf("cannot read ability sound: %w", err)
-	}
-	def.deactivationSound = sound.ByName(soundName)
 	def.enabled = 1
 	def.loaded = 1
 	return nil

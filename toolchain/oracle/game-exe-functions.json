@@ -1393,6 +1393,20 @@
       "purpose": "the exact decoded direct rel32 call at 00424CCE targeting unit buff membership testing at 004FF350"
     },
     {
+      "name": "abilityIDByName_424D80",
+      "address": "0x00424D80",
+      "size": 97,
+      "sha256": "4c1522d53e5ddfc4dc28e88b2b1d89d20fb1e3f5a6c2b8f1f9c85087d7cd4b3d",
+      "purpose": "Compares the case-sensitive NUL-terminated ability names at 00598068. PE32 file offset 0x024D80."
+    },
+    {
+      "name": "readAbilityDefinition_424F00",
+      "address": "0x00424F00",
+      "size": 806,
+      "sha256": "d13c83571185f5b0711fb2b97333a34104306a5e088b68f0af616ebfc5a5ca53",
+      "purpose": "Loads flags, three icons, localization keys and sound IDs and sets enabled and loaded without writing the two timer fields. PE32 file offset 0x024F00."
+    },
+    {
       "name": "init_intrusive_list_head_425760",
       "address": "0x00425760",
       "size": 13,
@@ -34872,6 +34886,13 @@
       "size": 78,
       "sha256": "01d3d94c119399230819f498a84a570b011d233812f455bcb228aaef0c6ab9c7",
       "purpose": "Reads the signed IMAG count, allocates the image resource table and dispatches each archive entry. Stops at the first failed entry. PE32 file offset 0x015700."
+    },
+    {
+      "name": "readAbilityDefinitions_415750",
+      "address": "0x00415750",
+      "size": 65,
+      "sha256": "1dd8e5b0f9ee656b5e71d9be387c864dc2e5ad7114645d05bb75a2be37389e62",
+      "purpose": "Reads the signed ABIL count and calls the definition reader in archive order. PE32 file offset 0x015750."
     },
     {
       "name": "original_source_less_electric_precision_415BD0_43",

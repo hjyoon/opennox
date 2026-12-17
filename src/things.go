@@ -135,7 +135,7 @@ func loadGameDataSections_4154F8(thg *binfile.MemFile, buf []byte) error {
 				return fmt.Errorf("failed to load edges")
 			}
 		case 0x4142494C: // ABIL
-			if err := s.abilities.readAbilityDefinitions(thg); err != nil {
+			if err := s.abilities.readAbilityDefinitions_415750(thg); err != nil {
 				return err
 			}
 		case 0x494D4147: // IMAG

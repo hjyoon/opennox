@@ -57,7 +57,7 @@ func soundSetParserSound424170(name unsafe.Pointer) uint32 {
 	if o := soundSetParserObserved424170; o != nil && o.Sound != nil {
 		return o.Sound(name)
 	}
-	return uint32(sound.ByName(alloc.GoString((*byte)(name))))
+	return uint32(sound.ByLegacyName_40AF50(alloc.GoString((*byte)(name))))
 }
 
 func soundSetParserAllocate424170() unsafe.Pointer {

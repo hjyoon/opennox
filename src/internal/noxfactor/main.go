@@ -340,7 +340,7 @@ var callGoRename = map[string]string{
 	"nox_client_getServerPort_43B320":         "clientGetServerPort",
 	"nox_client_getMousePos_4309F0":           "getMousePos",
 	"sub_43F140":                              "noxAudioServeT",
-	"nox_xxx_utilFindSound_40AF50":            "sound.ByName",
+	"nox_xxx_utilFindSound_40AF50":            "sound.ByLegacyName_40AF50",
 	"nox_platform_get_ticks":                  "platformTicks",
 	"nox_float2int":                           "int",
 }

@@ -492,7 +492,7 @@ func TestSoundSetParserNativeDefaultServices(t *testing.T) {
 				v := soundSetParserOwnersNew(t, 24)
 				v.reset(t, cases[1470]) // sealed stock field table
 				defer soundSetParserReleaseFiles(t)()
-				text := "Voice LISTEN_SOUND ConfuseCast END Voice MOVE_SOUND UnknownSoundName END\n"
+				text := "Voice LISTEN_SOUND cOnFuSeCaSt END Voice MOVE_SOUND LocK END\n"
 				wantNames := []string{"Voice", "Voice"}
 				if bad {
 					text = "Partial LISTEN_SOUND ConfuseCast UnknownField ConfuseCast\n"

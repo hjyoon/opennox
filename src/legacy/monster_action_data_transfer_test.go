@@ -102,6 +102,41 @@ func TestMonsterActionDataLegacyVersionAlignment(t *testing.T) {
 	}
 }
 
+func TestMonsterActionDataHeardSoundName_40AF50(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		id   uint32
+	}{
+		{"LoCK\x00suffix", 233},
+		{"LocK", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "motion.bin")
+			wire := append([]byte{byte(len(tc.name))}, tc.name...)
+			// Version 3 stores 39 bytes of motion state after the counted sound name.
+			wire = append(wire, make([]byte, 39)...)
+			if err := os.WriteFile(path, append(wire, 0x5a), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			cf, err := cryptfile.OpenFile(path, cryptfile.ReadOnly, -1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer cf.Close()
+			update := server.MonsterUpdateData{HeardSoundID: 17}
+			if err := monsterXferActionMotionState529CE0(cf, &update, 3, 0); err != nil {
+				t.Fatal(err)
+			}
+			if update.HeardSoundID != tc.id {
+				t.Fatalf("heard sound = %d, want %d", update.HeardSoundID, tc.id)
+			}
+			if got, err := cf.ReadU8(); err != nil || got != 0x5a {
+				t.Fatalf("next field = %02x, %v; want 5a", got, err)
+			}
+		})
+	}
+}
+
 func TestMonsterActionDataV4WriteBoundaries(t *testing.T) {
 	obj, update := newMonsterActionDataTestObject(t)
 	obj.Server().SetFrame(321)

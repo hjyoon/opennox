@@ -196,7 +196,7 @@ func monsterXferActionMotionState529CE0(cf *cryptfile.CryptFile, ud *server.Mons
 		return fmt.Errorf("sound: %w", err)
 	}
 	if cf.ReadOnly() {
-		ud.HeardSoundID = uint32(sound.ByName(soundName))
+		ud.HeardSoundID = uint32(sound.ByLegacyName_40AF50(soundName))
 	}
 	if err := monsterRWActionFloatPair529CE0(cf, &ud.HeardSoundX, &ud.HeardSoundY); err != nil {
 		return fmt.Errorf("field99: %w", err)

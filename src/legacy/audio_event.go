@@ -29,7 +29,7 @@ func nox_xxx_audCreate_501A30(soundID int32, position *C.float2, kind int32, rec
 
 //export nox_xxx_utilFindSound_40AF50
 func nox_xxx_utilFindSound_40AF50(name *C.char) int32 {
-	return int32(int(sound.ByName(GoString(name))))
+	return int32(sound.ByLegacyName_40AF50(GoString(name)))
 }
 
 //export nox_xxx_getSndName_40AF80

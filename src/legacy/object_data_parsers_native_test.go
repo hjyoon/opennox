@@ -13,6 +13,24 @@ import (
 	"github.com/opennox/opennox/v1/server"
 )
 
+func TestLegacySoundNameLookup_40AF50(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		id   int32
+	}{
+		{"LoCK\x00suffix", 233},
+		{"LocK", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			name := CString(tc.name)
+			defer StrFree(name)
+			if got := nox_xxx_utilFindSound_40AF50(name); got != tc.id {
+				t.Fatalf("sound = %d, want %d", got, tc.id)
+			}
+		})
+	}
+}
+
 func TestObjectDataWandParsersKeepPartialStores5361B0(t *testing.T) {
 	oldFPS := gameFPSHook
 	gameFPSHook = func() uint32 { return 60 }

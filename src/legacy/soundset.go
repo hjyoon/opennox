@@ -55,7 +55,7 @@ func parseSoundSetBin(path string) error {
 			if !ok {
 				break
 			}
-			if !setSoundSetField(data, field, uint32(sound.ByName(soundName))) {
+			if !setSoundSetField(data, field, uint32(sound.ByLegacyName_40AF50(soundName))) {
 				return fmt.Errorf("unknown sound-set field %q", field)
 			}
 		}

@@ -13,6 +13,7 @@ import (
 	"github.com/opennox/opennox/v1/client/gui"
 	"github.com/opennox/opennox/v1/client/input"
 	"github.com/opennox/opennox/v1/client/seat/headless"
+	"github.com/opennox/opennox/v1/common/memmap"
 )
 
 func TestControlBindingPriority_42D375(t *testing.T) {
@@ -71,6 +72,51 @@ func TestControlBindingPriority_42D375(t *testing.T) {
 				if binding.lastActiveFrame != wantFrame {
 					t.Errorf("binding %d last active frame %d, want %d", i, binding.lastActiveFrame, wantFrame)
 				}
+			}
+		})
+	}
+}
+
+func TestControlBindingDevices_42D220(t *testing.T) {
+	const joystick = keybind.KeyMaskJoystick | 33
+	for _, tc := range []struct {
+		name            string
+		keys            []keybind.Key
+		events          []keybind.Event
+		left            input.MouseStateCode
+		wheel           int
+		mode            byte
+		joystickMask    uint32
+		joystickBlocked bool
+		wantMatch       bool
+	}{
+		{name: "joystick bit uses low five bits of its native key", keys: []keybind.Key{joystick}, joystickMask: 1 << 1, wantMatch: true},
+		{name: "joystick blocked flag rejects pressed button", keys: []keybind.Key{joystick}, joystickMask: 1 << 1, joystickBlocked: true},
+		{name: "mode two bypasses the mouse state check", keys: []keybind.Key{keybind.KeyLeftMouse, keybind.KeyMouseWheelDown}, mode: 2, wantMatch: true},
+		{name: "mode two still checks joystick state", keys: []keybind.Key{keybind.KeyLeftMouse, joystick}, mode: 2},
+		{name: "action uses a new press", keys: []keybind.Key{keybind.KeyLeftMouse}, events: []keybind.Event{keybind.EventAction}, left: input.NOX_MOUSE_LEFT_DOWN, wantMatch: true},
+		{name: "held mouse does not repeat Action", keys: []keybind.Key{keybind.KeyLeftMouse}, events: []keybind.Event{keybind.EventAction}, left: input.NOX_MOUSE_LEFT_PRESSED},
+		{name: "mouse binding with no events uses event zero", keys: []keybind.Key{keybind.KeyLeftMouse}, left: input.NOX_MOUSE_LEFT_PRESSED, wantMatch: true},
+		{name: "wheel binding requires the selected direction", keys: []keybind.Key{keybind.KeyMouseWheelDown}, events: []keybind.Event{keybind.EventJump}, wheel: -1, wantMatch: true},
+		{name: "unassigned keys stay inert", events: []keybind.Event{keybind.EventJump}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h, screen := bindingInputFixture42D220(t)
+			if tc.wheel != 0 {
+				screen.QueueInput(&seat.MouseWheelEvent{Wheel: tc.wheel})
+			}
+			h.Tick()
+			h.SetMouseState(seat.MouseButtonLeft, tc.left)
+			mask := memmap.PtrUint32(0x5D4594, joystickButtonMaskOffset_68AED8)
+			previousMask := *mask
+			t.Cleanup(func() { *mask = previousMask })
+			*mask = tc.joystickMask
+			ctrl := CtrlEventHandler{mouseInputMode_68AEDC: tc.mode, joystickBindingsBlocked_68BB00: tc.joystickBlocked}
+			binding := &CtrlEventBinding{keys: tc.keys, events: tc.events}
+			ctrl.addBinding(binding)
+			match := ctrl.collectMatchingControlBindings_42D220(h)
+			if (match == binding) != tc.wantMatch {
+				t.Fatalf("binding matched = %t, want %t", match == binding, tc.wantMatch)
 			}
 		})
 	}

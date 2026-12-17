@@ -25,7 +25,7 @@ var (
 
 const legacyInputSlotCount = 24
 
-const joystickButtonMaskOffset_68AED8 = 747844
+const joystickButtonMaskOffset_68AED8 = 0x68AED8 - 0x5D4594
 
 func legacyInputSlotFrameDiffers_416120(slot byte) bool {
 	return legacyInputSlotFrames_62EFD8[slot] != noxServer.Frame()
@@ -241,7 +241,10 @@ func (c *CtrlEventHandler) handleRankKey(inp *input.Handler) {
 func (c *CtrlEventHandler) collectMatchingControlBindings_42D220(inp *input.Handler) *CtrlEventBinding {
 	var matches *CtrlEventBinding
 	for binding := c.bindings; binding != nil; binding = binding.next {
-		matchedKeys := -1
+		if len(binding.keys) == 0 {
+			continue // Keep an unassigned shortcut inert.
+		}
+		matchedKeys := 0
 		for i, key := range binding.keys {
 			if key.IsKeyboard() {
 				if noxClient.GUI.Focused() != nil || legacy.ChatInputActive_46A4A0() != 0 {
@@ -250,12 +253,15 @@ func (c *CtrlEventHandler) collectMatchingControlBindings_42D220(inp *input.Hand
 				if inp.IsReleased(key) {
 					break
 				}
-			} else if key.IsMouse() {
-				if inp.MouseAction(key, binding.events[0]) {
+			} else if key.IsMouse() && c.mouseInputMode_68AEDC != mouseInputModeIgnorePointer {
+				if inp.MouseAction(key, binding.defEvent()) {
 					break
 				}
-			} else if key.IsJoystick() && (c.joystickBindingsBlocked_68BB00 || (1<<uint32(key))&memmap.Uint32(0x5D4594, joystickButtonMaskOffset_68AED8) == 0) {
-				break
+			} else if key.IsJoystick() {
+				buttonBit := uint32(1) << (key & 31) // x86 uses the low five bits at 0042D327.
+				if c.joystickBindingsBlocked_68BB00 || memmap.Uint32(0x5D4594, joystickButtonMaskOffset_68AED8)&buttonBit == 0 {
+					break
+				}
 			}
 			matchedKeys = i + 1
 		}

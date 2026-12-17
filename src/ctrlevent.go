@@ -37,6 +37,8 @@ func init() {
 
 const ctrlEventCap = 128 // Each GAME.EXE queue occupies 128 records of 0x18 bytes.
 
+const mouseInputModeIgnorePointer = 2 // GAME.EXE 0042D2A6 and 0042DC30.
+
 type queuedControlEvent struct {
 	inputTick         uint64 // PE32 record low and high DWORDs at +0x00 and +0x04.
 	newMousePress     bool   // A physical Action press remains distinct across consecutive ticks.
@@ -82,7 +84,7 @@ type CtrlEventHandler struct {
 	pendingReadIndex               int                              // GAME.EXE 0068C70C. Host's next slot to serialize.
 	recentControlCount             int                              // GAME.EXE 0068C710. Valid records in recentControls.
 	historyReadIndex               int                              // GAME.EXE 0068C714. Host read cursor captured after filling recentControls.
-	mouseInputMode_68AEDC          byte                             // Value 2 skips mouse binding and aiming at 0042D2A6 and 0042DC30.
+	mouseInputMode_68AEDC          byte                             // Selects the original mouse button and aiming checks.
 	joystickBindingsBlocked_68BB00 bool
 	frameControlFlags_68C724       uint32 // Movement modifiers at 0042D754 and spell pattern completion at 0042DD0B.
 	preparedInputPackets           []byte // Complete MSG_PLAYER_INPUT envelopes. PE32 006896D0 holds the records.

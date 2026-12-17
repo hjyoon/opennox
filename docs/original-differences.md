@@ -398,6 +398,7 @@
 | G192 DRAW 콜백의 데이터 종류 조회 | 원본 `0044C669`는 콜백 주소가 일치하는 첫 등록 항목에서 정리 종류를 읽는다. 이전 Go는 이름 맵을 순회해 같은 콜백 주소가 여러 이름으로 등록되면 조회 순서가 달라질 수 있었다. | 원본 69개 이름과 종류의 숫자를 대조했다. Go는 콜백의 첫 등록 종류를 인덱스에 저장해 정리에 사용한다. 실제 원본 표의 콜백 주소는 서로 달랐고, 검증에서 주소가 겹치는 경우를 따로 주입해 첫 항목을 쓰는 것을 확인했다. [DRAW 등록](../src/client/drawable_draw.go) · [등록 순서 회귀](../src/client/drawable_draw_test.go) |
 | G193 플레이어 DRAW 프레임의 소유 | 원본 `0044C7B0`은 55개 애니메이션의 기본 복장, 방어구, 무기 배열을 순서대로 해제한다. `0044C780`은 가운데 방향을 건너뛴다. 이전 Go는 플레이어 상태의 내장 Base 벡터에 참조가 있으면 그 배열도 해제했다. | 장비 레코드가 소유한 방향 배열을 해제하는 원본 범위를 복원했다. 원본의 DRAW 정리 경로 278건에서 해제 대상과 순서를 대조했다. Go 테스트에서 장비 배열의 해제와 Base 및 가운데 방향에 둔 외부 참조의 수명을 확인했다. [프레임 정리](../src/legacy/client_draw_memory_runtime.go) · [소유권 회귀](../src/legacy/client_draw_memory_runtime_test.go) |
 | G194 일반 DRAW 이미지 참조와 스크래치 버퍼 | 원본 정적·임의·문·종속·일반 애니메이션·조건부 애니메이션 파서에서 정상 레코드 22건을 실행했다. 백 이미지 번호, 외부 타입과 이름, 프레임 값, 콜백 설치, 파일 위치를 대조했다. 외부 이름에 널 뒤 바이트가 있으면 스크래치에 길이만큼 복사하지만 이름 조회는 앞부분을 사용한다. | 방향 벡터와 일반 DRAW가 같은 Go 참조 리더를 사용한다. 길이로 지정된 이름 전체를 스크래치에 보존하며, C ABI 입구에서만 버퍼를 포인터로 받는다. 파일 경계의 보호는 C63에 기록했다. [DRAW 파서](../src/legacy/client_draw_parsers.go) · [재생 이름 회귀](../src/legacy/client_draw_standard_test.go) |
+| G195 `thing.bin` 섹션 태그의 파일 끝 판정 | 원본의 시작 리더 `004154F8`, 클라이언트 리더 `0044C8AB`, 서버 리더 `004E2BCD`는 `0040ACC0`이 완전한 4바이트 태그를 읽었는지 확인한다. 값이 0인 완전한 태그를 건너뛰고, 파일 끝의 1–3바이트는 소비한 뒤 종료한다. 시작 리더는 IMAG를 적용한 뒤 종료하고 클라이언트와 서버는 다음 태그를 읽는다. 이전 Go 리더 세 곳은 태그 값이 0이면 종료했다. | 세 리더가 읽은 바이트 수로 종료를 판정한다. 원본 코드에 시작 74건, 클라이언트 83건, 서버 83건을 실행해 0과 미등록 태그, 짧은 파일 끝, 위임한 섹션 처리 결과의 분기와 파일 위치를 확인했다. [섹션 로더](../src/things.go) · [파일 위치 회귀](../src/things_section_test.go) |
 
 ## 성능·네트워크 시간·마우스 진단
 
@@ -685,3 +686,13 @@
 - 기능 리비전 `dff729688`에서 Go 1.27.5 `CGO_ENABLED=0`으로 단축 테스트 44개 패키지와 macOS·Linux·Windows 클라이언트 7개 빌드를 검증했다. 이 Mac의 Docker Desktop에서 Linux 386 방향 배열·상태 리더 회귀도 실행했다. 전용 서버 태그의 서버·레거시 테스트를 통과했다. 코드 범위 5,283개와 데이터 범위 1,232개가 `GAME.EXE`의 매니페스트 해시와 일치했다. 생성기 회귀는 레코드의 첫 DWORD 16과 네이티브 필드 배치를 각각 확인한다. [생성기 회귀](../src/generator_status_native_4bc720_test.go) · [원본 범위](../toolchain/oracle/game-exe-functions.json)
 - 원본 `thing.bin` 전체를 JSON으로 내보내 이미지 706개, 오브젝트 2,874개, 주문 115개, 벽 74개를 확인했다. PlayerDraw 이름 변경 전후의 내보내기 결과는 바이트까지 일치했다. 공통 DRAW와 IMAG의 애니메이션 672개 투영도 작업 전과 일치했다. [아카이브 회귀](../src/third_party/opennox-libs/things/thing_draw_c_strings_test.go) · [이미지 참조 회귀](../src/third_party/opennox-libs/things/image_test.go)
 - macOS arm64에서 최신 기능 리비전의 전사 캠페인 첫 조우와 Quest 사망·부활 3회를 실행했다. Quest는 맵 선택 5건을 원본 선택 루틴과 대조했고, 화면 9장의 프레임과 픽셀 해시는 이전 OpenNox 기능 리비전 `609418f48`과 일치했다. `a492f3082`에서는 Quest 네크로맨서의 공격·처치·보상과 기준 화면 3장도 확인했다. [전사 조우](../scripts/e2e/solo-warrior-monster-encounter.yaml) · [Quest 사망과 부활](../scripts/e2e/host-quest-player-death.yaml) · [네크로맨서 전투](../scripts/e2e/host-quest-minion-combat.yaml)
+
+### 2026-12-17 클라이언트 DRAW 로딩과 소유권 검증
+
+- 기능 리비전 `77982c99c`에서 원본 `thing.bin`의 일반 DRAW 레코드 2,639개를 원본 파서와 Go 파서에 적용했다. 19개 등록 이름의 분기, 파일 위치, 프레임 수와 지연·재생 방식, 이미지 핸들 12,698개가 일치했다. 이 자료에 외부 이미지 참조가 없어 별도 정상 입력으로 이름의 널 종료와 참조를 확인했다. [원본 대조 범위](../toolchain/oracle/game-exe-functions.json)
+- 같은 리비전의 macOS 단축 테스트 44개 패키지, Linux 386 DRAW 회귀와 별도 C ABI 회귀가 통과했다. Go 1.27.5 `CGO_ENABLED=0`으로 macOS·Linux·Windows 클라이언트 7개를 빌드하고 각 메타데이터를 확인했다. `GAME.EXE`의 코드 5,292개 범위와 데이터 1,232개 범위가 매니페스트에 일치했다. [DRAW 회귀](../src/legacy/client_draw_standard_test.go) · [등록과 정리 회귀](../src/client/drawable_draw_test.go)
+- macOS arm64에서 전사 캠페인 첫 조우와 로컬 Quest 사망·부활을 실행했다. Quest 맵 선택 5건, 사망·부활 3회, 결과 창의 타이머를 확인했다. 화면 9장의 프레임과 픽셀 해시는 이전 OpenNox 기능 리비전 `dff729688`과 일치했다. [전사 조우](../scripts/e2e/solo-warrior-monster-encounter.yaml) · [Quest 사망과 부활](../scripts/e2e/host-quest-player-death.yaml)
+
+### 2026-12-17 `thing.bin` 섹션 스캔 검증
+
+- 원본 아카이브 앞에 0 태그 두 개를 둔 시험용 사본으로 macOS arm64에서 BluDeath 로컬 호스트를 실행했다. `77982c99c`는 첫 거미를 소환한 뒤 선제공격을 기다리다 시간 초과됐고, G195 변경본은 네 종류 유닛의 선제공격 16건을 통과했다. 시험용 사본의 뒤쪽 아카이브 바이트는 원본과 일치했다. `GAME.EXE`의 코드 5,293개 범위와 데이터 1,232개 범위가 매니페스트에 일치했다. [BluDeath 선제공격](../scripts/e2e/host-game-ai-first-attack.yaml) · [아카이브 회귀](../src/things_section_test.go)

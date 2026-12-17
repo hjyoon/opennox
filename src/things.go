@@ -1,6 +1,7 @@
 package opennox
 
 import (
+	"encoding/binary"
 	"fmt"
 	"io"
 	"os"
@@ -74,23 +75,32 @@ func loadGameDataFiles_415470() error {
 	if err != nil {
 		return err
 	}
-	if err := loadAllBinFileSections(thg, buf); err != nil {
+	if err := loadGameDataSections_4154F8(thg, buf); err != nil {
 		return err
 	}
 	return nil
 }
 
-func loadAllBinFileSections(thg *binfile.MemFile, buf []byte) error {
+// readThingSectionTag uses the item count returned by GAME.EXE 0040ACC0.
+// A short read consumes the remaining bytes without dispatching a section.
+func readThingSectionTag(file *binfile.MemFile) (uint32, bool) {
+	var tag [4]byte
+	count, _ := file.Read(tag[:])
+	return binary.LittleEndian.Uint32(tag[:]), count == len(tag)
+}
+
+// GAME.EXE 004154F8 reads startup resources through the first IMAG section.
+func loadGameDataSections_4154F8(thg *binfile.MemFile, buf []byte) error {
 	s := noxServer
 	s.Walls.ResetDefs()
 	nativeAudioFX.resetDefs()
 	legacy.LoadAllBinFileSectionsResetCounters()
 	for {
-		sect := thg.ReadU32()
-		if sect == 0 {
+		sectionTag, ok := readThingSectionTag(thg)
+		if !ok {
 			break
 		}
-		switch sect {
+		switch sectionTag {
 		case 0x5350454C: // SPEL
 			if err := s.Spells.Read(thg, func(ref *things.ImageRef) unsafe.Pointer {
 				if !noxflags.HasGame(noxflags.GameClient) {
@@ -166,11 +176,11 @@ func (s *Server) loadServerThings_4E2B60() error {
 		return err
 	}
 	for {
-		sect := thg.ReadU32()
-		if sect == 0 {
+		sectionTag, ok := readThingSectionTag(thg)
+		if !ok {
 			break
 		}
-		switch sect {
+		switch sectionTag {
 		case 0x5350454C: // SPEL
 			legacy.Nox_thing_skip_spells_415100(thg)
 		case 0x4142494C: // ABIL
@@ -244,8 +254,8 @@ func reloadClientThingResources_44C840() error {
 	defer freeScratch()
 
 	for {
-		sectionTag := file.ReadU32()
-		if sectionTag == 0 {
+		sectionTag, ok := readThingSectionTag(file)
+		if !ok {
 			break
 		}
 		switch sectionTag {

@@ -34853,6 +34853,13 @@
       "purpose": "Skips ability IDs, flags, three icons, localized name and description IDs and three sound names. PE32 file offset 0x015320."
     },
     {
+      "name": "loadGameDataFiles_415470",
+      "address": "0x00415470",
+      "size": 487,
+      "sha256": "bc7048128d400897456da2f337a267a453dfdbd39be3f1133fb95551c2aea25b",
+      "purpose": "Loads sound and modifier data, scans complete DWORD tags, and finishes after the first successful IMAG section or end of file. PE32 file offset 0x015470."
+    },
+    {
       "name": "readAudioDefinitions_415660",
       "address": "0x00415660",
       "size": 65,

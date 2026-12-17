@@ -3,6 +3,7 @@ package legacy
 import (
 	"unsafe"
 
+	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
@@ -90,60 +91,32 @@ func fillAudioSampleBuffers_43EE00(samplePtr unsafe.Pointer) int32 {
 		if index != 0 {
 			destination = sample.Buffer1
 		}
-		var bufferData, pendingData, pendingDestination *byte
-		var bufferSize, pendingSize uint32
+		var data []byte
 		if sample.SourceExhausted == 0 {
-			for int32(bufferSize) < 0x4000 {
-				available := voice.AvailableBytes
-				if available == 0 {
+			data = sound.FillSampleBuffer_43EE00(func() ([]byte, bool) {
+				if voice.AvailableBytes == 0 {
 					audioNativeCall(voice.Refill, unsafe.Pointer(voice))
-					available = voice.AvailableBytes
-					if available == 0 {
+					if voice.AvailableBytes == 0 {
 						audioNativeCall(voice.Restart, unsafe.Pointer(voice))
-						available = voice.AvailableBytes
-						if available == 0 {
+						if voice.AvailableBytes == 0 {
 							sample.SourceExhausted = 1
-							break
+							return nil, true
 						}
 					}
 				}
-				if bufferSize == 0 {
-					bufferData = voice.ReadCursor
-				}
-				if bufferSize != 0 || int32(available) < 0x4000 || pendingData != nil {
-					if int32(available+bufferSize) > 0x4000 {
-						available = 0x4000 - bufferSize
-					}
-					if available != 0 {
-						if pendingData != nil {
-							if pendingSize != 0 {
-								copy(unsafe.Slice(pendingDestination, int(pendingSize)), unsafe.Slice(pendingData, int(pendingSize)))
-								bufferData, pendingData = pendingDestination, nil
-							}
-							copy(unsafe.Slice(destination, int(available)), unsafe.Slice(voice.ReadCursor, int(available)))
-						} else if pendingSize == 0 {
-							pendingData, pendingDestination, pendingSize = voice.ReadCursor, destination, available
-						} else {
-							copy(unsafe.Slice(destination, int(available)), unsafe.Slice(voice.ReadCursor, int(available)))
-						}
-						destination = (*byte)(unsafe.Add(unsafe.Pointer(destination), uintptr(available)))
-					}
-				}
-				// A full first source uses all available bytes, even above 0x4000.
-				// Only concatenated/deferred copies are bounded to the scratch size.
-				voice.AvailableBytes -= available
-				voice.RemainingBytes -= available
-				voice.ReadCursor = (*byte)(unsafe.Add(unsafe.Pointer(voice.ReadCursor), uintptr(available)))
-				bufferSize += available
-				if sample.SourceExhausted != 0 {
-					break
-				}
-			}
+				return unsafe.Slice(voice.ReadCursor, int(voice.AvailableBytes)), sample.SourceExhausted != 0
+			}, func(n int) {
+				voice.AvailableBytes -= uint32(n)
+				voice.RemainingBytes -= uint32(n)
+				voice.ReadCursor = (*byte)(unsafe.Add(unsafe.Pointer(voice.ReadCursor), n))
+			}, func() []byte {
+				return unsafe.Slice(destination, sound.SampleCopyBufferSize_43EE5A)
+			})
 		}
 		if svc := audioSourceTestServices; svc != nil && svc.Load != nil {
-			svc.Load(sample.Handle, uint32(index), unsafe.Pointer(bufferData), bufferSize)
+			svc.Load(sample.Handle, uint32(index), unsafe.Pointer(unsafe.SliceData(data)), uint32(len(data)))
 		} else {
-			sample.Handle.LoadBuffer(uint32(index), unsafe.Slice(bufferData, int(bufferSize)))
+			sample.Handle.LoadBuffer(uint32(index), data)
 		}
 	}
 	return -1

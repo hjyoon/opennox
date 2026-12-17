@@ -48,8 +48,8 @@ func allocateAudioVoiceSample_43EC30(voicePtr unsafe.Pointer) int {
 	sample.Driver = digitalAudioDriver_69BAC4
 	sample.OwnerVoice = voicePtr
 	sample.Handle = handle
-	buffer0, _ := alloc.Make([]byte{}, 16384)
-	buffer1, _ := alloc.Make([]byte{}, 16384)
+	buffer0, _ := alloc.Make([]byte{}, sound.SampleCopyBufferSize_43EE5A)
+	buffer1, _ := alloc.Make([]byte{}, sound.SampleCopyBufferSize_43EE5A)
 	sample.Buffer0 = &buffer0[0]
 	sample.Buffer1 = &buffer1[0]
 	if handle == 0 {

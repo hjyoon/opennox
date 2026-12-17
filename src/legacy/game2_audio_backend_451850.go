@@ -11,6 +11,7 @@ import (
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/opennox/v1/common/memmap"
 	"github.com/opennox/opennox/v1/common/sound"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 	"github.com/opennox/opennox/v1/legacy/timer"
@@ -203,7 +204,7 @@ func game2AudioOpenBankData(driver ail.Driver, idx, data []byte) (unsafe.Pointer
 			return fail(fmt.Errorf("audio sample allocation"))
 		}
 		copy(unsafe.Slice((*byte)(s.Data), int(n)), data[off:off+n])
-		b.Names[strings.ToLower(s.Name)] = int16(i)
+		b.Names[legacycrt.ASCIINameKey_407B00(s.Name)] = int16(i)
 		b.Samples = append(b.Samples, s)
 		game2AudioSamples[s.Token] = s
 	}
@@ -288,7 +289,7 @@ func Game2AudioInitialize(driver ail.Driver, base string) error {
 }
 func game2AudioSampleLookup(name string) int16 {
 	if b := game2Audio.Bank; b != nil {
-		if i, ok := b.Names[strings.ToLower(name)]; ok {
+		if i, ok := b.Names[legacycrt.ASCIINameKey_407B00(name)]; ok {
 			return i
 		}
 	}

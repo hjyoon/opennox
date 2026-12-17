@@ -1,8 +1,6 @@
 package opennox
 
 import (
-	"strings"
-
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
@@ -24,7 +22,7 @@ func nativeAudioSamplePan(pan int) int {
 // The caller receives the voice that accepted the buffer. GAME.EXE 00452580
 // likewise records the handle returned by 00452810 on the event.
 func (s *nativeAudioEffectsState) playSamplePannedLocked(id sound.ID, def *nativeSoundDef, sample string, requestedVolume, pan, priority, pitch int) ail.Sample {
-	entry := s.bank.entries[strings.ToLower(sample)]
+	entry := s.bank.lookupSample_486A10(sample)
 	if entry == nil || len(entry.data) == 0 {
 		if audioEffectsDebug {
 			audioEffectsLog.Printf("sound %s references missing sample %q", id, sample)

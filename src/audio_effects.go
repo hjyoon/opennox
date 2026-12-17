@@ -14,6 +14,7 @@ import (
 	"github.com/opennox/opennox/v1/client"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 )
@@ -42,6 +43,10 @@ type nativeAudioBankEntry struct {
 type nativeAudioBank struct {
 	entries map[string]*nativeAudioBankEntry
 	data    []byte
+}
+
+func (bank *nativeAudioBank) lookupSample_486A10(name string) *nativeAudioBankEntry {
+	return bank.entries[legacycrt.ASCIINameKey_407B00(name)]
 }
 
 func loadNativeAudioBank(base string) (*nativeAudioBank, error) {
@@ -125,7 +130,7 @@ func parseNativeAudioBank(idx, bag []byte) (*nativeAudioBank, error) {
 				return nil, fmt.Errorf("audio sample %q has invalid ADPCM block size %d", name, entry.adpcmBlockSize)
 			}
 		}
-		bank.entries[strings.ToLower(name)] = entry
+		bank.entries[legacycrt.ASCIINameKey_407B00(name)] = entry
 	}
 	return bank, nil
 }
@@ -442,7 +447,7 @@ func (s *nativeAudioEffectsState) readAudioSampleList_45290F(r *nativeAudioDefDe
 				name = name[:ext]
 			}
 		}
-		if name == "" || s.bank != nil && s.bank.entries[strings.ToLower(name)] == nil {
+		if name == "" || s.bank != nil && s.bank.lookupSample_486A10(name) == nil {
 			continue
 		}
 		samples = append(samples, name)

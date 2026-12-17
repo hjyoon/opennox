@@ -35728,6 +35728,13 @@
       "purpose": "Reads counted sample names, strips the last extension and advances the sample slot after a successful bank lookup. PE32 file offset 0x052CD5."
     },
     {
+      "name": "lookupAudioBankSample_486A10",
+      "address": "0x00486A10",
+      "size": 61,
+      "sha256": "8d930ffcaca148307eef56285ffcef0e194fffea3a467b8c185b2f6ecd519a52",
+      "purpose": "Searches sorted 36-byte audio bank entries using the C-string comparator at 00407B00 and returns the matched index or -1. PE32 file offset 0x086A10."
+    },
+    {
       "name": "original_ambient_handle_45a9b0",
       "address": "0x00452EB0",
       "size": 40,

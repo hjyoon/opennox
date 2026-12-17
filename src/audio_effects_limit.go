@@ -1,8 +1,6 @@
 package opennox
 
 import (
-	"strings"
-
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/legacy/client/audio/ail"
 )
@@ -18,7 +16,7 @@ type nativeAudioEffectEvent struct {
 
 func (s *nativeAudioEffectsState) hasPlayableEventSamplesLocked(samples []string) bool {
 	for _, name := range samples {
-		entry := s.bank.entries[strings.ToLower(name)]
+		entry := s.bank.lookupSample_486A10(name)
 		if entry != nil && len(entry.data) != 0 && entry.formatFlags&sound.BankFormatADPCM != 0 && entry.adpcmBlockSize != 0 {
 			return true
 		}

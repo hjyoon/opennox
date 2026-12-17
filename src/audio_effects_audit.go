@@ -42,7 +42,7 @@ func auditNativeAudioDefinitions(s *nativeAudioEffectsState) (nativeAudioDefinit
 		}
 		for _, name := range def.sampleIDs {
 			report.sampleReferences++
-			if s.bank.entries[strings.ToLower(name)] == nil {
+			if s.bank.lookupSample_486A10(name) == nil {
 				failures = append(failures, fmt.Sprintf("%s references missing sample %q", sound.ID(id), name))
 			}
 		}

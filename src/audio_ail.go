@@ -430,9 +430,7 @@ func openAudioBank_4866F0(bankPath string, overridePath string) *audioBank {
 		}
 	}
 	sort.Slice(entries, func(i, j int) bool {
-		leftName, rightName := audioBankLookupName(&entries[i]), audioBankLookupName(&entries[j])
-		leftName, rightName = strings.ToLower(leftName), strings.ToLower(rightName)
-		return leftName < rightName
+		return audioBankIndexNameKey_407B00(&entries[i]) < audioBankIndexNameKey_407B00(&entries[j])
 	})
 	bank.useWaveOverrides = 0
 	if overridePath != "" {

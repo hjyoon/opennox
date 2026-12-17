@@ -57,6 +57,31 @@ func TestParseNativeAudioBankRejectsOutOfBoundsSample(t *testing.T) {
 	}
 }
 
+func TestNativeAudioBankLookup_486A10(t *testing.T) {
+	idx := make([]byte, sound.BankIndexHeaderSize+sound.BankIndexEntrySize2)
+	copy(idx, sound.BankIndexSignature)
+	binary.LittleEndian.PutUint32(idx[sound.BankIndexVersionOffset:], sound.BankIndexVersion2)
+	binary.LittleEndian.PutUint32(idx[sound.BankIndexCountOffset:], 1)
+	copy(idx[sound.BankIndexHeaderSize:], "PloCKlo")
+	bank, err := parseNativeAudioBank(idx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		name  string
+		found bool
+	}{
+		{"plocklo", true},
+		{"PloCKlo\x00suffix", true},
+		{"plocKlo", false},
+	} {
+		entry := bank.lookupSample_486A10(test.name)
+		if (entry != nil) != test.found {
+			t.Errorf("bank lookup %q found = %t, want %t", test.name, entry != nil, test.found)
+		}
+	}
+}
+
 func TestParseNativeAUDAndAVNT(t *testing.T) {
 	var state nativeAudioEffectsState
 	state.resetDefsLocked()

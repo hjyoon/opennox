@@ -3,7 +3,6 @@ package opennox
 import (
 	"image"
 	"math"
-	"strings"
 
 	"github.com/opennox/libs/object"
 
@@ -117,7 +116,7 @@ func (s *nativeAudioEffectsState) nextAmbientSampleLocked(loop *nativeAmbientLoo
 		}
 		name := loop.remaining[pick]
 		loop.remaining = append(loop.remaining[:pick], loop.remaining[pick+1:]...)
-		entry := s.bank.entries[strings.ToLower(name)]
+		entry := s.bank.lookupSample_486A10(name)
 		if entry != nil && len(entry.data) != 0 && entry.formatFlags&sound.BankFormatADPCM != 0 && entry.adpcmBlockSize != 0 {
 			return entry
 		}

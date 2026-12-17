@@ -488,6 +488,29 @@ func TestGame2AudioNativeContextAndConditionalMirrors451850(t *testing.T) {
 	}
 }
 
+func TestGame2AudioNativeBankLookup_486A10(t *testing.T) {
+	game2AudioTestSetup(t)
+	game2Audio.Bank.Names["plocklo"] = 0
+	def := &game2Audio.Definitions[sound.SoundLock]
+	for _, test := range []struct {
+		name  string
+		count uint32
+	}{
+		{"PloCKlo\x00suffix", 1},
+		{"plocKlo", 0},
+	} {
+		data := append(game2AudioTestString("Lock"), sound.AVNTSampleList)
+		data = append(data, game2AudioTestString(test.name)...)
+		data = append(data, 0, sound.AVNTEnd)
+		if n, err := Game2AudioReadAVNTData(data); n != len(data) || err != nil {
+			t.Fatalf("AVNT read %d of %d bytes, err = %v", n, len(data), err)
+		}
+		if count := def.word(audioDefSampleCountWord); count != test.count {
+			t.Errorf("bank lookup %q registered %d samples, want %d", test.name, count, test.count)
+		}
+	}
+}
+
 func game2AudioTestGroup(g *timer.TimerGroup, values [3]uint32) {
 	g.Init()
 	for i, v := range values {

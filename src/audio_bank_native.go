@@ -4,20 +4,21 @@ import (
 	"encoding/binary"
 	"io"
 	"sort"
-	"strings"
 	"unsafe"
 
 	"github.com/opennox/libs/ifs"
 	"github.com/opennox/opennox/v1/common/sound"
 	"github.com/opennox/opennox/v1/internal/binfile"
+	"github.com/opennox/opennox/v1/internal/legacycrt"
 	"github.com/opennox/opennox/v1/legacy"
 	"github.com/opennox/opennox/v1/legacy/common/alloc"
 )
 
-// Keep the bank lookup's 32-byte name comparison span for records without
-// a terminator in the 16-byte name slot. GAME.EXE 00486A28 compares C strings.
-func audioBankLookupName(entry *audioBankIndexEntry) string {
-	return alloc.GoStringS(unsafe.Slice(&entry.SampleName[0], sound.BankIndexEntrySize1))
+// Keep the bank lookup's bounded 32-byte span for a name without a terminator
+// in its 16-byte slot. GAME.EXE 00486A28 passes 00407B00 to bsearch.
+func audioBankIndexNameKey_407B00(entry *audioBankIndexEntry) string {
+	name := alloc.GoStringS(unsafe.Slice(&entry.SampleName[0], sound.BankIndexEntrySize1))
+	return legacycrt.ASCIINameKey_407B00(name)
 }
 
 func audioBankIndexEntry_4866D0(bankPtr unsafe.Pointer, index int32) unsafe.Pointer {
@@ -31,11 +32,11 @@ func audioBankIndexEntry_4866D0(bankPtr unsafe.Pointer, index int32) unsafe.Poin
 func lookupAudioBankEntry_486A10(bankPtr unsafe.Pointer, name string) uint32 {
 	bank := (*audioBank)(bankPtr)
 	entries := unsafe.Slice(bank.indexEntries, bank.entryCount)
-	key := strings.ToLower(name)
+	key := legacycrt.ASCIINameKey_407B00(name)
 	i := sort.Search(len(entries), func(i int) bool {
-		return strings.ToLower(audioBankLookupName(&entries[i])) >= key
+		return audioBankIndexNameKey_407B00(&entries[i]) >= key
 	})
-	if i < len(entries) && strings.EqualFold(audioBankLookupName(&entries[i]), name) {
+	if i < len(entries) && audioBankIndexNameKey_407B00(&entries[i]) == key {
 		return uint32(i)
 	}
 	return 0xffffffff

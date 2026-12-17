@@ -10,6 +10,37 @@ screen-references:
     text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
     frames:
       "Con02A necromancer setpiece complete": b47eb24518e4f00beb5d7284a88c9b11f4e95bd503b48a9f26946607bd02eef7
+  # The current 1024x768 software-renderer captures at setpiece completion.
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: con02a
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+    frames:
+      "Con02A necromancer setpiece complete": 46c8e579e0a2a1109c739cc48d5c129262d52db37189f0a48efb2f1ed942358a
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: af8c590efd1f863c043dea7ec06042790e0f1110ea97e8c48c7b455b62cddd21
+    environment:
+      map: con02a
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: true
+    frames:
+      "Con02A necromancer setpiece complete": 7e103788c1085ef38d804947584c443a6ab5ca5fd3c6d71a14460edf3cfa4836
+  - text-id: Briefing:WarriorChapterBegin1
+    text-sha256: fe162230dd9c762a4f83d7baa3ee95f649d69d77d85ac2b521206bccb43798fa
+    environment:
+      map: con02a
+      width: 1024
+      height: 768
+      language: 8
+      original-english-font: false
+    frames:
+      "Con02A necromancer setpiece complete": fb3cc0a1d518d9e961e1ef2d2fa28334440cb875b031131f9bee2995b249a37d
 
 steps:
   - action: slow

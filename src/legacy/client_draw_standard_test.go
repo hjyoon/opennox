@@ -45,6 +45,18 @@ func TestConditionalDrawParserOriginalMetadata_44B560(t *testing.T) {
 	}
 }
 
+func TestConditionalDrawParserReportsRejectedRecord(t *testing.T) {
+	raw, _ := alloc.CloneSlice([]byte{6, 0x55}) // One state beyond the native record's capacity.
+	file := binfile.NewMemFile(unsafe.Pointer(&raw[0]), len(raw))
+	defer file.Free()
+
+	var thing client.ObjectType
+	err := wrapDrawParse(parseConditionalAnimateDraw)(&thing, file, "DRAW", make([]byte, 256))
+	if err == nil || thing.DrawData != nil || string(file.Data()) != "U" {
+		t.Fatalf("rejected conditional DRAW error = %v, data = %p, suffix = %x", err, thing.DrawData, file.Data())
+	}
+}
+
 type conditionalAnimationTestServer struct {
 	Server
 	world *server.Server

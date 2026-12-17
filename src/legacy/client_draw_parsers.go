@@ -1,6 +1,7 @@
 package legacy
 
 import (
+	"errors"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client"
@@ -58,7 +59,9 @@ func readLegacyDrawByte(file *binfile.MemFile) byte {
 func wrapDrawParse(parse func(*client.ObjectType, *binfile.MemFile, *byte, bool) bool) client.ThingFieldFunc {
 	return func(typ *client.ObjectType, f *binfile.MemFile, str string, buf []byte) error {
 		StrNCopyBytes(buf, str)
-		parse(typ, f, &buf[0], typ.UsesHighNativeMemory())
+		if !parse(typ, f, &buf[0], typ.UsesHighNativeMemory()) {
+			return errors.New("cannot load draw record")
+		}
 		return nil
 	}
 }

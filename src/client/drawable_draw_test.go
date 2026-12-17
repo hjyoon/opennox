@@ -1,10 +1,12 @@
 package client
 
 import (
+	"errors"
 	"testing"
 	"unsafe"
 
 	"github.com/opennox/opennox/v1/client/noxrender"
+	"github.com/opennox/opennox/v1/internal/binfile"
 )
 
 func TestDrawableCallDrawRejectsInvalidCallback(t *testing.T) {
@@ -77,5 +79,65 @@ func TestDrawableCallDrawUsesRegisteredGoCallback(t *testing.T) {
 	}
 	if got := DrawableDataKind(addr); got != 7 {
 		t.Fatalf("registered draw kind = %d, want 7", got)
+	}
+}
+
+func TestThingDrawParserResult_44C200(t *testing.T) {
+	const name = "FixtureDrawParser"
+	var previous, registered, temporary byte
+	rejected := errors.New("fixture rejected its draw data")
+	parseResult := rejected
+	calls := 0
+	RegisterDraw(name, unsafe.Pointer(&registered), 7, func(typ *ObjectType, file *binfile.MemFile, _ string, _ []byte) error {
+		calls++
+		if typ.DrawFunc != unsafe.Pointer(&previous) {
+			t.Fatal("draw callback was published before its parser ran")
+		}
+		typ.DrawFunc = unsafe.Pointer(&temporary)
+		return parseResult
+	})
+	t.Cleanup(func() {
+		delete(drawFuncs, name)
+		delete(drawFuncPtrs, unsafe.Pointer(&registered))
+	})
+	appendSelector := func(prefix []byte, token string) []byte {
+		wire := append(append(prefix, byte(len(token))), token...)
+		for len(wire)%8 != 0 {
+			wire = append(wire, 0x55)
+		}
+		return append(wire, 0xde, 0xab, 0xc4, 0x13, 0x01, 0x24, 0x73, 0x7f)
+	}
+	for _, test := range []struct {
+		token string
+		draw  unsafe.Pointer
+		err   error
+		calls int
+	}{
+		{name + "\x00annotation", unsafe.Pointer(&registered), rejected, 1},
+		{name, unsafe.Pointer(&registered), nil, 2},
+		{"UnlistedFixtureDraw", unsafe.Pointer(&previous), nil, 2},
+		{"NoDraw", nil, nil, 2},
+	} {
+		typ := ObjectType{DrawFunc: unsafe.Pointer(&previous)}
+		wire := append(appendSelector([]byte{1, 2, 3}, test.token), 0x67)
+		file := newAnimationMemFile(t, wire)
+		file.Skip(3)
+		parseResult = test.err
+		if got := parseThingDraw_44C200(&typ, file, "", nil); !errors.Is(got, test.err) {
+			t.Errorf("DRAW %q error = %v, want %v", test.token, got, test.err)
+		}
+		if typ.DrawFunc != test.draw || calls != test.calls || string(file.Data()) != "g" {
+			t.Errorf("DRAW %q callback = %p, calls = %d, suffix = %x", test.token, typ.DrawFunc, calls, file.Data())
+		}
+	}
+
+	// GAME.EXE 0044CED6 ignores the parser result and continues reading attributes.
+	typ := ObjectType{DrawFunc: unsafe.Pointer(&previous)}
+	wire := append(appendSelector([]byte("\x04DRAW"), name), "\x0cSIZE = 90 92\x00"...)
+	file := newAnimationMemFile(t, wire)
+	parseResult = rejected
+	parseThingAttributes_44CE00(&typ, file, nil)
+	if typ.DrawFunc != unsafe.Pointer(&registered) || calls != 3 || typ.HalfWidth != 45 || typ.HalfHeight != 46 || len(file.Data()) != 0 {
+		t.Fatalf("attribute stream callback = %p, calls = %d, size = %dx%d, suffix = %x", typ.DrawFunc, calls, typ.HalfWidth, typ.HalfHeight, file.Data())
 	}
 }

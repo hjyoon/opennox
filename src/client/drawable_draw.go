@@ -1,6 +1,7 @@
 package client
 
 import (
+	"fmt"
 	"strings"
 	"unsafe"
 
@@ -72,8 +73,8 @@ func DrawableDataKind(fnc unsafe.Pointer) int {
 }
 
 // parseThingDraw_44C200 selects a draw callback by its archive name.
-// GAME.EXE 0044C245 reads an aligned block and discards the copied word
-// before it searches the registrations at 005A3528.
+// GAME.EXE 0044C245 consumes the aligned archive block before the lookup.
+// 0044C2D9 publishes the registered callback and returns the parser's result.
 func parseThingDraw_44C200(typ *ObjectType, file *binfile.MemFile, value string, scratch []byte) error {
 	name, err := file.ReadString8()
 	if err != nil {
@@ -86,11 +87,13 @@ func parseThingDraw_44C200(typ *ObjectType, file *binfile.MemFile, value string,
 		thingsLog.Printf("unsupported draw function: %q", name)
 		return nil
 	}
+	var parseErr error
 	if registration.Parse != nil {
-		if err := registration.Parse(typ, file, value, scratch); err != nil {
-			thingsLog.Printf("failed to parse draw %q: %s", name, err)
-		}
+		parseErr = registration.Parse(typ, file, value, scratch)
 	}
 	typ.DrawFunc = registration.Draw
+	if parseErr != nil {
+		return fmt.Errorf("draw %q: %w", name, parseErr)
+	}
 	return nil
 }

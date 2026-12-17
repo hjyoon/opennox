@@ -7,7 +7,6 @@ import (
 	"math"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -107,6 +106,9 @@ func (h Timer) get() *audioTimer {
 	return s
 }
 
+// Miles preference 1 defaults to 64. The driver allocates the pool at 2100F746.
+const milesSampleSlotCount = 64
+
 type audioDriver struct {
 	h              Driver
 	dev            *openal.Device
@@ -115,8 +117,7 @@ type audioDriver struct {
 	closing        bool
 	outputPaused   bool
 	mixer          *waveOutMixer
-	sampleSlots    []audioSampleSlot // Miles 2100EF31 visits these in ascending order.
-	streamHead     *audioStream
+	sampleSlots    [milesSampleSlotCount]audioSampleSlot
 	t              *time.Ticker
 	stats          PlaybackStats
 	decodePCM      []int16 // reused by sample and stream decoding under mu
@@ -127,6 +128,7 @@ type audioDriver struct {
 
 type audioSampleSlot struct {
 	sample       *audioSample
+	stream       *audioStream
 	userWords    [8]uint32 // Miles 21010640 stores these in the driver slot at +0x7C.
 	writtenWords uint8     // Go callers can distinguish a stored zero from an unset word.
 }
@@ -243,7 +245,7 @@ type audioStream struct {
 	h Stream
 	d *audioDriver
 
-	next *audioStream
+	driverSlot int
 	audioSampleOutput
 	hwready int
 
@@ -371,6 +373,15 @@ func (dig Driver) AllocateMixedSample() Sample {
 	return dig.allocateSample(true)
 }
 
+func (d *audioDriver) firstFreeSampleSlot_21012333() int {
+	for i := range d.sampleSlots {
+		if slot := &d.sampleSlots[i]; slot.sample == nil && slot.stream == nil {
+			return i
+		}
+	}
+	return -1
+}
+
 func (dig Driver) allocateSample(mixed bool) Sample {
 	if useE2EMockAudio() {
 		if useE2EAudioHandles() {
@@ -392,7 +403,11 @@ func (dig Driver) allocateSample(mixed bool) Sample {
 	if d.closing {
 		return 0
 	}
-	s := &audioSample{h: Sample(handles.New()), d: d}
+	slot := d.firstFreeSampleSlot_21012333()
+	if slot == -1 {
+		return 0
+	}
+	s := &audioSample{h: Sample(handles.New()), d: d, driverSlot: slot}
 	s.resetPlayback_21010140()
 	if mixed {
 		if !d.openMixedOutput() {
@@ -407,15 +422,7 @@ func (dig Driver) allocateSample(mixed bool) Sample {
 		s.hwready = len(s.hwbuf)
 	}
 
-	// Miles 21012333 allocates the lowest available driver slot.
-	slot := slices.IndexFunc(d.sampleSlots, func(slot audioSampleSlot) bool {
-		return slot.sample == nil
-	})
-	if slot < 0 {
-		slot = len(d.sampleSlots)
-		d.sampleSlots = append(d.sampleSlots, audioSampleSlot{})
-	}
-	s.driverSlot, d.sampleSlots[slot].sample = slot, s
+	d.sampleSlots[slot].sample = s
 
 	audioSamples.Lock()
 	audioSamples.byHandle[s.h] = s
@@ -543,7 +550,8 @@ func (dig Driver) openStream(name string, purpose streamPurpose) Stream {
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if d.closing {
+	slot := d.firstFreeSampleSlot_21012333()
+	if d.closing || slot == -1 {
 		s.closeInput()
 		return 0
 	}
@@ -560,8 +568,12 @@ func (dig Driver) openStream(name string, purpose streamPurpose) Stream {
 		s.closeInput()
 		return 0
 	}
-	s.next = d.streamHead
-	d.streamHead = s
+	s.driverSlot = slot
+	d.sampleSlots[slot].stream = s
+	// Miles 2101FF31 writes the stream context to word 4. The Go stream
+	// owns that context through the slot's stream reference.
+	d.sampleSlots[slot].userWords[4] = 0
+	d.sampleSlots[slot].writtenWords &^= 1 << 4
 	d.stats.StreamsOpened++
 	lowerName := strings.ToLower(filepath.ToSlash(name))
 	if purpose == streamMusic || strings.HasPrefix(lowerName, "music/") {
@@ -604,19 +616,14 @@ func (h Stream) Close() error {
 
 // close releases the stream while holding its driver's lock.
 func (s *audioStream) close() {
-	audioStreams.Lock()
-	if audioStreams.byHandle[s.h] != s {
-		audioStreams.Unlock()
+	slot := &s.d.sampleSlots[s.driverSlot]
+	if slot.stream != s {
 		return
 	}
+	audioStreams.Lock()
 	delete(audioStreams.byHandle, s.h)
 	audioStreams.Unlock()
-	for cur := &s.d.streamHead; *cur != nil; cur = &(*cur).next {
-		if *cur == s {
-			*cur = s.next
-			break
-		}
-	}
+	slot.stream = nil
 	s.status = SampleStatusDone
 	if s.mixed == nil {
 		processed := uint64(s.source.BuffersProcessed())
@@ -1305,12 +1312,13 @@ func (dig Driver) Close() error {
 	// All sources belong to this context. Release them before destroying it.
 	d.ctx.Activate()
 	for i := range d.sampleSlots {
-		if s := d.sampleSlots[i].sample; s != nil {
+		slot := &d.sampleSlots[i]
+		if s := slot.sample; s != nil {
 			s.release_21010120()
 		}
-	}
-	for d.streamHead != nil {
-		d.streamHead.close()
+		if s := slot.stream; s != nil {
+			s.close()
+		}
 	}
 	if d.mixer != nil {
 		d.mixer.output.close()
@@ -1609,13 +1617,13 @@ func (d *audioDriver) doWork() {
 	}
 	d.serviceMixedSamples()
 	// Callbacks may allocate or release later slots in this mixing pass.
-	for slot := 0; slot < len(d.sampleSlots); slot++ {
-		if s := d.sampleSlots[slot].sample; s != nil && s.mixedPlayback == nil {
+	for i := range d.sampleSlots {
+		slot := &d.sampleSlots[i]
+		if s := slot.sample; s != nil && s.mixedPlayback == nil {
 			s.work()
+			continue
 		}
-	}
-	for s := d.streamHead; s != nil; s = s.next {
-		if s.mixed == nil {
+		if s := slot.stream; s != nil && s.mixed == nil {
 			s.work()
 		}
 	}

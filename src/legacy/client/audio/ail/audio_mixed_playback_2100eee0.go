@@ -55,16 +55,17 @@ type mixedStreamFrames struct {
 }
 
 type waveOutMixer struct {
-	output      audioSampleOutput
-	head, used  int
-	servicing   bool
-	generation  uint64
-	frames      [milesMixQueueLength][]mixedVoiceFrames
-	streams     [milesMixQueueLength]mixedStreamFrames
-	build       [2 * milesMixFrames_2100E145]int32
-	streamBuild [2 * milesMixFrames_2100E145]int32
-	pcm         [2 * milesMixFrames_2100E145]int16
-	scratch     [2 * milesMixFrames_2100E145]int16
+	output         audioSampleOutput
+	head, used     int
+	servicing      bool
+	generation     uint64
+	frames         [milesMixQueueLength][]mixedVoiceFrames
+	streams        [milesMixQueueLength]mixedStreamFrames
+	streamFragment mixedStreamFrames
+	build          [2 * milesMixFrames_2100E145]int32
+	streamBuild    [2 * milesMixFrames_2100E145]int32
+	pcm            [2 * milesMixFrames_2100E145]int16
+	scratch        [2 * milesMixFrames_2100E145]int16
 }
 
 func (d *audioDriver) openMixedOutput() bool {
@@ -227,16 +228,33 @@ func (d *audioDriver) serviceMixedSamples() {
 	for m.used < len(m.output.hwbuf) {
 		slot := (m.head + m.used) % len(m.output.hwbuf)
 		generation := m.generation
-		frames := d.mixSamples_2100EEE0(m.build[:], m.scratch[:], m.frames[slot][:0])
-		if d.mixer != m || m.generation != generation {
+		frames := m.mixDriverSlots_2100EEE0(d, m.frames[slot][:0])
+		streams := &m.streamFragment
+		if d.mixer != m || d.outputPaused {
+			clear(frames)
 			return
 		}
-		m.addStreams(d, slot)
-		copyMilesMix16_2101D7EC(m.pcm[:], m.build[:])
-		if !m.queuePCM(slot, m.pcm[:]) {
+		pcm := m.pcm[:]
+		flushed := m.generation != generation
+		if flushed {
+			// An effect callback can flush the queue after an earlier stream
+			// consumed this fragment. Submit the stream at the new queue tail.
+			clear(frames)
+			if !streams.used {
+				return
+			}
+			slot = (m.head + m.used) % len(m.output.hwbuf)
+			frames = m.frames[slot][:0]
+			pcm = streams.pcm[:]
+		} else {
+			copyMilesMix16_2101D7EC(pcm, m.build[:])
+		}
+		if !m.queuePCM(slot, pcm) {
+			clear(frames)
 			m.flush()
 			return
 		}
+		m.streams[slot] = *streams
 		m.frames[slot] = frames
 		for _, f := range frames {
 			f.playback.queued += f.count
@@ -251,6 +269,9 @@ func (d *audioDriver) serviceMixedSamples() {
 			d.stats.DialogBuffersQueued++
 		}
 		m.used++
+		if flushed {
+			break
+		}
 	}
 	if m.used != 0 && m.output.source.State() != openal.Playing {
 		m.output.source.Play()
@@ -267,43 +288,40 @@ func (m *waveOutMixer) queuePCM(slot int, pcm []int16) bool {
 	return audioCheckError()
 }
 
-func (m *waveOutMixer) addStreams(d *audioDriver, slot int) {
-	streams := &m.streams[slot]
-	streams.used, streams.dialog, streams.skipped = false, false, 0
+// mixDriverSlots_2100EEE0 processes effects and streams in their shared slot
+// order. Callbacks can change playback in a later slot in the same fragment.
+func (m *waveOutMixer) mixDriverSlots_2100EEE0(d *audioDriver, frames []mixedVoiceFrames) []mixedVoiceFrames {
+	clear(m.build[:])
 	clear(m.streamBuild[:])
-	for s := d.streamHead; s != nil; s = s.next {
-		if s.mixed == nil || s.status != SampleStatusPlaying {
+	streams := &m.streamFragment
+	streams.used, streams.dialog, streams.skipped = false, false, 0
+	for i := range d.sampleSlots {
+		slot := &d.sampleSlots[i]
+		if s := slot.stream; s != nil && s.mixed != nil && s.status == SampleStatusPlaying {
+			count, done := s.mixed.mixFragment(m.streamBuild[:], m.scratch[:])
+			if count != 0 {
+				streams.used = true
+				streams.dialog = streams.dialog || s.dialog
+			}
+			if done {
+				s.status = SampleStatusDone
+			}
 			continue
 		}
-		count, done := s.mixed.mixFragment(m.streamBuild[:], m.scratch[:])
-		if count != 0 {
-			streams.used = true
-			streams.dialog = streams.dialog || s.dialog
-		}
-		if done {
-			s.status = SampleStatusDone
+		if s := slot.sample; s != nil && s.mixedPlayback != nil && s.IsPlaying() {
+			playback := s.mixedPlayback
+			if count := s.mixSample_2100E760(m.build[:], m.scratch[:]); count != 0 {
+				frames = append(frames, mixedVoiceFrames{playback: playback, count: uint64(count)})
+			}
+			if d.mixer != m || d.outputPaused {
+				break
+			}
 		}
 	}
 	if streams.used {
 		copyMilesMix16_2101D7EC(streams.pcm[:], m.streamBuild[:])
 		for i, value := range m.streamBuild {
 			m.build[i] += value
-		}
-	}
-}
-
-// mixSamples_2100EEE0 follows the driver's original ascending slot order.
-// Refill callbacks run after each voice's contribution to this fragment.
-func (d *audioDriver) mixSamples_2100EEE0(dst []int32, scratch []int16, frames []mixedVoiceFrames) []mixedVoiceFrames {
-	clear(dst)
-	for slot := 0; slot < len(d.sampleSlots); slot++ {
-		sample := d.sampleSlots[slot].sample
-		if sample == nil || sample.mixedPlayback == nil || !sample.IsPlaying() {
-			continue
-		}
-		playback := sample.mixedPlayback
-		if count := sample.mixSample_2100E760(dst, scratch); count != 0 {
-			frames = append(frames, mixedVoiceFrames{playback: playback, count: uint64(count)})
 		}
 	}
 	return frames

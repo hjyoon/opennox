@@ -551,6 +551,77 @@ func TestOpenALSampleEndNotifiesCurrentCallbacks(t *testing.T) {
 	}
 }
 
+func TestOpenALMilesDriverSharesSampleSlotsWithStreams(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	path := silentPlaybackWAV(t, time.Second)
+	if first := driver.AllocateMixedSample(); first == 0 || first.get().driverSlot != 0 {
+		t.Fatalf("first effect did not allocate slot 0: %v", first)
+	}
+	if music := driver.OpenMusicStream(path); music == 0 || music.get().driverSlot != 1 {
+		t.Fatalf("first stream did not allocate slot 1: %v", music)
+	}
+
+	var reusable Sample
+	for slot := 2; slot < 64; slot++ {
+		s := driver.AllocateMixedSample()
+		if s == 0 || s.get().driverSlot != slot {
+			t.Fatalf("cannot allocate effect in slot %d: %v", slot, s)
+		}
+		if slot == 10 {
+			reusable = s
+		}
+	}
+	if driver.AllocateSample() != 0 || driver.OpenDialogStream(path) != 0 {
+		t.Fatal("the full Miles pool admitted an additional effect or stream")
+	}
+
+	reusable.SetUserDataWord(3, 321)
+	reusable.SetUserDataWord(4, 123)
+	reusable.Release()
+	dialog := driver.OpenDialogStream(path)
+	if dialog == 0 || dialog.get().driverSlot != 10 {
+		t.Fatalf("the dialog did not obtain the released sample slot: %v", dialog)
+	}
+	if driver.AllocateMixedSample() != 0 {
+		t.Fatal("the dialog did not reserve the sample slot")
+	}
+	if err := dialog.Close(); err != nil {
+		t.Fatal(err)
+	}
+	voice := driver.AllocateMixedSample()
+	if voice == 0 || voice.get().driverSlot != 10 {
+		t.Fatalf("the effect did not obtain the released dialog slot: %v", voice)
+	}
+	if word, ok := voice.UserDataWord(3); word != 321 || !ok {
+		t.Fatalf("the dialog changed an unrelated user word: (%d, %t)", word, ok)
+	}
+	if word, ok := voice.UserDataWord(4); word != 0 || ok {
+		t.Fatalf("the effect inherited the old stream owner's word: (%d, %t)", word, ok)
+	}
+	if stats := driver.PlaybackStats(); stats.SampleSources != 63 || stats.StreamSources != 1 {
+		t.Fatalf("unexpected slot ownership after reuse: %+v", stats)
+	}
+}
+
+func TestOpenALMixedFlushDuringEffectCallbackKeepsEarlierStream(t *testing.T) {
+	driver := openPlaybackTestDriver(t)
+	music := driver.OpenMusicStream(silentPlaybackWAV(t, time.Second))
+	effect := driver.AllocateMixedSample()
+	if music == 0 || effect == 0 {
+		t.Fatal("cannot allocate the music and effect slots")
+	}
+	music.Start()
+	effect.SetPlaybackRate(milesPlaybackRate_431212)
+	if !effect.LoadOneShot([]byte{128}) {
+		t.Fatal("cannot load a single-frame effect")
+	}
+	effect.RegisterEOSCallback(driver.FlushMixedOutput)
+	driver.get().doWork()
+	if stats := driver.PlaybackStats(); stats.StreamBuffersQueued != 1 || stats.SampleBuffersQueued != 0 {
+		t.Fatalf("the effect flush lost the stream's contribution: %+v", stats)
+	}
+}
+
 func TestOpenALDriverCloseFromSampleEndCallback(t *testing.T) {
 	driver := openPlaybackTestDriver(t)
 	first, second := driver.AllocateSample(), driver.AllocateSample()
@@ -732,7 +803,7 @@ func TestOpenALStreamCloseReleasesSource(t *testing.T) {
 		if err := s.Close(); err != nil {
 			t.Fatal(err)
 		}
-		if s.get() != nil || h.get().streamHead != nil {
+		if s.get() != nil || h.PlaybackStats().StreamSources != 0 {
 			t.Fatalf("closed stream %d retains its decoder/source or driver link", i)
 		}
 		if err := s.Close(); err != nil {

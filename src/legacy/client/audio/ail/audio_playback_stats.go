@@ -62,7 +62,11 @@ func (h Driver) PlaybackStats() PlaybackStats {
 			stats.PlayingSources++
 		}
 	}
-	for s := d.streamHead; s != nil; s = s.next {
+	for i := range d.sampleSlots {
+		s := d.sampleSlots[i].stream
+		if s == nil {
+			continue
+		}
 		stats.StreamSources++
 		if s.mixed != nil {
 			if s.status == SampleStatusPlaying && !d.outputPaused {

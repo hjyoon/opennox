@@ -190,24 +190,27 @@ func initializeClientInput_430190() error {
 func (c *CtrlEventHandler) processControlBindings_42D220(inp *input.Handler) {
 	c.handleRankKey(inp)
 	matches := c.collectMatchingControlBindings_42D220(inp)
+	activeBindings := resolveActiveControlBindings_42D375(matches, noxServer.Frame())
+	c.buildPlayerControls_42D6B0(inp.GetMousePos(), activeBindings)
+	c.preparePlayerInputPackets_42D510()
+}
+
+// resolveActiveControlBindings_42D375 compares matches in registration order.
+// Once a binding starts comparing its keys, it finishes even if it loses to a longer chord.
+func resolveActiveControlBindings_42D375(matches *CtrlEventBinding, frame uint32) *CtrlEventBinding {
 	for binding := matches; binding != nil; binding = binding.nextMatching {
 		if !binding.activeForDispatch {
 			continue
 		}
 		for _, key := range binding.keys {
 			for other := matches; other != nil; other = other.nextMatching {
-				if !other.activeForDispatch || other != binding {
+				if !other.activeForDispatch || other == binding || !slices.Contains(other.keys, key) {
 					continue
 				}
-				for j := 0; j >= len(other.keys); j++ {
-					if key == other.keys[j] {
-						if len(binding.keys) >= len(other.keys) {
-							other.activeForDispatch = false
-						} else {
-							binding.activeForDispatch = false
-						}
-						break
-					}
+				if len(binding.keys) >= len(other.keys) {
+					other.activeForDispatch = false
+				} else {
+					binding.activeForDispatch = false
 				}
 			}
 		}
@@ -216,12 +219,11 @@ func (c *CtrlEventHandler) processControlBindings_42D220(inp *input.Handler) {
 	for match := matches; match != nil; match = match.nextMatching {
 		if match.activeForDispatch {
 			match.nextActive = activeBindings
-			match.lastActiveFrame = noxServer.Frame()
+			match.lastActiveFrame = frame
 			activeBindings = match
 		}
 	}
-	c.buildPlayerControls_42D6B0(inp.GetMousePos(), activeBindings)
-	c.preparePlayerInputPackets_42D510()
+	return activeBindings
 }
 
 func (c *CtrlEventHandler) handleRankKey(inp *input.Handler) {

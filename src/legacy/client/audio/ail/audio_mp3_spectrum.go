@@ -28,21 +28,28 @@ func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granu
 	first, second := w.channel(0), w.channel(1)
 	clear(w[:2*mp3SpectralSamples])
 
+	var values [mp3SpectralSamples]int16
 	coefficientCount := 0
 	shortBlock := false
 	for ch := range channels {
 		g := &granules[ch]
 		end := bits.pos + int(g.dataBits)
 		readMP3Scalefactors(header, g, ch, bits, &intensity[ch], scales, milesDialog)
-		count := decodeMP3Huffman(w.channel(ch), g, scales, bits, end, milesDialog)
+		clear(values[:])
+		count := decodeMP3Huffman(&values, g, bits, end)
+		mp3Dequantize(w.channel(ch), &values, g.dequantizationBands(header, milesDialog), scales, milesDialog)
 		coefficientCount = max(coefficientCount, count)
 		shortBlock = shortBlock || g.shortBands != 0
 	}
 
-	if header[3]&0x10 != 0 {
+	if header.intensityStereo() {
 		mp3IntensityStereo(first, second, header, &granules[0], &intensity[1], granules[1].scalefacCompress&1)
 	} else if header.midSideStereo() {
-		mp3MidSide(first[:], second[:])
+		if milesDialog {
+			milesMP3MidSide_22004DF5(first, second)
+		} else {
+			mp3MidSide(first[:], second[:])
+		}
 	}
 
 	for ch := range channels {
@@ -65,6 +72,34 @@ func (w *mp3SpectralWorkspace) unpack(header mp3FrameHeader, granules []mp3Granu
 	}
 	// The loop at 22005E53 always transforms the first two subbands.
 	return max(2, (coefficientCount+mp3SamplesPerSubband-1)/mp3SamplesPerSubband)
+}
+
+func mp3Dequantize(dst *[mp3SpectralSamples]float32, coefficients *[mp3SpectralSamples]int16, widths []uint8, scales *[40]float32, milesDialog bool) {
+	offset := 0
+	for band, width := range widths {
+		if width == 0 || offset == len(dst) {
+			break
+		}
+		end := min(offset+int(width), len(dst))
+		for i, coefficient := range coefficients[offset:end] {
+			if coefficient == 0 {
+				continue
+			}
+			magnitude := int(max(coefficient, -coefficient))
+			var power float32
+			if milesDialog {
+				power = milesMP3FourThirdsPowers[magnitude]
+			} else {
+				power = mp3InverseQuantize(magnitude)
+			}
+			value := power * scales[band]
+			if coefficient < 0 {
+				value = -value
+			}
+			dst[offset+i] = value
+		}
+		offset = end
+	}
 }
 
 func mp3MidSide(left, right []float32) {

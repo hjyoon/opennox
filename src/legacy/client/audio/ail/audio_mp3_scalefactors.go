@@ -21,6 +21,10 @@ func (h mp3FrameHeader) midSideStereo() bool {
 	return h[3]&0xe0 == 0x60
 }
 
+func (h mp3FrameHeader) intensityStereo() bool {
+	return h[3]&0x10 != 0
+}
+
 func mp3ScaleByQuarterSteps(value float32, steps int) float32 {
 	for {
 		chunk := min(120, steps)
@@ -50,7 +54,7 @@ func readMP3Scalefactors(header mp3FrameHeader, g *mp3Granule, ch int, bits *mp3
 	} else {
 		group := 0
 		compress := int(g.scalefacCompress)
-		if ch == 1 && header[3]&0x10 != 0 {
+		if ch == 1 && header.intensityStereo() {
 			group = 3
 			compress >>= 1
 		}
@@ -115,7 +119,8 @@ func readMP3Scalefactors(header mp3FrameHeader, g *mp3Granule, ch int, bits *mp3
 
 	const maximumGain = 44
 	gainSteps := int(g.globalGain) - 214
-	if header.midSideStereo() {
+	// The ordinary Miles mid/side path normalizes after combining channels.
+	if header.midSideStereo() && (!milesDialog || header.intensityStereo()) {
 		gainSteps -= 2
 	}
 	if milesDialog {

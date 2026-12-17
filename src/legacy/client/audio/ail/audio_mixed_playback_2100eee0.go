@@ -14,10 +14,11 @@ const (
 // SamplePlayback tracks a mixed voice generation through device consumption.
 // It remains readable when the sample handle is reused for another sound.
 type SamplePlayback struct {
-	driver   *audioDriver
-	queued   uint64
-	played   uint64
-	finished bool
+	driver    *audioDriver
+	queued    uint64
+	played    uint64
+	discarded uint64
+	finished  bool
 }
 
 // Progress returns the frames submitted, frames consumed by OpenAL and whether
@@ -99,6 +100,9 @@ func (m *waveOutMixer) flush() {
 	m.output.source.Stop()
 	m.output.clearQueue()
 	for i, f := range m.frames {
+		for _, voice := range f {
+			voice.playback.discarded += voice.count
+		}
 		clear(f)
 		m.frames[i] = f[:0]
 	}
@@ -115,11 +119,17 @@ func (h Driver) FlushMixedOutput() {
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if d.mixer != nil {
-		d.mixer.reap(d)
-		if d.mixer.used != 0 || d.mixer.servicing {
-			d.mixer.flush()
-		}
+	d.discardMixedOutput()
+}
+
+func (d *audioDriver) discardMixedOutput() {
+	m := d.mixer
+	if m == nil {
+		return
+	}
+	m.reap(d)
+	if m.used != 0 || m.servicing {
+		m.flush()
 	}
 }
 
@@ -140,7 +150,6 @@ func (d *audioDriver) serviceMixedSamples() {
 		if d.mixer != m || m.generation != generation {
 			return
 		}
-		m.frames[slot] = frames
 		copyMilesMix16_2101D7EC(m.pcm[:], m.build[:])
 		buffer := m.output.hwbuf[slot]
 		buffer.SetDataInt16(openal.FormatStereo16, m.pcm[:], milesPlaybackRate_431212)
@@ -153,6 +162,7 @@ func (d *audioDriver) serviceMixedSamples() {
 			m.flush()
 			return
 		}
+		m.frames[slot] = frames
 		for _, f := range frames {
 			f.playback.queued += f.count
 		}

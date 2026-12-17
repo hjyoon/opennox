@@ -145,6 +145,74 @@ func TestOpenALDeviceFocusPause(t *testing.T) {
 	}
 }
 
+func TestOpenALMixedFocusReleaseDiscardsQueuedOutput(t *testing.T) {
+	h := openPlaybackTestDriver(t)
+	d := h.get()
+	active, ended, paused := h.AllocateMixedSample(), h.AllocateMixedSample(), h.AllocateMixedSample()
+	for _, voice := range []Sample{active, ended, paused} {
+		if voice == 0 {
+			t.Fatal("cannot allocate mixed focus fixture")
+		}
+		t.Cleanup(voice.Release)
+	}
+
+	active.SetType(SampleFormatMonoADPCM, 0)
+	active.SetPlaybackRate(16000)
+	if !active.LoadOneShot(make([]byte, 6*256)) {
+		t.Fatal("cannot submit active ADPCM sample")
+	}
+	for _, voice := range []Sample{ended, paused} {
+		voice.SetType(SampleFormat16Bit, 0)
+		voice.SetPlaybackRate(milesPlaybackRate_431212)
+		if !voice.LoadOneShot(make([]byte, 2*61)) {
+			t.Fatal("cannot submit short PCM sample")
+		}
+	}
+	paused.Stop()
+	d.doWork()
+
+	s := active.get()
+	cursor, rate, decoder := s.buffers[0].pos, s.rateState, s.mixedADPCM
+	activeQueued, _, _ := active.MixedPlayback().Progress()
+	endedPlayback := ended.MixedPlayback()
+	if queued, _, finished := endedPlayback.Progress(); queued != 61 || !finished ||
+		cursor == 0 || d.mixer.used != milesMixQueueLength || active.Status() != SampleStatusPlaying {
+		t.Fatalf("focus release fixture needs both an active sample and a queued ending, got cursor=%d lead=%d ending=%d/%t",
+			cursor, d.mixer.used, queued, finished)
+	}
+	if !h.SetPlaybackPaused(true) {
+		t.Skip("OpenAL playback device does not support pausing output")
+	}
+	t.Cleanup(func() { h.SetPlaybackPaused(false) })
+	d.doWork()
+	if active.Status() != SampleStatusDeviceReleased || ended.Status() != SampleStatusDone || paused.Status() != SampleStatusPaused {
+		t.Fatalf("sample statuses after device release: active=%d ended=%d paused=%d", active.Status(), ended.Status(), paused.Status())
+	}
+	if d.mixer.used != 0 || h.PlaybackStats().PlayingSources != 0 {
+		t.Fatalf("device release kept queued effects: lead=%d stats=%+v", d.mixer.used, h.PlaybackStats())
+	}
+	if s.buffers[0].pos != cursor || s.rateState != rate || s.mixedADPCM != decoder {
+		t.Fatal("device release changed the active sample's input or decoder position")
+	}
+	if !h.SetPlaybackPaused(false) {
+		t.Fatal("cannot resume the mixed output device")
+	}
+	if active.Status() != SampleStatusPlaying || ended.Status() != SampleStatusDone || paused.Status() != SampleStatusPaused {
+		t.Fatalf("sample statuses after device acquire: active=%d ended=%d paused=%d", active.Status(), ended.Status(), paused.Status())
+	}
+	if s.buffers[0].pos != cursor || s.rateState != rate || s.mixedADPCM != decoder {
+		t.Fatal("device acquire changed the active sample's input or decoder position")
+	}
+	_, endedPlayed, _ := endedPlayback.Progress()
+	d.doWork()
+	if submitted, _, _ := active.MixedPlayback().Progress(); submitted <= activeQueued || s.buffers[0].pos <= cursor {
+		t.Fatalf("active sample did not continue from its stored input: submitted=%d cursor=%d", submitted, s.buffers[0].pos)
+	}
+	if queued, played, finished := endedPlayback.Progress(); queued != 61 || played != endedPlayed || !finished {
+		t.Fatalf("device acquire replayed the discarded ending: submitted=%d played=%d ended=%t", queued, played, finished)
+	}
+}
+
 func TestOpenALShortStreamDrain(t *testing.T) {
 	h := openPlaybackTestDriver(t)
 	s := h.OpenStream(silentPlaybackWAV(t, 40*time.Millisecond))

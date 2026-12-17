@@ -38,8 +38,8 @@ func (h Driver) PlaybackStats() PlaybackStats {
 			continue
 		}
 		stats.SampleSources++
-		if s.mixedPlayback != nil {
-			if s.IsPlaying() || s.mixedPlayback.queued > s.mixedPlayback.played {
+		if playback := s.mixedPlayback; playback != nil {
+			if s.IsPlaying() || playback.queued > playback.played+playback.discarded {
 				stats.PlayingSources++
 			}
 			continue

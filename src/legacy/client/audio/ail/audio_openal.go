@@ -1187,7 +1187,7 @@ func (d *audioDriver) activeSampleStatus() uint32 {
 	return SampleStatusPlaying
 }
 
-// SetPlaybackPaused freezes the device and its queue service together.
+// SetPlaybackPaused suspends the device and releases the mixed effects ring.
 func (dig Driver) SetPlaybackPaused(paused bool) bool {
 	// Closing removes the driver from this map before destroying its device.
 	audioDrivers.RLock()
@@ -1209,6 +1209,9 @@ func (dig Driver) SetPlaybackPaused(paused bool) bool {
 	from, to := uint32(SampleStatusDeviceReleased), uint32(SampleStatusPlaying)
 	if paused {
 		from, to = to, from
+		// Miles 2100FEF8–2100FF8B releases the old output. The sample
+		// cursors already reflect what the mixer submitted to that ring.
+		d.discardMixedOutput()
 	}
 	for _, s := range d.sampleSlots {
 		if s != nil {
